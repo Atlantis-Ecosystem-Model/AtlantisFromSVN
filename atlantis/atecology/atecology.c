@@ -9,160 +9,162 @@
  Purpose:	C file for the main ecological subroutines for south east
  Revisions: 8/8/2004 Created mseecom.c from the seecom.c file
 
- 22/8/2004 Updated to match parameters now in bm->SP_prms
+	 22/8/2004 Updated to match parameters now in bm->SP_prms
 
- 21/9/2004 Created atecology.c from mseecom.c. And renamed
- FSL, FSO, FSF, FST and FSG to generic names so apply to
- other models/generic case.
- FSL -> FDC  (Ling -> Demersal_DC_Fish)
- FSO -> FDO  (Orange_Roughy -> Demersal_O_Fish)
- FSF -> FDB  (Flathead -> Demersal_B_Fish)
- FST -> FVO  (Bluefin_Tuna -> Pisciv_O_Fish)
- FSG -> SHB  (Gummy_Shark -> Shark_B)
+	 21/9/2004 Created atecology.c from mseecom.c. And renamed
+	 FSL, FSO, FSF, FST and FSG to generic names so apply to
+	 other models/generic case.
+	 FSL -> FDC  (Ling -> Demersal_DC_Fish)
+	 FSO -> FDO  (Orange_Roughy -> Demersal_O_Fish)
+	 FSF -> FDB  (Flathead -> Demersal_B_Fish)
+	 FST -> FVO  (Bluefin_Tuna -> Pisciv_O_Fish)
+	 FSG -> SHB  (Gummy_Shark -> Shark_B)
 
- 22/9/2004 Replaced numbers in switch statements with id
- guild numbers. Also added age structure to cephalopods.
+	 22/9/2004 Replaced numbers in switch statements with id
+	 guild numbers. Also added age structure to cephalopods.
 
- 30/9/2004 Added extra trophic links to exiting groups so
- they match the generic diet matrix (see comments in
- atprocess.c)
+	 30/9/2004 Added extra trophic links to exiting groups so
+	 they match the generic diet matrix (see comments in
+	 atprocess.c)
 
- 1/10/2004 Reorganised variable declarations so easier to see what
- variables are associated with what groups in WaterColumnBox(),
- SedimentBox(), EpibenthicBox(). And moved all invertbrate
- structural equivalency parameters (XX_sn) to core boxmodel
- (e.g. CEP_sn is now bm->CEP_sn) so assessment library can
- access them too.
+	 1/10/2004 Reorganised variable declarations so easier to see what
+	 variables are associated with what groups in WaterColumnBox(),
+	 SedimentBox(), EpibenthicBox(). And moved all invertbrate
+	 structural equivalency parameters (XX_sn) to core boxmodel
+	 (e.g. CEP_sn is now bm->CEP_sn) so assessment library can
+	 access them too.
 
- 15/10/2004 Added BML and BFF.
+	 15/10/2004 Added BML and BFF.
 
- 19/10/2004 Added Prawns
+	 19/10/2004 Added Prawns
 
- 24/10/2004 Added soft sediments
+	 24/10/2004 Added soft sediments
 
- 26/10/2004 Added FBP, FVB, SP, FDE, FDF, SHR, SSK, REP, WDG
+	 26/10/2004 Added FBP, FVB, SP, FDE, FDF, SHR, SSK, REP, WDG
 
- 19/1/2005 Added Microphytobenthos (MB)
+	 19/1/2005 Added Microphytobenthos (MB)
 
- 8/4/2005 Added Invert_Activities() to handle mortality, growth,
- assimilation and waste equations in a general way.
+	 8/4/2005 Added Invert_Activities() to handle mortality, growth,
+	 assimilation and waste equations in a general way.
 
- 9/4/2005 Added 	bm->INVERT_PREYeatenGlobal, bm->NutsProdGlobal,
- bm->NutsLostGlobal, bm->DetritusProdGlobal, bm->DetritusLostGlobal,
- bm->NutsProd, bm->NutsLost, bm->DetritusProd, bm->DetritusLost,
- created to simplify handling of handlgin of values spanning the
- it_count == 1 and subsequent iterations of the adaptive timestep.
+	 9/4/2005 Added 	bm->INVERT_PREYeatenGlobal, bm->NutsProdGlobal,
+	 bm->NutsLostGlobal, bm->DetritusProdGlobal, bm->DetritusLostGlobal,
+	 bm->NutsProd, bm->NutsLost, bm->DetritusProd, bm->DetritusLost,
+	 created to simplify handling of handlgin of values spanning the
+	 it_count == 1 and subsequent iterations of the adaptive timestep.
 
- 10/4/2005 Added Primary_Production() to handle all primary production
+	 10/4/2005 Added Primary_Production() to handle all primary production
 
- 19/7/2005 Added Extended catch and discards storage FstatPool entries
+	 19/7/2005 Added Extended catch and discards storage FstatPool entries
 
- 16/8/2005 Put in default case for all switch statements
+	 16/8/2005 Put in default case for all switch statements
 
- 1/9/2005 Added multiple stock structure (horizontal and vertical) and
- Catch per layer so can identify catch from vertical stocks
+	 1/9/2005 Added multiple stock structure (horizontal and vertical) and
+	 Catch per layer so can identify catch from vertical stocks
 
- 25/9/2005 Added bm->atEcologyModule->DebugFluxInfo so can track fluxes of a specific group
- (defined by setting which_check to guild of choice)
+	 25/9/2005 Added bm->atEcologyModule->DebugFluxInfo so can track fluxes of a specific group
+	 (defined by setting which_check to guild of choice)
 
- 11/5/2007 Initialisation of BDreleaseNH and BOreleaseNH added (so not
- passing a memory address which effectively prevented denitrification
- in all but the very first pass of the adaptive timestep of each day).
+	 11/5/2007 Initialisation of BDreleaseNH and BOreleaseNH added (so not
+	 passing a memory address which effectively prevented denitrification
+	 in all but the very first pass of the adaptive timestep of each day).
 
- 20/05/2008 Bec Gorton
- Fixed the code that sets DiagNETFLUX. The first cohort for a number of
- species was not being set.
+	 20/05/2008 Bec Gorton
+	 Fixed the code that sets DiagNETFLUX. The first cohort for a number of
+	 species was not being set.
 
- 23/05/2008 Bec Gorton
- Using setInitalVertVectors(bm, Pool); in atbiolUtil to set the initial value of
- VERTinfo instead of setting the values for each functional group.
- Changed the code that sets the NETFLUX to loop over the species and cohorts.
- Added a new function setNETFLUX to complete this loop.
+	 23/05/2008 Bec Gorton
+	 Using setInitalVertVectors(bm, Pool); in atbiolUtil to set the initial value of
+	 VERTinfo instead of setting the values for each functional group.
+	 Changed the code that sets the NETFLUX to loop over the species and cohorts.
+	 Added a new function setNETFLUX to complete this loop.
 
- 29/05/2008 Bec Gorton
- Change the code to set the Pool values to use the indices stored in
- FunctGroupArray[fgIndex].totNTracers[0[ instead of the old tracers like
- Planktiv_S_Fish_N_i.
+	 29/05/2008 Bec Gorton
+	 Change the code to set the Pool values to use the indices stored in
+	 FunctGroupArray[fgIndex].totNTracers[0[ instead of the old tracers like
+	 Planktiv_S_Fish_N_i.
 
- 30/06/2008 Bec Gorton
- Changed the code that sets the Size/age distributions for catch, discards (and bycatch)
- to use the Catch and Discard tracer indices stored in the functional group array.
- Also fixed a bug in WaterColumnBox and SedimentBox. Code was setting the DiagNGain_i to 0 in the DiagPool
- instead of Pool. This was overwritting a number of tracers in the diagnostic pool.
+	 30/06/2008 Bec Gorton
+	 Changed the code that sets the Size/age distributions for catch, discards (and bycatch)
+	 to use the Catch and Discard tracer indices stored in the functional group array.
+	 Also fixed a bug in WaterColumnBox and SedimentBox. Code was setting the DiagNGain_i to 0 in the DiagPool
+	 instead of Pool. This was overwritting a number of tracers in the diagnostic pool.
 
- 09-07-2008 Bec Gorton
+	 09-07-2008 Bec Gorton
 
- Changed the EpibenthicBox function to use a function updateCatch to update the catch and discard
- arrays.
+	 Changed the EpibenthicBox function to use a function updateCatch to update the catch and discard
+	 arrays.
 
- 18/06/2008 Beth Fulton
- Replaced DiagPool[DiagNGain], DiagPool[DiagNLoss] and DiagPool[DiagNFlux]
- with Pool[] etc.
+	 18/06/2008 Beth Fulton
+	 Replaced DiagPool[DiagNGain], DiagPool[DiagNLoss] and DiagPool[DiagNFlux]
+	 with Pool[] etc.
 
- 1/7/2008 Beth Fulton
- To make fisheries code simpler to carry about moved all dt and cell_vol
- corrections on Catch and Discards to atharvest.c
+	 1/7/2008 Beth Fulton
+	 To make fisheries code simpler to carry about moved all dt and cell_vol
+	 corrections on Catch and Discards to atharvest.c
 
- 18/06/2008 Beth Fulton
- Replaced DiagPool[DiagNGain], DiagPool[DiagNLoss] and DiagPool[DiagNFlux]
- with Pool[] etc.
+	 18/06/2008 Beth Fulton
+	 Replaced DiagPool[DiagNGain], DiagPool[DiagNLoss] and DiagPool[DiagNFlux]
+	 with Pool[] etc.
 
- 1/7/2008 Beth Fulton
- To make fisheries code simpler to carry about moved all dt and cell_vol
- corrections on Catch and Discards to atharvest.c
+	 1/7/2008 Beth Fulton
+	 To make fisheries code simpler to carry about moved all dt and cell_vol
+	 corrections on Catch and Discards to atharvest.c
 
- 01/08/2008 Bec Gorton
- Moved the update catch code into a new function which can then be called for a
- any functional group where the catch values need to be updated.
- Also moved the invertActivities and Eat code for the invertebrates into functions.
+	 01/08/2008 Bec Gorton
+	 Moved the update catch code into a new function which can then be called for a
+	 any functional group where the catch values need to be updated.
+	 Also moved the invertActivities and Eat code for the invertebrates into functions.
 
- 11/08/2008 Bec Gorton
- Moved the invert properties that are calculated in Primary_Production into the
- FuntGroup structure. This represents a more OO approach.
+	 11/08/2008 Bec Gorton
+	 Moved the invert properties that are calculated in Primary_Production into the
+	 FuntGroup structure. This represents a more OO approach.
 
- 03/10/2008 Bec Gorton
- Removed the  bm->INVERT_PREYeaten and bm->INVERT_PREYeatenGlobal arrays. These values
- have been moved into the funct group structure.
+	 03/10/2008 Bec Gorton
+	 Removed the  bm->INVERT_PREYeaten and bm->INVERT_PREYeatenGlobal arrays. These values
+	 have been moved into the funct group structure.
 
- 03/11/2008 Bec Gorton
- Removed the dead arrays from WaterColumnBox and EpibenthicBox. These dead values
- are now stored in the processProps structure. This has also removed the need to store
- the global dead values.
+	 03/11/2008 Bec Gorton
+	 Removed the dead arrays from WaterColumnBox and EpibenthicBox. These dead values
+	 are now stored in the processProps structure. This has also removed the need to store
+	 the global dead values.
 
- 02-02-2009 Beth Fulton
- Got rid of the use of wc_id, sed_id and epi_id - these have been replaced with WC,
- SED and EPIFAUNA. Also change the variable called small to small_num.
-
-
- 04-03-2009 Bec Gorton
- Added the following variables to the atEcologyModule:
-
- int pelagicBactIndex;
- int sedBactIndex;
- int LabDetIndex;
- int CarrionIndex;
-
- these are used to replace the direct references to the DR, DL and PB groups. these indices
- are set in setEcologyFunctionPointers.
-
- Created process functions for each of these groups.
-
- 23-03-2009 Bec Gorton
- Rewrote the ReminNet calculations. Removed many of the local variables from the
- SedimentBox code.
-
- 10-06-2009 Bec Gorton
- Added the SEAGRASS invertebrate type.
+	 02-02-2009 Beth Fulton
+	 Got rid of the use of wc_id, sed_id and epi_id - these have been replaced with WC,
+	 SED and EPIFAUNA. Also change the variable called small to small_num.
 
 
-28-10-2009 Bec Gorton
-Removed references to K_num_fished_sp and K_num_impacted_sp
+	 04-03-2009 Bec Gorton
+	 Added the following variables to the atEcologyModule:
 
-02-11-2009 Bec Gorton
-Fixed a bug in the debug flux output code. The water column values were being used in the sediment code.
+	 int pelagicBactIndex;
+	 int sedBactIndex;
+	 int LabDetIndex;
+	 int CarrionIndex;
 
-03-11-2009 Bec Gorton
-Removed references to bm->SPtoCATid.
+	 these are used to replace the direct references to the DR, DL and PB groups. these indices
+	 are set in setEcologyFunctionPointers.
+
+	 Created process functions for each of these groups.
+
+	 23-03-2009 Bec Gorton
+	 Rewrote the ReminNet calculations. Removed many of the local variables from the
+	 SedimentBox code.
+
+	 10-06-2009 Bec Gorton
+	 Added the SEAGRASS invertebrate type.
+
+	21-07-2009 Bec Gorton
+	Fixed a couple of bugs in the sp_IRR value calculations. These are not used at present but needed to be fixed
+	to stop valgrind warnings.
+	28-10-2009 Bec Gorton
+	Removed references to K_num_fished_sp and K_num_impacted_sp
+
+	02-11-2009 Bec Gorton
+	Fixed a bug in the debug flux output code. The water column values were being used in the sediment code.
+
+	03-11-2009 Bec Gorton
+	Removed references to bm->SPtoCATid.
  **************************************************************************************
 
  General Notes:
@@ -626,10 +628,13 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 	}
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].habitat_type == WC && (FunctGroupArray[guild].invert_type == PHYTOBEN
-				|| FunctGroupArray[guild].invert_type == SEAGRASS || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
-				|| FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == DINOFLAG || FunctGroupArray[guild].invert_type
-				== SM_PHY)) {
+		if (FunctGroupArray[guild].isVertebrate == FALSE && (FunctGroupArray[guild].habitat_type == WC || FunctGroupArray[guild].habitat_type == SED) &&
+				(FunctGroupArray[guild].invert_type == PHYTOBEN
+				|| FunctGroupArray[guild].invert_type == SEAGRASS
+				|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
+				|| FunctGroupArray[guild].invert_type == LG_PHY
+				|| FunctGroupArray[guild].invert_type == DINOFLAG
+				|| FunctGroupArray[guild].invert_type == SM_PHY)) {
 			if (FunctGroupArray[guild].invertProps->Light_Adaptn_TracerID > 0)
 				FunctGroupArray[guild].invertProps->SP_IRR = bm->atEcologyModule->localTracer[FunctGroupArray[guild].invertProps->Light_Adaptn_TracerID];
 			else
@@ -2228,11 +2233,13 @@ void SedimentBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE dts
 	Fe = bm->atEcologyModule->localSed[MicroNut_i];
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].habitat_type == SED && (FunctGroupArray[guild].invert_type
-				== MICROPHTYBENTHOS || FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == DINOFLAG
+		if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].habitat_type == SED &&
+				(FunctGroupArray[guild].invert_type	== MICROPHTYBENTHOS
+				|| FunctGroupArray[guild].invert_type == LG_PHY
+				|| FunctGroupArray[guild].invert_type == DINOFLAG
 				|| FunctGroupArray[guild].invert_type == SM_PHY)) {
 			if (FunctGroupArray[guild].invertProps->Light_Adaptn_TracerID > 0)
-				FunctGroupArray[guild].invertProps->SP_IRR = bm->atEcologyModule->localTracer[FunctGroupArray[guild].invertProps->Light_Adaptn_TracerID];
+				FunctGroupArray[guild].invertProps->SP_IRR = bm->atEcologyModule->localSed[FunctGroupArray[guild].invertProps->Light_Adaptn_TracerID];
 			else
 				FunctGroupArray[guild].invertProps->SP_IRR = 1.0;
 		}
