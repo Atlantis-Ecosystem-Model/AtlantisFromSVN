@@ -28,6 +28,10 @@
 				to set the Y1 value to point to teh top of the sediment layer.
 				Thus the light value at the last water column (0) was being over written.
 
+				23-07-2009 Bec Gorton
+				Uncommented out the new light attenuation due to sediment in the water column coefficient in
+				the light process function.
+
 **************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -214,7 +218,15 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 	    		}
 	    }
 
+	    /* Calculate the light attenuation due to sediments in the water column
+	     * If flagIsEstuary is false this value will just be 0.0
+	     * */
+	    if(bm->flagIsEstuary)
+	    	layerSEDValue = Y1[SED_i] * k_SED;
 
+	    if(verbose > 1){
+	    	fprintf(llogfp, "Calculating light coefficient due to sediment box %d:%d - k_SED = %e, Sed Tracer = %e, sediment light coefficient = %e\n", pBox->n, ij, k_SED, Y1[SED_i], layerSEDValue);
+	    }
 /*
 	 Depth related water absorption of light to reflect difference between
 	coastal k_w and open ocean k_w */
