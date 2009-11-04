@@ -180,10 +180,10 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 							nut_scale = bm->nut_mult[s]*((bm->t - (bm->pss_start[s]*86400.0))/(bm->pss_period[s]*86400.0));
 						}
 
-
 						if(verbose > 1){
-							fprintf(llogfp, "sourceSink - time:%e box:%d, layer:%d sourcesink %s scaling factor = %e. Unscaled mass = %e, scaled mass = %e",
-									 bm->t, b, k, bm->pss[s].name, nut_scale, mass, (mass * nut_scale));
+							fprintf(llogfp, "sourceSink - time:%e box:%d, layer:%d sourcesink %s scaling factor = %e. Unscaled mass = %e, scaled mass = %e, scaledMass/vol = %e",
+									 bm->t, b, k, bm->pss[s].name, nut_scale, mass, (mass * nut_scale), (mass * nut_scale)/vol);
+
 						}
 
 						mass = mass * nut_scale;
