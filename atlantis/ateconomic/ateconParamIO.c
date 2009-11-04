@@ -13,6 +13,10 @@
 					Made sure each function prints its name if the species
 					index or fishery index is not found.
 
+					04-11-2009 Bec Gorton
+					Merged Beths bycatch incentiev code - revision 961.
+					Added the taxFunction and renamed the CPUE function.
+
 *********************************************************************/
 
 /*  Open library routines */
@@ -55,8 +59,9 @@ void setUpEconTagStruct(MSEBoxModel *bm)
 	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_OWNQUOTA",		QuotaAllocFunction,				addOwnQuotaChecks);
 	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_CATCH",			BlackBookFunction,				addCatchChecks);
 	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_EFFORT",			SpatialBlackBookFunction,		addEffortChecks);
-	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_CPUE",			SpatialCUEFunction,				addSpatialCPUEChecks);
+	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_CPUE",			SpatialCPUEFunction,			addSpatialCPUEChecks);
 	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_SALEPRICE",		salePriceFunction,				addSalePriceChecks);
+	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_TAX",			taxFunction,					addtaxChecks);
 	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_ECON_IND",		SUBFLEET_ECONprmsFunction,		addEconIndCheck);
 	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_ENTRY_INPUT",	ECON_INDFunction,				addEntryCheck);
 }
@@ -497,7 +502,7 @@ void SpatialBlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *
 
 		*JanmidwcCEPCPUE_sub1 = "JanmidwcCEPCPUE_sub1",
 */
-void SpatialCUEFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
+void SpatialCPUEFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 {
 	char tempStr[50];
 	FPTYPE *values = 0;
@@ -518,7 +523,7 @@ void SpatialCUEFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 
 	monthIndex = getMonthIndex(monthStr);
 	if(monthIndex == -1)
-		quit("SpatialCUEFunction - MonthIndex not found %s, orginal parameters = %s\n", monthStr, str);
+		quit("SpatialCPUEFunction - MonthIndex not found %s, orginal parameters = %s\n", monthStr, str);
 
 
 	fisheryStr = tempStr + 3;// Length of the month string.
@@ -529,7 +534,7 @@ void SpatialCUEFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	// Right - now get the fisheryIndex.
 	fisheryIndex = getArrayIndex(bm->fisheryNAME, bm->K_num_fisheries, fisheryStr);
 	if(fisheryIndex == -1)
-		quit("SpatialCUEFunction - fishery Index not found %s, original parameter = %s\n", fisheryStr, str);
+		quit("SpatialCPUEFunction - fishery Index not found %s, original parameter = %s\n", fisheryStr, str);
 
 	readArray(&values, bm->nbox, valueStr, fp, no_checking, str);
 	for(i=0; i < bm->nbox; i++)
@@ -570,4 +575,41 @@ void TowTimeFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 		// Free allocated memory
 		free(values);
 	}
+}
+
+
+/**
+
+   Routine to read in taxes per species per fishery to act as penalties on discarded species.
+   This could be set by species OR by fishery, but the combination more flexible
+
+ */
+
+void taxFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
+{
+	char tempStr[50];
+	double *values = 0;
+	int i, speciesIndex;
+	char *strPtr;
+
+	strcpy(tempStr, str);
+	strPtr = strstr(tempStr, "tax");
+	*strPtr = '\0';
+
+	speciesIndex = getGuildSpeciesIndex(bm, tempStr);
+	if(speciesIndex == -1)
+	{
+		speciesIndex = getSpeciesIndex(bm, tempStr);
+		if(speciesIndex == -1)
+			quit("taxFunction - Failed to find a match for the species name %s, original parameter = %s\n", tempStr, str);
+	}
+	readArray(&values, bm->K_num_fisheries, valueStr, fp, no_checking, str);
+
+	for(i=0; i < bm->K_num_fisheries; i++)
+	{
+		bm->SP_FISHERYprms[speciesIndex][i][tax_id] = values[i];
+	}
+
+	// Free allocated memory
+	free(values);
 }
