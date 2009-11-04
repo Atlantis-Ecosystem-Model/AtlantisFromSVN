@@ -57,11 +57,18 @@
 					Removed the bm->spSTRNAME array.
 
 
+					23-07-2009 Bec Gorton
+					Added the new flagIsEstuary flag to the run prm file. If this is true
+					the initial conditions file must have the new SED tracer - this is then
+					used in the light attenuation equation in biophysics to model light attenuation
+					due to sediment in the water column.
+
 					28-10-2009 Bec Gorton
 					Removed the code that set the bm->K_num_fishedtac_sp value.
 
 					30-10-2009 Bec Gorton
 					Removed the K_num_invcohorts value.
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -256,6 +263,7 @@ void readRunParams(char *name, MSEBoxModel *bm)
 
 	/* Identify hemisphere model is in */
 	readkeyprm_i(fp,"flaghemisphere",&bm->flaghemisphere);
+	readkeyprm_i(fp,"flagIsEstuary",&bm->flagIsEstuary);
 
 	/* In case of emergencies (such as emocc) have vertebrate density scalar
 	to bring values in cdf up to actual values intended */
