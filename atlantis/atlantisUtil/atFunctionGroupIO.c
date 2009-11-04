@@ -152,7 +152,10 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
     int guild;
     int eatIndex= 0;
 
-	printf("fileName = %s\n", fileName);
+    if(verbose > 1)
+    	fprintf(llogfp, "reading in the functional group input file - %s\n", fileName);
+
+
 	FunctGroupArray = (FunctionalGroupStruct *)malloc(sizeof(FunctionalGroupStruct) * (bm->K_num_tot_sp + 1));
 	groupEatOrder = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 	groupMovementOrder = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
@@ -193,8 +196,8 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 
 		if(ch != '\t' && ch != '\n' && ch != '#')
 		{
-			if(debug)
-				printf("buf = %s\n",buf);
+			if(verbose > 1)
+				fprintf(llogfp, "buf = %s\n",buf);
 			// Get the group code.
 			// Get the first token in the line.
 			varStr = strtok ( buf, seps );
@@ -448,6 +451,16 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 			FunctGroupArray[i].GrazingTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
 			FunctGroupArray[i].invertProps = (InvertProps *)malloc(sizeof(InvertProps));
 			FunctGroupArray[i].invertProps->SP_IRR = 0.0;
+
+			/* Initalise the values in case functional groups are not active */
+			FunctGroupArray[i].invertProps->uptakeDL = 0.0;
+			FunctGroupArray[i].invertProps->uptakeNO = 0.0;
+			FunctGroupArray[i].invertProps->uptakeSi = 0.0;
+			FunctGroupArray[i].invertProps->uptakeFe = 0.0;
+			FunctGroupArray[i].invertProps->uptakeNH = 0.0;
+			FunctGroupArray[i].invertProps->uptakeDR = 0.0;
+			FunctGroupArray[i].invertProps->prodnDON = 0.0;
+
 		}
 
        FunctGroupArray[i].processProps =  (ProcessProps *)malloc(sizeof(ProcessProps) * FunctGroupArray[i].numCohorts);
