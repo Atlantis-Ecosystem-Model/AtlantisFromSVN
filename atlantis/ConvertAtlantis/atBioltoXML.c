@@ -46,6 +46,11 @@ Change the biology XML to contain a number of additional values:
 	- the type of the parameters are stored. The possible types are defined in AtlantisXMLAttributeTypeStrings.
 	- the possible value are also added with the LOOKUP attribute type.
 	- the recommended values
+
+
+
+	04-11-2009 Bec Gorton
+	Merged the k_SED functionality in the trunk into the bec-dev branch.
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -2193,6 +2198,8 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNode
 	createNode(fp, childGoupingNode, "k_DON", " Coefficient of light absorption due to DON", "", FLOAT, "0.0009");
 	createNode(fp, childGoupingNode, "k_DL", "Coefficient of light absorption due to labile detritus", "", FLOAT, "0.0038");
 	createNode(fp, childGoupingNode, "k_IS", " Basic coefficient of light absorption", "", FLOAT, "0.05");
+	createNode(fp, childGoupingNode, "k_SED", " Basic coefficient of light absorption due to sediment", "", FLOAT, "0.05");
+
 	createNode(fp, childGoupingNode, "KIOP_min", "Minimum level of light adaptation", "", FLOAT, "4.0");
 	createNode(fp, childGoupingNode, "KIOP_shift", "Minimum rate of shift under light adaptation", "", FLOAT, "0.25");
 	createNode(fp, childGoupingNode, "KI_avail", "Available light", "", FLOAT, "0.5");
