@@ -93,6 +93,9 @@
 
 	03-11-2009 Bec Gorton
 	Removed the SPtoCATid array as these values are no longer required
+
+	04-11-2009 Bec Gorton
+	Merged in Beths bycatch incentive code - revision 961.
  *********************************************************************/
 
 
@@ -1029,12 +1032,18 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->CumEffort = AllocInit2DArrayDouble(bm->nbox, bm->K_num_fisheries, 0.0);
 	bm->CatchTS_agedistrib = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
 	bm->CatchTS_agedistribOrig = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
+	bm->DAScalc = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
 	bm->DiscardTS_agedistrib = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
 	bm->DiscardTS_agedistribOrig = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
 	bm->Discards = AllocInit3DArrayDouble(bm->K_num_fisheries, bm->K_num_tot_sp, bm->nbox, 0.0);
 	bm->Effort = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
 	bm->Effort_hdistrib = AllocInit3DArrayDouble(K_num_effort_entries, bm->K_num_fisheries, bm->nbox, 0.0); // 12 months + one entry for today_effort and one entry for calc_effort
+	bm->EffortPenalty = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
 	bm->estinitpop = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
+
+	bm->GhostEffort = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
+	bm->FFCDR = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0 );
+
 	bm->LastCatch = AllocInit3DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	bm->FC_HABITATlike = AllocInit2DArrayInt(bm->K_num_cover_types, bm->K_num_fisheries, 0);
@@ -1046,14 +1055,14 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->Port_Fishery = AllocInit2DArrayInt(bm->K_num_ports, bm->K_num_fisheries, 0);
 	bm->Port_info = AllocInit2DArrayDouble(K_num_port_prm, bm->K_num_ports, 0.0);
 	bm->Port_distance = AllocInit2DArrayDouble(bm->nbox, bm->K_num_ports, 0.0);
-	bm->PortContrib = AllocInit2DArrayDouble(bm->nbox, bm->K_num_fisheries, 0.0);
+	bm->PortContrib = AllocInit3DArrayDouble(2, bm->nbox, bm->K_num_fisheries, 0.0);
 	bm->totPortContrib = AllocInit2DArrayDouble(2, bm->K_num_fisheries, 0.0);
 
 	// Not initialised.
 	bm->RecCatch = (FPTYPE **) alloc2d(bm->K_num_tot_sp, bm->nbox);
 	bm->RegionalData = AllocInit3DArrayDouble(2, nreg, bm->K_num_tot_sp, 1.0);
 
-	// The following are used but never set.
+	// The following are used but were never set.
 	bm->SizeCatch = AllocInit4DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
 	bm->SizeDiscard = AllocInit4DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
 
@@ -1478,8 +1487,12 @@ void modelshutdown(MSEBoxModel *bm)
 	free3d(bm->Discards);
 	free2d(bm->Effort);
 	free3d(bm->Effort_hdistrib);
+	d_free2d(bm->EffortPenalty);
+	d_free2d(bm->GhostEffort);
 	free3d(bm->LastCatch);
 	free2d(bm->fishstat);
+	d_free1d(bm->DAScalc);
+	d_free3d(bm->FFCDR);
 
 	i_free2d(bm->FC_HABITATlike);
 
@@ -1498,7 +1511,7 @@ void modelshutdown(MSEBoxModel *bm)
 
 	free2d(bm->Port_info);
 	free2d(bm->Port_distance);
-	free2d(bm->PortContrib);
+	free3d(bm->PortContrib);
 	free2d(bm->totPortContrib);
     i_free1d(bm->reg_season);
    // free2d(bm->TripCatch);
@@ -1529,6 +1542,7 @@ void modelshutdown(MSEBoxModel *bm)
 	free1d(bm->TotCumRecCatch);
 	free2d(bm->TotCumCatch);
 	free2d(bm->TotCumBiCatch);
+	free2d(bm->TotCumDiscards);
 	i_free2d(bm->inQuota);
 
 	/* Free market arrays */
