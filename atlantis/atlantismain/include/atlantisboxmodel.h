@@ -4544,6 +4544,7 @@ void	writeFaceGeom(FILE *fp, Face *f);
 int		createBMDataFile(char *name, MSEBoxModel *bm, int dtype);
 int		createBMSummaryDataFile(char *name, MSEBoxModel *bm);
 int	    readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, FPTYPE **p, int *size, int verifsize);
+int 	readkeyprm_iarray_checked(FILE *fp, int entry_type, char *key, int **p, int *size, int verifsize);
 void    alloc_names(MSEBoxModel *bm);
 void    readBMEpiData(int fid, int dump, MSEBoxModel *bm);
 void    readBMEpiInfo(int fid, MSEBoxModel *bm);
