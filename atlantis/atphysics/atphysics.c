@@ -51,6 +51,7 @@
 #include <ctype.h>
 #include <atlantisboxmodel.h>
 #include <atPhysics.h>
+#include <atlantisutil.h>
 
 /* Prototypes for physical routines */
 void    bioturb(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
@@ -101,7 +102,6 @@ once, after the box model structure has been set up.
 *********************************************************************/
 void initPhysics(MSEBoxModel *bm)
 {
-    char key[BMSLEN];
     int b = 0;
     int k = 0;
     int i;
@@ -385,13 +385,13 @@ void initPhysics(MSEBoxModel *bm)
 					quit("pss_mult2 values must be >0 for point sources that are being scaled.\n");
 			}
 
-			readkeyprm_darray_checked(pfp, no_checking, "pss_period2", &bm->pss_period2, &counter, bm->npss);
+			readkeyprm_iarray_checked(pfp, no_checking, "pss_period2", &bm->pss_period2, &counter, bm->npss);
 			for(k=0; k<bm->npss; k++){
 				if(bm->psschange[k] && bm->pss_period2[k] <= 0)
 					quit("pss_period2 values must be >0 for point sources that are being scaled.\n");
 			}
 
-			readkeyprm_darray_checked(pfp, no_checking, "pss_start2", &bm->pss_start2, &counter, bm->npss);
+			readkeyprm_iarray_checked(pfp, no_checking, "pss_start2", &bm->pss_start2, &counter, bm->npss);
 		}
 
 	/* Calculate initial sediment parameters such as
