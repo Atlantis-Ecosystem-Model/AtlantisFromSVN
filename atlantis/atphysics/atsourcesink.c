@@ -41,7 +41,7 @@
 					were read before we try to free them.
 					Also changed the call to read in the Solar_radiation to produce an
 					error if these parameters are not found.
-					
+
 					22-04-2009 Bec Gorton
 					Moved the static output files in the atPhysicsModule
 					so they can be freed at the end of the model run.
@@ -67,7 +67,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
     int i = 0;
     int n = 0;
     FPTYPE vol = 0;
-	FPTYPE nut_scale, end_date;
+	FPTYPE nut_scale = 0.0, end_date;
 
 	if( verbose )
 		fprintf(stderr,"Entering sourceSink\n");
@@ -168,8 +168,9 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 								} else {
 									nut_scale = bm->nut_mult2;
 								}
-							} else
+							} else{
 								nut_scale = bm->nut_mult;
+							}
 						} else {
 							nut_scale = bm->nut_mult*((bm->t - (bm->pss_start*86400.0))/(bm->pss_period*86400.0));
 						}
