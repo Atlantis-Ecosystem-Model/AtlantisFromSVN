@@ -317,8 +317,9 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 	 * values in speciesParamStructArray don't have to be in any particular order
 	 */
 	index = getSpeciesParamIndex(speciesParamStructArray, tot_prms, paramID);
-	printf("Read species parameters %s\n", speciesParamStructArray[index].tag);
 
+    if(verbose > 1)
+    	printf("Read species parameters %s\n", speciesParamStructArray[index].tag);
 
 	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, speciesParamStructArray[index].tag);
 	if (attributeGroup == NULL)
