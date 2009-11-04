@@ -308,6 +308,10 @@ void MPAoverfishedXML(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *value
 	SpeciesNodeXML(bm, parent, str, valueStr,"MPAoverfished");
 }
 
+void EffortPenaltyXML(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
+
+	FisheriesNodeXML(bm, parent, str, valueStr,"EffortPenalty");
+}
 
 void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 
@@ -447,6 +451,18 @@ void ManagementEffortXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 		FisheriesVerticalEffortDistXML);
 
 
+	parseFile(
+				bm,
+				fp,
+				groupingNode,
+				"EffortPenalty",
+				"^EffortPenalty",
+				"Effort panalties applied for fishing in different locations - Chris Wilcox idea to steer people to desired locaiton when using effort caps and ITE",
+				"",
+				FLOATARRAY, bm->nbox,
+				createFisheryXMLNodes,
+				EffortPenaltyXML);
+
 	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "CPUE_Thresholds", "CPUE thresholds - CPUEs above or below this tonnes/days-at-sea for a target species will cause an effort shift", "", "");
 
 
@@ -485,6 +501,7 @@ void PortIndexXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode)
 	createNodeValueNextLine(fp, childGroupingNode, "ports_pop", "Population of each port (numbers as of 2001)", "People", INTEGER);
 	createNodeValueNextLine(fp, childGroupingNode, "ports_markets", "Which market is feed by each port (for economic model)", "", BOOLEAN);
 	createNode(fp, childGroupingNode, "k_proprecfish", "The proportion of the population who fish recreationally", "", FLOAT, "0.20");
+
 
 }
 

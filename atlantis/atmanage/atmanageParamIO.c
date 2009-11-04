@@ -80,6 +80,34 @@ void ReadPrescribedEffortDistributionXML(MSEBoxModel *bm, xmlNodePtr parent) {
 	}
 }
 
+/**
+ * Read integer data into the given array.
+ *
+ */
+void readEffortPenaltyXMLData(MSEBoxModel *bm, xmlNodePtr parent) {
+	FPTYPE *values = 0;
+	int fisheryIndex, b;
+	xmlNodePtr attributeNode;
+
+	attributeNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, "EffortPenalty");
+	if (attributeNode == NULL)
+		quit("Effort/EffortPenalty attribute group not found.\n");
+
+	if (verbose)
+		printf("Reading EffortPenalty values\n");
+
+	/* Read in the data for each functional group.*/
+	for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
+
+		readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeNode, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values,  bm->nbox);
+
+		for (b = 0; b < bm->nbox; b++){
+			bm->EffortPenalty[b][fisheryIndex] = values[b];
+		}
+
+		free(values);
+	}
+}
 
 /**
  * Read integer data into the given array.
@@ -451,6 +479,10 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	bm->flagnewport = (int) (readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagnewport"));
 	bm->flagchangepop = (int) (readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagchangepop"));
 
+    /** Fisheries flags **/
+	bm->DynDAS = (int) (readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "dynDAS"));
+
+
 	/* Set flagfinfish and check it matches the flagfish settings read in from the harvest input file. */
 	bm->flagfinfish = (int) (readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagfinfish"));
 
@@ -523,6 +555,9 @@ void readManagementEffortXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 
 	ReadPrescribedEffortDistributionXML(bm, groupingNode);
 	readFisheryParamXMLFloat(bm, groupingNode, "VerticalEffortDistribution", no_checking, bm->atManageModule->origEffort_vdistrib, bm->wcnz);
+
+	/* Read in the new EffortPenalty values */
+	readEffortPenaltyXMLData(bm, groupingNode);
 
 	childGroupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "CPUE_Thresholds");
 	if(childGroupingNode == NULL)
@@ -807,6 +842,9 @@ void readManagementPerformanceIndicatorsXML(MSEBoxModel *bm,  xmlNodePtr rootnod
 	bm->habcoefft = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode,  no_checking, "habcoefft" );
 	bm->tepcoefft = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode,  no_checking, "tepcoefft" );
 	bm->sharkcoefft = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode,  no_checking, "sharkcoefft" );
+
+
+
 }
 
 

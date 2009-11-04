@@ -218,7 +218,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 
 							if(bm->TemporalBycatchAvoid){
 								/* If taking temporal exposure to bycatch species (and discards) into account when scheduling effort */
-								ExpExposure = bm->SP_prms[spp_id][spconcern_id] * bm->BlackBook[nf][ns][sp][month][bycatch_id];
+								ExpExposure = FunctGroupArray[sp].speciesParams[sp_concern_id] * bm->BlackBook[nf][ns][sp][month][bycatch_id];
 							} else
 								ExpExposure  = 0;
 
@@ -229,12 +229,12 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 								   species specific level
 								 */
 								ans = (bm->SP_FISHERYprms[sp][nf][saleprice_id]
-									* ExpCatch / (ExpEffort + small_num)) - TripCost / ntarg - bm->SP_FISHERYprms[spp_id][nf][tax_id] * ExpExposure / (ExpEffort + small_num);
+									* ExpCatch / (ExpEffort + small_num)) - TripCost / ntarg - bm->SP_FISHERYprms[sp][nf][tax_id] * ExpExposure / (ExpEffort + small_num);
 							}
 
 							if(do_debug){
 								fprintf(llogfp,"Time: %e %s %s ExpCatch: %e, TripLength: %e price: %e, ExpEffort: %e, TripCost: %e, tax: %e, ExpExposure: %e, ans %e\n",
-									bm->dayt, bm->fisheryNAME[nf], bm->spNAME[sp], ExpCatch, TripLength, bm->SP_FISHERYprms[sp][nf][saleprice_id], ExpEffort, TripCost, bm->SP_FISHERYprms[spp_id][nf][tax_id], ExpExposure, ans);
+									bm->dayt, bm->fisheryNAME[nf], bm->spNAME[sp], ExpCatch, TripLength, bm->SP_FISHERYprms[sp][nf][saleprice_id], ExpEffort, TripCost, bm->SP_FISHERYprms[sp][nf][tax_id], ExpExposure, ans);
 							}
 
 							if(ans < 0)
@@ -515,8 +515,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 
 							if(bm->TemporalBycatchAvoid){
 								/* If taking temporal exposure to bycatch species (and discards) into account when scheduling effort */
-								spp_id = bm->SPid[sp];
-								ExpExposure = bm->SP_prms[spp_id][spconcern_id] * bm->BlackBook[nf][ns][sp][checkmonth][bycatch_id];
+								ExpExposure = FunctGroupArray[sp].speciesParams[sp_concern_id] * bm->BlackBook[nf][ns][sp][checkmonth][bycatch_id];
 							} else
 								ExpExposure  = 0;
 
@@ -733,8 +732,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 
 							if(bm->TemporalBycatchAvoid){
 								/* If taking temporal exposure to bycatch species (and discards) into account when scheduling effort */
-								spp_id = bm->SPid[sp];
-								ExpExposure = bm->SP_prms[spp_id][spconcern_id] * bm->BlackBook[nf][ns][sp][month][bycatch_id];
+								ExpExposure = FunctGroupArray[sp].speciesParams[sp_concern_id] * bm->BlackBook[nf][ns][sp][month][bycatch_id];
 							} else
 								ExpExposure  = 0;
 

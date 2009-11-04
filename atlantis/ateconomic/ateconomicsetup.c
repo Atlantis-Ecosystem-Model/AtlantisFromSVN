@@ -143,7 +143,7 @@ void setUpEntryNames(MSEBoxModel *bm)
 void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 {
 	char   economicsfile[120];
-	FPTYPE this_catch = 0.0, this_effort = 0, max_month_effort = 0, down_time = 0, tot_quota_owned = 0, tot_TAC = 0;
+	FPTYPE this_catch = 0.0, this_effort = 0, max_month_effort = 0, down_time = 0, tot_quota_owned = 0, tot_TAC = 0, loadDetFC = 0;
 	FPTYPE divnumhr = 1.0 / 24.0;
 	int i = 0, b = 0, nf = 0, ns = 0, porti = 0, home_port = 0, mth = 0, sp = 0, quitcheck = 0, in_quota = 0,
 		trade_sp = 0, flagspdiscard = 0, chrt = 0;
@@ -294,7 +294,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 					/* Get expected discards */
 					if( bm->TemporalBycatchAvoid || bm->SpatialBycatchAvoid ){
 						flagspdiscard = (int)(bm->SP_FISHERYprms[sp][i][flagdiscard_id]);
-						chrt = (int)(bm->SP_prms[sp][age_mat_id]);
+						chrt = (int)(FunctGroupArray[sp].speciesParams[age_mat_id]);
 						switch(flagspdiscard){
 						case fixed_discard:	/* Fixed proportion discarded */
 							loadDetFC = bm->SP_FISHERYprms[sp][i][FFCDR_id];
@@ -309,13 +309,13 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 							quit("No code for having bycatch taxation and this form of dicsarding (size-based, imposed or density dependent) - change flagdiscard or recode\n");
 							break;
 						}
-						bm->QuotaAlloc[i][ns][sp][cummonthbycatch_id] = bm->BlackBook[i][ns][sp][0][hist_id] * (1 - loadDetFC) * bm->SP_prms[sp][spconcern_id];
+						bm->QuotaAlloc[i][ns][sp][cummonthbycatch_id] = bm->BlackBook[i][ns][sp][0][hist_id] * (1 - loadDetFC) * FunctGroupArray[sp].speciesParams[sp_concern_id];
 						for(mth=0; mth<12; mth++){
 							/* Set initial BlackBook bycatch values for the starting year */
-							bm->BlackBook[i][ns][sp][mth][bycatch_id] = bm->BlackBook[i][ns][sp][mth][hist_id] * (1 - loadDetFC) * bm->SP_prms[sp][spconcern_id];
+							bm->BlackBook[i][ns][sp][mth][bycatch_id] = bm->BlackBook[i][ns][sp][mth][hist_id] * (1 - loadDetFC) * FunctGroupArray[sp].speciesParams[sp_concern_id];
 
 							for(b=0; b<bm->nbox; b++){
-								bm->SpatialDisPUE[i][ns][mth][b] = bm->SpatialCPUE[i][ns][mth][b] * (1 - loadDetFC) * bm->SP_prms[sp][spconcern_id];
+								bm->SpatialDisPUE[i][ns][mth][b] = bm->SpatialCPUE[i][ns][mth][b] * (1 - loadDetFC) * FunctGroupArray[sp].speciesParams[sp_concern_id];
 							}
 						}
 

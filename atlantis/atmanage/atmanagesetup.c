@@ -110,6 +110,9 @@
 			code that was not freeing the memory arrays allocated when the management module is
 			not turned on.
 
+			16/6/2009 Beth Fulton
+			Replaced SP_of_Concern[sp] with FunctGroupArray[sp].speciesParams[sp_concern_id]
+
 			29-06-2009 Bec Gorton
 			Moved the setupFisheryPrmStrings function into the new atHarvest module. These values
 			are need when reading in the harvest input parameters.
@@ -297,6 +300,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_tot_sp, 0.0 );
         bm->TotCumBiCatch = AllocInit2DArrayDouble(nfleets, bm->K_num_tot_sp, 0.0 );
 		bm->inQuota = AllocInit2DArrayInt(bm->K_num_tot_sp, nfleets, 0);
+		bm->TotCumDiscards = AllocInit2DArrayDouble( nfleets, bm->K_num_tot_sp, 0.0 );
         return;
     }
 
@@ -1394,6 +1398,7 @@ void managePreLoadArrayAllocation ( MSEBoxModel *bm )
 	bm->TotCumRecCatch = AllocInit1DArrayDouble( bm->K_num_tot_sp, 0.0 );
 	bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_tot_sp, 0.0 );
 	bm->TotCumBiCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_tot_sp, 0.0 );
+	bm->TotCumDiscards = AllocInit2DArrayDouble( nfleets, bm->K_num_tot_sp, 0.0 );
 
 
 	/* Allocate and init memory for default MPAs and read-in MPA arrays */

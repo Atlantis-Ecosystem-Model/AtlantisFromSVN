@@ -155,11 +155,11 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 	sprintf(bm->fisheryParamNAME[selcurve_id], "%s", "_selcurve");
 	sprintf(bm->fisheryParamNAME[flagmanage_id], "%s", "_flagmanage");
 	sprintf(bm->fisheryParamNAME[flagTACpartipcate_id], "%s", "flagTACparticipate_");
-	//sprintf(bm->fisheryParamNAME[flagDV_id], "%s", "_flagDV");
+	sprintf(bm->fisheryParamNAME[flagDV_id], "%s", "_flagDV");
 
 	sprintf(bm->fisheryParamNAME[flagcap_id], "%s", "_flagcap");
-	//sprintf(bm->fisheryParamNAME[flagcap_peak_id], "%s", "_flagcap_peak");
-	//sprintf(bm->fisheryParamNAME[flaguseall_id], "%s", "_flaguseall");
+	sprintf(bm->fisheryParamNAME[flagcap_peak_id], "%s", "_flagcap_peak");
+	sprintf(bm->fisheryParamNAME[flaguseall_id], "%s", "_flaguseall");
 
 	sprintf(bm->fisheryParamNAME[flagseasonal_id], "%s", "_flagseasonal");
 	sprintf(bm->fisheryParamNAME[flagmpa_id], "%s", "_flagmpa");
@@ -201,7 +201,7 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 	sprintf(bm->fisheryParamNAME[cap_id], "%s", "_cap");
 	sprintf(bm->fisheryParamNAME[seasonopen_id], "%s", "_seasonopen");
 	sprintf(bm->fisheryParamNAME[seasonclose_id], "%s", "_seasonclose");
-	//sprintf(bm->fisheryParamNAME[mFCpeak_id], "%s", "_mFCpeak");
+	sprintf(bm->fisheryParamNAME[mFCpeak_id], "%s", "_mFCpeak");
 
 	sprintf(bm->fisheryParamNAME[landallTAC_sp_id], "%s", "_landallTAC_sp");
 	sprintf(bm->fisheryParamNAME[max_num_sp_id], "%s", "_max_num_sp");
@@ -209,7 +209,7 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 	sprintf(bm->fisheryParamNAME[FC_restrict_id], "%s", "_FC_restrict");
 	sprintf(bm->fisheryParamNAME[FC_period_id], "%s", "_FC_period");
 	sprintf(bm->fisheryParamNAME[FC_period2_id], "%s", "_FC_period2");
-	//sprintf(bm->fisheryParamNAME[deemedvalue_id], "%s", "_deemedvalue");
+	sprintf(bm->fisheryParamNAME[deemedvalue_id], "%s", "_deemedvalue");
 
 	sprintf(bm->fisheryParamNAME[FC_restrict_endangered_id], "%s", "_FC_restrict_endangered");
 	sprintf(bm->fisheryParamNAME[FC_endanger_period_id], "%s", "_FC_endanger_period");

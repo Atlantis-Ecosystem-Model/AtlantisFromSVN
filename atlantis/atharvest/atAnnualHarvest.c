@@ -263,6 +263,7 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 		for(b=0; b<bm->nbox; b++){
 			bm->OldCumEffort[k][b] = bm->CumEffort[k][b];
 			bm->CumEffort[k][b] = 0;
+			bm->GhostEffort[b][k] = 0;
 		}
 		for(b=0; b<K_num_harvest_indx; b++){
 			bm->harvestindx[k][b] = 0;
@@ -275,6 +276,7 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 				for(b=0; b<bm->nbox; b++){
 					bm->CumDiscards[k][n][b] = 0;
 				}
+				bm->TotCumDiscards[k][n] = 0.0;
 			}
 		}
 	}

@@ -381,6 +381,7 @@ void GroupCatchSelectivityXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *
 	int speciesIndex, cohort = juv_id;
 	xmlNodePtr speciesNode;
 
+//	fprintf(bm->logFile, "str = %s\n", str);
 	strcpy ( tempStr, str );
 
 	// Get the speciesIndex
@@ -400,6 +401,7 @@ void GroupCatchSelectivityXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *
 
 	/* Get the species node and set the cohort value */
 	speciesNode = getOrCreateAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode);
+
 	setAtlantisXMLNodeValue(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[cohort], valueStr);
 }
 

@@ -128,22 +128,22 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 						catch_count = bm->TotCumCatch[sp][nf];
 						if(bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (sp < bm->K_num_fished_sp))){
 							/* Include discards in the count if they are a aspecies of concern and they aren't already counted (don't want to double dip) */
-							catch_count += bm->SP_prms[sp][spconcern_id] * bm->TotCumDiscards[sp][nf];
+							catch_count += FunctGroupArray[sp].speciesParams[sp_concern_id] * bm->TotCumDiscards[sp][nf];
 						}
 						if(catch_count > quota){
-							FinalDV = bm->SP_FISHERYprms[spp_id][nf][saleprice_id] * DVscale;
+							FinalDV = bm->SP_FISHERYprms[sp][nf][saleprice_id] * DVscale;
 
 							/* For complex deemed values need to take into account marketing costs too */
 							if(fdv == complexDV_id){
 								 FinalDV -= bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id];
 							}
 						}
-						bm->SP_FISHERYprms[spp_id][nf][saleprice_id] -= FinalDV;
+						bm->SP_FISHERYprms[sp][nf][saleprice_id] -= FinalDV;
 
 						/* Or if using taxes and have exceeded the quota then the price becomes a tax instead */
 						if( bm->TemporalBycatchAvoid || bm->SpatialBycatchAvoid ){
 							if(catch_count > quota){
-								bm->SP_FISHERYprms[spp_id][nf][saleprice_id] = -1.0 * bm->SP_FISHERYprms[spp_id][nf][tax_id];
+								bm->SP_FISHERYprms[sp][nf][saleprice_id] = -1.0 * bm->SP_FISHERYprms[sp][nf][tax_id];
 							}
 						}
 					}

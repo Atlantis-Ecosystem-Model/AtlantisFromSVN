@@ -36,6 +36,9 @@
 			Got rid of the bm->SPid array. The isImpacted variable in the FunctGroupArray is not used to determine
 			if a group is impacted by fishing.
 
+			16/6/2009 Beth Fulton
+				Replaced SP_of_Concern[sp] with FunctGroupArray[sp].speciesParams[sp_concern_id]
+
 			28-10-2009 Bec Gorton
 			Removed references to the K_num_impacted_sp and K_num_fished_sp variables.
 
@@ -159,7 +162,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 		Cslope = 0, Num_yr = 0, CPUE_now = 0, CPUE_start = 0, CPUE_ratio = 0, FTARG = 0, RBC = 0, Blim = 0, FrefC = 0,
 		totTAC = 0, TACorig = 0, TAC_prop = 0, TAC_scale = 0, RBC_alloc = 0, olddiff = 0, newdiff = 0,
 		FC_ratio = 0, FC2_ratio = 0, spA_TAC = 0, spB_TAC = 0, spC_TAC = 0, expect_spB = 0, expect_spC = 0,
-		end_date = 0, start_date = 0, period = 0;
+		end_date = 0, start_date = 0, period = 0, totcatch = 0, avg_DAS = 0, num_DAS = 0;
 
 	if(verbose)
 		printf("Making management decisions\n");
@@ -186,6 +189,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 	for(sp=0; sp<bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].isFished == TRUE){
 			cue_spatial_closure = 0;
+			bm->DAScalc[sp] = 0;
 
 			assess_flag_sp = (int)(FunctGroupArray[sp].speciesParams[assess_flag_id]);
 			if(!assess_flag_sp)
@@ -330,18 +334,27 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 
 			/* Get total quota for the previous year */
 			totTAC = 0;
+			totcatch = 0;
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
 				in_quota = bm->inQuota[nf][sp];
-				if(!flagrecfish && in_quota){
-					/* Don't include recfishing in quota allocation for now (as often not quota-ed)
-					FIX - may have to change this if recfishing becomes quota allocated group
-					*/
+				if(!flagrecfish){
+					if(in_quota){
+						/* Don't include recfishing in quota allocation for now (as often not quota-ed)
+						FIX - may have to change this if recfishing becomes quota allocated group
+						*/
 
-					/* Also update annual reporting and storage of old quotas */
-					bm->TACamt[sp][nf][old_id] = bm->TACamt[sp][nf][now_id];
+						/* Also update annual reporting and storage of old quotas */
+						bm->TACamt[sp][nf][old_id] = bm->TACamt[sp][nf][now_id];
 
-					totTAC += bm->TACamt[sp][nf][now_id];
+						totTAC += bm->TACamt[sp][nf][now_id];
+					}
+					if(FunctGroupArray[sp].speciesParams[sp_concern_id]){
+						totcatch += bm->TotCumCatch[sp][nf];
+						if(bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (sp < bm->K_num_fished_sp))){
+							totcatch += bm->TotCumDiscards[sp][nf];
+						}
+					}
 				}
 			}
 
@@ -372,6 +385,11 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 				}
 			}
 
+			/* When calculating days-at-sea cap resets only include species of concern and species where catch is actually taken */
+			if(FunctGroupArray[sp].speciesParams[sp_concern_id] && (totcatch > 0)){
+				bm->DAScalc[sp] = RBC / (totcatch + small_num);
+			}
+
 		/* For all other tiers don't shift TAC unless sufficiently different from current TAC */
 			if(fabs(RBC - totTAC) < bm->TAC_crit_change){
 				continue;
@@ -380,21 +398,21 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 		/* FIX - add multi-year quotas */
 
 		/* FIX - dynamic phase out rules needed */
-		for(nf=0; nf<bm->K_num_fisheries; nf++){
-			/* If phase out date elapsed turn off ability to have TAC for the group */
-			if(bm->SP_FISHERYprms[sp][nf][phase_out_id] > bm->dayt){
-				bm->phased_out[sp][nf] = 0.0;
-			} else if(bm->SP_FISHERYprms[sp][nf][phase_start_id] > bm->dayt){
-				end_date = bm->SP_FISHERYprms[sp][nf][phase_out_id];
-				start_date = bm->SP_FISHERYprms[sp][nf][phase_start_id];
-				period = end_date - start_date;
-				TAC_scale = 1.0 - (bm->dayt - start_date) / period;
-				bm->phased_out[sp][nf] = TAC_scale;
-			} else {
-				/* Do nothing so keep as 1.0 */
-				bm->phased_out[sp][nf] = 1.0;
+			for(nf=0; nf<bm->K_num_fisheries; nf++){
+				/* If phase out date elapsed turn off ability to have TAC for the group */
+				if(bm->SP_FISHERYprms[sp][nf][phase_out_id] > bm->dayt){
+					bm->phased_out[sp][nf] = 0.0;
+				} else if(bm->SP_FISHERYprms[sp][nf][phase_start_id] > bm->dayt){
+					end_date = bm->SP_FISHERYprms[sp][nf][phase_out_id];
+					start_date = bm->SP_FISHERYprms[sp][nf][phase_start_id];
+					period = end_date - start_date;
+					TAC_scale = 1.0 - (bm->dayt - start_date) / period;
+					bm->phased_out[sp][nf] = TAC_scale;
+				} else {
+					/* Do nothing so keep as 1.0 */
+					bm->phased_out[sp][nf] = 1.0;
+				}
 			}
-		}
 
 		/* Set total quota changes - checking for "phased out" fisheries.
 		   Then allocate across the fisheries.
@@ -631,6 +649,29 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Report new TACs */
 	Report_TACs(bm, llogfp);
+
+	/* Reset Days-At-Sea caps */
+	if(bm->DynDAS || bm->UsingEffortIncentive){
+		for(nf=0; nf<bm->K_num_fisheries; nf++){
+			avg_DAS = 0;
+			num_DAS = 0;
+			for(sp=0; sp<bm->K_num_tot_sp; sp++){
+				if(FunctGroupArray[sp].isFished == TRUE){
+					if(FunctGroupArray[sp].speciesParams[sp_concern_id]){
+						avg_DAS += bm->DAScalc[sp];
+						num_DAS++;
+					}
+				}
+			}
+
+			/* Rescale effort cap based on average ratio of RBC and last year's catch (across species) */
+			if(num_DAS > 0){
+				avg_DAS /= num_DAS;
+				bm->FISHERYprms[nf][cap_id] *= avg_DAS;
+			}
+		}
+	}
+
 
 	return;
 

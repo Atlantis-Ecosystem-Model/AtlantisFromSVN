@@ -28,7 +28,7 @@
 #include <libxml/parser.h>
 #include <libxml/xpath.h>
 
-#define numFisheryParams 65
+#define numFisheryParams 70
 #define numGroupFisheryParams 42
 
 /**
@@ -80,6 +80,11 @@ SpeciesParamStruct FisheryParamsArray[numFisheryParams] =
 		{ "SelectivityChange", SEL_num_changes_id, integer_check, 1.0 },
 		{ "NumCoverageChanges", P_num_changes_id, integer_check, 1.0 },
 		{ "NumSweptAreaChanges", SWEPT_num_changes_id, integer_check, 1.0 },
+		/* Not sure that these checking types are correct */
+		{ "FlagCapPeak", flagcap_peak_id, integer_check, 1.0 },
+		{ "FlagUseAll", flaguseall_id, integer_check, 1.0 },
+		{ "FlagDV", flagDV_id, integer_check, 1.0 },
+		{ "DeemedValue", deemedvalue_id, integer_check, 1.0 },
 
 
 		/* Management values - these are read in from the management input file */
@@ -122,6 +127,7 @@ SpeciesParamStruct FisheryParamsArray[numFisheryParams] =
 
 		{ "EndangeredRestrictedEffortProportion", FC_restrict_endangered_id, no_checking, 1.0 },
 		{ "EndangeredRestrictionPeriod", FC_endanger_period_id, integer_check, 1.0 },
+		{ "mFCPeak", mFCpeak_id, no_checking, 1.0 },
 
 		{ "NumEffortChanges", EFF_num_changes_id, integer_check, 1.0 },
 		{ "NumChangesEffortCap", CAP_num_changes_id, integer_check, 1.0 },

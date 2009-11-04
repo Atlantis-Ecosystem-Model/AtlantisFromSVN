@@ -127,13 +127,13 @@
 #define PACKAGE_NAME "Atlantis"
 
 /* Define to the full name and version of this package. */
-#define PACKAGE_STRING "Atlantis 1.0"
+#define PACKAGE_STRING "Atlantis 2.0"
 
 /* Define to the one symbol short name of this package. */
 #define PACKAGE_TARNAME "atlantis"
 
 /* Define to the version of this package. */
-#define PACKAGE_VERSION "1.0"
+#define PACKAGE_VERSION "2.0"
 
 /* Define as the return type of signal handlers (`int' or `void'). */
 #define RETSIGTYPE void
@@ -142,7 +142,7 @@
 #define STDC_HEADERS 1
 
 /* Version number of package */
-#define VERSION "1.0"
+#define VERSION "2.0"
 
 /* Define to rpl_malloc if the replacement function should be used. */
 /* #undef malloc */

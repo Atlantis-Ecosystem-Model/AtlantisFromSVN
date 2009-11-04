@@ -596,13 +596,10 @@ void taxFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	strPtr = strstr(tempStr, "tax");
 	*strPtr = '\0';
 
-	speciesIndex = getGuildSpeciesIndex(bm, tempStr);
+	speciesIndex = getSpeciesIndex(bm, tempStr);
 	if(speciesIndex == -1)
-	{
-		speciesIndex = getSpeciesIndex(bm, tempStr);
-		if(speciesIndex == -1)
-			quit("taxFunction - Failed to find a match for the species name %s, original parameter = %s\n", tempStr, str);
-	}
+		quit("taxFunction - Failed to find a match for the species name %s, original parameter = %s\n", tempStr, str);
+
 	readArray(&values, bm->K_num_fisheries, valueStr, fp, no_checking, str);
 
 	for(i=0; i < bm->K_num_fisheries; i++)

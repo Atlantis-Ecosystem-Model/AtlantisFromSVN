@@ -446,12 +446,12 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 				catch_count = bm->TotCumCatch[sp][nf];
 				if(bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (sp < bm->K_num_fished_sp))){
 					/* Include discards in the count if they are a aspecies of concern and they aren't already counted (don't want to double dip) */
-						catch_count += bm->SP_prms[sp][spconcern_id] * bm->TotCumDiscards[sp][nf];
+						catch_count += FunctGroupArray[sp].speciesParams[sp_concern_id] * bm->TotCumDiscards[sp][nf];
 				}
 				if(catch_count > quota){
 					tax_revenue += bm->SP_FISHERYprms[sp][nf][tax_id] * bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id];
 					if(bm->BycatchCountDiscards){
-						tax_revenue += bm->SP_FISHERYprms[sp][nf][tax_id] * bm->SP_prms[sp][spconcern_id] * bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id];
+						tax_revenue += bm->SP_FISHERYprms[sp][nf][tax_id] * FunctGroupArray[sp].speciesParams[sp_concern_id] * bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id];
 					}
 				}
 			}

@@ -125,6 +125,7 @@ void  Init_Fisheries_Arrays(MSEBoxModel *bm, int ij)
 		if(FunctGroupArray[k].isImpacted == TRUE){
 			for(n=0; n<bm->K_num_fisheries; n++){
 				bm->CumDiscards[k][n][ij] += bm->Discards[ij][k][n];
+				bm->TotCumDiscards[k][n] += bm->Discards[ij][k][n];
 				bm->Discards[ij][k][n] = 0.0;
 			}
 			for(n=0; n<bm->nbox; n++){
