@@ -247,6 +247,9 @@ int i=0;
 	   }
 	   else {
 /* A single value was located, so populate the array */
+		   if((*p) == NULL)
+			   quit("readkeyprm_darray array is null. Should have been a double array of length %d\n", *size);
+
 	      (*p)[i] = val;
 	      lastval = val;
 	   }
