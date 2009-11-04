@@ -86,6 +86,9 @@
 					06-07-2009 Bec Gorton
 					First attempt to split the atmanage code into atharvest, atmanage and atImplementation.
 
+					22-07-2009 Bec Gorton
+					Got rid of lots of crap that was being written to stdout.
+
 *********************************************************************/
 
 #include <stdio.h>
