@@ -186,7 +186,7 @@ extern FPTYPE
 	r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15,
 	FFDDR, FDR_DL, FDON_D, FDR_DC, EDR_BC,
 	R_0_T15, R_D_T15, X_RS, Q10, RelTol, Dmax, Enviro_turb, Flux_tol,
-	k_w, k_PN, k_DON, k_DL, k_IS, K_TUR_DEP, K_addepth, K_conc, K_nit_T15, k_wetdry,
+	k_w, k_PN, k_DON, k_DL, k_IS, k_SED, K_TUR_DEP, K_addepth, K_conc, K_nit_T15, k_wetdry,
 	KI_avail, KIOP_min, KIOP_shift, X_ON, X_CN, X_CHLN, X_SiN, X_FeN,
 	K_IRR, K_MAX_IRR, K_MAX_TUR, K_MIN_IRR, K_TUR,
 	XPB_DL, XPB_DR, XBB_DL, XBB_DR, FDL_wc,
