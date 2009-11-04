@@ -48,6 +48,9 @@
 			Removed references to the K_num_fished_sp and K_num_impacted_sp. Arrays that were this
 			size have been resized to K_num_tot_sp.
 
+
+			04-11-2009 Bec Gorton
+			Merged in Beths new bycatch incentive code.
 ******************************************************************************************/
 
 
@@ -74,7 +77,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 		lost_pi = 0, cumcatch = 0, prop_olease = 0, prop_tlease = 0, expectedEffort = 0, pi_bound = 0,
 		totneweffort = 0, totoldeffort = 0, totallpi = 0, allocedeffort = 0, final_toteffort = 0,
 		remain_effort = 0, totpi = 0, totppi = 0, down_time = 0, rescale_ratio = 0, new_bound = 0,
-		cum_pi = 0, this_profit = 0, this_effort = 0, rescale_effort = 0;
+		cum_pi = 0, this_profit = 0, this_effort = 0, rescale_effort = 0, ExpExposure = 0;
 	FPTYPE min_month_effort = 1;
 
 	/* If no yearly effort plan write last years effort schedule and skip ahead */
@@ -212,17 +215,26 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							if(!bm->SP_FISHERYprms[sp][nf][q_id])
 								continue;
 							ExpCatch = bm->BlackBook[nf][ns][sp][month][expect_id];
+
+							if(bm->TemporalBycatchAvoid){
+								/* If taking temporal exposure to bycatch species (and discards) into account when scheduling effort */
+								ExpExposure = bm->SP_prms[spp_id][spconcern_id] * bm->BlackBook[nf][ns][sp][month][bycatch_id];
+							} else
+								ExpExposure  = 0;
+
 							if(ExpEffort < small_num)
 								ans = 0;
 							else {
-								/* Put ntargets in as trip cost not born by one species individually */
+								/* Put ntargets in as trip cost not born by one species individually, but have tax at
+								   species specific level
+								 */
 								ans = (bm->SP_FISHERYprms[sp][nf][saleprice_id]
-									* ExpCatch / (ExpEffort + small_num)) - TripCost / ntarg;
+									* ExpCatch / (ExpEffort + small_num)) - TripCost / ntarg - bm->SP_FISHERYprms[spp_id][nf][tax_id] * ExpExposure / (ExpEffort + small_num);
 							}
 
 							if(do_debug){
-								fprintf(llogfp,"Time: %e %s %s ExpCatch: %e, TripLength: %e price: %e, ExpEffort: %e, TripCost: %e, ans %e\n",
-									bm->dayt, bm->fisheryNAME[nf], bm->spNAME[sp], ExpCatch, TripLength, bm->SP_FISHERYprms[sp][nf][saleprice_id], ExpEffort, TripCost, ans);
+								fprintf(llogfp,"Time: %e %s %s ExpCatch: %e, TripLength: %e price: %e, ExpEffort: %e, TripCost: %e, tax: %e, ExpExposure: %e, ans %e\n",
+									bm->dayt, bm->fisheryNAME[nf], bm->spNAME[sp], ExpCatch, TripLength, bm->SP_FISHERYprms[sp][nf][saleprice_id], ExpEffort, TripCost, bm->SP_FISHERYprms[spp_id][nf][tax_id], ExpExposure, ans);
 							}
 
 							if(ans < 0)
@@ -500,7 +512,15 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							/* New expected catch for the month selected = current effort * historical CPUE */
 							expectedCatch = bm->EffortSchedule[nf][ns][checkmonth][expect_id] * bm->BlackBook[nf][ns][sp][checkmonth][expect_id]
 									/ (bm->EffortSchedule[nf][ns][checkmonth][hist_id] + small_num);
-							cumcatch += expectedCatch;
+
+							if(bm->TemporalBycatchAvoid){
+								/* If taking temporal exposure to bycatch species (and discards) into account when scheduling effort */
+								spp_id = bm->SPid[sp];
+								ExpExposure = bm->SP_prms[spp_id][spconcern_id] * bm->BlackBook[nf][ns][sp][checkmonth][bycatch_id];
+							} else
+								ExpExposure  = 0;
+
+							cumcatch += (expectedCatch + ExpExposure);
 
 							/* Update quota_avail - take away new expected catch to see amount remaining */
 							quota_avail = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id] + bm->QuotaAlloc[nf][ns][sp][leased_id] - cumcatch;
@@ -514,7 +534,9 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 
 						}
 
-						/* Interim expected catches - as planned effort * historical CPUE per month */
+						/* Interim expected catches - as planned effort * historical CPUE per month - for finding new target species
+						   so don't include bycatch incentives here (as will end up targetting the wrong things!)
+						   */
 						expectedCatch = 0;
 						for(month=0; month<12; month++){
 							expectedCatch += bm->EffortSchedule[nf][ns][month][expect_id] * bm->BlackBook[nf][ns][sp][month][expect_id]
@@ -708,7 +730,16 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							/* New expected catch for the month selected = current effort * historical CPUE */
 							expectedCatch = bm->EffortSchedule[nf][ns][month][expect_id] * bm->BlackBook[nf][ns][sp][month][expect_id]
 								/ (bm->EffortSchedule[nf][ns][month][hist_id] + small_num);
-							cumcatch += expectedCatch;
+
+							if(bm->TemporalBycatchAvoid){
+								/* If taking temporal exposure to bycatch species (and discards) into account when scheduling effort */
+								spp_id = bm->SPid[sp];
+								ExpExposure = bm->SP_prms[spp_id][spconcern_id] * bm->BlackBook[nf][ns][sp][month][bycatch_id];
+							} else
+								ExpExposure  = 0;
+
+							cumcatch += (expectedCatch + ExpExposure);
+
 						}
 
 						/* Update quota_avail - take away new expected catch to see amount remaining */
@@ -779,7 +810,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					/* Consolidate effort allocation */
 					for(ij=0; ij<bm->nbox; ij++){
 						if(bm->boxes[ij].type != BOUNDARY){
-							bm->Effort_hdistrib[ij][nf][month] += bm->BoxAlloc[nf][ns][month][current_id] * bm->SpatialBlackBook[nf][ns][month][ij][hist_id];
+							bm->Effort_hdistrib[ij][nf][month] += bm->BoxAlloc[nf][ns][month][current_id] * bm->SpatialBlackBook[nf][ns][month][ij][updated_id];
 
 							if(do_debug){
 								fprintf(llogfp,"%s-%d month: %d Effort_hdistrib-%d = %e (Boxalloc: %e, SpatialBlackBook: %e)\n",
@@ -1088,7 +1119,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 	FPTYPE max_month_effort = 0, cumcatch = 0, toteffort = 0, CPUEbased = 0, FCweight = 0, Costscale = 0,
 		tempEffort = 0, FCpressure = 0, prop_olease = 0, prop_tlease = 0, down_time = 0, this_effort = 0,
 		permisible_left = 0, old_realised = 0, totCPUE = 0, spbiom = 0, q = 0, tolerable_debt = 0,
-		use_minprob = 0, minprob = 0, maxprob = 0, totallowedcatch = 0, totscore = 0, max_hold = 0,
+		use_minprob = 0, minprob = 0, maxprob = 0, totallowedcatch = 0, totscore = 0, max_hold = 0, totDIS = 0,
 		regTAC_scale = 0, totTAC = 0, catchleft = 0, totcatch = 0, regcatch_nf = 0, regcatch = 0, diff_catch = 0,
 		max_quota_left = 0, totmaxland = 0, totland_overall = 0, maxland = 0, catch_here = 0, hold_size = 0;
 
@@ -1212,6 +1243,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 					for(ij=0; ij<bm->nbox; ij++){
 						if(bm->boxes[ij].type != BOUNDARY){
 							totCPUE += bm->SpatialCPUE[nf][ns][bm->MofY][ij];
+							totDIS += bm->SpatialDisPUE[nf][ns][bm->MofY][ij];
 						}
 					}
 
@@ -1230,9 +1262,20 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 
 							/* Start by finding optimal map based on CPUE - weighted by targetting
 							   preferences - and constrained by zoning (spatial management).
+
+						       Note that for cases where using incentives-based effort modification
+							   (where there is an effort cap and a differential cost for fishing in specific
+							   locations) the effort cost of a particualr cell is already accounted for
+							   in the SpatialCPUE (as penalised effort used in its calculation).
 							*/
 							CPUEbased = bm->MPA[ij][nf] * (bm->SpatialCPUE[nf][ns][bm->MofY][ij]/(totCPUE + small_num))
 								* bm->EffortSchedule[nf][ns][bm->MofY][expect_id];
+
+
+							if(bm->SpatialBycatchAvoid){
+								/* If wanting to use non-penalty/non-cap incentives to steer them away from areas where they discard the most */
+								CPUEbased *= (1 - (bm->SpatialDisPUE[nf][ns][bm->MofY][ij]/(totDIS + small_num)));
+							}
 
 							if(do_debug){
 								fprintf(llogfp,"Time: %e %s in %d CPUEbased: %e, MPA: %e, SpatialCPUE[%s][%d][%d][%d]: %e, SUBFLEET_ECONprms[cpue_ind]: %e, EffortSchedule[expect]: %e\n",
