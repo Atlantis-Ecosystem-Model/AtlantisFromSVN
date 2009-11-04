@@ -160,7 +160,7 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 	FPTYPE totdepth = pBox->botz;
 	FPTYPE phytoBiomass = 0.0;
 	int guild;
-
+	double layerSEDValue = 0.0;
 
 	int	numwclayer = pBox->nz;		/* Number of cells in WC */
 	int	numsmlayer = pBox->sm.nz;	/* Number of cells in Sm */
@@ -231,9 +231,9 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 	 Depth related water absorption of light to reflect difference between
 	coastal k_w and open ocean k_w */
 		if(totdepth < k_w_depth)
-		    Kd = k_w_deep + k_PN* phytoBiomass + k_DON*DON + k_DL*(DL+DR) + k_IS;
+		    Kd = k_w_deep + k_PN* phytoBiomass + k_DON*DON + k_DL*(DL+DR) + k_IS + layerSEDValue;
 		else
-			Kd = k_w_shallow + k_PN* phytoBiomass + k_DON*DON + k_DL*(DL+DR) + k_IS;
+			Kd = k_w_shallow + k_PN* phytoBiomass + k_DON*DON + k_DL*(DL+DR) + k_IS + layerSEDValue;
 
 		if( bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
 			fprintf(llogfp, "phytoBiomass = %.20e, Kd = %.20e\n", phytoBiomass, Kd);
