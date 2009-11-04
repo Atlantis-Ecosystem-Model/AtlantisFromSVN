@@ -100,7 +100,7 @@ void initPhysics(MSEBoxModel *bm)
     char key[BMSLEN];
     int b = 0;
     int k = 0;
-	int i = 0;
+    int i;
 	int counter = 0;
     static int called = 0;
     FILE *pfp;
@@ -342,7 +342,7 @@ void initPhysics(MSEBoxModel *bm)
 		/* Read the psschange list (pss - point source/sink) */
 		sprintf(key,"psschange");
 	    skipToKeyEnd(pfp,key);
-		for(k=0; k<bm->npss; k++)
+		for(k=0; k<bm->npss; k++){
 			if( fscanf(pfp,"%d",&bm->psschange[k]) != 1 ){
 				quit("initPhysics: Can't read the %dth value in %s.\nThe psschange array must of npss %d values\n",k, key, bm->npss);
 			}
