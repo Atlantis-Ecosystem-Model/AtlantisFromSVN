@@ -64,7 +64,7 @@ void assignPhysioChem(MSEBoxModel *bm, FILE *llogfp)
 
     addPhyioChemTracer(bm, llogfp, i++, "NH3", &NH3_i, 0, 1, 0, NULL, AmmoniumROC);
 	if(bm->flagIsEstuary)
-		addPhyioChemTracer(bm, llogfp, i++, "SED", &SED_i, 0, 1, 0);
+		addPhyioChemTracer(bm, llogfp, i++, "SED", &SED_i, 0, 1, 0, NULL, NULL);
     addPhyioChemTracer(bm, llogfp, i++, "NO3", &NO3_i, 0, 1, 0, NULL, NitrateROC);
     addPhyioChemTracer(bm, llogfp, i++, "DON", &DON_i, 0, 1, 0, NULL, DONROC);
     addPhyioChemTracer(bm, llogfp, i++, "MicroNut", &MicroNut_i, 0, 1, 1, NULL, MicronutrientROC);
