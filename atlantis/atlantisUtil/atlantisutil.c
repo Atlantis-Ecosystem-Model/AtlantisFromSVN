@@ -1141,7 +1141,10 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->harvestindxNAME = (char **) c_alloc2d(20, K_num_harvest_indx);
 	bm->manageindxNAME = (char **) c_alloc2d(20, K_num_manage_indx);
 	bm->econindxNAME = (char **) c_alloc2d(20, K_num_econ_indx);
-	bm->SUBFLEETeconindxNAME = (char **) c_alloc2d(20, K_sub_fleet_reporting);
+	//bm->SUBFLEETeconindxNAME = (char **)c_alloc2d(20, K_sub_fleet_reporting);
+	bm->SUBFLEETeconindxNAME = (char **)c_alloc2d(20, K_sub_fleet_params);
+
+
 	bm->portindxNAME = (char **) c_alloc2d(20, K_num_port_indx);
 
 	setEcolIndxNameID(bm);
