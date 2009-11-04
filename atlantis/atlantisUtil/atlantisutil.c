@@ -96,6 +96,10 @@
 
 	04-11-2009 Bec Gorton
 	Merged in Beths bycatch incentive code - revision 961.
+
+	05-11-2009 Bec Gorton
+	Trunk merge 1064. Added support for the Q10 parameter to be specified for each functional group.
+
  *********************************************************************/
 
 
@@ -1672,6 +1676,7 @@ void setupParamStrings(MSEBoxModel *bm)
 	sprintf(paramStrings[flagmother_id], "%s", "flagmother");
 	sprintf(paramStrings[feed_while_spawn_id], "%s", "feed_while_spawn");
 	sprintf(paramStrings[flagq10eff_id], "%s", "flagq10eff");
+	sprintf(paramStrings[q10_id], "%s", "q10_");
 	sprintf(paramStrings[flagtempsensitive_id], "%s", "flagtempsensitive");
 	sprintf(paramStrings[flagseperate_id], "%s", "flagseperate");
 	sprintf(paramStrings[flagchannel_id], "%s", "flagchannel");

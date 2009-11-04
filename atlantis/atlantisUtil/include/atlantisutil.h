@@ -62,6 +62,11 @@
  *
  *	30-10-2009 Bec Gorton
  *	Added the closeAtlantisOutputFile function.
+ *
+ *	05-11-2009 Bec Gorton
+ *	Merged with trunk - Added support for the species specific Tcorr value to be stored in the FunctGroupArray structure for
+ *	use in reproduction calculation.
+ *
  */
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h>
@@ -456,6 +461,8 @@ typedef struct {
 
     int habitatCoeffs[3]; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
 
+
+    FPTYPE Tcorr;
     /**
      *  The species parameters
      *  There are two seperate arrays here. The majority of parameters are cohort independant. These are stored in speciesParams.
