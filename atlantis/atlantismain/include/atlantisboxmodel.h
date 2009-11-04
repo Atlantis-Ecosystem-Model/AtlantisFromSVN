@@ -3798,6 +3798,8 @@ typedef struct
 							   stock size */
 	int flagseason;			/**< Flag indicating whether use seasonal variation */
 	int flaglight;			/**< Flag indicating whether using light adaption formulations */
+	int	flagIsEstuary;		/**< Flag indicating model is estuary. If this is true then the sediment tracer will be read in from the
+								initial conditions file and used in the light model */
 	int flaglightopt;		/**< Flag indicating which light model to use */
 	int lim_sun_hours;    /**< whether to worry about finely resolved daylight hours */
 	int flagmodeltemp;		/**< Flag indicating which seasonal temperature variation
