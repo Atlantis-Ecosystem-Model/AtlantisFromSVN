@@ -13,6 +13,11 @@
  *      array and calls each function if not NULL.
  *
  *
+ *		23-07-2009 Bec Gorton
+ *		Added support for the new SED tracer - this is only used if the model is flagged as estuary (flagIsEstuary in the run.prm file)
+ *		If this is set to true then an additional tracer SED is added to the tracer list and this new tracer must be found in the initial conditions
+ *		input file. This is then used to attenuate light in the water column due to the presence of sediment. The tracer value in a
+ *		water column layer is multiplied by the k_SED coefficient read in from the biology input file.
  ***************************************************************************/
 /*  Open library routines */
 #include <stdio.h>
@@ -52,14 +57,14 @@ void assignPhysioChem(MSEBoxModel *bm, FILE *llogfp)
 	int  i = 0;
 
 	bm->K_num_physiochem = 16;
-	//	if(bm->flagIsEstuary)
-	//		bm->K_num_physiochem++;
+	if(bm->flagIsEstuary)
+		bm->K_num_physiochem++;
 
 	PhysioChemArray = (PhysioChemStruct *)malloc(sizeof(PhysioChemStruct) * bm->K_num_physiochem);
 
     addPhyioChemTracer(bm, llogfp, i++, "NH3", &NH3_i, 0, 1, 0, NULL, AmmoniumROC);
-    //	if(bm->flagIsEstuary)
-    //		addPhyioChemTracer(bm, llogfp, i++, "SED", &SED_i, 0, 1, 0);
+	if(bm->flagIsEstuary)
+		addPhyioChemTracer(bm, llogfp, i++, "SED", &SED_i, 0, 1, 0);
     addPhyioChemTracer(bm, llogfp, i++, "NO3", &NO3_i, 0, 1, 0, NULL, NitrateROC);
     addPhyioChemTracer(bm, llogfp, i++, "DON", &DON_i, 0, 1, 0, NULL, DONROC);
     addPhyioChemTracer(bm, llogfp, i++, "MicroNut", &MicroNut_i, 0, 1, 1, NULL, MicronutrientROC);
