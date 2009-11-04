@@ -341,7 +341,7 @@ void readPhysicalChemValues(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	k_DON = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_DON");
 	k_DL = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_DL");
 	k_IS = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_IS");
-	k_SED = readValue(bm->ecotest, 1, infile, no_checking, "k_SED");
+	k_SED = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_SED");
 	KIOP_min = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "KIOP_min");
 	KIOP_shift = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "KIOP_shift") / numsec;
 	KI_avail = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "KI_avail");
