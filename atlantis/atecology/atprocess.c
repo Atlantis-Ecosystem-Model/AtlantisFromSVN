@@ -106,6 +106,10 @@ ingroup atecology
 
 				03-11-2009 Bec Gorton
 				Removed references to bm->SPtoCATid..
+
+				05-11-2009 Bec Gorton
+				Trunk merge 1064 - Changed the spawned_biomass calculation to use the species specific values
+				calculated in ParameterQ10.
 ******************************************************************************/
 
 /*  Open library routines */
@@ -1235,8 +1239,11 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
 						const_recruit, BevHolt_rand_recruit, Ricker_recruit);
 				}
 
-				if(temp_sensitive_sp)
-					spawned_biomass *= bm->temp_influence;
+//				if(temp_sensitive_sp)
+//					spawned_biomass *= bm->temp_influence;
+
+	            if(temp_sensitive_sp)
+	            	spawned_biomass *= FunctGroupArray[species].Tcorr;
 
 				/* Update yoy sum */
 				tot_yoy[sp][0] += spawned_biomass;

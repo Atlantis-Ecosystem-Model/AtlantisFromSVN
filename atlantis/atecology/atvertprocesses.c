@@ -143,6 +143,11 @@
 
  10-06-2009 Bec Gorton
  Added the SEAGRASS invertebrate type.
+
+05-11-2009 Bec Gorton
+Trunk Merge 4064 - Changed the Vertebrate_Reproduction function to use the species specific
+value calculated in ParameterQ10 instead of the general temp_influence.
+
  ***************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -1653,10 +1658,16 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 					/* Temperature effects */
 					if (temp_sensitive_sp) {
-						if (sp_q10eff == 1) {
-							temprec *= bm->temp_influence;
-						} else if (sp_q10eff == 2) {
-							temprec /= bm->temp_influence;
+//						if (sp_q10eff == 1) {
+//							temprec *= bm->temp_influence;
+//						} else if (sp_q10eff == 2) {
+//							temprec /= bm->temp_influence;
+//						}
+
+						if(sp_q10eff == 1){
+						   temprec *= FunctGroupArray[species].Tcorr;
+						} else if(sp_q10eff == 2) {
+						   temprec /= FunctGroupArray[species].Tcorr;
 						}
 
 						if (H2Otemp < min_spawntemp_sp)

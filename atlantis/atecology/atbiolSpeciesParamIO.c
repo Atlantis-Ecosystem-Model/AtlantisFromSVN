@@ -140,6 +140,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] = {
 		{ "FLAG_EDL", E3_id, no_checking, 1 },
 		{ "FLAG_EDR", E4_id, no_checking, 1 },
 		{ "FLAG_Q10EFF", flagq10eff_id, integer_check, 1 },
+		{ "FLAG_Q10", q10_id, no_checking, 1 },
 
 				// Primary producer values
 		{ "FLAG_KTUR", KTUR_id, no_checking, 1 },
@@ -352,6 +353,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 		case flagrecpeak_id:
 		case flaglocalrecruit_id:
 		case flagq10eff_id:
+		case q10_id:
 		case recover_start_id:
 		case Recruit_Period_id:
 		case habitat_dependent_id:
