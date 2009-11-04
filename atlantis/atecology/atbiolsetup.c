@@ -1432,7 +1432,7 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
         id = trIndex(bm->tinfo,bm->ntracer,trnamelist[ij].name);
 
         if( id < 0 )
-            quit("setVariableIndex: Can't find variable %s\n", trnamelist[ij].name);
+        	quit("setVariableIndex: Can't find tracer %d, variable %s\n", ij,  trnamelist[ij].name);
         *(trnamelist[ij].index) = id;
 
 		/* set flag values in wc and sm tracers */
@@ -1470,11 +1470,10 @@ void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
     int ij = 0, id = 0;
 
 	if( verbose > 0 )
-		printf("Set epibenthic ids\n");
+		fprintf(llogfp, "Set epibenthic ids\n");
 
 	for(ij=0; epinamelist[ij].name != NULL; ij++) {
 
-        printf("epinamelist[ij].name = %s\n", epinamelist[ij].name);
         id = epiIndex(bm->einfo, bm->nepi, epinamelist[ij].name);
         if( id < 0 )
             quit("setEpibenIndex: Can't find variable '%s'\n", epinamelist[ij].name);
@@ -1484,9 +1483,6 @@ void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
 
 		if(verbose > 1)
 			fprintf(llogfp, "Found %s\n", Varname[id+2*numwcvar]);
-
-        printf("Found %s, %d\n", Varname[id+2*numwcvar], id);
-
 
 		Fluxflag[id+2*numwcvar] = epinamelist[ij].Flux;
 		Tolflag[id+2*numwcvar] = epinamelist[ij].Tol;
@@ -1511,7 +1507,7 @@ void setFisheriesStatIndex(MSEBoxModel* bm, FILE *llogfp)
 	maxid = 0;
 
 	if( verbose > 0 )
-		printf("Set fisheries stats ids\n");
+		fprintf(llogfp, "Set fisheries stats ids\n");
 
 	for(ij=0; fstatnamelist[ij].name != NULL; ij++) {
         id = fstatIndex(bm->finfo,bm->nfstat,fstatnamelist[ij].name);
@@ -1522,8 +1518,6 @@ void setFisheriesStatIndex(MSEBoxModel* bm, FILE *llogfp)
 
 		/* set flag values in wc and sm tracers */
 		sprintf(DiagVarname[id+numdiagvar], "%s", fstatnamelist[ij].name);
-
-       // fprintf(llogfp, "Found %s (ij: %d, id: %d)\n", DiagVarname[id+numdiagvar], ij, id);
 
 		if(verbose > 1)
 			fprintf(llogfp, "Found %s (ij: %d, id: %d)\n", DiagVarname[id+numdiagvar], ij, id);
@@ -1736,8 +1730,6 @@ void setActiveFlag(MSEBoxModel *bm, FILE *llogfp)
 	/* Then epibenthic variables */
 	for(ij=0; epinamelist[ij].name != NULL; ij++) {
         id = epiIndex(bm->einfo, bm->nepi, epinamelist[ij].name);
-
-        printf("epinamelist[ij].name = %s\n",epinamelist[ij].name);
 
 		if(Bioflag[id+2*numwcvar]){
 			/* Find out which group is being checked */
@@ -2003,6 +1995,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	/* Check size spectra parameters make sense */
+	// COMMENTED OUT FOR MARIES MODEL
 	if(bm->smallID < 0)
 		quit("No suitable small vertebrate found for size spectra (smallID: %d)\n", bm->smallID);
 	if(bm->largeID < 0)
@@ -2032,6 +2025,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	/* Output name of smallest and largest vertebrates */
+	// COMMENTED OUT FOR MARIES MODEL
 	fprintf(llogfp,"%s is smallest vertebrate (at %e kg) - SN: %e, RN: %e\n",
 		FunctGroupArray[bm->smallID].groupCode, bm->smallsize * bm->X_CN * mg_2_kg, initVERTinfo[bm->smallID][bm->K_num_cohorts-1][SN_id], initVERTinfo[bm->smallID][bm->K_num_cohorts-1][RN_id]);
 	printf("%s is smallest vertebrate (at %e kg)\n", FunctGroupArray[bm->smallID].groupCode, bm->smallsize * bm->X_CN * mg_2_kg);
