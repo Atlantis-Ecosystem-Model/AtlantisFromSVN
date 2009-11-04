@@ -59,6 +59,9 @@
  *
  *	28-10-2009 Bec Gorton
  *	Added the isTAC functional group variable.
+ *
+ *	30-10-2009 Bec Gorton
+ *	Added the closeAtlantisOutputFile function.
  */
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h>
@@ -149,6 +152,8 @@ void output3DArrayInt(FILE *fp, int ***array, int dim1, int dim2, int dim3, char
 void output4DArray(FILE *fp, FPTYPE ****array, int dim1, int dim2, int dim3, int dim4, char *name);
 void output5DArray(FILE *fp, FPTYPE *****array, int dim1, int dim2, int dim3, int dim4, int dim5, char *name);
 
+
+void closeAtlantisOutputFile(FILE *fp);
 /**
  *
  * XML IO functions
