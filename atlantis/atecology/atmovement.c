@@ -668,6 +668,12 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 					else
 						pid = 1;
 
+					/*
+					if(do_debug2){
+						fprintf(llogfp, "Species %s:%d. spmigrate = %d, MigrateIO[sp][pid][ij][Period_id] = %e.\n", bm->spNAME[sp], n, spmigrate, MigrateIO[sp][pid][ij][Period_id]);
+					}
+					*/
+
 					/* Migrating species returing to the model */
 					if ((spmigrate && (MigrateIO[sp][pid][ij][Period_id] > 0)) && (bm->TofY >= MigrateBack[ij][pid][sp]) && (bm->TofY
 							<= (MigrateBack[ij][pid][sp] + MigrateIO[sp][pid][ij][Period_id])) && (bm->t / 86400.0 > 0.0)) {
@@ -792,8 +798,9 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 			flagsp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 
 			/* Skip over groups not in the model */
-			if (!flagsp)
+			if (!flagsp){
 				continue;
+			}
 
 			for (ij = 0; ij < maxij; ij++) {
 				for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
@@ -1427,9 +1434,9 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 					rn = FunctGroupArray[sp].resNTracers[n];
 					den = FunctGroupArray[sp].NumsTracers[n];
 
-					bm->boxes[0].tr[k][sn] = 0;
-					bm->boxes[0].tr[k][rn] = 0;
-					bm->boxes[0].tr[k][den] = 0;
+					bm->boxes[0].tr[0][sn] = 0;
+					bm->boxes[0].tr[0][rn] = 0;
+					bm->boxes[0].tr[0][den] = 0;
 				}
 			}
 			finalmig = 0;
