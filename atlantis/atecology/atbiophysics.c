@@ -133,7 +133,7 @@ Light							IRR	W m-2
  *	Light falls off exponentially with depth.
  *	The light attenuation coefficient Kd is given by:
  *
- *	Kd = k_w + k_sed * SED + k_P * (PL + PS) + k_DON * DON + k_DL * (DL + DR) + k_IS
+ *	Kd = k_w + k_P * (PL + PS) + k_DON * DON + k_DL * (DL + DR) + k_IS + SED * k_sed
  *
  *	In any given cell, with an upper light intensity Itop, and thickness dz,
  *	the bottom light intensity is:
