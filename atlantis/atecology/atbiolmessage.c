@@ -58,6 +58,9 @@
 			  in each box - this replaces code in TotalAbundance and initPopulations. This code was pretty much
 			  the same.
 
+              17-09-2009 Bec Gorton
+              Fixed a formatting issue in the mortality files. Got rid of the additional space before
+              the first functional group.
 
 
 
@@ -905,7 +908,7 @@ FILE * initYOYFile(MSEBoxModel *bm)
         quit("initYOYFile: Can't open %s\n",fname);
 
     /** Column definitions **/
-    fprintf(fid,"Time ");
+    fprintf(fid,"Time");
 
     /* Active group names */
     for (sp=0; sp<bm->K_num_tot_sp; sp++) {
@@ -1190,7 +1193,7 @@ FILE * initMortPerPredEstFile(MSEBoxModel *bm)
 
     /** Column definitions **/
     fprintf(fid,"Note rows are prey, columns are predators - all groups printed out as predator and prey for convenience (if not a consumer)\n");
-	fprintf(fid,"Time ");
+	fprintf(fid,"Prey");
 
     /* Active group names for M and F */
     for (sp=0; sp<totnum; sp++) {
