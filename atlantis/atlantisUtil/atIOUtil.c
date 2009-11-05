@@ -22,6 +22,11 @@
 
 					28-10-2009 Bec Gorton
 					Removed the readXMLArrayChecked function.
+
+
+					17-09-2009 Bec Gorton
+					Fixed a bug in the readkeyprm_iarray_checked function that was not checking the array size correctly.
+
 *********************************************************************/
 
 /*  Open library routines */
@@ -741,13 +746,13 @@ int readkeyprm_iarray_checked(FILE *fp, int entry_type, char *key, int **p, int 
 	ans = readkeyprm_iarray(fp, key, p, size);
 	sized = *size;
 
-	if( verifsize > 0 && sized != verifsize ){
+	if( sized != verifsize ){
 		quit("Array %s is wrong size (expecting %d and got %d as defined size from param file)\n", key, verifsize, sized);
 		ans = 0;
 	}
 	else if ((sized != 1) && (verifsize > -2) && (verifsize < 1)){
 		fprintf(stderr,"\n");
-		warn("No verification of size possible for %s\n", key);
+		warn("No verification of size possible for %s. Expected size is %d but an array of size %d was found.\n", key, verifsize, sized);
 	}
 
 	if(!ans)
