@@ -47,6 +47,8 @@
 	27-08-2009 Beth Fulton
 	Added option so clear whether TAC from harvest file is added to or superseded by infor from econ.prm
 
+	30-09-3009 Bec Gorton
+	Added some code to free up some new arrays correctly.
 ******************************************************************************/
 
 /*  Open library routines */
@@ -1213,7 +1215,7 @@ FPTYPE  readEconValue(int localecotest, FILE *infile, int entry_type, char *valu
 	      }
 	   }
     }
-    quit("Error: Cannot find harvest or management parameter %s.\n", valueName);
+    quit("Error: Cannot find economic parameter %s.\n", valueName);
     return 0.0;
 }
 
@@ -1618,7 +1620,7 @@ void freeEconomic(MSEBoxModel *bm)
 		return;
 	}
 
-	printf("Freeing assessment specific arrays\n");
+	printf("Freeing economic specific arrays\n");
 
 	free1d(all_pi);
 	free1d(any2spare);
@@ -1662,6 +1664,7 @@ void freeEconomic(MSEBoxModel *bm)
 	free4d(bm->QuotaAlloc);
 	d_free5d(bm->SpatialBlackBook);
 	free4d(bm->SpatialCPUE);
+	free4d(bm->SpatialDisPUE);
 	i_free3d(bm->SUBFISHERYtarget);
 	free3d(bm->SUBFLEET_ECONprms);
 	i_free2d(bm->Trades);
