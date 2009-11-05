@@ -414,6 +414,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, FPTYPE dt,  FILE *llogfp)
 			if(verbose > 1)
 				fprintf(llogfp, "processing sediment layer ij, %d\n", ij);
 
+			bm->current_layer = ij;
 			sporosity = (FPTYPE) pBox->sm.porosity[ij];
 
 			fprintf(llogfp, "sporosity = %.20e\n", sporosity);
@@ -993,8 +994,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, FPTYPE tsz, int maxdeep, in
 	it_count = 0;
 
     /* Loop for testing model results */
-    while (time_left > 0)
-    {
+    while (time_left > 0)    {
         it_count = it_count + 1;
 
 		/* Check the tracer values */
