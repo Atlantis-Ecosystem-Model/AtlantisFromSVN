@@ -24,7 +24,6 @@
 #include <sjwlib.h>
 #include "attime.h"
 #include "atecology.h"
-#include "atecologyModule.h"
 
 
 /**
