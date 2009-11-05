@@ -30,7 +30,7 @@
 #include "atmanage.h"
 
 
-void writeAnnTAC(FILE *fid, MSEBoxModel *bm);
+void writeAnnTAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 
 
 
@@ -47,13 +47,13 @@ void Report_TACs(MSEBoxModel *bm, FILE *llogfp){
 		bm->atManageModule->anntacfp = initAnnTACFile(bm);
 
 	/* Write output */
-	writeAnnTAC(bm->atManageModule->anntacfp,bm);
+	writeAnnTAC(bm->atManageModule->anntacfp,bm, llogfp);
 
 	return;
 
 }
 
-void writeAnnTAC(FILE *fid, MSEBoxModel *bm)
+void writeAnnTAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 {
     int sp = 0, flag_sp = 0, nf = 0, flagrecfish = 0, in_quota = 0;
 	FPTYPE totTAC = 0;
@@ -79,6 +79,9 @@ void writeAnnTAC(FILE *fid, MSEBoxModel *bm)
 						*/
 						/* Convert kg to tonnes */
 						totTAC += bm->TACamt[sp][nf][now_id] / 1000.0;
+
+						fprintf(llogfp,"%s TAC on %s is %e\n", bm->fisheryNAME[nf], bm->spNAME[sp], bm->TACamt[sp][nf][now_id] / 1000.0);
+
 					}
 				}
 				if(totTAC < 0)

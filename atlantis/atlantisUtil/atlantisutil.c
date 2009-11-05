@@ -1707,6 +1707,7 @@ void setupParamStrings(MSEBoxModel *bm)
 
 	sprintf(paramStrings[li_a_id], "%s", "li_a_");
 	sprintf(paramStrings[li_b_id], "%s", "li_b_");
+	sprintf(paramStrings[min_li_mat_id], "%s", "min_li_mat_");
 	sprintf(paramStrings[KA_id], "%s", "KA_");
 	sprintf(paramStrings[KB_id], "%s", "KB_");
 

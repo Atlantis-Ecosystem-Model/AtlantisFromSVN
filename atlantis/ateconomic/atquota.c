@@ -121,6 +121,8 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 											   Base the crew share on the first subfleet - FIX may want to generalise this in future
 											   */
 								DVscale = (1.0 - bm->SUBFLEET_ECONprms[nf][0][crewshare_id] - bm->FISHERYprms[nf][deemedvalue_id]);
+								if(DVscale < 0.0)
+									DVscale = 0.0;
 								break;
 						}
 						FinalDV = 0;
@@ -138,7 +140,14 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 								 FinalDV -= bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id];
 							}
 						}
+
+						/* Just make sure deemed values don't start increasing the sale price */
+						if(FinalDV < 0.0)
+							FinalDV = 0.0;
+
 						bm->SP_FISHERYprms[sp][nf][saleprice_id] -= FinalDV;
+						bm->SP_FISHERYprms[sp][nf][deemprice_id] = FinalDV;
+
 
 						/* Or if using taxes and have exceeded the quota then the price becomes a tax instead */
 						if( bm->TemporalBycatchAvoid || bm->SpatialBycatchAvoid ){

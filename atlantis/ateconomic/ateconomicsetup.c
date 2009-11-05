@@ -185,7 +185,6 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 
 
 	/* Read fisheries parameters ***************************************************/
-	printf("Start reading economics parameters from %s.\n", economicsfile);
 	if (readModelEconParameter(bm, economicsfile, llogfp) == FALSE){
 		fprintf(llogfp,"Error in economics parameter file !! \n");
 		quit("Error in economics parameter file !! \n");
@@ -905,6 +904,9 @@ void InitialiseEconArrays(MSEBoxModel *bm)
 						bm->SpatialBlackBook[nf][ns][i][b][j] = 0;
 					}
 					bm->SpatialCPUE[nf][ns][i][b] = 0;
+
+					bm->EffortTrades[nf][i][source_id] = 0;
+					bm->EffortTrades[nf][i][sink_id] = 0;
 				}
 			}
 			boats_free[nf][ns] = 0;
@@ -1291,6 +1293,13 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	/* Vessel targeting considerations */
 	readFisheryParam(bm, infile, "_flagMultiSpEffort", flagMultiSpEffort_id, binary_check);
 
+	/* Use of deemed value */
+	readFisheryParam(bm, infile, "_flagDV", flagDV_id, integer_check);
+
+	/* Deemed value rate*/
+	readFisheryParam(bm, infile, "_deemedvalue", deemedvalue_id, no_checking);
+
+
 	printf("********");
 	fflush(stdout);
 
@@ -1628,6 +1637,7 @@ void freeEconomic(MSEBoxModel *bm)
 	i_free3d(bm->SUBFISHERYtarget);
 	free3d(bm->SUBFLEET_ECONprms);
 	i_free2d(bm->Trades);
+	i_free3d(bm->EffortTrades);
 
 //	freeEconTimeSeries(&bm->tsGDP);
 	/* Free the bm->tsGDP time series. Tried to call freeEconTimeSeries
@@ -1679,6 +1689,7 @@ void economicPreLoadArrayAllocation(MSEBoxModel *bm)
 	bm->SUBFISHERYtarget = (int ***)AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->SUBFLEET_ECONprms = AllocInit3DArrayDouble(K_sub_fleet_params, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->Trades = AllocInit2DArrayInt(bm->K_num_tot_sp, 12, 0);
+	bm->EffortTrades = AllocInit3DArrayInt(bm->K_num_fisheries, 12, 2, 0);
 }
 
 /**************************************************************************//**

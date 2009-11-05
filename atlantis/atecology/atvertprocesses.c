@@ -1206,6 +1206,12 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTYPE 
 	Vert_mortality(bm, guildcase, chrt, SN, Biomass, Density, Weight, &sp_Mortality, &sp_Wastes, llogfp);
 	Mort_biomass = sp_Mortality * Weight / bm->cell_vol;
 
+	if((bm->newmonth) && (bm->which_check == guildcase)){
+		fprintf(llogfp,"Time: %e, box%d-%d, %s-%d, sp_mort: %e\n",
+			bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guildcase], chrt, sp_Mortality);
+	}
+
+
 	*Mort = sp_Mortality;
 
 	*ReleaseNH = Mort_biomass * (1.0 - FDM_sp) + FunctGroupArray[guildcase].processProps[chrt].GrazeLive * (1.0 - E1_sp) * (1.0 - FDG_sp) + sp_GrazePlant
@@ -1289,12 +1295,14 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					0, do_debug = 0, nc = 0, this_none_left = 0, last_none_left = 0, diff = 0, relk = 0, pid = 0, recruit_outside = 0, envforceid = 0,
 			tsrecruitid = 0, vids = 0, vidr = 0, vidd = 0, age_mat = 0, need_recupdate = 0, sp_ddepend_move = 0, senesce_on = 0, recruiting_now = 0,
 			need_matupdate = 0, spmigrate = 0, ok_to_go_on = 0, sp_q10eff = 0, juv_mig_status = 0, adult_mig_status = 0, update_as_normal = 0, migstock_id = 0,
-			mxk = 0;
+			mxk = 0, allowed_to_spawn = 0;
 	FPTYPE TotSpawn = 0, lostden = 0, dennow = 0, CHLa = 0, KSPA_sp = 0, FSP_sp = 0, enviro_force = 0, coming_SPden = 0, BHalpha_sp = 0, temprec = 0,
 			BHbeta_sp = 0, KWSR_sp = 0, KWRR_sp = 0, recover_mult_sp = 0, recover_start_sp = 0, PP_sp = 0, sp_log_mult = 0, p_ageup = 0, recruitSPden = 0,
 			recruitSPsn = 0, recruitSPrn = 0, plankton = 0, step1 = 0, step2 = 0, KDENR_sp = 0, sumnzj1 = 0, sumnzj2 = 0, vertdistrib = 0, temp_sensitive_sp =
 					0, yoysum = 0, Ralpha_sp = 0, Rbeta_sp = 0, starting_num = 0, new_num = 0, sp_AgeSize = 0, mignum = 0, MigIndSpawn = 0, amt = 0,
-			mignum_actual = 0, sp_AgeClassSize = 0, min_spawntemp_sp = 0, max_spawntemp_sp = 0;
+			mignum_actual = 0, sp_AgeClassSize = 0, min_spawntemp_sp = 0, max_spawntemp_sp = 0, li_a = 0, li_b = 0,
+			wi = 0, w_on_a = 0, li = 0, Wgt = 0;
+
 
 	int ncohorts = bm->K_num_cohorts;
 	int pred;
@@ -1474,6 +1482,24 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					if ((localised_recruit == external_reprod) && ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer))) {
 						for (ij = 0; ij < 3; ij++) {
 							for (cohort = num_cohorts; cohort >= 0; cohort--) {
+
+								allowed_to_spawn = 1;
+
+								/* for those species with size-based age of maturity, check teh age class is big enough to spawn */
+								Wgt = Migration[spmig][ij][cohort][SN_id] + Migration[spmig][ij][cohort][RN_id];
+								li_a = FunctGroupArray[species].speciesParams[li_a_id];
+								li_b = 1.0 / (FunctGroupArray[species].speciesParams[li_b_id] + small_num);
+								wi = (Wgt * k_wetdry * bm->X_CN) / 1000.0;
+								w_on_a = wi / (li_a + small_num);
+								li = pow(w_on_a, li_b);
+								if(li < FunctGroupArray[species].speciesParams[min_li_mat_id]){
+									;
+								}
+
+								if(!allowed_to_spawn)  // If not big enough to spawn skip ahead
+									continue;
+
+
 								MigIndSpawn = bm->FSPB[species][cohort] * Spawn(species, KSPA_sp, FSP_sp, Migration[spmig][ij][cohort][SN_id],
 										Migration[spmig][ij][cohort][RN_id], bm->FSPB[species][cohort], llogfp);
 								TotSpawn += MigIndSpawn * Migration[species][ij][cohort][DEN_id];
@@ -1493,6 +1519,24 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					}
 
 					for (cohort = num_cohorts; cohort >= 0; cohort--) {
+						allowed_to_spawn = 1;
+
+						/* for those species with size-based age of maturity, check teh age class is big enough to spawn */
+						Wgt = VERTinfo[species][cohort][SN_id] + VERTinfo[species][cohort][RN_id];
+						li_a = FunctGroupArray[species].speciesParams[li_a_id];
+						li_b = 1.0 / (FunctGroupArray[species].speciesParams[li_b_id] + small_num);
+						wi = (Wgt * k_wetdry * bm->X_CN) / 1000.0;
+						w_on_a = wi / (li_a + small_num);
+						li = pow(w_on_a, li_b);
+						if(li < FunctGroupArray[species].speciesParams[min_li_mat_id]){
+							;
+						}
+
+						if(!allowed_to_spawn)  // If not big enough to spawn skip ahead
+							continue;
+
+
+
 						/* Animals in this box spawn */
 						IndSpawn[cohort] = bm->FSPB[species][cohort] * Spawn(species, KSPA_sp, FSP_sp, VERTinfo[species][cohort][SN_id],
 								VERTinfo[species][cohort][RN_id], bm->FSPB[species][cohort], llogfp);

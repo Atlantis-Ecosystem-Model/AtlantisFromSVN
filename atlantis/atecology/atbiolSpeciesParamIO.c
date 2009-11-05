@@ -129,6 +129,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] = {
 		{ "FLAG_PR", pR_id, no_checking, 1 },
 		{ "FLAG_LI_A", li_a_id, no_checking, 1 },
 		{ "FLAG_LI_B", li_b_id, no_checking, 1 },
+		{ "FLAG_MIN_LI_MAT", min_li_mat_id, no_checking, 1 },
 		{ "FLAG_PREDCASE", predcase_id, integer_check, 1 },
 		{ "Cohort_Prey_Avail_Flag", age_structured_prey_id, binary_check, 1 },
 		{ "FLAG_SEARCH_VOLUME", vl_id, no_checking, 86400.0 },
@@ -372,6 +373,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 		case pR_id:
 		case li_a_id:
 		case li_b_id:
+		case min_li_mat_id:
 		case KA_id:
 		case KB_id:
 		case KSPA_id:

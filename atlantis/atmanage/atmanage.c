@@ -201,8 +201,8 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 								step1_cpue += (bm->LastCatch[sp][nf][ij] * bm->FISHERYtarget[nf][sp]);
 							}
 
-							//if((bm->newmonth) && (bm->debug == debug_effort) && (nf == bm->which_fleet)){
-							if(bm->newweek && (nf == trapBMS_id)){
+							if((bm->newmonth) && (bm->debug == debug_effort) && (nf == bm->which_fleet)){
+							//if(bm->newweek && (nf == trapBMS_id)){
 								fprintf(llogfp, "Time: %e, %s in Box%d step1: %e (%e on %s)\n",
 									bm->dayt, bm->fisheryNAME[nf], ij, step1_cpue, bm->LastCatch[sp][nf][ij], bm->spNAME[sp]);
 							}
@@ -212,10 +212,12 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 					/* Get recent CPUE based on last week of Catch */
 					bm->TempCPUE[ij][nf] += step1_cpue / (bm->OldEffort[ij][nf] + small_num);
 
+					/**
 					if(bm->newweek && (nf == trapBMS_id)){
 						fprintf(llogfp, "Time: %e, %s biox%d CPUE contrib by BML: %e\n",
-							bm->dayt, bm->fisheryNAME[nf], ij, bm->LastCatch[BMLguild_id][nf][ij]/bm->TempCPUE[ij][nf]);
+							bm->dayt, bm->fisheryNAME[nf], ij, bm->LastCatch[BMLguild_id][nf][ij]/(bm->TempCPUE[ij][nf] + small_num));
 					}
+					**/
 
 
 					if(do_debug && (bm->which_fleet == nf)){

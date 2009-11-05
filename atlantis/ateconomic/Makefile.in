@@ -65,7 +65,7 @@ am_libateconomic_a_OBJECTS = ateconhelp.$(OBJEXT) \
 	ateconts.$(OBJEXT) atquota.$(OBJEXT) ateconeffort.$(OBJEXT) \
 	ateconio.$(OBJEXT) ateconParamIO.$(OBJEXT) \
 	ateconIOCheck.$(OBJEXT) outputEconomicArrays.$(OBJEXT) \
-	atEconomicModule.$(OBJEXT)
+	atEconomicModule.$(OBJEXT) ateffortquota.$(OBJEXT)
 libateconomic_a_OBJECTS = $(am_libateconomic_a_OBJECTS)
 DEFAULT_INCLUDES = -I. -I$(srcdir) -I$(top_builddir)
 depcomp = $(SHELL) $(top_srcdir)/depcomp
@@ -194,7 +194,8 @@ libateconomic_adir = $(includedir)/ateconomic
 libateconomic_a_SOURCES = ateconhelp.c  ateconindicator.c ateconomic.c ateconomicsetup.c \
     ateconresponse.c ateconts.c atquota.c ateconeffort.c \
     ateconio.c ateconParamIO.c ateconIOCheck.c outputEconomicArrays.c \
-    atEconomicModule.c ateconomic.h atEconomicModule.h ateconomicsetup.h ateconParamIO.h
+    atEconomicModule.c ateconomic.h atEconomicModule.h ateconomicsetup.h ateconParamIO.h \
+    ateffortquota.c
 
 all: all-am
 
@@ -280,6 +281,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ateconomicsetup.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ateconresponse.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ateconts.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ateffortquota.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atquota.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/outputEconomicArrays.Po@am__quote@
 
