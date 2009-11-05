@@ -14,6 +14,11 @@
  *	Removed the closeEcologyFile function and replaced it with the generic closeAtlantisOutputFile function.
  *
  *
+ * 	05-11-2009 Bec Gorton
+ 	Trunk Merge 1131 - Added code to allocate and free the linkage arrays. These are used to store mortality values returned
+ *	from the linked EwE model.
+ *
+ *
  *	@author Bec Gorton 28/Nov/2008
  *
  */
@@ -80,7 +85,14 @@ void allocateEcologyStruct(MSEBoxModel *bm){
 	bm->atEcologyModule->DebugInfo = AllocInit3DArrayDouble(Diagnostnlevel_id, nlevel_id, totout, 0.0);
 	bm->atEcologyModule->DebugFluxInfo = AllocInit3DArrayDouble(2, 3, totfluxout, 0.0);
 
+	bm->atEcologyModule->linkageWCDetritusFlux = AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->wcnz, bm->nbox, 0.0);
+	bm->atEcologyModule->linkageSEDDetritusFlux = AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->wcnz, bm->nbox, 0.0);
+
+	bm->atEcologyModule->linkageWCMortality = AllocInit4DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, bm->wcnz, bm->nbox, 0.0);
+	bm->atEcologyModule->linkageSEDMortality = AllocInit4DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, bm->sednz, bm->nbox, 0.0);
+	bm->atEcologyModule->linkageEPIMortality = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, bm->nbox, 0.0);
 }
+
 
 /**
  * \brief Free any arrays associated with the Ecology Structure and close any output files.
@@ -122,6 +134,14 @@ void freeEcologyStruct(MSEBoxModel *bm){
 	printf("Freeing calibration arrays\n");
 	d_free3d(bm->atEcologyModule->DebugInfo);
 	d_free3d(bm->atEcologyModule->DebugFluxInfo);
+
+	/* Free the linkage arrays */
+	d_free3d(bm->atEcologyModule->linkageWCDetritusFlux);
+	d_free3d(bm->atEcologyModule->linkageSEDDetritusFlux);
+    d_free4d(bm->atEcologyModule->linkageWCMortality);
+    d_free4d(bm->atEcologyModule->linkageSEDMortality);
+    d_free3d(bm->atEcologyModule->linkageEPIMortality);
+
 
 	free(bm->atEcologyModule);
 }
