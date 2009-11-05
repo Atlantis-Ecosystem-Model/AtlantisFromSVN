@@ -3111,7 +3111,9 @@ void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp)
 				/* Initialise the arrays */
 				for(rij = 0; rij<bm->boxes[b].HomeRangeInfo[sp].n; rij++){
 					bm->boxes[b].HomeRangeInfo[sp].rangewgt[rij] = 0;
-					bm->boxes[b].HomeRangeInfo[sp].rangenum[rij] = 0;
+					for(n=0; n<bm->K_num_cohorts; n++){
+						bm->boxes[b].HomeRangeInfo[sp].rangenum[n][rij] = 0.0;
+					}
 				}
 
 				/* Now figure out real values for species using home ranges */
