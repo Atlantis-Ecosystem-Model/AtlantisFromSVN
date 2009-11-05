@@ -51,7 +51,7 @@
 #endif
 
 /* Maximum length of an input line */
-#define MAXLINELEN (2000)
+#define MAXLINELEN (4000)
 
 /* Maximum length of a file name */
 #define MAXFNAMELEN (200)
