@@ -22,6 +22,11 @@
 		Added support for projections in the bgm input file. These projections are
 		used to accurately calculate the number of sun light hours.
 
+
+		07-10-2009 Bec Gorton
+		Added better error checking for the projection strings.
+
+
 *********************************************************************/
 
 #include <math.h>
@@ -290,7 +295,7 @@ int new_nargs;
 char **new_args;
 MapProjection *mp = NULL;
 char *projname= PROJECTION_NAME(nargs, args);
-char errorString[400];
+char errorString[4000];
 
 /* Check for those projections that can be handled outside of 'proj'. */
 
@@ -447,12 +452,13 @@ char errorString[400];
 		if(mp->private_data == NULL){
 			int i;
 
-			for(i = 0; i < nargs; i++){
-				strcat(errorString, args[i]);
-			}
-			fprintf(stderr, "\n\nERROR: There is a problem with the projection string in your bgm file.\n'%s' \n\nPlease look on the wiki for projection string information.\n", errorString);
-			fprintf(stderr, "The projection string should be a set of space seperated values.\n\n");
-			quit("");
+		  strcpy(errorString, "");
+		  for(i = 0; i < nargs; i++){
+			  strcat(errorString, args[i]);
+		  }
+		  fprintf(stderr, "\n\nERROR: There is a problem with the projection string in your bgm file.\n\n'%s' \n\nPlease look on the wiki for projection string information.\n", errorString);
+		  fprintf(stderr, "The projection string should be a set of space seperated values.\n\n");
+		  quit("");
 		}
 
    }

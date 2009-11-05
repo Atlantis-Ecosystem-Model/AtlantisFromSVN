@@ -1,12 +1,12 @@
 /*
 
     File:           text_input.c
-    
+
     Created:        Thu Dec 3 11:01:45 EST 1992
-    
+
     Author:         Stephen Walker
                     CSIRO Division of Oceanography
-    
+
     Purpose:        Useful routines to deal with text files.
 
                     Read the next non-blank non-comment line
@@ -15,7 +15,7 @@
 		    character is read.
 		    Comment lines are those lines which have
 		    '#' as their first character.
-    
+
     Revisions:      16/12/1994 SJW
 		    Combined nextline.c, flushline.c,
 		    added parseline().
@@ -37,11 +37,11 @@ int isblankline(char *line);
   * character is read.
   * Comment lines are those lines which have
   * '#' as their first character.
-  * 
+  *
   * @param line pointer to storage for line read
   * @param n max length of line to read
   * @param fp stream from which to read
-  * 
+  *
   * @return non-zero if line was read successfilly.
   */
 int nextline(char *line, long int n, FILE *fp)
@@ -54,7 +54,7 @@ int nextline(char *line, long int n, FILE *fp)
 
     if( s == NULL )
 	return(0);
-    
+
     return(1);
 }
 
@@ -75,21 +75,21 @@ isblankline(char *line)
 
 /** Parse a line and split it into fields as delimited
   * by whitespace.
-  * 
+  *
   * @param line pointer to storage for line read
   * @param str returned array of string fields.
   * @param max mamimum number of fields.
-  * 
+  *
   * @return number of fields read.
   */
 int parseline(char *line, char **str, int max)
 {
     int quote;
-    int n;
-    
+    int n = -1;
+
     /* Skip whitespace */
     while( *line && isspace(*line) ) line++;
-    
+
     /* Loop to find string separators */
     for(n=0; *line && n < max; n++) {
         /* Check for start of quote */
@@ -104,7 +104,7 @@ int parseline(char *line, char **str, int max)
 	if (*line) *line++ = 0;
 	while(*line && isspace(*line)) line++;
     }
-    return( *line ? n+1 : n ); 	
+    return( *line ? n+1 : n );
 }
 
 /** Read stream to end of line.
