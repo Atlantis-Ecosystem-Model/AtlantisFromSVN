@@ -40,6 +40,10 @@
 					28-10-2009 Bec Gorton
 					Added code to close the salinity and temperature files a final time. This
 					will also free up the array of file names.
+
+					17-09-2009 Bec Gorton
+					Added a check of the number of point sources before allocating arrays for the pss_mult, pss_period etc arrays.
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -343,13 +347,15 @@ void initPhysics(MSEBoxModel *bm)
 		if( bm->psschange==NULL)
 			quit("initPhysics: Can't allocate memory for psschange\n");
 
-		bm->nut_mult = AllocInit1DArrayDouble(bm->npss, 0.0);
-		bm->pss_period = AllocInit1DArrayInt(bm->npss, 0);
-		bm->pss_start = AllocInit1DArrayInt(bm->npss, 0);
+		if(bm->npss > 0){
+			bm->nut_mult = AllocInit1DArrayDouble(bm->npss, 0.0);
+			bm->pss_period = AllocInit1DArrayInt(bm->npss, 0);
+			bm->pss_start = AllocInit1DArrayInt(bm->npss, 0);
 
-		bm->nut_mult2 = AllocInit1DArrayDouble(bm->npss, 0.0);
-		bm->pss_period2 = AllocInit1DArrayInt(bm->npss, 0);
-		bm->pss_start2 = AllocInit1DArrayInt(bm->npss, 0);
+			bm->nut_mult2 = AllocInit1DArrayDouble(bm->npss, 0.0);
+			bm->pss_period2 = AllocInit1DArrayInt(bm->npss, 0);
+			bm->pss_start2 = AllocInit1DArrayInt(bm->npss, 0);
+		}
 
 
 		/* Read the psschange list (pss - point source/sink) */
