@@ -678,7 +678,7 @@ double getProjectionValue(char *str)
  *
  * The projection string must be in the following format:
  *
- * 	projection proj=alb, lon_0=134. ,lat_1=-36. ,lat_2=-18. x_0=3000000., y_0=6000000
+ * 	projection proj=alb lon_0=134. lat_1=-36. lat_2=-18. x_0=3000000. y_0=6000000
  *
  * 	Tokenise the string based on ','
  */
@@ -692,15 +692,16 @@ void parseProjectionString(MSEBoxModel *bm, FILE *fp)
 
 	 /* read in the line from the input file */
 	 fgets(buf, buflen, fp);
-	 if(buf == NULL)
-		 quit("Box Model Projection format is incorrect.\n The format must be like: \nprojection proj=aec, lon_0=134. ,lat_1=-36. ,lat_2=-18. x_0=3000000., y_0=6000000\n");
+	 if(buf == NULL )
+		 quit("Box Model Projection format is incorrect.\n The format must be like: \nprojection proj=aec lon_0=134. lat_1=-36. lat_2=-18. x_0=3000000. y_0=6000000\n");
 
 	 count = parseline(buf, str, 20);
+
 	 bm->projection = mpInitialise(count, str);
 
 	 if( bm->projection == NULL)
-		 quit("Projection initialisation failed\n");
+		 quit("\n\nERROR:Projection initialisation failed. Please check the projection string in your bgm file.\n\n\n");
 
-	// c_free2d(str);
 }
+
 
