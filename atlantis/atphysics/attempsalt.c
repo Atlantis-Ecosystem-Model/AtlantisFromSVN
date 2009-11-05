@@ -28,6 +28,11 @@
 					28-10-2009 Bec Gorton
 					Added the close_tempSaltFinal - this will free up the arrays
 					allocated to store the file names and then close any open files.
+
+					30-09-2009 Bec Gorton
+					Trunk Merge 1195 - Added a new function freeTempSalt to free up the new arrays bm->tsinput.tempfname
+					and bm->tsinput.saltfname. This is called by freePhysics().
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -136,6 +141,21 @@ void tempsalt_init(MSEBoxModel *bm)
 
     /* Read first set of data */
     get_temp(bm);
+}
+
+
+/**
+ * \brief This will close the temeprature and salinity files as well
+ * as free up any memory allocated.
+ *
+ */
+void freeTempSalt(MSEBoxModel *bm)
+{
+	close_tempsalt(bm, 0);
+	close_tempsalt(bm, 1);
+	c_free2d(bm->tsinput.saltfname);
+	c_free2d(bm->tsinput.tempfname);
+
 }
 
 /* Routine to get the temperature data for this time step.
