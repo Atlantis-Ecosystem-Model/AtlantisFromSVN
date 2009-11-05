@@ -17,10 +17,9 @@ void allocatePhysicsModule(MSEBoxModel *bm){
 
 	bm->atPhysicsModule = (atPhysicsStructure *)malloc(sizeof(atPhysicsStructure));
 	bm->atPhysicsModule->inpfp = NULL;
-
 	bm->atPhysicsModule->masstosed = NULL;
-
 	bm->atPhysicsModule->expfp = NULL;
+	bm->atPhysicsModule->totinp = NULL;
 }
 
 void closePhysicsFile(FILE *fp)
