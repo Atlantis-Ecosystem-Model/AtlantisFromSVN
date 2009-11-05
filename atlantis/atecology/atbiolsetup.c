@@ -2281,7 +2281,7 @@ void FreeBiolParamArrays(MSEBoxModel *bm)
 	free1d(SOFTchange_periodi);
 	free1d(SOFTchange_multi);
 
-	if(bm->K_num_stocks_per_sp > 1)
+	//if(bm->K_num_stocks_per_sp > 1)
 		free1d(regIDi);
 
 	return;
@@ -2648,7 +2648,8 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	bm->reg_prop = AllocInit2DArrayDouble(bm->K_num_reg, ntotsp+1, 0.0);
 	roc = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
 
-	Schange = (FPTYPE **)alloc2d(3, Schange_max_num);
+	if(Schange_max_num > 0)
+		Schange = (double **)d_alloc2d(3, Schange_max_num);
 	shiftVERT = AllocInit3DArrayDouble(3, ncohorts, bm->K_num_tot_sp, 0.0);
 	shiftVERTON = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 	sizeMinMax = AllocInit1DArrayDouble(4, 0.0);
