@@ -636,6 +636,7 @@ void readTACXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	bm->TAC_crit_change = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, childGroupingNode,  no_checking, "TAC_crit_change" );
 
 	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, childGroupingNode, no_checking, "estBo", &bm->estBo, bm->K_num_tot_sp );
+	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, childGroupingNode, no_checking, "refF_level", &FrefAi, bm->K_num_tot_sp );
 
 	readSpeciesParamValues(bm, groupingNode, tier_id);
 

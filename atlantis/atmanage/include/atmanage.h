@@ -99,6 +99,7 @@ void UpdatePortPopulation(MSEBoxModel *bm, FILE *llogfp);
 
 /* Management routines */
 void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp);
+void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp);
 
 /* Initialisation routines */
 

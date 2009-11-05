@@ -33,11 +33,13 @@
 
 void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llogfp);
 void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
+void writeAnnDiscardPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 void writeAnnTAC(FILE *fid, MSEBoxModel *bm);
 
 FILE * initAnnCatchFile(MSEBoxModel *bm);
 FILE * initAnnCatchPerFisheryFile(MSEBoxModel *bm);
+FILE * initAnnDiscardPerFisheryFile(MSEBoxModel *bm);
 FILE * initAnnDiscardFile(MSEBoxModel *bm);
 FILE * initAnnEffortFile(MSEBoxModel *bm);
 FILE * initAnnRecCatchFile(MSEBoxModel *bm);
@@ -62,6 +64,8 @@ void Report_Annual_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp){
 		bm->atHarvestModule->anndiscardfp = initAnnDiscardFile(bm);
 	if( !bm->atHarvestModule->anncpffp )
 		bm->atHarvestModule->anncpffp = initAnnCatchPerFisheryFile(bm);
+	if( !bm->atHarvestModule->anndpffp )
+		bm->atHarvestModule->anndpffp = initAnnDiscardPerFisheryFile(bm);
 	if( !bm->atHarvestModule->anneffortfp )
 		bm->atHarvestModule->anneffortfp = initAnnEffortFile(bm);
 
@@ -69,6 +73,7 @@ void Report_Annual_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp){
 	writeAnnCatch(bm->atHarvestModule->anncatchfp,bm->atHarvestModule->anndiscardfp,
 			bm->atHarvestModule->annreccatchfp,bm,llogfp);
 	writeAnnCatchPerFishery(bm->atHarvestModule->anncpffp,bm,llogfp);
+	writeAnnDiscardPerFishery(bm->atHarvestModule->anndpffp,bm,llogfp);
 	writeAnnEffort(bm->atHarvestModule->anneffortfp,bm,llogfp);
 
 	return;
@@ -221,6 +226,38 @@ FILE * initAnnCatchPerFisheryFile(MSEBoxModel *bm){
     return(fid);
 }
 
+
+FILE * initAnnDiscardPerFisheryFile(MSEBoxModel *bm)
+/* Routine to initialise discard information file */
+{
+    FILE *fid;
+    char fname[BMSLEN];
+	int sp, flag_sp;
+
+	/** Create filename **/
+	sprintf(fname,"%sDiscardPerFishery.txt",bm->startfname);
+	printf("Creating %s\n",fname);
+
+    /** Create file **/
+    if( (fid=fopen(fname,"w")) == NULL )
+	quit("initAnnDiscardFile: Can't open %s\n",fname);
+
+    /** Column definitions **/
+    fprintf(fid,"Time Fishery ");
+
+	/* Species caught name */
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isTAC == TRUE){
+			flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
+			if(flag_sp)
+				fprintf(fid," %s", bm->spNAME[sp]);
+		}
+	}
+
+	fprintf(fid,"\n");
+    /* Return file pointer */
+    return(fid);
+}
 /**
  *
  * \brief Routine to initialise catch information file
@@ -374,6 +411,32 @@ void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp){
 	return;
 }
 
+void writeAnnDiscardPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
+{
+    int sp = 0, flag_sp = 0, fishery_id = 0;
+	double discard_2_print = 0;
+
+	if( verbose > 1)
+		fprintf(stderr,"Write discards per fishery information\n");
+	fprintf(llogfp,"Write discards per fishery information\n");
+
+	/* Write discard values */
+	for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){
+		fprintf(fid,"%e %s", bm->dayt, bm->fisheryNAME[fishery_id]);
+		for(sp=0; sp<bm->K_num_tot_sp; sp++){
+			if(FunctGroupArray[sp].isTAC == TRUE){
+				flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
+				if(flag_sp){
+					discard_2_print = bm->TotCumDiscards[sp][fishery_id] * bm->X_CN * mg_2_tonne;
+					fprintf(fid," %f", discard_2_print);
+				}
+			}
+		}
+		fprintf(fid,"\n");
+	}
+
+	return;
+}
 void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp){
     int nf = 0, b = 0;
 	FPTYPE toteffort = 0;

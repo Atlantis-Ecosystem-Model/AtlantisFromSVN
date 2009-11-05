@@ -539,6 +539,8 @@ void TACXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 	createNode(fp, childGroupingNode, "TAC_crit_change", "Magnitude of TAC shift before actually implemented (t) - so don;t get caught up shifting it 10kg", "", FLOAT, "");
 
 	createNodeValueNextLine(fp, childGroupingNode, "estBo", "Virgin biomasses for use with pseudo assessment (typically dynamically calculated in model instead)", "", FLOAT);
+	createNodeValueNextLine(fp, childGroupingNode, "refF_level", "Fishing rate (F) that equates with BrefA (i.e.F to apply if B > Bref)", "", FLOAT);
+
 
 	node = createHarvestGroupParamXML(bm, fp, groupingNode, tier_id, "GroupHarvestStrategyTier", "^tier", "Harvest strategy tier for RBC setting (only >0 if dynamically setting TACs). \n0 = whinging harvest strategy, 1-4 = tier 1-4, tier 5 = ecological indicator based", "", LOOKUP, "0");
 	lookupNode = createAtlantisLookupXMLNode(node);

@@ -2303,6 +2303,7 @@ enum{
  eleased_Q_val_ind_id,
  margprofit_id,
  tax_ind_id,
+ dv_ind_id,
  tol_debt_id,
  last_pi_id ,				/* Previous years expected profitability */
  months_crippled_id, 		/* Number of months under crippling debt */
@@ -2588,6 +2589,8 @@ typedef enum {
  homerangerad_id,
  rangeoverlap_id,
  sp_concern_id,	/* Identification of species of concern */
+ flagFonly_id,
+ FrefA_id,
  /* Assessment params */
  samplesize_id,
  allometic_li_a_id,
@@ -2854,20 +2857,24 @@ Performance Measure Ids
 #define checkdone_id 13
 #define K_num_harvest_indx 14
 
-#define fleetnum_id 0
-#define fleet_switch_id 1
-#define avgboatsze_id 2
-#define overallrent_id 3
-#define GrossVal_id 4
-#define SubfleetCash_id 5
-#define LeaseVal_id 6
-#define InvestReturn_id 7
-#define RevPerT_id 8
-#define TradeExtent_id 9
-#define RevPerEffort_id 10
-#define GrossTax_id 11
+/* Economic indicators */
+enum{
+fleetnum_id,
+fleet_switch_id,
+avgboatsze_id,
+overallrent_id,
+GrossVal_id,
+SubfleetCash_id,
+LeaseVal_id,
+InvestReturn_id,
+RevPerT_id,
+TradeExtent_id,
+RevPerEffort_id,
+GrossTax_id,
+GrossDV_id,
 
-#define K_num_econ_indx 12
+K_num_econ_indx
+};
 
 #define portwgt_id 0
 #define portpop_id 1
@@ -4685,6 +4692,7 @@ void	setSPid(MSEBoxModel *bm);
 void	Total_effort(MSEBoxModel *bm, FILE *llogfp);
 void	Visit_Council(MSEBoxModel *bm, FILE *llogfp);
 void    Update_Habitat_Overlap(MSEBoxModel *bm, int b);
+void    UpdateTempCatchArray(MSEBoxModel *bm, FILE *llogfp);
 
 /* Sampling error routines */
 FPTYPE  Add_Error(int er_case, FPTYPE true_val, FPTYPE a, FPTYPE v);

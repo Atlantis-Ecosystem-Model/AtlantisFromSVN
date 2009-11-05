@@ -167,6 +167,8 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 	if(verbose)
 		printf("Making management decisions\n");
 
+	Check_F_Harvest_Control_Rule(bm, llogfp);
+
 	/* If doing pseudo assessments go do them now */
 	if(bm->pseudo_assess){
 		do_assess = 1;
@@ -210,6 +212,10 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 				else
 					break;
 			}
+
+			/* If only resetting Fs skip ahead now */
+			if(FunctGroupArray[sp].speciesParams[flagFonly_id])
+				continue;
 
 		/** Make decisions on effort and total quota **/
 		/* Use assessment model output to determine changes needed.
@@ -488,6 +494,10 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 			co_sp2 = (int)(FunctGroupArray[sp].speciesParams[co_sp2_id]);
 			co_TYPE = (int)(FunctGroupArray[sp].speciesParams[coType_id]);
 
+			/* If only resetting Fs skip ahead now */
+			if(FunctGroupArray[sp].speciesParams[flagFonly_id])
+				continue;
+
 			if((co_sp != Not_fished_id) || (co_sp2 != Not_fished_id)){
 				/* Do nothing as want to continue */
 			} else {
@@ -611,6 +621,11 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 	if(!bm->MultiPlanEffort){
 		for(sp=0; sp<bm->K_num_tot_sp; sp++){
 			if(FunctGroupArray[sp].isFished == TRUE){
+
+				/* If only resetting Fs skip ahead now */
+				if(FunctGroupArray[sp].speciesParams[flagFonly_id])
+					continue;
+
 				for(nf=0; nf<bm->K_num_fisheries; nf++){
 					for(bim=0; bim<6; bim++){
 						/* Store last values */
@@ -660,6 +675,11 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 	//if(bm->debug == debug_assess){
 		for(sp=0; sp<bm->K_num_tot_sp; sp++){
 			if(FunctGroupArray[sp].isFished == TRUE){
+
+				/* If only resetting Fs skip ahead now */
+				if(FunctGroupArray[sp].speciesParams[flagFonly_id])
+					continue;
+
 				flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
 				if(flag_sp){
 					totTAC = 0;
@@ -712,5 +732,99 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 
 	return;
 
+}
+
+
+/**************************************************************************//**
+ *	When using F rates for thr fishing model, may still want a harvest control
+ *  rule. In this case use this routine
+ *
+ *****************************************************************************/
+
+void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp)
+{
+	int sp = 0, nf = 0, update_date = 0, tier = 0, flagF = 0;
+	double Bcurr = 0, BrefA = 0, BrefB = 0, Blim = 0, FrefA = 0, FTARG = 0, F_rescale = 0,
+		start_N = 0, catch_N = 0, mort_scale = 0, Fcurr = 0;
+
+	for(sp=0; sp<bm->K_num_fished_sp; sp++){
+		if(FunctGroupArray[sp].isFished == TRUE){
+
+			/* If not resetting (but doing TAC reset etc) skip ahead now */
+			if(!FunctGroupArray[sp].speciesParams[flagFonly_id])
+				continue;
+
+			/* Check to see that want to use a harvest control rule */
+			tier = (int)(FunctGroupArray[sp].speciesParams[tier_id]);
+
+			if(tier != tier1){
+				/* Not using a rule so skip ahead */
+				continue;
+			} else {
+				/* Calculate Fcurr and update using the harvest control rule */
+				update_date = (int)(FunctGroupArray[sp].speciesParams[calcupdate_date_id]);
+				Bcurr = bm->totfishpop[sp] * bm->X_CN * mg_2_tonne;
+				BrefA = FunctGroupArray[sp].speciesParams[BrefA_id] * bm->estBo[sp];
+				BrefB = FunctGroupArray[sp].speciesParams[BrefB_id] * bm->estBo[sp];
+				Blim = FunctGroupArray[sp].speciesParams[Blim_id] * bm->estBo[sp];
+				FrefA = FunctGroupArray[sp].speciesParams[FrefA_id];
+
+				/* Find Fcurr */
+				/* Start with mortality estimates */
+				if(update_date > 182){
+					/* If restarted records within last 6 months use previous
+					year's records as more complete */
+					start_N = bm->calcNstart[sp][hist_id];
+					catch_N = bm->calcFnum[sp][hist_id];
+					mort_scale = 1.0;
+				} else {
+					/* If restart records early each year then current records should be sufficent */
+					start_N = bm->calcNstart[sp][expect_id];
+					catch_N = bm->calcFnum[sp][expect_id];
+					mort_scale = 365.0 / (365.0 - update_date);
+				}
+
+				/* Sanity checks */
+				if(start_N < 0)
+					start_N = 1;
+				if(catch_N < 0)
+					catch_N = 0;
+
+				Fcurr = catch_N / (start_N + small_num);
+
+				/* Adjust for any partial year of data effects */
+				Fcurr *= mort_scale;
+
+				/* Tier 1 - Best quantitative assessment available */
+				if(Bcurr >= BrefA){
+					/* Greater than BrefA (e.g. B48) so use F48 */
+					FTARG = FrefA;
+				} else if((Bcurr < BrefA) && (Bcurr >= BrefB)){
+					/* Less than BrefA and greater than BrefB (e.g. B40), for stability remain at F48 */
+					FTARG = FrefA;
+				} else if((Bcurr < BrefB) && (Bcurr > Blim)){
+					/* Less than BrefB and greater than Blim (e.g. B20) so reduce F rate */
+					FTARG = FrefA * ((Bcurr - Blim) / (BrefB - Blim));
+				} else {
+					/* Less than Blim so set F = 0 */
+					FTARG = 0;
+				}
+
+				/* Rescale all F accordingly */
+				F_rescale = FTARG / (Fcurr + small_num);
+
+				for(nf=0; nf<bm->K_num_fisheries; nf++){
+					flagF = (int)(bm->SP_FISHERYprms[sp][nf][flagF_id]);
+					if(flagF) {
+						bm->SP_FISHERYprms[sp][nf][mFC_id] *= F_rescale;
+						continue;
+					}
+
+				}
+			}
+		}
+	}
+
+	return;
 }
 

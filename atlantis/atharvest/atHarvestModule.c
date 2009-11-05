@@ -34,6 +34,7 @@ void allocateHarvestStruct(MSEBoxModel *bm) {
 	bm->atHarvestModule->anncatchfp = NULL;
 	bm->atHarvestModule->annreccatchfp = NULL;
 	bm->atHarvestModule->anncpffp = NULL;
+	bm->atHarvestModule->anndpffp = NULL;
 	bm->atHarvestModule->anndiscardfp = NULL;
 	bm->atHarvestModule->anneffortfp = NULL;
 
@@ -53,6 +54,7 @@ void freeHarvestStruct(MSEBoxModel *bm) {
 	closeAtlantisOutputFile(bm->atHarvestModule->anncatchfp);
 	closeAtlantisOutputFile(bm->atHarvestModule->annreccatchfp);
 	closeAtlantisOutputFile(bm->atHarvestModule->anncpffp);
+	closeAtlantisOutputFile(bm->atHarvestModule->anndpffp);
 	closeAtlantisOutputFile(bm->atHarvestModule->anndiscardfp);
 	closeAtlantisOutputFile(bm->atHarvestModule->anneffortfp);
 

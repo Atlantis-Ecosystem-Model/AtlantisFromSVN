@@ -21,6 +21,7 @@ typedef struct {
 	FILE *anncatchfp;
 	FILE *annreccatchfp;
 	FILE *anncpffp;
+	FILE *anndpffp;
 	FILE *anndiscardfp;
 	FILE *anneffortfp;
 

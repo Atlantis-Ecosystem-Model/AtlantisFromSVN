@@ -267,8 +267,9 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 	FPTYPE totTAC = 0, sumBiTAC = 0;
 	int fishery_id = 0, guild = 0, nreg = 0, flagimposecatch = 0, flagimposeeffort = 0,
 		sp = 0, b = 0, i = 0, flagrecruit_sp = 0, flagimposediscard = 0, need_discard = 0, nf = 0,
-		nbasket = 0, count_it = 0, ij = 0,
-		spid = 0, flag_sp = 0, flagspeffortmodel = 0, bim = 0, in_quota = 0, Kreg = 0;
+		nbasket = 0, count_it = 0, ij = 0, flagF = 0,
+		spid = 0, flag_sp = 0, flagspeffortmodel = 0, bim = 0, in_quota = 0, Kreg = 0,
+		no_mEff = 0, has_effort = 0, has_F = 0;
 	int nfleets = bm->K_num_fisheries;
 
     first_data_done = 0;
@@ -966,6 +967,39 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 		}
     }
 
+
+	/* Set up check to see if only F forcing being used per species */
+	for ( sp=0; sp<bm->K_num_tot_sp; sp++ ){
+		if(FunctGroupArray[sp].isFished == TRUE){
+			has_F = 0;
+			has_effort = 0;
+			for ( fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++ ){
+				flagF = ( int )( bm->SP_FISHERYprms[sp][nf][flagF_id ]);
+				if( flagF ){
+					has_F = 1;
+				}
+
+				if( bm->FISHERYprms[fishery_id][EffortLevel_id] == 0 ){
+					no_mEff = 1;
+					for( ij=0; ij<4; ij++ ){
+						if(bm->atManageModule->mEff[fishery_id][ij] > 0)
+							no_mEff = 0;
+					}
+
+					if( no_mEff > 0 )
+						has_effort = 1;
+				} else
+					has_effort = 1;
+			}
+
+			if((has_F) && (!has_effort)){
+				FunctGroupArray[sp].speciesParams[flagFonly_id] = 1;
+			}
+
+			FunctGroupArray[sp].speciesParams[FrefA_id] = FrefAi[sp];
+		}
+    }
+
     /* Free memory for those parameter arrays no longer needed (as allocated
     to species/time/cohort specific entries of larger arrays */
     printf ( "Free unneeded memory\n" );
@@ -1455,7 +1489,7 @@ void InitialiseFCArrays ( MSEBoxModel *bm )
  */
 void FreeFCParamArrays ( MSEBoxModel *bm ){
     free1d ( bm->atManageModule->whichrefi );
-
+	d_free1d ( FrefAi );
     return;
 }
 //
