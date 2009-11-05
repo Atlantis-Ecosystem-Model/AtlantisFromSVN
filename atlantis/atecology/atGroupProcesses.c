@@ -23,6 +23,10 @@
  *	15-06-2009 Bec Gorton
  *	Added EPLANT values to the input files for invertebrates.
  *
+ *	07-09-2009 Bec Gorton
+ *	Added the additional linkageMortality values to the rate of change equations.
+ *	Also changed some of the loss debug values to sum the lost biomass values together.
+ *
  */
 
 /*  Open library routines */
@@ -1008,7 +1012,9 @@ int PelagicBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
         bm->atEcologyModule->DebugInfo[guild][wc_id][DiagnostDR_id] = FunctGroupArray[guild].processProps[cohort].prodnDR - FunctGroupArray[guild].invertProps->uptakeDR;
 
 		bm->atEcologyModule->DebugFluxInfo[guild][processType][gain_id] = FunctGroupArray[guild].processProps[cohort].growth;
-		bm->atEcologyModule->DebugFluxInfo[guild][processType][loss_id] = FunctGroupArray[guild].processProps[cohort].mortality;
+		bm->atEcologyModule->DebugFluxInfo[guild][processType][loss_id] =
+			FunctGroupArray[guild].processProps[cohort].mortality
+			+ bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
 
 		if(bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
 			fprintf(llogfp, "PelagicBactProcess outcomes: growth = %e, uptakeDL = %e, uptakeDR = %e, mortality = %e, prodnDR = %e, prodnDON = %e, releaseNH = %e, nitrif = %e \n",
