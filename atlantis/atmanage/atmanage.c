@@ -1473,8 +1473,8 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 
 		if(do_debug){
 		//if(fishery_id == trapBMS_id){
-			fprintf(llogfp,"Time: %e, %s %d applied FCpressure: %e (Effort_hdistrib: %e vs forced: %e)\n",
-				bm->dayt, bm->fisheryNAME[fishery_id], ij, FCpressure, bm->Effort_hdistrib[ij][fishery_id][today_effort], bm->Effort_hdistrib[ij][fishery_id][bm->QofY] * bm->FISHERYprms[fishery_id][EffortLevel_id]);
+			fprintf(llogfp,"Time: %e, %s %d applied FCpressure: %e (Effort_hdistrib: %e vs forced: %e (QofY: %e, EffortLevel: %e))\n",
+				bm->dayt, bm->fisheryNAME[fishery_id], ij, FCpressure, bm->Effort_hdistrib[ij][fishery_id][today_effort], bm->Effort_hdistrib[ij][fishery_id][bm->QofY] * bm->FISHERYprms[fishery_id][EffortLevel_id], bm->Effort_hdistrib[ij][fishery_id][bm->QofY], bm->FISHERYprms[fishery_id][EffortLevel_id]);
 		}
 
 		break;

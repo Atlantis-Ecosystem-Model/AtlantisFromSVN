@@ -522,6 +522,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 
 			/* Initialise effort records */
 			this_effort = 0;
+			mth = 0;
 			for(i=0; i<bm->nbox; i++){
 				this_effort += bm->SpatialBlackBook[nf][ns][0][i][hist_id] * (7.0 / 30.0);
 			}
@@ -918,7 +919,7 @@ void InitialiseEconArrays(MSEBoxModel *bm)
 				}
 				bm->EffortSchedule[nf][ns][i][3] = 0;
 				for(b=0; b<bm->nbox; b++){
-					for(j=0; j<3; j++){
+					for(j=0; j<K_num_BBook_prms; j++){
 						bm->SpatialBlackBook[nf][ns][i][b][j] = 0;
 					}
 					bm->SpatialCPUE[nf][ns][i][b] = 0;
@@ -1710,7 +1711,7 @@ void economicPreLoadArrayAllocation(MSEBoxModel *bm)
 	bm->MargRent = AllocInit4DArrayDouble(12, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->MonthAlloc = AllocInit4DArrayDouble(12, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->QuotaAlloc = AllocInit4DArrayDouble(K_num_sp_econ_prms, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
-	bm->SpatialBlackBook = AllocInit5DArrayDouble(3, bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	bm->SpatialBlackBook = AllocInit5DArrayDouble(K_num_BBook_prms, bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->SpatialCPUE = AllocInit4DArrayDouble(bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->SpatialDisPUE = AllocInit4DArrayDouble(bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->SUBFISHERYtarget = (int ***)AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);

@@ -129,6 +129,7 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 			//printf("exchange_amt: %e (bm->hd.exch[%d][%d][%d]: %e), bm->hd.b[b][k][d]: %ld\n",
 			//	exchange_amt, b, k, d, bm->hd.exch[b][k][d], bm->hd.b[b][k][d]);
 
+			/* correct any difference in timesteps */
 			if(bm->hd.b[b][k][d] >= 0)
 			    dv += dt*exchange_amt/bm->hd.dt;
 		}

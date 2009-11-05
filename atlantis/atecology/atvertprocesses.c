@@ -1606,12 +1606,12 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 							VERTembryo[species][stock_id] += recSTOCK[species][stock_id] * KDENR_sp * bm->FSPB[species][cohort]
 									* VERTinfo[species][cohort][DEN_id];
 
-							/*
+							/**/
 							 if(do_debug && (bm->which_check == species)){
 							 fprintf(llogfp,"species %s, case: %d, VERTembryo[%d][%d]: %e, KDENR_sp: %e, FSPB-%d: %e, den-%d: %e\n",
 							 FunctGroupArray[species].groupCode, recruit_sp, species, stock_id, VERTembryo[species][stock_id], KDENR_sp, cohort, bm->FSPB[species][cohort], cohort, VERTinfo[species][cohort][DEN_id]);
 							 }
-							 */
+							/* */
 						}
 						break;
 					case ts_recruit:/* Read in timeseries of recruitment */
@@ -1788,6 +1788,12 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						 done on model initialisation on whenever the're reset (e.g. by movement, if
 						 have localised recruitment) */
 						num_recruits[bm->current_box][wclayer][species] = temprec * vertdistrib * bm->recruit_hdistrib[bm->current_box][species];
+
+						/*
+						if(species == REP_id)
+							fprintf(llogfp,"Time: %e, %s box%d-%d num_rec: %e (temprec: %e, vdistrib: %e, hdistrib: %e)\n",
+								bm->dayt, bm->spNAME[species], bm->current_box, wclayer, num_recruits[bm->current_box][wclayer][species], temprec, vertdistrib, bm->recruit_hdistrib[bm->current_box][species]);
+						*/
 
 						totrecruit[species][stock_id] += num_recruits[bm->current_box][wclayer][species];
 						break;

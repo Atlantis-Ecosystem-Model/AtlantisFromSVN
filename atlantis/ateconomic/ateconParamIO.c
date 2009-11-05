@@ -483,9 +483,9 @@ void SpatialBlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *
 	}
 
 	readArray(&values, bm->nbox, valueStr, fp, no_checking, str);
-	for(i=0; i < bm->nbox; i++)
+	for(i=0; i < bm->nbox; i++){
 		bm->SpatialBlackBook[fisheryIndex][index][monthIndex][i][hist_id] = values[i];
-
+	}
 
 	// Free allocated memory
 	free(values);
