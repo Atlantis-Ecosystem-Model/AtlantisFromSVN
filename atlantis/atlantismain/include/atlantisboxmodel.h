@@ -4352,6 +4352,9 @@ typedef struct
 	 */
 	/*@{*/
 	atEconomicStructure *atEconomicModule;
+	int		UseConstPrice;		   /**< Whether use constant fish prices through time (1) or dynamically update using market prices */
+	int		UseEconQuotaDefine;	   /**< Whether using econ file TAC in place of harvest file TAC (1) or adding them (0) */
+	int		UseMinValue;		   /**< Whether to use minimum value for a fish in setting quota price (i) or ignore price terms if price is zero (0) */
 	int		MultiPlanEffort;	   /**< Economic model in use - Fulton = 1, Holland = 0 */
 	int		reset_month_val;	   /**< Flag to indicate whether or not to reset monthly values - need to do this after indicators calculated */
 	int		econweekly;			   /**< Whether finest economically driven effort allocation is weekly or otherwise */
@@ -4442,6 +4445,8 @@ typedef struct
 	FPTYPE tac_trend_Coefft;
 	FPTYPE const_Coefft;
 	FPTYPE GDP_Coefft;
+
+	FPTYPE minValue;			  /**< Minimum value (cents) of a fish per kg */
 
 	FPTYPE decom_return_coefft;	   /**< Coefficients for vessel exiting model - from Thebaud et al 2006 */
 	FPTYPE resale_coeff;
@@ -4671,7 +4676,7 @@ void	Assess_resources(MSEBoxModel *bm, FILE *llogfp);
 void    FisheryActive(MSEBoxModel *bm, FILE *llogfp);
 void    Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE SC, FPTYPE RC, FPTYPE NUMS,
 		 FPTYPE **FishingRes, FPTYPE *numsdead, FPTYPE *waste, int maxdeep, int totaldeep, int nz);
-void    Init_Fisheries_Arrays(MSEBoxModel *bm, int ij);
+void    Init_Fisheries_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp);
 void	Init_Fisheries_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp);
 void	Recalc_TsDistrib(MSEBoxModel *bm, FPTYPE **sptotden, int sp, int decdis, FILE *llogfp);
 void	refresh_FC(MSEBoxModel *bm);

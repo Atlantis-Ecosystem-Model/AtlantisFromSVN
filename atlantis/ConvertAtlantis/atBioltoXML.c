@@ -2744,7 +2744,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 	createSpeciesParamXML(bm, fp, groupingNode, pR_id, "FLAG_PR", "^pR_", "Vertebrate preference for rebuilding reserves over structure", "", FLOAT, "2.0 - 5.0");
 	createSpeciesParamXML(bm, fp, groupingNode, li_a_id, "FLAG_LI_A", "^li_a_", "Coefficient of allometic length-weight relation", "", FLOAT, "0.0048 - 0.0178");
 	createSpeciesParamXML(bm, fp, groupingNode, li_b_id, "FLAG_LI_B", "^li_b_", "Exponent in allometic length-weight relation", "", FLOAT, "3.0");
-	createSpeciesParamXML(bm, fp, groupingNode, min_li_mat_id, "FLAG_MIN_LI_MAT", "^min_li_b_", "This is the minimum size (in cm) that FXX can spawn - if don't want this option on set it to 0.", "cm", FLOAT, "0");
+	createSpeciesParamXML(bm, fp, groupingNode, min_li_mat_id, "FLAG_MIN_LI_MAT", "^min_li_mat_", "This is the minimum size (in cm) that FXX can spawn - if don't want this option on set it to 0.", "cm", FLOAT, "0");
 
 
 	/* Assimilation_Efficiency parameters */

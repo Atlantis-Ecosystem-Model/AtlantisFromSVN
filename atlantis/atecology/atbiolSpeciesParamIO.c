@@ -179,6 +179,13 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] = {
 		/** Migration parameters */
 		{ "NUM_MIGRATIONS", num_migrate_id, integer_check, 1.0 },
 
+		/** Home range values */
+		{"FLAG_CHANNEL", 				flagchannel_id, binary_check, 1.0},
+		{"FLAG_MINDEPTH",				mindepth_id, no_checking, 1.0 },
+		{"FLAG_MAXDEPTH",				maxdepth_id, no_checking, 1.0 },
+		{"FLAG_HOMERANGE",				homerangerad_id, no_checking, 1.0 },
+		{"FLAG_OVERLAP",				rangeoverlap_id, integer_check, 1.0},
+
 		/** Detritus_Handover parameters */
 		{ "K_TRANS", k_trans_id, no_checking, 1.0 },
 
@@ -212,14 +219,6 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] = {
 		{"flag_prod_model", flag_prod_model_id, no_checking, 1.0 },
 		{"top_pcnt", top_pcnt_id, no_checking, 1.0 },
 		{"bot_pcnt", bot_pcnt_id, no_checking, 1.0 }
-
-
-		//,
-		//			{"FLAG_CHANNEL", flagchannel_id},
-//			{"FLAG_MINDEPTH",				mindepth_id},
-		//			{"FLAG_MAXDEPTH",				maxdepth_id},
-		//			{"FLAG_HOMERANGE",				homerangerad_id},
-		//			{"FLAG_OVERLAP",				rangeoverlap_id}
 
 		};
 

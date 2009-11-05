@@ -109,6 +109,9 @@ parameters.
 
 10-06-2009 Bec Gorton
 Added the SEAGRASS invertebrate type.
+
+23-05-2009 Beth Fulton
+Trunk merge 1126 - Added tidal movement routines and checks
  ************************************************************************************
 
  Table 1. Summary of Model State Variables.

@@ -53,6 +53,8 @@ extern int /***catchind,*/ **BoxKeyMap, *MPAKeyMap;
 extern FPTYPE ***p_fishi, ***Effort_vdistrib, ****p_fish_origi, ***MPAchange, **FC_hdistrib, **effort_scale,
 	***Effort_hdistrib;
 
+extern double ****RegCatch;	// From economics library
+
 extern FPTYPE H2Otemp, tot_model_area;
 extern  FPTYPE   wcLayerThick, smLayerThick;
 

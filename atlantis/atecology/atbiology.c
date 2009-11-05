@@ -320,7 +320,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, FPTYPE dt,  FILE *llogfp)
 
 
 /** Initialise catch, discard and bycatch arrays for the box **/
-	Init_Fisheries_Arrays(bm, bm->current_box);
+	Init_Fisheries_Arrays(bm, bm->current_box, llogfp);
 
 /** Check for spawning groups **/
 	if(bm->current_box == bm->first_box)

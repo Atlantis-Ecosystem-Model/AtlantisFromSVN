@@ -785,7 +785,7 @@ void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp)
 						*/
 						bm->QuotaAlloc[nf][ns][sp][owned_id] = last_owned_prop * bm->TACamt[sp][nf][now_id];
 
-						if(((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
+						if(((bm->debug == debug_econeffort) || (bm->debug == debug_effort) || (bm->debug == debug_quota)) && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
 							fprintf(llogfp,"Time: %e, %s-%d QuotaAlloc[%s][owned]: %e, last_owned_prop: %e, TACamt: %e, last_totQuota: %e, oldTACamt: %e\n",
 								bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->QuotaAlloc[nf][ns][sp][owned_id], last_owned_prop, bm->TACamt[sp][nf][now_id], last_totQuota, bm->TACamt[sp][nf][old_id]);
 						}
@@ -823,7 +823,8 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 	FPTYPE cpueval = 0, totcatch = 0, thiscatch = 0, oldcpue = 0, newcpue = 0, target_scale = 0, sp_catchkg = 0,
 		cumCatch = 0, prop_olease = 0, prop_tlease = 0, ownQuota = 0, leaseQuota = 0, sp_avail = 0,
 		propstop = 0, spareend = 0, tottotcatch = 0, totdiscard = 0, totthisspcatch = 0, thisspcatch = 0,
-		oldspcatch = 0, sp_bycatchkg = 0, oldDISpue = 0, newDISpue = 0;
+		oldspcatch = 0, sp_bycatchkg = 0, oldDISpue = 0, newDISpue = 0, thisspdiscard = 0, totthisspdiscard = 0;
+
 
 	if((bm->debug == debug_econeffort) || (bm->debug == debug_econ) || (bm->debug == debug_quota)){
 		do_debug_base = 1;
@@ -864,11 +865,20 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 						for(b=0; b<bm->nbox; b++){
 							totcatch = 0;
 							totthisspcatch = 0;
+							totthisspdiscard = 0;
 							sp_bycatchkg = bm->Discards[b][sp][nf] * bm->X_CN * mg_2_kg;
+
+							/*
+							if(sp == FPO_id)
+								fprintf(llogfp,"Time: %e, %s box-%d today_effort: %e\n",
+									bm->dayt, bm->fisheryNAME[nf], b, bm->Effort_hdistrib[b][nf][today_effort]);
+							*/
+
+
 							if(bm->Effort_hdistrib[b][nf][today_effort]){
 								for(ij=0; ij<bm->boxes[b].nz; ij++){
 									nreg = bm->regID[ij];
-									if(bm->Catch[b][sp][nf][ij]){
+									if((bm->Catch[b][sp][nf][ij]) || ((bm->flagTACincludeDiscard) && (!ij) && (bm->Discards[b][sp][nf]))){
 										oldspcatch = totthisspcatch;
 
 										/* Convert from mg N to kg wet weight */
@@ -888,15 +898,32 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 										tottotcatch += thisspcatch;
 										RegCatch[nf][ns][nreg][sp] += thisspcatch;
 
+										/* If appropriate add in discards (only do it in layer 0 as don't
+										   have layer information, but know layer 0 will always happen
+										 */
+										thisspdiscard = 0;
+										if((bm->flagTACincludeDiscard) && (!ij)){
+											thisspdiscard = bm->X_CN * mg_2_kg * bm->Discards[b][sp][nf];
+											RegCatch[nf][ns][nreg][sp] += thisspdiscard;
+											totthisspdiscard += thisspdiscard;
+										}
+
 										if((bm->debug == debug_econeffort) || (bm->debug == debug_econ))
-											fprintf(llogfp,"Time: %e, %s-%d month: %d box%d-%d, totthisspcatch: %e (%e), thisspcatch: %e, sp_catchkg: %e SpatialBlackBook[current_id]: %e (%s catch: %e, XCN: %e, mg2kg: %e, target_scale: %e, tottotcatch: %e)\n",
+											//if(sp == FPO_id)
+												fprintf(llogfp,"Time: %e, %s-%d month: %d box%d-%d, totthisspcatch: %e (%e), thisspcatch: %e, sp_catchkg: %e SpatialBlackBook[current_id]: %e (%s catch: %e, XCN: %e, mg2kg: %e, target_scale: %e, tottotcatch: %e)\n",
 												bm->dayt, bm->fisheryNAME[nf], ns, bm->MofY, b, ij, totthisspcatch, oldspcatch, thisspcatch, sp_catchkg, bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id], bm->spNAME[sp], bm->Catch[b][sp][nf][ij], bm->X_CN, (FPTYPE)mg_2_kg, target_scale, tottotcatch);
 									}
+									/*
+									if(sp == FPO_id)
+										fprintf(llogfp, "Time: %e, %s %s box-%d-%d catch: %e discard: %e, (RegCatch: %e, TotCumCatch: %e)\n",
+											bm->dayt, bm->fisheryNAME[nf], bm->spNAME[sp], b, ij, bm->Catch[b][sp][nf][ij] * bm->X_CN * mg_2_kg, bm->Discards[b][sp][nf] * bm->X_CN * mg_2_kg, RegCatch[nf][ns][nreg][sp], bm->TotCumCatch[sp][nf] * bm->X_CN * mg_2_kg);
+									*/
 								}
 								bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] += totthisspcatch;
-								bm->QuotaAlloc[nf][ns][sp][boatcatch_id] += totthisspcatch;
-								bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id] += totthisspcatch;
-								bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] += totthisspcatch;
+								bm->QuotaAlloc[nf][ns][sp][boatcatch_id] += totthisspcatch;							// Landed catch only as used to calculate cash flow for the boat
+								bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id] += totthisspcatch + totthisspdiscard;   // Catch and discards as comapred agaonst quota
+								bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] += totthisspcatch;						// Landed catch only as used to calculate revenue
+
 
 								/* Update bycatch information too - only store it for species of concern however */
 								bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id] += sp_bycatchkg * bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id] * FunctGroupArray[sp].speciesParams[sp_concern_id];

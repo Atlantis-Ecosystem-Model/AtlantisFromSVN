@@ -148,6 +148,8 @@
 Trunk Merge 4064 - Changed the Vertebrate_Reproduction function to use the species specific
 value calculated in ParameterQ10 instead of the general temp_influence.
 
+05-11-2009 Bec Gorton
+Trunk Merge 1126 - Added minimum size of reproduction for vertebrates
  ***************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -965,6 +967,14 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 							FunctGroupArray[sp].processProps[0].preyEatenGlobal[level_id][habitat] += GRAZEinfo[sp][habitat];
 						}
 						bm->calcMnumPerPred[sp][guildcase][current_id] += GRAZEinfo[sp][habitat];
+
+						/*
+						if((bm->dayt > 100.0)& (bm->current_box == 7)){
+							fprintf(llogfp,"Time: %e, it_count: %d, calcM-%s-pred%s: %e, GRAZEinfo: %e bm->INVERT_PREYeaten: %e bm->INVERT_PREYeatenGlobal: %e (sp: %d, availfish: %d)\n",
+								bm->dayt, it_count, bm->spNAME[prey], bm->spNAME[guildcase], bm->calcMnumPerPred[prey][guildcase][current_id], GRAZEinfo[sp], bm->INVERT_PREYeaten[sp], bm->INVERT_PREYeatenGlobal[level_id][sp], sp, availfish_id);
+						}
+						*/
+
 					}
 				}
 
@@ -1000,7 +1010,7 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 		printEatDiagnostics(bm, logfp, guildcase, level_id, 1);
 	}
 
-	totSP[guildcase] = TotSP;
+	totSP[guildcase] = TotSP * bm->X_CN * mg_2_tonne;
 	return;
 }
 
@@ -1493,7 +1503,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 								w_on_a = wi / (li_a + small_num);
 								li = pow(w_on_a, li_b);
 								if(li < FunctGroupArray[species].speciesParams[min_li_mat_id]){
-									;
+									allowed_to_spawn = 0;
 								}
 
 								if(!allowed_to_spawn)  // If not big enough to spawn skip ahead
@@ -1529,7 +1539,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						w_on_a = wi / (li_a + small_num);
 						li = pow(w_on_a, li_b);
 						if(li < FunctGroupArray[species].speciesParams[min_li_mat_id]){
-							;
+							allowed_to_spawn = 0;
 						}
 
 						if(!allowed_to_spawn)  // If not big enough to spawn skip ahead

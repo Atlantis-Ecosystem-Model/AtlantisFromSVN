@@ -143,12 +143,14 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 		/* If effort allocation has non-weekly update (e.g. as per Dan Holland)
 		   then have non-week updating capability. Check done for updating within
 		   the actual routine now as may vary between fleets.
-
-		   For the base economic model the update is assumed to happen once per week,
+		*/
+		trip_on = 1;
+	} else {
+		/* For the base economic model the update is assumed to happen once per week,
 		   which is caught by the bm->newweek check and so set trip_on = 0 here so only
 		   tripped once per week in that case.
-		*/
-		trip_on = 0 ;
+		 */
+		trip_on = 0;
 	}
 
 
