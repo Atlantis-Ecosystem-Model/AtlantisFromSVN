@@ -39,6 +39,10 @@
  	FPTYPE **DebugFluxInfo; /// Array to store debug flux values
 
  	Thses are not used anywhere but the ecology module.
+
+	17-09-2009 Bec Gorton
+    Added the arrays to store the mortality and detritus flux from the EwE model.
+
  */
 #ifndef ATECOLOGYMODULE_H_
 #define ATECOLOGYMODULE_H_
@@ -109,6 +113,21 @@ typedef struct
 
     FPTYPE sDLscale, sDRscale, sDCscale;
     FPTYPE DLscale, DRscale, DCscale;
+
+	/*
+	 * The additional mortality values that are used when atlantis links to other models such as EwE
+	 */
+	double ****linkageWCMortality;
+	double ****linkageSEDMortality;
+	double ***linkageEPIMortality;
+
+	/* The additional detritus flux values that are used to change the atlantis detritus biomass values
+	 * when Atlantis links with other models such as EwE
+	 */
+
+	double ***linkageWCDetritusFlux;
+	double ***linkageSEDDetritusFlux;
+
 
 
 } atEcologyStructure;

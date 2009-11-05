@@ -165,6 +165,15 @@
 
 	03-11-2009 Bec Gorton
 	Removed references to bm->SPtoCATid.
+
+
+	05-11-2009 Bec Gorton
+	Trunk Merge 1134 - Added support for getting mortality and detritus flux values back from the EwE model.
+	These are then stored in the new linkage arrays in the atEcologyModule and included in the
+	group rate of change equations.
+	I have yet to include these values in the calcM mortality calculations as these need to be fixed first.
+
+
  **************************************************************************************
 
  General Notes:
@@ -274,6 +283,7 @@ void updateVertebrateTracers(MSEBoxModel *bm, FILE *llogfp, int processType) {
 					bm->atEcologyModule->DebugFluxInfo[guild][WC][gain_id] = FunctGroupArray[guild].processProps[cohort].grow[RN_id]
 							+ FunctGroupArray[guild].processProps[cohort].grow[SN_id];
 					bm->atEcologyModule->DebugFluxInfo[guild][WC][loss_id] = FunctGroupArray[guild].processProps[cohort].dead
+							+ bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort]
 							+ bm->VERT_PREYeaten[guild][cohort];
 
 					if (!(_finite(FunctGroupArray[guild].processProps[cohort].grow[RN_id])) || !(_finite(
@@ -290,11 +300,16 @@ void updateVertebrateTracers(MSEBoxModel *bm, FILE *llogfp, int processType) {
 					bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].resNTracers[cohort]] = FunctGroupArray[guild].processProps[cohort].grow[RN_id];
 
 					if (processType == WC) {
-						bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].NumsTracers[cohort]] = -(FunctGroupArray[guild].processProps[cohort].dead
+						bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].NumsTracers[cohort]] =
+							-(
+								FunctGroupArray[guild].processProps[cohort].dead
+								+ bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort]
 								+ bm->VERT_PREYeaten[guild][cohort]);
 
 					} else {
-						bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].NumsTracers[cohort]] += -(FunctGroupArray[guild].processProps[cohort].dead
+						bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].NumsTracers[cohort]] +=
+								-(FunctGroupArray[guild].processProps[cohort].dead
+								+ bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort]
 								+ bm->VERT_PREYeaten[guild][cohort]);
 					}
 
@@ -328,12 +343,16 @@ void updateVertebrateTracers(MSEBoxModel *bm, FILE *llogfp, int processType) {
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isVertebrate == TRUE) {
 				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
-					bm->atEcologyModule->DebugFluxInfo[guild][processType][loss_id] = FunctGroupArray[guild].processProps[cohort].dead
+					bm->atEcologyModule->DebugFluxInfo[guild][processType][loss_id] =
+						FunctGroupArray[guild].processProps[cohort].dead
+							+ bm->atEcologyModule->linkageSEDMortality[bm->current_box][bm->current_layer][guild][cohort]
 							+ bm->VERT_PREYeaten[guild][cohort];
 
 					/* Set the TracerFlux values */
-					bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].NumsTracers[cohort]] = -(FunctGroupArray[guild].processProps[cohort].dead
-							+ bm->VERT_PREYeaten[guild][cohort]);
+					bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].NumsTracers[cohort]]
+					      = -(FunctGroupArray[guild].processProps[cohort].dead
+					    		  + bm->atEcologyModule->linkageSEDMortality[bm->current_box][bm->current_layer][guild][cohort]
+					    		  + bm->VERT_PREYeaten[guild][cohort]);
 
 					if(bm->newmonth && (bm->which_check == guild)){
 						fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %e (dead: %e, eaten: %e)\n",
@@ -973,17 +992,30 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 					grazeEaten = (FunctGroupArray[guild].processProps[0].preyEaten[habitat_type]
 							* bm->atEcologyModule->localTracer[FunctGroupArray[guild].totNTracers[cohort]]) / totalBiomass;
 
-					bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[cohort]] = FunctGroupArray[guild].processProps[cohort].growth
-							- FunctGroupArray[guild].processProps[cohort].mortality - FunctGroupArray[guild].processProps[cohort].dead - grazeEaten;
+					bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[cohort]] =
+							FunctGroupArray[guild].processProps[cohort].growth
+							- FunctGroupArray[guild].processProps[cohort].mortality
+							- FunctGroupArray[guild].processProps[cohort].dead
+							- grazeEaten;
 
 					bm->atEcologyModule->DebugFluxInfo[FunctGroupArray[guild].ageGroupGuilds[cohort]][WC][gain_id]
 							= FunctGroupArray[guild].processProps[cohort].growth;
 					bm->atEcologyModule->DebugFluxInfo[FunctGroupArray[guild].ageGroupGuilds[cohort]][WC][loss_id]
-							= FunctGroupArray[guild].processProps[cohort].mortality + FunctGroupArray[guild].processProps[cohort].dead + grazeEaten;
+							= FunctGroupArray[guild].processProps[cohort].mortality
+							+ FunctGroupArray[guild].processProps[cohort].dead
+							+ grazeEaten;
 
 					/* Save growth and grazing values */
 					bm->atEcologyModule->diagFlux[FunctGroupArray[guild].prodnTracers[0]] += FunctGroupArray[guild].processProps[cohort].growth;
 					bm->atEcologyModule->diagFlux[FunctGroupArray[guild].GrazingTracers[0]] += FunctGroupArray[guild].processProps[cohort].grazing;
+
+					/* Add the EwE linkage flux if present */
+					bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[0]] +=
+						 - bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
+
+					bm->atEcologyModule->DebugFluxInfo[guild][habitat_type][loss_id] +=
+						bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
+
 				}
 			}
 			break;
@@ -1003,19 +1035,43 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 					else
 						dead = FunctGroupArray[guild].processProps[0].dead;
 
-					bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[0]] = FunctGroupArray[guild].processProps[0].growth
-							- FunctGroupArray[guild].processProps[0].lysis - FunctGroupArray[guild].processProps[0].mortality - dead
+					bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[0]] =
+							FunctGroupArray[guild].processProps[0].growth
+							- FunctGroupArray[guild].processProps[0].lysis
+							- FunctGroupArray[guild].processProps[0].mortality
+							- dead
 							- FunctGroupArray[guild].processProps[0].preyEaten[habitat_type];
 
 					bm->atEcologyModule->DebugFluxInfo[guild][WC][gain_id] = FunctGroupArray[guild].processProps[0].growth;
-					bm->atEcologyModule->DebugFluxInfo[guild][WC][loss_id] = FunctGroupArray[guild].processProps[0].mortality
-							+ FunctGroupArray[guild].processProps[0].lysis - FunctGroupArray[guild].processProps[0].preyEaten[habitat_type];
+					bm->atEcologyModule->DebugFluxInfo[guild][WC][loss_id] =
+							FunctGroupArray[guild].processProps[0].mortality
+							+ FunctGroupArray[guild].processProps[0].lysis
+							+ dead
+							+ FunctGroupArray[guild].processProps[0].preyEaten[habitat_type];
 
 					bm->atEcologyModule->diagFlux[FunctGroupArray[guild].prodnTracers[0]] += FunctGroupArray[guild].processProps[0].growth;
 					bm->atEcologyModule->diagFlux[FunctGroupArray[guild].GrazingTracers[0]] += FunctGroupArray[guild].invertProps->uptakeDL
 							+ FunctGroupArray[guild].invertProps->uptakeDR + FunctGroupArray[guild].processProps[0].grazing
 							+ FunctGroupArray[guild].invertProps->maxPhagotrophy;
 
+					/* If this is not detritus then subtract the ewe linkage flux */
+					if(FunctGroupArray[guild].isDetritus == FALSE){
+						bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[0]] +=
+							- bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
+
+						bm->atEcologyModule->DebugFluxInfo[guild][WC][loss_id] +=
+							+ bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
+
+					}
+					else{
+						/* Else its added to the flux */
+						bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[0]] +=
+							+ bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
+
+						bm->atEcologyModule->DebugFluxInfo[guild][WC][gain_id] +=
+							+ bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
+
+					}
 					/* if this group has a second flux update that as well*/
 					if (FunctGroupArray[guild].secondNutrientTracerIndex > 0) {
 						bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].secondNutrientTracerIndex]
@@ -1937,7 +1993,9 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 			bm->calcFnum[guild][current_id] += FunctGroupArray[guild].processProps[fished_chrt].dead - bm->VERT_PREYeaten[guild][fished_chrt];
 
 			/* For use in pseudo M estimate */
-			bm->calcMnum[guild][current_id] += bm->VERT_PREYeaten[guild][fished_chrt];
+			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
+				bm->calcMnum[guild][current_id] += bm->VERT_PREYeaten[guild][cohort];
+
 		} else {
 			fished_chrt = 0;
 			bm->calcFnum[guild][current_id] += FunctGroupArray[guild].processProps[0].dead;
@@ -1946,7 +2004,8 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 			for (hab = wc_id; hab <= epi_id; hab++) {
 				bm->calcMnum[guild][current_id] += FunctGroupArray[guild].processProps[0].preyEaten[hab];
 			}
-			bm->calcMnum[guild][current_id] += FunctGroupArray[guild].processProps[fished_chrt].mortality;
+			bm->calcMnum[guild][current_id] += FunctGroupArray[guild].processProps[fished_chrt].mortality
+			+ bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][0];
 
 		}
 	}
@@ -2470,6 +2529,21 @@ void SedimentBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE dts
 							+ FunctGroupArray[guild].invertProps->uptakeDR + FunctGroupArray[guild].processProps[0].grazing
 							+ FunctGroupArray[guild].invertProps->maxPhagotrophy;
 
+					if(FunctGroupArray[guild].isDetritus == FALSE){
+						bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]] +=
+							 - bm->atEcologyModule->linkageSEDMortality[bm->current_box][bm->current_layer][guild][cohort];
+
+						bm->atEcologyModule->DebugFluxInfo[guild][habitat_type][loss_id] +=
+							bm->atEcologyModule->linkageSEDMortality[bm->current_box][bm->current_layer][guild][cohort];
+
+					}else{
+
+						bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]] +=
+							 + bm->atEcologyModule->linkageSEDDetritusFlux[bm->current_box][bm->current_layer][guild];
+
+						bm->atEcologyModule->DebugFluxInfo[guild][habitat_type][loss_id] +=
+							bm->atEcologyModule->linkageSEDDetritusFlux[bm->current_box][bm->current_layer][guild];
+					}
 					if (FunctGroupArray[guild].secondNutrientTracerIndex > 0) {
 						bm->atEcologyModule->sedFlux[FunctGroupArray[guild].secondNutrientTracerIndex]
 								= bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]] * FunctGroupArray[guild].secondNutrient;
@@ -3063,6 +3137,15 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE d
 					//TODO: Check if these should just be WC
 					bm->atEcologyModule->DebugFluxInfo[guild][WC][gain_id] += FunctGroupArray[guild].processProps[cohort].growth;
 					bm->atEcologyModule->DebugFluxInfo[guild][WC][loss_id] += FunctGroupArray[guild].processProps[cohort].mortality + grazeEaten;
+
+
+					bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[0]] +=
+						 - bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
+
+					bm->atEcologyModule->DebugFluxInfo[guild][habitat_type][loss_id] +=
+						bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
+
+
 				}
 			}
 
@@ -3084,6 +3167,7 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE d
 					if (FunctGroupArray[guild].habitatCoeffs[WC] > 0) {
 
 						bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[0]] += -FunctGroupArray[guild].processProps[0].preyEaten[wc_id];
+
 						if (FunctGroupArray[guild].secondNutrientTracerIndex > 0) {
 							bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].secondNutrientTracerIndex]
 									+= -(FunctGroupArray[guild].processProps[0].preyEaten[wc_id] * FunctGroupArray[guild].secondNutrient);
@@ -3110,10 +3194,15 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE d
 							dead = FunctGroupArray[guild].processProps[0].dead;
 
 						bm->atEcologyModule->epiFlux[FunctGroupArray[guild].totNTracers[0]] = FunctGroupArray[guild].processProps[0].growth
-								- FunctGroupArray[guild].processProps[0].mortality - dead - FunctGroupArray[guild].processProps[0].preyEaten[epi_id];
+								- FunctGroupArray[guild].processProps[0].mortality
+								- bm->atEcologyModule->linkageEPIMortality[bm->current_box][guild][0]
+								- dead
+								- FunctGroupArray[guild].processProps[0].preyEaten[epi_id];
 
 						bm->atEcologyModule->DebugFluxInfo[guild][WC][gain_id] = FunctGroupArray[guild].processProps[0].growth;
-						bm->atEcologyModule->DebugFluxInfo[guild][WC][loss_id] = FunctGroupArray[guild].processProps[0].mortality + dead;
+						bm->atEcologyModule->DebugFluxInfo[guild][WC][loss_id] = FunctGroupArray[guild].processProps[0].mortality
+							+ dead
+							+ bm->atEcologyModule->linkageEPIMortality[bm->current_box][guild][0];
 					}
 					for (hab = wc_id; hab <= epi_id; hab++)
 						bm->atEcologyModule->DebugFluxInfo[guild][WC][loss_id] += FunctGroupArray[guild].processProps[0].preyEaten[hab];
