@@ -93,7 +93,7 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 
 		//printf("bm->SP_prms[%d][q10_id] = %e\n", guild, bm->SP_prms[guild][q10_id]);
 		if(bm->flagq10){
-			FunctGroupArray[guild].Tcorr = pow(bm->SP_prms[guild][q10_id], current_corr);
+			FunctGroupArray[guild].Tcorr = pow(FunctGroupArray[guild].speciesParams[q10_id], current_corr);
 		}else{
 			FunctGroupArray[guild].Tcorr = 1.0;
 		}

@@ -1243,7 +1243,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
 //					spawned_biomass *= bm->temp_influence;
 
 	            if(temp_sensitive_sp)
-	            	spawned_biomass *= FunctGroupArray[species].Tcorr;
+	            	spawned_biomass *= FunctGroupArray[sp].Tcorr;
 
 				/* Update yoy sum */
 				tot_yoy[sp][0] += spawned_biomass;
