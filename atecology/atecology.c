@@ -273,9 +273,9 @@ void initialiseEcologyArrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it
 		}
 	}
 	if(bm->which_check < not_tracking_flux){
-				bm->DebugFluxInfo[bm->which_check][gain_id] = 0;
-				bm->DebugFluxInfo[bm->which_check][loss_id] = 0;
-			}
+		bm->DebugFluxInfo[bm->which_check][gain_id] = 0;
+		bm->DebugFluxInfo[bm->which_check][loss_id] = 0;
+	}
 
 	if(habitat_type == WC){
 		/* Initialise diagnostic tracer */
@@ -1131,6 +1131,7 @@ Detrital Silica in water colun
 /**
 Carcasses in the water column
 **/
+
         bm->atEcologyModule->tracerFlux[FunctGroupArray[DCguild_id].totNTracers[0]] =
         	bm->DetritusProd[WC][DCdet_id]
         	+ bm->atEcologyModule->linkageWCDetritusFlux[bm->current_box][bm->current_layer][DCguild_id]
@@ -1240,10 +1241,12 @@ Vertebrates - if in lowest watercolumn layer than this will all actually happen
                         			+ bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort]
                         			+ bm->VERT_PREYeaten[fgIndex][cohort]);
 
-						/*
+                        /*
 						if(bm->newmonth && (bm->which_check == fgIndex)){
-							fprintf(llogfp, "Time: %e day%d-%d %s-%d totnumdead: %e (dead: %e, eaten: %e)\n",
-								bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[fgIndex], cohort, (FunctGroupArray[fgIndex].processProps[cohort].dead + bm->VERT_PREYeaten[fgIndex][cohort]), FunctGroupArray[fgIndex].processProps[cohort].dead, bm->VERT_PREYeaten[fgIndex][cohort]);
+							fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %e (dead: %e, eaten: %e)\n",
+								bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[fgIndex], cohort,
+								(FunctGroupArray[fgIndex].processProps[cohort].dead + bm->VERT_PREYeaten[fgIndex][cohort]),
+								FunctGroupArray[fgIndex].processProps[cohort].dead, bm->VERT_PREYeaten[fgIndex][cohort]);
 						}
 						*/
                     }
@@ -1280,7 +1283,7 @@ Vertebrates - if in lowest watercolumn layer than this will all actually happen
 
 						/*
 						if(bm->newmonth && (bm->which_check == fgIndex)){
-							fprintf(llogfp, "Time: %e day%d-%d %s-%d totnumdead: %e (dead: %e, eaten: %e)\n",
+							fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %e (dead: %e, eaten: %e)\n",
 								bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[fgIndex], cohort, (FunctGroupArray[fgIndex].processProps[cohort].dead + bm->VERT_PREYeaten[fgIndex][cohort]), FunctGroupArray[fgIndex].processProps[cohort].dead, bm->VERT_PREYeaten[fgIndex][cohort]);
 						}
 						*/
@@ -2159,7 +2162,7 @@ Diagnostic variables and ecological indicators
 
             if(FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS){
                 for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
-                    bm->atEcologyModule->diagFlux[FunctGroupArray[guild].prodnTracers[0]] += FunctGroupArray[guild].processProps[cohort].growth;
+                	bm->atEcologyModule->diagFlux[FunctGroupArray[guild].prodnTracers[0]] += FunctGroupArray[guild].processProps[cohort].growth;
                     bm->atEcologyModule->diagFlux[FunctGroupArray[guild].GrazingTracers[0]]+= FunctGroupArray[guild].processProps[cohort].grazing;
                 }
             }
@@ -2169,7 +2172,8 @@ Diagnostic variables and ecological indicators
 
             for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
                 if(FunctGroupArray[fgIndex].isVertebrate == TRUE){
-                    for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
+
+                	for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
 
                         bm->atEcologyModule->diagFlux[FunctGroupArray[fgIndex].EatTracers[cohort]] += FunctGroupArray[fgIndex].processProps[cohort].GrazeLive;
                         bm->atEcologyModule->diagFlux[FunctGroupArray[fgIndex].GrowthTracers[cohort]] +=  FunctGroupArray[fgIndex].processProps[cohort].grow[SN_id] +  FunctGroupArray[fgIndex].processProps[cohort].grow[RN_id];
@@ -2188,13 +2192,22 @@ Diagnostic variables and ecological indicators
         fished_chrt = (int)(bm->SP_prms[guild][Age95pcntV_id]);
         if(fished_chrt < (bm->K_num_cohorts/2))
             fished_chrt = (bm->K_num_cohorts/2);
+
+        /* This value will also take into account other forms of mortality - linear + quadratic. Think that
+         * theF value should just be loss due to fishing.
+         * Question is if the M value should include the other forms of mortality
+         * - might need to break the dead into fished and naturalDead.
+         *
+         * */
+
+
         bm->calcFnum[guild][current_id] = (FunctGroupArray[guild].processProps[fished_chrt].dead - bm->VERT_PREYeaten[guild][fished_chrt]);
 
         /* For use in pseudo M estimate */
-        //bm->calcMnum[guild][current_id] += bm->VERT_PREYeaten[guild][fished_chrt];
+        bm->calcMnum[guild][current_id] += bm->VERT_PREYeaten[guild][fished_chrt];
 
-        for(n = 0; n < FunctGroupArray[guild].numCohorts; n++)
-            bm->calcMnum[guild][current_id] += bm->VERT_PREYeaten[guild][n];
+//        for(n = 0; n < FunctGroupArray[guild].numCohorts; n++)
+//            bm->calcMnum[guild][current_id] += bm->VERT_PREYeaten[guild][n];
 
         //+ add the vertebrate linked mortality
     }
@@ -2251,6 +2264,7 @@ Diagnostic variables and ecological indicators
            bm->atEcologyModule->localTracer[DiagNFlux_i] += (bm->DebugFluxInfo[bm->which_check][gain_id] - bm->DebugFluxInfo[bm->which_check][loss_id]) * dtsz;
         }
     }
+
 
     if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (bm->dayt >= bm->checkstart))
         Call_Diagnostics(bm,WC,llogfp,0);
@@ -2401,7 +2415,7 @@ Diagnostic variables and ecological indicators
 	/* Free up the arrays used in this function */
 	d_free2d(dead);
 	d_free1d(initialBiomass);
-	//quit("");
+
     return;
 }
 
@@ -4252,7 +4266,7 @@ Vertebrate fluxes
 
 					/*
 					if(bm->newmonth && (bm->which_check == fgIndex)){
-						fprintf(llogfp, "Time: %e day%d-%d %s-%d totnumdead: %e (dead: %e, eaten: %e)\n",
+						fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %e (dead: %e, eaten: %e)\n",
 							bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[fgIndex], cohort, (FunctGroupArray[fgIndex].processProps[cohort].dead + bm->VERT_PREYeaten[fgIndex][cohort]), FunctGroupArray[fgIndex].processProps[cohort].dead, bm->VERT_PREYeaten[fgIndex][cohort]);
 					}
 					*/
@@ -4820,4 +4834,5 @@ Diagnostic variables and ecological indicators
 	d_free2d(dead);
 	d_free1d(initialSedBiomass);
 	d_free1d(initialEpiBiomass);
+
 }
