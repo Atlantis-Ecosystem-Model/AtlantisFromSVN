@@ -114,6 +114,10 @@
 					24-07-2009 Bec Gorton
 					Changed the point source scaling to store a value per point source instead of a single mult, period and start
 					value for all sources. Will require changes to input files - documented on the wiki.
+
+					10-11-2009 Bec Gorton
+					Added the calcMLinearMort, calcMQuadMort and calcMPredMort arrays to store different mortality values.
+
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -4066,11 +4070,19 @@ typedef struct
 	int         maxTL;      	   /* Maximum number of trophic levels for Lindeman network analysis */
 	double      cdz;        	   /* Critical depth defining inshore-offshore break */
 
-	double      **calcFnum;		   /* Array for storing pseudo fishing mortality estimates */
-	double      **calcMnum;		   /* Array for storing pseudo natural mortality estimates */
+	double      **calcFnum;		   /* Array for storing pseudo fishing mortality estimates - only counts fished cohort not all cohorts.*/
+	double      **calcMnum;		   /* Array for storing pseudo natural mortality estimates - only counts fished cohort not all cohorts.*/
 	double      ***calcMnumPerPred;  /* Array for storing pseudo natural mortality estimates per predator */
-	double      **calcNstart;	   /* Array for storing pseudo recruit estimates */
+	double      **calcNstart;	   /* Array for storing pseudo recruit estimates - total numbers of fished cohort. */
 	double      **calcNstartPerPred; /* Array for storing pseudo number estimates - for population level M estimates */
+
+
+	double 		**calcMLinearMort;	/* Array for storing vertebrate linear mortality values */
+	double 		**calcMQuadMort;
+	double 		**calcMPredMort;
+
+
+
 	double		***rand;		   /* Array of random numebrs used in pseudo assessment,
 								      either generate internally or load from previous file,
 									  so can be sure of consistency between runs */
@@ -4218,7 +4230,7 @@ typedef struct
 	double effort_reduction;       /**< Proportion of boats that don't fish each month once debt is crippling */
 	double cripple_nboat;		   /**< Proportion of boats that leave the fishery once debt is crippling */
 	int cripple_period;			   /**< Number of months before debt considered crippling */
-								   
+
 								   /**< Coefficients for Newell et al lease price model */
 	double price_Coefft;
 	double price_CoefftSq;
