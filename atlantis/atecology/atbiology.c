@@ -105,6 +105,9 @@
 				03-02-3009 Bec Gorton
 				Added code in AdaptDiffMethod to reset the fishFlux and diagFlux tracer values to zero.
 				This means we can always use += when using these tracers.
+
+				10-11-2009 Bec Gorton
+				Added the calcMLinearMort, calcMQuadMort and calcMPredMort arrays to store different mortality values.
 **************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -222,7 +225,6 @@ void  biology(MSEBoxModel *bm, Box *pBox, double t, double dt, FILE *llogfp)
 
 /* Calculate temperature sensitive parameters of models */
 	ParameterQ10(bm,pBox,bm->dayt,1,0,pBox->nz-1,midpoint,wc_id,llogfp);
-
 
 /* Calculate  light intensity on surfaces or bottoms of water column cells */
 	LightProcess(bm, pBox, llogfp);
@@ -948,7 +950,6 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
 		fprintf(llogfp, "\nDoing adaptive timestep for box: %d, layer %d (Water Column(\n", bm->current_box, bm->current_layer);
 	}
 
-
     /* Initialize adaptive time step dtsz, time_left*/
     dtsz = tsz;
     time_left=dtsz;
@@ -978,6 +979,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
 	checkTracerValues(bm, llogfp);
 
     it_count = 0;
+
 
     /* Loop for testing model results */
     while (time_left > 0){
@@ -1054,6 +1056,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
     if(bm->debug_it)
         fprintf(llogfp,"Time: %e, box:%d-%d it_count: %d\n", bm->dayt, bm->current_box, bm->current_layer, it_count);
 
+
     return;
 }
 
@@ -1077,19 +1080,31 @@ void UpdateMortEsts(MSEBoxModel *bm, double dtsz, FILE *llogfp)
 
                    Also reset for next iteration.
 			     */
-			    bm->calcMnumPerPred[prey][pred][expect_id] += bm->calcMnumPerPred[prey][pred][current_id] * bm->dt;
+			    bm->calcMnumPerPred[prey][pred][expect_id] += (bm->calcMnumPerPred[prey][pred][current_id] * bm->dt);
 
-				//total += bm->calcMnumPerPred[prey][pred][expect_id];
 				/*
-				if(pred == BMSguild_id)
+				if(pred == FVS_id)
 					fprintf(llogfp,"Time: %e, box: %d-%d, it_count: %d, calcM-%s by %s expect: %e, adding %e (current: %e, dt: %e)\n",
 						bm->dayt, bm->current_box, bm->current_layer, it_count, bm->spNAME[prey], bm->spNAME[pred], bm->calcMnumPerPred[prey][pred][expect_id], bm->calcMnumPerPred[prey][pred][current_id] * bm->dt, bm->calcMnumPerPred[prey][pred][current_id], bm->dt);
 				*/
 				bm->calcMnumPerPred[prey][pred][current_id] = 0;
 
 
+
+
 			}
-			bm->calcMnum[prey][expect_id] += bm->calcMnum[prey][current_id] * bm->dt;
+
+
+
+			/* Update the linear mortality, quad mortality and mortality due to explict birds and mammals */
+			bm->calcMLinearMort[prey][expect_id] += bm->calcMLinearMort[prey][current_id] * bm->dt;
+			bm->calcMQuadMort[prey][expect_id] += bm->calcMQuadMort[prey][current_id] * bm->dt;
+			bm->calcMPredMort[prey][expect_id] += bm->calcMPredMort[prey][current_id] * bm->dt;
+
+
+			bm->calcMLinearMort[prey][current_id] = 0;
+			bm->calcMQuadMort[prey][current_id] = 0;
+			bm->calcMPredMort[prey][current_id] = 0;
 
 			/* Add a check to make sure things balance */
 //            if(abs(total - bm->calcMnum[prey][expect_id]) > small_num){
@@ -1100,6 +1115,8 @@ void UpdateMortEsts(MSEBoxModel *bm, double dtsz, FILE *llogfp)
 //                    fprintf(llogfp, "bm->calcMnumPerPred[%d][%d][expect_id] = %e\n", prey, pred, bm->calcMnumPerPred[prey][pred][expect_id]);
 //                }
 //            }
+
+			bm->calcMnum[prey][expect_id] += bm->calcMnum[prey][current_id] * bm->dt;
 			bm->calcMnum[prey][current_id] = 0;
 			bm->calcFnum[prey][expect_id] += bm->calcFnum[prey][current_id] * bm->dt;
 			bm->calcFnum[prey][current_id] = 0;
@@ -1115,6 +1132,10 @@ void UpdateMortEsts(MSEBoxModel *bm, double dtsz, FILE *llogfp)
 						bm->dayt, bm->current_box, bm->current_layer, it_count, bm->spNAME[prey], bm->spNAME[pred], bm->calcMnumPerPred[prey][pred][expect_id], bm->calcMnumPerPred[prey][pred][current_id] * dtsz, bm->calcMnumPerPred[prey][pred][current_id], dtsz);
 				*/
 			}
+
+			bm->calcMLinearMort[prey][current_id] = 0;
+			bm->calcMQuadMort[prey][current_id] = 0;
+			bm->calcMPredMort[prey][current_id] = 0;
 
 			//fprintf(llogfp, "before add - species = %s, calcMnum = %e, total = %e\n", FunctGroupArray[prey].groupCode, bm->calcMnum[prey][expect_id], total);
 
