@@ -161,6 +161,10 @@
 				16-08-2009 Bec Gorton
 				Added support for the Q10 parameter to be specified for each functional group.
 
+				10-11-2009 Bec Gorton
+				Added the calcMLinearMort, calcMQuadMort and calcMPredMort arrays to store different mortality values.
+				Also fixed a bug in the code that added the biomass of species out of the model - for vertebrates it
+				was calculating the biomass when it should have been using the numbers tracer.
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -1519,7 +1523,7 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 	for(ij=0; trnamelist[ij].name != NULL; ij++) {
         id = trIndex(bm->tinfo,bm->ntracer,trnamelist[ij].name);
 
-		fprintf(llogfp,"Doing %s\n",  trnamelist[ij].name);
+		//fprintf(llogfp,"Doing %s\n",  trnamelist[ij].name);
 
         if( id < 0 )
             quit("setVariableIndex: Can't find tracer %d, variable %s\n", ij,  trnamelist[ij].name);
@@ -1947,10 +1951,12 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 
                      switch(FunctGroupArray[sp].groupType){
                             case AGE_STRUCTURED:
+                            	fished_chrt = (int)(bm->SP_prms[sp][Age95pcntV_id]);
+								if(fished_chrt < (bm->K_num_cohorts/2))
+									fished_chrt = (bm->K_num_cohorts/2);
+
                                 for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
-                                        fished_chrt = (int)(bm->SP_prms[sp][Age95pcntV_id]);
-                                        if(fished_chrt < (bm->K_num_cohorts/2))
-                                            fished_chrt = (bm->K_num_cohorts/2);
+
 
                                         flag_sp = (int)(bm->SP_prms[sp][flag_id]);
 
@@ -1971,6 +1977,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
                                         bm->targetspbiom[spt][ij] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
 
                                         totden[sp][n] += bm->boxes[ij].tr[k][den];
+
                                         if(n == fished_chrt){
                                             bm->calcNstart[sp][hist_id] += bm->boxes[ij].tr[k][den];
                                         }
@@ -2212,9 +2219,13 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 					sp_abund += Migration[sp][k][n][DEN_id];
 
 					if(n == fished_chrt){
-						bm->calcNstart[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * (Migration[sp][k][n][DEN_id] * (Migration[sp][k][n][SN_id] + Migration[sp][k][n][RN_id]));
+						//bm->calcNstart[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * (Migration[sp][k][n][DEN_id] * (Migration[sp][k][n][SN_id] + Migration[sp][k][n][RN_id]));
+						bm->calcNstart[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * Migration[sp][k][n][DEN_id];
 					}
-					bm->calcNstartPerPred[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * (Migration[sp][k][n][DEN_id] * (Migration[sp][k][n][SN_id] + Migration[sp][k][n][RN_id]));
+					//bm->calcNstartPerPred[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * (Migration[sp][k][n][DEN_id] * (Migration[sp][k][n][SN_id] + Migration[sp][k][n][RN_id]));
+
+					bm->calcNstartPerPred[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * Migration[sp][k][n][DEN_id];
+
 
 					if(Migration[spmig][k][n][DEN_id] > bm->min_dens){
 
