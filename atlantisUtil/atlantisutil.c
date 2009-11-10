@@ -65,6 +65,9 @@
 
 					17-09-2009 Bec Gorton
 					Fixed a bug in the readkeyprm_iarray_checked function that was not checking the array size correctly.
+
+					10-11-2009 Bec Gorton
+					Added the calcMLinearMort, calcMQuadMort and calcMPredMort arrays to store different mortality values.
 *********************************************************************/
 
 #include <stdio.h>
@@ -1003,6 +1006,10 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 
 	bm->calcMnum = AllocInit2DArrayDouble(3, bm->K_num_tot_sp, 0.0);
 	bm->calcMnumPerPred = AllocInit3DArrayDouble(3, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
+	bm->calcMLinearMort = AllocInit2DArrayDouble(3, bm->K_num_tot_sp,0.0);
+	bm->calcMQuadMort = AllocInit2DArrayDouble(3, bm->K_num_tot_sp,0.0);
+	bm->calcMPredMort = AllocInit2DArrayDouble(3, bm->K_num_tot_sp,0.0);
+
 	bm->calcFnum = AllocInit2DArrayDouble(3, bm->K_num_tot_sp, 0.0);
 	bm->calcNstart = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
 	bm->calcNstartPerPred = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
@@ -1696,6 +1703,12 @@ void modelshutdown(MSEBoxModel *bm)
 
 	d_free2d(bm->calcMnum);
 	d_free3d(bm->calcMnumPerPred);
+
+	d_free2d(bm->calcMLinearMort);
+	d_free2d(bm->calcMQuadMort);
+	d_free2d(bm->calcMPredMort);
+
+
 	d_free2d(bm->calcFnum);
 	d_free2d(bm->calcNstart);
 	d_free2d(bm->calcNstartPerPred);
