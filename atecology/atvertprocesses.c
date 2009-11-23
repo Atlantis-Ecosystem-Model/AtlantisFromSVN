@@ -1852,8 +1852,6 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 					bm->calcNstartPerPred[species][hist_id] = bm->calcNstartPerPred[species][expect_id];
 					bm->calcNstartPerPred[species][expect_id] = yoysum;
 
-					//fprintf(llogfp, "bm->calcNstartPerPred[%d][expect_id] = %e\n", species, bm->calcNstartPerPred[species][expect_id]);
-
 					for(pred=0; pred < bm->K_num_tot_sp; pred++){
 						bm->calcMnumPerPred[species][pred][hist_id] = bm->calcMnumPerPred[species][pred][expect_id];
 						bm->calcMnumPerPred[species][pred][expect_id] = 0;
