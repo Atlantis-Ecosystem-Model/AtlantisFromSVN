@@ -118,7 +118,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 	// Open the file.
 	if ((inputFP = fopen(fileName, "rt")) == NULL)
 	{
-	  fprintf(stderr, "Cannot open functional group input file. \n");
+	  fprintf(stderr, "Cannot open functional group input file '%s'. \n", fileName);
 	  return FALSE;
 	}
 
