@@ -118,6 +118,10 @@
 					10-11-2009 Bec Gorton
 					Added the calcMLinearMort, calcMQuadMort and calcMPredMort arrays to store different mortality values.
 
+                    24-11-2009 Bec Gorton
+                    Added the atCLAMModule header file. Normally this would only be included in a win environment but for now it shall
+                    be included regardless of the environment.
+                    Also added an additional debugging option for the CLAM.
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -178,6 +182,7 @@ typedef enum
 #include <atManageModule.h>
 #include <atecologyModule.h>
 #include <atEconomicModule.h>
+#include <atCLAMModule.h>
 
 /* Useful macros */
 #if !defined(min)
@@ -952,6 +957,7 @@ to later itcounts)
 #define debug_general 18	// debug everything
 #define debug_biology_process 20 //print the biology process function parameters
 #define debug_prey_biology_process 21 //print the biology process function parameter
+#define clam_debug 22
 
 /***************************************************************************************************
  For Fisheries
@@ -3249,6 +3255,7 @@ typedef struct
     char    forceIfname[BMSLEN];     /**< forcing file */
 	char    econprmIfname[BMSLEN];   /**< economics model parameter file */
 	char    functionGroupIfname[BMSLEN];   /**< functional group parameter file */
+	char    CLAMLinkageprmIfname[BMSLEN];   /**< The parameter file for the CLAM linkage code */
 
 	char    startfname[BMSLEN];		 /**< output base name - readin from command line and
 									    stored here so can create other files with this
@@ -4317,7 +4324,9 @@ typedef struct
 	//double *ConvertPRM;			   /**< parameters for linking to models like EwE - loaded from server app */
 	EwELinkStruct *eweLinkModule;
 
-
+//#ifdef _WIN32
+	atCLAMAtlantisLinkStructure *atCLAMLinkModule;
+//#endif
 	/*@}*/
 
 } MSEBoxModel;
