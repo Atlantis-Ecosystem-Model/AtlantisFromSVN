@@ -1,0 +1,9 @@
+<CLAMLink>
+     <AttributeGroup name = "IndicatorList">
+         <Attribute name = "Indicator">
+             <attribute name = "tracerName" value = "temperature">
+             <attribute name = "minvalue" value = "10">
+             <attribute name = "maxvalue" value = "15">
+        </Attribute>
+     </AttributeGroup>
+ </CLAMLink>
