@@ -47,6 +47,9 @@
               Fixed a formatting issue in the mortality files. Got rid of the additional space before
               the first functional group.
 
+              24-11-2009 Bec Gorton
+              Added code to print out the summation of the prey mortality to the mortality per pred output file.
+
 
 **************************************************************************/
 
@@ -1035,6 +1038,7 @@ FILE * initMortPerPredEstFile(MSEBoxModel *bm)
             fprintf(fid, " %s", bm->spNAME[sp]);
         }
     }
+    fprintf(fid," TotalPredMort");
     fprintf(fid,"\n");
 
     /* Return file pointer */
@@ -1055,6 +1059,7 @@ void writeMortPerPred(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
     int totnum = bm->K_num_tot_sp;
 	double catch_N = 0.0, start_N = 0.0, natDead_N = 0.0, mort_scale = 0.0,
 		Fest = 0.0, Mest = 0.0, scale_denom = 0.0, total = 0.0;
+	double totalPredMort = 0;
 
     if ( verbose > 1)
         fprintf(stderr,"Write mortality estimates\n");
@@ -1062,8 +1067,9 @@ void writeMortPerPred(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
     /* Write time */
 	fprintf(fid,"Time: %e\n", bm->dayt);
 
-	/* Write natural mortality values */
+	/* Write mortality per predetor values */
     for (sp=0; sp<totnum; sp++) {
+        totalPredMort = 0.0;
         flag_sp = (int)(bm->SP_prms[sp][flag_id]);
         if (flag_sp) {
             fprintf(fid, "%s", bm->spNAME[sp]);
@@ -1116,13 +1122,14 @@ void writeMortPerPred(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 					//fprintf(llogfp, "bm->calcMnumPerPred[%d][%d][caseid] = %e\n", sp, pred, bm->calcMnumPerPred[sp][pred][caseid]);
 					Mest = mort_scale * (natDead_N / (start_N + small_num));
 					fprintf(fid," %e", Mest);
+					totalPredMort = totalPredMort + Mest;
 				}
 			}
 			//fprintf(llogfp, "group: %s, totalDead = %e\n", bm->spNAME[sp], total);
-			fprintf(fid,"\n");
+			fprintf(fid," %e\n", totalPredMort);
 		}
     }
-    fprintf(fid,"\n");
+    //fprintf(fid,"\n");
 
     return;
 }
