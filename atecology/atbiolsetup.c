@@ -949,7 +949,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		The ratios will only be read if readin_popratio is true.
 	*/
 	if ((infile = fopen(biologyfile, "rt")) == NULL){
-	  quit("Cannot open biological input file %s \n", biologyfile);
+	  quit("Cannot open biological input file '%s' \n", biologyfile);
 	}
 
 	/* Read in the stock parameters */
@@ -1985,8 +1985,8 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 
                                         /**/
                                         if(bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))){
-                                            fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n",
-                                                bm->spNAME[sp], ij, k, bm->boxes[ij].tr[k][den], totden[sp][n]);
+                                            fprintf(llogfp,"%s in %d-%d contribs %.16f to totden:%d %e\n",
+                                                bm->spNAME[sp], ij, k, bm->boxes[ij].tr[k][den], n, totden[sp][n]);
                                         }
                                         /**/
 
@@ -2754,7 +2754,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	// Open the file.
 	if ((infile = fopen(filename, "rt")) == NULL)
 	{
-	  fprintf(stderr, "Cannot open biological input file. \n");
+	  fprintf(stderr, "Cannot open biological input file '%s'. \n", filename);
 	  return FALSE;
 	}
 	/** Flags and switches **********************************************************************************************/
