@@ -95,7 +95,7 @@ void ecol_convertSetup(void)
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_BEARLIVE",				"^flagbearlive");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FEED_WHILE_SPAWN",		"^feed_while_spawn");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_TEMPSENSITIVE",			"^flagtempsensitive");	//9
-	
+
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MOTHER",					"^flagmother");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_RECRUIT",					"^flagrecruit");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_RECPEAK",					"^flagrecpeak");
@@ -205,12 +205,12 @@ int convertEcologyFile ( char *inputFileName, char *outputFileName )
 
     // Open the file.
     if ( ( inputFP = fopen ( inputFileName, "rt" ) ) == NULL ) {
-        fprintf ( stderr, "Cannot open biological input file. \n" );
+        fprintf ( stderr, "Cannot open biological input file '%s'. \n", inputFileName);
 		quit("Error in biological parameter file !! \n");
     }
     // Open the file.
 	if ( ( outputFP = fopen ( outputFileName, "w" ) ) == NULL ){
-        quit("Cannot open biological input file. \n" );
+        quit("Cannot open coverted biological input file '%s'. \n", outputFileName);
     }
 
 
