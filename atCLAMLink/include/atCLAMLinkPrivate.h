@@ -1,23 +1,5 @@
-/**
- *	The data structure stores values that are read in from the input file.
- */
-typedef struct {
-    char outputFolderPath[200];
-	char outputFileName[200];
-	char inputFileName[200];
-	char iniFileName[200];
-	char startedFileName[200];
-	char errorFileName[200];
-	char finishedFileName[200];
-	char commandLinesStr[1000];
-	char pathToICMSBuilder[200];
-	char ICMSProject[200];
-	char ICMSDLL[200];
 
-	double processWaitTime;	/* the number of ms we will wait for the CLAM process to finish before we terminate it */
-	double startedWaitTime;	/* the number of ms we will wait for the CLAM process to create the started file */
 
-} atCLAMAtlantisLinkStructure;
 
 /**
  *	These are in effect the radio buttons in the scenario tab of the CLAM GUI.
@@ -28,6 +10,7 @@ typedef struct{
 	char scenarioOptionName[200];
 	int maxOptionValue;
 	int optionSelected;
+
 } CLAMScenarioOptionStructure;
 
 #define numScenarioOptions 13
@@ -48,7 +31,7 @@ CLAMScenarioOptionStructure CLAMScenarioOptions[] = {
 	{"Flood Mitigation Works", 7, 1}
 };
 
-/** 
+/**
  *	These are the output options for CLAM.
  *	These will change depending on the CLAM implementation. If we are going to use another CLAM model
  *	then we would want these to be read in from an input file.
@@ -100,3 +83,9 @@ CLAMOutputOptionStructure CLAMOutputOptions[numOutputOptions] = {
 	{"Commercial Fishing Economy",1},
 	{"Aboriginal Values",1}
 };
+
+typedef struct{
+    int indicatorID;
+    int scenarioID;
+    int scenarioOptionSelected;
+} indicatorClamSceanioOptions;
