@@ -1249,6 +1249,7 @@ Vertebrates - if in lowest watercolumn layer than this will all actually happen
 								FunctGroupArray[fgIndex].processProps[cohort].dead, bm->VERT_PREYeaten[fgIndex][cohort]);
 						}
 						*/
+						
                     }
                 }
             }
@@ -1281,12 +1282,15 @@ Vertebrates - if in lowest watercolumn layer than this will all actually happen
 
                         // fprintf(llogfp, "wc, bm->atEcologyModule->tracerFlux[FunctGroupArray[%d].NumsTracers[%d]] = %.20e\n", fgIndex, cohort, bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].NumsTracers[cohort]]);
 
+						
+						//if(bm->newmonth && (bm->which_check == fgIndex)){
 						/*
 						if(bm->newmonth && (bm->which_check == fgIndex)){
 							fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %e (dead: %e, eaten: %e)\n",
 								bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[fgIndex], cohort, (FunctGroupArray[fgIndex].processProps[cohort].dead + bm->VERT_PREYeaten[fgIndex][cohort]), FunctGroupArray[fgIndex].processProps[cohort].dead, bm->VERT_PREYeaten[fgIndex][cohort]);
 						}
 						*/
+						
                     }
                 }
             }
@@ -4264,6 +4268,8 @@ Vertebrate fluxes
 						-(FunctGroupArray[fgIndex].processProps[cohort].dead + bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][fgIndex][cohort]
 								+ bm->VERT_PREYeaten[fgIndex][cohort]);
 
+					
+					//if(bm->newmonth && (bm->which_check == fgIndex)){
 					/*
 					if(bm->newmonth && (bm->which_check == fgIndex)){
 						fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %e (dead: %e, eaten: %e)\n",
