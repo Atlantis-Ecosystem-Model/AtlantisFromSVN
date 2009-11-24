@@ -145,6 +145,12 @@ settings from Wade 1998. Only done for vertebrates and cephalopods
 For purposes of Nmin calculation the population at first data point
 is taken as N (also summed across the entire bay)
 Also using average weight of each cephalopod = 1kg (1000g)
+
+With
+
+Fr = recovery factor
+Rmax = population production rate
+
 */
 {
 	int j = 0;

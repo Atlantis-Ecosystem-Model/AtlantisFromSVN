@@ -414,10 +414,13 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 		quit("With the current configuration of tassessinc (%e) annual samping will fail as would happen after end of year, so won't happen as reset for the new year\n", bm->tassessinc);
 	}
 
+	bm->sample_now = 1;
+	bm->annual_assess = 0;
 	if(numsteps < 1){
-		bm->sample_now = 1;
 		bm->annual_assess = 1;
 	}
+
+	printf("numsteps %d, floor: %e, bracket: %e, annual_assess: %d\n", numsteps, floor(364.0/bm->tassessinc + 0.5), floor(364.0/bm->tassessinc + 0.5) - 1.0, bm->annual_assess);
 
     /** Set up random arrays - strating by defining actual arrays **/
     numyears = (int)(ceil((bm->tstop - bm->tstart)/(365.0 * 86400.0)));
