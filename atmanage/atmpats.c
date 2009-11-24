@@ -163,9 +163,15 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 	loading_done = 0;
 	for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){
 		flagfcmpa = (int)(bm->FISHERYprms[fishery_id][flagmpa_id]);
+		
+		/* Old code - now done explicitly in Visit_Council() 
 		flagmanage = (int)(bm->FISHERYprms[fishery_id][flagmanage_id]);
 		if(flagmanage == cumTACclosure_mgmt)
 			flagtriptrigger = 1;
+
+		if(flagtriptrigger)
+			flagfcmpa = stock_mpa;
+		*/
 
 		/* Set up MPA list */
 		switch(flagfcmpa)

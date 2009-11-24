@@ -104,6 +104,13 @@
 			16/6/2009 Beth Fulton
 				Replaced SP_of_Concern[sp] with bm->SP_prms[sp][spconcern_id]
 
+			11/11/2009 Beth Fulton
+				Added start_manage_id and end_manage_id so can have more flexible within run management options
+
+			11/11/2009 Beth Fulton
+				Added flagADJUSTmanage_id so can tie all forms of management (gear, spatial, effort, TAC, seasons) 
+				to stock size
+
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -235,11 +242,13 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 	int *impose_classes;	// local array used in setting of flagimposeglobal
 	double Wgt = 0, li = 0, wi = 0, w_on_a = 0, li_a = 0, li_b = 0, sel = 0, sel_b = 0, sel_lsm = 0, sel_sigma = 0,
 		step1 = 0, step2 = 0, sel1 = 0, sel2 = 0, totTAC = 0, sumnz1 = 0, sumnz2 = 0, vertdistrib = 0, sumBiTAC = 0;
+	int fishery_id = 0, guild = 0, nreg = 0, flagimposecatch = 0, flagimposeeffort = 0, nid = 0,
 	int fishery_id = 0, guild = 0, nreg = 0, flagimposecatch = 0, flagimposeeffort = 0, nid = 0, flagF = 0,
 		nummigsp = 0, sp = 0, b = 0, i = 0, flagrecruit_sp = 0, flagimposediscard = 0, need_discard = 0, nf = 0,
 		nbasket = 0, count_it = 0, ij = 0, age50 = 0, age95 = 0, chrt = 0, sn = 0, rn = 0, sel_curve = 0, age_mat = 0,
-		stage = 0, spid = 0, flag_sp = 0, flagspeffortmodel = 0, nimp = 0, maximp = 0, bim = 0, maxdeep = 0,
-		totaldeep = 0, diffdeep = 0, layerk = 0, k = 0, in_quota = 0, Kreg = 0, no_mEff = 0, has_effort = 0, has_F = 0;
+		stage = 0, spid = 0, flag_sp = 0, flagspeffortmodel = 0, nimp = 0, maximp = 0, bim = 0, maxdeep = 0, flagfcmpa = 0,
+		totaldeep = 0, diffdeep = 0, layerk = 0, k = 0, in_quota = 0, Kreg = 0, no_mEff = 0, has_effort = 0, has_F = 0,
+		need_LeverQueue = 0, num_years = 0, tier = 0;
 	int nfleets = bm->K_num_fisheries;
 	int nfishedtacsp = bm->K_num_fishedtac_sp;
 	int nimpactsp = bm->K_num_impacted_sp;
@@ -766,8 +775,11 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         count_it = 0;
         for ( sp=0; sp<bm->K_num_fished_sp; sp++ )
         {
-            if ( bm->FISHERYtarget[i][sp] )
+			if ( bm->FISHERYtarget[i][sp] ){
                 count_it++;
+
+				fprintf(llogfp, "%s is target of %s\n", bm->spNAME[sp], bm->fisheryNAME[i]);
+			}
         }
         bm->FISHERYprms[i][ntargets_id] = count_it;
     }
@@ -1304,7 +1316,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 		has_F = 0;
 		has_effort = 0;
 		for ( fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++ ){
-			flagF = ( int )( bm->SP_FISHERYprms[sp][nf][flagF_id ]);
+			flagF = ( int )( bm->SP_FISHERYprms[sp][fishery_id][flagF_id ]);
 			if( flagF ){
 				has_F = 1;
 			}
@@ -1329,6 +1341,77 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 		bm->SP_prms[nid][FrefA_id] = FrefAi[sp];
     }
 
+	/* Check to see which (if any) stock based management routines are in play */
+    for ( fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++ ){
+		bm->FISHERYprms[fishery_id][flagADJUSTmanage_id] = 0;
+
+		/* Use perfect knowledge effort adjustments */
+		if(bm->FISHERYprms[fishery_id][flagmanage_id] == 1)
+			bm->FISHERYprms[fishery_id][flagADJUSTmanage_id] = 1;
+
+		/* Use perfect knowledge seasonal adjustments */
+		if(bm->FISHERYprms[fishery_id][flagchangeseason_id] == 1)
+			bm->FISHERYprms[fishery_id][flagADJUSTmanage_id] = 1;
+
+		/* Use perfect knowledge TAC adjustments */
+		if(bm->FISHERYprms[fishery_id][TACchange_id] == change_dynamic)
+			bm->FISHERYprms[fishery_id][flagADJUSTmanage_id] = 1;
+
+		/* Use perfect knowledge gear adjustments */
+		if(bm->FISHERYprms[fishery_id][flagchangeSEL_id] == change_dynamic)
+			bm->FISHERYprms[fishery_id][flagADJUSTmanage_id] = 1;
+
+		/* Use perfect knowledge spatial management adjustments */
+		flagfcmpa = (int)(bm->FISHERYprms[fishery_id][flagmpa_id]);
+		switch(flagfcmpa)
+		{
+		case no_mpa:	/* No spatial management - so set = 1.0 */
+		case fix_mpa:	/* Spatial management fixed at initial distribution */
+		case cycle_mpa:	/* Rotational spatial management */
+		case mix_fix_rolling_mpa: /* Mix of fixed and rolling spatial management */
+		case mix_f_r_spawn_mpa: /* Mix of fixed, rolling and seasonal spawning closures used in management */
+		case depth_stock_mpa: /* US-like depth closures triggered when TAC exceeded */
+		case council_stock_mpa: /* US-like closures (but based on biom distrib of groups) triggered when TAC exceeded */
+		case pet_mpa:	/* Spatial management responds to the size of charismatic species population (using fixed mpas) */
+		case cycle_pet_mpa:	/* Spatial management responds to the size of charismatic species population (using changing mpa locations) */
+			/*** Nothing to do ***/
+			break;
+		case stock_mpa:	/* Spatial management responds to the size of the target species for this fishery (using fixed mpas) */
+		case cycle_stock_mpa:	/* Spatial management responds to the size of the target
+			species for this fishery (using changing mpa locations) */
+		case stock_pet_mpa: /* Spatial management responds to the size of the target
+			species for this fishery and the charismatic species populations (using fixed mpas) */
+		case cycle_stock_pet_mpa:	/* Spatial management responds to the size of the target
+			species for this fishery and the charismatic species populations (using changing mpa locations) */
+			bm->FISHERYprms[fishery_id][flagADJUSTmanage_id] = 1;
+			break;
+		default:
+			quit("No such mpa case defined (%d) - value must be between %d and %d currently\n",
+				flagfcmpa, no_mpa, cycle_stock_pet_mpa);
+			break;
+		}
+	}
+
+	/* Check to see if any of the species use US-like MSY-based (tier6) management and
+	   initialise the LeverQueue accordingly
+	 */
+	need_LeverQueue = 0;
+	bm->LeverQueue = 0;
+	for ( sp=0; sp<bm->K_num_fished_sp; sp++ ){
+		nid = bm->SPid[sp];
+		bm->SP_prms[nid][use_lever_id] = LeverUsei[sp];
+		tier = (int)(bm->SP_prms[nid][tier_id]);
+		if(tier == tier6){
+			need_LeverQueue++;
+		} 
+	}
+	bm->do_MSY = 0;
+	if(need_LeverQueue){
+		/* Initialise LeverQueue array as using US-like MSY-based management */
+		num_years = (int)(ceil((bm->tstop - bm->tstart)/(365.0 * 86400.0)));
+		bm->LeverQueue = AllocInit3DArrayDouble(num_years, bm->K_num_fisheries, bm->K_num_fished_sp, 1.0);
+		bm->do_MSY = 1;
+	}
 
     /* Free memory for those parameter arrays no longer needed (as allocated
     to species/time/cohort specific entries of larger arrays */
@@ -1339,6 +1422,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     i_free1d ( impose_classes );
 
 	free(ManageParamStructArray);
+
     return;
 }
 
@@ -1910,6 +1994,7 @@ void FreeFCParamArrays ( MSEBoxModel *bm )
 to species/time/cohort specific entries of larger arrays in the main setup code) */
 {
 	d_free1d ( FrefAi );
+	d_free1d ( LeverUsei );
     d_free1d ( SP_of_Concernini );
     d_free1d ( RegSeasoni );
     d_free1d ( whichrefi );
@@ -2060,6 +2145,8 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 	sprintf(fisheryPrmStrings[flagdempelfishery_id], "%s", "_flagdempelfishery");
 	sprintf(fisheryPrmStrings[tStart_id], "%s", "_tStart");
 	sprintf(fisheryPrmStrings[tEnd_id], "%s", "_tEnd");
+	sprintf(fisheryPrmStrings[start_manage_id], "%s", "_start_manage");
+	sprintf(fisheryPrmStrings[end_manage_id], "%s", "_end_manage");
 	sprintf(fisheryPrmStrings[flageffortmodel_id], "%s", "_effortmodel");
 	sprintf(fisheryPrmStrings[flagexplore_id], "%s", "_explore");
 	sprintf(fisheryPrmStrings[flagdropEFF_id], "%s", "_effortdrop");
@@ -2110,6 +2197,7 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 	sprintf(fisheryPrmStrings[seasonclose_id], "%s", "_seasonclose");
 	sprintf(fisheryPrmStrings[mFCpeak_id], "%s", "_mFCpeak");
 
+	sprintf(fisheryPrmStrings[use_min_lever_id], "%s", "_use_min_lever");
 	sprintf(fisheryPrmStrings[landallTAC_sp_id], "%s", "_landallTAC_sp");
 	sprintf(fisheryPrmStrings[max_num_sp_id], "%s", "_max_num_sp");
 	sprintf(fisheryPrmStrings[infringe_id], "%s", "_infringe");
@@ -2200,6 +2288,7 @@ int readFISHERYprmsData ( MSEBoxModel *bm, FILE *infile, int paramID )
 			case SWEPT_num_changes_id:
             case flagcap_peak_id:		// Spatial effort caps being used
 			case flaguseall_id:			// Whether all species CPUE used in aggregate CPUE for directing effort model
+			case use_min_lever_id:		// Whether to use min or average management rescalar if using MSY-based management
 			    //bm->FISHERYprms[midwcCEP_id][flageffortmodel_id] = readFCValue ( bm->ecotest, infile, integer_check, "midwcCEP_effortmodel" );
                 sprintf ( str, "%s%s", fishStr, fisheryPrmStrings[paramID]);
                 checkValue = integer_check;
@@ -2229,6 +2318,8 @@ int readFISHERYprmsData ( MSEBoxModel *bm, FILE *infile, int paramID )
 			case CPUE_effort_scale_id:	//CPUE scalar for effort shifts
 			case tStart_id:				//Start of fishery (e.g. if reproducing history and sequential start of some fisheries)
 			case tEnd_id:				//End of fishery (e.g. if closing an international fishery)
+			case start_manage_id:		//Start of fishery management (so things won't necessarily change immediately)
+			case end_manage_id:			//End of fishery management (so have complete control)
 			case seasonopen_id:			//Seasonal fishery parameter
 			case seasonclose_id:
 			case infringe_id:			//Spatial management
@@ -2584,6 +2675,7 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     counter = bm->K_num_fished_sp;
     readkeyprm_darray_checked ( infile, no_checking, estVirginBiom, &bm->estBo, &counter, bm->K_num_fished_sp );
 	readkeyprm_darray_checked ( infile, no_checking, refF_level, &FrefAi, &counter, bm->K_num_fished_sp );
+	readkeyprm_darray_checked ( infile, integer_check, lever_to_use, &LeverUsei, &counter, bm->K_num_fished_sp );
 
     /* Harvest management assessment tire */
     bm->SP_prms[FPS_id][tier_id] = readFCValue ( bm->ecotest, infile, integer_check, "tierFPS" );

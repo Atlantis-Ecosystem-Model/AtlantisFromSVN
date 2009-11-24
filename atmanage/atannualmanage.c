@@ -57,7 +57,7 @@
  *****************************************************************************/
 void Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 {
-	int b = 0, sp = 0, did_printout = 0;
+	int b = 0, sp = 0, did_printout = 0, nf = 0;
 
 	if(verbose > 0)
 		printf("Annual fisheries management\n");
@@ -109,6 +109,14 @@ void Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 		CatchSum[sp][tsactcatch_id] = 0;
 	}
 
+	/* See if management active */
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
+		bm->FISHERYprms[nf][manage_on_id] = 0;
+		if((bm->dayt >= bm->FISHERYprms[nf][start_manage_id]) && (bm->dayt < bm->FISHERYprms[nf][end_manage_id])){
+			bm->FISHERYprms[nf][manage_on_id] = 1;
+		}
+	}
+
 	/* Make management decisions */
 	Make_Mgmt_Decisions(bm, llogfp);
 	/* Update fisheries performance measures */
@@ -149,14 +157,15 @@ void Report_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp)
  *****************************************************************************/
 void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 {
-	int sp = 0, nid = 0, sp_basket_mem = 0, tier = 0, nf = 0, spid = 0, flag_sp = 0, flagrecfish = 0,
+	int sp = 0, nid = 0, sp_basket_mem = 0, tier = 0, nf = 0, flag_sp = 0, flagrecfish = 0,
 		co_sp = 0, co_sp2 = 0, co_TYPE = 0, dont_scale = 0, dont_scale2 = 0, do_assess = 0, assess_flag_sp = 0,
-		cue_spatial_closure = 0, bim = 0, in_quota = 0, flagF = 0;
+		cue_spatial_closure = 0, bim = 0, in_quota = 0, flagF = 0, use_lever = 0, yr_id = 0;
 	double RBC_scale = 0, BrefA = 0, BrefB = 0, BrefC = 0, BrefD = 0, Bcurr = 0, FrefA = 0, Fcurr = 0, M = 0, Ccurr = 0,
 		Cslope = 0, Num_yr = 0, CPUE_now = 0, CPUE_start = 0, CPUE_ratio = 0, FTARG = 0, RBC = 0, Blim = 0, FrefC = 0,
 		totTAC = 0, TACorig = 0, TAC_prop = 0, TAC_scale = 0, RBC_alloc = 0, olddiff = 0, newdiff = 0,
 		FC_ratio = 0, FC2_ratio = 0, spA_TAC = 0, spB_TAC = 0, spC_TAC = 0, expect_spB = 0, expect_spC = 0,
-		end_date = 0, start_date = 0, period = 0, totcatch = 0, avg_DAS = 0, num_DAS = 0;
+		end_date = 0, start_date = 0, period = 0, totcatch = 0, avg_DAS = 0, num_DAS = 0, FC_restrict = 0,
+		Fratio = 0, K_est = 0, r_est = 0;
 
 
 	if(verbose)
@@ -323,8 +332,58 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 		case tier5:		/* Tier 5 - ERA-like analysis only. FIX - Finish (using ecological indicators) */
 			quit("No actual code for this tier yet - %s tier5", bm->spNAME[nid]);
 			break;
-		case tier6:		/* US management system */
-			quit("Beth to finish this code\n");
+		case tier6:		/* US management system - based on Bmsy and Fmsy */
+			r_est = bm->NAssess[sp][est_med_recruit_id];
+			K_est = bm->NAssess[sp][est_med_prm2_id];
+
+			RBC = Ccurr; 
+			bm->DAScalc[sp] = 1.0;
+
+			/* MSY-based management updating */
+			use_lever = (int)(bm->SP_prms[nid][use_lever_id]);	
+			for(nf=0; nf<bm->K_num_fisheries; nf++){ 
+				FC_restrict = bm->FISHERYprms[nf][FC_restrict_id];
+				Fratio = 1.0;
+
+				FTARG = Fcurr;
+				if(Bcurr < (0.5 * (K_est / 2.0))){
+					/* Overfished */
+					FTARG = Fcurr * (1.0 - FC_restrict); 
+				} else {
+					/* If not overfished then set F so not overfishing */
+					FTARG = 0.5 * (r_est / 2.0);
+				}
+
+				if(Fcurr > (0.5 * (r_est / 2.0))){
+					/* Overfishing */
+					FTARG = Fcurr * (1.0 - FC_restrict); 
+				}
+
+				/* Find ratio of current F and desirable F - so can modify effort or catch accordingly */
+				Fratio = 1.0;
+				if(Fcurr != 0.0){
+					Fratio = FTARG / (Fcurr);
+				}
+
+				yr_id = (int)floor((bm->FISHERYprms[nf][FC_period_id] / 364.0) + 0.5);
+				yr_id += bm->thisyear;	/* Year management will take effect */
+				switch(use_lever){
+					case use_none:		/* Nothing to do */
+						bm->LeverQueue[sp][nf][yr_id] = 1.0;
+						break;
+					case use_effort:	/* Effort change */
+					case use_catch:		/* Quota change */
+					case use_space:		/* Spatial management change */
+					case use_season:	/* Season change */
+					case use_gear:		/* Gear change */
+						bm->LeverQueue[sp][nf][yr_id] = Fratio;
+						break;
+					default:
+						quit("No such lever for MSY based management (must be between %d for no lever to %d to for changing gear\n", use_none, use_gear);
+						break;
+				}
+			}
+			break;
 		default:
 			quit("No such management tier (%d) currently defined - species %s\n", tier, bm->spNAME[nid]);
 			break;
@@ -337,6 +396,11 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 		totTAC = 0;
 		totcatch = 0;
 		for(nf=0; nf<bm->K_num_fisheries; nf++){ 
+
+			/* Only change management in fisheries where management active */
+			if(bm->FISHERYprms[nf][manage_on_id] < 1)
+				continue;
+
 			flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
 			in_quota = bm->inQuota[nf][sp];
 			if(!flagrecfish){
@@ -400,6 +464,11 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 
 	/* FIX - dynamic phase out rules needed */
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
+
+		/* Only change management in fisheries where management active */
+			if(bm->FISHERYprms[nf][manage_on_id] < 1)
+				continue;
+
 		/* If phase out date elapsed turn off ability to have TAC for the group */
 			if(bm->SP_FISHERYprms[nid][nf][phase_out_id] > bm->dayt){
 				bm->phased_out[nid][nf] = 0.0;
@@ -420,6 +489,11 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 	*/
 		RBC_alloc = 0;
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
+
+			/* Only change management in fisheries where management active */
+			if(bm->FISHERYprms[nf][manage_on_id] < 1)
+				continue;
+
 			flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
 			in_quota = bm->inQuota[nf][sp];
 			if(!flagrecfish && in_quota){
@@ -450,6 +524,11 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 			   rescale here so don't under allocate in total
 			*/
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
+
+				/* Only change management in fisheries where management active */
+				if(bm->FISHERYprms[nf][manage_on_id] < 1)
+					continue;
+	
 				flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
 				in_quota = bm->inQuota[nf][sp];
 				if(!flagrecfish && in_quota){
@@ -504,6 +583,10 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 			bm->dayt, bm->spNAME[sp], bm->spNAME[co_sp], bm->spNAME[co_sp2], bm->flagdyn_coupdate);
 
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
+
+			/* Only change management in fisheries where management active */
+			if(bm->FISHERYprms[nf][manage_on_id] < 1)
+				continue;
 
 			if(bm->flagdyn_coupdate){
 				/* Update catch ratios */
@@ -621,6 +704,11 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 				continue;
 
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
+
+				/* Only change management in fisheries where management active */
+				if(bm->FISHERYprms[nf][manage_on_id] < 1)
+					continue;
+
 				for(bim=0; bim<6; bim++){
 					/* Store last values */
 					bm->BiTACamt[bim][sp][nf][old_id] = bm->BiTACamt[bim][sp][nf][now_id];
@@ -653,6 +741,11 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 	/* Report changes in TACs */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		bm->manageindx[nf][mgmtstability_id]++;
+
+		/* Only change management in fisheries where management active */
+		if(bm->FISHERYprms[nf][manage_on_id] < 1)
+			continue;
+
 		if(bm->TAC_trigger[nf][triggered_scalar_id] < 1.0){
 			fprintf(llogfp,"Time: %e, fishery %s has at least one TAC reduction of %e\n",
 				bm->dayt, bm->fisheryNAME[nf], bm->TAC_trigger[nf][triggered_scalar_id]);
@@ -667,7 +760,12 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 	/* Check TAC values */
 	//if(bm->debug == debug_assess){
 		for(sp=0; sp<bm->K_num_fished_sp; sp++){
-			spid = bm->SPid[sp];
+			nid = bm->SPid[sp];
+
+			/* If only resetting Fs skip ahead now */		
+			if(bm->SP_prms[nid][flagFonly_id])
+				continue;
+
 
 			/* If only resetting Fs skip ahead now */		
 			if(bm->SP_prms[spid][flagFonly_id])
@@ -676,7 +774,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 			flag_sp = (int)(bm->SP_prms[sp][flag_id]);
 			if(flag_sp){
 				totTAC = 0;
-				fprintf(llogfp,"Time: %e %s", bm->dayt, bm->spNAME[spid]);
+				fprintf(llogfp,"Time: %e %s", bm->dayt, bm->spNAME[nid]);
 				for(nf=0; nf<bm->K_num_fisheries; nf++){
 					flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
 					in_quota = bm->inQuota[nf][sp];
@@ -702,10 +800,15 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 	/* Reset Days-At-Sea caps */
 	if(bm->DynDAS || bm->UsingEffortIncentive){
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
-			avg_DAS = 0;
-			num_DAS = 0;
+
+			/* Only change management in fisheries where management active */
+			if(bm->FISHERYprms[nf][manage_on_id] < 1)
+				continue;
+
+			avg_DAS = 0.0;
+			num_DAS = 0.0;
 			for(sp=0; sp<bm->K_num_fished_sp; sp++){
-				spid = bm->SPid[sp];
+				nid = bm->SPid[sp];
 				if(bm->SP_prms[nid][spconcern_id]){
 					avg_DAS += bm->DAScalc[sp];
 					num_DAS++;
@@ -716,12 +819,219 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 			if(num_DAS > 0){
 				avg_DAS /= num_DAS;
 				bm->FISHERYprms[nf][cap_id] *= avg_DAS;
+			} else
+				avg_DAS = 1.0;
+		}
+	}
+
+	Do_MSY_Management(bm, llogfp);
+
+	return;
+
+}
+
+/**************************************************************************//**
+ *	When using F rates for thr fishing model, may still want a harvest control
+ *  rule. In this case use this routine
+ *
+ *****************************************************************************/
+
+void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp)
+{
+	int nid = 0, sp = 0, nf = 0, update_date = 0, tier = 0, flagF = 0;
+	double Bcurr = 0, BrefA = 0, BrefB = 0, Blim = 0, FrefA = 0, FTARG = 0, F_rescale = 0,
+		start_N = 0, catch_N = 0, mort_scale = 0, Fcurr = 0;
+
+	for(sp=0; sp<bm->K_num_fished_sp; sp++){
+		nid = bm->SPid[sp];
+
+		/* If not resetting (but doing TAC reset etc) skip ahead now */		
+		if(!bm->SP_prms[nid][flagFonly_id])
+			continue;
+
+		/* Check to see that want to use a harvest control rule */
+		tier = (int)(bm->SP_prms[nid][tier_id]);
+
+		if(tier != tier1){
+			/* Not using a rule so skip ahead */
+			continue;
+		} else {
+			/* Calculate Fcurr and update using the harvest control rule */ 
+			update_date = (int)(bm->SP_prms[nid][calcupdate_date_id]);
+			Bcurr = bm->totfishpop[sp] * bm->X_CN * mg_2_tonne;
+			BrefA = bm->SP_prms[nid][BrefA_id] * bm->estBo[sp];
+			BrefB = bm->SP_prms[nid][BrefB_id] * bm->estBo[sp];
+			Blim = bm->SP_prms[nid][Blim_id] * bm->estBo[sp];
+			FrefA = bm->SP_prms[nid][FrefA_id];
+
+			/* Find Fcurr */
+			/* Start with mortality estimates */
+			if(update_date > 182){
+				/* If restarted records within last 6 months use previous
+				year's records as more complete */
+				start_N = bm->calcNstart[sp][hist_id];
+				catch_N = bm->calcFnum[sp][hist_id];
+				mort_scale = 1.0;
+			} else {
+				/* If restart records early each year then current records should be sufficent */
+				start_N = bm->calcNstart[sp][expect_id];
+				catch_N = bm->calcFnum[sp][expect_id];
+				mort_scale = 365.0 / (365.0 - update_date);
+			}
+
+			/* Sanity checks */
+			if(start_N < 0)
+				start_N = 1;
+			if(catch_N < 0)
+				catch_N = 0;
+
+			Fcurr = catch_N / (start_N + small_num);
+
+			/* Adjust for any partial year of data effects */
+			Fcurr *= mort_scale;
+
+			/* Tier 1 - Best quantitative assessment available */
+			if(Bcurr >= BrefA){
+				/* Greater than BrefA (e.g. B48) so use F48 */
+				FTARG = FrefA;
+			} else if((Bcurr < BrefA) && (Bcurr >= BrefB)){
+				/* Less than BrefA and greater than BrefB (e.g. B40), for stability remain at F48 */
+				FTARG = FrefA;
+			} else if((Bcurr < BrefB) && (Bcurr > Blim)){
+				/* Less than BrefB and greater than Blim (e.g. B20) so reduce F rate */
+				FTARG = FrefA * ((Bcurr - Blim) / (BrefB - Blim));
+			} else {
+				/* Less than Blim so set F = 0 */
+				FTARG = 0;
+			}
+
+			/* Rescale all F accordingly */
+			F_rescale = FTARG / (Fcurr + small_num);
+
+			for(nf=0; nf<bm->K_num_fisheries; nf++){ 
+				/* Only change management in fisheries where management active */
+				if(bm->FISHERYprms[nf][manage_on_id] < 1)
+					continue;
+
+				flagF = (int)(bm->SP_FISHERYprms[sp][nf][flagF_id]);
+				if(flagF) {
+					bm->SP_FISHERYprms[sp][nf][mFC_id] *= F_rescale;
+				}
 			}
 		}
 	}
 
 	return;
+}
 
+/***************************************************************************//**
+ * Apply any changes in management levers - for US-like MSY-based (tier6) fisheries
+ * All relevant info stored in LeverQueue.
+ ******************************************************************************/
+void Do_MSY_Management(MSEBoxModel *bm, FILE *llogfp)
+{ 
+	int sp = 0, nf = 0, use_lever = 0, tier = 0, nid = 0, update_scale = 0,
+		update_season = 0, fishstartday = 0, fishendday = 0, season_length = 0,
+		newfishendday = 0, tempendday;
+	double new_scale = 0.0, avg_scale = 0.0, num_scale = 0.0, min_scale = 0.0,
+		lever_scale = 0.0;
+
+	/* If not doing MSY related management leave routine */
+	if(!bm->do_MSY)
+		return;
+
+	/* MSY-based management updating */
+	for(nf=0; nf<bm->K_num_fisheries; nf++){ 
+		new_scale = 1.0;
+		avg_scale = 0.0;
+		num_scale = 0.0;
+		min_scale = MAXDOUBLE;
+		bm->FISHERYprms[nf][use_msy_effort_id] = 0;
+		for(sp=0; sp<bm->K_num_fished_sp; sp++){
+			nid = bm->SPid[sp];
+			use_lever = (int)(bm->SP_prms[nid][use_lever_id]);	
+			lever_scale = bm->LeverQueue[sp][nf][bm->thisyear];
+
+			switch(use_lever){
+				case use_none:		/* Nothing to do */
+					break;
+				case use_effort:	/* Effort change */
+				case use_season:	/* Season change */
+				case use_space:		/* Spatial management change */
+					break;
+				case use_catch:		/* Quota change */
+					bm->TACamt[sp][nf][now_id] *= lever_scale;
+					break;
+				case use_gear:		/* Gear change */
+					bm->SP_FISHERYprms[sp][nf][q_id] *= lever_scale;
+					break;
+				default:
+					quit("No such lever for MSY based management (must be between %d for no lever to %d to for changing gear\n", use_none, use_gear);
+					break;
+			}
+			switch(use_lever){
+				case use_none:		/* Nothing to do */
+				case use_catch:		/* Quota change */
+				case use_gear:		/* Gear change */
+					break;
+				case use_effort:	/* Effort change */
+					bm->FISHERYprms[nf][use_msy_effort_id] = 1;
+					update_scale = 1;
+					break;
+				case use_season:	/* Season change */
+					update_season = 1;
+					break;
+				case use_space:		/* Spatial management change */
+					update_scale = 1;
+					break;
+				default:
+					quit("No such lever for MSY based management (must be between %d for no lever to %d to for changing gear\n", use_none, use_gear);
+					break;
+			}
+
+		}
+		/* Find average rescale necessary */
+		if(num_scale > 0.0)
+			avg_scale /= num_scale;
+
+		if(bm->FISHERYprms[nf][use_min_lever_id])
+			new_scale = min_scale;
+		else
+			new_scale = avg_scale;
+
+		/* Update effort and spatial management */
+		if(update_scale){
+			effort_scale[nf][target_tac_id] = new_scale;
+		}
+
+		/* Update season */
+		if(update_season){
+			fishstartday = (int)(bm->FISHERYprms[nf][seasonopen_id]);
+			fishendday = (int)(bm->FISHERYprms[nf][seasonclose_id]);
+			SEASONAL[nf][0] = fishstartday;
+			if(fishstartday < fishendday)
+				season_length = fishendday - fishstartday;
+			else
+				season_length = fishendday + 364 - fishstartday;
+
+			newfishendday = (int)floor(ROUNDGUARD + (season_length * new_scale));
+			newfishendday += fishstartday;
+
+			/* If season starts in one year and finish in the next */
+			if(newfishendday > 364)
+				newfishendday = newfishendday - 364;
+			tempendday = oldFishEndDay[nf];
+			if(tempendday > 0){
+				SEASONAL[nf][1] = tempendday;
+				oldFishEndDay[nf] = newfishendday;
+			} else {
+			/* If season all in one year */
+				SEASONAL[nf][1] = newfishendday;
+				oldFishEndDay[nf] = 0;
+			}
+		}
+	}
+	return;
 }
 
 /**************************************************************************//**
@@ -827,7 +1137,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp)
 void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 {
 
-	int fishery_id = 0, flagmanage = 0, trigger_tripped = 0, sp = 0, nid = 0, nf = 0, nstock = 0, nreg = 0, ij = 0,
+	int fishery_id = 0, flagADJUSTmanage = 0, trigger_tripped = 0, sp = 0, nid = 0, nf = 0, nstock = 0, nreg = 0, ij = 0,
 		diff = 0, k = 0, relk = 0, end_trigger_tripped = 0, flagTACchange = 0, flagseasonal = 0, flagSEASONchange = 0,
 		fishstartday = 0, snid = 0,	fishendday = 0, season_length = 0, new_length = 0, high_trigger_tripped = 0,
 		high_end_trigger_tripped = 0, chrt = 0, TAC_num_changes = 0, i = 0, past_change = 0, now_change = 0, n = 0,
@@ -847,7 +1157,12 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Apply management decisions */
 	for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){
-		flagmanage = (int)(bm->FISHERYprms[fishery_id][flagmanage_id]);
+
+		/* Only change management in fisheries where management active */
+		if(bm->FISHERYprms[nf][manage_on_id] < 1)
+			continue;
+
+		flagADJUSTmanage = (int)(bm->FISHERYprms[fishery_id][flagADJUSTmanage_id]);
 
 		/* If using stock based management, determine if any group trips the trigger */
 		FC_restrict = bm->FISHERYprms[fishery_id][FC_restrict_id];
@@ -855,7 +1170,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 		FC_period2 = bm->FISHERYprms[fishery_id][FC_period2_id];
 		EFF_scale = 1.0;
 		high_trigger_tripped = 1;
-		if(flagmanage > 0){
+		if(flagADJUSTmanage > 0){
 			trigger_tripped = 0;
 			for(sp=0; sp<bm->K_num_fished_sp; sp++){
 				nid = bm->SPid[sp];
@@ -936,6 +1251,19 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 				EFF_scale = 1.0;
 			}
 		}
+
+		if((high_trigger_tripped) && (!bm->do_assessing)){
+			/* If in recovery mode let it rebuild */
+			step1 = (bm->dayt + 1.0 - bm->TAC_trigger[fishery_id][target_day_id]) / FC_period;
+			EFF_scale = 1.0 - ( step1 * (1 + FC_restrict));
+		}
+
+		/* If have stock-based management (flagADJUSTmanage > 0) then this EFF_scale may have a value other than 1.0
+		Note that it is stored in effort_scale[fishery_id][target_tac_id] in all cases (whether adjusting
+		gear, season, spatial management, effort or TACs). For gear and season this is applied below. For
+		spatial management it is done in Check_For_Active_MPA. For effort it is applied in Effort_Restrict_check().
+		And for TACs it is applied below at TAC_scale
+		*/
 		effort_scale[fishery_id][target_tac_id] = EFF_scale;
 
 		/* Set flag so management action recorded */
@@ -1023,6 +1351,12 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 			}
 		}
 
+		if((high_end_trigger_tripped) && (!bm->do_assessing)){
+			/* If in recovery mode let it rebuild */
+			step1 = (bm->dayt - bm->TAC_trigger[fishery_id][endangered_day_id]) / FC_period;
+			EFF_scale = 1.0 - ( step1 * (1 + FC_restrict));
+		}
+
 		effort_scale[fishery_id][endangered_tac_id] = EFF_scale;
 		/* Set flag so management action recorded */
 		if(effort_scale[fishery_id][endangered_tac_id] != 1.0)
@@ -1035,7 +1369,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 		*/
 		/* If using scenario painting (i.e. not using assessments) then set new TACs if need be */
 		flagTACchange = (int)(bm->FISHERYprms[fishery_id][TACchange_id]);
-		if(!bm->do_assessing && (((flagmanage > stock_adapt_mgmt) && (flagTACchange == 1)) || (flagTACchange == 2))){
+		if((!bm->do_assessing) && (flagTACchange > 0)){
 			bm->manageindx[fishery_id][mgmtstability_id] = 0;
 
 		/* Check to see which scalar (one based on stock or one based on endangered groups)
@@ -1060,7 +1394,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 				bm->TACamt[sp][fishery_id][old_id] = bm->TACamt[sp][fishery_id][now_id];
 
 				/* Get forced species specific TAC scaling */
-				if(flagTACchange == 2){
+				if(flagTACchange == change_forced){
 					TAC_num_changes = (int)(bm->SP_FISHERYprms[sp][fishery_id][TAC_num_changes_id]);
 					if((bm->dayt >= TACchange[sp][fishery_id][0][start_id]) && (TACchange[sp][fishery_id][0][start_id] != 0)){
 						for(i=0; i<TAC_num_changes; i++){
@@ -1094,7 +1428,8 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 				/* Get new TAC */
 				nid = bm->SPid[sp];
 				for(nf=0; nf<bm->K_num_fisheries; nf++){
-					if(bm->dayt < 366 || (high_trigger_tripped && high_end_trigger_tripped))
+					//if(bm->dayt < 366 || (high_trigger_tripped && high_end_trigger_tripped))
+					if(bm->dayt < 366)  // high_trigger cases handled explicitly above;
 						TACorig = bm->SP_FISHERYprms[nid][nf][TAC_id];
 					else
 						TACorig = bm->TACamt[sp][nf][old_id];
@@ -1297,6 +1632,14 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 			/*... or if season all in one year */
 				SEASONAL[fishery_id][1] = fishendday;
 				oldFishEndDay[fishery_id] = 0;
+			}
+		}
+
+		/* Do gear shifts - based on stock size */
+		if(bm->FISHERYprms[fishery_id][flagchangeSEL_id] == change_dynamic){
+			/* To do a rapid change irrespective of the shape of the gear, actually apply it to the q per species */
+			for(sp=0; sp<bm->K_num_impacted_sp; sp++){
+				bm->SP_FISHERYprms[sp][fishery_id][q_id] *= effort_scale[fishery_id][target_tac_id];
 			}
 		}
 

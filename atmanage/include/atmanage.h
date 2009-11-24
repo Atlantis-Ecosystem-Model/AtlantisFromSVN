@@ -90,20 +90,23 @@ int DISCRD_changes, Q_changes, POP_changes, tsCatchwarned, tsDiscardwarned, firs
 void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp);
 void CalcPortContrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp);
 void Check_CAP(MSEBoxModel *bm, FILE *llogfp);
-void Check_For_Active_MPA(MSEBoxModel *bm, int fishery_id, int trigger_tripped, int end_trigger_tripped);
+void Check_For_Active_MPA(MSEBoxModel *bm, int fishery_id);
 void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, double orig_FCpressure,
        double *FCpressure, double *FCdisplaced, int *new_fish_loc, FILE *llogfp);
 void UpdatePortPopulation(MSEBoxModel *bm, FILE *llogfp);
 
 double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int flagspeffortmodel,
           double prop_pop_fish, FILE *llogfp);
+double Effort_Restrict_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_tripped, FILE *llogfp);
 double Endangered_check(MSEBoxModel *bm, int fishery_id, double EFF_scale1, int *end_trigger_tripped, FILE *llogfp);
 double ForcedEffortChange(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FILE *llogfp);
 double Season_check(MSEBoxModel *bm, int fishery_id, int ij, FILE *llogfp);
-double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, int *trigger_tripped, FILE *llogfp);
+double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp);
 
 /* Management routines */
 void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp);
+void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp);
+void Do_MSY_Management(MSEBoxModel *bm, FILE *llogfp);
 void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp);
 void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp);
 
