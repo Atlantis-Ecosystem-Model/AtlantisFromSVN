@@ -242,7 +242,6 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 	int *impose_classes;	// local array used in setting of flagimposeglobal
 	double Wgt = 0, li = 0, wi = 0, w_on_a = 0, li_a = 0, li_b = 0, sel = 0, sel_b = 0, sel_lsm = 0, sel_sigma = 0,
 		step1 = 0, step2 = 0, sel1 = 0, sel2 = 0, totTAC = 0, sumnz1 = 0, sumnz2 = 0, vertdistrib = 0, sumBiTAC = 0;
-	int fishery_id = 0, guild = 0, nreg = 0, flagimposecatch = 0, flagimposeeffort = 0, nid = 0,
 	int fishery_id = 0, guild = 0, nreg = 0, flagimposecatch = 0, flagimposeeffort = 0, nid = 0, flagF = 0,
 		nummigsp = 0, sp = 0, b = 0, i = 0, flagrecruit_sp = 0, flagimposediscard = 0, need_discard = 0, nf = 0,
 		nbasket = 0, count_it = 0, ij = 0, age50 = 0, age95 = 0, chrt = 0, sn = 0, rn = 0, sel_curve = 0, age_mat = 0,

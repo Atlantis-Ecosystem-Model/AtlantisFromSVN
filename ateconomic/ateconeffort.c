@@ -127,6 +127,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 			for(ij=0; ij<12; ij++){
 				bm->Trades[ij][sp] = 0;
 			}
+
+			fprintf(llogfp, "Now %s is target of %s\n", bm->spNAME[sp], bm->fisheryNAME[nf]);
 		}
 	}
 
@@ -301,8 +303,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							tempTarget[nt] = sp;
 							ntarg++;
 							/* As started from zero and checking in descending order
-							   (as sorted in that order) then should be ok to bail
-							   as soon as enter the new value
+							(as sorted in that order) then should be ok to bail
+							as soon as enter the new value
 							*/
 							break;
 						}
@@ -342,6 +344,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					if(found_it)
 						bm->FISHERYtarget[nf][sp] = 1;
 				}
+			
 				/* Report current targets */
 				ntarg = (int)(bm->FISHERYprms[nf][ntargets_id]);
 				last_sp = -1;
@@ -366,7 +369,6 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					fprintf(llogfp,"%s ", bm->spNAME[sp]);
 				}
 				fprintf(llogfp,"\n");
-
 				/** Allocate general effort level **/
 				bm->SUBFLEET_ECONprms[nf][ns][ExpectedCatch_id] = 0;
 
@@ -1121,7 +1123,8 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 		permisible_left = 0, old_realised = 0, totCPUE = 0, spbiom = 0, q = 0, tolerable_debt = 0, TotCC = 0,
 		use_minprob = 0, minprob = 0, maxprob = 0, totallowedcatch = 0, totscore = 0, max_hold = 0, totDIS = 0,
 		regTAC_scale = 0, totTAC = 0, catchleft = 0, totcatch = 0, regcatch_nf = 0, regcatch = 0, diff_catch = 0,
-		max_quota_left = 0, totmaxland = 0, totland_overall = 0, maxland = 0, catch_here = 0, hold_size = 0;
+		max_quota_left = 0, totmaxland = 0, totland_overall = 0, maxland = 0, catch_here = 0, hold_size = 0,
+		active_scale = 0;
 
 	if((bm->debug == debug_econeffort) || (bm->debug == debug_effort)){
 		do_debug_base = 1;
@@ -1400,7 +1403,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 						}
 						/* Store new realised effort */
 						bm->EffortSchedule[nf][ns][bm->MofY][current_id] = max_month_effort;
-					} else {
+					} else {						
 						/* Update final effort distribution */
 						for(ij=0; ij<bm->nbox; ij++){
 							if(bm->boxes[ij].type != BOUNDARY){
@@ -1484,7 +1487,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 			}
 		}
 
-		/* Now start calcualting the effort - if the trip is on */
+		/* Now start calculating the effort - if the trip is on */
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
 			if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
 				if(do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){

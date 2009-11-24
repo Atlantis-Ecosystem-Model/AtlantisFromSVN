@@ -1037,7 +1037,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 void  Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, sp = 0, spp_id = 0;
-	double totallowedcatch = 0, prop_olease = 0, prop_tlease = 0;
+	double totallowedcatch = 0, quotabit = 0, prop_olease = 0, prop_tlease = 0;
 
 	if(verbose > 1)
 		printf("Calculating allowed catches\n");
@@ -1072,6 +1072,7 @@ void  Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp)
 
 					/* Converting into mg N - as this is what catches are stored in */
 					totallowedcatch *= (kg_2_mg / bm->X_CN);
+					quotabit = totallowedcatch;
 
 					/* Accounting for catch already taken */
 					totallowedcatch -= bm->TotCumCatch[sp][nf];
@@ -1080,9 +1081,13 @@ void  Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp)
 				if(bm->SP_FISHERYprms[spp_id][nf][catch_allowed] > bm->SP_FISHERYprms[spp_id][nf][trip_lim_id])
 					bm->SP_FISHERYprms[spp_id][nf][catch_allowed] = bm->SP_FISHERYprms[spp_id][nf][trip_lim_id];
 
-				if((bm->debug == debug_econeffort) || (bm->debug == debug_econ)){
-					fprintf(llogfp, "Time: %e, fishery: %s, sp: %s, totallowedcatch: %e, TotCumCatch: %e, catch_allowed: %e, trip_lim: %e\n",
-						bm->dayt, bm->fisheryNAME[nf], bm->spNAME[spp_id], totallowedcatch, bm->TotCumCatch[sp][nf], bm->SP_FISHERYprms[spp_id][nf][catch_allowed], bm->SP_FISHERYprms[spp_id][nf][trip_lim_id]);
+				/* Reset TripCatch for the new trip */
+				bm->TripCatch[spp_id][nf] = 0.0;
+
+				//if((bm->debug == debug_econeffort) || (bm->debug == debug_econ)){
+				if(spp_id == FDB_id){
+					fprintf(llogfp, "Time: %e, fishery: %s, sp: %s, totallowedcatch: %e (orig: %e), TotCumCatch: %e, catch_allowed: %e, trip_lim: %e (tripcatch: %e)\n",
+						bm->dayt, bm->fisheryNAME[nf], bm->spNAME[spp_id], totallowedcatch, quotabit, bm->TotCumCatch[sp][nf], bm->SP_FISHERYprms[spp_id][nf][catch_allowed], bm->SP_FISHERYprms[spp_id][nf][trip_lim_id], bm->TripCatch[spp_id][nf]);
 				}
 			}
 		}
