@@ -323,12 +323,13 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 						totden[sp][n] += bm->boxes[ij].tr[k][den];
 
-						/**/
-						if((bm->which_check == sp) && (bm->newmonth)){
+						/**
+						//if((bm->which_check == sp) && (bm->newmonth)){
+						if((sp == REP_id) && (n == 9)){
 							fprintf(llogfp,"START Time: %e, %s-%d box%d-%d totden: %e, den: %e\n",
 								bm->dayt, bm->spNAME[sp], n, ij, k, totden[sp][n], bm->boxes[ij].tr[k][den]);
 						}
-						/**/
+						**/
 
 
 						/* Update home range information for those species using home ranges
@@ -797,145 +798,152 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							}
 
 							if(bm->boxes[ij].type != BOUNDARY){
+								FPTYPE InvertSum = 0.0;
 								for(k=0; k<bm->boxes[ij].nz; k++){
-									FPTYPE InvertSum = 0.0;;
 									currentden[sp][n][k][ij] = bm->boxes[ij].tr[k][den] / (totden[sp][n] + small_num);
+								}
+								if(sp_ddepend_move > sedentary_move){
+									if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+											fprintf(llogfp, "CalculateClearanceRates input parameters sp = %d, cohort = %d, E1_sp = %e, E2_sp = %e, E3_sp = %e, KDEP_sp = %e\n",
+													sp,
+													n,
+													E1_sp,
+													E2_sp,
+													E3_sp,
+													KDEP_sp);
 
-
-									if(sp_ddepend_move > sedentary_move){
-
-										if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-												fprintf(llogfp, "CalculateClearanceRates input parameters sp = %d, cohort = %d, E1_sp = %e, E2_sp = %e, E3_sp = %e, KDEP_sp = %e\n",
-														sp,
-														n,
-														E1_sp,
-														E2_sp,
-														E3_sp,
-														KDEP_sp);
-
-												fprintf(llogfp, "FunctGroupArray[sp].processProps[cohort].SP_C = %.20e\n", bm->C_spVERT[sp][n]);
-												fprintf(llogfp, "FunctGroupArray[sp].processProps[cohort].mum= %.20e\n", bm->mum_spVERT[sp][n]);
-											}
-
-										/* Calculate potential growth as an index of habitat suitability */
-
-										/* Vertebrate prey - juvenile */
-										for(nid=0; nid<nvertsp; nid++){
-											step1 = min(1.0, bm->pSPVERTeat[sp][nid][chrtstage][SN_id] / (bm->refuge_status[nid][ij][0] + small_num));
-											VERTfoodAnim[ij][n] += step1 * preyamt[nid][ij];
-										}
-										/* Vertebrate prey - adult */
-										for(nid=nvertsp; nid<2*nvertsp; nid++){
-											pid = nid - nvertsp;
-											step1 = min(1.0, bm->pSPVERTeat[sp][pid][chrtstage][1] / (bm->refuge_status[pid][ij][1] + small_num));
-											VERTfoodAnim[ij][n] += step1 * preyamt[nid][ij];
+											fprintf(llogfp, "FunctGroupArray[sp].processProps[cohort].SP_C = %.20e\n", bm->C_spVERT[sp][n]);
+											fprintf(llogfp, "FunctGroupArray[sp].processProps[cohort].mum= %.20e\n", bm->mum_spVERT[sp][n]);
 										}
 
-										/* Phytoplankton */
-										nid = 2*nvertsp + PL_id;
+									/* Calculate potential growth as an index of habitat suitability */
+
+									/* Vertebrate prey - juvenile */
+									for(nid=0; nid<nvertsp; nid++){
+										step1 = min(1.0, bm->pSPVERTeat[sp][nid][chrtstage][SN_id] / (bm->refuge_status[nid][ij][0] + small_num));
+										VERTfoodAnim[ij][n] += step1 * preyamt[nid][ij];
+									}
+									/* Vertebrate prey - adult */
+									for(nid=nvertsp; nid<2*nvertsp; nid++){
+										pid = nid - nvertsp;
+										step1 = min(1.0, bm->pSPVERTeat[sp][pid][chrtstage][1] / (bm->refuge_status[pid][ij][1] + small_num));
+										VERTfoodAnim[ij][n] += step1 * preyamt[nid][ij];
+									}
+
+									/* Phytoplankton */
+									nid = 2*nvertsp + PL_id;
+									prey = bm->SPnid2guild[nid];
+									flagprey = bm->SP_prms[prey][flag_id];
+									VERTfoodPlant[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+
+									/* Zooplankton and infauna */
+									for(nid=2*nvertsp+ZG_id; nid<=2*nvertsp+BC_id; nid++){
 										prey = bm->SPnid2guild[nid];
 										flagprey = bm->SP_prms[prey][flag_id];
-										VERTfoodPlant[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
-
-										/* Zooplankton and infauna */
-										for(nid=2*nvertsp+ZG_id; nid<=2*nvertsp+BC_id; nid++){
-											prey = bm->SPnid2guild[nid];
-											flagprey = bm->SP_prms[prey][flag_id];
-											VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
-											InvertSum +=  flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
-										}
-										/* Epifauna */
-										for(nid=2*nvertsp+BG_id; nid<2*nvertsp+SG_id; nid++){
-											prey = bm->SPnid2guild[nid];
-											flagprey = bm->SP_prms[prey][flag_id];
-											VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small_num);
-											InvertSum +=  flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small_num);
-
-										}
-										/* Detritus */
-										nid = 2*nvertsp + DL_id;
+										VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+										InvertSum +=  flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+									}
+									/* Epifauna */
+									for(nid=2*nvertsp+BG_id; nid<2*nvertsp+SG_id; nid++){
 										prey = bm->SPnid2guild[nid];
-										flagprey = 1.0;
-										VERTfoodDead[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+										flagprey = bm->SP_prms[prey][flag_id];
+										VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small_num);
+										InvertSum +=  flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small_num);
 
-										/* Macrophytes */
-										for(nid=2*nvertsp+SG_id; nid<2*nvertsp+MA_id; nid++){
-											prey = bm->SPnid2guild[nid];
-											flagprey = bm->SP_prms[prey][flag_id];
-											VERTfoodPlant[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small_num);
-										}
+									}
+									/* Detritus */
+									nid = 2*nvertsp + DL_id;
+									prey = bm->SPnid2guild[nid];
+									flagprey = 1.0;
+									VERTfoodDead[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
 
-										/* Microphytobenthos */
-										nid = 2*nvertsp + MB_id;
+									/* Macrophytes */
+									for(nid=2*nvertsp+SG_id; nid<2*nvertsp+MA_id; nid++){
 										prey = bm->SPnid2guild[nid];
 										flagprey = bm->SP_prms[prey][flag_id];
 										VERTfoodPlant[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small_num);
-
-										/* Discards */
-										nid = 2*nvertsp + DC_id;
-										prey = bm->SPnid2guild[nid];
-										flagprey = 1.0;
-										VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
-										InvertSum +=  flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
-
-
-
-
-										/* Feeding rates resulting from this level of food supply */
-										clear = bm->C_spVERT[sp][n] / (1.0 + (VERTfoodAnim[ij][n] * E1_sp
-											+ VERTfoodPlant[ij][n] * E2_sp + VERTfoodDead[ij][n] * E3_sp)
-											* bm->C_spVERT[sp][n] / bm->mum_spVERT[sp][n]);
-
-										if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-												fprintf(llogfp, "CalculateClearanceRates sp = %d, cohort = %d, box = %d, VERTfoodAnim[ij][cohort] = %.20e, VERTfoodPlant[ij][cohort] = %.20e, VERTfoodDead[ij][cohort] = %.20e, clear = %.20e\n",
-														sp, n, ij,
-														VERTfoodAnim[ij][n],
-														VERTfoodPlant[ij][n],
-														VERTfoodDead[ij][n],
-														clear
-														);
-
-
-											}
-
-										roc[ij][n] = E1_sp * clear;
-
-
-										switch(bm->flagroc){
-										case no_ddepend_id: /* No forage- and density- dependent movement so do nothing */
-											break;
-										case step_ddepend_id: /* Threshold breakpoint - base comparison vs average
-											sized individual */
-											if(roc[ij][n] > (k_roc_food * VERTinfo[sp][n][SN_id]))
-												/* If good feed area will clump */
-												roc[ij][n] = roc[ij][n] * roc_wgt;
-											else
-												/* If poor feed area will disperse */
-												roc[ij][n] = roc[ij][n] / roc_wgt;
-											break;
-										case decay_ddepend_id: /* Exponentially decaying effects */
-											roc[ij][n] = exp(-1.0 / (roc[ij][n] + small_num));
-											break;
-										default:
-											quit("No such forage ideal distrib model defined - how did it get here in the vertebrate migration routine?\n");
-											break;
-										}
-
-										/* Scale outcome based on own refuge_status of local habitat */
-										if(bm->flaghabdepend){
-											if( n < age_mat )
-												roc[ij][n] *= bm->refuge_status[sp][ij][0];
-											else
-												roc[ij][n] *= bm->refuge_status[sp][ij][1];
-										}
-
-										/* Calculate total potential growth across entire area for each species */
-										totroc[n] += roc[ij][n];
 									}
 
-									if(sp_ddepend_move == sticky_ddepend){
-										/* If using 'sticky' density dependent movement determine what proportion has to move
-										then move them. Use average sized individual for comparison purposes */
+									/* Microphytobenthos */
+									nid = 2*nvertsp + MB_id;
+									prey = bm->SPnid2guild[nid];
+									flagprey = bm->SP_prms[prey][flag_id];
+									VERTfoodPlant[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij] / (KDEP_sp + small_num);
+
+									/* Discards */
+									nid = 2*nvertsp + DC_id;
+									prey = bm->SPnid2guild[nid];
+									flagprey = 1.0;
+									VERTfoodAnim[ij][n] += flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+									InvertSum +=  flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
+
+									/* Feeding rates resulting from this level of food supply */
+									clear = (VERTfoodAnim[ij][n] + VERTfoodPlant[ij][n] + VERTfoodDead[ij][n]) * bm->C_spVERT[sp][n] / (1.0 + (VERTfoodAnim[ij][n] * E1_sp
+										+ VERTfoodPlant[ij][n] * E2_sp + VERTfoodDead[ij][n] * E3_sp)
+										* bm->C_spVERT[sp][n] / bm->mum_spVERT[sp][n]);
+
+									if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+									//if((sp == REP_id) && (n == 9)){
+										fprintf(llogfp, "CalculateClearanceRates sp = %d, cohort = %d, box = %d, VERTfoodAnim[ij][cohort] = %.20e, VERTfoodPlant[ij][cohort] = %.20e, VERTfoodDead[ij][cohort] = %.20e, clear = %.20e, E1_sp = %e\n",
+												sp, n, ij,
+												VERTfoodAnim[ij][n],
+												VERTfoodPlant[ij][n],
+												VERTfoodDead[ij][n],
+												clear,
+												E1_sp
+												);
+
+
+									}
+
+									if(((-1.0*bm->boxes[ij].botz) > bm->SP_prms[sp][mindepth_id]) && ((-1.0*bm->boxes[ij].botz) < bm->SP_prms[sp][maxdepth_id])){
+										roc[ij][n] = E1_sp * clear;
+									} else {
+										roc[ij][n] = 0.0;
+									}
+
+									switch(bm->flagroc){
+									case no_ddepend_id: /* No forage- and density- dependent movement so do nothing */
+										break;
+									case step_ddepend_id: /* Threshold breakpoint - base comparison vs average
+										sized individual */
+										if(roc[ij][n] > (k_roc_food * VERTinfo[sp][n][SN_id]))
+											/* If good feed area will clump */
+											roc[ij][n] = roc[ij][n] * roc_wgt;
+										else
+											/* If poor feed area will disperse */
+											roc[ij][n] = roc[ij][n] / roc_wgt;
+										break;
+									case decay_ddepend_id: /* Exponentially decaying effects */
+										roc[ij][n] = exp(-1.0 / (roc[ij][n] + small_num));
+										break;
+									default:
+										quit("No such forage ideal distrib model defined - how did it get here in the vertebrate migration routine?\n");
+										break;
+									}
+
+									/* Scale outcome based on own refuge_status of local habitat */
+									if(bm->flaghabdepend){
+										if( n < age_mat )
+											roc[ij][n] *= bm->refuge_status[sp][ij][0];
+										else
+											roc[ij][n] *= bm->refuge_status[sp][ij][1];
+									}
+
+									/* Calculate total potential growth across entire area for each species */
+									totroc[n] += roc[ij][n];
+
+									/*
+									if((sp == REP_id) && (n == 9)){
+										fprintf(llogfp,"Time: %e, box%d, totroc: %e, roc: %e\n", bm->dayt, ij, totroc[n], roc[ij][n]);
+									}
+									*/
+								}
+
+								if(sp_ddepend_move == sticky_ddepend){
+									/* If using 'sticky' density dependent movement determine what proportion has to move
+									then move them. Use average sized individual for comparison purposes */
+									for(k=0; k<bm->boxes[ij].nz; k++){
 										if( (flagmother > 0) && (n < age_mat) ){
 											if((roc[ij][age_mat] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id])){
 												boxden[ij][n] += currentden[sp][n][k][ij];
@@ -947,18 +955,21 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 												totboxden[n] += currentden[sp][n][k][ij];
 											}
 										}
-									} else if(sp_ddepend_move == sedentary_move){
-										/* Sedentary apart from vertical movement determine current distribution */
-										if(!bm->t){  /* At startup read it in from fixed spatial distributions */
-											if( n < age_mat )
-												boxden[ij][n] = bm->distrib[ij][0][0][sp];
-											else
-												boxden[ij][n] = bm->distrib[ij][0][1][sp];
-										} else {
+									}
+								} else if(sp_ddepend_move == sedentary_move){
+									/* Sedentary apart from vertical movement determine current distribution */
+									if(!bm->t){  /* At startup read it in from fixed spatial distributions */
+										if( n < age_mat )
+											boxden[ij][n] = bm->distrib[ij][0][0][sp];
+										else
+											boxden[ij][n] = bm->distrib[ij][0][1][sp];
+									} else {
+										for(k=0; k<bm->boxes[ij].nz; k++){
 											boxden[ij][n] += currentden[sp][n][k][ij];
 										}
 									}
 								}
+
 								if((!sp_feed_while_spawn && sp_spawn_now) && (sp_ddepend_move == switch_ddepend)){
 									/* If using the case where using forage distribution when not spawning and perscribed
 									spawning distribution in the spawning distribution, then if in spawning season set
@@ -1183,6 +1194,13 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 										newden[sp][n][k][ij] = spawnmove * vertdistrib * roc[ij][n] / (totroc[n] + small_num);
 									newden[sp][n][k][ij] = max(1.0,(spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
 										+ currentden[sp][n][k][ij];
+
+									/*
+									if((sp == REP_id) && (n == 9)){
+										fprintf(llogfp,"day: %e, box: %d, layer: %d, sp_ddepend_move: %d, newden-%d: %e, currentden-%d: %e, spawnmove: %e, vertdistrib: %e, scalar1: %e, scalar2: %e (roc: %e, totroc: %e)\n",
+											bm->dayt, ij, k, sp_ddepend_move, n, newden[sp][n][k][ij], n, currentden[sp][n][k][ij], spawnmove, vertdistrib, max(1.0,(spSpeed * dt / bm->width)), roc[ij][n] / (totroc[n] + small_num), roc[ij][n], totroc[n]);
+									}
+									*/
 									break;
 								case sticky_ddepend:
 								/* FIX -- may want to have depth based on roc too not just always at optimal,
@@ -1274,12 +1292,13 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									/* Get new allocation per stock */
 									init_stock_struct_prop[sp][n][stock_id] += newden[sp][n][k][ij];
 
-									/**/
-									if(do_debug  && (bm->newmonth) && (sp == bm->which_check) && ((ij == bm->checkbox) || (bm->checkbox > bm->nbox))){
+									/**
+									//if(do_debug  && (bm->newmonth) && (sp == bm->which_check) && ((ij == bm->checkbox) || (bm->checkbox > bm->nbox))){
+									if((sp == REP_id) && (n == 9)){
 										fprintf(llogfp,"day: %e, box: %d, layer: %d, sp_ddepend_move: %d, newden-%d: %e, boxden-%d: %e, totboxden-%d: %e, vertdistrib: %e, HowFar: %e, bm->distrib[%d][%d]: %e, bm->distrib[%d][%d]: %e\n",
 											bm->dayt, ij, k, sp_ddepend_move, n, newden[sp][n][k][ij], n, boxden[ij][n], n, totboxden[n], vertdistrib, bm->HowFar, qrt+1, stage, bm->distrib[ij][qrt+1][stage][sp], qrt, stage, bm->distrib[ij][qrt][stage][sp]);
 									}
-									/**/
+									**/
 								}
 							}
 						}
@@ -1400,13 +1419,20 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							}
 						}
 					}
+
+					/*
+					if((sp == REP_id) && (n == 9)){
+						fprintf(llogfp,"Time: %e, %s-%d totboxden: %e\n", bm->dayt, bm->spNAME[sp], n, totboxden[n]);
+					}
+					*/
+
 					sumdiff = fabs(totboxden[n] - 1.0);
-					if(sumdiff > buffer_rounding){
+					if((sumdiff > buffer_rounding) && (totboxden[n] > 0.0)){
 						/* Then entire population */
 						for(ij=0; ij<bm->nbox; ij++){
 							if(bm->boxes[ij].type != BOUNDARY){
 								for(k=0; k<bm->boxes[ij].nz; k++){
-									newden[sp][n][k][ij] = newden[sp][n][k][ij] / (totboxden[n] + small_num);
+									newden[sp][n][k][ij] /= totboxden[n];
 								}
 							}
 						}
@@ -1642,10 +1668,13 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								or known migration paths - that is update numbers in current cell */
 								bm->boxes[ij].tr[k][den] = totden[sp][n] * newden[sp][n][k][ij];
 
-								if((bm->newmonth) && (bm->which_check == sp)){
+								/* if((bm->newmonth) && (bm->which_check == sp)){
+								//if((sp == REP_id) && (n == 9)){
 									fprintf(llogfp,"END Time: %e %s-%d box%d-%d den: %e, totden: %e, newden: %e\n",
 										bm->dayt, bm->spNAME[sp], n, ij, k, bm->boxes[ij].tr[k][den], totden[sp][n], newden[sp][n][k][ij]);
 								}
+
+								*/
 
 								/* Update home range information for those species using home ranges */
 								if(sp_ddepend_move == homerange_move){

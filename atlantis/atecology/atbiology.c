@@ -702,7 +702,7 @@ void DynamicIntegration(MSEBoxModel *bm, double *tracerArray, double *fluxArray,
 {
 	int ij;
 	double old_local_pool;
-	double dtstep;
+	double dtstep, startval;
 
 	/** Dynamic integration **/
     /* Use one-step method to integrate all dynamic variables */
@@ -728,8 +728,18 @@ void DynamicIntegration(MSEBoxModel *bm, double *tracerArray, double *fluxArray,
         old_local_pool = tracerArray[ij];
         if(it_count == 1){
             if( Tolflag[offset + ij] >= 2 ){
-                tracerArray[ij] = tracerArray[ij] + fluxArray[ij]*tsz;
+
+				startval = tracerArray[ij];
+                
+				tracerArray[ij] = tracerArray[ij] + fluxArray[ij]*tsz;
                 dtstep = tsz;
+
+				/*
+				if(ij == FunctGroupArray[REP_id].NumsTracers[9]){
+					fprintf(llogfp,"Time: %e, box%d-%d %s REP nums: %e, start: %e, flux: %e\n", 
+						bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, tracerArray[ij], startval, fluxArray[ij]*tsz);
+				}
+				*/
             }
         }
 

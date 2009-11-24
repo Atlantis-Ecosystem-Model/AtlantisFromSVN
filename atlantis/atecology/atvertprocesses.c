@@ -576,6 +576,14 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 								bm->VERT_PREYeaten[prey][preychrt], initval_eaten, eatthis, availfish, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage], pSTOCK[prey][preystock][preyage], bm->refuge_status[prey][boxin][preyage], grazedfish, ratio, bm->cell_vol, SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id]);
 						}
 
+						/*
+						if((prey == REP_id) && (preychrt == 9) && (step1 > 0)){
+								fprintf(llogfp,"t: %e, b: %d, l: %d, pred: %s, chrt: %d, preychrt: %d, eats: %e of %seaten[%d]: %e (%e), eatthis: %e (%e), availfish: %e, pSPVERTeat: %e, pSTOCK: %e, refuge_status: %e, grazedfish: %e, ratio: %e (%e), bm->cell_vol: %e, SN: %e, RN: %e, DEN: %e\n",
+								bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guildcase], chrt, preychrt, step1, bm->spNAME[prey], preychrt,
+								bm->VERT_PREYeaten[prey][preychrt], initval_eaten, eatthis, initeatthis, availfish, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage], pSTOCK[prey][preystock][preyage], bm->refuge_status[prey][boxin][preyage], grazedfish, ratio, initratio, bm->cell_vol, SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id]);
+						}
+						*/
+
 						/**/
 						if(bm->VERT_PREYeaten[prey][preychrt] > 0){
 							DIET_check[guildcase][prey] = 1;
@@ -945,6 +953,11 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 				FunctGroupArray[guildcase].processProps[cohort].dead += Vmortality;
 				TotSP += Vtotchrt;
 
+				/*
+				if(guildcase == REP_id)
+				fprintf(llogfp, "Time: %e, box%d-%d, guildcase = %d, cohort = %d, Vmortality: %e, dead: %e\n", 
+					bm->dayt, bm->current_box, bm->current_layer, guildcase, cohort, Vmortality, FunctGroupArray[guildcase].processProps[cohort].dead);
+				*/
 
 				bm->DetritusProd[wc_id][DLdet_id] += VprodDLchrt;
 				bm->DetritusProd[wc_id][DRdet_id] += VprodDRchrt;
@@ -955,7 +968,6 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 				bm->DetritusProdGlobal[level_id][wc_id][DRdet_id] += VprodDRchrt;
 				bm->NutsProdGlobal[level_id][wc_id][NH_id] += VreleaseNHchrt;
 
-			//	printf("\nguildcase = %d, cohort = %d\n", guildcase, cohort);
 
 				/* Update the invertebrate eaten values  - the vertebrates have already been handled in Partition_grazed_fish. */
 				for(sp=0; sp<nprey_id; sp++){
