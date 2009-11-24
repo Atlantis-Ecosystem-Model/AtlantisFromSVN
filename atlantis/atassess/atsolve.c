@@ -181,8 +181,9 @@ void Amoeba(int assessing, int sp, double dayt, char* speciesname, double **p, d
 	evaluations taken.
 	*/
 
-	int i = 0,j = 0, ilo = 0, ihi = 0, inhi = 0;
-	int mpts=ndim+1;
+	int i = 0, j = 0, ilo = 0, ihi = 0, inhi = 0;
+	//int mpts=ndim+1;
+	int mpts=ndim;
 	double ytry = 0, ysave = 0, sum = 0, rtol = 0;
 	double *psum = d_alloc1d(ndim);  /* Temporary storage */
 
@@ -191,7 +192,7 @@ void Amoeba(int assessing, int sp, double dayt, char* speciesname, double **p, d
 	sum = 0;
 	for(j=0; j<ndim; j++){
 		for(i=0; i<mpts; i++){
-			sum+= p[i][j];
+			sum += p[i][j];
 			psum[j] = sum;
 		}
 	}
