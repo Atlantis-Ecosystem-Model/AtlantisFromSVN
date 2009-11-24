@@ -1892,8 +1892,14 @@ Parameter IDS for parameter arrays
 #define flaguseall_id 82
 #define flagDV_id 83
 #define deemedvalue_id 84
+#define flagADJUSTmanage_id 85
+#define manage_on_id 86
+#define start_manage_id 86
+#define end_manage_id 87
+#define use_msy_effort_id 88
+#define use_min_lever_id 89
 
-#define tot_fisheries_prms 85
+#define tot_fisheries_prms 90
 
 /* IDs identifying whether weighting is simple or compound */
 #define simple_id 0
@@ -2037,6 +2043,7 @@ Parameter IDS for parameter arrays
 #define mix_f_r_spawn_mpa 10
 #define depth_stock_mpa 11
 #define council_stock_mpa 12
+#define spawn_closure 13
 
 /* Management tiers */
 #define tier_orig 0
@@ -2055,6 +2062,18 @@ Parameter IDS for parameter arrays
 #define north_id 0
 #define south_id 1
 #define totalreg_id 2
+
+/* Management adjustment IDs */
+#define change_forced 1
+#define change_dynamic 2
+
+/* Management lever ID - to use with US-like MSY-based (tier6) management */
+#define use_none 0
+#define use_effort 1
+#define use_catch 2
+#define use_space 3
+#define use_season 4
+#define use_gear 5
 
 /******* Economic parameter id numbers ********/
 /* Subfleet types */
@@ -2406,8 +2425,9 @@ discards_id
 #define min_li_mat_id 142
 #define flagFonly_id 143
 #define FrefA_id 144
+#define use_lever_id 145
 
-#define tot_prms 145 // total params
+#define tot_prms 146 // total params
 
 
 /******* Management model indices *******/
@@ -3938,7 +3958,8 @@ typedef struct
 
 	double **MPAoverfishedlist;         /* List of potential zoning (spatial management) based on
 								           overfished species (for US-like system) */
-	double ***RegionalData;   /* Regional management information */
+	double ***RegionalData;				/* Regional management information */
+	double ***LeverQueue;				/* MSY-based management queue */
 
 	double explore_thresh_effort;       /* Threshold proportion of effort (e.g 0.1) beyond which will
 
@@ -4012,7 +4033,7 @@ typedef struct
 	double  critCPUE;		  /* Critical drop in CPUE before drop TAC */
 	double  RBCalpha;		  /* Controlling coefficient in tier 4 harvest rule */
 	double  TAC_crit_change;  /* Proportional change before worth making TAC shift */
-
+	int do_MSY;				  /* Whether doing MSY related management for any species or not */
 
 	double  highgrade_thresh; /**< High grading catch composition threshold (if age class typically
 							     makes up less than this proportion of the catch then discard it
