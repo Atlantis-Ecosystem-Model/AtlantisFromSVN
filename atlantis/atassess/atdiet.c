@@ -594,6 +594,7 @@ is a diet entry for adults and another for juveniles
 //                dietpref[sp][j] = bm->pSPeat[SPpreyid[sp]][prey];
 //            }
 
+		    /* Invertebrate prey */
 			dietpref[FPLeatj_id][j] = bm->pSPeat[FPL_id][prey];
 			dietpref[FPLeata_id][j] = bm->pSPeat[FPL_id][prey];
 			dietpref[FPOeatj_id][j] = bm->pSPeat[FPO_id][prey];
