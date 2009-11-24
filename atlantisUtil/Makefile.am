@@ -3,7 +3,7 @@ include $(top_srcdir)/PreRules.am
 
 h_sources = $(top_srcdir)/atlantisUtil/include/atlantisutil.h $(top_srcdir)/atlantisUtil/include/regExUtil.h \
 	$(top_srcdir)/atlantisUtil/include/hash.h 
-c_sources = arrayUtil.c atFunctionGroupIO.c atIOUtil.c atlantisutil.c atPhysChemIO.c  atFileConvert.h hash.c unix.c
+c_sources = arrayUtil.c atFunctionGroupIO.c atIOUtil.c atlantisutil.c atPhysChemIO.c  atFileConvert.h hash.c unix.c atXMLUtil.c
 
 lib_LIBRARIES=libatlantisutil.a
 

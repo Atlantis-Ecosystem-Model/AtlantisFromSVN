@@ -2,17 +2,18 @@ atlantismain.o: atlantismain.c /usr/include/stdio.h \
   /usr/include/features.h /usr/include/sys/cdefs.h \
   /usr/include/bits/wordsize.h /usr/include/gnu/stubs.h \
   /usr/include/gnu/stubs-32.h \
-  /usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stddef.h \
+  /usr/lib/gcc/i486-linux-gnu/4.3.3/include/stddef.h \
   /usr/include/bits/types.h /usr/include/bits/typesizes.h \
   /usr/include/libio.h /usr/include/_G_config.h /usr/include/wchar.h \
-  /usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stdarg.h \
+  /usr/lib/gcc/i486-linux-gnu/4.3.3/include/stdarg.h \
   /usr/include/bits/stdio_lim.h /usr/include/bits/sys_errlist.h \
   /usr/include/stdlib.h /usr/include/sys/types.h /usr/include/time.h \
   /usr/include/endian.h /usr/include/bits/endian.h \
-  /usr/include/sys/select.h /usr/include/bits/select.h \
-  /usr/include/bits/sigset.h /usr/include/bits/time.h \
-  /usr/include/sys/sysmacros.h /usr/include/bits/pthreadtypes.h \
-  /usr/include/alloca.h /usr/include/signal.h /usr/include/bits/signum.h \
+  /usr/include/bits/byteswap.h /usr/include/sys/select.h \
+  /usr/include/bits/select.h /usr/include/bits/sigset.h \
+  /usr/include/bits/time.h /usr/include/sys/sysmacros.h \
+  /usr/include/bits/pthreadtypes.h /usr/include/alloca.h \
+  /usr/include/signal.h /usr/include/bits/signum.h \
   /usr/include/bits/siginfo.h /usr/include/bits/sigaction.h \
   /usr/include/bits/sigcontext.h /usr/include/bits/sigstack.h \
   /usr/include/bits/sigthread.h /usr/include/math.h \
@@ -24,10 +25,9 @@ atlantismain.o: atlantismain.c /usr/include/stdio.h \
   ../sjwlib/include/datafile.h ../sjwlib/include/timeseries.h \
   ../sjwlib/include/pointsourcesink.h ../sjwlib/include/ptrack.h \
   ../sjwlib/include/xytoij.h ../sjwlib/include/gridlib.h \
-  /usr/local/include/netcdf.h /usr/include/errno.h \
-  /usr/include/bits/errno.h /usr/include/linux/errno.h \
-  /usr/include/asm/errno.h /usr/include/asm-generic/errno.h \
-  /usr/include/asm-generic/errno-base.h \
+  /usr/include/netcdf.h /usr/include/errno.h /usr/include/bits/errno.h \
+  /usr/include/linux/errno.h /usr/include/asm/errno.h \
+  /usr/include/asm-generic/errno.h /usr/include/asm-generic/errno-base.h \
   ../atecology/include/atecologyModule.h ../atecology/include/atecology.h \
   ../atlantisUtil/include/atTracer.h ../atecology/include/atbiology.h \
   ../atecology/include/atecologyModule.h \
@@ -35,7 +35,8 @@ atlantismain.o: atlantismain.c /usr/include/stdio.h \
   ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
   ../atphysics/include/atPhysicsModule.h \
   ../atmanage/include/atManageModule.h \
-  ../ateconomic/include/atEconomicModule.h ../atlantisUtil/include/hash.h \
+  ../ateconomic/include/atEconomicModule.h \
+  ../atCLAMLink/include/atCLAMModule.h ../atlantisUtil/include/hash.h \
   /usr/include/regex.h ../atlantisUtil/include/regExUtil.h \
   ../atlantisUtil/include/atlantisutil.h ../atlink/include/atComms.h
 
@@ -51,7 +52,7 @@ atlantismain.o: atlantismain.c /usr/include/stdio.h \
 
 /usr/include/gnu/stubs-32.h:
 
-/usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stddef.h:
+/usr/lib/gcc/i486-linux-gnu/4.3.3/include/stddef.h:
 
 /usr/include/bits/types.h:
 
@@ -63,7 +64,7 @@ atlantismain.o: atlantismain.c /usr/include/stdio.h \
 
 /usr/include/wchar.h:
 
-/usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stdarg.h:
+/usr/lib/gcc/i486-linux-gnu/4.3.3/include/stdarg.h:
 
 /usr/include/bits/stdio_lim.h:
 
@@ -78,6 +79,8 @@ atlantismain.o: atlantismain.c /usr/include/stdio.h \
 /usr/include/endian.h:
 
 /usr/include/bits/endian.h:
+
+/usr/include/bits/byteswap.h:
 
 /usr/include/sys/select.h:
 
@@ -143,7 +146,7 @@ process.h:
 
 ../sjwlib/include/gridlib.h:
 
-/usr/local/include/netcdf.h:
+/usr/include/netcdf.h:
 
 /usr/include/errno.h:
 
@@ -178,6 +181,8 @@ process.h:
 ../atmanage/include/atManageModule.h:
 
 ../ateconomic/include/atEconomicModule.h:
+
+../atCLAMLink/include/atCLAMModule.h:
 
 ../atlantisUtil/include/hash.h:
 

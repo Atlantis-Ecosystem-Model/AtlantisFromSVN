@@ -136,6 +136,7 @@ AC_CONFIG_FILES([Makefile
                  atlantismain/Makefile
                  atlantismain/atlantis.pc
                  atlink/Makefile
+                 atCLAMLink/Makefile
                  atmanage/Makefile
                  atphysics/Makefile
                  sjwlib/Makefile
