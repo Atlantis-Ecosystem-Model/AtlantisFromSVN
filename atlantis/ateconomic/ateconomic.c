@@ -147,6 +147,9 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 		trip_on = 0;
 	}
 
+	fprintf(llogfp,"TIme: %e, trip_on: %d, bm->newweek: %d, bm->flagday: %d\n",
+		bm->dayt, trip_on, bm->newweek, bm->flagday);
+
 	if((trip_on || bm->newweek) && bm->flagday){
 
 		/* If using ITE then trade effort */
@@ -155,6 +158,7 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 
 		/* Trade catch quota */
 		Quota_trade(bm, llogfp);
+
 		/** Calculate final realised effort allocation **/
 		Allocate_Final_Effort(bm, llogfp);
 	}

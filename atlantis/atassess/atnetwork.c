@@ -104,7 +104,7 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 				case BMLpred_id:
 				case BMDpred_id: /* and Benthos */
 					eatnetwk[j+1][z] = sampleeat[sp-3][z][id];
-					prodnetwk[j+1][z] = sampleprod[s][z][id];
+					prodnetwk[j+1][z] = sampleprod[sp][z][id];
 					u = drandom(1.0, 3.0);
 					ge = u / 10.0;
 					pcalc = ge * eatnetwk[j+1][z];

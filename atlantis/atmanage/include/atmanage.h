@@ -108,7 +108,6 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp);
 void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp);
 void Do_MSY_Management(MSEBoxModel *bm, FILE *llogfp);
 void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp);
-void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp);
 
 /* Initialisation routines */
 double readFCValue(int localecotest, FILE *infile, int entry_type, char  *valueName);
