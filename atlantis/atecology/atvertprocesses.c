@@ -2943,7 +2943,7 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 					for (k = 0; k < maxstock; k++) {
 						bm->calcNstart[sp][expect_id] += bm->agingVERT[sp][fished_chrt][k][DEN_id];
 					}
-					fprintf(llogfp, "%s has startN = %e\n", FunctGroupArray[sp].groupCode, bm->calcNstart[sp][expect_id]);
+					fprintf(llogfp,"%s has startN = %e. Fished cohort = %d\n", bm->spNAME[sp], bm->calcNstart[sp][expect_id], fished_chrt);
 				}
 
 				/* For purposes of PerPred calculations sum on all these new individuals too */

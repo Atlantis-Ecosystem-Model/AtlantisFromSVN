@@ -61,7 +61,6 @@ not 2 as a special case.
 void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth,
 				   int clayer, FPTYPE midpoint, int flagmodel, FILE *llogfp)
 {
-	int guild;
 	int sp = 0, sp_q10eff = 0;
     FPTYPE  current_temp = 0, Tcorr = 0, current_corr = 0;
     int cohort;
@@ -89,41 +88,41 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 	bm->temp_influence = Tcorr;
 
 	/* Calculate the TCorr value for each group */
-	for(guild = 0; guild< bm->K_num_tot_sp; guild++){
+	for(sp = 0; sp< bm->K_num_tot_sp; sp++){
 
-		//printf("bm->SP_prms[%d][q10_id] = %e\n", guild, bm->SP_prms[guild][q10_id]);
+		//printf("bm->SP_prms[%d][q10_id] = %e\n", sp, FunctGroupArray[sp].speciesParams[q10_id]);
 		if(bm->flagq10){
-			FunctGroupArray[guild].Tcorr = pow(FunctGroupArray[guild].speciesParams[q10_id], current_corr);
+			FunctGroupArray[sp].Tcorr = pow(FunctGroupArray[sp].speciesParams[q10_id], current_corr);
 		}else{
-			FunctGroupArray[guild].Tcorr = 1.0;
+			FunctGroupArray[sp].Tcorr = 1.0;
 		}
 	}
 
 
 	/** Parameter corrections **/
 	/* Invertebrate parameters */
-    for(guild = 0; guild < bm->K_num_tot_sp; guild++)   {
-        if(FunctGroupArray[guild].isVertebrate == FALSE &&
-            (FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS ||
-            	FunctGroupArray[guild].invert_type == PHYTOBEN ||
-            	FunctGroupArray[guild].invert_type == SEAGRASS ||
-                FunctGroupArray[guild].invert_type == LG_PHY ||
-                FunctGroupArray[guild].invert_type == DINOFLAG ||
-                FunctGroupArray[guild].invert_type == SM_PHY
+    for(sp = 0; sp < bm->K_num_tot_sp; sp++)   {
+        if(FunctGroupArray[sp].isVertebrate == FALSE &&
+            (FunctGroupArray[sp].invert_type == MICROPHTYBENTHOS ||
+            	FunctGroupArray[sp].invert_type == PHYTOBEN ||
+            	FunctGroupArray[sp].invert_type == SEAGRASS ||
+                FunctGroupArray[sp].invert_type == LG_PHY ||
+                FunctGroupArray[sp].invert_type == DINOFLAG ||
+                FunctGroupArray[sp].invert_type == SM_PHY
                 )
                 ){
-                    FunctGroupArray[guild].speciesParams[KI_id] = FunctGroupArray[guild].speciesParams[KI_T15_id] * FunctGroupArray[guild].Tcorr;
+                    FunctGroupArray[sp].speciesParams[KI_id] = FunctGroupArray[sp].speciesParams[KI_T15_id] * FunctGroupArray[sp].Tcorr;
                 }
     }
 
-	for(guild = 0; guild < bm->K_num_tot_sp; guild++)	{
-		if(FunctGroupArray[guild].groupType != AGE_STRUCTURED){
-			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++)	{
+		if(FunctGroupArray[sp].groupType != AGE_STRUCTURED){
+			for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
 
-				FunctGroupArray[guild].processProps[cohort].SP_C = FunctGroupArray[guild].processProps[cohort].C_T15 * FunctGroupArray[guild].Tcorr;
-				FunctGroupArray[guild].processProps[cohort].mum = FunctGroupArray[guild].processProps[cohort].mum_T15 * FunctGroupArray[guild].Tcorr;
+				FunctGroupArray[sp].processProps[cohort].SP_C = FunctGroupArray[sp].processProps[cohort].C_T15 * FunctGroupArray[sp].Tcorr;
+				FunctGroupArray[sp].processProps[cohort].mum = FunctGroupArray[sp].processProps[cohort].mum_T15 * FunctGroupArray[sp].Tcorr;
 			}
-            FunctGroupArray[guild].speciesParams[mS_id] = FunctGroupArray[guild].speciesParams[mS_T15_id] *   FunctGroupArray[guild].Tcorr;
+            FunctGroupArray[sp].speciesParams[mS_id] = FunctGroupArray[sp].speciesParams[mS_T15_id] *   FunctGroupArray[sp].Tcorr;
 		}
 	}
 
@@ -131,16 +130,16 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
     for(sp = 0; sp < bm->K_num_tot_sp; sp++){
         switch(FunctGroupArray[sp].groupType){
             case BIOMASS:
-            	FunctGroupArray[sp].cohortSpeciesParams[0][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[0][mL_T15_id] * FunctGroupArray[guild].Tcorr;
-				FunctGroupArray[sp].cohortSpeciesParams[0][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[0][mQ_T15_id] * FunctGroupArray[guild].Tcorr;
+            	FunctGroupArray[sp].cohortSpeciesParams[0][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[0][mL_T15_id] * FunctGroupArray[sp].Tcorr;
+				FunctGroupArray[sp].cohortSpeciesParams[0][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[0][mQ_T15_id] * FunctGroupArray[sp].Tcorr;
 				break;
             case AGE_STRUCTURED:	/* Follow though */
             case AGE_STRUCTURED_BIOMASS:
 
-                FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_T15_id] * FunctGroupArray[guild].Tcorr;
-                FunctGroupArray[sp].cohortSpeciesParams[adult_id][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[adult_id][mQ_T15_id] * FunctGroupArray[guild].Tcorr;
-                FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_T15_id] * FunctGroupArray[guild].Tcorr;
-                FunctGroupArray[sp].cohortSpeciesParams[juv_id][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[juv_id][mQ_T15_id] * FunctGroupArray[guild].Tcorr;
+                FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_T15_id] * FunctGroupArray[sp].Tcorr;
+                FunctGroupArray[sp].cohortSpeciesParams[adult_id][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[adult_id][mQ_T15_id] * FunctGroupArray[sp].Tcorr;
+                FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_T15_id] * FunctGroupArray[sp].Tcorr;
+                FunctGroupArray[sp].cohortSpeciesParams[juv_id][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[juv_id][mQ_T15_id] * FunctGroupArray[sp].Tcorr;
 
                 break;
         }
@@ -149,20 +148,20 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 	for(sp=0; sp<bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].isVertebrate == TRUE){
 
-			FunctGroupArray[sp].speciesParams[vla_id] = FunctGroupArray[sp].speciesParams[vla_T15_id] * FunctGroupArray[guild].Tcorr;
+			FunctGroupArray[sp].speciesParams[vla_id] = FunctGroupArray[sp].speciesParams[vla_T15_id] * FunctGroupArray[sp].Tcorr;
 
 			sp_q10eff = (int)FunctGroupArray[sp].speciesParams[flagq10eff_id];
 
 			if(sp_q10eff == 1){
-				FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] * FunctGroupArray[guild].Tcorr;
-				FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] * FunctGroupArray[guild].Tcorr;
-				FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] * FunctGroupArray[guild].Tcorr;
-				FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] * FunctGroupArray[guild].Tcorr;
+				FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] * FunctGroupArray[sp].Tcorr;
+				FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] * FunctGroupArray[sp].Tcorr;
+				FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] * FunctGroupArray[sp].Tcorr;
+				FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] * FunctGroupArray[sp].Tcorr;
 			} else if(sp_q10eff == 2) {
-				FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] / FunctGroupArray[guild].Tcorr;
-				FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] / FunctGroupArray[guild].Tcorr;
-				FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] / FunctGroupArray[guild].Tcorr;
-				FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] / FunctGroupArray[guild].Tcorr;
+				FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] / FunctGroupArray[sp].Tcorr;
+				FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] / FunctGroupArray[sp].Tcorr;
+				FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] / FunctGroupArray[sp].Tcorr;
+				FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] / FunctGroupArray[sp].Tcorr;
 			}
 		}
 	}

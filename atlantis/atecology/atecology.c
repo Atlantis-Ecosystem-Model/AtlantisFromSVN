@@ -1006,8 +1006,10 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 							+ grazeEaten;
 
 					/* Save growth and grazing values */
-					bm->atEcologyModule->diagFlux[FunctGroupArray[guild].prodnTracers[0]] += FunctGroupArray[guild].processProps[cohort].growth;
-					bm->atEcologyModule->diagFlux[FunctGroupArray[guild].GrazingTracers[0]] += FunctGroupArray[guild].processProps[cohort].grazing;
+					bm->atEcologyModule->diagFlux[FunctGroupArray[guild].prodnTracers[0]]
+					                              += FunctGroupArray[guild].processProps[cohort].growth;
+					bm->atEcologyModule->diagFlux[FunctGroupArray[guild].GrazingTracers[0]]
+					                              += FunctGroupArray[guild].processProps[cohort].grazing;
 
 					/* Add the EwE linkage flux if present */
 					bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[0]] +=

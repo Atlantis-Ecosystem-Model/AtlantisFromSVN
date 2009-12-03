@@ -1080,7 +1080,7 @@ FILE * initMortEstFile(MSEBoxModel *bm)
         quit("initMortFile: Can't open %s\n",fname);
 
     /** Column definitions **/
-    fprintf(fid,"Time ");
+    fprintf(fid,"Time");
 
     /* Active group names for M and F */
     for (sp=0; sp<totnum; sp++) {

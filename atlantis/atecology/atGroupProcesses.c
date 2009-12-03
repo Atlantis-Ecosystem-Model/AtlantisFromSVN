@@ -624,12 +624,14 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 				}
 
 
-				BB_scale = calculateBBScale(bm, llogfp, guild);
+
 
 				// Temp in to test other change.
-//				if(guild == CEPguild_id){
-//					BB_scale = 0.0;
-//				}
+				if(guild == CEPguild_id){
+					BB_scale = 0.0;
+				}else{
+					BB_scale = calculateBBScale(bm, llogfp, guild);
+				}
 
 //				Prey_Avail(bm, llogfp, guild,
 //					FunctGroupArray[guild].speciesParams[KDEP_id],
@@ -644,7 +646,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 				//															 PREYinfo, &FunctGroupArray[guild].invertProps->availBB);
 
 				// Get rid of the special case - will change output but differences should be small. - they are quite large
-				//if(guild == PWNguild_id){
+				if(guild == PWNguild_id){
 
 					/* The prey availability value has already been scaled by sDLscale in atecology.
 					 * Multiplying here actually results in a cancelling of the value when used in the calculations
@@ -660,7 +662,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 					PB_scale = p_PBben;
 					//BB_scale = FunctGroupArray[guild].invertProps->availBB * p_BBben;
 					//BB_scale = avail_BB * p_BBben;
-				//}
+				}
 				break;
 		}
 
@@ -684,6 +686,10 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 			mat_pcnt, PREYinfo, GRAZEinfo);
 
 	    Partition_grazed_fish(bm, guild, cohort, FunctGroupArray[guild].processProps[cohort].sn, avail_fishfood, GRAZEinfo[availfish_id][wc_id], VERTinfo, llogfp);
+
+
+		//fprintf(llogfp, "After eat - FunctGroupArray[%d].processProps[%d].GrazeLive = %.20e\n", guild, cohort, FunctGroupArray[guild].processProps[cohort].GrazeLive);
+
 
 	    /**
 	     * Add up the grazeLive values in the eat order.
@@ -718,14 +724,25 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
             }
 		}
 
+	   // if (addGrazeInfo == TRUE) {
+			//fprintf(llogfp, "before Invert_Activities - FunctGroupArray[%d].processProps[%d].GrazeLive = %.20e\n", guild, cohort, FunctGroupArray[guild].processProps[cohort].GrazeLive);
+		//}
+
 	    /*
 	     *  Should this be added?
 	     *	When calculating the living prey carrion is added
 	     *	But when updating grazeLive carrion not added in eat - but its added below?
 	     *
 	     * */
-        if(FunctGroupArray[guild].diagTol == 2 && it_count == 1 && processType == SED)
+        if(FunctGroupArray[guild].diagTol == 2 && it_count == 1 && processType == SED){
+        	//fprintf(llogfp, "before adding DC Sed - FunctGroupArray[%d].processProps[%d].GrazeLive = %.20e, GRAZEinfo[DCguild_id][sed_id] = %.20e\n", guild, cohort, FunctGroupArray[guild].processProps[cohort].GrazeLive, GRAZEinfo[DCguild_id][sed_id]);
+
 			FunctGroupArray[guild].processProps[cohort].GrazeLive += GRAZEinfo[DCguild_id][sed_id];
+
+			//fprintf(llogfp, "ater adding DC Sed - FunctGroupArray[%d].processProps[%d].GrazeLive = %.20e, GRAZEinfo[DCguild_id][sed_id] = %.20e\n", guild, cohort, FunctGroupArray[guild].processProps[cohort].GrazeLive, GRAZEinfo[DCguild_id][sed_id]);
+
+        }
+
 
 		Invert_Activities(bm, llogfp, guild, cohort, initialBiomass, FunctGroupArray[guild].speciesParams[E1_id],
 						FunctGroupArray[guild].speciesParams[E3_id], FunctGroupArray[guild].speciesParams[E4_id],

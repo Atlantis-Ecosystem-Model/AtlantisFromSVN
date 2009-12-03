@@ -1534,6 +1534,7 @@ void readDietInformationValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	readSpeciesParamValues(bm, attributeGroup, E3_id);
 	readSpeciesParamValues(bm, attributeGroup, E4_id);
 	readSpeciesParamValues(bm, attributeGroup, flagq10eff_id);
+	readSpeciesParamValues(bm, attributeGroup, q10_id);
 
 	/* In case need temperature dependent efficiencies store original values */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {

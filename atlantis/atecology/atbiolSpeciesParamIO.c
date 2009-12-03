@@ -332,6 +332,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 		/* All functional groups */
 		case flag_id: /* No check to see if the group is active  - all others check this.*/
 		case k_trans_id:
+		case q10_id:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 				if (strlen(FunctGroupArray[guild].name) > 0)
 					FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
@@ -353,7 +354,6 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 		case flagrecpeak_id:
 		case flaglocalrecruit_id:
 		case flagq10eff_id:
-		case q10_id:
 		case recover_start_id:
 		case Recruit_Period_id:
 		case habitat_dependent_id:

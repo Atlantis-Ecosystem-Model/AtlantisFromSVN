@@ -606,11 +606,11 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Set up the diet matrix */
     for(pred = 0; pred  < bm->K_num_tot_sp; pred++){
-    	if(FunctGroupArray[sp].isVertebrate == FALSE){
+    	if(FunctGroupArray[pred].isVertebrate == FALSE){
     		for(prey=0; prey<bm->K_num_tot_sp; prey++){
 				/* Don't do anything with the detritus values */
-				if(FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS){
-					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
+				if(FunctGroupArray[pred].groupType == AGE_STRUCTURED_BIOMASS){
+					for(cohort = 0; cohort < FunctGroupArray[pred].numCohorts; cohort++){
 						if(FunctGroupArray[prey].isDetritus == FALSE){
 						   FunctGroupArray[pred].pSPEat[cohort][prey][sed_id] = FunctGroupArray[pred].pSPEat[cohort][prey][wc_id];
 						}
@@ -1486,7 +1486,7 @@ void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
 		sprintf(Varname[id+2*numwcvar], "%s %s", epinamelist[ij].name, "in epi");
 
 		if(verbose > 1)
-			fprintf(llogfp, "Found %s\n", Varname[id+2*numwcvar]);
+			fprintf(llogfp, "Found %s, %d\n", Varname[id+2*numwcvar], id);
 
 		Fluxflag[id+2*numwcvar] = epinamelist[ij].Flux;
 		Tolflag[id+2*numwcvar] = epinamelist[ij].Tol;
@@ -1912,7 +1912,8 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 //							fprintf(llogfp, "(Migration[sp][k][n][SN_id] = %e\n", Migration[sp][k][n][SN_id]);
 //							fprintf(llogfp, "Migration[sp][k][n][RN_id] = %e\n", Migration[sp][k][n][RN_id]);
 
-							bm->calcNstart[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * (Migration[sp][k][n][DEN_id] * (Migration[sp][k][n][SN_id] + Migration[sp][k][n][RN_id]));
+						//	bm->calcNstart[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * (Migration[sp][k][n][DEN_id] * (Migration[sp][k][n][SN_id] + Migration[sp][k][n][RN_id]));
+							bm->calcNstart[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * Migration[sp][k][n][DEN_id];
 						}
 
 						if(Migration[spmig][k][n][DEN_id] > bm->min_dens){

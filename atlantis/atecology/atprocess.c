@@ -257,7 +257,7 @@ void getPreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuildID, int cohort
 		EATINGinfo[preyGuildID][habitat] = prey_eat;
 
 		//fprintf(llogfp, "prey = %d, prey_eat = %.20e, spPREYinfo[preyGuildID][habitat] = %.20e,prey_active = %e, prey_avail = %e\n", preyGuildID, prey_eat, spPREYinfo[preyGuildID][habitat], prey_active, prey_avail);
-		//printf("prey = %d, prey_eat = %.20e, spPREYinfo[preyGuildID][habitat] = %.20e,prey_active = %e, prey_avail = %e\n", preyGuildID, prey_eat, spPREYinfo[preyGuildID][habitat], prey_active, prey_avail);
+		//fprintf(llogfp, "prey = %d, prey_eat = %.20e, spPREYinfo[preyGuildID][habitat] = %.20e,prey_active = %e, prey_avail = %e\n", preyGuildID, prey_eat, spPREYinfo[preyGuildID][habitat], prey_active, prey_avail);
 
 
 		/**/
@@ -370,6 +370,10 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
         }
     }
 
+//    if(sp_id == CEPguild_id){
+//    	fprintf(llogfp, "before adding availfish_id and availcatch_id - living_prey = %e\n", living_prey);
+//    }
+
     /*
 	 * Now do availcatch_id and availfish_id.
 	 */
@@ -378,16 +382,19 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 	 living_prey_sq += EATINGinfo[availfish_id][wc_id] * EATINGinfo[availfish_id][wc_id];
 
 	// fprintf(llogfp, "living_prey = %.20e\n", living_prey);
-
+//
+//	 if(sp_id == CEPguild_id){
+//		fprintf(llogfp, "before adding availfish_id and availcatch_id - living_prey = %e\n", living_prey);
+//	 }
 	 EATINGinfo[availcatch_id][wc_id] = spPREYinfo[availcatch_id][wc_id];
 	 living_prey += EATINGinfo[availcatch_id][wc_id];
 	 living_prey_sq += EATINGinfo[availcatch_id][wc_id]  * EATINGinfo[availcatch_id][wc_id];
 
-   /* printf("living_prey = %.14e\n", living_prey);
-    printf("plant_prey = %.14e\n", plant_prey);
-    printf("labdet = %.14e\n", labdet);
-    printf("refdet = %.14e\n", refdet);
-    printf("tot_prey = %.14e\n", tot_prey);*/
+//    printf("living_prey = %.14e\n", living_prey);
+//    printf("plant_prey = %.14e\n", plant_prey);
+//    printf("labdet = %.14e\n", labdet);
+//    printf("refdet = %.14e\n", refdet);
+//    printf("tot_prey = %.14e\n", tot_prey);
 
 	tot_prey = living_prey + plant_prey + labdet + refdet + small_num;
 	tot_prey_sq = living_prey_sq + (plant_prey * plant_prey)
@@ -597,7 +604,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 		}
     }
 
-
     /* Now deal with the available catch and fish values - don't need to worry about correcting the units here */
     graze_live += spGRAZEinfo[availfish_id][wc_id];
     graze_live += spGRAZEinfo[availcatch_id][wc_id];
@@ -619,6 +625,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
     }
 
     FunctGroupArray[sp_id].processProps[cohort].GrazeLive = graze_live;
+   // if(sp_id == CEPguild_id){
     if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
         fprintf(llogfp, "Eat outcomes: sp_id = %d, tot_prey = %.20e, living_prey = %.20e, plant_prey = %.20e, labdet = %.20e, refdet = %.20e, spGRAZEinfo[availfish_id][wc_id] = %.20e, spGRAZEinfo[availcatch_id][wc_id] = %.20e, GrazeLive = %.20e, CLEAR = %.20e\n",
         		displayGuild, tot_prey, living_prey, plant_prey, labdet, refdet, spGRAZEinfo[availfish_id][wc_id], spGRAZEinfo[availcatch_id][wc_id], FunctGroupArray[sp_id].processProps[cohort].GrazeLive, FunctGroupArray[sp_id].processProps[cohort].CLEAR);
@@ -681,6 +688,8 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPT
 		+ spGRAZEinfo[bm->atEcologyModule->RefDetIndex][sed_id] * sedbact_DR / (DRsed + small_num)) * BB_scale;
 
 
+	//fprintf(llogfp, "Invert_Activities - FunctGroupArray[%d].processProps[%d].GrazeLive = %.20e, SPgrazePB = %.20e, SPgrazeBB = %.20e\n", guild, cohort, FunctGroupArray[guild].processProps[cohort].GrazeLive, SPgrazePB, SPgrazeBB);
+
 	FunctGroupArray[guild].processProps[cohort].GrazeLive += SPgrazePB + SPgrazeBB;
 
 	/* Do mortality */
@@ -714,8 +723,9 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPT
         }
     }
 
-	FunctGroupArray[guild].processProps[cohort].grazing = FunctGroupArray[guild].processProps[cohort].GrazeLive + SPgrazeDR + SPgrazeDL;
-	FunctGroupArray[guild].processProps[cohort].growth = E_SP * FunctGroupArray[guild].processProps[cohort].GrazeLive + EDR_SP * SPgrazeDR
+    FunctGroupArray[guild].processProps[cohort].grazing = FunctGroupArray[guild].processProps[cohort].GrazeLive + SPgrazeDR + SPgrazeDL;
+	FunctGroupArray[guild].processProps[cohort].growth =
+		E_SP * FunctGroupArray[guild].processProps[cohort].GrazeLive + EDR_SP * SPgrazeDR
 		+ EDL_SP * SPgrazeDL;
 
 	/**
