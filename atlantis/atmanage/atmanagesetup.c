@@ -1783,11 +1783,14 @@ int initModelFCParameter ( MSEBoxModel *bm, FILE *llogfp )
 void freeFishery ( MSEBoxModel *bm )
 {
 
+	/* Free the management structure */
+	freeManageStruct(bm);
+
     if ( !bm->flag_fisheries_on ){
         /* If not using fishing don't bother with any of these arrays */
+    	d_free2d(bm->TripCatch);
         return;
     }
-    freeManageStruct(bm);
 
     printf ( "Freeing fishery specific arrays\n" );
 
@@ -1807,7 +1810,7 @@ void freeFishery ( MSEBoxModel *bm )
     free1d ( prev_mult );
     free1d ( scale_effort );
     free2d ( SEASONAL );
-    d_free2d(bm->TripCatch);
+
     free2d ( FC_case );
 
     /** Free the fisheries time series memory */

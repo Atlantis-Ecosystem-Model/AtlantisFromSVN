@@ -99,7 +99,7 @@ void readEffortPenaltyXMLData(MSEBoxModel *bm, xmlNodePtr parent) {
 	/* Read in the data for each functional group.*/
 	for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
 
-		readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeNode, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values,  bm->nbox);
+		readAtlantisXMLArrayChecked(ATLANTIS_FISHERY_ATTRIBUTE, attributeNode, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values,  bm->nbox);
 
 		for (b = 0; b < bm->nbox; b++){
 			bm->EffortPenalty[b][fisheryIndex] = values[b];
@@ -636,7 +636,7 @@ void readTACXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	bm->TAC_crit_change = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, childGroupingNode,  no_checking, "TAC_crit_change" );
 
 	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, childGroupingNode, no_checking, "estBo", &bm->estBo, bm->K_num_tot_sp );
-	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, childGroupingNode, no_checking, "refF_level", &FrefAi, bm->K_num_tot_sp );
+	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, childGroupingNode, no_checking, "Fref", &FrefAi, bm->K_num_tot_sp );
 
 	readSpeciesParamValues(bm, groupingNode, tier_id);
 
