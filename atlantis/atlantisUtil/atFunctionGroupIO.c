@@ -152,8 +152,8 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
     int guild;
     int eatIndex= 0;
 
-    if(verbose > 1)
-    	fprintf(llogfp, "reading in the functional group input file - %s\n", fileName);
+//    if(verbose > 1)
+//    	fprintf(llogfp, "reading in the functional group input file - %s\n", fileName);
 
 
 	FunctGroupArray = (FunctionalGroupStruct *)malloc(sizeof(FunctionalGroupStruct) * (bm->K_num_tot_sp + 1));
@@ -196,8 +196,8 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 
 		if(ch != '\t' && ch != '\n' && ch != '#')
 		{
-			if(verbose > 1)
-				fprintf(llogfp, "buf = %s\n",buf);
+//			if(verbose > 1)
+//				fprintf(llogfp, "buf = %s\n",buf);
 			// Get the group code.
 			// Get the first token in the line.
 			varStr = strtok ( buf, seps );
