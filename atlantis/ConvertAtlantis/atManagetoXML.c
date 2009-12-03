@@ -339,6 +339,10 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 	createNode(fp, groupingNode, "flagchangecap", "1=effort cap on and changes through time, 0=off or remain constant", "", BOOLEAN, "0");
 	createNode(fp, groupingNode, "flagnewport", "1=new fishing ports may open, 0=only use inital ports", "", BOOLEAN, "0");
 	createNode(fp, groupingNode, "flagchangepop", "1=human population size changes, 0=remains constant", "", BOOLEAN, "0");
+
+	createNode(fp, groupingNode, "dynDAS", "Dynamic Days at Sea flag.", "", BOOLEAN, "0");
+
+
 	createNode(fp, groupingNode, "flagreinitpop", "0=virgin biomass calc day 0, 1=calc on user specified day", "", BOOLEAN, "0");
 	createNode(fp, groupingNode, "pseudo_assess", "1=use pseudo assessment not assessment library code", "", BOOLEAN, "0");
 
@@ -407,7 +411,7 @@ void ManagementEffortXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 		"^mEff_",
 		"Perscribed effort, per quarter",
 		"d-1",
-		FLOATARRAY, 4,
+		FLOATARRAY, 4, TRUE,
 		createFisheryXMLNodes,
 		FisheryLastXMLFunction);
 
@@ -433,7 +437,7 @@ void ManagementEffortXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 		"^Effort_hdistrib",
 		"Prescribed effort distributions (total effort per box per in each quarter)",
 		"",
-		FLOATARRAY, bm->nbox,
+		FLOATARRAY, bm->nbox, TRUE,
 		InitFisherySeasonalDistXML,
 		FisheriesEffortDistributionXML);
 
@@ -446,7 +450,7 @@ void ManagementEffortXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 		"^Effort_vdistrib",
 		" Vertical effort distributions (proportion of effort for the box applied in each water column layer)",
 		"",
-		FLOATARRAY, bm->wcnz,
+		FLOATARRAY, bm->wcnz, TRUE,
 		createFisheryXMLNodes,
 		FisheriesVerticalEffortDistXML);
 
@@ -459,7 +463,7 @@ void ManagementEffortXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 				"^EffortPenalty",
 				"Effort panalties applied for fishing in different locations - Chris Wilcox idea to steer people to desired locaiton when using effort caps and ITE",
 				"",
-				FLOATARRAY, bm->nbox,
+				FLOATARRAY, bm->nbox, TRUE,
 				createFisheryXMLNodes,
 				EffortPenaltyXML);
 
@@ -489,7 +493,7 @@ void PortIndexXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode)
 		"^ports_.*[A-Z]{2,}",
 		"Vectors indicating which ports each fishery can operate from initially (other ports may be activated using the flagnewport option in the switch and flag section at the top of the file). \n1 = from the port, 0 = not active from the port. \nThe list of ports are listed at the top of the parameter file - there must be as many entries as there are ports (K_num_ports)",
 		"",
-		BOOLEANARRAY, bm->K_num_ports,
+		BOOLEANARRAY, bm->K_num_ports, TRUE,
 		createFisheryXMLNodes,
 		FisheryLastXMLFunction);
 
@@ -539,7 +543,7 @@ void TACXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 	createNode(fp, childGroupingNode, "TAC_crit_change", "Magnitude of TAC shift before actually implemented (t) - so don;t get caught up shifting it 10kg", "", FLOAT, "");
 
 	createNodeValueNextLine(fp, childGroupingNode, "estBo", "Virgin biomasses for use with pseudo assessment (typically dynamically calculated in model instead)", "", FLOAT);
-	createNodeValueNextLine(fp, childGroupingNode, "refF_level", "Fishing rate (F) that equates with BrefA (i.e.F to apply if B > Bref)", "", FLOAT);
+	createNodeValueNextLine(fp, childGroupingNode, "Fref", "Fishing rate (F) that equates with BrefA (i.e.F to apply if B > Bref)", "", FLOAT);
 
 
 	node = createHarvestGroupParamXML(bm, fp, groupingNode, tier_id, "GroupHarvestStrategyTier", "^tier", "Harvest strategy tier for RBC setting (only >0 if dynamically setting TACs). \n0 = whinging harvest strategy, 1-4 = tier 1-4, tier 5 = ecological indicator based", "", LOOKUP, "0");
@@ -563,7 +567,7 @@ void TACXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 		"^BiTAC_Reg",
 		"Bimonthly trip limts (like in the US) - if you want to use these (currently only with Dan Holland economic model) then to enter them, fill in TAC above for entire year and then enter the proportion in each bimonthly period in the vectors below.\nYou must do one set for each management region (currently allows for 3 management regions)",
 		"",
-		FLOATARRAY, 6,
+		FLOATARRAY, 6, TRUE,
 		InitBiMonthlyTACXML,
 		BiMonthlyXML);
 
@@ -585,7 +589,7 @@ void TACXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 		"^RegTAC_",
 		"Proportional distribution of overall TACs across management regions - this read in is currently only used by the Dan Holland model (the standard regional management model has the management zones mapped to the reproductive stocks of the individual groups and so calculates the distribution directly rather than using this read-in value",
 		"",
-		FLOATARRAY, bm->K_num_reg,
+		FLOATARRAY, bm->K_num_reg, TRUE,
 		createFishedSpeciesXMLNodes,
 		RegionalTACXML);
 
@@ -600,7 +604,7 @@ void TACXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 		"^basketTAC_",
 		"Basket quota membership (entries should be the guild id numbers (see top of file for values) for each species in the basket other than the basket_TACFxx group (i.e. in basketTAC_FPS do not put the code for FPS, only the species other than FPS in the basket with FPS). For an entry of 'no other species' (i.e. single species quota) put in a single entry with value 45 (which maps to 'Not_fished_id inside the code). Array length should be BasketSize for each species.",
 		"",
-		FLOATARRAY, -1,
+		FLOATARRAY, -1, TRUE,
 		createFishedSpeciesXMLNodes,
 		SpeciesLastXMLFunction);
 
@@ -615,7 +619,7 @@ void TACXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 		"^co_sp_[A-Z]",
 		"Identity of companions in companion TAC - for all entries must have as many entries as for max_co_sp. \nIf there are not enough (or any) companions then for all extra entries enter companion as 45 (Not_fished_id). For those WITH companions entries to the ID numbers of the companion then enter 45 to fill up the rest of the array. \nFor example if max_co_sp = 2 and the companions for FXX were FPS and FVV \nco_sp_FXX    2\n2 4",
 		"",
-		INTEGERARRAY, -1,
+		INTEGERARRAY, -1, TRUE,
 		createFishedSpeciesXMLNodes,
 		SpeciesLastXMLFunction);
 
@@ -636,7 +640,7 @@ void TACXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 			"SP_Concern",
 			"Identification of groups of concern - those groups regarded as threatened. If the stock of these groups falls too low then fisheries may be closed. A 1=threatened, 0=ignore",
 			"",
-			BOOLEANARRAY, bm->K_num_tot_sp,
+			BOOLEANARRAY, bm->K_num_tot_sp, TRUE,
 			createImpactedSpeciesXMLNodes,
 			createImpactedSpeciesParam);
 
@@ -704,7 +708,7 @@ void EffortChangedXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 		"^EffortChange_start_",
 		"Arrays to indicate when each change in fishing begins (days from run start). There must be as many entries in this array as there are number of changes in effort for that fishery.",
 		"d",
-		INTEGERARRAY, -1,
+		INTEGERARRAY, -1, TRUE,
 		createFisheryXMLNodes,
 		FisheryLastXMLFunction);
 
@@ -716,7 +720,7 @@ void EffortChangedXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 		"^EffortChange_period_",
 		"Arrays to indicate time period over which change in fishing occurs (days). There must be as many entries in this array as there are number of changes in effort for that fishery.",
 		"d",
-		INTEGERARRAY, -1,
+		INTEGERARRAY, -1, TRUE,
 		createFisheryXMLNodes,
 		FisheryLastXMLFunction);
 
@@ -728,7 +732,7 @@ void EffortChangedXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 		"^Effort_mult_",
 		"Arrays to indicate proportional change in effort (relative to base mEff entered above) for each change in effort. There must be as many entries in this array as there are number of changes in effort for that fishery.",
 		"",
-		FLOATARRAY, -1,
+		FLOATARRAY, -1, TRUE,
 		createFisheryXMLNodes,
 		FisheryLastXMLFunction);
 
@@ -740,7 +744,7 @@ void EffortChangedXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 		"^flagpulse",
 		"Arrays to indicate whether each change in fishing is a simple pulse or not.1=return to original levels of fishing on FP, 0=remain changed",
 		 "",
-		 FLOATARRAY, -1,
+		 FLOATARRAY, -1, TRUE,
 		createFisheryXMLNodes,
 		FisheriesEffortChangePulseXML);
 
@@ -774,7 +778,7 @@ void ManagementChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 		"^PortPopChange_start_",
 		"Start time of any changes in population size for each port. This must have the same number of entries as given by ports_pop",
 		"d",
-		INTEGERARRAY, -1,
+		INTEGERARRAY, -1, TRUE,
 		InitPortChangeXML,
 		PortChangeXML);
 
@@ -784,7 +788,7 @@ void ManagementChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 			"^PortPopChange_period_",
 			"Arrays to indicate time period over which change in port population occurs (days). This must have the same number of entries as given by ports_pop",
 			"d",
-			INTEGERARRAY, -1,
+			INTEGERARRAY, -1, TRUE,
 			InitPortChangeXML,			PortChangeXML);
 
 	parseFile(
@@ -793,7 +797,7 @@ void ManagementChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 			"^PortPopChange_mult_",
 			"Start time of any changes in population size for each port. This must have the same number of entries as given by ports_pop",
 			"",
-			FLOATARRAY, -1,
+			FLOATARRAY, -1, TRUE,
 			InitPortChangeXML,			PortChangeXML);
 
 }
@@ -837,7 +841,7 @@ void GearConflictXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootno
 			"^gear_conflict_",
 			"Vectors indicating which gears conflict",
 			"",
-			BOOLEANARRAY, bm->K_num_fisheries,
+			BOOLEANARRAY, bm->K_num_fisheries, TRUE,
 			createFisheryXMLNodes,
 			FisheriesgearConflictXML);
 
@@ -860,7 +864,7 @@ void SpatialManagementXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 		"^MPA",
 		"General MPA status of the cell with regard to the specific fishery (proportion of cell open to fishing). 1.0=fishing allowed, 0.0=no fishing allowed, fractions represent some fishing allowed.",
 		"",
-		FLOATARRAY, bm->nbox,
+		FLOATARRAY, bm->nbox, TRUE,
 		createFisheryXMLNodes, CellMPAProportionXML);
 	parseFile(
 		bm,	fp,
@@ -869,7 +873,7 @@ void SpatialManagementXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 		"^MPAendangered",
 		"MPA's imposed when threatened groups trigger spatial management for the fishery. 1.0=fishing allowed, 0.0=no fishing allowed, fractions represent some fishing allowed.",
 		"",
-		FLOATARRAY, bm->nbox,
+		FLOATARRAY, bm->nbox, TRUE,
 		createFisheryXMLNodes,	MPAEndangeredXML);
 
 	parseFile(
@@ -879,7 +883,7 @@ void SpatialManagementXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 		"^MPAoverfished",
 		"MPA imposed if a fished judged as overfished has TAC exceeded (like in US style management)",
 		"",
-		FLOATARRAY, bm->nbox,
+		FLOATARRAY, bm->nbox, TRUE,
 		createFishedSpeciesXMLNodes, MPAoverfishedXML);
 
 }

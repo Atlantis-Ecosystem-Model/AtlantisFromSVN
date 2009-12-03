@@ -804,7 +804,7 @@ void createFishedGroupsChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNo
 		"ChangeStart", parameterName,
 		commentStr,
 		"d",
-		INTEGERARRAY, -1,
+		INTEGERARRAY, -1, TRUE,
 		createImpactedSpeciesXMLNodes,SpeciesLastXMLFunction);
 
 	sprintf(parameterName, "^%s_period", paramName);
@@ -815,7 +815,7 @@ void createFishedGroupsChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNo
 		"ChangePeriod", parameterName,
 		commentStr,
 		"d",
-		INTEGERARRAY, -1,
+		INTEGERARRAY, -1, TRUE,
 		createImpactedSpeciesXMLNodes,SpeciesLastXMLFunction);
 
 	sprintf(parameterName, "^%s_mult", paramName);
@@ -825,7 +825,7 @@ void createFishedGroupsChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNo
 		"ChangeMult", parameterName,
 		commentStr,
 		"",
-		FLOATARRAY, -1,
+		FLOATARRAY, -1, TRUE,
 		createImpactedSpeciesXMLNodes,SpeciesLastXMLFunction);
 
 }
@@ -844,7 +844,7 @@ void createFisheryChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr
 		"ChangeStart", parameterName,
 		commentStr,
 		"d",
-		INTEGERARRAY, -1,
+		INTEGERARRAY, -1, TRUE,
 		createFisheryXMLNodes,FisheryLastXMLFunction);
 
 	sprintf(parameterName, "^%s_period", paramName);
@@ -854,7 +854,7 @@ void createFisheryChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr
 		"ChangePeriod", parameterName,
 		commentStr,
 		"d",
-		INTEGERARRAY, -1,
+		INTEGERARRAY, -1, TRUE,
 		createFisheryXMLNodes,FisheryLastXMLFunction);
 
 	sprintf(parameterName, "^%s_mult", paramName);
@@ -864,7 +864,7 @@ void createFisheryChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr
 		"ChangeMult", parameterName,
 		commentStr,
 		"",
-		FLOATARRAY, -1,
+		FLOATARRAY, -1, TRUE,
 		createFisheryXMLNodes,FisheryLastXMLFunction);
 
 }
@@ -1014,7 +1014,7 @@ void FisheryScenarioFlags(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 				bm,	fp,	groupingNode,
 				"FisheryTargetSpecies",	"^target_",
 				" Identify chief target species for each fishery - when determining effort allocation, the expected CPUE of these species is used to select (or weight) potential fishing sites",
-				"", BOOLEANARRAY, bm->K_num_tot_sp,
+				"", BOOLEANARRAY, bm->K_num_tot_sp, TRUE,
 				createFisheryXMLNodes, TargetSpeciesXML);
 
 
@@ -1022,7 +1022,7 @@ void FisheryScenarioFlags(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 			bm, fp, groupingNode,
 			"CatchAgeDistributions", "^CatchTS_agedistrib",
 			"Catch by age distribution for conditioning time series of catch (if used)",
-			"", FLOATARRAY, bm->K_num_cohorts,
+			"", FLOATARRAY, bm->K_num_cohorts, TRUE,
 			InitAgeStructuredSpeciesXML, AgeCatchDistributionXML);
 
 
@@ -1060,7 +1060,7 @@ void FisheryHabitat(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnod
 					"^habitat_",
 					"Vectors indicating which habitats each fishery can operate in. \n1 = in the habitat, 0 = excluded from the habitat. \nThe list of habitats are BFS, BFF, BFD, MA, SG, MB, reef, flat, soft, canyon",
 					"",
-					BOOLEAN, bm->K_num_cover_types,
+					BOOLEAN, bm->K_num_cover_types, TRUE,
 					createFisheryXMLNodes,	FisheryLastXMLFunction);
 
 
@@ -1077,7 +1077,7 @@ void FisheryHabitat(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnod
 			"^k_cover",
 			"",
 			"",
-			FLOATARRAY, bm->nbox,
+			FLOATARRAY, bm->nbox, TRUE,
 			createFisheryXMLNodes,
 			FisheriesKCoverXML);
 }
@@ -1134,7 +1134,7 @@ void FishingSelectivityXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr 
 		"^sel_.*[dv]$",
 		"Constant selectivity per cohort or stage for each group (for the invertebrates it is identical to the entries above for constant selectivity regardless of size. \nThe following vectors are the selectivities per maturity level for each species for each fishery it is captured in.",
 		"",
-		FLOATARRAY, bm->K_num_fisheries,
+		FLOATARRAY, bm->K_num_fisheries, TRUE,
 		InitAgeStructuredSpeciesXML,
 		GroupCatchSelectivityXMLFunction);
 
@@ -1192,7 +1192,7 @@ void FishingDiscardingXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 			"^DiscardTS_agedistrib",
 			"Discard by age distribution for conditioning time series of discard (if used). \nNote that for CEP and PWN only the first 2 entries are effective.",
 			"",
-			FLOATARRAY, bm->K_num_cohorts,
+			FLOATARRAY, bm->K_num_cohorts, TRUE,
 			InitAgeStructuredSpeciesXML,
 			AgeDiscardDistributionXML);
 
@@ -1205,7 +1205,7 @@ void FishingDiscardingXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 				"^FCcocatch",
 				"Proportional discarding of biomass of a species based on catch of another species (e.g. ratio of kg of FPS discarded for each kg of PWN landed",
 				"",
-				FLOATARRAY, bm->K_num_tot_sp,
+				FLOATARRAY, bm->K_num_tot_sp, TRUE,
 				createImpactedSpeciesXMLNodes,
 				ProportionalBiomassDiscardingXML);
 
@@ -1225,7 +1225,7 @@ void FishingDiscardingXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 			"^FFCDR_.*chrt",
 			"Constant discards per cohort per group. Note that for CEP only the first 2 entries are effective.",
 			"",
-			FLOATARRAY, bm->K_num_cohorts,
+			FLOATARRAY, bm->K_num_cohorts, TRUE,
 			InitAgeStructuredSpeciesXML,
 			AgeGroupConstantDiscardsXML);
 
@@ -1237,7 +1237,7 @@ void FishingDiscardingXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 		"^FFCDR_.*chrtB",
 		"Constant discards per cohort per group. Note that this is entry 1 for the purposes of FC_case above (for the vertebrates only)",
 		"",
-		FLOATARRAY, bm->K_num_cohorts,
+		FLOATARRAY, bm->K_num_cohorts, TRUE,
 		InitVertSpeciesZeroValuesXML,
 		AgeGroupConstantDiscardsXML);
 
@@ -1348,7 +1348,7 @@ void FisheryChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 		"Start", "^SELchange_start_",
 		"Arrays to indicate when each change in selectivity begins (days from run start). \nThere must be as many entries in this array as there are number of changes in selectivity for that fishery",
 		"",
-		INTEGERARRAY, -1,
+		INTEGERARRAY, -1, TRUE,
 		createFisheryXMLNodes,FisheryLastXMLFunction);
 
 
@@ -1357,7 +1357,7 @@ void FisheryChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 		"NewCurve", "^SELchange_curve_",
 		"Arrays to indicate new form of the selectivity for that group. select curve: \n0=const, \n1=logistic, \n2=norm, \n3=lognorm, \n4=gamma. \nThere must be as many entries in this array as there are number of changes in selectivity for that group.",
 		"",
-		LOOKUPARRAY, -1,
+		LOOKUPARRAY, -1, TRUE,
 		createFisheryXMLNodes, FisheryLastXMLFunction);
 
 	lookupNode = createAtlantisLookupXMLNode(node);
@@ -1373,7 +1373,7 @@ void FisheryChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 		"ConstantValueAddition", "^SELchange_addlsm_",
 		"Arrays to indicate change in lsm of selectivity curve for each change in selectivity for the fishery. If a constant selectivity is being used than this parameter indicates the change in this constant value. There must be as many entries in this array as there are number of changes in selectivity for that group.",
 		"",
-		FLOAT, -1,
+		FLOAT, -1, TRUE,
 		createFisheryXMLNodes, FisheryLastXMLFunction);
 
 	parseFile(
@@ -1381,7 +1381,7 @@ void FisheryChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 		"SigmaValueAddition", "^SELchange_addsigma_",
 		"Arrays to indicate change in sigma of selectivity curve for each change in selectivity for the fishery. There must be as many entries in this array as there are number of changes in selectivity for that group.",
 		"",
-		FLOAT, -1,
+		FLOAT, -1, TRUE,
 		createFisheryXMLNodes, FisheryLastXMLFunction);
 
 	/* */
@@ -1406,7 +1406,7 @@ void FisheryChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 		"Start", "^DISCRDchange_start_",
 		"Arrays to indicate when each change in discarding begins (days from run start). \nThere must be as many entries in this array as the MAXIMUM number of changes in discarding across all groups (e.g. if the highest number of changes in a single fishery by a single group is 6 then there must be 6 entries etc).",
 		"d",
-		INTEGERARRAY, -1,
+		INTEGERARRAY, -1, TRUE,
 		createFishedSpeciesXMLNodes,SpeciesLastXMLFunction);
 
 
@@ -1415,7 +1415,7 @@ void FisheryChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 		"ChangeThreshMult", "^DISCRDchange_threshmult_",
 		"Arrays to indicate new minimum legal size limit for fishery. \nIts a multiplication factor relative to the original minimum size. There must be as many entries in this array as the MAXIMUM number of changes in discarding for any group.",
 		"d",
-		FLOATARRAY, -1,
+		FLOATARRAY, -1, TRUE,
 		createFishedSpeciesXMLNodes,SpeciesLastXMLFunction);
 
 	parseFile(
@@ -1423,7 +1423,7 @@ void FisheryChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 		"RetainMult", "^DISCRDchange_retainmult_",
 		"Arrays to indicate new proportion of undersize fish retained. \nIts a multiplication factor relative to the original proportion retained. There must be as many entries in this array as the MAXIMUM number of changes in discarding for any group.",
 		"",
-		FLOATARRAY, -1,
+		FLOATARRAY, -1, TRUE,
 		createFishedSpeciesXMLNodes,SpeciesLastXMLFunction);
 
 
@@ -1432,7 +1432,7 @@ void FisheryChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 		"DiscardMult", "^DISCRDchange_discardmult_",
 		"Arrays to indicate new level of discarding for that group. \nThere must be as many entries in this array as the MAXIMUM number of changes in discarding for any group. It a a multiplcation factor relative to the original level of discarding (if using constant rates) or wastes (guts/skin) disposed of (if using size based discarding).",
 		"",
-		FLOATARRAY, -1,
+		FLOATARRAY, -1, TRUE,
 		createFishedSpeciesXMLNodes,SpeciesLastXMLFunction);
 
 

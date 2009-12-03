@@ -302,7 +302,7 @@ void VertParamsXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 		"SampleSize",
 		"samplesize",
 		"Sample sizes for catch sub-samplings",	"",
-		INTEGER, bm->K_num_tot_sp,
+		INTEGER, bm->K_num_tot_sp, TRUE,
 		InitVertSpeciesZeroValuesXML,
 		createVertebrateSpeciesParam);
 	parseFile(
@@ -310,7 +310,7 @@ void VertParamsXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 		"Allometic_Coefficient",
 		"li_a",
 		"Coefficient of allometic length-weight relation",	"",
-		FLOAT, bm->K_num_tot_sp,
+		FLOAT, bm->K_num_tot_sp, TRUE,
 		InitVertSpeciesZeroValuesXML,
 		createVertebrateSpeciesParam);
 	parseFile(
@@ -318,7 +318,7 @@ void VertParamsXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 		"Allometic_Exponent",
 		"li_b",
 		"Exponent in allometic length-weight relation",	"",
-		FLOAT, bm->K_num_tot_sp,
+		FLOAT, bm->K_num_tot_sp, TRUE,
 		InitVertSpeciesZeroValuesXML,
 		createVertebrateSpeciesParam);
 
@@ -327,7 +327,7 @@ void VertParamsXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 		"Allometic_Bin_Size",
 		"li_bin",
 		"Size (cm) of the size (length) bins",	"cm",
-		FLOAT, bm->K_num_tot_sp,
+		FLOAT, bm->K_num_tot_sp, TRUE,
 		InitVertSpeciesZeroValuesXML,
 		createVertebrateSpeciesParam);
 
@@ -336,7 +336,7 @@ void VertParamsXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 		"Allometic_Bin_Start",
 		"li_start",
 		"Size (cm) of smallest size bin",	"cm",
-		FLOAT, bm->K_num_tot_sp,
+		FLOAT, bm->K_num_tot_sp, TRUE,
 		InitVertSpeciesZeroValuesXML,
 		createVertebrateSpeciesParam);
 
@@ -345,7 +345,7 @@ void VertParamsXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 		"Max_Length",
 		"li_max",
 		"Maximum length of each harvested group (cm) - vertebrates and invertebrates",	"cm",
-		FLOAT, 1,
+		FLOAT, 1, TRUE,
 		createImpactedSpeciesXMLNodes,
 		createImpactedSpeciesParam);
 }
@@ -365,7 +365,7 @@ void assessFishingSelectivityXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNo
 			"q_lsm",
 			"Length half the population is selected",
 			"",
-			FLOAT, 1,
+			FLOAT, 1, TRUE,
 			createFisheryXMLNodes,
 			createFisheriesParam);
 
@@ -377,7 +377,7 @@ void assessFishingSelectivityXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNo
 			"q_sigma",
 			"Spread of the selectivity curve",
 			"",
-			FLOAT, 1,
+			FLOAT, 1, TRUE,
 			createFisheryXMLNodes,
 			createFisheriesParam);
 
@@ -389,7 +389,7 @@ void assessFishingSelectivityXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNo
 			"selcurve",
 			"flag for selectivity curve",
 			"",
-			FLOAT, 1,
+			FLOAT, 1, TRUE,
 			createFisheryXMLNodes,
 			createFisheriesParam);
 
@@ -436,7 +436,7 @@ void detritusXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) 
 		"R_max",
 		"R_max",
 		"PBR (Potential Biological Removals) parameter for each vertebrate and cephalopods",	"",
-		FLOAT, bm->K_num_tot_sp,
+		FLOAT, bm->K_num_tot_sp, TRUE,
 		InitSpeciesZeroValuesXML,
 		createVertCEPSpeciesParam);
 
@@ -445,7 +445,7 @@ void detritusXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) 
 		"avg_inv_size",
 		"avg_inv_size",
 		"Average invertebrate length (mm). Zero values for vertebrates.",	"mm",
-		FLOAT, bm->K_num_tot_sp,
+		FLOAT, bm->K_num_tot_sp, TRUE,
 		InitSpeciesZeroValuesXML,
 		createVertebrateSpeciesParam);
 }
@@ -470,7 +470,7 @@ void assessmentParamsXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 		"flag_assess",
 		"Assessment parameter set-up for fished group",
 		"",
-		LOOKUPARRAY, bm->K_num_tot_sp,
+		LOOKUPARRAY, bm->K_num_tot_sp, TRUE,
 		createFishedSpeciesXMLNodes,
 		createFishedSpeciesParam);
 
@@ -490,7 +490,7 @@ void assessmentParamsXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 		"assess_bootstrap",
 		"assess_bootstrap",
 		"",	"",
-		INTEGER, bm->K_num_tot_sp,
+		INTEGER, bm->K_num_tot_sp, TRUE,
 		createFishedSpeciesXMLNodes,
 		createFishedSpeciesParam);
 	parseFile(
@@ -498,7 +498,7 @@ void assessmentParamsXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 		"assess_nat_mort",
 		"assess_nat_mort",
 		"",	"",
-		FLOAT, bm->K_num_tot_sp,
+		FLOAT, bm->K_num_tot_sp, TRUE,
 		createFishedSpeciesXMLNodes,
 		createFishedSpeciesParam);
 	parseFile(
@@ -506,7 +506,7 @@ void assessmentParamsXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 		"flag_prod_model",
 		"flag_prod_model",
 		"",	"",
-		INTEGER, bm->K_num_tot_sp,
+		INTEGER, bm->K_num_tot_sp, TRUE,
 		createFishedSpeciesXMLNodes,
 		createFishedSpeciesParam);
 
@@ -515,7 +515,7 @@ void assessmentParamsXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 		"top_pcnt",
 		"top_pcnt",
 		"",	"",
-		INTEGER, bm->K_num_tot_sp,
+		INTEGER, bm->K_num_tot_sp, TRUE,
 		createFishedSpeciesXMLNodes,
 		createFishedSpeciesParam);
 	parseFile(
@@ -523,7 +523,7 @@ void assessmentParamsXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 		"bot_pcnt",
 		"bot_pcnt",
 		"",	"",
-		INTEGER, bm->K_num_tot_sp,
+		INTEGER, bm->K_num_tot_sp, TRUE,
 		createFishedSpeciesXMLNodes,
 		createFishedSpeciesParam);
 }

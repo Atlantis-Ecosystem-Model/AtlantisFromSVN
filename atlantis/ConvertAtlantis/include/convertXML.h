@@ -33,7 +33,7 @@ void addCommentNode(xmlNodePtr rootNode, char *comment, char *units);
 xmlNodePtr parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent, char *tag, char *regEx, char *comment, char *units, int type,
 		char *recommendedValue, void(*initFP)(MSEBoxModel *bm, xmlNodePtr parent), void(*fp)(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr));
 
-xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur, char *tag, char *regEx, char *comment, char *units, int type, int length, void(*initFP)(
+xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur, char *tag, char *regEx, char *comment, char *units, int type, int length, int required, void(*initFP)(
 		MSEBoxModel *bm, xmlNodePtr parent), void(*fp)(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr));
 
 void InitInvertSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent);

@@ -73,10 +73,14 @@
 #include <libxml/parser.h>
 #include <libxml/xpath.h>
 
-static regmatch_t pmatch[32];
 char *cohortStrings[] = { "juv", "adult" };
 
 extern int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int size, int entry_type);
+xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent,
+		int paramID, char *tag, char *regEx, char *comment, char *units, int type, char *recommendedValue);
+
+xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr doc, xmlNodePtr parent, int paramID, char *tag, char *regEx,
+	char *comment, char *units, int type, char *recommendedValue);
 
 /**
  *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
@@ -158,11 +162,10 @@ void InitSpeciesQ10ValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == FALSE && strlen(FunctGroupArray[guild].name) > 0) {
-			createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode,  "", "", "0");
+		if (strlen(FunctGroupArray[guild].name) > 0) {
+			createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode,  "", "", valueStr);
 		}
 	}
-
 }
 
 /**
@@ -499,367 +502,6 @@ void KTransXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valu
 	}
 }
 
-/**
- */
-xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent,
-		int paramID, char *tag, char *regEx, char *comment, char *units, int type, char *recommendedValue) {
-	char *speciesStr = NULL;
-	int buflen = 5000;
-	char ch, buf[5000], seps[] = " ,\t\n";
-	char *varStr, *valuestr;
-	char strPtr[50];
-	char tempBuf[5000];
-	xmlNodePtr newNode;
-	regex_t regBuffer;
-	int guild;
-
-	at_compileRegExpression(&regBuffer, regEx);
-	printf("Reading in %s values, paramID = %d\n", tag, paramID);
-
-	fseek(inputFP, 0L, 0);
-
-	/* Check to see if the parent node already exists
-	 * If not create the new node.
-	 * This allows for cases when we want to pre fill have values in the tree.
-	 * */
-
-	newNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag);
-	if(newNode == NULL)
-		newNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag, comment, units, "");
-
-	while (fgets(buf, buflen, inputFP) != NULL) {
-
-		strcpy(tempBuf, buf);
-		ch = tempBuf[0];
-
-		if (ch == '#') {
-			continue;
-		}
-
-		if (!isalpha(ch)) {
-			continue;
-		}
-
-		if ((ch != '#') && (ch != ' ') && (ch != '\n') && (ch != '\t')) {
-			/* it's a parameter line */
-
-			//printf("buf = %s\n", tempBuf);
-			// Get the first token in the line.
-			varStr = strtok(tempBuf, seps);
-
-			//printf("varStr  = %s\n", varStr);
-			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
-
-				/* Get the speciesName. */
-				switch (paramID) {
-				case flag_id:
-				case flagdem_id:
-				case flagplankfish_id:
-				case isbird_id:
-				case isshark_id:
-				case ismammal_id:
-				case flagbearlive_id:
-				case feed_while_spawn_id:
-				case flagtempsensitive_id:
-				case flagmother_id:
-				case flagrecruit_id:
-				case flagrecpeak_id:
-				case flaglocalrecruit_id:
-				case flagq10eff_id:
-				case q10_id:
-				case predcase_id:
-				case recover_start_id:
-				case Recruit_Period_id:
-				case flagseperate_id:
-				case Kcov_juv_id:
-				case Bcov_juv_id:
-				case Kcov_ad_id:
-				case Bcov_ad_id:
-				case KL_id:
-				case KU_id:
-				case KUP_id:
-				case KLP_id:
-				case KDEP_id:
-				case KWSR_id:
-				case KWRR_id:
-				case recover_mult_id:
-				case BHbeta_id:
-				case BHalpha_id:
-				case Rbeta_id:
-				case Ralpha_id:
-				case PP_id:
-				case hta_id:
-				case htb_id:
-				case pR_id:
-				case li_a_id:
-				case li_b_id:
-				case KA_id:
-				case KB_id:
-				case KSPA_id:
-				case FSP_id:
-				case vlb_id:
-				case E1_id:
-				case E2_id:
-				case E3_id:
-				case E4_id:
-				case FDMort_id:
-				case FDG_id:
-				case FDGDL_id:
-				case FDGDR_id:
-				case KTUR_id:
-				case KIRR_id:
-				case vl_id:
-				case ht_id:
-				case KN_id:
-				case KS_id:
-				case KF_id:
-				case KLYS_id:
-				case mD_id:
-				case mO_id:
-				case mS_id:
-				case KO2_id:
-				case KO2LIM_id:
-				case FSBDR_id:
-				case age_structured_prey_id:
-
-					speciesStr = varStr + strlen(paramStrings[paramID]);
-					break;
-
-				case low_id:
-				case max_id:
-				case sat_id:
-				case thresh_id:
-				case flux_thresh_id:
-				case flux_damp_id:
-					strcpy(strPtr, varStr);
-					(*strstr(strPtr, paramStrings[paramID])) = '\0';
-					speciesStr = strPtr;
-					break;
-
-				case KI_T15_id:
-					strcpy(strPtr, varStr);
-					speciesStr = strPtr + strlen("KI_");
-					(*strstr(speciesStr, "_")) = '\0';
-					break;
-				case habitat_dependent_id:
-					/* Note the different order of the sprintf - this is intentional. These
-					 * parameters have the format "FPS_habdepend"
-					 */
-
-					strcpy(strPtr, varStr);
-					(*strchr(strPtr, '_')) = '\0';
-					speciesStr = strPtr;
-					break;
-
-				case ddepend_move_id:
-				case Recruit_Time_id:
-				case spawn_period_id:
-				case age_mat_id:
-				case catcheater_id:
-					strcpy(strPtr, varStr);
-					(*strchr(strPtr, '_')) = '\0';
-					speciesStr = strPtr;
-					break;
-
-				case flagactive_id:
-					strcpy(strPtr, varStr);
-					speciesStr = strPtr + strlen("flag");
-					(*strstr(speciesStr, "day")) = '\0';
-					break;
-
-				case vla_T15_id:
-					strcpy(strPtr, varStr);
-					speciesStr = strPtr + strlen("vla_");
-					(*strstr(speciesStr, "_T15")) = '\0';
-					break;
-
-				case min_move_temp_id:
-				case max_move_temp_id:
-				case log_mult_id:
-				case min_spawn_temp_id:
-				case max_spawn_temp_id:
-				case AgeClassSize_id:
-					strcpy(strPtr, varStr);
-					(*strchr(strPtr, '_')) = '\0';
-					speciesStr = strPtr;
-					break;
-
-				case Speed_id:
-					speciesStr = varStr + strlen("Speed_");
-					break;
-
-				case mS_T15_id:
-					strcpy(strPtr, varStr);
-					speciesStr = strPtr + strlen("mS_");
-					(*strstr(speciesStr, "_T15")) = '\0';
-					break;
-				case num_migrate_id:
-					strcpy(strPtr, varStr);
-					speciesStr = strPtr + strlen("flag");
-
-					if (speciesStr[0] == 'j') {
-						speciesStr++;
-					}
-
-					(*strstr(speciesStr, "Migrate")) = '\0';
-					break;
-
-				default:
-					quit("createSpeciesParamXML: paramID not found = %d\n", paramID);
-
-				}
-
-				printf("varStr = %s\n", varStr);
-				/* Get the groupCode */
-				guild = getFunctionalGroupIndex(bm, speciesStr);
-				if(guild != -1){
-
-					/* Get the next token. */
-					valuestr = strtok(NULL, seps);
-					/* Set the group attribute - if the node does not already exist it will be created */
-					setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, valuestr);
-				}
-			}
-		}
-	}
-	regfree(&(regBuffer));
-	addNodeProperty(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
-	addNodeProperty(newNode, "AttributeRecommendedValue", recommendedValue);
-	return newNode;
-}
-
-/**
- */
-xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr doc, xmlNodePtr parent, int paramID, char *tag, char *regEx,
-	char *comment, char *units, int type, char *recommendedValue) {
-	char *speciesStr = NULL;
-	int buflen = 500;
-	char ch, buf[500], seps[] = " ,\t\n";
-	char *varStr, *valuestr;
-	char strPtr[50];
-	char tempBuf[500];
-	xmlNodePtr newNode;
-	regex_t regBuffer;
-	int cohort, speciesIndex;
-	char commentString[200];
-	int size = 0;
-
-	strcpy(commentString, comment);
-	strcat(commentString, ". Units = ");
-	strcat(commentString, units);
-
-	at_compileRegExpression(&regBuffer, regEx);
-
-	fseek(inputFP, 0L, 0);
-	printf("tag = %s\n", tag);
-
-	/* Does the attribute node already exist? If not create it */
-	newNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent,  tag);
-	if(newNode == NULL)
-		newNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag, comment, units, "");
-
-	while (fgets(buf, buflen, inputFP) != NULL) {
-
-		strcpy(tempBuf, buf);
-		ch = tempBuf[0];
-
-		if (ch == '#') {
-			continue;
-		}
-
-		if (!isalpha(ch)) {
-			continue;
-		}
-
-		if ((ch != '#') && (ch != ' ') && (ch != '\n') && (ch != '\t')) {
-			/* it's a parameter line */
-
-			// Get the first token in the line.
-			varStr = strtok(tempBuf, seps);
-
-			//printf("varStr  = %s\n", varStr);
-			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
-
-				printf("varStr = %s\n", varStr);
-
-				/* Assume all the values are adult unless a 'j' is found*/
-				cohort = -1;
-
-				/* Get the speciesName. */
-				switch (paramID) {
-
-				case Time_Spawn_id:
-
-					strcpy(strPtr, varStr);
-					(*strchr(strPtr, '_')) = '\0';
-					speciesStr = strPtr;
-
-					break;
-
-				case mL_T15_id:
-				case mQ_T15_id:
-
-					if (varStr[0] == 'j') {
-						cohort = juv_id;
-						varStr++;
-					}
-					speciesStr = varStr + strlen("mL_");
-
-					if (speciesStr[0] == 'j') {
-						cohort = juv_id;
-						speciesStr++;
-					}
-
-					strcpy(strPtr, speciesStr);
-					(*strstr(strPtr, "_T15")) = '\0';
-					speciesStr = strPtr;
-					break;
-
-				default:
-					quit("paramID not found = %d\n", paramID);
-
-				}
-
-				// Get the speciesIndex;
-				speciesIndex = getFunctionalGroupIndex(bm, speciesStr);
-
-				/* Now we know what type of group it is. Check to see if a cohort should have been found */
-				if (FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED) {
-					if (cohort == -1)
-						cohort = adult_id;
-
-					if(paramID == Time_Spawn_id ){
-						if(FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS)
-							size = 2;
-						else
-							size = 1;
-					}else{
-						size = 2;
-					}
-				} else {
-					cohort = juv_id;
-					size = 1;
-				}
-
-				if (speciesIndex == -1)
-					quit("ecol_readSpeciesParam - species not found '%s', original parameter = %s, tag = %s\n", speciesStr, varStr, tag);
-
-				/* Get the next token. */
-				valuestr = strtok(NULL, seps);
-
-				/* If there is more than one value in this node replace the correct value - else just set the node value */
-				if(size > 1)
-					setAtlantisXMLNodeValueReplace(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[speciesIndex].groupCode, valuestr, size, cohort);
-				else
-					setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[speciesIndex].groupCode, valuestr);
-			}
-		}
-	}
-	regfree(&(regBuffer));
-	addNodeProperty(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
-	addNodeProperty(newNode, "AttributeRecommendedValue", recommendedValue);
-	return newNode;
-}
 
 /**
  *	\brief Create the XML structure to hold the invert food avail data.
@@ -1820,69 +1462,6 @@ void pStockXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valu
 }
 
 
-xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur, char *tag, char *regEx, char *comment, char *units, int type, int length,
-		void(*initFP)(MSEBoxModel *bm, xmlNodePtr parent),
-		void(*fp)(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr)) {
-
-	char ch, buf[STRLEN], seps[] = " ,\t\n";
-	char *varStr;
-	char tempBuf[STRLEN];
-	int found = FALSE;
-	char lengthStr[100];
-
-	xmlNodePtr newnode;
-	regex_t regBuffer;
-
-	at_compileRegExpression(&regBuffer, regEx);
-	if(length > 0)
-		sprintf(lengthStr, "%d", length);
-	else
-		strcpy(lengthStr, "");
-
-	printf("Searching for %s\n", tag);
-	fseek(inputFP, 0L, 0);
-
-	if (initFP != NULL) {
-		newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, cur, tag, comment, units, "");
-		initFP(bm, newnode);
-	}else{
-		newnode = cur;
-	}
-
-	while (fgets(buf, STRLEN, inputFP) != NULL) {
-		strcpy(tempBuf, buf);
-		ch = tempBuf[0];
-
-		if (ch == '#' || !isalpha(ch))
-			continue;
-
-		if ((ch != '#') && (ch != ' ') && (ch != '\n') && (ch != '\t')) {
-			/* it's a parameter line */
-
-			//printf("buf = %s", tempBuf);
-			// Get the first token in the line.
-			varStr = strtok(tempBuf, seps);
-
-			// Get the next line.
-			fgets(buf, STRLEN, inputFP);
-			// valueStr = strtok ( NULL, seps );
-
-			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
-				fp(bm, newnode, varStr, buf);
-				found = TRUE;
-			}
-		}
-	}
-	regfree(&(regBuffer));
-
-	if (!found)
-		quit("ParseFile %s not found. Regex = %s\n", tag, regEx);
-
-	setNodeProperty(newnode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
-	setNodeProperty(newnode, "ArrayLength", lengthStr);
-
-	return newnode;
-}
 
 void PopulationLimitationXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
 
@@ -1949,63 +1528,6 @@ void TimeSpawnFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valu
 
 	speciesIndex = getFunctionalGroupIndex(bm, speciesStr);
 	setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode,  valueStr);
-}
-
-xmlNodePtr parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent, char *tag, char *regEx, char *comment, char *units, int type, char *recommendedValue,
-		void(*initFP)(MSEBoxModel *bm, xmlNodePtr parent),
-		void(*fp)(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr)) {
-
-	int buflen = 500;
-	char ch, buf[500], seps[] = " ,\t\n";
-	char *varStr, *valueStr;
-	char tempBuf[500];
-	int found = FALSE;
-
-	xmlNodePtr newnode;
-	regex_t regBuffer;
-
-	at_compileRegExpression(&regBuffer, regEx);
-
-	if (initFP != NULL) {
-		/* Create the new node */
-		newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag, comment, units, "");
-		initFP(bm, newnode);
-	}
-	else{
-		newnode = parent;
-	}
-
-	fseek(inputFP, 0L, 0);
-
-	while (fgets(buf, buflen, inputFP) != NULL) {
-		strcpy(tempBuf, buf);
-		ch = tempBuf[0];
-
-		if (ch == '#' || !isalpha(ch))
-			continue;
-
-		if ((ch != '#') && (ch != ' ') && (ch != '\n') && (ch != '\t')) {
-			/* it's a parameter line */
-
-			//printf("buf = %s\n", tempBuf);
-			// Get the first token in the line.
-			varStr = strtok(tempBuf, seps);
-			valueStr = strtok(NULL, seps);
-
-			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
-				fp(bm, newnode, varStr, valueStr);
-				found = TRUE;
-			}
-		}
-	}
-	if (found == FALSE)
-		quit("Could not find any lines to match tag %s, regEx = %s\n", tag, regEx);
-
-	regfree(&(regBuffer));
-	setNodeProperty(newnode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
-	setNodeProperty(newnode, "AttributeRecommendedValue", recommendedValue);
-
-	return newnode;
 }
 
 
@@ -2271,10 +1793,10 @@ void createMovementXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr root
 
 	createNode(fp, groupingNode, "roc_wgt", "Wgt factor for density dependent fish move", "", FLOAT, "10000.0");
 	createNode(fp, groupingNode, "k_roc_food", "Percent of body mass needed as food before disperse (ddepend move on)", "", FLOAT, "0.5");
-	parseFile(bm, fp, groupingNode, "VerticalDistribution", "^VERTday|^VERTnight", "Vertical Distribution", "", FLOATARRAY, bm->wcnz,
+	parseFile(bm, fp, groupingNode, "VerticalDistribution", "^VERTday|^VERTnight", "Vertical Distribution", "", FLOATARRAY, bm->wcnz, TRUE,
 			InitVertDistributionXML, VERTXMLFunction);
 
-	parseFile(bm, fp, groupingNode, "SeasonalDistribution", "^F.*_S[1234]$|^F.*_S[1234]juv$", "Seasonal distribution", "", FLOATARRAY, bm->nbox,
+	parseFile(bm, fp, groupingNode, "SeasonalDistribution", "^F.*_S[1234]$|^F.*_S[1234]juv$", "Seasonal distribution", "", FLOATARRAY, bm->nbox, TRUE,
 			InitVertSeasonalDistXML, VertSeasonalDistXMLFunction);
 
 	createSpeciesParamXML(bm, fp, groupingNode, Speed_id, "FLAG_SPEED", "^Speed_", "Swimming speed", "m.hr-1", FLOAT, "12500");
@@ -2326,12 +1848,12 @@ void createMortalityXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr gro
 	createSpeciesCohortParamXML(bm, fp, doc, childGoupingNode, mQ_T15_id, "FLAG_MQ_T15", "^mQ_|^jmQ_", "Quadratic mortality rate", "d-1", FLOAT, "0.0 - 0.2");
 
 	parseFile(bm, fp, childGoupingNode, "ImplicitSeabirdMortalityRate", "^mS_SB",
-			"Static seabird induced mortality of each fish group, per quarter, d-1", "", FLOATARRAY, 4,
+			"Static seabird induced mortality of each fish group, per quarter, d-1", "", FLOATARRAY, 4, TRUE,
 			InitImplicitMortalityRateXML,
 			ImplicitMortalityRateXMLFunction);
 
 	parseFile(bm, fp, childGoupingNode, "ImplicitFishMortalityRate", "^mS_FD",
-			"Static mammal induced mortality of each fish group, per quarter, d-1", "", FLOATARRAY, 4,
+			"Static mammal induced mortality of each fish group, per quarter, d-1", "", FLOATARRAY, 4, TRUE,
 			InitImplicitMortalityRateXML,
 			ImplicitMortalityRateXMLFunction);
 
@@ -2501,7 +2023,7 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 			"habitat",
 			"Vectors indicating which habitats each group prefers. 1=group lives on the habitat, 0=not present. The list of habitats are BFS, BFF, BFD, MA, SG, MB, reef, flat, soft, canyon",
 			"",
-			BOOLEANARRAY, 10, InitHabitatXML, HabitatXMLFunction);
+			BOOLEANARRAY, 10,  TRUE, InitHabitatXML, HabitatXMLFunction);
 
 }
 
@@ -2543,13 +2065,13 @@ void createMigrationXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr roo
 			"MigrateIOBox",
 			"^MigIOBox_",
 			"Proportion from each box in the model that exit when group migrates out of the model domain (default value will be 0.0 except for the few cells along the boundary where the group can flow out of the model. Juv stands for juveniles and ad for adults (treated seperately in the model so separate entries for them are given here)",
-			"", FLOATARRAY, bm->nbox, InitMigrateIOBoxXML, MigrateIOBoxXMLFunction);
+			"", FLOATARRAY, bm->nbox,  TRUE, InitMigrateIOBoxXML, MigrateIOBoxXMLFunction);
 	parseFile(bm, fp, groupingNode, "MigrateReturn", "_Migrate_Return$", "Day of year the functional group returns to the model domain. Array of size NUM_MIGRATIONS for each migrating group", "day",
-			INTEGERARRAY, -1, InitMigrateXML, MigrateReturnXMLFunction);
+			INTEGERARRAY, -1, TRUE, InitMigrateXML, MigrateReturnXMLFunction);
 	parseFile(bm, fp, groupingNode, "MigratePeriod", "_Migrate_Period$", "Period of time migrating group exits/enters over, Array of size NUM_MIGRATIONS for each migrating group", "days",
-			INTEGERARRAY, -1, InitMigrateXML, MigrateReturnXMLFunction);
+			INTEGERARRAY, -1, TRUE, InitMigrateXML, MigrateReturnXMLFunction);
 	parseFile(bm, fp, groupingNode, "MigrateTime", "_Migrate_Time$", "Day of year the functional group leaves to the model domain. Array of size NUM_MIGRATIONS for each migrating group", "day",
-			INTEGERARRAY,-1, InitMigrateXML, MigrateReturnXMLFunction);
+			INTEGERARRAY,-1, TRUE, InitMigrateXML, MigrateReturnXMLFunction);
 
 	createNode(fp, groupingNode, "k_migslow", "0 = all migrators leave at once, 1 = migrators leave gradually", "", BOOLEAN, "0");
 
@@ -2560,25 +2082,25 @@ void createMigrationXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr roo
 			"MigrateStockReturn",
 			"_ReturnStock$",
 			"Migration return stock - set value to the integer number identifying the stock the immigrating individuals enter. If set to 0 then the returning individuals will be spread uniformly across all stocks. Array of size NUM_MIGRATIONS for each migrating group.",
-			"", INTEGERARRAY,-1, InitStockMigrateXML, MigrateReturnXMLFunction);
+			"", INTEGERARRAY,-1, TRUE, InitStockMigrateXML, MigrateReturnXMLFunction);
 	parseFile(bm, fp, groupingNode, "MigrateProportionIncrease", "_FSMG$", "Proportional increases in size while outside model domain. Array of size NUM_MIGRATIONS for each migrating group", "",
-			INTEGERARRAY,-1, InitMigrateXML, MigrateReturnXMLFunction);
+			INTEGERARRAY,-1, TRUE, InitMigrateXML, MigrateReturnXMLFunction);
 	parseFile(bm, fp, groupingNode, "MigrateSurvivorshipProportion", "_FSM$",
 			"external/migration survivorship - proportion of migrating biomass that return to the model domain. Array of size NUM_MIGRATIONS for each migrating group", "",
-			INTEGERARRAY,-1 , InitMigrateXML,
+			INTEGERARRAY,-1 , TRUE, InitMigrateXML,
 			MigrateReturnXMLFunction);
 
 	parseFile(bm, fp, groupingNode, "KMIG_DEN", "^KMIGa_[A-Z]{2,3}$",
 			"Numbers of each group that begin outside the model domain and must migrate in during the first year", "",
-			FLOATARRAY, bm->K_num_cohorts, InitVertSpeciesZeroValuesXML,
+			FLOATARRAY, bm->K_num_cohorts, TRUE, InitVertSpeciesZeroValuesXML,
 			SpeciesLastXMLFunction);
 	parseFile(bm, fp, groupingNode, "KMIG_SN", "^KMIGa_[A-Z]{2,3}sn$",
 			"Reserve weights for each age group that begin outside the model domain and must migrate in during the first year", "",
-			FLOATARRAY, bm->K_num_cohorts, InitVertSpeciesZeroValuesXML,
+			FLOATARRAY, bm->K_num_cohorts, TRUE, InitVertSpeciesZeroValuesXML,
 			KMIGXMLFunction);
 	parseFile(bm, fp, groupingNode, "KMIG_RN", "^KMIGa_[A-Z]{2,3}rn$",
 			"Structural weights for each age group that begin outside the model domain and must migrate in during the first year", "",
-			FLOATARRAY, bm->K_num_cohorts, InitVertSpeciesZeroValuesXML,
+			FLOATARRAY, bm->K_num_cohorts, TRUE, InitVertSpeciesZeroValuesXML,
 			KMIGXMLFunction);
 
 	createNodeValueNextLine(fp, groupingNode, "KMIGa_INVERT", "Invertebrate migration parameters - biomass beginning outside model domain", "", FLOATARRAY);
@@ -2628,10 +2150,10 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 
 	InitSedimentFoodAvailXML(bm, groupingNode, "DetritusSedimentFoodAvail", "", "", FLOATARRAY, bm->K_num_detritus);
 	parseFile(bm, fp, groupingNode, "VertebrateFoodAvail", "^pPREY[12]", "Vertebrate food availability", "",
-			FLOATARRAY, bm->K_num_tot_sp,
+			FLOATARRAY, bm->K_num_tot_sp, TRUE,
 			InitspVertEatXML, spVERTEatXMLFunction);
 	parseFile(bm, fp, groupingNode, "InvertebrateFoodAvail", "^pPREY[A-Z]", "Invertebrate food availability", "",
-			FLOATARRAY, bm->K_num_tot_sp,
+			FLOATARRAY, bm->K_num_tot_sp, TRUE,
 			InitspInvertEatXML, spInvertEatXMLFunction);
 
 	newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "Cohort_Prey_Avail_Flag",  "Flag to indicate that the group uses age structured prey.", "", "");
@@ -2641,11 +2163,11 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 			"Flag to indicate that the group uses age structured prey.", "", BOOLEAN, "1");
 
 	parseFile(bm, fp, groupingNode, "AgeDietAvail", "^p_(ZG|ZL|ZM|BC|BD|BF|BG|BM).*[^a-z]$", "Age Diet Avail", "",
-			FLOATARRAY, bm->K_num_cohorts,
+			FLOATARRAY, bm->K_num_cohorts, TRUE,
 			InitDietAvailXML, AgeDietXMLFunction);
 
 	parseFile(bm, fp, groupingNode, "pStock", "^pSTOCK_", "Variable availability per stock. Array length of each group is the number of stocks.", "",
-			FLOATARRAY, bm->K_num_stocks_per_sp,
+			FLOATARRAY, bm->K_num_stocks_per_sp, TRUE,
 			InitAdJuvVertSpeciesXML, pStockXMLFunction);
 
 	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Catch_Opportunity", "Availability of catch to opportunistic catch grazers (thieves)", "", "");
@@ -2698,7 +2220,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 			"Switch to show whether vertebrate clearance and growth rates are absolute=TRUE, or as proportion of body mass=FALSE", "", BOOLEAN, "0");
 
 	parseFile(bm, fp, groupingNode, "ClearanceRate", "^C_[A-Z]{2,3}$", "Clearance Rate", "mg3(mg N)-1 d-1",
-			FLOATARRAY, bm->K_num_cohorts,
+			FLOATARRAY, bm->K_num_cohorts, TRUE,
 			InitVertSpeciesZeroValuesXML, SpeciesLastXMLFunction);
 	parseFileSingleLine(bm, fp, groupingNode, "InvertebrateClearanceRate", "^C_.*_T15$", "Invertebrate Clearance Rate", "mg3(mg N)-1 d-1",
 			FLOATARRAY, "0.0002 - 0.4",
@@ -2707,7 +2229,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Growth_Rates", "Consumer growth - this is used by Holling type feeding (predcase 0, 1, 2)", "", "");
 	parseFile(bm, fp, childGroupingNode, "VertebrateGrowthRate", "^mum_[A-Z]{2,3}$",
 			"Vertebrate Growth Rate. These are not corrected for temperature before use. Array length is the number of age groups.", "mg N d-1",
-			FLOATARRAY, bm->K_num_cohorts,
+			FLOATARRAY, bm->K_num_cohorts, TRUE,
 			InitVertSpeciesZeroValuesXML, SpeciesLastXMLFunction);
 	parseFileSingleLine(bm, fp, childGroupingNode, "InvertebrateGrowthRate", "^mum.*_T15$",
 			"Invertebrate Growth Rate. These are corrected for temperature before use.", "mg N d-1",
@@ -2774,11 +2296,9 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 	createAtlantisLookupValueXML(lookupNode, "1", "poorer when cooler");
 	createAtlantisLookupValueXML(lookupNode, "2", "poorer when warmer");
 
-
-
 	parseFile(bm, fp, childGroupingNode, "FLAG_Q10", "^q10_",
 			"Exponent in temperature effect on rate parameters", "",
-			FLOATARRAY, bm->K_num_tot_sp,
+			FLOATARRAY, bm->K_num_tot_sp, FALSE,
 			InitSpeciesQ10ValuesXML, SpeciesLastXMLFunction);
 }
 
@@ -2799,7 +2319,7 @@ void createRecruitmentXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 			"^KDENR_([FSRW]|PIN)",
 			"Total number of new recruits for the year (used if recruit flag is set to 1)  or number produced per adult (used if recruit flag is set to 12). Array size is number of stocks for that species.",
 			"",
-			FLOATARRAY, bm->K_num_stocks_per_sp,
+			FLOATARRAY, bm->K_num_stocks_per_sp, TRUE,
 			InitAgeStructuredSpeciesXML, SpeciesLastXMLFunction);
 	parseFileSingleLine(bm, fp, groupAttribute, "KDENR", "^KDENR_(CEP|PWN)", "", NULL, FLOATARRAY, "0.01",
 			NULL, SpeciesLastXMLFunction);
@@ -2820,7 +2340,7 @@ void createRecruitmentXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 			"^recSTOCK_",
 			"Stock specific recruitment scalars - to represent differential recruitment effectiveness for different stocks. Maybe contributing factor for regional differences in stock size, but required in calibration occassionally. If don't believe there is stock specific differences set array cell contents to 1.0",
 			"",
-			FLOATARRAY, bm->K_num_stocks_per_sp,
+			FLOATARRAY, bm->K_num_stocks_per_sp, TRUE,
 			InitVertSpeciesZeroValuesXML, SpeciesLastXMLFunction);
 	createSpeciesParamXML(bm, fp, groupingNode, recover_mult_id, "FLAG_RECOVER_MULT", "^recover_mult_",
 			"Recruitment modifiers to 'encourage recovery' of stocks", "", FLOAT, "1.0");
@@ -2848,7 +2368,7 @@ void createRecruitmentXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 			"Number of years represented in each age class", "years", FLOAT, "1 - 10");
 
 	groupAttribute = parseFile(bm, fp, groupingNode, "FLAG_TIME_AGE", "^Time_Age_", "Day of year that the group ages.", "day",
-			FLOAT, bm->K_num_cohorts,
+			FLOAT, bm->K_num_cohorts, TRUE,
 			InitAGESTRUCTUREDBIOMASSSpeciesXML, SpeciesLastXMLFunction);
 
 	createSpeciesParamXML(bm, fp, groupingNode, age_mat_id, "FLAG_AGE_MAT", "_age_mat$", "First mature age class", "", INTEGER, "1 - 4");
@@ -2863,12 +2383,12 @@ void createRecruitmentXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 	if (readinPopratioFlag == TRUE)
 		parseFile(bm, fp, groupingNode, "popratioStock", "popratioStock[1234]$",
 				"Vectors of pre-existing age distirbutions (how numbers within age class are split up by years in that class)", "",
-				FLOATARRAY, bm->K_num_stocks_per_sp,
+				FLOATARRAY, bm->K_num_stocks_per_sp, TRUE,
 				InitPopRatioStockXML, PopRatioStockXMLFunction);
 
 	parseFile(bm, fp, groupingNode, "VerticalRecruitLocation", "_recruit_vdistrib",
 			"Recruit location vertical distibutions - uses appropriate VERTday or VERTnight entry from movement parameters above", "",
-			FLOATARRAY, bm->wcnz,
+			FLOATARRAY, bm->wcnz, TRUE,
 			InitVertSpeciesZeroValuesXML, SpeciesXMLFunction);
 }
 
@@ -2938,7 +2458,7 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr 
 	/* Add the age structured biomass values*/
 	InitAGESTRUCTUREDBIOMASSSpeciesXML(bm, parentNode);
 	parseFile(bm, fp, parentNode, "FLAG_TIME_SPAWN", "^Time_Spawn_", "day", NULL,
-			INTEGER, -1,
+			INTEGER, -1, TRUE,
 			NULL, TimeSpawnFunction);
 
 	createSpeciesParamXML(bm, fp, groupingNode, spawn_period_id, "FLAG_SPAWN_PERIOD", "_spawn_period$", "Period of spawning in days", "days", INTEGER, "1 - 365");
@@ -2950,11 +2470,11 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr 
 	createSpeciesParamXML(bm, fp, groupingNode, FSP_id, "FLAG_FSP", "^FSP_[A-Z]{2,3}$", "Fraction used in spawning formulation", "", FLOAT, "0.16 - 0.425");
 
 	parseFile(bm, fp, groupingNode, "SpawningProportion", "^FSPB_", "Proportion of the population (per age) spawning", "",
-			FLOATARRAY, bm->K_num_cohorts,
+			FLOATARRAY, bm->K_num_cohorts, TRUE,
 			InitVertSpeciesZeroValuesXML, SpeciesLastXMLFunction);
 
 	parseFile(bm, fp, groupingNode, "RecruitDistribution", "_recruit_hdistrib$", "Recruit location spatial distributions. One value per functional group per box in the model.", "",
-			FLOATARRAY, bm->nbox,
+			FLOATARRAY, bm->nbox, TRUE,
 			InitVertSpeciesZeroValuesXML,			SpeciesXMLFunction);
 
 	//# Distribution of recruits within recruitment period
@@ -2971,7 +2491,7 @@ void createStockStructureXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePt
 
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Stock_Structure", "Stock Structure", "", "");
 	parseFile(bm, fp, groupingNode, "StockStructure", "[A-Z]{2,3}_stock_struct$", "Stock Structure. One value per functional group per box.", "",
-			INTEGERARRAY, bm->nbox,
+			INTEGERARRAY, bm->nbox, TRUE,
 			InitVertSpeciesZeroValuesXML, SpeciesXMLFunction);
 	parseFile(
 			bm,
@@ -2981,7 +2501,7 @@ void createStockStructureXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePt
 			"[A-Z]{2,3}_vert_stock_struct$",
 			"Vertical Stock Structure First entry for each vector refers to water column layer closest to the sediment and then up through the watercolumn to surface most layer on the extreme right",
 			"",
-			INTEGERARRAY, bm->wcnz,
+			INTEGERARRAY, bm->wcnz, TRUE,
 			InitVertSpeciesZeroValuesXML, SpeciesXMLFunction);
 
 	createNodeValueNextLine(
