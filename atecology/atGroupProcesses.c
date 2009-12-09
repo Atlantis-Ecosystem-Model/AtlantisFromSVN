@@ -402,10 +402,12 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 	DRsed = DRsed
 			* FunctGroupArray[guild].invertProps->sedDetCoeff[processType];
 
+
 	if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
 		processGuild = FunctGroupArray[guild].ageGroupGuilds[cohort];
 		DL_DRSplit = FDL_benth;
 		feed_while_spawn = (int) (bm->SP_prms[guild][feed_while_spawn_id]);
+		spawn_now = (int) (bm->SP_prms[guild][spawn_now_id]);
 		if (processGuild == PWNguild_id && processType != EPIFAUNA)
 			addGrazeInfo = TRUE;
 	}
@@ -456,9 +458,8 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 			if (FunctGroupArray[guild].diagTol == 2 && it_count == 1) {
 				E2_sp = 0.0;
-				spawn_now = (int) (bm->SP_prms[guild][spawn_now_id]);
-
 			}
+
 			eatBiomass = initialBiomass;
 
 			if (guild == PWNguild_id) {
@@ -532,9 +533,10 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		}
 
 		if (FunctGroupArray[guild].diagTol == 2 && it_count == 1 && processType
-				== SED)
-			FunctGroupArray[guild].processProps[cohort].GrazeLive
-					+= GRAZEinfo[DCsedinv_id];
+				== SED){
+
+			FunctGroupArray[guild].processProps[cohort].GrazeLive += GRAZEinfo[DCsedinv_id];
+		}
 
 		Invert_Activities(bm, llogfp, processGuild, guild, cohort,
 				initialBiomass, bm->SP_prms[processGuild][E1_id],
@@ -589,6 +591,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 			bm->DetritusLost[sed_id][DLdet_id] += GRAZEinfo[DLsedinv_id];
 			bm->DetritusProd[sed_id][DLdet_id]
 					+= FunctGroupArray[processGuild].invertProps->prodnDL;
+
 			bm->DetritusProd[sed_id][DRdet_id]
 					+= FunctGroupArray[processGuild].invertProps->prodnDR;
 			bm->NutsProd[sed_id][NH_id]
@@ -709,6 +712,9 @@ int ZooPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 						- FunctGroupArray[guild].processProps[cohort].mortality
 						- bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort]
 						- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
+
+
+
 
 		bm->DebugFluxInfo[guild][gain_id]
 				= FunctGroupArray[guild].processProps[cohort].growth;
@@ -1505,6 +1511,7 @@ int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 				"EpibenthicInvertProcess outcome bm->DetritusProd[sed_id][DLdet_id = %.10e, bm->NutsProd[sed_id][NH_id] = %.10e\n",
 				bm->DetritusProd[sed_id][DLdet_id], bm->NutsProd[sed_id][NH_id]);
 	}
+
 	return TRUE;
 
 }
