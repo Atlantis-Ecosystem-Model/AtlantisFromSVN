@@ -408,8 +408,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
    		CLEAR  = sp * C_sp / (1.0 + (living_prey * E1_sp + plant_prey * E2_sp
 			+ labdet * EDL_sp + refdet * EDR_sp) * C_sp / mum_sp);
 
-   		//fprintf(llogfp, "CLEAR = %.20e\n",CLEAR);
-
    		if(CLEAR < 0.0) CLEAR = 0.0;
 
         /* calculate the biomass actually eaten of each prey group */
@@ -625,7 +623,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
     }
 
     FunctGroupArray[sp_id].processProps[cohort].GrazeLive = graze_live;
-   // if(sp_id == CEPguild_id){
+    //if(sp_id == CEPguild_id){
     if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
         fprintf(llogfp, "Eat outcomes: sp_id = %d, tot_prey = %.20e, living_prey = %.20e, plant_prey = %.20e, labdet = %.20e, refdet = %.20e, spGRAZEinfo[availfish_id][wc_id] = %.20e, spGRAZEinfo[availcatch_id][wc_id] = %.20e, GrazeLive = %.20e, CLEAR = %.20e\n",
         		displayGuild, tot_prey, living_prey, plant_prey, labdet, refdet, spGRAZEinfo[availfish_id][wc_id], spGRAZEinfo[availcatch_id][wc_id], FunctGroupArray[sp_id].processProps[cohort].GrazeLive, FunctGroupArray[sp_id].processProps[cohort].CLEAR);
@@ -895,22 +893,22 @@ void Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE KDEP_sp,
 	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
         fprintf(llogfp, "Prey_Avail parameters: guild = %d, KDEP_sp = %e, sDLscale = %e, sDRscale = %e, sDCscale = %e, depth_scalar = %e\n",
         guild, KDEP_sp, sDLscale, sDRscale, sDCscale, depth_scalar );
-
     }
 
     for(prey = 0; prey < bm->K_num_tot_sp; prey++){
-    	if(FunctGroupArray[prey].invert_type == LG_INF ||
-    		FunctGroupArray[prey].invert_type == SM_INF ||
-    		FunctGroupArray[prey].invert_type == MICROPHTYBENTHOS ||
-    		prey == bm->atEcologyModule->sedBactIndex ||
-    		prey == bm->atEcologyModule->LabDetIndex ||
-    		prey == bm->atEcologyModule->RefDetIndex ||
-    		prey == bm->atEcologyModule->CarrionIndex){
 
-    			biomass = bm->atEcologyModule->localSed[FunctGroupArray[prey].totNTracers[0]];
-    			avail = 1.0;
+		if(FunctGroupArray[prey].invert_type == LG_INF ||
+			FunctGroupArray[prey].invert_type == SM_INF ||
+			FunctGroupArray[prey].invert_type == MICROPHTYBENTHOS ||
+			prey == bm->atEcologyModule->sedBactIndex ||
+			prey == bm->atEcologyModule->LabDetIndex ||
+			prey == bm->atEcologyModule->RefDetIndex ||
+			prey == bm->atEcologyModule->CarrionIndex){
 
-    			/* Find avalability */
+				biomass = bm->atEcologyModule->localSed[FunctGroupArray[prey].totNTracers[0]];
+				avail = 1.0;
+
+				/* Find avalability */
 				Avail(0, biomass, KDEP_sp, &avail);
 
 				switch(FunctGroupArray[prey].invert_type){
@@ -961,9 +959,10 @@ void Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE KDEP_sp,
 //				}
 
 				if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-				    fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", prey, biomass, spPREYinfo[prey][sed_id]);
+					fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", prey, biomass, spPREYinfo[prey][sed_id]);
 
 				}
+
 
     	}
     }
@@ -1110,8 +1109,8 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
     for(sp = 0; sp < bm->K_num_tot_sp; sp++){
     	if(FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS){
 
-    		j_sp = bm->atEcologyModule->localTracer[FunctGroupArray[sp].totNTracers[0]];
-    		a_sp = bm->atEcologyModule->localTracer[FunctGroupArray[sp].totNTracers[1]];
+    		juv_sp = bm->atEcologyModule->localTracer[FunctGroupArray[sp].totNTracers[0]];
+    		ad_sp = bm->atEcologyModule->localTracer[FunctGroupArray[sp].totNTracers[1]];
 
     		if(bm->debug && (((bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->which_check == sp))){
 				do_debug = 1;
@@ -1165,6 +1164,8 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
 			maturebiomass = 1;
 			newjuvbiomass = 1;
 
+
+
 			/* Determine if time to spawn or age */
 			for(cohort=0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
 				if(bm->TofY == FunctGroupArray[sp].SpawnNow[cohort]){
@@ -1176,6 +1177,10 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
 					agechrt = cohort;
 				}
 			}
+
+			if(do_debug)
+				fprintf(llogfp, "sp_Spawn_Now = %d, spawnchrt = %d\n", sp_Spawn_Now, spawnchrt);
+
 			if (!sp_Spawn_Now && !sp_Age_Now){
 				/* Not spawning or aging now so don't do anything */
 				continue;
@@ -1294,7 +1299,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
 
 			/* Total biomasses - was used to find new INVpopratio, that is now found below.
 			   These values still calculated here in case of future need */
-        maturebiomass = ad_sp + age_mature_adjustment + small_num;
+			maturebiomass = ad_sp + age_mature_adjustment + small_num;
 			newjuvbiomass = juv_sp + spawned_biomass - biomass_newly_mature;
 
 			/* Get absolute biomasses for updating cohort biomass ratios
@@ -1331,16 +1336,17 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
 
 			}
 
-			/*
-			if(bm->debug && (((bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->which_check == species))){
+			/**/
+		//	if(bm->debug && (((bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->which_check == sp))){
 				fprintf(llogfp,"Time: %e %s box%d-%d jSPstart: %e, aSPstart: %e, jSPend: %e, aSPend: %e\n",
-					bm->dayt, FunctGroupArray[species].groupCode, bm->current_box, bm->current_layer, juv_sp, ad_sp, juv_sp + spawned_biomass - biomass_newly_mature, ad_sp + age_mature_adjustment);
-			}
-			*/
+					bm->dayt, FunctGroupArray[sp].groupCode, bm->current_box, bm->current_layer, juv_sp, ad_sp, juv_sp + spawned_biomass - biomass_newly_mature, ad_sp + age_mature_adjustment);
+			//}
+			/**/
 
 			/* Update Pools  */
 			bm->atEcologyModule->localTracer[FunctGroupArray[sp].totNTracers[0]] += spawned_biomass - biomass_newly_mature;
 			bm->atEcologyModule->localTracer[FunctGroupArray[sp].totNTracers[1]] += age_mature_adjustment;
+
 			j_sp = bm->atEcologyModule->localTracer[FunctGroupArray[sp].totNTracers[0]];
 			a_sp = bm->atEcologyModule->localTracer[FunctGroupArray[sp].totNTracers[1]];
 
