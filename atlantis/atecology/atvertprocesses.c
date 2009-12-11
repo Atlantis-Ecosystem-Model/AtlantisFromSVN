@@ -865,12 +865,21 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE 
 	/* Total mortality */
 	*mort = nat_mort + pred_mort;
 
-	if (bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
-		fprintf(
-				llogfp,
-				"Vert_mortality outcomes: guildcase = %d, chrt = %d, mL = %e, mQ = %e, pred_mort = %e, nat_mort = %e, mortality = %e, SBtoDR = %.20e, FDStoDR = %.20e, waste = %.20e\n",
-				guildcase, chrt, mL, mQ, pred_mort, nat_mort, *mort, SBtoDR, FDStoDR, *waste);
+	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+		fprintf(llogfp, "Vert_mortality outcomes: guildcase = %d, chrt = %d, age_mat = %d, mL = %e, mQ = %e, pred_mort = %e, nat_mort = %e, mortality = %e, SBtoDR = %.20e, FDStoDR = %.20e, waste = %.20e\n",
+			guildcase,
+			chrt,
+			age_mat,
+			mL,
+			mQ,
+			pred_mort,
+			nat_mort,
+			*mort,
+			SBtoDR,
+			FDStoDR,
+			*waste);
 	}
+
 	return;
 
 }
@@ -1327,7 +1336,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 	CHLa = bm->atEcologyModule->localTracer[Chl_a_i];
 
-	if (bm->debug && ((bm->which_check < bm->K_num_tot_sp) && ((bm->debug == debug_general)
+	if (bm->debug && ((FunctGroupArray[bm->which_check].isVertebrate == TRUE) && ((bm->debug == debug_general)
 			|| ((bm->debug == debug_age) && (bm->TofY	>= Age_Now[bm->which_check] - 1) && (bm->TofY <= Age_Now[bm->which_check] + 1))
 			|| (bm->debug == debug_spawn)
 			|| (bm->debug == debug_recruit))
