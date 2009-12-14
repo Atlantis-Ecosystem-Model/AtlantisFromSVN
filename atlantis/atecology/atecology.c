@@ -1997,11 +1997,21 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 			fished_chrt = (int) (FunctGroupArray[guild].speciesParams[Age95pcntV_id]);
 			if (fished_chrt < (bm->K_num_cohorts / 2))
 				fished_chrt = (bm->K_num_cohorts / 2);
+
+	        /* This value will also take into account other forms of mortality - linear + quadratic. Think that
+	         * theF value should just be loss due to fishing.
+	         * Question is if the M value should include the other forms of mortality
+	         * - might need to break the dead into fished and naturalDead.
+	         *
+	         * */
 			bm->calcFnum[guild][current_id] += FunctGroupArray[guild].processProps[fished_chrt].dead - bm->VERT_PREYeaten[guild][fished_chrt];
 
 			/* For use in pseudo M estimate */
-			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
-				bm->calcMnum[guild][current_id] += bm->VERT_PREYeaten[guild][cohort];
+	        bm->calcMnum[guild][current_id] += bm->VERT_PREYeaten[guild][fished_chrt];
+
+
+//			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
+//				bm->calcMnum[guild][current_id] += bm->VERT_PREYeaten[guild][cohort];
 
 		} else {
 			fished_chrt = 0;
