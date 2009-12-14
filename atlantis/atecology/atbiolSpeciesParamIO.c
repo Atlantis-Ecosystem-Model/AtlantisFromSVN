@@ -173,8 +173,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] = {
 		{ "FLAG_MAX_MOVE_TEMP", max_move_temp_id, no_checking, 1.0 },
 		{ "FLAG_MIN_MOVE_TEMP", min_move_temp_id, no_checking, 1.0 },
 		{ "FLAG_SPEED", Speed_id, no_checking, 3600 },
-		{ "MIN_DEPTH", min_depth_id, no_checking, -1.0 },
-		{ "MAX_DEPTH", max_depth_id, no_checking, -1.0 },
+		{ "MIN_DEPTH", mindepth_id, no_checking, 1.0 },
+		{ "MAX_DEPTH", maxdepth_id, no_checking, 1.0 },
 
 		/** Migration parameters */
 		{ "NUM_MIGRATIONS", num_migrate_id, integer_check, 1.0 },
@@ -659,10 +659,13 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 				}
 			}
 			break;
-		case min_depth_id: /*Benthic depth stratification markers.*/
-		case max_depth_id:
+		case mindepth_id: /*Movement related values*/
+		case maxdepth_id:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-				if (FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == MOB_EP_OTHER) {
+				if (
+						FunctGroupArray[guild].invert_type == SED_EP_FF ||
+						FunctGroupArray[guild].invert_type == MOB_EP_OTHER ||
+						FunctGroupArray[guild].sp_geo_move == TRUE) {
 					FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			}
