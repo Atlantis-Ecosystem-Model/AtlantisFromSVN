@@ -313,12 +313,14 @@ void updateVertebrateTracers(MSEBoxModel *bm, FILE *llogfp, int processType) {
 								+ bm->VERT_PREYeaten[guild][cohort]);
 					}
 
+					/**
 					if(bm->newmonth && (bm->which_check == guild)){
 							fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %e (dead: %e, eaten: %e)\n",
 								bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guild], cohort,
 								(FunctGroupArray[guild].processProps[cohort].dead + bm->VERT_PREYeaten[guild][cohort]),
 								FunctGroupArray[guild].processProps[cohort].dead, bm->VERT_PREYeaten[guild][cohort]);
 						}
+						**/
 
 				}
 			}
@@ -354,12 +356,14 @@ void updateVertebrateTracers(MSEBoxModel *bm, FILE *llogfp, int processType) {
 					    		  + bm->atEcologyModule->linkageSEDMortality[bm->current_box][bm->current_layer][guild][cohort]
 					    		  + bm->VERT_PREYeaten[guild][cohort]);
 
+					/**
 					if(bm->newmonth && (bm->which_check == guild)){
 						fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %e (dead: %e, eaten: %e)\n",
 							bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guild], cohort,
 							(FunctGroupArray[guild].processProps[cohort].dead + bm->VERT_PREYeaten[guild][cohort]),
 							FunctGroupArray[guild].processProps[cohort].dead, bm->VERT_PREYeaten[guild][cohort]);
 					}
+					**/
 
 
 				}
@@ -1026,7 +1030,8 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 			 * tracerFlux = growth - lysis - mortality - dead - preyEaten - lysis
 			 *
 			 */
-			if (FunctGroupArray[guild].habitatCoeffs[WC] > 0) {
+			flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
+			if (flag_sp == TRUE && FunctGroupArray[guild].habitatCoeffs[WC] > 0) {
 
 				if (FunctGroupArray[guild].isOncePerDt == FALSE || (it_count == 1 && FunctGroupArray[guild].isOncePerDt == TRUE)) {
 					FPTYPE dead = 0.0;
@@ -2212,7 +2217,6 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE 
 		quit("Got an QNAN result box: %d, layer: %d on day: %e wcFlux: %e\n", bm->current_box, bm->current_layer, bm->dayt, wcFlux);
 
 	}
-
 	/* Free up the arrays used in this function */
 	free1d(initialBiomass);
 	//quit("");
@@ -3528,25 +3532,27 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE d
 	 Determine habitat coverage
 	 **/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isCover == TRUE) {
-			FPTYPE biomass;
-			/* If the habitat type is epifauna use the that biomass - else if its sediment use sediment (covers the MB case) */
-			switch (FunctGroupArray[guild].habitat_type) {
-			case WC:
-				biomass = initialWaterBiomass[FunctGroupArray[guild].totNTracers[0]];
-				break;
-			case SED:
-				biomass = initialSedBiomass[FunctGroupArray[guild].totNTracers[0]];
-				break;
-			case EPIFAUNA:
-				biomass = initialEpiBiomass[FunctGroupArray[guild].totNTracers[0]];
-				break;
+		if(((int)FunctGroupArray[guild].speciesParams[flag_id]) == TRUE){
+			if (FunctGroupArray[guild].isCover == TRUE) {
+				FPTYPE biomass;
+				/* If the habitat type is epifauna use the that biomass - else if its sediment use sediment (covers the MB case) */
+				switch (FunctGroupArray[guild].habitat_type) {
+				case WC:
+					biomass = initialWaterBiomass[FunctGroupArray[guild].totNTracers[0]];
+					break;
+				case SED:
+					biomass = initialSedBiomass[FunctGroupArray[guild].totNTracers[0]];
+					break;
+				case EPIFAUNA:
+					biomass = initialEpiBiomass[FunctGroupArray[guild].totNTracers[0]];
+					break;
+				}
+				if (FunctGroupArray[guild].invertProps->flagLim == FALSE)
+					bm->atEcologyModule->localEpi[FunctGroupArray[guild].CoverTracer] = min(1.0, biomass / FunctGroupArray[guild].speciesParams[max_id]);
+				else
+					bm->atEcologyModule->localEpi[FunctGroupArray[guild].CoverTracer]
+							= min(1.0, biomass / (50.0 * FunctGroupArray[guild].speciesParams[thresh_id]));
 			}
-			if (FunctGroupArray[guild].invertProps->flagLim == FALSE)
-				bm->atEcologyModule->localEpi[FunctGroupArray[guild].CoverTracer] = min(1.0, biomass / FunctGroupArray[guild].speciesParams[max_id]);
-			else
-				bm->atEcologyModule->localEpi[FunctGroupArray[guild].CoverTracer]
-						= min(1.0, biomass / (50.0 * FunctGroupArray[guild].speciesParams[thresh_id]));
 		}
 	}
 
