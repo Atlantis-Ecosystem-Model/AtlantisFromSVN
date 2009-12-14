@@ -221,6 +221,11 @@
 
 				02-11-2009 Bec Gorton
 				Fixed a bug in the diet matrix setup code.
+
+				15-12-2009 Bec Gorton
+				Trunk merge 1428 - Added the calcMLinearMort, calcMQuadMort and calcMPredMort arrays to store different mortality values.
+				Also fixed a bug in the code that added the biomass of species out of the model - for vertebrates it
+				was calculating the biomass when it should have been using the numbers tracer.
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -1919,6 +1924,9 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 						//	bm->calcNstart[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * (Migration[sp][k][n][DEN_id] * (Migration[sp][k][n][SN_id] + Migration[sp][k][n][RN_id]));
 							bm->calcNstart[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * Migration[sp][k][n][DEN_id];
 						}
+
+						bm->calcNstartPerPred[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * Migration[sp][k][n][DEN_id];
+
 
 						if(Migration[spmig][k][n][DEN_id] > bm->min_dens){
 
