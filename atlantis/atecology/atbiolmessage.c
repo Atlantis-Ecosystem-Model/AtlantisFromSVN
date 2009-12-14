@@ -189,8 +189,9 @@ void calculateBoxBiomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int is
 
 								/**/
 								if(bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))){
-									fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n",
-										FunctGroupArray[sp].groupCode, ij, k, bm->boxes[ij].tr[k][den], totden[sp][n]);
+									fprintf(llogfp,"%s in %d-%d contribs %.16f to totden:%d %e\n",
+											FunctGroupArray[sp].groupCode, ij, k, bm->boxes[ij].tr[k][den], n, totden[sp][n]);
+
 								}
 								/**/
 
