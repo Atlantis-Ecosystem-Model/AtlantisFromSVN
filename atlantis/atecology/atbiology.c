@@ -105,6 +105,10 @@
 				03-02-3009 Bec Gorton
 				Added code in AdaptDiffMethod to reset the fishFlux and diagFlux tracer values to zero.
 				This means we can always use += when using these tracers.
+
+				14-12-2009 Bec Gorton
+				Added additional checking in case the tracer value is infinite. Also removed redundant
+				checks on the tracer values in AdapDiffMethod.
 **************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -731,6 +735,8 @@ void DynamicIntegration(MSEBoxModel *bm, FPTYPE *tracerArray, FPTYPE *fluxArray,
 
         /* Do once per day first */
         old_local_pool = tracerArray[ij];
+
+
         if(it_count == 1){
             if( Tolflag[offset + ij] >= 2 ){
                 tracerArray[ij] = tracerArray[ij] + fluxArray[ij]*tsz;
@@ -787,6 +793,11 @@ void setTracerArray(MSEBoxModel *bm)
 		else
 			bm->atEcologyModule->localTracer[i] = bm->boxes[bm->current_box].tr[bm->current_layer][i];
 
+		if(!(_finite(bm->atEcologyModule->localTracer[i]))){
+			quit("setTracerArray - day: %e, box: %d, layer: %d %s localpool set to: %e.\n",
+				bm->dayt, bm->current_box, bm->current_layer, Varname[i], bm->atEcologyModule->localTracer[i]);
+		}
+
 		bm->atEcologyModule->tracerFlux[i] = 0;
     }
 }
@@ -803,6 +814,12 @@ void setSedimentArray(MSEBoxModel *bm)
 		else
             bm->atEcologyModule->localSed[i] = bm->boxes[bm->current_box].sm.tr[bm->current_layer][i];
         bm->atEcologyModule->sedFlux[i] = 0;
+
+        if(!(_finite(bm->atEcologyModule->localSed[i]))){
+			quit("setSedimentArray - day: %e, box: %d, layer: %d %s localpool set to: %e.\n",
+				bm->dayt, bm->current_box, bm->current_layer, Varname[i], bm->atEcologyModule->localSed[i]);
+		}
+
     }
 }
 /***************************************************************************//*
@@ -818,6 +835,12 @@ void setEpiArray(MSEBoxModel *bm)
 		else
 			bm->atEcologyModule->localEpi[i] = bm->boxes[bm->current_box].epi[i];
 		bm->atEcologyModule->epiFlux[i] = 0;
+
+		if(!(_finite(bm->atEcologyModule->localEpi[i]))){
+			quit("setEpiArray - day: %e, box: %d, layer: %d %s localpool set to: %e.\n",
+				bm->dayt, bm->current_box, bm->current_layer, Varname[i], bm->atEcologyModule->localEpi[i]);
+		}
+
     }
 }
 /***************************************************************************//*
@@ -971,9 +994,9 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, FPTYPE tsz, int maxdeep, in
      * */
 	setTracerArray(bm);
 
+
 	if(flagModel > 1){
 		setSedimentArray(bm);
-		checkSedimentValues(bm, llogfp);
 	}
 	if(flagModel > 2){
 		setEpiArray(bm);
@@ -983,13 +1006,11 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, FPTYPE tsz, int maxdeep, in
 			bm->atEcologyModule->localTracer[NO3_i] = bm->atEcologyModule->localTracer[NO3_i]+0.685/dzz*tsz/numsec;
 			bm->atEcologyModule->localTracer[NH3_i] = bm->atEcologyModule->localTracer[NH3_i]+0.685/dzz*tsz/numsec;
 		}
-		checkEpiValues(bm, llogfp);
 	}
 
 	setDiagArray(bm);
 	setFishStatArray(bm);
 
-	checkTracerValues(bm, llogfp);
 
 	it_count = 0;
 
