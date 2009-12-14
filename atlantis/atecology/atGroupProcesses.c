@@ -27,6 +27,10 @@
  *	Added the additional linkageMortality values to the rate of change equations.
  *	Also changed some of the loss debug values to sum the lost biomass values together.
  *
+ *	14-12-2009 Bec Gorton
+ *	As the mindepth_id and maxdepth_id values are now used by all functional groups - these are no longer multipled by -1 when they are
+ *	read in. This mean't the EpibenthicInvertProcess code had to be changed to multiple the min and max depths by -1 when they are
+ *	compared to the depth of the current layer.
  */
 
 /*  Open library routines */
@@ -1163,8 +1167,8 @@ int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int 
 
     /* Check that we are within the acceptable depth range for this group */
     if((int)(FunctGroupArray[guild].speciesParams[flag_id]) && (int)(FunctGroupArray[guild].speciesParams[active_id])
-        && (current_depth <= FunctGroupArray[guild].speciesParams[min_depth_id]
-        && current_depth >= FunctGroupArray[guild].speciesParams[max_depth_id])){
+        && (current_depth <= (-1*FunctGroupArray[guild].speciesParams[mindepth_id])
+        && current_depth >= (-1*FunctGroupArray[guild].speciesParams[maxdepth_id]))){
 
 		if( predcase_sp == 3 )
 			quit("Invalid predcase for %s\n", FunctGroupArray[guild].groupCode);
@@ -1201,6 +1205,7 @@ int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int 
 					FunctGroupArray[guild].speciesParams[sat_id],
 					 FunctGroupArray[guild].speciesParams[thresh_id]
 					);
+
 		}
 
 		/* Calculate the availability of sediment fauna and thus the BB_scale value */
