@@ -13,55 +13,57 @@
 
     Revisions: 	5/10/2005 Added Write_VirginBiom()
 
-				20/04/2006 Moved calculation of targetspbiom to movement.c.
-				  This means less knowledge lag for redistribution of effort,
-				  but allows use in forcing globally imposed catches. As
-				  effort routine that may call for targetspbiom updates per
-				  time step anyway then this is less of an issue perfect knowledge
-				  wise than it could be - may need reconsidering if move away
-				  from aggregate high technology level fleet model.
+		20/04/2006 Moved calculation of targetspbiom to movement.c.
+		This means less knowledge lag for redistribution of effort,
+		but allows use in forcing globally imposed catches. As
+		effort routine that may call for targetspbiom updates per
+		time step anyway then this is less of an issue perfect knowledge
+		wise than it could be - may need reconsidering if move away
+		from aggregate high technology level fleet model.
 
-			  26-05-2008 Bec Gorton
-				Changed all references from bm->VERTind to the tracer arrays associated with
-				each functional group.
+		26-05-2008 Bec Gorton
+		Changed all references from bm->VERTind to the tracer arrays associated with
+		each functional group.
 
-			  01/12/2008 Bec Gorton
+		01/12/2008 Bec Gorton
 
-				Moved all of the static output files into the atEcologyModule. These files are
-				opened the first time they are used and then closed when the model run is complete.
+		Moved all of the static output files into the atEcologyModule. These files are
+		opened the first time they are used and then closed when the model run is complete.
 
-			  5-6-2008 Beth Fulton
-				Added MortPerPred write outs and file creation
+		5-6-2008 Beth Fulton
+		Added MortPerPred write outs and file creation
 
-			  5-6-2008 Bec Gorton
-				Moved the MortPerPred file into the atEcologyModule
+		5-6-2008 Bec Gorton
+		Moved the MortPerPred file into the atEcologyModule
 
-			  15-01-2009 Bec Gorton
-			  Got rid of the group specific code so move towards generic functional groups.
+		15-01-2009 Bec Gorton
+		Got rid of the group specific code so move towards generic functional groups.
 
-			  20-01-2009 Bec Gorton
-			  Added the code to create the DietCheck output file. New functions are OutputDietCheck,
-			  initDietCheckFile and writeDietCheck. OutputDietCheck is called from Check_Gape when the
-			  bm->dietCheckFlag is true.
+		20-01-2009 Bec Gorton
+		Added the code to create the DietCheck output file. New functions are OutputDietCheck,
+		initDietCheckFile and writeDietCheck. OutputDietCheck is called from Check_Gape when the
+		bm->dietCheckFlag is true.
 
-				02-02-2009 Beth Fulton
-				Changed the writeMortPerPred function to take the log file.
+		02-02-2009 Beth Fulton
+		Changed the writeMortPerPred function to take the log file.
 
-			03-04-2009 Bec Gorton
-			Added a debug state check around the debugging code that prints out the BSSslope
-			 values to the log file in TotalAbundance.
+		03-04-2009 Bec Gorton
+		Added a debug state check around the debugging code that prints out the BSSslope
+		values to the log file in TotalAbundance.
 
+		19-03-2009 Bec Gorton
+		Got rid of the cover2guild array. The coverTracer is now checked.
+		Added the calculateBoxBiomass function to calculate the biomass of each group
+		in each box - this replaces code in TotalAbundance and initPopulations. This code was pretty much
+		the same.
 
-			  19-03-2009 Bec Gorton
-			  Got rid of the cover2guild array. The coverTracer is now checked.
-			  Added the calculateBoxBiomass function to calculate the biomass of each group
-			  in each box - this replaces code in TotalAbundance and initPopulations. This code was pretty much
-			  the same.
+		17-09-2009 Bec Gorton
+		Fixed a formatting issue in the mortality files. Got rid of the additional space before
+		the first functional group.
 
-              17-09-2009 Bec Gorton
-              Fixed a formatting issue in the mortality files. Got rid of the additional space before
-              the first functional group.
-
+		15-12-2009 Bec Gorton
+		Trunk merge 1433 -  Added code to print out the summation of the prey mortality to the
+		mortality per pred output file.
 
 
 **************************************************************************/
@@ -1209,6 +1211,7 @@ FILE * initMortPerPredEstFile(MSEBoxModel *bm)
             fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
         }
     }
+    fprintf(fid," TotalPredMort");
     fprintf(fid,"\n");
 
     /* Return file pointer */
@@ -1229,6 +1232,7 @@ void writeMortPerPred(FILE *fid, MSEBoxModel *bm)
     int totnum = bm->K_num_tot_sp;
 	double start_N = 0.0, natDead_N = 0.0, mort_scale = 0.0, Mest = 0.0,
 		total = 0.0;
+	double totalPredMort = 0;
 
     if ( verbose > 1)
         fprintf(stderr,"Write mortality estimates\n");
@@ -1236,10 +1240,11 @@ void writeMortPerPred(FILE *fid, MSEBoxModel *bm)
     /* Write time */
     fprintf(fid,"%e", bm->dayt);
 
-	/* Write natural mortality values */
+	/* Write mortality per pred values */
     for (sp=0; sp<totnum; sp++) {
         flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
+            totalPredMort = 0.0;
             fprintf(fid, "%s", FunctGroupArray[sp].groupCode);
 			update_date = (int)(FunctGroupArray[sp].speciesParams[calcupdate_date_id]);
 			if(bm->flagannual_Mest || ((bm->dayt > 367.0) && (update_date > 182))){
@@ -1269,12 +1274,12 @@ void writeMortPerPred(FILE *fid, MSEBoxModel *bm)
 					total += natDead_N;
 					Mest = mort_scale * (natDead_N / (start_N + small_num));
 					fprintf(fid," %e", Mest);
+					totalPredMort = totalPredMort + Mest;
 				}
 			}
-			fprintf(fid,"\n");
+			fprintf(fid," %e\n", totalPredMort);
 		}
     }
-    fprintf(fid,"\n");
 
     return;
 }
