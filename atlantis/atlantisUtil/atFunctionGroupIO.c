@@ -544,10 +544,10 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 	setInvertTypeEatIndex(bm, LAB_DET, &eatIndex);
 	setInvertTypeEatIndex(bm, CARRION, &eatIndex);
 	setInvertTypeEatIndex(bm, REF_DET, &eatIndex);
-	for(i = 0; i < bm->K_num_tot_sp; i++){
-		printf("groupEatOrder[%d] = %d\n", i, groupEatOrder[i]);
-		printf("groupMovementOrder[%d] = %d\n", i, groupMovementOrder[i]);
-	}
+//	for(i = 0; i < bm->K_num_tot_sp; i++){
+//		printf("groupEatOrder[%d] = %d\n", i, groupEatOrder[i]);
+//		printf("groupMovementOrder[%d] = %d\n", i, groupMovementOrder[i]);
+//	}
 	eatIndex = 0;
 	wcOrder[eatIndex++] = MBguild_id;
 	wcOrder[eatIndex++] = PLguild_id;
