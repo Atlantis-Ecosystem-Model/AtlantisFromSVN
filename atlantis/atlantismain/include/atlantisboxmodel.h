@@ -194,6 +194,10 @@
 					Also changed the Subfleet (average vessel) characteristics and economic parameters value
 					to be defined as a enum instead of #define values.
 
+					10-11-2009 Bec Gorton
+					Merged with trunk - revision 1423
+					Added the calcMLinearMort, calcMQuadMort and calcMPredMort arrays to store different mortality values.
+
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -2581,11 +2585,9 @@ typedef enum {
  low_id,
  thresh_id,
  sat_id,
- min_depth_id,
- max_depth_id,
- flagchannel_id,
  mindepth_id,
  maxdepth_id,
+ flagchannel_id,
  homerangerad_id,
  rangeoverlap_id,
  sp_concern_id,	/* Identification of species of concern */
@@ -4295,6 +4297,12 @@ typedef struct
 	FPTYPE      ***calcMnumPerPred;  /* Array for storing pseudo natural mortality estimates per predator */
 	FPTYPE      **calcNstart;	   /* Array for storing pseudo recruit estimates */
 	FPTYPE      **calcNstartPerPred; /* Array for storing pseudo number estimates - for population level M estimates */
+
+
+	double 		**calcMLinearMort;	/* Array for storing vertebrate linear mortality values */
+	double 		**calcMQuadMort;
+	double 		**calcMPredMort;
+
 	FPTYPE		***rand;		   /* Array of random numebrs used in pseudo assessment,
 								      either generate internally or load from previous file,
 									  so can be sure of consistency between runs */
