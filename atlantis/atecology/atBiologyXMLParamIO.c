@@ -39,6 +39,11 @@ Added the SEAGRASS invertebrate type.
 
 28-10-2009 Bec Gorton
 Change many of the attribute_groups to attribute_sub_groups.
+
+14-12-2009 Bec Gorton
+Resolved the duplicate min_deth_id and mindepth_id species parameters. The parameter is now called
+mindepth_id.
+
  *********************************************************************/
 
 /*  Open library routines */
@@ -741,8 +746,8 @@ void readMovementValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	readSpeciesParamValues(bm, attributeGroupNode, max_move_temp_id);
 	readSpeciesParamValues(bm, attributeGroupNode, min_move_temp_id);
 	readSpeciesParamValues(bm, attributeGroupNode, Speed_id);
-	readSpeciesParamValues(bm, attributeGroupNode, min_depth_id);
-	readSpeciesParamValues(bm, attributeGroupNode, max_depth_id);
+	readSpeciesParamValues(bm, attributeGroupNode, mindepth_id);
+	readSpeciesParamValues(bm, attributeGroupNode, maxdepth_id);
 
 }
 
@@ -2051,8 +2056,8 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename) {
 
     /* Initalise the min and max depth values for each group - this is only used for the shallow and deep benthic groups.*/
     for(guild = 0; guild < bm->K_num_tot_sp; guild++){
-        FunctGroupArray[guild].speciesParams[min_depth_id] = 0;
-        FunctGroupArray[guild].speciesParams[max_depth_id] = -1000000; /* Just a large number */
+        FunctGroupArray[guild].speciesParams[mindepth_id] = 0;
+        FunctGroupArray[guild].speciesParams[maxdepth_id] = -1000000; /* Just a large number */
     }
 
 
@@ -2065,8 +2070,6 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename) {
 	readBacteriaValues(bm, inputDoc->children);
 	readHabitatValues(bm, inputDoc->children);
 
-
-
 	readSpatialThresholdValues(bm, inputDoc->children);
 	readMovementValues(bm, inputDoc->children);
 	readMigrationInformation(bm, inputDoc->children);
@@ -2078,8 +2081,6 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename) {
 	readRecruitmentValues(bm, inputDoc->children);
 	readStockStructureValues(bm, inputDoc->children);
 	readReproductionValues(bm, inputDoc->children);
-
-
 
 
 	//output1DArray(bm->logFile, regIDi, bm->nbox, "regids");
