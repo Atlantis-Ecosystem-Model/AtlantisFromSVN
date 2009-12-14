@@ -127,6 +127,7 @@ xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur, char *tag, 
 
 
 xmlNodePtr parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent, char *tag, char *regEx, char *comment, char *units, int type, char *recommendedValue,
+		int required,
 		void(*initFP)(MSEBoxModel *bm, xmlNodePtr parent),
 		void(*fp)(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr)) {
 
@@ -173,7 +174,7 @@ xmlNodePtr parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent
 			}
 		}
 	}
-	if (found == FALSE)
+	if (found == FALSE && required == TRUE)
 		quit("Could not find any lines to match tag %s, regEx = %s\n", tag, regEx);
 
 	regfree(&(regBuffer));
@@ -211,8 +212,11 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 	 * */
 
 	newNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag);
-	if(newNode == NULL)
+	if(newNode == NULL){
 		newNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag, comment, units, "");
+		addNodeProperty(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+		addNodeProperty(newNode, "AttributeRecommendedValue", recommendedValue);
+	}
 
 	while (fgets(buf, buflen, inputFP) != NULL) {
 
@@ -343,6 +347,8 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 				case spawn_period_id:
 				case age_mat_id:
 				case catcheater_id:
+				case mindepth_id:
+				case maxdepth_id:
 					strcpy(strPtr, varStr);
 					(*strchr(strPtr, '_')) = '\0';
 					speciesStr = strPtr;
@@ -366,6 +372,7 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 				case min_spawn_temp_id:
 				case max_spawn_temp_id:
 				case AgeClassSize_id:
+
 					strcpy(strPtr, varStr);
 					(*strchr(strPtr, '_')) = '\0';
 					speciesStr = strPtr;
@@ -396,13 +403,14 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 
 				}
 
-				printf("varStr = %s\n", varStr);
+
 				/* Get the groupCode */
 				guild = getFunctionalGroupIndex(bm, speciesStr);
 				if(guild != -1){
 
 					/* Get the next token. */
 					valuestr = strtok(NULL, seps);
+					printf("varStr = %s, valuestr = %s\n", varStr, valuestr);
 					/* Set the group attribute - if the node does not already exist it will be created */
 					setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, valuestr);
 				}
@@ -410,8 +418,7 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 		}
 	}
 	regfree(&(regBuffer));
-	addNodeProperty(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
-	addNodeProperty(newNode, "AttributeRecommendedValue", recommendedValue);
+
 	return newNode;
 }
 

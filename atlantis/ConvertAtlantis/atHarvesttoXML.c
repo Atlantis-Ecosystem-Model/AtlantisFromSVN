@@ -1254,7 +1254,7 @@ void FishingDiscardingXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 		"invert_incidmort",
 		"Proportion of the discarded undersize animals that survive discarding",
 		"",
-		FLOAT, "",
+		FLOAT, "", TRUE,
 		createImpactedSpeciesXMLNodes,
 		IncidentalMortalityXML);
 

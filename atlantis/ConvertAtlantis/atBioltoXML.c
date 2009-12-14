@@ -1681,7 +1681,7 @@ void speciesXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 			"Identifier indicating whether vertebrate group is parameterised as a mammal", "", BOOLEAN, "0");
 
 	parseFileSingleLine(bm, fp, groupingNode, "flaglim", "^flag.*lim$", "Flag to turn on population limitation for biomass groups.",
-			"", BOOLEAN, "0",
+			"", BOOLEAN, "0", TRUE,
 			InitInvertSpeciesZeroValuesXML, PopulationLimitationXMLFunction);
 
 	createSpeciesParamXML(bm, fp, groupingNode, flux_thresh_id, "Flux_Threshhold", "BBthresh$", "Threshold BB flux level where damping starts",
@@ -1816,12 +1816,16 @@ void createMovementXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr root
 	createAtlantisLookupValueXML(lookupNode, "3", "Sticky");
 	createAtlantisLookupValueXML(lookupNode, "4", "No explicit movement");
 
-	parseFileSingleLine(bm, fp, groupingNode, "MIN_DEPTH", "mindepth$", "Minimum depth deep benthic groups found at.", "m", FLOAT, "150",
+	parseFileSingleLine(bm, fp, groupingNode, "MIN_DEPTH", "^Bmindepth", "Minimum depth deep groups found at.", "m", FLOAT, "0", TRUE,
 			InitMinDepthXML,
 			MinDepthXMLFunction);
-	parseFileSingleLine(bm, fp, groupingNode, "MAX_DEPTH", "maxdepth$", "Maximum depth deep benthic groups found at.", "m", FLOAT, "250",
+	parseFileSingleLine(bm, fp, groupingNode, "MAX_DEPTH", "^Bmaxdepth", "Maximum depth deep groups found at.", "m", FLOAT, "1800", TRUE,
 			InitMaxDepthXML,
 			MaxDepthXMLFunction);
+
+	createSpeciesParamXML(bm, fp, groupingNode, mindepth_id, "MIN_DEPTH", "_mindepth$", "", "", FLOAT, "");
+	createSpeciesParamXML(bm, fp, groupingNode, maxdepth_id, "MAX_DEPTH", "_maxdepth$", "", "", FLOAT, "");
+
 
 }
 
@@ -2200,14 +2204,14 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 
 	parseFileSingleLine(bm, fp, groupingNode, "InvertebrateSN", "_sn$",
 			"Size of fish eating invertebrates (needed here as required in ecology and assessment libraries). There will be a value in the array for each age group.", "",
-			FLOATARRAY, "",
+			FLOATARRAY, "", TRUE,
 			InitInvertSpeciesZeroValuesXML,	InvertebrateSNXMLFunction);
 
 	//
 	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Detritus_Handover", "Detritus handother deep demersal parameters", "", "");
 
 	parseFileSingleLine(bm, fp, childGroupingNode, "K_TRANS", "k_trans", "Damping coefficient on rate of detritus transferral by benthic filter feeders", "",
-			FLOAT, "",
+			FLOAT, "", TRUE,
 			InitSpeciesOneValuesXML, KTransXMLFunction);
 
 	//createNode(fp, childGroupingNode, "k_trans", "Damping coefficient on rate of detritus transferral by benthic filter feeders", "");
@@ -2223,7 +2227,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 			FLOATARRAY, bm->K_num_cohorts, TRUE,
 			InitVertSpeciesZeroValuesXML, SpeciesLastXMLFunction);
 	parseFileSingleLine(bm, fp, groupingNode, "InvertebrateClearanceRate", "^C_.*_T15$", "Invertebrate Clearance Rate", "mg3(mg N)-1 d-1",
-			FLOATARRAY, "0.0002 - 0.4",
+			FLOATARRAY, "0.0002 - 0.4", TRUE,
 			InitInvertSpeciesZeroValuesXML, InvertebrateClearanceRateXMLFunction);
 
 	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Growth_Rates", "Consumer growth - this is used by Holling type feeding (predcase 0, 1, 2)", "", "");
@@ -2233,7 +2237,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 			InitVertSpeciesZeroValuesXML, SpeciesLastXMLFunction);
 	parseFileSingleLine(bm, fp, childGroupingNode, "InvertebrateGrowthRate", "^mum.*_T15$",
 			"Invertebrate Growth Rate. These are corrected for temperature before use.", "mg N d-1",
-			FLOATARRAY, "0.001 - 2.5",
+			FLOATARRAY, "0.001 - 2.5", TRUE,
 			InitInvertSpeciesZeroValuesXML,	InvertebrateClearanceRateXMLFunction);
 
 	createSpeciesParamXML(
@@ -2296,10 +2300,12 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 	createAtlantisLookupValueXML(lookupNode, "1", "poorer when cooler");
 	createAtlantisLookupValueXML(lookupNode, "2", "poorer when warmer");
 
-	parseFile(bm, fp, childGroupingNode, "FLAG_Q10", "^q10_",
+	/* These values are not required as the Q10 values will default to the generic Q10 value */
+	parseFileSingleLine(bm, fp, childGroupingNode, "FLAG_Q10", "^q10_",
 			"Exponent in temperature effect on rate parameters", "",
-			FLOATARRAY, bm->K_num_tot_sp, FALSE,
+			FLOATARRAY, "2", FALSE,
 			InitSpeciesQ10ValuesXML, SpeciesLastXMLFunction);
+
 }
 
 void createRecruitmentXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
@@ -2321,7 +2327,7 @@ void createRecruitmentXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 			"",
 			FLOATARRAY, bm->K_num_stocks_per_sp, TRUE,
 			InitAgeStructuredSpeciesXML, SpeciesLastXMLFunction);
-	parseFileSingleLine(bm, fp, groupAttribute, "KDENR", "^KDENR_(CEP|PWN)", "", NULL, FLOATARRAY, "0.01",
+	parseFileSingleLine(bm, fp, groupAttribute, "KDENR", "^KDENR_(CEP|PWN)", "", NULL, FLOATARRAY, "0.01", TRUE,
 			NULL, SpeciesLastXMLFunction);
 
 	createSpeciesParamXML(bm, fp, groupingNode, PP_id, "FLAG_PP", "^PP_", "Primary production dependent recruitment", "", FLOAT, "");
