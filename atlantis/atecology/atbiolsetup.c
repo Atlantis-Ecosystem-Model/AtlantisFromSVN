@@ -1661,40 +1661,43 @@ void setActiveFlag(MSEBoxModel *bm, FILE *llogfp)
 	for(ij=0; trnamelist[ij].name != NULL; ij++) {
         id = trIndex(bm->tinfo,bm->ntracer,trnamelist[ij].name);
 
+        //fprintf(llogfp, "trnamelist[ij].name = %s, id = %d\n",trnamelist[ij].name, id);
+
 		guild = 0;
 
 		if(Bioflag[id]){
 			/* Find out which group is being checked */
 			checkdone = 0;
 			for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-				if(!checkdone){
-					for(chrt=0; chrt < FunctGroupArray[sp].numCohorts; chrt++){
-						if(!checkdone){
-							if(FunctGroupArray[sp].isVertebrate == TRUE)
-							{
-								if( id == FunctGroupArray[sp].structNTracers[chrt] ||
-									id == FunctGroupArray[sp].resNTracers[chrt]	||
-									id == FunctGroupArray[sp].NumsTracers[chrt]
-									)
-									{
+				if( FunctGroupArray[sp].habitat_type != EPIFAUNA){
+					if(!checkdone){
+						for(chrt=0; chrt < FunctGroupArray[sp].numCohorts; chrt++){
+							if(!checkdone){
+								if(FunctGroupArray[sp].isVertebrate == TRUE)
+								{
+									if( id == FunctGroupArray[sp].structNTracers[chrt] ||
+										id == FunctGroupArray[sp].resNTracers[chrt]	||
+										id == FunctGroupArray[sp].NumsTracers[chrt]
+										)
+										{
+											guild = sp;
+											checkdone++;
+											break;
+
+									}
+								}
+								else{
+									if(id == FunctGroupArray[sp].totNTracers[chrt]){
 										guild = sp;
 										checkdone++;
 										break;
-
-								}
-							}
-							else{
-								if(id == FunctGroupArray[sp].totNTracers[chrt]){
-									guild = sp;
-									checkdone++;
-									break;
-								}
-
-								/* Check a secondary tracer */
-								if(id == FunctGroupArray[sp].secondNutrientTracerIndex){
-									guild = sp;
-									checkdone++;
-									break;
+									}
+									/* Check a secondary tracer */
+									if(id == FunctGroupArray[sp].secondNutrientTracerIndex){
+										guild = sp;
+										checkdone++;
+										break;
+									}
 								}
 							}
 						}
@@ -1726,8 +1729,9 @@ void setActiveFlag(MSEBoxModel *bm, FILE *llogfp)
 				}
 			}
 
-			//if(verbose > 1)
-			//	fprintf(llogfp, "Doing %s -> %s has Activeflag %d (id %d)\n", trnamelist[ij].name, FunctGroupArray[guild].groupCode, Activeflag[id], id);
+
+//			if(verbose > 1)
+//				fprintf(llogfp, "Doing %s -> %s has Activeflag %d (id %d)\n", trnamelist[ij].name, FunctGroupArray[guild].groupCode, Activeflag[id], id);
 		}
 	}
 
@@ -1892,8 +1896,8 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 								}
 								/**/
 								if(bm->debug && ((bm->debug > debug_stock) && ((sp == bm->which_check) || (sp > bm->K_num_tot_sp)))){
-									fprintf(llogfp,"%s SN-%d: %e RN-%d %e DEN-%d %e\n",
-										bm->spNAME[sp], n, bm->boxes[ij].tr[k][sn], n, bm->boxes[ij].tr[k][rn], n, bm->boxes[ij].tr[k][den]);
+									fprintf(llogfp,"%s box%d-%d, SN-%d: %e RN-%d %e DEN-%d %e\n",
+											bm->spNAME[sp], ij, k, n, bm->boxes[ij].tr[k][sn], n, bm->boxes[ij].tr[k][rn], n, bm->boxes[ij].tr[k][den]);
 								}
 								/**/
 							}
