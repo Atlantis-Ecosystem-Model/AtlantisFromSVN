@@ -1195,6 +1195,10 @@ FILE * initMortPerPredEstFile(MSEBoxModel *bm)
     /** Column definitions **/
     fprintf(fid,"Note rows are prey, columns are predators - all groups printed out as predator and prey for convenience (if not a consumer)\n");
 	fprintf(fid,"Prey");
+	fprintf(fid," startN");
+	fprintf(fid," mL");
+	fprintf(fid," mQ");
+	fprintf(fid," implicitMortality");
 
     /* Active group names for M and F */
     for (sp=0; sp<totnum; sp++) {
@@ -1213,12 +1217,16 @@ FILE * initMortPerPredEstFile(MSEBoxModel *bm)
  *
  *	\brief Routine to write out the data to the mortality per predator files
  *
+ *	The values written out should be a percentage of the groups biomass or total numbers.
+ *
+ *
  *****************************************************************************/
 void writeMortPerPred(FILE *fid, MSEBoxModel *bm)
 {
     int sp = 0, flag_sp = 0, update_date = 0, caseid = 0, pred = 0;
     int totnum = bm->K_num_tot_sp;
-	double start_N = 0.0, natDead_N = 0.0, mort_scale = 0.0, Mest = 0.0;
+	double start_N = 0.0, natDead_N = 0.0, mort_scale = 0.0, Mest = 0.0,
+		total = 0.0;
 
     if ( verbose > 1)
         fprintf(stderr,"Write mortality estimates\n");
@@ -1247,11 +1255,16 @@ void writeMortPerPred(FILE *fid, MSEBoxModel *bm)
 				caseid = expect_id;
 				mort_scale = 365.0 / (365.0 - update_date);
 			}
+			fprintf(fid," %e", start_N);
+			fprintf(fid," %e", mort_scale * bm->calcMLinearMort[sp][caseid] / (start_N + small_num));
+			fprintf(fid," %e", mort_scale * bm->calcMQuadMort[sp][caseid] / (start_N + small_num));
+			fprintf(fid," %e", mort_scale * bm->calcMPredMort[sp][caseid] / (start_N + small_num));
 
 			for (pred=0; pred<totnum; pred++) {
 		       flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
 				if (flag_sp) {
 					natDead_N = bm->calcMnumPerPred[sp][pred][caseid];
+					total += natDead_N;
 					Mest = mort_scale * (natDead_N / (start_N + small_num));
 					fprintf(fid," %e", Mest);
 				}
