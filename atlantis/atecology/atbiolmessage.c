@@ -157,6 +157,10 @@ void calculateBoxBiomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int is
 		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 			 switch(FunctGroupArray[sp].groupType){
 					case AGE_STRUCTURED:
+						fished_chrt = (int)(FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
+						if(fished_chrt < (bm->K_num_cohorts/2))
+							fished_chrt = (bm->K_num_cohorts/2);
+
 						for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
 							sn = FunctGroupArray[sp].structNTracers[n];
 							rn = FunctGroupArray[sp].resNTracers[n];
@@ -171,9 +175,7 @@ void calculateBoxBiomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int is
 								bm->reg_prop[sp][nreg] += biomass;
 							}else{
 								bm->initreg_prop[sp][nreg] += biomass;
-								fished_chrt = (int)(FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
-								if(fished_chrt < (bm->K_num_cohorts/2))
-									fished_chrt = (bm->K_num_cohorts/2);
+
 
 								/* Need to store target species biomass here so can be used in calculations for Dan Holland's
 								   economically based effort model (movement code not executed before Economics done, so need
