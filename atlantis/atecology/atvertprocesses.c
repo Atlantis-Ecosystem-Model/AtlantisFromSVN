@@ -150,6 +150,9 @@ value calculated in ParameterQ10 instead of the general temp_influence.
 
 05-11-2009 Bec Gorton
 Trunk Merge 1126 - Added minimum size of reproduction for vertebrates
+
+14-12-2009 Bec Gorton
+Trunk merge 1425 - Added the calcMLinearMort, calcMQuadMort and calcMPredMort arrays to store different mortality values.
  ***************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -468,6 +471,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE S
 								 }
 								 **/
 
+								/* The amount of fish available - this value is a biomass value */
 								eatthis = step1 * ((SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (bm->cell_vol
 										+ small_num));
 								fish_available += eatthis;
@@ -591,6 +595,7 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, 
 
 							initratio = ratio;
 
+							/* Calculate the number eaten */
 							step1 = grazedfish * ratio * bm->cell_vol / (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id] + small_num);
 
 							bm->VERT_PREYeaten[prey][preychrt] += step1;
@@ -865,6 +870,11 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE 
 	/* Total mortality */
 	*mort = nat_mort + pred_mort;
 
+	/* Update the linear mortality, quad mortality and mortality due to explict birds and mammals */
+	bm->calcMLinearMort[guildcase][current_id] += (mL * nums);
+	bm->calcMQuadMort[guildcase][current_id] += (mQ * nums * nums);
+	bm->calcMPredMort[guildcase][current_id] += (pred_mort);
+
 	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
 		fprintf(llogfp, "Vert_mortality outcomes: guildcase = %d, chrt = %d, age_mat = %d, mL = %e, mQ = %e, pred_mort = %e, nat_mort = %e, mortality = %e, SBtoDR = %.20e, FDStoDR = %.20e, waste = %.20e\n",
 			guildcase,
@@ -969,6 +979,7 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 				bm->DetritusProdGlobal[level_id][wc_id][DRdet_id] += VprodDRchrt;
 				bm->NutsProdGlobal[level_id][wc_id][NH_id] += VreleaseNHchrt;
 
+				/* Update the invertebrate eaten values  - the vertebrates have already been handled in Partition_grazed_fish. */
 				for (habitat = wc_id; habitat <= epi_id; habitat++) {
 					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 						if (FunctGroupArray[sp].isPrey == TRUE) {
@@ -1879,6 +1890,8 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					}
 
 					if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
+
+	                	/* yoy = young of the year */
 						yoysum = 0;
 						for (i = 0; i < maxstock_id; i++) {
 							yoysum += VERTembryo[species][i];
@@ -1896,6 +1909,18 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 							bm->calcMnumPerPred[species][pred][hist_id] = bm->calcMnumPerPred[species][pred][expect_id];
 							bm->calcMnumPerPred[species][pred][expect_id] = 0;
 						}
+
+
+						/* Update the linear mortality, quad mortality and mortality due to explict birds and mammals */
+						bm->calcMLinearMort[species][hist_id] = bm->calcMLinearMort[species][expect_id];
+						bm->calcMLinearMort[species][expect_id] = 0;
+
+						bm->calcMQuadMort[species][hist_id] = bm->calcMQuadMort[species][expect_id];
+						bm->calcMQuadMort[species][expect_id] = 0;
+
+						bm->calcMPredMort[species][hist_id] = bm->calcMPredMort[species][expect_id];
+						bm->calcMPredMort[species][expect_id] = 0;
+
 						FunctGroupArray[species].speciesParams[calcPerPredupdate_date_id] = bm->TofY;
 
 						/* Update Pseudo assessment estimates */
@@ -1903,7 +1928,12 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						if (fished_chrt < (bm->K_num_cohorts / 2))
 							fished_chrt = (bm->K_num_cohorts / 2);
 
-						if (!fished_chrt) {
+						/* If the fished cohort for this group is the first cohort then we want to
+						 * count the young of year (yoy) as the start numbers
+						 * Don't think this can ever happen due to check above!
+						 */
+
+						if (fished_chrt == 0) {
 							/* Store last year's records in case they're needed in the assessment */
 							bm->calcMnum[species][hist_id] = bm->calcMnum[species][expect_id];
 							bm->calcFnum[species][hist_id] = bm->calcFnum[species][expect_id];
@@ -2908,6 +2938,7 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 	FPTYPE dennow = 0, denup = 0, snnow = 0, rnnow = 0, totsum = 0, nextden = 0, sp_AgeSize = 0, sp_AgeClassSize = 0, oldden = 0, oldSN = 0, oldRN = 0,
 			finalmig = 0, avgsn = 0, avgrn = 0, totmig = 0;
 
+	double totalDen = 0.0;
 	if (((bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->dayt > bm->checkstart))
 		do_debug = 1;
 	else
@@ -2968,6 +2999,9 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 				for (cohort = 0; cohort < bm->K_num_cohorts; cohort++) {
 					tot_new_mat[cohort] = 0;
 					for (k = 0; k < maxstock; k++) {
+
+
+						/* tot_new_mat = sum of vertebrates aging in this cohort */
 						tot_new_mat[cohort] += bm->agingVERT[sp][cohort][k][DEN_id];
 
 						/* Correct SN and RN to average rather than cumulative value */
@@ -2989,6 +3023,10 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 				/* Get stock structure */
 				for (k = 0; k < maxstock; k++) {
 					for (cohort = 0; cohort < bm->K_num_cohorts; cohort++) {
+						/* proportion of aging vertebrates aging in this stock */
+						/* Proportion of total vertebrates aging into this cohort that are in this stock */
+
+
 						spSTOCKprop[k][cohort] = bm->agingVERT[sp][cohort][k][DEN_id] / tot_new_mat[cohort];
 					}
 				}
@@ -3127,6 +3165,21 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 								 into it	(their settlement is all handed back in Vertebrate_Reproduction()).
 								 Note that totprop_mig is the proportion of the updated ages that need
 								 to go into the Migration Array instead of these boxes here */
+
+								/*
+								 * 	bm->agingVERT[sp][cohort][stock_id][DEN_id] = number of vertebrates in this stock that are aging into
+								 *  the this cohort.
+								 *
+								 *
+								 *  AGEnewden[sp][cohort][k][ij] = proportion of the vertebrates in this box/layer.
+								 *
+								 *  spSTOCKprop[stock_id][cohort] =  Proportion of total vertebrates aging into this cohort that are in this stock
+								 *
+								 *
+								 *  AGE_stock_struct_prop = total number of vertebrates in cohort ageclass that are in this stock.
+								 *
+								 *
+								 */
 								denup = (1.0 - totprop_mig[sp][cohort]) * bm->agingVERT[sp][cohort][stock_id][DEN_id] * AGEnewden[sp][cohort][k][ij]
 										* spSTOCKprop[stock_id][cohort] / AGE_stock_struct_prop[sp][cohort][stock_id];
 
@@ -3144,9 +3197,6 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 								if (do_debug && (bm->which_check == sp)) {
 									fprintf(llogfp, "Time: %e, box%d-%d %s-chrt%d, dennow: %e, snnow: %e, aging-stock%d-SN: %e, denup: %e, nextden: %e\n",
 											bm->dayt, ij, k, FunctGroupArray[sp].groupCode, cohort, dennow, snnow, stock_id, bm->agingVERT[sp][cohort][stock_id][SN_id],
-											denup, nextden);
-									fprintf(llogfp, "Time: %e, box%d-%d %s-chrt%d, dennow: %e, rnnow: %e, aging-stock%d-RN: %e, denup: %e, nextden: %e\n",
-											bm->dayt, ij, k, FunctGroupArray[sp].groupCode, cohort, dennow, rnnow, stock_id, bm->agingVERT[sp][cohort][stock_id][RN_id],
 											denup, nextden);
 									fprintf(llogfp, "Time: %e, box: %d-%d %s-chrt%d den: %e (dennow: %e, agingDEN: %e, AGEnewden: %e, stockratio: %e)\n",
 											bm->dayt, ij, k, FunctGroupArray[sp].groupCode, cohort, bm->boxes[ij].tr[k][den], dennow,
@@ -3175,6 +3225,30 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 						}
 					}
 				}
+
+				if(sp == bm->which_check){
+					double grandTotal = 0.0;
+					for(cohort=0; cohort<bm->K_num_cohorts; cohort++){
+
+						totalDen = 0.0;
+						den = FunctGroupArray[sp].NumsTracers[cohort];
+
+						for(ij=0; ij<bm->nbox; ij++){
+							if(bm->boxes[ij].type != BOUNDARY){
+								diff = bm->wcnz - bm->boxes[ij].nz;
+								for(k=0; k<bm->boxes[ij].nz; k++){
+									totalDen += bm->boxes[ij].tr[k][den];
+								}
+							}
+						}
+
+						grandTotal += totalDen;
+						//fprintf(llogfp, "Update_Aged_Cohort %s;%d = %e\n", bm->spNAME[sp], cohort, totalDen);
+					}
+
+					//fprintf(llogfp, "Update_Aged_Cohort %s = %e\n", bm->spNAME[sp], grandTotal);
+				}
+
 
 				/* Reset update */
 				FunctGroupArray[sp].speciesParams[need_matupdate_id] = 0;
@@ -3243,6 +3317,12 @@ void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp) {
 			}
 		}
 	}
+
+	//	for(cohort = 0; cohort < bm->K_num_cohorts; cohort++){
+	//		fprintf(llogfp, "Prepare_Age_Distrib. %s:%d, totden[%d][%d] = %e\n",bm->spNAME[sp], cohort, sp, cohort, totden[sp][cohort]);
+	//	}
+
+
 
 	/* Normalise distributions */
 	for (cohort = 0; cohort < bm->K_num_cohorts; cohort++) {
