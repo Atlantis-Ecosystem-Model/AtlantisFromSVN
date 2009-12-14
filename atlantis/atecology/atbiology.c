@@ -109,6 +109,9 @@
 				14-12-2009 Bec Gorton
 				Added additional checking in case the tracer value is infinite. Also removed redundant
 				checks on the tracer values in AdapDiffMethod.
+
+				15-12-2009 Bec Gorton
+				Trunk merge 1427 - Added the calcMLinearMort, calcMQuadMort and calcMPredMort arrays to store different mortality values.
 **************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -1119,11 +1122,20 @@ void UpdateMortEsts(MSEBoxModel *bm, double dtsz, FILE *llogfp)
 
 			   Also reset for next iteration.
 			 */
-				bm->calcMnumPerPred[prey][pred][expect_id] += bm->calcMnumPerPred[prey][pred][current_id] * bm->dt;
+				bm->calcMnumPerPred[prey][pred][expect_id] += (bm->calcMnumPerPred[prey][pred][current_id] * bm->dt);
 				bm->calcMnumPerPred[prey][pred][current_id] = 0;
 
 
 			}
+			/* Update the linear mortality, quad mortality and mortality due to explict birds and mammals */
+			bm->calcMLinearMort[prey][expect_id] += bm->calcMLinearMort[prey][current_id] * bm->dt;
+			bm->calcMQuadMort[prey][expect_id] += bm->calcMQuadMort[prey][current_id] * bm->dt;
+			bm->calcMPredMort[prey][expect_id] += bm->calcMPredMort[prey][current_id] * bm->dt;
+
+			bm->calcMLinearMort[prey][current_id] = 0;
+			bm->calcMQuadMort[prey][current_id] = 0;
+			bm->calcMPredMort[prey][current_id] = 0;
+
 			bm->calcMnum[prey][expect_id] += bm->calcMnum[prey][current_id] * bm->dt;
 			bm->calcMnum[prey][current_id] = 0;
 			bm->calcFnum[prey][expect_id] += bm->calcFnum[prey][current_id] * bm->dt;
@@ -1133,6 +1145,11 @@ void UpdateMortEsts(MSEBoxModel *bm, double dtsz, FILE *llogfp)
 				bm->calcMnumPerPred[prey][pred][expect_id] += bm->calcMnumPerPred[prey][pred][current_id] * dtsz;
 				bm->calcMnumPerPred[prey][pred][current_id] = 0;
 			}
+
+			bm->calcMLinearMort[prey][current_id] = 0;
+			bm->calcMQuadMort[prey][current_id] = 0;
+			bm->calcMPredMort[prey][current_id] = 0;
+
 			bm->calcMnum[prey][expect_id] += bm->calcMnum[prey][current_id] * dtsz;
 			bm->calcMnum[prey][current_id] = 0;
 			if(it_count == 1){ /* Fishing only done once per timestep */
