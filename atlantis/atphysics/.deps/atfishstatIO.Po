@@ -32,7 +32,8 @@ atfishstatIO.o: atfishstatIO.c /usr/include/stdio.h \
   ../atimplementation/include/atImplementationModule.h \
   ../atharvest/include/atHarvestModule.h \
   ../atecology/include/atecologyModule.h \
-  ../ateconomic/include/atEconomicModule.h
+  ../ateconomic/include/atEconomicModule.h \
+  ../atCLAMLink/include/atCLAMModule.h
 
 /usr/include/stdio.h:
 
@@ -157,3 +158,5 @@ atfishstatIO.o: atfishstatIO.c /usr/include/stdio.h \
 ../atecology/include/atecologyModule.h:
 
 ../ateconomic/include/atEconomicModule.h:
+
+../atCLAMLink/include/atCLAMModule.h:

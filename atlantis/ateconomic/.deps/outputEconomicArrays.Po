@@ -37,6 +37,7 @@ outputEconomicArrays.o: outputEconomicArrays.c /usr/include/stdio.h \
   ../atharvest/include/atHarvestModule.h \
   ../atecology/include/atecologyModule.h \
   ../ateconomic/include/atEconomicModule.h \
+  ../atCLAMLink/include/atCLAMModule.h \
   ../atlantisUtil/include/atlantisutil.h \
   /usr/include/libxml2/libxml/xmlmemory.h \
   /usr/include/libxml2/libxml/xmlversion.h \
@@ -197,6 +198,8 @@ outputEconomicArrays.o: outputEconomicArrays.c /usr/include/stdio.h \
 ../atecology/include/atecologyModule.h:
 
 ../ateconomic/include/atEconomicModule.h:
+
+../atCLAMLink/include/atCLAMModule.h:
 
 ../atlantisUtil/include/atlantisutil.h:
 

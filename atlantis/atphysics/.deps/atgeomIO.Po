@@ -27,7 +27,8 @@ atgeomIO.o: atgeomIO.c /usr/include/string.h /usr/include/features.h \
   ../atimplementation/include/atImplementationModule.h \
   ../atharvest/include/atHarvestModule.h \
   ../atecology/include/atecologyModule.h \
-  ../ateconomic/include/atEconomicModule.h
+  ../ateconomic/include/atEconomicModule.h \
+  ../atCLAMLink/include/atCLAMModule.h
 
 /usr/include/string.h:
 
@@ -136,3 +137,5 @@ atgeomIO.o: atgeomIO.c /usr/include/string.h /usr/include/features.h \
 ../atecology/include/atecologyModule.h:
 
 ../ateconomic/include/atEconomicModule.h:
+
+../atCLAMLink/include/atCLAMModule.h:

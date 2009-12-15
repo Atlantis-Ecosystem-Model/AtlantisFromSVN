@@ -28,7 +28,8 @@ atphysics.o: atphysics.c /usr/include/stdio.h /usr/include/features.h \
   ../atharvest/include/atHarvestModule.h \
   ../atecology/include/atecologyModule.h \
   ../ateconomic/include/atEconomicModule.h \
-  ../atphysics/include/atPhysics.h ../atlantisUtil/include/atlantisutil.h \
+  ../atCLAMLink/include/atCLAMModule.h ../atphysics/include/atPhysics.h \
+  ../atlantisUtil/include/atlantisutil.h \
   /usr/include/libxml2/libxml/xmlmemory.h \
   /usr/include/libxml2/libxml/xmlversion.h \
   /usr/include/libxml2/libxml/xmlexports.h \
@@ -162,6 +163,8 @@ atphysics.o: atphysics.c /usr/include/stdio.h /usr/include/features.h \
 ../atecology/include/atecologyModule.h:
 
 ../ateconomic/include/atEconomicModule.h:
+
+../atCLAMLink/include/atCLAMModule.h:
 
 ../atphysics/include/atPhysics.h:
 

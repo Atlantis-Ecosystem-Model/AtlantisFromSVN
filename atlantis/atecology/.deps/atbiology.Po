@@ -30,6 +30,7 @@ atbiology.o: atbiology.c /usr/include/stdio.h /usr/include/features.h \
   ../atharvest/include/atHarvestModule.h \
   ../atecology/include/atecologyModule.h \
   ../ateconomic/include/atEconomicModule.h \
+  ../atCLAMLink/include/atCLAMModule.h \
   ../atlantisUtil/include/atlantisutil.h \
   /usr/include/libxml2/libxml/xmlmemory.h \
   /usr/include/libxml2/libxml/xmlversion.h \
@@ -173,6 +174,8 @@ atbiology.o: atbiology.c /usr/include/stdio.h /usr/include/features.h \
 ../atecology/include/atecologyModule.h:
 
 ../ateconomic/include/atEconomicModule.h:
+
+../atCLAMLink/include/atCLAMModule.h:
 
 ../atlantisUtil/include/atlantisutil.h:
 
