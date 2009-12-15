@@ -134,11 +134,12 @@ AC_CONFIG_FILES([Makefile
                  atecology/Makefile
                  ateconomic/Makefile
                  atlantisUtil/Makefile
-                 atlantismain/Makefile                 
+                 atlantismain/Makefile 
+                 atlink/Makefile
+                 atCLAMLink/Makefile                
                  atmanage/Makefile
                  atharvest/Makefile
                  atimplementation/Makefile
                  atphysics/Makefile
-                 sjwlib/Makefile
-                 atlink/Makefile])
+                 sjwlib/Makefile])
 AC_OUTPUT

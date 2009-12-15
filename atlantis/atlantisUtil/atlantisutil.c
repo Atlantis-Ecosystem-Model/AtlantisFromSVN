@@ -880,9 +880,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	}
 
 	/* Read in the CLAMLinkage input file */
-	if(do_CLAMLinkage){
-	    readCLAMLinkParams(bm, bm->CLAMLinkageprmIfname);
-	}
+//	if(do_CLAMLinkage){
+//	    readCLAMLinkParams(bm, bm->CLAMLinkageprmIfname);
+//	}
 
 	/* Before start model run make sure any updates to vertebrate numbers due to run.prm rescaling
 	   are reflected in NTracers before printout first value

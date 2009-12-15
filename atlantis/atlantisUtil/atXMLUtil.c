@@ -424,7 +424,7 @@ xmlNodePtr createAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeNam
  */
 xmlNodeSetPtr getAtlantisXMLNodeList(int type, xmlNodePtr parent, char *attributeName) {
     char xpath[1000];
-    xmlNodePtr returnValue;
+    xmlNodeSetPtr returnValue;
     xmlXPathObjectPtr attributeNode;
     /**
      * See if the node already exists.
@@ -463,6 +463,7 @@ xmlNodePtr getAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName) 
     xmlNodeSetPtr nodeSet = getAtlantisXMLNodeList(type, parent, attributeName);
     if(nodeSet != NULL)
         return nodeSet->nodeTab[0];
+    return NULL;
 }
 
 xmlNodePtr getOrCreateAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName) {
