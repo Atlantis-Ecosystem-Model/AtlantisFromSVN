@@ -1093,12 +1093,12 @@ void  Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp)
 						bm->SP_FISHERYprms[sp][nf][catch_allowed] = bm->SP_FISHERYprms[sp][nf][trip_lim_id];
 
 					/* Reset TripCatch for the new trip */
-					bm->TripCatch[spp_id][nf] = 0.0;
+					bm->TripCatch[sp][nf] = 0.0;
 
 					//if((bm->debug == debug_econeffort) || (bm->debug == debug_econ)){
-					if(spp_id == FDB_id){
+					if(sp == FDB_id){
 						fprintf(llogfp, "Time: %e, fishery: %s, sp: %s, totallowedcatch: %e (orig: %e), TotCumCatch: %e, catch_allowed: %e, trip_lim: %e (tripcatch: %e)\n",
-							bm->dayt, bm->fisheryNAME[nf], bm->spNAME[spp_id], totallowedcatch, quotabit, bm->TotCumCatch[sp][nf], bm->SP_FISHERYprms[spp_id][nf][catch_allowed], bm->SP_FISHERYprms[spp_id][nf][trip_lim_id], bm->TripCatch[spp_id][nf]);
+							bm->dayt, bm->fisheryNAME[nf], bm->spNAME[sp], totallowedcatch, quotabit, bm->TotCumCatch[sp][nf], bm->SP_FISHERYprms[sp][nf][catch_allowed], bm->SP_FISHERYprms[sp][nf][trip_lim_id], bm->TripCatch[sp][nf]);
 					}
 				}
 			}

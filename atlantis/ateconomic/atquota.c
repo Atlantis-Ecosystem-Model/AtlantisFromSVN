@@ -156,9 +156,9 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 							}
 						}
 
-						if(spp_id == FDB_id){
+						if(sp == FDB_id){
 							fprintf(llogfp, "Time: %e, %s deemed_vale %s: %e (fdv: %d, fixed_cost: %e, quota_trip: %d, catch_count: %e,  quota: %e, saleprice: %e, DVscale: %e\n",
-								bm->dayt, bm->fisheryNAME[nf], bm->spNAME[spp_id], FinalDV, fdv, bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id], quota_trip, catch_count, quota, bm->SP_FISHERYprms[spp_id][nf][saleprice_id], DVscale);
+								bm->dayt, bm->fisheryNAME[nf], bm->spNAME[sp], FinalDV, fdv, bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id], quota_trip, catch_count, quota, bm->SP_FISHERYprms[sp][nf][saleprice_id], DVscale);
 						}
 
 						/* Just make sure deemed values don't start increasing the sale price */
