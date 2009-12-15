@@ -411,30 +411,58 @@ xmlNodePtr createAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeNam
 	return attributeNode;
 }
 
+
+
+/*
+ * brief Find the xml node in the given document with the given xpath.
+ * The xpath is assumed to be relative to the given parent.
+ *
+ * Will currently return NULL if the node is not found.
+ * This function should be changed to return a result TRUE or FALSE
+ * and return the pointer to the node as an output parameter.
+ *
+ */
+xmlNodeSetPtr getAtlantisXMLNodeList(int type, xmlNodePtr parent, char *attributeName) {
+    char xpath[1000];
+    xmlNodePtr returnValue;
+    xmlXPathObjectPtr attributeNode;
+    /**
+     * See if the node already exists.
+     */
+    buildNodeXPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
+
+    if (verbose > 0)
+        printf("getAtlantisXMLNodeList: xpath = %s\n", xpath);
+
+    attributeNode = execute_xpath_expression(parent->doc, (unsigned char *) xpath, NULL);
+
+    if (attributeNode == NULL)
+        return NULL;
+
+    if (attributeNode->nodesetval->nodeNr > 0) {
+        returnValue = attributeNode->nodesetval;
+    } else {
+        xmlXPathFreeObject(attributeNode);
+        return NULL;
+    }
+    xmlXPathFreeObject(attributeNode);
+    return returnValue;
+}
+
+/*
+ * brief Find the xml node in the given document with the given xpath.
+ * The xpath is assumed to be relative to the given parent.
+ *
+ * Will currently return NULL if the node is not found.
+ * This function should be changed to return a result TRUE or FALSE
+ * and return the pointer to the node as an output parameter.
+ *
+ */
 xmlNodePtr getAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName) {
-	char xpath[1000];
-	xmlNodePtr returnValue;
-	xmlXPathObjectPtr attributeNode;
-	/**
-	 * See if the node already exists.
-	 */
-	buildNodeXPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
-//		if (verbose > 0)
-			//printf("xpath = %s\n", xpath);
 
-	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *) xpath, NULL);
-
-	if (attributeNode == NULL)
-		return NULL;
-
-	if (attributeNode->nodesetval->nodeNr > 0) {
-		returnValue = attributeNode->nodesetval->nodeTab[0];
-	} else {
-		xmlXPathFreeObject(attributeNode);
-		return NULL;
-	}
-	xmlXPathFreeObject(attributeNode);
-	return returnValue;
+    xmlNodeSetPtr nodeSet = getAtlantisXMLNodeList(type, parent, attributeName);
+    if(nodeSet != NULL)
+        return nodeSet->nodeTab[0];
 }
 
 xmlNodePtr getOrCreateAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName) {
