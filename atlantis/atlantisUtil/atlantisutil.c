@@ -1578,6 +1578,8 @@ void modelshutdown(MSEBoxModel *bm)
 	free2d(bm->TotCumBiCatch);
 	free2d(bm->TotCumDiscards);
 	i_free2d(bm->inQuota);
+	if(bm->LeverQueue)
+		d_free3d(bm->LeverQueue);
 
 	/* Free market arrays */
 	printf("Freeing market arrays\n");
