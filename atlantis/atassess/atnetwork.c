@@ -67,9 +67,9 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 
 			switch(j)
 				{
-				case PLinv_id:
-				case DFinv_id:
-				case PSinv_id:
+				case PLpred_id:
+				case DFpred_id:
+				case PSpred_id:
 				case MBpred_id:  /* Phytoplankton and Microphytobenthos */
 					eatnetwk[j+1][z] = 0;
 					prodnetwk[j+1][z] = sampleprod[sp][z][id];
@@ -77,11 +77,11 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 					exportnetwk[j+1][z] = 0;
 					importnetwk[j+1][z] = 0.0;
 					break;
-				case ZSinv_id:
-				case ZMinv_id:
-				case ZLinv_id:
-				case ZGinv_id:  /* Zooplankton */
-					eatnetwk[j+1][z] = sampleeat[sp-2][z][id];
+				case ZSpred_id:
+				case ZMpred_id:
+				case ZLpred_id:
+				case ZGpred_id:  /* Zooplankton */
+					eatnetwk[j+1][z] = sampleeat[sp-3][z][id];
 					prodnetwk[j+1][z] = sampleprod[sp][z][id];
 					u = drandom(1.0, 3.0);
 					ge = u / 10.0;
@@ -92,8 +92,8 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 					exportnetwk[j+1][z] = 0;
 					importnetwk[j+1][z] = 0.0;
 					break;
-				case CEPinv_id:
-				case PWNinv_id:
+				case CEPpred_id:	/* Cephalopods */
+				case PWNpred_id:	/* and Squid */
 				case BDpred_id:
 				case BCpred_id:
 				case BFSpred_id:
@@ -102,8 +102,8 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 				case BGpred_id:
 				case BMSpred_id:
 				case BMLpred_id:
-				case BMDpred_id: /* Cephalopods, prawns and benthos */
-					eatnetwk[j+1][z] = sampleeat[sp-2][z][id];
+				case BMDpred_id: /* and benthos */
+					eatnetwk[j+1][z] = sampleeat[sp-3][z][id];
 					prodnetwk[j+1][z] = sampleprod[sp][z][id];
 					u = drandom(1.0, 3.0);
 					ge = u / 10.0;
@@ -118,7 +118,7 @@ the main biological calculations in Atlantis and the advection etc terms aren't 
 				case MApred_id:
 				case SGpred_id:  /* Macrophytes */
 					eatnetwk[j+1][z] = 0;
-					prodnetwk[j+1][z] = sampleprod[j][z][id];
+					prodnetwk[j+1][z] = sampleprod[j - 3][z][id];
 					biomnetwk[j+1][z] = samplebiom[j][z][id];
 					exportnetwk[j+1][z] = invstockinfo[fcatch_id][sp][z][id] / (zonearea[z] + TINY);
 					importnetwk[j+1][z] = 0.0;

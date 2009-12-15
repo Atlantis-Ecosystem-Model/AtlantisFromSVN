@@ -73,10 +73,12 @@ void Classical_Assessment(MSEBoxModel *bm, FILE *ofp)
 		case no_assess:	/* No assessment */
 			break;
 		case schafer_model:	/* Schafer production model used in the assessment */
+			printf("Doing surplus production for %s\n", bm->spNAME[sp]);
 			Schafer_Production_Assessment(bm,sp,assess_flag_sp,assess_bootstrap_sp,pmodel_sp,
 				top_pcnt,bot_pcnt,ofp);
 			break;
 		case VPA_model: /* ADAPT VPA used in the assessment */
+			printf("Doing VPA for %s\n", bm->spNAME[sp]);
 			VPA_Assessment(bm,sp,assess_flag_sp,assess_bootstrap_sp,mort_sp,top_pcnt,bot_pcnt,
 				ofp);
 			break;
@@ -89,6 +91,7 @@ void Classical_Assessment(MSEBoxModel *bm, FILE *ofp)
 				bot_pcnt,ofp);
 			break;
 		case CAB_mimic: /* Assessment mimic - as time saver, uses perfect knowledge with error */
+			printf("Doing integrates assessment for %s\n", bm->spNAME[sp]);
 			Assessment_mimic(bm,sp,assess_flag_sp,assess_bootstrap_sp,mort_sp,top_pcnt,
 				bot_pcnt,ofp);
 			break;
@@ -127,6 +130,8 @@ prm_sp in the flag indicating whether assymetry assumed in the production model
 	FPTYPE GRD = 1.2;
 	/* Current year since assessment started */
 	int YrMax = (int)floor(ROUNDGUARD + ((bm->dt - bm->tassessstart)/(86400.0 * 365.0)));
+	CTData = AllocInit1DArrayDouble(YrMax+1, 0.0);
+	ITData = AllocInit1DArrayDouble(YrMax+1, 0.0);
 
 	/* Number of dimensions in data arrays to be solved */
 	if((int)(prm_sp)){
@@ -338,7 +343,7 @@ void ProdCalc(int ndim, int sp, int nchrt, int YrMax, FPTYPE prm_sp, FILE *ofp)
 	prm_sp = 0: Constant q and p
 	prm_sp = 1: Constant q, assymetric p
 	prm_sp = 2: Changing q, constant p
-	prm_sp = 3: Constant q, assymetric p
+	prm_sp = 3: changing q, assymetric p
 	*/
 	model_state = (int)(prm_sp);
 

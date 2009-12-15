@@ -153,6 +153,8 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 			bm->sample_now = 1;
 			bm->annual_assess = 1;
 		}
+
+		printf("Time: %e, annual_sample: %d, numsteps: %d annual_assess: %d\n", bm->dayt, bm->annual_sample, numsteps, bm->annual_assess);
 	}
 
 	return;

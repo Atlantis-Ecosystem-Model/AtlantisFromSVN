@@ -180,7 +180,8 @@ void Amoeba(int assessing, int sp, FPTYPE dayt, char* speciesname, FPTYPE **p, F
 	*/
 
 	int i = 0,j = 0, ilo = 0, ihi = 0, inhi = 0;
-	int mpts=ndim+1;
+	//int mpts=ndim+1;
+	int mpts=ndim;
 	FPTYPE ytry = 0, ysave = 0, sum = 0, rtol = 0;
 	FPTYPE *psum = alloc1d(ndim);  /* Temporary storage */
 
@@ -189,7 +190,7 @@ void Amoeba(int assessing, int sp, FPTYPE dayt, char* speciesname, FPTYPE **p, F
 	sum = 0;
 	for(j=0; j<ndim; j++){
 		for(i=0; i<mpts; i++){
-			sum+= p[i][j];
+			sum += p[i][j];
 			psum[j] = sum;
 		}
 	}
