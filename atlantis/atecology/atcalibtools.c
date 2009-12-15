@@ -247,7 +247,7 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 						/**/
 						if(bm->debug && (((bm->debug == debug_age) || (bm->debug == debug_migrate)) && (sp == bm->which_check) && (bm->dayt > bm->checkstart))){
 							fprintf(llogfp,"Time: %e, %s-%d mig-%d added abund: %e\n",
-								bm->dayt, FunctGroupArray[sp].groupCode, n, ij, Migration[spmig][ij][n][DEN_id]);
+								bm->dayt, FunctGroupArray[sp].groupCode, n, ij, Migration[sp][ij][n][DEN_id]);
 						}
 						/**/
 
