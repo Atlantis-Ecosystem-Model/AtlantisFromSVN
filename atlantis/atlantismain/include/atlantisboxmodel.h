@@ -198,6 +198,10 @@
 					Merged with trunk - revision 1423
 					Added the calcMLinearMort, calcMQuadMort and calcMPredMort arrays to store different mortality values.
 
+					15-12-2009 Bec Gorton
+					Trunk merge 1437 - Added the atCLAMModule header file. Normally this would only be
+					included in a win environment but for now it shall be included regardless of the environment.
+                    Also added an additional debugging option for the CLAM.
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -212,7 +216,7 @@
 #include <atHarvestModule.h>
 #include <atecologyModule.h>
 #include <atEconomicModule.h>
-
+#include <atCLAMModule.h>
 
 #ifndef WIN32
 	int _isnan( FPTYPE v );
@@ -1035,6 +1039,7 @@ to later itcounts)
 #define debug_general 18	// debug everything
 #define debug_biology_process 20 //print the biology process function parameters
 #define debug_prey_biology_process 21 //print the biology process function parameter
+#define clam_debug 22
 
 /***************************************************************************************************
  For Fisheries
@@ -3469,6 +3474,7 @@ typedef struct
 	char    econprmIfname[BMSLEN];   /**< economics model parameter file */
 	char    functionGroupIfname[BMSLEN];   /**< functional group parameter file */
 	char    fisheryIfname[BMSLEN];   /**< Fishery parameter file */
+	char    CLAMLinkageprmIfname[BMSLEN];   /**< The parameter file for the CLAM linkage code */
 
 	char    startfname[BMSLEN];		 /**< output base name - readin from command line and
 									    stored here so can create other files with this
@@ -4536,6 +4542,9 @@ typedef struct
 	EwELinkStruct *eweLinkModule;
 
 
+	//#ifdef _WIN32
+	atCLAMAtlantisLinkStructure *atCLAMLinkModule;
+	//#endif
 	/*@}*/
 
 } MSEBoxModel;
