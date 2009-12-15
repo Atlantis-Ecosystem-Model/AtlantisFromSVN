@@ -102,6 +102,11 @@
 
 	14-12-2009 Bec Gorton
 	Trunk merge 1424. Added the calcMLinearMort, calcMQuadMort and calcMPredMort arrays to store different mortality values.
+
+
+	15-12-2009 Bec Gorton
+	Trunk merge 1439 - Added the code to read in the clamlinkage input file.
+
  *********************************************************************/
 
 
@@ -132,6 +137,7 @@ int do_physics = 0;
 int do_assess = 0;
 int do_manage = 0;
 int do_economics = 0;
+int do_CLAMLinkage = 0;
 int not_tracking_flux;
 
 FILE *logfp;
@@ -255,6 +261,12 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 				strncpy(bm->fisheryIfname, *++argv, BMSLEN);
 				argc--;
 				break;
+			case 'w':
+                if( argc < 2 ) Usage();
+                do_CLAMLinkage = 1;
+                strncpy(bm->CLAMLinkageprmIfname, *++argv,BMSLEN);
+                argc--;
+                break;
 			default:
 				Usage();
 				break;
@@ -867,6 +879,10 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		do_physics = 0;
 	}
 
+	/* Read in the CLAMLinkage input file */
+	if(do_CLAMLinkage){
+	    readCLAMLinkParams(bm, bm->CLAMLinkageprmIfname);
+	}
 
 	/* Before start model run make sure any updates to vertebrate numbers due to run.prm rescaling
 	   are reflected in NTracers before printout first value
@@ -1915,3 +1931,20 @@ void setupParamStrings(MSEBoxModel *bm)
 
 }
 
+
+/*
+ * \brief Get the index of the given tracer
+ *
+ * return -1 if not found.
+ */
+int getTracerID(MSEBoxModel *bm, char *tracerName){
+    int returnValue = -1;
+    int i;
+
+    for(i = 0; i < bm->ntracer; i++){
+        if(strcmp(bm->tinfo[i].name, tracerName) == 0)
+            return i;
+    }
+
+    return returnValue;
+}
