@@ -76,6 +76,7 @@ xmlNodePtr createAtlantisLookupValueXML(xmlNodePtr parent, char *value, char *de
 
 xmlNodePtr createAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName, char *commentString, char *units, char *value);
 xmlNodePtr getAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName);
+xmlNodeSetPtr getAtlantisXMLNodeList(int type, xmlNodePtr parent, char *attributeName);
 xmlNodePtr getOrCreateAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName);
 void setAtlantisXMLNodeValue(int type, xmlNodePtr parent, char *attributeName, char *value);
 void setAtlantisXMLNodeValueReplace(int type, xmlNodePtr parent, char *attributeName, char *value, int size, int replaceIndex);

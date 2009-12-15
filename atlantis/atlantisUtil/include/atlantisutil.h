@@ -87,6 +87,7 @@ extern int do_physics;
 extern int do_assess;
 extern int do_manage;
 extern int do_economics;
+extern int do_CLAMLinkage;
 extern int not_tracking_flux;
 
 extern FILE *logfp;
@@ -122,6 +123,7 @@ int 	valueCheck(char *paramString, FPTYPE value, int checkType);
 int 	skipToKeyEndNoRewind(FILE *fp, char *key);
 char 	*getFisheryName(MSEBoxModel *bm, int fisheryIndex);
 int 	getFisheryIndex(MSEBoxModel *bm, char *str);
+int 	getTracerID(MSEBoxModel *bm, char *tracerName);
 
 /** Array function2 **/
 void Init5DArrayDouble(FPTYPE ****array, int dim1, int dim2, int dim3, int dim4, int dim5, FPTYPE value);
