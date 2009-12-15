@@ -49,7 +49,7 @@
  *****************************************************************************/
 void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 {
-	int sp = 0, nmarket = 0, ts_id = 0, nf = 0, do_debug = 0, fdv = 0;
+	int sp = 0, nmarket = 0, ts_id = 0, nf = 0, do_debug = 0, fdv = 0, quota_trip = 0;
 	FPTYPE market_wgt = 0, market_intercept = 0, trend_coefft = 0, month_coefft = 0,
 		auto_coefft = 0, resid = 0, FinalDV = 0, quota = 0, catch_count = 0,
 		DVscale = 0;
@@ -144,13 +144,21 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 							/* Include discards in the count if they are a species of concern and they aren't already counted (don't want to double dip) */
 							catch_count += FunctGroupArray[sp].speciesParams[sp_concern_id] * bm->TotCumDiscards[sp][nf];
 						}
+
+						quota_trip = 0;
 						if(catch_count > quota){
+							quota_trip = 1;
 							FinalDV = bm->SP_FISHERYprms[sp][nf][saleprice_id] * DVscale;
 
 							/* For complex deemed values need to take into account marketing costs too */
 							if(fdv == complexDV_id){
 								 FinalDV -= bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id];
 							}
+						}
+
+						if(spp_id == FDB_id){
+							fprintf(llogfp, "Time: %e, %s deemed_vale %s: %e (fdv: %d, fixed_cost: %e, quota_trip: %d, catch_count: %e,  quota: %e, saleprice: %e, DVscale: %e\n",
+								bm->dayt, bm->fisheryNAME[nf], bm->spNAME[spp_id], FinalDV, fdv, bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id], quota_trip, catch_count, quota, bm->SP_FISHERYprms[spp_id][nf][saleprice_id], DVscale);
 						}
 
 						/* Just make sure deemed values don't start increasing the sale price */
@@ -353,6 +361,8 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 
 	if(verbose > 1)
 		printf("Calculating quota prices\n");
+
+	fprintf(llogfp, "Trading quota\n");
 
 	/* Rich Little's lease price proxy */
 	switch(bm->flagLease){
@@ -984,6 +994,11 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 										if(FunctGroupArray[sp].isFished == TRUE){
 											if(bm->FISHERYtarget[buyernf][sp] && bm->QuotaAlloc[sellernf][sellerns][sp][spare2sell_id])
 												found_any = 1;
+
+
+											//fprintf(llogfp,"Time: %e, buyer-%s, seller-%s, target: %d, QuotaAlloc: %e, found_any: %d\n",
+											//	bm->dayt, bm->fisheryNAME[buyernf], bm->fisheryNAME[sellernf], bm->FISHERYtarget[buyernf][sp], bm->QuotaAlloc[sellernf][sellerns][sp][spare2sell_id], found_any);
+
 										}
 									}
 									if(!found_any)
@@ -1021,6 +1036,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 												sp_needed =0;
 
 											if(do_debug){
+												//if(buyernf == dseineFDB_id){
 												fprintf(llogfp,"Time: %e, itc: %d, %s, sp_needed: %e, buyer = %s-%d BUYERexpectedCatch: %e, BUYERcumCatch: %e, BUYERownQuota: %e, BUYERleaseQuota: %e\n",
 													bm->dayt, itc, bm->spNAME[sp], sp_needed, bm->fisheryNAME[buyernf], buyerns, BUYERexpectedCatch, BUYERcumCatch, BUYERownQuota, BUYERleaseQuota);
 											}
