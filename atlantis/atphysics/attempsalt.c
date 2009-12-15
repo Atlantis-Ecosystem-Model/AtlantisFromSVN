@@ -153,8 +153,10 @@ void freeTempSalt(MSEBoxModel *bm)
 {
 	close_tempsalt(bm, 0);
 	close_tempsalt(bm, 1);
-	c_free2d(bm->tsinput.saltfname);
-	c_free2d(bm->tsinput.tempfname);
+	if(bm->use_saltfiles)
+		c_free2d(bm->tsinput.saltfname);
+	if(bm->use_tempfiles)
+		c_free2d(bm->tsinput.tempfname);
 
 }
 
