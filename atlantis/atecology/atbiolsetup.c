@@ -1863,7 +1863,6 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 				mid = 1;
 
 			if(flag_sp){
-				printf("sp = %d\n", sp);
 				for(n=0; n<FunctGroupArray[sp].numCohorts; n++){
 
 
