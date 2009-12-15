@@ -21,9 +21,6 @@
 #include <string.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
-#include <hash.h>
-#include <regex.h>
-#include <regExUtil.h>
 #include <atlantisutil.h>
 #include <atlink.h>
 #include <windows.h>
