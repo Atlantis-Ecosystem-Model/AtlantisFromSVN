@@ -1247,8 +1247,8 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 
 			/**/
 			if(do_debug_dis){
-				fprintf(llogfp,"Time: %e, %d-%d %s-%d %s loatDetFC initial: %e (with FFCDR[%d]: %e, discard_scale: %e)\n",
-					bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], loadDetFC, guildcase, bm->atHarvestModule->FFCDR[guildcase][nf][chrt], discard_scale3);
+				fprintf(llogfp,"Time: %e, %d-%d %s-%d %s loatDetFC initial: %e (with FFCDR: %e, discard_scale: %e)\n",
+					bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], loadDetFC, bm->atHarvestModule->FFCDR[guildcase][nf][chrt], discard_scale3);
 			}
 			/**/
 
@@ -3395,7 +3395,7 @@ double getCatchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf){
 	   and closures in place adjust q to mimic effects
 	*/
 	flagfcmpa = (int)(bm->FISHERYprms[nf][flagmpa_id]);
-	if(bm->SP_FISHERYprms[sp][nf][TACvsMPA_id] || (flagfcmpa > mix_fix_rolling_mpa)){
+	if(bm->SP_FISHERYprms[sp][nf][TACvsMPA_id] || (flagfcmpa == mix_fix_rolling_mpa) || (flagfcmpa == spawn_closure)){
 		if(FunctGroupArray[sp].speciesParams[spawn_now_id]){
 			/* In the spawning season then adjust q if a reproductively mature adult age class */
 			if(FunctGroupArray[sp].isVertebrate == TRUE)

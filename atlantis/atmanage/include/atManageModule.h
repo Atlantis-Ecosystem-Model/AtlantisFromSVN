@@ -39,6 +39,7 @@ typedef struct {
 	FPTYPE **MPAoverfishedlist;         /* List of potential zoning (spatial management) based on
 									           overfished species (for US-like system) */
 
+	FPTYPE ***LeverQueue;				/* MSY-based management queue */
 }atManageStructure;
 
 

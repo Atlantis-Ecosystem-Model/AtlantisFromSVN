@@ -477,6 +477,8 @@ xmlNodePtr createHarvestParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 						break;
 					case tStart_id:				//Start of fishery (e.g. if reproducing history and sequential start of some fisheries)
 					case tEnd_id:				//End of fishery (e.g. if closing an international fishery)
+					case start_manage_id:		//Start of fishery management (so things won't necessarily change immediately)
+					case end_manage_id:			//End of fishery management (so have complete control)
 					case FC_restrict_id:
 					case FC_restrict_endangered_id:
 					case seasonopen_id:			//Seasonal fishery parameter
@@ -882,6 +884,9 @@ void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnod
 
 	createHarvestParamXML(bm, fp, groupingNode, tStart_id, "FisheryStart", "_tStart$", "This sets the start date of a fishery in days after the start of the run", "d", INTEGER, "0");
 	createHarvestParamXML(bm, fp, groupingNode, tEnd_id, "FisheryEnd", "_tEnd$", "This sets the end date of a fishery in days after the start of the run", "d", INTEGER, "1000000000");
+	createHarvestParamXML(bm, fp, groupingNode, tStart_id, "FisheryManageStart", "_start_manage$", "This sets the start date for fishery managment in days after the start of the run", "d", INTEGER, "0");
+	createHarvestParamXML(bm, fp, groupingNode, tEnd_id, "FisheryManageEnd", "_end_manage$", "This sets the end date for fishery management in days after the start of the run", "d", INTEGER, "1000000000");
+
 
 	createHarvestGroupParamXML(bm, fp, groupingNode, flagfish_id, "GroupTargettingOptions", "^flagfish", "Fisheries targeting options - If true then the group is fished.", "", BOOLEAN, "");
 	node = createHarvestFisheryGroupParamXML(bm, fp, groupingNode, flaghabitat_id, "GroupHabitat", "^flaghabitat_", "Fisheries habitat related - the vectors indicate which habitat patchiness equation to use when applying fishing mortality related mortality. 0=standard % overlap, 1=Ellis and Pantus based subgrid scale model", "", LOOKUP);

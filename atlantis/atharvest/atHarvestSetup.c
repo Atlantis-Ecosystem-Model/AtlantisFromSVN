@@ -149,6 +149,8 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 	sprintf(bm->fisheryParamNAME[flagdempelfishery_id], "%s", "_flagdempelfishery");
 	sprintf(bm->fisheryParamNAME[tStart_id], "%s", "_tStart");
 	sprintf(bm->fisheryParamNAME[tEnd_id], "%s", "_tEnd");
+	sprintf(bm->fisheryParamNAME[start_manage_id], "%s", "_start_manage");
+	sprintf(bm->fisheryParamNAME[end_manage_id], "%s", "_end_manage");
 	sprintf(bm->fisheryParamNAME[flageffortmodel_id], "%s", "_effortmodel");
 	sprintf(bm->fisheryParamNAME[flagexplore_id], "%s", "_explore");
 	sprintf(bm->fisheryParamNAME[flagdropEFF_id], "%s", "_effortdrop");
@@ -202,6 +204,7 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 	sprintf(bm->fisheryParamNAME[seasonclose_id], "%s", "_seasonclose");
 	sprintf(bm->fisheryParamNAME[mFCpeak_id], "%s", "_mFCpeak");
 
+	sprintf(bm->fisheryParamNAME[use_min_lever_id], "%s", "_use_min_lever");
 	sprintf(bm->fisheryParamNAME[landallTAC_sp_id], "%s", "_landallTAC_sp");
 	sprintf(bm->fisheryParamNAME[max_num_sp_id], "%s", "_max_num_sp");
 	sprintf(bm->fisheryParamNAME[infringe_id], "%s", "_infringe");

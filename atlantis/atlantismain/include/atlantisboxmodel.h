@@ -1980,7 +1980,12 @@ typedef enum{
 	flaguseall_id,
 	flagDV_id,
 	deemedvalue_id,
-
+	start_manage_id,
+	end_manage_id,
+	flagADJUSTmanage_id,
+	manage_on_id,
+	use_min_lever_id,
+	use_msy_effort_id,
 	tot_fisheries_prms	/* The total number of values should always be last */
 } FISHERY_PARAMS;
 
@@ -2211,6 +2216,7 @@ typedef enum{
 #define mix_f_r_spawn_mpa 10
 #define depth_stock_mpa 11
 #define council_stock_mpa 12
+#define spawn_closure 13
 
 /* Management tiers */
 #define tier_orig 0
@@ -2229,6 +2235,19 @@ typedef enum{
 #define north_id 0
 #define south_id 1
 #define totalreg_id 2
+
+/* Management adjustment IDs */
+#define change_forced 1
+#define change_dynamic 2
+
+/* Management lever ID - to use with US-like MSY-based (tier6) management */
+#define use_none 0
+#define use_effort 1
+#define use_catch 2
+#define use_space 3
+#define use_season 4
+#define use_gear 5
+
 
 /******* Economic parameter id numbers ********/
 /* Subfleet types */
@@ -2608,6 +2627,7 @@ typedef enum {
  r_max_id,
  avg_inv_size_id,
  q10_id,
+ use_lever_id,
  tot_prms
 
 } SPECIES_PARAMS;
@@ -4233,6 +4253,7 @@ typedef struct
 	FPTYPE  critCPUE;		  /* Critical drop in CPUE before drop TAC */
 	FPTYPE  RBCalpha;		  /* Controlling coefficient in tier 4 harvest rule */
 	FPTYPE  TAC_crit_change;  /* Proportional change before worth making TAC shift */
+	int 	do_MSY;			  /* Whether doing MSY related management for any species or not */
 
 
 	FPTYPE  highgrade_thresh; /**< High grading catch composition threshold (if age class typically

@@ -69,5 +69,8 @@ void freeManageStruct(MSEBoxModel *bm) {
 		free3d(bm->atManageModule->CAPchange);
 		free3d(bm->atManageModule->EFFORTchange);
 	}
+	if(bm->atManageModule->LeverQueue)
+		d_free3d(bm->atManageModule->LeverQueue);
+
 	free(bm->atManageModule);
 }

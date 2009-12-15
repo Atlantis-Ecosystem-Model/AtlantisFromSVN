@@ -366,6 +366,8 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 
 	createHarvestParamXML(bm, fp, groupingNode, flagTACpartipcate_id, "TACParticipationFlag", "^flagTACparticipate_", "Flags indicating whether fishery participates in common pool TAC", "", BOOLEAN, "0");
 	createHarvestParamXML(bm, fp, groupingNode, flagcap_id, "EffortCapFlag", "_flagcap$", "Flags indicating whether effort caps are used. 0=none, 1=yes.", "", BOOLEAN, "0");
+	createHarvestParamXML(bm, fp, groupingNode, flagcap_peak_id, "EffortCapPeakFlag", "_flagcap_peak$", "Flags indicating whether effort caps are used. 0=none, 1=yes..", "", BOOLEAN, "0");
+	createHarvestParamXML(bm, fp, groupingNode, flaguseall_id, "FlagUseAll", "_flaguseall$", "Flags indicating whether use all species caught to define CPUE for CPUE based effort models (1=yes) or not (0=use target species only).", "", BOOLEAN, "0");
 
 	createHarvestParamXML(bm, fp, groupingNode, flagseasonal_id, "SeasonalFlag", "_flagseasonal$", "Flag indicating whether the fishery is seasonal. 0=no seasonal closures, 1=fishery has seasonal closures.", "", BOOLEAN, "0");
 
@@ -396,6 +398,26 @@ void ManagementSenarioFlagsXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNode
 	createHarvestParamXML(bm, fp, groupingNode, TACchange_id, "TACChange", "_TACchange$", "Flag indicating whether the TACs for a fishery change through time. 0=no, 1=yes", "", BOOLEAN, "0");
 
 }
+
+void ManagementMSYXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+
+	xmlNodePtr groupingNode, node, lookupNode;
+	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "MSYParameters", "MSY related management parameters", "", "");
+
+
+	node = createNodeValueNextLine(fp, groupingNode, "UseLever", "When using MSY based management (tier6 above), then this identifies the lever to use for each group", "", INTEGER);
+	lookupNode = createAtlantisLookupXMLNode(node);
+	createAtlantisLookupValueXML(lookupNode, "0", "None");
+	createAtlantisLookupValueXML(lookupNode, "1", "Effort");
+	createAtlantisLookupValueXML(lookupNode, "2", "Catch (quota) 2      (Will require meaningful values in the TAC_XX parameter arrays below)");
+	createAtlantisLookupValueXML(lookupNode, "3", "Spatial management 3  (Will require meaningful values in the MPA_YY parameter arrays below)");
+	createAtlantisLookupValueXML(lookupNode, "4", "Season (Will require meaningful seasonopen and seasonclose values below)");
+	createAtlantisLookupValueXML(lookupNode, "5", "Gear");
+
+	createHarvestParamXML(bm, fp, groupingNode, use_min_lever_id, "UseMinLever", "_use_min_lever$", "Whether to rescale fisheries management levers based on minimum across species (1) or  the average (0)", "", BOOLEAN, "0");
+
+}
+
 
 void ManagementEffortXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 
@@ -912,6 +934,7 @@ void convertManagementToXML(MSEBoxModel *bm, char *fileName, char *outputFileNam
 
 	ManamentFlagTimeXML(bm, fp, doc, rootnode);
 	ManagementSenarioFlagsXML(bm, fp, doc, rootnode);
+	ManagementMSYXML(bm, fp, doc, rootnode);
 	ManagementEffortXML(bm, fp, doc, rootnode);
 	PortIndexXML(bm, fp, doc, rootnode);
 	TACXML(bm, fp, doc, rootnode);

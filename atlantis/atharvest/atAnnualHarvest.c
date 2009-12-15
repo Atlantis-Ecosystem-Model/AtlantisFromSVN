@@ -33,8 +33,17 @@ void Report_Annual_Harvest(MSEBoxModel *bm, FILE *llogfp);
 
 void Annual_Harvest(MSEBoxModel *bm, FILE *llogfp){
 
+	int nf;
 
 	Report_Annual_Harvest(bm, llogfp);
+
+	/* See if management active */
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
+		bm->FISHERYprms[nf][manage_on_id] = 0;
+		if((bm->dayt >= bm->FISHERYprms[nf][start_manage_id]) && (bm->dayt < bm->FISHERYprms[nf][end_manage_id])){
+			bm->FISHERYprms[nf][manage_on_id] = 1;
+		}
+	}
 
 	/* Update fisheries performance measures */
 	Update_Harvest_Indx(bm, llogfp);

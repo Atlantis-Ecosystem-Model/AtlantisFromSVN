@@ -28,7 +28,7 @@
 #include <libxml/parser.h>
 #include <libxml/xpath.h>
 
-#define numFisheryParams 70
+#define numFisheryParams 73
 #define numGroupFisheryParams 42
 
 /**
@@ -51,6 +51,8 @@ SpeciesParamStruct FisheryParamsArray[numFisheryParams] =
 
 		{ "FisheryStart", tStart_id, no_checking, 1.0 },
 		{ "FisheryEnd", tEnd_id, no_checking, 1.0 },
+		{ "FisheryManageStart", start_manage_id, no_checking, 1.0 },
+		{ "FisheryManageEnd", end_manage_id, no_checking, 1.0 },
 		{ "EffortCaps", cap_id, no_checking, 86400.0 },
 
 		{ "SelectivityChangeFlag", flagchangeSEL_id, binary_check, 1.0 },
@@ -81,8 +83,8 @@ SpeciesParamStruct FisheryParamsArray[numFisheryParams] =
 		{ "NumCoverageChanges", P_num_changes_id, integer_check, 1.0 },
 		{ "NumSweptAreaChanges", SWEPT_num_changes_id, integer_check, 1.0 },
 		/* Not sure that these checking types are correct */
-		{ "FlagCapPeak", flagcap_peak_id, integer_check, 1.0 },
 		{ "FlagUseAll", flaguseall_id, integer_check, 1.0 },
+		{ "UseMinLever", use_min_lever_id, integer_check, 1.0 },
 		{ "FlagDV", flagDV_id, integer_check, 1.0 },
 		{ "DeemedValue", deemedvalue_id, integer_check, 1.0 },
 
@@ -91,6 +93,9 @@ SpeciesParamStruct FisheryParamsArray[numFisheryParams] =
 		{ "AdaptionManagementOption", flagmanage_id, integer_check, 1.0 },
 		{ "TACParticipationFlag", flagTACpartipcate_id, binary_check, 1.0 },
 		{ "EffortCapFlag", flagcap_id, binary_check, 1.0 },
+
+
+		{ "EffortCapPeakFlag", flagcap_peak_id, binary_check, 1.0 },
 		{ "SeasonalFlag", flagseasonal_id, binary_check, 1.0 },
 		{ "FisherySpatialManagementOption", flagmpa_id, integer_check, 1.0 },
 
@@ -804,6 +809,8 @@ void readFishingFlagValues(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	readFisheryParamXML(bm, attributeGroupNode, fisheriesflagactive_id);
 	readFisheryParamXML(bm, attributeGroupNode, tStart_id);
 	readFisheryParamXML(bm, attributeGroupNode, tEnd_id);
+	readFisheryParamXML(bm, attributeGroupNode, start_manage_id);
+	readFisheryParamXML(bm, attributeGroupNode, end_manage_id);
 	readSpeciesParamValues(bm, attributeGroupNode, flagfish_id);
 	readImpactedGroupFisheryParamXML(bm, attributeGroupNode, flaghabitat_id);
 

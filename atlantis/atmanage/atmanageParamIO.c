@@ -516,6 +516,8 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	readFisheryParamXML(bm, attributeGroupNode, flagmanage_id);
 	readFisheryParamXML(bm, attributeGroupNode, flagTACpartipcate_id);
 	readFisheryParamXML(bm, attributeGroupNode, flagcap_id);
+	readFisheryParamXML(bm, attributeGroupNode, flagcap_peak_id);
+	readFisheryParamXML(bm, attributeGroupNode, flaguseall_id);
 	readFisheryParamXML(bm, attributeGroupNode, flagseasonal_id);
 	readFisheryParamXML(bm, attributeGroupNode, flagmpa_id);
 }
@@ -530,6 +532,18 @@ void readManagementSenarioFlagsXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	readFisheryParamXML(bm, groupingNode, flagchangeEFF_id);
 	readFisheryParamXML(bm, groupingNode, flagchangeseason_id);
 	readFisheryParamXML(bm, groupingNode, TACchange_id);
+}
+
+void readManagementMSYXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
+
+	xmlNodePtr groupingNode;
+	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "MSYParameters");
+	if(groupingNode == NULL)
+		quit("readManagementMSYXML: MSYParameters attribute group not found.\n");
+
+	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, groupingNode, integer_check, "UseLever", &LeverUsei, bm->K_num_tot_sp );
+
+	readFisheryParamXML(bm, groupingNode, use_min_lever_id);
 }
 
 
@@ -914,6 +928,7 @@ int readModelManageParameters(MSEBoxModel *bm, char *filename) {
 
 	readManamentFlagTimeXML(bm, inputDoc->children);
 	readManagementSenarioFlagsXML(bm, inputDoc->children);
+	readManagementMSYXML(bm, inputDoc->children);
 	readManagementEffortXML(bm, inputDoc->children);
 	readPortIndexXML(bm, inputDoc->children);
 	readTACXML(bm, inputDoc->children);
