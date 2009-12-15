@@ -216,12 +216,12 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 							for(k=0; k<bm->boxes[ij].nz; k++){
 								sp_abund += bm->boxes[ij].tr[k][den];
 
-								/*
+								/**/
 								if(bm->debug && (((bm->debug == debug_age) || (bm->debug == debug_migrate)) && (sp == bm->which_check) && (bm->dayt > bm->checkstart))){
 									fprintf(llogfp,"Time: %e, %s-%d box%d-%d added abund: %e\n",
 										bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->boxes[ij].tr[k][den]);
 								}
-								*/
+								/**/
 								if(bm->boxes[ij].tr[k][den] > bm->min_pool){
 									/* Check minimum SN */
 									if(bm->boxes[ij].tr[k][sn] < sizeMinMax[min_SN_id])
@@ -244,12 +244,12 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 					for(ij=0; ij<bm->K_num_migout; ij++){
 						sp_abund += Migration[sp][ij][n][DEN_id];
 
-						/*
+						/**/
 						if(bm->debug && (((bm->debug == debug_age) || (bm->debug == debug_migrate)) && (sp == bm->which_check) && (bm->dayt > bm->checkstart))){
 							fprintf(llogfp,"Time: %e, %s-%d mig-%d added abund: %e\n",
 								bm->dayt, FunctGroupArray[sp].groupCode, n, ij, Migration[spmig][ij][n][DEN_id]);
 						}
-						*/
+						/**/
 
 						if(Migration[sp][ij][n][DEN_id] > bm->min_pool){
 							/* Check minimum SN */

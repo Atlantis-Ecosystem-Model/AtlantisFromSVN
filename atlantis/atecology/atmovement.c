@@ -936,7 +936,6 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 
 						if (bm->boxes[ij].type != BOUNDARY) {
 							for (k = 0; k < bm->boxes[ij].nz; k++) {
-
 								currentden[sp][n][k][ij] = bm->boxes[ij].tr[k][den] / (totden[sp][n] + small_num);
 							}
 							if (sp_ddepend_move > sedentary_move) {

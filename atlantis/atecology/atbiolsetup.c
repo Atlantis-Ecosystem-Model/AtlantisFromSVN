@@ -2801,11 +2801,11 @@ void SetupInvade(MSEBoxModel *bm)
 {
 	int b = 0, chkbox = 0, nb = 0, ndist = 0, k = 0, sp_move = 0;
 	double xdiff = 0.0, ydiff = 0.0, avgdist = 0.0, basedt = 0.0, dt = 0.0,
-		dist_step1 = 0.0, maxdist = 0.0, numsteps = 0.0;
+		dist_step1 = 0.0, maxdist = 0.0, nsteps = 0.0;
 
 	/* Rescale InvaderScalar to a per bm->dt rate */
-	numsteps = 365.0 * 86400.0/bm->dt;
-	bm->InvaderScalar = (bm->InvaderScalar - 1.0)/numsteps;
+	nsteps = 365.0 * 86400.0/bm->dt;
+	bm->InvaderScalar = (bm->InvaderScalar - 1.0)/nsteps;
 
 	/* Start with functional group tracer ID - get youngest cohort for all
 	   as actually only used for invertebrates, any vertebrates have a
