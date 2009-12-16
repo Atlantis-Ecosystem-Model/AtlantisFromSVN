@@ -108,7 +108,7 @@
 				Added start_manage_id and end_manage_id so can have more flexible within run management options
 
 			11/11/2009 Beth Fulton
-				Added flagADJUSTmanage_id so can tie all forms of management (gear, spatial, effort, TAC, seasons) 
+				Added flagADJUSTmanage_id so can tie all forms of management (gear, spatial, effort, TAC, seasons)
 				to stock size
 
 ************************************************************************************
@@ -807,7 +807,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     /* Load regional seasonal closure use */
     for ( i=0; i<bm->K_num_reg; i++ )
     {
-        bm->reg_season[i] = RegSeason[i];
+        bm->reg_season[i] = RegSeasoni[i];
     }
 
     for ( i=0; i<POP_max_num_changes; i++ )
@@ -1402,7 +1402,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 		tier = (int)(bm->SP_prms[nid][tier_id]);
 		if(tier == tier6){
 			need_LeverQueue++;
-		} 
+		}
 	}
 	bm->do_MSY = 0;
 	if(need_LeverQueue){
