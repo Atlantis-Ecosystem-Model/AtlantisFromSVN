@@ -1836,9 +1836,9 @@ void setActiveFlag(MSEBoxModel *bm, FILE *llogfp)
 			}
 
 
-			/*//if(verbose > 1)
-			//	fprintf(llogfp, "Doing %s -> %s has Activeflag %d (id %d)\n", trnamelist[ij].name, bm->spNAME[guild], Activeflag[id], id);
-*/		}
+//			if(verbose > 1)
+//				fprintf(llogfp, "Doing %s -> %s has Activeflag %d (id %d)\n", trnamelist[ij].name, bm->spNAME[guild], Activeflag[id], id);
+		}
 	}
 
 	/* Then epibenthic variables */
@@ -2399,8 +2399,8 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 			bm->initreg_prop[sp][nreg] = bm->initreg_prop[sp][nreg] / (regtot + small_num);
 		}
 		if(bm->manage_reg){
-			if(bm->lastreg_prop[sp][nreg] < no_quota){		// So can have regions where no TAC used
-				for(nreg=0; nreg<bm->K_num_reg; nreg++){
+			for(nreg=0; nreg<bm->K_num_reg; nreg++){
+				if(bm->lastreg_prop[sp][nreg] < no_quota){		// So can have regions where no TAC used
 					bm->initreg_prop[sp][nreg] = bm->initreg_prop[sp][nreg] / (regtot + small_num);
 				}
 			}
