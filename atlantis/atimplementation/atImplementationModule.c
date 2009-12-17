@@ -13,15 +13,19 @@
 #include <sjwlib.h>
 #include "atImplementation.h"
 
+/**
+ * \brief Allocate the ManagementImplementation structure.
+ */
 void allocateImplementationStruct(MSEBoxModel *bm){
 
 	bm->atHarvestModule = (atHarvestStructure *)malloc(sizeof(atHarvestStructure));
 }
 
-
+/**
+ * \brief Free up the ManagementImplementation structure.
+ */
 void freeImplementationStruct(MSEBoxModel *bm){
 
-	/* Close any files */
 
 	/* Free the arrays */
     free4d ( bm->atImplementationModule->TACchange);
