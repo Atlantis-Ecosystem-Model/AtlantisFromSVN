@@ -322,7 +322,6 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 				if(flagspeffortmodel != readts_effort){
 
 					FCpressure = Allocate_Immediate_Effort(bm, fishery_id, ij, flagspeffortmodel, prop_pop_fish, llogfp);
-					fprintf(llogfp, "after Allocate_Immediate_Effort - FCpressure = %e\n", FCpressure);
 
 					/* Seasonal closures */
 					EFF_scale4 = Season_check(bm, fishery_id, ij, llogfp);
@@ -386,7 +385,7 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 					FCdisplaced = 0.0;
 				}
 
-				fprintf(llogfp, "Fishery = %d, box - %d, FCpressure = %e, active_scale = %e, flagspeffortmodel = %d\n", fishery_id, ij, FCpressure, active_scale, flagspeffortmodel);
+				//fprintf(llogfp, "Fishery = %d, box - %d, FCpressure = %e, active_scale = %e, flagspeffortmodel = %d\n", fishery_id, ij, FCpressure, active_scale, flagspeffortmodel);
 				/* Store effort in terms of effort per active time step rather than per day per se.
 				   If only active in part of the day then only count that period
 				*/
@@ -401,7 +400,7 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 
 				if(do_debug_nf){
 				//if((fishery_id == bm->which_fleet) && ((!bm->TofY) || (bm->TofY == 91) || (bm->TofY == 182) || (bm->TofY == 273))){
-					fprintf(llogfp,"time: %e, %s bm->Effort[%d] = %e, displaced: %e to bm->Effort[%d][%d]: %e\n",
+					fprintf(llogfp,"time: %e, %s bm->Effort[%d] = %e, displaced: %f to bm->Effort[%d][%d]: %e\n",
 						bm->dayt, bm->fisheryNAME[fishery_id], ij, bm->Effort[ij][fishery_id], FCdisplaced, new_fish_loc, fishery_id, bm->Effort[new_fish_loc][fishery_id]);
 				}
 			}
@@ -526,9 +525,9 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 		bm->totOldEffort[sp] = 0.0;
 		bm->totNewEffort[sp] = 0.0;
 
-		for(ij=0; ij<bm->nbox; ij++){
-			fprintf(llogfp, "bm->Effort[ij][sp] = %e\n", bm->Effort[ij][sp]);
-		}
+//		for(ij=0; ij<bm->nbox; ij++){
+//			fprintf(llogfp, "bm->Effort[ij][sp] = %e\n", bm->Effort[ij][sp]);
+//		}
 
 	}
 
@@ -1073,6 +1072,7 @@ FPTYPE Season_check(MSEBoxModel *bm, int fishery_id, int ij, FILE *llogfp)
 	} else
 		use_reg = 1;
 
+
 	if(flagseasonal && use_reg){
 		fishstartday = SEASONAL[fishery_id][0];
 		fishendday = SEASONAL[fishery_id][1];
@@ -1115,8 +1115,6 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		do_debug = 1;
 	} else
 		do_debug = 0;
-
-	do_debug = 1;
 
 	boxarea = bm->boxes[ij].area;
 	flagexplore = (int)(bm->FISHERYprms[fishery_id][flagexplore_id]);
