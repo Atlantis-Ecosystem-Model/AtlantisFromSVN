@@ -589,6 +589,12 @@ void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 					for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++)
 						CalculateMigrationDates(bm, llogfp, sp, cohort, migrationID, do_debug);
 
+					if(do_debug && (sp == bm->which_check)){
+						fprintf(llogfp, "%s-%d SpawnNow = %d, AgeNow = %d\n",
+							FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].SpawnNow[cohort], FunctGroupArray[sp].AgeNow[cohort]);
+					}
+
+
 				}
 				break;
 			}
