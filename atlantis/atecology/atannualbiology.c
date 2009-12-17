@@ -589,6 +589,12 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 				quit("CEP and PWN are the only invertebrates that migrate explicitly thus far - how did it get here?\n");
 				break;
 			}
+
+			if(do_debug && (sp == bm->which_check)){
+                fprintf(llogfp, "%s-%d SpawnNow = %d, AgeNow = %d\n",
+                    FunctGroupArray[spmig].groupCode, cohort, Inv_Spawn_Now[sp][cohort], Inv_Age_Now[sp][cohort]);
+            }
+
 			Time_Spawn_sp = (int)(bm->SP_prms[spinv][Time_Spawn_id]);
 			Recruit_Period_sp = (int)(bm->SP_prms[spinv][Recruit_Period_id]);
 			Recruit_Time_sp = (int)(bm->SP_prms[spinv][Recruit_Time_id]);
