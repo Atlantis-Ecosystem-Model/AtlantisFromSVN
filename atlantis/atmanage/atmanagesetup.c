@@ -1544,6 +1544,7 @@ void managePreLoadArrayAllocation ( MSEBoxModel *bm )
 	prev_mult = AllocInit1DArrayDouble(nfleets, 1.0);
 	scale_effort = AllocInit1DArrayDouble(nfleets, 0.0);
 	SEASONAL = AllocInit2DArrayDouble(2, nfleets, 0.0 );
+	bm->reg_season = ( int * ) i_alloc1d ( bm->K_num_reg );
 }
 
 
@@ -1872,10 +1873,11 @@ void freeFishery ( MSEBoxModel *bm )
 
 	/* Free the management structure */
 	freeManageStruct(bm);
+	d_free2d(bm->TripCatch);
 
     if ( !bm->flag_fisheries_on ){
         /* If not using fishing don't bother with any of these arrays */
-    	d_free2d(bm->TripCatch);
+
         return;
     }
 
