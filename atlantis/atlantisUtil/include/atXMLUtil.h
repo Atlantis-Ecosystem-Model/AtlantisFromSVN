@@ -5,8 +5,8 @@
  *  Added the fishery node types to the AtlantisXMLObjectType enum definition.
  *
  *
- *	09-07-2009 Bec Gorton
- *	Added the AtlantisXMLATTRIBUTETYPES enum to define the possible attribute types.
+ *  09-07-2009 Bec Gorton
+ *  Added the AtlantisXMLATTRIBUTETYPES enum to define the possible attribute types.
  */
 
 
@@ -19,7 +19,7 @@
 
 
 typedef enum {
-	ATLANTIS_ATTRIBUTE_GROUP,
+    ATLANTIS_ATTRIBUTE_GROUP,
     ATLANTIS_ATTRIBUTE_SUB_GROUP,
     ATLANTIS_ATTRIBUTE,
     ATLANTIS_GROUP_ATTRIBUTE,
@@ -66,6 +66,7 @@ xmlNodePtr getNode(xmlDocPtr doc, char *xpath);
 int checkArray(FPTYPE **p, int sized, int entry_type, char *key);
 int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int size, int entry_type);
 int readAtlantisXMLArrayChecked(int type, xmlNodePtr parent, int entry_type, char *key, double **p, int size);
+int readXMLArrayInt(xmlDocPtr doc, char *xpath, int doQuit, int **values, int size, int entry_type);
 
 char *getNodeProperty(xmlNodePtr attributeNode, char *attributeName);
 void setNodeProperty(xmlNodePtr attributeNode, char *attributeName, char *attributeValue);
@@ -76,12 +77,15 @@ xmlNodePtr createAtlantisLookupValueXML(xmlNodePtr parent, char *value, char *de
 
 xmlNodePtr createAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName, char *commentString, char *units, char *value);
 xmlNodePtr getAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName);
-xmlNodeSetPtr getAtlantisXMLNodeList(int type, xmlNodePtr parent, char *attributeName);
+xmlXPathObjectPtr getAtlantisXMLNodeList(int type, xmlNodePtr parent, char *attributeName);
 xmlNodePtr getOrCreateAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName);
 void setAtlantisXMLNodeValue(int type, xmlNodePtr parent, char *attributeName, char *value);
 void setAtlantisXMLNodeValueReplace(int type, xmlNodePtr parent, char *attributeName, char *value, int size, int replaceIndex);
 FPTYPE getAtlantisNodeValueDouble(int type, xmlNodePtr node);
 int getAtlantisNodeValueInt(int type, xmlNodePtr node);
 char *getAtlantisNodeValueString(int type, xmlNodePtr node);
+int  readXMLStringValue(int type, int isRequired, xmlNodePtr parent, char *valueName, char *returnValue);
+int  readXMLValueDouble(int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, double *returnValue);
+int  readXMLValueInteger(int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, int *returnValue);
 
 #endif /*ATXMLUTIL_H_*/

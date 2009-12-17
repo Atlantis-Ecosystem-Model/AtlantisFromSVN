@@ -123,6 +123,7 @@ int 	valueCheck(char *paramString, FPTYPE value, int checkType);
 int 	skipToKeyEndNoRewind(FILE *fp, char *key);
 char 	*getFisheryName(MSEBoxModel *bm, int fisheryIndex);
 int 	getFisheryIndex(MSEBoxModel *bm, char *str);
+void 	closeAtlantisOutputFile(FILE *fp);
 int 	getTracerID(MSEBoxModel *bm, char *tracerName);
 
 /** Array function2 **/

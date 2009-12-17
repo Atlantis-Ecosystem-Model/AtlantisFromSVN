@@ -264,9 +264,8 @@ FPTYPE  readXMLValue(int type, int localecotest, int isRequired, xmlNodePtr pare
 
 FPTYPE  readXMLValueDivided(int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, FPTYPE divider)
 {
-    char *valueStr;
     FPTYPE value;
-	xmlXPathObjectPtr node;
+	//xmlXPathObjectPtr node;
 	xmlNodePtr attributeNode;
 
 	attributeNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, valueName);
@@ -283,12 +282,13 @@ FPTYPE  readXMLValueDivided(int localecotest, int isRequired, xmlNodePtr parent,
 
 	if(verbose > 1)
 		printf("value = %e\n",value);
-	valueCheck(valueStr, value, entry_type);
-	if (localecotest > 2)
-		printf("Ecosystem parameter: %s = %s\n", valueName, valueStr);
 
-	free(valueStr);
-	xmlXPathFreeObject(node);
+	valueCheck(valueName, value, entry_type);
+	if (localecotest > 2)
+		printf("Ecosystem parameter: %s = %e\n", valueName, value);
+
+	//free(valueStr);
+	//xmlXPathFreeObject(attributeNode);
 	return value;
 }
 
