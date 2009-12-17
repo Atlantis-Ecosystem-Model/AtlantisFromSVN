@@ -703,14 +703,20 @@ void readTACXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 /* Create the Seasonal Fishery xml ndoes */
 void readSeaonalFisheryXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 
+	int i;
 	xmlNodePtr groupingNode;
+	FPTYPE *values = 0;
 
 	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Seasonal_Fishery_Parameters");
 	if(groupingNode == NULL)
 		quit("readSeaonalFisheryXML: Seasonal_Fishery_Parameters attribute group not found.\n");
 
 
-	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, groupingNode, binary_check, "RegSeason", (FPTYPE **)&bm->reg_season, bm->K_num_reg);
+	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, groupingNode, integer_check, "RegSeason", (FPTYPE **)&values, bm->K_num_reg);
+	for(i = 0; i < bm->K_num_reg; i++){
+		bm->reg_season[i] = (int)values[i];
+	}
+	free(values);
 	readFisheryParamXML(bm, groupingNode, seasonopen_id);
 	readFisheryParamXML(bm, groupingNode, seasonclose_id);
 }
