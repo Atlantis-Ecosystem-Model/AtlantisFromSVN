@@ -64,6 +64,7 @@ void Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Update year of run */
 	bm->thisyear++;
+	bm->renewTrade++;
 
 	/* Report catches in log file */
 	Report_Fisheries_Stats(bm, llogfp);
@@ -180,10 +181,16 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 		do_assess = 0;
 	}
 
-	/* If not using assessment model or its the first timestep and initial conditions still apply
+	/* If not using assessment model then don't bother with this step */
+	if(!do_assess){
+		return;
+	}
+
+	/* If the first timestep and initial conditions still apply
 	   for the TACs then don't bother with this step
 	*/
-	if(!do_assess || (bm->dayt < 1)){
+	if(bm->dayt < 1){
+		Report_TACs(bm, llogfp);
 		return;
 	}
 
@@ -253,7 +260,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 		case tier_orig: /* Historical TAC setting based on CPUE trend.
 			If TAC changed reset est_numyr = 0 for next round
 			*/
-			CPUE_ratio = CPUE_now / CPUE_start;
+			CPUE_ratio = CPUE_now / (CPUE_start + small_num);
 			if((Cslope > 0) && (Num_yr >= bm->TAC_multiyr)){
 				RBC_scale = bm->prop_incTAC;
 				bm->NAssess[nid][est_numyr_id] = 0;
@@ -281,7 +288,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 
 			if(bm->debug == debug_assess){
 				fprintf(llogfp,"Time: %e %s tier: %d, RBC: %e, Bcurr: %e, FTARG: %e (BrefA: %e, BrefB: %e, Blim: %e)\n",
-					bm->dayt, bm->spNAME[sp], tier, RBC, Bcurr, FTARG, BrefA, BrefB, Blim);
+					bm->dayt, bm->spNAME[nid], tier, RBC, Bcurr, FTARG, BrefA, BrefB, Blim);
 			}
 			break;
 		case tier2:		/* Tier 2 - Out of date or lower quality analysis */
@@ -302,7 +309,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 
 			if(bm->debug == debug_assess){
 				fprintf(llogfp,"Time: %e %s tier: %d, RBC: %e, Bcurr: %e, FTARG: %e (BrefC: %e, BrefD: %e, Blim: %e)\n",
-					bm->dayt, bm->spNAME[sp], tier, RBC, Bcurr, FTARG, BrefC, BrefD, Blim);
+					bm->dayt, bm->spNAME[nid], tier, RBC, Bcurr, FTARG, BrefC, BrefD, Blim);
 			}
 			break;
 		case tier3:		/* Tier 3 - Catch based */
@@ -423,6 +430,11 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 			}
 		}
 
+
+	/* Sanity check */
+		if(_isnan(RBC))
+			RBC = totTAC;
+
 	/* If historical TAC setting then scale current TAC based on long-term CPUE trends */
 		if(tier == tier_orig){
 			RBC = totTAC * RBC_scale;
@@ -443,11 +455,23 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 				}
 			}
 
-			if(RBC > (bm->TACbound * TACorig)){
-				RBC = bm->TACbound * TACorig;
+			fprintf(llogfp,"Time: %e, %s RBC: %e check before bounding\n", bm->dayt, bm->spNAME[nid], RBC);
 
-				fprintf(llogfp,"Time: %e, RBC: %e, TACbound: %e, TACorig: %e\n", bm->dayt, RBC, bm->TACbound, TACorig);
+			if(bm->flagQuotaBound){
+				if(RBC > (bm->TACbound * TACorig)){
+					RBC = bm->TACbound * TACorig;
+
+					fprintf(llogfp,"Time: %e, %s RBC: %e, TACbound: %e, TACorig: %e\n", bm->dayt, bm->spNAME[nid], RBC, bm->TACbound, TACorig);
+				}
 			}
+			if((bm->flagQuotaBound > 1) && (bm->TACbound)){
+				if(RBC < (TACorig / bm->TACbound)){
+					RBC = TACorig / bm->TACbound;
+
+					fprintf(llogfp,"Time: %e, %s RBC: %e, TACbound: %e, TACorig: %e\n", bm->dayt, bm->spNAME[nid], RBC, bm->TACbound, TACorig);
+				}
+			}
+
 		}
 
 	/* When calculating days-at-sea cap resets only include species of concern and species where catch is actually taken */
@@ -502,7 +526,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 				*/
 
 				TACorig = bm->TACamt[sp][nf][old_id];
-				TAC_prop =TACorig * bm->phased_out[nid][nf] / totTAC;
+				TAC_prop =TACorig * bm->phased_out[nid][nf] / (totTAC + small_num);
 				bm->TACamt[sp][nf][now_id] = TAC_prop * RBC;
 				TAC_scale = bm->TACamt[sp][nf][now_id] / (bm->TACamt[nid][nf][old_id] + small_num);
 				RBC_alloc += bm->TACamt[sp][nf][now_id];
@@ -515,7 +539,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 
 				/* Output simple list of new TACs */
 				fprintf(llogfp,"Time: %e, sp %s in %s new TAC = %e (TAC_prop: %e, RBC: %e, TAC_scale: %e, TACold: %e, RBC_alloc: %e)\n",
-					bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id], TAC_prop, RBC, TAC_scale, bm->TACamt[nid][nf][old_id], RBC_alloc);
+					bm->dayt, bm->spNAME[nid], bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id], TAC_prop, RBC, TAC_scale, bm->TACamt[nid][nf][old_id], RBC_alloc);
 			}
 		}
 
@@ -539,13 +563,13 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 
 					/* Output simple list of new TACs */
 					fprintf(llogfp,"Time: %e, sp %s in %s new updated TAC = %e (RBC: %e, RBC_alloc: %e)\n",
-						bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id], RBC, RBC_alloc);
+						bm->dayt, bm->spNAME[nid], bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id], RBC, RBC_alloc);
 				}
 			}
 		}
 
 		/* Output simple list of new TACs */
-		fprintf(llogfp,"Time: %e, sp %s RBC (t): %e (old TAC (t): %e, RBC_alloc: %e)\n", bm->dayt, bm->spNAME[sp], RBC / 1000.0, totTAC / 1000.0, RBC_alloc);
+		fprintf(llogfp,"Time: %e, sp %s RBC (t): %e (old TAC (t): %e, RBC_alloc: %e)\n", bm->dayt, bm->spNAME[nid], RBC / 1000.0, totTAC / 1000.0, RBC_alloc);
 
 		/* If trading seasonal spatial closure of group for reduced TAC put in marker now */
 		if(cue_spatial_closure){
@@ -580,7 +604,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 		}
 
 		fprintf(llogfp,"Time: %e, looking at %s vs co_sp: %s, co_sp2: %s, flagdyn_coupdate: %d\n", 
-			bm->dayt, bm->spNAME[sp], bm->spNAME[co_sp], bm->spNAME[co_sp2], bm->flagdyn_coupdate);
+			bm->dayt, bm->spNAME[nid], bm->spNAME[co_sp], bm->spNAME[co_sp2], bm->flagdyn_coupdate);
 
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
 
@@ -691,7 +715,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 			/* Output simple list of new TACs */
 			if((!dont_scale) || (!dont_scale2))
 				fprintf(llogfp,"Time: %e, sp %s in %s coTAC = %e (%s-TAC: %e, %s-TAC: %e)\n", 
-				bm->dayt, bm->spNAME[sp], bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id], bm->spNAME[co_sp], bm->TACamt[co_sp][nf][now_id], bm->spNAME[co_sp2], bm->TACamt[co_sp2][nf][now_id]);
+				bm->dayt, bm->spNAME[nid], bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id], bm->spNAME[co_sp], bm->TACamt[co_sp][nf][now_id], bm->spNAME[co_sp2], bm->TACamt[co_sp2][nf][now_id]);
 		}
 	}
 
@@ -1015,7 +1039,7 @@ void Do_MSY_Management(MSEBoxModel *bm, FILE *llogfp)
 			/* If season starts in one year and finish in the next */
 			if(newfishendday > 364)
 				newfishendday = newfishendday - 364;
-			tempendday = oldFishEndDay[nf];
+			tempendday = (int) (oldFishEndDay[nf]);
 			if(tempendday > 0){
 				SEASONAL[nf][1] = tempendday;
 				oldFishEndDay[nf] = newfishendday;

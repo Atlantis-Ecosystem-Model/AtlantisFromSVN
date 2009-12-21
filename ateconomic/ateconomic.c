@@ -46,7 +46,7 @@ void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
 	/** Update Economic Indices and Output them **/
 	Update_Econ_Indx(bm, llogfp);
 	Update_Port_Indx(bm, llogfp);
-	Output_Econ_Indx(bm);
+	Output_Econ_Indx(bm, llogfp);
 	Output_Econ_Meas(bm);
 	Output_Port_Meas(bm);
 
@@ -147,8 +147,8 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 		trip_on = 0;
 	}
 
-	fprintf(llogfp,"TIme: %e, trip_on: %d, bm->newweek: %d, bm->flagday: %d\n",
-		bm->dayt, trip_on, bm->newweek, bm->flagday);
+	//fprintf(llogfp,"TIme: %e, trip_on: %d, bm->newweek: %d, bm->flagday: %d\n",
+	//	bm->dayt, trip_on, bm->newweek, bm->flagday);
 
 	if((trip_on || bm->newweek) && bm->flagday){
 

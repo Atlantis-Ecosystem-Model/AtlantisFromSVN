@@ -212,7 +212,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     physprocess = (double **)d_alloc2d(bm->nbox,3);
 
     /* Sampled data (mostly fisheries independent) */
-    individVERTinfo = (double *****)d_alloc5d(2,bm->nfzones,bm->K_num_vert_sp,bm->K_num_size,bm->K_num_cohorts);
+    individVERTinfo = (double *****)d_alloc5d(2,bm->nfzones,bm->K_num_vert_sp,bm->K_num_size,K_num_individ_char);
     invstockinfo = (double ****)d_alloc4d(2,bm->nfzones,bm->K_num_invfished,3);
     pop_fraction = (double ***)d_alloc3d(bm->nfzones,bm->K_num_vert_sp,2);
     samplebiom = (double ***)d_alloc3d(2,bm->nfzones,bm->K_num_invert+bm->K_num_detritus);
@@ -313,6 +313,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     trophspect = (double ***)d_alloc3d(bm->nfzones+2,2,bm->K_num_trophbin);
 
     max_lngth = (double **)d_alloc2d(3,bm->nfzones+1);
+	bm->rep_box_of_zone = (double ***)d_alloc3d(2, bm->nfzones, bm->K_num_fished_sp);
 
     /* Stock assessment arrays */
     if (bm->tassessstart > bm->tstop){
@@ -1022,6 +1023,7 @@ void freeAssess(MSEBoxModel *bm)
     d_free1d(YY);
     d_free3d(bm->rand);
     d_free2d(bm->tassPatchy);
+	d_free3d(bm->rep_box_of_zone);
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		for (j = 0; j < bm->K_num_cohorts; j++) {

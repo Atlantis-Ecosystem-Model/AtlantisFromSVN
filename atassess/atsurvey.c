@@ -92,7 +92,7 @@ void InitArray(MSEBoxModel *bm)
 			sampleeat[k][b][sample_id] = 0.0;
 		for(k=0; k<bm->K_num_vert_sp; k++){
 			for(j=0; j<bm->K_num_size; j++){
-				for(i=0; i<7; i++){
+				for(i=0; i<K_num_individ_char; i++){
 					individVERTinfo[i][j][k][b][sample_id] = 0.0;
 				}
  			}
@@ -507,7 +507,7 @@ mammal groups (mammals and birds) */
 {
 
 	int chrt = 0, b = 0, z = 0, i = 0, j = 0, k = 0, bb = 0, nsample = 0, samplen1 = 0,
-		samplen2 = 0, sp = 0, ltc = 0, cage = 0, fishery_id = 0;
+		samplen2 = 0, sp = 0, ltc = 0, cage = 0, fishery_id = 0, lbin = 0;
 	double wgt = 0, lngth = 0, raw = 0, sample = 0, sampleN = 0, sampleW = 0, rawn = 0, sum = 0, vol = 0;
 	/* double correct_size = 0; Not used here as all vertebrates corrected at the end of FishEstimates() */
 
@@ -567,71 +567,45 @@ mammal groups (mammals and birds) */
 				for(sp=0; sp<bm->K_num_vert_sp; sp++){
 					if(bm->SP_prms[sp][isbird_id] > 0){
 						for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
-							if(chrt < 2){
-								/* Get information for nestlings and newly fledged seabirds */
-								/* Weights */
-								raw = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
-								sample = Add_Error(flagverts, raw, k_avgweight, k_varweight);
-								sampleW = sample;
-								individVERTinfo[iweight_id][chrt][sp][z][sample_id] += sample;
-
-								/* Numbers in stock */
-								raw = biolVERTinfo[bstocknums_id][sp][chrt][b];
-								sample = Add_Error(flagcount, raw, k_avgcount, k_varcount);
-								sampleN = sample;
-								individVERTinfo[istocknums_id][chrt][sp][z][sample_id] += sample;
-
-								/* Numbers in catch*/
-								raw = biolVERTinfo[bcatchnums_id][sp][chrt][b];
-								sample = Add_Error(flagcount, raw, k_avgcobs, k_varcobs);
-								individVERTinfo[icatchnums_id][chrt][sp][z][sample_id] += sample;
-
-								/* Biomass */
-								individVERTinfo[ibiomass_id][chrt][sp][z][sample_id] += sampleW * sampleN / (bm->boxes[b].area + TINY);
-
-								/* Discards */
-								raw = biolVERTinfo[bdiscards_id][sp][chrt][b];
-								sample = Add_Error(flagcount, raw, k_avgcobs, k_varcobs);
-								individVERTinfo[idiscards_id][chrt][sp][z][sample_id] += sample;
-
-								/* Condition */
-								raw = biolVERTinfo[bres_id][chrt][b][sp];
-								sample = Add_Error(flagverts, raw, k_avgweight, k_varweight);
-
-								individVERTinfo[icondn_id][chrt][sp][z][sample_id] += (sample / (sampleW + TINY)) * (bm->boxes[b].area / (bm->totarea + TINY));
-
-							} else {
-								/* Get Adult seabird information */
-								/* Weights */
-								raw = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
-								sample = Add_Error(flagverts, raw, k_avgweight, k_varweight);
-								sampleW = sample;
-								individVERTinfo[iweight_id][2][sp][z][sample_id] += sample;
-
-								/* Numbers in stock */
-								raw = biolVERTinfo[bstocknums_id][sp][chrt][b];
-								sample = Add_Error(flagcount, raw, k_avgcount, k_varcount);
-								sampleN = sample;
-								individVERTinfo[istocknums_id][2][sp][z][sample_id] += sample;
-
-								/* Numbers in catch*/
-								raw = biolVERTinfo[bcatchnums_id][sp][chrt][b];
-								sample = Add_Error(flagcount, raw, k_avgcobs, k_varcobs);
-								individVERTinfo[icatchnums_id][2][sp][z][sample_id] += sample;
-
-								/* Biomass */
-								individVERTinfo[ibiomass_id][2][sp][z][sample_id] += sampleW * sampleN / (bm->boxes[b].area + TINY);
-
-								/* Discards */
-								raw = biolVERTinfo[bdiscards_id][sp][chrt][b];
-								sample = Add_Error(flagcount, raw, k_avgcobs, k_varcobs);
-								individVERTinfo[idiscards_id][2][sp][z][sample_id] += sample;
-
-								/* Condition */
-								raw = biolVERTinfo[bres_id][sp][chrt][b];
-								sample = Add_Error(flagverts, raw, k_avgweight, k_varweight);
-								individVERTinfo[icondn_id][2][sp][z][sample_id] += (sample / (sampleW + TINY)) * (bm->boxes[b].area / (bm->totarea + TINY));
+							/* Get information for nestlings, newly fledged and adult seabirds */
+							switch(chrt){
+								case 0: /* Nestlings */
+								case 1: /* Fledglings */
+									lbin = chrt;
+									break;
+								default: /* All adults together */
+									lbin = 2;
 							}
+
+							/* Weights */
+							raw = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
+							sample = Add_Error(flagverts, raw, k_avgweight, k_varweight);
+							sampleW = sample;
+							individVERTinfo[iweight_id][lbin][sp][z][sample_id] += sample;
+
+							/* Numbers in stock */
+							raw = biolVERTinfo[bstocknums_id][sp][chrt][b];
+							sample = Add_Error(flagcount, raw, k_avgcount, k_varcount);
+							sampleN = sample;
+							individVERTinfo[istocknums_id][lbin][sp][z][sample_id] += sample;
+
+							/* Numbers in catch*/
+							raw = biolVERTinfo[bcatchnums_id][sp][chrt][b];
+							sample = Add_Error(flagcount, raw, k_avgcobs, k_varcobs);
+							individVERTinfo[icatchnums_id][lbin][sp][z][sample_id] += sample;
+
+							/* Biomass */
+							individVERTinfo[ibiomass_id][lbin][sp][z][sample_id] += sampleW * sampleN / (bm->boxes[b].area + TINY);
+
+							/* Discards */
+							raw = biolVERTinfo[bdiscards_id][sp][chrt][b];
+							sample = Add_Error(flagcount, raw, k_avgcobs, k_varcobs);
+							individVERTinfo[idiscards_id][lbin][sp][z][sample_id] += sample;
+
+							/* Condition */
+							raw = biolVERTinfo[bres_id][chrt][b][sp];
+							sample = Add_Error(flagverts, raw, k_avgweight, k_varweight);
+							individVERTinfo[icondn_id][lbin][sp][z][sample_id] += (sample / (sampleW + TINY)) * (bm->boxes[b].area / (bm->totarea + TINY));
 						}
 					}
 				}
@@ -641,7 +615,7 @@ mammal groups (mammals and birds) */
 		for(z=0; z<bm->nfzones; z++){
 			for(sp=0; sp<bm->K_num_vert_sp; sp++){
 				if(bm->SP_prms[sp][isbird_id] > 0){
-					for(chrt=0; chrt<3; chrt++){
+					for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
 						/* Bird stock biomass */
 						stockinfo[sbiomass_id][sp][z][sample_id] += individVERTinfo[ibiomass_id][chrt][sp][z][sample_id];
 
@@ -651,7 +625,7 @@ mammal groups (mammals and birds) */
 						/* Bird catch numbers */
 						stockinfo[scatchnums_id][sp][z][sample_id] += individVERTinfo[icatchnums_id][chrt][sp][z][sample_id];
 					}
-					for(chrt=0; chrt<3; chrt++){
+					for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
 						/* Normalise individual bird numbers */
 						individVERTinfo[istocknums_id][chrt][sp][z][sample_id] /= (stockinfo[sstocknums_id][sp][z][sample_id] + TINY);
 						individVERTinfo[icatchnums_id][chrt][sp][z][sample_id] /= (stockinfo[scatchnums_id][sp][z][sample_id] + TINY);

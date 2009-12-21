@@ -29,7 +29,7 @@ Modelling variables for control of processes within the model
 */
 extern double ****pi, ****friendship_netwk, ****RegCatch, ***linearPI, ***prop_tow_time,
 	**tot_marg_rent, **totland,	**tot_cumcatch, **quota_left, ***net_return,
-	*ax, *bx, *cx, *portweight, *maxTargetCatch, *all_pi, *max_demand, *any2spare,
+	*ax, *bx, *cx, *dx, *ex, *portweight, *maxTargetCatch, *all_pi, *max_demand, *any2spare,
 	*old_effort, *new_effort, *orig_pi, *raw_pi, *tradeable_quota, *quota_check;
 
 extern int **boats_free, **boats_new, *best_subfleet, *tempTarget, *redo_effort;
@@ -101,8 +101,10 @@ void    writeEconMeas(FILE *fid, MSEBoxModel *bm);
 void	writeEffortScehdule(FILE *fid, MSEBoxModel *bm);
 void    writePortMeas(FILE *fid, MSEBoxModel *bm);
 void	writePrices(FILE *fid, MSEBoxModel *bm);
+void	writeQuotaAlloc(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 void	writeRealEffortScehdule(FILE *fid, MSEBoxModel *bm);
 void	writeTrades(FILE *fid, MSEBoxModel *bm);
+void	writeTradeMatrix(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 
 /* Output files */
 FILE * initEconIndFile(MSEBoxModel *bm);
@@ -110,11 +112,13 @@ FILE * initEconMeasFile(MSEBoxModel *bm);
 FILE * initEffortScheduleFile(MSEBoxModel *bm);
 FILE * initPortMeasFile(MSEBoxModel *bm);
 FILE * initPriceFile(MSEBoxModel *bm);
+FILE * initQuotaAllocFile(MSEBoxModel *bm);
 FILE * initRealEffortScheduleFile(MSEBoxModel *bm);
 FILE * initTradesFile(MSEBoxModel *bm);
+FILE * initTradeMatrixFile(MSEBoxModel *bm);
 
 /* Numerical routines */
-void	quicksort_dir(double *x, double *bbx, double *ccx, int n, int ascendflag);
+void	quicksort_dir(double *x, double *bbx, double *ccx, double *ddx, double *eex, int n, int ascendflag);
 
 
 void allocateEconomicStruct(MSEBoxModel *bm);

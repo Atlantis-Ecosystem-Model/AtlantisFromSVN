@@ -52,7 +52,7 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 		FC_likeREEF = 0, FC_likeFLAT = 0, FC_likeSOFT = 0, FC_dempel = 0, reef_area = 0,
 		flat_area = 0, soft_area = 0, otherFC_likeREEF = 0, otherFC_likeFLAT = 0, totconflict = 0,
 		otherFC_likeSOFT = 0, otherFC_dempel = 0, dempel_match = 0, K_GearConflict = 0,
-		conflict_contrib = 0, active_scale = 0, step1_cpue = 0;
+		conflict_contrib = 0, active_scale = 0, step1_cpue = 0, totcatch = 0;
 	int ij = 0, k = 0, sp = 0, catid = 0, nf = 0, flagspeffortmodel = 0, fishery_id = 0, do_debug = 0,
 		trigger_tripped = 0, nid = 0, flagmanage = 0, end_trigger_tripped = 0, diff = 0, relk = 0,
 		new_fish_loc = 0, nstock = 0, sp_stock_type = 0, crunch_id = 0, do_debug_nf = 0;
@@ -99,6 +99,13 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 	for(sp=0; sp<bm->K_num_fished_sp; sp++){
 		nid = bm->SPid[sp];
 		sp_stock_type = (int)(bm->SP_prms[nid][stockstruct_type_id]);
+
+		/* Initialise regioanl catch contributions */
+		totcatch = 0.0;
+		for(nstock=0; nstock<bm->K_num_stocks_per_sp; nstock++)
+			bm->RegionalData[sp][nstock][reg_catch_id] = 0;
+		
+		/* Get regional catch info */
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
 			for(ij=0; ij<bm->nbox; ij++){
 				if(bm->boxes[ij].type != BOUNDARY){
@@ -138,10 +145,17 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 							*/
 							nstock = bm->regID[ij];
 						}
-						bm->RegionalData[sp][nstock][reg_catch_id] = bm->CumCatch[sp][nf][ij][k] / (bm->TotCumCatch[sp][nf] + small_num);
+						
+						bm->RegionalData[sp][nstock][reg_catch_id] += bm->CumCatch[sp][nf][ij][k];
+						totcatch += bm->CumCatch[sp][nf][ij][k];
 					}
 				}
 			}
+		}
+
+		/* Now normalise */
+		for(nstock=0; nstock<bm->K_num_stocks_per_sp; nstock++){
+			bm->RegionalData[sp][nstock][reg_catch_id] /= (totcatch + small_num);
 		}
 	}
 
@@ -721,8 +735,8 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp)
 					TAC = (regTAC_scale * bm->TACamt[sp][fishery_id][now_id] * kg_2_mg) / bm->X_CN;
 					if((bm->TotCumCatch[sp][fishery_id] * regC_scale) > TAC){
 						bm->TAC_over[sp][fishery_id][nreg] = 1;
-						fprintf(llogfp,"time: %e, Cumulative regional catch of %s (%e) is over TAC (%e) for fishery %s in region %d\n", 
-							bm->dayt, bm->spNAME[sp], (bm->TotCumCatch[sp][fishery_id] * regC_scale), TAC, bm->fisheryNAME[fishery_id], nreg);
+						//fprintf(llogfp,"time: %e, Cumulative regional catch of %s (%e) is over TAC (%e) for fishery %s in region %d\n", 
+						//	bm->dayt, bm->spNAME[sp], (bm->TotCumCatch[sp][fishery_id] * regC_scale), TAC, bm->fisheryNAME[fishery_id], nreg);
 					}
 				}
 			}
@@ -835,7 +849,7 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp)
 							flagTACparticipate = (int)(bm->FISHERYprms[nf][flagTACpartipcate_id]);
 							if(flagTACparticipate){
 								bm->TAC_over[sp][fishery_id][nreg] = 1;
-								fprintf(llogfp,"time: %e, Cumulative regional catch of %s (%e) is over TAC (%e) for fishery %s in region %d\n", bm->dayt, bm->spNAME[sp], (bm->TotCumCatch[sp][fishery_id] * regC_scale), TAC, bm->fisheryNAME[fishery_id], nreg);
+								//fprintf(llogfp,"time: %e, Cumulative regional catch of %s (%e) is over TAC (%e) for fishery %s in region %d\n", bm->dayt, bm->spNAME[sp], (bm->TotCumCatch[sp][fishery_id] * regC_scale), TAC, bm->fisheryNAME[fishery_id], nreg);
 							}
 						}
 					}
@@ -1070,8 +1084,9 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 {
 	int  porti = 0, chkbox = 0, adjacent_to_effort = 0, flagexplore = 0, do_debug = 0, sp = 0, spcat = 0, nb = 0;
 	double mEff_offset = 0, mEffscale = 0, mEff_max = 0, mEff_a = 0, FCweight = 0, tempFCpressure = 0,
-		boxarea = 0, FCtestpressure = 0, das_effort = 0, depth_constraint = 0, ntarget = 0, totFCweight = 0,
-		FCpressure = 0, grow_effort = 0, current_CPUE = 0, CPUEshift = 0, port_bit = 0, cpue_bit = 0, CPUE_and_port = 0;
+		boxarea = 0, FCtestpressure = 0, das_effort = 0, maxdepth_constraint = 0, ntarget = 0, totFCweight = 0,
+		FCpressure = 0, grow_effort = 0, current_CPUE = 0, CPUEshift = 0, port_bit = 0, cpue_bit = 0, CPUE_and_port = 0,
+		mindepth_constraint = 0;
 	double active_scale = 86400.0 / bm->dt;
 
 	int ncells = bm->nbox;
@@ -1083,7 +1098,8 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 
 	boxarea = bm->boxes[ij].area;
 	flagexplore = (int)(bm->FISHERYprms[fishery_id][flagexplore_id]);
-	depth_constraint = bm->FISHERYprms[fishery_id][maxFCdepth_id];
+	mindepth_constraint = bm->FISHERYprms[fishery_id][minFCdepth_id];
+	maxdepth_constraint = bm->FISHERYprms[fishery_id][maxFCdepth_id];
 
 	/* Fishing effort - this is where effort management should be dealt with */
 	FCweight = 1.0;
@@ -1109,7 +1125,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 
 			/* Once a year do exploratory fish - in case low stocks have seen fishery
 			close and now no CPUE to base dynamics on */
-			if(flagexplore && (bm->boxes[ij].botz < depth_constraint)){
+			if(flagexplore && (bm->boxes[ij].botz < maxdepth_constraint) && (bm->boxes[ij].botz > mindepth_constraint)){
 				if(bm->TofY == 0 && bm->totOldEffort[fishery_id])
 					FCtestpressure = bm->FISHERYprms[fishery_id][mEff_testfish_id];
 				else
@@ -1168,7 +1184,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 
 			/* Once a year do exploratory fish - in case low stocks have seen fishery
 			close and now no CPUE to base dynamics on */
-			if(flagexplore && (bm->boxes[ij].botz < depth_constraint)){
+			if(flagexplore && (bm->boxes[ij].botz < maxdepth_constraint) && (bm->boxes[ij].botz > mindepth_constraint)){
 				if(bm->TofY == 0 && bm->totOldEffort[fishery_id])
 					FCtestpressure = bm->FISHERYprms[fishery_id][mEff_testfish_id];
 				else
@@ -1228,7 +1244,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 
 			/* Once a year do exploratory fish - in case low stocks have seen fishery
 			close and now no CPUE to base dynamics on */
-			if(flagexplore && (bm->boxes[ij].botz < depth_constraint)){
+			if(flagexplore && (bm->boxes[ij].botz < maxdepth_constraint) && (bm->boxes[ij].botz > mindepth_constraint)){
 				if(bm->TofY == 0 && !FCpressure){
 					if(bm->totOldEffort[fishery_id])
 						FCtestpressure = bm->FISHERYprms[fishery_id][mEff_testfish_id];
@@ -1334,7 +1350,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 			/* If a fishery that explores and at appropriate depths then once
 			a year do exploratory fish - in case low stocks have seen fishery
 			close and now no CPUE to base dynamics on */
-			if(flagexplore && (bm->boxes[ij].botz < depth_constraint)){
+			if(flagexplore && (bm->boxes[ij].botz < maxdepth_constraint) && (bm->boxes[ij].botz > mindepth_constraint)){
 				if(bm->TofY == 0 && !FCpressure){
 					if(bm->totOldEffort[fishery_id])
 						FCtestpressure = bm->FISHERYprms[fishery_id][mEff_testfish_id];
@@ -1392,7 +1408,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 
 			/* Once a year do exploratory fish - in case low stocks have seen fishery
 			close and now no CPUE to base dynamics on */
-			if(flagexplore && (bm->boxes[ij].botz < depth_constraint)){
+			if(flagexplore && (bm->boxes[ij].botz < maxdepth_constraint) && (bm->boxes[ij].botz > mindepth_constraint)){
 				if(bm->TofY == 0 && bm->totOldEffort[fishery_id])
 					FCtestpressure = bm->FISHERYprms[fishery_id][mEff_testfish_id];
 				else
@@ -1416,7 +1432,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 
 			/* Once a year do exploratory fish - in case low stocks have seen fishery
 			close and now no CPUE to base dynamics on */
-			if(flagexplore && (bm->boxes[ij].botz < depth_constraint)){
+			if(flagexplore && (bm->boxes[ij].botz < maxdepth_constraint) && (bm->boxes[ij].botz > mindepth_constraint)){
 				if(bm->TofY == 0 && bm->totOldEffort[fishery_id])
 					FCtestpressure = bm->FISHERYprms[fishery_id][mEff_testfish_id];
 				else
@@ -1439,7 +1455,10 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 
 		First find if adjacent to a cell fished in previous year. If is nearby then do exploratory fishing.
 		*/
-		if(flagexplore && (bm->boxes[ij].botz < depth_constraint)){
+		if(flagexplore && (bm->boxes[ij].botz < maxdepth_constraint) && (bm->boxes[ij].botz > mindepth_constraint)){
+			if(fishery_id == dlineFDE_id)
+				fprintf(llogfp,"Found ground in box %d at depth: %e between %e and %e\n", ij, bm->boxes[ij].botz, maxdepth_constraint, mindepth_constraint);
+
 			if(((bm->TofY == 0) || (bm->newmonth)) && (!FCpressure)){
 				adjacent_to_effort = 0;
 				for(chkbox=0; chkbox<bm->boxes[ij].nconn; chkbox++){
