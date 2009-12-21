@@ -697,8 +697,6 @@ void RuleBasedFisheryManagementXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xml
 
 }
 
-
-
 /* This should perhaps be in the HarvestManagement input file */
 void RestricturedXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 

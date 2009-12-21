@@ -1342,6 +1342,7 @@ void HabitatXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *val
 	int speciesIndex;
 	xmlNodePtr speciesNode;
 
+	printf("str = %s\n", str);
 	if (strstr(str, "juv") != NULL) {
 		adultIndex = juv_id;
 	} else if (strstr(str, "ad") != NULL) {
@@ -1972,6 +1973,7 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 					groupingNode,
 					"Habitat_Degradation",
 					"This represents effects on suitable bottom types used by macroalgae, seagrass and benthic filter feeders due to human activities (e.g. reef removal, dredging)", "", "");
+
 	createNode(fp, childGoupingNode, "REEFchange_max_num", "Number of changes in area of available reef habitat per coastal cell", "", INTEGER, "");
 	createNode(fp, childGoupingNode, "FLATchange_max_num", "Number of changes in area of available flat bottom per coastal cell", "", INTEGER, "");
 	createNode(fp, childGoupingNode, "SOFTchange_max_num", "Number of changes in area of available soft bottom per coastal cell", "", INTEGER, "");
@@ -2595,6 +2597,7 @@ void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 
 	createPrimaryProduceXML(bm, fp, doc, rootnode);
 	createBacteriaXML(bm, fp, doc, rootnode);
+
 	createHabitatXML(bm, fp, doc, rootnode);
 	createSpatialThresholdXML(bm, fp, doc, rootnode);
 	createMovementXML(bm, fp, doc, rootnode);
@@ -2636,7 +2639,6 @@ void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 
 	/* Shutdown libxml */
 	xmlCleanupParser();
-	// quit("");
 
 	return;
 }

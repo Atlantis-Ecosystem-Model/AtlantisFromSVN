@@ -284,6 +284,7 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 				case pR_id:
 				case li_a_id:
 				case li_b_id:
+				case min_li_mat_id:
 				case KA_id:
 				case KB_id:
 				case KSPA_id:
@@ -399,7 +400,7 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 					break;
 
 				default:
-					quit("createSpeciesParamXML: paramID not found = %d\n", paramID);
+					quit("createSpeciesParamXML: paramID not found = %d, tag = %s\n", paramID, tag);
 
 				}
 

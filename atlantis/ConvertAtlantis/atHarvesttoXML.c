@@ -494,6 +494,8 @@ xmlNodePtr createHarvestParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 					case selcurve_id:
 					case flagmanage_id:
 					case flagcap_id:
+					case flagcap_peak_id:
+					case flaguseall_id:
 					case flagseasonal_id:
 					case flagmpa_id:
 					case flagchangeSEL_id:		//Scenario specification flags
@@ -535,6 +537,7 @@ xmlNodePtr createHarvestParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 					case mEff_shift_id:		    //Effort shift once outside CPUE band
 					case mFCscale_id:			//Fuel cost penalty
 					case EffortLevel_id:		//Starting effort levels to go with effort spatial vectors
+					case use_min_lever_id:
 						strcpy(strPtr, varStr);
 						(*strstr(strPtr, bm->fisheryParamNAME[paramID])) = '\0';
 						fisheryStr = strPtr;
@@ -884,8 +887,8 @@ void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnod
 
 	createHarvestParamXML(bm, fp, groupingNode, tStart_id, "FisheryStart", "_tStart$", "This sets the start date of a fishery in days after the start of the run", "d", INTEGER, "0");
 	createHarvestParamXML(bm, fp, groupingNode, tEnd_id, "FisheryEnd", "_tEnd$", "This sets the end date of a fishery in days after the start of the run", "d", INTEGER, "1000000000");
-	createHarvestParamXML(bm, fp, groupingNode, tStart_id, "FisheryManageStart", "_start_manage$", "This sets the start date for fishery managment in days after the start of the run", "d", INTEGER, "0");
-	createHarvestParamXML(bm, fp, groupingNode, tEnd_id, "FisheryManageEnd", "_end_manage$", "This sets the end date for fishery management in days after the start of the run", "d", INTEGER, "1000000000");
+	createHarvestParamXML(bm, fp, groupingNode, start_manage_id, "FisheryManageStart", "_start_manage$", "This sets the start date for fishery managment in days after the start of the run", "d", INTEGER, "0");
+	createHarvestParamXML(bm, fp, groupingNode, end_manage_id, "FisheryManageEnd", "_end_manage$", "This sets the end date for fishery management in days after the start of the run", "d", INTEGER, "1000000000");
 
 
 	createHarvestGroupParamXML(bm, fp, groupingNode, flagfish_id, "GroupTargettingOptions", "^flagfish", "Fisheries targeting options - If true then the group is fished.", "", BOOLEAN, "");
@@ -1227,7 +1230,7 @@ void FishingDiscardingXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 			fp,
 			groupingNode,
 			"AgeGroupConstantDiscardingA",
-			"^FFCDR_.*chrt",
+			"^FFCDR_.*chrt$",
 			"Constant discards per cohort per group. Note that for CEP only the first 2 entries are effective.",
 			"",
 			FLOATARRAY, bm->K_num_cohorts, TRUE,
@@ -1239,7 +1242,7 @@ void FishingDiscardingXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 		fp,
 		groupingNode,
 		"AgeGroupConstantDiscardingB",
-		"^FFCDR_.*chrtB",
+		"^FFCDR_.*chrtB$",
 		"Constant discards per cohort per group. Note that this is entry 1 for the purposes of FC_case above (for the vertebrates only)",
 		"",
 		FLOATARRAY, bm->K_num_cohorts, TRUE,
