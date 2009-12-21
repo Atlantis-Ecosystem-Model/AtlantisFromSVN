@@ -1203,10 +1203,12 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 	Vert_mortality(bm, guildcase, chrt, SN, Biomass, Density, Weight, &sp_Mortality, &sp_Wastes, llogfp);
 	Mort_biomass = sp_Mortality * Weight / bm->cell_vol;
 
+	/*
 	if((bm->newmonth) && (bm->which_check == guildcase)){
 		fprintf(llogfp,"Time: %e, box%d-%d, %s-%d, sp_mort: %e\n",
 			bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guildcase], chrt, sp_Mortality);
 	}
+	*/
 
 	*Mort = sp_Mortality;
 

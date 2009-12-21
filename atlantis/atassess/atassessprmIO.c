@@ -211,7 +211,7 @@ void readSpParamsAccess(MSEBoxModel *bm, FILE *fp, char *str, int paramID)
 void readAssessParams2nd(char *name, MSEBoxModel *bm)
 {
     FILE *fp;
-	int b, indx, counter, needobs;
+	int b, indx, counter, needobs, dataid;
 	char	str[50];
 	char   *InOffshore = "InOffshore";
 	char   *zs = "zones";
@@ -240,6 +240,7 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 	char   *flagprodmodel = "flag_prod_model";
 	char   *toppcnt = "top_pcnt";
 	char   *botpcnt = "bot_pcnt";
+	char   *assesDataStream = "assess_datastream";
 
 	/* Create local vectors */
 	double *zsi = d_alloc1d(bm->nbox);
@@ -559,6 +560,19 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 	readSpParamsAccess(bm, fp, flagprodmodel, flag_prod_model_id);
 	readSpParamsAccess(bm, fp, toppcnt, top_pcnt_id);
 	readSpParamsAccess(bm, fp, botpcnt, bot_pcnt_id);
+	readSpParamsAccess(bm, fp, assesDataStream, assessDataStream_id);
+
+	/* Check data stream fidelity */
+	for(b=0; b<bm->K_num_fished_sp; b++){
+		indx = bm->SPid[b];
+		if((bm->SP_prms[indx][isbird_id] < 1) && (bm->SP_prms[indx][ismammal_id] < 1)){
+			dataid = (int)(bm->SP_prms[indx][assessDataStream_id]);
+			if(dataid == survey_id)
+				warn("Data stream for assessment of %s set to survey - how get survey CPUE estimate? Better to reset and use commercial for now\n", bm->spNAME[indx]);
+		}
+	}
+
+
 
 	if( verbose )
 		printf("Free readin vectors\n");

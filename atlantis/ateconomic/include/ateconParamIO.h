@@ -32,6 +32,7 @@ hash *addEconIndCheck(MSEBoxModel *bm);
 hash *addEntryCheck(MSEBoxModel *bm);
 hash *addTowTimeChecks(MSEBoxModel *bm);
 hash *addtaxChecks(MSEBoxModel *bm);
+hash *addDVChecks(MSEBoxModel *bm);
 
 /* Parsing functions */
 void marketFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp);
@@ -39,6 +40,7 @@ void marketMonthFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp);
 void fuelMonthFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp);
 void QuotaAllocFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp);
 void BlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp);
+void DVFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp);
 void SpatialBlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp);
 void SpatialCPUEFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp);
 void salePriceFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp);

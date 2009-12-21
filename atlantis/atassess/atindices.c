@@ -844,6 +844,7 @@ fledge[2x][zone] = proportion reaching weaning
 	for(j=0; j<bm->K_num_charis; j++){
 		sp = j + SB_id;
 		if((bm->SP_prms[sp][isbird_id] > 0) || (bm->SP_prms[sp][ismammal_id] > 0)){
+			/* Get young of year values */
 			if(!firstdata){
 				step1 = oldbaby[charindx][z][id];
 			} else {
@@ -872,7 +873,7 @@ fledge[2x][zone] = proportion reaching weaning
 						step1 = minpool;
 				}
 			}
-			/* Determine older groups */
+			/* Determine older groups (e.g. fledglings) */
 			if(bm->SP_prms[sp][isbird_id] > 0){
 				step2 = stockinfo[sstocknums_id][sp][z][id] * individVERTinfo[istocknums_id][1][sp][z][id];
 				step3 = step2;
@@ -1623,9 +1624,14 @@ void InitGlobalsAndArrays(MSEBoxModel *bm)
 		for(i=0; i<2; i++)
 			for(k=0; k<2; k++)
 				globalnums[j][i][k] = 0;
-	for(i=0; i<bm->nfzones+1; i++)
+	for(i=0; i<bm->nfzones+1; i++){
 		for(k=0; k<3; k++)
 			max_lngth[i][k] = 0.0;
+		for(k=0;k<bm->K_num_fished_sp; k++){
+			bm->rep_box_of_zone[k][i][juv_id] = 0;
+			bm->rep_box_of_zone[k][i][adult_id] = 0;
+		}
+	}
 	for(i=0; i<bm->K_num_trophbin; i++){
 		for(j=0; j<2; j++){
 			trophspect[i][j][bm->nfzones] = 0;

@@ -40,12 +40,12 @@
  *	(ascending or descending)
  *
  *****************************************************************************/
-void quicksort_dir(double *x, double *bbx, double *ccx, int n, int ascendflag)
+void quicksort_dir(double *x, double *bbx, double *ccx, double *ddx, double *eex, int n, int ascendflag)
 /* Modified from quicksort in numerical recipes so its base 0 (not 1 like in the book)
 and replaced l=1 with simple referral to zero without
 */
 {
-	double a = 0, b = 0, c = 0, temp = 0;
+	double a = 0, b = 0, c = 0, d = 0, e = 0, temp = 0;
 	int i = 0, j = 0, k = 0;
 	int ir = n-1;
 	int jstack = 0;
@@ -68,15 +68,21 @@ and replaced l=1 with simple referral to zero without
 				a = x[j];
 				b = bbx[j];
 				c = ccx[j];
+				d = ddx[j];
+				e = eex[j];
 				for(i=j-1; i>=l; i--){
 					if(x[i] <= a) break;
 					x[i+1] = x[i];
 					bbx[i+1] = bbx[i];
 					ccx[i+1] = ccx[i];
+					ddx[i+1] = ddx[i];
+					eex[i+1] = eex[i];
 				}
 				x[i+1] = a;
 				bbx[i+1] = b;
 				ccx[i+1] = c;
+				ddx[i+1] = d;
+				eex[i+1] = e;
 			}
 			if(!jstack){
 				break;
@@ -92,20 +98,28 @@ and replaced l=1 with simple referral to zero without
 			SWAP(x[k],x[l+1]);
 			SWAP(bbx[k],bbx[l+1]);
 			SWAP(ccx[k],ccx[l+1]);
+			SWAP(ddx[k],ddx[l+1]);
+			SWAP(eex[k],eex[l+1]);
 			if(x[l] > x[ir]){
 				SWAP(x[l],x[ir]);
 				SWAP(bbx[l],bbx[ir]);
 				SWAP(ccx[l],ccx[ir]);
+				SWAP(ddx[l],ddx[ir]);
+				SWAP(eex[l],eex[ir]);
 			}
 			if(x[l+1] > x[ir]){
 				SWAP(x[l+1],x[ir]);
 				SWAP(bbx[l+1],bbx[ir]);
 				SWAP(ccx[l+1],ccx[ir]);
+				SWAP(ddx[l+1],ddx[ir]);
+				SWAP(eex[l+1],eex[ir]);
 			}
 			if(x[l] > x[l+1]){
 				SWAP(x[l],x[l+1]);
 				SWAP(bbx[l],bbx[l+1]);
 				SWAP(ccx[l],ccx[l+1]);
+				SWAP(ddx[l],ddx[l+1]);
+				SWAP(eex[l],eex[l+1]);
 			}
 
 			/* Initialise pointers for partitioning */
@@ -114,6 +128,8 @@ and replaced l=1 with simple referral to zero without
 			a = x[l+1];					/* Partitioning element */
 			b = bbx[l+1];
 			c = ccx[l+1];
+			d = ddx[l+1];
+			e = eex[l+1];
 			for(;;){
 				/* Beginning of innermost loop */
 				do i++; while (x[i] < a);	/* Scan up for element > a */
@@ -122,14 +138,20 @@ and replaced l=1 with simple referral to zero without
 				SWAP(x[i],x[j]);			/* Exchange elements */
 				SWAP(bbx[i],bbx[j]);
 				SWAP(ccx[i],ccx[j]);
+				SWAP(ddx[i],ddx[j]);
+				SWAP(eex[i],eex[j]);
 				/* End of innermost loop */
 			}
 			x[l+1] = x[j];					/* Insert partitioning element */
 			bbx[l+1] = bbx[j];
 			ccx[l+1] = ccx[j];
+			ddx[l+1] = ddx[j];
+			eex[l+1] = eex[j];
 			x[j] = a;
 			bbx[j] = b;
 			ccx[j] = c;
+			ddx[j] = d;
+			eex[j] = e;
 			jstack += 2;
 
 			/* Push pointers to larger subarray on stack, process smaller subarray immediately */
@@ -154,6 +176,8 @@ and replaced l=1 with simple referral to zero without
 			SWAP(x[i],x[ir-i]);
 			SWAP(bbx[i],bbx[ir-i]);
 			SWAP(ccx[i],ccx[ir-i]);
+			SWAP(ddx[i],ddx[ir-i]);
+			SWAP(eex[i],eex[ir-i]);
 		}
 	}
 

@@ -208,8 +208,6 @@ values are read in and averaged or totalled ignoring depth structure.
             z = bm->boxes[b].zone - 1;
             zonearea[z] += bm->boxes[b].area;
 
-
-
             /* Move physical data from storage to data arrays
             with assumed data structure of
 
@@ -434,6 +432,15 @@ values are read in and averaged or totalled ignoring depth structure.
                             biolVERTinfo[bstruct_id][sp][cohort][b] += bm->wctr[b][k][FunctGroupArray[sp].structNTracers[cohort]] * (bm->boxes[b].dz[k] / (phys[wc_depth_id][b] + TINY));
                             biolVERTinfo[bres_id][sp][cohort][b] += bm->wctr[b][k][FunctGroupArray[sp].resNTracers[cohort]] * (bm->boxes[b].dz[k] / (phys[wc_depth_id][b] + TINY));
                             biolVERTinfo[bstocknums_id][sp][cohort][b] += bm->wctr[b][k][FunctGroupArray[sp].NumsTracers[cohort]];
+
+							/* Store representative boxes */
+							if((biolVERTinfo[bstruct_id][sp][cohort][b]) && (biolVERTinfo[bres_id][sp][cohort][b]) && (biolVERTinfo[bstocknums_id][sp][cohort][b])){
+								if(cohort < bm->SP_prms[sp][age_mat_id]){
+									bm->rep_box_of_zone[sp][z][juv_id] = b;
+								} else {
+									bm->rep_box_of_zone[sp][z][adult_id] = b;
+								}
+							}
                         }
                     }
                 }

@@ -2165,6 +2165,7 @@ void setupFisheryPrmStrings(MSEBoxModel *bm)
 	sprintf(fisheryPrmStrings[flagchangeEFF_id], "%s", "_changeEFF");
 	sprintf(fisheryPrmStrings[flagchangeseason_id], "%s", "_changeseason");
 	sprintf(fisheryPrmStrings[TACchange_id], "%s", "_TACchange");
+	sprintf(fisheryPrmStrings[minFCdepth_id], "%s", "_mindepth");
 	sprintf(fisheryPrmStrings[maxFCdepth_id], "%s", "_maxdepth");
 	sprintf(fisheryPrmStrings[sel_b_id], "%s", "sel_b");
 
@@ -2275,6 +2276,7 @@ int readFISHERYprmsData ( MSEBoxModel *bm, FILE *infile, int paramID )
 			case flagchangeseason_id:
 			case TACchange_id:
 			case maxFCdepth_id:			//Depth restrictions
+			case minFCdepth_id:			//Depth restrictions
 			case landallTAC_sp_id:
 			case max_num_sp_id:
 			case FC_period_id:
@@ -2580,6 +2582,7 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     bm->flagTACincludeDiscard = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagTACincludeDiscard" ) );
     bm->flagdyn_coupdate = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagdyn_coupdate" ) );
     bm->flagTradeTACvsMPA = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagTradeTACvsMPA" ) );
+	bm->flagQuotaBound = ( int ) ( readFCValue ( bm->ecotest, infile, integer_check, "flagQuotaBound") );
 
     for ( nf=0; nf<bm->K_num_fisheries; nf++ )
     {

@@ -1803,8 +1803,10 @@ Parameter IDS for parameter arrays
 #define phase_start_id 42				/* Day of run when TAC phase out begins */
 #define tax_id 43
 #define deemprice_id 44
+#define deemedvalue_id 45
+#define totquota_remain 46					/* Amount of owned quota remainging */
 
-#define tot_sp_specif_fishing_prms 45
+#define tot_sp_specif_fishing_prms 46
 
 /* id numbers for fisheries parameters */
 #define fisheriesactive_id 0
@@ -1891,15 +1893,15 @@ Parameter IDS for parameter arrays
 #define mFCpeak_id 81
 #define flaguseall_id 82
 #define flagDV_id 83
-#define deemedvalue_id 84
-#define flagADJUSTmanage_id 85
-#define manage_on_id 86
+#define flagADJUSTmanage_id 84
+#define manage_on_id 85
 #define start_manage_id 86
 #define end_manage_id 87
 #define use_msy_effort_id 88
 #define use_min_lever_id 89
+#define minFCdepth_id 90
 
-#define tot_fisheries_prms 90
+#define tot_fisheries_prms 91
 
 /* IDs identifying whether weighting is simple or compound */
 #define simple_id 0
@@ -2278,6 +2280,10 @@ discards_id
 #define simpleDV_id 1
 #define complexDV_id 2
 
+/* Quota trade IDs */
+#define amttrade_id 0
+#define numtrade_id 1
+
 /******* Ecological parameter IDs *******/
 
 /* id numbers for parameters, groups and properties */
@@ -2426,8 +2432,9 @@ discards_id
 #define flagFonly_id 143
 #define FrefA_id 144
 #define use_lever_id 145
+#define assessDataStream_id 146
 
-#define tot_prms 146 // total params
+#define tot_prms 147 // total params
 
 
 /******* Management model indices *******/
@@ -2574,6 +2581,8 @@ discards_id
 #define idiscards_id 4
 #define iq_id 5
 #define icondn_id 6
+
+#define K_num_individ_char 7
 
 /* Fishery characteristics */
 #define fcatch_id 0
@@ -3871,6 +3880,7 @@ typedef struct
 	int TradeEffort;		/**< Flag indicating whether using ITE tradable effort model */
 
 	int flagTACincludeDiscard; /* Flag indicating whether TACs include discards in the account keeping */
+	int flagQuotaBound;		/* Flag indicating whether want to bound dynamic TAC to be a band around original TAC */
 	int flagForceRec;		/* Flag indicating whether using forced recreational fishing or economically driven version */
 	int flagTradeTACvsMPA;  /* Flag indicating whether trade spatial closures for reduction in TAC */
 
@@ -4109,7 +4119,7 @@ typedef struct
 	double 		**calcMQuadMort;
 	double 		**calcMPredMort;
 
-
+	int			***rep_box_of_zone;	/* Representative box for the zone for the species */
 
 	double		***rand;		   /* Array of random numebrs used in pseudo assessment,
 								      either generate internally or load from previous file,
@@ -4181,6 +4191,7 @@ typedef struct
 	int		UseEconQuotaDefine;	   /**< Whether using econ file TAC in place of harvest file TAC (1) or adding them (0) */
 	int		UseMinValue;		   /**< Whether to use minimum value for a fish in setting quota price (i) or ignore price terms if price is zero (0) */
 	int		MultiPlanEffort;	   /**< Economic model in use - Fulton = 1, Holland = 0 */
+	int		EconLimDemand;		   /**< Whether to limit trading based on potential effort levels vs days left in month (yes = 1, no = 0) */
 	int		reset_month_val;	   /**< Flag to indicate whether or not to reset monthly values - need to do this after indicators calculated */
 	int		econweekly;			   /**< Whether finest economically driven effort allocation is weekly or otherwise */
 	int		quota_trading;		   /**< Whether quota trading in effect in the economic model */
@@ -4230,6 +4241,7 @@ typedef struct
 									  2 = target classification (whether target/byproduct/unwanted)
 									  3 = unit cost to catch (per kg), 4 = marginal profit value
 									  5 = current catch, 6 = marginal rent, 7 = utility, */
+	double ****QuotaTrade;		   /**< Trades between different fisheries per species */
 	double ****EffortSchedule;	   /**< Monthly effort schedule with entry 0 = historical, 1 = expected
 									  (equivalent of Rich's Eschedule) */
 	double *****BlackBook;		   /**< Monthly historical catch record */
@@ -4340,6 +4352,8 @@ typedef struct
 									       directing effort away from months where expecte high bycatch */
 	int SpatialBycatchAvoid;		/**< Flag indicating whether using economic penalties to encourage avoidance of bycatch, by
 									       directing effort away from locations where expecte high bycatch */
+
+	int renewTrade;					/**< Flag indicating whether to refresh the trade matrix */ 
 
 	/**< Linking model parameters */
 	//double *ConvertPRM;			   /**< parameters for linking to models like EwE - loaded from server app */
@@ -4599,7 +4613,7 @@ FILE *checkLogFileSize(FILE *llogfp, MSEBoxModel *bm);
 void	initHaltFile(MSEBoxModel *bm);
 
 /* Output text file call routines */
-void	Output_Econ_Indx(MSEBoxModel *bm);
+void	Output_Econ_Indx(MSEBoxModel *bm, FILE *llogfp);
 void    Output_Econ_Meas(MSEBoxModel *bm);
 void	Output_EffortSchedule(MSEBoxModel *bm);
 void    Output_Port_Meas(MSEBoxModel *bm);

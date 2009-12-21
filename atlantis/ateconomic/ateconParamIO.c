@@ -50,7 +50,7 @@ int getMonthIndex(char *str)
 void setUpEconTagStruct(MSEBoxModel *bm)
 {
 	// Work out how many regular expressions there will be.
-	numEconomicParams = 11;
+	numEconomicParams = 12;
 	EconomicParamStructArray = (TagParamStruct *)malloc(sizeof(TagParamStruct) * numEconomicParams);
 
 	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_MARKET",			marketFunction,					addMarketChecks);
@@ -62,6 +62,7 @@ void setUpEconTagStruct(MSEBoxModel *bm)
 	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_CPUE",			SpatialCPUEFunction,			addSpatialCPUEChecks);
 	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_SALEPRICE",		salePriceFunction,				addSalePriceChecks);
 	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_TAX",			taxFunction,					addtaxChecks);
+	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_DV",				DVFunction,						addDVChecks);
 	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_ECON_IND",		SUBFLEET_ECONprmsFunction,		addEconIndCheck);
 	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_ENTRY_INPUT",	ECON_INDFunction,				addEntryCheck);
 }
@@ -615,6 +616,42 @@ void taxFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	for(i=0; i < bm->K_num_fisheries; i++)
 	{
 		bm->SP_FISHERYprms[speciesIndex][i][tax_id] = values[i];
+	}
+
+	// Free allocated memory
+	free(values);
+}
+
+/**
+
+   Routine to read in deemed value proportions per species per fishery to act as penalties on discarded species. 
+   This could be set by species OR by fishery, but the combination is more flexible
+
+ */
+
+void DVFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
+{
+	char tempStr[50];
+	double *values = 0;
+	int i, speciesIndex;
+	char *strPtr;
+
+	strcpy(tempStr, str);
+	strPtr = strstr(tempStr, "deemed");
+	*strPtr = '\0';
+
+	speciesIndex = getGuildSpeciesIndex(bm, tempStr);
+	if(speciesIndex == -1)
+	{
+		speciesIndex = getSpeciesIndex(bm, tempStr);
+		if(speciesIndex == -1)
+			quit("DVFunction - Failed to find a match for the species name %s, original parameter = %s\n", tempStr, str);
+	}
+	readArray(&values, bm->K_num_fisheries, valueStr, fp, no_checking, str);
+
+	for(i=0; i < bm->K_num_fisheries; i++)
+	{
+		bm->SP_FISHERYprms[speciesIndex][i][deemedvalue_id] = values[i];
 	}
 
 	// Free allocated memory
