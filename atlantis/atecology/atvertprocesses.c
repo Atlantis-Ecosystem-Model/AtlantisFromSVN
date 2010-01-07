@@ -279,10 +279,10 @@ int getCohortStage(MSEBoxModel *bm, int guildcase, int cohort) {
  *
  *****************************************************************************/
 void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, FPTYPE **cover_info, FPTYPE cdepth, FILE *llogfp) {
+
 	FPTYPE Kcov_juv = 0, Bcov_juv = 0, Kcov_ad = 0, Bcov_ad = 0, cover = 0, end_date = 0, BEDmultA = 0, BEDmultB = 0, BEDstart = 0, BEDperiod = 0;
 	int sp_likeREEF = 0, sp_likeFLAT = 0, sp_likeCANYON = 0, sp_likeBFS = 0, sp_likeBFD = 0, sp_likeSG = 0, sp_likeMA = 0, stage = 0, kij = 0, i = 0,
 			now_change = 0, past_change = 0, sp_likeBFF = 0, sp_likeSOFT = 0, sp_likeMB = 0;
-
 	int habitat_dependent = 0;
 
 	habitat_dependent = (int) (FunctGroupArray[guildcase].speciesParams[habitat_dependent_id]);
@@ -328,6 +328,7 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, FPTYPE 
 		}
 
 		for (stage = 0; stage < 2; stage++) {
+
 			/* Habitat preferences */
 			sp_likeREEF = bm->HABITATlike[guildcase][stage][REEFcover_id];
 			sp_likeFLAT = bm->HABITATlike[guildcase][stage][FLATcover_id];
@@ -374,7 +375,6 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, FPTYPE 
 		bm->refuge_status[guildcase][boxin][0] = 1.0;
 		bm->refuge_status[guildcase][boxin][1] = 1.0;
 	}
-
 	return;
 }
 
@@ -1129,6 +1129,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTYPE 
 	if (flagdem)
 		vl_sp = vl_sp * 0.5;
 
+	//TODO: Change this so a fish and catch eaten is calculated per species.
 	if (fisheater)
 		Avail_Fish(bm, llogfp, guildcase, chrt, SN, &preyfish, spSPinfo);
 	else
