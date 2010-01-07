@@ -44,6 +44,10 @@ Change many of the attribute_groups to attribute_sub_groups.
 Resolved the duplicate min_deth_id and mindepth_id species parameters. The parameter is now called
 mindepth_id.
 
+06-01-2010 Bec Gorton
+Added code to read in the lim_sun_hours and min_channel_depth parameters. Also the homerangerad_id and
+rangeoverlap_id species parameters.
+
  *********************************************************************/
 
 /*  Open library routines */
@@ -243,6 +247,7 @@ void readPhysicalLimitation(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	bm->flagseason = (int) readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagseason");
 	bm->flaglight = (int) readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flaglight");
 	bm->flaglightopt = (int) readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flaglightopt");
+	bm->lim_sun_hours = (int) readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "lim_sun_hours");
 	bm->flagmodeltemp = (int) readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagmodeltemp");
 	bm->flagq10 = (int) readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagq10");
 	bm->O2case = (int) readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "O2case");
@@ -424,6 +429,7 @@ void readToleranceValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	Flux_tol = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Flux_tol");
 	bm->min_pool = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "min_pool");
 	bm->min_dens = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "min_dens");
+	bm->min_channel_depth = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "min_channel_depth");
 }
 
 void readPrimaryProducerValues(MSEBoxModel *bm, xmlNodePtr parent) {
@@ -748,6 +754,8 @@ void readMovementValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	readSpeciesParamValues(bm, attributeGroupNode, Speed_id);
 	readSpeciesParamValues(bm, attributeGroupNode, mindepth_id);
 	readSpeciesParamValues(bm, attributeGroupNode, maxdepth_id);
+	readSpeciesParamValues(bm, attributeGroupNode, homerangerad_id);
+	readSpeciesParamValues(bm, attributeGroupNode, rangeoverlap_id);
 
 }
 
