@@ -56,6 +56,7 @@ atCLAMManage.o: atCLAMManage.c /usr/include/stdio.h \
   ../atlantisUtil/include/hash.h ../atlantisUtil/include/regExUtil.h \
   ../atlantisUtil/include/atXMLUtil.h \
   ../atlantisUtil/include/atFisheryStructure.h ../atlink/include/atlink.h \
+  ../atCLAMLink/include/atCLAMLink.h \
   ../atCLAMLink/include/atCLAMLinkPrivate.h
 
 /usr/include/stdio.h:
@@ -243,5 +244,7 @@ atCLAMManage.o: atCLAMManage.c /usr/include/stdio.h \
 ../atlantisUtil/include/atFisheryStructure.h:
 
 ../atlink/include/atlink.h:
+
+../atCLAMLink/include/atCLAMLink.h:
 
 ../atCLAMLink/include/atCLAMLinkPrivate.h:

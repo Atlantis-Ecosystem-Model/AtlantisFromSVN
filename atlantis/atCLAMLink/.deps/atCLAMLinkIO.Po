@@ -55,7 +55,9 @@ atCLAMLinkIO.o: atCLAMLinkIO.c /usr/include/stdio.h \
   /usr/include/libxml2/libxml/xpath.h ../atlantisUtil/include/atXMLUtil.h \
   ../atlantisUtil/include/atlantisutil.h /usr/include/regex.h \
   ../atlantisUtil/include/hash.h ../atlantisUtil/include/regExUtil.h \
-  ../atlantisUtil/include/atFisheryStructure.h
+  ../atlantisUtil/include/atFisheryStructure.h \
+  ../atCLAMLink/include/atCLAMLink.h \
+  ../atCLAMLink/include/atCLAMLinkPrivate.h
 
 /usr/include/stdio.h:
 
@@ -242,3 +244,7 @@ atCLAMLinkIO.o: atCLAMLinkIO.c /usr/include/stdio.h \
 ../atlantisUtil/include/regExUtil.h:
 
 ../atlantisUtil/include/atFisheryStructure.h:
+
+../atCLAMLink/include/atCLAMLink.h:
+
+../atCLAMLink/include/atCLAMLinkPrivate.h:
