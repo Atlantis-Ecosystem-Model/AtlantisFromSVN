@@ -370,10 +370,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
         }
     }
 
-//    if(sp_id == CEPguild_id){
-//    	fprintf(llogfp, "before adding availfish_id and availcatch_id - living_prey = %e\n", living_prey);
-//    }
-
     /*
 	 * Now do availcatch_id and availfish_id.
 	 */
