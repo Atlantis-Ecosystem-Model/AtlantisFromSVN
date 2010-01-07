@@ -42,6 +42,11 @@ Changed the FLAG_MIGRATE species parameter tag to NUM_MIGRATIONS.
 
 28-10-2009 Bec Gorton
 Started adding the assessment and management species parameters.
+
+06-01-2010 Bec Gorton
+Added the homerange parameters.
+
+
  *********************************************************************/
 
 /*  Open library routines */
@@ -183,8 +188,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] = {
 		{"FLAG_CHANNEL", 				flagchannel_id, binary_check, 1.0},
 		{"FLAG_MINDEPTH",				mindepth_id, no_checking, 1.0 },
 		{"FLAG_MAXDEPTH",				maxdepth_id, no_checking, 1.0 },
-		{"FLAG_HOMERANGE",				homerangerad_id, no_checking, 1.0 },
-		{"FLAG_OVERLAP",				rangeoverlap_id, integer_check, 1.0},
+		{"HOME_RANGE_RADIUS",			homerangerad_id, no_checking, 1.0 },
+		{"HOME_RANGE_OVERLAP",			rangeoverlap_id, binary_check, 1.0},
 
 		/** Detritus_Handover parameters */
 		{ "K_TRANS", k_trans_id, no_checking, 1.0 },
@@ -383,6 +388,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 		case min_spawn_temp_id:
 		case max_spawn_temp_id:
 		case homerangerad_id:
+		case rangeoverlap_id:
 		case AgeClassSize_id:
 		case Speed_id:
 
