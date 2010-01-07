@@ -52,6 +52,10 @@
 	16-08-2009 Bec Gorton
 	Merged in the q10 species parameter.
 
+	06-01-2010 Bec Gorton
+	Removed the code that set the EDR and EDL values for invertebrates to 0 by default. The code will not quit if a value is
+	not found for all invertebrates.
+	Also added code to read in the homerange functional group attributes.
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -1615,6 +1619,11 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 	createAtlantisLookupValueXML(lookupNode, "2", "Top");
 	createAtlantisLookupValueXML(lookupNode, "3", "Mod-depth of cell");
 
+	node = createNode(fp, groupingNode, "lim_sun_hours", "The option to use when calculating the number of sun light hours in each box.", "", LOOKUP, "0");
+	lookupNode = createAtlantisLookupXMLNode(node);
+	createAtlantisLookupValueXML(lookupNode, "0", "Assume 12 hours of sunlight");
+	createAtlantisLookupValueXML(lookupNode, "1", "Calculate light based on latitude");
+
 	node = createNode(fp, groupingNode, "flagmodeltemp", "The temperature model used.", "", LOOKUP, "1'");
 	lookupNode = createAtlantisLookupXMLNode(node);
 	createAtlantisLookupValueXML(lookupNode, "0", "From Data");
@@ -1827,6 +1836,8 @@ void createMovementXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr root
 	createSpeciesParamXML(bm, fp, groupingNode, mindepth_id, "MIN_DEPTH", "_mindepth$", "", "", FLOAT, "");
 	createSpeciesParamXML(bm, fp, groupingNode, maxdepth_id, "MAX_DEPTH", "_maxdepth$", "", "", FLOAT, "");
 
+	createSpeciesParamXML(bm, fp, groupingNode, homerangerad_id, "HOME_RANGE_RADIUS", "_homerangerad$", "Home range radius (m) for each group", "m", FLOAT, "");
+	createSpeciesParamXML(bm, fp, groupingNode, rangeoverlap_id, "HOME_RANGE_OVERLAP", "_overlap$", "Whether home ranges overlap for each group", "", BOOLEAN, "");
 
 }
 
@@ -1902,6 +1913,7 @@ void createToleranceXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr roo
 	createNode(fp, groupingNode, "Flux_tol", "Tolerance of mass balance assumption per cell", "", FLOAT, "0.1");
 	createNode(fp, groupingNode, "min_pool", "Minimum pool size", "", FLOAT, "0.00000001");
 	createNode(fp, groupingNode, "min_dens", "Minimum density of top predators and fish", "", FLOAT, "0.0001");
+	createNode(fp, groupingNode, "min_channel_depth", "Minimum depth of estuarine channels", "", FLOAT, "0.0001");
 }
 
 void createFishRespirationXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
@@ -2162,9 +2174,9 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 			FLOATARRAY, bm->K_num_tot_sp, TRUE,
 			InitspInvertEatXML, spInvertEatXMLFunction);
 
-	newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "Cohort_Prey_Avail_Flag",  "Flag to indicate that the group uses age structured prey.", "", "");
+	//newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "Cohort_Prey_Avail_Flag",  "Flag to indicate that the group uses age structured prey.", "", "");
 
-	InitVertSpeciesZeroValuesXML(bm, newnode);
+	//InitVertSpeciesZeroValuesXML(bm, newnode);
 	createSpeciesParamXML(bm, fp, groupingNode, age_structured_prey_id, "Cohort_Prey_Avail_Flag", "^age_structured_prey_",
 			"Flag to indicate that the group uses age structured prey.", "", BOOLEAN, "1");
 
@@ -2285,11 +2297,9 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 			"Assimilation efficiency of consumers on live food and carrion", "", FLOAT, "");
 
 	newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_EDL", "Assimilation efficiency of consumers on labile detritus", "", "");
-	InitInvertSpeciesZeroValuesXML(bm, newnode);
 	createSpeciesParamXML(bm, fp, childGroupingNode, E3_id, "FLAG_EDL", "^EDL_([A-Z]{2,3})$","", "", FLOAT, "0.002 - 0.5");
 
 	newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_EDR", "Assimilation efficiency of consumers on refractory detritus", "", "");
-	InitInvertSpeciesZeroValuesXML(bm, newnode);
 	createSpeciesParamXML(bm, fp, childGroupingNode, E4_id, "FLAG_EDR", "^EDR_([A-Z]{2,3})$", "", "", FLOAT, "0.001 - 0.25");
 
 	createSpeciesParamXML(bm, fp, childGroupingNode, E2_id, "FLAG_EPLANT", "^EPlant_", "Assimilation efficiencies of consumers on plants", "", FLOAT, "0.01 - 0.9");
