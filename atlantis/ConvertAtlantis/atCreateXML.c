@@ -1,3 +1,17 @@
+/**
+
+ \file
+ \brief This file contains utility functions that are used in the conversion code.
+
+
+
+
+ Changes:
+
+	06-01-2010 Bec Gorton
+	Added the homerangerad_id and rangeoverlap_id parameters to the createSpeciesParamXML function.
+
+ */
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -350,6 +364,8 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 				case catcheater_id:
 				case mindepth_id:
 				case maxdepth_id:
+				case homerangerad_id:
+				case rangeoverlap_id:
 					strcpy(strPtr, varStr);
 					(*strchr(strPtr, '_')) = '\0';
 					speciesStr = strPtr;
