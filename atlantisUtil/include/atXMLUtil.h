@@ -76,12 +76,15 @@ xmlNodePtr createAtlantisLookupValueXML(xmlNodePtr parent, char *value, char *de
 
 xmlNodePtr createAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName, char *commentString, char *units, char *value);
 xmlNodePtr getAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName);
-xmlNodeSetPtr getAtlantisXMLNodeList(int type, xmlNodePtr parent, char *attributeName);
+xmlXPathObjectPtr getAtlantisXMLNodeList(int type, xmlNodePtr parent, char *attributeName);
 xmlNodePtr getOrCreateAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName);
 void setAtlantisXMLNodeValue(int type, xmlNodePtr parent, char *attributeName, char *value);
 void setAtlantisXMLNodeValueReplace(int type, xmlNodePtr parent, char *attributeName, char *value, int size, int replaceIndex);
 FPTYPE getAtlantisNodeValueDouble(int type, xmlNodePtr node);
 int getAtlantisNodeValueInt(int type, xmlNodePtr node);
 char *getAtlantisNodeValueString(int type, xmlNodePtr node);
+int  readXMLStringValue(int type, int isRequired, xmlNodePtr parent, char *valueName, char *returnValue);
+int  readXMLValueDouble(int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, double *returnValue);
+int  readXMLValueInteger(int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, int *returnValue);
 
 #endif /*ATXMLUTIL_H_*/
