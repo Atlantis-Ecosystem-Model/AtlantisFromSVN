@@ -858,9 +858,10 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	*/
 
 	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-		fprintf(llogfp, "Vert_mortality outcomes: guildcase = %d, chrt = %d, mL = %e, mQ = %e, pred_mort = %e, nat_mort = %e, mortality = %e, SBtoDR = %.20e, FDStoDR = %.20e, waste = %.20e\n",
+		fprintf(llogfp, "Vert_mortality outcomes: guildcase = %d, chrt = %d, age_mat = %d, mL = %e, mQ = %e, pred_mort = %e, nat_mort = %e, mortality = %e, SBtoDR = %.20e, FDStoDR = %.20e, waste = %.20e\n",
 			guildcase,
 			chrt,
+			age_mat,
 			mL,
 			mQ,
 			pred_mort,
@@ -955,7 +956,7 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 
 				/*
 				if(guildcase == REP_id)
-				fprintf(llogfp, "Time: %e, box%d-%d, guildcase = %d, cohort = %d, Vmortality: %e, dead: %e\n", 
+				fprintf(llogfp, "Time: %e, box%d-%d, guildcase = %d, cohort = %d, Vmortality: %e, dead: %e\n",
 					bm->dayt, bm->current_box, bm->current_layer, guildcase, cohort, Vmortality, FunctGroupArray[guildcase].processProps[cohort].dead);
 				*/
 
@@ -973,6 +974,7 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 				for(sp=0; sp<nprey_id; sp++){
 					bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
 					bm->INVERT_PREYeatenGlobal[level_id][sp] += GRAZEinfo[sp];
+
 					if(sp<availfish_id){
 						prey = spPREYid[sp];
 						bm->calcMnumPerPred[prey][guildcase][current_id] += GRAZEinfo[sp];
