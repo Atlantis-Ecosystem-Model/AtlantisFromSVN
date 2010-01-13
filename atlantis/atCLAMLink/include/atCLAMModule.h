@@ -18,7 +18,11 @@ typedef struct{
     double minValue;
     double maxValue;
     int indicatorLocation;     /* This is a bitwise indicator. 1 is wc, 2 is SED and 4 is Epi */
-    int numOutputLevels;
+    int CLAMOutputIndex;    /* This links the indicator to the values in the CLAMOutputOptions array */
+    char CLAMOutputName[500];
+    int numScenarioLinks;
+    int *scenarioLinks;
+    int runScenarios;
 
 } atCLAMIndicator;
 /**
@@ -47,8 +51,10 @@ typedef struct {
     int numIndicators;
     atCLAMIndicator *indicators;
     int indicatorCalculationFlag; /* If 1 then we are using an integration through the water column, else we are using a single layer value*/
-
+    int numIndicatorScenarioLinks;
+    int **indicatorScenarioLink; /* The array linking each of the indicators with the relevant scenarios in the CLAM model */
+    double  *outcomeValueArray;
+    int maxNumOutputStates;
 } atCLAMAtlantisLinkStructure;
-
 
 #endif /* ATCLAMMODULE_H_ */

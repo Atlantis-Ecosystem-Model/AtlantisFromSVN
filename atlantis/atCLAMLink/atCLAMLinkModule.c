@@ -24,15 +24,16 @@
 #include <regex.h>
 #include <regExUtil.h>
 #include <atlantisutil.h>
-
+ #include <atCLAMLinkPrivate.h>
 
 void allocateCLAMLinkModule(MSEBoxModel *bm){
 
     bm->atCLAMLinkModule = (atCLAMAtlantisLinkStructure *)malloc(sizeof(atCLAMAtlantisLinkStructure));
+    bm->atCLAMLinkModule->outcomeValueArray = AllocInit1DArrayDouble(MAXNUMOUTPUTSTATES, 0.0);
 }
 
 void freeCLAMLinkModule(MSEBoxModel *bm){
 
-
+    d_free1d(bm->atCLAMLinkModule->outcomeValueArray);
     free(bm->atCLAMLinkModule);
 }

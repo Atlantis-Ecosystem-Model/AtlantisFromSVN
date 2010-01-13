@@ -26,13 +26,13 @@
 #include <regExUtil.h>
 #include <atlantisutil.h>
 #include <atlink.h>
-#include <windows.h>
+//#include <windows.h>
 #include "atCLAMLinkPrivate.h"
 
-void createCLAMInputFile(MSEBoxModel *bm, atCLAMAtlantisLinkStructure *linkData);
-void createCLAMiniFile(MSEBoxModel *bm, atCLAMAtlantisLinkStructure *linkData);
-void initCLAMLink(MSEBoxModel *bm, char *inputFileName, atCLAMAtlantisLinkStructure *linkData);
-void parseCLAMOutputFile(MSEBoxModel *bm, atCLAMAtlantisLinkStructure *linkData);
+
+void createCLAMInputFile(MSEBoxModel *bm);
+
+#ifdef _WIN32
 
 /************************************************************************************
 Routine to start the CLAM Process.
@@ -43,16 +43,11 @@ void startCLAM(MSEBoxModel *bm, char *inputFileName)
     FILE *fp;
     STARTUPINFO si;
     PROCESS_INFORMATION pi;
-    atCLAMAtlantisLinkStructure linkData;
 
-    /* Allocate memory and set the file paths  - this would also eventually read in the input params */
-    initCLAMLink(bm, inputFileName, &linkData);
-
-    /* Create the CLAM ini file */
-    createCLAMiniFile(bm, &linkData);
+    /* Might need to delete path contents for each call */
 
     /* Create the CLAM input file */
-    createCLAMInputFile(bm, &linkData);
+    createCLAMInputFile(bm);
 
     ZeroMemory( &si, sizeof(si) );
     si.cb = sizeof(si);
@@ -117,9 +112,6 @@ void startCLAM(MSEBoxModel *bm, char *inputFileName)
 
     printf("atCLAMLink: CLAM finished file found.\n");
 
-    /* Right - its should be all good now - so read in the data file */
-    printf("atCLAMLink: Reading in the CLAM output data.\n");
-    parseCLAMOutputFile(bm, &linkData);
 
     printf("atCLAMLink: Finished reading in the CLAM output data.\n");
 
@@ -129,48 +121,10 @@ void startCLAM(MSEBoxModel *bm, char *inputFileName)
 
     printf("atCLAMLink: All Done. Freeing memory and continuing with the Atlantis model run.\n");
 }
-
-/**
- *  /brief Initialise the CLAM and Atlantis linking module.
- *
- *  This function sets the paths and allocates any memory required.
- *  All of these values are hard coded for now but eventually the would be read in from an input file.
- *
- *
- */
-void initCLAMLink(MSEBoxModel *bm, char *inputFileName, atCLAMAtlantisLinkStructure *linkData){
-
-    FILE *fp;
-    char str[200];
-
-    /* Create file */
-    if( (fp=fopen(inputFileName,"r")) == NULL )
-        quit("createCLAMInputFile: Can't open %s\n",inputFileName);
-
-    readkeyprm_s(fp, "outputFolderPath", linkData->outputFolderPath);
-    readkeyprm_s(fp, "outputFileName", linkData->outputFileName);
-    readkeyprm_s(fp, "inputFileName", linkData->inputFileName);
-    readkeyprm_s(fp, "iniFileName", linkData->iniFileName);
-    readkeyprm_s(fp, "startedFileName", linkData->startedFileName);
-    readkeyprm_s(fp, "errorFileName", linkData->errorFileName);
-    readkeyprm_s(fp, "finishedFileName", linkData->finishedFileName);
-
-    readkeyprm_s(fp, "pathToICMSBuilder", linkData->pathToICMSBuilder);
-    readkeyprm_s(fp, "ICMSProject", linkData->ICMSProject);
-    readkeyprm_s(fp, "ICMSDLL", linkData->ICMSDLL);
-
-    //strcpy(linkData->commandLinesStr, "C:\\ICMS\\Builder\\ICMSBuilder.exe \"C:\\ICMS\\Builder\\Projects\\empty.icm\" autoPluginCLAM.dll");
-    sprintf(linkData->commandLinesStr, "%s \"%s\" %s",linkData->pathToICMSBuilder,  linkData->ICMSProject, linkData->ICMSDLL);
-
-    printf("linkData->commandLinesStr = %s\n", linkData->commandLinesStr);
-    linkData->processWaitTime = 1000 * 60* 2;
-    linkData->startedWaitTime = 1000 * 60 *2;
-
-    /* Clear the output folder before the CLAM model is called */
-    sprintf(str, "del /Q %s\\*.*", linkData->outputFolderPath);
-    printf("str = %s\n", str);
-    system(str);
+#else
+void startCLAM(MSEBoxModel *bm, char *inputFileName){
 }
+#endif
 
 
 /**
@@ -180,8 +134,7 @@ void initCLAMLink(MSEBoxModel *bm, char *inputFileName, atCLAMAtlantisLinkStruct
  *
  *
  */
-void shutdownCLAMLink(MSEBoxModel *bm, atCLAMAtlantisLinkStructure *linkData){
-
+void shutdownCLAMLink(MSEBoxModel *bm){
 }
 
 /**
@@ -189,13 +142,13 @@ void shutdownCLAMLink(MSEBoxModel *bm, atCLAMAtlantisLinkStructure *linkData){
  *
  *
  */
-void createCLAMInputFile(MSEBoxModel *bm, atCLAMAtlantisLinkStructure *linkData){
+void createCLAMInputFile(MSEBoxModel *bm){
     int i;
     FILE *fp;
 
     /* Create file */
-    if( (fp=fopen(linkData->inputFileName,"w")) == NULL )
-        quit("createCLAMInputFile: Can't open %s\n",linkData->inputFileName);
+    if( (fp=fopen(bm->atCLAMLinkModule->inputFileName,"w")) == NULL )
+        quit("createCLAMInputFile: Can't open input file '%s'\n",bm->atCLAMLinkModule->inputFileName);
 
     fprintf(fp, "INPUT RULES\n");
     for(i = 0; i < numScenarioOptions; i++){
@@ -223,20 +176,20 @@ void createCLAMInputFile(MSEBoxModel *bm, atCLAMAtlantisLinkStructure *linkData)
  *
  *
  */
-void createCLAMiniFile(MSEBoxModel *bm, atCLAMAtlantisLinkStructure *linkData){
+void createCLAMiniFile(MSEBoxModel *bm){
     FILE *fp;
 
     /* Create file */
-    if( (fp=fopen(linkData->iniFileName,"w")) == NULL )
-        quit("createCLAMiniFile: Can't open %s\n",linkData->iniFileName);
+    if( (fp=fopen(bm->atCLAMLinkModule->iniFileName,"w")) == NULL )
+        quit("createCLAMiniFile: Can't open ini file - '%s'\n",bm->atCLAMLinkModule->iniFileName);
 
     fprintf(fp, "[autoPluginCLAM]\n");
 
     fprintf(fp, ";Folder to write the output to (do not add final )\n");
-    fprintf(fp, "where_to_write=%s\n", linkData->outputFolderPath);
+    fprintf(fp, "where_to_write=%s\n", bm->atCLAMLinkModule->outputFolderPath);
 
     fprintf(fp, ";File that drives the automation\n");
-    fprintf(fp, "driver_file=%s\n", linkData->inputFileName);
+    fprintf(fp, "driver_file=%s\n", bm->atCLAMLinkModule->inputFileName);
 
     fclose(fp);
 
@@ -250,18 +203,17 @@ void createCLAMiniFile(MSEBoxModel *bm, atCLAMAtlantisLinkStructure *linkData){
  *
  *
  */
-void parseCLAMOutputFile(MSEBoxModel *bm, atCLAMAtlantisLinkStructure *linkData){
+void parseCLAMOutputFile(MSEBoxModel *bm){
     char    ch,  buf[200], seps[] = ",";
-    char    *varstr, *valuestr;
+    char    *varStr, *valueStr;
     int     buflen = 200;
-    double *valueArray;
-    int     arraySize, i;
+    int     i;
     FILE    *infile;
-
+    int     indicatorIndex;
 
     /* Create file */
-    if( (infile=fopen(linkData->outputFileName,"r")) == NULL )
-        quit("createCLAMiniFile: Can't open %s\n",linkData->outputFileName);
+    if( (infile=fopen(bm->atCLAMLinkModule->outputFileName,"r")) == NULL )
+        quit("createCLAMiniFile: Can't open %s\n",bm->atCLAMLinkModule->outputFileName);
 
 
    /* Loop for all lines */
@@ -269,27 +221,28 @@ void parseCLAMOutputFile(MSEBoxModel *bm, atCLAMAtlantisLinkStructure *linkData)
     while (fgets(buf, buflen, infile) != NULL) {
         ch = buf[0];
 
-        varstr = strtok( buf, seps);
-        arraySize = atoi(varstr);
+        printf("buf = %s\n", buf);
+        varStr = strtok( buf, seps);
+        printf("Output Parameter = %s\n", varStr);
 
-        valueArray = d_alloc1d(arraySize);
+        /* Find the index of this output parameter  */
+        indicatorIndex = getCLAMIndicatorID(bm, varStr);
 
-        valuestr = strtok( NULL, seps);
+        indicatorIndex = 1;
 
-        printf("%s: \n", valuestr);
+        /* Ignore indicators we are not interested in */
+        if(indicatorIndex != -1){
+            printf("indicatorIndex = %d\n", indicatorIndex);
 
-        valuestr = strtok( NULL, seps);
+            i = 0;
+            while((valueStr = strtok( NULL, seps)) != NULL){
+                bm->atCLAMLinkModule->outcomeValueArray[i] = atof(valueStr);
+                printf("%e, ", bm->atCLAMLinkModule->outcomeValueArray[i]);
+                i++;
+            }
 
-        for(i = 0; i < arraySize; i++){
-            valuestr = strtok( NULL, seps);
-            valueArray[i] = atof(varstr);
-            printf("%e, ", valueArray[i]);
+            printf("\n\n");
         }
-
-        printf("\n\n");
-
-
-        d_free1d(valueArray);
     }
     fclose(infile);
 }
