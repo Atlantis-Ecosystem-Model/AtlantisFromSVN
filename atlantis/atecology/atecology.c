@@ -794,13 +794,19 @@ Cephalopods (squid)
                 	FunctGroupArray[guild].processProps[cohort].growth
                 	- FunctGroupArray[guild].processProps[cohort].mortality
                 	- bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
+
                 bm->DebugFluxInfo[ FunctGroupArray[guild].ageGroupGuilds[cohort]][gain_id] = FunctGroupArray[guild].processProps[cohort].growth;
+
                 bm->DebugFluxInfo[ FunctGroupArray[guild].ageGroupGuilds[cohort]][loss_id] =
                 	FunctGroupArray[guild].processProps[cohort].mortality
                 	+ bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
 
             }
-
+        }else{
+            for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+                bm->DebugFluxInfo[ FunctGroupArray[guild].ageGroupGuilds[cohort]][gain_id] = 0;
+                bm->DebugFluxInfo[ FunctGroupArray[guild].ageGroupGuilds[cohort]][loss_id] = 0;
+            }
         }
 
         for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
@@ -1131,7 +1137,6 @@ Detrital Silica in water colun
 /**
 Carcasses in the water column
 **/
-
         bm->atEcologyModule->tracerFlux[FunctGroupArray[DCguild_id].totNTracers[0]] =
         	bm->DetritusProd[WC][DCdet_id]
         	+ bm->atEcologyModule->linkageWCDetritusFlux[bm->current_box][bm->current_layer][DCguild_id]
@@ -1249,7 +1254,7 @@ Vertebrates - if in lowest watercolumn layer than this will all actually happen
 								FunctGroupArray[fgIndex].processProps[cohort].dead, bm->VERT_PREYeaten[fgIndex][cohort]);
 						}
 						*/
-						
+
                     }
                 }
             }
@@ -1282,7 +1287,7 @@ Vertebrates - if in lowest watercolumn layer than this will all actually happen
 
                         // fprintf(llogfp, "wc, bm->atEcologyModule->tracerFlux[FunctGroupArray[%d].NumsTracers[%d]] = %.20e\n", fgIndex, cohort, bm->atEcologyModule->tracerFlux[FunctGroupArray[fgIndex].NumsTracers[cohort]]);
 
-						
+
 						//if(bm->newmonth && (bm->which_check == fgIndex)){
 						/*
 						if(bm->newmonth && (bm->which_check == fgIndex)){
@@ -1290,7 +1295,7 @@ Vertebrates - if in lowest watercolumn layer than this will all actually happen
 								bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[fgIndex], cohort, (FunctGroupArray[fgIndex].processProps[cohort].dead + bm->VERT_PREYeaten[fgIndex][cohort]), FunctGroupArray[fgIndex].processProps[cohort].dead, bm->VERT_PREYeaten[fgIndex][cohort]);
 						}
 						*/
-						
+
                     }
                 }
             }
@@ -2405,6 +2410,8 @@ Diagnostic variables and ecological indicators
     }
 
    if(!(_finite( bm->atEcologyModule->tracerFlux[NH3_i] ))){
+
+       fprintf(llogfp, "WC Box debug\n");
         /* Check diagnostic terms */
         Call_Diagnostics(bm,WC,llogfp,1);
 
@@ -4268,7 +4275,7 @@ Vertebrate fluxes
 						-(FunctGroupArray[fgIndex].processProps[cohort].dead + bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][fgIndex][cohort]
 								+ bm->VERT_PREYeaten[fgIndex][cohort]);
 
-					
+
 					//if(bm->newmonth && (bm->which_check == fgIndex)){
 					/*
 					if(bm->newmonth && (bm->which_check == fgIndex)){
