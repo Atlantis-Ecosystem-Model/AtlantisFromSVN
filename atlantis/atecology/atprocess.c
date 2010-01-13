@@ -1746,11 +1746,6 @@ void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxde
    			guild ,cohort, maxdeep, totaldeep, nz, tracerValue, divideValue, multValue);
     }
 
-    if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-		fprintf(llogfp, "updateCatch parameters: sp_id = %d, cohort = %d, maxdeep = %d, totaldeep = %d, nz = %d, tracerValue = %.20e, divideValue = %.20e, multValue = %.20e\n",
-			guild ,cohort, maxdeep, totaldeep, nz, tracerValue, divideValue, multValue);
-	}
-
     if(flag_sp && ((tracerValue > bm->min_pool) || flagimposecatch)){
         Fishing_And_Bycatch(bm, llogfp, guild, cohort, tracerValue, 0.0, 1.0, bm->FishingResults,
             &dummy, &tracertoDL, maxdeep, totaldeep, nz);
@@ -1758,11 +1753,17 @@ void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxde
         for(nf=0; nf<bm->K_num_fisheries; nf++){
             if(nf != recfish_id){
                 bm->Catch[bm->current_box][guild][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id];
+
             } else {
                 bm->RecCatch[bm->current_box][guild] += bm->FishingResults[nf][Catch_result_id];
             }
 
             bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id];
+
+            if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+            	fprintf(llogfp, "bm->FishingResults[nf][Catch_result_id] = %e\n", bm->FishingResults[nf][Catch_result_id]);
+            	fprintf(llogfp, "bm->FishingResults[nf][Discards_result_id] = %e\n", bm->FishingResults[nf][Discards_result_id]);
+            }
 
             FunctGroupArray[guild].processProps[cohort].dead += (bm->FishingResults[nf][Catch_result_id] * multValue / (bm->cell_vol * bm->dt));
             FunctGroupArray[guild].processProps[cohort].dead += (bm->FishingResults[nf][Discards_result_id]  * multValue / (bm->cell_vol * bm->dt));
