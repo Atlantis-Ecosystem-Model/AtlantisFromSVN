@@ -191,6 +191,7 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 
 				/*
 				if ((bm->dayt < 10) || (bm->dayt > 580)){
+
 					fprintf(llogfp,"Time: %e, amt: %e, b: %d, k: %d, d: %d, bb: %d, kk: %d\n",
 						bm->dayt, bm->hd.exch[b][k][d], b, k, d, bm->hd.b[b][k][d], bm->hd.k[b][k][d]);
 				}
@@ -223,7 +224,7 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 					e = k_transcale_final*dt*exchange_amt/bm->hd.dt;
 
 					/*if(b == 10 || bb == 10)
-					printf("transport: exchange %f from box%d-%d to box %d-%d (nz: %d) with k_transcale: %e\n",
+					fprintf(bm->logFile, "transport: exchange %f from box%d-%d to box %d-%d (nz: %d) with k_transcale: %e\n",
 						e, b, k, bb, kk, bm->boxes[bb].nz, k_transcale_final);
 					*/
 					/* Add water to destination cell and subtract from source cell */
@@ -293,7 +294,7 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 			double oldvol = bp->volume[k];
 			double newvol = bp->volume[k]+dvol[b][k];
 
-			//fprintf(llogfp, "box:%d%d, oldvol = %e, newvol = %e, volumeChange = %e\n", b, k, oldvol, newvol, dvol[b][k]);
+			//fprintf(llogfp, "box:%d:%d, oldvol = %e, newvol = %e, volumeChange = %e\n", b, k, oldvol, newvol, dvol[b][k]);
 
 			/* New concentration for each water column tracer */
 			for(n=0; n<bm->ntracer; n++){
@@ -316,6 +317,7 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 						if( newwat < 0 ){
 							//printf("transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n]);
 							warn("transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n]);
+							fprintf(llogfp, "transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n]);
 						}
 
 						/**
