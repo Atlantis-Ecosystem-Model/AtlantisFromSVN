@@ -21,3 +21,15 @@ void initHarvest(MSEBoxModel *bm, FILE *llogfp);
 void freeHarvest(MSEBoxModel *bm);
 void UpdateTempCatchArray(MSEBoxModel *bm, FILE *llogfp);
 
+
+
+/* Public Functions*/
+
+void    Init_Fisheries_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp);
+void	Init_Fisheries_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp);
+void    UpdateTempCatchArray(MSEBoxModel *bm, FILE *llogfp);
+void	refresh_FC(MSEBoxModel *bm);
+void    FisheryActive(MSEBoxModel *bm, FILE *llogfp);
+
+void    Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE SC, FPTYPE RC, FPTYPE NUMS,
+		 FPTYPE **FishingRes, FPTYPE *numsdead, FPTYPE *waste, int maxdeep, int totaldeep, int nz);

@@ -46,7 +46,9 @@ typedef struct {
 	FPTYPE ****DISCRDchange;
 	FPTYPE **CatchSum;
 	int *checkedbox;
+	FPTYPE loadFC; /* The imposed catch loaded */
 }atHarvestStructure;
+
 
 
 
