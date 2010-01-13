@@ -423,10 +423,11 @@ xmlNodePtr createAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeNam
  * This function should be changed to return a result TRUE or FALSE
  * and return the pointer to the node as an output parameter.
  *
+ *
+ *  This function results in a memory issue that will have to be cleaned up.
  */
-xmlNodeSetPtr getAtlantisXMLNodeList(int type, xmlNodePtr parent, char *attributeName) {
+xmlXPathObjectPtr getAtlantisXMLNodeList(int type, xmlNodePtr parent, char *attributeName) {
     char xpath[1000];
-    xmlNodePtr returnValue;
     xmlXPathObjectPtr attributeNode;
     /**
      * See if the node already exists.
@@ -438,17 +439,7 @@ xmlNodeSetPtr getAtlantisXMLNodeList(int type, xmlNodePtr parent, char *attribut
 
     attributeNode = execute_xpath_expression(parent->doc, (unsigned char *) xpath, NULL);
 
-    if (attributeNode == NULL)
-        return NULL;
-
-    if (attributeNode->nodesetval->nodeNr > 0) {
-        returnValue = attributeNode->nodesetval;
-    } else {
-        xmlXPathFreeObject(attributeNode);
-        return NULL;
-    }
-    xmlXPathFreeObject(attributeNode);
-    return returnValue;
+    return attributeNode;
 }
 
 /*
@@ -462,9 +453,17 @@ xmlNodeSetPtr getAtlantisXMLNodeList(int type, xmlNodePtr parent, char *attribut
  */
 xmlNodePtr getAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName) {
 
-    xmlNodeSetPtr nodeSet = getAtlantisXMLNodeList(type, parent, attributeName);
-    if(nodeSet != NULL)
-        return nodeSet->nodeTab[0];
+    xmlNodePtr returnValue = NULL;
+    xmlXPathObjectPtr attributeNode = getAtlantisXMLNodeList(type, parent, attributeName);
+
+    if(attributeNode == NULL)
+        returnValue =  NULL;
+    if(attributeNode->nodesetval->nodeNr > 0)
+        returnValue = attributeNode->nodesetval->nodeTab[0];
+
+    xmlXPathFreeObject(attributeNode);
+
+    return returnValue;
 }
 
 
@@ -574,6 +573,139 @@ int getAtlantisNodeValueInt(int type, xmlNodePtr node) {
     return returnValue;
 
 }
+
+
+
+/**************************************************************************//**
+ *  Parameter reading
+ *  This routine reads a parameter value of ecological models and
+ *  modelling process according to its name, by searching from
+ *  the begining of the file.
+ *
+ *  Inputs: FILE  *infile:  handle of input file,
+ *      char  *valueName: parameter name.
+ *  Output: returned value of the parameter, or 0.0 if it's not found.
+ *
+ *****************************************************************************/
+int  readXMLValueDouble(int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, FPTYPE *returnValue)
+{
+   // char *valueStr;
+    FPTYPE value;
+    //xmlXPathObjectPtr node;
+    xmlNodePtr attributeNode;
+
+    attributeNode = getAtlantisXMLNode(type, parent, valueName);
+
+    if(attributeNode == NULL){
+        if(isRequired == TRUE)
+            quit("Error: Cannot find ecological parameter %s.\n", valueName);
+        *returnValue = 0.0;
+        return FALSE;
+    }
+
+    /* Sucessfully found parameter - convert to FPTYPE, check and return.*/
+    value = getAtlantisNodeValueDouble(ATLANTIS_ATTRIBUTE, attributeNode);
+
+    if(verbose > 1)
+        printf("value = %e\n",value);
+    valueCheck(valueName, value, entry_type);
+    if (localecotest > 2)
+        printf("Ecosystem parameter: %s = %f\n", valueName, value);
+
+    //free(valueStr);
+    //xmlXPathFreeObject(node);
+    *returnValue = value;
+    return TRUE;
+}
+
+
+/**************************************************************************//**
+ *  Parameter reading
+ *  This routine reads a parameter value of ecological models and
+ *  modelling process according to its name, by searching from
+ *  the begining of the file.
+ *
+ *  Inputs: FILE  *infile:  handle of input file,
+ *      char  *valueName: parameter name.
+ *  Output: returned value of the parameter, or 0.0 if it's not found.
+ *
+ *****************************************************************************/
+int  readXMLValueInteger(int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, int *returnValue)
+{
+   // char *valueStr;
+    int value;
+    //xmlXPathObjectPtr node;
+    xmlNodePtr attributeNode;
+
+    attributeNode = getAtlantisXMLNode(type, parent, valueName);
+
+    if(attributeNode == NULL){
+        if(isRequired == TRUE)
+            quit("Error: Cannot find ecological parameter %s.\n", valueName);
+        *returnValue = 0.0;
+        return FALSE;
+    }
+
+    /* Sucessfully found parameter - convert to FPTYPE, check and return.*/
+    value = getAtlantisNodeValueInt(ATLANTIS_ATTRIBUTE, attributeNode);
+
+    if(verbose > 1)
+        printf("value = %d\n",value);
+    valueCheck(valueName, value, entry_type);
+    if (localecotest > 2)
+        printf("Ecosystem parameter: %s = %f\d\n", valueName, value);
+
+    //free(valueStr);
+    //xmlXPathFreeObject(node);
+    *returnValue = value;
+    return TRUE;
+}
+
+
+
+/**************************************************************************//**
+ *  Parameter reading
+ *  This routine reads a parameter value of ecological models and
+ *  modelling process according to its name, by searching from
+ *  the begining of the file.
+ *
+ *  Inputs: FILE  *infile:  handle of input file,
+ *      char  *valueName: parameter name.
+ *  Output: returned value of the parameter, or 0.0 if it's not found.
+ *
+ *****************************************************************************/
+int  readXMLStringValue(int type, int isRequired, xmlNodePtr parent, char *valueName, char *returnValue)
+{
+    char *value;
+    xmlNodePtr attributeNode;
+
+    attributeNode = getAtlantisXMLNode(type, parent, valueName);
+
+    if(attributeNode == NULL){
+        if(isRequired == TRUE)
+            quit("Error: Cannot find ecological parameter %s.\n", valueName);
+        return FALSE;
+    }
+
+    /* Sucessfully found parameter - convert to FPTYPE, check and return.*/
+    value = getAtlantisNodeValueString(ATLANTIS_ATTRIBUTE, attributeNode);
+
+    if(verbose > 1)
+        printf("readXMLStringValue: Read in value %s for variable %s\n",value, valueName);
+
+    if(value == NULL && isRequired == TRUE){
+        quit("readXMLStringValue: NULL value found for node %s\n", valueName);
+    }
+
+    /* Copy the found string into the destination */
+    strcpy(returnValue, value);
+
+    free(value);
+    //xmlXPathFreeObject(node);
+    return TRUE;
+}
+
+
 /**
  * \brief Get the value string of the given node.
  * NOTE: the returned string must be freed by the caller.
