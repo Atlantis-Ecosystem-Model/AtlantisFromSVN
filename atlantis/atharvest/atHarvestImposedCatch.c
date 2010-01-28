@@ -1,13 +1,16 @@
-/*
- * atImposedCatch.c
+/**
+ * \ingroup atHarvestLib
+ * \file atHarvestImposedCatch.c
+ * \brief Functions to deal with imposed catch and harvest.
  *
- *  Created on: 25/01/2010
- *      Author: bec
+ *  \author Bec Gorton Created on: 25/01/2010
  *
  *
  *
  *
- *  Changes:
+ *  <b>Revisions:</b>:
+ *
+ *  28-01-2010 Bec Gorton
  *  Moved the tsCatch and tsDiscard time series data out of the MSEBoxModel structure. This is now only defined in the harvest module.
  */
 
@@ -23,18 +26,20 @@
 #include <atHarvest.h>
 
 /* Imposed Catch and Discard time series variables. */
-int 				tsCatchwarned;
+int tsCatchwarned;
 
-int 				ntsCatch; 			/**< Number of catch time series (should match one per box at most, but keep this int as check) */
-int 				tsCatchtype; 		/**< Whether to use interpolated or last valid entries from time-series */
-int 				*tscatchid; 		/**< Array matching boxmodel species ids to catch time series entry ids */
-FisheryTimeSeries 	*tsCatch; 			/**< List of catch time series (one per box) */
+int ntsCatch; /**< Number of catch time series (should match one per box at most, but keep this int as check) */
+int tsCatchtype; /**< Whether to use interpolated or last valid entries from time-series */
+int *tscatchid; /**< Array matching boxmodel species ids to catch time series entry ids */
+FisheryTimeSeries *tsCatch; /**< List of catch time series (one per box) */
 
-int 				ntsDiscard; 		/**< Number of discard time series (should match one per box at most, but keep this int as check) */
-int 				tsDiscardtype; 		/**< Whether to use interpolated or last valid entries from time-series */
-int 				*tsdiscardid; 		/**< Array matching boxmodel species ids to discard time series entry ids */
-FisheryTimeSeries 	*tsDiscard;			/**< List of discard time series (one per box) */
+int tsDiscardwarned;
+int ntsDiscard; /**< Number of discard time series (should match one per box at most, but keep this int as check) */
+int tsDiscardtype; /**< Whether to use interpolated or last valid entries from time-series */
+int *tsdiscardid; /**< Array matching boxmodel species ids to discard time series entry ids */
+FisheryTimeSeries *tsDiscard; /**< List of discard time series (one per box) */
 
+int first_data_done;
 
 static FPTYPE Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage, int boxkey_id, FPTYPE vert_scale, FPTYPE Biom, FPTYPE *mpa_losses,
 		int do_debug, FILE *llogfp);
@@ -194,7 +199,6 @@ FPTYPE Get_Imposed_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, in
 	q = 1.0;
 	if (boxkey_id > -1) {
 
-
 		loadFC = Get_Loaded_FC(bm, guildcase, nf, chrt, stage, boxkey_id, vert_scale, Biom, mpa_losses, do_debug, llogfp);
 
 	} else {
@@ -207,7 +211,6 @@ FPTYPE Get_Imposed_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, in
 
 	return loadFC;
 }
-
 
 FPTYPE Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage, int boxkey_id, FPTYPE vert_scale, FPTYPE Biom, FPTYPE *mpa_losses,
 		int do_debug, FILE *llogfp) {

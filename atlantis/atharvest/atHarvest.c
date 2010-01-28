@@ -1,10 +1,14 @@
-/**********************************************************************************//**
- \ingroup atmanage
- File:	atharvest.c
- Author:	Beth Fulton
- Created:	8/8/2004
- Purpose:	C file for fisheries and management models for south east
- Revisions: 8/8/2004 Created from the semanage.c file
+/**
+
+ \file	atharvest.c
+ \ingroup atHarvestLib
+ \brief The main harvest functions.
+ \author Beth Fulton 8/8/2004
+
+
+<b>Revisions:</b>
+
+ 8/8/2004 Created from the semanage.c file
 
  10/8/2004 moved fisheries activity staus to Set_Fishery_Active()
 
@@ -78,7 +82,10 @@
 #include <atlog.h>
 #include <atHarvest.h>
 
-/* Arrays */
+/*
+ * Variables that are public to the atHarvest library.
+ **/
+
 FPTYPE **k_cover;
 FPTYPE k_pattern;
 FPTYPE k_patches;

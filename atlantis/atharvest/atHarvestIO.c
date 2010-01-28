@@ -1,10 +1,14 @@
-/************************************************************************************
- \ingroup atmanage
- File:	atmanageio.c
- Author:	Beth Fulton
- Created:	20/7/2006
- Purpose:	C file for fisheries management summary output
- Revisions: 20/7/2006 Created from the write routines once stored in atannualharvest.c file
+/**
+ \ingroup atHarvestLib
+ \file  atHarvestIO.c
+ \brief Functions that handle the fisheries management summary output.
+ \author	Beth Fulton and Bec Gorton
+
+
+ <b>Revisions:</b>
+
+ 20/7/2006 Beth Fulton
+ Created from the write routines once stored in atannualharvest.c file
 
 
  28/11/2008 Bec Gorton

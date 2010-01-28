@@ -1,8 +1,9 @@
-/*
- * atHarvestIO.h
+/**
+ * \file atHarvestIO.h
+ * \brief Definitions of the IO functions for the Harvest output files.
+ * \ingroup atHarvestLib
  *
- *  Created on: 20/01/2010
- *      Author: bec
+ *  \@ author: Bec Gorton 20-01-201-
  */
 
 #ifndef ATHARVESTIO_H_

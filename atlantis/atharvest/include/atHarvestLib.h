@@ -1,6 +1,14 @@
-/*
- *   atHarvestLib.h The public header file for the harvest library. This includes definitions for
+/**
+ * \defgroup atHarvestLib atHarvestLib
+ *
+ *   \file atHarvestLib.h
+ *   \brief The public header file for the harvest library. This includes definitions for
  *   all functions that are called from outside the harvest library.
+ *
+ *
+ *
+ *	 All functions that a public outside this library must start with Harvest_.
+ *
  *
  *   Author: Bec Gorton
  *   CSIRO Marine Laboratories,  2009
@@ -15,15 +23,18 @@
  *
  */
 
+/**
+ *	Annual harvest functions. These are generally called at the start of the model run and then at the start of each year.
+ */
 void Harvest_Annual_Calculations(MSEBoxModel *bm, FILE *llogfp);
 void Harvest_Annual_Reset(MSEBoxModel *bm, FILE *llogfp);
-void Harvest_Report_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp);
+
 
 /* Setup and IO functions */
 void Harvest_Init(MSEBoxModel *bm, FILE *llogfp);
 void Harvest_Free(MSEBoxModel *bm);
 void Harvest_Update_Temp_Catch_Array(MSEBoxModel *bm, FILE *llogfp);
-void Harvest_Report_Annual_Stats(MSEBoxModel *bm, FILE *llogfp);
+
 
 /* Harvest Index functions - writing and set/get functions */
 void Harvest_Init_Index_Output(MSEBoxModel *bm, FILE *outputFile);
@@ -35,7 +46,7 @@ FPTYPE Harvest_Get_Harvest_Index(MSEBoxModel *bm, int nf, int index);
 void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp);
 void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp);
 void Harvest_Update_Temp_Catch_Array(MSEBoxModel *bm, FILE *llogfp);
-void Harvest_Refresh_Fishing_Stats(MSEBoxModel *bm);
+
 void Harvest_Set_Fishery_Active(MSEBoxModel *bm, FILE *llogfp);
 void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE SC, FPTYPE RC, FPTYPE NUMS, FPTYPE **FishingRes,
 		FPTYPE *numsdead, FPTYPE *waste);
@@ -55,3 +66,12 @@ FPTYPE Harvest_Get_TotCumCatch(int sp, int nf);
 void Harvest_Read_Time_Series(char *name, char *tsname, char *t_units, FisheryTimeSeries **ts, int *nts, int *typets);
 void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, FPTYPE **sptotden, int sp, int decdis, FILE *llogfp);
 void Harvest_Free_Time_Series(FisheryTimeSeries *fts, int nnts);
+
+
+/*
+ * Harvest statistics functions
+ *
+ */
+void Harvest_Report_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp);
+void Harvest_Refresh_Fishing_Stats(MSEBoxModel *bm);
+void Harvest_Report_Annual_Stats(MSEBoxModel *bm, FILE *llogfp);

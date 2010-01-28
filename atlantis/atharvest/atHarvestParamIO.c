@@ -1,9 +1,11 @@
 /**
+ * \ingroup atHarvestLib
  *	\file
  *	\brief Functions to load the harvest parameters from the harvest.xml input document.
  *	Created: 30-06-2009 Bec Gorton CSIRO 2009
  *
  *
+ *	<b>Revisions</b>
  *	14-07-2009 Bec Gorton
  *	Added the readFishingFlagValues, readFisheryCatchTimeXML and readFisheryScenarioFlags functions.
  *
@@ -23,6 +25,8 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atHarvest.h>
+#include <atecologylib.h>
+#include <atManageLib.h>
 #include "convertXML.h"
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h>
@@ -32,13 +36,18 @@
 #define numGroupFisheryParams 42
 
 /**
- * Variables that are local to this file.
+ * Variables that are global to the atHarvest Lib. See atHarvest.h for the full list.
+ */
+FPTYPE KDEP_fishery;	/* Depth fishery gear penetrates into sediment */
+
+/**
+ * Private variables.
  *
  */
-int  knife_curve;
+static int  knife_curve;
 
 
-SpeciesParamStruct FisheryParamsArray[numFisheryParams] =
+static SpeciesParamStruct FisheryParamsArray[numFisheryParams] =
 	{
 
 	/** Fishery Flags */
@@ -900,7 +909,7 @@ void readGeneralVesselCharateristics(MSEBoxModel *bm, xmlNodePtr rootnode) {
 
 	bm->Speed_boat = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Speed_boat");
 	bm->Speed_recboat = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Speed_recboat");
-	bm->KDEP_fishery = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "KDEP_fishery");
+	KDEP_fishery = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "KDEP_fishery");
 }
 
 /*
@@ -1211,7 +1220,7 @@ void readFisheryChangeXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
  *  Input:  char *filename: pointer to biology input XML file.
  *
  *****************************************************************************/
-int readModelHarvestParameters(MSEBoxModel *bm, char *filename) {
+int Read_Harvest_Parameters(MSEBoxModel *bm, char *filename) {
 	xmlDocPtr inputDoc;
 	inputDoc = xmlReadFile(filename, NULL, 0);
 

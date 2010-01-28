@@ -1,25 +1,16 @@
-/***********************************************************************************//**
-\ingroup atmanage
-    File:           atfisheriests.c
-
-    Created:        Sat Dec 30 12:02:20 EST 1995
-
-    Author:         Stephen Walker
-                    CSIRO Division of Oceanography
-
-    Purpose:
-
-    Arguments:      See routines below
-
-    Returns:        See below
-
-    Revisions:
-
-    29-06-2009 Bec Gorton
-    Moved to atHarvest.
-
-****************************************************************************************/
-
+/**
+ *	\file atHarvestTS.c
+ * 	\ingroup atHarvestLib
+ *	\brief Functions to deal with imposed catch and discard data that is read in from time series files.
+ *
+ *	\author Beth Fulton
+ *
+ *	<b>Revisions</b>
+ *
+ *	29-06-2009 Bec Gorton
+ *	Moved out of the management library into the new harvest module.
+ *
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

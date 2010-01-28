@@ -1,23 +1,23 @@
-/**********************************************************************************//**
- \file Harvest functions that are performed annually.
- \ingroup atmanage
-
- File:	atannualmanage.c
- Author:	Beth Fulton
- Created:	5/10/2005
- Purpose:	C file for harvest models for south east
- Revisions: 5/10/2005 Created from the atannualmanage.c file
-
- 25-06-2009 Bec Gorton
- Split the management module into management, harvest and management implementation.
-
- 28-10-2009 Bec Gorton
- Removed references to the K_num_fished_sp and K_num_impacted_sp. Arrays that were this
- size have been resized to K_num_tot_sp.
- Also changed references to the arrays that have been moved into one of the modules.
-
-
- ******************************************************************************************/
+/**
+ * 	\file atHarvestAnnual.c
+ *	\ingroup atHarvestLib
+ *
+ *	\brief Harvest functions that are performed annually.
+ *
+ *	\author Beth Fulton
+ *	Created:	5/10/2005
+ *
+ *
+ *	Revisions:
+ *	25-06-2009 Bec Gorton
+ *	Split the management module into management, harvest and management implementation.
+ *
+ * 	28-10-2009 Bec Gorton
+ * 	Removed references to the K_num_fished_sp and K_num_impacted_sp. Arrays that were this
+ * 	size have been resized to K_num_tot_sp.
+ * 	Also changed references to the arrays that have been moved into one of the modules.
+ *
+ */
 
 /*  Open library routines */
 #include <stdio.h>

@@ -1,8 +1,9 @@
-/*
- * atDiscards.c
+/**
+ * \file atHarvestDiscards.c
+ * \brief Functions used to calculate the level of discarding by each fishery.
+ * \ingroup atHarvestLib
  *
- *  Created on: 20/01/2010
- *      Author: bec
+ *  \author: Bec Gorton and Beth Fulton 20/01/2010
  */
 
 
@@ -11,10 +12,10 @@
 #include <stdlib.h>
 #include <assert.h>
 #include <math.h>
-#include <sjwlib.h>
 #include <attime.h>
 #include <atlog.h>
 #include <atHarvest.h>
+#include <atecologylib.h>
 
 /*
  * Prototypes of static 'private' functions local to this files

@@ -72,10 +72,10 @@ libatharvest_a_AR = $(AR) $(ARFLAGS)
 libatharvest_a_LIBADD =
 am_libatharvest_a_OBJECTS = atAnnualHarvest.$(OBJEXT) \
 	atHarvest.$(OBJEXT) atHarvestIndex.$(OBJEXT) \
-	atHarvestIO.$(OBJEXT) atFisheriesTS.$(OBJEXT) \
+	atHarvestIO.$(OBJEXT) atHarvestTS.$(OBJEXT) \
 	atHarvestSetup.$(OBJEXT) atHarvestParamIO.$(OBJEXT) \
-	atDiscards.$(OBJEXT) atHarvestIO.$(OBJEXT) atCatch.$(OBJEXT) \
-	atImposedCatch.$(OBJEXT)
+	atDiscards.$(OBJEXT) atHarvestIO.$(OBJEXT) \
+	atHarvestCatch.$(OBJEXT) atHarvestImposedCatch.$(OBJEXT)
 libatharvest_a_OBJECTS = $(am_libatharvest_a_OBJECTS)
 DEFAULT_INCLUDES = -I.@am__isrc@ -I$(top_builddir)
 depcomp = $(SHELL) $(top_srcdir)/depcomp
@@ -208,9 +208,9 @@ WARN = -Wall -Wextra -Wno-pointer-arith -Wstrict-prototypes \
 AM_CFLAGS = $(DEFINES) $(INCLUDE) $(DBG) $(OPT) $(EF) $(PG) $(WARN)
 lib_LIBRARIES = libatharvest.a
 libatharvest_adir = $(includedir)/atharvest
-libatharvest_a_SOURCES = atAnnualHarvest.c atHarvest.c atHarvestIndex.c atHarvestIO.c atFisheriesTS.c \
-	atHarvest.h atHarvestLib.h atHarvestSetup.c atHarvestParamIO.c atDiscards.c atDiscards.h \
-	atHarvestIO.c atHarvestIO.h atCatch.c atImposedCatch.c atImposedCatch.h
+libatharvest_a_SOURCES = atAnnualHarvest.c atHarvest.c atHarvestIndex.c atHarvestIO.c atHarvestTS.c \
+	atHarvest.h atHarvestLib.h atHarvestSetup.c atHarvestParamIO.c atDiscards.c atHarvestDiscards.h \
+	atHarvestIO.c atHarvestIO.h atHarvestCatch.c atHarvestImposedCatch.c atImposedCatch.h
 
 all: all-am
 
@@ -290,15 +290,15 @@ distclean-compile:
 	-rm -f *.tab.c
 
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atAnnualHarvest.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atCatch.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atDiscards.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atFisheriesTS.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvest.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvestCatch.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvestIO.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvestImposedCatch.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvestIndex.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvestParamIO.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvestSetup.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atImposedCatch.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvestTS.Po@am__quote@
 
 .c.o:
 @am__fastdepCC_TRUE@	$(COMPILE) -MT $@ -MD -MP -MF $(DEPDIR)/$*.Tpo -c -o $@ $<

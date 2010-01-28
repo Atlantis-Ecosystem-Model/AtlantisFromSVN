@@ -1,11 +1,11 @@
 /**
- *	\file The C file containing the harvest setup code.
+ * \ingroup atHarvestLib
+ *	\file atHarvestSetup.c
+ *	\brief The C file containing the harvest setup code.
  *
+ *	\author Bec Gorton 28/Nov/2008
  *
- *
- *	@author Bec Gorton 28/Nov/2008
- *
- *	Revisions:
+ *	<b>Revisions:</b>
  *
  *
  *	28-10-2009 Bec Gorton
@@ -28,16 +28,16 @@
 #include <attime.h>
 #include <atlog.h>
 #include <atHarvest.h>
+#include <atecologylib.h>
 #include <convertXML.h>
-#include "atHarvestParamIO.h"
 #include "atHarvestIO.h"
 
+/* Functions that are private to this file */
 static void Setup_Fishery_Param_Strings(MSEBoxModel *bm);
 static void Build_Fishery_Species_Linkage(MSEBoxModel *bm, FILE *llogfp);
 static void Calculate_Age_Vulnerability(MSEBoxModel *bm, FILE *llogfp);
 static void Build_Fishery_Tracers(MSEBoxModel *bm);
 static void Allocate_Harvest_Memory(MSEBoxModel *bm);
-
 
 /**
  * \brief Initialise the harvest module.
@@ -46,6 +46,7 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 	int i, b, nf, sp;
 	char convertedXMLFileName[50];
 
+    first_data_done = 0;
 	Setup_Fishery_Param_Strings(bm);
 
 	if (!bm->flag_fisheries_on) {
@@ -75,7 +76,7 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 	convertHarvestToXML(bm, bm->fishprmIfname, convertedXMLFileName);
 
 	/* Do the first pass of the input file */
-	readModelHarvestParameters(bm, convertedXMLFileName);
+	Read_Harvest_Parameters(bm, convertedXMLFileName);
 
 	/* Constant selectivity parameters */
 	for (i = 0; i < bm->K_num_fisheries; i++) {

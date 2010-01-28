@@ -1,6 +1,12 @@
-/*
- *   atmanage.h is a header file for harvest routines in south east ecological models
- *   Author: Beth Fulton
+/**
+ *   \file atHarvest.h
+ *   \brief The private header file for the harvest module.
+ *	 \ingroup atHarvestLib
+ *
+ *   Functions and variables that are defined in this header are only defined within the atharvest library.
+ *   Depending on the size of this header we may need to split it into subsections at a later date.
+ *
+ *   \author: Beth Fulton/Bec Gorton
  *   CSIRO Marine Laboratories,  2004
  *
  *   Revisions:
@@ -33,22 +39,21 @@
  *		origEffort_vdistrib
  *
  *
+ *	28-01-2010 Bec Gorton
+ *	Removed the atharvestModule in favor of making more variables and functions private to the atHarvest library.
+ *	Moved the definitions of the imposed catch and discard variables out of the management lib.
  */
 
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
-#include <atTracer.h>
 #include <atlantisutil.h>
 #include <atHarvestLib.h>
-#include <atecologylib.h>
-#include <atManageLib.h>
-#include "atImposedCatch.h"
 
 /***********************************************************************************
  Modelling variables for control of processes within the model
  */
 
-extern int /***catchind,*/**BoxKeyMap, *MPAKeyMap;
+extern int **BoxKeyMap, *MPAKeyMap;
 
 extern FPTYPE ***p_fishi, ***Effort_vdistrib, ****p_fish_origi, ***MPAchange, **FC_hdistrib, **effort_scale, ***Effort_hdistrib;
 
@@ -64,18 +69,18 @@ extern FPTYPE wcLayerThick, smLayerThick;
 extern FPTYPE k_wetdry, X_CN;
 
 /* From atmanage.h */
-extern int tsCatchwarned, tsDiscardwarned, first_data_done;
-extern FPTYPE k_proprecfish, KDEP_fishery;
+
+extern FPTYPE KDEP_fishery;	/* Depth fishery gear penetrates into sediment */
 
 /* Arrays */
-extern FPTYPE **k_cover;
+extern FPTYPE **k_cover;	/** BoxHabitatProportion*/
 extern FPTYPE k_pattern;
 extern FPTYPE k_patches;
-extern FPTYPE k_mismatch;
+extern FPTYPE k_mismatch;	/** Reduction in effectiveness of gear due to mismatch in watercolumn of gear and vertebrates*/
 
-extern FPTYPE ***selectivity;
-extern FPTYPE ***FFCDR;
-extern FPTYPE ***SELchange;
+extern FPTYPE ***selectivity;	/** Constant selectivity per cohort or stage for each group (for the invertebrates it is identical to the entries above for constant selectivity regardless of size.*/
+extern FPTYPE ***FFCDR;			/** Array of discard rates */
+extern FPTYPE ***SELchange;		/** Changes in selectivity through time*/
 extern FPTYPE ***Pchange;
 extern FPTYPE ****Qchange;
 extern FPTYPE ***SWEPTchange;
@@ -89,22 +94,54 @@ extern int **FisherySpeciesCatchFlags; /* Array to hold a flag for each fishery/
 extern FPTYPE **TotCumCatch; /**< Total cumulative catch over the entire region (or stock) */
 
 
+/**
+ * Imposed catch and discard time series information variables.
+ */
+extern int tsCatchwarned;
+extern int ntsCatch; /**< Number of catch time series (should match one per box at most,
+ but keep this int as check) */
+extern int tsCatchtype; /**< Whether to use interpolated or last valid entries from time-series */
+extern int *tscatchid; /**< Array matching boxmodel species ids to catch time series entry ids */
+extern FisheryTimeSeries *tsCatch; /**< List of catch time series (one per box) */
+
+extern int tsDiscardwarned;
+extern int ntsDiscard; /**< Number of discard time series (should match one per box at most,
+ but keep this int as check) */
+extern int tsDiscardtype; /**< Whether to use interpolated or last valid entries from time-series */
+extern int *tsdiscardid; /**< Array matching boxmodel species ids to discard time series entry ids */
+FisheryTimeSeries *tsDiscard; /**< List of discard time series (one per box) */
+extern int first_data_done;
+
+
 /* Harvest Performance measure variables */
 extern char **harvestindxNAME; /**< name of fisheries performance measures */
 extern FPTYPE **harvestindx; /**< fisheries performance measures */
 
-FPTYPE Get_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, FPTYPE li, int sel_curve, FPTYPE addlsm, FPTYPE addsigma);
 
+/* IO Functions */
+int Read_Harvest_Parameters(MSEBoxModel *bm, char *filename);
 
-FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int flagimposecatch, int boxkey_id, FPTYPE Biom, FPTYPE li,
+/**
+ * Catch and Discard calculation functions - these are mainly called from within Harvest_Do_Fishing_And_ByCatch
+ */
+FPTYPE 	Get_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, FPTYPE li, int sel_curve, FPTYPE addlsm, FPTYPE addsigma);
+FPTYPE 	Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int flagimposecatch, int boxkey_id, FPTYPE Biom, FPTYPE li,
 		FPTYPE vert_scale, FPTYPE loadFC, FPTYPE *SPtoFC, FPTYPE *quota, FPTYPE mpa_losses, FILE *llogfp);
-
-int Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug, int flagimposecatch, int depend_dis, int boxkey_id, FPTYPE Biom, FPTYPE li,
+int 	Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug, int flagimposecatch, int depend_dis, int boxkey_id, FPTYPE Biom, FPTYPE li,
 		FPTYPE vert_scale, FPTYPE *gear_change_scale, FPTYPE *loadFC, FPTYPE *SPtoFC, FPTYPE *mpa_losses, FILE *llogfp);
-FPTYPE Get_Fishery_Change_Scale(MSEBoxModel *bm, int nf, int paramID, int numChangeParamID, FPTYPE ***changeArray);
+FPTYPE 	Get_Fishery_Change_Scale(MSEBoxModel *bm, int nf, int paramID, int numChangeParamID, FPTYPE ***changeArray);
 
 /**
  * Performance measure functions
  */
 void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp);
 void Set_Harvest_Index_Names(MSEBoxModel *bm);
+
+/**
+ * Imposed catch and discard time series information functions
+ */
+FPTYPE Get_Imposed_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, FPTYPE vert_scale, FPTYPE Biom, int boxkey_id,
+		FPTYPE *mpa_losses, FILE *llogfp);
+
+int Load_Imposed_Catch(MSEBoxModel *bm, FILE *llogfp);
+int Load_Imposed_Discards(MSEBoxModel *bm);

@@ -1,11 +1,11 @@
-/************************************************************************************
- \ingroup atHarvest
- File:	atHarvestIndex.c
- Author:	Beth Fulton
- Created:	16/5/2006
- Purpose:	C file for fisheries performance measures
- Revisions:
+/**
+ \ingroup atHarvestLib
+ \file	atHarvestIndex.c
+ \brief Functions to calculate the harvest performance indices. These are written to the harvestIndex output file
+ with the management performance measures.
+ \author Beth Fulton
 
+<b> Revisions:</b>
 
  01/12/2008 Bec Gorton
  Moved the management and fisheries performance measures output file into the

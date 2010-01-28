@@ -1,7 +1,10 @@
-/*
- * \file atCatch.c
+/**
+ * \file atHarvestCatch.c
+ * \ingroup atHarvestLib
  *
  * \brief Functions used to calculate catch.
+ *
+ *	\author Bec Gorton and Beth Fulton
  *
  * This file currently contains functions to calculate the catch based on the following algorithms:
  *
@@ -19,8 +22,6 @@
 #include <stdlib.h>
 #include <assert.h>
 #include <math.h>
-#include <sjwlib.h>
-#include <attime.h>
 #include <atlog.h>
 #include <atHarvest.h>
 
