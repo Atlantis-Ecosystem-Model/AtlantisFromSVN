@@ -42,7 +42,7 @@ SpeciesParamStruct FisheryParamsArray[numFisheryParams] =
 	{
 
 	/** Fishery Flags */
-		{ "FisheryActive", fisheriesflagactive_id, integer_check, 1.0 },
+		{ "Set_Fishery_Active", fisheriesflagactive_id, integer_check, 1.0 },
 		{ "FisheryDemersal", flagdempelfishery_id, binary_check, 1.0 }, // TODO: Read this is from the fishery definition file.
 		{ "FisheryEffortModel", flageffortmodel_id, integer_check, 1.0 },
 		{ "ExploratoryFishingDone", flagexplore_id, integer_check, 1.0 },
@@ -543,10 +543,10 @@ void readAgeGroupConstantDiscardingXML(MSEBoxModel *bm, xmlNodePtr parent, char 
 				for (b = 0; b < bm->K_num_fisheries; b++) {
 
 					if (bm->SP_FISHERYprms[guild][b][FC_case_id] == 0 && isA == 0) {
-						bm->atHarvestModule->FFCDR[guild][b][cohort] = values[cohort];
+						FFCDR[guild][b][cohort] = values[cohort];
 					}
 					if (bm->SP_FISHERYprms[guild][b][FC_case_id] == 1 && isA > 0) {
-						bm->atHarvestModule->FFCDR[guild][b][cohort] = values[cohort];
+						FFCDR[guild][b][cohort] = values[cohort];
 					}
 				}
 			}
@@ -560,7 +560,7 @@ void readAgeGroupConstantDiscardingXML(MSEBoxModel *bm, xmlNodePtr parent, char 
 
 				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
 					for (b = 0; b < bm->K_num_fisheries; b++) {
-						bm->atHarvestModule->FFCDR[guild][b][cohort] = values[cohort];
+						FFCDR[guild][b][cohort] = values[cohort];
 					}
 				}
 				free(values);
@@ -693,7 +693,7 @@ void readSelChangeXML(MSEBoxModel *bm, xmlNodePtr parent, char *paramName, int p
 		readAtlantisXMLArrayChecked(ATLANTIS_FISHERY_ATTRIBUTE, attributeGroup, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values, counter);
 
 		for (b = 0; b < counter; b++) {
-			bm->atHarvestModule->SELchange[fisheryIndex][b][paramID] = values[b];
+			SELchange[fisheryIndex][b][paramID] = values[b];
 		}
 		free(values);
 	}
@@ -788,7 +788,7 @@ void readDiscardChangeXML(MSEBoxModel *bm, xmlNodePtr parent, char *paramName, i
 
 			for (i = 0; i < bm->K_num_fisheries; i++)
 				for (b = 0; b < bm->SP_FISHERYprms[speciesIndex][i][DISCRD_num_changes_id]; b++)
-					bm->atHarvestModule->DISCRDchange[speciesIndex][i][b][paramID] = values[b];
+					DISCRDchange[speciesIndex][i][b][paramID] = values[b];
 			free(values);
 		}
 	}
@@ -875,7 +875,7 @@ void readFisheryScenarioFlags(MSEBoxModel *bm, xmlNodePtr rootnode) {
 
 	/* Reduction in effectiveness of gear due to mismatch in watercolumn of
 	    gear and vertebrates */
-	bm->atHarvestModule->k_mismatch = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "k_mismatch");
+	k_mismatch = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "k_mismatch");
 
 	readFisheryParamXMLInt(bm, attributeGroupNode, "FisheryTargetSpecies", binary_check, bm->FISHERYtarget, bm->K_num_tot_sp);
 	readFisheryParamXMLInt(bm, attributeGroupNode, "FisheryTargetSpecies", binary_check, bm->FISHERYtarget, bm->K_num_tot_sp);
@@ -924,9 +924,9 @@ void readFisheryHabitat(MSEBoxModel *bm, xmlNodePtr rootnode) {
 		quit("Habitat_Patchiness attribute group not found.\n");
 
 	/* Habitat patchiness parameters for trawl mortality */
-	bm->atHarvestModule->k_pattern = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, childGroupingNode, no_checking, "k_pattern");
-	bm->atHarvestModule->k_patches = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, childGroupingNode, no_checking, "k_patches");
-	readFisheryParamXMLFloat(bm, childGroupingNode, "BoxHabitatProportion", no_checking, bm->atHarvestModule->k_cover, bm->nbox);
+	k_pattern = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, childGroupingNode, no_checking, "k_pattern");
+	k_patches = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, childGroupingNode, no_checking, "k_patches");
+	readFisheryParamXMLFloat(bm, childGroupingNode, "BoxHabitatProportion", no_checking, k_cover, bm->nbox);
 }
 
 /*
@@ -979,9 +979,9 @@ void readFishingSelectivityXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 
 	/* The type of checking depends on the curve_knife value */
 	if(knife_curve )
-		readGroupAgeGroupFisheryParamXML(bm, groupingNode, no_checking, "ConstantAgeGroupSelectivity", bm->atHarvestModule->selectivity);
+		readGroupAgeGroupFisheryParamXML(bm, groupingNode, no_checking, "ConstantAgeGroupSelectivity", selectivity);
 	else
-		readGroupAgeGroupFisheryParamXML(bm, groupingNode, proportion_check, "ConstantAgeGroupSelectivity", bm->atHarvestModule->selectivity);
+		readGroupAgeGroupFisheryParamXML(bm, groupingNode, proportion_check, "ConstantAgeGroupSelectivity", selectivity);
 
 	selGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Selectivity_Curve");
 	if (selGroupNode == NULL)
@@ -1122,7 +1122,7 @@ void readFisheryChangeXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	if ( bm->flagchangesel )
 		SEL_max_num_changes = getMaxFISHERYParmValue(bm, SEL_num_changes_id ) + 1;
 
-	bm->atHarvestModule->SELchange = AllocInit3DArrayDouble ( 4, SEL_max_num_changes, bm->K_num_fisheries, 0.0 );
+	SELchange = AllocInit3DArrayDouble ( 4, SEL_max_num_changes, bm->K_num_fisheries, 0.0 );
 
 	/* not sure about the grouping of these nodes */
 	selGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Selectivity_Change");
@@ -1141,11 +1141,11 @@ void readFisheryChangeXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	if ( bm->flagchangep )
 		P_max_num_changes = getMaxFISHERYParmValue(bm, P_num_changes_id ) + 1;
 
-	bm->atHarvestModule->Pchange = AllocInit3DArrayDouble ( 4, P_max_num_changes, bm->K_num_fisheries, 0.0 );
+	Pchange = AllocInit3DArrayDouble ( 4, P_max_num_changes, bm->K_num_fisheries, 0.0 );
 
-	readChangeXML(bm, selGroupNode, "Pchange", P_num_changes_id, bm->atHarvestModule->Pchange);
+	readChangeXML(bm, selGroupNode, "Pchange", P_num_changes_id, Pchange);
 
-	//readChangeXML(bm, selGroupNode, "Pchange", P_num_changes_id, bm->atHarvestModule->Pchange);
+	//readChangeXML(bm, selGroupNode, "Pchange", P_num_changes_id, Pchange);
 
 	selGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Swept_change");
 
@@ -1155,9 +1155,9 @@ void readFisheryChangeXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	if ( bm->flagchangeswept )
 		SWEPT_max_num_changes = getMaxFISHERYParmValue(bm, SWEPT_num_changes_id ) + 1;
 
-	bm->atHarvestModule->SWEPTchange =AllocInit3DArrayDouble( 4, SWEPT_max_num_changes, bm->K_num_fisheries, 0.0);
+	SWEPTchange =AllocInit3DArrayDouble( 4, SWEPT_max_num_changes, bm->K_num_fisheries, 0.0);
 
-	readChangeXML(bm, selGroupNode, "SWEPTchange", SWEPT_num_changes_id, bm->atHarvestModule->SWEPTchange);
+	readChangeXML(bm, selGroupNode, "SWEPTchange", SWEPT_num_changes_id, SWEPTchange);
 
 
 	selGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Discard_Changes");
@@ -1169,7 +1169,7 @@ void readFisheryChangeXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	if ( bm->flagchangediscard )
 		DISCRD_max_num_changes = getMaxSP_FISHERYParmValue(bm,DISCRD_num_changes_id)  + 1;
 
-	bm->atHarvestModule->DISCRDchange = AllocInit4DArrayDouble ( 4, DISCRD_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0 );
+	DISCRDchange = AllocInit4DArrayDouble ( 4, DISCRD_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0 );
 
 
 	readDiscardChangeXML(bm, selGroupNode, "Start", start_id);
@@ -1181,14 +1181,14 @@ void readFisheryChangeXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	selGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Catchability_Change");
 
 	readImpactedGroupFisheryParamXML(bm, selGroupNode, Q_num_changes_id);
-	readChangeFishedGroupsXML(bm, selGroupNode, "Qchange", Q_num_changes_id, bm->atHarvestModule->Qchange);
+	readChangeFishedGroupsXML(bm, selGroupNode, "Qchange", Q_num_changes_id, Qchange);
 
 	Q_max_num_changes = 1;
 	if ( bm->flagchangeq )
 		Q_max_num_changes = getMaxSP_FISHERYParmValue(bm, Q_num_changes_id) + 1;
-	bm->atHarvestModule->Qchange = AllocInit4DArrayDouble ( 3, Q_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0 );
+	Qchange = AllocInit4DArrayDouble ( 3, Q_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0 );
 
-	readChangeFishedGroupsXML(bm, selGroupNode, "Qchange", Q_num_changes_id, bm->atHarvestModule->Qchange);
+	readChangeFishedGroupsXML(bm, selGroupNode, "Qchange", Q_num_changes_id, Qchange);
 
 	/* not sure about the grouping of these nodes */
 	selGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Fishing_Mortality_Change");
@@ -1196,11 +1196,11 @@ void readFisheryChangeXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 
 	/* Get the max number of mFC changes so we can allocate the array and load the values */
 	mFC_max_num_changes = getMaxSP_FISHERYParmValue(bm, mFC_num_changes_id) + 1;
-	bm->atHarvestModule->mFCchange =  AllocInit4DArrayDouble ( 3, mFC_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0 );
+	mFCchange =  AllocInit4DArrayDouble ( 3, mFC_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0 );
 
 
 	selGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Fishing_Mortality_Change");
-	readChangeFishedGroupsXML(bm, selGroupNode, "mFCchange", mFC_num_changes_id, bm->atHarvestModule->mFCchange);
+	readChangeFishedGroupsXML(bm, selGroupNode, "mFCchange", mFC_num_changes_id, mFCchange);
 
 
 }

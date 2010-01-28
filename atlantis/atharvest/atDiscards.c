@@ -1,0 +1,687 @@
+/*
+ * atDiscards.c
+ *
+ *  Created on: 20/01/2010
+ *      Author: bec
+ */
+
+
+/*  Open library routines */
+#include <stdio.h>
+#include <stdlib.h>
+#include <assert.h>
+#include <math.h>
+#include <sjwlib.h>
+#include <attime.h>
+#include <atlog.h>
+#include <atHarvest.h>
+
+/*
+ * Prototypes of static 'private' functions local to this files
+ */
+static FPTYPE Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int this_stock, int do_debug, int do_debug_dis, int flagimposecatch,
+		FPTYPE li, FPTYPE vert_scale, FPTYPE Biom, int boxkey_id, FPTYPE loadFC, FPTYPE tsDetFC, FPTYPE loadDetFC, FPTYPE *SPtoFC, FPTYPE mpa_losses,
+		FILE *llogfp);
+
+
+/**
+ * \brief Get the fished cohort discard for the given fishery.
+ *
+ * @returns: The FFCDR value for the given cohort of the given species in the given fishery.
+ *
+ * This is called by the economics code during quota calculations.
+ */
+FPTYPE Harvest_Get_Fixed_Cohort_Discard(int sp, int nf, int chrt, FILE *llogfp)
+{
+	FPTYPE loadDetFC;
+
+	/* Fixed proportion per cohort discarded */
+	loadDetFC = FFCDR[sp][nf][chrt];
+
+	return loadDetFC;
+}
+
+
+/**
+ * \brief Calculate the biomass that should be discarded in this layer for this guild cohort by the given fishery.
+ *
+ *
+ *
+ *
+ */
+FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int flagimposecatch, int boxkey_id, FPTYPE Biom, FPTYPE li,
+		FPTYPE vert_scale, FPTYPE loadFC, FPTYPE *SPtoFC, FPTYPE *quota, FPTYPE mpa_losses, FILE *llogfp) {
+
+	FPTYPE tsDetFC, loadDetFCorig;
+	FPTYPE discard_scale1, discard_scale2, discard_scale3, discard_change_scale, thresh_li, FCillegal, FCwaste;
+	FPTYPE loadDetFC, prop_dis_dead;
+	FPTYPE age_scale_catch, active_scale, tsEvaled, distrib_scale;
+	FPTYPE saleprice, maxsaleprice;
+	int flagchangeDISCRD, DISCRD_num_changes, i, now_change, mustkeep, flagspdiscard;
+	int do_debug_dis, ts_id;
+	FPTYPE ts_dtscale = 86400.0 / bm->dt; // As timeseries generating code assumes timestep of 86400 timestep
+	int flagmanage = (int) (bm->FISHERYprms[nf][flagmanage_id]);
+	int this_stock, diff, relk, desired_chrt;
+
+	*quota = 0.0;
+	if ((bm->debug == debug_discard) && ((guildcase == bm->which_check) || (bm->which_check >= not_tracking_flux)) && ((bm->current_box == bm->checkbox)
+			|| (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt <= bm->checkstop)) {
+		do_debug_dis = 1;
+	} else
+		do_debug_dis = 0;
+
+	if (do_debug_dis) {
+		fprintf(llogfp, "Calculating Discard - %s:%d. Biom = %.20e, SPtoFC = %.20e\n", FunctGroupArray[guildcase].groupCode, chrt, Biom, *SPtoFC);
+	}
+	/* Identify the stock under consideration */
+	if (FunctGroupArray[guildcase].isVertebrate == FALSE) {
+		/* No stock structure for invert stocks yet */
+		this_stock = 0;
+	} else {
+		/* Vertebrates can have stock structure */
+		diff = bm->wcnz - bm->boxes[bm->current_box].nz;
+		relk = bm->current_layer + diff;
+		this_stock = getCurrentStockID(bm, guildcase, bm->current_box, relk);
+	}
+
+	/* Check for imposed catch and dependent discards */
+	flagspdiscard = (int) (bm->SP_FISHERYprms[guildcase][nf][flagdiscard_id]);
+	/* Fisheries discarding - assumes all discards are dead */
+	tsDetFC = 0;
+
+	flagchangeDISCRD = (int) (bm->SP_FISHERYprms[guildcase][nf][flagchangeDISCRD_id]);
+	DISCRD_num_changes = (int) (bm->SP_FISHERYprms[guildcase][nf][DISCRD_num_changes_id]);
+	if (flagchangeDISCRD && (bm->dayt >= DISCRDchange[guildcase][nf][0][start_id]) && (DISCRDchange[guildcase][nf][0][start_id] != 0)) {
+		for (i = 0; i < DISCRD_num_changes; i++) {
+			if (bm->dayt >= DISCRDchange[guildcase][nf][0][start_id])
+				now_change = i;
+		}
+		discard_scale1 = DISCRDchange[guildcase][nf][now_change][thresh_mult_id];
+		discard_scale2 = DISCRDchange[guildcase][nf][now_change][retain_mult_id];
+		discard_scale3 = DISCRDchange[guildcase][nf][now_change][discard_mult_id];
+	} else {
+		discard_scale1 = 1.0;
+		discard_scale2 = 1.0;
+		discard_scale3 = 1.0;
+	}
+	discard_change_scale = discard_scale1 * discard_scale2 * discard_scale3;
+
+	/* Check to see if allowed to discard at all */
+	if (bm->FISHERYprms[nf][landallTAC_sp_id] && bm->SP_FISHERYprms[guildcase][i][flagquota_id])
+		mustkeep = 1;
+	else
+		mustkeep = 0;
+
+	/* Discarding takes into account whether its targeted fishing or bycatch and whether
+	 any is kept as byproduct */
+	thresh_li = 0;
+	FCillegal = 0;
+	FCwaste = 0;
+
+	switch (flagspdiscard) {
+	case fixed_discard: /* Fixed proportion discarded */
+		loadDetFC = bm->SP_FISHERYprms[guildcase][nf][FFCDR_id] * discard_scale3;
+		break;
+	case fixedage_discard: /* Fixed proportion per cohort discarded */
+		loadDetFC = FFCDR[guildcase][nf][chrt] * discard_scale3;
+
+		/**/
+		if (do_debug_dis) {
+			fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC initial: %e (with FFCDR: %e, discard_scale: %e)\n", bm->dayt, bm->current_box,
+					bm->current_layer, bm->spNAME[guildcase], chrt, bm->fisheryNAME[nf], loadDetFC, FFCDR[guildcase][nf][chrt], discard_scale3);
+		}
+		/**/
+
+		break;
+	case size_discard: /* Size based */
+		/* Convert model weight (mg AFDSW) into g wet weight and then length in cm */
+		thresh_li = bm->SP_FISHERYprms[guildcase][nf][FCthreshli_id] * discard_scale1;
+		FCillegal = bm->SP_FISHERYprms[guildcase][nf][k_retain_id] * discard_scale2;
+		FCwaste = bm->SP_FISHERYprms[guildcase][nf][k_waste_id] * discard_scale3;
+		if (li < thresh_li) /* Discard under size */
+			loadDetFC = (1.0 - FCillegal);
+		else
+			/* Guts and other waste that are thrown overboard */
+			loadDetFC = FCwaste;
+		break;
+	case impose_discard: /* Read from time series */
+		boxkey_id = BoxKeyMap[bm->current_box][discardkey_id];
+
+		if (discardkey_id > -1) {
+			FisheryTimeSeries *this_tsDiscard = &tsDiscard[boxkey_id];
+			ts_id = tsdiscardid[guildcase];
+
+			/* Load size of discards to impose - currently assume one dump for all
+			 fisheries,	FIX - will need to allow for this to be fishery specific
+			 (by doing (i*j + i) kind of index allocation) */
+			if (FunctGroupArray[guildcase].groupType == AGE_STRUCTURED || FunctGroupArray[ts_id].groupType == AGE_STRUCTURED_BIOMASS)
+				age_scale_catch = bm->DiscardTS_agedistrib[nf][guildcase][chrt];
+			else
+				age_scale_catch = 1.0;
+
+			/* If always active (vs only diurnally active) then adjust accordingly */
+			if (bm->FISHERYprms[nf][fisheriesflagactive_id] == 2)
+				active_scale = 0.5;
+			else
+				active_scale = 1.0;
+
+			/* Correct for any mismatch in model and tsgenerator dt */
+			active_scale *= ts_dtscale;
+
+			/* Load total discards - assumed to be in mgs-1 */
+			if (tsDiscardtype == interpolate_id)
+				tsEvaled = tsEval(&this_tsDiscard->ts, ts_id, bm->t);
+			else
+				tsEvaled = tsEvalEx(&this_tsDiscard->ts, ts_id, bm->t);
+			tsDetFC = active_scale * vert_scale * age_scale_catch * tsEvaled / (bm->cell_vol + small_num);
+			loadDetFC = tsDetFC / (tsDetFC + loadFC);
+		} else {
+			if (!tsDiscardwarned) {
+				fprintf(llogfp, "expecting imposed catch in box %d (and maybe others), but never got it - check catch timeseries definitions\n",
+						bm->current_box);
+				tsDiscardwarned++;
+			}
+			loadDetFC = 0;
+		}
+		break;
+	case depend_discard: /* Dependent on catch of other groups - typically used
+	 in conjunction with forced catch time series */
+
+		/* Load size of discards to impose - currently assume one dump for all
+		 fisheries,	FIX - will need to allow for this to be fishery specific
+		 (by doing (i*j + i) kind of index allocation) */
+		if (FunctGroupArray[guildcase].groupType == AGE_STRUCTURED || FunctGroupArray[guildcase].groupType == AGE_STRUCTURED_BIOMASS)
+			age_scale_catch = bm->DiscardTS_agedistrib[nf][guildcase][chrt];
+		else
+			age_scale_catch = 1.0;
+
+		/* If always active (vs only diurnally active) then adjust accordingly
+		 - should really be whether active fisheries (i.e. target species to be
+		 checked has fishery that is dirunal or not, but for now this will do
+		 as all catch in time series grouped per species so aggregate answers
+		 are fine so long as take account of activity of "bycatch species fishery"
+		 doing the calling here - i.e. if it calls twice then must halve the result */
+		if (bm->FISHERYprms[nf][fisheriesflagactive_id] == 2)
+			active_scale = 0.5;
+		else
+			active_scale = 1.0;
+
+		for (i = 0; i < bm->K_num_tot_sp; i++) {
+			if (FunctGroupArray[i].isFished == TRUE) {
+				/*
+				 if(do_debug_dis){
+				 fprintf(llogfp,"Time: %e %s FCcocatch-%s %e, boxkey: %d\n",
+				 bm->dayt, bm->spNAME[guildcase], bm->spNAME[i], bm->FCcocatch[guildcase][i], boxkey_id);
+				 }
+				 */
+
+				if (bm->FCcocatch[guildcase][i] > 0) {
+					if (boxkey_id > -1) {
+						FisheryTimeSeries *this_tsCatch = &tsCatch[boxkey_id];
+						ts_id = tscatchid[i];
+
+						/* Load catch of target species - assumed to be in mgs-1 */
+						if (tsCatchtype == interpolate_id)
+							tsEvaled = tsEval(&this_tsCatch->ts, ts_id, bm->t);
+						else
+							tsEvaled = tsEvalEx(&this_tsCatch->ts, ts_id, bm->t);
+
+						switch (bm->flagimposeglobal) {
+						case no_impose:
+							distrib_scale = 0.0;
+							break;
+						case spatial_impose:
+						case stock_impose:
+						case adjacent_impose:
+							/* Spatially explicit time series loaded so nothing to do here */
+							distrib_scale = 1.0;
+							break;
+						case global_impose:
+							/* Global time series loaded and then corrected by current spatial distribution */
+							distrib_scale = bm->targetspbiom[i][bm->current_box] / (bm->totbiom[i] + small_num);
+							break;
+						default:
+							quit("Fishing for %s, no such case (%d) for flagimposeglobal - reset to 0 to 4\n", bm->spNAME[i], bm->flagimposeglobal);
+						}
+						*SPtoFC += bm->FCcocatch[guildcase][i] * distrib_scale * active_scale * age_scale_catch * vert_scale * tsEvaled / (bm->cell_vol
+								+ small_num);
+
+						/**/
+						if (!(_finite(*SPtoFC))) {
+							fprintf(
+									llogfp,
+									"Time: %e %s SPtoFC %e (FCcocatch-%s %e, distrib_scale: %e, active_scale: %e, age_scale_catch: %e, vert_scale: %e, tsEvaled: %e\n",
+									bm->dayt, bm->spNAME[guildcase], *SPtoFC, bm->spNAME[i], bm->FCcocatch[guildcase][i], distrib_scale, active_scale,
+									age_scale_catch, vert_scale, tsEvaled / (bm->cell_vol + small_num));
+						}
+						/**/
+
+					}
+				}
+			}
+		}
+		loadDetFC = 1.0;
+
+		/**/
+		if (do_debug || do_debug_dis) {
+			fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC initial: %e (with SPtoFC = %e)\n", bm->dayt, bm->current_box, bm->current_layer,
+					bm->spNAME[guildcase], chrt, bm->fisheryNAME[nf], loadDetFC, *SPtoFC);
+		}
+		/**/
+
+		break;
+
+	default:
+		quit("No such discard option defined (%d) - value must be between 0 and 2 currently\n", flagspdiscard);
+		break;
+	}
+	loadDetFCorig = loadDetFC;
+
+	/* Reset if not allowed to discard this group */
+	if (mustkeep)
+		loadDetFC = 0.0;
+
+	/* Recognise those that survive discarding */
+	prop_dis_dead = bm->SP_FISHERYprms[guildcase][nf][incidmort_id];
+
+	/**/
+	if (do_debug_dis) {
+		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC initial: %e (flagspdiscard = %d)\n", bm->dayt, bm->current_box, bm->current_layer,
+				bm->spNAME[guildcase], chrt, bm->fisheryNAME[nf], loadDetFC, flagspdiscard);
+	}
+	/**/
+
+	/* If using TAC and exceed TAC for the species then dump all of the catch as
+	 discards */
+	if (flagmanage > stock_adapt_mgmt) {
+		if (FunctGroupArray[guildcase].isTAC == TRUE) {
+			if (bm->TAC_over[guildcase][nf][this_stock] && !mustkeep)
+				loadDetFC = 1.0;
+		}
+	}
+
+	/* Check no discarding more than caught or sucking more in (negative) */
+	loadDetFC = min(1.0,max(0.0,loadDetFC));
+
+	/**/
+	if (do_debug_dis) {
+		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC after flagmanage: %e\n", bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guildcase], chrt,
+				bm->fisheryNAME[nf], loadDetFC);
+	}
+	/**/
+
+	/* If loaded catch from time series calculate total initial catch (landed and discards) */
+	if (flagimposecatch) {
+
+		loadDetFC = Get_Imposed_Discards(bm, guildcase, chrt, stage, nf, this_stock, do_debug, do_debug_dis, flagimposecatch, li, vert_scale, Biom, boxkey_id,
+				loadFC, tsDetFC, loadDetFC, SPtoFC, mpa_losses, llogfp);
+	}
+
+	/**/
+	if ((do_debug || do_debug_dis) && bm->newweek) {
+		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC after carry-over: %e, SPtoFC: %e\n", bm->dayt, bm->current_box, bm->current_layer,
+				bm->spNAME[guildcase], chrt, bm->fisheryNAME[nf], loadDetFC, *SPtoFC);
+	}
+	/**/
+
+	/* High grade */
+	*quota = bm->TACamt[guildcase][nf][now_id] * kg_2_mg / bm->X_CN;
+	desired_chrt = (int) (bm->SP_FISHERYprms[guildcase][nf][desired_chrt_id]);
+	if (bm->flaghighgrading && !mustkeep && (TotCumCatch[guildcase][nf] > bm->prop_within * (*quota)) && (chrt < desired_chrt) && (!flagimposecatch))
+		loadDetFC = 1.0;
+
+	/**/
+	if ((do_debug || do_debug_dis) && bm->newweek) {
+		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC after high grading: %e\n", bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guildcase],
+				chrt, bm->fisheryNAME[nf], loadDetFC);
+	}
+	/**/
+
+	/* Check whether allowed to retain the catch (i.e. check if over quota) */
+	if (!mustkeep && (bm->TripCatch[guildcase][nf] > bm->SP_FISHERYprms[guildcase][nf][catch_allowed]) && (!flagimposecatch)) {
+		loadDetFC = 1.0;
+		//fprintf(llogfp,"Time: %e %s has exceeded allowed catch of %s (allowed: %e, TripCatch: %e, nf = %d, guildcase = %d\n",
+		//	bm->dayt, bm->fisheryNAME[nf], bm->spNAME[sp], bm->SP_FISHERYprms[guildcase][nf][catch_allowed], bm->TripCatch[sp][nf], nf, guildcase);
+	}
+
+	/**/
+	if ((do_debug || do_debug_dis) && bm->newweek) {
+		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC after trip limits: %e (tripcatch: %e, catch_allowed: %e)\n", bm->dayt, bm->current_box,
+				bm->current_layer, bm->spNAME[guildcase], chrt, bm->fisheryNAME[nf], loadDetFC, bm->TripCatch[guildcase][nf],
+				bm->SP_FISHERYprms[guildcase][nf][catch_allowed]);
+	}
+	/**/
+
+	/* Market based discarding */
+	saleprice = bm->SP_FISHERYprms[guildcase][nf][saleprice_id];
+	maxsaleprice = bm->FISHERYprms[nf][maxsaleprice_id];
+	if (bm->flagmarketdiscard && !mustkeep && (saleprice < bm->salethresh * maxsaleprice) && (!flagimposecatch)) {
+		loadDetFC = 1.0;
+	}
+
+	/**/
+	if (do_debug_dis) {
+		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC after market-based discarding: %e\n", bm->dayt, bm->current_box, bm->current_layer,
+				bm->spNAME[guildcase], chrt, bm->fisheryNAME[nf], loadDetFC);
+	}
+	/**/
+
+	return loadDetFC;
+}
+/**
+ * \brief Get the imposed discards for the given chrt of the functional groups sp by the fishery nf.
+ *
+ */
+
+FPTYPE Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int this_stock, int do_debug, int do_debug_dis, int flagimposecatch,
+		FPTYPE li, FPTYPE vert_scale, FPTYPE Biom, int boxkey_id, FPTYPE loadFC, FPTYPE tsDetFC, FPTYPE loadDetFC, FPTYPE *SPtoFC, FPTYPE mpa_losses,
+		FILE *llogfp) {
+
+	FPTYPE step1, step2, FCdiff, step3, biomCarryOver, disCarryOver;
+	int flagspdiscard, adbox, chkbox;
+
+	flagspdiscard = (int) (bm->SP_FISHERYprms[guildcase][nf][flagdiscard_id]);
+
+	if (flagspdiscard == impose_discard) {
+		*SPtoFC = loadFC + tsDetFC;
+	} else {
+		*SPtoFC = loadFC / (1.0 - loadDetFC + small_num);
+	}
+
+	if (do_debug) {
+		fprintf(
+				llogfp,
+				"Get_Imposed_Discards - sp %d:%d stage = %d, fishery %s, li = %e, vert_scale = %e, Biom = %e, boxkey_id = %d, loadFC = %e, loadFC = %e, loadDetFC = %e, SPtoFC = %e\n",
+				guildcase, chrt, stage, bm->fisheryNAME[nf], li, vert_scale, Biom, boxkey_id, loadFC, tsDetFC, loadDetFC, *SPtoFC);
+	}
+	if (!(_finite(*SPtoFC))) {
+		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s SPtoFC: %e, loadFC: %e, loadDetFC: %e\n", bm->dayt, bm->current_box, bm->current_layer,
+				bm->spNAME[guildcase], chrt, bm->fisheryNAME[nf], *SPtoFC, loadFC, loadDetFC);
+	}
+
+	fprintf(llogfp, "Get_Imposed_Discards - bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] = %e\n",
+			bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase]);
+
+	/* Check whether enough biomass present to be caught and discarded */
+	if (*SPtoFC > Biom) {
+		/* Catch vs Available Biomass */
+		if (loadFC > Biom) {
+
+			FCdiff = loadFC - Biom;
+			bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] += FCdiff * bm->cell_vol;
+			bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase] += loadDetFC * *SPtoFC * bm->cell_vol;
+			bm->FCtsCarryOver[bm->nbox][tscocatch_id][guildcase] += FCdiff * bm->cell_vol;
+			bm->FCtsCarryOver[bm->nbox][tscodiscard_id][guildcase] += loadDetFC * *SPtoFC * bm->cell_vol;
+			bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscocatch_id][guildcase] += FCdiff * bm->cell_vol;
+			bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscodiscard_id][guildcase] += loadDetFC * *SPtoFC * bm->cell_vol;
+
+			/**/
+			if (do_debug || do_debug_dis) {
+				fprintf(llogfp, "Time: %e, %s-%d box%d reset loadDetFC = 0, cOver %e catch (now %e stock%dv %e) %e discards (now %e stock%dv %e)\n", bm->dayt,
+						bm->spNAME[guildcase], chrt, bm->current_box, FCdiff, bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase], this_stock,
+						bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscocatch_id][guildcase], loadDetFC * (*SPtoFC),
+						bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase], this_stock,
+						bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscodiscard_id][guildcase]);
+			}
+			/**/
+
+			/* All available biomass is caught */
+			*SPtoFC = Biom;
+			/* No discards possible */
+			loadDetFC = 0.0;
+
+		} else {
+			/* Sufficient Biomass for Catch, but too much discards */
+			FCdiff = *SPtoFC - Biom;
+			bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase] += FCdiff * bm->cell_vol;
+			bm->FCtsCarryOver[bm->nbox][tscodiscard_id][guildcase] += FCdiff * bm->cell_vol;
+			bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscodiscard_id][guildcase] += FCdiff * bm->cell_vol;
+
+			/* Reset discards */
+			step1 = loadDetFC * (*SPtoFC) - FCdiff;
+			*SPtoFC = Biom;
+			loadDetFC = step1 / ((*SPtoFC) + small_num);
+
+			/**/
+			if (do_debug || do_debug_dis) {
+				fprintf(llogfp, "Time: %e, %s-%d box%d reducing loadDetFC to %e, cOver %e discards (now %e or stock%dv: %e)\n", bm->dayt,
+						bm->spNAME[guildcase], chrt, bm->current_box, loadDetFC, FCdiff, bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase],
+						this_stock, bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscodiscard_id][guildcase]);
+			}
+			/**/
+		}
+	}
+
+	/* Check if must account for displacement due to an MPA */
+	fprintf(llogfp, "mpa_losses = %e\n", mpa_losses);
+
+	if (mpa_losses > 0) {
+		bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] += mpa_losses * bm->cell_vol;
+		bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase] += loadDetFC * (*SPtoFC) * bm->cell_vol;
+		bm->FCtsCarryOver[bm->nbox][tscocatch_id][guildcase] += mpa_losses * bm->cell_vol;
+		bm->FCtsCarryOver[bm->nbox][tscodiscard_id][guildcase] += loadDetFC * (*SPtoFC) * bm->cell_vol;
+		bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscocatch_id][guildcase] += mpa_losses * bm->cell_vol;
+		bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscodiscard_id][guildcase] += loadDetFC * (*SPtoFC) * bm->cell_vol;
+	}
+
+	/* Check to see whether there is any carry over to deal with */
+	switch (flagimposecatch) {
+	case spatial_impose:
+		biomCarryOver = bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] / (bm->cell_vol + small_num);
+		disCarryOver = bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase] / (bm->cell_vol + small_num);
+		break;
+	case global_impose:
+		biomCarryOver = bm->FCtsCarryOver[bm->nbox][tscocatch_id][guildcase] / (bm->cell_vol + small_num);
+		disCarryOver = bm->FCtsCarryOver[bm->nbox][tscodiscard_id][guildcase] / (bm->cell_vol + small_num);
+		break;
+	case stock_impose:
+		biomCarryOver = bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscocatch_id][guildcase] / (bm->cell_vol + small_num);
+		disCarryOver = bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscodiscard_id][guildcase] / (bm->cell_vol + small_num);
+		break;
+	case adjacent_impose:
+		biomCarryOver = 0;
+		disCarryOver = 0;
+		fprintf(llogfp, "bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] = %e\n", bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase]);
+
+		biomCarryOver += bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] / (bm->cell_vol + small_num);
+		disCarryOver += bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase] / (bm->cell_vol + small_num);
+		for (adbox = 0; adbox < bm->boxes[bm->current_box].nconn; adbox++) {
+			chkbox = bm->boxes[bm->current_box].ibox[adbox];
+			checkedBox[chkbox] = 0;
+		}
+		for (adbox = 0; adbox < bm->boxes[bm->current_box].nconn; adbox++) {
+			chkbox = bm->boxes[bm->current_box].ibox[adbox];
+			if (!checkedBox[chkbox]) {
+				if (bm->boxes[chkbox].type != BOUNDARY) {
+					biomCarryOver += bm->FCtsCarryOver[chkbox][tscocatch_id][guildcase] / (bm->cell_vol + small_num);
+					disCarryOver += bm->FCtsCarryOver[chkbox][tscodiscard_id][guildcase] / (bm->cell_vol + small_num);
+				}
+				checkedBox[chkbox] = 1;
+			}
+		}
+		break;
+	default:
+		quit("No such case (%d) for flagimposecatch for %s - reset to 0, 1 or 2\n", flagimposecatch, bm->spNAME[guildcase]);
+	}
+
+	if (!(_finite((*SPtoFC)))) {
+		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s SPtoFC: %e, Biom: %e\n", bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guildcase], chrt,
+				bm->fisheryNAME[nf], (*SPtoFC), Biom);
+	}
+
+	fprintf(llogfp, "flagimposecatch = %d, biomCarryOver = %e\n", flagimposecatch, biomCarryOver);
+
+	if (biomCarryOver > 0) {
+		step1 = Biom - (*SPtoFC);
+		fprintf(llogfp, "SPtoFC = %e, biomCarryOver = %e, step1 = %e\n", (*SPtoFC), biomCarryOver, step1);
+		/**/
+		if (do_debug) {
+			fprintf(llogfp, "Time %e %s-%d box%d %e catch to catchup from spare %e biom\n", bm->dayt, bm->spNAME[guildcase], chrt, bm->current_box,
+					biomCarryOver, step1);
+		}
+		/**/
+
+		/* Can only take extra if there is anything to take in the first place */
+		if (step1 > 0) {
+			/* More extra catch than available biomass */
+			if (biomCarryOver > step1) {
+				/* Calculate the amount of extra that can be soaked up
+				 by the available biomass */
+				loadFC += step1;
+				step2 = loadDetFC * (*SPtoFC);
+				(*SPtoFC) += step1;
+				loadDetFC = step2 / ((*SPtoFC) + small_num);
+				/* Reset stored values of extra catch */
+				if (flagimposecatch != adjacent_impose) {
+					/** Update local, global or stock level cases **/
+					bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] -= step1 * bm->cell_vol;
+					bm->FCtsCarryOver[bm->nbox][tscocatch_id][guildcase] -= step1 * bm->cell_vol;
+					bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscocatch_id][guildcase] -= step1 * bm->cell_vol;
+
+					/* Reset values */
+					if (bm->FCtsCarryOver[bm->nbox][tscocatch_id][guildcase] < 0)
+						bm->FCtsCarryOver[bm->nbox][tscocatch_id][guildcase] = 0;
+					if (bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscocatch_id][guildcase] < 0)
+						bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscocatch_id][guildcase] = 0;
+					if (bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] < 0)
+						bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] = 0;
+
+					/**/
+					if (!(_finite((*SPtoFC)))) {
+						fprintf(llogfp, "Time %e %s-%d box%d caught up %e catch (cOver now %e gcOver: %e stock%dOver: %e)\n", bm->dayt, bm->spNAME[guildcase],
+								chrt, bm->current_box, step1, bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase],
+								bm->FCtsCarryOver[bm->nbox][tscocatch_id][guildcase], this_stock,
+								bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscocatch_id][guildcase]);
+					}
+					/**/
+				} else {
+					/** Update case when checking adjacent cells **/
+					/* First update global record */
+					bm->FCtsCarryOver[bm->nbox][tscocatch_id][guildcase] -= step1 * bm->cell_vol;
+
+					/* Update current cell */
+					bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] -= step1 * bm->cell_vol
+							* bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] / (biomCarryOver + small_num);
+					if (bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] < 0)
+						bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] = 0;
+					/* Update adjacent cells */
+					for (adbox = 0; adbox < bm->boxes[bm->current_box].nconn; adbox++) {
+						chkbox = bm->boxes[bm->current_box].ibox[adbox];
+						checkedBox[chkbox] = 0;
+					}
+					for (adbox = 0; adbox < bm->boxes[bm->current_box].nconn; adbox++) {
+						chkbox = bm->boxes[bm->current_box].ibox[adbox];
+						if (!checkedBox[chkbox]) {
+							bm->FCtsCarryOver[chkbox][tscocatch_id][guildcase] -= step1 * bm->cell_vol * bm->FCtsCarryOver[chkbox][tscocatch_id][guildcase]
+									/ (biomCarryOver + small_num);
+							if (bm->FCtsCarryOver[chkbox][tscocatch_id][guildcase] < 0)
+								bm->FCtsCarryOver[chkbox][tscocatch_id][guildcase] = 0;
+							checkedBox[chkbox] = 1;
+
+							/**
+							 if(do_debug){
+							 fprintf(llogfp, "Time %e %s-%d box%d caught up %e catch (cOver now %e)\n",
+							 bm->dayt, bm->spNAME[sp], chrt, chkbox, step1, bm->FCtsCarryOver[chkbox][tscocatch_id][guildcase]);
+							 }
+							 **/
+						}
+					}
+
+					/**
+					 if(do_debug){
+					 fprintf(llogfp, "Time %e %s-%d box%d caught up %e catch (cOver now %e gcOver: %e stock%dOver: %e)\n",
+					 bm->dayt, bm->spNAME[sp], chrt, bm->current_box, step1, bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase], bm->FCtsCarryOver[bm->nbox][tscocatch_id][guildcase]);
+					 }
+					 **/
+
+				}
+			} else {
+				/* Enough available biomass to soak up all extra catch */
+				/* Calculate amount leftover for extra discards */
+				step2 = step1 - biomCarryOver;
+				/* Reset catch and discard amounts*/
+				loadFC += biomCarryOver;
+				step3 = min(disCarryOver, step2);
+				tsDetFC += step3;
+				step1 = loadDetFC * (*SPtoFC) + step3;
+				(*SPtoFC) += biomCarryOver + step3;
+				loadDetFC = step1 / ((*SPtoFC) + small_num);
+				/* Reset stored values of extra catch and discards */
+
+				if (flagimposecatch != adjacent_impose) {
+					/** Update local, global or stock level cases **/
+					bm->FCtsCarryOver[bm->nbox][tscocatch_id][guildcase] -= biomCarryOver * bm->cell_vol;
+					bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscocatch_id][guildcase] -= biomCarryOver * bm->cell_vol;
+					bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] -= biomCarryOver * bm->cell_vol;
+					bm->FCtsCarryOver[bm->nbox][tscodiscard_id][guildcase] -= step3 * bm->cell_vol;
+					bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscodiscard_id][guildcase] -= step3 * bm->cell_vol;
+					bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase] -= step3 * bm->cell_vol;
+
+					/**/
+					assert((_finite((*SPtoFC))));
+					if (!(_finite((*SPtoFC)))) {
+						fprintf(
+								llogfp,
+								"Time %e %s-%d box%d caught up %e catch (cOver now %e and gcOver: %e and stock%dOver) and %e discards (now %e and %e and %e), %e\n",
+								bm->dayt, bm->spNAME[guildcase], chrt, bm->current_box, biomCarryOver,
+								bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase], bm->FCtsCarryOver[bm->nbox][tscocatch_id][guildcase], this_stock,
+								bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscocatch_id][guildcase], step3,
+								bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase], bm->FCtsCarryOver[bm->nbox][tscodiscard_id][guildcase],
+								bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscodiscard_id][guildcase]);
+					}
+					/**/
+
+					/* Reset values */
+					if (bm->FCtsCarryOver[bm->nbox][tscocatch_id][guildcase] < 0)
+						bm->FCtsCarryOver[bm->nbox][tscocatch_id][guildcase] = 0;
+					if (bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscocatch_id][guildcase] < 0)
+						bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscocatch_id][guildcase] = 0;
+					if (bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] < 0)
+						bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] = 0;
+					if (bm->FCtsCarryOver[bm->nbox][tscodiscard_id][guildcase] < 0)
+						bm->FCtsCarryOver[bm->nbox][tscodiscard_id][guildcase] = 0;
+					if (bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscodiscard_id][guildcase] < 0)
+						bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscodiscard_id][guildcase] = 0;
+					if (bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase] < 0)
+						bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase] = 0;
+
+				} else {
+					/** Update case when checking adjacent cells **/
+					/* First update global record */
+					bm->FCtsCarryOver[bm->nbox][tscocatch_id][guildcase] -= biomCarryOver * bm->cell_vol;
+					bm->FCtsCarryOver[bm->nbox][tscodiscard_id][guildcase] -= step3 * bm->cell_vol;
+
+					/* Update current cell */
+					bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] = 0;
+					bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase] -= step3 * bm->cell_vol
+							* bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase] / (disCarryOver + small_num);
+					if (bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] < 0)
+						bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] = 0;
+					if (bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase] < 0)
+						bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase] = 0;
+					/* Update adjacent cells */
+					for (adbox = 0; adbox < bm->boxes[bm->current_box].nconn; adbox++) {
+						chkbox = bm->boxes[bm->current_box].ibox[adbox];
+						checkedBox[chkbox] = 0;
+					}
+					for (adbox = 0; adbox < bm->boxes[bm->current_box].nconn; adbox++) {
+						chkbox = bm->boxes[bm->current_box].ibox[adbox];
+						if (!checkedBox[chkbox]) {
+							bm->FCtsCarryOver[chkbox][tscocatch_id][guildcase] = 0;
+							bm->FCtsCarryOver[chkbox][tscodiscard_id][guildcase] -= step3 * bm->cell_vol * bm->FCtsCarryOver[chkbox][tscodiscard_id][guildcase]
+									/ (disCarryOver + small_num);
+							if (bm->FCtsCarryOver[chkbox][tscocatch_id][guildcase] < 0)
+								bm->FCtsCarryOver[chkbox][tscocatch_id][guildcase] = 0;
+							if (bm->FCtsCarryOver[chkbox][tscodiscard_id][guildcase] < 0)
+								bm->FCtsCarryOver[chkbox][tscodiscard_id][guildcase] = 0;
+							checkedBox[chkbox] = 1;
+						}
+					}
+				}
+			}
+		}
+	}
+	return loadDetFC;
+}
+
+

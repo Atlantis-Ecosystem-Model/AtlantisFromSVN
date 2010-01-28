@@ -1,5 +1,5 @@
 /*
- *   atmanage.h is a header file for managemment routines in south east ecological models
+ *   atmanage.h is a header file for harvest routines in south east ecological models
  *   Author: Beth Fulton
  *   CSIRO Marine Laboratories,  2004
  *
@@ -35,7 +35,6 @@
  *
  */
 
-
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atTracer.h>
@@ -43,67 +42,69 @@
 #include <atHarvestLib.h>
 #include <atecologylib.h>
 #include <atManageLib.h>
+#include "atImposedCatch.h"
 
 /***********************************************************************************
-Modelling variables for control of processes within the model
-*/
+ Modelling variables for control of processes within the model
+ */
 
-extern int /***catchind,*/ **BoxKeyMap, *MPAKeyMap;
+extern int /***catchind,*/**BoxKeyMap, *MPAKeyMap;
 
-extern FPTYPE ***p_fishi, ***Effort_vdistrib, ****p_fish_origi, ***MPAchange, **FC_hdistrib, **effort_scale,
-	***Effort_hdistrib;
+extern FPTYPE ***p_fishi, ***Effort_vdistrib, ****p_fish_origi, ***MPAchange, **FC_hdistrib, **effort_scale, ***Effort_hdistrib;
 
-extern double ****RegCatch;	// From economics library
+extern double ****RegCatch; // From economics library
 
 extern FPTYPE H2Otemp, tot_model_area;
-extern  FPTYPE   wcLayerThick, smLayerThick;
+extern FPTYPE wcLayerThick, smLayerThick;
 
 /*************************************************************************************
-Model  Parameters
-*/
+ Model  Parameters
+ */
 /* From biological library */
 extern FPTYPE k_wetdry, X_CN;
 
 /* From atmanage.h */
 extern int tsCatchwarned, tsDiscardwarned, first_data_done;
-extern FPTYPE  k_proprecfish, KDEP_fishery;
+extern FPTYPE k_proprecfish, KDEP_fishery;
 
-extern int
-	Tot_Effort_FC1_i,
-	Tot_Effort_FC2_i,
-	Tot_Effort_FC3_i,
-	Tot_Effort_FC4_i,
-	Tot_Effort_FC5_i,
-	Tot_Effort_FC6_i,
-	Tot_Effort_FC7_i,
-	Tot_Effort_FC8_i,
-	Tot_Effort_FC9_i,
-	Tot_Effort_FC10_i,
-	Tot_Effort_FC11_i,
-	Tot_Effort_FC12_i,
-	Tot_Effort_FC13_i,
-	Tot_Effort_FC14_i,
-	Tot_Effort_FC15_i,
-	Tot_Effort_FC16_i,
-	Tot_Effort_FC17_i,
-	Tot_Effort_FC18_i,
-	Tot_Effort_FC19_i,
-	Tot_Effort_FC20_i,
-	Tot_Effort_FC21_i,
-	Tot_Effort_FC22_i,
-	Tot_Effort_FC23_i,
-	Tot_Effort_FC24_i,
-	Tot_Effort_FC25_i,
-	Tot_Effort_FC26_i,
-	Tot_Effort_FC27_i,
-	Tot_Effort_FC28_i,
-	Tot_Effort_FC29_i,
-	Tot_Effort_FC30_i,
-	Tot_Effort_FC31_i,
-	Tot_Effort_FC32_i,
-	Tot_Effort_Recfish_i;
+/* Arrays */
+extern FPTYPE **k_cover;
+extern FPTYPE k_pattern;
+extern FPTYPE k_patches;
+extern FPTYPE k_mismatch;
+
+extern FPTYPE ***selectivity;
+extern FPTYPE ***FFCDR;
+extern FPTYPE ***SELchange;
+extern FPTYPE ***Pchange;
+extern FPTYPE ****Qchange;
+extern FPTYPE ***SWEPTchange;
+extern FPTYPE ****mFCchange;
+
+extern FPTYPE ****DISCRDchange;
+extern FPTYPE **CatchSum;
+extern int *checkedBox;
+
+extern int **FisherySpeciesCatchFlags; /* Array to hold a flag for each fishery/species combinations to indicate which species are fished by which fisheries */
+extern FPTYPE **TotCumCatch; /**< Total cumulative catch over the entire region (or stock) */
 
 
-void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp);
-void allocateHarvestStruct(MSEBoxModel *bm);
-void freeHarvestStruct(MSEBoxModel *bm);
+/* Harvest Performance measure variables */
+extern char **harvestindxNAME; /**< name of fisheries performance measures */
+extern FPTYPE **harvestindx; /**< fisheries performance measures */
+
+FPTYPE Get_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, FPTYPE li, int sel_curve, FPTYPE addlsm, FPTYPE addsigma);
+
+
+FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int flagimposecatch, int boxkey_id, FPTYPE Biom, FPTYPE li,
+		FPTYPE vert_scale, FPTYPE loadFC, FPTYPE *SPtoFC, FPTYPE *quota, FPTYPE mpa_losses, FILE *llogfp);
+
+int Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug, int flagimposecatch, int depend_dis, int boxkey_id, FPTYPE Biom, FPTYPE li,
+		FPTYPE vert_scale, FPTYPE *gear_change_scale, FPTYPE *loadFC, FPTYPE *SPtoFC, FPTYPE *mpa_losses, FILE *llogfp);
+FPTYPE Get_Fishery_Change_Scale(MSEBoxModel *bm, int nf, int paramID, int numChangeParamID, FPTYPE ***changeArray);
+
+/**
+ * Performance measure functions
+ */
+void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp);
+void Set_Harvest_Index_Names(MSEBoxModel *bm);

@@ -65,7 +65,7 @@ fishtsnn.data  filename
  *	@input fishts:		Returned pointer to fisheries time series list
  *  @input nts:		Returned number of fisheries time series
  */
-void readFisheriesTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeries **ts, int *nts, int *typets)
+void Harvest_Read_Time_Series(char *name, char *tsname, char *t_units, FisheryTimeSeries **ts, int *nts, int *typets)
 {
     FILE *fp;
 	char keyn[BMSLEN];
@@ -142,7 +142,7 @@ void readFisheriesTimeSeries(char *name, char *tsname, char *t_units, FisheryTim
 /**************************************************************************//**
  *	Free Fishery TS
  *****************************************************************************/
-void tsFisheryTSFree(FisheryTimeSeries *fts, int nnts)
+void Harvest_Free_Time_Series(FisheryTimeSeries *fts, int nnts)
 {
 	int i = 0;
 
@@ -165,7 +165,7 @@ void tsFisheryTSFree(FisheryTimeSeries *fts, int nnts)
  *	to that of more preferable age class under original distribution
  *	(to reflect changing size preferences).
 ******************************************************************************/
-void Recalc_TsDistrib(MSEBoxModel *bm, FPTYPE **sptotden, int sp, int decdis, FILE *llogfp)
+void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, FPTYPE **sptotden, int sp, int decdis, FILE *llogfp)
 {
 	int ij = 0, ncum = 0, do_debug = 0;
 	int fishery_id = 0;
