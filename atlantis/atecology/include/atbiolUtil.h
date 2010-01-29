@@ -50,8 +50,10 @@ int CarrionProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, in
 FPTYPE *getTracerArray(MSEBoxModel *bm, int processType);
 FPTYPE getAreaHab(MSEBoxModel *bm, int guild, int cohort);
 
-void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxdeep, int totaldeep,
-        int nz, FPTYPE tracerValue, FPTYPE divideValue, FPTYPE multValue);
+//void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYPE Biom, FPTYPE divideValue, FPTYPE multValue);
+void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYPE SN, FPTYPE RN, FPTYPE NUMS, FPTYPE propSediment, FPTYPE propWater);
+//void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxdeep, int totaldeep,
+//        int nz, FPTYPE Biom, FPTYPE divideValue, FPTYPE multValue);
 
 void preProcessFunction(MSEBoxModel *bm, int processType, int guild, int cohort);
 

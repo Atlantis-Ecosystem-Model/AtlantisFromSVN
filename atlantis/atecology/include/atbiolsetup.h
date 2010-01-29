@@ -146,6 +146,5 @@ char
 
 
 	*Box_degraded = "Box_degraded",
-
 	*regids = "regID"
 	;

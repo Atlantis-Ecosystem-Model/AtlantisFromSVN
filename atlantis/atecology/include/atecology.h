@@ -182,8 +182,7 @@ extern FPTYPE
 	lognorm_mu, lognorm_sigma, roc_wgt, ref_chl,
 	recover_span, recover_trigger, recover_subseq,
 	Kthresh1, Kthresh2, KHTD, KHTI, mStarve, Kthreshm,
-	KDEP_Pelfish, KDEP_Demfish, KDEP_fishery,
-	r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15,
+	KDEP_Pelfish, KDEP_Demfish, 	r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15,
 	FFDDR, FDR_DL, FDON_D, FDR_DC, EDR_BC,
 	R_0_T15, R_D_T15, X_RS, Q10, RelTol, Dmax, Enviro_turb, Flux_tol,
 	k_w, k_PN, k_DON, k_DL, k_IS, k_SED, K_TUR_DEP, K_addepth, K_conc, K_nit_T15, k_wetdry,
@@ -210,8 +209,7 @@ extern FPTYPE
 	KLP_fish, KLP_shark, KLP_bird, KLP_mammal, KLP_baleen, KLP_deepfish, KUP_mesopelag,
 	KUP_fish, KUP_shark, KUP_bird, KUP_mammal, KUP_baleen, KUP_deepfish, KUP_whale, KUP_otherfish,
 	mStarve, Kthreshm, mL_CEP_T15, mQ_CEP_T15, FDL_top, FDL_fish, mL_jCEP_T15, mQ_jCEP_T15,
-	KDEP_Pelfish, KDEP_Demfish, KDEP_fishery,
-	r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15,
+	KDEP_Pelfish, KDEP_Demfish, 	r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15,
 	FFDDR, FDR_DL, FDON_D, FDR_DC,
 	KST_fish, KST_shark, KST_bird, KST_mammal,
 	Ktmp_fish, Ktmp_shark, Ktmp_bird, Ktmp_mammal,
@@ -274,10 +272,9 @@ void  InitMortEst(MSEBoxModel *bm, FILE *llogfp);
 void  Load_PopRatio(MSEBoxModel *bm, FILE *llogfp);
 void  Read_PopRatio(MSEBoxModel *bm, char *filename, FILE *llogfp);
 void  setActiveFlag(MSEBoxModel *bm, FILE *llogfp);
-void  setBiologyIDMatches(MSEBoxModel *bm);
 void  setDiagnosticIndex(MSEBoxModel* pbm, FILE *llogfp);
 void  setEpibenIndex(MSEBoxModel *pbm, FILE *llogfp);
-void  setFisheriesStatIndex(MSEBoxModel* pbm, FILE *llogfp);
+//void  setFisheriesStatIndex(MSEBoxModel* pbm, FILE *llogfp);
 void  setTracerIndex(MSEBoxModel *pbm, FILE *llogfp);
 
 /*  For main biology code and daily migration code */
@@ -296,8 +293,11 @@ void  SedimentBox(MSEBoxModel *bm,  int maxdeep, int totaldeep, int nz, FPTYPE d
 void  WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE dtsz, FILE *llogfp);
 void  EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, FPTYPE dtsz, FILE *llogfp);
 
-void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxdeep, int totaldeep,
-        int nz, FPTYPE tracerValue, FPTYPE divideValue, FPTYPE multValue);
+//void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYPE Biom, FPTYPE divideValue, FPTYPE multValue);
+void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYPE SN, FPTYPE RN, FPTYPE NUMS, FPTYPE propSediment, FPTYPE propWater);
+
+//void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxdeep, int totaldeep,
+//        int nz, FPTYPE Biom, FPTYPE divideValue, FPTYPE multValue);
 void setFStat(MSEBoxModel *bm, FPTYPE *FstatPool, int fgIndex);
 FPTYPE getAreaHab(MSEBoxModel *bm, int guild, int cohot);
 

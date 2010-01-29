@@ -13,9 +13,10 @@
 /* Setup functions */
 void  	initBiology(MSEBoxModel *bm, FILE *llogfp);
 void 	allocateDiagArrays(MSEBoxModel *bm);
+void 	Ecology_Add_FStat_Tracer(MSEBoxModel *bm, int index, char *name, char *longName, char *units, int sumType, int dtype, int *tracerIndex, int flux, int tol, int bio);
 
 /* IO Functions */
-void 	readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID);
+
 void	OutputMortEst(MSEBoxModel *bm, FILE *llogfp);
 void	OutputMortPerPredEst(MSEBoxModel *bm, FILE *llogfp);
 
@@ -34,7 +35,7 @@ void    Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp);
 
 /* Warning and testing prototypes */
 void    TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcall, FILE *llogfp);
-void    Starve_Notice(MSEBoxModel *bm, FILE *llogfp);
+void    Ecology_Starve_Notice(MSEBoxModel *bm, FILE *llogfp);
 
 
 FPTYPE Spawn(int species, FPTYPE KSPA_SP, FPTYPE FSP_SP, FPTYPE SN, FPTYPE RN, FPTYPE FSPB_SP, FILE *llogfp);

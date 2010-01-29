@@ -47,7 +47,7 @@
 #ifndef ATECOLOGYMODULE_H_
 #define ATECOLOGYMODULE_H_
 
-#include <atlantisMem.h>
+//#include <atlantisMem.h>
 
 typedef struct
 {
