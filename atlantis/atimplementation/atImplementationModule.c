@@ -18,7 +18,7 @@
  */
 void allocateImplementationStruct(MSEBoxModel *bm){
 
-	bm->atHarvestModule = (atHarvestStructure *)malloc(sizeof(atHarvestStructure));
+	bm->atImplementationModule = (atImplementationStructure *)malloc(sizeof(atImplementationStructure));
 }
 
 /**
