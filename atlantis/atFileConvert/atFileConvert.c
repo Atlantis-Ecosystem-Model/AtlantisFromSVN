@@ -25,9 +25,10 @@
 #include <malloc.h>
 #include <sjwlib.h>
 #include <netcdf.h>
-#include <hash.h>
-#include <regex.h>
+#include "ateconomic.h"
 #include "atFileConvert.h"
+
+
 
 char atConvertTag[] = "ATLANTIS_CONVERT_V1";
 static regmatch_t pmatch[32];

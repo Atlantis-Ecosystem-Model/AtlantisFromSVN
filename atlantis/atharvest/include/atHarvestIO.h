@@ -3,7 +3,7 @@
  * \brief Definitions of the IO functions for the Harvest output files.
  * \ingroup atHarvestLib
  *
- *  \@ author: Bec Gorton 20-01-201-
+ *  \author: Bec Gorton 20-01-201-
  */
 
 #ifndef ATHARVESTIO_H_

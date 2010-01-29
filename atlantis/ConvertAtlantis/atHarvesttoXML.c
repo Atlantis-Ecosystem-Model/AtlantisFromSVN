@@ -300,7 +300,8 @@ void IncidentalMortalityXML(MSEBoxModel *bm, xmlNodePtr parent, char *str, char 
 
 	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
 		if(FunctGroupArray[guild].isImpacted == TRUE){
-			setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, newValueStr);
+			//setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, newValueStr);
+			setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "0.0");
 		}
 	}
 }
@@ -561,8 +562,8 @@ xmlNodePtr createHarvestParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 					/* Set the group attribute - if the node does not already exist it will be created */
 					setAtlantisXMLNodeValue(ATLANTIS_FISHERY_ATTRIBUTE, newNode, FisheryArray[index].fisheryCode, valuestr);
 				}else{
-					printf("varStr = %s\n", varStr);
-					printf("bm->fisheryParamNAME[paramID] = %s\n", bm->fisheryParamNAME[paramID]);
+//					printf("varStr = %s\n", varStr);
+//					printf("bm->fisheryParamNAME[paramID] = %s\n", bm->fisheryParamNAME[paramID]);
 					quit("Fishery string not recognised %s\n", fisheryStr);
 				}
 			}
@@ -879,7 +880,7 @@ void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnod
 	xmlNodePtr groupingNode, node, lookupNode;
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Flags", "Fishing Flags", "", "");
 
-	node = createHarvestParamXML(bm, fp, groupingNode, fisheriesflagactive_id, "FisheryActive", "^flag.*day$", "Period of activity for fisheries.  Active: 2 = no preference, 1 = day, 0 = night", "", LOOKUP, "2");
+	node = createHarvestParamXML(bm, fp, groupingNode, fisheriesflagactive_id, "Set_Fishery_Active", "^flag.*day$", "Period of activity for fisheries.  Active: 2 = no preference, 1 = day, 0 = night", "", LOOKUP, "2");
 	lookupNode = createAtlantisLookupXMLNode(node);
 	createAtlantisLookupValueXML(lookupNode, "0", "Night");
 	createAtlantisLookupValueXML(lookupNode, "1", "Day");

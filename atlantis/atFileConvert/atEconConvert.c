@@ -22,8 +22,6 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include "ateconomic.h"
-#include <hash.h>
-#include <regex.h>
 #include "atFileConvert.h"
 
 int econConvertParamIndex  = 0;

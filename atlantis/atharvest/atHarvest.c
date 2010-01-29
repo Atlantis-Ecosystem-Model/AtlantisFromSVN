@@ -1,6 +1,6 @@
 /**
 
- \file	atharvest.c
+ \file	atHarvest.c
  \ingroup atHarvestLib
  \brief The main harvest functions.
  \author Beth Fulton 8/8/2004

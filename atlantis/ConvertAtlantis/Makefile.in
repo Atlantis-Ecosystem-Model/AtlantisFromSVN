@@ -137,7 +137,6 @@ PACKAGE_BUGREPORT = @PACKAGE_BUGREPORT@
 PACKAGE_NAME = @PACKAGE_NAME@
 PACKAGE_STRING = @PACKAGE_STRING@
 PACKAGE_TARNAME = @PACKAGE_TARNAME@
-PACKAGE_URL = @PACKAGE_URL@
 PACKAGE_VERSION = @PACKAGE_VERSION@
 PATH_SEPARATOR = @PATH_SEPARATOR@
 RANLIB = @RANLIB@
@@ -203,6 +202,7 @@ DBG = -g
 DEFINES = -D PROJ4 -D SMALL_LOG_FILE_SIZE
 WARN = -Wall -Wextra -Wno-pointer-arith -Wstrict-prototypes \
 	-Wno-unused-parameter -Werror
+#WARN += -fprofile-arcs -ftest-coverage
 AM_CFLAGS = $(DEFINES) $(INCLUDE) $(DBG) $(OPT) $(EF) $(PG) $(WARN)
 lib_LIBRARIES = libatConvertAtlantis.a
 libatConvertAtlantis_adir = $(includedir)/ConvertAtlantis

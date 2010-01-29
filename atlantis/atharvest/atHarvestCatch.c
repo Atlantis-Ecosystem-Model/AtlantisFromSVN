@@ -197,7 +197,7 @@ FPTYPE Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int nf, FPTYPE B
  *
  *
  * 	The dynamic catch amount is based on the total effort in the current box (bm->Effort) and the vertical distribution of the effort in the water column (Effort_vdistrib).
- *	These two values are calculated in the management module in Total_effort().
+ *	These two values are calculated in the management module in Manage_Calculate_Total_Effort().
  *
  *
  *

@@ -62,7 +62,6 @@
 #include "colourtable.h"
 #include "mapproj.h"
 #include "datafile.h"
-#include "timeseries.h"
 #include "pointsourcesink.h"
 #include "ptrack.h"
 #include "xytoij.h"

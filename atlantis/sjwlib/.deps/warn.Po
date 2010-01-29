@@ -11,7 +11,7 @@ warn.o: warn.c \
   ../sjwlib/include/sjwalloc.h ../sjwlib/include/txt_param.h \
   ../sjwlib/include/polyline.h ../sjwlib/include/colourtable.h \
   ../sjwlib/include/mapproj.h ../sjwlib/include/datafile.h \
-  ../sjwlib/include/timeseries.h ../sjwlib/include/pointsourcesink.h \
+  ../sjwlib/include/pointsourcesink.h ../sjwlib/include/timeseries.h \
   ../sjwlib/include/ptrack.h ../sjwlib/include/xytoij.h \
   ../sjwlib/include/gridlib.h
 
@@ -61,9 +61,9 @@ warn.o: warn.c \
 
 ../sjwlib/include/datafile.h:
 
-../sjwlib/include/timeseries.h:
-
 ../sjwlib/include/pointsourcesink.h:
+
+../sjwlib/include/timeseries.h:
 
 ../sjwlib/include/ptrack.h:
 

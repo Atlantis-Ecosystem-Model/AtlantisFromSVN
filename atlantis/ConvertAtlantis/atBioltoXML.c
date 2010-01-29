@@ -1026,7 +1026,6 @@ void InvertebrateClearanceRateXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, ch
 	if (strstr(strPtr, "_T15") != NULL)
 		strPtr[strlen(strPtr) - 4] = '\0';
 
-	printf("speciesStr  = %s\n", strPtr);
 	if (strstr(speciesStr, "j") != NULL) {
 		strPtr++;
 		cohort = juv_id;

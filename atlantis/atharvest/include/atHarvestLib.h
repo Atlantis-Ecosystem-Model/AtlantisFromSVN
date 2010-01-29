@@ -1,9 +1,8 @@
 /**
  * \defgroup atHarvestLib atHarvestLib
- *
- *   \file atHarvestLib.h
- *   \brief The public header file for the harvest library. This includes definitions for
- *   all functions that are called from outside the harvest library.
+ *  \brief The atHarvest library in the Atlantis code.
+ *  This library handles the calculations of catch and discard values based on either values in input files or, in the case of a full
+ *  fleet dynamic model, based on effort calculated by the management module.
  *
  *
  *
@@ -13,6 +12,7 @@
  *   Author: Bec Gorton
  *   CSIRO Marine Laboratories,  2009
  *
+ *	\file atHarvestLib.h
  *   Revisions:
  *
  *		28-10-2009 Bec Gorton

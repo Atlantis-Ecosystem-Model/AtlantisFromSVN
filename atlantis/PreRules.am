@@ -20,5 +20,6 @@ WARN += -Wno-pointer-arith
 WARN += -Wstrict-prototypes
 WARN += -Wno-unused-parameter
 WARN += -Werror
+#WARN += -fprofile-arcs -ftest-coverage
 
 AM_CFLAGS = $(DEFINES) $(INCLUDE) $(DBG) $(OPT) $(EF) $(PG) $(WARN)

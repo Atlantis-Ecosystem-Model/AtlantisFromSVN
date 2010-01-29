@@ -13,6 +13,12 @@
  *
  *
  */
+#include <regex.h>
+#include <hash.h>
+#include <regExUtil.h>
+#include <atXMLUtil.h>
+#include <atHashUtil.h>
+
 #define elementsof(x)	(sizeof(x)/sizeof(x[0]))
 
 /* File conversion functions */

@@ -70,11 +70,11 @@ AR = ar
 ARFLAGS = cru
 libatharvest_a_AR = $(AR) $(ARFLAGS)
 libatharvest_a_LIBADD =
-am_libatharvest_a_OBJECTS = atAnnualHarvest.$(OBJEXT) \
+am_libatharvest_a_OBJECTS = atHarvestAnnual.$(OBJEXT) \
 	atHarvest.$(OBJEXT) atHarvestIndex.$(OBJEXT) \
 	atHarvestIO.$(OBJEXT) atHarvestTS.$(OBJEXT) \
 	atHarvestSetup.$(OBJEXT) atHarvestParamIO.$(OBJEXT) \
-	atDiscards.$(OBJEXT) atHarvestIO.$(OBJEXT) \
+	atHarvestDiscards.$(OBJEXT) atHarvestIO.$(OBJEXT) \
 	atHarvestCatch.$(OBJEXT) atHarvestImposedCatch.$(OBJEXT)
 libatharvest_a_OBJECTS = $(am_libatharvest_a_OBJECTS)
 DEFAULT_INCLUDES = -I.@am__isrc@ -I$(top_builddir)
@@ -208,8 +208,8 @@ WARN = -Wall -Wextra -Wno-pointer-arith -Wstrict-prototypes \
 AM_CFLAGS = $(DEFINES) $(INCLUDE) $(DBG) $(OPT) $(EF) $(PG) $(WARN)
 lib_LIBRARIES = libatharvest.a
 libatharvest_adir = $(includedir)/atharvest
-libatharvest_a_SOURCES = atAnnualHarvest.c atHarvest.c atHarvestIndex.c atHarvestIO.c atHarvestTS.c \
-	atHarvest.h atHarvestLib.h atHarvestSetup.c atHarvestParamIO.c atDiscards.c atHarvestDiscards.h \
+libatharvest_a_SOURCES = atHarvestAnnual.c atHarvest.c atHarvestIndex.c atHarvestIO.c atHarvestTS.c \
+	atHarvest.h atHarvestLib.h atHarvestSetup.c atHarvestParamIO.c atHarvestDiscards.c atHarvestDiscards.h \
 	atHarvestIO.c atHarvestIO.h atHarvestCatch.c atHarvestImposedCatch.c atImposedCatch.h
 
 all: all-am
@@ -289,10 +289,10 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atAnnualHarvest.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atDiscards.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvest.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvestAnnual.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvestCatch.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvestDiscards.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvestIO.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvestImposedCatch.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atHarvestIndex.Po@am__quote@

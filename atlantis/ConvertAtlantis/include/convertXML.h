@@ -14,6 +14,11 @@
 #include <libxml/parser.h>
 #include <libxml/xpath.h>
 
+#include <regex.h>
+#include <hash.h>
+#include <regExUtil.h>
+#include <atXMLUtil.h>
+
 int at_compileRegExpression(regex_t *regBuffer, char *str);
 
 void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);

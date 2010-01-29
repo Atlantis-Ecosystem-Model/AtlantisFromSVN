@@ -427,7 +427,7 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 
 					/* Get the next token. */
 					valuestr = strtok(NULL, seps);
-					printf("varStr = %s, valuestr = %s\n", varStr, valuestr);
+					//printf("varStr = %s, valuestr = %s\n", varStr, valuestr);
 					/* Set the group attribute - if the node does not already exist it will be created */
 					setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, valuestr);
 				}
