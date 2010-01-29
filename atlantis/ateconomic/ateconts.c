@@ -135,6 +135,6 @@ void readEconTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeri
 
 void freeEconTimeSeries(FisheryTimeSeries **ts)
 {
-	tsFisheryTSFree(*ts, 1);
+	Harvest_Free_Time_Series(*ts, 1);
 }
 

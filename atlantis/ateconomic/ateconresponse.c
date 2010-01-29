@@ -36,6 +36,7 @@
 #include <atlog.h>
 #include "ateconomic.h"
 
+
 /**************************************************************************//**
  *	\brief Boxmodel economics model - dynamics economics and response model (where make
  *	decisions on effort allocation in response to socio-economic drivers)
@@ -1050,6 +1051,7 @@ void  Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, sp = 0;
 	FPTYPE totallowedcatch = 0, quotabit = 0, prop_olease = 0, prop_tlease = 0;
+	FPTYPE totCumCatch;
 
 	if(verbose > 1)
 		printf("Calculating allowed catches\n");
@@ -1086,7 +1088,9 @@ void  Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp)
 						quotabit = totallowedcatch;
 
 						/* Accounting for catch already taken */
-						totallowedcatch -= bm->TotCumCatch[sp][nf];
+						//totallowedcatch -= bm->TotCumCatch[sp][nf];
+						totCumCatch = Harvest_Get_TotCumCatch(sp, nf);
+						totallowedcatch -= totCumCatch;
 					}
 					bm->SP_FISHERYprms[sp][nf][catch_allowed] = totallowedcatch;
 					if(bm->SP_FISHERYprms[sp][nf][catch_allowed] > bm->SP_FISHERYprms[sp][nf][trip_lim_id])
@@ -1098,7 +1102,7 @@ void  Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp)
 					//if((bm->debug == debug_econeffort) || (bm->debug == debug_econ)){
 					if(sp == FDB_id){
 						fprintf(llogfp, "Time: %e, fishery: %s, sp: %s, totallowedcatch: %e (orig: %e), TotCumCatch: %e, catch_allowed: %e, trip_lim: %e (tripcatch: %e)\n",
-							bm->dayt, bm->fisheryNAME[nf], bm->spNAME[sp], totallowedcatch, quotabit, bm->TotCumCatch[sp][nf], bm->SP_FISHERYprms[sp][nf][catch_allowed], bm->SP_FISHERYprms[sp][nf][trip_lim_id], bm->TripCatch[sp][nf]);
+							bm->dayt, bm->fisheryNAME[nf], bm->spNAME[sp], totallowedcatch, quotabit, totCumCatch, bm->SP_FISHERYprms[sp][nf][catch_allowed], bm->SP_FISHERYprms[sp][nf][trip_lim_id], bm->TripCatch[sp][nf]);
 					}
 				}
 			}

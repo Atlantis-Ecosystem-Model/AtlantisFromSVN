@@ -1450,7 +1450,8 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 							fprintf(llogfp,"Time: %e, reg: %d, %s regTACscale: %e, %s TAC: %e kg\n",
 								bm->dayt, regid, bm->spNAME[sp], regTAC_scale, bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id]);
 						}
-						TotCC += bm->TotCumCatch[sp][nf];
+						//TotCC += bm->TotCumCatch[sp][nf];
+						TotCC += Harvest_Get_TotCumCatch(sp, nf);
 					}
 					quota_left[sp][regid] = totTAC - tot_cumcatch[sp][regid];
 					if(quota_left[sp][regid] < 0)

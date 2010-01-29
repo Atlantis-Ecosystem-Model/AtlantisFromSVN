@@ -34,6 +34,7 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atlantisutil.h>
+#include "atHarvestLib.h"
 
 /***********************************************************************************
 Modelling variables for control of processes within the model

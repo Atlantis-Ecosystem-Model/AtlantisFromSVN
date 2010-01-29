@@ -18,6 +18,11 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <ateconomic.h>
+#include <regex.h>
+#include <hash.h>
+#include <regExUtil.h>
+#include <atXMLUtil.h>
+#include <atHashUtil.h>
 #include "ateconParamIO.h"
 
 int econArrayHashIndex;

@@ -63,6 +63,7 @@
 #include "ateconomicsetup.h"
 #include "atFileConvert.h"
 #include "ateconParamIO.h"
+#include "atHarvestLib.h"
 
 
 void economicPreLoadArrayAllocation(MSEBoxModel *bm);
@@ -159,7 +160,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 
 	printf("Initialise economics\n");
 
-	allocateEconomicStruct(bm);
+	//allocateEconomicStruct(bm);
 
 	if(!bm->flagecon_on){
 		/* Not using economics so skip it, set the arrays and leave */
@@ -314,7 +315,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 							loadDetFC = bm->SP_FISHERYprms[sp][i][FFCDR_id];
 							break;
 						case fixedage_discard: /* Fixed proportion per cohort discarded */
-							loadDetFC = bm->FFCDR[sp][i][chrt];
+							loadDetFC = Harvest_Get_Fixed_Cohort_Discard(sp, i, chrt, llogfp);
 							break;
 						case size_discard:	/* Size based */
 						case impose_discard: /* Read from time series */
@@ -1609,11 +1610,6 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
  *****************************************************************************/
 void freeEconomic(MSEBoxModel *bm)
 {
-	/* These are always allocated */
-
-	c_free2d(entryInputNames);
-	c_free2d(EconIndicatorInputNames);
-	c_free2d(econInputNames);
 
 	if(!bm->flagecon_on){
 		/* Not using economics so skip it */
@@ -1622,6 +1618,9 @@ void freeEconomic(MSEBoxModel *bm)
 	}
 
 	printf("Freeing economic specific arrays\n");
+	c_free2d(EconIndicatorInputNames);
+	c_free2d(entryInputNames);
+	c_free2d(econInputNames);
 
 	free1d(all_pi);
 	free1d(any2spare);

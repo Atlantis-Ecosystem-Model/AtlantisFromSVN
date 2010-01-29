@@ -139,7 +139,7 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 						}
 						FinalDV = 0;
 						quota = (bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
-						catch_count = bm->TotCumCatch[sp][nf];
+						catch_count = Harvest_Get_TotCumCatch(sp, nf); //bm->TotCumCatch[sp][nf];
 						if(bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (sp < bm->K_num_fished_sp))){
 							/* Include discards in the count if they are a species of concern and they aren't already counted (don't want to double dip) */
 							catch_count += FunctGroupArray[sp].speciesParams[sp_concern_id] * bm->TotCumDiscards[sp][nf];
@@ -264,7 +264,7 @@ void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp)
 					/** Rent - first find the temporal variation due to time of year
 					and then determine the final realised value (converting kg to mg) **/
 					TAC = (bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
-					TACdenom = TAC - bm->TotCumCatch[sp][nf];
+					TACdenom = TAC - Harvest_Get_TotCumCatch(sp, nf); //bm->TotCumCatch[sp][nf];
 					if(!TACdenom)
 						TACdenom = small_num;
 					temp_correct =  (TAC / TACdenom) * ((364.0 - bm->TofY) / 365.0);
