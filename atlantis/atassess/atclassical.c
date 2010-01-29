@@ -34,6 +34,8 @@
 					27-01-2009 Bec gorton
 					Moved the vertebrate clearance and growth values into the processProps structure.
 
+					29-01-2010 Bec Gorton
+					Changed the direct references to the bm->TotCumCatch array in the harvest lib to use the function Harvest_Get_TotCumCatch.
 *********************************************************************/
 
 #include <process.h>
@@ -42,6 +44,7 @@
 #include <math.h>
 #include <sjwlib.h>
 #include <atsample.h>
+#include "atHarvestLib.h"
 
 void Classical_Assessment(MSEBoxModel *bm, FILE *ofp)
 /* This routine calls the appropriate classical assessment method
@@ -1239,7 +1242,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 	currenteffort = 0;
 
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
-		currentcatch += bm->TotCumCatch[sp][nf];
+		currentcatch += Harvest_Get_TotCumCatch(sp, nf); //bm->TotCumCatch[sp][nf];
 		for(ij=0; ij<bm->nbox; ij++){
 			currenteffort += bm->CumEffort[nf][ij];
 		}
@@ -1790,7 +1793,8 @@ void Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp)
 	currentcatch = 0;
 	currenteffort = 0;
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
-		currentcatch += bm->TotCumCatch[sp][nf];
+		//currentcatch += bm->TotCumCatch[sp][nf];
+		currentcatch += Harvest_Get_TotCumCatch(sp, nf);
 		for(ij=0; ij<bm->nbox; ij++){
 			currenteffort += bm->CumEffort[nf][ij];
 		}
