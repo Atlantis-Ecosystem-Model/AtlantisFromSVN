@@ -2239,8 +2239,6 @@ void Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 									/* Update stored vertdistrib value - so can condition catch timeseries if need be */
 									if(FunctGroupArray[sp].isImpacted == TRUE)
 										bm->boxes[ij].vert_vdistrib[sp][cohort][k] = tempdistrib[k][0];
-									//if(spcat < bm->K_num_impacted_sp)
-										//bm->boxes[ij].vert_vdistrib[spcat][cohort][k] = tempdistrib[k][0];
 
 									/* Redistribute accordingly */
 									bm->boxes[ij].tr[k][pid] = amt * tempdistrib[k][0] / (bm->boxes[ij].dz[k] * bm->boxes[ij].area + small_num);
