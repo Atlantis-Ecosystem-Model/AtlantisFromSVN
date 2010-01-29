@@ -31,6 +31,9 @@
  *	As the mindepth_id and maxdepth_id values are now used by all functional groups - these are no longer multipled by -1 when they are
  *	read in. This mean't the EpibenthicInvertProcess code had to be changed to multiple the min and max depths by -1 when they are
  *	compared to the depth of the current layer.
+ *
+ *	29-01-2010 Bec Gorton
+ *	Updated code to correctly calculate the mortality values.
  */
 
 /*  Open library routines */
@@ -72,6 +75,8 @@ void updateDetritus(MSEBoxModel *bm, int processType, int guild,  int processGui
 
 	case WC:
 		FunctGroupArray[bm->atEcologyModule->pelagicBactIndex].processProps[0].preyEaten[wc_id] += GRAZEinfo[bm->atEcologyModule->pelagicBactIndex][wc_id];
+		bm->calcMnumPerPred[bm->atEcologyModule->pelagicBactIndex][guild][current_id] += GRAZEinfo[bm->atEcologyModule->pelagicBactIndex][wc_id];
+
 		bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[bm->atEcologyModule->RefDetIndex][wc_id];
 		bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[bm->atEcologyModule->LabDetIndex][wc_id];
 		bm->DetritusProd[wc_id][DRdet_id] += FunctGroupArray[guild].processProps[cohort].prodnDR;
@@ -98,6 +103,7 @@ void updateDetritus(MSEBoxModel *bm, int processType, int guild,  int processGui
 	case SED:
 
 		FunctGroupArray[bm->atEcologyModule->sedBactIndex].processProps[0].preyEaten[sed_id] += GRAZEinfo[bm->atEcologyModule->sedBactIndex][sed_id];
+		bm->calcMnumPerPred[bm->atEcologyModule->sedBactIndex][guild][current_id] += GRAZEinfo[bm->atEcologyModule->sedBactIndex][sed_id];
 		bm->DetritusLost[sed_id][DRdet_id] += GRAZEinfo[bm->atEcologyModule->RefDetIndex][sed_id];
 		bm->DetritusLost[sed_id][DLdet_id] += GRAZEinfo[bm->atEcologyModule->LabDetIndex][sed_id];
 		bm->DetritusProd[sed_id][DLdet_id] += FunctGroupArray[guild].processProps[cohort].prodnDL;// + FunctGroupArray[guild].processProps[cohort].lysis;
@@ -119,6 +125,9 @@ void updateDetritus(MSEBoxModel *bm, int processType, int guild,  int processGui
 
 		FunctGroupArray[bm->atEcologyModule->pelagicBactIndex].processProps[0].preyEaten[wc_id] += GRAZEinfo[bm->atEcologyModule->pelagicBactIndex][wc_id];
 		FunctGroupArray[bm->atEcologyModule->sedBactIndex].processProps[0].preyEaten[sed_id] +=  GRAZEinfo[bm->atEcologyModule->sedBactIndex][sed_id];
+
+		bm->calcMnumPerPred[bm->atEcologyModule->pelagicBactIndex][guild][current_id] += GRAZEinfo[bm->atEcologyModule->pelagicBactIndex][wc_id];
+		bm->calcMnumPerPred[bm->atEcologyModule->sedBactIndex][guild][current_id] += GRAZEinfo[bm->atEcologyModule->sedBactIndex][sed_id];
 
 		bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[bm->atEcologyModule->RefDetIndex][wc_id];
 		bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[bm->atEcologyModule->LabDetIndex][wc_id];
@@ -706,6 +715,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 				for(hab = wc_id; hab <= epi_id; hab++){
 					/* Update the amount of the prey eaten so that groups biomass will reflect how much of it has been eaten */
 					FunctGroupArray[sp].processProps[0].preyEaten[hab] += GRAZEinfo[sp][hab];
+					bm->calcMnumPerPred[sp][guild][current_id] += GRAZEinfo[sp][hab];
 
 					/* If this is done the grazeLive values will have been calculated twice  - the grazelive values are added in eat?*/
 					if(addGrazeInfo == TRUE){
@@ -1410,6 +1420,9 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 						FunctGroupArray[sp].invert_type != SM_PHY){
 						FunctGroupArray[sp].processProps[0].preyEaten[hab] += GRAZEinfo[sp][hab];
 						FunctGroupArray[sp].processProps[0].preyEatenGlobal[epi_id][hab] += GRAZEinfo[sp][hab];
+
+						bm->calcMnumPerPred[sp][guild][current_id] += GRAZEinfo[sp][hab];
+
 				  }
 				}
 			}
