@@ -18,8 +18,8 @@ atImplementationSetup.o: atImplementationSetup.c /usr/include/stdio.h \
   ../atlantisUtil/include/atlantisMem.h ../sjwlib/include/sjwalloc.h \
   ../sjwlib/include/txt_param.h ../sjwlib/include/polyline.h \
   ../sjwlib/include/colourtable.h ../sjwlib/include/mapproj.h \
-  ../sjwlib/include/datafile.h ../sjwlib/include/timeseries.h \
-  ../sjwlib/include/pointsourcesink.h ../sjwlib/include/ptrack.h \
+  ../sjwlib/include/datafile.h ../sjwlib/include/pointsourcesink.h \
+  ../sjwlib/include/timeseries.h ../sjwlib/include/ptrack.h \
   ../sjwlib/include/xytoij.h ../sjwlib/include/gridlib.h \
   ../atecology/include/attime.h ../atecology/include/atlog.h \
   ../atimplementation/include/atImplementation.h \
@@ -28,11 +28,13 @@ atImplementationSetup.o: atImplementationSetup.c /usr/include/stdio.h \
   ../atphysics/include/atPhysicsModule.h \
   ../atmanage/include/atManageModule.h \
   ../atimplementation/include/atImplementationModule.h \
-  ../atharvest/include/atHarvestModule.h \
   ../atecology/include/atecologyModule.h \
   ../ateconomic/include/atEconomicModule.h \
   ../atCLAMLink/include/atCLAMModule.h ../atlantisUtil/include/atTracer.h \
   ../atlantisUtil/include/atlantisutil.h \
+  ../atlantisUtil/include/atFisheryStructure.h \
+  ../atmanage/include/atManageLib.h \
+  ../ConvertAtlantis/include/convertXML.h \
   /usr/include/libxml2/libxml/xmlmemory.h \
   /usr/include/libxml2/libxml/xmlversion.h \
   /usr/include/libxml2/libxml/xmlexports.h \
@@ -52,10 +54,7 @@ atImplementationSetup.o: atImplementationSetup.c /usr/include/stdio.h \
   /usr/include/libxml2/libxml/xlink.h /usr/include/libxml2/libxml/SAX2.h \
   /usr/include/libxml2/libxml/xpath.h /usr/include/regex.h \
   ../atlantisUtil/include/hash.h ../atlantisUtil/include/regExUtil.h \
-  ../atlantisUtil/include/atXMLUtil.h \
-  ../atlantisUtil/include/atFisheryStructure.h \
-  ../atmanage/include/atManageLib.h \
-  ../ConvertAtlantis/include/convertXML.h
+  ../atlantisUtil/include/atXMLUtil.h
 
 /usr/include/stdio.h:
 
@@ -139,9 +138,9 @@ atImplementationSetup.o: atImplementationSetup.c /usr/include/stdio.h \
 
 ../sjwlib/include/datafile.h:
 
-../sjwlib/include/timeseries.h:
-
 ../sjwlib/include/pointsourcesink.h:
+
+../sjwlib/include/timeseries.h:
 
 ../sjwlib/include/ptrack.h:
 
@@ -167,8 +166,6 @@ atImplementationSetup.o: atImplementationSetup.c /usr/include/stdio.h \
 
 ../atimplementation/include/atImplementationModule.h:
 
-../atharvest/include/atHarvestModule.h:
-
 ../atecology/include/atecologyModule.h:
 
 ../ateconomic/include/atEconomicModule.h:
@@ -178,6 +175,12 @@ atImplementationSetup.o: atImplementationSetup.c /usr/include/stdio.h \
 ../atlantisUtil/include/atTracer.h:
 
 ../atlantisUtil/include/atlantisutil.h:
+
+../atlantisUtil/include/atFisheryStructure.h:
+
+../atmanage/include/atManageLib.h:
+
+../ConvertAtlantis/include/convertXML.h:
 
 /usr/include/libxml2/libxml/xmlmemory.h:
 
@@ -232,9 +235,3 @@ atImplementationSetup.o: atImplementationSetup.c /usr/include/stdio.h \
 ../atlantisUtil/include/regExUtil.h:
 
 ../atlantisUtil/include/atXMLUtil.h:
-
-../atlantisUtil/include/atFisheryStructure.h:
-
-../atmanage/include/atManageLib.h:
-
-../ConvertAtlantis/include/convertXML.h:
