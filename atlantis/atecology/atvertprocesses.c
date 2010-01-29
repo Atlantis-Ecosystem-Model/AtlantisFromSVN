@@ -1135,6 +1135,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTYPE 
 	else
 		preyfish = 0.0;
 
+	/* Work out how much catch this group will steal */
 	if (catcheater && bm->flag_fisheries_on)
 		Avail_Catch(bm, guildcase, chrt, SN, &preycatch, spSPinfo, llogfp);
 	else
@@ -1348,7 +1349,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 	CHLa = bm->atEcologyModule->localTracer[Chl_a_i];
 
-	if (bm->debug && ((FunctGroupArray[bm->which_check].isVertebrate == TRUE) && ((bm->debug == debug_general)
+	if (bm->debug && bm->which_check < bm->K_num_tot_sp && ((FunctGroupArray[bm->which_check].isVertebrate == TRUE) && ((bm->debug == debug_general)
 			|| ((bm->debug == debug_age) && (bm->TofY	>= Age_Now[bm->which_check] - 1) && (bm->TofY <= Age_Now[bm->which_check] + 1))
 			|| (bm->debug == debug_spawn)
 			|| (bm->debug == debug_recruit))
@@ -2156,6 +2157,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 							if (cohort < num_cohorts) {
 								bm->tempVERTpopratio[stock_id][species][cohort + 1][0] += dennow;
 							}
+
 						}
 
 						/* Store numbers and sizes to carry over in aging updating of stocks */
@@ -2360,7 +2362,6 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 					} else {
 						bm->tempVERTpopratio[stock_id][species][cohort][0] += coming_SPden;
-
 					}
 					/* Add any recruits due to arrival in migration array */
 					if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
