@@ -65,7 +65,7 @@ int Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug
 	/**/
 	if (do_debug) {
 		fprintf(llogfp, "Calculate Catch %s:%d, Biom = %.20e, stage = %d, fishery = %s, flagimposecatch = %d, depend_dis = %d\n",
-				FunctGroupArray[sp].groupCode, chrt, Biom, stage, bm->fisheryNAME[nf], flagimposecatch, depend_dis);
+				FunctGroupArray[sp].groupCode, chrt, Biom, stage, FisheryArray[nf].fisheryCode, flagimposecatch, depend_dis);
 	}
 	/**/
 
@@ -89,7 +89,7 @@ int Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug
 
 		if (do_debug) {
 			fprintf(llogfp, "Calculate Catch - Time: %e, %s-%d (%d) box%d-%d %s flagimposecatch: %d, boxkey_id: %d\n", bm->dayt, bm->spNAME[sp], chrt,
-					tscatchid[sp], bm->current_box, bm->current_layer, bm->fisheryNAME[nf], flagimposecatch, boxkey_id);
+					tscatchid[sp], bm->current_box, bm->current_layer, FisheryArray[nf].fisheryCode, flagimposecatch, boxkey_id);
 		}
 		*loadFC = Get_Imposed_Catch(bm, sp, chrt, stage, nf, do_debug, vert_scale, Biom, boxkey_id, mpa_losses, llogfp);
 
@@ -222,7 +222,7 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 	/**/
 	if (do_debug && bm->newweek) {
 		fprintf(llogfp, "guildcase: %s, nf: %s, Effort[%d][%s]: %e, FCpressure: %e, vertdistrib: %e, current_layer: %d\n", bm->spNAME[guildcase],
-				bm->fisheryNAME[nf], bm->current_box, bm->fisheryNAME[nf], bm->Effort[bm->current_box][nf], FCpressure, vertdistrib, bm->current_layer);
+				FisheryArray[nf].fisheryCode, bm->current_box, FisheryArray[nf].fisheryCode, bm->Effort[bm->current_box][nf], FCpressure, vertdistrib, bm->current_layer);
 	}
 	/**/
 
@@ -242,7 +242,7 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 	/**/
 	if (do_debug && bm->newweek) {
 		fprintf(llogfp, "Fishing after selectivity - guildcase: %s-%d, box%d FCpressure: %e, sel: %e, sel_curve: %d, sel[%s][%d]: %e\n", bm->spNAME[guildcase],
-				chrt, bm->current_box, FCpressure, sel, sel_curve, bm->fisheryNAME[nf], selcurve_id, bm->FISHERYprms[nf][selcurve_id]);
+				chrt, bm->current_box, FCpressure, sel, sel_curve, FisheryArray[nf].fisheryCode, selcurve_id, bm->FISHERYprms[nf][selcurve_id]);
 	}
 	/**/
 
@@ -259,7 +259,7 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 	/**
 	 if(guildcase == FDD_id){
 	 fprintf(llogfp,"time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, q: %e, q_id: %e, q_scale: %e)\n",
-	 bm->dayt, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], bm->current_box, bm->current_layer, q, bm->SP_FISHERYprms[sp][nf][q_id], q_scale);
+	 bm->dayt, bm->spNAME[sp], chrt, FisheryArray[nf].fisheryCode, bm->current_box, bm->current_layer, q, bm->SP_FISHERYprms[sp][nf][q_id], q_scale);
 	 }
 	 **/
 
@@ -292,7 +292,7 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 	//		/**/
 	//		if(do_debug && bm->newweek){
 	//			fprintf(llogfp,"Availability - Area scaler - %s by %s in %d FCpressure: %e, areaScaler: %e\n",
-	//				bm->spNAME[guildcase], bm->fisheryNAME[nf], bm->current_box, FCpressure, areaScaler);
+	//				bm->spNAME[guildcase], FisheryArray[nf].fisheryCode, bm->current_box, FCpressure, areaScaler);
 	//		}
 	//		/**/
 
@@ -311,7 +311,7 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 	/**/
 	if (do_debug && bm->newweek) {
 		fprintf(llogfp, "Fishing correct for swept area - guildcase: %s, by %s in box%d, FCpressure: %e, swept_area: %e\n", bm->spNAME[guildcase],
-				bm->fisheryNAME[nf], bm->current_box, FCpressure, swept_area);
+				FisheryArray[nf].fisheryCode, bm->current_box, FCpressure, swept_area);
 	}
 	/**/
 
@@ -454,7 +454,7 @@ FPTYPE Get_Positional_Availability(MSEBoxModel *bm, int sp, int nf, int do_debug
 	/**/
 	if (do_debug && bm->newweek) {
 		fprintf(llogfp, "Correct for positional avail - %s by %s in %d fishery_dempel: %d, access_thru_wc: %d, k_mismatch: %e, q_pos_scale: %e\n",
-				bm->spNAME[sp], bm->fisheryNAME[nf], bm->current_box, fishery_dempel, access_thru_wc, k_mismatch, q_pos_scale);
+				bm->spNAME[sp], FisheryArray[nf].fisheryCode, bm->current_box, fishery_dempel, access_thru_wc, k_mismatch, q_pos_scale);
 	}
 	/**/
 
@@ -499,7 +499,7 @@ FPTYPE Get_Habitat_Availability(MSEBoxModel *bm, int sp, int stage, int nf, FPTY
 	/**/
 	if (do_debug && bm->newweek) {
 		fprintf(llogfp, "Correct for habitat avail - %s by %s in %d flagsphabitat: %d, p_fished: %e, q = %e, areaScaler: %e\n", bm->spNAME[sp],
-				bm->fisheryNAME[nf], bm->current_box, flagsphabitat, p_fished, q, scaler);
+				FisheryArray[nf].fisheryCode, bm->current_box, flagsphabitat, p_fished, q, scaler);
 	}
 	/**/
 
@@ -645,7 +645,7 @@ FPTYPE Get_Fisheries_Escapment(MSEBoxModel *bm, int sp, int nf, FPTYPE li, int d
 
 	/**/
 	if (do_debug && bm->newweek) {
-		fprintf(llogfp, "guildcase: %s, by %s in box%d FCescape: %e, flagspescapement: %d\n", bm->spNAME[sp], bm->fisheryNAME[nf], bm->current_box, FCescape,
+		fprintf(llogfp, "guildcase: %s, by %s in box%d FCescape: %e, flagspescapement: %d\n", bm->spNAME[sp], FisheryArray[nf].fisheryCode, bm->current_box, FCescape,
 				flagspescapement);
 	}
 	/**/

@@ -101,7 +101,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 							if(fishnowpop < FC_thresh * startpop){
 								trigger_tripped = 1;
 								fprintf(llogfp,"Time: %e, species %s (targeted by fishery %s) is at critical population levels (%.2f)\n",
-									bm->dayt, bm->spNAME[sp], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
+									bm->dayt, bm->spNAME[sp], FisheryArray[fishery_id].fisheryCode, fishnowpop / startpop);
 
 								break;
 							} else if(fishnowpop < FC_high_thresh * startpop) {
@@ -110,7 +110,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 							} else {
 								if(verbose > 1 && bm->debug < debug_biology_process )
 									fprintf(llogfp,"Time: %e, species %s population (targeted by fishery %s) is larger than upper reference level (%.2f)\n",
-									 bm->dayt, bm->spNAME[sp], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
+									 bm->dayt, bm->spNAME[sp], FisheryArray[fishery_id].fisheryCode, fishnowpop / startpop);
 							}
 						} else {
 							/* Use assessment model output */
@@ -157,7 +157,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 				/*
 				if(fishery_id == midwcZL_id){
 					fprintf(llogfp,"%e %s bm->TAC_trigger[target_day_i]: %e (trigger_tripped: %d), step1: %e, FC_restrict: %e, EFF_scale: %e\n",
-						bm->dayt, bm->fisheryNAME[fishery_id], bm->TAC_trigger[fishery_id][target_day_id], trigger_tripped, step1, FC_restrict, EFF_scale);
+						bm->dayt, FisheryArray[fishery_id].fisheryCode, bm->TAC_trigger[fishery_id][target_day_id], trigger_tripped, step1, FC_restrict, EFF_scale);
 				}
 				*/
 			} else {
@@ -211,7 +211,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 								if(fishnowpop < FC_thresh * startpop){
 									end_trigger_tripped = 1;
 									fprintf(llogfp,"Time: %e, endangered species %s (impacted by fishery %s) is at critical population levels (%.2f)\n",
-										bm->dayt, bm->spNAME[sp], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
+										bm->dayt, bm->spNAME[sp], FisheryArray[fishery_id].fisheryCode, fishnowpop / startpop);
 									break;
 								} else if(fishnowpop < FC_high_thresh * startpop) {
 									high_end_trigger_tripped = 0;
@@ -219,7 +219,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 								} else {
 									if(verbose > 1)
 										fprintf(llogfp,"Time: %e, endangered species %s population (impacted by fishery %s) is larger than upper reference level (%.2f)\n",
-											bm->dayt, bm->spNAME[sp], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
+											bm->dayt, bm->spNAME[sp], FisheryArray[fishery_id].fisheryCode, fishnowpop / startpop);
 								}
 								pseudo_survey_trip = 1;
 							} else {
@@ -227,12 +227,12 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 								if(bm->TAC_trigger[fishery_id][triggered_scalar_id] < 1.0 && bm->TAC_trigger[fishery_id][endanger_is_trigger_id]){
 									end_trigger_tripped = 1;
 									fprintf(llogfp,"Time: %e, endangered species %s (impacted by fishery %s) is at critical population levels so fishery effort impacted (%.2f)\n",
-										bm->dayt, bm->spNAME[sp], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
+										bm->dayt, bm->spNAME[sp], FisheryArray[fishery_id].fisheryCode, fishnowpop / startpop);
 									break;
 								} else if(bm->TAC_trigger[fishery_id][triggered_scalar_id] > 1.0 && bm->TAC_trigger[fishery_id][endanger_is_trigger_id]){
 									if(verbose > 1)
 										fprintf(llogfp,"Time: %e, endangered species %s population (impacted by fishery %s) is not endangered any more (%.2f)\n",
-											bm->dayt, bm->spNAME[sp], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
+											bm->dayt, bm->spNAME[sp], FisheryArray[fishery_id].fisheryCode, fishnowpop / startpop);
 								} else {
 									high_end_trigger_tripped = 0;
 								}

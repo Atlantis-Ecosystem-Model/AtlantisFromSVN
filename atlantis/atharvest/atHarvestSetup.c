@@ -285,7 +285,7 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 					if (FisherySpeciesCatchFlags[fgIndex][nf] == TRUE) {
 
 						sprintf(name, "%s_Catch_FC%d", FunctGroupArray[fgIndex].groupCode, nf + 1);
-						sprintf(longName, "Total catch of %s by fishery %d (%s)", FunctGroupArray[fgIndex].groupCode, nf + 1, bm->fisheryNAME[nf]);
+						sprintf(longName, "Total catch of %s by fishery %d (%s)", FunctGroupArray[fgIndex].groupCode, nf + 1, FisheryArray[nf].fisheryCode);
 
 						Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 3, &FunctGroupArray[fgIndex].CaughtByFisheryTracers[nf], 0, 2, 0);
 					}
@@ -305,7 +305,7 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 					if (FisherySpeciesCatchFlags[fgIndex][nf] == TRUE) {
 
 						sprintf(name, "%s_Discard_FC%d", FunctGroupArray[fgIndex].groupCode, nf + 1);
-						sprintf(longName, "Total discards of %s by fishery %d (%s)", FunctGroupArray[fgIndex].groupCode, nf + 1, bm->fisheryNAME[nf]);
+						sprintf(longName, "Total discards of %s by fishery %d (%s)", FunctGroupArray[fgIndex].groupCode, nf + 1, FisheryArray[nf].fisheryCode);
 
 						Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 3, &FunctGroupArray[fgIndex].DiscardedByFisheryTracers[nf], 0, 2,
 								0);
@@ -356,7 +356,7 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 			sprintf(longName, "Total effort of recreational fishery");
 		} else {
 			sprintf(name, "Tot_Effort_FC%d", FCindex + 1);
-			sprintf(longName, "Total effort of fishery %d (%s)", FCindex + 1, bm->fisheryNAME[nf]);
+			sprintf(longName, "Total effort of fishery %d (%s)", FCindex + 1, FisheryArray[nf].fisheryCode);
 			FCindex++;
 		}
 		Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 1, &FisheryArray[nf].totalEffortTracer, 0, 2, 0);
@@ -371,7 +371,7 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 			sprintf(name, "Avg_Catch_Sze_FC%d", FCindex + 1);
 
 			/* This should be different but is not!*/
-			sprintf(longName, "Total effort of fishery %d (%s)", FCindex + 1, bm->fisheryNAME[nf]);
+			sprintf(longName, "Total effort of fishery %d (%s)", FCindex + 1, FisheryArray[nf].fisheryCode);
 			FCindex++;
 		}
 
@@ -616,7 +616,7 @@ void Calculate_Age_Vulnerability(MSEBoxModel *bm, FILE *llogfp) {
 
 					sel = Get_Selectivity(bm, sp, stage, nf, li, sel_curve, 0.0, 0.0);
 
-					//fprintf(llogfp, "For %s-%d in %s get sel = %e\n", bm->spNAME[sp], chrt, bm->fisheryNAME[nf], sel);
+					//fprintf(llogfp, "For %s-%d in %s get sel = %e\n", bm->spNAME[sp], chrt, FisheryArray[nf].fisheryCode, sel);
 
 					/* 50% vulnerability to the fisheries */
 					if ((sel > 0.50) && (chrt < age50)) {

@@ -177,7 +177,7 @@ hash *addEffortChecks(MSEBoxModel *bm)
 	for(fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++){
 		for(monthIndex = 0; monthIndex < 12; monthIndex++){
 			for(index = 1; index <=5; index++){
-				sprintf(str, "%s%sEffort_sub%d", monthStrings[monthIndex], bm->fisheryNAME[fisheryIndex], index);
+				sprintf(str, "%s%sEffort_sub%d", monthStrings[monthIndex], FisheryArray[fisheryIndex].fisheryCode, index);
 				at_buildArrayStruct(econArrayStrings, &econArrayHashIndex,str);
 			}
 		}
@@ -205,7 +205,7 @@ hash *addSpatialCPUEChecks(MSEBoxModel *bm)
 	for(fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++){
 		for(monthIndex = 0; monthIndex < 12; monthIndex++){
 			for(index = 1; index <=5; index++){
-				sprintf(str, "%s%sCPUE_sub%d", monthStrings[monthIndex], bm->fisheryNAME[fisheryIndex], index);
+				sprintf(str, "%s%sCPUE_sub%d", monthStrings[monthIndex], FisheryArray[fisheryIndex].fisheryCode, index);
 				at_buildArrayStruct(econArrayStrings, &econArrayHashIndex,str);
 			}
 		}
@@ -295,7 +295,7 @@ hash *addEconIndCheck(MSEBoxModel *bm)
 		for(paramIndex = 0; paramIndex < K_sub_fleet_params; paramIndex++){
 			if(strcmp(EconIndicatorInputNames[paramIndex], "") != 0){
 				if(paramIndex != betarev_id && paramIndex != minprob_id){
-					sprintf(str, "%s_%s", bm->fisheryNAME[fisheryIndex],EconIndicatorInputNames[paramIndex]);
+					sprintf(str, "%s_%s", FisheryArray[fisheryIndex].fisheryCode,EconIndicatorInputNames[paramIndex]);
 					at_buildArrayStruct(econArrayStrings, &econArrayHashIndex,str);
 				}
 			}
@@ -350,7 +350,7 @@ hash *addTowTimeChecks(MSEBoxModel *bm)
 	hash_fp = at_initHashTable(&econArrayHashIndex, econArrayHashSize, &econArrayStrings);
 
 	for(fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++){
-		sprintf(str, "TowTime%s", bm->fisheryNAME[fisheryIndex]);
+		sprintf(str, "TowTime%s", FisheryArray[fisheryIndex].fisheryCode);
 		at_buildArrayStruct(econArrayStrings, &econArrayHashIndex,str);
 	}
 	at_addToHash(econArrayStrings, econArrayHashSize, econArrayHashIndex,hash_fp, "addTowTimeChecks");

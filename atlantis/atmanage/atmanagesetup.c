@@ -145,6 +145,9 @@
  values instead of Not_fished_id. The FunctGroupArray[sp].isFished value should also be checked to see if the companion/basket
  species is actually fished.
 
+ 29-01-2010 Bec Gorton
+ Removed the bm->fisheryNAME - now using the fisheryCode in the fisheryArray.
+
  ************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -549,7 +552,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 					b++;
 				if ((!bm->SP_FISHERYprms[i][fishery_id][FC_reportscale_id]) && (bm->SP_FISHERYprms[i][fishery_id][flagimposecatch_id] > 0)) {
 					warn("%s fishing for %s imposed catches on, but got reportscale = 0 so no effective catch possible!\n", bm->spNAME[i],
-							bm->fisheryNAME[fishery_id]);
+							FisheryArray[fishery_id].fisheryCode);
 				}
 			}
 			if (b > 1)
@@ -570,7 +573,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 						in_quota = bm->inQuota[nf][sp];
 						if (in_quota) {
 							totTAC += bm->TACamt[sp][nf][now_id];
-							fprintf(llogfp, " %s=%e", bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id]);
+							fprintf(llogfp, " %s=%e", FisheryArray[nf].fisheryCode, bm->TACamt[sp][nf][now_id]);
 						}
 					}
 					if (totTAC < 0)
@@ -605,7 +608,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 					FunctGroupArray[sp].speciesParams[flagimpose_id] = 1;
 					/* Check for sensible discarding parameters */
 					if (!bm->SP_FISHERYprms[sp][i][flagdiscard_id] && bm->SP_FISHERYprms[sp][i][FFCDR_id] > 0.1) {
-						warn("%s on %s has imposed catch, but also constant discarding that is > 0.1 (%e) - is that correct?\n", bm->fisheryNAME[i],
+						warn("%s on %s has imposed catch, but also constant discarding that is > 0.1 (%e) - is that correct?\n", FisheryArray[i].fisheryCode,
 								bm->spNAME[sp], bm->SP_FISHERYprms[sp][i][FFCDR_id]);
 					}
 				}
@@ -637,7 +640,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 				if (bm->FISHERYtarget[i][sp]) {
 					count_it++;
 
-					fprintf(llogfp, "%s is target of %s\n", bm->spNAME[sp], bm->fisheryNAME[i]);
+					fprintf(llogfp, "%s is target of %s\n", bm->spNAME[sp], FisheryArray[i].fisheryCode);
 				}
 			}
 		}
@@ -746,11 +749,11 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 			for (sp = 0; sp < bm->K_num_fisheries; sp++) {
 				bm->tseffortid[sp] = -1;
 				for (b = 0; b < this_ts->ts.nv; b++) {
-					if (strcmp(bm->fisheryNAME[sp], this_ts->ts.varname[b]) == 0)
+					if (strcmp(FisheryArray[sp].fisheryCode, this_ts->ts.varname[b]) == 0)
 						bm->tseffortid[sp] = b;
 				}
 				if (bm->tseffortid[sp] == -1)
-					warn("Did not find time series of efforts for %s\n", bm->fisheryNAME[sp]);
+					warn("Did not find time series of efforts for %s\n", FisheryArray[sp].fisheryCode);
 			}
 		} else
 			quit("Expecting effort time series but didn't find any\n");
@@ -830,7 +833,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 			bm->FISHERYprms[fishery_id][fisheries_need_port_id] = 1;
 			break;
 		default:
-			quit("No such effort model %d for fishery %s\n", flagspeffortmodel, bm->fisheryNAME[fishery_id]);
+			quit("No such effort model %d for fishery %s\n", flagspeffortmodel, FisheryArray[fishery_id].fisheryCode);
 		}
 	}
 
@@ -1006,44 +1009,6 @@ void Calculate_Effort_Depth(MSEBoxModel *bm) {
 	free2d(bm->atManageModule->origEffort_vdistrib);
 
 }
-void setfisheryNameID(MSEBoxModel *bm) {
-	/* Pair up fisheries and their names as strings (to aid in error messages) */
-	sprintf(bm->fisheryNAME[midwcCEP_id], "%s", "midwcCEP");
-	sprintf(bm->fisheryNAME[jigCEP_id], "%s", "jigCEP");
-	sprintf(bm->fisheryNAME[midwcFP_id], "%s", "midwcFP");
-	sprintf(bm->fisheryNAME[dredgeBFS_id], "%s", "dredgeBFS");
-	sprintf(bm->fisheryNAME[netFD_id], "%s", "netFD");
-	sprintf(bm->fisheryNAME[netSH_id], "%s", "netSH");
-	sprintf(bm->fisheryNAME[plineFVO_id], "%s", "plineFVO");
-	sprintf(bm->fisheryNAME[pseineFVO_id], "%s", "pseineFVO");
-	sprintf(bm->fisheryNAME[pseineFP_id], "%s", "pseineFP");
-	sprintf(bm->fisheryNAME[trapBMS_id], "%s", "trapBMS");
-	sprintf(bm->fisheryNAME[trapFD_id], "%s", "trapFD");
-	sprintf(bm->fisheryNAME[dtrawlBMS_id], "%s", "dtrawlBMS");
-	sprintf(bm->fisheryNAME[dtrawlCEP_id], "%s", "dtrawlCEP");
-	sprintf(bm->fisheryNAME[dtrawlFD_id], "%s", "dtrawlFD");
-	sprintf(bm->fisheryNAME[dtrawlFDB_id], "%s", "dtrawlFDB");
-	sprintf(bm->fisheryNAME[dtrawlFDO_id], "%s", "dtrawlFDO");
-	sprintf(bm->fisheryNAME[midwcFD_id], "%s", "midwcFD");
-	sprintf(bm->fisheryNAME[dseineFDB_id], "%s", "dseineFDB");
-	sprintf(bm->fisheryNAME[dlineFD_id], "%s", "dlineFD");
-	sprintf(bm->fisheryNAME[dlineFVS_id], "%s", "dlineFVS");
-	sprintf(bm->fisheryNAME[dlineSH_id], "%s", "dlineSH");
-	sprintf(bm->fisheryNAME[diveBG_id], "%s", "diveBG");
-	sprintf(bm->fisheryNAME[pseineFVS_id], "%s", "pseineFVS");
-	sprintf(bm->fisheryNAME[cullPIN_id], "%s", "cullPIN");
-	sprintf(bm->fisheryNAME[recfish_id], "%s", "recfish");
-	sprintf(bm->fisheryNAME[ptrawlPWN_id], "%s", "ptrawlPWN");
-	sprintf(bm->fisheryNAME[dtrawlFBP_id], "%s", "dtrawlFBP");
-	sprintf(bm->fisheryNAME[midwcZL_id], "%s", "midwcZL");
-	sprintf(bm->fisheryNAME[trapFDE_id], "%s", "trapFDE");
-	sprintf(bm->fisheryNAME[dlineFDE_id], "%s", "dlineFDE");
-	sprintf(bm->fisheryNAME[netFDE_id], "%s", "netFDE");
-	sprintf(bm->fisheryNAME[midwcPWN_id], "%s", "midwcPWN");
-	sprintf(bm->fisheryNAME[mowMA_id], "%s", "mowMA");
-
-	return;
-}
 
 void setSPid(MSEBoxModel *bm)
 /* This populates the TAC index identification array */
@@ -1201,7 +1166,7 @@ int Init_Manage_Flags(MSEBoxModel *bm, FILE *llogfp) {
 					change2oneQ = 1;
 			}
 			if (change2oneQ) {
-				warn("As flagQchange > 0 for %s then setting general flagchangeq = 1\n", bm->fisheryNAME[nf]);
+				warn("As flagQchange > 0 for %s then setting general flagchangeq = 1\n", FisheryArray[nf].fisheryCode);
 				bm->flagchangeq = 1;
 				break;
 			}
@@ -1215,7 +1180,7 @@ int Init_Manage_Flags(MSEBoxModel *bm, FILE *llogfp) {
 			}
 
 			if (change2oneF) {
-				warn("As flagFchange > 0 for %s then setting general flagchangeF = 1\n", bm->fisheryNAME[nf]);
+				warn("As flagFchange > 0 for %s then setting general flagchangeF = 1\n", FisheryArray[nf].fisheryCode);
 				bm->flagchangeF = 1;
 				break;
 			}
@@ -1229,7 +1194,7 @@ int Init_Manage_Flags(MSEBoxModel *bm, FILE *llogfp) {
 			}
 
 			if (change2oneD) {
-				warn("As flagchangeDISCRD > 0 for %s then setting general flagchangediscard = 1\n", bm->fisheryNAME[nf]);
+				warn("As flagchangeDISCRD > 0 for %s then setting general flagchangediscard = 1\n", FisheryArray[nf].fisheryCode);
 				bm->flagchangediscard = 1;
 				break;
 			}

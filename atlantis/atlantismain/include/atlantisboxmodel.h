@@ -202,6 +202,10 @@
 					Trunk merge 1437 - Added the atCLAMModule header file. Normally this would only be
 					included in a win environment but for now it shall be included regardless of the environment.
                     Also added an additional debugging option for the CLAM.
+
+                    29-01-2010 Bec Gorton
+                    Removed the fisheryNAME array. A number of variables and functions have been moved into the harvest
+                    and management libraries.
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -4228,9 +4232,6 @@ typedef struct
 	int **FC_HABITATlike;	  /* Fisheries habitat preferences (accessibility) */
 	int **Port_Fishery;		  /* Array of ports used by each fishery */
 
-
-	char **fisheryNAME;		  /**< Array of fisheries names (as strings so meaningful codes
-							     output in error and log messages) */
 	char **fisheryParamNAME;/**< Array of fisheries parameter names */
 
 

@@ -102,7 +102,7 @@ void writeEconInd(FILE *fid, MSEBoxModel *bm)
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
 			/* Write time, fishery and subfleet */
-			fprintf(fid,"%e %s %d", bm->dayt, bm->fisheryNAME[nf], ns);
+			fprintf(fid,"%e %s %d", bm->dayt, FisheryArray[nf].fisheryCode, ns);
 
 			/* Economic indicators */
 			for(sp=0; sp<K_sub_fleet_reporting; sp++){
@@ -212,7 +212,7 @@ void writeEffortScehdule(FILE *fid, MSEBoxModel *bm)
 		for(ns=0; ns<max(1,bm->FISHERYprms[nf][nsubfleets_id]); ns++){
 
 			/* Write time and port */
-			fprintf(fid,"%e %s %d", bm->dayt, bm->fisheryNAME[nf], ns);
+			fprintf(fid,"%e %s %d", bm->dayt, FisheryArray[nf].fisheryCode, ns);
 
 			/* Economic effort schedule */
 			for(month=0; month<12; month++){
@@ -237,7 +237,7 @@ void writeRealEffortScehdule(FILE *fid, MSEBoxModel *bm)
 		for(ns=0; ns<max(1,bm->FISHERYprms[nf][nsubfleets_id]); ns++){
 
 			/* Write time and port */
-			fprintf(fid,"%e %s %d", bm->dayt, bm->fisheryNAME[nf], ns);
+			fprintf(fid,"%e %s %d", bm->dayt, FisheryArray[nf].fisheryCode, ns);
 
 			/* Economic effort schedule */
 			for(month=0; month<12; month++){
@@ -252,7 +252,7 @@ void writeRealEffortScehdule(FILE *fid, MSEBoxModel *bm)
 		for(ns=0; ns<max(1,bm->FISHERYprms[nf][nsubfleets_id]); ns++){
 
 			/* Write time and port */
-			fprintf(fid,"%e %s %d", bm->dayt, bm->fisheryNAME[nf], ns);
+			fprintf(fid,"%e %s %d", bm->dayt, FisheryArray[nf].fisheryCode, ns);
 
 			/* Realised effort schedule */
 			for(month=0; month<12; month++){
@@ -399,7 +399,7 @@ void writeEconMeas(FILE *fid, MSEBoxModel *bm)
 	/* Write catch values */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		/* Write time and fishery */
-		fprintf(fid,"%e %s", bm->dayt, bm->fisheryNAME[nf]);
+		fprintf(fid,"%e %s", bm->dayt, FisheryArray[nf].fisheryCode);
 
 		/* Economic performance measures */
 		for(sp=0; sp<K_num_econ_indx; sp++){
@@ -554,7 +554,7 @@ void writePrices(FILE *fid, MSEBoxModel *bm)
 		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
 
 			/* Write time and fleet info */
-			fprintf(fid,"%e %s %d", bm->dayt, bm->fisheryNAME[nf], ns);
+			fprintf(fid,"%e %s %d", bm->dayt, FisheryArray[nf].fisheryCode, ns);
 
 			/* Sale prices */
 			for(sp=0; sp<bm->K_num_fished_sp; sp++){

@@ -671,7 +671,7 @@ void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE *av
 								/*
 								 if((_isnan(step1))){
 								 fprintf(llogfp,"step1: %e, FCcaughttemp[%s][%s][%d]: %e, pFLEET[%s][%s]: %e\n",
-								 step1, FunctGroupArray[prey].groupCode, bm->fisheryNAME[fleet], preychrt, bm->FCcaughttemp[prey][fleet][preychrt], FunctGroupArray[guildcase].groupCode, bm->fisheryNAME[fleet], bm->pFLEET[guildcase][fleet]);
+								 step1, FunctGroupArray[prey].groupCode, FisheryArray[fleet].fisheryCode, preychrt, bm->FCcaughttemp[prey][fleet][preychrt], FunctGroupArray[guildcase].groupCode, FisheryArray[fleet].fisheryCode, bm->pFLEET[guildcase][fleet]);
 								 }
 								 */
 							}

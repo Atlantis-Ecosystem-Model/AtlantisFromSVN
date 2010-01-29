@@ -198,20 +198,20 @@ void Load_MPAlist_From_File(MSEBoxModel *bm, FILE *llogfp)
 				for(b=0; b<this_ts->ts.nv; b++){
 					if(bm->debug == debug_mpa){
 						fprintf(llogfp,"mpa_loading checking %s vs %s (fishery_id = %d b = %d)\n",
-							bm->fisheryNAME[fishery_id], this_ts->ts.varname[b], fishery_id, b);
+							FisheryArray[fishery_id].fisheryCode, this_ts->ts.varname[b], fishery_id, b);
 					}
 
-					if(strcmp(bm->fisheryNAME[fishery_id],this_ts->ts.varname[b]) == 0){
+					if(strcmp(FisheryArray[fishery_id].fisheryCode,this_ts->ts.varname[b]) == 0){
 						bm->tsMPAid[fishery_id] = b;
 						if(bm->debug == debug_mpa){
 							fprintf(llogfp,"tsMPA for %s is %d\n",
-								bm->fisheryNAME[fishery_id], bm->tsMPAid[fishery_id]);
+								FisheryArray[fishery_id].fisheryCode, bm->tsMPAid[fishery_id]);
 						}
 						break;
 					}
 				}
 				if(bm->tsMPAid[fishery_id] < 0)
-					quit("Did not find time series of MPAs for %s - check catch ts files contain it\n", bm->fisheryNAME[fishery_id]);
+					quit("Did not find time series of MPAs for %s - check catch ts files contain it\n", FisheryArray[fishery_id].fisheryCode);
 			}
 
 			/* Assign box map ids */

@@ -206,7 +206,7 @@ void SUBFLEET_ECONprmsFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE 
 	paramStr++;
 
 	// Right - now get the fisheryIndex.
-	fisheryIndex = getArrayIndex(bm->fisheryNAME, bm->K_num_fisheries, fisheryStr);
+	fisheryIndex = getFisheryIndex(bm, fisheryStr);
 
 	if(fisheryIndex == -1)
 		quit("SUBFLEET_ECONprmsFunction - fishery Index not found %s, original parameter = %s\n", fisheryStr, str);
@@ -473,7 +473,7 @@ void SpatialBlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *
 	*strPtr = '\0';
 
 	// Right - now get the fisheryIndex.
-	fisheryIndex = getArrayIndex(bm->fisheryNAME, bm->K_num_fisheries, fisheryStr);
+	fisheryIndex = getFisheryIndex(bm, fisheryStr);
 
 	if(fisheryIndex == -1){
 		quit("SpatialBlackBookFunction - fishery Index not found %s, original parameter = %s\n", fisheryStr, str);
@@ -537,7 +537,7 @@ void SpatialCPUEFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	*strPtr = '\0';
 
 	// Right - now get the fisheryIndex.
-	fisheryIndex = getArrayIndex(bm->fisheryNAME, bm->K_num_fisheries, fisheryStr);
+	fisheryIndex = getFisheryIndex(bm,fisheryStr);
 	if(fisheryIndex == -1)
 		quit("SpatialCPUEFunction - fishery Index not found %s, original parameter = %s\n", fisheryStr, str);
 
@@ -569,7 +569,7 @@ void TowTimeFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 		strPtr = fisheryStr + strlen("TowTime");
 
 		// Right - now get the fisheryIndex.
-		fisheryIndex = getArrayIndex(bm->fisheryNAME, bm->K_num_fisheries, strPtr);
+		fisheryIndex = getFisheryIndex(bm, fisheryStr);
 		if(fisheryIndex == -1)
 			quit("TowTimeFunction - fishery Index not found %s, original parameter = %s\n", fisheryStr, str);
 

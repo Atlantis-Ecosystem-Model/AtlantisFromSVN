@@ -117,6 +117,9 @@
 	Deleted the bm->SPnid2guild, bm->SPmove2guild and bm->PREYid arrays.
 	The FFCDR array has been moved out of the bm and into the harvest library,
 	( as have the bm->tscatchid, bm->tsdiscardid, bm->harvestindx, bm->harvestindxNAME and bm->TotCumCatch variables).
+
+	29-01-2010 Bec Gorton
+	Removed the bm->fisheryName array. How using the FisheryArray[nf].fisheryCode.
  *********************************************************************/
 
 
@@ -1003,12 +1006,9 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	/* Set up group and fisheries name arrays - the 15 is the length of the string and would
 	need to be increased if the fisheries or group code ids increased in size */
 	bm->spNAME =  (char **)c_alloc2d(15, bm->K_num_tot_sp+1);	// The +1 is for DIN
-	bm->fisheryNAME =  (char **)c_alloc2d(15, bm->K_num_fisheries);
 	bm->fisheryParamNAME =  (char **)c_alloc2d(25, tot_fisheries_prms);
 
 	setspNameID(bm);
-	setfisheryNameID(bm);
-
 	/* Overall fishery parameter arrays - values are passed to these directly
 	 during parameter readin so can't be set further down with all the other
 	 arrays (whose size is dependent on parameters, so can't do those until
@@ -1475,7 +1475,6 @@ void modelshutdown(MSEBoxModel *bm)
 	printf("Freeing names\n");
 
 	c_free2d(bm->spNAME);
-	c_free2d(bm->fisheryNAME);
 	c_free2d(bm->fisheryParamNAME);
 
 	/* Free fishery arrays  */
@@ -1670,7 +1669,7 @@ int getArrayIndex(char **Array, int arrayLength, char *str) {
 char *getFisheryName(MSEBoxModel *bm, int fisheryIndex) {
 	if (fisheryIndex == recfish_id)
 		return "REC";
-	return bm->fisheryNAME[fisheryIndex];
+	return FisheryArray[fisheryIndex].fisheryCode;
 }
 
 
@@ -1688,12 +1687,17 @@ void closeAtlantisOutputFile(FILE *fp) {
  *
  */
 int getFisheryIndex(MSEBoxModel *bm, char *strPtr) {
-	int returnValue;
+	int returnValue = -1;
+	int nf;
 
 	if (strcmp(strPtr, "REC") == 0)
 		return recfish_id;
-	else
-		returnValue = getArrayIndex(bm->fisheryNAME, bm->K_num_fisheries, strPtr);
+	else{
+		for(nf = 0; nf < bm->K_num_fisheries; nf++){
+			if(strcmp(strPtr, FisheryArray[nf].fisheryCode) == 0)
+				return nf;
+		}
+	}
 
 	if(returnValue == -1)
 		quit("getFisheryName - fishery code %s not recognised", strPtr);

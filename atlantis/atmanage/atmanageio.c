@@ -104,7 +104,7 @@ void Write_Annual_TAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 						/* Convert kg to tonnes */
 						totTAC += bm->TACamt[sp][nf][now_id] / 1000.0;
 
-						fprintf(llogfp,"%s TAC on %s is %e\n", bm->fisheryNAME[nf], bm->spNAME[sp], bm->TACamt[sp][nf][now_id] / 1000.0);
+						fprintf(llogfp,"%s TAC on %s is %e\n", FisheryArray[nf].fisheryCode, bm->spNAME[sp], bm->TACamt[sp][nf][now_id] / 1000.0);
 
 					}
 				}
