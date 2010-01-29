@@ -67,15 +67,16 @@
  *	Merged with trunk - Added support for the species specific Tcorr value to be stored in the FunctGroupArray structure for
  *	use in reproduction calculation.
  *
+ *	29-01-2010 Bec Gorton
+ *	Updated the header files that are included. Moved the hash structured used by the old parsing code into a new header called
+ *	atHashUtil.h so these are not included in all libraries when not required.
+ *	Added the tracer variables to the FunctionalGroupStruct to allow generalisation of the code that calculates the harvest tracers.
+ *
  */
-#include <libxml/xmlmemory.h>
-#include <libxml/parser.h>
-#include <libxml/xpath.h>
-
-#include <regex.h>
-#include <hash.h>
-#include <regExUtil.h>
-#include <atXMLUtil.h>
+//#include <regex.h>
+//#include <hash.h>
+//#include <regExUtil.h>
+//#include <atXMLUtil.h>
 #include "atFisheryStructure.h"
 
 /*Global variables */
@@ -162,62 +163,13 @@ void output5DArray(FILE *fp, FPTYPE *****array, int dim1, int dim2, int dim3, in
 
 
 void closeAtlantisOutputFile(FILE *fp);
+
+FPTYPE Get_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray);
 /**
  *
  * XML IO functions
  */
 //int readXMLArrayChecked(xmlDocPtr doc, int entry_type, char *key, double **p, int *size, int verifsize);
-
-/*********************************************************************\\**
-\struct
-
-\brief This structure is used to parse the input bgm files.
-
-The input files are converted to contain start and end tags around each parameter group.
-
-When the input files are parsed each of the tags in the given array of TagParamStruct structures is
-searched for. The function pointed to by checkSetupFP is called before any of the data within the
-tag is parsed. This function will insert each of the required parameter token into the hash table.
-The fp function is called for each parameter token between the start and end tag. The flag is set
-in the hash table for this paramter token to indicate that this token was sucessfully found.
-Once all the parameter tokens are parsed the hash table is check to make sure that
-each required parameter token was found for this parameter group.
-
- *	The structure used to parse input gilrd.
- *	These structures have two purposes:
- *
- *		1. File coversion.
- *
- *		The file conversion process parses the specified input file and searches
- *		for lines that match any of the
- *
- *
- */
-typedef struct {
-    char        tag[50];        // The tag to insert
-    void		(*fp)(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp);		// Function pointer
-    hash *		(*checkSetupFP)(MSEBoxModel *bm);		// Function pointer
-} TagParamStruct;
-
-void at_addTag(TagParamStruct *paramStructArray, int *index, char *tag, void (*fp)(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp),hash *(*checkSetupFP)(MSEBoxModel *bm)) ;
-
-hash *at_initHashTable(int *index, int size, HashArrayStruct **arrayStrings);
-void at_addToHash(HashArrayStruct *arrayStrings, int size, int index, hash *hash_fp, char *str);
-void at_addToHash_new(HashArrayStruct *arrayStrings, int size, hash *hash_fp, char *str);
-void at_buildArrayStruct(HashArrayStruct *arrayStrings, int *index, char *paramString);
-void at_checkHashTable(HashArrayStruct *arrayStrings, int size, char *str);
-
-void at_readParams
-(
-	MSEBoxModel *bm,
-	FILE *inputFP,
-	int startIndex,
-	int endIndex,
-	TagParamStruct *paramStructArray,
-	HashArrayStruct **hashStringsArray,
-	int *hashArraySize,
-	char *errorStr
-);
 
 /**************************************************************************
 Functional group ********************************************************/
@@ -448,6 +400,11 @@ typedef struct {
     int *prodnTracers;		// Only used for inverts.
     int *GrazingTracers;	// Only used for inverts.
     int CoverTracer;
+    int *CaughtByFisheryTracers;
+    int *DiscardedByFisheryTracers;
+    int totCatchTracer;
+    int totRecCatchTracer;
+    int totDiscardsTracer;
 
     /* Additional properties */
     InvertProps *invertProps;
@@ -556,15 +513,15 @@ void outputTracer(MSEBoxModel *bm, FILE *llogfp);
 void outputTracerArrays(MSEBoxModel *bm, FILE *llogfp);
 void assignTracerArrays(MSEBoxModel *bm);
 void outputTracerData(MSEBoxModel *bm, FILE *logfp);
-FPTYPE  readXMLValue(int type, int localecotest, int isRequired, xmlNodePtr doc, int entry_type, char *valueName);
 
 
 
 
-typedef struct
-{
-    char        tag[100];        // The tag to insert
-    int         paramID;
-    int			checkType;
-    double		divider;
-}  SpeciesParamStruct;
+//
+//typedef struct
+//{
+//    char        tag[100];        // The tag to insert
+//    int         paramID;
+//    int			checkType;
+//    double		divider;
+//}  SpeciesParamStruct;
