@@ -360,7 +360,6 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 		for(sp=0; sp<bm->K_num_tot_sp; sp++){
 			if(FunctGroupArray[sp].isVertebrate == TRUE){
 				if(!bm->flagecon_on || bm->MultiPlanEffort){
-					//nid = bm->SPid[sp];
 
 					if(bm->manage_reg){
 						/* As not using stocks figure out relative biomass in each area so can put in relative proportion of TAC */
@@ -458,86 +457,6 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 											break;
 									}
 								}
-
-//
-//								diff = bm->wcnz - bm->boxes[ij].nz;
-//								for(k=0; k<bm->boxes[ij].nz; k++){
-//									relk = k + diff;
-//									for(sp=0; sp<bm->K_num_tot_sp; sp++){  /* Vertebrates */
-//										if(FunctGroupArray[sp].isVertebrate == TRUE){
-//											for(n=0; n<FunctGroupArray[sp].numCohorts; n++){
-//												fished_chrt = (int)(FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
-//												if(fished_chrt < (bm->K_num_cohorts/2))
-//													fished_chrt = (bm->K_num_cohorts/2);
-//												flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
-//
-//												sn = FunctGroupArray[sp].structNTracers[n];
-//												rn = FunctGroupArray[sp].resNTracers[n];
-//												den = FunctGroupArray[sp].NumsTracers[n];
-//
-//												bm->initreg_prop[sp][nreg] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
-//											}
-//										}
-//									}
-//									for(n=0; n<aCEP_id; n++){			   /* Pelagic Invertebrates */
-//										pid = bm->PREYid[n];
-//										sid = 2*bm->K_num_vert_sp + n;
-//										nid = bm->SPnid2guild[sid];
-//										bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//									}
-//									pid = bm->PREYid[PS_id];
-//									bm->initreg_prop[PSguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//
-//									pid = bm->PREYid[DF_id];
-//									bm->initreg_prop[DFguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//
-//									pid = bm->PREYid[PB_id];
-//									bm->initreg_prop[PBguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//
-//									for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-//										if(FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS){
-//											pid = FunctGroupArray[sp].totNTracers[cohort];
-//											bm->initreg_prop[sp][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//										}
-//									}
-//
-//									pid = bm->PREYid[DC_id];			/* Discards from fisheries */
-//									bm->initreg_prop[DCguild_id][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//
-//									pid = NH3_i;			/* Water column DIN - use hardwired references as above and
-//														beyond dynamic numbers used for prey elsewhere in the code */
-//									nid = bm->DIN_id;
-//									bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//
-//									pid = NO3_i;
-//									nid = bm->DIN_id;
-//									bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-//								}
-//								for(k=0; k<bm->boxes[ij].sm.nz; k++){
-//									for(n=BO_id; n<BG_id; n++){			/* Benthic Invertebrates */
-//										pid = bm->PREYid[n];
-//										sid = 2*bm->K_num_vert_sp + n;
-//										nid = bm->SPnid2guild[sid];
-//										bm->initreg_prop[nid][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-//									}
-//									pid = bm->PREYid[BB_id];
-//									bm->initreg_prop[BBguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-//
-//									pid = bm->PREYid[DL_id];			/* Sediment labile detritus */
-//									bm->initreg_prop[DLguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-//
-//									pid = bm->PREYid[DR_id];			/* Sediment refractory detritus */
-//									bm->initreg_prop[DRguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-//
-//									pid = bm->PREYid[DC_id];			/* Sediment carrion */
-//									bm->initreg_prop[DCguild_id][nreg] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-//								}
-//								for(n=BG_id; n<DL_id; n++){				/* Epibenthos */
-//									pid = bm->PREYid[n];
-//									sid = 2*bm->K_num_vert_sp + n;
-//									nid = bm->SPnid2guild[sid];
-//									bm->initreg_prop[nid][nreg] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
-//								}
 							}
 						}
 
@@ -563,7 +482,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 					}
 				} else {
 					/* Dan Holland's model currently assumes US system, which this caricatures */
-					Visit_Council(bm, llogfp);
+					Manage_Visit_Council(bm, llogfp);
 				}
 			}
 		}
