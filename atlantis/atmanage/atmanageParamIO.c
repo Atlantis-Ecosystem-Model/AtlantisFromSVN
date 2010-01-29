@@ -500,7 +500,7 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	if (do_fish_prm != bm->flagfinfish)
 		quit("flagfinfish and flagfish mismatch. If fishing any vertebrates (flagfish set to 1 above) then set flagfinfish = 1 otherwise set = 0\n");
 
-	for (i = 0; i < bm->K_num_vert_sp; i++) {
+	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if(FunctGroupArray[i].isVertebrate == FALSE){
 			if (FunctGroupArray[i].speciesParams[flagfish_id]) {
 				bm->flag_fisheries_on = 1;
