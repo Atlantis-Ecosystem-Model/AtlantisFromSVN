@@ -7,6 +7,10 @@
  *
  *  09-07-2009 Bec Gorton
  *  Added the AtlantisXMLATTRIBUTETYPES enum to define the possible attribute types.
+ *
+ *  29-01-2010 Bec Gorton
+ *  Moved the SpeciesParamStruct into this header file.
+ *
  */
 
 
@@ -49,8 +53,19 @@ typedef enum {
     LOOKUPARRAY = 7
 } AtlantisXMLATTRIBUTETYPES;
 
+
+typedef struct
+{
+    char        tag[100];        // The tag to insert
+    int         paramID;
+    int			checkType;
+    double		divider;
+}  SpeciesParamStruct;
+
+
 extern char AtlantisXMLObjectNAMES[9][3][100];
 extern char AtlantisXMLAttributeTypeStrings[8][100];
+extern SpeciesParamStruct speciesParamStructArray[tot_prms];
 
 /* General purpose functions */
 xmlNodePtr createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units, int type, char *recommendedValue);
@@ -88,4 +103,8 @@ int  readXMLStringValue(int type, int isRequired, xmlNodePtr parent, char *value
 int  readXMLValueDouble(int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, double *returnValue);
 int  readXMLValueInteger(int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, int *returnValue);
 
+FPTYPE  readXMLValue(int type, int localecotest, int isRequired, xmlNodePtr doc, int entry_type, char *valueName);
+void 	readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID);
+int getSpeciesParamIndex(SpeciesParamStruct array[], int size, int paramID);
+double getSpeciesNodeValue(xmlNodePtr parent, int paramID, int guild, SpeciesParamStruct *paramStruct);
 #endif /*ATXMLUTIL_H_*/
