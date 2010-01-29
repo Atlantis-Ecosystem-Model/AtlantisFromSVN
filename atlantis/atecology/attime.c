@@ -89,7 +89,7 @@ void  TimeCheck(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 
 	/* Determine activitiy states of dynamic components */
 	BioActive(bm, llogfp);
-	FisheryActive(bm, llogfp);
+	Harvest_Set_Fishery_Active(bm, llogfp);
 
 	return;
 }
@@ -332,7 +332,7 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
 	/* Now use that and current latitude to calculate day length */
 	for(b=0; b<bm->nbox; b++){
 		latitude = Projection_GetLatitude(bm, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
-		//printf("latitude = %e\n", latitude);
+		//fprintf(bm->logFile, "latitude = %e\n", latitude);
 
 		D = 24.0 - (24.0/PI) * acos((sin(0.8333*PI/180.0) + sin(latitude * PI/180.0)*sin(P))/cos(latitude*PI/180.0)*cos(P));
 		D_in_sec = D * 3600.0;
@@ -360,6 +360,8 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
 				bm->boxes[b].prop_light_time = prop_light;
 			}
 		}
+		//fprintf(bm->logFile, "bm->boxes[b].prop_light_time = %.20e\n", bm->boxes[b].prop_light_time);
+
 	}
 	return;
 }
