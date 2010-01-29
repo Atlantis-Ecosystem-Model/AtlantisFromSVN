@@ -27,6 +27,8 @@ initial values are read in.
 				14-04-2009 Bec Gorton
 				Changed the order that they silicon tracers are set so they are in the same order as the new code.
 
+				29-01-2010 Bec Gorton
+				Added the Ecology_Add_FStat_Tracer so that the harvest library can build the list of fishery tracers.
 ******************************************************************************/
 
 /*  Open library routines */
@@ -493,6 +495,22 @@ void addToDInfo
     DiagFluxflag[index] = flux;
     DiagTolflag[index] = tol;
     DiagBioflag[index] = bio;
+}
+
+
+void Ecology_Add_FStat_Tracer(MSEBoxModel *bm, int index, char *name, char *longName, char *units, int sumType, int dtype, int *tracerIndex, int flux, int tol, int bio) {
+	strcpy(bm->finfo[index].name, name);
+	strcpy(bm->finfo[index].long_name, longName);
+	bm->finfo[index].sumtype = sumType;
+	bm->finfo[index].dtype = dtype;
+	strcpy(bm->finfo[index].units, units);
+	bm->finfo[index].flagid = 1;
+	*tracerIndex = index;
+	DiagFluxflag[numdiagvar + index] = flux;
+	DiagTolflag[numdiagvar + index] = tol;
+	DiagBioflag[numdiagvar + index] = bio;
+
+	printf("Adding fishery tracer %s\n", name);
 }
 
 
