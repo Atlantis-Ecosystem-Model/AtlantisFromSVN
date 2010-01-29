@@ -107,6 +107,16 @@
 	15-12-2009 Bec Gorton
 	Trunk merge 1439 - Added the code to read in the clamlinkage input file.
 
+	19-01-2010 Bec Gorton
+	Removed the bm->PREYid array as its no longer used!
+	Updated the headers that are included.
+	Removed the code that read in the fstatistic_blank.nc netcdf file. This is replaced
+	with a call to the harvest library to build the tracers as the biology tracers are now created.
+	Moved the Distance_to_Port call into the Manage_init function so it can be private to the
+	management library.
+	Deleted the bm->SPnid2guild, bm->SPmove2guild and bm->PREYid arrays.
+	The FFCDR array has been moved out of the bm and into the harvest library,
+	( as have the bm->tscatchid, bm->tsdiscardid, bm->harvestindx, bm->harvestindxNAME and bm->TotCumCatch variables).
  *********************************************************************/
 
 
@@ -124,6 +134,7 @@
 #include <atlantisutil.h>
 #include <atecologylib.h>
 #include <atHarvestLib.h>
+#include <atManageLib.h>
 #include <atImplementationLib.h>
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h>
@@ -460,23 +471,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Initialise vert_vdistrib */
 	set_up_vvdistrib(bm);
 
-	/* Set-up fisheries statistics entries */
-	sprintf(bm->ncIDfsname, "%s", "fstatistic_blank.nc");
-	if (verbose > 1)
-		printf("Open %s\n", bm->ncIDfsname);
-
-	fid = sjw_ncopen(bm->ncIDfsname,NC_NOWRITE);
-
-	if (fid == -1) /* Check if blank diagnostics file present */
-		quit("Can't find fstatistic_blank.nc in run directory, please put a copy there and try again\n");
-
-	/* Read data */
-	printf("Read in fisheries statistic place holders\n");
-
-	readBMFisheriesInfo(fid, bm);
-
-	/* Close input netCDF file */
-	ncclose(fid);
+	/* Allocate the harvest FStat tracer arrays */
+	Harvest_Allocate_FStat_Arrays(bm);
 
 	/* Allocate the diagnostic arrays */
 	allocateDiagArrays(bm);
@@ -637,22 +633,22 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		initBiology(bm, logfp);
 
 		/* Setup the harvest model */
-		initHarvest(bm, logfp);
+		Harvest_Init(bm, logfp);
 
 		/* Setup the management implementation model */
 		initImplementation(bm, logfp);
 
 		/* Initialise management model */
-		initManage(bm, logfp);
+		Manage_Init(bm, logfp);
 		//quit("");
 
 		if (bm->need_pops)
 			initPopulations(bm, logfp);
 
-		if (do_manage) {
+	//	if (do_manage) {
 			/* Determine distance from fishing sites to ports */
-			Distance_to_Port(bm);
-		}
+		//	Distance_to_Port(bm);
+		//}
 		if (do_assess) {
 			/* Initialise assessment model */
 			initAssess(bm, logfp);
@@ -994,15 +990,15 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->v_stock_struct = AllocInit2DArrayInt(bm->K_num_tot_sp, bm->wcnz, 0);
 
 	prey = bm->K_num_vert_sp + bm->K_num_tot_sp;
-	bm->SPnid2guild = AllocInit1DArrayInt(prey, 0);
-	bm->SPmove2guild = AllocInit1DArrayInt(K_num_inv_move, 0);
+	//bm->SPnid2guild = AllocInit1DArrayInt(prey, 0);
+	//bm->SPmove2guild = AllocInit1DArrayInt(K_num_inv_move, 0);
 
 	bm->coveramt = AllocInit2DArrayDouble(bm->nbox, bm->K_num_cover_types, 0.0);
 
 	bm->totinitpop = AllocInit1DArrayDouble(bm->K_num_tot_sp + 1, 0.0); // The +1 is for DIN
 	bm->totfishpop = AllocInit1DArrayDouble(bm->K_num_tot_sp + 1, 0.0); // The +1 is for DIN
 
-	bm->PREYid = AllocInit1DArrayInt(K_num_prey, 0);
+	//bm->PREYid = AllocInit1DArrayInt(K_num_prey, 0);
 
 	/* Set up group and fisheries name arrays - the 15 is the length of the string and would
 	need to be increased if the fisheries or group code ids increased in size */
@@ -1069,7 +1065,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->estinitpop = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
 
 	bm->GhostEffort = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
-	bm->FFCDR = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0 );
+	//bm->FFCDR = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0 );
 
 	bm->LastCatch = AllocInit3DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
@@ -1102,9 +1098,6 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->totNewEffort = AllocInit1DArrayDouble(bm->K_num_fisheries, 0.0);
 	bm->TotOldCumEffort = AllocInit1DArrayDouble(bm->K_num_fisheries, 0.0);
 	bm->totOldEffort = AllocInit1DArrayDouble(bm->K_num_fisheries, 0.0);
-
-	bm->tscatchid = AllocInit1DArrayInt(bm->K_num_fished_sp, 0);
-	bm->tsdiscardid = AllocInit1DArrayInt(bm->K_num_fished_sp, 0);
 
 	// Not initialised.
 	bm->tseffortid = (int *) i_alloc1d(bm->K_num_fisheries);
@@ -1157,7 +1150,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Set up performance measure arrays */
 	bm->ecolindx = AllocInit1DArrayDouble(K_num_ecol_indx, 0.0);
-	bm->harvestindx = AllocInit2DArrayDouble(K_num_harvest_indx, bm->K_num_fisheries, 0.0);
+
 	bm->manageindx = AllocInit2DArrayDouble(K_num_manage_indx, bm->K_num_fisheries, 0.0);
 	bm->econindx = AllocInit2DArrayDouble(K_num_econ_indx, bm->K_num_fisheries, 0.0);
 	bm->portindx = AllocInit2DArrayDouble(K_num_port_indx, bm->K_num_ports, 0.0);
@@ -1165,7 +1158,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	/* Set up performance measure name arrays - the 20 is the length of the string and would
 	 need to be increased if the names of the code ids increased in size */
 	bm->ecolindxNAME = (char **) c_alloc2d(20, K_num_ecol_indx);
-	bm->harvestindxNAME = (char **) c_alloc2d(20, K_num_harvest_indx);
+
 	bm->manageindxNAME = (char **) c_alloc2d(20, K_num_manage_indx);
 	bm->econindxNAME = (char **) c_alloc2d(20, K_num_econ_indx);
 	//bm->SUBFLEETeconindxNAME = (char **)c_alloc2d(20, K_sub_fleet_reporting);
@@ -1175,8 +1168,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->portindxNAME = (char **) c_alloc2d(20, K_num_port_indx);
 
 	setEcolIndxNameID(bm);
-	setHarvestIndxNameID(bm);
-	setManageIndxNameID(bm);
+
 	setEconIndxNameID(bm);
 	setPortIndxNameID(bm);
 
@@ -1320,6 +1312,8 @@ FILE *checkLogFileSize(FILE *llogfp, MSEBoxModel *bm){
 	struct stat buffer;
 	FILE *fp;
 
+	fprintf(llogfp, "bm->logFileName = %s\n", bm->logFileName);
+
 	/* Might need to close the file and then open it after we have checked its size */
 	/* Check the size of the diff file. */
 	stat(bm->logFileName, &buffer);
@@ -1423,7 +1417,7 @@ void modelshutdown(MSEBoxModel *bm)
 	if(do_economics)
 		freeEconomic(bm);
 	freeFishery(bm);
-	freeHarvest(bm);
+	Harvest_Free(bm);
 	freePhysics(bm);
 
 	/* Free memory allocated for the geometry. */
@@ -1457,8 +1451,8 @@ void modelshutdown(MSEBoxModel *bm)
 	i_free2d(bm->stock_struct);
 	free3d(bm->stock_struct_prop);
 	i_free2d(bm->v_stock_struct);
-	i_free1d(bm->SPnid2guild);
-	i_free1d(bm->SPmove2guild);
+	//i_free1d(bm->SPnid2guild);
+	//i_free1d(bm->SPmove2guild);
 	free2d(bm->coveramt);
 	free4d(bm->tempVERTpopratio);
 	free1d(bm->totinitpop);
@@ -1470,7 +1464,7 @@ void modelshutdown(MSEBoxModel *bm)
 	free2d(bm->reg_prop);
 	free2d(bm->initreg_prop);
 	free2d(bm->lastreg_prop);
-	i_free1d(bm->PREYid);
+	//i_free1d(bm->PREYid);
 
 	//d_free4d(bm->distribVERT);
 	//d_free3d(bm->distribINVERT);
@@ -1526,7 +1520,7 @@ void modelshutdown(MSEBoxModel *bm)
 	free3d(bm->LastCatch);
 	free2d(bm->fishstat);
 	d_free1d(bm->DAScalc);
-	d_free3d(bm->FFCDR);
+	//d_free3d(bm->FFCDR);
 
 	i_free2d(bm->FC_HABITATlike);
 
@@ -1563,8 +1557,7 @@ void modelshutdown(MSEBoxModel *bm)
 	free1d(bm->totdiscards);
 	free1d(bm->totNewEffort);
 	free1d(bm->totOldEffort);
-	i_free1d(bm->tscatchid);
-	i_free1d(bm->tsdiscardid);
+
 	i_free1d(bm->tseffortid);
 	i_free1d(bm->tsMPAid);
 	i_free2d(bm->pSPcheck);
@@ -1574,7 +1567,7 @@ void modelshutdown(MSEBoxModel *bm)
 	free4d(bm->BiTAC_sp);
 	i_free3d(bm->TAC_over);
 	free1d(bm->TotCumRecCatch);
-	free2d(bm->TotCumCatch);
+
 	free2d(bm->TotCumBiCatch);
 	free2d(bm->TotCumDiscards);
 	i_free2d(bm->inQuota);
@@ -1605,11 +1598,11 @@ void modelshutdown(MSEBoxModel *bm)
 	printf("Freeing performance measures\n");
 
 	free1d(bm->ecolindx);
-	free2d(bm->harvestindx);
+
 	free2d(bm->econindx);
 	free2d(bm->manageindx);
 	c_free2d(bm->ecolindxNAME);
-	c_free2d(bm->harvestindxNAME);
+
 	c_free2d(bm->manageindxNAME);
 	c_free2d(bm->econindxNAME);
 	c_free2d(bm->SUBFLEETeconindxNAME);
@@ -1948,3 +1941,41 @@ int getTracerID(MSEBoxModel *bm, char *tracerName){
 
     return returnValue;
 }
+
+
+
+FPTYPE Get_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray) {
+
+	int now_change, past_change, i;
+	FPTYPE scale = 0.0, end_date, multB, multA, start, period;
+
+	if ((bm->dayt >= changeArray[0][start_id]) && (changeArray[0][start_id] != 0)) {
+		for (i = 0; i < num_changes; i++) {
+			if (bm->dayt >= changeArray[i][start_id])
+				now_change = i;
+		}
+		end_date = (changeArray[now_change][start_id] + changeArray[now_change][period_id]);
+		past_change = now_change - 1;
+		multA = changeArray[now_change][mult_id];
+		if (now_change > 0)
+			multB = changeArray[past_change][mult_id];
+		else
+			multB = 1.0;
+		start = changeArray[past_change][start_id];
+		period = changeArray[past_change][period_id] + small_num;
+
+		if (end_date < bm->dayt)
+			scale = multA;
+		else {
+			if (multA > multB)
+				scale = multB + (multA - multB) * (bm->dayt - start) / period;
+			else
+				scale = multB - (multB - multA) * (bm->dayt - start) / period;
+		}
+	} else {
+		scale = 1.0;
+	}
+	return scale;
+
+}
+
