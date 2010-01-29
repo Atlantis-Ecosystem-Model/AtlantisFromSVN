@@ -217,11 +217,6 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 	    		}
 	    }
 
-//	    fprintf(llogfp, "MB = %.20e\n", Y1[FunctGroupArray[MBguild_id].totNTracers[0]]);
-//	    fprintf(llogfp, "PL = %.20e\n", Y1[FunctGroupArray[PLguild_id].totNTracers[0]]);
-//	    fprintf(llogfp, "DF = %.20e\n", Y1[FunctGroupArray[DFguild_id].totNTracers[0]]);
-//	    fprintf(llogfp, "PS = %.20e\n", Y1[FunctGroupArray[PSguild_id].totNTracers[0]]);
-
 	    /* Calculate the light attenuation due to sediments in the water column
 	     * If flagIsEstuary is false this value will just be 0.0
 	     * */
