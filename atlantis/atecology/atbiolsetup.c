@@ -226,6 +226,12 @@
 				Trunk merge 1428 - Added the calcMLinearMort, calcMQuadMort and calcMPredMort arrays to store different mortality values.
 				Also fixed a bug in the code that added the biomass of species out of the model - for vertebrates it
 				was calculating the biomass when it should have been using the numbers tracer.
+
+				29-01-2010 Bec Gorton
+				Removed the setBiologyIDMatches and setFisheriesStatIndex functions.
+				Also removed the code that set the preyID array values as this is no longer used.
+				Update the mortality calculation code.
+
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -323,7 +329,6 @@ Light							IRR	W m-2
 #include "convertXML.h"
 #include "atbiolParamIO.h"
 #include "atbiolUtil.h"
-#include "atFileConvert.h"
 
 
 
@@ -516,13 +521,12 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
     /* Build the diagnostic bm->diag array */
     buildDdiagnamelist(bm);
 
-	setFisheriesStatIndex(bm, llogfp);
+//	setFisheriesStatIndex(bm, llogfp);
 
     assignTracerArrays(bm);
 
 	getVertIndex(bm);
 	getInvertIndex(bm);
-	setBiologyIDMatches(bm);
 
 	setActiveFlag(bm,llogfp);
 
@@ -1288,128 +1292,6 @@ void setEcolIndxNameID(MSEBoxModel *bm)
 
 	return;
 }
-/**************************************************************************//**
- *
- *	This populates some of the parameter and index identification arrays
- *
- *****************************************************************************/
-void setBiologyIDMatches(MSEBoxModel *bm)
-{
-/* This sets the flag for each group and fishery to show whether it is benthic or pelagic.
-	0 = pelagic
-	1 = demersal
- */
-	int counter = 0;
-
-	/* Set up conversion of nids to guild ids for use in movement code */
-	bm->SPnid2guild[FPL_id] = FPL_id;
-	bm->SPnid2guild[FPS_id] = FPS_id;
-	bm->SPnid2guild[FPO_id] = FPO_id;
-	bm->SPnid2guild[FVD_id] = FVD_id;
-	bm->SPnid2guild[FVV_id] = FVV_id;
-	bm->SPnid2guild[FVS_id] = FVS_id;
-	bm->SPnid2guild[FVT_id] = FVT_id;
-	bm->SPnid2guild[FVO_id] = FVO_id;
-	bm->SPnid2guild[FVB_id] = FVB_id;
-	bm->SPnid2guild[FMM_id] = FMM_id;
-	bm->SPnid2guild[FMN_id] = FMN_id;
-	bm->SPnid2guild[FBP_id] = FBP_id;
-	bm->SPnid2guild[FDD_id] = FDD_id;
-	bm->SPnid2guild[FDS_id] = FDS_id;
-	bm->SPnid2guild[FDB_id] = FDB_id;
-	bm->SPnid2guild[FDC_id] = FDC_id;
-	bm->SPnid2guild[FDO_id] = FDO_id;
-	bm->SPnid2guild[FDE_id] = FDE_id;
-	bm->SPnid2guild[FDF_id] = FDF_id;
-	bm->SPnid2guild[FDP_id] = FDP_id;
-	bm->SPnid2guild[FDM_id] = FDM_id;
-	bm->SPnid2guild[SHD_id] = SHD_id;
-	bm->SPnid2guild[SHC_id] = SHC_id;
-	bm->SPnid2guild[SHB_id] = SHB_id;
-	bm->SPnid2guild[SHP_id] = SHP_id;
-	bm->SPnid2guild[SHR_id] = SHR_id;
-	bm->SPnid2guild[SSK_id] = SSK_id;
-	bm->SPnid2guild[SB_id] = SB_id;
-	bm->SPnid2guild[SP_id] = SP_id;
-	bm->SPnid2guild[REP_id] = REP_id;
-	bm->SPnid2guild[PIN_id] = PIN_id;
-	bm->SPnid2guild[WDG_id] = WDG_id;
-	bm->SPnid2guild[WHB_id] = WHB_id;
-	bm->SPnid2guild[WHS_id] = WHS_id;
-	bm->SPnid2guild[WHT_id] = WHT_id;
-
-	counter = bm->K_num_vert_sp;
-
-	bm->SPnid2guild[FPL_id+counter] = FPL_id;
-	bm->SPnid2guild[FPS_id+counter] = FPS_id;
-	bm->SPnid2guild[FPO_id+counter] = FPO_id;
-	bm->SPnid2guild[FVD_id+counter] = FVD_id;
-	bm->SPnid2guild[FVV_id+counter] = FVV_id;
-	bm->SPnid2guild[FVS_id+counter] = FVS_id;
-	bm->SPnid2guild[FVT_id+counter] = FVT_id;
-	bm->SPnid2guild[FVO_id+counter] = FVO_id;
-	bm->SPnid2guild[FVB_id+counter] = FVB_id;
-	bm->SPnid2guild[FMM_id+counter] = FMM_id;
-	bm->SPnid2guild[FMN_id+counter] = FMN_id;
-	bm->SPnid2guild[FBP_id+counter] = FBP_id;
-	bm->SPnid2guild[FDD_id+counter] = FDD_id;
-	bm->SPnid2guild[FDS_id+counter] = FDS_id;
-	bm->SPnid2guild[FDB_id+counter] = FDB_id;
-	bm->SPnid2guild[FDC_id+counter] = FDC_id;
-	bm->SPnid2guild[FDO_id+counter] = FDO_id;
-	bm->SPnid2guild[FDF_id+counter] = FDE_id;
-	bm->SPnid2guild[FDE_id+counter] = FDF_id;
-	bm->SPnid2guild[FDP_id+counter] = FDP_id;
-	bm->SPnid2guild[FDM_id+counter] = FDM_id;
-	bm->SPnid2guild[SHD_id+counter] = SHD_id;
-	bm->SPnid2guild[SHC_id+counter] = SHC_id;
-	bm->SPnid2guild[SHB_id+counter] = SHB_id;
-	bm->SPnid2guild[SHP_id+counter] = SHP_id;
-	bm->SPnid2guild[SHR_id+counter] = SHR_id;
-	bm->SPnid2guild[SSK_id+counter] = SSK_id;
-	bm->SPnid2guild[SB_id+counter] = SB_id;
-	bm->SPnid2guild[SP_id+counter] = SP_id;
-	bm->SPnid2guild[REP_id+counter] = REP_id;
-	bm->SPnid2guild[PIN_id+counter] = PIN_id;
-	bm->SPnid2guild[WDG_id+counter] = WDG_id;
-	bm->SPnid2guild[WHB_id+counter] = WHB_id;
-	bm->SPnid2guild[WHS_id+counter] = WHS_id;
-	bm->SPnid2guild[WHT_id+counter] = WHT_id;
-
-	counter += bm->K_num_vert_sp;
-
-	bm->SPnid2guild[PL_id+counter] = PLguild_id;
-	bm->SPnid2guild[DF_id+counter] = DFguild_id;
-	bm->SPnid2guild[PS_id+counter] = PSguild_id;
-	bm->SPnid2guild[ZG_id+counter] = ZGguild_id;
-	bm->SPnid2guild[ZL_id+counter] = ZLguild_id;
-	bm->SPnid2guild[ZM_id+counter] = ZMguild_id;
-	bm->SPnid2guild[ZS_id+counter] = ZSguild_id;
-	bm->SPnid2guild[aCEP_id+counter] = CEPguild_id;
-	bm->SPnid2guild[aPWN_id+counter] = PWNguild_id;
-	bm->SPnid2guild[jCEP_id+counter] = jCEPguild_id;
-	bm->SPnid2guild[jPWN_id+counter] = jPWNguild_id;
-	bm->SPnid2guild[PB_id+counter] = PBguild_id;
-	bm->SPnid2guild[BB_id+counter] = BBguild_id;
-	bm->SPnid2guild[BO_id+counter] = BOguild_id;
-	bm->SPnid2guild[BD_id+counter] = BDguild_id;
-	bm->SPnid2guild[BC_id+counter] = BCguild_id;
-	bm->SPnid2guild[BG_id+counter] = BGguild_id;
-	bm->SPnid2guild[BFS_id+counter] = BFSguild_id;
-	bm->SPnid2guild[BFF_id+counter] = BFFguild_id;
-	bm->SPnid2guild[BFD_id+counter] = BFDguild_id;
-	bm->SPnid2guild[BMS_id+counter] = BMSguild_id;
-	bm->SPnid2guild[BML_id+counter] = BMLguild_id;
-	bm->SPnid2guild[BMD_id+counter] = BMDguild_id;
-	bm->SPnid2guild[SG_id+counter] = SGguild_id;
-	bm->SPnid2guild[MA_id+counter] = MAguild_id;
-	bm->SPnid2guild[MB_id+counter] = MBguild_id;
-	bm->SPnid2guild[DL_id+counter] = DLguild_id;
-	bm->SPnid2guild[DC_id+counter] = DCguild_id;
-	bm->SPnid2guild[DR_id+counter] = DRguild_id;
-
-	return;
-}
 
 /**************************************************************************//**
  *	Index determination routines
@@ -1502,59 +1384,6 @@ void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
 }
 
 /**************************************************************************//**
- * This routine set indices of cell tracers/variables
- * according to the order of their names in input
- * file neededout.nc. The structure fstatnamelist is defined
- * in biology.h
- *
- *****************************************************************************/
-void setFisheriesStatIndex(MSEBoxModel* bm, FILE *llogfp)
-{
-    int ij = 0, id = 0, minid = MAXINT, maxid = 0;
-
-	minid = MAXINT;
-	maxid = 0;
-
-	if( verbose > 0 )
-		fprintf(llogfp, "Set fisheries stats ids\n");
-
-	for(ij=0; fstatnamelist[ij].name != NULL; ij++) {
-        id = fstatIndex(bm->finfo,bm->nfstat,fstatnamelist[ij].name);
-
-        if( id < 0 )
-            quit("setFisheriesStatIndex: Can't find variable %s (ij: %d)\n", fstatnamelist[ij].name, ij);
-        *(fstatnamelist[ij].index) = id;
-
-		/* set flag values in wc and sm tracers */
-		sprintf(DiagVarname[id+numdiagvar], "%s", fstatnamelist[ij].name);
-
-		if(verbose > 1)
-			fprintf(llogfp, "Found %s (ij: %d, id: %d)\n", DiagVarname[id+numdiagvar], ij, id);
-
-		DiagFluxflag[id+numdiagvar] = fstatnamelist[ij].Flux;
-		DiagTolflag[id+numdiagvar]  = fstatnamelist[ij].Tol;
-		DiagBioflag[id+numdiagvar] = fstatnamelist[ij].Bio;
-
-		if(id < minid)
-			minid = id;
-		if(id > maxid)
-			maxid = id;
-    }
-
-	/* Assign minimum and maximum fstat IDs - for use in resetting pools when doing cumulative fisheries
-	   statistics recording
-	*/
-	bm->min_fstatid = minid;
-	bm->max_fstatid = maxid;
-
-	if(verbose)
-		printf("Set min_fstatid (%d) to point to %s and max_fstatid (%d) to point to %s (nStats: %d vs nfstat: %d)\n",
-			minid, DiagVarname[minid+numdiagvar], maxid, DiagVarname[maxid+numdiagvar], maxid-minid+1, bm->nfstat);
-
-	return;
-
-}
-/**************************************************************************//**
  *	This sets up arrays of fish info to speed up fish movement
  *	and averaging process
  *****************************************************************************/
@@ -1566,11 +1395,9 @@ void getVertIndex(MSEBoxModel *bm)
 	if( verbose > 0 )
 		printf("Get vert ids\n");
 
-	bm->conflict_id = Gear_Conflict_i;
-
 	/* Get indices to use in movement allocation routines */
 	for(sp=0; sp<bm->K_num_tot_sp; sp++){
-		if(FunctGroupArray[sp].isVertebrate == TRUE){
+		if((int)FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].isVertebrate == TRUE){
 			/* Remember the indices for smallest and largest sizes of the current fish eaters */
 
 			nage = (int)(FunctGroupArray[sp].speciesParams[age_mat_id] - 1);
@@ -1597,50 +1424,6 @@ to speed up movement subroutines
 {
 	if( verbose > 0 )
 		printf("Get invertebrate ids\n");
-
-/* Can't get rid of these until the manage code is re-written */
-	/* Get tracer indices for invertebrate prey characteristics  */
-	bm->PREYid[PL_id] = FunctGroupArray[PLguild_id].totNTracers[0];
-	bm->PREYid[PS_id] = FunctGroupArray[PSguild_id].totNTracers[0];
-	bm->PREYid[DF_id] = FunctGroupArray[DFguild_id].totNTracers[0];
-
-	bm->PREYid[ZG_id] = FunctGroupArray[ZGguild_id].totNTracers[0];
-	bm->PREYid[ZL_id] = FunctGroupArray[ZLguild_id].totNTracers[0];
-	bm->PREYid[ZM_id] = FunctGroupArray[ZMguild_id].totNTracers[0];
-
-	bm->PREYid[ZS_id] = FunctGroupArray[ZSguild_id].totNTracers[0];
-
-	bm->PREYid[jCEP_id] = FunctGroupArray[CEPguild_id].totNTracers[0];
-
-	bm->PREYid[aCEP_id] = FunctGroupArray[CEPguild_id].totNTracers[1];
-
-	bm->PREYid[jPWN_id] = FunctGroupArray[PWNguild_id].totNTracers[0];
-
-	bm->PREYid[aPWN_id] = FunctGroupArray[PWNguild_id].totNTracers[1];
-
-	bm->PREYid[PB_id] = FunctGroupArray[PBguild_id].totNTracers[0];
-	bm->PREYid[BB_id] = FunctGroupArray[BBguild_id].totNTracers[0];
-
-	bm->PREYid[BO_id] = FunctGroupArray[BOguild_id].totNTracers[0];
-	bm->PREYid[BD_id] = FunctGroupArray[BDguild_id].totNTracers[0];
-	bm->PREYid[BC_id] = FunctGroupArray[BCguild_id].totNTracers[0];
-	bm->PREYid[MB_id] = FunctGroupArray[MBguild_id].totNTracers[0];
-	bm->PREYid[DL_id] = FunctGroupArray[DLguild_id].totNTracers[0];
-	bm->PREYid[DR_id] = FunctGroupArray[DRguild_id].totNTracers[0];
-	bm->PREYid[DC_id] = FunctGroupArray[DCguild_id].totNTracers[0];
-
-	bm->PREYid[BFS_id] = FunctGroupArray[BFSguild_id].totNTracers[0];//Filter_Shallow_N_i;
-	bm->PREYid[BFD_id] = FunctGroupArray[BFDguild_id].totNTracers[0];//Filter_Deep_N_i;
-	bm->PREYid[BFF_id] = FunctGroupArray[BFFguild_id].totNTracers[0];;//Filter_Other_N_i;
-
-	bm->PREYid[BML_id] = FunctGroupArray[BMLguild_id].totNTracers[0];//Megazoobenthos_N_i;
-
-	bm->PREYid[BMS_id] = FunctGroupArray[BMSguild_id].totNTracers[0];//Macrobenth_Shallow_N_i;
-	bm->PREYid[BMD_id] = FunctGroupArray[BMDguild_id].totNTracers[0];//Macrobenth_Deep_N_i;
-
-	bm->PREYid[SG_id] = FunctGroupArray[SGguild_id].totNTracers[0];//Seagrass_N_i;
-	bm->PREYid[MA_id] = FunctGroupArray[MAguild_id].totNTracers[0];//Macroalgae_N_i;
-	bm->PREYid[BG_id] = FunctGroupArray[BGguild_id].totNTracers[0];//Benthic_grazer_N_i;
 
 	/* Cover defining characteristics */
 	COVERid[BFScover_id] = FunctGroupArray[BFSguild_id].CoverTracer;//filter_Shallow_Cover_i;
@@ -2024,6 +1807,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	for(sp=0; sp<bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].isVertebrate == TRUE){
 			bm->calcNstart[sp][expect_id] = bm->calcNstart[sp][hist_id];
+			bm->calcNstartPerPred[sp][expect_id] = bm->calcNstartPerPred[sp][hist_id];
 
 			if(verbose)
 				fprintf(llogfp,"%s has startN = %e\n", FunctGroupArray[sp].groupCode, bm->calcNstart[sp][hist_id]);
@@ -2706,7 +2490,6 @@ void allocatePoprations(MSEBoxModel *bm)
 	int sp, update_popratio;
 	FPTYPE totsum;
 	int stock_id, diff, relk;
-	printf("readin_popratio = %d\n", readin_popratio);
 
 	/* Do the actual initial allocations. If no popratios readin then simply assign numbers
 	uniformly, otherwise assign	pre-loaded distributions readin above */
@@ -2781,6 +2564,11 @@ void allocatePoprations(MSEBoxModel *bm)
 					for(b=0; b<bm->K_num_cohorts; b++){
 						for(i=0; i<FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++){
 							bm->tempVERTpopratio[stock_id][sp][b][i] = readinpopratio[stock_id][sp][b][i];
+							if((int)(FunctGroupArray[sp].speciesParams[flag_id])){
+								fprintf(bm->logFile, "bm->tempVERTpopratio[%d][%d][%d][%d] = %e\n",stock_id,  sp, b, i, bm->tempVERTpopratio[stock_id][sp][b][i]);
+								fprintf(bm->logFile, "readinpopratio[%d][%d][%d][%d] = %e\n", stock_id, sp, b, i, readinpopratio[stock_id][sp][b][i]);
+							}
+
 						}
 					}
 				}
