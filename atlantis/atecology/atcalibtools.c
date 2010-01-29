@@ -466,7 +466,7 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Report cumulative total fisheries for the year to date */
 	if(bm->fishout)
-		Report_Fisheries_Stats(bm, llogfp);
+		Harvest_Report_Fisheries_Stats(bm, llogfp);
 
 	return;
 }
