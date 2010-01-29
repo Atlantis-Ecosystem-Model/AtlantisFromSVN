@@ -27,6 +27,12 @@
 
 			04-11-2009 Bec Gorton
 			Merged in Beths new bycatch incentive code - revision 961.
+
+			27-01-2010 Bec Gorton
+			Replaced direct reading of the bm->harvestIndex values with Harvest_Get_Harvest_Index().
+			Also change the code to use Harvest_Get_Num_Gear_Changes instead of directly calculating the
+			number of possible gear changes.
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -37,6 +43,7 @@
 #include <attime.h>
 #include <atlog.h>
 #include "ateconomic.h"
+#include "atHarvestLib.h"
 
 /**************************************************************************//**
  *	\brief Boxmodel economic indicators and statistics calculator
@@ -246,7 +253,7 @@ FPTYPE EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharv
  *****************************************************************************/
 void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 {
-	int flagfcmpa = 0, ij = 0, flagchangeON = 0, Num_changes = 0, i = 0, tierid = 0, sp = 0, do_debug = 0;
+	int flagfcmpa = 0, ij = 0, tierid = 0, sp = 0, do_debug = 0;
 	FPTYPE totMPA = 0, numMPA = 0, gear_change = 0, numTAC = 0, tier = 0, reswork = 0, fuel_cost_scalar = 0,
 		fuel_cost = 0, capital_cost = 0, gear_cost = 0, fixed_cost = 0, var_cost = 0, revenue = 0, gvp = 0,
 		current_catch = 0, cost = 0, trade_extent = 0,numexchange = 0, prop_olease = 0, prop_tlease = 0,
@@ -307,10 +314,10 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	}
 
 	/* Average size of catch */
-	bm->SUBFLEET_ECONprms[nf][ns][size_ind_id] = Add_Error(flagcatch, bm->harvestindx[nf][avg_sze_id], k_avgcatch, k_varcatch);
+	bm->SUBFLEET_ECONprms[nf][ns][size_ind_id] = Add_Error(flagcatch, Harvest_Get_Harvest_Index(bm, nf, avg_sze_id), k_avgcatch, k_varcatch);
 
 	/* Composition of catch */
-	bm->SUBFLEET_ECONprms[nf][ns][comp_ind_id] = Add_Error(flagcatch, bm->harvestindx[nf][sp_comp_id], k_avgcatch, k_varcatch);
+	bm->SUBFLEET_ECONprms[nf][ns][comp_ind_id] = Add_Error(flagcatch, Harvest_Get_Harvest_Index(bm, nf, sp_comp_id), k_avgcatch, k_varcatch);
 
 	/* Extent of spatial management */
 	flagfcmpa = (int)(bm->FISHERYprms[nf][flagmpa_id]);
@@ -329,54 +336,9 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	/* Number of gear changes (including selectivity, q, swept area, discarding, access and escapement).
 	   Count only those in the last year.
 	*/
-	gear_change = 0;
-	flagchangeON = (int)(bm->FISHERYprms[nf][flagchangeSEL_id]);
-	Num_changes = (int)(bm->FISHERYprms[nf][SEL_num_changes_id]);
-	for(i=0; i<Num_changes; i++){
-		if( (bm->atHarvestModule->SELchange[nf][i][start_id] > (bm->dayt - 365)) && (bm->atHarvestModule->SELchange[nf][i][start_id] < bm->dayt+1)){
-			gear_change++;
-		}
-	}
+	gear_change = Harvest_Get_Num_Gear_Changes(bm, nf, llogfp);
 
-	flagchangeON = (int)(bm->FISHERYprms[nf][flagQchange_id]);
-	for(sp=0; sp<bm->K_num_tot_sp; sp++){
-		if(FunctGroupArray[sp].isImpacted == TRUE){
-			Num_changes = (int)(bm->SP_FISHERYprms[sp][nf][Q_num_changes_id]);
-			for(i=0; i<Num_changes; i++){
-				if((bm->atHarvestModule->Qchange[sp][nf][i][start_id] > (bm->dayt - 365)) && (bm->atHarvestModule->Qchange[sp][nf][i][start_id] < bm->dayt+1)){
-					gear_change++;
-				}
-			}
-		}
-	}
 
-	flagchangeON = (int)(bm->FISHERYprms[nf][flagchangeSWEPT_id]);
-	Num_changes = (int)(bm->FISHERYprms[nf][SWEPT_num_changes_id]);
-	for(i=0; i<Num_changes; i++){
-		if( (bm->atHarvestModule->SWEPTchange[nf][i][start_id] > (bm->dayt - 365)) && (bm->atHarvestModule->SWEPTchange[nf][i][start_id] < bm->dayt+1)){
-			gear_change++;
-		}
-	}
-
-	flagchangeON = (int)(bm->FISHERYprms[nf][flagchangeDISCRD_id]);
-	for(sp=0; sp<bm->K_num_tot_sp; sp++){
-		if(FunctGroupArray[sp].isImpacted == TRUE){
-			Num_changes = (int)(bm->SP_FISHERYprms[sp][nf][DISCRD_num_changes_id]);
-			for(i=0; i<Num_changes; i++){
-				if( (bm->atHarvestModule->DISCRDchange[sp][nf][i][start_id] > (bm->dayt - 365)) && (bm->atHarvestModule->DISCRDchange[sp][nf][i][start_id] < bm->dayt+1)){
-					gear_change++;
-				}
-			}
-		}
-	}
-
-	flagchangeON = (int)(bm->FISHERYprms[nf][flagchangeP_id]);
-	Num_changes = (int)(bm->FISHERYprms[nf][P_num_changes_id]);
-	for(i=0; i<Num_changes; i++){
-		if( (bm->atHarvestModule->Pchange[nf][i][start_id] > (bm->dayt - 365)) && (bm->atHarvestModule->Pchange[nf][i][start_id] < bm->dayt+1)){
-			gear_change++;
-		}
-	}
 	bm->SUBFLEET_ECONprms[nf][ns][gear_ind_id] = gear_change;
 
 	/* Loop over fished species and get all info needed to calculate management costs,
@@ -446,7 +408,8 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 
 			/* Taxes - if using those as penalty for going over quota */
 			quota = (bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
-			catch_count = bm->TotCumCatch[sp][nf];
+			//catch_count = bm->TotCumCatch[sp][nf];
+			catch_count = Harvest_Get_TotCumCatch(sp, nf);
 
 			if( bm->TemporalBycatchAvoid || bm->SpatialBycatchAvoid ){
 				if(bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (sp < bm->K_num_fished_sp))){
