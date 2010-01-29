@@ -207,13 +207,12 @@
 //TODO: dtype - chnage to enum.
 //TODO: Split box model into more structs - one struct per data type.
 
-#include <atlantisMem.h>
+//#include <atlantisMem.h>
 #include <atLinkModule.h>
 #include <atAssessModule.h>
 #include <atPhysicsModule.h>
 #include <atManageModule.h>
 #include <atImplementationModule.h>
-#include <atHarvestModule.h>
 #include <atecologyModule.h>
 #include <atEconomicModule.h>
 #include <atCLAMModule.h>
@@ -1833,7 +1832,7 @@ Parameter IDS for parameter arrays
 #define max_num_fc_id 24
 #define failed_id 999
 
-/* id numbers for FishingResults array from Fishing_And_Bycatch() routine */
+/* id numbers for FishingResults array from Harvest_Do_Fishing_And_ByCatch() routine */
 #define Catch_result_id 0
 #define CatchAtAge_result_id 1
 #define Discards_result_id 2
@@ -4023,7 +4022,7 @@ typedef struct
 	FPTYPE **totPortContrib; /* Sum of port contributions (totaled per fishery) so proportional allocation can be made) */
 
 	/* Harvest Information */
-	atHarvestStructure *atHarvestModule; /* The harvest structure */
+	//atHarvestStructure *atHarvestModule; /* The harvest structure */
 
 	/* The management implementation module */
 	atImplementationStructure *atImplementationModule;/* The management implementation module */
@@ -4108,17 +4107,17 @@ typedef struct
 	FPTYPE ****vvdistrib;   /**< Vertical distributions of vertebrates (so can condition
 							   time series of catch) */
 
-    int    ntsCatch;        /**< Number of catch time series (should match one per box at most,
-							   but keep this int as check) */
-	int    tsCatchtype;		/**< Whether to use interpolated or last valid entries from time-series */
-	int	   *tscatchid;		/**< Array matching boxmodel species ids to catch time series entry ids */
-    FisheryTimeSeries *tsCatch;    /**< List of catch time series (one per box) */
-
-    int    ntsDiscard;        /**< Number of discard time series (should match one per box at most,
-							   but keep this int as check) */
-	int    tsDiscardtype;	  /**< Whether to use interpolated or last valid entries from time-series */
-	int	   *tsdiscardid;	  /**< Array matching boxmodel species ids to discard time series entry ids */
-    FisheryTimeSeries *tsDiscard; /**< List of discard time series (one per box) */
+//    int    ntsCatch;        /**< Number of catch time series (should match one per box at most,
+//							   but keep this int as check) */
+//	int    tsCatchtype;		/**< Whether to use interpolated or last valid entries from time-series */
+//	int	   *tscatchid;		/**< Array matching boxmodel species ids to catch time series entry ids */
+//    FisheryTimeSeries *tsCatch;    /**< List of catch time series (one per box) */
+//
+//    int    ntsDiscard;        /**< Number of discard time series (should match one per box at most,
+//							   but keep this int as check) */
+//	int    tsDiscardtype;	  /**< Whether to use interpolated or last valid entries from time-series */
+//	int	   *tsdiscardid;	  /**< Array matching boxmodel species ids to discard time series entry ids */
+//    FisheryTimeSeries *tsDiscard; /**< List of discard time series (one per box) */
 
 	int    ntsEffort;         /**< Number of effort time series (must match one per box,
 							   but keep this int as check) */
@@ -4204,7 +4203,7 @@ typedef struct
 
 							     and targeting of trips */
 	FPTYPE *TotCumRecCatch;	  /**< Total cumulative recreational catch over the entire region (or stock) */
-	FPTYPE **TotCumCatch;	  /**< Total cumulative catch over the entire region (or stock) */
+
 	FPTYPE **TotCumBiCatch;	  /**< Total cumulative bimonthly catch over the entire region (or stock) - per fishery */
 	FPTYPE **TripCatch;       /**< Total catch taken in this trip - mainly for economically driven effort model */
 	FPTYPE *totcatch;		  /**< Total catch per species in local box - for output storage */
@@ -4532,13 +4531,13 @@ typedef struct
 	FPTYPE largesize;			   /**< individual size of largest vertebrate (for size spectra calcs) */
 
 	FPTYPE *ecolindx;			   /**< ecological performance measures (other biomass) */
-	FPTYPE **harvestindx;		   /**< fisheries performance measures */
+
 	FPTYPE **manageindx;	       /**< management performance measures */
 	FPTYPE **econindx;		       /**< socioeconomic performance measures */
 	FPTYPE **portindx;		       /**< port-based socioeconomic performance measures */
 
 	char **ecolindxNAME;		   /**< name of ecological performance measures (other biomass) */
-	char **harvestindxNAME;		   /**< name of fisheries performance measures */
+
 	char **manageindxNAME;		   /**< name of management performance measures */
 	char **econindxNAME;		   /**< name of socioeconomic performance measures */
 	char **SUBFLEETeconindxNAME;   /**< subfleet specific socioeconomic parameters and performance measures */
@@ -4621,7 +4620,7 @@ void	readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp);
 void	readBMphysInfo(int fid, MSEBoxModel *bm);
 void	readBMTracerData(int fid, int dump, MSEBoxModel *bm);
 void	readBMTracerInfo(int fid, MSEBoxModel *bm);
-void	readBMDiagInfo(int fid, MSEBoxModel *bm);
+//void	readBMDiagInfo(int fid, MSEBoxModel *bm);
 void	readBMFisheriesInfo(int fid, MSEBoxModel *bm);
 void    read_bm_ts(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char *varname, char *varunit, int *id, void (*err)(char *format, ...) );
 void    read_bm_ts_rewind(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char *varname,
@@ -4647,7 +4646,7 @@ void	writeBMSummaryData(int fid, int dump, MSEBoxModel *bm);
 
 /* Initialisation prototypes */
 void	AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp);
-void	Distance_to_Port(MSEBoxModel *bm);
+//void	Distance_to_Port(MSEBoxModel *bm);
 void    hydro_init(MSEBoxModel *bm);
 void    tempsalt_init(MSEBoxModel *bm);
 void	initAssess(MSEBoxModel *bm, FILE *llogfp);
@@ -4665,8 +4664,6 @@ void    setEcolIndxNameID(MSEBoxModel *bm);
 void    setEconIndxNameID(MSEBoxModel *bm);
 void	setfisheryNameID(MSEBoxModel *bm);
 void	setfisheryParamNameID(MSEBoxModel *bm);
-void    setHarvestIndxNameID(MSEBoxModel *bm);
-void    setManageIndxNameID(MSEBoxModel *bm);
 void    setPortIndxNameID(MSEBoxModel *bm);
 void	setspNameID(MSEBoxModel *bm);
 void    sourcesink_init(MSEBoxModel *bm);
@@ -4710,27 +4707,16 @@ void    check_vals(MSEBoxModel *bm, FPTYPE ***val, int nz, char *msg);
 void    TimeCheck(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp);
 void    TimeOYr(MSEBoxModel *bm, FPTYPE thisday);
 
-/* Dummy routine to use when biology turned off so can quickly test fisheries */
-void	Catch_Skip_Biology(MSEBoxModel *bm, FILE *llogfp);
 
 /* Fisheries related prototypes */
-//void    Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp);
-//void    Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp);
 void	Annual_Assess_Schedule(MSEBoxModel *bm, FILE *llogfp);
 void	Assess_resources(MSEBoxModel *bm, FILE *llogfp);
-void    FisheryActive(MSEBoxModel *bm, FILE *llogfp);
-void    Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE SC, FPTYPE RC, FPTYPE NUMS,
-		 FPTYPE **FishingRes, FPTYPE *numsdead, FPTYPE *waste, int maxdeep, int totaldeep, int nz);
-void    Init_Fisheries_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp);
-void	Init_Fisheries_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp);
-void	Recalc_TsDistrib(MSEBoxModel *bm, FPTYPE **sptotden, int sp, int decdis, FILE *llogfp);
-void	refresh_FC(MSEBoxModel *bm);
-//void	Report_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp);
+
 void	setSPid(MSEBoxModel *bm);
-void	Total_effort(MSEBoxModel *bm, FILE *llogfp);
-void	Visit_Council(MSEBoxModel *bm, FILE *llogfp);
-void    Update_Habitat_Overlap(MSEBoxModel *bm, int b);
-void    UpdateTempCatchArray(MSEBoxModel *bm, FILE *llogfp);
+
+void	Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp);
+//void    Harvest_Update_Habitat_Overlap(MSEBoxModel *bm, int b);
+//void    Harvest_Update_Temp_Catch_Array(MSEBoxModel *bm, FILE *llogfp);
 
 /* Sampling error routines */
 FPTYPE  Add_Error(int er_case, FPTYPE true_val, FPTYPE a, FPTYPE v);
@@ -4758,7 +4744,6 @@ void	Output_EffortSchedule(MSEBoxModel *bm);
 void    Output_Port_Meas(MSEBoxModel *bm);
 void	Output_RealisedSchedule(MSEBoxModel *bm);
 void	Output_Trades(MSEBoxModel *bm);
-void	Report_Annual_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp);
 void	Textfile_Dump(MSEBoxModel *bm, FILE *llogfp);
 
 /* Memory allocation routines */
