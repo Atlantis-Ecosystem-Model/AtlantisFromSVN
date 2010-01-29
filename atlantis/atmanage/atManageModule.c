@@ -36,7 +36,6 @@ void allocateManageStruct(MSEBoxModel *bm) {
 	bm->atManageModule
 			= (atManageStructure *) malloc(sizeof(atManageStructure));
 
-	bm->atManageModule->anntacfp = NULL;
 	bm->atManageModule->annhmindxfp = NULL;
 
 	bm->atManageModule->gear_conflict = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->K_num_fisheries, 0.0);
@@ -52,9 +51,6 @@ void allocateManageStruct(MSEBoxModel *bm) {
  * \brief Free up the atManageStructure and any arrays contained in the structure.
  */
 void freeManageStruct(MSEBoxModel *bm) {
-
-	/* Close the annual TAC reporting file */
-	closeAtlantisOutputFile(bm->atManageModule->anntacfp);
 
 	/* Close the management and fisheries reporting file */
 	closeAtlantisOutputFile(bm->atManageModule->annhmindxfp);

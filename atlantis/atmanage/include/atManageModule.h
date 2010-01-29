@@ -18,8 +18,7 @@ typedef struct {
 	 */
 	//@{
 
-	/* The file to report annual TAC set */
-	FILE *anntacfp;
+
 
 	/* File containing management and fisheries performance measures */
 	FILE *annhmindxfp;

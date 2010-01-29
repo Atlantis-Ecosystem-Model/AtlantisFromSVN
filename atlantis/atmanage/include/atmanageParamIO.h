@@ -37,7 +37,7 @@ void manage_readGroupParams ( MSEBoxModel *bm, FILE *inputFP, int index);
 extern int numManageParams;
 extern int numFirstPassParams;
 extern int numSecondPassParams;
-TagParamStruct *ManageParamStructArray;
+//TagParamStruct *ManageParamStructArray;
 extern int manageArrayHashSize;
 
 //void manage_readParams ( MSEBoxModel *bm, FILE *inputFP, int startIndex, int endIndex);

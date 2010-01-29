@@ -17,8 +17,8 @@ athmindx.o: athmindx.c /usr/include/stdio.h /usr/include/features.h \
   ../atlantisUtil/include/atlantisMem.h ../sjwlib/include/sjwalloc.h \
   ../sjwlib/include/txt_param.h ../sjwlib/include/polyline.h \
   ../sjwlib/include/colourtable.h ../sjwlib/include/mapproj.h \
-  ../sjwlib/include/datafile.h ../sjwlib/include/timeseries.h \
-  ../sjwlib/include/pointsourcesink.h ../sjwlib/include/ptrack.h \
+  ../sjwlib/include/datafile.h ../sjwlib/include/pointsourcesink.h \
+  ../sjwlib/include/timeseries.h ../sjwlib/include/ptrack.h \
   ../sjwlib/include/xytoij.h ../sjwlib/include/gridlib.h \
   ../atecology/include/attime.h ../atecology/include/atlog.h \
   ../atmanage/include/atmanage.h \
@@ -27,34 +27,13 @@ athmindx.o: athmindx.c /usr/include/stdio.h /usr/include/features.h \
   ../atphysics/include/atPhysicsModule.h \
   ../atmanage/include/atManageModule.h \
   ../atimplementation/include/atImplementationModule.h \
-  ../atharvest/include/atHarvestModule.h \
   ../atecology/include/atecologyModule.h \
   ../ateconomic/include/atEconomicModule.h \
   ../atCLAMLink/include/atCLAMModule.h ../atlantisUtil/include/atTracer.h \
   ../atlantisUtil/include/atlantisutil.h \
-  /usr/include/libxml2/libxml/xmlmemory.h \
-  /usr/include/libxml2/libxml/xmlversion.h \
-  /usr/include/libxml2/libxml/xmlexports.h \
-  /usr/include/libxml2/libxml/threads.h \
-  /usr/include/libxml2/libxml/globals.h \
-  /usr/include/libxml2/libxml/parser.h /usr/include/libxml2/libxml/tree.h \
-  /usr/include/libxml2/libxml/xmlstring.h \
-  /usr/include/libxml2/libxml/xmlregexp.h \
-  /usr/include/libxml2/libxml/dict.h /usr/include/libxml2/libxml/hash.h \
-  /usr/include/libxml2/libxml/valid.h \
-  /usr/include/libxml2/libxml/xmlerror.h \
-  /usr/include/libxml2/libxml/list.h \
-  /usr/include/libxml2/libxml/xmlautomata.h \
-  /usr/include/libxml2/libxml/entities.h \
-  /usr/include/libxml2/libxml/encoding.h /usr/include/iconv.h \
-  /usr/include/libxml2/libxml/xmlIO.h /usr/include/libxml2/libxml/SAX.h \
-  /usr/include/libxml2/libxml/xlink.h /usr/include/libxml2/libxml/SAX2.h \
-  /usr/include/libxml2/libxml/xpath.h /usr/include/regex.h \
-  ../atlantisUtil/include/hash.h ../atlantisUtil/include/regExUtil.h \
-  ../atlantisUtil/include/atXMLUtil.h \
   ../atlantisUtil/include/atFisheryStructure.h \
   ../atmanage/include/atManageLib.h ../atecology/include/atecologylib.h \
-  ../atecology/include/atNutrient.h
+  ../atecology/include/atNutrient.h ../atharvest/include/atHarvestLib.h
 
 /usr/include/stdio.h:
 
@@ -136,9 +115,9 @@ athmindx.o: athmindx.c /usr/include/stdio.h /usr/include/features.h \
 
 ../sjwlib/include/datafile.h:
 
-../sjwlib/include/timeseries.h:
-
 ../sjwlib/include/pointsourcesink.h:
+
+../sjwlib/include/timeseries.h:
 
 ../sjwlib/include/ptrack.h:
 
@@ -164,8 +143,6 @@ athmindx.o: athmindx.c /usr/include/stdio.h /usr/include/features.h \
 
 ../atimplementation/include/atImplementationModule.h:
 
-../atharvest/include/atHarvestModule.h:
-
 ../atecology/include/atecologyModule.h:
 
 ../ateconomic/include/atEconomicModule.h:
@@ -176,60 +153,6 @@ athmindx.o: athmindx.c /usr/include/stdio.h /usr/include/features.h \
 
 ../atlantisUtil/include/atlantisutil.h:
 
-/usr/include/libxml2/libxml/xmlmemory.h:
-
-/usr/include/libxml2/libxml/xmlversion.h:
-
-/usr/include/libxml2/libxml/xmlexports.h:
-
-/usr/include/libxml2/libxml/threads.h:
-
-/usr/include/libxml2/libxml/globals.h:
-
-/usr/include/libxml2/libxml/parser.h:
-
-/usr/include/libxml2/libxml/tree.h:
-
-/usr/include/libxml2/libxml/xmlstring.h:
-
-/usr/include/libxml2/libxml/xmlregexp.h:
-
-/usr/include/libxml2/libxml/dict.h:
-
-/usr/include/libxml2/libxml/hash.h:
-
-/usr/include/libxml2/libxml/valid.h:
-
-/usr/include/libxml2/libxml/xmlerror.h:
-
-/usr/include/libxml2/libxml/list.h:
-
-/usr/include/libxml2/libxml/xmlautomata.h:
-
-/usr/include/libxml2/libxml/entities.h:
-
-/usr/include/libxml2/libxml/encoding.h:
-
-/usr/include/iconv.h:
-
-/usr/include/libxml2/libxml/xmlIO.h:
-
-/usr/include/libxml2/libxml/SAX.h:
-
-/usr/include/libxml2/libxml/xlink.h:
-
-/usr/include/libxml2/libxml/SAX2.h:
-
-/usr/include/libxml2/libxml/xpath.h:
-
-/usr/include/regex.h:
-
-../atlantisUtil/include/hash.h:
-
-../atlantisUtil/include/regExUtil.h:
-
-../atlantisUtil/include/atXMLUtil.h:
-
 ../atlantisUtil/include/atFisheryStructure.h:
 
 ../atmanage/include/atManageLib.h:
@@ -237,3 +160,5 @@ athmindx.o: athmindx.c /usr/include/stdio.h /usr/include/features.h \
 ../atecology/include/atecologylib.h:
 
 ../atecology/include/atNutrient.h:
+
+../atharvest/include/atHarvestLib.h:

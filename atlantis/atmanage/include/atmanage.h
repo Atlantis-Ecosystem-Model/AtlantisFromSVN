@@ -1,5 +1,5 @@
 /**
- * \defgroup atmanage atmanage
+ * \defgroup atManageLib atManageLib
  *
  * The management module of Atlantis
  *
@@ -64,6 +64,7 @@
 #include <atlantisutil.h>
 #include "atManageLib.h"
 #include "atecologylib.h"
+#include "atHarvestLib.h"
 
 /***********************************************************************************
 Modelling variables for control of processes within the model
@@ -86,7 +87,7 @@ FPTYPE k_proprecfish;
 
 extern FPTYPE k_wetdry, X_CN;
 
-int tsCatchwarned, tsDiscardwarned, first_data_done, POP_max_num_changes,
+int POP_max_num_changes,
 	max_co_sp;
 
 /**************************************************************************
@@ -95,11 +96,10 @@ int tsCatchwarned, tsDiscardwarned, first_data_done, POP_max_num_changes,
 
 /* Harvesting routines */
 void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp);
-void UpdatePortPopulation(MSEBoxModel *bm, FILE *llogfp);
 
 /* Management routines */
-void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp);
-void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp);
+
+
 
 /* Initialisation routines */
 
@@ -108,24 +108,22 @@ int  readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp);
 int  trIndex(TracerInfo *tinfo, int n, char* name);
 
 void FreeFCParamArrays(MSEBoxModel *bm);
-void InitialiseFCArrays(MSEBoxModel *bm);
 void Load_MPAlist_From_File(MSEBoxModel *bm, FILE *llogfp);
-void readFisheriesTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeries **ts, int *nts, int *typets);
+
 void Setup_MPA_Lists(MSEBoxModel *bm, FILE *llogfp);
 
-
+void	Distance_to_Port(MSEBoxModel *bm);
 /* Index routines */
-void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp);
 void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp);
 void Output_Indices(MSEBoxModel *bm);
+void Set_Manage_Index_Names(MSEBoxModel *bm);
 
 /* Record output prototypes */
 void Report_TACs(MSEBoxModel *bm, FILE *llogfp);
-void writePMeasure(FILE *fid, MSEBoxModel *bm);
+
 
 /* Output files */
 FILE * initAnnTACFile(MSEBoxModel *bm);
-FILE * initPMeasureFile(MSEBoxModel *bm);
 
 /* Functions to deal with allocated and freeing the management module data structure */
 void allocateManageStruct(MSEBoxModel *bm);

@@ -1,23 +1,27 @@
-/************************************************************************************
-\ingroup atmanage
-   File:	atmanageio.c
-   Author:	Beth Fulton
-   Created:	20/7/2006
-   Purpose:	C file for fisheries management summary output
-   Revisions: 20/7/2006 Created from the write routines once stored in atannualmanage.c file
-
-
-	28/11/2008 Bec Gorton
-	Moved the static files into the manageModule so that they can be freed at the
-	end of the model run.
-
-	02-11-2009 Bec Gorton
-	 Removed references to the K_num_impacted_sp and K_num_fished_sp variables.
-
-	 03-11-2009 Bec Gorton
-	 Removed functions that were comments out that have been moved into the harvest or managementImplement
-	 libs.
-******************************************************************************************/
+/**
+ *
+ * \ingroup atManageLib
+ * \file	atmanageio.c
+ * \brief C file for fisheries management summary output
+ * \author	Beth Fulton 20/7/2006
+ *
+ *
+ *
+ * 	<b>Revisions</b>
+ * 	20/7/2006 Created from the write routines once stored in atannualmanage.c file
+ *
+ * 	28/11/2008 Bec Gorton
+ * 	Moved the static files into the manageModule so that they can be freed at the
+ * 	end of the model run.
+ *
+ *	02-11-2009 Bec Gorton
+ *	Removed references to the K_num_impacted_sp and K_num_fished_sp variables.
+ *
+ *
+ *	 03-11-2009 Bec Gorton
+ *	 Removed functions that were comments out that have been moved into the harvest or managementImplement
+ *	 libs.
+ */
 
 /*  Open library routines */
 #include <stdio.h>
@@ -29,13 +33,31 @@
 #include <atlog.h>
 #include "atmanage.h"
 
+/* The file to report annual TAC set */
+FILE *anntacfp;
 
-void writeAnnTAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 
+/* Static prototypes delarations of private functions */
+static void Write_Annual_TAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 
+/**
+ * \brief Open the management output text files.
+ */
+void Open_Manage_Output_Files(MSEBoxModel *bm) {
 
-/*******************************************************************************************
-A routine to report the annual TACs set
+	anntacfp = initAnnTACFile(bm);
+}
+/**
+ * \brief Close the management output text files.
+ */
+void Close_Manage_Output_Files(MSEBoxModel *bm) {
+
+	/* Close the annual TAC reporting file */
+	closeAtlantisOutputFile(anntacfp);
+}
+
+/**
+ * \brief A routine to report the annual TACs set
 */
 void Report_TACs(MSEBoxModel *bm, FILE *llogfp){
 
@@ -43,19 +65,21 @@ void Report_TACs(MSEBoxModel *bm, FILE *llogfp){
 		fprintf(stderr,"Writing annual TACs as output (instead of puting it in a logfile)\n");
 
 	/* Initialise files if necessary */
-	if( !bm->atManageModule->anntacfp )
-		bm->atManageModule->anntacfp = initAnnTACFile(bm);
+	if( !anntacfp )
+		anntacfp = initAnnTACFile(bm);
 
 	/* Write output */
-	writeAnnTAC(bm->atManageModule->anntacfp,bm, llogfp);
+	Write_Annual_TAC(anntacfp,bm, llogfp);
 
 	return;
 
 }
-
-void writeAnnTAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
+/**
+ * \brief Write out the annual TAC values
+ */
+void Write_Annual_TAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 {
-    int sp = 0, flag_sp = 0, nf = 0, flagrecfish = 0, in_quota = 0;
+    int sp, flag_sp, nf, flagrecfish, in_quota;
 	FPTYPE totTAC = 0;
 
 	if( verbose > 1)
@@ -65,7 +89,7 @@ void writeAnnTAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 	fprintf(fid,"%e", bm->dayt);
 
 	/* Write TAC values */
-	for(sp=0; sp<bm->K_num_fished_sp; sp++){
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].isFished == TRUE){
 			flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
 			if(flag_sp){

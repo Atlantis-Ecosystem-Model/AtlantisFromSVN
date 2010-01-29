@@ -38,7 +38,7 @@
 #include <attime.h>
 #include <atlog.h>
 #include "atmanage.h"
-#include "atmanageParamIO.h"
+//#include "atmanageParamIO.h"
 
 /*
  * Basic MPA list setup
@@ -102,7 +102,7 @@ void Setup_MPA_Lists(MSEBoxModel *bm,  FILE *llogfp)
 	for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){
 		flagfcmpa = (int)(bm->FISHERYprms[fishery_id][flagmpa_id]);
 
-		/* Old code - now done explicitly in Visit_Council()
+		/* Old code - now done explicitly in Manage_Visit_Council()
 		flagmanage = (int)(bm->FISHERYprms[fishery_id][flagmanage_id]);
 		if(flagmanage == cumTACclosure_mgmt)
 			flagtriptrigger = 1;
@@ -187,7 +187,7 @@ void Load_MPAlist_From_File(MSEBoxModel *bm, FILE *llogfp)
 	/* Read the MPA time series */
 	list_needed = 0;
 	if(bm->flagrollingmpa){
-		readFisheriesTimeSeries(bm->forceIfname, "MPA", bm->t_units, &bm->tsMPA, &bm->ntsMPA, &bm->tsMPAtype);
+		Harvest_Read_Time_Series(bm->forceIfname, "MPA", bm->t_units, &bm->tsMPA, &bm->ntsMPA, &bm->tsMPAtype);
 
 		if(bm->ntsMPA){
 			FisheryTimeSeries *this_ts = &bm->tsMPA[0];
@@ -262,7 +262,7 @@ void Load_MPAlist_From_File(MSEBoxModel *bm, FILE *llogfp)
 		}
 
 		/* Zero the tsMPA */
-		tsFisheryTSFree(bm->tsMPA, bm->ntsMPA);
+		Harvest_Free_Time_Series(bm->tsMPA, bm->ntsMPA);
 		bm->ntsMPA = 0;
 	}
 

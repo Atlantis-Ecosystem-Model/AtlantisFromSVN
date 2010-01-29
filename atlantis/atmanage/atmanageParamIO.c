@@ -679,7 +679,7 @@ void readTACXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 		}
 	}
 
-	bm->sp_basket = AllocInit2DArrayInt( bm->K_num_basket,bm->K_num_tot_sp, Not_fished_id );
+	bm->sp_basket = AllocInit2DArrayInt( bm->K_num_basket,bm->K_num_tot_sp, bm->K_num_tot_sp);
 
 	readBasketTACXML(bm, groupingNode);
 
