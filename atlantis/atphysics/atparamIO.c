@@ -214,6 +214,7 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	readkeyprm_i(fp,"K_num_invmig",&bm->K_num_invmig);
 	readkeyprm_i(fp, "K_num_detritus", &bm->K_num_detritus);
 
+
 	if(bm->K_num_invmig > K_num_inv_move)
 		quit("Code currently assumes %d as maximum size of K_num_invmig. Reset or recode\n", K_num_inv_move);
 	if(bm->K_num_invmig != K_num_inv_move)

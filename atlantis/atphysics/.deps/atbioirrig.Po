@@ -17,15 +17,14 @@ atbioirrig.o: atbioirrig.c /usr/include/stdio.h /usr/include/features.h \
   ../atlantisUtil/include/atlantisMem.h ../sjwlib/include/sjwalloc.h \
   ../sjwlib/include/txt_param.h ../sjwlib/include/polyline.h \
   ../sjwlib/include/colourtable.h ../sjwlib/include/mapproj.h \
-  ../sjwlib/include/datafile.h ../sjwlib/include/timeseries.h \
-  ../sjwlib/include/pointsourcesink.h ../sjwlib/include/ptrack.h \
+  ../sjwlib/include/datafile.h ../sjwlib/include/pointsourcesink.h \
+  ../sjwlib/include/timeseries.h ../sjwlib/include/ptrack.h \
   ../sjwlib/include/xytoij.h ../sjwlib/include/gridlib.h \
   ../atlantismain/include/atlantisboxmodel.h \
   ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
   ../atphysics/include/atPhysicsModule.h \
   ../atmanage/include/atManageModule.h \
   ../atimplementation/include/atImplementationModule.h \
-  ../atharvest/include/atHarvestModule.h \
   ../atecology/include/atecologyModule.h \
   ../ateconomic/include/atEconomicModule.h \
   ../atCLAMLink/include/atCLAMModule.h
@@ -112,9 +111,9 @@ atbioirrig.o: atbioirrig.c /usr/include/stdio.h /usr/include/features.h \
 
 ../sjwlib/include/datafile.h:
 
-../sjwlib/include/timeseries.h:
-
 ../sjwlib/include/pointsourcesink.h:
+
+../sjwlib/include/timeseries.h:
 
 ../sjwlib/include/ptrack.h:
 
@@ -133,8 +132,6 @@ atbioirrig.o: atbioirrig.c /usr/include/stdio.h /usr/include/features.h \
 ../atmanage/include/atManageModule.h:
 
 ../atimplementation/include/atImplementationModule.h:
-
-../atharvest/include/atHarvestModule.h:
 
 ../atecology/include/atecologyModule.h:
 

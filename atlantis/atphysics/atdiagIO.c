@@ -65,134 +65,134 @@ are, allocates memory and reads the information and
 values for each diagnostic.
 
 *********************************************************************/
-void
-readBMDiagInfo(int fid, MSEBoxModel *bm)
-{
-    int ndims = 0;      /* Number of dimensions */
-    int nvars = 0;      /* Number of variables */
-    int ngatts = 0;     /* Number of global attributes */
-    int recdim = 0;     /* ID of unlimited dimension */
-    int t_id = 0;       /* Dimension ids */
-    int b_id = 0;
-    int dims[MAX_NC_DIMS];
-    int *idlist = 0;
-    long n = 0;
-    int i = 0;//, b = 0;
-
-    /* Set netCDF library error handling */
-    ncopts = NC_VERBOSE | NC_FATAL;
-
-	if( verbose > 1 )
-	fprintf(stderr,"Entering readBMDiagInfo\n");
-
-    /* Inquire about this file */
-    ncinquire(fid,&ndims,&nvars,&ngatts,&recdim);
-    if( ndims < 2 )
-        quit("readBMDiagInfo: not enough dimensions\n");
-    if( nvars < 2 )
-        quit("readBMDiagInfo: not enough variables\n");
-
-    /* Check dimensions are as expected */
-    if( (t_id = ncdimid(fid,"t"))  == -1 )
-        quit("readBMDiagInfo: no t dimension\n");
-    if( t_id != recdim )
-        quit("readBMDiagInfo: t dimension not unlimited\n");
-    if( (b_id = ncdimid(fid,"b"))  == -1 )
-        quit("readBMDiagInfo: no b dimension\n");
-
-    /* Get dimension sizes and check against geometry */
-    ncdiminq(fid,b_id,NULL,&n);
-    if( n != bm->nbox )
-        quit("readBMDiagInfo: Number of boxes (b) doesn't match geometry\n");
-
-    /* Find and count diagnostics */
-    dims[0] = t_id;
-    dims[1] = b_id;
-    idlist = i_alloc1d(nvars);
-    n = ncvarfind(fid,2,dims,"bmtype","diagnostic",idlist);
-    if( n < 1 )
-		warn("readBMDiagInfo: No diagnostics\n");
-    if( verbose > 1 )
-		fprintf(stderr,"readBMDiagInfo: %ld diagnostics\n",n);
-
-    /* Allocate space for diagnostic info */
-    if( (bm->dinfo=(DiagInfo *)malloc(n*sizeof(DiagInfo))) == NULL )
-	    quit("readBMDiagInfo: Can't allocate memory for info\n");
-
-	/* Clear tracer info */
-    memset(bm->dinfo, 0, n*sizeof(DiagInfo));
-
-    /* Loop over the diagnostics to read info */
-    for(i=0; i<n; i++) {
-		nc_type dt;
-		int nd;
-		int d[3];
-		int na;
-		int len;
-
-		/* Diagnostic number (must be equal to i) */
-		bm->dinfo[i].n = i;
-		/* Diagnostic name */
-		ncvarinq(fid,idlist[i],bm->dinfo[i].name,&dt,&nd,d,&na);
-
-		/* Diagnostic attributes */
-		ncattget(fid,idlist[i],"units",bm->dinfo[i].units);
-		ncattget(fid,idlist[i],"long_name",bm->dinfo[i].long_name);
-
-		ncattinq(fid,ncvarid(fid,bm->dinfo[i].name),"dtype",&dt,&len);
-
-
-		if( nctypelen(dt) != sizeof(FPINPUTTYPE))
-			quit("readBMDiagInfo: dtype attribute wrong type (%s)\n",bm->dinfo[i].name);
-		ncattget(fid,idlist[i],"dtype",&bm->dinfo[i].dtype);
-
-		ncattinq(fid,ncvarid(fid,bm->dinfo[i].name),"sumtype",&dt,&len);
-		if( nctypelen(dt) != sizeof(FPINPUTTYPE))
-			quit("readBMDiagInfo: sumtype attribute wrong type (%s)\n",bm->dinfo[i].name);
-		ncattget(fid,idlist[i],"sumtype",&bm->dinfo[i].sumtype);
-
-		bm->dinfo[i].flagid = 1;
-
-		if( verbose > 1 )
-			fprintf(stderr,"readBMDiagInfo: %d entry %s info read\n",i, bm->dinfo[i].name);
-	/*		fprintf(stderr,"with units: %s\n",bm->dinfo[i].units);
-			fprintf(stderr,"and long name: %s\n",bm->dinfo[i].long_name);
-	*/
-    }
-
-    /* Store number of diagnostics */
-//    bm->ndiag = n;
+//void
+//readBMDiagInfo(int fid, MSEBoxModel *bm)
+//{
+//    int ndims = 0;      /* Number of dimensions */
+//    int nvars = 0;      /* Number of variables */
+//    int ngatts = 0;     /* Number of global attributes */
+//    int recdim = 0;     /* ID of unlimited dimension */
+//    int t_id = 0;       /* Dimension ids */
+//    int b_id = 0;
+//    int dims[MAX_NC_DIMS];
+//    int *idlist = 0;
+//    long n = 0;
+//    int i = 0;//, b = 0;
 //
-//	fprintf(stderr, "Read in %d diagnostics\n", bm->ndiag);
+//    /* Set netCDF library error handling */
+//    ncopts = NC_VERBOSE | NC_FATAL;
 //
-//	/* Allocate memory for diagnostics */
-//    switch( sizeof(FPTYPE) ) {
-//	case sizeof(float):
-//	    bm->diagnost = (FPTYPE **)f_alloc2d(bm->ndiag,bm->nbox);
-//	    break;
-//	case sizeof(FPTYPE):
-//	    bm->diagnost = (FPTYPE **)alloc2d(bm->ndiag,bm->nbox);
-//	    break;
-//	default:
-//	    quit("setupMSEBoxModel: Unknown size for FPTYPE\n");
+//	if( verbose > 1 )
+//	fprintf(stderr,"Entering readBMDiagInfo\n");
+//
+//    /* Inquire about this file */
+//    ncinquire(fid,&ndims,&nvars,&ngatts,&recdim);
+//    if( ndims < 2 )
+//        quit("readBMDiagInfo: not enough dimensions\n");
+//    if( nvars < 2 )
+//        quit("readBMDiagInfo: not enough variables\n");
+//
+//    /* Check dimensions are as expected */
+//    if( (t_id = ncdimid(fid,"t"))  == -1 )
+//        quit("readBMDiagInfo: no t dimension\n");
+//    if( t_id != recdim )
+//        quit("readBMDiagInfo: t dimension not unlimited\n");
+//    if( (b_id = ncdimid(fid,"b"))  == -1 )
+//        quit("readBMDiagInfo: no b dimension\n");
+//
+//    /* Get dimension sizes and check against geometry */
+//    ncdiminq(fid,b_id,NULL,&n);
+//    if( n != bm->nbox )
+//        quit("readBMDiagInfo: Number of boxes (b) doesn't match geometry\n");
+//
+//    /* Find and count diagnostics */
+//    dims[0] = t_id;
+//    dims[1] = b_id;
+//    idlist = i_alloc1d(nvars);
+//    n = ncvarfind(fid,2,dims,"bmtype","diagnostic",idlist);
+//    if( n < 1 )
+//		warn("readBMDiagInfo: No diagnostics\n");
+//    if( verbose > 1 )
+//		fprintf(stderr,"readBMDiagInfo: %ld diagnostics\n",n);
+//
+//    /* Allocate space for diagnostic info */
+//    if( (bm->dinfo=(DiagInfo *)malloc(n*sizeof(DiagInfo))) == NULL )
+//	    quit("readBMDiagInfo: Can't allocate memory for info\n");
+//
+//	/* Clear tracer info */
+//    memset(bm->dinfo, 0, n*sizeof(DiagInfo));
+//
+//    /* Loop over the diagnostics to read info */
+//    for(i=0; i<n; i++) {
+//		nc_type dt;
+//		int nd;
+//		int d[3];
+//		int na;
+//		int len;
+//
+//		/* Diagnostic number (must be equal to i) */
+//		bm->dinfo[i].n = i;
+//		/* Diagnostic name */
+//		ncvarinq(fid,idlist[i],bm->dinfo[i].name,&dt,&nd,d,&na);
+//
+//		/* Diagnostic attributes */
+//		ncattget(fid,idlist[i],"units",bm->dinfo[i].units);
+//		ncattget(fid,idlist[i],"long_name",bm->dinfo[i].long_name);
+//
+//		ncattinq(fid,ncvarid(fid,bm->dinfo[i].name),"dtype",&dt,&len);
+//
+//
+//		if( nctypelen(dt) != sizeof(FPINPUTTYPE))
+//			quit("readBMDiagInfo: dtype attribute wrong type (%s)\n",bm->dinfo[i].name);
+//		ncattget(fid,idlist[i],"dtype",&bm->dinfo[i].dtype);
+//
+//		ncattinq(fid,ncvarid(fid,bm->dinfo[i].name),"sumtype",&dt,&len);
+//		if( nctypelen(dt) != sizeof(FPINPUTTYPE))
+//			quit("readBMDiagInfo: sumtype attribute wrong type (%s)\n",bm->dinfo[i].name);
+//		ncattget(fid,idlist[i],"sumtype",&bm->dinfo[i].sumtype);
+//
+//		bm->dinfo[i].flagid = 1;
+//
+//		if( verbose > 1 )
+//			fprintf(stderr,"readBMDiagInfo: %d entry %s info read\n",i, bm->dinfo[i].name);
+//	/*		fprintf(stderr,"with units: %s\n",bm->dinfo[i].units);
+//			fprintf(stderr,"and long name: %s\n",bm->dinfo[i].long_name);
+//	*/
 //    }
 //
-//    /* Set up pointers to data from each box */
-//    for(b=0; b<bm->nbox; b++) {
-//		bm->boxes[b].diagnost = bm->diagnost[b];
-//	}
+//    /* Store number of diagnostics */
+////    bm->ndiag = n;
+////
+////	fprintf(stderr, "Read in %d diagnostics\n", bm->ndiag);
+////
+////	/* Allocate memory for diagnostics */
+////    switch( sizeof(FPTYPE) ) {
+////	case sizeof(float):
+////	    bm->diagnost = (FPTYPE **)f_alloc2d(bm->ndiag,bm->nbox);
+////	    break;
+////	case sizeof(FPTYPE):
+////	    bm->diagnost = (FPTYPE **)alloc2d(bm->ndiag,bm->nbox);
+////	    break;
+////	default:
+////	    quit("setupMSEBoxModel: Unknown size for FPTYPE\n");
+////    }
+////
+////    /* Set up pointers to data from each box */
+////    for(b=0; b<bm->nbox; b++) {
+////		bm->boxes[b].diagnost = bm->diagnost[b];
+////	}
+////
+////	/* Initialise values */
+////    for(i=0; i<bm->ndiag; i++) {
+////		for(b=0; b<bm->nbox; b++) {
+////			bm->diagnost[b][i] = 0.0;
+////		}
+////	}
 //
-//	/* Initialise values */
-//    for(i=0; i<bm->ndiag; i++) {
-//		for(b=0; b<bm->nbox; b++) {
-//			bm->diagnost[b][i] = 0.0;
-//		}
-//	}
-
-
-    /* Free diagnostic id array */
-    i_free1d(idlist);
-}
+//
+//    /* Free diagnostic id array */
+//    i_free1d(idlist);
+//}
 
 /**//** Free any memory allocated during a readBMDiagInfo call.
  ****/

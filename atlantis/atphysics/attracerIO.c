@@ -324,8 +324,6 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm)
             printf("bm->tinfo[i].decay = %e\n",bm->tinfo[i].decay);
 
 
-
-
 		/* dissolved flag */
 		if( verbose > 2)
 			fprintf(stderr,"readBMTracerInfo: reading dissol\n");
