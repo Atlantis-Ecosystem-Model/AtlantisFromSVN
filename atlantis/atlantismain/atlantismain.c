@@ -340,7 +340,7 @@ int main(int argc, char *argv[]) {
 			writeBMFisheriesData(bm.ncOdetfishfid,bm.ncOdetfishdump,&bm,3);
 			ncsync(bm.ncOdetfishfid);
 			bm.ncOdetfishdump++;
-			refresh_FC(&bm);
+			Harvest_Refresh_Fishing_Stats(&bm);
 
 			/* Increment output time */
 			while( bm.tfishout < bm.t + bm.dt/2.0 )
@@ -388,13 +388,13 @@ int main(int argc, char *argv[]) {
 			if(bm.flag_fisheries_on){
                 printf("Call annual fisheries, management and economics related things (if appropriate)\n");
 
-                Annual_Harvest(&bm, logfp);
-                Annual_Management(&bm, logfp);
+                Harvest_Annual_Calculations(&bm, logfp);
+                Manage_Annual_Calculations(&bm, logfp);
 
 				//Annual_Fisheries_Mgmt(&bm, logfp);
 				if(bm.flagecon_on)
 					Annual_Economics(&bm, logfp);
-				Annual_Fisheries_Reset(&bm, logfp);
+				Harvest_Annual_Reset(&bm, logfp);
 			}
 		}
 
@@ -406,20 +406,20 @@ int main(int argc, char *argv[]) {
             printf("Call effort allocation and economics (if appropriate)\n");
 			/* Reset bimonthly effort if need be */
 			if(bm.Council_needed)
-				Visit_Council(&bm, logfp);
+				Manage_Visit_Council(&bm, logfp);
 
 			if( bm.flagecon_on ){
                 printf("Call economics\n");
 				Economics(&bm, logfp);
             }
 
-			Total_effort(&bm, logfp);
+			Manage_Calculate_Total_Effort(&bm, logfp);
 
 			/* To increase speed in debugging use this to provide fisheries with catches
 			while skipping biology.
 			*/
 			if(!do_biology){
-				Catch_Skip_Biology(&bm, logfp);
+				Harvest_Skip_biology(&bm, logfp);
 			}
 		}
 
@@ -465,6 +465,11 @@ int main(int argc, char *argv[]) {
  			for(b=0; b<bm.nbox; b++) {
 				if( bm.boxes[b].type != BOUNDARY ) {
 
+					/* Update overlap between group and fisheries distributions */
+					if (bm.flag_fisheries_on) {
+						Harvest_Update_Habitat_Overlap(&bm, bm.boxes[b].n);
+					}
+
 					biology(&bm, &bm.boxes[b], bm.t, bm.dt, logfp);
 
 					/* Check fish abundance */
@@ -475,8 +480,8 @@ int main(int argc, char *argv[]) {
 				}
 			}
 
-			Starve_Notice(&bm, logfp);
-			UpdateTempCatchArray(&bm, logfp);
+			Ecology_Starve_Notice(&bm, logfp);
+			Harvest_Update_Temp_Catch_Array(&bm, logfp);
 		}
 		/*
 		check_vals(&bm,newwctr,bm.wcnz,"water, after biology\n");
