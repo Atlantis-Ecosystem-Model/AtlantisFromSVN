@@ -45,6 +45,11 @@
 #include "atManageLib.h"
 #include "atecologylib.h"
 #include "atHarvestLib.h"
+#include <regex.h>
+#include <hash.h>
+#include <regExUtil.h>
+#include <atXMLUtil.h>
+#include <atHashUtil.h>
 
 
 int checkArray(FPTYPE **p, int sized, int entry_type, char *key);
@@ -629,8 +634,8 @@ void Textfile_Dump(MSEBoxModel *bm, FILE *llogfp)
 	if(do_biology)
 		TotalAbundance(bm, bm->dt, -2, llogfp);
 	if (do_manage && bm->flag_fisheries_on) {
-		Report_Fisheries_Stats(bm, llogfp);
-		Report_Annual_Fisheries_Stats(bm, llogfp);
+		Harvest_Report_Fisheries_Stats(bm, llogfp);
+		Harvest_Report_Annual_Stats(bm, llogfp);
 
 		if (bm->flagecon_on) {
 			Output_Econ_Indx(bm);
