@@ -77,34 +77,9 @@
 #include <stdlib.h>
 #include <assert.h>
 #include <math.h>
-#include <sjwlib.h>
-#include <attime.h>
-#include <atlog.h>
 #include <atHarvest.h>
-
-/*
- * Variables that are public to the atHarvest library.
- **/
-
-FPTYPE **k_cover;
-FPTYPE k_pattern;
-FPTYPE k_patches;
-FPTYPE k_mismatch;
-
-FPTYPE ***selectivity;
-FPTYPE ***FFCDR;
-FPTYPE ***SELchange;
-FPTYPE ***Pchange;
-FPTYPE ****Qchange;
-FPTYPE ***SWEPTchange;
-FPTYPE ****mFCchange;
-
-FPTYPE ****DISCRDchange;
-FPTYPE **CatchSum;
-int *checkedBox;
-FPTYPE **TotCumCatch;
-
-int **FisherySpeciesCatchFlags; /* Array to hold a flag for each fishery/species combinations to indicate which species are fished by which fisheries */
+#include <atlog.h>
+#include <atHarvestPrivate.h>
 
 
 /**************************************************************************//**

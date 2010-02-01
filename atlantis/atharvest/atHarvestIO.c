@@ -29,10 +29,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <math.h>
-#include <sjwlib.h>
-#include <attime.h>
-#include <atlog.h>
 #include "atHarvest.h"
 #include "atHarvestIO.h"
 

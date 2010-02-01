@@ -24,9 +24,6 @@
 #include <stdlib.h>
 #include <assert.h>
 #include <math.h>
-#include <sjwlib.h>
-#include <attime.h>
-#include <atlog.h>
 #include <atHarvest.h>
 #include <atecologylib.h>
 #include <convertXML.h>
@@ -351,7 +348,7 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 	/* The total Effort catch tracer */
 	FCindex = 0;
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-		if (strcmp(FisheryArray[nf].fisheryCode, "REC") == 0) {
+		if (FisheryArray[nf].isRec == TRUE) {
 			sprintf(name, "Tot_Effort_Recfish");
 			sprintf(longName, "Total effort of recreational fishery");
 		} else {
@@ -364,7 +361,7 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 	/* The average catch tracer */
 	FCindex = 0;
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-		if (strcmp(FisheryArray[nf].fisheryCode, "REC") == 0) {
+		if (FisheryArray[nf].isRec == TRUE) {
 			sprintf(name, "Avg_Catch_Sze_Recfish");
 			sprintf(longName, "Total effort of recreational fishery");
 		} else {

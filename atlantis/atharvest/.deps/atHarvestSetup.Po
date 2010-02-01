@@ -14,19 +14,16 @@ atHarvestSetup.o: atHarvestSetup.c /usr/include/stdio.h \
   /usr/include/sys/sysmacros.h /usr/include/bits/pthreadtypes.h \
   /usr/include/alloca.h /usr/include/assert.h /usr/include/math.h \
   /usr/include/bits/huge_val.h /usr/include/bits/mathdef.h \
-  /usr/include/bits/mathcalls.h ../sjwlib/include/sjwlib.h \
-  ../atlantisUtil/include/atlantisMem.h ../sjwlib/include/sjwalloc.h \
-  ../sjwlib/include/txt_param.h ../sjwlib/include/polyline.h \
-  ../sjwlib/include/colourtable.h ../sjwlib/include/mapproj.h \
-  ../sjwlib/include/datafile.h ../sjwlib/include/pointsourcesink.h \
-  ../sjwlib/include/timeseries.h ../sjwlib/include/ptrack.h \
-  ../sjwlib/include/xytoij.h ../sjwlib/include/gridlib.h \
-  ../atecology/include/attime.h ../atecology/include/atlog.h \
-  ../atharvest/include/atHarvest.h \
-  ../atlantismain/include/atlantisboxmodel.h \
+  /usr/include/bits/mathcalls.h ../atharvest/include/atHarvest.h \
+  ../sjwlib/include/sjwlib.h ../atlantisUtil/include/atlantisMem.h \
+  ../sjwlib/include/sjwalloc.h ../sjwlib/include/txt_param.h \
+  ../sjwlib/include/polyline.h ../sjwlib/include/colourtable.h \
+  ../sjwlib/include/mapproj.h ../sjwlib/include/datafile.h \
+  ../sjwlib/include/pointsourcesink.h ../sjwlib/include/timeseries.h \
+  ../sjwlib/include/ptrack.h ../sjwlib/include/xytoij.h \
+  ../sjwlib/include/gridlib.h ../atlantismain/include/atlantisboxmodel.h \
   ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
   ../atphysics/include/atPhysicsModule.h \
-  ../atmanage/include/atManageModule.h \
   ../atimplementation/include/atImplementationModule.h \
   ../atecology/include/atecologyModule.h \
   ../ateconomic/include/atEconomicModule.h \
@@ -123,6 +120,8 @@ atHarvestSetup.o: atHarvestSetup.c /usr/include/stdio.h \
 
 /usr/include/bits/mathcalls.h:
 
+../atharvest/include/atHarvest.h:
+
 ../sjwlib/include/sjwlib.h:
 
 ../atlantisUtil/include/atlantisMem.h:
@@ -149,12 +148,6 @@ atHarvestSetup.o: atHarvestSetup.c /usr/include/stdio.h \
 
 ../sjwlib/include/gridlib.h:
 
-../atecology/include/attime.h:
-
-../atecology/include/atlog.h:
-
-../atharvest/include/atHarvest.h:
-
 ../atlantismain/include/atlantisboxmodel.h:
 
 ../atlink/include/atLinkModule.h:
@@ -162,8 +155,6 @@ atHarvestSetup.o: atHarvestSetup.c /usr/include/stdio.h \
 ../atassess/include/atAssessModule.h:
 
 ../atphysics/include/atPhysicsModule.h:
-
-../atmanage/include/atManageModule.h:
 
 ../atimplementation/include/atImplementationModule.h:
 

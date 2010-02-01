@@ -20,9 +20,6 @@
 #include <assert.h>
 #include <math.h>
 #include <string.h>
-#include <sjwlib.h>
-#include <attime.h>
-#include <atlog.h>
 #include <atHarvest.h>
 
 /* Imposed Catch and Discard time series variables. */

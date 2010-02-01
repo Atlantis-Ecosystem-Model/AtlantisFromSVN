@@ -14,9 +14,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <math.h>
-#include <sjwlib.h>
-#include "atmanage.h"
+#include "atHarvest.h"
 
 /************************************************************************************//**
  *	Reads a list of time series of catch or effort from an ascii file.

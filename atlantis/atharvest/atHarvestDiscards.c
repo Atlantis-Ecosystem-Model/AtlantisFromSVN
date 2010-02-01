@@ -12,8 +12,6 @@
 #include <stdlib.h>
 #include <assert.h>
 #include <math.h>
-#include <attime.h>
-#include <atlog.h>
 #include <atHarvest.h>
 #include <atecologylib.h>
 

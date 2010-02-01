@@ -23,11 +23,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <math.h>
-#include <sjwlib.h>
-#include <attime.h>
-#include <atlog.h>
 #include "atHarvest.h"
+#include "atManageLib.h"
 
 /* Variable definitions */
 char **harvestindxNAME; /**< name of fisheries performance measures */
@@ -102,6 +99,7 @@ void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp) {
 	int b = 0, sp = 0, nf = 0, is_cute = 0, is_shark = 0, is_hab = 0, ij = 0, nid = 0;
 	FPTYPE tot_sp_catch = 0, totconflict = 0, catch_ratio = 0, sp_catch = 0, max_ratio = 0;
 	FPTYPE dtscale = 86400.0 / bm->dt;
+	int managementCost;
 
 	if (verbose > 0)
 		printf("Updating harvest performance measures\n");
@@ -200,7 +198,7 @@ void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp) {
 		/* Gear conflict */
 		harvestindx[nf][realconflict_id] = bm->FISHERYprms[nf][relconflict_id] * totconflict;
 
-		bm->manageindx[nf][mgmtcost_id] = 0;
+		managementCost = 0;
 		max_ratio = 0;
 
 		/* Species catch composition evenness - actually largest proportion of catch due to any one group */
@@ -218,11 +216,13 @@ void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp) {
 
 				/* Calculate management costs */
 				if ((TotCumCatch[sp][nf] > 0) && (bm->SP_FISHERYprms[nid][nf][TAC_id] < no_quota))
-					bm->manageindx[nf][mgmtcost_id]++;
+					managementCost++;
 			}
 		}
 		harvestindx[nf][sp_comp_id] = max_ratio;
 
+		/* Set the management performance indicator */
+		Manage_Set_Manage_Index(bm, nf, mgmtcost_id, managementCost);
 	}
 	return;
 }
