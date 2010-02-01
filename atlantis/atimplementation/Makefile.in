@@ -72,7 +72,6 @@ libatimplementation_a_AR = $(AR) $(ARFLAGS)
 libatimplementation_a_LIBADD =
 am__objects_1 = atAnnualImplementation.$(OBJEXT) \
 	atImplementationSetup.$(OBJEXT) \
-	atImplementationModule.$(OBJEXT) \
 	atImplementationParamIO.$(OBJEXT)
 am__objects_2 =
 am_libatimplementation_a_OBJECTS = $(am__objects_1) $(am__objects_2)
@@ -208,8 +207,8 @@ WARN = -Wall -Wextra -Wno-pointer-arith -Wstrict-prototypes \
 AM_CFLAGS = $(DEFINES) $(INCLUDE) $(DBG) $(OPT) $(EF) $(PG) $(WARN)
 lib_LIBRARIES = libatimplementation.a
 libatimplementation_adir = $(includedir)/atimplementation
-c_sources = atAnnualImplementation.c  atImplementationSetup.c atImplementationModule.c atImplementationParamIO.c 
-h_sources = atImplementationLib.h atImplementation.h atImplementationModule.h
+c_sources = atAnnualImplementation.c  atImplementationSetup.c atImplementationParamIO.c 
+h_sources = atImplementationLib.h atImplementation.h 
 libatimplementation_a_SOURCES = $(c_sources) $(h_sources)
 all: all-am
 
@@ -289,7 +288,6 @@ distclean-compile:
 	-rm -f *.tab.c
 
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atAnnualImplementation.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atImplementationModule.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atImplementationParamIO.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atImplementationSetup.Po@am__quote@
 

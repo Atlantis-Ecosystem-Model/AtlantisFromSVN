@@ -1,5 +1,12 @@
+/**
+ * 	\defgroup atImplementationLib atImplementationLib
+ *	\file atImplementationLib.h
+ *
+ *
+ */
+
 void Annual_Mgmt_Implementation(MSEBoxModel *bm, FILE *llogfp);
 
 
 /* Setup and IO functions */
-void initImplementation(MSEBoxModel *bm, FILE *llogfp);
+void Implementation_Init(MSEBoxModel *bm, FILE *llogfp);

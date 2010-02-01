@@ -1,51 +1,47 @@
-/**********************************************************************************//**
-\file Management Implementation functions that are performed annually.
-\ingroup atimplementation
-
-	File:	atAnnualImplementation.c
-	Author:	Beth Fulton
-	Created:	25/06/2009
-	Purpose:	C file for management implementation.
-	Revisions:
-
-	25-06-2009 Bec Gorton
-	Split the management module into management, harvest and management implementation.
-
-	28-10-2009 Bec Gorton
-	Removed references to the K_num_fished_sp and K_num_impacted_sp. Arrays that were this
-	size have been resized to K_num_tot_sp.
-
-	02-11-2009 Bec Gorton
-	Removed more references to K_num_fished_sp and K_num_impacted_sp.
-
-	03-11-2009 Bec Gorton
-	Fixed a stuffed reference to the TACChange array - this has been moved into the harvestModule structure.
-
-******************************************************************************************/
+/**
+ *  \ingroup atImplementationLib
+ * 	\file atAnnualImplementation.c
+ *  \brief Management Implementation functions that are performed annually.
+ * 	\author Beth Fulton 25/06/2009
+ *
+ * <b>Revisions</b>
+ *
+ * 25-06-2009 Bec Gorton
+ * Split the management module into management, harvest and management implementation.
+ *
+ * 28-10-2009 Bec Gorton
+ * Removed references to the K_num_fished_sp and K_num_impacted_sp. Arrays that were this
+ * size have been resized to K_num_tot_sp.
+ *
+ * 02-11-2009 Bec Gorton
+ * Removed more references to K_num_fished_sp and K_num_impacted_sp.
+ *
+ * 03-11-2009 Bec Gorton
+ * Fixed a stuffed reference to the TACChange array - this has been moved into the harvestModule structure.
+ *
+ */
 
 /*  Open library routines */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-#include <sjwlib.h>
-#include <attime.h>
-#include <atlog.h>
 #include "atImplementation.h"
+#include <atManageLib.h>
 
-void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp);
+static void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp);
 
-/**************************************************************************//**
- *	Annual management implementation model
- *****************************************************************************/
+/**
+ *	\brief Annual management implementation model
+ */
 void Annual_Mgmt_Implementation(MSEBoxModel *bm, FILE *llogfp){
 
 	Apply_Annual_Fisheries_Mgmt(bm, llogfp);
 }
 
 
-/**************************************************************************//**
- *	Apply annual management decisions to get final form of management for the coming year of
+/**
+ *	\brief Apply annual management decisions to get final form of management for the coming year of
  *	the model - concerned with setting TACS, dates for seasonal closures
  *	(currently only one closure per year implemented) and spatial closures for current year
  *
@@ -54,17 +50,16 @@ void Annual_Mgmt_Implementation(MSEBoxModel *bm, FILE *llogfp){
  *****************************************************************************/
 void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 {
-   // int cohort;
-	int fishery_id = 0, flagADJUSTmanage = 0, trigger_tripped = 0, sp = 0, /*nid = 0, */nf = 0, nstock = 0, nreg = 0, ij = 0,
+	int fishery_id = 0, flagADJUSTmanage = 0, trigger_tripped = 0, sp = 0, nf = 0, nstock = 0, nreg = 0, ij = 0,
 		diff = 0, k = 0, relk = 0, end_trigger_tripped = 0, flagTACchange = 0, flagseasonal = 0, flagSEASONchange = 0,
 		fishstartday = 0, fishendday = 0, season_length = 0, new_length = 0, high_trigger_tripped = 0,
-		high_end_trigger_tripped = 0, chrt = 0, TAC_num_changes = 0, i = 0, past_change = 0, now_change = 0, n = 0,
-		/*fished_chrt = 0, flag_sp = 0,	*/sn = 0, rn = 0, den = 0, pid = 0, /*sid = 0, */pseudo_survey_trip = 0,
+		high_end_trigger_tripped = 0, chrt = 0, TAC_num_changes = 0, n = 0,
+		sn = 0, rn = 0, den = 0, pid = 0, pseudo_survey_trip = 0,
 		in_quota = 0;
 
 	FPTYPE FC_restrict = 0, FC_period = 0, FC_period2 = 0, EFF_scale = 0, FC_thresh = 0, startpop = 0, fishnowpop = 0,
 		step1 = 0, TACorig = 0, TAC_scale = 0, SEASON_scale = 0, tempendday = 0, newfishendday = 0, FC_high_thresh = 0,
-		end_date = 0, TACmultA = 0, TACmultB = 0, TACstart = 0, TACperiod = 0, regtot = 0;
+		regtot = 0;
 	FPTYPE biomass;
 
 	if(verbose)
@@ -136,7 +131,8 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 			but that reduction is re-evaluated after the period FC_period2. So the
 			trigger system is reset, if the system is still poor the trigger will go off again */
 			if(trigger_tripped){
-				bm->manageindx[fishery_id][mgmtstability_id] = 0;
+				Manage_Set_Manage_Index(bm, fishery_id, mgmtstability_id, 0);
+				//manageindx[fishery_id][mgmtstability_id] = 0;
 
 				if( (bm->TAC_trigger[fishery_id][target_day_id] > 0.0) && ((bm->dayt > (bm->TAC_trigger[fishery_id][target_day_id] + FC_period2) || (bm->TAC_trigger[fishery_id][triggered_scalar_id] != 1.0))))
 					bm->TAC_trigger[fishery_id][target_day_id] = 0.0;
@@ -243,7 +239,8 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 				}
 			}
 			if(end_trigger_tripped){
-				bm->manageindx[fishery_id][mgmtstability_id] = 0;
+				Manage_Set_Manage_Index(bm, fishery_id, mgmtstability_id, 0);
+				//manageindx[fishery_id][mgmtstability_id] = 0;
 
 				if( (bm->TAC_trigger[fishery_id][endangered_day_id] > 0.0) && (bm->dayt > (bm->TAC_trigger[fishery_id][endangered_day_id] + FC_period2)))
 					bm->TAC_trigger[fishery_id][endangered_day_id] = 0.0;
@@ -285,7 +282,8 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 		/* If using scenario painting (i.e. not using assessments) then set new TACs if need be */
 		flagTACchange = (int)(bm->FISHERYprms[fishery_id][TACchange_id]);
 		if((!bm->do_assessing) && (flagTACchange > 0)){
-			bm->manageindx[fishery_id][mgmtstability_id] = 0;
+			Manage_Set_Manage_Index(bm, fishery_id, mgmtstability_id, 0);
+			//manageindx[fishery_id][mgmtstability_id] = 0;
 		/* Check to see which scalar (one based on stock or one based on endangered groups)
 			is required to calculate the new TAC adjustment */
 			if( effort_scale[fishery_id][target_tac_id] < effort_scale[fishery_id][endangered_tac_id] ){
@@ -310,33 +308,8 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 					/* Get forced species specific TAC scaling */
 					if(flagTACchange == change_forced){
 						TAC_num_changes = (int)(bm->SP_FISHERYprms[sp][fishery_id][TAC_num_changes_id]);
-						if((bm->dayt >= bm->atImplementationModule->TACchange[sp][fishery_id][0][start_id]) && (bm->atImplementationModule->TACchange[sp][fishery_id][0][start_id] != 0)){
-							for(i=0; i<TAC_num_changes; i++){
-								if( bm->dayt >= bm->atImplementationModule->TACchange[sp][fishery_id][i][start_id])
-									now_change = i;
-							}
-							end_date = (bm->atImplementationModule->TACchange[sp][fishery_id][now_change][start_id]
-								+ bm->atImplementationModule->TACchange[sp][fishery_id][now_change][period_id]);
-							past_change = now_change - 1;
-							TACmultA = bm->atImplementationModule->TACchange[sp][fishery_id][now_change][mult_id];
-							if(now_change > 0)
-								TACmultB = bm->atImplementationModule->TACchange[sp][fishery_id][past_change][mult_id];
-							else
-								TACmultB = 1.0;
-							TACstart = bm->atImplementationModule->TACchange[sp][fishery_id][now_change][start_id];
-							TACperiod = bm->atImplementationModule->TACchange[sp][fishery_id][now_change][period_id] + small_num;
+						TAC_scale = Get_Change_Scale(bm, TAC_num_changes, TACchange[sp][fishery_id]);
 
-							if( end_date < bm->dayt )
-								TAC_scale = TACmultA;
-							else {
-								if( TACmultA > TACmultB )
-									TAC_scale = TACmultB + (TACmultA - TACmultB) * (bm->dayt - TACstart) / TACperiod;
-								else
-									TAC_scale = TACmultB - (TACmultB - TACmultA) * (bm->dayt - TACstart) / TACperiod;
-							}
-							effort_scale[fishery_id][target_message_id] = 1;
-						} else
-							TAC_scale = 1.0;
 					}
 
 					/* Get new TAC */
@@ -504,8 +477,10 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 			} else
 				SEASON_scale = effort_scale[fishery_id][endangered_tac_id];
 
-			if(SEASON_scale != 1.0)
-				bm->manageindx[fishery_id][mgmtstability_id] = 0;
+			if(SEASON_scale != 1.0){
+				Manage_Set_Manage_Index(bm, fishery_id, mgmtstability_id, 0);
+				//manageindx[fishery_id][mgmtstability_id] = 0;
+			}
 
 			new_length = (int)floor(ROUNDGUARD + (season_length * SEASON_scale));
 
