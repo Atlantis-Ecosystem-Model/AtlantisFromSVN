@@ -1,12 +1,7 @@
 /**
- * \defgroup atManageLib atManageLib
- *
- * The management module of Atlantis
- *
- *
- */
-/*
- *   atmanage.h is a header file for managemment routines in south east ecological models
+ *  \ingroup atManageLib
+ *	\file atmanage.h
+ *   atmanage.h is a header file for management routines in south east ecological models
  *   Author: Beth Fulton
  *   CSIRO Marine Laboratories,  2004
  *
@@ -63,8 +58,8 @@
 #include <atTracer.h>
 #include <atlantisutil.h>
 #include "atManageLib.h"
-#include "atecologylib.h"
-#include "atHarvestLib.h"
+//#include "atecologylib.h"
+//#include "atHarvestLib.h"
 
 /***********************************************************************************
 Modelling variables for control of processes within the model
@@ -96,6 +91,22 @@ int POP_max_num_changes,
  */
 extern char **manageindxNAME;		   /**< name of management performance measures */
 extern FPTYPE **manageindx;	       /**< management performance measures */
+extern FPTYPE **mEff;
+extern FPTYPE **gear_conflict;
+extern FPTYPE **origEffort_vdistrib;
+extern FPTYPE *whichrefi;
+extern FPTYPE ***CAPchange;
+extern FPTYPE ***EFFORTchange;
+
+
+extern FPTYPE ***MPAendangeredlist;        /**< List of potential zoning (spatial management) based on
+								           PET species needs */
+
+extern FPTYPE **MPAoverfishedlist;         /* List of potential zoning (spatial management) based on
+								           overfished species (for US-like system) */
+
+extern FPTYPE ***LeverQueue;				/* MSY-based management queue */
+
 
 /**************************************************************************
   Function prototypes
@@ -109,13 +120,8 @@ void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp);
 
 
 /* Initialisation routines */
+int readModelManageParameters(MSEBoxModel *bm, char *filename);
 
-int  readModelBioParameter(MSEBoxModel *bm, char *filename);
-int  readModelFCParameter(MSEBoxModel *bm, char *filename, FILE *llogfp);
-int  trIndex(TracerInfo *tinfo, int n, char* name);
-
-void FreeFCParamArrays(MSEBoxModel *bm);
-void Load_MPAlist_From_File(MSEBoxModel *bm, FILE *llogfp);
 
 void Setup_MPA_Lists(MSEBoxModel *bm, FILE *llogfp);
 

@@ -32,10 +32,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-#include <sjwlib.h>
-#include <attime.h>
-#include <atlog.h>
+
+//#include <atlog.h>
 #include "atmanage.h"
+#include "atHarvestLib.h"
 
 
 /* File containing management and fisheries performance measures */

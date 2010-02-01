@@ -235,11 +235,10 @@
 #include <stdlib.h>
 #include <math.h>
 #include <malloc.h>
-#include <attime.h>
-#include <atlog.h>
 #include "atmanage.h"
 #include "atmanagesetup.h"
 #include <convertXML.h>
+#include "atHarvestLib.h"
 
 static int Init_Manage_Flags(MSEBoxModel *bm, FILE *llogfp);
 static void Allocate_Arrays_Pre_Load(MSEBoxModel *bm);
@@ -280,8 +279,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	printf("Initialise fisheries\n");
 
-	/* Allocate the management module */
-	allocateManageStruct(bm);
+	/* Setup the management performance names */
 	Set_Manage_Index_Names(bm);
 
 	/* Open the management performance output file */
@@ -421,112 +419,9 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Set up initial BiTAC and regional scalars based on BiTACReg1 and BiTACReg2 */
 	Calculate_BiTAC(bm, llogfp);
-//
-//	/* Read in BiTACs for use later */
-//	for (bim = 0; bim < 6; bim++) {
-//
-//		/* FIX - need to generalise regional TAC so don't need to use this 2 region - north-south - assumption check */
-//		if (bm->K_num_active_reg > 2)
-//			Kreg = 2;
-//		else
-//			Kreg = bm->K_num_active_reg;
-//
-//		/* Get total values and regional splits sorted */
-//		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-//			if (FunctGroupArray[sp].isImpacted == TRUE) {
-//
-//				/* Total combined % of total TAC */
-//				for (nreg = 0; nreg < Kreg; nreg++) {
-//					bm->BiTAC_sp[bim][nreg][sp][now_id] = bm->BiTAC_sp[bim][nreg][sp][old_id];
-//				}
-//				for (nreg = 0; nreg < 2; nreg++) {
-//					bm->BiTAC_sp[bim][totalreg_id][sp][nreg] = bm->BiTAC_sp[bim][0][sp][nreg] + bm->BiTAC_sp[bim][1][sp][nreg];
-//				}
-//
-//				/* Regional splits - assumes only two regions and assumes using cumTAC management (US-like system) */
-//				for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-//					if (bm->FISHERYprms[nf][flagmanage_id] == cumTACclosure_mgmt) {
-//						for (nreg = 0; nreg < Kreg; nreg++) {
-//							bm->RegionalData[sp][nreg][reg_tac_id] = bm->BiTAC_sp[bim][nreg][sp][now_id] / (bm->BiTAC_sp[bim][totalreg_id][sp][now_id]
-//									+ small_num);
-//						}
-//					}
-//				}
-//			}
-//		}
-//	}
-//
-//	/*	Group specific fisheries parameters (fishery specific parameters are
-//	 read in directly in readModelFCParameter()
-//	 */
-//	for (i = 0; i < nfleets; i++) {
-//		if (bm->FISHERYprms[i][flagmanage_id] == coBRTACtrans_mgmt)
-//			quit(
-//					"Code maybe incomplete, contact the idiot who wrote this and ask if the <companion, regional and basket TACs where basket groups can transition to individual TAC> option is complete yet\n");
-//
-//		//
-//		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-//			if (FunctGroupArray[sp].isImpacted == TRUE) {
-//				postLoadFISHERYParams(bm, sp, i);
-//			}
-//		}
-//
-//		/* Convert TACs from tonnes to kg */
-//		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-//			if (FunctGroupArray[sp].isImpacted == TRUE) {
-//
-//				bm->SP_FISHERYprms[sp][i][trip_lim_id] *= (kg_2_mg / bm->X_CN);
-//
-//				/* If at MAXDOUBLE already don't rescale */
-//				if (bm->SP_FISHERYprms[sp][i][TAC_id] < MAXDOUBLE) {
-//					bm->SP_FISHERYprms[sp][i][TAC_id] *= 1000.0;
-//					bm->TACamt[sp][i][now_id] *= 1000.0;
-//					for (bim = 0; bim < 6; bim++) {
-//						bm->BiTACamt[bim][sp][i][now_id] *= 1000.0;
-//					}
-//				}
-//
-//				/* Convert catch_allowed from tonnes to mg */
-//				if (bm->SP_FISHERYprms[sp][i][catch_allowed] < no_quota) {
-//					bm->SP_FISHERYprms[sp][i][catch_allowed] *= (t_2_mg / bm->X_CN);
-//					/* Identify fisheries participating in quotas (catch allowed set to TAC so use catch allowed here) */
-//					bm->inQuota[i][sp] = 1;
-//				}
-//
-//				if (bm->inQuota[i][sp]) {
-//					for (bim = 0; bim < 6; bim++)
-//						bm->BiTACamt[bim][sp][i][now_id] = no_quota;
-//				}
-//			}
-//		}
-//		if (!i)
-//			bm->FISHERYprms[i][flagconflict_id] = 0;
-//
-//		for (fishery_id = 0; fishery_id < nfleets; fishery_id++) {
-//			if (bm->atManageModule->gear_conflict[i][fishery_id])
-//				bm->FISHERYprms[i][flagconflict_id] = 1;
-//		}
-//	}
-//
-//	/* Convert regional BiTAC from proportion to actual TAC for use later */
-//	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-//		if (FunctGroupArray[sp].isImpacted == TRUE) {
-//			for (nreg = 0; nreg < bm->K_num_active_reg; nreg++) {
-//				for (bim = 0; bim < 6; bim++) {
-//					sumBiTAC = 0;
-//					for (i = 0; i < nfleets; i++) {
-//						sumBiTAC += bm->BiTAC_sp[bim][nreg][sp][now_id] * bm->TACamt[sp][i][now_id];
-//					}
-//					bm->BiTAC_sp[bim][nreg][sp][now_id] = sumBiTAC;
-//				}
-//			}
-//		}
-//	}
 
 	/* Calculate the global flagimpose value */
 	Calculate_Flag_Impose(bm);
-
-
 
 	/* TAC and Fisheries_Indices Check */
 	if (bm->debug == debug_assess) {
@@ -582,7 +477,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 			}
 
 			/* Identify target and limit reference points */
-			if (bm->atManageModule->whichrefi[sp]) {
+			if (whichrefi[sp]) {
 				/* Target species reference points */
 				FunctGroupArray[sp].speciesParams[BrefA_id] = bm->targ_refA;
 				FunctGroupArray[sp].speciesParams[BrefB_id] = bm->targ_refB;
@@ -655,9 +550,9 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 		for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
 			for (i = 0; i < bm->FISHERYprms[fisheryIndex][EFF_num_changes_id]; i++) {
-				if (bm->atManageModule->EFFORTchange[fisheryIndex][i][mult_id] < 0)
+				if (EFFORTchange[fisheryIndex][i][mult_id] < 0)
 					quit("Effort_mult_%s must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n", getFisheryName(bm, fisheryIndex));
-				if (bm->atManageModule->EFFORTchange[fisheryIndex][i][period_id] == 0)
+				if (EFFORTchange[fisheryIndex][i][period_id] == 0)
 					quit("EffortChange_period_%s must be >0, if not using it set it to 1, if want decrease make it a fraction\n", getFisheryName(bm,
 							fisheryIndex));
 			}
@@ -818,7 +713,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 				if (bm->FISHERYprms[fishery_id][EffortLevel_id] == 0) {
 					no_mEff = 1;
 					for (ij = 0; ij < 4; ij++) {
-						if (bm->atManageModule->mEff[fishery_id][ij] > 0)
+						if (mEff[fishery_id][ij] > 0)
 							no_mEff = 0;
 					}
 
@@ -889,7 +784,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	 initialise the LeverQueue accordingly
 	 */
 	need_LeverQueue = 0;
-	bm->atManageModule->LeverQueue = 0;
+	LeverQueue = 0;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
 			FunctGroupArray[sp].speciesParams[use_lever_id] = LeverUsei[sp];
@@ -903,7 +798,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	if (need_LeverQueue) {
 		/* Initialise LeverQueue array as using US-like MSY-based management */
 		num_years = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
-		bm->atManageModule->LeverQueue = AllocInit3DArrayDouble(num_years, bm->K_num_fisheries, bm->K_num_tot_sp, 1.0);
+		LeverQueue = AllocInit3DArrayDouble(num_years, bm->K_num_fisheries, bm->K_num_tot_sp, 1.0);
 		bm->do_MSY = 1;
 	}
 
@@ -914,7 +809,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/* Free memory for those parameter arrays no longer needed (as allocated
 	 to species/time/cohort specific entries of larger arrays */
 	printf("Free unneeded memory\n");
-	free1d(bm->atManageModule->whichrefi);
+	free1d(whichrefi);
 	d_free1d(FrefAi);
 	d_free1d(LeverUsei);
 	return;
@@ -1035,7 +930,7 @@ void Calculate_BiTAC(MSEBoxModel *bm, FILE *llogfp){
 			bm->FISHERYprms[i][flagconflict_id] = 0;
 
 		for (fishery_id = 0; fishery_id < bm->K_num_fisheries; fishery_id++) {
-			if (bm->atManageModule->gear_conflict[i][fishery_id])
+			if (gear_conflict[i][fishery_id])
 				bm->FISHERYprms[i][flagconflict_id] = 1;
 		}
 	}
@@ -1118,11 +1013,11 @@ void Calculate_Effort_Depth(MSEBoxModel *bm) {
 						sumnz2 = 0.0;
 						for (k = 0; k < bm->boxes[ij].nz; k++) {
 							layerk = k + diffdeep;
-							sumnz1 += bm->atManageModule->origEffort_vdistrib[nf][layerk];
-							sumnz2 += bm->atManageModule->origEffort_vdistrib[nf][k];
+							sumnz1 += origEffort_vdistrib[nf][layerk];
+							sumnz2 += origEffort_vdistrib[nf][k];
 						}
 						if (sumnz1 < sumnz2) {
-							vertdistrib = bm->atManageModule->origEffort_vdistrib[nf][b] / sumnz2;
+							vertdistrib = origEffort_vdistrib[nf][b] / sumnz2;
 						} else if (!sumnz1) {
 							if (bm->FISHERYprms[nf][flagdempelfishery_id] && (b == 0)) {
 								vertdistrib = 1;
@@ -1133,17 +1028,17 @@ void Calculate_Effort_Depth(MSEBoxModel *bm) {
 							}
 						} else {
 							layerk = b + diffdeep;
-							vertdistrib = bm->atManageModule->origEffort_vdistrib[nf][layerk] / sumnz1;
+							vertdistrib = origEffort_vdistrib[nf][layerk] / sumnz1;
 						}
 					} else
-						vertdistrib = bm->atManageModule->origEffort_vdistrib[nf][b];
+						vertdistrib = origEffort_vdistrib[nf][b];
 				} else
 					vertdistrib = 0;
 				Effort_vdistrib[ij][b][nf] = vertdistrib;
 			}
 		}
 	}
-	free2d(bm->atManageModule->origEffort_vdistrib);
+	free2d(origEffort_vdistrib);
 
 }
 
@@ -1246,9 +1141,19 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 	SEASONAL = AllocInit2DArrayDouble(2, nfleets, 0.0);
 	bm->reg_season = (int *) i_alloc1d(bm->K_num_reg);
 
+	mEff = AllocInit2DArrayDouble(4, bm->K_num_fisheries,0.0);
+	gear_conflict = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->K_num_fisheries, 0.0);
+
+	MPAendangeredlist = AllocInit3DArrayDouble(bm->K_num_fisheries, bm->nbox, 365, 1.0);
+	MPAoverfishedlist = AllocInit2DArrayDouble(bm->K_num_tot_sp, bm->nbox, 1.0);
+
 	/* Performance indicators */
 	manageindxNAME = (char **) c_alloc2d(20, K_num_manage_indx);
 	manageindx = AllocInit2DArrayDouble(K_num_manage_indx, bm->K_num_fisheries, 0.0);
+
+	if (bm->flag_fisheries_on == TRUE) {
+		origEffort_vdistrib = AllocInit2DArrayDouble(bm->wcnz,bm->K_num_fisheries, 0.0);
+	}
 }
 
 void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
@@ -1358,8 +1263,6 @@ void Manage_Free(MSEBoxModel *bm) {
 	/* Close the management performance output file */
 	Close_Management_Index_File(bm);
 
-	/* Free the management structure */
-	freeManageStruct(bm);
 	d_free2d(bm->TripCatch);
 
 	if (!bm->flag_fisheries_on) {
@@ -1388,6 +1291,18 @@ void Manage_Free(MSEBoxModel *bm) {
 	free2d(SEASONAL);
 
 	free2d(FC_case);
+	free2d(mEff);
+	free2d(gear_conflict);
+	free3d(MPAendangeredlist);
+	free2d(MPAoverfishedlist);
+
+
+	if (bm->flag_fisheries_on == TRUE) {
+		free3d(CAPchange);
+		free3d(EFFORTchange);
+	}
+	if(LeverQueue)
+		d_free3d(LeverQueue);
 
 	/** Free the fisheries time series memory */
 	Harvest_Free_Time_Series(bm->tsResid, bm->ntsResid);

@@ -1,4 +1,6 @@
-/*
+/**
+ *  \ingroup atManageLib
+ *	\file atmanagesetup.h
  *   atmanagesetup.h is a header file for parameter array read in information
  *   for the  ecological module in south east study
  *
@@ -64,4 +66,4 @@ Defining keys to arrays for preference and fish distribution parameters.
 These are exactly the same as the names used in the parameter file.
 */
 
-int readModelManageParameters(MSEBoxModel *bm, char *filename);
+

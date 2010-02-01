@@ -1,31 +1,28 @@
-/**********************************************************************************//**
- * \ingroup atmanage
-    File:		atmanagesetup.c
-	Created:	8/8/2004
-	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2004
-				Based on work by Ouyang and Fulton for Port Phillip Bay
-	Purpose:	C file for running the setup of ecological models
-				in south east.
-
-    Note:
- 	1. Some names of variables or subroutines are self-explaining.
- 	2. In the names or comments, WC means Water Column, Sm Sediment.
-
-    Revisions: 10/8/2004 Created from the msebiolsetup.c file
-
-	19/03/2008 Bec Gorton
-
-		Changed the atmpats code to use the standard allocInit functions.
-		Moved the data read code into loops.
-
-	28-10-2009 Bec Gorton
-	Started removing references to K_num_fished_sp and K_num_impacted_sp.
-	Change references to arrays that have been moved into a module structure.
-	Change the input parsing code to use the new XML parsing code.
-	Changed the arrays that are allocated to use the K_num_tot_sp value instead
-	of the K_num_fished_sp or K_num_impacted_sp value.
-
-************************************************************************************/
+/**
+ * \ingroup atmanageLib
+ * \file		atmanagesetup.c
+ * \author      Beth Fulton 8/8/2004
+ * \brief 		Functions to handle the setup of MPA lists.
+ * 				Based on work by Ouyang and Fulton for Port Phillip Bay
+ *
+ *	<b>Revisions</b>
+ *
+ *
+ *	10/8/2004 Created from the msebiolsetup.c file
+ *
+ *	19/03/2008 Bec Gorton
+ *
+ *	Changed the atmpats code to use the standard allocInit functions.
+ *	Moved the data read code into loops.
+ *
+ *	28-10-2009 Bec Gorton
+ *	Started removing references to K_num_fished_sp and K_num_impacted_sp.
+ * 	Change references to arrays that have been moved into a module structure.
+ * 	Change the input parsing code to use the new XML parsing code.
+ * 	Changed the arrays that are allocated to use the K_num_tot_sp value instead
+ * 	of the K_num_fished_sp or K_num_impacted_sp value.
+ *
+ */
 
 
 /*  Open library routines */
@@ -34,14 +31,16 @@
 #include <stdlib.h>
 #include <math.h>
 #include <malloc.h>
-#include <sjwlib.h>
-#include <attime.h>
-#include <atlog.h>
 #include "atmanage.h"
-//#include "atmanageParamIO.h"
+#include "atHarvestLib.h"
 
-/*
- * Basic MPA list setup
+/**
+ * Prototypes for static 'private' functions only defined in this file.
+ */
+static void Load_MPAlist_From_File(MSEBoxModel *bm, FILE *llogfp);
+
+/**
+ * \brief Basic MPA list setup
  *
  * Values are loaded with the rest of the management values.
  *	This function just sets array values.
@@ -174,7 +173,9 @@ void Setup_MPA_Lists(MSEBoxModel *bm,  FILE *llogfp)
 	return;
 }
 
-/* Set up explicit MPA lists for rolling MPAs *******************************************/
+/**
+ * \brief Set up explicit MPA lists for rolling MPAs
+ */
 void Load_MPAlist_From_File(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nfleets = bm->K_num_fisheries;

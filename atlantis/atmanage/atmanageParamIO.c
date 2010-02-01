@@ -1,5 +1,6 @@
 /**
- *	\file
+ * 	\ingroup atManageLib
+ *	\file atmanageParamIO.c
  *	\brief Functions to load the management parameters from the manage.xml input document.
  *	Created: 12-08-06-2009 Bec Gorton CSIRO 2009
  *
@@ -19,27 +20,10 @@
 #include <math.h>
 #include <ctype.h>
 #include <malloc.h>
-#include <sjwlib.h>
-#include <netcdf.h>
 #include <atmanage.h>
-//#include <atmanagesetup.h>
 #include "convertXML.h"
-#include <libxml/xmlmemory.h>
-#include <libxml/parser.h>
-#include <libxml/xpath.h>
+#include "atFisheryXMLUtil.h"
 
-/* These functions are defined in the harvest input files */
-void readFisheryParamXML(MSEBoxModel *bm, xmlNodePtr parent, int paramID);
-void readFisheryParamXMLFloat(MSEBoxModel *bm, xmlNodePtr parent, char *paramName, int checkType, FPTYPE **targetArray, int size);
-void readFisheryParamXMLInt(MSEBoxModel *bm, xmlNodePtr parent, char *paramName, int checkType, int **targetArray, int size);
-
-void readFishedGroupParamXML(MSEBoxModel *bm, xmlNodePtr parent, char *paramName, int check_type, double **targetArray);
-
-void readImpactedGroupFisheryParamXML(MSEBoxModel *bm, xmlNodePtr parent, int paramID);
-void readFishedGroupFisheryParamXML(MSEBoxModel *bm, xmlNodePtr parent, int paramID) ;
-
-
-void readChangeXML(MSEBoxModel *bm, xmlNodePtr attributeGroup, char *paramName, int paramID, FPTYPE ***array);
 /**
  *	\brief Create the XML structure to hold the seasonal effort distribution for each fishery.
  */
@@ -278,7 +262,7 @@ void readEffortChangeXML(MSEBoxModel *bm, xmlNodePtr parent, char *paramName, in
 					attributeNode, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values,  numChanges);
 
 			for (b = 0; b < numChanges; b++)
-				bm->atManageModule->EFFORTchange[fisheryIndex][b][paramID] = values[b];
+				EFFORTchange[fisheryIndex][b][paramID] = values[b];
 
 			free(values);
 		}
@@ -357,7 +341,7 @@ void readMPAEndangeredXML(MSEBoxModel *bm, xmlNodePtr parent){
 
 		for (b = 0; b < bm->nbox; b++)
 			for(thisday = 0; thisday < 365; thisday++)
-				bm->atManageModule->MPAendangeredlist[thisday][b][fisheryIndex] = values[b];
+				MPAendangeredlist[thisday][b][fisheryIndex] = values[b];
 
 		free(values);
 
@@ -387,7 +371,7 @@ void readMPAOverFishedXML(MSEBoxModel *bm, xmlNodePtr parent){
 					attributeNode, proportion_check, FunctGroupArray[speciesIndex].groupCode, &values,  bm->nbox);
 
 			for (b = 0; b < bm->nbox; b++)
-				bm->atManageModule->MPAoverfishedlist[b][speciesIndex] = values[b];
+				MPAoverfishedlist[b][speciesIndex] = values[b];
 
 			free(values);
 		}
@@ -554,7 +538,7 @@ void readManagementEffortXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	if(groupingNode == NULL)
 		quit("readManagementEffortXML: Effort attribute group not found.\n");
 
-	readFisheryParamXMLFloat(bm, groupingNode, "PerscribedEffort", no_checking, bm->atManageModule->mEff, 4);
+	readFisheryParamXMLFloat(bm, groupingNode, "PerscribedEffort", no_checking, mEff, 4);
 
 	readFisheryParamXML(bm, groupingNode, mEff_max_id);
 	readFisheryParamXML(bm, groupingNode, mEff_a_id);
@@ -568,7 +552,7 @@ void readManagementEffortXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	readFisheryParamXML(bm, groupingNode, EffortLevel_id);
 
 	ReadPrescribedEffortDistributionXML(bm, groupingNode);
-	readFisheryParamXMLFloat(bm, groupingNode, "VerticalEffortDistribution", no_checking, bm->atManageModule->origEffort_vdistrib, bm->wcnz);
+	readFisheryParamXMLFloat(bm, groupingNode, "VerticalEffortDistribution", no_checking, origEffort_vdistrib, bm->wcnz);
 
 	/* Read in the new EffortPenalty values */
 	readEffortPenaltyXMLData(bm, groupingNode);
@@ -639,7 +623,7 @@ void readTACXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	bm->forage_refD = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, childGroupingNode,  proportion_check, "forage_refD" );
 	bm->forage_lim_ref = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, childGroupingNode,  proportion_check, "forage_lim_ref" );
 
-	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, childGroupingNode, binary_check, "whichref", &bm->atManageModule->whichrefi, bm->K_num_tot_sp);
+	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, childGroupingNode, binary_check, "whichref", &whichrefi, bm->K_num_tot_sp);
 
 	bm->TAC_multiyr = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, childGroupingNode,  no_checking, "TAC_multiyr" );
 	bm->critCPUE = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, childGroupingNode,  no_checking, "critCPUE" );
@@ -777,7 +761,7 @@ void readEffortChangedXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
     if ( bm->flagchangeeffort )
         Effort_max_num_changes = Manage_Get_Max_Fishery_Param ( bm, EFF_num_changes_id );
 
-    bm->atManageModule->EFFORTchange = AllocInit3DArrayDouble ( 4, Effort_max_num_changes, bm->K_num_fisheries, 0.0 );
+    EFFORTchange = AllocInit3DArrayDouble ( 4, Effort_max_num_changes, bm->K_num_fisheries, 0.0 );
 
 	readEffortChangeXML(bm, groupingNode, "StartChangeDay", start_id);
 	readEffortChangeXML(bm, groupingNode, "StartChangePeriod", period_id);
@@ -794,9 +778,9 @@ void readEffortChangedXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	CAP_max_num_changes = 1;
 	if ( bm->flagchangecap )
 		CAP_max_num_changes = Manage_Get_Max_Fishery_Param(bm, CAP_num_changes_id ) + 1;
-	bm->atManageModule->CAPchange = AllocInit3DArrayDouble ( 4, CAP_max_num_changes, bm->K_num_fisheries, 0.0 );
+	CAPchange = AllocInit3DArrayDouble ( 4, CAP_max_num_changes, bm->K_num_fisheries, 0.0 );
 
-	readChangeXML(bm, childGroupingNode, "CAPchange", CAP_num_changes_id, bm->atManageModule->CAPchange);
+	readChangeXML(bm, childGroupingNode, "CAPchange", CAP_num_changes_id, CAPchange);
 
 }
 
@@ -886,7 +870,7 @@ void readGearConflictXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 		quit("readGearConflictXML: Gear_Conflict attribute group not found.\n");
 
 
-	readFisheryParamXMLFloat(bm, groupingNode, "GearConflictBetweenFisheries", binary_check, bm->atManageModule->gear_conflict, bm->K_num_fisheries);
+	readFisheryParamXMLFloat(bm, groupingNode, "GearConflictBetweenFisheries", binary_check, gear_conflict, bm->K_num_fisheries);
 }
 
 

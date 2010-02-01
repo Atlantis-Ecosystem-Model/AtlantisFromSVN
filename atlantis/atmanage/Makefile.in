@@ -72,8 +72,7 @@ libatmanage_a_AR = $(AR) $(ARFLAGS)
 libatmanage_a_LIBADD =
 am_libatmanage_a_OBJECTS = atManageAnnual.$(OBJEXT) atmanage.$(OBJEXT) \
 	atmanagesetup.$(OBJEXT) athmindx.$(OBJEXT) atmpats.$(OBJEXT) \
-	atmanageio.$(OBJEXT) atManageModule.$(OBJEXT) \
-	atmanageParamIO.$(OBJEXT)
+	atmanageio.$(OBJEXT) atmanageParamIO.$(OBJEXT)
 libatmanage_a_OBJECTS = $(am_libatmanage_a_OBJECTS)
 DEFAULT_INCLUDES = -I.@am__isrc@ -I$(top_builddir)
 depcomp = $(SHELL) $(top_srcdir)/depcomp
@@ -205,8 +204,8 @@ AM_CFLAGS = $(DEFINES) $(INCLUDE) $(DBG) $(OPT) $(EF) $(PG) $(WARN)
 lib_LIBRARIES = libatmanage.a
 libatmanage_adir = $(includedir)/atmanage
 libatmanage_a_SOURCES = atManageAnnual.c atmanage.c \
-	atmanagesetup.c athmindx.c atmpats.c atmanageio.c atManageModule.c \
-    atmanage.h atManageModule.h atmanageParamIO.h atmanagesetup.h atmpasetup.h \
+	atmanagesetup.c athmindx.c atmpats.c atmanageio.c \
+    atmanage.h atmanageParamIO.h atmanagesetup.h atmpasetup.h \
     atmanageParamIO.c
 
 all: all-am
@@ -287,7 +286,6 @@ distclean-compile:
 	-rm -f *.tab.c
 
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atManageAnnual.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atManageModule.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/athmindx.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atmanage.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atmanageParamIO.Po@am__quote@

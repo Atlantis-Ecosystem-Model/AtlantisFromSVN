@@ -50,10 +50,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-#include <sjwlib.h>
-#include <attime.h>
-#include <atlog.h>
 #include "atmanage.h"
+#include "atHarvestLib.h"
 
 /* Static prototypes delarations of private functions */
 
@@ -403,14 +401,14 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 					yr_id += bm->thisyear; /* Year management will take effect */
 					switch (use_lever) {
 					case use_none: /* Nothing to do */
-						bm->atManageModule->LeverQueue[sp][nf][yr_id] = 1.0;
+						LeverQueue[sp][nf][yr_id] = 1.0;
 						break;
 					case use_effort: /* Effort change */
 					case use_catch: /* Quota change */
 					case use_space: /* Spatial management change */
 					case use_season: /* Season change */
 					case use_gear: /* Gear change */
-						bm->atManageModule->LeverQueue[sp][nf][yr_id] = Fratio;
+						LeverQueue[sp][nf][yr_id] = Fratio;
 						break;
 					default:
 						quit("No such lever for MSY based management (must be between %d for no lever to %d to for changing gear\n", use_none, use_gear);
@@ -993,7 +991,7 @@ void Do_MSY_Management(MSEBoxModel *bm, FILE *llogfp) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isFished == TRUE) {
 				use_lever = (int) (FunctGroupArray[sp].speciesParams[use_lever_id]);
-				lever_scale = bm->atManageModule->LeverQueue[sp][nf][bm->thisyear];
+				lever_scale = LeverQueue[sp][nf][bm->thisyear];
 
 				switch (use_lever) {
 				case use_none: /* Nothing to do */

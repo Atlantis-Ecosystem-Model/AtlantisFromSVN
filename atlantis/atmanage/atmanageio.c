@@ -28,9 +28,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-#include <sjwlib.h>
-#include <attime.h>
-#include <atlog.h>
 #include "atmanage.h"
 
 /* The file to report annual TAC set */

@@ -1,5 +1,6 @@
 /**
-  \defgroup atmanage atmanage
+  \defgroup atManageLib
+  \file atManageLib.h
 
   The file that defines the management functions that are used outside the library.
 
