@@ -20,8 +20,7 @@ typedef struct {
 
 
 
-	/* File containing management and fisheries performance measures */
-	FILE *annhmindxfp;
+
 
 	FPTYPE **mEff;
 	FPTYPE **origEffort_vdistrib;

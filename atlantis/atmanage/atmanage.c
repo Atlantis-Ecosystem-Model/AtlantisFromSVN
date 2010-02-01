@@ -1632,7 +1632,7 @@ void Check_For_Active_MPA(MSEBoxModel *bm, int fishery_id) {
 		 species for this fishery (using changing mpa locations) */
 			if (trigger_tripped) {
 				bm->MPA[ij][fishery_id] = bm->MPAlist[bm->thisyear][bm->TofY][ij][fishery_id];
-				bm->manageindx[fishery_id][mgmtstability_id] = 0;
+				manageindx[fishery_id][mgmtstability_id] = 0;
 			}
 			break;
 		case pet_mpa: /* Spatial management responds to the size of
@@ -1641,7 +1641,7 @@ void Check_For_Active_MPA(MSEBoxModel *bm, int fishery_id) {
 		 charismatic species population (using changing mpa locations) */
 			if (end_trigger_tripped) {
 				bm->MPA[ij][fishery_id] = bm->atManageModule->MPAendangeredlist[bm->TofY][ij][fishery_id];
-				bm->manageindx[fishery_id][mgmtstability_id] = 0;
+				manageindx[fishery_id][mgmtstability_id] = 0;
 			}
 			break;
 		case stock_pet_mpa: /* Spatial management responds to the size of the target
@@ -1652,12 +1652,12 @@ void Check_For_Active_MPA(MSEBoxModel *bm, int fishery_id) {
 		 (using changing mpa locations) */
 			if (trigger_tripped) {
 				temp_scale = bm->MPAlist[bm->thisyear][bm->TofY][ij][fishery_id];
-				bm->manageindx[fishery_id][mgmtstability_id] = 0;
+				manageindx[fishery_id][mgmtstability_id] = 0;
 			} else
 				temp_scale = 1.0;
 			if (end_trigger_tripped) {
 				temp_scale2 = bm->atManageModule->MPAendangeredlist[bm->TofY][ij][fishery_id];
-				bm->manageindx[fishery_id][mgmtstability_id] = 0;
+				manageindx[fishery_id][mgmtstability_id] = 0;
 			} else
 				temp_scale2 = 1.0;
 			if (temp_scale < temp_scale2)
@@ -2262,3 +2262,38 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 
 	return;
 }
+
+
+/**
+ *	\brief Find the maximum bm->FISHERYprms value for the given parameter.
+ *	The value returned will be the maximum of 1 and the max value + 1.
+ *
+ */
+int Manage_Get_Max_Fishery_Param(MSEBoxModel *bm, int paramIndex) {
+	int i;
+	int maxValue = 1;
+
+	for (i = 0; i < bm->K_num_fisheries; i++) {
+		if (bm->FISHERYprms[i][paramIndex] > maxValue)
+			maxValue = (int) (bm->FISHERYprms[i][paramIndex] + 1);
+	}
+	return maxValue;
+
+}
+/**
+ *	\brief Find the maximum bm->SP_FISHERYprms value for the given parameter.
+ *	The value returned will be the maximum of 1 and the max value + 1.
+ *
+ */
+int Manage_Get_Max_Species_Fishery_Param(MSEBoxModel *bm, int paramIndex) {
+	int maxValue, sp, i;
+
+	maxValue = 1;
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		for (i = 0; i < bm->K_num_fisheries; i++) {
+			maxValue = max ( maxValue, ( int ) bm->SP_FISHERYprms[sp][i][paramIndex] );
+		}
+	}
+	return maxValue;
+}
+

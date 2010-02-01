@@ -9,7 +9,7 @@
 	Revisions
 
 		28-10-2009 Bec Gorton
-		Added the getMaxFISHERYParmValue and getMaxSP_FISHERYParmValue - these functions find the max value for a given parameter in the appropriate array.
+		Added the Manage_Get_Max_Fishery_Param and Manage_Get_Max_Species_Fishery_Param - these functions find the max value for a given parameter in the appropriate array.
 
  **/
 
@@ -18,14 +18,24 @@
  *
  */
 void Manage_Annual_Calculations(MSEBoxModel *bm, FILE *llogfp);
-int getMaxFISHERYParmValue ( MSEBoxModel *bm, int paramIndex );
-int getMaxSP_FISHERYParmValue ( MSEBoxModel *bm, int paramIndex );
+int Manage_Get_Max_Fishery_Param ( MSEBoxModel *bm, int paramIndex );
+int Manage_Get_Max_Species_Fishery_Param ( MSEBoxModel *bm, int paramIndex );
 
 void Manage_Init(MSEBoxModel *bm, FILE *llogfp);
+void Manage_Free(MSEBoxModel *bm);
 
+
+int Manage_Get_Max_Fishery_Param(MSEBoxModel *bm, int paramIndex);
+int Manage_Get_Max_Species_Fishery_Param(MSEBoxModel *bm, int paramIndex);
 
 /* Effort calculations */
 void	Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp);
+
+
+/* Performance measures */
+void Manage_Set_Manage_Index(MSEBoxModel *bm, int nf, int index, FPTYPE value);
+FPTYPE Manage_Get_Manage_Index(MSEBoxModel *bm, int nf, int index);
+
 
 extern FPTYPE ***p_fishi, **k_cover, ***Effort_vdistrib, ****p_fish_origi,
 	**FC_hdistrib, **MPAendangered, **SEASONAL, **effort_scale,

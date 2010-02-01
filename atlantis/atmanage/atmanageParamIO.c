@@ -775,7 +775,7 @@ void readEffortChangedXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 
     Effort_max_num_changes = 1;
     if ( bm->flagchangeeffort )
-        Effort_max_num_changes = getMaxFISHERYParmValue ( bm, EFF_num_changes_id );
+        Effort_max_num_changes = Manage_Get_Max_Fishery_Param ( bm, EFF_num_changes_id );
 
     bm->atManageModule->EFFORTchange = AllocInit3DArrayDouble ( 4, Effort_max_num_changes, bm->K_num_fisheries, 0.0 );
 
@@ -793,7 +793,7 @@ void readEffortChangedXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	/* Get the maximum number of CAP changes so we can allocate the array and load the values */
 	CAP_max_num_changes = 1;
 	if ( bm->flagchangecap )
-		CAP_max_num_changes = getMaxFISHERYParmValue(bm, CAP_num_changes_id ) + 1;
+		CAP_max_num_changes = Manage_Get_Max_Fishery_Param(bm, CAP_num_changes_id ) + 1;
 	bm->atManageModule->CAPchange = AllocInit3DArrayDouble ( 4, CAP_max_num_changes, bm->K_num_fisheries, 0.0 );
 
 	readChangeXML(bm, childGroupingNode, "CAPchange", CAP_num_changes_id, bm->atManageModule->CAPchange);

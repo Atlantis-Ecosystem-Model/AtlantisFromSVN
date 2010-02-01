@@ -791,7 +791,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 	/** Update Management stability index and give TAC messages **/
 	/* Report changes in TACs */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-		bm->manageindx[nf][mgmtstability_id]++;
+		manageindx[nf][mgmtstability_id]++;
 
 		/* Only change management in fisheries where management active */
 		if (bm->FISHERYprms[nf][manage_on_id] < 1)
@@ -800,11 +800,11 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 		if (bm->TAC_trigger[nf][triggered_scalar_id] < 1.0) {
 			fprintf(llogfp, "Time: %e, fishery %s has at least one TAC reduction of %e\n", bm->dayt, FisheryArray[nf].fisheryCode,
 					bm->TAC_trigger[nf][triggered_scalar_id]);
-			bm->manageindx[nf][mgmtstability_id] = 0;
+			manageindx[nf][mgmtstability_id] = 0;
 		} else if (bm->TAC_trigger[nf][triggered_scalar_id] > 1.0) {
 			fprintf(llogfp, "Time: %e, fishery %s has at least one TAC increase  of %e\n", bm->dayt, FisheryArray[nf].fisheryCode,
 					bm->TAC_trigger[nf][triggered_scalar_id]);
-			bm->manageindx[nf][mgmtstability_id] = 0;
+			manageindx[nf][mgmtstability_id] = 0;
 		}
 	}
 

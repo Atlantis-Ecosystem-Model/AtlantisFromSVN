@@ -21,6 +21,10 @@
  * Removed direct references to the harvestindx array. This is now private within the harvest lib so
  * is accessed via functions defined in atHarvestLib.h
  *
+ * 01-02-2010 Bec Gorton
+ * Moved the management index and index name arrays into the management library. These are now private to this
+ * lib but can be set/get by public functions prototyped in atManageLib.h
+ *
  */
 
 /*  Open library routines */
@@ -33,6 +37,12 @@
 #include <atlog.h>
 #include "atmanage.h"
 
+
+/* File containing management and fisheries performance measures */
+static FILE *annhmindxfp;
+char **manageindxNAME;		   /**< name of management performance measures */
+FPTYPE **manageindx;	       /**< management performance measures */
+
 static void Write_Performance_Measures(FILE *fid, MSEBoxModel *bm);
 static FILE * Init_Performance_Measures_File(MSEBoxModel *bm);
 /**
@@ -40,12 +50,31 @@ static FILE * Init_Performance_Measures_File(MSEBoxModel *bm);
  */
 void Set_Manage_Index_Names(MSEBoxModel *bm) {
 
-	sprintf(bm->manageindxNAME[mgmtstability_id], "%s", "mgmtStability");
-	sprintf(bm->manageindxNAME[mgmtaccess_id], "%s", "mgmtAccess");
-	sprintf(bm->manageindxNAME[mgmtcost_id], "%s", "mgmtCost");
-	sprintf(bm->manageindxNAME[frstindx_id], "%s", "1stindx");
+	sprintf(manageindxNAME[mgmtstability_id], "%s", "mgmtStability");
+	sprintf(manageindxNAME[mgmtaccess_id], "%s", "mgmtAccess");
+	sprintf(manageindxNAME[mgmtcost_id], "%s", "mgmtCost");
+	sprintf(manageindxNAME[frstindx_id], "%s", "1stindx");
 
 	return;
+}
+
+
+void Open_Management_Index_File(MSEBoxModel *bm) {
+
+	annhmindxfp = Init_Performance_Measures_File(bm);
+}
+
+void Close_Management_Index_File(MSEBoxModel *bm){
+	/* Close the management and fisheries reporting file */
+	closeAtlantisOutputFile(annhmindxfp);
+}
+
+
+void Manage_Set_Manage_Index(MSEBoxModel *bm, int nf, int index, FPTYPE value) {
+	manageindx[nf][index] = value;
+}
+FPTYPE Manage_Get_Manage_Index(MSEBoxModel *bm, int nf, int index) {
+	return manageindx[nf][index];
 }
 
 /**
@@ -80,20 +109,20 @@ void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp) {
 
 		newindx = season_impact * TAC_impact * MPA_impact * TEP_impact;
 
-		first_indx = (int) (bm->manageindx[fishery_id][frstindx_id]);
+		first_indx = (int) (manageindx[fishery_id][frstindx_id]);
 		if (!first_indx)
-			oldindx = bm->manageindx[fishery_id][mgmtaccess_id];
+			oldindx = manageindx[fishery_id][mgmtaccess_id];
 		else {
 			oldindx = newindx;
-			bm->manageindx[fishery_id][frstindx_id] = 0;
+			manageindx[fishery_id][frstindx_id] = 0;
 		}
 
 		fprintf(llogfp, "oldindx = %e, newindx = %e\n ", oldindx, newindx);
 
-		bm->manageindx[fishery_id][mgmtaccess_id] = (oldindx + newindx) / 2.0;
+		manageindx[fishery_id][mgmtaccess_id] = (oldindx + newindx) / 2.0;
 
 		/* Finalise management costs */
-		bm->manageindx[fishery_id][mgmtcost_id] += mpa_enforce * bm->enforce_coefft;
+		manageindx[fishery_id][mgmtcost_id] += mpa_enforce * bm->enforce_coefft;
 	}
 
 	return;
@@ -107,11 +136,11 @@ void Output_Indices(MSEBoxModel *bm) {
 		fprintf(stderr, "Writing annual catch output (instead of puting it in a logfile)\n");
 
 	/* Initialise files if necessary */
-	if (!bm->atManageModule->annhmindxfp)
-		bm->atManageModule->annhmindxfp = Init_Performance_Measures_File(bm);
+	if (!annhmindxfp)
+		quit("Open_Management_Index_File must be called before Output_Indices \n");
 
 	/* Write output */
-	Write_Performance_Measures(bm->atManageModule->annhmindxfp, bm);
+	Write_Performance_Measures(annhmindxfp, bm);
 	return;
 }
 
@@ -138,7 +167,7 @@ FILE * Init_Performance_Measures_File(MSEBoxModel *bm) {
 
 	/* Management performance measures */
 	for (sp = 0; sp < K_num_manage_indx; sp++) {
-		fprintf(fid, " %s", bm->manageindxNAME[sp]);
+		fprintf(fid, " %s", manageindxNAME[sp]);
 	}
 
 	fprintf(fid, "\n");
@@ -165,7 +194,7 @@ void Write_Performance_Measures(FILE *fid, MSEBoxModel *bm) {
 
 		/* Management performance measures */
 		for (sp = 0; sp < K_num_manage_indx; sp++) {
-			fprintf(fid, " %e", bm->manageindx[nf][sp]);
+			fprintf(fid, " %e", manageindx[nf][sp]);
 		}
 
 		fprintf(fid, "\n");

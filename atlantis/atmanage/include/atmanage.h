@@ -90,6 +90,13 @@ extern FPTYPE k_wetdry, X_CN;
 int POP_max_num_changes,
 	max_co_sp;
 
+
+/** Model Performance Indicators
+ *
+ */
+extern char **manageindxNAME;		   /**< name of management performance measures */
+extern FPTYPE **manageindx;	       /**< management performance measures */
+
 /**************************************************************************
   Function prototypes
 */
@@ -117,6 +124,9 @@ void	Distance_to_Port(MSEBoxModel *bm);
 void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp);
 void Output_Indices(MSEBoxModel *bm);
 void Set_Manage_Index_Names(MSEBoxModel *bm);
+void Open_Management_Index_File(MSEBoxModel *bm);
+void Close_Management_Index_File(MSEBoxModel *bm);
+
 
 /* Record output prototypes */
 void Report_TACs(MSEBoxModel *bm, FILE *llogfp);
