@@ -52,22 +52,6 @@
 #include "atecologylib.h"
 #include "atHarvestLib.h"
 
-/* Variable definitions */
-FPTYPE **mEff;
-FPTYPE **gear_conflict;
-FPTYPE **origEffort_vdistrib;
-FPTYPE *whichrefi;
-FPTYPE ***CAPchange;
-FPTYPE ***EFFORTchange;
-
-FPTYPE ***MPAendangeredlist;        /**< List of potential zoning (spatial management) based on
-								           PET species needs */
-
-FPTYPE **MPAoverfishedlist;         /* List of potential zoning (spatial management) based on
-								           overfished species (for US-like system) */
-
-FPTYPE ***LeverQueue;				/* MSY-based management queue */
-
 
 /* Static prototypes delarations of private functions */
 static FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp);

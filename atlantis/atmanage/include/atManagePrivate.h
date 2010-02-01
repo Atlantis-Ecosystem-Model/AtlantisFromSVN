@@ -1,8 +1,7 @@
 /**
  *  \ingroup atManageLib
- *	\file atmanagesetup.h
- *   atmanagesetup.h is a header file for parameter array read in information
- *   for the  ecological module in south east study
+ *	\file atManagePrivate.h
+ *   Definitions of the variables that are private to the atManageLib.
  *
  *   Author: Beth Fulton
  *   CSIRO Marine Laboratories
@@ -53,17 +52,29 @@
 Modelling variables for control of processes within the model
 */
 
-int /***catchind = 0, */*flagdropeffort = 0, **BoxKeyMap = 0, *MPAKeyMap = 0, *checkedbox = 0, need_discard;
+int *flagdropeffort = 0, **BoxKeyMap = 0, *MPAKeyMap = 0, *checkedbox = 0, need_discard;
 
 FPTYPE ***p_fishi = 0, **k_cover = 0, ***Effort_vdistrib = 0, ****p_fish_origi = 0,
-	***EFFORTchange = 0,   /****Effort_hdistrib = 0,*/
+	***EFFORTchange = 0,
 	**FC_hdistrib = 0, **MPAendangered = 0, **SEASONAL = 0, **effort_scale = 0,
 	 *oldFishEndDay = 0, *scale_effort = 0, *prev_mult = 0,
 	 **FC_case, *DistPeak = 0, *FrefAi = 0, *LeverUsei = 0;
 
-/*******************************************************************
-Defining keys to arrays for preference and fish distribution parameters.
-These are exactly the same as the names used in the parameter file.
-*/
+
+FPTYPE **mEff;
+FPTYPE **gear_conflict;
+FPTYPE **origEffort_vdistrib;
+FPTYPE *whichrefi;
+FPTYPE ***CAPchange;
+FPTYPE ***EFFORTchange;
+
+FPTYPE ***MPAendangeredlist;        /**< List of potential zoning (spatial management) based on
+								           PET species needs */
+
+FPTYPE **MPAoverfishedlist;         /* List of potential zoning (spatial management) based on
+								           overfished species (for US-like system) */
+
+FPTYPE ***LeverQueue;				/* MSY-based management queue */
+
 
 

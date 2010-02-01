@@ -30,7 +30,7 @@ atmanagesetup.o: atmanagesetup.c /usr/include/stdio.h \
   ../atCLAMLink/include/atCLAMModule.h ../atlantisUtil/include/atTracer.h \
   ../atlantisUtil/include/atlantisutil.h \
   ../atlantisUtil/include/atFisheryStructure.h \
-  ../atmanage/include/atManageLib.h ../atmanage/include/atmanagesetup.h \
+  ../atmanage/include/atManageLib.h ../atmanage/include/atManagePrivate.h \
   ../ConvertAtlantis/include/convertXML.h \
   /usr/include/libxml2/libxml/xmlmemory.h \
   /usr/include/libxml2/libxml/xmlversion.h \
@@ -171,7 +171,7 @@ atmanagesetup.o: atmanagesetup.c /usr/include/stdio.h \
 
 ../atmanage/include/atManageLib.h:
 
-../atmanage/include/atmanagesetup.h:
+../atmanage/include/atManagePrivate.h:
 
 ../ConvertAtlantis/include/convertXML.h:
 
