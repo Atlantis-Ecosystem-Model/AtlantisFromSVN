@@ -4,10 +4,10 @@ lib_LIBRARIES=libatmanage.a
 
 libatmanage_adir=$(includedir)/atmanage
 
-libatmanage_a_SOURCES = atManageAnnual.c atmanage.c \
-	atmanagesetup.c athmindx.c atmpats.c atmanageio.c \
-    atmanage.h atmanageParamIO.h atmanagesetup.h atmpasetup.h \
-    atmanageParamIO.c
+libatmanage_a_SOURCES = atManageAnnual.c atManage.c \
+	atManageSetup.c atManageIndex.c atManageMPATS.c atManageIO.c \
+    atManage.h atManageParamIO.h atManagePrivaye.h \
+    atManageParamIO.c
 
 # overide the -O2 flag
 CFLAGS=

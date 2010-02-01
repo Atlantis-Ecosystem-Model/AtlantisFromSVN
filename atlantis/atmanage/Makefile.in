@@ -70,9 +70,10 @@ AR = ar
 ARFLAGS = cru
 libatmanage_a_AR = $(AR) $(ARFLAGS)
 libatmanage_a_LIBADD =
-am_libatmanage_a_OBJECTS = atManageAnnual.$(OBJEXT) atmanage.$(OBJEXT) \
-	atmanagesetup.$(OBJEXT) athmindx.$(OBJEXT) atmpats.$(OBJEXT) \
-	atmanageio.$(OBJEXT) atmanageParamIO.$(OBJEXT)
+am_libatmanage_a_OBJECTS = atManageAnnual.$(OBJEXT) atManage.$(OBJEXT) \
+	atManageSetup.$(OBJEXT) atManageIndex.$(OBJEXT) \
+	atManageMPATS.$(OBJEXT) atManageIO.$(OBJEXT) \
+	atManageParamIO.$(OBJEXT)
 libatmanage_a_OBJECTS = $(am_libatmanage_a_OBJECTS)
 DEFAULT_INCLUDES = -I.@am__isrc@ -I$(top_builddir)
 depcomp = $(SHELL) $(top_srcdir)/depcomp
@@ -203,10 +204,10 @@ WARN = -Wall -Wextra -Wno-pointer-arith -Wstrict-prototypes \
 AM_CFLAGS = $(DEFINES) $(INCLUDE) $(DBG) $(OPT) $(EF) $(PG) $(WARN)
 lib_LIBRARIES = libatmanage.a
 libatmanage_adir = $(includedir)/atmanage
-libatmanage_a_SOURCES = atManageAnnual.c atmanage.c \
-	atmanagesetup.c athmindx.c atmpats.c atmanageio.c \
-    atmanage.h atmanageParamIO.h atmanagesetup.h atmpasetup.h \
-    atmanageParamIO.c
+libatmanage_a_SOURCES = atManageAnnual.c atManage.c \
+	atManageSetup.c atManageIndex.c atManageMPATS.c atManageIO.c \
+    atManage.h atManageParamIO.h atManagePrivaye.h \
+    atManageParamIO.c
 
 all: all-am
 
@@ -285,13 +286,13 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atManage.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atManageAnnual.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/athmindx.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atmanage.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atmanageParamIO.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atmanageio.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atmanagesetup.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atmpats.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atManageIO.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atManageIndex.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atManageMPATS.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atManageParamIO.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/atManageSetup.Po@am__quote@
 
 .c.o:
 @am__fastdepCC_TRUE@	$(COMPILE) -MT $@ -MD -MP -MF $(DEPDIR)/$*.Tpo -c -o $@ $<

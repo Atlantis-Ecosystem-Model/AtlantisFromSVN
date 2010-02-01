@@ -28,7 +28,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-#include "atmanage.h"
+#include "atManage.h"
 
 /* The file to report annual TAC set */
 FILE *anntacfp;

@@ -48,7 +48,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
-#include "atmanage.h"
+#include "atManage.h"
 #include "atecologylib.h"
 #include "atHarvestLib.h"
 

@@ -50,7 +50,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-#include "atmanage.h"
+#include "atManage.h"
 #include "atHarvestLib.h"
 
 /* Static prototypes delarations of private functions */

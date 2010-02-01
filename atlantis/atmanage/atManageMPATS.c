@@ -31,7 +31,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <malloc.h>
-#include "atmanage.h"
+#include "atManage.h"
 #include "atHarvestLib.h"
 
 /**

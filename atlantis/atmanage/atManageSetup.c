@@ -235,7 +235,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <malloc.h>
-#include "atmanage.h"
+#include "atManage.h"
 #include "atManagePrivate.h"
 #include <convertXML.h>
 #include "atHarvestLib.h"
