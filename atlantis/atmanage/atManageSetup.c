@@ -243,7 +243,6 @@
 static int Init_Manage_Flags(MSEBoxModel *bm, FILE *llogfp);
 static void Allocate_Arrays_Pre_Load(MSEBoxModel *bm);
 static void Allocate_Arrays_Post_Load(MSEBoxModel *bm);
-void postLoadFISHERYParams(MSEBoxModel *bm, int guild, int i);
 
 static void Calculate_Effort_Depth(MSEBoxModel *bm);
 static void Calculate_Flag_Impose(MSEBoxModel *bm);
@@ -327,7 +326,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	printf("Start reading fisheries parameters from %s.\n", convertedXMLFileName);
 	convertManagementToXML(bm, bm->fishprmIfname, convertedXMLFileName);
 
-	readModelManageParameters(bm, convertedXMLFileName);
+	Read_Manage_Paramaters(bm, convertedXMLFileName);
 
 	Init_Manage_Flags(bm, llogfp);
 
@@ -1314,47 +1313,6 @@ void Manage_Free(MSEBoxModel *bm) {
 	return;
 }
 
-/**
- *	This function sets a range of values. These can't be set until after the
- *	bm->SP_FISHERYprms values have been loaded.
- *
- */
-
-void postLoadFISHERYParams(MSEBoxModel *bm, int guild, int i) {
-	int bim;
-
-	if (bm->SP_FISHERYprms[guild][i][p_escape_id] > 1)
-		warn("initBiology: p_escape is > 1 (it's %e) for species or group with id number %d\n", bm->SP_FISHERYprms[guild][i][p_escape_id], bm->spNAME[guild]);
-
-	if (FunctGroupArray[guild].isFished == TRUE) {
-		bm->TACamt[guild][i][now_id] = bm->SP_FISHERYprms[guild][i][TAC_id];
-
-		if (bm->SP_FISHERYprms[guild][i][TAC_id] < no_quota) {
-			for (bim = 0; bim < 6; bim++)
-				bm->BiTACamt[bim][guild][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][guild][old_id] * bm->TACamt[guild][i][now_id];
-		} else {
-			for (bim = 0; bim < 6; bim++)
-				bm->BiTACamt[bim][guild][i][now_id] = no_quota;
-		}
-	} else {
-		bm->SP_FISHERYprms[guild][i][TAC_id] = MAXDOUBLE;
-		bm->TACamt[guild][i][now_id] = no_quota;
-	}
-
-	bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
-
-	if (bm->SP_FISHERYprms[guild][i][TAC_id] < no_quota)
-		bm->SP_FISHERYprms[guild][i][flagquota_id] = 1;
-
-	if (bm->FISHERYprms[i][flagmanage_id] < 2)
-		bm->SP_FISHERYprms[guild][i][catch_allowed] = no_quota;
-
-	if (FunctGroupArray[guild].isFished == TRUE) {
-		if (bm->SP_FISHERYprms[guild][i][catch_allowed] > bm->SP_FISHERYprms[guild][i][trip_lim_id])
-			bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][trip_lim_id];
-	}
-
-}
 
 void Calculate_Flag_Impose(MSEBoxModel *bm) {
 

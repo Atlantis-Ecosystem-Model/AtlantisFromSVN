@@ -131,13 +131,13 @@ void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp) {
 /**
  * \brief Routines to report the management and fisheries performance measures.
  */
-void Output_Indices(MSEBoxModel *bm) {
+void Output_Management_Indices(MSEBoxModel *bm) {
 	if (verbose)
 		fprintf(stderr, "Writing annual catch output (instead of puting it in a logfile)\n");
 
 	/* Initialise files if necessary */
 	if (!annhmindxfp)
-		quit("Open_Management_Index_File must be called before Output_Indices \n");
+		quit("Open_Management_Index_File must be called before Output_Management_Indices \n");
 
 	/* Write output */
 	Write_Performance_Measures(annhmindxfp, bm);

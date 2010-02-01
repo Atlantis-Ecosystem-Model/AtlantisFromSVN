@@ -120,7 +120,7 @@ void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp);
 
 
 /* Initialisation routines */
-int readModelManageParameters(MSEBoxModel *bm, char *filename);
+int Read_Manage_Paramaters(MSEBoxModel *bm, char *filename);
 
 
 void Setup_MPA_Lists(MSEBoxModel *bm, FILE *llogfp);
@@ -128,7 +128,7 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *llogfp);
 void	Distance_to_Port(MSEBoxModel *bm);
 /* Index routines */
 void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp);
-void Output_Indices(MSEBoxModel *bm);
+void Output_Management_Indices(MSEBoxModel *bm);
 void Set_Manage_Index_Names(MSEBoxModel *bm);
 void Open_Management_Index_File(MSEBoxModel *bm);
 void Close_Management_Index_File(MSEBoxModel *bm);

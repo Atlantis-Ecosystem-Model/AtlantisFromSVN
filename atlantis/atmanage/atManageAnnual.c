@@ -6,7 +6,7 @@
 
  <b>Revisions</b>
  16/6/2006 Added 	Report_Annual_Fisheries_Stats(), Report_Fisheries_Stats(),
- Harvest_Update_Index_Values(), Update_Management_Indx() and Output_Indices(bm)
+ Harvest_Update_Index_Values(), Update_Management_Indx() and Output_Management_Indices(bm)
  for reporting aggregate fisheries statistics. Also expanded Annual_Fisheries_Mgmt()
  and Apply_Annual_Fisheries_Mgmt() to set up, execute or faciltate
  these new routines. Also added Make_Mgmt_Decisions() to handle dynamic TAC setting.
@@ -70,7 +70,7 @@ void Manage_Annual_Calculations(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Update and output management peformance measures */
 	Update_Management_Indx(bm, llogfp);
-	Output_Indices(bm);
+	Output_Management_Indices(bm);
 	Annual_Effort_Scale(bm, llogfp);
 
 	return;
