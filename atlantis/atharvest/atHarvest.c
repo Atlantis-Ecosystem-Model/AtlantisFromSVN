@@ -70,7 +70,7 @@
 
  04-11-2009 Bec Gorton
  Finished rewriting the getSpeicesFished function.
- ***************************************************************************************/
+ ***********/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -82,10 +82,10 @@
 #include <atHarvestPrivate.h>
 
 
-/**************************************************************************//**
+/**
  *	These routines are called from BioProcess() and initialise the fisheries arrays for use in
  *	that cell or layer
- *****************************************************************************/
+ */
 void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 	int n, sp;
 
@@ -336,7 +336,7 @@ void Harvest_Set_Fishery_Active(MSEBoxModel *bm, FILE *llogfp) {
  *	This subroutine works out the pressure put on the groups
  *	impacted by fishing and then determines the numbers caught and discarded.
  *	It incorporates fishing induced incidental mortality on fish and invertebrates.
- *****************************************************************************/
+ */
 void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE SC, FPTYPE RC, FPTYPE NUMS, FPTYPE **FishingRes, FPTYPE *numsdead,
 		FPTYPE *waste) {
 	FPTYPE w_on_a, li_a, li_b, wi, li, loadDetFC, FCtoDR, SPtoFC, fishing, age_catch, discards, Wgt, Dens, Biom, deadnums, age_discard, vert_scale,
@@ -1456,10 +1456,10 @@ void Harvest_Update_Habitat_Overlap(MSEBoxModel *bm, int b) {
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	Use this to fake catch data while skipping biology - so runs faster.
  *
- *****************************************************************************/
+ */
 void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 	int ij, sp, pid, n, k, nf, sn, rn, den, age_mat, stage;
 	FPTYPE spbiom, q, spfishing, swept_area, vertdistrib, FCpressure, sel, loadDetFC;

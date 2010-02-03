@@ -130,9 +130,9 @@ void Report_Annual_Harvest(MSEBoxModel *bm, FILE *llogfp) {
 	}
 }
 
-/**************************************************************************//**
+/**
  *	Annual fisheries reset
- *****************************************************************************/
+ */
 void Harvest_Annual_Reset(MSEBoxModel *bm, FILE *llogfp) {
 	int k, n, b, ij;
 

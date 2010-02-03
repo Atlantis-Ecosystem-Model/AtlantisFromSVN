@@ -23,7 +23,6 @@ atHarvestIndex.o: atHarvestIndex.c /usr/include/stdio.h \
   ../atlantismain/include/atlantisboxmodel.h \
   ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
   ../atphysics/include/atPhysicsModule.h \
-  ../atimplementation/include/atImplementationModule.h \
   ../atecology/include/atecologyModule.h \
   ../ateconomic/include/atEconomicModule.h \
   ../atCLAMLink/include/atCLAMModule.h \
@@ -122,8 +121,6 @@ atHarvestIndex.o: atHarvestIndex.c /usr/include/stdio.h \
 ../atassess/include/atAssessModule.h:
 
 ../atphysics/include/atPhysicsModule.h:
-
-../atimplementation/include/atImplementationModule.h:
 
 ../atecology/include/atecologyModule.h:
 

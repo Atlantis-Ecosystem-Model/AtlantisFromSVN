@@ -43,8 +43,9 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 	int i, b, nf, sp;
 	char convertedXMLFileName[50];
 
-    first_data_done = 0;
+	first_data_done = 0;
 	Setup_Fishery_Param_Strings(bm);
+	Allocate_Harvest_Memory(bm);
 
 	if (!bm->flag_fisheries_on) {
 
@@ -54,13 +55,10 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 				FisherySpeciesCatchFlags[sp][nf] = TRUE;
 			}
 		}
-		//Allocate_FStat_Arrays(bm);
 		Build_Fishery_Tracers(bm);
-
 		return;
 	}
 
-	Allocate_Harvest_Memory(bm);
 	Open_Harvest_Output_Files(bm);
 	Set_Harvest_Index_Names(bm);
 
@@ -119,11 +117,9 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Setup the linkage between the fisheries and the functional groups */
 	Build_Fishery_Species_Linkage(bm, llogfp);
-	//Allocate_FStat_Arrays(bm);
 	Build_Fishery_Tracers(bm);
 
 }
-
 
 /**
  * \brief Free the harvest library.
@@ -131,6 +127,12 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
  *
  */
 void Harvest_Free(MSEBoxModel *bm) {
+
+	i_free2d(FisherySpeciesCatchFlags);
+	/* Harvest Index arrays */
+	c_free2d(harvestindxNAME);
+	free2d(harvestindx);
+	free2d(TotCumCatch);
 
 	if (!bm->flag_fisheries_on) {
 		return;
@@ -151,16 +153,12 @@ void Harvest_Free(MSEBoxModel *bm) {
 	free4d(Qchange);
 	free4d(mFCchange);
 	free4d(DISCRDchange);
-	free2d(TotCumCatch);
 
-	i_free2d(FisherySpeciesCatchFlags);
+
 	Harvest_Free_Time_Series(tsCatch, ntsCatch);
 	i_free1d(tscatchid);
 	i_free1d(tsdiscardid);
 
-	/* Harvest Index arrays */
-	c_free2d(harvestindxNAME);
-	free2d(harvestindx);
 }
 
 /**
@@ -172,7 +170,7 @@ void Harvest_Allocate_FStat_Arrays(MSEBoxModel *bm) {
 
 	int b, i;
 	int fgIndex;
-	int size = 0;
+	int size = 1; /* Gear conflict */
 
 	/* Work out how many tracers there will be - this will be max value possible.
 	 * The actual tracers that a used is based on the relationship between fisheries and species.
@@ -183,19 +181,17 @@ void Harvest_Allocate_FStat_Arrays(MSEBoxModel *bm) {
 			// add the totNTracers
 			if (FunctGroupArray[fgIndex].isVertebrate) {
 				size += (FunctGroupArray[fgIndex].numCohorts * 2); /* Discards + Catch */
-				size += 1; /* Tot Catch Size */
-			} else {
-				if (FunctGroupArray[fgIndex].isFished == TRUE) {
-					size += 1; /* Tot Catch */
-				}
-
-				if (FunctGroupArray[fgIndex].isImpacted == TRUE) {
-					size += 2; /* Rec catch and discards */
-				}
 			}
 
-			/* Add a slot for each fishery in case all species can be fished by all fisheries */
-			size += bm->K_num_fisheries;
+			if (FunctGroupArray[fgIndex].isFished == TRUE) {
+				size += 2; /* Tot Catch and total rec catch*/
+				size += bm->K_num_fisheries; /* Catch per fishery*/
+			}
+
+			if (FunctGroupArray[fgIndex].isImpacted == TRUE) {
+				size += 1; /* discards */
+				size += bm->K_num_fisheries; /* Catch per fishery*/
+			}
 		}
 	}
 	size += (2 * bm->K_num_fisheries); /* Tot Effort and Avg Catch size*/
@@ -247,7 +243,6 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 					sprintf(longName, "Catch of age class %d %s", cohort + 1, FunctGroupArray[fgIndex].fullName);
 
 					Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 3, &FunctGroupArray[fgIndex].CatchTracers[cohort], 0, 2, 0);
-
 				}
 			}
 		}
@@ -311,6 +306,7 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 			}
 		}
 	}
+	printf("bm->nfstat = %d\n", bm->nfstat);
 	/* The total catch tracer */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		if (strcmp(FunctGroupArray[fgIndex].name, "") != 0) {
@@ -377,7 +373,6 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 
 	/* Add the gear conflict tracer */
 	Ecology_Add_FStat_Tracer(bm, diagIndex++, "Gear_Conflict", "Gear Conflict Index", "mg N", 0, 1, &bm->conflict_id, 0, 2, 0);
-	//{"Gear_Conflict", &Gear_Conflict_i, 0, 2, 0},
 
 }
 
@@ -390,6 +385,16 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
  */
 void Allocate_Harvest_Memory(MSEBoxModel *bm) {
 
+	FisherySpeciesCatchFlags = AllocInit2DArrayInt(bm->K_num_fisheries, bm->K_num_tot_sp, 0);
+	/* Harvest Index*/
+	harvestindxNAME = (char **) c_alloc2d(20, K_num_harvest_indx);
+	harvestindx = AllocInit2DArrayDouble(K_num_harvest_indx, bm->K_num_fisheries, 0.0);
+	TotCumCatch = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
+
+	if (!bm->flag_fisheries_on) {
+		return;
+
+	}
 	/* Allocate the arrays*/
 	k_cover = AllocInit2DArrayDouble(bm->nbox, bm->K_num_fisheries, 0.0);
 	selectivity = AllocInit3DArrayDouble(2, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
@@ -399,16 +404,10 @@ void Allocate_Harvest_Memory(MSEBoxModel *bm) {
 	CatchSum = AllocInit2DArrayDouble(3, bm->K_num_tot_sp, 0.0);
 	checkedBox = (int *) i_alloc1d(bm->nbox);
 
-	FisherySpeciesCatchFlags = AllocInit2DArrayInt(bm->K_num_fisheries, bm->K_num_tot_sp, 0);
-	TotCumCatch = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
-
 	/* Time series catch and discard data */
 	tscatchid = AllocInit1DArrayInt(bm->K_num_fished_sp, 0);
 	tsdiscardid = AllocInit1DArrayInt(bm->K_num_fished_sp, 0);
 
-	/* Harvest Index*/
-	harvestindxNAME = (char **) c_alloc2d(20, K_num_harvest_indx);
-	harvestindx = AllocInit2DArrayDouble(K_num_harvest_indx, bm->K_num_fisheries, 0.0);
 }
 
 /**
@@ -483,7 +482,6 @@ void Build_Fishery_Species_Linkage(MSEBoxModel *bm, FILE *llogfp) {
 	}
 	//quit("");
 }
-
 
 /*
  * \brief Setup the names of the fishery parameters.

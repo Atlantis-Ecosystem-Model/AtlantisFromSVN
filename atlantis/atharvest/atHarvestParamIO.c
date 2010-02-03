@@ -350,40 +350,6 @@ void readSelChangeXML(MSEBoxModel *bm, xmlNodePtr parent, char *paramName, int p
 	}
 }
 
-
-void readChangeFishedGroupsXML(MSEBoxModel *bm, xmlNodePtr attributeGroup, char *paramName, int paramID, FPTYPE ****array) {
-	xmlNodePtr groupNode;
-	FPTYPE *values = 0;
-	int counter, b, index, speciesIndex, i;
-	int check = no_checking;
-	char *paramStr[] =
-		{ "ChangeStart", "ChangePeriod", "ChangeMult" };
-
-	for (index = 0; index < 3; index++) {
-
-		if (index == 0)
-			check = integer_check;
-		groupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, attributeGroup, paramStr[index]);
-
-		for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
-
-			if(FunctGroupArray[speciesIndex].isImpacted == TRUE){
-				counter = 1;
-				for (i = 0; i < bm->K_num_fisheries; i++)
-					counter = max ( counter,(int) bm->SP_FISHERYprms[speciesIndex][i][paramID] );
-
-				readAtlantisXMLArrayChecked(ATLANTIS_GROUP_ATTRIBUTE, groupNode, no_checking, FunctGroupArray[speciesIndex].groupCode, &values, counter);
-
-				for (i = 0; i < bm->K_num_fisheries; i++)
-					for (b = 0; b < bm->SP_FISHERYprms[speciesIndex][i][Q_num_changes_id]; b++)
-						array[speciesIndex][i][b][index] = values[b];
-
-				free(values);
-			}
-		}
-	}
-}
-
 void readDiscardChangeXML(MSEBoxModel *bm, xmlNodePtr parent, char *paramName, int paramID) {
 
 	xmlNodePtr attributeGroup;
@@ -829,12 +795,12 @@ void readFisheryChangeXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 
 }
 
-/**************************************************************************//**
+/**
  *	This routine reads all parameters of the ecological models
  *
  *  Input:  char *filename: pointer to biology input XML file.
  *
- *****************************************************************************/
+ */
 int Read_Harvest_Parameters(MSEBoxModel *bm, char *filename) {
 	xmlDocPtr inputDoc;
 	inputDoc = xmlReadFile(filename, NULL, 0);

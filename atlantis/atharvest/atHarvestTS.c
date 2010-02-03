@@ -16,7 +16,7 @@
 #include <string.h>
 #include "atHarvest.h"
 
-/************************************************************************************//**
+/********//**
  *	Reads a list of time series of catch or effort from an ascii file.
  *	The time series are specified as shown below.
  *	fishtsnn means ts followed by the integer box number time series is in nn
@@ -128,9 +128,9 @@ void Harvest_Read_Time_Series(char *name, char *tsname, char *t_units, FisheryTi
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	Free Fishery TS
- *****************************************************************************/
+ */
 void Harvest_Free_Time_Series(FisheryTimeSeries *fts, int nnts)
 {
 	int i = 0;
@@ -145,7 +145,7 @@ void Harvest_Free_Time_Series(FisheryTimeSeries *fts, int nnts)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	Routine to recalculate CatchTS_agedistrib and DiscardTS_agedistrib when
  *	age classes are exhausted or reintroduced.
  *
@@ -153,7 +153,7 @@ void Harvest_Free_Time_Series(FisheryTimeSeries *fts, int nnts)
  *	individuals left. Reset discarding of this top age class to be fished
  *	to that of more preferable age class under original distribution
  *	(to reflect changing size preferences).
-******************************************************************************/
+**/
 void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, FPTYPE **sptotden, int sp, int decdis, FILE *llogfp)
 {
 	int ij = 0, ncum = 0, do_debug = 0;

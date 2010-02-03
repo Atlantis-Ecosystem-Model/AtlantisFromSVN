@@ -17,7 +17,7 @@
 
  02-11-2009 Bec Gorton
  Removed more references to K_num_fished and K_num_impacted.
- ******************************************************************************************/
+ **************/
 
 /*  Open library routines */
 #include <stdio.h>
