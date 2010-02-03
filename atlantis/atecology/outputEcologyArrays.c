@@ -1,9 +1,9 @@
-/**************************************************************************//**
+/**
  * \file
  * \brief Output the ecology arrays to the given file pointer
  *
  *
- *****************************************************************************/
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <signal.h>

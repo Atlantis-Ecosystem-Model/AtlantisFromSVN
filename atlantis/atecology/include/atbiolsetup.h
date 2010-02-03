@@ -77,7 +77,7 @@ FPTYPE	*****boxVERTpopratio = 0, ****distribVERT_VERTICAL = 0, ****currentden = 
 	**totrecruit = 0, **VERTembryo = 0, **VERTembryoOld = 0, **KDENR = 0, **VERTabund_check = 0, **Schange = 0,
 	**MIGrecruit = 0, **totprop_mig = 0, *adults_spawning = 0, *tot_SSB = 0,
 	*recover_help_set = 0, *BED_scale = 0, *totroc = 0, *totboxden = 0, *ratioA = 0, *IndSpawn = 0,
-	**PREYinfo = 0, **GRAZEinfo = 0, **EATINGinfo = 0, **FEEDinfo = 0, *TotVERT = 0, *sp_amt = 0, *tot_new_mat = 0;
+	**PREYinfo = 0, **GRAZEinfo = 0, **EATINGinfo = 0, **FEEDinfo = 0, *sp_amt = 0, *tot_new_mat = 0;
 
 FPTYPE  *Ylocal = 0, /*Pointer to initial variables of the mixed cells */
 	*DYlocal = 0;/*Pointer to end variables of the mixed cells */
@@ -124,27 +124,17 @@ char
 	*pFCPIN = "pFCPIN",
 	*pFCWHT = "pFCWHT",
 	*pFCWHS = "pFCWHS",
-//	*pPREYBMS = "pPREYBMS",
-//	*pPREYBML = "pPREYBML",
-//	*pPREYBMD = "pPREYBMD",
-//	*pPREYCEP1 = "pPREYCEP1",
-//	*pPREYCEP2 = "pPREYCEP2",
-//	*pPREYPWN1 = "pPREYPWN1",
-//	*pPREYPWN2 = "pPREYPWN2",
-//	*pPREYZG = "pPREYZG",
-//	*pPREYZL = "pPREYZL",
-//	*pPREYZM = "pPREYZM",
-//	*pPREYDF = "pPREYDF",
-//	*pPREYZS = "pPREYZS",
-//	*pPREYBD = "pPREYBD",
-//	*pPREYBO = "pPREYBO",
-//	*pPREYBC = "pPREYBC",
-//	*pPREYBFS = "pPREYBFS",
-//	*pPREYBFF = "pPREYBFF",
-//	*pPREYBFD = "pPREYBFD",
-//	*pPREYBG = "pPREYBG",
-
-
 	*Box_degraded = "Box_degraded",
 	*regids = "regID"
 	;
+
+
+/**
+ * Indices of specific functional groups - these just make things faster - it means we don't need to go searching for
+ * particular groups.
+ */
+int pelagicBactIndex;
+int SedBactIndex;
+int LabDetIndex;
+int RefDetIndex;
+int CarrionIndex;

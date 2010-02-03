@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief C file for running the setup of ecological models
 \ingroup atecology
@@ -321,7 +321,7 @@ Light							IRR	W m-2
 #include <math.h>
 #include <malloc.h>
 #include <sjwlib.h>
-#include "attime.h"
+//#include "attime.h"
 #include "atecology.h"
 #include "atecologyModule.h"
 #include "atbiolsetup.h"
@@ -379,7 +379,7 @@ subsequent model integration (see below).
 4. It allocates space for local vectors used in model integration.
 */
 
-void initBiology(MSEBoxModel *bm, FILE *llogfp)
+void Ecology_Init(MSEBoxModel *bm, FILE *llogfp)
 {
 	char   biologyfile[120];
 	int nstock = bm->K_num_stocks_per_sp;
@@ -546,8 +546,8 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	for(b=0; b<bm->K_num_tot_sp; b++){
 		if(FunctGroupArray[b].isVertebrate == TRUE){
 			if((FunctGroupArray[b].speciesParams[ddepend_move_id] > 1) && (FunctGroupArray[b].speciesParams[predcase_id] > 0)){
-				fprintf(llogfp, "initBiology: Density- and food-based movement assumes Holling II feeding, but a different pred_case has been selected for %s\n", FunctGroupArray[b].groupCode);
-				warn("initBiology: Density- and food-based movement assumes Holling II feeding, but a different pred_case has been selected for %s\n", FunctGroupArray[b].groupCode);
+				fprintf(llogfp, "Ecology_Init: Density- and food-based movement assumes Holling II feeding, but a different pred_case has been selected for %s\n", FunctGroupArray[b].groupCode);
+				warn("Ecology_Init: Density- and food-based movement assumes Holling II feeding, but a different pred_case has been selected for %s\n", FunctGroupArray[b].groupCode);
 			}
 		}
 	}
@@ -1039,6 +1039,9 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	bm->predayt = -2.0;
 	bm->DofW = 6;		/* So that newweek flag tripped for first step of run */
 
+	/* Open the output files */
+		Open_Ecology_Output_Files(bm);
+
 	/*** Set up Invading species arrays and index ***/
 	SetupInvade(bm);
 
@@ -1062,11 +1065,11 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
 {
     int guild;
 
-    bm->atEcologyModule->sedBactIndex = -1;
-    bm->atEcologyModule->pelagicBactIndex = -1;
-    bm->atEcologyModule->LabDetIndex = -1;
-    bm->atEcologyModule->RefDetIndex = -1;
-    bm->atEcologyModule->CarrionIndex = -1;
+    SedBactIndex = -1;
+    pelagicBactIndex = -1;
+    LabDetIndex = -1;
+    RefDetIndex = -1;
+    CarrionIndex = -1;
 
     for(guild = 0; guild < bm->K_num_tot_sp; guild++)
 	{
@@ -1150,11 +1153,11 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
 					 break;
 				case  PL_BACT:
 					FunctGroupArray[guild].biologicalProcessFunction = PelagicBactProcess;
-					bm->atEcologyModule->pelagicBactIndex = guild;
+					pelagicBactIndex = guild;
 					break;
 				case  SED_BACT:
 					FunctGroupArray[guild].biologicalProcessFunction = SedBactProcess;
-					bm->atEcologyModule->sedBactIndex = guild;
+					SedBactIndex = guild;
 					break;
 				case  SED_EP_FF:
 				case  MOB_EP_OTHER:
@@ -1164,17 +1167,17 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
 					FunctGroupArray[guild].biologicalProcessFunction = SedEpOtherProcess;
 					break;
 				case   LAB_DET:
-					bm->atEcologyModule->LabDetIndex = guild;
+					LabDetIndex = guild;
 					FunctGroupArray[guild].biologicalProcessFunction = LabileDetritusProcess;
 					FunctGroupArray[guild].isDetritus = TRUE;
 					break;
 				case  REF_DET:
-					bm->atEcologyModule->RefDetIndex = guild;
+					RefDetIndex = guild;
 					FunctGroupArray[guild].isDetritus = TRUE;
 					FunctGroupArray[guild].biologicalProcessFunction = RefractoryDetritusProcess;
 					break;
 				 case   CARRION:
-					bm->atEcologyModule->CarrionIndex = guild;
+					CarrionIndex = guild;
 					FunctGroupArray[guild].biologicalProcessFunction = CarrionProcess;
 					FunctGroupArray[guild].isDetritus = TRUE;
 					break;
@@ -1185,23 +1188,23 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
     }
 
     /* now check that the detritus and bacteria groups have been found */
-    if(bm->atEcologyModule->sedBactIndex == -1)
+    if(SedBactIndex == -1)
     	quit("ERROR: There must be one sediment bacteria group in your functional group input file.");
-	if(bm->atEcologyModule->pelagicBactIndex == -1)
+	if(pelagicBactIndex == -1)
       	quit("ERROR: There must be one pelagic bacteria group in your functional group input file.");
-	if(bm->atEcologyModule->LabDetIndex == -1)
+	if(LabDetIndex == -1)
 	  	quit("ERROR: There must be one Labile detritus group in your functional group input file.");
-	if(bm->atEcologyModule->RefDetIndex == -1)
+	if(RefDetIndex == -1)
 	  	quit("ERROR: There must be one Refractory detritus group in your functional group input file.");
-	if(bm->atEcologyModule->CarrionIndex == -1)
+	if(CarrionIndex == -1)
 	  	quit("ERROR: There must be one Carrion group in your functional group input file.");
 }
 
 
-/**************************************************************************//**
+/**
  *	This populates the name array
  *
- *****************************************************************************/
+ */
 void setspNameID(MSEBoxModel *bm)
 {
 	/* Pair up species and their names as strings (to aid in error messages) */
@@ -1277,10 +1280,10 @@ void setspNameID(MSEBoxModel *bm)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	This sets up names of ecological performance indices
  *
- *****************************************************************************/
+ */
 void setEcolIndxNameID(MSEBoxModel *bm)
 {
 	sprintf(bm->ecolindxNAME[PDratio_id], "%s", "PelDemRatio");
@@ -1293,7 +1296,7 @@ void setEcolIndxNameID(MSEBoxModel *bm)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	Index determination routines
  * The routine setTracerIndex(MSEBoxModel *bm) is called by initBiology.
  *
@@ -1304,7 +1307,7 @@ void setEcolIndxNameID(MSEBoxModel *bm)
  * according to the order of their names in input
  * file inmodextra.nc. The structure trnamelist is defined
  * in biology.h
- *****************************************************************************/
+ */
 void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 {
     int ij = 0, id = 0;
@@ -1350,12 +1353,12 @@ void setTracerIndex(MSEBoxModel* bm, FILE *llogfp)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	This routine set indices of epibenthic variables
  *	according to the order of their names in input
  *	file in.nc. The structure epinamelist is defined in biology.h
  *
- *****************************************************************************/
+ */
 void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
 {
     int ij = 0, id = 0;
@@ -1383,10 +1386,10 @@ void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	This sets up arrays of fish info to speed up fish movement
  *	and averaging process
- *****************************************************************************/
+ */
 void getVertIndex(MSEBoxModel *bm)
 {
 	int sp = 0, nage = 0, nmat = 0;
@@ -1436,10 +1439,10 @@ to speed up movement subroutines
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	Set ActiveFlag status
  *
- *****************************************************************************/
+ */
 void setActiveFlag(MSEBoxModel *bm, FILE *llogfp)
 {
 
@@ -1557,10 +1560,10 @@ void setActiveFlag(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	Total system state
  *
- *****************************************************************************/
+ */
 void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 {
 	int ij = 0, k = 0, n = 0, sp = 0, age_mat = 0, spmig = 0, flag_sp = 0, sp_stock_type = 0,
@@ -1623,7 +1626,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 		nreg = bm->regID[ij]; //ID for each box indicating which biomass reporting region it is in.
 
 		if(bm->boxes[ij].type != BOUNDARY){
-			calculateBoxBiomass(bm, llogfp,  ij, nreg, TRUE);
+			Calculate_Box_Biomass(bm, llogfp,  ij, nreg, TRUE);
 		}
 	}
 
@@ -1900,7 +1903,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 				break;
 			case vert_only:
 			case mixed_stock:
-				warn("initBiology: %s has vertical or mixed stock definition so isn't currently checked for artifical stock reseeding\n", FunctGroupArray[sp].groupCode);
+				warn("Ecology_Init: %s has vertical or mixed stock definition so isn't currently checked for artifical stock reseeding\n", FunctGroupArray[sp].groupCode);
 				break;
 			default:
 				quit("No such stock structure case (%d) defined for %s. Recode\n", sp_stock_type, FunctGroupArray[sp].groupCode);
@@ -1918,7 +1921,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 					diffs = fabs(init_stock_struct_prop[sp][0][ij] - bm->stock_struct_prop[sp][0][ij]);
 					if(diffs > buffer_rounding){
 						give_warn = 1;
-						warn("initBiology: %s stock %d (of %d) would have recruit contrib %.12f, but stock prop is %.12f\n",
+						warn("Ecology_Init: %s stock %d (of %d) would have recruit contrib %.12f, but stock prop is %.12f\n",
 							FunctGroupArray[sp].groupCode, ij, maxij, init_stock_struct_prop[sp][0][ij], bm->stock_struct_prop[sp][0][ij]);
 					}
 					sumstock += bm->stock_struct_prop[sp][0][ij];
@@ -1937,7 +1940,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 
 
 				if(give_warn){
-					warn("initBiology: Renormalising %s recruit_hdistrib as entered values would cause artifical reseeding of stocks\n", FunctGroupArray[sp].groupCode);
+					warn("Ecology_Init: Renormalising %s recruit_hdistrib as entered values would cause artifical reseeding of stocks\n", FunctGroupArray[sp].groupCode);
 					for(ij=0; ij<bm->nbox; ij++){
 						if(bm->boxes[ij].type != BOUNDARY){
 							stock_id = bm->stock_struct[ij][sp] - 1;
@@ -1948,8 +1951,8 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 
 
 				if(alert_msg){
-					warn("initBiology: %s has migrants outside model domain at model start so can't perform artifical reseeding preventative check.\n", FunctGroupArray[sp].groupCode);
-					warn("initBiology: This is probably not an issue, but if you are having troubles with %s check recruit_hdistrib.\n", FunctGroupArray[sp].groupCode);
+					warn("Ecology_Init: %s has migrants outside model domain at model start so can't perform artifical reseeding preventative check.\n", FunctGroupArray[sp].groupCode);
+					warn("Ecology_Init: This is probably not an issue, but if you are having troubles with %s check recruit_hdistrib.\n", FunctGroupArray[sp].groupCode);
 				}
 
 
@@ -1993,11 +1996,11 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	Array initialisation
  *
  *	Initialise parameter arrays
- *****************************************************************************/
+ */
 void InitialiseArrays(MSEBoxModel *bm)
 {
 	int sp, i, b;
@@ -2023,13 +2026,13 @@ void InitialiseArrays(MSEBoxModel *bm)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	Memory rationalisation
  *	Free memory for those parameter arrays no longer needed (as allocated
  *	to species/time/cohort specific entries of larger arrays in the main
  *	setup code)
  *
- *****************************************************************************/
+ */
 void FreeBiolParamArrays(MSEBoxModel *bm)
 {
 
@@ -2083,10 +2086,10 @@ void FreeBiolParamArrays(MSEBoxModel *bm)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	Checking for cryptic biomass hiding in the boundary boxes
  *
- *****************************************************************************/
+ */
 void boundary_check(MSEBoxModel *bm, FILE *llogfp)
 {
 	int b = 0, k = 0, n = 0;
@@ -2115,12 +2118,15 @@ void boundary_check(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	Freeing ecological arrays
  *
- *****************************************************************************/
+ */
 void freeEcology(MSEBoxModel *bm)
 {
+	/* Close the output files */
+	Close_Ecology_Output_Files(bm);
+
 	printf("Freeing biology specific arrays\n");
 
     freeTracerArray(bm);
@@ -2233,7 +2239,6 @@ void freeEcology(MSEBoxModel *bm)
 	free1d(totroc);
 	free1d(tot_SSB);
 	free2d(tot_yoy);
-	free1d(TotVERT);
 	free3d(Vchange);
 	i_free1d(Wrap);
 	i_free1d(WrapOld);
@@ -2248,11 +2253,11 @@ void freeEcology(MSEBoxModel *bm)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	Allocate arrays.
  *
  *
- *****************************************************************************/
+ */
 void AllocateArrays(MSEBoxModel *bm)
 {
 	int ncells = bm->nbox;
@@ -2279,10 +2284,10 @@ void AllocateArrays(MSEBoxModel *bm)
 	recSTOCK  = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 1.0);
 }
 
-/**************************************************************************//**
+/**
  *	Check the migration data is valid.
  *
- *****************************************************************************/
+ */
 void checkMigraionData(MSEBoxModel *bm, int speciesIndex, int param, int adultIndex)
 {
 	int sp;
@@ -2305,12 +2310,12 @@ void checkMigraionData(MSEBoxModel *bm, int speciesIndex, int param, int adultIn
 		}
 	}
 }
-/**************************************************************************//**
+/**
  *
  *	Check that all the input data was loaded correctly.
  *
  *
- *****************************************************************************/
+ */
 void checkInputData(MSEBoxModel *bm, hash *arrayHashTablePtr)
 {
 	int sp, cohort;
@@ -2322,10 +2327,10 @@ void checkInputData(MSEBoxModel *bm, hash *arrayHashTablePtr)
 	}
 }
 
-/**************************************************************************//**
+/**
  *	This function is called to allocate arrays before the input file is read.
  *
- *****************************************************************************/
+ */
 void preLoadArrayAllocation(MSEBoxModel *bm)
 {
 	//size_t sizevar;  /* size of space needed for variables in a cell */
@@ -2354,10 +2359,10 @@ void preLoadArrayAllocation(MSEBoxModel *bm)
     DiagVarname = (char **)c_alloc2d(50, totalNumberDiagVars);
 }
 
-/**************************************************************************//**
+/**
  *	This function is called to allocate arrays after the input file is read.
  *
- *****************************************************************************/
+ */
 void postLoadArrayAllocation(MSEBoxModel *bm)
 {
 	int nlayer = bm->wcnz;
@@ -2472,7 +2477,6 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	totrecruit = AllocInit2DArrayDouble(nstock,bm->K_num_tot_sp, 0.0);
 	tot_yoy = (FPTYPE **)alloc2d(nstock, bm->K_num_tot_sp);
 	totroc = AllocInit1DArrayDouble(ncohorts, 0.0);
-	TotVERT = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
 
 	Vchange = (FPTYPE ***)alloc3d(2, bm->wcnz, Vchange_max_num);
 
@@ -2564,10 +2568,10 @@ void allocatePoprations(MSEBoxModel *bm)
 					for(b=0; b<bm->K_num_cohorts; b++){
 						for(i=0; i<FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++){
 							bm->tempVERTpopratio[stock_id][sp][b][i] = readinpopratio[stock_id][sp][b][i];
-							if((int)(FunctGroupArray[sp].speciesParams[flag_id])){
-								fprintf(bm->logFile, "bm->tempVERTpopratio[%d][%d][%d][%d] = %e\n",stock_id,  sp, b, i, bm->tempVERTpopratio[stock_id][sp][b][i]);
-								fprintf(bm->logFile, "readinpopratio[%d][%d][%d][%d] = %e\n", stock_id, sp, b, i, readinpopratio[stock_id][sp][b][i]);
-							}
+//							if((int)(FunctGroupArray[sp].speciesParams[flag_id])){
+//								fprintf(bm->logFile, "bm->tempVERTpopratio[%d][%d][%d][%d] = %e\n",stock_id,  sp, b, i, bm->tempVERTpopratio[stock_id][sp][b][i]);
+//								fprintf(bm->logFile, "readinpopratio[%d][%d][%d][%d] = %e\n", stock_id, sp, b, i, readinpopratio[stock_id][sp][b][i]);
+//							}
 
 						}
 					}
@@ -2581,10 +2585,10 @@ void allocatePoprations(MSEBoxModel *bm)
 }
 
 
-/**************************************************************************//**
+/**
  *	This function is called to allocate and setup invading species related arrays.
  *
- *****************************************************************************/
+ */
 void SetupInvade(MSEBoxModel *bm)
 {
 	int b = 0, chkbox = 0, nb = 0, ndist = 0, k = 0, sp_move = 0;
@@ -2692,10 +2696,10 @@ void SetupInvade(MSEBoxModel *bm)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	This function is called to free up the home range memory.
  *
- *****************************************************************************/
+ */
 void FreeHomeRangeStructures(MSEBoxModel *bm)
 {
 	int sp,b;
@@ -2716,10 +2720,10 @@ void FreeHomeRangeStructures(MSEBoxModel *bm)
 
 }
 
-/**************************************************************************//**
+/**
  *	This function is called to allocate and setup invading species related arrays.
  *
- *****************************************************************************/
+ */
 void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp)
 {
 	int b = 0, sp = 0, sp_ddepend_move, n = 0, den = 0, k = 0, bb = 0, chkbox = 0, idnum = 0,

@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief C file for running the calibration tools
 \ingroup atecology
@@ -31,7 +31,7 @@
 			11-05-2009 Bec Gorton
 			Moved the num_migrate_id parameter from the cohort species parameters to the normal species
 			parameters.
-**************************************************************************/
+*/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -39,12 +39,11 @@
 #include <stdlib.h>
 #include <math.h>
 #include <malloc.h>
-#include <sjwlib.h>
-#include "attime.h"
 #include "atecology.h"
+#include <atHarvestLib.h>
 
 
-/**************************************************************************//**
+/**
  *	\brief Routine to test that vertebrate abundance totals haven't
  *	increased erroneously
  *
@@ -56,7 +55,7 @@
  *  Outputs:
  *   totden:	tot numbers for each vertebrate group in each cohort
  *
- *****************************************************************************/
+ */
 void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcall, FILE *llogfp)
 {
 	int ij = 0, k = 0, n = 0, sp = 0, den;
@@ -154,7 +153,7 @@ void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcal
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	\brief Calibration tool used to check prey availability given gape limitation
  *	(what prey are actually being caught)
  *
@@ -164,7 +163,7 @@ void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcal
  *   MSEBoxModel:	MSEBoxModel data structure
  *   FILE:      log file
  *
- *****************************************************************************/
+ */
 void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 {
 	char keywithin[BMSLEN];

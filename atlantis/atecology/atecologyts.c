@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief Routines dealing with point sources/sinks for use by numerical models
 \ingroup atecology
@@ -18,16 +18,16 @@
 
     Revisions:      28/9/2005 Created using pointsourcesink.c
 
-******************************************************************************/
+**/
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "atmanage.h"
+#include "atecology.h"
 
-/**************************************************************************//**
+/**
  *	\brief Reads a list of time series of recruitment forcing from an ascii file.
  *
  *	@param bm Pointer to box model
@@ -35,7 +35,7 @@
  *	@param ts Pointer to array of TimeSeries structures to populate - not yet allocated.
  *	@param t_units Pointer to time units used by the hydrological model
  *	@param err Pointer to the error function to be called if there is an error.
- *****************************************************************************/
+ */
 void readRecruitTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...))
 {
     FILE *fp;
@@ -73,11 +73,11 @@ void readRecruitTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_
 	return;
 }
 
-/**************************************************************************//**
+/**
  *
  *	\brief Read recruitment environment forcing time series
  *
- *****************************************************************************/
+ */
 void readEnviroForcing(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...))
 {
     FILE *fp;

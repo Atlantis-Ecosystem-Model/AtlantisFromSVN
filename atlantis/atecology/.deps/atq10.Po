@@ -19,21 +19,18 @@ atq10.o: atq10.c /usr/include/stdio.h /usr/include/features.h \
   ../sjwlib/include/mapproj.h ../sjwlib/include/datafile.h \
   ../sjwlib/include/pointsourcesink.h ../sjwlib/include/timeseries.h \
   ../sjwlib/include/ptrack.h ../sjwlib/include/xytoij.h \
-  ../sjwlib/include/gridlib.h ../atecology/include/attime.h \
-  ../atecology/include/atlog.h ../atecology/include/atecology.h \
-  ../atlantisUtil/include/atTracer.h \
+  ../sjwlib/include/gridlib.h ../atecology/include/atlog.h \
+  ../atecology/include/atecology.h ../atlantisUtil/include/atTracer.h \
   ../atlantismain/include/atlantisboxmodel.h \
   ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
   ../atphysics/include/atPhysicsModule.h \
-  ../atmanage/include/atManageModule.h \
-  ../atimplementation/include/atImplementationModule.h \
   ../atecology/include/atecologyModule.h \
   ../ateconomic/include/atEconomicModule.h \
   ../atCLAMLink/include/atCLAMModule.h \
   ../atlantisUtil/include/atlantisutil.h \
   ../atlantisUtil/include/atFisheryStructure.h \
   ../atecology/include/atecologylib.h ../atecology/include/atNutrient.h \
-  ../atharvest/include/atHarvestLib.h ../atecology/include/atbiolUtil.h
+  ../atecology/include/atbiolUtil.h
 
 /usr/include/stdio.h:
 
@@ -123,8 +120,6 @@ atq10.o: atq10.c /usr/include/stdio.h /usr/include/features.h \
 
 ../sjwlib/include/gridlib.h:
 
-../atecology/include/attime.h:
-
 ../atecology/include/atlog.h:
 
 ../atecology/include/atecology.h:
@@ -139,10 +134,6 @@ atq10.o: atq10.c /usr/include/stdio.h /usr/include/features.h \
 
 ../atphysics/include/atPhysicsModule.h:
 
-../atmanage/include/atManageModule.h:
-
-../atimplementation/include/atImplementationModule.h:
-
 ../atecology/include/atecologyModule.h:
 
 ../ateconomic/include/atEconomicModule.h:
@@ -156,7 +147,5 @@ atq10.o: atq10.c /usr/include/stdio.h /usr/include/features.h \
 ../atecology/include/atecologylib.h:
 
 ../atecology/include/atNutrient.h:
-
-../atharvest/include/atHarvestLib.h:
 
 ../atecology/include/atbiolUtil.h:

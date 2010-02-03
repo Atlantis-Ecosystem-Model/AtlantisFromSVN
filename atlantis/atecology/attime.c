@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief C file for process subroutines for south east ecological model
 \ingroup atecology
@@ -25,20 +25,19 @@
 			  Added debugging code to print out the lat and lon of the boxes so that
 			  i can check the projection is correct.
 
-******************************************************************************/
+**/
 
 /*  Open library routines */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
-#include <sjwlib.h>
-#include "attime.h"
-#include "atlog.h"
 #include "atecology.h"
+#include <atHarvestLib.h>
 
 
-int TimeODay(MSEBoxModel *bm, double modeldt, double startday, double nowday);
-void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt);
+
+static int TimeODay(MSEBoxModel *bm, double modeldt, double startday, double nowday);
+static void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt);
 
 /*************************************************************************//**
  *	This routine is the main time procedure in the ecological module.
@@ -50,7 +49,7 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
  *
  *  Outputs :
  *  time information for the MSEBoxModel (Time of year etc)
- *****************************************************************************/
+ */
 void  TimeCheck(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 {
 	FPTYPE  ht=bm->t;	/* Was ht=bm->hd.t; but one now used gives peak	in summer when wanted */
@@ -95,13 +94,13 @@ void  TimeCheck(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 }
 
 
-/**************************************************************************//**
+/**
  * \brief Computing time of year
  *
  *	Converts current elapsed time into day of the year equivalent for the
  *	purposes of seasonal activties (like spawning and migration)
  *
- *****************************************************************************/
+ */
 void TimeOYr(MSEBoxModel *bm, FPTYPE thisday)
 {
 	int DaysInQ = 0;
@@ -220,7 +219,7 @@ void TimeOYr(MSEBoxModel *bm, FPTYPE thisday)
 }
 
 
-/**************************************************************************//**
+/**
  *\brief Time of Day
  *	Sets the diel flag by determining from elapsed time in the day
  *	whether it is day or night (based on the season), this allows for diel
@@ -228,7 +227,7 @@ void TimeOYr(MSEBoxModel *bm, FPTYPE thisday)
  *	present to ensure some daylight hours. Also sets proportion of the time
  *  step when it will be light (for those who worry about such things)
  *
- ******************************************************************************/
+ **/
 
 int TimeODay(MSEBoxModel *bm, double modeldt, double startday, double nowday)
 
@@ -290,12 +289,12 @@ int TimeODay(MSEBoxModel *bm, double modeldt, double startday, double nowday)
       return daytime;
 }
 
-/**************************************************************************//**
+/**
  *\brief Get latitude off y coordinate
  *	Calculates the latitude from the y coordinate and projection information
  *  included in the bgm file
  *
- ******************************************************************************/
+ **/
 double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord)
 {
 	double lon = 0.0, lat = 0.0;
@@ -308,7 +307,7 @@ double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord)
 	return lat;
 }
 
-/**************************************************************************//**
+/**
  *\brief Calculate Proportion of Timestep that Sun is Up
  *	Calculates the proportion of the time step that has daylight. This is
  *  for the purposes of correcting any primary production if people
@@ -316,7 +315,7 @@ double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord)
  *
  * Equations used to get P and D are off internet site on calculating daylength given latitude
  *
- ******************************************************************************/
+ **/
 void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
 {
 	double prop_light = 1.0;

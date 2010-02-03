@@ -51,19 +51,17 @@
 
 typedef struct
 {
-	FPTYPE *localSed;
-    FPTYPE *localTracer;
+//	FPTYPE *localSed;
+//    FPTYPE *localTracer;
     FPTYPE *localDiag;
     FPTYPE *localFish;
-	FPTYPE *localEpi;
-    FPTYPE *tracerFlux;
-	FPTYPE *sedFlux;
+//	FPTYPE *localEpi;
+//    FPTYPE *tracerFlux;
+//	FPTYPE *sedFlux;
     FPTYPE *diagFlux;
     FPTYPE *fishFlux;
-	FPTYPE *epiFlux;
+	//FPTYPE *epiFlux;
 
-    //FPTYPE **GrazeLive;
-	//FPTYPE *FDM;
 	FPTYPE *FDGDL;
 	FPTYPE **deadGlobal;
 	FPTYPE *KO2LIM;
@@ -75,31 +73,11 @@ typedef struct
 	FPTYPE BB_DR;
     FPTYPE DIN;
 	FPTYPE DINs;
-	/*
-	 * The biomass output files.
-	 */
-	FILE *vbiomfp;
-	FILE *vbiomRfp;
-	FILE *SSBfp;
-	FILE *yoyfp;
 
-	/* The mortality array output file*/
-	FILE *mortfp;
-	/* The mortality per predator array file*/
-	FILE *mortppfp;
-
-	/* The diet check output file */
-	FILE *dietCheckfp;
 	int ***DIET_check;
 
 	FPTYPE ***preyamt;
 	FPTYPE ****spPreyAvail;
-
-	int pelagicBactIndex;
-	int sedBactIndex;
-	int LabDetIndex;
-	int RefDetIndex;
-	int CarrionIndex;
 
 	FPTYPE	***DebugInfo;	/**< Array to store debug variable term values */
 	FPTYPE  ***DebugFluxInfo; /**< Array to store debug flux values */

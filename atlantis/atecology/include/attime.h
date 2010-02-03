@@ -8,7 +8,7 @@
  *              21/9/2004 Created attime.h from the msetime.h file
  *
  */
-/***********************************************************************************/
+/*******/
 #include <atlantisMem.h>
 /* General useage subroutine prototypes */
 //int	    TimeODay(MSEBoxModel *bm, double modeldt, double startday, double nowday);

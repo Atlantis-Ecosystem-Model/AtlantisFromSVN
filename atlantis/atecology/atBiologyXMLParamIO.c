@@ -273,7 +273,7 @@ void readPhysicalChemValues(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	int counter;
 	FPTYPE nset = 0, base = 0, diff = 0;
 
-	/** Biophysical constants ****************************************************************************************/
+	/** Biophysical constants ************/
 	xmlNodePtr attributeGroupNode, attributeGroup;
 	attributeGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "PhysicalChemical");
 	if (attributeGroupNode == NULL)
@@ -2016,7 +2016,7 @@ void readInvadingSpeciesValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	if (attributeGroupNode == NULL)
 		quit("Invading_Species attribute group not found.\n");
 
-	/** Invading species related ****************************************************************************************/
+	/** Invading species related ************/
 	bm->invading_sp_model = (int) readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "invading_sp_model");
 	bm->InvaderIndex = (int) readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "InvaderIndex");
 	bm->minInvaderAge = (int) readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "minInvaderAge");
@@ -2031,12 +2031,12 @@ void readInvadingSpeciesValues(MSEBoxModel *bm, xmlNodePtr parent) {
 
 }
 
-/**************************************************************************//**
+/**
  *	This routine reads all parameters of the ecological models
  *
  *  Input:  char *filename: pointer to biology input XML file.
  *
- *****************************************************************************/
+ */
 int readModelBioParameter(MSEBoxModel *bm, char *filename) {
 	FILE *infile;
 	xmlDocPtr inputDoc;
@@ -2050,7 +2050,7 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename) {
 	printf("Opening files\n");
 
 	infile = NULL;
-	/** Flags and switches **********************************************************************************************/
+	/** Flags and switches ******************/
 
 	/* Flags and switches determining set-up and recording */
 	printf("Biological parameter file loading\n");

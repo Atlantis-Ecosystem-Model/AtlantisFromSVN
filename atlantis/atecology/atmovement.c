@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
  \file
  \brief C file for running the movement routines in south east.
  \ingroup atecology
@@ -56,7 +56,7 @@
  growth as normalisation incorrect) and added sp_amt so that don't
  process a group if less than one individual left in the model domain
 
- 5/10/2005 Moved total abundance reporting code to TotalAbundance()
+ 5/10/2005 Moved total abundance reporting code to Ecology_Calculate_Total_Abundance()
  in atbiology.c
 
  20/10/2005 Simplifed movement code to reduce number of loops (so
@@ -204,9 +204,8 @@ Also updated code to use the renamed harvest functions.
 #include <stdlib.h>
 #include <math.h>
 #include <malloc.h>
-#include <sjwlib.h>
-#include "attime.h"
 #include "atecology.h"
+#include <atHarvestLib.h>
 
 FPTYPE CalculateClearanceRates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, int ij) {
 
@@ -557,10 +556,10 @@ void calculatePreyValues(MSEBoxModel *bm, FILE *llogfp){
 //void vertebrateMovement(){
 //
 //}
-/**************************************************************************//**
+/**
  *	\brief This routine calculates any movements by vertebrates
  *	(horizontal or vertical)
- *****************************************************************************/
+ */
 void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 	int ij = 0, k = 0, n = 0, qrt = 0, sp = 0, nid = 0, flagmother = 0, layerk = 0, diff = 0, relk = 0, flagsp = 0, /*spjmin = 0, spjmax = 0, spamin =
 			0, spamax = 0,*/ age_mat = 0, sp_ddepend_move = 0, day_part = 0, localised_recruit = 0, sn = 0, rn = 0, den = 0, pid = 0, diffdeep = 0,
@@ -1853,7 +1852,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	\brief This routine calculates any movements by invertebrates
  *	(horizontal or vertical).
  *
@@ -1871,7 +1870,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
  * Migration into the model
  *
  *
- *****************************************************************************/
+ */
 
 void Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 {
@@ -2284,12 +2283,12 @@ void Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	\brief This routine introduces invading species by scaling existing trophic group.
  *
  *	Incudes scaling for vertebrate and invertebrate groups
  *
- *****************************************************************************/
+ */
 void InvadingSpecies(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	int ij = 0, k = 0, den = 0, n = 0, curr_ind = 0, last_ind = 0;
 	double InvadeScalar = 0.0, InvadeHowFar = 0.0, step1 = 0.0;

@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief C file for process subroutines for south east ecological model
 ingroup atecology
@@ -115,25 +115,24 @@ ingroup atecology
 				Updated the updateCatch code to reflect the changes made to the harvest library.
 				Also updated some other debugging output.
 
-******************************************************************************/
+**/
 
 /*  Open library routines */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
-#include <sjwlib.h>
-#include "attime.h"
-#include "atlog.h"
 #include "atecology.h"
+#include <atHarvestLib.h>
+#include "atlog.h"
 
 
 
 /* Invertebrate and general routines ***********************************************/
 
-/**************************************************************************//**
+/**
  *	\brief Nutrient Limitation
  *
- *****************************************************************************/
+ */
 FPTYPE Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, FPTYPE amt_din, FPTYPE amt_si, FPTYPE amt_fe,
 					FPTYPE KN_sp, FPTYPE KS_sp, FPTYPE KF_sp)
 {
@@ -208,10 +207,10 @@ FPTYPE Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, FPTYPE amt_di
 
 
 
-/**************************************************************************//**
+/**
  *	\brief Light Limitation
  *
- *****************************************************************************/
+ */
 
 double Light_Lim(int light_case, double amt_irr, double KI_sp, double opt_irr, double prop_daylight){
 	FPTYPE hI = 0;
@@ -305,14 +304,14 @@ void getPreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuildID, int cohort
 	}
 }
 
-/**************************************************************************//**
+/**
  * \brief Consumption
  *
  * Calculate the amount of a prey eaten. The values calculated have the units
  * mg N s-1. This change per second is later calculated by the size of the timestep
  * to get the total change in mg N.
  *
- *****************************************************************************/
+ */
 void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPTYPE sp,
 		 FPTYPE C_sp, FPTYPE mum_sp, FPTYPE KL_sp, FPTYPE KU_sp,
 		 FPTYPE vl_sp, FPTYPE ht_sp, FPTYPE E1_sp, FPTYPE E2_sp, FPTYPE EDL_sp,
@@ -323,7 +322,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 	int i = 0;
     int habitat;
 	FPTYPE living_prey = 0, tot_prey = 0, living_prey_sq = 0, tot_prey_sq = 0, labdet = 0, refdet = 0,
-			CLEAR = 0, step1 = 0, plant_prey = 0, /*prey_avail = 0, prey_active = 0, */graze_live = 0;//, prey_eat = 0;
+			CLEAR = 0, step1 = 0, plant_prey = 0, graze_live = 0;
 
 	int displayGuild = sp_id;
 
@@ -635,10 +634,10 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 
 }
 
-/**************************************************************************//**
+/**
  *	\brief Invertebrate metabolic, consumption and waste processes
  *
- *****************************************************************************/
+ */
 void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYPE SP, FPTYPE E_SP,
 					   FPTYPE EDL_SP, FPTYPE EDR_SP, FPTYPE bact_DL, FPTYPE bact_DR,
 					   FPTYPE sedbact_DL, FPTYPE sedbact_DR, FPTYPE PB_scale, FPTYPE BB_scale,
@@ -675,17 +674,17 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPT
     SPgrazeDL = 0.0;
 
     for(habitat = wc_id; habitat <= epi_id; habitat++){
-	   SPgrazeDR += spGRAZEinfo[bm->atEcologyModule->RefDetIndex][habitat];
-       SPgrazeDL += spGRAZEinfo[bm->atEcologyModule->LabDetIndex][habitat];
+	   SPgrazeDR += spGRAZEinfo[RefDetIndex][habitat];
+       SPgrazeDL += spGRAZEinfo[LabDetIndex][habitat];
     }
 
     /* Start with grazing on bacteria - in m-3 */
-	SPgrazePB = (spGRAZEinfo[bm->atEcologyModule->LabDetIndex][wc_id] * bact_DL / (DL + small_num)
-		+ spGRAZEinfo[bm->atEcologyModule->RefDetIndex][wc_id] * bact_DR / (DR + small_num)) * PB_scale;
+	SPgrazePB = (spGRAZEinfo[LabDetIndex][wc_id] * bact_DL / (DL + small_num)
+		+ spGRAZEinfo[RefDetIndex][wc_id] * bact_DR / (DR + small_num)) * PB_scale;
 
 
-	SPgrazeBB = (spGRAZEinfo[bm->atEcologyModule->LabDetIndex][sed_id] * sedbact_DL / (DLsed + small_num)
-		+ spGRAZEinfo[bm->atEcologyModule->RefDetIndex][sed_id] * sedbact_DR / (DRsed + small_num)) * BB_scale;
+	SPgrazeBB = (spGRAZEinfo[LabDetIndex][sed_id] * sedbact_DL / (DLsed + small_num)
+		+ spGRAZEinfo[RefDetIndex][sed_id] * sedbact_DR / (DRsed + small_num)) * BB_scale;
 
 
 	//fprintf(llogfp, "Invert_Activities - FunctGroupArray[%d].processProps[%d].GrazeLive = %.20e, SPgrazePB = %.20e, SPgrazeBB = %.20e\n", guild, cohort, FunctGroupArray[guild].processProps[cohort].GrazeLive, SPgrazePB, SPgrazeBB);
@@ -772,10 +771,10 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPT
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	\brief Primary productivity
  *
- *****************************************************************************/
+ */
 void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case,
 						int macro_producer, FPTYPE sp, FPTYPE DIN, FPTYPE NH, FPTYPE NO,
 						FPTYPE Si, FPTYPE Fe, FPTYPE IRR, FPTYPE E_sp,
@@ -884,13 +883,13 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 }
 
 
-/**************************************************************************//**
+/**
  *	\brief Availability of sediment fauna to epibenthos and pelagos
  *
- *****************************************************************************/
+ */
 void Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE KDEP_sp,
 				FPTYPE sDLscale, FPTYPE sDRscale, FPTYPE sDCscale,
-				FPTYPE **spPREYinfo, FPTYPE *avail_BB)
+				FPTYPE **spPREYinfo, FPTYPE *avail_BB, FPTYPE *localSEDTracers)
 {
 	FPTYPE depth_scalar = 1.0;
 	FPTYPE biomass, avail, corrected_avail;
@@ -911,12 +910,12 @@ void Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE KDEP_sp,
 		if(FunctGroupArray[prey].invert_type == LG_INF ||
 			FunctGroupArray[prey].invert_type == SM_INF ||
 			FunctGroupArray[prey].invert_type == MICROPHTYBENTHOS ||
-			prey == bm->atEcologyModule->sedBactIndex ||
-			prey == bm->atEcologyModule->LabDetIndex ||
-			prey == bm->atEcologyModule->RefDetIndex ||
-			prey == bm->atEcologyModule->CarrionIndex){
+			prey == SedBactIndex ||
+			prey == LabDetIndex ||
+			prey == RefDetIndex ||
+			prey == CarrionIndex){
 
-				biomass = bm->atEcologyModule->localSed[FunctGroupArray[prey].totNTracers[0]];
+				biomass = localSEDTracers[FunctGroupArray[prey].totNTracers[0]];
 				avail = 1.0;
 
 				/* Find avalability */
@@ -948,18 +947,18 @@ void Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE KDEP_sp,
 					spPREYinfo[prey][sed_id] = corrected_avail;
 					break;
 				}
-//				if(prey == bm->atEcologyModule->sedBactIndex){
+//				if(prey == SedBactIndex){
 //					*avail_BB = depth_scalar;
 //					if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
 //			    		fprintf(llogfp, "Prey_Avail avail_BB = %e\n", *avail_BB);
 //					}
 //					continue;
 //				}
-//				else if(prey == bm->atEcologyModule->LabDetIndex){
+//				else if(prey == LabDetIndex){
 //					spPREYinfo[prey][sed_id] =  avail * sDLscale;
-//				}else if(prey == bm->atEcologyModule->RefDetIndex){
+//				}else if(prey == RefDetIndex){
 //					spPREYinfo[prey][sed_id] =  avail * sDRscale;
-//				}else if(prey ==  bm->atEcologyModule->CarrionIndex){
+//				}else if(prey ==  CarrionIndex){
 //					spPREYinfo[prey][sed_id] =  avail * sDCscale;
 //				}else{
 //					/* Depth correct */
@@ -979,10 +978,10 @@ void Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE KDEP_sp,
     }
 	return;
 }
-/**************************************************************************//**
+/**
  *	\brief Availability in the sediment
  *
- *****************************************************************************/
+ */
 void Avail(int aerob_case, FPTYPE sp, FPTYPE Depth, FPTYPE *avail_sp)
 {
 	FPTYPE BotDpth = 0, TopDpth = 0, PercentDpth = 0;
@@ -1038,10 +1037,10 @@ void Avail(int aerob_case, FPTYPE sp, FPTYPE Depth, FPTYPE *avail_sp)
 
 }
 
-/**************************************************************************//**
+/**
  *	\brief Effects of oxygen (limitation)
  *
- *****************************************************************************/
+ */
 FPTYPE Oxygen(int O2_case, FPTYPE oxy, FPTYPE lethal, FPTYPE lim, FPTYPE mD_sp)
 {
 	FPTYPE hO = 0, xx = 0, mm = 0, effect = 0, hO1 = 0, hO2 = 0;
@@ -1088,12 +1087,11 @@ FPTYPE Oxygen(int O2_case, FPTYPE oxy, FPTYPE lethal, FPTYPE lim, FPTYPE mD_sp)
 	return(hO);
 }
 
-/**************************************************************************//**
+/**
  *	\brief Invertebrate aging and reproduction in age structured vertebrates
  *
- *****************************************************************************/
-void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
-                               int totaldeep, int nz, FILE *llogfp)
+ */
+void Invertebrate_Reproduction(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *llogfp)
 {
     FPTYPE juv_sp = 0, ad_sp = 0, biomass_terminal_class = 0, biomass_newly_mature = 0,
         age_mature_adjustment = 0, spawned_biomass = 0, spawn_active = 0, exist_active = 0, ad_active = 0,
@@ -1107,21 +1105,21 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
     int cohort;
 
     /* Local biomass values */
-    CHLa = bm->atEcologyModule->localTracer[Chl_a_i];
+    CHLa = localWCTracers[Chl_a_i];
 
     /* Plankton in this sense represents the plankton groups that are really
     squid larvae or feed on by squid larvae */
     plankton = 0;
     for(sp = 0; sp < bm->K_num_tot_sp; sp++){
         if(FunctGroupArray[sp].invert_type == LG_ZOO || FunctGroupArray[sp].invert_type == SM_ZOO)
-            plankton += bm->atEcologyModule->localTracer[FunctGroupArray[sp].totNTracers[0]];
+            plankton += localWCTracers[FunctGroupArray[sp].totNTracers[0]];
     }
 
     for(sp = 0; sp < bm->K_num_tot_sp; sp++){
     	if(FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS){
 
-    		juv_sp = bm->atEcologyModule->localTracer[FunctGroupArray[sp].totNTracers[0]];
-    		ad_sp = bm->atEcologyModule->localTracer[FunctGroupArray[sp].totNTracers[1]];
+    		juv_sp = localWCTracers[FunctGroupArray[sp].totNTracers[0]];
+    		ad_sp = localWCTracers[FunctGroupArray[sp].totNTracers[1]];
 
     		if(bm->debug && (((bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->which_check == sp))){
 				do_debug = 1;
@@ -1355,11 +1353,11 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
 			/**/
 
 			/* Update Pools  */
-			bm->atEcologyModule->localTracer[FunctGroupArray[sp].totNTracers[0]] += spawned_biomass - biomass_newly_mature;
-			bm->atEcologyModule->localTracer[FunctGroupArray[sp].totNTracers[1]] += age_mature_adjustment;
+			localWCTracers[FunctGroupArray[sp].totNTracers[0]] += spawned_biomass - biomass_newly_mature;
+			localWCTracers[FunctGroupArray[sp].totNTracers[1]] += age_mature_adjustment;
 
-			j_sp = bm->atEcologyModule->localTracer[FunctGroupArray[sp].totNTracers[0]];
-			a_sp = bm->atEcologyModule->localTracer[FunctGroupArray[sp].totNTracers[1]];
+			j_sp = localWCTracers[FunctGroupArray[sp].totNTracers[0]];
+			a_sp = localWCTracers[FunctGroupArray[sp].totNTracers[1]];
 
 			/* Get total biomasses - in absolute terms not mg N m-3 */
 			if(spawnchrt > -1 || agechrt > -1){
@@ -1392,11 +1390,11 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
 }
 
 
-/**************************************************************************//**
+/**
  *	Routine to handle aging and spawning update for invertebrates -
  *	needs to be a global action so don't get erroneous weighting if migrating
  *
- *****************************************************************************/
+ */
 void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 {
 	int spawnupdate = 0, ageupdate = 0, cohort = 0, sp = 0, chrt = 0, species = 0,
@@ -1585,14 +1583,14 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	\brief Check for spawning groups - so can set spawn_now_id, which has feeding
  *	and fishing implications due to changed behaviour during spawning period
  *	and spawning season closures
  *
  *	Currently really only done for Cephalopods (CEP), Prawns (PWN) and Vertebrates
  *
- *****************************************************************************/
+ */
 void Check_For_Spawning(MSEBoxModel *bm, FILE *llogfp)
 {
 	int sp_spawn_period = 0, sp_spawn_now = 0, wrap_spawn = 0, sp_spawn_start = 0, sp_spawn_end = 0, sp = 0,
@@ -1663,10 +1661,10 @@ These general routines are used by all the modules, mainly to do with feeding
 or are other helper routines.
 **/
 
-/**************************************************************************//**
+/**
  *	\brief Michaelis-Menten Kinetics
  *
- *****************************************************************************/
+ */
 FPTYPE MichMent(FPTYPE x, FPTYPE m)
 {
 	FPTYPE result_MM = 0;
@@ -1683,10 +1681,10 @@ FPTYPE MichMent(FPTYPE x, FPTYPE m)
 }
 
 
-/**************************************************************************//**
+/**
  *	\brief random number from lognormal distribution
  *
- *****************************************************************************/
+ */
 FPTYPE logx_result(FPTYPE mu, FPTYPE sigma)
 {
 	FPTYPE x_b = 0, result = 0, step_a = 0, step_b = 0, step_c = 0;
@@ -1701,10 +1699,10 @@ FPTYPE logx_result(FPTYPE mu, FPTYPE sigma)
 
 }
 
-/**************************************************************************//**
+/**
  *	\brief lognormal distribution
  *
- *****************************************************************************/
+ */
 FPTYPE lognorm_distrib(FPTYPE mu, FPTYPE sigma, FPTYPE x_b)
 {
 	FPTYPE result = 0, step_a = 0, step_b = 0, step_c = 0;
@@ -1718,10 +1716,10 @@ FPTYPE lognorm_distrib(FPTYPE mu, FPTYPE sigma, FPTYPE x_b)
 
 }
 
-/**************************************************************************//**
+/**
  *	\brief Biophysical activity in the sediment
  *
- *****************************************************************************/
+ */
 void Irrig_and_Turb(MSEBoxModel *bm, FPTYPE *Irrig, FPTYPE *Turb)
 {
 	FPTYPE Turb_enhance = 0, Irr_enhance = 0;
@@ -1735,14 +1733,14 @@ void Irrig_and_Turb(MSEBoxModel *bm, FPTYPE *Irrig, FPTYPE *Turb)
 
 	return;
 }
-/***************************************************************************//*
+/**
  *
  * \brief Function used to update the catch and discard arrays.
  *
  * The divideValue and multValue values are used in the epibenthic layer.
  *
  *
- * ***************************************************************************/
+ */
 void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYPE SN, FPTYPE RN, FPTYPE NUMS, FPTYPE propSediment, FPTYPE propWater)
 {
     FPTYPE biomassToDL, numDead;
@@ -1819,14 +1817,14 @@ FPTYPE getAreaHab(MSEBoxModel *bm, int guild, int cohort)
 /**
  *	Pelagic Bacteria partitioning
  */
-void calculatePelagicBactScale(MSEBoxModel *bm)
+void calculatePelagicBactScale(MSEBoxModel *bm, FPTYPE *localWCTracers)
 {
 	FPTYPE PB, DR, DL;
-	int flag_sp = (int)(FunctGroupArray[bm->atEcologyModule->pelagicBactIndex].speciesParams[flag_id]);
+	int flag_sp = (int)(FunctGroupArray[pelagicBactIndex].speciesParams[flag_id]);
 
-	DL = bm->atEcologyModule->localTracer[FunctGroupArray[bm->atEcologyModule->LabDetIndex].totNTracers[0]];
-	DR = bm->atEcologyModule->localTracer[FunctGroupArray[bm->atEcologyModule->RefDetIndex].totNTracers[0]];
-	PB = bm->atEcologyModule->localTracer[FunctGroupArray[bm->atEcologyModule->pelagicBactIndex].totNTracers[0]];
+	DL = localWCTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
+	DR = localWCTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
+	PB = localWCTracers[FunctGroupArray[pelagicBactIndex].totNTracers[0]];
 
 	if(flag_sp){
 		bm->atEcologyModule->PB_DL = PB * XPB_DL * DL / (XPB_DL * DL + XPB_DR * DR + small_num);
@@ -1839,23 +1837,23 @@ void calculatePelagicBactScale(MSEBoxModel *bm)
 /**
  *	Sediment Bacteria partitioning
  */
-void calculateSedBactScale(MSEBoxModel *bm, int processType)
+void calculateSedBactScale(MSEBoxModel *bm, int processType, FPTYPE *localWCTracers, FPTYPE *localSEDTracers)
 {
 	FPTYPE BB, O2, DLsed, DRsed, hO_BB;
-	int flag_sp = (int)(FunctGroupArray[bm->atEcologyModule->sedBactIndex].speciesParams[flag_id]);
+	int flag_sp = (int)(FunctGroupArray[SedBactIndex].speciesParams[flag_id]);
 
-	BB = bm->atEcologyModule->localSed[FunctGroupArray[bm->atEcologyModule->sedBactIndex].totNTracers[0]];
+	BB = localSEDTracers[FunctGroupArray[SedBactIndex].totNTracers[0]];
 	if(processType == SED){
-		O2  = bm->atEcologyModule->localSed[Oxygen_i];
+		O2  = localSEDTracers[Oxygen_i];
 		DLsed = 1.0;
 		DRsed = 1.0;
 	}else{
-		O2 = bm->atEcologyModule->localTracer[Oxygen_i];
-		DLsed = bm->atEcologyModule->localSed[FunctGroupArray[bm->atEcologyModule->LabDetIndex].totNTracers[0]];
-		DRsed = bm->atEcologyModule->localSed[FunctGroupArray[bm->atEcologyModule->RefDetIndex].totNTracers[0]];
+		O2 = localWCTracers[Oxygen_i];
+		DLsed = localSEDTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
+		DRsed = localSEDTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
 	}
 	if(flag_sp){
-		hO_BB = Oxygen(1, O2, 0.0, 0.0, FunctGroupArray[bm->atEcologyModule->sedBactIndex].speciesParams[mD_id]);
+		hO_BB = Oxygen(1, O2, 0.0, 0.0, FunctGroupArray[SedBactIndex].speciesParams[mD_id]);
 		bm->atEcologyModule->BB_DL = BB * Bact_stim * XBB_DL * hO_BB
 			/ (Bact_stim * XBB_DL * DLsed * hO_BB + Bact_stim * XBB_DR * DRsed * hO_BB + small_num);
 		bm->atEcologyModule->BB_DR = BB * Bact_stim * XBB_DR * hO_BB
@@ -1870,7 +1868,7 @@ void calculateSedBactScale(MSEBoxModel *bm, int processType)
  *
  *
  */
-FPTYPE calculateBBScale(MSEBoxModel *bm, FILE *llogfp, int guild){
+FPTYPE calculateBBScale(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE *localSEDTracers){
 
 	FPTYPE avail_BB, BB_scale;
 
@@ -1879,7 +1877,7 @@ FPTYPE calculateBBScale(MSEBoxModel *bm, FILE *llogfp, int guild){
 			bm->atEcologyModule->sDLscale,
 			bm->atEcologyModule->sDRscale,
 			bm->atEcologyModule->sDCscale, PREYinfo,
-			&avail_BB);
+			&avail_BB, localSEDTracers);
 
 
 	BB_scale = avail_BB * p_BBben;

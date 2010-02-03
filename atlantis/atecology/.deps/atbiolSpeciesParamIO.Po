@@ -29,17 +29,15 @@ atbiolSpeciesParamIO.o: atbiolSpeciesParamIO.c /usr/include/stdio.h \
   ../atlantismain/include/atlantisboxmodel.h \
   ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
   ../atphysics/include/atPhysicsModule.h \
-  ../atmanage/include/atManageModule.h \
-  ../atimplementation/include/atImplementationModule.h \
   ../atecology/include/atecologyModule.h \
   ../ateconomic/include/atEconomicModule.h \
   ../atCLAMLink/include/atCLAMModule.h \
   ../atlantisUtil/include/atlantisutil.h \
   ../atlantisUtil/include/atFisheryStructure.h \
   ../atecology/include/atecologylib.h ../atecology/include/atNutrient.h \
-  ../atharvest/include/atHarvestLib.h ../atecology/include/atbiolUtil.h \
-  /usr/include/regex.h ../atlantisUtil/include/hash.h \
-  ../atlantisUtil/include/regExUtil.h ../atlantisUtil/include/atXMLUtil.h \
+  ../atecology/include/atbiolUtil.h /usr/include/regex.h \
+  ../atlantisUtil/include/hash.h ../atlantisUtil/include/regExUtil.h \
+  ../atlantisUtil/include/atXMLUtil.h \
   /usr/include/libxml2/libxml/xmlmemory.h \
   /usr/include/libxml2/libxml/xmlversion.h \
   /usr/include/libxml2/libxml/xmlexports.h \
@@ -180,10 +178,6 @@ atbiolSpeciesParamIO.o: atbiolSpeciesParamIO.c /usr/include/stdio.h \
 
 ../atphysics/include/atPhysicsModule.h:
 
-../atmanage/include/atManageModule.h:
-
-../atimplementation/include/atImplementationModule.h:
-
 ../atecology/include/atecologyModule.h:
 
 ../ateconomic/include/atEconomicModule.h:
@@ -197,8 +191,6 @@ atbiolSpeciesParamIO.o: atbiolSpeciesParamIO.c /usr/include/stdio.h \
 ../atecology/include/atecologylib.h:
 
 ../atecology/include/atNutrient.h:
-
-../atharvest/include/atHarvestLib.h:
 
 ../atecology/include/atbiolUtil.h:
 

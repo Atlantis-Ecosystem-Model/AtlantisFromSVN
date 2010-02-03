@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief C file for running the environmental conditions (light, temperature etc)
 \ingroup atecology
@@ -122,10 +122,10 @@ Light							IRR	W m-2
 #include <math.h>
 #include <malloc.h>
 #include <sjwlib.h>
-#include "attime.h"
+//#include "attime.h"
 #include "atecology.h"
 
-/**************************************************************************//**
+/**
  *
  *	\brief This subroutine calculates light intensity on surfaces of all
  *  cells and on the bottom of the bottom cell in water column
@@ -146,7 +146,7 @@ Light							IRR	W m-2
  *
  *	NB. The light intensity for sediment layers below the top sediment layer
  *	should be zero.
- *****************************************************************************/
+ */
 void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 {
 	FPTYPE  DepthBotm = 0;  /* Depth from water surface to the current cell bottom */
@@ -204,8 +204,8 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 	    Y1 = (FPTYPE*) pBox->tr[ij];
 
 	    DON = Y1[DON_i];
-	    DL  = Y1[FunctGroupArray[bm->atEcologyModule->LabDetIndex].totNTracers[0]];
-	    DR  = Y1[FunctGroupArray[bm->atEcologyModule->RefDetIndex].totNTracers[0]];
+	    DL  = Y1[FunctGroupArray[LabDetIndex].totNTracers[0]];
+	    DR  = Y1[FunctGroupArray[RefDetIndex].totNTracers[0]];
 
 	    phytoBiomass = 0.0;
 	    for(guild = 0; guild < bm->K_num_tot_sp; guild++){
@@ -343,7 +343,7 @@ conditions - adaptation calculated here.
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	\\brief Calculate O2depth
  *
  *	using
@@ -352,7 +352,7 @@ conditions - adaptation calculated here.
  *
  *	Based on formulation used by John Parlsow for Moreton Bay work.
  *
- *****************************************************************************/
+ */
 void  O2DepthProcess( MSEBoxModel *bm, Box *pBox )
 {
 	int     ij = 0;
@@ -403,11 +403,11 @@ void  O2DepthProcess( MSEBoxModel *bm, Box *pBox )
 
 }
 
-/**************************************************************************//**
+/**
  *
  *	\brief Calculate current temperature at current depth at current time
  *
- *****************************************************************************/
+ */
 void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth,
 						   int clayer, FPTYPE midpoint, int flagmodel, FPTYPE *ansH2Otemp, FILE *llogfp)
 {

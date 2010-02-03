@@ -42,24 +42,14 @@ void allocateEcologyStruct(MSEBoxModel *bm){
 
 	bm->atEcologyModule = (atEcologyStructure *)malloc(sizeof(atEcologyStructure));
 
-	bm->atEcologyModule->vbiomfp = NULL;
-	bm->atEcologyModule->vbiomRfp = NULL;
-	bm->atEcologyModule->SSBfp = NULL;
-	bm->atEcologyModule->yoyfp = NULL;
+//	bm->atEcologyModule->localTracer = (double *)d_alloc1d(2*numwcvar+numepivar);
+//	bm->atEcologyModule->tracerFlux = AllocInit1DArrayDouble(2*numwcvar+numepivar, 0.0);
 
-	bm->atEcologyModule->mortfp = NULL;
-	bm->atEcologyModule->mortppfp = NULL;
-	bm->atEcologyModule->dietCheckfp = NULL;
-
-
-	bm->atEcologyModule->localTracer = (double *)d_alloc1d(2*numwcvar+numepivar);
-	bm->atEcologyModule->tracerFlux = AllocInit1DArrayDouble(2*numwcvar+numepivar, 0.0);
-
-	bm->atEcologyModule->localSed = (double *)d_alloc1d(numwcvar);
-	bm->atEcologyModule->sedFlux = (double *)d_alloc1d(numwcvar);
-
-	bm->atEcologyModule->localEpi = (double *)d_alloc1d(numwcvar);
-	bm->atEcologyModule->epiFlux = (double *)d_alloc1d(numwcvar);
+//	bm->atEcologyModule->localSed = (double *)d_alloc1d(numwcvar);
+//	bm->atEcologyModule->sedFlux = (double *)d_alloc1d(numwcvar);
+//
+//	bm->atEcologyModule->localEpi = (double *)d_alloc1d(numwcvar);
+//	bm->atEcologyModule->epiFlux = (double *)d_alloc1d(numwcvar);
 
 	bm->atEcologyModule->localDiag = AllocInit1DArrayDouble(numdiagvar, 0.0);
 	bm->atEcologyModule->diagFlux = (double *)d_alloc1d(numdiagvar);
@@ -108,24 +98,18 @@ void freeEcologyStruct(MSEBoxModel *bm){
 
 	if(verbose > 1)
 		printf("freeing Ecology struct\n");
-	closeAtlantisOutputFile(bm->atEcologyModule->vbiomfp);
-	closeAtlantisOutputFile(bm->atEcologyModule->vbiomRfp);
-	closeAtlantisOutputFile(bm->atEcologyModule->SSBfp);
-	closeAtlantisOutputFile(bm->atEcologyModule->yoyfp);
-	closeAtlantisOutputFile(bm->atEcologyModule->mortfp);
-	closeAtlantisOutputFile(bm->atEcologyModule->mortppfp);
-	closeAtlantisOutputFile(bm->atEcologyModule->dietCheckfp);
 
-	d_free1d(bm->atEcologyModule->localTracer);
-	d_free1d(bm->atEcologyModule->tracerFlux);
-	d_free1d(bm->atEcologyModule->localSed);
-	d_free1d(bm->atEcologyModule->sedFlux);
-	d_free1d(bm->atEcologyModule->localEpi);
-	d_free1d(bm->atEcologyModule->epiFlux);
+//	d_free1d(bm->atEcologyModule->localTracer);
+//	d_free1d(bm->atEcologyModule->tracerFlux);
+//	d_free1d(bm->atEcologyModule->localSed);
+//	d_free1d(bm->atEcologyModule->sedFlux);
+//	d_free1d(bm->atEcologyModule->localEpi);
+//	d_free1d(bm->atEcologyModule->epiFlux);
 	d_free1d(bm->atEcologyModule->localDiag);
 	d_free1d(bm->atEcologyModule->diagFlux);
 	d_free1d(bm->atEcologyModule->localFish);
 	d_free1d(bm->atEcologyModule->fishFlux);
+
 	d_free2d(bm->atEcologyModule->deadGlobal);
 	free3d(bm->atEcologyModule->preyamt);
 	i_free3d(bm->atEcologyModule->DIET_check);

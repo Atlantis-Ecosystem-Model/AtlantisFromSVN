@@ -18,7 +18,7 @@
  *		If this is set to true then an additional tracer SED is added to the tracer list and this new tracer must be found in the initial conditions
  *		input file. This is then used to attenuate light in the water column due to the presence of sediment. The tracer value in a
  *		water column layer is multiplied by the k_SED coefficient read in from the biology input file.
- ***************************************************************************/
+ */
 /*  Open library routines */
 #include <stdio.h>
 #include <string.h>
@@ -34,7 +34,10 @@
 void addPhyioChemTracer(MSEBoxModel *bm, FILE *llogfp, int index,
 		char *name, int *tracerIndex, int flux, int tol, int biol,
 		int *debugIndex,
-        void (*fp)(MSEBoxModel *bm, FILE *llogfp, int processType, int index))
+        void (*fp)(MSEBoxModel *bm, FILE *llogfp, int processType, int index, FPTYPE *localWCTracers, FPTYPE *localSEDTracers,
+        		FPTYPE *localEPITracers, FPTYPE *localWCFlux, FPTYPE *localSEDFlux,
+        		FPTYPE *localEPIFlux,
+        		FPTYPE ***DebugInfo, FPTYPE ***DebugFluxInfo))
 {
 	strcpy(PhysioChemArray[index].name, name);
 

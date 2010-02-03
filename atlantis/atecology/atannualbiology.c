@@ -1,78 +1,313 @@
-/**************************************************************************//**
-\file
-\brief Biological processes that need to be reset at start of each year
-\ingroup atecology
-
-    File:		atannualbiology.c
-	Created:	5/10/2005
-	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2005
-	Purpose:	C file for annual biological event handling
-    Note:
- 		Determines timing of annual events that will execute in main
-		biological code
-
-    Revisions:
-
-    5/10/2005 Created from atannualbiology.c
-
-	12/10/2005 Corrected code to do with first round of wrapping
-	  of reproduction (recruits in the pipeline), particularly
-	  to do with those groups that have linear relationship
-	  between pupping and adult abundance
-
-	24/2/2006 Rewrote vertebrate date determination in Annual_biology().
-	  Added flagrandom so could switch off random factors. Added
-	  initDATES and consistency checks to make sure don't have
-	  artificial recruitment failure due to Wrap, WrapOld value mismatch.
-
-	3/4/2006 Moved handling of first year carry over recruits from
-		initBiology() to AnnualBiology()
-
-	26-05-2008 Bec Gorton
-	Changed all references from bm->VERTind to the tracer arrays associated with
-	each functional group.
-
-	02-10-2008 Bec Gorton
-	   Removed references to jCEP and jPWN.
-
-	15/01/2009 Bec Gorton
-	Rewrote all code to loop over all the functional groups.
-	Created the InitialiseVertebrateSpawning and CalculateMigrationDates functions.
-
-	16-01-2009 Bec Gorton
-	Added code to check the flagrandom flag in the invertegrate
-	migration date code. Previously this was not checked and a random
-	value was always added.
-
-	03-04-2009 Bec Gorton
-	Fixed a bug in a fprintf statement in Annual_biology.
-
-	03-06-2009 Bec Gorton
-	Added a additional debugging option to the Annual_biology function. When
-	bm->debug == debug_prey_biology_process is true do_debug will be set to true.
-
-**************************************************************************/
-
-//TODO: Rewrite this code. Need to make sure i'm testing the invert migration
+/**
+ * \file atannualbiology.c
+ * \brief Biological processes that are done annually
+ * \ingroup atEcology
+ * \author Beth Fulton 	5/10/2005 CSIRO Marine Laboratories,  2005
+ *
+ *
+ * 	Determines timing of annual events that will execute in main biological code
+ *
+ * <b>Revisions:</b>
+ * 5/10/2005 Created from atannualbiology.c
+ *
+ * 12/10/2005 Corrected code to do with first round of wrapping
+ * of reproduction (recruits in the pipeline), particularly
+ * to do with those groups that have linear relationship
+ * between pupping and adult abundance
+ *
+ * 24/2/2006 Rewrote vertebrate date determination in Annual_biology().
+ * Added flagrandom so could switch off random factors. Added
+ * initDATES and consistency checks to make sure don't have
+ * artificial recruitment failure due to Wrap, WrapOld value mismatch.
+ *
+ * 3/4/2006 Moved handling of first year carry over recruits from
+ * initBiology() to AnnualBiology()
+ *
+ * 26-05-2008 Bec Gorton
+ * Changed all references from bm->VERTind to the tracer arrays associated with
+ * each functional group.
+ *
+ * 02-10-2008 Bec Gorton
+ * Removed references to jCEP and jPWN.
+ *
+ * 15/01/2009 Bec Gorton
+ * Rewrote all code to loop over all the functional groups.
+ * Created the Init_Vert_Spawning and Calculate_Migration_Dates functions.
+ *
+ * 16-01-2009 Bec Gorton
+ * Added code to check the flagrandom flag in the invertegrate
+ * migration date code. Previously this was not checked and a random
+ * value was always added.
+ *
+ * 03-04-2009 Bec Gorton
+ * Fixed a bug in a fprintf statement in Annual_biology.
+ *
+ * 03-06-2009 Bec Gorton
+ * Added a additional debugging option to the Annual_biology function. When
+ * bm->debug == debug_prey_biology_process is true do_debug will be set to true.
+ */
 /*  Open library routines */
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
 #include <malloc.h>
-#include <sjwlib.h>
-#include "attime.h"
+
 #include <atecology.h>
+
+/**
+ * prototypes for static functions that are only defined in this file.
+ */
+static void  Init_Mortality_Estimates(MSEBoxModel *bm);
+static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp);
+static void Calculate_Migration_Dates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, int migrationID, int do_debug);
+
+/**
+ *	\brief This routine resets any annual biological processes (done 1st day of the year)
+ *	It is called by main() in the transport module.
+ *
+ *	For each active vertebrate and immigrating invert:<br>
+ *	<ul>
+ *	<li>Find the spawning date</li>
+ *	<li>Find start and end dates of recruitment and the recruitment period.</li>
+ *	<li>Populate the MigrateAway and MigrateReturn arrays.</li>
+ *	</ul>
+ *	@param t  current time  (seconds)
+ *	@param dt time range
+ *	@param llogfp The model log file
+ *
+ *  Outputs :
+ *  New spawning and migration times
+ */
+void  Ecology_Annual(MSEBoxModel *bm, FILE *llogfp)
+{
+
+	FPTYPE temp1 = 0, real_mig_length = 0;
+	int b = 0, sp = 0, Time_Spawn_sp = 0, VarTime1 = 0,  sp_Migrate_Time = 0,
+		sp_Migrate_Return = 0, Time_Age_sp = 0, cohort = 0, do_debug = 0, migrationID;
+	int sp_migrate;
+
+	if(bm->debug && ((bm->debug == debug_migrate) || (bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_recruit) || (bm->debug == debug_prey_biology_process))){
+		do_debug = 1;
+	} else
+		do_debug = 0;
+
+	if(verbose > 0)
+		printf("First day of year so annual events are done first\n");
+
+	/* First day of the year stuff. Note years go from day 0 to day	364 NOT day 1 to day 365! */
+
+	/* Setup new variable spawning and recruitment lengths and update old ones
+	if recruitment spans 1st day of the yr */
+	if(verbose > 0){
+		printf("Spawning and migration dates are sorted out for vertebrates\n");
+		//fprintf(llogfp, "Spawning and migration dates are sorted out for vertebrates\n");
+	}
+
+	/* Done like this to get the drandom calls in the same order as the orginal code so that i get consistant results */
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+
+		/* Check that the group is on */
+		if((int)(FunctGroupArray[sp].speciesParams[flag_id]) == TRUE){
+			switch(FunctGroupArray[sp].groupType){
+			case AGE_STRUCTURED:
+				Init_Vert_Spawning(bm , llogfp, do_debug, sp);
+
+				for(cohort=0; cohort<2; cohort++){
+					/* Loop through each possible migration and calcule the migration dates */
+					//for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++){
+						for(migrationID = 0; migrationID < bm->K_num_migout; migrationID++){
+
+						sp_migrate  = FALSE;
+						MigrateAway[migrationID][cohort][sp] = 366;
+						MigrateBack[migrationID][cohort][sp] = 366;
+
+						/* If the period of this migration is not positive then move on to the next migration */
+						if(MigrateIO[sp][cohort][migrationID][Period_id] > 0)
+							sp_migrate = TRUE;
+
+						sp_Migrate_Time = (int)(MigrateIO[sp][cohort][migrationID][Time_id]);
+						sp_Migrate_Return = (int)(MigrateIO[sp][cohort][migrationID][Return_id]);
+
+						/* Check for zero length migrations */
+						if(sp_Migrate_Time < sp_Migrate_Return){
+							real_mig_length = sp_Migrate_Return - sp_Migrate_Time;
+						} else if(sp_Migrate_Time > sp_Migrate_Return){
+							real_mig_length = sp_Migrate_Return + 364 - sp_Migrate_Time;
+						} else
+							real_mig_length = 0;
+
+						/* If the real_mig_length value is not greater than one move onto the next migration */
+						if(fabs(real_mig_length) <= 1)
+							sp_migrate = FALSE;
+
+						if(do_debug && (sp == bm->which_check)){
+								fprintf(llogfp, "%s-%d migrate_sp%d: %d, T%d: %d, R%d: %d, mig_length: %e\n",
+									FunctGroupArray[sp].groupCode, cohort, migrationID, sp_migrate, migrationID, sp_Migrate_Time, migrationID, sp_Migrate_Return, real_mig_length);
+							}
+
+						/* If assuming migrants just emerge into the model domain at the correct size */
+						if(!bm->flagavgmig && !cohort){
+							for(b=0; b<bm->K_num_cohorts; b++){
+								Migration[sp][migrationID][b][SN_id] = KMIGa_i[sp][b][SN_id];
+								Migration[sp][migrationID][b][RN_id] = KMIGa_i[sp][b][RN_id];
+
+								/*
+								if(do_debug && (sp == bm->which_check)){
+									fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%e and %e)\n",
+										FunctGroupArray[sp].groupCode, b, KMIGa_i[sp][b][SN_id], KMIGa_i[sp][b][RN_id]);
+								}
+								*/
+							}
+						}
+						if(sp_migrate == TRUE){
+
+							/* And finally calculate the migration dates */
+							Calculate_Migration_Dates(bm, llogfp, sp, cohort, migrationID, do_debug);
+						}
+					}
+				}
+
+				break;
+			case BIOMASS:
+				/* Do nothing handled above */
+				break;
+			case AGE_STRUCTURED_BIOMASS:
+				/* Do nothing handled above */
+				break;
+			}
+		}
+	}
+
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+
+		/* Check that the group is on */
+		if((int)(FunctGroupArray[sp].speciesParams[flag_id]) == TRUE){
+			switch(FunctGroupArray[sp].groupType){
+			case AGE_STRUCTURED:
+				/* Do nothing handled above */
+				break;
+			case BIOMASS:
+				/* Do nothing handled below */
+				break;
+			case AGE_STRUCTURED_BIOMASS:
+
+				for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
+					/* Get base parameter values */
+					Time_Age_sp = FunctGroupArray[sp].cohortSpeciesParams[cohort][Time_Age_id];
+					Time_Spawn_sp = FunctGroupArray[sp].cohortSpeciesParams[cohort][Time_Spawn_id];
+
+					temp1 = drandom(-14.0, 14.0);
+					if( temp1 < 0.0 )
+						VarTime1 = (int)(ceil(temp1 - 0.5));
+					else
+						VarTime1 = (int)(floor(temp1 + 0.5));
+
+					FunctGroupArray[sp].SpawnNow[cohort] = Time_Spawn_sp + VarTime1;
+					if( FunctGroupArray[sp].SpawnNow[cohort] <= 2 )
+						FunctGroupArray[sp].SpawnNow[cohort] = 2;
+					else if( FunctGroupArray[sp].SpawnNow[cohort] >= 364 )
+						FunctGroupArray[sp].SpawnNow[cohort] = 363;
+
+					/* Use same random variation so "simultaneous" aging and spawning
+					don't get out of step (which is a problem for biomass pool groups */
+					FunctGroupArray[sp].AgeNow[cohort] = Time_Age_sp + VarTime1;
+					if( FunctGroupArray[sp].AgeNow[cohort] <= 2 )
+						FunctGroupArray[sp].AgeNow[cohort] = 2;
+					else if( FunctGroupArray[sp].AgeNow[cohort] >= 364 )
+						FunctGroupArray[sp].AgeNow[cohort] = 363;
+
+					/* Loop through each possible migration and calcule the migration dates */
+					for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++)
+						Calculate_Migration_Dates(bm, llogfp, sp, cohort, migrationID, do_debug);
+
+					if(do_debug && (sp == bm->which_check)){
+						fprintf(llogfp, "%s-%d SpawnNow = %d, AgeNow = %d\n",
+							FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].SpawnNow[cohort], FunctGroupArray[sp].AgeNow[cohort]);
+					}
+
+
+				}
+				break;
+			}
+		}
+	}
+
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+
+		/* Check that the group is on */
+		if((int)(FunctGroupArray[sp].speciesParams[flag_id]) == TRUE){
+			switch(FunctGroupArray[sp].groupType){
+			case AGE_STRUCTURED:
+				/* Do nothing handled above*/
+				break;
+			case BIOMASS:
+				/* Loop through each possible migration and calcule the migration dates */
+				for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++)
+					Calculate_Migration_Dates(bm, llogfp, sp, 0, migrationID, do_debug);
+
+				break;
+			case AGE_STRUCTURED_BIOMASS:
+
+				/* Do nothing handled above */
+				break;
+			}
+		}
+	}
+
+	/* Its no longer the first year to set the first_year flag to false */
+	first_year = 0;
+
+	/* Write out annual stock size file */
+	Ecology_Calculate_Total_Abundance(bm, bm->dt, -1, llogfp);
+
+	/* Initialse mortality estimate arrays */
+	Init_Mortality_Estimates(bm);
+
+	return;
+}
+
+/**
+ *	\brief This routine resets any mortality arrays so can estimate natural
+ *  mortality for output. (NB: in some cases some of these already reset
+ *  in Psuedo_Estimate_Prm())
+ *
+ */
+
+static void Init_Mortality_Estimates(MSEBoxModel *bm){
+	int sp = 0, pred = 0;
+
+	/* Re-initialise mortality array for biomass pool invertebrates */
+    for(sp = 0; sp < bm->K_num_tot_sp; sp++)    {
+ 	/* For biomass pool invertebrates store starting biomass */
+		if((FunctGroupArray[sp].isVertebrate == FALSE) && (FunctGroupArray[sp].groupType == BIOMASS)){
+			bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
+			bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
+			bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
+			bm->calcNstartPerPred[sp][hist_id] = bm->calcNstartPerPred[sp][expect_id];
+			bm->calcMnum[sp][expect_id] = 0;
+			bm->calcFnum[sp][expect_id] = 0;
+			FunctGroupArray[sp].speciesParams[calcupdate_date_id] = 0.0;
+			bm->calcNstart[sp][expect_id] = bm->totbiom[sp];
+			bm->calcNstartPerPred[sp][expect_id] = bm->totbiom[sp];
+			for(pred=0; pred < bm->K_num_tot_sp; pred++){
+				bm->calcMnumPerPred[sp][pred][hist_id] = bm->calcMnumPerPred[sp][pred][expect_id];
+				bm->calcMnumPerPred[sp][pred][expect_id] = 0;
+			}
+		}
+    }
+	return;
+}
 
 
 /**
- * \brief Intialise the vertebrate spawning dates.
+ * \brief Initialise the vertebrate spawning dates.
  *
  *
  *
  *
  */
-void InitialiseVertebrateSpawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp)
+static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp)
 {
 	FPTYPE temp1 = 0, temp2 = 0, sumnzj1 = 0, sumnzj2 = 0, vertdistrib = 0,
 			maxstock = 0,  AgeClassSize_sp = 0;
@@ -364,8 +599,8 @@ void InitialiseVertebrateSpawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, i
 	/* Final check on consistency */
 	if(Wrap[sp] != WrapOld[sp])
 		quit("Time: %e, %s had wrap mismatch even after reallocation\n", bm->dayt, FunctGroupArray[sp].groupCode);
-
 }
+
 
 /**
  * \brief Calculate the migration dates of the given species, cohort and migrationID combination.
@@ -375,7 +610,7 @@ void InitialiseVertebrateSpawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, i
  *
  *
  */
-void CalculateMigrationDates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, int migrationID, int do_debug)
+static void Calculate_Migration_Dates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, int migrationID, int do_debug)
 {
 	int sp_Migrate_Time, sp_Migrate_Return, mig_window,  VarTime4, VarTime3;
 	FPTYPE temp3, temp4;
@@ -431,240 +666,5 @@ void CalculateMigrationDates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, 
 			migrationID, sp_Migrate_Time, VarTime4,
 			migrationID, sp_Migrate_Return);
 	}
-}
-/**************************************************************************//**
- *	This routine resets any annual biological processes (done 1st day of the year)
- *	It is called by main() in the transport module.
- *
- *	For each active vertebrate and immigrating invert:<br>
- *	<ul>
- *	<li>Find the spawning date</li>
- *	<li>Find start and end dates of recruitment and the recruitment period.</li>
- *	<li>Populate the MigrateAway and MigrateReturn arrays.</li>
- *	</ul>
- *	@param t  current time  (seconds)
- *	@param dt time range
- *	@param llogfp The model log file
- *
- *  Outputs :
- *  New spawning and migration times
- *****************************************************************************/
-void  Annual_biology(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
-{
-
-	FPTYPE temp1 = 0, real_mig_length = 0;
-	int b = 0, sp = 0, Time_Spawn_sp = 0, VarTime1 = 0,  sp_Migrate_Time = 0,
-		sp_Migrate_Return = 0, Time_Age_sp = 0, cohort = 0, do_debug = 0, migrationID;
-	int sp_migrate;
-
-	if(bm->debug && ((bm->debug == debug_migrate) || (bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_recruit) || (bm->debug == debug_prey_biology_process))){
-		do_debug = 1;
-	} else
-		do_debug = 0;
-
-	if(verbose > 0)
-		printf("First day of year so annual events are done first\n");
-
-	/* First day of the year stuff. Note years go from day 0 to day	364 NOT day 1 to day 365! */
-
-	/* Setup new variable spawning and recruitment lengths and update old ones
-	if recruitment spans 1st day of the yr */
-	if(verbose > 0)
-		printf("Spawning and migration dates are sorted out for vertebrates\n");
-
-	/* Done like this to get the drandom calls in the same order as the orginal code so that i get consistant results */
-	for(sp=0; sp<bm->K_num_tot_sp; sp++){
-
-		/* Check that the group is on */
-		if((int)(FunctGroupArray[sp].speciesParams[flag_id]) == TRUE){
-			switch(FunctGroupArray[sp].groupType){
-			case AGE_STRUCTURED:
-				InitialiseVertebrateSpawning(bm , llogfp, do_debug, sp);
-
-				for(cohort=0; cohort<2; cohort++){
-					/* Loop through each possible migration and calcule the migration dates */
-					//for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++){
-						for(migrationID = 0; migrationID < bm->K_num_migout; migrationID++){
-
-						sp_migrate  = FALSE;
-						MigrateAway[migrationID][cohort][sp] = 366;
-						MigrateBack[migrationID][cohort][sp] = 366;
-
-						/* If the period of this migration is not positive then move on to the next migration */
-						if(MigrateIO[sp][cohort][migrationID][Period_id] > 0)
-							sp_migrate = TRUE;
-
-						sp_Migrate_Time = (int)(MigrateIO[sp][cohort][migrationID][Time_id]);
-						sp_Migrate_Return = (int)(MigrateIO[sp][cohort][migrationID][Return_id]);
-
-						/* Check for zero length migrations */
-						if(sp_Migrate_Time < sp_Migrate_Return){
-							real_mig_length = sp_Migrate_Return - sp_Migrate_Time;
-						} else if(sp_Migrate_Time > sp_Migrate_Return){
-							real_mig_length = sp_Migrate_Return + 364 - sp_Migrate_Time;
-						} else
-							real_mig_length = 0;
-
-						/* If the real_mig_length value is not greater than one move onto the next migration */
-						if(fabs(real_mig_length) <= 1)
-							sp_migrate = FALSE;
-
-						if(do_debug && (sp == bm->which_check)){
-								fprintf(llogfp, "%s-%d migrate_sp%d: %d, T%d: %d, R%d: %d, mig_length: %e\n",
-									FunctGroupArray[sp].groupCode, cohort, migrationID, sp_migrate, migrationID, sp_Migrate_Time, migrationID, sp_Migrate_Return, real_mig_length);
-							}
-
-						/* If assuming migrants just emerge into the model domain at the correct size */
-						if(!bm->flagavgmig && !cohort){
-							for(b=0; b<bm->K_num_cohorts; b++){
-								Migration[sp][migrationID][b][SN_id] = KMIGa_i[sp][b][SN_id];
-								Migration[sp][migrationID][b][RN_id] = KMIGa_i[sp][b][RN_id];
-
-								/*
-								if(do_debug && (sp == bm->which_check)){
-									fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%e and %e)\n",
-										FunctGroupArray[sp].groupCode, b, KMIGa_i[sp][b][SN_id], KMIGa_i[sp][b][RN_id]);
-								}
-								*/
-							}
-						}
-						if(sp_migrate == TRUE){
-
-							/* And finally calculate the migration dates */
-							CalculateMigrationDates(bm, llogfp, sp, cohort, migrationID, do_debug);
-						}
-					}
-				}
-
-				break;
-			case BIOMASS:
-				/* Do nothing handled above */
-				break;
-			case AGE_STRUCTURED_BIOMASS:
-				/* Do nothing handled above */
-				break;
-			}
-		}
-	}
-
-	for(sp=0; sp<bm->K_num_tot_sp; sp++){
-
-		/* Check that the group is on */
-		if((int)(FunctGroupArray[sp].speciesParams[flag_id]) == TRUE){
-			switch(FunctGroupArray[sp].groupType){
-			case AGE_STRUCTURED:
-				/* Do nothing handled above */
-				break;
-			case BIOMASS:
-				/* Do nothing handled below */
-				break;
-			case AGE_STRUCTURED_BIOMASS:
-
-				for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
-					/* Get base parameter values */
-					Time_Age_sp = FunctGroupArray[sp].cohortSpeciesParams[cohort][Time_Age_id];
-					Time_Spawn_sp = FunctGroupArray[sp].cohortSpeciesParams[cohort][Time_Spawn_id];
-
-					temp1 = drandom(-14.0, 14.0);
-					if( temp1 < 0.0 )
-						VarTime1 = (int)(ceil(temp1 - 0.5));
-					else
-						VarTime1 = (int)(floor(temp1 + 0.5));
-
-					FunctGroupArray[sp].SpawnNow[cohort] = Time_Spawn_sp + VarTime1;
-					if( FunctGroupArray[sp].SpawnNow[cohort] <= 2 )
-						FunctGroupArray[sp].SpawnNow[cohort] = 2;
-					else if( FunctGroupArray[sp].SpawnNow[cohort] >= 364 )
-						FunctGroupArray[sp].SpawnNow[cohort] = 363;
-
-					/* Use same random variation so "simultaneous" aging and spawning
-					don't get out of step (which is a problem for biomass pool groups */
-					FunctGroupArray[sp].AgeNow[cohort] = Time_Age_sp + VarTime1;
-					if( FunctGroupArray[sp].AgeNow[cohort] <= 2 )
-						FunctGroupArray[sp].AgeNow[cohort] = 2;
-					else if( FunctGroupArray[sp].AgeNow[cohort] >= 364 )
-						FunctGroupArray[sp].AgeNow[cohort] = 363;
-
-					/* Loop through each possible migration and calcule the migration dates */
-					for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++)
-						CalculateMigrationDates(bm, llogfp, sp, cohort, migrationID, do_debug);
-
-					if(do_debug && (sp == bm->which_check)){
-						fprintf(llogfp, "%s-%d SpawnNow = %d, AgeNow = %d\n",
-							FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].SpawnNow[cohort], FunctGroupArray[sp].AgeNow[cohort]);
-					}
-
-
-				}
-				break;
-			}
-		}
-	}
-
-	for(sp=0; sp<bm->K_num_tot_sp; sp++){
-
-		/* Check that the group is on */
-		if((int)(FunctGroupArray[sp].speciesParams[flag_id]) == TRUE){
-			switch(FunctGroupArray[sp].groupType){
-			case AGE_STRUCTURED:
-				/* Do nothing handled above*/
-				break;
-			case BIOMASS:
-				/* Loop through each possible migration and calcule the migration dates */
-				for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++)
-					CalculateMigrationDates(bm, llogfp, sp, 0, migrationID, do_debug);
-
-				break;
-			case AGE_STRUCTURED_BIOMASS:
-
-				/* Do nothing handled above */
-				break;
-			}
-		}
-	}
-
-	/* Its no longer the first year to set the first_year flag to false */
-	first_year = 0;
-
-	/* Write out annual stock size file */
-	TotalAbundance(bm, bm->dt, -1, llogfp);
-
-	/* Initialse mortality estimate arrays */
-	InitMortEst(bm, llogfp);
-
-	return;
-}
-
-/**************************************************************************//**
- *	This routine resets any mortality arrays so can estimate natural
- *  mortality for output. (NB: in some cases some of these already reset
- *  in Psuedo_Estimate_Prm())
- *
- *****************************************************************************/
-
-void InitMortEst(MSEBoxModel *bm, FILE *llogfp)
-{
-	int sp = 0, pred = 0;
-
-	/* Re-initialise mortality array for biomass pool invertebrates */
-    for(sp = 0; sp < bm->K_num_tot_sp; sp++)    {
- 	/* For biomass pool invertebrates store starting biomass */
-		if((FunctGroupArray[sp].isVertebrate == FALSE) && (FunctGroupArray[sp].groupType == BIOMASS)){
-			bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
-			bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
-			bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
-			bm->calcNstartPerPred[sp][hist_id] = bm->calcNstartPerPred[sp][expect_id];
-			bm->calcMnum[sp][expect_id] = 0;
-			bm->calcFnum[sp][expect_id] = 0;
-			FunctGroupArray[sp].speciesParams[calcupdate_date_id] = 0.0;
-			bm->calcNstart[sp][expect_id] = bm->totbiom[sp];
-			bm->calcNstartPerPred[sp][expect_id] = bm->totbiom[sp];
-			for(pred=0; pred < bm->K_num_tot_sp; pred++){
-				bm->calcMnumPerPred[sp][pred][hist_id] = bm->calcMnumPerPred[sp][pred][expect_id];
-				bm->calcMnumPerPred[sp][pred][expect_id] = 0;
-			}
-		}
-    }
-	return;
 }
 

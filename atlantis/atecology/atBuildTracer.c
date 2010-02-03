@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief:	Contains routines that are used to set up the tracer arrays before the
 initial values are read in.
@@ -29,7 +29,7 @@ initial values are read in.
 
 				29-01-2010 Bec Gorton
 				Added the Ecology_Add_FStat_Tracer so that the harvest library can build the list of fishery tracers.
-******************************************************************************/
+**/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -38,7 +38,7 @@ initial values are read in.
 #include <math.h>
 #include <malloc.h>
 #include <sjwlib.h>
-#include "attime.h"
+//#include "attime.h"
 #include "atecology.h"
 
 extern Namelist *trnamelist;
@@ -499,6 +499,7 @@ void addToDInfo
 
 
 void Ecology_Add_FStat_Tracer(MSEBoxModel *bm, int index, char *name, char *longName, char *units, int sumType, int dtype, int *tracerIndex, int flux, int tol, int bio) {
+	printf("index = %d\n", index);
 	strcpy(bm->finfo[index].name, name);
 	strcpy(bm->finfo[index].long_name, longName);
 	bm->finfo[index].sumtype = sumType;
@@ -519,7 +520,7 @@ void Ecology_Add_FStat_Tracer(MSEBoxModel *bm, int index, char *name, char *long
  *
  *
  */
-void allocateDiagArrays(MSEBoxModel *bm)
+void Ecology_Allocate_Diag_Arrays(MSEBoxModel *bm)
 {
 
     int b, i;

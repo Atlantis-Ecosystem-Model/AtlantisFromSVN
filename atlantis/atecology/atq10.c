@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief C file for process subroutines for south east ecological model
 \ingroup atecology
@@ -42,22 +42,22 @@ not 2 as a special case.
 			reproduction calculations if the species reproduction corrected for temperature.
 
 
-******************************************************************************/
+**/
 
 /*  Open library routines */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "attime.h"
+//#include "attime.h"
 #include "atlog.h"
 #include "atecology.h"
 
 
-/**************************************************************************//**
+/**
  * \brief Computing temperature sensitive parameters based on time
  *
- *****************************************************************************/
+ */
 void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth,
 				   int clayer, FPTYPE midpoint, int flagmodel, FILE *llogfp)
 {
