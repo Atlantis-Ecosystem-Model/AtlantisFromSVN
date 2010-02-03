@@ -25,8 +25,6 @@ atAssessModule.o: atAssessModule.c /usr/include/stdio.h \
   ../atlantismain/include/atlantisboxmodel.h \
   ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
   ../atphysics/include/atPhysicsModule.h \
-  ../atmanage/include/atManageModule.h \
-  ../atimplementation/include/atImplementationModule.h \
   ../atecology/include/atecologyModule.h \
   ../ateconomic/include/atEconomicModule.h \
   ../atCLAMLink/include/atCLAMModule.h \
@@ -135,10 +133,6 @@ atAssessModule.o: atAssessModule.c /usr/include/stdio.h \
 ../atassess/include/atAssessModule.h:
 
 ../atphysics/include/atPhysicsModule.h:
-
-../atmanage/include/atManageModule.h:
-
-../atimplementation/include/atImplementationModule.h:
 
 ../atecology/include/atecologyModule.h:
 

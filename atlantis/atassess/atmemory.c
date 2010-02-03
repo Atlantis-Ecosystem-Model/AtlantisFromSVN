@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief Routines for allocation of 5 dimensional arrays of various types
 \ingroup atassess

@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief Routines to do LU decomposition and Simplex method.
 \ingroup atassess

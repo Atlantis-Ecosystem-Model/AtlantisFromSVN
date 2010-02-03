@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
  \file
  \brief Routines to calculate diet matrices
  \ingroup atassess

@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief Routine to calculate classical assessment models
 \ingroup atassess
@@ -1360,7 +1360,7 @@ FPTYPE funk(int funkflag, int sp, int nchrt, int ndim, int YrMax, FPTYPE prm_sp,
 	return ans;
 }
 
-/*********************************************************************************************/
+/*****************/
 /* Linear regression - least squares fitting of line y = b + ax */
 
 void LinearRegression(int funkflag, int sp, FPTYPE *X, int ndim, FPTYPE **P, FPTYPE *Y, int YrMax, int ESTQ, FILE *ofp)
@@ -1459,7 +1459,7 @@ void RegressionCPUEFunkVal(int ndim, int nid, int YrMax, FPTYPE *X, FPTYPE *SS)
 
 }
 
-/******************************************************************************************/
+/**************/
 void CalcPercentile(FPTYPE *EstToSort, FPTYPE *SortedResults, int *SortRank, int nbs,
 					int nchrt, int YrMax)
 {

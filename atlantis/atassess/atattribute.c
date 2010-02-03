@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief Routines to calculate true value of attributes.
 \ingroup atassess

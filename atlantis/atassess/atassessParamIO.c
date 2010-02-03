@@ -447,12 +447,12 @@ void readAssessmentParamsXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 
 
 
-/**************************************************************************//**
+/**
  *	This routine reads all parameters of the management models
  *
  *  Input:  char *filename: The name of the management xml input file.
  *
- *****************************************************************************/
+ */
 int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
 	xmlDocPtr inputDoc;
 	inputDoc = xmlReadFile(filename, NULL, 0);

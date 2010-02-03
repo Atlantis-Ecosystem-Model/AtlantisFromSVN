@@ -1,10 +1,10 @@
-/**************************************************************************//**
+/**
  * \file
  * \brief Output the assessment arrays to the given file pointer
  * \ingroup atassess
  *
  *
- *****************************************************************************/
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <signal.h>

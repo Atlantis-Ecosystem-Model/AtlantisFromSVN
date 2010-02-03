@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief Routines to for sampling and assessment model calls
 \ingroup atassess

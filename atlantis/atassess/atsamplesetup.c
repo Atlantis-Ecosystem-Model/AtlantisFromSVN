@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief Initialises assessment model arrays and reads-in assessment parameters
 \ingroup atassess

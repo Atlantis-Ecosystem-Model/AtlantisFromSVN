@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief  Routines to add sampling error and mimic data collection
 \ingroup atassess

@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief Routines to set-up namelists and read in netcdf file into data arrays.
 \ingroup atassess

@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief  Routine to calculate effects indices
 \ingroup atassess
