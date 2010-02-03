@@ -832,7 +832,7 @@ dist(dpoint p, dpoint q) {
     return sqrt((p.x-q.x)*(p.x-q.x) + (p.y-q.y)*(p.y-q.y));
 }
 
-/***************************************************************************/
+/*
 /* The implementation of polyclip below needs some auxiliary data
  * structures and functions; note that these are not declared in the
  * header file.

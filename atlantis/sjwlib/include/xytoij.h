@@ -1,17 +1,17 @@
 /*********************************************************************
 
     File:           xytoij.h
-    
+
     Created:        Thr Jan 23 14:00:00 EST 1997
-    
+
     Author:         Daniel Delbourgo/Stephen Walker/Jason Waring
                     CSIRO Division of Oceanography
-    
-    Purpose:        calculates the indices (i,j) of a 
+
+    Purpose:        calculates the indices (i,j) of a
 		    topologically rectangular grid
 		    cell containing the point
 		    (x,y)
-    
+
     Arguments:      x - world x coordinate (FPTYPE)
                     y - world y coordinate (FPTYPE)
 		    i - pointer to storage for i
@@ -19,7 +19,7 @@
 
     Returns:        1 if point is inside any model cell
 		    0 if point is outside all model cells
-    
+
     Revisions:      110898 JRW
 		    Added IJtoXY conversion and
 		    fractional XYtoIJ and IJtoXY conversion.
