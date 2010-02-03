@@ -1,10 +1,9 @@
 /**
- * 	\defgroup atImplementationLib atImplementationLib
- *	\file atImplementationLib.h
+ *  \defgroup atImplementationLib atImplementationLib
+ *	\brief Implementation of management decisions.
  *
  *
  */
-
 void Annual_Mgmt_Implementation(MSEBoxModel *bm, FILE *llogfp);
 
 

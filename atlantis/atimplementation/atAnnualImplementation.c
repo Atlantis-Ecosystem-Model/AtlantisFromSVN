@@ -47,7 +47,7 @@ void Annual_Mgmt_Implementation(MSEBoxModel *bm, FILE *llogfp){
  *
  *	Any management associated with perfect knowledge case is calculated and implemented in here
  *	(rather than having calculation steps in Make_Mgmt_Decisions() routine above
- *****************************************************************************/
+ */
 void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 {
 	int fishery_id = 0, flagADJUSTmanage = 0, trigger_tripped = 0, sp = 0, nf = 0, nstock = 0, nreg = 0, ij = 0,

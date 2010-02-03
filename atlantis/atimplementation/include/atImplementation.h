@@ -1,7 +1,7 @@
 /**
- * \ingroup atImplementationLib
- *
- *
+ *  \ingroup atImplementationLib
+ * 	\file atImplementation.h
+ *	\brief Definitions of variables and functions that are private to the implementation library.
  *
  *
  */

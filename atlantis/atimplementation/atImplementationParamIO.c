@@ -48,12 +48,12 @@ void readManagementImplementationChangeXML(MSEBoxModel *bm, xmlNodePtr rootnode)
 }
 
 
-/**************************************************************************//**
+/**
  *	This routine reads all parameters of the management implementation model
  *
  *  Input:  char *filename: The name of the management implementation xml input file.
  *
- *****************************************************************************/
+ */
 int readModelManageImplParameters(MSEBoxModel *bm, char *filename) {
 	xmlDocPtr inputDoc;
 	xmlNodePtr rootnode;
