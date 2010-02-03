@@ -201,9 +201,9 @@ void freeBMDiagInfo(MSEBoxModel *bm)
 	free(bm->dinfo);
 }
 
-/*************************************************************************************//**
+/*********//**
 Routine to write diagnostic info to general data file
-***************************************************************************************/
+***********/
 void writeBMDiagInfo(int fid, MSEBoxModel *bm, int dtype)
 {
     int i = 0;

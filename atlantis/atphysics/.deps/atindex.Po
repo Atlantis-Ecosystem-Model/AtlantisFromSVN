@@ -23,8 +23,6 @@ atindex.o: atindex.c /usr/include/stdio.h /usr/include/features.h \
   ../atlantismain/include/atlantisboxmodel.h \
   ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
   ../atphysics/include/atPhysicsModule.h \
-  ../atmanage/include/atManageModule.h \
-  ../atimplementation/include/atImplementationModule.h \
   ../atecology/include/atecologyModule.h \
   ../ateconomic/include/atEconomicModule.h \
   ../atCLAMLink/include/atCLAMModule.h
@@ -128,10 +126,6 @@ atindex.o: atindex.c /usr/include/stdio.h /usr/include/features.h \
 ../atassess/include/atAssessModule.h:
 
 ../atphysics/include/atPhysicsModule.h:
-
-../atmanage/include/atManageModule.h:
-
-../atimplementation/include/atImplementationModule.h:
 
 ../atecology/include/atecologyModule.h:
 

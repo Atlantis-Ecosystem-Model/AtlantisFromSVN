@@ -37,7 +37,7 @@
 
 /*******************************************************************************************
 Routine to create overall data summary file
-********************************************************************************************/
+****************/
 int createBMSummaryDataFile(char *name, MSEBoxModel *bm)
 {
     int fid;
@@ -75,7 +75,7 @@ int createBMSummaryDataFile(char *name, MSEBoxModel *bm)
 
 /***************************************************************************************
 Routine to write summary tracer info to general data file
-***************************************************************************************/
+***********/
 void writeBMSummaryInfo(int fid, MSEBoxModel *bm)
 {
     int i = 0;

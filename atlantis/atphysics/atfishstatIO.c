@@ -190,7 +190,7 @@ void freeBMFisheriesInfo(MSEBoxModel *bm)
 
 /***************************************************************************************
 Routine to write fisheries statistics info (finfo) to general data file
-***************************************************************************************/
+***********/
 void writeBMFisheriesInfo(int fid, MSEBoxModel *bm, int dtype)
 {
     int i = 0;

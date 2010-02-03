@@ -209,9 +209,9 @@ void freeBMEpiInfo(MSEBoxModel *bm)
 	free(bm->einfo);
 }
 
-/*************************************************************************************//**
+/*********//**
 Routine to write epibenthic info to general data file
-***************************************************************************************/
+***********/
 void writeBMEpiInfo(int fid, MSEBoxModel *bm, int dtype)
 {
     int i = 0;

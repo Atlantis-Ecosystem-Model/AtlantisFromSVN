@@ -53,9 +53,9 @@ and should be read, written and created using the routines below.
 
 
 
-/*****************************************************************************************//**
+/*************//**
 Routine to create general data summary file
-********************************************************************************************/
+****************/
 int createBMDataFile(char *name, MSEBoxModel *bm, int dtype)
 {
     int fid;
@@ -447,9 +447,9 @@ void freeBMTracerInfo(MSEBoxModel *bm)
 	free(bm->tinfo);
 }
 
-/*************************************************************************************//**
+/*********//**
 Routine to write tracer info to general data file
-***************************************************************************************/
+***********/
 void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype)
 {
     int i = 0;

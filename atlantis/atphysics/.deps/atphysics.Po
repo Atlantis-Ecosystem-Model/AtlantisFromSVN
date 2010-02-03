@@ -23,8 +23,6 @@ atphysics.o: atphysics.c /usr/include/stdio.h /usr/include/features.h \
   /usr/include/ctype.h ../atlantismain/include/atlantisboxmodel.h \
   ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
   ../atphysics/include/atPhysicsModule.h \
-  ../atmanage/include/atManageModule.h \
-  ../atimplementation/include/atImplementationModule.h \
   ../atecology/include/atecologyModule.h \
   ../ateconomic/include/atEconomicModule.h \
   ../atCLAMLink/include/atCLAMModule.h ../atphysics/include/atPhysics.h \
@@ -132,10 +130,6 @@ atphysics.o: atphysics.c /usr/include/stdio.h /usr/include/features.h \
 ../atassess/include/atAssessModule.h:
 
 ../atphysics/include/atPhysicsModule.h:
-
-../atmanage/include/atManageModule.h:
-
-../atimplementation/include/atImplementationModule.h:
 
 ../atecology/include/atecologyModule.h:
 
