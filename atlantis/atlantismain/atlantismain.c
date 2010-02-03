@@ -89,6 +89,10 @@
 					22-07-2009 Bec Gorton
 					Got rid of lots of crap that was being written to stdout.
 
+					03-02-2010 Bec Gorton
+					Changed the main code to use the updated function names in each of the
+					libraraies.
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -431,7 +435,7 @@ int main(int argc, char *argv[]) {
 				if(verbose > 1)
 					printf("Call annual biological activities");
 
-				Annual_biology(&bm, bm.t, bm.dt, logfp);
+				Ecology_Annual(&bm, logfp);
 			}
 
 			if(verbose > 1)
@@ -451,7 +455,7 @@ int main(int argc, char *argv[]) {
 				TestFishTotal(&bm, newwctr, use_bm, "After vertebrate movement", logfp);
 			}
 
-			TotalAbundance(&bm, bm.dt, 0, logfp);
+			Ecology_Calculate_Total_Abundance(&bm, bm.dt, 0, logfp);
 
 			if(verbose > 1)
 				printf("Call migration of invertebrates\n");
@@ -470,7 +474,8 @@ int main(int argc, char *argv[]) {
 						Harvest_Update_Habitat_Overlap(&bm, bm.boxes[b].n);
 					}
 
-					biology(&bm, &bm.boxes[b], bm.t, bm.dt, logfp);
+					Ecology_Box_Biology(&bm, &bm.boxes[b], bm.t, bm.dt, logfp);
+					quit("");
 
 					/* Check fish abundance */
 					if(fishtest && bm.checkbox){
