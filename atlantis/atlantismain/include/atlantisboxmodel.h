@@ -206,6 +206,9 @@
                     29-01-2010 Bec Gorton
                     Removed the fisheryNAME array. A number of variables and functions have been moved into the harvest
                     and management libraries.
+
+                    03-02-2010 Bec Gorton
+                    Removed the atHarvestModule and the atManageModule as they are no longer required.
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -215,8 +218,6 @@
 #include <atLinkModule.h>
 #include <atAssessModule.h>
 #include <atPhysicsModule.h>
-#include <atManageModule.h>
-#include <atImplementationModule.h>
 #include <atecologyModule.h>
 #include <atEconomicModule.h>
 #include <atCLAMModule.h>
@@ -1130,696 +1131,696 @@ To see which fishery each of these is matched with see bm->Fisheries_Indices in 
 
 Currently only kept for output map - will veentually be removed
 */
-
-#define BCrec_id 0
-#define BCtrawl_id 1
-#define BCtrawl2_id 2
-#define BCtrawl3_id 3
-#define BCtrawl4_id 4
-#define BCptrawl_id 5
-#define BCtrawl5_id 6
-#define BCtrap_id 7
-
-#define BDdredge_id 0
-#define BDdive_id 1
-#define BDrec_id 2
-#define BDtrawl_id 3
-#define BDtrawl2_id 4
-#define BDtrawl3_id 5
-#define BDtrawl4_id 6
-#define BDptrawl_id 7
-#define BDtrawl5_id 8
-#define BDtrap_id 9
-#define BDtrawl6_id 10
-#define BDtrap2_id 11
-#define BDmow_id 12
-
-#define BFSdredge_id 0
-#define BFSrec_id 1
-#define BFStrawl_id 2
-#define BFSptrawl_id 3
-#define BFStrawl2_id 4
-#define BFStrawl3_id 5
-#define BFStrawl4_id 6
-#define BFStrawl5_id 7
-#define BFStrawl6_id 8
-#define BFStrap_id 9
-
-#define BFFdredge_id 0
-#define BFFdive_id 1
-#define BFFrec_id 2
-#define BFFtrawl_id 3
-#define BFFptrawl_id 4
-#define BFFtrawl2_id 5
-#define BFFtrawl3_id 6
-#define BFFtrawl4_id 7
-#define BFFtrawl5_id 8
-#define BFFtrawl6_id 9
-#define BFFtrap_id 10
-#define BFFmow_id 11
-
-#define BFDrec_id 0
-#define BFDtrawl_id 1
-#define BFDtrawl2_id 2
-#define BFDdredge_id 3
-#define BFDtrawl3_id 4
-#define BFDtrawl4_id 5
-#define BFDptrawl_id 6
-#define BFDtrawl5_id 7
-#define BFDtrawl6_id 8
-#define BFDtrap_id 9
-
-#define BGdive_id 0
-#define BGdredge_id 1
-#define BGrec_id 2
-#define BGtrawl_id 3
-#define BGtrawl2_id 4
-#define BGtrawl3_id 5
-#define BGtrap_id 6
-#define BGptrawl_id 7
-#define BGtrawl4_id 8
-#define BGtrawl5_id 9
-#define BGtrap2_id 10
-
-#define BMStrawl_id 0
-#define BMStrap_id 1
-#define BMSptrawl_id 2
-#define BMSdive_id 3
-#define BMSrec_id 4
-#define BMStrawl2_id 5
-#define BMStrawl3_id 6
-#define BMStrap2_id 7
-#define BMSdredge_id 8
-#define BMStrawl4_id 9
-#define BMStrawl5_id 10
-#define BMStrawl6_id 11
-#define BMStrap3_id 12
-
-#define BMLtrap_id 0
-#define BMLdive_id 1
-#define BMLptrawl_id 2
-#define BMLrec_id 3
-#define BMLdredge_id 4
-#define BMLtrap2_id 5
-#define BMLtrawl_id 6
-#define BMLtrawl2_id 7
-#define BMLtrawl3_id 8
-#define BMLtrawl4_id 9
-#define BMLtrawl5_id 10
-#define BMLtrap3_id 11
-#define BMLmow_id 12
-
-#define BMDrec_id 0
-#define BMDtrawl_id 1
-#define BMDdredge_id 2
-#define BMDtrawl2_id 3
-#define BMDtrawl3_id 4
-#define BMDtrap_id 5
-#define BMDptrawl_id 6
-#define BMDtrawl4_id 7
-#define BMDtrawl5_id 8
-#define BMDtrap2_id 9
-#define BMDtrap3_id 10
-
-#define MAmow_id 0
-#define MArec_id 1
-#define MAtrawl_id 2
-#define MAdredge_id 3
-#define MAtrawl2_id 4
-#define MAptrawl_id 5
-#define MAtrawl3_id 6
-#define MAtrawl4_id 7
-#define MAtrap_id 8
-
-#define SGrec_id 0
-#define SGtrawl_id 1
-#define SGdredge_id 2
-#define SGtrawl2_id 3
-#define SGptrawl_id 4
-#define SGtrawl3_id 5
-#define SGtrawl4_id 6
-#define SGtrawl5_id 7
-#define SGtrap_id 8
-
-#define MBrec_id 0
-#define MBtrawl_id 1
-#define MBtrawl2_id 2
-#define MBtrawl3_id 3
-#define MBtrawl4_id 4
-#define MBptrawl_id 5
-#define MBtrawl5_id 6
-#define MBtrap_id 7
-
-#define ZGrec_id 0
-#define ZGtrawl_id 1
-#define ZGtrawl2_id 2
-#define ZGtrawl3_id 3
-#define ZGptrawl_id 4
-#define ZGmidwc_id 5
-#define ZGjig_id 6
-#define ZGseine_id 7
-#define ZGtrawl4_id 8
-#define ZGmidwc2_id 9
-#define ZGtrap_id 10
-#define ZGmow_id 11
-
-#define ZLmidwc_id 0
-#define ZLrec_id 1
-#define ZLmidwc2_id 2
-#define ZLmidwc3_id 3
-#define ZLdredge_id 4
-#define ZLmidwc4_id 5
-#define ZLptrawl_id 6
-#define ZLjig_id 7
-#define ZLseine_id 8
-#define ZLtrawl_id 9
-#define ZLtrawl2_id 10
-#define ZLtrawl3_id 11
-#define ZLmidwc5_id 12
-#define ZLtrap_id 13
-#define ZLmow_id 14
-
-#define CEPtrawl_id 0
-#define CEPmidwc_id 1
-#define CEPjig_id 2
-#define CEPrec_id 3
-#define CEPtrawl2_id 4
-#define CEPmidwc2_id 5
-#define CEPdredge_id 6
-#define CEPseine_id 7
-#define CEPtrap_id 8
-#define CEPtrawl3_id 9
-#define CEPtrawl4_id 10
-#define CEPmidwc3_id 11
-#define CEPtrawl5_id 12
-#define CEPmidwc4_id 13
-#define CEPptrawl_id 14
-#define CEPtrap2_id 15
-#define CEPmow_id 16
-
-#define PWNptrawl_id 0
-#define PWNmidwc_id 1
-#define PWNtrap_id 2
-#define PWNrec_id 3
-#define PWNmidwc2_id 4
-#define PWNmidwc3_id 5
-#define PWNdredge_id 6
-#define PWNtrawl_id 7
-#define PWNtrawl2_id 8
-#define PWNtrawl3_id 9
-#define PWNtrawl4_id 10
-#define PWNmidwc4_id 11
-#define PWNtrap2_id 12
-#define PWNmow_id 13
-
-#define FMMtrawl_id 0
-#define FMMmidwc_id 1
-#define FMMmidwc2_id 2
-#define FMMtrawl3_id 3
-#define FMMtrap_id 4
-#define FMMrec_id 5
-#define FMMmidwc3_id 6
-#define FMMseine_id 7
-#define FMMtrawl2_id 8
-#define FMMptrawl_id 9
-#define FMMtrap2_id 10
-#define FMMtrap3_id 11
-
-#define FMNtrawl_id 0
-#define FMNtrawl3_id 1
-#define FMNline_id 2
-#define FMNtrap_id 3
-#define FMNrec_id 4
-#define FMNmidwc_id 5
-#define FMNmidwc2_id 6
-#define FMNtrap2_id 7
-#define FMNtrawl2_id 8
-#define FMNline2_id 9
-#define FMNptrawl_id 10
-#define FMNtrap3_id 11
-
-#define FPLmidwc_id 0
-#define FPLpseine_id 1
-#define FPLtrawl_id 2
-#define FPLrec_id 3
-#define FPLtrawl2_id 4
-#define FPLdseine_id 5
-#define FPLmidwc2_id 6
-#define FPLtrawl3_id 7
-#define FPLmidwc3_id 8
-#define FPLjig_id 9
-#define FPLpseine2_id 10
-#define FPLtrawl4_id 11
-#define FPLmidwc4_id 12
-
-#define FPSmidwc_id 0
-#define FPSpseine_id 1
-#define FPStrawl_id 2
-#define FPSrec_id 3
-#define FPStrawl2_id 4
-#define FPSptrawl_id 5
-#define FPSmidwc2_id 6
-#define FPStrawl3_id 7
-#define FPSmidwc3_id 8
-#define FPSjig_id 9
-#define FPStrawl4_id 10
-#define FPSmidwc4_id 11
-
-#define FPOmidwc_id 0
-#define FPOpseine_id 1
-#define FPOtrawl_id 2
-#define FPOtrawl3_id 3
-#define FPOtrawl4_id 4
-#define FPOdseine_id 5
-#define FPOpseine2_id 6
-#define FPOtrap_id 7
-#define FPOdline_id 8
-#define FPOnet_id 9
-#define FPOrec_id 10
-#define FPOtrawl2_id 11
-#define FPOptrawl_id 12
-#define FPOmidwc2_id 13
-#define FPOmidwc3_id 14
-#define FPOjig_id 15
-#define FPOmidwc4_id 16
-
-#define FBPtrawl_id 0
-#define FBPpseine_id 1
-#define FBPmidwc_id 2
-#define FBPmidwc4_id 3
-#define FBPrec_id 4
-#define FBPptrawl_id 5
-#define FBPmidwc2_id 6
-#define FBPnet_id 7
-#define FBPtrawl2_id 8
-#define FBPtrawl3_id 9
-#define FBPmidwc3_id 10
-#define FBPtrawl4_id 11
-
-#define FDDtrawl_id 0
-#define FDDmidwc_id 1
-#define FDDnet_id 2
-#define FDDdline_id 3
-#define FDDnet2_id 4
-#define FDDtrap_id 5
-#define FDDtrap2_id 6
-#define FDDrec_id 7
-#define FDDtrawl2_id 8
-#define FDDtrap3_id 9
-#define FDDtrawl3_id 10
-#define FDDptrawl_id 11
-#define FDDdline2_id 12
-
-#define FDStrawl_id 0
-#define FDSdseine_id 1
-#define FDSnet_id 2
-#define FDSnet2_id 3
-#define FDStrawl2_id 4
-#define FDStrawl3_id 5
-#define FDSline_id 6
-#define FDSmidwc_id 7
-#define FDSmidwc2_id 8
-#define FDSpseine_id 9
-#define FDSline3_id 10
-#define FDStrap3_id 11
-#define FDSrec_id 12
-#define FDStrawl4_id 13
-#define FDSptrawl_id 14
-#define FDStrawl5_id 15
-#define FDSnet3_id 16
-#define FDStrap_id 17
-#define FDStrap2_id 18
-#define FDSline2_id 19
-#define FDSmow_id 20
-
-#define FDBtrawl_id 0
-#define FDBdseine_id 1
-#define FDBtrap_id 2
-#define FDBdline_id 3
-#define FDBnet_id 4
-#define FDBtrawl2_id 5
-#define FDBpseine_id 6
-#define FDBrec_id 7
-#define FDBptrawl_id 8
-#define FDBmidwc_id 9
-#define FDBtrawl3_id 10
-#define FDBtrawl4_id 11
-#define FDBmidwc2_id 12
-#define FDBtrawl5_id 13
-#define FDBmidwc3_id 14
-#define FDBmidwc4_id 15
-#define FDBdline2_id 16
-#define FDBmow_id 17
-
-#define FDCtrawl_id 0
-#define FDCnet_id 1
-#define FDCdline_id 2
-#define FDCtrap_id 3
-#define FDCrec_id 4
-#define FDCtrawl2_id 5
-#define FDCdredge_id 6
-#define FDCtrawl3_id 7
-#define FDCtrawl4_id 8
-#define FDCptrawl_id 9
-#define FDCtrap2_id 10
-#define FDCmow_id 11
-#define FDCtrap3_id 12
-#define FDCtrawl5_id 13
-
-#define FDOtrawl_id 0
-#define FDOtrawl2_id 1
-#define FDOrec_id 2
-#define FDOnet_id 3
-#define FDOptrawl_id 4
-#define FDOtrap_id 5
-
-#define FDEtrap_id 0
-#define FDEline_id 1
-#define FDEnet_id 2
-#define FDEtrawl_id 3
-#define FDEmidwc_id 4
-#define FDEseine_id 5
-#define FDEtrawl2_id 6
-#define FDEtrawl3_id 7
-#define FDEmidwc2_id 8
-#define FDErec_id 9
-#define FDEptrawl_id 10
-#define FDEdseine_id 11
-#define FDEmidwc3_id 12
-#define FDEmidwc4_id 13
-#define FDEmow_id 14
-
-#define FDFnet_id 0
-#define FDFtrawl_id 1
-#define FDFline_id 2
-#define FDFtrawl3_id 3
-#define FDFline3_id 4
-#define FDFrec_id 5
-#define FDFdredge_id 6
-#define FDFtrawl2_id 7
-#define FDFptrawl_id 8
-#define FDFnet2_id 9
-#define FDFtrap_id 10
-#define FDFtrap2_id 11
-#define FDFtrawl4_id 12
-#define FDFline2_id 13
-#define FDFtrap3_id 14
-#define FDFmow_id 15
-
-#define FDMtrawl_id 0
-#define FDMtrawl3_id 1
-#define FDMdseine_id 2
-#define FDMpseine_id 3
-#define FDMtrap2_id 4
-#define FDMdline_id 5
-#define FDMnet_id 6
-#define FDMrec_id 7
-#define FDMtrap_id 8
-#define FDMtrawl2_id 9
-
-#define FDPmidwc_id 0
-#define FDPnet_id 1
-#define FDPtrap_id 2
-#define FDPtrap2_id 3
-#define FDPtrawl_id 4
-#define FDPtrawl2_id 5
-#define FDPtrawl3_id 6
-#define FDPmidwc2_id 7
-#define FDPline_id 8
-#define FDPpseine_id 9
-#define FDPptrawl_id 10
-#define FDPtrap3_id 11
-#define FDPline2_id 12
-#define FDPrec_id 13
-
-#define FVOpline_id 0
-#define FVOpseine_id 1
-#define FVOnet_id 2
-#define FVOtrawl2_id 3
-#define FVOnet3_id 4
-#define FVOdseine_id 5
-#define FVOrec_id 6
-#define FVOmidwc_id 7
-#define FVOtrawl_id 8
-#define FVOpseine2_id 9
-#define FVOtrap_id 10
-#define FVOnet2_id 11
-
-#define FVDtrawl_id 0
-#define FVDmidwc_id 1
-#define FVDdline_id 2
-#define FVDtrap_id 3
-#define FVDrec_id 4
-#define FVDnet_id 5
-#define FVDtrawl2_id 6
-#define FVDptrawl_id 7
-#define FVDtrawl3_id 8
-#define FVDtrawl4_id 9
-#define FVDdline2_id 10
-#define FVDmow_id 11
-#define FVDdline3_id 12
-
-#define FVVtrawl_id 0
-#define FVVtrawl2_id 1
-#define FVVtrawl3_id 2
-#define FVVdline_id 3
-#define FVVdline2_id 4
-#define FVVrec_id 5
-#define FVVptrawl_id 6
-#define FVVtrawl4_id 7
-
-#define FVSdline_id 0
-#define FVSpseine_id 1
-#define FVStrawl_id 2
-#define FVSdline2_id 3
-#define FVStrawl3_id 4
-#define FVStrawl2_id 5
-#define FVSrec_id 6
-#define FVSdseine_id 7
-#define FVSptrawl_id 8
-#define FVSnet_id 9
-#define FVSseine_id 10
-#define FVStrawl4_id 11
-#define FVSmidwc_id 12
-#define FVSnet2_id 13
-#define FVStrap_id 14
-#define FVStrap2_id 15
-
-#define FVTpline_id 0
-#define FVTpseine_id 1
-#define FVTtrawl_id 2
-#define FVTpseine2_id 3
-#define FVTrec_id 4
-#define FVTmidwc_id 5
-#define FVTnet_id 6
-#define FVTdline_id 7
-#define FVTtrawl2_id 8
-#define FVTtrap_id 9
-
-#define FVBline_id 0
-#define FVBseine_id 1
-#define FVBtrap_id 2
-#define FVBnet_id 3
-#define FVBtrawl_id 4
-#define FVBmidwc_id 5
-#define FVBseine2_id 6
-#define FVBtrawl6_id 7
-#define FVBseine3_id 8
-#define FVBmidwc3_id 9
-#define FVBrec_id 10
-#define FVBptrawl_id 11
-#define FVBtrawl2_id 12
-#define FVBdredge_id 13
-#define FVBnet2_id 14
-#define FVBtrawl3_id 15
-#define FVBline2_id 16
-#define FVBmidwc2_id 17
-#define FVBtrawl4_id 18
-#define FVBtrawl5_id 19
-#define FVBjig_id 20
-
-#define SHBnet_id 0
-#define SHBdline_id 1
-#define SHBtrawl_id 2
-#define SHBrec_id 3
-#define SHBdseine_id 4
-#define SHBtrawl2_id 5
-#define SHBptrawl_id 6
-#define SHBtrawl3_id 7
-#define SHBmidwc_id 8
-#define SHBnet2_id 9
-#define SHBtrawl4_id 10
-#define SHBtrawl5_id 11
-#define SHBdline2_id 12
-#define SHBtrap_id 13
-#define SHBtrap2_id 14
-#define SHBdline3_id 15
-#define SHBdline4_id 16
-#define SHBtrap3_id 17
-#define SHBmidwc2_id 18
-
-#define SHDnet_id 0
-#define SHDdline_id 1
-#define SHDpline_id 2
-#define SHDseine_id 3
-#define SHDtrawl_id 4
-#define SHDrec_id 5
-#define SHDtrawl2_id 6
-#define SHDtrawl3_id 7
-#define SHDptrawl_id 8
-#define SHDnet2_id 9
-#define SHDtrawl4_id 10
-#define SHDtrawl5_id 11
-#define SHDdline2_id 12
-#define SHDtrawl6_id 13
-#define SHDdline3_id 14
-#define SHDtrap_id 15
-#define SHDdline4_id 16
-
-#define SHCnet_id 0
-#define SHCdline_id 1
-#define SHCdline3_id 2
-#define SHCrec_id 3
-#define SHCtrawl_id 4
-#define SHCtrawl2_id 5
-#define SHCtrawl3_id 6
-#define SHCtrawl4_id 7
-#define SHCtrawl5_id 8
-#define SHCnet2_id 9
-#define SHCdline2_id 10
-
-#define SHPline_id 0
-#define SHPline2_id 1
-#define SHPline3_id 2
-#define SHPnet2_id 3
-#define SHPseine_id 4
-#define SHPrec_id 5
-#define SHPnet_id 6
-#define SHPptrawl_id 7
-#define SHPtrawl_id 8
-#define SHPtrawl2_id 9
-#define SHPmidwc_id 10
-
-#define SHRtrawl_id 0
-#define SHRtrawl3_id 1
-#define SHRseine_id 2
-#define SHRnet_id 3
-#define SHRnet2_id 4
-#define SHRline_id 5
-#define SHRrec_id 6
-#define SHRline2_id 7
-#define SHRtrawl2_id 8
-#define SHRtrawl4_id 9
-#define SHRtrap_id 10
-#define SHRmidwc_id 11
-#define SHRmidwc2_id 12
-#define SHRmow_id 13
-
-#define SSKtrawl_id 0
-#define SSKrec_id 1
-#define SSKtrawl2_id 2
-#define SSKptrawl_id 3
-#define SSKseine_id 4
-#define SSKtrawl3_id 5
-#define SSKtrawl4_id 6
-#define SSKnet_id 7
-#define SSKtrawl5_id 8
-#define SSKdline_id 9
-#define SSKdline2_id 10
-#define SSKdline3_id 11
-#define SSKnet2_id 12
-#define SSKtrap_id 13
-#define SSKtrap2_id 14
-#define SSKtrap3_id 15
-#define SSKtrawl6_id 16
-#define SSKseine2_id 17
-
-#define SBrec_id 0
-#define SBline_id 1
-#define SBline2_id 2
-#define SBline3_id 3
-#define SBline4_id 4
-#define SBline5_id 5
-#define SBnet_id 6
-#define SBtrawl_id 7
-#define SBmidwc_id 8
-#define SBseine_id 9
-#define SBtrawl2_id 10
-#define SBseine2_id 11
-#define SBtrap_id 12
-
-#define SPmidwc2_id 0
-#define SPseine2_id 1
-#define SPtrawl3_id 2
-#define SPnet_id 3
-#define SPtrawl4_id 4
-#define SPtrawl5_id 5
-#define SPrec_id 6
-#define SPnet2_id 7
-#define SPnet3_id 8
-#define SPmidwc_id 9
-#define SPjig_id 10
-#define SPseine_id 11
-#define SPtrawl_id 12
-#define SPmidwc3_id 13
-#define SPseine3_id 14
-#define SPtrap_id 15
-#define SPtrawl2_id 16
-
-#define REPtrawl2_id 0
-#define REPline4_id 1
-#define REPrec_id 2
-#define REPline_id 3
-#define REPptrawl_id 4
-#define REPline2_id 5
-#define REPline3_id 6
-#define REPtrawl_id 7
-#define REPnet_id 8
-#define REPnet2_id 9
-#define REPtrap_id 10
-
-#define PINcull_id 0
-#define PINrec_id 1
-#define PINtrawl_id 2
-#define PINmidwc_id 3
-#define PINnet_id 4
-#define PINtrawl2_id 5
-#define PINtrawl3_id 6
-#define PINtrawl4_id 7
-#define PINptrawl_id 8
-
-#define WDGrec_id 0
-#define WDGptrawl_id 1
-#define WDGnet_id 2
-#define WDGnet2_id 3
-#define WDGtrap_id 4
-
-#define WHBcull_id 0
-#define WHBrec_id 1
-#define WHBnet_id 2
-#define WHBnet2_id 3
-#define WHBline_id 4
-#define WHBtrap_id 5
-#define WHBtrawl_id 6
-#define WHBline2_id 7
-#define WHBtrawl2_id 8
-#define WHBtrap2_id 9
-
-#define WHTcull_id 0
-#define WHTrec_id 1
-#define WHTpseine_id 2
-#define WHTnet_id 3
-#define WHTptrawl_id 4
-#define WHTpseine2_id 5
-#define WHTnet2_id 6
-#define WHTtrap_id 7
-
-#define WHSrec_id 0
-#define WHSnet_id 1
-#define WHSnet2_id 2
-#define WHStrap_id 3
-#define WHSpseine_id 4
-#define WHSpseine2_id 5
+//
+//#define BCrec_id 0
+//#define BCtrawl_id 1
+//#define BCtrawl2_id 2
+//#define BCtrawl3_id 3
+//#define BCtrawl4_id 4
+//#define BCptrawl_id 5
+//#define BCtrawl5_id 6
+//#define BCtrap_id 7
+//
+//#define BDdredge_id 0
+//#define BDdive_id 1
+//#define BDrec_id 2
+//#define BDtrawl_id 3
+//#define BDtrawl2_id 4
+//#define BDtrawl3_id 5
+//#define BDtrawl4_id 6
+//#define BDptrawl_id 7
+//#define BDtrawl5_id 8
+//#define BDtrap_id 9
+//#define BDtrawl6_id 10
+//#define BDtrap2_id 11
+//#define BDmow_id 12
+//
+//#define BFSdredge_id 0
+//#define BFSrec_id 1
+//#define BFStrawl_id 2
+//#define BFSptrawl_id 3
+//#define BFStrawl2_id 4
+//#define BFStrawl3_id 5
+//#define BFStrawl4_id 6
+//#define BFStrawl5_id 7
+//#define BFStrawl6_id 8
+//#define BFStrap_id 9
+//
+//#define BFFdredge_id 0
+//#define BFFdive_id 1
+//#define BFFrec_id 2
+//#define BFFtrawl_id 3
+//#define BFFptrawl_id 4
+//#define BFFtrawl2_id 5
+//#define BFFtrawl3_id 6
+//#define BFFtrawl4_id 7
+//#define BFFtrawl5_id 8
+//#define BFFtrawl6_id 9
+//#define BFFtrap_id 10
+//#define BFFmow_id 11
+//
+//#define BFDrec_id 0
+//#define BFDtrawl_id 1
+//#define BFDtrawl2_id 2
+//#define BFDdredge_id 3
+//#define BFDtrawl3_id 4
+//#define BFDtrawl4_id 5
+//#define BFDptrawl_id 6
+//#define BFDtrawl5_id 7
+//#define BFDtrawl6_id 8
+//#define BFDtrap_id 9
+//
+//#define BGdive_id 0
+//#define BGdredge_id 1
+//#define BGrec_id 2
+//#define BGtrawl_id 3
+//#define BGtrawl2_id 4
+//#define BGtrawl3_id 5
+//#define BGtrap_id 6
+//#define BGptrawl_id 7
+//#define BGtrawl4_id 8
+//#define BGtrawl5_id 9
+//#define BGtrap2_id 10
+//
+//#define BMStrawl_id 0
+//#define BMStrap_id 1
+//#define BMSptrawl_id 2
+//#define BMSdive_id 3
+//#define BMSrec_id 4
+//#define BMStrawl2_id 5
+//#define BMStrawl3_id 6
+//#define BMStrap2_id 7
+//#define BMSdredge_id 8
+//#define BMStrawl4_id 9
+//#define BMStrawl5_id 10
+//#define BMStrawl6_id 11
+//#define BMStrap3_id 12
+//
+//#define BMLtrap_id 0
+//#define BMLdive_id 1
+//#define BMLptrawl_id 2
+//#define BMLrec_id 3
+//#define BMLdredge_id 4
+//#define BMLtrap2_id 5
+//#define BMLtrawl_id 6
+//#define BMLtrawl2_id 7
+//#define BMLtrawl3_id 8
+//#define BMLtrawl4_id 9
+//#define BMLtrawl5_id 10
+//#define BMLtrap3_id 11
+//#define BMLmow_id 12
+//
+//#define BMDrec_id 0
+//#define BMDtrawl_id 1
+//#define BMDdredge_id 2
+//#define BMDtrawl2_id 3
+//#define BMDtrawl3_id 4
+//#define BMDtrap_id 5
+//#define BMDptrawl_id 6
+//#define BMDtrawl4_id 7
+//#define BMDtrawl5_id 8
+//#define BMDtrap2_id 9
+//#define BMDtrap3_id 10
+//
+//#define MAmow_id 0
+//#define MArec_id 1
+//#define MAtrawl_id 2
+//#define MAdredge_id 3
+//#define MAtrawl2_id 4
+//#define MAptrawl_id 5
+//#define MAtrawl3_id 6
+//#define MAtrawl4_id 7
+//#define MAtrap_id 8
+//
+//#define SGrec_id 0
+//#define SGtrawl_id 1
+//#define SGdredge_id 2
+//#define SGtrawl2_id 3
+//#define SGptrawl_id 4
+//#define SGtrawl3_id 5
+//#define SGtrawl4_id 6
+//#define SGtrawl5_id 7
+//#define SGtrap_id 8
+//
+//#define MBrec_id 0
+//#define MBtrawl_id 1
+//#define MBtrawl2_id 2
+//#define MBtrawl3_id 3
+//#define MBtrawl4_id 4
+//#define MBptrawl_id 5
+//#define MBtrawl5_id 6
+//#define MBtrap_id 7
+//
+//#define ZGrec_id 0
+//#define ZGtrawl_id 1
+//#define ZGtrawl2_id 2
+//#define ZGtrawl3_id 3
+//#define ZGptrawl_id 4
+//#define ZGmidwc_id 5
+//#define ZGjig_id 6
+//#define ZGseine_id 7
+//#define ZGtrawl4_id 8
+//#define ZGmidwc2_id 9
+//#define ZGtrap_id 10
+//#define ZGmow_id 11
+//
+//#define ZLmidwc_id 0
+//#define ZLrec_id 1
+//#define ZLmidwc2_id 2
+//#define ZLmidwc3_id 3
+//#define ZLdredge_id 4
+//#define ZLmidwc4_id 5
+//#define ZLptrawl_id 6
+//#define ZLjig_id 7
+//#define ZLseine_id 8
+//#define ZLtrawl_id 9
+//#define ZLtrawl2_id 10
+//#define ZLtrawl3_id 11
+//#define ZLmidwc5_id 12
+//#define ZLtrap_id 13
+//#define ZLmow_id 14
+//
+//#define CEPtrawl_id 0
+//#define CEPmidwc_id 1
+//#define CEPjig_id 2
+//#define CEPrec_id 3
+//#define CEPtrawl2_id 4
+//#define CEPmidwc2_id 5
+//#define CEPdredge_id 6
+//#define CEPseine_id 7
+//#define CEPtrap_id 8
+//#define CEPtrawl3_id 9
+//#define CEPtrawl4_id 10
+//#define CEPmidwc3_id 11
+//#define CEPtrawl5_id 12
+//#define CEPmidwc4_id 13
+//#define CEPptrawl_id 14
+//#define CEPtrap2_id 15
+//#define CEPmow_id 16
+//
+//#define PWNptrawl_id 0
+//#define PWNmidwc_id 1
+//#define PWNtrap_id 2
+//#define PWNrec_id 3
+//#define PWNmidwc2_id 4
+//#define PWNmidwc3_id 5
+//#define PWNdredge_id 6
+//#define PWNtrawl_id 7
+//#define PWNtrawl2_id 8
+//#define PWNtrawl3_id 9
+//#define PWNtrawl4_id 10
+//#define PWNmidwc4_id 11
+//#define PWNtrap2_id 12
+//#define PWNmow_id 13
+//
+//#define FMMtrawl_id 0
+//#define FMMmidwc_id 1
+//#define FMMmidwc2_id 2
+//#define FMMtrawl3_id 3
+//#define FMMtrap_id 4
+//#define FMMrec_id 5
+//#define FMMmidwc3_id 6
+//#define FMMseine_id 7
+//#define FMMtrawl2_id 8
+//#define FMMptrawl_id 9
+//#define FMMtrap2_id 10
+//#define FMMtrap3_id 11
+//
+//#define FMNtrawl_id 0
+//#define FMNtrawl3_id 1
+//#define FMNline_id 2
+//#define FMNtrap_id 3
+//#define FMNrec_id 4
+//#define FMNmidwc_id 5
+//#define FMNmidwc2_id 6
+//#define FMNtrap2_id 7
+//#define FMNtrawl2_id 8
+//#define FMNline2_id 9
+//#define FMNptrawl_id 10
+//#define FMNtrap3_id 11
+//
+//#define FPLmidwc_id 0
+//#define FPLpseine_id 1
+//#define FPLtrawl_id 2
+//#define FPLrec_id 3
+//#define FPLtrawl2_id 4
+//#define FPLdseine_id 5
+//#define FPLmidwc2_id 6
+//#define FPLtrawl3_id 7
+//#define FPLmidwc3_id 8
+//#define FPLjig_id 9
+//#define FPLpseine2_id 10
+//#define FPLtrawl4_id 11
+//#define FPLmidwc4_id 12
+//
+//#define FPSmidwc_id 0
+//#define FPSpseine_id 1
+//#define FPStrawl_id 2
+//#define FPSrec_id 3
+//#define FPStrawl2_id 4
+//#define FPSptrawl_id 5
+//#define FPSmidwc2_id 6
+//#define FPStrawl3_id 7
+//#define FPSmidwc3_id 8
+//#define FPSjig_id 9
+//#define FPStrawl4_id 10
+//#define FPSmidwc4_id 11
+//
+//#define FPOmidwc_id 0
+//#define FPOpseine_id 1
+//#define FPOtrawl_id 2
+//#define FPOtrawl3_id 3
+//#define FPOtrawl4_id 4
+//#define FPOdseine_id 5
+//#define FPOpseine2_id 6
+//#define FPOtrap_id 7
+//#define FPOdline_id 8
+//#define FPOnet_id 9
+//#define FPOrec_id 10
+//#define FPOtrawl2_id 11
+//#define FPOptrawl_id 12
+//#define FPOmidwc2_id 13
+//#define FPOmidwc3_id 14
+//#define FPOjig_id 15
+//#define FPOmidwc4_id 16
+//
+//#define FBPtrawl_id 0
+//#define FBPpseine_id 1
+//#define FBPmidwc_id 2
+//#define FBPmidwc4_id 3
+//#define FBPrec_id 4
+//#define FBPptrawl_id 5
+//#define FBPmidwc2_id 6
+//#define FBPnet_id 7
+//#define FBPtrawl2_id 8
+//#define FBPtrawl3_id 9
+//#define FBPmidwc3_id 10
+//#define FBPtrawl4_id 11
+//
+//#define FDDtrawl_id 0
+//#define FDDmidwc_id 1
+//#define FDDnet_id 2
+//#define FDDdline_id 3
+//#define FDDnet2_id 4
+//#define FDDtrap_id 5
+//#define FDDtrap2_id 6
+//#define FDDrec_id 7
+//#define FDDtrawl2_id 8
+//#define FDDtrap3_id 9
+//#define FDDtrawl3_id 10
+//#define FDDptrawl_id 11
+//#define FDDdline2_id 12
+//
+//#define FDStrawl_id 0
+//#define FDSdseine_id 1
+//#define FDSnet_id 2
+//#define FDSnet2_id 3
+//#define FDStrawl2_id 4
+//#define FDStrawl3_id 5
+//#define FDSline_id 6
+//#define FDSmidwc_id 7
+//#define FDSmidwc2_id 8
+//#define FDSpseine_id 9
+//#define FDSline3_id 10
+//#define FDStrap3_id 11
+//#define FDSrec_id 12
+//#define FDStrawl4_id 13
+//#define FDSptrawl_id 14
+//#define FDStrawl5_id 15
+//#define FDSnet3_id 16
+//#define FDStrap_id 17
+//#define FDStrap2_id 18
+//#define FDSline2_id 19
+//#define FDSmow_id 20
+//
+//#define FDBtrawl_id 0
+//#define FDBdseine_id 1
+//#define FDBtrap_id 2
+//#define FDBdline_id 3
+//#define FDBnet_id 4
+//#define FDBtrawl2_id 5
+//#define FDBpseine_id 6
+//#define FDBrec_id 7
+//#define FDBptrawl_id 8
+//#define FDBmidwc_id 9
+//#define FDBtrawl3_id 10
+//#define FDBtrawl4_id 11
+//#define FDBmidwc2_id 12
+//#define FDBtrawl5_id 13
+//#define FDBmidwc3_id 14
+//#define FDBmidwc4_id 15
+//#define FDBdline2_id 16
+//#define FDBmow_id 17
+//
+//#define FDCtrawl_id 0
+//#define FDCnet_id 1
+//#define FDCdline_id 2
+//#define FDCtrap_id 3
+//#define FDCrec_id 4
+//#define FDCtrawl2_id 5
+//#define FDCdredge_id 6
+//#define FDCtrawl3_id 7
+//#define FDCtrawl4_id 8
+//#define FDCptrawl_id 9
+//#define FDCtrap2_id 10
+//#define FDCmow_id 11
+//#define FDCtrap3_id 12
+//#define FDCtrawl5_id 13
+//
+//#define FDOtrawl_id 0
+//#define FDOtrawl2_id 1
+//#define FDOrec_id 2
+//#define FDOnet_id 3
+//#define FDOptrawl_id 4
+//#define FDOtrap_id 5
+//
+//#define FDEtrap_id 0
+//#define FDEline_id 1
+//#define FDEnet_id 2
+//#define FDEtrawl_id 3
+//#define FDEmidwc_id 4
+//#define FDEseine_id 5
+//#define FDEtrawl2_id 6
+//#define FDEtrawl3_id 7
+//#define FDEmidwc2_id 8
+//#define FDErec_id 9
+//#define FDEptrawl_id 10
+//#define FDEdseine_id 11
+//#define FDEmidwc3_id 12
+//#define FDEmidwc4_id 13
+//#define FDEmow_id 14
+//
+//#define FDFnet_id 0
+//#define FDFtrawl_id 1
+//#define FDFline_id 2
+//#define FDFtrawl3_id 3
+//#define FDFline3_id 4
+//#define FDFrec_id 5
+//#define FDFdredge_id 6
+//#define FDFtrawl2_id 7
+//#define FDFptrawl_id 8
+//#define FDFnet2_id 9
+//#define FDFtrap_id 10
+//#define FDFtrap2_id 11
+//#define FDFtrawl4_id 12
+//#define FDFline2_id 13
+//#define FDFtrap3_id 14
+//#define FDFmow_id 15
+//
+//#define FDMtrawl_id 0
+//#define FDMtrawl3_id 1
+//#define FDMdseine_id 2
+//#define FDMpseine_id 3
+//#define FDMtrap2_id 4
+//#define FDMdline_id 5
+//#define FDMnet_id 6
+//#define FDMrec_id 7
+//#define FDMtrap_id 8
+//#define FDMtrawl2_id 9
+//
+//#define FDPmidwc_id 0
+//#define FDPnet_id 1
+//#define FDPtrap_id 2
+//#define FDPtrap2_id 3
+//#define FDPtrawl_id 4
+//#define FDPtrawl2_id 5
+//#define FDPtrawl3_id 6
+//#define FDPmidwc2_id 7
+//#define FDPline_id 8
+//#define FDPpseine_id 9
+//#define FDPptrawl_id 10
+//#define FDPtrap3_id 11
+//#define FDPline2_id 12
+//#define FDPrec_id 13
+//
+//#define FVOpline_id 0
+//#define FVOpseine_id 1
+//#define FVOnet_id 2
+//#define FVOtrawl2_id 3
+//#define FVOnet3_id 4
+//#define FVOdseine_id 5
+//#define FVOrec_id 6
+//#define FVOmidwc_id 7
+//#define FVOtrawl_id 8
+//#define FVOpseine2_id 9
+//#define FVOtrap_id 10
+//#define FVOnet2_id 11
+//
+//#define FVDtrawl_id 0
+//#define FVDmidwc_id 1
+//#define FVDdline_id 2
+//#define FVDtrap_id 3
+//#define FVDrec_id 4
+//#define FVDnet_id 5
+//#define FVDtrawl2_id 6
+//#define FVDptrawl_id 7
+//#define FVDtrawl3_id 8
+//#define FVDtrawl4_id 9
+//#define FVDdline2_id 10
+//#define FVDmow_id 11
+//#define FVDdline3_id 12
+//
+//#define FVVtrawl_id 0
+//#define FVVtrawl2_id 1
+//#define FVVtrawl3_id 2
+//#define FVVdline_id 3
+//#define FVVdline2_id 4
+//#define FVVrec_id 5
+//#define FVVptrawl_id 6
+//#define FVVtrawl4_id 7
+//
+//#define FVSdline_id 0
+//#define FVSpseine_id 1
+//#define FVStrawl_id 2
+//#define FVSdline2_id 3
+//#define FVStrawl3_id 4
+//#define FVStrawl2_id 5
+//#define FVSrec_id 6
+//#define FVSdseine_id 7
+//#define FVSptrawl_id 8
+//#define FVSnet_id 9
+//#define FVSseine_id 10
+//#define FVStrawl4_id 11
+//#define FVSmidwc_id 12
+//#define FVSnet2_id 13
+//#define FVStrap_id 14
+//#define FVStrap2_id 15
+//
+//#define FVTpline_id 0
+//#define FVTpseine_id 1
+//#define FVTtrawl_id 2
+//#define FVTpseine2_id 3
+//#define FVTrec_id 4
+//#define FVTmidwc_id 5
+//#define FVTnet_id 6
+//#define FVTdline_id 7
+//#define FVTtrawl2_id 8
+//#define FVTtrap_id 9
+//
+//#define FVBline_id 0
+//#define FVBseine_id 1
+//#define FVBtrap_id 2
+//#define FVBnet_id 3
+//#define FVBtrawl_id 4
+//#define FVBmidwc_id 5
+//#define FVBseine2_id 6
+//#define FVBtrawl6_id 7
+//#define FVBseine3_id 8
+//#define FVBmidwc3_id 9
+//#define FVBrec_id 10
+//#define FVBptrawl_id 11
+//#define FVBtrawl2_id 12
+//#define FVBdredge_id 13
+//#define FVBnet2_id 14
+//#define FVBtrawl3_id 15
+//#define FVBline2_id 16
+//#define FVBmidwc2_id 17
+//#define FVBtrawl4_id 18
+//#define FVBtrawl5_id 19
+//#define FVBjig_id 20
+//
+//#define SHBnet_id 0
+//#define SHBdline_id 1
+//#define SHBtrawl_id 2
+//#define SHBrec_id 3
+//#define SHBdseine_id 4
+//#define SHBtrawl2_id 5
+//#define SHBptrawl_id 6
+//#define SHBtrawl3_id 7
+//#define SHBmidwc_id 8
+//#define SHBnet2_id 9
+//#define SHBtrawl4_id 10
+//#define SHBtrawl5_id 11
+//#define SHBdline2_id 12
+//#define SHBtrap_id 13
+//#define SHBtrap2_id 14
+//#define SHBdline3_id 15
+//#define SHBdline4_id 16
+//#define SHBtrap3_id 17
+//#define SHBmidwc2_id 18
+//
+//#define SHDnet_id 0
+//#define SHDdline_id 1
+//#define SHDpline_id 2
+//#define SHDseine_id 3
+//#define SHDtrawl_id 4
+//#define SHDrec_id 5
+//#define SHDtrawl2_id 6
+//#define SHDtrawl3_id 7
+//#define SHDptrawl_id 8
+//#define SHDnet2_id 9
+//#define SHDtrawl4_id 10
+//#define SHDtrawl5_id 11
+//#define SHDdline2_id 12
+//#define SHDtrawl6_id 13
+//#define SHDdline3_id 14
+//#define SHDtrap_id 15
+//#define SHDdline4_id 16
+//
+//#define SHCnet_id 0
+//#define SHCdline_id 1
+//#define SHCdline3_id 2
+//#define SHCrec_id 3
+//#define SHCtrawl_id 4
+//#define SHCtrawl2_id 5
+//#define SHCtrawl3_id 6
+//#define SHCtrawl4_id 7
+//#define SHCtrawl5_id 8
+//#define SHCnet2_id 9
+//#define SHCdline2_id 10
+//
+//#define SHPline_id 0
+//#define SHPline2_id 1
+//#define SHPline3_id 2
+//#define SHPnet2_id 3
+//#define SHPseine_id 4
+//#define SHPrec_id 5
+//#define SHPnet_id 6
+//#define SHPptrawl_id 7
+//#define SHPtrawl_id 8
+//#define SHPtrawl2_id 9
+//#define SHPmidwc_id 10
+//
+//#define SHRtrawl_id 0
+//#define SHRtrawl3_id 1
+//#define SHRseine_id 2
+//#define SHRnet_id 3
+//#define SHRnet2_id 4
+//#define SHRline_id 5
+//#define SHRrec_id 6
+//#define SHRline2_id 7
+//#define SHRtrawl2_id 8
+//#define SHRtrawl4_id 9
+//#define SHRtrap_id 10
+//#define SHRmidwc_id 11
+//#define SHRmidwc2_id 12
+//#define SHRmow_id 13
+//
+//#define SSKtrawl_id 0
+//#define SSKrec_id 1
+//#define SSKtrawl2_id 2
+//#define SSKptrawl_id 3
+//#define SSKseine_id 4
+//#define SSKtrawl3_id 5
+//#define SSKtrawl4_id 6
+//#define SSKnet_id 7
+//#define SSKtrawl5_id 8
+//#define SSKdline_id 9
+//#define SSKdline2_id 10
+//#define SSKdline3_id 11
+//#define SSKnet2_id 12
+//#define SSKtrap_id 13
+//#define SSKtrap2_id 14
+//#define SSKtrap3_id 15
+//#define SSKtrawl6_id 16
+//#define SSKseine2_id 17
+//
+//#define SBrec_id 0
+//#define SBline_id 1
+//#define SBline2_id 2
+//#define SBline3_id 3
+//#define SBline4_id 4
+//#define SBline5_id 5
+//#define SBnet_id 6
+//#define SBtrawl_id 7
+//#define SBmidwc_id 8
+//#define SBseine_id 9
+//#define SBtrawl2_id 10
+//#define SBseine2_id 11
+//#define SBtrap_id 12
+//
+//#define SPmidwc2_id 0
+//#define SPseine2_id 1
+//#define SPtrawl3_id 2
+//#define SPnet_id 3
+//#define SPtrawl4_id 4
+//#define SPtrawl5_id 5
+//#define SPrec_id 6
+//#define SPnet2_id 7
+//#define SPnet3_id 8
+//#define SPmidwc_id 9
+//#define SPjig_id 10
+//#define SPseine_id 11
+//#define SPtrawl_id 12
+//#define SPmidwc3_id 13
+//#define SPseine3_id 14
+//#define SPtrap_id 15
+//#define SPtrawl2_id 16
+//
+//#define REPtrawl2_id 0
+//#define REPline4_id 1
+//#define REPrec_id 2
+//#define REPline_id 3
+//#define REPptrawl_id 4
+//#define REPline2_id 5
+//#define REPline3_id 6
+//#define REPtrawl_id 7
+//#define REPnet_id 8
+//#define REPnet2_id 9
+//#define REPtrap_id 10
+//
+//#define PINcull_id 0
+//#define PINrec_id 1
+//#define PINtrawl_id 2
+//#define PINmidwc_id 3
+//#define PINnet_id 4
+//#define PINtrawl2_id 5
+//#define PINtrawl3_id 6
+//#define PINtrawl4_id 7
+//#define PINptrawl_id 8
+//
+//#define WDGrec_id 0
+//#define WDGptrawl_id 1
+//#define WDGnet_id 2
+//#define WDGnet2_id 3
+//#define WDGtrap_id 4
+//
+//#define WHBcull_id 0
+//#define WHBrec_id 1
+//#define WHBnet_id 2
+//#define WHBnet2_id 3
+//#define WHBline_id 4
+//#define WHBtrap_id 5
+//#define WHBtrawl_id 6
+//#define WHBline2_id 7
+//#define WHBtrawl2_id 8
+//#define WHBtrap2_id 9
+//
+//#define WHTcull_id 0
+//#define WHTrec_id 1
+//#define WHTpseine_id 2
+//#define WHTnet_id 3
+//#define WHTptrawl_id 4
+//#define WHTpseine2_id 5
+//#define WHTnet2_id 6
+//#define WHTtrap_id 7
+//
+//#define WHSrec_id 0
+//#define WHSnet_id 1
+//#define WHSnet2_id 2
+//#define WHStrap_id 3
+//#define WHSpseine_id 4
+//#define WHSpseine2_id 5
 
 /************************************************************************************************
 Parameter IDS for parameter arrays
@@ -4025,14 +4026,7 @@ typedef struct
 	FPTYPE ***PortContrib;	/* Contribution of each port to effort of each fleet - taking into account distance as measure of cost */
 	FPTYPE **totPortContrib; /* Sum of port contributions (totaled per fishery) so proportional allocation can be made) */
 
-	/* Harvest Information */
-	//atHarvestStructure *atHarvestModule; /* The harvest structure */
-
-	/* The management implementation module */
-	atImplementationStructure *atImplementationModule;/* The management implementation module */
-
 	/** Fisheries and management model information **/
-	atManageStructure *atManageModule; /* The management structure */
 	FPTYPE invert_incidmort; /* Proportion of discarded iverts that survive */
 	FPTYPE KDEP_fishery;  	/* Depth fishery gear penetrates into sediment */
 	FPTYPE Speed_boat;		/* Speed of fishing boats */
@@ -4533,13 +4527,13 @@ typedef struct
 
 	FPTYPE *ecolindx;			   /**< ecological performance measures (other biomass) */
 
-	FPTYPE **manageindx;	       /**< management performance measures */
+
 	FPTYPE **econindx;		       /**< socioeconomic performance measures */
 	FPTYPE **portindx;		       /**< port-based socioeconomic performance measures */
 
 	char **ecolindxNAME;		   /**< name of ecological performance measures (other biomass) */
 
-	char **manageindxNAME;		   /**< name of management performance measures */
+
 	char **econindxNAME;		   /**< name of socioeconomic performance measures */
 	char **SUBFLEETeconindxNAME;   /**< subfleet specific socioeconomic parameters and performance measures */
 	char **portindxNAME;		   /**< name of port-based socioeconomic performance measures */
@@ -4651,7 +4645,6 @@ void	AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp);
 void    hydro_init(MSEBoxModel *bm);
 void    tempsalt_init(MSEBoxModel *bm);
 void	initAssess(MSEBoxModel *bm, FILE *llogfp);
-//void    initBiology(MSEBoxModel *bm, FILE *llogfp);
 void    initEconomic(MSEBoxModel *bm, FILE *llogfp);
 void	initManage(MSEBoxModel *bm, FILE *llogfp);
 void    initPhysics(MSEBoxModel *bm);
@@ -4671,7 +4664,6 @@ void    sourcesink_init(MSEBoxModel *bm);
 void 	freeSourceSink(MSEBoxModel *bm);
 
 /* Run time library call prototypes */
-//void    biology(MSEBoxModel *bm, Box *bx, FPTYPE t, FPTYPE dt, FILE *llogfp);
 void    physics(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp);
 
 /* Box and layer accounting prototypes */
@@ -4760,5 +4752,4 @@ void    freeBMphysInfo(MSEBoxModel *bm);
 void    freeBMTracerInfo(MSEBoxModel *bm);
 void    freeEcology(MSEBoxModel *bm);
 void    freeEconomic(MSEBoxModel *bm);
-void    freeFishery(MSEBoxModel *bm);
 void    modelshutdown(MSEBoxModel *bm);
