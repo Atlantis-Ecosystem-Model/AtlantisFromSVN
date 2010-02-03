@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief The code that establishes the SOAP communication with EwE.
 \ingroup atLink
@@ -19,9 +19,9 @@
 #include <ctype.h>
 #include <malloc.h>
 #include <sjwlib.h>
-#include <netcdf.h>
-#include <atmanage.h>
-#include "attime.h"
+#include <atlantisboxmodel.h>
+#include <atlantisutil.h>
+#include <atTracer.h>
 
 #include <libcsoap/soap-ctx.h>
 #include <libcsoap/soap-xml.h>

@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief The code to get variables from EwE to pass to Atlantis
 \ingroup atLink

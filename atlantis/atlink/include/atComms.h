@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief Header file for the Atlantis-EwE communication functions.
 

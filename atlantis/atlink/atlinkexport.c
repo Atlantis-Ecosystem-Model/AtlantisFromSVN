@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief The code for Atlantis to call to EwE - and do iniitalisation of params for that
 \ingroup atLink

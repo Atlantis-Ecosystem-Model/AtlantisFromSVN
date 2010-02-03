@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief Header file for conversion code to take Atlantis variables to pass to EwE
 \groupdef atLink

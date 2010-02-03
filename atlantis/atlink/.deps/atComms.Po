@@ -20,23 +20,15 @@ atComms.o: atComms.c /usr/include/stdio.h /usr/include/features.h \
   ../sjwlib/include/datafile.h ../sjwlib/include/pointsourcesink.h \
   ../sjwlib/include/timeseries.h ../sjwlib/include/ptrack.h \
   ../sjwlib/include/xytoij.h ../sjwlib/include/gridlib.h \
-  /usr/local/include/netcdf.h /usr/include/errno.h \
-  /usr/include/bits/errno.h /usr/include/linux/errno.h \
-  /usr/include/asm/errno.h /usr/include/asm-generic/errno.h \
-  /usr/include/asm-generic/errno-base.h ../atmanage/include/atmanage.h \
   ../atlantismain/include/atlantisboxmodel.h \
   ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
   ../atphysics/include/atPhysicsModule.h \
-  ../atmanage/include/atManageModule.h \
-  ../atimplementation/include/atImplementationModule.h \
   ../atecology/include/atecologyModule.h \
   ../ateconomic/include/atEconomicModule.h \
-  ../atCLAMLink/include/atCLAMModule.h ../atlantisUtil/include/atTracer.h \
+  ../atCLAMLink/include/atCLAMModule.h \
   ../atlantisUtil/include/atlantisutil.h \
   ../atlantisUtil/include/atFisheryStructure.h \
-  ../atmanage/include/atManageLib.h ../atecology/include/atecologylib.h \
-  ../atecology/include/atNutrient.h ../atharvest/include/atHarvestLib.h \
-  ../atecology/include/attime.h \
+  ../atlantisUtil/include/atTracer.h \
   /usr/include/libcsoap-1.0/libcsoap/soap-ctx.h \
   /usr/include/nanohttp-1.0/nanohttp/nanohttp-common.h \
   /usr/include/nanohttp-1.0/nanohttp/nanohttp-server.h \
@@ -174,22 +166,6 @@ atComms.o: atComms.c /usr/include/stdio.h /usr/include/features.h \
 
 ../sjwlib/include/gridlib.h:
 
-/usr/local/include/netcdf.h:
-
-/usr/include/errno.h:
-
-/usr/include/bits/errno.h:
-
-/usr/include/linux/errno.h:
-
-/usr/include/asm/errno.h:
-
-/usr/include/asm-generic/errno.h:
-
-/usr/include/asm-generic/errno-base.h:
-
-../atmanage/include/atmanage.h:
-
 ../atlantismain/include/atlantisboxmodel.h:
 
 ../atlink/include/atLinkModule.h:
@@ -198,31 +174,17 @@ atComms.o: atComms.c /usr/include/stdio.h /usr/include/features.h \
 
 ../atphysics/include/atPhysicsModule.h:
 
-../atmanage/include/atManageModule.h:
-
-../atimplementation/include/atImplementationModule.h:
-
 ../atecology/include/atecologyModule.h:
 
 ../ateconomic/include/atEconomicModule.h:
 
 ../atCLAMLink/include/atCLAMModule.h:
 
-../atlantisUtil/include/atTracer.h:
-
 ../atlantisUtil/include/atlantisutil.h:
 
 ../atlantisUtil/include/atFisheryStructure.h:
 
-../atmanage/include/atManageLib.h:
-
-../atecology/include/atecologylib.h:
-
-../atecology/include/atNutrient.h:
-
-../atharvest/include/atHarvestLib.h:
-
-../atecology/include/attime.h:
+../atlantisUtil/include/atTracer.h:
 
 /usr/include/libcsoap-1.0/libcsoap/soap-ctx.h:
 
