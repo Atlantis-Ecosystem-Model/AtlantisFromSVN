@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \brief File conversion utility functions.
 \ingroup atFileConvert
 
@@ -14,7 +14,7 @@
 			start of the comments. This means that when a new parameter group is found we can go back to
 			the comments assoicated with the parameter group and these can to spat to the csv file.
 
-**************************************************************************/
+*/
 
 /*  Open library routines */
 #include <stdio.h>

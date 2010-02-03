@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief Convert economic input files.
 \ingroup atFileConvert
@@ -10,7 +10,7 @@
 	Changed the conversion code to always convert the input files.
 	The converted file is also deleted when the loading is complete.
 
-******************************************************************************/
+**/
 
 /*  Open library routines */
 #include <stdio.h>
