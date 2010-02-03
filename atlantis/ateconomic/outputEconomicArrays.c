@@ -1,11 +1,11 @@
-/**************************************************************************//**
+/**
 \file
 \brief Functions used to output the economic data arrays to given output files
 \ingroup ateconomic
 
 
 
-******************************************************************************/
+**/
 
 #include <stdio.h>
 #include <stdlib.h>

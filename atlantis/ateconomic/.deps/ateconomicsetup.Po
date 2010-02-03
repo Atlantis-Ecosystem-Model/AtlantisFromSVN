@@ -21,12 +21,10 @@ ateconomicsetup.o: ateconomicsetup.c /usr/include/stdio.h \
   ../sjwlib/include/datafile.h ../sjwlib/include/pointsourcesink.h \
   ../sjwlib/include/timeseries.h ../sjwlib/include/ptrack.h \
   ../sjwlib/include/xytoij.h ../sjwlib/include/gridlib.h \
-  ../atecology/include/attime.h ../ateconomic/include/ateconomic.h \
+  ../ateconomic/include/ateconomic.h \
   ../atlantismain/include/atlantisboxmodel.h \
   ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
   ../atphysics/include/atPhysicsModule.h \
-  ../atmanage/include/atManageModule.h \
-  ../atimplementation/include/atImplementationModule.h \
   ../atecology/include/atecologyModule.h \
   ../ateconomic/include/atEconomicModule.h \
   ../atCLAMLink/include/atCLAMModule.h \
@@ -150,8 +148,6 @@ ateconomicsetup.o: ateconomicsetup.c /usr/include/stdio.h \
 
 ../sjwlib/include/gridlib.h:
 
-../atecology/include/attime.h:
-
 ../ateconomic/include/ateconomic.h:
 
 ../atlantismain/include/atlantisboxmodel.h:
@@ -161,10 +157,6 @@ ateconomicsetup.o: ateconomicsetup.c /usr/include/stdio.h \
 ../atassess/include/atAssessModule.h:
 
 ../atphysics/include/atPhysicsModule.h:
-
-../atmanage/include/atManageModule.h:
-
-../atimplementation/include/atImplementationModule.h:
 
 ../atecology/include/atecologyModule.h:
 

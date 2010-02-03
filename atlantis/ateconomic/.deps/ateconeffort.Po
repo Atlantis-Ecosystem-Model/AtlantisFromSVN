@@ -20,13 +20,11 @@ ateconeffort.o: ateconeffort.c /usr/include/stdio.h \
   ../sjwlib/include/mapproj.h ../sjwlib/include/datafile.h \
   ../sjwlib/include/pointsourcesink.h ../sjwlib/include/timeseries.h \
   ../sjwlib/include/ptrack.h ../sjwlib/include/xytoij.h \
-  ../sjwlib/include/gridlib.h ../atecology/include/attime.h \
-  ../atecology/include/atlog.h ../ateconomic/include/ateconomic.h \
+  ../sjwlib/include/gridlib.h ../atecology/include/atlog.h \
+  ../ateconomic/include/ateconomic.h \
   ../atlantismain/include/atlantisboxmodel.h \
   ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
   ../atphysics/include/atPhysicsModule.h \
-  ../atmanage/include/atManageModule.h \
-  ../atimplementation/include/atImplementationModule.h \
   ../atecology/include/atecologyModule.h \
   ../ateconomic/include/atEconomicModule.h \
   ../atCLAMLink/include/atCLAMModule.h \
@@ -122,8 +120,6 @@ ateconeffort.o: ateconeffort.c /usr/include/stdio.h \
 
 ../sjwlib/include/gridlib.h:
 
-../atecology/include/attime.h:
-
 ../atecology/include/atlog.h:
 
 ../ateconomic/include/ateconomic.h:
@@ -135,10 +131,6 @@ ateconeffort.o: ateconeffort.c /usr/include/stdio.h \
 ../atassess/include/atAssessModule.h:
 
 ../atphysics/include/atPhysicsModule.h:
-
-../atmanage/include/atManageModule.h:
-
-../atimplementation/include/atImplementationModule.h:
 
 ../atecology/include/atecologyModule.h:
 

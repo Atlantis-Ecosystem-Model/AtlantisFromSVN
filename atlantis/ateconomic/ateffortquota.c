@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief C file for trade of effort quota in economic models for Atlantis
 \ingroup ateconomic
@@ -9,22 +9,22 @@
    Purpose:	C file for economic effort quota trade models for Atlantis
    Revisions: 3/8/2009 Created the file
 
-******************************************************************************/
+**/
 
 /*  Open library routines */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
-#include <attime.h>
+
 #include <atlog.h>
 #include "ateconomic.h"
 
-/**************************************************************************//**
+/**
  *
  *	\brief Get overall effort quota prices
  *
- *****************************************************************************/
+ */
 void Total_Effort_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0;
@@ -50,11 +50,11 @@ void Total_Effort_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *
  *	\brief Effort quota trading model - based on Rich Little's quota model
  *
- *****************************************************************************/
+ */
 void Effort_Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 {
 	int do_debug_base = 0;

@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief Routines dealing with economic time series for use by numerical models
 \ingroup ateconomic
@@ -21,7 +21,7 @@
     02-02-2009 Bec Gorton
     Removed the unused freeEconTimeSeries function.
 
-******************************************************************************/
+**/
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,7 +31,7 @@
 #include "ateconomic.h"
 #include "atManageLib.h"
 
-/**************************************************************************//**
+/**
  *	\brief Reads a list of time series of economic statistics (e.g. GDP) from an ascii file.
  *	The time series are specified as shown below.
  *	econtsnn means ts followed by the integer box number time series is in nn

@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief 	C file for output of economic indicators and information for Atlantis
 \ingroup ateconomic
@@ -23,22 +23,22 @@
 
 
 
-******************************************************************************/
+**/
 
 /*  Open library routines */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
-#include <attime.h>
+
 #include <atlog.h>
 #include "ateconomic.h"
 
-/**************************************************************************//**
+/**
  *
  *	\brief Write out economic indicators per subfleet
  *
- *****************************************************************************/
+ */
 
 void Output_Econ_Indx(MSEBoxModel *bm)
 {
@@ -59,10 +59,10 @@ void Output_Econ_Indx(MSEBoxModel *bm)
 	return;
 }
 
-/**************************************************************************//**
+/**
  * \brief Routine to initialise fishery performance measure information file
  *
- *****************************************************************************/
+ */
 FILE * initEconIndFile(MSEBoxModel *bm)
 {
     FILE *fid;
@@ -116,10 +116,10 @@ void writeEconInd(FILE *fid, MSEBoxModel *bm)
 	return;
 }
 
-/**************************************************************************//**
+/**
  * \brief Effort schedule reporting
  *
- *****************************************************************************/
+ */
 void Output_EffortSchedule(MSEBoxModel *bm)
 {
 	if( verbose )
@@ -151,10 +151,10 @@ void Output_RealisedSchedule(MSEBoxModel *bm)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	\brief Routine to initialise effort schedule reporting file
  *
- *****************************************************************************/
+ */
 FILE * initEffortScheduleFile(MSEBoxModel *bm)
 {
     FILE *fid;
@@ -175,11 +175,11 @@ FILE * initEffortScheduleFile(MSEBoxModel *bm)
     return(fid);
 }
 
-/**************************************************************************//**
+/**
 *
 *	\brief Routine to initialise effort schedule reporting file
 *
-******************************************************************************/
+**/
 FILE * initRealEffortScheduleFile(MSEBoxModel *bm)
 {
     FILE *fid;
@@ -265,11 +265,11 @@ void writeRealEffortScehdule(FILE *fid, MSEBoxModel *bm)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *
  *	\brief Quota trade reporting
  *
- *****************************************************************************/
+ */
 void Output_Trades(MSEBoxModel *bm)
 {
 	//static FILE *tradefp = NULL;
@@ -288,10 +288,10 @@ void Output_Trades(MSEBoxModel *bm)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	\brief Routine to initialise effort schedule reporting file
  *
- *****************************************************************************/
+ */
 FILE * initTradesFile(MSEBoxModel *bm)
 {
     FILE *fid;
@@ -336,11 +336,11 @@ void writeTrades(FILE *fid, MSEBoxModel *bm)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *
  *	\brief Economic performance measures output
  *
- *****************************************************************************/
+ */
 void Output_Econ_Meas(MSEBoxModel *bm)
 {
 	//static FILE *anneconfp = NULL;
@@ -356,11 +356,11 @@ void Output_Econ_Meas(MSEBoxModel *bm)
 	writeEconMeas(bm->atEconomicModule->anneconfp, bm);
 	return;
 }
-/**************************************************************************//**
+/**
  *
  *	\brief Routine to initialise fishery performance measure information file
  *
- *****************************************************************************/
+ */
 FILE * initEconMeasFile(MSEBoxModel *bm)
 {
     FILE *fid;
@@ -411,11 +411,11 @@ void writeEconMeas(FILE *fid, MSEBoxModel *bm)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *
  *	\brief Port indices output
  *
- *****************************************************************************/
+ */
 void Update_Port_Indx(MSEBoxModel *bm, FILE *llogfp)
 {
 	int porti = 0;
@@ -442,11 +442,11 @@ void Output_Port_Meas(MSEBoxModel *bm)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *
  *	\brief Routine to initialise fishery performance measure information file
  *
- *****************************************************************************/
+ */
 FILE * initPortMeasFile(MSEBoxModel *bm)
 {
     FILE *fid;
@@ -499,11 +499,11 @@ void writePortMeas(FILE *fid, MSEBoxModel *bm)
 }
 
 
-/**************************************************************************//**
+/**
  *
  *	\brief Routine to initialise fishery price measure information file
  *
- *****************************************************************************/
+ */
 FILE * initPriceFile(MSEBoxModel *bm)
 {
     FILE *fid;

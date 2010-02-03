@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief C file for economic models for Atlantis
 \ingroup ateconomic
@@ -33,22 +33,22 @@
 			Also change the code to use Harvest_Get_Num_Gear_Changes instead of directly calculating the
 			number of possible gear changes.
 
-******************************************************************************/
+**/
 
 /*  Open library routines */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
-#include <attime.h>
+
 #include <atlog.h>
 #include "ateconomic.h"
 #include "atHarvestLib.h"
 
-/**************************************************************************//**
+/**
  *	\brief Boxmodel economic indicators and statistics calculator
  *
- *****************************************************************************/
+ */
 void Economic_Indicators(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, flageconind = 0;
@@ -115,7 +115,7 @@ void Economic_Indicators(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *
  *	\brief Simple functional responses mapping economic response to ecological
  *	indicators changes - data (in delphic sense) from Gerry Geen and Tom Kompas (ABARE)
@@ -124,7 +124,7 @@ void Economic_Indicators(MSEBoxModel *bm, FILE *llogfp)
  *
  *	Multiplicative and additive options given
  *
- *****************************************************************************/
+ */
 void Simple_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 {
 	int flageconindtype = 0, ne = 0, eind = 0, neh = 0, nehind = 0;
@@ -200,12 +200,12 @@ void Simple_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	return;
 }
 
-/**************************************************************************//**
+/**
  * \brief Indicator calculator that returns the final value. The general form
  *	of functional response is implemented here and parameters stored in
  *	SUBFLEET_ECONprms and ECON_INDprms arrays
  *
- *****************************************************************************/
+ */
 FPTYPE EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharvind_id, int actharvind_id)
 {
 	FPTYPE ans = 0, val = 0, e_b = 0, e_m = 0;
@@ -244,13 +244,13 @@ FPTYPE EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharv
 }
 
 
-/**************************************************************************//**
+/**
  *	\brief Dynamic economic indicator calculation based on simple equations
  *	relating costs and prices
  *
  *	@returns relative (normalised) indicators
  *
- *****************************************************************************/
+ */
 void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 {
 	int flagfcmpa = 0, ij = 0, tierid = 0, sp = 0, do_debug = 0;
@@ -530,12 +530,12 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	return;
 }
 
-/**************************************************************************//**
+/**
 *
 *	\brief Indicator calculations based on expected values rather than on going
 *	values (as in model by Rich Little)
 *
-******************************************************************************/
+**/
 void Expected_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 {
 	int sp = 0;
@@ -583,11 +583,11 @@ void Expected_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *
  *	\brief Profit dependent indicator calculations
  *
- *****************************************************************************/
+ */
 void Profit_Dependent_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 {
 	FPTYPE boat_cash = bm->SUBFLEET_ECONprms[nf][ns][boat_cash_ind_id];
@@ -611,7 +611,7 @@ void Profit_Dependent_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *
  *	\brief Economic performance measures - update and output
  *

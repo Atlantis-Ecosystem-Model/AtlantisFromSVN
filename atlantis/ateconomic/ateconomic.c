@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
  \file
  \brief C file for economic models for Atlantis
  \ingroup ateconomic
@@ -22,22 +22,22 @@
 
 		      04-11-2009 Bec Gorton
 		      Merged in Beths new bycatch incentive code - revision 961.
-******************************************************************************/
+**/
 
 /*  Open library routines */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
-#include <attime.h>
+
 #include <atlog.h>
 #include "ateconomic.h"
 
-/**************************************************************************//**
+/**
  *
  *	\brief Boxmodel annual economic routines
  *
- *****************************************************************************/
+ */
 void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, sp = 0, regid = 0;
@@ -98,11 +98,11 @@ void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *
  *	\brief Boxmodel economic routines
  *
- *****************************************************************************/
+ */
 void Economics(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, sp = 0;

@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief C file for economic models for Atlantis
 \ingroup ateconomic
@@ -25,23 +25,23 @@
 
 			04-11-2009 Bec Gorton
 			Merged Beths bycatch incentive code - revision 961.
-******************************************************************************/
+**/
 
 /*  Open library routines */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
-#include <attime.h>
+
 #include <atlog.h>
 #include "ateconomic.h"
 
 
-/**************************************************************************//**
+/**
  *	\brief Boxmodel economics model - dynamics economics and response model (where make
  *	decisions on effort allocation in response to socio-economic drivers)
  *
- *****************************************************************************/
+ */
 void Economic_Response(MSEBoxModel *bm, FILE *llogfp)
 {
 
@@ -71,11 +71,11 @@ void Economic_Response(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	\brief Port population model - concerned with linking port population sizes to
  *	economics (profits) of fisheries and landings at each port location
  *
- *****************************************************************************/
+ */
 void Port_Growth(MSEBoxModel *bm, FILE *llogfp)
 {
 	int porti = 0, nf = 0, ns = 0, home_port = 0, flagfishhere = 0, flagchangePOP = 0, POP_num_changes = 0, i = 0,
@@ -174,12 +174,12 @@ void Port_Growth(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *
  *	\brief Update number of vessels per fleet (across subfleets)
  *	- also update market weighting
  *
- *****************************************************************************/
+ */
 void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 {
 	FPTYPE max_marg_rent = 0, tot_net_return1 = 0, avg_net_return1 = 0,
@@ -708,10 +708,10 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	\brief Annual Effort Allocation routine
  *
- *****************************************************************************/
+ */
 void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp)
 {
 
@@ -812,12 +812,12 @@ void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp)
 }
 
 
-/**************************************************************************//**
+/**
  *
  *	\brief Catch allocation routines (also cumulative effort updating
  *
  *	Distribute realised catch amongst subfleets
- *****************************************************************************/
+ */
 void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, sp = 0, b = 0, ij = 0, do_debug = 0, do_debug_base = 0, nreg = 0;
@@ -1042,11 +1042,11 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *
  *	\brief Routine calculating how much of each group each fleet may catch
  *
- *****************************************************************************/
+ */
 void  Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, sp = 0;

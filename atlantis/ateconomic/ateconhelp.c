@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief C file for helpful math routines for economic models for Atlantis
 \ingroup ateconomic
@@ -9,14 +9,14 @@
    Purpose:	C file for helpful math routines for economic models for Atlantis
    Revisions: 25/10/2005 Created the file
 
-******************************************************************************/
+**/
 
 /*  Open library routines */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
-#include <attime.h>
+
 #include <atlog.h>
 #include "ateconomic.h"
 
@@ -25,7 +25,7 @@
 					(= M in numerical recipes code) */
 #define NSTACK 50 /* The required auxiliary storage */
 
-/**************************************************************************//**
+/**
  * \brief Sorting algorithm to sort quota holders based on profitability
  *	- from numerical recipes for C
  *
@@ -39,7 +39,7 @@
  *	@ param ascendflag is a binary flag defining kind of sort to perform
  *	(ascending or descending)
  *
- *****************************************************************************/
+ */
 void quicksort_dir(FPTYPE *x, FPTYPE *bbx, FPTYPE *ccx, int n, int ascendflag)
 /* Modified from quicksort in numerical recipes so its base 0 (not 1 like in the book)
 and replaced l=1 with simple referral to zero without

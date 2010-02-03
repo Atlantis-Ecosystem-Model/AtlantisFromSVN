@@ -1,4 +1,4 @@
-/**************************************************************************//**
+/**
 \file
 \brief C file for running the setup of economic models in Atlantis.
 \ingroup ateconomic
@@ -49,7 +49,7 @@
 
 	30-09-3009 Bec Gorton
 	Added some code to free up some new arrays correctly.
-******************************************************************************/
+**/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -58,7 +58,7 @@
 #include <math.h>
 #include <malloc.h>
 #include <sjwlib.h>
-#include <attime.h>
+
 #include "ateconomic.h"
 #include "ateconomicsetup.h"
 #include "atFileConvert.h"
@@ -133,7 +133,7 @@ void setUpEntryNames(MSEBoxModel *bm)
 	sprintf(econInputNames[icostton_id], "%s", "CostTon");
 }
 
-/**************************************************************************//**
+/**
  *
  * \brief This routine is to initialise biological global data,
  * and is called by main() in transport module.
@@ -146,7 +146,7 @@ void setUpEntryNames(MSEBoxModel *bm)
  *
  * 2. It allocates space for economic indicator vectors used in the economic models.
  *
- *****************************************************************************/
+ */
 void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 {
 	char   economicsfile[120];
@@ -682,12 +682,12 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *
  *	\brief Economic Index names set
  *	This sets up names of economics performance indices
  *
- *****************************************************************************/
+ */
 void setEconIndxNameID(MSEBoxModel *bm)
 {
 	/* Overall performance measures */
@@ -777,12 +777,12 @@ void setEconIndxNameID(MSEBoxModel *bm)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *
  *	\brief Port Index names set
  *
  *	This sets up names of port performance indices
- *****************************************************************************/
+ */
 void setPortIndxNameID(MSEBoxModel *bm)
 {
 	sprintf(bm->portindxNAME[portwgt_id], "%s", "PortActivity");
@@ -791,12 +791,12 @@ void setPortIndxNameID(MSEBoxModel *bm)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *
  *	\brief Subfleet initialisation
  *
  *	Initialise marginal profit and rent per month for subfleets
- *****************************************************************************/
+ */
 void InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, sp = 0, month = 0;
@@ -866,10 +866,10 @@ void InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *	\brief  Initialise parameter arrays
  *
- *****************************************************************************/
+ */
 void InitialiseEconArrays(MSEBoxModel *bm)
 {
 	int nf = 0, ns = 0, i = 0, j = 0, sp = 0, b = 0;
@@ -986,12 +986,12 @@ void InitialiseEconArrays(MSEBoxModel *bm)
 	return;
 }
 
-/**************************************************************************//**
+/**
  *
  *	\brief Free memory for those parameter arrays no longer needed (as allocated
  *	to species/time/cohort specific entries of larger arrays in the main setup code)
  *
- *****************************************************************************/
+ */
 void FreeEconParamArrays(MSEBoxModel *bm)
 {
 	/* Free Dan Holland model parameters */
@@ -1151,7 +1151,7 @@ void FreeEconParamArrays(MSEBoxModel *bm)
 
 /* Parameter reading **********************************************************************/
 
-/**************************************************************************//**
+/**
  *
  *	\brief This routine reads parameters value of social and economic models and
  *   modelling process according to its name, by searching from the begining of the file.
@@ -1160,7 +1160,7 @@ void FreeEconParamArrays(MSEBoxModel *bm)
  *	@param valueName: parameter name.
  *  @return returned value of the parameter, or 0.0 if it's not found.
  *
- *****************************************************************************/
+ */
 FPTYPE  readEconValue(int localecotest, FILE *infile, int entry_type, char *valueName)
 {
     FPTYPE	value = 0, base = 0, diff = 0;
@@ -1235,12 +1235,12 @@ void readFisheryParam(MSEBoxModel *bm, FILE *fp, char *tag, int paramID, int che
 	}
 }
 
-/**************************************************************************//**
+/**
  *	/brief This routine reads all parameters of the economics models
  *
  *  @param  filename: pointer to constant filename
  *
- *****************************************************************************/
+ */
 int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 {
 	FILE	*infile;
@@ -1604,10 +1604,10 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	return TRUE;
 }
 
-/**************************************************************************//**
+/**
  *	\brief Free economic arrays
  *
- *****************************************************************************/
+ */
 void freeEconomic(MSEBoxModel *bm)
 {
 
@@ -1697,12 +1697,12 @@ void freeEconomic(MSEBoxModel *bm)
 	return;
 }
 
-/**************************************************************************//**
+/**
  * \brief Allocate the economic arrays prior to loading data from the
  *	economic input arrays.
  *
  *
- *****************************************************************************/
+ */
 void economicPreLoadArrayAllocation(MSEBoxModel *bm)
 {
 	bm->BlackBook = AllocInit5DArrayDouble(3, 12, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
@@ -1723,11 +1723,11 @@ void economicPreLoadArrayAllocation(MSEBoxModel *bm)
 	bm->EffortTrades = AllocInit3DArrayInt(bm->K_num_fisheries, 12, 2, 0);
 }
 
-/**************************************************************************//**
+/**
  * \brief Allocate the economic arrays after loading data from the
  *	economic input arrays.
  *
- *****************************************************************************/
+ */
 void economicPostLoadArrayAllocation(MSEBoxModel *bm)
 {
 	int maxmonth = 12;
