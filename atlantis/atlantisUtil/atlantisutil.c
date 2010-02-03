@@ -478,7 +478,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	Harvest_Allocate_FStat_Arrays(bm);
 
 	/* Allocate the diagnostic arrays */
-	allocateDiagArrays(bm);
+	Ecology_Allocate_Diag_Arrays(bm);
 
 	/* Set output start time */
 	bm->tout = bm->toutstart;
@@ -633,13 +633,13 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Initialise the biology */
 	if (do_biology) {
 
-		initBiology(bm, logfp);
+		Ecology_Init(bm, logfp);
 
 		/* Setup the harvest model */
 		Harvest_Init(bm, logfp);
 
 		/* Setup the management implementation model */
-		initImplementation(bm, logfp);
+		Implementation_Init(bm, logfp);
 
 		/* Initialise management model */
 		Manage_Init(bm, logfp);
@@ -1151,7 +1151,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	/* Set up performance measure arrays */
 	bm->ecolindx = AllocInit1DArrayDouble(K_num_ecol_indx, 0.0);
 
-	bm->manageindx = AllocInit2DArrayDouble(K_num_manage_indx, bm->K_num_fisheries, 0.0);
+
 	bm->econindx = AllocInit2DArrayDouble(K_num_econ_indx, bm->K_num_fisheries, 0.0);
 	bm->portindx = AllocInit2DArrayDouble(K_num_port_indx, bm->K_num_ports, 0.0);
 
@@ -1159,7 +1159,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	 need to be increased if the names of the code ids increased in size */
 	bm->ecolindxNAME = (char **) c_alloc2d(20, K_num_ecol_indx);
 
-	bm->manageindxNAME = (char **) c_alloc2d(20, K_num_manage_indx);
+
 	bm->econindxNAME = (char **) c_alloc2d(20, K_num_econ_indx);
 	//bm->SUBFLEETeconindxNAME = (char **)c_alloc2d(20, K_sub_fleet_reporting);
 	bm->SUBFLEETeconindxNAME = (char **)c_alloc2d(20, K_sub_fleet_params);
@@ -1416,7 +1416,7 @@ void modelshutdown(MSEBoxModel *bm)
 	freeEcology(bm);
 	if(do_economics)
 		freeEconomic(bm);
-	freeFishery(bm);
+	Manage_Free(bm);
 	Harvest_Free(bm);
 	freePhysics(bm);
 
@@ -1599,10 +1599,10 @@ void modelshutdown(MSEBoxModel *bm)
 	free1d(bm->ecolindx);
 
 	free2d(bm->econindx);
-	free2d(bm->manageindx);
+
 	c_free2d(bm->ecolindxNAME);
 
-	c_free2d(bm->manageindxNAME);
+
 	c_free2d(bm->econindxNAME);
 	c_free2d(bm->SUBFLEETeconindxNAME);
 
@@ -1707,10 +1707,10 @@ int getFisheryIndex(MSEBoxModel *bm, char *strPtr) {
 
 
 
-/**************************************************************************//**
+/**
  *	Routines to free pre-existing age distribution arrays
  *
- *****************************************************************************/
+ */
 void setupParamStrings(MSEBoxModel *bm)
 {
 	// Need to move this into a seperate function.

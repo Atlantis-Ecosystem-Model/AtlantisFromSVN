@@ -137,7 +137,7 @@ void at_checkHashTable(HashArrayStruct *arrayStrings, int size, char *str) {
  Once all of the parameter tokens within the start and end tag are parsed the hash table
  is checked to make sure that all the required tokens were found.
 
-****************************************************************************/
+*/
 void at_readParams
 (
     MSEBoxModel *bm,
@@ -227,7 +227,7 @@ void at_readParams
 }
 
 
-/**************************************************************************//**
+/**
  *	Parameter reading
  *	This routine reads a parameter value of ecological models and
  *	modelling process according to its name, by searching from
@@ -237,7 +237,7 @@ void at_readParams
  *	    char  *valueName: parameter name.
  *	Output: returned value of the parameter, or 0.0 if it's not found.
  *
- *****************************************************************************/
+ */
 FPTYPE  readXMLValue(int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName)
 {
    // char *valueStr;
@@ -632,7 +632,7 @@ void createTableOutput(MSEBoxModel *bm){
 void Textfile_Dump(MSEBoxModel *bm, FILE *llogfp)
 {
 	if(do_biology)
-		TotalAbundance(bm, bm->dt, -2, llogfp);
+		Ecology_Calculate_Total_Abundance(bm, bm->dt, -2, llogfp);
 	if (do_manage && bm->flag_fisheries_on) {
 		Harvest_Report_Fisheries_Stats(bm, llogfp);
 		Harvest_Report_Annual_Stats(bm, llogfp);

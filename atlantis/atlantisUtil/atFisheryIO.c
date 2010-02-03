@@ -10,7 +10,7 @@
 	 28-10-2009 Bec Gorton
 	 Added code to close the fishery input file.
 
-***************************************************************************/
+*/
 /*  Open library routines */
 #include <stdio.h>
 #include <string.h>
@@ -20,7 +20,8 @@
 #include <malloc.h>
 #include <sjwlib.h>
 #include <netcdf.h>
-#include <atmanage.h>
+#include <atlantisboxmodel.h>
+#include <atlantisutil.h>
 
 
 /*
@@ -37,7 +38,7 @@ int readFisheryInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
     char	*varStr;
 	FILE *inputFP;
     int debug = FALSE;
-	int numExpectedTokens = 3;
+	int numExpectedTokens = 4;
 	int count = 0;
 
 	printf("fileName = %s\n", fileName);
@@ -106,6 +107,13 @@ int readFisheryInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 
             if(debug)
                 fprintf(llogfp, "FisheryArray[%d].name = '%s'\n", i, FisheryArray[i].name);
+
+            /* Get the isRec flag */
+            varStr = strtok ( NULL, seps );
+			FisheryArray[i].isRec = atoi(varStr);
+			if(debug)
+				fprintf(llogfp, "FisheryArray[%d].isRec = %d\n", i, FisheryArray[i].isRec);
+
 
 			i++;
 		}

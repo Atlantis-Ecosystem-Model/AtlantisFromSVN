@@ -66,7 +66,7 @@
 			29-01-2010 Bec Gorton
 			Added the CaughtByFisheryTracers and DiscardedByFisheryTracers arrays to
 			store the harvest tracers. This means that old tracer variables are no longer required.
- ***************************************************************************/
+ */
 /*  Open library routines */
 #include <stdio.h>
 #include <string.h>
@@ -75,8 +75,9 @@
 #include <ctype.h>
 #include <malloc.h>
 #include <sjwlib.h>
-#include <netcdf.h>
-#include <atmanage.h>
+#include <atlantisboxmodel.h>
+#include <atlantisutil.h>
+#include <atTracer.h>
 
 invertTypesStruct invertTypes[] = { { LG_PHY, "LG_PHY" }, { SM_PHY, "SM_PHY" }, { SM_ZOO, "SM_ZOO" }, { LG_ZOO, "LG_ZOO" }, { CEP, "CEP" }, { PWN, "PWN" }, {
 		PL_BACT, "PL_BACT" }, { SED_BACT, "SED_BACT" }, { SM_INF, "SM_INF" }, { LG_INF, "LG_INF" }, { SED_EP_FF, "SED_EP_FF" },

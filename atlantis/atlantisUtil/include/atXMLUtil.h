@@ -13,55 +13,39 @@
  *
  */
 
-
- #ifndef ATXMLUTIL_H_
+#ifndef ATXMLUTIL_H_
 #define ATXMLUTIL_H_
 
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h>
 #include <libxml/xpath.h>
 
-
 typedef enum {
-    ATLANTIS_ATTRIBUTE_GROUP,
-    ATLANTIS_ATTRIBUTE_SUB_GROUP,
-    ATLANTIS_ATTRIBUTE,
-    ATLANTIS_GROUP_ATTRIBUTE,
-    ATLANTIS_AGE_CLASS_ATTRIBUTE,
-    ATLANTIS_TEMPORAL_ATTRIBUTE,
-    ATLANTIS_COHORT_ATTRIBUTE,
-    ATLANTIS_FISHERY_ATTRIBUTE,
-    ATLANTIS_FISHERY_GROUP_ATTRIBUTE
+	ATLANTIS_ATTRIBUTE_GROUP,
+	ATLANTIS_ATTRIBUTE_SUB_GROUP,
+	ATLANTIS_ATTRIBUTE,
+	ATLANTIS_GROUP_ATTRIBUTE,
+	ATLANTIS_AGE_CLASS_ATTRIBUTE,
+	ATLANTIS_TEMPORAL_ATTRIBUTE,
+	ATLANTIS_COHORT_ATTRIBUTE,
+	ATLANTIS_FISHERY_ATTRIBUTE,
+	ATLANTIS_FISHERY_GROUP_ATTRIBUTE
 } AtlantisXMLObjectType;
 
 typedef enum {
-    ATTRIBUTE_TYPE = 0,
-    ATTRIBUTE_NAME = 1,
-    ATTRIBUTE_VALUE = 2
+	ATTRIBUTE_TYPE = 0, ATTRIBUTE_NAME = 1, ATTRIBUTE_VALUE = 2
 } AtlantisXMLATTRIBUTES;
 
-
-
 typedef enum {
-    FLOAT = 0,
-    INTEGER = 1,
-    BOOLEAN = 2,
-    FLOATARRAY = 3,
-    INTEGERARRAY = 4,
-    LOOKUP = 5,
-    BOOLEANARRAY = 6,
-    LOOKUPARRAY = 7
+	FLOAT = 0, INTEGER = 1, BOOLEAN = 2, FLOATARRAY = 3, INTEGERARRAY = 4, LOOKUP = 5, BOOLEANARRAY = 6, LOOKUPARRAY = 7
 } AtlantisXMLATTRIBUTETYPES;
 
-
-typedef struct
-{
-    char        tag[100];        // The tag to insert
-    int         paramID;
-    int			checkType;
-    double		divider;
-}  SpeciesParamStruct;
-
+typedef struct {
+	char tag[100]; // The tag to insert
+	int paramID;
+	int checkType;
+	double divider;
+} SpeciesParamStruct;
 
 extern char AtlantisXMLObjectNAMES[9][3][100];
 extern char AtlantisXMLAttributeTypeStrings[8][100];
@@ -71,8 +55,7 @@ extern SpeciesParamStruct speciesParamStructArray[tot_prms];
 xmlNodePtr createNode(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units, int type, char *recommendedValue);
 xmlNodePtr createNodeValueNextLine(FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units, int type);
 
-xmlXPathObjectPtr
-execute_xpath_expression(xmlDocPtr doc, const xmlChar* xpathExpr, const xmlChar* nsList);
+xmlXPathObjectPtr execute_xpath_expression(xmlDocPtr doc, const xmlChar* xpathExpr, const xmlChar* nsList);
 
 void setNodeValue(xmlDocPtr doc, char *xpath, char *valueStr);
 int doesNodeExist(xmlDocPtr doc, char *xpath);
@@ -99,12 +82,16 @@ void setAtlantisXMLNodeValueReplace(int type, xmlNodePtr parent, char *attribute
 FPTYPE getAtlantisNodeValueDouble(int type, xmlNodePtr node);
 int getAtlantisNodeValueInt(int type, xmlNodePtr node);
 char *getAtlantisNodeValueString(int type, xmlNodePtr node);
-int  readXMLStringValue(int type, int isRequired, xmlNodePtr parent, char *valueName, char *returnValue);
-int  readXMLValueDouble(int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, double *returnValue);
-int  readXMLValueInteger(int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, int *returnValue);
+int readXMLStringValue(int type, int isRequired, xmlNodePtr parent, char *valueName, char *returnValue);
+int readXMLValueDouble(int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, double *returnValue);
+int readXMLValueInteger(int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, int *returnValue);
 
-FPTYPE  readXMLValue(int type, int localecotest, int isRequired, xmlNodePtr doc, int entry_type, char *valueName);
-void 	readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID);
+FPTYPE readXMLValue(int type, int localecotest, int isRequired, xmlNodePtr doc, int entry_type, char *valueName);
+void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID);
 int getSpeciesParamIndex(SpeciesParamStruct array[], int size, int paramID);
 double getSpeciesNodeValue(xmlNodePtr parent, int paramID, int guild, SpeciesParamStruct *paramStruct);
+
+/* Functions that are used to load information about fisheries */
+
+
 #endif /*ATXMLUTIL_H_*/

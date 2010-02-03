@@ -749,7 +749,7 @@ int getAtlantisNodeValueInt(int type, xmlNodePtr node) {
 
 
 
-/**************************************************************************//**
+/**
  *  Parameter reading
  *  This routine reads a parameter value of ecological models and
  *  modelling process according to its name, by searching from
@@ -759,7 +759,7 @@ int getAtlantisNodeValueInt(int type, xmlNodePtr node) {
  *      char  *valueName: parameter name.
  *  Output: returned value of the parameter, or 0.0 if it's not found.
  *
- *****************************************************************************/
+ */
 int  readXMLValueDouble(int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, FPTYPE *returnValue)
 {
    // char *valueStr;
@@ -792,7 +792,7 @@ int  readXMLValueDouble(int type, int localecotest, int isRequired, xmlNodePtr p
 }
 
 
-/**************************************************************************//**
+/**
  *  Parameter reading
  *  This routine reads a parameter value of ecological models and
  *  modelling process according to its name, by searching from
@@ -802,7 +802,7 @@ int  readXMLValueDouble(int type, int localecotest, int isRequired, xmlNodePtr p
  *      char  *valueName: parameter name.
  *  Output: returned value of the parameter, or 0.0 if it's not found.
  *
- *****************************************************************************/
+ */
 int  readXMLValueInteger(int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, int *returnValue)
 {
    // char *valueStr;
@@ -836,7 +836,7 @@ int  readXMLValueInteger(int type, int localecotest, int isRequired, xmlNodePtr 
 
 
 
-/**************************************************************************//**
+/**
  *  Parameter reading
  *  This routine reads a parameter value of ecological models and
  *  modelling process according to its name, by searching from
@@ -846,7 +846,7 @@ int  readXMLValueInteger(int type, int localecotest, int isRequired, xmlNodePtr 
  *      char  *valueName: parameter name.
  *  Output: returned value of the parameter, or 0.0 if it's not found.
  *
- *****************************************************************************/
+ */
 int  readXMLStringValue(int type, int isRequired, xmlNodePtr parent, char *valueName, char *returnValue)
 {
     char *value;
@@ -1693,4 +1693,6 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 			quit("readSpeciesParams: paramID %s is not found. Add to the switch statement in readSpeciesParamValues.\n", speciesParamStructArray[index].tag);
 	}
 }
+
+
 
