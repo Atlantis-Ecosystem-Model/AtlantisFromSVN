@@ -1,6 +1,6 @@
 /**
  * \ingroup atManageLib
- * \file athmindx.c
+ * \file atManageIndex.c
  * \brief Functions to calculate and write out performance measures.
  * \author Beth Fulton 16/5/2006
  *

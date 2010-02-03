@@ -1,8 +1,8 @@
 /**
-  \defgroup atManageLib
-  \file atManageLib.h
+  \defgroup atManageLib atManageLib
+  \brief  The library that handles the management decisions.
 
-  The file that defines the management functions that are used outside the library.
+
 
 	Bec Gorton
 	CSIRO Marine and Atmospheric Research 2009

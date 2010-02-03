@@ -1,6 +1,6 @@
 /**
+ *  \file atManage.h
  *  \ingroup atManageLib
- *	\file atmanage.h
  *   atmanage.h is a header file for management routines in south east ecological models
  *   Author: Beth Fulton
  *   CSIRO Marine Laboratories,  2004

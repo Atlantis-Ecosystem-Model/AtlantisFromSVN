@@ -1,7 +1,7 @@
 /**
  *
  * \ingroup atManageLib
- * \file	atmanageio.c
+ * \file	atManageIO.c
  * \brief C file for fisheries management summary output
  * \author	Beth Fulton 20/7/2006
  *

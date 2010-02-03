@@ -1,5 +1,5 @@
 /**
- \file atmanagesetup.c
+ \file atManageSetup.c
  \brief C file for running the setup of the management library.
  \ingroup atManageLib
  \author Beth Fulton 8/8/2004
@@ -278,39 +278,36 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	printf("Initialise fisheries\n");
 
+	/* Init arrays */
+	Allocate_Arrays_Pre_Load(bm);
+
 	/* Setup the management performance names */
 	Set_Manage_Index_Names(bm);
 
 	/* Open the management performance output file */
 	Open_Management_Index_File(bm);
 
-	if (!bm->flag_fisheries_on) {
-		/* If not using fishing don't bother with any of the parameters, set the ID match and leave */
-		printf("Skipping fisheries as not active\n");
-		bm->reg_season = (int *) i_alloc1d(bm->K_num_reg);
-		setSPid(bm);
-		/* Create basket quota management arrays */
-		nbasket = 1;
-		bm->phased_out = AllocInit2DArrayDouble(nfleets, bm->K_num_tot_sp, 1.0);
-		bm->sp_basket = AllocInit2DArrayInt(nbasket, bm->K_num_tot_sp, bm->K_num_tot_sp);
-		bm->BiTAC_sp = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, totalreg_id + 1, 6);
-		bm->BiTACamt = AllocInit4DArrayDouble(6, 2, nfleets, bm->K_num_tot_sp, 0.0);
-		bm->TACamt = AllocInit3DArrayDouble(2, nfleets, bm->K_num_tot_sp, 0.0);
-		bm->TAC_over = AllocInit3DArrayInt(nbasket, nfleets, bm->K_num_tot_sp, 0);
-		bm->TripCatch = AllocInit2DArrayDouble(nfleets, bm->K_num_tot_sp, 0.0);
-		bm->TotCumRecCatch = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
-		// bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_tot_sp, 0.0 );
-		bm->TotCumBiCatch = AllocInit2DArrayDouble(nfleets, bm->K_num_tot_sp, 0.0);
-		bm->inQuota = AllocInit2DArrayInt(bm->K_num_tot_sp, nfleets, 0);
-		bm->TotCumDiscards = AllocInit2DArrayDouble(nfleets, bm->K_num_tot_sp, 0.0);
-		return;
-	}
-
 	/* Initialise ID array */
 	setSPid(bm);
 
-	/* Init arrays */
-	Allocate_Arrays_Pre_Load(bm);
+	if (!bm->flag_fisheries_on) {
+		/* If not using fishing don't bother with any of the parameters, set the ID match and leave */
+		printf("Skipping fisheries as not active\n");
+		/* Create basket quota management arrays */
+		nbasket = 1;
+		bm->sp_basket = AllocInit2DArrayInt(nbasket, bm->K_num_tot_sp, bm->K_num_tot_sp);
+		bm->TAC_over = AllocInit3DArrayInt(nbasket, bm->K_num_fisheries, bm->K_num_tot_sp, 0);
+		//		bm->BiTAC_sp = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, totalreg_id + 1, 6);
+		//		bm->BiTACamt = AllocInit4DArrayDouble(6, 2, nfleets, bm->K_num_tot_sp, 0.0);
+		//		bm->TACamt = AllocInit3DArrayDouble(2, nfleets, bm->K_num_tot_sp, 0.0);
+		//		bm->TripCatch = AllocInit2DArrayDouble(nfleets, bm->K_num_tot_sp, 0.0);
+		//		bm->TotCumRecCatch = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
+		//		// bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_tot_sp, 0.0 );
+		//		bm->TotCumBiCatch = AllocInit2DArrayDouble(nfleets, bm->K_num_tot_sp, 0.0);
+		//		bm->inQuota = AllocInit2DArrayInt(bm->K_num_tot_sp, nfleets, 0);
+		//		bm->TotCumDiscards = AllocInit2DArrayDouble(nfleets, bm->K_num_tot_sp, 0.0);
+		return;
+	}
 
 	/* Build global vectors ******************************************************************
 	 Using sjwlib routines for FPTYPEs and ints but spell it out in standard c for Name case */
@@ -375,28 +372,27 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/* Determine if we will be visiting a council in US-like system*/
 	bm->Council_needed = Is_Council_Needed(bm, llogfp);
 
-
 	/* If size based selectivity curves used in fisheries impacting squid warn that
 	 stage based constant selectivity will be used for cephalopods and prawns */
 	if (bm->FISHERYprms[midwcCEP_id][selcurve_id] > 1) {
-		fprintf(llogfp, "initBiology: size-based selectivity curve set for midwcCEP fishery so stage based selectivity constants adopted for CEP\n");
-		warn("initBiology: size-based selectivity curve set for midwcCEP fishery so stage based selectivity constants adopted for CEP\n");
+		fprintf(llogfp, "Manage_Init: size-based selectivity curve set for midwcCEP fishery so stage based selectivity constants adopted for CEP\n");
+		warn("Manage_Init: size-based selectivity curve set for midwcCEP fishery so stage based selectivity constants adopted for CEP\n");
 	}
 	if (bm->FISHERYprms[jigCEP_id][selcurve_id] > 1) {
-		fprintf(llogfp, "initBiology: size-based selectivity curve set for jigCEP fishery so stage based selectivity constants adopted for CEP\n");
-		warn("initBiology: size-based selectivity curve set for jigCEP fishery so stage based selectivity constants adopted for CEP\n");
+		fprintf(llogfp, "Manage_Init: size-based selectivity curve set for jigCEP fishery so stage based selectivity constants adopted for CEP\n");
+		warn("Manage_Init: size-based selectivity curve set for jigCEP fishery so stage based selectivity constants adopted for CEP\n");
 	}
 	if (bm->FISHERYprms[dtrawlCEP_id][selcurve_id] > 1) {
-		fprintf(llogfp, "initBiology: size-based selectivity curve set for dtrawlCEP fishery so stage based selectivity constants adopted for CEP\n");
-		warn("initBiology: size-based selectivity curve set for dtrawlCEP fishery so stage based selectivity constants adopted for CEP\n");
+		fprintf(llogfp, "Manage_Init: size-based selectivity curve set for dtrawlCEP fishery so stage based selectivity constants adopted for CEP\n");
+		warn("Manage_Init: size-based selectivity curve set for dtrawlCEP fishery so stage based selectivity constants adopted for CEP\n");
 	}
 	if (bm->FISHERYprms[dtrawlFDB_id][selcurve_id] > 1) {
-		fprintf(llogfp, "initBiology: size-based selectivity curve set for dtrawlFDB fishery so stage based selectivity constants adopted for CEP\n");
-		warn("initBiology: size-based selectivity curve set for dtrawlFDB fishery so stage based selectivity constants adopted for CEP\n");
+		fprintf(llogfp, "Manage_Init: size-based selectivity curve set for dtrawlFDB fishery so stage based selectivity constants adopted for CEP\n");
+		warn("Manage_Init: size-based selectivity curve set for dtrawlFDB fishery so stage based selectivity constants adopted for CEP\n");
 	}
 	if (bm->FISHERYprms[ptrawlPWN_id][selcurve_id] > 1) {
-		fprintf(llogfp, "initBiology: size-based selectivity curve set for ptrawlPWN fishery so stage based selectivity constants adopted for PWN\n");
-		warn("initBiology: size-based selectivity curve set for ptrawlPWN fishery so stage based selectivity constants adopted for PWN\n");
+		fprintf(llogfp, "Manage_Init: size-based selectivity curve set for ptrawlPWN fishery so stage based selectivity constants adopted for PWN\n");
+		warn("Manage_Init: size-based selectivity curve set for ptrawlPWN fishery so stage based selectivity constants adopted for PWN\n");
 	}
 
 	/* initialised the effort scale array */
@@ -804,7 +800,6 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/* Determine distance from fishing sites to ports */
 	Distance_to_Port(bm);
 
-
 	/* Free memory for those parameter arrays no longer needed (as allocated
 	 to species/time/cohort specific entries of larger arrays */
 	printf("Free unneeded memory\n");
@@ -814,7 +809,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	return;
 }
 
-void Calculate_BiTAC(MSEBoxModel *bm, FILE *llogfp){
+void Calculate_BiTAC(MSEBoxModel *bm, FILE *llogfp) {
 	int bim, sp, nreg, nf, i, fishery_id;
 	int Kreg;
 	FPTYPE sumBiTAC;
@@ -865,35 +860,36 @@ void Calculate_BiTAC(MSEBoxModel *bm, FILE *llogfp){
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isImpacted == TRUE) {
 				if (bm->SP_FISHERYprms[sp][i][p_escape_id] > 1)
-						warn("initBiology: p_escape is > 1 (it's %e) for species or group with id number %d\n", bm->SP_FISHERYprms[sp][i][p_escape_id], bm->spNAME[sp]);
+					warn("Manage_Init: p_escape is > 1 (it's %e) for species or group with id number %d\n", bm->SP_FISHERYprms[sp][i][p_escape_id],
+							bm->spNAME[sp]);
 
-					if (FunctGroupArray[sp].isFished == TRUE) {
-						bm->TACamt[sp][i][now_id] = bm->SP_FISHERYprms[sp][i][TAC_id];
+				if (FunctGroupArray[sp].isFished == TRUE) {
+					bm->TACamt[sp][i][now_id] = bm->SP_FISHERYprms[sp][i][TAC_id];
 
-						if (bm->SP_FISHERYprms[sp][i][TAC_id] < no_quota) {
-							for (bim = 0; bim < 6; bim++)
-								bm->BiTACamt[bim][sp][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][sp][old_id] * bm->TACamt[sp][i][now_id];
-						} else {
-							for (bim = 0; bim < 6; bim++)
-								bm->BiTACamt[bim][sp][i][now_id] = no_quota;
-						}
+					if (bm->SP_FISHERYprms[sp][i][TAC_id] < no_quota) {
+						for (bim = 0; bim < 6; bim++)
+							bm->BiTACamt[bim][sp][i][now_id] = bm->BiTAC_sp[bim][totalreg_id][sp][old_id] * bm->TACamt[sp][i][now_id];
 					} else {
-						bm->SP_FISHERYprms[sp][i][TAC_id] = MAXDOUBLE;
-						bm->TACamt[sp][i][now_id] = no_quota;
+						for (bim = 0; bim < 6; bim++)
+							bm->BiTACamt[bim][sp][i][now_id] = no_quota;
 					}
+				} else {
+					bm->SP_FISHERYprms[sp][i][TAC_id] = MAXDOUBLE;
+					bm->TACamt[sp][i][now_id] = no_quota;
+				}
 
-					bm->SP_FISHERYprms[sp][i][catch_allowed] = bm->SP_FISHERYprms[sp][i][TAC_id];
+				bm->SP_FISHERYprms[sp][i][catch_allowed] = bm->SP_FISHERYprms[sp][i][TAC_id];
 
-					if (bm->SP_FISHERYprms[sp][i][TAC_id] < no_quota)
-						bm->SP_FISHERYprms[sp][i][flagquota_id] = 1;
+				if (bm->SP_FISHERYprms[sp][i][TAC_id] < no_quota)
+					bm->SP_FISHERYprms[sp][i][flagquota_id] = 1;
 
-					if (bm->FISHERYprms[i][flagmanage_id] < 2)
-						bm->SP_FISHERYprms[sp][i][catch_allowed] = no_quota;
+				if (bm->FISHERYprms[i][flagmanage_id] < 2)
+					bm->SP_FISHERYprms[sp][i][catch_allowed] = no_quota;
 
-					if (FunctGroupArray[sp].isFished == TRUE) {
-						if (bm->SP_FISHERYprms[sp][i][catch_allowed] > bm->SP_FISHERYprms[sp][i][trip_lim_id])
-							bm->SP_FISHERYprms[sp][i][catch_allowed] = bm->SP_FISHERYprms[sp][i][trip_lim_id];
-					}
+				if (FunctGroupArray[sp].isFished == TRUE) {
+					if (bm->SP_FISHERYprms[sp][i][catch_allowed] > bm->SP_FISHERYprms[sp][i][trip_lim_id])
+						bm->SP_FISHERYprms[sp][i][catch_allowed] = bm->SP_FISHERYprms[sp][i][trip_lim_id];
+				}
 			}
 		}
 
@@ -956,7 +952,7 @@ void Calculate_BiTAC(MSEBoxModel *bm, FILE *llogfp){
  *
  * @return 1 if we are going to be visiting councils, 0 otherwise.
  */
-int Is_Council_Needed(MSEBoxModel *bm, FILE *llogfp){
+int Is_Council_Needed(MSEBoxModel *bm, FILE *llogfp) {
 
 	int council_needed = 0;
 	int nf, flagspeffortmodel;
@@ -1100,21 +1096,34 @@ void setSPid(MSEBoxModel *bm)
 	return;
 }
 
-
 void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 
 	int nfleets = bm->K_num_fisheries;
 
-	bm->BiTAC_sp = AllocInit4DArrayDouble(2, bm->K_num_tot_sp, totalreg_id + 1, 6, 0.0);
-	FC_case = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
+	/* These are always allocated even if the management option is off */
+	bm->reg_season = (int *) i_alloc1d(bm->K_num_reg);
+	bm->phased_out = AllocInit2DArrayDouble(nfleets, bm->K_num_tot_sp, 1.0);
+	bm->BiTAC_sp = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, totalreg_id + 1, 6);
 	bm->BiTACamt = AllocInit4DArrayDouble(6, 2, nfleets, bm->K_num_tot_sp, 0.0);
 	bm->TACamt = AllocInit3DArrayDouble(2, nfleets, bm->K_num_tot_sp, 0.0);
-
 	bm->TripCatch = AllocInit2DArrayDouble(nfleets, bm->K_num_tot_sp, 0.0);
 	bm->TotCumRecCatch = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
+	// bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_tot_sp, 0.0 );
 	bm->TotCumBiCatch = AllocInit2DArrayDouble(nfleets, bm->K_num_tot_sp, 0.0);
+	bm->inQuota = AllocInit2DArrayInt(bm->K_num_tot_sp, nfleets, 0);
 	bm->TotCumDiscards = AllocInit2DArrayDouble(nfleets, bm->K_num_tot_sp, 0.0);
 
+	/* Performance indicators */
+	manageindxNAME = (char **) c_alloc2d(20, K_num_manage_indx);
+	manageindx = AllocInit2DArrayDouble(K_num_manage_indx, bm->K_num_fisheries, 0.0);
+
+	if (!bm->flag_fisheries_on) {
+		/* If not using fishing don't bother with any of the parameters, set the ID match and leave */
+		printf("Skipping fisheries as not active\n");
+
+		return;
+	}
+	FC_case = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 	/* Allocate and init memory for default MPAs and read-in MPA arrays */
 	bm->MPA = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 1.0);
 
@@ -1128,31 +1137,23 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 	flagdropeffort = AllocInit1DArrayInt(nfleets, 0);
 	FC_hdistrib = AllocInit2DArrayDouble(nfleets, bm->nbox, 0.0);
 
-	bm->inQuota = AllocInit2DArrayInt(bm->K_num_tot_sp, nfleets, 0);
 	oldFishEndDay = AllocInit1DArrayDouble(nfleets, 0.0);
 
 	p_fishi = AllocInit3DArrayDouble(nfleets, 2, bm->K_num_tot_sp, 0.0);
 	p_fish_origi = AllocInit4DArrayDouble(nfleets, 2, bm->K_num_tot_sp, bm->nbox, 0.0);
-	bm->phased_out = AllocInit2DArrayDouble(nfleets, bm->K_num_tot_sp, 1.0);
 
 	prev_mult = AllocInit1DArrayDouble(nfleets, 1.0);
 	scale_effort = AllocInit1DArrayDouble(nfleets, 0.0);
 	SEASONAL = AllocInit2DArrayDouble(2, nfleets, 0.0);
-	bm->reg_season = (int *) i_alloc1d(bm->K_num_reg);
 
-	mEff = AllocInit2DArrayDouble(4, bm->K_num_fisheries,0.0);
+	mEff = AllocInit2DArrayDouble(4, bm->K_num_fisheries, 0.0);
 	gear_conflict = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->K_num_fisheries, 0.0);
 
 	MPAendangeredlist = AllocInit3DArrayDouble(bm->K_num_fisheries, bm->nbox, 365, 1.0);
 	MPAoverfishedlist = AllocInit2DArrayDouble(bm->K_num_tot_sp, bm->nbox, 1.0);
 
-	/* Performance indicators */
-	manageindxNAME = (char **) c_alloc2d(20, K_num_manage_indx);
-	manageindx = AllocInit2DArrayDouble(K_num_manage_indx, bm->K_num_fisheries, 0.0);
+	origEffort_vdistrib = AllocInit2DArrayDouble(bm->wcnz, bm->K_num_fisheries, 0.0);
 
-	if (bm->flag_fisheries_on == TRUE) {
-		origEffort_vdistrib = AllocInit2DArrayDouble(bm->wcnz,bm->K_num_fisheries, 0.0);
-	}
 }
 
 void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
@@ -1165,7 +1166,6 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
  * \brief Free memory for those parameter arrays no longer needed (as allocated
  * to species/time/cohort specific entries of larger arrays in the main setup code)
  */
-
 
 /**
  *
@@ -1263,6 +1263,9 @@ void Manage_Free(MSEBoxModel *bm) {
 	Close_Management_Index_File(bm);
 
 	d_free2d(bm->TripCatch);
+	/** The management performance indicators */
+	c_free2d(manageindxNAME);
+	free2d(manageindx);
 
 	if (!bm->flag_fisheries_on) {
 		/* If not using fishing don't bother with any of these arrays */
@@ -1295,24 +1298,18 @@ void Manage_Free(MSEBoxModel *bm) {
 	free3d(MPAendangeredlist);
 	free2d(MPAoverfishedlist);
 
-
 	if (bm->flag_fisheries_on == TRUE) {
 		free3d(CAPchange);
 		free3d(EFFORTchange);
 	}
-	if(LeverQueue)
+	if (LeverQueue)
 		d_free3d(LeverQueue);
 
 	/** Free the fisheries time series memory */
 	Harvest_Free_Time_Series(bm->tsResid, bm->ntsResid);
 
-	/** The management performance indicators */
-	c_free2d(manageindxNAME);
-	free2d(manageindx);
-
 	return;
 }
-
 
 void Calculate_Flag_Impose(MSEBoxModel *bm) {
 

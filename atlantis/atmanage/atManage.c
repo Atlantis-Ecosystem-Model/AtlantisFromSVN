@@ -1,6 +1,6 @@
 /**
  * \ingroup atManageLib
- * \file atmanage.c
+ * \file atManage.c
  * \brief Main managament functions.
  * 	\author	Beth Fulton 8/8/2004
  *

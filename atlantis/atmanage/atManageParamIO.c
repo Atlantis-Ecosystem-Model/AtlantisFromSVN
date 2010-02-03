@@ -901,12 +901,12 @@ void readSpatialManagementXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 
 }
 
-/**************************************************************************//**
+/**
  *	This routine reads all parameters of the management models
  *
  *  Input:  char *filename: The name of the management xml input file.
  *
- *****************************************************************************/
+ */
 int Read_Manage_Paramaters(MSEBoxModel *bm, char *filename) {
 	xmlDocPtr inputDoc;
 	inputDoc = xmlReadFile(filename, NULL, 0);

@@ -1,6 +1,6 @@
 /**
- * \ingroup atmanageLib
- * \file		atmanagesetup.c
+ * \ingroup atManageLib
+ * \file		atManageMPATS.c
  * \author      Beth Fulton 8/8/2004
  * \brief 		Functions to handle the setup of MPA lists.
  * 				Based on work by Ouyang and Fulton for Port Phillip Bay
