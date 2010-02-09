@@ -474,8 +474,7 @@ int main(int argc, char *argv[]) {
 						Harvest_Update_Habitat_Overlap(&bm, bm.boxes[b].n);
 					}
 
-					Ecology_Box_Biology(&bm, &bm.boxes[b], bm.t, bm.dt, logfp);
-					quit("");
+					Ecology_Box_Biology(&bm, &bm.boxes[b], bm.dt, logfp);
 
 					/* Check fish abundance */
 					if(fishtest && bm.checkbox){
