@@ -22,7 +22,7 @@ void Ecology_Add_FStat_Tracer(MSEBoxModel *bm, int index, char *name, char *long
 void OutputMortEst(MSEBoxModel *bm, FILE *llogfp);
 void OutputMortPerPredEst(MSEBoxModel *bm, FILE *llogfp);
 
-void Ecology_Box_Biology(MSEBoxModel *bm, Box *bx, FPTYPE t, FPTYPE dt, FILE *llogfp);
+void Ecology_Box_Biology(MSEBoxModel *bm, Box *bx, FPTYPE dt, FILE *llogfp);
 void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp);
 void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp);
 

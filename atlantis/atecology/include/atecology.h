@@ -59,6 +59,10 @@
  *
  *				02-02-2010 Bec Gorton
  *				Removed the TotVert array - no longer needed.
+ *
+ *				03-02-2010 Bec Gorton
+ *				Changes to a number of function prototypes to reflect the passing around of local copies
+ *				of tracer and flux values rather than using a global value stored in atEcologyModule.
  */
 
 #include <sjwlib.h>
@@ -297,12 +301,12 @@ void  Irrig_and_Turb(MSEBoxModel *bm, FPTYPE *Irrig, FPTYPE *Turb);
 void  LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void  O2DepthProcess( MSEBoxModel *bm, Box *pBox );
 
-void  SedimentBox(MSEBoxModel *bm, FPTYPE dtsz, FPTYPE *localWCTracers, FPTYPE *localSEDTracers, FPTYPE *localEPITracers,
-		FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux, FILE *llogfp);
-void  WaterColumnBox(MSEBoxModel *bm, FPTYPE dtsz, FPTYPE *localWCTracers, FPTYPE *localSEDTracers, FPTYPE *localEPITracers,
-		FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux,  FILE *llogfp);
-void  EpibenthicBox(MSEBoxModel *bm, FPTYPE dtsz, FPTYPE *localWCTracers, FPTYPE *localSEDTracers, FPTYPE *localEPITracers,
-		FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux, FILE *llogfp);
+void  SedimentBox(MSEBoxModel *bm, FPTYPE dtsz, FPTYPE *localWCTracers, FPTYPE *localSEDTracers, FPTYPE *localEPITracers, FPTYPE *localDiagTracers, FPTYPE *localFishTracers,
+		FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux, FPTYPE *localDiagFlux, FPTYPE *localFishFlux,FILE *llogfp);
+void  WaterColumnBox(MSEBoxModel *bm, FPTYPE dtsz, FPTYPE *localWCTracers, FPTYPE *localSEDTracers, FPTYPE *localEPITracers, FPTYPE *localDiagTracers, FPTYPE *localFishTracers,
+		FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux, FPTYPE *localDiagFlux, FPTYPE *localFishFlux, FILE *llogfp);
+void  EpibenthicBox(MSEBoxModel *bm, FPTYPE dtsz, FPTYPE *localWCTracers, FPTYPE *localSEDTracers, FPTYPE *localEPITracers, FPTYPE *localDiagTracers, FPTYPE *localFishTracers,
+		FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux, FPTYPE *localDiagFlux, FPTYPE *localFishFlux, FILE *llogfp);
 
 //void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYPE Biom, FPTYPE divideValue, FPTYPE multValue);
 void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYPE SN, FPTYPE RN, FPTYPE NUMS, FPTYPE propSediment, FPTYPE propWater);

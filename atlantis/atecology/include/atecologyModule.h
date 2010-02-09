@@ -51,17 +51,6 @@
 
 typedef struct
 {
-//	FPTYPE *localSed;
-//    FPTYPE *localTracer;
-    FPTYPE *localDiag;
-    FPTYPE *localFish;
-//	FPTYPE *localEpi;
-//    FPTYPE *tracerFlux;
-//	FPTYPE *sedFlux;
-    FPTYPE *diagFlux;
-    FPTYPE *fishFlux;
-	//FPTYPE *epiFlux;
-
 	FPTYPE *FDGDL;
 	FPTYPE **deadGlobal;
 	FPTYPE *KO2LIM;

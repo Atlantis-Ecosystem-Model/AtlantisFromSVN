@@ -210,10 +210,8 @@
 
 static void UpdateMortEsts(MSEBoxModel *bm, double dtsz, FILE *llogfp);
 static void BioProcess(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp);
-static void AdapDiffMethod(MSEBoxModel *bm, int flagModel, FPTYPE tsz,
-		FPTYPE *localWCTracers, FPTYPE *localSEDTracers, FPTYPE *localEPITracers,
-		FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux,
-		FILE *llogfp);
+static void AdapDiffMethod(MSEBoxModel *bm, int flagModel, FPTYPE tsz, FPTYPE *localWCTracers, FPTYPE *localSEDTracers, FPTYPE *localEPITracers,
+		FPTYPE *localDiagTracers, FPTYPE *localFishTracers, FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux, FPTYPE *localDiagFlux, FPTYPE *localFishFlux,FILE *llogfp);
 
 /**
  *
@@ -227,7 +225,7 @@ static void AdapDiffMethod(MSEBoxModel *bm, int flagModel, FPTYPE tsz,
  *	@input	FPTYPE	**Yp  :  vector of pointers to tracers at time t+dt
  *
  */
-void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, FPTYPE t, FPTYPE dt, FILE *llogfp) {
+void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp) {
 	FPTYPE midpoint = pBox->inside.y;
 
 	if (verbose > 0)
@@ -304,16 +302,42 @@ static void BioProcess(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp) {
 	FPTYPE *localWCFlux;
 	FPTYPE *localSEDFlux;
 	FPTYPE *localEPIFlux;
+	FPTYPE *localDiagTracers;
+	FPTYPE *localDiagFlux;
+	FPTYPE *localFishTracers;
+	FPTYPE *localFishFlux;
 
 	/** Allocate storage for the local copies of the tracers and flux values */
-	localWCTracers = AllocInit1DArrayDouble(2*numwcvar+numepivar, 0.0);
-	localWCFlux = AllocInit1DArrayDouble(2*numwcvar+numepivar, 0.0);
+	//localWCTracers = (FPTYPE *)malloc(2* numwcvar + numepivar * sizeof(FPTYPE));
+	//localWCTracers = AllocInit1DArrayDouble(2* numwcvar + numepivar, 0.0);
+//	localWCFlux = AllocInit1DArrayDouble(2* numwcvar + numepivar, 0.0);
+//
+//	localSEDTracers = AllocInit1DArrayDouble(numwcvar, 0.0);
+//	localSEDFlux = AllocInit1DArrayDouble(numwcvar, 0.0);
+//
+//	localEPITracers = AllocInit1DArrayDouble(numwcvar, 0.0);
+//	localEPIFlux = AllocInit1DArrayDouble(numwcvar, 0.0);
+//
+//	localDiagTracers = AllocInit1DArrayDouble(numdiagvar, 0.0);
+//	localDiagFlux = AllocInit1DArrayDouble(numdiagvar, 0.0);
+//
+//	localFishTracers = AllocInit1DArrayDouble(numfstatvar, 0.0);
+//	localFishFlux = AllocInit1DArrayDouble(numfstatvar, 0.0);
 
-	localSEDTracers = AllocInit1DArrayDouble(numwcvar, 0.0);
-	localSEDFlux = AllocInit1DArrayDouble(numwcvar, 0.0);
+	localWCTracers = (FPTYPE *)malloc((2* numwcvar + numepivar) * sizeof(FPTYPE));
+	localWCFlux = (FPTYPE *)malloc((2* numwcvar + numepivar) * sizeof(FPTYPE));
 
-	localEPITracers = AllocInit1DArrayDouble(numwcvar, 0.0);
-	localEPIFlux = AllocInit1DArrayDouble(numwcvar, 0.0);
+	localSEDTracers = (FPTYPE *)malloc(numwcvar * sizeof(FPTYPE));
+	localSEDFlux = (FPTYPE *)malloc(numwcvar * sizeof(FPTYPE));
+
+	localEPITracers = (FPTYPE *)malloc(numwcvar * sizeof(FPTYPE));
+	localEPIFlux = (FPTYPE *)malloc(numwcvar * sizeof(FPTYPE));
+
+	localDiagTracers = (FPTYPE *)malloc(numdiagvar * sizeof(FPTYPE));
+	localDiagFlux = (FPTYPE *)malloc(numdiagvar * sizeof(FPTYPE));
+
+	localFishTracers = (FPTYPE *)malloc(numfstatvar * sizeof(FPTYPE));
+	localFishFlux = (FPTYPE *)malloc(numfstatvar * sizeof(FPTYPE));
 
 	//	int den, cohort;
 	bm->max_depth = bm->maxwcbotz;
@@ -402,7 +426,8 @@ static void BioProcess(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp) {
 			Susp_Sed = pBox->stress * pBox->area / bm->cell_vol;
 
 		/* Run Adaptive Difference Method */
-		AdapDiffMethod(bm, 1, dt, localWCTracers, localSEDTracers, localEPITracers, localWCFlux, localSEDFlux, localEPIFlux, llogfp);
+		AdapDiffMethod(bm, 1, dt, localWCTracers, localSEDTracers, localEPITracers, localDiagTracers, localFishTracers,
+				localWCFlux, localSEDFlux, localEPIFlux, localDiagFlux, localFishFlux, llogfp);
 
 		/* Spawning */
 		Vertebrate_Reproduction(bm, ij, maxdeep, totaldeep, numwclayer, localWCTracers, llogfp);
@@ -413,9 +438,9 @@ static void BioProcess(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp) {
 		for (k = 0; k < numwcvar; k++)
 			newwctr[bm->current_box][ij][k] = localWCTracers[k]; /* To WC */
 		for (k = 0; k < numdiagvar; k++)
-			pBox->diagnost[k] = bm->atEcologyModule->localDiag[k]; /* To diagnostics */
+			pBox->diagnost[k] = localDiagTracers[k]; /* To diagnostics */
 		for (k = 0; k < numfstatvar; k++)
-			pBox->fishstat[k] = bm->atEcologyModule->localFish[k]; /* To fisheries statistics */
+			pBox->fishstat[k] = localFishTracers[k]; /* To fisheries statistics */
 
 	}
 
@@ -455,15 +480,16 @@ static void BioProcess(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp) {
 			current_layer_sed = ij;
 
 			/* Run Adaptive Difference Method */
-			AdapDiffMethod(bm, 2, dt, localWCTracers, localSEDTracers, localEPITracers, localWCFlux, localSEDFlux, localEPIFlux, llogfp);
+			AdapDiffMethod(bm, 2, dt, localWCTracers, localSEDTracers, localEPITracers, localDiagTracers, localFishTracers,
+					localWCFlux, localSEDFlux, localEPIFlux, localDiagFlux, localFishFlux, llogfp);
 
 			/* Transfer all of the values back to the final locations */
 			for (k = 0; k < numwcvar; k++)
 				newsedtr[bm->current_box][ij - numwclayer][k] = localSEDTracers[k]; /* To WC */
 			for (k = 0; k < numdiagvar; k++)
-				pBox->diagnost[k] = bm->atEcologyModule->localDiag[k]; /* To diagnostics */
+				pBox->diagnost[k] = localDiagTracers[k]; /* To diagnostics */
 			for (k = 0; k < numfstatvar; k++)
-				pBox->fishstat[k] = bm->atEcologyModule->localFish[k]; /* To fisheries statistics */
+				pBox->fishstat[k] = localFishTracers[k]; /* To fisheries statistics */
 		}
 
 		/** Now process epibenthic layer and adjacent water and sediment layers. **/
@@ -544,7 +570,8 @@ static void BioProcess(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp) {
 		}
 
 		/* Run Adaptive Difference Method */
-		AdapDiffMethod(bm, 3, dt, localWCTracers, localSEDTracers, localEPITracers, localWCFlux, localSEDFlux, localEPIFlux, llogfp);
+		AdapDiffMethod(bm, 3, dt, localWCTracers, localSEDTracers, localEPITracers, localDiagTracers, localFishTracers,
+				localWCFlux, localSEDFlux, localEPIFlux, localDiagFlux, localFishFlux, llogfp);
 
 		/* Spawning */
 		Vertebrate_Reproduction(bm, 0, maxdeep, totaldeep, numwclayer, localWCTracers, llogfp);
@@ -562,9 +589,9 @@ static void BioProcess(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp) {
 		for (ij = 0; ij < numepivar; ij++) /* To epibenthic variables*/
 			pBox->epi[ij] = localEPITracers[ij];
 		for (k = 0; k < numdiagvar; k++)
-			pBox->diagnost[k] = bm->atEcologyModule->localDiag[k]; /* To diagnostics */
+			pBox->diagnost[k] = localDiagTracers[k]; /* To diagnostics */
 		for (k = 0; k < numfstatvar; k++)
-			pBox->fishstat[k] = bm->atEcologyModule->localFish[k]; /* To fisheries statistics */
+			pBox->fishstat[k] = localFishTracers[k]; /* To fisheries statistics */
 	}
 
 	/* Calculate bioirrigation and bioturbation enhancements */
@@ -585,6 +612,10 @@ static void BioProcess(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp) {
 	d_free1d(localWCFlux);
 	d_free1d(localSEDFlux);
 	d_free1d(localEPIFlux);
+	d_free1d(localDiagFlux);
+	d_free1d(localDiagTracers);
+	d_free1d(localFishFlux);
+	d_free1d(localFishTracers);
 
 	return;
 }
@@ -599,7 +630,8 @@ static void getMaxChange(MSEBoxModel *bm, FPTYPE *tracerArray, FPTYPE *fluxArray
 	int ij;
 
 	for (ij = 0; ij < numVariables; ij++) {
-		fprintf(llogfp, "tracerArray[ij] = %e, flux = %e\n",tracerArray[ij], fluxArray[ij]);
+		//fprintf(llogfp, "tracerArray[ij] = %e, flux = %e\n", tracerArray[ij], fluxArray[ij]);
+		//printf("tracerArray[ij] = %e, flux = %e\n", tracerArray[ij], fluxArray[ij]);
 
 		/* List fluxs and pools of every variable */
 		if (bm->ecotest == 5)
@@ -634,8 +666,8 @@ static void getMaxChange(MSEBoxModel *bm, FPTYPE *tracerArray, FPTYPE *fluxArray
  *
  *
  */
-static void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi, FPTYPE *dtsz, FPTYPE *time_left,
-		FPTYPE *localWCTracers, FPTYPE *localSEDTracers, FPTYPE *localEPITracers, FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux) {
+static void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi, FPTYPE *dtsz, FPTYPE *time_left, FPTYPE *localWCTracers,
+		FPTYPE *localSEDTracers, FPTYPE *localEPITracers, FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux) {
 	FPTYPE maxTracer_del, maxSed_del, maxEpi_del;
 	int tracer_ind_unstable_var, sed_ind_unstable_var, epi_ind_unstable_var;
 	FPTYPE fluxValue = 0.0, tracerValue = 0.0;
@@ -653,8 +685,7 @@ static void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, in
 
 	if (doWC == TRUE) {
 		/* Get the max change in the tracer variables */
-		getMaxChange(bm,localWCTracers, localWCFlux, bm->ntracer, 0, del, &maxTracer_del, &tracer_ind_unstable_var,
-				llogfp);
+		getMaxChange(bm, localWCTracers, localWCFlux, bm->ntracer, 0, del, &maxTracer_del, &tracer_ind_unstable_var, llogfp);
 		offset_int = 0;
 		if (maxTracer_del > max_del) {
 			max_del = maxTracer_del;
@@ -677,8 +708,7 @@ static void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, in
 
 	if (doEpi == TRUE) {
 		/* Get the max change in the epibenthic variables */
-		getMaxChange(bm, localEPITracers, localEPIFlux, bm->nepi, 2* bm ->ntracer, del, &maxEpi_del, &epi_ind_unstable_var,
-				llogfp);
+		getMaxChange(bm, localEPITracers, localEPIFlux, bm->nepi, 2* bm ->ntracer, del, &maxEpi_del, &epi_ind_unstable_var, llogfp);
 		offset_int = 2 * bm->ntracer;
 		if (maxEpi_del > max_del) {
 			max_del = maxEpi_del;
@@ -687,8 +717,9 @@ static void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, in
 			fluxValue = localEPIFlux[ind_unstable_var];
 		}
 	}
-
-	fprintf(llogfp, "tracerValue = %e, fluxValue = %e\n", tracerValue, fluxValue);
+//
+//	fprintf(llogfp, "tracerValue = %e, fluxValue = %e\n", tracerValue, fluxValue);
+//	printf("tracerValue = %e, fluxValue = %e\n", tracerValue, fluxValue);
 
 	/* Set a new time step size */
 	*dtsz = RelTol / max_del;
@@ -723,7 +754,7 @@ static void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, in
 		*dtsz = old_time_left;
 		*time_left = 0.0;
 	}
-	fprintf(llogfp, "*time_left = %e\n",*time_left);
+	fprintf(llogfp, "*time_left = %e\n", *time_left);
 }
 /**
  * \brief Dynamic integeration - use one-step method to integrate all dynamic
@@ -881,28 +912,28 @@ static void setEpiArray(MSEBoxModel *bm, FPTYPE *localTracers, FPTYPE *localFlux
 	}
 }
 /**
- *	\brief Set the bm->atEcologyModule->localDiag and bm->atEcologyModule->diagFlux values.
+ *	\brief Set the localDiagTracers and localDiagFlux values.
  *
  */
-static void setDiagArray(MSEBoxModel *bm) {
+static void setDiagArray(MSEBoxModel *bm, FPTYPE *localTracers, FPTYPE *localFlux) {
 	int i;
 	for (i = 0; i < bm->ndiag; i++) {
 		if ((DiagFluxflag[i] == 1) || (bm->flagday && (!DiagFluxflag[i]) && (bm->current_layer > (bm->boxes[bm->current_box].nz - 2))))
-			bm->atEcologyModule->localDiag[i] = 0.0;
+			localTracers[i] = 0.0;
 		else
-			bm->atEcologyModule->localDiag[i] = bm->boxes[bm->current_box].diagnost[i];
-		bm->atEcologyModule->diagFlux[i] = 0;
+			localTracers[i] = bm->boxes[bm->current_box].diagnost[i];
+		localFlux[i] = 0;
 	}
 }
 /**
- *	\brief Set the bm->atEcologyModule->localFish and bm->atEcologyModule->fishFlux values.
+ *	\brief Set the localFishTracers and localFishFlux values.
  *
  */
-static void setFishStatArray(MSEBoxModel *bm) {
+static void setFishStatArray(MSEBoxModel *bm, FPTYPE *localTracers, FPTYPE *localFlux) {
 	int i;
 	for (i = 0; i < bm->nfstat; i++) {
-		bm->atEcologyModule->localFish[i] = bm->boxes[bm->current_box].fishstat[i];
-		bm->atEcologyModule->fishFlux[i] = 0;
+		localTracers[i] = bm->boxes[bm->current_box].fishstat[i];
+		localFlux[i] = 0;
 	}
 }
 /**
@@ -917,8 +948,8 @@ static void checkTracerValues(MSEBoxModel *bm, FPTYPE *localTracer, FILE *llogfp
 	int i;
 	for (i = 0; i < bm->ntracer; i++)
 		if (!(_finite(localTracer[i])) || !(_finite(bm->boxes[bm->current_box].tr[bm->current_layer][i])))
-			fprintf(llogfp, "day %e, box %d-%d %s (%d) starts:%.10f (%.16f)\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i], i,
-					localTracer[i], bm->boxes[bm->current_box].tr[bm->current_layer][i]);
+			fprintf(llogfp, "day %e, box %d-%d %s (%d) starts:%.10f (%.16f)\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i], i, localTracer[i],
+					bm->boxes[bm->current_box].tr[bm->current_layer][i]);
 }
 /**
  *	\brief Check the tracer values in bm->atEcologyModule->localSed and
@@ -928,13 +959,13 @@ static void checkTracerValues(MSEBoxModel *bm, FPTYPE *localTracer, FILE *llogfp
  *	message is written to the log file.
  *
  */
-static void checkSedimentValues(MSEBoxModel *bm, FPTYPE *localTracer, FILE *llogfp){
+static void checkSedimentValues(MSEBoxModel *bm, FPTYPE *localTracer, FILE *llogfp) {
 	int i;
 
 	for (i = 0; i < bm->ntracer; i++)
 		if (!(_finite(localTracer[i])) || !(_finite(bm->boxes[bm->current_box].sm.tr[bm->current_layer][i])))
-			fprintf(llogfp, "day %e, box %d-%d %s (%d) starts:%.10f (%.16f)\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i], i,
-					localTracer[i], bm->boxes[bm->current_box].sm.tr[bm->current_layer][i]);
+			fprintf(llogfp, "day %e, box %d-%d %s (%d) starts:%.10f (%.16f)\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i], i, localTracer[i],
+					bm->boxes[bm->current_box].sm.tr[bm->current_layer][i]);
 }
 /**
  *	\brief Check the tracer values in bm->atEcologyModule->localEpi and
@@ -949,8 +980,8 @@ static void checkEpiValues(MSEBoxModel *bm, FPTYPE *localTracer, FILE *llogfp) {
 
 	for (i = 0; i < bm->nepi; i++)
 		if (!(_finite(localTracer[i])) || !(_finite(bm->boxes[bm->current_box].epi[i])))
-			fprintf(llogfp, "day %e, box %d-%d %s (%d) starts:%.10f (%.16f)\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i], i,
-					localTracer[i], bm->boxes[bm->current_box].epi[i]);
+			fprintf(llogfp, "day %e, box %d-%d %s (%d) starts:%.10f (%.16f)\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i], i, localTracer[i],
+					bm->boxes[bm->current_box].epi[i]);
 }
 /**
  *	\brief Diagnostic integration. Use one-step method to integrate all diagnostic variables
@@ -997,10 +1028,9 @@ static void IntegrateDynamicVariables(MSEBoxModel *bm, FPTYPE *tracerArray, FPTY
  *		totaldeep: Maximum number of water column layers in this box
  *
  */
-static void AdapDiffMethod(MSEBoxModel *bm, int flagModel, FPTYPE tsz,
-		FPTYPE *localWCTracers, FPTYPE *localSEDTracers, FPTYPE *localEPITracers,
-		FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux,
-		FILE *llogfp) {
+static void AdapDiffMethod(MSEBoxModel *bm, int flagModel, FPTYPE tsz, FPTYPE *localWCTracers, FPTYPE *localSEDTracers, FPTYPE *localEPITracers,
+		FPTYPE *localDiagTracers, FPTYPE *localFishTracers, FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux, FPTYPE *localDiagFlux,
+		FPTYPE *localFishFlux, FILE *llogfp) {
 	FPTYPE dtsz = 0, time_left = 0, old_time_left = 0;
 	FPTYPE dzz = 0, numsec = 86400.0;
 	int i;
@@ -1020,7 +1050,7 @@ static void AdapDiffMethod(MSEBoxModel *bm, int flagModel, FPTYPE tsz,
 	 * bm->boxes.tr arrays. In effect these are the values that were calculated at the
 	 * end of the previous time step.
 	 */
-	setTracerArray(bm, localWCTracers,localWCFlux);
+	setTracerArray(bm, localWCTracers, localWCFlux);
 
 	if (flagModel > 1) {
 		setSedimentArray(bm, localSEDTracers, localSEDFlux);
@@ -1035,8 +1065,8 @@ static void AdapDiffMethod(MSEBoxModel *bm, int flagModel, FPTYPE tsz,
 		}
 	}
 
-	setDiagArray(bm);
-	setFishStatArray(bm);
+	setDiagArray(bm, localDiagTracers, localDiagFlux);
+	setFishStatArray(bm, localFishTracers, localFishFlux);
 
 	it_count = 0;
 
@@ -1045,7 +1075,7 @@ static void AdapDiffMethod(MSEBoxModel *bm, int flagModel, FPTYPE tsz,
 		it_count = it_count + 1;
 
 		/* Check the tracer values */
-		checkTracerValues(bm,localWCTracers, llogfp);
+		checkTracerValues(bm, localWCTracers, llogfp);
 		if (flagModel > 1)
 			checkSedimentValues(bm, localSEDTracers, llogfp);
 
@@ -1057,19 +1087,25 @@ static void AdapDiffMethod(MSEBoxModel *bm, int flagModel, FPTYPE tsz,
 		switch (flagModel) {
 		case 1:
 
-			WaterColumnBox(bm, dtsz, localWCTracers, localSEDTracers, localEPITracers, localWCFlux, localSEDFlux, localEPIFlux, llogfp);
-			getTimeChange(bm, llogfp, TRUE, FALSE, FALSE, &dtsz, &time_left, localWCTracers, localSEDTracers, localEPITracers, localWCFlux, localSEDFlux, localEPIFlux);
+			WaterColumnBox(bm, dtsz, localWCTracers, localSEDTracers, localEPITracers, localDiagTracers, localFishTracers,
+					localWCFlux, localSEDFlux, localEPIFlux, localDiagFlux, localFishFlux, llogfp);
+			getTimeChange(bm, llogfp, TRUE, FALSE, FALSE, &dtsz, &time_left, localWCTracers, localSEDTracers, localEPITracers, localWCFlux, localSEDFlux,
+					localEPIFlux);
 			break;
 		case 2:
-			SedimentBox(bm, dtsz, localWCTracers, localSEDTracers, localEPITracers, localWCFlux, localSEDFlux, localEPIFlux, llogfp);
-			getTimeChange(bm, llogfp, TRUE, TRUE, FALSE, &dtsz, &time_left, localWCTracers, localSEDTracers, localEPITracers, localWCFlux, localSEDFlux, localEPIFlux);
+			SedimentBox(bm, dtsz, localWCTracers, localSEDTracers, localEPITracers, localDiagTracers, localFishTracers,
+					localWCFlux, localSEDFlux, localEPIFlux, localDiagFlux, localFishFlux, llogfp);
+			getTimeChange(bm, llogfp, TRUE, TRUE, FALSE, &dtsz, &time_left, localWCTracers, localSEDTracers, localEPITracers, localWCFlux, localSEDFlux,
+					localEPIFlux);
 			break;
 		case 3:
-			EpibenthicBox(bm, dtsz, localWCTracers, localSEDTracers, localEPITracers, localWCFlux, localSEDFlux, localEPIFlux, llogfp);
-			for(i = 0; i < bm->nepi; i++){
+			EpibenthicBox(bm, dtsz, localWCTracers, localSEDTracers, localEPITracers, localDiagTracers, localFishTracers,
+					localWCFlux, localSEDFlux, localEPIFlux, localDiagFlux, localFishFlux, llogfp);
+			for (i = 0; i < bm->nepi; i++) {
 				fprintf(llogfp, "localEPITracers[i] = %e, localEPIFlux[i] = %e\n", localEPITracers[i], localEPIFlux[i]);
 			}
-			getTimeChange(bm, llogfp, TRUE, TRUE, TRUE, &dtsz, &time_left, localWCTracers, localSEDTracers, localEPITracers, localWCFlux, localSEDFlux, localEPIFlux);
+			getTimeChange(bm, llogfp, TRUE, TRUE, TRUE, &dtsz, &time_left, localWCTracers, localSEDTracers, localEPITracers, localWCFlux, localSEDFlux,
+					localEPIFlux);
 			break;
 		default:
 			quit("FlagModel %d not recognised in AdapDiffMethod\n", flagModel);
@@ -1098,8 +1134,8 @@ static void AdapDiffMethod(MSEBoxModel *bm, int flagModel, FPTYPE tsz,
 		}
 
 		/** Diagnostic integration **/
-		IntegrateDynamicVariables(bm, bm->atEcologyModule->localDiag, bm->atEcologyModule->diagFlux, numdiagvar, 0, tsz, dtsz);
-		IntegrateDynamicVariables(bm, bm->atEcologyModule->localFish, bm->atEcologyModule->fishFlux, numfstatvar, numdiagvar, tsz, dtsz);
+		IntegrateDynamicVariables(bm, localDiagTracers, localDiagFlux, numdiagvar, 0, tsz, dtsz);
+		IntegrateDynamicVariables(bm, localFishTracers, localFishFlux, numfstatvar, numdiagvar, tsz, dtsz);
 
 		/* setup dtsz for next iteration */
 		if (time_left > 100.0)
@@ -1111,16 +1147,16 @@ static void AdapDiffMethod(MSEBoxModel *bm, int flagModel, FPTYPE tsz,
 		}
 		/* Reset the fishFlux and diagFlux tracer values to zero */
 		for (i = 0; i < numdiagvar; i++)
-			bm->atEcologyModule->diagFlux[i] = 0.0;
+			localDiagFlux[i] = 0.0;
 		for (i = 0; i < numfstatvar; i++)
-			bm->atEcologyModule->fishFlux[i] = 0.0;
+			localFishFlux[i] = 0.0;
 
 		/* Reset the fishFlux and diagFlux tracer values to zero */
 		for (i = 0; i < bm->ndiag; i++) {
-			bm->atEcologyModule->diagFlux[i] = 0.0;
+			localDiagFlux[i] = 0.0;
 		}
 		for (i = 0; i < numfstatvar; i++)
-			bm->atEcologyModule->fishFlux[i] = 0.0;
+			localFishFlux[i] = 0.0;
 
 	} /* End of while loop */
 

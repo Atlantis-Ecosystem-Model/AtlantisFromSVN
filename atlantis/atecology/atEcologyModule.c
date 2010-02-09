@@ -51,11 +51,11 @@ void allocateEcologyStruct(MSEBoxModel *bm){
 //	bm->atEcologyModule->localEpi = (double *)d_alloc1d(numwcvar);
 //	bm->atEcologyModule->epiFlux = (double *)d_alloc1d(numwcvar);
 
-	bm->atEcologyModule->localDiag = AllocInit1DArrayDouble(numdiagvar, 0.0);
-	bm->atEcologyModule->diagFlux = (double *)d_alloc1d(numdiagvar);
-
-	bm->atEcologyModule->localFish = (double *)d_alloc1d(numfstatvar);
-	bm->atEcologyModule->fishFlux = (double *)d_alloc1d(numfstatvar);
+//	localDiagTracers = AllocInit1DArrayDouble(numdiagvar, 0.0);
+//	localDiagFlux = (double *)d_alloc1d(numdiagvar);
+//
+//	localFishTracers = (double *)d_alloc1d(numfstatvar);
+//	localFishFlux = (double *)d_alloc1d(numfstatvar);
 
 	bm->atEcologyModule->deadGlobal = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
 	bm->atEcologyModule->preyamt = AllocInit3DArrayDouble(2, bm->nbox, bm->K_num_tot_sp, 0.0);
@@ -99,16 +99,6 @@ void freeEcologyStruct(MSEBoxModel *bm){
 	if(verbose > 1)
 		printf("freeing Ecology struct\n");
 
-//	d_free1d(bm->atEcologyModule->localTracer);
-//	d_free1d(bm->atEcologyModule->tracerFlux);
-//	d_free1d(bm->atEcologyModule->localSed);
-//	d_free1d(bm->atEcologyModule->sedFlux);
-//	d_free1d(bm->atEcologyModule->localEpi);
-//	d_free1d(bm->atEcologyModule->epiFlux);
-	d_free1d(bm->atEcologyModule->localDiag);
-	d_free1d(bm->atEcologyModule->diagFlux);
-	d_free1d(bm->atEcologyModule->localFish);
-	d_free1d(bm->atEcologyModule->fishFlux);
 
 	d_free2d(bm->atEcologyModule->deadGlobal);
 	free3d(bm->atEcologyModule->preyamt);
