@@ -386,8 +386,8 @@ int main(int argc, char *argv[]) {
 			/* Output any natural mortality estimates before used and
 			   reset in assessment cycle of Annual_Fisheries_Mgmt()
 			 */
-			OutputMortEst(&bm, logfp);
-			OutputMortPerPredEst(&bm, logfp);
+			Ecology_Output_Mort_Estimates(&bm, logfp);
+			Ecology_Output_Mort_Per_Pred_Estimates(&bm, logfp);
 
 			if(bm.flag_fisheries_on){
                 printf("Call annual fisheries, management and economics related things (if appropriate)\n");
