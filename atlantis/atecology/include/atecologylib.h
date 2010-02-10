@@ -19,8 +19,8 @@ void Ecology_Add_FStat_Tracer(MSEBoxModel *bm, int index, char *name, char *long
 
 /* IO Functions */
 
-void OutputMortEst(MSEBoxModel *bm, FILE *llogfp);
-void OutputMortPerPredEst(MSEBoxModel *bm, FILE *llogfp);
+void Ecology_Output_Mort_Estimates(MSEBoxModel *bm, FILE *llogfp);
+void Ecology_Output_Mort_Per_Pred_Estimates(MSEBoxModel *bm, FILE *llogfp);
 
 void Ecology_Box_Biology(MSEBoxModel *bm, Box *bx, FPTYPE dt, FILE *llogfp);
 void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp);

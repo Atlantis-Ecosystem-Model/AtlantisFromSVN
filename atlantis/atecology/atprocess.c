@@ -258,7 +258,7 @@ void getPreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuildID, int cohort
 			prey_active = 1;
 
 		/* Get the prey availability for the pre calculated array */
-		prey_avail = bm->atEcologyModule->spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat];
+		prey_avail = spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat];
 
 		/* determine biomass available */
 		prey_eat = spPREYinfo[preyGuildID][habitat] * prey_avail * prey_active;
@@ -1172,8 +1172,6 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *ll
 			biomass_existing_juv = 0;
 			maturebiomass = 1;
 			newjuvbiomass = 1;
-
-
 
 			/* Determine if time to spawn or age */
 			for(cohort=0; cohort < FunctGroupArray[sp].numCohorts; cohort++){

@@ -59,7 +59,7 @@ Local Modelling variables
 
 int **recover_help = 0, **starve_vert = 0,
 	***MigrateAway = 0, ***MigrateBack = 0, **nSTOCK = 0, **initDATES = 0,
-	*COVERid = 0, *MIGRATEid = 0, *shiftVERTON = 0, *Spawn_Now = 0,
+	*COVERid = 0, *shiftVERTON = 0, *Spawn_Now = 0,
 	*Age_Now = 0, *StartDay = 0, *StartDayOld = 0, *EndDay = 0, *EndDayOld = 0, *Wrap = 0, *WrapOld = 0,
 	*readytospawn = 0, *RecruitPeriod = 0, *RecruitPeriodOld = 0;
 
@@ -138,3 +138,5 @@ int SedBactIndex;
 int LabDetIndex;
 int RefDetIndex;
 int CarrionIndex;
+
+FPTYPE ****spPreyAvail;	/** Information about prey availbility for predators. Calculated once at the start of the model and then used in Eat() */

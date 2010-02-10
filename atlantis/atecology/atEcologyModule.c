@@ -58,10 +58,9 @@ void allocateEcologyStruct(MSEBoxModel *bm){
 //	localFishFlux = (double *)d_alloc1d(numfstatvar);
 
 	bm->atEcologyModule->deadGlobal = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
-	bm->atEcologyModule->preyamt = AllocInit3DArrayDouble(2, bm->nbox, bm->K_num_tot_sp, 0.0);
 
 	bm->atEcologyModule->DIET_check = AllocInit3DArrayInt(3, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
-	bm->atEcologyModule->spPreyAvail = AllocInit4DArrayDouble(3, bm->K_num_tot_sp, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+
 
 	/* Set-up debugging arrays */
 	totout = bm->K_num_tot_sp + 2; // Extra entries for remineralisation and final flux
@@ -101,9 +100,8 @@ void freeEcologyStruct(MSEBoxModel *bm){
 
 
 	d_free2d(bm->atEcologyModule->deadGlobal);
-	free3d(bm->atEcologyModule->preyamt);
 	i_free3d(bm->atEcologyModule->DIET_check);
-	free4d(bm->atEcologyModule->spPreyAvail);
+
 
 	/* Free debugging arrays */
 	printf("Freeing calibration arrays\n");

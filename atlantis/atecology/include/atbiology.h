@@ -115,16 +115,11 @@ Model  Parameters
 */
 FPTYPE
 	Fben_den, FDL_wc,
-	MB_wc, mL_DF_T15, KN_BB,
-	FDL_benth,
-	mS_MA_T15, mS_SG_T15,
+	MB_wc,	FDL_benth, FDL_fish, FDL_top,
 	p_linePIN, p_netPIN, p_trawlPIN, p_mtrawlPIN, p_lineWHT, p_BBfish, p_BBben, p_PBwc, p_PBben,
 	recover_span, recover_trigger, recover_subseq, lognorm_mu, KLP_tuna, p_lineWHS,
-	lognorm_sigma, roc_wgt, ref_chl, Kthresh1, Kthresh2, KHTD, KHTI, KLP_otherfish, KLP_whale,
-	KLP_fish, KLP_shark, KLP_bird, KLP_mammal, KLP_baleen, KLP_deepfish, KUP_mesopelag,
-	KUP_fish, KUP_shark, KUP_bird, KUP_mammal, KUP_baleen, KUP_deepfish, KUP_whale, KUP_otherfish,
-	mStarve, Kthreshm, mL_CEP_T15, mQ_CEP_T15, FDL_top, FDL_fish, mL_jCEP_T15, mQ_jCEP_T15,
-	KDEP_Pelfish, KDEP_Demfish, 	r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15,
+	lognorm_sigma, roc_wgt, ref_chl, Kthresh1, Kthresh2, KHTD, KHTI,
+	mStarve, Kthreshm, r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15,
 	FFDDR, FDR_DL, FDON_D, FDR_DC,
 	KST_fish, KST_shark, KST_bird, KST_mammal,
 	Ktmp_fish, Ktmp_shark, Ktmp_bird, Ktmp_mammal,
@@ -135,18 +130,12 @@ FPTYPE
 	Q10, RelTol, rec_sigma, rec_m, Flux_tol, k_migslow,
 	XPB_DL, XPB_DR, XBB_DL, XBB_DR,
 	k_PB, k_BB,
-	FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad, BBdamp, BBthresh, KLP_BMS, KUP_BMS,
-	adjust_feed_CEP, KLP_CEP, KUP_CEP, KLP_ZG, KUP_ZG, KL_CEP, KU_CEP, E_CEP,
-	Bmaxdepth, Bmindepth, k_roc_food,
-	q_FC_CEP, q_FC_BMD, q_FC_BFD, k_refDL, k_refDR, k_refsDL,
-	hO_BFF, hO_BFF, KO2_BFF, KO2LIM_BFF,
-	BFF_CLEAR, KL_BFF, KU_BFF, E_BFF, EDL_BFF,
-	mL_BFF_T15, mL_PWN_T15, mQ_BFF_T15, mQ_PWN_T15, KL_PWN, KU_PWN, E_PWN, mL_jPWN_T15,  mQ_jPWN_T15, mQ_BG_T15;
+	FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad, Bmaxdepth, Bmindepth, k_roc_food,
+	k_refDL, k_refDR, k_refsDL;
 
 
 /* Parameters after Q10 adjustments */
-FPTYPE  KI_PL, KI_PS, KI_MA, KI_SG, KI_DF,
-	 r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D,r_DL,
+FPTYPE  r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D,r_DL,
 	mL_MB;
 
 

@@ -232,6 +232,10 @@
 				Also removed the code that set the preyID array values as this is no longer used.
 				Update the mortality calculation code.
 
+				10-02-2010 Bec Gorton
+				Change the preyamt array to be local to the Total_Verts_And_Migration function instead
+				of in the atEcologyModule.
+
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -2248,6 +2252,7 @@ void freeEcology(MSEBoxModel *bm)
 
 	d_free1d(Box_degradedi);
 	d_free2d(bm->InvadeArray);
+	free4d(spPreyAvail);
 
 	freeEcologyStruct(bm);
 	return;
@@ -2282,6 +2287,8 @@ void AllocateArrays(MSEBoxModel *bm)
 	pSTOCK = AllocInit3DArrayDouble(2, bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 1.0);
 	KDENR = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 0.0);
 	recSTOCK  = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 1.0);
+
+	spPreyAvail = AllocInit4DArrayDouble(3, bm->K_num_tot_sp, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
 }
 
 /**
@@ -3026,7 +3033,7 @@ void setupPreyAvail(MSEBoxModel *bm, FILE *llogfp)
 							prey_avail = bm->pSPageeat[predatorGuildID][cohort][preyGuildID];
 					}
 
-					bm->atEcologyModule->spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat] = prey_avail;
+					spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat] = prey_avail;
 
 
 					/* If the group eats detritus then set the isDetritusEater flag to true */

@@ -590,7 +590,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, FPTYPE dt, int call_type
 			printBiomassValue(bm, call_type, llogfp, bm->K_num_tot_sp);
 
 			if (!bm->flagannual_Mest) {
-				OutputMortPerPredEst(bm, llogfp);
+				Ecology_Output_Mort_Per_Pred_Estimates(bm, llogfp);
 			}
 		}
 
@@ -1019,7 +1019,7 @@ static void writeSSB(FILE *fid, MSEBoxModel *bm) {
  *	\brief This routine calls routines to output simple mortality arrays
  *
  */
-void OutputMortEst(MSEBoxModel *bm, FILE *llogfp) {
+void Ecology_Output_Mort_Estimates(MSEBoxModel *bm, FILE *llogfp) {
 
 	writeMort(mortfp, bm);
 	return;
@@ -1030,7 +1030,7 @@ void OutputMortEst(MSEBoxModel *bm, FILE *llogfp) {
  *	\brief This routine calls routines to output mortality per predator arrays
  *
  */
-void OutputMortPerPredEst(MSEBoxModel *bm, FILE *llogfp) {
+void Ecology_Output_Mort_Per_Pred_Estimates(MSEBoxModel *bm, FILE *llogfp) {
 
 	writeMortPerPred(mortppfp, bm);
 

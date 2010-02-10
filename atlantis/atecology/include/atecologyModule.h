@@ -65,9 +65,6 @@ typedef struct
 
 	int ***DIET_check;
 
-	FPTYPE ***preyamt;
-	FPTYPE ****spPreyAvail;
-
 	FPTYPE	***DebugInfo;	/**< Array to store debug variable term values */
 	FPTYPE  ***DebugFluxInfo; /**< Array to store debug flux values */
 
@@ -94,8 +91,6 @@ typedef struct
 
 	double ***linkageWCDetritusFlux;
 	double ***linkageSEDDetritusFlux;
-
-
 
 } atEcologyStructure;
 

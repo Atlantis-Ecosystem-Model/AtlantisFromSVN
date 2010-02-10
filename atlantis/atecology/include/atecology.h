@@ -84,7 +84,7 @@ Modelling variables for control of processes within the model
 
 extern int  **recover_help, **starve_vert,
 	***MigrateAway, ***MigrateBack, **nSTOCK, **initDATES,
-	*COVERid, *MIGRATEid, *shiftVERTON, *Spawn_Now,
+	*COVERid, *shiftVERTON, *Spawn_Now,
 	*Age_Now, *StartDay, *StartDayOld, *EndDay, *EndDayOld, *Wrap, *WrapOld,
 	*readytospawn, *RecruitPeriod, *RecruitPeriodOld;
 
@@ -95,7 +95,7 @@ extern FPTYPE	*****boxVERTpopratio, ****distribVERT_VERTICAL, ****readinpopratio
 	***initVERTinfo, ***prop_mig, ***num_recruits, ***num_recruits_old, ***KMIGa_i,
 	***BEDchange, ***Vchange, ***pSTOCK, **sumSTOCK, **Tchange, **roc, **spSTOCKprop,
 	*sizeMinMax, **stock_prop, **recSTOCK,
-	**leftden, **totden, **preyamt, **boxden, **recruit_vdistrib, **tempdistrib,
+	**leftden, **totden, **boxden, **recruit_vdistrib, **tempdistrib,
 	**totrecruit, **VERTembryo, **VERTembryoOld, **KDENR, **VERTabund_check, **Schange, **tot_yoy,
 	**MIGrecruit, **totprop_mig, *adults_spawning, *tot_SSB,
 	*recover_help_set, *BED_scale, *totroc, *totboxden, *ratioA, *IndSpawn,
@@ -167,67 +167,28 @@ Model  Parameters
 extern FPTYPE *FDM;
 extern int Tchange_max_num, Schange_max_num, BEDchange_max_num, Vchange_max_num;
 
-extern FPTYPE
-	MB_wc, KN_BB,
-	Fben_den,
-	/*KIRR_BD, KIRR_BC, KIRR_BO, KTUR_BC, KTUR_BD, KTUR_BMS, KTUR_BG, KTUR_BMD, KTUR_BML,*/
-	mS_MA_T15, mS_SG_T15,
-	p_DLBMS, E_BFD, EDL_BFD,
-	mFC_max_CEP, mFC_max_BFS, mFC_max_BG, mFC_max_BMS,
-	mFC_a_CEP, mFC_a_BFS, mFC_a_BG, mFC_a_BMS, q_BFS, KLP_BMS, KUP_BMS,
-	adjust_feed_CEP, KLP_CEP, KUP_CEP,
-	FDGDR_ZL,
-	FDL_benth, KLP_ZG, KUP_ZG,
-	EDL_ZG, KL_CEP, KU_CEP,
-	p_PBwc, p_BBben, p_PBben, p_BBfish,
-	lognorm_mu, lognorm_sigma, roc_wgt, ref_chl,
-	recover_span, recover_trigger, recover_subseq,
-	Kthresh1, Kthresh2, KHTD, KHTI, mStarve, Kthreshm,
-	KDEP_Pelfish, KDEP_Demfish, 	r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15,
-	FFDDR, FDR_DL, FDON_D, FDR_DC, EDR_BC,
-	R_0_T15, R_D_T15, X_RS, Q10, RelTol, Dmax, Enviro_turb, Flux_tol,
-	k_w, k_PN, k_DON, k_DL, k_IS, k_SED, K_TUR_DEP, K_addepth, K_conc, K_nit_T15, k_wetdry,
-	KI_avail, KIOP_min, KIOP_shift, X_ON, X_CN, X_CHLN, X_SiN, X_FeN,
-	K_IRR, K_MAX_IRR, K_MAX_TUR, K_MIN_IRR, K_TUR,
-	XPB_DL, XPB_DR, XBB_DL, XBB_DR, FDL_wc,
-	k_PB, k_BB, BBdamp, BBthresh,
-	FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad,
-	C_CEP_T15, rec_sigma, rec_m, k_trans,
-	E_CEP, FRC_SHD, FDL_top, FRC_PIN,
-	q_BMS, q_BG, Bmaxdepth, Bmindepth, q_FC_CEP, q_FC_BMD, q_FC_BFD,
-	k_refDL, k_refDR, k_refsDL, hO_BFF,
-	BFF_CLEAR, KL_BFF, KU_BFF, E_BFF, EDL_BFF, KL_PWN, KU_PWN,  E_PWN;
 
-extern FPTYPE
-	/*KIRR_BD, KIRR_BC, KIRR_BO, KTUR_BC, KTUR_BD, KTUR_BMS, KTUR_BG, KTUR_BMD, KTUR_BML,*/
+FPTYPE
 	Fben_den, FDL_wc,
-	MB_wc, mL_DF_T15, KN_BB,
-	FDL_benth,
-	mS_MA_T15, mS_SG_T15,
+	MB_wc,	FDL_benth, FDL_fish, FDL_top,
 	p_linePIN, p_netPIN, p_trawlPIN, p_mtrawlPIN, p_lineWHT, p_BBfish, p_BBben, p_PBwc, p_PBben,
 	recover_span, recover_trigger, recover_subseq, lognorm_mu, KLP_tuna, p_lineWHS,
-	lognorm_sigma, roc_wgt, ref_chl, Kthresh1, Kthresh2, KHTD, KHTI, KLP_otherfish, KLP_whale,
-	KLP_fish, KLP_shark, KLP_bird, KLP_mammal, KLP_baleen, KLP_deepfish, KUP_mesopelag,
-	KUP_fish, KUP_shark, KUP_bird, KUP_mammal, KUP_baleen, KUP_deepfish, KUP_whale, KUP_otherfish,
-	mStarve, Kthreshm, mL_CEP_T15, mQ_CEP_T15, FDL_top, FDL_fish, mL_jCEP_T15, mQ_jCEP_T15,
-	KDEP_Pelfish, KDEP_Demfish, 	r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15,
+	lognorm_sigma, roc_wgt, ref_chl, Kthresh1, Kthresh2, KHTD, KHTI,
+	mStarve, Kthreshm,  	r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15,
 	FFDDR, FDR_DL, FDON_D, FDR_DC,
 	KST_fish, KST_shark, KST_bird, KST_mammal,
 	Ktmp_fish, Ktmp_shark, Ktmp_bird, Ktmp_mammal,
 	R_0_T15, R_D_T15, Dmax, X_RS, X_ON, X_CN, X_CHLN, X_SiN, X_FeN,
-	k_w_depth, k_w_cdepth, k_w_deep, k_w_shallow, k_PN, k_DON, k_DL, k_IS, K_TUR_DEP,
+	k_w_depth, k_w_cdepth, k_w_deep, k_w_shallow, k_PN, k_DON, k_DL, k_IS, K_TUR_DEP, k_SED,
 	K_addepth, K_conc, K_nit_T15, k_wetdry,	KI_avail, KIOP_min, KIOP_shift,
-	K_IRR, K_MAX_IRR, K_MAX_TUR, K_MIN_IRR, K_TUR, k_trans,
+	K_IRR, K_MAX_IRR, K_MAX_TUR, K_MIN_IRR, K_TUR,
 	Q10, RelTol, rec_sigma, rec_m, Flux_tol, k_migslow,
 	XPB_DL, XPB_DR, XBB_DL, XBB_DR,
 	k_PB, k_BB,
-	FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad, BBdamp, BBthresh, KLP_BMS, KUP_BMS,
-	adjust_feed_CEP, KLP_CEP, KUP_CEP, KLP_ZG, KUP_ZG, KL_CEP, KU_CEP, E_CEP,
+	FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad,
 	Bmaxdepth, Bmindepth, k_roc_food,
-	q_FC_CEP, q_FC_BMD, q_FC_BFD, k_refDL, k_refDR, k_refsDL,
-	hO_BFF, hO_BFF, KO2_BFF, KO2LIM_BFF,
-	BFF_CLEAR, KL_BFF, KU_BFF, E_BFF, EDL_BFF,
-	mL_BFF_T15, mL_PWN_T15, mQ_BFF_T15, mQ_PWN_T15, KL_PWN, KU_PWN, E_PWN, mL_jPWN_T15,  mQ_jPWN_T15, mQ_BG_T15;
+	k_refDL, k_refDR, k_refsDL;
+
 
 extern FPTYPE  r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D;
 
@@ -265,6 +226,10 @@ extern int LabDetIndex;
 extern int RefDetIndex;
 extern int CarrionIndex;
 
+/*
+ *
+ */
+extern FPTYPE ****spPreyAvail;	/** Information about prey availbility for predators. Calculated once at the start of the model and then used in Eat() */
 
 /**************************************************************************
   Function prototypes
