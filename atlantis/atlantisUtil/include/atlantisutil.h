@@ -412,8 +412,12 @@ typedef struct {
     /* Cohort level properties */
     ProcessProps *processProps;
 
+//    int (*biologicalProcessFunction)(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, FPTYPE fishingDead,
+//    		FPTYPE *localWCTracer, FPTYPE *localSEDTracers, FPTYPE *localEPITracers,
+//    		FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux, FPTYPE *localDiagFlux, FPTYPE ***localDebugInfo);
+
     int (*biologicalProcessFunction)(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort,
-    		FPTYPE *localWCTracer, FPTYPE *localSEDTracers, FPTYPE *localEPITracers);
+        		FPTYPE *localWCTracer, FPTYPE *localSEDTracers, FPTYPE *localEPITracers);
 
     /* Parameters associated with linking to other models */
     int isExported;
