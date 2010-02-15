@@ -83,6 +83,9 @@ void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
 					RegCatch[nf][ns][regid][sp] = 0;
 				}
 			}
+			
+			tot_marg_rent[nf][ns] = 0;
+
 		}
 	}
 
@@ -116,13 +119,14 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 	/* Call indicator calculations */
 	if((!bm->TofY || bm->newmonth) && bm->flagday){
 		Economic_Indicators(bm, llogfp);
-		Update_Econ_Indx(bm, llogfp);
 
 		/* Update other economic and social concerns - not needed in first month as already done
 		in Annual_Economics()
 		*/
 		if(bm->TofY)
 			Economic_Response(bm, llogfp);
+
+		Update_Econ_Indx(bm, llogfp);
 
 		bm->reset_month_val = 1;
 	}
@@ -174,7 +178,6 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 				for(sp=0; sp<bm->K_num_fished_sp; sp++){
 					bm->QuotaAlloc[nf][ns][sp][boatcatch_id] = 0;
 				}
-				bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] = 0;
 				bm->SUBFLEET_ECONprms[nf][ns][discards_ind_id] = 0;
 			}
 		}
@@ -188,12 +191,13 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 				for(sp=0; sp<bm->K_num_impacted_sp; sp++){
 					bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id] = 0;
 				}
-
+				bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] = 0;
+				bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id] = 0;
 			}
 		}
 		bm->reset_month_val = 0;
 
-		if((bm->debug == debug_econeffort) || (bm->debug == debug_econ))
+		if(((bm->debug == debug_econeffort) || (bm->debug == debug_econ)) && (bm->dayt > bm->checkstart))
 			fprintf(llogfp,"Time: %e Reset cummonthcatch\n", bm->dayt);
 	}
 

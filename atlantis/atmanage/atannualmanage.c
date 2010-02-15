@@ -1719,8 +1719,6 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 			bm->TotCumDiscards[k][n] = 0.0;
 		}
 	}
-
-	bm->annual_sample = 0;
 	return;
 }
 

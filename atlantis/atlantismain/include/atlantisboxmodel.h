@@ -1805,8 +1805,10 @@ Parameter IDS for parameter arrays
 #define deemprice_id 44
 #define deemedvalue_id 45
 #define totquota_remain 46					/* Amount of owned quota remainging */
+#define origtax_id 47
+#define taxpaid_id 48
 
-#define tot_sp_specif_fishing_prms 46
+#define tot_sp_specif_fishing_prms 49
 
 /* id numbers for fisheries parameters */
 #define fisheriesactive_id 0
@@ -2257,8 +2259,9 @@ discards_id
 #define newleased_id 20				/* Quota leased in since last lease price calculation */
 #define oldleased_id 21				/* So can track what is leased in since last lease price calculation */
 #define cummonthbycatch_id 22
+#define DVtriggered_id 23			/* Flag indicating whether the deemed values have kicked in for the species */
 
-#define K_num_sp_econ_prms 23
+#define K_num_sp_econ_prms 24
 
 /* Black book ids */
 #define expect_id 0
@@ -3872,6 +3875,7 @@ typedef struct
 							   historical catch time series are in use */
 	int flaghighgrading;    /**< Flag indicating whether high grading */
 	int flagmarketdiscard;  /**< Flag indicating whether have market-based discarding */
+	int UpdateMaxSalePrice; /**< Flag indicating whether want max_sale_price updated (1) or not (0) */
 	int flagdyn_coupdate;	/**< Flag indicating whether to use static or dynamic catch rations in companion
 							   TAC calculations */
 	int dynanyway;			/**< Flag indicating whether want dynamic effort allocation and pseudo assessment or
@@ -4071,6 +4075,7 @@ typedef struct
 
 	double		last_snap;		   /* time of last intensive sampling */
 	double      tassessstart;      /* time assessments should start */
+	double      tClassicalAssessStart;  /* time formal assessment model kicks in */
 	double      tassessinc;        /* increment between assessments */
     double		teatassessinc;	   /* increment between "years of the stomach" */
 	double		tassess;		   /* next time the sample colection and assessment code should run */
@@ -4191,6 +4196,7 @@ typedef struct
 	int		UseEconQuotaDefine;	   /**< Whether using econ file TAC in place of harvest file TAC (1) or adding them (0) */
 	int		UseMinValue;		   /**< Whether to use minimum value for a fish in setting quota price (i) or ignore price terms if price is zero (0) */
 	int		MultiPlanEffort;	   /**< Economic model in use - Fulton = 1, Holland = 0 */
+	int     OrigEconCalc;		   /**< Whether to use the original economic driver calculation (1) or use one that is total price - total cost */ 
 	int		EconLimDemand;		   /**< Whether to limit trading based on potential effort levels vs days left in month (yes = 1, no = 0) */
 	int		reset_month_val;	   /**< Flag to indicate whether or not to reset monthly values - need to do this after indicators calculated */
 	int		econweekly;			   /**< Whether finest economically driven effort allocation is weekly or otherwise */
@@ -4198,6 +4204,11 @@ typedef struct
 	int	    K_num_markets;         /**< Number of markets in the model */
 	int		hist_only;	  		   /**< Flag indicating whether historic spatial effort used or whether dynamically updated */
 	double  hist_only_timeout;	   /**< Day of run when the hist_only flag times out (so can have forced and dynamic periods) */
+	double  DVstart;			   /**< Day of run when management using deemed values starts */
+	double  TaxStart;			   /**< Day of run when management using taxes starts */
+	int		TaxDone;			   /**< Flag indicating whether the taxes have been initialised */
+	
+	int     UseVPUE;			   /**< Flag to indicate whether using CPUE or VPUE to dictate effort distributions */
 	int		stochastic_effort;	   /**< Flag indicating whether stochastic or deterministic effort models used */
 	int		fish_withoutQ;	  	   /**< Flag indicating whether can fish without quota */
 	int		flagsupp_allowed;	   /**< Whether flexible shortterm gear switching/supplementing is allowed */
@@ -4216,6 +4227,7 @@ typedef struct
 	int		flagLoadDiscardHist;   /* Flag indicating on whether loading discards black book style or creating them from quasi-perfect knowledge */
 
 	int		flagLease;			   /* Flag indicating which lease price model to use */
+	double  month_scalar;		   /* Scalar to indicate number of days per month to apply when calcualting max_month_effort */	
 	int		max_month_effort;	   /* Maximum effort possible per month */
 	int		min_month_effort;	   /* Minimum effort possible per month */
 	double	interest_rate;		   /* Interest rate to use in economic calculations */
@@ -4251,6 +4263,7 @@ typedef struct
 	double ****MonthAlloc;		   /**< Monthly allocations of fishing effort and expected catch */
 	double ****BoxAlloc;		   /**< Array used in effort allocation calculations */
 	double ****SpatialCPUE;		   /**< Spatial CPUE map */
+	double ****SpatialVPUE;		   /**< Spatial VPUE map */
 	double ****SpatialDisPUE;	   /**< Spatial discards map */
 	double ***MARKETprms;		   /**< Market specific parameters - usually to do with fish prices */
 	double ***MARKETmonth;		   /**< Month specific market parameters - to capture seasonality
@@ -4285,6 +4298,8 @@ typedef struct
 	double GDP_Coefft;
 
 	double minValue;			  /**< Minimum value (cents) of a fish per kg */
+
+	double FixedMinTax;           /**< Fixed tax value */
 
 	double decom_return_coefft;	   /**< Coefficients for vessel exiting model - from Thebaud et al 2006 */
 	double resale_coeff;

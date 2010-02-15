@@ -53,6 +53,11 @@
 					29/5/2008 Added sample_id entry to sampling arrays so that can allow
 					for continuous sampling rather than annual only
 
+					3/01/2009 Beth Fulton
+					Moved the bm->annual_sample iteration to before sampling so instead of testing versus 
+					ZERO for whether initialisation is needed, now need to test on if(bm->annual_sample == 1).
+					Also added MSEBoxModel as required variable in call to SortLengthWeight().
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -71,7 +76,7 @@ void InitArray(MSEBoxModel *bm)
 		fprintf(stderr,"Initialise sampling arrays\n");
 
 	/* Only initialise at the start of each year otherwise skip ahead */
-	if(bm->annual_sample)
+	if(bm->annual_sample > 1)
 		return;
 
 	/* Initialise sampling arrays */
@@ -447,7 +452,7 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 
 		/* Correct average back to per year rather than multiple times per year */
 		if(bm->annual_sample == numsteps){
-			correct_size = numsteps + 1.0;
+			correct_size = numsteps;
 
 			/* Physical characteristics */
 			for(i=salinity_id-2; i<vol_id-2; i++)
@@ -538,7 +543,7 @@ mammal groups (mammals and birds) */
 	}
 
 	/* Initialise the bins */
-	if(!bm->annual_sample){
+	if(bm->annual_sample == 1){
 		for(i=0; i<bm->K_num_size; i++)
 			for(b=0; b<bm->nfzones; b++)
 				for(k=0; k<bm->K_num_vert_sp; k++)
@@ -743,7 +748,7 @@ mammal groups (mammals and birds) */
 					while(nsample && i <= nsample){
 						wgt = Add_Error(flagverts, raw, k_avgweight, k_varweight);
 						lngth = GetLength(wgt,sp);
-						SortLengthWeight(0,1,sizestocknums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
+						SortLengthWeight(bm,0,1,sizestocknums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
 						cage = (int)(floor((chrt + drandom(0.0, 1.0)) * bm->SP_prms[sp][AgeClassSize_id] + 0.5));
 
 						LengthAgeKey(z,sp,cmaxsize,lngth,cage,cmaxage,1,sample_id);
@@ -777,7 +782,7 @@ mammal groups (mammals and birds) */
 					while(nsample && i <= nsample){
 						wgt = Add_Error(flagverts, raw, k_avgweight, k_varweight);
 						lngth = GetLength(wgt,sp);
- 						SortLengthWeight(0,1,sizecatchnums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
+ 						SortLengthWeight(bm,0,1,sizecatchnums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
 						i++;
 					}
 
@@ -799,7 +804,7 @@ mammal groups (mammals and birds) */
 					while(nsample && i <= nsample){
 						wgt = Add_Error(flagverts, raw, k_avgweight, k_varweight);
 						lngth = GetLength(wgt,sp);
- 						SortLengthWeight(0,1,sizediscardnums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
+ 						SortLengthWeight(bm,0,1,sizediscardnums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
 						i++;
 
 					}
@@ -885,7 +890,7 @@ void FisheriesRecords(MSEBoxModel *bm, FILE *ofp)
 as the collected records */
 {
 	int b = 0, i = 0, k = 0, z = 0, samplen1 = 0, samplen2 = 0, chrt = 0, j = 0, bb = 0, nsample = 0, sp = 0,
-		fishery_id = 0, sp_id = 0, done_already = 0, nf = 0, ltc = 0, ij = 0;
+		fishery_id = 0, sp_id = 0, done_already = 0, nf = 0, ltc = 0, ij = 0, flagspeffortmodel = 0;
 	double raw = 0, sample = 0, rawwgt = 0, wgt = 0, lngth = 0, correct_size = 0;
 	int cmaxsize = bm->K_num_size - 1;
 
@@ -899,7 +904,7 @@ as the collected records */
 	}
 
 	/* Reset the totals to zero */
-	if(!bm->annual_sample){
+	if(bm->annual_sample == 1){
 		for(b=0; b<bm->nbox; b++){
 			for(i=0; i<bm->K_num_impacted_sp; i++){
 				for(sp=0; sp<bm->K_num_fisheries; sp++){
@@ -908,7 +913,7 @@ as the collected records */
 				}
 			}
 		}
-
+	}
 	/* Assuming the following data structure
 	fishery[0][group][b] = catch of XX
 	fishery[1][group][b] = effort on XX
@@ -916,9 +921,11 @@ as the collected records */
 
 	Get totals since last sample period (e.g. sum over the year).
 	Note: Do NOT * bm->boxes[b].area here as already done in original operating model.
+
+	Collect annual fisheries data
 	*/
-
-
+	
+	if(bm->annual_sample == numsteps){
 		for(b=0; b<bm->nbox; b++){
 			if( bm->boxes[b].type != BOUNDARY ) {
 				/* Collect data for target groups */
@@ -926,10 +933,14 @@ as the collected records */
 					sp_id = bm->SPid[k];
 					for(nf=0; nf<bm->K_num_fisheries; nf++){
 						/* Assign values */
-						for(ij=0; ij<bm->boxes[b].nz; ij++)
-							fishery[fcatch_id][nf][sp_id][b][sample_id] += bm->CumCatch[k][nf][b][ij];
-						fishery[feffort_id][nf][sp_id][b][sample_id] += bm->CumEffort[nf][b];
-						fishery[fdiscards_id][nf][sp_id][b][sample_id] += bm->CumDiscards[sp_id][nf][b];
+						flagspeffortmodel = (int)(bm->FISHERYprms[nf][flageffortmodel_id]);
+						if((flagspeffortmodel != rec_effort) && (flagspeffortmodel != rec_econ_model)){
+						/* Only collect states for commerical fisheries */
+							for(ij=0; ij<bm->boxes[b].nz; ij++)
+								fishery[fcatch_id][nf][sp_id][b][sample_id] += bm->CumCatch[k][nf][b][ij];
+							fishery[feffort_id][nf][sp_id][b][sample_id] += bm->CumEffort[nf][b];
+							fishery[fdiscards_id][nf][sp_id][b][sample_id] += bm->CumDiscards[sp_id][nf][b];
+						}
 					}
 				}
 				for(k=0; k<bm->K_num_impacted_sp; k++){
@@ -1071,7 +1082,7 @@ as the collected records */
 		fprintf(stderr,"Sampling fisheries size data\n");
 
 	/* Initialise the bins */
-	if(!bm->annual_sample){
+	if(bm->annual_sample == 1){
 		for(i=0; i<bm->K_num_size; i++){
 			for(b=0; b<bm->nfzones; b++){
 				for(k=0; k<bm->K_num_vert_sp; k++){
@@ -1143,7 +1154,7 @@ as the collected records */
 					while(nsample && i <= nsample){
 						wgt = Add_Error(flagverts, rawwgt, k_avgweight, k_varweight);
 						lngth = GetLength(wgt,sp);
- 						SortLengthWeight(1,1,sizecatchnums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
+ 						SortLengthWeight(bm,1,1,sizecatchnums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
 
 						/* Condition */
 						if(bm->sample_now){
@@ -1171,7 +1182,7 @@ as the collected records */
 					while(nsample && i <= nsample){
 						wgt = Add_Error(flagverts, rawwgt, k_avgweight, k_varweight);
 						lngth = GetLength(wgt,sp);
- 						SortLengthWeight(1,1,sizediscardnums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
+ 						SortLengthWeight(bm,1,1,sizediscardnums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
 						i++;
 					}
 				}
@@ -1237,28 +1248,8 @@ as the collected records */
 			}
 		}
 
-		/* Correct vertebrate estimates for number of samples in the year */
-		correct_size = numsteps + 1.0;
-		for(z=0; z<bm->nfzones; z++){
-			for(sp=0; sp<bm->K_num_invfished; sp++){
-				for(j=0; j<(fdiscards_id+1); j++){
-					invstockinfo[j][sp][z][sample_id] /= correct_size;
-				}
-			}
-		}
-
-		/* Correct vertebrate estimates for number of samples in the year */
-		correct_size = numsteps + 1.0;
-		for(z=0; z<bm->nfzones; z++){
-			for(sp=0; sp<bm->K_num_invfished; sp++){
-				for(j=0; j<(fdiscards_id+1); j++){
-					invstockinfo[j][sp][z][sample_id] /= correct_size;
-				}
-			}
-		}
-
-		/* Correct vertebrate estimates for number of samples in the year */
-		correct_size = numsteps + 1.0;
+		/* Correct invertebrate estimates for number of samples in the year */
+		correct_size = numsteps;
 		for(z=0; z<bm->nfzones; z++){
 			for(sp=0; sp<bm->K_num_invfished; sp++){
 				for(j=0; j<(fdiscards_id+1); j++){
@@ -1290,7 +1281,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 		fprintf(stderr,"Sampling fisheries independent data\n");
 
 	/* Initialise the bins */
-	if(!bm->annual_sample){
+	if(bm->annual_sample == 1){
 		for(i=0; i<bm->K_num_size; i++)
 			for(b=0; b<bm->nfzones; b++)
 				for(k=0; k<bm->K_num_vert_sp; k++)
@@ -1424,11 +1415,11 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 					while(nsample && i <= nsample){
 						wgt = Add_Error(flagverts, rawwgt, k_avgweight, k_varweight);
 						lngth = GetLength(wgt,sp);
-						SortLengthWeight(0,1,sizestocknums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
+						SortLengthWeight(bm,0,1,sizestocknums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
 						cage = (int)(floor((chrt + drandom(0.0, 1.0)) * bm->SP_prms[sp][AgeClassSize_id] + 0.5));
 						LengthAgeKey(z,sp,cmaxsize,lngth,cage,cmaxage,1,sample_id);
 						/* Get estimate of catchability */
-						SortLengthWeight(0,2,sizeselectnums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
+						SortLengthWeight(bm,0,2,sizeselectnums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
 						i++;
 					}
 
@@ -1480,6 +1471,9 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 						individVERTinfo[istocknums_id][i][sp][z][sample_id] = (sizebins[sizestocknums_id][sp][z][i][0][sample_id]
 							/ (totnums[totstocknums_id][sp][z] + TINY))	/ (individVERTinfo[iq_id][i][sp][z][sample_id] + TINY);
 
+							fprintf(ofp,"Time: %e, %s-%d, z: %d, individVERTinfo: %e, sizebin; %e, totnums: %e, iq: %e\n",
+								bm->dayt, bm->spNAME[sp], i, z, individVERTinfo[istocknums_id][i][sp][z][sample_id], sizebins[sizestocknums_id][sp][z][i][0][sample_id], totnums[totstocknums_id][sp][z], individVERTinfo[iq_id][i][sp][z][sample_id]);
+
 						/* Average weight of individual in that size bin */
 						step1 = sizebins[sizeweight_id][sp][z][i][0][sample_id] / (sizebins[sizestocknums_id][sp][z][i][0][sample_id]+ TINY);
 						if( step1 > 0 )
@@ -1516,6 +1510,9 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 						individVERTinfo[istocknums_id][i][sp][z][sample_id] = individVERTinfo[istocknums_id][i][sp][z][sample_id]
 							/ (totnums[totstocknums_id][sp][z] + TINY);
 
+							fprintf(ofp,"Time: %e %s-%d new individVERT: %e (totnums: %e)\n",
+								bm->dayt, bm->spNAME[sp], i, individVERTinfo[istocknums_id][i][sp][z][sample_id], totnums[totstocknums_id][sp][z]);
+
 						/* Do stuff that was dependent on rescaled size distribution */
 						/* Biomass per size bin - corrected for selectivity */
 						individVERTinfo[ibiomass_id][i][sp][z][sample_id] = stockinfo[sbiomass_id][sp][z][sample_id]
@@ -1524,6 +1521,10 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 						/* Numbers in the stock - corrected for selectivity */
 						stockinfo[sstocknums_id][sp][z][sample_id] += stockinfo[sbiomass_id][sp][z][sample_id]
 							* individVERTinfo[istocknums_id][i][sp][z][sample_id] / (individVERTinfo[iweight_id][i][sp][z][sample_id] + TINY);
+
+							fprintf(ofp,"Time: %e %s-%d z: %d, stocknums: %e, stockinfo: %e, individVERT: %e, individWGT: %e\n",
+								bm->dayt, bm->spNAME[sp], i, z, stockinfo[sstocknums_id][sp][z][sample_id], stockinfo[sbiomass_id][sp][z][sample_id], individVERTinfo[istocknums_id][i][sp][z][sample_id], individVERTinfo[iweight_id][i][sp][z][sample_id]);
+
 					}
 				}
 			}
@@ -1608,7 +1609,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 		}
 
 		/* Correct vertebrate estimates for number of samples in the year (including charismatics) */
-		correct_size = numsteps + 1.0;
+		correct_size = numsteps;
 		for(z=0; z<bm->nfzones; z++){
 			for(sp=0; sp<bm->K_num_vert_sp; sp++){
 				for(j=0; j<(sdiscards_id+1); j++){ // As sizemat and scondn calculated as indicators
@@ -1632,7 +1633,7 @@ flag = 2 want selectivity estimate for fish that size
 Also returns the size class the animal was sorted into so that condition factors can be stored
 for that animal in the entries for that size class
 */
-void SortLengthWeight(int casetype, int flag, int ni, int z, int i, int fishery_id, double l, double num, double w, int ci, int id,
+void SortLengthWeight(MSEBoxModel *bm, int casetype, int flag, int ni, int z, int i, int fishery_id, double l, double num, double w, int ci, int id,
 					  int *lengthclass, FILE *ofp)
 
 {
@@ -1642,19 +1643,30 @@ void SortLengthWeight(int casetype, int flag, int ni, int z, int i, int fishery_
 	while((chk == 0) && (k < ci)){
 		val = lwprm[3][i] + lwprm[2][i] * (k+1);
 		if(l <= val){
-			if(flag == 0)
+			switch(flag){
+			case 0:
 				sizebins[ni][i][z][k][casetype][id] += num;
-			else if(flag == 1){
+
+				//if(i == FPL_id)
+				//	fprintf(ofp,"Time: %e, adding %e to %s, sizebins[%d][%s][%d][%d][%d][%d]: %e\n", bm->dayt, num, bm->spNAME[i], ni, bm->spNAME[i], z, k, casetype, id, sizebins[ni][i][z][k][casetype][id]);
+				break;
+			case 1:
 				sizebins[sizeweight_id][i][z][k][casetype][id] += w * num;
 				sizebins[ni][i][z][k][casetype][id] += num;
-			}
-			else if(flag == 2){
+
+				//if(i == FPL_id)
+				//	fprintf(ofp,"Time: %e, adding %e to %s, sizebins[%d][%s][%d][%d][%d][%d]: %e\n", bm->dayt, num, bm->spNAME[i], ni, bm->spNAME[i], z, k, casetype, id, sizebins[ni][i][z][k][casetype][id]);
+				break;
+			case 2:
 				q = Selectivity(l, fishery_id, 1, 1, ofp);
 				sizebins[sizeselectnums_id][i][z][k][casetype][id] += q;
-				nsq[i][z][k][id]++;
-			}
-			else
+				nsq[i][z][k][id]++;			
+				break;
+			default:
 				quit("flag for SortLengthWeight, must be 0, 1 or 2\n");
+				break;
+			}
+
 			chk = 1;
 			/* Return index of the size bin the animal was sorted into */
 			*lengthclass = k;
@@ -1662,19 +1674,29 @@ void SortLengthWeight(int casetype, int flag, int ni, int z, int i, int fishery_
 		k++;
 	}
     if(chk == 0){
-		if(flag == 0)
+		switch(flag){
+		case 0:
 			sizebins[ni][i][z][ci][casetype][id] += num;
-		else if(flag == 1){
+
+			//if(i == FPL_id)
+			//	fprintf(ofp,"Time: %e, adding %e to %s, sizebins[%d][%s][%d][%d][%d][%d]: %e\n", bm->dayt, num, bm->spNAME[i], ni, bm->spNAME[i], z, k, casetype, id, sizebins[ni][i][z][k][casetype][id]);
+			break;
+		case 1:
 			sizebins[sizeweight_id][i][z][ci][casetype][id] += w * num;
 			sizebins[ni][i][z][ci][casetype][id] += num;
-		}
-		else if(flag == 2){
+
+			//if(i == FPL_id)
+			//	fprintf(ofp,"Time: %e, adding %e to %s, sizebins[%d][%s][%d][%d][%d][%d]: %e\n", bm->dayt, num, bm->spNAME[i], ni, bm->spNAME[i], z, k, casetype, id, sizebins[ni][i][z][k][casetype][id]);
+			break;
+		case 2:
 			q = Selectivity(l, fishery_id, 1, 1, ofp);
 			sizebins[sizeselectnums_id][i][z][ci][casetype][id] += q;
 			nsq[i][z][ci][id]++;
-		}
-		else
+			break;
+		default:
 			quit("flag for SortLengthWeight, must be 0, 1 or 2\n");
+			break;
+		}
 		/* Return index of the size bin the animal was sorted into */
 		*lengthclass = ci;
 	}

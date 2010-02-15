@@ -2414,6 +2414,8 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     bm->flaghighgrading = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flaghighgrading" ) );
     bm->flagmarketdiscard = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagmarketdiscard" ) );
 
+    bm->UpdateMaxSalePrice = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "UpdateMaxSalePrice" ) );
+
     /* General management related flags */
     bm->flagendangered = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagendangered" ) );
     bm->flagmpa = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagmpa" ) );
