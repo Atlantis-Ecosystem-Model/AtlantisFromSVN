@@ -107,6 +107,12 @@ void readAssessParams1st(char *name, MSEBoxModel *bm)
     readkeyprm_d(fp,"tassessinc",&bm->tassessinc);
 	/* Year of the stomach record increment */
     readkeyprm_d(fp,"teatassessinc",&bm->teatassessinc);
+	/* Time that classical assessment model starts */
+	readkeyprm_d(fp,"tClassicalAssessStart",&bm->tClassicalAssessStart);
+
+	if(bm->tClassicalAssessStart < (bm->tassessstart = 3650.0))
+		warn("Time between start of surveys (day %e) and start of assessments (day %e) is less than 10 years (3650.0 days), this may cause problems\n", bm->tassessstart, bm->tClassicalAssessStart);
+
 	/* Whether generating or loading sampling frequency */
     readkeyprm_i(fp,"flaggen",&bm->flaggen);
 	/* Whether using patchy sampling */

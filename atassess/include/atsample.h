@@ -178,7 +178,8 @@ extern int    *numsort;
 extern int    *permpivot;
 extern int	   **stomachs;
 
-extern double **coefftmat;
+extern double *sumDiet;
+extern double **lhsmat;
 extern double ***cvsample;
 extern double *food;
 extern double *fooditems;
@@ -269,7 +270,7 @@ double k_varsalt, k_varphys, k_varnuts, k_varprocs, k_varphytl, k_varphyts,
 
 double TINY, minpool;
 
-int    firstdata, numsteps, datain, nextij, nexteatij;
+int    firstdata, numsteps, numsteps_orig, datain, nextij, nexteatij;
 
 /*********************************************************************
 Prototypes
@@ -297,12 +298,11 @@ double  GetLength(double w, int i);
 double  GetWeight(double l, int i);
 void	LengthAgeKey(int z, int i, int ni, double l, int c, int cmax, double n, int id);
 double  Selectivity(double li, int i, double av, int err, FILE *ofp);
-void    SortLengthWeight(int casetype, int flag, int ni, int z, int i, int fishery_id, double l, double num, double w, int ci,
+void    SortLengthWeight(MSEBoxModel *bm, int casetype, int flag, int ni, int z, int i, int fishery_id, double l, double num, double w, int ci,
 					  int id, int *lengthclass, FILE *ofp);
 
 /* Diet sampDemersal_DC routines */
-void    CalculateTrophicLevels(MSEBoxModel *bm, double **tl, double **indiet, double **offdiet,
-							   double **totdiet, FILE *ofp);
+void    CalculateTrophicLevels(MSEBoxModel *bm, double **tl, double **calcdiet, int tlzone, FILE *ofp);
 void    Multinomial(int n, double *p, int **count, int m, int pred);
 void    setPreferenceMatrix(MSEBoxModel *bm, FILE *ofp);
 void    SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp);
@@ -492,7 +492,7 @@ void RegressionFunkVal(int ndim, int YrMax, double *X, double *SS);
 
 /* Percentile calculation */
 void CalcPercentile(double *EstToSort, double *SortedResults, int *SortRank, int nbs, int nchrt,
-			   int YrMax);
+			   int YrMax, FILE *ofp);
 
 /* Writing out assessment result routines and files */
 void WriteAssessOut(MSEBoxModel *bm, int ij);

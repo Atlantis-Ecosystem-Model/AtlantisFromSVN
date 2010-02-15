@@ -39,6 +39,9 @@
 				then space is allocated for each year of the model run regardless of the
 				tassessstart value.
 
+				03-01-2009 Beth Fulton
+				Changed first tassess data to tassesststart+tassessinc (so don't get 3 samples in the first year instead of two)
+
 *************************************************************************/
 
 
@@ -273,8 +276,9 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     respnetwk = (double **)d_alloc2d(bm->nfzones+1,bm->K_num_tot_assess+1);
 
     /* Network indice calculation arrays */
-    coefftmat = (double **)d_alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
-    contribvert = (double *)d_alloc1d(bm->K_num_vert_sp*2);
+    lhsmat = (double **)d_alloc2d(bm->K_num_tot_assess+1,bm->K_num_tot_assess+1);
+    sumDiet = (double *)d_alloc1d(bm->K_num_tot_assess+1);
+	contribvert = (double *)d_alloc1d(bm->K_num_vert_sp*2);
     cvsample = (double ***)d_alloc3d(bm->nfzones,bm->K_num_tot_assess+1,3);
     divfn = (int **)i_alloc2d(bm->nfzones,bm->K_num_vert_sp);
     divsp = (int **)i_alloc2d(bm->nfzones,bm->K_num_invert+bm->K_num_vert_sp);
@@ -288,7 +292,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     oi = (double **)d_alloc2d(bm->K_num_tot_assess,3);
     PBRglobal = (double **)d_alloc2d(2,bm->K_num_vert_sp);
     permpivot = (int *)i_alloc1d(bm->K_num_tot_assess+1);
-    rhsmat = (double *)d_alloc1d(bm->K_num_tot_assess);
+    rhsmat = (double *)d_alloc1d(bm->K_num_tot_assess+1);
     stomachs = (int **)i_alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
     zasum = (double *)d_alloc1d(bm->nfzones+1);
 
@@ -358,11 +362,13 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
             max_nbs = (int)(bm->SP_prms[i][assess_bootstrap_id]);
     }
 
-    nk = max_nbs+1;
+    nk = max_nbs+2;  // One spare in case of overlaps
     NResult = (double ***)d_alloc3d(nk,bm->K_num_cohorts,nyr);
     ResultToSort = (double *)d_alloc1d(nk);
     ResultSorted = (double *)d_alloc1d(nk);
     nbsSort = (int *)i_alloc1d(nk);
+
+	fprintf(llogfp,"nk: %d\n", nk);
 
     /* Determine maximum vertebrate ageclass size */
     maxspage = 0;
@@ -402,22 +408,29 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
         totalarea[b] = 0.0;
     }
 
-    bm->tassess = bm->tassessstart;
-    bm->teatassess = bm->tassessstart;
+    bm->tassess = bm->tassessstart + bm->tassessinc;
+    bm->teatassess = bm->tassessstart + bm->teatassessinc;
     datain = 0;
     firstdata = 1;
 
-    numsteps = (int)(floor(364.0/bm->tassessinc + 0.5) - 1.0);
-	if(numsteps < 0)
-		numsteps = 0;
+    numsteps = (int)(floor(364.0/bm->tassessinc + 0.5));
+	numsteps_orig = numsteps;
 
-	if(bm->flagcont && (numsteps > 0) && (((numsteps + 1) * bm->tassessinc) > 364)){
-		quit("With the current configuration of tassessinc (%e) annual samping will fail as would happen after end of year, so won't happen as reset for the new year\n", bm->tassessinc);
+	fprintf(llogfp,"numsteps: %d, tassessinc: %e, ratio: %e\n", numsteps, bm->tassessinc, 364.0/bm->tassessinc);
+
+	if(numsteps < 0){
+		numsteps_orig = 0;
+		numsteps = 1;
+	}
+
+	if(bm->flagcont && (numsteps > 0) && ((numsteps * bm->tassessinc) > 364)){
+		quit("With the current configuration of tassessinc (%e) which gives numsteps = %d annual samping will fail as would happen after end of year, so won't happen as reset for the new year\n", 
+			bm->tassessinc, numsteps);
 	}
 
 	bm->sample_now = 1;
 	bm->annual_assess = 0;
-	if(numsteps < 1){
+	if(numsteps_orig < 1){
 		bm->annual_assess = 1;
 	}
 
@@ -659,8 +672,10 @@ void setConstantSampleID(MSEBoxModel *bm)
     SPpreyid[DLsedpred_id] = DLsedinv_id;
     SPpreyid[DRpred_id] = DRinv_id;
     SPpreyid[DRsedpred_id] = DRsedinv_id;
+    SPpreyid[DCpred_id] = DCinv_id;
+    SPpreyid[DCsedpred_id] = DCsedinv_id;
 
-    /* Pair up species and their diet/pred/prey ids */
+    /* Pair up species and their guild ids */
     SPmappreyid[PLpred_id] = PLguild_id;
     SPmappreyid[PSpred_id] = PSguild_id;
     SPmappreyid[ZSpred_id] = ZSguild_id;
@@ -755,6 +770,8 @@ void setConstantSampleID(MSEBoxModel *bm)
     SPmappreyid[DLsedpred_id] = DLsedguild_id;
     SPmappreyid[DRpred_id] = DRguild_id;
     SPmappreyid[DRsedpred_id] = DRsedguild_id;
+    SPmappreyid[DCpred_id] = DCguild_id;
+    SPmappreyid[DCsedpred_id] = DCsedguild_id;
 
     /* Pair up groups in the network submodel and their names as strings
     (to aid in error messages) */
@@ -963,7 +980,8 @@ void freeAssess(MSEBoxModel *bm)
     d_free2d(mortnetwk);
     d_free2d(prodnetwk);
     d_free2d(respnetwk);
-    d_free2d(coefftmat);
+	d_free1d(sumDiet);
+    d_free2d(lhsmat);
     d_free1d(contribvert);
     d_free3d(cvsample);
     i_free2d(divfn);

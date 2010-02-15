@@ -116,7 +116,6 @@ void YearOfStomach(MSEBoxModel *bm, FILE *ofp)
 			}
 		}
 
-
 		/* Overall diet composition */
 		for(pred=0; pred<bm->K_num_tot_assess; pred++){
 			for(j=0; j<bm->K_num_tot_assess; j++)
@@ -141,7 +140,9 @@ void YearOfStomach(MSEBoxModel *bm, FILE *ofp)
 		}
 	}
 
-	CalculateTrophicLevels(bm, TL, inshorediet, offshorediet, totareadiet, ofp);
+	CalculateTrophicLevels(bm, TL, inshorediet, 0, ofp);
+	CalculateTrophicLevels(bm, TL, offshorediet, 1, ofp);
+	CalculateTrophicLevels(bm, TL, totareadiet, 2, ofp);
 
 	return;
 
@@ -392,95 +393,81 @@ void Multinomial(int n, double *p, int **count, int m, int pred)
 	return;
 }
 
-void CalculateTrophicLevels(MSEBoxModel *bm, double **tl, double **indiet, double **offdiet,
-							double **totdiet, FILE *ofp)
+void CalculateTrophicLevels(MSEBoxModel *bm, double **tl, double **calcdiet, int tlzone, FILE *llogfp)
 /* Routine to calculate trophic levels for the various groups
 calculated as TLi = 1+sum_over_j(DCij .* TLj)
 Note TLplant = 1, TLdetrit = 1
 
-Assumes coefftmat[pred][prey] and diet[pred][prey]
+Assumes lhsmat[pred][prey] and diet[pred][prey]
 */
 {
-	int i = 0, j = 0;
+	int i = 0, j = 0, num_to_check = 0, fgIndex = 0;
 	double ans = 0;
 
 	if( verbose )
 		fprintf(stderr,"Calculating trophic levels\n");
 
-	/* Inshore */
-    for(i=0; i<bm->K_num_tot_assess; i++){
+	/** Set up matrices **/
+	/* Initialise matrices */
+	for(i=1; i<=bm->K_num_tot_assess; i++){
+		fgIndex = SPmappreyid[i-1]; // Get the guild.
+
+		/* Initialise everything */
+		tl[tlzone][i-1] = 1.0;
+		
+		/* Start the LU decomposition by setting up Ax = b */							
 		rhsmat[i] = 1.0;
-		for(j=0; j<bm->K_num_tot_assess; j++)
-			coefftmat[i][j] = 0.0;
-	}
-	for(i=0; i<bm->K_num_live; i++){
-		for(j=0; j<bm->K_num_tot_assess; j++)
-			coefftmat[i][j] = -indiet[i][j];
-		coefftmat[i][i] = 1.0 - indiet[i][i];
-	}
+		for(j=1; j<=bm->K_num_tot_assess; j++)
+			lhsmat[i][j] = 0.0;
+		sumDiet[i] = 0.0;
+		for(j=1; j<=bm->K_num_tot_assess; j++)
+			sumDiet[i] += calcdiet[i][j];
 
-	for(i=bm->K_num_live; i<bm->K_num_tot_assess; i++){
-		for(j=0; j<bm->K_num_tot_assess; j++)
-			coefftmat[i][j] = 0.0;
-		coefftmat[i][i] = 1.0;
+		if( sumDiet[i] != 1.0 )
+			fprintf(llogfp,"Warning: diet for %s doesn't add to 1.0\n", bm->spNAME[fgIndex]);
+
 	}
 
-	Ludecomp(coefftmat,bm->K_num_tot_assess,permpivot,&ans);
-	Lubacksub(coefftmat,bm->K_num_tot_assess,permpivot,rhsmat);
-
-	for(i=0; i<bm->K_num_tot_assess; i++)
-		tl[0][i] = rhsmat[i];
-
-	/* Offshore */
-    for(i=0; i<bm->K_num_tot_assess; i++){
-		rhsmat[i] = 1.0;
-		for(j=0; j<bm->K_num_tot_assess; j++)
-			coefftmat[i][j] = 0.0;
-	}
-	for(i=0; i<bm->K_num_live; i++){
-		for(j=0; j<bm->K_num_tot_assess; j++)
-			coefftmat[i][j] = -offdiet[i][j];
-		coefftmat[i][i] = 1.0 - offdiet[i][i];
-	}
-
-	for(i=bm->K_num_live; i<bm->K_num_tot_assess; i++){
-		for(j=0; j<bm->K_num_tot_assess; j++)
-			coefftmat[i][j] = 0.0;
-		coefftmat[i][i] = 1.0;
-	}
-
-	Ludecomp(coefftmat,bm->K_num_tot_assess,permpivot,&ans);
-	Lubacksub(coefftmat,bm->K_num_tot_assess,permpivot,rhsmat);
-
-	for(i=0; i<bm->K_num_tot_assess; i++)
-		tl[1][i] = rhsmat[i];
-
-	/* Total area */
-    for(i=0; i<bm->K_num_tot_assess; i++){
-		rhsmat[i] = 1.0;
-		for(j=0; j<bm->K_num_tot_assess; j++)
-			coefftmat[i][j] = 0.0;
-	}
-	for(i=0; i<bm->K_num_live; i++){
-		for(j=0; j<bm->K_num_tot_assess; j++){
-			coefftmat[i][j] = -totdiet[i][j];
+	/* Set up the matrix */
+	for(i=1; i<=bm->K_num_tot_assess; i++){
+		for(j=1; j<=bm->K_num_tot_assess; j++){
+			fgIndex = SPmappreyid[i-1]; // Get the guild.
+			if(FunctGroupArray[fgIndex].invert_type == PHYTOBEN ||
+				FunctGroupArray[fgIndex].invert_type == LG_PHY ||
+				FunctGroupArray[fgIndex].invert_type == SM_PHY
+				){
+				/* For primary producers */
+				lhsmat[i][j] = 0.0;
+			} else {
+				/* For living groups */
+				lhsmat[i][j] = -calcdiet[i][j];
+			}
 		}
-		coefftmat[i][i] = 1.0 - totdiet[i][i];
+		lhsmat[i][i] = 1.0 - calcdiet[i][i];
 	}
 
-	for(i=bm->K_num_live; i<bm->K_num_tot_assess; i++){
-		for(j=0; j<bm->K_num_tot_assess; j++)
-			coefftmat[i][j] = 0.0;
-		coefftmat[i][i] = 1.0;
+	for(i=1; i<=bm->K_num_tot_assess; i++){
+		for(j=1; j<=bm->K_num_tot_assess; j++){
+			fgIndex = SPmappreyid[i-1]; // Get the guild. 
+			if(FunctGroupArray[fgIndex].invert_type == LAB_DET ||
+				FunctGroupArray[fgIndex].invert_type == REF_DET 
+				){
+				/* For detritus */
+				lhsmat[i][j] = 0.0;
+			}
+		}
+		lhsmat[i][i] = 1.0;
 	}
 
-	Ludecomp(coefftmat,bm->K_num_tot_assess,permpivot,&ans);
-	Lubacksub(coefftmat,bm->K_num_tot_assess,permpivot,rhsmat);
+	/* Find the solution */
+	num_to_check = bm->K_num_tot_assess;
+	Ludecomp(lhsmat,num_to_check,permpivot,&ans);
+	Lubacksub(lhsmat,num_to_check,permpivot,rhsmat);
 
-	for(i=0; i<bm->K_num_tot_assess; i++){
-		tl[2][i] = rhsmat[i];
-	}
-
+	/* Copy back the solution */
+	for(i=0; i<bm->K_num_tot_assess; i++)
+		tl[tlzone][i] = rhsmat[i+1];
+    
 	return;
 }
 

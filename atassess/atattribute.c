@@ -65,7 +65,7 @@ void InitAttribArray(MSEBoxModel *bm, FILE *ofp)
 	int b, k, j, sp;
 
 	/* Only initialise at the start of the year - otherwise skip ahead */
-	if(bm->annual_sample)
+	if(bm->annual_sample > 1)
 		return;
 
 	for(b=0; b<bm->nfzones; b++){
@@ -403,7 +403,7 @@ mammal groups (mammals and birds) */
 					/* Stock */
 					raw = biolVERTinfo[bstocknums_id][sp][chrt][b];
 					nraw = (int)(ceil(raw));
-					SortLengthWeight(0,1,sizestocknums_id,z,indx,fishery_id,lngth,nraw,wgt,cmaxsize,attrib_id,&ltc,ofp);
+					SortLengthWeight(bm,0,1,sizestocknums_id,z,indx,fishery_id,lngth,nraw,wgt,cmaxsize,attrib_id,&ltc,ofp);
 					nsubages = (int)(ceil(bm->SP_prms[sp][AgeClassSize_id] + 0.5));
 					for(naa=0; naa<nsubages; naa++){
 						/* Assume animal uniformly distributed in age class - may not be right! */
@@ -415,12 +415,12 @@ mammal groups (mammals and birds) */
 					/* Catch */
 					raw = biolVERTinfo[bcatchnums_id][sp][chrt][b];
 					nraw = (int)(ceil(raw));
-					SortLengthWeight(0,1,sizecatchnums_id,z,indx,fishery_id,lngth,nraw,wgt,cmaxsize,attrib_id,&ltc,ofp);
+					SortLengthWeight(bm,0,1,sizecatchnums_id,z,indx,fishery_id,lngth,nraw,wgt,cmaxsize,attrib_id,&ltc,ofp);
 
 					/* Discards */
 					raw = biolVERTinfo[bdiscards_id][sp][chrt][b];
 					nraw = (int)(ceil(raw));
-					SortLengthWeight(0,1,sizediscardnums_id,z,indx,fishery_id,lngth,nraw,wgt,cmaxsize,attrib_id,&ltc,ofp);
+					SortLengthWeight(bm,0,1,sizediscardnums_id,z,indx,fishery_id,lngth,nraw,wgt,cmaxsize,attrib_id,&ltc,ofp);
 
 					if(bm->sample_now){
 
@@ -517,7 +517,7 @@ void FisheriesAttributes(MSEBoxModel *bm, FILE *ofp)
 as the collected records */
 {
 	int b = 0, i = 0, k = 0, z = 0, chrt = 0, j = 0, bb = 0, nraw = 0, indx = 0, nf = 0, ij = 0,
-		sp_id = 0, fishery_id = 0, done_already = 0, sp = 0, ltc = 0;
+		sp_id = 0, fishery_id = 0, done_already = 0, sp = 0, ltc = 0, flagspeffortmodel = 0;
 	double raw = 0, wgt = 0, lngth = 0, correct_size = 0;
 	int cmaxsize = bm->K_num_size - 1;
 
@@ -528,7 +528,7 @@ as the collected records */
 	}
 
 	/* Reset the totals to zero */
-	if(!bm->annual_sample){
+	if(bm->annual_sample == 1){
 		for(b=0; b<bm->nbox; b++){
 			for(i=0; i<bm->K_num_impacted_sp; i++){
 				for(nf=0; nf<bm->K_num_fisheries; nf++){
@@ -537,19 +537,25 @@ as the collected records */
 				}
 			}
 		}
+	}
 
-	/* Get totals since last raw period (e.g. sum over the year)
+	/* Get totals for the year (e.g. sum over the year)
 	*/
+	if(bm->annual_sample == numsteps){
 		for(b=0; b<bm->nbox; b++){
 			if( bm->boxes[b].type != BOUNDARY ) {
 				for(k=0; k<bm->K_num_fished_sp; k++){
 					sp_id = bm->SPid[k];
 					for(nf=0; nf<bm->K_num_fisheries; nf++){
 						/* Assign values */
-						for(ij=0; ij<bm->boxes[b].nz; ij++)
-							fishery[fcatch_id][nf][sp_id][b][attrib_id] += bm->CumCatch[k][nf][b][ij];
-						fishery[feffort_id][nf][sp_id][b][attrib_id] += bm->CumEffort[nf][b];
-						fishery[fdiscards_id][nf][sp_id][b][attrib_id] += bm->CumDiscards[sp_id][nf][b];
+						flagspeffortmodel = (int)(bm->FISHERYprms[nf][flageffortmodel_id]);
+						if((flagspeffortmodel != rec_effort) && (flagspeffortmodel != rec_econ_model)){
+							/* Only collect states for commerical fisheries */
+							for(ij=0; ij<bm->boxes[b].nz; ij++)
+								fishery[fcatch_id][nf][sp_id][b][attrib_id] += bm->CumCatch[k][nf][b][ij];
+							fishery[feffort_id][nf][sp_id][b][attrib_id] += bm->CumEffort[nf][b];
+							fishery[fdiscards_id][nf][sp_id][b][attrib_id] += bm->CumDiscards[sp_id][nf][b];
+						}
 					}
 				}
 
@@ -666,7 +672,7 @@ as the collected records */
 		fprintf(stderr,"Fisheries sizes\n");
 
 	/* Initialise the bins */
-	if(!bm->annual_sample){
+	if(bm->annual_sample == 1){
 		for(i=0; i<bm->K_num_size; i++){
 			for(b=0; b<bm->nfzones; b++){
 				for(k=0; k<bm->K_num_vert_sp; k++){
@@ -691,11 +697,11 @@ as the collected records */
 					lngth = GetLength(wgt,indx);
  					raw = biolVERTinfo[bcatchnums_id][sp][chrt][b];
 					nraw = (int)(ceil(raw));
-					SortLengthWeight(1,1,sizecatchnums_id,z,indx,fishery_id,lngth,nraw,wgt,cmaxsize,attrib_id,&ltc,ofp);
+					SortLengthWeight(bm,1,1,sizecatchnums_id,z,indx,fishery_id,lngth,nraw,wgt,cmaxsize,attrib_id,&ltc,ofp);
 
 					raw = biolVERTinfo[bdiscards_id][sp][chrt][b] / (wgt + TINY);
 					nraw = (int)(ceil(raw));
-					SortLengthWeight(1,1,sizediscardnums_id,z,indx,fishery_id,lngth,nraw,wgt,cmaxsize,attrib_id,&ltc,ofp);
+					SortLengthWeight(bm,1,1,sizediscardnums_id,z,indx,fishery_id,lngth,nraw,wgt,cmaxsize,attrib_id,&ltc,ofp);
 				}
 			}
 		}
@@ -759,7 +765,7 @@ as the collected records */
 		}
 
 		/* Correct vertebrate estimates for number of samples in the year */
-		correct_size = numsteps + 1.0;
+		correct_size = numsteps;
 		for(z=0; z<bm->nfzones; z++){
 			for(sp=0; sp<bm->K_num_invfished; sp++){
 				for(j=0; j<(fdiscards_id+1); j++){
@@ -788,7 +794,7 @@ void FishAttributes(MSEBoxModel *bm, FILE *ofp)
 		fprintf(stderr,"Fish attributes\n");
 
 	/* Initialise the bins */
-	if(!bm->annual_sample){
+	if(bm->annual_sample == 1){
 		for(i=0; i<bm->K_num_size; i++)
 			for(b=0; b<bm->nfzones; b++)
 				for(k=0; k<bm->K_num_vert_sp; k++)
@@ -835,7 +841,7 @@ void FishAttributes(MSEBoxModel *bm, FILE *ofp)
 					bioms = raw * wgt;
 					biom[indx][z][attrib_id] += bioms;
 					nraw = (int)(floor(raw));
-					SortLengthWeight(0,1,sizestocknums_id,z,indx,fishery_id,lngth,nraw,wgt,cmaxsize,attrib_id,&ltc,ofp);
+					SortLengthWeight(bm,0,1,sizestocknums_id,z,indx,fishery_id,lngth,nraw,wgt,cmaxsize,attrib_id,&ltc,ofp);
 					nsubages = (int)(ceil(bm->SP_prms[sp][AgeClassSize_id] + 0.5));
 					for(naa=0; naa<nsubages; naa++){
 						/* Assume animal uniformly distributed in age class - may not be right! */
@@ -844,7 +850,7 @@ void FishAttributes(MSEBoxModel *bm, FILE *ofp)
 						LengthAgeKey(z,indx,cmaxsize,lngth,cage,cmaxage,ninsubage,attrib_id);
 					}
 					/* Get estimate of catchability */
-					SortLengthWeight(0,2,sizeselectnums_id,z,indx,fishery_id,lngth,nraw,wgt,cmaxsize,attrib_id,&ltc,ofp);
+					SortLengthWeight(bm,0,2,sizeselectnums_id,z,indx,fishery_id,lngth,nraw,wgt,cmaxsize,attrib_id,&ltc,ofp);
 
 					if(bm->sample_now){
 						/* Production */
@@ -985,7 +991,7 @@ void FishAttributes(MSEBoxModel *bm, FILE *ofp)
 		}
 
 		/* Correct vertebrate estimates for number of samples in the year */
-		correct_size = numsteps + 1.0;
+		correct_size = numsteps;
 		for(z=0; z<bm->nfzones; z++){
 			for(sp=0; sp<bm->K_num_vert_sp; sp++){
 				for(j=0; j<(sdiscards_id+1); j++){ // As sizemat and scondn calculated as indicators
@@ -1067,7 +1073,9 @@ void RealStomachs(MSEBoxModel *bm, FILE *ofp)
 		}
 	}
 
-	CalculateTrophicLevels(bm, trueTL, intruediet, offtruediet, tottruediet, ofp);
+	CalculateTrophicLevels(bm, trueTL, intruediet, 0, ofp);
+	CalculateTrophicLevels(bm, trueTL, offtruediet, 1, ofp);
+	CalculateTrophicLevels(bm, trueTL, tottruediet, 2, ofp);
 
 	return;
 

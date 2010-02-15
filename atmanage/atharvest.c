@@ -337,8 +337,8 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 		sel_curveB = 0, stage = 0, age_mat = 0, flagspfish = 0, flagactive = 0, access_thru_wc = 0,
 		flagmanage = 0, flagchangeSWEPT = 0, SWEPT_num_changes = 0, fishery_dempel = 0, sp_dempel = 0,
 		sp_stock_type = 0, diff = 0, relk = 0, flagimposecatch = 0, boxkey_id = 0, ts_id = 0, flagF = 0, mFC_num_changes = 0,
-		depend_dis = 0, mFC_start_age = 0, adbox = 0, chkbox = 0, flagfcmpa = 0, do_debug_dis_orig = 0;
-	int do_debug = 0, do_debug_dis = 0, do_debug_orig = 0;
+		depend_dis = 0, mFC_start_age = 0, adbox = 0, chkbox = 0, flagfcmpa = 0;
+	int do_debug = 0, do_debug_dis = 0, do_debug_orig = 0, do_debug_dis_orig = 0, do_debug_econ = 0, do_debug_econ_orig = 0;
 
 	/* Comment out the debug flags for speed - only uncomment as needed */
 	if(((bm->debug == debug_fishing) || (bm->debug == debug_histfishing)) && ((guildcase == bm->which_check) || (bm->which_check == not_tracking_flux)) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt <= bm->checkstop)){
@@ -351,8 +351,14 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 	} else
 		do_debug_dis_orig = 0;
 
-//    do_debug_orig = 1;
-//    do_debug_dis  = 1;
+	/*
+	if(((bm->debug == debug_econeffort) || (bm->debug == debug_econ)) && ((guildcase == bm->which_check) || (bm->which_check == not_tracking_flux)) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt <= bm->checkstop)){
+		do_debug_econ_orig = 1;
+	} else
+		do_debug_econ_orig = 0;
+	*/
+
+	//fprintf(llogfp,"Time: %e, %s, do_debug_orig: %d\n", bm->dayt, bm->spNAME[guildcase], do_debug_orig);
 
 
 	if(verbose > 1){
@@ -491,6 +497,16 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			} else if(do_debug_dis_orig){
 				/* As must mean which fleet >= K_num_fisheries */
 				do_debug_dis = 1;
+			}
+
+			if(do_debug_econ_orig && (bm->which_fleet < bm->K_num_fisheries)){
+				if(bm->which_fleet == nf)
+					do_debug_econ = 1;
+				else
+					do_debug_econ = 0;
+			} else if(do_debug_econ_orig){
+				/* As must mean which fleet >= K_num_fisheries */
+				do_debug_econ = 1;
 			}
 
 			//fprintf(llogfp,"Time: %e, do_debug_orig: %d, do_debug: %d\n", bm->dayt, do_debug_orig, do_debug);
@@ -1778,7 +1794,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			**/
 
 
-			if(((do_debug || do_debug_dis) || ((bm->debug == debug_econeffort) || (bm->debug == debug_econ))) && bm->newweek){
+			if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
 			//if((bm->newmonth) && (bm->which_check == guildcase)){
 				fprintf(llogfp,"time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, Catchsum: %e (vs quota: %e), DiscardSum: %e\n",
 					bm->dayt, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], bm->current_box, bm->current_layer, CatchSum[spcat][tscocatch_id], bm->TACamt[spcat][nf][now_id] * kg_2_mg / bm->X_CN, CatchSum[spcat][tscodiscard_id]);

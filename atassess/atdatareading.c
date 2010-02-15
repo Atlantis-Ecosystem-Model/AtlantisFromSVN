@@ -226,11 +226,11 @@ values are read in and averaged or totalled ignoring depth structure.
             etc
 
             */
-            if (bm->flagecosysassess) {
-                for (k=0; k<bm->boxes[b].nz; k++) {
-                    phys[wc_depth_id][b] += bm->boxes[b].dz[k];
-                }
+			for (k=0; k<bm->boxes[b].nz; k++) {
+                phys[wc_depth_id][b] += bm->boxes[b].dz[k];
+            }
 
+            if (bm->flagecosysassess) {
                 for (k=0; k<bm->boxes[b].sm.nz; k++) {
                     phys[sed_depth_id][b] += bm->boxes[b].sm.dz[k];
                     phys[light_sed_id][b] += bm->sedtr[b][k][Light_i];
@@ -432,6 +432,10 @@ values are read in and averaged or totalled ignoring depth structure.
                             biolVERTinfo[bstruct_id][sp][cohort][b] += bm->wctr[b][k][FunctGroupArray[sp].structNTracers[cohort]] * (bm->boxes[b].dz[k] / (phys[wc_depth_id][b] + TINY));
                             biolVERTinfo[bres_id][sp][cohort][b] += bm->wctr[b][k][FunctGroupArray[sp].resNTracers[cohort]] * (bm->boxes[b].dz[k] / (phys[wc_depth_id][b] + TINY));
                             biolVERTinfo[bstocknums_id][sp][cohort][b] += bm->wctr[b][k][FunctGroupArray[sp].NumsTracers[cohort]];
+
+							//fprintf(ofp,"Time: %e, %s-%d in box %d-%d SN: %e (realSN: %e, dz: %e, depth: %e), RN: %e (realRN: %e), nums: %e (realNums: %e)\n",
+							//	bm->dayt, bm->spNAME[sp], cohort, b, k, biolVERTinfo[bstruct_id][sp][cohort][b], bm->wctr[b][k][FunctGroupArray[sp].structNTracers[cohort]], bm->boxes[b].dz[k], phys[wc_depth_id][b], biolVERTinfo[bres_id][sp][cohort][b], bm->wctr[b][k][FunctGroupArray[sp].resNTracers[cohort]], biolVERTinfo[bstocknums_id][sp][cohort][b], bm->wctr[b][k][FunctGroupArray[sp].NumsTracers[cohort]]);
+
 
 							/* Store representative boxes */
 							if((biolVERTinfo[bstruct_id][sp][cohort][b]) && (biolVERTinfo[bres_id][sp][cohort][b]) && (biolVERTinfo[bstocknums_id][sp][cohort][b])){

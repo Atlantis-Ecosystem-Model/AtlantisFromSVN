@@ -523,7 +523,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		for(ns=0; ns<bm->K_num_subfleet; ns++){
 			/* Sanity check on effort levels (in days at sea vs number of boats per subfleet) */
 			down_time = bm->SUBFLEET_ECONprms[nf][ns][down_time_id];
-			max_month_effort = 30.0 * (1 - down_time) * bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+			max_month_effort = bm->month_scalar * (1 - down_time) * bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
 			for(mth=0; mth<maxmonth; mth++){
 				this_effort = 0;
 				for(i=0; i<bm->nbox; i++){
@@ -678,20 +678,23 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	/* To keep harvest and economic libaries in synch, find new max price off prices
 	   read in from the economics parameter file
 	 */
-	for(nf=0; nf<bm->K_num_fisheries; nf++){
-		bm->FISHERYprms[nf][maxsaleprice_id] = 0;
-	}
-	for(sp=0; sp<bm->K_num_fished_sp; sp++){
-		spp_id = bm->SPid[sp];
+	if(bm->UpdateMaxSalePrice){
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
-			if(bm->SP_FISHERYprms[spp_id][nf][saleprice_id] > bm->FISHERYprms[nf][maxsaleprice_id]){
-				bm->FISHERYprms[nf][maxsaleprice_id] = bm->SP_FISHERYprms[spp_id][nf][saleprice_id];
+			bm->FISHERYprms[nf][maxsaleprice_id] = 0;
+		}
+		for(sp=0; sp<bm->K_num_fished_sp; sp++){
+			spp_id = bm->SPid[sp];
+			for(nf=0; nf<bm->K_num_fisheries; nf++){
+				if(bm->SP_FISHERYprms[spp_id][nf][saleprice_id] > bm->FISHERYprms[nf][maxsaleprice_id]){
+					bm->FISHERYprms[nf][maxsaleprice_id] = bm->SP_FISHERYprms[spp_id][nf][saleprice_id];
+				}
 			}
 		}
 	}
 
 	bm->reset_month_val = 0;
 	bm->renewTrade = 0;
+	bm->TaxDone = 0;
 
 	free(EconomicParamStructArray);
 	return;
@@ -1278,6 +1281,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->UseMinValue = (int) readEconValue(bm->ecotest, infile, binary_check, "UseMinValue");
 	bm->MultiPlanEffort = (int) readEconValue(bm->ecotest, infile, binary_check, "MultiPlanEffort");
 	bm->EconLimDemand = (int) readEconValue(bm->ecotest, infile, binary_check, "EconLimDemand");
+	bm->OrigEconCalc = (int) readEconValue(bm->ecotest, infile, binary_check, "OrigEconCalc");
 	bm->econweekly = (int) readEconValue(bm->ecotest, infile, binary_check, "econweekly");
 	bm->quota_trading = (int) readEconValue(bm->ecotest, infile, binary_check, "quota_trading");
 
@@ -1294,6 +1298,12 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 
 	bm->hist_only = (int) readEconValue(bm->ecotest, infile, integer_check, "hist_only");
 	bm->hist_only_timeout = readEconValue(bm->ecotest, infile, integer_check, "hist_only_timeout");
+
+	bm->month_scalar = readEconValue(bm->ecotest, infile, integer_check, "month_scalar");
+	bm->DVstart = readEconValue(bm->ecotest, infile, integer_check, "DVstart");
+	bm->TaxStart = readEconValue(bm->ecotest, infile, integer_check, "TaxStart");
+
+	bm->UseVPUE = (int) readEconValue(bm->ecotest, infile, integer_check, "UseVPUE");
 
 	bm->prop_leave = readEconValue(bm->ecotest, infile, proportion_check, "prop_leave");
 	bm->prop_switch = readEconValue(bm->ecotest, infile, proportion_check, "prop_switch");
@@ -1400,6 +1410,9 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	/* Proportions where buyng and selling kick-on/off */
 	bm->prop_within = readEconValue(bm->ecotest, infile, no_checking, "prop_within");
 	bm->prop_spareend = readEconValue(bm->ecotest, infile, no_checking, "prop_spareend");
+
+	/* Tax information */
+	bm->FixedMinTax = readEconValue(bm->ecotest, infile, no_checking, "FixedMinTax");
 
     printf("********");
 	fflush(stdout);
@@ -1728,6 +1741,7 @@ void economicPreLoadArrayAllocation(MSEBoxModel *bm)
 	bm->QuotaTrade = AllocInit4DArrayDouble(2, bm->K_num_fishedtac_sp, bm->K_num_fisheries, bm->K_num_fisheries, 0.0);
 	bm->SpatialBlackBook = AllocInit5DArrayDouble(K_num_BBook_prms, bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->SpatialCPUE = AllocInit4DArrayDouble(bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	bm->SpatialVPUE = AllocInit4DArrayDouble(bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->SpatialDisPUE = AllocInit4DArrayDouble(bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->SUBFISHERYtarget = (int ***)AllocInit3DArrayDouble(bm->K_num_fished_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->SUBFLEET_ECONprms = AllocInit3DArrayDouble(K_sub_fleet_params, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);

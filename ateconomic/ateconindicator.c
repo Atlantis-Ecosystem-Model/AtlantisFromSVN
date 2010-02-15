@@ -45,12 +45,6 @@ void Economic_Indicators(MSEBoxModel *bm, FILE *llogfp)
 	/* Get overall catch value */
 	Total_Catch_Value(bm, llogfp);
 
-	/* Update profit and rent if appropriate (i.e. not annual check) */
-	if(bm->TofY){
-		Marginal_Profit_Calc(bm, llogfp);
-		Marginal_Rent_Calc(bm, llogfp);
-	}
-
 	/* Calculate economic indicators */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
@@ -252,7 +246,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	double saleprice = bm->SUBFLEET_ECONprms[nf][ns][totcatch_saleprice_id];
 	FisheryTimeSeries *this_fuel = &bm->tsGDP[key_id];
 
-	if(((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
+	if(((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && (bm->dayt > bm->checkstart) && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
 		do_debug = 1;
 	} else
 		do_debug = 0;
@@ -270,20 +264,28 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	auto_coefft = bm->FUELprms[auto_coefft_id];
 	resid = tsEval(&this_fuel->ts, bm->FuelCost_id, bm->t);
 	fuel_cost_scalar = bm->SUBFLEET_ECONprms[nf][ns][fuel_cost_id];
-	fuel_cost = (fuel_intercept + trend_coefft * bm->thisyear
-		+ month_coefft + auto_coefft * resid) * fuel_cost_scalar / 100.0;	/* Converting cents to $ */
+	fuel_cost = (fuel_intercept + trend_coefft * bm->thisyear + month_coefft + auto_coefft * resid) * fuel_cost_scalar / 100.0;	/* Total fuel per day, converting cents to $ */
+
+	if(do_debug){
+	//if(bm->dayt > bm->checkstart){
+		fprintf(llogfp,"Time: %e %s-%d fuel_cost: %e, fuel_intercept: %e, trend_coefft: %e, thisyear: %d, month_coefft: %e, auto_coefft: %e, resid: %e, fuel_cost_scalar/100.0: %e\n",
+			bm->dayt, bm->fisheryNAME[nf], ns, fuel_cost, fuel_intercept, trend_coefft, bm->thisyear, month_coefft, auto_coefft, resid, fuel_cost_scalar / 100.0);
+	}
+
 	capital_cost = bm->SUBFLEET_ECONprms[nf][ns][capital_cost_id];
 	gear_cost = bm->SUBFLEET_ECONprms[nf][ns][gear_cost_id];
 	fixed_cost = bm->SUBFLEET_ECONprms[nf][ns][fixed_cost_id] + (capital_cost * 30.0);
-	var_cost = (fuel_cost + gear_cost) * bm->EffortSchedule[nf][ns][bm->MofY][expect_id];
+	//var_cost = (fuel_cost + gear_cost) * bm->EffortSchedule[nf][ns][bm->MofY][expect_id];
+	var_cost = (fuel_cost + gear_cost) * bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id];
 	unload_cost = bm->SUBFLEET_ECONprms[nf][ns][unload_cost_id] * catch_in_hold;
 	bm->SUBFLEET_ECONprms[nf][ns][var_cost_id] = var_cost;
 	bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] = fixed_cost + var_cost + unload_cost;
 	cost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];
 
 	if(do_debug){
-		fprintf(llogfp,"Time: %e, %s-%d has cost_ind = %e fixed: %e, var: %e (cap: %e, fuel: %e, gear: %e, EffortSchedule: %e)\n",
-			bm->dayt, bm->fisheryNAME[nf], ns, bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id], fixed_cost, var_cost, capital_cost, fuel_cost, gear_cost, bm->EffortSchedule[nf][ns][bm->MofY][expect_id]);
+	//if(bm->dayt > bm->checkstart){
+		fprintf(llogfp,"Time: %e %s-%d totcost: %e, fixed: %e (fix: %e, capital %e), var: %e (fuel: %e, diesel: %e, gear: %e, effort: %e), unloaded: %e (unload: %e, catchinhold: %e)\n",
+			bm->dayt, bm->fisheryNAME[nf], ns, bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id], fixed_cost, bm->SUBFLEET_ECONprms[nf][ns][fixed_cost_id], (capital_cost * 30.0), var_cost, fuel_cost, (fuel_intercept + trend_coefft * bm->thisyear + month_coefft + auto_coefft * resid), gear_cost, bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id], unload_cost, bm->SUBFLEET_ECONprms[nf][ns][unload_cost_id], catch_in_hold);
 	}
 
 	/* Overall CPUE */
@@ -402,8 +404,11 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 			current_catch = bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id];
 			gvp += saleprice * current_catch;
 
-			//fprintf(llogfp,"Time: %e, %s-%d %s value: %e, saleprice: %e, catch: %e, gvp: %e\n",
-			//	bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[spp_id], (saleprice * current_catch), saleprice, current_catch, gvp);
+			if(((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && (bm->dayt > bm->checkstart) && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
+			//if(bm->dayt > bm->checkstart)
+				fprintf(llogfp,"Time: %e, %s-%d %s value: %e, saleprice: %e, catch: %e, gvp: %e\n",
+					bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[spp_id], (saleprice * current_catch), saleprice, current_catch, gvp);
+			}
 
 		} else {
 			/* Dan Holland fleet revenue calculation - uses area specific
@@ -444,9 +449,9 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 					catch_count += bm->SP_prms[sp][spconcern_id] * bm->TotCumDiscards[sp][nf];
 			}
 			if(catch_count > quota){
-				tax_revenue += bm->SP_FISHERYprms[sp][nf][tax_id] * bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id];
+				tax_revenue += bm->SP_FISHERYprms[sp][nf][taxpaid_id] * bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id];
 				if(bm->BycatchCountDiscards){
-					tax_revenue += bm->SP_FISHERYprms[sp][nf][tax_id] * bm->SP_prms[sp][spconcern_id] * bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id];
+					tax_revenue += bm->SP_FISHERYprms[sp][nf][taxpaid_id] * bm->SP_prms[sp][spconcern_id] * bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id];
 				}
 			}
 
@@ -599,6 +604,11 @@ void Expected_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] = fixed_cost + var_cost + unload_cost;
 	cost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];
 
+	if(((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && (bm->dayt > bm->checkstart) && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
+		fprintf(llogfp,"Time: %e %s-%d totcost: %e, fixed: %e (fix: %e, capital %e), var: %e (fuel: %e, gear: %e, expeffort: %e), unloaded: %e (unload: %e, catchinhold: %e)\n",
+			bm->dayt, bm->fisheryNAME[nf], ns, bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id], fixed_cost, bm->SUBFLEET_ECONprms[nf][ns][fixed_cost_id], (capital_cost * 30.0), var_cost, fuel_cost, gear_cost, bm->EffortSchedule[nf][ns][bm->MofY][expect_id], unload_cost, bm->SUBFLEET_ECONprms[nf][ns][unload_cost_id], catch_in_hold);
+	}
+	
 	/* Cost / ton */
 	bm->SUBFLEET_ECONprms[nf][ns][cost_ton_ind_id] = cost / (CPUE * TripLength + small_num);
 
@@ -686,8 +696,20 @@ void Update_Econ_Indx(MSEBoxModel *bm, FILE *llogfp)
 			/* Rent (profit) */
 			bm->econindx[nf][overallrent_id] += tot_marg_rent[nf][ns];
 
+			if(((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && (bm->dayt > bm->checkstart) && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
+				//if(bm->dayt > bm->checkstart)
+					fprintf(llogfp,"Time: %e, %s totrent: %e %s-%d contrib: %e\n", 
+						bm->dayt, bm->fisheryNAME[nf], bm->econindx[nf][overallrent_id], bm->fisheryNAME[nf], ns, tot_marg_rent[nf][ns]);
+			}
+
 			/* Gross value */
 			bm->econindx[nf][GrossVal_id] += bm->SUBFLEET_ECONprms[nf][ns][gvp_ind_id];
+
+			//if(bm->dayt > bm->checkstart)
+			if(((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && (bm->dayt > bm->checkstart) && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
+				fprintf(llogfp,"Time: %e, %s totGVP: %e %s-%d contrib: %e\n", 
+					bm->dayt, bm->fisheryNAME[nf], bm->econindx[nf][GrossVal_id], bm->fisheryNAME[nf], ns, bm->SUBFLEET_ECONprms[nf][ns][gvp_ind_id]);
+			}
 
 			/* Gross value */
 			bm->econindx[nf][GrossTax_id] += bm->SUBFLEET_ECONprms[nf][ns][tax_ind_id];

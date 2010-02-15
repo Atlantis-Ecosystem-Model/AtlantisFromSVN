@@ -177,7 +177,8 @@ int    *numsort = 0;
 int    *permpivot = 0;
 int	   **stomachs = 0;
 
-double **coefftmat = 0;
+double *sumDiet = 0;
+double **lhsmat = 0;
 double ***cvsample = 0;
 double *food = 0;
 double *fooditems = 0;

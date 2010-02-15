@@ -546,8 +546,12 @@ void SpatialCPUEFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 		quit("SpatialCPUEFunction - fishery Index not found %s, original parameter = %s\n", fisheryStr, str);
 
 	readArray(&values, bm->nbox, valueStr, fp, no_checking, str);
-	for(i=0; i < bm->nbox; i++)
+	for(i=0; i < bm->nbox; i++){
 		bm->SpatialCPUE[fisheryIndex][index][monthIndex][i] = values[i];
+
+		/* Start with VPUE matching CPUE */
+		bm->SpatialVPUE[fisheryIndex][index][monthIndex][i] = bm->SpatialCPUE[fisheryIndex][index][monthIndex][i];
+	}
 
 	// Free allocated memory
 	free(values);
@@ -615,7 +619,7 @@ void taxFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 
 	for(i=0; i < bm->K_num_fisheries; i++)
 	{
-		bm->SP_FISHERYprms[speciesIndex][i][tax_id] = values[i];
+		bm->SP_FISHERYprms[speciesIndex][i][origtax_id] = values[i];
 	}
 
 	// Free allocated memory
