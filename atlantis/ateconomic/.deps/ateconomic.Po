@@ -1,39 +1,45 @@
 ateconomic.o: ateconomic.c /usr/include/stdio.h /usr/include/features.h \
-  /usr/include/sys/cdefs.h /usr/include/bits/wordsize.h \
-  /usr/include/gnu/stubs.h /usr/include/gnu/stubs-32.h \
-  /usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stddef.h \
-  /usr/include/bits/types.h /usr/include/bits/typesizes.h \
-  /usr/include/libio.h /usr/include/_G_config.h /usr/include/wchar.h \
-  /usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stdarg.h \
-  /usr/include/bits/stdio_lim.h /usr/include/bits/sys_errlist.h \
-  /usr/include/stdlib.h /usr/include/sys/types.h /usr/include/time.h \
-  /usr/include/endian.h /usr/include/bits/endian.h \
-  /usr/include/sys/select.h /usr/include/bits/select.h \
-  /usr/include/bits/sigset.h /usr/include/bits/time.h \
-  /usr/include/sys/sysmacros.h /usr/include/bits/pthreadtypes.h \
-  /usr/include/alloca.h /usr/include/math.h /usr/include/bits/huge_val.h \
-  /usr/include/bits/mathdef.h /usr/include/bits/mathcalls.h \
-  ../sjwlib/include/sjwlib.h ../atlantisUtil/include/atlantisMem.h \
-  ../sjwlib/include/sjwalloc.h ../sjwlib/include/txt_param.h \
-  ../sjwlib/include/polyline.h ../sjwlib/include/colourtable.h \
-  ../sjwlib/include/mapproj.h ../sjwlib/include/datafile.h \
-  ../sjwlib/include/pointsourcesink.h ../sjwlib/include/timeseries.h \
-  ../sjwlib/include/ptrack.h ../sjwlib/include/xytoij.h \
-  ../sjwlib/include/gridlib.h ../atecology/include/atlog.h \
-  ../ateconomic/include/ateconomic.h \
-  ../atlantismain/include/atlantisboxmodel.h \
-  ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
-  ../atphysics/include/atPhysicsModule.h \
-  ../atecology/include/atecologyModule.h \
-  ../ateconomic/include/atEconomicModule.h \
-  ../atCLAMLink/include/atCLAMModule.h \
-  ../atlantisUtil/include/atlantisutil.h \
-  ../atlantisUtil/include/atFisheryStructure.h \
-  ../atharvest/include/atHarvestLib.h
+ /usr/include/bits/predefs.h /usr/include/sys/cdefs.h \
+ /usr/include/bits/wordsize.h /usr/include/gnu/stubs.h \
+ /usr/include/gnu/stubs-32.h \
+ /usr/lib/gcc/i486-linux-gnu/4.4.1/include/stddef.h \
+ /usr/include/bits/types.h /usr/include/bits/typesizes.h \
+ /usr/include/libio.h /usr/include/_G_config.h /usr/include/wchar.h \
+ /usr/lib/gcc/i486-linux-gnu/4.4.1/include/stdarg.h \
+ /usr/include/bits/stdio_lim.h /usr/include/bits/sys_errlist.h \
+ /usr/include/stdlib.h /usr/include/sys/types.h /usr/include/time.h \
+ /usr/include/endian.h /usr/include/bits/endian.h \
+ /usr/include/bits/byteswap.h /usr/include/sys/select.h \
+ /usr/include/bits/select.h /usr/include/bits/sigset.h \
+ /usr/include/bits/time.h /usr/include/sys/sysmacros.h \
+ /usr/include/bits/pthreadtypes.h /usr/include/alloca.h \
+ /usr/include/math.h /usr/include/bits/huge_val.h \
+ /usr/include/bits/huge_valf.h /usr/include/bits/huge_vall.h \
+ /usr/include/bits/inf.h /usr/include/bits/nan.h \
+ /usr/include/bits/mathdef.h /usr/include/bits/mathcalls.h \
+ ../sjwlib/include/sjwlib.h ../atlantisUtil/include/atlantisMem.h \
+ ../sjwlib/include/sjwalloc.h ../sjwlib/include/txt_param.h \
+ ../sjwlib/include/polyline.h ../sjwlib/include/colourtable.h \
+ ../sjwlib/include/mapproj.h ../sjwlib/include/datafile.h \
+ ../sjwlib/include/pointsourcesink.h ../sjwlib/include/timeseries.h \
+ ../sjwlib/include/ptrack.h ../sjwlib/include/xytoij.h \
+ ../sjwlib/include/gridlib.h ../atecology/include/atlog.h \
+ ../ateconomic/include/ateconomic.h \
+ ../atlantismain/include/atlantisboxmodel.h \
+ ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
+ ../atphysics/include/atPhysicsModule.h \
+ ../atecology/include/atecologyModule.h \
+ ../ateconomic/include/atEconomicModule.h \
+ ../atCLAMLink/include/atCLAMModule.h \
+ ../atlantisUtil/include/atlantisutil.h \
+ ../atlantisUtil/include/atFisheryStructure.h \
+ ../atharvest/include/atHarvestLib.h
 
 /usr/include/stdio.h:
 
 /usr/include/features.h:
+
+/usr/include/bits/predefs.h:
 
 /usr/include/sys/cdefs.h:
 
@@ -43,7 +49,7 @@ ateconomic.o: ateconomic.c /usr/include/stdio.h /usr/include/features.h \
 
 /usr/include/gnu/stubs-32.h:
 
-/usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stddef.h:
+/usr/lib/gcc/i486-linux-gnu/4.4.1/include/stddef.h:
 
 /usr/include/bits/types.h:
 
@@ -55,7 +61,7 @@ ateconomic.o: ateconomic.c /usr/include/stdio.h /usr/include/features.h \
 
 /usr/include/wchar.h:
 
-/usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stdarg.h:
+/usr/lib/gcc/i486-linux-gnu/4.4.1/include/stdarg.h:
 
 /usr/include/bits/stdio_lim.h:
 
@@ -70,6 +76,8 @@ ateconomic.o: ateconomic.c /usr/include/stdio.h /usr/include/features.h \
 /usr/include/endian.h:
 
 /usr/include/bits/endian.h:
+
+/usr/include/bits/byteswap.h:
 
 /usr/include/sys/select.h:
 
@@ -88,6 +96,14 @@ ateconomic.o: ateconomic.c /usr/include/stdio.h /usr/include/features.h \
 /usr/include/math.h:
 
 /usr/include/bits/huge_val.h:
+
+/usr/include/bits/huge_valf.h:
+
+/usr/include/bits/huge_vall.h:
+
+/usr/include/bits/inf.h:
+
+/usr/include/bits/nan.h:
 
 /usr/include/bits/mathdef.h:
 
