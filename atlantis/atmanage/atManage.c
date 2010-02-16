@@ -581,7 +581,7 @@ FPTYPE Effort_Restrict_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, in
  */
 FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) {
 	int sp, nstock, max_sp, taccount, sp_basket_mem, regtaccount, nreg, co_basket_sp, flagTACparticipate, sp_reg, sp_TAC_mgmt, sp_coTAC_mgmt, nf,
-			cumTripLim_mgmt, Right_To_Count, sp_basketTAC_mgmt, sp_regionalTAC_mgmt, nid, flag_commonpool_TAC, in_quota;
+			cumTripLim_mgmt, Right_To_Count, sp_basketTAC_mgmt, sp_regionalTAC_mgmt, flag_commonpool_TAC, in_quota;
 	FPTYPE TAC, basketCatch, regTAC_scale, regC_scale, baseEFF_scale1, baskEFF_scale1, regEFF_scale1, CumCatch, totCumCatch;
 	FPTYPE EFF_scale1 = 1.0;
 
@@ -829,7 +829,7 @@ FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 			taccount = 0;
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isTAC == TRUE) {
-					sp_reg = (int) (FunctGroupArray[nid].speciesParams[regionalSP_id]);
+					sp_reg = (int) (FunctGroupArray[sp].speciesParams[regionalSP_id]);
 
 					if (bm->manage_reg)
 						nstock = bm->K_num_active_reg;
