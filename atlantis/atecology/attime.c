@@ -7,24 +7,28 @@
    Author:	Beth Fulton
    Created:	21/9/2004
    Purpose:	C file for process subroutines for south east ecological model
-   Revisions: 11/8/2004 Created msetime.c from time routines in mseecomproc.c
+   Revisions:
 
-			  21/9/2004 Created attime.c from msetime.c
+ 11/8/2004 Created msetime.c from time routines in mseecomproc.c
 
-			  16/8/2005 Put in default case for all switch statements
+ 21/9/2004 Created attime.c from msetime.c
 
-			  29/11/2008 Beth Fulton
-			     Allowed for a wider range of timesteps (when defining night and day)
+ 16/8/2005 Put in default case for all switch statements
 
-			  08-04-2009 Bec Gorton
-			  Finished off code that Beth wrote to calculate the proportion of the current day
-			  that is in sunlight for each box. This means the primary producer light limitation
-			  calculations should be more accurate. The timeODay function has also been rewritten.
+ 29/11/2008 Beth Fulton
+ Allowed for a wider range of timesteps (when defining night and day)
 
-			  04-06-2009 Bec Gorton
-			  Added debugging code to print out the lat and lon of the boxes so that
-			  i can check the projection is correct.
+ 08-04-2009 Bec Gorton
+ Finished off code that Beth wrote to calculate the proportion of the current day
+ that is in sunlight for each box. This means the primary producer light limitation
+ calculations should be more accurate. The timeODay function has also been rewritten.
 
+ 04-06-2009 Bec Gorton
+ Added debugging code to print out the lat and lon of the boxes so that
+ i can check the projection is correct.
+
+ 16-02-2010 Bec Gorton
+ Added the BioActive function to this file.
 **/
 
 /*  Open library routines */
@@ -38,6 +42,7 @@
 
 static int TimeODay(MSEBoxModel *bm, double modeldt, double startday, double nowday);
 static void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt);
+static void  BioActive(MSEBoxModel *bm, FILE *llogfp);
 
 /*************************************************************************//**
  *	This routine is the main time procedure in the ecological module.
@@ -365,3 +370,34 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
 	return;
 }
 
+
+
+/**
+ *
+ *	\brief This subroutine determines which consumer groups and fisheries
+ *	are active, light limitation prevents the primary producers from being
+ *	active at night. A 2 indicates no preference, 1 = day and 0 = night.
+ *
+ */
+static void BioActive(MSEBoxModel *bm, FILE *llogfp)
+
+{
+	int nsp = 0, flag_sp_day = 0, do_anyway = 0;
+
+	if (verbose > 1)
+		printf("Activity patterns determined\n");
+
+	if (bm->dt == 86400.0)
+		do_anyway = 1;
+
+	for (nsp = 0; nsp < bm->K_num_tot_sp; nsp++) {
+		flag_sp_day = (int) (FunctGroupArray[nsp].speciesParams[flagactive_id]);
+		if ((flag_sp_day == 2) || (bm->flagday == flag_sp_day) || do_anyway)
+			FunctGroupArray[nsp].speciesParams[active_id] = 1;
+		else
+			FunctGroupArray[nsp].speciesParams[active_id] = 0;
+	}
+
+	return;
+
+}
