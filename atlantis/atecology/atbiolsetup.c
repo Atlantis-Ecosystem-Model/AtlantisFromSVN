@@ -16,225 +16,229 @@
 
     Revisions: 8/8/2004 Created msebiolsetup.c from the sebiolsetup.c file
 
-			   15/8/2004 Cut-back to only contain parameters and arrays relevant
-			      to biological and ecological processes (except for general
-				  arrays now stored in MSEBoxModel structure, which are created
-				  and initialised in msebm.c)
+ 15/8/2004 Cut-back to only contain parameters and arrays relevant
+  to biological and ecological processes (except for general
+  arrays now stored in MSEBoxModel structure, which are created
+  and initialised in msebm.c)
 
-			   17/8/2004 Many species specific parameter arrays (especially for
-			      vertebrate groups) moved to bm->SP_prms
+ 17/8/2004 Many species specific parameter arrays (especially for
+  vertebrate groups) moved to bm->SP_prms
 
-			   21/9/2004 Created atbiolsetup.c from msebiolsetup.c. And renamed
- 				   FSL, FSO, FSF, FST and FSG to generic names so apply to
- 				   other models/generic case.
- 				   FSL -> FDC  (Ling -> Demersal_DC_Fish)
- 				   FSO -> FDO  (Orange_Roughy -> Demersal_O_Fish)
- 				   FSF -> FDB  (Flathead -> Demersal_B_Fish)
- 				   FST -> FVO  (Bluefin_Tuna -> Pisciv_O_Fish)
- 				   FSG -> SHB  (Gummy_Shark -> Shark_B)
+ 21/9/2004 Created atbiolsetup.c from msebiolsetup.c. And renamed
+   FSL, FSO, FSF, FST and FSG to generic names so apply to
+   other models/generic case.
+   FSL -> FDC  (Ling -> Demersal_DC_Fish)
+   FSO -> FDO  (Orange_Roughy -> Demersal_O_Fish)
+   FSF -> FDB  (Flathead -> Demersal_B_Fish)
+   FST -> FVO  (Bluefin_Tuna -> Pisciv_O_Fish)
+   FSG -> SHB  (Gummy_Shark -> Shark_B)
 
-				22/9/2004 Replaced numbers in switch statements with id
-					guild numbers. Also added age parameter calls for
-					aging and reproduction of invertebrates
+ 22/9/2004 Replaced numbers in switch statements with id
+	guild numbers. Also added age parameter calls for
+	aging and reproduction of invertebrates
 
-				30/9/2004 Added read-in of extra trophic link parameters for exiting
-				    groups so they match the generic diet matrix (see comments
-					in atprocess.c)
+ 30/9/2004 Added read-in of extra trophic link parameters for exiting
+	groups so they match the generic diet matrix (see comments
+	in atprocess.c)
 
-				15/10/2004 Added BML and BFF.
+ 15/10/2004 Added BML and BFF.
 
-			    19/10/2004 Added Prawns
+ 19/10/2004 Added Prawns
 
-			    24/10/2004 Added soft sediments
+ 24/10/2004 Added soft sediments
 
-			    26/10/2004 Added FBP, FVB, SP, FDE, FDF, SHR, SSK, REP, WDG. Also
-				    removed juvenileCEP as now handled explicitly via cephalopod
-					aging and migration
+ 26/10/2004 Added FBP, FVB, SP, FDE, FDF, SHR, SSK, REP, WDG. Also
+	removed juvenileCEP as now handled explicitly via cephalopod
+	aging and migration
 
-				14/11/2004 Put all feeding preferences into arrays rather than
-				    individual parameters
+ 14/11/2004 Put all feeding preferences into arrays rather than
+	individual parameters
 
-				15/11/2004 Put in flagseperate so CEP and PWN can be individual
-				    groups without size structure
+ 15/11/2004 Put in flagseperate so CEP and PWN can be individual
+	groups without size structure
 
-				6/12/2004 Mapped KMIGa to Migration so same call can always be used
+ 6/12/2004 Mapped KMIGa to Migration so same call can always be used
 
-				6/12/2004 Corrected typo in getVertIndex (assigning WHB values to WHT)
+ 6/12/2004 Corrected typo in getVertIndex (assigning WHB values to WHT)
 
-				19/1/2005 Added Microphytobenthos (MB) and corrected feeding id
-					match-up so differentiates between detritus in water column ans
-					sediments.
+ 19/1/2005 Added Microphytobenthos (MB) and corrected feeding id
+	match-up so differentiates between detritus in water column ans
+	sediments.
 
-				2/2/2005 Added Microphytobenthos as cover type and took out limit on number
-					of groups that can migrate out.
+ 2/2/2005 Added Microphytobenthos as cover type and took out limit on number
+	of groups that can migrate out.
 
-				28/3/2005 Added bm->do_availflag, BioFlag[] and ActiveFlag[] so that
-					can check if only want active groups advected (so rounding errors
-					don't add up to non-negligible flows in backwaters).
+ 28/3/2005 Added bm->do_availflag, BioFlag[] and ActiveFlag[] so that
+	can check if only want active groups advected (so rounding errors
+	don't add up to non-negligible flows in backwaters).
 
-				29/3/2005 Added bm->DIN_id so can track "stock size" of DIN. Increased
-				   totbiom, totfishpop, totinitpop from bm->K_num_vert_sp + K_num_prey
-				   entries to bm->K_num_tot_sp to allow for the DIN entry.
+ 29/3/2005 Added bm->DIN_id so can track "stock size" of DIN. Increased
+   totbiom, totfishpop, totinitpop from bm->K_num_vert_sp + K_num_prey
+   entries to bm->K_num_tot_sp to allow for the DIN entry.
 
-				9/4/2005 Added parameters needed for new generalised form of invertebrate
-				   equations (using Invert_Activities())
+ 9/4/2005 Added parameters needed for new generalised form of invertebrate
+   equations (using Invert_Activities())
 
-				13/7/2005 Added readkeyprm_darray_checked() and extended readValue() so
-					that knows what data is expected so that can check on readin for
-					obvious parameter errors
+ 13/7/2005 Added readkeyprm_darray_checked() and extended readValue() so
+	that knows what data is expected so that can check on readin for
+	obvious parameter errors
 
-				16/8/2005 Replaced numbers in readValue() and readkeyprm_darray_checked()
-					calls with read-in type id numbers (no_checking, binary_check,
-					proportion_check, probability_check, integer_check). Also put
-					in default case for all switch statements
+ 16/8/2005 Replaced numbers in readValue() and readkeyprm_darray_checked()
+	calls with read-in type id numbers (no_checking, binary_check,
+	proportion_check, probability_check, integer_check). Also put
+	in default case for all switch statements
 
-				1/9/2005 Added multiple stock structure (horizontal and vertical)
+ 1/9/2005 Added multiple stock structure (horizontal and vertical)
 
-				2/9/2005 Moved KDENR to array to accomodate recruitment to multiple stocks
+ 2/9/2005 Moved KDENR to array to accomodate recruitment to multiple stocks
 
-				4/10/2005 Added boundary_check() routine and recruit_hdistrib check in
-					initPopulations() routine to avoid some of the typical movement model
-					errors associated with mistakes in configuration and parameter files
+ 4/10/2005 Added boundary_check() routine and recruit_hdistrib check in
+	initPopulations() routine to avoid some of the typical movement model
+	errors associated with mistakes in configuration and parameter files
 
-				1/12/2005 Corrected omission of Kcov_SHB parameters.
+ 1/12/2005 Corrected omission of Kcov_SHB parameters.
 
-				24/2/2006 Added flagrandom read-in so can turn off stochastic components
+ 24/2/2006 Added flagrandom read-in so can turn off stochastic components
 
-				3/4/2006 Moved handling of first year carry over recruits from
-					initBiology() to AnnualBiology()
-				29/01/2008 Bec Gorton
-				 Changed the file input code to use the new file io algorithm. Files are first
-				 parsed to put start and end tags around parameter groups. The file is then
-				 parsed a second time. Each start tag is associated with a function that is
-				 used to load the data from the input files into the arrays.
+ 3/4/2006 Moved handling of first year carry over recruits from
+	initBiology() to AnnualBiology()
+ 29/01/2008 Bec Gorton
+ Changed the file input code to use the new file io algorithm. Files are first
+ parsed to put start and end tags around parameter groups. The file is then
+ parsed a second time. Each start tag is associated with a function that is
+ used to load the data from the input files into the arrays.
 
-				26-05-2008 Bec Gorton
-				Changed all references from bm->VERTind to the tracer arrays associated with
-				each functional group.
-				The trnamelist is now automatically generated by the name in the functional group
-				input file. This also means the original tracer values
+ 26-05-2008 Bec Gorton
+ Changed all references from bm->VERTind to the tracer arrays associated with
+ each functional group.
+ The trnamelist is now automatically generated by the name in the functional group
+ input file. This also means the original tracer values
 
-                14-06-2008 Bec Gorton
-                Updated code to dynamically build the bm->dinfo array instead of
-                reading in a blank diagnostic file on start up.
+ 14-06-2008 Bec Gorton
+ Updated code to dynamically build the bm->dinfo array instead of
+ reading in a blank diagnostic file on start up.
 
-                16/7/2008 Bec Gorton
-                Changed the BioProcess code to store the resulting tracer values straigh into
-                newwctr and newsedtr instead of Yp. This means Yp is no longer needed.
-                This also means that the values of Yp do not need to be copied back to newwctr and
-                newsedtr in the main loop.
+ 16/7/2008 Bec Gorton
+ Changed the Box_Bio_Process code to store the resulting tracer values straigh into
+ newwctr and newsedtr instead of Yp. This means Yp is no longer needed.
+ This also means that the values of Yp do not need to be copied back to newwctr and
+ newsedtr in the main loop.
 
-				12/08/2008 Bec Gorton
-				Moved some of the invert properties into the new invertProps structure in the
-				FunctGroup structure. Tyring to get a more OO approach to functional group properties.
+ 12/08/2008 Bec Gorton
+ Moved some of the invert properties into the new invertProps structure in the
+ FunctGroup structure. Tyring to get a more OO approach to functional group properties.
 
-				01/10/2008 Bec Gorton
-				Moved the bm->pSPEat values into the funct group structure so that they
-				could easily be changed to cohort dependant.
+ 01/10/2008 Bec Gorton
+ Moved the bm->pSPEat values into the funct group structure so that they
+ could easily be changed to cohort dependant.
 
-                02/10/2008 Bec Gorton
-                bm->pSPVERTeat values for jPWN and jCEP are now set to the CEP and PWN values.
+ 02/10/2008 Bec Gorton
+ bm->pSPVERTeat values for jPWN and jCEP are now set to the CEP and PWN values.
 
-                24/10/2008 Bec Gorton
-                Removed the spPREYid array as no longer needed.
+ 24/10/2008 Bec Gorton
+ Removed the spPREYid array as no longer needed.
 
-                03/11/2008 Bec Gorton
-                Moved the BBthresh and BBdamp values into the speciesParam arrays so that
-                we can make this a generic feature.
+ 03/11/2008 Bec Gorton
+ Moved the BBthresh and BBdamp values into the speciesParam arrays so that
+ we can make this a generic feature.
 
-                05/11/2008 Bec Gorton
-                Moved the KDEP values into the speciesParams. This is now read in via the atbiolSpeciesParamIO.c functions.
-				The KUP and KLP values are also set in the ecol_readSpeciesParam function.
+ 05/11/2008 Bec Gorton
+ Moved the KDEP values into the speciesParams. This is now read in via the atbiolSpeciesParamIO.c functions.
+ The KUP and KLP values are also set in the ecol_readSpeciesParam function.
 
-				16/01/2009 Bec Gorton
-				Changed bm->targetspbiom to store values for each species - then we just check the isImpacted flag
-				for each functional group.
+ 16/01/2009 Bec Gorton
+ Changed bm->targetspbiom to store values for each species - then we just check the isImpacted flag
+ for each functional group.
 
-				30-01-2009 Bec Gorton
-				Added a check on Schange_max_num value before freeing the SChange array.
+ 30-01-2009 Bec Gorton
+ Added a check on Schange_max_num value before freeing the SChange array.
 
-				20-01-2009 Bec Gorton
-				Added the age_structure_prey species param. If this is true then the prey availability
-				value in the bm->pSPageeat array is used instead of the more generic pSPEat value.
-				Resized the following arrays:
-				totden
-				leftden
-				currentden
-				newden
-				VERTinfo
-				init_stock_struct_prop
-				bm->stock_struct_prop
-				These all had dimensions of bm->K_num_vert_sp and thats been changed to bm_>K_num_tot_sp.
+ 20-01-2009 Bec Gorton
+ Added the age_structure_prey species param. If this is true then the prey availability
+ value in the bm->pSPageeat array is used instead of the more generic pSPEat value.
+ Resized the following arrays:
+ totden
+ leftden
+ currentden
+ newden
+ VERTinfo
+ init_stock_struct_prop
+ bm->stock_struct_prop
+ These all had dimensions of bm->K_num_vert_sp and thats been changed to bm_>K_num_tot_sp.
 
-				Moved the spMinMax array into the FunctGroup structure.
+ Moved the spMinMax array into the FunctGroup structure.
 
-				21-01-2009 Bec Gorton
-				Moving the KTUR and KIIR values into the species parameters. Also moved the following
-				parameters that were stored in the invertProps into the species params:
-				vl, ht, KN, KS, KF, KI_T15, KI, KLYS, SP_IRR, mD, mO, mS, KDEP. KO2, KO2LIM, max, low, thresh
-				and sat.
+ 21-01-2009 Bec Gorton
+ Moving the KTUR and KIIR values into the species parameters. Also moved the following
+ parameters that were stored in the invertProps into the species params:
+ vl, ht, KN, KS, KF, KI_T15, KI, KLYS, SP_IRR, mD, mO, mS, KDEP. KO2, KO2LIM, max, low, thresh
+ and sat.
 
-				02-20-2009 Beth Fulton
-				Added the new HomeRange code. Also change the small variable to be called small_num.
+ 02-20-2009 Beth Fulton
+ Added the new HomeRange code. Also change the small variable to be called small_num.
 
-				19-03-2009 Bec Gorton
-				Got rid of the cover2guild array - the coverTrace values in the FunctGroupArray is now used.
-				Got rid of the epiPREYid and epiSPnid2guild arrays. We can now just use the habitat type to pick
-				up epibenthic prey.
-				Removed MOVEid - no longer used.
-				Removed InvertMOVEID - just use the tracer values in the FunctGroupArray.
+ 19-03-2009 Bec Gorton
+ Got rid of the cover2guild array - the coverTrace values in the FunctGroupArray is now used.
+ Got rid of the epiPREYid and epiSPnid2guild arrays. We can now just use the habitat type to pick
+ up epibenthic prey.
+ Removed MOVEid - no longer used.
+ Removed InvertMOVEID - just use the tracer values in the FunctGroupArray.
 
-				06-04-2009 Bec Gorton
-				Added code to free up the homerange data structures at the end of the model run.
+ 06-04-2009 Bec Gorton
+ Added code to free up the homerange data structures at the end of the model run.
 
-				14-04-2009 Bec Gorton
-				Added code to check that the projection has been set in the bgm file is the
-				lim_sun_flag is set to true. If there is no projection in the bgm file
-				then the model will quit with an error message.
+ 14-04-2009 Bec Gorton
+ Added code to check that the projection has been set in the bgm file is the
+ lim_sun_flag is set to true. If there is no projection in the bgm file
+ then the model will quit with an error message.
 
-                16-04-2009 Bec Gorton
-                Moved the mS_SG_T15 and mS_MA_T15 values into the species params array.
+ 16-04-2009 Bec Gorton
+ Moved the mS_SG_T15 and mS_MA_T15 values into the species params array.
 
-                22-04-2009 Bec Gorton
-                Moved many of the IO functions into the atBiologyXMLParamIO file.
+ 22-04-2009 Bec Gorton
+ Moved many of the IO functions into the atBiologyXMLParamIO file.
 
-				10-06-2009 Bec Gorton
-				Added the SEAGRASS invertbrate type.
+ 10-06-2009 Bec Gorton
+ Added the SEAGRASS invertbrate type.
 
-				15-06-2009 Bec Gorton
-				Resize the readinpopratio array to tot_num_species.
+ 15-06-2009 Bec Gorton
+ Resize the readinpopratio array to tot_num_species.
 
-				16-06-2009 Bec Gorton
-				Removed the distribINVERT_VERTICAL array - its no longer used. All the invert values are stored
- 				in the same array as the vertebrates.
+ 16-06-2009 Bec Gorton
+ Removed the distribINVERT_VERTICAL array - its no longer used. All the invert values are stored
+ in the same array as the vertebrates.
 
- 				23-06-2009 Bec Gorton
- 				Removed all references to bm->SPName in atecology.
- 				Removed the readValue function.
+ 23-06-2009 Bec Gorton
+ Removed all references to bm->SPName in atecology.
+ Removed the readValue function.
 
- 				06-07-2009 Bec Gorton
- 				Moved the code that sets up the species param strings into the atlantisUtil lib.
+ 06-07-2009 Bec Gorton
+ Moved the code that sets up the species param strings into the atlantisUtil lib.
 
-				23-07-2009 Bec Gorton
-				Added support for the light attenuation due to sediment in the water column. Changes
-				to input files are required and documented on the wiki.
+ 23-07-2009 Bec Gorton
+ Added support for the light attenuation due to sediment in the water column. Changes
+ to input files are required and documented on the wiki.
 
-				02-11-2009 Bec Gorton
-				Fixed a bug in the diet matrix setup code.
+ 02-11-2009 Bec Gorton
+ Fixed a bug in the diet matrix setup code.
 
-				15-12-2009 Bec Gorton
-				Trunk merge 1428 - Added the calcMLinearMort, calcMQuadMort and calcMPredMort arrays to store different mortality values.
-				Also fixed a bug in the code that added the biomass of species out of the model - for vertebrates it
-				was calculating the biomass when it should have been using the numbers tracer.
+ 15-12-2009 Bec Gorton
+ Trunk merge 1428 - Added the calcMLinearMort, calcMQuadMort and calcMPredMort arrays to store different mortality values.
+ Also fixed a bug in the code that added the biomass of species out of the model - for vertebrates it
+ was calculating the biomass when it should have been using the numbers tracer.
 
-				29-01-2010 Bec Gorton
-				Removed the setBiologyIDMatches and setFisheriesStatIndex functions.
-				Also removed the code that set the preyID array values as this is no longer used.
-				Update the mortality calculation code.
+ 29-01-2010 Bec Gorton
+ Removed the setBiologyIDMatches and setFisheriesStatIndex functions.
+ Also removed the code that set the preyID array values as this is no longer used.
+ Update the mortality calculation code.
 
-				10-02-2010 Bec Gorton
-				Change the preyamt array to be local to the Total_Verts_And_Migration function instead
-				of in the atEcologyModule.
+ 10-02-2010 Bec Gorton
+ Change the preyamt array to be local to the Total_Verts_And_Migration function instead
+ of in the atEcologyModule.
+ Deleted the distribVERT_VERTICAL arrays as it no longer required. All the species data is
+ read into a single array.
+ Removed a number of functions that were never called and started renaming functions to
+ conform to the name convention.
 
 ************************************************************************************
 
@@ -336,9 +340,9 @@ Light							IRR	W m-2
 
 
 
-char **paramStrings;
+
 char **cohortParamStrings;
-void AllocateArrays(MSEBoxModel *bm);
+static void Set_Default_Species_Values(MSEBoxModel *bm, FILE *llogfp);
 void readStockAvaliability(MSEBoxModel *bm, FILE *infile, int species);
 void preLoadArrayAllocation(MSEBoxModel *bm);
 void postLoadArrayAllocation(MSEBoxModel *bm);
@@ -351,36 +355,27 @@ void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp);
 void FreeHomeRangeStructures(MSEBoxModel *bm);
 
 
-void setpSPVERTeat(MSEBoxModel *bm,int guild, int prey, double *array)
-{
-	bm->pSPVERTeat[guild][prey][0][0] = array[prey];
-	bm->pSPVERTeat[guild][prey][0][1] = array[prey];
-	bm->pSPVERTeat[guild][prey][1][0] = array[prey];
-	bm->pSPVERTeat[guild][prey][1][1] = array[prey];
-}
-/********************************************************************//**
-Initialisation.
-
-\brief This routine is to initialise biological global data, and is called by main() in transport module.
-
-The routine initBiology() is called once at the beginning of
-the run. It carries out the following steps.
-
-1. It checks the model time units and start time. However, currently it does
-no more than this. It should allow us to convert model elapsed time to
-calendar time, to drive seasonally varying fields.
-
-2. It sets up the indices of the biological variables in the transport model
-tracer arrays. In principle, the order of tracers can vary arbitrarily in
-the transport model: the routines setTracerIndex(bm) and setEpibenIndex(bm)
-check the names of tracers in the transport arrays, and match these to
-biological variables. These routines need to be extended to produce flag
-arrays to distinguish different types of tracers and variables for
-subsequent model integration (see below).
-
-3. It reads the parameter files by calling readModelBioParameter() and readModelFCParameter().
-
-4. It allocates space for local vectors used in model integration.
+/**
+ * Initialisation.
+ * \brief This routine is to initialise biological global data, and is called by main() in transport module.
+ * The routine initBiology() is called once at the beginning of
+ * the run. It carries out the following steps.
+ *
+ * 1. It checks the model time units and start time. However, currently it does
+ * no more than this. It should allow us to convert model elapsed time to
+ * calendar time, to drive seasonally varying fields.
+ *
+ * 2. It sets up the indices of the biological variables in the transport model
+ * tracer arrays. In principle, the order of tracers can vary arbitrarily in
+ * the transport model: the routines setTracerIndex(bm) and setEpibenIndex(bm)
+ * check the names of tracers in the transport arrays, and match these to
+ * biological variables. These routines need to be extended to produce flag
+ * arrays to distinguish different types of tracers and variables for
+ * subsequent model integration (see below).
+ *
+ * 3. It reads the parameter files by calling readModelBioParameter() and readModelFCParameter().
+ *
+ * 4. It allocates space for local vectors used in model integration.
 */
 
 void Ecology_Init(MSEBoxModel *bm, FILE *llogfp)
@@ -411,13 +406,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp)
 
 	printf("Initialise biology\n");
 
-	// Allocate the arrays.
-	AllocateArrays(bm);
-
-	// Set up the parameter string array.
-	// This is used to find parameters in the input file.
-	setupParamStrings(bm);
-	initialiseSpeciesParams(bm, llogfp);
+	Set_Default_Species_Values(bm, llogfp);
 	allocateEcologyStruct(bm);
 
 	/** Allocate the preload arrays */
@@ -564,20 +553,6 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp)
 		for(b=0; b<bm->nbox; b++){
 			bm->regID[b] = (int)(regIDi[b]);
 		}
-	}
-
-	/* Set temperature change parameters */
-	for(b=0; b<Tchange_max_num; b++){
-		Tchange[b][start_id] = Tchange_starti[b];
-		Tchange[b][period_id] = Tchange_periodi[b];
-		Tchange[b][mult_id] = Tchange_multi[b];
-	}
-
-	/* Set salinity change parameters */
-	for(b=0; b<Schange_max_num; b++){
-		Schange[b][start_id] = Schange_starti[b];
-		Schange[b][period_id] = Schange_periodi[b];
-		Schange[b][mult_id] = Schange_multi[b];
 	}
 
 	/* Set up vertical differentials in effect of changing temperature and salinity */
@@ -883,26 +858,26 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp)
 					}
 
 					if(spmigrate && (MigrateIO[sp][pid][i][Time_id] > MigrateIO[sp][pid][i][Return_id]) && (done_it < done_itA)){
-						Migration[spmig][i][b][SN_id] = KMIGa_i[sp][b][SN_id];
-						Migration[spmig][i][b][RN_id] = KMIGa_i[sp][b][RN_id];
-						Migration[spmig][i][b][DEN_id] = KMIGa_i[sp][b][DEN_id] / done_itA;
+						Migration[spmig][i][b][SN_id] = KMIG[sp][b][SN_id];
+						Migration[spmig][i][b][RN_id] = KMIG[sp][b][RN_id];
+						Migration[spmig][i][b][DEN_id] = KMIG[sp][b][DEN_id] / done_itA;
 
-						if(KMIGa_i[sp][b][DEN_id] > 0)
+						if(KMIG[sp][b][DEN_id] > 0)
 							warn("%s-%d added %e to Migration array %d (ok if migrants are supposed to be outside model at run start)\n",
-								FunctGroupArray[sp].groupCode, b, KMIGa_i[sp][b][DEN_id] / done_itA, i);
+								FunctGroupArray[sp].groupCode, b, KMIG[sp][b][DEN_id] / done_itA, i);
 
 						if(bm->debug && (bm->which_check == sp)){
 							fprintf(llogfp, "%s-%d added %e (SN: %e RN: %e) to Migration array %d\n",
-								FunctGroupArray[sp].groupCode, b, KMIGa_i[sp][b][DEN_id] / done_itA, KMIGa_i[sp][b][SN_id], KMIGa_i[sp][b][RN_id], i);
+								FunctGroupArray[sp].groupCode, b, KMIG[sp][b][DEN_id] / done_itA, KMIG[sp][b][SN_id], KMIG[sp][b][RN_id], i);
 						}
 
 						done_it++;
 
-					} else if((done_it != done_itA) && (KMIGa_i[sp][b][DEN_id] > 0) && (i < spmigrate) ){
+					} else if((done_it != done_itA) && (KMIG[sp][b][DEN_id] > 0) && (i < spmigrate) ){
 						warn("%s-%d had %e migrants in KMIG array but its migration (%d) dates (T: %e R: %e) say that it shouldn't be away at the start of the model run\n",
-							FunctGroupArray[sp].groupCode, b, KMIGa_i[sp][b][DEN_id], i, MigrateIO[sp][pid][i][Time_id], MigrateIO[sp][pid][i][Return_id]);
+							FunctGroupArray[sp].groupCode, b, KMIG[sp][b][DEN_id], i, MigrateIO[sp][pid][i][Time_id], MigrateIO[sp][pid][i][Return_id]);
 						fprintf(llogfp,"%s-%d had %e migrants in KMIG array but its migration (%d) dates (T: %e R: %e) say that it shouldn't be away at the start of the model run\n",
-							FunctGroupArray[sp].groupCode, b, KMIGa_i[sp][b][DEN_id], i, MigrateIO[sp][pid][i][Time_id], MigrateIO[sp][pid][i][Return_id]);
+							FunctGroupArray[sp].groupCode, b, KMIG[sp][b][DEN_id], i, MigrateIO[sp][pid][i][Time_id], MigrateIO[sp][pid][i][Return_id]);
 					}
 				}
 			}
@@ -2058,17 +2033,17 @@ void FreeBiolParamArrays(MSEBoxModel *bm)
 	if( verbose > 1 )
 		printf("Freeing Tchange\n");
 
-	free1d(Tchange_starti);
-	free1d(Tchange_periodi);
-	free1d(Tchange_multi);
+//	free1d(Tchange_starti);
+//	free1d(Tchange_periodi);
+//	free1d(Tchange_multi);
 	free1d(vertTchange_multi);
 
 	if( verbose > 1 )
 		printf("Freeing Schange\n");
 
-	free1d(Schange_starti);
-	free1d(Schange_periodi);
-	free1d(Schange_multi);
+//	free1d(Schange_starti);
+//	free1d(Schange_periodi);
+//	free1d(Schange_multi);
 	free1d(vertSchange_multi);
 
 	if( verbose > 1 )
@@ -2177,7 +2152,6 @@ void freeEcology(MSEBoxModel *bm)
 	if(verbose > 0)
 		printf("freeing distribution arrays\n");
 
-	free4d(distribVERT_VERTICAL);
 	free4d(distrib_VERTICAL);
 	i_free1d(EndDay);
 	i_free1d(EndDayOld);
@@ -2189,7 +2163,7 @@ void freeEcology(MSEBoxModel *bm)
 	i_free2d(initDATES);
 	free3d(initVERTinfo);
 	free2d(KDENR);
-	free3d(KMIGa_i);
+	free3d(KMIG);
 	free2d(leftden);
 	free4d(MigIOBox);
 	free4d(MigrateIO);
@@ -2258,38 +2232,6 @@ void freeEcology(MSEBoxModel *bm)
 	return;
 }
 
-/**
- *	Allocate arrays.
- *
- *
- */
-void AllocateArrays(MSEBoxModel *bm)
-{
-	int ncells = bm->nbox;
-
-	MigIOBox = AllocInit4DArrayDouble(bm->K_num_tot_sp, 2, 3, ncells, 0.0);
-	MigrateIO = AllocInit4DArrayDouble(num_mig_param, 3, 2, bm->K_num_tot_sp, 0.0);
-
-	/* Set vertebrate array values (i.e. populate the array with values, which are
-	actual parameter values read in previously or defaults to be used if no
-	parameters exist) */
-	Init4DArrayDouble(bm->pSPVERTeat, bm->K_num_tot_sp, bm->K_num_tot_sp, 2, 2, 0.0);
-
-	distribVERT_VERTICAL = AllocInit4DArrayDouble(bm->K_num_tot_sp, 2, bm->wcnz, 2, 0.0);
-	distrib_VERTICAL = AllocInit4DArrayDouble(bm->K_num_tot_sp, 2, bm->wcnz, 2, 0.0);
-
-	recruit_vdistrib = AllocInit2DArrayDouble(bm->K_num_tot_sp, bm->wcnz, 0.0);
-
-	Init3DArrayDouble(bm->pSPageeat, bm->K_num_tot_sp, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
-
-	KMIGa_i = AllocInit3DArrayDouble(3,bm->K_num_cohorts,bm->K_num_tot_sp, 0.0);
-
-	pSTOCK = AllocInit3DArrayDouble(2, bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 1.0);
-	KDENR = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 0.0);
-	recSTOCK  = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 1.0);
-
-	spPreyAvail = AllocInit4DArrayDouble(3, bm->K_num_tot_sp, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
-}
 
 /**
  *	Check the migration data is valid.
@@ -2335,12 +2277,14 @@ void checkInputData(MSEBoxModel *bm, hash *arrayHashTablePtr)
 }
 
 /**
- *	This function is called to allocate arrays before the input file is read.
+ *	\brief This function is called to allocate arrays before the input file is read.
+ *	Only allocates arrays required to store input parameters - allocate the rest
+ *	once we have successfully read in the input file.
  *
  */
 void preLoadArrayAllocation(MSEBoxModel *bm)
 {
-	//size_t sizevar;  /* size of space needed for variables in a cell */
+	int ncells = bm->nbox;
 	int totalNumberVars,  totalNumberDiagVars,  totalNumberDynVars;
 
 	totalNumberVars = 2*numwcvar+numepivar+numdiagvar+numfstatvar;
@@ -2359,15 +2303,33 @@ void preLoadArrayAllocation(MSEBoxModel *bm)
 	DiagTolflag = (int *)i_alloc1d(totalNumberDiagVars);
 	DiagBioflag = (int *)i_alloc1d(totalNumberDiagVars);
 	DiagActiveflag = (int *)i_alloc1d(totalNumberDiagVars);
-	//Ylocal = (FPTYPE *)alloc1d(totalNumberVars);
-	//DYlocal = (FPTYPE *)alloc1d(totalNumberVars);
 
 	Varname = (char **)c_alloc2d(50, totalNumberDynVars);
     DiagVarname = (char **)c_alloc2d(50, totalNumberDiagVars);
+
+    /* Allocate the arrays that are required to store input parameters.
+     * Allocate the rest once we have successfully loaded the input file.
+     */
+	MigIOBox = AllocInit4DArrayDouble(bm->K_num_tot_sp, 2, 3, ncells, 0.0);
+	MigrateIO = AllocInit4DArrayDouble(num_mig_param, 3, 2, bm->K_num_tot_sp, 0.0);
+
+	/* Set vertebrate array values (i.e. populate the array with values, which are
+	actual parameter values read in previously or defaults to be used if no
+	parameters exist) */
+	distrib_VERTICAL = AllocInit4DArrayDouble(bm->K_num_tot_sp, 2, bm->wcnz, 2, 0.0);
+
+	recruit_vdistrib = AllocInit2DArrayDouble(bm->K_num_tot_sp, bm->wcnz, 0.0);
+
+	KMIG = AllocInit3DArrayDouble(3,bm->K_num_cohorts,bm->K_num_tot_sp, 0.0);
+
+	pSTOCK = AllocInit3DArrayDouble(2, bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 1.0);
+	KDENR = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 0.0);
+	recSTOCK  = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 1.0);
+
 }
 
 /**
- *	This function is called to allocate arrays after the input file is read.
+ *	\brief This function is called to allocate arrays after the input file is read.
  *
  */
 void postLoadArrayAllocation(MSEBoxModel *bm)
@@ -2456,8 +2418,8 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	bm->reg_prop = AllocInit2DArrayDouble(bm->K_num_reg, ntotsp+1, 0.0);
 	roc = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
 
-	if(Schange_max_num > 0)
-		Schange = (double **)d_alloc2d(3, Schange_max_num);
+//	if(Schange_max_num > 0)
+//		Schange = (double **)d_alloc2d(3, Schange_max_num);
 	shiftVERT = AllocInit3DArrayDouble(3, ncohorts, bm->K_num_tot_sp, 0.0);
 	shiftVERTON = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 	sizeMinMax = AllocInit1DArrayDouble(4, 0.0);
@@ -2472,7 +2434,7 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	stock_prop = (FPTYPE **)alloc2d(nstock, bm->K_num_tot_sp);
 	sumSTOCK = (FPTYPE **)alloc2d(maxspage, nstock);
 
-	Tchange = (FPTYPE **)alloc2d(3, Tchange_max_num);
+
 	tempdistrib = (FPTYPE **)alloc2d(2, bm->wcnz);
 	bm->tempVERTpopratio = (FPTYPE ****)alloc4d(maxspage,ncohorts,bm->K_num_tot_sp,nstock);
 	bm->totbiom = AllocInit1DArrayDouble(ntotsp+1, 0.0);
@@ -2489,6 +2451,8 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 
 	Wrap = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 	WrapOld = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
+
+	spPreyAvail = AllocInit4DArrayDouble(3, bm->K_num_tot_sp, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
 
 }
 /**
@@ -3043,5 +3007,12 @@ void setupPreyAvail(MSEBoxModel *bm, FILE *llogfp)
 				}
 			}
 		}
+	}
+}
+
+static void Set_Default_Species_Values(MSEBoxModel *bm, FILE *llogfp) {
+	int i;
+	for (i = 0; i < bm->K_num_tot_sp; i++) {
+		FunctGroupArray[i].speciesParams[feed_while_spawn_id] = 1;
 	}
 }
