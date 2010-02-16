@@ -120,6 +120,9 @@
 
 	29-01-2010 Bec Gorton
 	Removed the bm->fisheryName array. How using the FisheryArray[nf].fisheryCode.
+
+	16-02-2010 Bec Gorton
+	Added the setupParamStrings function to this library - it was in the biology lib.
  *********************************************************************/
 
 
@@ -356,6 +359,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	/* Create halt file */
 	initHaltFile(bm);
+
+	/* Set up the species parameter strings */
+	setupParamStrings(bm);
 
 	/* Read the model run parameters */
 	readRunParams(bm->runprmIfname, bm);
@@ -1708,7 +1714,9 @@ int getFisheryIndex(MSEBoxModel *bm, char *strPtr) {
 
 
 /**
- *	Routines to free pre-existing age distribution arrays
+ *	\brief Setup the array of species parameter strings.
+ *
+ *	These are used to read in values from the input file.
  *
  */
 void setupParamStrings(MSEBoxModel *bm)
