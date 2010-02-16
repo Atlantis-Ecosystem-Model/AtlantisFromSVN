@@ -49,6 +49,9 @@ Added the homerange parameters.
 29-01-2010 Bec Gorton
 Move a number of functions (getSpeciesNodeValue) and array definitions (speciesParamStructArray) into the utility library as these are also used by the harvest and management
 libs.
+
+16-02-2010 Bec Gorton
+Removed the initialiseSpeciesParams function. This functionality has been moved into atBiolSetup.c.
  *********************************************************************/
 
 /*  Open library routines */
@@ -93,12 +96,6 @@ SpeciesParamStruct cohortSpeciesParamStructArray[4] = {
 /** Recruitment */
 { "FLAG_TIME_AGE", Time_Age_id, integer_check, 1 } };
 
-void initialiseSpeciesParams(MSEBoxModel *bm, FILE *llogfp) {
-	int i;
-	for (i = 0; i < bm->K_num_tot_sp; i++) {
-		FunctGroupArray[i].speciesParams[feed_while_spawn_id] = 1;
-	}
-}
 
 
 FPTYPE *getSpeciesCohortNodeValue(xmlNodePtr parent, int paramID, int guild, int numCohorts, SpeciesParamStruct *paramStruct) {
