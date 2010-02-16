@@ -45,7 +45,7 @@ ingroup atecology
 				   vertebrates). Similarly modified Added Primary_Production()
 
 				18/07/2008 Bec Gorton
-                Changing the code within and called by BioProcess to use the temporary data
+                Changing the code within and called by Box_Bio_Process to use the temporary data
                 stores in the EcologyModule instead of Pool and NetFLUX.
 
 				13/08/2008 Bec Gorton
@@ -129,8 +129,15 @@ ingroup atecology
 
 /* Invertebrate and general routines ***********************************************/
 
+
+
 /**
  *	\brief Nutrient Limitation
+ *
+ *
+ *	Questions:
+ *	How does this relate to upwelling or vertical flux? Is this the eddy strength?
+ *
  *
  */
 FPTYPE Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, FPTYPE amt_din, FPTYPE amt_si, FPTYPE amt_fe,
@@ -805,6 +812,9 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 
 	//fprintf(llogfp, "hN_sp = %e, hI_sp= %e, eddy_strength = %e, bm->eddy_scale = %e\n",hN_sp, hI_sp, eddy_strength, bm->eddy_scale);
 
+	/* eddy_strength is a value per box. Think this is read in from the bgm file?
+	 * Eddy_scale is an input parameter from the input biology file
+	 */
 	/* Calculate resulting growth */
 	if(!macro_producer)
 		sp_grow = sp * FunctGroupArray[sp_id].processProps[0].mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale;

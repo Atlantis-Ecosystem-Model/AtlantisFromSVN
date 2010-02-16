@@ -65,11 +65,11 @@ int **recover_help = 0, **starve_vert = 0,
 
 FPTYPE ****distrib_VERTICAL;
 
-FPTYPE	*****boxVERTpopratio = 0, ****distribVERT_VERTICAL = 0, ****currentden = 0,
+FPTYPE	*****boxVERTpopratio = 0 , ****currentden = 0,
 	****Migration = 0, ****MigIOBox = 0, ****MigrateIO = 0, ****AGEnewden = 0, ****newden = 0,
 	***init_stock_struct_prop = 0, ***AGE_stock_struct_prop = 0,
 	***recVERTpopratio = 0,  ***VERTinfo = 0, ***shiftVERT = 0,
-	***initVERTinfo = 0, ***prop_mig = 0,***num_recruits = 0, ***num_recruits_old = 0, ***KMIGa_i = 0,
+	***initVERTinfo = 0, ***prop_mig = 0,***num_recruits = 0, ***num_recruits_old = 0, ***KMIG = 0,
 	***BEDchange = 0, ***Vchange = 0, ***pSTOCK = 0,
 	**sumSTOCK = 0, **Tchange = 0, **roc = 0, **spSTOCKprop = 0, **recSTOCK = 0, **tot_yoy = 0,
 	**VERTfoodAnim = 0, **VERTfoodPlant = 0, *sizeMinMax = 0,  **stock_prop = 0,

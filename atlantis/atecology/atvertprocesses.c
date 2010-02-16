@@ -118,7 +118,7 @@
  each functional group.
 
  18/07/2008 Bec Gorton
- Changing the code within and called by BioProcess to use the temporary data
+ Changing the code within and called by Box_Bio_Process to use the temporary data
  stores in the EcologyModule instead of Pool and NetFLUX.
 
  20-01-2009 Bec Gorton

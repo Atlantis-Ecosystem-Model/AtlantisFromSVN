@@ -87,8 +87,6 @@ Local Modelling variables
 
 char **Varname;
 char **DiagVarname;
-//char **paramStrings;
-//char **cohortParamStrings;
 
 FPTYPE   sporosity;
 FPTYPE   surf_stress;   /* stress on bottom */

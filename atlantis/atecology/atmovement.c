@@ -544,9 +544,6 @@ void calculatePreyValues(MSEBoxModel *bm, FPTYPE ***preyamt, FILE *llogfp) {
 	i_free2d(counted);
 }
 
-//void vertebrateMovement(){
-//
-//}
 /**
  *	\brief This routine calculates any movements by vertebrates
  *	(horizontal or vertical)
@@ -1709,8 +1706,8 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 						avgsn = 0;
 						avgrn = 0;
 						for (i = 0; i < spmigrate; i++) {
-							Migration[sp][i][n][SN_id] = KMIGa_i[sp][n][SN_id];
-							Migration[sp][i][n][RN_id] = KMIGa_i[sp][n][RN_id];
+							Migration[sp][i][n][SN_id] = KMIG[sp][n][SN_id];
+							Migration[sp][i][n][RN_id] = KMIG[sp][n][RN_id];
 						}
 						for (i = 0; i < spmigrate; i++) {
 							if (Migration[sp][i][n][DEN_id] > 0) {
@@ -1722,7 +1719,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 						/*
 						 if(do_debug2){
 						 fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%e and %e)\n",
-						 FunctGroupArray[sp].groupCode, b, KMIGa_i[sp][b][SN_id], KMIGa_i[sp][b][RN_id]);
+						 FunctGroupArray[sp].groupCode, b, KMIG[sp][b][SN_id], KMIG[sp][b][RN_id]);
 						 }
 						 */
 

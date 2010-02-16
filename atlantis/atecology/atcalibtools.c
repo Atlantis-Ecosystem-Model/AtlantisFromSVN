@@ -460,8 +460,8 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 	if(!bm->flagdietcheck && !bm->fishout && !bm->coming_to_end)
 		return;
 
-	/* Diet matrix check */
-	OutputDietCheck(bm, llogfp);
+//	/* Diet matrix check */
+//	OutputDietCheck(bm, llogfp);
 
 	/* Report cumulative total fisheries for the year to date */
 	if(bm->fishout)

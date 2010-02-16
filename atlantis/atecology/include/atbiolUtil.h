@@ -21,7 +21,6 @@ void buildDdiagnamelist(MSEBoxModel *bm);
 void buildEPInameList(MSEBoxModel *bm);
 void InitInvertProperties(int guild);
 void setEcologyFunctionPointers(MSEBoxModel *bm);
-void initialiseSpeciesParams(MSEBoxModel *bm, FILE *llogfp);
 
 
 /* The biological process and change of equation function declarations */

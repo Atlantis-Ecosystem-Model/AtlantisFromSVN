@@ -88,11 +88,11 @@ extern int  **recover_help, **starve_vert,
 	*Age_Now, *StartDay, *StartDayOld, *EndDay, *EndDayOld, *Wrap, *WrapOld,
 	*readytospawn, *RecruitPeriod, *RecruitPeriodOld;
 
-extern FPTYPE	*****boxVERTpopratio, ****distribVERT_VERTICAL, ****readinpopratio,
+extern FPTYPE	*****boxVERTpopratio, ****readinpopratio,
 	****Migration, ****MigIOBox, ****MigrateIO, ****AGEnewden, ****currentden, ****newden,
 	 ***init_stock_struct_prop, ***AGE_stock_struct_prop,
 	***recVERTpopratio, ***VERTinfo, ***shiftVERT,
-	***initVERTinfo, ***prop_mig, ***num_recruits, ***num_recruits_old, ***KMIGa_i,
+	***initVERTinfo, ***prop_mig, ***num_recruits, ***num_recruits_old, ***KMIG,
 	***BEDchange, ***Vchange, ***pSTOCK, **sumSTOCK, **Tchange, **roc, **spSTOCKprop,
 	*sizeMinMax, **stock_prop, **recSTOCK,
 	**leftden, **totden, **boxden, **recruit_vdistrib, **tempdistrib,
@@ -257,14 +257,14 @@ void  setTracerIndex(MSEBoxModel *pbm, FILE *llogfp);
 /*  For main biology code and daily migration code */
 
 
-void  BioActive(MSEBoxModel *bm, FILE *llogfp);
+
 
 void  Check_For_Spawning(MSEBoxModel *bm, FILE *llogfp);
 void  Check_Gape(MSEBoxModel *bm, FILE *llogfp);
 
 void  Irrig_and_Turb(MSEBoxModel *bm, FPTYPE *Irrig, FPTYPE *Turb);
-void  LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
-void  O2DepthProcess( MSEBoxModel *bm, Box *pBox );
+void  Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
+void  Box_O2_Depth_Process( MSEBoxModel *bm, Box *pBox );
 
 void  SedimentBox(MSEBoxModel *bm, FPTYPE dtsz, FPTYPE *localWCTracers, FPTYPE *localSEDTracers, FPTYPE *localEPITracers, FPTYPE *localDiagTracers, FPTYPE *localFishTracers,
 		FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux, FPTYPE *localDiagFlux, FPTYPE *localFishFlux,FILE *llogfp);
