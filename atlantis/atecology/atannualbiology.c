@@ -45,6 +45,9 @@
  * 03-06-2009 Bec Gorton
  * Added a additional debugging option to the Annual_biology function. When
  * bm->debug == debug_prey_biology_process is true do_debug will be set to true.
+ *
+ * 16-02-2010 Bec Gorton
+ * Renamed the KMIGa array to KMIG.
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -58,7 +61,7 @@
 /**
  * prototypes for static functions that are only defined in this file.
  */
-static void  Init_Mortality_Estimates(MSEBoxModel *bm);
+static void Init_Mortality_Estimates(MSEBoxModel *bm);
 static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp);
 static void Calculate_Migration_Dates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, int migrationID, int do_debug);
 
@@ -149,13 +152,13 @@ void  Ecology_Annual(MSEBoxModel *bm, FILE *llogfp)
 						/* If assuming migrants just emerge into the model domain at the correct size */
 						if(!bm->flagavgmig && !cohort){
 							for(b=0; b<bm->K_num_cohorts; b++){
-								Migration[sp][migrationID][b][SN_id] = KMIGa_i[sp][b][SN_id];
-								Migration[sp][migrationID][b][RN_id] = KMIGa_i[sp][b][RN_id];
+								Migration[sp][migrationID][b][SN_id] = KMIG[sp][b][SN_id];
+								Migration[sp][migrationID][b][RN_id] = KMIG[sp][b][RN_id];
 
 								/*
 								if(do_debug && (sp == bm->which_check)){
 									fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%e and %e)\n",
-										FunctGroupArray[sp].groupCode, b, KMIGa_i[sp][b][SN_id], KMIGa_i[sp][b][RN_id]);
+										FunctGroupArray[sp].groupCode, b, KMIG[sp][b][SN_id], KMIG[sp][b][RN_id]);
 								}
 								*/
 							}
@@ -434,9 +437,9 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 						/* Homogeneously spread across stocks */
 						maxstock = FunctGroupArray[sp].speciesParams[numstock_id];
 						for(j=0; j<maxstock; j++)
-							adults_spawning[j] += bm->FSPB[sp][cohort] * (KMIGa_i[sp][cohort][DEN_id] / maxstock);
+							adults_spawning[j] += bm->FSPB[sp][cohort] * (KMIG[sp][cohort][DEN_id] / maxstock);
 					} else /* Directed to a specific stock */
-						adults_spawning[stock_id] += bm->FSPB[sp][cohort] * KMIGa_i[sp][cohort][DEN_id];
+						adults_spawning[stock_id] += bm->FSPB[sp][cohort] * KMIG[sp][cohort][DEN_id];
 
 					/* Now do those inside the model domain */
 					den = FunctGroupArray[sp].NumsTracers[cohort];
