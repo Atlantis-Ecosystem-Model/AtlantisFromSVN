@@ -18,12 +18,12 @@
 				Changed the variable called small to small_num.
 
 				06-04-2009 Bec Gorton
-				Changed the Kd calculation in LightProcess to add the biomass of the
+				Changed the Kd calculation in Box_Light_Process to add the biomass of the
 				phytoplankton in the same order as the 'new' code so that floating point adding
 				issues are not obvious.
 
 				20-07-2009 Bec Gorton
-				Fixed a bug in the LightProcess code. This was missing the line:
+				Fixed a bug in the Box_Light_Process code. This was missing the line:
 					Y1 = (double*) pBox->sm.tr[pBox->sm.topk];
 				to set the Y1 value to point to teh top of the sediment layer.
 				Thus the light value at the last water column (0) was being over written.
@@ -147,7 +147,7 @@ Light							IRR	W m-2
  *	NB. The light intensity for sediment layers below the top sediment layer
  *	should be zero.
  */
-void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
+void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 {
 	FPTYPE  DepthBotm = 0;  /* Depth from water surface to the current cell bottom */
 	int     ij = 0;
@@ -217,9 +217,14 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 	    		}
 	    }
 
-	    /* Calculate the light attenuation due to sediments in the water column
-	     * If flagIsEstuary is false this value will just be 0.0
-	     * */
+	    /*
+	     * Calculate the light attenuation due to sediments in the water column
+	     * If flagIsEstuary is false this value will just be 0.0.
+	     *
+	     * This applies to case II waters.
+	     *
+	     * Means we shouldn't really be using remote sensed chla data.
+	     */
 	    if(bm->flagIsEstuary)
 	    	layerSEDValue = Y1[SED_i] * k_SED;
 
@@ -353,7 +358,7 @@ conditions - adaptation calculated here.
  *	Based on formulation used by John Parlsow for Moreton Bay work.
  *
  */
-void  O2DepthProcess( MSEBoxModel *bm, Box *pBox )
+void  Box_O2_Depth_Process( MSEBoxModel *bm, Box *pBox )
 {
 	int     ij = 0;
 	FPTYPE  smLayerThick;	/* Thickness of sediment layer */
