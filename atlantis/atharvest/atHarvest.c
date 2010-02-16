@@ -83,7 +83,7 @@
 
 
 /**
- *	These routines are called from BioProcess() and initialise the fisheries arrays for use in
+ *	These routines are called from Box_Bio_Process() and initialise the fisheries arrays for use in
  *	that cell or layer
  */
 void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
