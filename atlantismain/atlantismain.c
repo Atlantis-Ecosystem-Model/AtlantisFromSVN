@@ -12,7 +12,7 @@
     Arguments:      See Usage() routine below for explanation
 					of command line arguments
 
-    Returns:        int - 0 if sucessful
+    Returns:        int - 0 if successful
 
     Revisions:      8/8/2004 msebm.c created from sebm.c
 
@@ -99,7 +99,6 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include "atecologyModule.h"
-
 //#include <atlantisboxmodel.h>
 #include <atecology.h>
 #include <atbiology.h>

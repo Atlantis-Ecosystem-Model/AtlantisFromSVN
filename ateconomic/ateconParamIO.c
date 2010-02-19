@@ -21,7 +21,6 @@
 #include <stdlib.h>
 #include <math.h>
 #include <ctype.h>
-#include <malloc.h>
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <ateconomic.h>

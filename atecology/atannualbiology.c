@@ -50,7 +50,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include <malloc.h>
 #include <sjwlib.h>
 #include "attime.h"
 #include "atbiology.h"
