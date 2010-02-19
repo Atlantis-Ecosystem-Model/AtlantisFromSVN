@@ -65,19 +65,22 @@ int **recover_help = 0, **starve_vert = 0,
 
 FPTYPE ****distrib_VERTICAL;
 
-FPTYPE	*****boxVERTpopratio = 0 , ****currentden = 0,
-	****Migration = 0, ****MigIOBox = 0, ****MigrateIO = 0, ****AGEnewden = 0, ****newden = 0,
-	***init_stock_struct_prop = 0, ***AGE_stock_struct_prop = 0,
+FPTYPE	*****boxVERTpopratio = 0 , //****currentden = 0,
+	****Migration = 0, ****MigIOBox = 0, ****MigrateIO = 0,
+	****AGEnewden = 0, 	/* Updated in Prepare_Age_Distrib which is called when a group ages. - used to store the normalised spatial distribution of each species cohort. */
+	***AGE_stock_struct_prop = 0, /* Also updated in Prepare_Age_Distrib - used to store the normalised distribution of the cohort species across each stock */
+	****newden = 0,
+	***init_stock_struct_prop = 0,
 	***recVERTpopratio = 0,  ***VERTinfo = 0, ***shiftVERT = 0,
 	***initVERTinfo = 0, ***prop_mig = 0,***num_recruits = 0, ***num_recruits_old = 0, ***KMIG = 0,
 	***BEDchange = 0, ***Vchange = 0, ***pSTOCK = 0,
 	**sumSTOCK = 0, **Tchange = 0, **roc = 0, **spSTOCKprop = 0, **recSTOCK = 0, **tot_yoy = 0,
-	**VERTfoodAnim = 0, **VERTfoodPlant = 0, *sizeMinMax = 0,  **stock_prop = 0,
-	**leftden = 0, **totden = 0, **boxden = 0, **recruit_vdistrib = 0, **tempdistrib = 0, **VERTfoodDead = 0,
+	*sizeMinMax = 0,  **stock_prop = 0,
+	/***leftden = 0,*/ **totden = 0, /***boxden = 0,*/ **recruit_vdistrib = 0, **tempdistrib = 0,
 	**totrecruit = 0, **VERTembryo = 0, **VERTembryoOld = 0, **KDENR = 0, **VERTabund_check = 0, **Schange = 0,
-	**MIGrecruit = 0, **totprop_mig = 0, *adults_spawning = 0, *tot_SSB = 0,
-	*recover_help_set = 0, *BED_scale = 0, *totroc = 0, *totboxden = 0, *ratioA = 0, *IndSpawn = 0,
-	**PREYinfo = 0, **GRAZEinfo = 0, **EATINGinfo = 0, **FEEDinfo = 0, *sp_amt = 0, *tot_new_mat = 0;
+	**MIGrecruit = 0, /***totprop_mig = 0, */*adults_spawning = 0, *tot_SSB = 0,
+	*recover_help_set = 0, *BED_scale = 0, //*totroc = 0, //*totboxden = 0,
+	**PREYinfo = 0, **GRAZEinfo = 0, **EATINGinfo = 0, **FEEDinfo = 0; /**sp_amt = 0, *///*tot_new_mat = 0;
 
 FPTYPE  *Ylocal = 0, /*Pointer to initial variables of the mixed cells */
 	*DYlocal = 0;/*Pointer to end variables of the mixed cells */

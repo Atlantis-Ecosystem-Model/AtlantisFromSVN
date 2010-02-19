@@ -13,23 +13,20 @@
 /* Define to 1 if you have the <inttypes.h> header file. */
 #define HAVE_INTTYPES_H 1
 
-/* Define to 1 if you have the `cunit' library (-lcunit). */
-#define HAVE_LIBCUNIT 1
-
 /* Define to 1 if you have the `m' library (-lm). */
-#define HAVE_LIBM 1
+/* #undef HAVE_LIBM */
 
 /* Define to 1 if you have the `nanohttp' library (-lnanohttp). */
-#define HAVE_LIBNANOHTTP 1
+/* #undef HAVE_LIBNANOHTTP */
 
 /* Define to 1 if you have the `netcdf' library (-lnetcdf). */
-#define HAVE_LIBNETCDF 1
+/* #undef HAVE_LIBNETCDF */
 
 /* Define to 1 if you have the `proj' library (-lproj). */
-#define HAVE_LIBPROJ 1
+/* #undef HAVE_LIBPROJ */
 
 /* Define to 1 if you have the `xml2' library (-lxml2). */
-#define HAVE_LIBXML2 1
+/* #undef HAVE_LIBXML2 */
 
 /* Define to 1 if you have the `localtime_r' function. */
 #define HAVE_LOCALTIME_R 1
@@ -118,22 +115,22 @@
 #define HAVE_WCHAR_H 1
 
 /* Name of package */
-#define PACKAGE "atlantis"
+/* #undef PACKAGE */
 
 /* Define to the address where bug reports for this package should be sent. */
-#define PACKAGE_BUGREPORT "bec.gorton@csiro.au"
+/* #undef PACKAGE_BUGREPORT */
 
 /* Define to the full name of this package. */
-#define PACKAGE_NAME "Atlantis"
+/* #undef PACKAGE_NAME */
 
 /* Define to the full name and version of this package. */
-#define PACKAGE_STRING "Atlantis 2.0"
+/* #undef PACKAGE_STRING */
 
 /* Define to the one symbol short name of this package. */
-#define PACKAGE_TARNAME "atlantis"
+/* #undef PACKAGE_TARNAME */
 
 /* Define to the version of this package. */
-#define PACKAGE_VERSION "2.0"
+/* #undef PACKAGE_VERSION */
 
 /* Define as the return type of signal handlers (`int' or `void'). */
 #define RETSIGTYPE void
@@ -142,7 +139,7 @@
 #define STDC_HEADERS 1
 
 /* Version number of package */
-#define VERSION "2.0"
+/* #undef VERSION */
 
 /* Define to rpl_malloc if the replacement function should be used. */
 /* #undef malloc */

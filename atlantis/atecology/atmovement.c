@@ -121,6 +121,9 @@
  Will need to check with Beth.
  Also updated code to use the renamed harvest functions.
 
+ 17-02-2010 Bec Gorton
+ Removed the VERTfoodAnim, VERTfoodPlant and VERTfoodDead arrays as these can just be variables in CalculateClearanceRates.
+
  ************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -218,6 +221,10 @@ FPTYPE CalculateClearanceRates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort
 	FPTYPE KDEP_sp = FunctGroupArray[sp].speciesParams[KDEP_id];
 	FPTYPE C_SP = 0;
 	FPTYPE mum_SP = 0;
+	FPTYPE VERTfoodAnim = 0.0;
+	FPTYPE VERTfoodPlant = 0.0;
+	FPTYPE VERTfoodDead = 0.0;
+
 
 	C_SP = FunctGroupArray[sp].processProps[cohort].SP_C_per_day;
 	mum_SP = FunctGroupArray[sp].processProps[cohort].mum_per_day;
@@ -241,7 +248,7 @@ FPTYPE CalculateClearanceRates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort
 		if (FunctGroupArray[prey].speciesParams[flag_id] == TRUE) {
 			if (FunctGroupArray[prey].groupType == AGE_STRUCTURED) {
 				step1 = min(1.0, bm->pSPVERTeat[sp][prey][chrtstage][juv_id] / (bm->refuge_status[prey][ij][0] + small_num));
-				VERTfoodAnim[ij][cohort] += step1 * preyamt[prey][ij][juv_id];
+				VERTfoodAnim += step1 * preyamt[prey][ij][juv_id];
 
 			}
 		}
@@ -252,7 +259,7 @@ FPTYPE CalculateClearanceRates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort
 		if (FunctGroupArray[prey].speciesParams[flag_id] == TRUE) {
 			if (FunctGroupArray[prey].groupType == AGE_STRUCTURED) {
 				step1 = min(1.0, bm->pSPVERTeat[sp][prey][chrtstage][adult_id] / (bm->refuge_status[prey][ij][1] + small_num));
-				VERTfoodAnim[ij][cohort] += step1 * preyamt[prey][ij][adult_id];
+				VERTfoodAnim += step1 * preyamt[prey][ij][adult_id];
 			}
 		}
 	}
@@ -267,7 +274,7 @@ FPTYPE CalculateClearanceRates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort
 			case AGE_STRUCTURED_BIOMASS:
 
 				/* the preyAmt values is a summation of adult and juv values so we don't need to worry about adding the cohort values.*/
-				VERTfoodAnim[ij][cohort] += FunctGroupArray[sp].pSPEat[0][preyID][wc_id] * preyamt[preyID][ij][0];
+				VERTfoodAnim += FunctGroupArray[sp].pSPEat[0][preyID][wc_id] * preyamt[preyID][ij][0];
 
 				break;
 			case BIOMASS:
@@ -283,21 +290,21 @@ FPTYPE CalculateClearanceRates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort
 				case PHYTOBEN:
 				case SEAGRASS:
 				case MICROPHTYBENTHOS:
-					VERTfoodPlant[ij][cohort] += invertPreyAmount;
+					VERTfoodPlant += invertPreyAmount;
 					break;
 				case LAB_DET:
 
-					VERTfoodDead[ij][cohort] += invertPreyAmount;
+					VERTfoodDead += invertPreyAmount;
 					break;
 				case CARRION:
-					VERTfoodAnim[ij][cohort] += invertPreyAmount;
+					VERTfoodAnim += invertPreyAmount;
 					break;
 					/* original code does not include this! */
 				case REF_DET:
-					//VERTfoodDead[ij][cohort] += invertPreyAmount;
+					//VERTfoodDead += invertPreyAmount;
 					break;
 				default: /* All the rest */
-					VERTfoodAnim[ij][cohort] += invertPreyAmount;
+					VERTfoodAnim += invertPreyAmount;
 					break;
 				}
 
@@ -307,17 +314,17 @@ FPTYPE CalculateClearanceRates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort
 	}
 
 	/* Feeding rates resulting from this level of food supply */
-	clear = (VERTfoodAnim[ij][cohort] + VERTfoodPlant[ij][cohort] + VERTfoodDead[ij][cohort]) * C_SP / (1.0 + (VERTfoodAnim[ij][cohort] * E1_sp
-			+ VERTfoodPlant[ij][cohort] * E2_sp + VERTfoodDead[ij][cohort] * E3_sp) * C_SP / mum_SP);
+	clear = (VERTfoodAnim + VERTfoodPlant + VERTfoodDead) * C_SP / (1.0 + (VERTfoodAnim * E1_sp
+				+ VERTfoodPlant * E2_sp + VERTfoodDead * E3_sp) * C_SP / mum_SP);
 
 	if (bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
 		fprintf(
 				llogfp,
 				"CalculateClearanceRates sp = %d, cohort = %d, box = %d, VERTfoodAnim[ij][cohort] = %.20e, VERTfoodPlant[ij][cohort] = %.20e, VERTfoodDead[ij][cohort] = %.20e, clear = %.20e\n",
-				sp, cohort, ij, VERTfoodAnim[ij][cohort], VERTfoodPlant[ij][cohort], VERTfoodDead[ij][cohort], clear);
+				sp, cohort, ij, VERTfoodAnim, VERTfoodPlant, VERTfoodDead, clear);
 	}
-	return clear;
 
+	return clear;
 }
 
 /**
@@ -569,6 +576,12 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 	FPTYPE prop_range;
 	int prij, rrid;
 	FPTYPE ***preyamt;
+	FPTYPE **boxden;
+	FPTYPE ****currentden;
+	FPTYPE **leftden;
+	FPTYPE sp_amt;
+	FPTYPE *totboxden;
+	FPTYPE *totroc;
 
 	nid = -100;
 	counted = AllocInit2DArrayInt(bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
@@ -594,10 +607,12 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 	qrt = bm->QofY;
 
 	/* Initialise local arrays */
+	totboxden = AllocInit1DArrayDouble(bm->K_num_cohorts, 0.0);
 	Init2DArrayDouble(bm->targetspbiom, bm->K_num_tot_sp, bm->nbox, 0.0);
 	Init2DArrayDouble(totden, bm->K_num_tot_sp, bm->K_num_cohorts, 0.0);
-	Init2DArrayDouble(leftden, bm->K_num_tot_sp, bm->K_num_cohorts, 0.0);
-	Init4DArrayDouble(currentden, bm->K_num_tot_sp, bm->K_num_cohorts, bm->wcnz, bm->nbox, 0.0);
+	//Init2DArrayDouble(leftden, bm->K_num_tot_sp, bm->K_num_cohorts, 0.0);
+	//Init4DArrayDouble(currentden, bm->K_num_tot_sp, bm->K_num_cohorts, bm->wcnz, bm->nbox, 0.0);
+	currentden = AllocInit4DArrayDouble(bm->nbox, bm->wcnz, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
 	Init4DArrayDouble(newden, bm->K_num_tot_sp, bm->K_num_cohorts, bm->wcnz, bm->nbox, 0.0);
 	Init3DArrayDouble(VERTinfo, bm->K_num_tot_sp, bm->K_num_cohorts, 3, 0.0);
 	Init3DArrayDouble(init_stock_struct_prop, bm->K_num_tot_sp, bm->K_num_cohorts, bm->K_num_stocks_per_sp, 0.0);
@@ -605,6 +620,10 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 
 	Init3DArrayDouble(bm->HomeRangeTotal, bm->K_num_homerange, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
 	preyamt = AllocInit3DArrayDouble(2, bm->nbox, bm->K_num_tot_sp, 0.0);
+	boxden = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->nbox, 0.0);
+	leftden = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_tot_sp, 0.0);
+	totroc = AllocInit1DArrayDouble(bm->K_num_cohorts, 0.0);
+
 
 	for (ij = 0; ij < bm->nbox; ij++) {
 
@@ -834,32 +853,32 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 	}
 
 	/* Normalise proportion of total abundance in each stock */
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			sp_amt[sp] = 0;
-
-			flagsp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
-
-			/* Skip over groups not in the model */
-			if (!flagsp) {
-				continue;
-			}
-
-			for (ij = 0; ij < maxij; ij++) {
-				for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
-					bm->stock_struct_prop[sp][n][ij] = init_stock_struct_prop[sp][n][ij] / (totden[sp][n] + small_num);
-					sp_amt[sp] += totden[sp][n];
-
-					/*
-					 if(do_debug && (sp == bm->which_check)){
-					 fprintf(llogfp,"%s-%d, stock: %d (of %e), prop_stock: %e\n",
-					 FunctGroupArray[sp].groupCode, n, ij, FunctGroupArray[sp].speciesParams[numstock_id], bm->stock_struct_prop[sp][n][ij]);
-					 }
-					 */
-				}
-			}
-		}
-	}
+//	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+//		if (FunctGroupArray[sp].isVertebrate == TRUE) {
+//			sp_amt[sp] = 0;
+//
+//			flagsp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
+//
+//			/* Skip over groups not in the model */
+//			if (!flagsp) {
+//				continue;
+//			}
+//
+//			for (ij = 0; ij < maxij; ij++) {
+//				for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+//					bm->stock_struct_prop[sp][n][ij] = init_stock_struct_prop[sp][n][ij] / (totden[sp][n] + small_num);
+//					sp_amt[sp] += totden[sp][n];
+//
+//					/*
+//					 if(do_debug && (sp == bm->which_check)){
+//					 fprintf(llogfp,"%s-%d, stock: %d (of %e), prop_stock: %e\n",
+//					 FunctGroupArray[sp].groupCode, n, ij, FunctGroupArray[sp].speciesParams[numstock_id], bm->stock_struct_prop[sp][n][ij]);
+//					 }
+//					 */
+//				}
+//			}
+//		}
+//	}
 
 	/* Movement of vertebrates */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -883,10 +902,26 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 			if (!flagsp)
 				continue;
 
+
+			/* Normalise proportion of total abundance in each stock */
+			for (ij = 0; ij < maxij; ij++) {
+				for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+					bm->stock_struct_prop[sp][n][ij] = init_stock_struct_prop[sp][n][ij] / (totden[sp][n] + small_num);
+					sp_amt += totden[sp][n];
+
+					/*
+					 if(do_debug && (sp == bm->which_check)){
+					 fprintf(llogfp,"%s-%d, stock: %d (of %e), prop_stock: %e\n",
+					 FunctGroupArray[sp].groupCode, n, ij, FunctGroupArray[sp].speciesParams[numstock_id], bm->stock_struct_prop[sp][n][ij]);
+					 }
+					 */
+				}
+			}
+
 			/* If non present (less than one individual present in entire system) then skip ahead */
-			if (sp_amt[sp] < 1.0) {
+			if (sp_amt < 1.0) {
 				if (do_debug && (sp == bm->move_check))
-					fprintf(llogfp, "No %s present so skipping ahead (%e)\n", FunctGroupArray[sp].groupCode, sp_amt[sp]);
+					fprintf(llogfp, "No %s present so skipping ahead (%e)\n", FunctGroupArray[sp].groupCode, sp_amt);
 				continue;
 			}
 
@@ -951,11 +986,6 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 					for (ij = 0; ij < bm->nbox; ij++) {
 						/* Initialise density record */
 						boxden[ij][n] = 0.0;
-
-						/* Initialise food arrays */
-						VERTfoodAnim[ij][n] = 0;
-						VERTfoodPlant[ij][n] = 0;
-						VERTfoodDead[ij][n] = 0;
 
 						/* Initilaise home range information for those species using home ranges */
 						if (sp_ddepend_move == homerange_move) {
@@ -1794,6 +1824,11 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 
 	i_free2d(counted);
 	free3d(preyamt);
+	free2d(boxden);
+	free4d(currentden);
+	free2d(leftden);
+	free1d(totboxden);
+	free1d(totroc);
 
 	if (bm->debug && (mig_done && ((bm->debug == debug_migrate) || (bm->debug == debug_general)) && (bm->dayt > bm->checkstart)))
 		Check_Gape(bm, llogfp);
@@ -1831,6 +1866,7 @@ void Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 	int maxdeep = bm->wcnz;
 	int qrt = bm->QofY;
 	int sp_debug;
+	FPTYPE totboxden[invert_biosum + 1];
 
 	if (bm->debug && ((bm->debug == debug_migrate) || ((bm->debug > debug_eat) || ((bm->debug > debug_spawn) && (bm->debug < debug_biom)))) && (bm->dayt
 			> (bm->checkstart - 1)))

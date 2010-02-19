@@ -1992,27 +1992,27 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 	childGoupingNode
 			= createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP,
 					groupingNode,
-					"Habitat_Change_Start",
-					"Arrays to indicate start of change in available habitat for each bed type. There must be as many entries in this array as there are number of changes in area for that bed type.", "", "");
+					"Habitat_Change",
+					"Arrays to indicate start, period and proportion of change in available habitat for each bed type. There must be as many entries in this array as there are number of changes in area for that bed type.", "", "");
 	createNodeValueNextLine(fp, childGoupingNode, "REEFchange_start", "", "d", INTEGERARRAY);
 	createNodeValueNextLine(fp, childGoupingNode, "FLATchange_start", "", "d", INTEGERARRAY);
 	createNodeValueNextLine(fp, childGoupingNode, "SOFTchange_start", "", "d", INTEGERARRAY);
 
-	childGoupingNode
-			= createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP,
-					groupingNode,
-					"Habitat_Change_Period",
-					"Arrays to indicate period of change in available habitat for each bed type. Number of entries is equal to the number of changes in area for this bed type.", "", "");
+//	childGoupingNode
+//			= createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP,
+//					groupingNode,
+//					"Habitat_Change_Period",
+//					"Arrays to indicate period of change in available habitat for each bed type. Number of entries is equal to the number of changes in area for this bed type.", "", "");
 
 	createNodeValueNextLine(fp, childGoupingNode, "REEFchange_period", "", "d", INTEGERARRAY);
 	createNodeValueNextLine(fp, childGoupingNode, "FLATchange_period", "", "d", INTEGERARRAY);
 	createNodeValueNextLine(fp, childGoupingNode, "SOFTchange_period", "", "d", INTEGERARRAY);
 
-	childGoupingNode
-			= createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP,
-					groupingNode,
-					"Habitat_Change_Mult",
-					"Arrays to indicate proportional of change in available habitat for each bed type. Number of entries is equal to the number of changes in area for this bed type.", "", "");
+//	childGoupingNode
+//			= createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP,
+//					groupingNode,
+//					"Habitat_Change_Mult",
+//					"Arrays to indicate proportional of change in available habitat for each bed type. Number of entries is equal to the number of changes in area for this bed type.", "", "");
 	createNodeValueNextLine(fp, childGoupingNode, "REEFchange_mult", "",  "", FLOATARRAY);
 	createNodeValueNextLine(fp, childGoupingNode, "FLATchange_mult", "",  "", FLOATARRAY);
 	createNodeValueNextLine(fp, childGoupingNode, "SOFTchange_mult", "",  "", FLOATARRAY);

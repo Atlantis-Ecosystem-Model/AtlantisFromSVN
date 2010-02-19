@@ -87,20 +87,27 @@ void readCohortSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc);
 void readCohortSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID);
 void ReadVertSpeciesXMLSecondIndex(MSEBoxModel *bm, xmlNodePtr parent, char *parameterName, FPTYPE **array, int size, int checkType);
 
-void ReadChangeDataXML(MSEBoxModel *bm, xmlNodePtr parent, char *parameterName, FPTYPE **array, int paramID, int size, int checkType) {
+void ReadChangeDataXML(MSEBoxModel *bm, xmlNodePtr parent, char *parameterName, FPTYPE **array, int size, int checkType) {
 	FPTYPE *values = 0;
-	int b;
+	int b, i;
+	char *names[] = {"_start", "_period", "_mult"};
+	char indexValues[] = {start_id, period_id, mult_id};
+	char str[200];
 
-	if (verbose)
-		printf("Reading %s values\n", parameterName);
+	for(i = 0; i < 3; i++){
 
-	/* Read in the value */
-	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, parent, checkType, parameterName, &values, size);
+		sprintf(str, "%s%s", parameterName, names[i]);
+		if (verbose)
+			printf("Reading %s values\n", str);
 
-	for (b = 0; b < size; b++)
-		array[b][paramID] = (int) values[b];
+		/* Read in the value */
+		readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, parent, checkType, str, &values, size);
 
-	free(values);
+		for (b = 0; b < size; b++)
+			array[b][indexValues[i]] = (int) values[b];
+
+		free(values);
+	}
 
 }
 /**
@@ -394,16 +401,16 @@ void readPhysicalChemValues(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	Tchange_max_num = (int) readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "Tchange_max_num");
 
 	/* We can now allocate the Tchange array */
-	Tchange = (FPTYPE **)alloc2d(3, Tchange_max_num);
-//	void ReadChangeDataXML(MSEBoxModel *bm, xmlNodePtr parent, char *parameterName, int **array, int paramID, int size, int checkType)
+	Tchange = (FPTYPE **) alloc2d(3, Tchange_max_num);
+	//	void ReadChangeDataXML(MSEBoxModel *bm, xmlNodePtr parent, char *parameterName, int **array, int paramID, int size, int checkType)
 
-	ReadChangeDataXML(bm, attributeGroup, "Tchange_start", Tchange, start_id, Tchange_max_num, no_checking);
-	ReadChangeDataXML(bm, attributeGroup, "Tchange_period", Tchange, period_id, Tchange_max_num, no_checking);
-	ReadChangeDataXML(bm, attributeGroup, "Tchange_mult", Tchange, mult_id, Tchange_max_num, no_checking);
+	ReadChangeDataXML(bm, attributeGroup, "Tchange", Tchange, Tchange_max_num, no_checking);
+	//ReadChangeDataXML(bm, attributeGroup, "Tchange_period", Tchange, period_id, Tchange_max_num, no_checking);
+	//ReadChangeDataXML(bm, attributeGroup, "Tchange_mult", Tchange, mult_id, Tchange_max_num, no_checking);
 
-//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "Tchange_start", &Tchange_starti, Tchange_max_num);
-//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "Tchange_period", &Tchange_periodi, Tchange_max_num);
-//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "Tchange_mult", &Tchange_multi, Tchange_max_num);
+	//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "Tchange_start", &Tchange_starti, Tchange_max_num);
+	//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "Tchange_period", &Tchange_periodi, Tchange_max_num);
+	//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "Tchange_mult", &Tchange_multi, Tchange_max_num);
 
 	/* Salinity effects */
 	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Salinity_Effects");
@@ -412,14 +419,15 @@ void readPhysicalChemValues(MSEBoxModel *bm, xmlNodePtr rootnode) {
 
 	Schange_max_num = (int) readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "Schange_max_num");
 
-	Schange = (FPTYPE **)alloc2d(3, Schange_max_num);
-	ReadChangeDataXML(bm, attributeGroup, "Schange_start", Schange, start_id, Schange_max_num, no_checking);
-	ReadChangeDataXML(bm, attributeGroup, "Schange_period", Schange, period_id, Schange_max_num, no_checking);
-	ReadChangeDataXML(bm, attributeGroup, "Schange_mult", Schange, mult_id, Schange_max_num, no_checking);
+	Schange = (FPTYPE **) alloc2d(3, Schange_max_num);
+	ReadChangeDataXML(bm, attributeGroup, "Schange", Schange, Schange_max_num, no_checking);
+	//ReadChangeDataXML(bm, attributeGroup, "Schange_start", Schange, start_id, Schange_max_num, no_checking);
+	//ReadChangeDataXML(bm, attributeGroup, "Schange_period", Schange, period_id, Schange_max_num, no_checking);
+	//ReadChangeDataXML(bm, attributeGroup, "Schange_mult", Schange, mult_id, Schange_max_num, no_checking);
 
-//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "Schange_start", &Schange_starti, Schange_max_num);
-//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "Schange_period", &Schange_periodi, Schange_max_num);
-//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "Schange_mult", &Schange_multi, Schange_max_num);
+	//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "Schange_start", &Schange_starti, Schange_max_num);
+	//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "Schange_period", &Schange_periodi, Schange_max_num);
+	//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "Schange_mult", &Schange_multi, Schange_max_num);
 
 	/* Vertical differential in temperature and salinity scaling */
 
@@ -580,29 +588,47 @@ void readHabitatValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	FLATchange_max_num = (int) readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "FLATchange_max_num");
 	SOFTchange_max_num = (int) readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "SOFTchange_max_num");
 
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Habitat_Change_Start");
+	/* Find the max of these values */
+	/* Check which is largest number of habitat degradations */
+	//TODO: change to use math.max
+	BEDchange_max_num = 0;
+	if (REEFchange_max_num > BEDchange_max_num)
+		BEDchange_max_num = REEFchange_max_num;
+	if (FLATchange_max_num > BEDchange_max_num)
+		BEDchange_max_num = FLATchange_max_num;
+	if (SOFTchange_max_num > BEDchange_max_num)
+		BEDchange_max_num = SOFTchange_max_num;
+
+	/* Now we can allocate the BEDchange array */
+	BEDchange = (FPTYPE ***)alloc3d(3, BEDchange_max_num, K_num_sed_type);
+
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Habitat_Change");
 	if (attributeGroup == NULL)
-		quit("Habitat_Change_Start attribute group not found.\n");
+		quit("Habitat_Change attribute group not found.\n");
+	ReadChangeDataXML(bm, attributeGroup, "REEFchange", BEDchange[reef_id], REEFchange_max_num, no_checking);
+	ReadChangeDataXML(bm, attributeGroup, "FLATchange", BEDchange[flat_id], REEFchange_max_num, no_checking);
+	ReadChangeDataXML(bm, attributeGroup, "SOFTchange", BEDchange[soft_id], SOFTchange_max_num, no_checking);
 
-	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "REEFchange_start", &REEFchange_starti, REEFchange_max_num);
-	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "FLATchange_start", &FLATchange_starti, FLATchange_max_num);
-	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "SOFTchange_start", &SOFTchange_starti, SOFTchange_max_num);
-
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Habitat_Change_Period");
-	if (attributeGroup == NULL)
-		quit("Habitat_Change_Period attribute group not found.\n");
-
-	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "REEFchange_period", &REEFchange_periodi, REEFchange_max_num);
-	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "FLATchange_period", &FLATchange_periodi, FLATchange_max_num);
-	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "SOFTchange_period", &SOFTchange_periodi, SOFTchange_max_num);
-
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Habitat_Change_Mult");
-	if (attributeGroup == NULL)
-		quit("Habitat_Change_Period attribute group not found.\n");
-
-	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "REEFchange_mult", &REEFchange_multi, REEFchange_max_num);
-	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "FLATchange_mult", &FLATchange_multi, FLATchange_max_num);
-	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "SOFTchange_mult", &SOFTchange_multi, SOFTchange_max_num);
+//
+//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "REEFchange_start", &REEFchange_starti, REEFchange_max_num);
+//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "FLATchange_start", &FLATchange_starti, FLATchange_max_num);
+//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "SOFTchange_start", &SOFTchange_starti, SOFTchange_max_num);
+//
+//	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Habitat_Change_Period");
+//	if (attributeGroup == NULL)
+//		quit("Habitat_Change_Period attribute group not found.\n");
+//
+//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "REEFchange_period", &REEFchange_periodi, REEFchange_max_num);
+//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "FLATchange_period", &FLATchange_periodi, FLATchange_max_num);
+//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "SOFTchange_period", &SOFTchange_periodi, SOFTchange_max_num);
+//
+//	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Habitat_Change_Mult");
+//	if (attributeGroup == NULL)
+//		quit("Habitat_Change_Period attribute group not found.\n");
+//
+//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "REEFchange_mult", &REEFchange_multi, REEFchange_max_num);
+//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "FLATchange_mult", &FLATchange_multi, FLATchange_max_num);
+//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroup, no_checking, "SOFTchange_mult", &SOFTchange_multi, SOFTchange_max_num);
 
 	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, attributeGroupNode, binary_check, "Box_degraded", &Box_degradedi, bm->nbox);
 

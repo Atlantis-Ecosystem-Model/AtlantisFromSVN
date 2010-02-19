@@ -64,9 +64,9 @@ AC_PROG_RANLIB
 CFLAGS=-g
 # Checks for libraries.
 # FIXME: Replace `main' with a function in `-lcunit':
-AC_CHECK_LIB([cunit], [CU_initialize_registry], [],[
-           echo "cunit library is required for this program. Install package libcunit1-dev"
-           exit -1])
+#AC_CHECK_LIB([cunit], [CU_initialize_registry], [],[
+#           echo "cunit library is required for this program. Install package libcunit1-dev"
+#           exit -1])
 
 # FIXME: Replace `main' with a function in `-lm':
 AC_CHECK_LIB([m], [abs], [],[

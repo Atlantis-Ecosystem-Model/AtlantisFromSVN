@@ -708,7 +708,6 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 		*dtsz = old_time_left;
 		*time_left = 0.0;
 	}
-	fprintf(llogfp, "*time_left = %e\n", *time_left);
 }
 /**
  * \brief Dynamic integeration - use one-step method to integrate all dynamic
@@ -1013,9 +1012,6 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, FPTYPE tsz, FPTYPE
 		case 3:
 			EpibenthicBox(bm, dtsz, localWCTracers, localSEDTracers, localEPITracers, localDiagTracers, localFishTracers,
 					localWCFlux, localSEDFlux, localEPIFlux, localDiagFlux, localFishFlux, llogfp);
-			for (i = 0; i < bm->nepi; i++) {
-				fprintf(llogfp, "localEPITracers[i] = %e, localEPIFlux[i] = %e\n", localEPITracers[i], localEPIFlux[i]);
-			}
 			Get_Time_Change(bm, llogfp, TRUE, TRUE, TRUE, &dtsz, &time_left, localWCTracers, localSEDTracers, localEPITracers, localWCFlux, localSEDFlux,
 					localEPIFlux);
 			break;

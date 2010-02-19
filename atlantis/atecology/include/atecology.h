@@ -89,18 +89,17 @@ extern int  **recover_help, **starve_vert,
 	*readytospawn, *RecruitPeriod, *RecruitPeriodOld;
 
 extern FPTYPE	*****boxVERTpopratio, ****readinpopratio,
-	****Migration, ****MigIOBox, ****MigrateIO, ****AGEnewden, ****currentden, ****newden,
+	****Migration, ****MigIOBox, ****MigrateIO, ****AGEnewden, /*****currentden, */****newden,
 	 ***init_stock_struct_prop, ***AGE_stock_struct_prop,
 	***recVERTpopratio, ***VERTinfo, ***shiftVERT,
 	***initVERTinfo, ***prop_mig, ***num_recruits, ***num_recruits_old, ***KMIG,
 	***BEDchange, ***Vchange, ***pSTOCK, **sumSTOCK, **Tchange, **roc, **spSTOCKprop,
 	*sizeMinMax, **stock_prop, **recSTOCK,
-	**leftden, **totden, **boxden, **recruit_vdistrib, **tempdistrib,
+	/***leftden,*/ **totden, /***boxden, */**recruit_vdistrib, **tempdistrib,
 	**totrecruit, **VERTembryo, **VERTembryoOld, **KDENR, **VERTabund_check, **Schange, **tot_yoy,
-	**MIGrecruit, **totprop_mig, *adults_spawning, *tot_SSB,
-	*recover_help_set, *BED_scale, *totroc, *totboxden, *ratioA, *IndSpawn,
-	**PREYinfo, **GRAZEinfo, **EATINGinfo, **FEEDinfo, *sp_amt, *tot_new_mat,
-	**VERTfoodAnim, **VERTfoodPlant,**VERTfoodDead;
+	**MIGrecruit, /***totprop_mig,*/ *adults_spawning, *tot_SSB,
+	*recover_help_set, *BED_scale, //*totroc, //*totboxden,
+	**PREYinfo, **GRAZEinfo, **EATINGinfo, **FEEDinfo;// /**sp_amt,*/ *tot_new_mat;
 
 extern FPTYPE ****distrib_VERTICAL;
 
@@ -124,11 +123,11 @@ extern char **DiagVarname;
 
 extern FPTYPE ***VERTinfo, ***shiftVERT, ***BEDchange,
 	***Vchange, ***pSTOCK, ***prop_mig,
-	**recruit_vdistrib, **tempdistrib, **VERTfoodDead, **roc, **Schange, **totprop_mig,
+	**recruit_vdistrib, **tempdistrib, **VERTfoodDead, **roc, **Schange, //**totprop_mig,
 	***num_recruits, ***num_recruits_old, **recruit_vdistrib, **Tchange, **KDENR,
 	 **VERTembryo, **VERTembryoOld, **totrecruit, **recSTOCK,
-	*ratioA, *recover_help_set, *recover_help_set, **PREYinfo, **GRAZEinfo,
-	**EATINGinfo, **FEEDinfo,*TotVERT, *IndSpawn, *BED_scale, *Box_degradedi, *sp_amt, **VERTabund_check,
+	*recover_help_set, *recover_help_set, **PREYinfo, **GRAZEinfo,
+	**EATINGinfo, **FEEDinfo,*TotVERT, *BED_scale, *Box_degradedi, **VERTabund_check,
 	**tot_yoy;
 
 

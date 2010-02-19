@@ -716,7 +716,7 @@ void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE *av
 void Partition_grazed_catch(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE availcatch, FPTYPE grazedcatch, FPTYPE ***SP, FILE *llogfp) {
 	FPTYPE ratio = 0, eatthis = 0, step1 = 0;
 	int prey = 0, preyage = 0, boxin = 0, chrtstage = 0, preychrt = 0, fleet = 0;
-
+	FPTYPE ratioA;
 	// If something has gone wrong with the grazing term don't go any further here
 	if (grazedcatch < 0)
 		return;
@@ -743,8 +743,8 @@ void Partition_grazed_catch(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN,
 							eatthis = step1 * (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) / (bm->cell_vol + small_num);
 							ratio = eatthis / (availcatch + small_num);
 							for (fleet = 0; fleet < bm->K_num_fisheries; fleet++) {
-								ratioA[fleet] = bm->FCcaughttemp[prey][fleet][preychrt] * bm->pFLEET[guildcase][fleet] / (step1 + small_num);
-								bm->FCcaughttemp[prey][fleet][preychrt] -= grazedcatch * ratio * ratioA[fleet] * bm->cell_vol / (SP[prey][preychrt][SN_id]
+								ratioA = bm->FCcaughttemp[prey][fleet][preychrt] * bm->pFLEET[guildcase][fleet] / (step1 + small_num);
+								bm->FCcaughttemp[prey][fleet][preychrt] -= grazedcatch * ratio * ratioA * bm->cell_vol / (SP[prey][preychrt][SN_id]
 										+ SP[prey][preychrt][RN_id]);
 								if (bm->FCcaughttemp[prey][fleet][preychrt] < 0.0)
 									bm->FCcaughttemp[prey][fleet][preychrt] = 0.0;
@@ -1345,7 +1345,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 			mignum_actual = 0, sp_AgeClassSize = 0, min_spawntemp_sp = 0, max_spawntemp_sp = 0, li_a = 0, li_b = 0,
 			wi = 0, w_on_a = 0, li = 0, Wgt = 0;
 
-
+	FPTYPE *IndSpawn = AllocInit1DArrayDouble(bm->K_num_cohorts, 0.0);
 	int ncohorts = bm->K_num_cohorts;
 	int pred;
 
@@ -2494,6 +2494,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 			}
 		}
 	}
+	free1d(IndSpawn);
 
 	return;
 }
@@ -2949,8 +2950,13 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 			need_update = 0, sp_mignum = 0, fished_chrt = 0, juv_mig_status = 0, adult_mig_status = 0, wk = 0, do_debug = 0, pred;
 	FPTYPE dennow = 0, denup = 0, snnow = 0, rnnow = 0, totsum = 0, nextden = 0, sp_AgeSize = 0, sp_AgeClassSize = 0, oldden = 0, oldSN = 0, oldRN = 0,
 			finalmig = 0, avgsn = 0, avgrn = 0, totmig = 0;
+	FPTYPE *tot_new_mat;
+	FPTYPE *totprop_mig;
+	FPTYPE totalDen = 0.0;
 
-	double totalDen = 0.0;
+	tot_new_mat = (FPTYPE *)alloc1d(bm->K_num_cohorts);
+	totprop_mig = AllocInit1DArrayDouble(bm->K_num_cohorts, 0.0);
+
 	if (((bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->dayt > bm->checkstart))
 		do_debug = 1;
 	else
@@ -3037,8 +3043,6 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 					for (cohort = 0; cohort < bm->K_num_cohorts; cohort++) {
 						/* proportion of aging vertebrates aging in this stock */
 						/* Proportion of total vertebrates aging into this cohort that are in this stock */
-
-
 						spSTOCKprop[k][cohort] = bm->agingVERT[sp][cohort][k][DEN_id] / tot_new_mat[cohort];
 					}
 				}
@@ -3046,7 +3050,7 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 				/* Determine proportion of the population that is currently outside the model domain */
 				if (sp_mignum) {
 					for (cohort = 0; cohort < bm->K_num_cohorts - 1; cohort++) {
-						totprop_mig[sp][cohort] = 0.0;
+						totprop_mig[cohort] = 0.0;
 						finalmig = 0;
 						avgsn = 0;
 						avgrn = 0;
@@ -3054,7 +3058,7 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 						for (ij = 0; ij < 3; ij++) {
 							prop_mig[sp][cohort][ij] = Migration[sp][ij][cohort + 1][DEN_id] / (totden[sp][cohort] + Migration[sp][ij][cohort + 1][DEN_id]
 									+ small_num);
-							totprop_mig[sp][cohort] += prop_mig[sp][cohort][ij];
+							totprop_mig[cohort] += prop_mig[sp][cohort][ij];
 
 							/*
 							 if(do_debug && (bm->which_check == species)){
@@ -3141,13 +3145,13 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 
 						if (do_debug && (bm->which_check == sp)) {
 							fprintf(llogfp, "Time: %e, %s-%d had prop %e of population update to migration box\n", bm->dayt, FunctGroupArray[sp].groupCode, cohort,
-									totprop_mig[sp][cohort]);
+									totprop_mig[cohort]);
 						}
 
 					}
 				} else {
 					for (cohort = 0; cohort < bm->K_num_cohorts; cohort++) {
-						totprop_mig[sp][cohort] = 0.0;
+						totprop_mig[cohort] = 0.0;
 						for (ij = 0; ij < 3; ij++) {
 							prop_mig[sp][cohort][ij] = 0.0;
 						}
@@ -3192,7 +3196,7 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 								 *
 								 *
 								 */
-								denup = (1.0 - totprop_mig[sp][cohort]) * bm->agingVERT[sp][cohort][stock_id][DEN_id] * AGEnewden[sp][cohort][k][ij]
+								denup = (1.0 - totprop_mig[cohort]) * bm->agingVERT[sp][cohort][stock_id][DEN_id] * AGEnewden[sp][cohort][k][ij]
 										* spSTOCKprop[stock_id][cohort] / AGE_stock_struct_prop[sp][cohort][stock_id];
 
 								nextden = bm->boxes[ij].tr[k][den] + denup + small_num;
@@ -3200,7 +3204,7 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 								snnow = bm->boxes[ij].tr[k][sn];
 								rnnow = bm->boxes[ij].tr[k][rn];
 
-								if (nextden > 0 && totprop_mig[sp][cohort] < 0.99) {
+								if (nextden > 0 && totprop_mig[cohort] < 0.99) {
 									bm->boxes[ij].tr[k][sn] = (dennow * snnow + bm->agingVERT[sp][cohort][stock_id][SN_id] * denup) / nextden;
 									bm->boxes[ij].tr[k][rn] = (dennow * rnnow + bm->agingVERT[sp][cohort][stock_id][RN_id] * denup) / nextden;
 								}
@@ -3267,6 +3271,8 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
+	free1d(tot_new_mat);
+	free1d(totprop_mig);
 
 	if (do_debug)
 		Check_Gape(bm, llogfp);
