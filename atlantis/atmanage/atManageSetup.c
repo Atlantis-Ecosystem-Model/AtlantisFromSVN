@@ -234,7 +234,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include <malloc.h>
 #include "atManage.h"
 #include "atManagePrivate.h"
 #include <convertXML.h>
@@ -425,7 +424,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				if (flag_sp) {
 					totTAC = 0;
-					fprintf(llogfp, "Time: %e %s", bm->dayt, bm->spNAME[sp]);
+					fprintf(llogfp, "Time: %e %s", bm->dayt, FunctGroupArray[sp].groupCode);
 					for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 						in_quota = bm->inQuota[nf][sp];
 						if (in_quota) {
@@ -466,7 +465,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 					/* Check for sensible discarding parameters */
 					if (!bm->SP_FISHERYprms[sp][i][flagdiscard_id] && bm->SP_FISHERYprms[sp][i][FFCDR_id] > 0.1) {
 						warn("%s on %s has imposed catch, but also constant discarding that is > 0.1 (%e) - is that correct?\n", FisheryArray[i].fisheryCode,
-								bm->spNAME[sp], bm->SP_FISHERYprms[sp][i][FFCDR_id]);
+								FunctGroupArray[sp].groupCode, bm->SP_FISHERYprms[sp][i][FFCDR_id]);
 					}
 				}
 			}
@@ -497,7 +496,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 				if (bm->FISHERYtarget[i][sp]) {
 					count_it++;
 
-					fprintf(llogfp, "%s is target of %s\n", bm->spNAME[sp], FisheryArray[i].fisheryCode);
+					fprintf(llogfp, "%s is target of %s\n", FunctGroupArray[sp].groupCode, FisheryArray[i].fisheryCode);
 				}
 			}
 		}
@@ -626,11 +625,11 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 			if (FunctGroupArray[sp].isFished == TRUE) {
 				bm->tseconid[sp] = -1;
 				for (b = 0; b < this_ts->ts.nv; b++) {
-					if (strcmp(bm->spNAME[sp], this_ts->ts.varname[b]) == 0)
+					if (strcmp(FunctGroupArray[sp].groupCode, this_ts->ts.varname[b]) == 0)
 						bm->tseconid[sp] = b;
 				}
 				if (bm->tseconid[sp] == -1)
-					warn("Did not find time series of price residuals for %s\n", bm->spNAME[sp]);
+					warn("Did not find time series of price residuals for %s\n", FunctGroupArray[sp].groupCode);
 			}
 		}
 	}
@@ -861,7 +860,7 @@ void Calculate_BiTAC(MSEBoxModel *bm, FILE *llogfp) {
 			if (FunctGroupArray[sp].isImpacted == TRUE) {
 				if (bm->SP_FISHERYprms[sp][i][p_escape_id] > 1)
 					warn("Manage_Init: p_escape is > 1 (it's %e) for species or group with id number %d\n", bm->SP_FISHERYprms[sp][i][p_escape_id],
-							bm->spNAME[sp]);
+							FunctGroupArray[sp].groupCode);
 
 				if (FunctGroupArray[sp].isFished == TRUE) {
 					bm->TACamt[sp][i][now_id] = bm->SP_FISHERYprms[sp][i][TAC_id];
@@ -1350,13 +1349,13 @@ void Calculate_Flag_Impose(MSEBoxModel *bm) {
 				if (bm->SP_FISHERYprms[sp][fleet][flagimposecatch_id] > 0)
 					b++;
 				if ((!bm->SP_FISHERYprms[sp][fleet][FC_reportscale_id]) && (bm->SP_FISHERYprms[sp][fleet][flagimposecatch_id] > 0)) {
-					warn("%s fishing for %s imposed catches on, but got reportscale = 0 so no effective catch possible!\n", bm->spNAME[sp],
+					warn("%s fishing for %s imposed catches on, but got reportscale = 0 so no effective catch possible!\n", FunctGroupArray[sp].groupCode,
 							FisheryArray[fleet].fisheryCode);
 				}
 			}
 			if (b > 1)
 				quit("%s has > 1 fishery with flagimposecatch = 1 - with current code this will produce erroneously large catch, reset or recode\n",
-						bm->spNAME[sp]);
+						FunctGroupArray[sp].groupCode);
 		}
 	}
 

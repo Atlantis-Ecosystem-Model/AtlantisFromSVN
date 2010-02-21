@@ -38,7 +38,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include <malloc.h>
 #include "atecology.h"
 #include <atHarvestLib.h>
 

@@ -60,7 +60,6 @@ Removed the initialiseSpeciesParams function. This functionality has been moved 
 #include <stdlib.h>
 #include <math.h>
 #include <ctype.h>
-#include <malloc.h>
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atecology.h>

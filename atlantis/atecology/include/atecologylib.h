@@ -41,4 +41,8 @@ void Ecology_Starve_Notice(MSEBoxModel *bm, FILE *llogfp);
 FPTYPE Spawn(int species, FPTYPE KSPA_SP, FPTYPE FSP_SP, FPTYPE SN, FPTYPE RN, FPTYPE FSPB_SP, FILE *llogfp);
 int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk);
 
+
+void Ecology_Set_Index_Name_ID(MSEBoxModel *bm);
+
+void    Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp);
 #endif /*ATECOLOGYLIB_H_*/

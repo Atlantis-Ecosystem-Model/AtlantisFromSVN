@@ -13,7 +13,6 @@
 #include <stdlib.h>
 #include <math.h>
 #include <ctype.h>
-#include <malloc.h>
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atsample.h>
@@ -425,7 +424,7 @@ void readAssessmentParamsXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 			case BIOMASS:
 				/* So far only doing estimates for vertebrate species */
 				if(FunctGroupArray[sp].speciesParams[assess_flag_id] == TRUE)
-					warn("%s originally set to being assessed in assess (sampling) prm, but no biomass pool groups may be assessed as yet\n", bm->spNAME[sp]);
+					warn("%s originally set to being assessed in assess (sampling) prm, but no biomass pool groups may be assessed as yet\n", FunctGroupArray[sp].groupCode);
 
 				FunctGroupArray[sp].speciesParams[assess_flag_id] = 0.0;
 				break;

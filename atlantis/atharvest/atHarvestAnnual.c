@@ -59,7 +59,7 @@ void Harvest_Report_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp) {
 	/* Report catch statistics for current year to date */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isImpacted == TRUE) {
-			fprintf(llogfp, "Time: %e, %s catch %e t discards %e t\n", bm->dayt, bm->spNAME[sp], CatchSum[sp][tscocatch_id] * bm->X_CN * mg_2_tonne,
+			fprintf(llogfp, "Time: %e, %s catch %e t discards %e t\n", bm->dayt, FunctGroupArray[sp].groupCode, CatchSum[sp][tscocatch_id] * bm->X_CN * mg_2_tonne,
 					CatchSum[sp][tscodiscard_id] * bm->X_CN * mg_2_tonne);
 		}
 	}
@@ -89,14 +89,14 @@ void Report_Annual_Harvest(MSEBoxModel *bm, FILE *llogfp) {
 				did_printout = 0;
 				if (bm->FCtsCarryOver[b][tscocatch_id][sp] > 0) {
 					did_printout = 1;
-					fprintf(llogfp, "Time: %e, box %d %s had %e t undercatch", bm->dayt, b, bm->spNAME[sp], bm->FCtsCarryOver[b][tscocatch_id][sp]
+					fprintf(llogfp, "Time: %e, box %d %s had %e t undercatch", bm->dayt, b, FunctGroupArray[sp].groupCode, bm->FCtsCarryOver[b][tscocatch_id][sp]
 							* bm->cell_vol * bm->X_CN * mg_2_tonne);
 				}
 				if (bm->FCtsCarryOver[b][tscodiscard_id][sp] > 0) {
 					if (did_printout)
 						fprintf(llogfp, " and %e t underdiscard", bm->FCtsCarryOver[b][tscodiscard_id][sp] * bm->cell_vol * bm->X_CN * mg_2_tonne);
 					else
-						fprintf(llogfp, "Time: %e, box %d %s had %e t underdiscard", bm->dayt, b, bm->spNAME[sp], bm->FCtsCarryOver[b][tscodiscard_id][sp]
+						fprintf(llogfp, "Time: %e, box %d %s had %e t underdiscard", bm->dayt, b, FunctGroupArray[sp].groupCode, bm->FCtsCarryOver[b][tscodiscard_id][sp]
 								* bm->cell_vol * bm->dt * bm->X_CN * mg_2_tonne);
 					did_printout = 1;
 				}
@@ -108,7 +108,7 @@ void Report_Annual_Harvest(MSEBoxModel *bm, FILE *llogfp) {
 			}
 			/* Report and reset global totals */
 			if ((bm->FCtsCarryOver[bm->nbox][tscocatch_id][sp] > 0) || (bm->FCtsCarryOver[bm->nbox][tscodiscard_id][sp] > 0)) {
-				fprintf(llogfp, "Time: %e, %s had %e t undercatch and %e t underdiscard\n", bm->dayt, bm->spNAME[sp],
+				fprintf(llogfp, "Time: %e, %s had %e t undercatch and %e t underdiscard\n", bm->dayt, FunctGroupArray[sp].groupCode,
 						bm->FCtsCarryOver[bm->nbox][tscocatch_id][sp] * bm->X_CN * mg_2_tonne, bm->FCtsCarryOver[bm->nbox][tscodiscard_id][sp] * bm->dt
 								* bm->X_CN * mg_2_tonne);
 			}

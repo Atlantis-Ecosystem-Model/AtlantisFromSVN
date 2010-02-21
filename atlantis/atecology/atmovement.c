@@ -206,7 +206,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include <malloc.h>
 #include "atecology.h"
 #include <atHarvestLib.h>
 
@@ -527,9 +526,11 @@ void calculatePreyValues(MSEBoxModel *bm, FPTYPE ***preyamt, FILE *llogfp) {
 			//			}
 
 			//TODO: Get rid of this - use the cover value in the functgroup array.
-			for (n = 0; n < SGcover_id + 1; n++) {
-				pid = COVERid[n];
-				bm->coveramt[n][ij] += bm->boxes[ij].epi[pid];
+			for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+				if(FunctGroupArray[sp].isCover == TRUE){
+					pid = FunctGroupArray[sp].CoverTracer;
+					bm->coveramt[n][ij] += bm->boxes[ij].epi[pid];
+				}
 			}
 
 			/** Assess the environment (to account for habitat depdendency due to
@@ -709,7 +710,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 					bm->HomeRangeTotal[sp][n][rij] /= (totden[sp][n] + small_num);
 
 					//if(sp == REP_id)
-					//	fprintf(llogfp,"Time: %e, %s-%d rij: %d, tot: %e (totden: %e, orig_val: %e)\n", bm->dayt, bm->spNAME[sp], n, rij, bm->HomeRangeTotal[sp][n][rij], totden[sp][n], orig_val);
+					//	fprintf(llogfp,"Time: %e, %s-%d rij: %d, tot: %e (totden: %e, orig_val: %e)\n", bm->dayt, FunctGroupArray[sp].groupCode, n, rij, bm->HomeRangeTotal[sp][n][rij], totden[sp][n], orig_val);
 				}
 			}
 
@@ -732,7 +733,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 
 					/*
 					 if(do_debug2){
-					 fprintf(llogfp, "Species %s:%d. spmigrate = %d, MigrateIO[sp][pid][ij][Period_id] = %e.\n", bm->spNAME[sp], n, spmigrate, MigrateIO[sp][pid][ij][Period_id]);
+					 fprintf(llogfp, "Species %s:%d. spmigrate = %d, MigrateIO[sp][pid][ij][Period_id] = %e.\n", FunctGroupArray[sp].groupCode, n, spmigrate, MigrateIO[sp][pid][ij][Period_id]);
 					 }
 					 */
 
@@ -1498,7 +1499,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 								/*
 								 if(sp == REP_id)
 								 fprintf(llogfp,"Time: %e, %s box-%d rechdistrib: %e (newden-%d in %d-%d: %e, temp_effect: %e)\n",
-								 bm->dayt, bm->spNAME[sp], ij, bm->recruit_hdistrib[ij][sp], n, ij, k, newden[sp][n][k][ij], temp_effect);
+								 bm->dayt, FunctGroupArray[sp].groupCode, ij, bm->recruit_hdistrib[ij][sp], n, ij, k, newden[sp][n][k][ij], temp_effect);
 								 */
 							}
 						}

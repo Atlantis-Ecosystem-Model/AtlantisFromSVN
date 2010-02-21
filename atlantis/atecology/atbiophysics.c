@@ -120,7 +120,6 @@ Light							IRR	W m-2
 #include <stdlib.h>
 #include <assert.h>
 #include <math.h>
-#include <malloc.h>
 #include <sjwlib.h>
 //#include "attime.h"
 #include "atecology.h"

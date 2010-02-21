@@ -3971,8 +3971,8 @@ typedef struct
 	int **stock_struct;			/* Array mapping stocks to boxes */
 	int **v_stock_struct;		/* Array mapping stocks to layers */
 
-	char **spNAME;			    /**< Array of species names (as strings so meaningful codes
-								   output in error and log messages) */
+//	char **spNAME;			    /**< Array of species names (as strings so meaningful codes
+//								   output in error and log messages) */
 
 	double ***HomeRangeTotal;    /**< Array of total numbers of each species in each home range */
 
@@ -4652,9 +4652,8 @@ void 	freePhysics(MSEBoxModel *bm);
 void    closeHydroFinal(MSEBoxModel *bm);
 void    close_tempsalt(MSEBoxModel *bm, int index);
 void 	closeTempSaltFinal(MSEBoxModel *bm, int index);
-void    initPopulations(MSEBoxModel *bm, FILE *llogfp);
+
 void    setAssessNameID(MSEBoxModel *bm);
-void    setEcolIndxNameID(MSEBoxModel *bm);
 void    setEconIndxNameID(MSEBoxModel *bm);
 void	setfisheryNameID(MSEBoxModel *bm);
 void	setfisheryParamNameID(MSEBoxModel *bm);

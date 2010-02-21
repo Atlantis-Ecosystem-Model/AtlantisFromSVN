@@ -1,48 +1,47 @@
 /**
-\file
-\brief:	Contains routines that are used to set up the tracer arrays before the
-initial values are read in.
-\ingroup atecology
+ \file
+ \brief:	Contains routines that are used to set up the tracer arrays before the
+ initial values are read in.
+ \ingroup atecology
 
-    File:		atBuildTracer.c
-	Created:	26/5/2008
-	Author:		Bec Gorton,   CSIRO Marine Laboratories,  2008
-				Based on work by Beth Fulton.
-
-
+ File:		atBuildTracer.c
+ Created:	26/5/2008
+ Author:		Bec Gorton,   CSIRO Marine Laboratories,  2008
+ Based on work by Beth Fulton.
 
 
 
-    Revisions: 	14-06-3008 Bec Gorton
 
-				Added code to build the bm->dinfo array from the functional groups
-				as specified in the functional group input file.
-				This means that the diagnamelist array is no longer used, also the
-				diagnostic indeices are also no longer used and have been deleted.
 
-				03-02-2009 Bec Gorton
-				Added a is not NULL check in the freeTracerArray code before the memory allocated
-				for the tracer string is freed.
+ Revisions: 	14-06-3008 Bec Gorton
 
-				14-04-2009 Bec Gorton
-				Changed the order that they silicon tracers are set so they are in the same order as the new code.
+ Added code to build the bm->dinfo array from the functional groups
+ as specified in the functional group input file.
+ This means that the diagnamelist array is no longer used, also the
+ diagnostic indeices are also no longer used and have been deleted.
 
-				29-01-2010 Bec Gorton
-				Added the Ecology_Add_FStat_Tracer so that the harvest library can build the list of fishery tracers.
-**/
+ 03-02-2009 Bec Gorton
+ Added a is not NULL check in the freeTracerArray code before the memory allocated
+ for the tracer string is freed.
+
+ 14-04-2009 Bec Gorton
+ Changed the order that they silicon tracers are set so they are in the same order as the new code.
+
+ 29-01-2010 Bec Gorton
+ Added the Ecology_Add_FStat_Tracer so that the harvest library can build the list of fishery tracers.
+ **/
 
 /*  Open library routines */
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include <malloc.h>
 #include <sjwlib.h>
 //#include "attime.h"
 #include "atecology.h"
 
 extern Namelist *trnamelist;
-extern Namelist  *epinamelist;
+extern Namelist *epinamelist;
 
 /**
  *\brief Function to add a tracer to a given tracer array
@@ -58,21 +57,17 @@ extern Namelist  *epinamelist;
  *	@bio
  *
  */
-void addTracerToArray(Namelist **tracerArray, int index, char *name, int *tracerIndex, int flux, int tol, int bio)
-{
-	if(name == NULL)
-	{
+void addTracerToArray(Namelist **tracerArray, int index, char *name, int *tracerIndex, int flux, int tol, int bio) {
+	if (name == NULL) {
 		(*tracerArray)[index].name = NULL;
 		(*tracerArray)[index].index = NULL;
-	}
-	else
-	{
-		(*tracerArray)[index].name = (char *)malloc(sizeof(char) * 50);
+	} else {
+		(*tracerArray)[index].name = (char *) malloc(sizeof(char) * 50);
 		strcpy((*tracerArray)[index].name, name);
 		(*tracerArray)[index].index = tracerIndex;
 	}
 
-	(*tracerArray)[index].Bio= bio;
+	(*tracerArray)[index].Bio = bio;
 	(*tracerArray)[index].Flux = flux;
 	(*tracerArray)[index].Tol = tol;
 }
@@ -82,69 +77,65 @@ void addTracerToArray(Namelist **tracerArray, int index, char *name, int *tracer
  *
  *
  */
-void freeTracerArray(MSEBoxModel *bm)
-{
+void freeTracerArray(MSEBoxModel *bm) {
 	int index;
 
-	for(index = 0; index < bm->ntracer + 1; index++)
-		if(trnamelist[index].name != NULL){
+	for (index = 0; index < bm->ntracer + 1; index++)
+		if (trnamelist[index].name != NULL) {
 			free(trnamelist[index].name);
 		}
 	free(trnamelist);
 }
-
 
 /**
  * \brief free the epinamelist tracer array including the name strings
  * that were allocated
  */
 
-void freeEpiTracerArray(MSEBoxModel *bm)
-{
+void freeEpiTracerArray(MSEBoxModel *bm) {
 	int index;
 
-	for(index = 0; index <= bm->nepi; index++)
+	for (index = 0; index <= bm->nepi; index++)
 		free(epinamelist[index].name);
 	free(epinamelist);
 }
 
 /*
 
-	{"water", &Water_i, 0, 0, 0},
-	{"salt", &Salinity_i, 0, 0, 0},
-	{"Light_Adaptn_PL", &Light_Adaptn_PL_i, 0, 0, 0},
-	{"Light_Adaptn_PS", &Light_Adaptn_PS_i, 0, 0, 0},
-	{"Light_Adaptn_MB", &Light_Adaptn_MB_i, 0, 0, 0},
+ {"water", &Water_i, 0, 0, 0},
+ {"salt", &Salinity_i, 0, 0, 0},
+ {"Light_Adaptn_PL", &Light_Adaptn_PL_i, 0, 0, 0},
+ {"Light_Adaptn_PS", &Light_Adaptn_PS_i, 0, 0, 0},
+ {"Light_Adaptn_MB", &Light_Adaptn_MB_i, 0, 0, 0},
 
-	{"NH3", &NH3_i, 0, 1, 0},
-	{"NO3", &NO3_i, 0, 1, 0},
-	{"DON", &DON_i, 0, 1, 0},
-	{"MicroNut", &MicroNut_i, 0, 1, 1},
-	{"Oxygen", &Oxygen_i, 0, 0, 0},
-	{"Si",  &Si_i, 0, 1, 0},
-	{"Det_Si",   &Det_Si_i, 0, 1, 0},
-	{"Light", &Light_i, 0, 0, 0},
-	{"Temp", &Temp_i, 0, 0, 0},
-	{"Denitrifiction",    &Denitrification_i, 1, 0, 0},
-	{"Nitrification",    &Nitrification_i, 1, 0, 0},
-	{"Chl_a",    &Chl_a_i, 1, 0, 0},
-
-
-	{"Stress", &Stress_i, 1, 0, 0},
-	{"DiagNGain", &DiagNGain_i, 1, 0, 0},
-	{"DiagNLoss", &DiagNLoss_i, 1, 0, 0},
-	{"DiagNFlux", &DiagNFlux_i, 1, 0, 0},
+ {"NH3", &NH3_i, 0, 1, 0},
+ {"NO3", &NO3_i, 0, 1, 0},
+ {"DON", &DON_i, 0, 1, 0},
+ {"MicroNut", &MicroNut_i, 0, 1, 1},
+ {"Oxygen", &Oxygen_i, 0, 0, 0},
+ {"Si",  &Si_i, 0, 1, 0},
+ {"Det_Si",   &Det_Si_i, 0, 1, 0},
+ {"Light", &Light_i, 0, 0, 0},
+ {"Temp", &Temp_i, 0, 0, 0},
+ {"Denitrifiction",    &Denitrification_i, 1, 0, 0},
+ {"Nitrification",    &Nitrification_i, 1, 0, 0},
+ {"Chl_a",    &Chl_a_i, 1, 0, 0},
 
 
-*/
+ {"Stress", &Stress_i, 1, 0, 0},
+ {"DiagNGain", &DiagNGain_i, 1, 0, 0},
+ {"DiagNLoss", &DiagNLoss_i, 1, 0, 0},
+ {"DiagNFlux", &DiagNFlux_i, 1, 0, 0},
+
+
+ */
 
 /**
  *	\brief Build the trenamelist tracer array.
  *
  *
  */
-void buildTracerArray(MSEBoxModel *bm)
-{
+void buildTracerArray(MSEBoxModel *bm) {
 	int fgIndex, cohort;
 	int size = 0;
 	int index = 0;
@@ -154,24 +145,22 @@ void buildTracerArray(MSEBoxModel *bm)
 	/* work out the number of tracers that should be found */
 	size = bm->K_num_physiochem + 7 + 1;
 
-	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-		if(strcmp(FunctGroupArray[fgIndex].name, "")!=0){
+	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+		if (strcmp(FunctGroupArray[fgIndex].name, "") != 0) {
 			// add the totNTracers
-			if(FunctGroupArray[fgIndex].isVertebrate ){
+			if (FunctGroupArray[fgIndex].isVertebrate) {
 				size += 1;
 				size += (FunctGroupArray[fgIndex].numCohorts * 3);
-			}
-			else{
-				if( FunctGroupArray[fgIndex].habitat_type != EPIFAUNA){
+			} else {
+				if (FunctGroupArray[fgIndex].habitat_type != EPIFAUNA) {
 					size += FunctGroupArray[fgIndex].numCohorts;
-
 
 				}
 			}
 		}
 	}
 
-	trnamelist = (Namelist  *)malloc(size * sizeof(Namelist));
+	trnamelist = (Namelist *) malloc(size * sizeof(Namelist));
 
 	addTracerToArray(&trnamelist, index++, "water", &Water_i, 0, 0, 0);
 	addTracerToArray(&trnamelist, index++, "salt", &Salinity_i, 0, 0, 0);
@@ -179,205 +168,133 @@ void buildTracerArray(MSEBoxModel *bm)
 	addTracerToArray(&trnamelist, index++, "Light_Adaptn_PS", &Light_Adaptn_PS_i, 0, 0, 0);
 	addTracerToArray(&trnamelist, index++, "Light_Adaptn_MB", &Light_Adaptn_MB_i, 0, 0, 0);
 
-   // addTracerToArray(&trnamelist, index++, "Light_Adaptn_DF", &Light_Adaptn_DF_i, 0, 0, 0);
+	// addTracerToArray(&trnamelist, index++, "Light_Adaptn_DF", &Light_Adaptn_DF_i, 0, 0, 0);
 
-    for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-        if(strcmp(FunctGroupArray[fgIndex].name, "")!=0){
-            // add the totNTracers
-            if( FunctGroupArray[fgIndex].habitat_type != EPIFAUNA){
-
-                switch(FunctGroupArray[fgIndex].groupType)
-                {
-                    case AGE_STRUCTURED:
-                        sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
-
-                        addTracerToArray(&trnamelist,
-                            index++,
-                            str,
-                            &FunctGroupArray[fgIndex].totNTracers[0],
-                            1,
-                            0,
-                            0
-                            );
-
-                        break;
-                    case   AGE_STRUCTURED_BIOMASS:
-                        for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
-                            sprintf(str, "%s_N%d", FunctGroupArray[fgIndex].name, cohort + 1);
-
-                            addTracerToArray(&trnamelist,
-                                index++,
-                                str,
-                                &FunctGroupArray[fgIndex].totNTracers[cohort],
-                                0,
-                                FunctGroupArray[fgIndex].diagTol,
-                                1
-                                );
-                        }
-                        break;
-                    case BIOMASS:
-                        sprintf(str, "%s_N", FunctGroupArray[fgIndex].diagName);
-
-                        if(FunctGroupArray[fgIndex].invert_type == CARRION){
-                             addTracerToArray(&trnamelist,
-                                index++,
-                                str,
-                                &FunctGroupArray[fgIndex].totNTracers[0],
-                                0,
-                                3,
-                                0
-                                );
-
-                        }
-                        else if( FunctGroupArray[fgIndex].invert_type == LAB_DET
-                        	|| FunctGroupArray[fgIndex].invert_type == REF_DET){
-                            addTracerToArray(&trnamelist,
-                                index++,
-                                str,
-                                &FunctGroupArray[fgIndex].totNTracers[0],
-                                0,
-                                1,
-                                0
-                                );
-                        }
-                        else{
-                            addTracerToArray(&trnamelist,
-                                index++,
-                                str,
-                                &FunctGroupArray[fgIndex].totNTracers[0],
-                                0,
-                                FunctGroupArray[fgIndex].diagTol,
-                                1
-                                );
-                        }
-
-                        break;
-
-                }
-            }
-        }
-    }
-
-    for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-        if(FunctGroupArray[fgIndex].isSiliconDependant) {
-            sprintf(str, "%s_S", FunctGroupArray[fgIndex].diagName);
-            printf("str = %s\n",str);
-            addTracerToArray(&trnamelist,
-                index++,
-                str,
-                &FunctGroupArray[fgIndex].secondNutrientTracerIndex,
-                0,
-                1,
-                1
-                );
-
-            FunctGroupArray[fgIndex].secondNutrient = X_SiN;
-        }
-
-    }
-   // quit("");
-//    addTracerToArray(&trnamelist, index++, "Diatom_S", &Diatom_S_i, 0, 1, 1);
-//	//addTracerToArray(&trnamelist, index++, "MicroPB_N", &MicroPB_N_i, 0, 1, 1);
-//	addTracerToArray(&trnamelist, index++, "MicroPB_S", &MicroPB_S_i, 0, 1, 1);
-
-	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-		if(strcmp(FunctGroupArray[fgIndex].name, "")!=0){
+	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+		if (strcmp(FunctGroupArray[fgIndex].name, "") != 0) {
 			// add the totNTracers
-			if(FunctGroupArray[fgIndex].isVertebrate == TRUE){
+			if (FunctGroupArray[fgIndex].habitat_type != EPIFAUNA) {
 
-				for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
+				switch (FunctGroupArray[fgIndex].groupType) {
+				case AGE_STRUCTURED:
+					sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
 
-					sprintf(str, "%s%d_StructN", FunctGroupArray[fgIndex].name, cohort+1);
+					addTracerToArray(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 1, 0, 0);
 
-					addTracerToArray(&trnamelist,
-						index++,
-						str,
-						&FunctGroupArray[fgIndex].structNTracers[cohort],
-						0,
-						2,
-						1
-						);
+					break;
+				case AGE_STRUCTURED_BIOMASS:
+					for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
+						sprintf(str, "%s_N%d", FunctGroupArray[fgIndex].name, cohort + 1);
+
+						addTracerToArray(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[cohort], 0, FunctGroupArray[fgIndex].diagTol, 1);
+					}
+					break;
+				case BIOMASS:
+					sprintf(str, "%s_N", FunctGroupArray[fgIndex].diagName);
+
+					if (FunctGroupArray[fgIndex].invert_type == CARRION) {
+						addTracerToArray(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, 3, 0);
+
+					} else if (FunctGroupArray[fgIndex].invert_type == LAB_DET || FunctGroupArray[fgIndex].invert_type == REF_DET) {
+						addTracerToArray(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, 1, 0);
+					} else {
+						addTracerToArray(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
+					}
+
+					break;
+
 				}
 			}
 		}
 	}
-	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-		if(strcmp(FunctGroupArray[fgIndex].name, "")!=0){
+
+	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+		if (FunctGroupArray[fgIndex].isSiliconDependant) {
+			sprintf(str, "%s_S", FunctGroupArray[fgIndex].diagName);
+			printf("str = %s\n", str);
+			addTracerToArray(&trnamelist, index++, str, &FunctGroupArray[fgIndex].secondNutrientTracerIndex, 0, 1, 1);
+
+			FunctGroupArray[fgIndex].secondNutrient = X_SiN;
+		}
+
+	}
+
+	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+		if (strcmp(FunctGroupArray[fgIndex].name, "") != 0) {
 			// add the totNTracers
-			if(FunctGroupArray[fgIndex].isVertebrate == TRUE){
+			if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
 
-				for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
+				for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 
-					sprintf(str, "%s%d_ResN", FunctGroupArray[fgIndex].name, cohort+1);
+					sprintf(str, "%s%d_StructN", FunctGroupArray[fgIndex].name, cohort + 1);
 
-					addTracerToArray(&trnamelist,
-						index++,
-						str,
-						&FunctGroupArray[fgIndex].resNTracers[cohort],
-						0,
-						2,
-						1
-						);
+					addTracerToArray(&trnamelist, index++, str, &FunctGroupArray[fgIndex].structNTracers[cohort], 0, 2, 1);
 				}
 			}
 		}
 	}
-	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-		if(strcmp(FunctGroupArray[fgIndex].name, "")!=0){
+	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+		if (strcmp(FunctGroupArray[fgIndex].name, "") != 0) {
 			// add the totNTracers
-			if(FunctGroupArray[fgIndex].isVertebrate == TRUE){
+			if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
 
-				for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
+				for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 
-					sprintf(str, "%s%d_Nums", FunctGroupArray[fgIndex].name, cohort+1);
+					sprintf(str, "%s%d_ResN", FunctGroupArray[fgIndex].name, cohort + 1);
 
-					addTracerToArray(&trnamelist,
-						index++,
-						str,
-						&FunctGroupArray[fgIndex].NumsTracers[cohort],
-						0,
-						3,
- 						1
-						);
+					addTracerToArray(&trnamelist, index++, str, &FunctGroupArray[fgIndex].resNTracers[cohort], 0, 2, 1);
+				}
+			}
+		}
+	}
+	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+		if (strcmp(FunctGroupArray[fgIndex].name, "") != 0) {
+			// add the totNTracers
+			if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
+
+				for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
+
+					sprintf(str, "%s%d_Nums", FunctGroupArray[fgIndex].name, cohort + 1);
+
+					addTracerToArray(&trnamelist, index++, str, &FunctGroupArray[fgIndex].NumsTracers[cohort], 0, 3, 1);
 				}
 			}
 		}
 	}
 
 	// add physical and nutrient tracers
-	for(fgIndex = 0; fgIndex < bm->K_num_physiochem; fgIndex++){
-		if(strcmp(PhysioChemArray[fgIndex].name, "")!=0){
+	for (fgIndex = 0; fgIndex < bm->K_num_physiochem; fgIndex++) {
+		if (strcmp(PhysioChemArray[fgIndex].name, "") != 0) {
 			sprintf(str, "%s", PhysioChemArray[fgIndex].name);
-			addTracerToArray(&trnamelist, index++, str, PhysioChemArray[fgIndex].tracerIndex, PhysioChemArray[fgIndex].diagFlux, PhysioChemArray[fgIndex].diagTol, PhysioChemArray[fgIndex].diagBiol);
+			addTracerToArray(&trnamelist, index++, str, PhysioChemArray[fgIndex].tracerIndex, PhysioChemArray[fgIndex].diagFlux,
+					PhysioChemArray[fgIndex].diagTol, PhysioChemArray[fgIndex].diagBiol);
 		}
 	}
 
+	//
+	//
+	//	addTracerToArray(&trnamelist, index++, "NH3", &NH3_i, 0, 1, 0);
+	//	addTracerToArray(&trnamelist, index++, "NO3", &NO3_i, 0, 1, 0);
+	//	addTracerToArray(&trnamelist, index++, "DON", &DON_i, 0, 1, 0);
+	//	addTracerToArray(&trnamelist, index++, "MicroNut", &MicroNut_i, 0, 1, 1);
+	//	addTracerToArray(&trnamelist, index++, "Oxygen", &Oxygen_i, 0, 0, 0);
+	//	addTracerToArray(&trnamelist, index++, "Si",  &Si_i, 0, 1, 0);
+	//	addTracerToArray(&trnamelist, index++, "Det_Si",   &Det_Si_i, 0, 1, 0);
+	//	addTracerToArray(&trnamelist, index++, "Light", &Light_i, 0, 0, 0);
+	//	addTracerToArray(&trnamelist, index++, "Temp", &Temp_i, 0, 0, 0);
+	//	addTracerToArray(&trnamelist, index++, "Denitrifiction",    &Denitrification_i, 1, 0, 0);
+	//	addTracerToArray(&trnamelist, index++, "Nitrification",    &Nitrification_i, 1, 0, 0);
+	//	addTracerToArray(&trnamelist, index++, "Chl_a",    &Chl_a_i, 1, 0, 0);
+	//
+	//	addTracerToArray(&trnamelist, index++, "Stress", &Stress_i, 1, 0, 0);
+	//	addTracerToArray(&trnamelist, index++, "DiagNGain", &DiagNGain_i, 1, 0, 0);
+	//	addTracerToArray(&trnamelist, index++, "DiagNLoss", &DiagNLoss_i, 1, 0, 0);
+	//	addTracerToArray(&trnamelist, index++, "DiagNFlux", &DiagNFlux_i, 1, 0, 0);
 
-//
-//
-//	addTracerToArray(&trnamelist, index++, "NH3", &NH3_i, 0, 1, 0);
-//	addTracerToArray(&trnamelist, index++, "NO3", &NO3_i, 0, 1, 0);
-//	addTracerToArray(&trnamelist, index++, "DON", &DON_i, 0, 1, 0);
-//	addTracerToArray(&trnamelist, index++, "MicroNut", &MicroNut_i, 0, 1, 1);
-//	addTracerToArray(&trnamelist, index++, "Oxygen", &Oxygen_i, 0, 0, 0);
-//	addTracerToArray(&trnamelist, index++, "Si",  &Si_i, 0, 1, 0);
-//	addTracerToArray(&trnamelist, index++, "Det_Si",   &Det_Si_i, 0, 1, 0);
-//	addTracerToArray(&trnamelist, index++, "Light", &Light_i, 0, 0, 0);
-//	addTracerToArray(&trnamelist, index++, "Temp", &Temp_i, 0, 0, 0);
-//	addTracerToArray(&trnamelist, index++, "Denitrifiction",    &Denitrification_i, 1, 0, 0);
-//	addTracerToArray(&trnamelist, index++, "Nitrification",    &Nitrification_i, 1, 0, 0);
-//	addTracerToArray(&trnamelist, index++, "Chl_a",    &Chl_a_i, 1, 0, 0);
-//
-//	addTracerToArray(&trnamelist, index++, "Stress", &Stress_i, 1, 0, 0);
-//	addTracerToArray(&trnamelist, index++, "DiagNGain", &DiagNGain_i, 1, 0, 0);
-//	addTracerToArray(&trnamelist, index++, "DiagNLoss", &DiagNLoss_i, 1, 0, 0);
-//	addTracerToArray(&trnamelist, index++, "DiagNFlux", &DiagNFlux_i, 1, 0, 0);
-
-	addTracerToArray(&trnamelist, index++,NULL, NULL, 0, 0, 0);
+	addTracerToArray(&trnamelist, index++, NULL, NULL, 0, 0, 0);
 
 }
-void buildfstatnamelist(MSEBoxModel *bm)
-{
+void buildfstatnamelist(MSEBoxModel *bm) {
 
 }
 
@@ -389,116 +306,83 @@ void buildfstatnamelist(MSEBoxModel *bm)
 
 /*
  *
-Namelist  epinamelist[] = {
-    {"Macroalgae_N", &Macroalgae_N_i, 0, 1, 1},
-    {"Seagrass_N", &Seagrass_N_i, 0, 1, 1},
-    {"Filter_Shallow_N", &Filter_Shallow_N_i, 0, 1, 1},
-    {"Filter_Deep_N", &Filter_Deep_N_i, 0, 1, 1},
-    {"Filter_Other_N", &Filter_Other_N_i, 0, 1, 1},
-    {"Macrobenth_Shallow_N", &Macrobenth_Shallow_N_i, 0, 2, 1},
-    {"Macrobenth_Deep_N", &Macrobenth_Deep_N_i, 0, 2, 1},
-    {"Megazoobenthos_N", &Megazoobenthos_N_i, 0, 2, 1},
-    {"Benthic_grazer_N", &Benthic_grazer_N_i, 0, 2, 1},
-    {"Macroalgae_Cover", &Macroalgae_Cover_i, 1, 0, 0},
-    {"Seagrass_Cover", &Seagrass_Cover_i, 1, 0, 0},
-    {"MicroPB_Cover", &MicroPB_Cover_i, 1, 0, 0},
-    {"Filter_Shallow_Cover", &Filter_Shallow_Cover_i, 1, 0, 0},
-    {"Filter_Deep_Cover", &Filter_Deep_Cover_i, 1, 0, 0},
-    {"Filter_Other_Cover", &Filter_Other_Cover_i, 1, 0, 0},
-    {
-    */
-void buildEPInameList(MSEBoxModel *bm)
-{
-    char str[100];
-    int size= 1;
-    int fgIndex;
-    int index = 0;
+ Namelist  epinamelist[] = {
+ {"Macroalgae_N", &Macroalgae_N_i, 0, 1, 1},
+ {"Seagrass_N", &Seagrass_N_i, 0, 1, 1},
+ {"Filter_Shallow_N", &Filter_Shallow_N_i, 0, 1, 1},
+ {"Filter_Deep_N", &Filter_Deep_N_i, 0, 1, 1},
+ {"Filter_Other_N", &Filter_Other_N_i, 0, 1, 1},
+ {"Macrobenth_Shallow_N", &Macrobenth_Shallow_N_i, 0, 2, 1},
+ {"Macrobenth_Deep_N", &Macrobenth_Deep_N_i, 0, 2, 1},
+ {"Megazoobenthos_N", &Megazoobenthos_N_i, 0, 2, 1},
+ {"Benthic_grazer_N", &Benthic_grazer_N_i, 0, 2, 1},
+ {"Macroalgae_Cover", &Macroalgae_Cover_i, 1, 0, 0},
+ {"Seagrass_Cover", &Seagrass_Cover_i, 1, 0, 0},
+ {"MicroPB_Cover", &MicroPB_Cover_i, 1, 0, 0},
+ {"Filter_Shallow_Cover", &Filter_Shallow_Cover_i, 1, 0, 0},
+ {"Filter_Deep_Cover", &Filter_Deep_Cover_i, 1, 0, 0},
+ {"Filter_Other_Cover", &Filter_Other_Cover_i, 1, 0, 0},
+ {
+ */
+void buildEPInameList(MSEBoxModel *bm) {
+	char str[100];
+	int size = 1;
+	int fgIndex;
+	int index = 0;
 
-    for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-        if(strcmp(FunctGroupArray[fgIndex].name, "")!=0){
-            // add the totNTracers
-            if(FunctGroupArray[fgIndex].habitatCoeffs[EPIFAUNA] > 0){
-                size += 1;
+	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+		if (strcmp(FunctGroupArray[fgIndex].name, "") != 0) {
+			// add the totNTracers
+			if (FunctGroupArray[fgIndex].habitatCoeffs[EPIFAUNA] > 0) {
+				size += 1;
 
-                if(FunctGroupArray[fgIndex].isCover == TRUE)
-                    size += 1;
-            }
-        }
-    }
-    epinamelist = (Namelist  *)malloc(size * sizeof(Namelist));
+				if (FunctGroupArray[fgIndex].isCover == TRUE)
+					size += 1;
+			}
+		}
+	}
+	epinamelist = (Namelist *) malloc(size * sizeof(Namelist));
 
-    for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-        if(strcmp(FunctGroupArray[fgIndex].name, "")!=0){
-            // add the totNTracers
-            if(FunctGroupArray[fgIndex].habitatCoeffs[EPIFAUNA] > 0){
+	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+		if (strcmp(FunctGroupArray[fgIndex].name, "") != 0) {
+			// add the totNTracers
+			if (FunctGroupArray[fgIndex].habitatCoeffs[EPIFAUNA] > 0) {
 
+				if (FunctGroupArray[fgIndex].invert_type != MICROPHTYBENTHOS) {
+					sprintf(str, "%s_N", FunctGroupArray[fgIndex].diagName);
 
-                if(FunctGroupArray[fgIndex].invert_type != MICROPHTYBENTHOS){
-                    sprintf(str, "%s_N", FunctGroupArray[fgIndex].diagName);
+					addTracerToArray(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
+				}
+			}
 
-                    addTracerToArray(&epinamelist,
-                        index++,
-                        str,
-                        &FunctGroupArray[fgIndex].totNTracers[0],
-                        0,
-                        FunctGroupArray[fgIndex].diagTol,
-                        1
-                        );
-                }
-            }
+			if (FunctGroupArray[fgIndex].isCover == TRUE) {
+				sprintf(str, "%s_Cover", FunctGroupArray[fgIndex].diagName);
 
+				addTracerToArray(&epinamelist, index++, str, &FunctGroupArray[fgIndex].CoverTracer, 1, 0, 0);
 
-                if(FunctGroupArray[fgIndex].isCover == TRUE){
-                    sprintf(str, "%s_Cover", FunctGroupArray[fgIndex].diagName);
+			}
+		}
+	}
 
-                    addTracerToArray(&epinamelist,
-                        index++,
-                        str,
-                        &FunctGroupArray[fgIndex].CoverTracer,
-                        1,
-                        0,
-                        0
-                        );
-
-
-            }
-        }
-    }
-
-
-    addTracerToArray(&epinamelist, index++,NULL, NULL, 0, 0, 0);
+	addTracerToArray(&epinamelist, index++, NULL, NULL, 0, 0, 0);
 
 }
 
-void addToDInfo
-(
-    MSEBoxModel *bm,
-    int index,
-    char *name,
-    char *longName,
-    char *units,
-    int sumType,
-    int dtype,
-    int *tracerIndex,
-    int flux,
-    int tol,
-    int bio
-)
-{
-    strcpy(bm->dinfo[index].name, name);
-    strcpy(bm->dinfo[index].long_name, longName);
-    bm->dinfo[index].sumtype = sumType;
-    bm->dinfo[index].dtype = dtype;
-    strcpy(bm->dinfo[index].units, units);
-    bm->dinfo[index].flagid = 1;
-    *tracerIndex = index;
-    DiagFluxflag[index] = flux;
-    DiagTolflag[index] = tol;
-    DiagBioflag[index] = bio;
+void addToDInfo(MSEBoxModel *bm, int index, char *name, char *longName, char *units, int sumType, int dtype, int *tracerIndex, int flux, int tol, int bio) {
+	strcpy(bm->dinfo[index].name, name);
+	strcpy(bm->dinfo[index].long_name, longName);
+	bm->dinfo[index].sumtype = sumType;
+	bm->dinfo[index].dtype = dtype;
+	strcpy(bm->dinfo[index].units, units);
+	bm->dinfo[index].flagid = 1;
+	*tracerIndex = index;
+	DiagFluxflag[index] = flux;
+	DiagTolflag[index] = tol;
+	DiagBioflag[index] = bio;
 }
 
-
-void Ecology_Add_FStat_Tracer(MSEBoxModel *bm, int index, char *name, char *longName, char *units, int sumType, int dtype, int *tracerIndex, int flux, int tol, int bio) {
+void Ecology_Add_FStat_Tracer(MSEBoxModel *bm, int index, char *name, char *longName, char *units, int sumType, int dtype, int *tracerIndex, int flux, int tol,
+		int bio) {
 	printf("index = %d\n", index);
 	strcpy(bm->finfo[index].name, name);
 	strcpy(bm->finfo[index].long_name, longName);
@@ -514,202 +398,146 @@ void Ecology_Add_FStat_Tracer(MSEBoxModel *bm, int index, char *name, char *long
 	printf("Adding fishery tracer %s\n", name);
 }
 
-
 /**
  *	\brief Allocate memory for the diagnostic arrays.
  *
  *
  */
-void Ecology_Allocate_Diag_Arrays(MSEBoxModel *bm)
-{
+void Ecology_Allocate_Diag_Arrays(MSEBoxModel *bm) {
 
-    int b, i;
-    int fgIndex;
-    int size = 9; // Invertebrates.
-    int totalNumberDiagVars;
+	int b, i;
+	int fgIndex;
+	int size = 9; // Invertebrates.
+	int totalNumberDiagVars;
 
-    for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-        if(strcmp(FunctGroupArray[fgIndex].diagName, "")!=0){
-            // add the totNTracers
-            if(FunctGroupArray[fgIndex].isVertebrate )  {
-                size += (FunctGroupArray[fgIndex].numCohorts * 2); /* Growth + Eat */
-                size += 1; /* Spawn Size */
-            }
-            else{
-                if(FunctGroupArray[fgIndex].isProducer)
-                    size += 1;
-                if(FunctGroupArray[fgIndex].isGrazer)
-                    size += 1;
-            }
-        }
-    }
-
-    bm->ndiag = size;
-    totalNumberDiagVars = bm->ndiag + bm->nfstat;
-
-    /* Allocate memory for diagnostics */
-//    /bm->diagnost = (FPTYPE **)alloc2d(bm->ndiag,bm->nbox);
-    bm->diagnost  = AllocInit2DArrayDouble(bm->ndiag,bm->nbox, 0.0);
-
-
-    /* Set up pointers to data from each box */
-    for(b=0; b<bm->nbox; b++) {
-        bm->boxes[b].diagnost = bm->diagnost[b];
-    }
-
-    /* Initialise values */
-    for(i=0; i<bm->ndiag; i++) {
-        for(b=0; b<bm->nbox; b++) {
-            bm->diagnost[b][i] = 0.0;
-        }
-    }
-}
-
-void buildDdiagnamelist(MSEBoxModel *bm)
-{
-	int fgIndex, cohort;
-	//int index = 0;
-    int diagIndex = 0;
-	char name[100];
-    char longName[100];
-
-
-     /* Allocate space for diagnostic info */
-    if( (bm->dinfo=(DiagInfo *)malloc(bm->ndiag*sizeof(DiagInfo))) == NULL )
-        quit("readBMDiagInfo: Can't allocate memory for info\n");
-
-    /*Clear tracer info */
-    memset(bm->dinfo, 0, bm->ndiag*sizeof(DiagInfo));
-
-	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-		if(strcmp(FunctGroupArray[fgIndex].name, "")!=0){
-			// add the production Tracers
-			if(FunctGroupArray[fgIndex].isVertebrate == FALSE){
-                if(FunctGroupArray[fgIndex].isProducer){
-
-
-    				sprintf(name, "%sProdn", FunctGroupArray[fgIndex].diagName);
-                    sprintf(longName, "%s production", FunctGroupArray[fgIndex].diagName);
-
-                    addToDInfo( bm,
-                                diagIndex++,
-                                name,
-                                longName,
-                                "mg N m-3 d-1",
-                                0,
-                                2,
-                                &FunctGroupArray[fgIndex].prodnTracers[0],
-                                0,
-                                FunctGroupArray[fgIndex].diagTol == 2?2:0,
-                                0
-                                );
-
-                }
+	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+		if (strcmp(FunctGroupArray[fgIndex].diagName, "") != 0) {
+			// add the totNTracers
+			if (FunctGroupArray[fgIndex].isVertebrate) {
+				size += (FunctGroupArray[fgIndex].numCohorts * 2); /* Growth + Eat */
+				size += 1; /* Spawn Size */
+			} else {
+				if (FunctGroupArray[fgIndex].isProducer)
+					size += 1;
+				if (FunctGroupArray[fgIndex].isGrazer)
+					size += 1;
 			}
-        }
-    }
-
-    for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-
-        if(strcmp(FunctGroupArray[fgIndex].name, "")!=0){
-            // add the totNTracers
-            if(FunctGroupArray[fgIndex].isVertebrate == FALSE){
-                if(FunctGroupArray[fgIndex].isGrazer){
-
-                    sprintf(name, "%sGrazing", FunctGroupArray[fgIndex].diagName);
-                    sprintf(longName, "%s grazing", FunctGroupArray[fgIndex].diagName);
-
-                    addToDInfo(
-                                bm,
-                                diagIndex++,
-                                name,
-                                longName,
-                                "mg N m-3 d-1",
-                                0,
-                                2,
-                                &FunctGroupArray[fgIndex].GrazingTracers[0],
-                                0,
-                                FunctGroupArray[fgIndex].diagTol == 2?2:0,
-                                0
-					);
-                }
-            }
-        }
-    }
-
-
-    addToDInfo(bm, diagIndex++, "PercentDenitri", "PercentDenitrification", "percent", 0, 2, &PercentDenitri_i, 0, 0, 0  );
-    addToDInfo(bm, diagIndex++, "Nitrif_eff", "Nitrification efficiency", " ", 0, 2, &Nitrif_eff_i, 0, 0, 0 );
-    addToDInfo(bm, diagIndex++, "Denitrif_eff", "Denitrification efficiency", " ", 0, 2,  &Denitrif_eff_i, 0, 0, 0);
-    addToDInfo(bm, diagIndex++, "Recyc_N", "Recycled Nitrogen", "mg N m-3 d-1", 0, 2,  &Recyc_N_i, 0, 0, 0);
-    addToDInfo(bm, diagIndex++, "Don_Prod", "Recycled Don Production", "mg N m-3 d-1", 0, 2,   &Don_Prod_i, 0, 0, 0);
-
-
-    for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-        if(strcmp(FunctGroupArray[fgIndex].name, "")!=0){
-            // add the totNTracers
-            if(FunctGroupArray[fgIndex].isVertebrate == TRUE){
-				for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
-
-                    sprintf(name, "%s%d_Growth", FunctGroupArray[fgIndex].diagName, cohort+1);
-                    sprintf(longName, "Growth of age class %d %s",cohort+1, FunctGroupArray[fgIndex].diagName);
-                    addToDInfo(
-                                bm,
-                                diagIndex++,
-                                name,
-                                longName,
-                                "mg N d-1",
-                                0,
-                                2,
-                                &FunctGroupArray[fgIndex].GrowthTracers[cohort],
-                                0,
-                                FunctGroupArray[fgIndex].diagTol,
-                                0
-                              );
-
-                }
-			}
-        }
+		}
 	}
 
-    for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-        if(strcmp(FunctGroupArray[fgIndex].name, "")!=0){
-            // add the totNTracers
-            if(FunctGroupArray[fgIndex].isVertebrate == TRUE){
-                for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
+	bm->ndiag = size;
+	totalNumberDiagVars = bm->ndiag + bm->nfstat;
 
-                    sprintf(name, "%s%d_Eat", FunctGroupArray[fgIndex].diagName, cohort+1);
-                    sprintf(longName, "Consumption of age class %d %s",cohort+1 , FunctGroupArray[fgIndex].diagName);
-                    addToDInfo(
-                        bm,
-                        diagIndex++,
-                        name,
-                        longName,
-                        "mg N d-1",
-                        0,
-                        2,
-                        &FunctGroupArray[fgIndex].EatTracers[cohort],
-                        0,
-                        FunctGroupArray[fgIndex].diagTol,
-                        0
-                       );
+	/* Allocate memory for diagnostics */
+	//    /bm->diagnost = (FPTYPE **)alloc2d(bm->ndiag,bm->nbox);
+	bm->diagnost = AllocInit2DArrayDouble(bm->ndiag, bm->nbox, 0.0);
 
-                }
+	/* Set up pointers to data from each box */
+	for (b = 0; b < bm->nbox; b++) {
+		bm->boxes[b].diagnost = bm->diagnost[b];
+	}
 
-                /* Add the Spawn Size */
-                sprintf(name, "%s_SpwnSze", FunctGroupArray[fgIndex].diagName);
-                sprintf(longName, "%s average size spawning",FunctGroupArray[fgIndex].diagName);
-                addToDInfo(bm, diagIndex++, name, longName, "mg N", 0, 2,
-                        &FunctGroupArray[fgIndex].SpawnSizeTracer,
-                        0,
-                        FunctGroupArray[fgIndex].diagTol,
-                        0);
-            }
-        }
-    }
+	/* Initialise values */
+	for (i = 0; i < bm->ndiag; i++) {
+		for (b = 0; b < bm->nbox; b++) {
+			bm->diagnost[b][i] = 0.0;
+		}
+	}
+}
 
-    addToDInfo(bm, diagIndex++, "PelDem_ratio", "Pelagic vs Demersal fish biomass", " ", 0, 2, &PelDem_ratio_i, 0, 2, 0);
-    addToDInfo(bm, diagIndex++, "PiscPlank_ratio", "Piscivorous vs planktivorous pelagic fish biomass", " ", 0, 2, &PiscPlank_ratio_i, 0, 2, 0);
-    addToDInfo(bm, diagIndex++, "InfEpi_ratio", "Infauna vs Epifauna biomass", " ", 0, 2, &InfEpi_ratio_i, 0, 2, 0);
-    addToDInfo(bm, diagIndex++, "DivCount", "Diversity index", " ", 0, 2, &DivCount_i, 0, 2, 0);
+void buildDdiagnamelist(MSEBoxModel *bm) {
+	int fgIndex, cohort;
+	//int index = 0;
+	int diagIndex = 0;
+	char name[100];
+	char longName[100];
+
+	/* Allocate space for diagnostic info */
+	if ((bm->dinfo = (DiagInfo *) malloc(bm->ndiag * sizeof(DiagInfo))) == NULL)
+		quit("readBMDiagInfo: Can't allocate memory for info\n");
+
+	/*Clear tracer info */
+	memset(bm->dinfo, 0, bm->ndiag * sizeof(DiagInfo));
+
+	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+		if (strcmp(FunctGroupArray[fgIndex].name, "") != 0) {
+			// add the production Tracers
+			if (FunctGroupArray[fgIndex].isVertebrate == FALSE) {
+				if (FunctGroupArray[fgIndex].isProducer) {
+
+					sprintf(name, "%sProdn", FunctGroupArray[fgIndex].diagName);
+					sprintf(longName, "%s production", FunctGroupArray[fgIndex].diagName);
+
+					addToDInfo(bm, diagIndex++, name, longName, "mg N m-3 d-1", 0, 2, &FunctGroupArray[fgIndex].prodnTracers[0], 0,
+							FunctGroupArray[fgIndex].diagTol == 2 ? 2 : 0, 0);
+
+				}
+			}
+		}
+	}
+
+	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+
+		if (strcmp(FunctGroupArray[fgIndex].name, "") != 0) {
+			// add the totNTracers
+			if (FunctGroupArray[fgIndex].isVertebrate == FALSE) {
+				if (FunctGroupArray[fgIndex].isGrazer) {
+
+					sprintf(name, "%sGrazing", FunctGroupArray[fgIndex].diagName);
+					sprintf(longName, "%s grazing", FunctGroupArray[fgIndex].diagName);
+
+					addToDInfo(bm, diagIndex++, name, longName, "mg N m-3 d-1", 0, 2, &FunctGroupArray[fgIndex].GrazingTracers[0], 0,
+							FunctGroupArray[fgIndex].diagTol == 2 ? 2 : 0, 0);
+				}
+			}
+		}
+	}
+
+	addToDInfo(bm, diagIndex++, "PercentDenitri", "PercentDenitrification", "percent", 0, 2, &PercentDenitri_i, 0, 0, 0);
+	addToDInfo(bm, diagIndex++, "Nitrif_eff", "Nitrification efficiency", " ", 0, 2, &Nitrif_eff_i, 0, 0, 0);
+	addToDInfo(bm, diagIndex++, "Denitrif_eff", "Denitrification efficiency", " ", 0, 2, &Denitrif_eff_i, 0, 0, 0);
+	addToDInfo(bm, diagIndex++, "Recyc_N", "Recycled Nitrogen", "mg N m-3 d-1", 0, 2, &Recyc_N_i, 0, 0, 0);
+	addToDInfo(bm, diagIndex++, "Don_Prod", "Recycled Don Production", "mg N m-3 d-1", 0, 2, &Don_Prod_i, 0, 0, 0);
+
+	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+		if (strcmp(FunctGroupArray[fgIndex].name, "") != 0) {
+			// add the totNTracers
+			if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
+				for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
+
+					sprintf(name, "%s%d_Growth", FunctGroupArray[fgIndex].diagName, cohort + 1);
+					sprintf(longName, "Growth of age class %d %s", cohort + 1, FunctGroupArray[fgIndex].diagName);
+					addToDInfo(bm, diagIndex++, name, longName, "mg N d-1", 0, 2, &FunctGroupArray[fgIndex].GrowthTracers[cohort], 0,
+							FunctGroupArray[fgIndex].diagTol, 0);
+
+				}
+			}
+		}
+	}
+
+	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+		if (strcmp(FunctGroupArray[fgIndex].name, "") != 0) {
+			// add the totNTracers
+			if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
+				for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
+
+					sprintf(name, "%s%d_Eat", FunctGroupArray[fgIndex].diagName, cohort + 1);
+					sprintf(longName, "Consumption of age class %d %s", cohort + 1, FunctGroupArray[fgIndex].diagName);
+					addToDInfo(bm, diagIndex++, name, longName, "mg N d-1", 0, 2, &FunctGroupArray[fgIndex].EatTracers[cohort], 0,
+							FunctGroupArray[fgIndex].diagTol, 0);
+
+				}
+
+				/* Add the Spawn Size */
+				sprintf(name, "%s_SpwnSze", FunctGroupArray[fgIndex].diagName);
+				sprintf(longName, "%s average size spawning", FunctGroupArray[fgIndex].diagName);
+				addToDInfo(bm, diagIndex++, name, longName, "mg N", 0, 2, &FunctGroupArray[fgIndex].SpawnSizeTracer, 0, FunctGroupArray[fgIndex].diagTol, 0);
+			}
+		}
+	}
+
+	addToDInfo(bm, diagIndex++, "PelDem_ratio", "Pelagic vs Demersal fish biomass", " ", 0, 2, &PelDem_ratio_i, 0, 2, 0);
+	addToDInfo(bm, diagIndex++, "PiscPlank_ratio", "Piscivorous vs planktivorous pelagic fish biomass", " ", 0, 2, &PiscPlank_ratio_i, 0, 2, 0);
+	addToDInfo(bm, diagIndex++, "InfEpi_ratio", "Infauna vs Epifauna biomass", " ", 0, 2, &InfEpi_ratio_i, 0, 2, 0);
+	addToDInfo(bm, diagIndex++, "DivCount", "Diversity index", " ", 0, 2, &DivCount_i, 0, 2, 0);
 }

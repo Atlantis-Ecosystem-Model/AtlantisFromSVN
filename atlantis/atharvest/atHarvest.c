@@ -101,7 +101,7 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 				/***/
 				//if((k == FPO_id) &&  (bm->Discards[ij][sp][n] > 0))
 				//					fprintf(llogfp, "Time: %e, %s %s box-%d TotCumCatch: %e, Discards: %e \n",
-				//						bm->dayt, bm->spNAME[sp], FisheryArray[n].fisheryCode, ij,
+				//						bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[n].fisheryCode, ij,
 				//						TotCumCatch[sp][n] * bm->X_CN * mg_2_kg,
 				//						bm->Discards[ij][sp][n] * bm->X_CN * mg_2_kg);
 				/**/
@@ -120,7 +120,7 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 					/**/
 					//	if((k == FPO_id) && (bm->RecCatch[n][k] > 0))
 					//					fprintf(llogfp, "Time: %e, %s %s box-%d TotCumCatch: %e Discards: %e \n",
-					//					bm->dayt, bm->spNAME[sp], FisheryArray[n].fisheryCode, ij,
+					//					bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[n].fisheryCode, ij,
 					//					TotCumCatch[sp][n] * bm->X_CN * mg_2_kg,
 					//					bm->Discards[ij][sp][n] * bm->X_CN * mg_2_kg);
 					//					/**/
@@ -142,7 +142,7 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 				/**/
 				//if((k == FPO_id) && (bm->RecCatch[n][k] > 0))
 				//					fprintf(llogfp, "Time: %e, %s %s box-%d TotCumCatch: %e reccatch: %e \n",
-				//						bm->dayt, bm->spNAME[sp],
+				//						bm->dayt, FunctGroupArray[sp].groupCode,
 				//						FisheryArray[recfish_id].fisheryCode, n,
 				//						TotCumCatch[sp][recfish_id] * bm->X_CN * mg_2_kg,
 				//						 bm->RecCatch[n][sp] * bm->X_CN * mg_2_kg);
@@ -201,7 +201,7 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 				/**
 				 //	if(k == FPO_id &&  bm->Catch[ij][k][n][nl] > 0)
 				 //					fprintf(llogfp, "Time: %e, %s %s box-%d-%d uncorrectTotCumCatch: %e, TotCumCatch: %e TotCumBiCatch: %e, CumCatch: %e, Catch: %e\n",
-				 //						bm->dayt, bm->spNAME[sp], FisheryArray[n].fisheryCode,
+				 //						bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[n].fisheryCode,
 				 //						ij, nl,
 				 //                        TotCumCatch[sp][n],
 				 //						TotCumCatch[sp][n] * bm->X_CN * mg_2_kg,
@@ -475,7 +475,7 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 			boxkey_id = 0;
 
 		if (flagimposecatch && FunctGroupArray[sp].isFished == FALSE) {
-			quit("%s can not have catch imposed, use another option or recode\n", bm->spNAME[sp]);
+			quit("%s can not have catch imposed, use another option or recode\n", FunctGroupArray[sp].groupCode);
 		}
 
 		mpa_losses = 0.0;
@@ -506,7 +506,7 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 		/**/
 		//if (!(_finite(*waste))) {
 		fprintf(llogfp, "Time: %e, %d-%d %s-%d (sp%d-cat%d) %s waste: %e, loatDetFC final: %e (FCtoDR: %e, SPtoFC: %e, prop_dis_dead: %e)\n", bm->dayt,
-				bm->current_box, bm->current_layer, bm->spNAME[sp], chrt, sp, guildcase, FisheryArray[nf].fisheryCode, (*waste), loadDetFC, FCtoDR, SPtoFC,
+				bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, chrt, sp, guildcase, FisheryArray[nf].fisheryCode, (*waste), loadDetFC, FCtoDR, SPtoFC,
 				prop_dis_dead);
 
 		//	}
@@ -544,13 +544,13 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 		/**
 		 if(do_debug){
 		 fprintf(llogfp,"diff: %e, catchsum: %e vs actsum: %e, Time: %e, %s-%d box%d-%d\n",
-		 (CatchSum[guildcase][tsactcatch_id] - CatchSum[guildcase][tscocatch_id]) * bm->X_CN * mg_2_tonne, CatchSum[guildcase][tsactcatch_id] * bm->X_CN * mg_2_tonne, CatchSum[guildcase][tscocatch_id] * bm->X_CN * mg_2_tonne, bm->dayt, bm->spNAME[guildcase], chrt, bm->current_box, bm->current_layer);
+		 (CatchSum[guildcase][tsactcatch_id] - CatchSum[guildcase][tscocatch_id]) * bm->X_CN * mg_2_tonne, CatchSum[guildcase][tsactcatch_id] * bm->X_CN * mg_2_tonne, CatchSum[guildcase][tscocatch_id] * bm->X_CN * mg_2_tonne, bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, bm->current_box, bm->current_layer);
 		 }
 		 **/
 
 		/**/
 		if (((do_debug || do_debug_dis) || ((bm->debug == debug_econeffort) || (bm->debug == debug_econ))) && bm->newweek) {
-			fprintf(llogfp, "time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, Catchsum: %e (vs quota: %e), DiscardSum: %e\n", bm->dayt, bm->spNAME[sp], chrt,
+			fprintf(llogfp, "time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, Catchsum: %e (vs quota: %e), DiscardSum: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, chrt,
 					FisheryArray[nf].fisheryCode, bm->current_box, bm->current_layer, CatchSum[guildcase][tscocatch_id], bm->TACamt[guildcase][nf][now_id] * kg_2_mg
 							/ bm->X_CN, CatchSum[guildcase][tscodiscard_id]);
 			fprintf(

@@ -1241,16 +1241,16 @@ FILE * initStNumsFile(MSEBoxModel *bm)
     /* Column definitions */
     fprintf(fid,"#Time Zone ");
 	for(i=0; i<bm->K_num_vert_sp; i++){
-		fprintf(fid,"%s_Biom ",bm->spNAME[i]);
+		fprintf(fid,"%s_Biom ",FunctGroupArray[i].groupCode);
 	}
 	for(i=0; i<bm->K_num_vert_sp; i++){
-		fprintf(fid,"%s_NumStock ",bm->spNAME[i]);
+		fprintf(fid,"%s_NumStock ",FunctGroupArray[i].groupCode);
 	}
 	for(i=0; i<bm->K_num_vert_sp; i++){
-		fprintf(fid,"%s_NumCatch ",bm->spNAME[i]);
+		fprintf(fid,"%s_NumCatch ",FunctGroupArray[i].groupCode);
 	}
 	for(i=0; i<bm->K_num_vert_sp; i++){
-		fprintf(fid,"%s_Discards ",bm->spNAME[i]);
+		fprintf(fid,"%s_Discards ",FunctGroupArray[i].groupCode);
 	}
 	fprintf(fid,"#\n");
 
@@ -1272,10 +1272,10 @@ FILE * initStEPFile(MSEBoxModel *bm)
     /* Column definitions */
 	fprintf(fid,"#Time Zone ");
 	for(i=0; i<bm->K_num_vert_sp; i++){
-		fprintf(fid,"%s_Prod ",bm->spNAME[i]);
+		fprintf(fid,"%s_Prod ",FunctGroupArray[i].groupCode);
 	}
 	for(i=0; i<bm->K_num_vert_sp; i++){
-		fprintf(fid,"%s_Eat ",bm->spNAME[i]);
+		fprintf(fid,"%s_Eat ",FunctGroupArray[i].groupCode);
 	}
 	fprintf(fid,"#\n");
 
@@ -1297,10 +1297,10 @@ FILE * initStSzFile(MSEBoxModel *bm)
     /* Column definitions */
 	fprintf(fid,"#Time Zone ");
 	for(i=0; i<bm->K_num_vert_sp; i++){
-		fprintf(fid,"%s_Sizemat ",bm->spNAME[i]);
+		fprintf(fid,"%s_Sizemat ",FunctGroupArray[i].groupCode);
 	}
 	for(i=0; i<bm->K_num_vert_sp; i++){
-		fprintf(fid,"%s_Condn ",bm->spNAME[i]);
+		fprintf(fid,"%s_Condn ",FunctGroupArray[i].groupCode);
 	}
 	fprintf(fid,"#\n");
 
@@ -1322,16 +1322,16 @@ FILE * initStFFile(MSEBoxModel *bm)
     /* Column definitions */
 	fprintf(fid,"#Time Zone ");
 	for(i=0; i<bm->K_num_vert_sp; i++){
-		fprintf(fid,"%s_Catch ",bm->spNAME[i]);
+		fprintf(fid,"%s_Catch ",FunctGroupArray[i].groupCode);
 	}
 	for(i=0; i<bm->K_num_vert_sp; i++){
-		fprintf(fid,"%s_Discards ",bm->spNAME[i]);
+		fprintf(fid,"%s_Discards ",FunctGroupArray[i].groupCode);
 	}
 	for(i=0; i<bm->K_num_vert_sp; i++){
-		fprintf(fid,"%s_Effort ",bm->spNAME[i]);
+		fprintf(fid,"%s_Effort ",FunctGroupArray[i].groupCode);
 	}
 	for(i=0; i<bm->K_num_vert_sp; i++){
-		fprintf(fid,"%s_CPUE ",bm->spNAME[i]);
+		fprintf(fid,"%s_CPUE ",FunctGroupArray[i].groupCode);
 	}
 	fprintf(fid,"#\n");
 
@@ -1714,7 +1714,7 @@ FILE * initPopFile(MSEBoxModel *bm)
     /* Column definitions */
     fprintf(fid,"#Time Zone ");
 	for(i=0; i<bm->K_num_vert_sp; i++){
-		fprintf(fid,"%s_stock ",bm->spNAME[i]);
+		fprintf(fid,"%s_stock ",FunctGroupArray[i].groupCode);
 	}
 	fprintf(fid,"#\n");
 

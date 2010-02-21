@@ -141,6 +141,3 @@ void Report_TACs(MSEBoxModel *bm, FILE *llogfp);
 /* Output files */
 FILE * initAnnTACFile(MSEBoxModel *bm);
 
-/* Functions to deal with allocated and freeing the management module data structure */
-void allocateManageStruct(MSEBoxModel *bm);
-void freeManageStruct(MSEBoxModel *bm);

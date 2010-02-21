@@ -323,7 +323,7 @@ void writeTrades(FILE *fid, MSEBoxModel *bm)
 	for(sp=0; sp<bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].isFished == TRUE){
 			/* Write time and group */
-			fprintf(fid,"%e %s", bm->dayt, bm->spNAME[sp]);
+			fprintf(fid,"%e %s", bm->dayt, FunctGroupArray[sp].groupCode);
 
 			/* Trades per month */
 			for(month=0; month<12; month++){
@@ -523,17 +523,17 @@ FILE * initPriceFile(MSEBoxModel *bm)
 
 	/* Sale prices */
 	for(sp=0; sp<bm->K_num_fished_sp; sp++){
-		fprintf(fid," SalePrice-%s", bm->spNAME[sp]);
+		fprintf(fid," SalePrice-%s", FunctGroupArray[sp].groupCode);
 	}
 
 	/* Deemed values */
 	for(sp=0; sp<bm->K_num_fished_sp; sp++){
-		fprintf(fid," DeemVal-%s", bm->spNAME[sp]);
+		fprintf(fid," DeemVal-%s", FunctGroupArray[sp].groupCode);
 	}
 
 	/* Quota prices */
 	for(sp=0; sp<bm->K_num_fished_sp; sp++){
-		fprintf(fid," QuotaPrice-%s", bm->spNAME[sp]);
+		fprintf(fid," QuotaPrice-%s", FunctGroupArray[sp].groupCode);
 	}
 
 	fprintf(fid,"\n");

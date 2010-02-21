@@ -279,7 +279,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     maxageclass = 0;
     for (nsp=0; nsp<bm->K_num_vert_sp; nsp++) {
         if (!FunctGroupArray[nsp].speciesParams[AgeClassSize_id])
-            quit("%s ageclass size set to 0 in biology.prm correct this and restart (set to 1 if group not active)\n", bm->spNAME[nsp]);
+            quit("%s ageclass size set to 0 in biology.prm correct this and restart (set to 1 if group not active)\n", FunctGroupArray[nsp].groupCode);
 
         if (FunctGroupArray[nsp].speciesParams[AgeClassSize_id] > maxageclass)
             maxageclass = (int)(FunctGroupArray[nsp].speciesParams[AgeClassSize_id]);

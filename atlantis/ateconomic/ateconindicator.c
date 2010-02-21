@@ -375,7 +375,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 				gvp += saleprice * current_catch;
 
 				//fprintf(llogfp,"Time: %e, %s-%d %s value: %e, saleprice: %e, catch: %e, gvp: %e\n",
-				//	bm->dayt, FisheryArray[nf].fisheryCode, ns, bm->spNAME[spp_id], (saleprice * current_catch), saleprice, current_catch, gvp);
+				//	bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[guild].groupCode[spp_id], (saleprice * current_catch), saleprice, current_catch, gvp);
 
 			} else {
 				/* Dan Holland fleet revenue calculation - uses area specific
@@ -400,7 +400,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 
 						if(do_debug){
 							fprintf(llogfp,"Time: %e, box: %d, %s-%d %s mth: %d gvp: %e, price: %e, BBook: %e, Cumcatch: %e, nsub: %e\n",
-								bm->dayt, ij, FisheryArray[nf].fisheryCode, ns, bm->spNAME[sp], bm->MofY, gvp, bm->ECONexprice[nf][ns][sp][ij][hist_id], bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id], bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id], bm->FISHERYprms[nf][nsubfleets_id]);
+								bm->dayt, ij, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode, bm->MofY, gvp, bm->ECONexprice[nf][ns][sp][ij][hist_id], bm->SpatialBlackBook[nf][ns][bm->MofY][ij][current_id], bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id], bm->FISHERYprms[nf][nsubfleets_id]);
 						}
 					}
 				}

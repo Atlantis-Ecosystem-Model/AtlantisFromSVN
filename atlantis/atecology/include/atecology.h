@@ -84,7 +84,7 @@ Modelling variables for control of processes within the model
 
 extern int  **recover_help, **starve_vert,
 	***MigrateAway, ***MigrateBack, **nSTOCK, **initDATES,
-	*COVERid, *shiftVERTON, *Spawn_Now,
+	*shiftVERTON, *Spawn_Now,
 	*Age_Now, *StartDay, *StartDayOld, *EndDay, *EndDayOld, *Wrap, *WrapOld,
 	*readytospawn, *RecruitPeriod, *RecruitPeriodOld;
 
@@ -236,22 +236,21 @@ extern FPTYPE ****spPreyAvail;	/** Information about prey availbility for predat
 
 /* For setup */
 int     readModelBioParameter(MSEBoxModel *bm, char *filename);
-//int		trIndex(TracerInfo *tinfo, int n, char* name);
 
 void  FreeBiolParamArrays(MSEBoxModel *bm);
 void  free_ReadinPopratio(MSEBoxModel *bm, FILE *llogfp);
 void  getExtraIndex(MSEBoxModel *bm);
-void  getInvertIndex(MSEBoxModel *bm);
+
 void  getVertIndex(MSEBoxModel *bm);
 void  InitialiseArrays(MSEBoxModel *bm);
 
 void  Load_PopRatio(MSEBoxModel *bm, FILE *llogfp);
 void  Read_PopRatio(MSEBoxModel *bm, char *filename, FILE *llogfp);
-void  setActiveFlag(MSEBoxModel *bm, FILE *llogfp);
+
 void  setDiagnosticIndex(MSEBoxModel* pbm, FILE *llogfp);
-void  setEpibenIndex(MSEBoxModel *pbm, FILE *llogfp);
+
 //void  setFisheriesStatIndex(MSEBoxModel* pbm, FILE *llogfp);
-void  setTracerIndex(MSEBoxModel *pbm, FILE *llogfp);
+
 
 /*  For main biology code and daily migration code */
 
@@ -332,7 +331,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPT
 					   FPTYPE **spGRAZEinfo);
 
 
-void    OutputDietCheck(MSEBoxModel *bm, FILE *llogfp);
+void    Output_Diet_Check(MSEBoxModel *bm, FILE *llogfp);
 
 void	ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth,
 				   int clayer, FPTYPE midpoint, int flagmodel, FILE *llogfp);

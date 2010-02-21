@@ -208,7 +208,6 @@
 #include <stdlib.h>
 #include <math.h>
 #include <assert.h>
-#include <malloc.h>
 #include <sjwlib.h>
 #include "atecology.h"
 #include "atbiology.h"
@@ -1090,7 +1089,7 @@ static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, double dtsz, FILE *l
 				/*
 				 if(pred == FVS_id)
 				 fprintf(llogfp,"Time: %e, box: %d-%d, it_count: %d, calcM-%s by %s expect: %e, adding %e (current: %e, dt: %e)\n",
-				 bm->dayt, bm->current_box, bm->current_layer, it_count, bm->spNAME[prey], bm->spNAME[pred], bm->calcMnumPerPred[prey][pred][expect_id], bm->calcMnumPerPred[prey][pred][current_id] * bm->dt, bm->calcMnumPerPred[prey][pred][current_id], bm->dt);
+				 bm->dayt, bm->current_box, bm->current_layer, it_count, FunctGroupArray[guild].groupCode[prey], FunctGroupArray[guild].groupCode[pred], bm->calcMnumPerPred[prey][pred][expect_id], bm->calcMnumPerPred[prey][pred][current_id] * bm->dt, bm->calcMnumPerPred[prey][pred][current_id], bm->dt);
 				 */
 				bm->calcMnumPerPred[prey][pred][current_id] = 0;
 

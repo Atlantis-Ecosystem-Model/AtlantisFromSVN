@@ -751,7 +751,7 @@ mammal groups (mammals and birds) */
 				fishery_id = (int)(FunctGroupArray[sp].speciesParams[primary_fishery_id]);
 				for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
 					if( verbose > 1 )
-						fprintf(stderr,"Box: %d mammal sampling %s cohort: %d\n", b, bm->spNAME[sp], chrt);
+						fprintf(stderr,"Box: %d mammal sampling %s cohort: %d\n", b, FunctGroupArray[sp].groupCode, chrt);
 
 					/* Individual size */
 					raw = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
@@ -1151,7 +1151,7 @@ as the collected records */
 				fishery_id = (int)(FunctGroupArray[sp].speciesParams[primary_fishery_id]);
 				for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
 					if( verbose > 1 )
-						fprintf(stderr,"Box: %d Fisheries sampling %s cohort: %d\n", b, bm->spNAME[sp], chrt);
+						fprintf(stderr,"Box: %d Fisheries sampling %s cohort: %d\n", b, FunctGroupArray[sp].groupCode, chrt);
 
 					rawwgt = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
 					sample = samplenums[chrt][samplecatch_id] * totn[samplecatch_id];
@@ -1411,7 +1411,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 
 				for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
 					if( verbose > 1  )
-						fprintf(stderr,"Box: %d Independ sampling of %s cohort: %d\n", b, bm->spNAME[sp], chrt);
+						fprintf(stderr,"Box: %d Independ sampling of %s cohort: %d\n", b, FunctGroupArray[sp].groupCode, chrt);
 
 					rawwgt = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
 					rawlngth = GetLength(rawwgt,sp);
@@ -1594,29 +1594,29 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 			if( verbose > 2){
 				fprintf(ofp,"mineat[%d]: %e\n", z, mineat[z][sample_id]);
 				for(sp=0; sp<bm->K_num_vert_sp; sp++){
-					fprintf(ofp,"stockinfo[sbiomass_id][%s][%d]: %e\n", bm->spNAME[sp], z, stockinfo[sbiomass_id][sp][z][sample_id]);
-					fprintf(ofp,"stockinfo[sstocknums_id][%s][%d]: %e\n", bm->spNAME[sp], z, stockinfo[sstocknums_id][sp][z][sample_id]);
-					fprintf(ofp,"stockinfo[scatchnums_id][%s][%d]: %e\n", bm->spNAME[sp], z, stockinfo[scatchnums_id][sp][z][sample_id]);
-					fprintf(ofp,"stockinfo[sprod_id][%s][%d]: %e\n", bm->spNAME[sp], z, stockinfo[sprod_id][sp][z][sample_id]);
-					fprintf(ofp,"stockinfo[seat_id][%s][%d]: %e\n", bm->spNAME[sp], z, stockinfo[seat_id][sp][z][sample_id]);
-					fprintf(ofp,"stockinfo[sdiscardnums_id][%s][%d]: %e\n", bm->spNAME[sp], z, stockinfo[sdiscardnums_id][sp][z][sample_id]);
-					fprintf(ofp,"stockinfo[stotcatch_id][%s][%d]: %e\n", bm->spNAME[sp], z, stockinfo[stotcatch_id][sp][z][sample_id]);
-					fprintf(ofp,"stockinfo[stoteffort_id][%s][%d]: %e\n", bm->spNAME[sp], z, stockinfo[stoteffort_id][sp][z][sample_id]);
-					fprintf(ofp,"stockinfo[sdiscards_id][%s][%d]: %e\n", bm->spNAME[sp], z, stockinfo[sdiscards_id][sp][z][sample_id]);
-					fprintf(ofp,"stockinfo[ssizemat_id][%s][%d]: %e\n", bm->spNAME[sp], z, stockinfo[ssizemat_id][sp][z][sample_id]);
-					fprintf(ofp,"stockinfo[scondn_id][%s][%d]: %e\n", bm->spNAME[sp], z, stockinfo[scondn_id][sp][z][sample_id]);
+					fprintf(ofp,"stockinfo[sbiomass_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[sbiomass_id][sp][z][sample_id]);
+					fprintf(ofp,"stockinfo[sstocknums_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[sstocknums_id][sp][z][sample_id]);
+					fprintf(ofp,"stockinfo[scatchnums_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[scatchnums_id][sp][z][sample_id]);
+					fprintf(ofp,"stockinfo[sprod_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[sprod_id][sp][z][sample_id]);
+					fprintf(ofp,"stockinfo[seat_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[seat_id][sp][z][sample_id]);
+					fprintf(ofp,"stockinfo[sdiscardnums_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[sdiscardnums_id][sp][z][sample_id]);
+					fprintf(ofp,"stockinfo[stotcatch_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[stotcatch_id][sp][z][sample_id]);
+					fprintf(ofp,"stockinfo[stoteffort_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[stoteffort_id][sp][z][sample_id]);
+					fprintf(ofp,"stockinfo[sdiscards_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[sdiscards_id][sp][z][sample_id]);
+					fprintf(ofp,"stockinfo[ssizemat_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[ssizemat_id][sp][z][sample_id]);
+					fprintf(ofp,"stockinfo[scondn_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[scondn_id][sp][z][sample_id]);
 
 				}
 
 				for(sp=0; sp<bm->K_num_vert_sp; sp++)
 					for(j=0; j<bm->K_num_size; j++){
-						fprintf(ofp,"individVERTinfo[iweight_id][%d][%s][%d]: %e\n", j, bm->spNAME[sp], z, individVERTinfo[iweight_id][j][sp][z][sample_id]);
-						fprintf(ofp,"individVERTinfo[istocknums_id][%d][%s][%d]: %e\n", j, bm->spNAME[sp], z, individVERTinfo[istocknums_id][j][sp][z][sample_id]);
-						fprintf(ofp,"individVERTinfo[icatchnums_id][%d][%s][%d]: %e\n", j, bm->spNAME[sp], z, individVERTinfo[icatchnums_id][j][sp][z][sample_id]);
-						fprintf(ofp,"individVERTinfo[ibiomass_id][%d][%s][%d]: %e\n", j, bm->spNAME[sp], z, individVERTinfo[ibiomass_id][j][sp][z][sample_id]);
-						fprintf(ofp,"individVERTinfo[idiscards_id][%d][%s][%d]: %e\n", j, bm->spNAME[sp], z, individVERTinfo[idiscards_id][j][sp][z][sample_id]);
-						fprintf(ofp,"individVERTinfo[iq_id][%d][%s][%d]: %e\n", j, bm->spNAME[sp], z, individVERTinfo[iq_id][j][sp][z][sample_id]);
-						fprintf(ofp,"individVERTinfo[icondn_id][%d][%s][%d]: %e\n", j, bm->spNAME[sp], z, individVERTinfo[icondn_id][j][sp][z][sample_id]);
+						fprintf(ofp,"individVERTinfo[iweight_id][%d][%s][%d]: %e\n", j, FunctGroupArray[sp].groupCode, z, individVERTinfo[iweight_id][j][sp][z][sample_id]);
+						fprintf(ofp,"individVERTinfo[istocknums_id][%d][%s][%d]: %e\n", j, FunctGroupArray[sp].groupCode, z, individVERTinfo[istocknums_id][j][sp][z][sample_id]);
+						fprintf(ofp,"individVERTinfo[icatchnums_id][%d][%s][%d]: %e\n", j, FunctGroupArray[sp].groupCode, z, individVERTinfo[icatchnums_id][j][sp][z][sample_id]);
+						fprintf(ofp,"individVERTinfo[ibiomass_id][%d][%s][%d]: %e\n", j, FunctGroupArray[sp].groupCode, z, individVERTinfo[ibiomass_id][j][sp][z][sample_id]);
+						fprintf(ofp,"individVERTinfo[idiscards_id][%d][%s][%d]: %e\n", j, FunctGroupArray[sp].groupCode, z, individVERTinfo[idiscards_id][j][sp][z][sample_id]);
+						fprintf(ofp,"individVERTinfo[iq_id][%d][%s][%d]: %e\n", j, FunctGroupArray[sp].groupCode, z, individVERTinfo[iq_id][j][sp][z][sample_id]);
+						fprintf(ofp,"individVERTinfo[icondn_id][%d][%s][%d]: %e\n", j, FunctGroupArray[sp].groupCode, z, individVERTinfo[icondn_id][j][sp][z][sample_id]);
 
 					}
 			}

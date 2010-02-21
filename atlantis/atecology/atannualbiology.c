@@ -54,8 +54,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include <malloc.h>
-
 #include <atecology.h>
 
 /**
@@ -114,10 +112,12 @@ void  Ecology_Annual(MSEBoxModel *bm, FILE *llogfp)
 		if((int)(FunctGroupArray[sp].speciesParams[flag_id]) == TRUE){
 			switch(FunctGroupArray[sp].groupType){
 			case AGE_STRUCTURED:
+
+				/* Initialise the vertebrate spawning dates */
 				Init_Vert_Spawning(bm , llogfp, do_debug, sp);
 
 				for(cohort=0; cohort<2; cohort++){
-					/* Loop through each possible migration and calcule the migration dates */
+					/* Loop through each possible migration and calculate the migration dates */
 					//for(migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++){
 						for(migrationID = 0; migrationID < bm->K_num_migout; migrationID++){
 

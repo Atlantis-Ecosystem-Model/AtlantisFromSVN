@@ -76,19 +76,19 @@ int Load_Imposed_Catch(MSEBoxModel *bm, FILE *llogfp) {
 					tscatchid[sp] = -1;
 					for (b = 0; b < this_ts->ts.nv; b++) {
 						if ((bm->debug == debug_fishing) || (bm->debug == debug_histfishing)) {
-							fprintf(llogfp, "checking %s vs %s (sp = %d b = %d)\n", bm->spNAME[sp], this_ts->ts.varname[b], sp, b);
+							fprintf(llogfp, "checking %s vs %s (sp = %d b = %d)\n", FunctGroupArray[sp].groupCode, this_ts->ts.varname[b], sp, b);
 						}
 
-						if (strcmp(bm->spNAME[sp], this_ts->ts.varname[b]) == 0) {
+						if (strcmp(FunctGroupArray[sp].groupCode, this_ts->ts.varname[b]) == 0) {
 							tscatchid[sp] = b;
 							if (bm->debug == debug_fishing) {
-								fprintf(llogfp, "tscatchid for %s is %d\n", bm->spNAME[sp], tscatchid[sp]);
+								fprintf(llogfp, "tscatchid for %s is %d\n", FunctGroupArray[sp].groupCode, tscatchid[sp]);
 							}
 							break;
 						}
 					}
 					if (tscatchid[sp] < 0)
-						quit("Did not find time series of catches for %s - check catch ts files contain it\n", bm->spNAME[sp]);
+						quit("Did not find time series of catches for %s - check catch ts files contain it\n", FunctGroupArray[sp].groupCode);
 				}
 			}
 
@@ -146,11 +146,11 @@ int Load_Imposed_Discards(MSEBoxModel *bm) {
 				if (FunctGroupArray[sp].isFished == TRUE) {
 					tsdiscardid[sp] = -1;
 					for (b = 0; b < this_ts->ts.nv; b++) {
-						if (strcmp(bm->spNAME[sp], this_ts->ts.varname[b]) == 0)
+						if (strcmp(FunctGroupArray[sp].groupCode, this_ts->ts.varname[b]) == 0)
 							tsdiscardid[sp] = b;
 					}
 					if (tsdiscardid[sp] == -1)
-						quit("Did not find time series of discardes for %s - check discard ts files contain it\n", bm->spNAME[sp]);
+						quit("Did not find time series of discardes for %s - check discard ts files contain it\n", FunctGroupArray[sp].groupCode);
 				}
 			}
 
@@ -289,7 +289,7 @@ FPTYPE Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 		}
 		break;
 	default:
-		quit("No such case (%d) for flagimposecatch for %s - reset to 0, 1 or 2\n", flagimposecatch, bm->spNAME[guildcase]);
+		quit("No such case (%d) for flagimposecatch for %s - reset to 0, 1 or 2\n", flagimposecatch, FunctGroupArray[guildcase].groupCode);
 	}
 
 	/* Correct for simple adaptive management (if appropriate) */
@@ -324,7 +324,7 @@ FPTYPE Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 		fprintf(
 				llogfp,
 				"Time: %e, %s-%d (%d) box%d-%d (%d), biom: %e, histcatch: %e (totscale: %e, tsEval: %e, mpa_scale: %e, active_scale: %e, vert_scale: %e (vert_vdistrib[%d-%d]: %e), age_scale_catch: %e, distrib_scale: %e, mgmt_scale: %e, report_scale: %e, ts_dtscale: %e, bm->cell_vol: %e)\n",
-				bm->dayt, bm->spNAME[guildcase], chrt, tscatchid[guildcase], bm->current_box, bm->current_layer, boxkey_id, Biom, loadFC, (loadFC
+				bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, tscatchid[guildcase], bm->current_box, bm->current_layer, boxkey_id, Biom, loadFC, (loadFC
 						* bm->cell_vol / (tsEvaled + small_num)), tsEvaled, mpa_scale, active_scale, vert_scale, bm->current_box, bm->current_layer,
 				bm->boxes[bm->current_box].vert_vdistrib[guildcase][stage][bm->current_layer], age_scale_catch, distrib_scale, mgmt_scale, report_scale,
 				ts_dtscale, bm->cell_vol);
@@ -332,7 +332,7 @@ FPTYPE Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 	/**/
 
 	if (!first_data_done && (tsEvaled > 0)) {
-		fprintf(llogfp, "First hist catch data used at %e in box%d-%d on %s\n", bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guildcase]);
+		fprintf(llogfp, "First hist catch data used at %e in box%d-%d on %s\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode);
 		first_data_done = 1;
 	}
 

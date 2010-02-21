@@ -35,7 +35,6 @@
 #include <stdlib.h>
 #include <math.h>
 #include <ctype.h>
-#include <malloc.h>
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <sjwlib.h>
@@ -366,7 +365,7 @@ int getSpeciesIndex(MSEBoxModel *bm, char *speciesName) {
 	int index;
 
 	for (index = 0; index < bm->K_num_tot_sp; index++) {
-		if (strcmp(bm->spNAME[index], speciesName) == 0) {
+		if (strcmp(FunctGroupArray[index].groupCode, speciesName) == 0) {
 			return index;
 		}
 	}

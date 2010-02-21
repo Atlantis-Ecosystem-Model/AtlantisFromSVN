@@ -75,7 +75,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include <malloc.h>
 #include <atecology.h>
 
 static char *HABITAT_NAMES[] = { "WC", "SED", "EPIBENTHIC" };
@@ -97,33 +96,29 @@ static FILE *mortppfp;
 static FILE *dietCheckfp;
 
 
-static FILE * initMortEstFile(MSEBoxModel *bm);
-static FILE * initMortPerPredEstFile(MSEBoxModel *bm);
-static FILE * initVBiomFile(MSEBoxModel *bm);
-static FILE * initVBiomFileReg(MSEBoxModel *bm);
-static FILE * initYOYFile(MSEBoxModel *bm);
-static FILE * initSSBFile(MSEBoxModel *bm);
-static FILE * initDietCheckFile(MSEBoxModel *bm);;
-
-
-static void  writeVBioms(FILE *fid, MSEBoxModel *bm);
-static void  writeVBiomsReg(FILE *fid, MSEBoxModel *bm);
-static void  writeSSB(FILE *fid, MSEBoxModel *bm);
-static void  writeYOY(FILE *fid, MSEBoxModel *bm);
-static void  writeMort(FILE *fid, MSEBoxModel *bm);
-static void  writeMortPerPred(FILE *fid, MSEBoxModel *bm);
-static void  writeDietCheck(FILE *fid, MSEBoxModel *bm);
-
-
-/**
- * Private functions
- */
-static void Write_VirginBiom(MSEBoxModel *bm);
-
 /**
  * Function prototypes for functions that are 'private' to this file.
  */
-static void printBiomassValue(MSEBoxModel *bm, int call_type, FILE *llogfp, int sp);
+static FILE * Init_MortEst_File(MSEBoxModel *bm);
+static FILE * Init_MortPerPredEst_File(MSEBoxModel *bm);
+static FILE * Init_VirginBiom_File(MSEBoxModel *bm);
+static FILE * Init_Regional_Biomass_File(MSEBoxModel *bm);
+static FILE * Init_YOY_File(MSEBoxModel *bm);
+static FILE * Init_SSB_File(MSEBoxModel *bm);
+static FILE * Init_DietCheck_File(MSEBoxModel *bm);;
+
+
+static void  Write_VirginBiomass(FILE *fid, MSEBoxModel *bm);
+static void  Write_Regional_Biomass(FILE *fid, MSEBoxModel *bm);
+static void  Write_SSB(FILE *fid, MSEBoxModel *bm);
+static void  Write_YOY(FILE *fid, MSEBoxModel *bm);
+static void  Write_Mort(FILE *fid, MSEBoxModel *bm);
+static void  Write_MortPerPred(FILE *fid, MSEBoxModel *bm);
+static void  Write_DietCheck(FILE *fid, MSEBoxModel *bm);
+
+
+static void Write_Biomass(MSEBoxModel *bm);
+static void Print_Biomass_Value(MSEBoxModel *bm, int call_type, FILE *llogfp, int sp);
 
 /**
  *	\brief Starvation Notice
@@ -566,7 +561,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, FPTYPE dt, int call_type
 
 		/* If annual call write to Biom.txt file */
 		if (flagstockout == 2) {
-			Write_VirginBiom(bm);
+			Write_Biomass(bm);
 			return;
 		}
 
@@ -580,13 +575,13 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, FPTYPE dt, int call_type
 					if (FunctGroupArray[sp].isDetritus == TRUE || (FunctGroupArray[sp].isDetritus == FALSE
 							&& (int) (FunctGroupArray[sp].speciesParams[flag_id]))) { /* Allow for DIN */
 
-						printBiomassValue(bm, call_type, llogfp, sp);
+						Print_Biomass_Value(bm, call_type, llogfp, sp);
 					}
 				}
 			}
 
 			/* Now print out DIN value */
-			printBiomassValue(bm, call_type, llogfp, bm->K_num_tot_sp);
+			Print_Biomass_Value(bm, call_type, llogfp, bm->K_num_tot_sp);
 
 			if (!bm->flagannual_Mest) {
 				Ecology_Output_Mort_Per_Pred_Estimates(bm, llogfp);
@@ -625,21 +620,21 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, FPTYPE dt, int call_type
 void Open_Ecology_Output_Files(MSEBoxModel *bm) {
 
 	/* Overall file */
-	vbiomfp = initVBiomFile(bm);
+	vbiomfp = Init_VirginBiom_File(bm);
 	/* Regional files */
 	if (bm->K_num_stocks_per_sp > 1)
-		vbiomRfp = initVBiomFileReg(bm);
+		vbiomRfp = Init_Regional_Biomass_File(bm);
 
 	/* Spawning stock biomass for vertebrates */
-	SSBfp = initSSBFile(bm);
+	SSBfp = Init_SSB_File(bm);
 	/* Recruits for vertebrate stocks */
-	yoyfp = initYOYFile(bm);
+	yoyfp = Init_YOY_File(bm);
 	/* Mortality estimates - simple overall estimates */
-	mortfp = initMortEstFile(bm);
+	mortfp = Init_MortEst_File(bm);
 	/* Mortality estimates - per predator estimates */
-	mortppfp = initMortPerPredEstFile(bm);
+	mortppfp = Init_MortPerPredEst_File(bm);
 	/* Mortality estimates - simple overall estimates */
-	dietCheckfp = initDietCheckFile(bm);
+	dietCheckfp = Init_DietCheck_File(bm);
 }
 
 void Close_Ecology_Output_Files(MSEBoxModel *bm) {
@@ -657,7 +652,7 @@ void Close_Ecology_Output_Files(MSEBoxModel *bm) {
  *	and indicator output
  *
  */
-static void Write_VirginBiom(MSEBoxModel *bm) {
+static void Write_Biomass(MSEBoxModel *bm) {
 
 	if (verbose)
 		fprintf(stderr, "Writing relative biomass output (instead of puting it in a logfile)\n");
@@ -668,18 +663,18 @@ static void Write_VirginBiom(MSEBoxModel *bm) {
 
 	/** Write output **/
 	/* Overall file */
-	writeVBioms(vbiomfp, bm);
+	Write_VirginBiomass(vbiomfp, bm);
 
 	/* Regional files */
 	if (bm->K_num_stocks_per_sp > 1) {
-		writeVBiomsReg(vbiomRfp, bm);
+		Write_Regional_Biomass(vbiomRfp, bm);
 	}
 
 	/* Spawning stock biomass for vertebrates */
-	writeSSB(SSBfp, bm);
+	Write_SSB(SSBfp, bm);
 
 	/* Recruits for vertebrate stocks */
-	writeYOY(yoyfp, bm);
+	Write_YOY(yoyfp, bm);
 
 	return;
 }
@@ -688,7 +683,7 @@ static void Write_VirginBiom(MSEBoxModel *bm) {
  *	\brief Routines to initialise the v Biomass information file
  *
  */
-static FILE * initVBiomFile(MSEBoxModel *bm) {
+static FILE * Init_VirginBiom_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char fname[BMSLEN];
 	int sp;
@@ -736,7 +731,7 @@ static FILE * initVBiomFile(MSEBoxModel *bm) {
  *	\brief Routines to write data to the V Biomass information file
  *
  */
-static void writeVBioms(FILE *fid, MSEBoxModel *bm) {
+static void Write_VirginBiomass(FILE *fid, MSEBoxModel *bm) {
 	int sp = 0;
 
 	if (verbose > 1)
@@ -783,7 +778,7 @@ static void writeVBioms(FILE *fid, MSEBoxModel *bm) {
  *	\brief Routine to initialise the regional biomass file
  *
  */
-static FILE * initVBiomFileReg(MSEBoxModel *bm) {
+static FILE * Init_Regional_Biomass_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char fname[BMSLEN];
 	int sp;
@@ -833,7 +828,7 @@ static FILE * initVBiomFileReg(MSEBoxModel *bm) {
  *	\brief Routine to write out the data to the regional biomass file
  *
  */
-static void writeVBiomsReg(FILE *fid, MSEBoxModel *bm) {
+static void Write_Regional_Biomass(FILE *fid, MSEBoxModel *bm) {
 	int sp = 0, nreg = 0;
 
 	if (verbose > 1)
@@ -884,7 +879,7 @@ static void writeVBiomsReg(FILE *fid, MSEBoxModel *bm) {
  *	\brief Routine to initialise the recruits per year files
  *
  */
-static FILE * initYOYFile(MSEBoxModel *bm) {
+static FILE * Init_YOY_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char fname[BMSLEN];
 	int sp, flag_sp, nstock, stock;
@@ -923,7 +918,7 @@ static FILE * initYOYFile(MSEBoxModel *bm) {
  *	\brief Routine to write out the data to the recruits per year files
  *
  */
-static void writeYOY(FILE *fid, MSEBoxModel *bm) {
+static void Write_YOY(FILE *fid, MSEBoxModel *bm) {
 	int sp = 0, flag_sp = 0, stock = 0, nstock = 0;
 
 	if (verbose > 1)
@@ -954,7 +949,7 @@ static void writeYOY(FILE *fid, MSEBoxModel *bm) {
  *	\brief Routine to initialise the spawning stock files
  *
  */
-static FILE * initSSBFile(MSEBoxModel *bm) {
+static FILE * Init_SSB_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char fname[BMSLEN];
 	int sp, flag_sp;
@@ -990,7 +985,7 @@ static FILE * initSSBFile(MSEBoxModel *bm) {
  *	\brief Routine to write out the data to the spawning stock files
  *
  */
-static void writeSSB(FILE *fid, MSEBoxModel *bm) {
+static void Write_SSB(FILE *fid, MSEBoxModel *bm) {
 	int sp = 0, flag_sp = 0;
 
 	if (verbose > 1)
@@ -1020,7 +1015,7 @@ static void writeSSB(FILE *fid, MSEBoxModel *bm) {
  */
 void Ecology_Output_Mort_Estimates(MSEBoxModel *bm, FILE *llogfp) {
 
-	writeMort(mortfp, bm);
+	Write_Mort(mortfp, bm);
 	return;
 
 }
@@ -1031,7 +1026,7 @@ void Ecology_Output_Mort_Estimates(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Ecology_Output_Mort_Per_Pred_Estimates(MSEBoxModel *bm, FILE *llogfp) {
 
-	writeMortPerPred(mortppfp, bm);
+	Write_MortPerPred(mortppfp, bm);
 
 	return;
 
@@ -1041,7 +1036,7 @@ void Ecology_Output_Mort_Per_Pred_Estimates(MSEBoxModel *bm, FILE *llogfp) {
  *	\brief Routine to initialise the simple mortality files
  *
  */
-static FILE * initMortEstFile(MSEBoxModel *bm) {
+static FILE * Init_MortEst_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char fname[BMSLEN];
 	int totnum = bm->K_num_tot_sp;
@@ -1082,7 +1077,7 @@ static FILE * initMortEstFile(MSEBoxModel *bm) {
  *	\brief Routine to write out the data to the simple gross mortality files
  *
  */
-static void writeMort(FILE *fid, MSEBoxModel *bm) {
+static void Write_Mort(FILE *fid, MSEBoxModel *bm) {
 	int sp = 0, flag_sp = 0, update_date = 0;
 	int totnum = bm->K_num_tot_sp;
 	double catch_N = 0.0, start_N = 0.0, natDead_N = 0.0, mort_scale = 0.0, Fest = 0.0, Mest = 0.0;
@@ -1149,7 +1144,7 @@ static void writeMort(FILE *fid, MSEBoxModel *bm) {
  *	\brief Routine to initialise the mortality per predator files
  *
  */
-static FILE * initMortPerPredEstFile(MSEBoxModel *bm) {
+static FILE * Init_MortPerPredEst_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char fname[BMSLEN];
 	int totnum = bm->K_num_tot_sp;
@@ -1193,7 +1188,7 @@ static FILE * initMortPerPredEstFile(MSEBoxModel *bm) {
  *
  *
  */
-static void writeMortPerPred(FILE *fid, MSEBoxModel *bm) {
+static void Write_MortPerPred(FILE *fid, MSEBoxModel *bm) {
 	int sp = 0, flag_sp = 0, update_date = 0, caseid = 0, pred = 0;
 	int totnum = bm->K_num_tot_sp;
 	double start_N = 0.0, natDead_N = 0.0, mort_scale = 0.0, Mest = 0.0, scale_denom, total = 0.0;
@@ -1284,9 +1279,9 @@ static void writeMortPerPred(FILE *fid, MSEBoxModel *bm) {
  *	output the values stored in the DIET_check array.
  *
  */
-void OutputDietCheck(MSEBoxModel *bm, FILE *llogfp) {
+void Output_Diet_Check(MSEBoxModel *bm, FILE *llogfp) {
 
-	writeDietCheck(dietCheckfp, bm);
+	Write_DietCheck(dietCheckfp, bm);
 	return;
 
 }
@@ -1296,7 +1291,7 @@ void OutputDietCheck(MSEBoxModel *bm, FILE *llogfp) {
  *	\brief Routine to initialise the diet check output file.
  *
  */
-static FILE * initDietCheckFile(MSEBoxModel *bm) {
+static FILE * Init_DietCheck_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char fname[BMSLEN];
 	int sp, flag_sp;
@@ -1330,7 +1325,7 @@ static FILE * initDietCheckFile(MSEBoxModel *bm) {
  *	\brief Routine to write out the data to the mortality per predator files
  *
  */
-static void writeDietCheck(FILE *fid, MSEBoxModel *bm) {
+static void Write_DietCheck(FILE *fid, MSEBoxModel *bm) {
 	int sp = 0, flag_sp = 0, prey = 0, habitat;
 
 	if (verbose > 1)
@@ -1361,7 +1356,7 @@ static void writeDietCheck(FILE *fid, MSEBoxModel *bm) {
 /**
  * \brief Print out a species biomass value to the given log file.
  */
-static void printBiomassValue(MSEBoxModel *bm, int call_type, FILE *llogfp, int sp) {
+static void Print_Biomass_Value(MSEBoxModel *bm, int call_type, FILE *llogfp, int sp) {
 	if (!call_type) {
 		/* Final biomass results */
 		if (!bm->totinitpop[sp]) {

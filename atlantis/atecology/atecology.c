@@ -321,7 +321,7 @@ void updateVertebrateTracers(MSEBoxModel *bm, FILE *llogfp, int processType, FPT
 					/**
 					 if(bm->newmonth && (bm->which_check == guild)){
 					 fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %e (dead: %e, eaten: %e)\n",
-					 bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guild], cohort,
+					 bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode[guild], cohort,
 					 (FunctGroupArray[guild].processProps[cohort].dead + bm->VERT_PREYeaten[guild][cohort]),
 					 FunctGroupArray[guild].processProps[cohort].dead, bm->VERT_PREYeaten[guild][cohort]);
 					 }
@@ -360,7 +360,7 @@ void updateVertebrateTracers(MSEBoxModel *bm, FILE *llogfp, int processType, FPT
 					/**
 					 if(bm->newmonth && (bm->which_check == guild)){
 					 fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %e (dead: %e, eaten: %e)\n",
-					 bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guild], cohort,
+					 bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode[guild], cohort,
 					 (FunctGroupArray[guild].processProps[cohort].dead + bm->VERT_PREYeaten[guild][cohort]),
 					 FunctGroupArray[guild].processProps[cohort].dead, bm->VERT_PREYeaten[guild][cohort]);
 					 }

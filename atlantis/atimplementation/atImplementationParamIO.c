@@ -14,7 +14,6 @@
 #include <stdlib.h>
 #include <math.h>
 #include <ctype.h>
-#include <malloc.h>
 #include <atImplementation.h>
 #include "convertXML.h"
 #include "atFisheryXMLUtil.h"

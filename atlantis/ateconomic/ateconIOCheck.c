@@ -14,7 +14,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include <malloc.h>
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <ateconomic.h>
@@ -102,7 +101,7 @@ void addSpeciesQuotaCheck(MSEBoxModel *bm, int speciesIndex)
 	char str[50];
 
 	for(index = 1; index <= 5; index++){
-		sprintf(str, "OwnQuota%s_sub%d", bm->spNAME[speciesIndex], index);
+		sprintf(str, "OwnQuota%s_sub%d", FunctGroupArray[speciesIndex].groupCode, index);
 		at_buildArrayStruct(econArrayStrings, &econArrayHashIndex,str);
 	}
 }
@@ -143,7 +142,7 @@ hash *addCatchChecks(MSEBoxModel *bm)
 	for(speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++){
 		for(monthIndex = 0; monthIndex < 12; monthIndex++){
 			for(index = 1; index <=5; index++){
-				sprintf(str, "%sCatch%s_sub%d", monthStrings[monthIndex], bm->spNAME[speciesIndex], index);
+				sprintf(str, "%sCatch%s_sub%d", monthStrings[monthIndex], FunctGroupArray[speciesIndex].groupCode, index);
 				at_buildArrayStruct(econArrayStrings, &econArrayHashIndex,str);
 			}
 		}
@@ -152,7 +151,7 @@ hash *addCatchChecks(MSEBoxModel *bm)
 	for(speciesIndex = CEPguild_id; speciesIndex <= MAguild_id; speciesIndex++){
 		for(monthIndex = 0; monthIndex < 12; monthIndex++){
 			for(index = 1; index <=5; index++){
-				sprintf(str, "%sCatch%s_sub%d", monthStrings[monthIndex], bm->spNAME[speciesIndex], index);
+				sprintf(str, "%sCatch%s_sub%d", monthStrings[monthIndex], FunctGroupArray[speciesIndex].groupCode, index);
 				at_buildArrayStruct(econArrayStrings, &econArrayHashIndex,str);
 			}
 		}
@@ -229,12 +228,12 @@ hash *addSalePriceChecks(MSEBoxModel *bm)
 	// bm->K_num_vert_s + 11
 
 	for(speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++){
-		sprintf(str, "%ssaleprice", bm->spNAME[speciesIndex]);
+		sprintf(str, "%ssaleprice", FunctGroupArray[speciesIndex].groupCode);
 		at_buildArrayStruct(econArrayStrings, &econArrayHashIndex,str);
 	}
 
 	for(speciesIndex = CEPguild_id; speciesIndex <= ZGguild_id; speciesIndex++){
-		sprintf(str, "%ssaleprice", bm->spNAME[speciesIndex]);
+		sprintf(str, "%ssaleprice", FunctGroupArray[speciesIndex].groupCode);
 		at_buildArrayStruct(econArrayStrings, &econArrayHashIndex,str);
 	}
 
@@ -258,12 +257,12 @@ hash *addtaxChecks(MSEBoxModel *bm)
 	// bm->K_num_vert_s + 11
 
 	for(speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++){
-		sprintf(str, "%stax", bm->spNAME[speciesIndex]);
+		sprintf(str, "%stax", FunctGroupArray[speciesIndex].groupCode);
 		at_buildArrayStruct(econArrayStrings, &econArrayHashIndex,str);
 	}
 
 	for(speciesIndex = CEPguild_id; speciesIndex <= ZGguild_id; speciesIndex++){
-		sprintf(str, "%stax", bm->spNAME[speciesIndex]);
+		sprintf(str, "%stax", FunctGroupArray[speciesIndex].groupCode);
 		at_buildArrayStruct(econArrayStrings, &econArrayHashIndex,str);
 	}
 

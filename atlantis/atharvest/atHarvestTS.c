@@ -176,7 +176,7 @@ void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, FPTYPE **sptotden, int 
 		for(ij=bm->K_num_cohorts-1; ij>=0; ij--){
 			if(do_debug){
 				fprintf(llogfp, "Time: %e, %s-%d startcatchTS: %e ",
-					bm->dayt, bm->spNAME[sp], ij, bm->CatchTS_agedistrib[fishery_id][sp][ij]);
+					bm->dayt, FunctGroupArray[sp].groupCode, ij, bm->CatchTS_agedistrib[fishery_id][sp][ij]);
 			}
 
 			if(sptotden[sp][ij] < (bm->min_dens * bm->nbox * 2)){
@@ -207,7 +207,7 @@ void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, FPTYPE **sptotden, int 
 		for(ij=bm->K_num_cohorts-1; ij>=0; ij--){
 			if(do_debug){
 				fprintf(llogfp, "Time: %e, %s-%d startcatchTS: %e ",
-					bm->dayt, bm->spNAME[sp], ij, bm->CatchTS_agedistrib[fishery_id][sp][ij]);
+					bm->dayt, FunctGroupArray[sp].groupCode, ij, bm->CatchTS_agedistrib[fishery_id][sp][ij]);
 			}
 
 			if(sptotden[sp][ij] < (bm->min_dens * bm->nbox * 2)){
@@ -243,7 +243,7 @@ void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, FPTYPE **sptotden, int 
 
 		if(do_debug){
 			fprintf(llogfp,"Time: %e, %s-%d new_catchTSdistrib: %e\n",
-				bm->dayt, bm->spNAME[sp], ij, bm->CatchTS_agedistrib[fishery_id][sp][ij]);
+				bm->dayt, FunctGroupArray[sp].groupCode, ij, bm->CatchTS_agedistrib[fishery_id][sp][ij]);
 		}
 	}
 

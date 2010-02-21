@@ -700,7 +700,7 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp)
 
 				if(do_debug){
 					fprintf(llogfp,"Time: %e, %s by %s marketwgt: %e\n",
-						bm->dayt, bm->spNAME[sp], FisheryArray[nf].fisheryCode, bm->SP_FISHERYprms[sp][nf][marketwgt_id]);
+						bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, bm->SP_FISHERYprms[sp][nf][marketwgt_id]);
 				}
 			}
 		}
@@ -788,7 +788,7 @@ void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp)
 
 						if(((bm->debug == debug_econeffort) || (bm->debug == debug_effort) || (bm->debug == debug_quota)) && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
 							fprintf(llogfp,"Time: %e, %s-%d QuotaAlloc[%s][owned]: %e, last_owned_prop: %e, TACamt: %e, last_totQuota: %e, oldTACamt: %e\n",
-								bm->dayt, FisheryArray[nf].fisheryCode, ns, bm->spNAME[sp], bm->QuotaAlloc[nf][ns][sp][owned_id], last_owned_prop, bm->TACamt[sp][nf][now_id], last_totQuota, bm->TACamt[sp][nf][old_id]);
+								bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode, bm->QuotaAlloc[nf][ns][sp][owned_id], last_owned_prop, bm->TACamt[sp][nf][now_id], last_totQuota, bm->TACamt[sp][nf][old_id]);
 						}
 
 						/* Reset temporary leases */
@@ -912,12 +912,12 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 										if((bm->debug == debug_econeffort) || (bm->debug == debug_econ))
 											//if(sp == FPO_id)
 												fprintf(llogfp,"Time: %e, %s-%d month: %d box%d-%d, totthisspcatch: %e (%e), thisspcatch: %e, sp_catchkg: %e SpatialBlackBook[current_id]: %e (%s catch: %e, XCN: %e, mg2kg: %e, target_scale: %e, tottotcatch: %e)\n",
-												bm->dayt, FisheryArray[nf].fisheryCode, ns, bm->MofY, b, ij, totthisspcatch, oldspcatch, thisspcatch, sp_catchkg, bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id], bm->spNAME[sp], bm->Catch[b][sp][nf][ij], bm->X_CN, (FPTYPE)mg_2_kg, target_scale, tottotcatch);
+												bm->dayt, FisheryArray[nf].fisheryCode, ns, bm->MofY, b, ij, totthisspcatch, oldspcatch, thisspcatch, sp_catchkg, bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id], FunctGroupArray[sp].groupCode, bm->Catch[b][sp][nf][ij], bm->X_CN, (FPTYPE)mg_2_kg, target_scale, tottotcatch);
 									}
 									/*
 									if(sp == FPO_id)
 										fprintf(llogfp, "Time: %e, %s %s box-%d-%d catch: %e discard: %e, (RegCatch: %e, TotCumCatch: %e)\n",
-											bm->dayt, FisheryArray[nf].fisheryCode, bm->spNAME[sp], b, ij, bm->Catch[b][sp][nf][ij] * bm->X_CN * mg_2_kg, bm->Discards[b][sp][nf] * bm->X_CN * mg_2_kg, RegCatch[nf][ns][nreg][sp], bm->TotCumCatch[sp][nf] * bm->X_CN * mg_2_kg);
+											bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, b, ij, bm->Catch[b][sp][nf][ij] * bm->X_CN * mg_2_kg, bm->Discards[b][sp][nf] * bm->X_CN * mg_2_kg, RegCatch[nf][ns][nreg][sp], bm->TotCumCatch[sp][nf] * bm->X_CN * mg_2_kg);
 									*/
 								}
 								bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] += totthisspcatch;
@@ -931,7 +931,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 
 								if((bm->debug == debug_econeffort) || (bm->debug == debug_econ))
 									fprintf(llogfp,"Time: %e, %s-%d for %s Cumcatch: %e, totthisspcatch: %e\n",
-										bm->dayt, FisheryArray[nf].fisheryCode, ns, bm->spNAME[sp], bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id], totthisspcatch);
+										bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode, bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id], totthisspcatch);
 
 								/* Update spatial CPUE - including effort penalty if need be for days-at-sea incentive schemes
 								  (set penalty = 1.0 if not using it
@@ -1005,7 +1005,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 								/*
 								if(((bm->debug == debug_econ) || (bm->debug == debug_effort) || (bm->debug == debug_econeffort)) && (bm->dayt > bm->checkstart)){
 									fprintf(llogfp,"Time: %e, %s-%d %s BlackBookExpect: %e effDis: %e, BoatCatch: %e\n",
-										bm->dayt, FisheryArray[nf].fisheryCode, ns, bm->spNAME[sp], bm->BlackBook[nf][ns][sp][bm->lastMofY][expect_id], bm->SUBFLEET_ECONprms[nf][ns][effortDiscount_id], bm->QuotaAlloc[nf][ns][sp][boatcatch_id]);
+										bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode, bm->BlackBook[nf][ns][sp][bm->lastMofY][expect_id], bm->SUBFLEET_ECONprms[nf][ns][effortDiscount_id], bm->QuotaAlloc[nf][ns][sp][boatcatch_id]);
 								}
 								*/
 								bm->BlackBook[nf][ns][sp][bm->lastMofY][expect_id] = bm->SUBFLEET_ECONprms[nf][ns][effortDiscount_id] * (bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] - bm->BlackBook[nf][ns][sp][bm->lastMofY][expect_id]) + bm->BlackBook[nf][ns][sp][bm->lastMofY][expect_id];
@@ -1102,7 +1102,7 @@ void  Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp)
 					//if((bm->debug == debug_econeffort) || (bm->debug == debug_econ)){
 					if(sp == FDB_id){
 						fprintf(llogfp, "Time: %e, fishery: %s, sp: %s, totallowedcatch: %e (orig: %e), TotCumCatch: %e, catch_allowed: %e, trip_lim: %e (tripcatch: %e)\n",
-							bm->dayt, FisheryArray[nf].fisheryCode, bm->spNAME[sp], totallowedcatch, quotabit, totCumCatch, bm->SP_FISHERYprms[sp][nf][catch_allowed], bm->SP_FISHERYprms[sp][nf][trip_lim_id], bm->TripCatch[sp][nf]);
+							bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, totallowedcatch, quotabit, totCumCatch, bm->SP_FISHERYprms[sp][nf][catch_allowed], bm->SP_FISHERYprms[sp][nf][trip_lim_id], bm->TripCatch[sp][nf]);
 					}
 				}
 			}

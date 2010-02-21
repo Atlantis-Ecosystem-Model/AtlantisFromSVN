@@ -479,7 +479,7 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 	counter = bm->K_num_fisheries;
 	for(indx = FPL_id; indx <= WDG_id; indx++)
 	{
-		sprintf(str, "avail_%s", bm->spNAME[indx]);
+		sprintf(str, "avail_%s", FunctGroupArray[guild].groupCode[indx]);
 		readkeyprm_darray_checked(fp,proportion_check, str, &ffprms,&counter,bm->K_num_fisheries);
 		for(b=0; b<bm->K_num_fisheries; b++){
 			aprm[indx][b] = ffprms[b];
@@ -546,14 +546,14 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
             case AGE_STRUCTURED_BIOMASS:
                 /* So far only doing estimates for vertebrate species */
                 if(assessprms[b] == TRUE)
-                    warn("%s originally set to being assessed in assess (sampling) prm, but no biomass pool groups may be assessed as yet\n", bm->spNAME[b]);
+                    warn("%s originally set to being assessed in assess (sampling) prm, but no biomass pool groups may be assessed as yet\n", FunctGroupArray[guild].groupCode[b]);
 
                 FunctGroupArray[indx].speciesParams[assess_flag_id] = 0.0;
                 break;
             case BIOMASS:
                 /* So far only doing estimates for vertebrate species */
                 if(assessprms[b] == TRUE)
-                    warn("%s originally set to being assessed in assess (sampling) prm, but no biomass pool groups may be assessed as yet\n", bm->spNAME[b]);
+                    warn("%s originally set to being assessed in assess (sampling) prm, but no biomass pool groups may be assessed as yet\n", FunctGroupArray[guild].groupCode[b]);
 
                 FunctGroupArray[indx].speciesParams[assess_flag_id] = 0.0;
 
@@ -621,7 +621,7 @@ void readRandParams(char *name, MSEBoxModel *bm, int numsamples, int numyr)
 
 	for(indx = FPL_id; indx <= MAcat_id; indx++)
 	{
-		sprintf(str, "randN_%s", bm->spNAME[indx]);
+		sprintf(str, "randN_%s", FunctGroupArray[guild].groupCode[indx]);
 		readkeyprm_darray_checked(fp,no_checking,str,&sprandi,&counter,numyr);
 		for(b=0; b<numyr; b++){
 			bm->rand[indx][startN_id][b] = sprandi[b];
@@ -631,7 +631,7 @@ void readRandParams(char *name, MSEBoxModel *bm, int numsamples, int numyr)
 	/* Random numbers for F assessment */
 	for(indx = FPL_id; indx <= MAcat_id; indx++)
 	{
-		sprintf(str, "randF_%s", bm->spNAME[indx]);
+		sprintf(str, "randF_%s", FunctGroupArray[guild].groupCode[indx]);
 		readkeyprm_darray_checked(fp,no_checking,str,&sprandi,&counter,numyr);
 		for(b=0; b<numyr; b++){
 			bm->rand[indx][calcF_id][b] = sprandi[b];
@@ -641,7 +641,7 @@ void readRandParams(char *name, MSEBoxModel *bm, int numsamples, int numyr)
 	/* Random numbers for M assessment */
 	for(indx = FPL_id; indx <= MAcat_id; indx++)
 	{
-		sprintf(str, "randM_%s", bm->spNAME[indx]);
+		sprintf(str, "randM_%s", FunctGroupArray[guild].groupCode[indx]);
 		readkeyprm_darray_checked(fp,no_checking,str,&sprandi,&counter,numyr);
 		for(b=0; b<numyr; b++){
 			bm->rand[indx][calcM_id][b] = sprandi[b];

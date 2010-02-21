@@ -56,7 +56,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include <malloc.h>
 #include <sjwlib.h>
 
 #include "ateconomic.h"
@@ -262,7 +261,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 						bm->TACamt[sp][i][now_id] += bm->QuotaAlloc[i][b][sp][owned_id];
 					}
 
-					fprintf(llogfp,"Quota on %s is %e kg for %s\n", bm->spNAME[sp], bm->TACamt[sp][i][now_id], FisheryArray[i].fisheryCode);
+					fprintf(llogfp,"Quota on %s is %e kg for %s\n", FunctGroupArray[sp].groupCode, bm->TACamt[sp][i][now_id], FisheryArray[i].fisheryCode);
 
 					trade_sp = (int)(bm->SP_FISHERYprms[sp][i][flagquota_id]);
 					/*if(trade_sp != bm->inQuota[i][sp]){
@@ -493,7 +492,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 						if(FunctGroupArray[sp].isFished == TRUE){
 							if(!this_effort && 	bm->BlackBook[nf][ns][sp][mth][hist_id]){
 								fprintf(llogfp,"%s-%d in month %d effort: %e %s catch: %e this is a problem - catch without effort\n",
-									FisheryArray[nf].fisheryCode, ns, mth, this_effort, bm->spNAME[sp], bm->BlackBook[nf][ns][sp][mth][hist_id]);
+									FisheryArray[nf].fisheryCode, ns, mth, this_effort, FunctGroupArray[sp].groupCode, bm->BlackBook[nf][ns][sp][mth][hist_id]);
 								quitcheck = 1;
 							}
 						}
@@ -636,16 +635,16 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 					/* Don't count recfishing in this as only want commercial quota */
 					tot_TAC += bm->TACamt[sp][nf][now_id];
 
-					//fprintf(llogfp, "%s %s TAC: %e (totTAC: %e)\n", bm->spNAME[sp], FisheryArray[nf].fisheryCode, bm->TACamt[sp][nf][now_id], tot_TAC);
+					//fprintf(llogfp, "%s %s TAC: %e (totTAC: %e)\n", FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, bm->TACamt[sp][nf][now_id], tot_TAC);
 
 					for(i=0; i<bm->FISHERYprms[nf][nsubfleets_id]; i++){
 						tot_quota_owned += bm->QuotaAlloc[nf][i][sp][owned_id];
 
-						//fprintf(llogfp,"%s by %s-%d owned: %e\n", bm->spNAME[sp], FisheryArray[nf].fisheryCode, i, bm->QuotaAlloc[nf][i][sp][owned_id]);
+						//fprintf(llogfp,"%s by %s-%d owned: %e\n", FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, i, bm->QuotaAlloc[nf][i][sp][owned_id]);
 					}
 				}
 			}
-			//fprintf(llogfp,"%s TAC: %e with %e owned by starting vessels\n", bm->spNAME[spp_id], mg_2_kg, tot_quota_owned);
+			//fprintf(llogfp,"%s TAC: %e with %e owned by starting vessels\n", FunctGroupArray[guild].groupCode[spp_id], mg_2_kg, tot_quota_owned);
 			FunctGroupArray[sp].speciesParams[TACorig_id] = tot_quota_owned;
 		}
 		else if(FunctGroupArray[sp].isImpacted == TRUE){
@@ -854,7 +853,7 @@ void InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp)
 							bm->MargRent[nf][ns][sp][month] = bm->MargProfit[nf][ns][sp][month] - rent_scale * bm->MargProfit[nf][ns][sp][month] / (bm->FISHERYprms[nf][nvessel_id] + small_num);
 
 							//fprintf(llogfp,"Time: %e, %s (%d) %s, mth: %d, MargProfit: %e, rent_scale: %e, nvessel: %e\n",
-							//	bm->dayt, FisheryArray[nf].fisheryCode, ns, bm->spNAME[sp], month, bm->MargProfit[nf][ns][sp][month], rent_scale, bm->FISHERYprms[nf][nvessel_id]);
+							//	bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode, month, bm->MargProfit[nf][ns][sp][month], rent_scale, bm->FISHERYprms[nf][nvessel_id]);
 
 						}
 					}

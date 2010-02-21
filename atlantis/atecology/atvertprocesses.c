@@ -997,7 +997,7 @@ FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 						/*
 						if((bm->dayt > 100.0)& (bm->current_box == 7)){
 							fprintf(llogfp,"Time: %e, it_count: %d, calcM-%s-pred%s: %e, GRAZEinfo: %e bm->INVERT_PREYeaten: %e bm->INVERT_PREYeatenGlobal: %e (sp: %d, availfish: %d)\n",
-								bm->dayt, it_count, bm->spNAME[prey], bm->spNAME[guildcase], bm->calcMnumPerPred[prey][guildcase][current_id], GRAZEinfo[sp], bm->INVERT_PREYeaten[sp], bm->INVERT_PREYeatenGlobal[level_id][sp], sp, availfish_id);
+								bm->dayt, it_count, FunctGroupArray[guild].groupCode[prey], FunctGroupArray[guildcase].groupCode, bm->calcMnumPerPred[prey][guildcase][current_id], GRAZEinfo[sp], bm->INVERT_PREYeaten[sp], bm->INVERT_PREYeatenGlobal[level_id][sp], sp, availfish_id);
 						}
 						*/
 
@@ -1248,7 +1248,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTYPE 
 	/*
 	if((bm->newmonth) && (bm->which_check == guildcase)){
 		fprintf(llogfp,"Time: %e, box%d-%d, %s-%d, sp_mort: %e\n",
-			bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guildcase], chrt, sp_Mortality);
+			bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, sp_Mortality);
 	}
 	*/
 
@@ -1824,7 +1824,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						/*
 						if(species == REP_id)
 							fprintf(llogfp,"Time: %e, %s box%d-%d num_rec: %e (temprec: %e, vdistrib: %e, hdistrib: %e)\n",
-								bm->dayt, bm->spNAME[species], bm->current_box, wclayer, num_recruits[bm->current_box][wclayer][species], temprec, vertdistrib, bm->recruit_hdistrib[bm->current_box][species]);
+								bm->dayt, FunctGroupArray[guild].groupCode[species], bm->current_box, wclayer, num_recruits[bm->current_box][wclayer][species], temprec, vertdistrib, bm->recruit_hdistrib[bm->current_box][species]);
 						*/
 
 						totrecruit[species][stock_id] += num_recruits[bm->current_box][wclayer][species];
@@ -3001,7 +3001,7 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 					for (k = 0; k < maxstock; k++) {
 						bm->calcNstart[sp][expect_id] += bm->agingVERT[sp][fished_chrt][k][DEN_id];
 					}
-					fprintf(llogfp,"%s has startN = %e. Fished cohort = %d\n", bm->spNAME[sp], bm->calcNstart[sp][expect_id], fished_chrt);
+					fprintf(llogfp,"%s has startN = %e. Fished cohort = %d\n", FunctGroupArray[sp].groupCode, bm->calcNstart[sp][expect_id], fished_chrt);
 				}
 
 				/* For purposes of PerPred calculations sum on all these new individuals too */
@@ -3259,10 +3259,10 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 						}
 
 						grandTotal += totalDen;
-						//fprintf(llogfp, "Update_Aged_Cohort %s;%d = %e\n", bm->spNAME[sp], cohort, totalDen);
+						//fprintf(llogfp, "Update_Aged_Cohort %s;%d = %e\n", FunctGroupArray[sp].groupCode, cohort, totalDen);
 					}
 
-					//fprintf(llogfp, "Update_Aged_Cohort %s = %e\n", bm->spNAME[sp], grandTotal);
+					//fprintf(llogfp, "Update_Aged_Cohort %s = %e\n", FunctGroupArray[sp].groupCode, grandTotal);
 				}
 
 
@@ -3337,7 +3337,7 @@ void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp) {
 	}
 
 	//	for(cohort = 0; cohort < bm->K_num_cohorts; cohort++){
-	//		fprintf(llogfp, "Prepare_Age_Distrib. %s:%d, totden[%d][%d] = %e\n",bm->spNAME[sp], cohort, sp, cohort, totden[sp][cohort]);
+	//		fprintf(llogfp, "Prepare_Age_Distrib. %s:%d, totden[%d][%d] = %e\n",FunctGroupArray[sp].groupCode, cohort, sp, cohort, totden[sp][cohort]);
 	//	}
 
 

@@ -652,12 +652,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		//quit("");
 
 		if (bm->need_pops)
-			initPopulations(bm, logfp);
+			Ecology_Init_Populations(bm, logfp);
 
-	//	if (do_manage) {
-			/* Determine distance from fishing sites to ports */
-		//	Distance_to_Port(bm);
-		//}
 		if (do_assess) {
 			/* Initialise assessment model */
 			initAssess(bm, logfp);
@@ -1011,10 +1007,10 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Set up group and fisheries name arrays - the 15 is the length of the string and would
 	need to be increased if the fisheries or group code ids increased in size */
-	bm->spNAME =  (char **)c_alloc2d(15, bm->K_num_tot_sp+1);	// The +1 is for DIN
+	//FunctGroupArray[guild].groupCode =  (char **)c_alloc2d(15, bm->K_num_tot_sp+1);	// The +1 is for DIN
 	bm->fisheryParamNAME =  (char **)c_alloc2d(25, tot_fisheries_prms);
 
-	setspNameID(bm);
+	//setspNameID(bm);
 	/* Overall fishery parameter arrays - values are passed to these directly
 	 during parameter readin so can't be set further down with all the other
 	 arrays (whose size is dependent on parameters, so can't do those until
@@ -1173,7 +1169,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 
 	bm->portindxNAME = (char **) c_alloc2d(20, K_num_port_indx);
 
-	setEcolIndxNameID(bm);
+	Ecology_Set_Index_Name_ID(bm);
 
 	setEconIndxNameID(bm);
 	setPortIndxNameID(bm);
@@ -1480,7 +1476,7 @@ void modelshutdown(MSEBoxModel *bm)
 	/* Free name arrays */
 	printf("Freeing names\n");
 
-	c_free2d(bm->spNAME);
+	//c_free2d(FunctGroupArray[guild].groupCode);
 	c_free2d(bm->fisheryParamNAME);
 
 	/* Free fishery arrays  */

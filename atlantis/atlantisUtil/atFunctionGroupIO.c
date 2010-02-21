@@ -73,7 +73,6 @@
 #include <stdlib.h>
 #include <math.h>
 #include <ctype.h>
-#include <malloc.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atlantisutil.h>

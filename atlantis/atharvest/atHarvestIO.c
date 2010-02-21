@@ -138,7 +138,7 @@ FILE * initAnnCatchFile(MSEBoxModel *bm) {
 		if (FunctGroupArray[sp].isImpacted == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp)
-				fprintf(fid, " %s", bm->spNAME[sp]);
+				fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
 		}
 	}
 
@@ -147,7 +147,7 @@ FILE * initAnnCatchFile(MSEBoxModel *bm) {
 		if (FunctGroupArray[sp].isImpacted == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp)
-				fprintf(fid, " TsAct%s", bm->spNAME[sp]);
+				fprintf(fid, " TsAct%s", FunctGroupArray[sp].groupCode);
 		}
 	}
 
@@ -181,7 +181,7 @@ FILE * initAnnRecCatchFile(MSEBoxModel *bm) {
 		if (FunctGroupArray[sp].isImpacted == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp)
-				fprintf(fid, " %s", bm->spNAME[sp]);
+				fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
 		}
 	}
 
@@ -214,7 +214,7 @@ FILE * initAnnDiscardFile(MSEBoxModel *bm) {
 		if (FunctGroupArray[sp].isImpacted == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp)
-				fprintf(fid, " %s", bm->spNAME[sp]);
+				fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
 		}
 	}
 	fprintf(fid, "\n");
@@ -247,7 +247,7 @@ FILE * initAnnCatchPerFisheryFile(MSEBoxModel *bm) {
 		if (FunctGroupArray[sp].isTAC == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp)
-				fprintf(fid, " %s", bm->spNAME[sp]);
+				fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
 		}
 	}
 
@@ -279,7 +279,7 @@ FILE * initAnnDiscardPerFisheryFile(MSEBoxModel *bm)
 		if (FunctGroupArray[sp].isTAC == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp)
-				fprintf(fid, " %s", bm->spNAME[sp]);
+				fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
 		}
 	}
 
@@ -341,7 +341,7 @@ FILE * initAnnTACFile(MSEBoxModel *bm) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp)
-				fprintf(fid, " %s", bm->spNAME[sp]);
+				fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
 		}
 	}
 

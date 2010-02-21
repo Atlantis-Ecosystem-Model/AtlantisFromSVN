@@ -202,7 +202,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 							if ((bm->newmonth) && (bm->debug == debug_effort) && (nf == bm->which_fleet)) {
 								//if(bm->newweek && (nf == trapBMS_id)){
 								fprintf(llogfp, "Time: %e, %s in Box%d step1: %e (%e on %s)\n", bm->dayt, FisheryArray[nf].fisheryCode, ij, step1_cpue,
-										bm->LastCatch[sp][nf][ij], bm->spNAME[sp]);
+										bm->LastCatch[sp][nf][ij], FunctGroupArray[sp].groupCode);
 							}
 						}
 
@@ -218,7 +218,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 					 **/
 
 					if (do_debug && (bm->which_fleet == nf)) {
-						fprintf(llogfp, "Time: %e, sp: %s %s tempCPUE-%d in %d = %e catch: %e, OldEffort: %e\n", bm->dayt, bm->spNAME[sp], FisheryArray[nf].fisheryCode,
+						fprintf(llogfp, "Time: %e, sp: %s %s tempCPUE-%d in %d = %e catch: %e, OldEffort: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode,
 								ij, k, bm->TempCPUE[ij][nf], step1_cpue, bm->OldEffort[ij][nf]);
 					}
 
@@ -632,7 +632,7 @@ FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 
 					if (in_quota && (CumCatch > TAC)) {
 						bm->TAC_over[sp][fishery_id][0] = 1;
-						//fprintf(llogfp,"time: %e, Cumulative catch of %s (%e) is over TAC (%e) for fishery %s\n", bm->dayt, bm->spNAME[sp], totCumCatch, TAC, FisheryArray[fishery_id].fisheryCode);
+						//fprintf(llogfp,"time: %e, Cumulative catch of %s (%e) is over TAC (%e) for fishery %s\n", bm->dayt, FunctGroupArray[sp].groupCode, totCumCatch, TAC, FisheryArray[fishery_id].fisheryCode);
 						taccount++;
 					}
 				}
@@ -696,7 +696,7 @@ FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 							bm->TAC_over[co_basket_sp][fishery_id][0] = 1;
 						}
 
-						fprintf(llogfp, "time: %e, Cumulative basket catch of %s (%e) is over TAC (%e) for fishery %s\n", bm->dayt, bm->spNAME[sp],
+						fprintf(llogfp, "time: %e, Cumulative basket catch of %s (%e) is over TAC (%e) for fishery %s\n", bm->dayt, FunctGroupArray[sp].groupCode,
 								basketCatch, TAC, FisheryArray[fishery_id].fisheryCode);
 						taccount += nstock;
 					}
@@ -741,7 +741,7 @@ FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 						if ((totCumCatch * regC_scale) > TAC) {
 							bm->TAC_over[sp][fishery_id][nreg] = 1;
 							fprintf(llogfp, "time: %e, Cumulative regional catch of %s (%e) is over TAC (%e) for fishery %s in region %d\n", bm->dayt,
-									bm->spNAME[sp], (totCumCatch * regC_scale), TAC, FisheryArray[fishery_id].fisheryCode, nreg);
+									FunctGroupArray[sp].groupCode, (totCumCatch * regC_scale), TAC, FisheryArray[fishery_id].fisheryCode, nreg);
 						}
 					}
 				}
@@ -802,7 +802,7 @@ FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 							flagTACparticipate = (int) (bm->FISHERYprms[nf][flagTACpartipcate_id]);
 							if (flagTACparticipate) {
 								bm->TAC_over[sp][fishery_id][0] = 1;
-								//fprintf(llogfp,"time: %e, Cumulative catch of %s (%e) is over common pool TAC (%e) for fisheries including %s\n", bm->dayt, bm->spNAME[sp], bm->TotCumCatch[sp][fishery_id], TAC, FisheryArray[fishery_id].fisheryCode);
+								//fprintf(llogfp,"time: %e, Cumulative catch of %s (%e) is over common pool TAC (%e) for fisheries including %s\n", bm->dayt, FunctGroupArray[sp].groupCode, bm->TotCumCatch[sp][fishery_id], TAC, FisheryArray[fishery_id].fisheryCode);
 								taccount++;
 							}
 						}
@@ -864,7 +864,7 @@ FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 									bm->TAC_over[sp][fishery_id][nreg] = 1;
 									totCumCatch = Harvest_Get_TotCumCatch(sp, fishery_id);
 									fprintf(llogfp, "time: %e, Cumulative regional catch of %s (%e) is over TAC (%e) for fishery %s in region %d\n", bm->dayt,
-											bm->spNAME[sp], (totCumCatch * regC_scale), TAC, FisheryArray[fishery_id].fisheryCode, nreg);
+											FunctGroupArray[sp].groupCode, (totCumCatch * regC_scale), TAC, FisheryArray[fishery_id].fisheryCode, nreg);
 								}
 							}
 						}
@@ -1408,7 +1408,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 
 						/*
 						 if(do_debug){
-						 fprintf(llogfp,"Time %e %s in %d - sp %s contrib: %e, ntarget %e\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, ij, bm->spNAME[spcat], bm->targetspbiom[sp][ij] / (bm->totbiom[spcat] + small_num), ntarget);
+						 fprintf(llogfp,"Time %e %s in %d - sp %s contrib: %e, ntarget %e\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, ij, FunctGroupArray[guild].groupCode[spcat], bm->targetspbiom[sp][ij] / (bm->totbiom[spcat] + small_num), ntarget);
 						 }
 						 */
 					}
@@ -2039,7 +2039,7 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 								other_biTAC_reg = (1.0 - regTAC_scale) * bm->BiTACamt[bim][sp][nf][now_id];
 								bm->BiTACamt[bim][sp][nf][now_id] = other_biTAC_reg;
 
-								printf("Time1: %e, %s by %s, bim: %d, BiTACamt: %e\n", bm->dayt, bm->spNAME[sp], FisheryArray[nf].fisheryCode, bim,
+								printf("Time1: %e, %s by %s, bim: %d, BiTACamt: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, bim,
 										bm->BiTACamt[bim][sp][nf][now_id]);
 
 							}
@@ -2202,7 +2202,7 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 										other_biTAC_reg = (1.0 - regTAC_scale) * bm->BiTACamt[bim][sp][nf][now_id];
 										bm->BiTACamt[bim][sp][nf][now_id] = bm->BiTAC_sp[bim][nreg][sp][now_id] + other_biTAC_reg;
 
-										printf("Time2: %e, %s by %s, bim: %d, BiTACamt: %e\n", bm->dayt, bm->spNAME[sp], FisheryArray[nf].fisheryCode, bim,
+										printf("Time2: %e, %s by %s, bim: %d, BiTACamt: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, bim,
 												bm->BiTACamt[bim][sp][nf][now_id]);
 									}
 								}
