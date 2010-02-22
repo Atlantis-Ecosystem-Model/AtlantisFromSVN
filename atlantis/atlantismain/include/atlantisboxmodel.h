@@ -4691,7 +4691,6 @@ void    transfer_sed(SedModel *sm, int src_k, int dst_k, FPTYPE a);
 void    vertgeom(MSEBoxModel *bm, FILE *llogfp);
 
 /* Warning and testing prototypes */
-void	boundary_check(MSEBoxModel *bm, FILE *llogfp);
 void    check_vals(MSEBoxModel *bm, FPTYPE ***val, int nz, char *msg);
 
 
@@ -4749,6 +4748,6 @@ void    freeBMEpiInfo(MSEBoxModel *bm);
 void    freeBMFisheriesInfo(MSEBoxModel *bm);
 void    freeBMphysInfo(MSEBoxModel *bm);
 void    freeBMTracerInfo(MSEBoxModel *bm);
-void    freeEcology(MSEBoxModel *bm);
+
 void    freeEconomic(MSEBoxModel *bm);
 void    modelshutdown(MSEBoxModel *bm);

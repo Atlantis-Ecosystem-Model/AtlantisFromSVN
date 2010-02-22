@@ -870,7 +870,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	ncopts = NC_VERBOSE | NC_FATAL;
 
 	/* Check for cryptic biomass */
-	boundary_check(bm, logfp);
+	Ecology_Boundary_Check(bm, logfp);
 
 	/* Now everything initialised if you skip biology set do_biology and do_physics == 0 */
 	if (bm->flag_skip_biol) {
@@ -1415,7 +1415,7 @@ void modelshutdown(MSEBoxModel *bm)
 	if (do_assess)
 		freeAssess(bm);
 
-	freeEcology(bm);
+	Ecology_Free(bm);
 	if(do_economics)
 		freeEconomic(bm);
 	Manage_Free(bm);

@@ -243,6 +243,9 @@
  21-02-2010 Bec Gorton
  Removed the COVERid and the spName arrays.
 
+ 22-02-2010 Bec Gorton
+ Removed the getInvertIndex function.
+
  ************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -339,26 +342,31 @@
 #include "atbiolUtil.h"
 
 char **cohortParamStrings;
-static void Set_Default_Species_Values(MSEBoxModel *bm, FILE *llogfp);
-void readStockAvaliability(MSEBoxModel *bm, FILE *infile, int species);
-void Allocate_Arrays_Pre_Load(MSEBoxModel *bm);
-void Allocate_Arrays_Post_Load(MSEBoxModel *bm);
-void allocatePoprations(MSEBoxModel *bm);
-void checkInputData(MSEBoxModel *bm, hash *arrayHashTablePtr);
-void SetupInvade(MSEBoxModel *bm);
-void setupPreyAvail(MSEBoxModel *bm, FILE *llogfp);
-int readStockParameters(MSEBoxModel *bm, char *filename);
-void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp);
-void FreeHomeRangeStructures(MSEBoxModel *bm);
+
+
 
 /**
  * Function prototypes for functions that are 'private' to this file.
  */
+
+static void Allocate_Arrays_Pre_Load(MSEBoxModel *bm);
+static void Allocate_Arrays_Post_Load(MSEBoxModel *bm);
+static void Set_Default_Species_Values(MSEBoxModel *bm, FILE *llogfp);
 static void Set_Ecology_Function_Pointers(MSEBoxModel *bm);
 static void Set_Tracer_Index(MSEBoxModel *pbm, FILE *llogfp);
 static void Set_Epiben_Index(MSEBoxModel *pbm, FILE *llogfp);
 static void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp);
-static void getInvertIndex(MSEBoxModel *bm);
+static void Free_Biol_Param_Arrays(MSEBoxModel *bm);
+static void Check_Input_Data(MSEBoxModel *bm);
+static void Init_Population_Ratios(MSEBoxModel *bm);
+static void Initialise_Arrays(MSEBoxModel *bm);
+static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp);
+static void Setup_Invade(MSEBoxModel *bm);
+
+/* Home range functions */
+static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp);
+static void Free_HomeRange_Structures(MSEBoxModel *bm);
+
 /**
  * Initialisation.
  * \brief This routine is to initialise biological global data, and is called by main() in transport module.
@@ -432,6 +440,8 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		fprintf(llogfp, "Error in biological parameter file !! \n");
 		quit("Error in biological parameter file !! \n");
 	}
+	/* Check the data read in was valid */
+	Check_Input_Data(bm);
 
 	if (verbose > 1)
 		printf("Determine maximum biological settings\n");
@@ -485,7 +495,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	Allocate_Arrays_Post_Load(bm);
 
 	/* Set indices of all tracers and variables */
-	InitialiseArrays(bm);
+	Initialise_Arrays(bm);
 
 	/*
 	 *	Build the tracer array
@@ -907,7 +917,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Do the actual initial allocations. If no popratios readin then simply assign numbers
 	 uniformly, otherwise assign	pre-loaded distributions readin above */
-	allocatePoprations(bm);
+	Init_Population_Ratios(bm);
 
 	/* Allocate values from general vertical distributions to the recruit distibutions
 	 for the vertebrates and initiate the number of larvae in the water for those groups
@@ -934,7 +944,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/* Free memory for those parameter arrays no longer needed (as allocated
 	 to species/time/cohort specific entries of larger arrays */
 	printf("Free unneeded memory\n");
-	FreeBiolParamArrays(bm);
+	Free_Biol_Param_Arrays(bm);
 
 	for (b = 0; b < bm->nbox; b++) {
 		/* Determine percent area of reef, soft, flat and canyon type seafloor */
@@ -1000,13 +1010,13 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	Open_Ecology_Output_Files(bm);
 
 	/*** Set up Invading species arrays and index ***/
-	SetupInvade(bm);
+	Setup_Invade(bm);
 
 	/* Set up the prey availability array for use in eat */
-	setupPreyAvail(bm, llogfp);
+	Setup_PreyAvail(bm, llogfp);
 
 	/*** Set up any home ranges ***/
-	SetupHomeRanges(bm, llogfp);
+	Setup_HomeRanges(bm, llogfp);
 
 	return;
 }
@@ -1837,7 +1847,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
  *
  *	Initialise parameter arrays
  */
-void InitialiseArrays(MSEBoxModel *bm) {
+void Initialise_Arrays(MSEBoxModel *bm) {
 	int sp, i, b;
 
 	if (verbose > 0)
@@ -1850,13 +1860,13 @@ void InitialiseArrays(MSEBoxModel *bm) {
 		}
 	}
 
-	for (sp = 0; sp < K_num_sed_type; sp++) {
-		for (i = 0; i < BEDchange_max_num; i++) {
-			BEDchange[sp][i][0] = 0;
-			BEDchange[sp][i][1] = 1.0;
-			BEDchange[sp][i][2] = 1.0;
-		}
-	}
+//	for (sp = 0; sp < K_num_sed_type; sp++) {
+//		for (i = 0; i < BEDchange_max_num; i++) {
+//			BEDchange[sp][i][0] = 0;
+//			BEDchange[sp][i][1] = 1.0;
+//			BEDchange[sp][i][2] = 1.0;
+//		}
+//	}
 	return;
 }
 
@@ -1867,7 +1877,7 @@ void InitialiseArrays(MSEBoxModel *bm) {
  *	setup code)
  *
  */
-void FreeBiolParamArrays(MSEBoxModel *bm) {
+void Free_Biol_Param_Arrays(MSEBoxModel *bm) {
 
 	if (verbose > 1)
 		printf("Freeing pFC\n");
@@ -1877,38 +1887,18 @@ void FreeBiolParamArrays(MSEBoxModel *bm) {
 	free1d(pFCWHSi);
 
 	if (verbose > 1)
-		printf("Freeing pPREY for inverts\n");
+		printf("Freeing KMIGa_INVERTi for inverts\n");
 
 	free1d(KMIGa_INVERTi);
 
 	if (verbose > 1)
-		printf("Freeing Tchange\n");
+		printf("Freeing vertTchange_multi and vertSchange_multi\n");
 
-	//	free1d(Tchange_starti);
-	//	free1d(Tchange_periodi);
-	//	free1d(Tchange_multi);
 	free1d(vertTchange_multi);
-
-	if (verbose > 1)
-		printf("Freeing Schange\n");
-
-	//	free1d(Schange_starti);
-	//	free1d(Schange_periodi);
-	//	free1d(Schange_multi);
 	free1d(vertSchange_multi);
 
 	if (verbose > 1)
-		printf("Freeing REEFchange, FLATchange and SOFTchange\n");
-
-	//	free1d(REEFchange_starti);
-	//	free1d(REEFchange_periodi);
-	//	free1d(REEFchange_multi);
-	//	free1d(FLATchange_starti);
-	//	free1d(FLATchange_periodi);
-	//	free1d(FLATchange_multi);
-	//	free1d(SOFTchange_starti);
-	//	free1d(SOFTchange_periodi);
-	//	free1d(SOFTchange_multi);
+		printf("Freeing regIDi\n");
 
 	//if(bm->K_num_stocks_per_sp > 1)
 	free1d(regIDi);
@@ -1917,10 +1907,10 @@ void FreeBiolParamArrays(MSEBoxModel *bm) {
 }
 
 /**
- *	Checking for cryptic biomass hiding in the boundary boxes
+ *	\brief Checking for cryptic biomass hiding in the boundary boxes
  *
  */
-void boundary_check(MSEBoxModel *bm, FILE *llogfp) {
+void Ecology_Boundary_Check(MSEBoxModel *bm, FILE *llogfp) {
 	int b = 0, k = 0, n = 0;
 	char numstr[] = "Nums";
 
@@ -1946,10 +1936,10 @@ void boundary_check(MSEBoxModel *bm, FILE *llogfp) {
 }
 
 /**
- *	Freeing ecological arrays
+ *	\brief Freeing ecological arrays
  *
  */
-void freeEcology(MSEBoxModel *bm) {
+void Ecology_Free(MSEBoxModel *bm) {
 	/* Close the output files */
 	Close_Ecology_Output_Files(bm);
 
@@ -1959,7 +1949,7 @@ void freeEcology(MSEBoxModel *bm) {
 	freeEpiTracerArray(bm);
 
 	printf("Freeing the home range structures */");
-	FreeHomeRangeStructures(bm);
+	Free_HomeRange_Structures(bm);
 
 	i_free1d(Fluxflag);
 	i_free1d(Tolflag);
@@ -1975,8 +1965,6 @@ void freeEcology(MSEBoxModel *bm) {
 	if (verbose > 0)
 		printf("freeing VERT arrays\n");
 
-	//free1d(Ylocal);
-	//free1d(DYlocal);
 	free2d(VERTabund_check);
 	free2d(VERTembryo);
 	free2d(VERTembryoOld);
@@ -1988,9 +1976,7 @@ void freeEcology(MSEBoxModel *bm) {
 	free3d(AGE_stock_struct_prop);
 	free3d(BEDchange);
 	free1d(BED_scale);
-	//free2d(boxden);
 	d_free5d(boxVERTpopratio);
-	//free4d(currentden);
 
 	if (verbose > 0)
 		printf("freeing distribution arrays\n");
@@ -2001,13 +1987,11 @@ void freeEcology(MSEBoxModel *bm) {
 	free2d(EATINGinfo);
 	free2d(FEEDinfo);
 	free2d(GRAZEinfo);
-	//	/free1d(IndSpawn);
 	free3d(init_stock_struct_prop);
 	i_free2d(initDATES);
 	free3d(initVERTinfo);
 	free2d(KDENR);
 	free3d(KMIG);
-	//free2d(leftden);
 	free4d(MigIOBox);
 	free4d(MigrateIO);
 	i_free3d(MigrateAway);
@@ -2041,7 +2025,6 @@ void freeEcology(MSEBoxModel *bm) {
 		d_free2d(Schange);
 	i_free1d(shiftVERTON);
 	free1d(sizeMinMax);
-	//free1d(sp_amt);
 	i_free1d(Spawn_Now);
 	free2d(spSTOCKprop);
 	i_free1d(StartDay);
@@ -2051,12 +2034,9 @@ void freeEcology(MSEBoxModel *bm) {
 	free2d(sumSTOCK);
 	free2d(Tchange);
 	free2d(tempdistrib);
-	//free1d(totboxden);
 	free2d(totden);
 
-	//free2d(totprop_mig);
 	free2d(totrecruit);
-	//	free1d(totroc);
 	free1d(tot_SSB);
 	free2d(tot_yoy);
 	free3d(Vchange);
@@ -2078,7 +2058,7 @@ void freeEcology(MSEBoxModel *bm) {
  *	Check the migration data is valid.
  *
  */
-void checkMigraionData(MSEBoxModel *bm, int speciesIndex, int param, int adultIndex) {
+void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int param, int adultIndex) {
 	int sp;
 	int counter;
 	char str[200];
@@ -2095,7 +2075,7 @@ void checkMigraionData(MSEBoxModel *bm, int speciesIndex, int param, int adultIn
 		if (MigrateIO[speciesIndex][adultIndex][sp][param] > MigrateIO[speciesIndex][adultIndex][sp][param]) {
 			sprintf(
 					str,
-					"atBiology checkMigraionData(): you have %s eaving one year and returning the next. Note those beginning outside model domain not accounted for yet - need to add code for this.\n",
+					"atBiology checkMigraionData(): you have %s leaving one year and returning the next. Note those beginning outside model domain not accounted for yet - need to add code for this.\n",
 					FunctGroupArray[speciesIndex].groupCode);
 			warn(str);
 		}
@@ -2107,13 +2087,13 @@ void checkMigraionData(MSEBoxModel *bm, int speciesIndex, int param, int adultIn
  *
  *
  */
-void checkInputData(MSEBoxModel *bm, hash *arrayHashTablePtr) {
+void Check_Input_Data(MSEBoxModel *bm){
 	int sp, cohort;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isMobile == TRUE)
 			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++)
-				checkMigraionData(bm, sp, Time_id, cohort);
+				Check_Migration_Data(bm, sp, Time_id, cohort);
 	}
 }
 
@@ -2292,7 +2272,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
  * \brief Allocate the population ratios.
  *
  */
-void allocatePoprations(MSEBoxModel *bm) {
+void Init_Population_Ratios(MSEBoxModel *bm) {
 	int i, k, ij, b;
 	int sp, update_popratio;
 	FPTYPE totsum;
@@ -2388,10 +2368,10 @@ void allocatePoprations(MSEBoxModel *bm) {
 }
 
 /**
- *	This function is called to allocate and setup invading species related arrays.
+ *	\brief This function is called to allocate and setup invading species related arrays.
  *
  */
-void SetupInvade(MSEBoxModel *bm) {
+static void Setup_Invade(MSEBoxModel *bm) {
 	int b = 0, chkbox = 0, nb = 0, ndist = 0, k = 0, sp_move = 0;
 	double xdiff = 0.0, ydiff = 0.0, avgdist = 0.0, basedt = 0.0, dt = 0.0, dist_step1 = 0.0, maxdist = 0.0, nsteps = 0.0;
 
@@ -2495,10 +2475,10 @@ void SetupInvade(MSEBoxModel *bm) {
 }
 
 /**
- *	This function is called to free up the home range memory.
+ *	\brief This function is called to free up the home range memory.
  *
  */
-void FreeHomeRangeStructures(MSEBoxModel *bm) {
+static void Free_HomeRange_Structures(MSEBoxModel *bm) {
 	int sp, b;
 
 	/* Free home range related counters */
@@ -2518,10 +2498,10 @@ void FreeHomeRangeStructures(MSEBoxModel *bm) {
 }
 
 /**
- *	This function is called to allocate and setup invading species related arrays.
+ *	\brief This function is called to allocate and setup invading species related arrays.
  *
  */
-void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp) {
+static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 	int b = 0, sp = 0, sp_ddepend_move, n = 0, den = 0, k = 0, bb = 0, chkbox = 0, idnum = 0, ij = 0, nij = 0, rij = 0, last_checked = 0, new_checked = 0,
 			more_to_do = 0, sides_covered = 0, start_box = 0, surrounded = 0;
 	double totarea = 0.0, dist = 0.0;
@@ -2532,7 +2512,7 @@ void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 	bm->K_num_homerange = 0;
 	for (b = 0; b < bm->nbox; b++) {
 		if ((bm->boxes[b].HomeRangeInfo = (HomeRange *) malloc(bm->K_num_tot_sp * sizeof(HomeRange))) == NULL)
-			quit("SetupHomeRanges: Can't allocate memory for HomeRangeInfo in box %d\n", b);
+			quit("Setup_HomeRanges: Can't allocate memory for HomeRangeInfo in box %d\n", b);
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			bm->boxes[b].HomeRangeInfo[sp].n = 0;
 			bm->boxes[b].HomeRangeInfo[sp].ids = (int *) i_alloc1d(bm->nbox); // As should never be more home ranges than there are boxes
@@ -2780,7 +2760,7 @@ void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp) {
  *
  * It will also set the isDetritusEater flag to true if the group eats detrius.
  */
-void setupPreyAvail(MSEBoxModel *bm, FILE *llogfp) {
+static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 	int sppred_id, predatorGuildID, preyGuildID, habitat, cohort;
 	FPTYPE prey_avail;
 

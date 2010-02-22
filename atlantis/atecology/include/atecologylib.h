@@ -13,6 +13,7 @@
 
 /* Setup functions */
 void Ecology_Init(MSEBoxModel *bm, FILE *llogfp);
+void Ecology_Free(MSEBoxModel *bm);
 void Ecology_Allocate_Diag_Arrays(MSEBoxModel *bm);
 void Ecology_Add_FStat_Tracer(MSEBoxModel *bm, int index, char *name, char *longName, char *units, int sumType, int dtype, int *tracerIndex, int flux, int tol,
 		int bio);
@@ -45,4 +46,9 @@ int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk);
 void Ecology_Set_Index_Name_ID(MSEBoxModel *bm);
 
 void    Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp);
+
+
+/* Warning and testing prototypes */
+void	Ecology_Boundary_Check(MSEBoxModel *bm, FILE *llogfp);
+
 #endif /*ATECOLOGYLIB_H_*/

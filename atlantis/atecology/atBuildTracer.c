@@ -37,7 +37,6 @@
 #include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
-//#include "attime.h"
 #include "atecology.h"
 
 extern Namelist *trnamelist;

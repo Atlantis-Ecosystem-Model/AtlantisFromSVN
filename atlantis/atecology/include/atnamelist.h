@@ -75,7 +75,8 @@ Namelist  *epinamelist;
 Tracer indices
 */
 
-int 	NO3_i,
+int
+	NO3_i,
 	NH3_i,
 	MicroNut_i,
 	DON_i,
@@ -93,7 +94,6 @@ int 	NO3_i,
 	Stress_i,
 	Water_i,
 	Salinity_i,
-
 	Light_Adaptn_PL_i,
 	Light_Adaptn_PS_i,
 	Light_Adaptn_MB_i,

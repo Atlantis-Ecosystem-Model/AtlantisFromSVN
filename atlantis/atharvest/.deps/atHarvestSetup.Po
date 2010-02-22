@@ -1,67 +1,61 @@
 atHarvestSetup.o: atHarvestSetup.c /usr/include/stdio.h \
- /usr/include/features.h /usr/include/bits/predefs.h \
- /usr/include/sys/cdefs.h /usr/include/bits/wordsize.h \
- /usr/include/gnu/stubs.h /usr/include/gnu/stubs-32.h \
- /usr/lib/gcc/i486-linux-gnu/4.4.1/include/stddef.h \
- /usr/include/bits/types.h /usr/include/bits/typesizes.h \
- /usr/include/libio.h /usr/include/_G_config.h /usr/include/wchar.h \
- /usr/lib/gcc/i486-linux-gnu/4.4.1/include/stdarg.h \
- /usr/include/bits/stdio_lim.h /usr/include/bits/sys_errlist.h \
- /usr/include/string.h /usr/include/xlocale.h /usr/include/stdlib.h \
- /usr/include/sys/types.h /usr/include/time.h /usr/include/endian.h \
- /usr/include/bits/endian.h /usr/include/bits/byteswap.h \
- /usr/include/sys/select.h /usr/include/bits/select.h \
- /usr/include/bits/sigset.h /usr/include/bits/time.h \
- /usr/include/sys/sysmacros.h /usr/include/bits/pthreadtypes.h \
- /usr/include/alloca.h /usr/include/assert.h /usr/include/math.h \
- /usr/include/bits/huge_val.h /usr/include/bits/huge_valf.h \
- /usr/include/bits/huge_vall.h /usr/include/bits/inf.h \
- /usr/include/bits/nan.h /usr/include/bits/mathdef.h \
- /usr/include/bits/mathcalls.h ../atharvest/include/atHarvest.h \
- ../sjwlib/include/sjwlib.h ../atlantisUtil/include/atlantisMem.h \
- ../sjwlib/include/sjwalloc.h ../sjwlib/include/txt_param.h \
- ../sjwlib/include/polyline.h ../sjwlib/include/colourtable.h \
- ../sjwlib/include/mapproj.h ../sjwlib/include/datafile.h \
- ../sjwlib/include/pointsourcesink.h ../sjwlib/include/timeseries.h \
- ../sjwlib/include/ptrack.h ../sjwlib/include/xytoij.h \
- ../sjwlib/include/gridlib.h ../atlantismain/include/atlantisboxmodel.h \
- ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
- ../atphysics/include/atPhysicsModule.h \
- ../atecology/include/atecologyModule.h \
- ../ateconomic/include/atEconomicModule.h \
- ../atCLAMLink/include/atCLAMModule.h \
- ../atlantisUtil/include/atlantisutil.h \
- ../atlantisUtil/include/atFisheryStructure.h \
- ../atharvest/include/atHarvestLib.h ../atecology/include/atecologylib.h \
- ../atecology/include/atNutrient.h \
- ../ConvertAtlantis/include/convertXML.h \
- /usr/include/libxml2/libxml/xmlmemory.h \
- /usr/include/libxml2/libxml/xmlversion.h \
- /usr/include/libxml2/libxml/xmlexports.h \
- /usr/include/libxml2/libxml/threads.h \
- /usr/include/libxml2/libxml/globals.h \
- /usr/include/libxml2/libxml/parser.h /usr/include/libxml2/libxml/tree.h \
- /usr/include/libxml2/libxml/xmlstring.h \
- /usr/include/libxml2/libxml/xmlregexp.h \
- /usr/include/libxml2/libxml/dict.h /usr/include/libxml2/libxml/hash.h \
- /usr/include/libxml2/libxml/valid.h \
- /usr/include/libxml2/libxml/xmlerror.h \
- /usr/include/libxml2/libxml/list.h \
- /usr/include/libxml2/libxml/xmlautomata.h \
- /usr/include/libxml2/libxml/entities.h \
- /usr/include/libxml2/libxml/encoding.h /usr/include/iconv.h \
- /usr/include/libxml2/libxml/xmlIO.h /usr/include/libxml2/libxml/SAX.h \
- /usr/include/libxml2/libxml/xlink.h /usr/include/libxml2/libxml/SAX2.h \
- /usr/include/libxml2/libxml/xpath.h /usr/include/regex.h \
- /usr/include/gnu/option-groups.h ../atlantisUtil/include/hash.h \
- ../atlantisUtil/include/regExUtil.h ../atlantisUtil/include/atXMLUtil.h \
- ../atharvest/include/atHarvestIO.h
+  /usr/include/features.h /usr/include/sys/cdefs.h \
+  /usr/include/bits/wordsize.h /usr/include/gnu/stubs.h \
+  /usr/include/gnu/stubs-32.h \
+  /usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stddef.h \
+  /usr/include/bits/types.h /usr/include/bits/typesizes.h \
+  /usr/include/libio.h /usr/include/_G_config.h /usr/include/wchar.h \
+  /usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stdarg.h \
+  /usr/include/bits/stdio_lim.h /usr/include/bits/sys_errlist.h \
+  /usr/include/string.h /usr/include/stdlib.h /usr/include/sys/types.h \
+  /usr/include/time.h /usr/include/endian.h /usr/include/bits/endian.h \
+  /usr/include/sys/select.h /usr/include/bits/select.h \
+  /usr/include/bits/sigset.h /usr/include/bits/time.h \
+  /usr/include/sys/sysmacros.h /usr/include/bits/pthreadtypes.h \
+  /usr/include/alloca.h /usr/include/assert.h /usr/include/math.h \
+  /usr/include/bits/huge_val.h /usr/include/bits/mathdef.h \
+  /usr/include/bits/mathcalls.h ../atharvest/include/atHarvest.h \
+  ../sjwlib/include/sjwlib.h ../atlantisUtil/include/atlantisMem.h \
+  ../sjwlib/include/sjwalloc.h ../sjwlib/include/txt_param.h \
+  ../sjwlib/include/polyline.h ../sjwlib/include/colourtable.h \
+  ../sjwlib/include/mapproj.h ../sjwlib/include/datafile.h \
+  ../sjwlib/include/pointsourcesink.h ../sjwlib/include/timeseries.h \
+  ../sjwlib/include/ptrack.h ../sjwlib/include/xytoij.h \
+  ../sjwlib/include/gridlib.h ../atlantismain/include/atlantisboxmodel.h \
+  ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
+  ../atphysics/include/atPhysicsModule.h \
+  ../atecology/include/atecologyModule.h \
+  ../ateconomic/include/atEconomicModule.h \
+  ../atCLAMLink/include/atCLAMModule.h \
+  ../atlantisUtil/include/atlantisutil.h \
+  ../atlantisUtil/include/atFisheryStructure.h \
+  ../atharvest/include/atHarvestLib.h ../atecology/include/atecologylib.h \
+  ../atecology/include/atNutrient.h \
+  ../ConvertAtlantis/include/convertXML.h \
+  /usr/include/libxml2/libxml/xmlmemory.h \
+  /usr/include/libxml2/libxml/xmlversion.h \
+  /usr/include/libxml2/libxml/xmlexports.h \
+  /usr/include/libxml2/libxml/threads.h \
+  /usr/include/libxml2/libxml/globals.h \
+  /usr/include/libxml2/libxml/parser.h /usr/include/libxml2/libxml/tree.h \
+  /usr/include/libxml2/libxml/xmlstring.h \
+  /usr/include/libxml2/libxml/xmlregexp.h \
+  /usr/include/libxml2/libxml/dict.h /usr/include/libxml2/libxml/hash.h \
+  /usr/include/libxml2/libxml/valid.h \
+  /usr/include/libxml2/libxml/xmlerror.h \
+  /usr/include/libxml2/libxml/list.h \
+  /usr/include/libxml2/libxml/xmlautomata.h \
+  /usr/include/libxml2/libxml/entities.h \
+  /usr/include/libxml2/libxml/encoding.h /usr/include/iconv.h \
+  /usr/include/libxml2/libxml/xmlIO.h /usr/include/libxml2/libxml/SAX.h \
+  /usr/include/libxml2/libxml/xlink.h /usr/include/libxml2/libxml/SAX2.h \
+  /usr/include/libxml2/libxml/xpath.h /usr/include/regex.h \
+  ../atlantisUtil/include/hash.h ../atlantisUtil/include/regExUtil.h \
+  ../atlantisUtil/include/atXMLUtil.h ../atharvest/include/atHarvestIO.h
 
 /usr/include/stdio.h:
 
 /usr/include/features.h:
-
-/usr/include/bits/predefs.h:
 
 /usr/include/sys/cdefs.h:
 
@@ -71,7 +65,7 @@ atHarvestSetup.o: atHarvestSetup.c /usr/include/stdio.h \
 
 /usr/include/gnu/stubs-32.h:
 
-/usr/lib/gcc/i486-linux-gnu/4.4.1/include/stddef.h:
+/usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stddef.h:
 
 /usr/include/bits/types.h:
 
@@ -83,15 +77,13 @@ atHarvestSetup.o: atHarvestSetup.c /usr/include/stdio.h \
 
 /usr/include/wchar.h:
 
-/usr/lib/gcc/i486-linux-gnu/4.4.1/include/stdarg.h:
+/usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stdarg.h:
 
 /usr/include/bits/stdio_lim.h:
 
 /usr/include/bits/sys_errlist.h:
 
 /usr/include/string.h:
-
-/usr/include/xlocale.h:
 
 /usr/include/stdlib.h:
 
@@ -102,8 +94,6 @@ atHarvestSetup.o: atHarvestSetup.c /usr/include/stdio.h \
 /usr/include/endian.h:
 
 /usr/include/bits/endian.h:
-
-/usr/include/bits/byteswap.h:
 
 /usr/include/sys/select.h:
 
@@ -124,14 +114,6 @@ atHarvestSetup.o: atHarvestSetup.c /usr/include/stdio.h \
 /usr/include/math.h:
 
 /usr/include/bits/huge_val.h:
-
-/usr/include/bits/huge_valf.h:
-
-/usr/include/bits/huge_vall.h:
-
-/usr/include/bits/inf.h:
-
-/usr/include/bits/nan.h:
 
 /usr/include/bits/mathdef.h:
 
@@ -238,8 +220,6 @@ atHarvestSetup.o: atHarvestSetup.c /usr/include/stdio.h \
 /usr/include/libxml2/libxml/xpath.h:
 
 /usr/include/regex.h:
-
-/usr/include/gnu/option-groups.h:
 
 ../atlantisUtil/include/hash.h:
 
