@@ -42,7 +42,6 @@
 #include <math.h>
 #include <sjwlib.h>
 #include <atecology.h>
-#include "atbiolUtil.h"
 
 /**
 \file

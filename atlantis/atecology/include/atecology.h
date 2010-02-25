@@ -63,6 +63,9 @@
  *				03-02-2010 Bec Gorton
  *				Changes to a number of function prototypes to reflect the passing around of local copies
  *				of tracer and flux values rather than using a global value stored in atEcologyModule.
+ *
+ *				26-02-2010 Bec Gorton
+ *				Moved the function prototypes from the atbiolUtil.h file into here and deleted the atbiolUtil.h file
  */
 
 #include <sjwlib.h>
@@ -72,7 +75,6 @@
 #include <atecologyModule.h>
 #include <atlantisutil.h>
 #include <atecologylib.h>
-#include <atbiolUtil.h>
 /**********************************************************************************
  Variables defined in main routine area
  */
@@ -186,6 +188,7 @@ extern FPTYPE ****spPreyAvail; /** Information about prey availbility for predat
  */
 
 /* For setup */
+void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 int readModelBioParameter(MSEBoxModel *bm, char *filename);
 int readStockParameters(MSEBoxModel *bm, char *filename);
 
@@ -207,6 +210,7 @@ void Calculate_Catch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYP
 FPTYPE Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohot);
 
 /* Vertebrate prototypes */
+void Set_VERTinfo(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *llogfp);
 void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, int nz, FPTYPE *localWCTracers, FILE *llogfp);
 void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, FPTYPE **cover_info, FPTYPE cdepth, FILE *llogfp);
 FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int level_id, FPTYPE PB_DL, FPTYPE PB_DR, FPTYPE BB_DL, FPTYPE BB_DR,
@@ -218,7 +222,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTYPE 
 		FPTYPE *ReleaseNH, FPTYPE *ProdnDL, FPTYPE *ProdnDR);
 
 /* Invertebrate proptypes */
-
+void Init_Invert_Properties(MSEBoxModel *bm);
 void Invertebrate_Reproduction(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *llogfp);
 void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYPE SP, FPTYPE E_SP, FPTYPE EDL_SP, FPTYPE EDR_SP, FPTYPE bact_DL,
 		FPTYPE bact_DR, FPTYPE sedbact_DL, FPTYPE sedbact_DR, FPTYPE PB_scale, FPTYPE BB_scale, FPTYPE mL_other, FPTYPE FDL_SP, FPTYPE DL, FPTYPE DR,
@@ -271,7 +275,31 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 
 void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE SC, FPTYPE *availfish, FPTYPE ***SP);
 
-
 void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPTYPE sp, FPTYPE C_sp, FPTYPE mum_sp, FPTYPE KL_sp, FPTYPE KU_sp, FPTYPE vl_sp,
 		FPTYPE ht_sp, FPTYPE E1_sp, FPTYPE E2_sp, FPTYPE EDL_sp, FPTYPE EDR_sp, int sp_feed_while_spawn, int sp_spawn_now, FPTYPE chrt_mat,
 		FPTYPE **spPREYinfo, FPTYPE **spGRAZEinfo);
+
+
+/* Functions associated with building and freeing the tracer arrays */
+void Tracer_Array_Free(MSEBoxModel *bm);
+void Epi_Tracer_Array_Free(MSEBoxModel *bm);
+void Build_TrName_NameList(MSEBoxModel *bm);
+void Build_Diagnostic_NameList(MSEBoxModel *bm);
+void Build_EPI_NameList(MSEBoxModel *bm);
+
+
+/* The biological process and change of equation function declarations */
+int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, FPTYPE *localWCTracer, FPTYPE *localSEDTracers, FPTYPE *localEPITracers);
+int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, FPTYPE *localWCTracer, FPTYPE *localSEDTracers, FPTYPE *localEPITracers);
+int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, FPTYPE *localWCTracer, FPTYPE *localSEDTracers, FPTYPE *localEPITracers);
+
+int PelagicBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, FPTYPE *localWCTracer, FPTYPE *localSEDTracers, FPTYPE *localEPITracers);
+
+int SedBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, FPTYPE *localWCTracer, FPTYPE *localSEDTracers, FPTYPE *localEPITracers);
+int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, FPTYPE *localWCTracer, FPTYPE *localSEDTracers, FPTYPE *localEPITracers);
+int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, FPTYPE *localWCTracer, FPTYPE *localSEDTracers, FPTYPE *localEPITracers);
+
+int LabileDetritusProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, FPTYPE *localWCTracer, FPTYPE *localSEDTracers, FPTYPE *localEPITracers);
+int RefractoryDetritusProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, FPTYPE *localWCTracer, FPTYPE *localSEDTracers, FPTYPE *localEPITracers);
+int CarrionProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, FPTYPE *localWCTracer, FPTYPE *localSEDTracers, FPTYPE *localEPITracers);
+

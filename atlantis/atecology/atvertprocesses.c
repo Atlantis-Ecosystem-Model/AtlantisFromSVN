@@ -244,8 +244,6 @@ Changed Do_Vertebrate_Living to return the total numbers instead of storing in t
 #include <math.h>
 #include <sjwlib.h>
 #include "atecology.h"
-#include "atbiolUtil.h"
-
 
 static void  Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, FILE *llogfp);
 static void  Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, FILE *llogfp);
