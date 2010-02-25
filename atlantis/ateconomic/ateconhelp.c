@@ -17,7 +17,6 @@
 #include <math.h>
 #include <sjwlib.h>
 
-#include <atlog.h>
 #include "ateconomic.h"
 
 #define SWAP(a,b) temp=(a);(a)=(b);(b)=temp;

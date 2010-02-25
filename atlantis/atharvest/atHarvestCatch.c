@@ -23,7 +23,6 @@
 #include <assert.h>
 #include <math.h>
 #include <atHarvest.h>
-#include <atlog.h>
 
 /* Static private function protypes */
 static int 		Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int depend_dis, FPTYPE li, FPTYPE vert_scale, FPTYPE Biom,

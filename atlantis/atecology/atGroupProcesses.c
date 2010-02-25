@@ -41,7 +41,6 @@
 #include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "atlog.h"
 #include <atecology.h>
 #include "atbiolUtil.h"
 

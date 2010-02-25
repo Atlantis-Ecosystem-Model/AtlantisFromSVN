@@ -78,7 +78,6 @@
 #include <assert.h>
 #include <math.h>
 #include <atHarvest.h>
-#include <atlog.h>
 #include <atHarvestPrivate.h>
 
 

@@ -243,7 +243,6 @@ Changed Do_Vertebrate_Living to return the total numbers instead of storing in t
 #include <assert.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "atlog.h"
 #include "atecology.h"
 #include "atbiolUtil.h"
 

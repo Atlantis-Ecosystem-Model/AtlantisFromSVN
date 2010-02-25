@@ -127,6 +127,13 @@
 	25-02-2010 Bec Gorton
 	Moved the model setup code back into the atlantis main module. We no longer need to use the test interface that
 	meant they had to separate.
+
+	26-02-2010 Bec Gorton
+	Moved the functions that were defined in the atlog.h header file:
+		logx_result
+		lognorm_distrib
+		Mich_Ment
+	out of the eoclogy lib into the util library and deleted the atlog.h file from the repository.
  *********************************************************************/
 
 

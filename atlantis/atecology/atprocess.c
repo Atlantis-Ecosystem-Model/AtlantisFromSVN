@@ -123,8 +123,6 @@ ingroup atEcology
 #include <math.h>
 #include "atecology.h"
 #include <atHarvestLib.h>
-#include "atlog.h"
-
 
 
 /* Invertebrate and general routines ***********************************************/

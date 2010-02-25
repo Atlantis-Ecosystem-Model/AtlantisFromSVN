@@ -49,7 +49,6 @@ not 2 as a special case.
 #include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "atlog.h"
 #include "atecology.h"
 
 
