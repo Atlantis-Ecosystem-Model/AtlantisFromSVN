@@ -94,11 +94,6 @@ typedef struct
 
 } atEcologyStructure;
 
-//void saveEcologyModule(EcologyModule *em, FILE *outputFile);
-void output1DArrayDouble(FILE *outputFile, FPTYPE *array, char *name);
-void output2DArrayDouble(FILE *outputFile, FPTYPE **array, char *name);
-void output3DArrayDouble(FILE *outputFile, FPTYPE ***array, char *name);
-
 
 #endif /*ATECOLOGYMODULE_H_*/
 

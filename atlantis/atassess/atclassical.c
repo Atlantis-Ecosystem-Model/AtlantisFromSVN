@@ -1149,8 +1149,8 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 				weight = sp_SN + sp_RN;
 
 				if(na > nagemat - 1){
-					spawn_biom1 += num_nyr[na][est1_id] * bm->FSPB[sp][nc] * Spawn(sp, KSPA_sp, FSP_sp, sp_SN, sp_RN, bm->FSPB[sp][nc], ofp);
-					spawn_biom2 += num_nyr[na][est2_id] * bm->FSPB[sp][nc] * Spawn(sp, KSPA_sp, FSP_sp, sp_SN, sp_RN, bm->FSPB[sp][nc], ofp);
+					spawn_biom1 += num_nyr[na][est1_id] * bm->FSPB[sp][nc] * Ecology_Spawn(sp, KSPA_sp, FSP_sp, sp_SN, sp_RN, bm->FSPB[sp][nc], ofp);
+					spawn_biom2 += num_nyr[na][est2_id] * bm->FSPB[sp][nc] * Ecology_Spawn(sp, KSPA_sp, FSP_sp, sp_SN, sp_RN, bm->FSPB[sp][nc], ofp);
 				}
 				tbiom1 += num_nyr[na][est1_id] * weight;
 				tbiom2 += num_nyr[na][est2_id] * weight;
@@ -1653,8 +1653,8 @@ void Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp)
 					weight = sp_SN + sp_RN;
 
 					if(na > nagemat - 1){
-						spawn_biom1 += num_nyr[na][est1_id] * bm->FSPB[sp][nc] * Spawn(sp, KSPA_sp, FSP_sp, sp_SN, sp_RN, bm->FSPB[sp][nc], ofp);
-						spawn_biom2 += num_nyr[na][est2_id] * bm->FSPB[sp][nc] * Spawn(sp, KSPA_sp, FSP_sp, sp_SN, sp_RN, bm->FSPB[sp][nc], ofp);
+						spawn_biom1 += num_nyr[na][est1_id] * bm->FSPB[sp][nc] * Ecology_Spawn(sp, KSPA_sp, FSP_sp, sp_SN, sp_RN, bm->FSPB[sp][nc], ofp);
+						spawn_biom2 += num_nyr[na][est2_id] * bm->FSPB[sp][nc] * Ecology_Spawn(sp, KSPA_sp, FSP_sp, sp_SN, sp_RN, bm->FSPB[sp][nc], ofp);
 					}
 					tbiom1 += num_nyr[na][est1_id] * weight;
 					tbiom2 += num_nyr[na][est2_id] * weight;

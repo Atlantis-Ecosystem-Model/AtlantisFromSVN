@@ -515,3 +515,64 @@ int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk)
 }
 
 
+/******** HELPER ROUTINES ************************************************************
+
+These general routines are used by all the modules, mainly to do with feeding
+or are other helper routines.
+**/
+
+/**
+ *	\brief Michaelis-Menten Kinetics
+ *
+ */
+FPTYPE Mich_Ment(FPTYPE x, FPTYPE m)
+{
+	FPTYPE result_MM = 0;
+
+	if( x > 0.0 )
+		if( m > 0.0 )
+			result_MM = x / ( m + x );
+		else
+			result_MM = 1.0;
+	else
+		result_MM = 0.0;
+
+	return( result_MM );
+}
+
+
+/**
+ *	\brief random number from lognormal distribution
+ *
+ */
+FPTYPE logx_result(FPTYPE mu, FPTYPE sigma)
+{
+	FPTYPE x_b = 0, result = 0, step_a = 0, step_b = 0, step_c = 0;
+
+	x_b = drandom(0.0, 1.0);
+	step_a = 1.0/(x_b*sigma*sqrt(2.0*3.141592654));
+	step_b = (log(x_b) - mu) * (log(x_b) - mu);
+	step_c = 2.0 * sigma * sigma;
+	result = step_a * exp( - step_b / step_c );
+
+	return( result );
+
+}
+
+/**
+ *	\brief lognormal distribution
+ *
+ */
+FPTYPE lognorm_distrib(FPTYPE mu, FPTYPE sigma, FPTYPE x_b)
+{
+	FPTYPE result = 0, step_a = 0, step_b = 0, step_c = 0;
+
+	step_a = 1.0/(sigma*sqrt(2.0*3.141592654));
+	step_b = (log(x_b) - mu) * (log(x_b) - mu);
+	step_c = 2.0 * sigma * sigma;
+	result = step_a * exp( - step_b / step_c );
+
+	return( result );
+
+}
+

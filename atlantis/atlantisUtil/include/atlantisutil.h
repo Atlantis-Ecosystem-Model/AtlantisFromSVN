@@ -162,6 +162,12 @@ void closeAtlantisOutputFile(FILE *fp);
 FPTYPE Get_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray);
 int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk);
 
+/* General useage subroutine prototypes */
+FPTYPE lognorm_distrib(FPTYPE mu, FPTYPE sigma, FPTYPE x_b);
+FPTYPE logx_result(FPTYPE mu, FPTYPE sigma);
+FPTYPE Mich_Ment(FPTYPE x, FPTYPE m);
+
+
 /**************************************************************************
 Functional group ********************************************************/
 

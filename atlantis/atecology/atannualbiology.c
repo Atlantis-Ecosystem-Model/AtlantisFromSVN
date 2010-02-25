@@ -319,6 +319,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	int i = 0, j = 0, k = 0, b = 0, layerk = 0, Time_Spawn_sp = 0, Recruit_Period_sp = 0,
 		Recruit_Time_sp = 0, den = 0, VarTime1 = 0, VarTime2 = 0, stock_id = 0,
 		diffdeep = 0, cohort = 0, flagdem = 0, recruit_sp = 0, age_mat = 0, diff = 0, relk = 0;
+	FPTYPE *adults_spawning = (FPTYPE *) alloc1d(bm->K_num_stocks_per_sp);
 
 	Time_Spawn_sp = (int)(FunctGroupArray[sp].cohortSpeciesParams[0][Time_Spawn_id]);
 	Recruit_Period_sp = (int)(FunctGroupArray[sp].speciesParams[Recruit_Period_id]);
@@ -599,6 +600,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 		}
 	}
 
+	free1d(adults_spawning);
 	/* Final check on consistency */
 	if(Wrap[sp] != WrapOld[sp])
 		quit("Time: %e, %s had wrap mismatch even after reallocation\n", bm->dayt, FunctGroupArray[sp].groupCode);

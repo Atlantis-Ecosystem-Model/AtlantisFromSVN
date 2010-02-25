@@ -27,7 +27,7 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *bx, FPTYPE dt, FILE *llogfp);
 void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp);
 void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp);
 
-void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp);
+void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp);
 void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp);
 
 /* Migration prototypes */
@@ -39,7 +39,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp);
 void Ecology_Test_Fish_Total(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcall, FILE *llogfp);
 void Ecology_Starve_Notice(MSEBoxModel *bm, FILE *llogfp);
 
-FPTYPE Spawn(int species, FPTYPE KSPA_SP, FPTYPE FSP_SP, FPTYPE SN, FPTYPE RN, FPTYPE FSPB_SP, FILE *llogfp);
+FPTYPE Ecology_Spawn(int species, FPTYPE KSPA_SP, FPTYPE FSP_SP, FPTYPE SN, FPTYPE RN, FPTYPE FSPB_SP, FILE *llogfp);
 
 
 

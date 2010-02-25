@@ -679,7 +679,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 			E2_sp, E3_sp, E4_sp, feed_while_spawn, spawn_now,
 			mat_pcnt, PREYinfo, GRAZEinfo);
 
-	    Partition_grazed_fish(bm, guild, cohort, FunctGroupArray[guild].processProps[cohort].sn, avail_fishfood, GRAZEinfo[availfish_id][wc_id], VERTinfo, llogfp);
+	    Partition_Grazed_Fish(bm, guild, cohort, FunctGroupArray[guild].processProps[cohort].sn, avail_fishfood, GRAZEinfo[availfish_id][wc_id], VERTinfo, llogfp);
 
 
 		//fprintf(llogfp, "After eat - FunctGroupArray[%d].processProps[%d].GrazeLive = %.20e\n", guild, cohort, FunctGroupArray[guild].processProps[cohort].GrazeLive);
@@ -1217,7 +1217,7 @@ int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int 
 
 		if(FunctGroupArray[guild].diagTol == 2 && it_count == 1){
 			grazeFISH = GRAZEinfo[availfish_id][processType];
-			Partition_grazed_fish(bm, guild, 0, FunctGroupArray[guild].processProps[cohort].sn, avail_fishfood, grazeFISH, VERTinfo, llogfp);
+			Partition_Grazed_Fish(bm, guild, 0, FunctGroupArray[guild].processProps[cohort].sn, avail_fishfood, grazeFISH, VERTinfo, llogfp);
 		}
 
 		/* Update the prey eaten arrays so the prey biomass values can be adjusted accordingly */

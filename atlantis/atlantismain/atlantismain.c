@@ -391,7 +391,7 @@ int main(int argc, char *argv[]) {
 
 			/* Do any maturity updating */
 			Ecology_Update_Invert_Cohorts(&bm, logfp);
-			Update_Aged_Cohorts(&bm, logfp);
+			Ecology_Update_Vertebrate_Cohorts(&bm, logfp);
 
 			/* Calculate total vertebrates for the area and perform migrations */
 			if (bm.fishmove)
@@ -1643,8 +1643,6 @@ FILE *checkLogFileSize(FILE *llogfp, MSEBoxModel *bm) {
 
 	struct stat buffer;
 	FILE *fp;
-
-	fprintf(llogfp, "bm->logFileName = %s\n", bm->logFileName);
 
 	/* Might need to close the file and then open it after we have checked its size */
 	/* Check the size of the diff file. */

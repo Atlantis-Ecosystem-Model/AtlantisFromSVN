@@ -72,6 +72,9 @@
  *
  */
 
+#define TRUE		1
+#define FALSE		0
+
 #ifndef _WIN32
 	#define	UINT		unsigned int
 	#define BOOL  UINT
@@ -80,10 +83,6 @@
 /**************************************************************************************
 Local Modelling variables
 */
-//typedef struct
-//{
-//    char  name[50];
-//}  Name;
 
 char **Varname;
 char **DiagVarname;
@@ -115,7 +114,7 @@ FPTYPE
 	Fben_den, FDL_wc,
 	MB_wc,	FDL_benth, FDL_fish, FDL_top,
 	p_linePIN, p_netPIN, p_trawlPIN, p_mtrawlPIN, p_lineWHT, p_BBfish, p_BBben, p_PBwc, p_PBben,
-	recover_span, recover_trigger, recover_subseq, lognorm_mu, KLP_tuna, p_lineWHS,
+	recover_span, recover_trigger, recover_subseq, lognorm_mu, p_lineWHS,
 	lognorm_sigma, roc_wgt, ref_chl, Kthresh1, Kthresh2, KHTD, KHTI,
 	mStarve, Kthreshm, r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15,
 	FFDDR, FDR_DL, FDON_D, FDR_DC,
@@ -128,13 +127,12 @@ FPTYPE
 	Q10, RelTol, rec_sigma, rec_m, Flux_tol, k_migslow,
 	XPB_DL, XPB_DR, XBB_DL, XBB_DR,
 	k_PB, k_BB,
-	FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad, Bmaxdepth, Bmindepth, k_roc_food,
+	FPB_DR, FPB_DON, FBB_DR, FBB_DON, p_NH_anad, k_roc_food,
 	k_refDL, k_refDR, k_refsDL;
 
 
 /* Parameters after Q10 adjustments */
-FPTYPE  r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D,r_DL,
-	mL_MB;
+FPTYPE  r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D;
 
 
 /* Flags and switches */
@@ -156,7 +154,86 @@ FPTYPE RecycledNHglobal, wcFlux2global, wcFlux3global, wcFlux2aglobal, wcFlux3ag
 	wcFlux4global, smFlux2global, epiFlux2global, wcFishingGlobal, epiFishingGlobal;
 
 
-void allocateEcologyStruct(MSEBoxModel *bm);
-void freeEcologyStruct(MSEBoxModel *bm);
-void allocateEcologyStruct(MSEBoxModel *bm);
-void freeEcologyStruct(MSEBoxModel *bm);
+/**************************************************************************************
+Local Modelling variables
+*/
+
+
+int **recover_help = 0, **starve_vert = 0,
+	***MigrateAway = 0, ***MigrateBack = 0, **nSTOCK = 0, **initDATES = 0,
+	*shiftVERTON = 0, *Spawn_Now = 0,
+	*Age_Now = 0, *StartDay = 0, *StartDayOld = 0, *EndDay = 0, *EndDayOld = 0, *Wrap = 0, *WrapOld = 0,
+	*readytospawn = 0, *RecruitPeriod = 0, *RecruitPeriodOld = 0;
+
+FPTYPE ****distrib_VERTICAL;
+
+FPTYPE	*****boxVERTpopratio = 0 ,
+	****Migration = 0, ****MigIOBox = 0, ****MigrateIO = 0,
+	****AGEnewden = 0, 	/* Updated in Prepare_Age_Distrib which is called when a group ages. - used to store the normalised spatial distribution of each species cohort. */
+	***AGE_stock_struct_prop = 0, /* Also updated in Prepare_Age_Distrib - used to store the normalised distribution of the cohort species across each stock */
+	****newden = 0,
+	***init_stock_struct_prop = 0,
+	***recVERTpopratio = 0,  ***VERTinfo = 0, ***shiftVERT = 0,
+	***initVERTinfo = 0, ***prop_mig = 0,***num_recruits = 0, ***num_recruits_old = 0, ***KMIG = 0,
+	***BEDchange = 0, ***Vchange = 0, ***pSTOCK = 0,
+	**sumSTOCK = 0, **Tchange = 0, **roc = 0, **spSTOCKprop = 0, **recSTOCK = 0, **tot_yoy = 0,
+	*sizeMinMax = 0,  **stock_prop = 0,
+	**totden = 0, **recruit_vdistrib = 0, **tempdistrib = 0,
+	**totrecruit = 0, **VERTembryo = 0, **VERTembryoOld = 0, **KDENR = 0, **VERTabund_check = 0, **Schange = 0,
+	**MIGrecruit = 0, *adults_spawning = 0, *tot_SSB = 0,
+	*recover_help_set = 0, *BED_scale = 0,
+	**PREYinfo = 0, **GRAZEinfo = 0, **EATINGinfo = 0, **FEEDinfo = 0;
+
+FPTYPE ****readinpopratio = 0;
+/**************************************************************************************
+Defining pointers to arrays for preference and fish distribution
+- the names given are the same as the parameter
+names in the parameter file but with an i on the end.
+*/
+
+//TODO: Move all of the STOCK values in the a single 2D array.
+// have an intialise function that will setup a names array based on enumed biological parameters.
+// The readin code can then just loop through the bio enums and store the data in the array.
+// Can have an array for pSTOCK, recSTOCK, pjSTOCK etc.
+
+FPTYPE
+	*pFCPINi = 0, *pFCWHTi = 0, *pFCWHSi = 0,
+	*KMIGa_INVERTi = 0,
+	*vertTchange_multi,
+	*vertSchange_multi,
+	*Box_degradedi, *regIDi;
+
+int     *Fluxflag;  /* Flag vector for diagonostic tracers, 1=yes, 0=no */
+int		*Tolflag;	/* Flag vector for tolerance checking variables, 1=yes, 0=no*/
+int		*Bioflag;   /* Flag vector for flag_id checking variables, 1=yes, 0=no*/
+int		*Activeflag; /* Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
+int		*DiagFluxflag;  /* Diagnostics - Flag vector for diagonostic tracers, 1=yes, 0=no */
+int		*DiagTolflag;	/* Diagnostics - Flag vector for tolerance checking variables, 1=yes, 0=no*/
+int		*DiagBioflag;   /* Diagnostics - Flag vector for flag_id checking variables, 1=yes, 0=no*/
+int		*DiagActiveflag; /* Diagnostics - Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
+
+/*******************************************************************
+Defining keys to arrays for preference and fish distribution parameters.
+These are exactly the same as the names used in the parameter file.
+*/
+
+char
+	*pFCPIN = "pFCPIN",
+	*pFCWHT = "pFCWHT",
+	*pFCWHS = "pFCWHS",
+	*Box_degraded = "Box_degraded",
+	*regids = "regID";
+
+
+/**
+ * Indices of specific functional groups - these just make things faster - it means we don't need to go searching for
+ * particular groups.
+ */
+int pelagicBactIndex;
+int SedBactIndex;
+int LabDetIndex;
+int RefDetIndex;
+int CarrionIndex;
+
+FPTYPE ****spPreyAvail;	/** Information about prey availbility for predators. Calculated once at the start of the model and then used in Eat() */
+char **cohortParamStrings;

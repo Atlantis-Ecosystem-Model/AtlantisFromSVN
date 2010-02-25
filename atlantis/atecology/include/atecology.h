@@ -82,20 +82,27 @@ extern int verbose; /** \var If true then detailed debugging information is writ
  Modelling variables for control of processes within the model
  */
 
-extern int **recover_help, **starve_vert, ***MigrateAway, ***MigrateBack, **nSTOCK, **initDATES, *shiftVERTON, *Spawn_Now, *Age_Now, *StartDay, *StartDayOld,
-		*EndDay, *EndDayOld, *Wrap, *WrapOld, *readytospawn, *RecruitPeriod, *RecruitPeriodOld;
 
-extern FPTYPE *****boxVERTpopratio, ****readinpopratio, ****Migration, ****MigIOBox, ****MigrateIO, ****AGEnewden, /*****currentden, */****newden,
-		***init_stock_struct_prop, ***AGE_stock_struct_prop, ***recVERTpopratio, ***VERTinfo, ***shiftVERT, ***initVERTinfo, ***prop_mig, ***num_recruits,
+/* Migration arrays */
+
+extern int ***MigrateAway, ***MigrateBack;
+extern FPTYPE ****Migration, ****MigIOBox, ****MigrateIO, **MIGrecruit;
+
+/* Recruitment Arrays */
+extern int **initDATES, *Spawn_Now, *Age_Now, *StartDay, *StartDayOld,
+		*EndDay, *EndDayOld, *Wrap, *WrapOld, *readytospawn, *RecruitPeriod, *RecruitPeriodOld,
+		  *shiftVERTON;
+
+extern int **recover_help, **starve_vert,  **nSTOCK;
+
+/* Population arrays */
+extern FPTYPE *****boxVERTpopratio, ****readinpopratio, ****AGEnewden, ****newden,
+		***init_stock_struct_prop, ***AGE_stock_struct_prop, ***recVERTpopratio, ***initVERTinfo, ***prop_mig, ***num_recruits,
 		***num_recruits_old, ***KMIG, ***BEDchange, ***Vchange, ***pSTOCK, **sumSTOCK, **Tchange, **roc, **spSTOCKprop, *sizeMinMax, **stock_prop, **recSTOCK,
-		/***leftden,*/**totden, /***boxden, */**recruit_vdistrib, **tempdistrib, **totrecruit, **VERTembryo, **VERTembryoOld, **KDENR, **VERTabund_check,
-		**Schange, **tot_yoy, **MIGrecruit, /***totprop_mig,*/*adults_spawning, *tot_SSB, *recover_help_set, *BED_scale, //*totroc, //*totboxden,
-		**PREYinfo, **GRAZEinfo, **EATINGinfo, **FEEDinfo;// /**sp_amt,*/ *tot_new_mat;
+		**totden, **recruit_vdistrib, **tempdistrib, **totrecruit, **VERTembryo, **VERTembryoOld, **KDENR, **VERTabund_check,
+		**Schange, **tot_yoy,  *adults_spawning, *tot_SSB, *recover_help_set, *BED_scale, **PREYinfo, **GRAZEinfo, **EATINGinfo, **FEEDinfo;
 
 extern FPTYPE ****distrib_VERTICAL;
-
-extern FPTYPE *Ylocal, /*Pointer to initial variables of the mixed cells */
-*DYlocal;/*Pointer to end variables of the mixed cells */
 
 extern int *Fluxflag; /* Flag vector for diagonostic tracers, 1=yes, 0=no */
 extern int *Tolflag; /* Flag vector for tolerance checking variables, 1=yes, 0=no*/
@@ -106,37 +113,26 @@ extern int *DiagTolflag; /* Diagnostics - Flag vector for tolerance checking var
 extern int *DiagBioflag; /* Diagnostics - Flag vector for flag_id checking variables, 1=yes, 0=no*/
 extern int *DiagActiveflag; /* Diagnostics - Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
 
-extern FPTYPE sporosity, surf_stress;
-extern FPTYPE wcLayerThick, smLayerThick;
-
 extern char **Varname;
 extern char **DiagVarname;
 
-extern FPTYPE ***VERTinfo, ***shiftVERT, ***BEDchange, ***Vchange, ***pSTOCK, ***prop_mig, **recruit_vdistrib, **tempdistrib, **VERTfoodDead,
-		**roc,
-		**Schange, //**totprop_mig,
-		***num_recruits, ***num_recruits_old, **recruit_vdistrib, **Tchange, **KDENR, **VERTembryo, **VERTembryoOld, **totrecruit, **recSTOCK,
-		*recover_help_set, *recover_help_set, **PREYinfo, **GRAZEinfo, **EATINGinfo, **FEEDinfo, *TotVERT, *BED_scale, *Box_degradedi, **VERTabund_check,
-		**tot_yoy;
+extern FPTYPE ***VERTinfo, ***shiftVERT, *TotVERT, *Box_degradedi;
 
 extern FPTYPE *KMIGa_INVERTi, *pFCPINi, *pFCWHTi, *pFCWHSi, *regIDi;
 
 extern char *pFCPIN, *pFCWHT, *pFCWHS, *Box_degraded, *regids;
 
-extern int **recover_help, *shiftVERTON, *Spawn_Now, *Age_Now, *StartDay, *StartDayOld, *RecruitPeriodOld, *EndDay, *EndDayOld, *Wrap, *WrapOld, *readytospawn,
-		*RecruitPeriod;
-/**spAGE_PREYid*/;
 
-extern FPTYPE Susp_Sed, FPSlarvae, FVSlarvae, FDSlarvae, cell_depth, DRdepth, O2depth, newO2depth, current_layer_sed, Turbatn_contribs, Irrig_contribs,
+extern FPTYPE Susp_Sed, cell_depth, DRdepth, O2depth, newO2depth, current_layer_sed, Turbatn_contribs, Irrig_contribs,
 		H2Otemp, Bact_stim, current_depth, area_reef, area_flat, area_canyon, area_box, area_soft, eddy_strength;
 
-extern FPTYPE Susp_Sed, tot_model_area, DRdepth, O2depth, newO2depth, Enviro_turb, current_layer_sed, eddy_strength, BioirrigEnh, BioturbEnh, Turbatn_contribs,
-		Irrig_contribs, cell_depth, H2Otemp, Bact_stim, current_depth, area_reef, area_flat, area_canyon, area_box, area_soft;
+extern FPTYPE tot_model_area, Enviro_turb, BioirrigEnh, BioturbEnh;
 
 extern int numwcvar, numepivar, numdiagvar, numfstatvar, first_year, idum, maxspage;
 
 /* Flags and switches */
 extern int flagtrecruitdistrib, flagresp, flagkdrop, flagbactstim, flagchangepop, REEFchange_max_num, FLATchange_max_num, SOFTchange_max_num, readin_popratio;
+
 /********************************************************************************
  Model  Parameters
  */
@@ -145,20 +141,16 @@ extern FPTYPE *FDM;
 extern int Tchange_max_num, Schange_max_num, BEDchange_max_num, Vchange_max_num;
 
 FPTYPE Fben_den, FDL_wc, MB_wc, FDL_benth, FDL_fish, FDL_top, p_linePIN, p_netPIN, p_trawlPIN, p_mtrawlPIN, p_lineWHT, p_BBfish, p_BBben, p_PBwc, p_PBben,
-		recover_span, recover_trigger, recover_subseq, lognorm_mu, KLP_tuna, p_lineWHS, lognorm_sigma, roc_wgt, ref_chl, Kthresh1, Kthresh2, KHTD, KHTI,
+		recover_span, recover_trigger, recover_subseq, lognorm_mu, p_lineWHS, lognorm_sigma, roc_wgt, ref_chl, Kthresh1, Kthresh2, KHTD, KHTI,
 		mStarve, Kthreshm, r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15, FFDDR, FDR_DL, FDON_D, FDR_DC, KST_fish, KST_shark, KST_bird, KST_mammal,
 		Ktmp_fish, Ktmp_shark, Ktmp_bird, Ktmp_mammal, R_0_T15, R_D_T15, Dmax, X_RS, X_ON, X_CN, X_CHLN, X_SiN, X_FeN, k_w_depth, k_w_cdepth, k_w_deep,
 		k_w_shallow, k_PN, k_DON, k_DL, k_IS, K_TUR_DEP, k_SED, K_addepth, K_conc, K_nit_T15, k_wetdry, KI_avail, KIOP_min, KIOP_shift, K_IRR, K_MAX_IRR,
 		K_MAX_TUR, K_MIN_IRR, K_TUR, Q10, RelTol, rec_sigma, rec_m, Flux_tol, k_migslow, XPB_DL, XPB_DR, XBB_DL, XBB_DR, k_PB, k_BB, FPB_DR, FPB_DON, FBB_DR,
-		FBB_DON, p_NH_anad, Bmaxdepth, Bmindepth, k_roc_food, k_refDL, k_refDR, k_refsDL;
+		FBB_DON, p_NH_anad, k_roc_food, k_refDL, k_refDR, k_refsDL;
 
 extern FPTYPE r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D;
 
-extern FPTYPE
-
-*Tchange_periodi, *Tchange_multi, *Tchange_starti, *vertTchange_multi, *Schange_periodi, *Schange_multi, *Schange_starti, *vertSchange_multi,
-		*REEFchange_starti, *REEFchange_periodi, *REEFchange_multi, *FLATchange_starti, *FLATchange_periodi, *FLATchange_multi, *SOFTchange_periodi,
-		*SOFTchange_multi, *SOFTchange_starti, *Box_degradedi, *regIDi;
+extern FPTYPE *vertTchange_multi, *vertSchange_multi, *Box_degradedi;
 
 /* Flags and switches */
 extern int flagresp, flagkdrop;
@@ -197,27 +189,11 @@ extern FPTYPE ****spPreyAvail; /** Information about prey availbility for predat
 int readModelBioParameter(MSEBoxModel *bm, char *filename);
 int readStockParameters(MSEBoxModel *bm, char *filename);
 
-void free_ReadinPopratio(MSEBoxModel *bm, FILE *llogfp);
-void getExtraIndex(MSEBoxModel *bm);
-
-void getVertIndex(MSEBoxModel *bm);
-
-void Load_PopRatio(MSEBoxModel *bm, FILE *llogfp);
-void Read_PopRatio(MSEBoxModel *bm, char *filename, FILE *llogfp);
-
-void setDiagnosticIndex(MSEBoxModel* pbm, FILE *llogfp);
-
-//void  setFisheriesStatIndex(MSEBoxModel* pbm, FILE *llogfp);
-
 
 /*  For main biology code and daily migration code */
 
 void Check_For_Spawning(MSEBoxModel *bm, FILE *llogfp);
 void Check_Gape(MSEBoxModel *bm, FILE *llogfp);
-
-void Irrig_and_Turb(MSEBoxModel *bm, FPTYPE *Irrig, FPTYPE *Turb);
-void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
-void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox);
 
 void Sediment_Box(MSEBoxModel *bm, FPTYPE dtsz, FPTYPE *localWCTracers, FPTYPE *localSEDTracers, FPTYPE *localEPITracers, FPTYPE *localDiagTracers,
 		FPTYPE *localFishTracers, FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux, FPTYPE *localDiagFlux, FPTYPE *localFishFlux, FILE *llogfp);
@@ -228,63 +204,29 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, FPTYPE *localWCTracers, FPTYPE
 
 void Calculate_Catch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYPE SN, FPTYPE RN, FPTYPE NUMS, FPTYPE propSediment, FPTYPE propWater);
 
-void setFStat(MSEBoxModel *bm, FPTYPE *FstatPool, int fgIndex);
 FPTYPE Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohot);
 
 /* Vertebrate prototypes */
-void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE *availcatch, FPTYPE ***SP, FILE *llogfp);
-void Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, FPTYPE SN, FPTYPE RN, FPTYPE *vl, FPTYPE *ht);
-void Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call, FPTYPE *remnant, FILE *llogfp);
-void Fish_respiration(MSEBoxModel *bm, int guildcase, FPTYPE SN, FPTYPE RN, FPTYPE Dens, FPTYPE *respire);
-void Invertebrate_Reproduction(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *llogfp);
-
 void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, int nz, FPTYPE *localWCTracers, FILE *llogfp);
-
-void Partition_grazed_catch(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE availcatch, FPTYPE grazedcatch, FPTYPE ***SP, FILE *llogfp);
-void Partition_wgt(int sp, FPTYPE pR_SP, FPTYPE SN, FPTYPE RN, FPTYPE *FRC_sp, FILE *llogfp);
-
-void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp);
-
 void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, FPTYPE **cover_info, FPTYPE cdepth, FILE *llogfp);
-void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE Biom, FPTYPE Dens, FPTYPE Wgt, FPTYPE *mort, FPTYPE *waste, FILE *llogfp);
-
-void Calculate_PelagicBact_Scale(MSEBoxModel *bm, FPTYPE *localWCTracers);
-void Calculate_SedBact_Scale(MSEBoxModel *bm, int processType, FPTYPE *localWCTracers, FPTYPE *localSEDTracers);
-FPTYPE calculateBBScale(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE *localSEDTracers);
-
-/* Biological prototypes */
-
-void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE SC, FPTYPE *availfish, FPTYPE ***SP);
 FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int level_id, FPTYPE PB_DL, FPTYPE PB_DR, FPTYPE BB_DL, FPTYPE BB_DR,
 		FPTYPE sDLscale, FPTYPE sDRscale, FPTYPE sDCscale, FPTYPE DLsed, FPTYPE DRsed, FPTYPE DCsed, FPTYPE **spPREYinfo, FPTYPE **spGRAZEinfo,
 		FPTYPE ***spSPinfo, FPTYPE *localSEDTracers);
-
-void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPTYPE sp, FPTYPE C_sp, FPTYPE mum_sp, FPTYPE KL_sp, FPTYPE KU_sp, FPTYPE vl_sp,
-		FPTYPE ht_sp, FPTYPE E1_sp, FPTYPE E2_sp, FPTYPE EDL_sp, FPTYPE EDR_sp, int sp_feed_while_spawn, int sp_spawn_now, FPTYPE chrt_mat,
-		FPTYPE **spPREYinfo, FPTYPE **spGRAZEinfo);
-
-void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYPE SP, FPTYPE E_SP, FPTYPE EDL_SP, FPTYPE EDR_SP, FPTYPE bact_DL,
-		FPTYPE bact_DR, FPTYPE sedbact_DL, FPTYPE sedbact_DR, FPTYPE PB_scale, FPTYPE BB_scale, FPTYPE mL_other, FPTYPE FDL_SP, FPTYPE DL, FPTYPE DR,
-		FPTYPE DLsed, FPTYPE DRsed, FPTYPE **spGRAZEinfo);
-
-void Output_Diet_Check(MSEBoxModel *bm, FILE *llogfp);
-
-void Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth, int clayer, FPTYPE midpoint, int flagmodel, FILE *llogfp);
-void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SC, FPTYPE availfish, FPTYPE grazedfish, FPTYPE ***SP, FILE *llogfp);
-
-void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE KDEP_sp, FPTYPE sDLscale, FPTYPE sDRscale, FPTYPE sDCscale, FPTYPE **spPREYinfo,
-		FPTYPE *avail_BB, FPTYPE *localSEDTracers);
-
-void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, int macro_producer, FPTYPE sp, FPTYPE DIN, FPTYPE NH,
-		FPTYPE NO, FPTYPE Si, FPTYPE Fe, FPTYPE IRR, FPTYPE E_sp, FPTYPE mL_other, FPTYPE SPmax, FPTYPE area_hab);
-
-void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth, int clayer, FPTYPE midpoint, int flagmodel, FPTYPE *ansH2Otemp,
-		FILE *llogfp);
-
 void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTYPE SC, FPTYPE RC, FPTYPE NUMS, int predcase, int chrt, FPTYPE E1_sp, FPTYPE E2_sp,
 		FPTYPE E3_sp, FPTYPE E4_sp, FPTYPE PB_scale, FPTYPE BB_scale, FPTYPE bact_DL, FPTYPE bact_DR, FPTYPE sedbact_DL, FPTYPE sedbact_DR,
 		FPTYPE **spPREYinfo, FPTYPE **spGRAZEinfo, FPTYPE ***spSPinfo, FPTYPE *Growth, FPTYPE *GrazeLive, FPTYPE *FRCsp, FPTYPE *Tot_sp, FPTYPE *Mort,
 		FPTYPE *ReleaseNH, FPTYPE *ProdnDL, FPTYPE *ProdnDR);
+
+/* Invertebrate proptypes */
+
+void Invertebrate_Reproduction(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *llogfp);
+void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYPE SP, FPTYPE E_SP, FPTYPE EDL_SP, FPTYPE EDR_SP, FPTYPE bact_DL,
+		FPTYPE bact_DR, FPTYPE sedbact_DL, FPTYPE sedbact_DR, FPTYPE PB_scale, FPTYPE BB_scale, FPTYPE mL_other, FPTYPE FDL_SP, FPTYPE DL, FPTYPE DR,
+		FPTYPE DLsed, FPTYPE DRsed, FPTYPE **spGRAZEinfo);
+
+void Calculate_PelagicBact_Scale(MSEBoxModel *bm, FPTYPE *localWCTracers);
+void Calculate_SedBact_Scale(MSEBoxModel *bm, int processType, FPTYPE *localWCTracers, FPTYPE *localSEDTracers);
+FPTYPE calculateBBScale(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE *localSEDTracers);
 
 /* Error checking */
 void Call_Diagnostics(MSEBoxModel *bm, int level_id, FILE *llogfp, int qnancall);
@@ -296,20 +238,40 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 		FILE *llogfp);
 void Print_Eat_Diagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, int processType, int diagType);
 
+void Output_Diet_Check(MSEBoxModel *bm, FILE *llogfp);
+
 /* Record output prototypes */
-
 void Open_Ecology_Output_Files(MSEBoxModel *bm);
-
 void Close_Ecology_Output_Files(MSEBoxModel *bm);
 
 /* Output files */
 
-void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int isInitPops);
 void allocateEcologyStruct(MSEBoxModel *bm);
 void freeEcologyStruct(MSEBoxModel *bm);
 
-/* General ecological subroutine prototypes */
-
+/* Biophysics */
 FPTYPE Oxygen(int O2_case, FPTYPE oxy, FPTYPE lethal, FPTYPE lim, FPTYPE mD_sp);
 void Avail(int aerob_case, FPTYPE sp, FPTYPE Depth, FPTYPE *avail_sp);
+void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth, int clayer, FPTYPE midpoint, int flagmodel, FPTYPE *ansH2Otemp,
+		FILE *llogfp);
+void Irrig_and_Turb(MSEBoxModel *bm, FPTYPE *Irrig, FPTYPE *Turb);
+void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
+void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox);
 
+/* General ecological subroutine prototypes */
+void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int isInitPops);
+void Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth, int clayer, FPTYPE midpoint, int flagmodel, FILE *llogfp);
+void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SC, FPTYPE availfish, FPTYPE grazedfish, FPTYPE ***SP, FILE *llogfp);
+
+void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE KDEP_sp, FPTYPE sDLscale, FPTYPE sDRscale, FPTYPE sDCscale, FPTYPE **spPREYinfo,
+		FPTYPE *avail_BB, FPTYPE *localSEDTracers);
+
+void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, int macro_producer, FPTYPE sp, FPTYPE DIN, FPTYPE NH,
+		FPTYPE NO, FPTYPE Si, FPTYPE Fe, FPTYPE IRR, FPTYPE E_sp, FPTYPE mL_other, FPTYPE SPmax, FPTYPE area_hab);
+
+void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE SC, FPTYPE *availfish, FPTYPE ***SP);
+
+
+void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPTYPE sp, FPTYPE C_sp, FPTYPE mum_sp, FPTYPE KL_sp, FPTYPE KU_sp, FPTYPE vl_sp,
+		FPTYPE ht_sp, FPTYPE E1_sp, FPTYPE E2_sp, FPTYPE EDL_sp, FPTYPE EDR_sp, int sp_feed_while_spawn, int sp_spawn_now, FPTYPE chrt_mat,
+		FPTYPE **spPREYinfo, FPTYPE **spGRAZEinfo);

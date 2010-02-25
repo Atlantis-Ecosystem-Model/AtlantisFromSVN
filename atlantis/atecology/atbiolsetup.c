@@ -335,10 +335,9 @@
 #include <sjwlib.h>
 #include "atecology.h"
 #include "atecologyModule.h"
-#include "atbiolsetup.h"
 #include "atnamelist.h"
 
-char **cohortParamStrings;
+
 
 
 
@@ -359,6 +358,8 @@ static void Init_Population_Ratios(MSEBoxModel *bm);
 static void Initialise_Arrays(MSEBoxModel *bm);
 static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp);
 static void Setup_Invade(MSEBoxModel *bm);
+static void Set_spMinMax_Values(MSEBoxModel *bm);
+static void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int param, int adultIndex) ;
 
 /* Home range functions */
 static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp);
@@ -510,7 +511,8 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	assignTracerArrays(bm);
 
-	getVertIndex(bm);
+	/* Set up the spMinMax values for the vertebrates */
+	Set_spMinMax_Values(bm);
 
 	Set_Active_Flag(bm, llogfp);
 
@@ -571,19 +573,6 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			Vchange[b][k][saltscale_id] = 1.0;
 		}
 	}
-
-	//	/* Set up habitat degradation parameters */
-	//	for(b=0; b<BEDchange_max_num; b++){
-	//		BEDchange[reef_id][b][start_id] = REEFchange_starti[b];
-	//		BEDchange[reef_id][b][period_id] = REEFchange_periodi[b];
-	//		BEDchange[reef_id][b][mult_id] = REEFchange_multi[b];
-	//		BEDchange[flat_id][b][start_id] = FLATchange_starti[b];
-	//		BEDchange[flat_id][b][period_id] = FLATchange_periodi[b];
-	//		BEDchange[flat_id][b][mult_id] = FLATchange_multi[b];
-	//		BEDchange[soft_id][b][start_id] = SOFTchange_starti[b];
-	//		BEDchange[soft_id][b][period_id] = SOFTchange_periodi[b];
-	//		BEDchange[soft_id][b][mult_id] = SOFTchange_multi[b];
-	//	}
 
 	/* Set up the diet matrix */
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
@@ -902,7 +891,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		readinpopratio = AllocInit4DArrayDouble(maxspage, bm->K_num_cohorts, bm->K_num_tot_sp, nstock, NAN);
 
 		if (nstock > 4) {
-			quit("Can not load age distributions if have > 4 stocks (nstocks = %d here). Reset or recode Load_PopRatio\n", nstock);
+			quit("Can not load age distributions if have > 4 stocks (nstocks = %d here). Reset or recode Ecology_Init\n", nstock);
 		}
 	}
 
@@ -1019,150 +1008,6 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 }
 
 /**
- *	\brief Set the function pointers for the biologicalProcessFunction function for each functional group
- *	type.
- *
- *
- *
- */
-static void Set_Ecology_Function_Pointers(MSEBoxModel *bm) {
-	int guild;
-
-	SedBactIndex = -1;
-	pelagicBactIndex = -1;
-	LabDetIndex = -1;
-	RefDetIndex = -1;
-	CarrionIndex = -1;
-
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		FunctGroupArray[guild].isDetritus = FALSE;
-		if (FunctGroupArray[guild].isVertebrate == FALSE) {
-			switch (FunctGroupArray[guild].invert_type) {
-			case -1:
-				break;
-			case DINOFLAG:
-				FunctGroupArray[guild].biologicalProcessFunction = DinoFlagProcess;
-				break;
-			case LG_PHY:
-			case SM_PHY:
-			case PHYTOBEN:
-			case SEAGRASS:
-			case MICROPHTYBENTHOS:
-				FunctGroupArray[guild].biologicalProcessFunction = PhytoPlanktonProcess;
-				break;
-			case SM_INF:
-			case LG_INF:
-			case SM_ZOO:
-			case LG_ZOO:
-				FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
-
-				FunctGroupArray[guild].invertProps->PelagicBactCoeff[wc_id] = 1.0;
-				FunctGroupArray[guild].invertProps->PelagicBactCoeff[sed_id] = 0.0;
-				FunctGroupArray[guild].invertProps->PelagicBactCoeff[epi_id] = 1.0;
-
-				FunctGroupArray[guild].invertProps->SedBactCoeff[wc_id] = 0.0;
-				FunctGroupArray[guild].invertProps->SedBactCoeff[sed_id] = 1.0;
-				FunctGroupArray[guild].invertProps->SedBactCoeff[epi_id] = 0.0;
-
-				FunctGroupArray[guild].invertProps->DetCoeff[wc_id] = 1.0;
-				FunctGroupArray[guild].invertProps->DetCoeff[sed_id] = 0.0;
-				FunctGroupArray[guild].invertProps->DetCoeff[epi_id] = 1.0;
-
-				FunctGroupArray[guild].invertProps->sedDetCoeff[wc_id] = 0.0;
-				FunctGroupArray[guild].invertProps->sedDetCoeff[sed_id] = 1.0;
-				FunctGroupArray[guild].invertProps->sedDetCoeff[epi_id] = 0.0;
-				break;
-
-			case CEP:
-				FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
-
-				FunctGroupArray[guild].invertProps->PelagicBactCoeff[wc_id] = 1.0;
-				FunctGroupArray[guild].invertProps->PelagicBactCoeff[sed_id] = 0.0;
-				FunctGroupArray[guild].invertProps->PelagicBactCoeff[epi_id] = 1.0;
-
-				FunctGroupArray[guild].invertProps->SedBactCoeff[wc_id] = 0.0;
-				FunctGroupArray[guild].invertProps->SedBactCoeff[sed_id] = 1.0;
-				FunctGroupArray[guild].invertProps->SedBactCoeff[epi_id] = 0.0;
-
-				FunctGroupArray[guild].invertProps->sedDetCoeff[wc_id] = 0.0;
-				FunctGroupArray[guild].invertProps->sedDetCoeff[sed_id] = 1.0;
-				FunctGroupArray[guild].invertProps->sedDetCoeff[epi_id] = 0.0;
-
-				FunctGroupArray[guild].invertProps->DetCoeff[wc_id] = 1.0;
-				FunctGroupArray[guild].invertProps->DetCoeff[sed_id] = 0.0;
-				FunctGroupArray[guild].invertProps->DetCoeff[epi_id] = 1.0;
-				break;
-
-			case PWN:
-				FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
-
-				FunctGroupArray[guild].invertProps->PelagicBactCoeff[wc_id] = 1.0;
-				FunctGroupArray[guild].invertProps->PelagicBactCoeff[sed_id] = 0.0;
-				FunctGroupArray[guild].invertProps->PelagicBactCoeff[epi_id] = 1.0;
-
-				FunctGroupArray[guild].invertProps->SedBactCoeff[wc_id] = 0.0;
-				FunctGroupArray[guild].invertProps->SedBactCoeff[sed_id] = 1.0;
-				FunctGroupArray[guild].invertProps->SedBactCoeff[epi_id] = 1.0;
-
-				FunctGroupArray[guild].invertProps->sedDetCoeff[wc_id] = 0.0;
-				FunctGroupArray[guild].invertProps->sedDetCoeff[sed_id] = 1.0;
-				FunctGroupArray[guild].invertProps->sedDetCoeff[epi_id] = 1.0;
-
-				FunctGroupArray[guild].invertProps->DetCoeff[wc_id] = 1.0;
-				FunctGroupArray[guild].invertProps->DetCoeff[sed_id] = 0.0;
-				FunctGroupArray[guild].invertProps->DetCoeff[epi_id] = 1.0;
-
-				break;
-			case PL_BACT:
-				FunctGroupArray[guild].biologicalProcessFunction = PelagicBactProcess;
-				pelagicBactIndex = guild;
-				break;
-			case SED_BACT:
-				FunctGroupArray[guild].biologicalProcessFunction = SedBactProcess;
-				SedBactIndex = guild;
-				break;
-			case SED_EP_FF:
-			case MOB_EP_OTHER:
-				FunctGroupArray[guild].biologicalProcessFunction = EpibenthicInvertProcess;
-				break;
-			case SED_EP_OTHER:
-				FunctGroupArray[guild].biologicalProcessFunction = SedEpOtherProcess;
-				break;
-			case LAB_DET:
-				LabDetIndex = guild;
-				FunctGroupArray[guild].biologicalProcessFunction = LabileDetritusProcess;
-				FunctGroupArray[guild].isDetritus = TRUE;
-				break;
-			case REF_DET:
-				RefDetIndex = guild;
-				FunctGroupArray[guild].isDetritus = TRUE;
-				FunctGroupArray[guild].biologicalProcessFunction = RefractoryDetritusProcess;
-				break;
-			case CARRION:
-				CarrionIndex = guild;
-				FunctGroupArray[guild].biologicalProcessFunction = CarrionProcess;
-				FunctGroupArray[guild].isDetritus = TRUE;
-				break;
-			default:
-				quit("%d is not a recognised invertebrate type\n", FunctGroupArray[guild].invert_type);
-			}
-		}
-	}
-
-	/* now check that the detritus and bacteria groups have been found */
-	if (SedBactIndex == -1)
-		quit("ERROR: There must be one sediment bacteria group in your functional group input file.");
-	if (pelagicBactIndex == -1)
-		quit("ERROR: There must be one pelagic bacteria group in your functional group input file.");
-	if (LabDetIndex == -1)
-		quit("ERROR: There must be one Labile detritus group in your functional group input file.");
-	if (RefDetIndex == -1)
-		quit("ERROR: There must be one Refractory detritus group in your functional group input file.");
-	if (CarrionIndex == -1)
-		quit("ERROR: There must be one Carrion group in your functional group input file.");
-}
-
-/**
  *	\brief This sets up names of ecological performance indices
  *
  */
@@ -1260,38 +1105,6 @@ void Set_Epiben_Index(MSEBoxModel* bm, FILE *llogfp) {
 		Bioflag[id + 2* numwcvar ] = epinamelist[ij].Bio;
 
 	}
-	return;
-}
-
-/**
- *	\brief This sets up arrays of fish info to speed up fish movement
- *	and averaging process
- */
-void getVertIndex(MSEBoxModel *bm) {
-	int sp = 0, nage = 0, nmat = 0;
-	int ncohorts = bm->K_num_cohorts;
-
-	if (verbose > 0)
-		printf("Get vert ids\n");
-
-	/* Get indices to use in movement allocation routines */
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if ((int) FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].isVertebrate == TRUE) {
-			/* Remember the indices for smallest and largest sizes of the current fish eaters */
-
-			nage = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] - 1);
-			nmat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
-			/* For the vertebrate eaters, set bounds on juvenile and adult size (upper and lower
-			 bounds on structural weight) so can determine which grey groups can fit through
-			 their gapes. */
-
-			FunctGroupArray[sp].spMinMax[0] = FunctGroupArray[sp].structNTracers[0];
-			FunctGroupArray[sp].spMinMax[1] = FunctGroupArray[sp].structNTracers[nage];
-			FunctGroupArray[sp].spMinMax[2] = FunctGroupArray[sp].structNTracers[nmat];
-			FunctGroupArray[sp].spMinMax[3] = FunctGroupArray[sp].structNTracers[ncohorts - 1];
-		}
-	}
-
 	return;
 }
 
@@ -1967,7 +1780,7 @@ void Ecology_Free(MSEBoxModel *bm) {
 	free2d(VERTembryoOld);
 
 	free3d(VERTinfo);
-	free1d(adults_spawning);
+	//free1d(adults_spawning);
 	i_free1d(Age_Now);
 	free4d(AGEnewden);
 	free3d(AGE_stock_struct_prop);
@@ -2051,33 +1864,6 @@ void Ecology_Free(MSEBoxModel *bm) {
 	return;
 }
 
-/**
- *	Check the migration data is valid.
- *
- */
-static void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int param, int adultIndex) {
-	int sp;
-	int counter;
-	char str[200];
-
-	counter = (int) (FunctGroupArray[speciesIndex].speciesParams[num_migrate_id]);
-
-	//
-	//    if(FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS)
-	//        counter = (int)(FunctGroupArray[speciesIndex].cohortSpeciesParams[adultIndex][num_migrate_id]);
-	//    else
-
-	// Check thge migration information.
-	for (sp = 0; sp < counter; sp++) {
-		if (MigrateIO[speciesIndex][adultIndex][sp][param] > MigrateIO[speciesIndex][adultIndex][sp][param]) {
-			sprintf(
-					str,
-					"atBiology checkMigraionData(): you have %s leaving one year and returning the next. Note those beginning outside model domain not accounted for yet - need to add code for this.\n",
-					FunctGroupArray[speciesIndex].groupCode);
-			warn(str);
-		}
-	}
-}
 /**
  *
  *	Check that all the input data was loaded correctly.
@@ -2169,7 +1955,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	 */
 
 	/* Arrays - listed in alphabetical order for ease of access */
-	adults_spawning = (FPTYPE *) alloc1d(nstock);
+	//adults_spawning = (FPTYPE *) alloc1d(nstock);
 
 	Age_Now = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 	AGEnewden = AllocInit4DArrayDouble(ncells, nlayer, ncohorts, bm->K_num_tot_sp, 0.0);
@@ -2812,5 +2598,211 @@ static void Set_Default_Species_Values(MSEBoxModel *bm, FILE *llogfp) {
 	int i;
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		FunctGroupArray[i].speciesParams[feed_while_spawn_id] = 1;
+	}
+}
+
+
+/**
+ *	\brief Set the spMinMax values for each of the vertebrates.
+ */
+static void Set_spMinMax_Values(MSEBoxModel *bm) {
+	int sp = 0, nage = 0, nmat = 0;
+	int ncohorts = bm->K_num_cohorts;
+
+	if (verbose > 0)
+		printf("Get vert ids\n");
+
+	/* Get indices to use in movement allocation routines */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if ((int) FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].isVertebrate == TRUE) {
+			/* Remember the indices for smallest and largest sizes of the current fish eaters */
+
+			nage = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] - 1);
+			nmat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
+			/* For the vertebrate eaters, set bounds on juvenile and adult size (upper and lower
+			 bounds on structural weight) so can determine which grey groups can fit through
+			 their gapes. */
+
+			FunctGroupArray[sp].spMinMax[0] = FunctGroupArray[sp].structNTracers[0];
+			FunctGroupArray[sp].spMinMax[1] = FunctGroupArray[sp].structNTracers[nage];
+			FunctGroupArray[sp].spMinMax[2] = FunctGroupArray[sp].structNTracers[nmat];
+			FunctGroupArray[sp].spMinMax[3] = FunctGroupArray[sp].structNTracers[ncohorts - 1];
+		}
+	}
+
+	return;
+}
+
+
+/**
+ *	\brief Set the function pointers for the biologicalProcessFunction function for each functional group
+ *	type.
+ *
+ *
+ *
+ */
+static void Set_Ecology_Function_Pointers(MSEBoxModel *bm) {
+	int guild;
+
+	SedBactIndex = -1;
+	pelagicBactIndex = -1;
+	LabDetIndex = -1;
+	RefDetIndex = -1;
+	CarrionIndex = -1;
+
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		FunctGroupArray[guild].isDetritus = FALSE;
+		if (FunctGroupArray[guild].isVertebrate == FALSE) {
+			switch (FunctGroupArray[guild].invert_type) {
+			case -1:
+				break;
+			case DINOFLAG:
+				FunctGroupArray[guild].biologicalProcessFunction = DinoFlagProcess;
+				break;
+			case LG_PHY:
+			case SM_PHY:
+			case PHYTOBEN:
+			case SEAGRASS:
+			case MICROPHTYBENTHOS:
+				FunctGroupArray[guild].biologicalProcessFunction = PhytoPlanktonProcess;
+				break;
+			case SM_INF:
+			case LG_INF:
+			case SM_ZOO:
+			case LG_ZOO:
+				FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
+
+				FunctGroupArray[guild].invertProps->PelagicBactCoeff[wc_id] = 1.0;
+				FunctGroupArray[guild].invertProps->PelagicBactCoeff[sed_id] = 0.0;
+				FunctGroupArray[guild].invertProps->PelagicBactCoeff[epi_id] = 1.0;
+
+				FunctGroupArray[guild].invertProps->SedBactCoeff[wc_id] = 0.0;
+				FunctGroupArray[guild].invertProps->SedBactCoeff[sed_id] = 1.0;
+				FunctGroupArray[guild].invertProps->SedBactCoeff[epi_id] = 0.0;
+
+				FunctGroupArray[guild].invertProps->DetCoeff[wc_id] = 1.0;
+				FunctGroupArray[guild].invertProps->DetCoeff[sed_id] = 0.0;
+				FunctGroupArray[guild].invertProps->DetCoeff[epi_id] = 1.0;
+
+				FunctGroupArray[guild].invertProps->sedDetCoeff[wc_id] = 0.0;
+				FunctGroupArray[guild].invertProps->sedDetCoeff[sed_id] = 1.0;
+				FunctGroupArray[guild].invertProps->sedDetCoeff[epi_id] = 0.0;
+				break;
+
+			case CEP:
+				FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
+
+				FunctGroupArray[guild].invertProps->PelagicBactCoeff[wc_id] = 1.0;
+				FunctGroupArray[guild].invertProps->PelagicBactCoeff[sed_id] = 0.0;
+				FunctGroupArray[guild].invertProps->PelagicBactCoeff[epi_id] = 1.0;
+
+				FunctGroupArray[guild].invertProps->SedBactCoeff[wc_id] = 0.0;
+				FunctGroupArray[guild].invertProps->SedBactCoeff[sed_id] = 1.0;
+				FunctGroupArray[guild].invertProps->SedBactCoeff[epi_id] = 0.0;
+
+				FunctGroupArray[guild].invertProps->sedDetCoeff[wc_id] = 0.0;
+				FunctGroupArray[guild].invertProps->sedDetCoeff[sed_id] = 1.0;
+				FunctGroupArray[guild].invertProps->sedDetCoeff[epi_id] = 0.0;
+
+				FunctGroupArray[guild].invertProps->DetCoeff[wc_id] = 1.0;
+				FunctGroupArray[guild].invertProps->DetCoeff[sed_id] = 0.0;
+				FunctGroupArray[guild].invertProps->DetCoeff[epi_id] = 1.0;
+				break;
+
+			case PWN:
+				FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
+
+				FunctGroupArray[guild].invertProps->PelagicBactCoeff[wc_id] = 1.0;
+				FunctGroupArray[guild].invertProps->PelagicBactCoeff[sed_id] = 0.0;
+				FunctGroupArray[guild].invertProps->PelagicBactCoeff[epi_id] = 1.0;
+
+				FunctGroupArray[guild].invertProps->SedBactCoeff[wc_id] = 0.0;
+				FunctGroupArray[guild].invertProps->SedBactCoeff[sed_id] = 1.0;
+				FunctGroupArray[guild].invertProps->SedBactCoeff[epi_id] = 1.0;
+
+				FunctGroupArray[guild].invertProps->sedDetCoeff[wc_id] = 0.0;
+				FunctGroupArray[guild].invertProps->sedDetCoeff[sed_id] = 1.0;
+				FunctGroupArray[guild].invertProps->sedDetCoeff[epi_id] = 1.0;
+
+				FunctGroupArray[guild].invertProps->DetCoeff[wc_id] = 1.0;
+				FunctGroupArray[guild].invertProps->DetCoeff[sed_id] = 0.0;
+				FunctGroupArray[guild].invertProps->DetCoeff[epi_id] = 1.0;
+
+				break;
+			case PL_BACT:
+				FunctGroupArray[guild].biologicalProcessFunction = PelagicBactProcess;
+				pelagicBactIndex = guild;
+				break;
+			case SED_BACT:
+				FunctGroupArray[guild].biologicalProcessFunction = SedBactProcess;
+				SedBactIndex = guild;
+				break;
+			case SED_EP_FF:
+			case MOB_EP_OTHER:
+				FunctGroupArray[guild].biologicalProcessFunction = EpibenthicInvertProcess;
+				break;
+			case SED_EP_OTHER:
+				FunctGroupArray[guild].biologicalProcessFunction = SedEpOtherProcess;
+				break;
+			case LAB_DET:
+				LabDetIndex = guild;
+				FunctGroupArray[guild].biologicalProcessFunction = LabileDetritusProcess;
+				FunctGroupArray[guild].isDetritus = TRUE;
+				break;
+			case REF_DET:
+				RefDetIndex = guild;
+				FunctGroupArray[guild].isDetritus = TRUE;
+				FunctGroupArray[guild].biologicalProcessFunction = RefractoryDetritusProcess;
+				break;
+			case CARRION:
+				CarrionIndex = guild;
+				FunctGroupArray[guild].biologicalProcessFunction = CarrionProcess;
+				FunctGroupArray[guild].isDetritus = TRUE;
+				break;
+			default:
+				quit("%d is not a recognised invertebrate type\n", FunctGroupArray[guild].invert_type);
+			}
+		}
+	}
+
+	/* now check that the detritus and bacteria groups have been found */
+	if (SedBactIndex == -1)
+		quit("ERROR: There must be one sediment bacteria group in your functional group input file.");
+	if (pelagicBactIndex == -1)
+		quit("ERROR: There must be one pelagic bacteria group in your functional group input file.");
+	if (LabDetIndex == -1)
+		quit("ERROR: There must be one Labile detritus group in your functional group input file.");
+	if (RefDetIndex == -1)
+		quit("ERROR: There must be one Refractory detritus group in your functional group input file.");
+	if (CarrionIndex == -1)
+		quit("ERROR: There must be one Carrion group in your functional group input file.");
+}
+
+
+/**
+ *	Check the migration data is valid.
+ *
+ */
+static void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int param, int adultIndex) {
+	int sp;
+	int counter;
+	char str[200];
+
+	counter = (int) (FunctGroupArray[speciesIndex].speciesParams[num_migrate_id]);
+
+	//
+	//    if(FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS)
+	//        counter = (int)(FunctGroupArray[speciesIndex].cohortSpeciesParams[adultIndex][num_migrate_id]);
+	//    else
+
+	// Check thge migration information.
+	for (sp = 0; sp < counter; sp++) {
+		if (MigrateIO[speciesIndex][adultIndex][sp][param] > MigrateIO[speciesIndex][adultIndex][sp][param]) {
+			sprintf(
+					str,
+					"atBiology checkMigraionData(): you have %s leaving one year and returning the next. Note those beginning outside model domain not accounted for yet - need to add code for this.\n",
+					FunctGroupArray[speciesIndex].groupCode);
+			warn(str);
+		}
 	}
 }
