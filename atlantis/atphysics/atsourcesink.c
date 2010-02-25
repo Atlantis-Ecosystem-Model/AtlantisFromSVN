@@ -397,10 +397,10 @@ void sourcesink_init(MSEBoxModel *bm)
 	read_bm_ts_rewind(bm,"Solar_radiation",&bm->swr,bm->hd.t_units,"swr","W m-2",&bm->swr_id,&bm->swr_rewindid, quit);
 
 	/* Read recruitment forcing timeseries */
-	readRecruitTimeSeries(bm,"Recruitment_time_series",&bm->tsRecruit,bm->hd.t_units,warn);
+	Ecology_Read_Recruit_TimeSeries(bm,"Recruitment_time_series",&bm->tsRecruit,bm->hd.t_units,warn);
 
 	/* Read recruitment environmental forcing timeseries */
-	readEnviroForcing(bm,"Recruitment_enviro_forcing",&bm->env_force,bm->hd.t_units,warn);
+	Ecology_Read_Enviro_Forcing(bm,"Recruitment_enviro_forcing",&bm->env_force,bm->hd.t_units,warn);
 
     /* Store initial short wave radiation values */
     if( bm->swr ) {

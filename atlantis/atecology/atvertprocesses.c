@@ -146,7 +146,7 @@
 
 05-11-2009 Bec Gorton
 Trunk Merge 4064 - Changed the Vertebrate_Reproduction function to use the species specific
-value calculated in ParameterQ10 instead of the general temp_influence.
+value calculated in Parameter_Q10 instead of the general temp_influence.
 
 05-11-2009 Bec Gorton
 Trunk Merge 1126 - Added minimum size of reproduction for vertebrates
@@ -250,27 +250,8 @@ Changed Do_Vertebrate_Living to return the total numbers instead of storing in t
 
 static void  Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, FILE *llogfp);
 static void  Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, FILE *llogfp);
-/**
- * \brief Get The cohort stage of this group.
- *
- * If this group is a vertebrate group then compare the given cohort value to the age when
- * the group matures. If its greater than this age then its a adult else its a jub.
- * For the rest of the groups just return the given cohort value.
- *
- */
-int getCohortStage(MSEBoxModel *bm, int guildcase, int cohort) {
-	int chrtstage;
+static int getCohortStage(MSEBoxModel *bm, int guildcase, int cohort);
 
-	if (FunctGroupArray[guildcase].isVertebrate == TRUE) {
-		if (cohort < FunctGroupArray[guildcase].speciesParams[age_mat_id])
-			chrtstage = 0;
-		else
-			chrtstage = 1;
-	} else {
-		chrtstage = cohort;
-	}
-	return chrtstage;
-}
 /**
  *
  *	\brief Vertebrates assessing environment as refuge so can adjust availability
@@ -900,7 +881,7 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE 
 
 /**
  *	\brief Top level handling of vertebrates - putting all repetitive calls and
- *assignments here instead of WaterColumnBox and EpibenthicBox()
+ *assignments here instead of Water_Column_Box and Epibenthic_Box()
  *
  */
 FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int level_id, FPTYPE PB_DL, FPTYPE PB_DR, FPTYPE BB_DL, FPTYPE BB_DR, FPTYPE sDLscale,
@@ -952,7 +933,7 @@ FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 
 		/* If in epibenthic layer find availability of benthic groups in sediment */
 		if (level_id != wc_id)
-			Prey_Avail(bm, llogfp, guildcase, KDEP_sp, sDLscale, sDRscale, sDCscale, spPREYinfo, &avail_BB, localSEDTracers);
+			Calculate_Sediment_Prey_Avail(bm, llogfp, guildcase, KDEP_sp, sDLscale, sDRscale, sDCscale, spPREYinfo, &avail_BB, localSEDTracers);
 		else
 			avail_BB = 0.0;
 
@@ -1030,8 +1011,8 @@ FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 	}
 	if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
 		fprintf(llogfp, "Do_Vertebrate_Living %d\n", guildcase);
-		printEatDiagnostics(bm, logfp, guildcase, level_id, 2);
-		printEatDiagnostics(bm, logfp, guildcase, level_id, 1);
+		Print_Eat_Diagnostics(bm, logfp, guildcase, level_id, 2);
+		Print_Eat_Diagnostics(bm, logfp, guildcase, level_id, 1);
 	}
 
 	/* Calculate the total numbers to return */
@@ -1353,7 +1334,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 	/*******************************************************************************
 	 Get initial values for vertebrate vectors
 	 */
-	setInitalVertVectors(bm, localWCTracers, llogfp);
+	Set_VERTinfo(bm, localWCTracers, llogfp);
 
 	CHLa = localWCTracers[Chl_a_i];
 
@@ -3400,4 +3381,26 @@ void Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call
 	 }
 	 */
 	return;
+}
+
+/**
+ * \brief Get The cohort stage of this group.
+ *
+ * If this group is a vertebrate group then compare the given cohort value to the age when
+ * the group matures. If its greater than this age then its a adult else its a jub.
+ * For the rest of the groups just return the given cohort value.
+ *
+ */
+static int getCohortStage(MSEBoxModel *bm, int guildcase, int cohort) {
+	int chrtstage;
+
+	if (FunctGroupArray[guildcase].isVertebrate == TRUE) {
+		if (cohort < FunctGroupArray[guildcase].speciesParams[age_mat_id])
+			chrtstage = 0;
+		else
+			chrtstage = 1;
+	} else {
+		chrtstage = cohort;
+	}
+	return chrtstage;
 }

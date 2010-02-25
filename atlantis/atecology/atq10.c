@@ -1,7 +1,7 @@
 /**
 \file
 \brief C file for process subroutines for south east ecological model
-\ingroup atecology
+\ingroup atEcology
 
 Temperature dependence
 All rate parameters p are assumed to depend on temperature T, according to a
@@ -57,7 +57,7 @@ not 2 as a special case.
  * \brief Computing temperature sensitive parameters based on time
  *
  */
-void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth,
+void  Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth,
 				   int clayer, FPTYPE midpoint, int flagmodel, FILE *llogfp)
 {
 	int sp = 0, sp_q10eff = 0;
@@ -67,7 +67,7 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 	current_temp = 15.0;
 
 	/* get the temperature at this depth */
-	TemperatureAtDepth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, &current_temp, llogfp);
+	Temperature_At_Depth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, &current_temp, llogfp);
 
 	/* Calculate the default Tcorr value and current temperature for the species Tcorr calculations*/
     if (bm->flagq10){

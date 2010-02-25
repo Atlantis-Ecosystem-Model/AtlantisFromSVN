@@ -1,7 +1,7 @@
 /*******************************************************************//**
  \file
  \brief Functions to load parameters from the biology input XML file.
- \ingroup atecology
+ \ingroup atEcology
 
  File:			atbiologyXMLParamIO.c
 
@@ -54,6 +54,11 @@
  values are now calculated as the input file is parsed allowing for allocation of arrays to store
  the change information. This removes the need to have a second pass of the input file.
  This function is very similar to the one used to read in fisheries data.
+
+ 22-02-2010 Bec Gorton
+ Added the getSpeciesCohortNodeValue and readCohortSpeciesParamValues functions to this file.
+ These were previously in the atbiolSpeciesParamIO.c file.
+
  *********************************************************************/
 
 /*  Open library routines */
@@ -65,11 +70,7 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atecology.h>
-//#include "atbiolsetup.h"
 #include "convertXML.h"
-#include <libxml/xmlmemory.h>
-#include <libxml/parser.h>
-#include <libxml/xpath.h>
 
 #ifdef _WIN32
 #ifdef _DEBUG
@@ -80,11 +81,169 @@
 char *dayStrings[] = { "night", "day" };
 char *cohortString[] = { "juv", "adult" };
 
+
+/*
+ * 	mQ_T15_id,
+ mL_T15_id,
+ jmL_T15_id,
+ jmQ_T15_id,
+ mL_id ,
+ mQ_id ,
+ jmL_id,
+ jmQ_id,
+ num_migrate_id,
+ Time_Spawn_id ,
+ Time_Age_id
+ */
+int numCohortSpeciesParams = 4;
+SpeciesParamStruct cohortSpeciesParamStructArray[4] = {
+
+/** Mortality values */
+{ "FLAG_MQ_T15", mQ_T15_id, proportion_check, 86400.0 }, /* Divide by the number of seconds in a day*/
+{ "FLAG_ML_T15", mL_T15_id, proportion_check, 86400.0 },
+
+/** Reproduction paremeters  */
+{ "FLAG_TIME_SPAWN", Time_Spawn_id, integer_check, 1 },
+
+/** Recruitment */
+{ "FLAG_TIME_AGE", Time_Age_id, integer_check, 1 } };
+
+
 void readSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc);
 void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID);
 void readCohortSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc);
-void readCohortSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID);
 void ReadVertSpeciesXMLSecondIndex(MSEBoxModel *bm, xmlNodePtr parent, char *parameterName, FPTYPE **array, int size, int checkType);
+
+
+static FPTYPE *getSpeciesCohortNodeValue(xmlNodePtr parent, int paramID, int guild, int numCohorts, SpeciesParamStruct *paramStruct) {
+
+	FPTYPE *values;
+
+	readAtlantisXMLArrayChecked(ATLANTIS_GROUP_ATTRIBUTE, parent, paramStruct[paramID].checkType,
+			FunctGroupArray[guild].groupCode, &values, numCohorts);
+
+	return values;
+}
+
+
+
+/**
+ * \brief Read in the cohort species parameters.
+ *
+ *
+ *
+ */
+void readCohortSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
+	int guild;
+	int index;
+	int cohort;
+	FPTYPE *values;
+	xmlNodePtr attributeGroup;
+
+	index = getSpeciesParamIndex(cohortSpeciesParamStructArray, numCohortSpeciesParams, paramID);
+	printf("Read species cohort parameters %s\n", cohortSpeciesParamStructArray[index].tag);
+	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, cohortSpeciesParamStructArray[index].tag);
+	if (attributeGroup == NULL)
+		quit("%s/%s attribute group not found.\n", parent->name, cohortSpeciesParamStructArray[index].tag);
+
+	switch (paramID) {
+	case mL_T15_id:
+	case mQ_T15_id:
+
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (strlen(FunctGroupArray[guild].name) > 0) {
+					switch (FunctGroupArray[guild].groupType) {
+					case AGE_STRUCTURED:
+						/* We need to read in the adult and juv values and then store then in the cohort slots*/
+						values = getSpeciesCohortNodeValue(attributeGroup, index, guild, 2, cohortSpeciesParamStructArray);
+						for (cohort = 0; cohort < 2; cohort++) {
+							FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort]
+									/ cohortSpeciesParamStructArray[paramID].divider;
+						}
+						free(values);
+						break;
+					case BIOMASS:
+						FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = getSpeciesNodeValue(attributeGroup, index, guild,
+								cohortSpeciesParamStructArray);
+						printf("FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = %e\n",
+								FunctGroupArray[guild].cohortSpeciesParams[0][paramID]);
+						break;
+					case AGE_STRUCTURED_BIOMASS:
+						/* We need to read in the array of values and then store then in the cohort slots*/
+						values = getSpeciesCohortNodeValue(attributeGroup, index, guild, FunctGroupArray[guild].numCohorts, cohortSpeciesParamStructArray);
+						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+							FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort]
+									/ cohortSpeciesParamStructArray[paramID].divider;
+						}
+						free(values);
+						break;
+
+					}
+				}
+			}
+		}
+		break;
+
+	case Time_Spawn_id:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (strlen(FunctGroupArray[guild].name) > 0) {
+					if (FunctGroupArray[guild].groupType == AGE_STRUCTURED) {
+						FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = getSpeciesNodeValue(attributeGroup, index, guild,
+								cohortSpeciesParamStructArray);
+					} else if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+						/* We need to read in the array of values and then store then in the cohort slots*/
+						values = getSpeciesCohortNodeValue(attributeGroup, index, guild, FunctGroupArray[guild].numCohorts, cohortSpeciesParamStructArray);
+						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+							FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort];
+						}
+						free(values);
+					}
+				}
+			}
+		}
+		break;
+	case num_migrate_id:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].sp_geo_move == TRUE) {
+					if (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == BIOMASS) {
+						FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = getSpeciesNodeValue(attributeGroup, index, guild,
+								cohortSpeciesParamStructArray);
+					} else if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+						/* We need to read in the array of values and then store then in the cohort slots*/
+						values = getSpeciesCohortNodeValue(attributeGroup, index, guild, FunctGroupArray[guild].numCohorts, cohortSpeciesParamStructArray);
+						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+							FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort];
+						}
+						free(values);
+					}
+				}
+			}
+		}
+		break;
+
+	case Time_Age_id:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+					/* We need to read in the array of values and then store then in the cohort slots*/
+					values = getSpeciesCohortNodeValue(attributeGroup, index, guild, FunctGroupArray[guild].numCohorts, cohortSpeciesParamStructArray);
+					for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort];
+					}
+					free(values);
+				}
+			}
+		}
+		break;
+
+	default:
+		quit("paramID not found = %d\n", paramID);
+	}
+}
+
 
 void ReadChangeDataXML(MSEBoxModel *bm, xmlNodePtr parent, char *parameterName, FPTYPE **array, int size, int checkType) {
 	FPTYPE *values = 0;

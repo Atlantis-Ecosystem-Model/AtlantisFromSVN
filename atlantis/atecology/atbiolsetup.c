@@ -337,9 +337,6 @@
 #include "atecologyModule.h"
 #include "atbiolsetup.h"
 #include "atnamelist.h"
-#include "convertXML.h"
-#include "atbiolParamIO.h"
-#include "atbiolUtil.h"
 
 char **cohortParamStrings;
 
@@ -501,15 +498,15 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	 *	Build the tracer array
 	 *	This will build the trnamelist tracer array.
 	 */
-	buildTracerArray(bm);
-	buildEPInameList(bm);
+	Build_TrName_NameList(bm);
+	Build_EPI_NameList(bm);
 
 	/* Now set the index of each tracer based on the position in the initial condition netcdf file */
 	Set_Tracer_Index(bm, llogfp);
 	Set_Epiben_Index(bm, llogfp);
 
 	/* Build the diagnostic bm->diag array */
-	buildDdiagnamelist(bm);
+	Build_Diagnostic_NameList(bm);
 
 	assignTracerArrays(bm);
 
@@ -634,9 +631,9 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	if (bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
-		printEatDiagnostics(bm, llogfp, 0, wc_id, 3);
-		printEatDiagnostics(bm, llogfp, 0, sed_id, 3);
-		printEatDiagnostics(bm, llogfp, 0, epi_id, 3);
+		Print_Eat_Diagnostics(bm, llogfp, 0, wc_id, 3);
+		Print_Eat_Diagnostics(bm, llogfp, 0, sed_id, 3);
+		Print_Eat_Diagnostics(bm, llogfp, 0, epi_id, 3);
 	}
 
 	/* Enter diet parameters for fish catch */
@@ -1945,8 +1942,8 @@ void Ecology_Free(MSEBoxModel *bm) {
 
 	printf("Freeing biology specific arrays\n");
 
-	freeTracerArray(bm);
-	freeEpiTracerArray(bm);
+	Tracer_Array_Free(bm);
+	Epi_Tracer_Array_Free(bm);
 
 	printf("Freeing the home range structures */");
 	Free_HomeRange_Structures(bm);
@@ -2058,7 +2055,7 @@ void Ecology_Free(MSEBoxModel *bm) {
  *	Check the migration data is valid.
  *
  */
-void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int param, int adultIndex) {
+static void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int param, int adultIndex) {
 	int sp;
 	int counter;
 	char str[200];
@@ -2382,12 +2379,12 @@ static void Setup_Invade(MSEBoxModel *bm) {
 	/* Start with functional group tracer ID - get youngest cohort for all
 	 as actually only used for invertebrates, any vertebrates have a
 	 cohort specific call to FunctGroupArray[].NumsTracers[] in
-	 the InvadingSpecies()
+	 the Invading_Species()
 	 */
 	bm->InvaderPID = FunctGroupArray[bm->InvaderIndex].totNTracers[0];
 
 	/*** Set up Invading species spread array - to be used as an interpolated
-	 scalar through time in InvadingSpecies()
+	 scalar through time in Invading_Species()
 
 	 Start by finding timestep associated with intermediate spread of the
 	 front of invading species - so know how many subarrays are needed

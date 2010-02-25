@@ -1,7 +1,7 @@
 /**
 \file
 \brief C file for running the calibration tools
-\ingroup atecology
+\ingroup atEcology
 
     File:		atcalibtools.c
 	Created:	5/10/2005
@@ -55,7 +55,7 @@
  *   totden:	tot numbers for each vertebrate group in each cohort
  *
  */
-void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcall, FILE *llogfp)
+void Ecology_Test_Fish_Total(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcall, FILE *llogfp)
 {
 	int ij = 0, k = 0, n = 0, sp = 0, den;
 	FPTYPE diff = 0, buffsize = 0, totold = 0, totnew = 0;

@@ -90,7 +90,7 @@
 
 
  20-01-2009 Bec Gorton
- Fixed the Invert_Migration function. Changed all code in this function to
+ Fixed the Ecology_Invert_Migration function. Changed all code in this function to
  use the K_num_tot_sp and then check the isVertebrate flag instead of using the
  K_num_vert_sp flag. Changed all code to use the getCurrentStockID function.
  Change the code to use the number of cohorts stored with each functional group in the
@@ -117,12 +117,12 @@
  Merged in trunk changes to get same movement outcomes.
 
  29-01-2010 Bec Gorton
- Updated the CalculateClearanceRates function to reflect a possible issue in the main code.
+ Updated the Calculate_Species_Clearance_Rate function to reflect a possible issue in the main code.
  Will need to check with Beth.
  Also updated code to use the renamed harvest functions.
 
  17-02-2010 Bec Gorton
- Removed the VERTfoodAnim, VERTfoodPlant and VERTfoodDead arrays as these can just be variables in CalculateClearanceRates.
+ Removed the VERTfoodAnim, VERTfoodPlant and VERTfoodDead arrays as these can just be variables in Calculate_Species_Clearance_Rate.
 
  ************************************************************************************
 
@@ -209,7 +209,12 @@
 #include "atecology.h"
 #include <atHarvestLib.h>
 
-FPTYPE CalculateClearanceRates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, int ij, FPTYPE ***preyamt) {
+/**
+ * \brief Calculate the clearance rate of the given cohort of the species in the ijth box.
+ *
+ *
+ */
+static FPTYPE Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, int ij, FPTYPE ***preyamt) {
 
 	FPTYPE step1, clear;
 	int prey, chrtstage;
@@ -224,12 +229,11 @@ FPTYPE CalculateClearanceRates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort
 	FPTYPE VERTfoodPlant = 0.0;
 	FPTYPE VERTfoodDead = 0.0;
 
-
 	C_SP = FunctGroupArray[sp].processProps[cohort].SP_C_per_day;
 	mum_SP = FunctGroupArray[sp].processProps[cohort].mum_per_day;
 
 	if (bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
-		fprintf(llogfp, "CalculateClearanceRates input parameters sp = %d, cohort = %d, E1_sp = %e, E2_sp = %e, E3_sp = %e, KDEP_sp = %e\n", sp, cohort, E1_sp,
+		fprintf(llogfp, "Calculate_Species_Clearance_Rate input parameters sp = %d, cohort = %d, E1_sp = %e, E2_sp = %e, E3_sp = %e, KDEP_sp = %e\n", sp, cohort, E1_sp,
 				E2_sp, E3_sp, KDEP_sp);
 
 		fprintf(llogfp, "FunctGroupArray[sp].processProps[cohort].SP_C = %.20e\n", C_SP);
@@ -319,7 +323,7 @@ FPTYPE CalculateClearanceRates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort
 	if (bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
 		fprintf(
 				llogfp,
-				"CalculateClearanceRates sp = %d, cohort = %d, box = %d, VERTfoodAnim[ij][cohort] = %.20e, VERTfoodPlant[ij][cohort] = %.20e, VERTfoodDead[ij][cohort] = %.20e, clear = %.20e\n",
+				"Calculate_Species_Clearance_Rate sp = %d, cohort = %d, box = %d, VERTfoodAnim[ij][cohort] = %.20e, VERTfoodPlant[ij][cohort] = %.20e, VERTfoodDead[ij][cohort] = %.20e, clear = %.20e\n",
 				sp, cohort, ij, VERTfoodAnim, VERTfoodPlant, VERTfoodDead, clear);
 	}
 
@@ -332,7 +336,7 @@ FPTYPE CalculateClearanceRates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort
  *
  *
  */
-void calculatePreyValues(MSEBoxModel *bm, FPTYPE ***preyamt, FILE *llogfp) {
+static void Calculate_Prey_Values(MSEBoxModel *bm, FPTYPE ***preyamt, FILE *llogfp) {
 
 	int ij, k, sp, flagsp, stock_id, n, sn, rn, den, rij, rangeid, nid, pid;
 	int spjmin, spjmax, spamin, spamax;
@@ -556,7 +560,7 @@ void calculatePreyValues(MSEBoxModel *bm, FPTYPE ***preyamt, FILE *llogfp) {
  *	\brief This routine calculates any movements by vertebrates
  *	(horizontal or vertical)
  */
-void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
+void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 	int ij = 0, k = 0, n = 0, qrt = 0, sp = 0, nid = 0, flagmother = 0, layerk = 0, diff = 0, relk = 0, flagsp = 0, /*spjmin = 0, spjmax = 0, spamin =
 	 0, spamax = 0,*/age_mat = 0, sp_ddepend_move = 0, day_part = 0, localised_recruit = 0, sn = 0, rn = 0, den = 0, pid = 0, diffdeep = 0, totaldeep = 0,
 			mig_done = 0, spmigrate = 0, bearlive = 0, stage = 0, flagimposecatch = 0, chrtstage = 0, flagdem = 0, stock_id = 0, spupdatemig = 0, i = 0,
@@ -602,7 +606,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 	 about accidently calling a box that isn't in the geometry being used. */
 	midpoint = bm->boxes[1].inside.y;
 
-	ParameterQ10(bm, &bm->boxes[1], ldayt, 1, 0, bm->boxes[1].nz - 1, midpoint, wc_id, llogfp);
+	Parameter_Q10(bm, &bm->boxes[1], ldayt, 1, 0, bm->boxes[1].nz - 1, midpoint, wc_id, llogfp);
 
 	day_part = bm->flagday; // 1 = day time, 0 = night time
 	qrt = bm->QofY;
@@ -635,7 +639,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 
 	/* Determine tot numbers per cohort per species and total
 	 amount of each prey in each box of the bay */
-	calculatePreyValues(bm, preyamt, llogfp);
+	Calculate_Prey_Values(bm, preyamt, llogfp);
 
 	if (do_debug && (bm->move_check < no_move_check) && (bm->move_check < bm->K_num_tot_sp)) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -1003,7 +1007,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 							if (sp_ddepend_move > sedentary_move) {
 
 								/* Calculate potential growth as an index of habitat suitability */
-								clear = CalculateClearanceRates(bm, llogfp, sp, n, ij, preyamt);
+								clear = Calculate_Species_Clearance_Rate(bm, llogfp, sp, n, ij, preyamt);
 
 								//roc[ij][n] = E1_sp * clear;
 
@@ -1857,7 +1861,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
  *
  */
 
-void Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
+void Ecology_Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 	int fgIndex;
 	int ij = 0, k = 0, n = 0, day_part = 0, pid = 0, layerk = 0, diffdeep = 0, totaldeep = 0, sp = 0, flagsp = 0, migij = 0, sp_ddepend_move = 0, sp_geo_move =
 			0, spmigrate = 0, cohort = 0, do_debug = 0;
@@ -2274,7 +2278,7 @@ void Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
  *	Incudes scaling for vertebrate and invertebrate groups
  *
  */
-void InvadingSpecies(MSEBoxModel *bm, double dt, FILE *llogfp) {
+void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	int ij = 0, k = 0, den = 0, n = 0, curr_ind = 0, last_ind = 0;
 	double InvadeScalar = 0.0, InvadeHowFar = 0.0, step1 = 0.0;
 

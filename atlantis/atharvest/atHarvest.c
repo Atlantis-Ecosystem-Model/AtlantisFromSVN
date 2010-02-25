@@ -1741,7 +1741,7 @@ int Harvest_Get_Num_Gear_Changes(MSEBoxModel *bm, int nf, FILE *llogfp) {
 /**
  * \brief Update the totCatch, totdiscards values and then update the related fishery tracers.
  *
- * 	This is called from within ecology - WaterColumnBox and EpibethicBox to update the tracers based on calculations in Harvest_Do_Fishing_And_ByCatch
+ * 	This is called from within ecology - Water_Column_Box and EpibethicBox to update the tracers based on calculations in Harvest_Do_Fishing_And_ByCatch
  *
  *
  *

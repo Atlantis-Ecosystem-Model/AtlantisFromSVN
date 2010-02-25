@@ -1,7 +1,7 @@
-/************************************************************************//**
+/**
  *	\file
  *	\brief This file contains function associated with loading the phyiochem group information.
- * \ingroup atUtil
+ * \ingroup atEcology
  *
  * Revisions:
  *		09/09/2008 Bec Gorton : Added the diagnostic flux and tolerance values to the PhysioChemStruct structure.
@@ -30,7 +30,7 @@
 #include "atecology.h"
 
 
-void addPhyioChemTracer(MSEBoxModel *bm, FILE *llogfp, int index,
+static void Add_Phyio_Chem_Tracer(MSEBoxModel *bm, FILE *llogfp, int index,
 		char *name, int *tracerIndex, int flux, int tol, int biol,
 		int *debugIndex,
         void (*fp)(MSEBoxModel *bm, FILE *llogfp, int processType, int index, FPTYPE *localWCTracers, FPTYPE *localSEDTracers,
@@ -54,7 +54,7 @@ void addPhyioChemTracer(MSEBoxModel *bm, FILE *llogfp, int index,
 /*
  * /brief This function sets up the PhysioChemArray.
  */
-void assignPhysioChem(MSEBoxModel *bm, FILE *llogfp)
+void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
 {
 	int  i = 0;
 
@@ -64,25 +64,25 @@ void assignPhysioChem(MSEBoxModel *bm, FILE *llogfp)
 
 	PhysioChemArray = (PhysioChemStruct *)malloc(sizeof(PhysioChemStruct) * bm->K_num_physiochem);
 
-    addPhyioChemTracer(bm, llogfp, i++, "NH3", &NH3_i, 0, 1, 0, NULL, AmmoniumROC);
+    Add_Phyio_Chem_Tracer(bm, llogfp, i++, "NH3", &NH3_i, 0, 1, 0, NULL, AmmoniumROC);
 	if(bm->flagIsEstuary)
-		addPhyioChemTracer(bm, llogfp, i++, "SED", &SED_i, 0, 1, 0, NULL, NULL);
-    addPhyioChemTracer(bm, llogfp, i++, "NO3", &NO3_i, 0, 1, 0, NULL, NitrateROC);
-    addPhyioChemTracer(bm, llogfp, i++, "DON", &DON_i, 0, 1, 0, NULL, DONROC);
-    addPhyioChemTracer(bm, llogfp, i++, "MicroNut", &MicroNut_i, 0, 1, 1, NULL, MicronutrientROC);
-    addPhyioChemTracer(bm, llogfp, i++, "Oxygen", &Oxygen_i, 0, 0, 0, NULL, OxygenROC);
-    addPhyioChemTracer(bm, llogfp, i++, "Si", &Si_i, 0, 1, 0, NULL, DissolvedSilicaROC);
-    addPhyioChemTracer(bm, llogfp, i++, "Det_Si", &Det_Si_i, 0, 1, 0, NULL, DetritalSilicaROC);
+		Add_Phyio_Chem_Tracer(bm, llogfp, i++, "SED", &SED_i, 0, 1, 0, NULL, NULL);
+    Add_Phyio_Chem_Tracer(bm, llogfp, i++, "NO3", &NO3_i, 0, 1, 0, NULL, NitrateROC);
+    Add_Phyio_Chem_Tracer(bm, llogfp, i++, "DON", &DON_i, 0, 1, 0, NULL, DONROC);
+    Add_Phyio_Chem_Tracer(bm, llogfp, i++, "MicroNut", &MicroNut_i, 0, 1, 1, NULL, MicronutrientROC);
+    Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Oxygen", &Oxygen_i, 0, 0, 0, NULL, OxygenROC);
+    Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Si", &Si_i, 0, 1, 0, NULL, DissolvedSilicaROC);
+    Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Det_Si", &Det_Si_i, 0, 1, 0, NULL, DetritalSilicaROC);
 
-	addPhyioChemTracer(bm, llogfp, i++, "Light", &Light_i, 0, 0, 0, NULL, NULL);
-	addPhyioChemTracer(bm, llogfp, i++, "Temp", &Temp_i, 0, 0, 0, NULL, NULL);
-	addPhyioChemTracer(bm, llogfp, i++, "Denitrifiction", &Denitrification_i, 1, 0, 0, NULL, NULL);
-	addPhyioChemTracer(bm, llogfp, i++, "Nitrification", &Nitrification_i, 1, 0, 0, NULL, NULL);
-	addPhyioChemTracer(bm, llogfp, i++, "Chl_a", &Chl_a_i, 1, 0, 0, NULL, NULL);
-	addPhyioChemTracer(bm, llogfp, i++, "Stress", &Stress_i, 1, 0, 0, NULL, NULL);
-	addPhyioChemTracer(bm, llogfp, i++, "DiagNGain", &DiagNGain_i, 1, 0, 0, NULL, NULL);
-	addPhyioChemTracer(bm, llogfp, i++, "DiagNLoss", &DiagNLoss_i, 1, 0, 0, NULL, NULL);
-	addPhyioChemTracer(bm, llogfp, i++, "DiagNFlux", &DiagNFlux_i, 1, 0, 0, NULL, NULL);
+	Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Light", &Light_i, 0, 0, 0, NULL, NULL);
+	Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Temp", &Temp_i, 0, 0, 0, NULL, NULL);
+	Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Denitrifiction", &Denitrification_i, 1, 0, 0, NULL, NULL);
+	Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Nitrification", &Nitrification_i, 1, 0, 0, NULL, NULL);
+	Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Chl_a", &Chl_a_i, 1, 0, 0, NULL, NULL);
+	Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Stress", &Stress_i, 1, 0, 0, NULL, NULL);
+	Add_Phyio_Chem_Tracer(bm, llogfp, i++, "DiagNGain", &DiagNGain_i, 1, 0, 0, NULL, NULL);
+	Add_Phyio_Chem_Tracer(bm, llogfp, i++, "DiagNLoss", &DiagNLoss_i, 1, 0, 0, NULL, NULL);
+	Add_Phyio_Chem_Tracer(bm, llogfp, i++, "DiagNFlux", &DiagNFlux_i, 1, 0, 0, NULL, NULL);
 
 	return;
 }
@@ -92,7 +92,7 @@ void assignPhysioChem(MSEBoxModel *bm, FILE *llogfp)
  *
  *	Frees up each of the tracer arrays and then the PhysioChemArray array.
  */
-void freePhysioChemMemory(MSEBoxModel *bm)
+void Ecology_PhysioChem_Free(MSEBoxModel *bm)
 {
 	free(PhysioChemArray);
 }

@@ -28,27 +28,39 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp);
 void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp);
 
 void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp);
-void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp);
+void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp);
 
 /* Migration prototypes */
-void Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp);
-void InvadingSpecies(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp);
-void Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp);
+void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp);
+void Ecology_Invading_Species(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp);
+void Ecology_Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp);
 
 /* Warning and testing prototypes */
-void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcall, FILE *llogfp);
+void Ecology_Test_Fish_Total(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcall, FILE *llogfp);
 void Ecology_Starve_Notice(MSEBoxModel *bm, FILE *llogfp);
 
 FPTYPE Spawn(int species, FPTYPE KSPA_SP, FPTYPE FSP_SP, FPTYPE SN, FPTYPE RN, FPTYPE FSPB_SP, FILE *llogfp);
-int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk);
+
 
 
 void Ecology_Set_Index_Name_ID(MSEBoxModel *bm);
 
 void    Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp);
 
-
 /* Warning and testing prototypes */
 void	Ecology_Boundary_Check(MSEBoxModel *bm, FILE *llogfp);
+
+/* Reading in forcing files */
+void	Ecology_Read_Recruit_TimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...));
+void	Ecology_Read_Enviro_Forcing(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...));
+
+
+/* PhysioChem tracers */
+void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp);
+void Ecology_PhysioChem_Free(MSEBoxModel *bm);
+
+
+/* Time related prototypes */
+void    Ecology_Time_Check(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp);
 
 #endif /*ATECOLOGYLIB_H_*/

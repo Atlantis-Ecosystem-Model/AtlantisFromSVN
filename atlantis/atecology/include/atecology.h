@@ -219,20 +219,17 @@ void Irrig_and_Turb(MSEBoxModel *bm, FPTYPE *Irrig, FPTYPE *Turb);
 void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox);
 
-void SedimentBox(MSEBoxModel *bm, FPTYPE dtsz, FPTYPE *localWCTracers, FPTYPE *localSEDTracers, FPTYPE *localEPITracers, FPTYPE *localDiagTracers,
+void Sediment_Box(MSEBoxModel *bm, FPTYPE dtsz, FPTYPE *localWCTracers, FPTYPE *localSEDTracers, FPTYPE *localEPITracers, FPTYPE *localDiagTracers,
 		FPTYPE *localFishTracers, FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux, FPTYPE *localDiagFlux, FPTYPE *localFishFlux, FILE *llogfp);
-void WaterColumnBox(MSEBoxModel *bm, FPTYPE dtsz, FPTYPE *localWCTracers, FPTYPE *localSEDTracers, FPTYPE *localEPITracers, FPTYPE *localDiagTracers,
+void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, FPTYPE *localWCTracers, FPTYPE *localSEDTracers, FPTYPE *localEPITracers, FPTYPE *localDiagTracers,
 		FPTYPE *localFishTracers, FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux, FPTYPE *localDiagFlux, FPTYPE *localFishFlux, FILE *llogfp);
-void EpibenthicBox(MSEBoxModel *bm, FPTYPE dtsz, FPTYPE *localWCTracers, FPTYPE *localSEDTracers, FPTYPE *localEPITracers, FPTYPE *localDiagTracers,
+void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, FPTYPE *localWCTracers, FPTYPE *localSEDTracers, FPTYPE *localEPITracers, FPTYPE *localDiagTracers,
 		FPTYPE *localFishTracers, FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux, FPTYPE *localDiagFlux, FPTYPE *localFishFlux, FILE *llogfp);
 
-//void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYPE Biom, FPTYPE divideValue, FPTYPE multValue);
-void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYPE SN, FPTYPE RN, FPTYPE NUMS, FPTYPE propSediment, FPTYPE propWater);
+void Calculate_Catch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYPE SN, FPTYPE RN, FPTYPE NUMS, FPTYPE propSediment, FPTYPE propWater);
 
-//void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxdeep, int totaldeep,
-//        int nz, FPTYPE Biom, FPTYPE divideValue, FPTYPE multValue);
 void setFStat(MSEBoxModel *bm, FPTYPE *FstatPool, int fgIndex);
-FPTYPE getAreaHab(MSEBoxModel *bm, int guild, int cohot);
+FPTYPE Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohot);
 
 /* Vertebrate prototypes */
 void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE *availcatch, FPTYPE ***SP, FILE *llogfp);
@@ -251,8 +248,8 @@ void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp);
 void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, FPTYPE **cover_info, FPTYPE cdepth, FILE *llogfp);
 void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE Biom, FPTYPE Dens, FPTYPE Wgt, FPTYPE *mort, FPTYPE *waste, FILE *llogfp);
 
-void calculatePelagicBactScale(MSEBoxModel *bm, FPTYPE *localWCTracers);
-void calculateSedBactScale(MSEBoxModel *bm, int processType, FPTYPE *localWCTracers, FPTYPE *localSEDTracers);
+void Calculate_PelagicBact_Scale(MSEBoxModel *bm, FPTYPE *localWCTracers);
+void Calculate_SedBact_Scale(MSEBoxModel *bm, int processType, FPTYPE *localWCTracers, FPTYPE *localSEDTracers);
 FPTYPE calculateBBScale(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE *localSEDTracers);
 
 /* Biological prototypes */
@@ -272,16 +269,16 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPT
 
 void Output_Diet_Check(MSEBoxModel *bm, FILE *llogfp);
 
-void ParameterQ10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth, int clayer, FPTYPE midpoint, int flagmodel, FILE *llogfp);
+void Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth, int clayer, FPTYPE midpoint, int flagmodel, FILE *llogfp);
 void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SC, FPTYPE availfish, FPTYPE grazedfish, FPTYPE ***SP, FILE *llogfp);
 
-void Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE KDEP_sp, FPTYPE sDLscale, FPTYPE sDRscale, FPTYPE sDCscale, FPTYPE **spPREYinfo,
+void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE KDEP_sp, FPTYPE sDLscale, FPTYPE sDRscale, FPTYPE sDCscale, FPTYPE **spPREYinfo,
 		FPTYPE *avail_BB, FPTYPE *localSEDTracers);
 
 void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, int macro_producer, FPTYPE sp, FPTYPE DIN, FPTYPE NH,
 		FPTYPE NO, FPTYPE Si, FPTYPE Fe, FPTYPE IRR, FPTYPE E_sp, FPTYPE mL_other, FPTYPE SPmax, FPTYPE area_hab);
 
-void TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth, int clayer, FPTYPE midpoint, int flagmodel, FPTYPE *ansH2Otemp,
+void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth, int clayer, FPTYPE midpoint, int flagmodel, FPTYPE *ansH2Otemp,
 		FILE *llogfp);
 
 void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTYPE SC, FPTYPE RC, FPTYPE NUMS, int predcase, int chrt, FPTYPE E1_sp, FPTYPE E2_sp,
@@ -291,13 +288,13 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTYPE 
 
 /* Error checking */
 void Call_Diagnostics(MSEBoxModel *bm, int level_id, FILE *llogfp, int qnancall);
-void MaxFluxCheck(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int *fluxpool, int *fluxn, FPTYPE *localWCFlux, FPTYPE *localSEDFlux,
+void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int *fluxpool, int *fluxn, FPTYPE *localWCFlux, FPTYPE *localSEDFlux,
 		FPTYPE *localEPIFlux, FILE *llogfp);
 
-void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_id, double wcFlux, double wcFlux1, double wcFlux2, double wcFlux3,
+void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_id, double wcFlux, double wcFlux1, double wcFlux2, double wcFlux3,
 		double wcFlux4, double smFlux, double epiFlux, double TotFlux, double FishingFlux, FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux,
 		FILE *llogfp);
-void printEatDiagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, int processType, int diagType);
+void Print_Eat_Diagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, int processType, int diagType);
 
 /* Record output prototypes */
 

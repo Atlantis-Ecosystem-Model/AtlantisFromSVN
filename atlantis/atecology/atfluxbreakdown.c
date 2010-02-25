@@ -1,7 +1,7 @@
 /**
  \file
  \brief C file for handling diagnostic printouts
- \ingroup atecology
+ \ingroup atEcology
 
  File:	atfluxbreakdown.c
  Author:	Beth Fulton
@@ -14,14 +14,14 @@
 
  02-02-2009 Beth Fulton
  Changed all use of wc_id, sed_id and epi_id to WC, SED and EPIFAUNA.
- Changed the MaxFluxCheck and PrintFlux functions to no longer expect the NETflux, Sedflux and epiflux arrays
+ Changed the Max_Flux_Check and Print_Flux functions to no longer expect the NETflux, Sedflux and epiflux arrays
  and to use the bm->atEcologyModule tracer arrays instead.
 
  03-02-2009 Bec Gorton
  Changed the age structured biomass tracer output to show the adult and juv tracer values.
 
  11-04-5009 Bec Gorton
- Changed the printFlux code to use the PhysioChem tracer array to print
+ Changed the Print_Flux code to use the PhysioChem tracer array to print
  out the physic chem tracer information to the log file.
 
  **/
@@ -41,7 +41,7 @@
  *	Routine to check for largest flux
  *	- FIX need to update this so it really works
  */
-void MaxFluxCheck(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int *fluxpool, int *fluxn, FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux, FILE *llogfp) {
+void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int *fluxpool, int *fluxn, FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux, FILE *llogfp) {
 	int ans = 0, fluxnum = 0, fcnum = 0, flux_sp = 0, flagsp = 0;
 	double maxflux = -MAXDOUBLE, valcheck = 0;
 	int fgIndex, n;
@@ -319,7 +319,7 @@ void MaxFluxCheck(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int *
 		}
 		break;
 	default:
-		quit("No such callerid defined for MaxFluxCheck - how did it get here?\n");
+		quit("No such callerid defined for Max_Flux_Check - how did it get here?\n");
 		break;
 
 	}
@@ -414,7 +414,7 @@ void Call_Diagnostics(MSEBoxModel *bm, int level_id, FILE *llogfp, int qnancall)
  * \brief Routine to print out fluxes to log file
  *
  */
-void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_id, double wcFlux, double wcFlux1, double wcFlux2, double wcFlux3,
+void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_id, double wcFlux, double wcFlux1, double wcFlux2, double wcFlux3,
 		double wcFlux4, double smFlux, double epiFlux, double TotFlux, double FishingFlux, FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux, FILE *llogfp) {
 	int n = 0;
 	int fgIndex, index;
@@ -651,7 +651,7 @@ void PrintFlux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_
  *  Print the GRAZEInfo values for diagnostic purposes.
  *
  */
-void printGrazeInfoValues(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, int processType) {
+static void Print_GrazeInfo_Values(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, int processType) {
 
 	switch (habitat) {
 	case wc_id:
@@ -671,7 +671,7 @@ void printGrazeInfoValues(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat,
  *
  *
  */
-void printSPEATValue(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, int processType) {
+static void Print_SPEAT_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, int processType) {
 	int prey;
 	int cohort;
 
@@ -706,7 +706,7 @@ void printSPEATValue(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, int 
  *
  *
  */
-void printPreyEatenValue(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, int processType) {
+static void Print_PreyEaten_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, int processType) {
 	switch (habitat) {
 	case wc_id:
 		fprintf(llogfp, "preyEaten %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].processProps[0].preyEaten[habitat]);
@@ -731,7 +731,7 @@ void printPreyEatenValue(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, 
  *
  *
  */
-void printPreyInfoValue(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, int processType) {
+static void Print_PreyInfo_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, int processType) {
 	switch (habitat) {
 	case wc_id:
 		fprintf(llogfp, "preyValue %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, PREYinfo[guild][habitat]);
@@ -750,7 +750,7 @@ void printPreyInfoValue(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, i
  *
  *
  */
-void printVertPreyInfoValue(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, int processType) {
+void Print_VertPreyInfo_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, int processType) {
 	int cohort;
 
 	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
@@ -773,7 +773,7 @@ void printVertPreyInfoValue(MSEBoxModel *bm, FILE *llogfp, int guild, int habita
  *
  *
  */
-void printEATINGinfoValue(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, int processType) {
+static void Print_EATINGinfo_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, int processType) {
 	switch (habitat) {
 	case wc_id:
 		fprintf(llogfp, "preyAvailValue %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, EATINGinfo[guild][habitat]);
@@ -803,7 +803,7 @@ void printEATINGinfoValue(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat,
  *
  *
  */
-void printEatDiagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, int processType, int diagType) {
+void Print_Eat_Diagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, int processType, int diagType) {
 	int sp;
 	void (*fp)(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, int processType); // Function pointer
 	void (*vertfp)(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, int processType); // Function pointer
@@ -811,27 +811,26 @@ void printEatDiagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, int processTy
 
 	switch (diagType) {
 	case 0:
-		fp = printPreyInfoValue;
-		vertfp = printVertPreyInfoValue;
+		fp = Print_PreyInfo_Value;
+		vertfp = Print_VertPreyInfo_Value;
 		fprintf(logfp, "Prey info values\n");
 		break;
 	case 1:
-		fp = printPreyEatenValue;
+		fp = Print_PreyEaten_Value;
 		fprintf(logfp, "Prey eaten values after %d, %s\n", guild, FunctGroupArray[guild].groupCode);
 		break;
 	case 2:
-		fp = printGrazeInfoValues;
+		fp = Print_GrazeInfo_Values;
 		fprintf(logfp, "GrazeInfo values after %d, %s\n", guild, FunctGroupArray[guild].groupCode);
 		break;
 	case 3:
-		fp = printSPEATValue;
+		fp = Print_SPEAT_Value;
 		fprintf(logfp, "spEat values\n");
 		break;
 	case 4:
-		fp = printEATINGinfoValue;
+		fp = Print_EATINGinfo_Value;
 		fprintf(logfp, "EATINGinfo values\n");
 		break;
-
 	}
 
 	switch (processType) {

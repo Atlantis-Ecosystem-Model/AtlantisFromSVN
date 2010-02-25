@@ -1,13 +1,13 @@
 /**
-\file
-\brief C file for process subroutines for south east ecological model
-\ingroup atecology
+ \file
+ \brief C file for process subroutines for south east ecological model
+ \ingroup atEcology
 
-   File:	attime.c
-   Author:	Beth Fulton
-   Created:	21/9/2004
-   Purpose:	C file for process subroutines for south east ecological model
-   Revisions:
+ File:	attime.c
+ Author:	Beth Fulton
+ Created:	21/9/2004
+ Purpose:	C file for process subroutines for south east ecological model
+ Revisions:
 
  11/8/2004 Created msetime.c from time routines in mseecomproc.c
 
@@ -28,8 +28,8 @@
  i can check the projection is correct.
 
  16-02-2010 Bec Gorton
- Added the BioActive function to this file.
-**/
+ Added the Bio_Active function to this file.
+ **/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -38,11 +38,10 @@
 #include "atecology.h"
 #include <atHarvestLib.h>
 
-
-
-static int TimeODay(MSEBoxModel *bm, double modeldt, double startday, double nowday);
+static int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday);
 static void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt);
-static void  BioActive(MSEBoxModel *bm, FILE *llogfp);
+static void Bio_Active(MSEBoxModel *bm, FILE *llogfp);
+static void Time_OYr(MSEBoxModel *bm, FPTYPE thisday);
 
 /*************************************************************************//**
  *	This routine is the main time procedure in the ecological module.
@@ -55,36 +54,34 @@ static void  BioActive(MSEBoxModel *bm, FILE *llogfp);
  *  Outputs :
  *  time information for the MSEBoxModel (Time of year etc)
  */
-void  TimeCheck(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
-{
-	FPTYPE  ht=bm->t;	/* Was ht=bm->hd.t; but one now used gives peak	in summer when wanted */
-	FPTYPE  thisday = bm->dayt;
-	FPTYPE  lastday = bm->predayt;
+void Ecology_Time_Check(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp) {
+	FPTYPE ht = bm->t; /* Was ht=bm->hd.t; but one now used gives peak	in summer when wanted */
+	FPTYPE thisday = bm->dayt;
+	FPTYPE lastday = bm->predayt;
 	int newflagday = 0;
 	int totnz = bm->wcnz + bm->sednz;
 	int i = 0, j = 0;
 
-	if(verbose > 1)
+	if (verbose > 1)
 		printf("checking the time\n");
 
-
 	/* Calculate time of day, time of year and temperature sensitive parameters of models */
-	thisday = ht/86400.0;
+	thisday = ht / 86400.0;
 
 	if (thisday >= (lastday + 1.0)) {
-       lastday = thisday;
-	   TimeOYr(bm, thisday);
+		lastday = thisday;
+		Time_OYr(bm, thisday);
 
 		/* Reset the checked array */
-		for(i=0; i<bm->nbox; i++){
-			for(j=0; j<totnz; j++){
+		for (i = 0; i < bm->nbox; i++) {
+			for (j = 0; j < totnz; j++) {
 				bm->checkedalready[i][j] = 0;
 			}
 		}
 
 	}
 
-	newflagday = TimeODay(bm, dt, lastday, thisday);
+	newflagday = Time_ODay(bm, dt, lastday, thisday);
 
 	/* Reset MSEBoxModel values */
 	bm->dayt = thisday;
@@ -92,12 +89,11 @@ void  TimeCheck(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
 	bm->flagday = newflagday;
 
 	/* Determine activitiy states of dynamic components */
-	BioActive(bm, llogfp);
+	Bio_Active(bm, llogfp);
 	Harvest_Set_Fishery_Active(bm, llogfp);
 
 	return;
 }
-
 
 /**
  * \brief Computing time of year
@@ -106,8 +102,7 @@ void  TimeCheck(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp)
  *	purposes of seasonal activties (like spawning and migration)
  *
  */
-void TimeOYr(MSEBoxModel *bm, FPTYPE thisday)
-{
+void Time_OYr(MSEBoxModel *bm, FPTYPE thisday) {
 	int DaysInQ = 0;
 	int PointInYear = 0;
 	int DayInQuarter = 0;
@@ -119,46 +114,46 @@ void TimeOYr(MSEBoxModel *bm, FPTYPE thisday)
 	int DayofWeek = bm->DofW;
 	int NewWeek = 0;
 
-	if( (thisday/365.0) < 1.0 )
-		PointInYear = (int)(floor(thisday + 0.5));
+	if ((thisday / 365.0) < 1.0)
+		PointInYear = (int) (floor(thisday + 0.5));
 	else
-		PointInYear = (int)(floor((thisday/365.0 - floor(thisday/365.0))*365.0 + 0.5));
+		PointInYear = (int) (floor((thisday / 365.0 - floor(thisday / 365.0)) * 365.0 + 0.5));
 
 	/* Work out day of the week */
 	DayofWeek++;
-	if(DayofWeek > 6){
+	if (DayofWeek > 6) {
 		DayofWeek = 0;
 		NewWeek = 1;
 	} else
 		NewWeek = 0;
 
 	/* Work out the month of the year 0 - 11 (NOT 1 - 12) */
-	ThisMonth = (int)(floor(PointInYear/30.0));
-	if(ThisMonth > 11)
+	ThisMonth = (int) (floor(PointInYear / 30.0));
+	if (ThisMonth > 11)
 		ThisMonth = 11;
 
 	DayInMonth = PointInYear - 30 * ThisMonth;
 
-	if(DayInMonth > 30)
+	if (DayInMonth > 30)
 		DayInMonth = 30;
 
-	if((!DayInMonth) || (bm->MofY < ThisMonth))
+	if ((!DayInMonth) || (bm->MofY < ThisMonth))
 		NewMonth = 1;
 
-	if(NewMonth){
-		if(bm->dayt < 1)
+	if (NewMonth) {
+		if (bm->dayt < 1)
 			bm->lastMofY = 11;
 		else
 			bm->lastMofY = bm->MofY;
 
-	/* Work out BiMonth (i.e. which bimonthly period of the year currently in) */
-		if(bm->dayt < 1)
+		/* Work out BiMonth (i.e. which bimonthly period of the year currently in) */
+		if (bm->dayt < 1)
 			bm->LastBiM = 5;
 		else
 			bm->LastBiM = bm->BiM;
 	}
 
-	switch(ThisMonth){
+	switch (ThisMonth) {
 	case 0:
 	case 1:
 		bm->BiM = 0;
@@ -186,25 +181,25 @@ void TimeOYr(MSEBoxModel *bm, FPTYPE thisday)
 	}
 
 	/* Work out the quarter of the year etc */
-	if(PointInYear <= 90) {
+	if (PointInYear <= 90) {
 		QuarterOfYear = 0;
 		DayInQuarter = PointInYear;
-	} else if( (PointInYear > 90) && (PointInYear <= 181) ) {
+	} else if ((PointInYear > 90) && (PointInYear <= 181)) {
 		QuarterOfYear = 1;
 		DayInQuarter = PointInYear - 90;
-	} else if( (PointInYear > 181) && (PointInYear <= 272) ) {
+	} else if ((PointInYear > 181) && (PointInYear <= 272)) {
 		QuarterOfYear = 2;
 		DayInQuarter = PointInYear - 181;
 	} else {
 		QuarterOfYear = 3;
 		DayInQuarter = PointInYear - 272;
 	}
-	if( QuarterOfYear < 3 )
+	if (QuarterOfYear < 3)
 		DaysInQ = 91;
 	else
 		DaysInQ = 92;
 	bm->HowFar = DayInQuarter / DaysInQ;
-	if( QuarterOfYear < 3)
+	if (QuarterOfYear < 3)
 		NextQuarterOfYear = QuarterOfYear + 1;
 	else
 		NextQuarterOfYear = 0;
@@ -223,7 +218,6 @@ void TimeOYr(MSEBoxModel *bm, FPTYPE thisday)
 	return;
 }
 
-
 /**
  *\brief Time of Day
  *	Sets the diel flag by determining from elapsed time in the day
@@ -234,64 +228,61 @@ void TimeOYr(MSEBoxModel *bm, FPTYPE thisday)
  *
  **/
 
-int TimeODay(MSEBoxModel *bm, double modeldt, double startday, double nowday)
+int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday){
 
-{
+	int daytime = 0, dayswitch = 0;
+	double timeleft = 0;
 
-      int daytime = 0, dayswitch = 0;
-      double timeleft = 0;
+	daytime = 1;
 
-      daytime = 1;
+	/* As nowday and startday passed after lastday updated on new days you start with
+	 startday == nowday and then they get out of step after that so need the "1 - ()"
+	 to get actual time left for the purposes of varying daylength calcs (doesn't
+	 matter for fixed daylengths as do get day/night eventually anyway)
+	 */
 
+	timeleft = 1 - (nowday - startday);
 
-      /* As nowday and startday passed after lastday updated on new days you start with
-         startday == nowday and then they get out of step after that so need the "1 - ()"
-         to get actual time left for the purposes of varying daylength calcs (doesn't
-         matter for fixed daylengths as do get day/night eventually anyway)
-       */
+	if (modeldt == 86400.0)
+		dayswitch = 0;
+	else if (modeldt == (86400.0 / 2.0))
+		dayswitch = 1;
+	else
+		dayswitch = 2;
 
-      timeleft = 1 - (nowday - startday);
+	switch (dayswitch) {
+	case one_dt: /* One timestep per day, assume always day */
+		daytime = 1;
+		break;
+	case two_dt: /* Two timesteps per day, assume 12 hours each
+	 of day and night, starting with day */
+		if (timeleft > 0.5)
+			daytime = 1;
+		else
+			daytime = 0;
+		break;
+	case other_dt:
+		/* For any other timestep size assume first 6 hours is night,
+		 then 12 hours day and then 6 hours of night
+		 */
+		if ((timeleft > 0.75) || (timeleft < 0.25))
+			daytime = 0;
+		else
+			daytime = 1;
+		break;
+	default:
+		quit("No such dayswitch defined (%d) - value must be between 0 and 2 currently\n", dayswitch);
+		break;
+	}
 
-      if( modeldt == 86400.0)
-            dayswitch = 0;
-      else if(modeldt == (86400.0 / 2.0))
-            dayswitch = 1;
-      else
-            dayswitch = 2;
+	/* If worrying about exact daylength then set prop_ligh_time
+	 to proportion of the day length that the sky is light
+	 */
+	if (bm->lim_sun_hours)
+		Calculate_Prop_Light_Time(bm, timeleft, modeldt);
 
-      switch(dayswitch){
-      case one_dt: /* One timestep per day, assume always day */
-            daytime = 1;
-            break;
-      case two_dt: /* Two timesteps per day, assume 12 hours each
-                  of day and night, starting with day */
-            if(timeleft > 0.5)
-                  daytime = 1;
-            else
-                  daytime = 0;
-            break;
-      case other_dt:
-            /* For any other timestep size assume first 6 hours is night,
-               then 12 hours day and then 6 hours of night
-             */
-            if((timeleft > 0.75) || (timeleft < 0.25))
-                  daytime = 0;
-            else
-                  daytime = 1;
-            break;
-      default:
-            quit("No such dayswitch defined (%d) - value must be between 0 and 2 currently\n", dayswitch);
-            break;
-      }
-
-      /* If worrying about exact daylength then set prop_ligh_time
-         to proportion of the day length that the sky is light
-     */
-      if(bm->lim_sun_hours)
-            Calculate_Prop_Light_Time(bm, timeleft, modeldt);
-
-     // quit("");
-      return daytime;
+	// quit("");
+	return daytime;
 }
 
 /**
@@ -300,8 +291,7 @@ int TimeODay(MSEBoxModel *bm, double modeldt, double startday, double nowday)
  *  included in the bgm file
  *
  **/
-double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord)
-{
+double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord) {
 	double lon = 0.0, lat = 0.0;
 
 	/* Use the proj4 or sjwlib code to do the tranformation */
@@ -321,43 +311,42 @@ double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord)
  * Equations used to get P and D are off internet site on calculating daylength given latitude
  *
  **/
-void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
-{
+void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt) {
 	double prop_light = 1.0;
 	double prop_done = 1.0 - timeleft;
-	double latitude = 0.0, calendar_day = 0.0, P = 0.0, D = 0.0, D_in_sec = 0.0, prop_day_light = 0.0,
-		min_prop_day = 0.0, max_prop_day = 0.0, diff_to_max = 0.0, diff_to_min = 0.0;
+	double latitude = 0.0, calendar_day = 0.0, P = 0.0, D = 0.0, D_in_sec = 0.0, prop_day_light = 0.0, min_prop_day = 0.0, max_prop_day = 0.0, diff_to_max =
+			0.0, diff_to_min = 0.0;
 	int b = 0;
 
 	/* First calculate P */
-	calendar_day = (double)(bm->TofY);
+	calendar_day = (double) (bm->TofY);
 	P = asin(0.39795 * cos(0.2163108 + 2 * atan(0.9671396 * tan(0.00680 * (calendar_day - 186.0)))));
 
 	/* Now use that and current latitude to calculate day length */
-	for(b=0; b<bm->nbox; b++){
+	for (b = 0; b < bm->nbox; b++) {
 		latitude = Projection_GetLatitude(bm, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
 		//fprintf(bm->logFile, "latitude = %e\n", latitude);
 
-		D = 24.0 - (24.0/PI) * acos((sin(0.8333*PI/180.0) + sin(latitude * PI/180.0)*sin(P))/cos(latitude*PI/180.0)*cos(P));
+		D = 24.0 - (24.0 / PI) * acos((sin(0.8333 * PI / 180.0) + sin(latitude * PI / 180.0) * sin(P)) / cos(latitude * PI / 180.0) * cos(P));
 		D_in_sec = D * 3600.0;
 
 		prop_day_light = D_in_sec / 86400.0;
-		min_prop_day = 0.5 - 0.5 * prop_day_light;  // Sunrise
-		max_prop_day = 0.5 + 0.5 * prop_day_light;  // Sunset
+		min_prop_day = 0.5 - 0.5 * prop_day_light; // Sunrise
+		max_prop_day = 0.5 + 0.5 * prop_day_light; // Sunset
 
-		if(prop_done > max_prop_day){
+		if (prop_done > max_prop_day) {
 			/* Daylight already expired for this 24 hr period */
 			bm->boxes[b].prop_light_time = 0.0;
-		} else if(prop_done >= min_prop_day) {
+		} else if (prop_done >= min_prop_day) {
 			/* Starting within daylight hours */
 			diff_to_max = max_prop_day - prop_done;
 			bm->boxes[b].prop_light_time = min(1.0,(modeldt / 86400.0));
 		} else {
 			/* Starting before daybreak - add on one timstep and then see
-			   how much of that is happening after daybreak
-			*/
+			 how much of that is happening after daybreak
+			 */
 			diff_to_min = prop_done + (modeldt / 86400.0) - min_prop_day;
-			if(min_prop_day < 0)
+			if (min_prop_day < 0)
 				bm->boxes[b].prop_light_time = 0.0;
 			else {
 				prop_light = diff_to_min / (modeldt / 86400.0);
@@ -365,12 +354,9 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
 			}
 		}
 		//fprintf(bm->logFile, "bm->boxes[b].prop_light_time = %.20e\n", bm->boxes[b].prop_light_time);
-
 	}
 	return;
 }
-
-
 
 /**
  *
@@ -379,7 +365,7 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
  *	active at night. A 2 indicates no preference, 1 = day and 0 = night.
  *
  */
-static void BioActive(MSEBoxModel *bm, FILE *llogfp)
+static void Bio_Active(MSEBoxModel *bm, FILE *llogfp)
 
 {
 	int nsp = 0, flag_sp_day = 0, do_anyway = 0;

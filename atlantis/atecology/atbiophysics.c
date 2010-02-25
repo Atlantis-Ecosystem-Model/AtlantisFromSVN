@@ -1,7 +1,7 @@
 /**
 \file
 \brief C file for running the environmental conditions (light, temperature etc)
-\ingroup atecology
+\ingroup atEcology
 
 	File:		atbiophysics.c
 	Created:	5/10/2005
@@ -347,7 +347,7 @@ conditions - adaptation calculated here.
 }
 
 /**
- *	\\brief Calculate O2depth
+ *	\brief Calculate O2depth
  *
  *	using
  *
@@ -411,7 +411,7 @@ void  Box_O2_Depth_Process( MSEBoxModel *bm, Box *pBox )
  *	\brief Calculate current temperature at current depth at current time
  *
  */
-void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth,
+void  Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth,
 						   int clayer, FPTYPE midpoint, int flagmodel, FPTYPE *ansH2Otemp, FILE *llogfp)
 {
 	int i = 0, now_change = 0, past_change = 0, checked_already = 0;

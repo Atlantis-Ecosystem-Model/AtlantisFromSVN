@@ -3,7 +3,7 @@
  \brief The main routine calls a subroutine biology(...) with a pointer pBox
  to a C structure Box, which is defined in boxm.h.
  All tracer data are saved in the structure Box.
- \ingroup atecology
+ \ingroup atEcology
 
  File:		atbiology.c
  Created:	21/9/2004
@@ -240,7 +240,7 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp) {
 	bm->current_box = pBox->n;
 
 	/* Calculate temperature sensitive parameters of models */
-	ParameterQ10(bm, pBox, bm->dayt, 1, 0, pBox->nz - 1, midpoint, wc_id, llogfp);
+	Parameter_Q10(bm, pBox, bm->dayt, 1, 0, pBox->nz - 1, midpoint, wc_id, llogfp);
 
 	/* Calculate light intensity on surfaces or bottoms of water column cells */
 	Box_Light_Process(bm, pBox, llogfp);
@@ -367,7 +367,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp)
 
 		/* If need be determine depth specific biological parameters */
 		if (numwclayer > 1)
-			ParameterQ10(bm, pBox, bm->dayt, numwclayer, current_depth, bm->current_layer, midpoint, wc_id, llogfp);
+			Parameter_Q10(bm, pBox, bm->dayt, numwclayer, current_depth, bm->current_layer, midpoint, wc_id, llogfp);
 
 		Harvest_Init_Layer_Arrays(bm, bm->current_box, bm->current_layer, llogfp);
 
@@ -406,7 +406,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp)
 		 if need be determine depth specific biological parameters */
 		cell_depth = cell_depth - pBox->dz[0];
 		if (numwclayer > 1)
-			ParameterQ10(bm, pBox, bm->dayt, numwclayer, current_depth, 0, midpoint, sed_id, llogfp);
+			Parameter_Q10(bm, pBox, bm->dayt, numwclayer, current_depth, 0, midpoint, sed_id, llogfp);
 
 		/* From the second top cell to the last cell */
 		for (ij = pBox->sm.topk + 1; ij < numsmlayer; ij++) {
@@ -459,7 +459,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp)
 		 if need be determine depth specific biological parameters */
 		cell_depth = cell_depth - pBox->dz[bm->current_layer];
 		if (numwclayer > 1)
-			ParameterQ10(bm, pBox, bm->dayt, numwclayer, current_depth, bm->current_layer, midpoint, wc_id, llogfp);
+			Parameter_Q10(bm, pBox, bm->dayt, numwclayer, current_depth, bm->current_layer, midpoint, wc_id, llogfp);
 
 		Harvest_Init_Layer_Arrays(bm, bm->current_box, bm->current_layer, llogfp);
 
@@ -997,19 +997,19 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, FPTYPE tsz, FPTYPE
 		switch (flagModel) {
 		case 1:
 
-			WaterColumnBox(bm, dtsz, localWCTracers, localSEDTracers, localEPITracers, localDiagTracers, localFishTracers,
+			Water_Column_Box(bm, dtsz, localWCTracers, localSEDTracers, localEPITracers, localDiagTracers, localFishTracers,
 					localWCFlux, localSEDFlux, localEPIFlux, localDiagFlux, localFishFlux, llogfp);
 			Get_Time_Change(bm, llogfp, TRUE, FALSE, FALSE, &dtsz, &time_left, localWCTracers, localSEDTracers, localEPITracers, localWCFlux, localSEDFlux,
 					localEPIFlux);
 			break;
 		case 2:
-			SedimentBox(bm, dtsz, localWCTracers, localSEDTracers, localEPITracers, localDiagTracers, localFishTracers,
+			Sediment_Box(bm, dtsz, localWCTracers, localSEDTracers, localEPITracers, localDiagTracers, localFishTracers,
 					localWCFlux, localSEDFlux, localEPIFlux, localDiagFlux, localFishFlux, llogfp);
 			Get_Time_Change(bm, llogfp, TRUE, TRUE, FALSE, &dtsz, &time_left, localWCTracers, localSEDTracers, localEPITracers, localWCFlux, localSEDFlux,
 					localEPIFlux);
 			break;
 		case 3:
-			EpibenthicBox(bm, dtsz, localWCTracers, localSEDTracers, localEPITracers, localDiagTracers, localFishTracers,
+			Epibenthic_Box(bm, dtsz, localWCTracers, localSEDTracers, localEPITracers, localDiagTracers, localFishTracers,
 					localWCFlux, localSEDFlux, localEPIFlux, localDiagFlux, localFishFlux, llogfp);
 			Get_Time_Change(bm, llogfp, TRUE, TRUE, TRUE, &dtsz, &time_left, localWCTracers, localSEDTracers, localEPITracers, localWCFlux, localSEDFlux,
 					localEPIFlux);

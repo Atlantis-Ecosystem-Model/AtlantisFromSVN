@@ -4620,8 +4620,7 @@ void	readBMFisheriesInfo(int fid, MSEBoxModel *bm);
 void    read_bm_ts(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char *varname, char *varunit, int *id, void (*err)(char *format, ...) );
 void    read_bm_ts_rewind(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char *varname,
 				char *varunit, int *id, int *rid, void (*err)(char *format, ...));
-void	readEnviroForcing(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...));
-void	readRecruitTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...));
+
 void    readRunParams(char *name, MSEBoxModel *bm);
 void    readSourceSink(char *name, MSEBoxModel *bm);
 void    writeBMEpiData(int fid, int dump, MSEBoxModel *bm, int dtype);
@@ -4692,12 +4691,6 @@ void    vertgeom(MSEBoxModel *bm, FILE *llogfp);
 
 /* Warning and testing prototypes */
 void    check_vals(MSEBoxModel *bm, FPTYPE ***val, int nz, char *msg);
-
-
-/* Time related prototypes */
-void    TimeCheck(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp);
-void    TimeOYr(MSEBoxModel *bm, FPTYPE thisday);
-
 
 /* Fisheries related prototypes */
 void	Annual_Assess_Schedule(MSEBoxModel *bm, FILE *llogfp);

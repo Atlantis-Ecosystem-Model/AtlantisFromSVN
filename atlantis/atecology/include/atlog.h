@@ -11,4 +11,4 @@
 /* General useage subroutine prototypes */
 FPTYPE lognorm_distrib(FPTYPE mu, FPTYPE sigma, FPTYPE x_b);
 FPTYPE logx_result(FPTYPE mu, FPTYPE sigma);
-FPTYPE MichMent(FPTYPE x, FPTYPE m);
+FPTYPE Mich_Ment(FPTYPE x, FPTYPE m);

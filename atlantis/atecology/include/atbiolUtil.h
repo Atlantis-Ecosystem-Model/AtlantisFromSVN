@@ -13,13 +13,13 @@
 void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 
 
-void setInitalVertVectors(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *llogfp);
-void freeTracerArray(MSEBoxModel *bm);
-void freeEpiTracerArray(MSEBoxModel *bm);
-void buildTracerArray(MSEBoxModel *bm);
-void buildDdiagnamelist(MSEBoxModel *bm);
-void buildEPInameList(MSEBoxModel *bm);
-void InitInvertProperties(int guild);
+void Set_VERTinfo(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *llogfp);
+void Tracer_Array_Free(MSEBoxModel *bm);
+void Epi_Tracer_Array_Free(MSEBoxModel *bm);
+void Build_TrName_NameList(MSEBoxModel *bm);
+void Build_Diagnostic_NameList(MSEBoxModel *bm);
+void Build_EPI_NameList(MSEBoxModel *bm);
+void Init_Invert_Properties(MSEBoxModel *bm);
 
 
 
@@ -37,10 +37,6 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 int LabileDetritusProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, FPTYPE *localWCTracer, FPTYPE *localSEDTracers, FPTYPE *localEPITracers);
 int RefractoryDetritusProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, FPTYPE *localWCTracer, FPTYPE *localSEDTracers, FPTYPE *localEPITracers);
 int CarrionProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, FPTYPE *localWCTracer, FPTYPE *localSEDTracers, FPTYPE *localEPITracers);
-
-FPTYPE getAreaHab(MSEBoxModel *bm, int guild, int cohort);
-
-void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYPE SN, FPTYPE RN, FPTYPE NUMS, FPTYPE propSediment, FPTYPE propWater);
 
 void preProcessFunction(MSEBoxModel *bm, int processType, int guild, int cohort);
 

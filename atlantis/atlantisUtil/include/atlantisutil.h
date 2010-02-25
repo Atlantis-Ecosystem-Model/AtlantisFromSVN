@@ -82,7 +82,6 @@
 /*Global variables */
 extern int verbose;
 extern int fishtest;
-extern int killed;
 extern int do_biology;
 extern int do_physics;
 extern int do_assess;
@@ -109,10 +108,6 @@ extern char **cohortParamStrings;
 
 extern FPTYPE X_SiN;
 
-void    Usage(void);
-void    setkill(void);
-
-void    setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm);
 void 	createTableOutput(MSEBoxModel *bm);
 void 	setupParamStrings(MSEBoxModel *bm);
 void 	checkFGValue(char *code, int value, int min, int max);
@@ -165,17 +160,10 @@ void output5DArray(FILE *fp, FPTYPE *****array, int dim1, int dim2, int dim3, in
 void closeAtlantisOutputFile(FILE *fp);
 
 FPTYPE Get_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray);
-/**
- *
- * XML IO functions
- */
-//int readXMLArrayChecked(xmlDocPtr doc, int entry_type, char *key, double **p, int *size, int verifsize);
+int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk);
 
 /**************************************************************************
 Functional group ********************************************************/
-
-
-
 
 
 typedef enum
@@ -483,7 +471,7 @@ typedef struct {
 	int diagFlux;					/**< flag of diagonostic variable, 1=yes, 0=no */
 	int diagBiol;					/**< flag indicating whether flag_id sensitive, 1=yes, 0=no */
 	int debugIndex;					/**< The index of this tracer in the debugFluxInfo array
-									 * This is set in addPhyioChemTracer.
+									 * This is set in Add_Phyio_Chem_Tracer.
 									 */
 
 
@@ -499,9 +487,6 @@ typedef struct {
 PhysioChemStruct *PhysioChemArray;
 
 //int NHguild_id, NOguild_id, Siguild_id, Feguild_id, O2guild_id, DSiguild_id, DONguild_id;
-
-void assignPhysioChem(MSEBoxModel *bm, FILE *llogfp);
-void freePhysioChemMemory(MSEBoxModel *bm);
 
 int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp);
 int readFisheryInput(MSEBoxModel *bm, char *fileName, FILE *llogfp);

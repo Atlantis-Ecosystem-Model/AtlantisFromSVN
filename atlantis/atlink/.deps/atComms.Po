@@ -1,80 +1,80 @@
 atComms.o: atComms.c /usr/include/stdio.h /usr/include/features.h \
-  /usr/include/sys/cdefs.h /usr/include/bits/wordsize.h \
-  /usr/include/gnu/stubs.h /usr/include/gnu/stubs-32.h \
-  /usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stddef.h \
-  /usr/include/bits/types.h /usr/include/bits/typesizes.h \
-  /usr/include/libio.h /usr/include/_G_config.h /usr/include/wchar.h \
-  /usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stdarg.h \
-  /usr/include/bits/stdio_lim.h /usr/include/bits/sys_errlist.h \
-  /usr/include/string.h /usr/include/stdlib.h /usr/include/sys/types.h \
-  /usr/include/time.h /usr/include/endian.h /usr/include/bits/endian.h \
-  /usr/include/sys/select.h /usr/include/bits/select.h \
-  /usr/include/bits/sigset.h /usr/include/bits/time.h \
-  /usr/include/sys/sysmacros.h /usr/include/bits/pthreadtypes.h \
-  /usr/include/alloca.h /usr/include/math.h /usr/include/bits/huge_val.h \
-  /usr/include/bits/mathdef.h /usr/include/bits/mathcalls.h \
-  /usr/include/ctype.h ../sjwlib/include/sjwlib.h \
-  ../atlantisUtil/include/atlantisMem.h ../sjwlib/include/sjwalloc.h \
-  ../sjwlib/include/txt_param.h ../sjwlib/include/polyline.h \
-  ../sjwlib/include/colourtable.h ../sjwlib/include/mapproj.h \
-  ../sjwlib/include/datafile.h ../sjwlib/include/pointsourcesink.h \
-  ../sjwlib/include/timeseries.h ../sjwlib/include/ptrack.h \
-  ../sjwlib/include/xytoij.h ../sjwlib/include/gridlib.h \
-  ../atlantismain/include/atlantisboxmodel.h \
-  ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
-  ../atphysics/include/atPhysicsModule.h \
-  ../atecology/include/atecologyModule.h \
-  ../ateconomic/include/atEconomicModule.h \
-  ../atCLAMLink/include/atCLAMModule.h \
-  ../atlantisUtil/include/atlantisutil.h \
-  ../atlantisUtil/include/atFisheryStructure.h \
-  ../atlantisUtil/include/atTracer.h \
-  /usr/include/libcsoap-1.0/libcsoap/soap-ctx.h \
-  /usr/include/nanohttp-1.0/nanohttp/nanohttp-common.h \
-  /usr/include/nanohttp-1.0/nanohttp/nanohttp-server.h \
-  /usr/include/nanohttp-1.0/nanohttp/nanohttp-socket.h \
-  /usr/include/sys/socket.h /usr/include/sys/uio.h \
-  /usr/include/bits/uio.h /usr/include/bits/socket.h \
-  /usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include-fixed/limits.h \
-  /usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include-fixed/syslimits.h \
-  /usr/include/limits.h /usr/include/bits/posix1_lim.h \
-  /usr/include/bits/local_lim.h /usr/include/linux/limits.h \
-  /usr/include/bits/posix2_lim.h /usr/include/bits/sockaddr.h \
-  /usr/include/asm/socket.h /usr/include/asm/sockios.h \
-  /usr/include/netinet/in.h /usr/include/stdint.h \
-  /usr/include/bits/wchar.h /usr/include/bits/in.h \
-  /usr/include/bits/byteswap.h \
-  /usr/include/nanohttp-1.0/nanohttp/nanohttp-request.h \
-  /usr/include/nanohttp-1.0/nanohttp/nanohttp-stream.h \
-  /usr/include/nanohttp-1.0/nanohttp/nanohttp-mime.h \
-  /usr/include/libcsoap-1.0/libcsoap/soap-env.h \
-  /usr/include/libcsoap-1.0/libcsoap/soap-xml.h \
-  /usr/include/libxml2/libxml/xpath.h \
-  /usr/include/libxml2/libxml/xmlversion.h \
-  /usr/include/libxml2/libxml/xmlexports.h \
-  /usr/include/libxml2/libxml/xmlerror.h \
-  /usr/include/libxml2/libxml/parser.h /usr/include/libxml2/libxml/tree.h \
-  /usr/include/libxml2/libxml/xmlstring.h \
-  /usr/include/libxml2/libxml/xmlregexp.h \
-  /usr/include/libxml2/libxml/dict.h /usr/include/libxml2/libxml/hash.h \
-  /usr/include/libxml2/libxml/valid.h /usr/include/libxml2/libxml/list.h \
-  /usr/include/libxml2/libxml/xmlautomata.h \
-  /usr/include/libxml2/libxml/entities.h \
-  /usr/include/libxml2/libxml/encoding.h /usr/include/iconv.h \
-  /usr/include/libxml2/libxml/xmlIO.h \
-  /usr/include/libxml2/libxml/globals.h /usr/include/libxml2/libxml/SAX.h \
-  /usr/include/libxml2/libxml/xlink.h /usr/include/libxml2/libxml/SAX2.h \
-  /usr/include/libxml2/libxml/xmlmemory.h \
-  /usr/include/libxml2/libxml/threads.h \
-  /usr/include/libxml2/libxml/xpathInternals.h \
-  /usr/include/libcsoap-1.0/libcsoap/soap-fault.h \
-  /usr/include/libcsoap-1.0/libcsoap/soap-router.h \
-  /usr/include/libcsoap-1.0/libcsoap/soap-service.h \
-  /usr/include/libcsoap-1.0/libcsoap/soap-client.h
+ /usr/include/bits/predefs.h /usr/include/sys/cdefs.h \
+ /usr/include/bits/wordsize.h /usr/include/gnu/stubs.h \
+ /usr/include/gnu/stubs-32.h \
+ /usr/lib/gcc/i486-linux-gnu/4.4.1/include/stddef.h \
+ /usr/include/bits/types.h /usr/include/bits/typesizes.h \
+ /usr/include/libio.h /usr/include/_G_config.h /usr/include/wchar.h \
+ /usr/lib/gcc/i486-linux-gnu/4.4.1/include/stdarg.h \
+ /usr/include/bits/stdio_lim.h /usr/include/bits/sys_errlist.h \
+ /usr/include/string.h /usr/include/xlocale.h /usr/include/stdlib.h \
+ /usr/include/sys/types.h /usr/include/time.h /usr/include/endian.h \
+ /usr/include/bits/endian.h /usr/include/bits/byteswap.h \
+ /usr/include/sys/select.h /usr/include/bits/select.h \
+ /usr/include/bits/sigset.h /usr/include/bits/time.h \
+ /usr/include/sys/sysmacros.h /usr/include/bits/pthreadtypes.h \
+ /usr/include/alloca.h /usr/include/math.h /usr/include/bits/huge_val.h \
+ /usr/include/bits/huge_valf.h /usr/include/bits/huge_vall.h \
+ /usr/include/bits/inf.h /usr/include/bits/nan.h \
+ /usr/include/bits/mathdef.h /usr/include/bits/mathcalls.h \
+ /usr/include/ctype.h ../sjwlib/include/sjwlib.h \
+ ../atlantisUtil/include/atlantisMem.h ../sjwlib/include/sjwalloc.h \
+ ../sjwlib/include/txt_param.h ../sjwlib/include/polyline.h \
+ ../sjwlib/include/colourtable.h ../sjwlib/include/mapproj.h \
+ ../sjwlib/include/datafile.h ../sjwlib/include/pointsourcesink.h \
+ ../sjwlib/include/timeseries.h ../sjwlib/include/ptrack.h \
+ ../sjwlib/include/xytoij.h ../sjwlib/include/gridlib.h \
+ ../atlantismain/include/atlantisboxmodel.h \
+ ../atlink/include/atLinkModule.h ../atassess/include/atAssessModule.h \
+ ../atphysics/include/atPhysicsModule.h \
+ ../atecology/include/atecologyModule.h \
+ ../ateconomic/include/atEconomicModule.h \
+ ../atCLAMLink/include/atCLAMModule.h \
+ ../atlantisUtil/include/atlantisutil.h \
+ ../atlantisUtil/include/atFisheryStructure.h \
+ ../atlantisUtil/include/atTracer.h \
+ /usr/include/libcsoap-1.0/libcsoap/soap-ctx.h \
+ /usr/include/nanohttp-1.0/nanohttp/nanohttp-common.h \
+ /usr/include/nanohttp-1.0/nanohttp/nanohttp-server.h \
+ /usr/include/nanohttp-1.0/nanohttp/nanohttp-socket.h \
+ /usr/include/sys/socket.h /usr/include/sys/uio.h /usr/include/bits/uio.h \
+ /usr/include/bits/socket.h /usr/include/bits/sockaddr.h \
+ /usr/include/asm/socket.h /usr/include/asm/sockios.h \
+ /usr/include/netinet/in.h /usr/include/stdint.h \
+ /usr/include/bits/wchar.h /usr/include/bits/in.h \
+ /usr/include/nanohttp-1.0/nanohttp/nanohttp-request.h \
+ /usr/include/nanohttp-1.0/nanohttp/nanohttp-stream.h \
+ /usr/include/nanohttp-1.0/nanohttp/nanohttp-mime.h \
+ /usr/include/libcsoap-1.0/libcsoap/soap-env.h \
+ /usr/include/libcsoap-1.0/libcsoap/soap-xml.h \
+ /usr/include/libxml2/libxml/xpath.h \
+ /usr/include/libxml2/libxml/xmlversion.h \
+ /usr/include/libxml2/libxml/xmlexports.h \
+ /usr/include/libxml2/libxml/xmlerror.h \
+ /usr/include/libxml2/libxml/parser.h /usr/include/libxml2/libxml/tree.h \
+ /usr/include/libxml2/libxml/xmlstring.h \
+ /usr/include/libxml2/libxml/xmlregexp.h \
+ /usr/include/libxml2/libxml/dict.h /usr/include/libxml2/libxml/hash.h \
+ /usr/include/libxml2/libxml/valid.h /usr/include/libxml2/libxml/list.h \
+ /usr/include/libxml2/libxml/xmlautomata.h \
+ /usr/include/libxml2/libxml/entities.h \
+ /usr/include/libxml2/libxml/encoding.h /usr/include/iconv.h \
+ /usr/include/libxml2/libxml/xmlIO.h \
+ /usr/include/libxml2/libxml/globals.h /usr/include/libxml2/libxml/SAX.h \
+ /usr/include/libxml2/libxml/xlink.h /usr/include/libxml2/libxml/SAX2.h \
+ /usr/include/libxml2/libxml/xmlmemory.h \
+ /usr/include/libxml2/libxml/threads.h \
+ /usr/include/libxml2/libxml/xpathInternals.h \
+ /usr/include/libcsoap-1.0/libcsoap/soap-fault.h \
+ /usr/include/libcsoap-1.0/libcsoap/soap-router.h \
+ /usr/include/libcsoap-1.0/libcsoap/soap-service.h \
+ /usr/include/libcsoap-1.0/libcsoap/soap-client.h
 
 /usr/include/stdio.h:
 
 /usr/include/features.h:
+
+/usr/include/bits/predefs.h:
 
 /usr/include/sys/cdefs.h:
 
@@ -84,7 +84,7 @@ atComms.o: atComms.c /usr/include/stdio.h /usr/include/features.h \
 
 /usr/include/gnu/stubs-32.h:
 
-/usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stddef.h:
+/usr/lib/gcc/i486-linux-gnu/4.4.1/include/stddef.h:
 
 /usr/include/bits/types.h:
 
@@ -96,13 +96,15 @@ atComms.o: atComms.c /usr/include/stdio.h /usr/include/features.h \
 
 /usr/include/wchar.h:
 
-/usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include/stdarg.h:
+/usr/lib/gcc/i486-linux-gnu/4.4.1/include/stdarg.h:
 
 /usr/include/bits/stdio_lim.h:
 
 /usr/include/bits/sys_errlist.h:
 
 /usr/include/string.h:
+
+/usr/include/xlocale.h:
 
 /usr/include/stdlib.h:
 
@@ -113,6 +115,8 @@ atComms.o: atComms.c /usr/include/stdio.h /usr/include/features.h \
 /usr/include/endian.h:
 
 /usr/include/bits/endian.h:
+
+/usr/include/bits/byteswap.h:
 
 /usr/include/sys/select.h:
 
@@ -131,6 +135,14 @@ atComms.o: atComms.c /usr/include/stdio.h /usr/include/features.h \
 /usr/include/math.h:
 
 /usr/include/bits/huge_val.h:
+
+/usr/include/bits/huge_valf.h:
+
+/usr/include/bits/huge_vall.h:
+
+/usr/include/bits/inf.h:
+
+/usr/include/bits/nan.h:
 
 /usr/include/bits/mathdef.h:
 
@@ -200,20 +212,6 @@ atComms.o: atComms.c /usr/include/stdio.h /usr/include/features.h \
 
 /usr/include/bits/socket.h:
 
-/usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include-fixed/limits.h:
-
-/usr/local/lib/gcc/i686-pc-linux-gnu/4.3.0/include-fixed/syslimits.h:
-
-/usr/include/limits.h:
-
-/usr/include/bits/posix1_lim.h:
-
-/usr/include/bits/local_lim.h:
-
-/usr/include/linux/limits.h:
-
-/usr/include/bits/posix2_lim.h:
-
 /usr/include/bits/sockaddr.h:
 
 /usr/include/asm/socket.h:
@@ -227,8 +225,6 @@ atComms.o: atComms.c /usr/include/stdio.h /usr/include/features.h \
 /usr/include/bits/wchar.h:
 
 /usr/include/bits/in.h:
-
-/usr/include/bits/byteswap.h:
 
 /usr/include/nanohttp-1.0/nanohttp/nanohttp-request.h:
 
