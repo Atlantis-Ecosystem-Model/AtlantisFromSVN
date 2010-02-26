@@ -8,8 +8,6 @@
 #ifndef ATECOLOGYLIB_H_
 #define ATECOLOGYLIB_H_
 
-#include <atecologyModule.h>
-
 /* Setup functions */
 void Ecology_Init(MSEBoxModel *bm, FILE *llogfp);
 void Ecology_Free(MSEBoxModel *bm);

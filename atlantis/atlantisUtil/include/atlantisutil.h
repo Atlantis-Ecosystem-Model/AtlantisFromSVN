@@ -334,6 +334,58 @@ typedef struct {
 
 }ProcessProps;
 
+
+/* Structure Definitions */
+
+typedef struct {
+	FPTYPE ***DebugInfo; /**< Array to store debug variable term values */
+	FPTYPE ***DebugFluxInfo; /**< Array to store debug flux values */
+
+	FPTYPE **NutsProd; /* Array of nutrients produced in current time-step */
+	FPTYPE **NutsLost; /* Array of nutrients lost in current time-step */
+	FPTYPE ***NutsProdGlobal; /* Array of nutrients produced only in it_count == 1
+
+	 that need to carry through adaptive time-steps */
+	FPTYPE ***NutsLostGlobal; /**< Array of nutrients lost only in it_count == 1
+	 that need to carry through adaptive time-steps */
+	FPTYPE **DetritusProd; /**< Array of detritus produced in latest time-step */
+	FPTYPE **DetritusLost; /**< Array of detritus lost in latest time-step */
+	FPTYPE ***DetritusProdGlobal; /**< Array of detritus produced only in it_count == 1
+	 that need to carry through adaptive time-steps */
+	FPTYPE ***DetritusLostGlobal; /**< Array of detritus lost only in it_count == 1
+	 that need to carry through adaptive time-steps */
+
+	FPTYPE *localWCTracers;
+	FPTYPE *localSEDTracers;
+	FPTYPE *localEPITracers;
+	FPTYPE *localWCFlux;
+	FPTYPE *localSEDFlux;
+	FPTYPE *localEPIFlux;
+	FPTYPE *localDiagTracers;
+	FPTYPE *localDiagFlux;
+	FPTYPE *localFishTracers;
+	FPTYPE *localFishFlux;
+
+    FPTYPE PB_DL;
+    FPTYPE PB_DR;
+
+	FPTYPE BB_DL;
+	FPTYPE BB_DR;
+
+    FPTYPE sDLscale, sDRscale, sDCscale;
+    FPTYPE DLscale, DRscale, DCscale;
+
+	FPTYPE DIN;
+	FPTYPE DINs;
+
+	FPTYPE Remin;
+	FPTYPE Nitrification;
+	FPTYPE DONremin;
+	FPTYPE Denitrification;
+
+
+} BoxLayerValues;
+
 /**
  *	The structure that is used to store information about each functional group
  *	in the model.
@@ -406,12 +458,8 @@ typedef struct {
     /* Cohort level properties */
     ProcessProps *processProps;
 
-//    int (*biologicalProcessFunction)(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, FPTYPE fishingDead,
-//    		FPTYPE *localWCTracer, FPTYPE *localSEDTracers, FPTYPE *localEPITracers,
-//    		FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux, FPTYPE *localDiagFlux, FPTYPE ***localDebugInfo);
-
     int (*biologicalProcessFunction)(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort,
-        		FPTYPE *localWCTracer, FPTYPE *localSEDTracers, FPTYPE *localEPITracers);
+    		BoxLayerValues *boxLayerInfo);
 
     /* Parameters associated with linking to other models */
     int isExported;
@@ -484,10 +532,7 @@ typedef struct {
     HABITAT_TYPES habitat_type;
 
     /** The rate of change function - this is used to calculate the flux of the tracer */
-    void (*ROCFunction)(MSEBoxModel *bm, FILE *llogfp, int processType, int index, FPTYPE *localWCTracers, FPTYPE *localSEDTracers,
-    		FPTYPE *localEPITracers, FPTYPE *localWCFlux, FPTYPE *localSEDFlux,
-    		FPTYPE *localEPIFlux,
-    		FPTYPE ***DebugInfo, FPTYPE ***DebugFluxInfo);
+    void (*ROCFunction)(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo);
 
 }PhysioChemStruct;
 PhysioChemStruct *PhysioChemArray;

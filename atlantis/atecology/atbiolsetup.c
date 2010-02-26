@@ -334,7 +334,6 @@
 #include <math.h>
 #include <sjwlib.h>
 #include "atecology.h"
-#include "atecologyModule.h"
 #include "atnamelist.h"
 
 
@@ -413,7 +412,6 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	printf("Initialise biology\n");
 
 	Set_Default_Species_Values(bm, llogfp);
-	allocateEcologyStruct(bm);
 
 	/** Allocate the preload arrays */
 	Allocate_Arrays_Pre_Load(bm);
@@ -1658,7 +1656,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
  *	Initialise parameter arrays
  */
 void Initialise_Arrays(MSEBoxModel *bm) {
-	int sp, i, b;
+	int sp, b;
 
 	if (verbose > 0)
 		printf("Initialise biological arrays\n");
@@ -1669,14 +1667,6 @@ void Initialise_Arrays(MSEBoxModel *bm) {
 			bm->initreg_prop[sp][b] = 1.0 / bm->K_num_reg;
 		}
 	}
-
-//	for (sp = 0; sp < K_num_sed_type; sp++) {
-//		for (i = 0; i < BEDchange_max_num; i++) {
-//			BEDchange[sp][i][0] = 0;
-//			BEDchange[sp][i][1] = 1.0;
-//			BEDchange[sp][i][2] = 1.0;
-//		}
-//	}
 	return;
 }
 
@@ -1860,7 +1850,15 @@ void Ecology_Free(MSEBoxModel *bm) {
 	d_free2d(bm->InvadeArray);
 	free4d(spPreyAvail);
 
-	freeEcologyStruct(bm);
+	i_free3d(DIET_check);
+
+	/* Free the linkage arrays */
+	d_free3d(linkageWCDetritusFlux);
+	d_free3d(linkageSEDDetritusFlux);
+    d_free4d(linkageWCMortality);
+    d_free4d(linkageSEDMortality);
+    d_free3d(linkageEPIMortality);
+
 	return;
 }
 
@@ -1971,6 +1969,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	boxVERTpopratio = AllocInit5DArrayDouble(maxspage, ncohorts, bm->K_num_tot_sp, nlayer, ncells, 0.0);
 
 
+	DIET_check = AllocInit3DArrayInt(3, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
 	EndDay = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 	EndDayOld = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 	EATINGinfo = (FPTYPE **) alloc2d(3, bm->K_num_tot_sp + 2);
@@ -2050,6 +2049,13 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 
 	spPreyAvail = AllocInit4DArrayDouble(3, bm->K_num_tot_sp, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
 
+	/* Linkage arrays */
+	linkageWCDetritusFlux = AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->wcnz, bm->nbox, 0.0);
+	linkageSEDDetritusFlux = AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->sednz, bm->nbox, 0.0);
+
+	linkageWCMortality = AllocInit4DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, bm->wcnz, bm->nbox, 0.0);
+	linkageSEDMortality = AllocInit4DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, bm->sednz, bm->nbox, 0.0);
+	linkageEPIMortality = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, bm->nbox, 0.0);
 }
 /**
  * \brief Allocate the population ratios.
@@ -2539,7 +2545,7 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 }
 
 /**
- * \brief This function will initialise the bm->atEcologyModule->spPreyAvail array for use in the Eat function.
+ * \brief This function will initialise the spPreyAvail array for use in the Eat function.
  *
  * It will also set the isDetritusEater flag to true if the group eats detrius.
  */

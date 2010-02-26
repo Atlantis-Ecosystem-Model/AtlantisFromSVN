@@ -1322,7 +1322,7 @@ static FILE * Init_DietCheck_File(MSEBoxModel *bm) {
 
 /**
  *
- *	\brief Routine to write out the data to the mortality per predator files
+ *	\brief Routine to write out the data to the diet check information.
  *
  */
 static void Write_DietCheck(FILE *fid, MSEBoxModel *bm) {
@@ -1341,7 +1341,7 @@ static void Write_DietCheck(FILE *fid, MSEBoxModel *bm) {
 				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 					flag_sp = (int) (FunctGroupArray[prey].speciesParams[flag_id]);
 					if (flag_sp) {
-						fprintf(fid, " %d", bm->atEcologyModule->DIET_check[sp][prey][habitat]);
+						fprintf(fid, " %d", DIET_check[sp][prey][habitat]);
 					}
 				}
 				fprintf(fid, "\n");

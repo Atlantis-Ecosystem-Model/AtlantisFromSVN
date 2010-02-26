@@ -603,7 +603,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
             /* See if we need to check the diet for this combination */
             for(habitat = wc_id; habitat <= epi_id; habitat++){
                 if(spGRAZEinfo[i][habitat] > 0){
-                    bm->atEcologyModule->DIET_check[sp_id][i][habitat] = 1;
+                    DIET_check[sp_id][i][habitat] = 1;
                 }
             }
 		}
@@ -895,9 +895,8 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
  *	\brief Availability of sediment fauna to epibenthos and pelagos
  *
  */
-void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE KDEP_sp,
-				FPTYPE sDLscale, FPTYPE sDRscale, FPTYPE sDCscale,
-				FPTYPE **spPREYinfo, FPTYPE *avail_BB, FPTYPE *localSEDTracers)
+void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, FPTYPE KDEP_sp,
+				FPTYPE **spPREYinfo, FPTYPE *avail_BB)
 {
 	FPTYPE depth_scalar = 1.0;
 	FPTYPE biomass, avail, corrected_avail;
@@ -910,7 +909,7 @@ void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, FPT
 
 	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
         fprintf(llogfp, "Prey_Avail parameters: guild = %d, KDEP_sp = %e, sDLscale = %e, sDRscale = %e, sDCscale = %e, depth_scalar = %e\n",
-        guild, KDEP_sp, sDLscale, sDRscale, sDCscale, depth_scalar );
+        guild, KDEP_sp, boxLayerInfo->sDLscale, boxLayerInfo->sDRscale, boxLayerInfo->sDCscale, depth_scalar );
     }
 
     for(prey = 0; prey < bm->K_num_tot_sp; prey++){
@@ -926,7 +925,7 @@ void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, FPT
 			prey == RefDetIndex ||
 			prey == CarrionIndex){
 
-				biomass = localSEDTracers[FunctGroupArray[prey].totNTracers[0]];
+				biomass = boxLayerInfo->localSEDTracers[FunctGroupArray[prey].totNTracers[0]];
 				avail = 1.0;
 
 				/* Find availability */
@@ -941,13 +940,13 @@ void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, FILE *llogfp, int guild, FPT
 					continue;
 					break;
 				case CARRION:
-					spPREYinfo[prey][sed_id] =  avail * sDCscale;
+					spPREYinfo[prey][sed_id] =  avail * boxLayerInfo->sDCscale;
 					break;
 				case LAB_DET:
-					spPREYinfo[prey][sed_id] =  avail * sDLscale;
+					spPREYinfo[prey][sed_id] =  avail * boxLayerInfo->sDLscale;
 					break;
 				case REF_DET:
-					spPREYinfo[prey][sed_id] =  avail * sDRscale;
+					spPREYinfo[prey][sed_id] =  avail * boxLayerInfo->sDRscale;
 					break;
 				default:
 					/* Depth correct */
@@ -1667,7 +1666,7 @@ void Irrig_and_Turb(MSEBoxModel *bm, FPTYPE *Irrig, FPTYPE *Turb)
  *
  *
  */
-void Calculate_Catch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYPE SN, FPTYPE RN, FPTYPE NUMS, FPTYPE propSediment, FPTYPE propWater)
+void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, FPTYPE SN, FPTYPE RN, FPTYPE NUMS, FPTYPE propSediment, FPTYPE propWater)
 {
     FPTYPE biomassToDL, numDead;
     int nf;
@@ -1699,7 +1698,7 @@ void Calculate_Catch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYP
 			bm->FCdiscard[guild][cohort] += bm->FishingResults[nf][DiscardsAtAge_result_id];
 
 			FunctGroupArray[guild].processProps[cohort].dead = numDead;
-			bm->DetritusProd[WC][DCdet_id] += biomassToDL;
+			boxLayerInfo->DetritusProd[WC][DCdet_id] += biomassToDL;
 		}else{
 			FunctGroupArray[guild].processProps[cohort].dead += (bm->FishingResults[nf][Catch_result_id] * propWater / (bm->cell_vol * bm->dt));
 			FunctGroupArray[guild].processProps[cohort].dead += (bm->FishingResults[nf][Discards_result_id]  * propWater / (bm->cell_vol * bm->dt));
@@ -1711,7 +1710,7 @@ void Calculate_Catch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYP
 		}
 	}
 	if(FunctGroupArray[guild].isVertebrate == FALSE){
-		bm->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += biomassToDL / propSediment;
+		boxLayerInfo->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += biomassToDL / propSediment;
 	}
 
 
@@ -1743,50 +1742,50 @@ FPTYPE Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort)
 /**
  *	\brief Pelagic Bacteria partitioning
  */
-void Calculate_PelagicBact_Scale(MSEBoxModel *bm, FPTYPE *localWCTracers)
+void Calculate_PelagicBact_Scale(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo)
 {
 	FPTYPE PB, DR, DL;
 	int flag_sp = (int)(FunctGroupArray[pelagicBactIndex].speciesParams[flag_id]);
 
-	DL = localWCTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
-	DR = localWCTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
-	PB = localWCTracers[FunctGroupArray[pelagicBactIndex].totNTracers[0]];
+	DL = boxLayerInfo->localWCTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
+	DR = boxLayerInfo->localWCTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
+	PB = boxLayerInfo->localWCTracers[FunctGroupArray[pelagicBactIndex].totNTracers[0]];
 
 	if(flag_sp){
-		bm->atEcologyModule->PB_DL = PB * XPB_DL * DL / (XPB_DL * DL + XPB_DR * DR + small_num);
-		bm->atEcologyModule->PB_DR = PB * XPB_DR * DR / (XPB_DL * DL + XPB_DR * DR + small_num);
+		boxLayerInfo->PB_DL = PB * XPB_DL * DL / (XPB_DL * DL + XPB_DR * DR + small_num);
+		boxLayerInfo->PB_DR = PB * XPB_DR * DR / (XPB_DL * DL + XPB_DR * DR + small_num);
 	} else {
-		bm->atEcologyModule->PB_DL = 0.0;
-		bm->atEcologyModule->PB_DR = 0.0;
+		boxLayerInfo->PB_DL = 0.0;
+		boxLayerInfo->PB_DR = 0.0;
 	}
 }
 /**
  *	\brief Sediment Bacteria partitioning
  */
-void Calculate_SedBact_Scale(MSEBoxModel *bm, int processType, FPTYPE *localWCTracers, FPTYPE *localSEDTracers)
+void Calculate_SedBact_Scale(MSEBoxModel *bm, int processType, BoxLayerValues *boxLayerInfo)
 {
 	FPTYPE BB, O2, DLsed, DRsed, hO_BB;
 	int flag_sp = (int)(FunctGroupArray[SedBactIndex].speciesParams[flag_id]);
 
-	BB = localSEDTracers[FunctGroupArray[SedBactIndex].totNTracers[0]];
+	BB = boxLayerInfo->localSEDTracers[FunctGroupArray[SedBactIndex].totNTracers[0]];
 	if(processType == SED){
-		O2  = localSEDTracers[Oxygen_i];
+		O2  = boxLayerInfo->localSEDTracers[Oxygen_i];
 		DLsed = 1.0;
 		DRsed = 1.0;
 	}else{
-		O2 = localWCTracers[Oxygen_i];
-		DLsed = localSEDTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
-		DRsed = localSEDTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
+		O2 = boxLayerInfo->localWCTracers[Oxygen_i];
+		DLsed = boxLayerInfo->localSEDTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
+		DRsed = boxLayerInfo->localSEDTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
 	}
 	if(flag_sp){
 		hO_BB = Oxygen(1, O2, 0.0, 0.0, FunctGroupArray[SedBactIndex].speciesParams[mD_id]);
-		bm->atEcologyModule->BB_DL = BB * Bact_stim * XBB_DL * hO_BB
+		boxLayerInfo->BB_DL = BB * Bact_stim * XBB_DL * hO_BB
 			/ (Bact_stim * XBB_DL * DLsed * hO_BB + Bact_stim * XBB_DR * DRsed * hO_BB + small_num);
-		bm->atEcologyModule->BB_DR = BB * Bact_stim * XBB_DR * hO_BB
+		boxLayerInfo->BB_DR = BB * Bact_stim * XBB_DR * hO_BB
 			/ (Bact_stim * XBB_DL * DLsed * hO_BB + Bact_stim * XBB_DR * DRsed * hO_BB + small_num);
 	} else {
-		bm->atEcologyModule->BB_DL = 0.0;
-		bm->atEcologyModule->BB_DR = 0.0;
+		boxLayerInfo->BB_DL = 0.0;
+		boxLayerInfo->BB_DR = 0.0;
 	}
 }
 /**
@@ -1794,16 +1793,13 @@ void Calculate_SedBact_Scale(MSEBoxModel *bm, int processType, FPTYPE *localWCTr
  *
  *
  */
-FPTYPE calculateBBScale(MSEBoxModel *bm, FILE *llogfp, int guild, FPTYPE *localSEDTracers){
+FPTYPE calculateBBScale(MSEBoxModel *bm, FILE *llogfp, int guild, BoxLayerValues *boxLayerInfo){
 
 	FPTYPE avail_BB, BB_scale;
 
-	Calculate_Sediment_Prey_Avail(bm, llogfp, guild,
+	Calculate_Sediment_Prey_Avail(bm, boxLayerInfo, llogfp, guild,
 			FunctGroupArray[guild].speciesParams[KDEP_id],
-			bm->atEcologyModule->sDLscale,
-			bm->atEcologyModule->sDRscale,
-			bm->atEcologyModule->sDCscale, PREYinfo,
-			&avail_BB, localSEDTracers);
+			PREYinfo, &avail_BB);
 
 
 	BB_scale = avail_BB * p_BBben;

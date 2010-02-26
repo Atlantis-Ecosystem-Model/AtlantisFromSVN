@@ -10,7 +10,7 @@ libatecology_a_SOURCES = atbiolUtil.c atannualbiology.c atbiolmessage.c atbiolog
 	atfluxbreakdown.c atmovement.c atprocess.c atq10.c attime.c \
 	atvertprocesses.c \
 	atBuildTracer.c atGroupProcesses.c \
-	atBiologyXMLParamIO.c atEcologyModule.c atNutrient.c atPhysChemIO.c \
+	atBiologyXMLParamIO.c atNutrient.c atPhysChemIO.c \
     atbiology.h atbiolParamIO.h atbiolsetup.h atbiolUtil.h atecology.h atecologylib.h \
     atecologyModeul.h atlog.h atnamelist.h atNutrient.h attime.h
     

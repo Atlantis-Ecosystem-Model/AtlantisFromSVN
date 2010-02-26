@@ -133,7 +133,7 @@
 		logx_result
 		lognorm_distrib
 		Mich_Ment
-	out of the eoclogy lib into the util library and deleted the atlog.h file from the repository.
+	out of the eoclogy lib into the util library and deleted the atlog.h file from the repository/.
  *********************************************************************/
 
 

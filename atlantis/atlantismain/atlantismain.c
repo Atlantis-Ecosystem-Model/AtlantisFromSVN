@@ -114,7 +114,7 @@
 #include <atecologylib.h>
 #include <atHarvestLib.h>
 #include <atManageLib.h>
-#include <atecologyModule.h>
+#include <atImplementationLib.h>
 #include <atComms.h>
 
 #ifdef _WIN32
@@ -123,7 +123,7 @@
 #endif
 
 static void Usage(void);
-static void setkill(void);
+//static void setkill(void);
 
 static void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm);
 
@@ -1329,14 +1329,14 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->recruit_hdistrib = AllocInit2DArrayDouble(bm->K_num_tot_sp, bm->nbox, 0.0);
 	bm->refuge_status = AllocInit3DArrayDouble(2, bm->nbox, bm->K_num_tot_sp, 1.0);
 
-	bm->NutsProd = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
-	bm->NutsProdGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
-	bm->NutsLost = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
-	bm->NutsLostGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
-	bm->DetritusProd = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
-	bm->DetritusProdGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
-	bm->DetritusLost = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
-	bm->DetritusLostGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
+//	bm->NutsProd = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
+//	bm->NutsProdGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
+//	bm->NutsLost = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
+//	bm->NutsLostGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
+//	bm->DetritusProd = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
+//	bm->DetritusProdGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
+//	bm->DetritusLost = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
+//	bm->DetritusLostGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
 
 	bm->HABITATlike = AllocInit3DArrayInt(bm->K_num_cover_types, 2, bm->K_num_tot_sp, 0);
 	bm->stock_struct = AllocInit2DArrayInt(bm->K_num_tot_sp, bm->nbox, 0);
@@ -1764,14 +1764,6 @@ void modelshutdown(MSEBoxModel *bm) {
 	free3d(bm->mS);
 	free2d(bm->recruit_hdistrib);
 	free3d(bm->refuge_status);
-	free2d(bm->NutsProd);
-	free3d(bm->NutsProdGlobal);
-	free2d(bm->NutsLost);
-	free3d(bm->NutsLostGlobal);
-	free2d(bm->DetritusProd);
-	free3d(bm->DetritusProdGlobal);
-	free2d(bm->DetritusLost);
-	free3d(bm->DetritusLostGlobal);
 
 	i_free3d(bm->HABITATlike);
 	i_free2d(bm->stock_struct);
@@ -1956,9 +1948,9 @@ void Usage() {
 			"Usage: atlantis -i input.nc dump -o output.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -a assess.prm -e economics.prm -s functionGroupFile.prm -p fisheries.csv\n\n Other output files will be generated automatically. Also check diagnostic_blank.nc appropriate bgm file present\n");
 }
 
-void setkill() {
-	killed = 1;
-}
+//void setkill(void) {
+//	killed = 1;
+//}
 
 int getArrayIndex(char **Array, int arrayLength, char *str) {
 	int index;

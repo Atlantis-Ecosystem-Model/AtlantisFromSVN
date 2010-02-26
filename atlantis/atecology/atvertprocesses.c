@@ -258,6 +258,10 @@ static void Print_Diagnostic_Grazing(MSEBoxModel *bm, FILE *llogfp, int guildcas
 static void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp);
 static void Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call, FPTYPE *remnant, FILE *llogfp);
 
+static void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guildcase, FPTYPE SC, FPTYPE RC, FPTYPE NUMS, int predcase, int chrt, FPTYPE E1_sp, FPTYPE E2_sp,
+		FPTYPE E3_sp, FPTYPE E4_sp, FPTYPE PB_scale, FPTYPE BB_scale,
+		FPTYPE **spPREYinfo, FPTYPE **spGRAZEinfo, FPTYPE ***spSPinfo, FPTYPE *Growth, FPTYPE *GrazeLive, FPTYPE *FRCsp, FPTYPE *Tot_sp, FPTYPE *Mort,
+		FPTYPE *ReleaseNH, FPTYPE *ProdnDL, FPTYPE *ProdnDR);
 
 /**
  *	\brief Vertebrate reproductive subroutines
@@ -954,7 +958,7 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, 
 
 							/**/
 							if (bm->VERT_PREYeaten[prey][preychrt] > 0) {
-								bm->atEcologyModule->DIET_check[guildcase][prey][wc_id] = 1;
+								DIET_check[guildcase][prey][wc_id] = 1;
 							}
 						}
 					}
@@ -1155,9 +1159,8 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE 
  *assignments here instead of Water_Column_Box and Epibenthic_Box()
  *
  */
-FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int level_id, FPTYPE PB_DL, FPTYPE PB_DR, FPTYPE BB_DL, FPTYPE BB_DR, FPTYPE sDLscale,
-		FPTYPE sDRscale, FPTYPE sDCscale, FPTYPE DLsed, FPTYPE DRsed, FPTYPE DCsed, FPTYPE **spPREYinfo, FPTYPE **spGRAZEinfo,
-		FPTYPE ***spSPinfo, FPTYPE *localSEDTracers) {
+FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int level_id, BoxLayerValues *boxLayerInfo, FPTYPE DLsed, FPTYPE DRsed, FPTYPE DCsed,
+		FPTYPE **spPREYinfo, FPTYPE **spGRAZEinfo, FPTYPE ***spSPinfo) {
 	FPTYPE TotSP = 0, E1_sp = 0, E2_sp = 0, E3_sp = 0, E4_sp = 0, avail_BB = 0, KDEP_sp = 0, PB_scale = 0, BB_scale = 0, VGrowth = 0, VGrazelive = 0,
 			FRC_V = 0, Vtotchrt = 0, Vmortality = 0, VreleaseNHchrt = 0, VprodDLchrt = 0, VprodDRchrt = 0;
 	int flag_sp = 0, active_sp = 0, predcase_sp = 0, cohort = 0, sp = 0;
@@ -1169,7 +1172,8 @@ FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 		fprintf(
 				llogfp,
 				"Do_Vertebrate_Living parameters: guildcase = %d, level_id = %d, PB_DL = %.10e, PB_DR = %.10e, BB_DL = %.10e, BB_DR = %.10e, sDLscale = %.10e, sDRscale = %.10e, sDCscale = %.10e, DLsed = %.10e, DRsed = %.10e, DCsed = %.10e\n",
-				guildcase, level_id, PB_DL, PB_DR, BB_DL, BB_DR, sDLscale, sDRscale, sDCscale, DLsed, DRsed, DCsed);
+				guildcase, level_id, boxLayerInfo->PB_DL, boxLayerInfo->PB_DR, boxLayerInfo->BB_DL, boxLayerInfo->BB_DR,
+				boxLayerInfo->sDLscale, boxLayerInfo->sDRscale, boxLayerInfo->sDCscale, DLsed, DRsed, DCsed);
 	}
 
 	if (level_id == epi_id)
@@ -1196,15 +1200,15 @@ FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 		BB_scale = FunctGroupArray[guildcase].speciesParams[BBscale_id];
 
 		/* Diagnostic information storage */
-		bm->atEcologyModule->DebugInfo[guildcase][level_id][DiagnostNH_id] = 0.0;
-		bm->atEcologyModule->DebugInfo[guildcase][level_id][DiagnostDL_id] = 0.0;
-		bm->atEcologyModule->DebugInfo[guildcase][level_id][DiagnostDR_id] = 0.0;
-		bm->atEcologyModule->DebugInfo[guildcase][level_id][DiagnostDLsed_id] = 0.0;
-		bm->atEcologyModule->DebugInfo[guildcase][level_id][DiagnostDRsed_id] = 0.0;
+		boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostNH_id] = 0.0;
+		boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostDL_id] = 0.0;
+		boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostDR_id] = 0.0;
+		boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostDLsed_id] = 0.0;
+		boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostDRsed_id] = 0.0;
 
 		/* If in epibenthic layer find availability of benthic groups in sediment */
 		if (level_id != wc_id)
-			Calculate_Sediment_Prey_Avail(bm, llogfp, guildcase, KDEP_sp, sDLscale, sDRscale, sDCscale, spPREYinfo, &avail_BB, localSEDTracers);
+			Calculate_Sediment_Prey_Avail(bm, boxLayerInfo, llogfp, guildcase, KDEP_sp, spPREYinfo, &avail_BB);
 		else
 			avail_BB = 0.0;
 
@@ -1215,9 +1219,9 @@ FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				/* Note that only non-vertebrate prey read in here, vertebrate prey
 				 dealt with directly in the Vertebrate_Activities() subroutine */
 
-				Vertebrate_Activities(bm, llogfp, guildcase, spSPinfo[guildcase][cohort][SN_id], spSPinfo[guildcase][cohort][RN_id],
-						spSPinfo[guildcase][cohort][DEN_id], predcase_sp, cohort, E1_sp, E2_sp, E3_sp, E4_sp, PB_scale, avail_BB * BB_scale, PB_DL,
-						PB_DR, BB_DL, BB_DR, spPREYinfo, spGRAZEinfo, spSPinfo, &VGrowth, &VGrazelive, &FRC_V, &Vtotchrt, &Vmortality, &VreleaseNHchrt,
+				Vertebrate_Activities(bm, boxLayerInfo, llogfp, guildcase, spSPinfo[guildcase][cohort][SN_id], spSPinfo[guildcase][cohort][RN_id],
+						spSPinfo[guildcase][cohort][DEN_id], predcase_sp, cohort, E1_sp, E2_sp, E3_sp, E4_sp, PB_scale, avail_BB * BB_scale,
+						spPREYinfo, spGRAZEinfo, spSPinfo, &VGrowth, &VGrazelive, &FRC_V, &Vtotchrt, &Vmortality, &VreleaseNHchrt,
 						&VprodDLchrt, &VprodDRchrt);
 
 				FunctGroupArray[guildcase].processProps[cohort].GrazeLive = VGrazelive;
@@ -1226,14 +1230,14 @@ FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				FunctGroupArray[guildcase].processProps[cohort].dead += Vmortality;
 				TotSP += Vtotchrt;
 
-				bm->DetritusProd[wc_id][DLdet_id] += VprodDLchrt;
-				bm->DetritusProd[wc_id][DRdet_id] += VprodDRchrt;
-				bm->NutsProd[wc_id][NH_id] += VreleaseNHchrt;
+				boxLayerInfo->DetritusProd[wc_id][DLdet_id] += VprodDLchrt;
+				boxLayerInfo->DetritusProd[wc_id][DRdet_id] += VprodDRchrt;
+				boxLayerInfo->NutsProd[wc_id][NH_id] += VreleaseNHchrt;
 
 				/* Update global fluxes */
-				bm->DetritusProdGlobal[level_id][wc_id][DLdet_id] += VprodDLchrt;
-				bm->DetritusProdGlobal[level_id][wc_id][DRdet_id] += VprodDRchrt;
-				bm->NutsProdGlobal[level_id][wc_id][NH_id] += VreleaseNHchrt;
+				boxLayerInfo->DetritusProdGlobal[level_id][wc_id][DLdet_id] += VprodDLchrt;
+				boxLayerInfo->DetritusProdGlobal[level_id][wc_id][DRdet_id] += VprodDRchrt;
+				boxLayerInfo->NutsProdGlobal[level_id][wc_id][NH_id] += VreleaseNHchrt;
 
 				/* Update the invertebrate eaten values  - the vertebrates have already been handled in Partition_Grazed_Fish. */
 				for (habitat = wc_id; habitat <= epi_id; habitat++) {
@@ -1255,11 +1259,11 @@ FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				}
 
 				/* Diagnostic information storage */
-				bm->atEcologyModule->DebugInfo[guildcase][level_id][DiagnostNH_id] += VreleaseNHchrt;
-				bm->atEcologyModule->DebugInfo[guildcase][level_id][DiagnostDL_id] += VprodDLchrt - spGRAZEinfo[LabDetIndex][wc_id];
-				bm->atEcologyModule->DebugInfo[guildcase][level_id][DiagnostDR_id] += VprodDRchrt - spGRAZEinfo[RefDetIndex][wc_id];
-				bm->atEcologyModule->DebugInfo[guildcase][level_id][DiagnostDLsed_id] += -spGRAZEinfo[LabDetIndex][sed_id];
-				bm->atEcologyModule->DebugInfo[guildcase][level_id][DiagnostDRsed_id] += -spGRAZEinfo[RefDetIndex][sed_id];
+				boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostNH_id] += VreleaseNHchrt;
+				boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostDL_id] += VprodDLchrt - spGRAZEinfo[LabDetIndex][wc_id];
+				boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostDR_id] += VprodDRchrt - spGRAZEinfo[RefDetIndex][wc_id];
+				boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostDLsed_id] += -spGRAZEinfo[LabDetIndex][sed_id];
+				boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostDRsed_id] += -spGRAZEinfo[RefDetIndex][sed_id];
 			} else {
 				FunctGroupArray[guildcase].processProps[cohort].grow[SN_id] = 0.0;
 				FunctGroupArray[guildcase].processProps[cohort].grow[RN_id] = 0.0;
@@ -1297,8 +1301,8 @@ FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
  *	\brief Vertebrate activity routine (i.e. growth, feeding, mortality etc)
  *
  */
-void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTYPE SN, FPTYPE RN, FPTYPE NUMS, int predcase, int chrt, FPTYPE E1_sp, FPTYPE E2_sp,
-		FPTYPE E3_sp, FPTYPE E4_sp, FPTYPE PB_scale, FPTYPE BB_scale, FPTYPE bact_DL, FPTYPE bact_DR, FPTYPE sedbact_DL, FPTYPE sedbact_DR,
+void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guildcase, FPTYPE SN, FPTYPE RN, FPTYPE NUMS, int predcase, int chrt, FPTYPE E1_sp, FPTYPE E2_sp,
+		FPTYPE E3_sp, FPTYPE E4_sp, FPTYPE PB_scale, FPTYPE BB_scale,
 		FPTYPE **spPREYinfo, FPTYPE **spGRAZEinfo, FPTYPE ***spSPinfo, FPTYPE *Growth, FPTYPE *GrazeLive, FPTYPE *FRCsp, FPTYPE *Tot_sp, FPTYPE *Mort,
 		FPTYPE *ReleaseNH, FPTYPE *ProdnDL, FPTYPE *ProdnDR) {
 	int fisheater = 0, catcheater = 0, flagdem = 0, i = 0, sp_feed_while_spawn = 0, sp_spawn_now;
@@ -1404,12 +1408,12 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, FPTYPE 
 	eatBactBB = 0.0;
 
 	/* Add labile det */
-	eatBactPB += spGRAZEinfo[LabDetIndex][wc_id] * bact_DL / (spPREYinfo[LabDetIndex][wc_id] + small_num);
-	eatBactBB += spGRAZEinfo[LabDetIndex][sed_id] * sedbact_DL / (spPREYinfo[LabDetIndex][sed_id] + small_num);
+	eatBactPB += spGRAZEinfo[LabDetIndex][wc_id] * boxLayerInfo->PB_DL / (spPREYinfo[LabDetIndex][wc_id] + small_num);
+	eatBactBB += spGRAZEinfo[LabDetIndex][sed_id] * boxLayerInfo->BB_DL / (spPREYinfo[LabDetIndex][sed_id] + small_num);
 
 	/* Add ref det */
-	eatBactPB += spGRAZEinfo[RefDetIndex][wc_id] * bact_DR / (spPREYinfo[RefDetIndex][wc_id] + small_num);
-	eatBactBB += spGRAZEinfo[RefDetIndex][sed_id] * sedbact_DR / (spPREYinfo[RefDetIndex][sed_id] + small_num);
+	eatBactPB += spGRAZEinfo[RefDetIndex][wc_id] * boxLayerInfo->PB_DR / (spPREYinfo[RefDetIndex][wc_id] + small_num);
+	eatBactBB += spGRAZEinfo[RefDetIndex][sed_id] * boxLayerInfo->BB_DR / (spPREYinfo[RefDetIndex][sed_id] + small_num);
 
 	eatBactPB = eatBactPB * PB_scale;
 	eatBactBB = eatBactBB * BB_scale;

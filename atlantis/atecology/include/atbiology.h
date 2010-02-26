@@ -212,6 +212,8 @@ int		*DiagTolflag;	/* Diagnostics - Flag vector for tolerance checking variables
 int		*DiagBioflag;   /* Diagnostics - Flag vector for flag_id checking variables, 1=yes, 0=no*/
 int		*DiagActiveflag; /* Diagnostics - Flag vector for active status (flag_id = 1) of variables, 1=yes, 0=no*/
 
+
+int ***DIET_check;
 /*******************************************************************
 Defining keys to arrays for preference and fish distribution parameters.
 These are exactly the same as the names used in the parameter file.
@@ -237,3 +239,21 @@ int CarrionIndex;
 
 FPTYPE ****spPreyAvail;	/** Information about prey availbility for predators. Calculated once at the start of the model and then used in Eat() */
 char **cohortParamStrings;
+
+/**
+ * Linkage arrays - use to store results of calls to other models.
+ */
+
+/*
+ * The additional mortality values that are used when atlantis links to other models such as EwE
+ */
+double ****linkageWCMortality;
+double ****linkageSEDMortality;
+double ***linkageEPIMortality;
+
+/* The additional detritus flux values that are used to change the atlantis detritus biomass values
+ * when Atlantis links with other models such as EwE
+ */
+
+double ***linkageWCDetritusFlux;
+double ***linkageSEDDetritusFlux;

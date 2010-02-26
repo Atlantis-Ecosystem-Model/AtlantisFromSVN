@@ -337,7 +337,7 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
  *	- gives breakdown of what terms make up the NH, DL and DR fluxes
  *
  */
-void Call_Diagnostics(MSEBoxModel *bm, int level_id, FILE *llogfp, int qnancall) {
+void Call_Diagnostics(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int level_id, FILE *llogfp, int qnancall) {
 	int i = 0;
 	char *loc1 = "wc";
 	char *loc2 = "sed";
@@ -354,56 +354,56 @@ void Call_Diagnostics(MSEBoxModel *bm, int level_id, FILE *llogfp, int qnancall)
 	if (bm->checkNH || qnancall) {
 		/* Output NH */
 		fprintf(llogfp, "\nTime: %e, box%d-layer%d, %swcFluxNH: %e (it_count %d)\n", bm->dayt, bm->current_box, bm->current_layer, location,
-				bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp + 1][level_id][DiagnostNH_id], it_count);
+				boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][level_id][DiagnostNH_id], it_count);
 
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
-			fprintf(llogfp, "%s%s_wcFluxNH: %e\n", location, FunctGroupArray[i].groupCode, bm->atEcologyModule->DebugInfo[i][level_id][DiagnostNH_id]);
+			fprintf(llogfp, "%s%s_wcFluxNH: %e\n", location, FunctGroupArray[i].groupCode, boxLayerInfo->DebugInfo[i][level_id][DiagnostNH_id]);
 		}
-		fprintf(llogfp, "%sRemin_wcFluxNH: %e\n", location, bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp][level_id][DiagnostNH_id]);
+		fprintf(llogfp, "%sRemin_wcFluxNH: %e\n", location, boxLayerInfo->DebugInfo[bm->K_num_tot_sp][level_id][DiagnostNH_id]);
 
 		fprintf(llogfp, "\nTime: %e, box%d-layer%d, %ssedFluxNH: %e (it_count %d)\n", bm->dayt, bm->current_box, bm->current_layer, location,
-				bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp + 1][level_id][DiagnostNHsed_id], it_count);
+				boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][level_id][DiagnostNHsed_id], it_count);
 
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
-			fprintf(llogfp, "%s%s_sedFluxNH: %e\n", location, FunctGroupArray[i].groupCode, bm->atEcologyModule->DebugInfo[i][level_id][DiagnostNHsed_id]);
+			fprintf(llogfp, "%s%s_sedFluxNH: %e\n", location, FunctGroupArray[i].groupCode, boxLayerInfo->DebugInfo[i][level_id][DiagnostNHsed_id]);
 		}
-		fprintf(llogfp, "%sRemin_sedFluxNH: %e\n", location, bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp][level_id][DiagnostNHsed_id]);
+		fprintf(llogfp, "%sRemin_sedFluxNH: %e\n", location, boxLayerInfo->DebugInfo[bm->K_num_tot_sp][level_id][DiagnostNHsed_id]);
 
 	}
 
 	if (bm->checkDL || qnancall) {
 		/* Output DL */
 		fprintf(llogfp, "\nTime: %e, box%d-layer%d, %swcFluxDL: %e (it_count %d)\n", bm->dayt, bm->current_box, bm->current_layer, location,
-				bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp + 1][level_id][DiagnostDL_id], it_count);
+				boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][level_id][DiagnostDL_id], it_count);
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
-			fprintf(llogfp, "%s%s_wcFluxDL: %e\n", location, FunctGroupArray[i].groupCode, bm->atEcologyModule->DebugInfo[i][level_id][DiagnostDL_id]);
+			fprintf(llogfp, "%s%s_wcFluxDL: %e\n", location, FunctGroupArray[i].groupCode, boxLayerInfo->DebugInfo[i][level_id][DiagnostDL_id]);
 		}
-		fprintf(llogfp, "%sRemin_wcFluxDL: %e\n", location, bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp][level_id][DiagnostDL_id]);
+		fprintf(llogfp, "%sRemin_wcFluxDL: %e\n", location, boxLayerInfo->DebugInfo[bm->K_num_tot_sp][level_id][DiagnostDL_id]);
 
 		fprintf(llogfp, "\nTime: %e, box%d-layer%d, %ssedFluxDL: %e (it_count %d)\n", bm->dayt, bm->current_box, bm->current_layer, location,
-				bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp + 1][level_id][DiagnostDLsed_id], it_count);
+				boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][level_id][DiagnostDLsed_id], it_count);
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
-			fprintf(llogfp, "%s%s_sedFluxDL: %e\n", location, FunctGroupArray[i].groupCode, bm->atEcologyModule->DebugInfo[i][level_id][DiagnostDLsed_id]);
+			fprintf(llogfp, "%s%s_sedFluxDL: %e\n", location, FunctGroupArray[i].groupCode, boxLayerInfo->DebugInfo[i][level_id][DiagnostDLsed_id]);
 		}
-		fprintf(llogfp, "%sRemin_sedFluxDL: %e\n", location, bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp][level_id][DiagnostDLsed_id]);
+		fprintf(llogfp, "%sRemin_sedFluxDL: %e\n", location, boxLayerInfo->DebugInfo[bm->K_num_tot_sp][level_id][DiagnostDLsed_id]);
 
 	}
 
 	if (bm->checkDR || qnancall) {
 		/* Output DR */
 		fprintf(llogfp, "\nTime: %e, box%d-layer%d, %swcFluxDR: %e (it_count %d)\n", bm->dayt, bm->current_box, bm->current_layer, location,
-				bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp + 1][level_id][DiagnostDR_id], it_count);
+				boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][level_id][DiagnostDR_id], it_count);
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
-			fprintf(llogfp, "%s%s_wcFluxDR: %e\n", location, FunctGroupArray[i].groupCode, bm->atEcologyModule->DebugInfo[i][level_id][DiagnostDR_id]);
+			fprintf(llogfp, "%s%s_wcFluxDR: %e\n", location, FunctGroupArray[i].groupCode, boxLayerInfo->DebugInfo[i][level_id][DiagnostDR_id]);
 		}
-		fprintf(llogfp, "%sRemin_wcFluxDR: %e\n", location, bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp][level_id][DiagnostDR_id]);
+		fprintf(llogfp, "%sRemin_wcFluxDR: %e\n", location, boxLayerInfo->DebugInfo[bm->K_num_tot_sp][level_id][DiagnostDR_id]);
 
 		fprintf(llogfp, "\nTime: %e, box%d-layer%d, %ssedFluxDR: %e (it_count %d)\n", bm->dayt, bm->current_box, bm->current_layer, location,
-				bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp + 1][level_id][DiagnostDRsed_id], it_count);
+				boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][level_id][DiagnostDRsed_id], it_count);
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
-			fprintf(llogfp, "%s%s_sedFluxDR: %e\n", location, FunctGroupArray[i].groupCode, bm->atEcologyModule->DebugInfo[i][level_id][DiagnostDRsed_id]);
+			fprintf(llogfp, "%s%s_sedFluxDR: %e\n", location, FunctGroupArray[i].groupCode, boxLayerInfo->DebugInfo[i][level_id][DiagnostDRsed_id]);
 		}
-		fprintf(llogfp, "%sRemin_sedFluxDR: %e\n", location, bm->atEcologyModule->DebugInfo[bm->K_num_tot_sp][level_id][DiagnostDRsed_id]);
+		fprintf(llogfp, "%sRemin_sedFluxDR: %e\n", location, boxLayerInfo->DebugInfo[bm->K_num_tot_sp][level_id][DiagnostDRsed_id]);
 	}
 
 	return;

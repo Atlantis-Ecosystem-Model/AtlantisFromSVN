@@ -463,14 +463,6 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, FPTYPE ***preyamt, FILE *llog
 				//}
 			}
 
-			//			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			//				if(FunctGroupArray[sp].isVertebrate == FALSE){
-			//					int preyID = groupMovementOrder[sp];
-			//					fprintf(llogfp, "after WC sp = %d, bm->atEcologyModule->preyamt[sp][ij][0] = %e\n", preyID, preyamt[preyID][ij][0]);
-			//				}
-			//			}
-
-
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].habitat_type == SED || FunctGroupArray[sp].invert_type == CARRION) {
 					switch (FunctGroupArray[sp].groupType) {
@@ -491,12 +483,6 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, FPTYPE ***preyamt, FILE *llog
 					}
 				}
 			}
-			//			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			//				if(FunctGroupArray[sp].isVertebrate == FALSE){
-			//					int preyID = groupMovementOrder[sp];
-			//					fprintf(llogfp, "after SED sp = %d, bm->atEcologyModule->preyamt[sp][ij][0] = %e\n", preyID, bm->atEcologyModule->preyamt[preyID][ij][0]);
-			//				}
-			//			}
 
 
 			/* Epibenthos and benthic biogenic habitat coverage - use epi call here
@@ -522,12 +508,6 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, FPTYPE ***preyamt, FILE *llog
 					}
 				}
 			}
-			//			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			//				if(FunctGroupArray[sp].isVertebrate == FALSE){
-			//					int preyID = groupMovementOrder[sp];
-			//					fprintf(llogfp, "sp = %d, bm->atEcologyModule->preyamt[sp][ij][0] = %e\n", preyID, preyamt[preyID][ij][0]);
-			//				}
-			//			}
 
 			//TODO: Get rid of this - use the cover value in the functgroup array.
 			for(sp = 0; sp < bm->K_num_tot_sp; sp++){
@@ -575,7 +555,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 			sumdiff = 0, dynsn = 0, dynrn = 0, flagchannel;
 
 	int **counted;
-	int /*cohort, */rij, rangeid;
+	int rij, rangeid;
 	FPTYPE orig_val, nbox_spread;
 	int adbox, chkbox;
 	FPTYPE prop_range;

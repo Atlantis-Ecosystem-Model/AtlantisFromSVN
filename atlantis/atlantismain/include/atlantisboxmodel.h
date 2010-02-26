@@ -209,6 +209,23 @@
 
                     03-02-2010 Bec Gorton
                     Removed the atHarvestModule and the atManageModule as they are no longer required.
+
+                    26-02-2010 Bec Gorton
+                    Removed the following arrays:
+						bm->NutsProd = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
+						bm->NutsProdGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
+						bm->NutsLost = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
+						bm->NutsLostGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
+						bm->DetritusProd = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
+						bm->DetritusProdGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
+						bm->DetritusLost = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
+						bm->DetritusLostGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
+
+					These are now stored in the BoxLayerValues structure that is allocated in Bio_Process - this
+					stores values in the current box layer. Getting rid of the global arrays will assists us to
+					move to a parallel platform in the future.
+					Removed the atEcologyStructure from the model.
+ *
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -218,7 +235,6 @@
 #include <atLinkModule.h>
 #include <atAssessModule.h>
 #include <atPhysicsModule.h>
-#include <atecologyModule.h>
 #include <atEconomicModule.h>
 #include <atCLAMModule.h>
 
@@ -3851,7 +3867,6 @@ typedef struct
 	 * Ecosystem model parameters and flags
 	 */
 	/*@{*/
-	atEcologyStructure *atEcologyModule;
 	int O2case;				/**< Flag indicating oxygen limitation case */
 	int flagtrackpops;		/**< Flag indicating whether to store information on overall
 							   stock size */
@@ -3928,19 +3943,19 @@ typedef struct
 
 	FPTYPE **VERT_PREYeaten;	 /* Array of consumed vertebrates in latest time-step */
 	FPTYPE ****distrib;		 /* Array of vertebrate distributions in each quarter */
-	FPTYPE **NutsProd;			 /* Array of nutrients produced in current time-step */
-	FPTYPE **NutsLost;			 /* Array of nutrients lost in current time-step */
-	FPTYPE ***NutsProdGlobal;	 /* Array of nutrients produced only in it_count == 1
-
-									that need to carry through adaptive time-steps */
-	FPTYPE ***NutsLostGlobal;	 /**< Array of nutrients lost only in it_count == 1
-									that need to carry through adaptive time-steps */
-	FPTYPE **DetritusProd;		 /**< Array of detritus produced in latest time-step */
-	FPTYPE **DetritusLost;		 /**< Array of detritus lost in latest time-step */
-	FPTYPE ***DetritusProdGlobal; /**< Array of detritus produced only in it_count == 1
-								  that need to carry through adaptive time-steps */
-	FPTYPE ***DetritusLostGlobal; /**< Array of detritus lost only in it_count == 1
-								  that need to carry through adaptive time-steps */
+//	FPTYPE **NutsProd;			 /* Array of nutrients produced in current time-step */
+//	FPTYPE **NutsLost;			 /* Array of nutrients lost in current time-step */
+//	FPTYPE ***NutsProdGlobal;	 /* Array of nutrients produced only in it_count == 1
+//
+//									that need to carry through adaptive time-steps */
+//	FPTYPE ***NutsLostGlobal;	 /**< Array of nutrients lost only in it_count == 1
+//									that need to carry through adaptive time-steps */
+//	FPTYPE **DetritusProd;		 /**< Array of detritus produced in latest time-step */
+//	FPTYPE **DetritusLost;		 /**< Array of detritus lost in latest time-step */
+//	FPTYPE ***DetritusProdGlobal; /**< Array of detritus produced only in it_count == 1
+//								  that need to carry through adaptive time-steps */
+//	FPTYPE ***DetritusLostGlobal; /**< Array of detritus lost only in it_count == 1
+//								  that need to carry through adaptive time-steps */
 
 	FPTYPE ****tempVERTpopratio; /**< Ratio of age classes within age phases (store it here so
 								    can use it in assessment library) */

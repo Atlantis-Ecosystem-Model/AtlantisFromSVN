@@ -59,6 +59,7 @@
 #include <math.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
+#include <atecologylib.h>
 
 /* Prototypes */
 FPTYPE fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, FPTYPE scale, FPTYPE ***newwattr);

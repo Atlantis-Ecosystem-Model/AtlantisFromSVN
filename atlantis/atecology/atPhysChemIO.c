@@ -33,10 +33,7 @@
 static void Add_Phyio_Chem_Tracer(MSEBoxModel *bm, FILE *llogfp, int index,
 		char *name, int *tracerIndex, int flux, int tol, int biol,
 		int *debugIndex,
-        void (*fp)(MSEBoxModel *bm, FILE *llogfp, int processType, int index, FPTYPE *localWCTracers, FPTYPE *localSEDTracers,
-        		FPTYPE *localEPITracers, FPTYPE *localWCFlux, FPTYPE *localSEDFlux,
-        		FPTYPE *localEPIFlux,
-        		FPTYPE ***DebugInfo, FPTYPE ***DebugFluxInfo))
+        void (*fp)(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo))
 {
 	strcpy(PhysioChemArray[index].name, name);
 

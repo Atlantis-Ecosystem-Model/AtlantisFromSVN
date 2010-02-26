@@ -249,7 +249,7 @@ void ReadChangeDataXML(MSEBoxModel *bm, xmlNodePtr parent, char *parameterName, 
 	FPTYPE *values = 0;
 	int b, i;
 	char *names[] = {"_start", "_period", "_mult"};
-	char indexValues[] = {start_id, period_id, mult_id};
+	int indexValues[] = {start_id, period_id, mult_id};
 	char str[200];
 
 	for(i = 0; i < 3; i++){
@@ -262,7 +262,7 @@ void ReadChangeDataXML(MSEBoxModel *bm, xmlNodePtr parent, char *parameterName, 
 		readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, parent, checkType, str, &values, size);
 
 		for (b = 0; b < size; b++)
-			array[b][indexValues[i]] = (int) values[b];
+			array[b][indexValues[i]] = (int)values[b];
 
 		free(values);
 	}

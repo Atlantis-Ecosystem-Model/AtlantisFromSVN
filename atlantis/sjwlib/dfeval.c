@@ -263,7 +263,7 @@ FPTYPE df_interp_linear(Datafile *df, Variable *v, int record, FPTYPE coords[]) 
 
 #if 0
 		fprintf(stderr, "Coords =");
-		for (i=0; i<v->csystbm->atEcologyModule->nc; ++i)
+		for (i=0; i<v->csystnc; ++i)
 		fprintf(stderr, " %g", coords[i]);
 		fprintf(stderr, "\n");
 
