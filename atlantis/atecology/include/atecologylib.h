@@ -9,7 +9,6 @@
 #define ATECOLOGYLIB_H_
 
 #include <atecologyModule.h>
-#include "atNutrient.h"
 
 /* Setup functions */
 void Ecology_Init(MSEBoxModel *bm, FILE *llogfp);

@@ -272,9 +272,7 @@
 #include <math.h>
 #include <sjwlib.h>
 #include "atecology.h"
-#include "atNutrient.h"
 #include <atHarvestLib.h>
-
 
 static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, int processType, FPTYPE *localWCFlux);
 static void Reconcile_Global_Values(MSEBoxModel *bm, int processType);
