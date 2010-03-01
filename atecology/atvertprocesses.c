@@ -133,6 +133,9 @@
 
 			10-11-2009 Bec Gorton
 			Added the calcMLinearMort, calcMQuadMort and calcMPredMort arrays to store different mortality values.
+
+			01-03-2010 Bec Gorton
+			Added code for vertebrate larval dispersion.
 ***************************************************************************************
 
 Table 1. Summary of Model State Variables.
@@ -1813,7 +1816,13 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                     }
                     break;
                 case larval_dispersal:
-                    quit("No code for this yet\n");
+                    num_recruits[bm->current_box][wclayer][species] = temprec * vertdistrib * bm->larvaldistrib[bm->current_box][species];
+
+                    totrecruit[species][stock_id] += num_recruits[bm->current_box][wclayer][species];
+
+                    fprintf(llogfp,"species %s: totrecruit[%d][%d]: %e\n",
+                                            bm->spNAME[species], species, stock_id, totrecruit[species][stock_id]);
+                    //quit("No code for this yet\n");
 
                     /* Takes larvae and distributes based on read in time series of distributions (updated in physical library)
                     num_recruits[bm->current_box][wclayer][species] = temprec * bm->larvaldistrib[bm->current_box][wclayer][d]
