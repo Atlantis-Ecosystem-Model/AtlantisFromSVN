@@ -55,6 +55,9 @@
  *
  *				14-04-3009 Bec Gorton
  *				Removed the predayt variable.
+ *
+ *				01-03-2010 Bec Gorton
+ *				Added function prototypes for the larval dispersion code.
  */
 
 #ifndef _WIN32
@@ -286,3 +289,7 @@ FILE * initSSBFile(MSEBoxModel *bm);
 
 void allocateEcologyStruct(MSEBoxModel *bm);
 void freeEcologyStruct(MSEBoxModel *bm);
+
+/* Functions related to larval dispersion */
+int Ecology_Read_Larval_Matrix(MSEBoxModel *bm);
+int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp);
