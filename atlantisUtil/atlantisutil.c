@@ -71,6 +71,10 @@
 
 					24-11-2009 Bec Gorton
 					Added the code to read in the clamlinkage input file.
+
+					01-03-2010 Bec Gorton
+					Added code in AllocateArrayMemory() to allocate memory for the bm->connectivityMatrix and
+					bm->larvaldistrib arrays.
 *********************************************************************/
 
 #include <stdio.h>
@@ -931,7 +935,7 @@ void set_up_vvdistrib(MSEBoxModel *bm)
 void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 {
 	int  prey = 0, i = 0, b = 0, nyr = 0, nid = 0, totout = 0, totfluxout = 0, nreg = 0;
-
+	int numRunYears = ceil(bm->tstop/86400)/365.0 + 1;
 
 	/* First those for the biological parts of the model structure */
 	bm->SP_prms = AllocInit2DArrayDouble(tot_prms,bm->K_num_tot_sp, 0.0);
@@ -955,6 +959,10 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->mum_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
 	bm->mS = AllocInit3DArrayDouble(2,4,bm->K_num_vert_sp, 0.0);
 	bm->recruit_hdistrib = AllocInit2DArrayDouble(bm->K_num_vert_sp,bm->nbox,0.0);
+
+	bm->larvaldistrib = AllocInit2DArrayDouble(bm->K_num_tot_sp, bm->nbox, 0.0);
+	bm->connectivitymatrix = AllocInit4DArrayDouble(bm->nbox, bm->nbox, numRunYears, bm->K_num_tot_sp, 0.0);
+
 	bm->refuge_status = AllocInit3DArrayDouble(2,bm->nbox,bm->K_num_vert_sp, 1.0);
 
 	bm->NutsProd = AllocInit2DArrayDouble(K_num_global_nonliving,epi_id, 0.0);
@@ -1674,6 +1682,9 @@ void modelshutdown(MSEBoxModel *bm)
 	d_free2d(bm->C_spVERT);
 	d_free2d(bm->mum_spVERT);
 	d_free3d(bm->mS);
+
+	d_free2d(bm->larvaldistrib);
+	d_free4d(bm->connectivitymatrix);
 	d_free2d(bm->recruit_hdistrib);
 	d_free3d(bm->refuge_status);
 	d_free2d(bm->NutsProd);
