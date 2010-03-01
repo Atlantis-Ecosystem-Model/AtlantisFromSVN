@@ -165,6 +165,11 @@
 				Added the calcMLinearMort, calcMQuadMort and calcMPredMort arrays to store different mortality values.
 				Also fixed a bug in the code that added the biomass of species out of the model - for vertebrates it
 				was calculating the biomass when it should have been using the numbers tracer.
+
+				01-03-2010 Bec Gorton
+				Added new larval dispersion code for Isaac.
+                new functionality is documented on the wiki under Atlantis Documentation.
+
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -254,6 +259,7 @@ Light							IRR	W m-2
 #include <math.h>
 #include <sjwlib.h>
 #include "attime.h"
+#include <netcdf.h>
 #include "atbiology.h"
 #include "atecologyModule.h"
 #include "atbiolsetup.h"
@@ -1062,6 +1068,9 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	/*** Set up any home ranges ***/
 	SetupHomeRanges(bm, llogfp);
+
+	/* Read in the larval dispersion matrix */
+	Ecology_Read_Larval_Matrix(bm);
 
 	// Free up the tag structure array.
 	free(EcologyParamStructArray);
@@ -1893,7 +1902,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	int nstock = bm->K_num_stocks_per_sp;
 	double sp_abund = 0, diffs = 0, sumstock = 0, regtot = 0;
 	double reScaleValue = 0;
-	int fgIndex, cohort;
+	int fgIndex, cohort, localised_recruit;
     double biomass;
 
 	/* Initialise size spectra parameters */
@@ -2509,6 +2518,15 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 			}
 
 		}
+	}
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+	    if(FunctGroupArray[sp].isVertebrate == TRUE){
+            /* Calculate the larval dispersion matrix for this species */
+            localised_recruit = (int)(bm->SP_prms[sp][flaglocalrecruit_id]);
+            /* Calculate the larval dispersion matrix  - the recruit_hdistrib matrix should not be normalised.*/
+            if(localised_recruit == larval_dispersal)
+                 Larval_Dispersal(bm, sp, llogfp);
+	    }
 	}
 
 	return;
@@ -4777,4 +4795,118 @@ void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp)
 	i_free1d(connected);
 	//quit("End home range check so quit test\n");
 	return;
+}
+
+
+/**
+ *
+ * \brief Read in the larval dispersion input data.
+ * IO functions like this should eventually be in a new atBiologyIO.c file that contains
+ * all IO functions.
+ *
+ */
+int Ecology_Read_Larval_Matrix(MSEBoxModel *bm){
+
+    int fid; /* The netcdf file index */
+    int sp;
+    int ndims = 0;      /* Number of dimensions */
+    int nvars = 0;      /* Number of variables */
+    int ngatts = 0;     /* Number of global attributes */
+    int recdim = 0;     /* ID of unlimited dimension */
+    int t_id = 0;       /* Dimension ids */
+    int d_id = 0;
+    int r_id = 0;
+    int sp_vid;
+    long start[3];
+    long count[3];
+    char variableName[BMSLEN];
+    FILE *fp;
+    char netcdfFileName[BMSLEN];
+    int localised_recruit;
+    int expectedSize, n;
+
+    /* Open the file */
+    if( (fp=fopen(bm->forceIfname,"r")) == NULL )
+        quit("Ecology_Read_Larval_Matrix: Can't open %s\n",bm->forceIfname);
+
+    /* Set error routine to warn if parameters not found */
+    set_keyprm_errfn(warn);
+
+    /* Read the list of files */
+    readkeyprm_i(fp,"use_larvalfiles",&bm->use_larvalfiles);
+
+    if(bm->use_larvalfiles){
+        printf("use_larvalfiles: %d\n", bm->use_larvalfiles);
+
+        /* Set error routine to quit if parameters not found */
+        set_keyprm_errfn(quit);
+        readkeyprm_i(fp,"larval_rewind",&bm->larval_rewind);
+        readkeyprm_s(fp,"Larval0.name",&netcdfFileName);
+
+        /* Open input netCDF file */
+        fid = sjw_ncopen(netcdfFileName, NC_NOWRITE);
+
+        /* Inquire about this file */
+        ncinquire(fid,&ndims,&nvars,&ngatts,&recdim);
+        if( ndims < 3 )
+           quit("Ecology_Read_Larval_Matrix: not enough dimensions\n");
+        if( nvars < 2 )
+           quit("Ecology_Read_Larval_Matrix: not enough variables\n");
+
+        /* Check dimensions are as expected */
+        if( (t_id = ncdimid(fid,"t"))  == -1 )
+           quit("Ecology_Read_Larval_Matrix: no t dimension");
+        if( t_id != recdim )
+           quit("Ecology_Read_Larval_Matrix: t dimension not unlimited\n");
+        if( (d_id = ncdimid(fid,"d"))  == -1 )
+           quit("Ecology_Read_Larval_Matrix: no d dimension\n");
+        if( (r_id = ncdimid(fid,"r"))  == -1 )
+           quit("Ecology_Read_Larval_Matrix: no r dimension\n");
+
+
+        /* Now read in the data */
+
+        /* Read the number of years that there is dispersion data */
+        ncdiminq(fid,t_id,NULL,&bm->larvalYears);
+        printf("bm->larvalYears = %d\n", bm->larvalYears);
+
+
+        expectedSize = bm->larvalYears * bm->nbox * bm->nbox;
+
+        start[0] = 0;
+        start[1] = 0;
+        start[2] = 0;
+        count[0] = bm->larvalYears;
+        count[1] = bm->nbox;
+        count[2] = bm->nbox;
+
+        /* Now read the species data into the connectivityMatrix array */
+        for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+            localised_recruit = (int)(bm->SP_prms[sp][flaglocalrecruit_id]);
+            if(localised_recruit == larval_dispersal){
+                /* Read in the data*/
+                sprintf(variableName, "%s_Connnectivity", FunctGroupArray[sp].groupCode);
+                fprintf(bm->logFile, "Searching for %s in file %s\n", variableName, netcdfFileName);
+                printf("Searching for %s in file %s\n", variableName, netcdfFileName);
+                sp_vid = ncvarid(fid,variableName);
+                if( sp_vid < 0 )
+                    quit("Ecology_Read_Larval_Matrix: no %s variable in %s\n",variableName, netcdfFileName);
+
+                ncvarget(fid,sp_vid,start,count, bm->connectivitymatrix[sp][0][0]);
+            }
+        }
+
+        ncclose(fid);
+   }else{
+       /* Check to see if we should have found file information *
+        */
+       for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+           if((int)(bm->SP_prms[sp][flaglocalrecruit_id]) == larval_dispersal)
+               quit("ERROR: Ecology_Read_Larval_Matrix: You have requested larval dispersal local recruitment for %s but not specified an input netcdf file in your forcing file. See the Atlantis wiki for more information\n", FunctGroupArray[sp].groupCode);
+       }
+
+   }
+
+    fclose(fp);
+    return 0;
 }
