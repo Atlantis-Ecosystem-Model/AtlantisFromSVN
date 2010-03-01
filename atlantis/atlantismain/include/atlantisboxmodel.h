@@ -122,6 +122,9 @@
                     Added the atCLAMModule header file. Normally this would only be included in a win environment but for now it shall
                     be included regardless of the environment.
                     Also added an additional debugging option for the CLAM.
+
+                    01-03-2010 Bec Gorton
+                    Added variables to the MSEBoxModel structure to store information about larval dispersion.
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -147,7 +150,7 @@
 #ifndef SMALL_LOG_FILE_SIZE
 	#define MAX_LOG_FILE_SIZE 1.024e9
 #else
-	#define MAX_LOG_FILE_SIZE 1.024e3
+	#define MAX_LOG_FILE_SIZE 1.024e5
 #endif
 
 
@@ -3757,6 +3760,13 @@ typedef struct
 
 	double ***HomeRangeTotal;    /**< Array of total numbers of each species in each home range */
 
+	/** Larval Dispsersion matrices */
+	int use_larvalfiles;
+	int larval_rewind;
+	int larvalYears; /* Number of years there is larval data in the input netcdf file */
+	double **larvaldistrib;
+	double ****connectivitymatrix;
+
 	/*@}*/
 
 	/**@name
@@ -4196,7 +4206,7 @@ typedef struct
 	int		UseEconQuotaDefine;	   /**< Whether using econ file TAC in place of harvest file TAC (1) or adding them (0) */
 	int		UseMinValue;		   /**< Whether to use minimum value for a fish in setting quota price (i) or ignore price terms if price is zero (0) */
 	int		MultiPlanEffort;	   /**< Economic model in use - Fulton = 1, Holland = 0 */
-	int     OrigEconCalc;		   /**< Whether to use the original economic driver calculation (1) or use one that is total price - total cost */ 
+	int     OrigEconCalc;		   /**< Whether to use the original economic driver calculation (1) or use one that is total price - total cost */
 	int		EconLimDemand;		   /**< Whether to limit trading based on potential effort levels vs days left in month (yes = 1, no = 0) */
 	int		reset_month_val;	   /**< Flag to indicate whether or not to reset monthly values - need to do this after indicators calculated */
 	int		econweekly;			   /**< Whether finest economically driven effort allocation is weekly or otherwise */
@@ -4207,7 +4217,7 @@ typedef struct
 	double  DVstart;			   /**< Day of run when management using deemed values starts */
 	double  TaxStart;			   /**< Day of run when management using taxes starts */
 	int		TaxDone;			   /**< Flag indicating whether the taxes have been initialised */
-	
+
 	int     UseVPUE;			   /**< Flag to indicate whether using CPUE or VPUE to dictate effort distributions */
 	int		stochastic_effort;	   /**< Flag indicating whether stochastic or deterministic effort models used */
 	int		fish_withoutQ;	  	   /**< Flag indicating whether can fish without quota */
@@ -4227,7 +4237,7 @@ typedef struct
 	int		flagLoadDiscardHist;   /* Flag indicating on whether loading discards black book style or creating them from quasi-perfect knowledge */
 
 	int		flagLease;			   /* Flag indicating which lease price model to use */
-	double  month_scalar;		   /* Scalar to indicate number of days per month to apply when calcualting max_month_effort */	
+	double  month_scalar;		   /* Scalar to indicate number of days per month to apply when calcualting max_month_effort */
 	int		max_month_effort;	   /* Maximum effort possible per month */
 	int		min_month_effort;	   /* Minimum effort possible per month */
 	double	interest_rate;		   /* Interest rate to use in economic calculations */
@@ -4368,7 +4378,7 @@ typedef struct
 	int SpatialBycatchAvoid;		/**< Flag indicating whether using economic penalties to encourage avoidance of bycatch, by
 									       directing effort away from locations where expecte high bycatch */
 
-	int renewTrade;					/**< Flag indicating whether to refresh the trade matrix */ 
+	int renewTrade;					/**< Flag indicating whether to refresh the trade matrix */
 
 	/**< Linking model parameters */
 	//double *ConvertPRM;			   /**< parameters for linking to models like EwE - loaded from server app */
