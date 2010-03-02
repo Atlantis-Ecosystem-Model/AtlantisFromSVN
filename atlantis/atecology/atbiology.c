@@ -394,6 +394,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt,  FILE *llogfp)
 
 	}
 
+
 	/** Now process sediment layers not in contact with water. **/
 	if(!oceanic_only){
 		FlagModel=2;
@@ -413,7 +414,6 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt,  FILE *llogfp)
 			bm->current_layer = ij;
 			sporosity = (double) pBox->sm.porosity[ij];
 
-			fprintf(llogfp, "sporosity = %.20e\n", sporosity);
 			/** Set benthos stimulation of bacteria - compound of current
 			 bioturbation levels and sediment porosity effect, the
 			 porosity effect is from Fig 7 (bottom plot) in
@@ -571,7 +571,7 @@ void getMaxChange(MSEBoxModel *bm, double *tracerArray, double *fluxArray, int n
 	for (ij = 0; ij< numVariables; ij++) {
 
         /* List fluxs and pools of every variable */
-        if(bm->ecotest == 5)
+        if(bm->ecotest == 4)
 			fprintf(llogfp, "Box: %d-%d (it_count: %d) Vari ij: %d (%s) has Netflux %e and local pool is %e\n",
 				bm->current_box, bm->current_layer, it_count, ij, Varname[ij + offset].name, fluxArray[ij], tracerArray[ij]);
 
@@ -606,7 +606,7 @@ void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi
 {
 	double maxTracer_del, maxSed_del, maxEpi_del;
 	int tracer_ind_unstable_var, sed_ind_unstable_var, epi_ind_unstable_var;
-	double fluxValue, tracerValue;
+	double fluxValue = 0.0, tracerValue = 0.0;
 	double del, max_del;
 	double old_time_left;
 	int ind_unstable_var;
@@ -729,13 +729,13 @@ void DynamicIntegration(MSEBoxModel *bm, double *tracerArray, double *fluxArray,
             if( Tolflag[offset + ij] >= 2 ){
 
 				startval = tracerArray[ij];
-                
+
 				tracerArray[ij] = tracerArray[ij] + fluxArray[ij]*tsz;
                 dtstep = tsz;
 
 				/*
 				if(ij == FunctGroupArray[REP_id].NumsTracers[9]){
-					fprintf(llogfp,"Time: %e, box%d-%d %s REP nums: %e, start: %e, flux: %e\n", 
+					fprintf(llogfp,"Time: %e, box%d-%d %s REP nums: %e, start: %e, flux: %e\n",
 						bm->dayt, bm->current_box, bm->current_layer, Varname[ij].name, tracerArray[ij], startval, fluxArray[ij]*tsz);
 				}
 				*/
@@ -1098,11 +1098,7 @@ void UpdateMortEsts(MSEBoxModel *bm, double dtsz, FILE *llogfp)
 				*/
 				bm->calcMnumPerPred[prey][pred][current_id] = 0;
 
-
-
-
 			}
-
 
 
 			/* Update the linear mortality, quad mortality and mortality due to explict birds and mammals */
