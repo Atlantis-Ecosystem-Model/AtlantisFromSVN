@@ -48,6 +48,10 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atmanage", "atmanage\atmana
 	ProjectSection(ProjectDependencies) = postProject
 	EndProjectSection
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "atCLAMLink", "atCLAMLink\atCLAMLink.vcproj", "{7B049825-37C3-451A-AFCE-38C1A7E95864}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfiguration) = preSolution
 		Debug = Debug
@@ -94,6 +98,10 @@ Global
 		{5B36266F-1547-45C4-8ECB-CE81851A3448}.Debug.Build.0 = Debug|Win32
 		{5B36266F-1547-45C4-8ECB-CE81851A3448}.Release.ActiveCfg = Release|Win32
 		{5B36266F-1547-45C4-8ECB-CE81851A3448}.Release.Build.0 = Release|Win32
+		{7B049825-37C3-451A-AFCE-38C1A7E95864}.Debug.ActiveCfg = Debug|Win32
+		{7B049825-37C3-451A-AFCE-38C1A7E95864}.Debug.Build.0 = Debug|Win32
+		{7B049825-37C3-451A-AFCE-38C1A7E95864}.Release.ActiveCfg = Release|Win32
+		{7B049825-37C3-451A-AFCE-38C1A7E95864}.Release.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 	EndGlobalSection
