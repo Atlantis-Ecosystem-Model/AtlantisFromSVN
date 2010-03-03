@@ -789,7 +789,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	bm->hdpool = (FPTYPE **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
 	bm->efluxes = (FPTYPE **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
 	bm->vfluxes = (FPTYPE **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
-	bm->vvdistrib = (FPTYPE ****) alloc4d(bm->wcnz, bm->K_num_cohorts, bm->K_num_tot_sp, bm->nbox);
+	bm->vvdistrib = (FPTYPE ****) alloc4d(bm->wcnz, bm->K_num_max_cohort, bm->K_num_tot_sp, bm->nbox);
 
 	/* Set up pointers to data from each box */
 	for (b = 0; b < bm->nbox; b++) {
@@ -1289,7 +1289,7 @@ void set_up_vvdistrib(MSEBoxModel *bm) {
 						}
 					}
 					/* Now the rest of the cohort slots are set to 0 just in case */
-					for (ij = FunctGroupArray[sp].numCohorts; ij < bm->K_num_cohorts; ij++) {
+					for (ij = FunctGroupArray[sp].numCohorts; ij < bm->K_num_max_cohort; ij++) {
 						bm->boxes[b].vert_vdistrib[sp][ij][k] = 0;
 					}
 				} else {
@@ -1300,7 +1300,7 @@ void set_up_vvdistrib(MSEBoxModel *bm) {
 						else
 							bm->boxes[b].vert_vdistrib[sp][ij][k] = 0.0;
 					}
-					for (ij = K_num_invageclass; ij < bm->K_num_cohorts; ij++) {
+					for (ij = FunctGroupArray[sp].numCohorts; ij < bm->K_num_max_cohort; ij++) {
 						bm->boxes[b].vert_vdistrib[sp][ij][k] = 0;
 					}
 				}
@@ -1317,14 +1317,14 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	int prey = 0, i = 0, b = 0, nyr = 0, nid = 0, totout = 0, totfluxout = 0, nreg = 0;
 
 	/* Initialise MSEBoxModel arrays */
-	bm->pSPageeat = AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+	bm->pSPageeat = AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 	bm->pSPFCeat = AllocInit4DArrayDouble(2, 2, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
 	bm->pSPVERTeat = AllocInit4DArrayDouble(2, 2, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
 	bm->pFLEET = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	bm->distrib = AllocInit4DArrayDouble(bm->K_num_tot_sp, 2, 4, bm->nbox, 0.0);
-	bm->VERT_PREYeaten = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
-	bm->FSPB = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+	bm->VERT_PREYeaten = AllocInit2DArrayDouble(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+	bm->FSPB = AllocInit2DArrayDouble(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 	bm->mS = AllocInit3DArrayDouble(2, 4, bm->K_num_tot_sp, 0.0);
 	bm->recruit_hdistrib = AllocInit2DArrayDouble(bm->K_num_tot_sp, bm->nbox, 0.0);
 	bm->refuge_status = AllocInit3DArrayDouble(2, bm->nbox, bm->K_num_tot_sp, 1.0);
@@ -1373,9 +1373,9 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->estBo = 0; // Set this way here so read in correctly in readModelFCParameter(), which needs zeroed pointed to allocate correctly
 
 	bm->FishingResults = AllocInit2DArrayDouble(nid, bm->K_num_fisheries, 0.0);
-	bm->FCcaught = (double **) d_alloc2d(bm->K_num_cohorts, bm->K_num_tot_sp);
-	bm->FCdiscard = (double **) d_alloc2d(bm->K_num_cohorts, bm->K_num_tot_sp);
-	bm->FCcaughttemp = (double ***) d_alloc3d(bm->K_num_cohorts, bm->K_num_fisheries, bm->K_num_tot_sp);
+	bm->FCcaught = (double **) d_alloc2d(bm->K_num_max_cohort, bm->K_num_tot_sp);
+	bm->FCdiscard = (double **) d_alloc2d(bm->K_num_max_cohort, bm->K_num_tot_sp);
+	bm->FCcaughttemp = (double ***) d_alloc3d(bm->K_num_max_cohort, bm->K_num_fisheries, bm->K_num_tot_sp);
 	bm->FCcocatch = AllocInit2DArrayDouble(bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
 	bm->FCtsCarryOver = AllocInit3DArrayDouble(bm->K_num_tot_sp, 2, bm->nbox + 1 + bm->K_num_stocks_per_sp, 0.0);
 
@@ -1395,11 +1395,11 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->CumCatch = AllocInit4DArrayDouble(bm->wcnz, bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 	bm->CumDiscards = AllocInit3DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 	bm->CumEffort = AllocInit2DArrayDouble(bm->nbox, bm->K_num_fisheries, 0.0);
-	bm->CatchTS_agedistrib = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
-	bm->CatchTS_agedistribOrig = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
+	bm->CatchTS_agedistrib = AllocInit3DArrayDouble(bm->K_num_max_cohort, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
+	bm->CatchTS_agedistribOrig = AllocInit3DArrayDouble(bm->K_num_max_cohort, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
 	bm->DAScalc = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
-	bm->DiscardTS_agedistrib = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
-	bm->DiscardTS_agedistribOrig = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
+	bm->DiscardTS_agedistrib = AllocInit3DArrayDouble(bm->K_num_max_cohort, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
+	bm->DiscardTS_agedistribOrig = AllocInit3DArrayDouble(bm->K_num_max_cohort, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
 	bm->Discards = AllocInit3DArrayDouble(bm->K_num_fisheries, bm->K_num_tot_sp, bm->nbox, 0.0);
 	bm->Effort = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
 	bm->Effort_hdistrib = AllocInit3DArrayDouble(K_num_effort_entries, bm->K_num_fisheries, bm->nbox, 0.0); // 12 months + one entry for today_effort and one entry for calc_effort
@@ -1426,8 +1426,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->RegionalData = AllocInit3DArrayDouble(2, nreg, bm->K_num_tot_sp, 1.0);
 
 	// The following are used but were never set.
-	bm->SizeCatch = AllocInit4DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
-	bm->SizeDiscard = AllocInit4DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+	bm->SizeCatch = AllocInit4DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+	bm->SizeDiscard = AllocInit4DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 
 	bm->targetspbiom = AllocInit2DArrayDouble(bm->nbox, bm->K_num_tot_sp, 0.0);
 	bm->TAC_trigger = AllocInit2DArrayDouble(3, bm->K_num_fisheries, 0.0);
@@ -1444,7 +1444,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->tseconid = (int *) i_alloc1d(bm->K_num_fished_sp);
 	bm->tsMPAid = (int *) i_alloc1d(bm->K_num_fisheries);
 
-	bm->pSPcheck = AllocInit2DArrayInt(bm->K_num_cohorts, bm->K_num_tot_sp, 0);
+	bm->pSPcheck = AllocInit2DArrayInt(bm->K_num_max_cohort, bm->K_num_tot_sp, 0);
 
 	/* Initialise fishery parameter arrays */
 
@@ -1471,7 +1471,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Initialise assessment arrays */
 	bm->EffortRecord = AllocInit3DArrayDouble(2, bm->K_num_fished_sp, nyr, 0.0);
-	bm->CatchRecord = AllocInit4DArrayDouble(2, bm->K_num_cohorts, bm->K_num_fished_sp, nyr, 0.0);
+	bm->CatchRecord = AllocInit4DArrayDouble(2, bm->K_num_max_cohort, bm->K_num_fished_sp, nyr, 0.0);
 	bm->NAssess = AllocInit2DArrayDouble(K_num_assess_prms, bm->K_num_fished_sp, 0.0);
 
 	bm->NAssessNAME = (char **) c_alloc2d(20, K_num_assess_prms);
@@ -1655,7 +1655,6 @@ FILE *checkLogFileSize(FILE *llogfp, MSEBoxModel *bm) {
 		bm->logFileIndex++;
 
 		sprintf(bm->logFileName, "log%d.txt", bm->logFileIndex);
-		printf("bm->logFileNam = %s\n", bm->logFileName);
 
 		if ((fp = fopen(bm->logFileName, "w")) == NULL)
 			quit("initLogFile: Can't open %s\n", bm->logFileName);

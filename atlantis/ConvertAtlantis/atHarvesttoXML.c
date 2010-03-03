@@ -1030,7 +1030,7 @@ void FisheryScenarioFlags(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 			bm, fp, groupingNode,
 			"CatchAgeDistributions", "^CatchTS_agedistrib",
 			"Catch by age distribution for conditioning time series of catch (if used)",
-			"", FLOATARRAY, bm->K_num_cohorts, TRUE,
+			"", FLOATARRAY, bm->K_num_max_cohort, TRUE,
 			InitAgeStructuredSpeciesXML, AgeCatchDistributionXML);
 
 
@@ -1200,7 +1200,7 @@ void FishingDiscardingXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 			"^DiscardTS_agedistrib",
 			"Discard by age distribution for conditioning time series of discard (if used). \nNote that for CEP and PWN only the first 2 entries are effective.",
 			"",
-			FLOATARRAY, bm->K_num_cohorts, TRUE,
+			FLOATARRAY, bm->K_num_max_cohort, TRUE,
 			InitAgeStructuredSpeciesXML,
 			AgeDiscardDistributionXML);
 
@@ -1233,7 +1233,7 @@ void FishingDiscardingXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 			"^FFCDR_.*chrt$",
 			"Constant discards per cohort per group. Note that for CEP only the first 2 entries are effective.",
 			"",
-			FLOATARRAY, bm->K_num_cohorts, TRUE,
+			FLOATARRAY, bm->K_num_max_cohort, TRUE,
 			InitAgeStructuredSpeciesXML,
 			AgeGroupConstantDiscardsXML);
 
@@ -1245,7 +1245,7 @@ void FishingDiscardingXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 		"^FFCDR_.*chrtB$",
 		"Constant discards per cohort per group. Note that this is entry 1 for the purposes of FC_case above (for the vertebrates only)",
 		"",
-		FLOATARRAY, bm->K_num_cohorts, TRUE,
+		FLOATARRAY, bm->K_num_max_cohort, TRUE,
 		InitVertSpeciesZeroValuesXML,
 		AgeGroupConstantDiscardsXML);
 

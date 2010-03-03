@@ -157,6 +157,8 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 		quit("\n\nERROR: The functionalGroup input file does not have the correct number of columns %d it has %d columns\n\n", numExpectedTokens, count);
 	}
 
+	/* Set the max number of cohorts to -1 for now so we pick up the max */
+	bm->K_num_max_cohort  = -1;
 	while (fgets(buf, buflen, inputFP) != NULL) {
 
 		if (strstr(buf, "Code") != NULL)
@@ -238,6 +240,8 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 			if (debug)
 				fprintf(llogfp, "FunctGroupArray[%d].numCohorts = %d\n", i, FunctGroupArray[i].numCohorts);
 
+			/* See if this is the max number of cohorts so far */
+			bm->K_num_max_cohort = max(bm->K_num_max_cohort, FunctGroupArray[i].numCohorts );
 			// get the isMobile value.
 			varStr = strtok(NULL, seps);
 			FunctGroupArray[i].isMobile = atoi(varStr);
@@ -390,18 +394,18 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 		FunctGroupArray[i].CoverTracer = -1;
 
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
-			FunctGroupArray[i].structNTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
-			FunctGroupArray[i].resNTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
-			FunctGroupArray[i].NumsTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
-			FunctGroupArray[i].GrowthTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
-			FunctGroupArray[i].EatTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
-			FunctGroupArray[i].CatchTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
-			FunctGroupArray[i].DiscardTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
-			FunctGroupArray[i].totNTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
+			FunctGroupArray[i].structNTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].resNTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].NumsTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].GrowthTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].EatTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].CatchTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].DiscardTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].totNTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
 		} else {
-			FunctGroupArray[i].totNTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
-			FunctGroupArray[i].prodnTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
-			FunctGroupArray[i].GrazingTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
+			FunctGroupArray[i].totNTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].prodnTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].GrazingTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
 			FunctGroupArray[i].invertProps = (InvertProps *) malloc(sizeof(InvertProps));
 			FunctGroupArray[i].invertProps->SP_IRR = 0.0;
 
@@ -413,7 +417,6 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 			FunctGroupArray[i].invertProps->uptakeNH = 0.0;
 			FunctGroupArray[i].invertProps->uptakeDR = 0.0;
 			FunctGroupArray[i].invertProps->prodnDON = 0.0;
-
 		}
 
 		/* Allocate memory to store amount of this  group caught and discarded by each fishery */
@@ -662,28 +665,28 @@ void outputTracerArrays(MSEBoxModel *bm, FILE *fp) {
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
-			for (cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].totNTracers = %d\n", i, FunctGroupArray[i].totNTracers[cohort]);
 
-			for (cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].structNTracers = %d\n", i, FunctGroupArray[i].structNTracers[cohort]);
 
-			for (cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].resNTracers = %d\n", i, FunctGroupArray[i].resNTracers[cohort]);
 
-			for (cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].NumsTracers = %d\n", i, FunctGroupArray[i].NumsTracers[cohort]);
 
-			for (cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].GrowthTracers = %d\n", i, FunctGroupArray[i].GrowthTracers[cohort]);
 
-			for (cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].EatTracers = %d\n", i, FunctGroupArray[i].EatTracers[cohort]);
 
-			for (cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].CatchTracers = %d\n", i, FunctGroupArray[i].CatchTracers[cohort]);
 
-			for (cohort = 0; cohort < bm->K_num_cohorts; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].DiscardTracers = %d\n", i, FunctGroupArray[i].DiscardTracers[cohort]);
 		} else {
 			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++) {

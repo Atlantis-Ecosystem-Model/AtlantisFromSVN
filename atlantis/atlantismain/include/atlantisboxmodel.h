@@ -3844,6 +3844,7 @@ typedef struct
 	int K_num_bed_types;   /**< Total number of seabed types in the model */
 	int K_num_cover_types; /**< Total number of benthic habitat (cover) types in the model */
 	int K_num_cohorts;     /**< Total number of vertebrate cohorts in the model */
+	int K_num_max_cohort;  /**< The maximum number of cohorts in the model */
 	int K_num_invmig;      /**< Total number of invertebrate migrant groups in the model */
 	int K_num_migout;      /**< Total number of migrant groups in the model */
 	int K_num_tot_sp;      /**< Total number of groups in the model with no juvenile invertebrates */

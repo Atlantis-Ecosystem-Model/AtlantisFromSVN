@@ -266,7 +266,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp)
 	int totaldeep = pBox->nz;
 	int numwclayer = pBox->nz; /* Number of cells in WC */
 	int numsmlayer = pBox->sm.nz; /* Number of cells in Sm */
-	BoxLayerValues *boxLayerInfo = (BoxLayerValues *)malloc(sizeof(BoxLayerValues *));
+	BoxLayerValues *boxLayerInfo = (BoxLayerValues *)malloc(sizeof(BoxLayerValues));
 	/* Set-up debugging arrays */
 	int totout = bm->K_num_tot_sp + 2; // Extra entries for remineralisation and final flux
 	int totfluxout = bm->K_num_tot_sp + num_nut_flux_id; // Extra entries for nutrient fluxes
@@ -281,25 +281,31 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp)
 	boxLayerInfo->DetritusLost = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
 	boxLayerInfo->DetritusLostGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
 
-
 	/** Allocate storage for the local copies of the tracers and flux values */
-	boxLayerInfo->localWCTracers = (FPTYPE *)malloc((2* numwcvar + numepivar) * sizeof(FPTYPE));
-	boxLayerInfo->localWCFlux = (FPTYPE *)malloc((2* numwcvar + numepivar) * sizeof(FPTYPE));
+	boxLayerInfo->localWCTracers = AllocInit1DArrayDouble(2* numwcvar + numepivar, 0.0);
+	boxLayerInfo->localWCFlux = AllocInit1DArrayDouble(2* numwcvar + numepivar, 0.0);
 
-	boxLayerInfo->localSEDTracers = (FPTYPE *)malloc(numwcvar * sizeof(FPTYPE));
-	boxLayerInfo->localSEDFlux = (FPTYPE *)malloc(numwcvar * sizeof(FPTYPE));
+	boxLayerInfo->localSEDTracers = AllocInit1DArrayDouble(numwcvar, 0.0);
+	boxLayerInfo->localSEDFlux = AllocInit1DArrayDouble(numwcvar, 0.0);
 
-	boxLayerInfo->localEPITracers = (FPTYPE *)malloc(numwcvar * sizeof(FPTYPE));
-	boxLayerInfo->localEPIFlux = (FPTYPE *)malloc(numwcvar * sizeof(FPTYPE));
+	boxLayerInfo->localEPITracers = AllocInit1DArrayDouble(numwcvar, 0.0);
+	boxLayerInfo->localEPIFlux = AllocInit1DArrayDouble(numwcvar, 0.0);
 
-	boxLayerInfo->localDiagTracers = (FPTYPE *)malloc(numdiagvar * sizeof(FPTYPE));
-	boxLayerInfo->localDiagFlux = (FPTYPE *)malloc(numdiagvar * sizeof(FPTYPE));
+	boxLayerInfo->localDiagTracers = AllocInit1DArrayDouble(numdiagvar, 0.0);
+	boxLayerInfo->localDiagFlux = AllocInit1DArrayDouble(numdiagvar, 0.0);
 
-	boxLayerInfo->localFishTracers = (FPTYPE *)malloc(numfstatvar * sizeof(FPTYPE));
-	boxLayerInfo->localFishFlux = (FPTYPE *)malloc(numfstatvar * sizeof(FPTYPE));
+	boxLayerInfo->localFishTracers = AllocInit1DArrayDouble(numfstatvar, 0.0);
+	boxLayerInfo->localFishFlux = AllocInit1DArrayDouble(numfstatvar, 0.0);
 
 	boxLayerInfo->DebugInfo = AllocInit3DArrayDouble(Diagnostnlevel_id, nlevel_id, totout, 0.0);
 	boxLayerInfo->DebugFluxInfo = AllocInit3DArrayDouble(2, 3, totfluxout, 0.0);
+
+	boxLayerInfo->BB_DL = 0.0;
+	boxLayerInfo->BB_DR = 0.0;
+	boxLayerInfo->PB_DL = 0.0;
+	boxLayerInfo->PB_DR = 0.0;
+
+	boxLayerInfo->DIN = 0.0;
 
 	//	int den, cohort;
 	bm->max_depth = bm->maxwcbotz;
@@ -576,6 +582,16 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp)
 
 	d_free3d(boxLayerInfo->DebugInfo);
 	d_free3d(boxLayerInfo->DebugFluxInfo);
+
+	d_free2d(boxLayerInfo->NutsProd);
+	d_free3d(boxLayerInfo->NutsProdGlobal);
+	d_free2d(boxLayerInfo->NutsLost);
+	d_free3d(boxLayerInfo->NutsLostGlobal);
+	d_free2d(boxLayerInfo->DetritusProd);
+	d_free3d(boxLayerInfo->DetritusProdGlobal);
+	d_free2d(boxLayerInfo->DetritusLost);
+	d_free3d(boxLayerInfo->DetritusLostGlobal);
+
 	free(boxLayerInfo);
 
 	return;

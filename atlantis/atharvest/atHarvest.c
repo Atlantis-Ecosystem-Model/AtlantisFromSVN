@@ -153,7 +153,7 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			for (n = 0; n < bm->K_num_cohorts; n++) {
+			for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
 				bm->FCcaught[sp][n] = 0.0;
 				bm->FCdiscard[sp][n] = 0.0;
 			}
@@ -1493,7 +1493,7 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 						switch (FunctGroupArray[sp].groupType) {
 						case AGE_STRUCTURED:
-							for (n = 0; n < bm->K_num_cohorts; n++) {
+							for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
 
 								sn = FunctGroupArray[sp].structNTracers[n];
 								rn = FunctGroupArray[sp].resNTracers[n];
@@ -1518,7 +1518,7 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 							}
 							break;
 						case AGE_STRUCTURED_BIOMASS:
-							for (n = 0; n < bm->K_num_cohorts; n++) {
+							for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
 								pid = FunctGroupArray[sp].totNTracers[n];
 								spbiom = bm->boxes[ij].tr[k][pid];
 

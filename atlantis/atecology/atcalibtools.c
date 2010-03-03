@@ -394,7 +394,7 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 							FunctGroupArray[sp].groupCode, n, FunctGroupArray[sp].speciesParams[KLP_id], FunctGroupArray[sp].speciesParams[KUP_id]);
 
 						//TODO: Check to see if i can change this to loop over the sp then cohorts instead.
-						for(preychrt=0; preychrt<bm->K_num_cohorts; preychrt++){  // Prey age groups
+						for(preychrt=0; preychrt<bm->K_num_max_cohort; preychrt++){  // Prey age groups
 							sprintf(keywithin," ");
 							sprintf(keymore," ");
 							sprintf(keyless," ");

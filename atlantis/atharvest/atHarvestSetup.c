@@ -399,7 +399,7 @@ void Allocate_Harvest_Memory(MSEBoxModel *bm) {
 	k_cover = AllocInit2DArrayDouble(bm->nbox, bm->K_num_fisheries, 0.0);
 	selectivity = AllocInit3DArrayDouble(2, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
-	FFCDR = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
+	FFCDR = AllocInit3DArrayDouble(bm->K_num_max_cohort, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	CatchSum = AllocInit2DArrayDouble(3, bm->K_num_tot_sp, 0.0);
 	checkedBox = (int *) i_alloc1d(bm->nbox);
@@ -589,8 +589,8 @@ void Calculate_Age_Vulnerability(MSEBoxModel *bm, FILE *llogfp) {
 		if (FunctGroupArray[sp].groupType == AGE_STRUCTURED) {
 			li_a = FunctGroupArray[sp].speciesParams[li_a_id];
 			li_b = 1.0 / (FunctGroupArray[sp].speciesParams[li_b_id] + small_num);
-			age50 = bm->K_num_cohorts - 1;
-			age95 = bm->K_num_cohorts - 1;
+			age50 = FunctGroupArray[sp].numCohorts - 1;
+			age95 = FunctGroupArray[sp].numCohorts - 1;
 			age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
 			for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts; chrt++) {
 				if (chrt < age_mat)

@@ -639,7 +639,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isFished == TRUE) {
 				fishery_id = 0;
-				for (ij = bm->K_num_cohorts - 1; ij >= 0; ij--) {
+				for (ij = FunctGroupArray[sp].numCohorts - 1; ij >= 0; ij--) {
 					if (bm->CatchTS_agedistrib[fishery_id][sp][ij] > bm->highgrade_thresh) {
 						bm->SP_FISHERYprms[sp][fishery_id][desired_chrt_id] = ij;
 					}

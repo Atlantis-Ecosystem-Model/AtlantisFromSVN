@@ -151,7 +151,7 @@ void  Ecology_Annual(MSEBoxModel *bm, FILE *llogfp)
 
 						/* If assuming migrants just emerge into the model domain at the correct size */
 						if(!bm->flagavgmig && !cohort){
-							for(b=0; b<bm->K_num_cohorts; b++){
+							for(b=0; b<FunctGroupArray[sp].numCohorts; b++){
 								Migration[sp][migrationID][b][SN_id] = KMIG[sp][b][SN_id];
 								Migration[sp][migrationID][b][RN_id] = KMIG[sp][b][RN_id];
 
@@ -424,7 +424,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 				for(stock_id=0; stock_id<bm->K_num_stocks_per_sp; stock_id++){
 					adults_spawning[stock_id] = 0.0;
 				}
-				for(cohort=0; cohort<bm->K_num_cohorts; cohort++){
+				for(cohort=0; cohort<FunctGroupArray[sp].numCohorts; cohort++){
 
 					/* Start with Migrants */
 					if( cohort < age_mat )

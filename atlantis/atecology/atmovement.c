@@ -344,7 +344,7 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, FPTYPE ***preyamt, FILE *llog
 	int **counted;
 	int sp_ddepend_move;
 
-	counted = AllocInit2DArrayInt(bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+	counted = AllocInit2DArrayInt(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 	/* Determine tot numbers per cohort per species and total
 	 amount of each prey in each box */
 
@@ -357,7 +357,7 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, FPTYPE ***preyamt, FILE *llog
 			for (k = 0; k < bm->boxes[ij].nz; k++) {
 
 				/* Initialise whether species counted in this depth band */
-				Init2DArrayInt(counted, bm->K_num_tot_sp, bm->K_num_cohorts, 0.0);
+				Init2DArrayInt(counted, bm->K_num_tot_sp, bm->K_num_max_cohort, 0.0);
 
 				/* Determine relative depth */
 				relk = k + diff;
@@ -569,7 +569,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 	FPTYPE *totroc;
 
 	nid = -100;
-	counted = AllocInit2DArrayInt(bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+	counted = AllocInit2DArrayInt(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 
 	if (bm->debug && (((bm->debug > debug_eat) || ((bm->debug > debug_spawn) && (bm->debug < debug_biom))) && (bm->dayt >= bm->checkstart)))
 		do_debug = 1;
@@ -592,22 +592,20 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 	qrt = bm->QofY;
 
 	/* Initialise local arrays */
-	totboxden = AllocInit1DArrayDouble(bm->K_num_cohorts, 0.0);
+	totboxden = AllocInit1DArrayDouble(bm->K_num_max_cohort, 0.0);
 	Init2DArrayDouble(bm->targetspbiom, bm->K_num_tot_sp, bm->nbox, 0.0);
-	Init2DArrayDouble(totden, bm->K_num_tot_sp, bm->K_num_cohorts, 0.0);
-	//Init2DArrayDouble(leftden, bm->K_num_tot_sp, bm->K_num_cohorts, 0.0);
-	//Init4DArrayDouble(currentden, bm->K_num_tot_sp, bm->K_num_cohorts, bm->wcnz, bm->nbox, 0.0);
-	currentden = AllocInit4DArrayDouble(bm->nbox, bm->wcnz, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
-	Init4DArrayDouble(newden, bm->K_num_tot_sp, bm->K_num_cohorts, bm->wcnz, bm->nbox, 0.0);
-	Init3DArrayDouble(VERTinfo, bm->K_num_tot_sp, bm->K_num_cohorts, 3, 0.0);
-	Init3DArrayDouble(init_stock_struct_prop, bm->K_num_tot_sp, bm->K_num_cohorts, bm->K_num_stocks_per_sp, 0.0);
-	Init3DArrayDouble(bm->stock_struct_prop, bm->K_num_tot_sp, bm->K_num_cohorts, bm->K_num_stocks_per_sp, 0.0);
+	Init2DArrayDouble(totden, bm->K_num_tot_sp, bm->K_num_max_cohort, 0.0);
+	currentden = AllocInit4DArrayDouble(bm->nbox, bm->wcnz, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+	Init4DArrayDouble(newden, bm->K_num_tot_sp, bm->K_num_max_cohort, bm->wcnz, bm->nbox, 0.0);
+	Init3DArrayDouble(VERTinfo, bm->K_num_tot_sp, bm->K_num_max_cohort, 3, 0.0);
+	Init3DArrayDouble(init_stock_struct_prop, bm->K_num_tot_sp, bm->K_num_max_cohort, bm->K_num_stocks_per_sp, 0.0);
+	Init3DArrayDouble(bm->stock_struct_prop, bm->K_num_tot_sp, bm->K_num_max_cohort, bm->K_num_stocks_per_sp, 0.0);
 
-	Init3DArrayDouble(bm->HomeRangeTotal, bm->K_num_homerange, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+	Init3DArrayDouble(bm->HomeRangeTotal, bm->K_num_homerange, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 	preyamt = AllocInit3DArrayDouble(2, bm->nbox, bm->K_num_tot_sp, 0.0);
-	boxden = AllocInit2DArrayDouble(bm->K_num_cohorts, bm->nbox, 0.0);
-	leftden = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_tot_sp, 0.0);
-	totroc = AllocInit1DArrayDouble(bm->K_num_cohorts, 0.0);
+	boxden = AllocInit2DArrayDouble(bm->K_num_max_cohort, bm->nbox, 0.0);
+	leftden = AllocInit2DArrayDouble(bm->K_num_max_cohort,bm->K_num_tot_sp, 0.0);
+	totroc = AllocInit1DArrayDouble(bm->K_num_max_cohort, 0.0);
 
 
 	for (ij = 0; ij < bm->nbox; ij++) {
@@ -1797,7 +1795,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 	/*
 	 if(do_debug && bm->newmonth && (bm->which_check < bm->K_num_vert_sp) && (bm->checkbox < bm->nbox)){
 	 for (ij=0; ij<bm->boxes[bm->checkbox].nz; ij++){
-	 for(n=0; n<bm->K_num_cohorts; n++){
+	 for(n=0; n<FunctGroupArray[bm->which_check].numCohorts; n++){
 	 den = FunctGroupArray[bm->which_check].NumsTracers[n];
 
 	 fprintf(llogfp,"Time: %e, end box %d, %s-%d (%s) in layer %d %e\n",

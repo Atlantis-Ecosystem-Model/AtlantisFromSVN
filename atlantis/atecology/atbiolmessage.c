@@ -198,8 +198,8 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 			switch (FunctGroupArray[sp].groupType) {
 			case AGE_STRUCTURED:
 				fished_chrt = (int) (FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
-				if (fished_chrt < (bm->K_num_cohorts / 2))
-					fished_chrt = (bm->K_num_cohorts / 2);
+				if (fished_chrt < (FunctGroupArray[sp].numCohorts / 2))
+					fished_chrt = (FunctGroupArray[sp].numCohorts / 2);
 
 				for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
 					sn = FunctGroupArray[sp].structNTracers[n];

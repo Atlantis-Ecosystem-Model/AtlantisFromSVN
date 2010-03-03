@@ -173,7 +173,7 @@ void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, FPTYPE **sptotden, int 
 	if(decdis){
 		cumtot = 0;
 		ncum = 0;
-		for(ij=bm->K_num_cohorts-1; ij>=0; ij--){
+		for(ij=FunctGroupArray[sp].numCohorts-1; ij>=0; ij--){
 			if(do_debug){
 				fprintf(llogfp, "Time: %e, %s-%d startcatchTS: %e ",
 					bm->dayt, FunctGroupArray[sp].groupCode, ij, bm->CatchTS_agedistrib[fishery_id][sp][ij]);
@@ -204,7 +204,7 @@ void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, FPTYPE **sptotden, int 
 	*/
 		cumtot = 0;
 		ncum = 0;
-		for(ij=bm->K_num_cohorts-1; ij>=0; ij--){
+		for(ij=FunctGroupArray[sp].numCohorts-1; ij>=0; ij--){
 			if(do_debug){
 				fprintf(llogfp, "Time: %e, %s-%d startcatchTS: %e ",
 					bm->dayt, FunctGroupArray[sp].groupCode, ij, bm->CatchTS_agedistrib[fishery_id][sp][ij]);
@@ -232,7 +232,7 @@ void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, FPTYPE **sptotden, int 
 	}
 
 	/* Normalise resulting distributions and determine desired size/age classes (for high grading) */
-	for(ij=bm->K_num_cohorts-1; ij>=0; ij--){
+	for(ij=FunctGroupArray[sp].numCohorts-1; ij>=0; ij--){
 		bm->CatchTS_agedistrib[fishery_id][sp][ij] /= (sumtotc + small_num);
 		bm->DiscardTS_agedistrib[fishery_id][sp][ij] /= (sumtotd + small_num);
 
@@ -258,7 +258,7 @@ void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, FPTYPE **sptotden, int 
 	/* FIX - if ever get fishery specific patterns then make above loop per fishery not one size fits all */
 	if(flagimposecatch){
 		for(fishery_id=1; fishery_id<bm->K_num_fisheries; fishery_id++){
-			for(ij=0; ij<bm->K_num_cohorts; ij++){
+			for(ij=0; ij<FunctGroupArray[sp].numCohorts; ij++){
 				bm->CatchTS_agedistrib[fishery_id][sp][ij] = bm->CatchTS_agedistrib[0][sp][ij];
 				bm->DiscardTS_agedistrib[fishery_id][sp][ij] = bm->DiscardTS_agedistrib[0][sp][ij];
 			}

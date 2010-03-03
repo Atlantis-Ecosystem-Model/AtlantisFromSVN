@@ -76,7 +76,6 @@
 
 #include <sjwlib.h>
 #include <atTracer.h>
-#include <atlantisMem.h>
 #include <atlantisboxmodel.h>
 #include <atlantisutil.h>
 #include <atecologylib.h>

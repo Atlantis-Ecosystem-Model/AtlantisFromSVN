@@ -2108,15 +2108,15 @@ void createMigrationXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr roo
 
 	parseFile(bm, fp, groupingNode, "KMIG_DEN", "^KMIGa_[A-Z]{2,3}$",
 			"Numbers of each group that begin outside the model domain and must migrate in during the first year", "",
-			FLOATARRAY, bm->K_num_cohorts, TRUE, InitVertSpeciesZeroValuesXML,
+			FLOATARRAY, bm->K_num_max_cohort, TRUE, InitVertSpeciesZeroValuesXML,
 			SpeciesLastXMLFunction);
 	parseFile(bm, fp, groupingNode, "KMIG_SN", "^KMIGa_[A-Z]{2,3}sn$",
 			"Reserve weights for each age group that begin outside the model domain and must migrate in during the first year", "",
-			FLOATARRAY, bm->K_num_cohorts, TRUE, InitVertSpeciesZeroValuesXML,
+			FLOATARRAY, bm->K_num_max_cohort, TRUE, InitVertSpeciesZeroValuesXML,
 			KMIGXMLFunction);
 	parseFile(bm, fp, groupingNode, "KMIG_RN", "^KMIGa_[A-Z]{2,3}rn$",
 			"Structural weights for each age group that begin outside the model domain and must migrate in during the first year", "",
-			FLOATARRAY, bm->K_num_cohorts, TRUE, InitVertSpeciesZeroValuesXML,
+			FLOATARRAY, bm->K_num_max_cohort, TRUE, InitVertSpeciesZeroValuesXML,
 			KMIGXMLFunction);
 
 	createNodeValueNextLine(fp, groupingNode, "KMIGa_INVERT", "Invertebrate migration parameters - biomass beginning outside model domain", "", FLOATARRAY);
@@ -2179,7 +2179,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 			"Flag to indicate that the group uses age structured prey.", "", BOOLEAN, "1");
 
 	parseFile(bm, fp, groupingNode, "AgeDietAvail", "^p_(ZG|ZL|ZM|BC|BD|BF|BG|BM).*[^a-z]$", "Age Diet Avail", "",
-			FLOATARRAY, bm->K_num_cohorts, TRUE,
+			FLOATARRAY, bm->K_num_max_cohort, TRUE,
 			InitDietAvailXML, AgeDietXMLFunction);
 
 	parseFile(bm, fp, groupingNode, "pStock", "^pSTOCK_", "Variable availability per stock. Array length of each group is the number of stocks.", "",
@@ -2236,7 +2236,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 			"Switch to show whether vertebrate clearance and growth rates are absolute=TRUE, or as proportion of body mass=FALSE", "", BOOLEAN, "0");
 
 	parseFile(bm, fp, groupingNode, "ClearanceRate", "^C_[A-Z]{2,3}$", "Clearance Rate", "mg3(mg N)-1 d-1",
-			FLOATARRAY, bm->K_num_cohorts, TRUE,
+			FLOATARRAY, bm->K_num_max_cohort, TRUE,
 			InitVertSpeciesZeroValuesXML, SpeciesLastXMLFunction);
 	parseFileSingleLine(bm, fp, groupingNode, "InvertebrateClearanceRate", "^C_.*_T15$", "Invertebrate Clearance Rate", "mg3(mg N)-1 d-1",
 			FLOATARRAY, "0.0002 - 0.4", TRUE,
@@ -2245,7 +2245,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Growth_Rates", "Consumer growth - this is used by Holling type feeding (predcase 0, 1, 2)", "", "");
 	parseFile(bm, fp, childGroupingNode, "VertebrateGrowthRate", "^mum_[A-Z]{2,3}$",
 			"Vertebrate Growth Rate. These are not corrected for temperature before use. Array length is the number of age groups.", "mg N d-1",
-			FLOATARRAY, bm->K_num_cohorts, TRUE,
+			FLOATARRAY, bm->K_num_max_cohort, TRUE,
 			InitVertSpeciesZeroValuesXML, SpeciesLastXMLFunction);
 	parseFileSingleLine(bm, fp, childGroupingNode, "InvertebrateGrowthRate", "^mum.*_T15$",
 			"Invertebrate Growth Rate. These are corrected for temperature before use.", "mg N d-1",
@@ -2384,7 +2384,7 @@ void createRecruitmentXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 			"Number of years represented in each age class", "years", FLOAT, "1 - 10");
 
 	groupAttribute = parseFile(bm, fp, groupingNode, "FLAG_TIME_AGE", "^Time_Age_", "Day of year that the group ages.", "day",
-			FLOAT, bm->K_num_cohorts, TRUE,
+			FLOAT, bm->K_num_max_cohort, TRUE,
 			InitAGESTRUCTUREDBIOMASSSpeciesXML, SpeciesLastXMLFunction);
 
 	createSpeciesParamXML(bm, fp, groupingNode, age_mat_id, "FLAG_AGE_MAT", "_age_mat$", "First mature age class", "", INTEGER, "1 - 4");
@@ -2486,7 +2486,7 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr 
 	createSpeciesParamXML(bm, fp, groupingNode, FSP_id, "FLAG_FSP", "^FSP_[A-Z]{2,3}$", "Fraction used in spawning formulation", "", FLOAT, "0.16 - 0.425");
 
 	parseFile(bm, fp, groupingNode, "SpawningProportion", "^FSPB_", "Proportion of the population (per age) spawning", "",
-			FLOATARRAY, bm->K_num_cohorts, TRUE,
+			FLOATARRAY, bm->K_num_max_cohort, TRUE,
 			InitVertSpeciesZeroValuesXML, SpeciesLastXMLFunction);
 
 	parseFile(bm, fp, groupingNode, "RecruitDistribution", "_recruit_hdistrib$", "Recruit location spatial distributions. One value per functional group per box in the model.", "",

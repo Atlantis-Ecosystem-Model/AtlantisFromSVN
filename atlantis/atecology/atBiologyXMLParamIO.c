@@ -1080,8 +1080,8 @@ void ReadKMIGXML(MSEBoxModel *bm, xmlNodePtr parent, char *parameterName, int pa
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == TRUE) {
-			readAtlantisXMLArrayChecked(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, bm->K_num_cohorts);
-			for (b = 0; b < bm->K_num_cohorts; b++)
+			readAtlantisXMLArrayChecked(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, bm->K_num_max_cohort);
+			for (b = 0; b < FunctGroupArray[guild].numCohorts; b++)
 				KMIG[guild][b][parameterIndex] = values[b];
 			free(values);
 		}
@@ -1348,9 +1348,9 @@ void ReadAgeDietAvailXML(MSEBoxModel *bm, xmlNodePtr parent) {
 						|| FunctGroupArray[guild].invert_type == MOB_EP_OTHER) {
 
 					readAtlantisXMLArrayChecked(ATLANTIS_GROUP_ATTRIBUTE, specieNode, proportion_check, FunctGroupArray[guild].groupCode, &values,
-							bm->K_num_cohorts);
+							FunctGroupArray[vertGuild].numCohorts);
 
-					for (b = 0; b < bm->K_num_cohorts; b++)
+					for (b = 0; b < FunctGroupArray[vertGuild].numCohorts; b++)
 						bm->pSPageeat[vertGuild][b][guild] = values[b];
 
 					free(values);
@@ -2118,7 +2118,7 @@ void readReproductionValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	readSpeciesParamValues(bm, attributeGroupNode, KSPA_id);
 	readSpeciesParamValues(bm, attributeGroupNode, FSP_id);
 
-	ReadVertSpeciesXMLSecondIndex(bm, attributeGroupNode, "SpawningProportion", bm->FSPB, bm->K_num_cohorts, proportion_check);
+	ReadVertSpeciesXMLSecondIndex(bm, attributeGroupNode, "SpawningProportion", bm->FSPB, bm->K_num_max_cohort, proportion_check);
 
 	ReadVertSpeciesXML(bm, attributeGroupNode, "RecruitDistribution", bm->recruit_hdistrib, bm->nbox, proportion_check);
 

@@ -306,6 +306,8 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 				*living_prey_sq += (EATINGinfo[preyGuildID][habitat] * EATINGinfo[preyGuildID][habitat]);
 
 		}
+
+		//fprintf(llogfp, "living_prey = %e\n", *living_prey);
 	}
 }
 
@@ -349,6 +351,9 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 	refdet = 0.0;
 	graze_live = 0.0;
 
+
+	//Print_Eat_Diagnostics(bm, logfp, sp_id, wc_id, 0);
+
 	if(!sp_feed_while_spawn && sp_spawn_now){
 		if(chrt_mat < 1.0){
 			/* Adjust biomass down according to proportion of the population currently spawning */
@@ -383,6 +388,9 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
         }
     }
 
+   // fprintf(llogfp, "living_prey = %e\n", living_prey);
+
+
     /*
 	 * Now do availcatch_id and availfish_id.
 	 */
@@ -393,11 +401,15 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 	// fprintf(llogfp, "living_prey = %.20e\n", living_prey);
 //
 
+	// fprintf(llogfp, "living_prey = %e\n", living_prey);
 	 EATINGinfo[availcatch_id][wc_id] = spPREYinfo[availcatch_id][wc_id];
 	 living_prey += EATINGinfo[availcatch_id][wc_id];
 	 living_prey_sq += EATINGinfo[availcatch_id][wc_id]  * EATINGinfo[availcatch_id][wc_id];
 
-//    printf("living_prey = %.14e\n", living_prey);
+	// fprintf(llogfp, "living_prey = %e\n", living_prey);
+//	if(sp_id == 3 && cohort == 3)
+//		quit("");
+	//    printf("living_prey = %.14e\n", living_prey);
 //    printf("plant_prey = %.14e\n", plant_prey);
 //    printf("labdet = %.14e\n", labdet);
 //    printf("refdet = %.14e\n", refdet);
@@ -917,9 +929,9 @@ void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo
 		if(FunctGroupArray[prey].invert_type == LG_INF ||
 			FunctGroupArray[prey].invert_type == SM_INF ||
 			FunctGroupArray[prey].invert_type == MICROPHTYBENTHOS ||
-			FunctGroupArray[prey].invert_type == LG_PHY ||
-			FunctGroupArray[prey].invert_type == SM_PHY  ||
-			FunctGroupArray[prey].invert_type == DINOFLAG ||
+//			FunctGroupArray[prey].invert_type == LG_PHY ||
+//			FunctGroupArray[prey].invert_type == SM_PHY  ||
+//			FunctGroupArray[prey].invert_type == DINOFLAG ||
 			prey == SedBactIndex ||
 			prey == LabDetIndex ||
 			prey == RefDetIndex ||

@@ -361,9 +361,9 @@ void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo
 	if (bm->debug && ((bm->debug > debug_biom) && (bm->current_box == bm->checkbox || bm->checkbox > bm->nbox) && (bm->which_check < bm->K_num_tot_sp)
 			&& FunctGroupArray[bm->which_check].isVertebrate == TRUE && (bm->dayt > bm->checkstart))) {
 		fprintf(llogfp, "day: %e, box: %d, wclayer %d, ", bm->dayt, bm->current_box, bm->current_layer);
-		for (guild = 0; guild < bm->K_num_cohorts; guild++) {
-			fprintf(llogfp, "vinfoSN%d %e vinfoRN%d %e vinfoDEN-%d %e\n", guild, VERTinfo[bm->which_check][guild][SN_id], guild,
-					VERTinfo[bm->which_check][guild][RN_id], guild, VERTinfo[bm->which_check][guild][DEN_id]);
+		for (cohort = 0; cohort < FunctGroupArray[bm->which_check].numCohorts; cohort++) {
+			fprintf(llogfp, "vinfoSN%d %e vinfoRN%d %e vinfoDEN-%d %e\n", cohort, VERTinfo[bm->which_check][cohort][SN_id], cohort,
+					VERTinfo[bm->which_check][cohort][RN_id], cohort, VERTinfo[bm->which_check][cohort][DEN_id]);
 		}
 	}
 
@@ -874,8 +874,8 @@ void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo
 		if (FunctGroupArray[guild].isVertebrate == TRUE) {
 			/* For use in pseudo F estimate */
 			fished_chrt = (int) (FunctGroupArray[guild].speciesParams[Age95pcntV_id]);
-			if (fished_chrt < (bm->K_num_cohorts / 2))
-				fished_chrt = (bm->K_num_cohorts / 2);
+			if (fished_chrt < (FunctGroupArray[guild].numCohorts / 2))
+				fished_chrt = (FunctGroupArray[guild].numCohorts / 2);
 
 			/* This value will also take into account other forms of mortality - linear + quadratic. Think that
 			 * theF value should just be loss due to fishing.
@@ -1744,9 +1744,9 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo,	
 	if (bm->debug && ((bm->debug > debug_biom) && (bm->current_box == bm->checkbox || bm->checkbox > bm->nbox) && (bm->which_check < bm->K_num_tot_sp)
 			&& FunctGroupArray[bm->which_check].isVertebrate == TRUE && (bm->dayt > bm->checkstart))) {
 		fprintf(llogfp, "day: %e, box: %d, wclayer %d, ", bm->dayt, bm->current_box, bm->current_layer);
-		for (guild = 0; guild < bm->K_num_cohorts; guild++) {
-			fprintf(llogfp, "vinfoSN%d %e vinfoRN%d %e vinfoDEN-%d %e\n", guild, VERTinfo[bm->which_check][guild][SN_id], guild,
-					VERTinfo[bm->which_check][guild][RN_id], guild, VERTinfo[bm->which_check][guild][DEN_id]);
+		for (cohort = 0; cohort < FunctGroupArray[bm->which_check].numCohorts; cohort++) {
+			fprintf(llogfp, "vinfoSN%d %e vinfoRN%d %e vinfoDEN-%d %e\n", cohort, VERTinfo[bm->which_check][cohort][SN_id], cohort,
+					VERTinfo[bm->which_check][cohort][RN_id], cohort, VERTinfo[bm->which_check][cohort][DEN_id]);
 		}
 	}
 
@@ -2198,8 +2198,8 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo,	
 		if (FunctGroupArray[guild].isVertebrate == TRUE) {
 			/* For use in pseudo M estimate */
 			fished_chrt = (int) (FunctGroupArray[guild].speciesParams[Age95pcntV_id]);
-			if (fished_chrt < (bm->K_num_cohorts / 2))
-				fished_chrt = (bm->K_num_cohorts / 2);
+			if (fished_chrt < (FunctGroupArray[guild].numCohorts / 2))
+				fished_chrt = (FunctGroupArray[guild].numCohorts / 2);
 			bm->calcMnum[guild][current_id] += bm->VERT_PREYeaten[guild][fished_chrt]; // Summation here as have already been through WaterColumn
 		} else {
 			fished_chrt = (FunctGroupArray[guild].numCohorts / 2);
@@ -2534,11 +2534,11 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, int process
 			/* Check that we are interested in a vertebrate group */
 			if (FunctGroupArray[bm->which_check].isVertebrate == TRUE) {
 				fprintf(llogfp, "day: %e, box: %d, layer %d, ", bm->dayt, bm->current_box, bm->current_layer);
-				for (guild = 0; guild < bm->K_num_cohorts; guild++) {
+				for (cohort = 0; cohort < FunctGroupArray[bm->which_check].numCohorts; cohort++) {
 					fprintf(llogfp, "%s %s grow-SN%d %e growRN%d %e dead-%d %e eaten-%d %e\n", ((processType == WC) ? "wc" : "epi"),
-							FunctGroupArray[bm->which_check].groupCode, guild, FunctGroupArray[bm->which_check].processProps[guild].grow[SN_id], guild,
-							FunctGroupArray[bm->which_check].processProps[guild].grow[RN_id], guild, FunctGroupArray[bm->which_check].processProps[guild].dead,
-							guild, bm->VERT_PREYeaten[bm->which_check][guild]);
+							FunctGroupArray[bm->which_check].groupCode, cohort, FunctGroupArray[bm->which_check].processProps[cohort].grow[SN_id], cohort,
+							FunctGroupArray[bm->which_check].processProps[cohort].grow[RN_id], cohort, FunctGroupArray[bm->which_check].processProps[cohort].dead,
+							guild, bm->VERT_PREYeaten[bm->which_check][cohort]);
 				}
 			}
 		}
@@ -2571,9 +2571,9 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, int process
 		if (bm->debug && ((bm->debug > debug_biom) && (bm->which_check < bm->K_num_tot_sp) && FunctGroupArray[bm->which_check].isVertebrate == TRUE
 				&& (bm->current_box == bm->checkbox || bm->checkbox > bm->nbox) && (bm->dayt > bm->checkstart))) {
 			fprintf(llogfp, "day: %e, box: %d, layer %d, ", bm->dayt, bm->current_box, bm->current_layer);
-			for (guild = 0; guild < bm->K_num_cohorts; guild++) {
-				fprintf(llogfp, "%s dead-%d %e eaten-%d %e\n", FunctGroupArray[bm->which_check].groupCode, guild,
-						FunctGroupArray[bm->which_check].processProps[guild].dead, guild, bm->VERT_PREYeaten[bm->which_check][guild]);
+			for (cohort = 0; cohort < FunctGroupArray[bm->which_check].numCohorts; cohort++) {
+				fprintf(llogfp, "%s dead-%d %e eaten-%d %e\n", FunctGroupArray[bm->which_check].groupCode, cohort,
+						FunctGroupArray[bm->which_check].processProps[cohort].dead, cohort, bm->VERT_PREYeaten[bm->which_check][cohort]);
 			}
 		}
 	}
@@ -2652,7 +2652,7 @@ void Reset_Arrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it_count, Box
 		/* Set amount grown, dead or eaten to zero */
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isVertebrate == TRUE) {
-				for (kij = 0; kij < bm->K_num_cohorts; kij++) {
+				for (kij = 0; kij < FunctGroupArray[guild].numCohorts; kij++) {
 					FunctGroupArray[guild].processProps[kij].dead = 0.0;
 					/* Initalise consumption, catch, detritus and nutrient flow arrays */
 					bm->VERT_PREYeaten[guild][kij] = 0.0;
@@ -2671,7 +2671,7 @@ void Reset_Arrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it_count, Box
 		/* Set amount grown, dead or eaten to zero */
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isVertebrate == TRUE) {
-				for (kij = 0; kij < bm->K_num_cohorts; kij++) {
+				for (kij = 0; kij < FunctGroupArray[guild].numCohorts; kij++) {
 					FunctGroupArray[guild].processProps[kij].GrazeLive = 0;
 					for (k = 0; k < 2; k++)
 						FunctGroupArray[guild].processProps[kij].grow[k] = 0.0;
@@ -2718,4 +2718,37 @@ void Reset_Arrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it_count, Box
 			boxLayerInfo->DetritusLost[kij][guild] = 0.0;
 		}
 	}
+}
+
+
+void Construct_PreyInfo(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int processType){
+
+	int guild, cohort;
+
+	 /*Construct PREYinfo vector (for use in Eat()
+
+
+	 The PreyInfo array stores the biomass of each prey group.
+	 **/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isPrey == TRUE) {
+			if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+				PREYinfo[guild][wc_id] = 0.0;
+				PREYinfo[guild][sed_id] = 0.0;
+
+
+				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+
+					PREYinfo[guild][wc_id] += boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]] * FunctGroupArray[guild].habitatCoeffs[wc_id];
+					PREYinfo[guild][sed_id] += boxLayerInfo->localSEDTracers[FunctGroupArray[guild].totNTracers[cohort]] * FunctGroupArray[guild].habitatCoeffs[sed_id];
+				}
+			} else {
+				if ((FunctGroupArray[guild].invert_type != LAB_DET && FunctGroupArray[guild].invert_type != REF_DET)) {
+					PREYinfo[guild][wc_id] = boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[0]] * FunctGroupArray[guild].habitatCoeffs[wc_id];
+
+				}
+			}
+		}
+	}
+
 }
