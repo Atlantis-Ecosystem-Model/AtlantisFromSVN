@@ -26,6 +26,7 @@ void convertHarvestToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void convertManagementToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void convertAssessToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void convertImplementationToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);
+void Convert_Economic_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 
 xmlXPathObjectPtr execute_xpath_expression(xmlDocPtr doc, const xmlChar* xpathExpr, const xmlChar* nsList);
 void setNodeValue(xmlDocPtr doc, char *xpath, char *valueStr);

@@ -34,6 +34,20 @@
 
 static regmatch_t pmatch[32];
 
+int at_compileRegExpression(regex_t *regBuffer, char *str)
+{
+	int returnValue;
+	regBuffer->re_nsub = 1;
+	returnValue = regcomp(regBuffer, str, REG_EXTENDED);
+
+	if(returnValue != 0)
+	{
+		printf("error compiling regular expression");
+		return -1;
+	}
+	return 0;
+}
+
 void setNodeValue(xmlDocPtr doc, char *xpath, char *valueStr) {
 	xmlXPathObjectPtr node;
 

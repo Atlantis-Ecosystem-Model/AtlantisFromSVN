@@ -2538,7 +2538,7 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, int process
 					fprintf(llogfp, "%s %s grow-SN%d %e growRN%d %e dead-%d %e eaten-%d %e\n", ((processType == WC) ? "wc" : "epi"),
 							FunctGroupArray[bm->which_check].groupCode, cohort, FunctGroupArray[bm->which_check].processProps[cohort].grow[SN_id], cohort,
 							FunctGroupArray[bm->which_check].processProps[cohort].grow[RN_id], cohort, FunctGroupArray[bm->which_check].processProps[cohort].dead,
-							guild, bm->VERT_PREYeaten[bm->which_check][cohort]);
+							cohort, bm->VERT_PREYeaten[bm->which_check][cohort]);
 				}
 			}
 		}

@@ -306,7 +306,7 @@ void readFishedGroupParamXML(MSEBoxModel *bm, xmlNodePtr parent, char *paramName
 
 	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeGroup == NULL)
-		quit("readImpactedGroupFisheryParamXML - %s/%s attribute group not found.\n", parent->name, paramName);
+		quit("readFishedGroupParamXML - %s/%s attribute group not found.\n", parent->name, paramName);
 
 	if (verbose > 1)
 		printf("Read fisheries groups parameters %s\n", paramName);
@@ -367,7 +367,7 @@ void readFishedGroupFisheryParamXML(MSEBoxModel *bm, xmlNodePtr parent, int para
 	index = getFisheryParamIndex(FisheryGroupParamsArray, numGroupFisheryParams, paramID);
 	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, FisheryGroupParamsArray[index].tag);
 	if (attributeGroup == NULL)
-		quit("readImpactedGroupFisheryParamXML - %s/%s attribute group not found.\n", parent->name, FisheryGroupParamsArray[index].tag);
+		quit("readFishedGroupFisheryParamXML - %s/%s attribute group not found.\n", parent->name, FisheryGroupParamsArray[index].tag);
 
 	printf("Read fisheries groups parameters %s\n", FisheryGroupParamsArray[index].tag);
 

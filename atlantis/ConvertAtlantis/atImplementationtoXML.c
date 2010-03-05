@@ -36,11 +36,11 @@ void ManagementImplementationChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc,
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Management_implementation_Change", "Changes in catchability through time", "", "");
 
 	/* TAC changes */
-	selGroupNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Fishing_Catchability_Change", "Mumber of changes of catchability", "", "");
+	selGroupNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Fishing_Catchability_Change", "Number of changes of catchability", "", "");
 
-	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, TAC_num_changes_id, "TACChange", "^_TAC_changes", "Number of changes of fishing catchability.", "", INTEGERARRAY);
+	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, TAC_num_changes_id, "NumTACChanges", "^_TAC_changes", "Number of changes of fishing catchability.", "", INTEGERARRAY);
 
-	createFishedGroupsChangeXML(bm, fp, doc, selGroupNode, "TACchange", "catchability");
+	//createFishedGroupsChangeXML(bm, fp, doc, selGroupNode, "TACchange", "catchability");
 }
 
 void convertImplementationToXML(MSEBoxModel *bm, char *fileName, char *outputFileName) {

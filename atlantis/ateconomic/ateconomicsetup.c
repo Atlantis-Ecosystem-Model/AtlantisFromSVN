@@ -60,9 +60,10 @@
 
 #include "ateconomic.h"
 #include "ateconomicsetup.h"
-#include "atFileConvert.h"
+//#include "atFileConvert.h"
 #include "ateconParamIO.h"
 #include "atHarvestLib.h"
+#include <convertXML.h>
 
 
 void economicPreLoadArrayAllocation(MSEBoxModel *bm);
@@ -149,6 +150,7 @@ void setUpEntryNames(MSEBoxModel *bm)
 void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 {
 	char   economicsfile[120];
+	char convertedXMLFileName[50];
 	FPTYPE this_catch = 0.0, this_effort = 0, max_month_effort = 0, down_time = 0, tot_quota_owned = 0, tot_TAC = 0, loadDetFC = 0;
 	FPTYPE divnumhr = 1.0 / 24.0;
 	int i = 0, b = 0, nf = 0, ns = 0, porti = 0, home_port = 0, mth = 0, sp = 0, quitcheck = 0, in_quota = 0,
@@ -175,6 +177,14 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	// Allocate memory for the box model arrays.
 	economicPreLoadArrayAllocation(bm);
 
+	/* Build the converted filename */
+	sprintf(convertedXMLFileName, "%s", bm->econprmIfname);
+	*(strstr(convertedXMLFileName, ".prm")) = '\0';
+	strcat(convertedXMLFileName, ".xml");
+
+	/* Convert the input file to XML */
+	Convert_Economic_To_XML(bm, bm->econprmIfname, convertedXMLFileName);
+
 	/* Build global vectors ******************************************************************
 	Using sjwlib routines for FPTYPEs and ints but spell it out in standard c for Name case */
 	strcpy(economicsfile, bm->econprmIfname);
@@ -183,11 +193,11 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	sprintf(convertedFileName, "con_%s", economicsfile);
 	// Convert the file.
 
-	// 0 is return is the file is already converted, else 1 is returned.
-	if(econ_convertFile(economicsfile, convertedFileName) == 1)
-	{
-		strcpy(economicsfile, convertedFileName);
-	}
+//	// 0 is return is the file is already converted, else 1 is returned.
+//	if(econ_convertFile(economicsfile, convertedFileName) == 1)
+//	{
+//		strcpy(economicsfile, convertedFileName);
+//	}
 
 
 	/* Read fisheries parameters ***************************************************/
@@ -677,7 +687,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	bm->reset_month_val = 0;
-	free(EconomicParamStructArray);
+	//free(EconomicParamStructArray);
 	return;
 }
 
@@ -1294,20 +1304,20 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->TemporalBycatchAvoid = (int) readEconValue(bm->ecotest, infile, binary_check, "TemporalBycatchAvoid");
 	bm->SpatialBycatchAvoid = (int) readEconValue(bm->ecotest, infile, binary_check, "SpatialBycatchAvoid");
 
-	setUpEconTagStruct(bm);
+	//setUpEconTagStruct(bm);
 
 	/* Read the rest of the input parameters */
-	at_readParams
-		(
-			bm,
-			infile,
-			0,
-			numEconomicParams,
-			EconomicParamStructArray,
-			&econArrayStrings,
-			&econArrayHashSize,
-			"atEconomicsetup"
-			);
+//	at_readParams
+//		(
+//			bm,
+//			infile,
+//			0,
+//			numEconomicParams,
+//			EconomicParamStructArray,
+//			&econArrayStrings,
+//			&econArrayHashSize,
+//			"atEconomicsetup"
+//			);
 
 	/* Vessel characteristics */
 	readFisheryParam(bm, infile, "_nsubfleets", nsubfleets_id, integer_check);

@@ -122,7 +122,7 @@ void readAgeStructuredGroupFisheryParamXML(MSEBoxModel *bm, xmlNodePtr parent, i
 	index = getFisheryParamIndex(FisheryGroupParamsArray, numGroupFisheryParams, paramID);
 	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, FisheryGroupParamsArray[index].tag);
 	if (attributeGroup == NULL)
-		quit("readImpactedGroupFisheryParamXML - %s/%s attribute group not found.\n", parent->name, FisheryGroupParamsArray[index].tag);
+		quit("readAgeStructuredGroupFisheryParamXML - %s/%s attribute group not found.\n", parent->name, FisheryGroupParamsArray[index].tag);
 
 	printf("Read fisheries groups parameters %s\n", FisheryGroupParamsArray[index].tag);
 
@@ -174,7 +174,7 @@ void readGroupAgeGroupFisheryParamXML(MSEBoxModel *bm, xmlNodePtr parent, int ch
 
 	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeGroup == NULL)
-		quit("readImpactedGroupFisheryParamXML - %s/%s attribute group not found.\n", parent->name, paramName);
+		quit("readGroupAgeGroupFisheryParamXML - %s/%s attribute group not found.\n", parent->name, paramName);
 
 	if (verbose > 1)
 		printf("Read fisheries groups parameters %s\n", paramName);
@@ -255,7 +255,7 @@ void readImpactedGroupParamXML(MSEBoxModel *bm, xmlNodePtr parent, char *paramNa
 
 	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeGroup == NULL)
-		quit("readImpactedGroupFisheryParamXML - %s/%s attribute group not found.\n", parent->name, paramName);
+		quit("readImpactedGroupParamXML - %s/%s attribute group not found.\n", parent->name, paramName);
 
 	if (verbose > 1)
 		printf("Read fisheries groups parameters %s\n", paramName);
@@ -287,7 +287,7 @@ void readMPAXML(MSEBoxModel *bm, xmlNodePtr parent, char *paramName, FPTYPE **ta
 	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, paramName);
 	;
 	if (attributeGroup == NULL)
-		quit("readImpactedGroupFisheryParamXML - %s/%s attribute group not found.\n", parent->name, paramName);
+		quit("readMPAXML - %s/%s attribute group not found.\n", parent->name, paramName);
 
 	if (verbose > 1)
 		printf("Read fisheries groups parameters %s\n", paramName);
