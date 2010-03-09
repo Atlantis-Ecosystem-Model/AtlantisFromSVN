@@ -173,7 +173,7 @@ SpeciesParamStruct FisheryGroupParamsArray[numGroupFisheryParams] =
 		{ "FishingMortalityChanges", mFC_num_changes_id, integer_check, 1.0 },
 
 		/* Management Implementation parameters */
-		{ "TACChange", TAC_num_changes_id, integer_check, 1.0 },
+		{ "NumTACChanges", TAC_num_changes_id, integer_check, 1.0 },
 		{ "TripLimits", trip_lim_id, no_checking, 1.0 },
 		{ "TotalAllowableCatch", TAC_id, no_checking, 1.0 },
 
