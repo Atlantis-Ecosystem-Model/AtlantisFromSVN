@@ -47,6 +47,9 @@
 				02-11-2009 Bec Gorton
 				Changed the assessment xml file to use the management input file name as a guide.
 
+				09-03-2010 Bec Gorton
+				Resized all K_num_vert_sp arrays.
+
 *************************************************************************/
 
 
@@ -126,9 +129,6 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 //    */
 //    aprm = (FPTYPE **)alloc2d(bm->K_num_fisheries,bm->K_num_vert_sp);
 //
-//    /* sub-sample size */
-//    printf("Create assessment sample size vector\n");
-//    samplesize = (int *)i_alloc1d(bm->K_num_vert_sp);
 //
 //    /* identifier as producer or consumer
 //    CON = 0 if a non-consumer, 1 for consumer */
@@ -158,7 +158,8 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     //readAssessParams2nd(bm->assessprmIfname,bm);
 
     /* Setup preference matrix array */
-    dietpref = (FPTYPE **)alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
+    //dietpref = (FPTYPE **)alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
+    dietpref = (FPTYPE *****)d_alloc5d(2, 2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
 
     /* Copy over consumer status to integer vector and free read-in vector
     in setPreferenceMatrix() */
@@ -514,12 +515,14 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     nexteatij = 0;
 
 	/* Find the primary fishery to sample */
-	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		max_avail = 0;
-		for(nf=0; nf<bm->K_num_fisheries; nf++){
-			if(aprm[sp][nf] > max_avail){
-				FunctGroupArray[sp].speciesParams[primary_fishery_id] = nf;
-				max_avail = aprm[sp][nf];
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isVertebrate == TRUE){
+			max_avail = 0;
+			for(nf=0; nf<bm->K_num_fisheries; nf++){
+				if(aprm[sp][nf] > max_avail){
+					FunctGroupArray[sp].speciesParams[primary_fishery_id] = nf;
+					max_avail = aprm[sp][nf];
+				}
 			}
 		}
 	}
@@ -940,14 +943,13 @@ void freeAssess(MSEBoxModel *bm)
    // free1d(limaxi);
     free2d(qprm);
     free2d(aprm);
-    i_free1d(samplesize);;
     i_free1d(CON);
     free2d(detrit_import);
     free1d(DiscardFate);
     free1d(Rmax);
     free1d(avginvsze);
     i_free1d(InOffshorei);
-    free2d(dietpref);
+    d_free5d(dietpref);
     free1d(samplearea);
     free1d(totalarea);
     free1d(zonearea);

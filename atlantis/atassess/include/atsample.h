@@ -98,14 +98,13 @@ extern char   **spNetName, **spInvName;
 /* Parameter arrays */
 extern int    *CON;
 extern int    *InOffshorei;
-extern int    *samplesize;
 
 extern FPTYPE **aprm;
 extern FPTYPE *avginvsze;
 extern FPTYPE *contribvert;
 extern FPTYPE *CONii;
 extern FPTYPE **detrit_import;
-extern FPTYPE **dietpref;
+extern FPTYPE *****dietpref;
 extern FPTYPE *DiscardFate;
 //extern FPTYPE *limaxi;
 //extern FPTYPE **lwprm;

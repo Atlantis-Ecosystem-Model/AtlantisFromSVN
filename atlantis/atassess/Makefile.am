@@ -8,7 +8,7 @@ libatassess_adir=$(includedir)/atassess
 libatassess_a_SOURCES = atclassical.c atindices.c atsample.c atsurvey.c \
     atdatareading.c atmemory.c atsamplesetup.c \
     atwriting.c atattribute.c atdiet.c atnetwork.c atsolve.c  \
-    outputAssessArrays.c atAssessModule.c atassessParamIO.c\
+    atAssessModule.c atassessParamIO.c\
     atAssessModule.h atsample.h atsamplesetup.h
    
 

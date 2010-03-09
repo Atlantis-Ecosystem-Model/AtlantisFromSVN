@@ -24,14 +24,13 @@ char   **spNetName, **spInvName;
 /* Parameter arrays */
 int    *CON = 0;
 int    *InOffshorei = 0;
-int    *samplesize = 0;
 
 FPTYPE **aprm = 0;
 FPTYPE *avginvsze = 0;
 FPTYPE *contribvert = 0;
 FPTYPE *CONii = 0;
 FPTYPE **detrit_import = 0;
-FPTYPE **dietpref = 0;
+FPTYPE *****dietpref = 0;
 FPTYPE *DiscardFate = 0;
 //FPTYPE *limaxi = 0;
 //FPTYPE **lwprm = 0;

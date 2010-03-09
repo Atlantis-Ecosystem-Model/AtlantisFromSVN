@@ -45,6 +45,8 @@
  Moved the species eat array data SPeat into the functional group array for
  each group.
 
+ 09-03-2010 Bec Gorton
+ Resized the dietpref array.
  *********************************************************************/
 
 #include <stdio.h>
@@ -490,204 +492,237 @@ void setPreferenceMatrix(MSEBoxModel *bm, FILE *ofp)
  */
 {
 	double sum;
-	int cohort, guild;
-	int sp;
-	int i = 0, j = 0, prey = 0, stage = 0, ix = 0;
+	int pred, predStage, prey, preyStage;
+	int maxHabitat, habitat;
 
 	/* Initialise */
-	for (i = 0; i < bm->K_num_tot_assess; i++)
-		for (j = 0; j < bm->K_num_tot_assess; j++)
-			dietpref[j][i] = 0.0;
+	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+		for (predStage = 0; predStage < 2; predStage++) {
+			for (prey = 0; prey < bm->K_num_tot_sp; prey++)
+				for (preyStage = 0; preyStage < 2; preyStage++) {
+					for (habitat = 0; habitat < 2; habitat++) {
+						dietpref[pred][predStage][prey][preyStage][habitat] = 0.0;
+					}
 
-	/* Consumer diets */
-//	for (pred = 0; pred < bm_ > K_num_tot_sp; pred++) {
-//		switch (FunctGroupArray[pred].groupType) {
-//
-//		case AGE_STRUCTURED:
-//			for (predStage = 0; predStage <= 1; predStage++) {
-//				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-//					switch (FunctGroupArray[prey].groupType) {
-//					case AGE_STRUCTURED:
-//						for (preyStage = 0; preyStage <= 1; preyStage++) {
-//							dietPref[pred][predStage][prey][preyStage][WC] = bm->pSPVERTeat[pred][prey][predStage][preyStage];
-//						}
-//						break;
-//					case BIOMASS:
-//						preyStage = 0;
-//						dietPref[pred][predStage][prey][preyStage][WC] = bm->pSPVERTeat[pred][prey][predStage][preyStage];
-//						break;
-//					case AGE_STRUCTURED_BIOMASS:
-//						for (preyStage = 0; preyStage <= 1; preyStage++) {
-//							dietPref[pred][predStage][prey][preyStage][WC] = bm->pSPVERTeat[pred][prey][predStage][preyStage];
-//						}
-//						break;
-//					}
-//				}
-//			}
-//			break;
-//		}
-//		case AGE_STRUCTURED_BIOMASS:
-//			for (predStage = 0; predStage <= 1; predStage++) {
-//				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-//					switch (FunctGroupArray[prey].groupType) {
-//						case AGE_STRUCTURED:
-//							for (preyStage = 0; preyStage <= 1; preyStage++)
-//								dietPref[pred][predStage][prey][preyStage][WC] = FunctGroupArray[pred].pSPEat[predStage][prey][wc_id];
-//							}
-//							break;
-//						case AGE_STRUCTURED_BIOMASS:
-//							for (preyStage = 0; preyStage <= 1; preyStage++) {
-//								dietPref[pred][0][prey][preyStage][WC] += FunctGroupArray[pred].pSPEat[preyStage][prey][wc_id];
-//							}
-//							break;
-//						case BIOMASS:
-//							dietPref[pred][0][prey][0][WC] += FunctGroupArray[pred].pSPEat[0][prey][wc_id];
-//							break;
-//					}
-//				}
-//			}
-//			break;
-//			case BIOMASS:
-//				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-//					switch (FunctGroupArray[prey].groupType) {
-//						case AGE_STRUCTURED:
-//							for (preyStage = 0; preyStage <= 1; preyStage++)
-//								dietPref[pred][0][prey][preyStage][WC] = FunctGroupArray[pred].pSPEat[][prey][wc_id];
-//							}
-//							break;
-//						case AGE_STRUCTURED_BIOMASS:
-//							for (preyStage = 0; preyStage <= 1; preyStage++) {
-//								dietPref[pred][0][prey][preyStage][WC] += FunctGroupArray[pred].pSPEat[preyStage][prey][wc_id];
-//							}
-//							break;
-//						case BIOMASS:
-//							dietPref[pred][0][prey][preyStage][WC] += FunctGroupArray[pred].pSPEat[preyStage][prey][wc_id];
-//							break;
-//					}
-//
-//				}
-//
-//				dietPref[pred][predStage][prey][preyStage][WC] = FunctGroupArray[pred].pSPEat[predCohort][prey][wc_id];
-//
-//				break;
-//
-//	}
-
-	/* Consumer diets */
-	for (j = 0; j < bm->K_num_tot_assess; j++) {
-		prey = SPmappreyid[j]; // Get the guild.
-
-		if (j >= FPLeatj_id && j < DLpred_id) {
-			ix = (j - FPLeatj_id) / 2;
-			if (ix - floor(ix) < 0.4) {
-				/* So odd numbers idenitifed as difference = 0.5
-				 not set to 0.5 here incase of rounding error putting
-				 it as 0.49999 etc
-				 */
-				stage = 0;
-			} else {
-				stage = 1;
-			}
-
-			dietpref[FPLeatj_id][j] = bm->pSPVERTeat[FPL_id][prey][0][stage];
-			dietpref[FPLeata_id][j] = bm->pSPVERTeat[FPL_id][prey][1][stage];
-			dietpref[FPOeatj_id][j] = bm->pSPVERTeat[FPO_id][prey][0][stage];
-			dietpref[FPOeata_id][j] = bm->pSPVERTeat[FPO_id][prey][1][stage];
-			dietpref[FPSeatj_id][j] = bm->pSPVERTeat[FPS_id][prey][0][stage];
-			dietpref[FPSeata_id][j] = bm->pSPVERTeat[FPS_id][prey][1][stage];
-			dietpref[FVDeatj_id][j] = bm->pSPVERTeat[FVD_id][prey][0][stage];
-			dietpref[FVDeata_id][j] = bm->pSPVERTeat[FVD_id][prey][1][stage];
-			dietpref[FVVeatj_id][j] = bm->pSPVERTeat[FVV_id][prey][0][stage];
-			dietpref[FVVeata_id][j] = bm->pSPVERTeat[FVV_id][prey][1][stage];
-			dietpref[FVSeatj_id][j] = bm->pSPVERTeat[FVS_id][prey][0][stage];
-			dietpref[FVSeata_id][j] = bm->pSPVERTeat[FVS_id][prey][1][stage];
-			dietpref[FVTeatj_id][j] = bm->pSPVERTeat[FVT_id][prey][0][stage];
-			dietpref[FVTeata_id][j] = bm->pSPVERTeat[FVT_id][prey][1][stage];
-			dietpref[FVOeatj_id][j] = bm->pSPVERTeat[FVO_id][prey][0][stage];
-			dietpref[FVOeata_id][j] = bm->pSPVERTeat[FVO_id][prey][1][stage];
-			dietpref[FVBeatj_id][j] = bm->pSPVERTeat[FVB_id][prey][0][stage];
-			dietpref[FVBeata_id][j] = bm->pSPVERTeat[FVB_id][prey][1][stage];
-			dietpref[FBPeatj_id][j] = bm->pSPVERTeat[FBP_id][prey][0][stage];
-			dietpref[FBPeata_id][j] = bm->pSPVERTeat[FBP_id][prey][1][stage];
-			dietpref[FMMeatj_id][j] = bm->pSPVERTeat[FMM_id][prey][0][stage];
-			dietpref[FMMeata_id][j] = bm->pSPVERTeat[FMM_id][prey][1][stage];
-			dietpref[FMNeatj_id][j] = bm->pSPVERTeat[FMN_id][prey][0][stage];
-			dietpref[FMNeata_id][j] = bm->pSPVERTeat[FMN_id][prey][1][stage];
-			dietpref[FDDeatj_id][j] = bm->pSPVERTeat[FDD_id][prey][0][stage];
-			dietpref[FDDeata_id][j] = bm->pSPVERTeat[FDD_id][prey][1][stage];
-			dietpref[FDSeatj_id][j] = bm->pSPVERTeat[FDS_id][prey][0][stage];
-			dietpref[FDSeata_id][j] = bm->pSPVERTeat[FDS_id][prey][1][stage];
-			dietpref[FDBeatj_id][j] = bm->pSPVERTeat[FDB_id][prey][0][stage];
-			dietpref[FDBeata_id][j] = bm->pSPVERTeat[FDB_id][prey][1][stage];
-			dietpref[FDCeatj_id][j] = bm->pSPVERTeat[FDC_id][prey][0][stage];
-			dietpref[FDCeata_id][j] = bm->pSPVERTeat[FDC_id][prey][1][stage];
-			dietpref[FDOeatj_id][j] = bm->pSPVERTeat[FDO_id][prey][0][stage];
-			dietpref[FDOeata_id][j] = bm->pSPVERTeat[FDO_id][prey][1][stage];
-			dietpref[FDFeatj_id][j] = bm->pSPVERTeat[FDF_id][prey][0][stage];
-			dietpref[FDFeata_id][j] = bm->pSPVERTeat[FDF_id][prey][1][stage];
-			dietpref[FDEeatj_id][j] = bm->pSPVERTeat[FDE_id][prey][0][stage];
-			dietpref[FDEeata_id][j] = bm->pSPVERTeat[FDE_id][prey][1][stage];
-			dietpref[FDMeatj_id][j] = bm->pSPVERTeat[FDM_id][prey][0][stage];
-			dietpref[FDMeata_id][j] = bm->pSPVERTeat[FDM_id][prey][1][stage];
-			dietpref[FDPeatj_id][j] = bm->pSPVERTeat[FDP_id][prey][0][stage];
-			dietpref[FDPeata_id][j] = bm->pSPVERTeat[FDP_id][prey][1][stage];
-			dietpref[SHBeatj_id][j] = bm->pSPVERTeat[SHB_id][prey][0][stage];
-			dietpref[SHBeata_id][j] = bm->pSPVERTeat[SHB_id][prey][1][stage];
-			dietpref[SHDeatj_id][j] = bm->pSPVERTeat[SHD_id][prey][0][stage];
-			dietpref[SHDeata_id][j] = bm->pSPVERTeat[SHD_id][prey][1][stage];
-			dietpref[SHCeatj_id][j] = bm->pSPVERTeat[SHC_id][prey][0][stage];
-			dietpref[SHCeata_id][j] = bm->pSPVERTeat[SHC_id][prey][1][stage];
-			dietpref[SHPeatj_id][j] = bm->pSPVERTeat[SHP_id][prey][0][stage];
-			dietpref[SHPeata_id][j] = bm->pSPVERTeat[SHP_id][prey][1][stage];
-			dietpref[SHReatj_id][j] = bm->pSPVERTeat[SHR_id][prey][0][stage];
-			dietpref[SHReata_id][j] = bm->pSPVERTeat[SHR_id][prey][1][stage];
-			dietpref[SSKeatj_id][j] = bm->pSPVERTeat[SSK_id][prey][0][stage];
-			dietpref[SSKeata_id][j] = bm->pSPVERTeat[SSK_id][prey][1][stage];
-			dietpref[SBeatj_id][j] = bm->pSPVERTeat[SB_id][prey][0][stage];
-			dietpref[SBeata_id][j] = bm->pSPVERTeat[SB_id][prey][1][stage];
-			dietpref[SPeatj_id][j] = bm->pSPVERTeat[SP_id][prey][0][stage];
-			dietpref[SPeata_id][j] = bm->pSPVERTeat[SP_id][prey][1][stage];
-			dietpref[REPeatj_id][j] = bm->pSPVERTeat[REP_id][prey][0][stage];
-			dietpref[REPeata_id][j] = bm->pSPVERTeat[REP_id][prey][1][stage];
-			dietpref[PINeatj_id][j] = bm->pSPVERTeat[PIN_id][prey][0][stage];
-			dietpref[PINeata_id][j] = bm->pSPVERTeat[PIN_id][prey][1][stage];
-			dietpref[WDGeatj_id][j] = bm->pSPVERTeat[WDG_id][prey][0][stage];
-			dietpref[WDGeata_id][j] = bm->pSPVERTeat[WDG_id][prey][1][stage];
-			dietpref[WHBeatj_id][j] = bm->pSPVERTeat[WHB_id][prey][0][stage];
-			dietpref[WHBeata_id][j] = bm->pSPVERTeat[WHB_id][prey][1][stage];
-			dietpref[WHSeatj_id][j] = bm->pSPVERTeat[WHS_id][prey][0][stage];
-			dietpref[WHSeata_id][j] = bm->pSPVERTeat[WHS_id][prey][1][stage];
-			dietpref[WHTeatj_id][j] = bm->pSPVERTeat[WHT_id][prey][0][stage];
-			dietpref[WHTeata_id][j] = bm->pSPVERTeat[WHT_id][prey][1][stage];
-		} else { /* Invertebrate prey and vertebrate pred*/
-			//TODO: there must be a better way of doing this.
-			for (sp = FPLeatj_id; sp <= WDGeata_id; sp++) {
-				printf("SPpreyid[%d]  %d\n", sp, SPpreyid[sp]);
-				printf("FunctGroupArray[SPpreyid[sp]].pSPEat[0][prey][wc_id] = %e\n", FunctGroupArray[SPpreyid[sp]].pSPEat[0][prey][wc_id]);
-				dietpref[sp][j] = FunctGroupArray[SPpreyid[sp]].pSPEat[0][prey][wc_id];
-			}
-		}
-
-		/* Now deal with the invertebrate prey  */
-		for (sp = ZSpred_id; sp < BMDpred_id; sp++) {
-
-			guild = SPpreyid[sp];
-			switch (FunctGroupArray[guild].groupType) {
-			case AGE_STRUCTURED_BIOMASS:
-				sum = 0.0;
-				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
-					sum += FunctGroupArray[guild].pSPEat[cohort][prey][wc_id];
-				dietpref[sp][j] = sum;
-				break;
-			case BIOMASS:
-				dietpref[sp][j] = FunctGroupArray[guild].pSPEat[0][prey][wc_id];
-				break;
-			case AGE_STRUCTURED:
-				/* Do nothing - handled above */
-				break;
-			}
+				}
 		}
 	}
+
+	/* Consumer diets */
+	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+		switch (FunctGroupArray[pred].groupType) {
+
+		case AGE_STRUCTURED:
+			for (predStage = 0; predStage <= 1; predStage++) {
+				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+					switch (FunctGroupArray[prey].groupType) {
+					case AGE_STRUCTURED: /* intentional follow through */
+					case AGE_STRUCTURED_BIOMASS:
+						for (preyStage = 0; preyStage <= 1; preyStage++) {
+							dietpref[pred][predStage][prey][preyStage][WC] = bm->pSPVERTeat[pred][prey][predStage][preyStage];
+						}
+						break;
+					case BIOMASS:
+						preyStage = 0;
+						dietpref[pred][predStage][prey][preyStage][WC] = bm->pSPVERTeat[pred][prey][predStage][preyStage];
+						break;
+					}
+				}
+			}
+			break;
+
+		case AGE_STRUCTURED_BIOMASS:
+
+			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+				switch (FunctGroupArray[prey].groupType) {
+				case AGE_STRUCTURED: /* intentional follow through */
+				case AGE_STRUCTURED_BIOMASS:
+					for (preyStage = 0; preyStage <= 1; preyStage++) {
+						/* Get the summation of the cohorts for this age structured biomass group */
+						sum = 0.0;
+						for (predStage = 0; predStage <= 1; predStage++) {
+							sum += FunctGroupArray[pred].pSPEat[predStage][prey][wc_id];
+						}
+						dietpref[pred][0][prey][preyStage][WC] = sum / 2;
+					}
+
+					break;
+				case BIOMASS:
+					sum = 0.0;
+
+					if (FunctGroupArray[prey].isDetritus == TRUE) {
+						/* allow for the sediment and wc values */
+						for (habitat = wc_id; habitat <= sed_id; habitat++) {
+							sum = 0.0;
+							for (predStage = 0; predStage <= 1; predStage++) {
+								sum += FunctGroupArray[pred].pSPEat[0][prey][habitat];
+							}
+							dietpref[pred][0][prey][preyStage][habitat] = sum / 2;
+						}
+					} else {
+						sum = 0.0;
+						for (predStage = 0; predStage <= 1; predStage++) {
+							sum += FunctGroupArray[pred].pSPEat[0][prey][WC];
+						}
+						dietpref[pred][0][prey][preyStage][WC] = sum / 2;
+					}
+
+					break;
+				}
+
+			}
+
+			break;
+		case BIOMASS:
+			if (FunctGroupArray[pred].isDetritus == TRUE) {
+				maxHabitat = sed_id;
+
+			} else {
+				maxHabitat = wc_id;
+			}
+			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+				/* If this is a detritus group then we need to allow for sediment and water column values */
+
+				switch (FunctGroupArray[prey].groupType) {
+
+				case AGE_STRUCTURED: /* intentional follow through */
+				case AGE_STRUCTURED_BIOMASS:
+					for (preyStage = 0; preyStage <= 1; preyStage++) {
+						dietpref[pred][0][prey][preyStage][WC] += FunctGroupArray[pred].pSPEat[preyStage][prey][wc_id];
+					}
+					break;
+				case BIOMASS:
+					if (FunctGroupArray[prey].isDetritus == TRUE) {
+						/* allow for the sediment and wc values */
+						for (habitat = wc_id; habitat <= sed_id; habitat++) {
+							dietpref[pred][0][prey][0][habitat] += FunctGroupArray[pred].pSPEat[0][prey][habitat];
+						}
+					} else {
+						dietpref[pred][0][prey][0][WC] += FunctGroupArray[pred].pSPEat[0][prey][wc_id];
+					}
+					break;
+				}
+			}
+			break;
+
+		}
+	}
+	//
+	//	/* Consumer diets */
+	//	for (j = 0; j < bm->K_num_tot_assess; j++) {
+	//		prey = SPmappreyid[j]; // Get the guild.
+	//
+	//		if (j >= FPLeatj_id && j < DLpred_id) {
+	//			ix = (j - FPLeatj_id) / 2;
+	//			if (ix - floor(ix) < 0.4) {
+	//				/* So odd numbers idenitifed as difference = 0.5
+	//				 not set to 0.5 here incase of rounding error putting
+	//				 it as 0.49999 etc
+	//				 */
+	//				stage = 0;
+	//			} else {
+	//				stage = 1;
+	//			}
+	//
+	//			dietpref[FPLeatj_id][j] = bm->pSPVERTeat[FPL_id][prey][0][stage];
+	//			dietpref[FPLeata_id][j] = bm->pSPVERTeat[FPL_id][prey][1][stage];
+	//			dietpref[FPOeatj_id][j] = bm->pSPVERTeat[FPO_id][prey][0][stage];
+	//			dietpref[FPOeata_id][j] = bm->pSPVERTeat[FPO_id][prey][1][stage];
+	//			dietpref[FPSeatj_id][j] = bm->pSPVERTeat[FPS_id][prey][0][stage];
+	//			dietpref[FPSeata_id][j] = bm->pSPVERTeat[FPS_id][prey][1][stage];
+	//			dietpref[FVDeatj_id][j] = bm->pSPVERTeat[FVD_id][prey][0][stage];
+	//			dietpref[FVDeata_id][j] = bm->pSPVERTeat[FVD_id][prey][1][stage];
+	//			dietpref[FVVeatj_id][j] = bm->pSPVERTeat[FVV_id][prey][0][stage];
+	//			dietpref[FVVeata_id][j] = bm->pSPVERTeat[FVV_id][prey][1][stage];
+	//			dietpref[FVSeatj_id][j] = bm->pSPVERTeat[FVS_id][prey][0][stage];
+	//			dietpref[FVSeata_id][j] = bm->pSPVERTeat[FVS_id][prey][1][stage];
+	//			dietpref[FVTeatj_id][j] = bm->pSPVERTeat[FVT_id][prey][0][stage];
+	//			dietpref[FVTeata_id][j] = bm->pSPVERTeat[FVT_id][prey][1][stage];
+	//			dietpref[FVOeatj_id][j] = bm->pSPVERTeat[FVO_id][prey][0][stage];
+	//			dietpref[FVOeata_id][j] = bm->pSPVERTeat[FVO_id][prey][1][stage];
+	//			dietpref[FVBeatj_id][j] = bm->pSPVERTeat[FVB_id][prey][0][stage];
+	//			dietpref[FVBeata_id][j] = bm->pSPVERTeat[FVB_id][prey][1][stage];
+	//			dietpref[FBPeatj_id][j] = bm->pSPVERTeat[FBP_id][prey][0][stage];
+	//			dietpref[FBPeata_id][j] = bm->pSPVERTeat[FBP_id][prey][1][stage];
+	//			dietpref[FMMeatj_id][j] = bm->pSPVERTeat[FMM_id][prey][0][stage];
+	//			dietpref[FMMeata_id][j] = bm->pSPVERTeat[FMM_id][prey][1][stage];
+	//			dietpref[FMNeatj_id][j] = bm->pSPVERTeat[FMN_id][prey][0][stage];
+	//			dietpref[FMNeata_id][j] = bm->pSPVERTeat[FMN_id][prey][1][stage];
+	//			dietpref[FDDeatj_id][j] = bm->pSPVERTeat[FDD_id][prey][0][stage];
+	//			dietpref[FDDeata_id][j] = bm->pSPVERTeat[FDD_id][prey][1][stage];
+	//			dietpref[FDSeatj_id][j] = bm->pSPVERTeat[FDS_id][prey][0][stage];
+	//			dietpref[FDSeata_id][j] = bm->pSPVERTeat[FDS_id][prey][1][stage];
+	//			dietpref[FDBeatj_id][j] = bm->pSPVERTeat[FDB_id][prey][0][stage];
+	//			dietpref[FDBeata_id][j] = bm->pSPVERTeat[FDB_id][prey][1][stage];
+	//			dietpref[FDCeatj_id][j] = bm->pSPVERTeat[FDC_id][prey][0][stage];
+	//			dietpref[FDCeata_id][j] = bm->pSPVERTeat[FDC_id][prey][1][stage];
+	//			dietpref[FDOeatj_id][j] = bm->pSPVERTeat[FDO_id][prey][0][stage];
+	//			dietpref[FDOeata_id][j] = bm->pSPVERTeat[FDO_id][prey][1][stage];
+	//			dietpref[FDFeatj_id][j] = bm->pSPVERTeat[FDF_id][prey][0][stage];
+	//			dietpref[FDFeata_id][j] = bm->pSPVERTeat[FDF_id][prey][1][stage];
+	//			dietpref[FDEeatj_id][j] = bm->pSPVERTeat[FDE_id][prey][0][stage];
+	//			dietpref[FDEeata_id][j] = bm->pSPVERTeat[FDE_id][prey][1][stage];
+	//			dietpref[FDMeatj_id][j] = bm->pSPVERTeat[FDM_id][prey][0][stage];
+	//			dietpref[FDMeata_id][j] = bm->pSPVERTeat[FDM_id][prey][1][stage];
+	//			dietpref[FDPeatj_id][j] = bm->pSPVERTeat[FDP_id][prey][0][stage];
+	//			dietpref[FDPeata_id][j] = bm->pSPVERTeat[FDP_id][prey][1][stage];
+	//			dietpref[SHBeatj_id][j] = bm->pSPVERTeat[SHB_id][prey][0][stage];
+	//			dietpref[SHBeata_id][j] = bm->pSPVERTeat[SHB_id][prey][1][stage];
+	//			dietpref[SHDeatj_id][j] = bm->pSPVERTeat[SHD_id][prey][0][stage];
+	//			dietpref[SHDeata_id][j] = bm->pSPVERTeat[SHD_id][prey][1][stage];
+	//			dietpref[SHCeatj_id][j] = bm->pSPVERTeat[SHC_id][prey][0][stage];
+	//			dietpref[SHCeata_id][j] = bm->pSPVERTeat[SHC_id][prey][1][stage];
+	//			dietpref[SHPeatj_id][j] = bm->pSPVERTeat[SHP_id][prey][0][stage];
+	//			dietpref[SHPeata_id][j] = bm->pSPVERTeat[SHP_id][prey][1][stage];
+	//			dietpref[SHReatj_id][j] = bm->pSPVERTeat[SHR_id][prey][0][stage];
+	//			dietpref[SHReata_id][j] = bm->pSPVERTeat[SHR_id][prey][1][stage];
+	//			dietpref[SSKeatj_id][j] = bm->pSPVERTeat[SSK_id][prey][0][stage];
+	//			dietpref[SSKeata_id][j] = bm->pSPVERTeat[SSK_id][prey][1][stage];
+	//			dietpref[SBeatj_id][j] = bm->pSPVERTeat[SB_id][prey][0][stage];
+	//			dietpref[SBeata_id][j] = bm->pSPVERTeat[SB_id][prey][1][stage];
+	//			dietpref[SPeatj_id][j] = bm->pSPVERTeat[SP_id][prey][0][stage];
+	//			dietpref[SPeata_id][j] = bm->pSPVERTeat[SP_id][prey][1][stage];
+	//			dietpref[REPeatj_id][j] = bm->pSPVERTeat[REP_id][prey][0][stage];
+	//			dietpref[REPeata_id][j] = bm->pSPVERTeat[REP_id][prey][1][stage];
+	//			dietpref[PINeatj_id][j] = bm->pSPVERTeat[PIN_id][prey][0][stage];
+	//			dietpref[PINeata_id][j] = bm->pSPVERTeat[PIN_id][prey][1][stage];
+	//			dietpref[WDGeatj_id][j] = bm->pSPVERTeat[WDG_id][prey][0][stage];
+	//			dietpref[WDGeata_id][j] = bm->pSPVERTeat[WDG_id][prey][1][stage];
+	//			dietpref[WHBeatj_id][j] = bm->pSPVERTeat[WHB_id][prey][0][stage];
+	//			dietpref[WHBeata_id][j] = bm->pSPVERTeat[WHB_id][prey][1][stage];
+	//			dietpref[WHSeatj_id][j] = bm->pSPVERTeat[WHS_id][prey][0][stage];
+	//			dietpref[WHSeata_id][j] = bm->pSPVERTeat[WHS_id][prey][1][stage];
+	//			dietpref[WHTeatj_id][j] = bm->pSPVERTeat[WHT_id][prey][0][stage];
+	//			dietpref[WHTeata_id][j] = bm->pSPVERTeat[WHT_id][prey][1][stage];
+	//		} else { /* Invertebrate prey and vertebrate pred*/
+	//			//TODO: there must be a better way of doing this.
+	//			for (sp = FPLeatj_id; sp <= WDGeata_id; sp++) {
+	//				printf("SPpreyid[%d]  %d\n", sp, SPpreyid[sp]);
+	//				printf("FunctGroupArray[SPpreyid[sp]].pSPEat[0][prey][wc_id] = %e\n", FunctGroupArray[SPpreyid[sp]].pSPEat[0][prey][wc_id]);
+	//				dietpref[sp][j] = FunctGroupArray[SPpreyid[sp]].pSPEat[0][prey][wc_id];
+	//			}
+	//		}
+	//
+	//		/* Now deal with the invertebrate prey  */
+	//		for (sp = ZSpred_id; sp < BMDpred_id; sp++) {
+	//
+	//			guild = SPpreyid[sp];
+	//			switch (FunctGroupArray[guild].groupType) {
+	//			case AGE_STRUCTURED_BIOMASS:
+	//				sum = 0.0;
+	//				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
+	//					sum += FunctGroupArray[guild].pSPEat[cohort][prey][wc_id];
+	//				dietpref[sp][j] = sum;
+	//				break;
+	//			case BIOMASS:
+	//				dietpref[sp][j] = FunctGroupArray[guild].pSPEat[0][prey][wc_id];
+	//				break;
+	//			case AGE_STRUCTURED:
+	//				/* Do nothing - handled above */
+	//				break;
+	//			}
+	//		}
+	//	}
 
 	free1d(CONii);
 	return;

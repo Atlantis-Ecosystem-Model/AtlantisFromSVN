@@ -483,11 +483,8 @@ int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
 	 qprm[chrt][fish] = availability of chrt of fish to fishing gear
 	 (to save memory, adults treated as same chrt as have same availability)
 	 */
-	aprm = (FPTYPE **) alloc2d(bm->K_num_fisheries, bm->K_num_vert_sp);
+	aprm = (FPTYPE **) alloc2d(bm->K_num_fisheries, bm->K_num_tot_sp);
 
-	/* sub-sample size */
-	printf("Create assessment sample size vector\n");
-	samplesize = (int *) i_alloc1d(bm->K_num_vert_sp);
 
 	/* identifier as producer or consumer
 	 CON = 0 if a non-consumer, 1 for consumer */

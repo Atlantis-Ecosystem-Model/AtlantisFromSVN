@@ -1389,77 +1389,79 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 		z = bm->boxes[b].zone - 1;
 		vol = phys[vol_id][b];
 
-		for(sp=0; sp<bm->K_num_vert_sp; sp++){
-			if((FunctGroupArray[sp].speciesParams[isbird_id] < 1) && (FunctGroupArray[sp].speciesParams[ismammal_id] < 1)){
-				fishery_id = (int)(FunctGroupArray[sp].speciesParams[primary_fishery_id]);
-				/* Determine subsample numbers */
-				for(chrt=0; chrt<3; chrt++)
-					totn[chrt] = 0.0;
+		for(sp=0; sp<bm->K_num_tot_sp; sp++){
+			if(FunctGroupArray[sp].isVertebrate == TRUE){
+				if((FunctGroupArray[sp].speciesParams[isbird_id] < 1) && (FunctGroupArray[sp].speciesParams[ismammal_id] < 1)){
+					fishery_id = (int)(FunctGroupArray[sp].speciesParams[primary_fishery_id]);
+					/* Determine subsample numbers */
+					for(chrt=0; chrt<3; chrt++)
+						totn[chrt] = 0.0;
 
-				for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
-					rawn = biolVERTinfo[bstocknums_id][sp][chrt][b];
-					sample = Add_Error(flagcount, rawn, k_avgcount, k_varcount);
-					samplenums[chrt][samplestock_id] = ceil(sample);
-					totn[samplestock_id] += samplenums[chrt][samplestock_id];
+					for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
+						rawn = biolVERTinfo[bstocknums_id][sp][chrt][b];
+						sample = Add_Error(flagcount, rawn, k_avgcount, k_varcount);
+						samplenums[chrt][samplestock_id] = ceil(sample);
+						totn[samplestock_id] += samplenums[chrt][samplestock_id];
 
-					/* Collect assessment data */
-					bm->CatchRecord[Yr][sp][chrt][survey_id] += sample;
+						/* Collect assessment data */
+						bm->CatchRecord[Yr][sp][chrt][survey_id] += sample;
 
-				}
-				for(chrt=0; chrt<bm->K_num_cohorts; chrt++)
-					samplenums[chrt][samplestock_id] /= (totn[samplestock_id] + TINY);
-
-				for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
-					if( verbose > 1  )
-						fprintf(stderr,"Box: %d Independ sampling of %s cohort: %d\n", b, FunctGroupArray[sp].groupCode, chrt);
-
-					rawwgt = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
-					rawlngth = GetLength(rawwgt,sp);
-					avail = aprm[sp][fishery_id];
-					q = Selectivity(rawlngth, fishery_id, avail, 0, ofp);
-					sample = samplenums[chrt][samplestock_id] * totn[samplestock_id];
-					bioms = sample * q * rawwgt;
-					biom[sp][z][sample_id] += bioms;
-					samplen1 = (int)ceil(sample * q);
-					samplen2 = (int)floor(ROUNDGUARD + (FunctGroupArray[sp].speciesParams[samplesize_id] * samplenums[chrt][samplestock_id]));
-
-
-					if(!samplen1 && (samplen2 > 0))
-						samplen1 = 1;
-					if(!samplen2 && (samplen1 > 0))
-						samplen2 = 1;
-
-					if(samplen1 < samplen2)
-						nsample = samplen1;
-					else
-						nsample = samplen2;
-
-					i = 0;
-
-					while(nsample && i <= nsample){
-						wgt = Add_Error(flagverts, rawwgt, k_avgweight, k_varweight);
-						lngth = GetLength(wgt,sp);
-						SortLengthWeight(0,1,sizestocknums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
-						cage = (int)(floor((chrt + drandom(0.0, 1.0)) * FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
-						LengthAgeKey(z,sp,cmaxsize,lngth,cage,cmaxage,1,sample_id);
-						/* Get estimate of catchability */
-						SortLengthWeight(0,2,sizeselectnums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
-						i++;
 					}
+					for(chrt=0; chrt<bm->K_num_cohorts; chrt++)
+						samplenums[chrt][samplestock_id] /= (totn[samplestock_id] + TINY);
 
-					if(bm->sample_now){
-						/* Production */
-						raw = biolVERTinfo[bprod_id][sp][chrt][b];
-						sample = Add_Error(flagprod, raw, k_avgprodn, k_varprodn);
+					for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
+						if( verbose > 1  )
+							fprintf(stderr,"Box: %d Independ sampling of %s cohort: %d\n", b, FunctGroupArray[sp].groupCode, chrt);
 
-						stockinfo[sprod_id][sp][z][sample_id] += sample * samplearea[bb]
-							* ceil(biolVERTinfo[bstocknums_id][sp][chrt][b]) / (vol + TINY);
+						rawwgt = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
+						rawlngth = GetLength(rawwgt,sp);
+						avail = aprm[sp][fishery_id];
+						q = Selectivity(rawlngth, fishery_id, avail, 0, ofp);
+						sample = samplenums[chrt][samplestock_id] * totn[samplestock_id];
+						bioms = sample * q * rawwgt;
+						biom[sp][z][sample_id] += bioms;
+						samplen1 = (int)ceil(sample * q);
+						samplen2 = (int)floor(ROUNDGUARD + (FunctGroupArray[sp].speciesParams[samplesize_id] * samplenums[chrt][samplestock_id]));
 
 
-						/* Consumption */
-						raw = biolVERTinfo[beat_id][sp][chrt][b];
-						sample = Add_Error(flageat, raw, k_avgeat, k_vareat);
-						stockinfo[seat_id][sp][z][sample_id] += sample * samplearea[bb];
+						if(!samplen1 && (samplen2 > 0))
+							samplen1 = 1;
+						if(!samplen2 && (samplen1 > 0))
+							samplen2 = 1;
+
+						if(samplen1 < samplen2)
+							nsample = samplen1;
+						else
+							nsample = samplen2;
+
+						i = 0;
+
+						while(nsample && i <= nsample){
+							wgt = Add_Error(flagverts, rawwgt, k_avgweight, k_varweight);
+							lngth = GetLength(wgt,sp);
+							SortLengthWeight(0,1,sizestocknums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
+							cage = (int)(floor((chrt + drandom(0.0, 1.0)) * FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
+							LengthAgeKey(z,sp,cmaxsize,lngth,cage,cmaxage,1,sample_id);
+							/* Get estimate of catchability */
+							SortLengthWeight(0,2,sizeselectnums_id,z,sp,fishery_id,lngth,1,wgt,cmaxsize,sample_id,&ltc,ofp);
+							i++;
+						}
+
+						if(bm->sample_now){
+							/* Production */
+							raw = biolVERTinfo[bprod_id][sp][chrt][b];
+							sample = Add_Error(flagprod, raw, k_avgprodn, k_varprodn);
+
+							stockinfo[sprod_id][sp][z][sample_id] += sample * samplearea[bb]
+								* ceil(biolVERTinfo[bstocknums_id][sp][chrt][b]) / (vol + TINY);
+
+
+							/* Consumption */
+							raw = biolVERTinfo[beat_id][sp][chrt][b];
+							sample = Add_Error(flageat, raw, k_avgeat, k_vareat);
+							stockinfo[seat_id][sp][z][sample_id] += sample * samplearea[bb];
+						}
 					}
 				}
 			}
