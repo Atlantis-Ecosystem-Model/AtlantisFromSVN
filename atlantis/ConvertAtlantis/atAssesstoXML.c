@@ -567,7 +567,6 @@ void convertAssessToXML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 
 	/* Shutdown libxml */
 	xmlCleanupParser();
-	// quit("");
 
 	return;
 }
