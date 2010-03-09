@@ -225,7 +225,8 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     SPpreyid = (int *)i_alloc1d(bm->K_num_tot_assess);
 
     /* Data storage */
-    biolbiom = (FPTYPE **)alloc2d(bm->nbox,bm->K_num_invert+bm->K_num_detritus);
+    //biolbiom = (FPTYPE **)alloc2d(bm->nbox,bm->K_num_invert+bm->K_num_detritus);
+    biolbiom = (FPTYPE ***)alloc3d(2, bm->nbox,bm->K_num_tot_sp);
     bioleat = (FPTYPE **)alloc2d(bm->nbox,bm->K_num_eat);
     biolprod = (FPTYPE **)alloc2d(bm->nbox,bm->K_num_prod);
     biolVERTinfo = (FPTYPE ****)alloc4d(bm->nbox,bm->K_num_cohorts,bm->K_num_vert_sp,7);
@@ -956,7 +957,7 @@ void freeAssess(MSEBoxModel *bm)
     i_free1d(SPfishedid);
     i_free1d(SPAguildid);
     i_free1d(SPpreyid);
-    free2d(biolbiom);
+    free3d(biolbiom);
     free2d(bioleat);
     free2d(biolprod);
     free4d(biolVERTinfo);

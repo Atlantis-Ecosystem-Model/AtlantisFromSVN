@@ -113,7 +113,7 @@ FPTYPE *samplearea = 0;
 FPTYPE *totalarea = 0;
 FPTYPE *zonearea = 0;
 
-FPTYPE **biolbiom = 0;
+FPTYPE ***biolbiom = 0;
 FPTYPE **bioleat = 0;
 FPTYPE **biolprod = 0;
 FPTYPE ****biolVERTinfo = 0;

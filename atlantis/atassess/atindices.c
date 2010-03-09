@@ -1392,55 +1392,84 @@ void CalcTrophicSpectra(MSEBoxModel *bm, FPTYPE **tl, int id)
 
 	return;
 }
-
-void CalcDiv(MSEBoxModel *bm, FILE *ofp)
 /* This calculates  Diversity indices
  For functional diversity FPTYPE count non-planktivorous
  fish and sharks as diet changes with age
  */
+void CalcDiv(MSEBoxModel *bm, FILE *ofp)
+
 {
-	int z = 0, j = 0, bb = 0, b = 0, chrt = 0, rank = 0, nagemat_sp = 0;
+	int z = 0, bb = 0, b = 0, chrt = 0, rank = 0, nagemat_sp = 0;
 	FPTYPE sample = 0;
+	int sp;
 
 	for (z = 0; z < bm->nfzones; z++) {
 		for (j = 0; j < 2; j++)
 			divindx[j][z] = 0;
-		for (j = 0; j < bm->K_num_vert_sp + bm->K_num_invert; j++)
-			divsp[j][z] = 0;
-		for (j = 0; j < bm->K_num_vert_sp; j++)
-			divfn[j][z] = 0;
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++)
+			divsp[sp][z] = 0;
+		for (sp = 0; sp < bm->K_num_vert_sp; sp++)
+			if(FunctGroupArray[sp].isVertebrate == TRUE)
+				divfn[sp][z] = 0;
 	}
 	for (bb = 0; bb < bm->nsbox; bb++) {
 		b = bm->nsboxes[bb];
 		z = bm->boxes[b].zone - 1;
 
-		for (j = 0; j < bm->K_num_invert; j++) {
-			if ((biolbiom[j][b] > minpool) && (divsp[j + bm->K_num_vert_sp][z] == 0))
-				divsp[j + bm->K_num_vert_sp][z]++;
-		}
-
-		for (j = 0; j < bm->K_num_vert_sp; j++) {
-			nagemat_sp = (int) (FunctGroupArray[j].speciesParams[age_mat_id]);
-			/* Note: Working with operating model-type age classes so use agemat */
-			for (chrt = 0; chrt < nagemat_sp; chrt++) {
-				sample = (biolVERTinfo[bstruct_id][j][chrt][b] + biolVERTinfo[bres_id][j][chrt][b]) * biolVERTinfo[bstocknums_id][j][chrt][b];
-				if ((sample > minpool) && (!divsp[j][z])) {
-					divsp[j][z]++;
-					break;
+		for(sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if(FunctGroupArray[sp].isVertebrate == TRUE) {
+				if ((biolbiom[sp][b][WC] > minpool) && (divsp[sp][z] == 0))
+					divsp[sp][z]++;
+			} else {
+				nagemat_sp = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
+				/* Note: Working with operating model-type age classes so use agemat */
+				for (chrt = 0; chrt < nagemat_sp; chrt++) {
+					sample = (biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b]) * biolVERTinfo[bstocknums_id][sp][chrt][b];
+					if ((sample > minpool) && (!divsp[sp][z])) {
+						divsp[sp][z]++;
+						break;
+					}
+				}
+				/* Note: Working with operating model-type age classes so use agemat */
+				for (chrt = nagemat_sp; chrt < bm->K_num_cohorts; chrt++) {
+					sample = (biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b]) * biolVERTinfo[bstocknums_id][sp][chrt][b];
+					if ((sample > minpool) && (!divsp[sp][z])) {
+						divsp[j][z]++;
+					}
+					if ((sample > minpool) && (!divfn[sp][z])) {
+						divfn[sp][z]++;
+						break;
+					}
 				}
 			}
-			/* Note: Working with operating model-type age classes so use agemat */
-			for (chrt = nagemat_sp; chrt < bm->K_num_cohorts; chrt++) {
-				sample = (biolVERTinfo[bstruct_id][j][chrt][b] + biolVERTinfo[bres_id][j][chrt][b]) * biolVERTinfo[bstocknums_id][j][chrt][b];
-				if ((sample > minpool) && (!divsp[j][z])) {
-					divsp[j][z]++;
-				}
-				if ((sample > minpool) && (!divfn[j][z])) {
-					divfn[j][z]++;
-					break;
-				}
-			}
 		}
+//		for (j = 0; j < bm->K_num_invert; j++) {
+//			if ((biolbiom[j][b] > minpool) && (divsp[j + bm->K_num_vert_sp][z] == 0))
+//				divsp[j + bm->K_num_vert_sp][z]++;
+//		}
+//
+//		for (j = 0; j < bm->K_num_vert_sp; j++) {
+//			nagemat_sp = (int) (FunctGroupArray[j].speciesParams[age_mat_id]);
+//			/* Note: Working with operating model-type age classes so use agemat */
+//			for (chrt = 0; chrt < nagemat_sp; chrt++) {
+//				sample = (biolVERTinfo[bstruct_id][j][chrt][b] + biolVERTinfo[bres_id][j][chrt][b]) * biolVERTinfo[bstocknums_id][j][chrt][b];
+//				if ((sample > minpool) && (!divsp[j][z])) {
+//					divsp[j][z]++;
+//					break;
+//				}
+//			}
+//			/* Note: Working with operating model-type age classes so use agemat */
+//			for (chrt = nagemat_sp; chrt < bm->K_num_cohorts; chrt++) {
+//				sample = (biolVERTinfo[bstruct_id][j][chrt][b] + biolVERTinfo[bres_id][j][chrt][b]) * biolVERTinfo[bstocknums_id][j][chrt][b];
+//				if ((sample > minpool) && (!divsp[j][z])) {
+//					divsp[j][z]++;
+//				}
+//				if ((sample > minpool) && (!divfn[j][z])) {
+//					divfn[j][z]++;
+//					break;
+//				}
+//			}
+//		}
 	}
 	for (z = 0; z < bm->nfzones; z++) {
 		rank = 0;

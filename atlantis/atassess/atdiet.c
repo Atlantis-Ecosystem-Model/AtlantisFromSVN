@@ -146,13 +146,11 @@ void YearOfStomach(MSEBoxModel *bm, FILE *ofp)
 	return;
 
 }
-
-void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp)
 /* This sets up matrices of available food
  availfood = probabiltity of encounter based on prey biomass in the ecosystem
  altavailfood = probability of encountering rare prey is increased
  */
-{
+void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp){
 	int pred = 0, j = 0, chrt = 0, i = 0, k = 0, kk = 0, prey = 0, ix = 0, sp = 0;
 	FPTYPE sum = 0, contrib = 0, KLP_sp = 0, KUP_sp;
 
@@ -172,18 +170,27 @@ void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp)
 		contribvert[j] = 0.0;
 
 	/* Setup food vector - invertebrate prey and detritus */
-	for (i = 0; i < PBinv_id; i++) {
-		food[i] = biolbiom[i][b];
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isVertebrate == FALSE){
+			food[i][WC] = biolbiom[i][b][WC];
+			if(FunctGroupArray[sp].isDetritus == TRUE){
+				food[i][SED] = biolbiom[i][b][SED];
+			}
+		}
+		//food[i] = biolbiom[i][b];
 	}
-	for (i = BDpred_id; i < bm->K_num_eweinvert; i++) {
-		sp = SPpreyid[i];
-		food[i] = biolbiom[sp][b];
-	}
-	for (i = DLpred_id; i < bm->K_num_tot_assess; i++) {
-		sp = SPpreyid[i];
-		ix = i - DLpred_id + bm->K_num_eweinvert;
-		food[ix] = biolbiom[sp][b];
-	}
+//	for (i = 0; i < PBinv_id; i++) {
+//		food[i] = biolbiom[i][b];
+//	}
+//	for (i = BDpred_id; i < bm->K_num_eweinvert; i++) {
+//		sp = SPpreyid[i];
+//		food[i] = biolbiom[sp][b];
+//	}
+//	for (i = DLpred_id; i < bm->K_num_tot_assess; i++) {
+//		sp = SPpreyid[i];
+//		ix = i - DLpred_id + bm->K_num_eweinvert;
+//		food[ix] = biolbiom[sp][b];
+//	}
 
 	/* Determine vertebrate biomass */
 	for (i = 0; i < bm->K_num_vert_sp; i++) {

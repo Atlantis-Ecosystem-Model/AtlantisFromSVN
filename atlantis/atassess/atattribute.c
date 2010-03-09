@@ -186,6 +186,7 @@ void InvertebrateAttributes(MSEBoxModel *bm)
 /* This reads in the value of the tracer at each timestep
  */
 {
+	int sp;
 	int bb = 0, b = 0, i = 0, z = 0;
 	FPTYPE sample = 0, min = 0;
 
@@ -211,10 +212,22 @@ void InvertebrateAttributes(MSEBoxModel *bm)
 			sampleprocess[i][z][attrib_id] += sample * samplearea[bb];
 		}
 		/* Biomass */
-		for (i = PLinv_id; i < bm->K_num_invert + bm->K_num_detritus; i++) {
-			sample = biolbiom[i][b];
-			samplebiom[i][z][attrib_id] += sample * samplearea[bb];
+		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+			if(FunctGroupArray[sp].isVertebrate == FALSE){
+				sample = biolbiom[sp][b][WC];
+				samplebiom[sp][WC]][z][attrib_id] += sample * samplearea[bb];
+
+				if(FunctGroupArray[sp].isDetritus == TRUE){
+					sample = biolbiom[sp][b][SED];
+					samplebiom[sp][SED]][z][attrib_id] += sample * samplearea[bb];
+
+				}
+			}
 		}
+//		for (i = PLinv_id; i < bm->K_num_invert + bm->K_num_detritus; i++) {
+//			sample = biolbiom[i][b];
+//			samplebiom[i][z][attrib_id] += sample * samplearea[bb];
+//		}
 
 		/* Production */
 		for (i = PLinv_id; i < bm->K_num_prod; i++) {

@@ -118,7 +118,7 @@ extern FPTYPE *samplearea;
 extern FPTYPE *totalarea;
 extern FPTYPE *zonearea;
 
-extern FPTYPE **biolbiom;
+extern FPTYPE ***biolbiom;
 extern FPTYPE **bioleat;
 extern FPTYPE **biolprod;
 extern FPTYPE ****biolVERTinfo;
