@@ -274,6 +274,10 @@ FPTYPE TINY, minpool;
 
 int    firstdata, numsteps, datain, nextij, nexteatij;
 
+FPTYPE **spKAvg;
+FPTYPE **spKVar;
+int *spErrorStructureFlag;
+
 /*********************************************************************
 Prototypes
 *********************************************************************/

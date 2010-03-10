@@ -319,7 +319,7 @@ void PopulateArrays(MSEBoxModel *bm, FILE *ofp)
 									biolbiom[sp][b] += bm->epi[b][FunctGroupArray[sp].totNTracers[cohort]];
 							}
 							break;
-						case RET_DET:
+						case REF_DET:
 						case LAB_DET:
 							if (bm->flagecosysassess) {
 

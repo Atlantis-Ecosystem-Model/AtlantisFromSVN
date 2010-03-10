@@ -1401,7 +1401,7 @@ void CalcDiv(MSEBoxModel *bm, FILE *ofp)
 {
 	int z = 0, bb = 0, b = 0, chrt = 0, rank = 0, nagemat_sp = 0;
 	FPTYPE sample = 0;
-	int sp;
+	int sp, j;
 
 	for (z = 0; z < bm->nfzones; z++) {
 		for (j = 0; j < 2; j++)

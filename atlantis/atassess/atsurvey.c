@@ -144,6 +144,10 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 {
 	int bb = 0, b = 0, i = 0, j = 0, z = 0, chrt = 0, flag = 0;
 	FPTYPE raw = 0, sample = 0, k_avg = 0, k_var = 0, min = 0, correct_size = 0;
+	FPTYPE Sampling_values[][] = {
+			{
+
+	};
 
 	/* Intialise CV arrays */
 	for(z=0; z<bm->nfzones; z++){
@@ -209,6 +213,44 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 				raw = physprocess[i][b];
 				sample = Add_Error(flagphys, raw, k_avgprocs, k_varprocs);
 				sampleprocess[i][z][sample_id] += sample * samplearea[bb];
+			}
+		}
+
+			for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+				if(FunctGroupArray[sp].isVertebrate == FALSE){
+
+					if(bm->flagecosysassess ||
+							FunctGroupArray[sp].invert_type == PWN ||
+							FunctGroupArray[sp].invert_type == CEP ||
+							FunctGroupArray[sp].invert_type == SED_EP_FF ||
+							FunctGroupArray[sp].invert_type == MOB_EP_OTHER ||
+							FunctGroupArray[sp].invert_type == SED_EP_OTHER){
+
+
+						k_avg = spKAvg[FunctGroupArray[sp].invert_type][WC];
+						k_var = spKVar[FunctGroupArray[sp].invert_type][WC];
+
+						raw = biolbiom[sp][b][WC];
+						sample = Add_Error(spErrorStructureFlag[FunctGroupArray[sp].invert_type], raw, k_avg, k_avg);
+						samplebiom[sp][z][sample_id] += sample * samplearea[bb];
+
+						if(FunctGroupArray[sp].isDetritus == FALSE){
+							cvsample[0][sp][z] += sample * samplearea[bb];
+							cvsample[1][sp][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
+							cvsample[2][sp][z]++;
+						}else{
+							k_avg = spKAvg[FunctGroupArray[sp].invert_type][SED];
+							k_var = spKVar[FunctGroupArray[sp].invert_type][SED];
+
+							raw = biolbiom[sp][b][SED];
+							sample = Add_Error(spErrorStructureFlag[FunctGroupArray[sp].invert_type], raw, k_avg, k_avg);
+							samplebiom[sp][z][sample_id] += sample * samplearea[bb];
+						}
+
+					}
+
+
+				}
 			}
 			/* Biomass */
 			/* Large phytoplankton */
