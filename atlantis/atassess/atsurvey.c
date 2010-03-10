@@ -144,10 +144,7 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 {
 	int bb = 0, b = 0, i = 0, j = 0, z = 0, chrt = 0, flag = 0;
 	FPTYPE raw = 0, sample = 0, k_avg = 0, k_var = 0, min = 0, correct_size = 0;
-	FPTYPE Sampling_values[][] = {
-			{
 
-	};
 
 	/* Intialise CV arrays */
 	for(z=0; z<bm->nfzones; z++){

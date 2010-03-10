@@ -278,6 +278,16 @@ FPTYPE **spKAvg;
 FPTYPE **spKVar;
 int *spErrorStructureFlag;
 
+typedef struct {
+	FPTYPE k_avg_Biomass[2];
+	FPTYPE k_var_Biomass[2];
+	FPTYPE k_avg_pp;
+	FPTYPE k_var_pp;
+	int spErrorStructureFlag;
+}ErrorStructure;
+
+extern ErrorStructure spErrorStructure[];
+
 /*********************************************************************
 Prototypes
 *********************************************************************/

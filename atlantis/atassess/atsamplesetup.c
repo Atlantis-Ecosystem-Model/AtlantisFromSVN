@@ -1076,97 +1076,60 @@ void freeAssess(MSEBoxModel *bm) {
 	return;
 }
 
+void static Set_Species_Biased_Value(ErrorStructure  *spErrorStructure, INVERT_TYPES type,
+		int flag,
+		FPTYPE WC_k_avg_bb, FPTYPE WC_k_var_bb,
+		FPTYPE SED_k_avg_bb, FPTYPE SED_k_var_bb,
+		FPTYPE k_avg_pp, FPTYPE k_var_pp){
+
+	spErrorStructure[type].spErrorStructureFlag = flag;
+	spErrorStructure[type].k_avg_Biomass[WC] = WC_k_avg_bb;
+	spErrorStructure[type].k_var_Biomass[WC] = WC_k_var_bb;
+	spErrorStructure[type].k_avg_Biomass[SED] = SED_k_avg_bb;
+	spErrorStructure[type].k_var_Biomass[SED] = SED_k_var_bb;
+	spErrorStructure[type].k_avg_pp = k_avg_pp;
+	spErrorStructure[type].k_var_pp = k_var_pp;
+
+
+}
 void static Setup_Biased_Sample_Values(MSEBoxModel *bm, FILE *llogfp) {
 
 	spKAvg = AllocInit2DArrayDouble(2, NUM_INVERT_TYPES, 0.0);
 	spKVar = AllocInit2DArrayDouble(2, NUM_INVERT_TYPES, 0.0);
 	spErrorStructureFlag = AllocInit1DArrayInt(NUM_INVERT_TYPES, 0.0);
 
+	spErrorStructure = (ErrorStructure *)malloc(sizeof(ErrorStructure) * NUM_INVERT_TYPES);
 
-	spKAvg[LG_PHY][WC] = k_avgphytl;
-	spKVar[LG_PHY][WC] = k_varphytl;
-	spErrorStructureFlag[LG_PHY] = flaginvpbiom;
+	Set_Species_Biased_Value(spErrorStructure, LG_PHY, flaginvpbiom, k_avgphytl, k_varphytl, 0, 0);
+	Set_Species_Biased_Value(spErrorStructure, SM_PHY, flaginvpbiom, k_avgphyts, k_varphyts, 0, 0);
+	Set_Species_Biased_Value(spErrorStructure, SM_ZOO, flaginvpbiom, k_avgzoops, k_varzoops, 0, 0);
+	Set_Species_Biased_Value(spErrorStructure, LG_ZOO, flaginvpbiom, k_avgzoopl, k_varzoopl, 0, 0);
+	Set_Species_Biased_Value(spErrorStructure, CEP, flaginvpbiom, k_avgcep, k_varcep, 0, 0);
 
-	spKAvg[SM_PHY][WC] = k_avgphyts;
-	spKVar[SM_PHY][WC] = k_varphyts;
-	spErrorStructureFlag[SM_PHY] = flaginvpbiom;
+	Set_Species_Biased_Value(spErrorStructure, SED_EP_FF, flagepibiom, k_avgepif1, k_varepif1, 0, 0);
+	Set_Species_Biased_Value(spErrorStructure, SED_EP_OTHER, flagepibiom, k_avgepif1, k_varepif1, 0, 0);
 
-	spKAvg[SM_ZOO][WC] = k_avgzoops;
-	spKVar[SM_ZOO][WC] = k_varzoops;
-	spErrorStructureFlag[SM_ZOO] = flaginvpbiom;
+	Set_Species_Biased_Value(spErrorStructure, PWN, k_varepif2, k_avgepif2, k_varepif2, 0, 0);
+	Set_Species_Biased_Value(spErrorStructure, MOB_EP_OTHER, k_varepif2, k_avgepif2, k_varepif2, 0, 0);
 
-	spKAvg[LG_ZOO][WC] = k_avgzoopl;
-	spKVar[LG_ZOO][WC] = k_varzoopl;
-	spErrorStructureFlag[SM_ZOO] = flaginvpbiom;
+	Set_Species_Biased_Value(spErrorStructure, PL_BACT, flaginvpbiom, k_avgpbact, k_varpbact, 0, 0);
+	Set_Species_Biased_Value(spErrorStructure, SED_BACT, flaginvpbiom, k_avgsbact, k_varsbact, 0, 0);
 
-	spKAvg[CEP][WC] = k_avgcep;
-	spKVar[CEP][WC] = k_varcep;
-	spErrorStructureFlag[CEP] = flaginvpbiom;
+	Set_Species_Biased_Value(spErrorStructure, SM_INF, flaginfbiom, k_avginfs, k_varinfs, 0, 0);
+	Set_Species_Biased_Value(spErrorStructure, LG_INF, flaginfbiom, k_avginfl, k_varinfl, 0, 0);
 
-	spKAvg[SED_EP_FF][WC] = k_avgepif1;
-	spKVar[SED_EP_FF][WC] = k_varepif1;
-	spErrorStructureFlag[SED_EP_FF] = flagepibiom;
-
-	spKAvg[SED_EP_OTHER][WC] = k_avgepif1;
-	spKVar[SED_EP_OTHER][WC] = k_varepif1;
-	spErrorStructureFlag[SED_EP_OTHER] = flagepibiom;
-
-	spKAvg[PWN][WC] = k_avgepif2;
-	spKVar[PWN][WC] = k_varepif2;
-	spErrorStructureFlag[PWN] = flagepibiom;
-
-	spKAvg[MOB_EP_OTHER][WC] = k_avgepif2;
-	spKVar[MOB_EP_OTHER][WC] = k_varepif2;
-	spErrorStructureFlag[MOB_EP_OTHER] = flagepibiom;
-
-	spKAvg[PL_BACT][WC] = k_avgpbact;
-	spKVar[PL_BACT][WC] = k_varpbact;
-	spErrorStructureFlag[PL_BACT] = flaginvpbiom;
-
-	spKAvg[SED_BACT][WC] = k_avgsbact;
-	spKVar[SED_BACT][WC] = k_varsbact;
-	spErrorStructureFlag[SED_BACT] = flaginfbiom;
-
-	spKAvg[SM_INF][WC] = k_avginfs;
-	spKVar[SM_INF][WC] = k_varinfs;
-	spErrorStructureFlag[SM_INF] = flaginfbiom;
-
-	spKAvg[LG_INF][WC] = k_avginfl;
-	spKVar[LG_INF][WC] = k_varinfl;
-	spErrorStructureFlag[LG_INF] = flaginfbiom;
-
-	spKAvg[PHYTOBEN][WC] = k_avgppben;
-	spKVar[PHYTOBEN][WC] = k_avgppben;
-	spErrorStructureFlag[PHYTOBEN] = flagepibiom;
-
-	spKAvg[MICROPHTYBENTHOS][WC] = k_avgppben;
-	spKVar[MICROPHTYBENTHOS][WC] = k_avgppben;
-	spErrorStructureFlag[MICROPHTYBENTHOS] = flagepibiom;
-
-	spKAvg[SEAGRASS][WC] = k_avgppben;
-	spKVar[SEAGRASS][WC] = k_avgppben;
-	spErrorStructureFlag[SEAGRASS] = flagepibiom;
+	Set_Species_Biased_Value(spErrorStructure, PHYTOBEN, flagepibiom, k_avgppben, k_varppben, 0, 0);
+	Set_Species_Biased_Value(spErrorStructure, MICROPHTYBENTHOS, flagepibiom, k_avgppben, k_varppben, 0, 0);
+	Set_Species_Biased_Value(spErrorStructure, SEAGRASS, flagepibiom, k_avgppben, k_varppben, 0, 0);
 
 	// TODO: no values read in for DF and its not handled in code. Need to check with Beth about this.
-	spKAvg[DINOFLAG][WC] = k_avgphyts;
-	spKVar[DINOFLAG][WC] = k_varphyts;
-	spErrorStructureFlag[SEAGRASS] = flagdetbiom;
+	Set_Species_Biased_Value(spErrorStructure, DINOFLAG, flagdetbiom, k_avgphyts, k_varphyts, 0, 0);
 
-	spKAvg[LAB_DET][WC] = k_avgldet;
-	spKVar[LAB_DET][WC] = k_varldet;
-	spErrorStructureFlag[LAB_DET] = flagdetbiom;
-	spKAvg[CARRION][WC] = k_avgldet;
-	spKVar[CARRION][WC] = k_varldet;
-	spErrorStructureFlag[CARRION] = flagdetbiom;
+	Set_Species_Biased_Value(spErrorStructure, LAB_DET, flagdetbiom, k_avgldet, k_varldet, 0, 0);
+	Set_Species_Biased_Value(spErrorStructure, CARRION, flagdetbiom, k_avgldet, k_varldet, 0, 0);
 
-	spKAvg[REF_DET][WC] = k_avgrdet;
-	spKVar[REF_DET][WC] = k_varrdet;
-	spErrorStructureFlag[REF_DET] = flagdetbiom;
-	spKAvg[REF_DET][SED] = k_avgrdet;
-	spKVar[REF_DET][SED] = k_varrdet;
-	spKAvg[LAB_DET][SED] = k_avgrdet;
-	spKVar[LAB_DET][SED] = k_varrdet;
-	spKAvg[CARRION][SED] = k_avgrdet;
-	spKVar[CARRION][SED] = k_varrdet;
+	Set_Species_Biased_Value(spErrorStructure, REF_DET, flagdetbiom, k_avgrdet, k_varrdet, k_avgrdet, k_varrdet);
+	Set_Species_Biased_Value(spErrorStructure, LAB_DET, flagdetbiom, k_avgrdet, k_varrdet, k_avgrdet, k_varrdet);
+	Set_Species_Biased_Value(spErrorStructure, CARRION, flagdetbiom, k_avgrdet, k_varrdet, k_avgrdet, k_varrdet);
 
 }
