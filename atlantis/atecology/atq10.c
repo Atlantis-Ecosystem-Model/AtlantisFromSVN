@@ -96,7 +96,6 @@ void  Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPT
 		}
 	}
 
-
 	/** Parameter corrections **/
 	/* Invertebrate parameters */
     for(sp = 0; sp < bm->K_num_tot_sp; sp++)   {

@@ -200,7 +200,8 @@ typedef enum {
     CARRION,
     MICROPHTYBENTHOS,
     DINOFLAG,
-    SEAGRASS
+    SEAGRASS,
+    NUM_INVERT_TYPES
 }INVERT_TYPES;
 
 typedef struct {

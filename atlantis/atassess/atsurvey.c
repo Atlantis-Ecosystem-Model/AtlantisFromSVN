@@ -144,7 +144,7 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 {
 	int bb = 0, b = 0, i = 0, j = 0, z = 0, chrt = 0, flag = 0;
 	FPTYPE raw = 0, sample = 0, k_avg = 0, k_var = 0, min = 0, correct_size = 0;
-
+	int sp;
 
 	/* Intialise CV arrays */
 	for(z=0; z<bm->nfzones; z++){
@@ -213,261 +213,291 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 			}
 		}
 
+		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+			if(FunctGroupArray[sp].isVertebrate == FALSE){
+
+				if(bm->flagecosysassess ||
+						FunctGroupArray[sp].invert_type == PWN ||
+						FunctGroupArray[sp].invert_type == CEP ||
+						FunctGroupArray[sp].invert_type == SED_EP_FF ||
+						FunctGroupArray[sp].invert_type == MOB_EP_OTHER ||
+						FunctGroupArray[sp].invert_type == SED_EP_OTHER){
+
+					raw = biolbiom[sp][b][WC];
+					sample = Add_Error(
+							spErrorStructure[FunctGroupArray[sp].invert_type].spErrorStructureFlag,
+							raw,
+							spErrorStructure[FunctGroupArray[sp].invert_type].k_avg_Biomass[WC],
+							spErrorStructure[FunctGroupArray[sp].invert_type].k_var_Biomass[WC]);
+					samplebiom[sp][z][WC][sample_id] += sample * samplearea[bb];
+
+					if(FunctGroupArray[sp].isDetritus == FALSE){
+						cvsample[0][sp][z] += sample * samplearea[bb];
+						cvsample[1][sp][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
+						cvsample[2][sp][z]++;
+					}else{
+						raw = biolbiom[sp][b][SED];
+						sample = Add_Error(
+								spErrorStructureFlag[FunctGroupArray[sp].invert_type],
+								raw,
+								spErrorStructure[FunctGroupArray[sp].invert_type].k_avg_Biomass[SED],
+								spErrorStructure[FunctGroupArray[sp].invert_type].k_var_Biomass[SED]);
+						samplebiom[sp][z][SED][sample_id] += sample * samplearea[bb];
+					}
+
+				}
+
+
+			}
+		}
+		if(bm->flagecosysassess){
 			for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 				if(FunctGroupArray[sp].isVertebrate == FALSE){
 
-					if(bm->flagecosysassess ||
-							FunctGroupArray[sp].invert_type == PWN ||
-							FunctGroupArray[sp].invert_type == CEP ||
-							FunctGroupArray[sp].invert_type == SED_EP_FF ||
-							FunctGroupArray[sp].invert_type == MOB_EP_OTHER ||
-							FunctGroupArray[sp].invert_type == SED_EP_OTHER){
-
-
-						k_avg = spKAvg[FunctGroupArray[sp].invert_type][WC];
-						k_var = spKVar[FunctGroupArray[sp].invert_type][WC];
-
-						raw = biolbiom[sp][b][WC];
-						sample = Add_Error(spErrorStructureFlag[FunctGroupArray[sp].invert_type], raw, k_avg, k_avg);
-						samplebiom[sp][z][sample_id] += sample * samplearea[bb];
-
-						if(FunctGroupArray[sp].isDetritus == FALSE){
-							cvsample[0][sp][z] += sample * samplearea[bb];
-							cvsample[1][sp][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
-							cvsample[2][sp][z]++;
-						}else{
-							k_avg = spKAvg[FunctGroupArray[sp].invert_type][SED];
-							k_var = spKVar[FunctGroupArray[sp].invert_type][SED];
-
-							raw = biolbiom[sp][b][SED];
-							sample = Add_Error(spErrorStructureFlag[FunctGroupArray[sp].invert_type], raw, k_avg, k_avg);
-							samplebiom[sp][z][sample_id] += sample * samplearea[bb];
-						}
-
-					}
-
-
+					raw = biolprod[sp][b];
+					sample = Add_Error(flagprod, raw,
+							spErrorStructure[FunctGroupArray[sp].invert_type].k_avg_pp,
+							spErrorStructure[FunctGroupArray[sp].invert_type].k_var_pp);
+					sampleprod[sp][z][sample_id] += sample * samplearea[bb];
 				}
 			}
-			/* Biomass */
-			/* Large phytoplankton */
-			raw = biolbiom[PLinv_id][b];
-			sample = Add_Error(flaginvpbiom, raw, k_avgphytl, k_varphytl);
-			samplebiom[PLinv_id][z][sample_id] += sample * samplearea[bb];
-			cvsample[0][PLinv_id][z] += sample * samplearea[bb];
-			cvsample[1][PLinv_id][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
-			cvsample[2][PLinv_id][z]++;
-			/* Small phytoplankton */
-			raw = biolbiom[PSinv_id][b];
-			sample = Add_Error(flaginvpbiom, raw, k_avgphyts, k_varphyts);
-			samplebiom[PSinv_id][z][sample_id] += sample * samplearea[bb];
-			cvsample[0][PSinv_id][z] += sample * samplearea[bb];
-			cvsample[1][PSinv_id][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
-			cvsample[2][PSinv_id][z]++;
-			/* Small zooplankton */
-			raw = biolbiom[ZSinv_id][b];
-			sample = Add_Error(flaginvpbiom, raw, k_avgzoops, k_varzoops);
-			samplebiom[ZSinv_id][z][sample_id] += sample * samplearea[bb];
-			cvsample[0][ZSinv_id][z] += sample * samplearea[bb];
-			cvsample[1][ZSinv_id][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
-			cvsample[2][ZSinv_id][z]++;
-			/* Large zooplankton */
-			for(i=ZMinv_id; i<CEPinv_id; i++){
-				raw = biolbiom[i][b];
-				sample = Add_Error(flaginvpbiom, raw, k_avgzoopl, k_varzoopl);
-				samplebiom[i][z][sample_id] += sample * samplearea[bb];
-				cvsample[0][i][z] += sample * samplearea[bb];
-				cvsample[1][i][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
-				cvsample[2][i][z]++;
-			}
-			/* Pelagic bacteria */
-			raw = biolbiom[PBinv_id][b];
-			sample = Add_Error(flaginvpbiom, raw, k_avgpbact, k_varpbact);
-			samplebiom[PBinv_id][z][sample_id] += sample * samplearea[bb];
-			cvsample[0][PBinv_id][z] += sample * samplearea[bb];
-			cvsample[1][PBinv_id][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
-			cvsample[2][PBinv_id][z]++;
-			/* Sediment bacteria */
-			raw = biolbiom[BBinv_id][b];
-			sample = Add_Error(flaginfbiom, raw, k_avgsbact, k_varsbact);
-			samplebiom[BBinv_id][z][sample_id] += sample * samplearea[bb];
-			cvsample[0][BBinv_id][z] += sample * samplearea[bb];
-			cvsample[1][BBinv_id][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
-			cvsample[2][BBinv_id][z]++;
-			/* Small infauna */
-			raw = biolbiom[BOinv_id][b];
-			sample = Add_Error(flaginfbiom, raw, k_avginfs, k_varinfs);
-			samplebiom[BOinv_id][z][sample_id] += sample * samplearea[bb];
-			cvsample[0][BOinv_id][z] += sample * samplearea[bb];
-			cvsample[1][BOinv_id][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
-			cvsample[2][BOinv_id][z]++;
-			/* Large infauna */
-			for(i=BDinv_id; i<BFSinv_id; i++){
-				raw = biolbiom[i][b];
-				sample = Add_Error(flaginfbiom, raw, k_avginfl, k_varinfl);
-				samplebiom[i][z][sample_id] += sample * samplearea[bb];
-				cvsample[0][i][z] += sample * samplearea[bb];
-				cvsample[1][i][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
-				cvsample[2][i][z]++;
-			}
 		}
-		/* Cephalopods */
-		raw = biolbiom[CEPinv_id][b];
-		sample = Add_Error(flaginvpbiom, raw, k_avgcep, k_varcep);
-		samplebiom[CEPinv_id][z][sample_id] += sample * samplearea[bb];
-		cvsample[0][CEPinv_id][z] += sample * samplearea[bb];
-		cvsample[1][CEPinv_id][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
-		cvsample[2][CEPinv_id][z]++;
-		/* Prawns */
-		raw = biolbiom[PWNinv_id][b];
-		sample = Add_Error(flagepibiom, raw, k_avgepif2, k_varepif2);
-		samplebiom[PWNinv_id][z][sample_id] += sample * samplearea[bb];
-		cvsample[0][PWNinv_id][z] += sample * samplearea[bb];
-		cvsample[1][PWNinv_id][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
-		cvsample[2][PWNinv_id][z]++;
-		/* Sedentary epifauna */
-		for(i=BFSinv_id; i<BMSinv_id; i++){
-			raw = biolbiom[i][b];
-			sample = Add_Error(flagepibiom, raw, k_avgepif1, k_varepif1);
-			samplebiom[i][z][sample_id] += sample * samplearea[bb];
-			cvsample[0][i][z] += sample * samplearea[bb];
-			cvsample[1][i][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
-			cvsample[2][i][z]++;
-		}
-		/* Mobile epifauna */
-		for(i=BMSinv_id; i<MAinv_id; i++){
-			raw = biolbiom[i][b];
-			sample = Add_Error(flagepibiom, raw, k_avgepif2, k_varepif2);
-			samplebiom[i][z][sample_id] += sample * samplearea[bb];
-			cvsample[0][i][z] += sample * samplearea[bb];
-			cvsample[1][i][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
-			cvsample[2][i][z]++;
-		}
+
 		if(bm->flagecosysassess){
-			/* Phytobenthos */
-			for(i=MAinv_id; i<DLinv_id; i++){
-				raw = biolbiom[i][b];
-				sample = Add_Error(flagepibiom, raw, k_avgppben, k_varppben);
-				samplebiom[i][z][sample_id] += sample * samplearea[bb];
-				cvsample[0][i][z] += sample * samplearea[bb];
-				cvsample[1][i][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
-				cvsample[2][i][z]++;
-			}
-			/* Detritus */
-			for(i=DLinv_id; i<DRinv_id; i++){
-				raw = biolbiom[i][b];
-				sample = Add_Error(flagdetbiom, raw, k_avgldet, k_varldet);
-				samplebiom[i][z][sample_id] += sample * samplearea[bb];
-			}
-			for(i=DRinv_id; i<DRsedinv_id+1; i++){
-				raw = biolbiom[i][b];
-				sample = Add_Error(flagdetbiom, raw, k_avgrdet, k_varrdet);
-				samplebiom[i][z][sample_id] += sample * samplearea[bb];
-			}
+			for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+				if(FunctGroupArray[sp].isVertebrate == FALSE){
 
-			/* Production */
-			/* Phytoplankton */
-			for(i=PLinv_id; i<ZSinv_id; i++){
-				raw = biolprod[i][b];
-				sample = Add_Error(flagprod, raw, k_avgpelpp, k_varpelpp);
-				sampleprod[i][z][sample_id] += sample * samplearea[bb];
+					raw = bioleat[sp][b];
+					sample = Add_Error(flageat, raw,
+							spErrorStructure[FunctGroupArray[sp].invert_type].k_avg_eat,
+							spErrorStructure[FunctGroupArray[sp].invert_type].k_var_eat);
+					sampleeat[sp][z][sample_id] += sample * samplearea[bb];
+				}
 			}
-			/* Zooplankton */
-			for(i=ZSinv_id; i<CEPinv_id; i++){
-				raw = biolprod[i][b];
-				sample = Add_Error(flagprod, raw, k_avgzoopp, k_varzoopp);
-				sampleprod[i][z][sample_id] += sample * samplearea[bb];
-			}
-			/* Cephalopods */
-			raw = biolprod[CEPinv_id][b];
-			sample = Add_Error(flagprod, raw, k_avgcepp, k_varcepp);
-			sampleprod[CEPinv_id][z][sample_id] += sample * samplearea[bb];
-			/* Prawns */
-			raw = biolprod[PWNinv_id][b];
-			sample = Add_Error(flagprod, raw, k_avgepi2p, k_varepi2p);
-			sampleprod[PWNinv_id][z][sample_id] += sample * samplearea[bb];
-			/* Pelagic bacteria */
-			raw = biolprod[PBinv_id][b];
-			sample = Add_Error(flagprod, raw, k_avgpbactp, k_varpbactp);
-			sampleprod[PBinv_id][z][sample_id] += sample * samplearea[bb];
-			/* Sediment bacteria */
-			raw = biolprod[BBinv_id][b];
-			sample = Add_Error(flagprod, raw, k_avgsbactp, k_varsbactp);
-			sampleprod[BBinv_id][z][sample_id] += sample * samplearea[bb];
-			/* Meiobenthos (small infauna) */
-			raw = biolprod[BOinv_id][b];
-			sample = Add_Error(flagprod, raw, k_avginfsp, k_varinfsp);
-			sampleprod[BOinv_id][z][sample_id] += sample * samplearea[bb];
-			/* Large infauna */
-			for(i=BDinv_id; i<BFSinv_id; i++){
-				raw = biolprod[i][b];
-				sample = Add_Error(flagprod, raw, k_avginflp, k_varinflp);
-				sampleprod[i][z][sample_id] += sample * samplearea[bb];
-			}
-			/* Filter feeders */
-			for(i=BFSinv_id; i<BGinv_id; i++){
-				raw = biolprod[i][b];
-				sample = Add_Error(flagprod, raw, k_avgepi1p, k_varepi1p);
-				sampleprod[i][z][sample_id] += sample * samplearea[bb];
-			}
-			/* Other epibenthos */
-			for(i=BGinv_id; i<MAinv_id; i++){
-				raw = biolprod[i][b];
-				sample = Add_Error(flagprod, raw, k_avgepi2p, k_varepi2p);
-				sampleprod[i][z][sample_id] += sample * samplearea[bb];
-			}
-			/* Phytobenthos */
-			for(i=MAinv_id; i<bm->K_num_prod; i++){
-				raw = biolprod[i][b];
-				sample = Add_Error(flagprod, raw, k_avgbenpp, k_varbenpp);
-				sampleprod[i][z][sample_id] += sample * samplearea[bb];
-			}
+		}
 
-			/* Consumption */
-			/* Zooplankton */
-			for(i=ZSeat_id; i<CEPeat_id; i++){
-				raw = bioleat[i][b];
-				sample = Add_Error(flageat, raw, k_avgzoopeat, k_varzoopeat);
-				sampleeat[i][z][sample_id] += sample * samplearea[bb];
-			}
-			/* Cephalopod */
-			raw = bioleat[CEPeat_id][b];
-			sample = Add_Error(flageat, raw, k_avgcepeat, k_varcepeat);
-			sampleeat[CEPeat_id][z][sample_id] += sample * samplearea[bb];
-			/* Prawns */
-			raw = bioleat[PWNeat_id][b];
-			sample = Add_Error(flageat, raw, k_avgepi2eat, k_varepi2eat);
-			sampleeat[PWNeat_id][z][sample_id] += sample * samplearea[bb];
-			/* Pelagic bacteria */
-			raw = bioleat[PBeat_id][b];
-			sample = Add_Error(flageat, raw, k_avgpbacteat, k_varpbacteat);
-			sampleeat[PBeat_id][z][sample_id] += sample * samplearea[bb];
-			/* Sediment bacteria */
-			raw = bioleat[BBeat_id][b];
-			sample = Add_Error(flageat, raw, k_avgsbacteat, k_varsbacteat);
-			sampleeat[BBeat_id][z][sample_id] += sample * samplearea[bb];
-			/* Meiobenthos */
-			raw = bioleat[BOeat_id][b];
-			sample = Add_Error(flageat, raw, k_avginfseat, k_varinfseat);
-			sampleeat[BOeat_id][z][sample_id] += sample * samplearea[bb];
-			/* Large infauna */
-			for(i=BDeat_id; i<BFSeat_id; i++){
-				raw = bioleat[i][b];
-				sample = Add_Error(flageat, raw, k_avginfleat, k_varinfleat);
-				sampleeat[i][z][sample_id] += sample * samplearea[bb];
-			}
-			/* Filter feeders */
-			for(i=BFSeat_id; i<BGeat_id; i++){
- 				raw = bioleat[i][b];
-				sample = Add_Error(flageat, raw, k_avgepi1eat, k_varepi1eat);
-				sampleeat[i][z][sample_id] += sample * samplearea[bb];
-			}
-			/* Other epifauna */
-			for(i=BGeat_id; i<bm->K_num_eat; i++){
-				raw = bioleat[i][b];
-				sample = Add_Error(flageat, raw, k_avgepi2eat, k_varepi2eat);
-				sampleeat[i][z][sample_id] += sample * samplearea[bb];
-			}
+
+//
+//
+//			/* Biomass */
+//			/* Large phytoplankton */
+//			raw = biolbiom[PLinv_id][b];
+//			sample = Add_Error(flaginvpbiom, raw, k_avgphytl, k_varphytl);
+//			samplebiom[PLinv_id][z][sample_id] += sample * samplearea[bb];
+//			cvsample[0][PLinv_id][z] += sample * samplearea[bb];
+//			cvsample[1][PLinv_id][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
+//			cvsample[2][PLinv_id][z]++;
+//			/* Small phytoplankton */
+//			raw = biolbiom[PSinv_id][b];
+//			sample = Add_Error(flaginvpbiom, raw, k_avgphyts, k_varphyts);
+//			samplebiom[PSinv_id][z][sample_id] += sample * samplearea[bb];
+//			cvsample[0][PSinv_id][z] += sample * samplearea[bb];
+//			cvsample[1][PSinv_id][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
+//			cvsample[2][PSinv_id][z]++;
+//			/* Small zooplankton */
+//			raw = biolbiom[ZSinv_id][b];
+//			sample = Add_Error(flaginvpbiom, raw, k_avgzoops, k_varzoops);
+//			samplebiom[ZSinv_id][z][sample_id] += sample * samplearea[bb];
+//			cvsample[0][ZSinv_id][z] += sample * samplearea[bb];
+//			cvsample[1][ZSinv_id][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
+//			cvsample[2][ZSinv_id][z]++;
+//			/* Large zooplankton */
+//			for(i=ZMinv_id; i<CEPinv_id; i++){
+//				raw = biolbiom[i][b];
+//				sample = Add_Error(flaginvpbiom, raw, k_avgzoopl, k_varzoopl);
+//				samplebiom[i][z][sample_id] += sample * samplearea[bb];
+//				cvsample[0][i][z] += sample * samplearea[bb];
+//				cvsample[1][i][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
+//				cvsample[2][i][z]++;
+//			}
+//			/* Pelagic bacteria */
+//			raw = biolbiom[PBinv_id][b];
+//			sample = Add_Error(flaginvpbiom, raw, k_avgpbact, k_varpbact);
+//			samplebiom[PBinv_id][z][sample_id] += sample * samplearea[bb];
+//			cvsample[0][PBinv_id][z] += sample * samplearea[bb];
+//			cvsample[1][PBinv_id][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
+//			cvsample[2][PBinv_id][z]++;
+//			/* Sediment bacteria */
+//			raw = biolbiom[BBinv_id][b];
+//			sample = Add_Error(flaginfbiom, raw, k_avgsbact, k_varsbact);
+//			samplebiom[BBinv_id][z][sample_id] += sample * samplearea[bb];
+//			cvsample[0][BBinv_id][z] += sample * samplearea[bb];
+//			cvsample[1][BBinv_id][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
+//			cvsample[2][BBinv_id][z]++;
+//			/* Small infauna */
+//			raw = biolbiom[BOinv_id][b];
+//			sample = Add_Error(flaginfbiom, raw, k_avginfs, k_varinfs);
+//			samplebiom[BOinv_id][z][sample_id] += sample * samplearea[bb];
+//			cvsample[0][BOinv_id][z] += sample * samplearea[bb];
+//			cvsample[1][BOinv_id][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
+//			cvsample[2][BOinv_id][z]++;
+//			/* Large infauna */
+//			for(i=BDinv_id; i<BFSinv_id; i++){
+//				raw = biolbiom[i][b];
+//				sample = Add_Error(flaginfbiom, raw, k_avginfl, k_varinfl);
+//				samplebiom[i][z][sample_id] += sample * samplearea[bb];
+//				cvsample[0][i][z] += sample * samplearea[bb];
+//				cvsample[1][i][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
+//				cvsample[2][i][z]++;
+//			}
+//		}
+//		/* Cephalopods */
+//		raw = biolbiom[CEPinv_id][b];
+//		sample = Add_Error(flaginvpbiom, raw, k_avgcep, k_varcep);
+//		samplebiom[CEPinv_id][z][sample_id] += sample * samplearea[bb];
+//		cvsample[0][CEPinv_id][z] += sample * samplearea[bb];
+//		cvsample[1][CEPinv_id][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
+//		cvsample[2][CEPinv_id][z]++;
+//		/* Prawns */
+//		raw = biolbiom[PWNinv_id][b];
+//		sample = Add_Error(flagepibiom, raw, k_avgepif2, k_varepif2);
+//		samplebiom[PWNinv_id][z][sample_id] += sample * samplearea[bb];
+//		cvsample[0][PWNinv_id][z] += sample * samplearea[bb];
+//		cvsample[1][PWNinv_id][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
+//		cvsample[2][PWNinv_id][z]++;
+//		/* Sedentary epifauna */
+//		for(i=BFSinv_id; i<BMSinv_id; i++){
+//			raw = biolbiom[i][b];
+//			sample = Add_Error(flagepibiom, raw, k_avgepif1, k_varepif1);
+//			samplebiom[i][z][sample_id] += sample * samplearea[bb];
+//			cvsample[0][i][z] += sample * samplearea[bb];
+//			cvsample[1][i][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
+//			cvsample[2][i][z]++;
+//		}
+//		/* Mobile epifauna */
+//		for(i=BMSinv_id; i<MAinv_id; i++){
+//			raw = biolbiom[i][b];
+//			sample = Add_Error(flagepibiom, raw, k_avgepif2, k_varepif2);
+//			samplebiom[i][z][sample_id] += sample * samplearea[bb];
+//			cvsample[0][i][z] += sample * samplearea[bb];
+//			cvsample[1][i][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
+//			cvsample[2][i][z]++;
+//		}
+		if(bm->flagecosysassess){
+//			/* Phytobenthos */
+//			for(i=MAinv_id; i<DLinv_id; i++){
+//				raw = biolbiom[i][b];
+//				sample = Add_Error(flagepibiom, raw, k_avgppben, k_varppben);
+//				samplebiom[i][z][sample_id] += sample * samplearea[bb];
+//				cvsample[0][i][z] += sample * samplearea[bb];
+//				cvsample[1][i][z] += (sample * samplearea[bb]) * (sample * samplearea[bb]);
+//				cvsample[2][i][z]++;
+//			}
+//			/* Detritus */
+//			for(i=DLinv_id; i<DRinv_id; i++){
+//				raw = biolbiom[i][b];
+//				sample = Add_Error(flagdetbiom, raw, k_avgldet, k_varldet);
+//				samplebiom[i][z][sample_id] += sample * samplearea[bb];
+//			}
+//			for(i=DRinv_id; i<DRsedinv_id+1; i++){
+//				raw = biolbiom[i][b];
+//				sample = Add_Error(flagdetbiom, raw, k_avgrdet, k_varrdet);
+//				samplebiom[i][z][sample_id] += sample * samplearea[bb];
+//			}
+//
+//			/* Production */
+//			/* Phytoplankton */
+//			for(i=PLinv_id; i<ZSinv_id; i++){
+//				raw = biolprod[i][b];
+//				sample = Add_Error(flagprod, raw, k_avgpelpp, k_varpelpp);
+//				sampleprod[i][z][sample_id] += sample * samplearea[bb];
+//			}
+//			/* Zooplankton */
+//			for(i=ZSinv_id; i<CEPinv_id; i++){
+//				raw = biolprod[i][b];
+//				sample = Add_Error(flagprod, raw, k_avgzoopp, k_varzoopp);
+//				sampleprod[i][z][sample_id] += sample * samplearea[bb];
+//			}
+//			/* Cephalopods */
+//			raw = biolprod[CEPinv_id][b];
+//			sample = Add_Error(flagprod, raw, k_avgcepp, k_varcepp);
+//			sampleprod[CEPinv_id][z][sample_id] += sample * samplearea[bb];
+//			/* Prawns */
+//			raw = biolprod[PWNinv_id][b];
+//			sample = Add_Error(flagprod, raw, k_avgepi2p, k_varepi2p);
+//			sampleprod[PWNinv_id][z][sample_id] += sample * samplearea[bb];
+//			/* Pelagic bacteria */
+//			raw = biolprod[PBinv_id][b];
+//			sample = Add_Error(flagprod, raw, k_avgpbactp, k_varpbactp);
+//			sampleprod[PBinv_id][z][sample_id] += sample * samplearea[bb];
+//			/* Sediment bacteria */
+//			raw = biolprod[BBinv_id][b];
+//			sample = Add_Error(flagprod, raw, k_avgsbactp, k_varsbactp);
+//			sampleprod[BBinv_id][z][sample_id] += sample * samplearea[bb];
+//			/* Meiobenthos (small infauna) */
+//			raw = biolprod[BOinv_id][b];
+//			sample = Add_Error(flagprod, raw, k_avginfsp, k_varinfsp);
+//			sampleprod[BOinv_id][z][sample_id] += sample * samplearea[bb];
+//			/* Large infauna */
+//			for(i=BDinv_id; i<BFSinv_id; i++){
+//				raw = biolprod[i][b];
+//				sample = Add_Error(flagprod, raw, k_avginflp, k_varinflp);
+//				sampleprod[i][z][sample_id] += sample * samplearea[bb];
+//			}
+//			/* Filter feeders */
+//			for(i=BFSinv_id; i<BGinv_id; i++){
+//				raw = biolprod[i][b];
+//				sample = Add_Error(flagprod, raw, k_avgepi1p, k_varepi1p);
+//				sampleprod[i][z][sample_id] += sample * samplearea[bb];
+//			}
+//			/* Other epibenthos */
+//			for(i=BGinv_id; i<MAinv_id; i++){
+//				raw = biolprod[i][b];
+//				sample = Add_Error(flagprod, raw, k_avgepi2p, k_varepi2p);
+//				sampleprod[i][z][sample_id] += sample * samplearea[bb];
+//			}
+//			/* Phytobenthos */
+//			for(i=MAinv_id; i<bm->K_num_prod; i++){
+//				raw = biolprod[i][b];
+//				sample = Add_Error(flagprod, raw, k_avgbenpp, k_varbenpp);
+//				sampleprod[i][z][sample_id] += sample * samplearea[bb];
+//			}
+//
+//			/* Consumption */
+//			/* Zooplankton */
+//			for(i=ZSeat_id; i<CEPeat_id; i++){
+//				raw = bioleat[i][b];
+//				sample = Add_Error(flageat, raw, k_avgzoopeat, k_varzoopeat);
+//				sampleeat[i][z][sample_id] += sample * samplearea[bb];
+//			}
+//			/* Cephalopod */
+//			raw = bioleat[CEPeat_id][b];
+//			sample = Add_Error(flageat, raw, k_avgcepeat, k_varcepeat);
+//			sampleeat[CEPeat_id][z][sample_id] += sample * samplearea[bb];
+//			/* Prawns */
+//			raw = bioleat[PWNeat_id][b];
+//			sample = Add_Error(flageat, raw, k_avgepi2eat, k_varepi2eat);
+//			sampleeat[PWNeat_id][z][sample_id] += sample * samplearea[bb];
+//			/* Pelagic bacteria */
+//			raw = bioleat[PBeat_id][b];
+//			sample = Add_Error(flageat, raw, k_avgpbacteat, k_varpbacteat);
+//			sampleeat[PBeat_id][z][sample_id] += sample * samplearea[bb];
+//			/* Sediment bacteria */
+//			raw = bioleat[BBeat_id][b];
+//			sample = Add_Error(flageat, raw, k_avgsbacteat, k_varsbacteat);
+//			sampleeat[BBeat_id][z][sample_id] += sample * samplearea[bb];
+//			/* Meiobenthos */
+//			raw = bioleat[BOeat_id][b];
+//			sample = Add_Error(flageat, raw, k_avginfseat, k_varinfseat);
+//			sampleeat[BOeat_id][z][sample_id] += sample * samplearea[bb];
+//			/* Large infauna */
+//			for(i=BDeat_id; i<BFSeat_id; i++){
+//				raw = bioleat[i][b];
+//				sample = Add_Error(flageat, raw, k_avginfleat, k_varinfleat);
+//				sampleeat[i][z][sample_id] += sample * samplearea[bb];
+//			}
+//			/* Filter feeders */
+//			for(i=BFSeat_id; i<BGeat_id; i++){
+// 				raw = bioleat[i][b];
+//				sample = Add_Error(flageat, raw, k_avgepi1eat, k_varepi1eat);
+//				sampleeat[i][z][sample_id] += sample * samplearea[bb];
+//			}
+//			/* Other epifauna */
+//			for(i=BGeat_id; i<bm->K_num_eat; i++){
+//				raw = bioleat[i][b];
+//				sample = Add_Error(flageat, raw, k_avgepi2eat, k_varepi2eat);
+//				sampleeat[i][z][sample_id] += sample * samplearea[bb];
+//			}
 
 			/* Samples of vertebrates for CVt purposes - for the purposes of sampling biomass
 			   treat all vertebrates as having the same CV distribution as for fin-fish

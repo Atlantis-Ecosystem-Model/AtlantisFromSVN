@@ -283,6 +283,8 @@ typedef struct {
 	FPTYPE k_var_Biomass[2];
 	FPTYPE k_avg_pp;
 	FPTYPE k_var_pp;
+	FPTYPE k_avg_eat;
+	FPTYPE k_var_eat;
 	int spErrorStructureFlag;
 }ErrorStructure;
 
