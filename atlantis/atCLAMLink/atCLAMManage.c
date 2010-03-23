@@ -171,6 +171,7 @@ static void Run_CLAM(MSEBoxModel *bm) {
 
 				/* Flag this scenario as 'on' */
 				CLAMScenarioOptions[scenarioID].doRun = TRUE;
+				printf("CLAMScenarioOptions[%d].doRun \n", scenarioID);
 			}
 		}
 	}
@@ -180,6 +181,7 @@ static void Run_CLAM(MSEBoxModel *bm) {
 	 */
 	for (scenarioIndex = 0; scenarioIndex < numScenarioOptions; scenarioIndex++) {
 		if (CLAMScenarioOptions[scenarioIndex].doRun == TRUE) {
+			printf("Trying scenario %s\n", CLAMScenarioOptions[scenarioIndex].scenarioOptionName);
 			for (strategyIndex = 0; strategyIndex < CLAMScenarioOptions[scenarioIndex].maxOptionValue; strategyIndex++) {
 				/* Select this strategy - this is done so its flagged in the CLAM input file */
 				CLAMScenarioOptions[scenarioIndex].optionSelected = strategyIndex;
