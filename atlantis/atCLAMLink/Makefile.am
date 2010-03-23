@@ -2,7 +2,7 @@ include $(top_srcdir)/PreRules.am
 
 lib_LIBRARIES=libatCLAMLink.a
 
-c_sources = atCLAMLink.c atCLAMManage.c atCLAMLinkIO.c atCLAMLinkModule.c atCLAMComm.c
+c_sources = atCLAMManage.c atCLAMLinkIO.c atCLAMComm.c atCLAMLinkSetup.c
 h_sources  = $(top_srcdir)/atCLAMLink/include/atCLAMLink.h  
 
 libatCLAMLink_adir=$(includedir)/atlink
@@ -20,3 +20,5 @@ library_include_HEADERS = $(h_sources)
 # overide the -O2 flag
 CFLAGS=
 
+WARN += -Wno-unused-parameter
+WARN += -Werror

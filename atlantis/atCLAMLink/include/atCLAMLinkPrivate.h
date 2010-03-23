@@ -1,5 +1,8 @@
 
-
+#define numScenarioOptions 13   /* The number of scenarios */
+#define MAXNUMOUTPUTSTATES 10   /* The max number of output states - we are assuming the max is 10 */
+#define numClamIndicators 8     /* The number of output indicators */
+#define maxStrategyOptions 7    /* The max number of stategies in any scenario */
 
 /**
  *	These are in effect the radio buttons in the scenario tab of the CLAM GUI.
@@ -10,11 +13,12 @@ typedef struct{
 	char scenarioOptionName[200];
 	int maxOptionValue;
 	int optionSelected;
+	int doRun;
 
 } CLAMScenarioOptionStructure;
 
-#define numScenarioOptions 13
 extern CLAMScenarioOptionStructure CLAMScenarioOptions[];
+
 
 //CLAMScenarioOptionStructure CLAMScenarioOptions[] = {
 //	{"Sea Level Rise", 4, 1},
@@ -32,22 +36,44 @@ extern CLAMScenarioOptionStructure CLAMScenarioOptions[];
 //	{"Flood Mitigation Works", 7, 1}
 //};
 
+typedef enum{
+    STANDARD_DEV,
+    PERCENT,
+} CLAMOutputType;
 /**
- *	These are the output options for CLAM.
+ *	These are the output indicators from the CLAM.
  *	These will change depending on the CLAM implementation. If we are going to use another CLAM model
  *	then we would want these to be read in from an input file.
  */
 typedef struct{
 	char   outputOptionName[200];
 	int    optionSelected;
-	char   OutputStates[500];
+	FPTYPE   OutputStates[MAXNUMOUTPUTSTATES];
+	CLAMOutputType  outputType;    /* Either standard dev or percent */
 	int    numStates;
 } CLAMOutputOptionStructure;
 
-#define MAXNUMOUTPUTSTATES 10
-#define numOutputOptions 38
+
 extern CLAMOutputOptionStructure CLAMOutputOptions[];
 
+/*
+ *  The information about each indicator we are watching within Atlantis.
+ *  There should be a corresponding value in the CLAMOutputOptions array for each of these indicators
+ */
+typedef struct{
+    int tracerID;
+    double minValue;
+    double maxValue;
+    double idealValue;
+    int indicatorLocation;     /* This is a bitwise indicator. 1 is wc, 2 is SED and 4 is Epi */
+    int CLAMOutputIndex;    /* This links the indicator to the values in the CLAMOutputOptions array */
+    char CLAMOutputName[500];
+    int numScenarioLinks;
+    int scenarioLinks[numScenarioOptions];
+    int runScenarios;
+    double targetChange;
+
+} atCLAMIndicator;
 
 //
 //CLAMOutputOptionStructure CLAMOutputOptions[numOutputOptions] = {
@@ -91,13 +117,49 @@ extern CLAMOutputOptionStructure CLAMOutputOptions[];
 //	{"Aboriginal Values",1}
 //};
 
-typedef struct{
-    int indicatorID;
-    int scenarioID;
-    int scenarioOptionSelected;
-} indicatorClamSceanioOptions;
+extern char outputFolderPath[200];
+extern char outputFileName[200];
+extern char inputFileName[200];
+extern char iniFileName[200];
+extern char startedFileName[200];
+extern char errorFileName[200];
+extern char finishedFileName[200];
+extern char commandLinesStr[1000];
+extern char pathToICMSBuilder[200];
+extern char ICMSProject[200];
+extern char ICMSDLL[200];
 
+extern double processWaitTime; /* the number of ms we will wait for the CLAM process to finish before we terminate it */
+extern double startedWaitTime; /* the number of ms we will wait for the CLAM process to create the started file */
+
+extern double *indicatorWeightings;  /* Weight for each of the indicators against each management objective */
+extern double **impact; /* The impact value assigned to each outcome of the CLAM strategy */
+
+extern int numIndicators;
+extern atCLAMIndicator *indicators;
+extern int indicatorCalculationFlag; /* If 1 then we are using an integration through the water column, else we are using a single layer value*/
+extern int numIndicatorScenarioLinks;
+extern double  ****outcomeValueArray;    /* Store the outcomes for each scenario */
+extern double *scenarioOutcome;
+extern int maxNumOutputStates;
+
+/* Calculate results on the returned probabilities from the CLAM */
+extern double ***expectedValue;
+extern double ***variance;
+extern double ***distance;
+
+/* The euclidian distance values */
+extern double **euclidDistance;
+
+/* The 'best' outcome */
+extern int bestScenarioIndex;
+extern int bestStrategyIndex;
 
 /* Function definitions */
-void allocateCLAMLinkModule(MSEBoxModel *bm);
-int getCLAMIndicatorID(MSEBoxModel *bm, char *name);
+void Allocate_CLAM_Arrays(MSEBoxModel *bm);
+void Free_CLAM_Arrays(MSEBoxModel *bm);
+int Get_CLAM_IndicatorID(MSEBoxModel *bm, char *name);
+void Start_CLAM(MSEBoxModel *bm, char *inputFileName);
+int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName);
+void Create_CLAM_Ini_File(MSEBoxModel *bm);
+void Parse_CLAM_OutputFile(MSEBoxModel *bm, int scenarioIndex, int strategyIndex);
