@@ -163,7 +163,7 @@ static void Create_CLAM_Input_File(MSEBoxModel *bm, char *inputFileName) {
     }
     fclose(fp);
 
-    printf("atCLAMLink: CLAM input file sucessfully created.\n");
+    printf("atCLAMLink: CLAM input file successfully created.\n");
 }
 
 /**
@@ -218,9 +218,9 @@ void Parse_CLAM_OutputFile(MSEBoxModel *bm, int scenarioIndex, int strategyIndex
     while (fgets(buf, buflen, infile) != NULL) {
         ch = buf[0];
 
-        printf("buf = %s\n", buf);
+       // printf("buf = %s\n", buf);
         varStr = strtok(buf, seps);
-        printf("Output Parameter = %s\n", varStr);
+       //printf("Output Parameter = %s\n", varStr);
 
         /* Find the index of this output parameter  */
         indicatorIndex = Get_CLAM_IndicatorID(bm, varStr);
@@ -229,16 +229,16 @@ void Parse_CLAM_OutputFile(MSEBoxModel *bm, int scenarioIndex, int strategyIndex
 
         /* Ignore indicators we are not interested in */
         if (indicatorIndex != -1) {
-            printf("indicatorIndex = %d\n", indicatorIndex);
+           // printf("indicatorIndex = %d\n", indicatorIndex);
 
             i = 0;
             while ((valueStr = strtok(NULL, seps)) != NULL) {
                 outcomeValueArray[indicatorIndex][scenarioIndex][strategyIndex][i] = atof(valueStr);
-                printf("%e, ", outcomeValueArray[indicatorIndex][scenarioIndex][strategyIndex][i]);
+               // printf("%e, ", outcomeValueArray[indicatorIndex][scenarioIndex][strategyIndex][i]);
                 i++;
             }
 
-            printf("\n\n");
+           // printf("\n\n");
         }
     }
     fclose(infile);
