@@ -1,6 +1,8 @@
 
 CLAMScenarioOptionStructure CLAMScenarioOptions[numScenarioOptions] = {
-    {"Sea Level Rise", 4, 1, FALSE},
+    {"Sea Level Rise", 4, 1, FALSE,
+    {}
+    },
     {"Climate Change", 5, 1, FALSE},
     {"New Urban Development", 5, 1, FALSE},
     {"Agricultural Land Management", 7, 1, FALSE},
