@@ -72,6 +72,9 @@ typedef struct{
     int scenarioLinks[numScenarioOptions];
     int runScenarios;
     double targetChange;
+    double currentValue;
+    double indicatorWeighting;
+    int indicatorWeightingType;
 
 } atCLAMIndicator;
 

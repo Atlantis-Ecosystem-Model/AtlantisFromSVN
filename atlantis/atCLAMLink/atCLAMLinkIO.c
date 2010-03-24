@@ -13,6 +13,9 @@
  *
  *    11-03-2010 Bec Gorton
  *    Added the idealValue for each indicator.
+ *
+ *    24-03-2010 Bec Gorton
+ *    Added code to read in indicator weighting.
  */
 
 /*
@@ -180,6 +183,9 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 			readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, no_checking, "MaxValue", &indicators[indicatorID].maxValue);
 			readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, no_checking, "IdealValue", &indicators[indicatorID].idealValue);
 			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, integer_check, "IndicatorLocation", &indicators[indicatorID].indicatorLocation);
+			readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, no_checking, "IndicatorWeighting", &indicators[indicatorID].indicatorWeighting);
+			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, integer_check, "IndicatorWeightingType", &indicators[indicatorID].indicatorWeightingType);
+
 
 			/* Link this CLAMoutputName to the values in the CLAMOutputOptions values */
 			indicators[indicatorID].CLAMOutputIndex = Get_CLAM_OutputID(indicators[indicatorID].CLAMOutputName);
