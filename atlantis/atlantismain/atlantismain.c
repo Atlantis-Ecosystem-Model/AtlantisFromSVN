@@ -104,8 +104,8 @@
 #include <atbiology.h>
 #include <atComms.h>
 
-#ifdef _WIN32
-#include "atCLAMLink.h"
+#ifdef _LINKCLAM
+#include "atCLAMLinkLib.h"
 
 #endif
 
@@ -157,8 +157,8 @@ int main(int argc, char *argv[]) {
 
 
 	/* Again this is code used to link to the CLAM model - it should also always be commented out */
-	/*startCLAM(&bm, "clam.prm");
-	quit("");*/
+	//startCLAM(&bm, "clam.prm");
+	//quit("");
 
     /* Set up the model */
     setupMSEBoxModel(argc,argv,&bm);
@@ -409,10 +409,11 @@ int main(int argc, char *argv[]) {
 		if( do_physics )
 			physics(&bm,newwctr,newsedtr, logfp);
 
-
-		/*if(do_CLAMLinkage){
-		    checkCLAMIndicators(&bm);
-		}*/
+#ifdef _LINKCLAM
+		//if(do_CLAMLinkage){
+		//    CLAM_Check_Indicators(&bm);
+		//}
+#endif
 		/*
 		check_vals(&bm,newwctr,bm.wcnz,"water, after physics\n");
 		check_vals(&bm,newsedtr,bm.sednz,"sediment, after physics\n");
