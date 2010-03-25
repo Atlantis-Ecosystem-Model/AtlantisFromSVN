@@ -95,6 +95,9 @@
 #include <atlantisutil.h>
 #include "atecologyModule.h"
 #include "atbiolUtil.h"
+#ifdef _LINKCLAM
+#include "atCLAMLinkLib.h"
+#endif
 
 int verbose = 0;
 int fishtest = 0;
@@ -838,9 +841,12 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	}
 
 	/* Read in the CLAMLinkage input file */
-	/*if(do_CLAMLinkage){
-	    initCLAMLink(bm);
-	}*/
+#ifdef _LINKCLAM
+	if(do_CLAMLinkage){
+	    CLAM_Init(bm);
+	}
+	printf("going CLAM init\n");
+#endif
 
 	/* Before start model run make sure any updates to vertebrate numbers due to run.prm rescaling
 	   are reflected in NTracers before printout first value

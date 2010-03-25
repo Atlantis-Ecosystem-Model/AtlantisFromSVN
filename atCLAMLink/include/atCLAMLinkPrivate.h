@@ -4,18 +4,6 @@
 #define numClamIndicators 8     /* The number of output indicators */
 #define maxStrategyOptions 7    /* The max number of stategies in any scenario */
 
-/**
- *	These are in effect the radio buttons in the scenario tab of the CLAM GUI.
- *	These will change depending on the CLAM implementation. If we are going to use another CLAM model
- *	then we would want these to be read in from an input file.
- */
-typedef struct{
-	char strategyOptionName[200];
-	/* same way of implementing the strategy - either some sort of enum linking it to an action in Atlantis
-	 * or a function pointer.
-	 */
-
-} CLAMStategyOptionStructure;
 
 /**
  *	These are in effect the radio buttons in the scenario tab of the CLAM GUI.
@@ -27,7 +15,7 @@ typedef struct{
 	int maxOptionValue;
 	int optionSelected;
 	int doRun;
-	CLAMStategyOptionStructure strategies[maxStrategyOptions];
+	char strategies[maxStrategyOptions][200];
 
 } CLAMScenarioOptionStructure;
 

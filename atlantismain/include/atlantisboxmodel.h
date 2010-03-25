@@ -185,7 +185,6 @@ typedef enum
 #include <atManageModule.h>
 #include <atecologyModule.h>
 #include <atEconomicModule.h>
-#include <atCLAMModule.h>
 
 /* Useful macros */
 #if !defined(min)
@@ -4384,9 +4383,6 @@ typedef struct
 	//double *ConvertPRM;			   /**< parameters for linking to models like EwE - loaded from server app */
 	EwELinkStruct *eweLinkModule;
 
-//#ifdef _WIN32
-	atCLAMAtlantisLinkStructure *atCLAMLinkModule;
-//#endif
 	/*@}*/
 
 } MSEBoxModel;

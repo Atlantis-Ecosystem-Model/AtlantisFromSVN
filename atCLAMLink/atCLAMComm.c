@@ -26,7 +26,7 @@
 #include <regExUtil.h>
 #include <atlantisutil.h>
 #include <atlink.h>
-//#include <windows.h>
+#include <windows.h>
 #include "atCLAMLinkPrivate.h"
 
 static void Create_CLAM_Input_File(MSEBoxModel *bm, char *inputFileName);
@@ -64,7 +64,7 @@ void Start_CLAM(MSEBoxModel *bm, char *inputFileName) {
 
     /* Start the child process. */
     if( !CreateProcess( NULL, // No module name (use command line)
-                    linkData.commandLinesStr, // Command line
+                    commandLinesStr, // Command line
                     NULL, // Process handle not inheritable
                     NULL, // Thread handle not inheritable
                     FALSE, // Set handle inheritance to FALSE
@@ -82,10 +82,10 @@ void Start_CLAM(MSEBoxModel *bm, char *inputFileName) {
     /* Want to wait a small amount of time - check that the 'started' file has been created - if not then quit */
 
     /* Wait for a little period of time to see if the 'started' file has been created */
-    WaitForSingleObject( pi.hProcess, linkData.startedWaitTime);
+    WaitForSingleObject( pi.hProcess, startedWaitTime);
 
     /* Check to see that the file has been created */
-    if( (fp = fopen(linkData.startedFileName, "r")) == NULL) {
+    if( (fp = fopen(startedFileName, "r")) == NULL) {
         /* Terminate the process */
         TerminateProcess(pi.hProcess, 0);
         quit("CLAM Model did not start\n");
@@ -95,25 +95,25 @@ void Start_CLAM(MSEBoxModel *bm, char *inputFileName) {
     printf("atCLAMLink: CLAM process successfully started.\n");
 
     /* Wait until child process exits. */
-    WaitForSingleObject( pi.hProcess, linkData.processWaitTime );
+    WaitForSingleObject( pi.hProcess, processWaitTime );
 
     printf("atCLAMLink: CLAM process finished - checking to see if that was sucessful.\n");
 
     /* Now see if there is a file called error.txt*/
-    if( (fp = fopen(linkData.errorFileName, "r")) != NULL) {
+    if( (fp = fopen(errorFileName, "r")) != NULL) {
         /* Terminate the process */
         TerminateProcess(pi.hProcess, 0);
         fclose(fp);
-        quit("There was an error with the CLAM model. Please check the error file %s for more information.\n", linkData.errorFileName);
+        quit("There was an error with the CLAM model. Please check the error file %s for more information.\n", errorFileName);
     }
 
     printf("atCLAMLink: No CLAM error file found. Thats a good thing!\n");
 
     /* Now see if there is a file called finished.txt*/
-    if( (fp = fopen(linkData.finishedFileName, "r")) == NULL) {
+    if( (fp = fopen(finishedFileName, "r")) == NULL) {
         /* Terminate the process */
         TerminateProcess(pi.hProcess, 0);
-        quit("CLAM Model did not finish successfully. Please check the error file %s.\n", linkData.errorFileName);
+        quit("CLAM Model did not finish successfully. Please check the error file %s.\n", errorFileName);
     }
     fclose(fp);
 
@@ -149,7 +149,7 @@ static void Create_CLAM_Input_File(MSEBoxModel *bm, char *inputFileName) {
             quit(
                     "Create_CLAM_Input_File The CLAM Scenario option for %s is greater than the allowed value. You selected %d but the max index is %d\n",
                     CLAMScenarioOptions[i].scenarioOptionName, CLAMScenarioOptions[i].optionSelected, CLAMScenarioOptions[i].maxOptionValue);
-        fprintf(fp, "%s,%d\n", CLAMScenarioOptions[i].scenarioOptionName, CLAMScenarioOptions[i].optionSelected);
+        fprintf(fp, "%s,%d\n", CLAMScenarioOptions[i].scenarioOptionName, CLAMScenarioOptions[i].optionSelected + 1);
     }
 
     /* Tell the CLAM which indicators we are interest in */
@@ -163,7 +163,9 @@ static void Create_CLAM_Input_File(MSEBoxModel *bm, char *inputFileName) {
     }
     fclose(fp);
 
-    printf("atCLAMLink: CLAM input file successfully created.\n");
+    printf("atCLAMLink: CLAM input file sucessfully created.\n");
+
+
 }
 
 /**
@@ -218,28 +220,39 @@ void Parse_CLAM_OutputFile(MSEBoxModel *bm, int scenarioIndex, int strategyIndex
     while (fgets(buf, buflen, infile) != NULL) {
         ch = buf[0];
 
-       // printf("buf = %s\n", buf);
+        printf("buf = %s\n", buf);
         varStr = strtok(buf, seps);
-       //printf("Output Parameter = %s\n", varStr);
+		/* Ignore teh first token */
+		valueStr = strtok(NULL, seps);
+
+		/* Strip off the text after the '.' */
+		*(strstr(valueStr, ".")) = '\0';
+        printf("Output Parameter = %s\n", valueStr);
 
         /* Find the index of this output parameter  */
-        indicatorIndex = Get_CLAM_IndicatorID(bm, varStr);
+        indicatorIndex = Get_CLAM_IndicatorID(bm, valueStr);
 
         // indicatorIndex = 1;
 
+		/* ignore the next token */
+		varStr = strtok(NULL, seps);
+
         /* Ignore indicators we are not interested in */
         if (indicatorIndex != -1) {
-           // printf("indicatorIndex = %d\n", indicatorIndex);
+            printf("indicatorIndex = %d\n", indicatorIndex);
 
             i = 0;
             while ((valueStr = strtok(NULL, seps)) != NULL) {
                 outcomeValueArray[indicatorIndex][scenarioIndex][strategyIndex][i] = atof(valueStr);
-               // printf("%e, ", outcomeValueArray[indicatorIndex][scenarioIndex][strategyIndex][i]);
+                printf("%e, ", outcomeValueArray[indicatorIndex][scenarioIndex][strategyIndex][i]);
                 i++;
             }
 
-           // printf("\n\n");
-        }
+            printf("\n\n");
+		}else{
+			quit("Could not find indicators %s\n", valueStr);
+		}
     }
     fclose(infile);
 }
+
