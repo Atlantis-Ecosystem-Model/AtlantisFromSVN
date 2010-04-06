@@ -15,7 +15,7 @@ typedef struct{
 	int maxOptionValue;
 	int optionSelected;
 	int doRun;
-	char strategies[maxStrategyOptions][200];
+	char strategies[maxStrategyOptions][2000];
 
 } CLAMScenarioOptionStructure;
 
