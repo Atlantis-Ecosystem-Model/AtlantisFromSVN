@@ -1,4 +1,3 @@
-cruise control test break 2
 
 CLAMScenarioOptionStructure CLAMScenarioOptions[numScenarioOptions] = {
     {"Sea Level Rise", 4, 1, FALSE,
