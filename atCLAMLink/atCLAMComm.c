@@ -26,7 +26,9 @@
 #include <regExUtil.h>
 #include <atlantisutil.h>
 #include <atlink.h>
+#ifdef _WIN32
 #include <windows.h>
+#endif
 #include "atCLAMLinkPrivate.h"
 
 static void Create_CLAM_Input_File(MSEBoxModel *bm, char *inputFileName);

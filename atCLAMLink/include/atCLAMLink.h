@@ -24,9 +24,10 @@ CLAMScenarioOptionStructure CLAMScenarioOptions[numScenarioOptions] = {
 	"Construction of West Yamba DCP Area without sediment and ASS controls for site runoff.", 
 	"Construction of West Yamba DCP Area using best practice ASS and sediment controls for site runoff.", 
 	"Development for 2000 persons at West Yamba (Carrs Drive) using conventional stormwater management methods.", 
-	"Development for 2000 persons at West Yamba (Carrs Drive) using best practise WSUD and ESD principles."}
+	"Development for 2000 persons at West Yamba (Carrs Drive) using best practise WSUD and ESD principles.",
 	"",
 	""}
+	},
     {"Agricultural Land Management", 7, 1, FALSE, 
 	{"No change ", 
 	"Stock exclusion from land adjacent to water ways and sensitive areas", 
@@ -108,7 +109,7 @@ CLAMScenarioOptionStructure CLAMScenarioOptions[numScenarioOptions] = {
 	{"Flood Mitigation Works", 7, 1, FALSE, 
 	{"No change",
 	"Directly armouring the south west levee bank of Taloumbi Ring Drain with rocks.",
-	"Armouring the south west levee bank of Taloumbi Ring Drain with angled rock “groynes” at ~ 5 m distance.",
+	"Armouring the south west levee bank of Taloumbi Ring Drain with angled rock ï¿½groynesï¿½ at ~ 5 m distance.",
 	"Replacement of all non-tidal floodgates with tidally opening floodgates.",
 	"Relocating the south west section of Taloumbi Ring Drain inland (ie in line with the current south-eastern portion). ",
 	"Removing the levee between the Taloumbi Ring Drain and Palmers Channel.",
