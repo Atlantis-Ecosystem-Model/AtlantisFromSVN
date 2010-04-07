@@ -87,6 +87,7 @@ void InitAttribArray(MSEBoxModel *bm, FILE *ofp) {
 				}
 			}
 		}
+
 		for (k = 0; k < bm->K_num_prod; k++) {
 			sampleprod[k][b][attrib_id] = 0.0;
 		}

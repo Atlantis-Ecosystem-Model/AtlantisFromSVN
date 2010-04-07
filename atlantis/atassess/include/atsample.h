@@ -151,8 +151,8 @@ extern FPTYPE **offshorediet;
 extern FPTYPE **offtruediet;
 extern FPTYPE **totareadiet;
 extern FPTYPE **tottruediet;
-extern FPTYPE **TL;
-extern FPTYPE **trueTL;
+extern FPTYPE ***TL;
+extern FPTYPE ***trueTL;
 
 /* Data processing arrays */
 extern FPTYPE **altavailfood;
@@ -329,7 +329,7 @@ void    YearOfStomach(MSEBoxModel *bm, FILE *ofp);
 
 /* Ecological indicator routines */
 void    CalcABC(MSEBoxModel *bm, int z, int id);
-void    CalcAvgtl(MSEBoxModel *bm, FPTYPE **tl, int id, FILE *ofp);
+void    CalcAvgtl(MSEBoxModel *bm, FPTYPE ***tl, int id, FILE *ofp);
 void    CalcCV(MSEBoxModel *bm, int z);
 void    CalcDiscards(MSEBoxModel *bm, int z, int id);
 void    CalcDiv(MSEBoxModel *bm, FILE *ofp);
@@ -346,7 +346,7 @@ void    CalcSizeMatureAndCondn(MSEBoxModel *bm, int z, int id, FILE *ofp);
 void	CalcSizeSpectra(MSEBoxModel *bm, int z, int id);
 void    CalcSOI(MSEBoxModel *bm, int z, int id, FILE *ofp);
 void	CalcTotalPP(MSEBoxModel *bm, int z);
-void    CalcTrophicSpectra(MSEBoxModel *bm, FPTYPE **tl, int id);
+void    CalcTrophicSpectra(MSEBoxModel *bm, FPTYPE ***tl, int id);
 void    DietIndices(MSEBoxModel *bm);
 void    Indices(MSEBoxModel *bm, FILE *ofp);
 void    InitGlobalsAndArrays(MSEBoxModel *bm);

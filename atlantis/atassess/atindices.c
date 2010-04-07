@@ -919,6 +919,7 @@ void CalcHabComplx(MSEBoxModel *bm, int z, int id) {
 
 	step1 = 0.0;
 	step2 = 0.0;
+
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isInfauna == TRUE) {
 			step1 += samplebiom[sp][z][id];
@@ -930,6 +931,7 @@ void CalcHabComplx(MSEBoxModel *bm, int z, int id) {
 	//		step1 += samplebiom[j][z][id];
 	//	for (j = BFSinv_id; j < DLinv_id; j++)
 	//		step2 += samplebiom[j][z][id];
+
 	habindx[0][z] = step1 / (step2 + TINY);
 	habindx[1][z] = step2;
 
@@ -956,12 +958,11 @@ void CalcHabComplx(MSEBoxModel *bm, int z, int id) {
 void CalcReprodSuccess(MSEBoxModel *bm, int z, int id, FILE *ofp)
 
 {
-	int j = 0, k = 0, chrt = 0, sp = 0, matage = 0, jj = 0, charindx = 0;
+	int k = 0, chrt = 0, sp = 0, matage = 0, jj = 0, charindx = 0;
 	FPTYPE step1 = 0, step2 = 0, step3 = 0, newnums = 0, scalarsum = 0;
 
 	charindx = 0;
-	for (j = 0; j < bm->K_num_charis; j++) {
-		sp = j + SB_id;
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if ((FunctGroupArray[sp].speciesParams[isbird_id] > 0) || (FunctGroupArray[sp].speciesParams[ismammal_id] > 0)) {
 			if (!firstdata) {
 				step1 = oldbaby[charindx][z][id];
@@ -1012,9 +1013,9 @@ void CalcReprodSuccess(MSEBoxModel *bm, int z, int id, FILE *ofp)
 
 			fledge[charindx][z] = step2 / (step1 + TINY);
 			fledge[charindx + bm->K_num_charis][z] = step3 / (step1 + TINY);
-			globalfledge[0][j] += step1;
-			globalfledge[1][j] += step2;
-			globalfledge[2][j] += step3;
+			globalfledge[0][sp] += step1;
+			globalfledge[1][sp] += step2;
+			globalfledge[2][sp] += step3;
 
 			charindx++;
 		}
@@ -1023,11 +1024,10 @@ void CalcReprodSuccess(MSEBoxModel *bm, int z, int id, FILE *ofp)
 	/* For bay as a whole */
 	if (z == (bm->nfzones - 1)) {
 		charindx = 0;
-		for (j = 0; j < bm->K_num_charis; j++) {
-			sp = j + SB_id;
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if ((FunctGroupArray[sp].speciesParams[isbird_id] > 0) || (FunctGroupArray[sp].speciesParams[ismammal_id] > 0)) {
-				fledge[charindx][z + 1] = globalfledge[1][j] / (globalfledge[0][j] + TINY);
-				fledge[charindx + bm->K_num_charis][z + 1] = globalfledge[2][j] / (globalfledge[0][j] + TINY);
+				fledge[charindx][z + 1] = globalfledge[1][sp] / (globalfledge[0][sp] + TINY);
+				fledge[charindx + bm->K_num_charis][z + 1] = globalfledge[2][sp] / (globalfledge[0][sp] + TINY);
 				charindx++;
 			}
 		}
@@ -1177,9 +1177,7 @@ void CalcPDratio(MSEBoxModel *bm, int z, int id) {
 /* This calculates NPP/B
  Net primary production / totbiomass (omitting detritus)
  */
-void CalcNppb(MSEBoxModel *bm, int z, int id)
-
-{
+void CalcNppb(MSEBoxModel *bm, int z, int id) {
 	int sp;
 	int j = 0;
 	FPTYPE step1 = 0, step2 = 0, stepinv = 0, stepvert = 0;
@@ -1241,9 +1239,7 @@ void CalcNppb(MSEBoxModel *bm, int z, int id)
 /* This calculates Total coefficient of variation
  Omitting detritus (i.e. live groups only)
  */
-void CalcCV(MSEBoxModel *bm, int z)
-
-{
+void CalcCV(MSEBoxModel *bm, int z) {
 	int j = 0;
 	FPTYPE mean = 0, step1 = 0, step2 = 0, sigma = 0, cv = 0;
 
@@ -1273,9 +1269,7 @@ void CalcCV(MSEBoxModel *bm, int z)
  avgtl[6][z] = mean trophic level of vertebrates
  avgtl[8][z] = mean trophic level of vertebrates using a constant trophic level for each group
  */
-void CalcAvgtl(MSEBoxModel *bm, FPTYPE **tl, int id, FILE *ofp)
-
-{
+void CalcAvgtl(MSEBoxModel *bm, FPTYPE ***tl, int id, FILE *ofp) {
 	int z = 0, j = 0, bb = 0, b = 0, a = 0, sp = 0, indx = 0;
 	FPTYPE catches = 0, sample = 0, d = 0, biom = 0, totcatch = 0, totbiom = 0, catchesST = 0, biomST = 0, totcatchA = 0, totcatchAST = 0, biomA = 0, biomAST =
 			0;
@@ -1428,8 +1422,7 @@ void CalcAvgtl(MSEBoxModel *bm, FPTYPE **tl, int id, FILE *ofp)
 /* This calculates trophic spectra (bins catches based on trophic level rounded to halves e.g
  2, 2.5, 3, 3.5 etc)
  */
-void CalcTrophicSpectra(MSEBoxModel *bm, FPTYPE **tl, int id)
-
+void CalcTrophicSpectra(MSEBoxModel *bm, FPTYPE ***tl, int id)
 {
 	int z = 0, j = 0, bb = 0, b = 0, a = 0, sp = 0, indx = 0, tlindx = 0;
 	FPTYPE sample = 0, d = 0;
@@ -1541,7 +1534,6 @@ void CalcTrophicSpectra(MSEBoxModel *bm, FPTYPE **tl, int id)
  fish and sharks as diet changes with age
  */
 void CalcDiv(MSEBoxModel *bm, FILE *ofp)
-
 {
 	int z = 0, bb = 0, b = 0, chrt = 0, rank = 0, nagemat_sp = 0;
 	FPTYPE sample = 0;
@@ -1648,10 +1640,9 @@ void CalcDiv(MSEBoxModel *bm, FILE *ofp)
 
 	return;
 }
-
-void CalcOI(MSEBoxModel *bm, FPTYPE **tl, FPTYPE **indiet, FPTYPE **offdiet, FPTYPE **totdiet)
 /* This calculates Ominivory Index for each group
  */
+void CalcOI(MSEBoxModel *bm, FPTYPE **tl, FPTYPE **indiet, FPTYPE **offdiet, FPTYPE **totdiet)
 {
 	int j = 0, k = 0;
 	FPTYPE step1 = 0, step2 = 0;
@@ -1683,13 +1674,12 @@ void CalcOI(MSEBoxModel *bm, FPTYPE **tl, FPTYPE **indiet, FPTYPE **offdiet, FPT
 
 	return;
 }
-
-void CalcSOI(MSEBoxModel *bm, int z, int id, FILE *ofp)
 /* This calculates System Ominivory Index
  Using SOI = sum_over_j(Qj * sum_over_i(Eij * (TLi - (TLj - 1))^2))
  where Eij = proportion of diet of pred j made up of prey i
  Qj = total consumption by pred j
  */
+void CalcSOI(MSEBoxModel *bm, int z, int id, FILE *ofp)
 {
 	int j = 0, zz = 0;
 	FPTYPE tot = 0, step3 = 0, step4 = 0, step5 = 0, sigma = 0, d = 0, oij = 0, sysom = 0, sysdenom = 0, min = 0;

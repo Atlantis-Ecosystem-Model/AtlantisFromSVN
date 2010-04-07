@@ -52,7 +52,7 @@
 
  07-04-2010 Bec Gorton
  Resized the invstockinfo array from bm->K_num_invfished to K_num_tot_sp
-
+ Resized the globalfledge array from K_num_charis to K_num_tot_sp
  *************************************************************************/
 
 #include <stdarg.h>
@@ -240,7 +240,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	individVERTinfo = (FPTYPE *****) d_alloc5d(2, bm->nfzones, bm->K_num_vert_sp, bm->K_num_size, bm->K_num_cohorts);
 	invstockinfo = (FPTYPE ****) alloc4d(2, bm->nfzones, bm->K_num_tot_sp, 3);
 	pop_fraction = (FPTYPE ***) alloc3d(bm->nfzones, bm->K_num_vert_sp, 2);
-	samplebiom = (FPTYPE ****) alloc4d(2, bm->nfzones, bm->K_num_tot_sp);
+	samplebiom = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_tot_sp);
 	sampledetbiom = (FPTYPE ****) alloc4d(2, bm->nfzones, 2, bm->K_num_detritus);
 	sampleeat = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_eat);
 	samplephys = (FPTYPE ***) alloc3d(2, bm->nfzones, 6); // Don't need to sample depth and area.
@@ -262,8 +262,8 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	offtruediet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
 	totareadiet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
 	tottruediet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
-	TL = (FPTYPE **) alloc2d(bm->K_num_tot_assess, 6);
-	trueTL = (FPTYPE **) alloc2d(bm->K_num_tot_assess, 6);
+	TL = (FPTYPE **) alloc3d(2, bm->K_num_tot_sp, 6);
+	trueTL = (FPTYPE **) alloc3d(2, bm->K_num_tot_sp, 6);
 
 	/*
 	 * Replace K_num_tot_assess with
@@ -319,7 +319,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	divsp = (int **) i_alloc2d(bm->nfzones, bm->K_num_invert + bm->K_num_vert_sp);
 	food = (FPTYPE *) alloc1d(bm->K_num_eweinvert + bm->K_num_detritus);
 	fooditems = (FPTYPE *) alloc1d(bm->K_num_tot_assess);
-	globalfledge = (FPTYPE **) alloc2d(bm->K_num_charis, 3);
+	globalfledge = (FPTYPE **) alloc2d(bm->K_num_tot_sp, 3);
 	globalpd = (FPTYPE **) alloc2d(6, 2);
 	// mineat = (FPTYPE *)alloc1d(bm->nfzones);
 	mineat = AllocInit2DArrayDouble(2, bm->nfzones + 1, MAXDOUBLE);

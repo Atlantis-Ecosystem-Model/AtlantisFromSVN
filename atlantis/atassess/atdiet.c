@@ -55,8 +55,8 @@
 #include <sjwlib.h>
 #include "atsample.h"
 
-void YearOfStomach(MSEBoxModel *bm, FILE *ofp)
 /* This routine calculates the diet matrices */
+void YearOfStomach(MSEBoxModel *bm, FILE *ofp)
 {
 	int bb = 0, b = 0, pred = 0, j = 0;
 	FPTYPE d = 0, sumin = 0, sumoff = 0, sumtot = 0;
@@ -397,14 +397,13 @@ void Multinomial(int n, FPTYPE *p, int **count, int m, int pred)
 
 	return;
 }
-
-void CalculateTrophicLevels(MSEBoxModel *bm, FPTYPE **tl, FPTYPE **indiet, FPTYPE **offdiet, FPTYPE **totdiet, FILE *ofp)
 /* Routine to calculate trophic levels for the various groups
  calculated as TLi = 1+sum_over_j(DCij .* TLj)
  Note TLplant = 1, TLdetrit = 1
 
  Assumes coefftmat[pred][prey] and diet[pred][prey]
  */
+void CalculateTrophicLevels(MSEBoxModel *bm, FPTYPE **tl, FPTYPE **indiet, FPTYPE **offdiet, FPTYPE **totdiet, FILE *ofp)
 {
 	int i = 0, j = 0;
 	FPTYPE ans = 0;

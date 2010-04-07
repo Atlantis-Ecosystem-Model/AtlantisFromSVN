@@ -146,8 +146,8 @@ FPTYPE **offshorediet = 0;
 FPTYPE **offtruediet = 0;
 FPTYPE **totareadiet = 0;
 FPTYPE **tottruediet = 0;
-FPTYPE **TL = 0;
-FPTYPE **trueTL = 0;
+FPTYPE ***TL = 0;
+FPTYPE ***trueTL = 0;
 
 /* Data processing arrays */
 FPTYPE **altavailfood = 0;
