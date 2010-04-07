@@ -62,6 +62,7 @@
 
 void InitAttribArray(MSEBoxModel *bm, FILE *ofp) {
 	int b, k, j, sp;
+	int detIndex;
 
 	/* Only initialise at the start of the year - otherwise skip ahead */
 	if (bm->annual_sample)
@@ -76,11 +77,12 @@ void InitAttribArray(MSEBoxModel *bm, FILE *ofp) {
 			samplephys[k][b][attrib_id] = 0.0;
 		}
 		for (k = 0; k < bm->K_num_tot_sp; k++) {
-			if(FunctGroupArray[k].isVertebrate == FALSE){
-				if(FunctGroupArray[k].isDetritus == TRUE){
-					sampledetbiom[k][WC][b][attrib_id] = 0.0;
-					sampledetbiom[k][SED][b][attrib_id] = 0.0;
-				}else{
+			if (FunctGroupArray[k].isVertebrate == FALSE) {
+				if (FunctGroupArray[k].isDetritus == TRUE) {
+					detIndex = k + bm->K_num_detritus - bm->K_num_tot_sp;
+					sampledetbiom[detIndex][WC][b][attrib_id] = 0.0;
+					sampledetbiom[detIndex][SED][b][attrib_id] = 0.0;
+				} else {
 					samplebiom[k][b][attrib_id] = 0.0;
 				}
 			}
@@ -196,6 +198,7 @@ void InvertebrateAttributes(MSEBoxModel *bm)
 	int sp;
 	int bb = 0, b = 0, i = 0, z = 0;
 	FPTYPE sample = 0, min = 0;
+	int detIndex;
 
 	/* Scientific sampling */
 
@@ -219,22 +222,28 @@ void InvertebrateAttributes(MSEBoxModel *bm)
 			sampleprocess[i][z][attrib_id] += sample * samplearea[bb];
 		}
 		/* Biomass */
-		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-			if(FunctGroupArray[sp].isVertebrate == FALSE){
-				sample = biolbiom[sp][b][WC];
-				samplebiom[sp][WC]][z][attrib_id] += sample * samplearea[bb];
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if (FunctGroupArray[sp].isVertebrate == FALSE) {
 
-				if(FunctGroupArray[sp].isDetritus == TRUE){
+				if (FunctGroupArray[sp].isDetritus == TRUE) {
+					detIndex = sp + bm->K_num_detritus - bm->K_num_tot_sp;
+
+					sample = biolbiom[sp][b][WC];
+					sampledetbiom[detIndex][WC][z][attrib_id] += sample * samplearea[bb];
+
 					sample = biolbiom[sp][b][SED];
-					samplebiom[sp][SED]][z][attrib_id] += sample * samplearea[bb];
+					sampledetbiom[detIndex][SED][z][attrib_id] += sample * samplearea[bb];
 
+				} else {
+					sample = biolbiom[sp][b][WC];
+					samplebiom[sp][z][attrib_id] += sample * samplearea[bb];
 				}
 			}
 		}
-//		for (i = PLinv_id; i < bm->K_num_invert + bm->K_num_detritus; i++) {
-//			sample = biolbiom[i][b];
-//			samplebiom[i][z][attrib_id] += sample * samplearea[bb];
-//		}
+		//		for (i = PLinv_id; i < bm->K_num_invert + bm->K_num_detritus; i++) {
+		//			sample = biolbiom[i][b];
+		//			samplebiom[i][z][attrib_id] += sample * samplearea[bb];
+		//		}
 
 		/* Production */
 		for (i = PLinv_id; i < bm->K_num_prod; i++) {
@@ -541,7 +550,7 @@ void FisheriesAttributes(MSEBoxModel *bm, FILE *ofp)
 	if (!bm->annual_sample) {
 		for (b = 0; b < bm->nbox; b++) {
 			for (i = 0; i < bm->K_num_tot_sp; i++) {
-				if(FunctGroupArray[i].isImpacted == TRUE){
+				if (FunctGroupArray[i].isImpacted == TRUE) {
 					for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 						for (k = 0; k < 3; k++)
 							fishery[k][nf][i][b][attrib_id] = 0.0;
@@ -555,7 +564,7 @@ void FisheriesAttributes(MSEBoxModel *bm, FILE *ofp)
 		for (b = 0; b < bm->nbox; b++) {
 			if (bm->boxes[b].type != BOUNDARY) {
 				for (k = 0; k < bm->K_num_tot_sp; k++) {
-					if(FunctGroupArray[k].isFished == TRUE){
+					if (FunctGroupArray[k].isFished == TRUE) {
 						for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 							/* Assign values */
 							for (ij = 0; ij < bm->boxes[b].nz; ij++)

@@ -50,6 +50,9 @@
  09-03-2010 Bec Gorton
  Resized all K_num_vert_sp arrays.
 
+ 07-04-2010 Bec Gorton
+ Resized the invstockinfo array from bm->K_num_invfished to K_num_tot_sp
+
  *************************************************************************/
 
 #include <stdarg.h>
@@ -235,7 +238,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Sampled data (mostly fisheries independent) */
 	individVERTinfo = (FPTYPE *****) d_alloc5d(2, bm->nfzones, bm->K_num_vert_sp, bm->K_num_size, bm->K_num_cohorts);
-	invstockinfo = (FPTYPE ****) alloc4d(2, bm->nfzones, bm->K_num_invfished, 3);
+	invstockinfo = (FPTYPE ****) alloc4d(2, bm->nfzones, bm->K_num_tot_sp, 3);
 	pop_fraction = (FPTYPE ***) alloc3d(bm->nfzones, bm->K_num_vert_sp, 2);
 	samplebiom = (FPTYPE ****) alloc4d(2, bm->nfzones, bm->K_num_tot_sp);
 	sampledetbiom = (FPTYPE ****) alloc4d(2, bm->nfzones, 2, bm->K_num_detritus);
@@ -311,7 +314,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	/* Network indice calculation arrays */
 	coefftmat = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
 	contribvert = (FPTYPE *) alloc1d(bm->K_num_vert_sp * 2);
-	cvsample = (FPTYPE ***) alloc3d(bm->nfzones, bm->K_num_tot_assess + 1, 3);
+	cvsample = (FPTYPE ***) alloc3d(bm->nfzones, bm->K_num_tot_sp, 3);
 	divfn = (int **) i_alloc2d(bm->nfzones, bm->K_num_vert_sp);
 	divsp = (int **) i_alloc2d(bm->nfzones, bm->K_num_invert + bm->K_num_vert_sp);
 	food = (FPTYPE *) alloc1d(bm->K_num_eweinvert + bm->K_num_detritus);

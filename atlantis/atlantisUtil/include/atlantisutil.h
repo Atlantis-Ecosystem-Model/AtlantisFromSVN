@@ -77,6 +77,7 @@
  *	Add a couple of new flags to the FunctGroup structure:
  *		isInfauna - true if invert_type is SM_INF or LG_INF
  *		isEpifauna - true if invert_type is one of the filter feeder groups, phytoben, seagrass or MB.
+ *		isPrimaryProducer - true if the group is a primary producer.
  */
 //#include <regex.h>
 //#include <hash.h>
@@ -421,6 +422,7 @@ typedef struct {
 	int isBacteria;
 	int isInfauna;
 	int isEpiFauna;
+	int isPrimaryProducer;
 
 	//int isConsumer;
 	int isOncePerDt;					/**< True if this functional group is only executed once per time step */

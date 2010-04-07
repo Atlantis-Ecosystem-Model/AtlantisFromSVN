@@ -430,6 +430,16 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 			}else{
 				FunctGroupArray[guild].isEpiFauna == FALSE;
 			}
+
+			/* Set the primary producer flag */
+			if(FunctGroupArray[guild].invert_type == SM_PHY || FunctGroupArray[guild].invert_type == LG_PHY ||
+					FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS ||
+					FunctGroupArray[guild].invert_type == DINOFLAG){
+				FunctGroupArray[guild].isPrimaryProducer = TRUE;
+			}else{
+				FunctGroupArray[guild].isPrimaryProducer = FALSE;
+			}
+
 		}else{
 			FunctGroupArray[guild].isInfauna == FALSE;
 			FunctGroupArray[guild].isEpiFauna == FALSE;
