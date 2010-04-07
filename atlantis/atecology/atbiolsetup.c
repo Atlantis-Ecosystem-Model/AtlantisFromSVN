@@ -250,6 +250,8 @@
  Added the bm->K_num_max_cohort value. This is used to store the max possible number of cohorts
  in the model and thus used to allocate arrays.
 
+ 25-03-2010 Bec Gorton
+ Added the isBacteria flag to the FunctGroupArray.
  ************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -2666,6 +2668,7 @@ static void Set_Ecology_Function_Pointers(MSEBoxModel *bm) {
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		FunctGroupArray[guild].isDetritus = FALSE;
+		FunctGroupArray[guild].isBacteria == FALSE;
 		if (FunctGroupArray[guild].isVertebrate == FALSE) {
 			switch (FunctGroupArray[guild].invert_type) {
 			case -1:
@@ -2746,10 +2749,13 @@ static void Set_Ecology_Function_Pointers(MSEBoxModel *bm) {
 			case PL_BACT:
 				FunctGroupArray[guild].biologicalProcessFunction = PelagicBactProcess;
 				pelagicBactIndex = guild;
+				FunctGroupArray[guild].isBacteria = TRUE;
+
 				break;
 			case SED_BACT:
 				FunctGroupArray[guild].biologicalProcessFunction = SedBactProcess;
 				SedBactIndex = guild;
+				FunctGroupArray[guild].isBacteria = TRUE;
 				break;
 			case SED_EP_FF:
 			case MOB_EP_OTHER:

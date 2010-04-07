@@ -75,8 +75,15 @@ void InitAttribArray(MSEBoxModel *bm, FILE *ofp) {
 		for (k = 3; k < 6; k++) {
 			samplephys[k][b][attrib_id] = 0.0;
 		}
-		for (k = 0; k < bm->K_num_invert + bm->K_num_detritus; k++) {
-			samplebiom[k][b][attrib_id] = 0.0;
+		for (k = 0; k < bm->K_num_tot_sp; k++) {
+			if(FunctGroupArray[k].isVertebrate == FALSE){
+				if(FunctGroupArray[k].isDetritus == TRUE){
+					sampledetbiom[k][WC][b][attrib_id] = 0.0;
+					sampledetbiom[k][SED][b][attrib_id] = 0.0;
+				}else{
+					samplebiom[k][b][attrib_id] = 0.0;
+				}
+			}
 		}
 		for (k = 0; k < bm->K_num_prod; k++) {
 			sampleprod[k][b][attrib_id] = 0.0;
@@ -533,10 +540,12 @@ void FisheriesAttributes(MSEBoxModel *bm, FILE *ofp)
 	/* Reset the totals to zero */
 	if (!bm->annual_sample) {
 		for (b = 0; b < bm->nbox; b++) {
-			for (i = 0; i < bm->K_num_impacted_sp; i++) {
-				for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-					for (k = 0; k < 3; k++)
-						fishery[k][nf][i][b][attrib_id] = 0.0;
+			for (i = 0; i < bm->K_num_tot_sp; i++) {
+				if(FunctGroupArray[i].isImpacted == TRUE){
+					for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+						for (k = 0; k < 3; k++)
+							fishery[k][nf][i][b][attrib_id] = 0.0;
+					}
 				}
 			}
 		}
@@ -545,14 +554,15 @@ void FisheriesAttributes(MSEBoxModel *bm, FILE *ofp)
 		 */
 		for (b = 0; b < bm->nbox; b++) {
 			if (bm->boxes[b].type != BOUNDARY) {
-				for (k = 0; k < bm->K_num_fished_sp; k++) {
-					sp_id = bm->SPid[k];
-					for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-						/* Assign values */
-						for (ij = 0; ij < bm->boxes[b].nz; ij++)
-							fishery[fcatch_id][nf][sp_id][b][attrib_id] += bm->CumCatch[k][nf][b][ij];
-						fishery[feffort_id][nf][sp_id][b][attrib_id] += bm->CumEffort[nf][b];
-						fishery[fdiscards_id][nf][sp_id][b][attrib_id] += bm->CumDiscards[sp_id][nf][b];
+				for (k = 0; k < bm->K_num_tot_sp; k++) {
+					if(FunctGroupArray[k].isFished == TRUE){
+						for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+							/* Assign values */
+							for (ij = 0; ij < bm->boxes[b].nz; ij++)
+								fishery[fcatch_id][nf][k][b][attrib_id] += bm->CumCatch[k][nf][b][ij];
+							fishery[feffort_id][nf][k][b][attrib_id] += bm->CumEffort[nf][b];
+							fishery[fdiscards_id][nf][k][b][attrib_id] += bm->CumDiscards[k][nf][b];
+						}
 					}
 				}
 

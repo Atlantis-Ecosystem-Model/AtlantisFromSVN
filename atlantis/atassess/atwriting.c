@@ -665,11 +665,23 @@ void writeBioms(FILE *fid, MSEBoxModel *bm, int ij, int id)
 		else
 			area_correct = 1.0;
 
-		for(j=0; j<bm->K_num_invert; j++)
-			fprintf(fid,"%.8g ",samplebiom[j][z][id] * mg_2_tonne / area_correct);
+		for(j=0; j<bm->K-num_tot_sp; j++){
+			if(FunctGroupArray[j].isVertebrate == FALSE){
+				if(FunctGroupArray[j].isDetritus == TRUE){
+					fprintf(fid,"%.8g ",samplebiom[j][WC][z][id] * mg_2_tonne / area_correct);
+					fprintf(fid,"%.8g ",samplebiom[j][SED][z][id] * mg_2_tonne / area_correct);
+				}else{
+					fprintf(fid,"%.8g ",samplebiom[j][WC][z][id] * mg_2_tonne / area_correct);
+				}
+				//samplebiom[i][z][sample_id] /= correct_size;
+			}
+		}
 
-		for(j=DLinv_id; j<bm->K_num_invert+bm->K_num_detritus; j++)
-			fprintf(fid,"%.8g ",samplebiom[j][z][id] * mg_2_tonne / area_correct);
+//		for(j=0; j<bm->K_num_invert; j++)
+//			fprintf(fid,"%.8g ",samplebiom[j][z][id] * mg_2_tonne / area_correct);
+//
+//		for(j=DLinv_id; j<bm->K_num_invert+bm->K_num_detritus; j++)
+//			fprintf(fid,"%.8g ",samplebiom[j][z][id] * mg_2_tonne / area_correct);
 
 		/* New line */
 		fprintf(fid,"\n");

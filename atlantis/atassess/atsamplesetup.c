@@ -237,7 +237,8 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	individVERTinfo = (FPTYPE *****) d_alloc5d(2, bm->nfzones, bm->K_num_vert_sp, bm->K_num_size, bm->K_num_cohorts);
 	invstockinfo = (FPTYPE ****) alloc4d(2, bm->nfzones, bm->K_num_invfished, 3);
 	pop_fraction = (FPTYPE ***) alloc3d(bm->nfzones, bm->K_num_vert_sp, 2);
-	samplebiom = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_invert + bm->K_num_detritus);
+	samplebiom = (FPTYPE ****) alloc4d(2, bm->nfzones, bm->K_num_tot_sp);
+	sampledetbiom = (FPTYPE ****) alloc4d(2, bm->nfzones, 2, bm->K_num_detritus);
 	sampleeat = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_eat);
 	samplephys = (FPTYPE ***) alloc3d(2, bm->nfzones, 6); // Don't need to sample depth and area.
 	sampleprocess = (FPTYPE ***) alloc3d(2, bm->nfzones, 3);
@@ -247,7 +248,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	/* Fisheries data */
 	agelengthkey = (FPTYPE *****) d_alloc5d(2, bm->nfzones, bm->K_num_vert_sp, bm->maxage, bm->K_num_size);
 	agebins = (FPTYPE *****) d_alloc5d(2, bm->K_num_size, bm->maxage, bm->nfzones, bm->K_num_vert_sp);
-	fishery = (FPTYPE *****) d_alloc5d(2, bm->nbox, bm->K_num_impacted_sp, bm->K_num_fisheries, 3);
+	fishery = (FPTYPE *****) d_alloc5d(2, bm->nbox, bm->K_num_tot_sp, bm->K_num_fisheries, 3);
 	samplenums = (FPTYPE **) alloc2d(3, bm->K_num_sampleage);
 	sizebins = (FPTYPE ******) d_alloc6d(2, 2, bm->K_num_size, bm->nfzones, bm->K_num_vert_sp, 5);
 
@@ -321,7 +322,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	mineat = AllocInit2DArrayDouble(2, bm->nfzones + 1, MAXDOUBLE);
 	numsort = (int *) i_alloc1d(bm->K_num_macrofauna - bm->K_num_bacteria);
 	oi = (FPTYPE **) alloc2d(bm->K_num_tot_assess, 3);
-	PBRglobal = (FPTYPE **) alloc2d(2, bm->K_num_vert_sp);
+	PBRglobal = (FPTYPE **) alloc2d(2, bm->K_num_tot_sp);
 	permpivot = (int *) i_alloc1d(bm->K_num_tot_assess + 1);
 	rhsmat = (FPTYPE *) alloc1d(bm->K_num_tot_assess);
 	stomachs = (int **) i_alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
@@ -966,6 +967,7 @@ void freeAssess(MSEBoxModel *bm) {
 	free4d(invstockinfo);
 	free3d(pop_fraction);
 	free3d(samplebiom);
+	free4d(sampledetbiom);
 	free3d(sampleeat);
 	free3d(samplephys);
 	free3d(sampleprocess);

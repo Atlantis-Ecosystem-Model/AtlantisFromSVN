@@ -125,6 +125,7 @@ FPTYPE *****individVERTinfo = 0;
 FPTYPE ****invstockinfo = 0;
 FPTYPE ***pop_fraction = 0;
 FPTYPE ***samplebiom = 0;
+FPTYPE ***sampledetbiom;
 FPTYPE ***sampleeat = 0;
 FPTYPE ***samplephys = 0;
 FPTYPE ***sampleprocess = 0;
