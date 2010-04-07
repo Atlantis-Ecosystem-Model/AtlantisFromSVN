@@ -62,10 +62,16 @@
  *
  *			21-10-2009 Bec Gorton
  *			Added the isTAC parameter so i can get rid of the K_num_fishedTac value.
-
-			29-01-2010 Bec Gorton
-			Added the CaughtByFisheryTracers and DiscardedByFisheryTracers arrays to
-			store the harvest tracers. This means that old tracer variables are no longer required.
+ *
+ * 	29-01-2010 Bec Gorton
+ * 	Added the CaughtByFisheryTracers and DiscardedByFisheryTracers arrays to
+ * 	store the harvest tracers. This means that old tracer variables are no longer required.
+ *
+ *	07-04-2010 Bec Gorton
+ *		Add a couple of new flags to the FunctGroup structure:
+ *		isInfauna - true if invert_type is SM_INF or LG_INF
+ *		isEpifauna - true if invert_type is one of the filter feeder groups, phytoben, seagrass or MB.
+ *		 The values for these flags are set here.
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -78,10 +84,28 @@
 #include <atlantisutil.h>
 #include <atTracer.h>
 
-invertTypesStruct invertTypes[] = { { LG_PHY, "LG_PHY" }, { SM_PHY, "SM_PHY" }, { SM_ZOO, "SM_ZOO" }, { LG_ZOO, "LG_ZOO" }, { CEP, "CEP" }, { PWN, "PWN" }, {
-		PL_BACT, "PL_BACT" }, { SED_BACT, "SED_BACT" }, { SM_INF, "SM_INF" }, { LG_INF, "LG_INF" }, { SED_EP_FF, "SED_EP_FF" },
-		{ SED_EP_OTHER, "SED_EP_OTHER" }, { MOB_EP_OTHER, "MOB_EP_OTHER" }, { MICROPHTYBENTHOS, "MICROPHTYBENTHOS" }, { PHYTOBEN, "PHYTOBEN" }, { LAB_DET,
-				"LAB_DET" }, { REF_DET, "REF_DET" }, { CARRION, "CARRION" }, { DINOFLAG, "DINOFLAG" }, { SEAGRASS, "SEAGRASS" } };
+invertTypesStruct invertTypes[] =
+	{
+		{ LG_PHY, "LG_PHY" },
+		{ SM_PHY, "SM_PHY" },
+		{ SM_ZOO, "SM_ZOO" },
+		{ LG_ZOO, "LG_ZOO" },
+		{ CEP, "CEP" },
+		{ PWN, "PWN" },
+		{ PL_BACT, "PL_BACT" },
+		{ SED_BACT, "SED_BACT" },
+		{ SM_INF, "SM_INF" },
+		{ LG_INF, "LG_INF" },
+		{ SED_EP_FF, "SED_EP_FF" },
+		{ SED_EP_OTHER, "SED_EP_OTHER" },
+		{ MOB_EP_OTHER, "MOB_EP_OTHER" },
+		{ MICROPHTYBENTHOS, "MICROPHTYBENTHOS" },
+		{ PHYTOBEN, "PHYTOBEN" },
+		{ LAB_DET, "LAB_DET" },
+		{ REF_DET, "REF_DET" },
+		{ CARRION, "CARRION" },
+		{ DINOFLAG, "DINOFLAG" },
+		{ SEAGRASS, "SEAGRASS" } };
 
 void checkFGValue(char *code, int value, int min, int max) {
 	// Check that this value is within the expected range.
@@ -158,7 +182,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 	}
 
 	/* Set the max number of cohorts to -1 for now so we pick up the max */
-	bm->K_num_max_cohort  = -1;
+	bm->K_num_max_cohort = -1;
 	while (fgets(buf, buflen, inputFP) != NULL) {
 
 		if (strstr(buf, "Code") != NULL)
@@ -388,6 +412,25 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 	}
 	FunctGroupArray[PWNguild_id].groupType = AGE_STRUCTURED_BIOMASS;
 	FunctGroupArray[CEPguild_id].groupType = AGE_STRUCTURED_BIOMASS;
+
+	/* Set the additional flags */
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
+		if(FunctGroupArray[guild].invert_type == SM_INF || FunctGroupArray[guild].invert_type == LG_INF){
+			FunctGroupArray[guild].isInfauna == TRUE;
+		}else{
+			FunctGroupArray[guild].isInfauna == FALSE;
+		}
+
+		if(FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER ||
+				FunctGroupArray[guild].invert_type == MOB_EP_OTHER || FunctGroupArray[guild].invert_type == PHYTOBE ||
+				FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS ||
+				FunctGroupArray[guild].invert_type == SEAGRASS ){
+			FunctGroupArray[guild].isEpiFauna == TRUE;
+		}else{
+			FunctGroupArray[guild].isEpiFauna == FALSE;
+		}
+
+	}
 
 	// Allocate the tracer array memory for each functional group.
 	for (i = 0; i < bm->K_num_tot_sp; i++) {

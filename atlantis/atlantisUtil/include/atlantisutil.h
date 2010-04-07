@@ -73,6 +73,10 @@
  *	atHashUtil.h so these are not included in all libraries when not required.
  *	Added the tracer variables to the FunctionalGroupStruct to allow generalisation of the code that calculates the harvest tracers.
  *
+ *	07-04-2010 Bec Gorton
+ *	Add a couple of new flags to the FunctGroup structure:
+ *		isInfauna - true if invert_type is SM_INF or LG_INF
+ *		isEpifauna - true if invert_type is one of the filter feeder groups, phytoben, seagrass or MB.
  */
 //#include <regex.h>
 //#include <hash.h>
@@ -415,6 +419,9 @@ typedef struct {
 	int isConsumer;
 	int isPredator;
 	int isBacteria;
+	int isInfauna;
+	int isEpiFauna;
+
 	//int isConsumer;
 	int isOncePerDt;					/**< True if this functional group is only executed once per time step */
 	int isWCActiveOnly;					/**< True if a phytoplankton group - so mortality in watercolumn not stored in diagnostics (as typically annoyed) */
