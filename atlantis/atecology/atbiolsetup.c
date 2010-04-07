@@ -252,6 +252,9 @@
 
  25-03-2010 Bec Gorton
  Added the isBacteria flag to the FunctGroupArray.
+
+ 07-04-2010 Bec Gorton
+ Trunk merge #1553.
  ************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -342,10 +345,6 @@
 #include "atecology.h"
 #include "atnamelist.h"
 
-
-
-
-
 /**
  * Function prototypes for functions that are 'private' to this file.
  */
@@ -364,7 +363,7 @@ static void Initialise_Arrays(MSEBoxModel *bm);
 static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp);
 static void Setup_Invade(MSEBoxModel *bm);
 static void Set_spMinMax_Values(MSEBoxModel *bm);
-static void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int param, int adultIndex) ;
+static void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int param, int adultIndex);
 
 /* Home range functions */
 static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp);
@@ -1040,7 +1039,7 @@ void Ecology_Set_Index_Name_ID(MSEBoxModel *bm) {
  */
 void Set_Tracer_Index(MSEBoxModel* bm, FILE *llogfp) {
 	int ij = 0, id = 0;
-	int numLayers = 2* numwcvar + numepivar;
+	int numLayers = 2 * numwcvar + numepivar;
 
 	if (verbose > 0)
 		printf("Set tracer ids\n");
@@ -1099,14 +1098,14 @@ void Set_Epiben_Index(MSEBoxModel* bm, FILE *llogfp) {
 			quit("Set_Epiben_Index: Can't find variable '%s'\n", epinamelist[ij].name);
 		*(epinamelist[ij].index) = id;
 
-		sprintf(Varname[id + 2* numwcvar ], "%s %s", epinamelist[ij].name, "in epi");
+		sprintf(Varname[id + 2 * numwcvar], "%s %s", epinamelist[ij].name, "in epi");
 
 		if (verbose > 1)
-			fprintf(llogfp, "Found %s, %d\n", Varname[id + 2* numwcvar ], id);
+			fprintf(llogfp, "Found %s, %d\n", Varname[id + 2 * numwcvar], id);
 
-		Fluxflag[id + 2* numwcvar ] = epinamelist[ij].Flux;
-		Tolflag[id + 2* numwcvar ] = epinamelist[ij].Tol;
-		Bioflag[id + 2* numwcvar ] = epinamelist[ij].Bio;
+		Fluxflag[id + 2 * numwcvar] = epinamelist[ij].Flux;
+		Tolflag[id + 2 * numwcvar] = epinamelist[ij].Tol;
+		Bioflag[id + 2 * numwcvar] = epinamelist[ij].Bio;
 
 	}
 	return;
@@ -1196,7 +1195,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 	for (ij = 0; epinamelist[ij].name != NULL; ij++) {
 		id = epiIndex(bm->einfo, bm->nepi, epinamelist[ij].name);
 
-		if (Bioflag[id + 2* numwcvar ]) {
+		if (Bioflag[id + 2 * numwcvar]) {
 			/* Find out which group is being checked */
 			guild = -1;
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -1214,10 +1213,10 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 
 			/* Check if NOT active */
 			if (!((int) (FunctGroupArray[guild].speciesParams[flag_id]))) {
-				Activeflag[id + 2* numwcvar ] = 0;
+				Activeflag[id + 2 * numwcvar] = 0;
 				bm->einfo[id].flagid = 0;
 			} else {
-				Activeflag[id + 2* numwcvar ] = 1;
+				Activeflag[id + 2 * numwcvar] = 1;
 				bm->einfo[id].flagid = 1;
 			}
 		}
@@ -1491,12 +1490,12 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Output name of smallest and largest vertebrates */
 	// COMMENTED OUT FOR MARIES MODEL
-//	fprintf(llogfp, "%s is smallest vertebrate (at %e kg) - SN: %e, RN: %e\n", FunctGroupArray[bm->smallID].groupCode, bm->smallsize * bm->X_CN * mg_2_kg,
-//			initVERTinfo[bm->smallID][bm->K_num_cohorts - 1][SN_id], initVERTinfo[bm->smallID][bm->K_num_cohorts - 1][RN_id]);
-//	printf("%s is smallest vertebrate (at %e kg)\n", FunctGroupArray[bm->smallID].groupCode, bm->smallsize * bm->X_CN * mg_2_kg);
-//	fprintf(llogfp, "%s is largest vertebrate (at %e kg) - SN: %e, RN: %e\n", FunctGroupArray[bm->largeID].groupCode, bm->largesize * bm->X_CN * mg_2_kg,
-//			initVERTinfo[bm->largeID][bm->K_num_cohorts - 1][SN_id], initVERTinfo[bm->largeID][bm->K_num_cohorts - 1][RN_id]);
-//	printf("%s is largest vertebrate (at %e kg)\n", FunctGroupArray[bm->largeID].groupCode, bm->largesize * bm->X_CN * mg_2_kg);
+	//	fprintf(llogfp, "%s is smallest vertebrate (at %e kg) - SN: %e, RN: %e\n", FunctGroupArray[bm->smallID].groupCode, bm->smallsize * bm->X_CN * mg_2_kg,
+	//			initVERTinfo[bm->smallID][bm->K_num_cohorts - 1][SN_id], initVERTinfo[bm->smallID][bm->K_num_cohorts - 1][RN_id]);
+	//	printf("%s is smallest vertebrate (at %e kg)\n", FunctGroupArray[bm->smallID].groupCode, bm->smallsize * bm->X_CN * mg_2_kg);
+	//	fprintf(llogfp, "%s is largest vertebrate (at %e kg) - SN: %e, RN: %e\n", FunctGroupArray[bm->largeID].groupCode, bm->largesize * bm->X_CN * mg_2_kg,
+	//			initVERTinfo[bm->largeID][bm->K_num_cohorts - 1][SN_id], initVERTinfo[bm->largeID][bm->K_num_cohorts - 1][RN_id]);
+	//	printf("%s is largest vertebrate (at %e kg)\n", FunctGroupArray[bm->largeID].groupCode, bm->largesize * bm->X_CN * mg_2_kg);
 
 	spmig = -1;
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
@@ -1537,8 +1536,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 			bm->initreg_prop[sp][nreg] = bm->initreg_prop[sp][nreg] / (regtot + small_num);
 		}
 		if (bm->manage_reg) {
-			if (bm->lastreg_prop[sp][nreg] < no_quota) { // So can have regions where no TAC used
-				for (nreg = 0; nreg < bm->K_num_reg; nreg++) {
+			for (nreg = 0; nreg < bm->K_num_reg; nreg++) {
+				if (bm->lastreg_prop[sp][nreg] < no_quota) { // So can have regions where no TAC used
 					bm->initreg_prop[sp][nreg] = bm->initreg_prop[sp][nreg] / (regtot + small_num);
 				}
 			}
@@ -1860,9 +1859,9 @@ void Ecology_Free(MSEBoxModel *bm) {
 	/* Free the linkage arrays */
 	d_free3d(linkageWCDetritusFlux);
 	d_free3d(linkageSEDDetritusFlux);
-    d_free4d(linkageWCMortality);
-    d_free4d(linkageSEDMortality);
-    d_free3d(linkageEPIMortality);
+	d_free4d(linkageWCMortality);
+	d_free4d(linkageSEDMortality);
+	d_free3d(linkageEPIMortality);
 
 	return;
 }
@@ -1873,7 +1872,7 @@ void Ecology_Free(MSEBoxModel *bm) {
  *
  *
  */
-void Check_Input_Data(MSEBoxModel *bm){
+void Check_Input_Data(MSEBoxModel *bm) {
 	int sp, cohort;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -1893,8 +1892,8 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 	int ncells = bm->nbox;
 	int totalNumberVars, totalNumberDiagVars, totalNumberDynVars;
 
-	totalNumberVars = 2* numwcvar + numepivar + numdiagvar + numfstatvar;
-	totalNumberDynVars = 2* numwcvar + numepivar;
+	totalNumberVars = 2 * numwcvar + numepivar + numdiagvar + numfstatvar;
+	totalNumberDynVars = 2 * numwcvar + numepivar;
 	totalNumberDiagVars = numdiagvar + numfstatvar;
 
 	/* Build global vectors ******************************************************************
@@ -1972,7 +1971,6 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	BED_scale = AllocInit1DArrayDouble(K_num_sed_type, 1.0);
 	//boxden = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
 	boxVERTpopratio = AllocInit5DArrayDouble(maxspage, ncohorts, bm->K_num_tot_sp, nlayer, ncells, 0.0);
-
 
 	DIET_check = AllocInit3DArrayInt(3, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
 	EndDay = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
@@ -2618,7 +2616,6 @@ static void Set_Default_Species_Values(MSEBoxModel *bm, FILE *llogfp) {
 	}
 }
 
-
 /**
  *	\brief Set the spMinMax values for each of the vertebrates.
  */
@@ -2648,7 +2645,6 @@ static void Set_spMinMax_Values(MSEBoxModel *bm) {
 
 	return;
 }
-
 
 /**
  *	\brief Set the function pointers for the biologicalProcessFunction function for each functional group
@@ -2797,7 +2793,6 @@ static void Set_Ecology_Function_Pointers(MSEBoxModel *bm) {
 	if (CarrionIndex == -1)
 		quit("ERROR: There must be one Carrion group in your functional group input file.");
 }
-
 
 /**
  *	Check the migration data is valid.
