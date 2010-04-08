@@ -129,7 +129,14 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 	{"FLAG_MAXDEPTH",				maxdepth_id},
 	{"FLAG_HOMERANGE",				homerangerad_id},
 	{"FLAG_OVERLAP",				rangeoverlap_id},
-	{"FLAG_Q10",					q10_id}  //81
+	{"FLAG_Q10",					q10_id},  //81
+
+	{"FLAG_MAX_MOVE_SALT",			max_move_salt_id},
+    {"FLAG_MIN_MOVE_SALT",			min_move_salt_id},
+    {"FLAG_MIN_SPAWN_SALT",			min_spawn_salt_id},
+    {"FLAG_MAX_SPAWN_SALT",			max_spawn_salt_id},
+    {"FLAG_MIN_O2",					min_O2_id}  //86
+    
 
 };
 
@@ -338,6 +345,11 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             case log_mult_id:
             case min_spawn_temp_id:
             case max_spawn_temp_id:
+            case min_move_salt_id:
+            case max_move_salt_id:
+            case min_spawn_salt_id:
+            case max_spawn_salt_id:
+            case min_O2_id:
             case AgeClassSize_id:
                 strcpy(strPtr, varStr);
                 (*strchr(strPtr, '_')) = '\0';

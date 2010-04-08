@@ -747,3 +747,78 @@ void writeTradeMatrix(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 	}
 	return;
 }
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise fishery price measure information file
+ *
+ *****************************************************************************/
+void Output_TemporalCatches(MSEBoxModel *bm)
+{
+	if( verbose )
+		fprintf(stderr,"Writing annual effort schedule\n");
+
+	/* Initialise files if necessary */
+	if( !bm->atEconomicModule->tempcatchfp)
+		bm->atEconomicModule->tempcatchfp = initTemporalCatchFile(bm);
+
+	/* Write output */
+	writeTemporalCatches(bm->atEconomicModule->tempcatchfp, bm);
+
+	return;
+}
+
+FILE * initTemporalCatchFile(MSEBoxModel *bm)
+{
+    FILE *fid;
+    char fname[BMSLEN];
+	int sp = 0;
+
+	/** Create filename **/
+	sprintf(fname,"%sCatchPerMonth.txt",bm->startfname);
+	printf("Creating %s\n",fname);
+
+    /** Create file **/
+    if( (fid=fopen(fname,"w")) == NULL )
+	quit("initTemporalCatchFile: Can't open %s\n",fname);
+
+    /** Column definitions **/
+    fprintf(fid,"Time Fleet Subfleet Month");
+
+	/* Catches */
+	for(sp=0; sp<bm->K_num_fished_sp; sp++){
+		fprintf(fid," Catch-%s", bm->spNAME[sp]);
+	}
+
+	fprintf(fid,"\n");
+
+    /* Return file pointer */
+    return(fid);
+}
+
+void writeTemporalCatches(FILE *fid, MSEBoxModel *bm)
+{
+    int sp = 0, nf = 0, ns = 0, spp_id = 0;
+
+	if( verbose > 1)
+		fprintf(stderr,"Write market performance measures\n");
+
+	/* Write catches */
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
+		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+
+			/* Write time and fleet info */
+			fprintf(fid,"%e %s %d %d", bm->dayt, bm->fisheryNAME[nf], ns, bm->MofY);
+
+			/* Monthly Catches */
+			for(sp=0; sp<bm->K_num_fished_sp; sp++){
+				spp_id = bm->SPid[sp];
+				fprintf(fid," %e", bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id]);
+			}
+
+			fprintf(fid,"\n");
+		}
+	}
+
+	return;
+}

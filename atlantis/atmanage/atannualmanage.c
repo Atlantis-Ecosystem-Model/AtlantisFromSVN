@@ -35,6 +35,11 @@
 			16/6/2009 Beth Fulton
 				Replaced SP_of_Concern[sp] with bm->SP_prms[sp][spconcern_id]
 
+			6/4/2010 Beth Fulton
+				Caught a [nf] array cell reference when should have been [fishery_id] in 
+				Apply_Annual_Fisheries_Mgmt(. Removed extraneous loops over nf too
+				(as major loop is based on fishery_id and [nf] not actually used anywhere.
+				<NB: Maybe should change fishery_id to nf for consistency>
 
 ******************************************************************************************/
 
@@ -1064,7 +1069,7 @@ void Do_MSY_Management(MSEBoxModel *bm, FILE *llogfp)
 void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 {
 
-	int fishery_id = 0, flagADJUSTmanage = 0, trigger_tripped = 0, sp = 0, nid = 0, nf = 0, nstock = 0, nreg = 0, ij = 0,
+	int fishery_id = 0, flagADJUSTmanage = 0, trigger_tripped = 0, sp = 0, nid = 0, nstock = 0, nreg = 0, ij = 0,
 		diff = 0, k = 0, relk = 0, end_trigger_tripped = 0, flagTACchange = 0, flagseasonal = 0, flagSEASONchange = 0,
 		fishstartday = 0, snid = 0,	fishendday = 0, season_length = 0, new_length = 0, high_trigger_tripped = 0,
 		high_end_trigger_tripped = 0, chrt = 0, TAC_num_changes = 0, i = 0, past_change = 0, now_change = 0, n = 0,
@@ -1086,7 +1091,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 	for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){
 
 		/* Only change management in fisheries where management active */
-		if(bm->FISHERYprms[nf][manage_on_id] < 1)
+		if(bm->FISHERYprms[fishery_id][manage_on_id] < 1)
 			continue;
 
 		flagADJUSTmanage = (int)(bm->FISHERYprms[fishery_id][flagADJUSTmanage_id]);
@@ -1102,47 +1107,45 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 			for(sp=0; sp<bm->K_num_fished_sp; sp++){
 				nid = bm->SPid[sp];
 				snid = nid;
-				for(nf=0; nf<bm->K_num_fisheries; nf++){
-					FC_thresh = bm->SP_FISHERYprms[nid][fishery_id][FC_thresh_id];
-					FC_high_thresh = bm->SP_FISHERYprms[nid][fishery_id][FC_high_thresh_id];
-					startpop = bm->totinitpop[snid];
-					fishnowpop = bm->totfishpop[snid];
+				FC_thresh = bm->SP_FISHERYprms[nid][fishery_id][FC_thresh_id];
+				FC_high_thresh = bm->SP_FISHERYprms[nid][fishery_id][FC_high_thresh_id];
+				startpop = bm->totinitpop[snid];
+				fishnowpop = bm->totfishpop[snid];
 
-					/* Using original simple adaptive management with perfect knowledge model
-					   (explicit TAC model handed in Make_Mgmt_Decisions())
-					*/
-					if(!bm->do_assessing){
-						if(fishnowpop < FC_thresh * startpop){
-							trigger_tripped = 1;
-							fprintf(llogfp,"Time: %e, species %s (targeted by fishery %s) is at critical population levels (%.2f)\n",
-								bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
+				/* Using original simple adaptive management with perfect knowledge model
+					(explicit TAC model handed in Make_Mgmt_Decisions())
+				*/
+				if(!bm->do_assessing){
+					if(fishnowpop < FC_thresh * startpop){
+						trigger_tripped = 1;
+						fprintf(llogfp,"Time: %e, species %s (targeted by fishery %s) is at critical population levels (%.2f)\n",
+							bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
 
-							break;
-						} else if(fishnowpop < FC_high_thresh * startpop) {
-							high_trigger_tripped = 0;
-							break;
-						} else {
-							if(verbose > 1 && bm->debug < debug_biology_process)
-								fprintf(llogfp,"Time: %e, species %s population (targeted by fishery %s) is larger than upper reference level (%.2f)\n",
-								 bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
-						}
+						break;
+					} else if(fishnowpop < FC_high_thresh * startpop) {
+						high_trigger_tripped = 0;
+						break;
 					} else {
-						/* Use assessment model output */
-						if(bm->TAC_trigger[fishery_id][triggered_scalar_id] < 1.0){
-							trigger_tripped = 1;
-						} else if(bm->TAC_trigger[fishery_id][triggered_scalar_id] > 1.0){
-							/* Nothing to do here */
-						} else {
-							high_trigger_tripped = 0;
-						}
+						if(verbose > 1 && bm->debug < debug_biology_process)
+							fprintf(llogfp,"Time: %e, species %s population (targeted by fishery %s) is larger than upper reference level (%.2f)\n",
+								bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
 					}
-					/*
-					if((sp == ZLcat_id) && (fishery_id == midwcZL_id)){
-						fprintf(llogfp, "time: %e, species: %s, trigger_tripped: %d, startpop: %f, fishnowpop: %f, FC_thresh: %e\n",
-							bm->dayt, bm->spNAME[nid], trigger_tripped, startpop, fishnowpop, FC_thresh);
+				} else {
+					/* Use assessment model output */
+					if(bm->TAC_trigger[fishery_id][triggered_scalar_id] < 1.0){
+						trigger_tripped = 1;
+					} else if(bm->TAC_trigger[fishery_id][triggered_scalar_id] > 1.0){
+						/* Nothing to do here */
+					} else {
+						high_trigger_tripped = 0;
 					}
-					*/
 				}
+				/*
+				if((sp == ZLcat_id) && (fishery_id == midwcZL_id)){
+					fprintf(llogfp, "time: %e, species: %s, trigger_tripped: %d, startpop: %f, fishnowpop: %f, FC_thresh: %e\n",
+						bm->dayt, bm->spNAME[nid], trigger_tripped, startpop, fishnowpop, FC_thresh);
+				}
+				*/
 			}
 
 			/* If trigger tripped by low reference value, there is a reduction in effort,
@@ -1213,44 +1216,42 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 			for(sp=0; sp<bm->K_num_impacted_sp; sp++){
 				if(bm->SP_prms[sp][spconcern_id]){
 					snid = sp;
-					for(nf=0; nf<bm->K_num_fisheries; nf++){
-						FC_thresh = bm->SP_FISHERYprms[sp][fishery_id][FC_thresh_id];
-						FC_high_thresh = bm->SP_FISHERYprms[sp][fishery_id][FC_high_thresh_id];
-						startpop = bm->totinitpop[snid];
-						fishnowpop = bm->totfishpop[snid];
+					FC_thresh = bm->SP_FISHERYprms[sp][fishery_id][FC_thresh_id];
+					FC_high_thresh = bm->SP_FISHERYprms[sp][fishery_id][FC_high_thresh_id];
+					startpop = bm->totinitpop[snid];
+					fishnowpop = bm->totfishpop[snid];
 
-						/* Using original simple adaptive management with perfect knowledge model */
-						if(((sp < bm->K_num_fished_sp) && (bm->SP_prms[sp][assess_flag_id] < 0)) || (sp > (bm->K_num_fished_sp - 1))){
-							if(fishnowpop < FC_thresh * startpop){
-								end_trigger_tripped = 1;
-								fprintf(llogfp,"Time: %e, endangered species %s (impacted by fishery %s) is at critical population levels (%.2f)\n",
-									bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
-								break;
-							} else if(fishnowpop < FC_high_thresh * startpop) {
-								high_end_trigger_tripped = 0;
-								break;
-							} else {
-								if(verbose > 1)
-									fprintf(llogfp,"Time: %e, endangered species %s population (impacted by fishery %s) is larger than upper reference level (%.2f)\n",
-										bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
-							}
-							pseudo_survey_trip = 1;
+					/* Using original simple adaptive management with perfect knowledge model */
+					if(((sp < bm->K_num_fished_sp) && (bm->SP_prms[sp][assess_flag_id] < 0)) || (sp > (bm->K_num_fished_sp - 1))){
+						if(fishnowpop < FC_thresh * startpop){
+							end_trigger_tripped = 1;
+							fprintf(llogfp,"Time: %e, endangered species %s (impacted by fishery %s) is at critical population levels (%.2f)\n",
+								bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
+							break;
+						} else if(fishnowpop < FC_high_thresh * startpop) {
+							high_end_trigger_tripped = 0;
+							break;
 						} else {
-							/* Use assessment model output */
-							if(bm->TAC_trigger[fishery_id][triggered_scalar_id] < 1.0 && bm->TAC_trigger[fishery_id][endanger_is_trigger_id]){
-								end_trigger_tripped = 1;
-								fprintf(llogfp,"Time: %e, endangered species %s (impacted by fishery %s) is at critical population levels so fishery effort impacted (%.2f)\n",
+							if(verbose > 1)
+								fprintf(llogfp,"Time: %e, endangered species %s population (impacted by fishery %s) is larger than upper reference level (%.2f)\n",
 									bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
-								break;
-							} else if(bm->TAC_trigger[fishery_id][triggered_scalar_id] > 1.0 && bm->TAC_trigger[fishery_id][endanger_is_trigger_id]){
-								if(verbose > 1)
-									fprintf(llogfp,"Time: %e, endangered species %s population (impacted by fishery %s) is not endangered any more (%.2f)\n",
-										bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
-							} else {
-								high_end_trigger_tripped = 0;
-							}
-
 						}
+						pseudo_survey_trip = 1;
+					} else {
+						/* Use assessment model output */
+						if(bm->TAC_trigger[fishery_id][triggered_scalar_id] < 1.0 && bm->TAC_trigger[fishery_id][endanger_is_trigger_id]){
+							end_trigger_tripped = 1;
+							fprintf(llogfp,"Time: %e, endangered species %s (impacted by fishery %s) is at critical population levels so fishery effort impacted (%.2f)\n",
+								bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
+							break;
+						} else if(bm->TAC_trigger[fishery_id][triggered_scalar_id] > 1.0 && bm->TAC_trigger[fishery_id][endanger_is_trigger_id]){
+							if(verbose > 1)
+								fprintf(llogfp,"Time: %e, endangered species %s population (impacted by fishery %s) is not endangered any more (%.2f)\n",
+									bm->dayt, bm->spNAME[nid], bm->fisheryNAME[fishery_id], fishnowpop / startpop);
+						} else {
+							high_end_trigger_tripped = 0;
+						}
+
 					}
 				}
 			}
@@ -1354,17 +1355,15 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 
 				/* Get new TAC */
 				nid = bm->SPid[sp];
-				for(nf=0; nf<bm->K_num_fisheries; nf++){
-					//if(bm->dayt < 366 || (high_trigger_tripped && high_end_trigger_tripped))
-					if(bm->dayt < 366)  // high_trigger cases handled explicitly above;
-						TACorig = bm->SP_FISHERYprms[nid][nf][TAC_id];
-					else
-						TACorig = bm->TACamt[sp][nf][old_id];
-					bm->TACamt[sp][nf][now_id] = TACorig * TAC_scale;
+				//if(bm->dayt < 366 || (high_trigger_tripped && high_end_trigger_tripped))
+				if(bm->dayt < 366)  // high_trigger cases handled explicitly above;
+					TACorig = bm->SP_FISHERYprms[nid][fishery_id][TAC_id];
+				else
+					TACorig = bm->TACamt[sp][fishery_id][old_id];
+				bm->TACamt[sp][fishery_id][now_id] = TACorig * TAC_scale;
 
-					//fprintf(llogfp,"%e, %s TAC set to %e (TACorig: %e, TAC_scale: %e\n",
+				//fprintf(llogfp,"%e, %s TAC set to %e (TACorig: %e, TAC_scale: %e\n",
 					//	bm->dayt, bm->spNAME[sp], bm->TACamt[sp][nf][now_id], TACorig, TAC_scale);
-				}
 			}
 		}
 

@@ -183,6 +183,12 @@ eat out all food */
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10",					 	"^q10_");
 
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MAX_MOVE_SALT",			"_max_move_salt$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIN_MOVE_SALT",			"_min_move_salt$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIN_SPAWN_SALT",			"_min_spawn_salt$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MAX_SPAWN_SALT",			"_max_spawn_salt$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIN_O2",					"_min_O2$");
+	
 }
 
 /**

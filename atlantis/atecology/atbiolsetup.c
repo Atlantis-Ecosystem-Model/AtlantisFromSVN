@@ -2889,6 +2889,8 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	flagtrecruitdistrib = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagtrecruitdistrib");
 	bm->flaghabdepend = (int) readValue(bm->ecotest, 1, infile, binary_check, "flaghabdepend");
 	bm->flagtempdepend = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagtempdepend");
+	bm->flagsaltdepend = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagsaltdepend");
+	bm->flagO2depend = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagO2depend");
 
 	bm->K_num_migout = K_max_num_mig;
 

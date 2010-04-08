@@ -99,6 +99,9 @@
                 larval_dispersal is now a valid localised recruitment option.
 
 
+				5-04-2010 Beth Fulton
+					Added expanded environmental forcing of movement and recruitment locations (envirodepend).
+
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -200,7 +203,8 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		bearlive = 0, stage = 0, sp_stock_type = 0, flagimposecatch = 0, chrtstage = 0, prey = 0,
 		flag_sp = 0, flagdem = 0, stock_id = 0, spupdatemig = 0, b = 0, i = 0, do_debug = 0,
 		recalc_needed = 0, decdis = 0, do_debug2 = 0, sp_feed_while_spawn = 0, sp_spawn_now = 0,
-		adbox = 0, chkbox = 0, flagchannel = 0, rangeid = 0, rij = 0, prij = 0, rrid = 0;
+		adbox = 0, chkbox = 0, flagchannel = 0, rangeid = 0, rij = 0, prij = 0, rrid = 0,
+		desired_chrt = 0, nf = 0;
 	double ldayt = bm->t / 86400.0;
 	double migtemp = 86400.0 / dt;
 	int maxdeep = bm->wcnz;
@@ -211,16 +215,22 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		mignum = 0, mignum_actual = 0, spawnmove = 0, totmig = 0, totad = 0, step1 = 0, midpoint = 0,
 		sumnzj1 = 0, sumnza1 = 0, sumnzj2 = 0, sumnza2 = 0, FSMG_grow = 0, migtime = 0, oldden = 0,
 		cdepth = 0,	totdenom = 0, min_temp_sp = 0, max_temp_sp = 0, maxstock = 0, orig_val = 0,
-		min_spawntemp_sp = 0, max_spawntemp_sp = 0, current_temp = 0, temp_effect = 0, flagprey = 0,
+		min_spawntemp_sp = 0, max_spawntemp_sp = 0, enviro_temp = 0, temp_effect = 0, flagprey = 0,
 		finalmig = 0, avgsn = 0, avgrn = 0, sumdiff = 0, dynsn = 0, dynrn = 0, nbox_spread = 0,
-		prop_range = 0;
+		prop_range = 0, numtempboxes = 0, min_salt_sp = 0, max_salt_sp = 0, min_o2_sp = 0,
+		current_enviro = 0, min_spawnsalt_sp = 0, max_spawnsalt_sp = 0, salt_effect = 0,
+		o2_effect = 0;
 	int **counted;
+	int enviro_depend  = 0;
 
 	counted = (int **)i_alloc2d(ncohorts, nvertsp);
 	if(bm->debug && (((bm->debug > debug_eat) || ((bm->debug > debug_spawn) && (bm->debug < debug_biom))) && (bm->dayt >= bm->checkstart)))
 		do_debug = 1;
 	else
 		do_debug = 0;
+
+	if( bm->flagtempdepend || bm->flagsaltdepend || bm->flagO2depend )
+		enviro_depend = 1;
 
 	mig_done = 0;
 
@@ -454,6 +464,21 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				Vertebrate_Assess_Enviro(bm, sp, ij, bm->coveramt, cdepth, llogfp);
 			}
 		}
+	}
+
+	/* Check for desired cohorts for each fishery */
+	if(bm->flag_fisheries_on){
+		for(sp=0; sp<bm->K_num_vert_sp; sp++){
+			for(nf=0; nf<bm->K_num_fisheries; nf++){
+				bm->SP_FISHERYprms[sp][nf][larger_extant_id] = 0.0;
+				desired_chrt = (int)(bm->SP_FISHERYprms[sp][nf][desired_chrt_id]);
+				for(n=desired_chrt; n<ncohorts; n++){
+					if(totden[sp][n] > bm->min_dens){
+						bm->SP_FISHERYprms[sp][nf][larger_extant_id] = 1.0;
+					}
+				}
+			}
+		}	
 	}
 
 	if(do_debug && (bm->move_check < no_move_check) && (bm->move_check < bm->K_num_vert_sp)){
@@ -739,6 +764,11 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			max_temp_sp = bm->SP_prms[sp][max_move_temp_id];
 			min_spawntemp_sp = bm->SP_prms[sp][min_spawn_temp_id];
 			max_spawntemp_sp = bm->SP_prms[sp][max_spawn_temp_id];
+			min_salt_sp = bm->SP_prms[sp][min_move_salt_id];
+			max_salt_sp = bm->SP_prms[sp][max_move_salt_id];
+			min_spawnsalt_sp = bm->SP_prms[sp][min_spawn_salt_id];
+			max_spawnsalt_sp = bm->SP_prms[sp][max_spawn_salt_id];
+			min_o2_sp = bm->SP_prms[sp][min_O2_id];
 
 			localised_recruit = (int)(bm->SP_prms[sp][flaglocalrecruit_id]);
 			bearlive = (int)(bm->SP_prms[sp][flagbearlive_id]);
@@ -1016,94 +1046,111 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				for(ij=0; ij<bm->nbox; ij++){
 					if(bm->boxes[ij].type != BOUNDARY){
 
-						/* Calculate vertical depth contribution */
+						/* Calculate vertical depth contribution - start with ideal distribution */
 						totaldeep = bm->boxes[ij].nz;
-						if(!bm->flagtempdepend){
-							if(totaldeep < maxdeep){
-								/* If considering a vertebrate group in an area that is too
-								shallow to have all the water column layers present rescale */
-								diffdeep = maxdeep - totaldeep;
-								sumnzj1 = 0.0;
-								sumnza1 = 0.0;
-								sumnzj2 = 0.0;
-								sumnza2 = 0.0;
+						if(totaldeep < maxdeep){
+							/* If considering a vertebrate group in an area that is too
+							shallow to have all the water column layers present rescale */
+							diffdeep = maxdeep - totaldeep;
+							sumnzj1 = 0.0;
+							sumnza1 = 0.0;
+							sumnzj2 = 0.0;
+							sumnza2 = 0.0;
+							for(k=0; k<bm->boxes[ij].nz; k++){
+								layerk = k + diffdeep;
+
+								sumnzj1 += distrib_VERTICAL[day_part][layerk][juv_id][sp];
+								sumnza1 += distrib_VERTICAL[day_part][layerk][adult_id][sp];
+								sumnzj2 += distrib_VERTICAL[day_part][k][juv_id][sp];
+								sumnza2 += distrib_VERTICAL[day_part][k][adult_id][sp];
+							}
+							if(sumnzj1 < sumnzj2){
 								for(k=0; k<bm->boxes[ij].nz; k++){
-									layerk = k + diffdeep;
-
-									sumnzj1 += distrib_VERTICAL[day_part][layerk][juv_id][sp];
-									sumnza1 += distrib_VERTICAL[day_part][layerk][adult_id][sp];
-									sumnzj2 += distrib_VERTICAL[day_part][k][juv_id][sp];
-									sumnza2 += distrib_VERTICAL[day_part][k][adult_id][sp];
+									tempdistrib[k][juv_id] = distrib_VERTICAL[day_part][k][juv_id][sp] / sumnzj2;
+									//tempdistrib[k][juv_id] = distribVERT_VERTICAL[day_part][k][juv_id][sp] / sumnzj2;
 								}
-								if(sumnzj1 < sumnzj2){
-									for(k=0; k<bm->boxes[ij].nz; k++){
-										tempdistrib[k][juv_id] = distrib_VERTICAL[day_part][k][juv_id][sp] / sumnzj2;
-										//tempdistrib[k][juv_id] = distribVERT_VERTICAL[day_part][k][juv_id][sp] / sumnzj2;
-									}
 
-								} else if(!sumnzj1){
-									for(k=0; k<bm->boxes[ij].nz; k++){
-										tempdistrib[k][juv_id] = 0;
-									}
+							} else if(!sumnzj1){
+								for(k=0; k<bm->boxes[ij].nz; k++){
+									tempdistrib[k][juv_id] = 0;
+								}
 
-									if(!flagdem){
-										/* If pelagic */
-										k = bm->boxes[ij].nz - 1;
-										tempdistrib[k][juv_id] = 1;
-									} else {
-										/* If demersal */
-										k = 0;
-										tempdistrib[k][juv_id] = 1;
-									}
+								if(!flagdem){
+									/* If pelagic */
+									k = bm->boxes[ij].nz - 1;
+									tempdistrib[k][juv_id] = 1;
 								} else {
-									for(k=0; k<bm->boxes[ij].nz; k++){
-										layerk = k + diffdeep;
-										//tempdistrib[k][0] = distribVERT_VERTICAL[day_part][layerk][juv_id][sp] / sumnzj1;
-										tempdistrib[k][0] = distrib_VERTICAL[day_part][layerk][juv_id][sp] / sumnzj1;
-									}
+									/* If demersal */
+									k = 0;
+									tempdistrib[k][juv_id] = 1;
 								}
-								if(sumnza1 < sumnza2){
-									for(k=0; k<bm->boxes[ij].nz; k++){
-										//tempdistrib[k][adult_id] = distribVERT_VERTICAL[day_part][k][adult_id][sp] / sumnza2;
-										tempdistrib[k][adult_id] = distrib_VERTICAL[day_part][k][adult_id][sp] / sumnza2;
-									}
-								} else if(!sumnza1){
-									for(k=0; k<bm->boxes[ij].nz; k++){
-										tempdistrib[k][adult_id] = 0;
-									}
-
-									if(!flagdem){
-										/* If pelagic */
-										k = bm->boxes[ij].nz - 1;
-										tempdistrib[k][adult_id] = 1;
-									} else {
-										/* If demersal */
-										k = 0;
-										tempdistrib[k][adult_id] = 1;
-									}
-								} else {
-									for(k=0; k<bm->boxes[ij].nz; k++){
-										layerk = k + diffdeep;
-										//tempdistrib[k][adult_id] = distribVERT_VERTICAL[day_part][layerk][adult_id][sp] / sumnza1;
-										tempdistrib[k][adult_id] = distrib_VERTICAL[day_part][layerk][adult_id][sp] / sumnza1;
-									}
-								}
-
 							} else {
 								for(k=0; k<bm->boxes[ij].nz; k++){
-									//tempdistrib[k][juv_id] = distribVERT_VERTICAL[day_part][k][juv_id][sp];
-									//tempdistrib[k][adult_id] = distribVERT_VERTICAL[day_part][k][adult_id][sp];
-
-									tempdistrib[k][juv_id] = distrib_VERTICAL[day_part][k][juv_id][sp];
-									tempdistrib[k][adult_id] = distrib_VERTICAL[day_part][k][adult_id][sp];
+									layerk = k + diffdeep;
+									//tempdistrib[k][0] = distribVERT_VERTICAL[day_part][layerk][juv_id][sp] / sumnzj1;
+									tempdistrib[k][0] = distrib_VERTICAL[day_part][layerk][juv_id][sp] / sumnzj1;
 								}
 							}
+							if(sumnza1 < sumnza2){
+								for(k=0; k<bm->boxes[ij].nz; k++){
+									//tempdistrib[k][adult_id] = distribVERT_VERTICAL[day_part][k][adult_id][sp] / sumnza2;
+									tempdistrib[k][adult_id] = distrib_VERTICAL[day_part][k][adult_id][sp] / sumnza2;
+								}
+							} else if(!sumnza1){
+								for(k=0; k<bm->boxes[ij].nz; k++){
+									tempdistrib[k][adult_id] = 0;
+								}
+
+								if(!flagdem){
+									/* If pelagic */
+									k = bm->boxes[ij].nz - 1;
+									tempdistrib[k][adult_id] = 1;
+								} else {
+									/* If demersal */
+									k = 0;
+									tempdistrib[k][adult_id] = 1;
+								}
+							} else {
+								for(k=0; k<bm->boxes[ij].nz; k++){
+									layerk = k + diffdeep;
+									//tempdistrib[k][adult_id] = distribVERT_VERTICAL[day_part][layerk][adult_id][sp] / sumnza1;
+									tempdistrib[k][adult_id] = distrib_VERTICAL[day_part][layerk][adult_id][sp] / sumnza1;
+								}
+							}
+
 						} else {
 							for(k=0; k<bm->boxes[ij].nz; k++){
-								current_temp = bm->boxes[ij].tr[k][Temp_i];
-								if((current_temp >= min_temp_sp) && (current_temp <= max_temp_sp)){
-									tempdistrib[k][juv_id] = 1.0 / bm->boxes[ij].nz;
-									tempdistrib[k][adult_id] = 1.0 / bm->boxes[ij].nz;
+								//tempdistrib[k][juv_id] = distribVERT_VERTICAL[day_part][k][juv_id][sp];
+								//tempdistrib[k][adult_id] = distribVERT_VERTICAL[day_part][k][adult_id][sp];
+
+								tempdistrib[k][juv_id] = distrib_VERTICAL[day_part][k][juv_id][sp];
+								tempdistrib[k][adult_id] = distrib_VERTICAL[day_part][k][adult_id][sp];
+							}
+						}
+
+						/* Correct for any environmental constraintts */
+						if(enviro_depend){
+							for(k=0; k<bm->boxes[ij].nz; k++){
+								if(bm->flagtempdepend){
+									current_enviro = bm->boxes[ij].tr[k][Temp_i];
+									if((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp)){
+										tempdistrib[k][juv_id] = 0.0;
+										tempdistrib[k][adult_id] = 0.0;
+									}
+								}
+								if(bm->flagsaltdepend){
+									current_enviro = bm->boxes[ij].tr[k][Salinity_i];
+									if((current_enviro < min_salt_sp) || (current_enviro > max_salt_sp)){
+										tempdistrib[k][juv_id] = 0.0;
+										tempdistrib[k][adult_id] = 0.0;
+									}
+								}
+								if(bm->flagO2depend){
+									current_enviro = bm->boxes[ij].tr[k][Oxygen_i];
+									if(current_enviro < min_o2_sp){
+										tempdistrib[k][juv_id] = 0.0;
+										tempdistrib[k][adult_id] = 0.0;
+									}
 								}
 							}
 						}
@@ -1288,7 +1335,25 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									quit("No such ddepend flag value (%d) for %s\n", sp_ddepend_move, bm->spNAME[sp]);
 								}
 
-								if(!bm->tidal){
+								if(enviro_depend){
+									/* If temperature dependent check to see if temperatures suitable here.
+									   If not zero the entry. Simialrly for salinity and oxygen.
+									 */
+									current_enviro = bm->boxes[ij].tr[k][Temp_i];
+									if(bm->flagtempdepend && ((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp))){
+										newden[sp][n][k][ij] = 0.0;
+									}
+									current_enviro = bm->boxes[ij].tr[k][Salinity_i];
+									if(bm->flagsaltdepend && ((current_enviro < min_salt_sp) || (current_enviro > max_salt_sp))){
+										newden[sp][n][k][ij] = 0.0;
+									}	
+									current_enviro = bm->boxes[ij].tr[k][Oxygen_i];
+									if(bm->flagO2depend && (current_enviro < min_o2_sp)){
+										newden[sp][n][k][ij] = 0.0;
+									}
+								}
+
+								if(!bm->tidal && !enviro_depend){
 								/* Do summation now as no further correction needed */
 
 									/* Total up the new proportions just to make sure */
@@ -1304,54 +1369,63 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									}
 									**/
 								}
+
 							}
 						}
 					}
 				}
 
-				/* If tidal move channel lovers into deeper water on ebb tide.
-				   Base distribution should put them on flats in flood tife
-				 */
-				if(bm->tidal && flagchannel){
-					for(n=0; n<ncohorts; n++){
-						if( n < age_mat)
-							stage = 0;
-						else
-							stage = 1;
+				/* If todal or environmentally driven then deal with that now */
+				if(enviro_depend || bm->tidal){
+					/* If tidal move channel lovers into deeper water on ebb tide.
+					Base distribution should put them on flats in flood tife
+					*/
+					if(bm->tidal && flagchannel){
+						for(n=0; n<ncohorts; n++){
+							if( n < age_mat)
+								stage = 0;
+							else
+								stage = 1;
 
-						for(ij=0; ij<bm->nbox; ij++){
-							if(bm->boxes[ij].type != BOUNDARY){
+							for(ij=0; ij<bm->nbox; ij++){
+								if(bm->boxes[ij].type != BOUNDARY){
 
-								/* Find channels - any with depth > min_channel_depth */
-								nbox_spread = 0.0;
-								if(bm->boxes[ij].current_botz < bm->min_channel_depth){
-									for(adbox=0; adbox<bm->boxes[ij].nconn; adbox++){
-										chkbox = bm->boxes[ij].ibox[adbox];
-										if(bm->boxes[chkbox].current_botz > bm->min_channel_depth){
-											nbox_spread += (bm->boxes[chkbox].area * bm->boxes[chkbox].current_botz);
-										}
-									}
-
-									/* Move out into the channel - based on size of channel boxes */
-									if(nbox_spread > 0.0){
+									/* Find channels - any with depth > min_channel_depth */
+									nbox_spread = 0.0;
+									if(bm->boxes[ij].current_botz < bm->min_channel_depth){
 										for(adbox=0; adbox<bm->boxes[ij].nconn; adbox++){
 											chkbox = bm->boxes[ij].ibox[adbox];
-											for(k=0; k<bm->boxes[chkbox].nz; k++){
-												newden[sp][n][k][chkbox] += newden[sp][n][k][ij] * bm->boxes[chkbox].area * bm->boxes[chkbox].dz[k] * tempdistrib[k][stage] / nbox_spread;
+											if(bm->boxes[chkbox].current_botz > bm->min_channel_depth){
+												nbox_spread += (bm->boxes[chkbox].area * bm->boxes[chkbox].current_botz);
 											}
 										}
 
-									/* Empty the shallows and flats */
-										for(k=0; k<bm->boxes[chkbox].nz; k++){
-											newden[sp][n][k][ij] = 0;
+										/* Move out into the channel - based on size of channel boxes */
+										if(nbox_spread > 0.0){
+											for(adbox=0; adbox<bm->boxes[ij].nconn; adbox++){
+												chkbox = bm->boxes[ij].ibox[adbox];
+												for(k=0; k<bm->boxes[chkbox].nz; k++){
+													newden[sp][n][k][chkbox] += newden[sp][n][k][ij] * bm->boxes[chkbox].area * bm->boxes[chkbox].dz[k] * tempdistrib[k][stage] / nbox_spread;
+												}
+											}
+
+										/* Empty the shallows and flats */
+											for(k=0; k<bm->boxes[chkbox].nz; k++){
+												newden[sp][n][k][ij] = 0;
+											}
 										}
 									}
 								}
 							}
 						}
+					}
 
-
-						/* Do final summation */
+					/* Do final summation */
+					for(n=0; n<ncohorts; n++){
+						if( n < age_mat)
+							stage = 0;
+						else
+							stage = 1;
 						for(ij=0; ij<bm->nbox; ij++){
 							if(bm->boxes[ij].type != BOUNDARY){
 								diff = bm->wcnz - bm->boxes[ij].nz;
@@ -1430,6 +1504,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					}
 					*/
 
+					/* Most likely need to rescale is environmental drivers invalidating some cells */
 					sumdiff = fabs(totboxden[n] - 1.0);
 					if((sumdiff > buffer_rounding) && (totboxden[n] > 0.0)){
 						/* Then entire population */
@@ -1446,23 +1521,31 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				/* For those species bearing live young update the recruit location
 				matrix to match adult distribution (for use in Vertebrate_Reproduction())*/
 				totad = 1.0;
-				if((bearlive || bm->flagtempdepend || (localised_recruit == at_parent_location) || (localised_recruit == larval_dispersal)) && (bm->TofY == StartDay[sp]) && (bm->t/86400.0 > 0.0) ){
+
+				if((bearlive || enviro_depend || (localised_recruit == at_parent_location) || (localised_recruit == larval_dispersal)) && (bm->TofY == StartDay[sp]) && (bm->t/86400.0 > 0.0) ){
 					totad = 0.0;
 					for(ij=0; ij<bm->nbox; ij++){
 						bm->recruit_hdistrib[ij][sp] = 0.0;
 						if(bm->boxes[ij].type != BOUNDARY){
 							for(k=0; k<bm->boxes[ij].nz; k++){
-								current_temp = bm->boxes[ij].tr[k][Temp_i];
-								if(bm->flagtempdepend && ((current_temp >= min_spawntemp_sp) && (current_temp <= max_spawntemp_sp)))
-									temp_effect = 1.0;
-								else if(!bm->flagtempdepend)
-									temp_effect = 1.0;
-								else
+
+								temp_effect = 1.0;
+								current_enviro = bm->boxes[ij].tr[k][Temp_i];
+								if(bm->flagtempdepend && ((current_enviro < min_spawntemp_sp) || (current_enviro > max_spawntemp_sp)))
 									temp_effect = 0.0;
+								salt_effect = 1.0;
+								current_enviro = bm->boxes[ij].tr[k][Salinity_i];
+								if(bm->flagsaltdepend && ((current_enviro < min_spawnsalt_sp) || (current_enviro > max_spawnsalt_sp)))
+									salt_effect = 0.0;
+								o2_effect = 1.0;
+								current_enviro = bm->boxes[ij].tr[k][Oxygen_i];
+								if(bm->flagO2depend && (current_enviro < min_o2_sp))
+									o2_effect = 0.0;
+
 								for(n=age_mat; n<ncohorts; n++){
 									/* Sum over current distribution of adult age groups */
 									bm->recruit_hdistrib[ij][sp] += newden[sp][n][k][ij] * temp_effect;
-									totad += newden[sp][n][k][ij] * temp_effect;
+									totad += newden[sp][n][k][ij] * temp_effect * salt_effect * o2_effect;
 
 									/*
 									if(sp == REP_id)
@@ -1513,7 +1596,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					if(bm->boxes[ij].type != BOUNDARY){
 
 						/* Normalise localised recruitment if necessary */
-						if((bearlive || bm->flagtempdepend || (localised_recruit == at_parent_location)) && (!bm->flagtempdepend && (totad != 1.0)) && (bm->TofY == StartDay[sp]) && (bm->t/86400.0 > 0.0)){
+						if((bearlive || enviro_depend || (localised_recruit == at_parent_location)) && (!enviro_depend && (totad != 1.0)) && (bm->TofY == StartDay[sp]) && (bm->t/86400.0 > 0.0)){
 							/* If not temperature dependent (when want to see effect of temperature potentially
 							hitting recruits differentially), normalise result - with regard to total population.
 							Shouldn't need to renormalise for stocks as already working off stock normalised basis
@@ -1862,18 +1945,23 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	int ij = 0, k = 0, n = 0, day_part = 0, pid = 0, layerk = 0, diffdeep = 0, totaldeep = 0,
 		sp = 0, flagsp = 0, migij = 0, sp_ddepend_move = 0, sp_geo_move = 0, spmigrate = 0,
 		cohort = 0, do_debug = 0, flag_sp = 0, sid = 0, nid = 0, cid = 0, spcat = 0;
-	double amt = 0, spSpeed = 0, sumnz1 = 0, sumnz2 = 0, current_temp = 0, min_temp_sp = 0, max_temp_sp = 0,
+	double amt = 0, spSpeed = 0, sumnz1 = 0, sumnz2 = 0, current_enviro = 0, min_temp_sp = 0, max_temp_sp = 0,
 		min_spawntemp_sp = 0, max_spawntemp_sp = 0, migperiod = 0, FSM_sp = 0, FSMG_sp = 0, migtime = 0,
-		oldden = 0, migbiom = 0, migbiom_basic = 0, FSMG_grow = 0, origamt = 0, totamt = 0;
+		oldden = 0, migbiom = 0, migbiom_basic = 0, FSMG_grow = 0, origamt = 0, totamt = 0, min_o2_sp = 0,
+		min_salt_sp = 0, max_salt_sp = 0, min_spawnsalt_sp = 0, max_spawnsalt_sp = 0;
 	double migtemp = 86400.0 / dt;
 	int maxdeep = bm->wcnz;
 	int qrt = bm->QofY;
 	int spinv;
+	int enviro_depend = 0;
 
 	if(bm->debug && ((bm->debug == debug_migrate) || ((bm->debug > debug_eat) || ((bm->debug > debug_spawn) && (bm->debug < debug_biom)))) && (bm->dayt > (bm->checkstart-1)))
 		do_debug = 1;
 	else
 		do_debug = 0;
+
+	if( bm->flagtempdepend || bm->flagsaltdepend || bm->flagO2depend )
+		enviro_depend = 1;
 
 	if(verbose)
 		printf("Dealing with invertebrate movement\n");
@@ -1929,6 +2017,11 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				max_temp_sp = bm->SP_prms[sp][max_move_temp_id];
 				min_spawntemp_sp = bm->SP_prms[sp][min_spawn_temp_id];
 				max_spawntemp_sp = bm->SP_prms[sp][max_spawn_temp_id];
+				min_salt_sp = bm->SP_prms[sp][min_move_salt_id];
+				max_salt_sp = bm->SP_prms[sp][max_move_salt_id];
+				min_spawnsalt_sp = bm->SP_prms[sp][min_spawn_salt_id];
+				max_spawnsalt_sp = bm->SP_prms[sp][max_spawn_salt_id];
+				min_o2_sp = bm->SP_prms[sp][min_O2_id];
 
 				spmigrate = (int)(bm->SP_prms[spinv][num_migrate_id]);
 				sp_geo_move = FunctGroupArray[fgIndex].sp_geo_move;
@@ -2070,8 +2163,28 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								}
 								*/
 
-								/* Total up the new proportions just to make sure */
+								/* Do environmental checks - FIX - This needs to be tidied up in new code where
+								   distinction between vertebrates and invertebrates reduced (talk to Bec)
+								  */
+								if(enviro_depend){
+									/* If temperature dependent check to see if temperatures suitable here.
+									   If not zero the entry. Simialrly for salinity and oxygen.
+									 */
+									current_enviro = bm->boxes[ij].tr[0][Temp_i];
+									if(bm->flagtempdepend && ((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp))){
+										newden[sp][cohort][0][ij] = 0.0;
+									}
+									current_enviro = bm->boxes[ij].tr[0][Salinity_i];
+									if(bm->flagsaltdepend && ((current_enviro < min_salt_sp) || (current_enviro > max_salt_sp))){
+										newden[sp][cohort][0][ij] = 0.0;
+									}	
+									current_enviro = bm->boxes[ij].tr[0][Oxygen_i];
+									if(bm->flagO2depend && (current_enviro < min_o2_sp)){
+										newden[sp][cohort][0][ij] = 0.0;
+									}
+								}
 
+								/* Total up the new proportions just to make sure */
 								totboxden[invert_propsum] += newden[sp][cohort][0][ij];
 
 								for(migij=0; migij<spmigrate; migij++){
@@ -2180,54 +2293,74 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 								/* Determine if redistribtion necessary */
 								totaldeep = bm->boxes[ij].nz;
-								if(!bm->flagtempdepend){
-									if(totaldeep < maxdeep){
-										/* If considering an invertebrate group in an area that is too
-										shallow to have all the water column layers present rescale */
-										diffdeep = maxdeep - totaldeep;
-										sumnz1 = 0.0;
-										sumnz2 = 0.0;
+
+								/* Start with ideal distribution */
+								if(totaldeep < maxdeep){
+									/* If considering an invertebrate group in an area that is too
+									shallow to have all the water column layers present rescale */
+									diffdeep = maxdeep - totaldeep;
+									sumnz1 = 0.0;
+									sumnz2 = 0.0;
+									for(k=0; k<bm->boxes[ij].nz; k++){
+										layerk = k + diffdeep;
+										//sumnz1 += distribINVERT_VERTICAL[day_part][layerk][n];
+										//sumnz2 += distribINVERT_VERTICAL[day_part][k][n];
+
+										sumnz1 += distrib_VERTICAL[day_part][layerk][cohort][fgIndex];
+										sumnz2 += distrib_VERTICAL[day_part][k][cohort][fgIndex];
+
+									}
+									if(sumnz1 < sumnz2){
 										for(k=0; k<bm->boxes[ij].nz; k++){
-											layerk = k + diffdeep;
-											//sumnz1 += distribINVERT_VERTICAL[day_part][layerk][n];
-											//sumnz2 += distribINVERT_VERTICAL[day_part][k][n];
-
-											sumnz1 += distrib_VERTICAL[day_part][layerk][cohort][fgIndex];
-											sumnz2 += distrib_VERTICAL[day_part][k][cohort][fgIndex];
+											//tempdistrib[k][0] = distribINVERT_VERTICAL[day_part][k][n] / sumnz2;
+											tempdistrib[k][0] = distrib_VERTICAL[day_part][k][cohort][fgIndex] / sumnz2;
 
 										}
-										if(sumnz1 < sumnz2){
-											for(k=0; k<bm->boxes[ij].nz; k++){
-												//tempdistrib[k][0] = distribINVERT_VERTICAL[day_part][k][n] / sumnz2;
-												tempdistrib[k][0] = distrib_VERTICAL[day_part][k][cohort][fgIndex] / sumnz2;
-
-											}
-										} else if(!sumnz1){
-											for(k=0; k<bm->boxes[ij].nz; k++)
-												tempdistrib[k][0] = 0;
-											k = k<bm->boxes[ij].nz - 1;
-											tempdistrib[k][0] = 1;
-										} else {
-											for(k=0; k<bm->boxes[ij].nz; k++){
-												layerk = k + diffdeep;
-												//tempdistrib[k][0] = distribINVERT_VERTICAL[day_part][layerk][n] / sumnz1;
-												tempdistrib[k][0] = distrib_VERTICAL[day_part][layerk][cohort][fgIndex] / sumnz1;
-
-
-											}
-										}
+									} else if(!sumnz1){
+										for(k=0; k<bm->boxes[ij].nz; k++)
+											tempdistrib[k][0] = 0;
+										k = k<bm->boxes[ij].nz - 1;
+										tempdistrib[k][0] = 1;
 									} else {
 										for(k=0; k<bm->boxes[ij].nz; k++){
-											//tempdistrib[k][0] = distribINVERT_VERTICAL[day_part][k][n];
-											tempdistrib[k][0] = distrib_VERTICAL[day_part][k][cohort][fgIndex];
+											layerk = k + diffdeep;
+											//tempdistrib[k][0] = distribINVERT_VERTICAL[day_part][layerk][n] / sumnz1;
+											tempdistrib[k][0] = distrib_VERTICAL[day_part][layerk][cohort][fgIndex] / sumnz1;
+
 
 										}
 									}
 								} else {
 									for(k=0; k<bm->boxes[ij].nz; k++){
-										current_temp = bm->boxes[ij].tr[k][Temp_i];
-										if((current_temp >= min_temp_sp) && (current_temp <= max_temp_sp)){
-											tempdistrib[k][0] = 1.0 / bm->boxes[ij].nz;
+										//tempdistrib[k][0] = distribINVERT_VERTICAL[day_part][k][n];
+										tempdistrib[k][0] = distrib_VERTICAL[day_part][k][cohort][fgIndex];
+
+									}
+								}
+
+								/* Correct for any environmental constraintts */
+								if(enviro_depend){
+									for(k=0; k<bm->boxes[ij].nz; k++){
+										if(bm->flagtempdepend){
+											current_enviro = bm->boxes[ij].tr[k][Temp_i];
+											if((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp)){
+												tempdistrib[k][juv_id] = 0.0;
+												tempdistrib[k][adult_id] = 0.0;
+											}
+										}
+										if(bm->flagsaltdepend){
+											current_enviro = bm->boxes[ij].tr[k][Salinity_i];
+											if((current_enviro < min_salt_sp) || (current_enviro > max_salt_sp)){
+												tempdistrib[k][juv_id] = 0.0;
+												tempdistrib[k][adult_id] = 0.0;
+											}
+										}
+										if(bm->flagO2depend){
+											current_enviro = bm->boxes[ij].tr[k][Oxygen_i];
+											if(current_enviro < min_o2_sp){
+												tempdistrib[k][juv_id] = 0.0;
+												tempdistrib[k][adult_id] = 0.0;
+											}
 										}
 									}
 								}

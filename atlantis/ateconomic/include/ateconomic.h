@@ -103,6 +103,7 @@ void    writePortMeas(FILE *fid, MSEBoxModel *bm);
 void	writePrices(FILE *fid, MSEBoxModel *bm);
 void	writeQuotaAlloc(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 void	writeRealEffortScehdule(FILE *fid, MSEBoxModel *bm);
+void	writeTemporalCatches(FILE *fid, MSEBoxModel *bm);
 void	writeTrades(FILE *fid, MSEBoxModel *bm);
 void	writeTradeMatrix(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 
@@ -114,6 +115,7 @@ FILE * initPortMeasFile(MSEBoxModel *bm);
 FILE * initPriceFile(MSEBoxModel *bm);
 FILE * initQuotaAllocFile(MSEBoxModel *bm);
 FILE * initRealEffortScheduleFile(MSEBoxModel *bm);
+FILE * initTemporalCatchFile(MSEBoxModel *bm);
 FILE * initTradesFile(MSEBoxModel *bm);
 FILE * initTradeMatrixFile(MSEBoxModel *bm);
 

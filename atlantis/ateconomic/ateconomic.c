@@ -81,11 +81,12 @@ void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
 			for(sp=0; sp<bm->K_num_fished_sp; sp++){
 				for(regid=0; regid<bm->K_num_active_reg; regid++){
 					RegCatch[nf][ns][regid][sp] = 0;
+					bm->QuotaAlloc[nf][ns][sp][DVtriggered_id] = 0;
+					bm->QuotaAlloc[nf][ns][sp][TAXtriggered_id] = 0;
 				}
 			}
 			
 			tot_marg_rent[nf][ns] = 0;
-
 		}
 	}
 
@@ -183,6 +184,11 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 	if(bm->newmonth && bm->reset_month_val){
+
+		/* Write out monthly catches */
+		Output_TemporalCatches( bm );
+
+		/* Reinit the arrays */
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
 			for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
 				for(sp=0; sp<bm->K_num_fished_sp; sp++){
