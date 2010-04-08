@@ -489,7 +489,7 @@ sedbin[3] = Macrophytes
 
 			/* If all within either the 10cm or 50cm bins without overlapping the transition */
 			if(staysmall || staybig){
-				for(sizeclass=0; sizeclass<bm->K_num_size; sizeclass++);{
+				for(sizeclass=0; sizeclass<bm->K_num_size; sizeclass++){
 					nextbin = (int)floor(ROUNDGUARD + (4 + startbin + sizeclass * numbin));  // 4 is the number of plankton bins
 					if(nextbin > pelbinbird-1)
 						nextbin = pelbinbird - 1;
@@ -513,7 +513,7 @@ sedbin[3] = Macrophytes
 				nbinbig = (int)(numbinB);
 
 				sizeclasstransit = 0;
-				for(sizeclass=0; sizeclass<bm->K_num_size-1; sizeclass++);{
+				for(sizeclass=0; sizeclass<bm->K_num_size-1; sizeclass++){
 					nextbin = (int)floor(ROUNDGUARD + (4 + startbin + sizeclass * numbin));  // 4 is the number of plankton bins
 					nextbinB = (int)floor(ROUNDGUARD + (4 + startbin + (sizeclass+1) * numbin));
 					if(nextbin <= pelbinbig && nextbinB > pelbinbig){
@@ -523,7 +523,7 @@ sedbin[3] = Macrophytes
 				}
 
 				/* All 10cm cases */
-				for(sizeclass=0; sizeclass<sizeclasstransit; sizeclass++);{
+				for(sizeclass=0; sizeclass<sizeclasstransit; sizeclass++){
 					nextbin = (int)floor(ROUNDGUARD + (4 + startbin + sizeclass * numbin));
 					for(k=0; k<nbin; k++){
 						bincount = nextbin + k;
@@ -569,7 +569,7 @@ sedbin[3] = Macrophytes
 				startbinbig = bincount;
 
 				/* All 50cm cases */
-				for(sizeclass=sizeclasstransit+1; sizeclass<bm->K_num_size; sizeclass++);{
+				for(sizeclass=sizeclasstransit+1; sizeclass<bm->K_num_size; sizeclass++){
 					nextbin = (int)floor(ROUNDGUARD + (4 + startbinbig + sizeclass * numbinB));
 					for(k=0; k<nbinbig; k++){
 						bincount = nextbin + k;
@@ -1140,7 +1140,7 @@ avgtl[8][z] = mean trophic level of vertebrates using a constant trophic level f
 	double catches = 0, sample = 0, d = 0, biom = 0, totcatch = 0, totbiom = 0,	catchesST = 0, biomST = 0,
 		totcatchA = 0, totcatchAST = 0, biomA = 0, biomAST = 0;
 
-	if(bm->dt == bm->tassessstart){
+	if(bm->dayt == bm->tassessstart){
 		for(z=0; z<bm->K_num_tot_assess; z++){
 			tl[3][z] = tl[0][z];
 			tl[4][z] = tl[1][z];

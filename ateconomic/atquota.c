@@ -22,6 +22,9 @@
 			   Added UseConstPrice so don't have to use market prices (for Dan Holland
 			   bioeconmic model using quota price model for instance)
 
+		    7/2/2010 Beth Fulton
+			   Added deemed values and taxes so can have economic incentives against overcatch etc
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -176,7 +179,6 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 							}
 
 							/* Record that deemed values active by recording the scalar being used */
-
 							for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
 								bm->QuotaAlloc[nf][ns][sp][DVtriggered_id] = DVscale;
 							}
@@ -210,11 +212,16 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 						//	fprintf(llogfp,"Time: %e, %s by %s has saleprice %e ", bm->dayt, bm->spNAME[spp_id], bm->fisheryNAME[nf], bm->SP_FISHERYprms[spp_id][nf][saleprice_id]);
 
 						if(do_stuff){
-							calcTax = max(bm->FixedMinTax, bm->SP_FISHERYprms[spp_id][nf][tax_id] * bm->SP_FISHERYprms[spp_id][nf][saleprice_id]);
+							calcTax = max(bm->SP_FISHERYprms[spp_id][nf][FixedMinTax_id], bm->SP_FISHERYprms[spp_id][nf][tax_id] * bm->SP_FISHERYprms[spp_id][nf][saleprice_id]);
 							bm->SP_FISHERYprms[spp_id][nf][taxpaid_id] = calcTax;
 
+							/* Record that deemed values active by recording the scalar being used */
+							for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+								bm->QuotaAlloc[nf][ns][sp][TAXtriggered_id] = calcTax;
+							}
+
 							//if(bm->dayt > bm->checkstart)
-							//	fprintf(llogfp,"now %e as applied tax %e ", bm->SP_FISHERYprms[spp_id][nf][saleprice_id], bm->SP_FISHERYprms[spp_id][nf][tax_id]);
+							//	fprintf(llogfp,"Time: %e, %s by %s has saleprice now %e as applied tax %e (catch_count: %e, discard_count: %e, quota: %e)\n", bm->dayt, bm->spNAME[spp_id], bm->fisheryNAME[nf], bm->SP_FISHERYprms[spp_id][nf][saleprice_id], bm->SP_FISHERYprms[spp_id][nf][tax_id], catch_count, discard_count, quota);
 						}
 
 						//if(bm->dayt > bm->checkstart)

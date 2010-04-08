@@ -158,7 +158,7 @@
  * add the line in the conversion code (in ecol_convertSetup()) to
  * tag the parameters.
  */
-#define numSpeciesParams 81
+#define numSpeciesParams 86
 #define numEcologyParams 25
 #define numEcologyStockParams 4
 
@@ -1809,8 +1809,10 @@ Parameter IDS for parameter arrays
 #define totquota_remain 46					/* Amount of owned quota remainging */
 #define origtax_id 47
 #define taxpaid_id 48
+#define FixedMinTax_id 49           /**< Fixed tax value */
+#define larger_extant_id 50
 
-#define tot_sp_specif_fishing_prms 49
+#define tot_sp_specif_fishing_prms 51
 
 /* id numbers for fisheries parameters */
 #define fisheriesactive_id 0
@@ -2262,8 +2264,9 @@ discards_id
 #define oldleased_id 21				/* So can track what is leased in since last lease price calculation */
 #define cummonthbycatch_id 22
 #define DVtriggered_id 23			/* Flag indicating whether the deemed values have kicked in for the species */
+#define TAXtriggered_id 24			/* Flag indicating whether the taxes on overcatch have kicked in for the species */
 
-#define K_num_sp_econ_prms 24
+#define K_num_sp_econ_prms 25
 
 /* Black book ids */
 #define expect_id 0
@@ -2438,8 +2441,13 @@ discards_id
 #define FrefA_id 144
 #define use_lever_id 145
 #define assessDataStream_id 146
+#define min_move_salt_id 147
+#define max_move_salt_id 148
+#define min_spawn_salt_id 149
+#define max_spawn_salt_id 150
+#define min_O2_id 151
 
-#define tot_prms 147 // total params
+#define tot_prms 152 // total params
 
 
 /******* Management model indices *******/
@@ -3676,6 +3684,10 @@ typedef struct
 							   within age phase */
 	int flagtempdepend;		/**< Flag indicating whether ecological activities
 							   (e.g. movement and spawning) temperature dependent */
+	int flagsaltdepend;		/**< Flag indicating whether ecological activities
+							   (e.g. movement and spawning) salinity dependent */
+	int flagO2depend;		/**< Flag indicating whether ecological activities
+							   (e.g. movement and spawning) oxygen dependent */
 	int flagsenesce;		/**< Flag indicating whether oldest individuals senesce */
 	int flagtsforcerecruit; /**< Flag indicating whether there is time series forcing
 							   of recruitment */
@@ -4307,8 +4319,6 @@ typedef struct
 	double GDP_Coefft;
 
 	double minValue;			  /**< Minimum value (cents) of a fish per kg */
-
-	double FixedMinTax;           /**< Fixed tax value */
 
 	double decom_return_coefft;	   /**< Coefficients for vessel exiting model - from Thebaud et al 2006 */
 	double resale_coeff;

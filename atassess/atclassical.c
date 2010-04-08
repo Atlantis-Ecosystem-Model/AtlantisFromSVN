@@ -128,9 +128,11 @@ prm_sp in the flag indicating whether assymetry assumed in the production model
 	double GRD = 1.2;
 
 	/* Current year since assessment started */
-	int YrMax = (int)floor(ROUNDGUARD + ((bm->dt - bm->tassessstart)/(86400.0 * 365.0)));
+	int YrMax = (int)floor(ROUNDGUARD + ((bm->dayt - bm->tassessstart)/365.0));
 	CTData = AllocInit1DArrayDouble(YrMax+1, 0.0);
 	ITData = AllocInit1DArrayDouble(YrMax+1, 0.0);
+
+	fprintf(ofp,"Doing %s with YrMax: %d, ROUNDGUARD: %e, dayt: %e, tassessstart: %e, bracket: %e\n", bm->spNAME[sp], YrMax, ROUNDGUARD, bm->dt, bm->tassessstart, ((bm->dt - bm->tassessstart)/365.0));
 
 	/* Number of dimensions in data arrays to be solved */
 	if((int)(prm_sp)){
@@ -523,7 +525,7 @@ prm_sp in this case is natural mortality (M) for use in VPA calculations
 	/* Number of dimensions in data arrays to be solved */
 	int Ndim = bm->K_num_cohorts;
 	/* Current year since assessment started */
-	int YrMax = (int)floor(ROUNDGUARD + ((bm->dt - bm->tassessstart)/(86400.0 * 365.0)));
+	int YrMax = (int)floor(ROUNDGUARD + ((bm->dayt - bm->tassessstart)/365.0));
 
 	/* Specify data type to use */
 	if((bm->SP_prms[sp][isbird_id] > 0) && (bm->SP_prms[sp][ismammal_id] > 0)){

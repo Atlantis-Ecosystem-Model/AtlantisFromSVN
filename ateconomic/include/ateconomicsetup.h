@@ -62,6 +62,8 @@ double
 	*SHCsalepricei = 0, *MB_changessalepricei = 0, *WDG_changessalepricei = 0,
 
 	*/
+	*FixedMinTaxi = 0,
+
 	*midwcCEP_betarevi = 0, *jigCEP_betarevi = 0, *midwcFP_betarevi = 0,
 	*dredgeBFS_betarevi = 0, *netFD_betarevi = 0, *netSH_betarevi = 0,
 	*plineFVO_betarevi = 0, *pseineFVO_betarevi = 0, *pseineFP_betarevi = 0,
@@ -226,6 +228,7 @@ char /**GVP_ecoefft = "GVP_ecoefft",
 	*FDPsaleprice = "FDPsaleprice",
 	*WHSsaleprice = "WHSsaleprice",
 */
+	*FixedMinTax = "FixedMinTax",
 	*midwcCEP_betarev = "midwcCEP_betarev",
 	*jigCEP_betarev = "jigCEP_betarev",
 	*midwcFP_betarev = "midwcFP_betarev",

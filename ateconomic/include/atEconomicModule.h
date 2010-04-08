@@ -36,6 +36,10 @@ typedef struct {
 	/* Trade matrix output file */
 	FILE *tradematrixfp;
 
+	/* Monthly catch reporting output file*/
+	FILE *tempcatchfp;
+
+
 }atEconomicStructure;
 
 

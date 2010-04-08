@@ -18,7 +18,11 @@
 				included in calculation of the revenue term.
 
 			02-02-2009 Bec Gorton
-			Removed a stray semicolon in Dynamic_Econ_Indicators.
+				Removed a stray semicolon in Dynamic_Econ_Indicators.
+
+			08-04-2010 Beth Fulton (for Bec Gorton)
+				There were errant semicolons after loops in CalcSizeSpectra().
+				They have been removed.
 
 ******************************************************************************/
 
