@@ -56,8 +56,7 @@
 #include "atsample.h"
 
 /* This routine calculates the diet matrices */
-void YearOfStomach(MSEBoxModel *bm, FILE *ofp)
-{
+void YearOfStomach(MSEBoxModel *bm, FILE *ofp) {
 	int bb = 0, b = 0, pred = 0, j = 0;
 	FPTYPE d = 0, sumin = 0, sumoff = 0, sumtot = 0;
 	int K_num_stomaches_small = (int) (ceil(K_num_stomaches / 100.0));
@@ -150,7 +149,7 @@ void YearOfStomach(MSEBoxModel *bm, FILE *ofp)
  availfood = probabiltity of encounter based on prey biomass in the ecosystem
  altavailfood = probability of encountering rare prey is increased
  */
-void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp){
+void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp) {
 	int pred = 0, j = 0, chrt = 0, i = 0, k = 0, kk = 0, prey = 0, ix = 0, sp = 0;
 	FPTYPE sum = 0, contrib = 0, KLP_sp = 0, KUP_sp;
 
@@ -170,27 +169,27 @@ void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp){
 		contribvert[j] = 0.0;
 
 	/* Setup food vector - invertebrate prey and detritus */
-	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-		if(FunctGroupArray[sp].isVertebrate == FALSE){
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isVertebrate == FALSE) {
 			food[i][WC] = biolbiom[i][b][WC];
-			if(FunctGroupArray[sp].isDetritus == TRUE){
+			if (FunctGroupArray[sp].isDetritus == TRUE) {
 				food[i][SED] = biolbiom[i][b][SED];
 			}
 		}
 		//food[i] = biolbiom[i][b];
 	}
-//	for (i = 0; i < PBinv_id; i++) {
-//		food[i] = biolbiom[i][b];
-//	}
-//	for (i = BDpred_id; i < bm->K_num_eweinvert; i++) {
-//		sp = SPpreyid[i];
-//		food[i] = biolbiom[sp][b];
-//	}
-//	for (i = DLpred_id; i < bm->K_num_tot_assess; i++) {
-//		sp = SPpreyid[i];
-//		ix = i - DLpred_id + bm->K_num_eweinvert;
-//		food[ix] = biolbiom[sp][b];
-//	}
+	//	for (i = 0; i < PBinv_id; i++) {
+	//		food[i] = biolbiom[i][b];
+	//	}
+	//	for (i = BDpred_id; i < bm->K_num_eweinvert; i++) {
+	//		sp = SPpreyid[i];
+	//		food[i] = biolbiom[sp][b];
+	//	}
+	//	for (i = DLpred_id; i < bm->K_num_tot_assess; i++) {
+	//		sp = SPpreyid[i];
+	//		ix = i - DLpred_id + bm->K_num_eweinvert;
+	//		food[ix] = biolbiom[sp][b];
+	//	}
 
 	/* Determine vertebrate biomass */
 	for (i = 0; i < bm->K_num_vert_sp; i++) {
@@ -210,11 +209,40 @@ void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp){
 
 	/* Set up usual case where encounter matches relative biomass in the ecosystem */
 	/* Those predator-prey interactions where gape size is ignored */
+
+	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+		if (FunctGroupArray[pred].isVertebrate == FALSE) {
+			if (FunctGroupArray[pred].isConsumer == FALSE) {
+				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+					availfood[pred][0][prey][0] = 0.0;
+				}
+			} else {
+				/* handle the rest of the invertebrates here */
+				if (FunctGroupArray[pred].isAssessed == TRUE) {
+					for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+
+						if(FunctGroupArray[prey].isVertebrate == TRUE){
+							availfood[pred][0][prey][adult_id] = food[j][WC] * dietpref[pred][0][prey][adult_id];
+							availfood[pred][0][prey][juv_id] = food[j][WC] * dietpref[pred][0][prey][juv_id];
+						}else{
+							if (FunctGroupArray[prey].isDetritus == TRUE) {
+								availfood[pred][prey] = food[j][WC] * dietpref[pred][0][prey][WC];
+								availfood[pred][prey] = food[j][SED] * dietpref[pred][0][prey][SED];
+							} else {
+								availfood[pred][prey] = food[j] * dietpref[pred][j];
+							}
+						}
+					}
+				}
+			}
+		}
+	}
 	for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
 		if (!CON[pred]) {
 			for (j = 0; j < bm->K_num_tot_assess; j++)
 				availfood[pred][j] = 0.0;
 		} else {
+
 			/* Invertebrates as prey */
 			for (j = 0; j < bm->K_num_eweinvert; j++) {
 				availfood[pred][j] = food[j] * dietpref[pred][j];
@@ -403,8 +431,7 @@ void Multinomial(int n, FPTYPE *p, int **count, int m, int pred)
 
  Assumes coefftmat[pred][prey] and diet[pred][prey]
  */
-void CalculateTrophicLevels(MSEBoxModel *bm, FPTYPE **tl, FPTYPE **indiet, FPTYPE **offdiet, FPTYPE **totdiet, FILE *ofp)
-{
+void CalculateTrophicLevels(MSEBoxModel *bm, FPTYPE **tl, FPTYPE **indiet, FPTYPE **offdiet, FPTYPE **totdiet, FILE *ofp) {
 	int i = 0, j = 0;
 	FPTYPE ans = 0;
 
@@ -489,14 +516,12 @@ void CalculateTrophicLevels(MSEBoxModel *bm, FPTYPE **tl, FPTYPE **indiet, FPTYP
 }
 
 /*************************** Model Set-up Routines ****************************/
-
-void setPreferenceMatrix(MSEBoxModel *bm, FILE *ofp)
 /* This routine constructs the preference matrix used to calculate
  the diet matrices (order of prey inverts_pred_id, juvenile and adult of each
  vertebrate group and then the detritus groups. Note: for vertebrates there
  is a diet entry for adults and another for juveniles
  */
-{
+void setPreferenceMatrix(MSEBoxModel *bm, FILE *ofp) {
 	double sum;
 	int pred, predStage, prey, preyStage;
 	int maxHabitat, habitat;
@@ -504,13 +529,11 @@ void setPreferenceMatrix(MSEBoxModel *bm, FILE *ofp)
 	/* Initialise */
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 		for (predStage = 0; predStage < 2; predStage++) {
-			for (prey = 0; prey < bm->K_num_tot_sp; prey++)
+			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 				for (preyStage = 0; preyStage < 2; preyStage++) {
-					for (habitat = 0; habitat < 2; habitat++) {
-						dietpref[pred][predStage][prey][preyStage][habitat] = 0.0;
-					}
-
+					dietpref[pred][predStage][prey][preyStage] = 0.0;
 				}
+			}
 		}
 	}
 
@@ -525,12 +548,12 @@ void setPreferenceMatrix(MSEBoxModel *bm, FILE *ofp)
 					case AGE_STRUCTURED: /* intentional follow through */
 					case AGE_STRUCTURED_BIOMASS:
 						for (preyStage = 0; preyStage <= 1; preyStage++) {
-							dietpref[pred][predStage][prey][preyStage][WC] = bm->pSPVERTeat[pred][prey][predStage][preyStage];
+							dietpref[pred][predStage][prey][preyStage] = bm->pSPVERTeat[pred][prey][predStage][preyStage];
 						}
 						break;
 					case BIOMASS:
 						preyStage = 0;
-						dietpref[pred][predStage][prey][preyStage][WC] = bm->pSPVERTeat[pred][prey][predStage][preyStage];
+						dietpref[pred][predStage][prey][preyStage] = bm->pSPVERTeat[pred][prey][predStage][preyStage];
 						break;
 					}
 				}
@@ -549,7 +572,7 @@ void setPreferenceMatrix(MSEBoxModel *bm, FILE *ofp)
 						for (predStage = 0; predStage <= 1; predStage++) {
 							sum += FunctGroupArray[pred].pSPEat[predStage][prey][wc_id];
 						}
-						dietpref[pred][0][prey][preyStage][WC] = sum / 2;
+						dietpref[pred][0][prey][preyStage] = sum / 2;
 					}
 
 					break;
@@ -560,17 +583,18 @@ void setPreferenceMatrix(MSEBoxModel *bm, FILE *ofp)
 						/* allow for the sediment and wc values */
 						for (habitat = wc_id; habitat <= sed_id; habitat++) {
 							sum = 0.0;
+							/* Need to allow for the adult and juv age_sturctured_biomass prey values */
 							for (predStage = 0; predStage <= 1; predStage++) {
-								sum += FunctGroupArray[pred].pSPEat[0][prey][habitat];
+								sum += FunctGroupArray[pred].pSPEat[predStage][prey][habitat];
 							}
-							dietpref[pred][0][prey][preyStage][habitat] = sum / 2;
+							dietpref[pred][0][prey][habitat] = sum / 2;
 						}
 					} else {
 						sum = 0.0;
 						for (predStage = 0; predStage <= 1; predStage++) {
-							sum += FunctGroupArray[pred].pSPEat[0][prey][WC];
+							sum += FunctGroupArray[pred].pSPEat[predStage][prey][WC];
 						}
-						dietpref[pred][0][prey][preyStage][WC] = sum / 2;
+						dietpref[pred][0][prey][0] = sum / 2;
 					}
 
 					break;
@@ -580,12 +604,9 @@ void setPreferenceMatrix(MSEBoxModel *bm, FILE *ofp)
 
 			break;
 		case BIOMASS:
-			if (FunctGroupArray[pred].isDetritus == TRUE) {
-				maxHabitat = sed_id;
-
-			} else {
-				maxHabitat = wc_id;
-			}
+			/* Need to remember that detritus will not be a predator so we don't need to worry about the
+			 * location of the detritus predators.
+			 */
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 				/* If this is a detritus group then we need to allow for sediment and water column values */
 
@@ -594,17 +615,17 @@ void setPreferenceMatrix(MSEBoxModel *bm, FILE *ofp)
 				case AGE_STRUCTURED: /* intentional follow through */
 				case AGE_STRUCTURED_BIOMASS:
 					for (preyStage = 0; preyStage <= 1; preyStage++) {
-						dietpref[pred][0][prey][preyStage][WC] += FunctGroupArray[pred].pSPEat[preyStage][prey][wc_id];
+						dietpref[pred][0][prey][preyStage] = FunctGroupArray[pred].pSPEat[preyStage][prey][wc_id];
 					}
 					break;
 				case BIOMASS:
 					if (FunctGroupArray[prey].isDetritus == TRUE) {
 						/* allow for the sediment and wc values */
 						for (habitat = wc_id; habitat <= sed_id; habitat++) {
-							dietpref[pred][0][prey][0][habitat] += FunctGroupArray[pred].pSPEat[0][prey][habitat];
+							dietpref[pred][0][prey][habitat] = FunctGroupArray[pred].pSPEat[0][prey][habitat];
 						}
 					} else {
-						dietpref[pred][0][prey][0][WC] += FunctGroupArray[pred].pSPEat[0][prey][wc_id];
+						dietpref[pred][0][prey][0] = FunctGroupArray[pred].pSPEat[0][prey][wc_id];
 					}
 					break;
 				}

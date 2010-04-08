@@ -3,7 +3,10 @@
  *	\brief Functions to load the assessment parameters from the manage.xml input document.
  *	Created: 26-10-2009 Bec Gorton CSIRO 2009
  *
+ *	Changes:
  *
+ *	08-04-2010 Bec Gorton
+ *	Removed the CON input array as we can just use the isConsumer flag in the functional group input file.
  *
  */
 
@@ -361,19 +364,19 @@ void readAssessFishingSelectivityXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 
 
 
-void readDietInformationXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
-
-	xmlNodePtr groupingNode;
-	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Diet_Information");
-	if (groupingNode == NULL)
-		quit("readdietInformationXML: Diet_Information attribute group not found.\n");
-
-
-	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, groupingNode, binary_check, "CONid", (FPTYPE **) &CON, bm->K_num_tot_assess);
-
-
-	//createNodeValueNextLine(fp, groupingNode, "CONid", "Vector identifying each group as a consumer (1) or non-consumer (0)", "", BOOLEAN);
-}
+//void readDietInformationXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
+//
+//	xmlNodePtr groupingNode;
+//	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Diet_Information");
+//	if (groupingNode == NULL)
+//		quit("readdietInformationXML: Diet_Information attribute group not found.\n");
+//
+//
+//	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, groupingNode, binary_check, "CONid", (FPTYPE **) &CON, bm->K_num_tot_assess);
+//
+//
+//	//createNodeValueNextLine(fp, groupingNode, "CONid", "Vector identifying each group as a consumer (1) or non-consumer (0)", "", BOOLEAN);
+//}
 
 
 void readDetritusXML(MSEBoxModel *bm,  xmlNodePtr rootnode) {
@@ -488,8 +491,8 @@ int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
 
 	/* identifier as producer or consumer
 	 CON = 0 if a non-consumer, 1 for consumer */
-	printf("Create assessment consumer parameter vectors\n");
-	CON = (int *) i_alloc1d(bm->K_num_tot_assess);
+	//printf("Create assessment consumer parameter vectors\n");
+	//CON = (int *) i_alloc1d(bm->K_num_tot_assess);
 
 	/* detritus inputs and flows */
 	printf("Create assessment detritus flow vectors\n");
@@ -517,7 +520,7 @@ int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
 	readErrorVarianceXML(bm, inputDoc->children);
 	readVertParamsXML(bm, inputDoc->children);
 	readAssessFishingSelectivityXML(bm, inputDoc->children);
-	readDietInformationXML(bm, inputDoc->children);
+	//readDietInformationXML(bm, inputDoc->children);
 	readDetritusXML(bm, inputDoc->children);
 	readAssessmentParamsXML(bm, inputDoc->children);
 

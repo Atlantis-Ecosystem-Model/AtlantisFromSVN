@@ -96,15 +96,15 @@ extern int	  *SPmappreyid;
 extern char   **spNetName, **spInvName;
 
 /* Parameter arrays */
-extern int    *CON;
+//extern int    *CON;
 extern int    *InOffshorei;
 
 extern FPTYPE **aprm;
 extern FPTYPE *avginvsze;
 extern FPTYPE *contribvert;
-extern FPTYPE *CONii;
+//extern FPTYPE *CONii;
 extern FPTYPE **detrit_import;
-extern FPTYPE *****dietpref;
+extern FPTYPE ****dietpref;
 extern FPTYPE *DiscardFate;
 //extern FPTYPE *limaxi;
 //extern FPTYPE **lwprm;
@@ -184,7 +184,7 @@ extern int	   **stomachs;
 
 extern FPTYPE **coefftmat;
 extern FPTYPE ***cvsample;
-extern FPTYPE *food;
+extern FPTYPE **food;
 extern FPTYPE *fooditems;
 extern FPTYPE **globalfledge;
 extern FPTYPE **globalpd;

@@ -278,12 +278,6 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 			if (debug)
 				fprintf(llogfp, "FunctGroupArray[%d].sp_geo_move = %d\n", i, FunctGroupArray[i].sp_geo_move);
 
-			// Get the move_id
-			varStr = strtok(NULL, seps);
-			FunctGroupArray[i].moveID = atoi(varStr);
-			if (debug)
-				fprintf(llogfp, "FunctGroupArray[%d].moveID = %d\n", i, FunctGroupArray[i].moveID);
-
 			// Get the habitat type
 			varStr = strtok(NULL, seps);
 			FunctGroupArray[i].habitat_type = atoi(varStr);
@@ -370,6 +364,12 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 			if (debug)
 				fprintf(llogfp, "FunctGroupArray[%d].isPredator = %d\n\n", i, FunctGroupArray[i].isPredator);
 
+			/* Is assessed */
+			varStr = strtok(NULL, seps);
+			FunctGroupArray[i].isAssessed = atoi(varStr);
+			if (debug)
+				fprintf(llogfp, "FunctGroupArray[%d].isAssessed = %d\n\n", i, FunctGroupArray[i].isAssessed);
+
 			/* Is producer */
 			FunctGroupArray[i].isProducer = FALSE;
 			if (FunctGroupArray[i].isVertebrate == FALSE) {
@@ -414,33 +414,31 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 	FunctGroupArray[CEPguild_id].groupType = AGE_STRUCTURED_BIOMASS;
 
 	/* Set the additional flags */
-	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
-		if(FunctGroupArray[guild].isVertebrate == TRUE){
-			if(FunctGroupArray[guild].invert_type == SM_INF || FunctGroupArray[guild].invert_type == LG_INF){
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+			if (FunctGroupArray[guild].invert_type == SM_INF || FunctGroupArray[guild].invert_type == LG_INF) {
 				FunctGroupArray[guild].isInfauna == TRUE;
-			}else{
+			} else {
 				FunctGroupArray[guild].isInfauna == FALSE;
 			}
 
-			if(FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER ||
-					FunctGroupArray[guild].invert_type == MOB_EP_OTHER || FunctGroupArray[guild].invert_type == PHYTOBE ||
-					FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS ||
-					FunctGroupArray[guild].invert_type == SEAGRASS ){
+			if (FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER || FunctGroupArray[guild].invert_type
+					== MOB_EP_OTHER || FunctGroupArray[guild].invert_type == PHYTOBE || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
+					|| FunctGroupArray[guild].invert_type == SEAGRASS) {
 				FunctGroupArray[guild].isEpiFauna == TRUE;
-			}else{
+			} else {
 				FunctGroupArray[guild].isEpiFauna == FALSE;
 			}
 
 			/* Set the primary producer flag */
-			if(FunctGroupArray[guild].invert_type == SM_PHY || FunctGroupArray[guild].invert_type == LG_PHY ||
-					FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS ||
-					FunctGroupArray[guild].invert_type == DINOFLAG){
+			if (FunctGroupArray[guild].invert_type == SM_PHY || FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == PHYTOBEN
+					|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS || FunctGroupArray[guild].invert_type == DINOFLAG) {
 				FunctGroupArray[guild].isPrimaryProducer = TRUE;
-			}else{
+			} else {
 				FunctGroupArray[guild].isPrimaryProducer = FALSE;
 			}
 
-		}else{
+		} else {
 			FunctGroupArray[guild].isInfauna == FALSE;
 			FunctGroupArray[guild].isEpiFauna == FALSE;
 		}

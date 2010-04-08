@@ -11,6 +11,10 @@
 
     Revisions:
 
+
+    08-04-2010 Bec Gorton
+    Removed the CON array as we can now just use the isConsumer flag in the functional group definition file.
+
 *********************************************************************/
 
 /* Index arrays */
@@ -22,13 +26,13 @@ int	   *SPpreyid = 0;
 char   **spNetName, **spInvName;
 
 /* Parameter arrays */
-int    *CON = 0;
+//int    *CON = 0;
 int    *InOffshorei = 0;
 
 FPTYPE **aprm = 0;
 FPTYPE *avginvsze = 0;
 FPTYPE *contribvert = 0;
-FPTYPE *CONii = 0;
+//FPTYPE *CONii = 0;
 FPTYPE **detrit_import = 0;
 FPTYPE *****dietpref = 0;
 FPTYPE *DiscardFate = 0;
@@ -179,7 +183,7 @@ int	   **stomachs = 0;
 
 FPTYPE **coefftmat = 0;
 FPTYPE ***cvsample = 0;
-FPTYPE *food = 0;
+FPTYPE **food = 0;
 FPTYPE *fooditems = 0;
 FPTYPE **globalfledge = 0;
 FPTYPE **globalpd = 0;

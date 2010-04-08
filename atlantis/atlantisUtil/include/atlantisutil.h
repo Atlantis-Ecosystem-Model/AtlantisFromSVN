@@ -408,7 +408,6 @@ typedef struct {
     int isVertebrate;					/**< TRUE if the group are vertebrates, FALSE if they are invertebrates */
     int isMobile;						/**< TRUE if the group can move out of current layer (either horizontally or vertically) using movement and migration code */
     int sp_geo_move;					/**< TODO: Find out what this is about */
-    int moveID;							/**< This will be gone soon.*/
     int migrationID;					/**< */
     int isImpacted;						/**< True if the functional group is impacted by fishing.*/
     int isFished;						/**< True if the functional group is fished.*/
@@ -419,6 +418,7 @@ typedef struct {
     int isGrazer;                       /**< True if this functional group is a grazer */
 	int isConsumer;
 	int isPredator;
+	int isAssessed;
 	int isBacteria;
 	int isInfauna;
 	int isEpiFauna;

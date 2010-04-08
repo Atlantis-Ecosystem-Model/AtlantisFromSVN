@@ -53,6 +53,7 @@
  07-04-2010 Bec Gorton
  Resized the invstockinfo array from bm->K_num_invfished to K_num_tot_sp
  Resized the globalfledge array from K_num_charis to K_num_tot_sp
+ Resized the food array from bm->K_num_eweinvert + bm->K_num_detritus to k_num_tot_sp, 2;
  *************************************************************************/
 
 #include <stdarg.h>
@@ -161,7 +162,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Setup preference matrix array */
 	//dietpref = (FPTYPE **)alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
-	dietpref = (FPTYPE *****) d_alloc5d(2, 2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
+	dietpref = (FPTYPE ****) d_alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
 
 	/* Copy over consumer status to integer vector and free read-in vector
 	 in setPreferenceMatrix() */
@@ -317,7 +318,10 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	cvsample = (FPTYPE ***) alloc3d(bm->nfzones, bm->K_num_tot_sp, 3);
 	divfn = (int **) i_alloc2d(bm->nfzones, bm->K_num_vert_sp);
 	divsp = (int **) i_alloc2d(bm->nfzones, bm->K_num_invert + bm->K_num_vert_sp);
-	food = (FPTYPE *) alloc1d(bm->K_num_eweinvert + bm->K_num_detritus);
+
+	/* Allow for the sediment and wc value of detritus  - could possibly be smarter about this or split them.*/
+	food = (FPTYPE *) alloc2d(2, bm->K_num_tot_sp);
+
 	fooditems = (FPTYPE *) alloc1d(bm->K_num_tot_assess);
 	globalfledge = (FPTYPE **) alloc2d(bm->K_num_tot_sp, 3);
 	globalpd = (FPTYPE **) alloc2d(6, 2);
@@ -947,13 +951,13 @@ void freeAssess(MSEBoxModel *bm) {
 	// free1d(limaxi);
 	free2d(qprm);
 	free2d(aprm);
-	i_free1d(CON);
+	//i_free1d(CON);
 	free2d(detrit_import);
 	free1d(DiscardFate);
 	free1d(Rmax);
 	free1d(avginvsze);
 	i_free1d(InOffshorei);
-	d_free5d(dietpref);
+	d_free4d(dietpref);
 	free1d(samplearea);
 	free1d(totalarea);
 	free1d(zonearea);
@@ -1011,7 +1015,7 @@ void freeAssess(MSEBoxModel *bm) {
 	free3d(cvsample);
 	i_free2d(divfn);
 	i_free2d(divsp);
-	free1d(food);
+	free2d(food);
 	free1d(fooditems);
 	free2d(globalfledge);
 
