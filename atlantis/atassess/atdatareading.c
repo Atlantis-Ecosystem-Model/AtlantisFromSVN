@@ -71,18 +71,24 @@ void InitDataArray(MSEBoxModel *bm)
 			physprocess[k][b] = 0.0;
 		for (k = 0; k < 9; k++)
 			phys[k][b] = 0.0;
-		for (k = 0; k < bm->K_num_invert + bm->K_num_detritus; k++)
-			biolbiom[k][b] = 0.0;
 		for (k = 0; k < bm->K_num_tot_sp; k++) {
-			biolprod[k][b][WC] = 0.0;
-			biolprod[k][b][SED] = 0.0;
+			biolprod[k][b] = 0.0;
+			biolbiom[k][b][WC] = 0.0;
+			biolbiom[k][b][SED] = 0.0;
 		}
-		for (k = 0; k < bm->K_num_eat; k++)
-			bioleat[k][b] = 0.0;
-		for (chrt = 0; chrt < bm->K_num_cohorts; chrt++) {
-			for (k = 0; k < bm->K_num_vert_sp; k++) {
-				for (j = 0; j < 7; j++) {
-					biolVERTinfo[j][k][chrt][b] = 0.0;
+		// TOD: Check with Beth about the bacteria being included in the biomeat arrays.
+		for (k = 0; k < bm->K_num_tot_sp; k++) {
+			if (FunctGroupArray[k].isVertebrate == FALSE && (FunctGroupArray[k].isPredator == TRUE || FunctGroupArray[k].isBacteria == TRUE)) {
+				bioleat[k][b] = 0.0;
+			}
+		}
+
+		for (k = 0; k < bm->K_num_tot_sp; k++) {
+			if (FunctGroupArray[k].isVertebrate == TRUE) {
+				for (chrt = 0; chrt < FunctGroupArray[k].numCohorts; chrt++) {
+					for (j = 0; j < 7; j++) {
+						biolVERTinfo[j][k][chrt][b] = 0.0;
+					}
 				}
 			}
 		}
@@ -306,17 +312,17 @@ void PopulateArrays(MSEBoxModel *bm, FILE *ofp)
 						case LG_INF:
 							if (bm->flagecosysassess)
 								for (k = 0; k < bm->sednz; k++)
-									biolbiom[sp][b] += bm->sedtr[b][k][FunctGroupArray[sp].totNTracers[cohort]] * bm->boxes[b].sm.dz[k];
+									biolbiom[sp][b][WC] += bm->sedtr[b][k][FunctGroupArray[sp].totNTracers[cohort]] * bm->boxes[b].sm.dz[k];
 
 							break;
 						case PHYTOBEN:
 							if (bm->flagecosysassess) {
 								if (FunctGroupArray[sp].habitat_type == SED)
 									for (k = 0; k < bm->sednz; k++)
-										biolbiom[sp][b] += bm->sedtr[b][k][FunctGroupArray[sp].totNTracers[cohort]] * bm->boxes[b].sm.dz[k];
+										biolbiom[sp][b][WC] += bm->sedtr[b][k][FunctGroupArray[sp].totNTracers[cohort]] * bm->boxes[b].sm.dz[k];
 
 								else
-									biolbiom[sp][b] += bm->epi[b][FunctGroupArray[sp].totNTracers[cohort]];
+									biolbiom[sp][b][WC] += bm->epi[b][FunctGroupArray[sp].totNTracers[cohort]];
 							}
 							break;
 						case REF_DET:
@@ -332,15 +338,16 @@ void PopulateArrays(MSEBoxModel *bm, FILE *ofp)
 							break;
 						case SED_EP_FF:
 						case MOB_EP_OTHER:
-							biolbiom[sp][b] += bm->epi[b][FunctGroupArray[sp].totNTracers[cohort]];
+							biolbiom[sp][b][WC] += bm->epi[b][FunctGroupArray[sp].totNTracers[cohort]];
 							break;
 
 						case LG_ZOO:
 							for (k = 0; k < bm->wcnz; k++) {
-								if (FunctGroupArray[sp].isHarvested == TRUE)
-									biolbiom[sp][b] += bm->wctr[b][k][FunctGroupArray[sp].totNTracers[cohort]] * bm->boxes[b].dz[k];
+								if (sp == ZLguild_id)
+									//if (FunctGroupArray[sp].isHarvested == TRUE)
+									biolbiom[sp][b][WC] += bm->wctr[b][k][FunctGroupArray[sp].totNTracers[cohort]] * bm->boxes[b].dz[k];
 								else if (bm->flagecosysassess)
-									biolbiom[sp][b] += bm->wctr[b][k][FunctGroupArray[sp].totNTracers[cohort]] * bm->boxes[b].dz[k];
+									biolbiom[sp][b][WC] += bm->wctr[b][k][FunctGroupArray[sp].totNTracers[cohort]] * bm->boxes[b].dz[k];
 							}
 							break;
 						case SM_ZOO:
@@ -349,20 +356,22 @@ void PopulateArrays(MSEBoxModel *bm, FILE *ofp)
 						case PL_BACT:
 							for (k = 0; k < bm->wcnz; k++) {
 								if (bm->flagecosysassess)
-									biolbiom[sp][b] += bm->wctr[b][k][FunctGroupArray[sp].totNTracers[cohort]] * bm->boxes[b].dz[k];
+									biolbiom[sp][b][WC] += bm->wctr[b][k][FunctGroupArray[sp].totNTracers[cohort]] * bm->boxes[b].dz[k];
 							}
 
 							break;
 						case CEP:
 						case PWN:
 							for (k = 0; k < bm->wcnz; k++) {
-								biolbiom[sp][b] += bm->wctr[b][k][FunctGroupArray[sp].totNTracers[cohort]] * bm->boxes[b].dz[k];
+								biolbiom[sp][b][WC] += bm->wctr[b][k][FunctGroupArray[sp].totNTracers[cohort]] * bm->boxes[b].dz[k];
 							}
 							break;
 						case SED_EP_OTHER:
 							// Do nothing.
 							break;
-
+						default:
+							/* Do nothing */
+							break;
 						}
 					}
 				}
@@ -437,154 +446,154 @@ void PopulateArrays(MSEBoxModel *bm, FILE *ofp)
 
 			if (verbose > 2) {
 				if (bm->flagecosysassess) {
-					for (k = 0; k < bm->K_num_tot_sp; k++){
-						if(FunctGroupArray[k].isVertebrate == TRUE){
+					for (k = 0; k < bm->K_num_tot_sp; k++) {
+						if (FunctGroupArray[k].isVertebrate == TRUE) {
 							fprintf(ofp, "biolbiom[%d][%d][WC]: %e\n", k, b, biolbiom[k][b][WC]);
-							if(FunctGroupArray[k].isDetritus == TRUE){
-								printf(ofp, "biolbiom[%d][%d][SED]: %e\n", k, b, biolbiom[k][b][SED]);
+							if (FunctGroupArray[k].isDetritus == TRUE) {
+								fprintf(ofp, "biolbiom[%d][%d][SED]: %e\n", k, b, biolbiom[k][b][SED]);
 							}
 						}
 					}
 				}
 
-				for (k = 0; k < bm->K_num_vert_sp; k++)
-					for (z = 0; z < bm->K_num_cohorts; z++)
-						for (ij = 0; ij < 7; ij++)
-							fprintf(ofp, "biolVERT[%d][%d][%d][%d]: %e\n", ij, k, z, b, biolVERTinfo[ij][k][z][b]);
+				for (k = 0; k < bm->K_num_tot_sp; k++) {
+					if (FunctGroupArray[k].isVertebrate == TRUE) {
+						for (z = 0; z < FunctGroupArray[k].numCohorts; z++)
+							for (ij = 0; ij < 7; ij++)
+								fprintf(ofp, "biolVERT[%d][%d][%d][%d]: %e\n", ij, k, z, b, biolVERTinfo[ij][k][z][b]);
+					}
+				}
 			}
 
 			/** Production and consumption data - i.e. fisheries independent data **/
-			if (bm->flagecosysassess) {
+				if (bm->flagecosysassess) {
 
-				/* Invertebrates */
-				/* for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+					/* Invertebrates */
 
-				 if (FunctGroupArray[sp].isVertebrate == FALSE) {
-				 if(FunctGroupArray[sp].invert_type != RET_DET && FunctGroupArray[sp].invert_type != LAB_DET) {
-				 switch (FunctGroupArray[sp].habitat_type) {
-				 case WC:
-				 biolprod[sp][b] += bm->diagnost[b][FunctGroupArray[sp].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
-				 break;
-				 case SED:
-				 biolprod[sp][b] += bm->diagnost[b][FunctGroupArray[sp].prodnTracers[0]] *  sed_dz;
-				 break;
+					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+						if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isDetritus == FALSE) {
 
-				 case EPIFAUNA:
-				 biolprod[sp][b] += bm->diagnost[b][FunctGroupArray[sp].prodnTracers[0]];
-				 break;
-				 }
-				 }
-
-				 if (
-				 FunctGroupArray[sp].invert_type != RET_DET &&
-				 FunctGroupArray[sp].invert_type != LAB_DET &&
-				 FunctGroupArray[sp].invert_type != PHYTOBEN
-				 ) {
-				 switch (FunctGroupArray[sp].habitat_type) {
-				 case WC:
-
-				 bioleat[sp][b] += bm->diagnost[b][FunctGroupArray[sp].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
-				 break;
-				 case SED:
-				 bioleat[sp][b] += bm->diagnost[b][FunctGroupArray[sp].GrazingTracers[0]] *  sed_dz;
-				 break;
-
-				 case EPIFAUNA:
-				 bioleat[sp][b] += bm->diagnost[b][FunctGroupArray[sp].GrazingTracers[0]];
-				 break;
-				 }
-				 }
-				 }
-				 }
-				 */
-
-				biolprod[PLinv_id][b] += bm->diagnost[b][FunctGroupArray[PLguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
-				biolprod[PSinv_id][b] += bm->diagnost[b][FunctGroupArray[PSguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
-				biolprod[DFinv_id][b] += bm->diagnost[b][FunctGroupArray[DFguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
-				biolprod[ZSinv_id][b] += bm->diagnost[b][FunctGroupArray[ZSguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
-				biolprod[ZMinv_id][b] += bm->diagnost[b][FunctGroupArray[ZMguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
-				biolprod[ZLinv_id][b] += bm->diagnost[b][FunctGroupArray[ZLguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
-				biolprod[ZGinv_id][b] += bm->diagnost[b][FunctGroupArray[ZGguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
-				biolprod[CEPinv_id][b] += bm->diagnost[b][FunctGroupArray[CEPguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
-				biolprod[PWNinv_id][b] += bm->diagnost[b][FunctGroupArray[PWNguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
-				biolprod[PBinv_id][b] += bm->diagnost[b][FunctGroupArray[PBguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
-
-				biolprod[MBinv_id][b] += bm->diagnost[b][FunctGroupArray[MBguild_id].prodnTracers[0]] * sed_dz;
-				biolprod[BBinv_id][b] += bm->diagnost[b][FunctGroupArray[BBguild_id].prodnTracers[0]] * sed_dz;
-				biolprod[BOinv_id][b] += bm->diagnost[b][FunctGroupArray[BOguild_id].prodnTracers[0]] * sed_dz;
-				biolprod[BDinv_id][b] += bm->diagnost[b][FunctGroupArray[BDguild_id].prodnTracers[0]] * sed_dz;
-				biolprod[BCinv_id][b] += bm->diagnost[b][FunctGroupArray[BCguild_id].prodnTracers[0]] * sed_dz;
-				biolprod[SGinv_id][b] += bm->diagnost[b][FunctGroupArray[SGguild_id].prodnTracers[0]];
-				biolprod[MAinv_id][b] += bm->diagnost[b][FunctGroupArray[MAguild_id].prodnTracers[0]];
-				biolprod[BGinv_id][b] += bm->diagnost[b][FunctGroupArray[BGguild_id].prodnTracers[0]];
-				biolprod[BMSinv_id][b] += bm->diagnost[b][FunctGroupArray[BMSguild_id].prodnTracers[0]];
-				biolprod[BMDinv_id][b] += bm->diagnost[b][FunctGroupArray[BMDguild_id].prodnTracers[0]];
-				biolprod[BMLinv_id][b] += bm->diagnost[b][FunctGroupArray[BMLguild_id].prodnTracers[0]];
-				biolprod[BFSinv_id][b] += bm->diagnost[b][FunctGroupArray[BFSguild_id].prodnTracers[0]];
-				biolprod[BFFinv_id][b] += bm->diagnost[b][FunctGroupArray[BFFguild_id].prodnTracers[0]];
-				biolprod[BFDinv_id][b] += bm->diagnost[b][FunctGroupArray[BFDguild_id].prodnTracers[0]];
-
-				bioleat[PBeat_id][b] += bm->diagnost[b][FunctGroupArray[PBguild_id].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
-				bioleat[ZSeat_id][b] += bm->diagnost[b][FunctGroupArray[ZSguild_id].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
-				bioleat[ZMeat_id][b] += bm->diagnost[b][FunctGroupArray[ZMguild_id].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
-				bioleat[ZLeat_id][b] += bm->diagnost[b][FunctGroupArray[ZLguild_id].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
-				bioleat[ZGeat_id][b] += bm->diagnost[b][FunctGroupArray[ZGguild_id].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
-				bioleat[CEPeat_id][b] += bm->diagnost[b][FunctGroupArray[CEPguild_id].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
-				bioleat[PWNeat_id][b] += bm->diagnost[b][FunctGroupArray[PWNguild_id].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
-
-				bioleat[BBeat_id][b] += bm->diagnost[b][FunctGroupArray[BBguild_id].GrazingTracers[0]] * sed_dz;
-				bioleat[BOeat_id][b] += bm->diagnost[b][FunctGroupArray[BOguild_id].GrazingTracers[0]] * sed_dz;
-				bioleat[BDeat_id][b] += bm->diagnost[b][FunctGroupArray[BDguild_id].GrazingTracers[0]] * sed_dz;
-				bioleat[BCeat_id][b] += bm->diagnost[b][FunctGroupArray[BCguild_id].GrazingTracers[0]] * sed_dz;
-				bioleat[BGeat_id][b] += bm->diagnost[b][FunctGroupArray[BGguild_id].GrazingTracers[0]];
-				bioleat[BMSeat_id][b] += bm->diagnost[b][FunctGroupArray[BMSguild_id].GrazingTracers[0]];
-				bioleat[BMDeat_id][b] += bm->diagnost[b][FunctGroupArray[BMDguild_id].GrazingTracers[0]];
-				bioleat[BMLeat_id][b] += bm->diagnost[b][FunctGroupArray[BMLguild_id].GrazingTracers[0]];
-				bioleat[BFSeat_id][b] += bm->diagnost[b][FunctGroupArray[BFSguild_id].GrazingTracers[0]];
-				bioleat[BFFeat_id][b] += bm->diagnost[b][FunctGroupArray[BFFguild_id].GrazingTracers[0]];
-				bioleat[BFDeat_id][b] += bm->diagnost[b][FunctGroupArray[BFDguild_id].GrazingTracers[0]];
-
-				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-					if (FunctGroupArray[sp].isVertebrate == TRUE) {
-						for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
-							biolVERTinfo[bprod_id][sp][cohort][b] += bm->diagnost[b][FunctGroupArray[sp].GrowthTracers[cohort]]
-									* biolVERTinfo[bstocknums_id][sp][cohort][b] * (-1.0 * bm->boxes[b].botz);
-							biolVERTinfo[beat_id][sp][cohort][b] += bm->diagnost[b][FunctGroupArray[sp].EatTracers[cohort]] * (-1.0 * bm->boxes[b].botz);
+							switch (FunctGroupArray[sp].habitat_type) {
+							case WC:
+								biolprod[sp][b] += bm->diagnost[b][FunctGroupArray[sp].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
+								break;
+							case SED:
+								biolprod[sp][b] += bm->diagnost[b][FunctGroupArray[sp].prodnTracers[0]] * sed_dz;
+								break;
+							case EPIFAUNA:
+								biolprod[sp][b] += bm->diagnost[b][FunctGroupArray[sp].prodnTracers[0]];
+								break;
+							}
 						}
+					}
+
+					//				biolprod[PLinv_id][b] += bm->diagnost[b][FunctGroupArray[PLguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
+					//				biolprod[PSinv_id][b] += bm->diagnost[b][FunctGroupArray[PSguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
+					//				biolprod[DFinv_id][b] += bm->diagnost[b][FunctGroupArray[DFguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
+					//				biolprod[ZSinv_id][b] += bm->diagnost[b][FunctGroupArray[ZSguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
+					//				biolprod[ZMinv_id][b] += bm->diagnost[b][FunctGroupArray[ZMguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
+					//				biolprod[ZLinv_id][b] += bm->diagnost[b][FunctGroupArray[ZLguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
+					//				biolprod[ZGinv_id][b] += bm->diagnost[b][FunctGroupArray[ZGguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
+					//				biolprod[CEPinv_id][b] += bm->diagnost[b][FunctGroupArray[CEPguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
+					//				biolprod[PWNinv_id][b] += bm->diagnost[b][FunctGroupArray[PWNguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
+					//				biolprod[PBinv_id][b] += bm->diagnost[b][FunctGroupArray[PBguild_id].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
+					//
+					//				biolprod[MBinv_id][b] += bm->diagnost[b][FunctGroupArray[MBguild_id].prodnTracers[0]] * sed_dz;
+					//				biolprod[BBinv_id][b] += bm->diagnost[b][FunctGroupArray[BBguild_id].prodnTracers[0]] * sed_dz;
+					//				biolprod[BOinv_id][b] += bm->diagnost[b][FunctGroupArray[BOguild_id].prodnTracers[0]] * sed_dz;
+					//				biolprod[BDinv_id][b] += bm->diagnost[b][FunctGroupArray[BDguild_id].prodnTracers[0]] * sed_dz;
+					//				biolprod[BCinv_id][b] += bm->diagnost[b][FunctGroupArray[BCguild_id].prodnTracers[0]] * sed_dz;
+					//				biolprod[SGinv_id][b] += bm->diagnost[b][FunctGroupArray[SGguild_id].prodnTracers[0]];
+					//				biolprod[MAinv_id][b] += bm->diagnost[b][FunctGroupArray[MAguild_id].prodnTracers[0]];
+					//				biolprod[BGinv_id][b] += bm->diagnost[b][FunctGroupArray[BGguild_id].prodnTracers[0]];
+					//				biolprod[BMSinv_id][b] += bm->diagnost[b][FunctGroupArray[BMSguild_id].prodnTracers[0]];
+					//				biolprod[BMDinv_id][b] += bm->diagnost[b][FunctGroupArray[BMDguild_id].prodnTracers[0]];
+					//				biolprod[BMLinv_id][b] += bm->diagnost[b][FunctGroupArray[BMLguild_id].prodnTracers[0]];
+					//				biolprod[BFSinv_id][b] += bm->diagnost[b][FunctGroupArray[BFSguild_id].prodnTracers[0]];
+					//				biolprod[BFFinv_id][b] += bm->diagnost[b][FunctGroupArray[BFFguild_id].prodnTracers[0]];
+					//				biolprod[BFDinv_id][b] += bm->diagnost[b][FunctGroupArray[BFDguild_id].prodnTracers[0]];
+
+					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+						if (FunctGroupArray[sp].isVertebrate == FALSE && (FunctGroupArray[sp].isPredator == TRUE || FunctGroupArray[sp].isBacteria == TRUE)) {
+
+							switch (FunctGroupArray[sp].habitat_type) {
+							case WC:
+								bioleat[sp][b] += bm->diagnost[b][FunctGroupArray[sp].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
+								break;
+							case SED:
+								bioleat[sp][b] += bm->diagnost[b][FunctGroupArray[sp].GrazingTracers[0]] * sed_dz;
+								break;
+							case EPIFAUNA:
+								bioleat[sp][b] += bm->diagnost[b][FunctGroupArray[sp].GrazingTracers[0]];
+								break;
+							}
+						}
+					}
+					//
+					//				bioleat[PBeat_id][b] += bm->diagnost[b][FunctGroupArray[PBguild_id].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
+					//				bioleat[ZSeat_id][b] += bm->diagnost[b][FunctGroupArray[ZSguild_id].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
+					//				bioleat[ZMeat_id][b] += bm->diagnost[b][FunctGroupArray[ZMguild_id].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
+					//				bioleat[ZLeat_id][b] += bm->diagnost[b][FunctGroupArray[ZLguild_id].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
+					//				bioleat[ZGeat_id][b] += bm->diagnost[b][FunctGroupArray[ZGguild_id].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
+					//				bioleat[CEPeat_id][b] += bm->diagnost[b][FunctGroupArray[CEPguild_id].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
+					//				bioleat[PWNeat_id][b] += bm->diagnost[b][FunctGroupArray[PWNguild_id].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
+					//
+					//				bioleat[BBeat_id][b] += bm->diagnost[b][FunctGroupArray[BBguild_id].GrazingTracers[0]] * sed_dz;
+					//				bioleat[BOeat_id][b] += bm->diagnost[b][FunctGroupArray[BOguild_id].GrazingTracers[0]] * sed_dz;
+					//				bioleat[BDeat_id][b] += bm->diagnost[b][FunctGroupArray[BDguild_id].GrazingTracers[0]] * sed_dz;
+					//				bioleat[BCeat_id][b] += bm->diagnost[b][FunctGroupArray[BCguild_id].GrazingTracers[0]] * sed_dz;
+					//				bioleat[BGeat_id][b] += bm->diagnost[b][FunctGroupArray[BGguild_id].GrazingTracers[0]];
+					//				bioleat[BMSeat_id][b] += bm->diagnost[b][FunctGroupArray[BMSguild_id].GrazingTracers[0]];
+					//				bioleat[BMDeat_id][b] += bm->diagnost[b][FunctGroupArray[BMDguild_id].GrazingTracers[0]];
+					//				bioleat[BMLeat_id][b] += bm->diagnost[b][FunctGroupArray[BMLguild_id].GrazingTracers[0]];
+					//				bioleat[BFSeat_id][b] += bm->diagnost[b][FunctGroupArray[BFSguild_id].GrazingTracers[0]];
+					//				bioleat[BFFeat_id][b] += bm->diagnost[b][FunctGroupArray[BFFguild_id].GrazingTracers[0]];
+					//				bioleat[BFDeat_id][b] += bm->diagnost[b][FunctGroupArray[BFDguild_id].GrazingTracers[0]];
+
+					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+						if (FunctGroupArray[sp].isVertebrate == TRUE) {
+							for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+								biolVERTinfo[bprod_id][sp][cohort][b] += bm->diagnost[b][FunctGroupArray[sp].GrowthTracers[cohort]]
+										* biolVERTinfo[bstocknums_id][sp][cohort][b] * (-1.0 * bm->boxes[b].botz);
+								biolVERTinfo[beat_id][sp][cohort][b] += bm->diagnost[b][FunctGroupArray[sp].EatTracers[cohort]] * (-1.0 * bm->boxes[b].botz);
+							}
+						}
+					}
+
+					if (verbose > 2) {
+						for (k = 0; k < bm->K_num_prod; k++)
+							fprintf(ofp, "biolprod[%d][%d]: %e\n", k, b, biolprod[k][b]);
+						for (k = 0; k < bm->K_num_eat; k++)
+							fprintf(ofp, "bioleat[%d][%d]: %e\n", k, b, bioleat[k][b]);
 					}
 				}
 
-				if (verbose > 2) {
-					for (k = 0; k < bm->K_num_prod; k++)
-						fprintf(ofp, "biolprod[%d][%d]: %e\n", k, b, biolprod[k][b]);
-					for (k = 0; k < bm->K_num_eat; k++)
-						fprintf(ofp, "bioleat[%d][%d]: %e\n", k, b, bioleat[k][b]);
-				}
-			}
+				/** Harvest data - this is not actually entered/read-in here. Instead for
+				 commerical and recreational catch data, effort data and discard data
+				 use bm->CumCatch, bm->CumEffort, bm->CumDiscards
+				 **/
 
-			/** Harvest data - this is not actually entered/read-in here. Instead for
-			 commerical and recreational catch data, effort data and discard data
-			 use bm->CumCatch, bm->CumEffort, bm->CumDiscards
-			 **/
+				/** Observer data - use this to feed cumulative catch, discards etc size data,
+				 for "by fishery" results use bm->SizeCatch and bm->SizeDiscard instead
+				 (i.e. do data generation straight off them without going via biolVERTinfo)
+				 **/
+				if (bm->flagobsdata) {
+					for (k = 0; k < bm->K_num_tot_sp; k++) {
+						if (FunctGroupArray[k].isVertebrate == TRUE) {
 
-			/** Observer data - use this to feed cumulative catch, discards etc size data,
-			 for "by fishery" results use bm->SizeCatch and bm->SizeDiscard instead
-			 (i.e. do data generation straight off them without going via biolVERTinfo)
-			 **/
-			if (bm->flagobsdata) {
-				for (k = 0; k < bm->K_num_vert_sp; k++) {
-					for (ij = 0; ij < bm->K_num_cohorts; ij++) {
-						for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-							/* Cumulative catch size data  */
-							biolVERTinfo[bcatchnums_id][k][ij][b] += bm->SizeCatch[k][ij][nf][b];
-							/* Cumulative discards size data */
-							biolVERTinfo[bdiscards_id][k][ij][b] += bm->SizeDiscard[k][ij][nf][b];
+							for (ij = 0; ij < FunctGroupArray[k].numCohorts; ij++) {
+								for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+									/* Cumulative catch size data  */
+									biolVERTinfo[bcatchnums_id][k][ij][b] += bm->SizeCatch[k][ij][nf][b];
+									/* Cumulative discards size data */
+									biolVERTinfo[bdiscards_id][k][ij][b] += bm->SizeDiscard[k][ij][nf][b];
+								}
+							}
 						}
 					}
 				}
 			}
 		}
-	}
 
-	return;
-}
+		return;
+	}

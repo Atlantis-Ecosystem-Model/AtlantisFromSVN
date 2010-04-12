@@ -1270,10 +1270,10 @@ void CalcCV(MSEBoxModel *bm, int z) {
  avgtl[8][z] = mean trophic level of vertebrates using a constant trophic level for each group
  */
 void CalcAvgtl(MSEBoxModel *bm, FPTYPE ***tl, int id, FILE *ofp) {
-	int z, j, bb, b, a, sp, stage;
+	int z, bb, b, a, sp, stage;
 	FPTYPE catches = 0, sample = 0, d = 0, biom = 0, totcatch = 0, totbiom = 0, catchesST = 0, biomST = 0, totcatchA = 0, totcatchAST = 0, biomA = 0, biomAST =
 			0;
-	int pred, habitat;
+	int habitat;
 
 	if (bm->dt == bm->tassessstart) {
 		for (z = 0; z < bm->K_num_tot_assess; z++) {
@@ -1353,13 +1353,13 @@ void CalcAvgtl(MSEBoxModel *bm, FPTYPE ***tl, int id, FILE *ofp) {
 
 				/* Assume the the fished invertebrates don't include detritus */
 
-				catches += invstockinfo[fcatch_id][j][z][id] * tl[a][sp][0];
-				catchesST += invstockinfo[fcatch_id][j][z][id] * tl[a + 3][sp][0];
-				totcatch += invstockinfo[fcatch_id][j][z][id];
+				catches += invstockinfo[fcatch_id][sp][z][id] * tl[a][sp][0];
+				catchesST += invstockinfo[fcatch_id][sp][z][id] * tl[a + 3][sp][0];
+				totcatch += invstockinfo[fcatch_id][sp][z][id];
 
 				/* Overall case */
-				totcatchA += invstockinfo[fcatch_id][j][z][id] * tl[2][sp][0];
-				totcatchAST += invstockinfo[fcatch_id][j][z][id] * tl[5][sp][0];
+				totcatchA += invstockinfo[fcatch_id][sp][z][id] * tl[2][sp][0];
+				totcatchAST += invstockinfo[fcatch_id][sp][z][id] * tl[5][sp][0];
 			}
 		}
 		//			for (j = 0; j < bm->K_num_invfished; j++) {
@@ -1430,7 +1430,7 @@ void CalcAvgtl(MSEBoxModel *bm, FPTYPE ***tl, int id, FILE *ofp) {
 		avgtl[7][bm->nfzones + 1] += biomAST * samplearea[bb] / (totbiom + TINY);
 
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[pred].isAssessed == TRUE) {
+			if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isAssessed == TRUE) {
 				if (FunctGroupArray[sp].isDetritus == FALSE) {
 					biom += samplebiom[sp][z][id] * tl[a][sp][0];
 					biomST += samplebiom[sp][z][id] * tl[a + 3][sp][0];
@@ -1504,7 +1504,7 @@ void CalcAvgtl(MSEBoxModel *bm, FPTYPE ***tl, int id, FILE *ofp) {
  2, 2.5, 3, 3.5 etc)
  */
 void CalcTrophicSpectra(MSEBoxModel *bm, FPTYPE ***tl, int id) {
-	int z = 0, j = 0, bb = 0, b = 0, a = 0, sp = 0, indx = 0, tlindx = 0;
+	int z, bb, b, a, sp, tlindx;
 	FPTYPE sample = 0, d = 0;
 	int maxStage, stage;
 
@@ -1538,95 +1538,166 @@ void CalcTrophicSpectra(MSEBoxModel *bm, FPTYPE ***tl, int id) {
 							sample = 1.0 - pop_fraction[1][sp][z];
 						else
 							sample = pop_fraction[1][sp][z];
+
+						/* Zone specific and total, dynamic trophic level through time */
+						tlindx = (int) (floor((tl[a][sp][stage] - 1.0) / 0.5));
+						if (tlindx < 0)
+							tlindx = 0;
+						if (tlindx >= bm->K_num_trophbin)
+							tlindx = bm->K_num_trophbin - 1;
+						trophspect[tlindx][0][z] += stockinfo[stotcatch_id][sp][z][id] * sample;
+						trophspect[tlindx][0][bm->nfzones] += stockinfo[stotcatch_id][sp][z][id] * sample * samplearea[bb];
+
+						/* Zone specific and total, static trophic level through time */
+						tlindx = (int) (floor((tl[a][sp][stage] - 1.0) / 0.5));
+						if (tlindx < 0)
+							tlindx = 0;
+						if (tlindx >= bm->K_num_trophbin)
+							tlindx = bm->K_num_trophbin - 1;
+						trophspect[tlindx][1][z] += stockinfo[stotcatch_id][sp][z][id] * sample;
+						trophspect[tlindx][1][bm->nfzones] += stockinfo[stotcatch_id][sp][z][id] * sample * samplearea[bb];
+
+						/* Overall area, dynamic trophic level through time */
+						tlindx = (int) (floor((tl[2][sp][stage] - 1.0) / 0.5));
+						if (tlindx < 0)
+							tlindx = 0;
+						if (tlindx >= bm->K_num_trophbin)
+							tlindx = bm->K_num_trophbin - 1;
+						trophspect[tlindx][0][bm->nfzones + 1] += stockinfo[stotcatch_id][sp][z][id] * sample * samplearea[bb];
+
+						/* Overall area, static trophic level through time */
+						tlindx = (int) (floor((tl[5][sp][stage] - 1.0) / 0.5));
+						if (tlindx < 0)
+							tlindx = 0;
+						if (tlindx >= bm->K_num_trophbin)
+							tlindx = bm->K_num_trophbin - 1;
+						trophspect[tlindx][1][bm->nfzones + 1] += stockinfo[stotcatch_id][sp][z][id] * sample * samplearea[bb];
+
 					} else {
 						sample = 1.0;
+
+						/* Zone specific and total, dynamic trophic level through time */
+						tlindx = (int) (floor((tl[a][sp][stage] - 1.0) / 0.5));
+						if (tlindx < 0)
+							tlindx = 0;
+						if (tlindx >= bm->K_num_trophbin)
+							tlindx = bm->K_num_trophbin - 1;
+						trophspect[tlindx][0][z] += invstockinfo[fcatch_id][sp][z][id];
+						trophspect[tlindx][0][bm->nfzones] += invstockinfo[fcatch_id][sp][z][id] * samplearea[bb];
+
+						/* Zone specific and total, static trophic level through time */
+						tlindx = (int) (floor((tl[a + 3][sp][stage] - 1.0) / 0.5));
+						if (tlindx < 0)
+							tlindx = 0;
+						if (tlindx >= bm->K_num_trophbin)
+							tlindx = bm->K_num_trophbin - 1;
+						trophspect[tlindx][1][z] += invstockinfo[fcatch_id][sp][z][id];
+						trophspect[tlindx][1][bm->nfzones] += invstockinfo[fcatch_id][sp][z][id] * samplearea[bb];
+
+						/* Overall area, dynamic trophic level through time */
+						tlindx = (int) (floor((tl[2][sp][stage] - 1.0) / 0.5));
+						if (tlindx < 0)
+							tlindx = 0;
+						if (tlindx >= bm->K_num_trophbin)
+							tlindx = bm->K_num_trophbin - 1;
+						trophspect[tlindx][0][bm->nfzones + 1] += invstockinfo[fcatch_id][sp][z][id] * samplearea[bb];
+
+						/* Overall area, static trophic level through time */
+						tlindx = (int) (floor((tl[5][sp][stage] - 1.0) / 0.5));
+						if (tlindx < 0)
+							tlindx = 0;
+						if (tlindx >= bm->K_num_trophbin)
+							tlindx = bm->K_num_trophbin - 1;
+						trophspect[tlindx][1][bm->nfzones + 1] += invstockinfo[fcatch_id][sp][z][id] * samplearea[bb];
+
 					}
 				}
 
 			}
 		}
-		/* Vertebrates */
-		for (indx = FPLeatj_id; indx < DLpred_id; indx++) {
-			sp = SPpreyid[indx];
-			if ((indx / 2.0) - floor(indx / 2.0) > 0)
-				sample = 1.0 - pop_fraction[1][sp][z];
-			else
-				sample = pop_fraction[1][sp][z];
-
-			/* Zone specific and total, dynamic trophic level through time */
-			tlindx = (int) (floor((tl[a][indx] - 1.0) / 0.5));
-			if (tlindx < 0)
-				tlindx = 0;
-			if (tlindx >= bm->K_num_trophbin)
-				tlindx = bm->K_num_trophbin - 1;
-			trophspect[tlindx][0][z] += stockinfo[stotcatch_id][sp][z][id] * sample;
-			trophspect[tlindx][0][bm->nfzones] += stockinfo[stotcatch_id][sp][z][id] * sample * samplearea[bb];
-
-			/* Zone specific and total, static trophic level through time */
-			tlindx = (int) (floor((tl[a][indx] - 1.0) / 0.5));
-			if (tlindx < 0)
-				tlindx = 0;
-			if (tlindx >= bm->K_num_trophbin)
-				tlindx = bm->K_num_trophbin - 1;
-			trophspect[tlindx][1][z] += stockinfo[stotcatch_id][sp][z][id] * sample;
-			trophspect[tlindx][1][bm->nfzones] += stockinfo[stotcatch_id][sp][z][id] * sample * samplearea[bb];
-
-			/* Overall area, dynamic trophic level through time */
-			tlindx = (int) (floor((tl[2][indx] - 1.0) / 0.5));
-			if (tlindx < 0)
-				tlindx = 0;
-			if (tlindx >= bm->K_num_trophbin)
-				tlindx = bm->K_num_trophbin - 1;
-			trophspect[tlindx][0][bm->nfzones + 1] += stockinfo[stotcatch_id][sp][z][id] * sample * samplearea[bb];
-
-			/* Overall area, static trophic level through time */
-			tlindx = (int) (floor((tl[5][indx] - 1.0) / 0.5));
-			if (tlindx < 0)
-				tlindx = 0;
-			if (tlindx >= bm->K_num_trophbin)
-				tlindx = bm->K_num_trophbin - 1;
-			trophspect[tlindx][1][bm->nfzones + 1] += stockinfo[stotcatch_id][sp][z][id] * sample * samplearea[bb];
-		}
-
-		/* Invertebrates */
-		for (j = 0; j < bm->K_num_invfished; j++) {
-			sp = SPfishedid[j];
-
-			/* Zone specific and total, dynamic trophic level through time */
-			tlindx = (int) (floor((tl[a][sp] - 1.0) / 0.5));
-			if (tlindx < 0)
-				tlindx = 0;
-			if (tlindx >= bm->K_num_trophbin)
-				tlindx = bm->K_num_trophbin - 1;
-			trophspect[tlindx][0][z] += invstockinfo[fcatch_id][j][z][id];
-			trophspect[tlindx][0][bm->nfzones] += invstockinfo[fcatch_id][j][z][id] * samplearea[bb];
-
-			/* Zone specific and total, static trophic level through time */
-			tlindx = (int) (floor((tl[a + 3][sp] - 1.0) / 0.5));
-			if (tlindx < 0)
-				tlindx = 0;
-			if (tlindx >= bm->K_num_trophbin)
-				tlindx = bm->K_num_trophbin - 1;
-			trophspect[tlindx][1][z] += invstockinfo[fcatch_id][j][z][id];
-			trophspect[tlindx][1][bm->nfzones] += invstockinfo[fcatch_id][j][z][id] * samplearea[bb];
-
-			/* Overall area, dynamic trophic level through time */
-			tlindx = (int) (floor((tl[2][sp] - 1.0) / 0.5));
-			if (tlindx < 0)
-				tlindx = 0;
-			if (tlindx >= bm->K_num_trophbin)
-				tlindx = bm->K_num_trophbin - 1;
-			trophspect[tlindx][0][bm->nfzones + 1] += invstockinfo[fcatch_id][j][z][id] * samplearea[bb];
-
-			/* Overall area, static trophic level through time */
-			tlindx = (int) (floor((tl[5][sp] - 1.0) / 0.5));
-			if (tlindx < 0)
-				tlindx = 0;
-			if (tlindx >= bm->K_num_trophbin)
-				tlindx = bm->K_num_trophbin - 1;
-			trophspect[tlindx][1][bm->nfzones + 1] += invstockinfo[fcatch_id][j][z][id] * samplearea[bb];
-
-		}
+//
+//		/* Vertebrates */
+//		for (indx = FPLeatj_id; indx < DLpred_id; indx++) {
+//			sp = SPpreyid[indx];
+//			if ((indx / 2.0) - floor(indx / 2.0) > 0)
+//				sample = 1.0 - pop_fraction[1][sp][z];
+//			else
+//				sample = pop_fraction[1][sp][z];
+//
+//			/* Zone specific and total, dynamic trophic level through time */
+//			tlindx = (int) (floor((tl[a][indx] - 1.0) / 0.5));
+//			if (tlindx < 0)
+//				tlindx = 0;
+//			if (tlindx >= bm->K_num_trophbin)
+//				tlindx = bm->K_num_trophbin - 1;
+//			trophspect[tlindx][0][z] += stockinfo[stotcatch_id][sp][z][id] * sample;
+//			trophspect[tlindx][0][bm->nfzones] += stockinfo[stotcatch_id][sp][z][id] * sample * samplearea[bb];
+//
+//			/* Zone specific and total, static trophic level through time */
+//			tlindx = (int) (floor((tl[a][indx] - 1.0) / 0.5));
+//			if (tlindx < 0)
+//				tlindx = 0;
+//			if (tlindx >= bm->K_num_trophbin)
+//				tlindx = bm->K_num_trophbin - 1;
+//			trophspect[tlindx][1][z] += stockinfo[stotcatch_id][sp][z][id] * sample;
+//			trophspect[tlindx][1][bm->nfzones] += stockinfo[stotcatch_id][sp][z][id] * sample * samplearea[bb];
+//
+//			/* Overall area, dynamic trophic level through time */
+//			tlindx = (int) (floor((tl[2][indx] - 1.0) / 0.5));
+//			if (tlindx < 0)
+//				tlindx = 0;
+//			if (tlindx >= bm->K_num_trophbin)
+//				tlindx = bm->K_num_trophbin - 1;
+//			trophspect[tlindx][0][bm->nfzones + 1] += stockinfo[stotcatch_id][sp][z][id] * sample * samplearea[bb];
+//
+//			/* Overall area, static trophic level through time */
+//			tlindx = (int) (floor((tl[5][indx] - 1.0) / 0.5));
+//			if (tlindx < 0)
+//				tlindx = 0;
+//			if (tlindx >= bm->K_num_trophbin)
+//				tlindx = bm->K_num_trophbin - 1;
+//			trophspect[tlindx][1][bm->nfzones + 1] += stockinfo[stotcatch_id][sp][z][id] * sample * samplearea[bb];
+//		}
+//
+//		/* Invertebrates */
+//		for (j = 0; j < bm->K_num_invfished; j++) {
+//			sp = SPfishedid[j];
+//
+//			/* Zone specific and total, dynamic trophic level through time */
+//			tlindx = (int) (floor((tl[a][sp] - 1.0) / 0.5));
+//			if (tlindx < 0)
+//				tlindx = 0;
+//			if (tlindx >= bm->K_num_trophbin)
+//				tlindx = bm->K_num_trophbin - 1;
+//			trophspect[tlindx][0][z] += invstockinfo[fcatch_id][j][z][id];
+//			trophspect[tlindx][0][bm->nfzones] += invstockinfo[fcatch_id][j][z][id] * samplearea[bb];
+//
+//			/* Zone specific and total, static trophic level through time */
+//			tlindx = (int) (floor((tl[a + 3][sp] - 1.0) / 0.5));
+//			if (tlindx < 0)
+//				tlindx = 0;
+//			if (tlindx >= bm->K_num_trophbin)
+//				tlindx = bm->K_num_trophbin - 1;
+//			trophspect[tlindx][1][z] += invstockinfo[fcatch_id][j][z][id];
+//			trophspect[tlindx][1][bm->nfzones] += invstockinfo[fcatch_id][j][z][id] * samplearea[bb];
+//
+//			/* Overall area, dynamic trophic level through time */
+//			tlindx = (int) (floor((tl[2][sp] - 1.0) / 0.5));
+//			if (tlindx < 0)
+//				tlindx = 0;
+//			if (tlindx >= bm->K_num_trophbin)
+//				tlindx = bm->K_num_trophbin - 1;
+//			trophspect[tlindx][0][bm->nfzones + 1] += invstockinfo[fcatch_id][j][z][id] * samplearea[bb];
+//
+//			/* Overall area, static trophic level through time */
+//			tlindx = (int) (floor((tl[5][sp] - 1.0) / 0.5));
+//			if (tlindx < 0)
+//				tlindx = 0;
+//			if (tlindx >= bm->K_num_trophbin)
+//				tlindx = bm->K_num_trophbin - 1;
+//			trophspect[tlindx][1][bm->nfzones + 1] += invstockinfo[fcatch_id][j][z][id] * samplearea[bb];
+//
+//		}
 	}
 
 	return;
@@ -1668,7 +1739,7 @@ void CalcDiv(MSEBoxModel *bm, FILE *ofp) {
 					}
 				}
 				/* Note: Working with operating model-type age classes so use agemat */
-				for (chrt = nagemat_sp; chrt < bm->K_num_cohorts; chrt++) {
+				for (chrt = nagemat_sp; chrt < FunctGroupArray[sp].numCohorts; chrt++) {
 					sample = (biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b]) * biolVERTinfo[bstocknums_id][sp][chrt][b];
 					if ((sample > minpool) && (!divsp[sp][z])) {
 						divsp[j][z]++;

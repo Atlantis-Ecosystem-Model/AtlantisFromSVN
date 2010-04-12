@@ -99,8 +99,8 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 
 	/* Intialise CV arrays */
 	for (z = 0; z < bm->nfzones; z++) {
-		for (j = 0; j < bm->K_num_tot_sp; j++){
-			if(FunctGroupArray[j].isDetritus == TRUE){
+		for (j = 0; j < bm->K_num_tot_sp; j++) {
+			if (FunctGroupArray[j].isDetritus == TRUE) {
 				for (chrt = 0; chrt < 3; chrt++)
 					cvsample[chrt][j][z] = 0.0;
 			}
@@ -172,8 +172,7 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 			if (FunctGroupArray[sp].isVertebrate == FALSE) {
 
 				/* If the flagecosysassess is on then we do all groups otherwise we just do the fished invertebrates */
-				if (bm->flagecosysassess ||	FunctGroupArray[sp].isFished == TRUE){
-
+				if (bm->flagecosysassess || FunctGroupArray[sp].isFished == TRUE) {
 
 					if (FunctGroupArray[sp].isDetritus == FALSE) {
 
@@ -208,7 +207,7 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 		}
 		if (bm->flagecosysassess) {
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].isVertebrate == FALSE) {
+				if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isDetritus == FALSE) {
 
 					raw = biolprod[sp][b];
 					sample = Add_Error(flagprod, raw, spErrorStructure[FunctGroupArray[sp].invert_type].k_avg_pp,
@@ -221,7 +220,7 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 		/* Leave this as a seperate loop so the calls to random number generators are in the same order as the original code */
 		if (bm->flagecosysassess) {
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].isVertebrate == FALSE) {
+				if (FunctGroupArray[sp].isVertebrate == FALSE && (FunctGroupArray[sp].isPredator == TRUE || FunctGroupArray[sp].isBacteria == TRUE)) {
 
 					raw = bioleat[sp][b];
 					sample = Add_Error(flageat, raw, spErrorStructure[FunctGroupArray[sp].invert_type].k_avg_eat,
@@ -460,8 +459,8 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 			k_avg = k_avgfish;
 			k_var = k_varfish;
 			for (i = 0; i < bm->K_num_tot_sp; i++) {
-				if(FunctGroupArray[i].isVertebrate == TRUE){
-					for (chrt = 0; chrt < bm->K_num_cohorts; chrt++) {
+				if (FunctGroupArray[i].isVertebrate == TRUE) {
+					for (chrt = 0; chrt < FunctGroupArray[i].numCohorts; chrt++) {
 						raw = (biolVERTinfo[bstruct_id][i][chrt][b] + biolVERTinfo[bres_id][i][chrt][b]) * biolVERTinfo[bstocknums_id][i][chrt][b]
 								/ (bm->boxes[b].area + TINY);
 						sample = Add_Error(flag, raw, k_avg, k_var);
@@ -485,7 +484,7 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 				sampleprocess[i][z][sample_id] /= correct_size;
 			/* Biomass */
 			//for(i=0; i<bm->K_num_invert+bm->K_num_detritus; i++)
-			for (i = 0; i < bm->K - num_tot_sp; i++) {
+			for (i = 0; i < bm->K_num_tot_sp; i++) {
 				if (FunctGroupArray[i].isVertebrate == FALSE) {
 					if (FunctGroupArray[i].isDetritus == TRUE) {
 						detIndex = i + bm->K_num_detritus - bm->K_num_tot_sp;
@@ -615,7 +614,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp)
 				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 					if (FunctGroupArray[sp].isVertebrate == TRUE) {
 						if (FunctGroupArray[sp].speciesParams[isbird_id] > 0) {
-							for (chrt = 0; chrt < bm->K_num_cohorts; chrt++) {
+							for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts; chrt++) {
 								if (chrt < 2) {
 									/* Get information for nestlings and newly fledged seabirds */
 									/* Weights */
@@ -721,7 +720,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp)
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isVertebrate == TRUE) {
 					if (FunctGroupArray[sp].speciesParams[isbird_id] > 0) {
-						for (chrt = 0; chrt < bm->K_num_cohorts; chrt++) {
+						for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts; chrt++) {
 							/* Bird production */
 							raw = biolVERTinfo[bprod_id][sp][chrt][b];
 							sample = Add_Error(flagprod, raw, k_avgprodn, k_varprodn);
@@ -750,7 +749,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp)
 			for (j = 0; j < bm->K_num_tot_sp; j++) {
 				if (FunctGroupArray[j].isVertebrate == TRUE) {
 					if (FunctGroupArray[j].speciesParams[ismammal_id] > 0) {
-						for (chrt = 0; chrt < bm->K_num_cohorts; chrt++) {
+						for (chrt = 0; chrt < FunctGroupArray[j].numCohorts; chrt++) {
 							raw = biolVERTinfo[bstocknums_id][j][chrt][b];
 							sample = Add_Error(flagcount, raw, k_avgcount, k_varcount);
 							stockinfo[sstocknums_id][j][z][sample_id] += sample;
@@ -780,7 +779,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp)
 					for (chrt = 0; chrt < 3; chrt++)
 						totn[chrt] = 0;
 
-					for (chrt = 0; chrt < bm->K_num_cohorts; chrt++) {
+					for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts; chrt++) {
 						rawn = biolVERTinfo[bstocknums_id][sp][chrt][b];
 						sample = Add_Error(flagcount, rawn, k_avgcount, k_varcount);
 						samplenums[chrt][samplestock_id] = ceil(sample);
@@ -794,7 +793,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp)
 						samplenums[chrt][samplediscard_id] = ceil(sample);
 						totn[samplediscard_id] += samplenums[chrt][samplediscard_id];
 					}
-					for (chrt = 0; chrt < bm->K_num_cohorts; chrt++) {
+					for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts; chrt++) {
 						for (i = samplestock_id; i < samplediscard_id + 1; i++) {
 							samplenums[chrt][i] /= (totn[i] + TINY);
 						}
@@ -802,7 +801,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp)
 
 					/* Sampling mammal size structure per zone */
 					fishery_id = (int) (FunctGroupArray[sp].speciesParams[primary_fishery_id]);
-					for (chrt = 0; chrt < bm->K_num_cohorts; chrt++) {
+					for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts; chrt++) {
 						if (verbose > 1)
 							fprintf(stderr, "Box: %d mammal sampling %s cohort: %d\n", b, FunctGroupArray[sp].groupCode, chrt);
 
@@ -985,10 +984,12 @@ void FisheriesRecords(MSEBoxModel *bm, FILE *ofp)
 	/* Reset the totals to zero */
 	if (!bm->annual_sample) {
 		for (b = 0; b < bm->nbox; b++) {
-			for (i = 0; i < bm->K_num_impacted_sp; i++) {
-				for (sp = 0; sp < bm->K_num_fisheries; sp++) {
-					for (k = 0; k < 3; k++)
-						fishery[k][sp][i][b][sample_id] = 0.0;
+			for (i = 0; i < bm->K_num_tot_sp; i++) {
+				if (FunctGroupArray[i].isImpacted == TRUE) {
+					for (sp = 0; sp < bm->K_num_fisheries; sp++) {
+						for (k = 0; k < 3; k++)
+							fishery[k][sp][i][b][sample_id] = 0.0;
+					}
 				}
 			}
 		}
@@ -1018,16 +1019,19 @@ void FisheriesRecords(MSEBoxModel *bm, FILE *ofp)
 						}
 					}
 				}
-				for (k = 0; k < bm->K_num_impacted_sp; k++) {
 
+				for (k = 0; k < bm->K_num_tot_sp; k++) {
+								if (FunctGroupArray[k].isImpacted == TRUE) {
+								}
+				}
+
+				for (k = 0; k < bm->K_num_impacted_sp; k++) {
 					/* Check whether already done in loop above, if they have skip to next k */
 					done_already = 0;
 
 					/* if its a bird or mammal then we won't have done it above */
-					if(FunctGroupArray[sp].speciesParams[isbird_id] < 1
-							&& FunctGroupArray[sp].speciesParams[ismammal_id] < 1)
+					if (FunctGroupArray[sp].speciesParams[isbird_id] < 1 && FunctGroupArray[sp].speciesParams[ismammal_id] < 1)
 						done_already = 1;
-
 
 					switch (k) {
 					case FPL_id:

@@ -43,8 +43,8 @@
  the main biological calculations in Atlantis and the advection etc terms aren't recorded there.
  */
 void CalcNetworkInfo(MSEBoxModel *bm, int z, int id) {
-	int j = 0, k = 0, sp = 0;
-	FPTYPE eatsum = 0, exsum = 0, imsum = 0, prodsum = 0, biomsum = 0, respsum = 0, u = 0, pcalc = 0, ge = 0, aprop = 0, afprop = 0;
+	int k, sp;
+	FPTYPE eatsum, exsum, imsum, prodsum, biomsum, respsum, u, pcalc, ge, aprop, afprop;
 	int maxStage;
 
 	for (j = 0; j < K_netwk_properties; j++)
@@ -55,7 +55,7 @@ void CalcNetworkInfo(MSEBoxModel *bm, int z, int id) {
 
 	eatnetwk[0][0][z] = 0;
 	prodnetwk[0][z] = 0.0;
-	biomnetwk[0][z] = 0.0;
+	biomnetwk[0][0][z] = 0.0;
 	exportnetwk[0][z] = 0;
 	respnetwk[0][z] = 0;
 	importnetwk[0][z] = 0.0;
@@ -163,12 +163,12 @@ void CalcNetworkInfo(MSEBoxModel *bm, int z, int id) {
 					}
 				}
 
-				mortnetwk[sp + 1][stage][z] = prodnetwk[j + 1][z] / (biomnetwk[j + 1][z] + TINY);
-				netwkindx[netwk_cons_id][z] += eatnetwk[j + 1][z];
-				netwkindx[netwk_prod_id][z] += prodnetwk[j + 1][z];
-				netwkindx[netwk_biom_id][z] += biomnetwk[j + 1][z];
-				netwkindx[netwk_ex_id][z] += exportnetwk[j + 1][z];
-				netwkindx[netwk_imm_req_id][z] += importnetwk[j + 1][z];
+				mortnetwk[sp + 1][stage][z] = prodnetwk[sp + 1][stage][z] / (biomnetwk[sp + 1][stage][z] + TINY);
+				netwkindx[netwk_cons_id][z] += eatnetwk[sp + 1][stage][z];
+				netwkindx[netwk_prod_id][z] += prodnetwk[sp + 1][stage][z];
+				netwkindx[netwk_biom_id][z] += biomnetwk[sp + 1][stage][z];
+				netwkindx[netwk_ex_id][z] += exportnetwk[sp + 1][stage][z];
+				netwkindx[netwk_imm_req_id][z] += importnetwk[sp + 1][stage][z];
 			}
 
 			else {
@@ -180,26 +180,26 @@ void CalcNetworkInfo(MSEBoxModel *bm, int z, int id) {
 				imsum = 0;
 				respsum = 0;
 				for (k = 0; k < bm->nfzones; k++) {
-					eatsum += eatnetwk[j + 1][k];
-					prodsum += prodnetwk[j + 1][k];
-					biomsum += biomnetwk[j + 1][k];
-					exsum += exportnetwk[j + 1][k];
-					imsum += importnetwk[j + 1][k];
-					respsum += respnetwk[j + 1][k];
+					eatsum += eatnetwk[sp + 1][stage][k];
+					prodsum += prodnetwk[sp + 1][stage][k];
+					biomsum += biomnetwk[sp + 1][stage][k];
+					exsum += exportnetwk[sp + 1][stage][k];
+					imsum += importnetwk[sp + 1][stage][k];
+					respsum += respnetwk[sp + 1][stage][k];
 				}
-				eatnetwk[j + 1][z] = eatsum;
-				prodnetwk[j + 1][z] = prodsum;
-				biomnetwk[j + 1][z] = biomsum;
-				exportnetwk[j + 1][z] = exsum;
-				importnetwk[j + 1][z] = imsum;
-				respnetwk[j + 1][z] = respsum;
+				eatnetwk[sp + 1][stage][z] = eatsum;
+				prodnetwk[sp + 1][stage][z] = prodsum;
+				biomnetwk[sp + 1][stage][z] = biomsum;
+				exportnetwk[sp + 1][stage][z] = exsum;
+				importnetwk[sp + 1][stage][z] = imsum;
+				respnetwk[sp + 1][stage][z] = respsum;
 
-				mortnetwk[j + 1][z] = prodsum / (biomsum + TINY);
-				netwkindx[netwk_cons_id][z] += eatnetwk[j + 1][z];
-				netwkindx[netwk_prod_id][z] += prodnetwk[j + 1][z];
-				netwkindx[netwk_biom_id][z] += biomnetwk[j + 1][z];
-				netwkindx[netwk_ex_id][z] += exportnetwk[j + 1][z];
-				netwkindx[netwk_imm_req_id][z] += importnetwk[j + 1][z];
+				mortnetwk[sp + 1][z] = prodsum / (biomsum + TINY);
+				netwkindx[netwk_cons_id][z] += eatnetwk[sp + 1][stage][z];
+				netwkindx[netwk_prod_id][z] += prodnetwk[sp + 1][stage][z];
+				netwkindx[netwk_biom_id][z] += biomnetwk[sp + 1][stage][z];
+				netwkindx[netwk_ex_id][z] += exportnetwk[sp + 1][stage][z];
+				netwkindx[netwk_imm_req_id][z] += importnetwk[sp + 1][stage][z];
 
 				/* For ECOPATH calculation purposes, make sure there is an entry
 				 for each group in each zone. Where a group is missing set the
@@ -208,11 +208,11 @@ void CalcNetworkInfo(MSEBoxModel *bm, int z, int id) {
 				 group present. Assume no export or import for these "missing"
 				 groups in the zone they're missing from */
 				for (k = 0; k < bm->nfzones; k++) {
-					if (!biomnetwk[j + 1][k]) {
-						biomnetwk[j + 1][k] = minpool;
-						eatnetwk[j + 1][k] = eatsum * biomnetwk[j + 1][k] / (biomsum + TINY);
-						prodnetwk[j + 1][k] = prodsum * biomnetwk[j + 1][k] / (biomsum + TINY);
-						respnetwk[j + 1][k] = respsum * biomnetwk[j + 1][k] / (biomsum + TINY);
+					if (!biomnetwk[sp + 1][stage][k]) {
+						biomnetwk[sp + 1][stage][k] = minpool;
+						eatnetwk[sp + 1][stage][k] = eatsum * biomnetwk[sp + 1][stage][k] / (biomsum + TINY);
+						prodnetwk[sp + 1][stage][k] = prodsum * biomnetwk[sp + 1][stage][k] / (biomsum + TINY);
+						respnetwk[sp + 1][stage][k] = respsum * biomnetwk[sp + 1][stage][k] / (biomsum + TINY);
 					}
 				}
 			}

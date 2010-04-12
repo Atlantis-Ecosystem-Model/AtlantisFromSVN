@@ -65,6 +65,15 @@
  to:
  (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_assess + 1);
 
+ Resized the following:
+
+ bioleat = (FPTYPE **) alloc2d(bm->nbox, bm->K_num_eat);
+ biolprod = (FPTYPE **) alloc2d(bm->nbox, bm->K_num_prod);
+ to:
+
+ bioleat = (FPTYPE **) alloc2d(bm->nbox, bm->K_num_tot_sp);
+ biolprod = (FPTYPE **) alloc2d(bm->nbox, bm->K_num_tot_sp);
+
  *************************************************************************/
 
 #include <stdarg.h>
@@ -78,6 +87,9 @@
 #include "atsample.h"
 #include "atsamplesetup.h"
 #include <convertXML.h>
+
+
+static void Setup_Biased_Sample_Values(MSEBoxModel *bm, FILE *llogfp);
 
 /******************** Assessment models main call routined ***************************/
 void initAssess(MSEBoxModel *bm, FILE *llogfp) {
@@ -105,6 +117,8 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	convertAssessToXML(bm, bm->assessprmIfname, convertedXMLFileName);
 
 	readModelAssessmentParameters(bm, convertedXMLFileName);
+
+	Setup_Biased_Sample_Values(bm, llogfp);
 
 	/* Read the model run parameters */
 	//readAssessParams1st(bm->assessprmIfname,bm);
@@ -241,9 +255,9 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	/* Data storage */
 	//biolbiom = (FPTYPE **)alloc2d(bm->nbox,bm->K_num_invert+bm->K_num_detritus);
 	biolbiom = (FPTYPE ***) alloc3d(2, bm->nbox, bm->K_num_tot_sp);
-	bioleat = (FPTYPE **) alloc2d(bm->nbox, bm->K_num_eat);
-	biolprod = (FPTYPE **) alloc2d(bm->nbox, bm->K_num_prod);
-	biolVERTinfo = (FPTYPE ****) alloc4d(bm->nbox, bm->K_num_cohorts, bm->K_num_vert_sp, 7);
+	bioleat = (FPTYPE **) alloc2d(bm->nbox, bm->K_num_tot_sp);
+	biolprod = (FPTYPE **) alloc2d(bm->nbox, bm->K_num_tot_sp);
+	biolVERTinfo = (FPTYPE ****) alloc4d(bm->nbox, bm->K_num_cohorts, bm->K_num_tot_sp, 7);
 
 	phys = (FPTYPE **) alloc2d(bm->nbox, 9);
 	physprocess = (FPTYPE **) alloc2d(bm->nbox, 3);
@@ -281,8 +295,8 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	offtruediet = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
 	totareadiet = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
 	tottruediet = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
-	TL = (FPTYPE **) alloc3d(2, bm->K_num_tot_sp, 6);
-	trueTL = (FPTYPE **) alloc3d(2, bm->K_num_tot_sp, 6);
+	TL = (FPTYPE ***) alloc3d(2, bm->K_num_tot_sp, 6);
+	trueTL = (FPTYPE ***) alloc3d(2, bm->K_num_tot_sp, 6);
 
 	/*
 	 * Replace K_num_tot_assess with
@@ -308,8 +322,8 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	}
 	numageclass = maxageclass * bm->K_num_cohorts;
 
-	altavailfood = (FPTYPE **) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
-	availfood = (FPTYPE **) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
+	altavailfood = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
+	availfood = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
 	biom = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_vert_sp);
 	globalnums = (FPTYPE ***) alloc3d(2, 2, bm->K_num_macrofauna - bm->K_num_bacteria);
 	nsq = (int ****) i_alloc4d(2, bm->K_num_size, bm->nfzones, bm->K_num_vert_sp);
@@ -322,8 +336,8 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	checkedz = (int *) i_alloc1d(bm->nfzones);
 
 	/* Network calculation arrays */
-	biomnetwk = (FPTYPE **) alloc2d(bm->nfzones + 1, bm->K_num_tot_assess + 1);
-	eatnetwk = (FPTYPE **) alloc2d(bm->nfzones + 1, bm->K_num_tot_assess + 1);
+	biomnetwk = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp + 1);
+	eatnetwk = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp + 1);
 	exportnetwk = (FPTYPE **) alloc2d(bm->nfzones + 1, bm->K_num_tot_assess + 1);
 	importnetwk = (FPTYPE **) alloc2d(bm->nfzones + 1, bm->K_num_tot_assess + 1);
 	mortnetwk = (FPTYPE **) alloc2d(bm->nfzones + 1, bm->K_num_tot_assess + 1);
@@ -346,7 +360,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	// mineat = (FPTYPE *)alloc1d(bm->nfzones);
 	mineat = AllocInit2DArrayDouble(2, bm->nfzones + 1, MAXDOUBLE);
 	numsort = (int *) i_alloc1d(bm->K_num_macrofauna - bm->K_num_bacteria);
-	oi = (FPTYPE ***) alloc3d(2, bm->K_num_tot_assess, 3);
+	oi = (FPTYPE ***) alloc3d(2, bm->K_num_tot_sp, 3);
 	PBRglobal = (FPTYPE **) alloc2d(2, bm->K_num_tot_sp);
 	permpivot = (int *) i_alloc1d(bm->K_num_tot_assess + 1);
 	//rhsmat = (FPTYPE *) alloc1d(bm->K_num_tot_assess);
@@ -1017,10 +1031,10 @@ void freeAssess(MSEBoxModel *bm) {
 	free4d(totareadiet);
 	free4d(tottruediet);
 
-	free2d(TL);
-	free2d(trueTL);
-	free2d(altavailfood);
-	free2d(availfood);
+	free3d(TL);
+	free3d(trueTL);
+	free4d(altavailfood);
+	free4d(availfood);
 	free3d(biom);
 	free3d(globalnums);
 	i_free4d(nsq);
@@ -1029,8 +1043,8 @@ void freeAssess(MSEBoxModel *bm) {
 	free1d(totn);
 	free3d(totnums);
 	free2d(totsamplebiom);
-	free2d(biomnetwk);
-	free2d(eatnetwk);
+	free3d(biomnetwk);
+	free3d(eatnetwk);
 	free2d(exportnetwk);
 	free2d(importnetwk);
 	free2d(mortnetwk);
@@ -1098,6 +1112,9 @@ void freeAssess(MSEBoxModel *bm) {
 	free3d(bm->rand);
 	free2d(bm->tassPatchy);
 
+	/* Free up the error structure */
+	free(spErrorStructure);
+
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		for (j = 0; j < bm->K_num_cohorts; j++) {
 			free(bioInfoArray[i][j]);
@@ -1111,7 +1128,7 @@ void freeAssess(MSEBoxModel *bm) {
 	return;
 }
 
-void static Set_Species_Biased_Value(ErrorStructure *spErrorStructure, INVERT_TYPES type, int flag, FPTYPE WC_k_avg_bb, FPTYPE WC_k_var_bb,
+static void Set_Species_Biased_Value(ErrorStructure *spErrorStructure, INVERT_TYPES type, int flag, FPTYPE WC_k_avg_bb, FPTYPE WC_k_var_bb,
 		FPTYPE SED_k_avg_bb, FPTYPE SED_k_var_bb, FPTYPE k_avg_pp, FPTYPE k_var_pp, FPTYPE k_avg_eat, FPTYPE k_var_eat) {
 
 	spErrorStructure[type].spErrorStructureFlag = flag;
@@ -1124,7 +1141,8 @@ void static Set_Species_Biased_Value(ErrorStructure *spErrorStructure, INVERT_TY
 	spErrorStructure[type].k_avg_eat = k_avg_eat;
 	spErrorStructure[type].k_var_eat = k_var_eat;
 }
-void static Setup_Biased_Sample_Values(MSEBoxModel *bm, FILE *llogfp) {
+
+static void Setup_Biased_Sample_Values(MSEBoxModel *bm, FILE *llogfp) {
 
 	spKAvg = AllocInit2DArrayDouble(2, NUM_INVERT_TYPES, 0.0);
 	spKVar = AllocInit2DArrayDouble(2, NUM_INVERT_TYPES, 0.0);
@@ -1145,7 +1163,7 @@ void static Setup_Biased_Sample_Values(MSEBoxModel *bm, FILE *llogfp) {
 	Set_Species_Biased_Value(spErrorStructure, SED_EP_OTHER, flagepibiom, k_avgepif1, k_varepif1, 0, 0, k_avgepi2p, k_varepi2p, k_avgepi2eat, k_varepi2eat);
 
 	Set_Species_Biased_Value(spErrorStructure, PWN, k_varepif2, k_avgepif2, k_varepif2, 0, 0, k_avgepi2p, k_varepi2p, k_avgepi2eat, k_varepi2eat);
-	Set_Species_Biased_Value(spErrorStructure, MOB_EP_OTHER, k_varepif2, k_avgepif2, k_varepif2, 0, 0, k_avgepi2p, k_varepi2p);
+	Set_Species_Biased_Value(spErrorStructure, MOB_EP_OTHER, k_varepif2, k_avgepif2, k_varepif2, 0, 0, k_avgepi2p, k_varepi2p, k_varepi2eat, k_varepi2eat);
 
 	Set_Species_Biased_Value(spErrorStructure, PL_BACT, flaginvpbiom, k_avgpbact, k_varpbact, 0, 0, k_avgpbactp, k_varpbactp, k_avgpbacteat, k_varpbacteat);
 	Set_Species_Biased_Value(spErrorStructure, SED_BACT, flaginvpbiom, k_avgsbact, k_varsbact, 0, 0, k_avgsbactp, k_varsbactp, k_avgsbacteat, k_varsbacteat);

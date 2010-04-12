@@ -159,8 +159,8 @@ extern FPTYPE ***TL;
 extern FPTYPE ***trueTL;
 
 /* Data processing arrays */
-extern FPTYPE ***altavailfood;
-extern FPTYPE ***availfood;
+extern FPTYPE ****altavailfood;
+extern FPTYPE ****availfood;
 extern FPTYPE ***biom;
 extern FPTYPE ***globalnums;
 extern FPTYPE ***oldbaby;
@@ -170,7 +170,7 @@ extern FPTYPE ***totnums;
 extern FPTYPE **totsamplebiom;
 
 /* Network calculation arrays */
-extern FPTYPE **biomnetwk;
+extern FPTYPE ***biomnetwk;
 extern FPTYPE ***eatnetwk;
 extern FPTYPE **exportnetwk;
 extern FPTYPE **importnetwk;
@@ -293,7 +293,7 @@ typedef struct {
 	int spErrorStructureFlag;
 }ErrorStructure;
 
-extern ErrorStructure spErrorStructure[];
+extern ErrorStructure *spErrorStructure;
 
 /*********************************************************************
 Prototypes
@@ -390,7 +390,7 @@ void    writeStockEP(FILE *fid, MSEBoxModel *bm, int ij, int id);
 void    writeStockF(FILE *fid, MSEBoxModel *bm, int ij, int id);
 void    writeStockNums(FILE *fid, MSEBoxModel *bm, int ij, int id);
 void    writeStockSize(FILE *fid, MSEBoxModel *bm, int ij, int id);
-void	writeTLs(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE **tl);
+void	writeTLs(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ***tl);
 void    writeTrophSpec(FILE *fid, MSEBoxModel *bm, int ij);
 void    writeTotBioms(FILE *fid, MSEBoxModel *bm, int ij);
 

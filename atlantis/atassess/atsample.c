@@ -69,7 +69,7 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 	/* Do sampling */
 	if(bm->dayt == bm->tassess){
 		InitDataArray(bm);
-		InitAttribArray(bm);
+		InitAttribArray(bm, llogfp);
 		PopulateArrays(bm,llogfp);
 		SampleStuff(bm,llogfp);
 		datain = 1;

@@ -327,16 +327,18 @@ void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp) {
 	//	}
 
 	/* Determine vertebrate biomass */
-	for (pred = 0; pred < bm->K_num_vert_sp; pred++) {
-		for (chrt = 0; chrt < FunctGroupArray[pred].numCohorts; chrt++) {
-			/* Note: Working with operating model-type age classes so use agemat */
-			if (chrt < FunctGroupArray[pred].speciesParams[age_mat_id])
-				predStage = 0;
-			else
-				pred = 1;
+	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+		if(FunctGroupArray[pred].isVertebrate == TRUE){
+			for (chrt = 0; chrt < FunctGroupArray[pred].numCohorts; chrt++) {
+				/* Note: Working with operating model-type age classes so use agemat */
+				if (chrt < FunctGroupArray[pred].speciesParams[age_mat_id])
+					predStage = 0;
+				else
+					pred = 1;
 
-			contribvert[sp][predStage] += biolVERTinfo[bstocknums_id][pred][chrt][b];
+				contribvert[sp][predStage] += biolVERTinfo[bstocknums_id][pred][chrt][b];
 
+			}
 		}
 	}
 
@@ -416,7 +418,7 @@ void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp) {
 							KLP_sp = FunctGroupArray[pred].speciesParams[KLP_id];
 							KUP_sp = FunctGroupArray[pred].speciesParams[KUP_id];
 
-							for (predChrt = 0; predChrt < bm->K_num_cohorts; predChrt++) {
+							for (predChrt = 0; predChrt < FunctGroupArray[pred].numCohorts; predChrt++) {
 								/* Note: Working with operating model-type age classes so use agemat */
 								if (i < FunctGroupArray[pred].speciesParams[age_mat_id])
 									predStage = 0;

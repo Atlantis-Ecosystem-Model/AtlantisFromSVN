@@ -34,7 +34,7 @@ FPTYPE *avginvsze = 0;
 //FPTYPE **contribvert = 0;
 //FPTYPE *CONii = 0;
 FPTYPE **detrit_import = 0;
-FPTYPE *****dietpref = 0;
+FPTYPE ****dietpref = 0;
 FPTYPE *DiscardFate = 0;
 //FPTYPE *limaxi = 0;
 //FPTYPE **lwprm = 0;
@@ -145,17 +145,17 @@ FPTYPE ******sizebins = 0;
 
 /* Diet info arrays */
 FPTYPE ****inshorediet = 0;
-FPTYPE **intruediet = 0;
-FPTYPE **offshorediet = 0;
-FPTYPE **offtruediet = 0;
-FPTYPE **totareadiet = 0;
-FPTYPE **tottruediet = 0;
+FPTYPE ****intruediet = 0;
+FPTYPE ****offshorediet = 0;
+FPTYPE ****offtruediet = 0;
+FPTYPE ****totareadiet = 0;
+FPTYPE ****tottruediet = 0;
 FPTYPE ***TL = 0;
 FPTYPE ***trueTL = 0;
 
 /* Data processing arrays */
-FPTYPE ***altavailfood = 0;
-FPTYPE ***availfood = 0;
+FPTYPE ****altavailfood = 0;
+FPTYPE ****availfood = 0;
 FPTYPE ***biom = 0;
 FPTYPE ***globalnums = 0;
 FPTYPE ***oldbaby = 0;
@@ -165,7 +165,7 @@ FPTYPE ***totnums = 0;
 FPTYPE **totsamplebiom = 0;
 
 /* Network calculation arrays */
-FPTYPE **biomnetwk = 0;
+FPTYPE ***biomnetwk = 0;
 FPTYPE ***eatnetwk = 0;
 FPTYPE **exportnetwk = 0;
 FPTYPE **importnetwk = 0;
