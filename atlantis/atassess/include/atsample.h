@@ -134,7 +134,7 @@ extern FPTYPE *****individVERTinfo;
 extern FPTYPE ****invstockinfo;
 extern FPTYPE ***pop_fraction;
 extern FPTYPE ***samplebiom;
-extern FPTYPE ***sampledetbiom;
+extern FPTYPE ****sampledetbiom;
 extern FPTYPE ***sampleeat;
 extern FPTYPE ***samplephys;
 extern FPTYPE ***sampleprocess;
@@ -171,7 +171,7 @@ extern FPTYPE **totsamplebiom;
 
 /* Network calculation arrays */
 extern FPTYPE **biomnetwk;
-extern FPTYPE **eatnetwk;
+extern FPTYPE ***eatnetwk;
 extern FPTYPE **exportnetwk;
 extern FPTYPE **importnetwk;
 extern FPTYPE **mortnetwk;
@@ -193,7 +193,7 @@ extern FPTYPE *fooditems;
 extern FPTYPE **globalfledge;
 extern FPTYPE **globalpd;
 extern FPTYPE **mineat;
-extern FPTYPE **oi;
+extern FPTYPE ***oi;
 extern FPTYPE **PBRglobal;
 //extern FPTYPE *rhsmat;
 extern FPTYPE *zasum;

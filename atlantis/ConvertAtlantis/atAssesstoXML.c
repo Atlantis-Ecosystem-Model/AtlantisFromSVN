@@ -31,6 +31,37 @@
 extern int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int size, int entry_type);
 
 
+
+void createVertCEPSpeciesParam(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
+
+	//char newValueStr[STRLEN];	/* the value string once it has been padded with 0 values for the non impacted groups */
+	int speciesIndex;
+	char	*varstr;
+	char seps[] = " ";
+
+	/* Pad the valueStr*/
+	//padImpactedSpeciesValues(bm, valueStr, newValueStr);
+
+	/* Now find the node for each group and use the appropriate value in the list */
+	for(speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++){
+
+		if(FunctGroupArray[speciesIndex].isVertebrate || FunctGroupArray[speciesIndex].invert_type == CEP){
+			if(speciesIndex == 0)
+				varstr = strtok( valueStr, seps);
+			else
+				varstr = strtok(NULL, seps);
+
+			/* get the species node */
+			setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, varstr);
+		}
+		else{
+			setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, "0.0");
+		}
+
+	}
+}
+
+
 void padInvertebrateNode(MSEBoxModel *bm, FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units, int type) {
 	char seps[] = " ";
 	char *varstr, *valueStr;

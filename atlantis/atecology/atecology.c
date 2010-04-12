@@ -404,9 +404,7 @@ void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo
 
 	/**
 	 Construct PREYinfo vector (for use in Eat()
-
-
-	 The PreyInfo array stores the biomass of each prey group.
+	 The PreyInfo array stores the biomass of each invertebrate group.
 	 **/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isPrey == TRUE) {
@@ -2718,37 +2716,4 @@ void Reset_Arrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it_count, Box
 			boxLayerInfo->DetritusLost[kij][guild] = 0.0;
 		}
 	}
-}
-
-
-void Construct_PreyInfo(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int processType){
-
-	int guild, cohort;
-
-	 /*Construct PREYinfo vector (for use in Eat()
-
-
-	 The PreyInfo array stores the biomass of each prey group.
-	 **/
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isPrey == TRUE) {
-			if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
-				PREYinfo[guild][wc_id] = 0.0;
-				PREYinfo[guild][sed_id] = 0.0;
-
-
-				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
-
-					PREYinfo[guild][wc_id] += boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]] * FunctGroupArray[guild].habitatCoeffs[wc_id];
-					PREYinfo[guild][sed_id] += boxLayerInfo->localSEDTracers[FunctGroupArray[guild].totNTracers[cohort]] * FunctGroupArray[guild].habitatCoeffs[sed_id];
-				}
-			} else {
-				if ((FunctGroupArray[guild].invert_type != LAB_DET && FunctGroupArray[guild].invert_type != REF_DET)) {
-					PREYinfo[guild][wc_id] = boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[0]] * FunctGroupArray[guild].habitatCoeffs[wc_id];
-
-				}
-			}
-		}
-	}
-
 }

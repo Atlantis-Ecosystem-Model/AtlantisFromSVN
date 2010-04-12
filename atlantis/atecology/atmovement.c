@@ -369,7 +369,6 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, FPTYPE ***preyamt, FILE *llog
 					if (!flagsp)
 						continue;
 
-					//if (FunctGroupArray[sp].habitat_type == WC) {
 					switch (FunctGroupArray[sp].groupType) {
 					case AGE_STRUCTURED:
 						/* Identify the stock under consideration */

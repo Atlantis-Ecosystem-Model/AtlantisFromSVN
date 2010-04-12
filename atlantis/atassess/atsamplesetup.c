@@ -56,6 +56,15 @@
  Resized the food array from bm->K_num_eweinvert + bm->K_num_detritus to k_num_tot_sp, 2;
  Removed the global array contribvert - its now just a local array in the function that its used.
  Removed the rhsmat and coefftmat arrays - its also now a local array.
+
+ 12-04-2010 Bec Gorton
+ Resized the oi array.
+ Resized all the network arrays from :
+
+ (FPTYPE **) alloc2d(bm->nfzones + 1, bm->K_num_tot_assess + 1);
+ to:
+ (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_assess + 1);
+
  *************************************************************************/
 
 #include <stdarg.h>
@@ -337,7 +346,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	// mineat = (FPTYPE *)alloc1d(bm->nfzones);
 	mineat = AllocInit2DArrayDouble(2, bm->nfzones + 1, MAXDOUBLE);
 	numsort = (int *) i_alloc1d(bm->K_num_macrofauna - bm->K_num_bacteria);
-	oi = (FPTYPE **) alloc2d(bm->K_num_tot_assess, 3);
+	oi = (FPTYPE ***) alloc3d(2, bm->K_num_tot_assess, 3);
 	PBRglobal = (FPTYPE **) alloc2d(2, bm->K_num_tot_sp);
 	permpivot = (int *) i_alloc1d(bm->K_num_tot_assess + 1);
 	//rhsmat = (FPTYPE *) alloc1d(bm->K_num_tot_assess);
@@ -1039,7 +1048,7 @@ void freeAssess(MSEBoxModel *bm) {
 	free2d(globalpd);
 	free2d(mineat);
 	i_free1d(numsort);
-	free2d(oi);
+	free3d(oi);
 	free2d(PBRglobal);
 	i_free1d(permpivot);
 	//free1d(rhsmat);

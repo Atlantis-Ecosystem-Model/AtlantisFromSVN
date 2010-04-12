@@ -129,7 +129,7 @@ FPTYPE *****individVERTinfo = 0;
 FPTYPE ****invstockinfo = 0;
 FPTYPE ***pop_fraction = 0;
 FPTYPE ***samplebiom = 0;
-FPTYPE ***sampledetbiom;
+FPTYPE ****sampledetbiom;
 FPTYPE ***sampleeat = 0;
 FPTYPE ***samplephys = 0;
 FPTYPE ***sampleprocess = 0;
@@ -166,7 +166,7 @@ FPTYPE **totsamplebiom = 0;
 
 /* Network calculation arrays */
 FPTYPE **biomnetwk = 0;
-FPTYPE **eatnetwk = 0;
+FPTYPE ***eatnetwk = 0;
 FPTYPE **exportnetwk = 0;
 FPTYPE **importnetwk = 0;
 FPTYPE **mortnetwk = 0;
@@ -188,7 +188,7 @@ FPTYPE *fooditems = 0;
 FPTYPE **globalfledge = 0;
 FPTYPE **globalpd = 0;
 FPTYPE **mineat = 0;
-FPTYPE **oi = 0;
+FPTYPE ***oi = 0;
 FPTYPE **PBRglobal = 0;
 //FPTYPE *rhsmat = 0;
 FPTYPE *zasum = 0;

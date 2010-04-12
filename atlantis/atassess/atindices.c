@@ -1273,6 +1273,7 @@ void CalcAvgtl(MSEBoxModel *bm, FPTYPE ***tl, int id, FILE *ofp) {
 	int z, j, bb, b, a, sp, stage;
 	FPTYPE catches = 0, sample = 0, d = 0, biom = 0, totcatch = 0, totbiom = 0, catchesST = 0, biomST = 0, totcatchA = 0, totcatchAST = 0, biomA = 0, biomAST =
 			0;
+	int pred, habitat;
 
 	if (bm->dt == bm->tassessstart) {
 		for (z = 0; z < bm->K_num_tot_assess; z++) {
@@ -1742,7 +1743,7 @@ void CalcDiv(MSEBoxModel *bm, FILE *ofp) {
 }
 
 static void Calculate_DietIO(MSEBoxModel *bm, FPTYPE ***tl, FPTYPE ****diet, int index) {
-	tnt pred, predStage, prey, preyStage;
+	int pred, predStage, prey, preyStage;
 	FPTYPE step1, step2;
 
 	for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
@@ -1815,7 +1816,7 @@ void CalcOI(MSEBoxModel *bm, FPTYPE ***tl, FPTYPE ****indiet, FPTYPE ****offdiet
  Qj = total consumption by pred j
  */
 void CalcSOI(MSEBoxModel *bm, int z, int id, FILE *ofp) {
-	int j = 0, zz = 0;
+	int pred, predStage, zz = 0;
 	FPTYPE tot = 0, step3 = 0, step4 = 0, step5 = 0, sigma = 0, d = 0, oij = 0, sysom = 0, sysdenom = 0, min = 0;
 
 	if (z == bm->nfzones) {
@@ -1838,25 +1839,29 @@ void CalcSOI(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 	tot = 0.0;
 	sysom = 0.0;
 	sysdenom = 0.0;
-	for (j = 0; j < bm->K_num_tot_assess; j++) {
-		sigma = eatnetwk[j][z];
-		if (z != bm->nfzones) {
-			if (d < bm->cdz) {
-				oij = oi[0][j];
-			} else {
-				oij = oi[1][j];
-			}
-		} else
-			oij = oi[2][j];
-		step3 = sigma / (mineat[z][id] + TINY);
-		step4 = 0.0;
-		step5 = 0.0;
-		if (step3 > 0.0) {
-			step4 = log(step3) * oij;
-			step5 = log(step3);
+	for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
+		if (FunctGroupArray[pred].isAssessed == TRUE) {
+			for (predStage = 0; predStage < K_num_invageclass; predStage++) {
+				sigma = eatnetwk[pred][predStage][z];
+				if (z != bm->nfzones) {
+					if (d < bm->cdz) {
+						oij = oi[0][pred][predStage];
+					} else {
+						oij = oi[1][pred][predStage];
+					}
+				} else
+					oij = oi[2][pred][predStage];
+				step3 = sigma / (mineat[z][id] + TINY);
+				step4 = 0.0;
+				step5 = 0.0;
+				if (step3 > 0.0) {
+					step4 = log(step3) * oij;
+					step5 = log(step3);
 
-			sysom += step4;
-			sysdenom += step5;
+					sysom += step4;
+					sysdenom += step5;
+				}
+			}
 		}
 	}
 	if (sysdenom > 0.0)
