@@ -1270,7 +1270,7 @@ void CalcCV(MSEBoxModel *bm, int z) {
  avgtl[8][z] = mean trophic level of vertebrates using a constant trophic level for each group
  */
 void CalcAvgtl(MSEBoxModel *bm, FPTYPE ***tl, int id, FILE *ofp) {
-	int z = 0, j = 0, bb = 0, b = 0, a = 0, sp = 0, indx = 0;
+	int z, j, bb, b, a, sp, stage;
 	FPTYPE catches = 0, sample = 0, d = 0, biom = 0, totcatch = 0, totbiom = 0, catchesST = 0, biomST = 0, totcatchA = 0, totcatchAST = 0, biomA = 0, biomAST =
 			0;
 
@@ -1303,20 +1303,40 @@ void CalcAvgtl(MSEBoxModel *bm, FPTYPE ***tl, int id, FILE *ofp) {
 		totcatch = 0.0;
 		totcatchA = 0.0;
 		totcatchAST = 0.0;
-		for (indx = FPLeatj_id; indx < DLpred_id; indx++) {
-			sp = SPpreyid[indx];
-			if ((indx / 2.0) - floor(indx / 2.0) > 0)
-				sample = 1.0 - pop_fraction[1][sp][z];
-			else
-				sample = pop_fraction[1][sp][z];
-			catches += stockinfo[stotcatch_id][sp][z][id] * sample * tl[a][indx] / (zonearea[z] + TINY);
-			catchesST += stockinfo[stotcatch_id][sp][z][id] * sample * tl[a + 3][indx] / (zonearea[z] + TINY);
-			totcatch += stockinfo[stotcatch_id][sp][z][id] * sample / (zonearea[z] + TINY);
 
-			/* Overall case */
-			totcatchA += stockinfo[stotcatch_id][sp][z][id] * sample * tl[2][indx] / (zonearea[z] + TINY);
-			totcatchAST += stockinfo[stotcatch_id][sp][z][id] * sample * tl[5][indx] / (zonearea[z] + TINY);
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if (FunctGroupArray[sp].isVertebrate == TRUE) {
+				for (stage = 0; stage < K_num_invageclass; stage++) {
+					if (stage == juv_id)
+						sample = 1.0 - pop_fraction[1][sp][z];
+					else
+						sample = pop_fraction[1][sp][z];
+
+					catches += stockinfo[stotcatch_id][sp][z][id] * sample * tl[a][sp][stage] / (zonearea[z] + TINY);
+					catchesST += stockinfo[stotcatch_id][sp][z][id] * sample * tl[a + 3][sp][stage] / (zonearea[z] + TINY);
+					totcatch += stockinfo[stotcatch_id][sp][z][id] * sample / (zonearea[z] + TINY);
+
+					/* Overall case */
+					totcatchA += stockinfo[stotcatch_id][sp][z][id] * sample * tl[2][sp][stage] / (zonearea[z] + TINY);
+					totcatchAST += stockinfo[stotcatch_id][sp][z][id] * sample * tl[5][sp][stage] / (zonearea[z] + TINY);
+
+				}
+			}
 		}
+		//		for (indx = FPLeatj_id; indx < DLpred_id; indx++) {
+		//			sp = SPpreyid[indx];
+		//			if ((indx / 2.0) - floor(indx / 2.0) > 0)
+		//				sample = 1.0 - pop_fraction[1][sp][z];
+		//			else
+		//				sample = pop_fraction[1][sp][z];
+		//			catches += stockinfo[stotcatch_id][sp][z][id] * sample * tl[a][indx] / (zonearea[z] + TINY);
+		//			catchesST += stockinfo[stotcatch_id][sp][z][id] * sample * tl[a + 3][indx] / (zonearea[z] + TINY);
+		//			totcatch += stockinfo[stotcatch_id][sp][z][id] * sample / (zonearea[z] + TINY);
+		//
+		//			/* Overall case */
+		//			totcatchA += stockinfo[stotcatch_id][sp][z][id] * sample * tl[2][indx] / (zonearea[z] + TINY);
+		//			totcatchAST += stockinfo[stotcatch_id][sp][z][id] * sample * tl[5][indx] / (zonearea[z] + TINY);
+		//		}
 
 		avgtl[4][z] += catches * samplearea[bb] / (totcatch + TINY);
 		avgtl[4][bm->nfzones] += catches * totalarea[bb] / (totcatch + TINY);
@@ -1326,16 +1346,31 @@ void CalcAvgtl(MSEBoxModel *bm, FPTYPE ***tl, int id, FILE *ofp) {
 		avgtl[5][bm->nfzones + 1] += totcatchAST * samplearea[bb] / (totcatch + TINY);
 
 		/* Invertebrates */
-		for (j = 0; j < bm->K_num_invfished; j++) {
-			sp = SPfishedid[j];
-			catches += invstockinfo[fcatch_id][j][z][id] * tl[a][sp];
-			catchesST += invstockinfo[fcatch_id][j][z][id] * tl[a + 3][sp];
-			totcatch += invstockinfo[fcatch_id][j][z][id];
 
-			/* Overall case */
-			totcatchA += invstockinfo[fcatch_id][j][z][id] * tl[2][sp];
-			totcatchAST += invstockinfo[fcatch_id][j][z][id] * tl[5][sp];
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isFished == TRUE) {
+
+				/* Assume the the fished invertebrates don't include detritus */
+
+				catches += invstockinfo[fcatch_id][j][z][id] * tl[a][sp][0];
+				catchesST += invstockinfo[fcatch_id][j][z][id] * tl[a + 3][sp][0];
+				totcatch += invstockinfo[fcatch_id][j][z][id];
+
+				/* Overall case */
+				totcatchA += invstockinfo[fcatch_id][j][z][id] * tl[2][sp][0];
+				totcatchAST += invstockinfo[fcatch_id][j][z][id] * tl[5][sp][0];
+			}
 		}
+		//			for (j = 0; j < bm->K_num_invfished; j++) {
+		//				sp = SPfishedid[j];
+		//				catches += invstockinfo[fcatch_id][j][z][id] * tl[a][sp];
+		//				catchesST += invstockinfo[fcatch_id][j][z][id] * tl[a + 3][sp];
+		//				totcatch += invstockinfo[fcatch_id][j][z][id];
+		//
+		//				/* Overall case */
+		//				totcatchA += invstockinfo[fcatch_id][j][z][id] * tl[2][sp];
+		//				totcatchAST += invstockinfo[fcatch_id][j][z][id] * tl[5][sp];
+		//			}
 
 		avgtl[0][z] += catches * samplearea[bb] / (totcatch + TINY);
 		avgtl[0][bm->nfzones] += catches * totalarea[bb] / (totcatch + TINY);
@@ -1351,20 +1386,40 @@ void CalcAvgtl(MSEBoxModel *bm, FPTYPE ***tl, int id, FILE *ofp) {
 		totbiom = 0.0;
 		biomA = 0.0;
 		biomAST = 0.0;
-		for (indx = FPLeatj_id; indx < DLpred_id; indx++) {
-			sp = SPpreyid[indx];
-			if ((indx / 2.0) - floor(indx / 2.0) > 0)
-				sample = 1.0 - pop_fraction[0][sp][z];
-			else
-				sample = pop_fraction[0][sp][z];
-			biom += stockinfo[sbiomass_id][sp][z][id] * sample * tl[a][indx] / (zonearea[z] + TINY);
-			biomST += stockinfo[sbiomass_id][sp][z][id] * sample * tl[a + 3][indx] / (zonearea[z] + TINY);
-			totbiom += stockinfo[sbiomass_id][sp][z][id] * sample / (zonearea[z] + TINY);
 
-			/* Overall case */
-			biomA += stockinfo[sbiomass_id][sp][z][id] * sample * tl[2][indx] / (zonearea[z] + TINY);
-			biomAST += stockinfo[sbiomass_id][sp][z][id] * sample * tl[5][indx] / (zonearea[z] + TINY);
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if (FunctGroupArray[sp].isVertebrate == TRUE) {
+				for (stage = 0; stage < K_num_invageclass; stage++) {
+					if (stage == juv_id)
+						sample = 1.0 - pop_fraction[0][sp][z];
+					else
+						sample = pop_fraction[0][sp][z];
+
+					biom += stockinfo[sbiomass_id][sp][z][id] * sample * tl[a][sp][stage] / (zonearea[z] + TINY);
+					biomST += stockinfo[sbiomass_id][sp][z][id] * sample * tl[a + 3][sp][stage] / (zonearea[z] + TINY);
+					totbiom += stockinfo[sbiomass_id][sp][z][id] * sample / (zonearea[z] + TINY);
+
+					/* Overall case */
+					biomA += stockinfo[sbiomass_id][sp][z][id] * sample * tl[2][sp][stage] / (zonearea[z] + TINY);
+					biomAST += stockinfo[sbiomass_id][sp][z][id] * sample * tl[5][sp][stage] / (zonearea[z] + TINY);
+				}
+			}
 		}
+
+		//		for (indx = FPLeatj_id; indx < DLpred_id; indx++) {
+		//			sp = SPpreyid[indx];
+		//			if ((indx / 2.0) - floor(indx / 2.0) > 0)
+		//				sample = 1.0 - pop_fraction[0][sp][z];
+		//			else
+		//				sample = pop_fraction[0][sp][z];
+		//			biom += stockinfo[sbiomass_id][sp][z][id] * sample * tl[a][indx] / (zonearea[z] + TINY);
+		//			biomST += stockinfo[sbiomass_id][sp][z][id] * sample * tl[a + 3][indx] / (zonearea[z] + TINY);
+		//			totbiom += stockinfo[sbiomass_id][sp][z][id] * sample / (zonearea[z] + TINY);
+		//
+		//			/* Overall case */
+		//			biomA += stockinfo[sbiomass_id][sp][z][id] * sample * tl[2][indx] / (zonearea[z] + TINY);
+		//			biomAST += stockinfo[sbiomass_id][sp][z][id] * sample * tl[5][indx] / (zonearea[z] + TINY);
+		//		}
 
 		avgtl[6][z] += biom * samplearea[bb] / (totbiom + TINY);
 		avgtl[6][bm->nfzones] += biom * totalarea[bb] / (totbiom + TINY);
@@ -1373,40 +1428,65 @@ void CalcAvgtl(MSEBoxModel *bm, FPTYPE ***tl, int id, FILE *ofp) {
 		avgtl[7][bm->nfzones] += biomST * totalarea[bb] / (totbiom + TINY);
 		avgtl[7][bm->nfzones + 1] += biomAST * samplearea[bb] / (totbiom + TINY);
 
-		/* Invertebrates and primary producers */
-		for (j = 0; j < PBinv_id; j++) {
-			/* For these first cases their sampling ids and diet
-			 ids match so not lookup needed */
-			biom += samplebiom[j][z][id] * tl[a][j];
-			biomST += samplebiom[j][z][id] * tl[a + 3][j];
-			totbiom += samplebiom[j][z][id];
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[pred].isAssessed == TRUE) {
+				if (FunctGroupArray[sp].isDetritus == FALSE) {
+					biom += samplebiom[sp][z][id] * tl[a][sp][0];
+					biomST += samplebiom[sp][z][id] * tl[a + 3][sp][0];
+					totbiom += samplebiom[sp][z][id];
 
-			/* Overall case */
-			biomA += samplebiom[j][z][id] * tl[2][j];
-			biomAST += samplebiom[j][z][id] * tl[5][j];
-		}
-		for (j = BDpred_id; j < bm->K_num_eweinvert; j++) {
-			/* Look up sampling id that matches diet id */
-			sp = SPpreyid[j];
-			biom += samplebiom[sp][z][id] * tl[a][j];
-			biomST += samplebiom[sp][z][id] * tl[a + 3][j];
-			totbiom += samplebiom[sp][z][id];
+					/* Overall case */
+					biomA += samplebiom[sp][z][id] * tl[2][sp][0];
+					biomAST += samplebiom[sp][z][id] * tl[5][sp][0];
+				} else {
 
-			/* Overall case */
-			biomA += samplebiom[sp][z][id] * tl[2][j];
-			biomAST += samplebiom[sp][z][id] * tl[5][j];
-		}
-		for (j = DLpred_id; j < DLpred_id + bm->K_num_detritus - 1; j++) {
-			/* Look up sampling id that matches diet id */
-			sp = SPpreyid[j];
-			biom += samplebiom[sp][z][id] * tl[a][j];
-			biomST += samplebiom[sp][z][id] * tl[a + 3][j];
-			totbiom += samplebiom[sp][z][id];
+					for (habitat = WC; habitat <= SED; habitat++) {
+						biom += sampledetbiom[sp][habitat][z][id] * tl[a][sp][0];
+						biomST += sampledetbiom[sp][habitat][z][id] * tl[a + 3][sp][0];
+						totbiom += sampledetbiom[sp][habitat][z][id];
 
-			/* Overall case */
-			biomA += samplebiom[sp][z][id] * tl[2][j];
-			biomAST += samplebiom[sp][z][id] * tl[5][j];
+						/* Overall case */
+						biomA += sampledetbiom[sp][habitat][z][id] * tl[2][sp][0];
+						biomAST += sampledetbiom[sp][habitat][z][id] * tl[5][sp][0];
+					}
+
+				}
+			}
 		}
+		//		/* Invertebrates and primary producers */
+		//		for (j = 0; j < PBinv_id; j++) {
+		//			/* For these first cases their sampling ids and diet
+		//			 ids match so not lookup needed */
+		//			biom += samplebiom[j][z][id] * tl[a][j];
+		//			biomST += samplebiom[j][z][id] * tl[a + 3][j];
+		//			totbiom += samplebiom[j][z][id];
+		//
+		//			/* Overall case */
+		//			biomA += samplebiom[j][z][id] * tl[2][j];
+		//			biomAST += samplebiom[j][z][id] * tl[5][j];
+		//		}
+		//		for (j = BDpred_id; j < bm->K_num_eweinvert; j++) {
+		//			/* Look up sampling id that matches diet id */
+		//			sp = SPpreyid[j];
+		//			biom += samplebiom[sp][z][id] * tl[a][j];
+		//			biomST += samplebiom[sp][z][id] * tl[a + 3][j];
+		//			totbiom += samplebiom[sp][z][id];
+		//
+		//			/* Overall case */
+		//			biomA += samplebiom[sp][z][id] * tl[2][j];
+		//			biomAST += samplebiom[sp][z][id] * tl[5][j];
+		//		}
+		//		for (j = DLpred_id; j < DLpred_id + bm->K_num_detritus - 1; j++) {
+		//			/* Look up sampling id that matches diet id */
+		//			sp = SPpreyid[j];
+		//			biom += samplebiom[sp][z][id] * tl[a][j];
+		//			biomST += samplebiom[sp][z][id] * tl[a + 3][j];
+		//			totbiom += samplebiom[sp][z][id];
+		//
+		//			/* Overall case */
+		//			biomA += samplebiom[sp][z][id] * tl[2][j];
+		//			biomAST += samplebiom[sp][z][id] * tl[5][j];
+		//		}
 
 		avgtl[1][z] += biom * samplearea[bb] / (totbiom + TINY);
 		avgtl[1][bm->nfzones] += biom * totalarea[bb] / (totbiom + TINY);
@@ -1422,10 +1502,10 @@ void CalcAvgtl(MSEBoxModel *bm, FPTYPE ***tl, int id, FILE *ofp) {
 /* This calculates trophic spectra (bins catches based on trophic level rounded to halves e.g
  2, 2.5, 3, 3.5 etc)
  */
-void CalcTrophicSpectra(MSEBoxModel *bm, FPTYPE ***tl, int id)
-{
+void CalcTrophicSpectra(MSEBoxModel *bm, FPTYPE ***tl, int id) {
 	int z = 0, j = 0, bb = 0, b = 0, a = 0, sp = 0, indx = 0, tlindx = 0;
 	FPTYPE sample = 0, d = 0;
+	int maxStage, stage;
 
 	for (z = 0; z < bm->nfzones + 1; z++)
 		for (bb = 0; bb < bm->K_num_trophbin; bb++)
@@ -1443,6 +1523,27 @@ void CalcTrophicSpectra(MSEBoxModel *bm, FPTYPE ***tl, int id)
 		else
 			a = 1;
 
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if (FunctGroupArray[sp].isAssessed == TRUE && FunctGroupArray[sp].isFished == TRUE) {
+
+				if (FunctGroupArray[sp].isVertebrate == TRUE)
+					maxStage = adult_id;
+				else
+					maxStage = juv_id;
+
+				for (stage = 0; stage <= maxStage; stage++) {
+					if (FunctGroupArray[sp].isVertebrate == TRUE) {
+						if (stage == juv_id)
+							sample = 1.0 - pop_fraction[1][sp][z];
+						else
+							sample = pop_fraction[1][sp][z];
+					} else {
+						sample = 1.0;
+					}
+				}
+
+			}
+		}
 		/* Vertebrates */
 		for (indx = FPLeatj_id; indx < DLpred_id; indx++) {
 			sp = SPpreyid[indx];
@@ -1533,8 +1634,7 @@ void CalcTrophicSpectra(MSEBoxModel *bm, FPTYPE ***tl, int id)
  For functional diversity FPTYPE count non-planktivorous
  fish and sharks as diet changes with age
  */
-void CalcDiv(MSEBoxModel *bm, FILE *ofp)
-{
+void CalcDiv(MSEBoxModel *bm, FILE *ofp) {
 	int z = 0, bb = 0, b = 0, chrt = 0, rank = 0, nagemat_sp = 0;
 	FPTYPE sample = 0;
 	int sp, j;
@@ -1640,37 +1740,72 @@ void CalcDiv(MSEBoxModel *bm, FILE *ofp)
 
 	return;
 }
+
+static void Calculate_DietIO(MSEBoxModel *bm, FPTYPE ***tl, FPTYPE ****diet, int index) {
+	tnt pred, predStage, prey, preyStage;
+	FPTYPE step1, step2;
+
+	for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
+		if (FunctGroupArray[pred].isAssessed == TRUE) {
+			for (predStage = 0; predStage < K_num_invageclass; predStage++) {
+
+				step1 = 0.0;
+				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+					if (FunctGroupArray[prey].isAssessed == TRUE) {
+						for (preyStage = 0; preyStage < K_num_invageclass; preyStage++)
+							step1 += tl[index][prey][preyStage] * diet[pred][predStage][prey][preyStage];
+					}
+				}
+				step2 = 0;
+				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+					if (FunctGroupArray[prey].isAssessed == TRUE) {
+						for (preyStage = 0; preyStage < K_num_invageclass; preyStage++)
+							step2 += ((tl[index][prey][preyStage] - step1) * (tl[index][prey][preyStage] - step1)) * diet[pred][predStage][prey][preyStage];
+					}
+				}
+
+			}
+			oi[index][pred][predStage] = step2;
+		}
+	}
+}
 /* This calculates Ominivory Index for each group
  */
-void CalcOI(MSEBoxModel *bm, FPTYPE **tl, FPTYPE **indiet, FPTYPE **offdiet, FPTYPE **totdiet)
-{
-	int j = 0, k = 0;
-	FPTYPE step1 = 0, step2 = 0;
+void CalcOI(MSEBoxModel *bm, FPTYPE ***tl, FPTYPE ****indiet, FPTYPE ****offdiet, FPTYPE ****totdiet) {
+	//	int j = 0, k = 0;
+	//	FPTYPE step1 = 0, step2 = 0;
+	//	int pred, predStage, prey, preyStage;
 
 	/* Calculate OI and avgOI */
-	for (j = 0; j < bm->K_num_tot_assess; j++) {
-		step1 = 0.0;
-		for (k = 0; k < bm->K_num_tot_assess; k++)
-			step1 += tl[0][k] * indiet[j][k];
-		step2 = 0;
-		for (k = 0; k < bm->K_num_tot_assess; k++)
-			step2 += ((tl[0][k] - step1) * (tl[0][k] - step1)) * indiet[j][k];
-		oi[0][j] = step2;
-		step1 = 0.0;
-		for (k = 0; k < bm->K_num_tot_assess; k++)
-			step1 += tl[1][k] * offdiet[j][k];
-		step2 = 0;
-		for (k = 0; k < bm->K_num_tot_assess; k++)
-			step2 += ((tl[1][k] - step1) * (tl[1][k] - step1)) * offdiet[j][k];
-		oi[1][j] = step2;
-		step1 = 0.0;
-		for (k = 0; k < bm->K_num_tot_assess; k++)
-			step1 += tl[2][k] * totdiet[j][k];
-		step2 = 0;
-		for (k = 0; k < bm->K_num_tot_assess; k++)
-			step2 += ((tl[2][k] - step1) * (tl[2][k] - step1)) * totdiet[j][k];
-		oi[2][j] = step2;
-	}
+
+	Calculate_DietIO(bm, tl, indiet, 0);
+	Calculate_DietIO(bm, tl, offdiet, 1);
+	Calculate_DietIO(bm, tl, totdiet, 2);
+
+	//
+	//	for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
+	//		step1 = 0.0;
+	//		for (k = 0; k < bm->K_num_tot_assess; k++)
+	//			step1 += tl[0][k] * indiet[pred][k];
+	//		step2 = 0;
+	//		for (k = 0; k < bm->K_num_tot_assess; k++)
+	//			step2 += ((tl[0][k] - step1) * (tl[0][k] - step1)) * indiet[pred][k];
+	//		oi[0][j] = step2;
+	//		step1 = 0.0;
+	//		for (k = 0; k < bm->K_num_tot_assess; k++)
+	//			step1 += tl[1][k] * offdiet[pred][k];
+	//		step2 = 0;
+	//		for (k = 0; k < bm->K_num_tot_assess; k++)
+	//			step2 += ((tl[1][k] - step1) * (tl[1][k] - step1)) * offdiet[pred][k];
+	//		oi[1][j] = step2;
+	//		step1 = 0.0;
+	//		for (k = 0; k < bm->K_num_tot_assess; k++)
+	//			step1 += tl[2][k] * totdiet[pred][k];
+	//		step2 = 0;
+	//		for (k = 0; k < bm->K_num_tot_assess; k++)
+	//			step2 += ((tl[2][k] - step1) * (tl[2][k] - step1)) * totdiet[pred][k];
+	//		oi[2][j] = step2;
+	//	}
 
 	return;
 }
@@ -1679,8 +1814,7 @@ void CalcOI(MSEBoxModel *bm, FPTYPE **tl, FPTYPE **indiet, FPTYPE **offdiet, FPT
  where Eij = proportion of diet of pred j made up of prey i
  Qj = total consumption by pred j
  */
-void CalcSOI(MSEBoxModel *bm, int z, int id, FILE *ofp)
-{
+void CalcSOI(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 	int j = 0, zz = 0;
 	FPTYPE tot = 0, step3 = 0, step4 = 0, step5 = 0, sigma = 0, d = 0, oij = 0, sysom = 0, sysdenom = 0, min = 0;
 

@@ -1019,22 +1019,65 @@ void FishAttributes(MSEBoxModel *bm, FILE *ofp)
 	return;
 }
 
-void RealStomachs(MSEBoxModel *bm, FILE *ofp)
+/**
+ * \brief Add the values in the dietArray to the targetArray.
+ */
+static void Add_Diet_Info(MSEBoxModel *bm, FPTYPE ****targetArray, FPTYPE ****dietArray) {
+	int prey, preyStage, pred, predStage;
+
+	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+		if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isConsumer == TRUE) {
+			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+				if (FunctGroupArray[prey].isAssessed == TRUE) {
+					for (predStage = 0; predStage < K_num_invageclass; predStage++)
+						for (preyStage = 0; preyStage < K_num_invageclass; preyStage++)
+							targetArray[pred][predStage][prey][preyStage] += targetArray[pred][predStage][prey][preyStage];
+				}
+			}
+		}
+	}
+}
+/**
+ *  \brief Calculate the overall diet composition matrix.
+ */
+void Calculate_Overall_Diet_Composition(MSEBoxModel *bm){
+
+	int pred, predStage, prey, preyStage;
+	/* Overall diet composition */
+		for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+			if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isConsumer == TRUE) {
+				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+					if (FunctGroupArray[prey].isAssessed == TRUE) {
+						for (predStage = 0; predStage < K_num_invageclass; predStage++)
+							for (preyStage = 0; preyStage < K_num_invageclass; preyStage++)
+								tottruediet[pred][predStage][prey][preyStage] += offtruediet[pred][predStage][prey][preyStage] * bm->offshorearea
+								+ intruediet[pred][predStage][prey][preyStage] * bm->inshorearea;
+					}
+				}
+			}
+		}
+}
 /* This routine calculates the diet matrices */
+void RealStomachs(MSEBoxModel *bm, FILE *ofp)
 {
-	int bb = 0, b = 0, pred = 0, j = 0, z = 0;
+	int bb, b, pred, j, z;
+	int predStage, prey, preyStage;
 	FPTYPE d = 0, sumin = 0, sumoff = 0, sumtot = 0;
 
 	if (verbose)
 		fprintf(stderr, "Calculating true diet matrix\n");
 
 	/* Intialise diets */
-	for (pred = 0; pred < bm->K_num_tot_assess; pred++)
-		for (j = 0; j < bm->K_num_tot_assess; j++) {
-			intruediet[pred][j] = 0.0;
-			offtruediet[pred][j] = 0.0;
-			tottruediet[pred][j] = 0.0;
-		}
+	Init4DArrayDouble(intruediet, bm->K_num_tot_sp, 2, bm->K_num_tot_sp, 2, 0.0);
+	Init4DArrayDouble(offtruediet, bm->K_num_tot_sp, 2, bm->K_num_tot_sp, 2, 0.0);
+	Init4DArrayDouble(tottruediet, bm->K_num_tot_sp, 2, bm->K_num_tot_sp, 2, 0.0);
+
+	//	for (pred = 0; pred < bm->K_num_tot_assess; pred++)
+	//		for (j = 0; j < bm->K_num_tot_assess; j++) {
+	//			intruediet[pred][j] = 0.0;
+	//			offtruediet[pred][j] = 0.0;
+	//			tottruediet[pred][j] = 0.0;
+	//		}
 
 	for (bb = 0; bb < bm->nsbox; bb++) {
 		b = bm->nsboxes[bb];
@@ -1045,46 +1088,67 @@ void RealStomachs(MSEBoxModel *bm, FILE *ofp)
 
 		if (d < bm->cdz) {
 			/* Inshore diets */
-			for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
-				/* Enter data into diet matrix */
-				for (j = 0; j < bm->K_num_tot_assess; j++)
-					intruediet[pred][j] += availfood[pred][j];
-			}
+			Add_Diet_Info(bm, intruediet, availfood);
+
+//			for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
+//				/* Enter data into diet matrix */
+//				for (j = 0; j < bm->K_num_tot_assess; j++)
+//					intruediet[pred][j] += availfood[pred][j];
+//			}
 		} else {
 			/* Offshore diets */
-			for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
-				/* Enter data into diet matrix */
-				for (j = 0; j < bm->K_num_tot_assess; j++)
-					offtruediet[pred][j] += availfood[pred][j];
-			}
+			Add_Diet_Info(bm, offtruediet, availfood);
+//			for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
+//				/* Enter data into diet matrix */
+//				for (j = 0; j < bm->K_num_tot_assess; j++)
+//					offtruediet[pred][j] += availfood[pred][j];
+//			}
 		}
 	}
 
 	/* Overall diet composition */
-	for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
-		for (j = 0; j < bm->K_num_tot_assess; j++)
-			tottruediet[pred][j] += offtruediet[pred][j] * bm->offshorearea + intruediet[pred][j] * bm->inshorearea;
-	}
+	Calculate_Overall_Diet_Composition(bm);
+
+//	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+//		if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isConsumer == TRUE) {
+//			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+//				if (FunctGroupArray[prey].isAssessed == TRUE) {
+//					for (predStage = 0; predStage < K_num_invageclass; predStage++)
+//						for (preyStage = 0; preyStage < K_num_invageclass; preyStage++)
+//							tottruediet[pred][predStage][prey][preyStage] += offtruediet[pred][predStage][prey][preyStage] * bm->offshorearea
+//							+ intruediet[pred][predStage][prey][preyStage] * bm->inshorearea;
+//				}
+//			}
+//		}
+//	}
+//	for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
+//		for (j = 0; j < bm->K_num_tot_assess; j++)
+//			tottruediet[pred][j] += offtruediet[pred][j] * bm->offshorearea + intruediet[pred][j] * bm->inshorearea;
+//	}
 
 	/* Normalise diet composition */
-	for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
-		sumin = 0.0;
-		sumoff = 0.0;
-		sumtot = 0.0;
-		for (j = 0; j < bm->K_num_tot_assess; j++) {
-			sumin += intruediet[pred][j];
-			sumoff += offtruediet[pred][j];
-			sumtot += tottruediet[pred][j];
-		}
-		for (j = 0; j < bm->K_num_tot_assess; j++) {
-			intruediet[pred][j] /= (sumin + TINY);
-			offtruediet[pred][j] /= (sumoff + TINY);
-			tottruediet[pred][j] /= (sumtot + TINY);
-			intruediet[pred][j] *= CON[pred];
-			offtruediet[pred][j] *= CON[pred];
-			tottruediet[pred][j] *= CON[pred];
-		}
-	}
+	Normalise_AvailFood(bm, intruediet);
+	Normalise_AvailFood(bm, offtruediet);
+	Normalise_AvailFood(bm, tottruediet);
+
+//	for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
+//		sumin = 0.0;
+//		sumoff = 0.0;
+//		sumtot = 0.0;
+//		for (j = 0; j < bm->K_num_tot_assess; j++) {
+//			sumin += intruediet[pred][j];
+//			sumoff += offtruediet[pred][j];
+//			sumtot += tottruediet[pred][j];
+//		}
+//		for (j = 0; j < bm->K_num_tot_assess; j++) {
+//			intruediet[pred][j] /= (sumin + TINY);
+//			offtruediet[pred][j] /= (sumoff + TINY);
+//			tottruediet[pred][j] /= (sumtot + TINY);
+//			intruediet[pred][j] *= CON[pred];
+//			offtruediet[pred][j] *= CON[pred];
+//			tottruediet[pred][j] *= CON[pred];
+//		}
+//	}
 
 	CalculateTrophicLevels(bm, trueTL, intruediet, offtruediet, tottruediet, ofp);
 

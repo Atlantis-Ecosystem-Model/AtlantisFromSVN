@@ -47,6 +47,7 @@
 
  09-03-2010 Bec Gorton
  Resized the dietpref array.
+ Removed the food array - this is not longer needed.
  *********************************************************************/
 
 #include <stdio.h>
@@ -55,6 +56,57 @@
 #include <sjwlib.h>
 #include "atsample.h"
 
+static void Multinomial(int n, const FPTYPE **p, int ****count, int m, int pred);
+
+static void Sample_Diet(MSEBoxModel *bm, FPTYPE ****targetArray) {
+	int pred, predStage, prey, preyStage;
+
+	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+		if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isConsumer == TRUE) {
+			//			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+			//				if (FunctGroupArray[prey].isAssessed == TRUE) {
+			//					for (predStage = 0; predStage < K_num_invageclass; predStage++)
+			//						for (preyStage = 0; preyStage < K_num_invageclass; preyStage++)
+			//							fooditems[prey][preyStage] = availfood[pred][predStage][prey][preyStage];
+			//				}
+			//			}
+			Multinomial(K_num_stomaches, availfood[pred], stomachs, bm->K_num_tot_assess, pred);
+
+			//			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+			//				if (FunctGroupArray[prey].isAssessed == TRUE) {
+			//					for (predStage = 0; predStage < K_num_invageclass; predStage++)
+			//						for (preyStage = 0; preyStage < K_num_invageclass; preyStage++)
+			//							fooditems[prey][preyStage] = altavailfood[pred][predStage][prey][preyStage];
+			//				}
+			//			}
+			Multinomial(K_num_stomaches_small, altavailfood[pred], stomachs, bm->K_num_tot_assess, pred);
+
+			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+				if (FunctGroupArray[prey].isAssessed == TRUE) {
+					for (predStage = 0; predStage < K_num_invageclass; predStage++)
+						for (preyStage = 0; preyStage < K_num_invageclass; preyStage++)
+							targetArray[pred][predStage][prey][preyStage] += stomachs[pred][predStage][prey][preyStage];
+				}
+			}
+
+		}
+	}
+
+	//
+	//	for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
+	//		if (CON[pred]) {
+	//			for (j = 0; j < bm->K_num_tot_assess; j++)
+	//				fooditems[j] = availfood[pred][j];
+	//			Multinomial(K_num_stomaches, fooditems, stomachs, bm->K_num_tot_assess, pred);
+	//			for (j = 0; j < bm->K_num_tot_assess; j++)
+	//				fooditems[j] = altavailfood[pred][j];
+	//			Multinomial(K_num_stomaches_small, fooditems, stomachs, bm->K_num_tot_assess, pred);
+	//			/* Enter data into diet matrix */
+	//			for (j = 0; j < bm->K_num_tot_assess; j++)
+	//				inshorediet[pred][j] += stomachs[pred][j];
+	//		}
+	//	}
+}
 /* This routine calculates the diet matrices */
 void YearOfStomach(MSEBoxModel *bm, FILE *ofp) {
 	int bb = 0, b = 0, pred = 0, j = 0;
@@ -65,12 +117,16 @@ void YearOfStomach(MSEBoxModel *bm, FILE *ofp) {
 		fprintf(stderr, "Calculating diet matrix\n");
 
 	/* Intialise diets */
-	for (pred = 0; pred < bm->K_num_tot_assess; pred++)
-		for (j = 0; j < bm->K_num_tot_assess; j++) {
-			inshorediet[pred][j] = 0.0;
-			offshorediet[pred][j] = 0.0;
-			totareadiet[pred][j] = 0.0;
-		}
+	Init4DArrayDouble(intruediet, bm->K_num_tot_sp, 2, bm->K_num_tot_sp, 2, 0.0);
+	Init4DArrayDouble(offtruediet, bm->K_num_tot_sp, 2, bm->K_num_tot_sp, 2, 0.0);
+	Init4DArrayDouble(tottruediet, bm->K_num_tot_sp, 2, bm->K_num_tot_sp, 2, 0.0);
+
+	//	for (pred = 0; pred < bm->K_num_tot_assess; pred++)
+	//		for (j = 0; j < bm->K_num_tot_assess; j++) {
+	//			inshorediet[pred][j] = 0.0;
+	//			offshorediet[pred][j] = 0.0;
+	//			totareadiet[pred][j] = 0.0;
+	//		}
 
 	for (bb = 0; bb < bm->nsbox; bb++) {
 		b = bm->nsboxes[bb];
@@ -85,64 +141,135 @@ void YearOfStomach(MSEBoxModel *bm, FILE *ofp) {
 
 		if (d < bm->cdz) {
 			/* Inshore diets */
-			for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
-				if (CON[pred]) {
-					for (j = 0; j < bm->K_num_tot_assess; j++)
-						fooditems[j] = availfood[pred][j];
-					Multinomial(K_num_stomaches, fooditems, stomachs, bm->K_num_tot_assess, pred);
-					for (j = 0; j < bm->K_num_tot_assess; j++)
-						fooditems[j] = altavailfood[pred][j];
-					Multinomial(K_num_stomaches_small, fooditems, stomachs, bm->K_num_tot_assess, pred);
-					/* Enter data into diet matrix */
-					for (j = 0; j < bm->K_num_tot_assess; j++)
-						inshorediet[pred][j] += stomachs[pred][j];
-				}
-			}
+			Sample_Diet(bm, inshorediet);
+			//for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
+
+
+			//				if (CON[pred]) {
+			//					for (j = 0; j < bm->K_num_tot_assess; j++)
+			//						fooditems[j] = availfood[pred][j];
+			//					Multinomial(K_num_stomaches, fooditems, stomachs, bm->K_num_tot_assess, pred);
+			//					for (j = 0; j < bm->K_num_tot_assess; j++)
+			//						fooditems[j] = altavailfood[pred][j];
+			//					Multinomial(K_num_stomaches_small, fooditems, stomachs, bm->K_num_tot_assess, pred);
+			//					/* Enter data into diet matrix */
+			//					for (j = 0; j < bm->K_num_tot_assess; j++)
+			//						inshorediet[pred][j] += stomachs[pred][j];
+			//				}
+			//}
 		} else {
 			/* Offshore diets */
-			for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
-				if (CON[pred]) {
-					for (j = 0; j < bm->K_num_tot_assess; j++)
-						fooditems[j] = availfood[pred][j];
-					Multinomial(K_num_stomaches, fooditems, stomachs, bm->K_num_tot_assess, pred);
-					for (j = 0; j < bm->K_num_tot_assess; j++)
-						fooditems[j] = altavailfood[pred][j];
-					Multinomial(K_num_stomaches_small, fooditems, stomachs, bm->K_num_tot_assess, pred);
-
-					/* Enter data into diet matrix */
-					for (j = 0; j < bm->K_num_tot_assess; j++)
-						offshorediet[pred][j] += stomachs[pred][j];
-				}
-			}
+			Sample_Diet(bm, offshorediet);
+			//			for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
+			//
+			//
+			//				if (CON[pred]) {
+			//					for (j = 0; j < bm->K_num_tot_assess; j++)
+			//						fooditems[j] = availfood[pred][j];
+			//					Multinomial(K_num_stomaches, fooditems, stomachs, bm->K_num_tot_assess, pred);
+			//					for (j = 0; j < bm->K_num_tot_assess; j++)
+			//						fooditems[j] = altavailfood[pred][j];
+			//					Multinomial(K_num_stomaches_small, fooditems, stomachs, bm->K_num_tot_assess, pred);
+			//
+			//					/* Enter data into diet matrix */
+			//					for (j = 0; j < bm->K_num_tot_assess; j++)
+			//						offshorediet[pred][j] += stomachs[pred][j];
+			//				}
+			//			}
 		}
 
 		/* Overall diet composition */
-		for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
-			for (j = 0; j < bm->K_num_tot_assess; j++)
-				totareadiet[pred][j] += offshorediet[pred][j] * bm->offshorearea + inshorediet[pred][j] * bm->inshorearea;
-		}
+		Calculate_Overall_Diet_Composition(bm);
+		//		for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
+		//			for (j = 0; j < bm->K_num_tot_assess; j++)
+		//				totareadiet[pred][j] += offshorediet[pred][j] * bm->offshorearea + inshorediet[pred][j] * bm->inshorearea;
+		//		}
 	}
 
 	/* Normalise diet composition */
-	for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
-		sumin = 0.0;
-		sumoff = 0.0;
-		sumtot = 0.0;
-		for (j = 0; j < bm->K_num_tot_assess; j++) {
-			sumin += inshorediet[pred][j];
-			sumoff += offshorediet[pred][j];
-			sumtot += totareadiet[pred][j];
-		}
-		for (j = 0; j < bm->K_num_tot_assess; j++) {
-			inshorediet[pred][j] *= CON[pred] / (sumin + TINY);
-			offshorediet[pred][j] *= CON[pred] / (sumoff + TINY);
-			totareadiet[pred][j] *= CON[pred] / (sumtot + TINY);
-		}
-	}
+	Normalise_AvailFood(bm, inshorediet);
+	Normalise_AvailFood(bm, offshorediet);
+	Normalise_AvailFood(bm, totareadiet);
+
+	//	for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
+	//		sumin = 0.0;
+	//		sumoff = 0.0;
+	//		sumtot = 0.0;
+	//		for (j = 0; j < bm->K_num_tot_assess; j++) {
+	//			sumin += inshorediet[pred][j];
+	//			sumoff += offshorediet[pred][j];
+	//			sumtot += totareadiet[pred][j];
+	//		}
+	//		for (j = 0; j < bm->K_num_tot_assess; j++) {
+	//			inshorediet[pred][j] *= CON[pred] / (sumin + TINY);
+	//			offshorediet[pred][j] *= CON[pred] / (sumoff + TINY);
+	//			totareadiet[pred][j] *= CON[pred] / (sumtot + TINY);
+	//		}
+	//	}
 
 	CalculateTrophicLevels(bm, TL, inshorediet, offshorediet, totareadiet, ofp);
 
 	return;
+
+}
+/**
+ * \brief Set the invertebrate availfood array values for the given predator and stage.
+ * This is called for consumer groups.
+ */
+static void SetSpeciesAvailFood(MSEBoxModel *bm, int b, int pred, int predStage) {
+	int prey;
+	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+		if (FunctGroupArray[prey].isVertebrate == FALSE && FunctGroupArray[prey].isAssessed == TRUE) {
+			if (FunctGroupArray[prey].isDetritus == TRUE) {
+				availfood[pred][predStage][prey] = biolbiom[prey][b][WC] * dietpref[pred][predStage][prey][WC];
+				availfood[pred][predStage][prey] = biolbiom[prey][b][SED] * dietpref[pred][predStage][prey][SED];
+			} else {
+				availfood[pred][predStage][prey] = biolbiom[prey][b][WC] * dietpref[pred][predStage][prey][WC];
+			}
+		}
+	}
+}
+
+/**
+ * \brief Normalise the given foodavail array.
+ */
+void Normalise_AvailFood(MSEBoxModel *bm, FPTYPE ****availfoodArray) {
+	int pred, predStage, prey, preyStage;
+	FPTYPE sum;
+
+	/* Normalise the array so each column sums to one */
+	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+
+		/* Only bother with this if the group is a consumer else the avail food values should all be 0 anyway so no
+		 * point normalising
+		 */
+		if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isConsumer == TRUE) {
+			sum = 0;
+			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+				if (FunctGroupArray[prey].isAssessed == TRUE) {
+
+					/* Add the possible combinations to allow for adult and juv vertebrate predators as well
+					 * adult and juv prey and sediment and water column invertebrate prey
+					 *
+					 * If the values are not relevant then they will be 0 anyway.
+					 */
+					for (predStage = 0; predStage < K_num_invageclass; predStage++)
+						for (preyStage = 0; preyStage < K_num_invageclass; preyStage++)
+							sum += availfoodArray[pred][predStage][prey][preyStage];
+				}
+			}
+
+			/* Now normalise the values */
+			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+				if (FunctGroupArray[prey].isAssessed == TRUE) {
+					for (predStage = 0; predStage < K_num_invageclass; predStage++)
+						for (preyStage = 0; preyStage < K_num_invageclass; preyStage++)
+							availfoodArray[pred][predStage][prey][preyStage] *= 1 / (sum + TINY);
+
+				}
+			}
+		}
+	}
 
 }
 /* This sets up matrices of available food
@@ -152,32 +279,40 @@ void YearOfStomach(MSEBoxModel *bm, FILE *ofp) {
 void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp) {
 	int pred = 0, j = 0, chrt = 0, i = 0, k = 0, kk = 0, prey = 0, ix = 0, sp = 0;
 	FPTYPE sum = 0, contrib = 0, KLP_sp = 0, KUP_sp;
-
+	int predStage, preyStage;
+	FPTYPE **contribvert;
 	FPTYPE thisarea = bm->boxes[b].area;
 
 	/* Initialise the food arrays */
-	for (pred = 0; pred < bm->K_num_tot_assess; pred++)
-		for (j = 0; j < bm->K_num_tot_assess; j++) {
-			availfood[pred][j] = 0.0;
-			altavailfood[pred][j] = 0.0;
-		}
+	Init4DArrayDouble(availfood, bm->K_num_tot_sp, 2, bm->K_num_tot_sp, 2, 0.0);
+	Init4DArrayDouble(altavailfood, bm->K_num_tot_sp, 2, bm->K_num_tot_sp, 2, 0.0);
 
-	for (j = 0; j < bm->K_num_eweinvert + bm->K_num_detritus - 1; j++)
-		food[j] = 0.0;
+	/* Could possibly just allocate this here instead of it being a global */
+	AllocInit2DArrayDouble(contribvert, bm->K_num_tot_sp, 2, 0.0);
 
-	for (j = 0; j < bm->K_num_vert_sp * 2; j++)
-		contribvert[j] = 0.0;
+	//
+	//	for (pred = 0; pred < bm->K_num_tot_assess; pred++)
+	//		for (j = 0; j < bm->K_num_tot_assess; j++) {
+	//			availfood[pred][j] = 0.0;
+	//			altavailfood[pred][j] = 0.0;
+	//		}
 
-	/* Setup food vector - invertebrate prey and detritus */
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].isVertebrate == FALSE) {
-			food[i][WC] = biolbiom[i][b][WC];
-			if (FunctGroupArray[sp].isDetritus == TRUE) {
-				food[i][SED] = biolbiom[i][b][SED];
-			}
-		}
-		//food[i] = biolbiom[i][b];
-	}
+	//	for (j = 0; j < bm->K_num_eweinvert + bm->K_num_detritus - 1; j++)
+	//		food[j] = 0.0;
+
+	//	for (j = 0; j < bm->K_num_vert_sp * 2; j++)
+	//		contribvert[j] = 0.0;
+
+	//	/* Setup food vector - invertebrate prey and detritus */
+	//	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+	//		if (FunctGroupArray[sp].isVertebrate == FALSE) {
+	//			food[i][WC] = biolbiom[i][b][WC];
+	//			if (FunctGroupArray[sp].isDetritus == TRUE) {
+	//				food[i][SED] = biolbiom[i][b][SED];
+	//			}
+	//		}
+	//		//food[i] = biolbiom[i][b];
+	//	}
 	//	for (i = 0; i < PBinv_id; i++) {
 	//		food[i] = biolbiom[i][b];
 	//	}
@@ -192,17 +327,15 @@ void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp) {
 	//	}
 
 	/* Determine vertebrate biomass */
-	for (i = 0; i < bm->K_num_vert_sp; i++) {
-		for (chrt = 0; chrt < bm->K_num_cohorts; chrt++) {
+	for (pred = 0; pred < bm->K_num_vert_sp; pred++) {
+		for (chrt = 0; chrt < FunctGroupArray[pred].numCohorts; chrt++) {
 			/* Note: Working with operating model-type age classes so use agemat */
-			if (chrt < FunctGroupArray[i].speciesParams[age_mat_id])
-				k = 0;
+			if (chrt < FunctGroupArray[pred].speciesParams[age_mat_id])
+				predStage = 0;
 			else
-				k = 1;
+				pred = 1;
 
-			sp = i * 2 + k;
-
-			contribvert[sp] += biolVERTinfo[bstocknums_id][i][chrt][b];
+			contribvert[sp][predStage] += biolVERTinfo[bstocknums_id][pred][chrt][b];
 
 		}
 	}
@@ -211,141 +344,95 @@ void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp) {
 	/* Those predator-prey interactions where gape size is ignored */
 
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
-		if (FunctGroupArray[pred].isVertebrate == FALSE) {
-			if (FunctGroupArray[pred].isConsumer == FALSE) {
-				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-					availfood[pred][0][prey][0] = 0.0;
-				}
-			} else {
-				/* handle the rest of the invertebrates here */
-				if (FunctGroupArray[pred].isAssessed == TRUE) {
-					for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+		if (FunctGroupArray[pred].isAssessed == TRUE) {
+			/* Don't bother with groups that aren't consumers - the array is set to 0 by default above */
+			if (FunctGroupArray[pred].isConsumer == TRUE) {
 
-						if(FunctGroupArray[prey].isVertebrate == TRUE){
-							availfood[pred][0][prey][adult_id] = food[j][WC] * dietpref[pred][0][prey][adult_id];
-							availfood[pred][0][prey][juv_id] = food[j][WC] * dietpref[pred][0][prey][juv_id];
-						}else{
-							if (FunctGroupArray[prey].isDetritus == TRUE) {
-								availfood[pred][prey] = food[j][WC] * dietpref[pred][0][prey][WC];
-								availfood[pred][prey] = food[j][SED] * dietpref[pred][0][prey][SED];
-							} else {
-								availfood[pred][prey] = food[j] * dietpref[pred][j];
-							}
-						}
-					}
+				/* If the consumer is a vertebrate then we need to set the diet preference for adult and juv, else just set the first slot */
+				/* This will just set the values for the invertebrates - vertebrates are handled below */
+				if (FunctGroupArray[pred].isVertebrate == TRUE) {
+					SetSpeciesAvailFood(bm, b, pred, juv_id);
+					SetSpeciesAvailFood(bm, b, pred, adult_id);
+				} else {
+					SetSpeciesAvailFood(bm, b, pred, 0);
 				}
 			}
 		}
 	}
-	for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
-		if (!CON[pred]) {
-			for (j = 0; j < bm->K_num_tot_assess; j++)
-				availfood[pred][j] = 0.0;
-		} else {
-
-			/* Invertebrates as prey */
-			for (j = 0; j < bm->K_num_eweinvert; j++) {
-				availfood[pred][j] = food[j] * dietpref[pred][j];
-			}
-
-			/* Detritus in the diet */
-			for (j = DLpred_id; j < bm->K_num_tot_assess; j++) {
-				i = j - DLpred_id + bm->K_num_eweinvert;
-				availfood[pred][j] = food[i] * dietpref[pred][j];
-			}
-		}
-	}
+	//	for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
+	//		if (!CON[pred]) {
+	//			for (j = 0; j < bm->K_num_tot_assess; j++)
+	//				availfood[pred][j] = 0.0;
+	//		} else {
+	//
+	//			/* Invertebrates as prey */
+	//			for (j = 0; j < bm->K_num_eweinvert; j++) {
+	//				availfood[pred][j] = food[j] * dietpref[pred][j];
+	//			}
+	//
+	//			/* Detritus in the diet */
+	//			for (j = DLpred_id; j < bm->K_num_tot_assess; j++) {
+	//				i = j - DLpred_id + bm->K_num_eweinvert;
+	//				availfood[pred][j] = food[i] * dietpref[pred][j];
+	//			}
+	//		}
+	//	}
 
 	/* Those predator-prey interactions where gape size is taken into account
 	 - vertebrates as prey */
-	for (j = 0; j < bm->K_num_vert_sp; j++) {
-		for (chrt = 0; chrt < bm->K_num_cohorts; chrt++) {
-			/* Note: Working with operating model-type age classes so use agemat */
-			if (chrt < FunctGroupArray[j].speciesParams[age_mat_id])
-				k = 0;
-			else
-				k = 1;
 
-			prey = j * 2 + k + bm->K_num_eweinvert;
+	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+		if (FunctGroupArray[prey].isVertebrate == TRUE) {
+			for (chrt = 0; chrt < FunctGroupArray[prey].numCohorts; chrt++) {
 
-			/* Gelatinous zooplankton (biomass m-2) */
-			if (biolVERTinfo[bstruct_id][j][chrt][b] >= FunctGroupArray[ZGguild_id].processProps[0].sn * FunctGroupArray[ZGguild_id].speciesParams[KLP_id]) {
-				if (biolVERTinfo[bstruct_id][j][chrt][b] <= FunctGroupArray[ZGguild_id].processProps[0].sn * FunctGroupArray[ZGguild_id].speciesParams[KUP_id]) {
-					availfood[ZGpred_id][prey] += (biolVERTinfo[bstruct_id][j][chrt][b] + biolVERTinfo[bres_id][j][chrt][b])
-							* biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[ZGpred_id][prey] / (thisarea + TINY);
-				}
-			}
+				/* Note: Working with operating model-type age classes so use agemat */
+				if (chrt < FunctGroupArray[j].speciesParams[age_mat_id])
+					preyStage = 0;
+				else
+					preyStage = 1;
 
-			/* Cephalopod food (biomass m-2) */
-			if (biolVERTinfo[bstruct_id][j][chrt][b] >= FunctGroupArray[CEPguild_id].processProps[0].sn * FunctGroupArray[CEPguild_id].speciesParams[KLP_id]) {
-				if (biolVERTinfo[bstruct_id][j][chrt][b] <= FunctGroupArray[CEPguild_id].processProps[0].sn
-						* FunctGroupArray[CEPguild_id].speciesParams[KUP_id]) {
-					availfood[CEPpred_id][prey] += (biolVERTinfo[bstruct_id][j][chrt][b] + biolVERTinfo[bres_id][j][chrt][b])
-							* biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[CEPpred_id][prey] / (thisarea + TINY);
-				}
-			}
+				/* Now look at the various predators */
+				for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+					if (FunctGroupArray[pred].isVertebrate == FALSE) {
 
-			/* Prawn food (biomass m-2) */
-			if (biolVERTinfo[bstruct_id][j][chrt][b] >= FunctGroupArray[PWNguild_id].processProps[0].sn * FunctGroupArray[PWNguild_id].speciesParams[KLP_id]) {
-				if (biolVERTinfo[bstruct_id][j][chrt][b] <= FunctGroupArray[PWNguild_id].processProps[0].sn
-						* FunctGroupArray[PWNguild_id].speciesParams[KUP_id]) {
-					availfood[PWNpred_id][prey] += (biolVERTinfo[bstruct_id][j][chrt][b] + biolVERTinfo[bres_id][j][chrt][b])
-							* biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[PWNpred_id][prey] / (thisarea + TINY);
-				}
-			}
+						// TODO - remove this hard coding once i have tested that the new code is working ok */
 
-			/* Macrozoobenthos food (biomass m-2) */
-			if (biolVERTinfo[bstruct_id][j][chrt][b] >= FunctGroupArray[BMSguild_id].processProps[0].sn * FunctGroupArray[BMSguild_id].speciesParams[KLP_id]) {
-				if (biolVERTinfo[bstruct_id][j][chrt][b] <= FunctGroupArray[BMSguild_id].processProps[0].sn
-						* FunctGroupArray[BMSguild_id].speciesParams[KUP_id]) {
-					availfood[BMSpred_id][prey] += (biolVERTinfo[bstruct_id][j][chrt][b]
+						if (pred == ZGguild_id || pred = CEPguild_id || pred = PWNguild_id || pred == BMSguild_id || pred == BMDguild_id || pred == BMLguild_id) {
+							if (biolVERTinfo[bstruct_id][prey][chrt][b] >= FunctGroupArray[prey].processProps[0].sn
+									* FunctGroupArray[prey].speciesParams[KLP_id]) {
+								if (biolVERTinfo[bstruct_id][prey][chrt][b] <= FunctGroupArray[prey].processProps[0].sn
+										* FunctGroupArray[prey].speciesParams[KUP_id]) {
+									availfood[pred][prey] += (biolVERTinfo[bstruct_id][prey][chrt][b] + biolVERTinfo[bres_id][prey][chrt][b])
+											* biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[pred][0][prey][preyStage] / (thisarea + TINY);
+								}
+							}
+						}
+					} else {
+						/* Vertebrate food - skip planktivores and start with first piscivores */
+						if (FunctGroupArray[pred].speciesParams[flagplankfish_id] < 1) {
 
-					+ biolVERTinfo[bres_id][j][chrt][b]) * biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[BMSpred_id][prey] / (thisarea + TINY);
-				}
-			}
-			if (biolVERTinfo[bstruct_id][j][chrt][b] >= FunctGroupArray[BMDguild_id].processProps[0].sn * FunctGroupArray[BMDguild_id].speciesParams[KLP_id]) {
-				if (biolVERTinfo[bstruct_id][j][chrt][b] <= FunctGroupArray[BMDguild_id].processProps[0].sn
-						* FunctGroupArray[BMDguild_id].speciesParams[KUP_id]) {
-					availfood[BMDpred_id][prey] += (biolVERTinfo[bstruct_id][j][chrt][b] + biolVERTinfo[bres_id][j][chrt][b])
-							* biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[BMDpred_id][prey] / (thisarea + TINY);
-				}
-			}
+							/* Set the gap limitations to the default and re-set
+							 where necessary using the swtich statement */
+							KLP_sp = FunctGroupArray[pred].speciesParams[KLP_id];
+							KUP_sp = FunctGroupArray[pred].speciesParams[KUP_id];
 
-			/* Megabenthos food (biomass m-2) */
-			if (biolVERTinfo[bstruct_id][j][chrt][b] >= FunctGroupArray[BMLguild_id].processProps[0].sn * FunctGroupArray[BMLguild_id].speciesParams[KLP_id]) {
-				if (biolVERTinfo[bstruct_id][j][chrt][b] <= FunctGroupArray[BMLguild_id].processProps[0].sn
-						* FunctGroupArray[BMLguild_id].speciesParams[KUP_id]) {
-					availfood[BMLpred_id][prey] += (biolVERTinfo[bstruct_id][j][chrt][b] + biolVERTinfo[bres_id][j][chrt][b])
-							* biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[BMLpred_id][prey] / (thisarea + TINY);
-				}
-			}
+							for (predChrt = 0; predChrt < bm->K_num_cohorts; predChrt++) {
+								/* Note: Working with operating model-type age classes so use agemat */
+								if (i < FunctGroupArray[pred].speciesParams[age_mat_id])
+									predStage = 0;
+								else
+									predStage = 1;
 
-			/* Vertebrate food - skip planktivores and start with first piscivores */
-			for (ix = 0; ix < bm->K_num_vert_sp; ix++) {
-				if (FunctGroupArray[ix].speciesParams[flagplankfish_id] < 1) {
+								contrib = biolVERTinfo[bstocknums_id][pred][predChrt][b] / (contribvert[pred][predstage] + TINY);
 
-					/* Set the gap limitations to the default and re-set
-					 where necessary using the swtich statement */
-					KLP_sp = FunctGroupArray[ix].speciesParams[KLP_id];
-					KUP_sp = FunctGroupArray[ix].speciesParams[KUP_id];
-
-					for (i = 0; i < bm->K_num_cohorts; i++) {
-						/* Note: Working with operating model-type age classes so use agemat */
-						if (i < FunctGroupArray[ix].speciesParams[age_mat_id])
-							kk = 0;
-						else
-							kk = 1;
-
-						pred = bm->K_num_eweinvert + ix * 2 + kk;
-						sp = ix * 2 + kk;
-
-						contrib = biolVERTinfo[bstocknums_id][ix][i][b] / (contribvert[sp] + TINY);
-
-						/* Determine biomass (m-2) of available food */
-						if (biolVERTinfo[bstruct_id][j][chrt][b] >= biolVERTinfo[bstruct_id][ix][i][b] * KLP_sp) {
-							if (biolVERTinfo[bstruct_id][j][chrt][b] <= biolVERTinfo[bstruct_id][ix][i][b] * KUP_sp) {
-								availfood[pred][prey] += (biolVERTinfo[bstruct_id][j][chrt][b] + biolVERTinfo[bres_id][j][chrt][b])
-										* biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[pred][prey] * contrib / (thisarea + TINY);
+								/* Determine biomass (m-2) of available food */
+								if (biolVERTinfo[bstruct_id][prey][chrt][b] >= biolVERTinfo[bstruct_id][pred][predChrt][b] * KLP_sp) {
+									if (biolVERTinfo[bstruct_id][prey][chrt][b] <= biolVERTinfo[bstruct_id][pred][predChrt][b] * KUP_sp) {
+										availfood[pred][prey] += (biolVERTinfo[bstruct_id][pred][chrt][b] + biolVERTinfo[bres_id][prey][chrt][b])
+												* biolVERTinfo[bstocknums_id][prey][chrt][b] * dietpref[pred][predStage][prey][preyStage] * contrib / (thisarea
+												+ TINY);
+									}
+								}
 							}
 						}
 					}
@@ -353,51 +440,237 @@ void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp) {
 			}
 		}
 	}
+	//
+	//	for (j = 0; j < bm->K_num_vert_sp; j++) {
+	//		for (chrt = 0; chrt < bm->K_num_cohorts; chrt++) {
+	//			/* Note: Working with operating model-type age classes so use agemat */
+	//			if (chrt < FunctGroupArray[j].speciesParams[age_mat_id])
+	//				k = 0;
+	//			else
+	//				k = 1;
+	//
+	//			prey = j * 2 + k + bm->K_num_eweinvert;
+	//
+	//			/* Gelatinous zooplankton (biomass m-2) */
+	//			if (biolVERTinfo[bstruct_id][j][chrt][b] >= FunctGroupArray[ZGguild_id].processProps[0].sn * FunctGroupArray[ZGguild_id].speciesParams[KLP_id]) {
+	//				if (biolVERTinfo[bstruct_id][j][chrt][b] <= FunctGroupArray[ZGguild_id].processProps[0].sn * FunctGroupArray[ZGguild_id].speciesParams[KUP_id]) {
+	//					availfood[ZGpred_id][prey] += (biolVERTinfo[bstruct_id][j][chrt][b] + biolVERTinfo[bres_id][j][chrt][b])
+	//							* biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[ZGpred_id][prey] / (thisarea + TINY);
+	//				}
+	//			}
+	//
+	//			/* Cephalopod food (biomass m-2) */
+	//			if (biolVERTinfo[bstruct_id][j][chrt][b] >= FunctGroupArray[CEPguild_id].processProps[0].sn * FunctGroupArray[CEPguild_id].speciesParams[KLP_id]) {
+	//				if (biolVERTinfo[bstruct_id][j][chrt][b] <= FunctGroupArray[CEPguild_id].processProps[0].sn
+	//						* FunctGroupArray[CEPguild_id].speciesParams[KUP_id]) {
+	//					availfood[CEPpred_id][prey] += (biolVERTinfo[bstruct_id][j][chrt][b] + biolVERTinfo[bres_id][j][chrt][b])
+	//							* biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[CEPpred_id][prey] / (thisarea + TINY);
+	//				}
+	//			}
+	//
+	//			/* Prawn food (biomass m-2) */
+	//			if (biolVERTinfo[bstruct_id][j][chrt][b] >= FunctGroupArray[PWNguild_id].processProps[0].sn * FunctGroupArray[PWNguild_id].speciesParams[KLP_id]) {
+	//				if (biolVERTinfo[bstruct_id][j][chrt][b] <= FunctGroupArray[PWNguild_id].processProps[0].sn
+	//						* FunctGroupArray[PWNguild_id].speciesParams[KUP_id]) {
+	//					availfood[PWNpred_id][prey] += (biolVERTinfo[bstruct_id][j][chrt][b] + biolVERTinfo[bres_id][j][chrt][b])
+	//							* biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[PWNpred_id][prey] / (thisarea + TINY);
+	//				}
+	//			}
+	//
+	//			/* Macrozoobenthos food (biomass m-2) */
+	//			if (biolVERTinfo[bstruct_id][j][chrt][b] >= FunctGroupArray[BMSguild_id].processProps[0].sn * FunctGroupArray[BMSguild_id].speciesParams[KLP_id]) {
+	//				if (biolVERTinfo[bstruct_id][j][chrt][b] <= FunctGroupArray[BMSguild_id].processProps[0].sn
+	//						* FunctGroupArray[BMSguild_id].speciesParams[KUP_id]) {
+	//					availfood[BMSpred_id][prey] += (biolVERTinfo[bstruct_id][j][chrt][b]
+	//
+	//					+ biolVERTinfo[bres_id][j][chrt][b]) * biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[BMSpred_id][prey] / (thisarea + TINY);
+	//				}
+	//			}
+	//			if (biolVERTinfo[bstruct_id][j][chrt][b] >= FunctGroupArray[BMDguild_id].processProps[0].sn * FunctGroupArray[BMDguild_id].speciesParams[KLP_id]) {
+	//				if (biolVERTinfo[bstruct_id][j][chrt][b] <= FunctGroupArray[BMDguild_id].processProps[0].sn
+	//						* FunctGroupArray[BMDguild_id].speciesParams[KUP_id]) {
+	//					availfood[BMDpred_id][prey] += (biolVERTinfo[bstruct_id][j][chrt][b] + biolVERTinfo[bres_id][j][chrt][b])
+	//							* biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[BMDpred_id][prey] / (thisarea + TINY);
+	//				}
+	//			}
+	//
+	//			/* Megabenthos food (biomass m-2) */
+	//			if (biolVERTinfo[bstruct_id][j][chrt][b] >= FunctGroupArray[BMLguild_id].processProps[0].sn * FunctGroupArray[BMLguild_id].speciesParams[KLP_id]) {
+	//				if (biolVERTinfo[bstruct_id][j][chrt][b] <= FunctGroupArray[BMLguild_id].processProps[0].sn
+	//						* FunctGroupArray[BMLguild_id].speciesParams[KUP_id]) {
+	//					availfood[BMLpred_id][prey] += (biolVERTinfo[bstruct_id][j][chrt][b] + biolVERTinfo[bres_id][j][chrt][b])
+	//							* biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[BMLpred_id][prey] / (thisarea + TINY);
+	//				}
+	//			}
+	//
+	//			/* Vertebrate food - skip planktivores and start with first piscivores */
+	//			for (ix = 0; ix < bm->K_num_vert_sp; ix++) {
+	//				if (FunctGroupArray[ix].speciesParams[flagplankfish_id] < 1) {
+	//
+	//					/* Set the gap limitations to the default and re-set
+	//					 where necessary using the swtich statement */
+	//					KLP_sp = FunctGroupArray[ix].speciesParams[KLP_id];
+	//					KUP_sp = FunctGroupArray[ix].speciesParams[KUP_id];
+	//
+	//					for (i = 0; i < bm->K_num_cohorts; i++) {
+	//						/* Note: Working with operating model-type age classes so use agemat */
+	//						if (i < FunctGroupArray[ix].speciesParams[age_mat_id])
+	//							kk = 0;
+	//						else
+	//							kk = 1;
+	//
+	//						pred = bm->K_num_eweinvert + ix * 2 + kk;
+	//						sp = ix * 2 + kk;
+	//
+	//						contrib = biolVERTinfo[bstocknums_id][ix][i][b] / (contribvert[sp] + TINY);
+	//
+	//						/* Determine biomass (m-2) of available food */
+	//						if (biolVERTinfo[bstruct_id][j][chrt][b] >= biolVERTinfo[bstruct_id][ix][i][b] * KLP_sp) {
+	//							if (biolVERTinfo[bstruct_id][j][chrt][b] <= biolVERTinfo[bstruct_id][ix][i][b] * KUP_sp) {
+	//								availfood[pred][prey] += (biolVERTinfo[bstruct_id][j][chrt][b] + biolVERTinfo[bres_id][j][chrt][b])
+	//										* biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[pred][prey] * contrib / (thisarea + TINY);
+	//							}
+	//						}
+	//					}
+	//				}
+	//			}
+	//		}
+	//	}
 
 	/* Normalise the array so each column sums to one */
-	for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
-		sum = 0.0;
-		for (j = 0; j < bm->K_num_tot_assess; j++) {
-			sum += availfood[pred][j];
-		}
-		for (j = 0; j < bm->K_num_tot_assess; j++) {
-			availfood[pred][j] *= CON[pred] / (sum + TINY);
-		}
-	}
+	Normalise_AvailFood(bm, availfood);
+
+	//	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+	//
+	//		/* Only bother with this if the group is a consumer else the avail food values should all be 0 anyway so no
+	//		 * point normalising
+	//		 */
+	//		if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isConsumer == TRUE) {
+	//			sum = 0;
+	//			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+	//				if (FunctGroupArray[prey].isAssessed == TRUE) {
+	//
+	//					/* Add the possible combinations to allow for adult and juv vertebrate predators as well
+	//					 * adult and juv prey and sediment and water column invertebrate prey
+	//					 *
+	//					 * If the values are not relevant then they will be 0 anyway.
+	//					 */
+	//					sum += availfood[pred][0][prey][0];
+	//					sum += availfood[pred][0][prey][1];
+	//					sum += availfood[pred][1][prey][0];
+	//					sum += availfood[pred][1][prey][1];
+	//				}
+	//			}
+	//
+	//			/* Now normalise the values */
+	//			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+	//				if (FunctGroupArray[prey].isAssessed == TRUE) {
+	//					availfood[pred][0][prey][0] *= 1 / (sum + TINY);
+	//					availfood[pred][0][prey][1] *= 1 / (sum + TINY);
+	//					availfood[pred][1][prey][0] *= 1 / (sum + TINY);
+	//					availfood[pred][1][prey][1] *= 1 / (sum + TINY);
+	//				}
+	//			}
+	//		}
+	//	}
 
 	/* Set up case where rare dietary components are encountered more often */
-	for (pred = 0; pred < bm->K_num_tot_assess; pred++)
-		for (j = 0; j < bm->K_num_tot_assess; j++)
-			if ((availfood[pred][j] < 0.01) && (availfood[pred][j] > 0.0))
-				altavailfood[pred][j] = 0.1;
-			else
-				altavailfood[pred][j] = availfood[pred][j];
-	for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
-		sum = 0.0;
-		for (j = 0; j < bm->K_num_tot_assess; j++)
-			sum += altavailfood[pred][j];
-		for (j = 0; j < bm->K_num_tot_assess; j++) {
-			altavailfood[pred][j] /= (sum + TINY);
-			altavailfood[pred][j] *= CON[pred];
-		}
-	}
+	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 
-	if (verbose > 1) {
-		for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
-			for (j = 0; j < bm->K_num_tot_assess; j++) {
-				fprintf(ofp, "availfood[%s][%s]: %e, altavailfood[%d][%d]: %e\n", spNetName[pred], spNetName[j], availfood[pred][j], pred, j,
-						altavailfood[pred][j]);
+		if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isConsumer == TRUE) {
+			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+				if (FunctGroupArray[prey].isAssessed == TRUE) {
+					for (predStage = 0; predStage < K_num_invageclass; predStage++)
+						for (preyStage = 0; preyStage < K_num_invageclass; preyStage++)
+							if ((availfood[pred][predStage][prey][preyStage] < 0.01) && (availfood[pred][predStage][prey][preyStage] > 0.0))
+								altavailfood[pred][predStage][prey][preyStage] = 0.1;
+							else
+								altavailfood[pred][predStage][prey][preyStage] = availfood[pred][predStage][prey][preyStage];
+				}
 			}
 		}
 	}
 
+	/* Now normalise the altavailfood array */
+	Normalise_AvailFood(bm, altavailfood);
+
+	/* Set up case where rare dietary components are encountered more often */
+	//	for (pred = 0; pred < bm->K_num_tot_assess; pred++)
+	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+	//			if ((availfood[pred][j] < 0.01) && (availfood[pred][j] > 0.0))
+	//				altavailfood[pred][j] = 0.1;
+	//			else
+	//				altavailfood[pred][j] = availfood[pred][j];
+	//	for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
+	//		sum = 0.0;
+	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+	//			sum += altavailfood[pred][j];
+	//		for (j = 0; j < bm->K_num_tot_assess; j++) {
+	//			altavailfood[pred][j] /= (sum + TINY);
+	//			altavailfood[pred][j] *= CON[pred];
+	//		}
+	//	}
+
+	//	/* Normalise the array so each column sums to one */
+	//	for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
+	//		sum = 0.0;
+	//		for (j = 0; j < bm->K_num_tot_assess; j++) {
+	//			sum += availfood[pred][j];
+	//		}
+	//		for (j = 0; j < bm->K_num_tot_assess; j++) {
+	//			availfood[pred][j] *= CON[pred] / (sum + TINY);
+	//		}
+	//	}
+
+	/* Set up case where rare dietary components are encountered more often */
+	//	for (pred = 0; pred < bm->K_num_tot_assess; pred++)
+	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+	//			if ((availfood[pred][j] < 0.01) && (availfood[pred][j] > 0.0))
+	//				altavailfood[pred][j] = 0.1;
+	//			else
+	//				altavailfood[pred][j] = availfood[pred][j];
+	//	for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
+	//		sum = 0.0;
+	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+	//			sum += altavailfood[pred][j];
+	//		for (j = 0; j < bm->K_num_tot_assess; j++) {
+	//			altavailfood[pred][j] /= (sum + TINY);
+	//			altavailfood[pred][j] *= CON[pred];
+	//		}
+	//	}
+
+	if (verbose > 1) {
+		for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+			if (FunctGroupArray[pred].isAssessed == TRUE) {
+				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+					if (FunctGroupArray[prey].isAssessed == TRUE) {
+						for (predStage = 0; predStage < K_num_invageclass; predStage++)
+							for (preyStage = 0; preyStage < K_num_invageclass; preyStage++)
+								fprintf(ofp, "availfood[%s][%d][%s][%d]: %e, altavailfood[%d][%d][%d][%d]: %e\n", spNetName[pred], predStage, spNetName[prey],
+										predStage, availfood[pred][predStage][prey][predStage], pred, predStage, prey, preyStage,
+										altavailfood[pred][predStage][prey][predStage]);
+					}
+				}
+			}
+		}
+	}
+
+	//		if (verbose > 1) {
+	//			for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
+	//				for (j = 0; j < bm->K_num_tot_assess; j++) {
+	//					fprintf(ofp, "availfood[%s][%s]: %e, altavailfood[%d][%d]: %e\n", spNetName[pred], spNetName[j], availfood[pred][j], pred, j,
+	//							altavailfood[pred][j]);
+	//				}
+	//			}
+	//		}
+
+	/* Free up local memory */
+	d_free2d(contribvert);
 	return;
 
 }
-
-void Multinomial(int n, FPTYPE *p, int **count, int m, int pred)
 /* generating a sample from a multinomial */
-{
+void Multinomial(int n, const FPTYPE **p, int ****count, int m, int pred) {
 
 	int i = 0, bin = 0;
 	FPTYPE u = 0, lower = 0, upper = 0;
@@ -425,13 +698,84 @@ void Multinomial(int n, FPTYPE *p, int **count, int m, int pred)
 
 	return;
 }
+/**
+ * \bried Calculate the trophic levels of the given diet matrix.
+ *
+ * Note the coefftmat matrix is bit different to how the other data is stored. Its done this way to allow use of the
+ * Ludecomp and Lubacksub functions without them having to be written to deal with additional dimensions.
+ *
+ */
+static void Calculate_Location_Trophic_Levels(MSEBoxModel *bm, FPTYPE **tl, FPTYPE ****diet) {
+	int i = 0, j = 0;
+	FPTYPE ans = 0;
+	FPTYPE *rhsmat;
+	FPTYPE **coefftmat;
+
+	/* Allocate and init the local arrays */
+	AllocInit1DArrayDouble(rhsmat, 2* bm->K_num_tot_sp, 0.0);
+
+	/* Really need to change this to be like the old array so we can use the solve functions without having to change them too much */
+	AllocInit2DArrayDouble(coefftmat, 2* bm->K_num_tot_sp, 2* bm->K_num_tot_sp, 0.0);
+
+	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+		if (FunctGroupArray[pred].isAssessed == TRUE) {
+			if (FunctGroupArray[pred].isDetritus == FALSE) {
+				for (predStage = 0; predStage < K_num_invageclass; predStage++) {
+					for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+						if (FunctGroupArray[prey].isAssessed == TRUE) {
+
+							for (preyStage = 0; preyStage < K_num_invageclass; preyStage++)
+								coefftmat[(pred *2) + predStage][prey*2 + preyStage] = -diet[pred][predStage][prey][preyStage];
+						}
+					}
+					coefftmat[(pred *2) + predStage][pred*2 + predStage] = -diet[pred][predStage][pred][predStage];
+				}
+			} else {
+				/* Remember that the stage values could also be habitat SED and WC */
+				for (predStage = 0; predStage < K_num_invageclass; predStage++) {
+					coefftmat[(pred *2) + predStage][prey*2 + preyStage] = 1.0;
+				}
+			}
+		}
+	}
+
+	//	for (i = 0; i < bm->K_num_live; i++) {
+	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+	//			coefftmat[i][j] = -diet[i][j];
+	//		coefftmat[i][i] = 1.0 - diet[i][i];
+	//	}
+	//
+	//	for (i = bm->K_num_live; i < bm->K_num_tot_assess; i++) {
+	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+	//			coefftmat[i][j] = 0.0;
+	//		coefftmat[i][i] = 1.0;
+	//	}
+
+	Ludecomp(coefftmat, bm->K_num_tot_sp * 2, permpivot, &ans);
+	Lubacksub(coefftmat, bm->K_num_tot_sp * 2, permpivot, rhsmat);
+
+	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+		if (FunctGroupArray[pred].isAssessed == TRUE) {
+
+			for (predStage = 0; predStage < K_num_invageclass; predStage++) {
+				tl[pred][predStage] = rhsmat[pred*2 + predStage];
+			}
+		}
+	}
+//	for (i = 0; i < bm->K_num_tot_assess; i++)
+//		tl[i] = rhsmat[i];
+
+	d_free1d(rhsmat);
+	d_free2d(coefftmat);
+
+}
 /* Routine to calculate trophic levels for the various groups
  calculated as TLi = 1+sum_over_j(DCij .* TLj)
  Note TLplant = 1, TLdetrit = 1
 
  Assumes coefftmat[pred][prey] and diet[pred][prey]
  */
-void CalculateTrophicLevels(MSEBoxModel *bm, FPTYPE **tl, FPTYPE **indiet, FPTYPE **offdiet, FPTYPE **totdiet, FILE *ofp) {
+void CalculateTrophicLevels(MSEBoxModel *bm, FPTYPE **tl, FPTYPE ****indiet, FPTYPE ****offdiet, FPTYPE **totdiet, FILE *ofp) {
 	int i = 0, j = 0;
 	FPTYPE ans = 0;
 
@@ -439,78 +783,84 @@ void CalculateTrophicLevels(MSEBoxModel *bm, FPTYPE **tl, FPTYPE **indiet, FPTYP
 		fprintf(stderr, "Calculating trophic levels\n");
 
 	/* Inshore */
-	for (i = 0; i < bm->K_num_tot_assess; i++) {
-		rhsmat[i] = 1.0;
-		for (j = 0; j < bm->K_num_tot_assess; j++)
-			coefftmat[i][j] = 0.0;
-	}
-	for (i = 0; i < bm->K_num_live; i++) {
-		for (j = 0; j < bm->K_num_tot_assess; j++)
-			coefftmat[i][j] = -indiet[i][j];
-		coefftmat[i][i] = 1.0 - indiet[i][i];
-	}
+	Calculate_Location_Trophic_Levels(bm, tl[0], indiet);
 
-	for (i = bm->K_num_live; i < bm->K_num_tot_assess; i++) {
-		for (j = 0; j < bm->K_num_tot_assess; j++)
-			coefftmat[i][j] = 0.0;
-		coefftmat[i][i] = 1.0;
-	}
-
-	Ludecomp(coefftmat, bm->K_num_tot_assess, permpivot, &ans);
-	Lubacksub(coefftmat, bm->K_num_tot_assess, permpivot, rhsmat);
-
-	for (i = 0; i < bm->K_num_tot_assess; i++)
-		tl[0][i] = rhsmat[i];
+//	for (i = 0; i < bm->K_num_tot_assess; i++) {
+//		rhsmat[i] = 1.0;
+//		for (j = 0; j < bm->K_num_tot_assess; j++)
+//			coefftmat[i][j] = 0.0;
+//	}
+//	for (i = 0; i < bm->K_num_live; i++) {
+//		for (j = 0; j < bm->K_num_tot_assess; j++)
+//			coefftmat[i][j] = -indiet[i][j];
+//		coefftmat[i][i] = 1.0 - indiet[i][i];
+//	}
+//
+//	for (i = bm->K_num_live; i < bm->K_num_tot_assess; i++) {
+//		for (j = 0; j < bm->K_num_tot_assess; j++)
+//			coefftmat[i][j] = 0.0;
+//		coefftmat[i][i] = 1.0;
+//	}
+//
+//	Ludecomp(coefftmat, bm->K_num_tot_assess, permpivot, &ans);
+//	Lubacksub(coefftmat, bm->K_num_tot_assess, permpivot, rhsmat);
+//
+//	for (i = 0; i < bm->K_num_tot_assess; i++)
+//		tl[0][i] = rhsmat[i];
 
 	/* Offshore */
-	for (i = 0; i < bm->K_num_tot_assess; i++) {
-		rhsmat[i] = 1.0;
-		for (j = 0; j < bm->K_num_tot_assess; j++)
-			coefftmat[i][j] = 0.0;
-	}
-	for (i = 0; i < bm->K_num_live; i++) {
-		for (j = 0; j < bm->K_num_tot_assess; j++)
-			coefftmat[i][j] = -offdiet[i][j];
-		coefftmat[i][i] = 1.0 - offdiet[i][i];
-	}
+	Calculate_Location_Trophic_Levels(bm, tl[1], offdiet);
 
-	for (i = bm->K_num_live; i < bm->K_num_tot_assess; i++) {
-		for (j = 0; j < bm->K_num_tot_assess; j++)
-			coefftmat[i][j] = 0.0;
-		coefftmat[i][i] = 1.0;
-	}
-
-	Ludecomp(coefftmat, bm->K_num_tot_assess, permpivot, &ans);
-	Lubacksub(coefftmat, bm->K_num_tot_assess, permpivot, rhsmat);
-
-	for (i = 0; i < bm->K_num_tot_assess; i++)
-		tl[1][i] = rhsmat[i];
+//	for (i = 0; i < bm->K_num_tot_assess; i++) {
+//		rhsmat[i] = 1.0;
+//		for (j = 0; j < bm->K_num_tot_assess; j++)
+//			coefftmat[i][j] = 0.0;
+//	}
+//	for (i = 0; i < bm->K_num_live; i++) {
+//		for (j = 0; j < bm->K_num_tot_assess; j++)
+//			coefftmat[i][j] = -offdiet[i][j];
+//		coefftmat[i][i] = 1.0 - offdiet[i][i];
+//	}
+//
+//	for (i = bm->K_num_live; i < bm->K_num_tot_assess; i++) {
+//		for (j = 0; j < bm->K_num_tot_assess; j++)
+//			coefftmat[i][j] = 0.0;
+//		coefftmat[i][i] = 1.0;
+//	}
+//
+//	Ludecomp(coefftmat, bm->K_num_tot_assess, permpivot, &ans);
+//	Lubacksub(coefftmat, bm->K_num_tot_assess, permpivot, rhsmat);
+//
+//	for (i = 0; i < bm->K_num_tot_assess; i++)
+//		tl[1][i] = rhsmat[i];
 
 	/* Total area */
-	for (i = 0; i < bm->K_num_tot_assess; i++) {
-		rhsmat[i] = 1.0;
-		for (j = 0; j < bm->K_num_tot_assess; j++)
-			coefftmat[i][j] = 0.0;
-	}
-	for (i = 0; i < bm->K_num_live; i++) {
-		for (j = 0; j < bm->K_num_tot_assess; j++) {
-			coefftmat[i][j] = -totdiet[i][j];
-		}
-		coefftmat[i][i] = 1.0 - totdiet[i][i];
-	}
+	Calculate_Location_Trophic_Levels(bm, tl[2], totdiet);
 
-	for (i = bm->K_num_live; i < bm->K_num_tot_assess; i++) {
-		for (j = 0; j < bm->K_num_tot_assess; j++)
-			coefftmat[i][j] = 0.0;
-		coefftmat[i][i] = 1.0;
-	}
-
-	Ludecomp(coefftmat, bm->K_num_tot_assess, permpivot, &ans);
-	Lubacksub(coefftmat, bm->K_num_tot_assess, permpivot, rhsmat);
-
-	for (i = 0; i < bm->K_num_tot_assess; i++) {
-		tl[2][i] = rhsmat[i];
-	}
+//	for (i = 0; i < bm->K_num_tot_assess; i++) {
+//		rhsmat[i] = 1.0;
+//		for (j = 0; j < bm->K_num_tot_assess; j++)
+//			coefftmat[i][j] = 0.0;
+//	}
+//	for (i = 0; i < bm->K_num_live; i++) {
+//		for (j = 0; j < bm->K_num_tot_assess; j++) {
+//			coefftmat[i][j] = -totdiet[i][j];
+//		}
+//		coefftmat[i][i] = 1.0 - totdiet[i][i];
+//	}
+//
+//	for (i = bm->K_num_live; i < bm->K_num_tot_assess; i++) {
+//		for (j = 0; j < bm->K_num_tot_assess; j++)
+//			coefftmat[i][j] = 0.0;
+//		coefftmat[i][i] = 1.0;
+//	}
+//
+//	Ludecomp(coefftmat, bm->K_num_tot_assess, permpivot, &ans);
+//	Lubacksub(coefftmat, bm->K_num_tot_assess, permpivot, rhsmat);
+//
+//	for (i = 0; i < bm->K_num_tot_assess; i++) {
+//		tl[2][i] = rhsmat[i];
+//	}
 
 	return;
 }

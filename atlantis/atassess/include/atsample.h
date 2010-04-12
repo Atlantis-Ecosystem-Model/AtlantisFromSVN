@@ -60,6 +60,10 @@
  					Added the definitions of the functions dealing with the allocation and freeing
  					of the atAssessModule. Also removed old commented out variable definitions.
 
+ 					09-04-2010 Bec Gorton
+ 					Resized the diet info matrices from K_num_tot_assess to 2, K_num_tot_sp.
+
+
 *********************************************************************/
 #include <atTracer.h>
 #include <atlantisboxmodel.h>
@@ -101,7 +105,7 @@ extern int    *InOffshorei;
 
 extern FPTYPE **aprm;
 extern FPTYPE *avginvsze;
-extern FPTYPE *contribvert;
+//extern FPTYPE **contribvert;
 //extern FPTYPE *CONii;
 extern FPTYPE **detrit_import;
 extern FPTYPE ****dietpref;
@@ -145,18 +149,18 @@ extern FPTYPE **samplenums;
 extern FPTYPE ******sizebins;
 
 /* Diet info arrays */
-extern FPTYPE **inshorediet;
-extern FPTYPE **intruediet;
-extern FPTYPE **offshorediet;
-extern FPTYPE **offtruediet;
-extern FPTYPE **totareadiet;
-extern FPTYPE **tottruediet;
+extern FPTYPE ****inshorediet;
+extern FPTYPE ****intruediet;
+extern FPTYPE ****offshorediet;
+extern FPTYPE ****offtruediet;
+extern FPTYPE ****totareadiet;
+extern FPTYPE ****tottruediet;
 extern FPTYPE ***TL;
 extern FPTYPE ***trueTL;
 
 /* Data processing arrays */
-extern FPTYPE **altavailfood;
-extern FPTYPE **availfood;
+extern FPTYPE ***altavailfood;
+extern FPTYPE ***availfood;
 extern FPTYPE ***biom;
 extern FPTYPE ***globalnums;
 extern FPTYPE ***oldbaby;
@@ -182,7 +186,7 @@ extern int    *numsort;
 extern int    *permpivot;
 extern int	   **stomachs;
 
-extern FPTYPE **coefftmat;
+//extern FPTYPE **coefftmat;
 extern FPTYPE ***cvsample;
 extern FPTYPE **food;
 extern FPTYPE *fooditems;
@@ -191,7 +195,7 @@ extern FPTYPE **globalpd;
 extern FPTYPE **mineat;
 extern FPTYPE **oi;
 extern FPTYPE **PBRglobal;
-extern FPTYPE *rhsmat;
+//extern FPTYPE *rhsmat;
 extern FPTYPE *zasum;
 
 /* Indices arrays */
@@ -322,7 +326,7 @@ void    SortLengthWeight(int casetype, int flag, int ni, int z, int i, int fishe
 /* Diet sampDemersal_DC routines */
 void    CalculateTrophicLevels(MSEBoxModel *bm, FPTYPE **tl, FPTYPE **indiet, FPTYPE **offdiet,
 							   FPTYPE **totdiet, FILE *ofp);
-void    Multinomial(int n, FPTYPE *p, int **count, int m, int pred);
+
 void    setPreferenceMatrix(MSEBoxModel *bm, FILE *ofp);
 void    SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp);
 void    YearOfStomach(MSEBoxModel *bm, FILE *ofp);
@@ -340,7 +344,7 @@ void	CalcNetworkInfo(MSEBoxModel *bm, int z, int id);
 void    CalcNppb(MSEBoxModel *bm, int z, int id);
 void    CalcPBR(MSEBoxModel *bm, int z, int id, FILE *ofp);
 void    CalcPDratio(MSEBoxModel *bm, int z, int id);
-void	CalcOI(MSEBoxModel *bm, FPTYPE **tl, FPTYPE **indiet, FPTYPE **offdiet, FPTYPE **totdiet);
+void	CalcOI(MSEBoxModel *bm, FPTYPE ***tl, FPTYPE ****indiet, FPTYPE ****offdiet, FPTYPE ****totdiet);
 void    CalcReprodSuccess(MSEBoxModel *bm, int z, int id, FILE *ofp);
 void    CalcSizeMatureAndCondn(MSEBoxModel *bm, int z, int id, FILE *ofp);
 void	CalcSizeSpectra(MSEBoxModel *bm, int z, int id);
@@ -532,3 +536,7 @@ void	d_free6d(FPTYPE ******pppppp);
 /* Functions to deal with the allocation and freeing of the atAssessStructure */
 void allocateAssessStruct(MSEBoxModel *bm);
 void freeAssessStruct(MSEBoxModel *bm);
+
+
+void Normalise_AvailFood(MSEBoxModel *bm, FPTYPE ****availfoodArray);
+void Calculate_Overall_Diet_Composition(MSEBoxModel *bm);

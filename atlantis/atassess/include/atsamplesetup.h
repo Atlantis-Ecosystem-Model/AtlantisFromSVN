@@ -14,7 +14,7 @@
 
     08-04-2010 Bec Gorton
     Removed the CON array as we can now just use the isConsumer flag in the functional group definition file.
-
+	Resized the availfood and altavailfood arrays to store stage and habitat information .
 *********************************************************************/
 
 /* Index arrays */
@@ -31,7 +31,7 @@ int    *InOffshorei = 0;
 
 FPTYPE **aprm = 0;
 FPTYPE *avginvsze = 0;
-FPTYPE *contribvert = 0;
+//FPTYPE **contribvert = 0;
 //FPTYPE *CONii = 0;
 FPTYPE **detrit_import = 0;
 FPTYPE *****dietpref = 0;
@@ -144,7 +144,7 @@ FPTYPE **samplenums = 0;
 FPTYPE ******sizebins = 0;
 
 /* Diet info arrays */
-FPTYPE **inshorediet = 0;
+FPTYPE ****inshorediet = 0;
 FPTYPE **intruediet = 0;
 FPTYPE **offshorediet = 0;
 FPTYPE **offtruediet = 0;
@@ -154,8 +154,8 @@ FPTYPE ***TL = 0;
 FPTYPE ***trueTL = 0;
 
 /* Data processing arrays */
-FPTYPE **altavailfood = 0;
-FPTYPE **availfood = 0;
+FPTYPE ***altavailfood = 0;
+FPTYPE ***availfood = 0;
 FPTYPE ***biom = 0;
 FPTYPE ***globalnums = 0;
 FPTYPE ***oldbaby = 0;
@@ -181,16 +181,16 @@ int    *numsort = 0;
 int    *permpivot = 0;
 int	   **stomachs = 0;
 
-FPTYPE **coefftmat = 0;
+//FPTYPE **coefftmat = 0;
 FPTYPE ***cvsample = 0;
-FPTYPE **food = 0;
+//FPTYPE **food = 0;
 FPTYPE *fooditems = 0;
 FPTYPE **globalfledge = 0;
 FPTYPE **globalpd = 0;
 FPTYPE **mineat = 0;
 FPTYPE **oi = 0;
 FPTYPE **PBRglobal = 0;
-FPTYPE *rhsmat = 0;
+//FPTYPE *rhsmat = 0;
 FPTYPE *zasum = 0;
 
 /* Indices arrays */

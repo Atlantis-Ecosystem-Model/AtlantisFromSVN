@@ -54,6 +54,8 @@
  Resized the invstockinfo array from bm->K_num_invfished to K_num_tot_sp
  Resized the globalfledge array from K_num_charis to K_num_tot_sp
  Resized the food array from bm->K_num_eweinvert + bm->K_num_detritus to k_num_tot_sp, 2;
+ Removed the global array contribvert - its now just a local array in the function that its used.
+ Removed the rhsmat and coefftmat arrays - its also now a local array.
  *************************************************************************/
 
 #include <stdarg.h>
@@ -257,12 +259,19 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	sizebins = (FPTYPE ******) d_alloc6d(2, 2, bm->K_num_size, bm->nfzones, bm->K_num_vert_sp, 5);
 
 	/* Diet information */
-	inshorediet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
-	intruediet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
-	offshorediet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
-	offtruediet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
-	totareadiet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
-	tottruediet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
+	//	inshorediet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
+	//	intruediet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
+	//	offshorediet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
+	//	offtruediet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
+	//	totareadiet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
+	//	tottruediet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
+
+	inshorediet = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
+	intruediet = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
+	offshorediet = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
+	offtruediet = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
+	totareadiet = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
+	tottruediet = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
 	TL = (FPTYPE **) alloc3d(2, bm->K_num_tot_sp, 6);
 	trueTL = (FPTYPE **) alloc3d(2, bm->K_num_tot_sp, 6);
 
@@ -277,7 +286,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	 * So it would be:
 	 * K_num_tot_sp, 2, K_num_tot_sp, 2, 2
 	 */
-	inshorediet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
+	//inshorediet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
 
 	/* Temporary data processing arrays */
 	maxageclass = 0;
@@ -290,8 +299,8 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	}
 	numageclass = maxageclass * bm->K_num_cohorts;
 
-	altavailfood = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
-	availfood = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
+	altavailfood = (FPTYPE **) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
+	availfood = (FPTYPE **) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
 	biom = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_vert_sp);
 	globalnums = (FPTYPE ***) alloc3d(2, 2, bm->K_num_macrofauna - bm->K_num_bacteria);
 	nsq = (int ****) i_alloc4d(2, bm->K_num_size, bm->nfzones, bm->K_num_vert_sp);
@@ -313,14 +322,14 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	respnetwk = (FPTYPE **) alloc2d(bm->nfzones + 1, bm->K_num_tot_assess + 1);
 
 	/* Network indice calculation arrays */
-	coefftmat = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
-	contribvert = (FPTYPE *) alloc1d(bm->K_num_vert_sp * 2);
+	//coefftmat = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
+	//contribvert = (FPTYPE **) alloc2d(bm->K_num_tot_sp, 2);
 	cvsample = (FPTYPE ***) alloc3d(bm->nfzones, bm->K_num_tot_sp, 3);
 	divfn = (int **) i_alloc2d(bm->nfzones, bm->K_num_vert_sp);
 	divsp = (int **) i_alloc2d(bm->nfzones, bm->K_num_invert + bm->K_num_vert_sp);
 
 	/* Allow for the sediment and wc value of detritus  - could possibly be smarter about this or split them.*/
-	food = (FPTYPE *) alloc2d(2, bm->K_num_tot_sp);
+	//food = (FPTYPE *) alloc2d(2, bm->K_num_tot_sp);
 
 	fooditems = (FPTYPE *) alloc1d(bm->K_num_tot_assess);
 	globalfledge = (FPTYPE **) alloc2d(bm->K_num_tot_sp, 3);
@@ -331,7 +340,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	oi = (FPTYPE **) alloc2d(bm->K_num_tot_assess, 3);
 	PBRglobal = (FPTYPE **) alloc2d(2, bm->K_num_tot_sp);
 	permpivot = (int *) i_alloc1d(bm->K_num_tot_assess + 1);
-	rhsmat = (FPTYPE *) alloc1d(bm->K_num_tot_assess);
+	//rhsmat = (FPTYPE *) alloc1d(bm->K_num_tot_assess);
 	stomachs = (int **) i_alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
 	zasum = (FPTYPE *) alloc1d(bm->nfzones + 1);
 
@@ -985,12 +994,20 @@ void freeAssess(MSEBoxModel *bm) {
 	d_free5d(fishery);
 	free2d(samplenums);
 	d_free6d(sizebins);
-	free2d(inshorediet);
-	free2d(intruediet);
-	free2d(offshorediet);
-	free2d(offtruediet);
-	free2d(totareadiet);
-	free2d(tottruediet);
+	//	free2d(inshorediet);
+	//	free2d(intruediet);
+	//	free2d(offshorediet);
+	//	free2d(offtruediet);
+	//	free2d(totareadiet);
+	//	free2d(tottruediet);
+	//
+	free4d(inshorediet);
+	free4d(intruediet);
+	free4d(offshorediet);
+	free4d(offtruediet);
+	free4d(totareadiet);
+	free4d(tottruediet);
+
 	free2d(TL);
 	free2d(trueTL);
 	free2d(altavailfood);
@@ -1010,12 +1027,12 @@ void freeAssess(MSEBoxModel *bm) {
 	free2d(mortnetwk);
 	free2d(prodnetwk);
 	free2d(respnetwk);
-	free2d(coefftmat);
-	free1d(contribvert);
+	//free2d(coefftmat);
+	//free2d(contribvert);
 	free3d(cvsample);
 	i_free2d(divfn);
 	i_free2d(divsp);
-	free2d(food);
+	//free2d(food);
 	free1d(fooditems);
 	free2d(globalfledge);
 
@@ -1025,7 +1042,7 @@ void freeAssess(MSEBoxModel *bm) {
 	free2d(oi);
 	free2d(PBRglobal);
 	i_free1d(permpivot);
-	free1d(rhsmat);
+	//free1d(rhsmat);
 	i_free2d(stomachs);
 	free1d(zasum);
 	free2d(avgtl);
@@ -1085,12 +1102,8 @@ void freeAssess(MSEBoxModel *bm) {
 	return;
 }
 
-void static Set_Species_Biased_Value(ErrorStructure  *spErrorStructure, INVERT_TYPES type,
-		int flag,
-		FPTYPE WC_k_avg_bb, FPTYPE WC_k_var_bb,
-		FPTYPE SED_k_avg_bb, FPTYPE SED_k_var_bb,
-		FPTYPE k_avg_pp, FPTYPE k_var_pp,
-		FPTYPE k_avg_eat, FPTYPE k_var_eat){
+void static Set_Species_Biased_Value(ErrorStructure *spErrorStructure, INVERT_TYPES type, int flag, FPTYPE WC_k_avg_bb, FPTYPE WC_k_var_bb,
+		FPTYPE SED_k_avg_bb, FPTYPE SED_k_var_bb, FPTYPE k_avg_pp, FPTYPE k_var_pp, FPTYPE k_avg_eat, FPTYPE k_var_eat) {
 
 	spErrorStructure[type].spErrorStructureFlag = flag;
 	spErrorStructure[type].k_avg_Biomass[WC] = WC_k_avg_bb;
@@ -1108,7 +1121,7 @@ void static Setup_Biased_Sample_Values(MSEBoxModel *bm, FILE *llogfp) {
 	spKVar = AllocInit2DArrayDouble(2, NUM_INVERT_TYPES, 0.0);
 	spErrorStructureFlag = AllocInit1DArrayInt(NUM_INVERT_TYPES, 0.0);
 
-	spErrorStructure = (ErrorStructure *)malloc(sizeof(ErrorStructure) * NUM_INVERT_TYPES);
+	spErrorStructure = (ErrorStructure *) malloc(sizeof(ErrorStructure) * NUM_INVERT_TYPES);
 
 	Set_Species_Biased_Value(spErrorStructure, LG_PHY, flaginvpbiom, k_avgphytl, k_varphytl, 0, 0, k_avgpelpp, k_varpelpp, 0, 0);
 	Set_Species_Biased_Value(spErrorStructure, SM_PHY, flaginvpbiom, k_avgphyts, k_varphyts, 0, 0, k_avgpelpp, k_varpelpp, 0, 0);
@@ -1134,7 +1147,6 @@ void static Setup_Biased_Sample_Values(MSEBoxModel *bm, FILE *llogfp) {
 	Set_Species_Biased_Value(spErrorStructure, PHYTOBEN, flagepibiom, k_avgppben, k_varppben, 0, 0, k_avgbenpp, k_varbenpp, 0, 0);
 	Set_Species_Biased_Value(spErrorStructure, MICROPHTYBENTHOS, flagepibiom, k_avgppben, k_varppben, 0, 0, k_avgbenpp, k_varbenpp, 0, 0);
 	Set_Species_Biased_Value(spErrorStructure, SEAGRASS, flagepibiom, k_avgppben, k_varppben, 0, 0, k_avgbenpp, k_varbenpp, 0, 0);
-
 
 	Set_Species_Biased_Value(spErrorStructure, LAB_DET, flagdetbiom, k_avgldet, k_varldet, 0, 0, 0, 0, 0, 0);
 	Set_Species_Biased_Value(spErrorStructure, CARRION, flagdetbiom, k_avgldet, k_varldet, 0, 0, 0, 0, 0, 0);
