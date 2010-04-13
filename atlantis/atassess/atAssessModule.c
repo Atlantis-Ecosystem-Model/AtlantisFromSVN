@@ -21,25 +21,6 @@ void allocateAssessStruct(MSEBoxModel *bm){
 
 	bm->atAssessModule = (atAssessStructure *)malloc(sizeof(atAssessStructure));
 
-	bm->atAssessModule->stnumsfp = NULL;
-	bm->atAssessModule->stepfp = NULL;
-	bm->atAssessModule->stszfp = NULL;
-	bm->atAssessModule->stffp = NULL;
-	bm->atAssessModule->ifp = NULL;
-	bm->atAssessModule->bfp = NULL;
-	bm->atAssessModule->cfp = NULL;
-	bm->atAssessModule->pfp = NULL;
-	bm->atAssessModule->efp = NULL;
-	bm->atAssessModule->bbfp = NULL;
-	bm->atAssessModule->bafp = NULL;
-	bm->atAssessModule->dfp = NULL;
-	bm->atAssessModule->atlfp = NULL;
-	bm->atAssessModule->tlsfp = NULL;
-	bm->atAssessModule->TL2fp = NULL;
-	bm->atAssessModule->sofp = NULL;
-	bm->atAssessModule->phfp = NULL;
-	bm->atAssessModule->popfp = NULL;
-	bm->atAssessModule->netfp = NULL;
 
 	/* The diet out files */
 	bm->atAssessModule->indfp = NULL;
@@ -97,25 +78,6 @@ void allocateAssessStruct(MSEBoxModel *bm){
 
 void freeAssessStruct(MSEBoxModel *bm){
 
-	closeAtlantisOutputFile(bm->atAssessModule->stnumsfp);
-	closeAtlantisOutputFile(bm->atAssessModule->stepfp);
-	closeAtlantisOutputFile(bm->atAssessModule->stszfp);
-	closeAtlantisOutputFile(bm->atAssessModule->stffp);
-	closeAtlantisOutputFile(bm->atAssessModule->ifp);
-	closeAtlantisOutputFile(bm->atAssessModule->bfp);
-	closeAtlantisOutputFile(bm->atAssessModule->cfp);
-	closeAtlantisOutputFile(bm->atAssessModule->pfp);
-	closeAtlantisOutputFile(bm->atAssessModule->efp);
-	closeAtlantisOutputFile(bm->atAssessModule->bbfp);
-	closeAtlantisOutputFile(bm->atAssessModule->bafp);
-	closeAtlantisOutputFile(bm->atAssessModule->dfp);
-	closeAtlantisOutputFile(bm->atAssessModule->atlfp);
-	closeAtlantisOutputFile(bm->atAssessModule->tlsfp);
-	closeAtlantisOutputFile(bm->atAssessModule->TL2fp);
-	closeAtlantisOutputFile(bm->atAssessModule->sofp);
-	closeAtlantisOutputFile(bm->atAssessModule->phfp);
-	closeAtlantisOutputFile(bm->atAssessModule->popfp);
-	closeAtlantisOutputFile(bm->atAssessModule->netfp);
 
 	/* close the diet out files */
 	closeAtlantisOutputFile(bm->atAssessModule->indfp);

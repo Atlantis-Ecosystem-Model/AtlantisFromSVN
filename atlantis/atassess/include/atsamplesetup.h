@@ -167,11 +167,11 @@ FPTYPE **totsamplebiom = 0;
 /* Network calculation arrays */
 FPTYPE ***biomnetwk = 0;
 FPTYPE ***eatnetwk = 0;
-FPTYPE **exportnetwk = 0;
-FPTYPE **importnetwk = 0;
-FPTYPE **mortnetwk = 0;
-FPTYPE **prodnetwk = 0;
-FPTYPE **respnetwk = 0;
+FPTYPE ***exportnetwk = 0;
+FPTYPE ***importnetwk = 0;
+FPTYPE ***mortnetwk = 0;
+FPTYPE ***prodnetwk = 0;
+FPTYPE ***respnetwk = 0;
 
 /* Indice calculation arrays */
 int    **divsp = 0;
@@ -184,7 +184,6 @@ int	   **stomachs = 0;
 //FPTYPE **coefftmat = 0;
 FPTYPE ***cvsample = 0;
 //FPTYPE **food = 0;
-FPTYPE *fooditems = 0;
 FPTYPE **globalfledge = 0;
 FPTYPE **globalpd = 0;
 FPTYPE **mineat = 0;

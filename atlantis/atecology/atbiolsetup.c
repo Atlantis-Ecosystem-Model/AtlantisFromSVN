@@ -2664,7 +2664,7 @@ static void Set_Ecology_Function_Pointers(MSEBoxModel *bm) {
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		FunctGroupArray[guild].isDetritus = FALSE;
-		FunctGroupArray[guild].isBacteria == FALSE;
+		FunctGroupArray[guild].isBacteria = FALSE;
 		if (FunctGroupArray[guild].isVertebrate == FALSE) {
 			switch (FunctGroupArray[guild].invert_type) {
 			case -1:

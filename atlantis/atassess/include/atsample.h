@@ -172,11 +172,11 @@ extern FPTYPE **totsamplebiom;
 /* Network calculation arrays */
 extern FPTYPE ***biomnetwk;
 extern FPTYPE ***eatnetwk;
-extern FPTYPE **exportnetwk;
-extern FPTYPE **importnetwk;
-extern FPTYPE **mortnetwk;
-extern FPTYPE **prodnetwk;
-extern FPTYPE **respnetwk;
+extern FPTYPE ***exportnetwk;
+extern FPTYPE ***importnetwk;
+extern FPTYPE ***mortnetwk;
+extern FPTYPE ***prodnetwk;
+extern FPTYPE ***respnetwk;
 
 /* Indice calculation arrays */
 extern int    **divsp;
@@ -189,7 +189,6 @@ extern int	   **stomachs;
 //extern FPTYPE **coefftmat;
 extern FPTYPE ***cvsample;
 extern FPTYPE **food;
-extern FPTYPE *fooditems;
 extern FPTYPE **globalfledge;
 extern FPTYPE **globalpd;
 extern FPTYPE **mineat;
@@ -324,8 +323,8 @@ void    SortLengthWeight(int casetype, int flag, int ni, int z, int i, int fishe
 					  int id, int *lengthclass, FILE *ofp);
 
 /* Diet sampDemersal_DC routines */
-void    CalculateTrophicLevels(MSEBoxModel *bm, FPTYPE **tl, FPTYPE **indiet, FPTYPE **offdiet,
-							   FPTYPE **totdiet, FILE *ofp);
+void    CalculateTrophicLevels(MSEBoxModel *bm, FPTYPE ***tl, FPTYPE ****indiet, FPTYPE ****offdiet,
+							   FPTYPE ****totdiet, FILE *ofp);
 
 void    setPreferenceMatrix(MSEBoxModel *bm, FILE *ofp);
 void    SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp);
@@ -371,7 +370,7 @@ void	writeEats(FILE *fid, MSEBoxModel *bm, int ij, int id);
 void	writeFledges(FILE *fid, MSEBoxModel *bm, int ij);
 void	writeHabs(FILE *fid, MSEBoxModel *bm, int ij);
 void	WriteIndexOut(MSEBoxModel *bm, int ij);
-void	writeinDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE **indiet);
+void	writeinDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ****indiet);
 void	writeIndivids(FILE *fid, MSEBoxModel *bm, int ij, int id);
 void    writeMaxLs(FILE *fid, MSEBoxModel *bm, int ij);
 void	writeMonbets(FILE *fid, MSEBoxModel *bm, int ij);
@@ -383,7 +382,7 @@ void	writePhyss(FILE *fid, MSEBoxModel *bm, int ij, int id);
 void	writePbrs(FILE *fid, MSEBoxModel *bm, int ij);
 void	writePopFracts(FILE *fid, MSEBoxModel *bm, int ij);
 void	writeProds(FILE *fid, MSEBoxModel *bm, int ij, int id);
-void	writeoffDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE **offdiet);
+void	writeoffDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ****offdiet);
 void	writeOis(FILE *fid, MSEBoxModel *bm, int ij);
 void	writeSois(FILE *fid, MSEBoxModel *bm, int ij);
 void    writeStockEP(FILE *fid, MSEBoxModel *bm, int ij, int id);
@@ -394,42 +393,7 @@ void	writeTLs(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ***tl);
 void    writeTrophSpec(FILE *fid, MSEBoxModel *bm, int ij);
 void    writeTotBioms(FILE *fid, MSEBoxModel *bm, int ij);
 
-/* Output files */
-FILE * initAbcFile(MSEBoxModel *bm);
-FILE * initAgeFile(MSEBoxModel *bm);
-FILE * initAvgtlFile(MSEBoxModel *bm);
-FILE * initBinbiomFile(MSEBoxModel *bm);
-FILE * initBinabundFile(MSEBoxModel *bm);
-FILE * initBiomFile(MSEBoxModel *bm);
-FILE * initCatchFile(MSEBoxModel *bm);
-FILE * initCvtFile(MSEBoxModel *bm);
-FILE * initDiscardFile(MSEBoxModel *bm);
-FILE * initDivFile(MSEBoxModel *bm);
-FILE * initEatFile(MSEBoxModel *bm);
-FILE * initFledgeFile(MSEBoxModel *bm);
-FILE * initHabFile(MSEBoxModel *bm);
-FILE * initinDietFile(MSEBoxModel *bm);
-FILE * initIndividFile(MSEBoxModel *bm);
-FILE * initMaxLFile(MSEBoxModel *bm);
-FILE * initMortFile(MSEBoxModel *bm);
-FILE * initMonbetFile(MSEBoxModel *bm);
-FILE * initNetwkFile(MSEBoxModel *bm);
-FILE * initNppbFile(MSEBoxModel *bm);
-FILE * initPbrFile(MSEBoxModel *bm);
-FILE * initPdFile(MSEBoxModel *bm);
-FILE * initPhysFile(MSEBoxModel *bm);
-FILE * initPopFractFile(MSEBoxModel *bm);
-FILE * initProdFile(MSEBoxModel *bm);
-FILE * initoffDietFile(MSEBoxModel *bm);
-FILE * initOiFile(MSEBoxModel *bm);
-FILE * initSoiFile(MSEBoxModel *bm);
-FILE * initStockNumFile(MSEBoxModel *bm);
-FILE * initStockEPFile(MSEBoxModel *bm);
-FILE * initStockSzFile(MSEBoxModel *bm);
-FILE * initStockFFile(MSEBoxModel *bm);
-FILE * initTLFile(MSEBoxModel *bm);
-FILE * initTotBiomFile(MSEBoxModel *bm);
-FILE * initTrophSpectraFile(MSEBoxModel *bm);
+
 
 /* Attribute calculations and write out routines */
 void	AtrributeValues(MSEBoxModel *bm, FILE *ofp);
@@ -470,6 +434,9 @@ FILE * initStSzFile(MSEBoxModel *bm);
 FILE * initTFile(MSEBoxModel *bm);
 FILE * initTLSFile(MSEBoxModel *bm);
 FILE * initRandFile(MSEBoxModel *bm);
+
+void Write_Assessed_Group_Names(MSEBoxModel *bm, FILE *fid);
+void Write_Non_Detritus_Assessed_Group_Names(MSEBoxModel *bm, FILE *fid);
 
 /* Numerical matrix solution and minimisation routines */
 FPTYPE  amotry(FPTYPE **p, FPTYPE *y, FPTYPE *psum, int ndim, int funkflag, int ihi, int *nfunk,

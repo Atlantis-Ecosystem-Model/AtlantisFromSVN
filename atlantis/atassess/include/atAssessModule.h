@@ -6,32 +6,32 @@
  *
  */
 typedef struct {
-	/**
-	 * @name The Attribute Files. These are opened in WriteAttributes
-	 * and left open. They are closed at the end of the model run in the function
-	 * freeAssessStruct().
-	 */
-	//@{
-	FILE *stnumsfp;
-	FILE *stepfp;
-	FILE *stszfp;
-	FILE *stffp;
-	FILE *ifp;
-	FILE *bfp;
-	FILE *cfp;
-	FILE *pfp;
-	FILE *efp;
-	FILE *bbfp;
-	FILE *bafp;
-	FILE *dfp;
-	FILE *atlfp;
-	FILE *tlsfp;
-	FILE *TL2fp;
-	FILE *sofp;
-	FILE *phfp;
-	FILE *popfp;
-	FILE *netfp;
-	//@}
+//	/**
+//	 * @name The Attribute Files. These are opened in WriteAttributes
+//	 * and left open. They are closed at the end of the model run in the function
+//	 * freeAssessStruct().
+//	 */
+//	//@{
+//	FILE *stnumsfp;
+//	FILE *stepfp;
+//	FILE *stszfp;
+//	FILE *stffp;
+//	FILE *ifp;
+//	FILE *bfp;
+//	FILE *cfp;
+//	FILE *pfp;
+//	FILE *efp;
+//	FILE *bbfp;
+//	FILE *bafp;
+//	FILE *dfp;
+//	FILE *atlfp;
+//	FILE *tlsfp;
+//	FILE *TL2fp;
+//	FILE *sofp;
+//	FILE *phfp;
+//	FILE *popfp;
+//	FILE *netfp;
+//	//@}
 
 	/**
 	 * @name The diet out files

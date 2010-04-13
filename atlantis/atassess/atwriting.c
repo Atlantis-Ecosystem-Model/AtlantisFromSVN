@@ -39,6 +39,103 @@
 #include <sjwlib.h>
 #include "atsample.h"
 
+/* Output files */
+static FILE * initAbcFile(MSEBoxModel *bm);
+static FILE * initAgeFile(MSEBoxModel *bm);
+static FILE * initAvgtlFile(MSEBoxModel *bm);
+static FILE * initBinbiomFile(MSEBoxModel *bm);
+static FILE * initBinabundFile(MSEBoxModel *bm);
+static FILE * initBiomFile(MSEBoxModel *bm);
+static FILE * initCatchFile(MSEBoxModel *bm);
+static FILE * initCvtFile(MSEBoxModel *bm);
+static FILE * initDiscardFile(MSEBoxModel *bm);
+static FILE * initDivFile(MSEBoxModel *bm);
+static FILE * initEatFile(MSEBoxModel *bm);
+static FILE * initFledgeFile(MSEBoxModel *bm);
+static FILE * initHabFile(MSEBoxModel *bm);
+static FILE * initinDietFile(MSEBoxModel *bm);
+static FILE * initIndividFile(MSEBoxModel *bm);
+static FILE * initMaxLFile(MSEBoxModel *bm);
+static FILE * initMortFile(MSEBoxModel *bm);
+static FILE * initMonbetFile(MSEBoxModel *bm);
+static FILE * initNetwkFile(MSEBoxModel *bm);
+static FILE * initNppbFile(MSEBoxModel *bm);
+static FILE * initPbrFile(MSEBoxModel *bm);
+static FILE * initPdFile(MSEBoxModel *bm);
+static FILE * initPhysFile(MSEBoxModel *bm);
+static FILE * initPopFractFile(MSEBoxModel *bm);
+static FILE * initProdFile(MSEBoxModel *bm);
+static FILE * initoffDietFile(MSEBoxModel *bm);
+static FILE * initOiFile(MSEBoxModel *bm);
+static FILE * initSoiFile(MSEBoxModel *bm);
+static FILE * initStockNumFile(MSEBoxModel *bm);
+static FILE * initStockEPFile(MSEBoxModel *bm);
+static FILE * initStockSzFile(MSEBoxModel *bm);
+static FILE * initStockFFile(MSEBoxModel *bm);
+static FILE * initTLFile(MSEBoxModel *bm);
+static FILE * initTotBiomFile(MSEBoxModel *bm);
+static FILE * initTrophSpectraFile(MSEBoxModel *bm);
+
+/* Utility Functions */
+
+static void Write_Group_Name(MSEBoxModel *bm, FILE *fid, int prey, int preyStage) {
+
+	if (FunctGroupArray[prey].isVertebrate == TRUE) {
+		if (preyStage == juv_id)
+			fprintf(fid, "%sj ", FunctGroupArray[prey].groupCode);
+		else
+			fprintf(fid, "%sa ", FunctGroupArray[prey].groupCode);
+
+	} else if (FunctGroupArray[prey].isDetritus == TRUE) {
+		if (preyStage == SED) {
+			fprintf(fid, "%ssed ", FunctGroupArray[prey].groupCode);
+		} else {
+			fprintf(fid, "%s ", FunctGroupArray[prey].groupCode);
+		}
+	} else {
+		fprintf(fid, "%s ", FunctGroupArray[prey].groupCode);
+	}
+}
+
+void Write_Assessed_Group_Names(MSEBoxModel *bm, FILE *fid) {
+	int pred;
+
+	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+		if (FunctGroupArray[pred].isAssessed == TRUE) {
+
+			if (FunctGroupArray[pred].isVertebrate == TRUE) {
+				fprintf(fid, "%sj ", FunctGroupArray[pred].groupCode);
+				fprintf(fid, "%sa ", FunctGroupArray[pred].groupCode);
+
+			} else if (FunctGroupArray[pred].isDetritus == TRUE) {
+				fprintf(fid, "%s ", FunctGroupArray[pred].groupCode);
+				fprintf(fid, "%ssed ", FunctGroupArray[pred].groupCode);
+			} else {
+				fprintf(fid, "%s ", FunctGroupArray[pred].groupCode);
+			}
+		}
+	}
+}
+
+
+void Write_Non_Detritus_Assessed_Group_Names(MSEBoxModel *bm, FILE *fid) {
+	int pred;
+
+	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+		if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isDetritus == FALSE) {
+
+			if (FunctGroupArray[pred].isVertebrate == TRUE) {
+				fprintf(fid, "%sj ", FunctGroupArray[pred].groupCode);
+				fprintf(fid, "%sa ", FunctGroupArray[pred].groupCode);
+
+			} else {
+				fprintf(fid, "%s ", FunctGroupArray[pred].groupCode);
+			}
+		}
+	}
+
+}
+
 /**
  *	\brief This writes out all the sample output
  *
@@ -124,6 +221,7 @@ void WriteIndexOut(MSEBoxModel *bm, int ij) {
 	writeCatchs(bm->atAssessModule->catchfp, bm, ij, sample_id);
 	writeProds(bm->atAssessModule->prodfp, bm, ij, sample_id);
 	writeEats(bm->atAssessModule->eatfp, bm, ij, sample_id);
+
 	writeDiscards(bm->atAssessModule->discardfp, bm, ij);
 	writePbrs(bm->atAssessModule->pbrfp, bm, ij);
 	writeBinbioms(bm->atAssessModule->binbiomfp, bm, ij);
@@ -607,6 +705,7 @@ FILE * initBiomFile(MSEBoxModel *bm) {
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone ");
+
 	for (i = PLinv_id; i < DRsedinv_id; i++) {
 		fprintf(fid, "%s ", spInvName[i]);
 	}
@@ -847,13 +946,53 @@ void writeEats(FILE *fid, MSEBoxModel *bm, int ij, int id) {
 	return;
 }
 
+static void Write_Diet_Info(MSEBoxModel *bm, FILE *fid, int time, FPTYPE ****dietInfo) {
+
+	int pred, predStage, prey, preyStage;
+	int maxPredStage, maxPreyStage;
+
+	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+		if (FunctGroupArray[prey].isAssessed == TRUE) {
+
+			if (FunctGroupArray[prey].isVertebrate == TRUE || FunctGroupArray[prey].isDetritus == TRUE)
+				maxPreyStage = adult_id;
+			else
+				maxPreyStage = juv_id;
+
+			for (preyStage = 0; preyStage <= maxPreyStage; preyStage++) {
+
+				/* Write Time */
+				fprintf(fid, "%d ", time);
+
+				/* Write Prey Name*/
+				Write_Group_Name(bm, fid, prey, preyStage);
+
+				for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+					if (FunctGroupArray[pred].isAssessed == TRUE) {
+						if (FunctGroupArray[pred].isVertebrate == TRUE || FunctGroupArray[pred].isDetritus == TRUE)
+							maxPredStage = adult_id;
+						else
+							maxPredStage = juv_id;
+
+						for (predStage = 0; predStage <= maxPredStage; predStage++) {
+							fprintf(fid, "%.8g ", dietInfo[pred][predStage][prey][preyStage]);
+
+						}
+					}
+				}
+				/* New line */
+				fprintf(fid, "\n");
+			}
+		}
+	}
+}
+
 /**
  *
  *	\brief Routine to initialise the Inshore Data Matrix information file
  *
  */
 FILE * initinDietFile(MSEBoxModel *bm) {
-	int i = 0;
 	FILE *fid;
 	char *fname = "indietinfo.txt";
 
@@ -863,9 +1002,12 @@ FILE * initinDietFile(MSEBoxModel *bm) {
 
 	/* Column definitions */
 	fprintf(fid, "#Time Location ");
-	for (i = PLpred_id; i < DCsedpred_id + 1; i++) {
-		fprintf(fid, "%s ", spNetName[i]);
-	}
+
+	Write_Assessed_Group_Names(bm, fid);
+
+	//for (i = PLpred_id; i < DCsedpred_id + 1; i++) {
+	//	fprintf(fid, "%s ", spNetName[i]);
+	//}
 	fprintf(fid, "#\n");
 
 	/* Return file pointer */
@@ -877,30 +1019,29 @@ FILE * initinDietFile(MSEBoxModel *bm) {
  *	\brief Routine to write data to the Inshore Data Matrix information file
  *
  */
-void writeinDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE **indiet) {
-	int j = 0, i = 0;
+void writeinDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ****indiet) {
 
 	if (verbose > 1)
 		fprintf(stderr, "Write inshore diet information\n");
 
-	if (verbose > 1)
-		fprintf(stderr, "Writing inshore diets\n");
+	Write_Diet_Info(bm, fid, ij, indiet);
 
-	for (i = 0; i < bm->K_num_tot_assess; i++) {
-
-		/* Write Time */
-		fprintf(fid, "%d ", ij);
-
-		/* Write Prey */
-		fprintf(fid, "%d ", i);
-
-		/* Write Info */
-		for (j = 0; j < bm->K_num_tot_assess; j++)
-			fprintf(fid, "%.8g ", indiet[j][i]);
-
-		/* New line */
-		fprintf(fid, "\n");
-	}
+	//
+	//	for (i = 0; i < bm->K_num_tot_assess; i++) {
+	//
+	//		/* Write Time */
+	//		fprintf(fid, "%d ", ij);
+	//
+	//		/* Write Prey */
+	//		fprintf(fid, "%d ", i);
+	//
+	//		/* Write Info */
+	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+	//			fprintf(fid, "%.8g ", indiet[j][i]);
+	//
+	//		/* New line */
+	//		fprintf(fid, "\n");
+	//	}
 
 	return;
 }
@@ -911,7 +1052,6 @@ void writeinDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE **indiet) {
  *
  */
 FILE * initoffDietFile(MSEBoxModel *bm) {
-	int i = 0;
 	FILE *fid;
 	char *fname = "offdietinfo.txt";
 
@@ -921,9 +1061,9 @@ FILE * initoffDietFile(MSEBoxModel *bm) {
 
 	/* Column definitions */
 	fprintf(fid, "#Time Location ");
-	for (i = PLpred_id; i < DCsedpred_id + 1; i++) {
-		fprintf(fid, "%s ", spNetName[i]);
-	}
+
+	Write_Assessed_Group_Names(bm, fid);
+
 	fprintf(fid, "#\n");
 
 	/* Return file pointer */
@@ -935,30 +1075,12 @@ FILE * initoffDietFile(MSEBoxModel *bm) {
  *	\brief Routine to write data to the Offshore Data Matrix information file
  *
  */
-void writeoffDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE **offdiet) {
-	int j = 0, i = 0;
+void writeoffDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ****offdiet) {
 
 	if (verbose > 1)
-		fprintf(stderr, "offshore diet information\n");
+		fprintf(stderr, "Writing offshore diet information\n");
 
-	if (verbose > 1)
-		fprintf(stderr, "Writing offshore diets\n");
-
-	for (i = 0; i < bm->K_num_tot_assess; i++) {
-
-		/* Write Time */
-		fprintf(fid, "%d ", ij);
-
-		/* Write Prey */
-		fprintf(fid, "%d ", i);
-
-		/* Write Info */
-		for (j = 0; j < bm->K_num_tot_assess; j++)
-			fprintf(fid, "%.8g ", offdiet[j][i]);
-
-		/* New line */
-		fprintf(fid, "\n");
-	}
+	Write_Diet_Info(bm, fid, ij, offdiet);
 
 	return;
 }
@@ -969,7 +1091,6 @@ void writeoffDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE **offdiet) {
  *
  */
 FILE * initTLFile(MSEBoxModel *bm) {
-	int i = 0;
 	FILE *fid;
 	char *fname = "TLinfo.txt";
 
@@ -979,9 +1100,12 @@ FILE * initTLFile(MSEBoxModel *bm) {
 
 	/* Column definitions */
 	fprintf(fid, "#Time Location ");
-	for (i = PLpred_id; i < DCsedpred_id + 1; i++) {
-		fprintf(fid, "%s ", spNetName[i]);
-	}
+
+	Write_Assessed_Group_Names(bm, fid);
+
+	//	for (i = PLpred_id; i < DCsedpred_id + 1; i++) {
+	//		fprintf(fid, "%s ", spNetName[i]);
+	//	}
 	fprintf(fid, "#\n");
 
 	/* Return file pointer */
@@ -1023,68 +1147,68 @@ void writeTLs(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ***tl) {
 		}
 
 		/* New line */
-					fprintf(fid, "\n");
+		fprintf(fid, "\n");
 
 	}
-//
-//	/* Write Time */
-//	fprintf(fid, "%d ", ij);
-//
-//	/* Write Location */
-//	fprintf(fid, "In ");
-//
-//	/* Write Inshore Info */
-//	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-//		if (FunctGroupArray[sp].isAssessed == TRUE) {
-//			if (FunctGroupArray[sp].isVertebrate == TRUE || FunctGroupArray[sp].isDetritus == TRUE) {
-//				maxStage = adult_id;
-//			} else {
-//				maxStage = juv_id;
-//			}
-//			for (stage = 0; stage <= maxStage; stage++) {
-//				fprintf(fid, "%.8g ", tl[0][sp][stage]);
-//			}
-//		}
-//	}
-//
-//	/* New line */
-//	fprintf(fid, "\n");
-//
-//	/* Write Time */
-//	fprintf(fid, "%d ", ij);
-//
-//	/* Write Location */
-//	fprintf(fid, "Off ");
-//
-//	/* Write Offshore Info */
-//	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-//		if (FunctGroupArray[sp].isAssessed == TRUE) {
-//			if (FunctGroupArray[sp].isVertebrate == TRUE || FunctGroupArray[sp].isDetritus == TRUE) {
-//				maxStage = adult_id;
-//			} else {
-//				maxStage = juv_id;
-//			}
-//			for (stage = 0; stage <= maxStage; stage++) {
-//				fprintf(fid, "%.8g ", tl[1][sp][stage]);
-//			}
-//		}
-//	}
-//
-//	//	for(j=0; j<bm->K_num_tot_assess; j++)
-//	//		fprintf(fid,"%.8g ",tl[1][j]);
-//
-//	/* New line */
-//	fprintf(fid, "\n");
-//
-//	/* Write Time */
-//	fprintf(fid, "%d ", ij);
-//
-//	/* Write Location */
-//	fprintf(fid, "Tot ");
-//
-//	/* Write Offshore Info */
-//	for (j = 0; j < bm->K_num_tot_assess; j++)
-//		fprintf(fid, "%.8g ", tl[2][j]);
+	//
+	//	/* Write Time */
+	//	fprintf(fid, "%d ", ij);
+	//
+	//	/* Write Location */
+	//	fprintf(fid, "In ");
+	//
+	//	/* Write Inshore Info */
+	//	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+	//		if (FunctGroupArray[sp].isAssessed == TRUE) {
+	//			if (FunctGroupArray[sp].isVertebrate == TRUE || FunctGroupArray[sp].isDetritus == TRUE) {
+	//				maxStage = adult_id;
+	//			} else {
+	//				maxStage = juv_id;
+	//			}
+	//			for (stage = 0; stage <= maxStage; stage++) {
+	//				fprintf(fid, "%.8g ", tl[0][sp][stage]);
+	//			}
+	//		}
+	//	}
+	//
+	//	/* New line */
+	//	fprintf(fid, "\n");
+	//
+	//	/* Write Time */
+	//	fprintf(fid, "%d ", ij);
+	//
+	//	/* Write Location */
+	//	fprintf(fid, "Off ");
+	//
+	//	/* Write Offshore Info */
+	//	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+	//		if (FunctGroupArray[sp].isAssessed == TRUE) {
+	//			if (FunctGroupArray[sp].isVertebrate == TRUE || FunctGroupArray[sp].isDetritus == TRUE) {
+	//				maxStage = adult_id;
+	//			} else {
+	//				maxStage = juv_id;
+	//			}
+	//			for (stage = 0; stage <= maxStage; stage++) {
+	//				fprintf(fid, "%.8g ", tl[1][sp][stage]);
+	//			}
+	//		}
+	//	}
+	//
+	//	//	for(j=0; j<bm->K_num_tot_assess; j++)
+	//	//		fprintf(fid,"%.8g ",tl[1][j]);
+	//
+	//	/* New line */
+	//	fprintf(fid, "\n");
+	//
+	//	/* Write Time */
+	//	fprintf(fid, "%d ", ij);
+	//
+	//	/* Write Location */
+	//	fprintf(fid, "Tot ");
+	//
+	//	/* Write Offshore Info */
+	//	for (j = 0; j < bm->K_num_tot_assess; j++)
+	//		fprintf(fid, "%.8g ", tl[2][j]);
 
 	/* New line */
 	fprintf(fid, "\n");
@@ -1145,7 +1269,7 @@ void writeDiscards(FILE *fid, MSEBoxModel *bm, int ij) {
  *
  */
 FILE * initPbrFile(MSEBoxModel *bm) {
-	int i = 0;
+	int sp;
 	FILE *fid;
 	char *fname = "pbrindex.txt";
 
@@ -1155,10 +1279,16 @@ FILE * initPbrFile(MSEBoxModel *bm) {
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone ");
-	for (i = 0; i < bm->K_num_vert_sp; i++) {
-		fprintf(fid, "PBR_%s ", FunctGroupArray[i].groupCode);
+
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isVertebrate == TRUE || FunctGroupArray[sp].invert_type == CEP) {
+			fprintf(fid, "PBR_%s ", FunctGroupArray[sp].groupCode);
+		}
 	}
-	fprintf(fid, "PBR_CEP #\n");
+	//	for (i = 0; i < bm->K_num_vert_sp; i++) {
+	//		fprintf(fid, "PBR_%s ", FunctGroupArray[i].groupCode);
+	//	}
+	//	fprintf(fid, "PBR_CEP #\n");
 
 	/* Return file pointer */
 	return (fid);
@@ -1170,7 +1300,7 @@ FILE * initPbrFile(MSEBoxModel *bm) {
  *
  */
 void writePbrs(FILE *fid, MSEBoxModel *bm, int ij) {
-	int j = 0, z = 0;
+	int sp, z;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write PBR\n");
@@ -1184,10 +1314,17 @@ void writePbrs(FILE *fid, MSEBoxModel *bm, int ij) {
 		fprintf(fid, "%d ", z);
 
 		/* Write Info */
-		for (j = 0; j < bm->K_num_vert_sp; j++)
-			fprintf(fid, "%.8g ", PBRcat[j][z]);
 
-		fprintf(fid, "%.8g ", PBRcat[CEPguild_id][z]);
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if (FunctGroupArray[sp].isVertebrate == TRUE || FunctGroupArray[sp].invert_type == CEP) {
+				fprintf(fid, "%.8g ", PBRcat[sp][z]);
+
+			}
+		}
+		//		for (j = 0; j < bm->K_num_vert_sp; j++)
+		//			fprintf(fid, "%.8g ", PBRcat[j][z]);
+		//
+		//		fprintf(fid, "%.8g ", PBRcat[CEPguild_id][z]);
 
 		/* New line */
 		fprintf(fid, "\n");
@@ -2039,12 +2176,12 @@ FILE * initOiFile(MSEBoxModel *bm) {
 void writeOis(FILE *fid, MSEBoxModel *bm, int ij) {
 	int sp, locationIndex;
 	char *location[3] =
-			{ "In", "Off", "Tot" };
+		{ "In", "Off", "Tot" };
 
 	if (verbose > 1)
 		fprintf(stderr, "Write OI\n");
 
-	for(locationIndex = 0; locationIndex < 3; locationIndex++){
+	for (locationIndex = 0; locationIndex < 3; locationIndex++) {
 		/* Write Time */
 		fprintf(fid, "%d ", ij);
 
@@ -2052,51 +2189,51 @@ void writeOis(FILE *fid, MSEBoxModel *bm, int ij) {
 		fprintf(fid, "%s ", location[locationIndex]);
 
 		/* Write Inshore Info */
-		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-			if(FunctGroupArray[sp].isAssessed == TRUE && FunctGroupArray[sp].isDetritus == FALSE){
-				if(FunctGroupArray[sp].isVertebrate == TRUE){
-					fprintf(fid, "%.8g ", oi[locationIndex][j][juv_id]);
-					fprintf(fid, "%.8g ", oi[locationIndex][j][adult_id]);
-				}else{
-					fprintf(fid, "%.8g ", oi[locationIndex][j][0]);
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if (FunctGroupArray[sp].isAssessed == TRUE && FunctGroupArray[sp].isDetritus == FALSE) {
+				if (FunctGroupArray[sp].isVertebrate == TRUE) {
+					fprintf(fid, "%.8g ", oi[locationIndex][sp][juv_id]);
+					fprintf(fid, "%.8g ", oi[locationIndex][sp][adult_id]);
+				} else {
+					fprintf(fid, "%.8g ", oi[locationIndex][sp][0]);
 				}
 			}
 		}
 		/* New line */
-			fprintf(fid, "\n");
+		fprintf(fid, "\n");
 	}
 
-//	for (j = 0; j < DLpred_id; j++)
-//		fprintf(fid, "%.8g ", oi[0][j]);
-//
-//	/* New line */
-//	fprintf(fid, "\n");
-//
-//	/* Write Time */
-//	fprintf(fid, "%d ", ij);
-//
-//	/* Write Location */
-//	fprintf(fid, "Off ");
-//
-//	/* Write Offshore Info */
-//	for (j = 0; j < DLpred_id; j++)
-//		fprintf(fid, "%.8g ", oi[1][j]);
-//
-//	/* New line */
-//	fprintf(fid, "\n");
-//
-//	/* Write Time */
-//	fprintf(fid, "%d ", ij);
-//
-//	/* Write Location */
-//	fprintf(fid, "Tot ");
-//
-//	/* Write Offshore Info */
-//	for (j = 0; j < DLpred_id; j++)
-//		fprintf(fid, "%.8g ", oi[2][j]);
-//
-//	/* New line */
-//	fprintf(fid, "\n");
+	//	for (j = 0; j < DLpred_id; j++)
+	//		fprintf(fid, "%.8g ", oi[0][j]);
+	//
+	//	/* New line */
+	//	fprintf(fid, "\n");
+	//
+	//	/* Write Time */
+	//	fprintf(fid, "%d ", ij);
+	//
+	//	/* Write Location */
+	//	fprintf(fid, "Off ");
+	//
+	//	/* Write Offshore Info */
+	//	for (j = 0; j < DLpred_id; j++)
+	//		fprintf(fid, "%.8g ", oi[1][j]);
+	//
+	//	/* New line */
+	//	fprintf(fid, "\n");
+	//
+	//	/* Write Time */
+	//	fprintf(fid, "%d ", ij);
+	//
+	//	/* Write Location */
+	//	fprintf(fid, "Tot ");
+	//
+	//	/* Write Offshore Info */
+	//	for (j = 0; j < DLpred_id; j++)
+	//		fprintf(fid, "%.8g ", oi[2][j]);
+	//
+	//	/* New line */
+	//	fprintf(fid, "\n");
 
 	return;
 }
@@ -2107,7 +2244,7 @@ void writeOis(FILE *fid, MSEBoxModel *bm, int ij) {
  *
  */
 FILE * initMortFile(MSEBoxModel *bm) {
-	int i = 0;
+	//int i = 0;
 	FILE *fid;
 	char *fname = "mortinfo.txt";
 
@@ -2117,9 +2254,12 @@ FILE * initMortFile(MSEBoxModel *bm) {
 
 	/* Column definitions */
 	fprintf(fid, "#Time Location ");
-	for (i = PLinv_id; i < DLpred_id; i++) {
-		fprintf(fid, "%s ", spNetName[i]);
-	}
+
+	Write_Non_Detritus_Assessed_Group_Names(bm, fid);
+
+//	for (i = PLinv_id; i < DLpred_id; i++) {
+//		fprintf(fid, "%s ", spNetName[i]);
+//	}
 	fprintf(fid, "#\n");
 
 	/* Return file pointer */
@@ -2132,7 +2272,7 @@ FILE * initMortFile(MSEBoxModel *bm) {
  *
  */
 void writeMorts(FILE *fid, MSEBoxModel *bm, int ij) {
-	int j = 0, z = 0;
+	int z, sp;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write mortality information\n");
@@ -2146,8 +2286,19 @@ void writeMorts(FILE *fid, MSEBoxModel *bm, int ij) {
 		fprintf(fid, "%d ", z);
 
 		/* Write Info */
-		for (j = 1; j < bm->K_num_tot_assess + 1; j++)
-			fprintf(fid, "%.8g ", mortnetwk[j][z]);
+		for (sp = 1; sp < bm->K_num_tot_sp + 1; sp++) {
+			if (FunctGroupArray[sp].isAssessed == TRUE || FunctGroupArray[sp].isDetritus == FALSE) {
+				if (FunctGroupArray[sp].isVertebrate == TRUE) {
+					fprintf(fid, "%.8g ", mortnetwk[sp][0][z]);
+					fprintf(fid, "%.8g ", mortnetwk[sp][1][z]);
+				} else {
+					fprintf(fid, "%.8g ", mortnetwk[sp][0][z]);
+				}
+			}
+		}
+
+//		for (j = 1; j < bm->K_num_tot_assess + 1; j++)
+//			fprintf(fid, "%.8g ", mortnetwk[j][z]);
 
 		/* New line */
 		fprintf(fid, "\n");

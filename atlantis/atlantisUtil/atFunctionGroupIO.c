@@ -417,17 +417,17 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == TRUE) {
 			if (FunctGroupArray[guild].invert_type == SM_INF || FunctGroupArray[guild].invert_type == LG_INF) {
-				FunctGroupArray[guild].isInfauna == TRUE;
+				FunctGroupArray[guild].isInfauna = TRUE;
 			} else {
-				FunctGroupArray[guild].isInfauna == FALSE;
+				FunctGroupArray[guild].isInfauna = FALSE;
 			}
 
 			if (FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER || FunctGroupArray[guild].invert_type
-					== MOB_EP_OTHER || FunctGroupArray[guild].invert_type == PHYTOBE || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
+					== MOB_EP_OTHER || FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
 					|| FunctGroupArray[guild].invert_type == SEAGRASS) {
-				FunctGroupArray[guild].isEpiFauna == TRUE;
+				FunctGroupArray[guild].isEpiFauna = TRUE;
 			} else {
-				FunctGroupArray[guild].isEpiFauna == FALSE;
+				FunctGroupArray[guild].isEpiFauna = FALSE;
 			}
 
 			/* Set the primary producer flag */
@@ -439,8 +439,8 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 			}
 
 		} else {
-			FunctGroupArray[guild].isInfauna == FALSE;
-			FunctGroupArray[guild].isEpiFauna == FALSE;
+			FunctGroupArray[guild].isInfauna = FALSE;
+			FunctGroupArray[guild].isEpiFauna = FALSE;
 		}
 
 	}

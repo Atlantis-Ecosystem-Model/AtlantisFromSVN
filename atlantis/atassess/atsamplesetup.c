@@ -338,11 +338,11 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	/* Network calculation arrays */
 	biomnetwk = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp + 1);
 	eatnetwk = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp + 1);
-	exportnetwk = (FPTYPE **) alloc2d(bm->nfzones + 1, bm->K_num_tot_assess + 1);
-	importnetwk = (FPTYPE **) alloc2d(bm->nfzones + 1, bm->K_num_tot_assess + 1);
-	mortnetwk = (FPTYPE **) alloc2d(bm->nfzones + 1, bm->K_num_tot_assess + 1);
-	prodnetwk = (FPTYPE **) alloc2d(bm->nfzones + 1, bm->K_num_tot_assess + 1);
-	respnetwk = (FPTYPE **) alloc2d(bm->nfzones + 1, bm->K_num_tot_assess + 1);
+	exportnetwk =  (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp + 1);
+	importnetwk = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp + 1);
+	mortnetwk =  (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp + 1);
+	prodnetwk = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp + 1);
+	respnetwk =  (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp + 1);
 
 	/* Network indice calculation arrays */
 	//coefftmat = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
@@ -354,7 +354,6 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	/* Allow for the sediment and wc value of detritus  - could possibly be smarter about this or split them.*/
 	//food = (FPTYPE *) alloc2d(2, bm->K_num_tot_sp);
 
-	fooditems = (FPTYPE *) alloc1d(bm->K_num_tot_assess);
 	globalfledge = (FPTYPE **) alloc2d(bm->K_num_tot_sp, 3);
 	globalpd = (FPTYPE **) alloc2d(6, 2);
 	// mineat = (FPTYPE *)alloc1d(bm->nfzones);
@@ -364,7 +363,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	PBRglobal = (FPTYPE **) alloc2d(2, bm->K_num_tot_sp);
 	permpivot = (int *) i_alloc1d(bm->K_num_tot_assess + 1);
 	//rhsmat = (FPTYPE *) alloc1d(bm->K_num_tot_assess);
-	stomachs = (int **) i_alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
+	stomachs = (int **) i_alloc2d(2, bm->K_num_tot_sp);
 	zasum = (FPTYPE *) alloc1d(bm->nfzones + 1);
 
 	/* Arrays for indices */
@@ -1045,18 +1044,17 @@ void freeAssess(MSEBoxModel *bm) {
 	free2d(totsamplebiom);
 	free3d(biomnetwk);
 	free3d(eatnetwk);
-	free2d(exportnetwk);
-	free2d(importnetwk);
-	free2d(mortnetwk);
-	free2d(prodnetwk);
-	free2d(respnetwk);
+	free3d(exportnetwk);
+	free3d(importnetwk);
+	free3d(mortnetwk);
+	free3d(prodnetwk);
+	free3d(respnetwk);
 	//free2d(coefftmat);
 	//free2d(contribvert);
 	free3d(cvsample);
 	i_free2d(divfn);
 	i_free2d(divsp);
 	//free2d(food);
-	free1d(fooditems);
 	free2d(globalfledge);
 
 	free2d(globalpd);

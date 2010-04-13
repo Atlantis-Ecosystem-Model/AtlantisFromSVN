@@ -56,36 +56,39 @@
 #include <sjwlib.h>
 #include "atsample.h"
 
-static void Multinomial(int n, const FPTYPE **p, int ****count, int m, int pred);
+static void Multinomial(int n, FPTYPE **p, int **count, int m,  int numStages);
 
 static void Sample_Diet(MSEBoxModel *bm, FPTYPE ****targetArray) {
 	int pred, predStage, prey, preyStage;
+	int K_num_stomaches_small = (int) (ceil(K_num_stomaches / 100.0));
 
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 		if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isConsumer == TRUE) {
-			//			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-			//				if (FunctGroupArray[prey].isAssessed == TRUE) {
-			//					for (predStage = 0; predStage < K_num_invageclass; predStage++)
-			//						for (preyStage = 0; preyStage < K_num_invageclass; preyStage++)
-			//							fooditems[prey][preyStage] = availfood[pred][predStage][prey][preyStage];
-			//				}
-			//			}
-			Multinomial(K_num_stomaches, availfood[pred], stomachs, bm->K_num_tot_assess, pred);
+			for (predStage = 0; predStage < K_num_invageclass; predStage++) {
+				//			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+				//				if (FunctGroupArray[prey].isAssessed == TRUE) {
+				//					for (predStage = 0; predStage < K_num_invageclass; predStage++)
+				//						for (preyStage = 0; preyStage < K_num_invageclass; preyStage++)
+				//							fooditems[prey][preyStage] = availfood[pred][predStage][prey][preyStage];
+				//				}
+				//			}
+				Multinomial(K_num_stomaches, availfood[pred][predStage], stomachs, bm->K_num_tot_sp, K_num_invageclass);
 
-			//			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-			//				if (FunctGroupArray[prey].isAssessed == TRUE) {
-			//					for (predStage = 0; predStage < K_num_invageclass; predStage++)
-			//						for (preyStage = 0; preyStage < K_num_invageclass; preyStage++)
-			//							fooditems[prey][preyStage] = altavailfood[pred][predStage][prey][preyStage];
-			//				}
-			//			}
-			Multinomial(K_num_stomaches_small, altavailfood[pred], stomachs, bm->K_num_tot_assess, pred);
+				//			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+				//				if (FunctGroupArray[prey].isAssessed == TRUE) {
+				//					for (predStage = 0; predStage < K_num_invageclass; predStage++)
+				//						for (preyStage = 0; preyStage < K_num_invageclass; preyStage++)
+				//							fooditems[prey][preyStage] = altavailfood[pred][predStage][prey][preyStage];
+				//				}
+				//			}
+				Multinomial(K_num_stomaches_small, altavailfood[pred][predStage], stomachs, bm->K_num_tot_sp, K_num_invageclass);
 
-			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-				if (FunctGroupArray[prey].isAssessed == TRUE) {
-					for (predStage = 0; predStage < K_num_invageclass; predStage++)
+				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+					if (FunctGroupArray[prey].isAssessed == TRUE) {
+
 						for (preyStage = 0; preyStage < K_num_invageclass; preyStage++)
-							targetArray[pred][predStage][prey][preyStage] += stomachs[pred][predStage][prey][preyStage];
+							targetArray[pred][predStage][prey][preyStage] += stomachs[prey][preyStage];
+					}
 				}
 			}
 
@@ -109,9 +112,8 @@ static void Sample_Diet(MSEBoxModel *bm, FPTYPE ****targetArray) {
 }
 /* This routine calculates the diet matrices */
 void YearOfStomach(MSEBoxModel *bm, FILE *ofp) {
-	int bb = 0, b = 0, pred = 0, j = 0;
-	FPTYPE d = 0, sumin = 0, sumoff = 0, sumtot = 0;
-	int K_num_stomaches_small = (int) (ceil(K_num_stomaches / 100.0));
+	int bb = 0, b = 0;
+	FPTYPE d = 0;
 
 	if (verbose)
 		fprintf(stderr, "Calculating diet matrix\n");
@@ -133,9 +135,11 @@ void YearOfStomach(MSEBoxModel *bm, FILE *ofp) {
 		d = phys[wc_depth_id][b];
 
 		/* Intialise stomachs */
-		for (pred = 0; pred < bm->K_num_tot_assess; pred++)
-			for (j = 0; j < bm->K_num_tot_assess; j++)
-				stomachs[pred][j] = 0;
+		Init2DArrayInt(stomachs, bm->K_num_tot_sp, 2, 0);
+
+		//		for (pred = 0; pred < bm->K_num_tot_assess; pred++)
+		//			for (j = 0; j < bm->K_num_tot_assess; j++)
+		//				stomachs[pred][j] = 0;
 
 		SetupAvailfood(bm, b, ofp);
 
@@ -221,10 +225,10 @@ static void SetSpeciesAvailFood(MSEBoxModel *bm, int b, int pred, int predStage)
 	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 		if (FunctGroupArray[prey].isVertebrate == FALSE && FunctGroupArray[prey].isAssessed == TRUE) {
 			if (FunctGroupArray[prey].isDetritus == TRUE) {
-				availfood[pred][predStage][prey] = biolbiom[prey][b][WC] * dietpref[pred][predStage][prey][WC];
-				availfood[pred][predStage][prey] = biolbiom[prey][b][SED] * dietpref[pred][predStage][prey][SED];
+				availfood[pred][predStage][prey][WC] = biolbiom[prey][b][WC] * dietpref[pred][predStage][prey][WC];
+				availfood[pred][predStage][prey][SED] = biolbiom[prey][b][SED] * dietpref[pred][predStage][prey][SED];
 			} else {
-				availfood[pred][predStage][prey] = biolbiom[prey][b][WC] * dietpref[pred][predStage][prey][WC];
+				availfood[pred][predStage][prey][WC] = biolbiom[prey][b][WC] * dietpref[pred][predStage][prey][WC];
 			}
 		}
 	}
@@ -277,8 +281,9 @@ void Normalise_AvailFood(MSEBoxModel *bm, FPTYPE ****availfoodArray) {
  altavailfood = probability of encountering rare prey is increased
  */
 void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp) {
-	int pred = 0, j = 0, chrt = 0, i = 0, k = 0, kk = 0, prey = 0, ix = 0, sp = 0;
-	FPTYPE sum = 0, contrib = 0, KLP_sp = 0, KUP_sp;
+	int pred = 0, j = 0, chrt = 0, prey = 0, sp = 0;
+	int predChrt;
+	FPTYPE contrib = 0, KLP_sp = 0, KUP_sp;
 	int predStage, preyStage;
 	FPTYPE **contribvert;
 	FPTYPE thisarea = bm->boxes[b].area;
@@ -288,7 +293,7 @@ void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp) {
 	Init4DArrayDouble(altavailfood, bm->K_num_tot_sp, 2, bm->K_num_tot_sp, 2, 0.0);
 
 	/* Could possibly just allocate this here instead of it being a global */
-	AllocInit2DArrayDouble(contribvert, bm->K_num_tot_sp, 2, 0.0);
+	contribvert = AllocInit2DArrayDouble(bm->K_num_tot_sp, 2, 0.0);
 
 	//
 	//	for (pred = 0; pred < bm->K_num_tot_assess; pred++)
@@ -328,7 +333,7 @@ void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp) {
 
 	/* Determine vertebrate biomass */
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
-		if(FunctGroupArray[pred].isVertebrate == TRUE){
+		if (FunctGroupArray[pred].isVertebrate == TRUE) {
 			for (chrt = 0; chrt < FunctGroupArray[pred].numCohorts; chrt++) {
 				/* Note: Working with operating model-type age classes so use agemat */
 				if (chrt < FunctGroupArray[pred].speciesParams[age_mat_id])
@@ -399,12 +404,13 @@ void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp) {
 
 						// TODO - remove this hard coding once i have tested that the new code is working ok */
 
-						if (pred == ZGguild_id || pred = CEPguild_id || pred = PWNguild_id || pred == BMSguild_id || pred == BMDguild_id || pred == BMLguild_id) {
+						if (pred == ZGguild_id || pred == CEPguild_id || pred == PWNguild_id || pred == BMSguild_id || pred == BMDguild_id || pred
+								== BMLguild_id) {
 							if (biolVERTinfo[bstruct_id][prey][chrt][b] >= FunctGroupArray[prey].processProps[0].sn
 									* FunctGroupArray[prey].speciesParams[KLP_id]) {
 								if (biolVERTinfo[bstruct_id][prey][chrt][b] <= FunctGroupArray[prey].processProps[0].sn
 										* FunctGroupArray[prey].speciesParams[KUP_id]) {
-									availfood[pred][prey] += (biolVERTinfo[bstruct_id][prey][chrt][b] + biolVERTinfo[bres_id][prey][chrt][b])
+									availfood[pred][0][prey][preyStage] += (biolVERTinfo[bstruct_id][prey][chrt][b] + biolVERTinfo[bres_id][prey][chrt][b])
 											* biolVERTinfo[bstocknums_id][j][chrt][b] * dietpref[pred][0][prey][preyStage] / (thisarea + TINY);
 								}
 							}
@@ -420,19 +426,19 @@ void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp) {
 
 							for (predChrt = 0; predChrt < FunctGroupArray[pred].numCohorts; predChrt++) {
 								/* Note: Working with operating model-type age classes so use agemat */
-								if (i < FunctGroupArray[pred].speciesParams[age_mat_id])
+								if (predChrt < FunctGroupArray[pred].speciesParams[age_mat_id])
 									predStage = 0;
 								else
 									predStage = 1;
 
-								contrib = biolVERTinfo[bstocknums_id][pred][predChrt][b] / (contribvert[pred][predstage] + TINY);
+								contrib = biolVERTinfo[bstocknums_id][pred][predChrt][b] / (contribvert[pred][predStage] + TINY);
 
 								/* Determine biomass (m-2) of available food */
 								if (biolVERTinfo[bstruct_id][prey][chrt][b] >= biolVERTinfo[bstruct_id][pred][predChrt][b] * KLP_sp) {
 									if (biolVERTinfo[bstruct_id][prey][chrt][b] <= biolVERTinfo[bstruct_id][pred][predChrt][b] * KUP_sp) {
-										availfood[pred][prey] += (biolVERTinfo[bstruct_id][pred][chrt][b] + biolVERTinfo[bres_id][prey][chrt][b])
-												* biolVERTinfo[bstocknums_id][prey][chrt][b] * dietpref[pred][predStage][prey][preyStage] * contrib / (thisarea
-												+ TINY);
+										availfood[pred][predStage][prey][preyStage] += (biolVERTinfo[bstruct_id][pred][chrt][b]
+												+ biolVERTinfo[bres_id][prey][chrt][b]) * biolVERTinfo[bstocknums_id][prey][chrt][b]
+												* dietpref[pred][predStage][prey][preyStage] * contrib / (thisarea + TINY);
 									}
 								}
 							}
@@ -672,9 +678,9 @@ void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp) {
 
 }
 /* generating a sample from a multinomial */
-void Multinomial(int n, const FPTYPE **p, int ****count, int m, int pred) {
+static void Multinomial(int n, FPTYPE **p, int **count, int m, int numStages) {
 
-	int i = 0, bin = 0;
+	int i = 0, bin = 0, j;
 	FPTYPE u = 0, lower = 0, upper = 0;
 
 	/* Generate n uniform variates in the interval [0,1] */
@@ -686,14 +692,16 @@ void Multinomial(int n, const FPTYPE **p, int ****count, int m, int pred) {
 		upper = 0.0;
 
 		for (bin = 0; bin < m; bin++) {
+			for(j = 0; j < numStages; j++){
 
-			/* Locate subinterval, of length p[bin], that contains the variate
-			 and increment the number in that bin */
-			lower = upper;
-			upper += p[bin];
-			if ((lower <= u) && (u < upper)) {
-				count[pred][bin]++;
-				break;
+				/* Locate subinterval, of length p[bin], that contains the variate
+				 and increment the number in that bin */
+				lower = upper;
+				upper += p[bin][j];
+				if ((lower <= u) && (u < upper)) {
+					count[bin][j]++;
+					break;
+				}
 			}
 		}
 	}
@@ -708,16 +716,16 @@ void Multinomial(int n, const FPTYPE **p, int ****count, int m, int pred) {
  *
  */
 static void Calculate_Location_Trophic_Levels(MSEBoxModel *bm, FPTYPE **tl, FPTYPE ****diet) {
-	int i = 0, j = 0;
+	int pred, predStage, prey, preyStage;
 	FPTYPE ans = 0;
 	FPTYPE *rhsmat;
 	FPTYPE **coefftmat;
 
 	/* Allocate and init the local arrays */
-	AllocInit1DArrayDouble(rhsmat, 2* bm->K_num_tot_sp, 0.0);
+	rhsmat = AllocInit1DArrayDouble(2 * bm->K_num_tot_sp, 0.0);
 
 	/* Really need to change this to be like the old array so we can use the solve functions without having to change them too much */
-	AllocInit2DArrayDouble(coefftmat, 2* bm->K_num_tot_sp, 2* bm->K_num_tot_sp, 0.0);
+	coefftmat = AllocInit2DArrayDouble(2 * bm->K_num_tot_sp, 2 * bm->K_num_tot_sp, 0.0);
 
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 		if (FunctGroupArray[pred].isAssessed == TRUE) {
@@ -727,15 +735,15 @@ static void Calculate_Location_Trophic_Levels(MSEBoxModel *bm, FPTYPE **tl, FPTY
 						if (FunctGroupArray[prey].isAssessed == TRUE) {
 
 							for (preyStage = 0; preyStage < K_num_invageclass; preyStage++)
-								coefftmat[(pred *2) + predStage][prey*2 + preyStage] = -diet[pred][predStage][prey][preyStage];
+								coefftmat[(pred * 2) + predStage][prey * 2 + preyStage] = -diet[pred][predStage][prey][preyStage];
 						}
 					}
-					coefftmat[(pred *2) + predStage][pred*2 + predStage] = -diet[pred][predStage][pred][predStage];
+					coefftmat[(pred * 2) + predStage][pred * 2 + predStage] = -diet[pred][predStage][pred][predStage];
 				}
 			} else {
 				/* Remember that the stage values could also be habitat SED and WC */
 				for (predStage = 0; predStage < K_num_invageclass; predStage++) {
-					coefftmat[(pred *2) + predStage][prey*2 + preyStage] = 1.0;
+					coefftmat[(pred * 2) + predStage][prey * 2 + preyStage] = 1.0;
 				}
 			}
 		}
@@ -760,12 +768,12 @@ static void Calculate_Location_Trophic_Levels(MSEBoxModel *bm, FPTYPE **tl, FPTY
 		if (FunctGroupArray[pred].isAssessed == TRUE) {
 
 			for (predStage = 0; predStage < K_num_invageclass; predStage++) {
-				tl[pred][predStage] = rhsmat[pred*2 + predStage];
+				tl[pred][predStage] = rhsmat[pred * 2 + predStage];
 			}
 		}
 	}
-//	for (i = 0; i < bm->K_num_tot_assess; i++)
-//		tl[i] = rhsmat[i];
+	//	for (i = 0; i < bm->K_num_tot_assess; i++)
+	//		tl[i] = rhsmat[i];
 
 	d_free1d(rhsmat);
 	d_free2d(coefftmat);
@@ -777,9 +785,7 @@ static void Calculate_Location_Trophic_Levels(MSEBoxModel *bm, FPTYPE **tl, FPTY
 
  Assumes coefftmat[pred][prey] and diet[pred][prey]
  */
-void CalculateTrophicLevels(MSEBoxModel *bm, FPTYPE **tl, FPTYPE ****indiet, FPTYPE ****offdiet, FPTYPE **totdiet, FILE *ofp) {
-	int i = 0, j = 0;
-	FPTYPE ans = 0;
+void CalculateTrophicLevels(MSEBoxModel *bm, FPTYPE ***tl, FPTYPE ****indiet, FPTYPE ****offdiet, FPTYPE ****totdiet, FILE *ofp) {
 
 	if (verbose)
 		fprintf(stderr, "Calculating trophic levels\n");
@@ -787,82 +793,82 @@ void CalculateTrophicLevels(MSEBoxModel *bm, FPTYPE **tl, FPTYPE ****indiet, FPT
 	/* Inshore */
 	Calculate_Location_Trophic_Levels(bm, tl[0], indiet);
 
-//	for (i = 0; i < bm->K_num_tot_assess; i++) {
-//		rhsmat[i] = 1.0;
-//		for (j = 0; j < bm->K_num_tot_assess; j++)
-//			coefftmat[i][j] = 0.0;
-//	}
-//	for (i = 0; i < bm->K_num_live; i++) {
-//		for (j = 0; j < bm->K_num_tot_assess; j++)
-//			coefftmat[i][j] = -indiet[i][j];
-//		coefftmat[i][i] = 1.0 - indiet[i][i];
-//	}
-//
-//	for (i = bm->K_num_live; i < bm->K_num_tot_assess; i++) {
-//		for (j = 0; j < bm->K_num_tot_assess; j++)
-//			coefftmat[i][j] = 0.0;
-//		coefftmat[i][i] = 1.0;
-//	}
-//
-//	Ludecomp(coefftmat, bm->K_num_tot_assess, permpivot, &ans);
-//	Lubacksub(coefftmat, bm->K_num_tot_assess, permpivot, rhsmat);
-//
-//	for (i = 0; i < bm->K_num_tot_assess; i++)
-//		tl[0][i] = rhsmat[i];
+	//	for (i = 0; i < bm->K_num_tot_assess; i++) {
+	//		rhsmat[i] = 1.0;
+	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+	//			coefftmat[i][j] = 0.0;
+	//	}
+	//	for (i = 0; i < bm->K_num_live; i++) {
+	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+	//			coefftmat[i][j] = -indiet[i][j];
+	//		coefftmat[i][i] = 1.0 - indiet[i][i];
+	//	}
+	//
+	//	for (i = bm->K_num_live; i < bm->K_num_tot_assess; i++) {
+	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+	//			coefftmat[i][j] = 0.0;
+	//		coefftmat[i][i] = 1.0;
+	//	}
+	//
+	//	Ludecomp(coefftmat, bm->K_num_tot_assess, permpivot, &ans);
+	//	Lubacksub(coefftmat, bm->K_num_tot_assess, permpivot, rhsmat);
+	//
+	//	for (i = 0; i < bm->K_num_tot_assess; i++)
+	//		tl[0][i] = rhsmat[i];
 
 	/* Offshore */
 	Calculate_Location_Trophic_Levels(bm, tl[1], offdiet);
 
-//	for (i = 0; i < bm->K_num_tot_assess; i++) {
-//		rhsmat[i] = 1.0;
-//		for (j = 0; j < bm->K_num_tot_assess; j++)
-//			coefftmat[i][j] = 0.0;
-//	}
-//	for (i = 0; i < bm->K_num_live; i++) {
-//		for (j = 0; j < bm->K_num_tot_assess; j++)
-//			coefftmat[i][j] = -offdiet[i][j];
-//		coefftmat[i][i] = 1.0 - offdiet[i][i];
-//	}
-//
-//	for (i = bm->K_num_live; i < bm->K_num_tot_assess; i++) {
-//		for (j = 0; j < bm->K_num_tot_assess; j++)
-//			coefftmat[i][j] = 0.0;
-//		coefftmat[i][i] = 1.0;
-//	}
-//
-//	Ludecomp(coefftmat, bm->K_num_tot_assess, permpivot, &ans);
-//	Lubacksub(coefftmat, bm->K_num_tot_assess, permpivot, rhsmat);
-//
-//	for (i = 0; i < bm->K_num_tot_assess; i++)
-//		tl[1][i] = rhsmat[i];
+	//	for (i = 0; i < bm->K_num_tot_assess; i++) {
+	//		rhsmat[i] = 1.0;
+	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+	//			coefftmat[i][j] = 0.0;
+	//	}
+	//	for (i = 0; i < bm->K_num_live; i++) {
+	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+	//			coefftmat[i][j] = -offdiet[i][j];
+	//		coefftmat[i][i] = 1.0 - offdiet[i][i];
+	//	}
+	//
+	//	for (i = bm->K_num_live; i < bm->K_num_tot_assess; i++) {
+	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+	//			coefftmat[i][j] = 0.0;
+	//		coefftmat[i][i] = 1.0;
+	//	}
+	//
+	//	Ludecomp(coefftmat, bm->K_num_tot_assess, permpivot, &ans);
+	//	Lubacksub(coefftmat, bm->K_num_tot_assess, permpivot, rhsmat);
+	//
+	//	for (i = 0; i < bm->K_num_tot_assess; i++)
+	//		tl[1][i] = rhsmat[i];
 
 	/* Total area */
 	Calculate_Location_Trophic_Levels(bm, tl[2], totdiet);
 
-//	for (i = 0; i < bm->K_num_tot_assess; i++) {
-//		rhsmat[i] = 1.0;
-//		for (j = 0; j < bm->K_num_tot_assess; j++)
-//			coefftmat[i][j] = 0.0;
-//	}
-//	for (i = 0; i < bm->K_num_live; i++) {
-//		for (j = 0; j < bm->K_num_tot_assess; j++) {
-//			coefftmat[i][j] = -totdiet[i][j];
-//		}
-//		coefftmat[i][i] = 1.0 - totdiet[i][i];
-//	}
-//
-//	for (i = bm->K_num_live; i < bm->K_num_tot_assess; i++) {
-//		for (j = 0; j < bm->K_num_tot_assess; j++)
-//			coefftmat[i][j] = 0.0;
-//		coefftmat[i][i] = 1.0;
-//	}
-//
-//	Ludecomp(coefftmat, bm->K_num_tot_assess, permpivot, &ans);
-//	Lubacksub(coefftmat, bm->K_num_tot_assess, permpivot, rhsmat);
-//
-//	for (i = 0; i < bm->K_num_tot_assess; i++) {
-//		tl[2][i] = rhsmat[i];
-//	}
+	//	for (i = 0; i < bm->K_num_tot_assess; i++) {
+	//		rhsmat[i] = 1.0;
+	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+	//			coefftmat[i][j] = 0.0;
+	//	}
+	//	for (i = 0; i < bm->K_num_live; i++) {
+	//		for (j = 0; j < bm->K_num_tot_assess; j++) {
+	//			coefftmat[i][j] = -totdiet[i][j];
+	//		}
+	//		coefftmat[i][i] = 1.0 - totdiet[i][i];
+	//	}
+	//
+	//	for (i = bm->K_num_live; i < bm->K_num_tot_assess; i++) {
+	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+	//			coefftmat[i][j] = 0.0;
+	//		coefftmat[i][i] = 1.0;
+	//	}
+	//
+	//	Ludecomp(coefftmat, bm->K_num_tot_assess, permpivot, &ans);
+	//	Lubacksub(coefftmat, bm->K_num_tot_assess, permpivot, rhsmat);
+	//
+	//	for (i = 0; i < bm->K_num_tot_assess; i++) {
+	//		tl[2][i] = rhsmat[i];
+	//	}
 
 	return;
 }
@@ -876,7 +882,7 @@ void CalculateTrophicLevels(MSEBoxModel *bm, FPTYPE **tl, FPTYPE ****indiet, FPT
 void setPreferenceMatrix(MSEBoxModel *bm, FILE *ofp) {
 	double sum;
 	int pred, predStage, prey, preyStage;
-	int maxHabitat, habitat;
+	int habitat;
 
 	/* Initialise */
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
@@ -1103,6 +1109,6 @@ void setPreferenceMatrix(MSEBoxModel *bm, FILE *ofp) {
 	//		}
 	//	}
 
-	free1d(CONii);
+	//	free1d(CONii);
 	return;
 }

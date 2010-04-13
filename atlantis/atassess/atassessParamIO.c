@@ -36,7 +36,7 @@ void readFishedGroupFisheryParamXML(MSEBoxModel *bm, xmlNodePtr parent, int para
 void readVertebrateGroupFisheryParamXML(MSEBoxModel *bm, xmlNodePtr parent, int paramID);
 
 /**
- * will only read in values for the impacted and age structured groups.
+ * Read in the input detritus values.
  *
  *
  */
@@ -391,7 +391,7 @@ void readDetritusXML(MSEBoxModel *bm,  xmlNodePtr rootnode) {
 	readZoneXML(bm, groupingNode, "input_DLsed", 2);
 	readZoneXML(bm, groupingNode, "input_DRsed", 3);
 
-	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, groupingNode, no_checking, "Discard_Fate", (FPTYPE **) &DiscardFate, bm->K_num_detritus);
+	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, groupingNode, no_checking, "Discard_Fate", (FPTYPE **) &DiscardFate, bm->K_num_detritus * 2);
 
 	readSpeciesParamValues(bm, groupingNode, r_max_id);
 	readSpeciesParamValues(bm, groupingNode, avg_inv_size_id);
@@ -502,7 +502,7 @@ int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
 
 	/* PBR parameters */
 	printf("Create assessment PBR parameter vector\n");
-	Rmax = (FPTYPE *) alloc1d(bm->K_num_vert_sp + 1);
+	Rmax = (FPTYPE *) alloc1d(bm->K_num_tot_sp);
 
 	/* Create vector of average invertebrate sizes */
 	printf("Create assessment average invertebrate size parameter vector\n");
