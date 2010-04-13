@@ -258,5 +258,6 @@ typedef struct
 } biolInfoStruct;
 
 biolInfoStruct ***bioInfoArray ; // size is [species][cohort][box]
+ErrorStructure *spErrorStructure;
 
 int readModelAssessmentParameters(MSEBoxModel *bm, char *filename);

@@ -280,7 +280,7 @@ int    firstdata, numsteps, datain, nextij, nexteatij;
 
 FPTYPE **spKAvg;
 FPTYPE **spKVar;
-int *spErrorStructureFlag;
+//int *spErrorStructureFlag;
 
 typedef struct {
 	FPTYPE k_avg_Biomass[2];

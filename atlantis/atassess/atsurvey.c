@@ -195,7 +195,7 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 						sampledetbiom[detIndex][z][WC][sample_id] += sample * samplearea[bb];
 
 						raw = biolbiom[sp][b][SED];
-						sample = Add_Error(spErrorStructureFlag[FunctGroupArray[sp].invert_type], raw,
+						sample = Add_Error(spErrorStructure[FunctGroupArray[sp].invert_type].spErrorStructureFlag, raw,
 								spErrorStructure[FunctGroupArray[sp].invert_type].k_avg_Biomass[SED],
 								spErrorStructure[FunctGroupArray[sp].invert_type].k_var_Biomass[SED]);
 						sampledetbiom[detIndex][z][SED][sample_id] += sample * samplearea[bb];
@@ -1021,8 +1021,8 @@ void FisheriesRecords(MSEBoxModel *bm, FILE *ofp)
 				}
 
 				for (k = 0; k < bm->K_num_tot_sp; k++) {
-								if (FunctGroupArray[k].isImpacted == TRUE) {
-								}
+					if (FunctGroupArray[k].isImpacted == TRUE) {
+					}
 				}
 
 				for (k = 0; k < bm->K_num_impacted_sp; k++) {
@@ -1146,14 +1146,16 @@ void FisheriesRecords(MSEBoxModel *bm, FILE *ofp)
 					}
 				}
 				/* Vertebrates */
-				for (k = 0; k < bm->K_num_vert_sp; k++) {
-					for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-						stockinfo[stotcatch_id][k][z][sample_id] += fishery[fcatch_id][nf][k][b][sample_id];
-						stockinfo[stoteffort_id][k][z][sample_id] += fishery[feffort_id][nf][k][b][sample_id];
-						stockinfo[sdiscards_id][k][z][sample_id] += fishery[fdiscards_id][nf][k][b][sample_id];
+				for (k = 0; k < bm->K_num_tot_sp; k++) {
+					if (FunctGroupArray[k].isVertebrate == TRUE) {
+						for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+							stockinfo[stotcatch_id][k][z][sample_id] += fishery[fcatch_id][nf][k][b][sample_id];
+							stockinfo[stoteffort_id][k][z][sample_id] += fishery[feffort_id][nf][k][b][sample_id];
+							stockinfo[sdiscards_id][k][z][sample_id] += fishery[fdiscards_id][nf][k][b][sample_id];
 
-						/* Collect assessment data */
-						bm->EffortRecord[Yr][k][commerical_id] += fishery[feffort_id][nf][k][b][sample_id];
+							/* Collect assessment data */
+							bm->EffortRecord[Yr][k][commerical_id] += fishery[feffort_id][nf][k][b][sample_id];
+						}
 					}
 				}
 			}
@@ -1168,9 +1170,11 @@ void FisheriesRecords(MSEBoxModel *bm, FILE *ofp)
 	if (!bm->annual_sample) {
 		for (i = 0; i < bm->K_num_size; i++) {
 			for (b = 0; b < bm->nfzones; b++) {
-				for (k = 0; k < bm->K_num_vert_sp; k++) {
-					for (j = 0; j < 5; j++) {
-						sizebins[j][k][b][i][1][sample_id] = 0.0;
+				for (k = 0; k < bm->K_num_tot_sp; k++) {
+					if (FunctGroupArray[k].isVertebrate == TRUE) {
+						for (j = 0; j < 5; j++) {
+							sizebins[j][k][b][i][1][sample_id] = 0.0;
+						}
 					}
 				}
 			}

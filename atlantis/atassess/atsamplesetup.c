@@ -1144,7 +1144,7 @@ static void Setup_Biased_Sample_Values(MSEBoxModel *bm, FILE *llogfp) {
 
 	spKAvg = AllocInit2DArrayDouble(2, NUM_INVERT_TYPES, 0.0);
 	spKVar = AllocInit2DArrayDouble(2, NUM_INVERT_TYPES, 0.0);
-	spErrorStructureFlag = AllocInit1DArrayInt(NUM_INVERT_TYPES, 0.0);
+	//spErrorStructureFlag = AllocInit1DArrayInt(NUM_INVERT_TYPES, 0.0);
 
 	spErrorStructure = (ErrorStructure *) malloc(sizeof(ErrorStructure) * NUM_INVERT_TYPES);
 
