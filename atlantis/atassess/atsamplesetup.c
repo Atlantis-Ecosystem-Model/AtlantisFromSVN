@@ -88,7 +88,6 @@
 #include "atsamplesetup.h"
 #include <convertXML.h>
 
-
 static void Setup_Biased_Sample_Values(MSEBoxModel *bm, FILE *llogfp);
 
 /******************** Assessment models main call routined ***************************/
@@ -117,6 +116,9 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	convertAssessToXML(bm, bm->assessprmIfname, convertedXMLFileName);
 
 	readModelAssessmentParameters(bm, convertedXMLFileName);
+
+	Open_Attribute_Files(bm);
+	Open_Index_Files(bm);
 
 	Setup_Biased_Sample_Values(bm, llogfp);
 
@@ -338,11 +340,11 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	/* Network calculation arrays */
 	biomnetwk = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp + 1);
 	eatnetwk = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp + 1);
-	exportnetwk =  (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp + 1);
+	exportnetwk = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp + 1);
 	importnetwk = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp + 1);
-	mortnetwk =  (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp + 1);
+	mortnetwk = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp + 1);
 	prodnetwk = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp + 1);
-	respnetwk =  (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp + 1);
+	respnetwk = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp + 1);
 
 	/* Network indice calculation arrays */
 	//coefftmat = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
@@ -439,10 +441,12 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Determine maximum vertebrate ageclass size */
 	maxspage = 0;
-	for (i = 0; i < bm->K_num_vert_sp; i++) {
-		spage = (int) (FunctGroupArray[i].speciesParams[AgeClassSize_id]);
-		if (spage > maxspage)
-			maxspage = spage;
+	for (i = 0; i < bm->K_num_tot_sp; i++) {
+		if (FunctGroupArray[i].isVertebrate == TRUE) {
+			spage = (int) (FunctGroupArray[i].speciesParams[AgeClassSize_id]);
+			if (spage > maxspage)
+				maxspage = spage;
+		}
 	}
 	zoneVERTpopratio = (FPTYPE ****) alloc4d(bm->nfzones, maxspage, bm->K_num_cohorts, bm->K_num_fished_sp);
 
@@ -1120,6 +1124,10 @@ void freeAssess(MSEBoxModel *bm) {
 		free(bioInfoArray[i]);
 	}
 	free(bioInfoArray);
+
+	/* Close the output files */
+	Close_Attribute_Files(bm);
+	Close_Index_Files(bm);
 
 	freeAssessStruct(bm);
 

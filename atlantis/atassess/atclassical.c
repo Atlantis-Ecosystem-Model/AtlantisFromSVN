@@ -1068,14 +1068,16 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 				step1 = (mL + mQ * calcB) * calcB;
 				step2 = calcB * calcB / (step1 + small_num);
 				calcE += (mL + mQ * step2) * step2;	/* Other mortality */
-				for(pred=0; pred<bm->K_num_vert_sp; pred++){
-					/* Predation mortality */
-					E1_sp = FunctGroupArray[pred].speciesParams[E1_id];
-					step1 = bm->pSPVERTeat[pred][sp][adult_id][adult_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
-				//	clear = bm->C_spVERT[sp][nagemat] / (1.0 + step1 * E1_sp * bm->C_spVERT[sp][nagemat] / bm->mum_spVERT[sp][nagemat]);
-					/* Don't worry about the numsec in the later part of the equation as they will cancel out */
-					clear = FunctGroupArray[sp].processProps[nagemat].SP_C * numsec / (1.0 + step1 * E1_sp * FunctGroupArray[sp].processProps[nagemat].SP_C / FunctGroupArray[sp].processProps[nagemat].mum);
-					calcE += clear * step1;
+				for(pred=0; pred<bm->K_num_tot_sp; pred++){
+					if(FunctGroupArray[pred].isVertebrate == TRUE){
+						/* Predation mortality */
+						E1_sp = FunctGroupArray[pred].speciesParams[E1_id];
+						step1 = bm->pSPVERTeat[pred][sp][adult_id][adult_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
+					//	clear = bm->C_spVERT[sp][nagemat] / (1.0 + step1 * E1_sp * bm->C_spVERT[sp][nagemat] / bm->mum_spVERT[sp][nagemat]);
+						/* Don't worry about the numsec in the later part of the equation as they will cancel out */
+						clear = FunctGroupArray[sp].processProps[nagemat].SP_C * numsec / (1.0 + step1 * E1_sp * FunctGroupArray[sp].processProps[nagemat].SP_C / FunctGroupArray[sp].processProps[nagemat].mum);
+						calcE += clear * step1;
+					}
 				}
 			}
 			start_N = calcC + calcB + calcE;
