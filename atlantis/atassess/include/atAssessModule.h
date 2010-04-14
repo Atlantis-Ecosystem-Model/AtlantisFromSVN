@@ -37,48 +37,48 @@ typedef struct {
 	 * @name The diet out files
 	 */
 	//@{
-
-	FILE *indfp;
-	FILE *offdfp;
-	FILE *oofp;
-
-	FILE *indietfp;
-	FILE *offdietfp;
-	FILE *oifp;
-
-
-	FILE *stocknumfp;
-	FILE *stockepfp;
-	FILE *stockszfp;
-	FILE *stockffp;
-	FILE *individfp;
-	FILE *agefp;
-	FILE *physfp;
-	FILE *biomfp;
-	FILE *catchfp;
-	FILE *prodfp;
-	FILE *eatfp;
-	FILE *discardfp;
-	FILE *pbrfp;
-	FILE *binbiomfp;
-	FILE *binabundfp;
-	FILE *abcfp;
-	FILE *cvtfp;
-	FILE *divfp;
-	FILE *habfp;
-	FILE *fledgefp;
-	FILE *monbetfp;
-	FILE *pdfp;
-	FILE *nppbfp;
-	FILE *avgtlfp;
-	FILE *trophspectfp;
-	FILE *popfractfp;
-	FILE *nifp;
-	FILE *TLfp;
-	FILE *soifp;
-	FILE *mortfp;
-	FILE *totbiomfp;
-	FILE *maxlfp;
+//
+//	FILE *indfp;
+//	FILE *offdfp;
+//	FILE *oofp;
+//
+//	FILE *indietfp;
+//	FILE *offdietfp;
+//	FILE *oifp;
+//
+//
+//	FILE *stocknumfp;
+//	FILE *stockepfp;
+//	FILE *stockszfp;
+//	FILE *stockffp;
+//	FILE *individfp;
+//	FILE *agefp;
+//	FILE *physfp;
+//	FILE *biomfp;
+//	FILE *catchfp;
+//	FILE *prodfp;
+//	FILE *eatfp;
+//	FILE *discardfp;
+//	FILE *pbrfp;
+//	FILE *binbiomfp;
+//	FILE *binabundfp;
+//	FILE *abcfp;
+//	FILE *cvtfp;
+//	FILE *divfp;
+//	FILE *habfp;
+//	FILE *fledgefp;
+//	FILE *monbetfp;
+//	FILE *pdfp;
+//	FILE *nppbfp;
+//	FILE *avgtlfp;
+//	FILE *trophspectfp;
+//	FILE *popfractfp;
+//	FILE *nifp;
+//	FILE *TLfp;
+//	FILE *soifp;
+//	FILE *mortfp;
+//	FILE *totbiomfp;
+//	FILE *maxlfp;
 
 	/* The random number output file */
 	FILE *randoutfp;
