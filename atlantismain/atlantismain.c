@@ -289,6 +289,7 @@ int main(int argc, char *argv[]) {
 			printf("Call doing assessment \n");
 
 		/* Do assessments if required */
+		fprintf(logfp, "TofY: %d flagday: %d, do_assess: %d\n", bm.TofY, bm.flagday, do_assess);
 		if( do_assess ){
 			if( (bm.TofY == 0) && bm.flagday)
 				Annual_Assess_Schedule(&bm, logfp);
@@ -414,6 +415,7 @@ int main(int argc, char *argv[]) {
 		//    CLAM_Check_Indicators(&bm);
 		//}
 #endif
+
 		/*
 		check_vals(&bm,newwctr,bm.wcnz,"water, after physics\n");
 		check_vals(&bm,newsedtr,bm.sednz,"sediment, after physics\n");
