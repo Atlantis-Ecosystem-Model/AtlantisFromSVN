@@ -356,7 +356,8 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 	} else
 		do_debug_econ_orig = 0;
 
-	//fprintf(llogfp,"Time: %e, %s, do_debug_econ_orig: %d\n", bm->dayt, bm->spNAME[guildcase], do_debug_econ_orig);
+	//fprintf(llogfp,"Time: %e, %s, do_debug_econ_orig: %d (debug: %d which_check: %s, checkbox: %d, checkstart: %e, checkstop: %e\n", 
+	//	bm->dayt, bm->spNAME[guildcase], do_debug_econ_orig, bm->debug, bm->spNAME[bm->which_check], bm->checkbox, bm->checkstart, bm->checkstop);
 
 
 	if(verbose > 1){
@@ -1216,7 +1217,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 
 				if(do_debug){
 					fprintf(llogfp,"Time: %e, %d-%d %s-%d %s SPtoFC orig: %e (with mFC: %e and Biom: %e)\n",
-						bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], SPtoFC, Biom);
+						bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], SPtoFC, mFC, Biom);
 				}
 
 			}
@@ -1804,8 +1805,8 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			//if((bm->newmonth) && (bm->which_check == guildcase)){
 				fprintf(llogfp,"time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, Catchsum: %e (vs quota: %e), DiscardSum: %e\n",
 					bm->dayt, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], bm->current_box, bm->current_layer, CatchSum[spcat][tscocatch_id], bm->TACamt[spcat][nf][now_id] * kg_2_mg / bm->X_CN, CatchSum[spcat][tscodiscard_id]);
-				fprintf(llogfp,"fishres: %e, SPtoFC: %e, Wgt: %e, bm->cell_vol: %e, fishing: %e, discards: %e, loadDetFC: %e prop_dis_dead: %e, survivors: %e, FCtoDR: %e\n",
-					FishingRes[nf][Catch_result_id], SPtoFC, Wgt, bm->cell_vol, fishing, discards, loadDetFC, prop_dis_dead, survivors, FCtoDR);
+				fprintf(llogfp,"time: %e, fishres: %e, totbiom: %e, SPtoFC: %e, Wgt: %e, bm->cell_vol: %e, fishing: %e, discards: %e, loadDetFC: %e prop_dis_dead: %e, survivors: %e, FCtoDR: %e\n",
+					bm->dayt, FishingRes[nf][Catch_result_id], Biom * bm->cell_vol, SPtoFC, Wgt, bm->cell_vol, fishing, discards, loadDetFC, prop_dis_dead, survivors, FCtoDR);
 //				fprintf(llogfp,"Effort[%d][%d]: %e, sel: %e, p_fished: %e, q: %e, FCvol: %e, FCescape: %e\n",
 //					 bm->current_box, nf, bm->Effort[bm->current_box][nf], sel, p_fished, q, FCvol, FCescape);
 				fprintf(llogfp,"(quota: %e, TripCatch: %e, catch_allowed: %e, TotCumCatch: %e, prop_within: %e)\n",

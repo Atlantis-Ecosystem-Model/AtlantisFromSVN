@@ -242,6 +242,12 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
+	for(i=0; i<bm->K_num_fisheries; i++){
+		for(sp=0; sp<bm->K_num_fished_sp; sp++){
+			bm->SP_FISHERYprms[sp][i][FixedMinTax_id] = FixedMinTaxi[sp];
+		}
+	}
+
 	for(i=0; i<bm->K_num_fisheries; i++)
 	{
 

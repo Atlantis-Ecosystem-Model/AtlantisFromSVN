@@ -876,7 +876,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp)
 		/* Check to see that want to use a harvest control rule */
 		tier = (int)(bm->SP_prms[nid][tier_id]);
 
-		if(tier != tier1){
+		if(tier != tier_orig){
 			/* Not using a rule so skip ahead */
 			continue;
 		} else {
