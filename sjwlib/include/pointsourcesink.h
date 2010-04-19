@@ -53,7 +53,7 @@ typedef struct
 
 /* Prototypes */
 void    readPointSourceSink(char *name, char *t_units, PointSourceSink **pss,
-	 int *np,  void *data,
+	 int *np,  int *maxVariables, void *data,
 	 int (*xyzijk)(void *,double, double, double, int *, int *, int*),
 	 int (*trI)(void *, char *));
 
