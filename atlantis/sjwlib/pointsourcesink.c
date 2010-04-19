@@ -19,6 +19,10 @@
 		    a location which varies in time, and which can be
 		    distributed vertically.
 
+		    19-04-2010 Bec Gorton
+		    Added an additional variable to the readPointSourceSink function to return the
+		    maximum number of variables in the point source files read in.
+
     $Id$
 
 */
@@ -77,6 +81,7 @@ char *name,		/* File name */
 char *t_units,
 PointSourceSink **pss,
 int *np,
+int *maxVariables,
 void *model_data,		/* Data for xyzijk and trI */
 int (*xyzijk) (void *, double, double, double, int *, int *, int *),
 int (*trI) (void *, char *)
@@ -87,6 +92,7 @@ int (*trI) (void *, char *)
     PointSourceSink *p = NULL;
     int i;
     int n;
+    int maxv = -1;
 
     /* Open the file */
     if( (fp=fopen(name,"r")) == NULL )
@@ -159,6 +165,10 @@ int (*trI) (void *, char *)
 			if( p[i].vid[n] < 0 && n != p[i].ts.ti && n != p[i].watertsid )
 				warn("readPointSourceSink: %s in %s isn't a model tracer!\n",p[i].ts.varname[n],p[i].name);
 		}
+
+		/* See if this point source has the max number of variables */
+		maxv = max(maxv, p[i].ts.nv);
+
     }
 
     /* Close the file */
@@ -167,6 +177,7 @@ int (*trI) (void *, char *)
     /* Store pointer to list of point source/sinks */
     *pss = p;
     *np = npss;
+    *maxVariables = maxv;
 }
 
 void
