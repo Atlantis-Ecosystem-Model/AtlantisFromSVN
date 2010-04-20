@@ -402,7 +402,7 @@ FILE * Init_EP_File(MSEBoxModel *bm, char *fname) {
  *
  */
 void Write_StockEP(FILE *fid, MSEBoxModel *bm, int ij, int id) {
-	int z, sp;
+	int z;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write stock production\n");
@@ -455,7 +455,7 @@ FILE *Init_StockSize_File(MSEBoxModel *bm, char *fname) {
  *
  */
 void writeStockSize(FILE *fid, MSEBoxModel *bm, int ij, int id) {
-	int z = 0, k = 0;
+	int z = 0;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write stock condition info\n");

@@ -326,6 +326,12 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 
 			}
 
+			/* Is predator */
+			varStr = strtok(NULL, seps);
+			FunctGroupArray[i].isPredator = atoi(varStr);
+			if (debug)
+				fprintf(llogfp, "FunctGroupArray[%d].isPredator = %d\n\n", i, FunctGroupArray[i].isPredator);
+
 			/* Is Prey */
 			varStr = strtok(NULL, seps);
 			FunctGroupArray[i].isPrey = atoi(varStr);
@@ -357,12 +363,6 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 				fprintf(llogfp, "FunctGroupArray[%d].isSiliconDependant = %d\n\n", i, FunctGroupArray[i].isSiliconDependant);
 
 			FunctGroupArray[i].secondNutrientTracerIndex = -1;
-
-			/* Is predator */
-			varStr = strtok(NULL, seps);
-			FunctGroupArray[i].isPredator = atoi(varStr);
-			if (debug)
-				fprintf(llogfp, "FunctGroupArray[%d].isPredator = %d\n\n", i, FunctGroupArray[i].isPredator);
 
 			/* Is assessed */
 			varStr = strtok(NULL, seps);
