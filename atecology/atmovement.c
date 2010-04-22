@@ -1134,6 +1134,13 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								if(bm->flagtempdepend){
 									current_enviro = bm->boxes[ij].tr[k][Temp_i];
 									if((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp)){
+
+										/*
+										if(tempdistrib[k][adult_id] > 0.0)
+											fprintf(llogfp,"Time: %e, box-%d-%d %s must leave (min: %e, max: %e, temp: %e\n",
+												bm->dayt, ij, k, bm->spNAME[sp], min_temp_sp, max_temp_sp, current_enviro);
+										*/
+
 										tempdistrib[k][juv_id] = 0.0;
 										tempdistrib[k][adult_id] = 0.0;
 									}
@@ -1341,6 +1348,13 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									 */
 									current_enviro = bm->boxes[ij].tr[k][Temp_i];
 									if(bm->flagtempdepend && ((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp))){
+
+										/*
+										if(newden[sp][n][k][ij] > 0.0){
+											fprintf(llogfp,"Time: %e, box-%d-%d %s-%d must leave (min: %e, max: %e, temp: %e\n",
+												bm->dayt, ij, k, bm->spNAME[sp], n, min_temp_sp, max_temp_sp, current_enviro);
+										*/
+
 										newden[sp][n][k][ij] = 0.0;
 									}
 									current_enviro = bm->boxes[ij].tr[k][Salinity_i];
@@ -1512,6 +1526,9 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							if(bm->boxes[ij].type != BOUNDARY){
 								for(k=0; k<bm->boxes[ij].nz; k++){
 									newden[sp][n][k][ij] /= totboxden[n];
+
+									//fprintf(llogfp,"Time: %e %d-%d %s-%d newden: %e, totden: %e\n",
+									//	bm->dayt, ij, k, bm->spNAME[sp], n, newden[sp][n][k][ij], totboxden[n]);
 								}
 							}
 						}
@@ -1960,8 +1977,10 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	else
 		do_debug = 0;
 
+	/* FIX - This code probably doesn't work for mobile inverts yet 
 	if( bm->flagtempdepend || bm->flagsaltdepend || bm->flagO2depend )
 		enviro_depend = 1;
+	*/
 
 	if(verbose)
 		printf("Dealing with invertebrate movement\n");
