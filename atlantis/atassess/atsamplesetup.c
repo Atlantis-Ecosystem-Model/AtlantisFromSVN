@@ -42,6 +42,8 @@
 				03-01-2009 Beth Fulton
 				Changed first tassess data to tassesststart+tassessinc (so don't get 3 samples in the first year instead of two)
 
+				26-04-2010 Bec Gorton
+				Changed the lhsmat, sumDiet and rhsmat arrays to be of size K_num_tot_assess instead of K_num_tot_assess+1.
 *************************************************************************/
 
 
@@ -276,8 +278,8 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     respnetwk = (double **)d_alloc2d(bm->nfzones+1,bm->K_num_tot_assess+1);
 
     /* Network indice calculation arrays */
-    lhsmat = (double **)d_alloc2d(bm->K_num_tot_assess+1,bm->K_num_tot_assess+1);
-    sumDiet = (double *)d_alloc1d(bm->K_num_tot_assess+1);
+    lhsmat = (double **)d_alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
+    sumDiet = (double *)d_alloc1d(bm->K_num_tot_assess);
 	contribvert = (double *)d_alloc1d(bm->K_num_vert_sp*2);
     cvsample = (double ***)d_alloc3d(bm->nfzones,bm->K_num_tot_assess+1,3);
     divfn = (int **)i_alloc2d(bm->nfzones,bm->K_num_vert_sp);
@@ -292,7 +294,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     oi = (double **)d_alloc2d(bm->K_num_tot_assess,3);
     PBRglobal = (double **)d_alloc2d(2,bm->K_num_vert_sp);
     permpivot = (int *)i_alloc1d(bm->K_num_tot_assess+1);
-    rhsmat = (double *)d_alloc1d(bm->K_num_tot_assess+1);
+    rhsmat = (double *)d_alloc1d(bm->K_num_tot_assess);
     stomachs = (int **)i_alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
     zasum = (double *)d_alloc1d(bm->nfzones+1);
 
@@ -413,6 +415,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     datain = 0;
     firstdata = 1;
 
+
     numsteps = (int)(floor(364.0/bm->tassessinc + 0.5));
 	numsteps_orig = numsteps;
 
@@ -444,6 +447,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Numsamples +1 for time 0 and extra +1 for time after tstop (never executed but so don't trip nextij++) */
     bm->tassPatchy = (double **)d_alloc2d(2, numsamples + 2);
+
 
     if (bm->flagrandom == 1) {
         if (bm->flaggen == 1) {

@@ -45,6 +45,10 @@
                     Moved the species eat array data SPeat into the functional group array for
                     each group.
 
+					26-04-2010 Bec Gorton
+					Change the CalculateTrophicLevels code to only calculate values
+					from 0 - K_num_tot_assess not 0 - K_num_tot_assess + 1.
+					This was  bug - no values for FPL were being calculated.
 *********************************************************************/
 
 #include <stdio.h>
@@ -232,6 +236,7 @@ altavailfood = probability of encountering rare prey is increased
 			else
 				k = 1;
 
+			/* get the index in the K_num_tot_assess space */
 			prey = j * 2 + k + bm->K_num_eweinvert;
 
 			/* Gelatinous zooplankton (biomass m-2) */
@@ -409,68 +414,55 @@ Assumes lhsmat[pred][prey] and diet[pred][prey]
 
 	/** Set up matrices **/
 	/* Initialise matrices */
-	for(i=1; i<=bm->K_num_tot_assess; i++){
-		fgIndex = SPmappreyid[i-1]; // Get the guild.
+	for(i=0; i<bm->K_num_tot_assess; i++){
+		fgIndex = SPmappreyid[i]; // Get the guild.
 
 		/* Initialise everything */
-		tl[tlzone][i-1] = 1.0;
-		
-		/* Start the LU decomposition by setting up Ax = b */							
+		tl[tlzone][i] = 1.0;
+
+		/* Start the LU decomposition by setting up Ax = b */
 		rhsmat[i] = 1.0;
-		for(j=1; j<=bm->K_num_tot_assess; j++)
+		for(j=0; j<bm->K_num_tot_assess; j++)
 			lhsmat[i][j] = 0.0;
 		sumDiet[i] = 0.0;
-		for(j=1; j<=bm->K_num_tot_assess; j++)
+		for(j=0; j<bm->K_num_tot_assess; j++)
 			sumDiet[i] += calcdiet[i][j];
 
-		if( sumDiet[i] != 1.0 )
-			fprintf(llogfp,"Warning: diet for %s doesn't add to 1.0\n", bm->spNAME[fgIndex]);
+		if( fabs(sumDiet[i] - 1.0) > TINY )
+			fprintf(llogfp,"Warning: sumdiet (%e) for %s doesn't add to 1.0\n", sumDiet[i], bm->spNAME[fgIndex]);
 
 	}
 
-	/* Set up the matrix */
-	for(i=1; i<=bm->K_num_tot_assess; i++){
-		for(j=1; j<=bm->K_num_tot_assess; j++){
-			fgIndex = SPmappreyid[i-1]; // Get the guild.
-			if(FunctGroupArray[fgIndex].invert_type == PHYTOBEN ||
-				FunctGroupArray[fgIndex].invert_type == LG_PHY ||
-				FunctGroupArray[fgIndex].invert_type == SM_PHY
-				){
-				/* For primary producers */
-				lhsmat[i][j] = 0.0;
-			} else {
-				/* For living groups */
-				lhsmat[i][j] = -calcdiet[i][j];
-			}
-		}
+	/* Offshore */
+	for(i=0; i<bm->K_num_tot_assess; i++){
+		rhsmat[i] = 1.0;
+		for(j=0; j<bm->K_num_tot_assess; j++)
+			lhsmat[i][j] = 0.0;
+	}
+	for(i=0; i<bm->K_num_live; i++){
+		for(j=0; j<bm->K_num_tot_assess; j++)
+			lhsmat[i][j] = -calcdiet[i][j];
 		lhsmat[i][i] = 1.0 - calcdiet[i][i];
 	}
 
-	for(i=1; i<=bm->K_num_tot_assess; i++){
-		for(j=1; j<=bm->K_num_tot_assess; j++){
-			fgIndex = SPmappreyid[i-1]; // Get the guild. 
-			if(FunctGroupArray[fgIndex].invert_type == LAB_DET ||
-				FunctGroupArray[fgIndex].invert_type == REF_DET 
-				){
-				/* For detritus */
-				lhsmat[i][j] = 0.0;
-			}
-		}
+	for(i=bm->K_num_live; i<bm->K_num_tot_assess; i++){
+		for(j=0; j<bm->K_num_tot_assess; j++)
+			lhsmat[i][j] = 0.0;
 		lhsmat[i][i] = 1.0;
 	}
-
 	/* Find the solution */
 	num_to_check = bm->K_num_tot_assess;
 	Ludecomp(lhsmat,num_to_check,permpivot,&ans);
 	Lubacksub(lhsmat,num_to_check,permpivot,rhsmat);
 
 	/* Copy back the solution */
-	for(i=0; i<bm->K_num_tot_assess; i++)
-		tl[tlzone][i] = rhsmat[i+1];
-    
+	for(i=0; i<bm->K_num_tot_assess; i++){
+		tl[tlzone][i] = rhsmat[i];
+		fprintf(llogfp, "tl[%d][%d] = %e\n", tlzone, i,  tl[tlzone][i]);
+	}
+
 	return;
 }
-
 
 /*************************** Model Set-up Routines ****************************/
 

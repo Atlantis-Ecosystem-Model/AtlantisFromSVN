@@ -1470,9 +1470,9 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 						/* Size distribution of stock - correcting for selectivity */
 						individVERTinfo[istocknums_id][i][sp][z][sample_id] = (sizebins[sizestocknums_id][sp][z][i][0][sample_id]
 							/ (totnums[totstocknums_id][sp][z] + TINY))	/ (individVERTinfo[iq_id][i][sp][z][sample_id] + TINY);
-
-							fprintf(ofp,"Time: %e, %s-%d, z: %d, individVERTinfo: %e, sizebin; %e, totnums: %e, iq: %e\n",
-								bm->dayt, bm->spNAME[sp], i, z, individVERTinfo[istocknums_id][i][sp][z][sample_id], sizebins[sizestocknums_id][sp][z][i][0][sample_id], totnums[totstocknums_id][sp][z], individVERTinfo[iq_id][i][sp][z][sample_id]);
+//
+//							fprintf(ofp,"Time: %e, %s-%d, z: %d, individVERTinfo: %e, sizebin; %e, totnums: %e, iq: %e\n",
+//								bm->dayt, bm->spNAME[sp], i, z, individVERTinfo[istocknums_id][i][sp][z][sample_id], sizebins[sizestocknums_id][sp][z][i][0][sample_id], totnums[totstocknums_id][sp][z], individVERTinfo[iq_id][i][sp][z][sample_id]);
 
 						/* Average weight of individual in that size bin */
 						step1 = sizebins[sizeweight_id][sp][z][i][0][sample_id] / (sizebins[sizestocknums_id][sp][z][i][0][sample_id]+ TINY);
@@ -1509,9 +1509,9 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 					for(i=0; i<bm->K_num_size; i++){
 						individVERTinfo[istocknums_id][i][sp][z][sample_id] = individVERTinfo[istocknums_id][i][sp][z][sample_id]
 							/ (totnums[totstocknums_id][sp][z] + TINY);
-
-							fprintf(ofp,"Time: %e %s-%d new individVERT: %e (totnums: %e)\n",
-								bm->dayt, bm->spNAME[sp], i, individVERTinfo[istocknums_id][i][sp][z][sample_id], totnums[totstocknums_id][sp][z]);
+//
+//							fprintf(ofp,"Time: %e %s-%d new individVERT: %e (totnums: %e)\n",
+//								bm->dayt, bm->spNAME[sp], i, individVERTinfo[istocknums_id][i][sp][z][sample_id], totnums[totstocknums_id][sp][z]);
 
 						/* Do stuff that was dependent on rescaled size distribution */
 						/* Biomass per size bin - corrected for selectivity */
@@ -1522,8 +1522,8 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp)
 						stockinfo[sstocknums_id][sp][z][sample_id] += stockinfo[sbiomass_id][sp][z][sample_id]
 							* individVERTinfo[istocknums_id][i][sp][z][sample_id] / (individVERTinfo[iweight_id][i][sp][z][sample_id] + TINY);
 
-							fprintf(ofp,"Time: %e %s-%d z: %d, stocknums: %e, stockinfo: %e, individVERT: %e, individWGT: %e\n",
-								bm->dayt, bm->spNAME[sp], i, z, stockinfo[sstocknums_id][sp][z][sample_id], stockinfo[sbiomass_id][sp][z][sample_id], individVERTinfo[istocknums_id][i][sp][z][sample_id], individVERTinfo[iweight_id][i][sp][z][sample_id]);
+//							fprintf(ofp,"Time: %e %s-%d z: %d, stocknums: %e, stockinfo: %e, individVERT: %e, individWGT: %e\n",
+//								bm->dayt, bm->spNAME[sp], i, z, stockinfo[sstocknums_id][sp][z][sample_id], stockinfo[sbiomass_id][sp][z][sample_id], individVERTinfo[istocknums_id][i][sp][z][sample_id], individVERTinfo[iweight_id][i][sp][z][sample_id]);
 
 					}
 				}
