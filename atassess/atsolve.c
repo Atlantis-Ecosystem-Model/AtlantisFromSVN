@@ -63,7 +63,8 @@ linear equations or invert a matrix.
 	for(i=0; i<n; i++){
 		big = 0.0;
 		for(j=0; j<n; j++)
-			if((temp=fabs(a[i][j]))> big) big = temp;
+			if((temp=fabs(a[i][j]))> big)
+				big = temp;
 			if (big == 0.0) quit("Singular matrix in routine Ludecomp");
 			// No nonzero largest element
 			vv[i] = 1.0 / big;			// save the scaling
