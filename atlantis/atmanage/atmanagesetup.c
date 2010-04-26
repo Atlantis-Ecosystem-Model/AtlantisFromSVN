@@ -111,6 +111,9 @@
 				Added flagADJUSTmanage_id so can tie all forms of management (gear, spatial, effort, TAC, seasons)
 				to stock size
 
+			26-04-2010 Bec Gorton
+			Fixed a bug in the code that reads in the Effort time series. The code was actually using the Effort
+			time series.
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -1078,7 +1081,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 
         if ( bm->ntsEffort )
         {
-            FisheryTimeSeries *this_ts = &bm->tsCatch[0];
+            FisheryTimeSeries *this_ts = &bm->tsEffort[0];
 
             for ( sp=0; sp<bm->K_num_fisheries; sp++ )
             {
@@ -1167,6 +1170,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
             for ( nf=0; nf<bm->K_num_fisheries; nf++ )
             {
                 sel_curve = ( int ) ( bm->FISHERYprms[nf][selcurve_id] );
+
                 switch ( sel_curve )
                 {
                     case q_const_id:	/* Group specific constant */
@@ -1238,8 +1242,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
                 if ( sel < 0.0 )
                     sel = 0.0;
 
-                //fprintf(llogfp, "For %s-%d in %s get sel = %e\n",
-                //	bm->spNAME[sp], chrt, bm->fisheryNAME[nf], sel);
+                //fprintf(llogfp, "For %s-%d in %s get sel = %e\n",	bm->spNAME[sp], chrt, bm->fisheryNAME[nf], sel);
 
 
                 /* 50% vulnerability to the fisheries */
@@ -1325,6 +1328,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 					if(mEff[fishery_id][ij] > 0)
 						no_mEff = 0;
 				}
+				//fprintf(llogfp, "no_mEff = %d\n", no_mEff);
 
 				if( no_mEff < 1 )
 					has_effort = 1;
