@@ -149,6 +149,9 @@
 				group rate of change equations.
 				I have yet to include these values in the calcM mortality calculations as these need to be fixed first.
 
+				26-04-2010 Bec Gorton
+				Fixed a bug in the code that calculated bm->calcFnum. This was taking into account the bm->VERT_PREYeaten value
+				for the group but it should only be mortality due to fishing.
 
 **************************************************************************************
 
@@ -249,6 +252,8 @@ Light							IRR	W m-2
 #include <regExUtil.h>
 #include <atlantisutil.h>
 #include "atbiolUtil.h"
+
+extern int *COVERid;
 
 /***************************************************************************//*
  *
@@ -359,7 +364,7 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double 
 
 
 /** Define local variables and data **/
-
+	double loss, gain;
   /* Define biomass names */
   double   MB = 0, PL = 0, PS = 0, DF = 0, ZG = 0, ZL = 0, ZM = 0, ZS = 0, PB = 0, DC = 0, DL = 0,
       DR = 0, DON = 0, NH = 0, NO = 0, O2 = 0, IRR = 0, Si = 0, DSi = 0, jCEP = 0, aCEP = 0, CEP_biomass = 0,
@@ -868,10 +873,12 @@ All vertbrate activities now handled via Do_Vertebrate_Living() which loops over
 cohorts calling Vertebrate_Activities()
 **/
         for(guild=0; guild<bm->K_num_vert_sp; guild++){
-
-            Do_Vertebrate_Living(bm, llogfp, guild, WC, bm->atEcologyModule->PB_DL, bm->atEcologyModule->PB_DR, 0.0, 0.0,
-                    DLscale, DRscale, DCscale, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-                    TotVERT, PREYinfo, GRAZEinfo, VERTinfo);
+        	flag_sp = (int)(bm->SP_prms[guild][flag_id]);
+        	if(flag_sp){
+				Do_Vertebrate_Living(bm, llogfp, guild, WC, bm->atEcologyModule->PB_DL, bm->atEcologyModule->PB_DR, 0.0, 0.0,
+						DLscale, DRscale, DCscale, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+						TotVERT, PREYinfo, GRAZEinfo, VERTinfo);
+        	}
         }
 
     }
@@ -1077,6 +1084,13 @@ Labile detritus in the water column
 /**
 Refractory detritus in water column
 **/
+
+//    gain = 0;
+//    loss = 0;
+//
+//    gain = FunctGroupArray[PBguild_id].invertProps->prodnDR + DLprodnDR;
+//    loss = FunctGroupArray[PBguild_id].invertProps->uptakeDR + DRremin + DRsolDON;
+
     bm->atEcologyModule->tracerFlux[FunctGroupArray[DRguild_id].totNTracers[0]] =
          + FunctGroupArray[PBguild_id].invertProps->prodnDR
          + bm->atEcologyModule->linkageWCDetritusFlux[bm->current_box][bm->current_layer][DRguild_id]
@@ -1084,6 +1098,7 @@ Refractory detritus in water column
         + DLprodnDR
         - DRremin - DRsolDON
         + bm->DetritusProd[WC][DRdet_id] - bm->DetritusLost[WC][DRdet_id];
+
 
     // Not sure if i should add the dr change to here as well
     bm->DebugInfo[bm->K_num_tot_sp][WC][DiagnostDR_id] =
@@ -2135,7 +2150,6 @@ All weights converted from mg N to t.
 			bm->atEcologyModule->localFish[Tot_Effort_FC31_i] += bm->Effort[bm->current_box][netFDE_id];
 			bm->atEcologyModule->localFish[Tot_Effort_FC32_i] += bm->Effort[bm->current_box][mowMA_id];
 			bm->atEcologyModule->localFish[Tot_Effort_Recfish_i] += bm->Effort[bm->current_box][recfish_id];
-
 /**
 Size/age distributions for catch, discards (and bycatch)
 **/
@@ -2210,7 +2224,7 @@ Diagnostic variables and ecological indicators
          * */
 
 
-        bm->calcFnum[guild][current_id] = (FunctGroupArray[guild].processProps[fished_chrt].dead - bm->VERT_PREYeaten[guild][fished_chrt]);
+        bm->calcFnum[guild][current_id] = (FunctGroupArray[guild].processProps[fished_chrt].dead);// - bm->VERT_PREYeaten[guild][fished_chrt]);
 
         /* For use in pseudo M estimate */
         bm->calcMnum[guild][current_id] += bm->VERT_PREYeaten[guild][fished_chrt];
@@ -2399,7 +2413,7 @@ Diagnostic variables and ecological indicators
        }
        if ( ((verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop))){
             /* List all figures */
-		   fprintf(llogfp, "debug WaterColumnBox, bm->current_box = %d, currentLayer = %d, it_count = %d\n", bm->current_box, bm->current_layer, it_count);
+		   fprintf(llogfp, "debug Water_Column_Box, bm->current_box = %d, currentLayer = %d, it_count = %d\n", bm->current_box, bm->current_layer, it_count);
            PrintFlux(bm, WC, VERTinfo, noqnanverbose, wcFlux, wcFlux1, wcFlux2, wcFlux3, 0, 0, 0, wcFlux, wcFishing, llogfp);
 
            if(bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
@@ -2419,8 +2433,8 @@ Diagnostic variables and ecological indicators
         PrintFlux(bm, WC, VERTinfo, qnancheck, wcFlux, wcFlux1, wcFlux2, wcFlux3, 0, 0, 0, wcFlux, wcFishing, llogfp);
 
         Textfile_Dump(bm, llogfp);
-        quit("Got an QNAN result box: %d, layer: %d on day: %e wcFlux: %e\n",
-            bm->current_box, bm->current_layer, bm->dayt, wcFlux);
+        quit("Got an QNAN result box: %d, layer: %d on day: %e wcFlux: %e, volume = %e\n",
+            bm->current_box, bm->current_layer, bm->dayt, wcFlux, bm->boxes[bm->current_box].volume[bm->current_layer]);
 
    }
 	/* Free up the arrays used in this function */
@@ -3131,7 +3145,7 @@ Diagnostic variables and ecological indicators
 
        	if ( (verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || (bm->debug == debug_prey_biology_process&& bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) ){
             /* List all figures */
-		   fprintf(llogfp, "debug SedimentBox\n");
+		   fprintf(llogfp, "debug Sediment_Box\n");
             PrintFlux(bm, SED, VERTinfo, noqnanverbose, 0, 0, 0, 0, 0, smFlux, 0, smFlux, 0, llogfp);
 
              fprintf(llogfp, "Prey eaten values at end of sediment column box \n");
@@ -3698,11 +3712,13 @@ cohorts calling Vertebrate_Activities()
 **/
 
 		for(guild=0; guild<bm->K_num_vert_sp; guild++){
-
-			Do_Vertebrate_Living(bm, llogfp, guild, EPIFAUNA, bm->atEcologyModule->PB_DL, bm->atEcologyModule->PB_DR,
+			flag_sp = (int)(bm->SP_prms[guild][flag_id]);
+			if(flag_sp){
+				Do_Vertebrate_Living(bm, llogfp, guild, EPIFAUNA, bm->atEcologyModule->PB_DL, bm->atEcologyModule->PB_DR,
 						  bm->atEcologyModule->BB_DL, bm->atEcologyModule->BB_DR, sDLscale, sDRscale, sDCscale,
 						  BO, BD, BC, MBsed, DLsed, DRsed, DCsed,
 						  TotVERT, PREYinfo, GRAZEinfo, VERTinfo);
+			}
 
 		}
 
@@ -4621,6 +4637,7 @@ Determine habitat coverage
         bm->atEcologyModule->localEpi[FunctGroupArray[BFFguild_id].CoverTracer] = min(1.0, BFF / (50.0 * FunctGroupArray[BFFguild_id].invertProps->thresh));
     }
 
+
 /**
 Diagnostic variables and ecological indicators
 **/
@@ -4652,7 +4669,6 @@ Diagnostic variables and ecological indicators
 		bm->atEcologyModule->localTracer[DiagNGain_i] += bm->DebugFluxInfo[bm->which_check][gain_id] * dtsz;
 		bm->atEcologyModule->localTracer[DiagNLoss_i] += bm->DebugFluxInfo[bm->which_check][loss_id] * dtsz;
 		bm->atEcologyModule->localTracer[DiagNFlux_i] += (bm->DebugFluxInfo[bm->which_check][gain_id] - bm->DebugFluxInfo[bm->which_check][loss_id]) * dtsz;
-
 	}
 
 	if((bm->checkNH || bm->checkDL || bm->checkDR) && ((bm->checkbox > bm->nbox) || (bm->current_box == bm->checkbox)) && (bm->dayt >= bm->checkstart))
@@ -4820,7 +4836,7 @@ Diagnostic variables and ecological indicators
 
 	if ( (verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop)){
 		/* Print out each flux */
-        fprintf(llogfp, "debug EpibenthicBox\n");
+        fprintf(llogfp, "debug Epibenthic_Box\n");
 		PrintFlux(bm, EPIFAUNA, VERTinfo, noqnanverbose, wcFlux, wcFlux1, wcFlux2, wcFlux3, wcFlux4, smFlux, epiFlux, TotFlux, epiFishing, llogfp);
 
 		fprintf(llogfp,"Flux results box: %d, layer: %d, on day: %e, wcflux: %e, smflux: %e, epiflux: %e, Totflux: %e\n",
