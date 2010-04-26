@@ -108,6 +108,9 @@
 
 				10-11-2009 Bec Gorton
 				Added the calcMLinearMort, calcMQuadMort and calcMPredMort arrays to store different mortality values.
+
+				26-04-2010 Bec Gorton
+				Fixed a memory bug in getTimeChange.
 **************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -611,6 +614,7 @@ void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi
 	double old_time_left;
 	int ind_unstable_var;
 	int offset_int;
+	int unstable_offset;
 
 	/* Check integration results */
     del = RelTol/ *dtsz;
@@ -629,6 +633,7 @@ void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi
 			ind_unstable_var = tracer_ind_unstable_var;
 			tracerValue = bm->atEcologyModule->localTracer[ind_unstable_var];
 			fluxValue = bm->atEcologyModule->tracerFlux[ind_unstable_var];
+			unstable_offset = offset_int;
 		}
 	}
 	if(doSed == TRUE){
@@ -640,6 +645,7 @@ void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi
 			ind_unstable_var = sed_ind_unstable_var;
 			tracerValue = bm->atEcologyModule->localSed[ind_unstable_var];
 			fluxValue = bm->atEcologyModule->sedFlux[ind_unstable_var];
+			unstable_offset = offset_int;
 		}
 	}
 
@@ -652,6 +658,7 @@ void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi
 			ind_unstable_var = epi_ind_unstable_var;
 			tracerValue = bm->atEcologyModule->localEpi[ind_unstable_var];
 			fluxValue = bm->atEcologyModule->epiFlux[ind_unstable_var];
+			unstable_offset = offset_int;
 		}
 	}
 
@@ -659,15 +666,15 @@ void getTimeChange(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi
     *dtsz = RelTol/max_del;
 
     /* Check if the new step size (unit: second) is too small, or not. */
-        /* minimum time step reduced */
+    /* minimum time step reduced */
     if (*dtsz < 0.1) {
         fprintf(llogfp,"Time step size %e (seconds) is too small.\n", *dtsz);
 
 		fprintf(llogfp,"Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n",
-            bm->dayt, ind_unstable_var, Varname[ind_unstable_var+offset_int].name, offset_int, Varname[ind_unstable_var].name, tracerValue, fluxValue, bm->dayt, bm->current_box, bm->current_layer);
+            bm->dayt, ind_unstable_var, Varname[ind_unstable_var+unstable_offset].name, unstable_offset, Varname[ind_unstable_var].name, tracerValue, fluxValue, bm->dayt, bm->current_box, bm->current_layer);
 
 		printf("Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n",
-            bm->dayt, ind_unstable_var, Varname[ind_unstable_var+offset_int].name, offset_int, Varname[ind_unstable_var].name, tracerValue, fluxValue, bm->dayt, bm->current_box, bm->current_layer);
+            bm->dayt, ind_unstable_var, Varname[ind_unstable_var+unstable_offset].name, unstable_offset, Varname[ind_unstable_var].name, tracerValue, fluxValue, bm->dayt, bm->current_box, bm->current_layer);
 
 		fflush(llogfp);
         Textfile_Dump(bm, llogfp);
