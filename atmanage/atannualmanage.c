@@ -31,7 +31,7 @@
 			26/5/2008 Bec Gorton
 				Changed all references from bm->VERTind to the tracer arrays associated with
 				each functional group.
-						
+
 			16/6/2009 Beth Fulton
 				Replaced SP_of_Concern[sp] with bm->SP_prms[sp][spconcern_id]
 
@@ -41,6 +41,9 @@
 				(as major loop is based on fishery_id and [nf] not actually used anywhere.
 				<NB: Maybe should change fishery_id to nf for consistency>
 
+			 26-04-2010 Bec Gorton
+			 Fixed a couple of bugs in the Check_F_Harvest_Control_Rule code. Also added extensive
+			 debugging output for Penny. Will removed once she is happy with the output.
 ******************************************************************************************/
 
 /*  Open library routines */
@@ -165,7 +168,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 {
 	int sp = 0, nid = 0, sp_basket_mem = 0, tier = 0, nf = 0, flag_sp = 0, flagrecfish = 0,
 		co_sp = 0, co_sp2 = 0, co_TYPE = 0, dont_scale = 0, dont_scale2 = 0, do_assess = 0, assess_flag_sp = 0,
-		cue_spatial_closure = 0, bim = 0, in_quota = 0, flagF = 0, use_lever = 0, yr_id = 0;
+		cue_spatial_closure = 0, bim = 0, in_quota = 0, use_lever = 0, yr_id = 0;
 	double RBC_scale = 0, BrefA = 0, BrefB = 0, BrefC = 0, BrefD = 0, Bcurr = 0, FrefA = 0, Fcurr = 0, M = 0, Ccurr = 0,
 		Cslope = 0, Num_yr = 0, CPUE_now = 0, CPUE_start = 0, CPUE_ratio = 0, FTARG = 0, RBC = 0, Blim = 0, FrefC = 0,
 		totTAC = 0, TACorig = 0, TAC_prop = 0, TAC_scale = 0, RBC_alloc = 0, olddiff = 0, newdiff = 0,
@@ -229,7 +232,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 				break;
 		}
 
-	/* If only resetting Fs skip ahead now */		
+	/* If only resetting Fs skip ahead now */
 		if(bm->SP_prms[nid][flagFonly_id])
 			continue;
 
@@ -348,19 +351,19 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 			r_est = bm->NAssess[sp][est_med_recruit_id];
 			K_est = bm->NAssess[sp][est_med_prm2_id];
 
-			RBC = Ccurr; 
+			RBC = Ccurr;
 			bm->DAScalc[sp] = 1.0;
 
 			/* MSY-based management updating */
-			use_lever = (int)(bm->SP_prms[nid][use_lever_id]);	
-			for(nf=0; nf<bm->K_num_fisheries; nf++){ 
+			use_lever = (int)(bm->SP_prms[nid][use_lever_id]);
+			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				FC_restrict = bm->FISHERYprms[nf][FC_restrict_id];
 				Fratio = 1.0;
 
 				FTARG = Fcurr;
 				if(Bcurr < (0.5 * (K_est / 2.0))){
 					/* Overfished */
-					FTARG = Fcurr * (1.0 - FC_restrict); 
+					FTARG = Fcurr * (1.0 - FC_restrict);
 				} else {
 					/* If not overfished then set F so not overfishing */
 					FTARG = 0.5 * (r_est / 2.0);
@@ -368,7 +371,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 
 				if(Fcurr > (0.5 * (r_est / 2.0))){
 					/* Overfishing */
-					FTARG = Fcurr * (1.0 - FC_restrict); 
+					FTARG = Fcurr * (1.0 - FC_restrict);
 				}
 
 				/* Find ratio of current F and desirable F - so can modify effort or catch accordingly */
@@ -407,7 +410,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 		/* Get total quota for the previous year */
 		totTAC = 0;
 		totcatch = 0;
-		for(nf=0; nf<bm->K_num_fisheries; nf++){ 
+		for(nf=0; nf<bm->K_num_fisheries; nf++){
 
 			/* Only change management in fisheries where management active */
 			if(bm->FISHERYprms[nf][manage_on_id] < 1)
@@ -557,7 +560,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 				/* Only change management in fisheries where management active */
 				if(bm->FISHERYprms[nf][manage_on_id] < 1)
 					continue;
-	
+
 				flagrecfish = (int)(bm->FISHERYprms[nf][flagrecfish_id]);
 				in_quota = bm->inQuota[nf][sp];
 				if(!flagrecfish && in_quota){
@@ -597,7 +600,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 		co_sp2 = (int)(bm->SP_prms[nid][co_sp2_id]);
 		co_TYPE = (int)(bm->SP_prms[nid][coType_id]);
 
-		/* If only resetting Fs skip ahead now */		
+		/* If only resetting Fs skip ahead now */
 		if(bm->SP_prms[nid][flagFonly_id])
 			continue;
 
@@ -608,7 +611,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 			continue;
 		}
 
-		fprintf(llogfp,"Time: %e, looking at %s vs co_sp: %s, co_sp2: %s, flagdyn_coupdate: %d\n", 
+		fprintf(llogfp,"Time: %e, looking at %s vs co_sp: %s, co_sp2: %s, flagdyn_coupdate: %d\n",
 			bm->dayt, bm->spNAME[nid], bm->spNAME[co_sp], bm->spNAME[co_sp2], bm->flagdyn_coupdate);
 
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
@@ -684,7 +687,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 					bm->TACamt[co_sp][nf][now_id] = expect_spB;
 					bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spB / (spB_TAC + small_num);
 
-					fprintf(llogfp,"Time: %e, TAC for %s in %s was changed by %e (WLtrig_scalar: %e, expect_spB: %e, spB_Tac: %e) to %e\n", 
+					fprintf(llogfp,"Time: %e, TAC for %s in %s was changed by %e (WLtrig_scalar: %e, expect_spB: %e, spB_Tac: %e) to %e\n",
 						bm->dayt, bm->spNAME[co_sp], bm->fisheryNAME[nf],  expect_spB / (spB_TAC + small_num), bm->TAC_trigger[nf][triggered_scalar_id], expect_spB, spB_TAC, bm->TACamt[co_sp][nf][now_id]);
 
 				}
@@ -692,7 +695,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 					bm->TACamt[co_sp2][nf][now_id] = expect_spC;
 					bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spC / (spC_TAC + small_num);
 
-					fprintf(llogfp,"Time: %e, TAC for %s in %s was changed by %e (WLtrig_scalar: %e, expect_spB: %e, spC_Tac: %e) to %e\n", 
+					fprintf(llogfp,"Time: %e, TAC for %s in %s was changed by %e (WLtrig_scalar: %e, expect_spB: %e, spC_Tac: %e) to %e\n",
 						bm->dayt, bm->spNAME[co_sp2], bm->fisheryNAME[nf],  expect_spC / (spC_TAC + small_num), bm->TAC_trigger[nf][triggered_scalar_id], expect_spC, spC_TAC, bm->TACamt[co_sp2][nf][now_id]);
 				}
 				break;
@@ -701,7 +704,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 					bm->TACamt[co_sp][nf][now_id] = expect_spB;
 					bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spB / (spB_TAC + small_num);
 
-					fprintf(llogfp,"Time: %e, TAC for %s in %s was changed by %e (SLtrig_scalar: %e, expect_spB: %e, spB_Tac: %e) to %e\n", 
+					fprintf(llogfp,"Time: %e, TAC for %s in %s was changed by %e (SLtrig_scalar: %e, expect_spB: %e, spB_Tac: %e) to %e\n",
 						bm->dayt, bm->spNAME[co_sp], bm->fisheryNAME[nf],  expect_spB / (spB_TAC + small_num), bm->TAC_trigger[nf][triggered_scalar_id], expect_spB, spB_TAC, bm->TACamt[co_sp][nf][now_id]);
 				}
 				if(!dont_scale2 && (spC_TAC < expect_spC)){
@@ -719,7 +722,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 
 			/* Output simple list of new TACs */
 			if((!dont_scale) || (!dont_scale2))
-				fprintf(llogfp,"Time: %e, sp %s in %s coTAC = %e (%s-TAC: %e, %s-TAC: %e)\n", 
+				fprintf(llogfp,"Time: %e, sp %s in %s coTAC = %e (%s-TAC: %e, %s-TAC: %e)\n",
 				bm->dayt, bm->spNAME[nid], bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id], bm->spNAME[co_sp], bm->TACamt[co_sp][nf][now_id], bm->spNAME[co_sp2], bm->TACamt[co_sp2][nf][now_id]);
 		}
 	}
@@ -728,7 +731,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 	if(!bm->MultiPlanEffort){
 		for(sp=0; sp<bm->K_num_fished_sp; sp++){
 			nid = bm->SPid[sp];
-			/* If only resetting Fs skip ahead now */		
+			/* If only resetting Fs skip ahead now */
 			if(bm->SP_prms[nid][flagFonly_id])
 				continue;
 
@@ -791,7 +794,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 		for(sp=0; sp<bm->K_num_fished_sp; sp++){
 			nid = bm->SPid[sp];
 
-			/* If only resetting Fs skip ahead now */		
+			/* If only resetting Fs skip ahead now */
 			if(bm->SP_prms[nid][flagFonly_id])
 				continue;
 
@@ -868,19 +871,22 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp)
 
 	for(sp=0; sp<bm->K_num_fished_sp; sp++){
 		nid = bm->SPid[sp];
+	//	fprintf(llogfp, "bm->SP_prms[nid][flagFonly_id] - %d\n", bm->SP_prms[nid][flagFonly_id]);
 
-		/* If not resetting (but doing TAC reset etc) skip ahead now */		
+		/* If not resetting (but doing TAC reset etc) skip ahead now */
 		if(!bm->SP_prms[nid][flagFonly_id])
 			continue;
 
 		/* Check to see that want to use a harvest control rule */
 		tier = (int)(bm->SP_prms[nid][tier_id]);
+		//fprintf(llogfp, "tier - %d\n", tier);
 
 		if(tier != tier_orig){
-			/* Not using a rule so skip ahead */
-			continue;
-		} else {
-			/* Calculate Fcurr and update using the harvest control rule */ 
+//			/* Not using a rule so skip ahead */
+//			fprintf(llogfp, "continue as tier !- tier_orig\n");
+//			continue;
+//		} else {
+			/* Calculate Fcurr and update using the harvest control rule */
 			update_date = (int)(bm->SP_prms[nid][calcupdate_date_id]);
 			Bcurr = bm->totfishpop[sp] * bm->X_CN * mg_2_tonne;
 			BrefA = bm->SP_prms[nid][BrefA_id] * bm->estBo[sp];
@@ -888,6 +894,8 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp)
 			Blim = bm->SP_prms[nid][Blim_id] * bm->estBo[sp];
 			FrefA = bm->SP_prms[nid][FrefA_id];
 
+			fprintf(logfp, "update_date = %d\n",update_date);
+			fprintf(llogfp, "bm->totfishpop[sp] = %e\n",bm->totfishpop[sp]);
 			/* Find Fcurr */
 			/* Start with mortality estimates */
 			if(update_date > 182){
@@ -903,6 +911,14 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp)
 				mort_scale = 365.0 / (365.0 - update_date);
 			}
 
+			fprintf(llogfp, "start_N = %e\n", start_N);
+			fprintf(llogfp, "catch_N = %e\n", catch_N);
+			fprintf(llogfp, "mort_scale = %e\n", mort_scale);
+			fprintf(llogfp, "Bcurr = %e\n",Bcurr);
+			fprintf(llogfp, "BrefA = %e\n",BrefA);
+			fprintf(llogfp, "BrefB = %e\n", BrefB);
+			fprintf(llogfp, "Blim = %e\n", Blim);
+
 			/* Sanity checks */
 			if(start_N < 0)
 				start_N = 1;
@@ -910,41 +926,59 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp)
 				catch_N = 0;
 
 			Fcurr = catch_N / (start_N + small_num);
+			fprintf(llogfp, "Fcurr = %e\n",Fcurr);
 
 			/* Adjust for any partial year of data effects */
 			Fcurr *= mort_scale;
+			fprintf(llogfp, "after mortscale - Fcurr = %e\n",Fcurr);
 
 			/* Tier 1 - Best quantitative assessment available */
 			if(Bcurr >= BrefA){
 				/* Greater than BrefA (e.g. B48) so use F48 */
-				FTARG = FrefA;
+				fprintf(llogfp, "Option A selected.\n");
+				//FTARG = FrefA;
+				FTARG = Fcurr;
 			} else if((Bcurr < BrefA) && (Bcurr >= BrefB)){
+				fprintf(llogfp, "Option B selected.\n");
 				/* Less than BrefA and greater than BrefB (e.g. B40), for stability remain at F48 */
 				FTARG = FrefA;
 			} else if((Bcurr < BrefB) && (Bcurr > Blim)){
+				fprintf(llogfp, "Option C selected.\n");
 				/* Less than BrefB and greater than Blim (e.g. B20) so reduce F rate */
 				FTARG = FrefA * ((Bcurr - Blim) / (BrefB - Blim));
 			} else {
 				/* Less than Blim so set F = 0 */
 				FTARG = 0;
+				fprintf(llogfp, "Option A selected.\n");
 			}
+
+			fprintf(llogfp, "FTARG = %e\n", FTARG);
+			fprintf(llogfp, "Fcurr = %e\n", Fcurr);
 
 			/* Rescale all F accordingly */
 			F_rescale = FTARG / (Fcurr + small_num);
 
-			for(nf=0; nf<bm->K_num_fisheries; nf++){ 
-				/* Only change management in fisheries where management active */
-				if(bm->FISHERYprms[nf][manage_on_id] < 1)
-					continue;
+			fprintf(llogfp, "F_rescale = %e\n", F_rescale);
 
-				flagF = (int)(bm->SP_FISHERYprms[sp][nf][flagF_id]);
-				if(flagF) {
-					bm->SP_FISHERYprms[sp][nf][mFC_id] *= F_rescale;
+			/*if this is the first year then don't do the scaling */
+			if(bm->thisyear > 0){
+
+				for(nf=0; nf<bm->K_num_fisheries; nf++){
+					/* Only change management in fisheries where management active */
+					if(bm->FISHERYprms[nf][manage_on_id] < 1)
+						continue;
+
+					flagF = (int)(bm->SP_FISHERYprms[sp][nf][flagF_id]);
+					if(flagF) {
+						bm->SP_FISHERYprms[sp][nf][mFC_id] *= F_rescale;
+						fprintf(llogfp, "bm->SP_FISHERYprms[%s][nf][mFC_id] = %e, F_rescale = %e\n", bm->spNAME[sp], bm->SP_FISHERYprms[sp][nf][mFC_id], F_rescale);
+					}
 				}
 			}
 		}
 	}
 
+	//quit("");
 	return;
 }
 
@@ -953,7 +987,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp)
  * All relevant info stored in LeverQueue.
  ******************************************************************************/
 void Do_MSY_Management(MSEBoxModel *bm, FILE *llogfp)
-{ 
+{
 	int sp = 0, nf = 0, use_lever = 0, tier = 0, nid = 0, update_scale = 0,
 		update_season = 0, fishstartday = 0, fishendday = 0, season_length = 0,
 		newfishendday = 0, tempendday;
@@ -965,7 +999,7 @@ void Do_MSY_Management(MSEBoxModel *bm, FILE *llogfp)
 		return;
 
 	/* MSY-based management updating */
-	for(nf=0; nf<bm->K_num_fisheries; nf++){ 
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		new_scale = 1.0;
 		avg_scale = 0.0;
 		num_scale = 0.0;
@@ -973,7 +1007,7 @@ void Do_MSY_Management(MSEBoxModel *bm, FILE *llogfp)
 		bm->FISHERYprms[nf][use_msy_effort_id] = 0;
 		for(sp=0; sp<bm->K_num_fished_sp; sp++){
 			nid = bm->SPid[sp];
-			use_lever = (int)(bm->SP_prms[nid][use_lever_id]);	
+			use_lever = (int)(bm->SP_prms[nid][use_lever_id]);
 			lever_scale = bm->LeverQueue[sp][nf][bm->thisyear];
 
 			switch(use_lever){
@@ -1587,6 +1621,7 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		flagspeffortmodel = (int)(bm->FISHERYprms[nf][flageffortmodel_id]);
 		effort_scale = bm->FISHERYprms[nf][CPUE_effort_scale_id];
+
 		if((flagspeffortmodel == alt_cpue_effort) || (flagspeffortmodel == alt_cpue_scale_effort)){
 			/* Get annual CPUE */
 			totcatch = 0;
@@ -1676,6 +1711,15 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 
 			if(bm->totOldEffort[nf] < 0)
 				bm->totOldEffort[nf] = 0;
+
+			for(b=0; b<bm->nbox; b++){
+				fprintf(llogfp, "bm->Effort[%d][%d] = %e\n", b, nf, bm->Effort[b][nf]);
+			}
+
+			for(b=0; b<bm->nbox; b++){
+				fprintf(llogfp, "bm->Effort[%d][%d] = %e\n", b, nf, bm->Effort[b][nf]);
+			}
+
 		}
 	}
 
