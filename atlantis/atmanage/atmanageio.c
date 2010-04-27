@@ -529,7 +529,7 @@ void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, double Bcurr
 	if(bm->atManageModule->annBrokenStickfp == NULL){
 		bm->atManageModule->annBrokenStickfp = initAnnBrokenStickFile(bm);
 	}
-	fprintf(bm->atManageModule->annBrokenStickfp, "%s %s %e %e %e\n", bm->spNAME[species], bm->fisheryNAME[nf], Bcurr, scaler, mFC);
+	fprintf(bm->atManageModule->annBrokenStickfp, "%e, %s %s %e %e %e\n", bm->dayt, bm->spNAME[species], bm->fisheryNAME[nf], Bcurr, scaler, mFC);
 }
 
 

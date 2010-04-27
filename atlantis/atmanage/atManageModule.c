@@ -45,6 +45,7 @@ void freeManageStruct(MSEBoxModel *bm){
 	closeManageFile(bm->atManageModule->anndpffp);
 	closeManageFile(bm->atManageModule->anndiscardfp);
 	closeManageFile(bm->atManageModule->anneffortfp);
+	closeManageFile(bm->atManageModule->annBrokenStickfp);
 
 	/* Close the annual TAC reporting file */
 	closeManageFile(bm->atManageModule->anntacfp);
