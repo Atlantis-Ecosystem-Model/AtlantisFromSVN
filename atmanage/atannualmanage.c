@@ -871,7 +871,6 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp)
 
 	for(sp=0; sp<bm->K_num_fished_sp; sp++){
 		nid = bm->SPid[sp];
-	//	fprintf(llogfp, "bm->SP_prms[nid][flagFonly_id] - %d\n", bm->SP_prms[nid][flagFonly_id]);
 
 		/* If not resetting (but doing TAC reset etc) skip ahead now */
 		if(!bm->SP_prms[nid][flagFonly_id])
@@ -879,7 +878,6 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp)
 
 		/* Check to see that want to use a harvest control rule */
 		tier = (int)(bm->SP_prms[nid][tier_id]);
-		//fprintf(llogfp, "tier - %d\n", tier);
 
 		if(tier != tier_orig){
 //			/* Not using a rule so skip ahead */
@@ -911,9 +909,6 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp)
 				mort_scale = 365.0 / (365.0 - update_date);
 			}
 
-			fprintf(llogfp, "start_N = %e\n", start_N);
-			fprintf(llogfp, "catch_N = %e\n", catch_N);
-			fprintf(llogfp, "mort_scale = %e\n", mort_scale);
 			fprintf(llogfp, "Bcurr = %e\n",Bcurr);
 			fprintf(llogfp, "BrefA = %e\n",BrefA);
 			fprintf(llogfp, "BrefB = %e\n", BrefB);
@@ -926,34 +921,32 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp)
 				catch_N = 0;
 
 			Fcurr = catch_N / (start_N + small_num);
-			fprintf(llogfp, "Fcurr = %e\n",Fcurr);
 
 			/* Adjust for any partial year of data effects */
 			Fcurr *= mort_scale;
-			fprintf(llogfp, "after mortscale - Fcurr = %e\n",Fcurr);
+			fprintf(llogfp, "Fcurr = %e\n",Fcurr);
 
 			/* Tier 1 - Best quantitative assessment available */
 			if(Bcurr >= BrefA){
 				/* Greater than BrefA (e.g. B48) so use F48 */
-				fprintf(llogfp, "Option A selected.\n");
+				fprintf(llogfp, "Option A selected - Bcurr >= BrefA.\n");
 				//FTARG = FrefA;
 				FTARG = Fcurr;
 			} else if((Bcurr < BrefA) && (Bcurr >= BrefB)){
-				fprintf(llogfp, "Option B selected.\n");
+				fprintf(llogfp, "Option B selected - (Bcurr < BrefA) && (Bcurr >= BrefB).\n");
 				/* Less than BrefA and greater than BrefB (e.g. B40), for stability remain at F48 */
 				FTARG = FrefA;
 			} else if((Bcurr < BrefB) && (Bcurr > Blim)){
-				fprintf(llogfp, "Option C selected.\n");
+				fprintf(llogfp, "Option C selected - (Bcurr < BrefB) && (Bcurr > Blim).\n");
 				/* Less than BrefB and greater than Blim (e.g. B20) so reduce F rate */
 				FTARG = FrefA * ((Bcurr - Blim) / (BrefB - Blim));
 			} else {
 				/* Less than Blim so set F = 0 */
 				FTARG = 0;
-				fprintf(llogfp, "Option A selected.\n");
+				fprintf(llogfp, "Option D selected. Bcurr < Blim. \n");
 			}
 
 			fprintf(llogfp, "FTARG = %e\n", FTARG);
-			fprintf(llogfp, "Fcurr = %e\n", Fcurr);
 
 			/* Rescale all F accordingly */
 			F_rescale = FTARG / (Fcurr + small_num);
@@ -971,7 +964,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp)
 					flagF = (int)(bm->SP_FISHERYprms[sp][nf][flagF_id]);
 					if(flagF) {
 						bm->SP_FISHERYprms[sp][nf][mFC_id] *= F_rescale;
-						fprintf(llogfp, "bm->SP_FISHERYprms[%s][nf][mFC_id] = %e, F_rescale = %e\n", bm->spNAME[sp], bm->SP_FISHERYprms[sp][nf][mFC_id], F_rescale);
+						fprintf(llogfp, "Scaled mFC = %e, F_rescale = %e\n", bm->spNAME[sp], bm->SP_FISHERYprms[sp][nf][mFC_id], F_rescale);
 					}
 				}
 			}
