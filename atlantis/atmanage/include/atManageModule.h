@@ -20,6 +20,7 @@ typedef struct {
 	FILE *anndpffp;
 	FILE *anndiscardfp;
 	FILE *anneffortfp;
+	FILE *annBrokenStickfp;
 
 
 	/* The file to report annual TAC set */

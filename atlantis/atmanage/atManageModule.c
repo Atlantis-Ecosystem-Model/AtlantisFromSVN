@@ -27,6 +27,7 @@ void allocateManageStruct(MSEBoxModel *bm){
 	bm->atManageModule->anntacfp = NULL;
 
 	bm->atManageModule->annhmindxfp = NULL;
+	bm->atManageModule->annBrokenStickfp = NULL;
 
 }
 

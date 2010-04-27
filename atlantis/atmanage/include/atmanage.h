@@ -138,6 +138,7 @@ void writeAnnDiscardPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 void writeAnnTAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 void writePMeasure(FILE *fid, MSEBoxModel *bm);
+void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, double Bcurr, double scaler, double mFC);
 
 /* Output files */
 FILE * initAnnCatchFile(MSEBoxModel *bm);
@@ -148,6 +149,8 @@ FILE * initAnnEffortFile(MSEBoxModel *bm);
 FILE * initAnnRecCatchFile(MSEBoxModel *bm);
 FILE * initAnnTACFile(MSEBoxModel *bm);
 FILE * initPMeasureFile(MSEBoxModel *bm);
+FILE * initAnnBrokenStickFile(MSEBoxModel *bm);
+
 
 /* Functions to deal with allocated and freeing the management module data structure */
 void allocateManageStruct(MSEBoxModel *bm);
