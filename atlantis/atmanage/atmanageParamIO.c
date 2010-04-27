@@ -19,6 +19,10 @@
 					Corrected bug in DISCRDchange parameter read in (had counter as Q_num_changes_id
 					instead of DISCRD_num_changes_id).
 
+					27-04-2010 Bec Gorton
+					Added code to check that management parameters are read in. The code will quit if values are
+					not found in the input file.
+
 *********************************************************************/
 
 /*  Open library routines */
@@ -250,6 +254,7 @@ void manage_readGroupParams ( MSEBoxModel *bm, FILE *inputFP, int index)
     double *values = 0;
 	hash *hash_pt;
 	char tempStr[50];
+	int found = FALSE;
 
 	// Add the values to the hash table for this param.
 	hash_pt = addGroupSpecificChecks(bm, index);
@@ -259,6 +264,7 @@ void manage_readGroupParams ( MSEBoxModel *bm, FILE *inputFP, int index)
 
 	while(skipToKeyEndNoRewind ( inputFP, manageTags[index].tag) != 0)
 	{
+		found = TRUE;
 		// Skip the rest of the line.
 		fgets ( buf, buflen, inputFP );
 
@@ -328,6 +334,9 @@ void manage_readGroupParams ( MSEBoxModel *bm, FILE *inputFP, int index)
 		hash_destroy(hash_pt);
 
 		free(manageArrayStrings);
+	}
+	if(found == FALSE){
+		quit("manage setup failed to load the %s parameters from the management input file\n", manageTags[index].tag);
 	}
 
 }
@@ -1557,8 +1566,9 @@ void selectivityFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp 
     }
 
     readArray ( &values, bm->K_num_fisheries, valueStr, fp, checkType, str );
-    for ( i=0; i < bm->K_num_fisheries; i++ )
+    for ( i=0; i < bm->K_num_fisheries; i++ ){
         selectivity[speciesIndex][i][adultIndex] = values[i];
+    }
 
     // Free allocated memory
     free ( values );
