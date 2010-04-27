@@ -10,6 +10,9 @@
 	28/11/2008 Bec Gorton
 	Moved the static files into the manageModule so that they can be freed at the
 	end of the model run.
+
+	27-04-2010 Bec Gorton
+	Added code to print out information about the brokenStick management strategy.
 ******************************************************************************************/
 
 /*  Open library routines */
@@ -310,6 +313,38 @@ FILE * initAnnTACFile(MSEBoxModel *bm)
     return(fid);
 }
 
+
+FILE * initAnnBrokenStickFile(MSEBoxModel *bm)
+/* Routine to initialise catch information file */
+{
+    FILE *fid;
+    char fname[BMSLEN];
+	int sp, flag_sp, spid;
+
+	/** Create filename **/
+	sprintf(fname,"%s_BrokenStick.txt",bm->startfname);
+	printf("Creating %s\n",fname);
+
+    /** Create file **/
+    if( (fid=fopen(fname,"w")) == NULL )
+    	quit("initAnnBrokenStickFile: Can't open %s\n",fname);
+
+    /** Column definitions **/
+    fprintf(fid,"Time ");
+
+    fprintf(fid,"SpeciesName ");
+
+    fprintf(fid,"CurrentBiomass ");
+
+    fprintf(fid,"BrokenStickScaler ");
+
+    fprintf(fid,"ScaledmFC ");
+
+	fprintf(fid,"\n");
+    /* Return file pointer */
+    return(fid);
+}
+
 /******************************************************************************************
 File writing routines
 */
@@ -403,7 +438,7 @@ void writeAnnDiscardPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 
 	if( verbose > 1)
 		fprintf(stderr,"Write discards per fishery information\n");
-	fprintf(llogfp,"Write discards per fishery information\n");
+	//fprintf(llogfp,"Write discards per fishery information\n");
 
 	/* Write discard values */
 	for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){
@@ -485,4 +520,16 @@ void writeAnnTAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 
 	return;
 }
+
+/**
+ * \brief Write out
+ */
+void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, double Bcurr, double scaler, double mFC)
+{
+	if(bm->atManageModule->annBrokenStickfp == NULL){
+		bm->atManageModule->annBrokenStickfp = initAnnBrokenStickFile(bm);
+	}
+	fprintf(bm->atManageModule->annBrokenStickfp, "%s %s %e %e %e\n", bm->spNAME[species], bm->fisheryNAME[nf], Bcurr, scaler, mFC);
+}
+
 
