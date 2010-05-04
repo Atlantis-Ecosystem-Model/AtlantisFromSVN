@@ -104,7 +104,7 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 		totcatch = 0.0;
 		for(nstock=0; nstock<bm->K_num_stocks_per_sp; nstock++)
 			bm->RegionalData[sp][nstock][reg_catch_id] = 0;
-		
+
 		/* Get regional catch info */
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
 			for(ij=0; ij<bm->nbox; ij++){
@@ -145,7 +145,7 @@ void Total_effort(MSEBoxModel *bm, FILE *llogfp)
 							*/
 							nstock = bm->regID[ij];
 						}
-						
+
 						bm->RegionalData[sp][nstock][reg_catch_id] += bm->CumCatch[sp][nf][ij][k];
 						totcatch += bm->CumCatch[sp][nf][ij][k];
 					}
@@ -583,8 +583,8 @@ Returns a scalar to adjust realised effort by to take into account TAC issues
 double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp)
 {
 	int sp = 0, nstock = 0, max_sp = 0, taccount = 0, sp_basket_mem = 0, regtaccount = 0, nreg = 0,
-		co_basket_sp = 0, flagTACparticipate = 0, sp_reg = 0, sp_TAC_mgmt = 0, sp_coTAC_mgmt = 0, 
-		nf = 0, cumTripLim_mgmt = 0, Right_To_Count = 0, sp_basketTAC_mgmt = 0, sp_regionalTAC_mgmt = 0, 
+		co_basket_sp = 0, flagTACparticipate = 0, sp_reg = 0, sp_TAC_mgmt = 0, sp_coTAC_mgmt = 0,
+		nf = 0, cumTripLim_mgmt = 0, Right_To_Count = 0, sp_basketTAC_mgmt = 0, sp_regionalTAC_mgmt = 0,
 		nid = 0, flag_commonpool_TAC = 0, in_quota = 0;
 	double TAC = 0, basketCatch = 0, regTAC_scale = 0, regC_scale = 0, baseEFF_scale1 = 0, baskEFF_scale1 = 0,
 		regEFF_scale1 = 0, CumCatch = 0;
@@ -752,7 +752,7 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp)
 
 						/*
 						if(bm->dayt > bm->checkstart)
-							fprintf(llogfp,"time: %e, Cumulative regional catch of %s (%e) is over TAC (%e) for fishery %s in region %d\n", 
+							fprintf(llogfp,"time: %e, Cumulative regional catch of %s (%e) is over TAC (%e) for fishery %s in region %d\n",
 								bm->dayt, bm->spNAME[sp], (bm->TotCumCatch[sp][fishery_id] * regC_scale), TAC, bm->fisheryNAME[fishery_id], nreg);
 						*/
 					}
@@ -770,8 +770,8 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp)
 					taccount++;
 				}
 			}
-			max_sp = (int)(bm->FISHERYprms[fishery_id][max_num_sp_id], max_sp);
-			
+			max_sp = (int)(bm->FISHERYprms[fishery_id][max_num_sp_id]);
+
 			/*
 			if(bm->dayt > bm->checkstart)
 				fprintf(llogfp,"Time: %e %s regional taccount: %d, max_sp: %d\n",
@@ -1109,7 +1109,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 {
 	int  porti = 0, chkbox = 0, adjacent_to_effort = 0, flagexplore = 0, do_debug = 0, sp = 0, spcat = 0, nb = 0;
 	double mEff_offset = 0, mEffscale = 0, mEff_max = 0, mEff_a = 0, FCweight = 0, tempFCpressure = 0,
-		boxarea = 0, FCtestpressure = 0, das_effort = 0, maxdepth_constraint = 0, ntarget = 0, totFCweight = 0,
+		boxarea = 0, FCtestpressure = 0, maxdepth_constraint = 0, ntarget = 0, totFCweight = 0,
 		FCpressure = 0, grow_effort = 0, current_CPUE = 0, CPUEshift = 0, port_bit = 0, cpue_bit = 0, CPUE_and_port = 0,
 		mindepth_constraint = 0;
 	double active_scale = 86400.0 / bm->dt;
@@ -1302,7 +1302,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		} else {
 			/** Old code - no longer used as fleet movement model verified **
 			if(bm->pseudo_assess && !bm->dynanyway){
-				/* If using pseudo assessment then use this as fast proxy until can double check fleet movement model *
+				// If using pseudo assessment then use this as fast proxy until can double check fleet movement model
 				das_effort = bm->totOldEffort[fishery_id];
 				if(das_effort < (bm->FISHERYprms[fishery_id][reset_id] * (1.0 - bm->FISHERYprms[fishery_id][CPUE_effort_scale_id]) * bm->FISHERYprms[fishery_id][EffortLevel_id]))
 					das_effort = bm->FISHERYprms[fishery_id][reset_id] * (1.0 - bm->FISHERYprms[fishery_id][CPUE_effort_scale_id]) * bm->FISHERYprms[fishery_id][EffortLevel_id];
@@ -1356,7 +1356,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 					/* Buy in new effort */
 					grow_effort = 1.0 + CPUEshift;
 
-					//fprintf(llogfp,"Time: %e, Box%d growing effort by %e (cpue: %e vs thresh: %e)\n", 
+					//fprintf(llogfp,"Time: %e, Box%d growing effort by %e (cpue: %e vs thresh: %e)\n",
 					//	bm->dayt, ij, grow_effort, current_CPUE, bm->FISHERYprms[fishery_id][mEff_thresh_top_id]);
 
 				} else if( current_CPUE < bm->FISHERYprms[fishery_id][mEff_thresh_id]){
@@ -1365,7 +1365,7 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 					if(grow_effort < 0.0)
 						grow_effort = 0.0;
 
-					//fprintf(llogfp,"Time: %e, Box%d shrinking effort by %e (cpue: %e vs thresh: %e)\n", 
+					//fprintf(llogfp,"Time: %e, Box%d shrinking effort by %e (cpue: %e vs thresh: %e)\n",
 					//	bm->dayt, ij, grow_effort, current_CPUE, bm->FISHERYprms[fishery_id][mEff_thresh_id]);
 
 				}
@@ -1609,7 +1609,7 @@ void Check_For_Active_MPA(MSEBoxModel *bm, int fishery_id)
 	if(effort_scale[fishery_id][target_tac_id] != 1.0)
 		trigger_tripped = 1;
 	if(effort_scale[fishery_id][endangered_tac_id] != 1.0)
-		end_trigger_tripped;
+		end_trigger_tripped = 1;
 
 	flagfcmpa = (int)(bm->FISHERYprms[fishery_id][flagmpa_id]);
 
@@ -1918,12 +1918,12 @@ void CalcPortContrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmodel, FIL
 				//	bm->dayt, ij, bm->fisheryNAME[fishery_id], bm->PortContrib[ij][fishery_id][pvalue_id], port_bit);
 			}
 			newport += bm->PortContrib[ij][fishery_id][pvalue_id];
-		} 
+		}
 		/* Rescale if necessary */
 		for(ij=0; ij<bm->nbox; ij++){
 			if(bm->PortContrib[ij][fishery_id][clipped_id] < 1){
 				bm->PortContrib[ij][fishery_id][pvalue_id] *= (bm->totPortContrib[fishery_id][simple_id]) / (newport + small_num);
-			
+
 				//fprintf(llogfp, "Time: %e, box: %d, %s final portcontrib: %e\n",
 				//	bm->dayt, ij, bm->fisheryNAME[fishery_id], bm->PortContrib[ij][fishery_id][pvalue_id]);
 			}

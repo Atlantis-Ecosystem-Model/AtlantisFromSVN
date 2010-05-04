@@ -1912,7 +1912,6 @@ void managePostLoadArrayAllocation ( MSEBoxModel *bm )
     int nimpactsp = bm->K_num_impacted_sp;
     int ncells = bm->nbox;
     int nfleets = bm->K_num_fisheries;
-    int ncohorts = bm->K_num_cohorts;
 	int nbasket = bm->K_num_basket;
 	int nfishedtacsp = bm->K_num_fishedtac_sp;
 	int nfishedsp = bm->K_num_fished_sp;
