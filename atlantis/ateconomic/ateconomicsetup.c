@@ -159,10 +159,10 @@ void setUpEntryNames(MSEBoxModel *bm)
 void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 {
 	char   economicsfile[120];
-	double this_catch = 0.0, this_effort = 0, max_month_effort = 0, down_time = 0, tot_quota_owned = 0, tot_TAC = 0, loadDetFC = 0, totTAC = 0;
+	double this_catch = 0.0, this_effort = 0, max_month_effort = 0, down_time = 0, tot_quota_owned = 0, tot_TAC = 0, loadDetFC = 0;
 	double divnumhr = 1.0 / 24.0;
 	int i = 0, b = 0, nf = 0, ns = 0, porti = 0, home_port = 0, mth = 0, sp = 0, spp_id = 0, quitcheck = 0, in_quota = 0,
-		trade_sp = 0, flagspdiscard = 0, chrt = 0, nid = 0;
+		trade_sp = 0, flagspdiscard = 0, chrt = 0;
 	int maxmonth = 12;
 	int key_id = 0;		// As only one economic property time series thus far - FIX make this read from array if get multiple time series
 	char convertedFileName[50];
