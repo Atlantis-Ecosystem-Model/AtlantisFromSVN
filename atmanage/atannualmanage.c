@@ -930,8 +930,8 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp)
 			if(Bcurr >= BrefA){
 				/* Greater than BrefA (e.g. B48) so use F48 */
 				fprintf(llogfp, "Option A selected - Bcurr >= BrefA.\n");
-				//FTARG = FrefA;
-				FTARG = Fcurr;
+				FTARG = FrefA;
+				//FTARG = Fcurr;
 			} else if((Bcurr < BrefA) && (Bcurr >= BrefB)){
 				fprintf(llogfp, "Option B selected - (Bcurr < BrefA) && (Bcurr >= BrefB).\n");
 				/* Less than BrefA and greater than BrefB (e.g. B40), for stability remain at F48 */
@@ -983,7 +983,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp)
  ******************************************************************************/
 void Do_MSY_Management(MSEBoxModel *bm, FILE *llogfp)
 {
-	int sp = 0, nf = 0, use_lever = 0, tier = 0, nid = 0, update_scale = 0,
+	int sp = 0, nf = 0, use_lever = 0, nid = 0, update_scale = 0,
 		update_season = 0, fishstartday = 0, fishendday = 0, season_length = 0,
 		newfishendday = 0, tempendday;
 	double new_scale = 0.0, avg_scale = 0.0, num_scale = 0.0, min_scale = 0.0,
