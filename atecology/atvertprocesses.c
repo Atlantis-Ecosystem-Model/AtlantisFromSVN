@@ -136,6 +136,11 @@
 
 			01-03-2010 Bec Gorton
 			Added code for vertebrate larval dispersion.
+
+			04-05-2010 Bec Gorton
+			Changed the Vertebrate_Assess_Enviro function to use the new Get_Accumulative_Change_Scale to calculate the habitat
+			scaling value for each habitat type. This could potentially change output as more than one scaling event can take
+			place at any time.
 ***************************************************************************************
 
 Table 1. Summary of Model State Variables.
@@ -243,11 +248,12 @@ Light							IRR	W m-2
 void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double **cover_info,
 							  double cdepth, FILE *llogfp)
 {
-	double Kcov_juv = 0, Bcov_juv = 0, Kcov_ad = 0, Bcov_ad = 0, cover = 0, end_date = 0, BEDmultA = 0, BEDmultB = 0,
-		BEDstart = 0, BEDperiod = 0;
+	double Kcov_juv = 0, Bcov_juv = 0, Kcov_ad = 0, Bcov_ad = 0, cover = 0;
+	//double end_date = 0, BEDmultA = 0, BEDmultB = 0, BEDstart = 0, BEDperiod = 0;
 	int sp_likeREEF = 0, sp_likeFLAT = 0, sp_likeCANYON = 0, sp_likeBFS = 0, sp_likeBFD = 0, sp_likeSG = 0,
-		sp_likeMA = 0, stage = 0, kij = 0, i = 0, now_change = 0, past_change = 0, sp_likeBFF = 0, sp_likeSOFT = 0,
+		sp_likeMA = 0, stage = 0, kij = 0, sp_likeBFF = 0, sp_likeSOFT = 0,
 		sp_likeMB = 0;
+	//int now_change = 0, past_change = 0, i = 0;
 
 	int habitat_dependent = 0;
 
@@ -260,38 +266,50 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 	if(bm->flaghabdepend && habitat_dependent) {
 
 		/* Determine coastal habitat degradation effects */
-		for(kij=0; kij<bm->K_num_bed_types; kij++){
-			if( Box_degradedi[boxin] && (cdepth < -250) && bm->flagdegrade && (bm->dayt >= BEDchange[kij][0][start_id]) && (BEDchange[kij][0][start_id] != 0) ){
-				for(i=0; i<BEDchange_max_num; i++){
-					if( bm->dayt >= BEDchange[kij][i][start_id])
-						now_change = i;
-				}
-				end_date = (BEDchange[kij][now_change][start_id] + BEDchange[kij][now_change][period_id]);
-				past_change = now_change - 1;
-				BEDmultA = BEDchange[kij][now_change][mult_id];
-				if(now_change > 0)
-					BEDmultB = BEDchange[kij][past_change][mult_id];
-				else
-					BEDmultB = 1;
-				BEDstart = BEDchange[kij][now_change][start_id];
-				BEDperiod = BEDchange[kij][now_change][period_id] + small_num;
 
-				if( end_date < bm->dayt ){
-					/* Change over */
-					BED_scale[kij] = BEDmultA;
-				} else {
-					/* Change still underway - calculate scaling based on time elapsed
-					since change started */
-					if( BEDmultA >= BEDmultB ){
-						BED_scale[kij] = BEDmultB + (BEDmultA - BEDmultB) * (bm->dayt - BEDstart) / BEDperiod;
-					} else {
-						BED_scale[kij] = BEDmultB - (BEDmultB - BEDmultA) * (bm->dayt - BEDstart) / BEDperiod;
-					}
-				}
-			} else {
+		for(kij=0; kij<bm->K_num_bed_types; kij++){
+			if( Box_degradedi[boxin] && (cdepth < -250) && bm->flagdegrade){
+				BED_scale[kij] = Get_Accumulative_Change_Scale(bm, BEDchange_max_num, BEDchange[kij]);
+			}else{
 				BED_scale[kij] = 1.0;
 			}
 		}
+		//BED_scale[kij] = Get_Accumulative_Change_Scale(bm, BEDchange_max_num, BEDchange[kij]);
+
+//		for(kij=0; kij<bm->K_num_bed_types; kij++){
+//			if( Box_degradedi[boxin] && (cdepth < -250) && bm->flagdegrade && (bm->dayt >= BEDchange[kij][0][start_id]) && (BEDchange[kij][0][start_id] != 0) ){
+//				for(i=0; i<BEDchange_max_num; i++){
+//					if( bm->dayt >= BEDchange[kij][i][start_id])
+//						now_change = i;
+//				}
+//				end_date = (BEDchange[kij][now_change][start_id] + BEDchange[kij][now_change][period_id]);
+//				past_change = now_change - 1;
+//				BEDmultA = BEDchange[kij][now_change][mult_id];
+//				if(now_change > 0)
+//					BEDmultB = BEDchange[kij][past_change][mult_id];
+//				else
+//					BEDmultB = 1;
+//				BEDstart = BEDchange[kij][now_change][start_id];
+//				BEDperiod = BEDchange[kij][now_change][period_id] + small_num;
+//
+//				if( end_date < bm->dayt ){
+//					/* Change over */
+//					BED_scale[kij] = BEDmultA;
+//				} else {
+//					/* Change still underway - calculate scaling based on time elapsed
+//					since change started */
+//					if( BEDmultA >= BEDmultB ){
+//						BED_scale[kij] = BEDmultB + (BEDmultA - BEDmultB) * (bm->dayt - BEDstart) / BEDperiod;
+//					} else {
+//						BED_scale[kij] = BEDmultB - (BEDmultB - BEDmultA) * (bm->dayt - BEDstart) / BEDperiod;
+//					}
+//				}
+//			} else {
+//				BED_scale[kij] = 1.0;
+//			}
+//			fprintf(llogfp, "guildcase = %d, boxin = %d, BED_scale[kij] = %e\n", guildcase, boxin, BED_scale[kij]);
+//		}
+//
 
 		for(stage=0; stage<2; stage++){
 			/* Habitat preferences */
@@ -802,10 +820,10 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	FSBDR = bm->SP_prms[guildcase][FSBDR_id];
 
 	if(chrt < age_mat){
-		mL = bm->SP_prms[guildcase][jmL_id];
+		mL = Ecology_Get_Species_LMort(bm, llogfp, guildcase, juv_id, bm->current_box);
 		mQ = bm->SP_prms[guildcase][jmQ_id];
 	} else {
-		mL = bm->SP_prms[guildcase][mL_id];
+		mL = Ecology_Get_Species_LMort(bm, llogfp, guildcase, adult_id, bm->current_box);
 		mQ = bm->SP_prms[guildcase][mQ_id];
 	}
 
