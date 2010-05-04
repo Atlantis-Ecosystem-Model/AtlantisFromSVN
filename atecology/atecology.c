@@ -153,6 +153,11 @@
 				Fixed a bug in the code that calculated bm->calcFnum. This was taking into account the bm->VERT_PREYeaten value
 				for the group but it should only be mortality due to fishing.
 
+				04-05-2010 Bec Gorton
+				Change the habitat scaling code to use the new generic Get_Accumulative_Change_Scale function
+				to calculate the level of scaling on a habitat. This will also change the way that the scaling is done -
+				its now accummulative so more than one scaling event can take place at any given timestep.
+
 **************************************************************************************
 
   General Notes:
@@ -362,9 +367,6 @@ void initialiseEcologyArrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it
  *****************************************************************************/
 void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double dtsz, FILE *llogfp){
 
-
-/** Define local variables and data **/
-	double loss, gain;
   /* Define biomass names */
   double   MB = 0, PL = 0, PS = 0, DF = 0, ZG = 0, ZL = 0, ZM = 0, ZS = 0, PB = 0, DC = 0, DL = 0,
       DR = 0, DON = 0, NH = 0, NO = 0, O2 = 0, IRR = 0, Si = 0, DSi = 0, jCEP = 0, aCEP = 0, CEP_biomass = 0,
@@ -2209,7 +2211,6 @@ Diagnostic variables and ecological indicators
 
 	/* Update mortality estimates - these will be multipled by dt during the integration step of the code */
     for(guild=0; guild<bm->K_num_vert_sp; guild++){
-        int n;
 
         /* For use in pseudo F estimate */
         fished_chrt = (int)(bm->SP_prms[guild][Age95pcntV_id]);
@@ -3214,7 +3215,7 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
   double   DLscale = 0, DRscale = 0, sDLscale = 0, sDRscale = 0, sDCscale = 0;
 
   /* Define habitat modification names */
-  double   end_date = 0, BEDmultA = 0, BEDmultB = 0, BEDstart = 0, BEDperiod = 0;
+  //double   end_date = 0, BEDmultA = 0, BEDmultB = 0, BEDstart = 0, BEDperiod = 0;
 
   /* Define ecological indicators */
   double   DivHere = 0, InfEpiRatio = 0;
@@ -3224,8 +3225,9 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
 	  smFlux = 0, smFlux1 = 0, smFlux2 = 0, epiFlux = 0, epiFlux1 = 0,
 	  epiFlux2 = 0, epiFishing = 0, TotFlux = 0;
 
+  //int now_change = 0, past_change = 0;
 
-  int      guild = 0, guildcat = 0, kij = 0, i = 0, now_change = 0, past_change = 0,
+  int      guild = 0, guildcat = 0, kij = 0, i = 0,
 	  flag_sp = 0, active_sp = 0,   nf = 0, flagjuv_sp = 0,
 	  fished_chrt = 0;
 
@@ -3486,38 +3488,53 @@ Determine habitat degradation scalar. For those cases where coastal development
 and pollution have degraded the base available habitat for biogenic habitat
 constituents such as the macrophytes and filter feeders.
 **/
-	for(kij=0; kij<bm->K_num_bed_types; kij++){
-		if( Box_degradedi[bm->current_box] && bm->flagdegrade && (bm->dayt >= BEDchange[kij][0][start_id]) && (BEDchange[kij][0][start_id] != 0) ){
-			for(i=0; i<BEDchange_max_num; i++){
-				if( bm->dayt >= BEDchange[kij][i][start_id])
-					now_change = i;
-			}
-			end_date = (BEDchange[kij][now_change][start_id] + BEDchange[kij][now_change][period_id]);
-			past_change = now_change - 1;
-			BEDmultA = BEDchange[kij][now_change][mult_id];
-			if(now_change > 0)
-				BEDmultB = BEDchange[kij][past_change][mult_id];
-			else
-				BEDmultB = 1;
-			BEDstart = BEDchange[kij][now_change][start_id];
-			BEDperiod = BEDchange[kij][now_change][period_id] + small_num;
 
-			if( end_date < bm->dayt ){
-				/* Change over */
-				BED_scale[kij] = BEDmultA;
-			} else {
-				/* Change still underway - calculate scaling based on time elapsed
-				since change started */
-				if( BEDmultA >= BEDmultB ){
-					BED_scale[kij] = BEDmultB + (BEDmultA - BEDmultB) * (bm->dayt - BEDstart) / BEDperiod;
-				} else {
-					BED_scale[kij] = BEDmultB - (BEDmultB - BEDmultA) * (bm->dayt - BEDstart) / BEDperiod;
-				}
+	for(kij=0; kij<bm->K_num_bed_types; kij++){
+		if( Box_degradedi[bm->current_box] && bm->flagdegrade){
+			BED_scale[kij] = Get_Accumulative_Change_Scale(bm, BEDchange_max_num, BEDchange[kij]);
+			if(bm->debug == clam_debug){
+				fprintf(llogfp, "Habitat Scaling %d in box %d scaling factor = %e\n", kij, bm->current_box, BED_scale[kij]);
 			}
-		} else {
+		}else{
 			BED_scale[kij] = 1.0;
 		}
 	}
+
+//	for(kij=0; kij<bm->K_num_bed_types; kij++){
+//		if( Box_degradedi[bm->current_box] && bm->flagdegrade && (bm->dayt >= BEDchange[kij][0][start_id]) && (BEDchange[kij][0][start_id] != 0) ){
+//			for(i=0; i<BEDchange_max_num; i++){
+//				if( bm->dayt >= BEDchange[kij][i][start_id])
+//					now_change = i;
+//			}
+//			end_date = (BEDchange[kij][now_change][start_id] + BEDchange[kij][now_change][period_id]);
+//			past_change = now_change - 1;
+//			BEDmultA = BEDchange[kij][now_change][mult_id];
+//			if(now_change > 0)
+//				BEDmultB = BEDchange[kij][past_change][mult_id];
+//			else
+//				BEDmultB = 1;
+//			BEDstart = BEDchange[kij][now_change][start_id];
+//			BEDperiod = BEDchange[kij][now_change][period_id] + small_num;
+//
+//			if( end_date < bm->dayt ){
+//				/* Change over */
+//				BED_scale[kij] = BEDmultA;
+//			} else {
+//				/* Change still underway - calculate scaling based on time elapsed
+//				since change started */
+//				if( BEDmultA >= BEDmultB ){
+//					BED_scale[kij] = BEDmultB + (BEDmultA - BEDmultB) * (bm->dayt - BEDstart) / BEDperiod;
+//				} else {
+//					BED_scale[kij] = BEDmultB - (BEDmultB - BEDmultA) * (bm->dayt - BEDstart) / BEDperiod;
+//				}
+//			}
+//		} else {
+//			BED_scale[kij] = 1.0;
+//		}
+//		if(BED_scale[kij] > 1.0)
+//			fprintf(llogfp, "Habitat Scaling %d in box %d scaling factor = %e\n",
+//					kij, bm->current_box, BED_scale[kij]);
+//	}
 
 /**
 Macrophytobenthos growth.
@@ -4590,7 +4607,6 @@ Diagnostic variables
 
 	/* Now do invertebrates */
     for(guild=bm->K_num_vert_sp; guild<bm->K_num_tot_sp; guild++){
-        int n;
 
 
 		fished_chrt = (FunctGroupArray[guild].numCohorts/2);
