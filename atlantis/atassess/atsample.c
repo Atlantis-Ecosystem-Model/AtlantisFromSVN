@@ -218,3 +218,29 @@ void Annual_Assess_Schedule(MSEBoxModel *bm, FILE *llogfp)
 
 	return;
 }
+
+/**
+ * \Return the value of the sample in the given zone.
+ *
+ */
+double Get_Physical_Sampled_Value(MSEBoxModel *bm, int sample, int b){
+
+	int zone;
+
+	zone = bm->boxes[b].zone - 1;
+
+	/* Not 100% sure this is correct - dividing by the sampleingsize */
+	return samplephys[sample - 2][zone][sample_id]/(phys_samplingsize * bm->annual_sample);
+}
+
+/**
+ * \Return the Standard Deviation of the sample in the given zone.
+ *
+ */
+double Get_Physical_Sampled_SD(MSEBoxModel *bm, int sample, int b){
+	int zone;
+
+	zone = bm->boxes[b].zone - 1;
+	return physicalSigma[sample][zone];
+
+}

@@ -54,10 +54,15 @@
 					for continuous sampling rather than annual only
 
 					3/01/2009 Beth Fulton
-					Moved the bm->annual_sample iteration to before sampling so instead of testing versus 
+					Moved the bm->annual_sample iteration to before sampling so instead of testing versus
 					ZERO for whether initialisation is needed, now need to test on if(bm->annual_sample == 1).
 					Also added MSEBoxModel as required variable in call to SortLengthWeight().
 
+					26-04-2010 Bec Gorton
+					Added code to store the coefficent of variance values for the physical
+					properties that are sampled so the SD values can be calculated. Also added code to
+					sample the physical properties a given number of times. This is used in the Atlantis-CLAM
+					integeration code so we can get a sampling SD.
 *********************************************************************/
 
 #include <stdio.h>
@@ -83,7 +88,7 @@ void InitArray(MSEBoxModel *bm)
 	for(b=0; b<bm->nfzones; b++){
 		for(k=0; k<3; k++)
 			sampleprocess[k][b][sample_id] = 0.0;
-		for(k=0; k<6; k++)
+		for(k=0; k<num_sampled_phy_id - 2; k++)
 			samplephys[k][b][sample_id] = 0.0;
 		for(k=0; k<bm->K_num_invert+bm->K_num_detritus; k++)
 			samplebiom[k][b][sample_id] = 0.0;
@@ -139,11 +144,27 @@ Total coefficient of variation, omitting detritus (i.e. live groups only)
 	return;
 }
 
+/**
+ * \brief Sample the physical properties.
+ *
+ *
+ */
+static void SamplePhysicalProperty(MSEBoxModel *bm, int propertyIndex, int bb, int box, int zone, double k_avg, double k_var){
+	double raw, sample;
+
+	raw = phys[propertyIndex][box];
+	sample = Add_Error(flagphys, raw, k_avg, k_var);
+	samplephys[propertyIndex - 2][zone][sample_id] += sample * samplearea[bb];
+	cvphys[0][propertyIndex][zone]+= sample;// * samplearea[bb];
+	cvphys[1][propertyIndex][zone]+= sample*sample ;//(sample * samplearea[bb]) * (sample * samplearea[bb]);
+	cvphys[2][propertyIndex][zone]++;
+}
+
 void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 /* Fisheries independent sampling of invertebrates and physical characteristics
 */
 {
-	int bb = 0, b = 0, i = 0, j = 0, z = 0, chrt = 0, flag = 0;
+	int bb = 0, b = 0, i = 0, j = 0, z = 0, chrt = 0, flag = 0, sampleIndex;
 	double raw = 0, sample = 0, k_avg = 0, k_var = 0, min = 0, correct_size = 0;
 
 	/* Intialise CV arrays */
@@ -152,6 +173,12 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 			for(chrt=0; chrt<3; chrt++)
 				cvsample[chrt][j][z] = 0.0;
 		zasum[z] = 0.0;
+
+		zoneboxes[z] = 0;
+		/* Init the physcial cv array */
+		for(j = 0; j < num_sampled_phy_id; j++)
+			for(chrt=0; chrt<3; chrt++)
+				cvphys[chrt][j][z] = 0.0;
 	}
 
 	/* Calculate proportional area sampled at each site */
@@ -159,6 +186,7 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 		b = bm->nsboxes[bb];
 		z = bm->boxes[b].zone - 1;
 		zasum[z] += bm->boxes[b].area;
+		zoneboxes[z]++;
 	}
 	bm->totarea = 0;
 	bm->inshorearea = 0.0;
@@ -170,8 +198,7 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 		else
 			bm->offshorearea += zasum[bb];
 	}
-	/* Normalise relative areas */
-	bm->inshorearea /= (bm->totarea + TINY);
+	/* Normalise relative areas */	bm->inshorearea /= (bm->totarea + TINY);
 	bm->offshorearea /= (bm->totarea + TINY);
 
 	for(bb=0; bb<bm->nsbox; bb++){
@@ -192,18 +219,17 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 
 		if(bm->flagecosysassess){
 			/* Physical characteristics */
-			raw = phys[salinity_id][b];
-			sample = Add_Error(flagphys, raw, k_avgsalt, k_varsalt);
-			samplephys[0][z][sample_id] += sample * samplearea[bb];
-			for(i=light_wc_id; i<don_wc_id; i++){
-				raw = phys[i][b];
-				sample = Add_Error(flagphys, raw, k_avgphys, k_varphys);
-				samplephys[i-2][z][sample_id] += sample * samplearea[bb];
-			}
-			for(i=don_wc_id; i<vol_id; i++){
-				raw = phys[i][b];
-				sample = Add_Error(flagphys, raw, k_avgnuts, k_varnuts);
-				samplephys[i-2][z][sample_id] += sample * samplearea[bb];
+			for(sampleIndex = 0; sampleIndex < phys_samplingsize; sampleIndex++){
+
+				SamplePhysicalProperty(bm, salinity_id, bb, b, z, k_avgsalt, k_varsalt);
+				SamplePhysicalProperty(bm, temperature_id, bb, b, z, k_avgsalt, k_varsalt);
+
+				for(i=light_wc_id; i<don_wc_id; i++){
+					SamplePhysicalProperty(bm, i, bb, b, z, k_avgphys, k_varphys);
+				}
+				for(i=don_wc_id; i<vol_id; i++){
+					SamplePhysicalProperty(bm, i, bb, b, z, k_avgnuts, k_varnuts);
+				}
 			}
 			/* Processes */
 			for(i=0; i<3; i++){
@@ -455,8 +481,8 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 			correct_size = numsteps;
 
 			/* Physical characteristics */
-			for(i=salinity_id-2; i<vol_id-2; i++)
-				samplephys[i][z][sample_id] /= correct_size;
+			for(i=0; i<num_sampled_phy_id-2; i++)
+				samplephys[i - 2][z][sample_id] /= correct_size;
 			/* Processes */
 			for(i=0; i<3; i++)
 				sampleprocess[i][z][sample_id] /= correct_size;
@@ -471,8 +497,8 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 				sampleeat[i][z][sample_id] /= correct_size;
 		}
 		if(verbose > 2 && bm->flagecosysassess){
-			for(i=salinity_id-2; i<vol_id-2; i++)
-				fprintf(ofp,"samplephys[%d][%d]: %e\n", i, z, samplephys[i][z][sample_id]);
+			for(i=0; i<num_sampled_phy_id-2; i++)
+				fprintf(ofp,"samplephys[%d][%d]: %e\n", i, z, samplephys[i - 2][z][sample_id]);
 			/* Processes */
 			for(i=0; i<3; i++)
 				fprintf(ofp,"sampleprocess[%d][%d]: %e\n", i, z, sampleprocess[i][z][sample_id]);
@@ -924,7 +950,7 @@ as the collected records */
 
 	Collect annual fisheries data
 	*/
-	
+
 	if(bm->annual_sample == numsteps){
 		for(b=0; b<bm->nbox; b++){
 			if( bm->boxes[b].type != BOUNDARY ) {
@@ -1660,7 +1686,7 @@ void SortLengthWeight(MSEBoxModel *bm, int casetype, int flag, int ni, int z, in
 			case 2:
 				q = Selectivity(l, fishery_id, 1, 1, ofp);
 				sizebins[sizeselectnums_id][i][z][k][casetype][id] += q;
-				nsq[i][z][k][id]++;			
+				nsq[i][z][k][id]++;
 				break;
 			default:
 				quit("flag for SortLengthWeight, must be 0, 1 or 2\n");

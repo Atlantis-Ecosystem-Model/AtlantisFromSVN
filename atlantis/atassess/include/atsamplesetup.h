@@ -11,6 +11,10 @@
     
     Revisions:      					
 
+
+	16-04-2010 Bec Gorton
+	Added the cvphys array so we can store the coefficient variance values for the physical properties that are
+	sampled.
 *********************************************************************/
 
 /* Index arrays */
@@ -25,6 +29,7 @@ char   **spNetName, **spInvName;
 int    *CON = 0;
 int    *InOffshorei = 0;
 int    *samplesize = 0;
+int 	phys_samplingsize = 0;
 
 double **aprm = 0;
 double *avginvsze = 0;
@@ -113,6 +118,7 @@ double *Rmax = 0;
 double *samplearea = 0;
 double *totalarea = 0;
 double *zonearea = 0;
+int    *zoneboxes; /* The number of boxes in a zone */
 
 double **biolbiom = 0;
 double **bioleat = 0;
@@ -180,6 +186,7 @@ int	   **stomachs = 0;
 double *sumDiet = 0;
 double **lhsmat = 0;
 double ***cvsample = 0;
+double ***cvphys = 0; /* Array to store coefficient variance values for the physical parameters that are sampled */
 double *food = 0;
 double *fooditems = 0;
 double **globalfledge = 0;
@@ -189,6 +196,11 @@ double **oi = 0;
 double **PBRglobal = 0;
 double *rhsmat = 0;
 double *zasum = 0;
+
+/* Arrays to store the standard deviation of sampled values */
+double **sampledSigma;
+double **physicalSigma;
+
 
 /* Indices arrays */
 double **avgtl = 0;

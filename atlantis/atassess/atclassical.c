@@ -31,6 +31,10 @@
 
 					16/8/2005 Put in default case for all switch statements
 
+					28-04-2010 Bec Gorton
+					Changed the Estimate_Other_AssessPrm function to use the new Ecology_Get_Species_LMort function
+					to get the linear mortality of a group - this function will calculate apply any scaling that should occur.
+
 *********************************************************************/
 
 #include <process.h>
@@ -972,7 +976,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 	double Bbeta = bm->NAssess[sp][est_bbeta_id];
 	double KWSR_sp = bm->SP_prms[sp][KWSR_id];
 	double KWRR_sp = bm->SP_prms[sp][KWRR_id];
-	double mL = bm->SP_prms[sp][mL_id];
+	double mL;// = bm->SP_prms[sp][mL_id];
 	double mQ = bm->SP_prms[sp][mQ_id];
 	double KSPA_sp = bm->SP_prms[sp][KSPA_id];
 	double FSP_sp = bm->SP_prms[sp][FSP_id];
@@ -1153,7 +1157,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 			calcM = (1.0 / yrs_included) * (log(start_N / (start_N - totDead_N + small_num)));
 			calcF = calcZ - calcM;
 
-			fprintf(ofp,"Time: %e, %s, yrs_included: %e, oldest: %e, youngest: %e, start_N: %e, totDead_N: %e, catch_N: %e, end_N: %e, calcZ: %e, calcM: %e, calcF: %e\n",
+			fprintf(ofp,"Time: %e, %s, yrs_included: %d, oldest: %d, youngest: %d, start_N: %e, totDead_N: %e, catch_N: %e, end_N: %e, calcZ: %e, calcM: %e, calcF: %e\n",
 				bm->dayt, bm->spNAME[sp], yrs_included, oldest_age, youngest_age, start_N, totDead_N, catch_N, end_N, calcZ, calcM, calcF);
 
 		} else {
@@ -1185,6 +1189,9 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 				//step2 = calcB * calcB / (step1 + small_num);
 				//calcE += (mL + mQ * step2) * step2;	
 				/* Other mortality */
+
+				/* Get the linear mortality for this group in the rep box */
+				mL = Ecology_Get_Species_LMort(bm, ofp, sp, adult_id, b);
 				calcE += (mL + mQ * calcB) * calcB;
 				for(pred=0; pred<bm->K_num_vert_sp; pred++){
 					/* Predation mortality */

@@ -96,6 +96,7 @@ extern char   **spNetName, **spInvName;
 extern int    *CON;
 extern int    *InOffshorei;
 extern int    *samplesize;
+extern int 		phys_samplingsize;
 
 extern double **aprm;
 extern double *avginvsze;
@@ -114,6 +115,7 @@ extern double *Rmax;
 extern double *samplearea;
 extern double *totalarea;
 extern double *zonearea;
+extern int    *zoneboxes;
 
 extern double **biolbiom;
 extern double **bioleat;
@@ -181,6 +183,7 @@ extern int	   **stomachs;
 extern double *sumDiet;
 extern double **lhsmat;
 extern double ***cvsample;
+extern double ***cvphys; /* Array to store coefficient variance values for the physical parameters that are sampled */
 extern double *food;
 extern double *fooditems;
 extern double **globalfledge;
@@ -190,6 +193,11 @@ extern double **oi;
 extern double **PBRglobal;
 extern double *rhsmat;
 extern double *zasum;
+
+/* Arrays to store the standard deviation of sampled values */
+extern double **sampledSigma;
+extern double **physicalSigma;
+
 
 /* Indices arrays */
 extern double **avgtl;
@@ -312,6 +320,7 @@ void    YearOfStomach(MSEBoxModel *bm, FILE *ofp);
 void    CalcABC(MSEBoxModel *bm, int z, int id);
 void    CalcAvgtl(MSEBoxModel *bm, double **tl, int id, FILE *ofp);
 void    CalcCV(MSEBoxModel *bm, int z);
+void 	Calculate_Phys_SD(MSEBoxModel *bm, int z);
 void    CalcDiscards(MSEBoxModel *bm, int z, int id);
 void    CalcDiv(MSEBoxModel *bm, FILE *ofp);
 void    CalcHabComplx(MSEBoxModel *bm, int z, int id);

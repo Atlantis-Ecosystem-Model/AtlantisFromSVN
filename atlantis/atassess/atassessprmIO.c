@@ -296,6 +296,9 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 		InOffshorei[b] = (int)(ddprms[b]);
 	}
 
+	/* Read in the sample size info */
+	readkeyprm_i(fp,"phys_samplingsize",&phys_samplingsize);
+
 	if( verbose )
 		printf("Read in flags\n");
 

@@ -70,7 +70,7 @@ void InitDataArray(MSEBoxModel *bm)
     for (b=0; b<bm->nbox; b++) {
         for (k=0; k<3; k++)
             physprocess[k][b] = 0.0;
-        for (k=0; k<9; k++)
+        for (k=0; k<num_sampled_phy_id; k++)
             phys[k][b] = 0.0;
         for (k=0; k<bm->K_num_invert+bm->K_num_detritus; k++)
             biolbiom[k][b] = 0.0;
@@ -208,6 +208,7 @@ values are read in and averaged or totalled ignoring depth structure.
             z = bm->boxes[b].zone - 1;
             zonearea[z] += bm->boxes[b].area;
 
+
             /* Move physical data from storage to data arrays
             with assumed data structure of
 
@@ -220,6 +221,9 @@ values are read in and averaged or totalled ignoring depth structure.
             phys[6][box][record_in_time] = don in water column
             phys[7][box][record_in_time] = din in water column
             phys[8][box][record_in_time] = volume
+            phys[9][box][record_in_time] = temperature
+            phys[10][box][record_in_time] = TSS
+            phys[11][box][record_in_time] = Nitrogen in water column
 
             Note that identity of samplephys[i] = phys[i-2]
             so samplephys[0] = phys[2] = salinity
@@ -243,6 +247,9 @@ values are read in and averaged or totalled ignoring depth structure.
                     phys[don_wc_id][b] += bm->wctr[b][k][DON_i];
                     phys[din_wc_id][b] += (bm->wctr[b][k][NH3_i] + bm->wctr[b][k][NO3_i]);
                     phys[vol_id][b] += bm->boxes[b].volume[k];
+                    phys[temperature_id][b] += bm->wctr[b][k][Temp_i];
+                    phys[TSS_id][b] += bm->wctr[b][k][SED_i];
+                    phys[o2_wc_id][b] += bm->wctr[b][k][Oxygen_i];
                 }
 
 
