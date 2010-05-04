@@ -77,6 +77,10 @@ ingroup atecology
 				16-08-2009 Bec Gorton
 				Changed the spawned_biomass calculation to use the species specific values
 				calculated in ParameterQ10.
+
+				28-04-2010 Bec Gorton
+				Changed the group process functions to use the new Ecology_Get_Species_LMort function
+				to get the linear mortality of a group - this function will calculate apply any scaling that should occur.
 ******************************************************************************/
 
 /*  Open library routines */
@@ -596,7 +600,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, int guild, int 
 					   double *spGRAZEinfo, double KDEP_sp)
 {
 	double SPmort = 0, SPmortNH = 0, SPgrazePB = 0, SPgrazeBB = 0, SPgrazeDR = 0, SPgrazeDL = 0, SPprodnDET = 0;
-	double mL_SP = bm->SP_prms[sp_id][mL_id] + mL_other;
+	double mL_SP = Ecology_Get_Species_LMort(bm, llogfp, sp_id, adult_id, bm->current_box)  + mL_other;
 	double mQ_SP = bm->SP_prms[sp_id][mQ_id];
 	double FDM_SP = bm->SP_prms[sp_id][FDMort_id];
 	double FDG_SP = bm->SP_prms[sp_id][FDG_id];
@@ -721,7 +725,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 {
 	double hN_sp = 0, hI_sp = 0, sp_grow = 0, scale_uptake = 0, uptakeNH = 0, uptakeNO = 0, uptakeSi = 0, uptakeFe = 0,
 		prop_daylight = 0;
-	double mL_sp = bm->SP_prms[sp_id][mL_id] + mL_other;
+	double mL_sp = Ecology_Get_Species_LMort(bm, llogfp, sp_id, adult_id, bm->current_box) + mL_other;
 
     if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
 		fprintf(llogfp, "Primary_Production parameters: sp_id = %d, micro_case = %d, lim_case = %d, macro_producer = %d, sp = %.20e, DIN = %.20e, NH = %.20e, NO = %.20e, Si = %.20e, Fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e, IRR = %.20e, KI_sp = %.20e, OPT_IRR_sp = %.20e, mum_sp = %.20e, E_sp = %.20e, KLYS_sp = %.20e, mL_other = %.20e, SPmax = %.20e, area_hab = %.20e, mL_sp = %.20e\n",
