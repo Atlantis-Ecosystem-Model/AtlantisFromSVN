@@ -47,9 +47,11 @@ int CLAM_Init(MSEBoxModel *bm){
 			fprintf(bm->logFile, "CLAMOutputOptions[%d].OutputStates[index] = %e\n", i, CLAMOutputOptions[i].OutputStates[index]);
 		}
 	}
-	Allocate_CLAM_Arrays(bm);
+
 
     Read_CLAM_Link_Params(bm, bm->CLAMLinkageprmIfname);
+
+	Allocate_CLAM_Arrays(bm);
 
     /* Create the CLAM ini file */
     //Create_CLAM_Ini_File(bm);
@@ -59,6 +61,7 @@ int CLAM_Init(MSEBoxModel *bm){
 
     return TRUE;
 }
+
 
 /**
  * \brief Allocate the arrays used in the code that determines the 'best' management scenario to implement
@@ -85,9 +88,13 @@ void Free_CLAM_Arrays(MSEBoxModel *bm){
     d_free3d(distance);
     d_free2d(euclidDistance);
     d_free1d(indicatorWeightings);
+    free(indicators);
+    free(CLAMScenarioOptions);
 }
 
-
+void CLAM_Free(MSEBoxModel *bm){
+	Free_CLAM_Arrays(bm);
+}
 /*
  * \brief Find the max number of output states from the CLAMOutputOptions array.
  */
