@@ -75,6 +75,9 @@
 					01-03-2010 Bec Gorton
 					Added code in AllocateArrayMemory() to allocate memory for the bm->connectivityMatrix and
 					bm->larvaldistrib arrays.
+
+					04-05-2010 Bec Gorton
+					Added new functions to get calculate the scaling factor from the given change parameter arrays.
 *********************************************************************/
 
 #include <stdio.h>
@@ -128,7 +131,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	char *pdest;
 	char tempStr[100];
     int guild;
-	FILE *fp;
 
 	logfp = NULL;
 	haltfp = NULL;
@@ -839,7 +841,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	if(bm->flag_skip_phys){
 		do_physics = 0;
 	}
-
+	printf("going CLAM init\n");
 	/* Read in the CLAMLinkage input file */
 #ifdef _LINKCLAM
 	if(do_CLAMLinkage){
@@ -1670,6 +1672,11 @@ void modelshutdown(MSEBoxModel *bm)
 	freeFishery(bm);
 	freePhysics(bm);
 
+
+	/* If defined free up the CLAM module */
+#ifdef _LINKCLAM
+	CLAM_Free(bm);
+#endif
 	/* Free memory allocated for the geometry. */
 	printf("Freeing box geometry\n");
 	freeMSEBoxModelGeom(bm);
@@ -2186,3 +2193,107 @@ int getTracerID(MSEBoxModel *bm, char *tracerName){
 
     return returnValue;
 }
+
+/**
+ * \brief Return the scaling factor that should be used at this timestep.
+ *
+ *
+ */
+FPTYPE Get_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray) {
+
+	int now_change, past_change, i;
+	FPTYPE scale = 0.0, end_date, multB, multA, start, period;
+
+	if ((bm->dayt >= changeArray[0][start_id]) && (changeArray[0][start_id] != 0)) {
+		for (i = 0; i < num_changes; i++) {
+			if (bm->dayt >= changeArray[i][start_id])
+				now_change = i;
+		}
+		end_date = (changeArray[now_change][start_id] + changeArray[now_change][period_id]);
+		past_change = now_change - 1;
+		multA = changeArray[now_change][mult_id];
+		if (now_change > 0)
+			multB = changeArray[past_change][mult_id];
+		else
+			multB = 1.0;
+		start = changeArray[now_change][start_id];
+		period = changeArray[now_change][period_id] + small_num;
+
+		if (end_date < bm->dayt)
+			scale = multA;
+		else {
+			if (multA > multB)
+				scale = multB + (multA - multB) * (bm->dayt - start) / period;
+			else
+				scale = multB - (multB - multA) * (bm->dayt - start) / period;
+		}
+	} else {
+		scale = 1.0;
+	}
+	return scale;
+}
+
+
+/**
+ * \brief Return the scaling factor that should be used at this timestep.
+ *
+ *
+ */
+FPTYPE Get_Accumulative_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray) {
+
+	int changeIndex;
+	FPTYPE scale = 1.0, end_date;
+
+	for (changeIndex = 0; changeIndex < num_changes; changeIndex++) {
+
+		if ((bm->dayt >= changeArray[changeIndex][start_id]) && (changeArray[0][start_id] != 0)) {
+
+			end_date =  changeArray[changeIndex][start_id] +  changeArray[changeIndex][period_id];
+
+			/* if the increase has finished then simply apply */
+			if(bm->dayt >= end_date){
+				scale = scale * changeArray[changeIndex][mult_id];
+			}else{
+				scale = scale * (changeArray[changeIndex][mult_id] * ((bm->dayt - changeArray[changeIndex][start_id]) / changeArray[changeIndex][period_id]));
+			}
+		}
+	}
+	return scale;
+}
+
+
+
+void Copy_Change_Values(MSEBoxModel *bm, double **originalArray, double **newArray, int size, double start, double period, double mult){
+
+	int arrayIndex, i;
+	int beenInserted = FALSE;
+
+	/* Now copy the values across inserting the new value in the correct place.*/
+	arrayIndex = 0;
+	if (size > 1) {
+		for (i = 0; i < size - 1; i++) {
+			if (beenInserted == FALSE) {
+				if (originalArray[i][start_id] > start) {
+					/* insert the new values into the array here */
+					newArray[arrayIndex][start_id] = start + bm->dayt;
+					newArray[arrayIndex][period_id] = period;
+					newArray[arrayIndex][mult_id] = mult;
+					arrayIndex++;
+					beenInserted = TRUE;
+				}
+			}
+			newArray[arrayIndex][start_id] = originalArray[i][start_id];
+			newArray[arrayIndex][period_id] = originalArray[i][period_id];
+			newArray[arrayIndex][mult_id] = originalArray[i][mult_id];
+
+			arrayIndex++;
+		}
+	}
+	/* Make sure the value has been inserted else insert it at the end */
+	if(beenInserted == FALSE) {
+		newArray[arrayIndex][start_id] = start + bm->dayt;
+		newArray[arrayIndex][period_id] = period;
+		newArray[arrayIndex][mult_id] = mult;
+	}
+}
+

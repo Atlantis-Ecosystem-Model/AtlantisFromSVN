@@ -653,7 +653,7 @@ int  readXMLValueInteger(int type, int localecotest, int isRequired, xmlNodePtr 
         printf("value = %d\n",value);
     valueCheck(valueName, value, entry_type);
     if (localecotest > 2)
-        printf("Ecosystem parameter: %s = %f\d\n", valueName, value);
+        printf("Ecosystem parameter: %s = %d\n", valueName, value);
 
     //free(valueStr);
     //xmlXPathFreeObject(node);
