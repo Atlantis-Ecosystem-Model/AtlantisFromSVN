@@ -125,6 +125,9 @@
 
                     01-03-2010 Bec Gorton
                     Added variables to the MSEBoxModel structure to store information about larval dispersion.
+
+                    19-04-2010 Bec Gorton
+                    Increased the number of physical parameters that are sampled in the assessment module.
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -2646,9 +2649,13 @@ volume                    8
 #define light_wc_id 3
 #define light_sed_id 4
 #define o2_sed_id 5
-#define don_wc_id 6
-#define din_wc_id 7
-#define vol_id 8
+#define o2_wc_id 6
+#define TSS_id 7
+#define don_wc_id 8
+#define din_wc_id 9
+#define vol_id 10
+#define temperature_id 11
+#define num_sampled_phy_id 12
 
 /******* Time series ids *******/
 #define interpolate_id 0
@@ -3298,6 +3305,7 @@ typedef struct
 	char    econprmIfname[BMSLEN];   /**< economics model parameter file */
 	char    functionGroupIfname[BMSLEN];   /**< functional group parameter file */
 	char    CLAMLinkageprmIfname[BMSLEN];   /**< The parameter file for the CLAM linkage code */
+	double  clamDay;
 
 	char    startfname[BMSLEN];		 /**< output base name - readin from command line and
 									    stored here so can create other files with this
@@ -3533,21 +3541,24 @@ typedef struct
 	 * Point source/sink list and constants
 	 */
 	/*@{*/
-    int    npss;            /**< Number of point source/sinks */
-    PointSourceSink *pss;   /**< List of point source/sinks */
-	double *nut_mult;        /**< Multiplier for gradually inc/dec nutrient inputs */
-	int    *pss_period;      /**< Period over which point source nutrients inc/dec */
-	int    *pss_start;       /**< Day increase/decreas of nutrients will begin */
-	int    nutrientchange;  /**< Switch to turn gradual nutrient change on */
-	int    pulsechange;     /**< Switch to turn pulse of nutrient change on */
-	int 	maxPSSVariables; 	/**< The maximum number of variables that are defined in any point source input */
-	double *nut_mult2;       /**< Multiplier for second round of gradually inc/dec nutrient inputs */
-	int    *pss_period2;     /**< Period over which second round of point source nutrients inc/dec */
-	int    *pss_start2;      /**< Day second round of increase/decreas of nutrients will begin */
-	int    change2;         /**< Switch to turn second gradual nutrient change on */
-
-    int    *psschange;  	/**< array of flags indicating whether pss can be scaled */
-	/*@}*/
+    int    npss;            	/**< Number of point source/sinks */
+    PointSourceSink *pss;  		/**< List of point source/sinks */
+//	double ***pss_mult;         /**< Multiplier for gradually inc/dec nutrient inputs */
+//	int    ***pss_period;       /**< Period over which point source nutrients inc/dec */
+//	int    ***pss_start;       	/**< Day increase/decreas of nutrients will begin */
+//	int    *pssNumChanges;  	/**< The number of nutrient changes for each point source.. */
+//	int    maxNumPssChanges;	/**< The max number of changes */
+	int    pulsechange;     	/**< Switch to turn pulse of nutrient change on */
+//	int 	maxPSSVariables;	/**< The maximum number of variables that are defined in any point source input */
+////	double *nut_mult2;       	/**< Multiplier for second round of gradually inc/dec nutrient inputs */
+////	int    *pss_period2;     	/**< Period over which second round of point source nutrients inc/dec */
+////	int    *pss_start2;      	/**< Day second round of increase/decreas of nutrients will begin */
+////	int    change2;         	/**< Switch to turn second gradual nutrient change on */
+//
+//
+//    int    ***psschange;  		/**< array of flags indicating whether pss can be scaled.
+//								 A value per variable in each point source input file*/
+//	/*@}*/
 
 	/**@name
 	 * Precipitation and evaporation
@@ -4539,6 +4550,7 @@ void    Starve_Notice(MSEBoxModel *bm, FILE *llogfp);
 void    TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcall, FILE *llogfp);
 
 /* Biological prototypes */
+double Ecology_Get_Species_LMort(MSEBoxModel *bm, FILE *llogfp, int speciesIndex, int ageClass, int box);
 double Spawn(int species, double KSPA_SP, double FSP_SP, double SN, double RN, double FSPB_SP, FILE *llogfp);
 
 void    Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp);
@@ -4623,9 +4635,12 @@ void	Total_effort(MSEBoxModel *bm, FILE *llogfp);
 void	Visit_Council(MSEBoxModel *bm, FILE *llogfp);
 void    Update_Habitat_Overlap(MSEBoxModel *bm, int b);
 void    UpdateTempCatchArray(MSEBoxModel *bm, FILE *llogfp);
+void 	Harvest_Scale_Q(MSEBoxModel *bm, int species, int fishery, double start, double period, double mult ,FILE *llogfp);
 
 /* Sampling error routines */
 double  Add_Error(int er_case, double true_val, double a, double v);
+double  Get_Physical_Sampled_Value(MSEBoxModel *bm, int sample, int zone);
+double 	Get_Physical_Sampled_SD(MSEBoxModel *bm, int sample, int zone);
 
 /* Assessment model routines */
 void    Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp);
