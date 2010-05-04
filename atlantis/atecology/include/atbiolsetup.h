@@ -81,6 +81,10 @@ double  *Ylocal = 0, /*Pointer to initial variables of the mixed cells */
 	*DYlocal = 0;/*Pointer to end variables of the mixed cells */
 
 double ****readinpopratio = 0;
+
+int   maxMortChange;
+int ***numMortChanges;
+double *****LinearMortChange = 0;
 /**************************************************************************************
 Defining pointers to arrays for preference and fish distribution
 - the names given are the same as the parameter

@@ -116,6 +116,11 @@ extern double	*****boxVERTpopratio, ****distribVERT_VERTICAL, ****readinpopratio
 
 extern double ****distrib_VERTICAL;
 
+extern int   maxMortChange;
+extern int ***numMortChanges;
+
+extern double *****LinearMortChange;
+
 extern double  *Ylocal, /*Pointer to initial variables of the mixed cells */
 	*DYlocal;/*Pointer to end variables of the mixed cells */
 
