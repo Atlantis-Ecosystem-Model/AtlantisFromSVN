@@ -80,7 +80,7 @@ void at_addToHash(HashArrayStruct *arrayStrings, int size, int index, hash *hash
 }
 
 void at_buildArrayStruct(HashArrayStruct *arrayStrings, int *index, char *paramString) {
-    sprintf(arrayStrings[*index].paramString, paramString);
+    sprintf(arrayStrings[*index].paramString, "%s", paramString);
     arrayStrings[*index].isLoaded = FALSE;
     (*index)++;
 }
@@ -134,8 +134,8 @@ void at_readParams
     // Loop through the tags.
     for (i = startIndex; i < endIndex; i++) {
 
-    	if(verbose > 1)
-    		fprintf(bm->logFile, "reading %s\n", paramStructArray[i].tag);
+//    	if(verbose > 1)
+//    		fprintf(bm->logFile, "reading %s\n", paramStructArray[i].tag);
 
         // Set up the hash table.
         hash_pt = paramStructArray[i].checkSetupFP(bm);

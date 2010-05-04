@@ -40,7 +40,7 @@ static int hash_grow(hash *h)
     old_recs_length = sizes[h->size_index];
     old_recs = h->records;
 
-    if (h->size_index == sizes_count - 1) return -1;
+    if ((int) h->size_index == sizes_count - 1) return -1;
     if ((h->records = calloc(sizes[++h->size_index],
                     sizeof(struct record))) == NULL) {
         h->records = old_recs;

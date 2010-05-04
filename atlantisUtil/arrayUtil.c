@@ -286,7 +286,7 @@ void Init5DArrayInt(int *****array, int dim1, int dim2, int dim3, int dim4, int 
 		for(j = 0; j < dim2; j++){
 			for(k = 0; k < dim3; k++){
 				for(l = 0; l < dim4; l++){
-					for(m= 0; m < dim4; m++){
+					for(m= 0; m < dim5; m++){
 						array[i][j][k][l][m] = value;
 					}
 				}
@@ -348,6 +348,8 @@ int ***AllocInit3DArrayInt(int dim1, int dim2, int dim3, int value)
 	int ***array;
 
 	array = (int ***)d_alloc3d(dim1, dim2, dim3);
+	if(array == NULL)
+		quit("AllocInit3DArrayInt: Could not allocate array\n");
 	Init3DArrayInt(array, dim3, dim2, dim1, value);
 
 	return array;
