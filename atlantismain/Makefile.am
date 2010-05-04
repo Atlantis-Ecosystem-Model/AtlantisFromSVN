@@ -40,5 +40,7 @@ pkgconfig_DATA = atlantis.pc
 # overide the -O2 flag
 CFLAGS=
 
+WARN += -Wno-unused-parameter
+WARN += -Werror
 
 
