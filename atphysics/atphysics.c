@@ -42,6 +42,14 @@
 
 					30-09-2009 Bec Gorton
 					Added a bit of code to free up new arrays - leaks found by valgrind.
+
+					19-04-2010 Bec Gorton
+					Changed the code that read in the pss scaling to allow for each variable in each point source file to be scaled
+					independently.
+					Also removed the pss_mult2 etc variables and now allow any number of pss scales to be defined in the input file.
+
+					The nutrient_change variable in the input file will now specify the number of changes that will take place,
+					instead of it just being a flag.
 *********************************************************************/
 
 #include <stdio.h>
@@ -77,17 +85,17 @@ extern double (*decay)(double c, double k, double dt);
 void freePhysics(MSEBoxModel *bm)
 {
 	freeSourceSink(bm);
-	free(bm->psschange);
+	//free(bm->psschange);
 
-	if(bm->npss > 0){
-		d_free1d(bm->nut_mult);
-		i_free1d(bm->pss_period);
-		i_free1d(bm->pss_start);
-
-		d_free1d(bm->nut_mult2);
-		i_free1d(bm->pss_period2);
-		i_free1d(bm->pss_start2);
-	}
+//	if(bm->npss > 0){
+//		d_free3d(bm->pss_mult);
+//		i_free3d(bm->pss_period);
+//		i_free3d(bm->pss_start);
+//
+////		d_free1d(bm->nut_mult2);
+////		i_free1d(bm->pss_period2);
+////		i_free1d(bm->pss_start2);
+//	}
 
 	d_free2d(bm->eddy_seasonal);
 
@@ -103,6 +111,59 @@ void freePhysics(MSEBoxModel *bm)
 
     freePhysicsStruct(bm);
 
+}
+
+void Read_PSS_Change(MSEBoxModel *bm, FILE *pfp){
+	int i, k, s;
+	char str[200];
+	int counter;
+
+	/* Read in information about each pss change */
+	for(s = 0; s < bm->npss; s++){
+		counter = 0;
+		keyprm_verbose = 1;
+
+		/* Read the number of changes */
+		sprintf(str, "pss%d_numchanges", s);
+		readkeyprm_i(pfp,str,&bm->pss[s].numPssChanges);
+//		fprintf(bm->logFile, "bm->pss[s].numPssChanges = %d\n", bm->pss[s].numPssChanges);
+//		fprintf(bm->logFile, "bm->pss[s].ts.nv = %d\n", bm->pss[s].ts.nv);
+
+		/* Now allocate memory for each of these changes */
+		bm->pss[s].pssChange = AllocInit2DArrayInt(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0);
+		bm->pss[s].pssMult = AllocInit2DArrayDouble(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0.0);
+		bm->pss[s].pssStart = AllocInit2DArrayInt(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0);
+		bm->pss[s].pssPeriod = AllocInit2DArrayInt(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0);
+
+		for(i = 0; i < bm->pss[s].numPssChanges; i++){
+
+			/* Read the psschange list (pss - point source/sink) */
+
+			sprintf(str, "pss%d_change%d", s, i);
+			readkeyprm_iarray_checked(pfp, integer_check, str, &bm->pss[s].pssChange[i], &counter, bm->pss[s].ts.nv - 1);
+
+			/* Read the rest of the nutrient change parameters */
+			sprintf(str, "pss%d_mult%d", s, i);
+			readkeyprm_darray_checked(pfp, no_checking, str, &bm->pss[s].pssMult[i], &counter, bm->pss[s].ts.nv - 1);
+
+			for(k=0; k<bm->pss[s].ts.nv - 1; k++){
+				//fprintf(bm->logFile, "bm->pss[s].pssMult[i][k] = %e\n", bm->pss[s].pssMult[i][k]);
+
+				if(bm->pss[s].pssChange[i][k] && bm->pss[s].pssMult[i][k] < 0)
+					quit("pss_mult values must be >0 for point sources that are being scaled.\n");
+			}
+
+			sprintf(str, "pss%d_period%d", s, i);
+			readkeyprm_iarray_checked(pfp, no_checking, str, &bm->pss[s].pssPeriod[i], &counter, bm->pss[s].ts.nv - 1);
+			for(k=0; k<bm->pss[s].ts.nv - 1; k++){
+				if(bm->pss[s].pssChange[i][k] && bm->pss[s].pssPeriod[i][k] <= 0)
+					quit("pss_period values must be >0 for point sources that are being scaled.\n");
+			}
+
+			sprintf(str, "pss%d_start%d", s, i);
+			readkeyprm_iarray_checked(pfp, no_checking, str, &bm->pss[s].pssStart[i], &counter, bm->pss[s].ts.nv - 1);
+		}
+	}
 }
 /*******************************************************************..**
 Physics initialisation routine. This routine should be called
@@ -337,68 +398,87 @@ void initPhysics(MSEBoxModel *bm)
 		*/
 		readkeyprm_d(pfp,"eddy_mixscale",&bm->eddy_mixscale);
 
-		/* Read switch indicating whether or not use gradual nutrient change
-		* or not and what the associated size and period is
+		/* Number of gradial nutrient changes that will take place.
 		 */
-		readkeyprm_i(pfp,"nutrientchange",&bm->nutrientchange);
-		readkeyprm_i(pfp,"pulsechange",&bm->pulsechange);
+//		readkeyprm_i(pfp,"maxNumPssChanges",&bm->maxNumPssChanges);
+//		printf("bm->maxNumPssChanges = %d\n", bm->maxNumPssChanges);
 
-		/* Read switch indicating which point sources can be scaled */
-		/* First allocate memory for the list fo flags */
-		bm->psschange = (int *)malloc(bm->npss*sizeof(int));
-		if( bm->psschange==NULL)
-			quit("initPhysics: Can't allocate memory for psschange\n");
+		/* First allocate memory for the list of flags */
+//		bm->psschange = AllocInit3DArrayInt(bm->maxPSSVariables, bm->npss, bm->maxNumPssChanges, 0);
+//
+//		if(bm->npss > 0){
+//			bm->pssNumChanges = AllocInit1DArrayDouble(bm->npss, 0.0);
+//			bm->pss_mult = AllocInit3DArrayDouble(bm->maxPSSVariables, bm->npss, bm->maxNumPssChanges, 0.0);
+//			bm->pss_period = AllocInit3DArrayInt(bm->maxPSSVariables, bm->npss, bm->maxNumPssChanges, 0);
+//			bm->pss_start = AllocInit3DArrayInt(bm->maxPSSVariables, bm->npss, bm->maxNumPssChanges, 0);
+//		}
 
-		if(bm->npss > 0){
-			bm->nut_mult = AllocInit1DArrayDouble(bm->npss, 0.0);
-			bm->pss_period = AllocInit1DArrayInt(bm->npss, 0);
-			bm->pss_start = AllocInit1DArrayInt(bm->npss, 0);
+		/* Read in information about each pss change */
+		Read_PSS_Change(bm, pfp);
 
-			bm->nut_mult2 = AllocInit1DArrayDouble(bm->npss, 0.0);
-			bm->pss_period2 = AllocInit1DArrayInt(bm->npss, 0);
-			bm->pss_start2 = AllocInit1DArrayInt(bm->npss, 0);
-		}
+//		for(i = 0; i < bm->numPssChanges; i++){
+//			/* Read the psschange list (pss - point source/sink) */
+//			counter = 0;
+//			keyprm_verbose = 1;
+//			readkeyprm_iarray_checked(pfp, binary_check, "psschange", &bm->psschange[i], &counter, bm->npss);
+//
+//			/* Read the rest of the nutrient change parameters */
+//			readkeyprm_darray_checked(pfp, no_checking, "pss_mult", &bm->pss_mult[i], &counter, bm->npss);
+//
+//			for(k=0; k<bm->npss; k++){
+//				if(bm->psschange[k] && bm->nut_mult[k] < 0)
+//					quit("pss_mult values must be >0 for point sources that are being scaled.\n");
+//			}
+//
+//			readkeyprm_iarray_checked(pfp, no_checking, "pss_period", &bm->pss_period[i], &counter, bm->npss);
+//			for(k=0; k<bm->npss; k++){
+//				if(bm->psschange[k] && bm->pss_period[k] <= 0)
+//					quit("pss_period values must be >0 for point sources that are being scaled.\n");
+//			}
+//
+//			readkeyprm_iarray_checked(pfp, no_checking, "pss_start", &bm->pss_start[i], &counter, bm->npss);
+//		}
 
-		/* Read the psschange list (pss - point source/sink) */
-		counter = 0;
-		keyprm_verbose = 1;
-		readkeyprm_iarray_checked(pfp, binary_check, "psschange", &bm->psschange, &counter, bm->npss);
-
-		/* Read the rest of the nutrient change parameters */
-		readkeyprm_darray_checked(pfp, no_checking, "pss_mult", &bm->nut_mult, &counter, bm->npss);
-
-		for(k=0; k<bm->npss; k++){
-			if(bm->psschange[k] && bm->nut_mult[k] < 0)
-				quit("pss_mult values must be >0 for point sources that are being scaled.\n");
-		}
-
-		readkeyprm_iarray_checked(pfp, no_checking, "pss_period", &bm->pss_period, &counter, bm->npss);
-		for(k=0; k<bm->npss; k++){
-			if(bm->psschange[k] && bm->pss_period[k] <= 0)
-				quit("pss_period values must be >0 for point sources that are being scaled.\n");
-		}
-
-		readkeyprm_iarray_checked(pfp, no_checking, "pss_start", &bm->pss_start, &counter, bm->npss);
-
-		readkeyprm_i(pfp,"nutrientchange2",&bm->change2);
-		if(bm->change2){
-
-			readkeyprm_darray_checked(pfp, no_checking, "pss_mult2", &bm->nut_mult2, &counter, bm->npss);
-
-			for(k=0; k<bm->npss; k++){
-				printf("bm->psschange[%d] = %e\n", k, bm->nut_mult2[k] );
-				if(bm->psschange[k] && bm->nut_mult2[k] < 0)
-					quit("pss_mult2 values must be >0 for point sources that are being scaled.\n");
-			}
-
-			readkeyprm_darray_checked(pfp, no_checking, "pss_period2", &bm->pss_period2, &counter, bm->npss);
-			for(k=0; k<bm->npss; k++){
-				if(bm->psschange[k] && bm->pss_period2[k] <= 0)
-					quit("pss_period2 values must be >0 for point sources that are being scaled.\n");
-			}
-
-			readkeyprm_darray_checked(pfp, no_checking, "pss_start2", &bm->pss_start2, &counter, bm->npss);
-		}
+//		/* Read the psschange list (pss - point source/sink) */
+//		counter = 0;
+//		keyprm_verbose = 1;
+//		readkeyprm_iarray_checked(pfp, binary_check, "psschange", &bm->psschange, &counter, bm->npss);
+//
+//		/* Read the rest of the nutrient change parameters */
+//		readkeyprm_darray_checked(pfp, no_checking, "pss_mult", &bm->nut_mult, &counter, bm->npss);
+//
+//		for(k=0; k<bm->npss; k++){
+//			if(bm->psschange[k] && bm->nut_mult[k] < 0)
+//				quit("pss_mult values must be >0 for point sources that are being scaled.\n");
+//		}
+//
+//		readkeyprm_iarray_checked(pfp, no_checking, "pss_period", &bm->pss_period, &counter, bm->npss);
+//		for(k=0; k<bm->npss; k++){
+//			if(bm->psschange[k] && bm->pss_period[k] <= 0)
+//				quit("pss_period values must be >0 for point sources that are being scaled.\n");
+//		}
+//
+//		readkeyprm_iarray_checked(pfp, no_checking, "pss_start", &bm->pss_start, &counter, bm->npss);
+//
+//		readkeyprm_i(pfp,"nutrientchange2",&bm->change2);
+//		if(bm->change2){
+//
+//			readkeyprm_darray_checked(pfp, no_checking, "pss_mult2", &bm->nut_mult2, &counter, bm->npss);
+//
+//			for(k=0; k<bm->npss; k++){
+//				printf("bm->psschange[%d] = %e\n", k, bm->nut_mult2[k] );
+//				if(bm->psschange[k] && bm->nut_mult2[k] < 0)
+//					quit("pss_mult2 values must be >0 for point sources that are being scaled.\n");
+//			}
+//
+//			readkeyprm_darray_checked(pfp, no_checking, "pss_period2", &bm->pss_period2, &counter, bm->npss);
+//			for(k=0; k<bm->npss; k++){
+//				if(bm->psschange[k] && bm->pss_period2[k] <= 0)
+//					quit("pss_period2 values must be >0 for point sources that are being scaled.\n");
+//			}
+//
+//			readkeyprm_darray_checked(pfp, no_checking, "pss_start2", &bm->pss_start2, &counter, bm->npss);
+//		}
 
 
         /* Calculate initial sediment parameters such as

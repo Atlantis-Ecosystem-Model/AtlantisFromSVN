@@ -67,6 +67,9 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
     int s = 0;
     int i = 0;
     int n = 0;
+    int index;
+    int variableIndex;	/* The index of the point source variable in the change arrays. This allows for the
+						fact that we are not going to scale the time variable - so there is no space for it in the change arrays */
     double vol = 0;
 	double nut_scale = 0.0, end_date;
     //static FILE *inpfp = NULL;
@@ -144,6 +147,8 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 		}
 		else {
 			/* No water associated with this source/sink */
+
+			variableIndex = -1;
 			/* Loop over each variable in the point source/sink time series */
 			for(i=0; i<pss->ts.nv; i++) {
 				/* Get model tracer index */
@@ -151,41 +156,55 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 				/* Add source/sink if it is a valid index */
 				if( n >= 0 && bm->tinfo[n].inwc && n != bm->waterid ) {
 					double mass = bm->dt*tsEvalR(&pss->ts,i,bm->hd.t,pss->rewindid);
+					variableIndex++;
+					nut_scale = 1.0;
+					/* Loop over each possible change */
+					for(index = 0; index < bm->pss[s].numPssChanges; index++){
 
-					if( bm->nutrientchange && bm->psschange[s] && (bm->t >= (bm->pss_start[s]*86400.0)) ){
-						/* Must correct nutrient change period into seconds as that's what bm works in */
-						end_date = (bm->pss_period[s] + bm->pss_start[s])*86400.0;
-						if((strcasecmp(pss->ts.varname[i],"Si") == 0) || (bm->nut_mult[s] == 1.0) ) {
-							nut_scale = 1.0;
-						}
-						else if( end_date < bm->t ){
-							if( bm->pulsechange ) {
-								nut_scale = 1.0;
+//						fprintf(llogfp, "bm->pss[s].pssChange[index][variableIndex] = %d\n", bm->pss[s].pssChange[index][variableIndex]);
+//						fprintf(llogfp, "bm->pss[s].pssStart[index][variableIndex] = %d\n", bm->pss[s].pssStart[index][variableIndex]);
+//						fprintf(llogfp, "bm->pss[s].pssPeriod[index][variableIndex] = %d\n", bm->pss[s].pssPeriod[index][variableIndex]);
+//						fprintf(llogfp, "bm->pss[s].pssMult[index][variableIndex] = %e\n", bm->pss[s].pssMult[index][variableIndex]);
+
+						if( bm->pss[s].pssChange[index][variableIndex] && (bm->t >= (bm->pss[s].pssStart[index][variableIndex]*86400.0)) ){
+							/* Must correct nutrient change period into seconds as that's what bm works in */
+							end_date = (bm->pss[s].pssPeriod[index][variableIndex] + bm->pss[s].pssStart[index][variableIndex])*86400.0;
+
+							if((strcasecmp(pss->ts.varname[variableIndex],"Si") == 0) || (bm->pss[s].pssMult[index][variableIndex] == 1.0) ) {
+								nut_scale = nut_scale * 1.0;
 							}
-							else if( bm->change2 ){
-								if( (bm->pss_start2[s]*86400.0 + bm->pss_period2[s]*86400.0) > bm->t ){
-									if( bm->nut_mult2[s] > bm->nut_mult[s])
-										nut_scale = bm->nut_mult[s] + (bm->nut_mult2[s] - bm->nut_mult[s])*((bm->t - (bm->pss_start2[s]*86400.0))/(bm->pss_period2[s]*86400.0));
-									else
-										nut_scale = bm->nut_mult[s] - (bm->nut_mult[s] - bm->nut_mult2[s])*((bm->t - (bm->pss_start2[s]*86400.0))/(bm->pss_period2[s]*86400.0));
-								} else {
-									nut_scale = bm->nut_mult2[s];
+							else if( end_date < bm->t ){
+								if( bm->pulsechange ) {
+									nut_scale = nut_scale * 1.0;
 								}
-							} else{
-								nut_scale = bm->nut_mult[s];
+							}else{
+								nut_scale = nut_scale * (bm->pss[s].pssMult[index][variableIndex]*((bm->t - (bm->pss[s].pssStart[index][variableIndex]*86400.0))/(bm->pss[s].pssPeriod[index][variableIndex]*86400.0)));
 							}
-						} else {
-							nut_scale = bm->nut_mult[s]*((bm->t - (bm->pss_start[s]*86400.0))/(bm->pss_period[s]*86400.0));
-						}
+//								else if( bm->change2 ){
+//									if( (bm->pss_start2[s]*86400.0 + bm->pss_period2[s]*86400.0) > bm->t ){
+//										if( bm->nut_mult2[s] > bm->nut_mult[s])
+//											nut_scale = bm->nut_mult[s] + (bm->nut_mult2[s] - bm->nut_mult[s])*((bm->t - (bm->pss_start2[s]*86400.0))/(bm->pss_period2[s]*86400.0));
+//										else
+//											nut_scale = bm->nut_mult[s] - (bm->nut_mult[s] - bm->nut_mult2[s])*((bm->t - (bm->pss_start2[s]*86400.0))/(bm->pss_period2[s]*86400.0));
+//									} else {
+//										nut_scale = bm->nut_mult2[s];
+//									}
+//								} else{
+//									nut_scale = bm->nut_mult[s];
+//								}
+//							} else {
+//								nut_scale = bm->nut_mult[s]*((bm->t - (bm->pss_start[s]*86400.0))/(bm->pss_period[s]*86400.0));
+//							}
 
-						if(verbose > 1){
-							fprintf(llogfp, "sourceSink - time:%e box:%d, layer:%d sourcesink %s scaling factor = %e. Unscaled mass = %e, scaled mass = %e, scaledMass/vol = %e",
-									 bm->t, b, k, bm->pss[s].name, nut_scale, mass, (mass * nut_scale), (mass * nut_scale)/vol);
+						} //if
 
-						}
-						mass = mass * nut_scale;
+					} //for
+					if(verbose > 1){
+						fprintf(llogfp, "sourceSink - time:%e box:%d, layer:%d sourcesink %s (%s) scaling factor = %e. Unscaled mass = %e, scaled mass = %e, scaledMass/vol = %e\n",
+								bm->t, b, k, bm->pss[s].name, bm->pss[s].ts.varname[i], nut_scale, mass, (mass * nut_scale), (mass * nut_scale)/vol);
 
-					} //if
+					}
+					mass = mass * nut_scale;
 
 					bm->atPhysicsModule->totinp[n] += mass;
 
@@ -194,9 +213,8 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 					newwattr[b][k][n] += mass/vol;
 
 		//			printf("adding %e -> new conc %e\n", mass, newwattr[b][k][n]);
-
-				} //if
-			} //for
+				} //for
+			}
 		}
     } //for
 
@@ -333,6 +351,8 @@ void freeSourceSink(MSEBoxModel *bm)
 {
 	int s;
 
+
+
 	if(bm->precip != NULL){
 		tsFree(bm->precip);
 		free(bm->precip);
@@ -353,6 +373,11 @@ void freeSourceSink(MSEBoxModel *bm)
 		PointSourceSink *ps = &bm->pss[s];
 		i_free1d(ps->vid);
 		tsFree(&ps->ts);
+		/* Free up the scaling arrays */
+		d_free2d(bm->pss[s].pssMult);
+		i_free2d(bm->pss[s].pssStart);
+		i_free2d(bm->pss[s].pssPeriod);
+		i_free2d(bm->pss[s].pssChange);
 	 }
 	 free(bm->pss);
 
@@ -367,8 +392,6 @@ void sourcesink_init(MSEBoxModel *bm)
 	/* Set the gloabl variable */
     setIndexBM(bm);
 
-	printf("bm->forceIfname = %s\n", bm->forceIfname);
-
 	/* Read point source/sinks */
 	readPointSourceSink
 		(
@@ -376,7 +399,6 @@ void sourcesink_init(MSEBoxModel *bm)
 			bm->hd.t_units,			// Time units to be unsed to time series
 			&bm->pss,				// array of PointSourceSink structures
 			&bm->npss,				// Returned number of point sources/sinks
-			&bm->maxPSSVariables,	// Max number of pss variables
 			NULL,					// model data
 			ext_xyztoijk,			// Pointer to function that convers (x,y,z) to (i,j,k)
 			ext_trIndex				// Pointer to function which finds model index of tracer name.
@@ -396,6 +418,9 @@ void sourcesink_init(MSEBoxModel *bm)
 
 	/* Read recruitment forcing timeseries */
 	readRecruitTimeSeries(bm,"Recruitment_time_series",&bm->tsRecruit,bm->hd.t_units,warn);
+
+	/* Read recruitment environmental forcing timeseries */
+	readEnviroForcing(bm,"Recruitment_enviro_forcing",&bm->env_force,bm->hd.t_units,warn);
 
 	/* Read recruitment environmental forcing timeseries */
 	readEnviroForcing(bm,"Recruitment_enviro_forcing",&bm->env_force,bm->hd.t_units,warn);
