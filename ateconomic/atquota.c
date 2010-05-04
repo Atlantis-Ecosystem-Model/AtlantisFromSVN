@@ -381,7 +381,7 @@ Calculate total annual margin rent for each species
 */
 void Marginal_Rent_Calc(MSEBoxModel *bm, FILE *llogfp)
 {
-	int sp = 0, nf = 0, ns = 0, spp_id = 0, month = 0;
+	int sp = 0, nf = 0, ns = 0, spp_id = 0;
 
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
@@ -647,7 +647,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 	int nf = 0, ns = 0, checkmonth = 0, sp = 0, month = 0, quota_sp = 0, b = 0, s = 0, step1 = 0, buyernf = 0, buyerns = 0,
 		buyermonth = 0, sellernf = 0, sellerns = 0, sellermonth = 0, m = 0,	within_min = 0, any_spare = 0, itc = 0,
 		idd = 0, nsort = 0, idp = 0, still_trading = 0, any_target = 0, found_any = 0, spp_id = 0, do_debug = 0,
-		do_debug_base = 0, bb = 0, c = 0, d = 0, e = 0;
+		do_debug_base = 0;
 	int tnf = bm->K_num_fisheries;
 	int maxmonth = 12;
 	int nm = maxmonth - bm->MofY;
@@ -663,7 +663,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 		BUYERcumCatch = 0, BUYERownQuota = 0, BUYERleaseQuota = 0, sp_needed = 0,
 		SELLEReffortschedule = 0, SELLERexpectedCPUE = 0, SELLERexpectedCatch = 0,
 		SELLERcumCatch = 0, SELLERownQuota = 0, SELLERleaseQuota = 0, sp_avail = 0,
-		spareend = 0, remain_demand = 0, remain_supply = 0, down_time = 0, a = 0;
+		spareend = 0, remain_demand = 0, remain_supply = 0, down_time = 0;
 
 	/* If not allowing for quota trading then skip ahead as nothing to do */
 	if(!bm->quota_trading)

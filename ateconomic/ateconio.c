@@ -615,7 +615,7 @@ FILE * initQuotaAllocFile(MSEBoxModel *bm)
 
 void writeQuotaAlloc(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 {
-    int sp = 0, fishery_id = 0, ns = 0, spp_id = 0, flag_sp = 0, spid = 0;
+    int sp = 0, fishery_id = 0, ns = 0, flag_sp = 0, spid = 0;
 	double value_2_print = 0, prop_olease = 0, prop_tlease = 0;
 
 	if( verbose > 1)
@@ -677,7 +677,7 @@ FILE * initTradeMatrixFile(MSEBoxModel *bm)
 {
     FILE *fid;
     char fname[BMSLEN];
-	int sp = 0, flag_sp = 0, spid = 0, nf = 0;
+	int nf = 0;
 
 	/** Create filename **/
 	sprintf(fname,"%sTradeMatrix.txt",bm->startfname);

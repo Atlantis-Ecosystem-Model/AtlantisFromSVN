@@ -891,8 +891,8 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 	double max_eff_ratio = 0, max_month_effort = 0, cumcatch = 0, tolerable_debt = 0, ntarg = 0,
 		expectedcatch = 0, eff_ratio = 0, effort_adjust = 0, down_time = 0, choice_buffer = 0,
 		effort_correction = 0, check_time = 0, step1 = 0, ans = 0, ExpCatch = 0, ExpEffort = 0,
-		ExpExposure = 0, oldtotpi = 0, ownQuota = 0, prop_olease = 0, prop_tlease = 0, sp_avail = 0,
-		this_profit = 0, tot_expecteffort = 0, totppi = 0, TripCost = 0, leaseQuota = 0, calcTax = 0;
+		ExpExposure = 0, oldtotpi = 0,
+		this_profit = 0, tot_expecteffort = 0, totppi = 0, TripCost = 0, calcTax = 0;
 
 	/* If no monthly effort plan skip ahead */
 	if(!bm->MultiPlanEffort)
@@ -1200,7 +1200,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 		use_minprob = 0, minprob = 0, maxprob = 0, totallowedcatch = 0, totscore = 0, max_hold = 0, totDIS = 0,
 		regTAC_scale = 0, totTAC = 0, catchleft = 0, totcatch = 0, regcatch_nf = 0, regcatch = 0, diff_catch = 0,
 		max_quota_left = 0, totmaxland = 0, totland_overall = 0, maxland = 0, catch_here = 0, hold_size = 0,
-		active_scale = 0, step1 = 0, totVPUE = 0;
+		step1 = 0, totVPUE = 0;
 
 	if(((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && (bm->dayt > bm->checkstart)){
 		do_debug_base = 1;
