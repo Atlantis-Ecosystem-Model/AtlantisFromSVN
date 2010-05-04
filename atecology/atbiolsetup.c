@@ -170,6 +170,9 @@
 				Added new larval dispersion code for Isaac.
                 new functionality is documented on the wiki under Atlantis Documentation.
 
+                04-05-2010 Bec Gorton
+                Added new arrays to store the linear mortality scaling information.
+
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -282,7 +285,6 @@ void checkInputData(MSEBoxModel *bm, hash *arrayHashTablePtr);
 void SetupInvade(MSEBoxModel *bm);
 void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp);
 void FreeHomeRangeStructures(MSEBoxModel *bm);
-
 
 void setpSPVERTeat(MSEBoxModel *bm,int guild, int prey, double *array)
 {
@@ -1607,8 +1609,8 @@ void setFisheriesStatIndex(MSEBoxModel* bm, FILE *llogfp)
 	minid = MAXINT;
 	maxid = 0;
 
-	if( verbose > 0 )
-		fprintf(llogfp, "Set fisheries stats ids\n");
+//	if( verbose > 0 )
+//		fprintf(llogfp, "Set fisheries stats ids\n");
 
 	for(ij=0; fstatnamelist[ij].name != NULL; ij++) {
         id = fstatIndex(bm->finfo,bm->nfstat,fstatnamelist[ij].name);
@@ -1620,8 +1622,8 @@ void setFisheriesStatIndex(MSEBoxModel* bm, FILE *llogfp)
 		/* set flag values in wc and sm tracers */
 		sprintf(DiagVarname[id+numdiagvar].name, "%s", fstatnamelist[ij].name);
 
-		if(verbose > 1)
-			fprintf(llogfp, "Found %s (ij: %d, id: %d)\n", DiagVarname[id+numdiagvar].name, ij, id);
+//		if(verbose > 1)
+//			fprintf(llogfp, "Found %s (ij: %d, id: %d)\n", DiagVarname[id+numdiagvar].name, ij, id);
 
 		DiagFluxflag[id+numdiagvar] = fstatnamelist[ij].Flux;
 		DiagTolflag[id+numdiagvar]  = fstatnamelist[ij].Tol;
@@ -3457,7 +3459,7 @@ and reference levels for omnivores supplementing on detritus) */
 			if(	FunctGroupArray[guild].isGrazer == TRUE &&
 				FunctGroupArray[guild].invert_type != PL_BACT && FunctGroupArray[guild].invert_type != SED_BACT){
 
-					if(FunctGroupArray[guild].invert_type != -1){
+					if((int)FunctGroupArray[guild].invert_type != -1){
 						sprintf(str, "vl_%s", FunctGroupArray[guild].groupCode);
 						FunctGroupArray[guild].invertProps->vl = readValue(bm->ecotest, 1, infile, no_checking, str)/numsec;
 
@@ -3903,16 +3905,15 @@ void freeEcology(MSEBoxModel *bm)
 	free(Varname);
 	free(DiagVarname);
 
-
 	d_free1d(Time_Age_CEPi);
 	d_free1d(Time_Age_PWNi);
 	d_free1d(Time_Spawn_CEPi);
 	d_free1d(Time_Spawn_PWNi);
 	d_free1d(Box_degradedi);
 
-	//bm->Invadendt,bm->nbox
-
 	d_free2d(bm->InvadeArray);
+	d_free5d(LinearMortChange);
+	i_free3d(numMortChanges);
 
 
     if(verbose > 0)
@@ -4060,6 +4061,11 @@ void AllocateArrays(MSEBoxModel *bm)
 	pSTOCK = AllocInit3DArrayDouble(2, bm->K_num_stocks_per_sp, nvertsp, 1.0);
 	KDENR = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, nvertsp, 0.0);
 	recSTOCK  = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, nvertsp, 1.0);
+
+	maxMortChange = 1;
+	numMortChanges = AllocInit3DArrayInt(bm->nbox, 2, bm->K_num_tot_sp, 0);
+	LinearMortChange = AllocInit5DArrayDouble(3, maxMortChange, bm->nbox, 2, bm->K_num_tot_sp, 0);
+
 }
 
 /**************************************************************************//**
@@ -4825,7 +4831,8 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm){
     FILE *fp;
     char netcdfFileName[BMSLEN];
     int localised_recruit;
-    int expectedSize, n;
+    int expectedSize;
+    long n;
 
     /* Open the file */
     if( (fp=fopen(bm->forceIfname,"r")) == NULL )
@@ -4843,7 +4850,7 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm){
         /* Set error routine to quit if parameters not found */
         set_keyprm_errfn(quit);
         readkeyprm_i(fp,"larval_rewind",&bm->larval_rewind);
-        readkeyprm_s(fp,"Larval0.name",&netcdfFileName);
+        readkeyprm_s(fp,"Larval0.name",netcdfFileName);
 
         /* Open input netCDF file */
         fid = sjw_ncopen(netcdfFileName, NC_NOWRITE);
@@ -4869,7 +4876,8 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm){
         /* Now read in the data */
 
         /* Read the number of years that there is dispersion data */
-        ncdiminq(fid,t_id,NULL,&bm->larvalYears);
+        ncdiminq(fid,t_id,NULL,&n);
+        bm->larvalYears = n;
         printf("bm->larvalYears = %d\n", bm->larvalYears);
 
 
@@ -4912,3 +4920,4 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm){
     fclose(fp);
     return 0;
 }
+
