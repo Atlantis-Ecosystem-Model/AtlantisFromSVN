@@ -2,7 +2,7 @@ include $(top_srcdir)/PreRules.am
 
 lib_LIBRARIES=libatCLAMLink.a
 
-c_sources = atCLAMManage.c atCLAMLinkIO.c atCLAMComm.c atCLAMLinkSetup.c
+c_sources = atCLAMManage.c atCLAMLinkIO.c atCLAMComm.c atCLAMLinkSetup.c atCLAMImplement.c
 h_sources  = $(top_srcdir)/atCLAMLink/include/atCLAMLink.h  
 
 libatCLAMLink_adir=$(includedir)/atlink

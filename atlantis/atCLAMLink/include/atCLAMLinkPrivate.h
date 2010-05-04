@@ -1,10 +1,39 @@
 
-#define numScenarioOptions 13   /* The number of scenarios */
 #define MAXNUMOUTPUTSTATES 10   /* The max number of output states - we are assuming the max is 10 */
 #define numClamIndicators 8     /* The number of output indicators */
 #define maxStrategyOptions 7    /* The max number of stategies in any scenario */
+#define MAXSCENARIOS 10
+
+typedef enum{
+PSS_CHANGE,
+Q_CHANGE,
+HABITAT_CHANGE,
+LINEAR_MORT_CHANGE
+
+} CLAMLevers;
 
 
+/**
+ * The type of manager - this determines the weight allocated to each indicator.
+ */
+typedef enum{
+	RANDOM_MANAGER,
+	REACTIVE_MANAGER,
+	SET_MANAGER
+} CLAMMANAGERTYPE;
+
+typedef struct{
+	char leverName[200];
+	CLAMLevers leverType;
+	double start;
+	double period;
+	double mult;
+	int groupCode;
+	int cohort;
+	int location;
+	char targetName[200]; /* This could be the group code or the tracer name in the case of a PSS change */
+
+} CLAMLeverStructure;
 /**
  *	These are in effect the radio buttons in the scenario tab of the CLAM GUI.
  *	These will change depending on the CLAM implementation. If we are going to use another CLAM model
@@ -16,29 +45,13 @@ typedef struct{
 	int optionSelected;
 	int doRun;
 	char strategies[maxStrategyOptions][2000];
+	int numLevers[maxStrategyOptions];
+	CLAMLeverStructure strategyLevers[maxStrategyOptions][20]; /* Assuming the max number of levers for each strategy */
 
 } CLAMScenarioOptionStructure;
 
-extern CLAMScenarioOptionStructure CLAMScenarioOptions[];
+extern CLAMScenarioOptionStructure *CLAMScenarioOptions;
 
-
-
-
-//CLAMScenarioOptionStructure CLAMScenarioOptions[] = {
-//	{"Sea Level Rise", 4, 1},
-//	{"Climate Change", 5, 1},
-//	{"New Urban Development", 5, 1},
-//	{"Agricultural Land Management", 7, 1},
-//	{"Foreshore Management", 6, 1},
-//	{"Public Education", 3, 1},
-//	{"Stormwater Management", 3, 1},
-//	{"Commercial Fishing Activities", 4, 1},
-//	{"Dredging", 3, 1},
-//	{"Aquaculture", 6, 1},
-//	{"STP Upgrade", 6, 1},
-//	{"National Park Management", 6, 1},
-//	{"Flood Mitigation Works", 7, 1}
-//};
 
 typedef enum{
     STANDARD_DEV,
@@ -59,6 +72,7 @@ typedef struct{
 
 
 extern CLAMOutputOptionStructure CLAMOutputOptions[];
+extern int numScenarioOptions;
 
 /*
  *  The information about each indicator we are watching within Atlantis.
@@ -73,56 +87,12 @@ typedef struct{
     int CLAMOutputIndex;    /* This links the indicator to the values in the CLAMOutputOptions array */
     char CLAMOutputName[500];
     int numScenarioLinks;
-    int scenarioLinks[numScenarioOptions];
+    int scenarioLinks[MAXSCENARIOS];
     int runScenarios;
     double targetChange;
     double currentValue;
     double indicatorWeighting;
-    int indicatorWeightingType;
-
 } atCLAMIndicator;
-
-//
-//CLAMOutputOptionStructure CLAMOutputOptions[numOutputOptions] = {
-//	{"Lake Total Nitrogen",1},
-//	{"Lake Water Levels",1},
-//	{"Lake Total Phosphorous",1},
-//	{"Lake Total Suspended Solids",1},
-//	{"Lake Salinity",1},
-//	{"Lake Pathogens",1},
-//	{"Lake Temperature",1},
-//	{"Change in Seagrass Area",1},
-//	{"Change in Saltmarsh Area",1},
-//	{"Change in Mangrove Area",1},
-//	{"Change in Terrestrial Habitat Area",1},
-//	{"Erosion",1},
-//	{"Change in Agricultural Land Area",1},
-//	{"Social Amenity",1},
-//	{"ASS runoff",1},
-//	{"Fish & Prawn Catch",1},
-//	{"Sedimentation",1},
-//	{"Lake pH",1},
-//	{"Total Seagrass Area",1},
-//	{"Total Saltmarsh Area",1},
-//	{"Total Mangrove Area",1},
-//	{"Total Terrestrial Habitat Area",1},
-//	{"Agricultural Productivity",1},
-//	{"Social Value",1},
-//	{"Lake Algae",1},
-//	{"Total Agricultural Land Area",1},
-//	{"Change in Foreshore Vegetation Area",1},
-//	{"Total Foreshore Vegetation Area",1},
-//	{"Lake Dissolved Oxygen",1},
-//	{"Long Term Fish & Prawn Stocks",1},
-//	{"Bird Habitat Value",1},
-//	{"Lake Pesticides",1},
-//	{"Drain Flushing",1},
-//	{"Introduction of Pest Aquatic Species",1},
-//	{"Aquaculture Economy",1},
-//	{"Local Economy",1},
-//	{"Commercial Fishing Economy",1},
-//	{"Aboriginal Values",1}
-//};
 
 extern char outputFolderPath[200];
 extern char outputFileName[200];
@@ -135,6 +105,9 @@ extern char commandLinesStr[1000];
 extern char pathToICMSBuilder[200];
 extern char ICMSProject[200];
 extern char ICMSDLL[200];
+extern double CLAMStartDay;
+extern double CLAMFreq;
+extern CLAMMANAGERTYPE CLAMManagerType;
 
 extern double processWaitTime; /* the number of ms we will wait for the CLAM process to finish before we terminate it */
 extern double startedWaitTime; /* the number of ms we will wait for the CLAM process to create the started file */
@@ -170,3 +143,6 @@ void Start_CLAM(MSEBoxModel *bm, char *inputFileName);
 int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName);
 void Create_CLAM_Ini_File(MSEBoxModel *bm);
 void Parse_CLAM_OutputFile(MSEBoxModel *bm, int scenarioIndex, int strategyIndex);
+
+/* Implementation Functions */
+void Implement_Strategy(MSEBoxModel *bm, int scenarioIndex, int strategyIndex, FILE *llogfp);
