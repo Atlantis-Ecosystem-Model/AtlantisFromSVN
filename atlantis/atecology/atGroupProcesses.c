@@ -23,6 +23,10 @@
 		Added the additional linkageMortality values to the rate of change equations.
 		Also changed some of the loss debug values to sum the lost biomass values together.
 
+		28-04-2010 Bec Gorton
+		Changed the group process functions to use the new Ecology_Get_Species_LMort function
+		to get the linear mortality of a group - this function will calculate apply any scaling that should occur.
+
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -175,7 +179,8 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 							= FunctGroupArray[guild].processProps[cohort].lysis;
 
 				} else {
-					mL_sp = bm->SP_prms[guild][mL_id];
+					//mL_sp = bm->SP_prms[guild][mL_id];
+					mL_sp = Ecology_Get_Species_LMort(bm, llogfp, guild, adult_id, bm->current_box);
 
 					FunctGroupArray[guild].processProps[cohort].mortality
 							= mL_sp * initialBiomass;
@@ -818,6 +823,7 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 	double *tracerArray;
 	int sp, predcase_sp, inv_feed_while_spawn = 1, inv_spawn_now = 0, prey = 0;
 	double inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools
+	double mL_sp = Ecology_Get_Species_LMort(bm, llogfp, guild, 0, bm->current_box);
 
 	if ((int) (bm->SP_prms[guild][flag_id])) {
 
@@ -961,7 +967,7 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 		case SED:
 
 			FunctGroupArray[guild].processProps[cohort].mortality
-					= bm->SP_prms[guild][mL_id] * initialBiomass;
+					= mL_sp * initialBiomass;
 
 			bm->DetritusProd[sed_id][DLdet_id]
 					+= FunctGroupArray[guild].processProps[cohort].mortality;
@@ -995,7 +1001,7 @@ int PelagicBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		int guild, int cohort) {
 	double *tracerArray;
 	double NH, NO, Si, Fe, IRR, PB, DL, DR, DF, O2;
-	double mL_sp = bm->SP_prms[guild][mL_id];
+	double mL_sp = Ecology_Get_Species_LMort(bm, llogfp, guild, 0, bm->current_box);
 	double hO_PB;
 	double potential_PB;
 
@@ -1097,7 +1103,7 @@ int PelagicBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		bm->DebugFluxInfo[PBguild_id][gain_id]
 				= FunctGroupArray[guild].processProps[cohort].growth;
 		bm->DebugFluxInfo[PBguild_id][loss_id]
-				= FunctGroupArray[guild].processProps[cohort].mortality;
+				= FunctGroupArray[guild].processProps[cohort].mortality
 				+ bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
 
 		if(bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
@@ -1161,7 +1167,8 @@ int SedBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 
 	if ((int) (bm->SP_prms[guild][flag_id])) {
 
-		mL_sp = bm->SP_prms[guild][mL_id];
+		//mL_sp = bm->SP_prms[guild][mL_id];
+		mL_sp = Ecology_Get_Species_LMort(bm, llogfp, guild, adult_id, bm->current_box);
 		DL = tracerArray[FunctGroupArray[DLguild_id].totNTracers[0]];
 		DR = tracerArray[FunctGroupArray[DRguild_id].totNTracers[0]];
 		O2 = tracerArray[Oxygen_i];
@@ -1284,8 +1291,6 @@ int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 	double DRsed = bm->atEcologyModule->localSed[FunctGroupArray[DRguild_id].totNTracers[0]];
 	double MBsed = bm->atEcologyModule->localSed[FunctGroupArray[MBguild_id].totNTracers[0]];
 	double sDLscale = min(1,k_refsDL/(DLsed+small_num));
-	double sDRscale = 1.0;
-	double sDCscale = 1.0;
 	double avail_BB = 0.0;
 	int inv_feed_while_spawn = 1;
 	int inv_spawn_now = 0;
