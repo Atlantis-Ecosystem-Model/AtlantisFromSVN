@@ -246,6 +246,10 @@ void freeMSEBoxModelGeom(MSEBoxModel *bm)
 	****/
 	clearpolyline(bm->bnd);
 	free(bm->bnd);
+
+	/* Free up the projection */
+	if(bm->projection != NULL)
+	    mpFree(bm->projection);
 }
 
 
@@ -681,12 +685,12 @@ double getProjectionValue(char *str)
  */
 void parseProjectionString(MSEBoxModel *bm, FILE *fp)
 {
-	 char buf[200], seps[] = ",";
+	 char buf[200];
 	 int  buflen = 200;
-	 char *varStr, *valueStr;
-	 char **str = c_alloc2d(10, 100);
+	 char *valueStr;
+	// char **str = c_alloc2d(10, 100);
+	 char str[100][10];// = c_alloc2d(10, 100);
 	 int count = 0;
-	 int i;
 
 	 /* read in the line from the input file */
 	 fgets(buf, buflen, fp);
@@ -699,5 +703,4 @@ void parseProjectionString(MSEBoxModel *bm, FILE *fp)
 
 	 if( bm->projection == NULL)
 		 quit("\n\nERROR:Projection initialisation failed. Please check the projection string in your bgm file.\n\n\n");
-
 }
