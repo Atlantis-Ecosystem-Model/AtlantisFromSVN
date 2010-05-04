@@ -400,6 +400,13 @@ void initPhysics(MSEBoxModel *bm)
 
 		/* Number of gradial nutrient changes that will take place.
 		 */
+
+		readkeyprm_i(pfp,"nutrientchange",&bm->nutrientChange);
+
+
+		if(bm->nutrientChange){
+			Read_PSS_Change(bm, pfp);
+		}
 //		readkeyprm_i(pfp,"maxNumPssChanges",&bm->maxNumPssChanges);
 //		printf("bm->maxNumPssChanges = %d\n", bm->maxNumPssChanges);
 
@@ -413,8 +420,8 @@ void initPhysics(MSEBoxModel *bm)
 //			bm->pss_start = AllocInit3DArrayInt(bm->maxPSSVariables, bm->npss, bm->maxNumPssChanges, 0);
 //		}
 
-		/* Read in information about each pss change */
-		Read_PSS_Change(bm, pfp);
+//		/* Read in information about each pss change */
+//		Read_PSS_Change(bm, pfp);
 
 //		for(i = 0; i < bm->numPssChanges; i++){
 //			/* Read the psschange list (pss - point source/sink) */
