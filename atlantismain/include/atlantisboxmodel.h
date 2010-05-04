@@ -3549,6 +3549,7 @@ typedef struct
 //	int    *pssNumChanges;  	/**< The number of nutrient changes for each point source.. */
 //	int    maxNumPssChanges;	/**< The max number of changes */
 	int    pulsechange;     	/**< Switch to turn pulse of nutrient change on */
+	int    nutrientChange;     	/**< Switch to turn pulse of nutrient change on */
 //	int 	maxPSSVariables;	/**< The maximum number of variables that are defined in any point source input */
 ////	double *nut_mult2;       	/**< Multiplier for second round of gradually inc/dec nutrient inputs */
 ////	int    *pss_period2;     	/**< Period over which second round of point source nutrients inc/dec */
