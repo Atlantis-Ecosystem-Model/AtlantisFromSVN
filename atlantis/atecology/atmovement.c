@@ -201,7 +201,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		age_mat = 0, sp_ddepend_move = 0, day_part = 0, localised_recruit = 0, sn = 0, rn = 0,
 		den = 0, pid = 0, diffdeep = 0, totaldeep = 0, mig_done = 0, spmigrate = 0, spmig = 0,
 		bearlive = 0, stage = 0, sp_stock_type = 0, flagimposecatch = 0, chrtstage = 0, prey = 0,
-		flag_sp = 0, flagdem = 0, stock_id = 0, spupdatemig = 0, b = 0, i = 0, do_debug = 0,
+		flag_sp = 0, flagdem = 0, stock_id = 0, spupdatemig = 0, i = 0, do_debug = 0,
 		recalc_needed = 0, decdis = 0, do_debug2 = 0, sp_feed_while_spawn = 0, sp_spawn_now = 0,
 		adbox = 0, chkbox = 0, flagchannel = 0, rangeid = 0, rij = 0, prij = 0, rrid = 0,
 		desired_chrt = 0, nf = 0;
@@ -215,9 +215,9 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		mignum = 0, mignum_actual = 0, spawnmove = 0, totmig = 0, totad = 0, step1 = 0, midpoint = 0,
 		sumnzj1 = 0, sumnza1 = 0, sumnzj2 = 0, sumnza2 = 0, FSMG_grow = 0, migtime = 0, oldden = 0,
 		cdepth = 0,	totdenom = 0, min_temp_sp = 0, max_temp_sp = 0, maxstock = 0, orig_val = 0,
-		min_spawntemp_sp = 0, max_spawntemp_sp = 0, enviro_temp = 0, temp_effect = 0, flagprey = 0,
+		min_spawntemp_sp = 0, max_spawntemp_sp = 0, temp_effect = 0, flagprey = 0,
 		finalmig = 0, avgsn = 0, avgrn = 0, sumdiff = 0, dynsn = 0, dynrn = 0, nbox_spread = 0,
-		prop_range = 0, numtempboxes = 0, min_salt_sp = 0, max_salt_sp = 0, min_o2_sp = 0,
+		prop_range = 0, min_salt_sp = 0, max_salt_sp = 0, min_o2_sp = 0,
 		current_enviro = 0, min_spawnsalt_sp = 0, max_spawnsalt_sp = 0, salt_effect = 0,
 		o2_effect = 0;
 	int **counted;

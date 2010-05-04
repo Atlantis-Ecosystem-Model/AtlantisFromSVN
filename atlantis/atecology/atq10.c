@@ -122,7 +122,7 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 		}
 	}
 
-	/* Invertebrate mortality */
+	/* Mortality values */
 	FunctGroupArray[MAguild_id].invertProps->mS = mS_MA_T15 * FunctGroupArray[MAguild_id].Tcorr;
 	FunctGroupArray[SGguild_id].invertProps->mS = mS_SG_T15 * FunctGroupArray[SGguild_id].Tcorr;
 
@@ -151,51 +151,6 @@ void  ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 			}
 		}
 	}
-//
-//	for(sp=CEPguild_id; sp<DLguild_id; sp++){
-//		bm->SP_prms[sp][mL_id] = bm->SP_prms[sp][mL_T15_id] * FunctGroupArray[sp].Tcorr;
-//		bm->SP_prms[sp][mQ_id] = bm->SP_prms[sp][mQ_T15_id] * FunctGroupArray[sp].Tcorr;
-//
-//		bm->SP_prms[sp][jmL_id] = bm->SP_prms[sp][jmL_T15_id] * FunctGroupArray[sp].Tcorr;
-//		bm->SP_prms[sp][jmQ_id] = bm->SP_prms[sp][jmQ_T15_id] * FunctGroupArray[sp].Tcorr;
-//	}
-//
-//
-//	bm->SP_prms[jCEPguild_id][mL_id] = bm->SP_prms[jCEPguild_id][mL_T15_id] * Tcorr;
-//	bm->SP_prms[jCEPguild_id][mQ_id] = bm->SP_prms[jCEPguild_id][mQ_T15_id] * Tcorr;
-//
-//	bm->SP_prms[jPWNguild_id][mL_id] = bm->SP_prms[jPWNguild_id][mL_T15_id] * Tcorr;
-//	bm->SP_prms[jPWNguild_id][mQ_id] = bm->SP_prms[jPWNguild_id][mQ_T15_id] * Tcorr;
-//
-//
-//	/* Update juvenile prawns and cephalopods */
-//	bm->SP_prms[jCEPguild_id][jmL_id] = bm->SP_prms[jCEPguild_id][jmL_T15_id] * Tcorr;
-//	bm->SP_prms[jCEPguild_id][jmQ_id] = bm->SP_prms[jCEPguild_id][jmQ_T15_id] * Tcorr;
-//	bm->SP_prms[jPWNguild_id][jmL_id] = bm->SP_prms[jPWNguild_id][jmL_T15_id] * Tcorr;
-//	bm->SP_prms[jPWNguild_id][jmQ_id] = bm->SP_prms[jPWNguild_id][jmQ_T15_id] * Tcorr;
-//
-//
-//	/* Vertebrate parameters */
-//	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-//		bm->SP_prms[sp][mL_id] = bm->SP_prms[sp][mL_T15_id] * FunctGroupArray[sp].Tcorr;
-//		bm->SP_prms[sp][mQ_id] = bm->SP_prms[sp][mQ_T15_id] * FunctGroupArray[sp].Tcorr;
-//		bm->SP_prms[sp][jmL_id] = bm->SP_prms[sp][jmL_T15_id] * FunctGroupArray[sp].Tcorr;
-//		bm->SP_prms[sp][jmQ_id] = bm->SP_prms[sp][jmQ_T15_id] * FunctGroupArray[sp].Tcorr;
-//		bm->SP_prms[sp][vla_id] = bm->SP_prms[sp][vla_T15_id] * FunctGroupArray[sp].Tcorr;
-//
-//		sp_q10eff = (int)bm->SP_prms[sp][flagq10eff_id];
-//		if(sp_q10eff == 1){
-//			bm->SP_prms[sp][E1_id] = bm->SP_prms[sp][E1orig_id] * FunctGroupArray[sp].Tcorr;
-//			bm->SP_prms[sp][E2_id] = bm->SP_prms[sp][E2orig_id] * FunctGroupArray[sp].Tcorr;
-//			bm->SP_prms[sp][E3_id] = bm->SP_prms[sp][E3orig_id] * FunctGroupArray[sp].Tcorr;
-//			bm->SP_prms[sp][E4_id] = bm->SP_prms[sp][E4orig_id] * FunctGroupArray[sp].Tcorr;
-//		} else if(sp_q10eff == 2) {
-//			bm->SP_prms[sp][E1_id] = bm->SP_prms[sp][E1orig_id] / FunctGroupArray[sp].Tcorr;
-//			bm->SP_prms[sp][E2_id] = bm->SP_prms[sp][E2orig_id] / FunctGroupArray[sp].Tcorr;
-//			bm->SP_prms[sp][E3_id] = bm->SP_prms[sp][E3orig_id] / FunctGroupArray[sp].Tcorr;
-//			bm->SP_prms[sp][E4_id] = bm->SP_prms[sp][E4orig_id] / FunctGroupArray[sp].Tcorr;
-//		}
-//	}
 
 	/* Physical parameters */
 	r_DL  = r_DL_T15 * Tcorr;

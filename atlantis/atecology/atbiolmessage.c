@@ -1056,8 +1056,8 @@ void writeMortPerPred(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 {
     int sp = 0, flag_sp = 0, update_date = 0, caseid = 0, pred = 0;
     int totnum = bm->K_num_tot_sp;
-	double catch_N = 0.0, start_N = 0.0, natDead_N = 0.0, mort_scale = 0.0,
-		Fest = 0.0, Mest = 0.0, scale_denom = 0.0, total = 0.0;
+	double start_N = 0.0, natDead_N = 0.0, mort_scale = 0.0,
+	 Mest = 0.0, scale_denom = 0.0, total = 0.0;
 	double totalPredMort = 0;
 
     if ( verbose > 1)
@@ -1132,3 +1132,4 @@ void writeMortPerPred(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 
     return;
 }
+

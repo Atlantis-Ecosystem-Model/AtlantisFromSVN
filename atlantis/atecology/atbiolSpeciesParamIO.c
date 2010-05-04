@@ -180,8 +180,8 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 									are divider after they are loaded.
 									*/
 
-    if(verbose > 1)
-    	fprintf(bm->logFile, "Read species paramer - reading in %s\n", tag);
+//    if(verbose > 1)
+//    	fprintf(bm->logFile, "Read species paramer - reading in %s\n", tag);
     // Clear the check array.
     Init1DArrayInt(checkFlags, bm->K_num_tot_sp, FALSE);
 

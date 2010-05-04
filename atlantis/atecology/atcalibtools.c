@@ -159,7 +159,6 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 	int ncells = bm->nbox;
 	int ncohorts = bm->K_num_cohorts;
 	int nvertsp = bm->K_num_vert_sp;
-	int ntotsp = bm->K_num_tot_sp;
 	double sp_abund = 0, sum_prop = 0, totrec = 0, totrecold = 0, sp_AgeClassSize = 0;
 
 	if(!bm->flaggape && !bm->flagchecksize && !bm->flagdietcheck && !bm->fishout && !bm->coming_to_end)
@@ -437,28 +436,6 @@ void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 
 	if(!bm->flagdietcheck && !bm->fishout && !bm->coming_to_end)
 		return;
-
-
-
-
-	/* Diet matrix check */
-	fprintf(llogfp,"Pred ");
-	for(sp=0; sp<ntotsp; sp++){
-		fprintf(llogfp,"%s ", bm->spNAME[sp]);
-	}
-	fprintf(llogfp,"\n");
-
-	/* With labels in place dump the diet match up */
-	for(ij=0; ij<ntotsp; ij++){
-		fprintf(llogfp,"%s ", bm->spNAME[ij]);
-		for(sp=0; sp<ntotsp; sp++){
-			/* Print out diet matrix */
-			fprintf(llogfp,"%d ", DIET_check[ij][sp]);
-			/* And reinitialise it */
-			DIET_check[ij][sp] = 0;
-		}
-		fprintf(llogfp,"\n");
-	}
 
 
 
