@@ -11,3 +11,5 @@ libatfileconvert_a_SOURCES = atManageConvert.c atFileConvert.c atEconConvert.c a
 # overide the -O2 flag
 CFLAGS=
 
+WARN += -Wno-unused-parameter
+WARN += -Werror
