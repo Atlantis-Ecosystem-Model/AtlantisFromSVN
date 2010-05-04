@@ -158,47 +158,49 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 					double mass = bm->dt*tsEvalR(&pss->ts,i,bm->hd.t,pss->rewindid);
 					variableIndex++;
 					nut_scale = 1.0;
-					/* Loop over each possible change */
-					for(index = 0; index < bm->pss[s].numPssChanges; index++){
+					if(bm->nutrientChange){
+						/* Loop over each possible change */
+						for(index = 0; index < bm->pss[s].numPssChanges; index++){
 
-//						fprintf(llogfp, "bm->pss[s].pssChange[index][variableIndex] = %d\n", bm->pss[s].pssChange[index][variableIndex]);
-//						fprintf(llogfp, "bm->pss[s].pssStart[index][variableIndex] = %d\n", bm->pss[s].pssStart[index][variableIndex]);
-//						fprintf(llogfp, "bm->pss[s].pssPeriod[index][variableIndex] = %d\n", bm->pss[s].pssPeriod[index][variableIndex]);
-//						fprintf(llogfp, "bm->pss[s].pssMult[index][variableIndex] = %e\n", bm->pss[s].pssMult[index][variableIndex]);
+	//						fprintf(llogfp, "bm->pss[s].pssChange[index][variableIndex] = %d\n", bm->pss[s].pssChange[index][variableIndex]);
+	//						fprintf(llogfp, "bm->pss[s].pssStart[index][variableIndex] = %d\n", bm->pss[s].pssStart[index][variableIndex]);
+	//						fprintf(llogfp, "bm->pss[s].pssPeriod[index][variableIndex] = %d\n", bm->pss[s].pssPeriod[index][variableIndex]);
+	//						fprintf(llogfp, "bm->pss[s].pssMult[index][variableIndex] = %e\n", bm->pss[s].pssMult[index][variableIndex]);
 
-						if( bm->pss[s].pssChange[index][variableIndex] && (bm->t >= (bm->pss[s].pssStart[index][variableIndex]*86400.0)) ){
-							/* Must correct nutrient change period into seconds as that's what bm works in */
-							end_date = (bm->pss[s].pssPeriod[index][variableIndex] + bm->pss[s].pssStart[index][variableIndex])*86400.0;
+							if( bm->pss[s].pssChange[index][variableIndex] && (bm->t >= (bm->pss[s].pssStart[index][variableIndex]*86400.0)) ){
+								/* Must correct nutrient change period into seconds as that's what bm works in */
+								end_date = (bm->pss[s].pssPeriod[index][variableIndex] + bm->pss[s].pssStart[index][variableIndex])*86400.0;
 
-							if((strcasecmp(pss->ts.varname[variableIndex],"Si") == 0) || (bm->pss[s].pssMult[index][variableIndex] == 1.0) ) {
-								nut_scale = nut_scale * 1.0;
-							}
-							else if( end_date < bm->t ){
-								if( bm->pulsechange ) {
+								if((strcasecmp(pss->ts.varname[variableIndex],"Si") == 0) || (bm->pss[s].pssMult[index][variableIndex] == 1.0) ) {
 									nut_scale = nut_scale * 1.0;
 								}
-							}else{
-								nut_scale = nut_scale * (bm->pss[s].pssMult[index][variableIndex]*((bm->t - (bm->pss[s].pssStart[index][variableIndex]*86400.0))/(bm->pss[s].pssPeriod[index][variableIndex]*86400.0)));
-							}
-//								else if( bm->change2 ){
-//									if( (bm->pss_start2[s]*86400.0 + bm->pss_period2[s]*86400.0) > bm->t ){
-//										if( bm->nut_mult2[s] > bm->nut_mult[s])
-//											nut_scale = bm->nut_mult[s] + (bm->nut_mult2[s] - bm->nut_mult[s])*((bm->t - (bm->pss_start2[s]*86400.0))/(bm->pss_period2[s]*86400.0));
-//										else
-//											nut_scale = bm->nut_mult[s] - (bm->nut_mult[s] - bm->nut_mult2[s])*((bm->t - (bm->pss_start2[s]*86400.0))/(bm->pss_period2[s]*86400.0));
-//									} else {
-//										nut_scale = bm->nut_mult2[s];
-//									}
-//								} else{
-//									nut_scale = bm->nut_mult[s];
-//								}
-//							} else {
-//								nut_scale = bm->nut_mult[s]*((bm->t - (bm->pss_start[s]*86400.0))/(bm->pss_period[s]*86400.0));
-//							}
+								else if( end_date < bm->t ){
+									if( bm->pulsechange ) {
+										nut_scale = nut_scale * 1.0;
+									}
+								}else{
+									nut_scale = nut_scale * (bm->pss[s].pssMult[index][variableIndex]*((bm->t - (bm->pss[s].pssStart[index][variableIndex]*86400.0))/(bm->pss[s].pssPeriod[index][variableIndex]*86400.0)));
+								}
+	//								else if( bm->change2 ){
+	//									if( (bm->pss_start2[s]*86400.0 + bm->pss_period2[s]*86400.0) > bm->t ){
+	//										if( bm->nut_mult2[s] > bm->nut_mult[s])
+	//											nut_scale = bm->nut_mult[s] + (bm->nut_mult2[s] - bm->nut_mult[s])*((bm->t - (bm->pss_start2[s]*86400.0))/(bm->pss_period2[s]*86400.0));
+	//										else
+	//											nut_scale = bm->nut_mult[s] - (bm->nut_mult[s] - bm->nut_mult2[s])*((bm->t - (bm->pss_start2[s]*86400.0))/(bm->pss_period2[s]*86400.0));
+	//									} else {
+	//										nut_scale = bm->nut_mult2[s];
+	//									}
+	//								} else{
+	//									nut_scale = bm->nut_mult[s];
+	//								}
+	//							} else {
+	//								nut_scale = bm->nut_mult[s]*((bm->t - (bm->pss_start[s]*86400.0))/(bm->pss_period[s]*86400.0));
+	//							}
 
-						} //if
+							} //if
 
-					} //for
+						} //for
+					}
 					if(verbose > 1){
 						fprintf(llogfp, "sourceSink - time:%e box:%d, layer:%d sourcesink %s (%s) scaling factor = %e. Unscaled mass = %e, scaled mass = %e, scaledMass/vol = %e\n",
 								bm->t, b, k, bm->pss[s].name, bm->pss[s].ts.varname[i], nut_scale, mass, (mass * nut_scale), (mass * nut_scale)/vol);
@@ -373,11 +375,13 @@ void freeSourceSink(MSEBoxModel *bm)
 		PointSourceSink *ps = &bm->pss[s];
 		i_free1d(ps->vid);
 		tsFree(&ps->ts);
-		/* Free up the scaling arrays */
-		d_free2d(bm->pss[s].pssMult);
-		i_free2d(bm->pss[s].pssStart);
-		i_free2d(bm->pss[s].pssPeriod);
-		i_free2d(bm->pss[s].pssChange);
+		if(bm->nutrientChange){
+			/* Free up the scaling arrays */
+			d_free2d(bm->pss[s].pssMult);
+			i_free2d(bm->pss[s].pssStart);
+			i_free2d(bm->pss[s].pssPeriod);
+			i_free2d(bm->pss[s].pssChange);
+		}
 	 }
 	 free(bm->pss);
 
