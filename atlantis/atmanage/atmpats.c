@@ -47,10 +47,7 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *infile, FILE *llogfp)
 	int nfleets = bm->K_num_fisheries;
 	int ncells = bm->nbox;
 	int nfished = bm->K_num_fished_sp;
-	int fishery_id = 0, flagfcmpa = 0, thisday = 0, b = 0, ij = 0, nyr = 0, nyears = 0, loading_done = 0,
-		flagmanage = 0, flagtriptrigger = 0;
-
-
+	int fishery_id = 0, flagfcmpa = 0, thisday = 0, b = 0, ij = 0, nyr = 0, nyears = 0, loading_done = 0;
 	int speciesList[] = {FPScat_id, FPLcat_id,FPOcat_id,FVDcat_id,FVVcat_id,FVScat_id,FVBcat_id,
 		FVTcat_id, FVOcat_id, FMMcat_id, FMNcat_id, FBPcat_id, FDDcat_id, FDScat_id, FDBcat_id,
 	FDCcat_id, FDOcat_id, FDEcat_id, FDFcat_id, FDMcat_id, FDPcat_id, SHBcat_id, SHDcat_id,

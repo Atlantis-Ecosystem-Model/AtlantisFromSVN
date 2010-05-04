@@ -35,6 +35,10 @@ extern double k_wetdry, X_CN;
 /* From atmanage.h */
 extern int tsCatchwarned, tsDiscardwarned, first_data_done;
 extern double k_mismatch, k_pattern, k_patches, k_proprecfish, KDEP_fishery;
+extern int DISCRD_changes, Q_changes, POP_changes, tsCatchwarned, tsDiscardwarned, first_data_done,
+	Effort_max_num_changes, MPA_max_num_changes, SEL_max_num_changes, POP_max_num_changes,
+	P_max_num_changes, DISCRD_max_num_changes, Q_max_num_changes, SWEPT_max_num_changes,
+	mFC_max_num_changes, mFC_changes, CAP_max_num_changes, max_co_sp, TAC_changes, TAC_max_num_changes;
 
 extern int
 	Tot_Effort_FC1_i,

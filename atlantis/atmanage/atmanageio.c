@@ -313,13 +313,12 @@ FILE * initAnnTACFile(MSEBoxModel *bm)
     return(fid);
 }
 
-
-FILE * initAnnBrokenStickFile(MSEBoxModel *bm)
-/* Routine to initialise catch information file */
-{
+/**
+ *  \brief Function to initialise the broken stick output file.
+ **/
+FILE * initAnnBrokenStickFile(MSEBoxModel *bm){
     FILE *fid;
     char fname[BMSLEN];
-	int sp, flag_sp, spid;
 
 	/** Create filename **/
 	sprintf(fname,"%s_BrokenStick.txt",bm->startfname);
@@ -333,6 +332,8 @@ FILE * initAnnBrokenStickFile(MSEBoxModel *bm)
     fprintf(fid,"Time ");
 
     fprintf(fid,"SpeciesName ");
+
+    fprintf(fid,"FisheryName ");
 
     fprintf(fid,"CurrentBiomass ");
 

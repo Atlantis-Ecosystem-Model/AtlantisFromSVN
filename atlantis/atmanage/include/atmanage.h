@@ -79,7 +79,7 @@ extern double k_wetdry, X_CN;
 
 int DISCRD_changes, Q_changes, POP_changes, tsCatchwarned, tsDiscardwarned, first_data_done,
 	Effort_max_num_changes, MPA_max_num_changes, SEL_max_num_changes, POP_max_num_changes,
-	P_max_num_changes, DISCRD_max_num_changes, Q_max_num_changes, SWEPT_max_num_changes,
+	P_max_num_changes, DISCRD_max_num_changes, Q_max_num_changes, maxMortChange, SWEPT_max_num_changes,
 	mFC_max_num_changes, mFC_changes, CAP_max_num_changes, max_co_sp, TAC_changes, TAC_max_num_changes;
 
 /**************************************************************************
