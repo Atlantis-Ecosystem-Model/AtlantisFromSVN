@@ -479,8 +479,8 @@ void mpFree(MapProjection *mp)
 {
    if (mp != NULL) {
      if (mp->free != NULL)
-	mp->free(mp->private_data);
-     free(mp);
+         mp->free(mp->private_data);
+         free(mp);
    }
 }
 
