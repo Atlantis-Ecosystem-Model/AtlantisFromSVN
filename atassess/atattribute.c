@@ -73,7 +73,7 @@ void InitAttribArray(MSEBoxModel *bm, FILE *ofp)
 			sampleprocess[k][b][attrib_id] = 0.0;
 			samplephys[k][b][attrib_id] = 0.0;
 		}
-		for(k=3; k<6; k++){
+		for(k=3; k<num_sampled_phy_id - 2; k++){
 			samplephys[k][b][attrib_id] = 0.0;
 		}
 		for(k=0; k<bm->K_num_invert+bm->K_num_detritus; k++){
@@ -1106,6 +1106,7 @@ on real values not samples*/
 		CalcSizeMatureAndCondn(bm,z,attrib_id,ofp);
 		CalcSizeSpectra(bm,z,attrib_id);
 		CalcCV(bm,z);
+		Calculate_Phys_SD(bm, z);
 	}
 
 	CalcDiv(bm,ofp);

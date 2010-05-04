@@ -200,6 +200,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     samplearea = (double *)d_alloc1d(bm->nsbox);
     totalarea = (double *)d_alloc1d(bm->nsbox);
     zonearea = (double *)d_alloc1d(bm->nfzones);
+    zoneboxes = (int *)i_alloc1d(bm->nfzones);
 
     /* Id arrays */
     SPfishedid  = (int *)i_alloc1d(bm->K_num_invfished);
@@ -213,7 +214,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     biolprod = (double **)d_alloc2d(bm->nbox,bm->K_num_prod);
     biolVERTinfo = (double ****)d_alloc4d(bm->nbox,bm->K_num_cohorts,bm->K_num_vert_sp,7);
 
-    phys = (double **)d_alloc2d(bm->nbox,9);
+    phys = (double **)d_alloc2d(bm->nbox,num_sampled_phy_id);
     physprocess = (double **)d_alloc2d(bm->nbox,3);
 
     /* Sampled data (mostly fisheries independent) */
@@ -222,7 +223,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     pop_fraction = (double ***)d_alloc3d(bm->nfzones,bm->K_num_vert_sp,2);
     samplebiom = (double ***)d_alloc3d(2,bm->nfzones,bm->K_num_invert+bm->K_num_detritus);
     sampleeat = (double ***)d_alloc3d(2,bm->nfzones,bm->K_num_eat);
-    samplephys = (double ***)d_alloc3d(2,bm->nfzones,6);     // Don't need to sample depth and area.
+    samplephys = (double ***)d_alloc3d(2,bm->nfzones,num_sampled_phy_id - 2);     // Don't need to sample depth and area.
     sampleprocess = (double ***)d_alloc3d(2,bm->nfzones,3);
     sampleprod = (double ***)d_alloc3d(2,bm->nfzones,bm->K_num_prod);
     stockinfo = (double ****)d_alloc4d(2,bm->nfzones,bm->K_num_vert_sp,11);
@@ -282,6 +283,10 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     sumDiet = (double *)d_alloc1d(bm->K_num_tot_assess);
 	contribvert = (double *)d_alloc1d(bm->K_num_vert_sp*2);
     cvsample = (double ***)d_alloc3d(bm->nfzones,bm->K_num_tot_assess+1,3);
+    sampledSigma = (double **)d_alloc2d(bm->nfzones, bm->K_num_tot_assess+1);
+    cvphys = (double ***)d_alloc3d(bm->nfzones,num_sampled_phy_id+1,3);
+    physicalSigma = (double **)d_alloc2d(bm->nfzones, num_sampled_phy_id);
+
     divfn = (int **)i_alloc2d(bm->nfzones,bm->K_num_vert_sp);
     divsp = (int **)i_alloc2d(bm->nfzones,bm->K_num_invert+bm->K_num_vert_sp);
     food = (double *)d_alloc1d(bm->K_num_eweinvert+bm->K_num_detritus);
@@ -319,7 +324,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
     trophspect = (double ***)d_alloc3d(bm->nfzones+2,2,bm->K_num_trophbin);
 
     max_lngth = (double **)d_alloc2d(3,bm->nfzones+1);
-	bm->rep_box_of_zone = (double ***)d_alloc3d(2, bm->nfzones, bm->K_num_fished_sp);
+	bm->rep_box_of_zone = (int ***)i_alloc3d(2, bm->nfzones, bm->K_num_fished_sp);
 
     /* Stock assessment arrays */
     if (bm->tassessstart > bm->tstop){
@@ -935,6 +940,7 @@ void freeAssess(MSEBoxModel *bm)
     d_free1d(samplearea);
     d_free1d(totalarea);
     d_free1d(zonearea);
+    i_free1d(zoneboxes);
     i_free1d(SPfishedid);
     i_free1d(SPAguildid);
     i_free1d(SPpreyid);
@@ -987,6 +993,9 @@ void freeAssess(MSEBoxModel *bm)
     d_free2d(lhsmat);
     d_free1d(contribvert);
     d_free3d(cvsample);
+    d_free2d(sampledSigma);
+    d_free2d(physicalSigma);
+    d_free3d(cvphys);
     i_free2d(divfn);
     i_free2d(divsp);
     d_free1d(food);
@@ -1044,7 +1053,7 @@ void freeAssess(MSEBoxModel *bm)
     d_free1d(YY);
     d_free3d(bm->rand);
     d_free2d(bm->tassPatchy);
-	d_free3d(bm->rep_box_of_zone);
+	i_free3d(bm->rep_box_of_zone);
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		for (j = 0; j < bm->K_num_cohorts; j++) {
