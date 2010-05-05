@@ -335,11 +335,13 @@ FILE * initAnnBrokenStickFile(MSEBoxModel *bm){
 
     fprintf(fid,"FisheryName ");
 
+    fprintf(fid, "FCurr ");
+
+    fprintf(fid, "FTARG ");
+
     fprintf(fid,"CurrentBiomass ");
 
     fprintf(fid,"BrokenStickScaler ");
-
-    fprintf(fid,"ScaledmFC ");
 
 	fprintf(fid,"\n");
     /* Return file pointer */
@@ -525,12 +527,12 @@ void writeAnnTAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 /**
  * \brief Write out
  */
-void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, double Bcurr, double scaler, double mFC)
+void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, double FCurr, double FTARG, double Bcurr, double scaler)
 {
 	if(bm->atManageModule->annBrokenStickfp == NULL){
 		bm->atManageModule->annBrokenStickfp = initAnnBrokenStickFile(bm);
 	}
-	fprintf(bm->atManageModule->annBrokenStickfp, "%e, %s %s %e %e %e\n", bm->dayt, bm->spNAME[species], bm->fisheryNAME[nf], Bcurr, scaler, mFC);
+	fprintf(bm->atManageModule->annBrokenStickfp, "%e %s %s %e %e %e %e\n", bm->dayt, bm->spNAME[species], bm->fisheryNAME[nf], FCurr, FTARG, Bcurr, scaler);
 }
 
 
