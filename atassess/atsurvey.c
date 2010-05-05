@@ -482,7 +482,7 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 
 			/* Physical characteristics */
 			for(i=0; i<num_sampled_phy_id-2; i++)
-				samplephys[i - 2][z][sample_id] /= correct_size;
+				samplephys[i][z][sample_id] /= correct_size;
 			/* Processes */
 			for(i=0; i<3; i++)
 				sampleprocess[i][z][sample_id] /= correct_size;
@@ -498,7 +498,7 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp)
 		}
 		if(verbose > 2 && bm->flagecosysassess){
 			for(i=0; i<num_sampled_phy_id-2; i++)
-				fprintf(ofp,"samplephys[%d][%d]: %e\n", i, z, samplephys[i - 2][z][sample_id]);
+				fprintf(ofp,"samplephys[%d][%d]: %e\n", i, z, samplephys[i][z][sample_id]);
 			/* Processes */
 			for(i=0; i<3; i++)
 				fprintf(ofp,"sampleprocess[%d][%d]: %e\n", i, z, sampleprocess[i][z][sample_id]);
