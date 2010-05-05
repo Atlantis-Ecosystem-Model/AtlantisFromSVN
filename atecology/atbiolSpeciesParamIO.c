@@ -25,6 +25,11 @@
 					Added support for the Q10 parameter to be specified for each functional group.
 					Also added an additional warning in the code that reads in the species parameters.
 
+					05-05-2010 Bec Gorton
+					There is now an additional method of implementing temperature correction based on work by Gary G.
+					The new parameters to implement this are now read in from the input file. These are not compulsory unless the
+					q10_method_id method is set to 1 in which case ecol_readSpeciesParam will display an error message and quit.
+
 *********************************************************************/
 
 /*  Open library routines */
@@ -135,7 +140,11 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
     {"FLAG_MIN_MOVE_SALT",			min_move_salt_id},
     {"FLAG_MIN_SPAWN_SALT",			min_spawn_salt_id},
     {"FLAG_MAX_SPAWN_SALT",			max_spawn_salt_id},
-    {"FLAG_MIN_O2",					min_O2_id}  //86
+    {"FLAG_MIN_O2",					min_O2_id},  //86
+
+	{"FLAG_Q10_METHOD",				q10_method_id},  //87
+	{"FLAG_Q10_OPTIMAL_TEMP",		q10_optimal_temp_id},  //88
+	{"FLAG_Q10_CORRECTION",			q10_correction_id}  //89
     
 
 };
@@ -214,7 +223,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             // Get the first token in the line.
             varStr = strtok ( buf, seps );
 
-			//printf("varStr = %s\n", varStr);
             /* Get the next token. */
             valueStr = strtok ( NULL, seps );
 
@@ -333,6 +341,10 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             case FSP_id:
             case vlb_id:
             case q10_id:
+            case q10_method_id:
+            case q10_optimal_temp_id:
+            case q10_correction_id:
+
                 speciesStr = varStr + strlen ( paramStrings[paramID] );
                 checkValue = no_checking;
                 break;
@@ -416,8 +428,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             // finally set the value.
             bm->SP_prms[speciesIndex][paramID] = value;
 
-			//printf("bm->SP_prms[%d][%d] = %e\n", speciesIndex, paramID, bm->SP_prms[speciesIndex][paramID]);
-
             checkFlags[speciesIndex] = TRUE;
         }
     }
@@ -425,7 +435,7 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
     /* Check that we at least found the tag in the input file */
     //TODO: Change to fail.
     if(found == FALSE){
-    	warn("atbiolsetup failed to load the %s parameters from the biology input file\n", tag);
+    	warn("biosetup failed to load the %s parameters from the biology input file\n", tag);
     }
     // Check that the data was loaded for this parameter.
     //if (paramID == flagmother_id)
@@ -440,12 +450,41 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 		}
 	}
 
-	/* Check that the KDEP, KUP and KLP values were read in */
-	if (paramID == KUP_id || paramID == KLP_id || paramID == KDEP_id){
+	/* Check that the compulsory values were read in */
+	if (
+				paramID == KUP_id ||
+				paramID == KLP_id ||
+				paramID == KDEP_id){
 		for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++){
 			if(FunctGroupArray[speciesIndex].isGrazer == TRUE && strlen(FunctGroupArray[speciesIndex].name) > 0){
 				if (checkFlags[speciesIndex] == FALSE)
 					quit("atbiolsetup failed to load the %s parameter for the %s species\n", tag, bm->spNAME[speciesIndex]);
+			}
+		}
+	}
+
+
+	/* Movement related parameters - for now require values for vertebrates and migrating inverts. */
+	if (
+				paramID == mindepth_id ||
+				paramID == maxdepth_id ||
+				paramID == homerangerad_id ||
+				paramID == rangeoverlap_id){
+		for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++){
+			if(FunctGroupArray[speciesIndex].sp_geo_move == TRUE && strlen(FunctGroupArray[speciesIndex].name) > 0){
+				if (checkFlags[speciesIndex] == FALSE)
+					quit("atbiolsetup failed to load the %s parameter for the %s species\n", tag, bm->spNAME[speciesIndex]);
+			}
+		}
+	}
+
+	/* New temeprature correction values - make sure they are read in when required.*/
+	if(paramID == q10_optimal_temp_id || paramID == q10_optimal_temp_id){
+		for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++){
+			if(bm->SP_prms[speciesIndex][q10_method_id] > 0){
+				if (checkFlags[speciesIndex] == FALSE)
+					fprintf(stderr, "atbiolsetup failed to load the %s parameter for the %s species\n", tag, bm->spNAME[speciesIndex]);
+					quit("You have selected the 'Griffith' temperature correction option for this group which makes this parameter mandatory\n");
 			}
 		}
 	}
