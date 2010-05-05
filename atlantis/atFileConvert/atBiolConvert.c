@@ -181,7 +181,10 @@ eat out all food */
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_HOMERANGE",				"_homerangerad$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_OVERLAP",					"_overlap$");
 
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10",					 	"^q10_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10",					 	"^q10_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10_METHOD",				"^q10_method_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10_OPTIMAL_TEMP",		"^q10_optional_temp_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10_CORRECTION",			"^q10_correction_");
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MAX_MOVE_SALT",			"_max_move_salt$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIN_MOVE_SALT",			"_min_move_salt$");
@@ -219,15 +222,17 @@ int convertEcologyFile ( char *inputFileName, char *outputFileName )
     }
 
 
-	// Open the file.
-	if ( ( databaseOutput = fopen ( databaseOutputStr, "w" ) ) == NULL ){
-		quit ("Cannot open biological database file %s. \n", databaseOutputStr);
-    }
+	databaseOutput = NULL;
+//	// Open the file.
+//	if ( ( databaseOutput = fopen ( databaseOutputStr, "w" ) ) == NULL ){
+//		quit ("Cannot open biological database file %s. \n", databaseOutputStr);
+//    }
 
 	// Convert the file.
     at_FCconvertInput ( inputFP, outputFP, EcologyConvertArray, (numSpeciesParams + numEcologyParams), databaseOutput);
 
-	fclose(databaseOutput);
+	if(databaseOutput != NULL)
+		fclose(databaseOutput);
 	fclose(inputFP);
 	fclose(outputFP);
 
