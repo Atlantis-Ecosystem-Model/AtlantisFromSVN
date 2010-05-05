@@ -273,6 +273,8 @@ void  Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double
 void  Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens,
 					double Wgt, double *mort, double *waste, FILE *llogfp);
 
+double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_din, double amt_si, double amt_fe,
+					double KN_sp, double KS_sp, double KF_sp);
 
 /* Record output prototypes */
 void  writeMort(FILE *fid, MSEBoxModel *bm);
