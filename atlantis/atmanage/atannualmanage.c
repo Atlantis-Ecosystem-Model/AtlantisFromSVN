@@ -44,6 +44,11 @@
 			 26-04-2010 Bec Gorton
 			 Fixed a couple of bugs in the Check_F_Harvest_Control_Rule code. Also added extensive
 			 debugging output for Penny. Will removed once she is happy with the output.
+
+			 05-05-2010 Bec Gorton
+			 Changed the broken-stick management strategy to store the current mFC scalar (in the new mFC_scale_id slot) instead of directly
+			 applying it to the actual mFC value. Directly applying it mean't that when the stock recovered fishing
+			 never resumed as it was trying to scale up the mFC value which was 0.
 ******************************************************************************************/
 
 /*  Open library routines */
@@ -858,7 +863,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 }
 
 /**************************************************************************//**
- *	When using F rates for thr fishing model, may still want a harvest control
+ *	When using F rates for the fishing model, may still want a harvest control
  *  rule. In this case use this routine
  *
  *****************************************************************************/
@@ -871,6 +876,11 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp)
 
 	for(sp=0; sp<bm->K_num_fished_sp; sp++){
 		nid = bm->SPid[sp];
+
+		/* Set the mFC scale value to 1.0 just in case */
+		for(nf=0; nf<bm->K_num_fisheries; nf++){
+			bm->SP_FISHERYprms[sp][nf][mFC_scale_id] = 1.0;
+		}
 
 		/* If not resetting (but doing TAC reset etc) skip ahead now */
 		if(!bm->SP_prms[nid][flagFonly_id])
@@ -892,8 +902,6 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp)
 			Blim = bm->SP_prms[nid][Blim_id] * bm->estBo[sp];
 			FrefA = bm->SP_prms[nid][FrefA_id];
 
-			fprintf(logfp, "update_date = %d\n",update_date);
-			fprintf(llogfp, "bm->totfishpop[sp] = %e\n",bm->totfishpop[sp]);
 			/* Find Fcurr */
 			/* Start with mortality estimates */
 			if(update_date > 182){
@@ -909,10 +917,6 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp)
 				mort_scale = 365.0 / (365.0 - update_date);
 			}
 
-			fprintf(llogfp, "Bcurr = %e\n",Bcurr);
-			fprintf(llogfp, "BrefA = %e\n",BrefA);
-			fprintf(llogfp, "BrefB = %e\n", BrefB);
-			fprintf(llogfp, "Blim = %e\n", Blim);
 
 			/* Sanity checks */
 			if(start_N < 0)
@@ -924,34 +928,29 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp)
 
 			/* Adjust for any partial year of data effects */
 			Fcurr *= mort_scale;
-			fprintf(llogfp, "Fcurr = %e\n",Fcurr);
 
 			/* Tier 1 - Best quantitative assessment available */
 			if(Bcurr >= BrefA){
 				/* Greater than BrefA (e.g. B48) so use F48 */
-				fprintf(llogfp, "Option A selected - Bcurr >= BrefA.\n");
+				//fprintf(llogfp, "Option A selected - Bcurr >= BrefA.\n");
 				FTARG = FrefA;
 				//FTARG = Fcurr;
 			} else if((Bcurr < BrefA) && (Bcurr >= BrefB)){
-				fprintf(llogfp, "Option B selected - (Bcurr < BrefA) && (Bcurr >= BrefB).\n");
+				//fprintf(llogfp, "Option B selected - (Bcurr < BrefA) && (Bcurr >= BrefB).\n");
 				/* Less than BrefA and greater than BrefB (e.g. B40), for stability remain at F48 */
 				FTARG = FrefA;
 			} else if((Bcurr < BrefB) && (Bcurr > Blim)){
-				fprintf(llogfp, "Option C selected - (Bcurr < BrefB) && (Bcurr > Blim).\n");
+				//fprintf(llogfp, "Option C selected - (Bcurr < BrefB) && (Bcurr > Blim).\n");
 				/* Less than BrefB and greater than Blim (e.g. B20) so reduce F rate */
 				FTARG = FrefA * ((Bcurr - Blim) / (BrefB - Blim));
 			} else {
 				/* Less than Blim so set F = 0 */
 				FTARG = 0;
-				fprintf(llogfp, "Option D selected. Bcurr < Blim. \n");
+				//fprintf(llogfp, "Option D selected. Bcurr < Blim. \n");
 			}
-
-			fprintf(llogfp, "FTARG = %e\n", FTARG);
 
 			/* Rescale all F accordingly */
 			F_rescale = FTARG / (Fcurr + small_num);
-
-			fprintf(llogfp, "F_rescale = %e\n", F_rescale);
 
 			/*if this is the first year then don't do the scaling */
 			if(bm->thisyear > 0){
@@ -963,9 +962,10 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp)
 
 					flagF = (int)(bm->SP_FISHERYprms[sp][nf][flagF_id]);
 					if(flagF) {
-						bm->SP_FISHERYprms[sp][nf][mFC_id] *= F_rescale;
-						fprintf(llogfp, "Scaled %s, mFC = %e, F_rescale = %e\n", bm->spNAME[sp], bm->SP_FISHERYprms[sp][nf][mFC_id], F_rescale);
-						WriteAnnBrokenStickFile(bm, sp, nf, Bcurr, F_rescale, bm->SP_FISHERYprms[sp][nf][mFC_id]);
+						bm->SP_FISHERYprms[sp][nf][mFC_scale_id] = F_rescale;
+						//bm->SP_FISHERYprms[sp][nf][mFC_id] *= F_rescale;
+						//fprintf(llogfp, "Scaled %s, mFC = %e, F_rescale = %e\n", bm->spNAME[sp], bm->SP_FISHERYprms[sp][nf][mFC_id], F_rescale);
+						WriteAnnBrokenStickFile(bm, sp, nf, Fcurr, FTARG, Bcurr, F_rescale);
 					}
 				}
 			}
