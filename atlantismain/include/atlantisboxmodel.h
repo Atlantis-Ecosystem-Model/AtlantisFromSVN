@@ -128,6 +128,11 @@
 
                     19-04-2010 Bec Gorton
                     Increased the number of physical parameters that are sampled in the assessment module.
+
+                    05-05-2010 Bec Gorton
+                    Added the mFC_scale_id definition so we can store the scaling value that should be aplied to the mFC value due to the broken-stick
+                    management strategy.
+                    Also added the definitions for the new temperature correction algorithm.
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -161,7 +166,7 @@
  * add the line in the conversion code (in ecol_convertSetup()) to
  * tag the parameters.
  */
-#define numSpeciesParams 86
+#define numSpeciesParams 89
 #define numEcologyParams 25
 #define numEcologyStockParams 4
 
@@ -1814,8 +1819,8 @@ Parameter IDS for parameter arrays
 #define taxpaid_id 48
 #define FixedMinTax_id 49           /**< Fixed tax value */
 #define larger_extant_id 50
-
-#define tot_sp_specif_fishing_prms 51
+#define mFC_scale_id 51
+#define tot_sp_specif_fishing_prms 52
 
 /* id numbers for fisheries parameters */
 #define fisheriesactive_id 0
@@ -2449,8 +2454,11 @@ discards_id
 #define min_spawn_salt_id 149
 #define max_spawn_salt_id 150
 #define min_O2_id 151
+#define q10_method_id 153
+#define q10_optimal_temp_id 154
+#define q10_correction_id 155
 
-#define tot_prms 152 // total params
+#define tot_prms 156 // total params
 
 
 /******* Management model indices *******/
