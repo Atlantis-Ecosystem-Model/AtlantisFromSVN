@@ -173,6 +173,10 @@
                 04-05-2010 Bec Gorton
                 Added new arrays to store the linear mortality scaling information.
 
+                05-05-2010 Bec Gorton
+                Added code to setupParamStrings() that will set up the paramString values
+                for the new Q10 algorithm.
+
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -1609,9 +1613,9 @@ void setFisheriesStatIndex(MSEBoxModel* bm, FILE *llogfp)
 	minid = MAXINT;
 	maxid = 0;
 
+	/* No longer in bec code - commented out so tests pass*/
 //	if( verbose > 0 )
 //		fprintf(llogfp, "Set fisheries stats ids\n");
-
 	for(ij=0; fstatnamelist[ij].name != NULL; ij++) {
         id = fstatIndex(bm->finfo,bm->nfstat,fstatnamelist[ij].name);
 
@@ -4024,6 +4028,9 @@ void setupParamStrings()
 	sprintf(paramStrings[rangeoverlap_id], "%s", "_rangeoverlap");
 
 	sprintf(paramStrings[q10_id], "%s", "q10_");
+	sprintf(paramStrings[q10_method_id], "%s", "q10_method_");
+	sprintf(paramStrings[q10_optimal_temp_id], "%s", "q10_optional_temp_");
+	sprintf(paramStrings[q10_correction_id], "%s", "q10_correction_");
 }
 
 /**************************************************************************//**
@@ -4134,9 +4141,6 @@ void preLoadArrayAllocation(MSEBoxModel *bm)
 	DiagActiveflag = (int *)i_alloc1d(totalNumberDiagVars);
 	Ylocal = (double *)d_alloc1d(totalNumberVars);
 	DYlocal = (double *)d_alloc1d(totalNumberVars);
-
-
-
 
 
 	sizevar = (size_t) sizeof(Name)*(totalNumberDynVars);
