@@ -138,7 +138,7 @@ void writeAnnDiscardPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 void writeAnnTAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 void writePMeasure(FILE *fid, MSEBoxModel *bm);
-void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, double Bcurr, double scaler, double mFC);
+void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, double Fcurr, double FTARG, double Bcurr, double scaler);
 
 /* Output files */
 FILE * initAnnCatchFile(MSEBoxModel *bm);
