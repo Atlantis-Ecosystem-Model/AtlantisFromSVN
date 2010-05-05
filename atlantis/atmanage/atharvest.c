@@ -62,6 +62,9 @@
               Changed the code that calculates the SWEPT_scale value to use the start and period of the current change
               not the previous change. Also added code to insert a new change into the Qchange and mFCChange arrays.
 
+				05-05-2010 Bec Gorton
+				Changed the code that used the mFC value to apply the mFC_scale value before its used. This mFC_scale
+				slot is used to store any scaling that should be applied to implement the broken-stick management strategy.
 ***************************************************************************************/
 
 /*  Open library routines */
@@ -1179,6 +1182,9 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				/* Get fishing mortality - corrected from (day-1) to (s-1) */
 				mFC_start_age = (int)(bm->SP_FISHERYprms[sp][nf][mFC_start_age_id]);
 				mFC = bm->SP_FISHERYprms[sp][nf][mFC_id] / 86400.0;
+
+				/* Apply the broken stick scaler is there is any  - default will be 1.0*/
+				mFC = mFC * bm->SP_FISHERYprms[sp][nf][mFC_scale_id];
 			//	fprintf(llogfp, "sp: %s - mFC = %e\n", bm->spNAME[sp], mFC);
 				if((sp < bm->K_num_vert_sp) || (sp == CEPguild_id) || (sp == PWNguild_id)){
 					if(chrt < mFC_start_age)
