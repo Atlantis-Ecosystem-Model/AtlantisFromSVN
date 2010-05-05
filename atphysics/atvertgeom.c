@@ -99,6 +99,7 @@ void nz_from_nomdz(MSEBoxModel *bm)
 {
     int b = 0;
     FPTYPE totdz = 0, totnomdz = 0;
+    FPTYPE diff;
 
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {
@@ -126,11 +127,14 @@ void nz_from_nomdz(MSEBoxModel *bm)
 			totdz += bp->dz[k];
 			totnomdz += bm->nom_dz[b][k];
 		}
-		if(totdz > (- 1.0 * bp->botz))
-			warn("Sum of dz in box %d is greater than botz for that box in bgm file - correct and retry\n", b);
+		if(totdz > (- 1.0 * bp->botz)){
+			diff = totdz - (- 1.0 * bp->botz);
 
+			warn("Sum of dz (%e) in box %d is greater than botz (%e) for that box in bgm file. Difference = %e - correct and retry\n", totdz, b, - 1.0 * bp->botz, diff);
+
+		}
 		if(totnomdz > (- 1.0 * bp->botz))
-			warn("Sum of nominal_dz in box %d is greater than botz for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", b);
+			warn("Sum of nominal_dz (%e) in box %d is greater than botz (%e) for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", totnomdz, b, - 1.0 * bp->botz);
 
 		if(bp->nz != bp->numlayers)
 			warn("The numLayers value for box %d is %d but the number of layers calculated based on nominal_dz is %d - check and retry.\n", b, bp->numlayers, bp->nz);

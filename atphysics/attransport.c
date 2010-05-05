@@ -223,7 +223,8 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 
 					e = k_transcale_final*dt*exchange_amt/bm->hd.dt;
 
-					/*if(b == 10 || bb == 10)
+					/*
+					if(b == 67 || bb == 67)
 					fprintf(bm->logFile, "transport: exchange %f from box%d-%d to box %d-%d (nz: %d) with k_transcale: %e\n",
 						e, b, k, bb, kk, bm->boxes[bb].nz, k_transcale_final);
 					*/
@@ -245,12 +246,12 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp)
 								dtr[b][startk][n] -= e*newwc[b][startk][n];
 							}
 
-						/**
+						/*
 						//if((bb == 9 || b == 9) && (!strcmp(bm->tinfo[n].name, "Diatom_N")))
 						if(!strcmp(bm->tinfo[n].name, "NH3"))
 							printf("exchanging %e (of %e => %e) %s from box %d layer %d to box %d layer %d with flowvol %e\n",
 								e*newwc[b][startk][n], newwc[b][startk][n]*bp->volume[startk], newwc[b][startk][n], bm->tinfo[n].name, b, startk, bb, kk, e);
-						**/
+						*/
 
 						}
 					/* Update source and sink counter */

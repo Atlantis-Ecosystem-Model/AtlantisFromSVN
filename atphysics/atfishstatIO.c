@@ -1,26 +1,26 @@
 /*********************************************************************
 
     File:           atfishstatIO.c
-    
+
     Created:        Mon June 13 13:54:39 EST 2005
-    
+
     Author:         Beth Fulton
                     CSIRO Marine Research
-    
+
     Purpose:        Routines which deal with fisheries statistics files. These
 	                files are in netCDF format and should be read, written
 					and created using the routines below.
-    
+
     Arguments:      See each routine below
 
     Returns:        See each routine below
-    
+
     Revisions:      13/6/2005 EA Fulton
 					Created from atepiIO.c
 
 					1/9/2005 EA Fulton
 					Added initialisation
-					
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -43,14 +43,14 @@ format (roughly written in CDL).
   z = N;	    // Number of layers (water column + sediment)
 
   variables:
-  
+
   // A typical fisheries statistic entry
   double Effort(t,b);                      // Effort values
     Effort:bmtype = "statistics";          // This is a fisheries statistics variable
     Effort:units = "Hours";                // Units for Effort
     Effort:long_name = "Fisheries effort"; // Long name of Effort
 	Effort:dtype = 0;                      // Flag => general data type (1 if fisheries data)
-    
+
   // The netCDF file has global attributes as follows
   :title = "Description of this data set";
   :geometry = "Name of geometry file";
@@ -82,7 +82,7 @@ readBMFisheriesInfo(int fid, MSEBoxModel *bm)
 
 	if( verbose > 1 )
 	fprintf(stderr,"Entering readBMFisheriesInfo\n");
-    
+
     /* Inquire about this file */
     ncinquire(fid,&ndims,&nvars,&ngatts,&recdim);
     if( ndims < 2 )
@@ -97,7 +97,7 @@ readBMFisheriesInfo(int fid, MSEBoxModel *bm)
         quit("readBMFisheriesInfo: t dimension not unlimited\n");
     if( (b_id = ncdimid(fid,"b"))  == -1 )
         quit("readBMFisheriesInfo: no b dimension\n");
-    
+
     /* Get dimension sizes and check against geometry */
     ncdiminq(fid,b_id,NULL,&n);
     if( n != bm->nbox )
@@ -112,7 +112,7 @@ readBMFisheriesInfo(int fid, MSEBoxModel *bm)
 		warn("readBMFisheriesInfo: No fisheries statistics\n");
     if( verbose > 1 )
 		fprintf(stderr,"readBMFisheriesInfo: %ld fisheries statistics\n",n);
-    
+
     /* Allocate space for statistics info */
     if( (bm->finfo=(FstatInfo *)malloc(n*sizeof(FstatInfo))) == NULL )
 	    quit("readBMFisheriesInfo: Can't allocate memory for info\n");
@@ -174,16 +174,16 @@ readBMFisheriesInfo(int fid, MSEBoxModel *bm)
 
     /* Set up pointers to data from each box */
     for(b=0; b<bm->nbox; b++) {
-		bm->boxes[b].fishstat = bm->fishstat[b]; 
+		bm->boxes[b].fishstat = bm->fishstat[b];
 	}
 
 	/* Initialise values */
     for(i=0; i<bm->nfstat; i++) {
 		for(b=0; b<bm->nbox; b++) {
-			bm->fishstat[b][i] = 0.0; 
+			bm->fishstat[b][i] = 0.0;
 		}
 	}
-	
+
     /* Free fisheries statistics id array */
     i_free1d(idlist);
 }
@@ -230,9 +230,9 @@ void writeBMFisheriesInfo(int fid, MSEBoxModel *bm, int dtype)
 			ncattput(fid,vid,"long_name",NC_CHAR,(int)strlen(bm->finfo[i].long_name)+1,bm->finfo[i].long_name);
 			ncattput(fid,vid,"dtype",NC_LONG,1,&bm->finfo[i].dtype);
 			ncattput(fid,vid,"sumtype",NC_LONG,1,&bm->finfo[i].sumtype);
-			
+
 			if( verbose > 1 )
-				fprintf(stderr,"writeBMFisheriesInfo: %d entry %s info written\n",i,bm->finfo[i].name);
+				fprintf(stderr,"writeBMFisheriesInfo: %d entry %s info written, dtype = %d\n",i,bm->finfo[i].name, bm->finfo[i].dtype);
 		/*		fprintf(stderr,"with units: %s\n",bm->finfo[i].units);
 				fprintf(stderr,"and long name: %s\n",bm->finfo[i].long_name);
 		*/
@@ -261,7 +261,7 @@ void writeBMFisheriesData(int fid, int dump, MSEBoxModel *bm, int dtype)
 
     /* Set netCDF library error handling */
     ncopts = NC_VERBOSE | NC_FATAL;
-    
+
     /* Allocate temporary storage for one statistics */
     switch( sizeof(FPTYPE) ) {
 	case sizeof(float):
@@ -279,7 +279,7 @@ void writeBMFisheriesData(int fid, int dump, MSEBoxModel *bm, int dtype)
     start[1] = 0;
     count[0] = 1;
     count[1] = bm->nbox;
-    				
+
     /* Loop over each statistic */
     for(i=0; i<bm->nfstat; i++) {
         int vid;
@@ -304,7 +304,7 @@ void writeBMFisheriesData(int fid, int dump, MSEBoxModel *bm, int dtype)
 			ncvarput(fid,vid,start,count,val);
 		}
     }
-    
+
     /* Free temporary storage */
     switch( sizeof(FPTYPE) ) {
 	case sizeof(float):
