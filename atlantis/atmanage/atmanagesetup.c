@@ -114,6 +114,11 @@
 			26-04-2010 Bec Gorton
 			Fixed a bug in the code that reads in the Effort time series. The code was actually using the Effort
 			time series.
+
+			05-05-2010 Bec Gorton
+			Added code to initialise the new mFC_scale_id species fishery param. This is used to scale the mFC value
+			when the broken stick management strategy is in use. The default value is 1.0 so it shouldn't have any effect
+			when this is not turned on.
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -3138,6 +3143,7 @@ void postLoadFISHERYParams ( MSEBoxModel *bm, int guild, int i )
     }
 
     bm->SP_FISHERYprms[guild][i][catch_allowed] = bm->SP_FISHERYprms[guild][i][TAC_id];
+    bm->SP_FISHERYprms[guild][i][mFC_scale_id] = 1.0;
 
     if ( bm->SP_FISHERYprms[guild][i][TAC_id] < no_quota )
         bm->SP_FISHERYprms[guild][i][flagquota_id] = 1;
