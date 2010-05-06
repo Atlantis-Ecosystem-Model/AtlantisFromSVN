@@ -332,6 +332,7 @@ FILE * initAnnBrokenStickFile(MSEBoxModel *bm){
     fprintf(fid,"Time ");
 
     fprintf(fid,"SpeciesName ");
+	fprintf(fid,"FisheryName ");
 
     fprintf(fid,"FisheryName ");
 
