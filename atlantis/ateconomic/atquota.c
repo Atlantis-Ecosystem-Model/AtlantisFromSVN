@@ -25,6 +25,11 @@
 		    7/2/2010 Beth Fulton
 			   Added deemed values and taxes so can have economic incentives against overcatch etc
 
+			10-05-2010 Bec Gorton
+			Changed the deemed value code to calculate the market price of each market independently
+			and calculate the deemed value off that. The saleprice is then updated based on the marketprice - deemed value
+			for that market. The original code calculated the deemed value based on the accumulative saleprice rather than
+			just the saleprice of the current market.
 ******************************************************************************/
 
 /*  Open library routines */
@@ -51,6 +56,7 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 	double market_wgt = 0, market_intercept = 0, trend_coefft = 0, month_coefft = 0,
 		auto_coefft = 0, resid = 0, FinalDV = 0, quota = 0, catch_count = 0,
 		DVscale = 0, calcTax = 0, discard_count = 0;
+	double marketSalePrice;
 
 	if(verbose > 1)
 		printf("Calculating fish prices\n");
@@ -73,6 +79,7 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
+
 	/* Find new prices */
 	for(nmarket=0; nmarket<bm->K_num_markets; nmarket++){
 		/* Residual times series for use with autoregressive price model */
@@ -88,7 +95,7 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 					if(do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
 						do_debug = 1;
 					} else
-						do_debug = 0;					
+						do_debug = 0;
 
 					/* If can't catch the group skip ahead */
 					if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
@@ -109,14 +116,24 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 					month_coefft = bm->MARKETmonth[nmarket][sp][bm->MofY];
 					auto_coefft = bm->MARKETprms[nmarket][sp][auto_coefft_id];
 					resid = tsEval(&this_residual->ts, ts_id, bm->t);
-					bm->SP_FISHERYprms[spp_id][nf][saleprice_id] += market_wgt * (market_intercept + trend_coefft * bm->thisyear
-						+ month_coefft + auto_coefft * resid);
+//					bm->SP_FISHERYprms[spp_id][nf][saleprice_id] += market_wgt * (market_intercept + trend_coefft * bm->thisyear
+//						+ month_coefft + auto_coefft * resid);
+
+					marketSalePrice = market_wgt * (market_intercept + trend_coefft * bm->thisyear
+							+ month_coefft + auto_coefft * resid);
 
 					if(do_debug){
 					//if(bm->dayt > bm->checkstart){
 						fprintf(llogfp,"Time: %e %s by %s price: %e, market_wgt: %e, market_intercept: %e, trend_coefft: %e, thisyear: %d, month_coefft: %e, auto_coefft: %e, resid: %e (intercept: %e, origprice: %e)\n",
-							bm->dayt, bm->spNAME[spp_id], bm->fisheryNAME[nf], bm->SP_FISHERYprms[spp_id][nf][saleprice_id], market_wgt, market_intercept, trend_coefft, bm->thisyear, month_coefft, auto_coefft, resid, bm->MARKETprms[nmarket][sp][market_intercept_id], bm->SP_FISHERYprms[spp_id][nf][origprice_id]);
+							bm->dayt, bm->spNAME[spp_id], bm->fisheryNAME[nf], marketSalePrice, market_wgt, market_intercept, trend_coefft, bm->thisyear, month_coefft, auto_coefft, resid, bm->MARKETprms[nmarket][sp][market_intercept_id], bm->SP_FISHERYprms[spp_id][nf][origprice_id]);
 					}
+
+//					if(do_debug){
+//					//if(bm->dayt > bm->checkstart){
+//						fprintf(llogfp,"Time: %e %s by %s price: %e, market_wgt: %e, market_intercept: %e, trend_coefft: %e, thisyear: %d, month_coefft: %e, auto_coefft: %e, resid: %e (intercept: %e, origprice: %e)\n",
+//							bm->dayt, bm->spNAME[spp_id], bm->fisheryNAME[nf], bm->SP_FISHERYprms[spp_id][nf][saleprice_id], market_wgt, market_intercept, trend_coefft, bm->thisyear, month_coefft, auto_coefft, resid, bm->MARKETprms[nmarket][sp][market_intercept_id], bm->SP_FISHERYprms[spp_id][nf][origprice_id]);
+//					}
+
 
 					/* If using deemed values implement them here */
 					FinalDV = 0;
@@ -171,7 +188,8 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 
 						if(do_stuff){
 							quota_trip = 1;
-							FinalDV = bm->SP_FISHERYprms[spp_id][nf][saleprice_id] * DVscale;
+							//FinalDV = bm->SP_FISHERYprms[spp_id][nf][saleprice_id] * DVscale;
+							FinalDV = marketSalePrice * DVscale;
 
 							/* For complex deemed values need to take into account marketing costs too */
 							if(fdv == complexDV_id){
@@ -187,8 +205,13 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 						/**/
 						if(do_debug){
 							fprintf(llogfp, "Time: %e, %s deemed_vale %s: %e (fdv: %d, fixed_cost: %e, quota_trip: %d, catch_count: %e,  quota: %e, saleprice: %e, DVscale: %e\n",
-								bm->dayt, bm->fisheryNAME[nf], bm->spNAME[spp_id], FinalDV, fdv, bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id], quota_trip, catch_count, quota, bm->SP_FISHERYprms[spp_id][nf][saleprice_id], DVscale);
+								bm->dayt, bm->fisheryNAME[nf], bm->spNAME[spp_id], FinalDV, fdv, bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id], quota_trip, catch_count, quota,
+								marketSalePrice, DVscale);
 						}
+//						if(do_debug){
+//							fprintf(llogfp, "Time: %e, %s deemed_vale %s: %e (fdv: %d, fixed_cost: %e, quota_trip: %d, catch_count: %e,  quota: %e, saleprice: %e, DVscale: %e\n",
+//								bm->dayt, bm->fisheryNAME[nf], bm->spNAME[spp_id], FinalDV, fdv, bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id], quota_trip, catch_count, quota, bm->SP_FISHERYprms[spp_id][nf][saleprice_id], DVscale);
+//						}
 						/**/
 
 						/* Just make sure deemed values don't start increasing the sale price */
@@ -198,11 +221,20 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 
 					//if(bm->dayt > bm->checkstart)
 					if(do_debug){
-						fprintf(llogfp,"Time: %e, %s by %s has saleprice %e with FInalDV: %e ", bm->dayt, bm->spNAME[spp_id], bm->fisheryNAME[nf], bm->SP_FISHERYprms[spp_id][nf][saleprice_id], FinalDV);
+						fprintf(llogfp,"Time: %e, %s by %s has saleprice %e with FInalDV: %e\n", bm->dayt, bm->spNAME[spp_id], bm->fisheryNAME[nf], marketSalePrice, FinalDV);
 					}
+//					if(do_debug){
+//						fprintf(llogfp,"Time: %e, %s by %s has saleprice %e with FInalDV: %e\n", bm->dayt, bm->spNAME[spp_id], bm->fisheryNAME[nf], bm->SP_FISHERYprms[spp_id][nf][saleprice_id], FinalDV);
+//					}
 
-					bm->SP_FISHERYprms[spp_id][nf][saleprice_id] -= FinalDV;
+					bm->SP_FISHERYprms[spp_id][nf][saleprice_id] += marketSalePrice - FinalDV;
+					//bm->SP_FISHERYprms[spp_id][nf][saleprice_id] -= FinalDV;
 					bm->SP_FISHERYprms[spp_id][nf][deemprice_id] = FinalDV;
+
+					if(do_debug){
+						fprintf(llogfp,"Time: %e, %s by %s has final saleprice %e with deemedprice: %e\n", bm->dayt, bm->spNAME[spp_id], bm->fisheryNAME[nf], bm->SP_FISHERYprms[spp_id][nf][saleprice_id], bm->SP_FISHERYprms[spp_id][nf][deemprice_id]);
+
+					}
 
 					/* Or if using taxes and have exceeded the quota then the price becomes a tax instead */
 					calcTax = 0.0;
