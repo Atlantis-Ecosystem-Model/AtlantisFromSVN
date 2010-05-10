@@ -1018,8 +1018,8 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 						bm->QuotaAlloc[nf][ns][sp][spare2sell_id] = 0;
 
 					if(do_debug)
-					fprintf(llogfp,"Time: %e, %s-%d for %s sp_avail: %e, propstop: %e, testprop: %e, within: %e, spareend: %e, sparetest: %e, spare2sell: %e (M/12: %e)\n",
-						bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], sp_avail, propstop, ((1.0 - propstop) * (ownQuota + leaseQuota)), bm->QuotaAlloc[nf][ns][sp][within_id], spareend, (spareend * (ownQuota + leaseQuota)), bm->QuotaAlloc[nf][ns][sp][spare2sell_id], (bm->MofY / 12.0));
+						fprintf(llogfp,"Time: %e, %s-%d for %s sp_avail: %e, propstop: %e, testprop: %e, within: %e, spareend: %e, sparetest: %e, spare2sell: %e (M/12: %e, ownQuota: %e, leaseQuota:%e, cumCatch: %e)\n",
+							bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], sp_avail, propstop, ((1.0 - propstop) * (ownQuota + leaseQuota)), bm->QuotaAlloc[nf][ns][sp][within_id], spareend, (spareend * (ownQuota + leaseQuota)), bm->QuotaAlloc[nf][ns][sp][spare2sell_id], (bm->MofY / 12.0), ownQuota, leaseQuota, cumCatch);
 
 				}
 				bm->SUBFLEET_ECONprms[nf][ns][discards_ind_id] += totdiscard * (bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] / (tottotcatch + small_num));
