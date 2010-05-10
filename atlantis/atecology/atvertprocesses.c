@@ -141,6 +141,9 @@
 			Changed the Vertebrate_Assess_Enviro function to use the new Get_Accumulative_Change_Scale to calculate the habitat
 			scaling value for each habitat type. This could potentially change output as more than one scaling event can take
 			place at any time.
+
+			10-05-2010 Bec Gorton
+			Got rid of the Ecology_Get_Species_LMort function. These calculation are now done in ParameterQ10.
 ***************************************************************************************
 
 Table 1. Summary of Model State Variables.
@@ -253,7 +256,6 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 	int sp_likeREEF = 0, sp_likeFLAT = 0, sp_likeCANYON = 0, sp_likeBFS = 0, sp_likeBFD = 0, sp_likeSG = 0,
 		sp_likeMA = 0, stage = 0, kij = 0, sp_likeBFF = 0, sp_likeSOFT = 0,
 		sp_likeMB = 0;
-	//int now_change = 0, past_change = 0, i = 0;
 
 	int habitat_dependent = 0;
 
@@ -312,6 +314,7 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 //
 
 		for(stage=0; stage<2; stage++){
+
 			/* Habitat preferences */
 			sp_likeREEF = bm->HABITATlike[guildcase][stage][REEFcover_id];
 			sp_likeFLAT = bm->HABITATlike[guildcase][stage][FLATcover_id];
@@ -358,6 +361,7 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 		bm->refuge_status[guildcase][boxin][0] = 1.0;
 		bm->refuge_status[guildcase][boxin][1] = 1.0;
 	}
+
 
 	return;
 }
@@ -518,7 +522,7 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 		preystock = 0, diff = 0, relk = 0;
 
 	 if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-		 fprintf(llogfp, "Partition_grazed_fish parameters: guildcase = %d, chrt = %d, SN = %.10e, availfish = %.10e, grazedfish = %.10e\n",  guildcase, chrt, SN, availfish, grazedfish);
+		 fprintf(llogfp, "Partition_Grazed_Fish parameters: guildcase = %d, chrt = %d, SN = %.10e, availfish = %.10e, grazedfish = %.10e\n",  guildcase, chrt, SN, availfish, grazedfish);
 	 }
 	// If something has gone wrong with the grazing term don't go any further here
 	if(grazedfish < 0)
@@ -820,10 +824,10 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	FSBDR = bm->SP_prms[guildcase][FSBDR_id];
 
 	if(chrt < age_mat){
-		mL = Ecology_Get_Species_LMort(bm, llogfp, guildcase, juv_id, bm->current_box);
+		mL = bm->SP_prms[guildcase][jmL_id];
 		mQ = bm->SP_prms[guildcase][jmQ_id];
 	} else {
-		mL = Ecology_Get_Species_LMort(bm, llogfp, guildcase, adult_id, bm->current_box);
+		mL = bm->SP_prms[guildcase][mL_id];
 		mQ = bm->SP_prms[guildcase][mQ_id];
 	}
 
@@ -879,7 +883,7 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	*/
 
 	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-		fprintf(llogfp, "Vert_mortality outcomes: guildcase = %d, chrt = %d, age_mat = %d, mL = %e, mQ = %e, pred_mort = %e, nat_mort = %e, mortality = %e, SBtoDR = %.20e, FDStoDR = %.20e, waste = %.20e\n",
+		fprintf(llogfp, "Vert_Mortality outcomes: guildcase = %d, chrt = %d, age_mat = %d, mL = %e, mQ = %e, pred_mort = %e, nat_mort = %e, mortality = %e, SBtoDR = %.20e, FDStoDR = %.20e, waste = %.20e\n",
 			guildcase,
 			chrt,
 			age_mat,
@@ -916,9 +920,9 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 	int do_level = 0;
 	int	ncohorts = bm->K_num_cohorts;
 
-	 if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-		fprintf(llogfp, "Do_Vertebrate_Living parameters: guildcase = %d, level_id = %d, PB_DL = %.10e, PB_DR = %.10e, BB_DL = %.10e, BB_DR = %.10e, sDLscale = %.10e, sDRscale = %.10e, sDCscale = %.10e, DLsed = %.10e, DRsed = %.10e, DCsed = %.10e\n",
-		guildcase, level_id, PB_DL, PB_DR, BB_DL, BB_DR, sDLscale, sDRscale, sDCscale, DLsed, DRsed, DCsed);
+	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+		fprintf(llogfp, "Do_Vertebrate_Living parameters: guildcase = %d, level_id = %d, PB_DL = %.10e, PB_DR = %.10e, BB_DL = %.10e, BB_DR = %.10e, DLsed = %.10e, DRsed = %.10e, DCsed = %.10e\n",
+		guildcase, level_id, PB_DL, PB_DR, BB_DL, BB_DR, DLsed, DRsed, DCsed);
 	}
 
 	if(level_id == epi_id) do_level = 1;
@@ -1156,6 +1160,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 	Eat(bm, llogfp, predcase, guildcase, guildcase, chrt, Density, C_sp, mum_sp, KL_sp, KU_sp,
 		vl_sp, ht_sp, E1_sp, E2_sp, E3_sp, E4_sp, KDEP_sp, sp_feed_while_spawn, sp_spawn_now,
 		sp_mat_pcnt, spPREYinfo, spGRAZEinfo);
+
 
 	eatfish = spGRAZEinfo[availfish_id];
 	eatcatch = spGRAZEinfo[availcatch_id];
@@ -2124,6 +2129,7 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                     shiftVERT[species][cohort][DEN_id] = (1.0 - p_ageup) * VERTinfo[species][cohort][DEN_id];
                     dennow = p_ageup * VERTinfo[species][cohort][DEN_id];
 
+
                     if(do_debug && (bm->which_check == species)){
                         fprintf(llogfp, "Time: %e, %s-%d shiftVERT[den]: %e, p_ageup: %e, VERTinfo[den]: %e (shiftVERTON: %d)\n",
                             bm->dayt, bm->spNAME[species], cohort, shiftVERT[species][cohort][DEN_id], p_ageup, VERTinfo[species][cohort][DEN_id], shiftVERTON[species]);
@@ -2146,9 +2152,6 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                         bm->agingVERT[species][cohort+1][stock_id][SN_id] += VERTinfo[species][cohort][SN_id] * dennow;
                         bm->agingVERT[species][cohort+1][stock_id][RN_id] += (VERTinfo[species][cohort][RN_id] - IndSpawn[cohort]) * dennow;
                         bm->agingVERT[species][cohort+1][stock_id][DEN_id] += dennow;
-
-
-                       // fprintf(llogfp, "bm->agingVERT[%d][%d][%d][DEN_id] = %e\n", species, cohort + 1, stock_id, bm->agingVERT[species][cohort+1][stock_id][DEN_id]);
 
                         if(do_debug && (bm->which_check == species)){
                             fprintf(llogfp,"Time: %e, %s-chrt_aged_into%d stock: %d, agingDEN: %e, agingSN: %e, agingRN: %e\n",
@@ -2872,6 +2875,7 @@ void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend
 				for(i=0; i<maxstock_id; i++){
 					for(k=0; k<classize; k++){
 						bm->tempVERTpopratio[i][sp][cohort][k] = sumSTOCK[i][k] / (nSTOCK[i][k] + small_num);
+						//fprintf(llogfp, ",bm->tempVERTpopratio[i][sp][cohort][k] = %e\n", bm->tempVERTpopratio[i][sp][cohort][k]);
 					}
 				}
 			}
