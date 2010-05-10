@@ -353,8 +353,6 @@ void freeSourceSink(MSEBoxModel *bm)
 {
 	int s;
 
-
-
 	if(bm->precip != NULL){
 		tsFree(bm->precip);
 		free(bm->precip);
@@ -369,7 +367,11 @@ void freeSourceSink(MSEBoxModel *bm)
 	tsFree(bm->swr);
 	free(bm->swr);
 
-//	tsFree(bm->env_force);
+	if(bm->env_force != NULL)
+		tsFree(bm->env_force);
+
+	if(bm->tslinearMort != NULL)
+		tsFree(bm->tslinearMort);
 
 	 for(s=0; s<bm->npss; s++) {
 		PointSourceSink *ps = &bm->pss[s];
@@ -426,8 +428,8 @@ void sourcesink_init(MSEBoxModel *bm)
 	/* Read recruitment environmental forcing timeseries */
 	readEnviroForcing(bm,"Recruitment_enviro_forcing",&bm->env_force,bm->hd.t_units,warn);
 
-	/* Read recruitment environmental forcing timeseries */
-	readEnviroForcing(bm,"Recruitment_enviro_forcing",&bm->env_force,bm->hd.t_units,warn);
+	/* Read linear mortality forcing timeseries */
+	readLinearMortalityTimeSeries(bm,"LinearMort",&bm->tslinearMort,bm->hd.t_units,warn);
 
     /* Store initial short wave radiation values */
     if( bm->swr ) {
