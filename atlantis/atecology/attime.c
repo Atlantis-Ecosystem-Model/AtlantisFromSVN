@@ -25,6 +25,9 @@
 			  Added debugging code to print out the lat and lon of the boxes so that
 			  i can check the projection is correct.
 
+			  10-05-2010 Bec Gorton
+			  Changed the Calculate_Prop_Light_Time function to use PI instead of an approx values for pi.
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -314,9 +317,9 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
 	/* Now use that and current latitude to calculate day length */
 	for(b=0; b<bm->nbox; b++){
 		latitude = Projection_GetLatitude(bm, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
-		//printf("latitude = %e\n", latitude);
+		//fprintf(bm->logFile, "latitude = %e\n", latitude);
 
-		D = 24.0 - (24.0/PI) * acos((sin(0.8333*3.1415926/180.0) + sin(latitude * PI/180.0)*sin(P))/cos(latitude*PI/180.0)*cos(P));
+		D = 24.0 - (24.0/PI) * acos((sin(0.8333*PI/180.0) + sin(latitude * PI/180.0)*sin(P))/cos(latitude*PI/180.0)*cos(P));
 		D_in_sec = D * 3600.0;
 
 		prop_day_light = D_in_sec / 86400.0;
@@ -342,6 +345,7 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
 				bm->boxes[b].prop_light_time = prop_light;
 			}
 		}
+		//fprintf(bm->logFile, "bm->boxes[b].prop_light_time = %.20e\n", bm->boxes[b].prop_light_time);
 	}
 	return;
 }
