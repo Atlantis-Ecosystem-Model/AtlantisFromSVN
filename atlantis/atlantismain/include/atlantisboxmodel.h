@@ -133,6 +133,15 @@
                     Added the mFC_scale_id definition so we can store the scaling value that should be aplied to the mFC value due to the broken-stick
                     management strategy.
                     Also added the definitions for the new temperature correction algorithm.
+
+                    07-05-2010 Bec Gorton
+                    Added additional species params to store the indices of each group (allow for adult and juv values for age structured groups)
+                    in the linear mortality scaling time series input file.
+                    Also added the new tslinearMort TimeSeries structure to the MSWBoxModel structure to store the new time series data and the function definitions
+                    readLinearMortalityTimeSeries to read in the time series data and Setup_Linear_Mortality_Indicies to link each group to the variables in the
+                    read in time series file.
+
+
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -2457,8 +2466,10 @@ discards_id
 #define q10_method_id 153
 #define q10_optimal_temp_id 154
 #define q10_correction_id 155
+#define jmL_scale_id 156
+#define mL_scale_id 157
 
-#define tot_prms 156 // total params
+#define tot_prms 158 // total params
 
 
 /******* Management model indices *******/
@@ -3615,6 +3626,7 @@ typedef struct
     TimeSeries *tr_areainp; /**< Area inputs of tracers (mass flux)  */
 	TimeSeries *env_force;	/**< Environmental recruitment forcing */
 	TimeSeries *tsRecruit;	/**< Environmental recruitment forcing */
+	TimeSeries *tslinearMort;
 
 
     HydroData        hd;	/**< Hydrodynamic model data input structure */
@@ -4475,6 +4487,8 @@ void    read_bm_ts_rewind(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_u
 				char *varunit, int *id, int *rid, void (*err)(char *format, ...));
 void	readEnviroForcing(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...));
 void	readRecruitTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...));
+void 	readLinearMortalityTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,	char *t_units, void(*err)(char *format, ...)) ;
+void 	Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) ;
 void    readRunParams(char *name, MSEBoxModel *bm);
 void    readSourceSink(char *name, MSEBoxModel *bm);
 void    writeBMEpiData(int fid, int dump, MSEBoxModel *bm, int dtype);
@@ -4559,7 +4573,6 @@ void    Starve_Notice(MSEBoxModel *bm, FILE *llogfp);
 void    TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcall, FILE *llogfp);
 
 /* Biological prototypes */
-double Ecology_Get_Species_LMort(MSEBoxModel *bm, FILE *llogfp, int speciesIndex, int ageClass, int box);
 double Spawn(int species, double KSPA_SP, double FSP_SP, double SN, double RN, double FSPB_SP, FILE *llogfp);
 
 void    Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp);
