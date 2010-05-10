@@ -192,40 +192,39 @@ void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
 	int b, sp;
 	char str[50];
 
-	/* Set up the indexing on the names in the forcing file */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].groupType == AGE_STRUCTURED
-				|| FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS) {
+		/* By default values are set to -1 so we can easily determine it values are not in the ts file */
+		bm->SP_prms[sp][jmL_scale_id] = -1;
+		bm->SP_prms[sp][mL_scale_id] = -1;
+	}
+	if(bm->tslinearMort != NULL){
+		/* Set up the indexing on the names in the forcing file */
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if (FunctGroupArray[sp].groupType == AGE_STRUCTURED
+					|| FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS) {
 
+				sprintf(str, "juv_%s", bm->spNAME[sp]);
+				for (b = 0; b < bm->tslinearMort->nv; b++) {
+					if (strcmp(bm->spNAME[sp], bm->tslinearMort->varname[b]) == 0)
+						bm->SP_prms[sp][jmL_scale_id] = b;
+				}
 
-			/* By default values are set to -1 so we can easily determine it values are not in the ts file */
-			bm->SP_prms[sp][jmL_scale_id] = -1;
-			bm->SP_prms[sp][mL_scale_id] = -1;
+				sprintf(str, "adult_%s", bm->spNAME[sp]);
+				for (b = 0; b < bm->tslinearMort->nv; b++) {
+					if (strcmp(bm->spNAME[sp], bm->tslinearMort->varname[b]) == 0)
+						bm->SP_prms[sp][mL_scale_id] = b;
+				}
 
-			sprintf(str, "juv_%s", bm->spNAME[sp]);
-			for (b = 0; b < bm->tslinearMort->nv; b++) {
-				if (strcmp(bm->spNAME[sp], bm->tslinearMort->varname[b]) == 0)
-					bm->SP_prms[sp][jmL_scale_id] = b;
-			}
+			} else {
+				/* Biomass pool so don't worry about adult and juv values */
 
-			sprintf(str, "adult_%s", bm->spNAME[sp]);
-			for (b = 0; b < bm->tslinearMort->nv; b++) {
-				if (strcmp(bm->spNAME[sp], bm->tslinearMort->varname[b]) == 0)
-					bm->SP_prms[sp][mL_scale_id] = b;
-			}
-
-		} else {
-			/* Biomass pool so don't worry about adult and juv values */
-			bm->SP_prms[sp][mL_scale_id] = -1;
-			bm->SP_prms[sp][jmL_scale_id] = -1;
-			for (b = 0; b < bm->tslinearMort->nv; b++) {
-				if (strcmp(bm->spNAME[sp], bm->tslinearMort->varname[b]) == 0){
-					bm->SP_prms[sp][mL_scale_id] = b;
-					fprintf(bm->logFile, "bm->SP_prms[sp][mL_scale_id] = %d\n",(int)bm->SP_prms[sp][jmL_scale_id]);
+				for (b = 0; b < bm->tslinearMort->nv; b++) {
+					if (strcmp(bm->spNAME[sp], bm->tslinearMort->varname[b]) == 0){
+						bm->SP_prms[sp][mL_scale_id] = b;
+						fprintf(bm->logFile, "Biomass pool - bm->SP_prms[sp][mL_scale_id] = %d\n",(int)bm->SP_prms[sp][mL_scale_id]);
+					}
 				}
 			}
 		}
-
 	}
-
 }
