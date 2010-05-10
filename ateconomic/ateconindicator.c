@@ -458,7 +458,6 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 					tax_revenue += bm->SP_FISHERYprms[sp][nf][taxpaid_id] * bm->SP_prms[sp][spconcern_id] * bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id];
 				}
 			}
-
 		}
 
 		/* Deemed values */

@@ -930,7 +930,8 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					if(!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]){
 						continue;
 					}
-
+			
+					TripCost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];
 					down_time = bm->SUBFLEET_ECONprms[nf][ns][down_time_id];
 					max_month_effort = bm->month_scalar * (1 - down_time) * bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
 
