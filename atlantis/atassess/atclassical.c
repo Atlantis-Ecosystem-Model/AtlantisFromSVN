@@ -35,6 +35,9 @@
 					Changed the Estimate_Other_AssessPrm function to use the new Ecology_Get_Species_LMort function
 					to get the linear mortality of a group - this function will calculate apply any scaling that should occur.
 
+					10-05-2010 Bec Gorton
+					Got rid of the Ecology_Get_Species_LMort - this functionality has now been added to the ParameterQ10 function.
+
 *********************************************************************/
 
 #include <process.h>
@@ -976,7 +979,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 	double Bbeta = bm->NAssess[sp][est_bbeta_id];
 	double KWSR_sp = bm->SP_prms[sp][KWSR_id];
 	double KWRR_sp = bm->SP_prms[sp][KWRR_id];
-	double mL;// = bm->SP_prms[sp][mL_id];
+	double mL = bm->SP_prms[sp][mL_id];
 	double mQ = bm->SP_prms[sp][mQ_id];
 	double KSPA_sp = bm->SP_prms[sp][KSPA_id];
 	double FSP_sp = bm->SP_prms[sp][FSP_id];
@@ -1190,8 +1193,6 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 				//calcE += (mL + mQ * step2) * step2;	
 				/* Other mortality */
 
-				/* Get the linear mortality for this group in the rep box */
-				mL = Ecology_Get_Species_LMort(bm, ofp, sp, adult_id, b);
 				calcE += (mL + mQ * calcB) * calcB;
 				for(pred=0; pred<bm->K_num_vert_sp; pred++){
 					/* Predation mortality */
