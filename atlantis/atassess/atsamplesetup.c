@@ -74,6 +74,9 @@
  bioleat = (FPTYPE **) alloc2d(bm->nbox, bm->K_num_tot_sp);
  biolprod = (FPTYPE **) alloc2d(bm->nbox, bm->K_num_tot_sp);
 
+ 12-05-2010 Bec Gorton
+ Resize the sampleprod array to from K_num_prop to K_num_tot_sp.
+
  *************************************************************************/
 
 #include <stdarg.h>
@@ -117,8 +120,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
 	readModelAssessmentParameters(bm, convertedXMLFileName);
 
-	Open_Attribute_Files(bm);
-	Open_Index_Files(bm);
+
 
 	Setup_Biased_Sample_Values(bm, llogfp);
 
@@ -273,7 +275,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	sampleeat = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_eat);
 	samplephys = (FPTYPE ***) alloc3d(2, bm->nfzones, 6); // Don't need to sample depth and area.
 	sampleprocess = (FPTYPE ***) alloc3d(2, bm->nfzones, 3);
-	sampleprod = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_prod);
+	sampleprod = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_tot_sp);
 	stockinfo = (FPTYPE ****) alloc4d(2, bm->nfzones, bm->K_num_vert_sp, 11);
 
 	/* Fisheries data */
@@ -570,6 +572,9 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
+
+	Open_Attribute_Files(bm);
+	Open_Index_Files(bm);
 
 	return;
 
