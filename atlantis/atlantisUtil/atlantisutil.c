@@ -469,8 +469,8 @@ FPTYPE Get_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray) 
 			multB = changeArray[past_change][mult_id];
 		else
 			multB = 1.0;
-		start = changeArray[past_change][start_id];
-		period = changeArray[past_change][period_id] + small_num;
+		start = changeArray[now_change][start_id];
+		period = changeArray[now_change][period_id] + small_num;
 
 		if (end_date < bm->dayt)
 			scale = multA;
