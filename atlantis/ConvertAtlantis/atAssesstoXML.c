@@ -58,6 +58,38 @@ void createVertCEPSpeciesParam(MSEBoxModel *bm, xmlNodePtr parent, char *str, ch
 	}
 }
 
+
+void createLiveInvertSpeciesParam(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
+
+	//char newValueStr[STRLEN];	/* the value string once it has been padded with 0 values for the non impacted groups */
+	int speciesIndex;
+	char *varstr;
+	char seps[] = " ";
+	int first = TRUE;
+
+	/* Pad the valueStr*/
+	//padImpactedSpeciesValues(bm, valueStr, newValueStr);
+
+	/* Now find the node for each group and use the appropriate value in the list */
+	for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
+		if (FunctGroupArray[speciesIndex].isVertebrate == FALSE && FunctGroupArray[speciesIndex].isDetritus == FALSE) {
+			if (first == TRUE)
+				varstr = strtok(valueStr, seps);
+			else
+				varstr = strtok(NULL, seps);
+
+			first = FALSE;
+			printf("speciesIndex = %d, varstr = %s\n",speciesIndex, varstr);
+			/* get the species node */
+			setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, varstr);
+		} else {
+			setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, "0.0");
+		}
+
+	}
+}
+
+
 void padInvertebrateNode(MSEBoxModel *bm, FILE *infile, xmlNodePtr cur, char *valueName, char *comment, char *units, int type) {
 	char seps[] = " ";
 	char *varstr, *valueStr;
@@ -382,7 +414,7 @@ void detritusXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) 
 			bm->K_num_tot_sp, TRUE, InitSpeciesZeroValuesXML, createVertCEPSpeciesParam);
 
 	parseFile(bm, fp, groupingNode, "avg_inv_size", "avg_inv_size", "Average invertebrate length (mm). Zero values for vertebrates.", "mm", FLOAT,
-			bm->K_num_tot_sp, TRUE, InitSpeciesZeroValuesXML, createVertebrateSpeciesParam);
+			bm->K_num_tot_sp, TRUE, InitSpeciesZeroValuesXML, createLiveInvertSpeciesParam);
 }
 
 void assessmentParamsXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {

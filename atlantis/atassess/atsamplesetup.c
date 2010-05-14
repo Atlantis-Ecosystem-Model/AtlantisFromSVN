@@ -272,7 +272,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	pop_fraction = (FPTYPE ***) alloc3d(bm->nfzones, bm->K_num_vert_sp, 2);
 	samplebiom = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_tot_sp);
 	sampledetbiom = (FPTYPE ****) alloc4d(2, bm->nfzones, 2, bm->K_num_detritus);
-	sampleeat = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_eat);
+	sampleeat = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_tot_sp);
 	samplephys = (FPTYPE ***) alloc3d(2, bm->nfzones, 6); // Don't need to sample depth and area.
 	sampleprocess = (FPTYPE ***) alloc3d(2, bm->nfzones, 3);
 	sampleprod = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_tot_sp);

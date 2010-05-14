@@ -75,6 +75,7 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 		datain = 1;
 	}
 
+	printf("bm->teatassess - %e\n",bm->teatassess);
 	if(bm->flagecosysassess){
 
 		/* Do diet sampling if appropriate */
