@@ -70,6 +70,9 @@ static void Scale_Cohort_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp,
 	}
 
 	/* Apply environmental forcing to this group */
+	//fprintf(llogfp,"Time: %e %s mL: %e, mL_scale_index: %d\n", 
+	//	bm->dayt, bm->spNAME[speciesIndex], mL, mL_scale_index);
+
 	if (mL_scale_index != -1) {
 		environScaler = tsEval(bm->tslinearMort, mL_scale_index, bm->t);
 

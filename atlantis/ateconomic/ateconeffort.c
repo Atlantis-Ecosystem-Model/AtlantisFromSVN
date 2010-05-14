@@ -74,7 +74,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 		totneweffort = 0, totoldeffort = 0, totallpi = 0, allocedeffort = 0, final_toteffort = 0,
 		remain_effort = 0, totpi = 0, totppi = 0, down_time = 0, rescale_ratio = 0, new_bound = 0,
 		cum_pi = 0, this_profit = 0, this_effort = 0, rescale_effort = 0, ExpExposure = 0,
-		tot_expecteffort = 0, calcTax = 0;
+		tot_expecteffort = 0, calcTax = 0, check_value = 0;
 	double min_month_effort = 1;
 
 	/* If no yearly effort plan write last years effort schedule and skip ahead */
@@ -277,11 +277,13 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 						thiscatch = 0;
 						all_pi[sp] = 0;
 						orig_pi[sp] = 1;
+						calcTax = max(bm->SP_FISHERYprms[spp_id][nf][FixedMinTax_id], bm->SP_FISHERYprms[spp_id][nf][tax_id] * bm->SP_FISHERYprms[spp_id][nf][saleprice_id]);
 						for(month=0; month<12; month++){
 							if(bm->stochastic_effort)
 								pi[nf][ns][month][sp] /= (totexpect_return + small_num);
 							all_pi[sp] += pi[nf][ns][month][sp];
 							bm->QuotaAlloc[nf][ns][sp][spexpectcatch_id] += bm->BlackBook[nf][ns][sp][month][expect_id];
+							bm->QuotaAlloc[nf][ns][sp][spexpectvalue_id] += bm->BlackBook[nf][ns][sp][month][expect_id] * (bm->SP_FISHERYprms[spp_id][nf][saleprice_id] - calcTax);
 							bm->MonthAlloc[nf][ns][sp][month] = bm->BlackBook[nf][ns][sp][month][expect_id];
 
 							if(do_debug){
@@ -310,14 +312,19 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					/* Find species providing highest expected catches */
 					nt=0;
 					while(nt<ntarg){
-						if(bm->QuotaAlloc[nf][ns][sp][spexpectcatch_id] > maxTargetCatch[nt]){
+						if(bm->UseVPUE)
+							check_value = bm->QuotaAlloc[nf][ns][sp][spexpectvalue_id];
+						else
+							check_value = bm->QuotaAlloc[nf][ns][sp][spexpectcatch_id];
+
+						if(check_value > maxTargetCatch[nt]){
 							for(ntt=ntarg-1; ntt>nt-1; ntt--){
 								/* Shuffle existing records out of the way */
 								maxTargetCatch[ntt+1] = maxTargetCatch[ntt];
 								tempTarget[ntt+1] = tempTarget[ntt];
 							}
 							/* Add new record */
-							maxTargetCatch[nt] = bm->QuotaAlloc[nf][ns][sp][spexpectcatch_id];
+							maxTargetCatch[nt] = check_value;
 							tempTarget[nt] = sp;
 							ntarg++;
 							/* As started from zero and checking in descending order
@@ -1373,7 +1380,10 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 							FCweight = 0;
 							Costscale = bm->SUBFLEET_ECONprms[nf][ns][var_cost_id];
 
-							for(porti=0; Costscale && (porti<bm->K_num_ports); porti++){
+							if(!Costscale)
+								Costscale = 1.0;
+
+							for(porti=0; porti<bm->K_num_ports; porti++){
 
 								/* See if ever an active port for this fishery */
 								flagfishhere = bm->Port_Fishery[nf][porti];
@@ -1390,13 +1400,10 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 								not economically efficent to do so */
 								if(flagfishhere){
 									FCweight += (bm->Speed_boat * bm->dt) / (bm->Port_distance[porti][ij] * Costscale + small_num);
-
-									/*
-									fprintf(llogfp,"Time: %e %s-%d port %d  FCweight: %e Costscale: %e Speed_boat: %e dt: %e Port_dist: %e\n",
-										bm->dayt, bm->fisheryNAME[nf], ns, porti, FCweight, Costscale, bm->Speed_boat, bm->dt, bm->Port_distance[porti][ij]);
-									*/
-
 								}
+								//fprintf(llogfp,"Time: %e %s-%d port %d  FCweight: %e Costscale: %e Speed_boat: %e dt: %e Port_dist: %e (flagfishhere: %d, Port_Fishery: %d, port_start: %e, port_end: %e)\n",
+								//	bm->dayt, bm->fisheryNAME[nf], ns, porti, FCweight, Costscale, bm->Speed_boat, bm->dt, bm->Port_distance[porti][ij], flagfishhere, bm->Port_Fishery[nf][porti], bm->Port_info[porti][port_start_id], bm->Port_info[porti][port_end_id]);
+
 							}
 							FCweight *= bm->SUBFLEET_ECONprms[nf][ns][FCwgtscale_id];
 

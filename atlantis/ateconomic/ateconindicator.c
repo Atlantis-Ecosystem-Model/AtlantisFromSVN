@@ -386,6 +386,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	numexchange = 0;
 	bm->SUBFLEET_ECONprms[nf][ns][totQuota_id] = 0;
 	bm->SUBFLEET_ECONprms[nf][ns][maxleased_Q_val_ind_id] = 0;
+
 	for(sp=0; sp<bm->K_num_fished_sp; sp++){
 		/* Management costs */
 		nid = bm->SPid[sp];
@@ -447,16 +448,22 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 		quota = (bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
 		catch_count = bm->TotCumCatch[sp][nf];
 
+		//fprintf(llogfp,"Time: %e, %s-%d for %s taxpaid: %e, cumcatch: %e, cumbycatch: %e spconcern: %e (flagtemp: %d, flagspatial: %d, inquota: %d, tax1: %e, tax2: %e)\n", 
+		//	bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->SP_FISHERYprms[sp][nf][taxpaid_id], bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id], bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id], bm->SP_prms[sp][spconcern_id],  bm->TemporalBycatchAvoid, bm->SpatialBycatchAvoid, bm->inQuota[nf][sp], bm->SP_FISHERYprms[spp_id][nf][tax_id], bm->SP_FISHERYprms[spp_id][nf][FixedMinTax_id]);
+
 		if( bm->TemporalBycatchAvoid || bm->SpatialBycatchAvoid ){
 			if(bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (sp < bm->K_num_fished_sp))){
 				/* Include discards in the count if they are a aspecies of concern and they aren't already counted (don't want to double dip) */
 					catch_count += bm->SP_prms[sp][spconcern_id] * bm->TotCumDiscards[sp][nf];
 			}
-			if(catch_count > quota){
+			if((catch_count > quota) || ((bm->SP_FISHERYprms[spp_id][nf][tax_id] > 0.0) || (bm->SP_FISHERYprms[spp_id][nf][FixedMinTax_id] > 0.0))){
 				tax_revenue += bm->SP_FISHERYprms[sp][nf][taxpaid_id] * bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id];
 				if(bm->BycatchCountDiscards){
 					tax_revenue += bm->SP_FISHERYprms[sp][nf][taxpaid_id] * bm->SP_prms[sp][spconcern_id] * bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id];
 				}
+
+				//fprintf(llogfp,"Time: %e, %s-%d for %s taxpaid: %e, cumcatch: %e, cumbycatch: %e spconcern: %e\n", 
+				//	bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->SP_FISHERYprms[sp][nf][taxpaid_id], bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id], bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id], bm->SP_prms[sp][spconcern_id]);
 			}
 		}
 
@@ -487,7 +494,9 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	bm->SUBFLEET_ECONprms[nf][ns][gvp_ind_id] += gvp - tax_revenue;
 
 	/* Gross tax revenue */
+	//fprintf(llogfp,"Day %e, %s-%d tax ind starts: %e", bm->dayt, bm->fisheryNAME[nf], ns, bm->SUBFLEET_ECONprms[nf][ns][tax_ind_id]);
 	bm->SUBFLEET_ECONprms[nf][ns][tax_ind_id] += tax_revenue;
+	//fprintf(llogfp," ends %e (tax_revenue: %e)\n", bm->SUBFLEET_ECONprms[nf][ns][tax_ind_id], tax_revenue);
 
 	/* Sum of deemed values */
 	bm->SUBFLEET_ECONprms[nf][ns][dv_ind_id] += dv_sum;
@@ -716,6 +725,7 @@ void Update_Econ_Indx(MSEBoxModel *bm, FILE *llogfp)
 
 			/* Gross value */
 			bm->econindx[nf][GrossTax_id] += bm->SUBFLEET_ECONprms[nf][ns][tax_ind_id];
+			//fprintf(llogfp, "Day %e %s-%d GrossTax: %e tax: %e \n", bm->dayt, bm->fisheryNAME[nf], ns, bm->econindx[nf][GrossTax_id], bm->SUBFLEET_ECONprms[nf][ns][tax_ind_id]);
 
 			/* Gross deemed value contributions */
 			bm->econindx[nf][GrossDV_id] += bm->SUBFLEET_ECONprms[nf][ns][dv_ind_id];
