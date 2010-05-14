@@ -49,6 +49,9 @@ void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
 	Update_Econ_Indx(bm, llogfp);
 	Update_Port_Indx(bm, llogfp);
 	Output_Econ_Indx(bm, llogfp);
+	
+	fprintf(llogfp,"Day %e, output econ measure\n", bm->dayt);
+	
 	Output_Econ_Meas(bm);
 	Output_Port_Meas(bm);
 

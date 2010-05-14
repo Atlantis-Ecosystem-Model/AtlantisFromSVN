@@ -834,7 +834,8 @@ void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp)
  *****************************************************************************/
 void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 {
-	int nf = 0, ns = 0, sp = 0, b = 0, ij = 0, nid = 0, do_debug = 0, do_debug_base = 0, nreg = 0, spp_id = 0;
+	int nf = 0, ns = 0, sp = 0, b = 0, ij = 0, nid = 0, do_debug = 0, do_debug_base = 0, nreg = 0, spp_id = 0,
+		do_debug_quota = 0;
 	double cpueval = 0, totcatch = 0, thiscatch = 0, oldcpue = 0, newcpue = 0, target_scale = 0, sp_catchkg = 0,
 		cumCatch = 0, prop_olease = 0, prop_tlease = 0, ownQuota = 0, leaseQuota = 0, sp_avail = 0,
 		propstop = 0, spareend = 0, tottotcatch = 0, totdiscard = 0, totthisspcatch = 0, thisspcatch = 0,
@@ -845,6 +846,11 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 		do_debug_base = 1;
 	} else
 		do_debug_base = 0;
+
+	if((bm->debug == debug_quota) && (bm->dayt > bm->checkstart)){
+		do_debug_quota = 1;
+	} else
+		do_debug_quota = 0;
 
 	if(verbose > 1){
 		printf("Allocating catch to subfleets\n");
@@ -929,10 +935,10 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 										totdiscard += sp_bycatchkg * bm->SP_prms[sp][spconcern_id];
 									}
 
-									if(do_debug)
-									//if(sp == WHB_id)
-										fprintf(llogfp,"Time: %e, %s-%d month: %d box%d-%d, RegCatch-%d: %e, thisspcatch: %e, , thisspdiscard: %e, totthisspcatch: %e (%e), sp_catchkg: %e SpatialBlackBook[current_id]: %e (%s catch: %e, XCN: %e, mg2kg: %e, target_scale: %e, tottotcatch: %e)\n",
+									/* if(do_debug)
+										fprintf(llogfp,"Time: %e, %s-%d month: %d box%d-%d, RegCatch-%d: %e, thisspcatch: %e, thisspdiscard: %e, totthisspcatch: %e (%e), sp_catchkg: %e SpatialBlackBook[current_id]: %e (%s catch: %e, XCN: %e, mg2kg: %e, target_scale: %e, tottotcatch: %e)\n",
 											bm->dayt, bm->fisheryNAME[nf], ns, bm->MofY, b, ij, nreg, RegCatch[nf][ns][nreg][sp], thisspcatch, thisspdiscard, totthisspcatch, oldspcatch, sp_catchkg, bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id], bm->spNAME[nid], bm->Catch[b][sp][nf][ij], bm->X_CN, mg_2_kg, target_scale, tottotcatch);
+									*/
 								}
 
 								/**
@@ -1017,7 +1023,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 					else
 						bm->QuotaAlloc[nf][ns][sp][spare2sell_id] = 0;
 
-					if(do_debug)
+					if(do_debug_quota)
 						fprintf(llogfp,"Time: %e, %s-%d for %s sp_avail: %e, propstop: %e, testprop: %e, within: %e, spareend: %e, sparetest: %e, spare2sell: %e (M/12: %e, ownQuota: %e, leaseQuota:%e, cumCatch: %e)\n",
 							bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], sp_avail, propstop, ((1.0 - propstop) * (ownQuota + leaseQuota)), bm->QuotaAlloc[nf][ns][sp][within_id], spareend, (spareend * (ownQuota + leaseQuota)), bm->QuotaAlloc[nf][ns][sp][spare2sell_id], (bm->MofY / 12.0), ownQuota, leaseQuota, cumCatch);
 

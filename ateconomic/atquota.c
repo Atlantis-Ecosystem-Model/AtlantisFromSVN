@@ -243,7 +243,7 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 						//if(bm->dayt > bm->checkstart)
 						//	fprintf(llogfp,"Time: %e, %s by %s has saleprice %e ", bm->dayt, bm->spNAME[spp_id], bm->fisheryNAME[nf], bm->SP_FISHERYprms[spp_id][nf][saleprice_id]);
 
-						if(do_stuff || (bm->SP_FISHERYprms[spp_id][nf][tax_id] > 0.0)){
+						if((do_stuff && (bm->dayt > bm->TaxStart)) || ((bm->SP_FISHERYprms[spp_id][nf][tax_id] > 0.0) || (bm->SP_FISHERYprms[spp_id][nf][FixedMinTax_id] > 0.0))){
 							calcTax = max(bm->SP_FISHERYprms[spp_id][nf][FixedMinTax_id], bm->SP_FISHERYprms[spp_id][nf][tax_id] * bm->SP_FISHERYprms[spp_id][nf][saleprice_id]);
 							bm->SP_FISHERYprms[spp_id][nf][taxpaid_id] = calcTax;
 
@@ -252,8 +252,11 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 								bm->QuotaAlloc[nf][ns][sp][TAXtriggered_id] = calcTax;
 							}
 
-							//if(bm->dayt > bm->checkstart)
-							//	fprintf(llogfp,"Time: %e, %s by %s has saleprice now %e as applied tax %e (catch_count: %e, discard_count: %e, quota: %e)\n", bm->dayt, bm->spNAME[spp_id], bm->fisheryNAME[nf], bm->SP_FISHERYprms[spp_id][nf][saleprice_id], bm->SP_FISHERYprms[spp_id][nf][tax_id], catch_count, discard_count, quota);
+							/*
+							if(bm->dayt > bm->checkstart)
+								fprintf(llogfp,"Time: %e, %s by %s has saleprice now %e as applied tax %e (FixedTax: %e, tax: %e, catch_count: %e, discard_count: %e, quota: %e)\n", 
+									bm->dayt, bm->spNAME[spp_id], bm->fisheryNAME[nf], bm->SP_FISHERYprms[spp_id][nf][saleprice_id], bm->SP_FISHERYprms[spp_id][nf][taxpaid_id], bm->SP_FISHERYprms[spp_id][nf][FixedMinTax_id], bm->SP_FISHERYprms[spp_id][nf][tax_id], catch_count, discard_count, quota);
+							*/
 						}
 
 						//if(bm->dayt > bm->checkstart)
@@ -711,7 +714,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 	if(verbose > 1)
 		printf("Trading quota\n");
 
-	fprintf(llogfp, "Trading quota\n");
+	//fprintf(llogfp, "Trading quota\n");
 
 	nsort = 0;
 

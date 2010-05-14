@@ -1439,7 +1439,8 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			/* Recognise those that survive discarding */
 			prop_dis_dead = bm->SP_FISHERYprms[sp][nf][incidmort_id];
 
-			if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
+			//if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
+			if((do_debug || do_debug_dis) && bm->newweek){
 				fprintf(llogfp,"Time: %e, %d-%d %s-%d %s loatDetFC initial: %e (flagspdiscard = %d)\n",
 					bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], loadDetFC, flagspdiscard);
 			}
