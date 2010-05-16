@@ -24,7 +24,7 @@
 #include "atFileConvert.h"
 
 int econConvertParamIndex  = 0;
-int numEconomicParams = 11;
+int numEconomicParams = 12;
 FileConvertRegExStruct *EconomicConvertArray;
 
 void econ_convertSetup(void)
@@ -47,6 +47,7 @@ void econ_convertSetup(void)
 	at_FCaddConvertTag(EconomicConvertArray, &econConvertParamIndex, "FLAG_CPUE",			"CPUE_");
 	at_FCaddConvertTag(EconomicConvertArray, &econConvertParamIndex, "FLAG_SALEPRICE",		"saleprice$");
 	at_FCaddConvertTag(EconomicConvertArray, &econConvertParamIndex, "FLAG_TAX",			"tax$");
+	at_FCaddConvertTag(EconomicConvertArray, &econConvertParamIndex, "FLAG_DV",				"deemed$");
 
 
 	*str = '\0';

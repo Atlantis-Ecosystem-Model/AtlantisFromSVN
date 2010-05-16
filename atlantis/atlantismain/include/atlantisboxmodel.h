@@ -1905,9 +1905,11 @@ Parameter IDS for parameter arrays
 #define phase_start_id 42				/* Day of run when TAC phase out begins */
 #define tax_id 43
 #define deemprice_id 44
-#define FC_case_id 45
-#define avail_id 46
-#define tot_sp_specif_fishing_prms 47
+#define deemedvalue_id 45
+#define totquota_remain 46					/* Amount of owned quota remainging */
+#define FC_case_id 47
+#define avail_id 48
+#define tot_sp_specif_fishing_prms 49
 
 /* id numbers for fisheries parameters */
 
@@ -1980,6 +1982,7 @@ typedef enum{
 	closenotice_id,
 	maxFCdepth_id,
 	flagexplore_id,
+	minFCdepth_id,
 	flagrecfish_id,
 	flagMultiSpEffort_id,
 	landallTAC_sp_id,
@@ -1999,7 +2002,6 @@ typedef enum{
 	mFCpeak_id,
 	flaguseall_id,
 	flagDV_id,
-	deemedvalue_id,
 	start_manage_id,
 	end_manage_id,
 	flagADJUSTmanage_id,
@@ -2473,6 +2475,10 @@ discards_id
 #define simpleDV_id 1
 #define complexDV_id 2
 
+/* Quota trade IDs */
+#define amttrade_id 0
+#define numtrade_id 1
+
 /******* Ecological parameter IDs *******/
 #define cohortDepParams 11
 
@@ -2648,6 +2654,7 @@ typedef enum {
  avg_inv_size_id,
  q10_id,
  use_lever_id,
+ assessDataStream_id,
  tot_prms
 
 } SPECIES_PARAMS;
@@ -2810,6 +2817,8 @@ typedef enum {
 #define idiscards_id 4
 #define iq_id 5
 #define icondn_id 6
+
+#define K_num_individ_char 7
 
 /* Fishery characteristics */
 #define fcatch_id 0
@@ -4103,6 +4112,7 @@ typedef struct
 	int TradeEffort;		/**< Flag indicating whether using ITE tradable effort model */
 
 	int flagTACincludeDiscard; /* Flag indicating whether TACs include discards in the account keeping */
+	int flagQuotaBound;		/* Flag indicating whether want to bound dynamic TAC to be a band around original TAC */
 	int flagForceRec;		/* Flag indicating whether using forced recreational fishing or economically driven version */
 	int flagTradeTACvsMPA;  /* Flag indicating whether trade spatial closures for reduction in TAC */
 
@@ -4340,6 +4350,8 @@ typedef struct
 	double 		**calcMQuadMort;
 	double 		**calcMPredMort;
 
+	int			***rep_box_of_zone;	/* Representative box for the zone for the species */
+
 	FPTYPE		***rand;		   /* Array of random numebrs used in pseudo assessment,
 								      either generate internally or load from previous file,
 									  so can be sure of consistency between runs */
@@ -4408,6 +4420,7 @@ typedef struct
 	int		UseEconQuotaDefine;	   /**< Whether using econ file TAC in place of harvest file TAC (1) or adding them (0) */
 	int		UseMinValue;		   /**< Whether to use minimum value for a fish in setting quota price (i) or ignore price terms if price is zero (0) */
 	int		MultiPlanEffort;	   /**< Economic model in use - Fulton = 1, Holland = 0 */
+	int		EconLimDemand;		   /**< Whether to limit trading based on potential effort levels vs days left in month (yes = 1, no = 0) */
 	int		reset_month_val;	   /**< Flag to indicate whether or not to reset monthly values - need to do this after indicators calculated */
 	int		econweekly;			   /**< Whether finest economically driven effort allocation is weekly or otherwise */
 	int		quota_trading;		   /**< Whether quota trading in effect in the economic model */
@@ -4457,6 +4470,7 @@ typedef struct
 									  2 = target classification (whether target/byproduct/unwanted)
 									  3 = unit cost to catch (per kg), 4 = marginal profit value
 									  5 = current catch, 6 = marginal rent, 7 = utility, */
+	FPTYPE ****QuotaTrade;		   /**< Trades between different fisheries per species */
 	FPTYPE ****EffortSchedule;	   /**< Monthly effort schedule with entry 0 = historical, 1 = expected
 									  (equivalent of Rich's Eschedule) */
 	FPTYPE *****BlackBook;		   /**< Monthly historical catch record */
@@ -4567,6 +4581,8 @@ typedef struct
 	int SpatialBycatchAvoid;		/**< Flag indicating whether using economic penalties to encourage avoidance of bycatch, by
 									       directing effort away from locations where expecte high bycatch */
 
+
+	int renewTrade;					/**< Flag indicating whether to refresh the trade matrix */
 
 	/**< Linking model parameters */
 	//FPTYPE *ConvertPRM;			   /**< parameters for linking to models like EwE - loaded from server app */
@@ -4738,7 +4754,7 @@ FILE *checkLogFileSize(FILE *llogfp, MSEBoxModel *bm);
 void	initHaltFile(MSEBoxModel *bm);
 
 /* Output text file call routines */
-void	Output_Econ_Indx(MSEBoxModel *bm);
+void	Output_Econ_Indx(MSEBoxModel *bm, FILE *llogfp);
 void    Output_Econ_Meas(MSEBoxModel *bm);
 void	Output_EffortSchedule(MSEBoxModel *bm);
 void    Output_Port_Meas(MSEBoxModel *bm);

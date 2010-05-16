@@ -255,23 +255,34 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 
 					/* If superseding TAC from harvest prm with that from econ prm warn the user */
 					if(bm->UseEconQuotaDefine){
-						bm->TACamt[sp][i][now_id] = 0;
 						warn("Using TAC from econ.prm in place of that from harvest.prm\n");
 					} else {
 						warn ("Adding quota from econ.prm to that from harvest.prm\n");
 					}
 
+					tot_quota_owned = 0;
 					for(b=0; b<bm->FISHERYprms[i][nsubfleets_id]; b++){
 						if(bm->QuotaAlloc[i][b][sp][owned_id] < no_quota)
 							bm->inQuota[i][sp] = 1;
 
 						/* Convert from tonnes to kg */
 						bm->QuotaAlloc[i][b][sp][owned_id] *= 1000.0;
-						bm->QuotaAlloc[i][b][sp][oldquota_id] = bm->QuotaAlloc[i][b][sp][owned_id];
-						bm->TACamt[sp][i][now_id] += bm->QuotaAlloc[i][b][sp][owned_id];
+						tot_quota_owned += bm->QuotaAlloc[i][b][sp][owned_id];
 					}
+					tot_TAC = 0;
+					for(b=0; b<bm->FISHERYprms[i][nsubfleets_id]; b++){
+						/* Up date to include  "discard" quota contribution - stored in TACamt from harvest.prm
+						(typically when doing flagTACindcludDiscards so beefing up the total TAC to give room for discards) */
+						if(bm->UseEconQuotaDefine)
+							bm->QuotaAlloc[i][b][sp][owned_id] += (bm->TACamt[sp][i][now_id]* bm->QuotaAlloc[i][b][sp][owned_id] / (tot_quota_owned + small_num));
+						bm->QuotaAlloc[i][b][sp][oldquota_id] = bm->QuotaAlloc[i][b][sp][owned_id];
+						tot_TAC += bm->QuotaAlloc[i][b][sp][owned_id];
+					}
+					/* Update old TAC */
+					bm->TACamt[sp][i][now_id] = tot_TAC;
+					bm->TACamt[sp][i][old_id] = bm->TACamt[sp][i][now_id];
 
-					fprintf(llogfp,"Quota on %s is %e kg for %s\n", FunctGroupArray[sp].groupCode, bm->TACamt[sp][i][now_id], FisheryArray[i].fisheryCode);
+					//fprintf(llogfp,"Quota on %s is %e kg for %s\n", bm->spNAME[spp_id], bm->TACamt[sp][i][now_id], bm->fisheryNAME[i]);
 
 					trade_sp = (int)(bm->SP_FISHERYprms[sp][i][flagquota_id]);
 					/*if(trade_sp != bm->inQuota[i][sp]){
@@ -634,7 +645,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		fprintf(llogfp,"Using historical forcing of economic effort only with timeout %e\n", bm->hist_only_timeout);
 	}
 
-	/* Printout starting quotas in effect */
+	/* Rescale and printout starting quotas in effect */
 	for(sp=0; sp<bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].isFished == TRUE){
 			tot_quota_owned = 0;
@@ -655,7 +666,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				}
 			}
 			//fprintf(llogfp,"%s TAC: %e with %e owned by starting vessels\n", FunctGroupArray[guild].groupCode[spp_id], mg_2_kg, tot_quota_owned);
-			FunctGroupArray[sp].speciesParams[TACorig_id] = tot_quota_owned;
+			FunctGroupArray[sp].speciesParams[TACorig_id] = tot_TAC;
 		}
 		else if(FunctGroupArray[sp].isImpacted == TRUE){
 			for(nf=0; nf<bm->K_num_fisheries; nf++){
@@ -687,6 +698,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	bm->reset_month_val = 0;
+	bm->renewTrade = 0;
 	//free(EconomicParamStructArray);
 	return;
 }
@@ -706,6 +718,7 @@ void setEconIndxNameID(MSEBoxModel *bm)
 	sprintf(bm->econindxNAME[overallrent_id], "%s", "TotalRent");
 	sprintf(bm->econindxNAME[GrossVal_id], "%s", "GrossValue");
 	sprintf(bm->econindxNAME[GrossTax_id], "%s", "GrossTax");
+	sprintf(bm->econindxNAME[GrossDV_id], "%s", "GrossDV");
 	sprintf(bm->econindxNAME[SubfleetCash_id], "%s", "CashPerSubfleet");
 	sprintf(bm->econindxNAME[LeaseVal_id], "%s", "LeaseValue");
 	sprintf(bm->econindxNAME[InvestReturn_id], "%s", "InvestReturn");
@@ -951,6 +964,8 @@ void InitialiseEconArrays(MSEBoxModel *bm)
 		ax[i] = 0;
 		bx[i] = 0;
 		cx[i] = 0;
+		dx[i] = 0;
+		ex[i] = 0;
 	}
 
 	for(sp=0; sp>bm->K_num_tot_sp; sp++){
@@ -1276,6 +1291,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->UseEconQuotaDefine = (int) readEconValue(bm->ecotest, infile, binary_check, "UseEconQuotaDefine");
 	bm->UseMinValue = (int) readEconValue(bm->ecotest, infile, binary_check, "UseMinValue");
 	bm->MultiPlanEffort = (int) readEconValue(bm->ecotest, infile, binary_check, "MultiPlanEffort");
+	bm->EconLimDemand = (int) readEconValue(bm->ecotest, infile, binary_check, "EconLimDemand");
 	bm->econweekly = (int) readEconValue(bm->ecotest, infile, binary_check, "econweekly");
 	bm->quota_trading = (int) readEconValue(bm->ecotest, infile, binary_check, "quota_trading");
 
@@ -1330,10 +1346,6 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 
 	/* Use of deemed value */
 	readFisheryParam(bm, infile, "_flagDV", flagDV_id, integer_check);
-
-	/* Deemed value rate*/
-	readFisheryParam(bm, infile, "_deemedvalue", deemedvalue_id, no_checking);
-
 
 	printf("********");
 	fflush(stdout);
@@ -1640,6 +1652,8 @@ void freeEconomic(MSEBoxModel *bm)
 	i_free2d(boats_new);
 	free1d(bx);
 	free1d(cx);
+	d_free1d(dx);
+	d_free1d(ex);
 	free1d(maxTargetCatch);
 	free4d(friendship_netwk);
 	free1d(max_demand);
@@ -1671,6 +1685,7 @@ void freeEconomic(MSEBoxModel *bm)
 	free4d(bm->MargRent);
 	free4d(bm->MonthAlloc);
 	free4d(bm->QuotaAlloc);
+	d_free4d(bm->QuotaTrade);
 	d_free5d(bm->SpatialBlackBook);
 	free4d(bm->SpatialCPUE);
 	free4d(bm->SpatialDisPUE);
@@ -1723,6 +1738,7 @@ void economicPreLoadArrayAllocation(MSEBoxModel *bm)
 	bm->MargRent = AllocInit4DArrayDouble(12, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->MonthAlloc = AllocInit4DArrayDouble(12, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->QuotaAlloc = AllocInit4DArrayDouble(K_num_sp_econ_prms, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	bm->QuotaTrade = AllocInit4DArrayDouble(2, bm->K_num_tot_sp, bm->K_num_fisheries, bm->K_num_fisheries, 0.0);
 	bm->SpatialBlackBook = AllocInit5DArrayDouble(K_num_BBook_prms, bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->SpatialCPUE = AllocInit4DArrayDouble(bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->SpatialDisPUE = AllocInit4DArrayDouble(bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
@@ -1753,8 +1769,10 @@ void economicPostLoadArrayAllocation(MSEBoxModel *bm)
 
 	bx = AllocInit1DArrayDouble(totpi, 0.0);
 	cx = AllocInit1DArrayDouble(totpi, 0.0);
+	dx = AllocInit1DArrayDouble(totpi, 0.0);
+	ex = AllocInit1DArrayDouble(totpi, 0.0);
 
-	friendship_netwk = AllocInit4DArrayDouble(bm->K_num_subfleet, bm->K_num_subfleet, bm->K_num_fisheries, bm->K_num_fisheries, 0.0);
+	friendship_netwk = AllocInit4DArrayDouble(bm->K_num_subfleet, bm->K_num_subfleet, bm->K_num_fisheries, bm->K_num_fisheries, 1.0);
 	max_demand = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
 	maxTargetCatch = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
 	net_return = AllocInit3DArrayDouble(2, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);

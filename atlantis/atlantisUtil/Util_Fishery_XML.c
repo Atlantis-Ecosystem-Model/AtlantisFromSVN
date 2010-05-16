@@ -49,6 +49,7 @@ SpeciesParamStruct FisheryParamsArray[numFisheryParams] =
 		{ "CoverageChangeFlag", flagchangeP_id, binary_check, 1.0 },
 		{ "SweptAreaChangeFlag", flagchangeSWEPT_id, binary_check, 1.0 },
 		{ "MaxSeaFloorDepth", maxFCdepth_id, no_checking, 1.0 },
+		{ "MinSeaFloorDepth", minFCdepth_id, no_checking, 1.0 },
 
 		{ "LogisticSelCurveB", sel_b_id, no_checking, 1.0 },
 		{ "LogisticSelCurveInflectionPoint", sel_lsm_id, no_checking, 1.0 },

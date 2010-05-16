@@ -119,8 +119,8 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 							case noDV_id: /* No use of deemed values so do nothing */
 								DVscale = 0.0;
 								break;
-							case simpleDV_id: /* Deemed value is simple proportion of price, using constant proportions */
-								DVscale = bm->FISHERYprms[nf][deemedvalue_id];
+							case simpleDV_id: /* Deemed value is simple proportion of price, using constant proportions per species per fishery */
+								DVscale = bm->SP_FISHERYprms[sp][nf][deemedvalue_id];
 								break;
 							case complexDV_id: /* Deemed value is a proportion estimated explicitly
 											   from costs of landing, price of stock, crew share.
@@ -130,9 +130,12 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 
 											   Base the crew share on the first subfleet - FIX may want to generalise this in future
 											   */
-								DVscale = (1.0 - bm->SUBFLEET_ECONprms[nf][0][crewshare_id] - bm->FISHERYprms[nf][deemedvalue_id]);
+								DVscale = (1.0 - bm->SUBFLEET_ECONprms[nf][0][crewshare_id] - bm->SP_FISHERYprms[sp][nf][deemedvalue_id]);
 								if(DVscale < 0.0)
 									DVscale = 0.0;
+								break;
+							default:
+								quit("No such deemed value option, they must be between (none = %d and compound = %d - reset for %s)\n", noDV_id, complexDV_id, FisheryArray[nf].fisheryCode);
 								break;
 						}
 						FinalDV = 0;
@@ -154,10 +157,12 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 							}
 						}
 
+						/*
 						if(sp == FDB_id){
 							fprintf(llogfp, "Time: %e, %s deemed_vale %s: %e (fdv: %d, fixed_cost: %e, quota_trip: %d, catch_count: %e,  quota: %e, saleprice: %e, DVscale: %e\n",
 								bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, FinalDV, fdv, bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id], quota_trip, catch_count, quota, bm->SP_FISHERYprms[sp][nf][saleprice_id], DVscale);
 						}
+						*/
 
 						/* Just make sure deemed values don't start increasing the sale price */
 						if(FinalDV < 0.0)
@@ -688,6 +693,8 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 										ax[idp] = linearPI[sp][linPI_id][idd];
 										bx[idp] = linearPI[sp][idd_id][idd];
 										cx[idp] = 1.0;		// Not needed in this case
+										dx[idp] = 1.0;		// Not needed in this case
+										ex[idp] = 1.0;		// Not needed in this case
 										idp++;
 									}
 								}
@@ -715,7 +722,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 				/* Sort participating subfleet and fisheries based on marginal rent only - set nsort first
 				   (so don't waste time sorting non-participating members */
 				nsort = idp;
-				quicksort_dir(ax, bx, cx, nsort, ascendflag);
+				quicksort_dir(ax, bx, cx, dx, ex, nsort, ascendflag);
 
 				/* Copy ax and bx across to linearPIP for use below */
 				for(ns=0; ns<totpi; ns++){
@@ -990,13 +997,14 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 									found_any = 0;
 									for(sp=0; sp<bm->K_num_tot_sp; sp++){
 										if(FunctGroupArray[sp].isFished == TRUE){
-											if(bm->FISHERYtarget[buyernf][sp] && bm->QuotaAlloc[sellernf][sellerns][sp][spare2sell_id])
+											if(bm->QuotaAlloc[buyernf][buyerns][sp][within_id] && bm->QuotaAlloc[sellernf][sellerns][sp][spare2sell_id])
 												found_any = 1;
 
-
-											//fprintf(llogfp,"Time: %e, buyer-%s, seller-%s, target: %d, QuotaAlloc: %e, found_any: %d\n",
-											//	bm->dayt, FisheryArray[buyernf].fisheryCode, FisheryArray[sellernf].fisheryCode, bm->FISHERYtarget[buyernf][sp], bm->QuotaAlloc[sellernf][sellerns][sp][spare2sell_id], found_any);
-
+											/*
+											if(sp == FDB_id)
+												fprintf(llogfp,"Time: %e, buyer-%s, seller-%s, within %e for %s target: %d, QuotaAlloc: %e, found_any: %d\n",
+													bm->dayt, FisheryArray[buyernf].fisheryCode, FisheryArray[sellernf].fisheryCode, bm->QuotaAlloc[buyernf][buyerns][sp][within_id], FunctGroupArray[sp].groupCode, bm->FISHERYtarget[buyernf][sp], bm->QuotaAlloc[sellernf][sellerns][sp][spare2sell_id], found_any);
+											*/
 										}
 									}
 									if(!found_any)
@@ -1025,13 +1033,11 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 											BUYERownQuota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[buyernf][buyerns][sp][owned_id];
 											BUYERleaseQuota = bm->QuotaAlloc[buyernf][buyerns][sp][leased_id];
 											sp_needed = (BUYERexpectedCatch + BUYERcumCatch) - (BUYERownQuota + BUYERleaseQuota);
-											if(bm->FISHERYtarget[buyernf][sp]){
-												if(sp_needed > this_max_demand)
-												this_max_demand = sp_needed;
-											}
-
 											if(sp_needed < 0)
-												sp_needed =0;
+												sp_needed = 0;
+
+											if(sp_needed > this_max_demand)
+												this_max_demand = sp_needed;
 
 											if(do_debug){
 												//if(buyernf == dseineFDB_id){
@@ -1051,10 +1057,10 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 											SELLERcumCatch = bm->QuotaAlloc[sellernf][sellerns][sp][cumboatcatch_id];
 											prop_olease = bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id];
 											prop_tlease = bm->QuotaAlloc[sellernf][sellerns][sp][templease_id];
-											SELLERownQuota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];;
+											SELLERownQuota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
 											SELLERleaseQuota = bm->QuotaAlloc[sellernf][sellerns][sp][leased_id];
-											sp_avail = (SELLERexpectedCatch + SELLERcumCatch) - (SELLERownQuota + SELLERleaseQuota);
-											if(sp_avail < 0){
+											sp_avail = (SELLERownQuota + SELLERleaseQuota) - (SELLERexpectedCatch + SELLERcumCatch);
+											if((sp_avail < 0) || (!bm->QuotaAlloc[sellernf][sellerns][sp][spare2sell_id])){
 												sp_avail = 0;
 												sp_wgt = 1.0;
 											}
@@ -1070,11 +1076,13 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 													bm->dayt, itc, FunctGroupArray[sp].groupCode, sp_avail, FisheryArray[sellernf].fisheryCode, sellerns, SELLERexpectedCatch, SELLERcumCatch, SELLERownQuota, SELLERleaseQuota);
 											}
 
-											/* No point trading if no target to trade */
+
+											/* No point trading if no target to trade - removed this code as bycatch species can be driving the trades
 											if(!sp_avail && bm->FISHERYtarget[buyernf][sp])
 												any_target--;
 											if(any_target < 1)
 												break;
+												*/
 
 											/* Final match value - this is a function of species targeting preference (sp_wgt)
 											   the amount available (and how close it is to what's desired) and a friendship measure.
@@ -1097,8 +1105,10 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 										continue;
 
 									ax[idp] = tot_match;
-									bx[idp] = buyernf*bm->K_num_subfleet + buyerns;		// buyer id
-									cx[idp] = sellernf*bm->K_num_subfleet + sellerns;		// seller id
+									bx[idp] = buyernf;
+									cx[idp] = buyerns;		// buyer id
+									dx[idp] = sellernf;
+									ex[idp] = sellerns;		// seller id
 									idp++;
 								}
 							}
@@ -1106,12 +1116,26 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 					}
 				}
 			}
+			/* Check matches *
+			for(idd=0; idd<idp; idd++){
+				a = ax[idd];
+				bb = (int)(bx[idd]);
+				c = (int)(cx[idd]);
+				d = (int)(dx[idd]);
+				e = (int)(ex[idd]);
+
+				fprintf(llogfp, "Time: %e %s-%d has %e totmatch with %s-%d\n",
+					bm->dayt, bm->fisheryNAME[bb], c, a, bm->fisheryNAME[d], e);
+			}
+			*/
+
+
 
 			/* Sort participating subfleet and fisheries based on size of matches
 			   (want to sort based on minimising the size of difference between
 			    what is wanted and what is available)
 			*/
-			quicksort_dir(ax, bx, cx, nsort, ascendflag);
+			quicksort_dir(ax, bx, cx, dx, ex, nsort, ascendflag);
 
 			for(sp=0; sp<bm->K_num_tot_sp; sp++){
 				if(FunctGroupArray[sp].isFished == TRUE){
@@ -1120,13 +1144,23 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 				}
 			}
 
+			/* Check sorted matches *
 			for(idd=0; idd<idp; idd++){
-				step1 = (int)(bx[idd]);
-				buyernf = (int)(floor(step1 / bm->K_num_subfleet));		/* Finding the buyer fishery_id */
-				buyerns = step1 % bm->K_num_subfleet;					/* Finding the buyer subfleet_id */
-				step1 = (int)(cx[idd]);
-				sellernf = (int)(floor(step1 / bm->K_num_subfleet));	/* Finding the seller fishery_id */
-				sellerns = step1 % bm->K_num_subfleet;					/* Finding the seller subfleet_id */
+				a = ax[idd];
+				bb = (int)(bx[idd]);
+				c = (int)(cx[idd]);
+				d = (int)(dx[idd]);
+				e = (int)(ex[idd]);
+
+				fprintf(llogfp, "Time: %e %s-%d has %e sorted totmatch with %s-%d\n",
+					bm->dayt, bm->fisheryNAME[bb], c, a, bm->fisheryNAME[d], e);
+			}
+			*/
+			for(idd=0; idd<idp; idd++){
+				buyernf = (int)(bx[idd]);	/* Finding the buyer fishery_id */
+				buyerns = (int)(cx[idd]);	/* Finding the buyer subfleet_id */
+				sellernf = (int)(dx[idd]);	/* Finding the seller fishery_id */
+				sellerns = (int)(ex[idd]);	/* Finding the seller subfleet_id */
 
 				if(do_debug_base && ((bm->which_fleet == buyernf) || (bm->which_fleet == sellernf) || (bm->which_fleet == No_such_fishery_id))){
 					do_debug = 1;
@@ -1136,8 +1170,8 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 				for(sp=0; sp<bm->K_num_tot_sp; sp++){
 					if(FunctGroupArray[sp].isFished == TRUE){
 						if(do_debug){
-							fprintf(llogfp,"Time: %e, itc: %d, %s, demand %e, MofY: %d (buyernf: %s, buyerns: %d, BUYERexpectedEffort: %e, BUYERexpectedHist: %e, BlackBookExpect: %e)\n",
-								bm->dayt, itc, FunctGroupArray[sp].groupCode, demand, bm->MofY, FisheryArray[buyernf].fisheryCode, buyerns, bm->EffortSchedule[buyernf][buyerns][bm->MofY][expect_id], bm->EffortSchedule[buyernf][buyerns][bm->MofY][hist_id], bm->BlackBook[buyernf][buyerns][sp][bm->MofY][expect_id]);
+							fprintf(llogfp,"Time: %e, idd: %d, itc: %d, %s, MofY: %d (buyernf: %s, buyerns: %d, BUYERexpectedEffort: %e, BUYERexpectedHist: %e, BlackBookExpect: %e) - seller %s-%d\n",
+								bm->dayt, idd, itc, FunctGroupArray[sp].groupCode, bm->MofY, FisheryArray[buyernf].fisheryCode, buyerns, bm->EffortSchedule[buyernf][buyerns][bm->MofY][expect_id], bm->EffortSchedule[buyernf][buyerns][bm->MofY][hist_id], bm->BlackBook[buyernf][buyerns][sp][bm->MofY][expect_id], FisheryArray[sellernf].fisheryCode, sellerns);
 						}
 
 						/* Find remaing supply and demand */
@@ -1147,13 +1181,15 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 						BUYERcumCatch = bm->QuotaAlloc[buyernf][buyerns][sp][cumboatcatch_id];
 						prop_olease = bm->QuotaAlloc[buyernf][buyerns][sp][permolease_id];
 						prop_tlease = bm->QuotaAlloc[buyernf][buyerns][sp][templease_id];
-						BUYERownQuota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[buyernf][buyerns][sp][owned_id];;
+						BUYERownQuota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[buyernf][buyerns][sp][owned_id];
 						BUYERleaseQuota = bm->QuotaAlloc[buyernf][buyerns][sp][leased_id];
 						demand = (BUYERexpectedCatch + BUYERcumCatch) - (BUYERownQuota + BUYERleaseQuota);
+						if(demand < 0)
+							demand = 0;
 
 						if(do_debug){
-							fprintf(llogfp,"Time: %e, itc: %d, %s, demand %e, MofY: %d (buyernf: %s, buyerns: %d, BUYERexpectedCatch: %e, BUYERcumCatch: %e, BUYERownQuota: %e, BUYERleaseQuota: %e)\n",
-								bm->dayt, itc, FunctGroupArray[sp].groupCode, demand, bm->MofY, FisheryArray[buyernf].fisheryCode, buyerns, BUYERexpectedCatch, BUYERcumCatch, BUYERownQuota, BUYERleaseQuota);
+							fprintf(llogfp,"Time: %e, itc: %d, %s, demand %e, MofY: %d (buyernf: %s, buyerns: %d, BUYERexpectedCatch: %e, BUYERcumCatch: %e, BUYERownQuota: %e, BUYERleaseQuota: %e - ptlease: %e, polease: %e, owned: %e, propcalc: %e)\n",
+								bm->dayt, itc, FunctGroupArray[sp].groupCode, demand, bm->MofY, FisheryArray[buyernf].fisheryCode, buyerns, BUYERexpectedCatch, BUYERcumCatch, BUYERownQuota, BUYERleaseQuota, prop_tlease, prop_olease, bm->QuotaAlloc[buyernf][buyerns][sp][owned_id], (1.0 - prop_olease - prop_tlease));
 						}
 
 						if(demand < bm->recon_buffer){
@@ -1171,13 +1207,22 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 						prop_tlease = bm->QuotaAlloc[sellernf][sellerns][sp][templease_id];
 						SELLERownQuota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];;
 						SELLERleaseQuota = bm->QuotaAlloc[sellernf][sellerns][sp][leased_id];
-						supply = (SELLERexpectedCatch + SELLERcumCatch) - (SELLERownQuota + SELLERleaseQuota);
+						supply = (SELLERownQuota + SELLERleaseQuota) - (SELLERexpectedCatch + SELLERcumCatch);
 						if(supply < 0){
 							supply = 0;
 						}
 						/* Closer to end of year then more likely to sell what extra remains */
-						if(supply < (1.0 - spareend) * (SELLERownQuota + SELLERleaseQuota)){
+						spareend = bm->prop_spareend + (((1.0 / bm->prop_spareend) - 1.0) * bm->prop_spareend - 1.0) * (bm->MofY / 12.0);
+						if(supply < spareend * (SELLERownQuota + SELLERleaseQuota)){
+							/* Want to hold on to their last little bit of quota.
+							Can't just use spare2sell as need to recalculate it after trading has reset quota holdings.
+							*/
 							supply = 0;
+						}
+
+						if(do_debug){
+							fprintf(llogfp,"Time: %e, itc: %d, %s, supply %e, MofY: %d (sellernf: %s, sellerns: %d, SELLERexpectedCatch: %e, SELLERcumCatch: %e, SELLERownQuota: %e, SELLERleaseQuota: %e, prop_tlease: %e, prop_olease: %e)\n",
+								bm->dayt, itc, FunctGroupArray[sp].groupCode, supply, bm->MofY, FisheryArray[sellernf].fisheryCode, sellerns, SELLERexpectedCatch, SELLERcumCatch, SELLERownQuota, SELLERleaseQuota, prop_tlease, prop_olease);
 						}
 
 						if(supply < bm->recon_buffer){
@@ -1186,17 +1231,15 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 							continue;
 						}
 
-						if(do_debug){
-							fprintf(llogfp,"Time: %e, itc: %d, %s, supply %e, MofY: %d (sellernf: %s, sellerns: %d, SELLERexpectedCatch: %e, SELLERcumCatch: %e, SELLERownQuota: %e, SELLERleaseQuota: %e)\n",
-								bm->dayt, itc, FunctGroupArray[sp].groupCode, supply, bm->MofY, FisheryArray[sellernf].fisheryCode, sellerns, SELLERexpectedCatch, SELLERcumCatch, SELLERownQuota, SELLERleaseQuota);
-						}
-
 						/* Do the trading - if anything available */
 						max_month_effort = 30.0 * bm->SUBFLEET_ECONprms[buyernf][buyerns][nboat_id];
 						remain_demand = 0;
 						remain_supply = 0;
-						if(supply && demand)
+						if(supply && demand){
+							//fprintf(llogfp,"Time: %e %s-%d trading %s with %s-%d (demand: %e, supply: %e\n",
+							//	bm->dayt, FisheryArray[sellernf].fisheryCode, sellerns, FunctGroupArray[sp].groupCode, FisheryArray[buyernf].fisheryCode, buyerns, demand, supply);
 							trade(bm, sp, bm->MofY, buyernf, buyerns, sellernf, sellerns, demand, supply, bm->MofY, bm->MofY, max_month_effort, &remain_demand, &remain_supply, llogfp);
+						}
 
 						if(do_debug){
 							fprintf(llogfp,"Time: %e, itc: %d, %s, demand %e, supply: %e, remain_demand: %e, remain_supply: %e, MofY: %d (buyernf: %d, buyerns: %d, sellernf: %d, sellerns: %d, max_month_effort: %e)\n",
@@ -1204,13 +1247,11 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 						}
 
 						/* Check for remaining supply and demand */
-						if(bm->FISHERYtarget[buyernf][sp]){
-							if(remain_demand > max_demand[sp])
-								max_demand[sp] = remain_demand;
+						if(remain_demand > max_demand[sp])
+							max_demand[sp] = remain_demand;
 
-							if(bm->QuotaAlloc[sellernf][sellerns][sp][spare2sell_id] > 0)
-								any2spare[sp] += remain_supply;
-						}
+						if(bm->QuotaAlloc[sellernf][sellerns][sp][spare2sell_id] > 0)
+							any2spare[sp] += remain_supply;
 
 						if(do_debug){
 							fprintf(llogfp,"Time: %e, itc: %d, %s, maxdemand %e, anyspare: %e, spare2sell: %e (remain_demand: %e, remain_supply: %e)\n",
@@ -1261,27 +1302,38 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
-
 /**
  *
  *	\brief Routine to trade quota
  *
  */
 void trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sellernf, int sellerns,
-		   FPTYPE demand, FPTYPE supply, int buyermonth, int sellermonth, FPTYPE max_month_effort,
-		   FPTYPE *rdemand, FPTYPE *rsupply, FILE *llogfp)
+		   double demand, double supply, int buyermonth, int sellermonth, double max_month_effort,
+		   double *rdemand, double *rsupply, FILE *llogfp)
 {
-	FPTYPE scheduledEffort = 0, expectCPUE_b = 0, expectCPUE_s = 0, prop_olease = 0, prop_tlease = 0,
+	double scheduledEffort = 0, expectCPUE_b = 0, expectCPUE_s = 0, prop_olease = 0, prop_tlease = 0,
 		ownQuota = 0, final_VNR = 0, final_VNRA = 0, p_buy = 0, p_perm = 0, rndnum = 0, old_perm = 0, new_perm = 0,
 		old_temp = 0, new_temp = 0, remain_demand = 0, remain_supply = 0, seller_scheduledEffort = 0,
-		orig_supply = 0, orig_demand = 0;
-	FPTYPE keep_trading = 1000000000.0;		// IN HERE AS CLUDGE UNTIL SORT OUT QUOTA PRICES BETTER OTHERWISE ALL JUST SELL QUOTA
-	int nosupply = 0, do_debug = 0;
+		orig_supply = 0, orig_demand = 0, amt_supplied = 0, demand_used = 0, supply_used = 0,
+		tot_2_lease = 0;
+	double ROUNDGUARD_TRADE = 0.0000001;
+	double keep_trading = 1000000000.0;		// IN HERE AS CLUDGE UNTIL SORT OUT QUOTA PRICES BETTER OTHERWISE ALL JUST SELL QUOTA
+	double NRA_thresh = -100.0;
+	int nosupply = 0;
+	int nodemand = 0;
+	int do_debug = 0;
 
 	if((bm->debug == debug_quota) && ((bm->which_fleet == buyernf) || (bm->which_fleet == sellernf) || (bm->which_fleet == No_such_fishery_id))){
 		do_debug = 1;
 	} else
 		do_debug = 0;
+
+	/* No need to trade */
+	if((demand == 0) || (supply == 0)){
+		fprintf(llogfp, "Time: %e %s-%d trading %s with %s-%d - how get zero demand or supply? (demand: %e, supply: %e)\n",
+			bm->dayt, FisheryArray[sellernf].fisheryCode, sellerns, FunctGroupArray[sp].groupCode, FisheryArray[buyernf].fisheryCode, buyerns, demand, supply);
+		return;
+	}
 
 	scheduledEffort = bm->EffortSchedule[buyernf][buyerns][buyermonth][expect_id];
 	seller_scheduledEffort = bm->EffortSchedule[sellernf][sellerns][sellermonth][expect_id];
@@ -1304,77 +1356,176 @@ void trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sel
 	   temporary lease. Also adjust sellers information accordingly.
 	*/
 	final_VNRA = net_return[buyernf][buyerns][fut_id] - (bm->buy_coefft * bm->QuotaAlloc[buyernf][buyerns][sp][quotaprice_id] * demand + keep_trading);
+	if(final_VNRA < NRA_thresh)
+		final_VNRA = NRA_thresh;
 	p_buy = 1.0 / (1.0 + exp(-final_VNRA));
 	final_VNR = net_return[buyernf][buyerns][fut_id] - (bm->perm_coefft * bm->QuotaAlloc[buyernf][buyerns][sp][quotaprice_id] * demand + keep_trading);
+	if(final_VNR < NRA_thresh)
+		final_VNR = NRA_thresh;
 	p_perm = 1.0 / (1.0 + exp(-final_VNR));
 
 	rndnum = drandom(0.0, 1.0);
 
 	if(do_debug){
-		fprintf(llogfp,"Time: %e %s-%d-%d selling %s to %s-%d-%d  (p: %e, p_buy: %e, p_perm: %e final_VNRA: %e expA: %e final_VNR: %e exp: %e, net_return: %e buy_coefft: %e quotaprice: %e perm_coefft: %e, demand: %e)\n",
-				bm->dayt, FisheryArray[sellernf].fisheryCode, sellerns, sellermonth, FunctGroupArray[sp].groupCode, FisheryArray[buyernf].fisheryCode, buyerns, buyermonth, rndnum, p_buy, p_perm, final_VNRA, (FPTYPE)exp(-final_VNRA), final_VNR, (FPTYPE)exp(-final_VNR), net_return[buyernf][buyerns][fut_id], bm->buy_coefft, bm->QuotaAlloc[buyernf][buyerns][sp][quotaprice_id], bm->perm_coefft, demand);
+		fprintf(llogfp,"Time: %e %s-%d-%d trading %s to %s-%d-%d  (p: %e, p_buy: %e, p_perm: %e final_VNRA: %e expA: %e final_VNR: %e exp: %e, net_return: %e buy_coefft: %e quotaprice: %e perm_coefft: %e, demand: %e)\n",
+			bm->dayt, FisheryArray[sellernf].fisheryCode, sellerns, sellermonth, FunctGroupArray[sp].groupCode, FisheryArray[buyernf].fisheryCode, buyerns, buyermonth, rndnum, p_buy, p_perm, final_VNRA, exp(-final_VNRA), final_VNR, exp(-final_VNR), net_return[buyernf][buyerns][fut_id], bm->buy_coefft, bm->QuotaAlloc[buyernf][buyerns][sp][quotaprice_id], bm->perm_coefft, demand);
+		fprintf(llogfp,"Time: %e %s-%d-%d trading %s to %s-%d-%d  (Original supply: %e, original demand: %e)\n",
+			bm->dayt, FisheryArray[sellernf].fisheryCode, sellerns, sellermonth, FunctGroupArray[sp].groupCode, FisheryArray[buyernf].fisheryCode, buyerns, buyermonth, orig_supply, orig_demand);
+		fprintf(llogfp,"Original supply: %e, original demand: %e\n", orig_supply, orig_demand);
 	}
 
 	if(demand > supply){
-
-        if((scheduledEffort + supply / (expectCPUE_b + small_num)) > max_month_effort){  // CHECK THAT THIS IS WHAT RICH MEANT
-			supply = (max_month_effort - scheduledEffort) * expectCPUE_b;
-			nosupply = 1;
-		}
+		/* Don't worry about rescaling based on expected effort in this case as it will be demand driven */
 
 		/* Update holdings */
 		if(rndnum < p_buy){
 			/* Bought quota */
+			if(supply > bm->QuotaAlloc[sellernf][sellerns][sp][owned_id])
+				supply = bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
+
 			bm->QuotaAlloc[buyernf][buyerns][sp][owned_id] += supply;
 			bm->QuotaAlloc[sellernf][sellerns][sp][owned_id] -= supply;
+			supply_used = supply;
+
+			bm->QuotaTrade[sellernf][buyernf][sp][amttrade_id] += supply;
+			bm->QuotaTrade[sellernf][buyernf][sp][numtrade_id] += 1.0;
+
+			/*
+			if(sp == FDB_id)
+				fprintf(llogfp,"Time: %e, %s-%d sold %e %s to %s-%d (seller owned: %e vs buyer owned: %e)\n",
+					bm->dayt, FisheryArray[sellernf].fisheryCode, sellerns, supply, FunctGroupArray[sp].groupCode, FisheryArray[buyernf].fisheryCode, buyerns, bm->QuotaAlloc[sellernf][sellerns][sp][owned_id], bm->QuotaAlloc[buyernf][buyerns][sp][owned_id]);
+			*/
+
 		} else if (rndnum < p_perm){
+			/* Check to see how much can be leased out */
+			prop_olease = bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id];
+			prop_tlease = bm->QuotaAlloc[sellernf][sellerns][sp][templease_id];
+			tot_2_lease = bm->QuotaAlloc[sellernf][sellerns][sp][permilease_id] * bm->QuotaAlloc[sellernf][sellerns][sp][leased_id] + (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
+			if(tot_2_lease < 0)
+				tot_2_lease = 0;
+
+			if(supply > tot_2_lease)
+				supply = tot_2_lease;
+
 			/* Adding permanent lease to buyers holdings */
 			old_perm = bm->QuotaAlloc[buyernf][buyerns][sp][permilease_id] * bm->QuotaAlloc[buyernf][buyerns][sp][leased_id];
 			new_perm = (old_perm + supply) / (bm->QuotaAlloc[buyernf][buyerns][sp][leased_id] + supply);
 			bm->QuotaAlloc[buyernf][buyerns][sp][permilease_id] = new_perm;
 			bm->QuotaAlloc[buyernf][buyerns][sp][leased_id] += supply;
+			supply_used = supply;
+
+			bm->QuotaTrade[sellernf][buyernf][sp][amttrade_id] += supply;
+			bm->QuotaTrade[sellernf][buyernf][sp][numtrade_id] += 1.0;
 
 			/* Noting changes in sellers holdings */
-			old_perm = bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id] * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
-			if(supply > ((1.0 - old_perm) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id])){
-				/* Exhaust owned and dip in to temporary leases */
-				bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id] = 1.0;
-				bm->QuotaAlloc[sellernf][sellerns][sp][leased_id] -= supply - (1.0 - old_perm) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
+			old_perm = prop_olease * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
+			if(supply > ((1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id])){
+				/** Exhaust owned and dip in to leases too **/
+
+				/* Update owned proportions */
+				amt_supplied = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
+				new_perm = (amt_supplied + old_perm) / (bm->QuotaAlloc[sellernf][sellerns][sp][owned_id] + small_num);
+				bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id] = new_perm;
+
+				/* Dip into own leased in quota */
+				supply -= amt_supplied;
+				bm->QuotaAlloc[sellernf][sellerns][sp][leased_id] -= supply;
 			} else {
-				/* All covered by owned quota */
+				/** All covered by owned quota - so update permanently leased out quota **/
 				new_perm = (supply + old_perm) / (bm->QuotaAlloc[sellernf][sellerns][sp][owned_id] + small_num);
 				bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id] = new_perm;
 			}
-		} else {
-			/* Temporary leases only - exhaust own leases before touch owned quota */
-			bm->QuotaAlloc[buyernf][buyerns][sp][leased_id] += supply;
 
+			/*
+			if(sp == FDB_id)
+				fprintf(llogfp,"Time: %e, %s-%d pleased %e (%e) %s to %s-%d (seller owned: %e, pleased: %e, leased: %e vs buyer owned: %e, pleased: %e, leased: %e)\n",
+					bm->dayt, FisheryArray[sellernf].fisheryCode, sellerns, supply_used, supply, FunctGroupArray[sp].groupCode, FisheryArray[buyernf].fisheryCode, buyerns, bm->QuotaAlloc[sellernf][sellerns][sp][owned_id], bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id], bm->QuotaAlloc[sellernf][sellerns][sp][leased_id], bm->QuotaAlloc[buyernf][buyerns][sp][owned_id], bm->QuotaAlloc[buyernf][buyerns][sp][permilease_id], bm->QuotaAlloc[buyernf][buyerns][sp][leased_id]);
+			*/
+
+		} else {
+			/* Check to see how much can be leased out */
+			prop_olease = bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id];
+			prop_tlease = bm->QuotaAlloc[sellernf][sellerns][sp][templease_id];
+			tot_2_lease = bm->QuotaAlloc[sellernf][sellerns][sp][leased_id] + (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
+			if(tot_2_lease < 0)
+				tot_2_lease = 0;
+
+			/*
+			if(sp == FDB_id)
+				fprintf(llogfp,"Time: %e, %s leased: %e, prop_olease: %e, prop_tlease: %e, owned: %e, owned_contrib: %e, tot_2_lease: %e (supply: %e)\n",
+					bm->dayt, FunctGroupArray[sp].groupCode, bm->QuotaAlloc[sellernf][sellerns][sp][leased_id], prop_olease, prop_tlease, bm->QuotaAlloc[sellernf][sellerns][sp][owned_id], (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id], tot_2_lease, supply);
+			*/
+
+			if(supply > tot_2_lease)
+				supply = tot_2_lease;
+
+			/* Update buyer's holdings */
+			bm->QuotaAlloc[buyernf][buyerns][sp][leased_id] += supply;
+			supply_used = supply;
+
+			bm->QuotaTrade[sellernf][buyernf][sp][amttrade_id] += supply;
+			bm->QuotaTrade[sellernf][buyernf][sp][numtrade_id] += 1.0;
+
+			/*
+			if(sp == FDB_id)
+				fprintf(llogfp, "Time: %e, %s supply_used: %e added to %s-%d tleased: %e (amttrade: %e, numtrade: %e)\n",
+					bm->dayt, FunctGroupArray[sp].groupCode, supply_used, FisheryArray[buyernf].fisheryCode, buyerns, bm->QuotaAlloc[buyernf][buyerns][sp][leased_id], bm->QuotaTrade[sellernf][buyernf][sp][amttrade_id], bm->QuotaTrade[sellernf][buyernf][sp][numtrade_id]);
+			*/
+
+			/* Temporary leases only - exhaust own leases before touch owned quota */
 			if(supply < bm->QuotaAlloc[sellernf][sellerns][sp][leased_id]){
 				bm->QuotaAlloc[sellernf][sellerns][sp][leased_id] -= supply;
 			} else {
+				/* Hand over all leased quota first */
 				supply -= bm->QuotaAlloc[sellernf][sellerns][sp][leased_id];
 				bm->QuotaAlloc[sellernf][sellerns][sp][leased_id] = 0;
 
-				old_temp = bm->QuotaAlloc[buyernf][buyerns][sp][templease_id] * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
-				new_temp = (old_temp + supply) / bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
+				/* Now go into owned quota */
+				amt_supplied = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
+
+				if( amt_supplied < supply)
+					supply = amt_supplied;
+
+				old_temp = bm->QuotaAlloc[sellernf][sellerns][sp][templease_id] * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
+				new_temp = (old_temp + supply) / (bm->QuotaAlloc[sellernf][sellerns][sp][owned_id] + small_num);
+
 				bm->QuotaAlloc[sellernf][sellerns][sp][templease_id] = new_temp;
 			}
+
+			/*
+			if(sp == FDB_id)
+				fprintf(llogfp,"Time: %e, %s-%d tleased %e (%e) %s to %s-%d (seller owned: %e, tleased: %e, leased: %e vs buyer owned: %e, pleased: %e, leased: %e)\n",
+					bm->dayt, FisheryArray[sellernf].fisheryCode, sellerns, supply_used, supply, FunctGroupArray[sp].groupCode, FisheryArray[buyernf].fisheryCode, buyerns, bm->QuotaAlloc[sellernf][sellerns][sp][owned_id], bm->QuotaAlloc[sellernf][sellerns][sp][templease_id], bm->QuotaAlloc[sellernf][sellerns][sp][leased_id], bm->QuotaAlloc[buyernf][buyerns][sp][owned_id], bm->QuotaAlloc[buyernf][buyerns][sp][permilease_id], bm->QuotaAlloc[buyernf][buyerns][sp][leased_id]);
+			*/
+
 		}
 
 		bm->Trades[month][sp] += 1;
-		remain_demand = demand - supply;
+		remain_demand = demand - supply_used;
 		remain_supply = 0;
 
 		if(do_debug){
-			fprintf(llogfp,"Time: %e %s-%d-%d selling %e %s to %s-%d-%d  (%e demand remaining)\n",
+			fprintf(llogfp,"Time: %e %s-%d-%d trading %e %s to %s-%d-%d  (%e demand remaining)\n",
 				bm->dayt, FisheryArray[sellernf].fisheryCode, sellerns, sellermonth, orig_supply, FunctGroupArray[sp].groupCode, FisheryArray[buyernf].fisheryCode, buyerns, buyermonth, remain_demand);
 		}
 
     } else {
 		/* supply > demand */
 
-        if((scheduledEffort + demand / (expectCPUE_b + small_num)) > max_month_effort){
+		/* Check if demand needs to be rescaled based on realistic effort levels */
+        if(bm->EconLimDemand && ((scheduledEffort + demand / (expectCPUE_b + small_num)) > max_month_effort)){
             demand = (max_month_effort - scheduledEffort) * expectCPUE_b;
+			if(demand < 0)
+				demand = 0;
+			if(!demand)
+				nodemand = 1;
+
+			if(nodemand){
+				/*No trade necessary as would require unrealistic levels of effort to use */
+				fprintf(llogfp,"TIme: %e, Rescaling %s demand to %e based on realistic effort (max: %e, schedule: %e, expect: %e) - now no demand so don't trade\n",
+					bm->dayt, FunctGroupArray[sp].groupCode, demand, max_month_effort, scheduledEffort, expectCPUE_b);
+				return;
+			}
 		}
 
 		/* Update holdings */
@@ -1382,46 +1533,141 @@ void trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sel
 			/* Bought quota */
 			bm->QuotaAlloc[buyernf][buyerns][sp][owned_id] += demand;
 			bm->QuotaAlloc[sellernf][sellerns][sp][owned_id] -= demand;
+			demand_used = demand;
+
+			bm->QuotaTrade[sellernf][buyernf][sp][amttrade_id] += demand;
+			bm->QuotaTrade[sellernf][buyernf][sp][numtrade_id] += 1.0;
+
+			/*
+			if(sp == FDB_id)
+				fprintf(llogfp,"Time: %e, %s-%d sold %e %s to %s-%d (seller owned: %e vs buyer owned: %e)\n",
+					bm->dayt, FisheryArray[sellernf].fisheryCode, sellerns, demand, FunctGroupArray[sp].groupCode, FisheryArray[buyernf].fisheryCode, buyerns, bm->QuotaAlloc[sellernf][sellerns][sp][owned_id], bm->QuotaAlloc[buyernf][buyerns][sp][owned_id]);
+			*/
+
 		} else if (rndnum < p_perm){
+			/* Check to see how much can be leased out */
+			prop_olease = bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id];
+			prop_tlease = bm->QuotaAlloc[sellernf][sellerns][sp][templease_id];
+			tot_2_lease = bm->QuotaAlloc[sellernf][sellerns][sp][permilease_id] * bm->QuotaAlloc[sellernf][sellerns][sp][leased_id] + (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
+			if(tot_2_lease < 0)
+				tot_2_lease = 0;
+
+			if(demand > tot_2_lease)
+				demand = tot_2_lease;
+
 			/* Adding permanent lease to buyers holdings */
 			old_perm = bm->QuotaAlloc[buyernf][buyerns][sp][permilease_id] * bm->QuotaAlloc[buyernf][buyerns][sp][leased_id];
 			new_perm = (old_perm + demand) / (bm->QuotaAlloc[buyernf][buyerns][sp][leased_id] + demand);
 			bm->QuotaAlloc[buyernf][buyerns][sp][permilease_id] = new_perm;
 			bm->QuotaAlloc[buyernf][buyerns][sp][leased_id] += demand;
+			demand_used = demand;
+
+			bm->QuotaTrade[sellernf][buyernf][sp][amttrade_id] += demand;
+			bm->QuotaTrade[sellernf][buyernf][sp][numtrade_id] += 1.0;
+
+			/*
+			if(sp == FDB_id)
+				fprintf(llogfp, "Time: %e, %s demand_used: %e added to %s-%d pleased: %e (old_perm: %e, new_perm: %e)\n",
+					bm->dayt, FunctGroupArray[sp].groupCode, demand_used, FisheryArray[buyernf].fisheryCode, buyerns, bm->QuotaAlloc[buyernf][buyerns][sp][leased_id], old_perm, new_perm);
+			*/
 
 			/* Noting changes in sellers holdings */
-			old_perm = bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id] * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
-			if(demand > ((1.0 - old_perm) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id])){
-				/* Exhaust owned and dip in to own temporary leases */
-				bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id] = 1.0;
-				bm->QuotaAlloc[sellernf][sellerns][sp][leased_id] -= demand - (1.0 - old_perm) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
+			old_perm = prop_olease * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
+			if(demand > ((1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id])){
+				/** Exhaust owned and dip in to leases too **/
+
+				/* Update owned proportions */
+				amt_supplied = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
+				new_perm = (amt_supplied + old_perm) / (bm->QuotaAlloc[sellernf][sellerns][sp][owned_id] + small_num);
+				bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id] = new_perm;
+
+				/* Dip into own leased in quota */
+				demand -= amt_supplied;
+				bm->QuotaAlloc[sellernf][sellerns][sp][leased_id] -= demand;
+
 			} else {
 				/* All covered by owned quota */
 				new_perm = (demand + old_perm) / (bm->QuotaAlloc[sellernf][sellerns][sp][owned_id] + small_num);
 				bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id] = new_perm;
 			}
+
+			/*
+			if(sp == FDB_id)
+				fprintf(llogfp,"Time: %e, %s-%d pleased %e (%e) %s to %s-%d (seller owned: %e, pleased: %e, leased: %e vs buyer owned: %e, pleased: %e, leased: %e)\n",
+					bm->dayt, FisheryArray[sellernf].fisheryCode, sellerns, demand_used, demand, FunctGroupArray[sp].groupCode, FisheryArray[buyernf].fisheryCode, buyerns, bm->QuotaAlloc[sellernf][sellerns][sp][owned_id], bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id], bm->QuotaAlloc[sellernf][sellerns][sp][leased_id], bm->QuotaAlloc[buyernf][buyerns][sp][owned_id], bm->QuotaAlloc[buyernf][buyerns][sp][permilease_id], bm->QuotaAlloc[buyernf][buyerns][sp][leased_id]);
+			*/
+
 		} else {
-			/* Temporary leases only - exhaust own leases before touch owned quota */
+			/** Temporary leases only - exhaust own leases before touch owned quota **/
+			/* Check to see how much can be leased out */
+			prop_olease = bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id];
+			prop_tlease = bm->QuotaAlloc[sellernf][sellerns][sp][templease_id];
+			tot_2_lease = bm->QuotaAlloc[sellernf][sellerns][sp][leased_id] + (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
+			if(tot_2_lease < 0)
+				tot_2_lease = 0;
+
+			if(demand > tot_2_lease){
+				demand = tot_2_lease;
+
+				/*
+				if(sp == FDB_id)
+					fprintf(llogfp,"Time: %e %s now with demand = %e as tot_2_lease = %e\n",
+					bm->dayt, FunctGroupArray[sp].groupCode, demand, tot_2_lease);
+				*/
+			}
+
+			/* Update buyer's holdings */
 			bm->QuotaAlloc[buyernf][buyerns][sp][leased_id] += demand;
+			demand_used = demand;
+
+			bm->QuotaTrade[sellernf][buyernf][sp][amttrade_id] += demand;
+			bm->QuotaTrade[sellernf][buyernf][sp][numtrade_id] += 1.0;
+
+			/*
+			if(sp == FDB_id)
+				fprintf(llogfp, "Time: %e, %s demand_used: %e (%e) added to %s-%d tleased: %e (sleased: %e, sowned: %e, po: %e, pt: %e, tot_2_lease: %e)\n",
+					bm->dayt, FunctGroupArray[sp].groupCode, demand_used, orig_demand, FisheryArray[buyernf].fisheryCode, buyerns, bm->QuotaAlloc[buyernf][buyerns][sp][leased_id], bm->QuotaAlloc[sellernf][sellerns][sp][leased_id], bm->QuotaAlloc[sellernf][sellerns][sp][owned_id], prop_olease, prop_tlease, tot_2_lease);
+			*/
 
 			if(demand < bm->QuotaAlloc[sellernf][sellerns][sp][leased_id]){
 				bm->QuotaAlloc[sellernf][sellerns][sp][leased_id] -= demand;
 			} else {
+				/* Hand over all leased quota first */
 				demand -= bm->QuotaAlloc[sellernf][sellerns][sp][leased_id];
 				bm->QuotaAlloc[sellernf][sellerns][sp][leased_id] = 0;
 
+				/* Now go into owned quota */
+				amt_supplied = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
+				if( amt_supplied < demand)
+					demand = amt_supplied;
+
 				old_temp = bm->QuotaAlloc[sellernf][sellerns][sp][templease_id] * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
-				new_temp = (old_temp + demand) / bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
+				new_temp = (old_temp + demand) / (bm->QuotaAlloc[sellernf][sellerns][sp][owned_id] + small_num);
 				bm->QuotaAlloc[sellernf][sellerns][sp][templease_id] = new_temp;
+
+				// Do a rounding error check
+				if((new_temp > 1.0) && (new_temp < (1.0 + small_num)))
+					new_temp = 1.0;
+
+				if(new_temp > 1.0)
+					fprintf(llogfp,"Time: %e, %s from %s-%d to %s-%d new_temp: %e, old_temp: %e, owned: %e, tlease: %e, demand: %e\n",
+						bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[sellernf].fisheryCode, sellerns, FisheryArray[buyernf].fisheryCode, buyerns, new_temp, old_temp, bm->QuotaAlloc[sellernf][sellerns][sp][owned_id], bm->QuotaAlloc[sellernf][sellerns][sp][templease_id], demand);
+
 			}
+
+			/*
+			if(sp == FDB_id)
+				fprintf(llogfp,"Time: %e, %s-%d tleased %e (%e) %s to %s-%d (seller owned: %e, tleased: %e, leased: %e vs buyer owned: %e, pleased: %e, leased: %e)\n",
+					bm->dayt, FisheryArray[sellernf].fisheryCode, sellerns, demand_used, demand, FunctGroupArray[sp].groupCode, FisheryArray[buyernf].fisheryCode, buyerns, bm->QuotaAlloc[sellernf][sellerns][sp][owned_id], bm->QuotaAlloc[sellernf][sellerns][sp][templease_id], bm->QuotaAlloc[sellernf][sellerns][sp][leased_id], bm->QuotaAlloc[buyernf][buyerns][sp][owned_id], bm->QuotaAlloc[buyernf][buyerns][sp][permilease_id], bm->QuotaAlloc[buyernf][buyerns][sp][leased_id]);
+			*/
 		}
 
 		bm->Trades[month][sp] += 1;
 		remain_demand = 0;
-		remain_supply = supply - demand;
+		remain_supply = supply - demand_used;
 
 		if(do_debug){
-			fprintf(llogfp,"Time: %e %s-%d-%d selling %e %s to %s-%d-%d  (%e demand remaining)\n",
+			fprintf(llogfp,"Time: %e %s-%d-%d trading %e %s to %s-%d-%d  (%e demand remaining)\n",
 				bm->dayt, FisheryArray[sellernf].fisheryCode, sellerns, sellermonth, orig_demand, FunctGroupArray[sp].groupCode, FisheryArray[buyernf].fisheryCode, buyerns, buyermonth, remain_demand);
 		}
     }
@@ -1447,6 +1693,43 @@ void trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sel
 
 	*rsupply = remain_supply;
 	*rdemand = remain_demand;
+
+	/* Do a rounding error check */
+	prop_olease = bm->QuotaAlloc[buyernf][buyerns][sp][permolease_id];
+	if((prop_olease > 1.0) && (prop_olease < (1.0 + ROUNDGUARD_TRADE)))
+		bm->QuotaAlloc[buyernf][buyerns][sp][permolease_id] = 1.0;
+	prop_tlease = bm->QuotaAlloc[buyernf][buyerns][sp][templease_id];
+	if((prop_tlease > 1.0) && (prop_tlease < (1.0 + ROUNDGUARD_TRADE)))
+		bm->QuotaAlloc[buyernf][buyerns][sp][templease_id] = 1.0;
+	prop_olease = bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id];
+	if((prop_olease > 1.0) && (prop_olease < (1.0 + ROUNDGUARD_TRADE)))
+		bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id] = 1.0;
+	prop_tlease = bm->QuotaAlloc[sellernf][sellerns][sp][templease_id];
+	if((prop_tlease > 1.0) && (prop_tlease < (1.0 + ROUNDGUARD_TRADE)))
+		bm->QuotaAlloc[sellernf][sellerns][sp][templease_id] = 1.0;
+
+	/* Sanity check on quota holdings */
+	prop_olease = bm->QuotaAlloc[buyernf][buyerns][sp][permolease_id];
+	prop_tlease = bm->QuotaAlloc[buyernf][buyerns][sp][templease_id];
+	ownQuota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[buyernf][buyerns][sp][owned_id];
+	if((ownQuota < 0.0) || (bm->QuotaAlloc[buyernf][buyerns][sp][leased_id] < 0.0)){
+		fprintf(llogfp,"Time: %e %s-%d has negative quota holdings - ownQuota: %e (p_olease: %e, p_tlease: %e, owned: %e), leased: %e\n",
+			bm->dayt, FisheryArray[buyernf].fisheryCode, buyerns, ownQuota, prop_olease, prop_tlease, bm->QuotaAlloc[buyernf][buyerns][sp][owned_id], bm->QuotaAlloc[buyernf][buyerns][sp][leased_id]);
+		quit("Negative quota");
+	}
+	prop_olease = bm->QuotaAlloc[sellernf][sellerns][sp][permolease_id];
+	prop_tlease = bm->QuotaAlloc[sellernf][sellerns][sp][templease_id];
+	ownQuota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[sellernf][sellerns][sp][owned_id];
+	if((ownQuota < 0.0) || (bm->QuotaAlloc[sellernf][sellerns][sp][leased_id] < 0.0)){
+		fprintf(llogfp,"Time: %e %s-%d has negative quota holdings - ownQuota: %e (p_olease: %e, p_tlease: %e, owned: %e), leased: %e\n",
+			bm->dayt, FisheryArray[sellernf].fisheryCode, sellerns, ownQuota, prop_olease, prop_tlease, bm->QuotaAlloc[sellernf][sellerns][sp][owned_id], bm->QuotaAlloc[sellernf][sellerns][sp][leased_id]);
+		quit("Negative quota");
+	}
+
+	if(do_debug){
+		fprintf(llogfp,"Time: %e, %s-%d now has amttrade: %e (numtrade: %e) for %s\n",
+			bm->dayt, FisheryArray[buyernf].fisheryCode, buyerns, bm->QuotaTrade[sellernf][buyernf][sp][amttrade_id], bm->QuotaTrade[sellernf][buyernf][sp][numtrade_id], FunctGroupArray[sp].groupCode);
+	}
 
 	return;
 }

@@ -102,7 +102,7 @@ void InitAttribArray(MSEBoxModel *bm, FILE *ofp) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isVertebrate == TRUE) {
 				for (k = 0; k < bm->K_num_size; k++) {
-					for (j = 0; j < 7; j++) {
+					for (j = 0; j < K_num_individ_char; j++) {
 						individVERTinfo[j][k][sp][b][attrib_id] = 0.0;
 					}
 				}
@@ -295,8 +295,9 @@ void InvertebrateAttributes(MSEBoxModel *bm)
 void CharismaticAttributes(MSEBoxModel *bm, FILE *ofp) {
 
 	int chrt = 0, b = 0, z = 0, i = 0, j = 0, k = 0, indx = 0, bb = 0, nraw = 0, sp = 0, naa = 0, nsubages = 0, ninsubage = 0, ltc = 0, cage = 0, fishery_id =
-			0;
-	FPTYPE wgt = 0, lngth = 0, raw = 0, rawN = 0, rawW = 0, sum = 0, vol = 0;
+			0, lbin = 0;
+	FPTYPE wgt = 0, lngth = 0, raw = 0, sum = 0, vol = 0;
+	FPTYPE sample, sampleN, sampleW;
 
 	int cmaxage = bm->maxage - 1;
 	int cmaxsize = bm->K_num_size - 1;
@@ -341,9 +342,9 @@ void CharismaticAttributes(MSEBoxModel *bm, FILE *ofp) {
 		}
 	}
 
-	for (b = 0; b < bm->nfzones; b++)
-		for (j = 0; j < bm->K_num_charis; j++)
-			oldbaby[j][b][attrib_id] = 0;
+	/* Bird information */
+	if( verbose )
+		fprintf(stderr,"Sampling birds\n");
 
 	for (b = 0; b < bm->nbox; b++) {
 		if (bm->boxes[b].type != BOUNDARY) {
@@ -352,54 +353,46 @@ void CharismaticAttributes(MSEBoxModel *bm, FILE *ofp) {
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isVertebrate == TRUE && FunctGroupArray[sp].speciesParams[isbird_id] > 0) {
 					for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts; chrt++) {
-						if (chrt < 2) {
-							/* Get juvenile and newly fledged bird information */
-							/* Weights */
-							raw = biolVERTinfo[bstruct_id][SP_id][chrt][b] + biolVERTinfo[bres_id][SP_id][chrt][b];
-							rawW = raw;
-							individVERTinfo[iweight_id][chrt][SP_id][z][attrib_id] += raw;
-
-							/* Numbers in stock */
-							raw = biolVERTinfo[bstocknums_id][SP_id][chrt][b];
-							rawN = raw;
-							individVERTinfo[istocknums_id][chrt][SP_id][z][attrib_id] += raw;
-							if (chrt)
-								oldbaby[SPchar_id][z][attrib_id] += raw;
-
-							/* Numbers in catch*/
-							raw = biolVERTinfo[bcatchnums_id][SP_id][chrt][b];
-							individVERTinfo[icatchnums_id][0][SP_id][z][attrib_id] += raw;
-
-							/* Biomass */
-							individVERTinfo[ibiomass_id][chrt][SP_id][z][attrib_id] += rawW * rawN / (bm->boxes[b].area + TINY);
-
-							/* Discards */
-							raw = biolVERTinfo[bdiscards_id][SP_id][chrt][b];
-							individVERTinfo[idiscards_id][chrt][SP_id][z][attrib_id] += raw;
-
-						} else {
-							/* Get Adult bird information */
-							/* Weights */
-							raw = biolVERTinfo[bstruct_id][SP_id][chrt][b] + biolVERTinfo[bres_id][SP_id][chrt][b];
-							rawW = raw;
-							individVERTinfo[iweight_id][2][SP_id][z][attrib_id] += raw;
-
-							/* Numbers in stock */
-							raw = biolVERTinfo[bstocknums_id][SP_id][chrt][b];
-							rawN = raw;
-							individVERTinfo[istocknums_id][2][SP_id][z][attrib_id] += raw;
-
-							/* Numbers in catch*/
-							raw = biolVERTinfo[bcatchnums_id][SP_id][chrt][b];
-							individVERTinfo[idiscards_id][2][SP_id][z][attrib_id] += raw;
-
-							/* Biomass */
-							individVERTinfo[ibiomass_id][2][SP_id][z][attrib_id] += rawW * rawN / (bm->boxes[b].area + TINY);
-
-							/* Discards */
-							raw = biolVERTinfo[bdiscards_id][SP_id][chrt][b];
-							individVERTinfo[idiscards_id][2][SP_id][z][attrib_id] += raw;
+						/* Get information for nestlings, newly fledged and adult seabirds */
+						switch(chrt){
+							case 0: /* Nestlings */
+							case 1: /* Fledglings */
+								lbin = chrt;
+								break;
+							default: /* All adults together */
+								lbin = 2;
 						}
+
+						/* Weights */
+						raw = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
+						sample = Add_Error(flagverts, raw, k_avgweight, k_varweight);
+						sampleW = sample;
+						individVERTinfo[iweight_id][lbin][sp][z][sample_id] += sample;
+
+						/* Numbers in stock */
+						raw = biolVERTinfo[bstocknums_id][sp][chrt][b];
+						sample = Add_Error(flagcount, raw, k_avgcount, k_varcount);
+						sampleN = sample;
+						individVERTinfo[istocknums_id][lbin][sp][z][sample_id] += sample;
+
+						/* Numbers in catch*/
+						raw = biolVERTinfo[bcatchnums_id][sp][chrt][b];
+						sample = Add_Error(flagcount, raw, k_avgcobs, k_varcobs);
+						individVERTinfo[icatchnums_id][lbin][sp][z][sample_id] += sample;
+
+						/* Biomass */
+						individVERTinfo[ibiomass_id][lbin][sp][z][sample_id] += sampleW * sampleN / (bm->boxes[b].area + TINY);
+
+						/* Discards */
+						raw = biolVERTinfo[bdiscards_id][sp][chrt][b];
+						sample = Add_Error(flagcount, raw, k_avgcobs, k_varcobs);
+						individVERTinfo[idiscards_id][lbin][sp][z][sample_id] += sample;
+
+						/* Condition */
+						raw = biolVERTinfo[bres_id][chrt][b][sp];
+						sample = Add_Error(flagverts, raw, k_avgweight, k_varweight);
+						individVERTinfo[icondn_id][lbin][sp][z][sample_id] += (sample / (sampleW + TINY)) * (bm->boxes[b].area / (bm->totarea + TINY));
+
 					}
 				}
 			}
@@ -417,7 +410,7 @@ void CharismaticAttributes(MSEBoxModel *bm, FILE *ofp) {
 	for (z = 0; z < bm->nfzones; z++) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isVertebrate == TRUE && FunctGroupArray[sp].speciesParams[isbird_id] > 0) {
-				for (chrt = 0; chrt < 3; chrt++) {
+				for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts; chrt++) {
 					/* Bird stock biomasses */
 					stockinfo[sbiomass_id][sp][z][attrib_id] += individVERTinfo[ibiomass_id][chrt][sp][z][attrib_id];
 
@@ -427,7 +420,7 @@ void CharismaticAttributes(MSEBoxModel *bm, FILE *ofp) {
 					/* Bird catch numbers */
 					stockinfo[scatchnums_id][sp][z][attrib_id] += individVERTinfo[icatchnums_id][chrt][sp][z][attrib_id];
 				}
-				for (chrt = 0; chrt < 3; chrt++) {
+				for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts; chrt++) {
 					/* Normalise individual bird numbers */
 					individVERTinfo[istocknums_id][chrt][sp][z][attrib_id] /= (stockinfo[sstocknums_id][sp][z][attrib_id] + TINY);
 					individVERTinfo[icatchnums_id][chrt][sp][z][attrib_id] /= (stockinfo[scatchnums_id][sp][z][attrib_id] + TINY);

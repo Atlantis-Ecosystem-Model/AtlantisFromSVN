@@ -492,6 +492,7 @@ xmlNodePtr createHarvestParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 				case flagchangeseason_id:
 				case TACchange_id:
 				case maxFCdepth_id: //Depth restrictions
+				case minFCdepth_id:			//Depth restrictions
 				case landallTAC_sp_id:
 				case max_num_sp_id:
 				case FC_period_id:
@@ -1128,6 +1129,9 @@ void FisheryHabitat(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnod
 	//TODO possibly should be in management */
 	createHarvestParamXML(bm, fp, groupingNode, maxFCdepth_id, "MaxSeaFloorDepth", "_maxdepth$",
 			"Maximum seafloor depths fishery will act over (so if won't fish deeper than 1500m put 1500 here)", "m", FLOAT, "1 - 1805");
+
+	createHarvestParamXML(bm, fp, groupingNode, minFCdepth_id, "MinSeaFloorDepth", "_mindepth$",
+				"Min seafloor depths fishery will act over", "m", FLOAT, "1 - 1805");
 
 	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Habitat_Patchiness", "Habitat patchiness parameters for fishing",
 			"", "");

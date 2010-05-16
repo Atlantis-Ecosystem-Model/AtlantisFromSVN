@@ -77,6 +77,8 @@
  12-05-2010 Bec Gorton
  Resize the sampleprod array to from K_num_prop to K_num_tot_sp.
 
+ 14-05-2010 Bec Gorton
+ Trunk merge 1558.
  *************************************************************************/
 
 #include <stdarg.h>
@@ -267,7 +269,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	physprocess = (FPTYPE **) alloc2d(bm->nbox, 3);
 
 	/* Sampled data (mostly fisheries independent) */
-	individVERTinfo = (FPTYPE *****) d_alloc5d(2, bm->nfzones, bm->K_num_vert_sp, bm->K_num_size, bm->K_num_cohorts);
+	individVERTinfo = (FPTYPE *****) d_alloc5d(2, bm->nfzones, bm->K_num_vert_sp, bm->K_num_size, K_num_individ_char);
 	invstockinfo = (FPTYPE ****) alloc4d(2, bm->nfzones, bm->K_num_tot_sp, 3);
 	pop_fraction = (FPTYPE ***) alloc3d(bm->nfzones, bm->K_num_vert_sp, 2);
 	samplebiom = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_tot_sp);
@@ -391,6 +393,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	trophspect = (FPTYPE ***) alloc3d(bm->nfzones + 2, 2, bm->K_num_trophbin);
 
 	max_lngth = (FPTYPE **) alloc2d(3, bm->nfzones + 1);
+	bm->rep_box_of_zone = (int ***)i_alloc3d(2, bm->nfzones, bm->K_num_tot_sp);
 
 	/* Stock assessment arrays */
 	if (bm->tassessstart > bm->tstop) {

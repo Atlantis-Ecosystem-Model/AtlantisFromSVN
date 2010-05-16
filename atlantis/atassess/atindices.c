@@ -36,6 +36,9 @@
  but if x then first bin size <= length bin + x
 
  Also moved the max length information into the species params.
+
+ 14-05-2010 Bec Gorton
+ Merged in trunk changes 1558
  *********************************************************************/
 
 #include <stdio.h>
@@ -964,6 +967,7 @@ void CalcReprodSuccess(MSEBoxModel *bm, int z, int id, FILE *ofp)
 	charindx = 0;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if ((FunctGroupArray[sp].speciesParams[isbird_id] > 0) || (FunctGroupArray[sp].speciesParams[ismammal_id] > 0)) {
+			/* Get young of year values */
 			if (!firstdata) {
 				step1 = oldbaby[charindx][z][id];
 			} else {
@@ -989,7 +993,7 @@ void CalcReprodSuccess(MSEBoxModel *bm, int z, int id, FILE *ofp)
 						step1 = minpool;
 				}
 			}
-			/* Determine older groups */
+			/* Determine older groups (e.g. fledglings) */
 			if (FunctGroupArray[sp].speciesParams[isbird_id] > 0) {
 				step2 = stockinfo[sstocknums_id][sp][z][id] * individVERTinfo[istocknums_id][1][sp][z][id];
 				step3 = step2;
@@ -1998,9 +2002,14 @@ void InitGlobalsAndArrays(MSEBoxModel *bm) {
 		for (i = 0; i < 2; i++)
 			for (k = 0; k < 2; k++)
 				globalnums[j][i][k] = 0;
-	for (i = 0; i < bm->nfzones + 1; i++)
-		for (k = 0; k < 3; k++)
+	for(i=0; i<bm->nfzones+1; i++){
+		for(k=0; k<3; k++)
 			max_lngth[i][k] = 0.0;
+		for(k=0;k<bm->K_num_tot_sp; k++){
+			bm->rep_box_of_zone[k][i][juv_id] = 0;
+			bm->rep_box_of_zone[k][i][adult_id] = 0;
+		}
+	}
 	for (i = 0; i < bm->K_num_trophbin; i++) {
 		for (j = 0; j < 2; j++) {
 			trophspect[i][j][bm->nfzones] = 0;

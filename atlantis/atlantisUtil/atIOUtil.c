@@ -637,7 +637,7 @@ void Textfile_Dump(MSEBoxModel *bm, FILE *llogfp)
 		Harvest_Report_Annual_Stats(bm, llogfp);
 
 		if (bm->flagecon_on) {
-			Output_Econ_Indx(bm);
+			Output_Econ_Indx(bm, llogfp);
 			Output_EffortSchedule(bm);
 			Output_Econ_Meas(bm);
 			Output_Port_Meas(bm);

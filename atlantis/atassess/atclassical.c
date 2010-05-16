@@ -36,6 +36,9 @@
 
 					29-01-2010 Bec Gorton
 					Changed the direct references to the bm->TotCumCatch array in the harvest lib to use the function Harvest_Get_TotCumCatch.
+
+					14-05-2010 Bec Gorton
+					Merged in trunk changes 1558.
 *********************************************************************/
 
 #include <process.h>
@@ -128,6 +131,8 @@ prm_sp in the flag indicating whether assymetry assumed in the production model
 	FPTYPE yr_effort = 0, r_est = 0, K_est = 0, B_est = 0, q_est = 0, MSY_med = 0, BMSY = 0, FMSY = 0, Effort_MSY = 0,
 		Fmax = 0, Effort_max = 0;
 
+	int dataid = (int)(FunctGroupArray[sp].speciesParams[assessDataStream_id]);
+
 	/* Sums of squares */
 	FPTYPE SS = MAXDOUBLE;
 	FPTYPE GRD = 1.2;
@@ -142,6 +147,13 @@ prm_sp in the flag indicating whether assymetry assumed in the production model
 	} else
 		Ndim = est_B0_id+1;
 
+	/* Specifiy data type to use */
+	if((FunctGroupArray[sp].speciesParams[isbird_id] > 0) && (FunctGroupArray[sp].speciesParams[ismammal_id] > 0)){
+		/* FIX - Current code only allows for survey data of birds and mammals, this may need to change if have whaling etc */
+		dataid = survey_id;
+	}
+
+
 	/* Data is loaded in the sampling routines FisheriesRecords() and FishEstimates() */
 	/* Set up base data for the optimisation
 	FIX -- At present uses commerical cpue at age, when should really use survey
@@ -149,10 +161,10 @@ prm_sp in the flag indicating whether assymetry assumed in the production model
 	for(Yr=0; Yr<YrMax+1; Yr++){
 		CTData[Yr] = 0;
 		ITData[Yr] = 0;
-		yr_effort = bm->EffortRecord[Yr][sp][commerical_id];
+		yr_effort = bm->EffortRecord[Yr][sp][dataid];
 		for(age=0; age<bm->K_num_cohorts; age++){
-			CTData[Yr] += bm->CatchRecord[Yr][sp][age][commerical_id];
-			ITData[Yr] += bm->CatchRecord[Yr][sp][age][commerical_id] / (yr_effort + small_num);
+			CTData[Yr] += bm->CatchRecord[Yr][sp][age][dataid];
+			ITData[Yr] += bm->CatchRecord[Yr][sp][age][dataid] / (yr_effort + small_num);
 		}
 	}
 
@@ -232,10 +244,10 @@ prm_sp in the flag indicating whether assymetry assumed in the production model
 		/* Set up next round of bootstrap data */
 		for(Yr=0; Yr<YrMax+1; Yr++){
 			ITData[Yr] = 0;
-			yr_effort = bm->EffortRecord[Yr][sp][survey_id];
+			yr_effort = bm->EffortRecord[Yr][sp][dataid];
 			ipnt = (int)floor(ROUNDGUARD + (icnt*drandom(0.0, 1.0) + 1.0));
 			for(age=0; age<bm->K_num_cohorts; age++){
-				ITData[Yr] += (bm->CatchRecord[Yr][sp][age][survey_id] / (yr_effort + small_num))
+				ITData[Yr] += (bm->CatchRecord[Yr][sp][age][dataid] / (yr_effort + small_num))
 					* exp(BootResu[ipnt]);
 			}
 		}
@@ -495,6 +507,8 @@ prm_sp in this case is natural mortality (M) for use in VPA calculations
 		indxm = 0, indxt = 0, indxb = 0, pchrt = 0, assess_failed = 0;
 	FPTYPE yr_effort = 0, top_biom = 0, bot_biom = 0, med_biom = 0;
 
+	int dataid = (int)(FunctGroupArray[sp].speciesParams[assessDataStream_id]);
+
 	/* Sums of squares */
 	FPTYPE SS = MAXDOUBLE;
 	FPTYPE GRD = 1.2;
@@ -503,15 +517,21 @@ prm_sp in this case is natural mortality (M) for use in VPA calculations
 	/* Current year since assessment started */
 	int YrMax = (int)floor(ROUNDGUARD + ((bm->dt - bm->tassessstart)/(86400.0 * 365.0)));
 
+	/* Specify data type to use */
+	if((FunctGroupArray[sp].speciesParams[isbird_id] > 0) && (FunctGroupArray[sp].speciesParams[ismammal_id] > 0)){
+		/* FIX - Current code only allows for survey data of birds and mammals, this may need to change if have whaling etc */
+		dataid = survey_id;
+	}
+
 	/* Data is loaded in the sampling routines FisheriesRecords() and FishEstimates() */
 	/* Set up base data for the optimisation
 	FIX -- At present uses commerical cpue at age, when should really use survey
 	cpue at age, but how to define survey effort so can get cpue?? */
 	for(Yr=0; Yr<YrMax+1; Yr++){
-		yr_effort = bm->EffortRecord[Yr][sp][commerical_id];
+		yr_effort = bm->EffortRecord[Yr][sp][dataid];
 		for(age=0; age<bm->K_num_cohorts; age++){
-			CData[Yr][age] = bm->CatchRecord[Yr][sp][age][commerical_id];
-			IData[Yr][age] = bm->CatchRecord[Yr][sp][age][commerical_id] / (yr_effort + small_num);
+			CData[Yr][age] = bm->CatchRecord[Yr][sp][age][dataid];
+			IData[Yr][age] = bm->CatchRecord[Yr][sp][age][dataid] / (yr_effort + small_num);
 		}
 	}
 
@@ -579,10 +599,10 @@ prm_sp in this case is natural mortality (M) for use in VPA calculations
 
 		/* Set up next round of bootstrap data */
 		for(Yr=0; Yr<YrMax+1; Yr++){
-			yr_effort = bm->EffortRecord[Yr][sp][survey_id];
+			yr_effort = bm->EffortRecord[Yr][sp][dataid];
 			for(age=0; age<bm->K_num_cohorts; age++){
 				ipnt = (int)floor(ROUNDGUARD + (icnt*drandom(0.0, 1.0) + 1.0));
-				IData[Yr][age] = (bm->CatchRecord[Yr][sp][age][survey_id] / (yr_effort + small_num))
+				IData[Yr][age] = (bm->CatchRecord[Yr][sp][age][dataid] / (yr_effort + small_num))
 					* exp(BootResu[ipnt]);
 			}
 		}
@@ -917,11 +937,14 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 		Fcurr = 0, BrefA = 0, reldiff = 0, ratiodiff = 0, diff = 0, currentcatch = 0,
 		currenteffort = 0, this_N = 0, this_CPUE = 0, current_slope = 0, E1_sp = 0,
 		start_N = 0, end_N = 0, catch_N = 0, popratio = 0, totDead_N = 0, calcE = 0,
-		calcB = 0, calcC = 0, step1 = 0, step2 = 0, sp_RN = 0, tbiom1 = 0, tbiom2 = 0;
+		calcB = 0, calcC = 0, step1 = 0, step2 = 0, sp_RN = 0, tbiom1 = 0, tbiom2 = 0,
+		lngth = 0, lngth_end = 0, max_yrs_included = 0, wgt = 0, wgt_end = 0;
 	int chrt = 0, z = 0, ai = 0, na = 0, nc = 0, nyr = 0, not_done = 0, nf = 0, ij = 0,
 		ny = 0, reset_yes = 0, do_debug = 0, nc_remain = 0, yrs_included = 0, minnc = 0,
-		min_remain = 0, maxnc = 0, max_remain = 0, thisai = 0, oldest_age = 0,
-		youngest_age = 0, testai = 0, all_done = 0, pred = 0, counter = 0;
+		min_remain = 0, maxnc = 0, max_remain = 0, thisai = 0, oldest_age = 0, b,
+		youngest_age = 0, testai = 0, all_done = 0, pred = 0, counter = 0, nc_end,
+		chrt_size = 0, end_nc = 0, nc_remain_end = 0, size_nc = 0,
+		size_nc_end = 0, size_nc_start = 0, stage = 0;
 
 	FPTYPE  numsec = 86400.0;		/* number of seconds in a day */
 	FPTYPE Balpha = bm->NAssess[sp][est_balpha_id];
@@ -932,11 +955,13 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 	FPTYPE mQ = FunctGroupArray[sp].cohortSpeciesParams[0][mQ_id];
 	FPTYPE KSPA_sp = FunctGroupArray[sp].speciesParams[KSPA_id];
 	FPTYPE FSP_sp = FunctGroupArray[sp].speciesParams[FSP_id];
+	int nc_fishery = 0; // dummy variable that needs to be read into SortLengthWeight, but never used as don't use the flag value that needs it
 	int va50 = (int)(FunctGroupArray[sp].speciesParams[Age50pcntV_id]);
 	int va95 = (int)(FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
 	int nageclass = (int)(bm->K_num_cohorts * FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
 	int nagemat = (int)(FunctGroupArray[sp].speciesParams[age_mat_id]);
 	int sp_AgeClassSize = (int)(FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
+	int cmaxsize = bm->K_num_size - 1;
 
 	if(bm->debug && (bm->debug == debug_assess))
 		do_debug = 1;
@@ -948,9 +973,8 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 	/** Natural mortality (M) and current fishing mortality (Fcurr) estimation **/
 
 	/* start_N = numbers in first cohort available to the fishery (use age given by va95) */
-	nc = (int)(floor(va95 / FunctGroupArray[sp].speciesParams[AgeClassSize_id]));
-	nc_remain = va95 % sp_AgeClassSize;
-	yrs_included = nageclass - va95;
+	nc = va95;
+	nc_remain = 0;
 	start_N = 0;
 	end_N = 0;
 	catch_N = 0;
@@ -960,22 +984,63 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 	maxend_N = 0;
 	maxnc = 0;
 	max_remain = 0;
+
+	max_yrs_included = 0;
 	for(z=0; z<bm->nfzones; z++){
+		if(nc<nagemat)
+			stage = 0;
+		else
+			stage = 1;
+		b = bm->rep_box_of_zone[sp][z][stage];
+		/* Determine size of first capture (equivalent to youngest) */
+		wgt = biolVERTinfo[bstruct_id][sp][nc][b] + biolVERTinfo[bres_id][sp][nc][b];
+		lngth = GetLength(wgt,sp);
+		SortLengthWeight(0,1,sizestocknums_id,z,sp,nc_fishery,lngth,0,wgt,cmaxsize,sample_id,&size_nc_start,ofp);
 		popratio = zoneVERTpopratio[sp][nc][nc_remain][z];
-		start_N += individVERTinfo[istocknums_id][nc][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
-		nc = bm->K_num_cohorts - 1;
-		nc_remain = sp_AgeClassSize - 1;
-		popratio = zoneVERTpopratio[sp][nc][nc_remain][z];
-		end_N += individVERTinfo[istocknums_id][nc][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
+		start_N += individVERTinfo[istocknums_id][size_nc][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
+
+		/* Find oldest fish - Iterate through the size classes if top one empty */
+		nc_remain_end = sp_AgeClassSize - 1;
+		nc_end=bm->K_num_cohorts - 1;
+		while((!end_N) && (nc_end>nc)){
+			/* Determine maxsize (equivalent to oldest) */
+			if(nc_end<nagemat)
+				stage = 0;
+			else
+				stage = 1;
+			b = bm->rep_box_of_zone[sp][z][stage];
+			wgt_end = biolVERTinfo[bstruct_id][sp][nc_end][b] + biolVERTinfo[bres_id][sp][nc_end][b];
+			lngth_end = GetLength(wgt_end,sp);
+			SortLengthWeight(0,1,sizestocknums_id,z,sp,nc_fishery,lngth_end,0,wgt_end,cmaxsize,sample_id,&size_nc_end,ofp);
+			popratio = zoneVERTpopratio[sp][nc_end][nc_remain_end][z];
+			end_N += individVERTinfo[istocknums_id][size_nc_end][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
+
+			if(end_N && (max_yrs_included < ((end_nc - va95) * sp_AgeClassSize))){
+				max_yrs_included = (end_nc - va95) * sp_AgeClassSize;
+			}
+			nc_end--;
+
+		}
+
+		if(!end_N){
+			/* If still none then all died out within one ageclass */
+			max_yrs_included = sp_AgeClassSize;
+		}
+
+
 
 		for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
 			for(ai=0; ai<sp_AgeClassSize; ai++){
 				thisai = chrt * sp_AgeClassSize + ai;
 				popratio = zoneVERTpopratio[sp][chrt][ai][z];
+
+				wgt = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
+				lngth = GetLength(wgt,sp);
+				SortLengthWeight(0,1,sizestocknums_id,z,sp,nc_fishery,lngth,0,wgt,cmaxsize,sample_id,&chrt_size,ofp);
 				if(thisai >= va95){
-					catch_N += individVERTinfo[icatchnums_id][chrt][sp][z][sample_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
+					catch_N += individVERTinfo[icatchnums_id][chrt_size][sp][z][sample_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
 				}
-				this_N = individVERTinfo[icatchnums_id][chrt][sp][z][sample_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
+				this_N = individVERTinfo[icatchnums_id][chrt_size][sp][z][sample_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
 
 				if(this_N < minend_N){
 					minnc = chrt;
@@ -1020,10 +1085,29 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
                     fprintf(ofp, "popratio = %e\n", popratio);
                  }
                  */
+				if(maxnc<nagemat)
+					stage = 0;
+				else
+					stage = 1;
+				b = bm->rep_box_of_zone[sp][z][stage];
 				popratio = zoneVERTpopratio[sp][maxnc][max_remain][z];
-				start_N += individVERTinfo[istocknums_id][maxnc][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
+
+				wgt = biolVERTinfo[bstruct_id][sp][maxnc][b] + biolVERTinfo[bres_id][sp][maxnc][b];
+				lngth = GetLength(wgt,sp);
+				SortLengthWeight(0,1,sizestocknums_id,z,sp,nc_fishery,lngth,0,wgt,cmaxsize,sample_id,&chrt_size,ofp);
+				start_N += individVERTinfo[istocknums_id][chrt_size][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
+
+
+				if(minnc<nagemat)
+					stage = 0;
+				else
+					stage = 1;
+				b = bm->rep_box_of_zone[sp][z][stage];
 				popratio = zoneVERTpopratio[sp][minnc][min_remain][z];
-				end_N += individVERTinfo[istocknums_id][minnc][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
+				wgt = biolVERTinfo[bstruct_id][sp][minnc][b] + biolVERTinfo[bres_id][sp][minnc][b];
+				lngth = GetLength(wgt,sp);
+				SortLengthWeight(0,1,sizestocknums_id,z,sp,nc_fishery,lngth,0,wgt,cmaxsize,sample_id,&chrt_size,ofp);
+				end_N += individVERTinfo[istocknums_id][chrt_size][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
 				catch_N = 0;
 				all_done = 0;
 				for(chrt=0; chrt<bm->K_num_cohorts; chrt++){
@@ -1037,10 +1121,13 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 							break;
 						}
 						popratio = zoneVERTpopratio[sp][chrt][ai][z];
+						wgt = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
+						lngth = GetLength(wgt,sp);
+						SortLengthWeight(0,1,sizestocknums_id,z,sp,nc_fishery,lngth,0,wgt,cmaxsize,sample_id,&chrt_size,ofp);
 						if(thisai >= testai){
-							catch_N += individVERTinfo[icatchnums_id][chrt][sp][z][sample_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
+							catch_N += individVERTinfo[icatchnums_id][chrt_size][sp][z][sample_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
 						}
-						this_N = individVERTinfo[icatchnums_id][chrt][sp][z][sample_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
+						this_N = individVERTinfo[icatchnums_id][chrt_size][sp][z][sample_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
 					}
 				}
 			}
@@ -1062,9 +1149,18 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 			nc = nagemat;
 			nc_remain = 0;
 			for(z=0; z<bm->nfzones; z++){
-				popratio = zoneVERTpopratio[sp][nc][nagemat][z];
-				calcB += individVERTinfo[istocknums_id][nc][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
-				calcC += individVERTinfo[icatchnums_id][nc][sp][z][sample_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
+				if(nc<nagemat)
+					stage = 0;
+				else
+					stage = 1;
+				b = bm->rep_box_of_zone[sp][z][stage];
+				popratio = zoneVERTpopratio[sp][nc][nc_remain][z];
+				wgt = biolVERTinfo[bstruct_id][sp][nc][b] + biolVERTinfo[bres_id][sp][nc][b];
+				lngth = GetLength(wgt,sp);
+				SortLengthWeight(0,1,sizestocknums_id,z,sp,nc_fishery,lngth,0,wgt,cmaxsize,sample_id,&chrt_size,ofp);
+				calcB += individVERTinfo[istocknums_id][chrt_size][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
+				calcC += individVERTinfo[icatchnums_id][chrt_size][sp][z][sample_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
+
 				step1 = (mL + mQ * calcB) * calcB;
 				step2 = calcB * calcB / (step1 + small_num);
 				calcE += (mL + mQ * step2) * step2;	/* Other mortality */

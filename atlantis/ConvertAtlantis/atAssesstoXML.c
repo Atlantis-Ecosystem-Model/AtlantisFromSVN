@@ -449,6 +449,7 @@ void assessmentParamsXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 
 	parseFile(bm, fp, groupingNode, "top_pcnt", "top_pcnt", "", "", INTEGER, bm->K_num_tot_sp, TRUE, createFishedSpeciesXMLNodes, createFishedSpeciesParam);
 	parseFile(bm, fp, groupingNode, "bot_pcnt", "bot_pcnt", "", "", INTEGER, bm->K_num_tot_sp, TRUE, createFishedSpeciesXMLNodes, createFishedSpeciesParam);
+	parseFile(bm, fp, groupingNode, "assess_datastream", "assess_datastream", "", "", INTEGER, bm->K_num_tot_sp, TRUE, createFishedSpeciesXMLNodes, createFishedSpeciesParam);
 }
 
 void convertAssessToXML(MSEBoxModel *bm, char *fileName, char *outputFileName) {

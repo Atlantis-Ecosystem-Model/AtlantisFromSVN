@@ -508,6 +508,7 @@ void readFisheryHabitat(MSEBoxModel *bm, xmlNodePtr rootnode) {
 
 	//TODO possibly should be in management */
 	readFisheryParamXML(bm, attributeGroupNode, maxFCdepth_id);
+	readFisheryParamXML(bm, attributeGroupNode, minFCdepth_id);
 
 	childGroupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Habitat_Patchiness");
 	if (childGroupingNode == NULL)

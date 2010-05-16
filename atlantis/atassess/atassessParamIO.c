@@ -8,6 +8,8 @@
  *	08-04-2010 Bec Gorton
  *	Removed the CON input array as we can just use the isConsumer flag in the functional group input file.
  *
+ *	14-05-2010 Bec Gorton
+ *	Added code to read in the assessDataStream_id species params.
  */
 
 /*  Open library routines */
@@ -401,7 +403,7 @@ void readDetritusXML(MSEBoxModel *bm,  xmlNodePtr rootnode) {
 
 void readAssessmentParamsXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 
-	int sp;
+	int sp, dataid;
 	xmlNodePtr groupingNode;
 	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Assessment_Parameters");
 	if (groupingNode == NULL)
@@ -445,6 +447,16 @@ void readAssessmentParamsXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	readSpeciesParamValues(bm, groupingNode, flag_prod_model_id);
 	readSpeciesParamValues(bm, groupingNode, top_pcnt_id);
 	readSpeciesParamValues(bm, groupingNode, bot_pcnt_id);
+	readSpeciesParamValues(bm, groupingNode, assessDataStream_id);
+
+	/* Check data stream fidelity */
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if((FunctGroupArray[sp].speciesParams[isbird_id] < 1) && (FunctGroupArray[sp].speciesParams[ismammal_id] < 1)){
+			dataid = (int)(FunctGroupArray[sp].speciesParams[assessDataStream_id]);
+			if(dataid == survey_id)
+				warn("Data stream for assessment of %s set to survey - how get survey CPUE estimate? Better to reset and use commercial for now\n", FunctGroupArray[sp].groupCode);
+		}
+	}
 }
 
 

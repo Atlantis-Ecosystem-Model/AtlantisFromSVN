@@ -341,7 +341,7 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 	FPTYPE w_on_a, li_a, li_b, wi, li, loadDetFC, FCtoDR, SPtoFC, fishing, age_catch, discards, Wgt, Dens, Biom, deadnums, age_discard, vert_scale,
 			gear_change_scale, discard_change_scale, survivors, quota, prop_dis_dead, flagrecfish, fishery_start, fishery_end, loadFC, mpa_losses;
 	int i, j, nf, sp, stage, age_mat, flagspfish, flagmanage, flagimposecatch, boxkey_id;
-	int do_debug, do_debug_dis, do_debug_orig, depend_dis;
+	int do_debug, do_debug_dis, do_debug_orig, depend_dis, do_debug_dis_orig;
 
 	/* Comment out the debug flags for speed - only uncomment as needed */
 	if (((bm->debug == debug_fishing) || (bm->debug == debug_histfishing)) && ((guildcase == bm->which_check) || (bm->which_check >= not_tracking_flux))
@@ -352,14 +352,14 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 
 	if ((bm->debug == debug_discard) && ((guildcase == bm->which_check) || (bm->which_check >= not_tracking_flux)) && ((bm->current_box == bm->checkbox)
 			|| (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt <= bm->checkstop)) {
-		do_debug_dis = 1;
+		do_debug_dis_orig = 1;
 	} else
-		do_debug_dis = 0;
+		do_debug_dis_orig = 0;
 
 	if (verbose > 1)
 		printf("Fishing and Bycatch\n");
 
-	if (do_debug_orig || do_debug_dis)
+	if (do_debug_orig || do_debug_dis_orig)
 		fprintf(llogfp, "Fishing and bycatch %d:%d, SC = %.20e, RC = %.20e, NUMS = %.20e\n", guildcase, chrt, SC, RC, NUMS);
 
 	flagspfish = 1;
@@ -440,14 +440,6 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 		if ((bm->dayt < fishery_start) || (bm->dayt > fishery_end))
 			continue;
 
-		do_debug = 0;
-		if (do_debug_orig && (bm->which_fleet < bm->K_num_fisheries)) {
-			if (bm->which_fleet == nf)
-				do_debug = 1;
-			else
-				do_debug = 0;
-		}
-
 		if (do_debug_orig && (bm->which_fleet < bm->K_num_fisheries)) {
 			if (bm->which_fleet == nf)
 				do_debug = 1;
@@ -456,6 +448,15 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 		} else if (do_debug_orig) {
 			/* As must mean which fleet >= K_num_fisheries */
 			do_debug = 1;
+		}
+		if(do_debug_dis_orig && (bm->which_fleet < bm->K_num_fisheries)){
+			if(bm->which_fleet == nf)
+				do_debug_dis = 1;
+			else
+				do_debug_dis = 0;
+		} else if(do_debug_dis_orig){
+			/* As must mean which fleet >= K_num_fisheries */
+			do_debug_dis = 1;
 		}
 
 		/* Check for imposed catch and dependent discards */

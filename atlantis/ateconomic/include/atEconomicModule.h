@@ -30,6 +30,12 @@ typedef struct {
 	/* Port Indicies output file*/
 	FILE *annportfp;
 
+	/* Quota Allocations output file - quota_per_fishery */
+	FILE *quotaallocfp;
+
+	/* Trade matrix output file */
+	FILE *tradematrixfp;
+
 }atEconomicStructure;
 
 

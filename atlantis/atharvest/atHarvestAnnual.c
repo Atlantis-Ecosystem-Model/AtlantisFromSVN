@@ -78,6 +78,7 @@ void Report_Annual_Harvest(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Update year of run */
 	bm->thisyear++;
+	bm->renewTrade++;
 
 	/* Report catches in log file */
 	Harvest_Report_Fisheries_Stats(bm, llogfp);

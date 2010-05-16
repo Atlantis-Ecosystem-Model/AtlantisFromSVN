@@ -9,7 +9,7 @@
 #ifndef ATFISHERYXMLUTIL_H_
 #define ATFISHERYXMLUTIL_H_
 
-#define numFisheryParams 73
+#define numFisheryParams 74
 #define numGroupFisheryParams 42
 extern SpeciesParamStruct FisheryParamsArray[numFisheryParams];
 extern SpeciesParamStruct FisheryGroupParamsArray[numGroupFisheryParams];

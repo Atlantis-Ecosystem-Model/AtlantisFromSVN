@@ -521,6 +521,7 @@ void Setup_Fishery_Param_Strings(MSEBoxModel *bm) {
 	sprintf(bm->fisheryParamNAME[flagchangeEFF_id], "%s", "_changeEFF");
 	sprintf(bm->fisheryParamNAME[flagchangeseason_id], "%s", "_changeseason");
 	sprintf(bm->fisheryParamNAME[TACchange_id], "%s", "_TACchange");
+	sprintf(bm->fisheryParamNAME[minFCdepth_id], "%s", "_mindepth");
 	sprintf(bm->fisheryParamNAME[maxFCdepth_id], "%s", "_maxdepth");
 	sprintf(bm->fisheryParamNAME[sel_b_id], "%s", "sel_b");
 

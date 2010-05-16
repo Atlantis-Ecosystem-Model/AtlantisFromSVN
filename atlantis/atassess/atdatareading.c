@@ -48,6 +48,9 @@
  biolprod[MBinv_id][b] += bm->diagnost[b][FunctGroupArray[MBguild_id].ProdnTracers[0]] * sed_dz;
  was using non guild values.
 
+ 14-05-2010 Bec Gorton
+ Merged in trunk changes 1558.
+
  *********************************************************************/
 
 #include <stdio.h>
@@ -439,6 +442,15 @@ void PopulateArrays(MSEBoxModel *bm, FILE *ofp)
 							biolVERTinfo[bres_id][sp][cohort][b] += bm->wctr[b][k][FunctGroupArray[sp].resNTracers[cohort]] * (bm->boxes[b].dz[k]
 									/ (phys[wc_depth_id][b] + TINY));
 							biolVERTinfo[bstocknums_id][sp][cohort][b] += bm->wctr[b][k][FunctGroupArray[sp].NumsTracers[cohort]];
+
+							/* Store representative boxes */
+							if((biolVERTinfo[bstruct_id][sp][cohort][b]) && (biolVERTinfo[bres_id][sp][cohort][b]) && (biolVERTinfo[bstocknums_id][sp][cohort][b])){
+								if(cohort < FunctGroupArray[sp].speciesParams[age_mat_id]){
+									bm->rep_box_of_zone[sp][z][juv_id] = b;
+								} else {
+									bm->rep_box_of_zone[sp][z][adult_id] = b;
+								}
+							}
 						}
 					}
 				}

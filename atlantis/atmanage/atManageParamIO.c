@@ -495,6 +495,9 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	bm->flagTACincludeDiscard = (int) (readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagTACincludeDiscard"));
 	bm->flagdyn_coupdate = (int) (readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagdyn_coupdate"));
 	bm->flagTradeTACvsMPA = (int) (readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagTradeTACvsMPA"));
+	bm->flagQuotaBound = ( int )(readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagQuotaBound"));
+
+
 
 	readFisheryParamXML(bm, attributeGroupNode, flagmanage_id);
 	readFisheryParamXML(bm, attributeGroupNode, flagTACpartipcate_id);

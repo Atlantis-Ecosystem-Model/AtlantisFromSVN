@@ -171,7 +171,7 @@ void Effort_Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 //		/* Sort participating subfleet and fisheries based on marginal rent only - set nsort first
 //			(so don't waste time sorting non-participating members *
 //		nsort = idp;
-//		quicksort_dir(ax, bx, cx, nsort, ascendflag);
+//		quicksort_dir(ax, bx, cx, dx, ex, nsort, ascendflag);
 //
 //		/* Copy ax and bx across to linearPIP for use below *
 //		for(ns=0; ns<totpi; ns++){

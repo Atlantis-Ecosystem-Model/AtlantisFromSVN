@@ -38,21 +38,27 @@
  *
  */
 
-void Output_Econ_Indx(MSEBoxModel *bm)
+void Output_Econ_Indx(MSEBoxModel *bm, FILE *llogfp)
 {
 
 	if( verbose )
-		fprintf(stderr,"Writing annual economic indices\n");
+			fprintf(stderr,"Writing annual economic indices\n");
 
 	/* Initialise files if necessary */
 	if( !bm->atEconomicModule->anneconindfp )
 		bm->atEconomicModule->anneconindfp = initEconIndFile(bm);
 	if( !bm->atEconomicModule->pricesfp )
 		bm->atEconomicModule->pricesfp = initPriceFile(bm);
+	if( !bm->atEconomicModule->quotaallocfp )
+		bm->atEconomicModule->quotaallocfp = initQuotaAllocFile(bm);
+	if( !bm->atEconomicModule->tradematrixfp )
+		bm->atEconomicModule->tradematrixfp = initTradeMatrixFile(bm);
 
 	/* Write output */
 	writeEconInd(bm->atEconomicModule->anneconindfp, bm);
 	writePrices(bm->atEconomicModule->pricesfp,bm);
+	writeQuotaAlloc(bm->atEconomicModule->quotaallocfp,bm,llogfp);
+	writeTradeMatrix(bm->atEconomicModule->tradematrixfp,bm,llogfp);
 
 	return;
 }
@@ -574,5 +580,190 @@ void writePrices(FILE *fid, MSEBoxModel *bm)
 		}
 	}
 
+	return;
+}
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise fishery quota allocation information file
+ *
+ *****************************************************************************/
+FILE * initQuotaAllocFile(MSEBoxModel *bm)
+{
+    FILE *fid;
+    char fname[BMSLEN];
+	int sp, flag_sp;
+
+	/** Create filename **/
+	sprintf(fname,"%sQuotaAlloc.txt",bm->startfname);
+	printf("Creating %s\n",fname);
+
+    /** Create file **/
+    if( (fid=fopen(fname,"w")) == NULL )
+	quit("initQuotaAllocFile: Can't open %s\n",fname);
+
+	/** Write column headers **/
+	fprintf(fid,"Time Fishery ");
+
+	/* Species quota name */
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isTAC == TRUE){
+			flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
+			if(flag_sp)
+				fprintf(fid," Quota-%s", FunctGroupArray[sp].groupCode);
+		}
+	}
+
+	/* Species remaining quota name */
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isTAC == TRUE){
+			flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
+			if(flag_sp)
+				fprintf(fid," Remain-%s", FunctGroupArray[sp].groupCode);
+		}
+	}
+
+	fprintf(fid,"\n");
+
+    /* Return file pointer */
+    return(fid);
+
+}
+
+void writeQuotaAlloc(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
+{
+    int sp = 0, fishery_id = 0, ns = 0, flag_sp = 0;
+	double value_2_print = 0, prop_olease = 0, prop_tlease = 0;
+
+	if( verbose > 1)
+		fprintf(stderr,"Write quotas\n");
+
+	/* Write Quota Allocations */
+	for(fishery_id=0; fishery_id<bm->K_num_fisheries; fishery_id++){
+		fprintf(fid,"%e %s", bm->dayt, FisheryArray[fishery_id].fisheryCode);
+		/* Quota held */
+		for(sp=0; sp<bm->K_num_tot_sp; sp++){
+			if(FunctGroupArray[sp].isTAC == TRUE){
+				flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
+				if(flag_sp){
+					if(fishery_id != recfish_id){
+						value_2_print = 0.0;
+						for(ns=0; ns<bm->FISHERYprms[fishery_id][nsubfleets_id]; ns++){
+							prop_olease = bm->QuotaAlloc[fishery_id][ns][sp][permolease_id];
+							prop_tlease = bm->QuotaAlloc[fishery_id][ns][sp][templease_id];
+							value_2_print += (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[fishery_id][ns][sp][owned_id];
+							value_2_print += bm->QuotaAlloc[fishery_id][ns][sp][leased_id];
+
+							if(fishery_id == dtrawlFDB_id)
+								fprintf(llogfp,"Time: %e, %s by %s-%d prop_olease: %e, prop_tlease: %e, own: %e, leased: %e, final_value: %e\n",
+									bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[fishery_id].fisheryCode, ns, prop_olease, prop_tlease, bm->QuotaAlloc[fishery_id][ns][sp][owned_id], bm->QuotaAlloc[fishery_id][ns][sp][leased_id], value_2_print);
+						}
+						fprintf(fid," %f", value_2_print);
+					} else {
+						value_2_print = 0.0;
+						fprintf(fid," %f", value_2_print);
+					}
+				}
+			}
+		}
+
+		/* Quota remaining */
+		for(sp=0; sp<bm->K_num_tot_sp; sp++){
+			if(FunctGroupArray[sp].isTAC == TRUE){
+				flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
+				if(flag_sp){
+					if(fishery_id != recfish_id){
+						fprintf(fid," %f", bm->SP_FISHERYprms[sp][fishery_id][totquota_remain]);
+					} else {
+						value_2_print = 0.0;
+						fprintf(fid," %f", value_2_print);
+					}
+				}
+			}
+		}
+
+		fprintf(fid,"\n");
+	}
+
+	return;
+}
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise trade matrix file
+ *
+ *****************************************************************************/
+FILE * initTradeMatrixFile(MSEBoxModel *bm)
+{
+    FILE *fid;
+    char fname[BMSLEN];
+	int nf;
+
+	/** Create filename **/
+	sprintf(fname,"%sTradeMatrix.txt",bm->startfname);
+	printf("Creating %s\n",fname);
+
+    /** Create file **/
+    if( (fid=fopen(fname,"w")) == NULL )
+	quit("initTradeMatrixFile: Can't open %s\n",fname);
+
+	/** Write column headers **/
+	fprintf(fid,"Time Seller Species ");
+
+	/* Fishery name for amount traded */
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
+		fprintf(fid," Amt-%s", FisheryArray[nf].fisheryCode);
+	}
+
+	/* Fishery name for amount traded */
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
+		fprintf(fid," Num-%s", FisheryArray[nf].fisheryCode);
+	}
+	fprintf(fid,"\n");
+
+    /* Return file pointer */
+    return(fid);
+
+}
+
+void writeTradeMatrix(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
+{
+    int sp = 0, sellernf = 0, buyernf = 0, flag_sp = 0, nf = 0, nf2 = 0;
+
+	if( verbose > 1)
+		fprintf(stderr,"Write trade matrix measures\n");
+
+	/* Write trades */
+	for(sellernf=0; sellernf<bm->K_num_fisheries; sellernf++){
+		for(sp=0; sp<bm->K_num_tot_sp; sp++){
+			if(FunctGroupArray[sp].isTAC == TRUE){
+				flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
+				if(flag_sp){
+					fprintf(fid,"%e %s %s", bm->dayt, FisheryArray[sellernf].fisheryCode, FunctGroupArray[sp].groupCode);
+					/* Write amount traded */
+					for(buyernf=0; buyernf<bm->K_num_fisheries; buyernf++){
+						fprintf(fid," %f", bm->QuotaTrade[sellernf][buyernf][sp][amttrade_id]);
+					}
+					/* Write number of trades */
+					for(buyernf=0; buyernf<bm->K_num_fisheries; buyernf++){
+						fprintf(fid," %f", bm->QuotaTrade[sellernf][buyernf][sp][numtrade_id]);
+					}
+					fprintf(fid,"\n");
+				}
+			}
+		}
+	}
+
+	if(bm->renewTrade){
+		/* Reinitialise the trade matrix */
+		for(nf=0; nf<bm->K_num_fisheries; nf++){
+			for(nf2=0; nf2<bm->K_num_fisheries; nf2++){
+				for(sp=0; sp<bm->K_num_fished_sp; sp++){
+					bm->QuotaTrade[nf][nf2][sp][amttrade_id] = 0.0;
+					bm->QuotaTrade[nf][nf2][sp][numtrade_id] = 0.0;
+				}
+			}
+		}
+		bm->renewTrade = 0;
+	}
 	return;
 }
