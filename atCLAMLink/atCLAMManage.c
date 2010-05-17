@@ -16,6 +16,11 @@
 
  Revisions:
 
+ 07-05-2010 Bec Gorton
+ Changed the code that calculates the corrected distance to multiple by the normalised variance. The 'best' scenario selection
+ was not quite working - it was tending to select options with the highest variance.
+ Updated spreadsheet in the project repository for this project and linked from the wiki.
+
  *************/
 #include <stdio.h>
 #include <stdlib.h>
