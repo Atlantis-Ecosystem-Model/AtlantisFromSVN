@@ -205,14 +205,18 @@ void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
 
 				sprintf(str, "juv_%s", bm->spNAME[sp]);
 				for (b = 0; b < bm->tslinearMort->nv; b++) {
-					if (strcmp(bm->spNAME[sp], bm->tslinearMort->varname[b]) == 0)
+					if (strcmp(str, bm->tslinearMort->varname[b]) == 0){
 						bm->SP_prms[sp][jmL_scale_id] = b;
+						fprintf(bm->logFile, "%s - bm->SP_prms[sp][jmL_scale_id] = %d\n",str, (int)bm->SP_prms[sp][jmL_scale_id]);
+					}
 				}
 
 				sprintf(str, "adult_%s", bm->spNAME[sp]);
 				for (b = 0; b < bm->tslinearMort->nv; b++) {
-					if (strcmp(bm->spNAME[sp], bm->tslinearMort->varname[b]) == 0)
+					if (strcmp(str, bm->tslinearMort->varname[b]) == 0){
 						bm->SP_prms[sp][mL_scale_id] = b;
+						fprintf(bm->logFile, "%s - bm->SP_prms[sp][mL_scale_id] = %d\n",str, (int)bm->SP_prms[sp][mL_scale_id]);
+					}
 				}
 
 			} else {
@@ -221,7 +225,7 @@ void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
 				for (b = 0; b < bm->tslinearMort->nv; b++) {
 					if (strcmp(bm->spNAME[sp], bm->tslinearMort->varname[b]) == 0){
 						bm->SP_prms[sp][mL_scale_id] = b;
-						fprintf(bm->logFile, "Biomass pool - bm->SP_prms[sp][mL_scale_id] = %d\n",(int)bm->SP_prms[sp][mL_scale_id]);
+						fprintf(bm->logFile, "Biomass pool %s- bm->SP_prms[sp][mL_scale_id] = %d\n",bm->spNAME[sp], (int)bm->SP_prms[sp][mL_scale_id]);
 					}
 				}
 			}
