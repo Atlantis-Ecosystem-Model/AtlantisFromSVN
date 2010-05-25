@@ -495,7 +495,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
     parameters exist) */
     for ( b=0; b<bm->K_num_impacted_sp; b++ )
     {
-        bm->SP_prms[sp][spconcern_id] = ( int ) ( SP_of_Concernini[b] );
+        bm->SP_prms[b][spconcern_id] = ( int ) ( SP_of_Concernini[b] );
     }
 
     maxdeep = bm->wcnz;
