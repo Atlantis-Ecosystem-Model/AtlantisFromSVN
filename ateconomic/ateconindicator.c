@@ -286,6 +286,19 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] = fixed_cost + var_cost + unload_cost;
 	cost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];
 
+	/* Also update the per effort cost structure for use in the effort calculations */
+	if(bm->immed_cost_only){
+		if(bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id] > 0.0)
+			bm->SUBFLEET_ECONprms[nf][ns][pereffort_cost_ind_id] = var_cost / bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id];
+		else
+			bm->SUBFLEET_ECONprms[nf][ns][pereffort_cost_ind_id] = unload_cost;
+	} else {
+		if(bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id] > 0.0)
+			bm->SUBFLEET_ECONprms[nf][ns][pereffort_cost_ind_id] = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] / bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id];
+		else
+			bm->SUBFLEET_ECONprms[nf][ns][pereffort_cost_ind_id] = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];
+	}
+
 	if(do_debug){
 	//if(bm->dayt > bm->checkstart){
 		fprintf(llogfp,"Time: %e %s-%d totcost: %e, fixed: %e (fix: %e, capital %e), var: %e (fuel: %e, diesel: %e, gear: %e, effort: %e), unloaded: %e (unload: %e, catchinhold: %e)\n",

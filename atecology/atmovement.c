@@ -837,7 +837,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									currentden[sp][n][k][ij] = bm->boxes[ij].tr[k][den] / (totden[sp][n] + small_num);
 								}
 								if(sp_ddepend_move > sedentary_move){
-									if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+									if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
 											fprintf(llogfp, "CalculateClearanceRates input parameters sp = %d, cohort = %d, E1_sp = %e, E2_sp = %e, E3_sp = %e, KDEP_sp = %e\n",
 													sp,
 													n,
@@ -916,7 +916,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 										+ VERTfoodPlant[ij][n] * E2_sp + VERTfoodDead[ij][n] * E3_sp)
 										* bm->C_spVERT[sp][n] / bm->mum_spVERT[sp][n]);
 
-									if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+									if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
 									//if((sp == REP_id) && (n == 9)){
 										fprintf(llogfp, "CalculateClearanceRates sp = %d, cohort = %d, box = %d, VERTfoodAnim[ij][cohort] = %.20e, VERTfoodPlant[ij][cohort] = %.20e, VERTfoodDead[ij][cohort] = %.20e, clear = %.20e, E1_sp = %e\n",
 												sp, n, ij,

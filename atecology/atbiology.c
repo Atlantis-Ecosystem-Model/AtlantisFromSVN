@@ -1069,7 +1069,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
 
     } /* End of while loop */
 
-    if(bm->debug_it)
+    if(bm->debug_it && (bm->debug != debug_econeffort))
         fprintf(llogfp,"Time: %e, box:%d-%d it_count: %d\n", bm->dayt, bm->current_box, bm->current_layer, it_count);
 
 

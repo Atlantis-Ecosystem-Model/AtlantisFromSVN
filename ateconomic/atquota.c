@@ -97,6 +97,9 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 					} else
 						do_debug = 0;
 
+					//if(do_debug_base && ((nf == dtrawlFD_id) || (nf == dtrawlFDB_id) || (nf == dseineFDB_id)))
+					//	do_debug = 1;
+
 					/* If can't catch the group skip ahead */
 					if(!bm->SP_FISHERYprms[spp_id][nf][q_id])
 						continue;
@@ -127,13 +130,6 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 						fprintf(llogfp,"Time: %e %s by %s price: %e, market_wgt: %e, market_intercept: %e, trend_coefft: %e, thisyear: %d, month_coefft: %e, auto_coefft: %e, resid: %e (intercept: %e, origprice: %e)\n",
 							bm->dayt, bm->spNAME[spp_id], bm->fisheryNAME[nf], marketSalePrice, market_wgt, market_intercept, trend_coefft, bm->thisyear, month_coefft, auto_coefft, resid, bm->MARKETprms[nmarket][sp][market_intercept_id], bm->SP_FISHERYprms[spp_id][nf][origprice_id]);
 					}
-
-//					if(do_debug){
-//					//if(bm->dayt > bm->checkstart){
-//						fprintf(llogfp,"Time: %e %s by %s price: %e, market_wgt: %e, market_intercept: %e, trend_coefft: %e, thisyear: %d, month_coefft: %e, auto_coefft: %e, resid: %e (intercept: %e, origprice: %e)\n",
-//							bm->dayt, bm->spNAME[spp_id], bm->fisheryNAME[nf], bm->SP_FISHERYprms[spp_id][nf][saleprice_id], market_wgt, market_intercept, trend_coefft, bm->thisyear, month_coefft, auto_coefft, resid, bm->MARKETprms[nmarket][sp][market_intercept_id], bm->SP_FISHERYprms[spp_id][nf][origprice_id]);
-//					}
-
 
 					/* If using deemed values implement them here */
 					FinalDV = 0;
@@ -204,14 +200,10 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 
 						/**/
 						if(do_debug){
-							fprintf(llogfp, "Time: %e, %s deemed_vale %s: %e (fdv: %d, fixed_cost: %e, quota_trip: %d, catch_count: %e,  quota: %e, saleprice: %e, DVscale: %e\n",
-								bm->dayt, bm->fisheryNAME[nf], bm->spNAME[spp_id], FinalDV, fdv, bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id], quota_trip, catch_count, quota,
+							fprintf(llogfp, "Time: %e, %s  %s do_stuff: %d, deemed_value: %e (fdv: %d, fixed_cost: %e, quota_trip: %d, catch_count: %e,  quota: %e, saleprice: %e, DVscale: %e\n",
+								bm->dayt, bm->fisheryNAME[nf], bm->spNAME[spp_id], do_stuff, FinalDV, fdv, bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id], quota_trip, catch_count, quota,
 								marketSalePrice, DVscale);
 						}
-//						if(do_debug){
-//							fprintf(llogfp, "Time: %e, %s deemed_vale %s: %e (fdv: %d, fixed_cost: %e, quota_trip: %d, catch_count: %e,  quota: %e, saleprice: %e, DVscale: %e\n",
-//								bm->dayt, bm->fisheryNAME[nf], bm->spNAME[spp_id], FinalDV, fdv, bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id], quota_trip, catch_count, quota, bm->SP_FISHERYprms[spp_id][nf][saleprice_id], DVscale);
-//						}
 						/**/
 
 						/* Just make sure deemed values don't start increasing the sale price */

@@ -84,6 +84,7 @@ void setUpInputnames(MSEBoxModel *bm)
 	sprintf(EconIndicatorInputNames[down_time_id], "%s", "DownTime");
 	sprintf(EconIndicatorInputNames[choicebuffer_id], "%s", "choicebuffer");
 	sprintf(EconIndicatorInputNames[effortDiscount_id], "%s", "EffortDiscount");
+	sprintf(EconIndicatorInputNames[bycatchDiscount_id], "%s", "BycatchDiscount");
 	sprintf(EconIndicatorInputNames[var_cost_id], "%s", "varcost");
 	sprintf(EconIndicatorInputNames[supp_cost_id], "%s", "suppcost");
 	sprintf(EconIndicatorInputNames[switch_cost_id], "%s", "switchcost");
@@ -271,6 +272,11 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		
 				tot_quota_owned = 0;
 				for(b=0; b<bm->FISHERYprms[i][nsubfleets_id]; b++){
+
+					if(sp == FVD_id){
+						fprintf(llogfp, "%s by %s-%d catch_allowed %e (vs %e)\n", bm->spNAME[sp], bm->fisheryNAME[i], b, bm->QuotaAlloc[i][b][sp][owned_id], no_quota);
+					}
+
 					if(bm->QuotaAlloc[i][b][sp][owned_id] < no_quota)
 						bm->inQuota[i][sp] = 1;
 
@@ -282,7 +288,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				for(b=0; b<bm->FISHERYprms[i][nsubfleets_id]; b++){
 					/* Up date to include  "discard" quota contribution - stored in TACamt from harvest.prm
 					(typically when doing flagTACindcludDiscards so beefing up the total TAC to give room for discards) */
-					if(bm->UseEconQuotaDefine)
+					if(!bm->UseEconQuotaDefine)
 						bm->QuotaAlloc[i][b][sp][owned_id] += (bm->TACamt[sp][i][now_id]* bm->QuotaAlloc[i][b][sp][owned_id] / (tot_quota_owned + small_num));
 					bm->QuotaAlloc[i][b][sp][oldquota_id] = bm->QuotaAlloc[i][b][sp][owned_id];
 					tot_TAC += bm->QuotaAlloc[i][b][sp][owned_id];
@@ -291,7 +297,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				bm->TACamt[sp][i][now_id] = tot_TAC;
 				bm->TACamt[sp][i][old_id] = bm->TACamt[sp][i][now_id];
 
-				//fprintf(llogfp,"Quota on %s is %e kg for %s\n", bm->spNAME[spp_id], bm->TACamt[sp][i][now_id], bm->fisheryNAME[i]);
+				fprintf(llogfp,"Quota on %s is %e kg for %s\n", bm->spNAME[spp_id], bm->TACamt[sp][i][now_id], bm->fisheryNAME[i]);
 
 				trade_sp = (int)(bm->SP_FISHERYprms[sp][i][flagquota_id]);
 				/*if(trade_sp != bm->inQuota[i][sp]){
@@ -357,6 +363,13 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 					for(mth=0; mth<12; mth++){
 						/* Set initial BlackBook bycatch values for the starting year */
 						bm->BlackBook[i][ns][sp][mth][bycatch_id] = bm->BlackBook[i][ns][sp][mth][hist_id] * (1 - loadDetFC) * bm->SP_prms[sp][spconcern_id];
+
+						/*
+						if(i == bm->which_fleet){
+							fprintf(llogfp,"Blackbook_bycatch for %s-%d on %s in mth: %d set = %e (hist: %e, loadDetFC: %e, spconcern: %e)\n", 
+								bm->fisheryNAME[i], ns, bm->spNAME[sp], mth, bm->BlackBook[i][ns][sp][mth][bycatch_id], bm->BlackBook[i][ns][sp][mth][hist_id], loadDetFC, bm->SP_prms[sp][spconcern_id]);
+						}
+						*/
 
 						for(b=0; b<bm->nbox; b++){
 							bm->SpatialDisPUE[i][ns][mth][b] = bm->SpatialCPUE[i][ns][mth][b] * (1 - loadDetFC) * bm->SP_prms[sp][spconcern_id];
@@ -635,6 +648,9 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				portweight[home_port] += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
 			}
 		}
+
+		fprintf(llogfp,"BycatchDiscount rate for %s-%d = %e\n", bm->fisheryNAME[nf], ns, bm->SUBFLEET_ECONprms[nf][ns][bycatchDiscount_id]);
+
 	}
 
 	for(porti=0; porti<bm->K_num_ports; porti++){
@@ -659,12 +675,12 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				/* Don't count recfishing in this as only want commercial quota */
 				tot_TAC += bm->TACamt[sp][nf][now_id];
 
-				//fprintf(llogfp, "%s %s TAC: %e (totTAC: %e)\n", bm->spNAME[sp], bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id], tot_TAC);
+				fprintf(llogfp, "%s %s TAC: %e (totTAC: %e)\n", bm->spNAME[sp], bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id], tot_TAC);
 
 				for(i=0; i<bm->FISHERYprms[nf][nsubfleets_id]; i++){
 					tot_quota_owned += bm->QuotaAlloc[nf][i][sp][owned_id];
 
-					//fprintf(llogfp,"%s by %s-%d owned: %e\n", bm->spNAME[sp], bm->fisheryNAME[nf], i, bm->QuotaAlloc[nf][i][sp][owned_id]);
+					fprintf(llogfp,"%s by %s-%d owned: %e\n", bm->spNAME[sp], bm->fisheryNAME[nf], i, bm->QuotaAlloc[nf][i][sp][owned_id]);
 				}
 			}
 		}
@@ -705,6 +721,9 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	bm->renewTrade = 0;
 	bm->TaxDone = 0;
 
+	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
+		fprintf(llogfp, "%s spconcern: %e\n", bm->spNAME[sp], bm->SP_prms[sp][spconcern_id]);
+	}
 	free(EconomicParamStructArray);
 	return;
 }
@@ -775,6 +794,7 @@ void setEconIndxNameID(MSEBoxModel *bm)
 	sprintf(bm->SUBFLEETeconindxNAME[CurrentCatch_id], "%s", "CurrCatch");
 	sprintf(bm->SUBFLEETeconindxNAME[ShotLength_id], "%s", "ShotLength");
 	sprintf(bm->SUBFLEETeconindxNAME[effortDiscount_id], "%s", "effortDiscount");
+	sprintf(bm->SUBFLEETeconindxNAME[bycatchDiscount_id], "%s", "bycatchDiscount");
 	sprintf(bm->SUBFLEETeconindxNAME[CurrentEffort_id], "%s", "CurrEffort");
 	sprintf(bm->SUBFLEETeconindxNAME[AnnualEffort_id], "%s", "AnnEffort");
 	sprintf(bm->SUBFLEETeconindxNAME[AnnualUtility_id], "%s", "AnnUtil");
@@ -1288,6 +1308,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	fflush(stdout);
 
 	/* General economic fleet dynamics flags */
+	bm->immed_cost_only = (int) readEconValue(bm->ecotest, infile, binary_check, "immed_cost_only");
 	bm->UseConstPrice = (int) readEconValue(bm->ecotest, infile, binary_check, "UseConstPrice");
 	bm->UseEconQuotaDefine = (int) readEconValue(bm->ecotest, infile, binary_check, "UseEconQuotaDefine");
 	bm->UseMinValue = (int) readEconValue(bm->ecotest, infile, binary_check, "UseMinValue");

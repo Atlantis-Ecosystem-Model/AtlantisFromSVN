@@ -67,14 +67,15 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, month = 0, sp = 0, checkmonth = 0, ij = 0, ntarg = 0, nt = 0, ntt = 0, newtarg = 0, nid = 0,
 		found_it = 0, itc = 0, spp_id = 0, last_sp = 0, do_extra = 0, not_bounded = 0, rescale_needed = 0,
-		do_debug = 0, do_debug_base = 0;
+		do_debug = 0, do_debug_base = 0, fdv = 0;
 	double totexpect_return = 0, TripLength = 0, TripCost = 0, ExpEffort = 0, ExpCatch = 0, ans = 0,
 		quota_avail = 0, thiscatch = 0, rndnum = 0, expectedCatch = 0, max_month_effort = 0, rndmax = 0,
 		lost_pi = 0, cumcatch = 0, prop_olease = 0, prop_tlease = 0, expectedEffort = 0, pi_bound = 0,
 		totneweffort = 0, totoldeffort = 0, totallpi = 0, allocedeffort = 0, final_toteffort = 0,
 		remain_effort = 0, totpi = 0, totppi = 0, down_time = 0, rescale_ratio = 0, new_bound = 0,
 		cum_pi = 0, this_profit = 0, this_effort = 0, rescale_effort = 0, ExpExposure = 0,
-		tot_expecteffort = 0, calcTax = 0, check_value = 0;
+		tot_expecteffort = 0, calcTax = 0, check_value = 0, DVscale = 0, DVprice = 0, 
+		oldtotpi = 0, potential_totppi = 0, tolerable_debt = 0, stepE = 0;
 	double min_month_effort = 1;
 
 	/* If no yearly effort plan write last years effort schedule and skip ahead */
@@ -165,7 +166,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 
 				totexpect_return = 0;
 				TripLength = bm->SUBFLEET_ECONprms[nf][ns][max_trip_length_id];
-				TripCost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];
+				//TripCost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];	replaced with pereffort_costs as multiply by exepcted effort later on
+				TripCost = bm->SUBFLEET_ECONprms[nf][ns][pereffort_cost_ind_id];
 				down_time = bm->SUBFLEET_ECONprms[nf][ns][down_time_id];
 				max_month_effort = bm->month_scalar * (1 - down_time) * bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
 
@@ -216,10 +218,47 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							ExpExposure = bm->SP_prms[spp_id][spconcern_id] * bm->BlackBook[nf][ns][sp][month][bycatch_id];
 						} else
 							ExpExposure  = 0;
+
+						/*
+						if(do_debug){
+							fprintf(llogfp,"Time: %e %s-%d on %s TemporalBycatchAvoid: %d, ExpExposure: %e, spconcern: %e, month: %d, Blackbook_bycatch: %e\n",
+								bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->TemporalBycatchAvoid, ExpExposure, bm->SP_prms[spp_id][spconcern_id], month, bm->BlackBook[nf][ns][sp][month][bycatch_id]);
+						}
+						*/
+
 						if(ExpEffort < small_num)
 							ans = 0;
 						else {
 							calcTax = max(bm->SP_FISHERYprms[spp_id][nf][FixedMinTax_id], bm->SP_FISHERYprms[spp_id][nf][tax_id] * bm->SP_FISHERYprms[spp_id][nf][saleprice_id]);
+
+							if(bm->dayt > bm->DVstart){
+								fdv = (int)(bm->FISHERYprms[nf][flagDV_id]);
+								switch(fdv){
+									case noDV_id: /* No use of deemed values so do nothing */
+										DVscale = 0.0;
+										break;
+									case simpleDV_id: /* Deemed value is simple proportion of price, using constant proportions per species per fishery */
+										DVscale = bm->SP_FISHERYprms[spp_id][nf][deemedvalue_id];
+										break;
+									case complexDV_id: /* Deemed value is a proportion estimated explicitly
+													from costs of landing, price of stock, crew share.
+													Trying to give an additional incentive to land rather
+													than discard, so trying to represent a small return
+													to the quota owner 
+														
+													Base the crew share on the first subfleet - FIX may want to generalise this in future
+													*/
+										DVscale = (1.0 - bm->SUBFLEET_ECONprms[nf][0][crewshare_id] - bm->SP_FISHERYprms[spp_id][nf][deemedvalue_id]);
+										if(DVscale < 0.0)
+											DVscale = 0.0;
+										break;
+									default:
+										quit("No such deemed value option, they must be between (none = %d and compound = %d - reset for %s)\n", noDV_id, complexDV_id, bm->fisheryNAME[nf]);
+										break;
+								}
+								DVprice = bm->SP_FISHERYprms[spp_id][nf][saleprice_id] * DVscale;
+							} else
+								DVprice = 0.0;
 							if(bm->OrigEconCalc){
 								/* CPUE based and put ntargets in as trip cost not born by one species individually, but have tax at
 							       species specific level 
@@ -227,15 +266,14 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 								ans = (bm->SP_FISHERYprms[spp_id][nf][saleprice_id] * ExpCatch / (ExpEffort + small_num)) - TripCost / ntarg - calcTax * ExpExposure / (ExpEffort + small_num);
 							} else {
 								/* Maybe more sensible to sum up total expected value here (minus tax) and then take trip cost off for the entire trip below after done the sum */
-								ans = bm->SP_FISHERYprms[spp_id][nf][saleprice_id] * ExpCatch - calcTax * ExpExposure;
+								ans = bm->SP_FISHERYprms[spp_id][nf][saleprice_id] * ExpCatch + ExpExposure * (DVprice - calcTax);
 							}
-
 						}
 						
 						if(do_debug){
 						//if(bm->dayt > bm->checkstart){
-							fprintf(llogfp,"Time: %e %s %s ExpCatch: %e, TripLength: %e price: %e, ExpEffort: %e, TripCost: %e, tax: %e (FixedMinTax_id: %e, tax_id: %e), ExpExposure: %e, ans %e \n",
-								bm->dayt, bm->fisheryNAME[nf], bm->spNAME[sp], ExpCatch, TripLength, bm->SP_FISHERYprms[spp_id][nf][saleprice_id], ExpEffort, TripCost, calcTax, bm->SP_FISHERYprms[spp_id][nf][FixedMinTax_id], bm->SP_FISHERYprms[spp_id][nf][tax_id], ExpExposure, ans);
+							fprintf(llogfp,"Time: %e %s %s YearCheck ans: %e, ExpCatch: %e, TripLength: %e price: %e, ExpEffort: %e, TripCost: %e, DVprice: %e, tax: %e (FixedMinTax_id: %e, tax_id: %e), ExpExposure: %e, ans %e \n",
+								bm->dayt, bm->fisheryNAME[nf], bm->spNAME[sp], ans, ExpCatch, TripLength, bm->SP_FISHERYprms[spp_id][nf][saleprice_id], ExpEffort, TripCost, DVprice, calcTax, bm->SP_FISHERYprms[spp_id][nf][FixedMinTax_id], bm->SP_FISHERYprms[spp_id][nf][tax_id], ExpExposure, ans);
 						}
 
 						if(ans < 0)
@@ -260,8 +298,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					totexpect_return = 0;
 
 				if(do_debug){
-					fprintf(llogfp,"Time: %e %s totexpect_return %e\n",
-						bm->dayt, bm->fisheryNAME[nf], totexpect_return);
+					fprintf(llogfp,"Time: %e %s totexpect_return %e (TripCost: %e, ExpEffort: %e)\n",
+						bm->dayt, bm->fisheryNAME[nf], totexpect_return, TripCost, ExpEffort);
 				}
 
 				/* Normalise pi for stochastic cases so can use it in a probabilistic sense to get final
@@ -716,9 +754,29 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					/* If using total catch - total cost model apply costs to get profitability */
 					if(!bm->OrigEconCalc){
 						//totppi -= TripCost;
-						totppi -= (TripCost * tot_expecteffort);
-						if(totppi < 0.0)
-							totppi = 0.0;
+						tolerable_debt = -1.0 * bm->SUBFLEET_ECONprms[nf][ns][tol_debt_id];
+						potential_totppi = totppi - (TripCost * tot_expecteffort);
+
+						if((bm->dayt < 1) || (bm->dayt < (bm->hist_only_timeout + 360.0)))
+							oldtotpi = potential_totppi;
+						else
+							oldtotpi = bm->SUBFLEET_ECONprms[nf][ns][last_pi_id];
+
+						if(potential_totppi < tolerable_debt){
+							/* Check to see if can contract effort and if still leads to too high debt 
+							   level then don't fish at all */
+
+							stepE = ExpEffort;
+							ExpEffort = (totppi - tolerable_debt) / (TripCost + small_num);
+							if(ExpEffort < 0.0)
+							ExpEffort = 0.0;
+
+							totppi = oldtotpi * ExpEffort / (stepE + small_num);	
+						} else if(potential_totppi < 0.0){
+							/* Else just make sure contract effort appropriately */
+							totppi *= (oldtotpi / (TripCost * tot_expecteffort));
+						} else
+							totppi -= (TripCost * tot_expecteffort);
 					}
 
 					/* Initialise last_pi if at model start or only just ended the historical period */
@@ -894,12 +952,12 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 {
 	int nf = 0, ns = 0, month = 0, sp = 0, ij = 0, last_sp = 0, nt = 0, do_debug_base = 0, do_debug = 0, boats_tied_up = 0,
-		boats_semi_active = 0, spp_id = 0, redo_needed = 0;
+		boats_semi_active = 0, spp_id = 0, redo_needed = 0, fdv = 0;
 	double max_eff_ratio = 0, max_month_effort = 0, cumcatch = 0, tolerable_debt = 0, ntarg = 0,
 		expectedcatch = 0, eff_ratio = 0, effort_adjust = 0, down_time = 0, choice_buffer = 0,
 		effort_correction = 0, check_time = 0, step1 = 0, ans = 0, ExpCatch = 0, ExpEffort = 0,
-		ExpExposure = 0, oldtotpi = 0,
-		this_profit = 0, tot_expecteffort = 0, totppi = 0, TripCost = 0, calcTax = 0;
+		ExpExposure = 0, oldtotpi = 0, DVscale = 0, this_profit = 0, totppi = 0, TripCost = 0, 
+		calcTax = 0, DVprice = 0, potential_totppi = 0, stepE = 0;
 
 	/* If no monthly effort plan skip ahead */
 	if(!bm->MultiPlanEffort)
@@ -924,6 +982,9 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 				} else
 					do_debug = 0;
 
+				//if(do_debug_base && ((nf == dtrawlFD_id) || (nf == dtrawlFDB_id) || (nf == dseineFDB_id)))
+				//	do_debug = 1;
+
 				max_eff_ratio = 0;
 				for(month=bm->MofY; month<12; month++){
 					old_effort[month] = 0;
@@ -938,7 +999,8 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 						continue;
 					}
 			
-					TripCost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];
+					//TripCost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];		replaced with pereffort_costs as multiply by exepcted effort later on
+					TripCost = bm->SUBFLEET_ECONprms[nf][ns][pereffort_cost_ind_id];
 					down_time = bm->SUBFLEET_ECONprms[nf][ns][down_time_id];
 					max_month_effort = bm->month_scalar * (1 - down_time) * bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
 
@@ -997,7 +1059,6 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					if(redo_needed){
 						for(month=bm->MofY; month<12; month++){
 							totppi = 0;
-							tot_expecteffort = 0;
 							ExpEffort = bm->EffortSchedule[nf][ns][month][expect_id];
 							for(sp=0; sp<bm->K_num_fished_sp; sp++){
 								/* If can't catch the group skip ahead */
@@ -1011,20 +1072,61 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 									ExpExposure = bm->SP_prms[spp_id][spconcern_id] * bm->BlackBook[nf][ns][sp][month][bycatch_id];
 								} else
 									ExpExposure  = 0;
+
+								/*
+								if(do_debug){
+									fprintf(llogfp,"Time: %e %s-%d on %s TemporalBycatchAvoid: %d, ExpExposure: %e, spconcern: %e, month: %d, Blackbook_bycatch: %e\n",
+										bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[sp], bm->TemporalBycatchAvoid, ExpExposure, bm->SP_prms[spp_id][spconcern_id], month, bm->BlackBook[nf][ns][sp][month][bycatch_id]);
+								}
+								*/
+
 								if(ExpEffort < small_num)
 									ans = 0;
 								else {
 									calcTax = max(bm->SP_FISHERYprms[spp_id][nf][FixedMinTax_id], bm->SP_FISHERYprms[spp_id][nf][tax_id] * bm->SP_FISHERYprms[spp_id][nf][saleprice_id]);
+									if(bm->dayt > bm->DVstart){
+										fdv = (int)(bm->FISHERYprms[nf][flagDV_id]);
+										switch(fdv){
+											case noDV_id: /* No use of deemed values so do nothing */
+												DVscale = 0.0;
+												break;
+											case simpleDV_id: /* Deemed value is simple proportion of price, using constant proportions per species per fishery */
+												DVscale = bm->SP_FISHERYprms[spp_id][nf][deemedvalue_id];
+												break;
+											case complexDV_id: /* Deemed value is a proportion estimated explicitly
+															from costs of landing, price of stock, crew share.
+															Trying to give an additional incentive to land rather
+															than discard, so trying to represent a small return
+															to the quota owner 
+																
+															Base the crew share on the first subfleet - FIX may want to generalise this in future
+															*/
+												DVscale = (1.0 - bm->SUBFLEET_ECONprms[nf][0][crewshare_id] - bm->SP_FISHERYprms[spp_id][nf][deemedvalue_id]);
+												if(DVscale < 0.0)
+													DVscale = 0.0;
+												break;
+											default:
+												quit("No such deemed value option, they must be between (none = %d and compound = %d - reset for %s)\n", noDV_id, complexDV_id, bm->fisheryNAME[nf]);
+												break;
+										}
+										DVprice = bm->SP_FISHERYprms[spp_id][nf][saleprice_id] * DVscale;
+									} else
+										DVprice = 0.0;
 									if(bm->OrigEconCalc){
+										/* CPUE based and put ntargets in as trip cost not born by one species individually, but have tax at
+										species specific level 
+										*/	
 										ans = (bm->SP_FISHERYprms[spp_id][nf][saleprice_id] * ExpCatch / (ExpEffort + small_num)) - TripCost / ntarg - calcTax * ExpExposure / (ExpEffort + small_num);
 									} else {
-										ans = bm->SP_FISHERYprms[spp_id][nf][saleprice_id] * ExpCatch - calcTax * ExpExposure;
+										/* Maybe more sensible to sum up total expected value here (minus tax) and then take trip cost off for the entire trip below after done the sum */
+										ans = bm->SP_FISHERYprms[spp_id][nf][saleprice_id] * ExpCatch + ExpExposure * (DVprice - calcTax);
 									}
 								}
 
-								//fprintf(llogfp,"Time: %e %s %s ExpCatch: %e, price: %e, ExpEffort: %e, TripCost: %e, tax: %e (FixedMinTax: %e, tax_id: %e), ExpExposure: %e, ans %e \n",
-								//	bm->dayt, bm->fisheryNAME[nf], bm->spNAME[sp], ExpCatch, bm->SP_FISHERYprms[spp_id][nf][saleprice_id], ExpEffort, TripCost, calcTax, bm->SP_FISHERYprms[spp_id][nf][FixedMinTax_id], bm->SP_FISHERYprms[spp_id][nf][tax_id], ExpExposure, ans);
-
+								if(do_debug){
+									fprintf(llogfp,"Time: %e MonthCheck %s %s ans: %e, ExpCatch: %e, price: %e, ExpEffort: %e, TripCost: %e, DVprice: %e, tax: %e (FixedMinTax: %e, tax_id: %e), ExpExposure: %e, ans %e \n",
+										bm->dayt, bm->fisheryNAME[nf], bm->spNAME[sp], ans, ExpCatch, bm->SP_FISHERYprms[spp_id][nf][saleprice_id], ExpEffort, TripCost, DVprice, calcTax, bm->SP_FISHERYprms[spp_id][nf][FixedMinTax_id], bm->SP_FISHERYprms[spp_id][nf][tax_id], ExpExposure, ans);
+								}
 							
 								if(ans < 0)
 									ans = 0;
@@ -1032,18 +1134,48 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 								oldtotpi += pi[nf][ns][month][sp];		// Get the sum of the old values before you update them (one at a time)
 								pi[nf][ns][month][sp] = ans;
 								totppi += pi[nf][ns][month][sp];		// Sum of new values
-								tot_expecteffort += ExpEffort;
+							}
+
+							if(do_debug){
+								fprintf(llogfp, "Time: %e, %s-%d month %d starting totppi: %e ",
+									bm->dayt, bm->fisheryNAME[nf], ns, month, totppi);
 							}
 
 							/* If using total catch - total cost model apply costs to get profitability */
 							if(!bm->OrigEconCalc){
 								//totppi -= TripCost;
-								totppi -= (TripCost * tot_expecteffort);
-								if(totppi < 0.0)
-									totppi = 0.0;
+
+								tolerable_debt = -1.0 * bm->SUBFLEET_ECONprms[nf][ns][tol_debt_id];
+								potential_totppi = totppi - (TripCost * ExpEffort);
+
+								if(potential_totppi < tolerable_debt){
+									/* Check to see if can contract effort and if still leads to too high debt 
+									   level then don't fish at all */
+
+									if(do_debug){
+										fprintf(llogfp,"Time: %e %s-%d contracting ExpEffort from %e ", bm->dayt, bm->fisheryNAME[nf], ns, ExpEffort);
+									}
+									stepE = ExpEffort;
+									ExpEffort = (totppi - tolerable_debt) / (TripCost + small_num);
+									if(ExpEffort < 0.0)
+										ExpEffort = 0.0;
+
+									totppi = oldtotpi * ExpEffort / (stepE + small_num);
+
+								} else if(potential_totppi < 0.0){
+									/* Else just make sure contract effort appropriately */
+									totppi *= (oldtotpi / (TripCost * ExpEffort));
+								} else
+									totppi -= (TripCost * ExpEffort);
 							}
 
 							this_profit = totppi / (oldtotpi + small_num);
+
+							if(do_debug){
+								fprintf(llogfp, "ends with totppi: %e (TripCost: %e, ExpEffort: %e, totcost: %e, tolerable_debt: %e, potential_totppi: %e) lastpi: %e, this_profit: %e\n",
+									totppi, TripCost, ExpEffort, TripCost * ExpEffort, tolerable_debt, potential_totppi, oldtotpi, this_profit);
+							}
+
 						}
 					} 
 					redo_needed = 0;
@@ -1075,12 +1207,22 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 						if(max_eff_ratio > 0){
 							step1 = min(max_month_effort, max_eff_ratio * bm->EffortSchedule[nf][ns][month][expect_id]);
 							redo_needed = 1;
+
+							if(do_debug){
+								fprintf(llogfp,"Time: %e, %s-%d mth %d step1 %e, max_month_effort: %e, max_eff_ratio: %e, expect_effort: %e\n",
+									bm->dayt, bm->fisheryNAME[nf], ns, month, step1, max_month_effort, max_eff_ratio, bm->EffortSchedule[nf][ns][month][expect_id]);
+							}
 						}
 
 						/* Reacting to deemed value adjustment overrides all else */
 						if(this_profit != 1.0){
 							step1 = min(max_month_effort, this_profit * bm->EffortSchedule[nf][ns][month][expect_id]);
 							redo_needed = 1;
+
+							if(do_debug){
+								fprintf(llogfp,"Time: %e, %s-%d mth %d step1 %e, max_month_effort: %e, this_profit: %e, expect_effort: %e\n",
+									bm->dayt, bm->fisheryNAME[nf], ns, month, step1, max_month_effort, this_profit, bm->EffortSchedule[nf][ns][month][expect_id]);
+							}
 						}
 
 						if(redo_needed){
@@ -1098,6 +1240,11 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 								fprintf(llogfp, "Time: %e, %s-%d month %d lowering EffortSchedule: %e, max_effort_ratio: %e\n",
 									bm->dayt, bm->fisheryNAME[nf], ns, month, bm->EffortSchedule[nf][ns][month][expect_id], max_eff_ratio);
 							}
+							
+							if(do_debug){
+								fprintf(llogfp,"Time: %e, %s-%d mth %d new_effort: %e step1 %e\n",
+									bm->dayt, bm->fisheryNAME[nf], ns, month, new_effort[month], step1);
+							}
 
 
 						} else {
@@ -1110,6 +1257,12 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							bm->EffortSchedule[nf][ns][month][expect_id] = max_month_effort;
 							new_effort[month] -= effort_adjust;
 							redo_effort[month] = 1;
+
+							if(do_debug){
+								fprintf(llogfp,"Time: %e, %s-%d mth %d new_effort: %e effort_adjust %e\n",
+									bm->dayt, bm->fisheryNAME[nf], ns, month, new_effort[month], effort_adjust);
+							}
+
 						}
 
 					}
@@ -1117,17 +1270,18 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					/** If profit less than tolerable loss (i.e. negative rent) then don't fish this month */
 					tolerable_debt = -1.0 * bm->SUBFLEET_ECONprms[nf][ns][tol_debt_id];
 					if(tot_marg_rent[nf][ns] < tolerable_debt){
-
-						if(do_debug){
-							fprintf(llogfp,"Time: %e, %s-%d tot_marg_rent: %e so EffortSchedule reduced by %e\n",
-								bm->dayt, bm->fisheryNAME[nf], ns, tot_marg_rent[nf][ns], bm->effort_reduction);
-						}
-
 						effort_correction = bm->effort_reduction * bm->EffortSchedule[nf][ns][bm->MofY][expect_id];
 						bm->EffortSchedule[nf][ns][bm->MofY][expect_id] *= (1 - bm->effort_reduction);
 						new_effort[bm->MofY] -= effort_correction;
 						bm->SUBFLEET_ECONprms[nf][ns][months_crippled_id] += 1;
 						redo_effort[bm->MofY] = 1;
+
+
+						if(do_debug){
+							fprintf(llogfp,"Time: %e, %s-%d month :%d, tot_marg_rent: %e so new_effort %e, effort_correction: %e\n",
+								bm->dayt, bm->fisheryNAME[nf], ns, bm->MofY, tot_marg_rent[nf][ns], new_effort[bm->MofY], effort_correction);
+						}
+
 					} else {
 						if(bm->SUBFLEET_ECONprms[nf][ns][months_crippled_id] > bm->cripple_period){
 							bm->SUBFLEET_ECONprms[nf][ns][cripples_lost_id] += 1;

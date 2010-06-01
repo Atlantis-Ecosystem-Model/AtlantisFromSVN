@@ -337,8 +337,12 @@ void QuotaAllocFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 	}
 
 	readArray(&values, bm->K_num_fisheries, valueStr, fp, no_checking, str);
-	for(i=0; i < bm->K_num_fisheries; i++)
+	for(i=0; i < bm->K_num_fisheries; i++){
 		bm->QuotaAlloc[i][index][speciesIndex][owned_id] = values[i];
+
+		//if(speciesIndex == FVD_id)
+		//	printf("%s by %s-%d = %e\n", bm->spNAME[speciesIndex], bm->fisheryNAME[i], index, bm->QuotaAlloc[i][index][speciesIndex][owned_id]);
+	}
 
 	// Free allocated memory
 	free(values);
