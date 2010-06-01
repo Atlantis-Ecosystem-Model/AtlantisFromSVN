@@ -680,7 +680,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 //		}
 //		fprintf(llogfp,"\n");
 //	}
-	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+	if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
 		printEatDiagnostics(bm, llogfp, 0, wc_id, 3);
 		printEatDiagnostics(bm, llogfp, 0, sed_id, 3);
 		printEatDiagnostics(bm, llogfp, 0, epi_id, 3);

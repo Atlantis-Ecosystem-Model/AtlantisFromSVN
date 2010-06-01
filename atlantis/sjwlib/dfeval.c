@@ -76,7 +76,7 @@ double dfEval(Datafile *df, Variable *v, double r)
     /* Value inbetween - need to interpolate */
     else if( (fabs(v->data[after] - v->missing) > 1e-10) && (fabs(v->data[before] - v->missing) > 1e-10) )
 	val = v->data[before]*(1.0-frac) + v->data[after]*frac;
-    
+
     return(val);
 }
 

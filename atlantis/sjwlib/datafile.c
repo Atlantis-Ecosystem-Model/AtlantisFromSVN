@@ -256,6 +256,7 @@ int dfFindRecord(Datafile *df, double r, int *before, int *after, double *frac) 
 		return (0);
 	}
 
+
 	/* perform binary chop to determine values either side of t */
 	while (ihigh - ilow > 1) {
 		imid = (ilow + ihigh) / 2;

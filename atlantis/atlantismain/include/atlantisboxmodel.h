@@ -977,6 +977,7 @@ to later itcounts)
 #define debug_biology_process 20 //print the biology process function parameters
 #define debug_prey_biology_process 21 //print the biology process function parameter
 #define clam_debug 22
+#define debug_deposit 23	// debug deposition
 
 /***************************************************************************************************
  For Fisheries
@@ -2198,8 +2199,10 @@ Parameter IDS for parameter arrays
 #define supp_cost_id 84				/* Cost of flexibly using gear type of choice */
 #define mgmt_cost_id 85
 #define hold_capacity_id 86			/* Capacity of hold of avaerge vessel in the subfleet */
+#define bycatchDiscount_id 87		/* Bycatch related equivalent of Rich's effortDiscount */
+#define pereffort_cost_ind_id 88	
 
-#define K_sub_fleet_params 87
+#define K_sub_fleet_params 89
 #define K_sub_fleet_reporting 70	/* Number of entries that will be reported on (so doesn't report tol_debt onwards) */
 
 #define K_ecolharvest_indicators 9
@@ -3395,7 +3398,6 @@ typedef struct
 	char   biooxprofile;    /** Oxygen profile */
 	/*@}*/
 
-
 	int	   constrain_wc;	/**< Switch to show whether water column depth is constrained */
 	int	   injection;		/**< Point source switch */
 	int	   atmospherics;	/**< Atmospheric exchange switch */
@@ -4246,6 +4248,7 @@ typedef struct
 	 */
 	/*@{*/
 	atEconomicStructure *atEconomicModule;
+	int     immed_cost_only;       /**< Whether to use immediate or all costs */
 	int		UseConstPrice;		   /**< Whether use constant fish prices through time (1) or dynamically update using market prices */
 	int		UseEconQuotaDefine;	   /**< Whether using econ file TAC in place of harvest file TAC (1) or adding them (0) */
 	int		UseMinValue;		   /**< Whether to use minimum value for a fish in setting quota price (i) or ignore price terms if price is zero (0) */
@@ -4557,7 +4560,7 @@ void    volume_from_dz(MSEBoxModel *bm);
 
 /* Physical routine prototypes */
 double  bioprofile(MSEBoxModel *bm, double z, double scale);
-void    deposit(MSEBoxModel *bm, Box *bp, FPTYPE *m, FPTYPE **newwc, FPTYPE **newsed);
+void    deposit(MSEBoxModel *bm, Box *bp, FPTYPE *m, FPTYPE **newwc, FPTYPE **newsed, FILE *llogfp);
 void    sedprops(MSEBoxModel *bm);
 void    transfer_sed(SedModel *sm, int src_k, int dst_k, double a);
 void    vertgeom(MSEBoxModel *bm, FILE *llogfp);

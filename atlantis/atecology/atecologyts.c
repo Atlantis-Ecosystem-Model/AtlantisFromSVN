@@ -65,6 +65,8 @@ static void readEcologyTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
 	tsRead(buf, *ts);
 
 	/* Check data time units */
+	printf("comparing units %s with %s\n", t_units, (*ts)->t_units);
+
 	if (strcmp(t_units, (*ts)->t_units) != 0)
 		tsNewTimeUnits(*ts, t_units);
 
@@ -177,7 +179,7 @@ void readEnviroForcing(MSEBoxModel *bm, char *key, TimeSeries **ts,
 void readLinearMortalityTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
 		char *t_units, void(*err)(char *format, ...)) {
 
-	printf("Reading in linear mortality time series forcing file\n");
+	printf("Reading in linear mortality time series forcing file with units %s\n", t_units);
 	if (verbose > 1)
 		fprintf(bm->logFile,
 				"Reading in linear mortality time series forcing file\n");
@@ -207,7 +209,7 @@ void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
 				for (b = 0; b < bm->tslinearMort->nv; b++) {
 					if (strcmp(str, bm->tslinearMort->varname[b]) == 0){
 						bm->SP_prms[sp][jmL_scale_id] = b;
-						fprintf(bm->logFile, "%s - bm->SP_prms[sp][jmL_scale_id] = %d\n",str, (int)bm->SP_prms[sp][jmL_scale_id]);
+						//fprintf(bm->logFile, "bm->SP_prms[%s][mL_scale_id] = %d\n",bm->spNAME[sp], (int)bm->SP_prms[sp][mL_scale_id]);
 					}
 				}
 
@@ -215,17 +217,16 @@ void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
 				for (b = 0; b < bm->tslinearMort->nv; b++) {
 					if (strcmp(str, bm->tslinearMort->varname[b]) == 0){
 						bm->SP_prms[sp][mL_scale_id] = b;
-						fprintf(bm->logFile, "%s - bm->SP_prms[sp][mL_scale_id] = %d\n",str, (int)bm->SP_prms[sp][mL_scale_id]);
+						//fprintf(bm->logFile, "%s - bm->SP_prms[sp][mL_scale_id] = %d\n",str, (int)bm->SP_prms[sp][mL_scale_id]);
 					}
 				}
-
 			} else {
 				/* Biomass pool so don't worry about adult and juv values */
 
 				for (b = 0; b < bm->tslinearMort->nv; b++) {
 					if (strcmp(bm->spNAME[sp], bm->tslinearMort->varname[b]) == 0){
 						bm->SP_prms[sp][mL_scale_id] = b;
-						fprintf(bm->logFile, "Biomass pool %s- bm->SP_prms[sp][mL_scale_id] = %d\n",bm->spNAME[sp], (int)bm->SP_prms[sp][mL_scale_id]);
+						//fprintf(bm->logFile, "Biomass pool - bm->SP_prms[%s][mL_scale_id] = %d\n", bm->spNAME[sp], (int)bm->SP_prms[sp][mL_scale_id]);
 					}
 				}
 			}

@@ -585,7 +585,7 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp)
 	int sp = 0, nstock = 0, max_sp = 0, taccount = 0, sp_basket_mem = 0, regtaccount = 0, nreg = 0,
 		co_basket_sp = 0, flagTACparticipate = 0, sp_reg = 0, sp_TAC_mgmt = 0, sp_coTAC_mgmt = 0,
 		nf = 0, cumTripLim_mgmt = 0, Right_To_Count = 0, sp_basketTAC_mgmt = 0, sp_regionalTAC_mgmt = 0,
-		nid = 0, flag_commonpool_TAC = 0, in_quota = 0;
+		nid = 0, flag_commonpool_TAC = 0, in_quota = 0, do_debug = 0;
 	double TAC = 0, basketCatch = 0, regTAC_scale = 0, regC_scale = 0, baseEFF_scale1 = 0, baskEFF_scale1 = 0,
 		regEFF_scale1 = 0, CumCatch = 0;
 	double EFF_scale1 = 1.0;
@@ -613,6 +613,17 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp)
 	flag_commonpool_TAC = (int)(bm->FISHERYprms[fishery_id][flagTACpartipcate_id]);
 	max_sp = (int)(bm->FISHERYprms[fishery_id][max_num_sp_id]);
 
+	if(((bm->debug == debug_fishing) || (bm->debug == debug_effort)) && ((bm->which_fleet == fishery_id) || (bm->which_fleet == No_such_fishery_id)) && (bm->dayt >= bm->checkstart) && (bm->dayt <= bm->checkstop))
+//	if(((bm->which_fleet == fishery_id) || (bm->which_fleet == No_such_fishery_id)) && (bm->dayt >= bm->checkstart) && (bm->dayt <= bm->checkstop))
+		do_debug = 1;
+	else
+		do_debug = 0;
+
+	if(do_debug){
+		fprintf(llogfp,"Time: %e, %s has sp_TAC_mgmt: %d, sp_coTAC_mgmt: %d, cumTripLim_mgmt: %d, sp_basketTAC_mgmt: %d, sp_regionalTAC_mgmt: %d\n",
+			bm->dayt, bm->fisheryNAME[fishery_id], sp_TAC_mgmt, sp_coTAC_mgmt, cumTripLim_mgmt, sp_basketTAC_mgmt, sp_regionalTAC_mgmt);
+	}
+
 	if(!flag_commonpool_TAC){
 		/* Simple or companion TACs per fishery in place */
 		/* Companion TACs - in effect the same as simple except how calculated
@@ -633,30 +644,31 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp)
 					CumCatch += bm->SP_prms[sp][spconcern_id] * bm->TotCumDiscards[sp][fishery_id];
 				}
 
-				/*
-				if(bm->dayt > bm->checkstart)
-					fprintf(llogfp,"Time: %e %s for comgmt in_quota: %d, CumCatch: %e, TAC: %e\n",
-						bm->dayt, bm->spNAME[sp], in_quota, CumCatch, TAC);
-				*/
+				if(do_debug){
+					fprintf(llogfp,"Time: %e %s for %s for mgmt in_quota: %d, CumCatch: %e, TAC: %e (base TAC: %e)\n",
+						bm->dayt, bm->fisheryNAME[fishery_id], bm->spNAME[sp], in_quota, CumCatch, TAC, bm->TACamt[sp][fishery_id][now_id]);
+				}
 
 				if(in_quota && (CumCatch > TAC)){
 					bm->TAC_over[sp][fishery_id][0] = 1;
 					if(bm->dayt > bm->checkstart)
-						fprintf(llogfp,"time: %e, Cumulative catch of %s (%e) is over TAC (%e) for fishery %s\n", bm->dayt, bm->spNAME[sp], bm->TotCumCatch[sp][fishery_id], TAC, bm->fisheryNAME[fishery_id]);
+						fprintf(llogfp,"time: %e, Cumulative catch of %s (Cumcatch %e - totcum_t: %e totcumdis_t %e) is over TAC (%e) for fishery %s\n", 
+							bm->dayt, bm->spNAME[sp], CumCatch, bm->TotCumCatch[sp][fishery_id]* bm->X_CN * mg_2_tonne, bm->TotCumDiscards[sp][fishery_id]* bm->X_CN * mg_2_tonne, TAC, bm->fisheryNAME[fishery_id]);
 					taccount++;
 				}
 			}
 
-			/*
-			if(bm->dayt > bm->checkstart)
+			if(do_debug){
 				fprintf(llogfp,"Time: %e %s comgmt taccount: %d, max_sp: %d\n",
-					bm->dayt, bm->spNAME[sp], taccount, max_sp);
-			*/
+					bm->dayt, bm->fisheryNAME[fishery_id], taccount, max_sp);
+			}
 
-			if((taccount >= max_sp) && !bm->FISHERYprms[fishery_id][closenotice_id]){
-				fprintf(llogfp,"time: %e, due to number of species over TAC (%d vs max_allowed %d) fishery %s closed\n", bm->dayt, taccount, max_sp, bm->fisheryNAME[fishery_id]);
+			if(taccount >= max_sp){
 				baseEFF_scale1 = 0.0;
-				bm->FISHERYprms[fishery_id][closenotice_id] = 1;
+				if(!bm->FISHERYprms[fishery_id][closenotice_id]){
+					fprintf(llogfp,"time: %e, due to number of species over TAC (%d vs max_allowed %d) fishery %s closed\n", bm->dayt, taccount, max_sp, bm->fisheryNAME[fishery_id]);
+					bm->FISHERYprms[fishery_id][closenotice_id] = 1;
+				}
 			} else
 				baseEFF_scale1 = 1.0;
 		} else
@@ -709,15 +721,27 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp)
 						bm->TAC_over[co_basket_sp][fishery_id][0] = 1;
 					}
 
-					fprintf(llogfp,"time: %e, Cumulative basket catch of %s (%e) is over TAC (%e) for fishery %s\n", bm->dayt, bm->spNAME[sp], basketCatch, TAC, bm->fisheryNAME[fishery_id]);
+					if(do_debug){
+						fprintf(llogfp,"time: %e, Cumulative basket catch of %s (%e) is over TAC (%e) for fishery %s\n", 
+							bm->dayt, bm->spNAME[sp], basketCatch, TAC, bm->fisheryNAME[fishery_id]);
+					}
+
 					taccount += nstock;
 				}
 			}
 			max_sp = (int)(bm->FISHERYprms[fishery_id][max_num_sp_id]);
-			if((taccount >= max_sp) && !bm->FISHERYprms[fishery_id][closenotice_id]){
-				fprintf(llogfp,"time: %e, due to number of basket species over TAC (%d vs max_allowed %d) fishery %s closed\n", bm->dayt, taccount, max_sp, bm->fisheryNAME[fishery_id]);
+
+			if(do_debug){
+				fprintf(llogfp,"Time: %e %s comgmt taccount: %d, max_sp: %d\n",
+					bm->dayt, bm->fisheryNAME[fishery_id], taccount, max_sp);
+			}
+
+			if(taccount >= max_sp){
 				baskEFF_scale1 = 0.0;
-				bm->FISHERYprms[fishery_id][closenotice_id] = 1;
+				if(!bm->FISHERYprms[fishery_id][closenotice_id]){
+					fprintf(llogfp,"time: %e, due to number of basket species over TAC (%d vs max_allowed %d) fishery %s closed\n", bm->dayt, taccount, max_sp, bm->fisheryNAME[fishery_id]);
+					bm->FISHERYprms[fishery_id][closenotice_id] = 1;
+				}
 			} else
 				baskEFF_scale1 = 1.0;
 
@@ -750,11 +774,10 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp)
 					if((bm->TotCumCatch[sp][fishery_id] * regC_scale) > TAC){
 						bm->TAC_over[sp][fishery_id][nreg] = 1;
 
-						/*
-						if(bm->dayt > bm->checkstart)
+						if(do_debug){
 							fprintf(llogfp,"time: %e, Cumulative regional catch of %s (%e) is over TAC (%e) for fishery %s in region %d\n",
 								bm->dayt, bm->spNAME[sp], (bm->TotCumCatch[sp][fishery_id] * regC_scale), TAC, bm->fisheryNAME[fishery_id], nreg);
-						*/
+						}
 					}
 				}
 			}
@@ -772,16 +795,17 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp)
 			}
 			max_sp = (int)(bm->FISHERYprms[fishery_id][max_num_sp_id]);
 
-			/*
-			if(bm->dayt > bm->checkstart)
+			if(do_debug){
 				fprintf(llogfp,"Time: %e %s regional taccount: %d, max_sp: %d\n",
-					bm->dayt, bm->spNAME[sp], taccount, max_sp);
-			*/
+					bm->dayt, bm->fisheryNAME[fishery_id], taccount, max_sp);
+			}
 
-			if((taccount >= max_sp) && !bm->FISHERYprms[fishery_id][closenotice_id]){
-				fprintf(llogfp,"time: %e, due to number of regional species over TAC (%d vs max_allowed %d) in every region fishery %s closed\n", bm->dayt, taccount, max_sp, bm->fisheryNAME[fishery_id]);
+			if(taccount >= max_sp){
 				regEFF_scale1 = 0.0;
-				bm->FISHERYprms[fishery_id][closenotice_id] = 1;
+				if(!bm->FISHERYprms[fishery_id][closenotice_id]){
+					fprintf(llogfp,"time: %e, due to number of regional species over TAC (%d vs max_allowed %d) in every region fishery %s closed\n", bm->dayt, taccount, max_sp, bm->fisheryNAME[fishery_id]);
+					bm->FISHERYprms[fishery_id][closenotice_id] = 1;
+				}
 			} else
 				regEFF_scale1 = 1.0;
 		} else
@@ -824,10 +848,18 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp)
 					}
 				}
 			}
-			if((taccount >= max_sp) && !bm->FISHERYprms[fishery_id][closenotice_id]){
-				fprintf(llogfp,"time: %e, due to number of species over TAC (%d vs max_allowed %d) fishery %s closed\n", bm->dayt, taccount, max_sp, bm->fisheryNAME[fishery_id]);
+
+			if(do_debug){
+				fprintf(llogfp,"Time: %e %s comon pool TAC taccount: %d, max_sp: %d\n",
+					bm->dayt, bm->fisheryNAME[fishery_id], taccount, max_sp);
+			}
+
+			if(taccount >= max_sp){
 				baseEFF_scale1 = 0.0;
-				bm->FISHERYprms[fishery_id][closenotice_id] = 1;
+				if(!bm->FISHERYprms[fishery_id][closenotice_id]){
+					fprintf(llogfp,"time: %e, due to number of species over TAC (%d vs max_allowed %d) fishery %s closed\n", bm->dayt, taccount, max_sp, bm->fisheryNAME[fishery_id]);
+					bm->FISHERYprms[fishery_id][closenotice_id] = 1;
+				}
 			} else
 				baseEFF_scale1 = 1.0;
 		} else
@@ -874,7 +906,11 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp)
 							flagTACparticipate = (int)(bm->FISHERYprms[nf][flagTACpartipcate_id]);
 							if(flagTACparticipate){
 								bm->TAC_over[sp][nf][nreg] = 1;
-								//fprintf(llogfp,"time: %e, Cumulative regional catch of %s (%e) is over TAC (%e) for fishery %s in region %d\n", bm->dayt, bm->spNAME[sp], (bm->TotCumCatch[sp][fishery_id] * regC_scale), TAC, bm->fisheryNAME[fishery_id], nreg);
+								
+								if(do_debug){
+									fprintf(llogfp,"time: %e, Cumulative regional catch of %s (%e) is over TAC (%e) for fishery %s in region %d\n", 
+										bm->dayt, bm->spNAME[sp], (bm->TotCumCatch[sp][fishery_id] * regC_scale), TAC, bm->fisheryNAME[fishery_id], nreg);
+								}
 							}
 						}
 					}
@@ -893,8 +929,18 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp)
 				}
 			}
 			max_sp = (int)(bm->FISHERYprms[fishery_id][max_num_sp_id]);
-			if((taccount >= max_sp) && !bm->FISHERYprms[fishery_id][closenotice_id]){
-				fprintf(llogfp,"time: %e, due to number of regional species over TAC (%d vs max_allowed %d) in every region fishery %s closed\n", bm->dayt, taccount, max_sp, bm->fisheryNAME[fishery_id]);
+			
+			if(do_debug){
+				fprintf(llogfp,"Time: %e %s comgmt taccount: %d, max_sp: %d\n",
+					bm->dayt, bm->fisheryNAME[fishery_id], taccount, max_sp);
+			}
+
+			if(taccount >= max_sp){
+				regEFF_scale1 = 0.0;
+				if(!bm->FISHERYprms[fishery_id][closenotice_id]){
+					fprintf(llogfp,"time: %e, due to number of regional species over TAC (%d vs max_allowed %d) in every region fishery %s closed\n", bm->dayt, taccount, max_sp, bm->fisheryNAME[fishery_id]);
+					bm->FISHERYprms[fishery_id][closenotice_id] = 1;
+				}
 				if(cumTripLim_mgmt){
 					/* NOTE: For US style cumulative trip limits (related to overall TAC) that trigger area closures,
 					   the TAC_check equivalent occurs in US_TripLimMgmt() NOT here - this is because it needs to
@@ -903,14 +949,19 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp)
 					*/
 					regEFF_scale1 = 1.0;
 				}
-				bm->FISHERYprms[fishery_id][closenotice_id] = 1;
 			} else
 				regEFF_scale1 = 1.0;
 		} else
-				regEFF_scale1 = 1.0;
+			regEFF_scale1 = 1.0;
 	}
 
 	EFF_scale1 = (baseEFF_scale1 * baskEFF_scale1 * regEFF_scale1);
+
+	if(do_debug){
+		fprintf(llogfp,"Time: %e, %s has EFF_scale1: %e, baseEFF_scale1: %e, baskEFF_scale1: %e, regEFF_scale1: %e\n",
+			bm->dayt, bm->fisheryNAME[fishery_id], EFF_scale1, baseEFF_scale1, baskEFF_scale1, regEFF_scale1);
+	}
+
 	return EFF_scale1;
 }
 

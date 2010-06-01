@@ -41,7 +41,7 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 
-void deposit(MSEBoxModel *bm, Box *bp, FPTYPE *m, FPTYPE **newwc, FPTYPE **newsed)
+void deposit(MSEBoxModel *bm, Box *bp, FPTYPE *m, FPTYPE **newwc, FPTYPE **newsed, FILE *llogfp)
 {
     int n = 0;
     double depvol = 0;
@@ -64,10 +64,15 @@ void deposit(MSEBoxModel *bm, Box *bp, FPTYPE *m, FPTYPE **newwc, FPTYPE **newse
      */
     depvol = solidvol = 0.0;
     for(n=0; n<bm->ntracer; n++) {
-	if( m[n] > 0 ) {
-	    depvol += m[n]/bm->tinfo[n].i_conc;
-	    solidvol += m[n]/bm->tinfo[n].b_dens;
-	}
+		if( m[n] > 0 ) {
+			depvol += m[n]/bm->tinfo[n].i_conc;
+			solidvol += m[n]/bm->tinfo[n].b_dens;
+
+			if((bm->debug == debug_deposit) && (bm->dayt > bm->checkstart)){
+				fprintf(llogfp, "Time: %e, box%d depvol: %e (m: %e, i_conc: %e) and solidvol: %e, b_dens: %e\n",
+					bm->dayt, bp->n, depvol, m[n], bm->tinfo[n].i_conc, solidvol, bm->tinfo[n].b_dens);
+			}
+		}
     }
 
     /* If no deposits, nothing else to do */
@@ -76,6 +81,10 @@ void deposit(MSEBoxModel *bm, Box *bp, FPTYPE *m, FPTYPE **newwc, FPTYPE **newse
 
     depdz = depvol/bp->area;
     newpor = 1.0 - solidvol/depvol;
+
+	if((bm->debug == debug_deposit) && (bm->dayt > bm->checkstart))
+		fprintf(llogfp, "Time: %e, box%d newpor: %e\n", bm->dayt, bp->n, newpor);
+
     /* Check for sensible porosity value - this should not be a problem
      * as the bulk density (b_dens) of a tracer should be greater than
      * its initial deposit concentration (i_conc)
@@ -214,7 +223,14 @@ void deposit(MSEBoxModel *bm, Box *bp, FPTYPE *m, FPTYPE **newwc, FPTYPE **newse
 	    newwc[0][n] *= bp->volume[0]/(bp->volume[0]-newpor*depvol);
     }
     bp->volume[0] -= newpor*depvol;
-    if( bp->volume[0] <= 0.0 )
-	quit("deposit: Bottom water column layer filled with sediment, box %d, t = %.10g\n",bp->n, bm->t);
+	
+	if((bm->debug == debug_deposit) && (bm->dayt > bm->checkstart)){
+		fprintf(llogfp, "Time: %e, box%d depvol: %e newpor: %e\n",
+			bm->dayt, bp->n, depvol, newpor);
+	}
+	if( bp->volume[0] <= 0.0 ){
+		fprintf(llogfp, "Time: %e, box%d deposit: Bottom water column layer filled with sediment - depvol: %e newpor: %e\n", bm->dayt, bp->n, depvol, newpor);
+		quit("deposit: Bottom water column layer filled with sediment, box %d, t = %.10g\n",bp->n, bm->t);
+	}
     bp->dz[0] = bp->volume[0]/bp->area;
 }
