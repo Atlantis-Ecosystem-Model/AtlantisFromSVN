@@ -507,13 +507,6 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				do_debug_dis = 1;
 			}
 
-			/*
-			if((guildcase == FDB_id) && (nf == dseineFDB_id))
-				do_debug_dis = 1;
-			else
-				do_debug_dis = 0;
-			*/
-
 			//if(do_debug_econ_orig && (bm->which_fleet < bm->K_num_fisheries)){
 			if(do_debug_econ_orig && (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model)){
 				if(bm->which_fleet == nf)
@@ -1465,7 +1458,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			discards */
 			if(flagmanage > stock_adapt_mgmt){
 				if(spcat < bm->K_num_fishedtac_sp){
-					if(bm->TAC_over[spcat][nf][this_stock] && !mustkeep)
+					if(bm->TAC_over[spcat][nf][this_stock] && !mustkeep && ((bm->FISHERYprms[nf][flagDV_id] < simpleDV_id) || ((bm->FISHERYprms[nf][flagDV_id] > noDV_id) && (bm->dayt < bm->DVstart))))
 						loadDetFC = 1.0;
 				}
 			}
