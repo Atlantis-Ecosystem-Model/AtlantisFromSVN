@@ -12,7 +12,7 @@ c_sources = atbiolUtil.c atannualbiology.c atbiolmessage.c atbiology.c atbiolset
 	atbiophysics.c atcalibtools.c atecology.c atecologyts.c \
 	atfluxbreakdown.c atmovement.c atprocess.c atq10.c attime.c \
 	atvertprocesses.c atbiolParamIO.c atbiolIOCheck.c atbiolSpeciesParamIO.c \
-	outputEcologyArrays.c atBuildTracer.c atGroupProcesses.c \
+	atBuildTracer.c atGroupProcesses.c \
 	atEcologyModule.c 
 	
 libatecology_a_SOURCES = $(c_sources) $(h_sources)

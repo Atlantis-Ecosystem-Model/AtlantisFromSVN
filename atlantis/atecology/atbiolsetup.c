@@ -4035,7 +4035,7 @@ void setupParamStrings()
 
 	sprintf(paramStrings[q10_id], "%s", "q10_");
 	sprintf(paramStrings[q10_method_id], "%s", "q10_method_");
-	sprintf(paramStrings[q10_optimal_temp_id], "%s", "q10_optional_temp_");
+	sprintf(paramStrings[q10_optimal_temp_id], "%s", "q10_optimal_temp_");
 	sprintf(paramStrings[q10_correction_id], "%s", "q10_correction_");
 }
 

@@ -482,9 +482,10 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 	if(paramID == q10_optimal_temp_id || paramID == q10_correction_id){
 		for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++){
 			if(bm->SP_prms[speciesIndex][q10_method_id] > 0){
-				if (checkFlags[speciesIndex] == FALSE)
+				if (checkFlags[speciesIndex] == FALSE){
 					fprintf(stderr, "atbiolsetup failed to load the %s parameter for the %s species\n", tag, bm->spNAME[speciesIndex]);
-					quit("You have selected the 'Griffith' temperature correction option for this group which makes this parameter mandatory\n");
+					quit("You have selected the 'Griffith' temperature correction option for this group %s which makes this parameter mandatory\n", bm->spNAME[speciesIndex]);
+				}
 			}
 		}
 	}
