@@ -163,9 +163,6 @@
 				RelativePath=".\atvertprocesses.c">
 			</File>
 			<File
-				RelativePath=".\outputEcologyArrays.c">
-			</File>
-			<File
 				RelativePath=".\saveEcologyModule.c">
 			</File>
 		</Filter>
@@ -207,10 +204,10 @@
 			UniqueIdentifier="{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}">
 		</Filter>
 		<File
-			RelativePath="..\atassess\ReadMe.txt">
+			RelativePath=".\ReadMe.txt">
 		</File>
 		<File
-			RelativePath=".\ReadMe.txt">
+			RelativePath="..\atassess\ReadMe.txt">
 		</File>
 	</Files>
 	<Globals>
