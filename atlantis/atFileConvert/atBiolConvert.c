@@ -183,7 +183,7 @@ eat out all food */
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10",					 	"^q10_([A-Z]{2,3})$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10_METHOD",				"^q10_method_");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10_OPTIMAL_TEMP",		"^q10_optional_temp_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10_OPTIMAL_TEMP",		"^q10_optimal_temp_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10_CORRECTION",			"^q10_correction_");
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MAX_MOVE_SALT",			"_max_move_salt$");
