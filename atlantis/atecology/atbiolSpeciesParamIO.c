@@ -479,7 +479,7 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 	}
 
 	/* New temeprature correction values - make sure they are read in when required.*/
-	if(paramID == q10_optimal_temp_id || paramID == q10_optimal_temp_id){
+	if(paramID == q10_optimal_temp_id || paramID == q10_correction_id){
 		for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++){
 			if(bm->SP_prms[speciesIndex][q10_method_id] > 0){
 				if (checkFlags[speciesIndex] == FALSE)
