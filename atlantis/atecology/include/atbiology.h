@@ -180,14 +180,14 @@ double
 	adjust_feed_CEP, KLP_CEP, KUP_CEP, KLP_ZG, KUP_ZG, KL_CEP, KU_CEP, E_CEP,
 	k_pattern, k_patches, Bmaxdepth, Bmindepth, k_roc_food,
 	q_FC_CEP, q_FC_BMD, q_FC_BFD, k_refDL, k_refDR, k_refsDL,
-	hO_BFF, hO_BFF, KO2_BFF, KO2LIM_BFF,
+	hO_BFF, KO2_BFF, KO2LIM_BFF,
 	BFF_CLEAR, KL_BFF, KU_BFF, E_BFF, EDL_BFF,
 	mL_BFF_T15, mL_PWN_T15, mQ_BFF_T15, mQ_PWN_T15, KL_PWN, KU_PWN, E_PWN, mL_jPWN_T15,  mQ_jPWN_T15, mQ_BG_T15;
 
 
 /* Parameters after Q10 adjustments */
 double  KI_PL, KI_PS, KI_MA, KI_SG, KI_DF,
-	 r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D,r_DL,
+	 r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D,
 	mL_MB;
 
 
