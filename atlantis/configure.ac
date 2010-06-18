@@ -77,7 +77,7 @@ AC_CHECK_LIB([m], [abs], [],[
 # Check the csoap lib has been found:
 #AC_CHECK_LIB([csoap], [soap_ctx_new], [], [
 #           exit -1])
-AC_CHECK_LIB(csoap,printf,[LIBS="${LIBS} -lcsoap"])
+#AC_CHECK_LIB(csoap,printf,[LIBS="${LIBS} -lcsoap"])
 
 # FIXME: Replace `main' with a function in `-lnanohttp':
 AC_CHECK_LIB([nanohttp], [herror_code], [], [
@@ -92,7 +92,7 @@ AC_CHECK_LIB([xml2], [xmlXPathFreeObject], [], [
 
 # FIXME: Replace `main' with a function in `-lnetcdf':
 AC_CHECK_LIB([netcdf], [ncopen], [],[
-           echo "NetCDF library is required for Atlantis. Install package netcdfg-dev"
+           echo "NetCDF library is required for Atlantis. Install package libnetcdf-dev"
            exit -1])
 
 # FIXME: Replace `main' with a function in `-lproj':
@@ -135,10 +135,10 @@ AC_CONFIG_FILES([Makefile
                  atlantisUtil/Makefile
                  atlantismain/Makefile
                  atlantismain/atlantis.pc
-                 atlink/Makefile
-                 atCLAMLink/Makefile
                  atmanage/Makefile
                  atphysics/Makefile
+                 atlink/Makefile
+                 atCLAMLink/Makefile
                  sjwlib/Makefile
                  sjwlib/libsjwlib.pc])
 AC_OUTPUT
