@@ -597,6 +597,8 @@ void Eddy_Strength_Update(MSEBoxModel *bm)
 		else
 			bm->boxes[b].eddy = bm->HowFar * (bm->eddy_seasonal[b][0] - bm->eddy_seasonal[b][qrt])
 				+ bm->eddy_seasonal[b][qrt];
+
+
 	}
 	return;
 }
