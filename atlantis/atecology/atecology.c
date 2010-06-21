@@ -734,6 +734,11 @@ void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo
 							+= linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
 
 				}
+			}else{
+				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+					boxLayerInfo->DebugFluxInfo[FunctGroupArray[guild].ageGroupGuilds[cohort]][WC][gain_id] = 0.0;
+					boxLayerInfo->DebugFluxInfo[FunctGroupArray[guild].ageGroupGuilds[cohort]][WC][loss_id] = 0.0;
+				}
 			}
 			break;
 		case BIOMASS:
