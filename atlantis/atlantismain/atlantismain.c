@@ -1238,7 +1238,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	/* Read in the CLAMLinkage input file */
 	//	if(do_CLAMLinkage){
-	//	    readCLAMLinkParams(bm, bm->CLAMLinkageprmIfname);
+	//	     initCLAMLink(bm);
 	//	}
 
 	/* Before start model run make sure any updates to vertebrate numbers due to run.prm rescaling
