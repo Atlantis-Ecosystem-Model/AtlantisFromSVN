@@ -1,4 +1,4 @@
-/**
+/**************************************************************************//**
  \file
  \brief The code to interface with the CLAM model.
  \ingroup atCLAMLink
