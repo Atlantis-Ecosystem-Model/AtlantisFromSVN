@@ -117,10 +117,10 @@
 #include <atImplementationLib.h>
 #include <atComms.h>
 
-#ifdef _WIN32
+//#ifdef _WIN32
 #include "atCLAMLink.h"
 
-#endif
+//#endif
 
 static void Usage(void);
 //static void setkill(void);
