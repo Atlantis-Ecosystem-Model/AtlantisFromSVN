@@ -40,6 +40,9 @@
  then space is allocated for each year of the model run regardless of the
  tassessstart value.
 
+ 03-01-2009 Beth Fulton
+Changed first tassess data to tassesststart+tassessinc (so don't get 3 samples in the first year instead of two)
+
  22-04-2009 Bec Gorton
  Added the atassesssModule code. This structure is used to contain the
  assessment arrays and state data.
@@ -438,11 +441,13 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 			max_nbs = (int) (FunctGroupArray[i].speciesParams[assess_bootstrap_id]);
 	}
 
-	nk = max_nbs + 1;
+	nk = max_nbs+2;  // One spare in case of overlaps
 	NResult = (FPTYPE ***) alloc3d(nk, bm->K_num_cohorts, nyr);
 	ResultToSort = (FPTYPE *) alloc1d(nk);
 	ResultSorted = (FPTYPE *) alloc1d(nk);
 	nbsSort = (int *) i_alloc1d(nk);
+
+	fprintf(llogfp,"nk: %d\n", nk);
 
 	/* Determine maximum vertebrate ageclass size */
 	maxspage = 0;
@@ -484,25 +489,29 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 		totalarea[b] = 0.0;
 	}
 
-	bm->tassess = bm->tassessstart;
-	bm->teatassess = bm->tassessstart;
+	bm->tassess = bm->tassessstart + bm->tassessinc;
+	bm->teatassess = bm->tassessstart + bm->teatassessinc;
 	datain = 0;
 	firstdata = 1;
 
-	numsteps = (int) (floor(364.0 / bm->tassessinc + 0.5) - 1.0);
-	if (numsteps < 0)
-		numsteps = 0;
+	numsteps = (int)(floor(364.0/bm->tassessinc + 0.5));
+	numsteps_orig = numsteps;
 
-	if (bm->flagcont && (numsteps > 0) && (((numsteps + 1) * bm->tassessinc) > 364)) {
-		quit(
-				"With the current configuration of tassessinc (%e) annual samping will fail as would happen after end of year, so won't happen as reset for the new year\n",
-				bm->tassessinc);
+	fprintf(llogfp,"numsteps: %d, tassessinc: %e, ratio: %e\n", numsteps, bm->tassessinc, 364.0/bm->tassessinc);
+
+	if(numsteps < 0){
+		numsteps_orig = 0;
+		numsteps = 1;
+	}
+
+	if(bm->flagcont && (numsteps > 0) && ((numsteps * bm->tassessinc) > 364)){
+		quit("With the current configuration of tassessinc (%e) which gives numsteps = %d annual samping will fail as would happen after end of year, so won't happen as reset for the new year\n",
+			bm->tassessinc, numsteps);
 	}
 
 	bm->sample_now = 1;
 	bm->annual_assess = 0;
-	if (numsteps < 1) {
-		bm->sample_now = 1;
+	if(numsteps_orig < 1){
 		bm->annual_assess = 1;
 	}
 

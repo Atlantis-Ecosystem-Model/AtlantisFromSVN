@@ -56,6 +56,9 @@
  defined in this file. They are opened by a call to WriteAttributes and then closed when
  Close_Attribute_Files is called at the end of the model run.
 
+ 22-06-2010 Bec Gorton
+ Merged trunk changes 1698 into bec_dev branch.
+
  *********************************************************************/
 
 #include <stdio.h>
@@ -69,7 +72,7 @@ void InitAttribArray(MSEBoxModel *bm, FILE *ofp) {
 	int detIndex;
 
 	/* Only initialise at the start of the year - otherwise skip ahead */
-	if (bm->annual_sample)
+	if (bm->annual_sample > 1)
 		return;
 
 	for (b = 0; b < bm->nfzones; b++) {
@@ -447,7 +450,7 @@ void CharismaticAttributes(MSEBoxModel *bm, FILE *ofp) {
 					/* Stock */
 					raw = biolVERTinfo[bstocknums_id][sp][chrt][b];
 					nraw = (int) (ceil(raw));
-					SortLengthWeight(0, 1, sizestocknums_id, z, indx, fishery_id, lngth, nraw, wgt, cmaxsize, attrib_id, &ltc, ofp);
+					SortLengthWeight(bm, 0, 1, sizestocknums_id, z, indx, fishery_id, lngth, nraw, wgt, cmaxsize, attrib_id, &ltc, ofp);
 					nsubages = (int) (ceil(FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
 					for (naa = 0; naa < nsubages; naa++) {
 						/* Assume animal uniformly distributed in age class - may not be right! */
@@ -458,13 +461,13 @@ void CharismaticAttributes(MSEBoxModel *bm, FILE *ofp) {
 
 					/* Catch */
 					raw = biolVERTinfo[bcatchnums_id][sp][chrt][b];
-					nraw = (int) (ceil(raw));
-					SortLengthWeight(0, 1, sizecatchnums_id, z, indx, fishery_id, lngth, nraw, wgt, cmaxsize, attrib_id, &ltc, ofp);
+					nraw = (int)(ceil(raw));
+					SortLengthWeight(bm,0,1,sizecatchnums_id,z,indx,fishery_id,lngth,nraw,wgt,cmaxsize,attrib_id,&ltc,ofp);
 
 					/* Discards */
 					raw = biolVERTinfo[bdiscards_id][sp][chrt][b];
-					nraw = (int) (ceil(raw));
-					SortLengthWeight(0, 1, sizediscardnums_id, z, indx, fishery_id, lngth, nraw, wgt, cmaxsize, attrib_id, &ltc, ofp);
+					nraw = (int)(ceil(raw));
+					SortLengthWeight(bm,0,1,sizediscardnums_id,z,indx,fishery_id,lngth,nraw,wgt,cmaxsize,attrib_id,&ltc,ofp);
 
 					if (bm->sample_now) {
 
@@ -558,7 +561,7 @@ void FisheriesAttributes(MSEBoxModel *bm, FILE *ofp)
  as the collected records */
 {
 	int b = 0, i = 0, k = 0, z = 0, chrt = 0, j = 0, bb = 0, nraw = 0, indx = 0, nf = 0, ij = 0, sp_id = 0, fishery_id = 0, done_already = 0, sp = 0, ltc = 0;
-	FPTYPE raw = 0, wgt = 0, lngth = 0, correct_size = 0;
+	FPTYPE raw = 0, wgt = 0, lngth = 0, correct_size = 0, flagspeffortmodel;
 	int cmaxsize = bm->K_num_size - 1;
 
 	if (verbose) {
@@ -567,7 +570,7 @@ void FisheriesAttributes(MSEBoxModel *bm, FILE *ofp)
 	}
 
 	/* Reset the totals to zero */
-	if (!bm->annual_sample) {
+	if (bm->annual_sample == 1) {
 		for (b = 0; b < bm->nbox; b++) {
 			for (i = 0; i < bm->K_num_tot_sp; i++) {
 				if (FunctGroupArray[i].isImpacted == TRUE) {
@@ -578,19 +581,25 @@ void FisheriesAttributes(MSEBoxModel *bm, FILE *ofp)
 				}
 			}
 		}
+	}
 
-		/* Get totals since last raw period (e.g. sum over the year)
+		/* Get totals for the year (e.g. sum over the year)
 		 */
+	if(bm->annual_sample == numsteps){
 		for (b = 0; b < bm->nbox; b++) {
 			if (bm->boxes[b].type != BOUNDARY) {
 				for (k = 0; k < bm->K_num_tot_sp; k++) {
 					if (FunctGroupArray[k].isFished == TRUE) {
 						for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 							/* Assign values */
-							for (ij = 0; ij < bm->boxes[b].nz; ij++)
-								fishery[fcatch_id][nf][k][b][attrib_id] += bm->CumCatch[k][nf][b][ij];
-							fishery[feffort_id][nf][k][b][attrib_id] += bm->CumEffort[nf][b];
-							fishery[fdiscards_id][nf][k][b][attrib_id] += bm->CumDiscards[k][nf][b];
+							flagspeffortmodel = (int)(bm->FISHERYprms[nf][flageffortmodel_id]);
+							if((flagspeffortmodel != rec_effort) && (flagspeffortmodel != rec_econ_model)){
+								/* Only collect states for commerical fisheries */
+								for (ij = 0; ij < bm->boxes[b].nz; ij++)
+									fishery[fcatch_id][nf][k][b][attrib_id] += bm->CumCatch[k][nf][b][ij];
+								fishery[feffort_id][nf][k][b][attrib_id] += bm->CumEffort[nf][b];
+								fishery[fdiscards_id][nf][k][b][attrib_id] += bm->CumDiscards[k][nf][b];
+							}
 						}
 					}
 				}
@@ -711,7 +720,7 @@ void FisheriesAttributes(MSEBoxModel *bm, FILE *ofp)
 		fprintf(stderr, "Fisheries sizes\n");
 
 	/* Initialise the bins */
-	if (!bm->annual_sample) {
+	if (bm->annual_sample == 1) {
 		for (i = 0; i < bm->K_num_size; i++) {
 			for (b = 0; b < bm->nfzones; b++) {
 				for (k = 0; k < bm->K_num_tot_sp; k++) {
@@ -739,11 +748,11 @@ void FisheriesAttributes(MSEBoxModel *bm, FILE *ofp)
 					lngth = GetLength(wgt, indx);
 					raw = biolVERTinfo[bcatchnums_id][sp][chrt][b];
 					nraw = (int) (ceil(raw));
-					SortLengthWeight(1, 1, sizecatchnums_id, z, indx, fishery_id, lngth, nraw, wgt, cmaxsize, attrib_id, &ltc, ofp);
+					SortLengthWeight(bm, 1, 1, sizecatchnums_id, z, indx, fishery_id, lngth, nraw, wgt, cmaxsize, attrib_id, &ltc, ofp);
 
 					raw = biolVERTinfo[bdiscards_id][sp][chrt][b] / (wgt + TINY);
-					nraw = (int) (ceil(raw));
-					SortLengthWeight(1, 1, sizediscardnums_id, z, indx, fishery_id, lngth, nraw, wgt, cmaxsize, attrib_id, &ltc, ofp);
+					nraw = (int)(ceil(raw));
+					SortLengthWeight(bm,1,1,sizediscardnums_id,z,indx,fishery_id,lngth,nraw,wgt,cmaxsize,attrib_id,&ltc,ofp);
 				}
 			}
 		}
@@ -807,7 +816,7 @@ void FisheriesAttributes(MSEBoxModel *bm, FILE *ofp)
 		}
 
 		/* Correct vertebrate estimates for number of samples in the year */
-		correct_size = numsteps + 1.0;
+		correct_size = numsteps;
 		for (z = 0; z < bm->nfzones; z++) {
 			for (sp = 0; sp < bm->K_num_invfished; sp++) {
 				for (j = 0; j < (fdiscards_id + 1); j++) {
@@ -836,7 +845,7 @@ void FishAttributes(MSEBoxModel *bm, FILE *ofp)
 		fprintf(stderr, "Fish attributes\n");
 
 	/* Initialise the bins */
-	if (!bm->annual_sample) {
+	if (bm->annual_sample == 1) {
 		for (i = 0; i < bm->K_num_size; i++)
 			for (b = 0; b < bm->nfzones; b++)
 				for (k = 0; k < bm->K_num_tot_sp; k++)
@@ -888,7 +897,7 @@ void FishAttributes(MSEBoxModel *bm, FILE *ofp)
 					bioms = raw * wgt;
 					biom[indx][z][attrib_id] += bioms;
 					nraw = (int) (floor(raw));
-					SortLengthWeight(0, 1, sizestocknums_id, z, indx, fishery_id, lngth, nraw, wgt, cmaxsize, attrib_id, &ltc, ofp);
+					SortLengthWeight(bm, 0, 1, sizestocknums_id, z, indx, fishery_id, lngth, nraw, wgt, cmaxsize, attrib_id, &ltc, ofp);
 					nsubages = (int) (ceil(FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
 					for (naa = 0; naa < nsubages; naa++) {
 						/* Assume animal uniformly distributed in age class - may not be right! */
@@ -897,7 +906,7 @@ void FishAttributes(MSEBoxModel *bm, FILE *ofp)
 						LengthAgeKey(z, indx, cmaxsize, lngth, cage, cmaxage, ninsubage, attrib_id);
 					}
 					/* Get estimate of catchability */
-					SortLengthWeight(0, 2, sizeselectnums_id, z, indx, fishery_id, lngth, nraw, wgt, cmaxsize, attrib_id, &ltc, ofp);
+					SortLengthWeight(bm, 0, 2, sizeselectnums_id, z, indx, fishery_id, lngth, nraw, wgt, cmaxsize, attrib_id, &ltc, ofp);
 
 					if (bm->sample_now) {
 						/* Production */
@@ -1037,7 +1046,7 @@ void FishAttributes(MSEBoxModel *bm, FILE *ofp)
 		}
 
 		/* Correct vertebrate estimates for number of samples in the year */
-		correct_size = numsteps + 1.0;
+		correct_size = numsteps;
 		for (z = 0; z < bm->nfzones; z++) {
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isVertebrate == TRUE) {
@@ -1163,7 +1172,6 @@ void RealStomachs(MSEBoxModel *bm, FILE *ofp) {
 	Normalise_AvailFood(bm, intruediet);
 	Normalise_AvailFood(bm, offtruediet);
 	Normalise_AvailFood(bm, tottruediet);
-
 	//	for (pred = 0; pred < bm->K_num_tot_assess; pred++) {
 	//		sumin = 0.0;
 	//		sumoff = 0.0;
@@ -1183,7 +1191,12 @@ void RealStomachs(MSEBoxModel *bm, FILE *ofp) {
 	//		}
 	//	}
 
-	CalculateTrophicLevels(bm, trueTL, intruediet, offtruediet, tottruediet, ofp);
+//	CalculateTrophicLevels(bm, trueTL, intruediet, offtruediet, tottruediet, ofp);
+
+	CalculateTrophicLevels(bm, trueTL[0], intruediet, 0, ofp);
+	CalculateTrophicLevels(bm, trueTL[1], offtruediet, 1, ofp);
+	CalculateTrophicLevels(bm, trueTL[2], tottruediet, 2, ofp);
+
 
 	return;
 

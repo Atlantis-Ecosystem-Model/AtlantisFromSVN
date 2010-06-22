@@ -335,6 +335,7 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 
 	createNode(fp, groupingNode, "flaghighgrading", "1=high grading, 0=no high grading", "", BOOLEAN, "0");
 	createNode(fp, groupingNode, "flagmarketdiscard", "1=market-based discarding, 0=not on", "", BOOLEAN, "0");
+	createNode(fp, groupingNode, "UpdateMaxSalePrice", "", "", BOOLEAN, "0");
 
 	createNode(fp, groupingNode, "flagendangered", "1=endangered group status effect effort allocation, 0=off", "", BOOLEAN, "0");
 	createNode(fp, groupingNode, "flagmpa", " 0=no mpa for any group, 1=mpas for at least one group", "", BOOLEAN, "0");

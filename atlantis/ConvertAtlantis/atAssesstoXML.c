@@ -9,6 +9,9 @@
  08-04-2010 Bec Gorton
  Removed the CON input array as we can just use the isConsumer flag in the functional group input file.
 
+ 22-06-2010 Bec Gorton
+ Merged trunk changes 1698 into bec_dev.
+
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -138,6 +141,8 @@ void AssessFlagXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 	createNode(fp, groupingNode, "tassessstart", "Assesment start day", "d", FLOAT, "1");
 	createNode(fp, groupingNode, "tassessinc", "Basic assessment increment - Collect data every x days", "d", FLOAT, "1");
 	createNode(fp, groupingNode, "teatassessinc", "Collect diet information every x number of timesteps", "d", FLOAT, "1");
+
+	createNode(fp, groupingNode, "tClassicalAssessStart", "Time that classical assessment model starts", "d", FLOAT, "1");
 
 	createNode(fp, groupingNode, "flaggen", "Whether to generate random numbers (1) or read them in (0)", "", BOOLEAN, "1");
 	createNode(fp, groupingNode, "flagpatchy", "Whether want patchy temporal sampling (1) or monitoring at a regular frequency (0)", "", BOOLEAN, "1");

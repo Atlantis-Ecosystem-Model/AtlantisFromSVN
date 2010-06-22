@@ -439,6 +439,7 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	bm->flagincidmort = (int) (readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagincidmort"));
 	bm->flaghighgrading = (int) (readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flaghighgrading"));
 	bm->flagmarketdiscard = (int) (readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagmarketdiscard"));
+	bm->UpdateMaxSalePrice = (int) (readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "UpdateMaxSalePrice"));
 
 	/* General management related flags */
 	bm->flagendangered = (int) (readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagendangered"));

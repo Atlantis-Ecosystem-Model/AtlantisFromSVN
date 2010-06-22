@@ -193,7 +193,7 @@ void Effort_Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 //				buyernf = step1 % tnf;								/* Finding the fishery_id *
 //				buyermonth = (int)floor(ROUNDGUARD + (linearPI[sp][idd_id][b])) % nm;		/* Finding the month_id *
 //				down_time = bm->SUBFLEET_ECONprms[buyernf][buyerns][down_time_id];
-//				max_month_effort = 30.0 * (1 - down_time) * bm->SUBFLEET_ECONprms[buyernf][buyerns][nboat_id];
+//				max_month_effort = bm->month_scalar * (1 - down_time) * bm->SUBFLEET_ECONprms[buyernf][buyerns][nboat_id];
 //
 //				/* The expected increase in catch by filling the current month *
 //				if((max_month_effort - bm->EffortSchedule[buyernf][buyerns][buyermonth][expect_id] >= 1) && (bm->MargRent[buyernf][buyerns][sp][buyermonth] >= 0)){
@@ -259,7 +259,7 @@ void Effort_Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 //				break;
 //
 //			down_time = bm->SUBFLEET_ECONprms[buyernf][buyerns][down_time_id];
-//			max_month_effort = 30.0 * (1 - down_time) * bm->SUBFLEET_ECONprms[buyernf][buyerns][nboat_id];
+//			max_month_effort = bm->month_scalar * (1 - down_time) * bm->SUBFLEET_ECONprms[buyernf][buyerns][nboat_id];
 //			trade(bm, sp, bm->MofY, buyernf, buyerns, sellernf, sellerns, demand, supply, buyermonth, sellermonth, max_month_effort, &remain_demand, &remain_supply, llogfp);
 //
 //			/* Need to recalculate expected catch and planned effort as just changed schedule in
@@ -387,7 +387,7 @@ void Effort_Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 //				break;
 //
 //			down_time = bm->SUBFLEET_ECONprms[buyernf][buyerns][down_time_id];
-//			max_month_effort = 30.0 * (1 - down_time) * bm->SUBFLEET_ECONprms[buyernf][buyerns][nboat_id];
+//			max_month_effort = bm->month_scalar * (1 - down_time) * bm->SUBFLEET_ECONprms[buyernf][buyerns][nboat_id];
 //			trade(bm, sp, bm->MofY, buyernf, buyerns, sellernf, sellerns, demand, supply, buyermonth, sellermonth, max_month_effort, &remain_demand, &remain_supply, llogfp);
 //		}
 //	}

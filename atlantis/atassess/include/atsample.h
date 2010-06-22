@@ -261,7 +261,7 @@ FPTYPE k_varsalt, k_varphys, k_varnuts, k_varprocs, k_varphytl, k_varphyts, k_va
 
 FPTYPE TINY, minpool;
 
-int firstdata, numsteps, datain, nextij, nexteatij;
+int firstdata, numsteps, numsteps_orig, datain, nextij, nexteatij;
 
 FPTYPE **spKAvg;
 FPTYPE **spKVar;
@@ -305,10 +305,11 @@ FPTYPE GetWeight(FPTYPE l, int i);
 void LengthAgeKey(int z, int i, int ni, FPTYPE l, int c, int cmax, FPTYPE n, int id);
 FPTYPE Selectivity(FPTYPE li, int i, FPTYPE av, int err, FILE *ofp);
 void
-SortLengthWeight(int casetype, int flag, int ni, int z, int i, int fishery_id, FPTYPE l, FPTYPE num, FPTYPE w, int ci, int id, int *lengthclass, FILE *ofp);
+SortLengthWeight(MSEBoxModel *bm, int casetype, int flag, int ni, int z, int i, int fishery_id, FPTYPE l, FPTYPE num, FPTYPE w, int ci, int id, int *lengthclass, FILE *ofp);
+
 
 /* Diet sampDemersal_DC routines */
-void CalculateTrophicLevels(MSEBoxModel *bm, FPTYPE ***tl, FPTYPE ****indiet, FPTYPE ****offdiet, FPTYPE ****totdiet, FILE *ofp);
+void CalculateTrophicLevels(MSEBoxModel *bm, double **tl, double ****diet, int tlzone, FILE *llogfp);
 
 void setPreferenceMatrix(MSEBoxModel *bm, FILE *ofp);
 void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp);
@@ -476,7 +477,7 @@ void RegressionCPUEFunkVal(int ndim, int nid, int YrMax, FPTYPE *X, FPTYPE *SS);
 void RegressionFunkVal(int ndim, int YrMax, FPTYPE *X, FPTYPE *SS);
 
 /* Percentile calculation */
-void CalcPercentile(FPTYPE *EstToSort, FPTYPE *SortedResults, int *SortRank, int nbs, int nchrt, int YrMax);
+void CalcPercentile(FPTYPE *EstToSort, FPTYPE *SortedResults, int *SortRank, int nbs, int nchrt, int YrMax, FILE *ofp);
 
 /* Writing out assessment result routines and files */
 void WriteAssessOut(MSEBoxModel *bm, int ij);

@@ -10,6 +10,9 @@
  *
  *	14-05-2010 Bec Gorton
  *	Added code to read in the assessDataStream_id species params.
+ *
+ *	2-06-2010 Bec Gorton
+ *	Merged trunk changes 1698 into bec_dev. Added code to read in the tClassicalAssessStart parameter.
  */
 
 /*  Open library routines */
@@ -77,6 +80,12 @@ void readAssessFlagXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	bm->tassessinc = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tassessinc");
 	/* Year of the stomach record increment */
 	bm->teatassessinc = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "teatassessinc");
+	/* Time that classical assessment model starts */
+	bm->tClassicalAssessStart = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tClassicalAssessStart");
+
+	if(bm->tClassicalAssessStart < (bm->tassessstart = 3650.0))
+		warn("Time between start of surveys (day %e) and start of assessments (day %e) is less than 10 years (3650.0 days), this may cause problems\n", bm->tassessstart, bm->tClassicalAssessStart);
+
 	/* Whether generating or loading sampling frequency */
 	bm->flaggen = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flaggen");
 	/* Whether using patchy sampling */

@@ -1,23 +1,19 @@
-///*******************************************************************//**
-//\file
-//\brief Functions to load parameters from the economic input file.
-//\ingroup ateconomic
-//
-//    File:			atbiolParamIO.c
-//
-//    Purpose:        Functions to load parameters from the economic input file.
-//
-//
-//    Revisions:      20/05/2008 Bec Gorton
-//
-//					Made sure each function prints its name if the species
-//					index or fishery index is not found.
-//
-//					04-11-2009 Bec Gorton
-//					Merged Beths bycatch incentiev code - revision 961.
-//					Added the taxFunction and renamed the CPUE function.
-//
-//*********************************************************************/
+/*******************************************************************//**
+\file
+\brief Functions to load parameters from the economic input file.
+\ingroup ateconomic
+
+    File:			atbiolParamIO.c
+
+    Purpose:        Functions to load parameters from the economic input file.
+
+
+    Revisions:      20/05/2008 Bec Gorton
+
+					Made sure each function prints its name if the species
+					index or fishery index is not found.
+
+*********************************************************************/
 //
 ///*  Open library routines */
 //#include <stdio.h>
@@ -25,14 +21,14 @@
 //#include <stdlib.h>
 //#include <math.h>
 //#include <ctype.h>
+//#include <malloc.h>
 //#include <sjwlib.h>
 //#include <netcdf.h>
 //#include <ateconomic.h>
-//#include <regex.h>
 //#include <hash.h>
+//#include <regex.h>
 //#include <regExUtil.h>
-//#include <atXMLUtil.h>
-//#include <atHashUtil.h>
+//#include <atlantisutil.h>
 //#include "ateconParamIO.h"
 //
 //
@@ -54,7 +50,7 @@
 //void setUpEconTagStruct(MSEBoxModel *bm)
 //{
 //	// Work out how many regular expressions there will be.
-//	numEconomicParams = 11;
+//	numEconomicParams = 12;
 //	EconomicParamStructArray = (TagParamStruct *)malloc(sizeof(TagParamStruct) * numEconomicParams);
 //
 //	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_MARKET",			marketFunction,					addMarketChecks);
@@ -66,6 +62,7 @@
 //	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_CPUE",			SpatialCPUEFunction,			addSpatialCPUEChecks);
 //	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_SALEPRICE",		salePriceFunction,				addSalePriceChecks);
 //	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_TAX",			taxFunction,					addtaxChecks);
+//	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_DV",				DVFunction,						addDVChecks);
 //	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_ECON_IND",		SUBFLEET_ECONprmsFunction,		addEconIndCheck);
 //	at_addTag(EconomicParamStructArray, &paramIndex, "FLAG_ENTRY_INPUT",	ECON_INDFunction,				addEntryCheck);
 //}
@@ -86,7 +83,7 @@
 //*/
 //void marketFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 //{
-//	FPTYPE *values = 0;
+//	double *values = 0;
 //	int index, paramIndex;
 //	char *lastLetter;
 //	int sp;
@@ -130,7 +127,7 @@
 //*/
 //void marketMonthFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 //{
-//	FPTYPE *values = 0;
+//	double *values = 0;
 //	int index;
 //	char *lastLetter;
 //	int sp;
@@ -165,7 +162,7 @@
 //*/
 //void fuelMonthFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 //{
-//	FPTYPE *values = 0;
+//	double *values = 0;
 //	int counter = 12;
 //	int i;
 //
@@ -189,7 +186,7 @@
 //
 //void SUBFLEET_ECONprmsFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 //{
-//	FPTYPE *values = 0;
+//	double *values = 0;
 //	char *paramStr;
 //	char fisheryStr[50];
 //	char *strPtr;
@@ -205,7 +202,7 @@
 //	paramStr++;
 //
 //	// Right - now get the fisheryIndex.
-//	fisheryIndex = getFisheryIndex(bm, fisheryStr);
+//	fisheryIndex = getArrayIndex(bm->fisheryNAME, bm->K_num_fisheries, fisheryStr);
 //
 //	if(fisheryIndex == -1)
 //		quit("SUBFLEET_ECONprmsFunction - fishery Index not found %s, original parameter = %s\n", fisheryStr, str);
@@ -261,7 +258,7 @@
 //	*/
 //void ECON_INDFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 //{
-//	FPTYPE *values = 0;
+//	double *values = 0;
 //	char econStr[50];
 //	char *entryStr, *strPtr;
 //	int entryIndex, econIndex, i;
@@ -320,7 +317,7 @@
 //*/
 //void QuotaAllocFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 //{
-//	FPTYPE *values = 0;
+//	double *values = 0;
 //	int index, speciesIndex, i;
 //	char *lastLetter, *strPtr;
 //	char speciesStr[50];
@@ -332,10 +329,13 @@
 //
 //	strPtr = strchr(speciesStr, '_');
 //	*strPtr = '\0';
-//	speciesIndex = getSpeciesIndex(bm, speciesStr);
+//	speciesIndex = getGuildSpeciesIndex(bm, speciesStr);
 //	if(speciesIndex == -1)
-//		quit("QuotaAllocFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
-//
+//	{
+//		speciesIndex = getSpeciesIndex(bm, speciesStr);
+//		if(speciesIndex == -1)
+//			quit("QuotaAllocFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
+//	}
 //
 //	readArray(&values, bm->K_num_fisheries, valueStr, fp, no_checking, str);
 //	for(i=0; i < bm->K_num_fisheries; i++)
@@ -357,7 +357,7 @@
 //void salePriceFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 //{
 //	char tempStr[50];
-//	FPTYPE *values = 0;
+//	double *values = 0;
 //	int i, speciesIndex;
 //	char *strPtr;
 //
@@ -365,10 +365,12 @@
 //	strPtr = strstr(tempStr, "saleprice");
 //	*strPtr = '\0';
 //
-//	speciesIndex = getSpeciesIndex(bm, tempStr);
+//	speciesIndex = getGuildSpeciesIndex(bm, tempStr);
 //	if(speciesIndex == -1)
 //	{
-//		quit("salePriceFunction - Failed to find a match for the species name %s, original parameter = %s\n", tempStr, str);
+//		speciesIndex = getSpeciesIndex(bm, tempStr);
+//		if(speciesIndex == -1)
+//			quit("salePriceFunction - Failed to find a match for the species name %s, original parameter = %s\n", tempStr, str);
 //	}
 //	readArray(&values, bm->K_num_fisheries, valueStr, fp, no_checking, str);
 //
@@ -398,7 +400,7 @@
 //void BlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 //{
 //	char tempStr[50];
-//	FPTYPE *values = 0;
+//	double *values = 0;
 //	int index,  monthIndex,  i, speciesIndex;
 //	char *lastLetter, *speciesStr, *strPtr;
 //	char monthStr[50];
@@ -421,12 +423,15 @@
 //	strPtr = strchr(speciesStr, '_');
 //	*strPtr = '\0';
 //
-//	speciesIndex = getSpeciesIndex(bm, speciesStr);
+//	speciesIndex = getGuildSpeciesIndex(bm, speciesStr);
 //	if(speciesIndex == -1)
 //	{
-//		quit("BlackBookFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
+//		speciesIndex = getSpeciesIndex(bm, speciesStr);
+//		if(speciesIndex == -1)
+//		{
+//			quit("BlackBookFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
+//		}
 //	}
-//
 //	readArray(&values, bm->K_num_fisheries, valueStr, fp, no_checking, str);
 //	for(i=0; i < bm->K_num_fisheries; i++)
 //		bm->BlackBook[i][index][speciesIndex][monthIndex][hist_id] = values[i];
@@ -447,7 +452,7 @@
 //void SpatialBlackBookFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 //{
 //	char tempStr[50];
-//	FPTYPE *values = 0;
+//	double *values = 0;
 //	int index, monthIndex, i, fisheryIndex;
 //	char *lastLetter, *fisheryStr, *strPtr;
 //	char monthStr[50];
@@ -472,7 +477,7 @@
 //	*strPtr = '\0';
 //
 //	// Right - now get the fisheryIndex.
-//	fisheryIndex = getFisheryIndex(bm, fisheryStr);
+//	fisheryIndex = getArrayIndex(bm->fisheryNAME, bm->K_num_fisheries, fisheryStr);
 //
 //	if(fisheryIndex == -1){
 //		quit("SpatialBlackBookFunction - fishery Index not found %s, original parameter = %s\n", fisheryStr, str);
@@ -509,7 +514,7 @@
 //void SpatialCPUEFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 //{
 //	char tempStr[50];
-//	FPTYPE *values = 0;
+//	double *values = 0;
 //	int i, fisheryIndex, monthIndex, index;
 //	char monthStr[50];
 //	char *fisheryStr, *strPtr, *lastLetter;
@@ -536,13 +541,17 @@
 //	*strPtr = '\0';
 //
 //	// Right - now get the fisheryIndex.
-//	fisheryIndex = getFisheryIndex(bm,fisheryStr);
+//	fisheryIndex = getArrayIndex(bm->fisheryNAME, bm->K_num_fisheries, fisheryStr);
 //	if(fisheryIndex == -1)
 //		quit("SpatialCPUEFunction - fishery Index not found %s, original parameter = %s\n", fisheryStr, str);
 //
 //	readArray(&values, bm->nbox, valueStr, fp, no_checking, str);
-//	for(i=0; i < bm->nbox; i++)
+//	for(i=0; i < bm->nbox; i++){
 //		bm->SpatialCPUE[fisheryIndex][index][monthIndex][i] = values[i];
+//
+//		/* Start with VPUE matching CPUE */
+//		bm->SpatialVPUE[fisheryIndex][index][monthIndex][i] = bm->SpatialCPUE[fisheryIndex][index][monthIndex][i];
+//	}
 //
 //	// Free allocated memory
 //	free(values);
@@ -555,7 +564,7 @@
 //*/
 //void TowTimeFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 //{
-//	FPTYPE *values = 0;
+//	double *values = 0;
 //	char fisheryStr[50];
 //	char *strPtr;
 //	int fisheryIndex, i;
@@ -568,7 +577,7 @@
 //		strPtr = fisheryStr + strlen("TowTime");
 //
 //		// Right - now get the fisheryIndex.
-//		fisheryIndex = getFisheryIndex(bm, fisheryStr);
+//		fisheryIndex = getArrayIndex(bm->fisheryNAME, bm->K_num_fisheries, strPtr);
 //		if(fisheryIndex == -1)
 //			quit("TowTimeFunction - fishery Index not found %s, original parameter = %s\n", fisheryStr, str);
 //
@@ -580,7 +589,6 @@
 //		free(values);
 //	}
 //}
-//
 //
 ///**
 //
@@ -600,15 +608,54 @@
 //	strPtr = strstr(tempStr, "tax");
 //	*strPtr = '\0';
 //
-//	speciesIndex = getSpeciesIndex(bm, tempStr);
+//	speciesIndex = getGuildSpeciesIndex(bm, tempStr);
 //	if(speciesIndex == -1)
-//		quit("taxFunction - Failed to find a match for the species name %s, original parameter = %s\n", tempStr, str);
-//
+//	{
+//		speciesIndex = getSpeciesIndex(bm, tempStr);
+//		if(speciesIndex == -1)
+//			quit("taxFunction - Failed to find a match for the species name %s, original parameter = %s\n", tempStr, str);
+//	}
 //	readArray(&values, bm->K_num_fisheries, valueStr, fp, no_checking, str);
 //
 //	for(i=0; i < bm->K_num_fisheries; i++)
 //	{
-//		bm->SP_FISHERYprms[speciesIndex][i][tax_id] = values[i];
+//		bm->SP_FISHERYprms[speciesIndex][i][origtax_id] = values[i];
+//	}
+//
+//	// Free allocated memory
+//	free(values);
+//}
+//
+///**
+//
+//   Routine to read in deemed value proportions per species per fishery to act as penalties on discarded species.
+//   This could be set by species OR by fishery, but the combination is more flexible
+//
+// */
+//
+//void DVFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
+//{
+//	char tempStr[50];
+//	double *values = 0;
+//	int i, speciesIndex;
+//	char *strPtr;
+//
+//	strcpy(tempStr, str);
+//	strPtr = strstr(tempStr, "deemed");
+//	*strPtr = '\0';
+//
+//	speciesIndex = getGuildSpeciesIndex(bm, tempStr);
+//	if(speciesIndex == -1)
+//	{
+//		speciesIndex = getSpeciesIndex(bm, tempStr);
+//		if(speciesIndex == -1)
+//			quit("DVFunction - Failed to find a match for the species name %s, original parameter = %s\n", tempStr, str);
+//	}
+//	readArray(&values, bm->K_num_fisheries, valueStr, fp, no_checking, str);
+//
+//	for(i=0; i < bm->K_num_fisheries; i++)
+//	{
+//		bm->SP_FISHERYprms[speciesIndex][i][deemedvalue_id] = values[i];
 //	}
 //
 //	// Free allocated memory

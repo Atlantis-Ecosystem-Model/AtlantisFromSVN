@@ -143,11 +143,6 @@ void YearOfStomach(MSEBoxModel *bm, FILE *ofp) {
 
 		SetupAvailfood(bm, b, ofp);
 
-		printf("b = %d, d = %e\n", b, d);
-		printf("bm->cdz = %e\n", bm->cdz);
-
-
-
 		if (d < bm->cdz) {
 			/* Inshore diets */
 			Sample_Diet(bm, inshorediet);
@@ -217,7 +212,9 @@ void YearOfStomach(MSEBoxModel *bm, FILE *ofp) {
 	//		}
 	//	}
 
-	CalculateTrophicLevels(bm, TL, inshorediet, offshorediet, totareadiet, ofp);
+	CalculateTrophicLevels(bm, TL[0], inshorediet, 0, ofp);
+	CalculateTrophicLevels(bm, TL[1], offshorediet, 1, ofp);
+	CalculateTrophicLevels(bm, TL[2], totareadiet, 2, ofp);
 
 	return;
 
@@ -714,65 +711,190 @@ static void Multinomial(int n, FPTYPE **p, int **count, int m, int numStages) {
 
 	return;
 }
+//
+///* Routine to calculate trophic levels for the various groups
+//calculated as TLi = 1+sum_over_j(DCij .* TLj)
+//Note TLplant = 1, TLdetrit = 1
+//
+//Assumes lhsmat[pred][prey] and diet[pred][prey]
+//*/
+//void CalculateTrophicLevels(MSEBoxModel *bm, double **tl, double ****calcdiet, int tlzone, FILE *llogfp)
+//{
+//	int i = 0, j = 0, num_to_check = 0, fgIndex = 0;
+//	double ans = 0;
+//
+//	if( verbose )
+//		fprintf(stderr,"Calculating trophic levels\n");
+//
+//	/** Set up matrices **/
+//	/* Initialise matrices */
+//	for(i=1; i<=bm->K_num_tot_assess; i++){
+//		fgIndex = SPmappreyid[i-1]; // Get the guild.
+//
+//		/* Initialise everything */
+//		tl[tlzone][i-1] = 1.0;
+//
+//		/* Start the LU decomposition by setting up Ax = b */
+//		rhsmat[i] = 1.0;
+//		for(j=1; j<=bm->K_num_tot_assess; j++)
+//			lhsmat[i][j] = 0.0;
+//		sumDiet[i] = 0.0;
+//		for(j=1; j<=bm->K_num_tot_assess; j++)
+//			sumDiet[i] += calcdiet[i][j];
+//
+//		if( sumDiet[i] != 1.0 )
+//			fprintf(llogfp,"Warning: diet for %s doesn't add to 1.0\n", bm->spNAME[fgIndex]);
+//
+//	}
+//
+//	/* Set up the matrix */
+//	for(i=1; i<=bm->K_num_tot_assess; i++){
+//		for(j=1; j<=bm->K_num_tot_assess; j++){
+//			fgIndex = SPmappreyid[i-1]; // Get the guild.
+//			if(FunctGroupArray[fgIndex].invert_type == PHYTOBEN ||
+//				FunctGroupArray[fgIndex].invert_type == LG_PHY ||
+//				FunctGroupArray[fgIndex].invert_type == SM_PHY
+//				){
+//				/* For primary producers */
+//				lhsmat[i][j] = 0.0;
+//			} else {
+//				/* For living groups */
+//				lhsmat[i][j] = -calcdiet[i][j];
+//			}
+//		}
+//		lhsmat[i][i] = 1.0 - calcdiet[i][i];
+//	}
+//
+//	for(i=1; i<=bm->K_num_tot_assess; i++){
+//		for(j=1; j<=bm->K_num_tot_assess; j++){
+//			fgIndex = SPmappreyid[i-1]; // Get the guild.
+//			if(FunctGroupArray[fgIndex].invert_type == LAB_DET ||
+//				FunctGroupArray[fgIndex].invert_type == REF_DET
+//				){
+//				/* For detritus */
+//				lhsmat[i][j] = 0.0;
+//			}
+//		}
+//		lhsmat[i][i] = 1.0;
+//	}
+//
+//	/* Find the solution */
+//	num_to_check = bm->K_num_tot_assess;
+//	Ludecomp(lhsmat,num_to_check,permpivot,&ans);
+//	Lubacksub(lhsmat,num_to_check,permpivot,rhsmat);
+//
+//	/* Copy back the solution */
+//	for(i=0; i<bm->K_num_tot_assess; i++)
+//		tl[tlzone][i] = rhsmat[i+1];
+//
+//	return;
+//}
+
 /**
  * \bried Calculate the trophic levels of the given diet matrix.
  *
  * Note the coefftmat matrix is bit different to how the other data is stored. Its done this way to allow use of the
  * Ludecomp and Lubacksub functions without them having to be written to deal with additional dimensions.
  *
+ *
+ * Routine to calculate trophic levels for the various groups
+ * calculated as TLi = 1+sum_over_j(DCij .* TLj)
+ * Note TLplant = 1, TLdetrit = 1
+ * Assumes coefftmat[pred][prey] and diet[pred][prey]
+ *
  */
-static void Calculate_Location_Trophic_Levels(MSEBoxModel *bm, FPTYPE **tl, FPTYPE ****diet) {
+void CalculateTrophicLevels(MSEBoxModel *bm, double **tl, double ****diet, int tlzone, FILE *llogfp){
 	int pred, predStage, prey, preyStage;
 	FPTYPE ans = 0;
 	FPTYPE *rhsmat;
-	FPTYPE **coefftmat;
+	FPTYPE **sumDiet;
+	FPTYPE **lhsmat;
+	int num_to_check;
+
 
 	/* Allocate and init the local arrays */
 	rhsmat = AllocInit1DArrayDouble(2 * bm->K_num_tot_sp, 0.0);
+	lhsmat = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
 
 	/* Really need to change this to be like the old array so we can use the solve functions without having to change them too much */
-	coefftmat = AllocInit2DArrayDouble(2 * bm->K_num_tot_sp, 2 * bm->K_num_tot_sp, 0.0);
+	sumDiet = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
 
+	/** Set up matrices **/
+	/* Initialise matrices */
+	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+		if (FunctGroupArray[pred].isAssessed == TRUE) {
+			for (predStage = 0; predStage < K_num_invageclass; predStage++) {
+				/* Initialise everything */
+				tl[pred][predStage] = 1.0;
+
+				/* Start the LU decomposition by setting up Ax = b */
+				rhsmat[pred * 2 + predStage] = 1.0;
+
+				/* Check the diet sums to 1.0 */
+				sumDiet[pred][predStage] = 0.0;
+				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+					if (FunctGroupArray[prey].isAssessed == TRUE) {
+						for (preyStage = 0; preyStage < K_num_invageclass; preyStage++) {
+							sumDiet[pred][predStage] = diet[pred][predStage][prey][preyStage];
+						}
+					}
+				}
+				if(sumDiet[pred][predStage] != 1.0)
+					fprintf(llogfp,"Warning: diet for %s doesn't add to 1.0\n", FunctGroupArray[pred].groupCode);
+			}
+		}
+	}
+
+	/* Set up the matrix */
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 		if (FunctGroupArray[pred].isAssessed == TRUE) {
 			if (FunctGroupArray[pred].isDetritus == FALSE) {
 				for (predStage = 0; predStage < K_num_invageclass; predStage++) {
 					for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 						if (FunctGroupArray[prey].isAssessed == TRUE) {
-
 							for (preyStage = 0; preyStage < K_num_invageclass; preyStage++) {
-								coefftmat[(pred * 2) + predStage][prey * 2 + preyStage] = -diet[pred][predStage][prey][preyStage];
-								//fprintf(bm->logFile, "coefftmat[(pred * 2) + predStage][prey * 2 + preyStage] = %e\n", coefftmat[(pred * 2) + predStage][prey * 2 + preyStage]);
+
+								if(FunctGroupArray[pred].invert_type == PHYTOBEN ||
+												FunctGroupArray[pred].invert_type == LG_PHY ||
+												FunctGroupArray[pred].invert_type == SM_PHY
+												){
+										/* For primary producers */
+										lhsmat[(pred * 2) + predStage][prey * 2 + preyStage] = 0.0;
+									}
+								else{
+									/* For living groups */
+									lhsmat[(pred * 2) + predStage][prey * 2 + preyStage] = -diet[pred][predStage][prey][preyStage];
+								}
 							}
 						}
 					}
-					coefftmat[(pred * 2) + predStage][pred * 2 + predStage] = 1.0 - -diet[pred][predStage][pred][predStage];
-					//fprintf(bm->logFile, "coefftmat[(pred * 2) + predStage][pred * 2 + predStage] = %e\n", coefftmat[(pred * 2) + predStage][pred * 2 + predStage]);
-				}
-			} else {
-				/* Remember that the stage values could also be habitat SED and WC */
-				for (predStage = 0; predStage < K_num_invageclass; predStage++) {
-					coefftmat[(pred * 2) + predStage][prey * 2 + preyStage] = 1.0;
-					//fprintf(bm->logFile, "coefftmat[(pred * 2) + predStage][prey * 2 + preyStage] = %e\n", coefftmat[(pred * 2) + predStage][prey * 2 + preyStage]);
+					lhsmat[(pred * 2) + predStage][pred * 2 + predStage] = 1.0 - diet[pred][predStage][prey][preyStage];
 				}
 			}
 		}
 	}
 
-	//	for (i = 0; i < bm->K_num_live; i++) {
-	//		for (j = 0; j < bm->K_num_tot_assess; j++)
-	//			coefftmat[i][j] = -diet[i][j];
-	//		coefftmat[i][i] = 1.0 - diet[i][i];
-	//	}
-	//
-	//	for (i = bm->K_num_live; i < bm->K_num_tot_assess; i++) {
-	//		for (j = 0; j < bm->K_num_tot_assess; j++)
-	//			coefftmat[i][j] = 0.0;
-	//		coefftmat[i][i] = 1.0;
-	//	}
+	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+		if (FunctGroupArray[pred].isDetritus == FALSE) {
+			for (predStage = 0; predStage < K_num_invageclass; predStage++) {
+				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+					for (preyStage = 0; preyStage < K_num_invageclass; preyStage++) {
+						/* For detritus */
+						if (FunctGroupArray[pred].isDetritus == TRUE) {
+							lhsmat[(pred * 2) + predStage][prey * 2 + preyStage]  = 0.0;
+						}
+					}
+				}
+				lhsmat[(pred * 2) + predStage][pred * 2 + predStage] = 1.0;
+			}
+		}
+	}
 
-	Ludecomp(coefftmat, bm->K_num_tot_sp * 2, permpivot, &ans);
-	Lubacksub(coefftmat, bm->K_num_tot_sp * 2, permpivot, rhsmat);
+
+	/* Find the solution */
+	num_to_check = bm->K_num_tot_sp * 2;
+	Ludecomp(lhsmat, bm->K_num_tot_sp * 2, permpivot, &ans);
+	Lubacksub(lhsmat, bm->K_num_tot_sp * 2, permpivot, rhsmat);
 
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 		if (FunctGroupArray[pred].isAssessed == TRUE) {
@@ -782,112 +904,112 @@ static void Calculate_Location_Trophic_Levels(MSEBoxModel *bm, FPTYPE **tl, FPTY
 			}
 		}
 	}
-	//	for (i = 0; i < bm->K_num_tot_assess; i++)
-	//		tl[i] = rhsmat[i];
 
+	d_free2d(lhsmat);
 	d_free1d(rhsmat);
-	d_free2d(coefftmat);
+	d_free2d(sumDiet);
 
 }
-/* Routine to calculate trophic levels for the various groups
- calculated as TLi = 1+sum_over_j(DCij .* TLj)
- Note TLplant = 1, TLdetrit = 1
-
- Assumes coefftmat[pred][prey] and diet[pred][prey]
- */
-void CalculateTrophicLevels(MSEBoxModel *bm, FPTYPE ***tl, FPTYPE ****indiet, FPTYPE ****offdiet, FPTYPE ****totdiet, FILE *ofp) {
-
-	if (verbose)
-		fprintf(stderr, "Calculating inshore trophic levels\n");
-
-	/* Inshore */
-	Calculate_Location_Trophic_Levels(bm, tl[0], indiet);
-
-	//	for (i = 0; i < bm->K_num_tot_assess; i++) {
-	//		rhsmat[i] = 1.0;
-	//		for (j = 0; j < bm->K_num_tot_assess; j++)
-	//			coefftmat[i][j] = 0.0;
-	//	}
-	//	for (i = 0; i < bm->K_num_live; i++) {
-	//		for (j = 0; j < bm->K_num_tot_assess; j++)
-	//			coefftmat[i][j] = -indiet[i][j];
-	//		coefftmat[i][i] = 1.0 - indiet[i][i];
-	//	}
-	//
-	//	for (i = bm->K_num_live; i < bm->K_num_tot_assess; i++) {
-	//		for (j = 0; j < bm->K_num_tot_assess; j++)
-	//			coefftmat[i][j] = 0.0;
-	//		coefftmat[i][i] = 1.0;
-	//	}
-	//
-	//	Ludecomp(coefftmat, bm->K_num_tot_assess, permpivot, &ans);
-	//	Lubacksub(coefftmat, bm->K_num_tot_assess, permpivot, rhsmat);
-	//
-	//	for (i = 0; i < bm->K_num_tot_assess; i++)
-	//		tl[0][i] = rhsmat[i];
-
-	if (verbose)
-		fprintf(stderr, "Calculating offdiet trophic levels\n");
-
-	/* Offshore */
-	Calculate_Location_Trophic_Levels(bm, tl[1], offdiet);
-
-	//	for (i = 0; i < bm->K_num_tot_assess; i++) {
-	//		rhsmat[i] = 1.0;
-	//		for (j = 0; j < bm->K_num_tot_assess; j++)
-	//			coefftmat[i][j] = 0.0;
-	//	}
-	//	for (i = 0; i < bm->K_num_live; i++) {
-	//		for (j = 0; j < bm->K_num_tot_assess; j++)
-	//			coefftmat[i][j] = -offdiet[i][j];
-	//		coefftmat[i][i] = 1.0 - offdiet[i][i];
-	//	}
-	//
-	//	for (i = bm->K_num_live; i < bm->K_num_tot_assess; i++) {
-	//		for (j = 0; j < bm->K_num_tot_assess; j++)
-	//			coefftmat[i][j] = 0.0;
-	//		coefftmat[i][i] = 1.0;
-	//	}
-	//
-	//	Ludecomp(coefftmat, bm->K_num_tot_assess, permpivot, &ans);
-	//	Lubacksub(coefftmat, bm->K_num_tot_assess, permpivot, rhsmat);
-	//
-	//	for (i = 0; i < bm->K_num_tot_assess; i++)
-	//		tl[1][i] = rhsmat[i];
-
-	if (verbose)
-		fprintf(stderr, "Calculating totdiet trophic levels\n");
-
-	/* Total area */
-	Calculate_Location_Trophic_Levels(bm, tl[2], totdiet);
-
-	//	for (i = 0; i < bm->K_num_tot_assess; i++) {
-	//		rhsmat[i] = 1.0;
-	//		for (j = 0; j < bm->K_num_tot_assess; j++)
-	//			coefftmat[i][j] = 0.0;
-	//	}
-	//	for (i = 0; i < bm->K_num_live; i++) {
-	//		for (j = 0; j < bm->K_num_tot_assess; j++) {
-	//			coefftmat[i][j] = -totdiet[i][j];
-	//		}
-	//		coefftmat[i][i] = 1.0 - totdiet[i][i];
-	//	}
-	//
-	//	for (i = bm->K_num_live; i < bm->K_num_tot_assess; i++) {
-	//		for (j = 0; j < bm->K_num_tot_assess; j++)
-	//			coefftmat[i][j] = 0.0;
-	//		coefftmat[i][i] = 1.0;
-	//	}
-	//
-	//	Ludecomp(coefftmat, bm->K_num_tot_assess, permpivot, &ans);
-	//	Lubacksub(coefftmat, bm->K_num_tot_assess, permpivot, rhsmat);
-	//
-	//	for (i = 0; i < bm->K_num_tot_assess; i++) {
-	//		tl[2][i] = rhsmat[i];
-	//	}
-
-	return;
-}
+//
+///* Routine to calculate trophic levels for the various groups
+// calculated as TLi = 1+sum_over_j(DCij .* TLj)
+// Note TLplant = 1, TLdetrit = 1
+//
+// Assumes coefftmat[pred][prey] and diet[pred][prey]
+// */
+//void CalculateTrophicLevels(MSEBoxModel *bm, FPTYPE ***tl, FPTYPE ****indiet, FPTYPE ****offdiet, FPTYPE ****totdiet, FILE *ofp) {
+//
+//	if (verbose)
+//		fprintf(stderr, "Calculating inshore trophic levels\n");
+//
+//	/* Inshore */
+//	Calculate_Location_Trophic_Levels(bm, tl[0], indiet);
+//
+//	//	for (i = 0; i < bm->K_num_tot_assess; i++) {
+//	//		rhsmat[i] = 1.0;
+//	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+//	//			coefftmat[i][j] = 0.0;
+//	//	}
+//	//	for (i = 0; i < bm->K_num_live; i++) {
+//	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+//	//			coefftmat[i][j] = -indiet[i][j];
+//	//		coefftmat[i][i] = 1.0 - indiet[i][i];
+//	//	}
+//	//
+//	//	for (i = bm->K_num_live; i < bm->K_num_tot_assess; i++) {
+//	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+//	//			coefftmat[i][j] = 0.0;
+//	//		coefftmat[i][i] = 1.0;
+//	//	}
+//	//
+//	//	Ludecomp(coefftmat, bm->K_num_tot_assess, permpivot, &ans);
+//	//	Lubacksub(coefftmat, bm->K_num_tot_assess, permpivot, rhsmat);
+//	//
+//	//	for (i = 0; i < bm->K_num_tot_assess; i++)
+//	//		tl[0][i] = rhsmat[i];
+//
+//	if (verbose)
+//		fprintf(stderr, "Calculating offdiet trophic levels\n");
+//
+//	/* Offshore */
+//	Calculate_Location_Trophic_Levels(bm, tl[1], offdiet);
+//
+//	//	for (i = 0; i < bm->K_num_tot_assess; i++) {
+//	//		rhsmat[i] = 1.0;
+//	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+//	//			coefftmat[i][j] = 0.0;
+//	//	}
+//	//	for (i = 0; i < bm->K_num_live; i++) {
+//	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+//	//			coefftmat[i][j] = -offdiet[i][j];
+//	//		coefftmat[i][i] = 1.0 - offdiet[i][i];
+//	//	}
+//	//
+//	//	for (i = bm->K_num_live; i < bm->K_num_tot_assess; i++) {
+//	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+//	//			coefftmat[i][j] = 0.0;
+//	//		coefftmat[i][i] = 1.0;
+//	//	}
+//	//
+//	//	Ludecomp(coefftmat, bm->K_num_tot_assess, permpivot, &ans);
+//	//	Lubacksub(coefftmat, bm->K_num_tot_assess, permpivot, rhsmat);
+//	//
+//	//	for (i = 0; i < bm->K_num_tot_assess; i++)
+//	//		tl[1][i] = rhsmat[i];
+//
+//	if (verbose)
+//		fprintf(stderr, "Calculating totdiet trophic levels\n");
+//
+//	/* Total area */
+//	Calculate_Location_Trophic_Levels(bm, tl[2], totdiet);
+//
+//	//	for (i = 0; i < bm->K_num_tot_assess; i++) {
+//	//		rhsmat[i] = 1.0;
+//	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+//	//			coefftmat[i][j] = 0.0;
+//	//	}
+//	//	for (i = 0; i < bm->K_num_live; i++) {
+//	//		for (j = 0; j < bm->K_num_tot_assess; j++) {
+//	//			coefftmat[i][j] = -totdiet[i][j];
+//	//		}
+//	//		coefftmat[i][i] = 1.0 - totdiet[i][i];
+//	//	}
+//	//
+//	//	for (i = bm->K_num_live; i < bm->K_num_tot_assess; i++) {
+//	//		for (j = 0; j < bm->K_num_tot_assess; j++)
+//	//			coefftmat[i][j] = 0.0;
+//	//		coefftmat[i][i] = 1.0;
+//	//	}
+//	//
+//	//	Ludecomp(coefftmat, bm->K_num_tot_assess, permpivot, &ans);
+//	//	Lubacksub(coefftmat, bm->K_num_tot_assess, permpivot, rhsmat);
+//	//
+//	//	for (i = 0; i < bm->K_num_tot_assess; i++) {
+//	//		tl[2][i] = rhsmat[i];
+//	//	}
+//
+//	return;
+//}
 
 /*************************** Model Set-up Routines ****************************/
 /* This routine constructs the preference matrix used to calculate

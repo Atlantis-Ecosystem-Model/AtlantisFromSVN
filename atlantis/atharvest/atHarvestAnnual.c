@@ -169,7 +169,6 @@ void Harvest_Annual_Reset(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
-	bm->annual_sample = 0;
 	return;
 }
 

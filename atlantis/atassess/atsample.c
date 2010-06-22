@@ -36,6 +36,9 @@
 					27/5/2008 Added sample_now so can have mid year sampling of
 					fisheries surveys that were originally annual.
 
+					3/01/2009 moved the updating of sampling status to before sampling
+					to solve issues about getting correct number of samples per year
+
 *************************************************************************/
 
 #include <stdarg.h>
@@ -53,7 +56,7 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 {
 	int datain = 0, nt = 0;
 
-	nt = (int)floor(ROUNDGUARD + (bm->dt/86400.0));
+	nt = (int)floor(ROUNDGUARD + (bm->dayt/365.0));
 
 	if( verbose )
 		fprintf(stderr,"Assess resources\n");
@@ -63,6 +66,37 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 			fprintf(stderr,"Not assessing resources as nothing to do (do_assessing = 0)\n");
 
 		return;
+	}
+
+	/**** Check sampling status ****/
+	if(bm->dayt == bm->tassess){
+
+		/* Update counter to check for annual sampling data */
+		bm->annual_sample++;
+
+		/* Do check to see whether should be doing survey sampling in this sampling round */
+		bm->sample_now = 0;
+		bm->annual_assess = 0;
+
+		if(numsteps > 0){
+			if(!bm->flagcont){
+				if(bm->annual_sample == numsteps){
+					bm->sample_now = 1;
+					bm->annual_assess = 1;
+				}
+			} else {
+				bm->sample_now = 1;
+				if(bm->annual_sample == numsteps)
+					bm->annual_assess = 1;
+			}
+		}
+		if(numsteps_orig < 1){
+			bm->sample_now = 1;
+			bm->annual_assess = 1;
+		}
+
+		fprintf(llogfp, "Time: %e, annual_sample: %d, numsteps: %d annual_assess: %d, flagcont: %d, sample_now: %d, tassess: %e\n", 
+			bm->dayt, bm->annual_sample, numsteps, bm->annual_assess, bm->flagcont, bm->sample_now, bm->tassess);
 	}
 
 	/**** Ecosystem Indicators ****/
@@ -119,12 +153,12 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	/**** Other forms of assessment ****/
-	if((bm->dayt == bm->tassess) && bm->annual_assess){
+	if((bm->dayt == bm->tassess) && bm->annual_assess && (bm->dayt > bm->tClassicalAssessStart)){
 		Classical_Assessment(bm,llogfp);
 		WriteAssessOut(bm,nt);
 	}
 
-	/* Update sample counter and next assessment data */
+	/**** Update sample counter for next round of collection ****/
 	if(bm->dayt == bm->tassess){
 
 		fprintf(llogfp,"TIme: %e, tassess: %e, next tassess: %e (assessinc: %e, tassPatchy[%d][%d]: %e)\n",
@@ -132,30 +166,6 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 
 		bm->tassess += max(1.0,(ceil(bm->tassessinc * bm->tassPatchy[nextij][tass_id])));
 		nextij++;
-		bm->annual_sample++;
-
-		/* Do check to see whether should be doing survey sampling in next sampling round (i.e. set sample_now) */
-		bm->sample_now = 0;
-		bm->annual_assess = 0;
-
-		if(numsteps > 0){
-			if(!bm->flagcont){
-				if(bm->annual_sample == numsteps){
-					bm->sample_now = 1;
-					bm->annual_assess = 1;
-				}
-			} else {
-				bm->sample_now = 1;
-				if(bm->annual_sample == numsteps)
-					bm->annual_assess = 1;
-			}
-		}
-		if(numsteps < 1){
-			bm->sample_now = 1;
-			bm->annual_assess = 1;
-		}
-
-		printf("Time: %e, annual_sample: %d, numsteps: %d annual_assess: %d\n", bm->dayt, bm->annual_sample, numsteps, bm->annual_assess);
 	}
 
 	return;
@@ -199,5 +209,6 @@ void Annual_Assess_Schedule(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
+	bm->annual_sample = 0;
 	return;
 }

@@ -341,7 +341,8 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 	FPTYPE w_on_a, li_a, li_b, wi, li, loadDetFC, FCtoDR, SPtoFC, fishing, age_catch, discards, Wgt, Dens, Biom, deadnums, age_discard, vert_scale,
 			gear_change_scale, discard_change_scale, survivors, quota, prop_dis_dead, flagrecfish, fishery_start, fishery_end, loadFC, mpa_losses;
 	int i, j, nf, sp, stage, age_mat, flagspfish, flagmanage, flagimposecatch, boxkey_id;
-	int do_debug, do_debug_dis, do_debug_orig, depend_dis, do_debug_dis_orig;
+	int do_debug = 0, do_debug_dis = 0, do_debug_orig = 0, do_debug_dis_orig = 0, do_debug_econ = 0, do_debug_econ_orig = 0;
+	int depend_dis;
 
 	/* Comment out the debug flags for speed - only uncomment as needed */
 	if (((bm->debug == debug_fishing) || (bm->debug == debug_histfishing)) && ((guildcase == bm->which_check) || (bm->which_check >= not_tracking_flux))
@@ -355,6 +356,15 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 		do_debug_dis_orig = 1;
 	} else
 		do_debug_dis_orig = 0;
+
+	/*
+	if(((bm->debug == debug_econeffort) || (bm->debug == debug_econ)) && ((guildcase == bm->which_check) || (bm->which_check == not_tracking_flux)) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt <= bm->checkstop)){
+		do_debug_econ_orig = 1;
+	} else
+		do_debug_econ_orig = 0;
+	*/
+
+	//fprintf(llogfp,"Time: %e, %s, do_debug_orig: %d\n", bm->dayt, bm->spNAME[guildcase], do_debug_orig);
 
 	if (verbose > 1)
 		printf("Fishing and Bycatch\n");
@@ -459,6 +469,16 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 			do_debug_dis = 1;
 		}
 
+		if(do_debug_econ_orig && (bm->which_fleet < bm->K_num_fisheries)){
+			if(bm->which_fleet == nf)
+				do_debug_econ = 1;
+			else
+				do_debug_econ = 0;
+		} else if(do_debug_econ_orig){
+			/* As must mean which fleet >= K_num_fisheries */
+			do_debug_econ = 1;
+		}
+
 		/* Check for imposed catch and dependent discards */
 		if ((int) (bm->SP_FISHERYprms[sp][nf][flagdiscard_id]) == depend_discard)
 			depend_dis = 1;
@@ -549,7 +569,7 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 		 **/
 
 		/**/
-		if (((do_debug || do_debug_dis) || ((bm->debug == debug_econeffort) || (bm->debug == debug_econ))) && bm->newweek) {
+		if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
 			fprintf(llogfp, "time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, Catchsum: %e (vs quota: %e), DiscardSum: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, chrt,
 					FisheryArray[nf].fisheryCode, bm->current_box, bm->current_layer, CatchSum[guildcase][tscocatch_id], bm->TACamt[guildcase][nf][now_id] * kg_2_mg
 							/ bm->X_CN, CatchSum[guildcase][tscodiscard_id]);

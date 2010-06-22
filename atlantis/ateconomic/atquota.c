@@ -47,10 +47,11 @@
  */
 void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 {
-	int sp = 0, nmarket = 0, ts_id = 0, nf = 0, do_debug = 0, fdv = 0, quota_trip = 0;
+	int sp = 0, nmarket = 0, ts_id = 0, nf = 0, do_debug = 0, fdv = 0, quota_trip = 0,
+			do_debug_base = 0, ns = 0, do_stuff = 0;
 	FPTYPE market_wgt = 0, market_intercept = 0, trend_coefft = 0, month_coefft = 0,
 		auto_coefft = 0, resid = 0, FinalDV = 0, quota = 0, catch_count = 0,
-		DVscale = 0;
+		DVscale = 0, calcTax = 0, discard_count = 0;
 
 	if(verbose > 1)
 		printf("Calculating fish prices\n");
@@ -60,10 +61,10 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 		return;
 	}
 
-	if((bm->debug == debug_quota) || (bm->debug == debug_econeffort))
-		do_debug = 1;
+	if(((bm->debug == debug_quota) || (bm->debug == debug_econeffort)) && (bm->dayt > bm->checkstart))
+		do_debug_base = 1;
 	else
-		do_debug = 0;
+		do_debug_base = 0;
 
 	/* Initialise */
 	for(sp=0; sp<bm->K_num_tot_sp; sp++){
@@ -87,6 +88,11 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 
 					ts_id = bm->tseconid[sp];
 					for(nf=0; nf<bm->K_num_fisheries; nf++){
+						if(do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
+							do_debug = 1;
+						} else
+							do_debug = 0;
+
 						/* If can't catch the group skip ahead */
 						if(!bm->SP_FISHERYprms[sp][nf][q_id])
 							continue;
@@ -109,74 +115,116 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 						bm->SP_FISHERYprms[sp][nf][saleprice_id] += market_wgt * (market_intercept + trend_coefft * bm->thisyear
 							+ month_coefft + auto_coefft * resid);
 
-						if(do_debug && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
+						if(do_debug ){
 							fprintf(llogfp,"Time: %e %s by %s price: %e, market_wgt: %e, market_intercept: %e, trend_coefft: %e, thisyear: %d, month_coefft: %e, auto_coefft: %e, resid: %e (intercept: %e, origprice: %e)\n",
 								bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, bm->SP_FISHERYprms[sp][nf][saleprice_id], market_wgt, market_intercept, trend_coefft, bm->thisyear, month_coefft, auto_coefft, resid, bm->MARKETprms[nmarket][sp][market_intercept_id], bm->SP_FISHERYprms[sp][nf][origprice_id]);
 						}
 						/* If using deemed values implement them here */
-						fdv = (int)(bm->FISHERYprms[nf][flagDV_id]);
-						switch(fdv){
-							case noDV_id: /* No use of deemed values so do nothing */
-								DVscale = 0.0;
-								break;
-							case simpleDV_id: /* Deemed value is simple proportion of price, using constant proportions per species per fishery */
-								DVscale = bm->SP_FISHERYprms[sp][nf][deemedvalue_id];
-								break;
-							case complexDV_id: /* Deemed value is a proportion estimated explicitly
-											   from costs of landing, price of stock, crew share.
-											   Trying to give an additional incentive to land rather
-											   than discard, so trying to represent a small return
-											   to the quota owner
-
-											   Base the crew share on the first subfleet - FIX may want to generalise this in future
-											   */
-								DVscale = (1.0 - bm->SUBFLEET_ECONprms[nf][0][crewshare_id] - bm->SP_FISHERYprms[sp][nf][deemedvalue_id]);
-								if(DVscale < 0.0)
-									DVscale = 0.0;
-								break;
-							default:
-								quit("No such deemed value option, they must be between (none = %d and compound = %d - reset for %s)\n", noDV_id, complexDV_id, FisheryArray[nf].fisheryCode);
-								break;
-						}
 						FinalDV = 0;
 						quota = (bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
-						catch_count = Harvest_Get_TotCumCatch(sp, nf); //bm->TotCumCatch[sp][nf];
+						catch_count = Harvest_Get_TotCumCatch(sp, nf);;
+						discard_count = bm->TotCumDiscards[sp][nf];
+
 						if(bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (sp < bm->K_num_fished_sp))){
 							/* Include discards in the count if they are a species of concern and they aren't already counted (don't want to double dip) */
 							catch_count += FunctGroupArray[sp].speciesParams[sp_concern_id] * bm->TotCumDiscards[sp][nf];
 						}
 
 						quota_trip = 0;
-						if(catch_count > quota){
-							quota_trip = 1;
-							FinalDV = bm->SP_FISHERYprms[sp][nf][saleprice_id] * DVscale;
+						do_stuff = 0;
+						if((!bm->flagTACincludeDiscard || bm->BycatchCountDiscards) && (catch_count > quota)){
+							/* Use deemed values if either (i) not counting discards and landings exceed quota or
+								(ii) counting bycatch and overall catch (landings and discard) exceeds quota
+								*/
+							do_stuff = 1;
+						} else if (bm->flagTACincludeDiscard && ((catch_count - discard_count) > quota)){
+							/* Use deemed values if are counting discards in cumulative catch but only want to know
+								when cumulative landings exceeds quota
+								*/
+							do_stuff = 1;
+						}
 
-							/* For complex deemed values need to take into account marketing costs too */
-							if(fdv == complexDV_id){
-								 FinalDV -= bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id];
+						if(bm->dayt > bm->DVstart){
+
+							fdv = (int)(bm->FISHERYprms[nf][flagDV_id]);
+							switch(fdv){
+								case noDV_id: /* No use of deemed values so do nothing */
+									DVscale = 0.0;
+									break;
+								case simpleDV_id: /* Deemed value is simple proportion of price, using constant proportions per species per fishery */
+									DVscale = bm->SP_FISHERYprms[sp][nf][deemedvalue_id];
+									break;
+								case complexDV_id: /* Deemed value is a proportion estimated explicitly
+												   from costs of landing, price of stock, crew share.
+												   Trying to give an additional incentive to land rather
+												   than discard, so trying to represent a small return
+												   to the quota owner
+
+												   Base the crew share on the first subfleet - FIX may want to generalise this in future
+												   */
+									DVscale = (1.0 - bm->SUBFLEET_ECONprms[nf][0][crewshare_id] - bm->SP_FISHERYprms[sp][nf][deemedvalue_id]);
+									if(DVscale < 0.0)
+										DVscale = 0.0;
+									break;
+								default:
+									quit("No such deemed value option, they must be between (none = %d and compound = %d - reset for %s)\n", noDV_id, complexDV_id, FisheryArray[nf].fisheryCode);
+									break;
 							}
+
+							if(do_stuff){
+								quota_trip = 1;
+								FinalDV = bm->SP_FISHERYprms[sp][nf][saleprice_id] * DVscale;
+
+								/* For complex deemed values need to take into account marketing costs too */
+								if(fdv == complexDV_id){
+									FinalDV -= bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id];
+								}
+
+								/* Record that deemed values active by recording the scalar being used */
+
+								for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+									bm->QuotaAlloc[nf][ns][sp][DVtriggered_id] = DVscale;
+								}
+							}
+
+							/**/
+							if(do_debug){
+								fprintf(llogfp, "Time: %e, %s deemed_vale %s: %e (fdv: %d, fixed_cost: %e, quota_trip: %d, catch_count: %e,  quota: %e, saleprice: %e, DVscale: %e\n",
+									bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, FinalDV, fdv, bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id], quota_trip, catch_count, quota, bm->SP_FISHERYprms[sp][nf][saleprice_id], DVscale);
+							}
+							/**/
+
+							/* Just make sure deemed values don't start increasing the sale price */
+							if(FinalDV < 0.0)
+								FinalDV = 0.0;
 						}
 
-						/*
-						if(sp == FDB_id){
-							fprintf(llogfp, "Time: %e, %s deemed_vale %s: %e (fdv: %d, fixed_cost: %e, quota_trip: %d, catch_count: %e,  quota: %e, saleprice: %e, DVscale: %e\n",
-								bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, FinalDV, fdv, bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id], quota_trip, catch_count, quota, bm->SP_FISHERYprms[sp][nf][saleprice_id], DVscale);
+						//if(bm->dayt > bm->checkstart)
+						if(do_debug){
+							fprintf(llogfp,"Time: %e, %s by %s has saleprice %e with FInalDV: %e ", bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, bm->SP_FISHERYprms[sp][nf][saleprice_id], FinalDV);
 						}
-						*/
-
-						/* Just make sure deemed values don't start increasing the sale price */
-						if(FinalDV < 0.0)
-							FinalDV = 0.0;
 
 						bm->SP_FISHERYprms[sp][nf][saleprice_id] -= FinalDV;
 						bm->SP_FISHERYprms[sp][nf][deemprice_id] = FinalDV;
 
-
 						/* Or if using taxes and have exceeded the quota then the price becomes a tax instead */
+						calcTax = 0.0;
 						if( bm->TemporalBycatchAvoid || bm->SpatialBycatchAvoid ){
-							if(catch_count > quota){
-								bm->SP_FISHERYprms[sp][nf][saleprice_id] = -1.0 * bm->SP_FISHERYprms[sp][nf][tax_id];
+
+							//if(bm->dayt > bm->checkstart)
+							//	fprintf(llogfp,"Time: %e, %s by %s has saleprice %e ", bm->dayt, bm->spNAME[spp_id], FisheryArray[nf].fisheryCode, bm->SP_FISHERYprms[spp_id][nf][saleprice_id]);
+
+							if(do_stuff){
+								calcTax = max(bm->FixedMinTax, bm->SP_FISHERYprms[sp][nf][tax_id] * bm->SP_FISHERYprms[sp][nf][saleprice_id]);
+								bm->SP_FISHERYprms[sp][nf][taxpaid_id] = calcTax;
+
+								//if(bm->dayt > bm->checkstart)
+								//	fprintf(llogfp,"now %e as applied tax %e ", bm->SP_FISHERYprms[spp_id][nf][saleprice_id], bm->SP_FISHERYprms[spp_id][nf][tax_id]);
 							}
+
+							//if(bm->dayt > bm->checkstart)
+							//	fprintf(llogfp,"as catch_count: %e quota: %e\n", catch_count, quota);
+
 						}
 					}
 				}
@@ -185,14 +233,16 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	/* Find new max price */
+	if(bm->UpdateMaxSalePrice){
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
-		bm->FISHERYprms[nf][maxsaleprice_id] = 0;
-	}
-	for(sp=0; sp<bm->K_num_tot_sp; sp++){
-		if(FunctGroupArray[sp].isFished == TRUE){
-			for(nf=0; nf<bm->K_num_fisheries; nf++){
-				if(bm->SP_FISHERYprms[sp][nf][saleprice_id] > bm->FISHERYprms[nf][maxsaleprice_id]){
-					bm->FISHERYprms[nf][maxsaleprice_id] = bm->SP_FISHERYprms[sp][nf][saleprice_id];
+			bm->FISHERYprms[nf][maxsaleprice_id] = 0;
+		}
+		for(sp=0; sp<bm->K_num_tot_sp; sp++){
+			if(FunctGroupArray[sp].isFished == TRUE){
+				for(nf=0; nf<bm->K_num_fisheries; nf++){
+					if(bm->SP_FISHERYprms[sp][nf][saleprice_id] > bm->FISHERYprms[nf][maxsaleprice_id]){
+						bm->FISHERYprms[nf][maxsaleprice_id] = bm->SP_FISHERYprms[sp][nf][saleprice_id];
+					}
 				}
 			}
 		}
@@ -209,13 +259,13 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
  */
 void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp)
 {
-	int sp = 0, nf = 0, ns = 0, do_debug = 0;
+	int sp = 0, nf = 0, ns = 0, do_debug = 0, do_debug_base = 0;
 	FPTYPE TAC = 0, TACdenom = 0, temp_correct = 0;
 
-	if((bm->debug == debug_econeffort) || (bm->debug == debug_econ) || (bm->debug == debug_quota)){
-		do_debug = 1;
+	if(((bm->debug == debug_econeffort) || (bm->debug == debug_econ) || (bm->debug == debug_quota)) && (bm->dayt > bm->checkstart)){
+		do_debug_base = 1;
 	} else
-		do_debug = 0;
+		do_debug_base = 0;
 
 	if(verbose > 1)
 		printf("Calculating marginal profit\n");
@@ -238,6 +288,12 @@ void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp)
 			if(!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]){
 				continue;
 			}
+
+			if(do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
+				do_debug = 1;
+			} else
+				do_debug = 0;
+
 			for(sp=0; sp<bm->K_num_tot_sp; sp++){
 				if(FunctGroupArray[sp].isFished == TRUE){
 					/* If can't catch the group skip ahead */
@@ -259,9 +315,10 @@ void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp)
 					}
 					bm->MargProfit[nf][ns][sp][bm->MofY] = bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id];
 
-					if(do_debug && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
-						fprintf(llogfp, "Time: %e, MargProfit[%s][%d][%s][%d]: %e, bm->QuotaAlloc[spmarg_profit]: %e, SP_FISHERYprms[saleprice]: %e, SUBFLEET_ECONprms[cost_ind]: %e, SUBFLEET_ECONprms[CumCatch]: %e\n",
-							bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode, bm->MofY, bm->MargProfit[nf][ns][sp][bm->MofY], bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id], bm->SP_FISHERYprms[sp][nf][saleprice_id], bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id], bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id]);
+					if(do_debug){
+					//if(bm->dayt > bm->checkstart){
+						fprintf(llogfp, "Time: %e, MargProfit[%s][%d][%s][%d]: %e, bm->QuotaAlloc[spmarg_profit]: %e, SP_FISHERYprms[saleprice]: %e, cost_per_kg: %e (SUBFLEET_ECONprms[cost_ind]: %e, SUBFLEET_ECONprms[CumCatch]: %e)\n",
+							bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode, bm->MofY, bm->MargProfit[nf][ns][sp][bm->MofY], bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id], bm->SP_FISHERYprms[sp][nf][saleprice_id], bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] / (bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] + small_num), bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id], bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id]);
 					}
 
 					/** Rent - first find the temporal variation due to time of year
@@ -273,7 +330,7 @@ void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp)
 					temp_correct =  (TAC / TACdenom) * ((364.0 - bm->TofY) / 365.0);
 					bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id] += temp_correct * bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id] / (bm->FISHERYprms[nf][nvessel_id] + small_num);
 
-					if(do_debug && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
+					if(do_debug){
 						fprintf(llogfp,"Time: %e, %s-%d bm->QuotaAlloc[%s][spmarg_rent_id]: %e temp_correct: %e, bm->QuotaAlloc[spmarg_profit_id]: %e, nvessel: %e\n",
 							bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode, bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id], temp_correct, bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id], bm->FISHERYprms[nf][nvessel_id]);
 					}
@@ -289,16 +346,24 @@ void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp)
 			if(!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]){
 				continue;
 			}
+
+			if(do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
+				do_debug = 1;
+			} else
+				do_debug = 0;
+
 			for(sp=0; sp<bm->K_num_tot_sp; sp++){
 				if(FunctGroupArray[sp].isFished == TRUE){
 					/* If can't catch the group skip ahead */
 					if(!bm->SP_FISHERYprms[sp][nf][q_id])
 						continue;
 
-					bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id] = bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id] - bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id];
+					//bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id] = bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id] - bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id];
+					bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id] = bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id];
 					bm->MargRent[nf][ns][sp][bm->MofY] = bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id];
 
-					if(do_debug && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
+					if(do_debug){
+					//if(bm->dayt > bm->checkstart){
 						fprintf(llogfp, "Time: %e, MargRent[%s][%d][%s][%d]: %e, bm->QuotaAlloc[spmarg_rent_id]: %e, QuotaAlloc[spmarg_profit_id]: %e, bm->QuotaAlloc[spmarg_rent_id]: %e\n",
 							bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode, bm->MofY, bm->MargRent[nf][ns][sp][bm->MofY], bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id], bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id], bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id]);
 					}
@@ -319,7 +384,7 @@ Calculate total annual margin rent for each species
 */
 void Marginal_Rent_Calc(MSEBoxModel *bm, FILE *llogfp)
 {
-	int sp = 0, nf = 0, ns = 0, month = 0;
+	int sp = 0, nf = 0, ns = 0;
 
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
@@ -328,15 +393,25 @@ void Marginal_Rent_Calc(MSEBoxModel *bm, FILE *llogfp)
 				if(!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]){
 					continue;
 				}
-				tot_marg_rent[nf][ns] = 0;
+				//tot_marg_rent[nf][ns] = 0;			Now initialised annually
 				for(sp=0; sp<bm->K_num_tot_sp; sp++){
 					if(FunctGroupArray[sp].isFished == TRUE){
 						/* If can't catch the group skip ahead */
 						if(!bm->SP_FISHERYprms[sp][nf][q_id])
 							continue;
-						for(month=0; month<12; month++){
-							tot_marg_rent[nf][ns] += bm->MargRent[nf][ns][sp][month];
-						}
+
+						//for(month=0; month<12; month++){
+						tot_marg_rent[nf][ns] += bm->MargRent[nf][ns][sp][bm->MofY] * bm->QuotaAlloc[nf][ns][sp][boatcatch_id];
+						//tot_marg_rent[nf][ns] += bm->MargRent[nf][ns][sp][month];
+
+						/*
+						if(bm->dayt > bm->checkstart)
+							fprintf(llogfp,"TIme: %e, %s-%d margrent: %e %s mth %d contrib: %e (rent: %e, catch: %e)\n",
+								bm->dayt, FisheryArray[nf].fisheryCode, ns, tot_marg_rent[nf][ns], FunctGroupArray[sp].groupCode, month, (bm->MargRent[nf][ns][sp][month] * bm->QuotaAlloc[nf][ns][sp][boatcatch_id]),  bm->MargRent[nf][ns][sp][month], bm->QuotaAlloc[nf][ns][sp][boatcatch_id]);
+						*/
+
+						//}
+
 					}
 				}
 			}
@@ -744,7 +819,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 						buyernf = step1 % tnf;								/* Finding the fishery_id */
 						buyermonth = (int)floor(ROUNDGUARD + (linearPI[sp][idd_id][b])) % nm;		/* Finding the month_id */
 						down_time = bm->SUBFLEET_ECONprms[buyernf][buyerns][down_time_id];
-						max_month_effort = 30.0 * (1 - down_time) * bm->SUBFLEET_ECONprms[buyernf][buyerns][nboat_id];
+						max_month_effort = bm->month_scalar * (1 - down_time) * bm->SUBFLEET_ECONprms[buyernf][buyerns][nboat_id];
 
 						/* The expected increase in catch by filling the current month */
 						if((max_month_effort - bm->EffortSchedule[buyernf][buyerns][buyermonth][expect_id] >= 1) && (bm->MargRent[buyernf][buyerns][sp][buyermonth] >= 0)){
@@ -810,7 +885,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 						break;
 
 					down_time = bm->SUBFLEET_ECONprms[buyernf][buyerns][down_time_id];
-					max_month_effort = 30.0 * (1 - down_time) * bm->SUBFLEET_ECONprms[buyernf][buyerns][nboat_id];
+					max_month_effort = bm->month_scalar * (1 - down_time) * bm->SUBFLEET_ECONprms[buyernf][buyerns][nboat_id];
 					trade(bm, sp, bm->MofY, buyernf, buyerns, sellernf, sellerns, demand, supply, buyermonth, sellermonth, max_month_effort, &remain_demand, &remain_supply, llogfp);
 
 					/* Need to recalculate expected catch and planned effort as just changed schedule in
@@ -938,7 +1013,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 						break;
 
 					down_time = bm->SUBFLEET_ECONprms[buyernf][buyerns][down_time_id];
-					max_month_effort = 30.0 * (1 - down_time) * bm->SUBFLEET_ECONprms[buyernf][buyerns][nboat_id];
+					max_month_effort = bm->month_scalar * (1 - down_time) * bm->SUBFLEET_ECONprms[buyernf][buyerns][nboat_id];
 					trade(bm, sp, bm->MofY, buyernf, buyerns, sellernf, sellerns, demand, supply, buyermonth, sellermonth, max_month_effort, &remain_demand, &remain_supply, llogfp);
 
 					/* Use totPlanEffort and totPlanCatch calculated elsewhere
@@ -1232,7 +1307,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 						}
 
 						/* Do the trading - if anything available */
-						max_month_effort = 30.0 * bm->SUBFLEET_ECONprms[buyernf][buyerns][nboat_id];
+						max_month_effort = bm->month_scalar * (1 - down_time) * bm->SUBFLEET_ECONprms[buyernf][buyerns][nboat_id];
 						remain_demand = 0;
 						remain_supply = 0;
 						if(supply && demand){
