@@ -133,7 +133,6 @@ int getCLAMOutputID(char *name){
  */
 int readCLAMLinkParams(MSEBoxModel *bm, char *fileName) {
 
-    char str[200];
     xmlNodePtr IndicatorListNode, SetupGroupNode, indicatorNode, node, linkNode;
     xmlDocPtr inputDoc;
     int indicatorID = 0, linkID = 0, tracerID, scenarioID;
