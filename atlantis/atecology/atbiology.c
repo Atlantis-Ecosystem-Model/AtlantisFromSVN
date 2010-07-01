@@ -410,6 +410,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp)
 
 	}
 
+
 	/** Now process sediment layers not in contact with water. **/
 	if (!oceanic_only) {
 		FlagModel = 2;
@@ -607,11 +608,9 @@ static void Get_Max_Flux_Change(MSEBoxModel *bm, FPTYPE *tracerArray, FPTYPE *fl
 	int ij;
 
 	for (ij = 0; ij < numVariables; ij++) {
-		//fprintf(llogfp, "tracerArray[ij] = %e, flux = %e\n", tracerArray[ij], fluxArray[ij]);
-		//printf("tracerArray[ij] = %e, flux = %e\n", tracerArray[ij], fluxArray[ij]);
 
 		/* List fluxs and pools of every variable */
-		if (bm->ecotest == 5)
+		if (bm->ecotest == 4)
 			fprintf(llogfp, "Box: %d-%d (it_count: %d) Vari ij: %d (%s) has Netflux %e and local pool is %e\n", bm->current_box, bm->current_layer, it_count,
 					ij, Varname[ij + offset], fluxArray[ij], tracerArray[ij]);
 
@@ -1109,6 +1108,11 @@ static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, double dtsz, FILE *l
 				bm->calcMnumPerPred[prey][pred][current_id] = 0;
 
 			}
+<<<<<<< .working
+=======
+
+
+>>>>>>> .merge-right.r1770
 			/* Update the linear mortality, quad mortality and mortality due to explict birds and mammals */
 			bm->calcMLinearMort[prey][expect_id] += bm->calcMLinearMort[prey][current_id] * bm->dt;
 			bm->calcMQuadMort[prey][expect_id] += bm->calcMQuadMort[prey][current_id] * bm->dt;
