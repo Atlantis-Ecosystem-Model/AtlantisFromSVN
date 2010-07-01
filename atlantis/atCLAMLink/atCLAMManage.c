@@ -3,11 +3,16 @@
  \brief The code to interface with the CLAM model.
  \ingroup atCLAMLink
 
- File:       atCLAMLink.c
+ File:       atCLAMManage.c
  Created:    20/11/2009
  Author:     Bec Gorton,   CSIRO Marine Laboratories,  2009
- Purpose:    The code to link to the CLAM model.
+ Purpose:    The code to determine the 'best' management option based on the output from the CLAM.
  Note:
+
+ The algorithm for determining the 'best' management scenario is in a spreadsheet in the code repository.
+ This was developed by Rich Little, Scott Condie, Beth Fulton and Bec Gorton.
+
+ Documentation of the algorithm is on the Atlantis wiki at:
 
  Revisions:
 
@@ -23,152 +28,407 @@
 #include <atlantisboxmodel.h>
 #include <atlantisutil.h>
 #include <atlink.h>
-#include <atCLAMLink.h>
 #include <atCLAMLinkPrivate.h>
 
-double calculateStandardDeviation(double *valueArray, int size) {
+static void Run_CLAM(MSEBoxModel *bm);
+static double Calculate_Array_SD(FILE *llogfp, double *valueArray, int size);
+static double Get_Expected_Value(MSEBoxModel *bm, int indicatorIndex, int scenarioIndex, int strategyIndex);
+static double Get_Variance(MSEBoxModel *bm, int indicatorIndex, int scenarioIndex, int strategyIndex, double E);
+static double Calculate_Indicator_SD(MSEBoxModel *bm, int indicatorID);
+static double Get_Box_Indicator_Value(MSEBoxModel *bm, int indicatorIndex, int b);
+static void Determine_Indicator_Weightings(MSEBoxModel *bm);
 
-    int i;
-    double mean, sum;
-    double step1, returnValue;
+/**
+ *
+ * \brief Check the CLAM indicators.
+ *
+ * If any of the indicators is outside of the allowed range the we need to call the CLAM
+ * for assistance in making a decision about which course of action to take to remedy the problem.
+ */
+void CLAM_Check_Indicators(MSEBoxModel *bm) {
+	int i, b, numOutputStates;
+	double indicatorValue, change, requiredChange;
+	double tempIndicatorValue, maxScenarioImpact;
+	int runCLAM = FALSE; /* Assume that all the indicators are within the target range */
+	double SD;
 
-    sum = 0;
-    for (i = 0; i < size; i++) {
-        sum = sum + valueArray[i];
-    }
-    mean = sum / size;
-    printf("size = %d\n", size);
-    printf("mean = %e\n", mean);
+	maxScenarioImpact = -1;
+	for (i = 0; i < numIndicators; i++) {
 
-    step1 = 0;
-    for (i = 0; i < size; i++) {
-        step1 += pow((valueArray[i] - mean), 2);
-    }
-    returnValue = step1 / size;
-    return returnValue;
+		/* By default we are not running the scenarios attached to this indicator */
+		indicators[i].runScenarios = FALSE;
+		numOutputStates = CLAMOutputOptions[indicators[i].CLAMOutputIndex].numStates;
+		requiredChange = 0;
+
+		/* How we calculate the required change depends on the type of indicator.
+		 * If its a standard dev indicator then we calculate the standard deviation over all boxes.
+		 * If its a percent change indicator then we calculate the indicator value in a number of special boxes.
+		 */
+		/* For each site of interest - get the max required change*/
+		for (b = 0; b < bm->nbox; b++) {
+
+			if (bm->boxes[b].type != BOUNDARY) {
+				tempIndicatorValue = Get_Box_Indicator_Value(bm, i, b);
+
+				/* Check that the indicator is inside the allowed range */
+				if (tempIndicatorValue < indicators[i].minValue || tempIndicatorValue > indicators[i].maxValue) {
+
+					/* get the required change */
+					change = indicators[i].idealValue - tempIndicatorValue;
+
+					/* Save if its the max required change - might need other ways of doing this - might want to do weighted average over sites */
+					if (change > requiredChange || requiredChange == 0) {
+						requiredChange = change;
+						indicatorValue = tempIndicatorValue;
+					}
+				}
+			}
+		}
+		if (requiredChange != 0) {
+			/* Assign the impact values for this indicator */
+			// allocatedImpactWeightings(bm, i, requiredChange);
+			if (CLAMOutputOptions[indicators[i].CLAMOutputIndex].outputType == PERCENT) {
+				/* Calculate the percentage change required */
+				requiredChange = requiredChange / indicatorValue * 100;
+				indicators[i].targetChange = requiredChange;
+			} else {
+				/* Get the standard dev of this indicator */
+				SD = Calculate_Indicator_SD(bm, i);
+				fprintf(bm->logFile, "CLAM: Indicator %s, requiredChange = %e, SD = %e\n", indicators[i].CLAMOutputName, requiredChange, SD);
+				requiredChange = requiredChange / SD;
+				indicators[i].targetChange = requiredChange;
+
+			}
+			/* log the info to the log file */
+			fprintf(bm->logFile, "CLAM: Indicator %s, RequiredChange = %e\n", indicators[i].CLAMOutputName, requiredChange);
+
+			/* Add the scenarios for this indicator to the list of scenarios to run */
+			indicators[i].runScenarios = TRUE;
+			runCLAM = TRUE;
+		}
+	}
+
+	/* Now run the CLAM */
+	if (runCLAM == TRUE) {
+		Run_CLAM(bm);
+	}
+}
+
+/**
+ *
+ */
+static void Run_CLAM(MSEBoxModel *bm) {
+
+	int linkID, strategyIndex;
+	int i;
+	int clamOutputIndicatorIndex;
+	int scenarioID, scenarioIndex;
+	int indicatorIndex;
+	double targetChange, minDistance, sum, averageDistance;
+	int count;
+
+	/* log the info to the log file */
+	fprintf(bm->logFile, "CLAM: Running the CLAM at %.10g.\n", bm->t / 86400.0);
+
+	/* Allocate weightings to the indicators - these are just dummy values for now */
+	Determine_Indicator_Weightings(bm);
+
+	/* Build an array of all of the scenarios that we are interested in running
+	 *
+	 * Select all of the output indicators that we might potentially be interested in
+	 */
+	/* Turn off all CLAM output options */
+	for (indicatorIndex = 0; indicatorIndex < numClamIndicators; indicatorIndex++) {
+		CLAMOutputOptions[indicatorIndex].optionSelected = 0;
+	}
+	/* then 'turn on' all of the CLAM indicators that we are interested in */
+	for (i = 0; i < numIndicators; i++) {
+		if (indicators[i].runScenarios == TRUE) {
+			clamOutputIndicatorIndex = indicators[i].CLAMOutputIndex;
+			CLAMOutputOptions[clamOutputIndicatorIndex].optionSelected = 1;
+		}
+	}
+
+	/* Initialise the scenarios */
+	for (i = 0; i < numScenarioOptions; i++) {
+		/* Flag all scenarios as 'off' */
+		CLAMScenarioOptions[i].doRun = FALSE;
+		/* initialise the scenario strategies to 0*/
+		CLAMScenarioOptions[i].optionSelected = 0;
+	}
+	/* Now work out what scenarios we are interested in running */
+	for (i = 0; i < numIndicators; i++) {
+
+		/* If we are interested in changing this indicator 'turn on' all of the scenarios that are linked to the
+		 * indicators - these are currently read in from the input file
+		 */
+		if (indicators[i].runScenarios == TRUE) {
+			for (linkID = 0; linkID < indicators[i].numScenarioLinks; linkID++) {
+				scenarioID = indicators[i].scenarioLinks[linkID];
+
+				/* Flag this scenario as 'on' */
+				CLAMScenarioOptions[scenarioID].doRun = TRUE;
+			}
+		}
+	}
+
+	/* Now run each strategy within each relevant scenario and store the outcome values for each indicator
+	 * we are interested in
+	 */
+	for (scenarioIndex = 0; scenarioIndex < numScenarioOptions; scenarioIndex++) {
+		if (CLAMScenarioOptions[scenarioIndex].doRun == TRUE) {
+			for (strategyIndex = 0; strategyIndex < CLAMScenarioOptions[scenarioIndex].maxOptionValue; strategyIndex++) {
+				/* Select this strategy - this is done so its flagged in the CLAM input file */
+				CLAMScenarioOptions[scenarioIndex].optionSelected = strategyIndex;
+
+				/* Start the CLAM - will write out the required files and fire off the process */
+				Start_CLAM(bm, inputFileName);
+
+				/* Parse the outcome values for each indicator */
+				Parse_CLAM_OutputFile(bm, scenarioIndex, strategyIndex);
+			}
+		}
+	}
+
+	fprintf(bm->logFile, "CLAM: CLAM run - determining the 'best' strategy\n");
+	/* Now we have got all the data we need from the CLAM
+	 *
+	 * - We just need to select the 'best' strategy
+	 */
+
+	/* Calculate the expected value and variance of each scenario-strategy against each indicator */
+
+	/* Now work out what scenarios we are interested in running */
+	for (indicatorIndex = 0; indicatorIndex < numIndicators; indicatorIndex++) {
+		if (indicators[indicatorIndex].runScenarios == TRUE) {
+			targetChange = indicators[indicatorIndex].targetChange;
+			sum = 0; /* The sum of the non-trivial distances */
+			count = 0; /* The count of the non-trivial distances */
+
+			for (scenarioIndex = 0; scenarioIndex < numScenarioOptions; scenarioIndex++) {
+				if (CLAMScenarioOptions[scenarioIndex].doRun == TRUE) {
+					for (strategyIndex = 0; strategyIndex < CLAMScenarioOptions[scenarioIndex].maxOptionValue; strategyIndex++) {
+
+						/* Calculate the estimated value */
+						expectedValue[scenarioIndex][strategyIndex][indicatorIndex] = Get_Expected_Value(bm, indicatorIndex, scenarioIndex,
+								strategyIndex);
+
+						variance[scenarioIndex][strategyIndex][indicatorIndex] = Get_Variance(bm, indicatorIndex, scenarioIndex,
+								strategyIndex, expectedValue[scenarioIndex][strategyIndex][indicatorIndex]);
+
+						/* Calculate the distance to the required value */
+						if (expectedValue[scenarioIndex][strategyIndex][indicatorIndex] == 0
+								&& variance[scenarioIndex][strategyIndex][indicatorIndex] == 0) {
+							distance[scenarioIndex][strategyIndex][indicatorIndex] = 0.0;
+						} else {
+							distance[scenarioIndex][strategyIndex][indicatorIndex] = fabs(targetChange
+									- expectedValue[scenarioIndex][strategyIndex][indicatorIndex]) / sqrt(
+									variance[scenarioIndex][strategyIndex][indicatorIndex]);
+							sum = sum + distance[scenarioIndex][strategyIndex][indicatorIndex];
+							count++;
+						}
+
+						fprintf(bm->logFile, "CLAM: Indicator %s, Scenario %s, strategy %d, E = %e, Var = %e, D = %e\n",
+								indicators[indicatorIndex].CLAMOutputName, CLAMScenarioOptions[scenarioIndex].scenarioOptionName,
+								strategyIndex, expectedValue[scenarioIndex][strategyIndex][indicatorIndex],
+								variance[scenarioIndex][strategyIndex][indicatorIndex],
+								distance[scenarioIndex][strategyIndex][indicatorIndex]);
+
+					}
+				}
+			}
+
+			/* calculate the average non-trivial distance */
+			if (count > 0)
+				averageDistance = sum / count;
+			else
+				averageDistance = 0;
+
+			fprintf(bm->logFile, "CLAM: Indicator %s, Average Distance = %e\n", indicators[indicatorIndex].CLAMOutputName, averageDistance);
+
+			/* Now assign the trivial case (where E == 0 and V == 0) the average non-trivial distance value */
+			/* This calculates the corrected distance */
+			for (scenarioIndex = 0; scenarioIndex < numScenarioOptions; scenarioIndex++) {
+				if (CLAMScenarioOptions[scenarioIndex].doRun == TRUE) {
+					for (strategyIndex = 0; strategyIndex < CLAMScenarioOptions[scenarioIndex].maxOptionValue; strategyIndex++) {
+						if (expectedValue[scenarioIndex][strategyIndex][indicatorIndex] == 0
+								&& variance[scenarioIndex][strategyIndex][indicatorIndex] == 0) {
+							distance[scenarioIndex][strategyIndex][indicatorIndex] = averageDistance;
+
+							fprintf(bm->logFile, "CLAM: Indicator %s, Scenario %s, strategy %d, CorrectedDistance = %e\n",
+									indicators[indicatorIndex].CLAMOutputName, CLAMScenarioOptions[scenarioIndex].scenarioOptionName,
+									strategyIndex, distance[scenarioIndex][strategyIndex][indicatorIndex]);
+
+						}
+					}
+				}
+			}
+
+		} /* end of the runScenarios == TRUE if statement */
+	}/* End of the for loop */
+
+	/* Now combine the values for each indicator based on their weightings and find the min value - this is the strategy we should run*/
+	minDistance = HUGE_VAL;
+	for (scenarioIndex = 0; scenarioIndex < numScenarioOptions; scenarioIndex++) {
+		if (CLAMScenarioOptions[scenarioIndex].doRun == TRUE) {
+			for (strategyIndex = 0; strategyIndex < CLAMScenarioOptions[scenarioIndex].maxOptionValue; strategyIndex++) {
+				sum = 0;
+				for (indicatorIndex = 0; indicatorIndex < numIndicators; indicatorIndex++) {
+					if (indicators[indicatorIndex].runScenarios == TRUE) {
+						sum = sum + (pow(distance[scenarioIndex][strategyIndex][indicatorIndex], 2) * indicatorWeightings[indicatorIndex]);
+					}
+				}
+				euclidDistance[scenarioIndex][strategyIndex] = sum;
+
+				if (sum < minDistance) {
+					minDistance = sum;
+					/* save the 'best' outcome so we can 'implement' it */
+					bestStrategyIndex = strategyIndex;
+					bestScenarioIndex = scenarioIndex;
+				}
+			}
+		}
+	}
+
+	fprintf(bm->logFile, "CLAM: bestScenarioIndex %d, bestStrategyIndex %d\n", bestScenarioIndex, bestStrategyIndex);
 
 }
 
-/* Returns the required change in the tracer - note this is not a percentage Value */
+/**
+ * \brief Calculate and return the standard deviation of the values in the given array.
+ *
+ */
+static double Calculate_Array_SD(FILE *llogfp, double *valueArray, int size) {
 
-double getRequiredChange(MSEBoxModel *bm, int indicatorID, double indicatorValue) {
+	int i;
+	double mean, sum;
+	double step1, returnValue;
 
-    double change = 0;
-    double minValue;
-    double maxValue;
+	sum = 0;
+	for (i = 0; i < size; i++) {
+		sum = sum + valueArray[i];
+		fprintf(llogfp, "valueArray[i] = %e\n", valueArray[i]);
+	}
+	mean = sum / size;
+	//    printf("size = %d\n", size);
+	//    printf("mean = %e\n", mean);
 
-    minValue = bm->atCLAMLinkModule->indicators[indicatorID].minValue;
-    maxValue = bm->atCLAMLinkModule->indicators[indicatorID].maxValue;
-
-    change = (maxValue + minValue) / 2 - indicatorValue;
-
-    if (bm->debug == clam_debug)
-        fprintf(bm->logFile, "getRequiredChange - indicatorID = %d, indicatorValue = %e, minValue = %e, maxValue = %e, change = %e\n", indicatorID,
-                indicatorValue, minValue, maxValue, change);
-    return change;
-}
-double calculateSD(MSEBoxModel *bm, int indicatorID) {
-
-    /* Find the mean value */
-    int b;
-    int i, count = 0;
-    double value = 0;
-    double *valueList;
-    int size;
-
-    count = 0;
-    printf("bm->atCLAMLinkModule->indicators[indicatorIndex].indicatorLocation = %d\n",
-            bm->atCLAMLinkModule->indicators[indicatorID].indicatorLocation);
-    /* average though the water column if this is a wc tracer and/or sediment if sediment indicator */
-    if (bm->atCLAMLinkModule->indicators[indicatorID].indicatorLocation & 1) {
-        size = (bm->nbox - bm->nboundary) * bm->wcnz;
-        valueList = AllocInit1DArrayDouble(size, 0.0);
-
-        for (b = 0; b < bm->nbox; b++) {
-            if (bm->boxes[b].type != BOUNDARY) {
-                /* Sum over the water column correcting for volume*/
-                printf("bm->boxes[b].nz= %d\n", bm->boxes[b].nz);
-                for (i = 0; i < bm->boxes[b].nz; i++) {
-                    valueList[count] = (bm->wctr[b][i][bm->atCLAMLinkModule->indicators[indicatorID].tracerID]);// * bm->boxes[b].dz[i]);
-                    printf("box%d:%dvalueList[%d] = %e\n", b, i, count, valueList[count]);
-                    count++;
-                }
-            }
-        }
-
-    } else if (bm->atCLAMLinkModule->indicators[indicatorID].indicatorLocation & 2) {
-        size = (bm->nbox - bm->nboundary) * bm->sednz;
-        valueList = AllocInit1DArrayDouble(size, 0.0);
-
-        for (b = 0; b < bm->nbox; b++) {
-            if (bm->boxes[b].type != BOUNDARY) {
-                /* Sum over the sediment correcting for volume*/
-                for (i = 0; i < bm->boxes[b].sm.nz; i++) {
-                    valueList[count] = (bm->sedtr[b][i][bm->atCLAMLinkModule->indicators[indicatorID].tracerID]);//* bm->boxes[b].sm.dz[i]);
-                    count++;
-                }
-
-            }
-        }
-    } else {
-        /* include the epibenthid value*/
-        size = (bm->nbox - bm->nboundary);
-        valueList = AllocInit1DArrayDouble(size, 0.0);
-
-        for (b = 0; b < bm->nbox; b++) {
-            if (bm->boxes[b].type != BOUNDARY) {
-                /* Sum over the sediment correcting for volume*/
-                valueList[b] = (bm->epi[b][bm->atCLAMLinkModule->indicators[indicatorID].tracerID]);
-                count++;
-            }
-        }
-    }
-
-    /* Now we have populated the list we can call the SD function */
-    value = calculateStandardDeviation(valueList, count);
-    d_free1d(valueList);
-    return value;
+	step1 = 0;
+	for (i = 0; i < size; i++) {
+		step1 += pow((valueArray[i] - mean), 2);
+	}
+	returnValue = step1 / size;
+	return returnValue;
 
 }
-/* Allocate the values in the impact array based on the required change and the number of output options for the given scenario */
-void allocatedImpactWeightings(MSEBoxModel *bm, int indicatorID, double requiredChange) {
-    int i, maxIndex;
-    double sd;
-    int numOutputStates = CLAMOutputOptions[bm->atCLAMLinkModule->indicators[indicatorID].CLAMOutputIndex].numStates;
 
-    printf("bm->atCLAMLinkModule->indicators[indicatorID].CLAMOutputNam = %s\n", bm->atCLAMLinkModule->indicators[indicatorID].CLAMOutputName);
-    printf("numOutputStates = %d\n", numOutputStates);
-    /* loop through each of the possible output states */
-    if (strcmp(bm->atCLAMLinkModule->indicators[indicatorID].CLAMOutputName, "Lake Temperature") == 0) {
-        /* Calculate the SD */
-        sd = calculateSD(bm, indicatorID);
+/**
+ * \brief Calculate and return the expect value of this strategy for the given indicator.
+ */
+static double Get_Expected_Value(MSEBoxModel *bm, int indicatorIndex, int scenarioIndex, int strategyIndex) {
+	FPTYPE sum;
+	int index;
+	fprintf(bm->logFile, "scenarioIndex = %d\n", scenarioIndex);
+	fprintf(bm->logFile, "indicatorIndex = %d\n", indicatorIndex);
+	fprintf(bm->logFile, "CLAMoutputIndex = %d\n", indicators[indicatorIndex].CLAMOutputIndex);
+	sum = 0.0;
+	for (index = 0; index < CLAMOutputOptions[indicators[indicatorIndex].CLAMOutputIndex].numStates; index++) {
+		fprintf(bm->logFile, "outcomeValueArray[indicatorIndex][scenarioIndex][strategyIndex][index] = %e\n",
+				outcomeValueArray[indicatorIndex][scenarioIndex][strategyIndex][index]);
+		fprintf(bm->logFile, "CLAMOutputOptions[indicatorIndex].OutputStates[index] = %e\n",
+				CLAMOutputOptions[indicators[indicatorIndex].CLAMOutputIndex].OutputStates[index]);
 
-        if (requiredChange > 1 / 2 * sd)
-            maxIndex = 3;
-        else if (requiredChange > 1 / 5 * sd)
-            maxIndex = 2;
-        else if (requiredChange < -1 / 3 * sd)
-            maxIndex = 0;
-        else
-            maxIndex = 1;
+		sum = sum + (outcomeValueArray[indicatorIndex][scenarioIndex][strategyIndex][index]
+				* CLAMOutputOptions[indicators[indicatorIndex].CLAMOutputIndex].OutputStates[index]);
+	}
+	fprintf(bm->logFile, "sum = %e\n", sum);
+	return sum;
+}
 
-    } else if (strcmp(bm->atCLAMLinkModule->indicators[indicatorID].CLAMOutputName, "Lake Salinity") == 0) {
-        /* Calculate the SD */
-        sd = calculateSD(bm, indicatorID);
+/*
+ * \brief
+ *
+ * Calculate the variance of this strategy for the given indicator.
+ *
+ */
+static double Get_Variance(MSEBoxModel *bm, int indicatorIndex, int scenarioIndex, int strategyIndex, double E) {
+	FPTYPE sum;
+	int index;
+	sum = 0.0;
+	for (index = 0; index < MAXNUMOUTPUTSTATES; index++) {
+		sum = sum + (outcomeValueArray[indicatorIndex][scenarioIndex][strategyIndex][index]
+				* CLAMOutputOptions[indicators[indicatorIndex].CLAMOutputIndex].OutputStates[index]
+				* CLAMOutputOptions[indicators[indicatorIndex].CLAMOutputIndex].OutputStates[index]);
+	}
 
-        if (requiredChange > 1 / 3 * sd)
-            maxIndex = 2;
-        else if (requiredChange < -1 / 3 * sd)
-            maxIndex = 0;
-        else
-            maxIndex = 1;
-    }
+	/* Subtract the expected value ^2*/
+	sum = sum - (pow(E, 2));
+	return sum;
+}
 
-    for (i = 0; i < numOutputStates; i++) {
-        bm->atCLAMLinkModule->impact[indicatorID][i] = numOutputStates - abs(i - maxIndex);
-        printf("bm->atCLAMLinkModule->impact[indicatorID][%d] = %e\n", i, bm->atCLAMLinkModule->impact[indicatorID][i]);
-    }
+/**
+ * \brief Calculate the Standard Deviation of the given indicator.
+ */
+static double Calculate_Indicator_SD(MSEBoxModel *bm, int indicatorID) {
 
+	/* Find the mean value */
+	int b;
+	int i, count = 0;
+	double value = 0;
+	double *valueList;
+	int size;
+
+	count = 0;
+	printf("indicators[indicatorIndex].indicatorLocation = %d\n", indicators[indicatorID].indicatorLocation);
+	/* average though the water column if this is a wc tracer and/or sediment if sediment indicator */
+	if (indicators[indicatorID].indicatorLocation & 1) {
+		size = (bm->nbox - bm->nboundary) * bm->wcnz;
+		valueList = AllocInit1DArrayDouble(size, 0.0);
+
+		for (b = 0; b < bm->nbox; b++) {
+			if (bm->boxes[b].type != BOUNDARY) {
+				/* Sum over the water column correcting for volume*/
+				printf("bm->boxes[b].nz= %d\n", bm->boxes[b].nz);
+				for (i = 0; i < bm->boxes[b].nz; i++) {
+					valueList[count] = (bm->wctr[b][i][indicators[indicatorID].tracerID]);// * bm->boxes[b].dz[i]);
+					printf("box%d:%dvalueList[%d] = %e\n", b, i, count, valueList[count]);
+					count++;
+				}
+			}
+		}
+
+	} else if (indicators[indicatorID].indicatorLocation & 2) {
+		size = (bm->nbox - bm->nboundary) * bm->sednz;
+		valueList = AllocInit1DArrayDouble(size, 0.0);
+
+		for (b = 0; b < bm->nbox; b++) {
+			if (bm->boxes[b].type != BOUNDARY) {
+				/* Sum over the sediment correcting for volume*/
+				for (i = 0; i < bm->boxes[b].sm.nz; i++) {
+					valueList[count] = (bm->sedtr[b][i][indicators[indicatorID].tracerID]);//* bm->boxes[b].sm.dz[i]);
+					count++;
+				}
+
+			}
+		}
+	} else {
+		/* include the epibenthic value*/
+		size = (bm->nbox - bm->nboundary);
+		valueList = AllocInit1DArrayDouble(size, 0.0);
+
+		for (b = 0; b < bm->nbox; b++) {
+			if (bm->boxes[b].type != BOUNDARY) {
+				/* Sum over the sediment correcting for volume*/
+				valueList[b] = (bm->epi[b][indicators[indicatorID].tracerID]);
+				count++;
+			}
+		}
+	}
+
+	/* Now we have populated the list we can call the SD function */
+	value = Calculate_Array_SD(bm->logFile, valueList, count);
+	d_free1d(valueList);
+	return value;
 }
 
 /**
@@ -182,156 +442,55 @@ void allocatedImpactWeightings(MSEBoxModel *bm, int indicatorID, double required
  * we would want to use the currentBox and currentLayer value.
  *
  */
-double getBoxIndicatorValue(MSEBoxModel *bm, int indicatorIndex, int b) {
+static double Get_Box_Indicator_Value(MSEBoxModel *bm, int indicatorIndex, int b) {
 
-    int i, count = 0;
-    double sum = 0;
-    double value = 0;
+	int i;
+	double sum = 0;
+	double value = 0;
+	double count = 0.0;
 
-    count = 0;
-    printf("bm->atCLAMLinkModule->indicators[indicatorIndex].indicatorLocation = %d\n",
-            bm->atCLAMLinkModule->indicators[indicatorIndex].indicatorLocation);
-    /* average though the water column if this is a wc tracer and/or sediment if sediment indicator */
-    if (bm->atCLAMLinkModule->indicators[indicatorIndex].indicatorLocation & 1) {
-        /* Sum over the water column correcting for volume*/
-        for (i = 0; i < bm->boxes[b].nz; i++) {
-            sum += (bm->wctr[b][i][bm->atCLAMLinkModule->indicators[indicatorIndex].tracerID] * bm->boxes[b].dz[i]);
-        }
-        count += bm->boxes[b].nz;
-    } else if (bm->atCLAMLinkModule->indicators[indicatorIndex].indicatorLocation & 2) {
-        /* Sum over the water column */
-        for (i = 0; i < bm->boxes[b].sm.nz; i++) {
-            sum += (bm->sedtr[b][i][bm->atCLAMLinkModule->indicators[indicatorIndex].tracerID] * bm->boxes[b].sm.dz[i]);
-        }
-        count += bm->boxes[b].sm.nz;
-    } else {
-        /* include the epibenthid value*/
-        sum += (bm->epi[b][bm->atCLAMLinkModule->indicators[indicatorIndex].tracerID]);
-        count++;
-    }
+	count = 0;
+	printf("indicators[indicatorIndex].indicatorLocation = %d\n", indicators[indicatorIndex].indicatorLocation);
+	/* average though the water column if this is a wc tracer and/or sediment if sediment indicator */
+	if (indicators[indicatorIndex].indicatorLocation & 1) {
+		/* Sum over the water column correcting for volume*/
+		for (i = 0; i < bm->boxes[b].nz; i++) {
+			sum += (bm->wctr[b][i][indicators[indicatorIndex].tracerID] * bm->boxes[b].dz[i]);
+			//fprintf(bm->logFile, " bm->boxes[b].dz[i] = %e\n",  bm->boxes[b].dz[i]);
+			//fprintf(bm->logFile, "m->wctr[b][i][indicators[indicatorIndex].tracerID] = %e\n", bm->wctr[b][i][indicators[indicatorIndex].tracerID]);
+			count += bm->boxes[b].dz[i];
+		}
 
-    /* Now divide total volume of the box to give an area corrected average */
-    value = sum / (-1 * bm->boxes[b].botz);
+	} else if (indicators[indicatorIndex].indicatorLocation & 2) {
+		/* Sum over the water column */
+		for (i = 0; i < bm->boxes[b].sm.nz; i++) {
+			sum += (bm->sedtr[b][i][indicators[indicatorIndex].tracerID] * bm->boxes[b].sm.dz[i]);
+			count += bm->boxes[b].sm.dz[i];
+		}
 
-    if (bm->debug == clam_debug) {
-        fprintf(bm->logFile, "getIndicatorValue - indicatorIndex = %d, return value = %e\n", indicatorIndex, value);
-    }
-    return value;
+	} else {
+		/* include the epibenthic value*/
+		sum += (bm->epi[b][indicators[indicatorIndex].tracerID]);
+		count++;
+	}
 
+	/* Now divide total volume of the box to give an area corrected average */
+	value = sum / (1.0 * count);
+
+	if (bm->debug == clam_debug) {
+		fprintf(bm->logFile, "getIndicatorValue - indicatorIndex = %d, box %d, return value = %e\n", indicatorIndex, b, value);
+	}
+	return value;
 }
 
-double getScenarioImpact(MSEBoxModel *bm) {
-    int indicatorIndex, i;
-    double sum = 0;
+static void Determine_Indicator_Weightings(MSEBoxModel *bm) {
+	int indicatorIndex;
 
-    /* for each indicator */
-    for (indicatorIndex = 0; indicatorIndex < bm->atCLAMLinkModule->numIndicators; indicatorIndex++) {
-        for (i = 0; i < MAXNUMOUTPUTSTATES; i++)
-            sum += bm->atCLAMLinkModule->outcomeValueArray[i] * bm->atCLAMLinkModule->impact[indicatorIndex][i];
-    }
-    return sum;
-}
-/**
- *
- * \brief Check the CLAM indicators.
- *
- * If any of the indicators is outside of the allowed range the we need to call the CLAM
- * for assistance in making a decision about which course of action to take to remedy the problem.
- */
-void checkCLAMIndicators(MSEBoxModel *bm) {
-    int i, j, b, numOutputStates;
-    double indicatorValue, change, requiredChange;
-    double tempIndicatorValue, scenarioImpact, maxScenarioImpact;
-    int scenarioIndex, strategyIndex;
-    int maxStrategyIndex = -1, maxScenarioIndex = -1;
-
-    maxScenarioImpact = -1;
-    for (i = 0; i < bm->atCLAMLinkModule->numIndicators; i++) {
-
-        /* By default we are not running the scenarios attached to this indicator */
-        bm->atCLAMLinkModule->indicators[i].runScenarios = FALSE;
-        numOutputStates = CLAMOutputOptions[bm->atCLAMLinkModule->indicators[i].CLAMOutputIndex].numStates;
-        requiredChange = 0;
-        /* For each site of interest - get the max required change*/
-        for (b = 0; b < bm->nbox; b++) {
-
-            if (bm->boxes[b].type != BOUNDARY) {
-                tempIndicatorValue = getBoxIndicatorValue(bm, i, b);
-
-                /* Check that the indicator is inside the allowed range */
-                if (tempIndicatorValue < bm->atCLAMLinkModule->indicators[i].minValue || tempIndicatorValue
-                        > bm->atCLAMLinkModule->indicators[i].maxValue) {
-
-                    /* get the required change */
-                    change = getRequiredChange(bm, i, tempIndicatorValue);
-
-                    /* Save if its the max required change - might need other ways of doing this - might want to do weighted average over sites */
-                    if (change > requiredChange || requiredChange == 0) {
-                        requiredChange = change;
-                        indicatorValue = tempIndicatorValue;
-                    }
-                }
-            }
-        }
-        if (requiredChange != 0) {
-            /* Assign the impact values for this indicator */
-            allocatedImpactWeightings(bm, i, requiredChange);
-
-            /* Add the scenarios for this indicator to the list of scenarios to run */
-            bm->atCLAMLinkModule->indicators[i].runScenarios = TRUE;
-        } else {
-            /* Assign 'no change' weightings for this indicator */
-            for (j = 0; j < numOutputStates; j++) {
-                bm->atCLAMLinkModule->impact[i][j] = 0.0;
-            }
-        }
-    }
-
-    /* initialise the scenario strategies to 0*/
-    for (scenarioIndex = 0; scenarioIndex < numScenarioOptions; scenarioIndex++) {
-        CLAMScenarioOptions[scenarioIndex].optionSelected = 0;
-    }
-    /* Not sure what to do about the fact that we can run more than one scenario at once */
-    /* For each scenario */
-    for (i = 0; i < bm->atCLAMLinkModule->numIndicators; i++) {
-        if (bm->atCLAMLinkModule->indicators[i].runScenarios == TRUE) {
-            for (scenarioIndex = 0; scenarioIndex < bm->atCLAMLinkModule->indicators[i].numScenarioLinks; scenarioIndex++) {
-
-                /* Set all the scenarios to 0 */
-
-                /* for each strategy in this scenario */
-                for (strategyIndex = 0; strategyIndex < CLAMScenarioOptions[scenarioIndex].maxOptionValue; strategyIndex++) {
-                    /* Select this strategy - this is done so its flagged in the CLAM input file */
-                    CLAMScenarioOptions[scenarioIndex].optionSelected = strategyIndex;
-
-                    /* Write out the CLAM input file*/
-                    createCLAMInputFile(bm);
-                    /* run the CLAM */
-
-                    /* Read in the CLAM output file*/
-                    /* Right - its should be all good now - so read in the data file */
-                    printf("atCLAMLink: Reading in the CLAM output data.\n");
-                    parseCLAMOutputFile(bm);
-
-                    /* Calculate the scenarioImpact value */
-                    scenarioImpact = getScenarioImpact(bm);
-                    printf("scenarioImpact = %e\n", scenarioImpact);
-                    /* If best save this scenario info for later implementation */
-                    if (scenarioImpact > maxScenarioImpact) {
-                        maxScenarioImpact = scenarioImpact;
-                        maxStrategyIndex = strategyIndex;
-                        maxScenarioIndex = scenarioIndex;
-                    }
-                }
-
-                /* unselect this scenario */
-                CLAMScenarioOptions[scenarioIndex].optionSelected = 0;
-            }
-        }
-    }
-    /* implement the 'best' strategy */
-    printf("maxScenarioImpact = %e\n", maxScenarioImpact);
-    printf("maxStrategyIndex = %d\n", maxStrategyIndex);
-    printf("maxScenarioImpact = %e\n", maxScenarioImpact);
-
+	fprintf(bm->logFile, "CLAM: Assigning weighting to indicators\n");
+	/* Assign dummy values for now */
+	for (indicatorIndex = 0; indicatorIndex < numIndicators; indicatorIndex++) {
+		indicatorWeightings[indicatorIndex] = indicatorIndex;
+		fprintf(bm->logFile, "CLAM: Indicator %s has weighting %e\n", indicators[indicatorIndex].CLAMOutputName,
+				indicatorWeightings[indicatorIndex]);
+	}
 }

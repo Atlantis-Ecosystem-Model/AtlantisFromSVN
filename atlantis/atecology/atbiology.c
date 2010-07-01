@@ -1108,11 +1108,7 @@ static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, double dtsz, FILE *l
 				bm->calcMnumPerPred[prey][pred][current_id] = 0;
 
 			}
-<<<<<<< .working
-=======
 
-
->>>>>>> .merge-right.r1770
 			/* Update the linear mortality, quad mortality and mortality due to explict birds and mammals */
 			bm->calcMLinearMort[prey][expect_id] += bm->calcMLinearMort[prey][current_id] * bm->dt;
 			bm->calcMQuadMort[prey][expect_id] += bm->calcMQuadMort[prey][current_id] * bm->dt;
