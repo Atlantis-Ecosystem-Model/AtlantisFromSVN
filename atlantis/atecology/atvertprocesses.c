@@ -156,6 +156,9 @@ Trunk merge 1425 - Added the calcMLinearMort, calcMQuadMort and calcMPredMort ar
 
 02-02-2010 Bec Gorton
 Changed Do_Vertebrate_Living to return the total numbers instead of storing in totVert.
+
+01-03-2010 Bec Gorton
+Added code for vertebrate larval dispersion.
  ***************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -2085,6 +2088,13 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						}
 						break;
 					case larval_dispersal:
+						num_recruits[bm->current_box][wclayer][species] = temprec * vertdistrib * bm->larvaldistrib[bm->current_box][species];
+
+						totrecruit[species][stock_id] += num_recruits[bm->current_box][wclayer][species];
+
+						fprintf(llogfp,"species %s: totrecruit[%d][%d]: %e\n",
+												bm->spNAME[species], species, stock_id, totrecruit[species][stock_id]);
+
 						quit("No code for this yet\n");
 
 						/* Takes larvae and distributes based on read in time series of distributions (updated in physical library)
