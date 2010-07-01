@@ -449,9 +449,9 @@ int main(int argc, char *argv[]) {
 		if (do_physics)
 			physics(&bm, newwctr, newsedtr, logfp);
 
-		if(do_CLAMLinkage){
+		/*if(do_CLAMLinkage){
 		    checkCLAMIndicators(&bm);
-		}
+		}*/
 		/*
 		 check_vals(&bm,newwctr,bm.wcnz,"water, after physics\n");
 		 check_vals(&bm,newsedtr,bm.sednz,"sediment, after physics\n");
