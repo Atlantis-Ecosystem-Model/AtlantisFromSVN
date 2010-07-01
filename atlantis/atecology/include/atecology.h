@@ -332,3 +332,5 @@ void DONROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index,  BoxLayer
 void OxygenROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index,  BoxLayerValues *boxLayerInfo);
 void DissolvedSilicaROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index,  BoxLayerValues *boxLayerInfo);
 
+/* Functions related to larval dispersion */
+int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp);

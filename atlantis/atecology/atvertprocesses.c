@@ -2093,7 +2093,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						totrecruit[species][stock_id] += num_recruits[bm->current_box][wclayer][species];
 
 						fprintf(llogfp,"species %s: totrecruit[%d][%d]: %e\n",
-												bm->spNAME[species], species, stock_id, totrecruit[species][stock_id]);
+								FunctGroupArray[species].groupCode, species, stock_id, totrecruit[species][stock_id]);
 
 						quit("No code for this yet\n");
 

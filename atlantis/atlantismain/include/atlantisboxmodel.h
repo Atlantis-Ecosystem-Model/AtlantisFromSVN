@@ -225,7 +225,9 @@
 					stores values in the current box layer. Getting rid of the global arrays will assists us to
 					move to a parallel platform in the future.
 					Removed the atEcologyStructure from the model.
- *
+
+                    01-03-2010 Bec Gorton
+                    Added variables to the MSEBoxModel structure to store information about larval dispersion.
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -256,7 +258,7 @@
 #ifndef SMALL_LOG_FILE_SIZE
 	#define MAX_LOG_FILE_SIZE 1.024e9
 #else
-	#define MAX_LOG_FILE_SIZE 1.024e3
+	#define MAX_LOG_FILE_SIZE 1.024e5
 #endif
 
 #define TRUE		1
@@ -4005,6 +4007,13 @@ typedef struct
 
 	double ***HomeRangeTotal;    /**< Array of total numbers of each species in each home range */
 
+	/** Larval Dispsersion matrices */
+	int use_larvalfiles;
+	int larval_rewind;
+	int larvalYears; /* Number of years there is larval data in the input netcdf file */
+	double **larvaldistrib;
+	double ****connectivitymatrix;
+
 	/*@}*/
 
 	/**@name
@@ -4597,7 +4606,6 @@ typedef struct
 									       directing effort away from months where expecte high bycatch */
 	int SpatialBycatchAvoid;		/**< Flag indicating whether using economic penalties to encourage avoidance of bycatch, by
 									       directing effort away from locations where expecte high bycatch */
-
 
 	int renewTrade;					/**< Flag indicating whether to refresh the trade matrix */
 

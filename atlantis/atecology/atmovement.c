@@ -124,6 +124,9 @@
  17-02-2010 Bec Gorton
  Removed the VERTfoodAnim, VERTfoodPlant and VERTfoodDead arrays as these can just be variables in Calculate_Species_Clearance_Rate.
 
+ 01-03-2010 Bec Gorton
+ Added support for vertebrate larval dispersion in the movement code.
+ larval_dispersal is now a valid localised recruitment option.
  ************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -1459,7 +1462,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 			/* For those species bearing live young update the recruit location
 			 matrix to match adult distribution (for use in Vertebrate_Reproduction())*/
 			totad = 1.0;
-			if ((bearlive || bm->flagtempdepend || (localised_recruit == at_parent_location)) && (bm->TofY == StartDay[sp]) && (bm->t / 86400.0 > 0.0)) {
+			if((bearlive || bm->flagtempdepend || (localised_recruit == at_parent_location) || (localised_recruit == larval_dispersal)) && (bm->TofY == StartDay[sp]) && (bm->t/86400.0 > 0.0) ){
 				totad = 0.0;
 				for (ij = 0; ij < bm->nbox; ij++) {
 					bm->recruit_hdistrib[ij][sp] = 0.0;
@@ -1482,9 +1485,14 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 								 fprintf(llogfp,"Time: %e, %s box-%d rechdistrib: %e (newden-%d in %d-%d: %e, temp_effect: %e)\n",
 								 bm->dayt, FunctGroupArray[sp].groupCode, ij, bm->recruit_hdistrib[ij][sp], n, ij, k, newden[sp][n][k][ij], temp_effect);
 								 */
+
 							}
 						}
 					}
+
+					/* Calculate the larval dispersion matrix  - the recruit_hdistrib matrix should not be normalised.*/
+                    if(localised_recruit == larval_dispersal)
+                        Larval_Dispersal(bm, sp, llogfp);
 				}
 			}
 
@@ -2314,4 +2322,56 @@ void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	}
 
 	return;
+}
+/**
+ * \brief Calculate the larvaldistrib values for the given species.
+ *
+ * These are used in vertebrate_reproduction to calculate the num_recruits.
+ */
+int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp){
+
+    int ij;
+    int year = (bm->t / 86400.0)/365.0;
+    double totlarvae=0;
+    int recipientbox=0, donorbox=0; ij=0;
+
+    fprintf(llogfp, "Larval_Dispersal - year = %d\n", year);
+    fprintf(logfp, "bm->larvalYears = %d\n", bm->larvalYears);
+    fprintf(llogfp, "bm->larval_rewind = %d\n", bm->larval_rewind);
+
+    if(year >= bm->larvalYears){
+        if(bm->larval_rewind == TRUE)
+            year = 0;
+        else
+            year = bm->larvalYears;
+
+    }
+
+    fprintf(llogfp, "updated - year = %d\n", year);
+
+    // Do the matrix multiplication of connectivitymatrx * adults
+    for(recipientbox=0; recipientbox<bm->nbox; recipientbox++){
+        bm->larvaldistrib[recipientbox][sp]  = 0;
+        if(bm->boxes[recipientbox].type != BOUNDARY){
+            for (donorbox=0; donorbox<bm->nbox; donorbox++){
+                bm->larvaldistrib[recipientbox][sp] +=  bm->recruit_hdistrib[donorbox][sp]*bm->connectivitymatrix[sp][year][donorbox][recipientbox];
+                totlarvae += bm->larvaldistrib[recipientbox][sp];
+            }
+        }
+    }
+
+    //Normalize
+    for(recipientbox =0; recipientbox < bm->nbox; recipientbox++){
+        bm->larvaldistrib[recipientbox][sp] = bm->larvaldistrib[recipientbox][sp] / (totlarvae + small_num);
+    }
+
+    /* Print the proportional spatial dist of larvae and adults*/
+   // if (bm->newmonth)  {
+        fprintf(llogfp,"Species: %s , For each box, Prop of Adults (column 1) and Prop of Recruits Settling (column 2) \n", FunctGroupArray[sp].groupCode);
+        for(ij=0; ij<bm->nbox; ij++){
+            fprintf(llogfp," %e  %e  \n", bm->recruit_hdistrib[ij][sp],  bm->larvaldistrib[ij][sp]);
+        }
+   // }
+
+    return 0;
 }

@@ -70,6 +70,8 @@
  *				17-07-2009 Bec Gorton
  *				Moved the k_pattern and k_patches variables into the harvest module.
  *
+ *				01-03-2010 Bec Gorton
+ *				Added function prototypes for the larval dispersion code.
  */
 
 #define TRUE		1
@@ -257,3 +259,5 @@ double ***linkageEPIMortality;
 
 double ***linkageWCDetritusFlux;
 double ***linkageSEDDetritusFlux;
+
+
