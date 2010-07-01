@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <projectDescription>
+<<<<<<< .working
 	<name>AtlantisBecDev</name>
+=======
+	<name>AtlantisOrigtest</name>
+>>>>>>> .merge-right.r1732
 	<comment></comment>
 	<projects>
 	</projects>
@@ -31,7 +35,11 @@
 				</dictionary>
 				<dictionary>
 					<key>org.eclipse.cdt.make.core.buildLocation</key>
+<<<<<<< .working
 					<value>${workspace_loc:/AtlantisBecDev}</value>
+=======
+					<value>${workspace_loc:/AtlantisOrigtest}</value>
+>>>>>>> .merge-right.r1732
 				</dictionary>
 				<dictionary>
 					<key>org.eclipse.cdt.make.core.cleanBuildTarget</key>
