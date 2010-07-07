@@ -50,39 +50,39 @@
 /**
  * \brief Get the scenario ID from the scenario name.
  */
-int Get_CLAM_ScenarioID(char *name){
-    int i;
+int Get_CLAM_ScenarioID(char *name) {
+	int i;
 
-    for(i = 0; i < numScenarioOptions; i++){
-        if(strcmp(name, CLAMScenarioOptions[i].scenarioOptionName) == 0)
-            return i;
-    }
-    return -1;
+	for (i = 0; i < numScenarioOptions; i++) {
+		if (strcmp(name, CLAMScenarioOptions[i].scenarioOptionName) == 0)
+			return i;
+	}
+	return -1;
 }
 /**
  * \brief Get the index of the CLAM indicator with the given name.
  */
-int Get_CLAM_IndicatorID(MSEBoxModel *bm, char *name){
-    int i;
+int Get_CLAM_IndicatorID(MSEBoxModel *bm, char *name) {
+	int i;
 
-    for(i = 0; i < numIndicators; i++){
-        if(strcmp(name, indicators[i].CLAMOutputName) == 0)
-            return i;
-    }
-    return -1;
+	for (i = 0; i < numIndicators; i++) {
+		if (strcmp(name, indicators[i].CLAMOutputName) == 0)
+			return i;
+	}
+	return -1;
 }
 
 /**
  * \brief Get the index of the CLAM output indicator with the given name.
  */
-int Get_CLAM_OutputID(char *name){
-    int i;
+int Get_CLAM_OutputID(char *name) {
+	int i;
 
-    for(i = 0; i < numClamIndicators; i++){
-        if(strcmp(name, CLAMOutputOptions[i].outputOptionName) == 0)
-            return i;
-    }
-    return -1;
+	for (i = 0; i < numClamIndicators; i++) {
+		if (strcmp(name, CLAMOutputOptions[i].outputOptionName) == 0)
+			return i;
+	}
+	return -1;
 }
 
 /**
@@ -95,135 +95,145 @@ int Get_CLAM_OutputID(char *name){
  */
 int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 
-    xmlNodePtr IndicatorListNode, SetupGroupNode, indicatorNode, node, linkNode;
-    xmlDocPtr inputDoc;
-    int indicatorID = 0, linkID = 0, tracerID, scenarioID;
-    char *tracerName, *scenarioName, *currentPath;
-    xmlXPathObjectPtr indicatorList, scenarioList;
+	xmlNodePtr IndicatorListNode, SetupGroupNode, indicatorNode, node;
+	xmlDocPtr inputDoc;
+	int indicatorID = 0, linkID = 0, tracerID, scenarioID;
+	char *tracerName, *scenarioName, *currentPath;
+	xmlXPathObjectPtr indicatorList;
+	xmlNodePtr scenarioList;
 
-    inputDoc = xmlReadFile(fileName, NULL, 0);
-    if (inputDoc == NULL) {
-        quit("failed to read the CLAM link input files '%s'\n", fileName);
-    }
+	inputDoc = xmlReadFile(fileName, NULL, 0);
+	if (inputDoc == NULL) {
+		quit("failed to read the CLAM link input files '%s'\n", fileName);
+	}
 
-    /* Read in the setup params */
-    SetupGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, inputDoc->children, "Setup");
-    if (SetupGroupNode == NULL)
-        quit("Read_CLAM_Link_Params: SetupGroupNode attribute group not found.\n");
+	/* Read in the setup params */
+	SetupGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, inputDoc->children, "Setup");
+	if (SetupGroupNode == NULL)
+		quit("Read_CLAM_Link_Params: SetupGroupNode attribute group not found.\n");
 
-    readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "outputFolderName", outputFolderPath);
-    readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "outputFileName", outputFileName);
-    readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "inputFileName", inputFileName);
-    readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "iniFileName", iniFileName);
-    readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "startedFileName", startedFileName);
-    readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "errorFileName", errorFileName);
-    readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "finishedFileName", finishedFileName);
+	readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "outputFolderName", outputFolderPath);
+	readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "outputFileName", outputFileName);
+	readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "inputFileName", inputFileName);
+	readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "iniFileName", iniFileName);
+	readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "startedFileName", startedFileName);
+	readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "errorFileName", errorFileName);
+	readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "finishedFileName", finishedFileName);
 
-    readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "pathToICMSBuilder", pathToICMSBuilder);
-    readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "ICMSProject", ICMSProject);
-    readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "ICMSDLL", ICMSDLL);
+	readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "pathToICMSBuilder", pathToICMSBuilder);
+	readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "ICMSProject", ICMSProject);
+	readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, SetupGroupNode, "ICMSDLL", ICMSDLL);
 
-    /* Read in each of the indicators */
-    IndicatorListNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, inputDoc->children, "IndicatorList");
-    if (IndicatorListNode == NULL)
-        quit("IndicatorList: IndicatorList attribute group not found.\n");
+	/* Read in each of the indicators */
+	IndicatorListNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_GROUP, inputDoc->children, "IndicatorList");
+	if (IndicatorListNode == NULL)
+		quit("IndicatorList: IndicatorList attribute group not found.\n");
 
-    currentPath = (char *) xmlGetNodePath(IndicatorListNode);
-    printf("currentPath = %s\n", currentPath);
+	currentPath = (char *) xmlGetNodePath(IndicatorListNode);
+	printf("currentPath = %s\n", currentPath);
 
-    indicatorList = getAtlantisXMLNodeList(ATLANTIS_ATTRIBUTE_SUB_GROUP, IndicatorListNode, "Indicator");
+	indicatorList = getAtlantisXMLNodeList(ATLANTIS_ATTRIBUTE_SUB_GROUP, IndicatorListNode, "Indicator");
 
-    printf("indicatorList->nodesetval->nodeNr = %d\n",indicatorList->nodesetval->nodeNr);
-    if (indicatorList && indicatorList->nodesetval->nodeNr > 0) {
-        if (bm->debug == clam_debug)
-            printf("DEBUG: Reading in %d CLAM indicators.\n", indicatorList->nodesetval->nodeNr);
+	printf("indicatorList->nodesetval->nodeNr = %d\n", indicatorList->nodesetval->nodeNr);
+	if (indicatorList && indicatorList->nodesetval->nodeNr > 0) {
+		if (bm->debug == clam_debug)
+			printf("DEBUG: Reading in %d CLAM indicators.\n", indicatorList->nodesetval->nodeNr);
 
-        numIndicators = indicatorList->nodesetval->nodeNr;
-        indicators = malloc(sizeof(atCLAMIndicator) * numIndicators);
+		numIndicators = indicatorList->nodesetval->nodeNr;
+		indicators = malloc(sizeof(atCLAMIndicator) * numIndicators);
 
-        printf("numIndicators  %d\n", numIndicators);
+		printf("numIndicators  %d\n", numIndicators);
 
-        /* Process each node in turn.  Note that because order doesn't
-         * matter in the mapping array, we can just re-use
-         * groupMapping index to index into the mapping array as well
-         * as the xpath results array.  We also initialise ingroup,
-         * which is the number of groups that are imported, based on
-         * the configured mapping /destinations/, which is more robust
-         * than the user configuring it. */
-        for (indicatorID = 0; indicatorID < numIndicators; indicatorID++) {
+		/* Process each node in turn.  Note that because order doesn't
+		 * matter in the mapping array, we can just re-use
+		 * groupMapping index to index into the mapping array as well
+		 * as the xpath results array.  We also initialise ingroup,
+		 * which is the number of groups that are imported, based on
+		 * the configured mapping /destinations/, which is more robust
+		 * than the user configuring it. */
+		for (indicatorID = 0; indicatorID < numIndicators; indicatorID++) {
 
-            indicators[indicatorID].tracerID = 0;
+			indicators[indicatorID].tracerID = 0;
 
-            indicatorNode = indicatorList->nodesetval->nodeTab[indicatorID];
+			indicatorNode = indicatorList->nodesetval->nodeTab[indicatorID];
 
-            node = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, indicatorNode, "TracerName");
+			node = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, indicatorNode, "TracerName");
 
-            if (node == NULL)
-                quit("Read_CLAM_Link_Params: Error parsing the IndicatorList nodes. One of the nodes does not have a TracerName node\n");
-            tracerName = getAtlantisNodeValueString(ATLANTIS_ATTRIBUTE, node);
+			if (node == NULL)
+				quit("Read_CLAM_Link_Params: Error parsing the IndicatorList nodes. One of the nodes does not have a TracerName node\n");
+			tracerName = getAtlantisNodeValueString(ATLANTIS_ATTRIBUTE, node);
 
-            /* Find the tracer ID in the tinfo list */
-            tracerID = getTracerID(bm, tracerName);
-            if(tracerID == -1)
-                quit("Read_CLAM_Link_Params: Could not match the tracer %s with any known tracers in this model\n", tracerName);
+			/* Find the tracer ID in the tinfo list */
+			tracerID = getTracerID(bm, tracerName);
+			if (tracerID == -1)
+				quit("Read_CLAM_Link_Params: Could not match the tracer %s with any known tracers in this model\n", tracerName);
 
-            indicators[indicatorID].tracerID = tracerID;
+			indicators[indicatorID].tracerID = tracerID;
 
-            /* get the min and max values */
-            readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, indicatorNode, "CLAMOutputName", indicators[indicatorID].CLAMOutputName);
+			/* get the min and max values */
+			readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, indicatorNode, "CLAMOutputName", indicators[indicatorID].CLAMOutputName);
 
-            readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, no_checking, "MinValue", &indicators[indicatorID].minValue);
-            readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, no_checking, "MaxValue", &indicators[indicatorID].maxValue);
-            readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, no_checking, "IdealValue", &indicators[indicatorID].idealValue);
-            readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, integer_check, "IndicatorLocation", &indicators[indicatorID].indicatorLocation);
+			readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, no_checking, "MinValue", &indicators[indicatorID].minValue);
+			readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, no_checking, "MaxValue", &indicators[indicatorID].maxValue);
+			readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, no_checking, "IdealValue", &indicators[indicatorID].idealValue);
+			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, integer_check, "IndicatorLocation", &indicators[indicatorID].indicatorLocation);
 
-            /* Link this CLAMoutputName to the values in the CLAMOutputOptions values */
-            indicators[indicatorID].CLAMOutputIndex = Get_CLAM_OutputID(indicators[indicatorID].CLAMOutputName);
-            fprintf(bm->logFile, "name = %s, index - %d\n", indicators[indicatorID].CLAMOutputName, indicators[indicatorID].CLAMOutputIndex);
+			/* Link this CLAMoutputName to the values in the CLAMOutputOptions values */
+			indicators[indicatorID].CLAMOutputIndex = Get_CLAM_OutputID(indicators[indicatorID].CLAMOutputName);
+			fprintf(bm->logFile, "name = %s, index - %d\n", indicators[indicatorID].CLAMOutputName, indicators[indicatorID].CLAMOutputIndex);
 
-            scenarioList = getAtlantisXMLNodeList(ATLANTIS_ATTRIBUTE_SUB_GROUP, indicatorNode, "ScenarioLinks");
+			scenarioList = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, indicatorNode, "ScenarioLinks");
 
-            indicators[indicatorID].numScenarioLinks = scenarioList->nodesetval->nodeNr;
+			if (scenarioList == NULL) {
+				quit("Read_CLAM_Link_Params: Cannot find the ScenarioLinks nodes.\n");
+			}
+			printf("scenarioList = %s", scenarioList->name);
 
-            if(bm->debug == clam_debug){
-                printf("Indicator %s is linked to %d CLAM scenarios\n", tracerName, indicators[indicatorID].numScenarioLinks);
-            }
-            for (linkID = 0; linkID < indicators[indicatorID].numScenarioLinks; linkID++) {
+			node = scenarioList->children;
+			indicators[indicatorID].numScenarioLinks = 0;
 
-               linkNode = scenarioList->nodesetval->nodeTab[linkID];
+			printf("node = %s\n", node->name);
+			/* For each child */
+			while (node != NULL) {
 
-               node = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, linkNode, "CLAMScenario");
+				/* Skip any text nodes */
+				if (node->type == XML_TEXT_NODE) {
+					node = node->next;
+					continue;
+				}
 
-               if (node == NULL)
-                   quit("Read_CLAM_Link_Params: Error parsing the ScenarioLinks nodes. One of the nodes does not have a ScenarioName node\n");
-               scenarioName = getAtlantisNodeValueString(ATLANTIS_ATTRIBUTE, node);
+				if (node == NULL)
+					quit("Read_CLAM_Link_Params: Error parsing the ScenarioLinks nodes. One of the nodes does not have a ScenarioName node\n");
+				scenarioName = getAtlantisNodeValueString(ATLANTIS_ATTRIBUTE, node);
 
-               /* find the scenario index */
-               scenarioID = Get_CLAM_ScenarioID(scenarioName );
-               if(scenarioID == -1)
-                   quit("Read_CLAM_Link_Params: Could not match the CLAM scenario %s with any known scenarios in this model\n", scenarioID);
+				printf("scenarioName = %s\n", scenarioName);
+				/* find the scenario index */
+				scenarioID = Get_CLAM_ScenarioID(scenarioName);
+				if (scenarioID == -1)
+					quit("Read_CLAM_Link_Params: Could not match the CLAM scenario %s with any known scenarios in this model\n", scenarioID);
 
-               fprintf(bm->logFile, "scenarioName  = %s, scenarioID = %d\n", scenarioName, scenarioID);
-               /* Store the index of the scenario for later use */
-               indicators[indicatorID].scenarioLinks[linkID] = scenarioID;
-            }
-        }
-    }
+				fprintf(bm->logFile, "scenarioName  = %s, scenarioID = %d\n", scenarioName, scenarioID);
+				/* Store the index of the scenario for later use */
+				indicators[indicatorID].scenarioLinks[linkID] = scenarioID;
+				node = node->next;
+				indicators[indicatorID].numScenarioLinks++;
+			}
+		}
+	}
 
-    //strcpy(linkData->commandLinesStr, "C:\\ICMS\\Builder\\ICMSBuilder.exe \"C:\\ICMS\\Builder\\Projects\\empty.icm\" autoPluginCLAM.dll");
-    sprintf(commandLinesStr, "%s \"%s\" %s",pathToICMSBuilder,  ICMSProject, ICMSDLL);
+	/* Build the command line string */
+	sprintf(commandLinesStr, "%s \"%s\" %s", pathToICMSBuilder, ICMSProject, ICMSDLL);
 
-    printf("->commandLinesStr = %s\n", commandLinesStr);
-    processWaitTime = 1000 * 60* 2;
-    startedWaitTime = 1000 * 60 *2;
+	/* Set the wait times */
+	processWaitTime = 1000 * 60 * 2;
+	startedWaitTime = 1000 * 60 * 2;
 
-    /* Clear the output folder before the CLAM model is called */
-//    sprintf(str, "del /Q %s\\*.*", outputFolderPath);
-//    printf("str = %s\n", str);
-//    system(str);
+	/* Clear the output folder before the CLAM model is called */
+	//    sprintf(str, "del /Q %s\\*.*", outputFolderPath);
+	//    printf("str = %s\n", str);
+	//    system(str);
 
-    xmlXPathFreeObject(indicatorList);
-    return TRUE;
+	xmlXPathFreeObject(indicatorList);
+	return TRUE;
 }
-
 
