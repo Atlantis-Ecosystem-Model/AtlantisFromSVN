@@ -144,6 +144,10 @@
 
 			10-05-2010 Bec Gorton
 			Got rid of the Ecology_Get_Species_LMort function. These calculation are now done in ParameterQ10.
+
+			07-07-2010 Beth Fulton
+			In Vertebrate_Reproduction() added mxs so not dividing by maxstick_id so get a double answer not an integer
+
 ***************************************************************************************
 
 Table 1. Summary of Model State Variables.
@@ -1331,7 +1335,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
         step1 = 0, step2 = 0, KDENR_sp = 0, sumnzj1 = 0, sumnzj2 = 0, vertdistrib = 0, temp_sensitive_sp = 0, yoysum = 0,
         Ralpha_sp = 0, Rbeta_sp = 0, starting_num = 0, new_num = 0, sp_AgeSize = 0, mignum = 0, MigIndSpawn = 0, amt = 0,
         mignum_actual = 0, sp_AgeClassSize = 0, min_spawntemp_sp = 0, max_spawntemp_sp = 0, li_a = 0, li_b = 0,
-		wi = 0, w_on_a = 0, li = 0, Wgt = 0;
+		wi = 0, w_on_a = 0, li = 0, Wgt = 0, mxs = 0;
 
     int nvertsp = bm->K_num_vert_sp;
     int ncohorts = bm->K_num_cohorts;
@@ -2350,6 +2354,7 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                             if(migstock_id < 0){
                                 /* Homogeneously spread across stocks */
                                 for(mxk=0; mxk<maxstock_id; mxk++){
+                                	mxs = (double)(maxstock_id);
                                     bm->tempVERTpopratio[mxk][species][cohort][0] += (MIGrecruit[species][migi] / maxstock_id);
                                 }
                             } else {
