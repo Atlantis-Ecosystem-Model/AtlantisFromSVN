@@ -80,6 +80,7 @@ void CLAM_Check_Indicators(MSEBoxModel *bm) {
 					if (change > requiredChange || requiredChange == 0) {
 						requiredChange = change;
 						indicatorValue = tempIndicatorValue;
+
 					}
 				}
 			}
@@ -97,6 +98,7 @@ void CLAM_Check_Indicators(MSEBoxModel *bm) {
 				fprintf(bm->logFile, "CLAM: Indicator %s, requiredChange = %e, SD = %e\n", indicators[i].CLAMOutputName, requiredChange, SD);
 				requiredChange = requiredChange / SD;
 				indicators[i].targetChange = requiredChange;
+				indicators[i].currentValue = indicatorValue;
 
 			}
 			/* log the info to the log file */
@@ -487,11 +489,22 @@ static double Get_Box_Indicator_Value(MSEBoxModel *bm, int indicatorIndex, int b
 
 static void Determine_Indicator_Weightings(MSEBoxModel *bm) {
 	int indicatorIndex;
+	//double weighting;
 
 	fprintf(bm->logFile, "CLAM: Assigning weighting to indicators\n");
 	/* Assign dummy values for now */
 	for (indicatorIndex = 0; indicatorIndex < numIndicators; indicatorIndex++) {
-		indicatorWeightings[indicatorIndex] = indicatorIndex;
+
+		if(indicators[indicatorIndex].indicatorWeightingType == 1){
+			indicatorWeightings[indicatorIndex] = indicators[indicatorIndex].indicatorWeighting;
+		}else{
+			//indicatorWeightings[indicatorIndex] = indicators[indicatorIndex].indicatorWeighting;
+
+			/* Also want to allow for distance to ideal value normalised by the indicator value */
+			indicatorWeightings[indicatorIndex] = (indicators[indicatorIndex].idealValue - indicators[indicatorIndex].currentValue)/indicators[indicatorIndex].currentValue;
+		}
+
 		fprintf(bm->logFile, "CLAM: Indicator %s has weighting %e\n", indicators[indicatorIndex].CLAMOutputName, indicatorWeightings[indicatorIndex]);
+
 	}
 }
