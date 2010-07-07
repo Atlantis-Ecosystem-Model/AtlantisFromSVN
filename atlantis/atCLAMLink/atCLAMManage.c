@@ -212,16 +212,18 @@ static void Run_CLAM(MSEBoxModel *bm) {
 					for (strategyIndex = 0; strategyIndex < CLAMScenarioOptions[scenarioIndex].maxOptionValue; strategyIndex++) {
 
 						/* Calculate the estimated value */
-						expectedValue[scenarioIndex][strategyIndex][indicatorIndex] = Get_Expected_Value(bm, indicatorIndex, scenarioIndex,
-								strategyIndex);
+						expectedValue[scenarioIndex][strategyIndex][indicatorIndex] = Get_Expected_Value(bm, indicatorIndex, scenarioIndex, strategyIndex);
 
-						variance[scenarioIndex][strategyIndex][indicatorIndex] = Get_Variance(bm, indicatorIndex, scenarioIndex,
-								strategyIndex, expectedValue[scenarioIndex][strategyIndex][indicatorIndex]);
+						variance[scenarioIndex][strategyIndex][indicatorIndex] = Get_Variance(bm, indicatorIndex, scenarioIndex, strategyIndex,
+								expectedValue[scenarioIndex][strategyIndex][indicatorIndex]);
 
 						/* Calculate the distance to the required value */
-						if (expectedValue[scenarioIndex][strategyIndex][indicatorIndex] == 0
-								&& variance[scenarioIndex][strategyIndex][indicatorIndex] == 0) {
+						if (expectedValue[scenarioIndex][strategyIndex][indicatorIndex] == 0 && variance[scenarioIndex][strategyIndex][indicatorIndex] == 0) {
 							distance[scenarioIndex][strategyIndex][indicatorIndex] = 0.0;
+						} else if (variance[scenarioIndex][strategyIndex][indicatorIndex] == 0) {
+							distance[scenarioIndex][strategyIndex][indicatorIndex] = fabs(targetChange
+									- expectedValue[scenarioIndex][strategyIndex][indicatorIndex]);
+							sum = sum + distance[scenarioIndex][strategyIndex][indicatorIndex];
 						} else {
 							distance[scenarioIndex][strategyIndex][indicatorIndex] = fabs(targetChange
 									- expectedValue[scenarioIndex][strategyIndex][indicatorIndex]) / sqrt(
@@ -231,9 +233,8 @@ static void Run_CLAM(MSEBoxModel *bm) {
 						}
 
 						fprintf(bm->logFile, "CLAM: Indicator %s, Scenario %s, strategy %d, E = %e, Var = %e, D = %e\n",
-								indicators[indicatorIndex].CLAMOutputName, CLAMScenarioOptions[scenarioIndex].scenarioOptionName,
-								strategyIndex, expectedValue[scenarioIndex][strategyIndex][indicatorIndex],
-								variance[scenarioIndex][strategyIndex][indicatorIndex],
+								indicators[indicatorIndex].CLAMOutputName, CLAMScenarioOptions[scenarioIndex].scenarioOptionName, strategyIndex,
+								expectedValue[scenarioIndex][strategyIndex][indicatorIndex], variance[scenarioIndex][strategyIndex][indicatorIndex],
 								distance[scenarioIndex][strategyIndex][indicatorIndex]);
 
 					}
@@ -253,13 +254,12 @@ static void Run_CLAM(MSEBoxModel *bm) {
 			for (scenarioIndex = 0; scenarioIndex < numScenarioOptions; scenarioIndex++) {
 				if (CLAMScenarioOptions[scenarioIndex].doRun == TRUE) {
 					for (strategyIndex = 0; strategyIndex < CLAMScenarioOptions[scenarioIndex].maxOptionValue; strategyIndex++) {
-						if (expectedValue[scenarioIndex][strategyIndex][indicatorIndex] == 0
-								&& variance[scenarioIndex][strategyIndex][indicatorIndex] == 0) {
+						if (expectedValue[scenarioIndex][strategyIndex][indicatorIndex] == 0 && variance[scenarioIndex][strategyIndex][indicatorIndex] == 0) {
 							distance[scenarioIndex][strategyIndex][indicatorIndex] = averageDistance;
 
 							fprintf(bm->logFile, "CLAM: Indicator %s, Scenario %s, strategy %d, CorrectedDistance = %e\n",
-									indicators[indicatorIndex].CLAMOutputName, CLAMScenarioOptions[scenarioIndex].scenarioOptionName,
-									strategyIndex, distance[scenarioIndex][strategyIndex][indicatorIndex]);
+									indicators[indicatorIndex].CLAMOutputName, CLAMScenarioOptions[scenarioIndex].scenarioOptionName, strategyIndex,
+									distance[scenarioIndex][strategyIndex][indicatorIndex]);
 
 						}
 					}
@@ -492,7 +492,6 @@ static void Determine_Indicator_Weightings(MSEBoxModel *bm) {
 	/* Assign dummy values for now */
 	for (indicatorIndex = 0; indicatorIndex < numIndicators; indicatorIndex++) {
 		indicatorWeightings[indicatorIndex] = indicatorIndex;
-		fprintf(bm->logFile, "CLAM: Indicator %s has weighting %e\n", indicators[indicatorIndex].CLAMOutputName,
-				indicatorWeightings[indicatorIndex]);
+		fprintf(bm->logFile, "CLAM: Indicator %s has weighting %e\n", indicators[indicatorIndex].CLAMOutputName, indicatorWeightings[indicatorIndex]);
 	}
 }
