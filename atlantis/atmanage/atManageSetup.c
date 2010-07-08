@@ -148,6 +148,10 @@
  29-01-2010 Bec Gorton
  Removed the bm->fisheryNAME - now using the fisheryCode in the fisheryArray.
  Renamed functions to comply with the coding standard.
+
+26-04-2010 Bec Gorton
+Fixed a bug in the code that reads in the Effort time series. The code was actually using the Effort
+time series.
  ************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -593,13 +597,6 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 		Harvest_Read_Time_Series(bm->forceIfname, "Effort", bm->t_units, &bm->tsEffort, &bm->ntsEffort, &bm->tsEfforttype);
 
 		if (bm->ntsEffort) {
-			/* Pretty sure this should be
-			 * FisheryTimeSeries *this_ts = &bm->tsEffort[0];
-			 */
-
-			/* TOTO BEC - CHECK WITH BETH - Used to be
-			 *  FisheryTimeSeries *this_ts = &bm->tsCatch[0];
-			 */
 			FisheryTimeSeries *this_ts = &bm->tsEffort[0];
 
 			for (sp = 0; sp < bm->K_num_fisheries; sp++) {
