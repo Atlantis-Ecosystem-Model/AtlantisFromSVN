@@ -1905,11 +1905,12 @@ void CalcSOI(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 	}
 
 	soi[z] = 0.0;
-	if (InOffshorei[z])
-		d = bm->cdz - 1;
-	else
-		d = bm->cdz + 1;
-
+	if(z != bm->nfzones){
+		if(InOffshorei[z])
+			d = bm->cdz - 1;
+		else
+			d = bm->cdz + 1;
+	}
 	/* In contribution */
 	tot = 0.0;
 	sysom = 0.0;
@@ -2005,7 +2006,9 @@ void InitGlobalsAndArrays(MSEBoxModel *bm) {
 	for(i=0; i<bm->nfzones+1; i++){
 		for(k=0; k<3; k++)
 			max_lngth[i][k] = 0.0;
-		for(k=0;k<bm->K_num_tot_sp; k++){
+	}
+	for(i=0; i<bm->nfzones; i++){
+		for(k=0;k<bm->K_num_fished_sp; k++){
 			bm->rep_box_of_zone[k][i][juv_id] = 0;
 			bm->rep_box_of_zone[k][i][adult_id] = 0;
 		}
