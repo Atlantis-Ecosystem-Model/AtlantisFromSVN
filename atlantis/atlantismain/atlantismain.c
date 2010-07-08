@@ -87,7 +87,7 @@
  First attempt to split the atmanage code into atharvest, atmanage and atImplementation.
 
  22-07-2009 Bec Gorton
- Got rid of lots of crap that was being written to stdout.
+ Got rid of lots of additional loggin that was being written to stdout.
 
  03-02-2010 Bec Gorton
  Changed the main code to use the updated function names in each of the
@@ -170,40 +170,6 @@ int main(int argc, char *argv[]) {
 
 	//FPTYPE next_logrenew;  Used for case where wanted to continually refresh the log.txt file so didn't get too big to load
 	char keystrname[BMSLEN];
-
-	/** Set up heap check **/
-	/* Get the current state of the flag and store it in a temporary variable */
-	//int tmpFlag = _CrtSetDbgFlag( _CRTDBG_REPORT_FLAG );
-
-	/* Turn On - Check heap every time there is an allocation request */
-	//tmpFlag |= _CRTDBG_CHECK_ALWAYS_DF;
-
-	/* Set the new state for the flag */
-	//_CrtSetDbgFlag( tmpFlag );
-
-	//	biomass = AllocInit2DArrayDouble(10, 10, 0);
-	//
-	//	for(i = 0; i < 10; i++)
-	//		for(j = 0; j < 10; j++)
-	//			biomass[i][j] = i * j;
-	//
-
-	/* Please ignore this code. Its used ot test the EwE linkage code. Should always be commented out. */
-	//TestLocal();
-	//setupEwECommunication();
-	//	setBiomass("PL", biomass, 10, 10);
-	//	runModel();
-	//	getBiomass("PL", biomass, 100, 100);
-	//quit("");
-
-	//sayHello(0, NULL);
-	//sayEwEHello(Soapargc, Soapargv);
-	//quit("");
-
-
-	/* Again this is code used to link to the CLAM model - it should also always be commented out */
-	/*startCLAM(&bm, "clam.prm");
-	 quit("");*/
 
 	/* Set up the model */
 	setupMSEBoxModel(argc, argv, &bm);
@@ -1764,6 +1730,10 @@ void modelshutdown(MSEBoxModel *bm) {
 	Harvest_Free(bm);
 	freePhysics(bm);
 
+	/* If defined free up the CLAM module */
+#ifdef _LINKCLAM
+	CLAM_Free(bm);
+#endif
 	/* Free memory allocated for the geometry. */
 	printf("Freeing box geometry\n");
 	freeMSEBoxModelGeom(bm);

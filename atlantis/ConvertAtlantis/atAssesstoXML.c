@@ -199,6 +199,9 @@ void AssessFlagXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 	lookupNode = createAtlantisLookupXMLNode(node);
 	createAtlantisLookupValueXML(lookupNode, "0", "Offshore");
 	createAtlantisLookupValueXML(lookupNode, "1", "Inshore");
+
+	createNode(fp, groupingNode, "phys_samplingsize", "Number of times the physical properties are sampled in the assessment module.", "",
+				INTEGER, "1");
 }
 
 void ErrorStructureXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {

@@ -134,6 +134,11 @@
 		lognorm_distrib
 		Mich_Ment
 	out of the eoclogy lib into the util library and deleted the atlog.h file from the repository/.
+
+
+	04-05-2010 Bec Gorton
+	Added new functions to get calculate the scaling factor from the given change parameter arrays.
+
  *********************************************************************/
 
 
@@ -456,7 +461,11 @@ int getTracerID(MSEBoxModel *bm, char *tracerName){
 }
 
 
-
+/**
+ * \brief Return the scaling factor that should be used at this timestep.
+ *
+ *
+ */
 FPTYPE Get_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray) {
 
 	int now_change, past_change, i;

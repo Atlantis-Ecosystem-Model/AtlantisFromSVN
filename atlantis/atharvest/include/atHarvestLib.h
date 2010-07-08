@@ -55,6 +55,8 @@ void Harvest_Update_Total_Catch(MSEBoxModel *bm, FPTYPE *FishTracers, int habita
 void Harvest_Allocate_FStat_Arrays(MSEBoxModel *bm);
 void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp); /* Dummy routine to use when biology turned off so can quickly test fisheries */
 void Harvest_Update_Habitat_Overlap(MSEBoxModel *bm, int b);
+void 	Harvest_Scale_Q(MSEBoxModel *bm, int species, int fishery, double start, double period, double mult ,FILE *llogfp);
+
 
 /* Discards information */
 FPTYPE Harvest_Get_Fixed_Cohort_Discard(int sp, int nf, int chrt, FILE *llogfp);

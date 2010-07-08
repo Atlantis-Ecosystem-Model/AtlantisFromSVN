@@ -11,3 +11,6 @@ Util_Fishery_XML.c
 
 # overide the -O2 flag
 CFLAGS=
+
+WARN += -Wno-unused-parameter
+WARN += -Werror

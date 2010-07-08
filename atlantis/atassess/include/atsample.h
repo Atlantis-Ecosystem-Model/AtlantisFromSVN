@@ -115,6 +115,7 @@ extern FPTYPE *Rmax;
 extern FPTYPE *samplearea;
 extern FPTYPE *totalarea;
 extern FPTYPE *zonearea;
+extern int    *zoneboxes;
 
 extern FPTYPE ***biolbiom;
 extern FPTYPE **bioleat;
@@ -182,6 +183,7 @@ extern int **stomachs;
 
 //extern FPTYPE **coefftmat;
 extern FPTYPE ***cvsample;
+extern FPTYPE ***cvphys; /* Array to store coefficient variance values for the physical parameters that are sampled */
 extern FPTYPE **food;
 extern FPTYPE **globalfledge;
 extern FPTYPE **globalpd;
@@ -190,6 +192,10 @@ extern FPTYPE ***oi;
 extern FPTYPE **PBRglobal;
 //extern FPTYPE *rhsmat;
 extern FPTYPE *zasum;
+
+/* Arrays to store the standard deviation of sampled values */
+extern FPTYPE **sampledSigma;
+extern FPTYPE **physicalSigma;
 
 /* Indices arrays */
 extern FPTYPE **avgtl;
@@ -244,7 +250,7 @@ extern int *checkedz;
 /* Global parameters */
 FPTYPE SSmin;
 
-int flagphys, flaginvpbiom, flagepibiom, flaginfbiom, flagdetbiom, flagverts, flagprod, flageat, flagcatch, flageffort, flagdiscrd, flagcount, flagcurve,
+int flagphys, phys_samplingsize, flaginvpbiom, flagepibiom, flaginfbiom, flagdetbiom, flagverts, flagprod, flageat, flagcatch, flageffort, flagdiscrd, flagcount, flagcurve,
 		flagprms, flagage, flagfishbiom, K_num_stomaches;
 
 FPTYPE k_avgsalt, k_avgphys, k_avgnuts, k_avgprocs, k_avgphytl, k_avgphyts, k_avgzoops, k_avgzoopl, k_avgcep, k_avgpbact, k_avgsbact, k_avginfs, k_avginfl,
@@ -319,6 +325,7 @@ void YearOfStomach(MSEBoxModel *bm, FILE *ofp);
 void CalcABC(MSEBoxModel *bm, int z, int id);
 void CalcAvgtl(MSEBoxModel *bm, FPTYPE ***tl, int id, FILE *ofp);
 void CalcCV(MSEBoxModel *bm, int z);
+void Calculate_Phys_SD(MSEBoxModel *bm, int z);
 void CalcDiscards(MSEBoxModel *bm, int z, int id);
 void CalcDiv(MSEBoxModel *bm, FILE *ofp);
 void CalcHabComplx(MSEBoxModel *bm, int z, int id);

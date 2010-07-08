@@ -1846,3 +1846,94 @@ void Harvest_Update_Total_Catch(MSEBoxModel *bm, FPTYPE *FishTracers, int habita
 		}
 	}
 }
+
+
+/**
+ *
+ * Change the Catchability of a group for a fishery.
+ *
+ * At present the way things work is the same changes in catchability are applied to all fisheries for each groups.
+ * This is a single set of changes in catchability are read in for each group and these changes are applied across all fisheries
+ * provide the num changes is correct.
+ *
+ *
+ */
+void Harvest_Scale_Q(MSEBoxModel *bm, int species, int fishery, double start, double period, double mult, FILE *llogfp) {
+	double ****tempArray;
+	double ****tempArrayPointer;
+
+	/* Make sure this species and fishery combination is scaled */
+	bm->SP_FISHERYprms[species][fishery][flagQchange_id] = TRUE;
+
+	/* Increase the number of scaling events */
+	bm->SP_FISHERYprms[species][fishery][Q_num_changes_id]++;
+
+	if (((int)bm->SP_FISHERYprms[species][fishery][Q_num_changes_id]) > Q_max_num_changes) {
+		Q_max_num_changes = bm->SP_FISHERYprms[species][fishery][Q_num_changes_id];
+	}
+
+	/* Check to see if there is just a single dummy value in the array - if so just overwrite it */
+	if(Q_max_num_changes == 1 && Qchange[species][fishery] == 0){
+		Qchange[species][fishery][0][start_id] = start + bm->dayt;
+		Qchange[species][fishery][0][period_id] = period;
+		Qchange[species][fishery][0][mult_id] = mult;
+		return;
+	}
+
+	/* Allocate a new array */
+	tempArray = AllocInit4DArrayDouble(3, Q_max_num_changes, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
+
+	/* Now insert the new value in the correct place */
+	Copy_Change_Values(bm, Qchange[species][fishery], tempArray[species][fishery], bm->SP_FISHERYprms[species][fishery][Q_num_changes_id],
+		start, period, mult);
+
+	/* Now do some pointer magic and free up the 'old' array*/
+	tempArrayPointer = Qchange;
+	Qchange = tempArray;
+	d_free4d(tempArrayPointer);
+}
+
+
+
+/**
+ *
+ * \brief Add a new mFC scaling event.
+ *
+ *
+ */
+void Harvest_Scale_mFC(MSEBoxModel *bm, int species, int fishery, double start, double period, double mult, FILE *llogfp) {
+	double ****tempArray;
+	double ****tempArrayPointer;
+
+
+	/* Make sure this species and fishery combination is scaled */
+	bm->flagchangeF = TRUE;
+
+	/* Increase the number of scaling events */
+	bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id]++;
+
+	if (((int)bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id]) > mFC_num_changes_id) {
+		mFC_max_num_changes = bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id];
+	}
+
+	/* Check to see if there is just a single dummy value in the array - if so just overwrite it */
+	if(mFC_max_num_changes == 1 && mFCchange[species][fishery] == 0){
+		mFCchange[species][fishery][0][start_id] = start + bm->dayt;
+		mFCchange[species][fishery][0][period_id] = period;
+		mFCchange[species][fishery][0][mult_id] = mult;
+		return;
+	}
+
+
+	/* Allocate a new array */
+	tempArray =  AllocInit4DArrayDouble ( 3, Q_max_num_changes, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0 );
+
+	/* Now insert the new value in the correct place */
+	Copy_Change_Values(bm, mFCchange[species][fishery], tempArray[species][fishery], bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id],
+		start, period, mult);
+
+	/* Now do some pointer magic and free up the 'old' array*/
+	tempArrayPointer = mFCchange;
+	mFCchange = tempArray;
+	d_free4d(tempArrayPointer);
+}

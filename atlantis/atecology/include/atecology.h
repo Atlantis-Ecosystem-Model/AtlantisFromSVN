@@ -106,6 +106,7 @@ extern FPTYPE *****boxVERTpopratio, ****readinpopratio, ****AGEnewden, ****newde
 		**KDENR, **VERTabund_check, **Schange, **tot_yoy, *adults_spawning, *tot_SSB, *recover_help_set, *BED_scale, **PREYinfo, **GRAZEinfo, **EATINGinfo,
 		**FEEDinfo;
 
+
 extern FPTYPE ****distrib_VERTICAL;
 
 extern int *Fluxflag; /* Flag vector for diagonostic tracers, 1=yes, 0=no */

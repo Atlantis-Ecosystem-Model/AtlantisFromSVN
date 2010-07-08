@@ -187,6 +187,8 @@ void readAssessFlagXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, groupingNode, integer_check, "sites_other", (FPTYPE **) &bm->nsboxes_other, bm->nsbox_o);
 	readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, groupingNode, integer_check, "InOffshore", (FPTYPE **) &InOffshorei, bm->nfzones);
 
+	phys_samplingsize = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "phys_samplingsize");
+
 }
 
 void readErrorStructureXML(MSEBoxModel *bm, xmlNodePtr rootnode) {

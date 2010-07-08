@@ -259,6 +259,9 @@
  07-04-2010 Bec Gorton
  Trunk merge #1553.
 
+ 04-05-2010 Bec Gorton
+ Added new arrays to store the linear mortality scaling information.
+
  ************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -1871,7 +1874,11 @@ void Ecology_Free(MSEBoxModel *bm) {
 	c_free2d(DiagVarname);
 
 	d_free1d(Box_degradedi);
+
 	d_free2d(bm->InvadeArray);
+	d_free5d(LinearMortChange);
+	i_free3d(numMortChanges);
+
 	free4d(spPreyAvail);
 
 	i_free3d(DIET_check);
@@ -1950,6 +1957,10 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 	pSTOCK = AllocInit3DArrayDouble(2, bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 1.0);
 	KDENR = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 0.0);
 	recSTOCK = AllocInit2DArrayDouble(bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 1.0);
+
+	maxMortChange = 1;
+	numMortChanges = AllocInit3DArrayInt(bm->nbox, 2, bm->K_num_tot_sp, 0);
+	LinearMortChange = AllocInit5DArrayDouble(3, maxMortChange, bm->nbox, 2, bm->K_num_tot_sp, 0);
 
 }
 
@@ -2869,6 +2880,7 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm){
     char netcdfFileName[BMSLEN];
     int localised_recruit;
     int expectedSize;
+    long n;
 
     /* Open the file */
     if( (fp=fopen(bm->forceIfname,"r")) == NULL )
@@ -2886,7 +2898,7 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm){
         /* Set error routine to quit if parameters not found */
         set_keyprm_errfn(quit);
         readkeyprm_i(fp,"larval_rewind",&bm->larval_rewind);
-        readkeyprm_s(fp,"Larval0.name",(char *)&netcdfFileName);
+        readkeyprm_s(fp,"Larval0.name",netcdfFileName);
 
         /* Open input netCDF file */
         fid = sjw_ncopen(netcdfFileName, NC_NOWRITE);
@@ -2912,7 +2924,8 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm){
         /* Now read in the data */
 
         /* Read the number of years that there is dispersion data */
-        ncdiminq(fid,t_id,NULL,(long *)&bm->larvalYears);
+        ncdiminq(fid,t_id,NULL,&n);
+        bm->larvalYears = n;
         printf("bm->larvalYears = %d\n", bm->larvalYears);
 
 

@@ -127,6 +127,10 @@ char 	*getFisheryName(MSEBoxModel *bm, int fisheryIndex);
 int 	getFisheryIndex(MSEBoxModel *bm, char *str);
 void 	closeAtlantisOutputFile(FILE *fp);
 int 	getTracerID(MSEBoxModel *bm, char *tracerName);
+FPTYPE Get_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray);
+FPTYPE Get_Accumulative_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray);
+void Copy_Change_Values(MSEBoxModel *bm, double **originalArray, double **newArray, int size, double start, double period, double mult);
+
 
 /** Array function2 **/
 void Init5DArrayDouble(FPTYPE ****array, int dim1, int dim2, int dim3, int dim4, int dim5, FPTYPE value);
@@ -165,7 +169,6 @@ void output5DArray(FILE *fp, FPTYPE *****array, int dim1, int dim2, int dim3, in
 
 void closeAtlantisOutputFile(FILE *fp);
 
-FPTYPE Get_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray);
 int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk);
 
 /* General useage subroutine prototypes */

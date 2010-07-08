@@ -38,6 +38,11 @@
  *	26-02-2010 Bec Gorton
  *	Got rid of the atEcologyModule and moved all variables in this structure into the BoxLayerValues structure.
  *	Also moved the debug, detritus and nutrient arrays out of the box model and into the BoxLayerValues structure as well.
+ *
+ *	8-04-2010 Bec Gorton
+ *	Changed the group process functions to use the new Ecology_Get_Species_LMort function
+ * 	to get the linear mortality of a group - this function will calculate apply any scaling that should occur.
+ *
  */
 
 /*  Open library routines */
@@ -390,7 +395,8 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int gui
                 	/*Phytoplankton suffer natural mortality in the sediment */
                 	FunctGroupArray[guild].processProps[cohort].growth = 0;
 
-                	mL_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mL_id];
+                	mL_sp = Ecology_Get_Species_LMort(bm, llogfp, guild, adult_id, bm->current_box);
+
 
     				FunctGroupArray[guild].processProps[cohort].mortality = mL_sp * initialBiomass;
     				boxLayerInfo->DetritusProd[sed_id][DLdet_id] += FunctGroupArray[guild].processProps[cohort].mortality;
@@ -751,6 +757,7 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, i
 	int    sp, predcase_sp, inv_feed_while_spawn = 1, inv_spawn_now = 0;
 	FPTYPE inv_mat_pcnt = 0.0;  // As want all to spawn as included in growth for invertebrate pools
     int hab;
+    FPTYPE mL_sp = Ecology_Get_Species_LMort(bm, llogfp, guild, 0, bm->current_box);
 
     if((int)(FunctGroupArray[guild].speciesParams[flag_id])){
 
@@ -861,7 +868,7 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, i
 
 				break;
 			case SED:
-				FunctGroupArray[guild].processProps[cohort].mortality = FunctGroupArray[guild].cohortSpeciesParams[cohort][mL_id] * initialBiomass;
+				FunctGroupArray[guild].processProps[cohort].mortality = lM_sp * initialBiomass;
 				boxLayerInfo->DetritusProd[sed_id][DLdet_id] += FunctGroupArray[guild].processProps[cohort].mortality;
 				FunctGroupArray[guild].invertProps->chl = initialBiomass;
 
@@ -906,7 +913,7 @@ int PelagicBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 {
 	FPTYPE *tracerArray;
 	FPTYPE NH, NO, Si, Fe, IRR, PB, DL, DR,  O2;
-    FPTYPE mL_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mL_id];
+	double mL_sp = Ecology_Get_Species_LMort(bm, llogfp, guild, 0, bm->current_box);
 	FPTYPE hO_SP;
 	FPTYPE potential_PB;
     if((int)(FunctGroupArray[guild].speciesParams[flag_id])){
@@ -1013,7 +1020,7 @@ int SedBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, in
 
     if((int)(FunctGroupArray[guild].speciesParams[flag_id])){
 
-		mL_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mL_id];
+    	mL_sp = Ecology_Get_Species_LMort(bm, llogfp, guild, cohort, bm->current_box);
 		DL  = tracerArray[FunctGroupArray[LabDetIndex].totNTracers[0]];
 		DR  = tracerArray[FunctGroupArray[RefDetIndex].totNTracers[0]];
 		O2 = tracerArray[Oxygen_i];

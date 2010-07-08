@@ -169,6 +169,12 @@ int **recover_help = 0, **starve_vert = 0,
 
 FPTYPE ****distrib_VERTICAL;
 
+
+extern int   maxMortChange;
+extern int ***numMortChanges;
+
+extern FPTYPE *****LinearMortChange;
+
 FPTYPE	*****boxVERTpopratio = 0 ,
 	****Migration = 0, ****MigIOBox = 0, ****MigrateIO = 0,
 	****AGEnewden = 0, 	/* Updated in Prepare_Age_Distrib which is called when a group ages. - used to store the normalised spatial distribution of each species cohort. */
@@ -187,6 +193,11 @@ FPTYPE	*****boxVERTpopratio = 0 ,
 	**PREYinfo = 0, **GRAZEinfo = 0, **EATINGinfo = 0, **FEEDinfo = 0;
 
 FPTYPE ****readinpopratio = 0;
+
+int   maxMortChange;
+int ***numMortChanges;
+FPTYPE *****LinearMortChange = 0;
+
 /**************************************************************************************
 Defining pointers to arrays for preference and fish distribution
 - the names given are the same as the parameter

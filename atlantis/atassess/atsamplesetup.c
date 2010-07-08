@@ -254,6 +254,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	samplearea = (FPTYPE *) alloc1d(bm->nsbox);
 	totalarea = (FPTYPE *) alloc1d(bm->nsbox);
 	zonearea = (FPTYPE *) alloc1d(bm->nfzones);
+    zoneboxes = (int *)i_alloc1d(bm->nfzones);
 
 	/* Id arrays */
 	SPfishedid = (int *) i_alloc1d(bm->K_num_invfished);
@@ -268,7 +269,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	biolprod = (FPTYPE **) alloc2d(bm->nbox, bm->K_num_tot_sp);
 	biolVERTinfo = (FPTYPE ****) alloc4d(bm->nbox, bm->K_num_cohorts, bm->K_num_tot_sp, 7);
 
-	phys = (FPTYPE **) alloc2d(bm->nbox, 9);
+	phys = (double **)d_alloc2d(bm->nbox,num_sampled_phy_id);
 	physprocess = (FPTYPE **) alloc2d(bm->nbox, 3);
 
 	/* Sampled data (mostly fisheries independent) */
@@ -278,7 +279,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	samplebiom = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_tot_sp);
 	sampledetbiom = (FPTYPE ****) alloc4d(2, bm->nfzones, 2, bm->K_num_detritus);
 	sampleeat = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_tot_sp);
-	samplephys = (FPTYPE ***) alloc3d(2, bm->nfzones, 6); // Don't need to sample depth and area.
+	samplephys = (FPTYPE ***) alloc3d(2, bm->nfzones, num_sampled_phy_id - 2); // Don't need to sample depth and area.
 	sampleprocess = (FPTYPE ***) alloc3d(2, bm->nfzones, 3);
 	sampleprod = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_tot_sp);
 	stockinfo = (FPTYPE ****) alloc4d(2, bm->nfzones, bm->K_num_vert_sp, 11);
@@ -359,6 +360,9 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	cvsample = (FPTYPE ***) alloc3d(bm->nfzones, bm->K_num_tot_sp, 3);
 	divfn = (int **) i_alloc2d(bm->nfzones, bm->K_num_vert_sp);
 	divsp = (int **) i_alloc2d(bm->nfzones, bm->K_num_invert + bm->K_num_vert_sp);
+    sampledSigma = (double **)d_alloc2d(bm->nfzones, bm->K_num_tot_assess+1);
+    cvphys = (double ***)d_alloc3d(bm->nfzones,num_sampled_phy_id+1,3);
+    physicalSigma = (double **)d_alloc2d(bm->nfzones, num_sampled_phy_id);
 
 	/* Allow for the sediment and wc value of detritus  - could possibly be smarter about this or split them.*/
 	//food = (FPTYPE *) alloc2d(2, bm->K_num_tot_sp);
@@ -1012,6 +1016,7 @@ void freeAssess(MSEBoxModel *bm) {
 	free1d(samplearea);
 	free1d(totalarea);
 	free1d(zonearea);
+    i_free1d(zoneboxes);
 	i_free1d(SPfishedid);
 	i_free1d(SPAguildid);
 	i_free1d(SPpreyid);
@@ -1072,6 +1077,9 @@ void freeAssess(MSEBoxModel *bm) {
 	//free2d(coefftmat);
 	//free2d(contribvert);
 	free3d(cvsample);
+    d_free2d(sampledSigma);
+    d_free2d(physicalSigma);
+    d_free3d(cvphys);
 	i_free2d(divfn);
 	i_free2d(divsp);
 	//free2d(food);
@@ -1129,6 +1137,7 @@ void freeAssess(MSEBoxModel *bm) {
 
 	free3d(bm->rand);
 	free2d(bm->tassPatchy);
+	i_free3d(bm->rep_box_of_zone);
 
 	/* Free up the error structure */
 	free(spErrorStructure);

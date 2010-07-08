@@ -39,6 +39,11 @@
 
  14-05-2010 Bec Gorton
  Merged in trunk changes 1558
+
+16-04-2010 Bec Gorton
+Added code to store the standard deviation value that is calculated
+with the variance coefficents. The SD values are also calculated and stored
+for the physical properties that are sampled.
  *********************************************************************/
 
 #include <stdio.h>
@@ -92,6 +97,7 @@ void Indices(MSEBoxModel *bm, FILE *ofp)
 		CalcPDratio(bm, z, sample_id);
 		CalcNppb(bm, z, sample_id);
 		CalcCV(bm, z);
+		//Calculate_Phys_SD(bm, z);
 	}
 
 	CalcDiv(bm, ofp);
@@ -1046,9 +1052,9 @@ void CalcMonbet(MSEBoxModel *bm, int z, int id)
 
 {
 	monbet[0][z] = sampleprocess[2][z][id];
-	monbet[1][z] = samplephys[5][z][id];
+	monbet[1][z] = samplephys[din_wc_id - 2][z][id];
 	monbet[0][bm->nfzones] += sampleprocess[2][z][id] * (zonearea[z] / (bm->totarea + TINY));
-	monbet[1][bm->nfzones] += samplephys[5][z][id] * (zonearea[z] / (bm->totarea + TINY));
+	monbet[1][bm->nfzones] += samplephys[din_wc_id - 2][z][id] * (zonearea[z] / (bm->totarea + TINY));
 
 	return;
 }
@@ -1240,12 +1246,34 @@ void CalcNppb(MSEBoxModel *bm, int z, int id) {
 	return;
 
 }
+
+
+/**
+ * \brief - Calculate the sigma for the physical properties.
+ *
+ */
+void Calculate_Phys_SD(MSEBoxModel *bm, int z){
+	int i;
+	double mean = 0, step1 = 0, step2 = 0;
+
+	for(i = 0; i < num_sampled_phy_id; i++){
+		mean = cvphys[0][i][z] / (cvphys[2][i][z] + TINY);
+		step1 = cvphys[1][i][z] - ((cvphys[0][i][z] * cvphys[0][i][z])/cvphys[2][i][z]);
+		step2 = step1 / (cvphys[2][i][z] - 1.0 + TINY);
+		physicalSigma[i][z] = sqrt(step2);
+
+		//fprintf(bm->logFile, "cvphys[0][i][z] = %e, cvphys[1][i][z] = %e, cvphys[2][i][z] = %e,\n", cvphys[0][i][z], cvphys[1][i][z], cvphys[2][i][z]);
+
+		//fprintf(bm->logFile, "step1 = %e, mean = %e, physicalSigma[%d][%d] = %e\n", step1, mean, i, z, physicalSigma[i][z]);
+	}
+}
+
 /* This calculates Total coefficient of variation
  Omitting detritus (i.e. live groups only)
  */
 void CalcCV(MSEBoxModel *bm, int z) {
 	int j = 0;
-	FPTYPE mean = 0, step1 = 0, step2 = 0, sigma = 0, cv = 0;
+	FPTYPE mean = 0, step1 = 0, step2 = 0, cv = 0;
 
 	cvt[z] = 0.0;
 	for (j = 0; j < bm->K_num_tot_sp; j++) {
@@ -1253,8 +1281,8 @@ void CalcCV(MSEBoxModel *bm, int z) {
 			mean = cvsample[0][j][z] / (cvsample[2][j][z] + TINY);
 			step1 = cvsample[1][j][z] - (mean * mean);
 			step2 = step1 / (cvsample[2][j][z] - 1.0 + TINY);
-			sigma = sqrt(step2);
-			cv = 100.0 * sigma / (mean + TINY);
+			sampledSigma[j][z] = sqrt(step2);
+			cv = 100.0 * sampledSigma[j][z] / (mean + TINY);
 			cvt[z] += cv;
 			cvt[bm->nfzones] += cv;
 		}

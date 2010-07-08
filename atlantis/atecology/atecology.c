@@ -182,6 +182,12 @@
  Changed the functions in this file to expect a series of arrays that store the current tracer and flux values
  for the box/layer we are doing calculations for instead of using arrays in atEcologyModule. In the future we might
  want to parallelise the code and shared arrays make this very hard.
+
+ 04-05-2010 Bec Gorton
+ Change the habitat scaling code to use the new generic Get_Accumulative_Change_Scale function
+ to calculate the level of scaling on a habitat. This will also change the way that the scaling is done -
+ its now accummulative so more than one scaling event can take place at any given timestep.
+
  **************************************************************************************
 
  General Notes:
@@ -1677,7 +1683,7 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo,	
 	FPTYPE wcFlux = 0, wcFlux1 = 0, wcFlux2 = 0, wcFlux3 = 0, wcFlux4 = 0, smFlux = 0, smFlux1 = 0, smFlux2 = 0, epiFlux = 0, epiFlux1 = 0, epiFlux2 = 0,
 			epiFishing = 0, TotFlux = 0;
 
-	int guild = 0, kij = 0, i = 0, now_change = 0, past_change = 0, flag_sp = 0, active_sp = 0, nf = 0, fished_chrt = 0;
+	int guild = 0, kij = 0, i = 0, flag_sp = 0, active_sp = 0, nf = 0, fished_chrt = 0;
 
 	int max_flux_id = -1;
 	int flux_model_id = -1;
@@ -1875,38 +1881,49 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo,	
 	 and pollution have degraded the base available habitat for biogenic habitat
 	 constituents such as the macrophytes and filter feeders.
 	 **/
-	for (kij = 0; kij < bm->K_num_bed_types; kij++) {
-		if (Box_degradedi[bm->current_box] && bm->flagdegrade && (bm->dayt >= BEDchange[kij][0][start_id]) && (BEDchange[kij][0][start_id] != 0)) {
-			for (i = 0; i < BEDchange_max_num; i++) {
-				if (bm->dayt >= BEDchange[kij][i][start_id])
-					now_change = i;
+	for(kij=0; kij<bm->K_num_bed_types; kij++){
+		if( Box_degradedi[bm->current_box] && bm->flagdegrade){
+			BED_scale[kij] = Get_Accumulative_Change_Scale(bm, BEDchange_max_num, BEDchange[kij]);
+			if(bm->debug == clam_debug){
+				fprintf(llogfp, "Habitat Scaling %d in box %d scaling factor = %e\n", kij, bm->current_box, BED_scale[kij]);
 			}
-			end_date = (BEDchange[kij][now_change][start_id] + BEDchange[kij][now_change][period_id]);
-			past_change = now_change - 1;
-			BEDmultA = BEDchange[kij][now_change][mult_id];
-			if (now_change > 0)
-				BEDmultB = BEDchange[kij][past_change][mult_id];
-			else
-				BEDmultB = 1;
-			BEDstart = BEDchange[kij][now_change][start_id];
-			BEDperiod = BEDchange[kij][now_change][period_id] + small_num;
-
-			if (end_date < bm->dayt) {
-				/* Change over */
-				BED_scale[kij] = BEDmultA;
-			} else {
-				/* Change still underway - calculate scaling based on time elapsed
-				 since change started */
-				if (BEDmultA >= BEDmultB) {
-					BED_scale[kij] = BEDmultB + (BEDmultA - BEDmultB) * (bm->dayt - BEDstart) / BEDperiod;
-				} else {
-					BED_scale[kij] = BEDmultB - (BEDmultB - BEDmultA) * (bm->dayt - BEDstart) / BEDperiod;
-				}
-			}
-		} else {
+		}else{
 			BED_scale[kij] = 1.0;
 		}
 	}
+//
+//	for (kij = 0; kij < bm->K_num_bed_types; kij++) {
+//		if (Box_degradedi[bm->current_box] && bm->flagdegrade && (bm->dayt >= BEDchange[kij][0][start_id]) && (BEDchange[kij][0][start_id] != 0)) {
+//			for (i = 0; i < BEDchange_max_num; i++) {
+//				if (bm->dayt >= BEDchange[kij][i][start_id])
+//					now_change = i;
+//			}
+//			end_date = (BEDchange[kij][now_change][start_id] + BEDchange[kij][now_change][period_id]);
+//			past_change = now_change - 1;
+//			BEDmultA = BEDchange[kij][now_change][mult_id];
+//			if (now_change > 0)
+//				BEDmultB = BEDchange[kij][past_change][mult_id];
+//			else
+//				BEDmultB = 1;
+//			BEDstart = BEDchange[kij][now_change][start_id];
+//			BEDperiod = BEDchange[kij][now_change][period_id] + small_num;
+//
+//			if (end_date < bm->dayt) {
+//				/* Change over */
+//				BED_scale[kij] = BEDmultA;
+//			} else {
+//				/* Change still underway - calculate scaling based on time elapsed
+//				 since change started */
+//				if (BEDmultA >= BEDmultB) {
+//					BED_scale[kij] = BEDmultB + (BEDmultA - BEDmultB) * (bm->dayt - BEDstart) / BEDperiod;
+//				} else {
+//					BED_scale[kij] = BEDmultB - (BEDmultB - BEDmultA) * (bm->dayt - BEDstart) / BEDperiod;
+//				}
+//			}
+//		} else {
+//			BED_scale[kij] = 1.0;
+//		}
+//	}
 
 	/**
 	 Macrophytobenthos growth.

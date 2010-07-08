@@ -16,6 +16,10 @@
  *	06-04-2009 Bec Gorton
  *	Added a line in the InitInvertProperties that will set the dead value to 0.
  *
+ *	04-05-2010 Bec Gorton
+ *	Added the new Ecology_Get_Species_LMort function that will return a species scaled linear mortality value.
+ *
+ *
  */
 #include <stdio.h>
 #include <string.h>
@@ -110,3 +114,32 @@ void Set_VERTinfo(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *llogfp)
     }
 }
 
+
+/**
+ * \brief Return the scaled linear mortality for the given group.
+ */
+double Ecology_Get_Species_LMort(MSEBoxModel *bm, FILE *llogfp, int speciesIndex, int ageClass, int box){
+	double mL, scalingFactor;
+	double scaledmL;
+
+	/* Get the original linear mortality value. This has been scaled to take into account
+	 * environment factors such as temperature etc in ParameterQ10().
+	 */
+	if(ageClass == juv_id)
+		mL = bm->SP_prms[speciesIndex][jmL_id];
+	else
+		mL = bm->SP_prms[speciesIndex][mL_id];
+
+	/* Now get the scaling factor to apply */
+	if(numMortChanges[speciesIndex][ageClass][box] > 0){
+		scalingFactor = Get_Accumulative_Change_Scale(bm, numMortChanges[speciesIndex][ageClass][box], LinearMortChange[speciesIndex][ageClass][box]);
+
+		scaledmL = mL * scalingFactor;
+		if(bm->debug == clam_debug){
+			fprintf(llogfp, "Scaling %s:%d in box %d linear Mort. Original value = %e, scaling factor = %e, scaled ml = %e\n",
+				FunctGroupArray[speciesIndex].groupCode, ageClass, box, mL, scalingFactor, scaledmL);
+		}
+		return scaledmL;
+	}
+	return mL;
+}

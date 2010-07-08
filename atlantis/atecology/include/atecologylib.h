@@ -37,7 +37,7 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, cha
 void Ecology_Starve_Notice(MSEBoxModel *bm, FILE *llogfp);
 
 FPTYPE Ecology_Spawn(int species, FPTYPE KSPA_SP, FPTYPE FSP_SP, FPTYPE SN, FPTYPE RN, FPTYPE FSPB_SP, FILE *llogfp);
-
+FPTYPE Ecology_Get_Species_LMort(MSEBoxModel *bm, FILE *llogfp, int speciesIndex, int ageClass, int box);
 
 
 void Ecology_Set_Index_Name_ID(MSEBoxModel *bm);

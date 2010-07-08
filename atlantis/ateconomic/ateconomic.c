@@ -31,7 +31,10 @@
 #include <sjwlib.h>
 #include "ateconomic.h"
 
+void Output_TemporalCatches(MSEBoxModel *bm);
+
 /**
+ *
  *
  *	\brief Boxmodel annual economic routines
  *

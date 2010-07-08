@@ -15,6 +15,10 @@
     08-04-2010 Bec Gorton
     Removed the CON array as we can now just use the isConsumer flag in the functional group definition file.
 	Resized the availfood and altavailfood arrays to store stage and habitat information .
+
+	16-04-2010 Bec Gorton
+	Added the cvphys array so we can store the coefficient variance values for the physical properties that are
+	sampled.
 *********************************************************************/
 
 /* Index arrays */
@@ -116,6 +120,7 @@ FPTYPE *Rmax = 0;
 FPTYPE *samplearea = 0;
 FPTYPE *totalarea = 0;
 FPTYPE *zonearea = 0;
+int    *zoneboxes; /* The number of boxes in a zone */
 
 FPTYPE ***biolbiom = 0;
 FPTYPE **bioleat = 0;
@@ -183,6 +188,7 @@ int	   **stomachs = 0;
 
 //FPTYPE **coefftmat = 0;
 FPTYPE ***cvsample = 0;
+FPTYPE ***cvphys = 0; /* Array to store coefficient variance values for the physical parameters that are sampled */
 //FPTYPE **food = 0;
 FPTYPE **globalfledge = 0;
 FPTYPE **globalpd = 0;
@@ -191,6 +197,10 @@ FPTYPE ***oi = 0;
 FPTYPE **PBRglobal = 0;
 //FPTYPE *rhsmat = 0;
 FPTYPE *zasum = 0;
+
+/* Arrays to store the standard deviation of sampled values */
+FPTYPE **sampledSigma;
+FPTYPE **physicalSigma;
 
 /* Indices arrays */
 FPTYPE **avgtl = 0;

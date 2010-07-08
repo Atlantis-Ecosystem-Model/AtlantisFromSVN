@@ -115,6 +115,11 @@ ingroup atEcology
 				Updated the Calculate_Catch code to reflect the changes made to the harvest library.
 				Also updated some other debugging output.
 
+				28-04-2010 Bec Gorton
+				Changed the group process functions to use the new Ecology_Get_Species_LMort function
+				to get the linear mortality of a group - this function will calculate apply any scaling that should occur.
+
+
 **/
 
 /*  Open library routines */
@@ -663,7 +668,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPT
 					   FPTYPE **spGRAZEinfo)
 {
 	FPTYPE SPmort = 0, SPmortNH = 0, SPgrazePB = 0, SPgrazeBB = 0, SPgrazeDR = 0, SPgrazeDL = 0, SPprodnDET = 0;
-	FPTYPE mL_SP = FunctGroupArray[guild].cohortSpeciesParams[cohort][mL_id] + mL_other;
+	double mL_SP = Ecology_Get_Species_LMort(bm, llogfp, sp_id, adult_id, bm->current_box)  + mL_other;
 	FPTYPE mQ_SP = FunctGroupArray[guild].cohortSpeciesParams[cohort][mQ_id];
 	FPTYPE FDM_SP = FunctGroupArray[guild].speciesParams[FDMort_id];
 	FPTYPE FDG_SP = FunctGroupArray[guild].speciesParams[FDG_id];
@@ -798,7 +803,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 						FPTYPE mL_other, FPTYPE SPmax, FPTYPE area_hab)
 {
 	FPTYPE hN_sp = 0, hI_sp = 0, sp_grow = 0, scale_uptake = 0, uptakeNH = 0, uptakeNO = 0, uptakeSi = 0, uptakeFe = 0;
-	FPTYPE mL_sp = FunctGroupArray[sp_id].cohortSpeciesParams[0][mL_id] + mL_other;
+	FPTYPE mL_sp = Ecology_Get_Species_LMort(bm, llogfp, sp_id, adult_id, bm->current_box) + mL_other;
 	FPTYPE prop_daylight;
 
     if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
