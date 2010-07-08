@@ -3782,7 +3782,7 @@ typedef struct
 	int    *pss_start;       /**< Day increase/decreas of nutrients will begin */
 	int    nutrientchange;  /**< Switch to turn gradual nutrient change on */
 	int    pulsechange;     /**< Switch to turn pulse of nutrient change on */
-
+	int 	maxPSSVariables; 	/**< The maximum number of variables that are defined in any point source input */
 	FPTYPE *nut_mult2;       /**< Multiplier for second round of gradually inc/dec nutrient inputs */
 	int    *pss_period2;     /**< Period over which second round of point source nutrients inc/dec */
 	int    *pss_start2;      /**< Day second round of increase/decreas of nutrients will begin */
