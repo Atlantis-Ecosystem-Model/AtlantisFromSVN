@@ -362,8 +362,8 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 	} else
 		do_debug_econ_orig = 0;
 
-	//fprintf(llogfp,"Time: %e, %s, do_debug_econ_orig: %d\n", bm->dayt, bm->spNAME[guildcase], do_debug_econ_orig);
-
+	//fprintf(llogfp,"Time: %e, %s, do_debug_econ_orig: %d (debug: %d which_check: %s, checkbox: %d, checkstart: %e, checkstop: %e\n",
+	//	bm->dayt, bm->spNAME[guildcase], do_debug_econ_orig, bm->debug, bm->spNAME[bm->which_check], bm->checkbox, bm->checkstart, bm->checkstop);
 
 	if (verbose > 1)
 		printf("Fishing and Bycatch\n");
@@ -575,8 +575,8 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 							/ bm->X_CN, CatchSum[guildcase][tscodiscard_id]);
 			fprintf(
 					llogfp,
-					"fishres: %e, SPtoFC: %e, Wgt: %e, bm->cell_vol: %e, fishing: %e, discards: %e, loadDetFC: %e prop_dis_dead: %e, survivors: %e, FCtoDR: %e\n",
-					FishingRes[nf][Catch_result_id], SPtoFC, Wgt, bm->cell_vol, fishing, discards, loadDetFC, prop_dis_dead, survivors, FCtoDR);
+					"time: %e, fishres: %e, totbiom: %e, SPtoFC: %e, Wgt: %e, bm->cell_vol: %e, fishing: %e, discards: %e, loadDetFC: %e prop_dis_dead: %e, survivors: %e, FCtoDR: %e\n",
+					bm->dayt, FishingRes[nf][Catch_result_id], Biom * bm->cell_vol, SPtoFC, Wgt, bm->cell_vol, fishing, discards, loadDetFC, prop_dis_dead, survivors, FCtoDR);
 			//			fprintf(llogfp,"Effort[%d][%d]: %e, sel: %e, p_fished: %e, q: %e, FCvol: %e, FCescape: %e\n",
 			//				 bm->current_box, nf, bm->Effort[bm->current_box][nf], sel, p_fished, q, FCvol, FCescape);
 			fprintf(llogfp, "(quota: %e, TripCatch: %e, catch_allowed: %e, TotCumCatch: %e, prop_within: %e)\n", quota, bm->TripCatch[sp][nf],

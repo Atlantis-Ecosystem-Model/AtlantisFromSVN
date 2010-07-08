@@ -956,6 +956,13 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 
 								/* Update bycatch information too - only store it for species of concern however */
 								bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id] += sp_bycatchkg * bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id] * FunctGroupArray[sp].speciesParams[sp_concern_id];
+
+								/*
+								if(sp == WHB_id)
+									fprintf(llogfp,"Time: %e, %s-%d month: %d totthisspcatch: %e cummonthcatch: %e\n",
+										bm->dayt, bm->fisheryNAME[nf], ns, bm->MofY, totthisspcatch, bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id]);
+								*/
+
 							}
 						}
 					}
