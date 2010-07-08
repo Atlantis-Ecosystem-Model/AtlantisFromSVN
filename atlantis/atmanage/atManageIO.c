@@ -158,7 +158,7 @@ FILE * initAnnBrokenStickFile(MSEBoxModel *bm)
 /**
  * \brief Write out
  */
-void writeAnnBrokenStickFile(int species, int nf, double Bcurr, double scaler, double mFC)
+void writeAnnBrokenStickFile(MSEBoxModel *bm, int species, int nf, double Bcurr, double scaler, double mFC)
 {
 	fprintf(annBrokenfp, "%e, %s %s %e %e %e\n",  bm->dayt, FunctGroupArray[species].groupCode, FisheryArray[nf].fisheryCode, Bcurr, scaler, mFC);
 }

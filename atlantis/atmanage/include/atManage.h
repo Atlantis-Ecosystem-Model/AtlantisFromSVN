@@ -136,7 +136,7 @@ void Close_Management_Index_File(MSEBoxModel *bm);
 
 /* Record output prototypes */
 void Report_TACs(MSEBoxModel *bm, FILE *llogfp);
-void writeAnnBrokenStickFile(int species, int nf, double Bcurr, double scaler, double mFC);
+void writeAnnBrokenStickFile(MSEBoxModel *bm, int species, int nf, double Bcurr, double scaler, double mFC);
 
 
 /* Output files */

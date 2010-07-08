@@ -1018,7 +1018,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 						if (flagF) {
 							bm->SP_FISHERYprms[sp][nf][mFC_id] *= F_rescale;
 							fprintf(llogfp, "Scaled %s, mFC = %e, F_rescale = %e\n", FunctGroupArray[sp].groupCode, bm->SP_FISHERYprms[sp][nf][mFC_id], F_rescale);
-							writeAnnBrokenStickFile(sp, nf, Bcurr, F_rescale, bm->SP_FISHERYprms[sp][nf][mFC_id]);
+							writeAnnBrokenStickFile(bm, sp, nf, Bcurr, F_rescale, bm->SP_FISHERYprms[sp][nf][mFC_id]);
 						}
 					}
 				}
