@@ -711,7 +711,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 							no_mEff = 0;
 					}
 
-					if (no_mEff > 0)
+					if (no_mEff < 1)
 						has_effort = 1;
 				} else
 					has_effort = 1;

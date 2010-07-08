@@ -941,18 +941,17 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 												fprintf(llogfp,"Time: %e, %s-%d month: %d box%d-%d, totthisspcatch: %e (%e), thisspcatch: %e, sp_catchkg: %e SpatialBlackBook[current_id]: %e (%s catch: %e, XCN: %e, mg2kg: %e, target_scale: %e, tottotcatch: %e)\n",
 												bm->dayt, FisheryArray[nf].fisheryCode, ns, bm->MofY, b, ij, totthisspcatch, oldspcatch, thisspcatch, sp_catchkg, bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id], FunctGroupArray[sp].groupCode, bm->Catch[b][sp][nf][ij], bm->X_CN, (FPTYPE)mg_2_kg, target_scale, tottotcatch);
 									}
-									/*
-									if(sp == FPO_id)
-										fprintf(llogfp, "Time: %e, %s %s box-%d-%d catch: %e discard: %e, (RegCatch: %e, TotCumCatch: %e)\n",
-											bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, b, ij, bm->Catch[b][sp][nf][ij] * bm->X_CN * mg_2_kg, bm->Discards[b][sp][nf] * bm->X_CN * mg_2_kg, RegCatch[nf][ns][nreg][sp], bm->TotCumCatch[sp][nf] * bm->X_CN * mg_2_kg);
-									*/
+									/**
+									if(do_debug)
+										fprintf(llogfp,"Time: %e, %s-%d month: %d box%d-%d, RegCatch-%d: %e, thisspcatch: %e, , thisspdiscard: %e, totthisspcatch: %e (%e), sp_catchkg: %e SpatialBlackBook[current_id]: %e (%s catch: %e, XCN: %e, mg2kg: %e, target_scale: %e, tottotcatch: %e)\n",
+											bm->dayt, FisheryArray[nf].fisheryCode, ns, bm->MofY, b, ij, nreg, RegCatch[nf][ns][nreg][sp], thisspcatch, thisspdiscard, totthisspcatch, oldspcatch, sp_catchkg, bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id], bm->spNAME[nid], bm->Catch[b][sp][nf][ij], bm->X_CN, mg_2_kg, target_scale, tottotcatch);
+									**/
 								}
 								bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] += totthisspcatch;
 								bm->QuotaAlloc[nf][ns][sp][boatcatch_id] += totthisspcatch;							// Landed catch only as used to calculate cash flow for the boat
 								bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id] += totthisspcatch + totthisspdiscard;   // Catch and discards as comapred agaonst quota
 								bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] += totthisspcatch;						// Landed catch only as used to calculate revenue
 								bm->BlackBook[nf][ns][sp][bm->MofY][current_id] += totthisspcatch;
-
 
 								/* Update bycatch information too - only store it for species of concern however */
 								bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id] += sp_bycatchkg * bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id] * FunctGroupArray[sp].speciesParams[sp_concern_id];
