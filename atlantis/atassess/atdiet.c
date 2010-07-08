@@ -839,8 +839,8 @@ void CalculateTrophicLevels(MSEBoxModel *bm, double **tl, double ****diet, int t
 						}
 					}
 				}
-				if(sumDiet[pred][predStage] != 1.0)
-					fprintf(llogfp,"Warning: diet for %s doesn't add to 1.0\n", FunctGroupArray[pred].groupCode);
+				if(fabs(sumDiet[pred][predStage] - 1.0) > TINY)
+					fprintf(llogfp,"Warning: sumdiet (%e) for %s doesn't add to 1.0\n", sumDiet[pred][predStage], FunctGroupArray[pred].groupCode);
 			}
 		}
 	}
@@ -853,18 +853,7 @@ void CalculateTrophicLevels(MSEBoxModel *bm, double **tl, double ****diet, int t
 					for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 						if (FunctGroupArray[prey].isAssessed == TRUE) {
 							for (preyStage = 0; preyStage < K_num_invageclass; preyStage++) {
-
-								if(FunctGroupArray[pred].invert_type == PHYTOBEN ||
-												FunctGroupArray[pred].invert_type == LG_PHY ||
-												FunctGroupArray[pred].invert_type == SM_PHY
-												){
-										/* For primary producers */
-										lhsmat[(pred * 2) + predStage][prey * 2 + preyStage] = 0.0;
-									}
-								else{
-									/* For living groups */
-									lhsmat[(pred * 2) + predStage][prey * 2 + preyStage] = -diet[pred][predStage][prey][preyStage];
-								}
+								lhsmat[(pred * 2) + predStage][prey * 2 + preyStage] = -diet[pred][predStage][prey][preyStage];
 							}
 						}
 					}
@@ -875,14 +864,11 @@ void CalculateTrophicLevels(MSEBoxModel *bm, double **tl, double ****diet, int t
 	}
 
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
-		if (FunctGroupArray[pred].isDetritus == FALSE) {
+		if (FunctGroupArray[pred].isDetritus == TRUE) {
 			for (predStage = 0; predStage < K_num_invageclass; predStage++) {
 				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 					for (preyStage = 0; preyStage < K_num_invageclass; preyStage++) {
-						/* For detritus */
-						if (FunctGroupArray[pred].isDetritus == TRUE) {
-							lhsmat[(pred * 2) + predStage][prey * 2 + preyStage]  = 0.0;
-						}
+						lhsmat[(pred * 2) + predStage][prey * 2 + preyStage]  = 0.0;
 					}
 				}
 				lhsmat[(pred * 2) + predStage][pred * 2 + predStage] = 1.0;
