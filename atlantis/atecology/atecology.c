@@ -886,7 +886,7 @@ void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo
 			 * - might need to break the dead into fished and naturalDead.
 			 *
 			 * */
-			bm->calcFnum[guild][current_id] += FunctGroupArray[guild].processProps[fished_chrt].dead - bm->VERT_PREYeaten[guild][fished_chrt];
+			bm->calcFnum[guild][current_id] += FunctGroupArray[guild].processProps[fished_chrt].dead;// - bm->VERT_PREYeaten[guild][fished_chrt];
 
 			/* For use in pseudo M estimate */
 			bm->calcMnum[guild][current_id] += bm->VERT_PREYeaten[guild][fished_chrt];
@@ -1107,7 +1107,8 @@ void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo
 				llogfp);
 
 		Textfile_Dump(bm, llogfp);
-		quit("Got an QNAN result box: %d, layer: %d on day: %e wcFlux: %e\n", bm->current_box, bm->current_layer, bm->dayt, wcFlux);
+		quit("Got an QNAN result box: %d, layer: %d on day: %e wcFlux: %e, volume = %e\n",
+				bm->current_box, bm->current_layer, bm->dayt, wcFlux,  bm->boxes[bm->current_box].volume[bm->current_layer]);
 
 	}
 	/* Free up the arrays used in this function */
