@@ -43,6 +43,9 @@
  Renamed some functions to comply with the coding standard. Also remove all default variable initialisation to 0.
  Is a variable is used an not initialised (properly) then we want to know - valgrind will find.
 
+ 26-04-2010 Bec Gorton
+ Fixed a couple of bugs in the Check_F_Harvest_Control_Rule code. Also added extensive
+ debugging output for Penny. Will removed once she is happy with the output.
 
  */
 
@@ -183,6 +186,15 @@ void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp) {
 
 			if (bm->totOldEffort[nf] < 0)
 				bm->totOldEffort[nf] = 0;
+
+
+			for(b=0; b<bm->nbox; b++){
+				fprintf(llogfp, "bm->Effort[%d][%d] = %e\n", b, nf, bm->Effort[b][nf]);
+			}
+
+			for(b=0; b<bm->nbox; b++){
+				fprintf(llogfp, "bm->Effort[%d][%d] = %e\n", b, nf, bm->Effort[b][nf]);
+			}
 		}
 	}
 }
@@ -912,17 +924,21 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
 
+			//	fprintf(llogfp, "bm->SP_prms[nid][flagFonly_id] - %d\n", FunctGroupArray[sp].speciesParams[flagFonly_id]);
+
 			/* If not resetting (but doing TAC reset etc) skip ahead now */
 			if (!FunctGroupArray[sp].speciesParams[flagFonly_id])
 				continue;
 
 			/* Check to see that want to use a harvest control rule */
 			tier = (int) (FunctGroupArray[sp].speciesParams[tier_id]);
+			//fprintf(llogfp, "tier - %d\n", tier);
 
 			if(tier != tier_orig){
-				/* Not using a rule so skip ahead */
-				continue;
-			} else {
+			//			/* Not using a rule so skip ahead */
+			//			fprintf(llogfp, "continue as tier !- tier_orig\n");
+			//			continue;
+			//		} else {
 				/* Calculate Fcurr and update using the harvest control rule */
 				update_date = (int) (FunctGroupArray[sp].speciesParams[calcupdate_date_id]);
 				Bcurr = bm->totfishpop[sp] * bm->X_CN * mg_2_tonne;
@@ -930,6 +946,9 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 				BrefB = FunctGroupArray[sp].speciesParams[BrefB_id] * bm->estBo[sp];
 				Blim = FunctGroupArray[sp].speciesParams[Blim_id] * bm->estBo[sp];
 				FrefA = FunctGroupArray[sp].speciesParams[FrefA_id];
+
+				fprintf(logfp, "update_date = %d\n",update_date);
+				fprintf(llogfp, "bm->totfishpop[sp] = %e\n",bm->totfishpop[sp]);
 
 				/* Find Fcurr */
 				/* Start with mortality estimates */
@@ -946,6 +965,14 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 					mort_scale = 365.0 / (365.0 - update_date);
 				}
 
+				fprintf(llogfp, "start_N = %e\n", start_N);
+				fprintf(llogfp, "catch_N = %e\n", catch_N);
+				fprintf(llogfp, "mort_scale = %e\n", mort_scale);
+				fprintf(llogfp, "Bcurr = %e\n",Bcurr);
+				fprintf(llogfp, "BrefA = %e\n",BrefA);
+				fprintf(llogfp, "BrefB = %e\n", BrefB);
+				fprintf(llogfp, "Blim = %e\n", Blim);
+
 				/* Sanity checks */
 				if (start_N < 0)
 					start_N = 1;
@@ -953,36 +980,53 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 					catch_N = 0;
 
 				Fcurr = catch_N / (start_N + small_num);
+				fprintf(llogfp, "Fcurr = %e\n",Fcurr);
 
 				/* Adjust for any partial year of data effects */
 				Fcurr *= mort_scale;
+				fprintf(llogfp, "after mortscale - Fcurr = %e\n",Fcurr);
 
 				/* Tier 1 - Best quantitative assessment available */
 				if (Bcurr >= BrefA) {
+					fprintf(llogfp, "Option A selected.\n");
 					/* Greater than BrefA (e.g. B48) so use F48 */
-					FTARG = FrefA;
+					//FTARG = FrefA;
+					FTARG = Fcurr;
 				} else if ((Bcurr < BrefA) && (Bcurr >= BrefB)) {
+					fprintf(llogfp, "Option B selected.\n");
 					/* Less than BrefA and greater than BrefB (e.g. B40), for stability remain at F48 */
 					FTARG = FrefA;
 				} else if ((Bcurr < BrefB) && (Bcurr > Blim)) {
+					fprintf(llogfp, "Option C selected.\n");
 					/* Less than BrefB and greater than Blim (e.g. B20) so reduce F rate */
 					FTARG = FrefA * ((Bcurr - Blim) / (BrefB - Blim));
 				} else {
 					/* Less than Blim so set F = 0 */
 					FTARG = 0;
+					fprintf(llogfp, "Option A selected.\n");
 				}
+
+				fprintf(llogfp, "FTARG = %e\n", FTARG);
+				fprintf(llogfp, "Fcurr = %e\n", Fcurr);
 
 				/* Rescale all F accordingly */
 				F_rescale = FTARG / (Fcurr + small_num);
 
-				for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-					/* Only change management in fisheries where management active */
-					if (bm->FISHERYprms[nf][manage_on_id] < 1)
-						continue;
+				fprintf(llogfp, "F_rescale = %e\n", F_rescale);
 
-					flagF = (int) (bm->SP_FISHERYprms[sp][nf][flagF_id]);
-					if (flagF) {
-						bm->SP_FISHERYprms[sp][nf][mFC_id] *= F_rescale;
+				/*if this is the first year then don't do the scaling */
+				if(bm->thisyear > 0){
+
+					for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+						/* Only change management in fisheries where management active */
+						if (bm->FISHERYprms[nf][manage_on_id] < 1)
+							continue;
+
+						flagF = (int) (bm->SP_FISHERYprms[sp][nf][flagF_id]);
+						if (flagF) {
+							bm->SP_FISHERYprms[sp][nf][mFC_id] *= F_rescale;
+							fprintf(llogfp, "bm->SP_FISHERYprms[%s][nf][mFC_id] = %e, F_rescale = %e\n", FunctGroupArray[sp].groupCode, bm->SP_FISHERYprms[sp][nf][mFC_id], F_rescale);
+						}
 					}
 				}
 			}
