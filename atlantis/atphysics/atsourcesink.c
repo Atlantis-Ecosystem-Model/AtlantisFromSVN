@@ -376,13 +376,14 @@ void sourcesink_init(MSEBoxModel *bm)
 	/* Read point source/sinks */
 	readPointSourceSink
 		(
-			bm->forceIfname,	// input force file reference
-			bm->hd.t_units,		// Time units to be used to time series
-			&bm->pss,			// array of PointSourceSink structures
-			&bm->npss,			// Returned number of point sources/sinks
-			NULL,				// model data
-			ext_xyztoijk,		// Pointer to function that convers (x,y,z) to (i,j,k)
-			ext_trIndex			// Pointer to function which finds model index of tracer name.
+			bm->forceIfname,		// input force file reference
+			bm->hd.t_units,			// Time units to be unsed to time series
+			&bm->pss,				// array of PointSourceSink structures
+			&bm->npss,				// Returned number of point sources/sinks
+			&bm->maxPSSVariables,	// Max number of pss variables
+			NULL,					// model data
+			ext_xyztoijk,			// Pointer to function that convers (x,y,z) to (i,j,k)
+			ext_trIndex				// Pointer to function which finds model index of tracer name.
 		);
 
     /* Read precipitation time series, hydrodynamic time units */
