@@ -99,7 +99,16 @@
 			Filter="cpp;c;cxx;def;odl;idl;hpj;bat;asm;asmx"
 			UniqueIdentifier="{4FC737F1-C7A5-4376-A066-2A32D752A2FF}">
 			<File
-				RelativePath=".\atCLAMLink.c">
+				RelativePath=".\atCLAMComm.c">
+			</File>
+			<File
+				RelativePath=".\atCLAMLinkIO.c">
+			</File>
+			<File
+				RelativePath=".\atCLAMLinkSetup.c">
+			</File>
+			<File
+				RelativePath=".\atCLAMManage.c">
 			</File>
 		</Filter>
 		<Filter
@@ -110,7 +119,10 @@
 				RelativePath=".\include\atCLAMLink.h">
 			</File>
 			<File
-				RelativePath=".\atCLAMLinkPrivate.h">
+				RelativePath=".\include\atCLAMLinkLib.h">
+			</File>
+			<File
+				RelativePath=".\include\atCLAMLinkPrivate.h">
 			</File>
 		</Filter>
 		<Filter

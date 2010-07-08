@@ -120,10 +120,10 @@
 #include <atImplementationLib.h>
 #include <atComms.h>
 
-//#ifdef _WIN32
-#include "atCLAMLink.h"
+#ifdef _LINKCLAM
+#include "atCLAMLinkLib.h"
 
-//#endif
+#endif
 
 static void Usage(void);
 //static void setkill(void);
@@ -449,9 +449,11 @@ int main(int argc, char *argv[]) {
 		if (do_physics)
 			physics(&bm, newwctr, newsedtr, logfp);
 
-		/*if(do_CLAMLinkage){
-		    checkCLAMIndicators(&bm);
-		}*/
+#ifdef _LINKCLAM
+		//if(do_CLAMLinkage){
+		//    CLAM_Check_Indicators(&bm);
+		//}
+#endif
 		/*
 		 check_vals(&bm,newwctr,bm.wcnz,"water, after physics\n");
 		 check_vals(&bm,newsedtr,bm.sednz,"sediment, after physics\n");
@@ -1240,9 +1242,12 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	}
 
 	/* Read in the CLAMLinkage input file */
-	//	if(do_CLAMLinkage){
-	//	     initCLAMLink(bm);
-	//	}
+#ifdef _LINKCLAM
+	if(do_CLAMLinkage){
+	    CLAM_Init(bm);
+	}
+	printf("going CLAM init\n");
+#endif
 
 	/* Before start model run make sure any updates to vertebrate numbers due to run.prm rescaling
 	 are reflected in NTracers before printout first value

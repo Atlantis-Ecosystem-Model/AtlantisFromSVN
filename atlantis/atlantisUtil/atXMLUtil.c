@@ -1015,9 +1015,8 @@ xmlNodePtr getNode(xmlDocPtr doc, char *xpath) {
  *
  */
 char *writeIntoArray(char *paramName, FPTYPE *valueArray, int size) {
-	int index = 0;
-	;
-	char *valueStr;
+    int index = 0;
+    char *valueStr;
 
 	/* Check that the array valueStr is long enough to hold the size number of values */
 	valueStr = (char *) malloc(sizeof(char) * size * 10);

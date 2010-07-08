@@ -238,7 +238,6 @@
 #include <atAssessModule.h>
 #include <atPhysicsModule.h>
 #include <atEconomicModule.h>
-#include <atCLAMModule.h>
 
 #ifndef WIN32
 	int _isnan( FPTYPE v );
@@ -298,6 +297,7 @@ typedef enum
 	SED,
 	EPIFAUNA
 }HABITAT_TYPES;
+
 
 /* Useful macros */
 #if !defined(min)
@@ -4613,10 +4613,6 @@ typedef struct
 	//FPTYPE *ConvertPRM;			   /**< parameters for linking to models like EwE - loaded from server app */
 	EwELinkStruct *eweLinkModule;
 
-
-	//#ifdef _WIN32
-	atCLAMAtlantisLinkStructure *atCLAMLinkModule;
-	//#endif
 	/*@}*/
 
 } MSEBoxModel;
