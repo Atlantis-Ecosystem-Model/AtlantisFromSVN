@@ -56,6 +56,8 @@ void Close_Manage_Output_Files(MSEBoxModel *bm) {
 
 	/* Close the annual TAC reporting file */
 	closeAtlantisOutputFile(anntacfp);
+	/* Close the broken stick output file */
+	closeAtlantisOutputFile(annBrokenfp);
 }
 
 /**
@@ -158,5 +160,5 @@ FILE * initAnnBrokenStickFile(MSEBoxModel *bm)
  */
 void writeAnnBrokenStickFile(int species, int nf, double Bcurr, double scaler, double mFC)
 {
-	fprintf(annBrokenfp, "%s %s %e %e %e\n", FunctGroupArray[species].groupCode, FisheryArray[nf].fisheryCode, Bcurr, scaler, mFC);
+	fprintf(annBrokenfp, "%e, %s %s %e %e %e\n",  bm->dayt, FunctGroupArray[species].groupCode, FisheryArray[nf].fisheryCode, Bcurr, scaler, mFC);
 }
