@@ -1913,8 +1913,10 @@ Parameter IDS for parameter arrays
 #define avail_id 48
 #define origtax_id 49
 #define taxpaid_id 50
+#define FixedMinTax_id 51           /**< Fixed tax value */
+#define larger_extant_id 52
 
-#define tot_sp_specif_fishing_prms 51
+#define tot_sp_specif_fishing_prms 53
 
 /* id numbers for fisheries parameters */
 
@@ -2458,8 +2460,9 @@ discards_id
 #define oldleased_id 21				/* So can track what is leased in since last lease price calculation */
 #define cummonthbycatch_id 22
 #define DVtriggered_id 23			/* Flag indicating whether the deemed values have kicked in for the species */
+#define TAXtriggered_id 24			/* Flag indicating whether the taxes on overcatch have kicked in for the species */
 
-#define K_num_sp_econ_prms 24
+#define K_num_sp_econ_prms 25
 
 /* Black book ids */
 #define expect_id 0
@@ -2565,6 +2568,11 @@ typedef enum {
  max_move_temp_id ,
  min_spawn_temp_id ,
  max_spawn_temp_id ,
+ min_move_salt_id ,
+ max_move_salt_id ,
+ min_spawn_salt_id ,
+ max_spawn_salt_id ,
+ min_O2_id,
  need_update_id ,
  E4_id ,
  PBscale_id ,
@@ -2661,6 +2669,7 @@ typedef enum {
  q10_id,
  use_lever_id,
  assessDataStream_id,
+
  tot_prms
 
 } SPECIES_PARAMS;
@@ -3917,6 +3926,10 @@ typedef struct
 							   within age phase */
 	int flagtempdepend;		/**< Flag indicating whether ecological activities
 							   (e.g. movement and spawning) temperature dependent */
+	int flagsaltdepend;		/**< Flag indicating whether ecological activities
+								(e.g. movement and spawning) salinity dependent */
+	int flagO2depend;		/**< Flag indicating whether ecological activities
+							   (e.g. movement and spawning) oxygen dependent */
 	int flagsenesce;		/**< Flag indicating whether oldest individuals senesce */
 	int flagtsforcerecruit; /**< Flag indicating whether there is time series forcing
 							   of recruitment */
@@ -4538,8 +4551,6 @@ typedef struct
 
 	FPTYPE minValue;			  /**< Minimum value (cents) of a fish per kg */
 
-	FPTYPE FixedMinTax;           /**< Fixed tax value */
-
 	FPTYPE decom_return_coefft;	   /**< Coefficients for vessel exiting model - from Thebaud et al 2006 */
 	FPTYPE resale_coeff;
 	FPTYPE decom_crew_coefft;
@@ -4777,6 +4788,7 @@ void	initHaltFile(MSEBoxModel *bm);
 /* Output text file call routines */
 void	Output_Econ_Indx(MSEBoxModel *bm, FILE *llogfp);
 void    Output_Econ_Meas(MSEBoxModel *bm);
+void 	Output_TemporalCatches(MSEBoxModel *bm);
 void	Output_EffortSchedule(MSEBoxModel *bm);
 void    Output_Port_Meas(MSEBoxModel *bm);
 void	Output_RealisedSchedule(MSEBoxModel *bm);

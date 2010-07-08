@@ -32,6 +32,7 @@ void allocateEconomicStruct(MSEBoxModel *bm){
 	bm->atEconomicModule->annportfp = NULL;
 	bm->atEconomicModule->quotaallocfp = NULL;
 	bm->atEconomicModule->tradematrixfp = NULL;
+	bm->atEconomicModule->tempcatchfp = NULL;
 
 }
 
@@ -46,6 +47,7 @@ void freeEconomicStruct(MSEBoxModel *bm){
 	closeAtlantisOutputFile(bm->atEconomicModule->annportfp);
 	closeAtlantisOutputFile(bm->atEconomicModule->quotaallocfp);
 	closeAtlantisOutputFile(bm->atEconomicModule->tradematrixfp);
+	closeAtlantisOutputFile(bm->atEconomicModule->tempcatchfp);
 
 	free(bm->atEconomicModule);
 }

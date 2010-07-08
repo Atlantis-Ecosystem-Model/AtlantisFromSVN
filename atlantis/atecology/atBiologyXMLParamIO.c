@@ -922,13 +922,18 @@ void readMovementValues(MSEBoxModel *bm, xmlNodePtr parent) {
 	ReadSesonalDistXML(bm, attributeGroupNode);
 
 	bm->flagtempdepend = (int) readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagtempdepend");
+	bm->flagsaltdepend = (int) readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagsaltdepend");
+	bm->flagO2depend = (int) readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagO2depend");
 
 	readSpeciesParamValues(bm, attributeGroupNode, ddepend_move_id);
 	readSpeciesParamValues(bm, attributeGroupNode, max_move_temp_id);
 	readSpeciesParamValues(bm, attributeGroupNode, min_move_temp_id);
+	readSpeciesParamValues(bm, attributeGroupNode, max_move_salt_id);
+	readSpeciesParamValues(bm, attributeGroupNode, min_move_salt_id);
 	readSpeciesParamValues(bm, attributeGroupNode, Speed_id);
 	readSpeciesParamValues(bm, attributeGroupNode, mindepth_id);
 	readSpeciesParamValues(bm, attributeGroupNode, maxdepth_id);
+	readSpeciesParamValues(bm, attributeGroupNode, min_O2_id);
 	readSpeciesParamValues(bm, attributeGroupNode, homerangerad_id);
 	readSpeciesParamValues(bm, attributeGroupNode, rangeoverlap_id);
 

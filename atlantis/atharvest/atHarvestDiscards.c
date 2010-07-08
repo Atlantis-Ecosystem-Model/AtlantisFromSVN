@@ -48,7 +48,7 @@ FPTYPE Harvest_Get_Fixed_Cohort_Discard(int sp, int nf, int chrt, FILE *llogfp)
  *
  *
  */
-FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int flagimposecatch, int boxkey_id, FPTYPE Biom, FPTYPE li,
+FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int do_debug_econ, int flagimposecatch, int boxkey_id, FPTYPE Biom, FPTYPE li,
 		FPTYPE vert_scale, FPTYPE loadFC, FPTYPE *SPtoFC, FPTYPE *quota, FPTYPE mpa_losses, FILE *llogfp) {
 
 	FPTYPE tsDetFC, loadDetFCorig;
@@ -60,7 +60,7 @@ FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	int do_debug_dis, ts_id;
 	FPTYPE ts_dtscale = 86400.0 / bm->dt; // As timeseries generating code assumes timestep of 86400 timestep
 	int flagmanage = (int) (bm->FISHERYprms[nf][flagmanage_id]);
-	int this_stock, diff, relk, desired_chrt;
+	int this_stock, diff, relk, desired_chrt, larger_extant;
 
 	*quota = 0.0;
 	if ((bm->debug == debug_discard) && ((guildcase == bm->which_check) || (bm->which_check >= not_tracking_flux)) && ((bm->current_box == bm->checkbox)
@@ -284,7 +284,7 @@ FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	prop_dis_dead = bm->SP_FISHERYprms[guildcase][nf][incidmort_id];
 
 	/**/
-	if (do_debug_dis) {
+	if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
 		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC initial: %e (flagspdiscard = %d)\n", bm->dayt, bm->current_box, bm->current_layer,
 				FunctGroupArray[guildcase].groupCode, chrt, FisheryArray[nf].fisheryCode, loadDetFC, flagspdiscard);
 	}
@@ -303,7 +303,7 @@ FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	loadDetFC = min(1.0,max(0.0,loadDetFC));
 
 	/**/
-	if (do_debug_dis) {
+	if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
 		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC after flagmanage: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt,
 				FisheryArray[nf].fisheryCode, loadDetFC);
 	}
@@ -326,15 +326,14 @@ FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	/* High grade */
 	*quota = bm->TACamt[guildcase][nf][now_id] * kg_2_mg / bm->X_CN;
 	desired_chrt = (int) (bm->SP_FISHERYprms[guildcase][nf][desired_chrt_id]);
-	if (bm->flaghighgrading && !mustkeep && (TotCumCatch[guildcase][nf] > bm->prop_within * (*quota)) && (chrt < desired_chrt) && (!flagimposecatch))
+	larger_extant = (int)(bm->SP_FISHERYprms[guildcase][nf][larger_extant_id]);
+	if(bm->flaghighgrading && !mustkeep && (TotCumCatch[guildcase][nf] > (bm->prop_within * (*quota))) && ((chrt < desired_chrt) && (larger_extant)) && (!flagimposecatch))
 		loadDetFC = 1.0;
 
-	/**/
-	if ((do_debug || do_debug_dis) && bm->newweek) {
-		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC after high grading: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode,
-				chrt, FisheryArray[nf].fisheryCode, loadDetFC);
+	if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
+		fprintf(llogfp,"Time: %e, %d-%d %s-%d %s loatDetFC after high grading: %e\n",
+			bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, FisheryArray[nf].fisheryCode, loadDetFC);
 	}
-	/**/
 
 	/* Check whether allowed to retain the catch (i.e. check if over quota) */
 	if (!mustkeep && (bm->TripCatch[guildcase][nf] > bm->SP_FISHERYprms[guildcase][nf][catch_allowed]) && (!flagimposecatch)) {
@@ -343,13 +342,12 @@ FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 		//	bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, bm->SP_FISHERYprms[guildcase][nf][catch_allowed], bm->TripCatch[sp][nf], nf, guildcase);
 	}
 
-	/**/
-	if ((do_debug || do_debug_dis) && bm->newweek) {
+
+	if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
 		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC after trip limits: %e (tripcatch: %e, catch_allowed: %e)\n", bm->dayt, bm->current_box,
 				bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, FisheryArray[nf].fisheryCode, loadDetFC, bm->TripCatch[guildcase][nf],
 				bm->SP_FISHERYprms[guildcase][nf][catch_allowed]);
 	}
-	/**/
 
 	/* Market based discarding */
 	saleprice = bm->SP_FISHERYprms[guildcase][nf][saleprice_id];
@@ -358,12 +356,10 @@ FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 		loadDetFC = 1.0;
 	}
 
-	/**/
-	if (do_debug_dis) {
+	if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
 		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC after market-based discarding: %e\n", bm->dayt, bm->current_box, bm->current_layer,
 				FunctGroupArray[guildcase].groupCode, chrt, FisheryArray[nf].fisheryCode, loadDetFC);
 	}
-	/**/
 
 	return loadDetFC;
 }

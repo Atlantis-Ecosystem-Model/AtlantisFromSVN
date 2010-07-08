@@ -1279,7 +1279,7 @@ void CalcAvgtl(MSEBoxModel *bm, FPTYPE ***tl, int id, FILE *ofp) {
 			0;
 	int habitat;
 
-	if (bm->dt == bm->tassessstart) {
+	if(bm->dayt == bm->tassessstart){
 		for (z = 0; z < bm->K_num_tot_assess; z++) {
 			tl[3][z] = tl[0][z];
 			tl[4][z] = tl[1][z];

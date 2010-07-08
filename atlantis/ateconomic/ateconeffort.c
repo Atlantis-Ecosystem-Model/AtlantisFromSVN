@@ -45,12 +45,14 @@
 			   get inappropriate compounding losses.
 
 			28-10-2009 Bec Gorton
-			Removed references to the K_num_fished_sp and K_num_impacted_sp. Arrays that were this
-			size have been resized to K_num_tot_sp.
-
+				Removed references to the K_num_fished_sp and K_num_impacted_sp. Arrays that were this
+				size have been resized to K_num_tot_sp.
 
 			04-11-2009 Bec Gorton
-			Merged in Beths new bycatch incentive code.
+				Merged in Beths new bycatch incentive code.
+
+			7-04-2010 Beth Fulton
+				Taxes included in effort calculations
 **************/
 
 
@@ -76,7 +78,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 		totneweffort = 0, totoldeffort = 0, totallpi = 0, allocedeffort = 0, final_toteffort = 0,
 		remain_effort = 0, totpi = 0, totppi = 0, down_time = 0, rescale_ratio = 0, new_bound = 0,
 		cum_pi = 0, this_profit = 0, this_effort = 0, rescale_effort = 0, ExpExposure = 0,
-		tot_expecteffort = 0;
+		tot_expecteffort = 0, calcTax = 0;
 	FPTYPE min_month_effort = 1;
 
 	/* If no yearly effort plan write last years effort schedule and skip ahead */
@@ -226,22 +228,22 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							if(ExpEffort < small_num)
 								ans = 0;
 							else {
+								calcTax = max(bm->SP_FISHERYprms[sp][nf][FixedMinTax_id], bm->SP_FISHERYprms[sp][nf][tax_id] * bm->SP_FISHERYprms[sp][nf][saleprice_id]);
 								if(bm->OrigEconCalc){
 									/* CPUE based and put ntargets in as trip cost not born by one species individually, but have tax at
 									   species specific level
 									 */
-									ans = (bm->SP_FISHERYprms[sp][nf][saleprice_id] * ExpCatch / (ExpEffort + small_num)) - TripCost / ntarg - bm->SP_FISHERYprms[sp][nf][tax_id] * ExpExposure / (ExpEffort + small_num);
+									ans = (bm->SP_FISHERYprms[sp][nf][saleprice_id] * ExpCatch / (ExpEffort + small_num)) - TripCost / ntarg - calcTax * ExpExposure / (ExpEffort + small_num);
 								} else {
 									/* Maybe more sensible to sum up total expected value here (minus tax) and then take trip cost off for the entire trip below after done the sum */
-									ans = bm->SP_FISHERYprms[sp][nf][saleprice_id] * ExpCatch - bm->SP_FISHERYprms[sp][nf][tax_id] * ExpExposure;
+									ans = bm->SP_FISHERYprms[sp][nf][saleprice_id] * ExpCatch - calcTax * ExpExposure;
 								}
-
 							}
 
 							if(do_debug){
 							//if(bm->dayt > bm->checkstart){
-								fprintf(llogfp,"Time: %e %s %s ExpCatch: %e, TripLength: %e price: %e, ExpEffort: %e, TripCost: %e, tax: %e, ExpExposure: %e, ans %e ",
-									bm->dayt,FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, ExpCatch, TripLength, bm->SP_FISHERYprms[sp][nf][saleprice_id], ExpEffort, TripCost, bm->SP_FISHERYprms[sp][nf][tax_id], ExpExposure, ans);
+								fprintf(llogfp,"Time: %e %s %s ExpCatch: %e, TripLength: %e price: %e, ExpEffort: %e, TripCost: %e, tax: %e (FixedMinTax_id: %e, tax_id: %e), ExpExposure: %e, ans %e \n",
+									bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, ExpCatch, TripLength, bm->SP_FISHERYprms[sp][nf][saleprice_id], ExpEffort, TripCost, calcTax, bm->SP_FISHERYprms[sp][nf][FixedMinTax_id], bm->SP_FISHERYprms[sp][nf][tax_id], ExpExposure, ans);
 							}
 
 							if(ans < 0)
@@ -895,7 +897,7 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 	FPTYPE max_eff_ratio = 0, max_month_effort = 0, cumcatch = 0, tolerable_debt = 0, ntarg = 0,
 		expectedcatch = 0, eff_ratio = 0, effort_adjust = 0, down_time = 0, choice_buffer = 0,
 		effort_correction = 0, check_time = 0, step1 = 0, ans = 0, ExpCatch = 0, ExpEffort = 0,
-		ExpExposure = 0, oldtotpi = 0, this_profit = 0, tot_expecteffort = 0, totppi = 0, TripCost = 0;
+		ExpExposure = 0, oldtotpi = 0, this_profit = 0, tot_expecteffort = 0, totppi = 0, TripCost = 0, calcTax = 0;
 
 
 	/* If no monthly effort plan skip ahead */
@@ -986,7 +988,7 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 
 
 						/* If there are deemed values then check to see if need to update expectations */
-						if(bm->QuotaAlloc[nf][ns][sp][DVtriggered_id]){
+						if(bm->QuotaAlloc[nf][ns][sp][DVtriggered_id] || bm->QuotaAlloc[nf][ns][sp][TAXtriggered_id]){
 								redo_needed = 1;
 						}
 					}
@@ -1013,12 +1015,18 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 									if(ExpEffort < small_num)
 										ans = 0;
 									else {
+										calcTax = max(bm->SP_FISHERYprms[sp][nf][FixedMinTax_id], bm->SP_FISHERYprms[sp][nf][tax_id] * bm->SP_FISHERYprms[sp][nf][saleprice_id]);
 										if(bm->OrigEconCalc){
-											ans = (bm->SP_FISHERYprms[sp][nf][saleprice_id] * ExpCatch / (ExpEffort + small_num)) - TripCost / ntarg - bm->SP_FISHERYprms[sp][nf][tax_id] * ExpExposure / (ExpEffort + small_num);
+											ans = (bm->SP_FISHERYprms[sp][nf][saleprice_id] * ExpCatch / (ExpEffort + small_num)) - TripCost / ntarg - calcTax * ExpExposure / (ExpEffort + small_num);
 										} else {
-											ans = bm->SP_FISHERYprms[sp][nf][saleprice_id] * ExpCatch - bm->SP_FISHERYprms[sp][nf][tax_id] * ExpExposure;
+											ans = bm->SP_FISHERYprms[sp][nf][saleprice_id] * ExpCatch - calcTax * ExpExposure;
 										}
 									}
+
+									//fprintf(llogfp,"Time: %e %s %s ExpCatch: %e, price: %e, ExpEffort: %e, TripCost: %e, tax: %e (FixedMinTax: %e, tax_id: %e), ExpExposure: %e, ans %e \n",
+									//	bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, ExpCatch, bm->SP_FISHERYprms[spp_id][nf][saleprice_id], ExpEffort, TripCost, calcTax, bm->SP_FISHERYprms[spp_id][nf][FixedMinTax_id], bm->SP_FISHERYprms[spp_id][nf][tax_id], ExpExposure, ans);
+
+
 
 									if(ans < 0)
 										ans = 0;

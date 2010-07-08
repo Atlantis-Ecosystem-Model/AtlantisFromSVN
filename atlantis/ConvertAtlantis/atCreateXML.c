@@ -398,6 +398,8 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 
 				case min_move_temp_id:
 				case max_move_temp_id:
+				case min_move_salt_id:
+				case max_move_salt_id:
 				case log_mult_id:
 				case min_spawn_temp_id:
 				case max_spawn_temp_id:

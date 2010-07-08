@@ -289,8 +289,13 @@ void setupParamStrings(MSEBoxModel *bm)
 	sprintf(paramStrings[log_mult_id], "%s", "_log_mult");
 	sprintf(paramStrings[min_spawn_temp_id], "%s", "_min_spawn_temp");
 	sprintf(paramStrings[max_spawn_temp_id], "%s", "_max_spawn_temp");
+	sprintf(paramStrings[min_spawn_salt_id], "%s", "_min_spawn_salt");
+	sprintf(paramStrings[max_spawn_salt_id], "%s", "_max_spawn_salt");
 	sprintf(paramStrings[min_move_temp_id], "%s", "_min_move_temp");
 	sprintf(paramStrings[max_move_temp_id], "%s", "_max_move_temp");
+	sprintf(paramStrings[min_move_salt_id], "%s", "_min_move_salt");
+	sprintf(paramStrings[max_move_salt_id], "%s", "_max_move_salt");
+	sprintf(paramStrings[min_O2_id], "%s", "_min_O2");
 	sprintf(paramStrings[predcase_id], "%s", "predcase_");
 
 	sprintf(paramStrings[habitat_dependent_id], "%s", "_habdepend");

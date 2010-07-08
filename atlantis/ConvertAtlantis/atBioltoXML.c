@@ -1824,10 +1824,17 @@ void createMovementXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr root
 
 	createSpeciesParamXML(bm, fp, groupingNode, Speed_id, "FLAG_SPEED", "^Speed_", "Swimming speed", "m.hr-1", FLOAT, "12500");
 
+	createNode(fp, groupingNode, "flagtempdepend", "Switch to turn on group temperature preferences", "", BOOLEAN, "0");
+	createNode(fp, groupingNode, "flagsaltdepend", "Switch to turn on group salinity preferences", "", BOOLEAN, "0");
+	createNode(fp, groupingNode, "flagO2depend", "Switch to turn on group O2 preferences", "", BOOLEAN, "0");
+
 	createSpeciesParamXML(bm, fp, groupingNode, max_move_temp_id, "FLAG_MAX_MOVE_TEMP", "_max_move_temp$", "Min tolerated temperatures", "deg C", FLOAT, "");
 	createSpeciesParamXML(bm, fp, groupingNode, min_move_temp_id, "FLAG_MIN_MOVE_TEMP", "_min_move_temp$", "Maximum tolerated temperatures", "deg C", FLOAT, "");
 
-	createNode(fp, groupingNode, "flagtempdepend", "Switch to turn on group temperature preferences", "", BOOLEAN, "0");
+	createSpeciesParamXML(bm, fp, groupingNode, max_move_salt_id, "FLAG_MAX_MOVE_SALT", "_max_move_salt$", "Min tolerated salinity", "", FLOAT, "");
+	createSpeciesParamXML(bm, fp, groupingNode, min_move_salt_id, "FLAG_MIN_MOVE_SALT", "_min_move_salt$", "Maximum tolerated salinity", "", FLOAT, "");
+
+	createSpeciesParamXML(bm, fp, groupingNode, min_O2_id, "FLAG_MIN_O2", "_min_O2$", "Maximum tolerated O2", "", FLOAT, "");
 
 	node = createSpeciesParamXML(bm, fp, groupingNode, ddepend_move_id, "FLAG_DEPEND_MOVE", "_ddepend_move$",
 			"Vertebrate density dependent movement related flags.", "", LOOKUP, "0");
@@ -2397,6 +2404,12 @@ void createRecruitmentXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 			"4.0 - 22.0");
 	createSpeciesParamXML(bm, fp, groupingNode, max_spawn_temp_id, "FLAG_MAX_SPAWN_TEMP", "_max_spawn_temp$", "Maximum spawning temperature", "deg C", FLOAT,
 			"21.0 - 25.0");
+
+	createSpeciesParamXML(bm, fp, groupingNode, min_spawn_salt_id, "FLAG_MIN_SPAWN_SALT", "_min_spawn_salt$", "Minimum spawning salinity", "", FLOAT,
+				"");
+	createSpeciesParamXML(bm, fp, groupingNode, max_spawn_salt_id, "FLAG_MAX_SPAWN_SALT", "_max_spawn_salt$", "Maximum spawning salinity", "", FLOAT,
+			"");
+
 
 	createSpeciesParamXML(bm, fp, groupingNode, AgeClassSize_id, "FLAG_AGECLASSSIZE", "_AgeClassSize$", "Number of years represented in each age class",
 			"years", FLOAT, "1 - 10");

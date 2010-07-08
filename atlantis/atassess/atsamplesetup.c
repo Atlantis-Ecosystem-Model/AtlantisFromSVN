@@ -399,13 +399,13 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	bm->rep_box_of_zone = (int ***)i_alloc3d(2, bm->nfzones, bm->K_num_tot_sp);
 
 	/* Stock assessment arrays */
-	if (bm->tassessstart > bm->tstop) {
-		if (bm->pseudo_assess == TRUE) {
-			nyr = (int) floor(ROUNDGUARD + ((bm->tstop - bm->tstart) / (86400.0 * 365.0) + 1.0));
-		} else
+	if (bm->tassessstart > bm->tstop){
+		if(bm->pseudo_assess == TRUE){
+			nyr = (int)floor(ROUNDGUARD + ((bm->tstop - bm->tstart)/(86400.0*365.0) + 1.0));
+		}else
 			nyr = 1;
-	} else {
-		nyr = (int) floor(ROUNDGUARD + ((bm->tstop - bm->tassessstart) / (86400.0 * 365.0) + 1.0));
+	}else{
+		nyr = (int)floor(ROUNDGUARD + (((bm->tstop / 86400.0) - bm->tassessstart)/365.0 + 1.0));
 	}
 
 	CPUEtrend = (FPTYPE **) alloc2d(nyr, bm->K_num_fished_sp);
@@ -497,7 +497,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	numsteps = (int)(floor(364.0/bm->tassessinc + 0.5));
 	numsteps_orig = numsteps;
 
-	fprintf(llogfp,"numsteps: %d, tassessinc: %e, ratio: %e\n", numsteps, bm->tassessinc, 364.0/bm->tassessinc);
+	fprintf(llogfp,"tassess: %e, numsteps: %d, tassessinc: %e, ratio: %e\n", bm->tassess, numsteps, bm->tassessinc, 364.0/bm->tassessinc);
 
 	if(numsteps < 0){
 		numsteps_orig = 0;
@@ -524,7 +524,6 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
 	bm->rand = (FPTYPE ***) alloc3d(numyears, nrand_id, bm->K_num_fished_sp);
 
-	fprintf(llogfp, "numsamples: %d, stop: %e, start: %e, minfreq: %e, denom: %e\n", numsamples, bm->tstop, bm->tstart, bm->minfreq, bm->minfreq * 86400.0);
 	/* Numsamples +1 for time 0 and extra +1 for time after tstop (never executed but so don't trip nextij++) */
 	bm->tassPatchy = (FPTYPE **) d_alloc2d(2, numsamples + 2);
 

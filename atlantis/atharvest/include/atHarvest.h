@@ -125,7 +125,7 @@ int Read_Harvest_Parameters(MSEBoxModel *bm, char *filename);
  * Catch and Discard calculation functions - these are mainly called from within Harvest_Do_Fishing_And_ByCatch
  */
 FPTYPE 	Get_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, FPTYPE li, int sel_curve, FPTYPE addlsm, FPTYPE addsigma);
-FPTYPE 	Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int flagimposecatch, int boxkey_id, FPTYPE Biom, FPTYPE li,
+FPTYPE 	Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int do_debug_econ, int flagimposecatch, int boxkey_id, FPTYPE Biom, FPTYPE li,
 		FPTYPE vert_scale, FPTYPE loadFC, FPTYPE *SPtoFC, FPTYPE *quota, FPTYPE mpa_losses, FILE *llogfp);
 int 	Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug, int flagimposecatch, int depend_dis, int boxkey_id, FPTYPE Biom, FPTYPE li,
 		FPTYPE vert_scale, FPTYPE *gear_change_scale, FPTYPE *loadFC, FPTYPE *SPtoFC, FPTYPE *mpa_losses, FILE *llogfp);

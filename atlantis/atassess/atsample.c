@@ -153,7 +153,12 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 	}
 
 	/**** Other forms of assessment ****/
+	fprintf(llogfp,"dayt: %e, tassess: %e, annual_assess: %d, tClassicalAssessStart: %e\n", bm->dayt, bm->tassess, bm->annual_assess, bm->tClassicalAssessStart);
+
 	if((bm->dayt == bm->tassess) && bm->annual_assess && (bm->dayt > bm->tClassicalAssessStart)){
+
+		fprintf(llogfp,"Doing classical assessment");
+
 		Classical_Assessment(bm,llogfp);
 		WriteAssessOut(bm,nt);
 	}
@@ -178,37 +183,40 @@ void Annual_Assess_Schedule(MSEBoxModel *bm, FILE *llogfp)
 	FPTYPE time_since_last_snapshot = 0;
 
 	/* Is this a case of punctuated snapshots with low level in between (if not skip ahead) */
-	if(bm->flagpatchy < 2)
-		return;
+	if(bm->flagpatchy < 2){
 
-	/* Likewise don't reload sample boxes until year 2 and beyond (just use intensive in year 1 */
-	if(bm->dayt < 364)
-		return;
+		/* Don't reload sample boxes until year 2 and beyond (just use intensive in year 1 */
+		if(bm->dayt < 364)
+			return;
 
-	/* Figure out what kind of sampling year it is*/
-	time_since_last_snapshot = bm->dayt - bm->last_snap;
 
-	intense_sampling = 0;
-	if((time_since_last_snapshot / bm->maxfreq) > 1.0){
-		bm->last_snap = bm->dayt;
-		intense_sampling = 1;
-	}
+		/* Figure out what kind of sampling year it is*/
+		time_since_last_snapshot = bm->dayt - bm->last_snap;
 
-	/* Set nsbox for this year */
-	if(intense_sampling)
-		bm->nsbox = bm->nsbox_i;
-	else
-		bm->nsbox = bm->nsbox_o;
+		intense_sampling = 0;
+		if((time_since_last_snapshot / bm->maxfreq) > 1.0){
+			bm->last_snap = bm->dayt;
+			intense_sampling = 1;
+		}
 
-	/* Load list of sample boxes */
-	for(bb=0; bb<bm->nsbox; bb++){
-		if(intense_sampling){
-			bm->nsboxes[bb] = bm->nsboxes_intense[bb];
-		} else {
-			bm->nsboxes[bb] = bm->nsboxes_other[bb];
+		/* Set nsbox for this year */
+		if(intense_sampling)
+			bm->nsbox = bm->nsbox_i;
+		else
+			bm->nsbox = bm->nsbox_o;
+
+		/* Load list of sample boxes */
+		for(bb=0; bb<bm->nsbox; bb++){
+			if(intense_sampling){
+				bm->nsboxes[bb] = bm->nsboxes_intense[bb];
+			} else {
+				bm->nsboxes[bb] = bm->nsboxes_other[bb];
+			}
 		}
 	}
 
+	fprintf(llogfp,"Resetting annual_sample\n");
 	bm->annual_sample = 0;
+
 	return;
 }

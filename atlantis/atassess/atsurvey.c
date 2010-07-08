@@ -978,7 +978,7 @@ void FisheriesRecords(MSEBoxModel *bm, FILE *ofp)
 	FPTYPE raw = 0, sample = 0, rawwgt = 0, wgt = 0, lngth = 0, correct_size = 0;
 	int cmaxsize = bm->K_num_size - 1;
 
-	int Yr = (int) floor(ROUNDGUARD + ((bm->dt - bm->tassessstart) / (86400.0 * 365.0)));
+	int Yr = (int)floor(ROUNDGUARD + ((bm->dayt - bm->tassessstart)/365.0));
 
 	// printf("Yr = %d\n", Yr);
 	if (verbose) {
@@ -1370,7 +1370,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 	int cmaxage = bm->maxage - 1;
 	int cmaxsize = bm->K_num_size - 1;
 
-	int Yr = (int) floor(ROUNDGUARD + ((bm->dt - bm->tassessstart) / (86400.0 * 365.0)));
+	int Yr = (int)floor(ROUNDGUARD + ((bm->dayt - bm->tassessstart)/365.0));
 
 	//printf("Yr = %d\n", Yr);
 

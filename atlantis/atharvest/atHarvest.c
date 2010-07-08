@@ -357,14 +357,13 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 	} else
 		do_debug_dis_orig = 0;
 
-	/*
 	if(((bm->debug == debug_econeffort) || (bm->debug == debug_econ)) && ((guildcase == bm->which_check) || (bm->which_check == not_tracking_flux)) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt <= bm->checkstop)){
 		do_debug_econ_orig = 1;
 	} else
 		do_debug_econ_orig = 0;
-	*/
 
-	//fprintf(llogfp,"Time: %e, %s, do_debug_orig: %d\n", bm->dayt, bm->spNAME[guildcase], do_debug_orig);
+	//fprintf(llogfp,"Time: %e, %s, do_debug_econ_orig: %d\n", bm->dayt, bm->spNAME[guildcase], do_debug_econ_orig);
+
 
 	if (verbose > 1)
 		printf("Fishing and Bycatch\n");
@@ -469,7 +468,8 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 			do_debug_dis = 1;
 		}
 
-		if(do_debug_econ_orig && (bm->which_fleet < bm->K_num_fisheries)){
+		//if(do_debug_econ_orig && (bm->which_fleet < bm->K_num_fisheries)){
+		if(do_debug_econ_orig && (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model)){
 			if(bm->which_fleet == nf)
 				do_debug_econ = 1;
 			else
@@ -511,7 +511,7 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 		/* Fisheries discarding - assumes all discards are dead
 		 * This is the proportion caught that is discarded
 		 */
-		loadDetFC = Get_Discards(bm, guildcase, chrt, stage, nf, do_debug, flagimposecatch, boxkey_id, Biom, li, vert_scale, loadFC, &SPtoFC, &quota,
+		loadDetFC = Get_Discards(bm, guildcase, chrt, stage, nf, do_debug, do_debug_econ, flagimposecatch, boxkey_id, Biom, li, vert_scale, loadFC, &SPtoFC, &quota,
 				mpa_losses, llogfp);
 
 		/* Calculate total discards - minus any that are discarded and survive the experience */

@@ -33,6 +33,10 @@
 			Also change the code to use Harvest_Get_Num_Gear_Changes instead of directly calculating the
 			number of possible gear changes.
 
+			08-04-2010 Beth Fulton (for Bec Gorton)
+			There were errant semicolons after loops in CalcSizeSpectra().
+			They have been removed.
+
 **/
 
 /*  Open library routines */

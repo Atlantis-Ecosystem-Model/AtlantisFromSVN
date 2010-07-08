@@ -117,6 +117,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_LOG_MULT", log_mult_id, no_checking, 1 },
 		{ "FLAG_MIN_SPAWN_TEMP", min_spawn_temp_id, no_checking, 1 },
 		{ "FLAG_MAX_SPAWN_TEMP", max_spawn_temp_id, no_checking, 1 },
+		{ "FLAG_MIN_SPAWN_SALT", min_spawn_salt_id, no_checking, 1 },
+		{ "FLAG_MAX_SPAWN_SALT", max_spawn_salt_id, no_checking, 1 },
 		{ "FLAG_AGECLASSSIZE", AgeClassSize_id, no_checking, 1 },
 
 		{ "FLAG_KA", KA_id, no_checking, 1 },
@@ -137,101 +139,104 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_KUP", KUP_id, no_checking, 1 },
 		{ "FLAG_KLP", KLP_id, no_checking, 1 },
 		{ "FLAG_KDEP", KDEP_id, no_checking, 1 }, //Sediment penetration depth
-				{ "FLAG_VLB", vlb_id, no_checking, 1 },
-				{ "FLAG_HTA", hta_id, no_checking, 1 },
-				{ "FLAG_HTB", htb_id, no_checking, 1 },
-				{ "FLAG_PR", pR_id, no_checking, 1 },
-				{ "FLAG_LI_A", li_a_id, no_checking, 1 },
-				{ "FLAG_LI_B", li_b_id, no_checking, 1 },
-				{ "FLAG_MIN_LI_MAT", min_li_mat_id, no_checking, 1 },
-				{ "FLAG_PREDCASE", predcase_id, integer_check, 1 },
-				{ "Cohort_Prey_Avail_Flag", age_structured_prey_id, binary_check, 1 },
-				{ "FLAG_SEARCH_VOLUME", vl_id, no_checking, 86400.0 },
-				{ "FLAG_HANDOVER_TIME", ht_id, no_checking, 1.0 },
+		{ "FLAG_VLB", vlb_id, no_checking, 1 },
+		{ "FLAG_HTA", hta_id, no_checking, 1 },
+		{ "FLAG_HTB", htb_id, no_checking, 1 },
+		{ "FLAG_PR", pR_id, no_checking, 1 },
+		{ "FLAG_LI_A", li_a_id, no_checking, 1 },
+		{ "FLAG_LI_B", li_b_id, no_checking, 1 },
+		{ "FLAG_MIN_LI_MAT", min_li_mat_id, no_checking, 1 },
+		{ "FLAG_PREDCASE", predcase_id, integer_check, 1 },
+		{ "Cohort_Prey_Avail_Flag", age_structured_prey_id, binary_check, 1 },
+		{ "FLAG_SEARCH_VOLUME", vl_id, no_checking, 86400.0 },
+		{ "FLAG_HANDOVER_TIME", ht_id, no_checking, 1.0 },
 
-			/* Assimilation_Efficiency Diet parameters */
-				{ "FLAG_E", E1_id, no_checking, 1 },
-				{ "FLAG_EPLANT", E2_id, no_checking, 1 },
-				{ "FLAG_EDL", E3_id, no_checking, 1 },
-				{ "FLAG_EDR", E4_id, no_checking, 1 },
-				{ "FLAG_Q10EFF", flagq10eff_id, integer_check, 1 },
-				{ "FLAG_Q10", q10_id, no_checking, 1 },
+	/* Assimilation_Efficiency Diet parameters */
+		{ "FLAG_E", E1_id, no_checking, 1 },
+		{ "FLAG_EPLANT", E2_id, no_checking, 1 },
+		{ "FLAG_EDL", E3_id, no_checking, 1 },
+		{ "FLAG_EDR", E4_id, no_checking, 1 },
+		{ "FLAG_Q10EFF", flagq10eff_id, integer_check, 1 },
+		{ "FLAG_Q10", q10_id, no_checking, 1 },
 
-			// Primary producer values
-				{ "FLAG_KTUR", KTUR_id, no_checking, 1 },
-				{ "FLAG_KIRR", KIRR_id, no_checking, 1 },
-				{ "FLAG_DIN_HALF_SAT", KN_id, no_checking, 1.0 },
-				{ "FLAG_SI_HALF_SAT", KS_id, no_checking, 1.0 },
-				{ "FLAG_MICRONUTRIENT_HALF_SAT", KF_id, no_checking, 1.0 },
-				{ "FLAG_KI_T15", KI_T15_id, no_checking, 1.0 },
+	// Primary producer values
+		{ "FLAG_KTUR", KTUR_id, no_checking, 1 },
+		{ "FLAG_KIRR", KIRR_id, no_checking, 1 },
+		{ "FLAG_DIN_HALF_SAT", KN_id, no_checking, 1.0 },
+		{ "FLAG_SI_HALF_SAT", KS_id, no_checking, 1.0 },
+		{ "FLAG_MICRONUTRIENT_HALF_SAT", KF_id, no_checking, 1.0 },
+		{ "FLAG_KI_T15", KI_T15_id, no_checking, 1.0 },
 
-			/** Mortality parameters */
-				{ "FLAG_LYSIS_RATE", KLYS_id, proportion_check, 86400.0 },
-				{ "FLAG_FSBDR", FSBDR_id, no_checking, 1.0 },
-				{ "FLAG_mS_T15", mS_T15_id, proportion_check, 86400.0 },
+	/** Mortality parameters */
+		{ "FLAG_LYSIS_RATE", KLYS_id, proportion_check, 86400.0 },
+		{ "FLAG_FSBDR", FSBDR_id, no_checking, 1.0 },
+		{ "FLAG_mS_T15", mS_T15_id, proportion_check, 86400.0 },
 
-			/** Oxygen_Mortality parameters */
-				{ "FLAG_DEPTH_OXYGEN_MORTALITY", mD_id, proportion_check, 86400.0 },
-				{ "FLAG_OXYGEN_DEP_MORTALITY", mO_id, proportion_check, 86400.0 },
-				{ "FLAG_LETHAL_OXYGEN", KO2_id, no_checking, 1.0 },
-				{ "FLAG_LIMITING_OXYGEN", KO2LIM_id, no_checking, 1.0 },
+	/** Oxygen_Mortality parameters */
+		{ "FLAG_DEPTH_OXYGEN_MORTALITY", mD_id, proportion_check, 86400.0 },
+		{ "FLAG_OXYGEN_DEP_MORTALITY", mO_id, proportion_check, 86400.0 },
+		{ "FLAG_LETHAL_OXYGEN", KO2_id, no_checking, 1.0 },
+		{ "FLAG_LIMITING_OXYGEN", KO2LIM_id, no_checking, 1.0 },
 
-			/** Spatial_Threshold values */
-				{ "FLAG_LOW", low_id, no_checking, 1.0 },
-				{ "FLAG_MAX", max_id, no_checking, 1.0 },
-				{ "FLAG_SAT", sat_id, no_checking, 1.0 },
-				{ "FLAG_THRESH", thresh_id, no_checking, 1.0 },
+	/** Spatial_Threshold values */
+		{ "FLAG_LOW", low_id, no_checking, 1.0 },
+		{ "FLAG_MAX", max_id, no_checking, 1.0 },
+		{ "FLAG_SAT", sat_id, no_checking, 1.0 },
+		{ "FLAG_THRESH", thresh_id, no_checking, 1.0 },
 
-			/** Movement values */
-				{ "FLAG_DEPEND_MOVE", ddepend_move_id, integer_check, 1.0 },
-				{ "FLAG_MAX_MOVE_TEMP", max_move_temp_id, no_checking, 1.0 },
-				{ "FLAG_MIN_MOVE_TEMP", min_move_temp_id, no_checking, 1.0 },
-				{ "FLAG_SPEED", Speed_id, no_checking, 3600 },
-				{ "MIN_DEPTH", mindepth_id, no_checking, 1.0 },
-				{ "MAX_DEPTH", maxdepth_id, no_checking, 1.0 },
+	/** Movement values */
+		{ "FLAG_DEPEND_MOVE", ddepend_move_id, integer_check, 1.0 },
+		{ "FLAG_MAX_MOVE_TEMP", max_move_temp_id, no_checking, 1.0 },
+		{ "FLAG_MIN_MOVE_TEMP", min_move_temp_id, no_checking, 1.0 },
+		{ "FLAG_MAX_MOVE_SALT", max_move_salt_id, no_checking, 1.0 },
+		{ "FLAG_MIN_MOVE_SALT", min_move_salt_id, no_checking, 1.0 },
+		{ "FLAG_SPEED", Speed_id, no_checking, 3600 },
+		{ "MIN_DEPTH", mindepth_id, no_checking, 1.0 },
+		{ "MAX_DEPTH", maxdepth_id, no_checking, 1.0 },
+		{ "MIN_O2", min_O2_id, no_checking, 1.0 },
 
-			/** Migration parameters */
-				{ "NUM_MIGRATIONS", num_migrate_id, integer_check, 1.0 },
+	/** Migration parameters */
+		{ "NUM_MIGRATIONS", num_migrate_id, integer_check, 1.0 },
 
-			/** Home range values */
-				{ "FLAG_CHANNEL", flagchannel_id, binary_check, 1.0 },
-				{ "FLAG_MINDEPTH", mindepth_id, no_checking, 1.0 },
-				{ "FLAG_MAXDEPTH", maxdepth_id, no_checking, 1.0 },
-				{ "HOME_RANGE_RADIUS", homerangerad_id, no_checking, 1.0 },
-				{ "HOME_RANGE_OVERLAP", rangeoverlap_id, binary_check, 1.0 },
+	/** Home range values */
+		{ "FLAG_CHANNEL", flagchannel_id, binary_check, 1.0 },
+		{ "FLAG_MINDEPTH", mindepth_id, no_checking, 1.0 },
+		{ "FLAG_MAXDEPTH", maxdepth_id, no_checking, 1.0 },
+		{ "HOME_RANGE_RADIUS", homerangerad_id, no_checking, 1.0 },
+		{ "HOME_RANGE_OVERLAP", rangeoverlap_id, binary_check, 1.0 },
 
-			/** Detritus_Handover parameters */
-				{ "K_TRANS", k_trans_id, no_checking, 1.0 },
+	/** Detritus_Handover parameters */
+		{ "K_TRANS", k_trans_id, no_checking, 1.0 },
 
-			/** Fishery parameters - these are read in from harvest.xml file */
-				{ "GroupTargettingOptions", flagfish_id, binary_check, 1.0 },
-				{ "GroupWCAccess", access_thru_wc_id, binary_check, 1.0 },
+	/** Fishery parameters - these are read in from harvest.xml file */
+		{ "GroupTargettingOptions", flagfish_id, binary_check, 1.0 },
+		{ "GroupWCAccess", access_thru_wc_id, binary_check, 1.0 },
 
-			/** Mangement parameters - these are read in from the management input file */
-				{ "GroupHarvestStrategyTier", tier_id, integer_check, 1.0 },
-				{ "RegionalQuotaFlag", regionalSP_id, binary_check, 1.0 },
-				{ "SP_Concern", sp_concern_id, binary_check, 1.0 },
-				{ "BasketQuotaFlag", basketSP_id, binary_check, 1.0 },
-				{ "BasketSize", basket_size_id, integer_check, 1.0 },
-				{ "CompanionTACType", coType_id, integer_check, 1.0 },
+	/** Mangement parameters - these are read in from the management input file */
+		{ "GroupHarvestStrategyTier", tier_id, integer_check, 1.0 },
+		{ "RegionalQuotaFlag", regionalSP_id, binary_check, 1.0 },
+		{ "SP_Concern", sp_concern_id, binary_check, 1.0 },
+		{ "BasketQuotaFlag", basketSP_id, binary_check, 1.0 },
+		{ "BasketSize", basket_size_id, integer_check, 1.0 },
+		{ "CompanionTACType", coType_id, integer_check, 1.0 },
 
-			/* Assessment parameters */
-				{ "SampleSize", samplesize_id, integer_check, 1.0 },
-				{ "Allometic_Coefficient", allometic_li_a_id, no_checking, 1.0 },
-				{ "Allometic_Exponent", allometic_li_b_id, no_checking, 1.0 },
-				{ "Allometic_Bin_Size", allometic_bin_size_id, no_checking, 1.0 },
-				{ "Allometic_Bin_Start", allometic_bin_start_id, no_checking, 1.0 },
-				{ "Max_Length", max_length_id, no_checking, 1.0 },
+	/* Assessment parameters */
+		{ "SampleSize", samplesize_id, integer_check, 1.0 },
+		{ "Allometic_Coefficient", allometic_li_a_id, no_checking, 1.0 },
+		{ "Allometic_Exponent", allometic_li_b_id, no_checking, 1.0 },
+		{ "Allometic_Bin_Size", allometic_bin_size_id, no_checking, 1.0 },
+		{ "Allometic_Bin_Start", allometic_bin_start_id, no_checking, 1.0 },
+		{ "Max_Length", max_length_id, no_checking, 1.0 },
 
-				{ "R_max", r_max_id, no_checking, 1.0 },
-				{ "avg_inv_size", avg_inv_size_id, no_checking, 1.0 },
+		{ "R_max", r_max_id, no_checking, 1.0 },
+		{ "avg_inv_size", avg_inv_size_id, no_checking, 1.0 },
 
-				{ "flag_assess", assess_flag_id, integer_check, 1.0 },
-				{ "assess_bootstrap", assess_bootstrap_id, no_checking, 1.0 },
-				{ "assess_nat_mort", assess_nat_mort_id, no_checking, 1.0 },
-				{ "flag_prod_model", flag_prod_model_id, no_checking, 1.0 },
-				{ "top_pcnt", top_pcnt_id, no_checking, 1.0 },
-				{ "bot_pcnt", bot_pcnt_id, no_checking, 1.0 }
+		{ "flag_assess", assess_flag_id, integer_check, 1.0 },
+		{ "assess_bootstrap", assess_bootstrap_id, no_checking, 1.0 },
+		{ "assess_nat_mort", assess_nat_mort_id, no_checking, 1.0 },
+		{ "flag_prod_model", flag_prod_model_id, no_checking, 1.0 },
+		{ "top_pcnt", top_pcnt_id, no_checking, 1.0 },
+		{ "bot_pcnt", bot_pcnt_id, no_checking, 1.0 }
 
 	};
 
@@ -1332,7 +1337,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 	case rangeoverlap_id:
 	case AgeClassSize_id:
 	case Speed_id:
-
+	case min_O2_id:
 	case age_structured_prey_id:
 	case FSBDR_id:
 

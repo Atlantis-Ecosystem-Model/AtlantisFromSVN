@@ -1021,6 +1021,8 @@ void InitialiseEconArrays(MSEBoxModel *bm)
  */
 void FreeEconParamArrays(MSEBoxModel *bm)
 {
+	d_free1d(FixedMinTaxi);
+
 	/* Free Dan Holland model parameters */
 	if(!bm->MultiPlanEffort){
 		free1d(midwcCEP_betarevi);
@@ -1274,6 +1276,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	int  nsubfleet = bm->K_num_subfleet;
 	int  ncells = bm->nbox;
 	int  counter;
+	int  nsp = bm->K_num_fished_sp;
 
 	if ((infile = fopen(filename, "rt")) == NULL)
 	{
@@ -1426,7 +1429,8 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->prop_spareend = readEconValue(bm->ecotest, infile, no_checking, "prop_spareend");
 
 	/* Tax information */
-	bm->FixedMinTax = readEconValue(bm->ecotest, infile, no_checking, "FixedMinTax");
+	readkeyprm_darray_checked(infile, no_checking, FixedMinTax, &FixedMinTaxi, &nsp, bm->K_num_fished_sp);
+
 
     printf("********");
 	fflush(stdout);
