@@ -121,6 +121,9 @@
  value of the given tracer array not the actual box value from the previous time step. This is called within the adaptive
  time step so only the localTracer values will be changing and the actual tracer value from the previous timestep is checked
  when these values are copied to the local arrays.
+
+ 26-04-2010 Bec Gorton
+Fixed a memory bug in getTimeChange.
  **************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -650,6 +653,7 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 	FPTYPE old_time_left;
 	int ind_unstable_var;
 	int offset_int;
+	int unstable_offset;
 
 	/* Check integration results */
 	del = RelTol / *dtsz;
@@ -667,6 +671,7 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 			ind_unstable_var = tracer_ind_unstable_var;
 			tracerValue = boxLayerInfo->localWCTracers[ind_unstable_var];
 			fluxValue = boxLayerInfo->localWCFlux[ind_unstable_var];
+			unstable_offset = offset_int;
 		}
 	}
 	if (doSed == TRUE) {
@@ -678,6 +683,7 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 			ind_unstable_var = sed_ind_unstable_var;
 			tracerValue = boxLayerInfo->localSEDTracers[ind_unstable_var];
 			fluxValue = boxLayerInfo->localSEDFlux[ind_unstable_var];
+			unstable_offset = offset_int;
 		}
 	}
 
@@ -690,6 +696,7 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 			ind_unstable_var = epi_ind_unstable_var;
 			tracerValue = boxLayerInfo->localEPITracers[ind_unstable_var];
 			fluxValue = boxLayerInfo->localEPIFlux[ind_unstable_var];
+			unstable_offset = offset_int;
 		}
 	}
 //
@@ -704,13 +711,12 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 	if (*dtsz < 0.1) {
 		fprintf(llogfp, "Time step size %e (seconds) is too small.\n", *dtsz);
 
-		fprintf(llogfp, "Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt,
-				ind_unstable_var, Varname[ind_unstable_var + offset_int], offset_int, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt,
-				bm->current_box, bm->current_layer);
+		fprintf(llogfp,"Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n",
+            bm->dayt, ind_unstable_var, Varname[ind_unstable_var+unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt, bm->current_box, bm->current_layer);
 
-		printf("Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt,
-				ind_unstable_var, Varname[ind_unstable_var + offset_int], offset_int, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt,
-				bm->current_box, bm->current_layer);
+
+		printf("Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n",
+            bm->dayt, ind_unstable_var, Varname[ind_unstable_var+unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt, bm->current_box, bm->current_layer);
 
 		fflush(llogfp);
 		Textfile_Dump(bm, llogfp);
