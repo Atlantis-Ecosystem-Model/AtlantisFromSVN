@@ -21,6 +21,9 @@
  *	 03-11-2009 Bec Gorton
  *	 Removed functions that were comments out that have been moved into the harvest or managementImplement
  *	 libs.
+ *
+ *	 27-04-2010 Bec Gorton
+ *	 Added code to print out information about the brokenStick management strategy.
  */
 
 /*  Open library routines */
@@ -32,10 +35,11 @@
 
 /* The file to report annual TAC set */
 FILE *anntacfp;
-
+FILE *annBrokenfp;
 
 /* Static prototypes delarations of private functions */
 static void Write_Annual_TAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
+static FILE * initAnnBrokenStickFile(MSEBoxModel *bm);
 
 /**
  * \brief Open the management output text files.
@@ -43,6 +47,7 @@ static void Write_Annual_TAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 void Open_Manage_Output_Files(MSEBoxModel *bm) {
 
 	anntacfp = initAnnTACFile(bm);
+	annBrokenfp = initAnnBrokenStickFile(bm);
 }
 /**
  * \brief Close the management output text files.
@@ -116,3 +121,42 @@ void Write_Annual_TAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 	return;
 }
 
+
+
+
+/* Routine to initialise catch information file */
+FILE * initAnnBrokenStickFile(MSEBoxModel *bm)
+{
+    FILE *fid;
+    char fname[BMSLEN];
+
+	/** Create filename **/
+	sprintf(fname,"%s_BrokenStick.txt",bm->startfname);
+	printf("Creating %s\n",fname);
+
+    /** Create file **/
+    if( (fid=fopen(fname,"w")) == NULL )
+    	quit("initAnnBrokenStickFile: Can't open %s\n",fname);
+
+    /** Column definitions **/
+    fprintf(fid,"Time ");
+
+    fprintf(fid,"SpeciesName ");
+
+    fprintf(fid,"CurrentBiomass ");
+
+    fprintf(fid,"BrokenStickScaler ");
+
+    fprintf(fid,"ScaledmFC ");
+
+	fprintf(fid,"\n");
+    /* Return file pointer */
+    return(fid);
+}
+/**
+ * \brief Write out
+ */
+void writeAnnBrokenStickFile(int species, int nf, double Bcurr, double scaler, double mFC)
+{
+	fprintf(annBrokenfp, "%s %s %e %e %e\n", FunctGroupArray[species].groupCode, FisheryArray[nf].fisheryCode, Bcurr, scaler, mFC);
+}

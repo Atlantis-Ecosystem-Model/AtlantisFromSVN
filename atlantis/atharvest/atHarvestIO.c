@@ -350,6 +350,7 @@ FILE * initAnnTACFile(MSEBoxModel *bm) {
 	return (fid);
 }
 
+
 /**
  * \brief File writing routines
  *
@@ -486,4 +487,6 @@ void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 
 	return;
 }
+
+
 
