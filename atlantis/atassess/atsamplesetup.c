@@ -388,12 +388,12 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
     /* Allocate the memory for the vertInfoArray array*/
     //biolInfoArray = (biolInfoStruct ***)malloc(sizeof(biolInfoStruct) * d_alloc4d(bm->nbox,bm->K_num_cohorts,bm->K_num_vert_sp,7);
-    bioInfoArray = malloc(bm->K_num_tot_sp * sizeof(biolInfoStruct **));
+    bioInfoArray = (biolInfoStruct ***)malloc(bm->K_num_tot_sp * sizeof(biolInfoStruct **));
 
     for (i = 0; i < bm->K_num_tot_sp; i++) {
-        bioInfoArray[i] = malloc(bm->K_num_cohorts * sizeof(biolInfoStruct *));
+        bioInfoArray[i] = (biolInfoStruct **)malloc(bm->K_num_cohorts * sizeof(biolInfoStruct *));
         for (j = 0; j < bm->K_num_cohorts; j++) {
-            bioInfoArray[i][j] = malloc(bm->nbox * sizeof(biolInfoStruct));
+            bioInfoArray[i][j] = (biolInfoStruct *)malloc(bm->nbox * sizeof(biolInfoStruct));
         }
     }
 
