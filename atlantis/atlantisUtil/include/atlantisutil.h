@@ -188,6 +188,7 @@ typedef enum
 }GROUP_TYPES;
 
 typedef enum {
+	UNDEFINED_TYPE = -1,
     LG_PHY,
     SM_PHY,
     SM_ZOO,
