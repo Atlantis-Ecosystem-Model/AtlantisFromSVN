@@ -24,6 +24,11 @@
 				There were errant semicolons after loops in CalcSizeSpectra().
 				They have been removed.
 
+			12-05-2010 Bec Gorton
+			Added a new slot in the QuotaAlloc array to store the deemed value for
+			each species, fishery and subfleet. These values are now written out to a new
+			output file called deemedValues.txt
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -486,6 +491,9 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 			current_catch = bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id];
 			dv_sum += dvprice * current_catch;
 		}
+
+		/* Save the dv_sum for writing to output file */
+		bm->QuotaAlloc[nf][ns][sp][deemed_value_id] += dv_sum;
 
 		/* Magnitude of trading extent */
 		prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];

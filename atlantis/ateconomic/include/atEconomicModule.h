@@ -39,6 +39,9 @@ typedef struct {
 	/* Monthly catch reporting output file*/
 	FILE *tempcatchfp;
 
+	/* */
+	FILE *deemedValuefp;
+
 
 }atEconomicStructure;
 

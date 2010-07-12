@@ -19,6 +19,7 @@ void allocateEconomicStruct(MSEBoxModel *bm){
 
 	bm->atEconomicModule->anneconindfp = NULL;
 	bm->atEconomicModule->pricesfp = NULL;
+	bm->atEconomicModule->deemedValuefp = NULL;
 	bm->atEconomicModule->efftschedfp = NULL;
 	bm->atEconomicModule->realefftschedfp = NULL;
 	bm->atEconomicModule->tradefp = NULL;
@@ -40,6 +41,7 @@ void freeEconomicStruct(MSEBoxModel *bm){
 
 	closeEconomicFile(bm->atEconomicModule->anneconindfp);
 	closeEconomicFile(bm->atEconomicModule->pricesfp);
+	closeEconomicFile(bm->atEconomicModule->deemedValuefp);
 	closeEconomicFile(bm->atEconomicModule->efftschedfp);
 	closeEconomicFile(bm->atEconomicModule->realefftschedfp);
 	closeEconomicFile(bm->atEconomicModule->tradefp);

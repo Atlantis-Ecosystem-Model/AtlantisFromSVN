@@ -14,6 +14,8 @@
 			  02-02-2009 Bec Gorton
 			  Removed all references to static input files. These have been moved into the atEconomicModule.
 
+			12-05-2010 Bec Gorton
+			Added code to create a new deemed value output file for Olivier.
 ******************************************************************************/
 
 /*  Open library routines */
@@ -42,6 +44,8 @@ void Output_Econ_Indx(MSEBoxModel *bm, FILE *llogfp)
 		bm->atEconomicModule->anneconindfp = initEconIndFile(bm);
 	if( !bm->atEconomicModule->pricesfp )
 		bm->atEconomicModule->pricesfp = initPriceFile(bm);
+	if( !bm->atEconomicModule->deemedValuefp )
+		bm->atEconomicModule->deemedValuefp = initDeemedValueFile(bm);
 	if( !bm->atEconomicModule->quotaallocfp )
 		bm->atEconomicModule->quotaallocfp = initQuotaAllocFile(bm);
 	if( !bm->atEconomicModule->tradematrixfp )
@@ -50,6 +54,7 @@ void Output_Econ_Indx(MSEBoxModel *bm, FILE *llogfp)
 	/* Write output */
 	writeEconInd(bm->atEconomicModule->anneconindfp, bm);
 	writePrices(bm->atEconomicModule->pricesfp,bm);
+	writeDeemedValues(bm->atEconomicModule->deemedValuefp,bm);
 	writeQuotaAlloc(bm->atEconomicModule->quotaallocfp,bm,llogfp);
 	writeTradeMatrix(bm->atEconomicModule->tradematrixfp,bm,llogfp);
 
@@ -561,6 +566,67 @@ void writePrices(FILE *fid, MSEBoxModel *bm)
 			for(sp=0; sp<bm->K_num_fished_sp; sp++){
 				fprintf(fid," %e", bm->QuotaAlloc[nf][ns][sp][quotaprice_id]);
 			}
+			fprintf(fid,"\n");
+		}
+	}
+
+	return;
+}
+
+
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise fishery deemed value output file.
+ *
+ *****************************************************************************/
+FILE * initDeemedValueFile(MSEBoxModel *bm)
+{
+    FILE *fid;
+    char fname[BMSLEN];
+	int sp = 0;
+
+	/** Create filename **/
+	sprintf(fname,"%sDeemedValue.txt",bm->startfname);
+	printf("Creating %s\n",fname);
+
+    /** Create file **/
+    if( (fid=fopen(fname,"w")) == NULL )
+    	quit("initDeemedValueFile: Can't open %s\n",fname);
+
+    /** Column definitions **/
+    fprintf(fid,"Time Fleet Subfleet");
+
+	/* Deemed values */
+	for(sp=0; sp<bm->K_num_fished_sp; sp++){
+		fprintf(fid," %s", bm->spNAME[sp]);
+	}
+
+	fprintf(fid,"\n");
+
+    /* Return file pointer */
+    return(fid);
+}
+
+void writeDeemedValues(FILE *fid, MSEBoxModel *bm)
+{
+    int sp = 0, nf = 0, ns = 0;
+
+	if( verbose > 1)
+		fprintf(stderr,"Write market performance measures\n");
+
+	/* Write prices */
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
+		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+
+			/* Write time and fleet info */
+			fprintf(fid,"%e %s %d", bm->dayt, bm->fisheryNAME[nf], ns);
+
+			/* Sale prices */
+			for(sp=0; sp<bm->K_num_fished_sp; sp++){
+				fprintf(fid," %e", bm->QuotaAlloc[nf][ns][sp][deemed_value_id]);
+			}
+
 			fprintf(fid,"\n");
 		}
 	}
