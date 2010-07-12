@@ -403,7 +403,6 @@ void initPhysics(MSEBoxModel *bm)
 
 		readkeyprm_i(pfp,"nutrientchange",&bm->nutrientChange);
 
-
 		if(bm->nutrientChange){
 			Read_PSS_Change(bm, pfp);
 		}

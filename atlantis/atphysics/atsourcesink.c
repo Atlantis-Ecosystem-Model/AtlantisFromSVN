@@ -201,11 +201,11 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 
 						} //for
 					}
-					if(verbose > 1){
-						fprintf(llogfp, "sourceSink - time:%e box:%d, layer:%d sourcesink %s (%s) scaling factor = %e. Unscaled mass = %e, scaled mass = %e, scaledMass/vol = %e\n",
-								bm->t, b, k, bm->pss[s].name, bm->pss[s].ts.varname[i], nut_scale, mass, (mass * nut_scale), (mass * nut_scale)/vol);
-
-					}
+//					if(verbose > 1){
+//						fprintf(llogfp, "sourceSink - time:%e box:%d, layer:%d sourcesink %s (%s) scaling factor = %e. Unscaled mass = %e, scaled mass = %e, scaledMass/vol = %e\n",
+//								bm->t, b, k, bm->pss[s].name, bm->pss[s].ts.varname[i], nut_scale, mass, (mass * nut_scale), (mass * nut_scale)/vol);
+//
+//					}
 					mass = mass * nut_scale;
 
 					bm->atPhysicsModule->totinp[n] += mass;
@@ -367,11 +367,21 @@ void freeSourceSink(MSEBoxModel *bm)
 	tsFree(bm->swr);
 	free(bm->swr);
 
-	if(bm->env_force != NULL)
+	if(bm->env_force != NULL){
 		tsFree(bm->env_force);
+		free(bm->env_force);
+	}
 
-	if(bm->tslinearMort != NULL)
+	if(bm->tslinearMort != NULL){
 		tsFree(bm->tslinearMort);
+		free(bm->tslinearMort);
+	}
+
+	if(bm->tsSizeChange != NULL){
+		tsFree(bm->tsSizeChange);
+		free(bm->tsSizeChange);
+	}
+
 
 	 for(s=0; s<bm->npss; s++) {
 		PointSourceSink *ps = &bm->pss[s];
@@ -430,6 +440,9 @@ void sourcesink_init(MSEBoxModel *bm)
 
 	/* Read linear mortality forcing timeseries - basing it on model time units rather than hydrodynamic time units for ease of use */
 	readLinearMortalityTimeSeries(bm,"LinearMort",&bm->tslinearMort,bm->t_units,warn);
+
+	/* Read size change forcing timeseries - basing it on model time units rather than hydrodynamic time units for ease of use */
+	readSizeChangeTimeSeries(bm,"SizeChange",&bm->tsSizeChange,bm->t_units,warn);
 
     /* Store initial short wave radiation values */
     if( bm->swr ) {

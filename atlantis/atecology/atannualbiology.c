@@ -55,6 +55,7 @@
 #include "atbiology.h"
 
 
+static void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp);
 /**************************************************************************//**
  *	This routine resets any annual biological processes (done 1st day of the year)
  *	It is called by main() in the transport module.
@@ -727,6 +728,8 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 	/* Initialse mortality estimate arrays */
 	InitMortEst(bm, llogfp);
 
+	/* Scale the groups size (sn and rn values) */
+	Scale_Group_Size(bm, llogfp);
 	return;
 }
 
@@ -763,4 +766,54 @@ void InitMortEst(MSEBoxModel *bm, FILE *llogfp)
     }
 
 	return;
+}
+
+void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp){
+
+	int sp;
+	int size_scale_index;
+	int cohort, index;
+	int b, k, sn, rn;
+	double sizeScaler;
+
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isVertebrate == TRUE){
+			size_scale_index = bm->SP_prms[sp][size_scale_id];
+			if(size_scale_index != -1){
+				for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
+					index = cohort + size_scale_index;
+					sizeScaler = tsEval(bm->tsSizeChange, index, bm->t);
+
+					if(fabs(sizeScaler - 1.0) > 1e-100){
+						sn = FunctGroupArray[sp].structNTracers[cohort];
+						rn = FunctGroupArray[sp].resNTracers[cohort];
+
+						for(b = 0; b < bm->nbox; b++){
+							/* Cover the wc tracers first */
+
+							// Loop through each pelagic layer
+							for (k=0; k<bm->boxes[b].nz; k++) {
+								fprintf(llogfp, "Before - sizeScaler = %e\n", sizeScaler);
+								fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
+								fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
+								bm->boxes[b].tr[k][sn] = bm->boxes[b].tr[k][sn] * sizeScaler;
+								bm->boxes[b].tr[k][rn] = bm->boxes[b].tr[k][rn] * sizeScaler;
+								fprintf(llogfp, "After\n");
+								fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
+								fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
+							}
+							// Loop through each sediment layer
+							for(k=0; k<bm->boxes[b].sm.nz; k++){
+								bm->boxes[b].sm.tr[k][sn] = bm->boxes[b].sm.tr[k][sn] * sizeScaler;
+								bm->boxes[b].sm.tr[k][rn] = bm->boxes[b].sm.tr[k][rn] * sizeScaler;
+							}
+							// Loop over epibenthic layer
+							bm->boxes[b].epi[sn] = bm->boxes[b].epi[sn] * sizeScaler;
+							bm->boxes[b].epi[rn] = bm->boxes[b].epi[rn] * sizeScaler;
+						}
+					}
+				}
+			}
+		}
+	}
 }
