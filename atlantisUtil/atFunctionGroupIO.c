@@ -246,7 +246,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 
 			// Get the habitat type
 			varStr = strtok ( NULL, seps );
-			FunctGroupArray[i].habitat_type = atoi(varStr);
+			FunctGroupArray[i].habitat_type = (HABITAT_TYPES)atoi(varStr);
             if(debug)
                fprintf(llogfp, "FunctGroupArray[%d].habitat_type = %d\n", i, FunctGroupArray[i].habitat_type);
 
@@ -268,7 +268,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 			//invert type
 			varStr = strtok ( NULL, seps );
 
-            FunctGroupArray[i].invert_type = -1;
+            FunctGroupArray[i].invert_type = UNDEFINED_TYPE;
 			if(FunctGroupArray[i].isVertebrate == FALSE){
 				for(j = 0; j < numInvertTypes; j++){
 					if(strcmp(varStr, invertTypes[j].str) == 0){

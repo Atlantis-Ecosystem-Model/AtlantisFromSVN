@@ -238,6 +238,11 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 		Usage();
 	}
 
+	if(strlen(bm->ncOfname) == 0)
+	{
+		Usage();
+	}
+
 
 	/* Get core part of output netcdf filenames */
 	pdest = strstr( bm->ncOfname, endname );
@@ -1130,7 +1135,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	else
 		nyr = (int)floor(ROUNDGUARD + (((bm->tstop/86400.0) - bm->tassessstart)/365.0 + 1));
 
-	fprintf(llogfp,"nyr: %d, ROUNDGUARD: %e, bm->tstop: %e, bm->tassessstart: %e, bracket: %e\n", nyr, ROUNDGUARD , bm->tstop, bm->tassessstart, ((bm->tstop - bm->tassessstart)/365.0 + 1));
+	//fprintf(llogfp,"nyr: %d, ROUNDGUARD: %e, bm->tstop: %e, bm->tassessstart: %e, bracket: %e\n", nyr, ROUNDGUARD , bm->tstop, bm->tassessstart, ((bm->tstop - bm->tassessstart)/365.0 + 1));
 
 	/* Initialise assessment arrays */
 	bm->EffortRecord = AllocInit3DArrayDouble(2,bm->K_num_fished_sp,nyr, 0.0);
@@ -1675,7 +1680,9 @@ void modelshutdown(MSEBoxModel *bm)
 
 	/* If defined free up the CLAM module */
 #ifdef _LINKCLAM
-	CLAM_Free(bm);
+	if(do_CLAMLinkage){
+		CLAM_Free(bm);
+	}
 #endif
 	/* Free memory allocated for the geometry. */
 	printf("Freeing box geometry\n");
