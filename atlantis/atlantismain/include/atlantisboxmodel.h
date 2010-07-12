@@ -141,6 +141,8 @@
                     readLinearMortalityTimeSeries to read in the time series data and Setup_Linear_Mortality_Indicies to link each group to the variables in the
                     read in time series file.
 
+					12-07-2010 Bec Gorton
+					Added code to read in a size change ts file.
 
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
@@ -1801,7 +1803,7 @@ Parameter IDS for parameter arrays
 #define flagimposecatch_id 19
 #define imposecatchstart_id 20
 #define imposecatchend_id 21
-#define saleprice_id 22
+#define saleprice_id 22					/** Current sale price in $/kg */
 #define catch_allowed 23				/* Catch currently allowed to take (quota - cumulative catch) */
 #define flagquota_id 24
 #define marketwgt_id 25					/* Market weighting for amount of fish feed to each market */
@@ -1889,7 +1891,7 @@ Parameter IDS for parameter arrays
 #define nlicence_id 52
 #define relconflict_id 53
 #define conflict_contrib_id 54
-#define maxsaleprice_id 55
+#define maxsaleprice_id 55		/** Current sale price in $/kg */
 #define EffortLevel_id 56
 #define CPUE_effort_scale_id 57
 #define CPUE_effort_thresh_id 58
@@ -2131,7 +2133,7 @@ Parameter IDS for parameter arrays
 #define gvp_ind_id 17
 #define rev_land_ind_id 18
 #define rev_effort_ind_id 19
-#define cost_ind_id 20				// equivalent of Rich's trip Cost
+#define cost_ind_id 20				// equivalent of Rich's trip Cost - cost in $ per unit effort. - calculated monthly.
 #define boat_cash_ind_id 21			// equivalent of Rich's MP
 #define invest_return_ind_id 22
 #define cap_util_ind_id 23
@@ -2145,7 +2147,7 @@ Parameter IDS for parameter arrays
 #define totPlanEffort_id 31			// equivalent of Rich's totalPlannedEffort
 #define totPlanCatch_id 32			// equivalent of Rich's totalPlannedCatch
 #define AnnualCatch_id	33			// equiavlent of Rich's annualC
-#define CurrentCatch_id 34			// equivalent of Rich's currentC
+#define CurrentCatch_id 34			// equivalent of Rich's currentC = current catch in kg.
 #define ShotLength_id 35
 #define effortDiscount_id 36		// equivalent of Rich's effortDiscount
 #define CurrentEffort_id 37			// equivalent of Rich's currentEffort
@@ -2286,9 +2288,9 @@ discards_id
 #define cummonthbycatch_id 22
 #define DVtriggered_id 23			/* Flag indicating whether the deemed values have kicked in for the species */
 #define TAXtriggered_id 24			/* Flag indicating whether the taxes on overcatch have kicked in for the species */
-#define spexpectvalue_id 25		/* Expected value per species so can do targetting based on value not catch */
-
-#define K_num_sp_econ_prms 26
+#define deemed_value_id 25
+#define spexpectvalue_id 26		/* Expected value per species so can do targetting based on value not catch */
+#define K_num_sp_econ_prms 27
 
 /* Black book ids */
 #define expect_id 0
@@ -2473,8 +2475,9 @@ discards_id
 #define q10_correction_id 155
 #define jmL_scale_id 156
 #define mL_scale_id 157
+#define size_scale_id 158
 
-#define tot_prms 158 // total params
+#define tot_prms 159 // total params
 
 
 /******* Management model indices *******/
@@ -3062,7 +3065,7 @@ typedef struct
 	HomeRange    *HomeRangeInfo;  /**< Information on home ranges for groups in this box */
 	/*@}*/
 
-	ExportInfo	 *export;   /**< Export structure for linking to other models like EwE */
+	ExportInfo *export;   /**< Export structure for linking to other models like EwE */
 
 } Box;
 
@@ -3631,7 +3634,7 @@ typedef struct
 	TimeSeries *env_force;	/**< Environmental recruitment forcing */
 	TimeSeries *tsRecruit;	/**< Environmental recruitment forcing */
 	TimeSeries *tslinearMort;
-
+	TimeSeries *tsSizeChange; /* Size change forcing */
 
     HydroData        hd;	/**< Hydrodynamic model data input structure */
 	/*@}*/
@@ -4493,7 +4496,9 @@ void    read_bm_ts_rewind(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_u
 void	readEnviroForcing(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...));
 void	readRecruitTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...));
 void 	readLinearMortalityTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,	char *t_units, void(*err)(char *format, ...)) ;
+void 	readSizeChangeTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,	char *t_units, void(*err)(char *format, ...)) ;
 void 	Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) ;
+void 	Setup_Size_Change_Indicies(MSEBoxModel *bm);
 void    readRunParams(char *name, MSEBoxModel *bm);
 void    readSourceSink(char *name, MSEBoxModel *bm);
 void    writeBMEpiData(int fid, int dump, MSEBoxModel *bm, int dtype);
