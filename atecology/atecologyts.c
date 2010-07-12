@@ -186,6 +186,7 @@ void readLinearMortalityTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
 	readEcologyTimeSeries(bm, key, ts, t_units, err);
 }
 
+
 /**
  * \brief Setup the links between the variables defined in the linear mortality time series file
  * and each of the functional groups. The resulting indices are stored in the bm->Sp_prms array.
@@ -229,6 +230,56 @@ void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
 						//fprintf(bm->logFile, "Biomass pool - bm->SP_prms[%s][mL_scale_id] = %d\n", bm->spNAME[sp], (int)bm->SP_prms[sp][mL_scale_id]);
 					}
 				}
+			}
+		}
+	}
+}
+
+
+/**************************************************************************//**
+ *	\brief Reads a list of time series of size (sn and rn) scaling forcing from an ascii file.
+ *
+ *	@param bm Pointer to box model
+ *	@param key Pointer to name of series to read
+ *	@param ts Pointer to array of TimeSeries structures to populate - not yet allocated.
+ *	@param t_units Pointer to time units used by the hydrological model
+ *	@param err Pointer to the error function to be called if there is an error.
+ *****************************************************************************/
+void readSizeChangeTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
+		char *t_units, void(*err)(char *format, ...)) {
+
+	printf("Reading in size change time series forcing file with units %s\n", t_units);
+	if (verbose > 1)
+		fprintf(bm->logFile,
+				"Reading in szie change time series forcing file\n");
+	readEcologyTimeSeries(bm, key, ts, t_units, err);
+}
+
+/**
+ * \brief Setup the links between the variables defined in the size change time series file
+ * and each of the functional groups. The resulting indices are stored in the bm->Sp_prms array.
+ */
+void Setup_Size_Change_Indicies(MSEBoxModel *bm) {
+	int b, sp;
+	char str[50];
+
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		/* By default values are set to -1 so we can easily determine it values are not in the ts file */
+		bm->SP_prms[sp][size_scale_id] = -1;
+	}
+	if(bm->tsSizeChange != NULL){
+		/* Set up the indexing on the names in the forcing file */
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if (FunctGroupArray[sp].isVertebrate == TRUE) {
+
+				sprintf(str, "%s_0", bm->spNAME[sp]);
+				for (b = 0; b < bm->tsSizeChange->nv; b++) {
+					if (strcmp(str, bm->tsSizeChange->varname[b]) == 0){
+						bm->SP_prms[sp][size_scale_id] = b;
+						fprintf(bm->logFile, "bm->SP_prms[%s][size_scale_id] = %d\n",bm->spNAME[sp], (int)bm->SP_prms[sp][size_scale_id]);
+					}
+				}
+
 			}
 		}
 	}
