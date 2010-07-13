@@ -246,8 +246,9 @@ void freeMSEBoxModelGeom(MSEBoxModel *bm)
 	clearpolyline(bm->bnd);
 	free(bm->bnd);
 
-	/** Free the projection structure*/
-	mpFree(bm->projection);
+	/* Free up the projection */
+	if(bm->projection != NULL)
+	    mpFree(bm->projection);
 }
 
 
@@ -686,8 +687,9 @@ void parseProjectionString(MSEBoxModel *bm, FILE *fp)
 {
 	 char buf[200];
 	 int  buflen = 200;
-	 char *str[100];// = c_alloc2d(10, 100);
-	 //char str[100][10]; //= c_alloc2d(10, 100);
+	 //char *valueStr;
+	// char **str = c_alloc2d(10, 100);
+	 char str[100][10];// = c_alloc2d(10, 100);
 	 int count = 0;
 
 	 /* read in the line from the input file */
@@ -695,13 +697,12 @@ void parseProjectionString(MSEBoxModel *bm, FILE *fp)
 	 if(buf == NULL )
 		 quit("Box Model Projection format is incorrect.\n The format must be like: \nprojection proj=aec lon_0=134. lat_1=-36. lat_2=-18. x_0=3000000. y_0=6000000\n");
 
-	 count = parseline(buf, str, 20);
+	 count = parseline(buf, (char **)str, 20);
 
-	 bm->projection = mpInitialise(count, str);
+	 bm->projection = mpInitialise(count, (char **)str);
 
 	 if( bm->projection == NULL)
 		 quit("\n\nERROR:Projection initialisation failed. Please check the projection string in your bgm file.\n\n\n");
-
 }
 
 

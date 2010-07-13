@@ -501,6 +501,70 @@ FPTYPE Get_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray) 
 }
 
 
+
+/**
+ * \brief Return the scaling factor that should be used at this timestep.
+ *
+ *
+ */
+FPTYPE Get_Accumulative_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray) {
+
+	int changeIndex;
+	FPTYPE scale = 1.0, end_date;
+
+	for (changeIndex = 0; changeIndex < num_changes; changeIndex++) {
+
+		if ((bm->dayt >= changeArray[changeIndex][start_id]) && (changeArray[0][start_id] != 0)) {
+
+			end_date =  changeArray[changeIndex][start_id] +  changeArray[changeIndex][period_id];
+
+			/* if the increase has finished then simply apply */
+			if(bm->dayt >= end_date){
+				scale = scale * changeArray[changeIndex][mult_id];
+			}else{
+				scale = scale * (changeArray[changeIndex][mult_id] * ((bm->dayt - changeArray[changeIndex][start_id]) / changeArray[changeIndex][period_id]));
+			}
+		}
+	}
+	return scale;
+}
+
+
+void Copy_Change_Values(MSEBoxModel *bm, double **originalArray, double **newArray, int size, double start, double period, double mult){
+
+	int arrayIndex, i;
+	int beenInserted = FALSE;
+
+	/* Now copy the values across inserting the new value in the correct place.*/
+	arrayIndex = 0;
+	if (size > 1) {
+		for (i = 0; i < size - 1; i++) {
+			if (beenInserted == FALSE) {
+				if (originalArray[i][start_id] > start) {
+					/* insert the new values into the array here */
+					newArray[arrayIndex][start_id] = start + bm->dayt;
+					newArray[arrayIndex][period_id] = period;
+					newArray[arrayIndex][mult_id] = mult;
+					arrayIndex++;
+					beenInserted = TRUE;
+				}
+			}
+			newArray[arrayIndex][start_id] = originalArray[i][start_id];
+			newArray[arrayIndex][period_id] = originalArray[i][period_id];
+			newArray[arrayIndex][mult_id] = originalArray[i][mult_id];
+
+			arrayIndex++;
+		}
+	}
+	/* Make sure the value has been inserted else insert it at the end */
+	if(beenInserted == FALSE) {
+		newArray[arrayIndex][start_id] = start + bm->dayt;
+		newArray[arrayIndex][period_id] = period;
+		newArray[arrayIndex][mult_id] = mult;
+	}
+}
+
+
 /**
  * \brief Get the current stock id for this species in the given box and depth.
  *

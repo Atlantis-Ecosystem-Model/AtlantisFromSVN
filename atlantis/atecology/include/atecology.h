@@ -107,6 +107,11 @@ extern FPTYPE *****boxVERTpopratio, ****readinpopratio, ****AGEnewden, ****newde
 		**FEEDinfo;
 
 
+extern int   maxMortChange;
+extern int ***numMortChanges;
+
+extern FPTYPE *****LinearMortChange;
+
 extern FPTYPE ****distrib_VERTICAL;
 
 extern int *Fluxflag; /* Flag vector for diagonostic tracers, 1=yes, 0=no */

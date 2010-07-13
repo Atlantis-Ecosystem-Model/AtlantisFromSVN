@@ -125,10 +125,8 @@ double Ecology_Get_Species_LMort(MSEBoxModel *bm, FILE *llogfp, int speciesIndex
 	/* Get the original linear mortality value. This has been scaled to take into account
 	 * environment factors such as temperature etc in ParameterQ10().
 	 */
-	if(ageClass == juv_id)
-		mL = FunctGroupArray[speciesIndex].cohortSpeciesParams[juv_id][mL_id];
-	else
-		mL = FunctGroupArray[speciesIndex].cohortSpeciesParams[adult_id][mL_id];
+	mL = FunctGroupArray[speciesIndex].cohortSpeciesParams[ageClass][mL_id];
+
 
 	/* Now get the scaling factor to apply */
 	if(numMortChanges[speciesIndex][ageClass][box] > 0){

@@ -13,6 +13,14 @@
 
     $Id$
 
+
+	Changes:
+
+
+	04-05-2010 Bec Gorton
+	Added structure to allow each variable in each point source to be scaled
+	independently. So there are now scaling arrays stored within the point source structured instead of a single
+	array to cover all point source scaling.
 *********************************************************************/
 
 
@@ -49,11 +57,16 @@ typedef struct
 			     */
     int        watertsid;   /* Time series index of water variable (ditto) */
 	int        rewindid;    /* Flag indicating whether looping of forcing files is on (1=on) */
+	int			numPssChanges;
+	int 		**pssChange;
+	int 		**pssStart;
+	int 		**pssPeriod;
+	double		**pssMult;
 } PointSourceSink;
 
 /* Prototypes */
 void    readPointSourceSink(char *name, char *t_units, PointSourceSink **pss,
-	 int *np,  int *maxVariables, void *data,
+	 int *np,  void *data,
 	 int (*xyzijk)(void *,FPTYPE, FPTYPE, FPTYPE, int *, int *, int*),
 	 int (*trI)(void *, char *));
 

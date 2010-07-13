@@ -81,7 +81,6 @@ char *name,		/* File name */
 char *t_units,
 PointSourceSink **pss,
 int *np,
-int *maxVariables,
 void *model_data,		/* Data for xyzijk and trI */
 int (*xyzijk) (void *, FPTYPE, FPTYPE, FPTYPE, int *, int *, int *),
 int (*trI) (void *, char *)
@@ -166,9 +165,6 @@ int (*trI) (void *, char *)
 				warn("readPointSourceSink: %s in %s isn't a model tracer!\n",p[i].ts.varname[n],p[i].name);
 		}
 
-		/* See if this point source has the max number of variables */
-		maxv = max(maxv, p[i].ts.nv);
-
     }
 
     /* Close the file */
@@ -177,7 +173,6 @@ int (*trI) (void *, char *)
     /* Store pointer to list of point source/sinks */
     *pss = p;
     *np = npss;
-    *maxVariables = maxv;
 }
 
 void
