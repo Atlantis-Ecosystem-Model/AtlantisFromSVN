@@ -453,14 +453,14 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, FPTYPE ***preyamt, FILE *llog
 
 						break;
 					case AGE_STRUCTURED_BIOMASS:
-						if (FunctGroupArray[sp].isPrey == TRUE) {
+						if (FunctGroupArray[sp].isVertebrate == FALSE) {
 							for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
 								preyamt[sp][ij][0] += bm->boxes[ij].tr[k][FunctGroupArray[sp].totNTracers[n]];
 							}
 						}
 						break;
 					case BIOMASS:
-						if (FunctGroupArray[sp].isPrey == TRUE) {
+						if (FunctGroupArray[sp].isVertebrate == FALSE) {
 							preyamt[sp][ij][0] += bm->boxes[ij].tr[k][FunctGroupArray[sp].totNTracers[0]];
 						}
 						break;
@@ -479,7 +479,7 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, FPTYPE ***preyamt, FILE *llog
 						/* Do nothing */
 						break;
 					case BIOMASS:
-						if (FunctGroupArray[sp].isPrey == TRUE) {
+						if (FunctGroupArray[sp].isVertebrate == FALSE) {
 							for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
 								preyamt[sp][ij][0] += bm->boxes[ij].sm.tr[k][FunctGroupArray[sp].totNTracers[0]];
 							}
@@ -506,7 +506,7 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, FPTYPE ***preyamt, FILE *llog
 						/* Do nothing */
 						break;
 					case BIOMASS:
-						if (FunctGroupArray[sp].isPrey == TRUE) {
+						if (FunctGroupArray[sp].isVertebrate == FALSE) {
 							preyamt[sp][ij][0] += bm->boxes[ij].epi[FunctGroupArray[sp].totNTracers[0]];
 						}
 						break;

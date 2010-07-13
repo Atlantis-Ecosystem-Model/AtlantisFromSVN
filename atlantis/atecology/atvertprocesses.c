@@ -655,7 +655,7 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, FPTYPE **cover_info, FPTYPE cdepth, FILE *llogfp) {
 
 	FPTYPE Kcov_juv = 0, Bcov_juv = 0, Kcov_ad = 0, Bcov_ad = 0, cover = 0;
-	int sp_likeREEF = 0, sp_likeFLAT = 0, sp_likeCANYON = 0, sp_likeBFS = 0, sp_likeBFD = 0, sp_likeSG = 0, sp_likeMA = 0, stage = 0, kij = 0, i = 0,
+	int sp_likeREEF = 0, sp_likeFLAT = 0, sp_likeCANYON = 0, sp_likeBFS = 0, sp_likeBFD = 0, sp_likeSG = 0, sp_likeMA = 0, stage = 0, kij = 0,
 			sp_likeBFF = 0, sp_likeSOFT = 0, sp_likeMB = 0;
 	int habitat_dependent = 0;
 
@@ -1264,7 +1264,7 @@ FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				/* Update the invertebrate eaten values  - the vertebrates have already been handled in Partition_Grazed_Fish. */
 				for (habitat = wc_id; habitat <= epi_id; habitat++) {
 					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-						if (FunctGroupArray[sp].isPrey == TRUE) {
+						if (FunctGroupArray[sp].isVertebrate == FALSE) {
 							FunctGroupArray[sp].processProps[0].preyEaten[habitat] += GRAZEinfo[sp][habitat];
 							FunctGroupArray[sp].processProps[0].preyEatenGlobal[level_id][habitat] += GRAZEinfo[sp][habitat];
 						}
@@ -3447,7 +3447,7 @@ static void Print_Diagnostic_Grazing(MSEBoxModel *bm, FILE *llogfp, int guildcas
 
 	for (habitat = wc_id; habitat <= epi_id; habitat++) {
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
-			if (FunctGroupArray[i].isPrey == TRUE) {
+			if (FunctGroupArray[i].isVertebrate == FALSE) {
 				fprintf(llogfp, "%s grazes on %s = %e\n", FunctGroupArray[guildcase].groupCode, FunctGroupArray[i].groupCode, spGRAZEinfo[i][habitat]);
 			}
 		}

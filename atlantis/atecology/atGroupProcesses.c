@@ -667,7 +667,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild
 	    for(preyID = 0; preyID < bm->K_num_tot_sp; preyID++){
 	    	sp = groupEatOrder[preyID];
 
-            if(FunctGroupArray[sp].isPrey == TRUE){
+            if(FunctGroupArray[sp].isVertebrate == FALSE){
 
 				for(hab = wc_id; hab <= epi_id; hab++){
 					/* Update the amount of the prey eaten so that groups biomass will reflect how much of it has been eaten */
@@ -830,7 +830,7 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, i
 				DFscale = DFphagotroph / (FunctGroupArray[guild].processProps[cohort].GrazeLive + small_num);
 
 				for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-					if(FunctGroupArray[guild].isPrey == TRUE){
+					if(FunctGroupArray[guild].isVertebrate == FALSE){
 						for(hab = wc_id; hab <= epi_id; hab++){
 							FunctGroupArray[guild].processProps[0].preyEaten[hab] +=  GRAZEinfo[sp][hab] * DFscale;
 							bm->calcMnumPerPred[sp][guild][current_id] += GRAZEinfo[sp][hab] * DFscale;
@@ -868,7 +868,7 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, i
 
 				break;
 			case SED:
-				FunctGroupArray[guild].processProps[cohort].mortality = lM_sp * initialBiomass;
+				FunctGroupArray[guild].processProps[cohort].mortality = mL_sp * initialBiomass;
 				boxLayerInfo->DetritusProd[sed_id][DLdet_id] += FunctGroupArray[guild].processProps[cohort].mortality;
 				FunctGroupArray[guild].invertProps->chl = initialBiomass;
 
@@ -1176,7 +1176,7 @@ int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int 
 		for(preyID = 0; preyID < bm->K_num_tot_sp; preyID++){
 			sp = groupEatOrder[preyID];
 
-            if(FunctGroupArray[sp].isPrey == TRUE){
+            if(FunctGroupArray[sp].isVertebrate == FALSE){
 
                for(hab = wc_id; hab <= epi_id; hab++){
 	                FunctGroupArray[sp].processProps[cohort].preyEaten[hab] += GRAZEinfo[sp][hab];
@@ -1326,7 +1326,7 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 
 		for(preyID = 0; preyID < bm->K_num_tot_sp; preyID++){
 			sp = groupEatOrder[preyID];
-			if(FunctGroupArray[sp].isPrey == TRUE){
+			if(FunctGroupArray[sp].isVertebrate == FALSE){
 				for(hab = 0; hab <= epi_id; hab++){
 				  if(	FunctGroupArray[sp].invert_type != LG_PHY &&
 						FunctGroupArray[sp].invert_type != DINOFLAG &&

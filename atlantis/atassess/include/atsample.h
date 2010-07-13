@@ -84,15 +84,9 @@ extern int verbose;
 extern FPTYPE ***initVERTinfo;
 
 /********************************************************************/
-//TODO: Why are these not stored in the box model?
 
-/* Index arrays */
-extern int *SPfishedid;
-extern int *SPAguildid;
-extern int *SPpreyid;
-extern int *SPmappreyid;
 
-extern char **spNetName, **spInvName;
+extern char  **spInvName;
 
 /* Parameter arrays */
 //extern int    *CON;
@@ -315,8 +309,8 @@ SortLengthWeight(MSEBoxModel *bm, int casetype, int flag, int ni, int z, int i, 
 
 
 /* Diet sampDemersal_DC routines */
-void CalculateTrophicLevels(MSEBoxModel *bm, double **tl, double ****diet, int tlzone, FILE *llogfp);
-
+//void CalculateTrophicLevels(MSEBoxModel *bm, double **tl, double ****diet, int tlzone, FILE *llogfp);
+void CalculateTrophicLevels(MSEBoxModel *bm, FPTYPE ***tl, FPTYPE ****indiet, FPTYPE ****offdiet, FPTYPE ****totdiet, FILE *ofp);
 void setPreferenceMatrix(MSEBoxModel *bm, FILE *ofp);
 void SetupAvailfood(MSEBoxModel *bm, int b, FILE *ofp);
 void YearOfStomach(MSEBoxModel *bm, FILE *ofp);
@@ -462,7 +456,7 @@ FPTYPE funk(int funkflag, int sp, int nchrt, int ndim, int YrMax, FPTYPE prm_sp,
 
 void Assessment_mimic(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, FPTYPE prm_sp, FPTYPE top_pcnt, FPTYPE bot_pcnt, FILE *ofp);
 void Classical_Assessment(MSEBoxModel *bm, FILE *ofp);
-void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp);
+void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp);
 void Integrated_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, FPTYPE prm_sp, FPTYPE top_pcnt, FPTYPE bot_pcnt, FILE *ofp);
 void MSVPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, FPTYPE prm_sp, FPTYPE top_pcnt, FPTYPE bot_pcnt, FILE *ofp);
 void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, FPTYPE prm_sp, FPTYPE top_pcnt, FPTYPE bot_pcnt, FILE *ofp);

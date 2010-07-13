@@ -583,10 +583,16 @@ void PopulateArrays(MSEBoxModel *bm, FILE *ofp)
 					}
 
 					if (verbose > 2) {
-						for (k = 0; k < bm->K_num_prod; k++)
-							fprintf(ofp, "biolprod[%d][%d]: %e\n", k, b, biolprod[k][b]);
-						for (k = 0; k < bm->K_num_eat; k++)
-							fprintf(ofp, "bioleat[%d][%d]: %e\n", k, b, bioleat[k][b]);
+						for (k = 0; k < bm->K_num_tot_sp; k++){
+							if (FunctGroupArray[k].isVertebrate == FALSE && FunctGroupArray[k].isDetritus == FALSE) {
+								fprintf(ofp, "biolprod[%d][%d]: %e\n", k, b, biolprod[k][b]);
+							}
+						}
+						for (k = 0; k < bm->K_num_tot_sp; k++){
+							if (FunctGroupArray[k].isVertebrate == FALSE && FunctGroupArray[k].isGrazer == FALSE) {
+								fprintf(ofp, "bioleat[%d][%d]: %e\n", k, b, bioleat[k][b]);
+							}
+						}
 					}
 				}
 

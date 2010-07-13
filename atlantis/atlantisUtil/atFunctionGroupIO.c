@@ -81,6 +81,7 @@
 #include <ctype.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
+#include "convertXML.h"
 #include <atlantisutil.h>
 #include <atTracer.h>
 
@@ -124,7 +125,396 @@ void setInvertTypeEatIndex(MSEBoxModel *bm, INVERT_TYPES invert_type, int *index
 		}
 	}
 }
+/*
+ * <AttributeGroup AttributeGroupName="AtlantisFunctionalGroups">
+ <AttributeSubGroup AttributeGroupName="FunctionalGroup" AttributeDescription="The defintion of a functional group">
+ <Attribute AttributeName = "GroupCode" AttributeValue = "FPL"/>
+ <Attribute AttributeName = "Name" AttributeValue = "Planktiv_L_Fish"/>
+ <Attribute AttributeName = "Diag Name" AttributeValue = "Planktiv_L_Fish"/>
+ <Attribute AttributeName = "Long Name" AttributeValue = "Large planktivorous fish"/>
+ <Attribute AttributeName = "DiagTol" AttributeValue = "2"/>
+ <Attribute AttributeName = "isVertebrate" AttributeValue = "1"/>
+ <Attribute AttributeName = "NumCohorts" AttributeValue = "10"/>
+ <Attribute AttributeName = "VerticallyMigrates" AttributeValue = "1"/>
+ <Attribute AttributeName = "MigratesOutOfModel" AttributeValue = "1"/>
+ <Attribute AttributeName = "HabitatPreference" AttributeValue = "0"/>
+ <Attribute AttributeName = "FoundInWC" AttributeValue = "1"/>
+ <Attribute AttributeName = "FoundInSED" AttributeValue = "0"/>
+ <Attribute AttributeName = "FoundInEPI" AttributeValue = "0"/>
+ <Attribute AttributeName = "isFished" AttributeValue = "1"/>
+ <Attribute AttributeName = "isImpacted" AttributeValue = "1"/>
+ <Attribute AttributeName = "isTAC" AttributeValue = "1"/>
+ <Attribute AttributeName = "InvertType" AttributeValue = "-1"/>
+ <Attribute AttributeName = "isPredator" AttributeValue = "1"/>
+ <Attribute AttributeName = "isCover" AttributeValue = "0"/>
+ <Attribute AttributeName = "isGrazer" AttributeValue = "1"/>
+ <Attribute AttributeName = "isSiliconDep" AttributeValue = "0"/>
+ <Attribute AttributeName = "isAssessed" AttributeValue = "1"/>
+ </AttributeSubGroup>
+ <AttributeGroup>
 
+ */
+int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
+
+	xmlDocPtr inputDoc;
+	xmlXPathObjectPtr groupList;
+	int groupIndex, numGroups;
+	xmlNodePtr groupNode;
+	char varStr[200];
+	int j, i;
+	int guild;
+	int eatIndex = 0;
+
+	FunctGroupArray = (FunctionalGroupStruct *) malloc(sizeof(FunctionalGroupStruct) * (bm->K_num_tot_sp + 1));
+	groupEatOrder = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
+	groupMovementOrder = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
+	wcOrder = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
+	sedOrder = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
+	epiOrder = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
+
+	inputDoc = xmlReadFile(fileName, NULL, 0);
+
+	/* Read in each of the functional groups */
+	groupList = getAtlantisXMLNodeList(ATLANTIS_ATTRIBUTE_SUB_GROUP, inputDoc->children, "FunctionalGroup");
+
+	if (groupList && groupList->nodesetval->nodeNr > 0) {
+
+		/* Check the number of groups match the values in the run input file*/
+		numGroups = groupList->nodesetval->nodeNr;
+		if (numGroups != bm->K_num_tot_sp) {
+			warn(
+					"Util_Read_Functional_Group_XML: Number of groups specified (%d) in your group defintion file %s does not match the K_num_tot_sp value in your run file\n",
+					numGroups, fileName, bm->K_num_tot_sp);
+		}
+
+		/* Now read in the groups. */
+		for (groupIndex = 0; groupIndex < numGroups; groupIndex++) {
+			groupNode = groupList->nodesetval->nodeTab[groupIndex];
+
+			readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, groupNode, "GroupCode", FunctGroupArray[groupIndex].groupCode);
+			readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, groupNode, "Name", FunctGroupArray[groupIndex].name);
+			readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, groupNode, "DiagName", FunctGroupArray[groupIndex].diagName);
+			readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, groupNode, "LongName", FunctGroupArray[groupIndex].fullName);
+			// readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, integer_check, "IndicatorLocation", &bm->atCLAMLinkModule->indicators[indicatorID].indicatorLocation);
+
+			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "DiagTol", &FunctGroupArray[groupIndex].diagTol);
+			// Set whether only executed once per timestep - for calculating total natural mortality (M) estimates
+			FunctGroupArray[groupIndex].isOncePerDt = TRUE;
+			if (FunctGroupArray[groupIndex].diagTol < 2)
+				FunctGroupArray[groupIndex].isOncePerDt = FALSE;
+
+			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsVertebrate", &FunctGroupArray[groupIndex].isVertebrate);
+			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumCohorts", &FunctGroupArray[groupIndex].numCohorts);
+
+			/* See if this is the max number of cohorts so far */
+			bm->K_num_max_cohort = max(bm->K_num_max_cohort, FunctGroupArray[groupIndex].numCohorts );
+
+			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "VerticallyMigrates", &FunctGroupArray[groupIndex].isMobile);
+			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "HorizontallyMigrates", &FunctGroupArray[groupIndex].sp_geo_move);
+			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "HabitatPreference", (int *) &FunctGroupArray[groupIndex].habitat_type);
+			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "FoundInWC", &FunctGroupArray[groupIndex].habitatCoeffs[WC]);
+			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "FoundInSED", &FunctGroupArray[groupIndex].habitatCoeffs[SED]);
+			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "FoundInEPI", &FunctGroupArray[groupIndex].habitatCoeffs[EPIFAUNA]);
+			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsFished", &FunctGroupArray[groupIndex].isFished);
+			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsImpacted", &FunctGroupArray[groupIndex].isImpacted);
+			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsTAC", &FunctGroupArray[groupIndex].isTAC);
+			readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, groupNode, "InvertType", varStr);
+
+			/* Find the correct invert type */
+			FunctGroupArray[groupIndex].invert_type = -1;
+			if (FunctGroupArray[groupIndex].isVertebrate == FALSE) {
+				for (j = 0; j < (int) (sizeof(invertTypes) / sizeof(invertTypesStruct)); j++) {
+					if (strcmp(varStr, invertTypes[j].str) == 0) {
+						FunctGroupArray[groupIndex].invert_type = invertTypes[j].invert_type;
+						break;
+					}
+				}
+			}
+
+			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsPredator", &FunctGroupArray[groupIndex].isPredator);
+			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsCover", &FunctGroupArray[groupIndex].isCover);
+			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsGrazer", &FunctGroupArray[groupIndex].isGrazer);
+			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsSiliconDep", &FunctGroupArray[groupIndex].isSiliconDependant);
+			FunctGroupArray[groupIndex].secondNutrientTracerIndex = -1;
+			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsAssessed", &FunctGroupArray[groupIndex].isAssessed);
+
+			/* Is producer */
+			FunctGroupArray[groupIndex].isProducer = FALSE;
+			if (FunctGroupArray[groupIndex].isVertebrate == FALSE) {
+
+				if (FunctGroupArray[groupIndex].invert_type != LAB_DET && FunctGroupArray[groupIndex].invert_type != REF_DET
+						&& FunctGroupArray[groupIndex].invert_type != CARRION)
+					FunctGroupArray[groupIndex].isProducer = TRUE;
+
+			}
+
+			/* Is consumer */
+			FunctGroupArray[groupIndex].isConsumer = FALSE;
+			if (FunctGroupArray[groupIndex].invert_type != LAB_DET && FunctGroupArray[groupIndex].invert_type != REF_DET
+					&& FunctGroupArray[groupIndex].invert_type != PHYTOBEN && FunctGroupArray[groupIndex].invert_type != SEAGRASS
+					&& FunctGroupArray[groupIndex].invert_type != MICROPHTYBENTHOS && FunctGroupArray[groupIndex].invert_type != LG_PHY
+					&& FunctGroupArray[groupIndex].invert_type != SM_PHY && FunctGroupArray[groupIndex].invert_type != SED_BACT
+					&& FunctGroupArray[groupIndex].invert_type != PL_BACT && FunctGroupArray[groupIndex].invert_type != CARRION
+
+			) {
+				FunctGroupArray[groupIndex].isConsumer = TRUE;
+
+			}
+
+			/* Check to see if phytoplankton - */
+			FunctGroupArray[groupIndex].isWCActiveOnly = FALSE;
+			if (FunctGroupArray[groupIndex].habitat_type == WC && (FunctGroupArray[groupIndex].invert_type == LG_PHY || FunctGroupArray[groupIndex].invert_type
+					== SM_PHY)) {
+				FunctGroupArray[groupIndex].isWCActiveOnly = TRUE;
+			}
+
+		}
+	}
+
+	xmlFreeDoc(inputDoc);
+	/* Shutdown libxml */
+	xmlCleanupParser();
+
+	/** This needs to come out */
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE)
+			FunctGroupArray[guild].groupType = AGE_STRUCTURED;
+		else
+			FunctGroupArray[guild].groupType = BIOMASS;
+	}
+	FunctGroupArray[PWNguild_id].groupType = AGE_STRUCTURED_BIOMASS;
+	FunctGroupArray[CEPguild_id].groupType = AGE_STRUCTURED_BIOMASS;
+
+	/* Set the additional flags */
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+			if (FunctGroupArray[guild].invert_type == SM_INF || FunctGroupArray[guild].invert_type == LG_INF) {
+				FunctGroupArray[guild].isInfauna = TRUE;
+			} else {
+				FunctGroupArray[guild].isInfauna = FALSE;
+			}
+
+			if (FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER || FunctGroupArray[guild].invert_type
+					== MOB_EP_OTHER || FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
+					|| FunctGroupArray[guild].invert_type == SEAGRASS) {
+				FunctGroupArray[guild].isEpiFauna = TRUE;
+			} else {
+				FunctGroupArray[guild].isEpiFauna = FALSE;
+			}
+
+			/* Set the primary producer flag */
+			if (FunctGroupArray[guild].invert_type == SM_PHY || FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == PHYTOBEN
+					|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS || FunctGroupArray[guild].invert_type == DINOFLAG) {
+				FunctGroupArray[guild].isPrimaryProducer = TRUE;
+			} else {
+				FunctGroupArray[guild].isPrimaryProducer = FALSE;
+			}
+
+		} else {
+			FunctGroupArray[guild].isInfauna = FALSE;
+			FunctGroupArray[guild].isEpiFauna = FALSE;
+		}
+	}
+	/* Set up the macrofauna flags */
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+			if (FunctGroupArray[guild].invert_type == SM_PHY ||
+				FunctGroupArray[guild].invert_type == LG_PHY ||
+				FunctGroupArray[guild].invert_type == PHYTOBEN ||
+				FunctGroupArray[guild].invert_type == LG_ZOO ||
+				FunctGroupArray[guild].invert_type == SM_ZOO ||
+				FunctGroupArray[guild].invert_type == CEP ||
+				FunctGroupArray[guild].invert_type == PWN ||
+				FunctGroupArray[guild].invert_type == PL_BACT ||
+				FunctGroupArray[guild].invert_type == SED_BACT ||
+				FunctGroupArray[guild].invert_type == SM_INF){
+				FunctGroupArray[guild].isMicroFauna	= TRUE;
+			}
+			else{
+				FunctGroupArray[guild].isMicroFauna	= FALSE;
+			}
+		}
+	}
+
+
+	// Allocate the tracer array memory for each functional group.
+	for (i = 0; i < bm->K_num_tot_sp; i++) {
+		FunctGroupArray[i].CoverTracer = -1;
+
+		if (FunctGroupArray[i].isVertebrate == TRUE) {
+			FunctGroupArray[i].structNTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].resNTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].NumsTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].GrowthTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].EatTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].CatchTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].DiscardTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].totNTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
+		} else {
+			FunctGroupArray[i].totNTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].prodnTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].GrazingTracers = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].invertProps = (InvertProps *) malloc(sizeof(InvertProps));
+			FunctGroupArray[i].invertProps->SP_IRR = 0.0;
+
+			/* Initalise the values in case functional groups are not active */
+			FunctGroupArray[i].invertProps->uptakeDL = 0.0;
+			FunctGroupArray[i].invertProps->uptakeNO = 0.0;
+			FunctGroupArray[i].invertProps->uptakeSi = 0.0;
+			FunctGroupArray[i].invertProps->uptakeFe = 0.0;
+			FunctGroupArray[i].invertProps->uptakeNH = 0.0;
+			FunctGroupArray[i].invertProps->uptakeDR = 0.0;
+			FunctGroupArray[i].invertProps->prodnDON = 0.0;
+		}
+
+		/* Allocate memory to store amount of this  group caught and discarded by each fishery */
+		FunctGroupArray[i].CaughtByFisheryTracers = AllocInit1DArrayInt(bm->K_num_fisheries, 0);
+		FunctGroupArray[i].DiscardedByFisheryTracers = AllocInit1DArrayInt(bm->K_num_fisheries, 0);
+
+		FunctGroupArray[i].processProps = (ProcessProps *) malloc(sizeof(ProcessProps) * FunctGroupArray[i].numCohorts);
+		FunctGroupArray[i].speciesParams = AllocInit1DArrayDouble(tot_prms, 0.0);
+
+		switch (FunctGroupArray[i].groupType) {
+		case AGE_STRUCTURED:
+			FunctGroupArray[i].cohortSpeciesParams = AllocInit2DArrayDouble(cohortDepParams, 2, 0.0);
+			FunctGroupArray[i].pSPEat = AllocInit3DArrayDouble(3, bm->K_num_tot_sp, 1, 0.0);
+			break;
+		case AGE_STRUCTURED_BIOMASS:
+			FunctGroupArray[i].cohortSpeciesParams = AllocInit2DArrayDouble(cohortDepParams, FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].pSPEat = AllocInit3DArrayDouble(3, bm->K_num_tot_sp, FunctGroupArray[i].numCohorts, 0.0);
+			/* Initialise invertebrate cohort sizes */
+			FunctGroupArray[i].INVpopratio = AllocInit2DArrayDouble(FunctGroupArray[i].numCohorts, FunctGroupArray[i].numCohorts, 1.0
+					/ (FunctGroupArray[i].numCohorts + small_num));
+			FunctGroupArray[i].tempINVpopratio = AllocInit2DArrayDouble(invert_reprod_prm, FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].SpawnNow = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].AgeNow = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0.0);
+
+			break;
+		case BIOMASS:
+			FunctGroupArray[i].cohortSpeciesParams = AllocInit2DArrayDouble(cohortDepParams, 1, 0.0);
+			FunctGroupArray[i].pSPEat = AllocInit3DArrayDouble(3, bm->K_num_tot_sp, 1, 0.0);
+			break;
+		}
+	}
+
+	/* Add the DIN groupCode */
+	strcpy(FunctGroupArray[bm->K_num_tot_sp].groupCode, "DIN");
+
+	eatIndex = bm->K_num_vert_sp;
+	groupMovementOrder[eatIndex++] = PLguild_id;
+	groupMovementOrder[eatIndex++] = ZGguild_id;
+	groupMovementOrder[eatIndex++] = ZLguild_id;
+	groupMovementOrder[eatIndex++] = ZMguild_id;
+	groupMovementOrder[eatIndex++] = ZSguild_id;
+	groupMovementOrder[eatIndex++] = CEPguild_id;
+	groupMovementOrder[eatIndex++] = PWNguild_id;
+	groupMovementOrder[eatIndex++] = BOguild_id;
+	groupMovementOrder[eatIndex++] = BDguild_id;
+	groupMovementOrder[eatIndex++] = BCguild_id;
+	groupMovementOrder[eatIndex++] = MBguild_id;
+	groupMovementOrder[eatIndex++] = BGguild_id;
+	groupMovementOrder[eatIndex++] = BFSguild_id;
+	groupMovementOrder[eatIndex++] = BFFguild_id;
+	groupMovementOrder[eatIndex++] = BFDguild_id;
+	groupMovementOrder[eatIndex++] = BMSguild_id;
+	groupMovementOrder[eatIndex++] = BMLguild_id;
+	groupMovementOrder[eatIndex++] = BMDguild_id;
+	groupMovementOrder[eatIndex++] = SGguild_id;
+	groupMovementOrder[eatIndex++] = MAguild_id;
+	groupMovementOrder[eatIndex++] = DLguild_id;
+	groupMovementOrder[eatIndex++] = DCguild_id;
+
+	eatIndex = 0;
+	setInvertTypeEatIndex(bm, LG_PHY, &eatIndex);
+	setInvertTypeEatIndex(bm, SM_PHY, &eatIndex);
+	setInvertTypeEatIndex(bm, SM_ZOO, &eatIndex);
+	groupEatOrder[eatIndex++] = ZMguild_id;
+	groupEatOrder[eatIndex++] = ZLguild_id;
+	groupEatOrder[eatIndex++] = ZGguild_id;
+
+	setInvertTypeEatIndex(bm, CEP, &eatIndex);
+	setInvertTypeEatIndex(bm, PWN, &eatIndex);
+	setInvertTypeEatIndex(bm, PL_BACT, &eatIndex);
+	setInvertTypeEatIndex(bm, SED_BACT, &eatIndex);
+	setInvertTypeEatIndex(bm, SM_INF, &eatIndex);
+	setInvertTypeEatIndex(bm, LG_INF, &eatIndex);
+	setInvertTypeEatIndex(bm, SED_EP_FF, &eatIndex);
+	setInvertTypeEatIndex(bm, SED_EP_OTHER, &eatIndex);
+	groupEatOrder[eatIndex++] = BMSguild_id;
+	groupEatOrder[eatIndex++] = BMLguild_id;
+	groupEatOrder[eatIndex++] = BMDguild_id;
+
+	groupEatOrder[eatIndex++] = MAguild_id;
+	groupEatOrder[eatIndex++] = SGguild_id;
+	groupEatOrder[eatIndex++] = MBguild_id;
+
+	setInvertTypeEatIndex(bm, LAB_DET, &eatIndex);
+	setInvertTypeEatIndex(bm, CARRION, &eatIndex);
+	setInvertTypeEatIndex(bm, REF_DET, &eatIndex);
+	//	for(i = 0; i < bm->K_num_tot_sp; i++){
+	//		printf("groupEatOrder[%d] = %d\n", i, groupEatOrder[i]);
+	//		printf("groupMovementOrder[%d] = %d\n", i, groupMovementOrder[i]);
+	//	}
+	eatIndex = 0;
+	wcOrder[eatIndex++] = MBguild_id;
+	wcOrder[eatIndex++] = PLguild_id;
+	wcOrder[eatIndex++] = PSguild_id;
+	wcOrder[eatIndex++] = DFguild_id;
+	wcOrder[eatIndex++] = ZSguild_id;
+	wcOrder[eatIndex++] = ZMguild_id;
+	wcOrder[eatIndex++] = ZLguild_id;
+	wcOrder[eatIndex++] = ZGguild_id;
+	wcOrder[eatIndex++] = CEPguild_id;
+	wcOrder[eatIndex++] = PWNguild_id;
+	wcOrder[eatIndex++] = DLguild_id;
+	wcOrder[eatIndex++] = DRguild_id;
+
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED)
+			wcOrder[eatIndex++] = guild;
+	wcOrder[eatIndex++] = PBguild_id;
+	wcOrder[eatIndex++] = DCguild_id;
+
+	for (i = eatIndex; i < bm->K_num_tot_sp; i++)
+		wcOrder[eatIndex++] = -1;
+
+	eatIndex = 0;
+	sedOrder[eatIndex++] = MBguild_id;
+	sedOrder[eatIndex++] = PLguild_id;
+	sedOrder[eatIndex++] = PSguild_id;
+	sedOrder[eatIndex++] = DFguild_id;
+	sedOrder[eatIndex++] = BOguild_id;
+	sedOrder[eatIndex++] = BDguild_id;
+	sedOrder[eatIndex++] = BCguild_id;
+	sedOrder[eatIndex++] = BBguild_id;
+	sedOrder[eatIndex++] = DLguild_id;
+	sedOrder[eatIndex++] = DRguild_id;
+	sedOrder[eatIndex++] = DCguild_id;
+
+	for (i = eatIndex; i < bm->K_num_tot_sp; i++)
+		sedOrder[eatIndex++] = -1;
+
+	eatIndex = 0;
+	epiOrder[eatIndex++] = MAguild_id;
+	epiOrder[eatIndex++] = SGguild_id;
+	epiOrder[eatIndex++] = BFSguild_id;
+	epiOrder[eatIndex++] = BFFguild_id;
+	epiOrder[eatIndex++] = BFDguild_id;
+	epiOrder[eatIndex++] = BMLguild_id;
+	epiOrder[eatIndex++] = BMSguild_id;
+	epiOrder[eatIndex++] = BMDguild_id;
+	epiOrder[eatIndex++] = BGguild_id;
+	epiOrder[eatIndex++] = CEPguild_id;
+	epiOrder[eatIndex++] = PWNguild_id;
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED)
+			epiOrder[eatIndex++] = guild;
+
+	for (i = eatIndex; i < bm->K_num_tot_sp; i++)
+		epiOrder[eatIndex++] = -1;
+	//quit("");
+	return TRUE;
+}
 /*
  * /brief This function reads in the functional group definition input file.
  *
@@ -142,7 +532,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 	FILE *inputFP;
 	int j;
 	int debug = FALSE;
-	int numExpectedTokens = 25;
+	int numExpectedTokens = 22;
 	int count = 0;
 	int habitatIndex;
 	int guild;
@@ -169,6 +559,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 
 	/* Get the first line */
 	fgets(buf, buflen, inputFP);
+	printf("buf = %s\n", buf);
 
 	/* First we need to check that the number of tokens is correct */
 	varStr = strtok(buf, seps);
@@ -201,15 +592,6 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 
 			if (debug)
 				fprintf(llogfp, "FunctGroupArray[%d].groupCode = '%s'\n", i, FunctGroupArray[i].groupCode);
-
-			// Get the index.
-			varStr = strtok(NULL, seps);
-			FunctGroupArray[i].index = atoi(varStr);
-			if (debug)
-				fprintf(llogfp, "FunctGroupArray[%d].index = %d\n", i, FunctGroupArray[i].index);
-
-			// Check that this value is within the expected range.
-			checkFGValue(FunctGroupArray[i].groupCode, FunctGroupArray[i].index, 0, bm->K_num_tot_sp);
 
 			// Get the name
 			varStr = strtok(NULL, seps);
@@ -332,12 +714,6 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 			if (debug)
 				fprintf(llogfp, "FunctGroupArray[%d].isPredator = %d\n\n", i, FunctGroupArray[i].isPredator);
 
-			/* Is Prey */
-			varStr = strtok(NULL, seps);
-			FunctGroupArray[i].isPrey = atoi(varStr);
-			if (debug)
-				fprintf(llogfp, "FunctGroupArray[%d].isPrey = %d\n", i, FunctGroupArray[i].isPrey);
-
 			/* Is Cover */
 			varStr = strtok(NULL, seps);
 			FunctGroupArray[i].isCover = atoi(varStr);
@@ -349,12 +725,6 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 			FunctGroupArray[i].isGrazer = atoi(varStr);
 			if (debug)
 				fprintf(llogfp, "FunctGroupArray[%d].isGrazer = %d\n\n", i, FunctGroupArray[i].isGrazer);
-
-			/* Is Nitrogen Dependant */
-			varStr = strtok(NULL, seps);
-			FunctGroupArray[i].isNitrogenDependant = atoi(varStr);
-			if (debug)
-				fprintf(llogfp, "FunctGroupArray[%d].isNitrogenDependant = %d\n\n", i, FunctGroupArray[i].isNitrogenDependant);
 
 			/* Is Silicon Dependant */
 			varStr = strtok(NULL, seps);

@@ -95,11 +95,15 @@ void InitAttribArray(MSEBoxModel *bm, FILE *ofp) {
 			}
 		}
 
-		for (k = 0; k < bm->K_num_prod; k++) {
-			sampleprod[k][b][attrib_id] = 0.0;
+		for (k = 0; k < bm->K_num_tot_sp; k++) {
+			if (FunctGroupArray[k].isVertebrate == FALSE && FunctGroupArray[k].isDetritus == FALSE) {
+				sampleprod[k][b][attrib_id] = 0.0;
+			}
 		}
-		for (k = 0; k < bm->K_num_eat; k++) {
-			sampleeat[k][b][attrib_id] = 0.0;
+		for (k = 0; k < bm->K_num_tot_sp; k++) {
+			if (FunctGroupArray[k].isVertebrate == FALSE && FunctGroupArray[k].isGrazer == FALSE) {
+				sampleeat[k][b][attrib_id] = 0.0;
+			}
 		}
 
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -253,10 +257,6 @@ void InvertebrateAttributes(MSEBoxModel *bm)
 				}
 			}
 		}
-		//		for (i = PLinv_id; i < bm->K_num_invert + bm->K_num_detritus; i++) {
-		//			sample = biolbiom[i][b];
-		//			samplebiom[i][z][attrib_id] += sample * samplearea[bb];
-		//		}
 
 		/* Production */
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -273,19 +273,17 @@ void InvertebrateAttributes(MSEBoxModel *bm)
 				sampleeat[i][z][attrib_id] += sample * samplearea[bb];
 			}
 		}
-		//		for (i = ZSeat_id; i < bm->K_num_eat; i++) {
-		//			sample = bioleat[i][b];
-		//			sampleeat[i][z][attrib_id] += sample * samplearea[bb];
-		//		}
-
 	}
 
 	/* Get minimum consumption term for inverts */
 	for (z = 0; z < bm->nfzones; z++) {
 		min = MAXDOUBLE;
-		for (i = 0; i < bm->K_num_eat; i++)
-			if ((sampleeat[i][z][attrib_id] > 0.0) && (sampleeat[i][z][attrib_id] < min))
-				min = sampleeat[i][z][attrib_id];
+		for (i = 0; i < bm->K_num_tot_sp; i++){
+			if (FunctGroupArray[i].isVertebrate == FALSE && FunctGroupArray[i].isGrazer == FALSE) {
+				if ((sampleeat[i][z][attrib_id] > 0.0) && (sampleeat[i][z][attrib_id] < min))
+					min = sampleeat[i][z][attrib_id];
+			}
+		}
 		mineat[z][attrib_id] = min;
 	}
 
@@ -325,9 +323,7 @@ void CharismaticAttributes(MSEBoxModel *bm, FILE *ofp) {
 		for (b = 0; b < bm->nfzones; b++)
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isVertebrate == TRUE) {
-
 					if ((FunctGroupArray[sp].speciesParams[isbird_id] > 0) || (FunctGroupArray[sp].speciesParams[ismammal_id] > 0)) {
-
 						for (j = 0; j < 5; j++)
 							sizebins[j][sp][b][i][0][attrib_id] = 0.0;
 					}
@@ -560,8 +556,8 @@ void FisheriesAttributes(MSEBoxModel *bm, FILE *ofp)
 /* Sums over the sample timestep so you have total fisheries catch (etc) for the period
  as the collected records */
 {
-	int b = 0, i = 0, k = 0, z = 0, chrt = 0, j = 0, bb = 0, nraw = 0, indx = 0, nf = 0, ij = 0, sp_id = 0, fishery_id = 0, done_already = 0, sp = 0, ltc = 0;
-	FPTYPE raw = 0, wgt = 0, lngth = 0, correct_size = 0, flagspeffortmodel;
+	int b = 0, i = 0, k = 0, z = 0, chrt = 0, j = 0, bb = 0, nraw = 0, indx = 0, nf = 0, ij = 0, sp_id = 0, fishery_id = 0, flagspeffortmodel, sp = 0, ltc = 0;
+	FPTYPE raw = 0, wgt = 0, lngth = 0, correct_size = 0;
 	int cmaxsize = bm->K_num_size - 1;
 
 	if (verbose) {
@@ -604,85 +600,101 @@ void FisheriesAttributes(MSEBoxModel *bm, FILE *ofp)
 					}
 				}
 
-				for (k = 0; k < bm->K_num_impacted_sp; k++) {
 
-					/* Check whether already done in loop above, if they have skip to next k */
-					done_already = 0;
-					switch (k) {
-					case FPL_id:
-					case FPO_id:
-					case FPS_id:
-					case FVD_id:
-					case FVV_id:
-					case FVS_id:
-					case FVB_id:
-					case FVT_id:
-					case FVO_id:
-					case FMM_id:
-					case FMN_id:
-					case FBP_id:
-					case FDD_id:
-					case FDE_id:
-					case FDS_id:
-					case FDB_id:
-					case FDC_id:
-					case FDO_id:
-					case FDF_id:
-					case FDM_id:
-					case FDP_id:
-					case SHB_id:
-					case SHD_id:
-					case SHC_id:
-					case SHP_id:
-					case SHR_id:
-					case SSK_id:
-					case PIN_id:
-					case WHB_id:
-					case WHT_id:
-						done_already = 1;
-						break;
-					case SB_id:
-					case SP_id:
-					case REP_id:
-					case WDG_id:
-					case WHS_id:
-						done_already = 0;
-						break;
-					case CEPguild_id:
-					case BFSguild_id:
-					case BFFguild_id:
-					case BFDguild_id:
-					case BGguild_id:
-					case PWNguild_id:
-					case BMDguild_id:
-					case BMLguild_id:
-					case BMSguild_id:
-					case ZLguild_id:
-						done_already = 1;
-						break;
-					case BCguild_id:
-					case MAguild_id:
-					case ZGguild_id:
-					case BDguild_id:
-					case SGguild_id:
-					case MBguild_id:
-						done_already = 0;
-						break;
-					default:
-						quit("No such species_id (%d) defined - how did it get here in the attribute calculation?\n", k);
-						break;
-					}
-
-					if (done_already)
-						continue;
-
-					/* Collect data for discard groups */
-					for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-						/* Asign values */
-						fishery[feffort_id][nf][k][b][attrib_id] += bm->CumEffort[nf][b];
-						fishery[fdiscards_id][nf][k][b][attrib_id] += bm->CumDiscards[k][nf][b];
+				for (k = 0; k < bm->K_num_tot_sp; k++) {
+					if (FunctGroupArray[k].isImpacted == TRUE) {
+						/* Ignore the groups that are not birds and not mammals - these will have been accounted for above. */
+						if (FunctGroupArray[sp].speciesParams[isbird_id] < 1 && FunctGroupArray[sp].speciesParams[ismammal_id] < 1)
+							continue;
+						/* Collect data for discard groups */
+						for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+							/* Asign values */
+							fishery[feffort_id][nf][k][b][attrib_id] += bm->CumEffort[nf][b];
+							fishery[fdiscards_id][nf][k][b][attrib_id] += bm->CumDiscards[k][nf][b];
+						}
 					}
 				}
+
+//
+//				for (k = 0; k < bm->K_num_impacted_sp; k++) {
+//
+//					/* Check whether already done in loop above, if they have skip to next k */
+//					done_already = 0;
+//					switch (k) {
+//					case FPL_id:
+//					case FPO_id:
+//					case FPS_id:
+//					case FVD_id:
+//					case FVV_id:
+//					case FVS_id:
+//					case FVB_id:
+//					case FVT_id:
+//					case FVO_id:
+//					case FMM_id:
+//					case FMN_id:
+//					case FBP_id:
+//					case FDD_id:
+//					case FDE_id:
+//					case FDS_id:
+//					case FDB_id:
+//					case FDC_id:
+//					case FDO_id:
+//					case FDF_id:
+//					case FDM_id:
+//					case FDP_id:
+//					case SHB_id:
+//					case SHD_id:
+//					case SHC_id:
+//					case SHP_id:
+//					case SHR_id:
+//					case SSK_id:
+//					case PIN_id:
+//					case WHB_id:
+//					case WHT_id:
+//						done_already = 1;
+//						break;
+//					case SB_id:
+//					case SP_id:
+//					case REP_id:
+//					case WDG_id:
+//					case WHS_id:
+//						done_already = 0;
+//						break;
+//					case CEPguild_id:
+//					case BFSguild_id:
+//					case BFFguild_id:
+//					case BFDguild_id:
+//					case BGguild_id:
+//					case PWNguild_id:
+//					case BMDguild_id:
+//					case BMLguild_id:
+//					case BMSguild_id:
+//					case ZLguild_id:
+//						done_already = 1;
+//						break;
+//					case BCguild_id:
+//					case MAguild_id:
+//					case ZGguild_id:
+//					case BDguild_id:
+//					case SGguild_id:
+//					case MBguild_id:
+//						done_already = 0;
+//						break;
+//					default:
+//						quit("No such species_id (%d) defined - how did it get here in the attribute calculation?\n", k);
+//						break;
+//					}
+//
+//					if (done_already)
+//						continue;
+//
+//					/* Collect data for discard groups */
+//					for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+//						/* Asign values */
+//						fishery[feffort_id][nf][k][b][attrib_id] += bm->CumEffort[nf][b];
+//						fishery[fdiscards_id][nf][k][b][attrib_id] += bm->CumDiscards[k][nf][b];
+//					}
+//				}
 			}
 		}
 
@@ -1003,41 +1015,44 @@ void FishAttributes(MSEBoxModel *bm, FILE *ofp)
 			min = MAXDOUBLE;
 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].isVertebrate == TRUE && FunctGroupArray[sp].speciesParams[isbird_id] < 1) {
+				if (FunctGroupArray[sp].isVertebrate == TRUE ){
+					if(FunctGroupArray[sp].speciesParams[isbird_id] < 1) {
+
 
 					/* Initialise */
 					raw1 = 0.0;
 					raw2 = 0.0;
 
-					/* Get data */
-					/* Note: Using year classes so use agemat * age classsize */
-					matage = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
-					if (matage > bm->maxage)
-						matage = bm->maxage;
-					for (chrt = 0; chrt < matage; chrt++) {
-						for (i = 0; i < bm->K_num_size; i++) {
-							contrib1 = individVERTinfo[istocknums_id][i][sp][z][attrib_id] * agelengthkey[i][chrt][sp][z][attrib_id];
-							raw1 += contrib1;
-							contrib2 = individVERTinfo[icatchnums_id][i][sp][z][attrib_id] * agelengthkey[i][chrt][sp][z][attrib_id];
-							raw2 += contrib2;
+						/* Get data */
+						/* Note: Using year classes so use agemat * age classsize */
+						matage = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] * FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
+						if (matage > bm->maxage)
+							matage = bm->maxage;
+						for (chrt = 0; chrt < matage; chrt++) {
+							for (i = 0; i < bm->K_num_size; i++) {
+								contrib1 = individVERTinfo[istocknums_id][i][sp][z][attrib_id] * agelengthkey[i][chrt][sp][z][attrib_id];
+								raw1 += contrib1;
+								contrib2 = individVERTinfo[icatchnums_id][i][sp][z][attrib_id] * agelengthkey[i][chrt][sp][z][attrib_id];
+								raw2 += contrib2;
+							}
 						}
+						/* Percentage of the stock that are juveniles */
+						pop_fraction[0][sp][z] = max(0, raw1);
+						/* Percentage of the catch that are juveniles */
+						pop_fraction[1][sp][z] = max(0, raw2);
+						/* Minimum consumption - test juveniles then adult population components */
+						eaten = stockinfo[seat_id][sp][z][attrib_id] * raw1;
+						if ((eaten > 0.0) && (eaten < min))
+							min = eaten;
+						raw = 1.0 - pop_fraction[0][sp][z];
+						eaten = stockinfo[seat_id][sp][z][attrib_id] * raw;
+						if ((eaten > 0.0) && (eaten < min))
+							min = eaten;
+					} else {
+						/* Birds */
+						if ((stockinfo[seat_id][sp][z][attrib_id] > 0.0) && (stockinfo[seat_id][sp][z][attrib_id] < min))
+							min = stockinfo[seat_id][sp][z][attrib_id];
 					}
-					/* Percentage of the stock that are juveniles */
-					pop_fraction[0][sp][z] = max(0, raw1);
-					/* Percentage of the catch that are juveniles */
-					pop_fraction[1][sp][z] = max(0, raw2);
-					/* Minimum consumption - test juveniles then adult population components */
-					eaten = stockinfo[seat_id][sp][z][attrib_id] * raw1;
-					if ((eaten > 0.0) && (eaten < min))
-						min = eaten;
-					raw = 1.0 - pop_fraction[0][sp][z];
-					eaten = stockinfo[seat_id][sp][z][attrib_id] * raw;
-					if ((eaten > 0.0) && (eaten < min))
-						min = eaten;
-				} else {
-					/* Birds */
-					if ((stockinfo[seat_id][sp][z][attrib_id] > 0.0) && (stockinfo[seat_id][sp][z][attrib_id] < min))
-						min = stockinfo[seat_id][sp][z][attrib_id];
 				}
 			}
 			/* Store result for the zone */
@@ -1191,11 +1206,11 @@ void RealStomachs(MSEBoxModel *bm, FILE *ofp) {
 	//		}
 	//	}
 
-//	CalculateTrophicLevels(bm, trueTL, intruediet, offtruediet, tottruediet, ofp);
-
-	CalculateTrophicLevels(bm, trueTL[0], intruediet, 0, ofp);
-	CalculateTrophicLevels(bm, trueTL[1], offtruediet, 1, ofp);
-	CalculateTrophicLevels(bm, trueTL[2], tottruediet, 2, ofp);
+	CalculateTrophicLevels(bm, trueTL, intruediet, offtruediet, tottruediet, ofp);
+//
+//	Calculate_Location_Trophic_Levels(bm, trueTL[0], intruediet, 0);
+//	Calculate_Location_Trophic_Levels(bm, trueTL[1], offtruediet, 1);
+//	Calculate_Location_Trophic_Levels(bm, trueTL[2], tottruediet, 2);
 
 
 	return;

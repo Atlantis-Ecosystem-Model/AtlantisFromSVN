@@ -146,8 +146,8 @@ void readAssessFlagXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 				"Currently code assumes K_num_cohorts = K_num_sampleage. This will be changed in future cases, but for now set K_num_sampleage to K_num_cohorts value\n");
 
 	/* Number of invertebrate groups who's production and consumption is sampled */
-	bm->K_num_prod = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_prod");
-	bm->K_num_eat = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_eat");
+	//bm->K_num_prod = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_prod");
+	//bm->K_num_eat = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_eat");
 
 	/* Number of fished groups in the model */
 	bm->K_num_invfished = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_invfished");
@@ -432,23 +432,25 @@ void readAssessmentParamsXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	readSpeciesParamValues(bm, groupingNode, assess_flag_id);
 
 	/* Now check these values and change if required */
-	for(sp=0; sp<bm->K_num_fished_sp; sp++){
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isFished == TRUE){
 
-		switch(FunctGroupArray[sp].groupType)
-		{
-			case AGE_STRUCTURED_BIOMASS:	/* intentional fall though */
-			case BIOMASS:
-				/* So far only doing estimates for vertebrate species */
-				if(FunctGroupArray[sp].speciesParams[assess_flag_id] == TRUE)
-					warn("%s originally set to being assessed in assess (sampling) prm, but no biomass pool groups may be assessed as yet\n", FunctGroupArray[sp].groupCode);
+			switch(FunctGroupArray[sp].groupType)
+			{
+				case AGE_STRUCTURED_BIOMASS:	/* intentional fall though */
+				case BIOMASS:
+					/* So far only doing estimates for vertebrate species */
+					if(FunctGroupArray[sp].speciesParams[assess_flag_id] == TRUE)
+						warn("%s originally set to being assessed in assess (sampling) prm, but no biomass pool groups may be assessed as yet\n", FunctGroupArray[sp].groupCode);
 
-				FunctGroupArray[sp].speciesParams[assess_flag_id] = 0.0;
-				break;
+					FunctGroupArray[sp].speciesParams[assess_flag_id] = 0.0;
+					break;
 
-			case AGE_STRUCTURED:
-				/* Do nothing */
-				break;
+				case AGE_STRUCTURED:
+					/* Do nothing */
+					break;
 
+			}
 		}
 	}
 

@@ -69,7 +69,7 @@
  */
 void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 {
-	int nf = 0, ns = 0, month = 0, sp = 0, checkmonth = 0, ij = 0, ntarg = 0, nt = 0, ntt = 0, newtarg = 0, nid = 0,
+	int nf = 0, ns = 0, month = 0, sp = 0, checkmonth = 0, ij = 0, ntarg = 0, nt = 0, ntt = 0, newtarg = 0,
 		found_it = 0, itc = 0, last_sp = 0, do_extra = 0, not_bounded = 0, rescale_needed = 0,
 		do_debug = 0, do_debug_base = 0;
 	FPTYPE totexpect_return = 0, TripLength = 0, TripCost = 0, ExpEffort = 0, ExpCatch = 0, ans = 0,
@@ -351,9 +351,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					/* New target identified */
 					if(newtarg != Not_fished_id){
 						if(!bm->SUBFISHERYtarget[nf][ns][newtarg]){
-							nid = bm->SPid[newtarg];
 							fprintf(llogfp,"Time: %e, %s subfleet %d switching to target %s\n",
-								bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[nid].groupCode);
+								bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[newtarg].groupCode);
 						}
 						bm->SUBFISHERYtarget[nf][ns][newtarg] = nt;
 					}
@@ -367,9 +366,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 								found_it = 1;
 						}
 						if(!found_it && (bm->SUBFISHERYtarget[nf][ns][sp] > 0)){
-							nid = bm->SPid[sp];
 							fprintf(llogfp,"Time: %e, %s subfleet %d switching away from %s\n",
-								bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[nid].groupCode);
+								bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode);
 							bm->SUBFISHERYtarget[nf][ns][sp] = 0;
 						}
 						/* Update overall fleet targetting list - for use in harvest model and quota trading model */
@@ -690,7 +688,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					tot_expecteffort = 0;
 					for(month=0; month<12; month++){
 						last_sp = -1;
-						for(sp=0; sp<bm->K_num_fished_sp; sp++){
+						for(sp=0; sp<bm->K_num_tot_sp; sp++){
 							if(FunctGroupArray[sp].isFished == TRUE){
 								/* If can't catch the group skip ahead */
 								if(!bm->SP_FISHERYprms[sp][nf][q_id])
@@ -741,7 +739,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					last_sp = -1;
 					rescale_effort = 0;
 					rescale_needed = 0;
-					for(sp=0; sp<bm->K_num_fished_sp; sp++){
+					for(sp=0; sp<bm->K_num_tot_sp; sp++){
 						if(FunctGroupArray[sp].isFished == TRUE){
 
 							/* If can't catch the group skip ahead */
@@ -1644,8 +1642,10 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 						}
 
 					/* Initialise quota_check */
-					for(sp=0; sp<bm->K_num_fished_sp; sp++){
-						quota_check[sp] = 0;
+					for(sp=0; sp<bm->K_num_tot_sp; sp++){
+						if(FunctGroupArray[sp].isFished == TRUE){
+							quota_check[sp] = 0;
+						}
 					}
 
 

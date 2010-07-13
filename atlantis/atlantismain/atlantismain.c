@@ -173,8 +173,7 @@ int main(int argc, char *argv[]) {
 
 	/* Set up the model */
 	setupMSEBoxModel(argc, argv, &bm);
-	//    createTableOutput(&bm);
-	//    quit("");
+
 
 	if (logfp == NULL) {
 		quit("logfp is null\n");
@@ -698,7 +697,10 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	readRunParams(bm->runprmIfname, bm);
 
 	/* Read in the functional group parameters */
-	if (readFunctionalGroupInput(bm, bm->functionGroupIfname, logfp) == FALSE)
+//	if (readFunctionalGroupInput(bm, bm->functionGroupIfname, logfp) == FALSE)
+//		quit("Failed to find functional group file\n");
+
+	if( Util_Read_Functional_Group_XML(bm, bm->functionGroupIfname, logfp) == FALSE)
 		quit("Failed to find functional group file\n");
 
 	/* Read in theFishery parameters */
@@ -1292,7 +1294,7 @@ void set_up_vvdistrib(MSEBoxModel *bm) {
  * \brief Routine to initialise box model arrays
  */
 void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
-	int prey = 0, i = 0, b = 0, nyr = 0, nid = 0, totout = 0, totfluxout = 0, nreg = 0;
+	int i = 0, b = 0, nyr = 0, nid = 0, totout = 0, totfluxout = 0, nreg = 0;
 	int numRunYears = ceil(bm->tstop/86400)/365.0 + 1;
 
 	/* Initialise MSEBoxModel arrays */
@@ -1324,7 +1326,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->stock_struct = AllocInit2DArrayInt(bm->K_num_tot_sp, bm->nbox, 0);
 	bm->v_stock_struct = AllocInit2DArrayInt(bm->K_num_tot_sp, bm->wcnz, 0);
 
-	prey = bm->K_num_vert_sp + bm->K_num_tot_sp;
+	//prey = bm->K_num_vert_sp + bm->K_num_tot_sp;
 
 	bm->coveramt = AllocInit2DArrayDouble(bm->nbox, bm->K_num_cover_types, 0.0);
 
@@ -1377,11 +1379,11 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->CumCatch = AllocInit4DArrayDouble(bm->wcnz, bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 	bm->CumDiscards = AllocInit3DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 	bm->CumEffort = AllocInit2DArrayDouble(bm->nbox, bm->K_num_fisheries, 0.0);
-	bm->CatchTS_agedistrib = AllocInit3DArrayDouble(bm->K_num_max_cohort, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
-	bm->CatchTS_agedistribOrig = AllocInit3DArrayDouble(bm->K_num_max_cohort, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
+	bm->CatchTS_agedistrib = AllocInit3DArrayDouble(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->K_num_fisheries, 0.0);
+	bm->CatchTS_agedistribOrig = AllocInit3DArrayDouble(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->K_num_fisheries, 0.0);
 	bm->DAScalc = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
-	bm->DiscardTS_agedistrib = AllocInit3DArrayDouble(bm->K_num_max_cohort, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
-	bm->DiscardTS_agedistribOrig = AllocInit3DArrayDouble(bm->K_num_max_cohort, bm->K_num_fished_sp, bm->K_num_fisheries, 0.0);
+	bm->DiscardTS_agedistrib = AllocInit3DArrayDouble(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->K_num_fisheries, 0.0);
+	bm->DiscardTS_agedistribOrig = AllocInit3DArrayDouble(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->K_num_fisheries, 0.0);
 	bm->Discards = AllocInit3DArrayDouble(bm->K_num_fisheries, bm->K_num_tot_sp, bm->nbox, 0.0);
 	bm->Effort = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
 	bm->Effort_hdistrib = AllocInit3DArrayDouble(K_num_effort_entries, bm->K_num_fisheries, bm->nbox, 0.0); // 12 months + one entry for today_effort and one entry for calc_effort
@@ -1393,7 +1395,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 
 	bm->FC_HABITATlike = AllocInit2DArrayInt(bm->K_num_cover_types, bm->K_num_fisheries, 0);
 
-	bm->FISHERYtarget = AllocInit2DArrayInt(bm->K_num_fished_sp, bm->K_num_fisheries, 0);
+	bm->FISHERYtarget = AllocInit2DArrayInt(bm->K_num_tot_sp, bm->K_num_fisheries, 0);
 	bm->OldCumEffort = AllocInit2DArrayDouble(bm->nbox, bm->K_num_fisheries, 0.0);
 	bm->OldEffort = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
 
@@ -1414,7 +1416,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->targetspbiom = AllocInit2DArrayDouble(bm->nbox, bm->K_num_tot_sp, 0.0);
 	bm->TAC_trigger = AllocInit2DArrayDouble(3, bm->K_num_fisheries, 0.0);
 	bm->TempCPUE = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
-	bm->totcatch = AllocInit1DArrayDouble(bm->K_num_fished_sp, 0.0);
+	bm->totcatch = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
 	bm->totCPUE = AllocInit1DArrayDouble(bm->K_num_fisheries, 0.0);
 	bm->totdiscards = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
 	bm->totNewEffort = AllocInit1DArrayDouble(bm->K_num_fisheries, 0.0);
@@ -1423,7 +1425,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 
 	// Not initialised.
 	bm->tseffortid = (int *) i_alloc1d(bm->K_num_fisheries);
-	bm->tseconid = (int *) i_alloc1d(bm->K_num_fished_sp);
+	bm->tseconid = (int *) i_alloc1d(bm->K_num_tot_sp);
 	bm->tsMPAid = (int *) i_alloc1d(bm->K_num_fisheries);
 
 	bm->pSPcheck = AllocInit2DArrayInt(bm->K_num_max_cohort, bm->K_num_tot_sp, 0);
@@ -1438,8 +1440,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/* Set-up market arrays */
-	bm->MARKETprms = AllocInit3DArrayDouble(K_num_market_prm, bm->K_num_fished_sp, bm->K_num_markets, 0.0);
-	bm->MARKETmonth = AllocInit3DArrayDouble(12, bm->K_num_fished_sp, bm->K_num_markets, 0.0);
+	bm->MARKETprms = AllocInit3DArrayDouble(K_num_market_prm, bm->K_num_tot_sp, bm->K_num_markets, 0.0);
+	bm->MARKETmonth = AllocInit3DArrayDouble(12, bm->K_num_tot_sp, bm->K_num_markets, 0.0);
 
 	/* Set-up fuel arrays */
 	bm->FUELprms = AllocInit1DArrayDouble(K_num_fuel_prm, 0.0);
@@ -1454,14 +1456,12 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	fprintf(llogfp,"nyr: %d, ROUNDGUARD: %e, bm->tstop: %e, bm->tassessstart: %e, bracket: %e\n", nyr, ROUNDGUARD , bm->tstop, bm->tassessstart, ((bm->tstop - bm->tassessstart)/365.0 + 1));
 
 	/* Initialise assessment arrays */
-	bm->EffortRecord = AllocInit3DArrayDouble(2, bm->K_num_fished_sp, nyr, 0.0);
-	bm->CatchRecord = AllocInit4DArrayDouble(2, bm->K_num_max_cohort, bm->K_num_fished_sp, nyr, 0.0);
-	bm->NAssess = AllocInit2DArrayDouble(K_num_assess_prms, bm->K_num_fished_sp, 0.0);
+	bm->EffortRecord = AllocInit3DArrayDouble(2, bm->K_num_tot_sp, nyr, 0.0);
+	bm->CatchRecord = AllocInit4DArrayDouble(2, bm->K_num_max_cohort, bm->K_num_tot_sp, nyr, 0.0);
+	bm->NAssess = AllocInit2DArrayDouble(K_num_assess_prms, bm->K_num_tot_sp, 0.0);
 
 	bm->NAssessNAME = (char **) c_alloc2d(20, K_num_assess_prms);
 	setAssessNameID(bm);
-
-	bm->SPid = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 
 	/* Set-up debugging arrays */
 	totout = bm->K_num_tot_sp + 2; // Extra entries for remineralisation and final flux
@@ -1704,7 +1704,6 @@ void modelshutdown(MSEBoxModel *bm) {
 
 	free1d(bm->estinitpop);
 	free2d(bm->diagnost);
-	i_free1d(bm->SPid);
 
 	/* Free memory allocated for model variable info */
 	printf("Freeing model variables\n");

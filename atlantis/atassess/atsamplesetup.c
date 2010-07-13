@@ -79,6 +79,7 @@ Changed first tassess data to tassesststart+tassessinc (so don't get 3 samples i
 
  12-05-2010 Bec Gorton
  Resize the sampleprod array to from K_num_prop to K_num_tot_sp.
+ Resized the sampleeat array from K_num_eat to K_num_tot_sp.
 
  14-05-2010 Bec Gorton
  Trunk merge 1558.
@@ -133,7 +134,6 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	//readAssessParams1st(bm->assessprmIfname,bm);
 
 	/* Set up group name vectors (for error message clarity) */
-	spNetName = (char **) c_alloc2d(15, bm->K_num_tot_assess);
 	spInvName = (char **) c_alloc2d(15, bm->K_num_invert + (bm->K_num_detritus * 2));
 
 	//    printf("Create global assessment box arrays\n");
@@ -256,12 +256,6 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	zonearea = (FPTYPE *) alloc1d(bm->nfzones);
     zoneboxes = (int *)i_alloc1d(bm->nfzones);
 
-	/* Id arrays */
-	SPfishedid = (int *) i_alloc1d(bm->K_num_invfished);
-	SPAguildid = (int *) i_alloc1d(bm->K_num_invert);
-	SPmappreyid = (int *) i_alloc1d(bm->K_num_tot_assess);
-	SPpreyid = (int *) i_alloc1d(bm->K_num_tot_assess);
-
 	/* Data storage */
 	//biolbiom = (FPTYPE **)alloc2d(bm->nbox,bm->K_num_invert+bm->K_num_detritus);
 	biolbiom = (FPTYPE ***) alloc3d(2, bm->nbox, bm->K_num_tot_sp);
@@ -272,21 +266,23 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	phys = (double **)d_alloc2d(bm->nbox,num_sampled_phy_id);
 	physprocess = (FPTYPE **) alloc2d(bm->nbox, 3);
 
+
 	/* Sampled data (mostly fisheries independent) */
-	individVERTinfo = (FPTYPE *****) d_alloc5d(2, bm->nfzones, bm->K_num_vert_sp, bm->K_num_size, K_num_individ_char);
+	individVERTinfo = (FPTYPE *****) d_alloc5d(2, bm->nfzones, bm->K_num_tot_sp, bm->K_num_size, K_num_individ_char);
+
 	invstockinfo = (FPTYPE ****) alloc4d(2, bm->nfzones, bm->K_num_tot_sp, 3);
-	pop_fraction = (FPTYPE ***) alloc3d(bm->nfzones, bm->K_num_vert_sp, 2);
+	pop_fraction = (FPTYPE ***) alloc3d(bm->nfzones, bm->K_num_tot_sp, 2);
 	samplebiom = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_tot_sp);
 	sampledetbiom = (FPTYPE ****) alloc4d(2, bm->nfzones, 2, bm->K_num_detritus);
 	sampleeat = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_tot_sp);
 	samplephys = (FPTYPE ***) alloc3d(2, bm->nfzones, num_sampled_phy_id - 2); // Don't need to sample depth and area.
 	sampleprocess = (FPTYPE ***) alloc3d(2, bm->nfzones, 3);
 	sampleprod = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_tot_sp);
-	stockinfo = (FPTYPE ****) alloc4d(2, bm->nfzones, bm->K_num_vert_sp, 11);
+	stockinfo = (FPTYPE ****) alloc4d(2, bm->nfzones, bm->K_num_tot_sp, 11);
 
 	/* Fisheries data */
-	agelengthkey = (FPTYPE *****) d_alloc5d(2, bm->nfzones, bm->K_num_vert_sp, bm->maxage, bm->K_num_size);
-	agebins = (FPTYPE *****) d_alloc5d(2, bm->K_num_size, bm->maxage, bm->nfzones, bm->K_num_vert_sp);
+	agelengthkey = (FPTYPE *****) d_alloc5d(2, bm->nfzones, bm->K_num_tot_sp, bm->maxage, bm->K_num_size);
+	agebins = (FPTYPE *****) d_alloc5d(2, bm->K_num_size, bm->maxage, bm->nfzones, bm->K_num_tot_sp);
 	fishery = (FPTYPE *****) d_alloc5d(2, bm->nbox, bm->K_num_tot_sp, bm->K_num_fisheries, 3);
 	samplenums = (FPTYPE **) alloc2d(3, bm->K_num_sampleage);
 	sizebins = (FPTYPE ******) d_alloc6d(2, 2, bm->K_num_size, bm->nfzones, bm->K_num_vert_sp, 5);
@@ -323,25 +319,27 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Temporary data processing arrays */
 	maxageclass = 0;
-	for (nsp = 0; nsp < bm->K_num_vert_sp; nsp++) {
-		if (!FunctGroupArray[nsp].speciesParams[AgeClassSize_id])
-			quit("%s ageclass size set to 0 in biology.prm correct this and restart (set to 1 if group not active)\n", FunctGroupArray[nsp].groupCode);
+	for (nsp = 0; nsp < bm->K_num_tot_sp; nsp++) {
+		if(FunctGroupArray[nsp].isVertebrate == TRUE){
+			if (!FunctGroupArray[nsp].speciesParams[AgeClassSize_id])
+				quit("%s ageclass size set to 0 in biology.prm correct this and restart (set to 1 if group not active)\n", FunctGroupArray[nsp].groupCode);
 
-		if (FunctGroupArray[nsp].speciesParams[AgeClassSize_id] > maxageclass)
-			maxageclass = (int) (FunctGroupArray[nsp].speciesParams[AgeClassSize_id]);
+			if (FunctGroupArray[nsp].speciesParams[AgeClassSize_id] > maxageclass)
+				maxageclass = (int) (FunctGroupArray[nsp].speciesParams[AgeClassSize_id]);
+		}
 	}
 	numageclass = maxageclass * bm->K_num_cohorts;
 
 	altavailfood = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
 	availfood = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
-	biom = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_vert_sp);
+	biom = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_tot_sp);
 	globalnums = (FPTYPE ***) alloc3d(2, 2, bm->K_num_macrofauna - bm->K_num_bacteria);
-	nsq = (int ****) i_alloc4d(2, bm->K_num_size, bm->nfzones, bm->K_num_vert_sp);
+	nsq = (int ****) i_alloc4d(2, bm->K_num_size, bm->nfzones, bm->K_num_tot_sp);
 	nums = (FPTYPE **) alloc2d(2, bm->K_num_macrofauna - bm->K_num_bacteria);
 	num_nyr = (FPTYPE **) alloc2d(2, numageclass);
 	oldbaby = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_charis);
 	totn = (FPTYPE *) alloc1d(3);
-	totnums = (FPTYPE ***) alloc3d(bm->nfzones, bm->K_num_vert_sp, 4);
+	totnums = (FPTYPE ***) alloc3d(bm->nfzones, bm->K_num_tot_sp, 4);
 	totsamplebiom = (FPTYPE **) alloc2d(bm->nfzones + 1, 3);
 	checkedz = (int *) i_alloc1d(bm->nfzones);
 
@@ -358,8 +356,8 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	//coefftmat = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
 	//contribvert = (FPTYPE **) alloc2d(bm->K_num_tot_sp, 2);
 	cvsample = (FPTYPE ***) alloc3d(bm->nfzones, bm->K_num_tot_sp, 3);
-	divfn = (int **) i_alloc2d(bm->nfzones, bm->K_num_vert_sp);
-	divsp = (int **) i_alloc2d(bm->nfzones, bm->K_num_invert + bm->K_num_vert_sp);
+	divfn = (int **) i_alloc2d(bm->nfzones, bm->K_num_tot_sp);
+	divsp = (int **) i_alloc2d(bm->nfzones, bm->K_num_tot_sp);
     sampledSigma = (double **)d_alloc2d(bm->nfzones, bm->K_num_tot_assess+1);
     cvphys = (double ***)d_alloc3d(bm->nfzones,num_sampled_phy_id+1,3);
     physicalSigma = (double **)d_alloc2d(bm->nfzones, num_sampled_phy_id);
@@ -391,7 +389,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	monbet = (FPTYPE **) alloc2d(bm->nfzones + 1, 2);
 	netwkindx = (FPTYPE **) alloc2d(bm->nfzones + 1, K_netwk_properties);
 	nppb = (FPTYPE *) alloc1d(bm->nfzones + 1);
-	PBRcat = (FPTYPE **) alloc2d(bm->nfzones + 1, bm->K_num_vert_sp + 1);
+	PBRcat = (FPTYPE **) alloc2d(bm->nfzones + 1, bm->K_num_tot_sp);
 	pd = (FPTYPE **) alloc2d(bm->nfzones + 1, 3);
 	pdcat = (FPTYPE **) alloc2d(bm->nfzones + 1, 3);
 	pelbin = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_pelbin);
@@ -412,7 +410,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 		nyr = (int)floor(ROUNDGUARD + (((bm->tstop / 86400.0) - bm->tassessstart)/365.0 + 1.0));
 	}
 
-	CPUEtrend = (FPTYPE **) alloc2d(nyr, bm->K_num_fished_sp);
+	CPUEtrend = (FPTYPE **) alloc2d(nyr, bm->K_num_tot_sp);
 
 	nk = bm->K_num_cohorts * nyr + 1;
 	BootResu = (FPTYPE *) alloc1d(nk);
@@ -439,10 +437,11 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	YY = (FPTYPE *) alloc1d(nkk);
 
 	max_nbs = 0;
-	for (i = 0; i < bm->K_num_fished_sp; i++) {
-		nk = bm->SPid[i];
-		if ((int) (FunctGroupArray[i].speciesParams[assess_bootstrap_id]) > max_nbs)
-			max_nbs = (int) (FunctGroupArray[i].speciesParams[assess_bootstrap_id]);
+	for (i = 0; i < bm->K_num_tot_sp; i++) {
+		if(FunctGroupArray[i].isFished == TRUE){
+			if ((int) (FunctGroupArray[i].speciesParams[assess_bootstrap_id]) > max_nbs)
+				max_nbs = (int) (FunctGroupArray[i].speciesParams[assess_bootstrap_id]);
+		}
 	}
 
 	nk = max_nbs+2;  // One spare in case of overlaps
@@ -462,7 +461,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 				maxspage = spage;
 		}
 	}
-	zoneVERTpopratio = (FPTYPE ****) alloc4d(bm->nfzones, maxspage, bm->K_num_cohorts, bm->K_num_fished_sp);
+	zoneVERTpopratio = (FPTYPE ****) alloc4d(bm->nfzones, maxspage, bm->K_num_cohorts, bm->K_num_tot_sp);
 
 	/* Allocate the memory for the vertInfoArray array*/
 	//biolInfoArray = (biolInfoStruct ***)malloc(sizeof(biolInfoStruct) * alloc4d(bm->nbox,bm->K_num_cohorts,bm->K_num_vert_sp,7);
@@ -526,7 +525,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	numyears = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
 	numsamples = (int) (ceil((bm->tstop - bm->tstart) / (bm->minfreq * 86400.0)));
 
-	bm->rand = (FPTYPE ***) alloc3d(numyears, nrand_id, bm->K_num_fished_sp);
+	bm->rand = (FPTYPE ***) alloc3d(numyears, nrand_id, bm->K_num_tot_sp);
 
 	/* Numsamples +1 for time 0 and extra +1 for time after tstop (never executed but so don't trip nextij++) */
 	bm->tassPatchy = (FPTYPE **) d_alloc2d(2, numsamples + 2);
@@ -538,11 +537,13 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 				bm->tassPatchy[b][tass_id] = bm->tassessinc / drandom(bm->minfreq, bm->maxfreq);
 				bm->tassPatchy[b][tasseat_id] = bm->teatassessinc / drandom(bm->minfreq, bm->maxfreq);
 			}
-			for (i = 0; i < bm->K_num_fished_sp; i++) {
-				for (b = 0; b < numyears; b++) {
-					bm->rand[i][startN_id][b] = Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
-					bm->rand[i][calcF_id][b] = Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
-					bm->rand[i][calcM_id][b] = Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
+			for (i = 0; i < bm->K_num_tot_sp; i++) {
+				if(FunctGroupArray[i].isFished == TRUE){
+					for (b = 0; b < numyears; b++) {
+						bm->rand[i][startN_id][b] = Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
+						bm->rand[i][calcF_id][b] = Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
+						bm->rand[i][calcM_id][b] = Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
+					}
 				}
 			}
 			WriteRandom(bm, numyears, numsamples);
@@ -556,11 +557,13 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 			bm->tassPatchy[b][tass_id] = 1.0;
 			bm->tassPatchy[b][tasseat_id] = 1.0;
 		}
-		for (i = 0; i < bm->K_num_fished_sp; i++) {
-			for (b = 0; b < numyears; b++) {
-				bm->rand[i][startN_id][b] = 1.0;
-				bm->rand[i][calcF_id][b] = 1.0;
-				bm->rand[i][calcM_id][b] = 1.0;
+		for (i = 0; i < bm->K_num_tot_sp; i++) {
+			if(FunctGroupArray[i].isFished == TRUE){
+				for (b = 0; b < numyears; b++) {
+					bm->rand[i][startN_id][b] = 1.0;
+					bm->rand[i][calcF_id][b] = 1.0;
+					bm->rand[i][calcM_id][b] = 1.0;
+				}
 			}
 		}
 	}
@@ -627,339 +630,6 @@ void setConstantSampleID(MSEBoxModel *bm)
 /* This sets the id numbers use to refer to entires in the arrays
  */
 {
-	int b;
-
-	/* Pair up K_num_invertebrate species and SPAguildid */
-	for (b = 0; b < bm->K_num_invert; b++)
-		SPAguildid[b] = Not_fished_id;
-	SPAguildid[CEPinv_id] = CEPguild_id;
-	SPAguildid[PWNinv_id] = PWNguild_id;
-	SPAguildid[BFSinv_id] = BFSguild_id;
-	SPAguildid[BFFinv_id] = BFFguild_id;
-	SPAguildid[BFDinv_id] = BFDguild_id;
-	SPAguildid[BGinv_id] = BGguild_id;
-	SPAguildid[BMDinv_id] = BMDguild_id;
-	SPAguildid[BMLinv_id] = BMLguild_id;
-	SPAguildid[BMSinv_id] = BMSguild_id;
-	SPAguildid[ZLinv_id] = ZLguild_id;
-	SPAguildid[BCinv_id] = BCguild_id;
-	SPAguildid[MBinv_id] = MBguild_id;
-	SPAguildid[MAinv_id] = MAguild_id;
-	SPAguildid[ZGinv_id] = ZGguild_id;
-	SPAguildid[BDinv_id] = BDguild_id;
-	SPAguildid[SGinv_id] = SGguild_id;
-
-	/* Pair up fished K_num_invertebrate species and SPid */
-	SPfishedid[CEPguild_id - CEPguild_id] = CEPinv_id;
-	SPfishedid[PWNguild_id - CEPguild_id] = PWNinv_id;
-	SPfishedid[BFSguild_id - CEPguild_id] = BFSinv_id;
-	SPfishedid[BFFguild_id - CEPguild_id] = BFFinv_id;
-	SPfishedid[BFDguild_id - CEPguild_id] = BFDinv_id;
-	SPfishedid[BGguild_id - CEPguild_id] = BGinv_id;
-	SPfishedid[BMDguild_id - CEPguild_id] = BMDinv_id;
-	SPfishedid[BMLguild_id - CEPguild_id] = BMLinv_id;
-	SPfishedid[BMSguild_id - CEPguild_id] = BMSinv_id;
-	SPfishedid[ZLguild_id - CEPguild_id] = ZLinv_id;
-	SPfishedid[BCguild_id - CEPguild_id] = BCinv_id;
-	SPfishedid[MBguild_id - CEPguild_id] = MBinv_id;
-	SPfishedid[MAguild_id - CEPguild_id] = MAinv_id;
-	SPfishedid[ZGguild_id - CEPguild_id] = ZGinv_id;
-	SPfishedid[BDguild_id - CEPguild_id] = BDinv_id;
-	SPfishedid[SGguild_id - CEPguild_id] = SGinv_id;
-
-	/* Pair up species and their diet/pred/prey ids */
-	SPpreyid[PLpred_id] = PLinv_id;
-	SPpreyid[PSpred_id] = PSinv_id;
-	SPpreyid[ZSpred_id] = ZSinv_id;
-	SPpreyid[ZMpred_id] = ZMinv_id;
-	SPpreyid[ZLpred_id] = ZLinv_id;
-	SPpreyid[ZGpred_id] = ZGinv_id;
-	SPpreyid[CEPpred_id] = CEPinv_id;
-	SPpreyid[PWNpred_id] = PWNinv_id;
-	SPpreyid[BDpred_id] = BDinv_id;
-	SPpreyid[BCpred_id] = BCinv_id;
-	SPpreyid[BFSpred_id] = BFSinv_id;
-	SPpreyid[BFFpred_id] = BFFinv_id;
-	SPpreyid[BFDpred_id] = BFDinv_id;
-	SPpreyid[BGpred_id] = BGinv_id;
-	SPpreyid[BMSpred_id] = BMSinv_id;
-	SPpreyid[BMLpred_id] = BMLinv_id;
-	SPpreyid[BMDpred_id] = BMDinv_id;
-	SPpreyid[MApred_id] = MAinv_id;
-	SPpreyid[MBpred_id] = MBinv_id;
-	SPpreyid[SGpred_id] = SGinv_id;
-	SPpreyid[FPLeatj_id] = FPL_id;
-	SPpreyid[FPLeata_id] = FPL_id;
-	SPpreyid[FPOeatj_id] = FPO_id;
-	SPpreyid[FPOeata_id] = FPO_id;
-	SPpreyid[FPSeatj_id] = FPS_id;
-	SPpreyid[FPSeata_id] = FPS_id;
-	SPpreyid[FVDeatj_id] = FVD_id;
-	SPpreyid[FVDeata_id] = FVD_id;
-	SPpreyid[FVVeatj_id] = FVV_id;
-	SPpreyid[FVVeata_id] = FVV_id;
-	SPpreyid[FVSeatj_id] = FVS_id;
-	SPpreyid[FVSeata_id] = FVS_id;
-	SPpreyid[FVTeatj_id] = FVT_id;
-	SPpreyid[FVTeata_id] = FVT_id;
-	SPpreyid[FVOeatj_id] = FVO_id;
-	SPpreyid[FVOeata_id] = FVO_id;
-	SPpreyid[FVBeatj_id] = FVB_id;
-	SPpreyid[FVBeata_id] = FVB_id;
-	SPpreyid[FMMeatj_id] = FMM_id;
-	SPpreyid[FMMeata_id] = FMM_id;
-	SPpreyid[FMNeatj_id] = FMN_id;
-	SPpreyid[FMNeata_id] = FMN_id;
-	SPpreyid[FBPeatj_id] = FBP_id;
-	SPpreyid[FBPeata_id] = FBP_id;
-	SPpreyid[FDDeatj_id] = FDD_id;
-	SPpreyid[FDDeata_id] = FDD_id;
-	SPpreyid[FDSeatj_id] = FDS_id;
-	SPpreyid[FDSeata_id] = FDS_id;
-	SPpreyid[FDBeatj_id] = FDB_id;
-	SPpreyid[FDBeata_id] = FDB_id;
-	SPpreyid[FDCeatj_id] = FDC_id;
-	SPpreyid[FDCeata_id] = FDC_id;
-	SPpreyid[FDOeatj_id] = FDO_id;
-	SPpreyid[FDOeata_id] = FDO_id;
-	SPpreyid[FDEeatj_id] = FDE_id;
-	SPpreyid[FDEeata_id] = FDE_id;
-	SPpreyid[FDFeatj_id] = FDF_id;
-	SPpreyid[FDFeata_id] = FDF_id;
-	SPpreyid[FDMeatj_id] = FDM_id;
-	SPpreyid[FDMeata_id] = FDM_id;
-	SPpreyid[FDPeatj_id] = FDP_id;
-	SPpreyid[FDPeata_id] = FDP_id;
-	SPpreyid[SHBeatj_id] = SHB_id;
-	SPpreyid[SHBeata_id] = SHB_id;
-	SPpreyid[SHDeatj_id] = SHD_id;
-	SPpreyid[SHDeata_id] = SHD_id;
-	SPpreyid[SHCeatj_id] = SHC_id;
-	SPpreyid[SHCeata_id] = SHC_id;
-	SPpreyid[SHPeatj_id] = SHP_id;
-	SPpreyid[SHPeata_id] = SHP_id;
-	SPpreyid[SHReatj_id] = SHR_id;
-	SPpreyid[SHReata_id] = SHR_id;
-	SPpreyid[SSKeatj_id] = SSK_id;
-	SPpreyid[SSKeata_id] = SSK_id;
-	SPpreyid[SBeatj_id] = SB_id;
-	SPpreyid[SBeata_id] = SB_id;
-	SPpreyid[SPeatj_id] = SP_id;
-	SPpreyid[SPeata_id] = SP_id;
-	SPpreyid[PINeatj_id] = PIN_id;
-	SPpreyid[PINeata_id] = PIN_id;
-	SPpreyid[REPeatj_id] = REP_id;
-	SPpreyid[REPeata_id] = REP_id;
-	SPpreyid[WDGeatj_id] = WDG_id;
-	SPpreyid[WDGeata_id] = WDG_id;
-	SPpreyid[WHBeatj_id] = WHB_id;
-	SPpreyid[WHBeata_id] = WHB_id;
-	SPpreyid[WHSeatj_id] = WHS_id;
-	SPpreyid[WHSeata_id] = WHS_id;
-	SPpreyid[WHTeatj_id] = WHT_id;
-	SPpreyid[WHTeata_id] = WHT_id;
-	SPpreyid[DLpred_id] = DLinv_id;
-	SPpreyid[DLsedpred_id] = DLsedinv_id;
-	SPpreyid[DRpred_id] = DRinv_id;
-	SPpreyid[DRsedpred_id] = DRsedinv_id;
-
-	/* Pair up species and their diet/pred/prey ids */
-	SPmappreyid[PLpred_id] = PLguild_id;
-	SPmappreyid[PSpred_id] = PSguild_id;
-	SPmappreyid[ZSpred_id] = ZSguild_id;
-	SPmappreyid[ZMpred_id] = ZMguild_id;
-	SPmappreyid[ZLpred_id] = ZLguild_id;
-	SPmappreyid[ZGpred_id] = ZGguild_id;
-	SPmappreyid[CEPpred_id] = CEPguild_id;
-	SPmappreyid[PWNpred_id] = PWNguild_id;
-	SPmappreyid[BDpred_id] = BDguild_id;
-	SPmappreyid[BCpred_id] = BCguild_id;
-	SPmappreyid[BFSpred_id] = BFSguild_id;
-	SPmappreyid[BFFpred_id] = BFFguild_id;
-	SPmappreyid[BFDpred_id] = BFDguild_id;
-	SPmappreyid[BGpred_id] = BGguild_id;
-	SPmappreyid[BMSpred_id] = BMSguild_id;
-	SPmappreyid[BMLpred_id] = BMLguild_id;
-	SPmappreyid[BMDpred_id] = BMDguild_id;
-	SPmappreyid[MApred_id] = MAguild_id;
-	SPmappreyid[MBpred_id] = MBguild_id;
-	SPmappreyid[SGpred_id] = SGguild_id;
-	SPmappreyid[FPLeatj_id] = FPL_id;
-	SPmappreyid[FPLeata_id] = FPL_id;
-	SPmappreyid[FPOeatj_id] = FPO_id;
-	SPmappreyid[FPOeata_id] = FPO_id;
-	SPmappreyid[FPSeatj_id] = FPS_id;
-	SPmappreyid[FPSeata_id] = FPS_id;
-	SPmappreyid[FVDeatj_id] = FVD_id;
-	SPmappreyid[FVDeata_id] = FVD_id;
-	SPmappreyid[FVVeatj_id] = FVV_id;
-	SPmappreyid[FVVeata_id] = FVV_id;
-	SPmappreyid[FVSeatj_id] = FVS_id;
-	SPmappreyid[FVSeata_id] = FVS_id;
-	SPmappreyid[FVTeatj_id] = FVT_id;
-	SPmappreyid[FVTeata_id] = FVT_id;
-	SPmappreyid[FVOeatj_id] = FVO_id;
-	SPmappreyid[FVOeata_id] = FVO_id;
-	SPmappreyid[FVBeatj_id] = FVB_id;
-	SPmappreyid[FVBeata_id] = FVB_id;
-	SPmappreyid[FMMeatj_id] = FMM_id;
-	SPmappreyid[FMMeata_id] = FMM_id;
-	SPmappreyid[FMNeatj_id] = FMN_id;
-	SPmappreyid[FMNeata_id] = FMN_id;
-	SPmappreyid[FBPeatj_id] = FBP_id;
-	SPmappreyid[FBPeata_id] = FBP_id;
-	SPmappreyid[FDDeatj_id] = FDD_id;
-	SPmappreyid[FDDeata_id] = FDD_id;
-	SPmappreyid[FDSeatj_id] = FDS_id;
-	SPmappreyid[FDSeata_id] = FDS_id;
-	SPmappreyid[FDBeatj_id] = FDB_id;
-	SPmappreyid[FDBeata_id] = FDB_id;
-	SPmappreyid[FDCeatj_id] = FDC_id;
-	SPmappreyid[FDCeata_id] = FDC_id;
-	SPmappreyid[FDOeatj_id] = FDO_id;
-	SPmappreyid[FDOeata_id] = FDO_id;
-	SPmappreyid[FDEeatj_id] = FDE_id;
-	SPmappreyid[FDEeata_id] = FDE_id;
-	SPmappreyid[FDFeatj_id] = FDF_id;
-	SPmappreyid[FDFeata_id] = FDF_id;
-	SPmappreyid[FDMeatj_id] = FDM_id;
-	SPmappreyid[FDMeata_id] = FDM_id;
-	SPmappreyid[FDPeatj_id] = FDP_id;
-	SPmappreyid[FDPeata_id] = FDP_id;
-	SPmappreyid[SHBeatj_id] = SHB_id;
-	SPmappreyid[SHBeata_id] = SHB_id;
-	SPmappreyid[SHDeatj_id] = SHD_id;
-	SPmappreyid[SHDeata_id] = SHD_id;
-	SPmappreyid[SHCeatj_id] = SHC_id;
-	SPmappreyid[SHCeata_id] = SHC_id;
-	SPmappreyid[SHPeatj_id] = SHP_id;
-	SPmappreyid[SHPeata_id] = SHP_id;
-	SPmappreyid[SHReatj_id] = SHR_id;
-	SPmappreyid[SHReata_id] = SHR_id;
-	SPmappreyid[SSKeatj_id] = SSK_id;
-	SPmappreyid[SSKeata_id] = SSK_id;
-	SPmappreyid[SBeatj_id] = SB_id;
-	SPmappreyid[SBeata_id] = SB_id;
-	SPmappreyid[SPeatj_id] = SP_id;
-	SPmappreyid[SPeata_id] = SP_id;
-	SPmappreyid[PINeatj_id] = PIN_id;
-	SPmappreyid[PINeata_id] = PIN_id;
-	SPmappreyid[REPeatj_id] = REP_id;
-	SPmappreyid[REPeata_id] = REP_id;
-	SPmappreyid[WDGeatj_id] = WDG_id;
-	SPmappreyid[WDGeata_id] = WDG_id;
-	SPmappreyid[WHBeatj_id] = WHB_id;
-	SPmappreyid[WHBeata_id] = WHB_id;
-	SPmappreyid[WHSeatj_id] = WHS_id;
-	SPmappreyid[WHSeata_id] = WHS_id;
-	SPmappreyid[WHTeatj_id] = WHT_id;
-	SPmappreyid[WHTeata_id] = WHT_id;
-	SPmappreyid[DLpred_id] = DLguild_id;
-	SPmappreyid[DLsedpred_id] = DLsedguild_id;
-	SPmappreyid[DRpred_id] = DRguild_id;
-	SPmappreyid[DRsedpred_id] = DRsedguild_id;
-
-	/* Pair up groups in the network submodel and their names as strings
-	 (to aid in error messages) */
-	sprintf(spNetName[PLpred_id], "%s", "PL");
-	sprintf(spNetName[DFpred_id], "%s", "DF");
-	sprintf(spNetName[PSpred_id], "%s", "PS");
-	sprintf(spNetName[ZSpred_id], "%s", "ZS");
-	sprintf(spNetName[ZMpred_id], "%s", "ZM");
-	sprintf(spNetName[ZLpred_id], "%s", "ZL");
-	sprintf(spNetName[ZGpred_id], "%s", "ZG");
-	sprintf(spNetName[CEPpred_id], "%s", "CEP");
-	sprintf(spNetName[PWNpred_id], "%s", "PWN");
-	sprintf(spNetName[BDpred_id], "%s", "BD");
-	sprintf(spNetName[BDpred_id], "%s", "BD");
-	sprintf(spNetName[BDpred_id], "%s", "BD");
-	sprintf(spNetName[BCpred_id], "%s", "BC");
-	sprintf(spNetName[BFSpred_id], "%s", "BFS");
-	sprintf(spNetName[BFFpred_id], "%s", "BFF");
-	sprintf(spNetName[BFDpred_id], "%s", "BFD");
-	sprintf(spNetName[BGpred_id], "%s", "BG");
-	sprintf(spNetName[BMSpred_id], "%s", "BMS");
-	sprintf(spNetName[BMLpred_id], "%s", "BML");
-	sprintf(spNetName[BMDpred_id], "%s", "BMD");
-	sprintf(spNetName[MApred_id], "%s", "MA");
-	sprintf(spNetName[MBpred_id], "%s", "MB");
-	sprintf(spNetName[SGpred_id], "%s", "SG");
-	sprintf(spNetName[FPLeatj_id], "%s", "FPLj");
-	sprintf(spNetName[FPLeata_id], "%s", "FPLa");
-	sprintf(spNetName[FPOeatj_id], "%s", "FPOj");
-	sprintf(spNetName[FPOeata_id], "%s", "FPOa");
-	sprintf(spNetName[FPSeatj_id], "%s", "FPSj");
-	sprintf(spNetName[FPSeata_id], "%s", "FPSa");
-	sprintf(spNetName[FVDeatj_id], "%s", "FVDj");
-	sprintf(spNetName[FVDeata_id], "%s", "FVDa");
-	sprintf(spNetName[FVVeatj_id], "%s", "FVVj");
-	sprintf(spNetName[FVVeata_id], "%s", "FVVa");
-	sprintf(spNetName[FVSeatj_id], "%s", "FVSj");
-	sprintf(spNetName[FVSeata_id], "%s", "FVSa");
-	sprintf(spNetName[FVBeatj_id], "%s", "FVBj");
-	sprintf(spNetName[FVBeata_id], "%s", "FVBa");
-	sprintf(spNetName[FVTeatj_id], "%s", "FVTj");
-	sprintf(spNetName[FVTeata_id], "%s", "FVTa");
-	sprintf(spNetName[FVOeatj_id], "%s", "FVOj");
-	sprintf(spNetName[FVOeata_id], "%s", "FVOa");
-	sprintf(spNetName[FMMeatj_id], "%s", "FMMj");
-	sprintf(spNetName[FMMeata_id], "%s", "FMMa");
-	sprintf(spNetName[FMNeatj_id], "%s", "FMNj");
-	sprintf(spNetName[FMNeata_id], "%s", "FMNa");
-	sprintf(spNetName[FBPeatj_id], "%s", "FBPj");
-	sprintf(spNetName[FBPeata_id], "%s", "FBPa");
-	sprintf(spNetName[FDDeatj_id], "%s", "FDDj");
-	sprintf(spNetName[FDDeata_id], "%s", "FDDa");
-	sprintf(spNetName[FDEeatj_id], "%s", "FDEj");
-	sprintf(spNetName[FDEeata_id], "%s", "FDEa");
-	sprintf(spNetName[FDSeatj_id], "%s", "FDSj");
-	sprintf(spNetName[FDSeata_id], "%s", "FDSa");
-	sprintf(spNetName[FDMeatj_id], "%s", "FDMj");
-	sprintf(spNetName[FDMeata_id], "%s", "FDMa");
-	sprintf(spNetName[FDPeatj_id], "%s", "FDPj");
-	sprintf(spNetName[FDPeata_id], "%s", "FDPa");
-	sprintf(spNetName[FDBeatj_id], "%s", "FDBj");
-	sprintf(spNetName[FDBeata_id], "%s", "FDBa");
-	sprintf(spNetName[FDCeatj_id], "%s", "FDCj");
-	sprintf(spNetName[FDCeata_id], "%s", "FDCa");
-	sprintf(spNetName[FDOeatj_id], "%s", "FDOj");
-	sprintf(spNetName[FDOeata_id], "%s", "FDOa");
-	sprintf(spNetName[FDFeatj_id], "%s", "FDFj");
-	sprintf(spNetName[FDFeata_id], "%s", "FDFa");
-	sprintf(spNetName[SHBeatj_id], "%s", "SHBj");
-	sprintf(spNetName[SHBeata_id], "%s", "SHBa");
-	sprintf(spNetName[SHDeatj_id], "%s", "SHDj");
-	sprintf(spNetName[SHDeata_id], "%s", "SHDa");
-	sprintf(spNetName[SHCeatj_id], "%s", "SHCj");
-	sprintf(spNetName[SHCeata_id], "%s", "SHCa");
-	sprintf(spNetName[SHPeatj_id], "%s", "SHPj");
-	sprintf(spNetName[SHPeata_id], "%s", "SHPa");
-	sprintf(spNetName[SHReatj_id], "%s", "SHRj");
-	sprintf(spNetName[SHReata_id], "%s", "SHRa");
-	sprintf(spNetName[SSKeatj_id], "%s", "SSKj");
-	sprintf(spNetName[SSKeata_id], "%s", "SSKa");
-	sprintf(spNetName[SBeatj_id], "%s", "SBj");
-	sprintf(spNetName[SBeata_id], "%s", "SBa");
-	sprintf(spNetName[SPeatj_id], "%s", "SPj");
-	sprintf(spNetName[SPeata_id], "%s", "SPa");
-	sprintf(spNetName[PINeatj_id], "%s", "PINj");
-	sprintf(spNetName[PINeata_id], "%s", "PINa");
-	sprintf(spNetName[REPeatj_id], "%s", "REPj");
-	sprintf(spNetName[REPeata_id], "%s", "REPa");
-	sprintf(spNetName[WHBeatj_id], "%s", "WHBj");
-	sprintf(spNetName[WHBeata_id], "%s", "WHBa");
-	sprintf(spNetName[WHSeatj_id], "%s", "WHSj");
-	sprintf(spNetName[WHSeata_id], "%s", "WHSa");
-	sprintf(spNetName[WHTeatj_id], "%s", "WHTj");
-	sprintf(spNetName[WHTeata_id], "%s", "WHTa");
-	sprintf(spNetName[WDGeatj_id], "%s", "WDGj");
-	sprintf(spNetName[WDGeata_id], "%s", "WDGa");
-	sprintf(spNetName[DLpred_id], "%s", "DL");
-	sprintf(spNetName[DLsedpred_id], "%s", "DLsed");
-	sprintf(spNetName[DRpred_id], "%s", "DR");
-	sprintf(spNetName[DRsedpred_id], "%s", "DRsed");
-	sprintf(spNetName[DCpred_id], "%s", "DC");
-	sprintf(spNetName[DCsedpred_id], "%s", "DCsed");
 
 	/* Pair up invertebrate groups and their names as strings (to aid in writing output) */
 	sprintf(spInvName[PLinv_id], "%s", "PL");
@@ -1000,7 +670,6 @@ void setConstantSampleID(MSEBoxModel *bm)
 /******************** Free assessment arrays ***************************/
 void freeAssess(MSEBoxModel *bm) {
 	int i, j;
-	c_free2d(spNetName);
 	c_free2d(spInvName);
 	//free2d(lwprm);
 	// free1d(limaxi);
@@ -1017,9 +686,6 @@ void freeAssess(MSEBoxModel *bm) {
 	free1d(totalarea);
 	free1d(zonearea);
     i_free1d(zoneboxes);
-	i_free1d(SPfishedid);
-	i_free1d(SPAguildid);
-	i_free1d(SPpreyid);
 	free3d(biolbiom);
 	free2d(bioleat);
 	free2d(biolprod);
@@ -1128,7 +794,6 @@ void freeAssess(MSEBoxModel *bm) {
 	free1d(ResultSorted);
 	i_free1d(nbsSort);
 	d_free4d(zoneVERTpopratio);
-	i_free1d(SPmappreyid);
 	i_free1d(checkedz);
 	d_free2d(CPUEtrend);
 	d_free2d(num_nyr);

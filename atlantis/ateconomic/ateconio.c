@@ -526,18 +526,24 @@ FILE * initPriceFile(MSEBoxModel *bm)
     fprintf(fid,"Time Fleet Subfleet");
 
 	/* Sale prices */
-	for(sp=0; sp<bm->K_num_fished_sp; sp++){
-		fprintf(fid," SalePrice-%s", FunctGroupArray[sp].groupCode);
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isFished == TRUE){
+			fprintf(fid," SalePrice-%s", FunctGroupArray[sp].groupCode);
+		}
 	}
 
 	/* Deemed values */
-	for(sp=0; sp<bm->K_num_fished_sp; sp++){
-		fprintf(fid," DeemVal-%s", FunctGroupArray[sp].groupCode);
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isFished == TRUE){
+			fprintf(fid," DeemVal-%s", FunctGroupArray[sp].groupCode);
+		}
 	}
 
 	/* Quota prices */
-	for(sp=0; sp<bm->K_num_fished_sp; sp++){
-		fprintf(fid," QuotaPrice-%s", FunctGroupArray[sp].groupCode);
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isFished == TRUE){
+			fprintf(fid," QuotaPrice-%s", FunctGroupArray[sp].groupCode);
+		}
 	}
 
 	fprintf(fid,"\n");
@@ -548,7 +554,7 @@ FILE * initPriceFile(MSEBoxModel *bm)
 
 void writePrices(FILE *fid, MSEBoxModel *bm)
 {
-    int sp = 0, nf = 0, ns = 0, spp_id = 0;
+    int sp = 0, nf = 0, ns = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write market performance measures\n");
@@ -561,20 +567,24 @@ void writePrices(FILE *fid, MSEBoxModel *bm)
 			fprintf(fid,"%e %s %d", bm->dayt, FisheryArray[nf].fisheryCode, ns);
 
 			/* Sale prices */
-			for(sp=0; sp<bm->K_num_fished_sp; sp++){
-				spp_id = bm->SPid[sp];
-				fprintf(fid," %e", bm->SP_FISHERYprms[spp_id][nf][saleprice_id]);
+			for(sp=0; sp<bm->K_num_tot_sp; sp++){
+				if(FunctGroupArray[sp].isFished == TRUE){
+					fprintf(fid," %e", bm->SP_FISHERYprms[sp][nf][saleprice_id]);
+				}
 			}
 
 			/* Deemed values */
-			for(sp=0; sp<bm->K_num_fished_sp; sp++){
-				spp_id = bm->SPid[sp];
-				fprintf(fid," %e", bm->SP_FISHERYprms[spp_id][nf][deemprice_id]);
+			for(sp=0; sp<bm->K_num_tot_sp; sp++){
+				if(FunctGroupArray[sp].isFished == TRUE){
+					fprintf(fid," %e", bm->SP_FISHERYprms[sp][nf][deemprice_id]);
+				}
 			}
 
 			/* Quota prices */
-			for(sp=0; sp<bm->K_num_fished_sp; sp++){
-				fprintf(fid," %e", bm->QuotaAlloc[nf][ns][sp][quotaprice_id]);
+			for(sp=0; sp<bm->K_num_tot_sp; sp++){
+				if(FunctGroupArray[sp].isFished == TRUE){
+					fprintf(fid," %e", bm->QuotaAlloc[nf][ns][sp][quotaprice_id]);
+				}
 			}
 			fprintf(fid,"\n");
 		}
@@ -757,9 +767,11 @@ void writeTradeMatrix(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 		/* Reinitialise the trade matrix */
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
 			for(nf2=0; nf2<bm->K_num_fisheries; nf2++){
-				for(sp=0; sp<bm->K_num_fished_sp; sp++){
-					bm->QuotaTrade[nf][nf2][sp][amttrade_id] = 0.0;
-					bm->QuotaTrade[nf][nf2][sp][numtrade_id] = 0.0;
+				for(sp=0; sp<bm->K_num_tot_sp; sp++){
+					if(FunctGroupArray[sp].isFished == TRUE){
+						bm->QuotaTrade[nf][nf2][sp][amttrade_id] = 0.0;
+						bm->QuotaTrade[nf][nf2][sp][numtrade_id] = 0.0;
+					}
 				}
 			}
 		}
@@ -807,8 +819,10 @@ FILE * initTemporalCatchFile(MSEBoxModel *bm)
     fprintf(fid,"Time Fleet Subfleet Month");
 
 	/* Catches */
-	for(sp=0; sp<bm->K_num_fished_sp; sp++){
-		fprintf(fid," Catch-%s", FunctGroupArray[sp].groupCode);
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isFished == TRUE){
+			fprintf(fid," Catch-%s", FunctGroupArray[sp].groupCode);
+		}
 	}
 
 	fprintf(fid,"\n");
@@ -819,7 +833,7 @@ FILE * initTemporalCatchFile(MSEBoxModel *bm)
 
 void writeTemporalCatches(FILE *fid, MSEBoxModel *bm)
 {
-    int sp = 0, nf = 0, ns = 0, spp_id = 0;
+    int sp = 0, nf = 0, ns = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write market performance measures\n");
@@ -832,9 +846,10 @@ void writeTemporalCatches(FILE *fid, MSEBoxModel *bm)
 			fprintf(fid,"%e %s %d %d", bm->dayt, FisheryArray[nf].fisheryCode, ns, bm->MofY);
 
 			/* Monthly Catches */
-			for(sp=0; sp<bm->K_num_fished_sp; sp++){
-				spp_id = bm->SPid[sp];
-				fprintf(fid," %e", bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id]);
+			for(sp=0; sp<bm->K_num_tot_sp; sp++){
+				if(FunctGroupArray[sp].isFished == TRUE){
+					fprintf(fid," %e", bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id]);
+				}
 			}
 
 			fprintf(fid,"\n");

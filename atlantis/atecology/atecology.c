@@ -413,7 +413,7 @@ void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo
 	 The PreyInfo array stores the biomass of each invertebrate group.
 	 **/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isPrey == TRUE) {
+		if (FunctGroupArray[guild].isVertebrate == FALSE) {
 			if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
 				PREYinfo[guild][wc_id] = 0.0;
 
@@ -1215,7 +1215,7 @@ void Sediment_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, FI
 	 Construct PREYinfo vector (for use in Eat()
 	 **/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isPrey == TRUE) {
+		if (FunctGroupArray[guild].isVertebrate == FALSE) {
 			if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
 				PREYinfo[guild][sed_id] = 0.0;
 				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
@@ -1670,12 +1670,6 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo,	
 	/* Define prawn names */
 	FPTYPE totalBiomass = 0, grazeEaten = 0;
 
-	/* Define detritus names */
-	//FPTYPE DLscale = 0, DRscale = 0;
-
-	/* Define habitat modification names */
-	FPTYPE end_date = 0, BEDmultA = 0, BEDmultB = 0, BEDstart = 0, BEDperiod = 0;
-
 	/* Define ecological indicators */
 	FPTYPE DivHere = 0, InfEpiRatio = 0;
 
@@ -1773,7 +1767,7 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo,	
 	 Construct PREYinfo vector (for use in Eat()
 	 **/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isPrey == TRUE) {
+		if (FunctGroupArray[guild].isVertebrate == FALSE) {
 			if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
 				PREYinfo[guild][wc_id] = 0.0;
 				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
@@ -2610,7 +2604,7 @@ static void Reconcile_Global_Values(MSEBoxModel *bm, BoxLayerValues *boxLayerInf
 
 	if (it_count != 1) {
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].isPrey == TRUE) {
+			if (FunctGroupArray[guild].isVertebrate == FALSE) {
 				for (hab = wc_id; hab <= epi_id; hab++) {
 					FunctGroupArray[guild].processProps[0].preyEaten[hab] += FunctGroupArray[guild].processProps[0].preyEatenGlobal[processType][hab];
 				}

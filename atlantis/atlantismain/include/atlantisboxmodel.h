@@ -226,12 +226,16 @@
 					move to a parallel platform in the future.
 					Removed the atEcologyStructure from the model.
 
-                    01-03-2010 Bec Gorton
+					01-03-2010 Bec Gorton
                     Added variables to the MSEBoxModel structure to store information about larval dispersion.
 
                     19-04-2010 Bec Gorton
                     Increased the number of physical parameters that are sampled in the assessment module.
-*
+
+					17-05-2010 Bec Gorton
+					Replaced the K_num_prod value with a check for isVertebrate = FALSE && IsDetritus = FALSE.
+					Replaced the K_num_eat with with a check for isVertebrate = FALSE && isGrazer = TRUE.
+
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -4017,13 +4021,13 @@ typedef struct
 	FPTYPE **initreg_prop;	    /* Inital split of biomasses between reporting regions for biomass output */
 	FPTYPE **lastreg_prop;	    /* Inital split of biomasses between reporting regions for biomass output */
 
-	int *PREYid;				/* ID for prey groups - used for calculating overall biomasses */
+	//int *PREYid;				/* ID for prey groups - used for calculating overall biomasses */
 	//int *SPtoGUILD;				/* Mapping from species ID to guild ID */
 	//int *GUILDtoSP;				/* Mapping from guild ID to species ID */
 	int *regID;				    /* ID for each box indicating which biomass reporting region it is in */
 	int ***HABITATlike;			/* Habitat preferences */
-	int *SPnid2guild;			/* ID mapping of vertebrate forage ids to guild ids */
-	int *SPmove2guild;			/* ID mapping of invertebrate movement ids to guild ids */
+	//int *SPnid2guild;			/* ID mapping of vertebrate forage ids to guild ids */
+	//int *SPmove2guild;			/* ID mapping of invertebrate movement ids to guild ids */
 	int **stock_struct;			/* Array mapping stocks to boxes */
 	int **v_stock_struct;		/* Array mapping stocks to layers */
 
@@ -4097,8 +4101,8 @@ typedef struct
 
 	int K_num_fisheries;    /* Maximum number of fisheries in the model */
 	int K_num_subfleet;		/* Maximum number of subfleets (vessel types) in the model */
-	int K_num_impacted_sp;  /* Maximum number of groups impacted by fishing directly or indirectly */
-	int	K_num_fished_sp;    /* Maximum number of groups directly impacted by fisheries */
+	//int K_num_impacted_sp;  /* Maximum number of groups impacted by fishing directly or indirectly */
+	//int	K_num_fished_sp;    /* Maximum number of groups directly impacted by fisheries */
 	//int	K_num_fishedtac_sp; /* Maximum number of groups under a TAC in the model */
 	int K_max_num_zoning;   /* Maximum number of fisheries zonings in the model */
 	int K_num_basket;       /* Maximum number of groups in a basket or companion quota in the model */
@@ -4197,7 +4201,7 @@ typedef struct
 	FPTYPE **FISHERYprms;	  /**< Array of fisheries specific parameters */
 	FPTYPE ***SP_FISHERYprms; /**< Array of species specific fisheries parameters */
 	char **SP_FISHERYprmsName;	  /**< Array of species specific fisheries parameters names*/
-	int	*SPid;				  /**< ID mapping of species ids to fisheries species ids */
+	//int	*SPid;				  /**< ID mapping of species ids to fisheries species ids */
 
 	int **sp_basket;		  /**< ID of species in basket */
 	int **FISHERYtarget;      /**< Fishery targeting (flag indicating whether group is targeted by fishery) */
@@ -4366,8 +4370,8 @@ typedef struct
 	int			K_num_detritus;    /* Total number of detritus groups in the model */
 	int			K_num_eweinvert;   /* Total number of invertebrate groups in the ecopath submodel */
 	int			K_num_charis;      /* Total number of charismatic groups in the model */
-	int			K_num_prod;		   /* Number of invertebrates record production for */
-	int			K_num_eat;		   /* Number of invertebrates record comsumption for */
+	//int			K_num_prod;		   /* Number of invertebrates record production for */
+	//int			K_num_eat;		   /* Number of invertebrates record comsumption for */
 	int			K_num_invfished;   /* Number of fished invertebrate groups */
 	int			K_num_size;		   /* Number of vertebrate size bins */
 	int			K_num_sampleage;   /* Number of age classes sampled */

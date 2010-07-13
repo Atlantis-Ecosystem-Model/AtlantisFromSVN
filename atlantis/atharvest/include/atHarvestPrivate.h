@@ -34,5 +34,6 @@ FPTYPE **TotCumCatch;
 
 int **FisherySpeciesCatchFlags; /* Array to hold a flag for each fishery/species combinations to indicate which species are fished by which fisheries */
 
+int Q_max_num_changes, mFC_max_num_changes;
 
 #endif /* ATHARVESTPRIVATE_H_ */

@@ -126,9 +126,9 @@ double Ecology_Get_Species_LMort(MSEBoxModel *bm, FILE *llogfp, int speciesIndex
 	 * environment factors such as temperature etc in ParameterQ10().
 	 */
 	if(ageClass == juv_id)
-		mL = bm->SP_prms[speciesIndex][jmL_id];
+		mL = FunctGroupArray[speciesIndex].cohortSpeciesParams[juv_id][mL_id];
 	else
-		mL = bm->SP_prms[speciesIndex][mL_id];
+		mL = FunctGroupArray[speciesIndex].cohortSpeciesParams[adult_id][mL_id];
 
 	/* Now get the scaling factor to apply */
 	if(numMortChanges[speciesIndex][ageClass][box] > 0){

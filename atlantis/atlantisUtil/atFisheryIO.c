@@ -55,6 +55,7 @@ int readFisheryInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 	/* Get the first line */
 	fgets ( buf, buflen, inputFP );
 
+
 	/* First we need to check that the number of tokens is correct */
 	varStr = strtok ( buf, seps );
 	while(varStr != NULL){
@@ -63,6 +64,7 @@ int readFisheryInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 	}
 
 	if(count != numExpectedTokens){
+		fprintf(stderr, "%s", buf);
 		quit("\n\nERROR: The Fishery input file does not have the correct number of columns %d it has %d columns\n\n", numExpectedTokens, count);
 	}
 

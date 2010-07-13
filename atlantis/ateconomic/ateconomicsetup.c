@@ -1285,7 +1285,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	int  nsubfleet = bm->K_num_subfleet;
 	int  ncells = bm->nbox;
 	int  counter;
-	int  nsp = bm->K_num_fished_sp;
+	int  nsp = bm->K_num_tot_sp;
 
 	if ((infile = fopen(filename, "rt")) == NULL)
 	{
@@ -1438,7 +1438,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	bm->prop_spareend = readEconValue(bm->ecotest, infile, no_checking, "prop_spareend");
 
 	/* Tax information */
-	readkeyprm_darray_checked(infile, no_checking, FixedMinTax, &FixedMinTaxi, &nsp, bm->K_num_fished_sp);
+	readkeyprm_darray_checked(infile, no_checking, FixedMinTax, &FixedMinTaxi, &nsp, bm->K_num_tot_sp);
 
 
     printf("********");
@@ -1810,7 +1810,7 @@ void economicPostLoadArrayAllocation(MSEBoxModel *bm)
 	portweight = AllocInit1DArrayDouble(bm->K_num_ports, 0.0);
 	prop_tow_time = AllocInit3DArrayDouble(bm->nbox, bm->K_num_subfleet, bm->K_num_fisheries, 1.0);
 	quota_left = AllocInit2DArrayDouble(bm->K_num_reg, bm->K_num_tot_sp, 0.0);
-	quota_check = AllocInit1DArrayDouble(bm->K_num_fished_sp, 0.0);
+	quota_check = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
 	raw_pi = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
 	redo_effort = AllocInit1DArrayInt(12, 0);
 	RegCatch = AllocInit4DArrayDouble(bm->K_num_tot_sp, bm->K_num_reg, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);

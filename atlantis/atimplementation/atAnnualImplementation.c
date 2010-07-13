@@ -520,8 +520,10 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 		/* Do gear shifts - based on stock size */
 		if (bm->FISHERYprms[fishery_id][flagchangeSEL_id] == change_dynamic) {
 			/* To do a rapid change irrespective of the shape of the gear, actually apply it to the q per species */
-			for (sp = 0; sp < bm->K_num_impacted_sp; sp++) {
-				bm->SP_FISHERYprms[sp][fishery_id][q_id] *= effort_scale[fishery_id][target_tac_id];
+			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+				if(FunctGroupArray[sp].isImpacted == TRUE){
+					bm->SP_FISHERYprms[sp][fishery_id][q_id] *= effort_scale[fishery_id][target_tac_id];
+				}
 			}
 		}
 

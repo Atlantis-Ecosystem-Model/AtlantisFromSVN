@@ -114,7 +114,6 @@ extern char **cohortParamStrings;
 
 extern FPTYPE X_SiN;
 
-void 	createTableOutput(MSEBoxModel *bm);
 void 	setupParamStrings(MSEBoxModel *bm);
 void 	checkFGValue(char *code, int value, int min, int max);
 
@@ -416,7 +415,6 @@ typedef struct {
     int isFished;						/**< True if the functional group is fished.*/
     int isTAC;							/**< True if the functional groups is under a TAC */
     int isProducer;                     /**< True if this functional group produces */
-    int isPrey;                         /**< True if this functional group is prey */
     int isCover;                        /**< True if this functional group is a cover species */
     int isGrazer;                       /**< True if this functional group is a grazer */
 	int isConsumer;
@@ -426,13 +424,13 @@ typedef struct {
 	int isInfauna;
 	int isEpiFauna;
 	int isPrimaryProducer;
+	int isMicroFauna;
 
 	//int isConsumer;
 	int isOncePerDt;					/**< True if this functional group is only executed once per time step */
 	int isWCActiveOnly;					/**< True if a phytoplankton group - so mortality in watercolumn not stored in diagnostics (as typically annoyed) */
 	int isDetritus;						/**< true if the group is either DR. DL or DC*/
 	int isDetritusEater;				/**< true if the group eats DR or DL*/
-    int isNitrogenDependant;    		/**< If True then nitrogen is traced for this group */
     int isSiliconDependant;            /**< If True then silicon is traced for this group */
 	FPTYPE secondNutrient;
     int    secondNutrientTracerIndex;
@@ -555,6 +553,7 @@ PhysioChemStruct *PhysioChemArray;
 //int NHguild_id, NOguild_id, Siguild_id, Feguild_id, O2guild_id, DSiguild_id, DONguild_id;
 
 int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp);
+int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp);
 int readFisheryInput(MSEBoxModel *bm, char *fileName, FILE *llogfp);
 void freeFisheryMemory(MSEBoxModel *bm);
 void freeFunctionalGroupMemory(MSEBoxModel *bm);

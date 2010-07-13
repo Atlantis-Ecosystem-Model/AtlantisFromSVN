@@ -1881,7 +1881,7 @@ void Harvest_Scale_Q(MSEBoxModel *bm, int species, int fishery, double start, do
 	}
 
 	/* Allocate a new array */
-	tempArray = AllocInit4DArrayDouble(3, Q_max_num_changes, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
+	tempArray = AllocInit4DArrayDouble(3, Q_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	/* Now insert the new value in the correct place */
 	Copy_Change_Values(bm, Qchange[species][fishery], tempArray[species][fishery], bm->SP_FISHERYprms[species][fishery][Q_num_changes_id],
@@ -1912,7 +1912,7 @@ void Harvest_Scale_mFC(MSEBoxModel *bm, int species, int fishery, double start, 
 	/* Increase the number of scaling events */
 	bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id]++;
 
-	if (((int)bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id]) > mFC_num_changes_id) {
+	if (((int)bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id]) > mFC_max_num_changes) {
 		mFC_max_num_changes = bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id];
 	}
 
@@ -1926,7 +1926,7 @@ void Harvest_Scale_mFC(MSEBoxModel *bm, int species, int fishery, double start, 
 
 
 	/* Allocate a new array */
-	tempArray =  AllocInit4DArrayDouble ( 3, Q_max_num_changes, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0 );
+	tempArray =  AllocInit4DArrayDouble ( 3, Q_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0 );
 
 	/* Now insert the new value in the correct place */
 	Copy_Change_Values(bm, mFCchange[species][fishery], tempArray[species][fishery], bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id],

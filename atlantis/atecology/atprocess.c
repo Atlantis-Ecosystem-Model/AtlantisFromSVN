@@ -148,10 +148,10 @@ static FPTYPE Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, FPTYPE
 {
 	FPTYPE hN = 0, xx = 0;
 
-//	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-//		fprintf(bm->logFile, "nut_case = %d, micro_case = %d, amt_din = %.20e, amt_si = %.20e, amt_fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e\n",
-//				nut_case, micro_case, amt_din, amt_si, amt_fe, KN_sp, KS_sp, KF_sp);
-//	}
+	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+		fprintf(bm->logFile, "nut_case = %d, micro_case = %d, amt_din = %.20e, amt_si = %.20e, amt_fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e\n",
+				nut_case, micro_case, amt_din, amt_si, amt_fe, KN_sp, KS_sp, KF_sp);
+	}
 	if(!micro_case){
 		/* Si and N limitation only */
 		switch(nut_case)
@@ -380,7 +380,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 	//TODO: Check that BB and PB will be ignored when we turn off the groupEatOrder.
     for(i = 0; i < bm->K_num_tot_sp; i++){
     	preyID = groupEatOrder[i];
-        if(FunctGroupArray[preyID].isPrey == TRUE){
+        if(FunctGroupArray[preyID].isVertebrate == FALSE){
         	for(habitat = wc_id; habitat <= epi_id; habitat++)
         		spGRAZEinfo[preyID][habitat] = 0.0;
 
@@ -437,7 +437,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
         /* calculate the biomass actually eaten of each prey group */
 		for(i = 0; i < bm->K_num_tot_sp; i++){
 			for(habitat = wc_id; habitat <= epi_id; habitat++){
-				if(FunctGroupArray[i].isPrey == TRUE){
+				if(FunctGroupArray[i].isVertebrate == FALSE){
 					spGRAZEinfo[i][habitat] = EATINGinfo[i][habitat] * CLEAR;
 				}
 			}
@@ -458,7 +458,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
             /* calculate the amount actually eaten of each prey group */
 			for(i = 0; i < bm->K_num_tot_sp; i++){
 				for(habitat = wc_id; habitat <= epi_id; habitat++){
-					if(FunctGroupArray[i].isPrey == TRUE){
+					if(FunctGroupArray[i].isVertebrate == FALSE){
 						spGRAZEinfo[i][habitat] = EATINGinfo[i][habitat] * CLEAR/ tot_prey;
 					}
 				}
@@ -472,7 +472,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 			if(CLEAR < 0.0) CLEAR = 0.0;
 
 			for(i = 0; i < bm->K_num_tot_sp; i++){
-				if(FunctGroupArray[i].isPrey == TRUE){
+				if(FunctGroupArray[i].isVertebrate == FALSE){
                    	for(habitat = wc_id; habitat <= epi_id; habitat++){
                         spGRAZEinfo[i][habitat] = EATINGinfo[i][habitat] * CLEAR;
                     }
@@ -493,7 +493,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 		if(CLEAR < 0.0) CLEAR = 0.0;
 
 		for(i = 0; i < bm->K_num_tot_sp; i++){
-			if(FunctGroupArray[i].isPrey == TRUE){
+			if(FunctGroupArray[i].isVertebrate == FALSE){
 				for(habitat = wc_id; habitat <= epi_id; habitat++){
                     spGRAZEinfo[i][habitat] = EATINGinfo[i][habitat] * EATINGinfo[i][habitat] * CLEAR;
                 }
@@ -522,7 +522,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 		step1 = 0;
 
 		for(i = 0; i < bm->K_num_tot_sp; i++){
-			if(FunctGroupArray[i].isPrey == TRUE){
+			if(FunctGroupArray[i].isVertebrate == FALSE){
             	 for(habitat = wc_id; habitat <= epi_id; habitat++){
                     FEEDinfo[i][habitat] = EATINGinfo[i][habitat] * Mich_Ment(EATINGinfo[i][habitat], KL_sp);
                     step1 += FEEDinfo[i][habitat];
@@ -542,7 +542,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 
 
 		for(i = 0; i < bm->K_num_tot_sp; i++){
-			if(FunctGroupArray[i].isPrey == TRUE){
+			if(FunctGroupArray[i].isVertebrate == FALSE){
 				for(habitat = wc_id; habitat <= epi_id; habitat++){
                     spGRAZEinfo[i][habitat] = EATINGinfo[i][habitat] * CLEAR * mum_sp * FEEDinfo[i][habitat];
                 }
@@ -561,7 +561,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
          /* calculate the amount actually eaten of each prey group */
 
 		for(i = 0; i < bm->K_num_tot_sp; i++){
-			if(FunctGroupArray[i].isPrey == TRUE){
+			if(FunctGroupArray[i].isVertebrate == FALSE){
 				for(habitat = wc_id; habitat <= epi_id; habitat++){
 					spGRAZEinfo[i][habitat] = EATINGinfo[i][habitat] * CLEAR/ tot_prey;
 				}
@@ -592,7 +592,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
    for(preyID = 0; preyID < bm->K_num_tot_sp; preyID++){
 		i = groupEatOrder[preyID];
 
-        if(FunctGroupArray[i].isPrey == TRUE){
+        if(FunctGroupArray[i].isVertebrate == FALSE){
 
 			/* if not epibenthic predator convert epibenthic prey back to m-2 */
 			if(FunctGroupArray[sp_id].habitat_type != EPIFAUNA){
@@ -633,7 +633,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 	/**/
 	if(!(_finite(graze_live))){
         for(i = 0; i < bm->K_num_tot_sp; i++){
-            if(FunctGroupArray[i].isPrey == TRUE){
+            if(FunctGroupArray[i].isVertebrate == FALSE){
                 for(habitat = wc_id; habitat <= epi_id; habitat++){
                     fprintf(llogfp,"box: %d, pred %s eats %e %s, wcLayerThick: %e, smLayerThick: %e, EATINGinfo: %e, CLEAR: %e\n",
                         bm->current_box, FunctGroupArray[sp_id].groupCode, spGRAZEinfo[i][habitat], FunctGroupArray[i].groupCode, wcLayerThick, smLayerThick, EATINGinfo[i][habitat], CLEAR);
@@ -668,7 +668,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPT
 					   FPTYPE **spGRAZEinfo)
 {
 	FPTYPE SPmort = 0, SPmortNH = 0, SPgrazePB = 0, SPgrazeBB = 0, SPgrazeDR = 0, SPgrazeDL = 0, SPprodnDET = 0;
-	double mL_SP = Ecology_Get_Species_LMort(bm, llogfp, sp_id, adult_id, bm->current_box)  + mL_other;
+	FPTYPE mL_SP = Ecology_Get_Species_LMort(bm, llogfp, guild, adult_id, bm->current_box)  + mL_other;
 	FPTYPE mQ_SP = FunctGroupArray[guild].cohortSpeciesParams[cohort][mQ_id];
 	FPTYPE FDM_SP = FunctGroupArray[guild].speciesParams[FDMort_id];
 	FPTYPE FDG_SP = FunctGroupArray[guild].speciesParams[FDG_id];

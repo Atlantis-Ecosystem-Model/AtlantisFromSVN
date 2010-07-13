@@ -129,7 +129,7 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 						catch_count = Harvest_Get_TotCumCatch(sp, nf);;
 						discard_count = bm->TotCumDiscards[sp][nf];
 
-						if(bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (sp < bm->K_num_fished_sp))){
+						if(bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (FunctGroupArray[sp].isFished == TRUE))){
 							/* Include discards in the count if they are a species of concern and they aren't already counted (don't want to double dip) */
 							catch_count += FunctGroupArray[sp].speciesParams[sp_concern_id] * bm->TotCumDiscards[sp][nf];
 						}
@@ -436,7 +436,7 @@ void Marginal_Rent_Calc(MSEBoxModel *bm, FILE *llogfp)
  */
 void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 {
-	int nf = 0, ns = 0, sp = 0, mth = 0, spp_id = 0, in_quota = 0;
+	int nf = 0, ns = 0, sp = 0, mth = 0, in_quota = 0;
 	FPTYPE totLeasePrice = 0, current_GDP = 0, price_coefft = 0, price_coefftsq = 0, cost_coefft = 0,
 		prev_fill_coefft = 0, prev_fill_coefftsq = 0, part_fill_coefft = 0,	part_fill_coefftsq = 0,
 		bind_coefft = 0, tac_trend_coefft = 0, const_coefft = 0, past_cum_catch = 0, this_cum_catch = 0,
@@ -520,7 +520,6 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 							continue;
 						}
 
-						spp_id = bm->SPid[sp];
 						past_cum_catch = 0;
 						this_cum_catch = 0;
 
@@ -530,7 +529,6 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 						}
 
 						/* Add small_num to anything that will be logged so that don't run the risk of trying to log zero */
-						price = bm->SP_FISHERYprms[spp_id][nf][saleprice_id];
 						if(price < bm->minValue){
 							if(bm->UseMinValue){
 								/* Use a minimum value */

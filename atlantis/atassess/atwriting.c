@@ -593,6 +593,7 @@ void writeIndivids(FILE *fid, MSEBoxModel *bm, int ij, int id) {
 					fprintf(fid, "\n");
 				}
 			}
+
 		}
 	}
 
@@ -716,7 +717,7 @@ void writePhyss(FILE *fid, MSEBoxModel *bm, int ij, int id) {
  *
  */
 FILE * Init_Biom_File(MSEBoxModel *bm, char *fname) {
-	int i = 0;
+	int sp;
 	FILE *fid;
 
 	/* Create file */
@@ -726,9 +727,17 @@ FILE * Init_Biom_File(MSEBoxModel *bm, char *fname) {
 	/* Column definitions */
 	fprintf(fid, "#Time Zone ");
 
-	for (i = PLinv_id; i < DRsedinv_id; i++) {
-		fprintf(fid, "%s ", spInvName[i]);
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isVertebrate == FALSE) {
+			if (FunctGroupArray[sp].isDetritus == TRUE) {
+				fprintf(fid, "%s ", FunctGroupArray[sp].groupCode);
+				fprintf(fid, "%ssed ", FunctGroupArray[sp].groupCode);
+			} else {
+				fprintf(fid, "%s ", FunctGroupArray[sp].groupCode);
+			}
+		}
 	}
+
 	fprintf(fid, "#\n");
 
 	/* Return file pointer */
@@ -861,7 +870,7 @@ void writeCatchs(FILE *fid, MSEBoxModel *bm, int ij, int id) {
  *
  */
 FILE *Init_Prod_File(MSEBoxModel *bm, char *fname) {
-	int i = 0;
+	int sp;
 	FILE *fid;
 
 	/* Create file */
@@ -870,9 +879,13 @@ FILE *Init_Prod_File(MSEBoxModel *bm, char *fname) {
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone ");
-	for (i = PLinv_id; i < DLinv_id; i++) {
-		fprintf(fid, "%sp ", spInvName[i]);
+
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isDetritus == FALSE) {
+			fprintf(fid, "%sp ", FunctGroupArray[sp].groupCode);
+		}
 	}
+
 	fprintf(fid, "#\n");
 
 	/* Return file pointer */
@@ -899,8 +912,11 @@ void writeProds(FILE *fid, MSEBoxModel *bm, int ij, int id) {
 		fprintf(fid, "%d ", z);
 
 		/* Write Info */
-		for (j = 0; j < bm->K_num_prod; j++)
-			fprintf(fid, "%.8g ", sampleprod[j][z][id]);
+		for (j = 0; j < bm->K_num_tot_sp; j++) {
+			if (FunctGroupArray[j].isVertebrate == FALSE && FunctGroupArray[j].isDetritus == FALSE) {
+				fprintf(fid, "%.8g ", sampleprod[j][z][id]);
+			}
+		}
 
 		/* New line */
 		fprintf(fid, "\n");
@@ -915,7 +931,7 @@ void writeProds(FILE *fid, MSEBoxModel *bm, int ij, int id) {
  *
  */
 FILE * Init_Eat_File(MSEBoxModel *bm, char *fname) {
-	int i = 0;
+	int sp;
 	FILE *fid;
 
 	/* Create file */
@@ -924,8 +940,10 @@ FILE * Init_Eat_File(MSEBoxModel *bm, char *fname) {
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone ");
-	for (i = ZSinv_id; i < MAinv_id; i++) {
-		fprintf(fid, "%se ", spInvName[i]);
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isGrazer == FALSE) {
+			fprintf(fid, "%s ", FunctGroupArray[sp].groupCode);
+		}
 	}
 	fprintf(fid, "#\n");
 
@@ -953,8 +971,11 @@ void writeEats(FILE *fid, MSEBoxModel *bm, int ij, int id) {
 		fprintf(fid, "%d ", z);
 
 		/* Write Info */
-		for (j = 0; j < bm->K_num_eat; j++)
-			fprintf(fid, "%.8g ", sampleeat[j][z][id]);
+		for (j = 0; j < bm->K_num_tot_sp; j++) {
+			if (FunctGroupArray[j].isVertebrate == FALSE && FunctGroupArray[j].isGrazer == FALSE) {
+				fprintf(fid, "%.8g ", sampleeat[j][z][id]);
+			}
+		}
 
 		/* New line */
 		fprintf(fid, "\n");
@@ -1021,9 +1042,6 @@ FILE * Init_InDiet_File(MSEBoxModel *bm, char *fname) {
 
 	Write_Assessed_Group_Names(bm, fid);
 
-	//for (i = PLpred_id; i < DCsedpred_id + 1; i++) {
-	//	fprintf(fid, "%s ", spNetName[i]);
-	//}
 	fprintf(fid, "#\n");
 
 	/* Return file pointer */
@@ -1117,9 +1135,6 @@ FILE * Init_TL_File(MSEBoxModel *bm, char *fname) {
 
 	Write_Assessed_Group_Names(bm, fid);
 
-	//	for (i = PLpred_id; i < DCsedpred_id + 1; i++) {
-	//		fprintf(fid, "%s ", spNetName[i]);
-	//	}
 	fprintf(fid, "#\n");
 
 	/* Return file pointer */
@@ -2154,7 +2169,6 @@ void writeSois(FILE *fid, MSEBoxModel *bm, int ij) {
  *
  */
 FILE * Init_Oi_File(MSEBoxModel *bm, char *fname) {
-	int i = 0;
 	FILE *fid;
 
 	/* Create file */
@@ -2163,9 +2177,9 @@ FILE * Init_Oi_File(MSEBoxModel *bm, char *fname) {
 
 	/* Column definitions */
 	fprintf(fid, "#Time Location ");
-	for (i = PLinv_id; i < DLpred_id; i++) {
-		fprintf(fid, "%s ", spNetName[i]);
-	}
+
+	Write_Non_Detritus_Assessed_Group_Names(bm, fid);
+
 	fprintf(fid, "#\n");
 
 	/* Return file pointer */
@@ -2260,9 +2274,6 @@ FILE * initMortFile(MSEBoxModel *bm) {
 
 	Write_Non_Detritus_Assessed_Group_Names(bm, fid);
 
-	//	for (i = PLinv_id; i < DLpred_id; i++) {
-	//		fprintf(fid, "%s ", spNetName[i]);
-	//	}
 	fprintf(fid, "#\n");
 
 	/* Return file pointer */
@@ -2497,32 +2508,32 @@ FILE * initAssessFile(MSEBoxModel *bm) {
  *
  **/
 void writeAssessResults(FILE *fid, MSEBoxModel *bm, int ij) {
-	int sp = 0, k = 0, indx = 0, assess_flag_sp = 0;
+	int sp = 0, k = 0, assess_flag_sp = 0;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write stock numbers\n");
 
-	for (indx = 0; indx < bm->K_num_fished_sp; indx++) {
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isFished == TRUE) {
 
-		sp = bm->SPid[indx];
+			/* Only write assessment results if actually assessed */
+			assess_flag_sp = (int) (FunctGroupArray[sp].speciesParams[assess_flag_id]);
+			if (!assess_flag_sp)
+				continue;
 
-		/* Only write assessment results if actually assessed */
-		assess_flag_sp = (int) (FunctGroupArray[sp].speciesParams[assess_flag_id]);
-		if (!assess_flag_sp)
-			continue;
+			/* Write Time */
+			fprintf(fid, "%d ", ij);
 
-		/* Write Time */
-		fprintf(fid, "%d ", ij);
+			/* Write Species */
+			fprintf(fid, "%s ", FunctGroupArray[sp].groupCode);
 
-		/* Write Species */
-		fprintf(fid, "%s ", FunctGroupArray[sp].groupCode);
+			/* Write Info */
+			for (k = est_med_recruit_id; k < K_num_assess_prms; k++)
+				fprintf(fid, "%.8g ", bm->NAssess[sp][k]);
 
-		/* Write Info */
-		for (k = est_med_recruit_id; k < K_num_assess_prms; k++)
-			fprintf(fid, "%.8g ", bm->NAssess[sp][k]);
-
-		/* New line */
-		fprintf(fid, "\n");
+			/* New line */
+			fprintf(fid, "\n");
+		}
 	}
 
 	return;
@@ -2576,7 +2587,7 @@ FILE * initRandFile(MSEBoxModel *bm) {
  *
  */
 void writeRandNum(FILE *fid, MSEBoxModel *bm, int numyr, int numsamples) {
-	int b = 0, i = 0, sp = 0;
+	int b = 0, sp = 0;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write rand number log file\n");
@@ -2591,24 +2602,25 @@ void writeRandNum(FILE *fid, MSEBoxModel *bm, int numyr, int numsamples) {
 		fprintf(fid, "%e ", bm->tassPatchy[b][tasseat_id]);
 	}
 	fprintf(fid, "\n");
-	for (i = 0; i < bm->K_num_fished_sp; i++) {
-		sp = bm->SPid[i];
-		fprintf(fid, "# Assessment errors for %s\n", FunctGroupArray[sp].groupCode);
-		fprintf(fid, "# %s Numbers errors\n", FunctGroupArray[sp].groupCode);
-		for (b = 0; b < numyr; b++) {
-			fprintf(fid, "%e ", bm->rand[i][startN_id][b]);
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isFished == TRUE) {
+			fprintf(fid, "# Assessment errors for %s\n", FunctGroupArray[sp].groupCode);
+			fprintf(fid, "# %s Numbers errors\n", FunctGroupArray[sp].groupCode);
+			for (b = 0; b < numyr; b++) {
+				fprintf(fid, "%e ", bm->rand[sp][startN_id][b]);
+			}
+			fprintf(fid, "\n");
+			fprintf(fid, "# %s F errors\n", FunctGroupArray[sp].groupCode);
+			for (b = 0; b < numyr; b++) {
+				fprintf(fid, "%e ", bm->rand[sp][calcF_id][b]);
+			}
+			fprintf(fid, "\n");
+			fprintf(fid, "# %s M errors\n", FunctGroupArray[sp].groupCode);
+			for (b = 0; b < numyr; b++) {
+				fprintf(fid, "%e ", bm->rand[sp][calcM_id][b]);
+			}
+			fprintf(fid, "\n");
 		}
-		fprintf(fid, "\n");
-		fprintf(fid, "# %s F errors\n", FunctGroupArray[sp].groupCode);
-		for (b = 0; b < numyr; b++) {
-			fprintf(fid, "%e ", bm->rand[i][calcF_id][b]);
-		}
-		fprintf(fid, "\n");
-		fprintf(fid, "# %s M errors\n", FunctGroupArray[sp].groupCode);
-		for (b = 0; b < numyr; b++) {
-			fprintf(fid, "%e ", bm->rand[i][calcM_id][b]);
-		}
-		fprintf(fid, "\n");
 	}
 	return;
 }

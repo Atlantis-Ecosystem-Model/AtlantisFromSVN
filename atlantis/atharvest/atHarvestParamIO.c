@@ -697,11 +697,12 @@ void readFishingGearXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
  */
 void readFisheryChangeXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 
-	int SEL_max_num_changes, Q_max_num_changes, SWEPT_max_num_changes, DISCRD_max_num_changes,
-	P_max_num_changes, mFC_max_num_changes = 0;
+	int SEL_max_num_changes, SWEPT_max_num_changes, DISCRD_max_num_changes,
+	P_max_num_changes;
 	xmlNodePtr groupingNode, selGroupNode;
 	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishery_Change");
 
+	mFC_max_num_changes = 0;
 	/* not sure about the grouping of these nodes */
 	selGroupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Selectivity_Change");
 

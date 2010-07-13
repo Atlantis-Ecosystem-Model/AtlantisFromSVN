@@ -58,62 +58,63 @@ void Classical_Assessment(MSEBoxModel *bm, FILE *ofp)
 /* This routine calls the appropriate classical assessment method
 (if there is one) for each fished species */
 {
-	int sp = 0, assess_flag_sp = 0, assess_bootstrap_sp = 0, indx = 0, flag_sp = 0;
+	int sp = 0, assess_flag_sp = 0, assess_bootstrap_sp = 0, flag_sp = 0;
 	FPTYPE mort_sp = 0, pmodel_sp = 0, top_pcnt = 0, bot_pcnt = 0;
 
-	for(indx=0; indx<bm->K_num_fished_sp; indx++){
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isFished == TRUE){
 
-		/* Initialise sums of squares */
-		SSmin = MAXDOUBLE;
+			/* Initialise sums of squares */
+			SSmin = MAXDOUBLE;
 
-		sp = bm->SPid[indx];
-		flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
+			flag_sp = (int)(FunctGroupArray[sp].speciesParams[flag_id]);
 
-		/* Only bother if group in model */
-		if(!flag_sp)
-			continue;
+			/* Only bother if group in model */
+			if(!flag_sp)
+				continue;
 
-		assess_flag_sp = (int)(FunctGroupArray[sp].speciesParams[assess_flag_id]);
-		assess_bootstrap_sp = (int)(FunctGroupArray[sp].speciesParams[assess_bootstrap_id]);
-		mort_sp = FunctGroupArray[sp].speciesParams[assess_nat_mort_id];
-		pmodel_sp = FunctGroupArray[sp].speciesParams[flag_prod_model_id];
-		top_pcnt = FunctGroupArray[sp].speciesParams[top_pcnt_id];
-		bot_pcnt = FunctGroupArray[sp].speciesParams[bot_pcnt_id];
+			assess_flag_sp = (int)(FunctGroupArray[sp].speciesParams[assess_flag_id]);
+			assess_bootstrap_sp = (int)(FunctGroupArray[sp].speciesParams[assess_bootstrap_id]);
+			mort_sp = FunctGroupArray[sp].speciesParams[assess_nat_mort_id];
+			pmodel_sp = FunctGroupArray[sp].speciesParams[flag_prod_model_id];
+			top_pcnt = FunctGroupArray[sp].speciesParams[top_pcnt_id];
+			bot_pcnt = FunctGroupArray[sp].speciesParams[bot_pcnt_id];
 
-		switch(assess_flag_sp){
-		case no_assess:	/* No assessment */
-			break;
-		case schafer_model:	/* Schafer production model used in the assessment */
-			printf("Doing surplus production for %s\n", FunctGroupArray[sp].groupCode);
-			Schafer_Production_Assessment(bm,sp,assess_flag_sp,assess_bootstrap_sp,pmodel_sp,
-				top_pcnt,bot_pcnt,ofp);
-			break;
-		case VPA_model: /* ADAPT VPA used in the assessment */
-			printf("Doing VPA for %s\n", FunctGroupArray[sp].groupCode);
-			VPA_Assessment(bm,sp,assess_flag_sp,assess_bootstrap_sp,mort_sp,top_pcnt,bot_pcnt,
-				ofp);
-			break;
-		case MSVPA_model: /* MSVPA used in the assessment */
-			MSVPA_Assessment(bm,sp,assess_flag_sp,assess_bootstrap_sp,mort_sp,top_pcnt,bot_pcnt,
-				ofp);
-			break;
-		case CAB_model: /* Integrated assessment model used in the assessment */
-			Integrated_Assessment(bm,sp,assess_flag_sp,assess_bootstrap_sp,mort_sp,top_pcnt,
-				bot_pcnt,ofp);
-			break;
-		case CAB_mimic: /* Assessment mimic - as time saver, uses perfect knowledge with error */
-			printf("Doing integrates assessment for %s\n", FunctGroupArray[sp].groupCode);
-			Assessment_mimic(bm,sp,assess_flag_sp,assess_bootstrap_sp,mort_sp,top_pcnt,
-				bot_pcnt,ofp);
-			break;
-		default:
-			quit("No such assess_flag defined (i.e. value must be between %d and %d at present)\n",
-				no_assess, CAB_mimic);
-			break;
+			switch(assess_flag_sp){
+			case no_assess:	/* No assessment */
+				break;
+			case schafer_model:	/* Schafer production model used in the assessment */
+				printf("Doing surplus production for %s\n", FunctGroupArray[sp].groupCode);
+				Schafer_Production_Assessment(bm,sp,assess_flag_sp,assess_bootstrap_sp,pmodel_sp,
+					top_pcnt,bot_pcnt,ofp);
+				break;
+			case VPA_model: /* ADAPT VPA used in the assessment */
+				printf("Doing VPA for %s\n", FunctGroupArray[sp].groupCode);
+				VPA_Assessment(bm,sp,assess_flag_sp,assess_bootstrap_sp,mort_sp,top_pcnt,bot_pcnt,
+					ofp);
+				break;
+			case MSVPA_model: /* MSVPA used in the assessment */
+				MSVPA_Assessment(bm,sp,assess_flag_sp,assess_bootstrap_sp,mort_sp,top_pcnt,bot_pcnt,
+					ofp);
+				break;
+			case CAB_model: /* Integrated assessment model used in the assessment */
+				Integrated_Assessment(bm,sp,assess_flag_sp,assess_bootstrap_sp,mort_sp,top_pcnt,
+					bot_pcnt,ofp);
+				break;
+			case CAB_mimic: /* Assessment mimic - as time saver, uses perfect knowledge with error */
+				printf("Doing integrates assessment for %s\n", FunctGroupArray[sp].groupCode);
+				Assessment_mimic(bm,sp,assess_flag_sp,assess_bootstrap_sp,mort_sp,top_pcnt,
+					bot_pcnt,ofp);
+				break;
+			default:
+				quit("No such assess_flag defined (i.e. value must be between %d and %d at present)\n",
+					no_assess, CAB_mimic);
+				break;
+			}
+
+			if(assess_flag_sp)
+				Estimate_Other_AssessPrm(bm, sp, ofp);
 		}
-
-		if(assess_flag_sp)
-			Estimate_Other_AssessPrm(bm, sp, indx, ofp);
 	}
 
 	return;
@@ -968,7 +969,7 @@ numyr
 CPUEnow
 CPUEstart
 */
-void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
+void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp)
 {
 	FPTYPE tempF = 0, calcM = 0, calcF = 0, calcZ = 0, spawn_biom1 = 0, spawn_biom2 = 0,
 		tempF2 = 0, BrefC = 0, sp_SN = 0, weight = 0, V = 0, M = 0, num_rec1 = 0,
@@ -1238,8 +1239,8 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 				bm->dayt, FunctGroupArray[sp].groupCode, start_N, bm->calcNstart[sp][expect_id], calcC, calcE, calcB, calcF, calcM);
 		}
 	}
-	bm->NAssess[nid][est_M_id] = calcM;
-	bm->NAssess[nid][est_Fcurr_id] = calcF;
+	bm->NAssess[sp][est_M_id] = calcM;
+	bm->NAssess[sp][est_Fcurr_id] = calcF;
 	Fcurr = calcF;
 	M = calcM;
 
@@ -1277,8 +1278,8 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 	not_done = 1;
 	tempF = Fcurr;
 	tempF2 = Fcurr;
-	BrefA = bm->targ_refA * bm->estinitpop[nid];
-	BrefC = bm->targ_refC * bm->estinitpop[nid];
+	BrefA = bm->targ_refA * bm->estinitpop[sp];
+	BrefC = bm->targ_refC * bm->estinitpop[sp];
 
 	counter = 0;
 	while(not_done){
@@ -1389,8 +1390,8 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 		if(counter > 3)
 			not_done = 0;
 	}
-	bm->NAssess[nid][est_FrefA_id] = tempF;
-	bm->NAssess[nid][est_FrefC_id] = tempF2;
+	bm->NAssess[sp][est_FrefA_id] = tempF;
+	bm->NAssess[sp][est_FrefC_id] = tempF2;
 
 	/** Estimate CPUE slope parameters **/
 	currentcatch = 0;
@@ -1403,32 +1404,32 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 		}
 	}
 	this_CPUE = currentcatch / (currenteffort + small_num);
-	bm->NAssess[nid][est_Ccurr_id] = currentcatch;
+	bm->NAssess[sp][est_Ccurr_id] = currentcatch;
 
 	if(bm->thisyear){
 		/* Check slope */
-		current_slope = bm->NAssess[nid][est_Cslope_id];
+		current_slope = bm->NAssess[sp][est_Cslope_id];
 
 		reset_yes = 0;
-		if((current_slope > 0) && (this_CPUE < bm->NAssess[nid][est_CPUEstart_id]))
+		if((current_slope > 0) && (this_CPUE < bm->NAssess[sp][est_CPUEstart_id]))
 			reset_yes = 1;
-		if((current_slope < 0) && (this_CPUE > bm->NAssess[nid][est_CPUEstart_id]))
+		if((current_slope < 0) && (this_CPUE > bm->NAssess[sp][est_CPUEstart_id]))
 			reset_yes = 1;
 	} else {
 		reset_yes = 1;
 	}
 
 	if(reset_yes){
-		bm->NAssess[nid][est_CPUEstart_id] = this_CPUE;
-		bm->NAssess[nid][est_CPUEnow_id] = this_CPUE;
-		bm->NAssess[nid][est_Cslope_id] = 0;
-		bm->NAssess[nid][est_numyr_id] = 1;
-		CPUEtrend[nid][0] = this_CPUE;
+		bm->NAssess[sp][est_CPUEstart_id] = this_CPUE;
+		bm->NAssess[sp][est_CPUEnow_id] = this_CPUE;
+		bm->NAssess[sp][est_Cslope_id] = 0;
+		bm->NAssess[sp][est_numyr_id] = 1;
+		CPUEtrend[sp][0] = this_CPUE;
 	} else {
-		bm->NAssess[nid][est_CPUEnow_id] = this_CPUE;
-		ny = (int)(bm->NAssess[nid][est_numyr_id]);
-		CPUEtrend[nid][ny] = this_CPUE;
-		bm->NAssess[nid][est_numyr_id]++;
+		bm->NAssess[sp][est_CPUEnow_id] = this_CPUE;
+		ny = (int)(bm->NAssess[sp][est_numyr_id]);
+		CPUEtrend[sp][ny] = this_CPUE;
+		bm->NAssess[sp][est_numyr_id]++;
 
 		/* Estimate slope of CPUE trend - FIX enable linear regression (check how to initialise it)
 		for(i=0; i<bm->NAssess[nid][est_numyr_id]; i++){
@@ -1443,7 +1444,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 
 		As interim calculation method use rise over run
 		*/
-		bm->NAssess[nid][est_Cslope_id] = (bm->NAssess[nid][est_CPUEnow_id] - bm->NAssess[nid][est_CPUEstart_id]) / bm->NAssess[nid][est_numyr_id];
+		bm->NAssess[sp][est_Cslope_id] = (bm->NAssess[sp][est_CPUEnow_id] - bm->NAssess[sp][est_CPUEstart_id]) / bm->NAssess[sp][est_numyr_id];
 
 	}
 
@@ -1690,10 +1691,10 @@ void Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp)
 
 	/* Biomass - in wet weight */
 	bm->NAssess[sp][est_med_stock_id] = bm->totfishpop[sp] * bm->X_CN * mg_2_tonne;
-	bm->estinitpop[nid] = bm->estBo[sp];
+	bm->estinitpop[sp] = bm->estBo[sp];
 
 	if(bm->debug == debug_assess)
-		fprintf(ofp,"Time: %e %s stock: %e Bo: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, bm->NAssess[sp][est_med_stock_id], bm->estinitpop[nid]);
+		fprintf(ofp,"Time: %e %s stock: %e Bo: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, bm->NAssess[sp][est_med_stock_id], bm->estinitpop[sp]);
 
 	/* Mortality estimates */
 	if(update_date > 182){
@@ -1747,8 +1748,8 @@ void Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp)
 			bm->dayt, FunctGroupArray[sp].groupCode, calcM, calcZ, calcF, start_N, catch_N, natDead_N, mort_scale);
 	}
 
-	bm->NAssess[nid][est_M_id] = calcM;
-	bm->NAssess[nid][est_Fcurr_id] = calcF;
+	bm->NAssess[sp][est_M_id] = calcM;
+	bm->NAssess[sp][est_Fcurr_id] = calcF;
 	Fcurr = calcF;
 	M = calcM;
 

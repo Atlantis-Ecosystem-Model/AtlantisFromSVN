@@ -242,8 +242,8 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	/* Essential fisheries parameters */
 	readkeyprm_i(fp,"K_num_fisheries",&bm->K_num_fisheries);
 	readkeyprm_i(fp,"K_num_subfleet",&bm->K_num_subfleet);
-	readkeyprm_i(fp,"K_num_fished_sp",&bm->K_num_fished_sp);
-	readkeyprm_i(fp,"K_num_impacted_sp",&bm->K_num_impacted_sp);
+	//readkeyprm_i(fp,"K_num_fished_sp",&bm->K_num_fished_sp);
+	//readkeyprm_i(fp,"K_num_impacted_sp",&bm->K_num_impacted_sp);
 	readkeyprm_i(fp,"K_num_ports",&bm->K_num_ports);
 	readkeyprm_i(fp,"K_max_num_zoning",&bm->K_max_num_zoning);
 	readkeyprm_i(fp,"K_num_reg",&bm->K_num_reg);
@@ -264,7 +264,6 @@ void readRunParams(char *name, MSEBoxModel *bm)
 //		bm->K_num_fishedtac_sp = bm->K_num_impacted_sp;
 //		warn("Increasing K_num_fishedtac_sp to %d\n", bm->K_num_fishedtac_sp);
 //	}
-
 
 	/* Identify hemisphere model is in */
 	readkeyprm_i(fp,"flaghemisphere",&bm->flaghemisphere);

@@ -170,11 +170,6 @@ int **recover_help = 0, **starve_vert = 0,
 FPTYPE ****distrib_VERTICAL;
 
 
-extern int   maxMortChange;
-extern int ***numMortChanges;
-
-extern FPTYPE *****LinearMortChange;
-
 FPTYPE	*****boxVERTpopratio = 0 ,
 	****Migration = 0, ****MigIOBox = 0, ****MigrateIO = 0,
 	****AGEnewden = 0, 	/* Updated in Prepare_Age_Distrib which is called when a group ages. - used to store the normalised spatial distribution of each species cohort. */

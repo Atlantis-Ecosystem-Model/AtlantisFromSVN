@@ -152,6 +152,10 @@
 26-04-2010 Bec Gorton
 Fixed a bug in the code that reads in the Effort time series. The code was actually using the Effort
 time series.
+
+ 7-05-2010 Bec Gorton
+ Deleted the setSPid function and the bm_>SPid array.
+
  ************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -273,7 +277,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	FPTYPE totTAC = 0;
 	int fishery_id = 0, guild = 0, flagimposecatch = 0, flagimposeeffort = 0, sp = 0, b = 0, i = 0, flagrecruit_sp = 0, flagimposediscard = 0,
-			need_discard = 0, nf = 0, nbasket = 0, count_it = 0, ij = 0, flagF = 0, flagfcmpa = 0, spid = 0, flag_sp = 0, flagspeffortmodel = 0, bim = 0,
+			need_discard = 0, nf = 0, count_it = 0, ij = 0, flagF = 0, flagfcmpa = 0, spid = 0, flag_sp = 0, flagspeffortmodel = 0, bim = 0,
 			in_quota = 0, no_mEff = 0, has_effort = 0, has_F = 0, need_LeverQueue = 0, num_years = 0, tier = 0;
 	int nfleets = bm->K_num_fisheries;
 
@@ -290,16 +294,13 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/* Open the management performance output file */
 	Open_Management_Index_File(bm);
 
-	/* Initialise ID array */
-	setSPid(bm);
 
 	if (!bm->flag_fisheries_on) {
 		/* If not using fishing don't bother with any of the parameters, set the ID match and leave */
 		printf("Skipping fisheries as not active\n");
 		/* Create basket quota management arrays */
-		nbasket = 1;
-		bm->sp_basket = AllocInit2DArrayInt(nbasket, bm->K_num_tot_sp, bm->K_num_tot_sp);
-		bm->TAC_over = AllocInit3DArrayInt(nbasket, bm->K_num_fisheries, bm->K_num_tot_sp, 0);
+		bm->sp_basket = AllocInit2DArrayInt(1, bm->K_num_tot_sp, bm->K_num_tot_sp);
+		bm->TAC_over = AllocInit3DArrayInt(1, bm->K_num_fisheries, bm->K_num_tot_sp, 0);
 		//		bm->BiTAC_sp = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, totalreg_id + 1, 6);
 		//		bm->BiTACamt = AllocInit4DArrayDouble(6, 2, nfleets, bm->K_num_tot_sp, 0.0);
 		//		bm->TACamt = AllocInit3DArrayDouble(2, nfleets, bm->K_num_tot_sp, 0.0);
@@ -332,7 +333,6 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Allocate the arrays where the size is based on values read in from input file */
 	Allocate_Arrays_Post_Load(bm);
-	nbasket = bm->K_num_basket;
 
 	/* Check fishing flag ok */
 	if ((bm->flagincidmort || bm->flagfinfish) && !bm->flag_fisheries_on)
@@ -1031,65 +1031,6 @@ void Calculate_Effort_Depth(MSEBoxModel *bm) {
 	}
 	free2d(origEffort_vdistrib);
 
-}
-
-void setSPid(MSEBoxModel *bm)
-/* This populates the TAC index identification array */
-{
-	/* Pair up species and SPid */
-	bm->SPid[FPLcat_id] = FPL_id;
-	bm->SPid[FPScat_id] = FPS_id;
-	bm->SPid[FPOcat_id] = FPO_id;
-	bm->SPid[FVDcat_id] = FVD_id;
-	bm->SPid[FVVcat_id] = FVV_id;
-	bm->SPid[FVScat_id] = FVS_id;
-	bm->SPid[FVTcat_id] = FVT_id;
-	bm->SPid[FVOcat_id] = FVO_id;
-	bm->SPid[FVBcat_id] = FVB_id;
-	bm->SPid[FMMcat_id] = FMM_id;
-	bm->SPid[FMNcat_id] = FMN_id;
-	bm->SPid[FBPcat_id] = FBP_id;
-	bm->SPid[FDDcat_id] = FDD_id;
-	bm->SPid[FDScat_id] = FDS_id;
-	bm->SPid[FDBcat_id] = FDB_id;
-	bm->SPid[FDCcat_id] = FDC_id;
-	bm->SPid[FDOcat_id] = FDO_id;
-	bm->SPid[FDEcat_id] = FDE_id;
-	bm->SPid[FDFcat_id] = FDF_id;
-	bm->SPid[FDPcat_id] = FDP_id;
-	bm->SPid[FDMcat_id] = FDM_id;
-	bm->SPid[SHBcat_id] = SHB_id;
-	bm->SPid[SHRcat_id] = SHR_id;
-	bm->SPid[SHDcat_id] = SHD_id;
-	bm->SPid[SHCcat_id] = SHC_id;
-	bm->SPid[SHPcat_id] = SHP_id;
-	bm->SPid[SSKcat_id] = SSK_id;
-	bm->SPid[PINcat_id] = PIN_id;
-	bm->SPid[WDGcat_id] = WDG_id;
-	bm->SPid[REPcat_id] = REP_id;
-	bm->SPid[SBcat_id] = SB_id;
-	bm->SPid[SPcat_id] = SP_id;
-	bm->SPid[WHBcat_id] = WHB_id;
-	bm->SPid[WHTcat_id] = WHT_id;
-	bm->SPid[WHScat_id] = WHS_id;
-	bm->SPid[CEPcat_id] = CEPguild_id;
-	bm->SPid[BGcat_id] = BGguild_id;
-	bm->SPid[BFScat_id] = BFSguild_id;
-	bm->SPid[BFDcat_id] = BFDguild_id;
-	bm->SPid[BFFcat_id] = BFFguild_id;
-	bm->SPid[BMScat_id] = BMSguild_id;
-	bm->SPid[BMDcat_id] = BMDguild_id;
-	bm->SPid[BMLcat_id] = BMLguild_id;
-	bm->SPid[PWNcat_id] = PWNguild_id;
-	bm->SPid[ZLcat_id] = ZLguild_id;
-	bm->SPid[BDcat_id] = BDguild_id;
-	bm->SPid[MAcat_id] = MAguild_id;
-	bm->SPid[MBcat_id] = MBguild_id;
-	bm->SPid[SGcat_id] = SGguild_id;
-	bm->SPid[BCcat_id] = BCguild_id;
-	bm->SPid[ZGcat_id] = ZGguild_id;
-
-	return;
 }
 
 void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {

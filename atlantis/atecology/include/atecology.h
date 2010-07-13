@@ -121,6 +121,11 @@ extern int *DiagActiveflag; /* Diagnostics - Flag vector for active status (flag
 extern char **Varname;
 extern char **DiagVarname;
 
+extern int   maxMortChange;
+extern int ***numMortChanges;
+
+extern FPTYPE *****LinearMortChange;
+
 extern FPTYPE ***VERTinfo, ***shiftVERT, *TotVERT, *Box_degradedi;
 
 extern FPTYPE *KMIGa_INVERTi, *pFCPINi, *pFCWHTi, *pFCWHSi, *regIDi;

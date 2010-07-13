@@ -19,15 +19,14 @@
 	16-04-2010 Bec Gorton
 	Added the cvphys array so we can store the coefficient variance values for the physical properties that are
 	sampled.
+
+	26-05-2010 Bec Gorton
+	Removed the spNetName, SPmappreyid, SPAguildid, SPpreyid and SPfishedid arrays.
+
 *********************************************************************/
 
-/* Index arrays */
-int    *SPfishedid = 0;
-int    *SPAguildid = 0;
-int	   *SPmappreyid = 0;
-int	   *SPpreyid = 0;
 
-char   **spNetName, **spInvName;
+char  **spInvName;
 
 /* Parameter arrays */
 //int    *CON = 0;

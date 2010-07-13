@@ -418,7 +418,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 			catch_count = Harvest_Get_TotCumCatch(sp, nf);
 
 			if( bm->TemporalBycatchAvoid || bm->SpatialBycatchAvoid ){
-				if(bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (sp < bm->K_num_fished_sp))){
+				if(bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (FunctGroupArray[sp].isFished == TRUE))){
 					/* Include discards in the count if they are a aspecies of concern and they aren't already counted (don't want to double dip) */
 						catch_count += FunctGroupArray[sp].speciesParams[sp_concern_id] * bm->TotCumDiscards[sp][nf];
 				}

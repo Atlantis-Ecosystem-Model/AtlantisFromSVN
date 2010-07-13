@@ -405,8 +405,8 @@ void Allocate_Harvest_Memory(MSEBoxModel *bm) {
 	checkedBox = (int *) i_alloc1d(bm->nbox);
 
 	/* Time series catch and discard data */
-	tscatchid = AllocInit1DArrayInt(bm->K_num_fished_sp, 0);
-	tsdiscardid = AllocInit1DArrayInt(bm->K_num_fished_sp, 0);
+	tscatchid = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
+	tsdiscardid = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 
 }
 
