@@ -180,6 +180,9 @@
                 10-05-2010 Bec Gorton
                 Added code to read in a setup a new linear mortality time series.
 
+                14-07-2010 Beth Fulton
+                Put in a trap in SetupInvade() so don't initialise these arrays unless needed
+
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -4438,6 +4441,10 @@ void SetupInvade(MSEBoxModel *bm)
 	int b = 0, chkbox = 0, nb = 0, ndist = 0, k = 0, sp_move = 0;
 	double xdiff = 0.0, ydiff = 0.0, avgdist = 0.0, basedt = 0.0, dt = 0.0,
 		dist_step1 = 0.0, maxdist = 0.0, nsteps = 0.0;
+
+	/* Don't bother setting things up if never invading or can't spread as have zero speed */
+	if((bm->invading_sp_model == no_invader) || (!bm->InvaderSpeed))
+		return;
 
 	/* Rescale InvaderScalar to a per bm->dt rate */
 	nsteps = 365.0 * 86400.0/bm->dt;
