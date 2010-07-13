@@ -145,6 +145,8 @@ FILE * initAnnBrokenStickFile(MSEBoxModel *bm)
 
     fprintf(fid,"SpeciesName ");
 
+    fprintf(fid,"FisheryName ");
+
     fprintf(fid,"CurrentBiomass ");
 
     fprintf(fid,"BrokenStickScaler ");
