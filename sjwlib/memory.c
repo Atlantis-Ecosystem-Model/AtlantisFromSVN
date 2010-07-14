@@ -44,6 +44,9 @@ d_alloc1d(long int n1)
 	size_t size;
 	long i;
 
+	if(n1 < 0)
+		quit("d_alloc1d: you have asked to allocate an array of size %d\n", n1);
+
 	/* allocate storage */
 	size = n1*sizeof(double);
 	if( (p=(double *)malloc(size)) == NULL )
@@ -85,6 +88,9 @@ d_alloc2d(long int n1, long int n2)
 	double **pp;
 	size_t size;
 	long i;
+
+	if(n1 < 0 || n2 < 0)
+		quit("d_alloc2d: you have asked to allocate an array of size %d, %d\n", n1, n2);
 
 	/* first allocate main storage */
 	size = n1*n2*sizeof(double);
@@ -150,6 +156,9 @@ d_alloc3d(long int n1, long int n2, long int n3)
 	double ***ppp;
 	size_t size;
 	long i;
+
+	if(n1 < 0 || n2 < 0 || n3 < 0)
+		quit("d_alloc3d: you have asked to allocate an array of size %d, %d, %d\n", n1, n2, n3);
 
 	/* first allocate main storage */
 	size = n1*n2*n3*sizeof(double);
@@ -232,6 +241,10 @@ d_alloc4d(long int n1, long int n2, long int n3, long int n4)
 	double ****pppp;
 	size_t size;
 	long i;
+
+	if(n1 < 0 || n2 < 0 || n3 < 0 || n4 < 0)
+		quit("d_alloc4d: you have asked to allocate an array of size %d, %d, %d, %d\n", n1, n2, n3, n4);
+
 
 	/* first allocate main storage */
 	size = n1*n2*n3*n4*sizeof(double);
@@ -326,6 +339,9 @@ f_alloc1d(long int n1)
 	size_t size;
 	long i;
 
+	if(n1 < 0 )
+		quit("f_alloc1d: you have asked to allocate an array of size %d\n", n1);
+
 	/* allocate storage */
 	size = n1*sizeof(float);
 	if( (p=(float *)malloc(size)) == NULL )
@@ -364,6 +380,9 @@ float **f_alloc2d(long int n1, long int n2)
 	float **pp;
 	size_t size;
 	long i;
+
+	if(n1 < 0 ||n2 < 0)
+		quit("f_alloc2d: you have asked to allocate an array of size %d, %d\n", n1, n2);
 
 	/* first allocate main storage */
 	size = n1*n2*sizeof(float);
@@ -428,6 +447,10 @@ f_alloc3d(long int n1, long int n2, long int n3)
 	float ***ppp;
 	size_t size;
 	long i;
+
+
+	if(n1 < 0 ||n2 < 0 || n3 < 0)
+		quit("f_alloc3d: you have asked to allocate an array of size %d, %d, %d\n", n1, n2, n3);
 
 	/* first allocate main storage */
 	size = n1*n2*n3*sizeof(float);
@@ -504,6 +527,9 @@ f_alloc4d(long int n1, long int n2, long int n3, long int n4)
 	float ****pppp;
 	size_t size;
 	long i;
+
+	if(n1 < 0 ||n2 < 0 || n3 < 0 || n4 < 0)
+		quit("f_alloc4d: you have asked to allocate an array of size %d, %d, %d, %d\n", n1, n2, n3, n4);
 
 	/* first allocate main storage */
 	size = n1*n2*n3*n4*sizeof(float);
@@ -590,6 +616,9 @@ l_alloc1d(long int n1)
 	size_t size;
 	long i;
 
+	if(n1 < 0 )
+		quit("l_alloc1d: you have asked to allocate an array of size %d\n", n1);
+
 	/* allocate storage */
 	size = n1*sizeof(long);
 	if( (p=(long *)malloc(size)) == NULL )
@@ -630,6 +659,9 @@ l_alloc2d(long int n1, long int n2)
 	long **pp;
 	size_t size;
 	long i;
+
+	if(n1 < 0 ||n2 < 0)
+		quit("l_alloc2d: you have asked to allocate an array of size %d, %d\n", n1, n2);
 
 	/* first allocate main storage */
 	size = n1*n2*sizeof(long);
@@ -694,6 +726,9 @@ l_alloc3d(long int n1, long int n2, long int n3)
 	long ***ppp;
 	size_t size;
 	long i;
+
+	if(n1 < 0 ||n2 < 0 || n3 < 0)
+		quit("l_alloc2d: you have asked to allocate an array of size %d, %d, %d\n", n1, n2, n3);
 
 	/* first allocate main storage */
 	size = n1*n2*n3*sizeof(long);
@@ -763,6 +798,9 @@ i_alloc1d(long int n1)
 	size_t size;
 	long i;
 
+	if(n1 < 0 )
+		quit("i_alloc1d: you have asked to allocate an array of size %d\n", n1);
+
 	/* allocate storage */
 	size = n1*sizeof(int);
 	if( (p=(int *)malloc(size)) == NULL )
@@ -803,6 +841,9 @@ int **i_alloc2d(long int n1, long int n2)
 	int **pp;
 	size_t size;
 	long i;
+
+	if(n1 < 0 || n2 < 0)
+		quit("i_alloc2d: you have asked to allocate an array of size %d, %d\n", n1, n2);
 
 	/* first allocate main storage */
 	size = n1*n2*sizeof(int);
@@ -867,6 +908,9 @@ i_alloc3d(long int n1, long int n2, long int n3)
 	int ***ppp;
 	size_t size;
 	long i;
+
+	if(n1 < 0 || n2 < 0 || n3 < 0)
+		quit("i_alloc3d: you have asked to allocate an array of size %d, %d, %d\n", n1, n2, n3);
 
 	/* first allocate main storage */
 	size = n1*n2*n3*sizeof(int);
@@ -943,6 +987,9 @@ i_alloc4d(long int n1, long int n2, long int n3, long int n4)
 	int ****pppp;
 	size_t size;
 	long i;
+
+	if(n1 < 0 || n2 < 0 || n3 < 0 || n4 < 0)
+		quit("i_alloc4d: you have asked to allocate an array of size %d, %d, %d, %d\n", n1, n2, n3, n4);
 
 	/* first allocate main storage */
 	size = n1*n2*n3*n4*sizeof(int);
@@ -1029,6 +1076,8 @@ s_alloc1d(long int n1)
 	size_t size;
 	long i;
 
+	if(n1 < 0 )
+		quit("s_alloc1d: you have asked to allocate an array of size %d\n", n1);
 	/* allocate storage */
 	size = n1*sizeof(short);
 	if( (p=(short *)malloc(size)) == NULL )
@@ -1068,6 +1117,9 @@ s_alloc2d(long int n1, long int n2)
 	short **pp;
 	size_t size;
 	long i;
+
+	if(n1 < 0 || n2 < 0)
+		quit("s_alloc2d: you have asked to allocate an array of size %d, %d\n", n1, n2);
 
 	/* first allocate main storage */
 	size = n1*n2*sizeof(short);
@@ -1132,6 +1184,9 @@ s_alloc3d(long int n1, long int n2, long int n3)
 	short ***ppp;
 	size_t size;
 	long i;
+
+	if(n1 < 0 || n2 < 0 || n3 < 0)
+		quit("s_alloc3d: you have asked to allocate an array of size %d, %d, %d\n", n1, n2, n3);
 
 	/* first allocate main storage */
 	size = n1*n2*n3*sizeof(short);
@@ -1208,6 +1263,9 @@ s_alloc4d(long int n1, long int n2, long int n3, long int n4)
 	short ****pppp;
 	size_t size;
 	long i;
+
+	if(n1 < 0 || n2 < 0 || n3 < 0 || n4 < 0)
+		quit("s_alloc4d: you have asked to allocate an array of size %d, %d, %d, %d\n", n1, n2, n3, n4);
 
 	/* first allocate main storage */
 	size = n1*n2*n3*n4*sizeof(short);
@@ -1296,6 +1354,9 @@ c_alloc1d(long int n1)
 	size_t size;
 	long i;
 
+	if(n1 < 0 )
+		quit("c_alloc1d: you have asked to allocate an array of size %d\n", n1);
+
 	/* allocate storage */
 	size = n1*sizeof(char);
 	if( (p=(char *)malloc(size)) == NULL )
@@ -1334,6 +1395,9 @@ char **c_alloc2d(long int n1, long int n2)
 	char **pp;
 	size_t size;
 	long i;
+
+	if(n1 < 0 || n2 < 0)
+		quit("c_alloc2d: you have asked to allocate an array of size %d, %d\n", n1, n2);
 
 	/* first allocate main storage */
 	size = n1*n2*sizeof(char);
@@ -1398,6 +1462,10 @@ c_alloc3d(long int n1, long int n2, long int n3)
 	char ***ppp;
 	size_t size;
 	long i;
+
+	if(n1 < 0 || n2 < 0 || n3 < 0)
+		quit("c_alloc3d: you have asked to allocate an array of size %d, %d, %d\n", n1, n2, n3);
+
 
 	/* first allocate main storage */
 	size = n1*n2*n3*sizeof(char);
@@ -1474,6 +1542,10 @@ c_alloc4d(long int n1, long int n2, long int n3, long int n4)
 	char ****pppp;
 	size_t size;
 	long i;
+
+	if(n1 < 0 || n2 < 0 || n3 < 0 || n4 < 0)
+		quit("c_alloc4d: you have asked to allocate an array of size %d, %d, %d, %d\n", n1, n2, n3, n4);
+
 
 	/* first allocate main storage */
 	size = n1*n2*n3*n4*sizeof(char);
