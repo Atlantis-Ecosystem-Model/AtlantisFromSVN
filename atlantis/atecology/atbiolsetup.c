@@ -3927,7 +3927,8 @@ void freeEcology(MSEBoxModel *bm)
 	d_free1d(Time_Spawn_PWNi);
 	d_free1d(Box_degradedi);
 
-	d_free2d(bm->InvadeArray);
+	if(bm->InvadeArray)
+		d_free2d(bm->InvadeArray);
 	d_free5d(LinearMortChange);
 	i_free3d(numMortChanges);
 
@@ -4508,10 +4509,8 @@ void SetupInvade(MSEBoxModel *bm)
 	bm->InvaderSatDay = basedt + bm->InvaderStartDay;
 	bm->Invadendt = (int)ceil(basedt/bm->Invadedt);
 
-
 	/* Set up InvadeArray */
 	bm->InvadeArray = AllocInit2DArrayDouble(bm->Invadendt,bm->nbox,0.0);
-
 
 	/* Populate InvadeArray */
 	sp_move = (int)(bm->SP_prms[bm->InvaderIndex][ddepend_move_id]);
