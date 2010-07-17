@@ -256,9 +256,11 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 
                 }
 
-            	/* Only include benthos and epibenthics if not oceanic cell - oceanic cells should not be counted as their sediments are not dynamic */
-            	if(bm->boxes[ij].botz > bm->maxwcbotz){
-					for(k=0; k<bm->boxes[ij].sm.nz; k++){ // Loop through each sediment layer
+            	if(bm->boxes[ij].botz < bm->maxwcbotz){
+            		/* Oceanic cell so no dynamic benthos so do nothing here */
+            	} else {
+                  	/* Only include benthos and epibenthics if not oceanic cell - oceanic cells should not be counted as their sediments are not dynamic */
+          				for(k=0; k<bm->boxes[ij].sm.nz; k++){ // Loop through each sediment layer
 						for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 
 						 switch(FunctGroupArray[sp].groupType){
