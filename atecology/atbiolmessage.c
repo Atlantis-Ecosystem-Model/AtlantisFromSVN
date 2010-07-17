@@ -36,19 +36,25 @@
 			  5-6-2008 Bec Gorton
 				Moved the MortPerPred file into the atEcologyModule
 
-			02-02-2009 Beth Fulton
-			Changed the writeMortPerPred function to take the log file.
+			  02-02-2009 Beth Fulton
+			    Changed the writeMortPerPred function to take the log file.
 
-			03-04-2009 Bec Gorton
-			Added a debug state check around the debugging code that prints out the BSSslope
-			 values to the log file in TotalAbundance.
+			  03-04-2009 Bec Gorton
+			    Added a debug state check around the debugging code that prints out the BSSslope
+			    values to the log file in TotalAbundance.
 
               17-09-2009 Bec Gorton
-              Fixed a formatting issue in the mortality files. Got rid of the additional space before
-              the first functional group.
+                Fixed a formatting issue in the mortality files. Got rid of the additional space before
+                 the first functional group.
 
               24-11-2009 Bec Gorton
-              Added code to print out the summation of the prey mortality to the mortality per pred output file.
+                Added code to print out the summation of the prey mortality to
+                the mortality per pred output file.
+
+              17-7-2010 Beth Fulton
+                Put a check vs maxwcbotz in the totbiom calculations so that the benthos
+                of oceanic only cells are not included in the total biomass estimates (as
+                they are not dynamic)
 
 
 **************************************************************************/
@@ -250,57 +256,59 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 
                 }
 
+            	/* Only include benthos and epibenthics if not oceanic cell - oceanic cells should not be counted as their sediments are not dynamic */
+            	if(bm->boxes[ij].botz > bm->maxwcbotz){
+					for(k=0; k<bm->boxes[ij].sm.nz; k++){ // Loop through each sediment layer
+						for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 
-                for(k=0; k<bm->boxes[ij].sm.nz; k++){ // Loop through each sediment layer
-                    for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+						 switch(FunctGroupArray[sp].groupType){
+								case AGE_STRUCTURED:
+									/* Do nothing  - this is not yet supported.*/
+								   break;
+								case AGE_STRUCTURED_BIOMASS:
+								   /* Do nothing  - this is not yet supported.*/
+									break;
+								case BIOMASS:
+									if(sp != PLguild_id && sp != PSguild_id){
+										pid = FunctGroupArray[sp].totNTracers[0];
+										/* Calculate the biomass of this group in this cell */
+										biomass =  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
 
-                     switch(FunctGroupArray[sp].groupType){
-                            case AGE_STRUCTURED:
-                                /* Do nothing  - this is not yet supported.*/
-                               break;
-                            case AGE_STRUCTURED_BIOMASS:
-                               /* Do nothing  - this is not yet supported.*/
-                                break;
-                            case BIOMASS:
-								if(sp != PLguild_id && sp != PSguild_id){
+										bm->totbiom[sp] += biomass;
+										bm->reg_prop[sp][nreg] += biomass;
+									}
+									break;
+
+						 }
+						}
+					}
+
+
+				   /* The eipbenthic layer */
+					for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+						 switch(FunctGroupArray[sp].groupType){
+								case AGE_STRUCTURED:
+									/* Do nothing  - this is not yet supported.*/
+								   break;
+								case AGE_STRUCTURED_BIOMASS:
+								   /* Do nothing  - this is not yet supported.*/
+									break;
+								case BIOMASS:
 									pid = FunctGroupArray[sp].totNTracers[0];
-									/* Calculate the biomass of this group in this cell */
-									biomass =  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
+									 /* Calculate the biomass of this group in this cell */
+									if(FunctGroupArray[sp].habitatCoeffs[EPIFAUNA] > 0)
+										biomass =  bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+									else
+										biomass = 0.0;
 
 									bm->totbiom[sp] += biomass;
 									bm->reg_prop[sp][nreg] += biomass;
-								}
-                                break;
 
-                     }
-                    }
-                }
+									break;
 
-
-               /* The eipbenthic layer */
-                for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-					 switch(FunctGroupArray[sp].groupType){
-							case AGE_STRUCTURED:
-								/* Do nothing  - this is not yet supported.*/
-							   break;
-							case AGE_STRUCTURED_BIOMASS:
-							   /* Do nothing  - this is not yet supported.*/
-								break;
-							case BIOMASS:
-								pid = FunctGroupArray[sp].totNTracers[0];
-								 /* Calculate the biomass of this group in this cell */
-								if(FunctGroupArray[sp].habitatCoeffs[EPIFAUNA] > 0)
-									biomass =  bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
-								else
-									biomass = 0.0;
-
-								bm->totbiom[sp] += biomass;
-								bm->reg_prop[sp][nreg] += biomass;
-
-								break;
-
+						}
 					}
-				}
+            	}
 
                 if (call_type) {
                     break;
