@@ -822,7 +822,7 @@ void df_decode_coords(Datafile *df, Variable *v, char *coords) {
 
 	/* Allocate the array, and copy the charaters */
 	coordids = (int *) malloc(maxnc * sizeof(int));
-	memset(coordids, 0, sizeof(maxnc * sizeof(int)));
+	memset(coordids, 0, maxnc * sizeof(int));
 
 	/* Now check and match the coordinates specified in the
 	 * string against variable names. Warn if the variable is

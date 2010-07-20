@@ -163,8 +163,8 @@ void endClient(SoapCtx *request, SoapCtx *response)
 
 int checkResponse(SoapCtx *response)
 {
- 	char *str;
- 	xmlNodePtr node;
+ 	//char *str;
+ 	//xmlNodePtr node;
 
  	/* Check that the response was true */
 //	node = soap_xml_get_children(response->env->root);

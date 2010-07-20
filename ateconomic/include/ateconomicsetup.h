@@ -109,7 +109,6 @@ double
 	*ECONexpriceCEPi = 0, *ECONexpricePWNi = 0, *ECONexpriceBFSi = 0, *ECONexpriceBFDi = 0, *ECONexpriceBFFi = 0,
 	*ECONexpriceBGi = 0, *ECONexpriceBMSi = 0, *ECONexpriceBMDi = 0, *ECONexpriceBMLi = 0, *ECONexpriceZLi = 0,
 	*ECONexpriceBDi = 0, *ECONexpriceMAi = 0;
-;
 
 char *monthStrings[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
 

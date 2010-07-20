@@ -1615,8 +1615,9 @@ void modelshutdown(MSEBoxModel *bm)
 	    f_free2d((float**)bm->efluxes);
 	    f_free2d((float**)bm->vfluxes);
 	    f_free4d((float****)bm->vvdistrib);
-	    f_free4d((float****)newwctr);
-	    f_free4d((float****)newsedtr);
+	    f_free3d((float***)newwctr);
+	    f_free3d((float***)newsedtr);
+
 	    break;
 	case sizeof(double):
 	    d_free2d((double**)bm->nom_dz);
@@ -1631,8 +1632,8 @@ void modelshutdown(MSEBoxModel *bm)
 	    d_free2d((double**)bm->efluxes);
 	    d_free2d((double**)bm->vfluxes);
 	    d_free4d((double****)bm->vvdistrib);
-	    d_free4d((double****)newwctr);
-	   	d_free4d((double****)newsedtr);
+	    d_free3d((double***)newwctr);
+	   	d_free3d((double***)newsedtr);
 	    break;
 	default:
 	    quit("setupMSEBoxModel: Unknown size for FPTYPE\n");
