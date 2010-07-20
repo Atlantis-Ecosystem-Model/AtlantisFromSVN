@@ -152,7 +152,7 @@ int hash_get(hash *h, const char *key)
     return -1;
 }
 
-void * hash_remove(hash *h, const char *key)
+void *hash_remove(hash *h, const char *key)
 {
     unsigned int code = strhash(key);
     struct record *recs;
@@ -168,7 +168,7 @@ void * hash_remove(hash *h, const char *key)
         if ((code == recs[ind].hash) && recs[ind].key &&
                 strcmp(key, recs[ind].key) == 0) {
             // do not erase hash, so probes for collisions succeed
-            value = (void *)recs[ind].value;
+            value = (void *)&recs[ind].value;
             recs[ind].key = 0;
             recs[ind].value = 0;
             h->records_count--;

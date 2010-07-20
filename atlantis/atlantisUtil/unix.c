@@ -16,4 +16,4 @@ void _spawnlp( int mode, char *fname, char *arg0 )
 }
 
 int _isnan( double v ) { return isnan( v ); }
-int _finite( double v ) { return finite( v ); }
+int _finite( double v ) { return __finite( v ); }

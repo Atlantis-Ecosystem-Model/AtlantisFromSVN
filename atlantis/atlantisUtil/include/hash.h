@@ -20,7 +20,7 @@ int hash_add(hash *h, const char *key, int value);
 int hash_get(hash *h, const char *key);
 
 /* Remove key from table, returning value. */
-void * hash_remove(hash *h, const char *key);
+void *hash_remove(hash *h, const char *key);
 
 /* Returns total number of keys in the hashtable. */
 unsigned int hash_size(hash *h);
