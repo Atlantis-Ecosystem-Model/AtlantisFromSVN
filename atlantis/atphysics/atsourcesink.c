@@ -178,34 +178,22 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 									if( bm->pulsechange ) {
 										nut_scale = nut_scale * 1.0;
 									}
+//									else{
+//										nut_scale =  nut_scale * bm->pss[s].pssMult[index][variableIndex];
+//									}
 								}else{
 									nut_scale = nut_scale * (bm->pss[s].pssMult[index][variableIndex]*((bm->t - (bm->pss[s].pssStart[index][variableIndex]*86400.0))/(bm->pss[s].pssPeriod[index][variableIndex]*86400.0)));
 								}
-	//								else if( bm->change2 ){
-	//									if( (bm->pss_start2[s]*86400.0 + bm->pss_period2[s]*86400.0) > bm->t ){
-	//										if( bm->nut_mult2[s] > bm->nut_mult[s])
-	//											nut_scale = bm->nut_mult[s] + (bm->nut_mult2[s] - bm->nut_mult[s])*((bm->t - (bm->pss_start2[s]*86400.0))/(bm->pss_period2[s]*86400.0));
-	//										else
-	//											nut_scale = bm->nut_mult[s] - (bm->nut_mult[s] - bm->nut_mult2[s])*((bm->t - (bm->pss_start2[s]*86400.0))/(bm->pss_period2[s]*86400.0));
-	//									} else {
-	//										nut_scale = bm->nut_mult2[s];
-	//									}
-	//								} else{
-	//									nut_scale = bm->nut_mult[s];
-	//								}
-	//							} else {
-	//								nut_scale = bm->nut_mult[s]*((bm->t - (bm->pss_start[s]*86400.0))/(bm->pss_period[s]*86400.0));
-	//							}
 
 							} //if
 
 						} //for
 					}
-//					if(verbose > 1){
-//						fprintf(llogfp, "sourceSink - time:%e box:%d, layer:%d sourcesink %s (%s) scaling factor = %e. Unscaled mass = %e, scaled mass = %e, scaledMass/vol = %e\n",
-//								bm->t, b, k, bm->pss[s].name, bm->pss[s].ts.varname[i], nut_scale, mass, (mass * nut_scale), (mass * nut_scale)/vol);
-//
-//					}
+					//if(verbose > 1){
+						fprintf(llogfp, "sourceSink - time:%e box:%d, layer:%d sourcesink %s (%s) scaling factor = %e. Unscaled mass = %e, scaled mass = %e, scaledMass/vol = %e\n",
+								bm->t, b, k, bm->pss[s].name, bm->pss[s].ts.varname[i], nut_scale, mass, (mass * nut_scale), (mass * nut_scale)/vol);
+
+					//}
 					mass = mass * nut_scale;
 
 					bm->atPhysicsModule->totinp[n] += mass;
