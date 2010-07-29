@@ -178,9 +178,9 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 									if( bm->pulsechange ) {
 										nut_scale = nut_scale * 1.0;
 									}
-//									else{
-//										nut_scale =  nut_scale * bm->pss[s].pssMult[index][variableIndex];
-//									}
+									else{
+										nut_scale =  nut_scale * bm->pss[s].pssMult[index][variableIndex];
+									}
 								}else{
 									nut_scale = nut_scale * (bm->pss[s].pssMult[index][variableIndex]*((bm->t - (bm->pss[s].pssStart[index][variableIndex]*86400.0))/(bm->pss[s].pssPeriod[index][variableIndex]*86400.0)));
 								}
