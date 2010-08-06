@@ -24,6 +24,7 @@
  06-08-2010 Bec Gorton
  Changed the code to consider all indicators when selecting the best strategy.
  Added a lockout period for each strategy.
+ Added a cost for each strategy.
 
  *************/
 #include <stdio.h>
@@ -328,7 +329,7 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 							} else {
 								distance[scenarioIndex][strategyIndex][indicatorIndex] = variance[scenarioIndex][strategyIndex][indicatorIndex] / varSum
 										* fabs(targetChange - expectedValue[scenarioIndex][strategyIndex][indicatorIndex]) / sqrt(
-										variance[scenarioIndex][strategyIndex][indicatorIndex]);
+										variance[scenarioIndex][strategyIndex][indicatorIndex] / fabs(targetChange));
 								sum = sum + distance[scenarioIndex][strategyIndex][indicatorIndex];
 								count++;
 							}
@@ -388,16 +389,17 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 				if (CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isLocked == FALSE) {
 					sum = 0;
 					for (indicatorIndex = 0; indicatorIndex < numIndicators; indicatorIndex++) {
-						fprintf(llogfp, "indicatorWeightings[%d] = %e\n", indicatorIndex, indicatorWeightings[indicatorIndex]);
-						fprintf(llogfp, "distance[scenarioIndex][strategyIndex][indicatorIndex] = %e\n", distance[scenarioIndex][strategyIndex][indicatorIndex]);
+//						fprintf(llogfp, "indicatorWeightings[%d] = %e\n", indicatorIndex, indicatorWeightings[indicatorIndex]);
+//						fprintf(llogfp, "distance[scenarioIndex][strategyIndex][indicatorIndex] = %e\n", distance[scenarioIndex][strategyIndex][indicatorIndex]);
 						if (indicators[indicatorIndex].runScenarios == TRUE) {
 							sum = sum + (pow(distance[scenarioIndex][strategyIndex][indicatorIndex], 2) * indicatorWeightings[indicatorIndex]);
 						}
 					}
-					//sum = sum * costOfStrategy;
+					fprintf(llogfp, "Before cost scaling euclidDistance - %e\n", sum);
+					sum = sum * CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].strategyCost;
 					euclidDistance[scenarioIndex][strategyIndex] = sum;
 
-					fprintf(llogfp, "euclidDistance[%d][%d] = %e\n", scenarioIndex, strategyIndex, euclidDistance[scenarioIndex][strategyIndex]);
+					fprintf(llogfp, "euclidDistance[%d][%d] = %e, cost = %e\n", scenarioIndex, strategyIndex, euclidDistance[scenarioIndex][strategyIndex], CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].strategyCost);
 
 					if (sum < minDistance) {
 						minDistance = sum;
