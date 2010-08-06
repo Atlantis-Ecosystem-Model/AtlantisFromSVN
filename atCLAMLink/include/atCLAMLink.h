@@ -182,4 +182,6 @@ double **euclidDistance;
 int bestScenarioIndex;
 int bestStrategyIndex;
 int numScenarioOptions;
+int considerAllIndicators;
+
 CLAMScenarioOptionStructure *CLAMScenarioOptions;
