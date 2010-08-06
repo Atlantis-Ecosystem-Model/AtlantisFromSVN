@@ -26,11 +26,8 @@ void Implement_Strategy(MSEBoxModel *bm, int scenarioIndex, int strategyIndex, F
 	int leverID;
 	CLAMLeverStructure *lever;
 
-	printf("scenarioIndex = %d\n", scenarioIndex);
-	printf("strategyIndex = %d\n", strategyIndex);
-
-	for (leverID = 0; leverID < CLAMScenarioOptions[scenarioIndex].numLevers[strategyIndex]; leverID++) {
-		lever = &CLAMScenarioOptions[scenarioIndex].strategyLevers[strategyIndex][leverID];
+	for (leverID = 0; leverID < CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].numLevers; leverID++) {
+		lever = &CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].strategyLevers[leverID];
 
 		printf("leverID = %d\n", leverID);
 		printf("lever.leverType = %d\n", lever->leverType);
@@ -50,6 +47,13 @@ void Implement_Strategy(MSEBoxModel *bm, int scenarioIndex, int strategyIndex, F
 		default:
 			quit("atCLAMImplement - Lever type %d is not supported\n", lever->leverType);
 		}
+	}
+
+	/* Check to see if we have a lock out period for this strategy */
+	if(CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].lockoutPeriod > 0){
+		CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].timeLockOutStarted = bm->t;
+		CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isLocked = TRUE;
+		fprintf(llogfp, "Locking scenario %d, strategy %d, t = %e\n", scenarioIndex, strategyIndex, bm->t);
 	}
 }
 
