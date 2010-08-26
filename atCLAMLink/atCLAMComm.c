@@ -236,12 +236,15 @@ void Parse_CLAM_OutputFile(MSEBoxModel *bm, int scenarioIndex, int strategyIndex
 		*(strstr(valueStr, ".")) = '\0';
         printf("Output Parameter = %s\n", valueStr);
 
+
         /* Find the index of this output parameter  */
         indicatorIndex = Get_CLAM_IndicatorID(bm, valueStr);
 
         printf("indicatorIndex = %d\n", indicatorIndex);
         printf("scenarioIndex = %d\n", scenarioIndex);
         printf("strategyIndex = %d\n", strategyIndex);
+
+
 
         // indicatorIndex = 1;
 
@@ -251,12 +254,15 @@ void Parse_CLAM_OutputFile(MSEBoxModel *bm, int scenarioIndex, int strategyIndex
         /* Ignore indicators we are not interested in */
         if (indicatorIndex != -1) {
             printf("indicatorIndex = %d\n", indicatorIndex);
+            fprintf(bm->logFile, "Output Parameter = %s, indicatorIndex = %d, scenarioIndex = %d, strategyIndex = %d\n", valueStr, indicatorIndex, scenarioIndex, strategyIndex);
 
             i = 0;
             while ((valueStr = strtok(NULL, seps)) != NULL) {
                 outcomeValueArray[indicatorIndex][scenarioIndex][strategyIndex][i] = atof(valueStr);
                 printf("outcomeValueArray[%d][%d][%d][%d] = %e, \n", indicatorIndex,
                 		scenarioIndex, strategyIndex, i, outcomeValueArray[indicatorIndex][scenarioIndex][strategyIndex][i]);
+                fprintf(bm->logFile, "outcomeValueArray[%d][%d][%d][%d] = %e, \n", indicatorIndex,
+                                		scenarioIndex, strategyIndex, i, outcomeValueArray[indicatorIndex][scenarioIndex][strategyIndex][i]);
                 i++;
             }
 
