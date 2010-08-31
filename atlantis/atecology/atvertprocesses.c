@@ -1224,13 +1224,14 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 	*FRCsp = FRC_sp;
 
 	/**/
-	assert((_finite(*Growth)));
+
 	if(!(_finite(*Growth))){
 		fprintf(llogfp, "%s, Growth: %e, Resp: %e, Density: %e\n", bm->spNAME[guildcase], sp_Growth, Resp, Density);
 		for(i=0; i<nprey_id; i++)
 			fprintf(llogfp,"%s grazes on %s = %e\n", bm->spNAME[guildcase], bm->spNAME[i], spGRAZEinfo[i]);
 	}
 	/**/
+	assert((_finite(*Growth)));
 
 
 	Vert_mortality(bm, guildcase, chrt, SN, Biomass, Density, Weight, &sp_Mortality, &sp_Wastes, llogfp);
