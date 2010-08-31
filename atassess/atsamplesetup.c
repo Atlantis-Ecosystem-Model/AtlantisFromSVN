@@ -327,7 +327,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	bm->rep_box_of_zone = (int ***)i_alloc3d(2, bm->nfzones, bm->K_num_fished_sp);
 
     /* Stock assessment arrays */
-    if (bm->tassessstart > bm->tstop){
+    if (bm->tassessstart > (bm->tstop / 86400.0)){
     	if(bm->pseudo_assess == TRUE){
     		nyr = (int)floor(ROUNDGUARD + ((bm->tstop - bm->tstart)/(86400.0*365.0) + 1.0));
     	}else
@@ -336,6 +336,10 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
         nyr = (int)floor(ROUNDGUARD + (((bm->tstop / 86400.0) - bm->tassessstart)/365.0 + 1.0));
     }
 
+    if(nyr < 0){
+    	fprintf(stderr, "ERROR - initAssess. The assessment model has determined that the number of years %d which is a negative number.\nCheck your tassessstart values in your assessment input file\n", nyr);
+    	abort();
+    }
     CPUEtrend = (double **)d_alloc2d(nyr,bm->K_num_fished_sp);
 
     nk = bm->K_num_cohorts * nyr + 1;
