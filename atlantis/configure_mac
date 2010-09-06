@@ -2,4 +2,4 @@
 CFLAGS='-I/usr/local/x64/include' \
 CXXFLAGS='-I/usr/local/x64/include' \
 CPPFLAGS='-I/usr/local/x64/include' \
-LDFLAGS='-L/usr/local/x64/lib'
+LDFLAGS='-L/usr/local/x64/lib -lcurl'
