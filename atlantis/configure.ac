@@ -64,14 +64,14 @@ AC_PROG_RANLIB
 CFLAGS=-g
 # Checks for libraries.
 # FIXME: Replace `main' with a function in `-lcunit':
-AC_CHECK_LIB([cunit], [CU_initialize_registry], [],[
-           echo "cunit library is required for this program. Install package libcunit1-dev"
-           exit -1])
+#AC_CHECK_LIB([cunit], [CU_initialize_registry], [],[
+#           echo "cunit library is required for this program. Install package libcunit1-dev"
+#           exit -1])
 
 # FIXME: Replace `main' with a function in `-lm':
-AC_CHECK_LIB([m], [abs], [],[
-           echo "Maths library is required for Atlantis"
-           exit -1])
+#AC_CHECK_LIB([m], [abs], [],[
+#           echo "Maths library is required for Atlantis"
+#           exit -1])
 
 #not sure why this is not working.
 # Check the csoap lib has been found:
@@ -91,14 +91,14 @@ AC_CHECK_LIB([xml2], [xmlXPathFreeObject], [], [
            exit -1])
 
 # FIXME: Replace `main' with a function in `-lnetcdf':
-AC_CHECK_LIB([netcdf], [ncopen], [],[
-           echo "NetCDF library is required for Atlantis. Install package libnetcdf-dev"
-           exit -1])
+#AC_CHECK_LIB([netcdf], [ncopen], [],[
+#           echo "NetCDF library is required for Atlantis. Install package libnetcdf-dev"
+#           exit -1])
 
 # FIXME: Replace `main' with a function in `-lproj':
-AC_CHECK_LIB([proj], [pj_init], [],[
-           echo "Proj4 library is required for Atlantis. Install package proj"
-           exit -1])
+#AC_CHECK_LIB([proj], [pj_init], [],[
+#           echo "Proj4 library is required for Atlantis. Install package proj"
+#           exit -1])
 
 
 

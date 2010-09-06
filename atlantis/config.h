@@ -13,20 +13,8 @@
 /* Define to 1 if you have the <inttypes.h> header file. */
 #define HAVE_INTTYPES_H 1
 
-/* Define to 1 if you have the `cunit' library (-lcunit). */
-#define HAVE_LIBCUNIT 1
-
-/* Define to 1 if you have the `m' library (-lm). */
-#define HAVE_LIBM 1
-
 /* Define to 1 if you have the `nanohttp' library (-lnanohttp). */
 #define HAVE_LIBNANOHTTP 1
-
-/* Define to 1 if you have the `netcdf' library (-lnetcdf). */
-#define HAVE_LIBNETCDF 1
-
-/* Define to 1 if you have the `proj' library (-lproj). */
-#define HAVE_LIBPROJ 1
 
 /* Define to 1 if you have the `xml2' library (-lxml2). */
 #define HAVE_LIBXML2 1
@@ -39,7 +27,7 @@
 #define HAVE_MALLOC 1
 
 /* Define to 1 if you have the <malloc.h> header file. */
-#define HAVE_MALLOC_H 1
+/* #undef HAVE_MALLOC_H */
 
 /* Define to 1 if you have the <memory.h> header file. */
 #define HAVE_MEMORY_H 1
@@ -109,7 +97,7 @@
 #define HAVE_UNISTD_H 1
 
 /* Define to 1 if you have the <values.h> header file. */
-#define HAVE_VALUES_H 1
+/* #undef HAVE_VALUES_H */
 
 /* Define to 1 if you have the `vprintf' function. */
 #define HAVE_VPRINTF 1
@@ -131,9 +119,6 @@
 
 /* Define to the one symbol short name of this package. */
 #define PACKAGE_TARNAME "atlantis"
-
-/* Define to the home page for this package. */
-#define PACKAGE_URL ""
 
 /* Define to the version of this package. */
 #define PACKAGE_VERSION "1.0"
