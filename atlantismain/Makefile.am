@@ -7,7 +7,7 @@ atlantisOrig_SOURCES = atlantismain.c atlantisboxmodel.h
 
 atlantisOrig_LDADD   = -latlantisutil -latassess -latphysics -latecology -lateconomic -latmanage \
     -latphysics -latlink -latCLAMLink -latlantisutil  -lsjwlib  -latfileconvert \
-    -lnetcdf  -lnanohttp -lcsoap -lproj -lm 
+    -lnetcdf  -lnanohttp -lcsoap -lproj -lm -lcurl
 
 LIBDIRS = -L$(top_srcdir)/atassess -L$(top_srcdir)/atecology \
 	-L$(top_srcdir)/ateconomic -L$(top_srcdir)/atlantisUtil -L$(top_srcdir)/atlantismain \
