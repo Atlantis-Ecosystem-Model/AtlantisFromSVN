@@ -142,6 +142,11 @@
 	05-05-2010 Bec Gorton
 	Added code to setupParamStrings() that will set up the paramString values
 	for the new Q10 algorithm.
+
+	There is now an additional method of implementing temperature correction based on work by Gary G.
+	The new parameters to implement this are now read in from the input file. These are not compulsory unless the
+	q10_method_id method is set to 1 in which case ecol_readSpeciesParam will display an error message and quit.
+
  *********************************************************************/
 
 

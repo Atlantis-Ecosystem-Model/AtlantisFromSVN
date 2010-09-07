@@ -236,6 +236,10 @@
 					Replaced the K_num_prod value with a check for isVertebrate = FALSE && IsDetritus = FALSE.
 					Replaced the K_num_eat with with a check for isVertebrate = FALSE && isGrazer = TRUE.
 
+					05-05-2010 Bec Gorton
+                    Added the mFC_scale_id definition so we can store the scaling value that should be aplied to the mFC value due to the broken-stick
+                    management strategy.
+                    Also added the definitions for the new temperature correction algorithm.
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -1923,8 +1927,9 @@ Parameter IDS for parameter arrays
 #define taxpaid_id 50
 #define FixedMinTax_id 51           /**< Fixed tax value */
 #define larger_extant_id 52
+#define mFC_scale_id 53
 
-#define tot_sp_specif_fishing_prms 53
+#define tot_sp_specif_fishing_prms 54
 
 /* id numbers for fisheries parameters */
 
@@ -2675,6 +2680,9 @@ typedef enum {
  r_max_id,
  avg_inv_size_id,
  q10_id,
+ q10_method_id,
+ q10_optimal_temp_id,
+ q10_correction_id,
  use_lever_id,
  assessDataStream_id,
 

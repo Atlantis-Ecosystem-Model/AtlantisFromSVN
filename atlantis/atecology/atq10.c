@@ -41,7 +41,9 @@ not 2 as a special case.
 			for each functional group is stored in the FunctGroupArray structure - this value is used in the
 			reproduction calculations if the species reproduction corrected for temperature.
 
-
+			05-05-2010 Bec Gorton
+			Added code for Gary Griffiths new temperature correction algorithm. See the wiki
+			for information about how this works.
 **/
 
 /*  Open library routines */
@@ -62,6 +64,8 @@ void  Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPT
 	int sp = 0, sp_q10eff = 0;
     FPTYPE  current_temp = 0, Tcorr = 0, current_corr = 0;
     int cohort;
+    double step1, step2;
+    double opt_temp;
 
 	current_temp = 15.0;
 
@@ -90,7 +94,22 @@ void  Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPT
 
 		//printf("bm->SP_prms[%d][q10_id] = %e\n", sp, FunctGroupArray[sp].speciesParams[q10_id]);
 		if(bm->flagq10){
-			FunctGroupArray[sp].Tcorr = pow(FunctGroupArray[sp].speciesParams[q10_id], current_corr);
+			/* Now check the type of q10 correction that we are doing for this group */
+			if(FunctGroupArray[sp].speciesParams[q10_method_id] > 0){
+
+
+				// Equation from Gary G - Tdep_di=log(2)*0.851*(1.066.^T_i).*exp(-((abs(T_i-T_opt_nitzschia)).^3)./1000);
+				opt_temp = (double) FunctGroupArray[sp].speciesParams[q10_optimal_temp_id];
+				step1 = log(2) * 0.851 * pow(1.066, current_temp) ;
+				step2 = exp(-1.0*(pow(fabs(current_temp - opt_temp),3.0))/1000.0);
+
+				FunctGroupArray[sp].Tcorr = step1 * step2;
+
+				//fprintf(llogfp, "ParameterQ10 - opt_temp = %e, current_temp, = %e, FunctGroupArray[%d].Tcorr  = %e, step1 = %e, step2 = %e\n",opt_temp, current_temp, guild, FunctGroupArray[guild].Tcorr, step1, step2);
+
+			}else{
+				FunctGroupArray[sp].Tcorr = pow(FunctGroupArray[sp].speciesParams[q10_id], current_corr);
+			}
 		}else{
 			FunctGroupArray[sp].Tcorr = 1.0;
 		}

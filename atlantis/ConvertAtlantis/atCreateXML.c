@@ -285,6 +285,9 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 				case flaglocalrecruit_id:
 				case flagq10eff_id:
 				case q10_id:
+	            case q10_method_id:
+	            case q10_optimal_temp_id:
+	            case q10_correction_id:
 				case predcase_id:
 				case recover_start_id:
 				case Recruit_Period_id:
