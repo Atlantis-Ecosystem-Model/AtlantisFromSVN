@@ -44,6 +44,9 @@
 					Changed the Estimate_Other_AssessPrm function to use the new Ecology_Get_Species_LMort function
 					to get the linear mortality of a group - this function will calculate apply any scaling that should occur.
 
+					10-05-2010 Bec Gorton
+					Got rid of the Ecology_Get_Species_LMort - this functionality has now been added to the ParameterQ10 function.
+
 *********************************************************************/
 
 #include <process.h>
@@ -991,7 +994,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp)
 	FPTYPE Bbeta = bm->NAssess[sp][est_bbeta_id];
 	FPTYPE KWSR_sp = FunctGroupArray[sp].speciesParams[KWSR_id];
 	FPTYPE KWRR_sp = FunctGroupArray[sp].speciesParams[KWRR_id];
-	FPTYPE mL;// = FunctGroupArray[sp].cohortSpeciesParams[0][mL_id];
+	FPTYPE mL = FunctGroupArray[sp].cohortSpeciesParams[0][mL_id];
 	FPTYPE mQ = FunctGroupArray[sp].cohortSpeciesParams[0][mQ_id];
 	FPTYPE KSPA_sp = FunctGroupArray[sp].speciesParams[KSPA_id];
 	FPTYPE FSP_sp = FunctGroupArray[sp].speciesParams[FSP_id];
@@ -1211,8 +1214,6 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp)
 				//calcE += (mL + mQ * step2) * step2;	
 				/* Other mortality */
 
-				/* Get the linear mortality for this group in the rep box */
-				mL = Ecology_Get_Species_LMort(bm, ofp, sp, adult_id, b);
 				calcE += (mL + mQ * calcB) * calcB;
 				for(pred=0; pred<bm->K_num_tot_sp; pred++){
 					if(FunctGroupArray[pred].isVertebrate == TRUE){
