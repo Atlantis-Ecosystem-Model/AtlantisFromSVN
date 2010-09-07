@@ -164,8 +164,8 @@ FILE * initAnnBrokenStickFile(MSEBoxModel *bm)
  */
 void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, double FCurr, double FTARG, double Bcurr, double scaler)
 {
-	if(bm->atManageModule->annBrokenStickfp == NULL){
-		bm->atManageModule->annBrokenStickfp = initAnnBrokenStickFile(bm);
+	if(annBrokenfp == NULL){
+		annBrokenfp = initAnnBrokenStickFile(bm);
 	}
-	fprintf(bm->atManageModule->annBrokenStickfp, "%e %s %s %e %e %e %e\n", bm->dayt, bm->spNAME[species], bm->fisheryNAME[nf], FCurr, FTARG, Bcurr, scaler);
+	fprintf(annBrokenfp, "%e %s %s %e %e %e %e\n", bm->dayt, FunctGroupArray[species].groupCode,  FisheryArray[nf].fisheryCode, FCurr, FTARG, Bcurr, scaler);
 }
