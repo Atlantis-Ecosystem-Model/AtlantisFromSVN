@@ -942,10 +942,6 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 			tier = (int) (FunctGroupArray[sp].speciesParams[tier_id]);
 
 			if(tier != tier_orig){
-			//			/* Not using a rule so skip ahead */
-			//			fprintf(llogfp, "continue as tier !- tier_orig\n");
-			//			continue;
-			//		} else {
 				/* Calculate Fcurr and update using the harvest control rule */
 				update_date = (int) (FunctGroupArray[sp].speciesParams[calcupdate_date_id]);
 				Bcurr = bm->totfishpop[sp] * bm->X_CN * mg_2_tonne;
@@ -982,22 +978,18 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 
 				/* Tier 1 - Best quantitative assessment available */
 				if (Bcurr >= BrefA) {
-					//fprintf(llogfp, "Option A selected - Bcurr >= BrefA.\n");
 					/* Greater than BrefA (e.g. B48) so use F48 */
 					FTARG = FrefA;
 					//FTARG = Fcurr;
 				} else if ((Bcurr < BrefA) && (Bcurr >= BrefB)) {
-					//fprintf(llogfp, "Option B selected - (Bcurr < BrefA) && (Bcurr >= BrefB).\n");
 					/* Less than BrefA and greater than BrefB (e.g. B40), for stability remain at F48 */
 					FTARG = FrefA;
 				} else if ((Bcurr < BrefB) && (Bcurr > Blim)) {
-					//fprintf(llogfp, "Option C selected - (Bcurr < BrefB) && (Bcurr > Blim).\n");
 					/* Less than BrefB and greater than Blim (e.g. B20) so reduce F rate */
 					FTARG = FrefA * ((Bcurr - Blim) / (BrefB - Blim));
 				} else {
 					/* Less than Blim so set F = 0 */
 					FTARG = 0;
-					//fprintf(llogfp, "Option D selected. Bcurr < Blim. \n");
 				}
 
 				/* Rescale all F accordingly */
@@ -1014,8 +1006,6 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 						flagF = (int) (bm->SP_FISHERYprms[sp][nf][flagF_id]);
 						if (flagF) {
 							bm->SP_FISHERYprms[sp][nf][mFC_scale_id] = F_rescale;
-							//bm->SP_FISHERYprms[sp][nf][mFC_id] *= F_rescale;
-							//fprintf(llogfp, "Scaled %s, mFC = %e, F_rescale = %e\n", bm->spNAME[sp], bm->SP_FISHERYprms[sp][nf][mFC_id], F_rescale);
 							WriteAnnBrokenStickFile(bm, sp, nf, Fcurr, FTARG, Bcurr, F_rescale);
 						}
 					}
