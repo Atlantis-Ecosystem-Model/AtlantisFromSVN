@@ -1091,6 +1091,31 @@ void df_netcdf_read(int fid, Datafile *df) {
 
 }
 
+void trim(char *s)
+{
+	// Trim spaces and tabs from beginning:
+	int i=0,j;
+	while((s[i]==' ')||(s[i]=='\t')) {
+		i++;
+	}
+	if(i>0) {
+		for(j=0;j<strlen(s);j++) {
+			s[j]=s[j+i];
+		}
+	s[j]='\0';
+	}
+
+	// Trim spaces and tabs from end:
+	i=strlen(s)-1;
+	while((s[i]==' ')||(s[i]=='\t')) {
+		i--;
+	}
+	if(i<(strlen(s)-1)) {
+		s[i+1]='\0';
+	}
+}
+
+
 /*
  * Free up the memory associated with a netcdf data file.
  */
@@ -1145,6 +1170,7 @@ void df_ascii_read(FILE *fp, Datafile *df) {
 		/* Variable name */
 		sprintf(key, "## COLUMN%d.name", i + 1);
 		readkeyprm_s(fp, key, line);
+		trim(line);
 		if ((df->variables[i].name = (char *) malloc(strlen(line) + 1)) == NULL)
 			quit("df_ascii_read: No memory for variable names\n");
 		strcpy(df->variables[i].name, line);
