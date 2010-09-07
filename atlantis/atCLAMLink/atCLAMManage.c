@@ -136,6 +136,7 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 	int indicatorIndex;
 	double targetChange, minDistance, sum, averageDistance;
 	int count;
+	double varSum;
 
 	/* log the info to the log file */
 	fprintf(llogfp, "CLAM: Running the CLAM at %.10g.\n", bm->t / 86400.0);
@@ -228,6 +229,15 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 						variance[scenarioIndex][strategyIndex][indicatorIndex] = Get_Variance(bm, indicatorIndex, scenarioIndex, strategyIndex,
 								expectedValue[scenarioIndex][strategyIndex][indicatorIndex]);
 
+					}
+
+					/* get the total to the variance so we can normal it */
+					varSum = 0.0;
+					for (strategyIndex = 0; strategyIndex < CLAMScenarioOptions[scenarioIndex].maxOptionValue; strategyIndex++) {
+						varSum += variance[scenarioIndex][strategyIndex][indicatorIndex];
+					}
+					for (strategyIndex = 0; strategyIndex < CLAMScenarioOptions[scenarioIndex].maxOptionValue; strategyIndex++) {
+
 						/* Calculate the distance to the required value */
 						if (expectedValue[scenarioIndex][strategyIndex][indicatorIndex] == 0 && variance[scenarioIndex][strategyIndex][indicatorIndex] == 0) {
 							distance[scenarioIndex][strategyIndex][indicatorIndex] = 0.0;
@@ -236,9 +246,12 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 									- expectedValue[scenarioIndex][strategyIndex][indicatorIndex]);
 							sum = sum + distance[scenarioIndex][strategyIndex][indicatorIndex];
 						} else {
-							distance[scenarioIndex][strategyIndex][indicatorIndex] = fabs(targetChange
-									- expectedValue[scenarioIndex][strategyIndex][indicatorIndex]) / sqrt(
-									variance[scenarioIndex][strategyIndex][indicatorIndex]);
+							distance[scenarioIndex][strategyIndex][indicatorIndex] = 
+								variance[scenarioIndex][strategyIndex][indicatorIndex] / varSum * 
+								fabs(targetChange - expectedValue[scenarioIndex][strategyIndex][indicatorIndex]) 
+									/
+									sqrt(
+										variance[scenarioIndex][strategyIndex][indicatorIndex] / targetChange);
 							sum = sum + distance[scenarioIndex][strategyIndex][indicatorIndex];
 							count++;
 						}
@@ -295,11 +308,16 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 			for (strategyIndex = 0; strategyIndex < CLAMScenarioOptions[scenarioIndex].maxOptionValue; strategyIndex++) {
 				sum = 0;
 				for (indicatorIndex = 0; indicatorIndex < numIndicators; indicatorIndex++) {
+					fprintf(llogfp, "indicatorWeightings[%d] = %e\n", indicatorIndex, indicatorWeightings[indicatorIndex]);
+					fprintf(llogfp, "distance[scenarioIndex][strategyIndex][indicatorIndex] = %e\n", distance[scenarioIndex][strategyIndex][indicatorIndex]);
 					if (indicators[indicatorIndex].runScenarios == TRUE) {
 						sum = sum + (pow(distance[scenarioIndex][strategyIndex][indicatorIndex], 2) * indicatorWeightings[indicatorIndex]);
 					}
 				}
 				euclidDistance[scenarioIndex][strategyIndex] = sum;
+
+				fprintf(llogfp, "euclidDistance[%d][%d] = %e\n",scenarioIndex, strategyIndex,  euclidDistance[scenarioIndex][strategyIndex]);
+
 
 				if (sum < minDistance) {
 					minDistance = sum;
