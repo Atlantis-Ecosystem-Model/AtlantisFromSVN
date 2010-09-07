@@ -124,6 +124,7 @@ int 	valueCheck(char *paramString, FPTYPE value, int checkType);
 int 	skipToKeyEndNoRewind(FILE *fp, char *key);
 char 	*getFisheryName(MSEBoxModel *bm, int fisheryIndex);
 int 	getFisheryIndex(MSEBoxModel *bm, char *str);
+int 	getFunctionalGroupIndex(MSEBoxModel *bm, char *speciesName);
 void 	closeAtlantisOutputFile(FILE *fp);
 int 	getTracerID(MSEBoxModel *bm, char *tracerName);
 FPTYPE Get_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray);

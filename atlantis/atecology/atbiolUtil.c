@@ -141,3 +141,114 @@ double Ecology_Get_Species_LMort(MSEBoxModel *bm, FILE *llogfp, int speciesIndex
 	}
 	return mL;
 }
+
+
+/**
+ * Add code to scale linear mortality for each group in each box.
+ *
+ *	Max_Num_Mort_Changes
+ * MortScale[sp][ageclass][b][index][start_id]
+ * MortScale[sp][ageclass][b][index][period_id]
+ * MortScale[sp][ageclass][b][index][end_id]
+ */
+void Scale_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, double start, double period, double mult, FILE *llogfp) {
+
+	double *****tempArray;
+	double *****tempArrayPointer;
+	int i;
+
+	fprintf(llogfp, "Scale_Linear_Mortality: Scaling %s:%d in box %d by mult %e from %e over %e\n", FunctGroupArray[speciesIndex].groupCode, cohort, box, mult,
+			start, period);
+	/* Increase the number of scaling events */
+	numMortChanges[speciesIndex][cohort][box]++;
+
+	printf("maxMortChange = %d\n", maxMortChange);
+	if (((int) numMortChanges[speciesIndex][cohort][box]) > maxMortChange) {
+		maxMortChange = numMortChanges[speciesIndex][cohort][box];
+	}
+	/* Allocate a new array */
+	tempArray = AllocInit5DArrayDouble(3, maxMortChange, bm->nbox, 2, bm->K_num_tot_sp, 0);
+
+	/* Copy all existing values across */
+//	memcpy(tempArray, LinearMortChange, sizeof(LinearMortChange));
+
+	/* Now insert the new value in the correct place */
+	Copy_Change_Values(bm, LinearMortChange[speciesIndex][cohort][box],
+			tempArray[speciesIndex][cohort][box],
+			numMortChanges[speciesIndex][cohort][box],
+			start, period, mult);
+
+	/* Now do some pointer magic and free up the 'old' array*/
+	tempArrayPointer = LinearMortChange;
+	LinearMortChange = tempArray;
+	d_free5d(tempArrayPointer);
+
+	for(i = 0; i < ((int) numMortChanges[speciesIndex][cohort][box]); i++){
+		fprintf(llogfp, "LinearMortChange[speciesIndex][cohort][box][%d][start_id = %e\n", i, LinearMortChange[speciesIndex][cohort][box][i][start_id]);
+		fprintf(llogfp, "LinearMortChange[speciesIndex][cohort][box][%d][period_id] = %e\n", i, LinearMortChange[speciesIndex][cohort][box][i][period_id]);
+		fprintf(llogfp, "LinearMortChange[speciesIndex][cohort][box][%d][mult_id] = %e\n", i, LinearMortChange[speciesIndex][cohort][box][i][mult_id]);
+	}
+
+}
+
+
+
+/**
+ * \brief Scale the specified habitat.
+ */
+void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double period, double mult, FILE *llogfp) {
+
+	int habitatIndex;
+	double ***tempArray;
+	double ***tempArrayPointer;
+	int i;
+
+	fprintf(llogfp, "Scale_Habitat: Scaling %s\n", name);
+
+	/* First - work out which habitat we are changing */
+	if (strcmp(name, "REEF") == 0) {
+		habitatIndex = reef_id;
+	} else if (strcmp(name, "FLAT") == 0) {
+		habitatIndex = flat_id;
+	} else if (strcmp(name, "SOFT") == 0) {
+		habitatIndex = soft_id;
+	} else {
+		quit("Scale_Habitat: Habitat %s is not recognised. Must be either REEF, FLAT or SOFT\n");
+	}
+
+	/* Turn on habitat degradation in this box */
+	Box_degradedi[box] = TRUE;
+	bm->flagdegrade = TRUE;
+
+	/* Check to see if there is just a single dummy value in the array - if so just overwrite it */
+	if(BEDchange_max_num == 1 && BEDchange[habitatIndex][0][start_id] == 0){
+		BEDchange[habitatIndex][0][start_id] = start + bm->dayt;
+		BEDchange[habitatIndex][0][period_id] = period;
+		BEDchange[habitatIndex][0][mult_id] = mult;
+		return;
+	}
+	/* Otherwise increase the size and insert it into the correct location */
+	BEDchange_max_num++;
+
+	fprintf(llogfp, "Scale_Habitat: Scaling %s:%d in box %d by mult %e from %e over %e\n", name, habitatIndex, box, mult,
+				start, period);
+
+	/* Now allocate a temp array to store the updated values */
+	tempArray = AllocInit3DArrayDouble(3, BEDchange_max_num, K_num_sed_type, 0);
+
+	/* Now copy the values across inserting the new value in the correct place.*/
+	Copy_Change_Values(bm, BEDchange[habitatIndex], tempArray[habitatIndex],
+			BEDchange_max_num, start, period, mult);
+
+	/* Now do some pointer magic and free up the 'old' array*/
+	tempArrayPointer = BEDchange;
+	BEDchange = tempArray;
+	d_free3d(tempArrayPointer);
+
+	for(i = 0; i < BEDchange_max_num; i++){
+		fprintf(llogfp, "BEDchange[habitatIndex][%d][start_id = %e\n", i, BEDchange[habitatIndex][i][start_id]);
+		fprintf(llogfp, "BEDchange[habitatIndex][%d][period_id] = %e\n", i, BEDchange[habitatIndex][i][period_id]);
+		fprintf(llogfp, "BEDchange[habitatIndex][%d][mult_id] = %e\n", i, BEDchange[habitatIndex][i][mult_id]);
+	}
+
+}

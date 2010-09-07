@@ -207,7 +207,7 @@ void Create_CLAM_Ini_File(MSEBoxModel *bm) {
  */
 void Parse_CLAM_OutputFile(MSEBoxModel *bm, int scenarioIndex, int strategyIndex) {
     char ch, buf[200], seps[] = ",";
-    char *varStr, *valueStr;
+    char *valueStr;
     int buflen = 200;
     int i;
     FILE *infile;
@@ -222,22 +222,29 @@ void Parse_CLAM_OutputFile(MSEBoxModel *bm, int scenarioIndex, int strategyIndex
     while (fgets(buf, buflen, infile) != NULL) {
         ch = buf[0];
 
+        if(ch == '\n')
+        	continue;
+
         printf("buf = %s\n", buf);
-        varStr = strtok(buf, seps);
-		/* Ignore teh first token */
-		valueStr = strtok(NULL, seps);
+        valueStr = strtok(buf, seps);
+//		/* Ignore teh first token */
+//		valueStr = strtok(NULL, seps);
 
 		/* Strip off the text after the '.' */
-		*(strstr(valueStr, ".")) = '\0';
+		//*(strstr(valueStr, ".")) = '\0';
         printf("Output Parameter = %s\n", valueStr);
 
         /* Find the index of this output parameter  */
         indicatorIndex = Get_CLAM_IndicatorID(bm, valueStr);
 
+        printf("indicatorIndex = %d\n", indicatorIndex);
+        printf("scenarioIndex = %d\n", scenarioIndex);
+        printf("strategyIndex = %d\n", strategyIndex);
+
         // indicatorIndex = 1;
 
 		/* ignore the next token */
-		varStr = strtok(NULL, seps);
+		//varStr = strtok(NULL, seps);
 
         /* Ignore indicators we are not interested in */
         if (indicatorIndex != -1) {
@@ -246,14 +253,16 @@ void Parse_CLAM_OutputFile(MSEBoxModel *bm, int scenarioIndex, int strategyIndex
             i = 0;
             while ((valueStr = strtok(NULL, seps)) != NULL) {
                 outcomeValueArray[indicatorIndex][scenarioIndex][strategyIndex][i] = atof(valueStr);
-                printf("%e, ", outcomeValueArray[indicatorIndex][scenarioIndex][strategyIndex][i]);
+                printf("outcomeValueArray[%d][%d][%d][%d] = %e, \n", indicatorIndex,
+                		scenarioIndex, strategyIndex, i, outcomeValueArray[indicatorIndex][scenarioIndex][strategyIndex][i]);
                 i++;
             }
 
             printf("\n\n");
-		}else{
-			quit("Could not find indicators %s\n", valueStr);
 		}
+//        else{
+//			quit("Could not find indicators %s\n", valueStr);
+//		}
     }
     fclose(infile);
 }
