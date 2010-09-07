@@ -121,7 +121,7 @@ void CLAM_Check_Indicators(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/* Now work out when we should run the CLAM again */
-	bm->clamDay = (bm->clamDay + CLAMFreq);// % 365.0;
+	bm->clamDay = (bm->clamDay + CLAMFreq);
 }
 
 /**
@@ -194,7 +194,7 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 				CLAMScenarioOptions[scenarioIndex].optionSelected = strategyIndex;
 
 				/* Start the CLAM - will write out the required files and fire off the process */
-				//Start_CLAM(bm, inputFileName);
+				Start_CLAM(bm, inputFileName);
 
 				/* Parse the outcome values for each indicator */
 				Parse_CLAM_OutputFile(bm, scenarioIndex, strategyIndex);
@@ -280,7 +280,6 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 							printf("CLAM: Indicator %s, Scenario %s, strategy %d, CorrectedDistance = %e\n", indicators[indicatorIndex].CLAMOutputName,
 									CLAMScenarioOptions[scenarioIndex].scenarioOptionName, strategyIndex,
 									distance[scenarioIndex][strategyIndex][indicatorIndex]);
-
 						}
 					}
 				}

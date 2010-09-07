@@ -140,6 +140,7 @@ static void Create_CLAM_Input_File(MSEBoxModel *bm, char *inputFileName) {
     int i;
     FILE *fp;
 
+	printf("inputFileName = %s\n", inputFileName);
     /* Create file */
     if ((fp = fopen(inputFileName, "w")) == NULL)
         quit("Create_CLAM_Input_File: Can't open input file '%s'\n", inputFileName);
@@ -152,6 +153,7 @@ static void Create_CLAM_Input_File(MSEBoxModel *bm, char *inputFileName) {
                     "Create_CLAM_Input_File The CLAM Scenario option for %s is greater than the allowed value. You selected %d but the max index is %d\n",
                     CLAMScenarioOptions[i].scenarioOptionName, CLAMScenarioOptions[i].optionSelected, CLAMScenarioOptions[i].maxOptionValue);
         fprintf(fp, "%s,%d\n", CLAMScenarioOptions[i].scenarioOptionName, CLAMScenarioOptions[i].optionSelected + 1);
+		//fprintf(fp, "%s,%d\n", CLAMScenarioOptions[i].scenarioOptionName, 3);
     }
 
     /* Tell the CLAM which indicators we are interest in */
@@ -227,11 +229,11 @@ void Parse_CLAM_OutputFile(MSEBoxModel *bm, int scenarioIndex, int strategyIndex
 
         printf("buf = %s\n", buf);
         valueStr = strtok(buf, seps);
-//		/* Ignore teh first token */
-//		valueStr = strtok(NULL, seps);
+		/* Ignore teh first token */
+		valueStr = strtok(NULL, seps);
 
 		/* Strip off the text after the '.' */
-		//*(strstr(valueStr, ".")) = '\0';
+		*(strstr(valueStr, ".")) = '\0';
         printf("Output Parameter = %s\n", valueStr);
 
         /* Find the index of this output parameter  */
@@ -244,7 +246,7 @@ void Parse_CLAM_OutputFile(MSEBoxModel *bm, int scenarioIndex, int strategyIndex
         // indicatorIndex = 1;
 
 		/* ignore the next token */
-		//varStr = strtok(NULL, seps);
+		//valueStr = strtok(NULL, seps);
 
         /* Ignore indicators we are not interested in */
         if (indicatorIndex != -1) {
@@ -260,9 +262,9 @@ void Parse_CLAM_OutputFile(MSEBoxModel *bm, int scenarioIndex, int strategyIndex
 
             printf("\n\n");
 		}
-//        else{
-//			quit("Could not find indicators %s\n", valueStr);
-//		}
+        /*else{
+			quit("Could not find indicators %s\n", valueStr);
+		}*/
     }
     fclose(infile);
 }

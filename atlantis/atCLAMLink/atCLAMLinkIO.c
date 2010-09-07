@@ -352,7 +352,6 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 			readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, no_checking, "MinValue", &indicators[indicatorID].minValue);
 			readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, no_checking, "MaxValue", &indicators[indicatorID].maxValue);
 			readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, no_checking, "IdealValue", &indicators[indicatorID].idealValue);
-			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, integer_check, "IndicatorLocation", &indicators[indicatorID].indicatorLocation);
 			readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, no_checking, "IndicatorWeighting", &indicators[indicatorID].indicatorWeighting);
 
 			/* Link this CLAMoutputName to the values in the CLAMOutputOptions values */
@@ -387,8 +386,9 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 				/* find the scenario index */
 				scenarioID = Get_CLAM_ScenarioID(scenarioName);
 				if (scenarioID == -1)
-					quit("Read_CLAM_Link_Params: Could not match the CLAM scenario %s with any known scenarios in this model\n", scenarioID);
+					quit("Read_CLAM_Link_Params: Could not match the CLAM scenario %s with any known scenarios in this model\n", scenarioName);
 
+				/* Check that the scenario is in our list of ones we know how to implement in thsi run */
 				fprintf(bm->logFile, "scenarioName  = %s, scenarioID = %d\n", scenarioName, scenarioID);
 
 				/* Store the index of the scenario for later use */
@@ -403,6 +403,7 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 	/* Build the command line string */
 	sprintf(commandLinesStr, "%s \"%s\" %s", pathToICMSBuilder, ICMSProject, ICMSDLL);
 
+	printf("commandLinesStr = %s\n", commandLinesStr);
 	/* Set the wait times */
 	processWaitTime = 1000 * 60 * 2;
 	startedWaitTime = 1000 * 60 * 2;
