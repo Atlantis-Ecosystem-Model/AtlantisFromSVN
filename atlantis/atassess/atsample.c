@@ -95,8 +95,8 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 			bm->annual_assess = 1;
 		}
 
-		fprintf(llogfp, "Time: %e, annual_sample: %d, numsteps: %d annual_assess: %d, flagcont: %d, sample_now: %d, tassess: %e\n", 
-			bm->dayt, bm->annual_sample, numsteps, bm->annual_assess, bm->flagcont, bm->sample_now, bm->tassess);
+//		fprintf(llogfp, "Time: %e, annual_sample: %d, numsteps: %d annual_assess: %d, flagcont: %d, sample_now: %d, tassess: %e\n",
+//			bm->dayt, bm->annual_sample, numsteps, bm->annual_assess, bm->flagcont, bm->sample_now, bm->tassess);
 	}
 
 	/**** Ecosystem Indicators ****/
@@ -166,8 +166,8 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 	/**** Update sample counter for next round of collection ****/
 	if(bm->dayt == bm->tassess){
 
-		fprintf(llogfp,"TIme: %e, tassess: %e, next tassess: %e (assessinc: %e, tassPatchy[%d][%d]: %e)\n",
-			bm->dayt, bm->tassess, bm->tassess + max(1.0,(ceil(bm->tassessinc * bm->tassPatchy[nextij][tass_id]))), bm->tassessinc, nextij, tass_id, bm->tassPatchy[nextij][tass_id]);
+//		fprintf(llogfp,"TIme: %e, tassess: %e, next tassess: %e (assessinc: %e, tassPatchy[%d][%d]: %e)\n",
+//			bm->dayt, bm->tassess, bm->tassess + max(1.0,(ceil(bm->tassessinc * bm->tassPatchy[nextij][tass_id]))), bm->tassessinc, nextij, tass_id, bm->tassPatchy[nextij][tass_id]);
 
 		bm->tassess += max(1.0,(ceil(bm->tassessinc * bm->tassPatchy[nextij][tass_id])));
 		nextij++;
