@@ -664,9 +664,9 @@ void writeQuotaAlloc(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 							value_2_print += (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[fishery_id][ns][sp][owned_id];
 							value_2_print += bm->QuotaAlloc[fishery_id][ns][sp][leased_id];
 
-							if(fishery_id == dtrawlFDB_id)
-								fprintf(llogfp,"Time: %e, %s by %s-%d prop_olease: %e, prop_tlease: %e, own: %e, leased: %e, final_value: %e\n",
-									bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[fishery_id].fisheryCode, ns, prop_olease, prop_tlease, bm->QuotaAlloc[fishery_id][ns][sp][owned_id], bm->QuotaAlloc[fishery_id][ns][sp][leased_id], value_2_print);
+//							if(fishery_id == dtrawlFDB_id)
+//								fprintf(llogfp,"Time: %e, %s by %s-%d prop_olease: %e, prop_tlease: %e, own: %e, leased: %e, final_value: %e\n",
+//									bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[fishery_id].fisheryCode, ns, prop_olease, prop_tlease, bm->QuotaAlloc[fishery_id][ns][sp][owned_id], bm->QuotaAlloc[fishery_id][ns][sp][leased_id], value_2_print);
 						}
 						fprintf(fid," %f", value_2_print);
 					} else {
