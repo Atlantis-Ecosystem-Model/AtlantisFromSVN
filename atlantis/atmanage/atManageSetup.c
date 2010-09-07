@@ -156,6 +156,11 @@ time series.
  7-05-2010 Bec Gorton
  Deleted the setSPid function and the bm_>SPid array.
 
+05-05-2010 Bec Gorton
+Added code to initialise the new mFC_scale_id species fishery param. This is used to scale the mFC value
+when the broken stick management strategy is in use. The default value is 1.0 so it shouldn't have any effect
+when this is not turned on.
+
  ************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -875,6 +880,7 @@ void Calculate_BiTAC(MSEBoxModel *bm, FILE *llogfp) {
 				}
 
 				bm->SP_FISHERYprms[sp][i][catch_allowed] = bm->SP_FISHERYprms[sp][i][TAC_id];
+			    bm->SP_FISHERYprms[sp][i][mFC_scale_id] = 1.0;
 
 				if (bm->SP_FISHERYprms[sp][i][TAC_id] < no_quota)
 					bm->SP_FISHERYprms[sp][i][flagquota_id] = 1;

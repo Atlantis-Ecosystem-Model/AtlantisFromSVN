@@ -8,11 +8,15 @@
  *
  * This file currently contains functions to calculate the catch based on the following algorithms:
  *
- * 1. Dynamic Catch - the amount catch is dependant on a wide range of parameters that can change in time. See Get_Dynamic_Catch for more information.
+ * 1. Dynamic Catch - the amount catch is dependent on a wide range of parameters that can change in time. See Get_Dynamic_Catch for more information.
  * 2. Imposed Catch - were catch values are loaded from provided time series (ts) files.
  * 3. Fishing Mortality - where a mortality percentage due to fishing is provided the input files.
  *
  *
+ *	Changes:
+ * 	05-05-2010 Bec Gorton
+ *  Changed the code that used the mFC value to apply the mFC_scale value before its used. This mFC_scale
+ *  slot is used to store any scaling that should be applied to implement the broken-stick management strategy.
  *
  */
 
@@ -157,6 +161,9 @@ FPTYPE Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int nf, FPTYPE B
 	/* Get fishing mortality - corrected from (day-1) to (s-1) */
 	mFC_start_age = (int) (bm->SP_FISHERYprms[sp][nf][mFC_start_age_id]);
 	mFC = bm->SP_FISHERYprms[sp][nf][mFC_id] / 86400.0;
+	/* Apply the broken stick scaler is there is any  - default will be 1.0*/
+	mFC = mFC * bm->SP_FISHERYprms[sp][nf][mFC_scale_id];
+
 	if (FunctGroupArray[sp].groupType == AGE_STRUCTURED || FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS) {
 		if (chrt < mFC_start_age)
 			/* Actually too young to be caught so don't apply the mortality here */
