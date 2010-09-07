@@ -49,6 +49,11 @@
 
 	30-09-3009 Bec Gorton
 	Added some code to free up some new arrays correctly.
+
+	04-05-2010 Bec Gorton
+	Changed the allocation of the bm->blackBook array to use the K_num_BBook_prms value. This
+	array was not being allocated the correct size resulting in a memory overwrite.
+*
 **/
 
 /*  Open library routines */
@@ -1715,6 +1720,7 @@ void freeEconomic(MSEBoxModel *bm)
 	d_free5d(bm->SpatialBlackBook);
 	free4d(bm->SpatialCPUE);
 	free4d(bm->SpatialDisPUE);
+	free4d(bm->SpatialVPUE);
 	i_free3d(bm->SUBFISHERYtarget);
 	free3d(bm->SUBFLEET_ECONprms);
 	i_free2d(bm->Trades);
@@ -1755,7 +1761,7 @@ void freeEconomic(MSEBoxModel *bm)
  */
 void economicPreLoadArrayAllocation(MSEBoxModel *bm)
 {
-	bm->BlackBook = AllocInit5DArrayDouble(3, 12, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	bm->BlackBook = AllocInit5DArrayDouble(K_num_BBook_prms, 12, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->BoxAlloc = AllocInit4DArrayDouble(3, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->ECON_INDprms = AllocInit3DArrayDouble(K_num_entry_indabc, K_ecolharvest_indicators, K_econ_indicators, 0.0);
 	bm->ECONexprice = AllocInit5DArrayDouble(3, bm->nbox, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
