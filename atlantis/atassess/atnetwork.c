@@ -150,8 +150,7 @@ void CalcNetworkInfo(MSEBoxModel *bm, int z, int id) {
 
 							eatnetwk[sp + 1][stage][z] = 0;
 							prodnetwk[sp + 1][stage][z] = 0;
-							biomnetwk[sp + 1][stage][z] = sampledetbiom[detIndex][stage][z][id] + DiscardFate[(detIndex * 2) + stage]
-									* samplebiom[DCinv_id][z][id];
+							biomnetwk[sp + 1][stage][z] = sampledetbiom[detIndex][stage][z][id];
 							exportnetwk[sp + 1][stage][z] = 0;
 							importnetwk[sp + 1][stage][z] = detrit_import[(detIndex * 2) + stage][z];
 							respnetwk[sp + 1][stage][z] = 0;
@@ -159,6 +158,9 @@ void CalcNetworkInfo(MSEBoxModel *bm, int z, int id) {
 							break;
 
 						case CARRION:
+							detIndex = k + bm->K_num_detritus - bm->K_num_tot_sp;
+							biomnetwk[sp + 1][stage][z] += DiscardFate[(detIndex * 2) + stage]
+																* sampledetbiom[detIndex][stage][z][id];
 							break;
 						default:
 							/* Do nothing */

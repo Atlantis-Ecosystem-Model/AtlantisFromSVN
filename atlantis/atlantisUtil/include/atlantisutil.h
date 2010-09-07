@@ -165,7 +165,7 @@ void output3DArrayInt(FILE *fp, int ***array, int dim1, int dim2, int dim3, char
 void output4DArray(FILE *fp, FPTYPE ****array, int dim1, int dim2, int dim3, int dim4, char *name);
 void output5DArray(FILE *fp, FPTYPE *****array, int dim1, int dim2, int dim3, int dim4, int dim5, char *name);
 
-
+void Usage(void);
 void closeAtlantisOutputFile(FILE *fp);
 
 int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk);
@@ -425,6 +425,7 @@ typedef struct {
 	int isEpiFauna;
 	int isPrimaryProducer;
 	int isMicroFauna;
+	int isMacroFauna;
 
 	//int isConsumer;
 	int isOncePerDt;					/**< True if this functional group is only executed once per time step */
@@ -436,7 +437,7 @@ typedef struct {
     int    secondNutrientTracerIndex;
     int ageGroupGuilds[2];				/**< This will be removed eventually. Will store the adult and juv guilds for the age structured biomass groups */
     int preyID;                         /**< This will be removed when the prey code is rewritten to standardise the group index values */
-    int spawnID;
+   // int spawnID;
     GROUP_TYPES groupType;
 
     HABITAT_TYPES habitat_type;	               /**< The functional group habitat type */

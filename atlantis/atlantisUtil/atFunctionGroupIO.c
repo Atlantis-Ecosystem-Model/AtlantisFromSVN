@@ -165,6 +165,14 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	int guild;
 	int eatIndex = 0;
 
+	if (strstr(fileName, ".csv") != NULL) {
+		fprintf(
+				stderr,
+				"\n\nERROR. Util_Read_Functional_Group_XML: Trying to read in the functional group information from a csv file. This should now be read in from an XML input file\n\n");
+		Usage();
+		exit(-1);
+	}
+
 	FunctGroupArray = (FunctionalGroupStruct *) malloc(sizeof(FunctionalGroupStruct) * (bm->K_num_tot_sp + 1));
 	groupEatOrder = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 	groupMovementOrder = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
@@ -173,6 +181,13 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	epiOrder = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 
 	inputDoc = xmlReadFile(fileName, NULL, 0);
+	if (!inputDoc) {
+		fprintf(
+				stderr,
+				"\n\nERROR. Util_Read_Functional_Group_XML: Failed to open functional group input file %s\nThis may be because the file does not exist or it may not be valid XML.\n", fileName);
+		exit(-1);
+
+	}
 
 	/* Read in each of the functional groups */
 	groupList = getAtlantisXMLNodeList(ATLANTIS_ATTRIBUTE_SUB_GROUP, inputDoc->children, "FunctionalGroup");
@@ -203,7 +218,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			if (FunctGroupArray[groupIndex].diagTol < 2)
 				FunctGroupArray[groupIndex].isOncePerDt = FALSE;
 
-			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsVertebrate", &FunctGroupArray[groupIndex].isVertebrate);
+			//readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsVertebrate", &FunctGroupArray[groupIndex].isVertebrate);
 			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumCohorts", &FunctGroupArray[groupIndex].numCohorts);
 
 			/* See if this is the max number of cohorts so far */
@@ -218,18 +233,22 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsFished", &FunctGroupArray[groupIndex].isFished);
 			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsImpacted", &FunctGroupArray[groupIndex].isImpacted);
 			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsTAC", &FunctGroupArray[groupIndex].isTAC);
-			readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, groupNode, "InvertType", varStr);
+			readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, groupNode, "GroupType", varStr);
 
 			/* Find the correct invert type */
 			FunctGroupArray[groupIndex].invert_type = -1;
-			if (FunctGroupArray[groupIndex].isVertebrate == FALSE) {
-				for (j = 0; j < (int) (sizeof(invertTypes) / sizeof(invertTypesStruct)); j++) {
-					if (strcmp(varStr, invertTypes[j].str) == 0) {
-						FunctGroupArray[groupIndex].invert_type = invertTypes[j].invert_type;
-						break;
-					}
+			for (j = 0; j < (int) (sizeof(invertTypes) / sizeof(invertTypesStruct)); j++) {
+				if (strcmp(varStr, invertTypes[j].str) == 0) {
+					FunctGroupArray[groupIndex].invert_type = invertTypes[j].invert_type;
+					break;
 				}
 			}
+
+			/* If we haven't found any invert type then it must be a vertebrate */
+			if(FunctGroupArray[groupIndex].invert_type)
+				FunctGroupArray[groupIndex].isVertebrate = TRUE;
+			else
+				FunctGroupArray[groupIndex].isVertebrate = FALSE;
 
 			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsPredator", &FunctGroupArray[groupIndex].isPredator);
 			readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsCover", &FunctGroupArray[groupIndex].isCover);
@@ -317,25 +336,26 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	}
 	/* Set up the macrofauna flags */
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == TRUE) {
-			if (FunctGroupArray[guild].invert_type == SM_PHY ||
-				FunctGroupArray[guild].invert_type == LG_PHY ||
-				FunctGroupArray[guild].invert_type == PHYTOBEN ||
-				FunctGroupArray[guild].invert_type == LG_ZOO ||
-				FunctGroupArray[guild].invert_type == SM_ZOO ||
-				FunctGroupArray[guild].invert_type == CEP ||
-				FunctGroupArray[guild].invert_type == PWN ||
-				FunctGroupArray[guild].invert_type == PL_BACT ||
-				FunctGroupArray[guild].invert_type == SED_BACT ||
-				FunctGroupArray[guild].invert_type == SM_INF){
-				FunctGroupArray[guild].isMicroFauna	= TRUE;
-			}
-			else{
-				FunctGroupArray[guild].isMicroFauna	= FALSE;
+		if (FunctGroupArray[guild].isVertebrate == FALSE) {
+			if (FunctGroupArray[guild].invert_type == SM_PHY || FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == LG_ZOO
+					|| FunctGroupArray[guild].invert_type == SM_ZOO || FunctGroupArray[guild].invert_type == CEP || FunctGroupArray[guild].invert_type == PWN
+					|| FunctGroupArray[guild].invert_type == PL_BACT || FunctGroupArray[guild].invert_type == SED_BACT || FunctGroupArray[guild].invert_type
+					== SM_INF) {
+				FunctGroupArray[guild].isMicroFauna = TRUE;
+			} else {
+				FunctGroupArray[guild].isMicroFauna = FALSE;
 			}
 		}
 	}
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].invert_type != PHYTOBEN && FunctGroupArray[guild].invert_type != SEAGRASS
+				&& FunctGroupArray[guild].invert_type != MICROPHTYBENTHOS) {
 
+			FunctGroupArray[guild].isMacroFauna = TRUE;
+		} else {
+			FunctGroupArray[guild].isMacroFauna = FALSE;
+		}
+	}
 
 	// Allocate the tracer array memory for each functional group.
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
@@ -540,7 +560,6 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 
 	//    if(verbose > 1)
 	//    	fprintf(llogfp, "reading in the functional group input file - %s\n", fileName);
-
 
 	FunctGroupArray = (FunctionalGroupStruct *) malloc(sizeof(FunctionalGroupStruct) * (bm->K_num_tot_sp + 1));
 	groupEatOrder = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
@@ -1082,8 +1101,8 @@ void assignTracerArrays(MSEBoxModel *bm) {
 	/*Set up conversion guilds to nids for Eat()
 	 Note no entry for availfish_id included */
 
-	FunctGroupArray[PWNguild_id].spawnID = PWNspawn_id;
-	FunctGroupArray[CEPguild_id].spawnID = CEPspawn_id;
+	//	FunctGroupArray[PWNguild_id].spawnID = PWNspawn_id;
+	//	FunctGroupArray[CEPguild_id].spawnID = CEPspawn_id;
 }
 
 void outputTracerArrays(MSEBoxModel *bm, FILE *fp) {

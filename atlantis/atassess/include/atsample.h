@@ -86,7 +86,7 @@ extern FPTYPE ***initVERTinfo;
 /********************************************************************/
 
 
-extern char  **spInvName;
+//extern char  **spInvName;
 
 /* Parameter arrays */
 //extern int    *CON;
@@ -380,12 +380,12 @@ void writeTrophSpec(FILE *fid, MSEBoxModel *bm, int ij);
 void writeTotBioms(FILE *fid, MSEBoxModel *bm, int ij);
 
 /* Attribute calculations and write out routines */
-void AtrributeValues(MSEBoxModel *bm, FILE *ofp);
+void Calculate_Attribute_Values(MSEBoxModel *bm, FILE *ofp);
 void CharismaticAttributes(MSEBoxModel *bm, FILE *ofp);
 void FishAttributes(MSEBoxModel *bm, FILE *ofp);
 void FisheriesAttributes(MSEBoxModel *bm, FILE *ofp);
-void InitAttribArray(MSEBoxModel *bm, FILE *ofp);
-void InvertebrateAttributes(MSEBoxModel *bm);
+void Init_Attribute_Array(MSEBoxModel *bm, FILE *ofp);
+
 void RealStomachs(MSEBoxModel *bm, FILE *ofp);
 void TrueDietIndices(MSEBoxModel *bm);
 void TrueValues(MSEBoxModel *bm, FILE *ofp);
@@ -497,8 +497,8 @@ void d_free5d(FPTYPE *****ppppp);
 void d_free6d(FPTYPE ******pppppp);
 
 /* Functions to deal with the allocation and freeing of the atAssessStructure */
-void allocateAssessStruct(MSEBoxModel *bm);
-void freeAssessStruct(MSEBoxModel *bm);
+void Allocate_Assess_Structure(MSEBoxModel *bm);
+void Free_Assess_Structure(MSEBoxModel *bm);
 
 void Normalise_AvailFood(MSEBoxModel *bm, FPTYPE ****availfoodArray);
 void Calculate_Overall_Diet_Composition(MSEBoxModel *bm);

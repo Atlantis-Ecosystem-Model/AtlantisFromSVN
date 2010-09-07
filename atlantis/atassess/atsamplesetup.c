@@ -83,6 +83,12 @@ Changed first tassess data to tassesststart+tassessinc (so don't get 3 samples i
 
  14-05-2010 Bec Gorton
  Trunk merge 1558.
+
+ 13-07-2010 Bec Gorton
+ Removed the last references to K_num_macarofauna
+
+ 13-07-2010 Bec Gorton
+ Removed spInvName.
  *************************************************************************/
 
 #include <stdarg.h>
@@ -114,7 +120,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	minpool = 1.0e-6;
 
 	/* Allocate memory for the assess structure */
-	allocateAssessStruct(bm);
+	Allocate_Assess_Structure(bm);
 
 	/* Build the converted filename */
 	sprintf(convertedXMLFileName, "%s", bm->assessprmIfname);
@@ -134,7 +140,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	//readAssessParams1st(bm->assessprmIfname,bm);
 
 	/* Set up group name vectors (for error message clarity) */
-	spInvName = (char **) c_alloc2d(15, bm->K_num_invert + (bm->K_num_detritus * 2));
+//	spInvName = (char **) c_alloc2d(15, bm->K_num_invert + (bm->K_num_detritus * 2));
 
 	//    printf("Create global assessment box arrays\n");
 	//	nsb = max(bm->nsbox_i, bm->nsbox_o);
@@ -333,9 +339,9 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	altavailfood = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
 	availfood = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
 	biom = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_tot_sp);
-	globalnums = (FPTYPE ***) alloc3d(2, 2, bm->K_num_macrofauna - bm->K_num_bacteria);
+	globalnums = (FPTYPE ***) alloc3d(2, 2, bm->K_num_tot_sp);
 	nsq = (int ****) i_alloc4d(2, bm->K_num_size, bm->nfzones, bm->K_num_tot_sp);
-	nums = (FPTYPE **) alloc2d(2, bm->K_num_macrofauna - bm->K_num_bacteria);
+	nums = (FPTYPE **) alloc2d(2, bm->K_num_tot_sp);
 	num_nyr = (FPTYPE **) alloc2d(2, numageclass);
 	oldbaby = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_charis);
 	totn = (FPTYPE *) alloc1d(3);
@@ -369,7 +375,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	globalpd = (FPTYPE **) alloc2d(6, 2);
 	// mineat = (FPTYPE *)alloc1d(bm->nfzones);
 	mineat = AllocInit2DArrayDouble(2, bm->nfzones + 1, MAXDOUBLE);
-	numsort = (int *) i_alloc1d(bm->K_num_macrofauna - bm->K_num_bacteria);
+	numsort = (int *) i_alloc1d(bm->K_num_tot_sp);
 	oi = (FPTYPE ***) alloc3d(2, bm->K_num_tot_sp, 3);
 	PBRglobal = (FPTYPE **) alloc2d(2, bm->K_num_tot_sp);
 	permpivot = (int *) i_alloc1d(bm->K_num_tot_assess + 1);
@@ -380,8 +386,10 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	/* Arrays for indices */
 	avgtl = (FPTYPE **) alloc2d(bm->nfzones + 2, 8);
 	cvt = (FPTYPE *) alloc1d(bm->nfzones + 1);
-	endnums = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_abcbin);
-	endnumsbig = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_abcbin - bm->K_num_microfauna + bm->K_num_bacteria); // as K_num_microfauna includes K_num_bacteria
+	//endnums = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_abcbin);
+	//endnumsbig = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_abcbin - bm->K_num_microfauna + bm->K_num_bacteria); // as K_num_microfauna includes K_num_bacteria
+	endnums = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp);
+	endnumsbig = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp); // as K_num_microfauna includes K_num_bacteria
 	disrate = (FPTYPE *) alloc1d(bm->nfzones + 1);
 	divindx = (int **) i_alloc2d(bm->nfzones + 1, 2);
 	fledge = (FPTYPE **) alloc2d(bm->nfzones + 1, bm->K_num_charis * 2);
@@ -475,7 +483,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/* Set up global indexs and constants */
-	setConstantSampleID(bm);
+	//setConstantSampleID(bm);
 
 	/* Setup preference matrix */
 	setPreferenceMatrix(bm, llogfp);
@@ -625,52 +633,52 @@ void setAssessNameID(MSEBoxModel *bm)
 
 	return;
 }
-
-void setConstantSampleID(MSEBoxModel *bm)
-/* This sets the id numbers use to refer to entires in the arrays
- */
-{
-
-	/* Pair up invertebrate groups and their names as strings (to aid in writing output) */
-	sprintf(spInvName[PLinv_id], "%s", "PL");
-	sprintf(spInvName[DFinv_id], "%s", "DF");
-	sprintf(spInvName[PSinv_id], "%s", "PS");
-	sprintf(spInvName[ZSinv_id], "%s", "ZS");
-	sprintf(spInvName[ZMinv_id], "%s", "ZM");
-	sprintf(spInvName[ZLinv_id], "%s", "ZL");
-	sprintf(spInvName[ZGinv_id], "%s", "ZG");
-	sprintf(spInvName[CEPinv_id], "%s", "CEP");
-	sprintf(spInvName[PWNinv_id], "%s", "PWN");
-	sprintf(spInvName[PBinv_id], "%s", "PB");
-	sprintf(spInvName[BBinv_id], "%s", "BB");
-	sprintf(spInvName[BOinv_id], "%s", "BO");
-	sprintf(spInvName[BDinv_id], "%s", "BD");
-	sprintf(spInvName[BCinv_id], "%s", "BC");
-	sprintf(spInvName[BFSinv_id], "%s", "BFS");
-	sprintf(spInvName[BFFinv_id], "%s", "BFF");
-	sprintf(spInvName[BFDinv_id], "%s", "BFD");
-	sprintf(spInvName[BGinv_id], "%s", "BG");
-	sprintf(spInvName[BMSinv_id], "%s", "BMS");
-	sprintf(spInvName[BMLinv_id], "%s", "BML");
-	sprintf(spInvName[BMDinv_id], "%s", "BMD");
-	sprintf(spInvName[MAinv_id], "%s", "MA");
-	sprintf(spInvName[SGinv_id], "%s", "SG");
-	sprintf(spInvName[MBinv_id], "%s", "MB");
-	sprintf(spInvName[DLinv_id], "%s", "DL");
-	sprintf(spInvName[DLsedinv_id], "%s", "DLsed");
-	sprintf(spInvName[DRinv_id], "%s", "DR");
-	sprintf(spInvName[DRsedinv_id], "%s", "DRsed");
-	sprintf(spInvName[DCinv_id], "%s", "DC");
-	sprintf(spInvName[DCsedinv_id], "%s", "DCsed");
-
-	return;
-
-}
+//
+//void setConstantSampleID(MSEBoxModel *bm)
+///* This sets the id numbers use to refer to entires in the arrays
+// */
+//{
+//
+//	/* Pair up invertebrate groups and their names as strings (to aid in writing output) */
+//	sprintf(spInvName[PLinv_id], "%s", "PL");
+//	sprintf(spInvName[DFinv_id], "%s", "DF");
+//	sprintf(spInvName[PSinv_id], "%s", "PS");
+//	sprintf(spInvName[ZSinv_id], "%s", "ZS");
+//	sprintf(spInvName[ZMinv_id], "%s", "ZM");
+//	sprintf(spInvName[ZLinv_id], "%s", "ZL");
+//	sprintf(spInvName[ZGinv_id], "%s", "ZG");
+//	sprintf(spInvName[CEPinv_id], "%s", "CEP");
+//	sprintf(spInvName[PWNinv_id], "%s", "PWN");
+//	sprintf(spInvName[PBinv_id], "%s", "PB");
+//	sprintf(spInvName[BBinv_id], "%s", "BB");
+//	sprintf(spInvName[BOinv_id], "%s", "BO");
+//	sprintf(spInvName[BDinv_id], "%s", "BD");
+//	sprintf(spInvName[BCinv_id], "%s", "BC");
+//	sprintf(spInvName[BFSinv_id], "%s", "BFS");
+//	sprintf(spInvName[BFFinv_id], "%s", "BFF");
+//	sprintf(spInvName[BFDinv_id], "%s", "BFD");
+//	sprintf(spInvName[BGinv_id], "%s", "BG");
+//	sprintf(spInvName[BMSinv_id], "%s", "BMS");
+//	sprintf(spInvName[BMLinv_id], "%s", "BML");
+//	sprintf(spInvName[BMDinv_id], "%s", "BMD");
+//	sprintf(spInvName[MAinv_id], "%s", "MA");
+//	sprintf(spInvName[SGinv_id], "%s", "SG");
+//	sprintf(spInvName[MBinv_id], "%s", "MB");
+//	sprintf(spInvName[DLinv_id], "%s", "DL");
+//	sprintf(spInvName[DLsedinv_id], "%s", "DLsed");
+//	sprintf(spInvName[DRinv_id], "%s", "DR");
+//	sprintf(spInvName[DRsedinv_id], "%s", "DRsed");
+//	sprintf(spInvName[DCinv_id], "%s", "DC");
+//	sprintf(spInvName[DCsedinv_id], "%s", "DCsed");
+//
+//	return;
+//
+//}
 
 /******************** Free assessment arrays ***************************/
 void freeAssess(MSEBoxModel *bm) {
 	int i, j;
-	c_free2d(spInvName);
+	//c_free2d(spInvName);
 	//free2d(lwprm);
 	// free1d(limaxi);
 	free2d(qprm);
@@ -819,7 +827,7 @@ void freeAssess(MSEBoxModel *bm) {
 	Close_Attribute_Files(bm);
 	Close_Index_Files(bm);
 
-	freeAssessStruct(bm);
+	Free_Assess_Structure(bm);
 
 	return;
 }

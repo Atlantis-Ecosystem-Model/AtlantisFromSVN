@@ -103,7 +103,7 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 	/* Do sampling */
 	if(bm->dayt == bm->tassess){
 		InitDataArray(bm);
-		InitAttribArray(bm, llogfp);
+		Init_Attribute_Array(bm, llogfp);
 		PopulateArrays(bm,llogfp);
 		SampleStuff(bm,llogfp);
 		datain = 1;
@@ -148,7 +148,7 @@ void Assess_resources(MSEBoxModel *bm, FILE *llogfp)
 		/* Calculate Attributes and Write output */
 		if(bm->dayt == bm->tassess){
 			/* True Values recorded */
-			AtrributeValues(bm,llogfp);
+			Calculate_Attribute_Values(bm,llogfp);
 		}
 	}
 

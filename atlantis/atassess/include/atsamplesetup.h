@@ -26,7 +26,7 @@
 *********************************************************************/
 
 
-char  **spInvName;
+//char  **spInvName;
 
 /* Parameter arrays */
 //int    *CON = 0;

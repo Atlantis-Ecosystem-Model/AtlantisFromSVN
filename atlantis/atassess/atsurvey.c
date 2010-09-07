@@ -63,7 +63,7 @@
  Changed the code that calculates the current stock id to use the getCurrentStockID( function.
 
  25-03-2010 Bec Gorton
- Deleted the InitArray function as its a replication of the InitAttribArray function.
+ Deleted the InitArray function as its a replication of the Init_Attribute_Array function.
 
 
  26-04-2010 Bec Gorton

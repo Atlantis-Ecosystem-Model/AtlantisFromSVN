@@ -17,7 +17,7 @@
 #include <sjwlib.h>
 #include "atsample.h"
 
-void allocateAssessStruct(MSEBoxModel *bm){
+void Allocate_Assess_Structure(MSEBoxModel *bm){
 
 	bm->atAssessModule = (atAssessStructure *)malloc(sizeof(atAssessStructure));
 
@@ -30,15 +30,10 @@ void allocateAssessStruct(MSEBoxModel *bm){
 
 }
 
-void freeAssessStruct(MSEBoxModel *bm){
-
-
-
+void Free_Assess_Structure(MSEBoxModel *bm){
 
 	closeAtlantisOutputFile(bm->atAssessModule->randoutfp);
-
 	closeAtlantisOutputFile(bm->atAssessModule->assessfp);
-
 
 	free(bm->atAssessModule);
 }

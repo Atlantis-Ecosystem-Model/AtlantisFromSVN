@@ -9,7 +9,7 @@ typedef struct {
 //	/**
 //	 * @name The Attribute Files. These are opened in WriteAttributes
 //	 * and left open. They are closed at the end of the model run in the function
-//	 * freeAssessStruct().
+//	 * Free_Assess_Structure().
 //	 */
 //	//@{
 //	FILE *stnumsfp;

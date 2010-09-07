@@ -60,7 +60,7 @@ void readZoneXML(MSEBoxModel *bm, xmlNodePtr parent, char *paramName, int paramI
 }
 
 void readAssessFlagXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
-
+	int sp, numMacro;
 	int b, nsb;
 	xmlNodePtr groupingNode;
 	FPTYPE *zsi = alloc1d(bm->nbox);
@@ -163,9 +163,15 @@ void readAssessFlagXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
 	bm->K_num_abcbin = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_abcbin");
 	bm->K_num_trophbin = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_trophbin");
 
-	if (bm->K_num_abcbin < bm->K_num_macrofauna) {
-		warn("Number of abc bins < number of groups to be binned - reseting K_num_abcbin = K_num_macrofauna = %d\n", bm->K_num_macrofauna);
-		bm->K_num_abcbin = bm->K_num_macrofauna;
+	/* Check the number of macro fauna */
+	numMacro = 0;
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isMacroFauna == TRUE)
+			numMacro++;
+	}
+	if (bm->K_num_abcbin < numMacro) {
+		warn("Number of abc bins < number of groups to be binned - reseting K_num_abcbin = numMacro = %d\n", numMacro);
+		bm->K_num_abcbin = numMacro;
 	}
 
 	bm->maxTL = readXMLValue(ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "maxTL");

@@ -498,7 +498,7 @@ void CalcSizeSpectra(MSEBoxModel *bm, int z, int id)
 				break;
 			case PHYTOBEN:
 			case SEAGRASS:
-				sedbin[3][z] += samplebiom[MAinv_id][z][id] + samplebiom[SGinv_id][z][id];
+				sedbin[3][z] += samplebiom[j][z][id];
 				break;
 			default:
 				/* Do nothing for the other cases */
@@ -727,6 +727,129 @@ void CalcSizeSpectra(MSEBoxModel *bm, int z, int id)
 	return;
 }
 
+static void sort_values(MSEBoxModel *bm, int index, int z){
+	int sp, chrt;
+	int rank;
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		numsort[sp] = 0;
+	}
+	/* First for numbers */
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		/* Skip det and sediment bacteria */
+		if(		FunctGroupArray[sp].isVertebrate == TRUE &&	FunctGroupArray[sp].isMacroFauna == TRUE &&
+				FunctGroupArray[sp].isMicroFauna == TRUE && FunctGroupArray[sp].isDetritus == FALSE &&	FunctGroupArray[sp].invert_type != SED_BACT){
+			rank = 0;
+			for (chrt = 0; chrt < bm->K_num_tot_sp; chrt++){
+				if(		FunctGroupArray[chrt].isVertebrate == TRUE &&	FunctGroupArray[chrt].isMacroFauna == TRUE &&
+						FunctGroupArray[sp].isMicroFauna == TRUE && FunctGroupArray[chrt].isDetritus == FALSE &&	FunctGroupArray[chrt].invert_type != SED_BACT){
+							if (nums[sp][index] > nums[chrt][index])
+								rank++;
+
+				}
+			}
+			numsort[sp] = bm->K_num_tot_sp - 1 - rank;
+		}
+	}
+
+	/* Update final ranked values */
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		endnums[numsort[sp]][index][z] = nums[sp][index];
+	}
+}
+
+static void sort_values_big(MSEBoxModel *bm, int index, int z){
+	int sp, chrt;
+	int rank;
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		numsort[sp] = 0;
+	}
+	/* First for numbers */
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		/* Skip det and sediment bacteria */
+		if(		FunctGroupArray[sp].isVertebrate == TRUE &&	FunctGroupArray[sp].isMacroFauna == TRUE &&
+				FunctGroupArray[sp].isDetritus == FALSE &&	FunctGroupArray[sp].invert_type != SED_BACT){
+			rank = 0;
+			for (chrt = 0; chrt < bm->K_num_tot_sp; chrt++){
+				if(		FunctGroupArray[chrt].isVertebrate == TRUE &&	FunctGroupArray[chrt].isMacroFauna == TRUE &&
+						FunctGroupArray[chrt].isDetritus == FALSE &&	FunctGroupArray[chrt].invert_type != SED_BACT){
+							if (nums[sp][index] > nums[chrt][index])
+								rank++;
+
+				}
+			}
+			numsort[sp] = bm->K_num_tot_sp - 1 - rank;
+		}
+	}
+
+	/* Update final ranked values */
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		endnumsbig[numsort[sp]][index][z] = nums[sp][index];
+	}
+}
+
+
+static void sort_global_values(MSEBoxModel *bm, int index, int z,
+		int typeIndex){
+	int sp, chrt, rank;
+
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		numsort[sp] = 0;
+	}
+	/* First for numbers */
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		/* Skip det and sediment bacteria */
+		if(		FunctGroupArray[sp].isVertebrate == TRUE &&	FunctGroupArray[sp].isMacroFauna == TRUE &&
+				FunctGroupArray[sp].isMicroFauna == TRUE && FunctGroupArray[sp].isDetritus == FALSE &&	FunctGroupArray[sp].invert_type != SED_BACT){
+			rank = 0;
+			for (chrt = 0; chrt < bm->K_num_tot_sp; chrt++){
+				if(		FunctGroupArray[chrt].isVertebrate == TRUE &&	FunctGroupArray[chrt].isMacroFauna == TRUE &&
+						FunctGroupArray[sp].isMicroFauna == TRUE && FunctGroupArray[chrt].isDetritus == FALSE &&	FunctGroupArray[chrt].invert_type != SED_BACT){
+							if (globalnums[sp][index][typeIndex] > globalnums[chrt][index][typeIndex])
+								rank++;
+
+				}
+			}
+			numsort[sp] = bm->K_num_tot_sp - 1 - rank;
+		}
+	}
+
+	/* Update final ranked values */
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		endnums[numsort[sp]][index][z] = globalnums[sp][index][typeIndex];
+	}
+}
+
+static void sort_global_values_big(MSEBoxModel *bm, int index, int z,
+		int typeIndex){
+	int sp, chrt, rank;
+
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		numsort[sp] = 0;
+	}
+	/* First for numbers */
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		/* Skip det and sediment bacteria */
+		if(		FunctGroupArray[sp].isVertebrate == TRUE &&	FunctGroupArray[sp].isMacroFauna == TRUE &&
+				FunctGroupArray[sp].isDetritus == FALSE &&	FunctGroupArray[sp].invert_type != SED_BACT){
+			rank = 0;
+			for (chrt = 0; chrt < bm->K_num_tot_sp; chrt++){
+				if(		FunctGroupArray[chrt].isVertebrate == TRUE &&	FunctGroupArray[chrt].isMacroFauna == TRUE &&
+						FunctGroupArray[chrt].isDetritus == FALSE &&	FunctGroupArray[chrt].invert_type != SED_BACT){
+							if (globalnums[sp][index][typeIndex] > globalnums[chrt][index][typeIndex])
+								rank++;
+
+				}
+			}
+			numsort[sp] = bm->K_num_tot_sp - 1 - rank;
+		}
+	}
+
+	/* Update final ranked values */
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		endnumsbig[numsort[sp]][index][z] = globalnums[sp][index][typeIndex];
+	}
+}
+
 /* This calculates the ABC curves
  Note: omitting benthic primary producers and bacteria (so K_num_live = K_num_vert_sp + MAinv_id)
  assumes:
@@ -737,11 +860,7 @@ void CalcSizeSpectra(MSEBoxModel *bm, int z, int id)
  nums[rank][1] = biomass;
  */
 void CalcABC(MSEBoxModel *bm, int z, int id) {
-	int j = 0, chrt = 0, rank = 0;
-	int sp;
-	// Total number of vertebrate groups + all invertebrate groups of interest in each case
-	int counter = bm->K_num_macrofauna - bm->K_num_bacteria;
-	int counterB = bm->K_num_macrofauna - bm->K_num_microfauna;
+	int sp, chrt;
 
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		for (chrt = 0; chrt < 2; chrt++)
@@ -749,187 +868,78 @@ void CalcABC(MSEBoxModel *bm, int z, int id) {
 	}
 
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-		/* Skip bacteria */
-		if(FunctGroupArray[sp].isBacteria == TRUE)
+		/* Skip det and sediment bacteria */
+		if(FunctGroupArray[sp].isDetritus == TRUE || FunctGroupArray[sp].invert_type == SED_BACT)
 			continue;
+
 		if(FunctGroupArray[sp].isVertebrate == TRUE){
 			nums[sp][0] = stockinfo[sstocknums_id][sp][z][id] / (zonearea[z] + TINY);
 			nums[sp][1] = stockinfo[sbiomass_id][sp][z][id] / (zonearea[z] + TINY);
-		}else{
+		}else if(FunctGroupArray[sp].isMacroFauna == TRUE || FunctGroupArray[sp].isMicroFauna == TRUE){
 			nums[sp][0] = samplebiom[sp][z][id] / (avginvsze[sp] + TINY);
 			nums[sp][1] = samplebiom[sp][z][id];
 		}
-
 	}
-//	/* Intialise arrays for local use */
-//	for (j = 0; j < bm->K_num_macrofauna - bm->K_num_bacteria; j++) {
-//		for (chrt = 0; chrt < 2; chrt++)
-//			nums[chrt][j] = 0;
-//	}
-//
-//	/* Not including bacteria here */
-//	for (j = 0; j < PBinv_id; j++) {
-//		nums[bm->K_num_vert_sp + j][0] = samplebiom[j][z][id] / (avginvsze[j] + TINY);
-//		nums[bm->K_num_vert_sp + j][1] = samplebiom[j][z][id];
-//	}
-//	for (j = BOinv_id; j < MAinv_id; j++) {
-//		nums[bm->K_num_vert_sp + j - bm->K_num_bacteria][0] = samplebiom[j][z][id] / (avginvsze[j] + TINY);
-//		nums[bm->K_num_vert_sp + j - bm->K_num_bacteria][1] = samplebiom[j][z][id];
-//	}
-//	for (j = 0; j < bm->K_num_vert_sp; j++) {
-//		nums[j][0] = stockinfo[sstocknums_id][j][z][id] / (zonearea[z] + TINY);
-//		nums[j][1] = stockinfo[sbiomass_id][j][z][id] / (zonearea[z] + TINY);
-//	}
 
-	for (j = 0; j < counter; j++)
+	/* Don't bother checking groups as we don't care about adding 0 values */
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		for (chrt = 0; chrt < 2; chrt++)
-			globalnums[j][chrt][0] += nums[j][chrt];
-
-	/* Sort into descending order */
-	for (j = 0; j < counter; j++)
-		numsort[j] = 0;
+			globalnums[sp][chrt][0] += nums[sp][chrt];
+	}
 
 	/* First for numbers */
-	for (j = 0; j < counter; j++) {
-		rank = 0;
-		for (chrt = 0; chrt < counter; chrt++)
-			if (nums[j][0] > nums[chrt][0])
-				rank++;
-		numsort[j] = counter - 1 - rank;
-	}
-
-	/* Update final ranked values */
-	for (j = 0; j < counter; j++)
-		endnums[numsort[j]][0][z] = nums[j][0];
+	sort_values(bm, 0, z);
 
 	/* Now for biomass */
-	for (j = 0; j < counter; j++)
-		numsort[j] = 0;
-	for (j = 0; j < counter; j++) {
-		rank = 0;
-		for (chrt = 0; chrt < counter; chrt++)
-			if (nums[j][1] > nums[chrt][1])
-				rank++;
-		numsort[j] = counter - 1 - rank;
-	}
-
-	/* Update final ranked values */
-	for (j = 0; j < counter; j++)
-		endnums[numsort[j]][1][z] = nums[j][1];
+	sort_values(bm, 1, z);
 
 	/* Repeat without microfauna */
-	for (j = 0; j < counter; j++) {
-		nums[j][0] = 0.0;
-		nums[j][1] = 0.0;
-	}
-	nums[CEPguild_id][0] = samplebiom[CEPinv_id][z][id] / (avginvsze[CEPinv_id] + TINY);
-	nums[CEPguild_id][1] = samplebiom[CEPinv_id][z][id];
-	nums[CEPguild_id + 1][0] = samplebiom[PWNinv_id][z][id] / (avginvsze[PWNinv_id] + TINY);
-	nums[CEPguild_id + 1][1] = samplebiom[PWNinv_id][z][id];
-
-	for (j = BDinv_id; j < MAinv_id; j++) {
-		nums[bm->K_num_vert_sp + j - bm->K_num_microfauna][0] = samplebiom[j][z][id] / (avginvsze[j] + TINY);
-		nums[bm->K_num_vert_sp + j - bm->K_num_microfauna][1] = samplebiom[j][z][id];
-	}
-	for (j = 0; j < bm->K_num_vert_sp; j++) {
-		nums[j][0] = stockinfo[sstocknums_id][j][z][id] / (zonearea[z] + TINY);
-		nums[j][1] = stockinfo[sbiomass_id][j][z][id] / (zonearea[z] + TINY);
-	}
-
-	for (j = 0; j < counter; j++)
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		for (chrt = 0; chrt < 2; chrt++)
-			globalnums[j][chrt][1] += nums[j][chrt];
-
-	/* Sort into descending order */
-	for (j = 0; j < counter; j++)
-		numsort[j] = 0;
-
-	/* First numbers */
-	for (j = 0; j < counterB; j++) {
-		rank = 0;
-		for (chrt = 0; chrt < counterB; chrt++)
-			if (nums[j][0] > nums[chrt][0])
-				rank++;
-		numsort[j] = counterB - 1 - rank;
+			nums[chrt][sp] = 0;
 	}
-	/* Update final ranked values */
-	for (j = 0; j < counterB; j++)
-		endnumsbig[numsort[j]][0][z] = nums[j][0];
 
-	/* Now biomass */
-	for (j = 0; j < counter; j++)
-		numsort[j] = 0;
-	for (j = 0; j < counterB; j++) {
-		rank = 0;
-		for (chrt = 0; chrt < counterB; chrt++)
-			if (nums[j][1] > nums[chrt][1])
-				rank++;
-		numsort[j] = counterB - 1 - rank;
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		/* Skip det and sediment bacteria */
+		if(FunctGroupArray[sp].isMacroFauna == TRUE){
+			nums[sp][0] = samplebiom[sp][z][id] / (avginvsze[sp] + TINY);
+			nums[sp][1] = samplebiom[sp][z][id];
+		}
+		if(FunctGroupArray[sp].isVertebrate == TRUE){
+			nums[sp][0] = stockinfo[sstocknums_id][sp][z][id] / (zonearea[z] + TINY);
+			nums[sp][1] = stockinfo[sbiomass_id][sp][z][id] / (zonearea[z] + TINY);
+		}
 	}
-	/* Update final ranked values */
-	for (j = 0; j < counterB; j++)
-		endnumsbig[numsort[j]][1][z] = nums[j][1];
+
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		for (chrt = 0; chrt < 2; chrt++)
+			globalnums[sp][chrt][1] += nums[sp][chrt];
+	}
+
+	/* First for numbers */
+	sort_values_big(bm, 0, z);
+
+	/* Now for biomass */
+	sort_values_big(bm, 1, z);
+
 
 	/* For bay as a whole */
 	if (z == (bm->nfzones - 1)) {
-		/* Sort into descending order */
-		for (j = 0; j < counter; j++)
-			numsort[j] = 0;
-		/* First numbers */
-		for (j = 0; j < counter; j++) {
-			rank = 0;
-			for (chrt = 0; chrt < counter; chrt++)
-				if (globalnums[j][0][0] > globalnums[chrt][0][0])
-					rank++;
-			numsort[j] = counter - 1 - rank;
-		}
-		/* Update final ranked values */
-		for (j = 0; j < counter; j++)
-			endnums[numsort[j]][0][bm->nfzones] = globalnums[j][0][0];
+		/* First for numbers */
+		sort_global_values(bm, 0, bm->nfzones, 0);
 
-		/* Now biomass */
-		for (j = 0; j < counter; j++)
-			numsort[j] = 0;
-		for (j = 0; j < counter; j++) {
-			rank = 0;
-			for (chrt = 0; chrt < counter; chrt++)
-				if (globalnums[j][1][0] > globalnums[chrt][1][0])
-					rank++;
-			numsort[j] = counter - 1 - rank;
-		}
-		/* Update final ranked values */
-		for (j = 0; j < counter; j++)
-			endnums[numsort[j]][1][bm->nfzones] = globalnums[j][1][0];
+		/* Then biomass */
+		sort_global_values(bm, 1, bm->nfzones, 0);
 
 		/* Wihout microfauna sort into descending order */
-		for (j = 0; j < counter; j++)
-			numsort[j] = 0;
-		/* First numbers */
-		for (j = 0; j < counterB; j++) {
-			rank = 0;
-			for (chrt = 0; chrt < counterB; chrt++)
-				if (globalnums[j][0][1] > globalnums[chrt][0][1])
-					rank++;
-			numsort[j] = counterB - 1 - rank;
-		}
-		/* Update final ranked values */
-		for (j = 0; j < counterB; j++)
-			endnumsbig[numsort[j]][0][bm->nfzones] = globalnums[j][0][1];
+		/* First for numbers */
+		sort_global_values_big(bm, 0, bm->nfzones, 1);
 
-		/* Now biomass */
-		for (j = 0; j < counter; j++)
-			numsort[j] = 0;
-		for (j = 0; j < counterB; j++) {
-			rank = 0;
-			for (chrt = 0; chrt < counterB; chrt++)
-				if (globalnums[j][1][1] > globalnums[chrt][1][1])
-					rank++;
-			numsort[j] = counterB - 1 - rank;
-		}
-		/* Update final ranked values */
-		for (j = 0; j < counterB; j++)
-			endnumsbig[numsort[j]][1][bm->nfzones] = globalnums[j][1][1];
+		/* Then biomass */
+		sort_global_values_big(bm, 1, bm->nfzones, 1);
+
 	}
+
 
 	/* FIX - add calculation of W statistic */
 
@@ -1887,16 +1897,25 @@ void InitGlobalsAndArrays(MSEBoxModel *bm) {
 	for (j = 0; j < 2; j++)
 		for (i = 0; i < 6; i++)
 			globalpd[j][i] = 0;
-	for (j = 0; j < bm->K_num_vert_sp; j++)
-		for (i = 0; i < 2; i++)
-			PBRglobal[j][i] = 0;
+//	for (j = 0; j < bm->K_num_vert_sp; j++)
+//		for (i = 0; i < 2; i++)
+//			PBRglobal[j][i] = 0;
 	for (j = 0; j < bm->K_num_pelbin; j++)
 		for (i = 0; i < 2; i++)
 			pelbin[j][i][bm->nfzones] = 0;
-	for (j = 0; j < bm->K_num_macrofauna - bm->K_num_bacteria; j++)
-		for (i = 0; i < 2; i++)
+
+	for(j = 0; j < bm->K_num_tot_sp; j++){
+		for (i = 0; i < 2; i++){
+			PBRglobal[j][i] = 0;
 			for (k = 0; k < 2; k++)
 				globalnums[j][i][k] = 0;
+		}
+
+	}
+//	for (j = 0; j < bm->K_num_macrofauna - bm->K_num_bacteria; j++)
+//		for (i = 0; i < 2; i++)
+//			for (k = 0; k < 2; k++)
+//				globalnums[j][i][k] = 0;
 	for(i=0; i<bm->nfzones+1; i++){
 		for(k=0; k<3; k++)
 			max_lngth[i][k] = 0.0;

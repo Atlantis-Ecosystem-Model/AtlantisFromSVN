@@ -67,7 +67,9 @@
 #include <sjwlib.h>
 #include "atsample.h"
 
-void InitAttribArray(MSEBoxModel *bm, FILE *ofp) {
+static void InvertebrateAttributes(MSEBoxModel *bm);
+
+void Init_Attribute_Array(MSEBoxModel *bm, FILE *ofp) {
 	int b, k, j, sp;
 	int detIndex;
 
@@ -130,9 +132,11 @@ void InitAttribArray(MSEBoxModel *bm, FILE *ofp) {
 
 	return;
 }
-
-void AtrributeValues(MSEBoxModel *bm, FILE *ofp)
-/* Calculates true values of the attributes that the indices supposedly proxy */
+/**
+ *
+ *  Calculates true values of the attributes that the indices supposedly proxy
+ */
+void Calculate_Attribute_Values(MSEBoxModel *bm, FILE *ofp)
 {
 	int b = 0, k = 0, sp = 0, charindx = 0, jj = 0, matage = 0, nt = 0;
 	FPTYPE step1 = 0, newnums = 0, scalarsum = 0;
@@ -184,7 +188,7 @@ void AtrributeValues(MSEBoxModel *bm, FILE *ofp)
 	 */
 
 	/* Initialise arrays */
-	InitAttribArray(bm, ofp);
+	Init_Attribute_Array(bm, ofp);
 
 	/* Invertebrate attributes */
 	InvertebrateAttributes(bm);

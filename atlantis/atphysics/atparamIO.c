@@ -223,15 +223,17 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	readkeyprm_i(fp,"K_num_bed_types",&bm->K_num_bed_types);
 	readkeyprm_i(fp,"K_num_cover_types",&bm->K_num_cover_types);
 
-	bm->K_num_macrofauna = bm->K_num_tot_sp - bm->K_num_detritus - bm->K_num_invcohorts; /* As one entry each for juvenile prawns and squid we need to ignore */
-	bm->K_num_microfauna = BDinv_id;  /* As all microfauna listed before this group */
-	bm->K_num_bacteria = BOinv_id - PBinv_id; /* As all bacteria fall between these groups */
+	//bm->K_num_macrofauna = bm->K_num_tot_sp - bm->K_num_detritus - bm->K_num_invcohorts; /* As one entry each for juvenile prawns and squid we need to ignore */
+	//bm->K_num_microfauna = BDinv_id;  /* As all microfauna listed before this group */
+	//bm->K_num_bacteria = BOinv_id - PBinv_id; /* As all bacteria fall between these groups */
 
+	//printf("bm->K_num_macrofauna = %d\n", bm->K_num_macrofauna);
+	//quit("");
 	/* Check essential parameters of correct size, otherwise arrays not correct size */
-	if(bm->K_num_vert_sp != WDG_id+1)
-		quit("Model code currently assumes %d types of vertebrate. Reset K_num_vert_sp.\n", WDG_id+1);
-	if(bm->K_num_invert != MBinv_id+1)
-		quit("Model code currently assumes %d types of invertebrate. Reset K_num_invert.\n", MBinv_id+1);
+//	if(bm->K_num_vert_sp != WDG_id+1)
+//		quit("Model code currently assumes %d types of vertebrate. Reset K_num_vert_sp.\n", WDG_id+1);
+//	if(bm->K_num_invert != MBinv_id+1)
+//		quit("Model code currently assumes %d types of invertebrate. Reset K_num_invert.\n", MBinv_id+1);
 	if(bm->K_num_bed_types != 3)
 		quit("Model code currently assumes three types of seabed, rough (reef), flat and soft. Reset K_num_bed_types to 3.\n");
 	if(bm->K_num_cover_types != 10)

@@ -125,7 +125,6 @@
 
 #endif
 
-static void Usage(void);
 //static void setkill(void);
 
 static void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm);

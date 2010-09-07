@@ -629,40 +629,40 @@ int _isnan(FPTYPE);
 	DCsed    -           -          64         -        -       96        -       28        -
 */
 
-
-#define PL_id 0
-#define ZG_id 1
-#define ZL_id 2
-#define ZM_id 3
-#define ZS_id 4
-#define aCEP_id 5
-#define aPWN_id 6
-#define BO_id 7
-#define BD_id 8
-#define BC_id 9
-#define MB_id 10
-#define BG_id 11
-#define BFS_id 12
-#define BFF_id 13
-#define BFD_id 14
-#define BMS_id 15
-#define BML_id 16
-#define BMD_id 17
-#define SG_id 18
-#define MA_id 19
-#define DL_id 20
-#define DC_id 21
-#define jCEP_id 22
-#define jPWN_id 23
-#define PB_id 24  // Also do bacteria so that can get total biomasses for them
-#define BB_id 25
-#define PS_id 26
-#define DF_id 27
-#define DR_id 28
-#define CEP_id 29
-#define PWN_id 30
-
-#define K_num_prey 29
+//
+//#define PL_id 0
+//#define ZG_id 1
+//#define ZL_id 2
+//#define ZM_id 3
+//#define ZS_id 4
+//#define aCEP_id 5
+//#define aPWN_id 6
+//#define BO_id 7
+//#define BD_id 8
+//#define BC_id 9
+//#define MB_id 10
+//#define BG_id 11
+//#define BFS_id 12
+//#define BFF_id 13
+//#define BFD_id 14
+//#define BMS_id 15
+//#define BML_id 16
+//#define BMD_id 17
+//#define SG_id 18
+//#define MA_id 19
+//#define DL_id 20
+//#define DC_id 21
+//#define jCEP_id 22
+//#define jPWN_id 23
+//#define PB_id 24  // Also do bacteria so that can get total biomasses for them
+//#define BB_id 25
+//#define PS_id 26
+//#define DF_id 27
+//#define DR_id 28
+//#define CEP_id 29
+//#define PWN_id 30
+//
+//#define K_num_prey 29
 
 // A biological guild is a group of species that use the same class of environmental resources in a similar way
 #define CEPguild_id 35
@@ -698,41 +698,41 @@ int _isnan(FPTYPE);
 #define jCEPguild_id 65
 #define jPWNguild_id 66
 
+//
+//#define PLinv_id 0
+//#define DFinv_id 1
+//#define PSinv_id 2
+//#define ZSinv_id 3
+//#define ZMinv_id 4
+//#define ZLinv_id 5
+//#define ZGinv_id 6
+//#define CEPinv_id 7
+//#define PWNinv_id 8
+//#define PBinv_id 9  /* If reorder and move microfauna before this group then need to update calculation of K_num_bacteria */
+//#define BBinv_id 10
+//#define BOinv_id 11 /* If reorder and move bacteria after this group then need to update calculation of K_num_bacteria */
+//#define BDinv_id 12	/* If reorder and move microfauna after this group then need to update calculation of K_num_microfauna */
+//#define BCinv_id 13
+//#define BFSinv_id 14
+//#define BFFinv_id 15
+//#define BFDinv_id 16
+//#define BGinv_id 17
+//#define BMSinv_id 18
+//#define BMLinv_id 19
+//#define BMDinv_id 20
+//#define MAinv_id 21
+//#define SGinv_id 22
+//#define MBinv_id 23
+//#define DLinv_id 24
+//#define DCinv_id 25
+//#define DRinv_id 26
+//#define DLsedinv_id 27
+//#define DCsedinv_id 28
+//#define DRsedinv_id 29
+//#define MBwcinv_id 30
 
-#define PLinv_id 0
-#define DFinv_id 1
-#define PSinv_id 2
-#define ZSinv_id 3
-#define ZMinv_id 4
-#define ZLinv_id 5
-#define ZGinv_id 6
-#define CEPinv_id 7
-#define PWNinv_id 8
-#define PBinv_id 9  /* If reorder and move microfauna before this group then need to update calculation of K_num_bacteria */
-#define BBinv_id 10
-#define BOinv_id 11 /* If reorder and move bacteria after this group then need to update calculation of K_num_bacteria */
-#define BDinv_id 12	/* If reorder and move microfauna after this group then need to update calculation of K_num_microfauna */
-#define BCinv_id 13
-#define BFSinv_id 14
-#define BFFinv_id 15
-#define BFDinv_id 16
-#define BGinv_id 17
-#define BMSinv_id 18
-#define BMLinv_id 19
-#define BMDinv_id 20
-#define MAinv_id 21
-#define SGinv_id 22
-#define MBinv_id 23
-#define DLinv_id 24
-#define DCinv_id 25
-#define DRinv_id 26
-#define DLsedinv_id 27
-#define DCsedinv_id 28
-#define DRsedinv_id 29
-#define MBwcinv_id 30
-
-#define ZLmigrateout_id 0
-#define BMLmigrateout_id 1
+//#define ZLmigrateout_id 0
+//#define BMLmigrateout_id 1
 
 #define BFScover_id 0
 #define BFFcover_id 1
@@ -836,8 +836,8 @@ find and replace everywhere
 #define BCcat_id 49
 #define ZGcat_id 50
 
-#define CEPspawn_id 0
-#define PWNspawn_id 1
+//#define CEPspawn_id 0
+//#define PWNspawn_id 1
 
 #define Not_fished_id 51
 #define K_num_inv_aging 2
@@ -4363,9 +4363,9 @@ typedef struct
 	int         *nsboxes_intense;  /* Identity of the sampling locations */
 	int         *nsboxes_other;    /* Identity of the sampling locations */
 	int         K_num_tot_assess;  /* Total number of groups in the assessment model */
-	int			K_num_macrofauna;  /* Total number of macrofauna */
-	int			K_num_microfauna;  /* Total number of microfauna */
-	int			K_num_bacteria;	   /* Total number of bacteria */
+//	int			K_num_macrofauna;  /* Total number of macrofauna */
+//	int			K_num_microfauna;  /* Total number of microfauna */
+//	int			K_num_bacteria;	   /* Total number of bacteria */
 	int         K_num_live; 	   /* Total number of living groups in the model */
 	int			K_num_detritus;    /* Total number of detritus groups in the model */
 	int			K_num_eweinvert;   /* Total number of invertebrate groups in the ecopath submodel */

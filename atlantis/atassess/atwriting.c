@@ -1476,10 +1476,22 @@ FILE * initAbcFile(MSEBoxModel *bm) {
 		fprintf(fid, " B%d", j + 1);
 	for (j = 0; j < bm->K_num_abcbin; j++)
 		fprintf(fid, " A%d", j + 1);
-	for (j = 0; j < bm->K_num_abcbin - bm->K_num_microfauna; j++)
-		fprintf(fid, " BB%d", j + 1);
-	for (j = 0; j < bm->K_num_abcbin - bm->K_num_microfauna; j++)
-		fprintf(fid, " BA%d", j + 1);
+	//for (j = 0; j < bm->K_num_abcbin - bm->K_num_microfauna; j++)
+	//fprintf(fid, " BB%d", j + 1);
+	for(j = 0; j < bm->K_num_tot_sp; j++){
+		if(FunctGroupArray[j].isMacroFauna || FunctGroupArray[j].isMicroFauna){
+			fprintf(fid, " BB%d", j + 1);
+		}
+	}
+
+	for(j = 0; j < bm->K_num_tot_sp; j++){
+		if(FunctGroupArray[j].isMacroFauna || FunctGroupArray[j].isMicroFauna){
+			fprintf(fid, " BA%d", j + 1);
+		}
+	}
+
+//	for (j = 0; j < bm->K_num_abcbin - bm->K_num_microfauna; j++)
+//		fprintf(fid, " BA%d", j + 1);
 
 	/* Return file pointer */
 	return (fid);
@@ -1512,14 +1524,26 @@ void writeAbcs(FILE *fid, MSEBoxModel *bm, int ij) {
 			/* Write Abundance Info */
 			fprintf(fid, "%.8g ", endnums[j][0][z]);
 
-		for (j = 0; j < bm->K_num_abcbin - bm->K_num_microfauna; j++)
-			/* Write Biomass Info */
-			fprintf(fid, "%.8g ", endnumsbig[j][1][z]);
+//		for (j = 0; j < bm->K_num_abcbin - bm->K_num_microfauna; j++)
+//			/* Write Biomass Info */
+//			fprintf(fid, "%.8g ", endnumsbig[j][1][z]);
+//
+//		for (j = 0; j < bm->K_num_abcbin - bm->K_num_microfauna; j++)
+//			/* Write Abundance Info */
+//			fprintf(fid, "%.8g ", endnumsbig[j][0][z]);
 
-		for (j = 0; j < bm->K_num_abcbin - bm->K_num_microfauna; j++)
-			/* Write Abundance Info */
-			fprintf(fid, "%.8g ", endnumsbig[j][0][z]);
-
+		/* Write Biomass Info */
+		for(j = 0; j < bm->K_num_tot_sp; j++){
+			if(FunctGroupArray[j].isMacroFauna || FunctGroupArray[j].isMicroFauna){
+				fprintf(fid, "%.8g ", endnumsbig[j][1][z]);
+			}
+		}
+		/* Write Abundance Info */
+		for(j = 0; j < bm->K_num_tot_sp; j++){
+			if(FunctGroupArray[j].isMacroFauna || FunctGroupArray[j].isMicroFauna){
+				fprintf(fid, "%.8g ", endnumsbig[j][1][z]);
+			}
+		}
 		/* New line */
 		fprintf(fid, "\n");
 	}
