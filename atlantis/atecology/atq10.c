@@ -109,7 +109,6 @@ static void Scale_Cohort_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp,
 static void Scale_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int boxID) {
 	int speciesIndex;
 
-	fprintf(llogfp, "Scale_Linear_Mortality \n");
 	/* Now also allow for other factors that effect mortality such as changes due to environmental forcing
 	 * and any changes specified in the change array
 	 */
