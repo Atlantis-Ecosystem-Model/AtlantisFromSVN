@@ -164,6 +164,10 @@ Added code for vertebrate larval dispersion.
 Changed the Vertebrate_Assess_Enviro function to use the new Get_Accumulative_Change_Scale to calculate the habitat
 scaling value for each habitat type. This could potentially change output as more than one scaling event can take
 place at any time.
+
+10-05-2010 Bec Gorton
+Got rid of the Ecology_Get_Species_LMort function. These calculation are now done in ParameterQ10.
+
  ***************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -1101,10 +1105,10 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE 
 	FSBDR = FunctGroupArray[guildcase].speciesParams[FSBDR_id];
 
 	if (chrt < age_mat) {
-		mL = Ecology_Get_Species_LMort(bm, llogfp, guildcase, juv_id, bm->current_box);
+		mL = FunctGroupArray[guildcase].cohortSpeciesParams[juv_id][mL_id];
 		mQ = FunctGroupArray[guildcase].cohortSpeciesParams[juv_id][mQ_id];
 	} else {
-		mL = Ecology_Get_Species_LMort(bm, llogfp, guildcase, adult_id, bm->current_box);
+		mL = FunctGroupArray[guildcase].cohortSpeciesParams[adult_id][mL_id];
 		mQ = FunctGroupArray[guildcase].cohortSpeciesParams[adult_id][mQ_id];
 	}
 

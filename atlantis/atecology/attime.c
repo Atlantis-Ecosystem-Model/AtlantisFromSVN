@@ -29,6 +29,10 @@
 
  16-02-2010 Bec Gorton
  Added the Bio_Active function to this file.
+
+ 10-05-2010 Bec Gorton
+ Changed the Calculate_Prop_Light_Time function to use PI instead of an approx values for pi.
+
  **/
 
 /*  Open library routines */

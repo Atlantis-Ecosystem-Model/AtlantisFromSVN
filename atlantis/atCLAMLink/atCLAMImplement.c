@@ -48,7 +48,7 @@ void Implement_Strategy(MSEBoxModel *bm, int scenarioIndex, int strategyIndex, F
 			Scale_Habitat(bm, lever->targetName, lever->location, lever->start, lever->period, lever->mult, llogfp);
 			break;
 		case LINEAR_MORT_CHANGE:
-			Scale_Linear_Mortality(bm, lever->groupCode, lever->cohort, lever->location, lever->start, lever->period, lever->mult, llogfp);
+			Scale_Group_Linear_Mortality(bm, lever->groupCode, lever->cohort, lever->location, lever->start, lever->period, lever->mult, llogfp);
 			break;
 		default:
 			quit("atCLAMImplement - Lever type %d is not supported\n", lever->leverType);

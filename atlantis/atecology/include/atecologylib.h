@@ -37,8 +37,6 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, cha
 void Ecology_Starve_Notice(MSEBoxModel *bm, FILE *llogfp);
 
 FPTYPE Ecology_Spawn(int species, FPTYPE KSPA_SP, FPTYPE FSP_SP, FPTYPE SN, FPTYPE RN, FPTYPE FSPB_SP, FILE *llogfp);
-FPTYPE Ecology_Get_Species_LMort(MSEBoxModel *bm, FILE *llogfp, int speciesIndex, int ageClass, int box);
-
 
 void Ecology_Set_Index_Name_ID(MSEBoxModel *bm);
 
@@ -48,8 +46,9 @@ void    Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp);
 void	Ecology_Boundary_Check(MSEBoxModel *bm, FILE *llogfp);
 
 /* Reading in forcing files */
-void	Ecology_Read_Recruit_TimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...));
+void	Ecology_Read_Recruit_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...));
 void	Ecology_Read_Enviro_Forcing(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...));
+void 	Ecology_Read_LinearMortality_TS(MSEBoxModel *bm, char *key, TimeSeries **ts,	char *t_units, void(*err)(char *format, ...)) ;
 
 
 /* PhysioChem tracers */
@@ -57,8 +56,7 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp);
 void Ecology_PhysioChem_Free(MSEBoxModel *bm);
 
 void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double period, double mult, FILE *llogfp);
-void Scale_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, double start, double period, double mult, FILE *llogfp);
-
+void Scale_Group_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, double start, double period, double mult, FILE *llogfp);
 
 
 /* Time related prototypes */

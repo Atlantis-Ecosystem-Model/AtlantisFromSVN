@@ -374,6 +374,12 @@ void freeSourceSink(MSEBoxModel *bm)
 	tsFree(bm->swr);
 	free(bm->swr);
 
+	if(bm->env_force != NULL)
+		tsFree(bm->env_force);
+
+	if(bm->tslinearMort != NULL)
+		tsFree(bm->tslinearMort);
+
 //	tsFree(bm->env_force);
 
 	 for(s=0; s<bm->npss; s++) {
@@ -426,10 +432,13 @@ void sourcesink_init(MSEBoxModel *bm)
 	read_bm_ts_rewind(bm,"Solar_radiation",&bm->swr,bm->hd.t_units,"swr","W m-2",&bm->swr_id,&bm->swr_rewindid, quit);
 
 	/* Read recruitment forcing timeseries */
-	Ecology_Read_Recruit_TimeSeries(bm,"Recruitment_time_series",&bm->tsRecruit,bm->hd.t_units,warn);
+	Ecology_Read_Recruit_TS(bm,"Recruitment_time_series",&bm->tsRecruit,bm->hd.t_units,warn);
 
 	/* Read recruitment environmental forcing timeseries */
 	Ecology_Read_Enviro_Forcing(bm,"Recruitment_enviro_forcing",&bm->env_force,bm->hd.t_units,warn);
+
+	/* Read linear mortality forcing timeseries */
+	Ecology_Read_LinearMortality_TS(bm,"LinearMort",&bm->tslinearMort,bm->hd.t_units,warn);
 
     /* Store initial short wave radiation values */
     if( bm->swr ) {

@@ -262,6 +262,9 @@
  04-05-2010 Bec Gorton
  Added new arrays to store the linear mortality scaling information.
 
+ 10-05-2010 Bec Gorton
+ Added code to read in a setup a new linear mortality time series.
+
  ************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -1001,6 +1004,9 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
+
+	/* Set up the indexing for the linear mortality scalar timeseries */
+	Setup_Linear_Mortality_Indicies(bm);
 
 	bm->predayt = -2.0;
 	bm->DofW = 6; /* So that newweek flag tripped for first step of run */

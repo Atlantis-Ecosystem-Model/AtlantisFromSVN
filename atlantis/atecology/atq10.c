@@ -44,6 +44,10 @@ not 2 as a special case.
 			05-05-2010 Bec Gorton
 			Added code for Gary Griffiths new temperature correction algorithm. See the wiki
 			for information about how this works.
+
+		    10-05-2010 Bec Gorton
+		    Added the Scale_Linear_Mortality function to scale the linear mortality values.
+
 **/
 
 /*  Open library routines */
@@ -53,6 +57,76 @@ not 2 as a special case.
 #include <sjwlib.h>
 #include "atecology.h"
 
+
+static void Scale_Cohort_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp,
+		int speciesIndex, int ageClass, int boxID) {
+	int mL_scale_index;
+	double environScaler, scalingFactor, scaledmL;
+	double *mL;
+
+	mL = &FunctGroupArray[speciesIndex].cohortSpeciesParams[ageClass][mL_id];
+	mL_scale_index =FunctGroupArray[speciesIndex].cohortSpeciesParams[ageClass][mL_scale_id];
+
+	/* Apply environmental forcing to this group */
+	if (mL_scale_index != -1) {
+		environScaler = tsEval(bm->tslinearMort, mL_scale_index, bm->t);
+
+		fprintf(
+				llogfp,
+				"%.10g: Environmental Scaling %s:%d in box %d linear Mort. Original value = %e, scaling factor = %e, scaled ml = %e, mL_scale_index = %d\n",
+				bm->t / 86400.0, FunctGroupArray[speciesIndex].groupCode,
+				ageClass, boxID, *mL, environScaler, (*mL * environScaler),
+				mL_scale_index);
+		*mL = *mL * environScaler;
+
+	}
+
+	/* Now get the scaling factor to apply */
+	if (numMortChanges[speciesIndex][ageClass][boxID] > 0) {
+		scalingFactor = Get_Accumulative_Change_Scale(bm,
+				numMortChanges[speciesIndex][ageClass][boxID],
+				LinearMortChange[speciesIndex][ageClass][boxID]);
+
+		scaledmL = *mL * scalingFactor;
+		if (bm->debug == clam_debug) {
+			fprintf(
+					llogfp,
+					"Scaling %s:%d in box %d linear Mort. Original value = %e, scaling factor = %e, scaled ml = %e\n",
+					FunctGroupArray[speciesIndex].groupCode, ageClass, boxID,
+					*mL, scalingFactor, scaledmL);
+		}
+		*mL = scaledmL;
+
+	}
+
+}
+/**
+ * \brief Scale the linear mortality based on either values in the LinearMortChange array or values
+ * in the time series ts file.
+ *
+ *
+ */
+static void Scale_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int boxID) {
+	int speciesIndex;
+
+	fprintf(llogfp, "Scale_Linear_Mortality \n");
+	/* Now also allow for other factors that effect mortality such as changes due to environmental forcing
+	 * and any changes specified in the change array
+	 */
+	for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
+
+		if (FunctGroupArray[speciesIndex].groupType == BIOMASS) {
+			Scale_Cohort_Linear_Mortality(bm, llogfp, speciesIndex, adult_id,
+					boxID);
+		} else {
+			Scale_Cohort_Linear_Mortality(bm, llogfp, speciesIndex, juv_id,
+					boxID);
+			Scale_Cohort_Linear_Mortality(bm, llogfp, speciesIndex, adult_id,
+					boxID);
+		}
+	}
+
+}
 
 /**
  * \brief Computing temperature sensitive parameters based on time
@@ -101,7 +175,7 @@ void  Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPT
 				// Equation from Gary G - Tdep_di=log(2)*0.851*(1.066.^T_i).*exp(-((abs(T_i-T_opt_nitzschia)).^3)./1000);
 				opt_temp = (double) FunctGroupArray[sp].speciesParams[q10_optimal_temp_id];
 				step1 = log(2) * 0.851 * pow(1.066, current_temp) ;
-				step2 = exp(-1.0*(pow(fabs(current_temp - opt_temp),3.0))/1000.0);
+				step2 = exp(-1.0*(pow(fabs(current_temp - opt_temp),3.0))/FunctGroupArray[sp].speciesParams[q10_correction_id]);
 
 				FunctGroupArray[sp].Tcorr = step1 * step2;
 
@@ -193,6 +267,11 @@ void  Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPT
 
 	R_0  = R_0_T15;
 	R_D  = R_D_T15;
+
+	/* Now also allow for other factors that effect mortality such as changes due to environmental forcing
+	 * and any changes specified in the change array
+	 */
+	Scale_Linear_Mortality(bm, llogfp, pBox->n);
 
     return;
 }

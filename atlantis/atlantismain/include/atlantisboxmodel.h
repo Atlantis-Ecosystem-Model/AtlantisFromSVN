@@ -240,6 +240,13 @@
                     Added the mFC_scale_id definition so we can store the scaling value that should be aplied to the mFC value due to the broken-stick
                     management strategy.
                     Also added the definitions for the new temperature correction algorithm.
+
+                    07-05-2010 Bec Gorton
+                    Added additional species params to store the indices of each group (allow for adult and juv values for age structured groups)
+                    in the linear mortality scaling time series input file.
+                    Also added the new tslinearMort TimeSeries structure to the MSWBoxModel structure to store the new time series data and the function definitions
+                    readLinearMortalityTimeSeries to read in the time series data and Setup_Linear_Mortality_Indicies to link each group to the variables in the
+                    read in time series file.
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -2685,7 +2692,6 @@ typedef enum {
  q10_correction_id,
  use_lever_id,
  assessDataStream_id,
-
  tot_prms
 
 } SPECIES_PARAMS;
@@ -2699,7 +2705,8 @@ typedef enum {
     Time_Spawn_id ,
     Time_Age_id,
     mL_id ,
-    mQ_id
+    mQ_id,
+    mL_scale_id,
 
 } COHORT_SPECIES_PARAMS;
 
@@ -3862,6 +3869,7 @@ typedef struct
     TimeSeries *tr_areainp; /**< Area inputs of tracers (mass flux)  */
 	TimeSeries *env_force;	/**< Environmental recruitment forcing */
 	TimeSeries *tsRecruit;	/**< Environmental recruitment forcing */
+	TimeSeries *tslinearMort;
 
 
     HydroData        hd;	/**< Hydrodynamic model data input structure */
