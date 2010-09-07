@@ -157,7 +157,11 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_EDL", E3_id, no_checking, 1 },
 		{ "FLAG_EDR", E4_id, no_checking, 1 },
 		{ "FLAG_Q10EFF", flagq10eff_id, integer_check, 1 },
+
 		{ "FLAG_Q10", q10_id, no_checking, 1 },
+		{ "FLAG_Q10_METHOD", q10_method_id, integer_check, 1 },
+		{ "FLAG_Q10_OPTIMAL_TEMP", q10_optimal_temp_id, no_checking, 1 },
+		{ "FLAG_Q10_CORRECTION", q10_correction_id, no_checking, 1 },
 
 	// Primary producer values
 		{ "FLAG_KTUR", KTUR_id, no_checking, 1 },
@@ -1284,6 +1288,10 @@ void readSpeciesParamValues(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
 	case flag_id: /* No check to see if the group is active  - all others check this.*/
 	case k_trans_id:
 	case q10_id:
+    case q10_method_id:
+    case q10_optimal_temp_id:
+    case q10_correction_id:
+
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (strlen(FunctGroupArray[guild].name) > 0)
 				FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
