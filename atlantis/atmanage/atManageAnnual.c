@@ -983,8 +983,8 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 				if (Bcurr >= BrefA) {
 					fprintf(llogfp, "Option A selected - Bcurr >= BrefA.\n");
 					/* Greater than BrefA (e.g. B48) so use F48 */
-					//FTARG = FrefA;
-					FTARG = Fcurr;
+					FTARG = FrefA;
+					//FTARG = Fcurr;
 				} else if ((Bcurr < BrefA) && (Bcurr >= BrefB)) {
 					fprintf(llogfp, "Option B selected - (Bcurr < BrefA) && (Bcurr >= BrefB).\n");
 					/* Less than BrefA and greater than BrefB (e.g. B40), for stability remain at F48 */
