@@ -91,17 +91,15 @@ static void Scale_Cohort_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp,
 				LinearMortChange[speciesIndex][ageClass][boxID]);
 
 		scaledmL = *mL * scalingFactor;
-		if (bm->debug == clam_debug) {
+		/**if (bm->debug == clam_debug) {
 			fprintf(
 					llogfp,
 					"Scaling %s:%d in box %d linear Mort. Original value = %e, scaling factor = %e, scaled ml = %e\n",
 					FunctGroupArray[speciesIndex].groupCode, ageClass, boxID,
 					*mL, scalingFactor, scaledmL);
-		}
+		}**/
 		*mL = scaledmL;
-
 	}
-
 }
 /**
  * \brief Scale the linear mortality based on either values in the LinearMortChange array or values
