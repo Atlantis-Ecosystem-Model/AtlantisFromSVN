@@ -133,7 +133,7 @@ static int Read_Lever_List(MSEBoxModel *bm, int scenarioID, xmlNodePtr strategyN
 			leverNode = leverList->nodesetval->nodeTab[leverID];
 
 			readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, leverNode, "LeverName", CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].leverName);
-			CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].leverType = Get_Lever_Type(
+			CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].leverType = (CLAMLevers)Get_Lever_Type(
 					CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].leverName);
 
 			printf("lever.leverType  = %d\n", CLAMScenarioOptions[scenarioID].strategyLevers[strategyID][leverID].leverType);
