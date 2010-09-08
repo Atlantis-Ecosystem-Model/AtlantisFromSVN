@@ -199,14 +199,18 @@ void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
 
 				sprintf(str, "juv_%s", FunctGroupArray[sp].groupCode);
 				for (b = 0; b < bm->tslinearMort->nv; b++) {
-					if (strcmp(str, bm->tslinearMort->varname[b]) == 0)
+					if (strcmp(str, bm->tslinearMort->varname[b]) == 0){
 						FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_scale_id] = b;
+						fprintf(bm->logFile, "%s - bm->SP_prms[sp][jmL_scale_id] = %d\n",str, (int)FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_scale_id]);
+					}
 				}
 
 				sprintf(str, "adult_%s", FunctGroupArray[sp].groupCode);
 				for (b = 0; b < bm->tslinearMort->nv; b++) {
-					if (strcmp(str, bm->tslinearMort->varname[b]) == 0)
+					if (strcmp(str, bm->tslinearMort->varname[b]) == 0){
 						FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id] = b;
+						fprintf(bm->logFile, "%s - bm->SP_prms[sp][mL_scale_id] = %d\n",str, (int)FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id]);
+					}
 				}
 
 			} else {
@@ -215,7 +219,7 @@ void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
 				for (b = 0; b < bm->tslinearMort->nv; b++) {
 					if (strcmp(FunctGroupArray[sp].groupCode, bm->tslinearMort->varname[b]) == 0){
 						FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id] = b;
-						fprintf(bm->logFile, "Biomass pool - bm->SP_prms[sp][mL_scale_id] = %d\n",(int)FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id]);
+						fprintf(bm->logFile, "Biomass pool %s- bm->SP_prms[sp][mL_scale_id] = %d\n", FunctGroupArray[sp].groupCode, (int)FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id]);
 					}
 				}
 			}
