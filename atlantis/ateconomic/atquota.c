@@ -104,10 +104,6 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp)
 						} else
 							do_debug = 0;
 
-
-						//if(do_debug_base && ((nf == dtrawlFD_id) || (nf == dtrawlFDB_id) || (nf == dseineFDB_id)))
-						//	do_debug = 1;
-
 						/* If can't catch the group skip ahead */
 						if(!bm->SP_FISHERYprms[sp][nf][q_id])
 							continue;

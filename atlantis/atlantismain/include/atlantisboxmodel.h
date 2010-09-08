@@ -1082,6 +1082,7 @@ to later itcounts)
 #define debug_prey_biology_process 21 //print the biology process function parameter
 #define clam_debug 22
 #define debug_deposit 23	// debug deposition
+#define debug_mL 24			// debug mortality scalar
 
 /***************************************************************************************************
  For Fisheries

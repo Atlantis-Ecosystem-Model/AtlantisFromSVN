@@ -72,7 +72,7 @@ static void Scale_Cohort_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp,
 		environScaler = tsEval(bm->tslinearMort, mL_scale_index, bm->t);
 
 		//if((bm->dayt > bm->checkstart) && (environScaler != 1.0)){
-		if((bm->dayt > bm->checkstart) && ((speciesIndex == FMM_id) || (speciesIndex == FMN_id))){
+		if((bm->dayt > bm->checkstart) && (bm->debug == debug_mL)){
 			fprintf(
 					llogfp,
 					"%.10g: Environmental Scaling %s:%d in box %d linear Mort. Original value = %e, scaling factor = %e, scaled ml = %e, mL_scale_index = %d\n",

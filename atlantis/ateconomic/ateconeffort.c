@@ -989,9 +989,6 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 				} else
 					do_debug = 0;
 
-				//if(do_debug_base && ((nf == dtrawlFD_id) || (nf == dtrawlFDB_id) || (nf == dseineFDB_id)))
-				//	do_debug = 1;
-
 				max_eff_ratio = 0;
 				for(month=bm->MofY; month<12; month++){
 					old_effort[month] = 0;
