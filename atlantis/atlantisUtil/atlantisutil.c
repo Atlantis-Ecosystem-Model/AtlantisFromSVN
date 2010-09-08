@@ -249,7 +249,7 @@ void setupParamStrings(MSEBoxModel *bm)
 	sprintf(paramStrings[flagq10eff_id], "%s", "flagq10eff");
 	sprintf(paramStrings[q10_id], "%s", "q10_");
 	sprintf(paramStrings[q10_method_id], "%s", "q10_method_");
-	sprintf(paramStrings[q10_optimal_temp_id], "%s", "q10_optional_temp_");
+	sprintf(paramStrings[q10_optimal_temp_id], "%s", "q10_optimal_temp_");
 	sprintf(paramStrings[q10_correction_id], "%s", "q10_correction_");
 	sprintf(paramStrings[flagtempsensitive_id], "%s", "flagtempsensitive");
 	sprintf(paramStrings[flagseperate_id], "%s", "flagseperate");
