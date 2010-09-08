@@ -2640,7 +2640,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 								if (migstock_id < 0) {
 									/* Homogeneously spread across stocks */
 									for (mxk = 0; mxk < maxstock_id; mxk++) {
-										bm->tempVERTpopratio[mxk][species][cohort][0] += (MIGrecruit[species][migi] / maxstock_id);
+										bm->tempVERTpopratio[mxk][species][cohort][0] += (MIGrecruit[species][migi] / (double)maxstock_id);
 									}
 								} else {
 									/* Directed to a specific stock */
