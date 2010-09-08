@@ -284,7 +284,7 @@ FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	prop_dis_dead = bm->SP_FISHERYprms[guildcase][nf][incidmort_id];
 
 	/**/
-	if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
+	if((do_debug || do_debug_dis) && bm->newweek){
 		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC initial: %e (flagspdiscard = %d)\n", bm->dayt, bm->current_box, bm->current_layer,
 				FunctGroupArray[guildcase].groupCode, chrt, FisheryArray[nf].fisheryCode, loadDetFC, flagspdiscard);
 	}

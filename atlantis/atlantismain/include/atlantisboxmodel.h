@@ -2481,8 +2481,9 @@ discards_id
 #define cummonthbycatch_id 22
 #define DVtriggered_id 23			/* Flag indicating whether the deemed values have kicked in for the species */
 #define TAXtriggered_id 24			/* Flag indicating whether the taxes on overcatch have kicked in for the species */
+#define spexpectvalue_id 25			/* Expected value per species so can do targetting based on value not catch */
 
-#define K_num_sp_econ_prms 25
+#define K_num_sp_econ_prms 26
 
 /* Black book ids */
 #define expect_id 0
