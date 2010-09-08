@@ -2342,6 +2342,15 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode
 	/* These values are not required as the Q10 values will default to the generic Q10 value */
 	parseFileSingleLine(bm, fp, childGroupingNode, "FLAG_Q10", "^q10_", "Exponent in temperature effect on rate parameters", "", FLOATARRAY, "2", FALSE,
 			InitSpeciesQ10ValuesXML, SpeciesLastXMLFunction);
+	parseFileSingleLine(bm, fp, childGroupingNode, "FLAG_Q10_METHOD", "^q10_method_", "The method of calculating Q10 0 is the 'normal' way of calculating it. 1 is the 'new' climate change method from Gary G.", "", INTEGERARRAY, "2", FALSE,
+				InitSpeciesQ10ValuesXML, SpeciesLastXMLFunction);
+
+	parseFileSingleLine(bm, fp, childGroupingNode, "FLAG_Q10_OPTIMAL_TEMP", "^q10_optimal_temp_", "Optimal temperature if use method 1.", "", FLOATARRAY, "2", FALSE,
+				InitSpeciesQ10ValuesXML, SpeciesLastXMLFunction);
+
+	parseFileSingleLine(bm, fp, childGroupingNode, "FLAG_Q10_CORRECTION", "^q10_correction_", "Correction factor if using q10 method 1", "", FLOATARRAY, "2", FALSE,
+				InitSpeciesQ10ValuesXML, SpeciesLastXMLFunction);
+
 
 }
 
