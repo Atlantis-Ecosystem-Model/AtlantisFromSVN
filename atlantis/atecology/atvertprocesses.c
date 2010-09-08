@@ -2356,7 +2356,7 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                                 /* Homogeneously spread across stocks */
                                 for(mxk=0; mxk<maxstock_id; mxk++){
                                 	mxs = (double)(maxstock_id);
-                                    bm->tempVERTpopratio[mxk][species][cohort][0] += (MIGrecruit[species][migi] / maxstock_id);
+                                    bm->tempVERTpopratio[mxk][species][cohort][0] += (MIGrecruit[species][migi] / mxs);
                                 }
                             } else {
                                 /* Directed to a specific stock */
