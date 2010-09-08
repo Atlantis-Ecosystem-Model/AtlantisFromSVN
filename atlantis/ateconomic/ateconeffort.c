@@ -1075,13 +1075,13 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 						/* Future effort increase to compensate for current under achievement - if appropriate  */
 						if(max_eff_ratio > 0){
 							step1 = min(max_month_effort, max_eff_ratio * bm->EffortSchedule[nf][ns][month][expect_id]);
-							redo_needed = 0;
+							redo_needed = 1;
 						}
 
 						/* Reacting to deemed value adjustment overrides all else */
 						if(this_profit != 1.0){
 							step1 = min(max_month_effort, this_profit * bm->EffortSchedule[nf][ns][month][expect_id]);
-							redo_needed = 0;
+							redo_needed = 1;
 						}
 
 						if(redo_needed){
