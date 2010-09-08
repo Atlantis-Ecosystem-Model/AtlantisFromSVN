@@ -530,7 +530,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, FPTYPE dt, int call_type
 			bm->ecolindx[BSSslope_id] = ((bm->totfishpop[bm->smallID] - bm->totfishpop[bm->largeID]) * bm->X_CN * mg_2_tonne) / (log(bm->smallsize) - log(
 					bm->largesize) + small_num);
 
-			if (bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+			 if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
 				fprintf(llogfp,
 						"BSSslope: %e, fishpop[small-%s]: %e, fishpop[large-%s]: %e, log(smallsize): %e, smallsize: %e, log(largesize): %e, largesize: %e\n",
 						bm->ecolindx[BSSslope_id], FunctGroupArray[bm->smallID].groupCode, bm->totfishpop[bm->smallID], FunctGroupArray[bm->largeID].groupCode,

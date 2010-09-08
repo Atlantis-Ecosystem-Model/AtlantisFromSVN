@@ -69,9 +69,12 @@ FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	} else
 		do_debug_dis = 0;
 
-	if (do_debug_dis) {
-		fprintf(llogfp, "Calculating Discard - %s:%d. Biom = %.20e, SPtoFC = %.20e\n", FunctGroupArray[guildcase].groupCode, chrt, Biom, *SPtoFC);
+	if(do_debug_dis){
+		fprintf(llogfp, "Time %e %s by %s Calculating Discard - %s:%d. Biom = %.20e, SPtoFC = %.20e\n",
+			bm->dayt, FunctGroupArray[guildcase].groupCode, FisheryArray[nf].fisheryCode,
+			FunctGroupArray[guildcase].groupCode, chrt, Biom, *SPtoFC);
 	}
+
 	/* Identify the stock under consideration */
 	if (FunctGroupArray[guildcase].isVertebrate == FALSE) {
 		/* No stock structure for invert stocks yet */
@@ -125,7 +128,7 @@ FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 		loadDetFC = FFCDR[guildcase][nf][chrt] * discard_scale3;
 
 		/**/
-		if (do_debug_dis) {
+		if((do_debug || do_debug_dis) && bm->newweek){
 			fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC initial: %e (with FFCDR: %e, discard_scale: %e)\n", bm->dayt, bm->current_box,
 					bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, FisheryArray[nf].fisheryCode, loadDetFC, FFCDR[guildcase][nf][chrt], discard_scale3);
 		}
@@ -262,7 +265,7 @@ FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 		loadDetFC = 1.0;
 
 		/**/
-		if (do_debug || do_debug_dis) {
+		if((do_debug || do_debug_dis) && bm->newweek){
 			fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC initial: %e (with SPtoFC = %e)\n", bm->dayt, bm->current_box, bm->current_layer,
 					FunctGroupArray[guildcase].groupCode, chrt, FisheryArray[nf].fisheryCode, loadDetFC, *SPtoFC);
 		}
@@ -284,7 +287,7 @@ FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	prop_dis_dead = bm->SP_FISHERYprms[guildcase][nf][incidmort_id];
 
 	/**/
-	if((do_debug || do_debug_dis) && bm->newweek){
+	if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
 		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC initial: %e (flagspdiscard = %d)\n", bm->dayt, bm->current_box, bm->current_layer,
 				FunctGroupArray[guildcase].groupCode, chrt, FisheryArray[nf].fisheryCode, loadDetFC, flagspdiscard);
 	}

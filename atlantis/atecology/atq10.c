@@ -60,7 +60,7 @@ not 2 as a special case.
 
 static void Scale_Cohort_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp,
 		int speciesIndex, int ageClass, int boxID) {
-	int mL_scale_index;
+	int mL_scale_index = -1;
 	double environScaler, scalingFactor, scaledmL;
 	double *mL;
 
@@ -71,12 +71,15 @@ static void Scale_Cohort_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp,
 	if (mL_scale_index != -1) {
 		environScaler = tsEval(bm->tslinearMort, mL_scale_index, bm->t);
 
-		fprintf(
-				llogfp,
-				"%.10g: Environmental Scaling %s:%d in box %d linear Mort. Original value = %e, scaling factor = %e, scaled ml = %e, mL_scale_index = %d\n",
-				bm->t / 86400.0, FunctGroupArray[speciesIndex].groupCode,
-				ageClass, boxID, *mL, environScaler, (*mL * environScaler),
-				mL_scale_index);
+		//if((bm->dayt > bm->checkstart) && (environScaler != 1.0)){
+		if((bm->dayt > bm->checkstart) && ((speciesIndex == FMM_id) || (speciesIndex == FMN_id))){
+			fprintf(
+					llogfp,
+					"%.10g: Environmental Scaling %s:%d in box %d linear Mort. Original value = %e, scaling factor = %e, scaled ml = %e, mL_scale_index = %d\n",
+					bm->t / 86400.0, FunctGroupArray[speciesIndex].groupCode,
+					ageClass, boxID, *mL, environScaler, (*mL * environScaler),
+					mL_scale_index);
+		}
 		*mL = *mL * environScaler;
 
 	}

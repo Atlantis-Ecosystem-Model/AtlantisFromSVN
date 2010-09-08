@@ -838,8 +838,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE S
 								/**/
 								assert((_finite(fish_available)));
 
-								if (!(_finite(fish_available)) || (guildcase == 5 && bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart
-										&& bm->dayt < bm->checkstop)) {
+								if(!(_finite(fish_available)) || ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))){
 									fprintf(
 											llogfp,
 											"pred: %s, availfish: %e (%e), chrtstage: %d, prey: %s, preychrt: %d, bm->cell_vol: %e, preySN: %e, preyRN: %e, preyDEN: %e, preyBiom: %e\n",
@@ -864,7 +863,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE S
 
 	(*availfish) = fish_available;
 
-	if (bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+	if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
 		fprintf(llogfp, "Avail_Fish outcomes: guildcase = %d, chrt = %d, fish_available = %.20e\n", displayGuild, chrt, fish_available);
 	}
 
@@ -885,7 +884,7 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, 
 		displayGuild = FunctGroupArray[guildcase].ageGroupGuilds[chrt];
 	}
 
-	if (bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+	if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
 		fprintf(llogfp, "Partition_Grazed_Fish parameters: guildcase = %d, chrt = %d, SN = %.10e, availfish = %.10e, grazedfish = %.10e\n", displayGuild, chrt,
 				SN, availfish, grazedfish);
 
@@ -1004,7 +1003,7 @@ void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE *av
 	FPTYPE eatthis = 0, step1 = 0, catch_available = 0;
 	int prey = 0, preyage = 0, boxin = 0, chrtstage = 0, preychrt = 0, fleet = 0;
 
-	if (bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+	if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
 		fprintf(llogfp, "Avail_Catch parameters: guildcase = %d, chrt = %d, SN = %.10e\n", guildcase, chrt, SN);
 	}
 
@@ -1056,7 +1055,7 @@ void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE *av
 
 	(*availcatch) = catch_available;
 
-	if (bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+	if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
 		fprintf(llogfp, "Avail_Catch outcomes: guildcase = %d, chrt = %d,  catch_available = %.20e\n", guildcase, chrt, catch_available);
 	}
 
@@ -1161,7 +1160,15 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE 
 	bm->calcMQuadMort[guildcase][current_id] += (mQ * nums * nums);
 	bm->calcMPredMort[guildcase][current_id] += (pred_mort);
 
-	if(bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+
+	/**/
+	if((bm->dayt > bm->checkstart) && ((guildcase == FMM_id) || (guildcase == FMN_id)) && bm->newweek){
+		fprintf(llogfp, "time: %e, sp: %d, nat_mort (st: %e, mL: %e, mQ: %e): %e, pred_mort: %e\n",
+			bm->dayt, guildcase, starving* nums, mL*nums, mQ*nums*nums, nat_mort, pred_mort);
+	}
+	/**/
+
+	if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
 		fprintf(llogfp, "Vert_Mortality outcomes: guildcase = %d, chrt = %d, age_mat = %d, mL = %e, mQ = %e, pred_mort = %e, nat_mort = %e, mortality = %e, SBtoDR = %.20e, FDStoDR = %.20e, waste = %.20e\n",
 			guildcase,
 			chrt,
@@ -1193,7 +1200,7 @@ FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 	int do_level = 0;
 	int habitat;
 
-	if (bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+	if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
 		fprintf(
 				llogfp,
 				"Do_Vertebrate_Living parameters: guildcase = %d, level_id = %d, PB_DL = %.10e, PB_DR = %.10e, BB_DL = %.10e, BB_DR = %.10e, DLsed = %.10e, DRsed = %.10e, DCsed = %.10e\n",
@@ -1369,7 +1376,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 	sp_feed_while_spawn = (int) (FunctGroupArray[guildcase].speciesParams[feed_while_spawn_id]);
 	sp_spawn_now = (int) (FunctGroupArray[guildcase].speciesParams[spawn_now_id]);
 
-	if (bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+	if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
 		fprintf(llogfp, "Vertebrate_Activities: guildcase = %d, chrt = %d, C_sp = %e, mum_sp = %e, sp_spawn_now = %d\n", guildcase, chrt, C_sp, mum_sp,
 				sp_spawn_now);
 	}
@@ -1476,7 +1483,6 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 
 	/**/
 	if (_isnan(FunctGroupArray[guildcase].processProps[chrt].GrazeLive)) {
-
 		fprintf(llogfp,
 				"%s, sp_GrazeLive: %e, spGRAZEinfo[DC][sed_id]: %e, spGRAZEinfo[DC][wc_id]: %e, eatfish: %e, eatcatch: %e, eatBact: %e\n",
 				FunctGroupArray[guildcase].groupCode, FunctGroupArray[guildcase].processProps[chrt].GrazeLive, spGRAZEinfo[CarrionIndex][sed_id],
@@ -1532,21 +1538,23 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 			- E3_sp) * FDGDL_sp + SPgrazeDR * (1.0 - E4_sp) * FDGDR_sp + Mort_biomass * FDM_sp) * (1.0 - FDL_sp) + sp_Wastes;
 
 	/**/
-	assert((_finite(*ReleaseNH)));
-	if (!(_finite(*ReleaseNH)) || !(_finite(*Mort))) {
-		fprintf(llogfp, "%s, Growth: %e, GrazeLive: %e, FRCsp: %e, Tot_sp: %e, Mort: %e (%e), ReleaseNH: %e, ProdnDL: %e, ProdnDR: %e\n",
-				FunctGroupArray[guildcase].groupCode, *Growth, *GrazeLive, *FRCsp, *Tot_sp, *Mort, Mort_biomass, *ReleaseNH, *ProdnDL, *ProdnDR);
-		fprintf(
-				llogfp,
-				"%s Density: %e, sp_Growth: %e, E1_sp: %e, sp_GrazeLive: %e, E2_sp: %e, sp_GrazePlant: %e, E3_sp: %e, eatlabdet: %e, E4_sp: %e, eatrefdet: %e, Resp: %e\n",
-				FunctGroupArray[guildcase].groupCode, Density, sp_Growth, E1_sp, FunctGroupArray[guildcase].processProps[chrt].GrazeLive, E2_sp, sp_GrazePlant, E3_sp,
-				SPgrazeDL, E4_sp, SPgrazeDR, Resp);
-		/* Print the diagnostic grazing information to the log file */
-		Print_Diagnostic_Grazing(bm, llogfp, guildcase, spGRAZEinfo);
-	}
-	/**/
+		assert((_finite(*ReleaseNH)));
+		//if(!(_finite(*ReleaseNH)) || !(_finite(*Mort))){
+		if((bm->dayt > bm->checkstart) && (bm->debug == debug_deposit) && ((guildcase == FMM_id) || (guildcase == FMN_id))){
+			fprintf(llogfp, "Time: %e Box%d-%d %s, Growth: %e, GrazeLive: %e, FRCsp: %e, Tot_sp: %e, Mort: %e (%e), ReleaseNH: %e, ProdnDL: %e, ProdnDR: %e\n",
+				bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, *Growth, *GrazeLive, *FRCsp, *Tot_sp, *Mort, Mort_biomass, *ReleaseNH, *ProdnDL, *ProdnDR);
+			fprintf(llogfp, "%s Density: %e, sp_Growth: %e, E1_sp: %e, sp_GrazeLive: %e, E2_sp: %e, sp_GrazePlant: %e, E3_sp: %e, eatlabdet: %e, E4_sp: %e, eatrefdet: %e, Resp: %e\n",
+					FunctGroupArray[guildcase].groupCode, Density, sp_Growth, E1_sp,
+					FunctGroupArray[guildcase].processProps[chrt].GrazeLive, E2_sp, sp_GrazePlant, E3_sp,
+					SPgrazeDL, E4_sp, SPgrazeDR, Resp);
+			/* Print the diagnostic grazing information to the log file */
+			Print_Diagnostic_Grazing(bm, llogfp, guildcase, spGRAZEinfo);
 
-	if (bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+		}
+		/**/
+
+
+		if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
 		fprintf(
 				llogfp,
 				"Vertebrate_Activities outcomes: guildcase = %d, chrt = %d, eatBactPB = %.10e, eatBactBB = %.10e, GrazeLive = %.10e, Growth = %.10e, FRCsp = %.10e, Mort = %.10e, ReleaseNH = %.10e, ProdnDL = %.10e, ProdnDR = %.10e\n",

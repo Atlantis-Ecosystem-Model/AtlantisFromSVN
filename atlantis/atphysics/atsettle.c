@@ -107,6 +107,12 @@ void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp
 			for(b=0; b<bm->nbox; b++) {
 			if( bm->boxes[b].type != BOUNDARY ) {
 				FPTYPE m = advect_down(&bm->boxes[b],-v*bm->dt,n,newwc[b]);
+
+
+				if((bm->debug == debug_deposit) && (bm->dayt > bm->checkstart)){
+					fprintf(llogfp,"Time: %e, depositing %e of %s which settles as %e\n", bm->dayt, m, bm->tinfo[n].name, v);
+				}
+
 				if( bm->tinfo[n].insed ){
 					/* Store mass to be deposited to sediment layer */
 					bm->atPhysicsModule->masstosed[b][n] = m;
@@ -122,7 +128,7 @@ void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp
 	 /* Loop over each box, depositing material to sediments */
     for(b=0; b<bm->nbox; b++)
 		if( bm->boxes[b].type != BOUNDARY )
-			deposit(bm,&bm->boxes[b],bm->atPhysicsModule->masstosed[b],newwc[b],newsed[b]);
+			deposit(bm,&bm->boxes[b],bm->atPhysicsModule->masstosed[b],newwc[b],newsed[b],llogfp);
 
     /* Re-calculate layer coordinates */
     layer_coords(bm, llogfp);

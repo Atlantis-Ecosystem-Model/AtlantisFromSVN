@@ -104,7 +104,7 @@ void Set_VERTinfo(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *llogfp)
                 VERTinfo[fgIndex][cohort][SN_id] = localWCTracers[FunctGroupArray[fgIndex].structNTracers[cohort]];
                 VERTinfo[fgIndex][cohort][RN_id] = localWCTracers[FunctGroupArray[fgIndex].resNTracers[cohort]];
                 VERTinfo[fgIndex][cohort][DEN_id] = localWCTracers[FunctGroupArray[fgIndex].NumsTracers[cohort]];
-				if(it_count == 1 && bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
+                if ((it_count == 1) && (bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
                	 	fprintf(llogfp, "VERTinfo[%d][%d][SN_id] = %.20e\n", fgIndex, cohort, VERTinfo[fgIndex][cohort][SN_id]);
 	                fprintf(llogfp, "VERTinfo[%d][%d][RN_id] = %.20e\n", fgIndex, cohort, VERTinfo[fgIndex][cohort][RN_id]);
                 	fprintf(llogfp, "VERTinfo[%d][%d][DEN_id] = %.20e\n", fgIndex, cohort, VERTinfo[fgIndex][cohort][DEN_id]);

@@ -964,12 +964,17 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 								/* Update bycatch information too - only store it for species of concern however */
 								bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id] += sp_bycatchkg * bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id] * FunctGroupArray[sp].speciesParams[sp_concern_id];
 
-								/*
-								if(sp == WHB_id)
+								/**
+								if((nf==bm->which_fleet) && (sp == FDB_id)){
 									fprintf(llogfp,"Time: %e, %s-%d month: %d totthisspcatch: %e cummonthcatch: %e\n",
-										bm->dayt, bm->fisheryNAME[nf], ns, bm->MofY, totthisspcatch, bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id]);
-								*/
+										bm->dayt,  FisheryArray[nf].fisheryCode, ns, bm->MofY, totthisspcatch, bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id]);
+								}
 
+								if((nf==bm->which_fleet) && (sp == FDB_id) && (do_debug)){
+									fprintf(llogfp,"Time: %e, %s-%d month: %d cummonthbycatch: %e, sp_bycatchkg: %e, SpatialBlackBook: %e, spconcern: %e (Discards: %e)\n",
+										bm->dayt,  FisheryArray[nf].fisheryCode, ns, bm->MofY, bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id], sp_bycatchkg, bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id], bm->SP_prms[sp][spconcern_id], bm->Discards[b][nid][nf] * bm->X_CN * mg_2_kg);
+								}
+								**/
 							}
 						}
 					}
@@ -1070,7 +1075,12 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 								cpueval += bm->BlackBook[nf][ns][sp][bm->lastMofY][expect_id] / bm->EffortSchedule[nf][ns][bm->lastMofY][hist_id];
 
 								/* For species of concern update bycatch in the BlackBook */
-								bm->BlackBook[nf][ns][sp][bm->lastMofY][bycatch_id] = (bm->SUBFLEET_ECONprms[nf][ns][effortDiscount_id] * (bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id] - bm->BlackBook[nf][ns][sp][bm->lastMofY][bycatch_id]) + bm->BlackBook[nf][ns][sp][bm->lastMofY][bycatch_id]) * FunctGroupArray[sp].speciesParams[sp_concern_id];
+								bm->BlackBook[nf][ns][sp][bm->lastMofY][bycatch_id] = (bm->SUBFLEET_ECONprms[nf][ns][bycatchDiscount_id] * (bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id] - bm->BlackBook[nf][ns][sp][bm->lastMofY][bycatch_id]) + bm->BlackBook[nf][ns][sp][bm->lastMofY][bycatch_id]) * FunctGroupArray[sp].speciesParams[sp_concern_id];
+
+								if(do_debug){
+									fprintf(llogfp,"Time: %e, %s-%d %s mth: %d, BlackBookBycatch: %e, bycatchDis: %e, cumBycatch: %e, spconcern: %e\n",
+										bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode, bm->lastMofY, bm->BlackBook[nf][ns][sp][bm->lastMofY][bycatch_id], bm->SUBFLEET_ECONprms[nf][ns][bycatchDiscount_id], bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id],  FunctGroupArray[sp].speciesParams[sp_concern_id]);
+								}
 
 								/* Also update the spatial allocation of effort - not that any incentives-based
 								   avoidance of bycatch will already be reflected in the current spatial

@@ -161,6 +161,9 @@ Added code to initialise the new mFC_scale_id species fishery param. This is use
 when the broken stick management strategy is in use. The default value is 1.0 so it shouldn't have any effect
 when this is not turned on.
 
+25-05-2010 Beth Fulton
+Corrected  bm->SP_prms[b][spconcern_id] read-in as was point to [sp] not [b] originally
+
  ************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -910,6 +913,9 @@ void Calculate_BiTAC(MSEBoxModel *bm, FILE *llogfp) {
 					}
 				}
 
+				if(sp == FVD_id){
+					fprintf(llogfp, "%s by %s catch_allowed %e (vs %e)\n", FunctGroupArray[sp].groupCode,  FisheryArray[i].fisheryCode, bm->SP_FISHERYprms[sp][i][catch_allowed], no_quota);
+				}
 				/* Convert catch_allowed from tonnes to mg */
 				if (bm->SP_FISHERYprms[sp][i][catch_allowed] < no_quota) {
 					bm->SP_FISHERYprms[sp][i][catch_allowed] *= (t_2_mg / bm->X_CN);

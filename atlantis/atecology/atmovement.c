@@ -239,7 +239,7 @@ static FPTYPE Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 	C_SP = FunctGroupArray[sp].processProps[cohort].SP_C_per_day;
 	mum_SP = FunctGroupArray[sp].processProps[cohort].mum_per_day;
 
-	if (bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+	if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
 		fprintf(llogfp, "Calculate_Species_Clearance_Rate input parameters sp = %d, cohort = %d, E1_sp = %e, E2_sp = %e, E3_sp = %e, KDEP_sp = %e\n", sp, cohort, E1_sp,
 				E2_sp, E3_sp, KDEP_sp);
 
@@ -327,7 +327,7 @@ static FPTYPE Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 	clear = (VERTfoodAnim + VERTfoodPlant + VERTfoodDead) * C_SP / (1.0 + (VERTfoodAnim * E1_sp
 				+ VERTfoodPlant * E2_sp + VERTfoodDead * E3_sp) * C_SP / mum_SP);
 
-	if (bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+	if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
 		fprintf(
 				llogfp,
 				"Calculate_Species_Clearance_Rate sp = %d, cohort = %d, box = %d, VERTfoodAnim[ij][cohort] = %.20e, VERTfoodPlant[ij][cohort] = %.20e, VERTfoodDead[ij][cohort] = %.20e, clear = %.20e\n",

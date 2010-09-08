@@ -1081,6 +1081,7 @@ to later itcounts)
 #define debug_biology_process 20 //print the biology process function parameters
 #define debug_prey_biology_process 21 //print the biology process function parameter
 #define clam_debug 22
+#define debug_deposit 23	// debug deposition
 
 /***************************************************************************************************
  For Fisheries
@@ -2397,6 +2398,8 @@ enum{
  supp_cost_id, 				/* Cost of flexibly using gear type of choice */
  mgmt_cost_id,
  hold_capacity_id, 			/* Capacity of hold of avaerge vessel in the subfleet */
+ bycatchDiscount_id,		/* Bycatch related equivalent of Rich's effortDiscount */
+ pereffort_cost_ind_id,
 
  K_sub_fleet_params,
  K_sub_fleet_reporting 	/* Number of entries that will be reported on (so doesn't report tol_debt onwards) */
@@ -4478,6 +4481,7 @@ typedef struct
 	 */
 	/*@{*/
 	atEconomicStructure *atEconomicModule;
+	int     immed_cost_only;       /**< Whether to use immediate or all costs */
 	int		UseConstPrice;		   /**< Whether use constant fish prices through time (1) or dynamically update using market prices */
 	int		UseEconQuotaDefine;	   /**< Whether using econ file TAC in place of harvest file TAC (1) or adding them (0) */
 	int		UseMinValue;		   /**< Whether to use minimum value for a fish in setting quota price (i) or ignore price terms if price is zero (0) */
@@ -4782,7 +4786,7 @@ void    volume_from_dz(MSEBoxModel *bm);
 
 /* Physical routine prototypes */
 FPTYPE  bioprofile(MSEBoxModel *bm, FPTYPE z, FPTYPE scale);
-void    deposit(MSEBoxModel *bm, Box *bp, FPTYPE *m, FPTYPE **newwc, FPTYPE **newsed);
+void    deposit(MSEBoxModel *bm, Box *bp, FPTYPE *m, FPTYPE **newwc, FPTYPE **newsed, FILE *llogfp);
 void    sedprops(MSEBoxModel *bm);
 void    transfer_sed(SedModel *sm, int src_k, int dst_k, FPTYPE a);
 void    vertgeom(MSEBoxModel *bm, FILE *llogfp);

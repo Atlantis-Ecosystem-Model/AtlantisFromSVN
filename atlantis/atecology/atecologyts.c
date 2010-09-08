@@ -63,6 +63,8 @@ static void readEcologyTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
 	/* Read recruitment series data */
 	tsRead(buf, *ts);
 
+	printf("comparing units %s with %s\n", t_units, (*ts)->t_units);
+
 	/* Check data time units */
 	if (strcmp(t_units, (*ts)->t_units) != 0)
 		tsNewTimeUnits(*ts, t_units);
@@ -171,7 +173,7 @@ void Ecology_Read_Enviro_Forcing(MSEBoxModel *bm, char *key, TimeSeries **ts, ch
 void Ecology_Read_LinearMortality_TS(MSEBoxModel *bm, char *key, TimeSeries **ts,
 		char *t_units, void(*err)(char *format, ...)) {
 
-	printf("Reading in linear mortality time series forcing file\n");
+	printf("Reading in linear mortality time series forcing file with units %s\n", t_units);
 	if (verbose > 1)
 		fprintf(bm->logFile,
 				"Reading in linear mortality time series forcing file\n");
@@ -201,7 +203,7 @@ void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
 				for (b = 0; b < bm->tslinearMort->nv; b++) {
 					if (strcmp(str, bm->tslinearMort->varname[b]) == 0){
 						FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_scale_id] = b;
-						fprintf(bm->logFile, "%s - bm->SP_prms[sp][jmL_scale_id] = %d\n",str, (int)FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_scale_id]);
+						//fprintf(bm->logFile, "%s - bm->SP_prms[%d][jmL_scale_id] = %d\n",str, sp, (int)FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_scale_id]);
 					}
 				}
 
@@ -209,7 +211,7 @@ void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
 				for (b = 0; b < bm->tslinearMort->nv; b++) {
 					if (strcmp(str, bm->tslinearMort->varname[b]) == 0){
 						FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id] = b;
-						fprintf(bm->logFile, "%s - bm->SP_prms[sp][mL_scale_id] = %d\n",str, (int)FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id]);
+						//fprintf(bm->logFile, "%s - bm->SP_prms[%d][mL_scale_id] = %d\n",str, sp, (int)FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id]);
 					}
 				}
 
@@ -219,7 +221,7 @@ void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
 				for (b = 0; b < bm->tslinearMort->nv; b++) {
 					if (strcmp(FunctGroupArray[sp].groupCode, bm->tslinearMort->varname[b]) == 0){
 						FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id] = b;
-						fprintf(bm->logFile, "Biomass pool %s- bm->SP_prms[sp][mL_scale_id] = %d\n", FunctGroupArray[sp].groupCode, (int)FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id]);
+						//fprintf(bm->logFile, "Biomass pool %s- bm->SP_prms[sp][mL_scale_id] = %d\n", FunctGroupArray[sp].groupCode, (int)FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id]);
 					}
 				}
 			}

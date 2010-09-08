@@ -636,7 +636,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
-	if (bm->debug >= debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+	if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
 		Print_Eat_Diagnostics(bm, llogfp, 0, wc_id, 3);
 		Print_Eat_Diagnostics(bm, llogfp, 0, sed_id, 3);
 		Print_Eat_Diagnostics(bm, llogfp, 0, epi_id, 3);

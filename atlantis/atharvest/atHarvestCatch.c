@@ -31,7 +31,7 @@
 /* Static private function protypes */
 static int 		Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int depend_dis, FPTYPE li, FPTYPE vert_scale, FPTYPE Biom,
 FPTYPE *gear_change_scale, int boxkey_id, FPTYPE *SPtoFC, FILE *llogfp);
-static FPTYPE 	Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int nf, FPTYPE Biom, FILE *llogfp);
+static FPTYPE 	Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int nf, FPTYPE Biom,int do_debug, FILE *llogfp);
 static FPTYPE 	Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf);
 static FPTYPE 	Get_Catch_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, FPTYPE li, FPTYPE *gear_change_scale, int *sel_curve);
 static FPTYPE 	Get_Positional_Availability(MSEBoxModel *bm, int sp, int nf, int do_debug, FILE *llogfp);
@@ -65,12 +65,12 @@ int Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug
 	int flagF;
 	int returnValue = 0;
 
-	/**/
-	if (do_debug) {
-		fprintf(llogfp, "Calculate Catch %s:%d, Biom = %.20e, stage = %d, fishery = %s, flagimposecatch = %d, depend_dis = %d\n",
-				FunctGroupArray[sp].groupCode, chrt, Biom, stage, FisheryArray[nf].fisheryCode, flagimposecatch, depend_dis);
+	/*
+	if(do_debug){
+		fprintf(llogfp, "Time: %e Calculate Catch %s:%d, Biom = %.20e, stage = %d, fishery = %s, flagimposecatch = %d, depend_dis = %d\n",
+				bm->dayt, FunctGroupArray[sp].groupCode, chrt, Biom, stage, FisheryArray[nf].fisheryCode, flagimposecatch, depend_dis);
 	}
-	/**/
+	*/
 
 	/* Check for use of fishing mortalities */
 	flagF = (int) (bm->SP_FISHERYprms[sp][nf][flagF_id]);
@@ -101,7 +101,7 @@ int Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug
 	} else if (flagF) {
 
 		/* Apply fishing mortality */
-		*SPtoFC = Get_Fishing_Mortality(bm, sp, chrt, nf, Biom, llogfp);
+		*SPtoFC = Get_Fishing_Mortality(bm, sp, chrt, nf, Biom, do_debug, llogfp);
 
 	} else {
 		/* Dynamic catch */
@@ -150,7 +150,7 @@ FPTYPE Get_Fishery_Change_Scale(MSEBoxModel *bm, int nf, int paramID, int numCha
  * llogfp: Pointer to the current log file.
  *
  */
-FPTYPE Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int nf, FPTYPE Biom, FILE *llogfp) {
+FPTYPE Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int nf, FPTYPE Biom, int do_debug, FILE *llogfp) {
 
 	FPTYPE q, mFC, mFC_scale, mpa_scale, mpa_infringe, SPtoFC;
 	int mFC_start_age, flagfcmpa;
@@ -161,8 +161,16 @@ FPTYPE Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int nf, FPTYPE B
 	/* Get fishing mortality - corrected from (day-1) to (s-1) */
 	mFC_start_age = (int) (bm->SP_FISHERYprms[sp][nf][mFC_start_age_id]);
 	mFC = bm->SP_FISHERYprms[sp][nf][mFC_id] / 86400.0;
+
 	/* Apply the broken stick scaler is there is any  - default will be 1.0*/
 	mFC = mFC * bm->SP_FISHERYprms[sp][nf][mFC_scale_id];
+
+
+	if(do_debug){
+		fprintf(llogfp,"Time: %e %s %s origmFC: %e, mFC_scale: %e, mFC: %e)\n",
+			bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, bm->SP_FISHERYprms[sp][nf][mFC_id] / 86400.0, bm->SP_FISHERYprms[sp][nf][mFC_scale_id], mFC);
+	}
+
 
 	if (FunctGroupArray[sp].groupType == AGE_STRUCTURED || FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS) {
 		if (chrt < mFC_start_age)
@@ -226,7 +234,7 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 	FCpressure = bm->Effort[bm->current_box][nf] * vertdistrib;
 
 	/**/
-	if (do_debug && bm->newweek) {
+	if((do_debug) && (bm->newweek)){
 		fprintf(llogfp, "guildcase: %s, nf: %s, Effort[%d][%s]: %e, FCpressure: %e, vertdistrib: %e, current_layer: %d\n", FunctGroupArray[guildcase].groupCode,
 				FisheryArray[nf].fisheryCode, bm->current_box, FisheryArray[nf].fisheryCode, bm->Effort[bm->current_box][nf], FCpressure, vertdistrib, bm->current_layer);
 	}

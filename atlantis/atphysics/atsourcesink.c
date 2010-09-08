@@ -437,7 +437,7 @@ void sourcesink_init(MSEBoxModel *bm)
 	/* Read recruitment environmental forcing timeseries */
 	Ecology_Read_Enviro_Forcing(bm,"Recruitment_enviro_forcing",&bm->env_force,bm->hd.t_units,warn);
 
-	/* Read linear mortality forcing timeseries */
+	/* Read linear mortality forcing timeseries - basing it on model time units rather than hydrodynamic time units for ease of use */
 	Ecology_Read_LinearMortality_TS(bm,"LinearMort",&bm->tslinearMort,bm->hd.t_units,warn);
 
     /* Store initial short wave radiation values */
