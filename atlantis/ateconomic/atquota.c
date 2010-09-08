@@ -349,7 +349,7 @@ void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp)
 						never get any profits so don't get any fishing.
 					**/
 					if(bm->QuotaAlloc[nf][ns][sp][boatcatch_id]){
-						bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id] = bm->SP_FISHERYprms[sp][nf][saleprice_id]
+						bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id] = bm->SP_FISHERYprms[sp][nf][saleprice_id]  - bm->SP_FISHERYprms[spp_id][nf][taxpaid_id]
 								- bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] / (bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] + small_num);
 					} else {
 						bm->QuotaAlloc[nf][ns][sp][spmarg_profit_id] = 0;

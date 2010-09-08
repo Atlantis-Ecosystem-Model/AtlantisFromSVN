@@ -436,7 +436,6 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 				current_catch = bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id];
 				dv_sum += dvprice * current_catch;
 			}
-
 			/* Magnitude of trading extent */
 			prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
 			prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
