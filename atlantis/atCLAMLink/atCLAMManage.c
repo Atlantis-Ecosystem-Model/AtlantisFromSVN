@@ -253,26 +253,30 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 			//printf("Trying scenario %s\n", CLAMScenarioOptions[scenarioIndex].scenarioOptionName);
 			for (strategyIndex = 0; strategyIndex < CLAMScenarioOptions[scenarioIndex].maxOptionValue; strategyIndex++) {
 
-				/* Check that this strategy hasen't been locked out */
-				if (CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isLocked == TRUE) {
-					/* if its been locked then don't bother trying this strategy */
-					if (bm->t < (CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].timeLockOutStarted
-							+ CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].lockoutPeriod)) {
-						continue;
+				/* check that this option is enabled */
+				if(CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isEnabled > 0){
+					/* Check that this strategy hasen't been locked out */
+					if (CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isLocked == TRUE) {
+						/* if its been locked then don't bother trying this strategy */
+						if (bm->t < (CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].timeLockOutStarted
+								+ CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].lockoutPeriod)) {
+							continue;
+						}
+						/* else the lock is finished and we can consider this strategy again */
+						CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isLocked = FALSE;
+						fprintf(llogfp, "UnLocking scenario %d, strategy %d, t = %e\n", scenarioIndex, strategyIndex, bm->t);
 					}
-					/* else the lock is finished and we can consider this strategy again */
-					CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isLocked = FALSE;
-					fprintf(llogfp, "UnLocking scenario %d, strategy %d, t = %e\n", scenarioIndex, strategyIndex, bm->t);
+
+					//fprintf(llogfp, "\n\nRunning CLAM Scenario %s strategy %s\n\n", CLAMScenarioOptions[scenarioIndex].scenarioOptionName, CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].strategyName);
+					/* Select this strategy - this is done so its flagged in the CLAM input file */
+					CLAMScenarioOptions[scenarioIndex].optionSelected = CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].CLAMStrategyID;
+
+					/* Start the CLAM - will write out the required files and fire off the process */
+					Start_CLAM(bm, inputFileName);
+
+					/* Parse the outcome values for each indicator */
+					Parse_CLAM_OutputFile(bm, scenarioIndex, strategyIndex);
 				}
-
-				/* Select this strategy - this is done so its flagged in the CLAM input file */
-				CLAMScenarioOptions[scenarioIndex].optionSelected = strategyIndex;
-
-				/* Start the CLAM - will write out the required files and fire off the process */
-				Start_CLAM(bm, inputFileName);
-
-				/* Parse the outcome values for each indicator */
-				Parse_CLAM_OutputFile(bm, scenarioIndex, strategyIndex);
 			}
 		}
 	}
@@ -303,7 +307,7 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 			for (scenarioIndex = 0; scenarioIndex < numScenarioOptions; scenarioIndex++) {
 				if (CLAMScenarioOptions[scenarioIndex].doRun == TRUE) {
 					for (strategyIndex = 0; strategyIndex < CLAMScenarioOptions[scenarioIndex].maxOptionValue; strategyIndex++) {
-						if (CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isLocked == FALSE) {
+						if (CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isLocked == FALSE && CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isEnabled > 0) {
 
 							/* Calculate the estimated value */
 							expectedValue[scenarioIndex][strategyIndex][indicatorIndex] = Get_Expected_Value(bm, indicatorIndex, scenarioIndex, strategyIndex);
@@ -318,14 +322,14 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 					varSum = 0.0;
 
 					for (strategyIndex = 0; strategyIndex < CLAMScenarioOptions[scenarioIndex].maxOptionValue; strategyIndex++) {
-						if (CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isLocked == FALSE) {
+						if (CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isLocked == FALSE && CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isEnabled > 0) {
 
 							varSum += variance[scenarioIndex][strategyIndex][indicatorIndex];
 						}
 					}
 					fprintf(llogfp, "variance sum = %e\n", varSum);
 					for (strategyIndex = 0; strategyIndex < CLAMScenarioOptions[scenarioIndex].maxOptionValue; strategyIndex++) {
-						if (CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isLocked == FALSE) {
+						if (CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isLocked == FALSE && CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isEnabled > 0) {
 
 							double normaliseVar = variance[scenarioIndex][strategyIndex][indicatorIndex] / varSum;
 
@@ -373,7 +377,7 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 			for (scenarioIndex = 0; scenarioIndex < numScenarioOptions; scenarioIndex++) {
 				if (CLAMScenarioOptions[scenarioIndex].doRun == TRUE) {
 					for (strategyIndex = 0; strategyIndex < CLAMScenarioOptions[scenarioIndex].maxOptionValue; strategyIndex++) {
-						if (CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isLocked == FALSE) {
+						if (CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isLocked == FALSE && CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isEnabled > 0) {
 							if (expectedValue[scenarioIndex][strategyIndex][indicatorIndex] == 0 && variance[scenarioIndex][strategyIndex][indicatorIndex] == 0) {
 								distance[scenarioIndex][strategyIndex][indicatorIndex] = averageDistance;
 
@@ -396,10 +400,12 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 
 	fprintf(bm->logFile, "Combine indicator values based on weightings, scale by strategy weightings and find min value\n");
 	minDistance = HUGE_VAL;
+	bestScenarioIndex = -1;
+	bestStrategyIndex = -1;
 	for (scenarioIndex = 0; scenarioIndex < numScenarioOptions; scenarioIndex++) {
 		if (CLAMScenarioOptions[scenarioIndex].doRun == TRUE) {
 			for (strategyIndex = 0; strategyIndex < CLAMScenarioOptions[scenarioIndex].maxOptionValue; strategyIndex++) {
-				if (CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isLocked == FALSE) {
+				if (CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isLocked == FALSE && CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isEnabled > 0) {
 					sum = 0;
 					for (indicatorIndex = 0; indicatorIndex < numIndicators; indicatorIndex++) {
 						//						fprintf(llogfp, "indicatorWeightings[%d] = %e\n", indicatorIndex, indicatorWeightings[indicatorIndex]);
@@ -408,7 +414,7 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 							sum = sum + (pow(distance[scenarioIndex][strategyIndex][indicatorIndex], 2) * indicatorWeightings[indicatorIndex]);
 						}
 					}
-					fprintf(llogfp, "Scenario %d, strategy %d. Combined weighted distance before scaling - %e\n", scenarioIndex, strategyIndex, sum);
+					fprintf(llogfp, "Scenario %d, strategy %d. Combined weighted distance before scaling - %e, isEnabled = %d\n", scenarioIndex, strategyIndex, sum, CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isEnabled);
 					sum = sum * CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].strategyCost;
 					euclidDistance[scenarioIndex][strategyIndex] = sum;
 
@@ -420,7 +426,6 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 						/* save the 'best' outcome so we can 'implement' it */
 						bestStrategyIndex = strategyIndex;
 						bestScenarioIndex = scenarioIndex;
-
 					}
 				}
 			}
@@ -440,7 +445,7 @@ static double Get_Expected_Value(MSEBoxModel *bm, int indicatorIndex, int scenar
 	int index;
 	sum = 0.0;
 
-	fprintf(bm->logFile, "Scenario %s, strategy %d CLAM outcome array = '", CLAMScenarioOptions[scenarioIndex].scenarioOptionName, strategyIndex);
+	fprintf(bm->logFile, "Scenario %s, strategy %s \nCLAM outcome array = '", CLAMScenarioOptions[scenarioIndex].scenarioOptionName, CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].strategyName);
 	for (index = 0; index < CLAMOutputOptions[indicators[indicatorIndex].CLAMOutputIndex].numStates; index++) {
 		sum = sum + (outcomeValueArray[indicatorIndex][scenarioIndex][strategyIndex][index]
 				* CLAMOutputOptions[indicators[indicatorIndex].CLAMOutputIndex].OutputStates[index]);
