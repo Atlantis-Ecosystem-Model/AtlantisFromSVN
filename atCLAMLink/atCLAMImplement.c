@@ -20,13 +20,13 @@
 
 static void Scale_PointSource(MSEBoxModel *bm, char *name, int location, double start, double period, double mult, FILE *llogfp);
 void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double period, double mult, FILE *llogfp);
-void Scale_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, double start, double period, double mult, FILE *llogfp);
+static void Scale_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, double start, double period, double mult, FILE *llogfp);
 
 void Implement_Strategy(MSEBoxModel *bm, int scenarioIndex, int strategyIndex, FILE *llogfp) {
 	int leverID;
 	CLAMLeverStructure *lever;
 
-	fprintf(llogfp, "CLAM: Implementing scenario %d strategy %d\n", scenarioIndex, strategyIndex);
+	fprintf(llogfp, "CLAM: Implementing scenario '%s' strategy '%s'\n", CLAMScenarioOptions[scenarioIndex].scenarioOptionName, CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].strategyName);
 	for (leverID = 0; leverID < CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].numLevers; leverID++) {
 		lever = &CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].strategyLevers[leverID];
 
@@ -149,7 +149,7 @@ void Scale_PointSource(MSEBoxModel *bm, char *varName, int pssIndex, double star
  * MortScale[sp][ageclass][b][index][period_id]
  * MortScale[sp][ageclass][b][index][end_id]
  */
-void Scale_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, double start, double period, double mult, FILE *llogfp) {
+static void Scale_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, double start, double period, double mult, FILE *llogfp) {
 
 	double *****tempArray;
 	double *****tempArrayPointer;

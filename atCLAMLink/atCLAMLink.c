@@ -11,6 +11,9 @@
 
     Revisions:
 
+
+    This page is not used but kept for info purposes.
+
 *************/
 #include <stdio.h>
 #include <stdlib.h>
@@ -43,7 +46,6 @@ CLAMScenarioOptionStructure CLAMScenarioOptions[] = {
     {"National Park Management", 6, 1},
     {"Flood Mitigation Works", 7, 1}
 };
-
 
 CLAMOutputOptionStructure CLAMOutputOptions[numOutputOptions] = {
     {"Lake Total Nitrogen",1, "-1/2sd, -1/5sd, 0, 1/3sd"},

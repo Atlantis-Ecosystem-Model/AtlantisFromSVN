@@ -240,12 +240,6 @@ void Parse_CLAM_OutputFile(MSEBoxModel *bm, int scenarioIndex, int strategyIndex
         /* Find the index of this output parameter  */
         indicatorIndex = Get_CLAM_IndicatorID(bm, valueStr);
 
-        printf("indicatorIndex = %d\n", indicatorIndex);
-        printf("scenarioIndex = %d\n", scenarioIndex);
-        printf("strategyIndex = %d\n", strategyIndex);
-
-
-
         // indicatorIndex = 1;
 
 		/* ignore the next token */
