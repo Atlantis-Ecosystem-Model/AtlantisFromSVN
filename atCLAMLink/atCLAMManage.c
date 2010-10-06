@@ -433,7 +433,11 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	fprintf(llogfp, "CLAM: bestScenarioIndex %d, bestStrategyIndex %d\n", bestScenarioIndex, bestStrategyIndex);
-	Implement_Strategy(bm, bestScenarioIndex, bestStrategyIndex, llogfp);
+	if(bestScenarioIndex > 0 && bestStrategyIndex > 0)
+		Implement_Strategy(bm, bestScenarioIndex, bestStrategyIndex, llogfp);
+	else{
+		fprintf(llogfp,"\nCLAM - Cannot find a 'good' scenario to implement so doing nothing.\n\n");
+	}
 	fprintf(llogfp,"\nCLAM work done\n\n");
 }
 
