@@ -127,7 +127,7 @@ void CLAM_Check_Indicators(MSEBoxModel *bm, FILE *llogfp) {
 				b = bm->nsboxes[bb];
 				tempIndicatorValue = Get_Box_Indicator_Value(bm, i, b);
 
-				printf("tempIndicatorValue = %e\n", tempIndicatorValue);
+				printf("name = %s, tempIndicatorValue = %e\n", indicators[i].CLAMOutputName, tempIndicatorValue);
 				/* Check that the indicator is inside the allowed range */
 				//if (tempIndicatorValue < indicators[i].minValue || tempIndicatorValue > indicators[i].maxValue) {
 
@@ -513,6 +513,10 @@ static double Get_Indicator_SD(MSEBoxModel *bm, int indicatorIndex, int b) {
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Dissolved Oxygen") == 0) {
 		return Get_Physical_Sampled_SD(bm, o2_wc_id, b);
 	}
+
+	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Total Nitrogen") == 0) {
+		return Get_Physical_Sampled_SD(bm, din_wc_id, b);
+	}
 	quit("Get_Indicator_SD: indicator %d not recognised\n", indicatorIndex);
 	return -1;
 
@@ -533,7 +537,7 @@ static double Get_Box_Indicator_Value(MSEBoxModel *bm, int indicatorIndex, int b
 		return Get_Physical_Sampled_Value(bm, din_wc_id, b);
 	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Algae") == 0) {
-		return Get_Physical_Sampled_Value(bm, chl_a_id, b);
+		return Get_Process_Sampled_Value(bm, 2, b);
 	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Total Suspended Solids") == 0) {
 		return Get_Physical_Sampled_Value(bm, TSS_id, b);
@@ -551,6 +555,9 @@ static double Get_Box_Indicator_Value(MSEBoxModel *bm, int indicatorIndex, int b
 	//		/* Do nothing yet */
 	//	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Dissolved Oxygen") == 0) {
+		return Get_Physical_Sampled_Value(bm, o2_wc_id, b);
+	}
+	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Change in Seagrass Area") == 0) {
 		return Get_Physical_Sampled_Value(bm, o2_wc_id, b);
 	}
 	quit("Get_Box_Indicator_Value: Monitoring of indicator %s not yet implemented\n", indicators[indicatorIndex].CLAMOutputName);
