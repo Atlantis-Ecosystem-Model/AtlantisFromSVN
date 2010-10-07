@@ -2682,8 +2682,7 @@ volume                    8
 #define din_wc_id 9
 #define vol_id 10
 #define temperature_id 11
-#define chl_a_id 12
-#define num_sampled_phy_id 13
+#define num_sampled_phy_id 12
 
 /******* Time series ids *******/
 #define interpolate_id 0
@@ -4674,6 +4673,8 @@ void 	Harvest_Scale_Q(MSEBoxModel *bm, int species, int fishery, double start, d
 double  Add_Error(int er_case, double true_val, double a, double v);
 double  Get_Physical_Sampled_Value(MSEBoxModel *bm, int sample, int zone);
 double 	Get_Physical_Sampled_SD(MSEBoxModel *bm, int sample, int zone);
+double Get_Process_Sampled_Value(MSEBoxModel *bm, int sample, int b);
+double Get_Biomass_Sampled_Value(MSEBoxModel *bm, int sample, int b);
 
 /* Assessment model routines */
 void    Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp);
