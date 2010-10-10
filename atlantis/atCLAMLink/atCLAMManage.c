@@ -143,6 +143,7 @@ void CLAM_Check_Indicators(MSEBoxModel *bm, FILE *llogfp) {
 					 * work out the required change as a prop of the SD.
 					 */
 					if (CLAMOutputOptions[indicators[i].CLAMOutputIndex].outputType == STANDARD_DEV) {
+
 						SD = Get_Indicator_SD(bm, i, b);
 					}
 				}
