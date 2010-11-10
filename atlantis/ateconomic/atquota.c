@@ -565,6 +565,7 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp)
 						+ part_fill_coefftsq * (this_cum_catch / (this_quota + small_num) - past_cum_catch / (last_quota + small_num)) * (this_cum_catch / (this_quota + small_num) - past_cum_catch / (last_quota + small_num))
 						+ bind_coefft * log(price * (last_catch / (last_quota + small_num))) + gdp_coefft * log(current_GDP)
 						+ tac_trend_coefft * last_totQuota / (this_totQuota + small_num) + const_coefft;
+
 					if(bm->QuotaAlloc[nf][ns][sp][quotaprice_id] < 0)
 						bm->QuotaAlloc[nf][ns][sp][quotaprice_id] = small_num;
 					/* Note: ignored SOI and fixed effects as values not stated in the Newell et al paper */
@@ -1043,6 +1044,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 			idp = 0;
 			/* See whose sale package is the closest match */
 			for(buyernf=0; buyernf<bm->K_num_fisheries; buyernf++){
+				/* won't attempt to trade non-dynamic fisheries */
 				if(bm->FISHERYprms[buyernf][flageffortmodel_id] > rec_econ_model){ /* Only commerical fisheries trade quota */
 
 					if(do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))){
@@ -1060,6 +1062,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp)
 								bm->dayt, itc, bm->fisheryNAME[buyernf], buyerns, bm->SUBFLEET_ECONprms[buyernf][buyerns][nboat_id], bm->SUBFLEET_ECONprms[buyernf][buyerns][within_id]);
 						}
 
+						/* if not close to exceeding quota they are not looking to buy stuff in */
 						if((!bm->SUBFLEET_ECONprms[buyernf][buyerns][nboat_id]) ||
 						   (!bm->SUBFLEET_ECONprms[buyernf][buyerns][within_id])){
 							continue;
@@ -1421,6 +1424,7 @@ void trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sel
 
 	/* Add leased quota to buyers information. First determine if bought, permanent ot
 	   temporary lease. Also adjust sellers information accordingly.
+	   VNRA - net present value.
 	*/
 	final_VNRA = net_return[buyernf][buyerns][fut_id] - (bm->buy_coefft * bm->QuotaAlloc[buyernf][buyerns][sp][quotaprice_id] * demand + keep_trading);
 	if(final_VNRA < NRA_thresh)
