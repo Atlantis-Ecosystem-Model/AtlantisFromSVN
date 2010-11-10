@@ -34,6 +34,8 @@
  *	\brief Boxmodel economics model - dynamics economics and response model (where make
  *	decisions on effort allocation in response to socio-economic drivers)
  *
+ *	This is called once a month.
+ *
  *****************************************************************************/
 void Economic_Response(MSEBoxModel *bm, FILE *llogfp)
 {
@@ -57,7 +59,7 @@ void Economic_Response(MSEBoxModel *bm, FILE *llogfp)
 	*/
 	Update_Vessel_Numbers(bm, llogfp);
 
-	/* Social considerations */
+	/* Social considerations - might need to reset the size of port as there might be too many vessels. */
 	Port_Growth(bm, llogfp);
 
 
