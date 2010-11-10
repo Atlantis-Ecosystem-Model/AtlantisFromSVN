@@ -413,7 +413,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 				last_sp = -1;
 				fprintf(llogfp,"Time: %e %s-%d targets ", bm->dayt, bm->fisheryNAME[nf], ns);
 				for(nt=0; nt<ntarg; nt++){
-					sp = bm->SUBFISHERYtarget[nf][ns][nt];
+					sp = tempTarget[nt];
 					/* As each group should only be entered once can kill the iteration once hit duplicate group */
 					if(sp == last_sp)
 						break;
@@ -766,7 +766,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							/* Check to see if can contract effort and if still leads to too high debt 
 							   level then don't fish at all */
 
-							stepE = ExpEffort;
+							//stepE = ExpEffort;
+							stepE = tot_expecteffort;
 							ExpEffort = (totppi - tolerable_debt) / (TripCost + small_num);
 							if(ExpEffort < 0.0)
 							ExpEffort = 0.0;
@@ -1034,6 +1035,7 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 						/* Correct for targeting priority - primary target weighted highly, bycatch (groups lower on target
 						   list have very low weighting
 						*/
+						nt = bm->SUBFISHERYtarget[nf][ns][sp];
 						eff_ratio *= (1 / ((nt + 1.0) * (nt + 1.0)));
 
 						if(do_debug){
@@ -1662,7 +1664,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 			}
 		}
 	} else {
-	/** Dan Holland effort model - originally developed for the northern california current **/
+		/** Dan Holland effort model - originally developed for the northern california current **/
 		/* First up find cumulative catch per species in participating fisheries */
 		for(regid=0; regid<bm->K_num_active_reg; regid++){
 			for(sp=0; sp<bm->K_num_fished_sp; sp++){
