@@ -31,7 +31,7 @@ void Output_TemporalCatches(MSEBoxModel *bm);
 
 /**************************************************************************//**
  *
- *	\brief Boxmodel annual economic routines
+ *	\brief Boxmodel annual economic routines - this is called each year.
  *
  *****************************************************************************/
 void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
@@ -56,12 +56,13 @@ void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
 	Output_Port_Meas(bm);
 
 	/** Quota allocations **/
+	/* Need to know what quota you have to make your effort decisions */
 	Annual_Quota_Allocation(bm, llogfp);
 
 	/** Annual scale economic decisions - also write out econ indicators at this scale **/
 	Annual_Effort_Schedule(bm, llogfp);
 
-	/* Reinitialise indices for the first year */
+	/* Reinitialise indices for the new year */
 	for(nf=0; nf<bm->K_num_fisheries; nf++){
 		bm->econindx[nf][fleet_switch_id] = 0;
 		bm->econindx[nf][overallrent_id] = 0;
@@ -103,7 +104,7 @@ void Annual_Economics(MSEBoxModel *bm, FILE *llogfp)
 
 /**************************************************************************//**
  *
- *	\brief Boxmodel economic routines
+ *	\brief Boxmodel economic routines - this is called each timestep.
  *
  *****************************************************************************/
 void Economics(MSEBoxModel *bm, FILE *llogfp)
