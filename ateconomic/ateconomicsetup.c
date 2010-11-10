@@ -288,12 +288,12 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				for(b=0; b<bm->FISHERYprms[i][nsubfleets_id]; b++){
 					/* Up date to include  "discard" quota contribution - stored in TACamt from harvest.prm
 					(typically when doing flagTACindcludDiscards so beefing up the total TAC to give room for discards) */
-					if(!bm->UseEconQuotaDefine)
+					if(!bm->UseEconQuotaDefine) /* you can't have unallocated quota */
 						bm->QuotaAlloc[i][b][sp][owned_id] += (bm->TACamt[sp][i][now_id]* bm->QuotaAlloc[i][b][sp][owned_id] / (tot_quota_owned + small_num));
 					bm->QuotaAlloc[i][b][sp][oldquota_id] = bm->QuotaAlloc[i][b][sp][owned_id];
 					tot_TAC += bm->QuotaAlloc[i][b][sp][owned_id];
 				}
-				/* Update old TAC */
+				/* Update old TAC - make sure it the TAC value reflects the Quota and TAC values. */
 				bm->TACamt[sp][i][now_id] = tot_TAC;
 				bm->TACamt[sp][i][old_id] = bm->TACamt[sp][i][now_id];
 
