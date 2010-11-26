@@ -41,6 +41,10 @@
 				04-05-2010 Bec Gorton
 				Changed the allocation of the bm->blackBook array to use the K_num_BBook_prms value. This
 				array was not being allocated the correct size resulting in a memory overwrite.
+
+				26-11-2010 Beth Fulton
+				Put in a more accurate (algebraically speaking) way of initialising discards
+
 ******************************************************************************/
 
 
@@ -359,10 +363,18 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 						quit("No code for having bycatch taxation and this form of dicsarding (size-based, imposed or density dependent) - change flagdiscard or recode\n");
 						break;
 					}
-					bm->QuotaAlloc[i][ns][sp][cummonthbycatch_id] = bm->BlackBook[i][ns][sp][0][hist_id] * (1 - loadDetFC) * bm->SP_prms[sp][spconcern_id];
+					/* To get discards from catch you must multiply catch by (loadDetFC / (1 - loadDetFC))
+					 * This is because
+					 * 		Catch = Haul - Discards
+					 * where Discards = Haul * loadDetFC
+					 * so as Catch = Haul * (1 - loadDetFC)
+					 * then Haul = Catch / (1 - loadDetFC)
+					 * so substituting back in we get Discards = Catch * (loadDetFC / (1 - loadDetFC))
+					 */
+					bm->QuotaAlloc[i][ns][sp][cummonthbycatch_id] = bm->BlackBook[i][ns][sp][0][hist_id] * (loadDetFC / (1 - loadDetFC)) * bm->SP_prms[sp][spconcern_id];
 					for(mth=0; mth<12; mth++){
 						/* Set initial BlackBook bycatch values for the starting year */
-						bm->BlackBook[i][ns][sp][mth][bycatch_id] = bm->BlackBook[i][ns][sp][mth][hist_id] * (1 - loadDetFC) * bm->SP_prms[sp][spconcern_id];
+						bm->BlackBook[i][ns][sp][mth][bycatch_id] = bm->BlackBook[i][ns][sp][mth][hist_id] * (loadDetFC / (1 - loadDetFC)) * bm->SP_prms[sp][spconcern_id];
 
 						/*
 						if(i == bm->which_fleet){
@@ -372,7 +384,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 						*/
 
 						for(b=0; b<bm->nbox; b++){
-							bm->SpatialDisPUE[i][ns][mth][b] = bm->SpatialCPUE[i][ns][mth][b] * (1 - loadDetFC) * bm->SP_prms[sp][spconcern_id];
+							bm->SpatialDisPUE[i][ns][mth][b] = bm->SpatialCPUE[i][ns][mth][b] * (loadDetFC / (1 - loadDetFC)) * bm->SP_prms[sp][spconcern_id];
 						}
 					}
 
