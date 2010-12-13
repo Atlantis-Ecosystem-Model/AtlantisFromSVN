@@ -878,8 +878,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 				/* Allocate catch from fleet amongst subfleets */
 				for(b=0; b<bm->nbox; b++){
 					totcatch = 0;
-					totthisspcatch = 0;
-					totthisspdiscard = 0;
+
 			
 					/*
 					if(sp == FPO_id)
@@ -894,6 +893,9 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 							if(!bm->SP_FISHERYprms[nid][nf][q_id])
 								continue;
 							
+							totthisspcatch = 0;
+							totthisspdiscard = 0;
+
 							target_scale = 1.0;
 							if(bm->FISHERYtarget[nf][sp])
 								target_scale = bm->targetscale;
