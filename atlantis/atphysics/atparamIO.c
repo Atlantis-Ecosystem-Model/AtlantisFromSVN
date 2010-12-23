@@ -168,7 +168,7 @@ void readRunParams(char *name, MSEBoxModel *bm)
 
 	/* Length of time to use as burn in period for initalising model behaviour */
     time_sec_param(fp,"tburnday",&bm->tburnday);
-	bm->tburnday /= 86400.0;
+	//bm->tburnday /= 86400.0;
 
 	/* Flag indicating whether mortality estimates are output annually or not */
 	readkeyprm_i(fp,"flagannual_Mest",&bm->flagannual_Mest);
