@@ -135,7 +135,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 
 	/* Read and store maximum water column depth */
     skipToKeyEnd(fp,"maxwcbotz");
-    if(fscanf(fp,"%lf",&bm->maxwcbotz) != 1 || bm->maxwcbotz > 0.0 )
+    if(fscanf(fp,"%lf",&bm->maxwcbotz) != 1 || bm->maxwcbotz >= 0.0 )
 		quit("readBoxGeom: Can't read maxwcbotz\n");
 
     /* allocate box and face arrays */
@@ -422,6 +422,8 @@ void readBoxGeom(FILE *fp, Box *b)
 		quit("readBoxGeom: Can't read %s\n",key);
 	b->current_botz = b->botz;
 
+	printf("b->botz = %e\n",b->botz);
+
 	/* Read box area */
     sprintf(key,"box%d.area",b->n);
     skipToKeyEnd(fp,key);
@@ -664,7 +666,7 @@ void writeFaceGeom(FILE *fp, Face *f)
 double getProjectionValue(char *str)
 {
 	char *valueStr;
-	printf("str = %s\n", str);
+
 	valueStr = strstr(str, "=");
 
 	if(valueStr == NULL){
