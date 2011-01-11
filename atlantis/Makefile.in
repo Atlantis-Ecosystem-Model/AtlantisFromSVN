@@ -195,7 +195,7 @@ top_build_prefix = @top_build_prefix@
 top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
 AUTOMAKE_OPTIONS = foreign
-SUBDIRS = ConvertAtlantis atassess atecology ateconomic atFileConvert atlantisUtil \
+SUBDIRS = ConvertAtlantis atassess atecology ateconomic atlantisUtil \
 	 atharvest atmanage atlink atCLAMLink atimplementation atphysics sjwlib atlink atlantismain 
 
 INCLUDES = $(shell pkg-config --cflags libcsoap) \

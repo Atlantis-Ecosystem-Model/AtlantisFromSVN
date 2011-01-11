@@ -64,7 +64,7 @@ void Ecology_Time_Check(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp) {
 	FPTYPE lastday = bm->predayt;
 	int newflagday = 0;
 	int totnz = bm->wcnz + bm->sednz;
-	int i = 0, j = 0;
+	int i, j;
 
 	if (verbose > 1)
 		printf("checking the time\n");
@@ -232,10 +232,10 @@ void Time_OYr(MSEBoxModel *bm, FPTYPE thisday) {
  *
  **/
 
-int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday){
+int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday) {
 
-	int daytime = 0, dayswitch = 0;
-	double timeleft = 0;
+	int daytime, dayswitch;
+	double timeleft;
 
 	daytime = 1;
 
@@ -316,11 +316,10 @@ double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord) {
  *
  **/
 void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt) {
-	double prop_light = 1.0;
-	double prop_done = 1.0 - timeleft;
-	double latitude = 0.0, calendar_day = 0.0, P = 0.0, D = 0.0, D_in_sec = 0.0, prop_day_light = 0.0, min_prop_day = 0.0, max_prop_day = 0.0, diff_to_max =
-			0.0, diff_to_min = 0.0;
-	int b = 0;
+	double prop_light = 1;
+	double prop_done = 1 - timeleft;
+	double latitude, calendar_day, P, D, D_in_sec, prop_day_light, min_prop_day, max_prop_day, diff_to_max, diff_to_min;
+	int b;
 
 	/* First calculate P */
 	calendar_day = (double) (bm->TofY);
@@ -372,11 +371,12 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
 static void Bio_Active(MSEBoxModel *bm, FILE *llogfp)
 
 {
-	int nsp = 0, flag_sp_day = 0, do_anyway = 0;
+	int nsp, flag_sp_day, do_anyway;
 
 	if (verbose > 1)
 		printf("Activity patterns determined\n");
 
+	do_anyway = 0;
 	if (bm->dt == 86400.0)
 		do_anyway = 1;
 

@@ -5,7 +5,7 @@
  with the management performance measures.
  \author Beth Fulton
 
-<b> Revisions:</b>
+ <b> Revisions:</b>
 
  01/12/2008 Bec Gorton
  Moved the management and fisheries performance measures output file into the
@@ -29,7 +29,6 @@
 /* Variable definitions */
 char **harvestindxNAME; /**< name of fisheries performance measures */
 FPTYPE **harvestindx; /**< fisheries performance measures */
-
 
 /**
  * \brief Write out the names of the harvest index parameters to the provided outputFile.
@@ -55,7 +54,6 @@ void Harvest_Write_Harvest_Index(MSEBoxModel *bm, int nf, FILE *outputFile) {
 	/* Harvest performance measures (don't want to list harvest_indx update checker)*/
 	for (index = 0; index < K_num_harvest_indx - 1; index++) {
 		fprintf(outputFile, " %e", harvestindx[nf][index]);
-		fprintf(bm->logFile, "harvestindx[%d][%d] = %e\n", nf, index, harvestindx[nf][index]);
 	}
 }
 
@@ -96,8 +94,8 @@ void Set_Harvest_Index_Names(MSEBoxModel *bm) {
  *
  */
 void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp) {
-	int b = 0, sp = 0, nf = 0, is_cute = 0, is_shark = 0, is_hab = 0, ij = 0, nid = 0;
-	FPTYPE tot_sp_catch = 0, totconflict = 0, catch_ratio = 0, sp_catch = 0, max_ratio = 0;
+	int b, sp, nf, is_cute, is_shark, is_hab, ij;
+	FPTYPE tot_sp_catch, totconflict, catch_ratio, sp_catch, max_ratio;
 	FPTYPE dtscale = 86400.0 / bm->dt;
 	int managementCost;
 
@@ -183,8 +181,6 @@ void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp) {
 		totconflict += bm->boxes[b].fishstat[bm->conflict_id];
 	}
 
-	fprintf(llogfp, "bm->habcoefft = %e\n", bm->habcoefft);
-
 	/* Species catch composition evenness - actually largest proportion of catch due to any one group */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 
@@ -193,7 +189,6 @@ void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp) {
 
 		/* Final social acceptance */
 		harvestindx[nf][sociallike_id] = 1.0 / (harvestindx[nf][tepkill_id] + bm->habcoefft * harvestindx[nf][habkill_id] + small_num);
-		fprintf(llogfp, "harvestindx[nf][sociallike_id] = %e\n", harvestindx[nf][sociallike_id]);
 
 		/* Gear conflict */
 		harvestindx[nf][realconflict_id] = bm->FISHERYprms[nf][relconflict_id] * totconflict;
@@ -215,12 +210,11 @@ void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp) {
 					max_ratio = catch_ratio;
 
 				/* Calculate management costs */
-				if ((TotCumCatch[sp][nf] > 0) && (bm->SP_FISHERYprms[nid][nf][TAC_id] < no_quota))
+				if ((TotCumCatch[sp][nf] > 0) && (bm->SP_FISHERYprms[sp][nf][TAC_id] < no_quota))
 					managementCost++;
 			}
 		}
 		harvestindx[nf][sp_comp_id] = max_ratio;
-
 		/* Set the management performance indicator */
 		Manage_Set_Manage_Index(bm, nf, mgmtcost_id, managementCost);
 	}

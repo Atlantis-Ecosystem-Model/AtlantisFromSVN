@@ -34,6 +34,7 @@
 #include <atlantisutil.h>
 #include <atlink.h>
 #include <atCLAMLinkPrivate.h>
+#include <atAssessLib.h>
 
 static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp);
 static double Get_Expected_Value(MSEBoxModel *bm, int indicatorIndex, int scenarioIndex, int strategyIndex);
@@ -382,16 +383,16 @@ static double Get_Indicator_SD(MSEBoxModel *bm, int indicatorIndex, int b) {
 
 	/* Work out how to get the indicator value out of the assessment module. */
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Salinity") == 0) {
-		return Get_Physical_Sampled_SD(bm, salinity_id, b);
+		return Assess_Get_Physical_Sampled_SD(bm, salinity_id, b);
 	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Temperature") == 0) {
-		return Get_Physical_Sampled_SD(bm, temperature_id, b);
+		return Assess_Get_Physical_Sampled_SD(bm, temperature_id, b);
 	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Total Suspended Solids") == 0) {
-		return Get_Physical_Sampled_SD(bm, TSS_id, b);
+		return Assess_Get_Physical_Sampled_SD(bm, TSS_id, b);
 	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Dissolved Oxygen") == 0) {
-		return Get_Physical_Sampled_SD(bm, o2_wc_id, b);
+		return Assess_Get_Physical_Sampled_SD(bm, o2_wc_id, b);
 	}
 	quit("Get_Indicator_SD: indicator %d not recognised\n", indicatorIndex);
 	return -1;
@@ -413,22 +414,22 @@ static double Get_Box_Indicator_Value(MSEBoxModel *bm, int indicatorIndex, int b
 		/* Do nothing yet */
 	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Total Suspended Solids") == 0) {
-		return Get_Physical_Sampled_Value(bm, TSS_id, b);
+		return Assess_Get_Physical_Sampled_Value(bm, TSS_id, b);
 	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Salinity") == 0) {
-		return Get_Physical_Sampled_Value(bm, salinity_id, b);
+		return Assess_Get_Physical_Sampled_Value(bm, salinity_id, b);
 	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Pathogens") == 0) {
 		/* Do nothing yet */
 	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Temperature") == 0) {
-		return Get_Physical_Sampled_Value(bm, temperature_id, b);
+		return Assess_Get_Physical_Sampled_Value(bm, temperature_id, b);
 	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake pH") == 0) {
 		/* Do nothing yet */
 	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Dissolved Oxygen") == 0) {
-		return Get_Physical_Sampled_Value(bm, o2_wc_id, b);
+		return Assess_Get_Physical_Sampled_Value(bm, o2_wc_id, b);
 	}
 	quit("Get_Box_Indicator_Value: Monitoring of indicator %s not yet implemented\n", indicators[indicatorIndex].CLAMOutputName);
 

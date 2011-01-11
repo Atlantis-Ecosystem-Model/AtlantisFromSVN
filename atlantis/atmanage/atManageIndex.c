@@ -35,11 +35,10 @@
 #include "atManage.h"
 #include "atHarvestLib.h"
 
-
 /* File containing management and fisheries performance measures */
 static FILE *annhmindxfp;
-char **manageindxNAME;		   /**< name of management performance measures */
-FPTYPE **manageindx;	       /**< management performance measures */
+char **manageindxNAME; /**< name of management performance measures */
+FPTYPE **manageindx; /**< management performance measures */
 
 static void Write_Performance_Measures(FILE *fid, MSEBoxModel *bm);
 static FILE * Init_Performance_Measures_File(MSEBoxModel *bm);
@@ -56,17 +55,15 @@ void Set_Manage_Index_Names(MSEBoxModel *bm) {
 	return;
 }
 
-
 void Open_Management_Index_File(MSEBoxModel *bm) {
 
 	annhmindxfp = Init_Performance_Measures_File(bm);
 }
 
-void Close_Management_Index_File(MSEBoxModel *bm){
+void Close_Management_Index_File(MSEBoxModel *bm) {
 	/* Close the management and fisheries reporting file */
-	closeAtlantisOutputFile(annhmindxfp);
+	Util_Close_Output_File(annhmindxfp);
 }
-
 
 void Manage_Set_Manage_Index(MSEBoxModel *bm, int nf, int index, FPTYPE value) {
 	manageindx[nf][index] = value;
@@ -80,15 +77,14 @@ FPTYPE Manage_Get_Manage_Index(MSEBoxModel *bm, int nf, int index) {
  */
 
 void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp) {
-	int fishery_id = 0, flagseasonal = 0, ij = 0, first_indx = 0;
-	FPTYPE season_impact = 0, TAC_impact = 0, MPA_impact = 0, TEP_impact = 0, newindx = 0, oldindx = 0, mpa_enforce = 0;
+	int fishery_id, flagseasonal, ij, first_indx;
+	FPTYPE season_impact, TAC_impact, MPA_impact, TEP_impact, newindx, oldindx, mpa_enforce;
 
 	for (fishery_id = 0; fishery_id < bm->K_num_fisheries; fishery_id++) {
 		/* Access - running average of largest change in TAC for the fishery,
 		 adjusted for large changes in gear and impacts of spatial management
 		 */
 		flagseasonal = (int) (bm->FISHERYprms[fishery_id][flagseasonal_id]);
-		fprintf(llogfp, "flagseasonal = %d\n", flagseasonal);
 
 		if (flagseasonal)
 			season_impact = fabs(SEASONAL[fishery_id][0] - SEASONAL[fishery_id][1]) / 365.0;
@@ -103,8 +99,6 @@ void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp) {
 				mpa_enforce++;
 		}
 		TEP_impact = effort_scale[fishery_id][endangered_tac_id];
-		fprintf(llogfp, "season_impact = %e,TAC_impact = %e,  MPA_impact = %e, TEP_impact = %e\n", season_impact, TAC_impact, MPA_impact, TEP_impact);
-
 		newindx = season_impact * TAC_impact * MPA_impact * TEP_impact;
 
 		first_indx = (int) (manageindx[fishery_id][frstindx_id]);
@@ -114,8 +108,6 @@ void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp) {
 			oldindx = newindx;
 			manageindx[fishery_id][frstindx_id] = 0;
 		}
-
-		fprintf(llogfp, "oldindx = %e, newindx = %e\n ", oldindx, newindx);
 
 		manageindx[fishery_id][mgmtaccess_id] = (oldindx + newindx) / 2.0;
 
@@ -177,7 +169,7 @@ FILE * Init_Performance_Measures_File(MSEBoxModel *bm) {
  * \brief Write out the harvest and management performance indicies.
  */
 void Write_Performance_Measures(FILE *fid, MSEBoxModel *bm) {
-	int sp = 0, nf = 0;
+	int sp, nf;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write total biomass information\n");

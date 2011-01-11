@@ -74,8 +74,8 @@ readBMFisheriesInfo(int fid, MSEBoxModel *bm)
     int b_id = 0;
     int dims[MAX_NC_DIMS];
     int *idlist = 0;
-    long n = 0;
-    int i = 0, b = 0;
+    long n;
+    int i, b;
 
     /* Set netCDF library error handling */
     ncopts = NC_VERBOSE | NC_FATAL;

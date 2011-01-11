@@ -23,7 +23,7 @@
 #include <atlantisutil.h>
 
 
-/*
+/**
  * /brief This function reads in the fishery definition input file.
  *
  *	The data from the functional group definition file is read in the Fishery array.
@@ -40,7 +40,6 @@ int readFisheryInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 	int numExpectedTokens = 4;
 	int count = 0;
 
-	printf("fileName = %s\n", fileName);
 	FisheryArray = (FisheryStruct *)malloc(sizeof(FisheryStruct) * (bm->K_num_fisheries + 1));
 
 	// Open the file.

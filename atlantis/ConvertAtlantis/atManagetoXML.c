@@ -36,12 +36,12 @@
 
 extern int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int size, int entry_type);
 
-void Fix_Not_Fished_SpeciesLastXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
+void Fix_Not_Fished_SpeciesLastXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 	char seps[] = " ";
 	char *varstr;
 	int flag = TRUE;
 	char *strPtr;
-	char newValueStr[5000];	/* the value string once it has been padded with 0 values for the non fished groups */
+	char newValueStr[5000]; /* the value string once it has been padded with 0 values for the non fished groups */
 
 	strcpy(newValueStr, "");
 
@@ -49,16 +49,16 @@ void Fix_Not_Fished_SpeciesLastXMLFunction(MSEBoxModel *bm, xmlNodePtr parent, c
 
 	while ((varstr = strtok(strPtr, seps)) != NULL) {
 		strPtr = NULL;
-		if(atoi(varstr) == 45 ) /* Very worring as the Not_fished_id value should be 51 */
+		if (atoi(varstr) == 45) /* Very worring as the Not_fished_id value should be 51 */
 			strcat(newValueStr, "-1");
 		else
 			strcat(newValueStr, varstr);
 
-		if(flag)
+		if (flag)
 			strcat(newValueStr, " ");
 		flag = FALSE;
 	}
-	SpeciesLastXMLFunction(bm, parent, str, newValueStr);
+	SpeciesLastXMLFunction(bm, fileName, parent, str, newValueStr);
 }
 
 /**
@@ -104,7 +104,7 @@ void InitBiMonthlyTACXML(MSEBoxModel *bm, xmlNodePtr parent) {
 		}
 	}
 }
-void BiMonthlyXML(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
+void BiMonthlyXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
 	char groupStr[MAX_GROUPCODE_LENGTH];
 	char *indexStr;
@@ -120,7 +120,7 @@ void BiMonthlyXML(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr)
 	index = atoi(indexStr);
 
 	/* get the fisheryIndex */
-	speciesIndex = getFunctionalGroupIndex(bm, groupStr);
+	speciesIndex = Util_Get_FG_Index(bm, groupStr);
 
 	if (index < 0)
 		quit("FBoMonthlyXML - Failed to get the index value %s\n", indexStr);
@@ -130,27 +130,27 @@ void BiMonthlyXML(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr)
 	setAtlantisXMLNodeValue(ATLANTIS_ATTRIBUTE, speciesNode, regionStr, valueStr);
 }
 
-void RegionalTACXML(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
+void RegionalTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
 	char *groupStr;
 	int speciesIndex;
 
 	groupStr = str + strlen("RegTAC_");
 	/* get the fisheryIndex */
-	speciesIndex = getFunctionalGroupIndex(bm, groupStr);
+	speciesIndex = Util_Get_FG_Index(bm, groupStr);
 	setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
 }
 
-void FisheriesVerticalEffortDistXML(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
+void FisheriesVerticalEffortDistXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
-	FisheriesNodeXML(bm, parent, str, valueStr, "Effort_vdistrib");
+	FisheriesNodeXML(bm, fileName, parent, str, valueStr, "Effort_vdistrib");
 }
-void FisheriesEffortChangePulseXML(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
+void FisheriesEffortChangePulseXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
-	FisheriesNodeXML(bm, parent, str, valueStr, "flagpulse");
+	FisheriesNodeXML(bm, fileName, parent, str, valueStr, "flagpulse");
 }
 
-void FisheriesEffortDistributionXML(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
+void FisheriesEffortDistributionXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
 	char *fisheryStr;
 	int index;
@@ -164,14 +164,9 @@ void FisheriesEffortDistributionXML(MSEBoxModel *bm, xmlNodePtr parent, char *st
 
 	/* get the fisheryIndex */
 	*(fisheryStr + strlen(fisheryStr) - 1) = '\0';
-	//printf("fisheryStr = %s\n", fisheryStr);
+	fisheryIndex = Util_Get_Fishery_Index(bm, fisheryStr);
 
-
-	fisheryIndex = getFisheryIndex(bm, fisheryStr);
-
-	//printf(" FisheryArray[%d].fisheryCode = %s\n",  fisheryIndex, FisheryArray[fisheryIndex].fisheryCode);
-
-	if (index < 0)
+	if (fisheryIndex < 0)
 		quit("FisheriesEffortDistributionXML - Failed to get the index value %s\n", fisheryStr);
 
 	fisheryNode = getOrCreateAtlantisXMLNode(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[fisheryIndex].fisheryCode);
@@ -194,7 +189,7 @@ void InitPortChangeXML(MSEBoxModel *bm, xmlNodePtr parent) {
 	}
 }
 
-void PortChangeXML(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
+void PortChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
 	char *indexStr;
 	int index;
@@ -212,7 +207,7 @@ void PortChangeXML(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr
 	setAtlantisXMLNodeValue(ATLANTIS_ATTRIBUTE, parent, portStr, valueStr);
 }
 
-void createImpactedSpeciesParam(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
+void createImpactedSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
 	//char newValueStr[STRLEN];	/* the value string once it has been padded with 0 values for the non impacted groups */
 	int speciesIndex;
@@ -231,13 +226,17 @@ void createImpactedSpeciesParam(MSEBoxModel *bm, xmlNodePtr parent, char *str, c
 			else
 				varstr = strtok(NULL, seps);
 
+			if (varstr == NULL) {
+				quit("ERROR: Parameter %s is not the required length in file %s. A value is required for each impacted group.\n", str, fileName);
+			}
+
 			/* get the species node */
 			setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, varstr);
 		}
 	}
 }
 
-void createFishedSpeciesParam(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
+void createFishedSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
 	//char newValueStr[STRLEN];	/* the value string once it has been padded with 0 values for the non impacted groups */
 	int speciesIndex;
@@ -256,21 +255,22 @@ void createFishedSpeciesParam(MSEBoxModel *bm, xmlNodePtr parent, char *str, cha
 			else
 				varstr = strtok(NULL, seps);
 
+			if (varstr == NULL) {
+				quit("ERROR: Parameter %s is not the required length in file %s. A value is required for each fished group.\n", str, fileName);
+			}
+
 			/* get the species node */
 			setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, varstr);
 		}
 	}
 }
 
-void createVertebrateSpeciesParam(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
+void createVertebrateSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
 	//char newValueStr[STRLEN];	/* the value string once it has been padded with 0 values for the non impacted groups */
 	int speciesIndex;
 	char *varstr;
 	char seps[] = " ";
-
-	/* Pad the valueStr*/
-	//padVertebrateSpeciesValues(bm, valueStr, newValueStr);
 
 	/* Now find the node for each group and use the appropriate value in the list */
 	for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
@@ -281,13 +281,17 @@ void createVertebrateSpeciesParam(MSEBoxModel *bm, xmlNodePtr parent, char *str,
 			else
 				varstr = strtok(NULL, seps);
 
+			if (varstr == NULL) {
+				quit("ERROR: Parameter %s is not the required length in file %s. A value is required for each vertebrate group.\n", str, fileName);
+			}
+
 			/* get the species node */
 			setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, varstr);
 		}
 	}
 }
 
-void createFisheriesParam(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
+void createFisheriesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
 	int fisheryIndex;
 	char *varstr;
@@ -300,77 +304,84 @@ void createFisheriesParam(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *v
 		else
 			varstr = strtok(NULL, seps);
 
+		if (varstr == NULL) {
+			quit("ERROR: Parameter %s is not the required %d length in file %s\n", str, bm->K_num_fisheries, fileName);
+		}
+
 		/* set the nod evalue */
 		setAtlantisXMLNodeValue(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[fisheryIndex].fisheryCode, varstr);
 
 	}
 }
 
-void CellMPAProportionXML(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
+void CellMPAProportionXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
 	if ((strstr(str, "endangered") == NULL) && (strstr(str, "overfished") == NULL))
-		FisheriesNodeXML(bm, parent, str, valueStr, "MPA");
+		FisheriesNodeXML(bm, fileName, parent, str, valueStr, "MPA");
 }
-void MPAEndangeredXML(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
+void MPAEndangeredXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
-	FisheriesNodeXML(bm, parent, str, valueStr, "MPAendangered");
+	FisheriesNodeXML(bm, fileName, parent, str, valueStr, "MPAendangered");
 }
-void MPAoverfishedXML(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
+void MPAoverfishedXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
-	SpeciesNodeXML(bm, parent, str, valueStr, "MPAoverfished");
-}
-
-void EffortPenaltyXML(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
-
-	FisheriesNodeXML(bm, parent, str, valueStr, "EffortPenalty");
+	SpeciesNodeXML(bm, fileName, parent, str, valueStr, "MPAoverfished");
 }
 
-void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+void EffortPenaltyXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
+
+	FisheriesNodeXML(bm, fileName, parent, str, valueStr, "EffortPenalty");
+}
+
+void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode, node, lookupNode;
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Management_Flags", "Management Flags", "", "");
 
-	createNode(fp, groupingNode, "flagfinfish", "1=finfish fisheries active, 0=off", "", BOOLEAN, "0");
-	createNode(fp, groupingNode, "flagincidmort", "1=fisheries cause incidental mortality (take bycatch), 0=off ", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "flagfinfish", "1=finfish fisheries active, 0=off", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "flagincidmort", "1=fisheries cause incidental mortality (take bycatch), 0=off ", "", BOOLEAN, "0");
 
-	createNode(fp, groupingNode, "flaghighgrading", "1=high grading, 0=no high grading", "", BOOLEAN, "0");
-	createNode(fp, groupingNode, "flagmarketdiscard", "1=market-based discarding, 0=not on", "", BOOLEAN, "0");
-	createNode(fp, groupingNode, "UpdateMaxSalePrice", "", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "flaghighgrading", "1=high grading, 0=no high grading", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "flagmarketdiscard", "1=market-based discarding, 0=not on", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "UpdateMaxSalePrice", "", "", BOOLEAN, "0");
 
-	createNode(fp, groupingNode, "flagendangered", "1=endangered group status effect effort allocation, 0=off", "", BOOLEAN, "0");
-	createNode(fp, groupingNode, "flagmpa", " 0=no mpa for any group, 1=mpas for at least one group", "", BOOLEAN, "0");
-	createNode(fp, groupingNode, "flaginfringe", "0=no infringement, 1=infringement of mpas", "", BOOLEAN, "0");
-	createNode(fp, groupingNode, "flagdisplace", "1=effort displacement due to low CPUE or MPA present, 0=off", "", BOOLEAN, "0");
-	createNode(fp, groupingNode, "flagbuffereffort", "1=effort buffering on for dynamic fleet model, 0 = off", "", BOOLEAN, "0");
-	createNode(fp, groupingNode, "flagchangeeffort", "1=fishing pressure changes with time, 0=remains constant", "", BOOLEAN, "0");
-	createNode(fp, groupingNode, "flagchangediscrd", "1=discarding practices change with time, 0=remain constant", "", BOOLEAN, "0");
-	createNode(fp, groupingNode, "flagchangesel", "1=selectivity changes with time, 0=remains constant", "", BOOLEAN, "0");
-	createNode(fp, groupingNode, "flagchangeF", "1=F mortality rate forcing changes, 0=F not used or remains constant", "", BOOLEAN, "0");
-	createNode(fp, groupingNode, "flagchangeq", "1=catchability changes with time, 0=remains constant", "", BOOLEAN, "0");
-	createNode(fp, groupingNode, "flagchangep", "1=fisheries spatial coverage changes with time, 0=remains constant", "", BOOLEAN, "0");
-	createNode(fp, groupingNode, "flagchangeswept", "1=fisheries gear swept area changes with time, 0=remains constant", "", BOOLEAN, "0");
-	createNode(fp, groupingNode, "flagchangecap", "1=effort cap on and changes through time, 0=off or remain constant", "", BOOLEAN, "0");
-	createNode(fp, groupingNode, "flagnewport", "1=new fishing ports may open, 0=only use inital ports", "", BOOLEAN, "0");
-	createNode(fp, groupingNode, "flagchangepop", "1=human population size changes, 0=remains constant", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "flagendangered", "1=endangered group status effect effort allocation, 0=off", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "flagmpa", " 0=no mpa for any group, 1=mpas for at least one group", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "flaginfringe", "0=no infringement, 1=infringement of mpas", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "flagdisplace", "1=effort displacement due to low CPUE or MPA present, 0=off", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "flagbuffereffort", "1=effort buffering on for dynamic fleet model, 0 = off", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "flagchangeeffort", "1=fishing pressure changes with time, 0=remains constant", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "flagchangediscrd", "1=discarding practices change with time, 0=remain constant", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "flagchangesel", "1=selectivity changes with time, 0=remains constant", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "flagchangeF", "1=F mortality rate forcing changes, 0=F not used or remains constant", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "flagchangeq", "1=catchability changes with time, 0=remains constant", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "flagchangep", "1=fisheries spatial coverage changes with time, 0=remains constant", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "flagchangeswept", "1=fisheries gear swept area changes with time, 0=remains constant", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "flagchangecap", "1=effort cap on and changes through time, 0=off or remain constant", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "flagnewport", "1=new fishing ports may open, 0=only use inital ports", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "flagchangepop", "1=human population size changes, 0=remains constant", "", BOOLEAN, "0");
 
-	createNode(fp, groupingNode, "dynDAS", "Dynamic Days at Sea flag.", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "dynDAS", "Dynamic Days at Sea flag.", "", BOOLEAN, "0");
 
-	createNode(fp, groupingNode, "flagreinitpop", "0=virgin biomass calc day 0, 1=calc on user specified day", "", BOOLEAN, "0");
-	createNode(fp, groupingNode, "pseudo_assess", "1=use pseudo assessment not assessment library code", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "flagreinitpop", "0=virgin biomass calc day 0, 1=calc on user specified day", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "pseudo_assess", "1=use pseudo assessment not assessment library code", "", BOOLEAN, "0");
 
-	createNode(fp, groupingNode, "flagTACincludeDiscard", "Flag indicating whether or not TAC includes discards or just landed catch (1=yes, 0=no)", "",
-			BOOLEAN, "1");
-	createNode(fp, groupingNode, "flagTradeTACvsMPA",
+	createNode(fp, fileName, groupingNode, "flagTACincludeDiscard", "Flag indicating whether or not TAC includes discards or just landed catch (1=yes, 0=no)",
+			"", BOOLEAN, "1");
+	createNode(fp, fileName, groupingNode, "flagTradeTACvsMPA",
 			"Flag indicating whether or not trade off spatial closures for TAC reductions (i.e. no/less reduction as close area instead)", "", BOOLEAN, "1");
+	createNode(fp, fileName, groupingNode, "flagQuotaBound", "Flag indicating whether want to bound dynamic TAC to be a band around original TAC", "", BOOLEAN,
+			"1");
+
 	createNode(
 			fp,
+			fileName,
 			groupingNode,
 			"flagdyn_coupdate",
 			"Flag indicating whether fixed ratio of catches for companion species given in co_sp_catch is used throughout the run (0) or whether it is updated dynamically (1)",
 			"", BOOLEAN, "1");
 
-	node = createHarvestParamXML(bm, fp, groupingNode, flagmanage_id, "AdaptionManagementOption", "_flagmanage$",
-			"Flags indicating form of adaptive management used.", "", LOOKUP, "0");
+	node = createHarvestParamXML(bm, fp, fileName, groupingNode, flagmanage_id, "Flags indicating form of adaptive management used.", "", LOOKUP, "0");
 	lookupNode = createAtlantisLookupXMLNode(node);
 	createAtlantisLookupValueXML(lookupNode, "0", "None");
 	createAtlantisLookupValueXML(
@@ -386,27 +397,24 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 	createAtlantisLookupValueXML(lookupNode, "8", "Companion, regional and basket TACs");
 	createAtlantisLookupValueXML(lookupNode, "9", "Companion, regional and basket TACs and basket groups can transition to individual TAC");
 
-	createHarvestParamXML(bm, fp, groupingNode, flagTACpartipcate_id, "TACParticipationFlag", "^flagTACparticipate_",
-			"Flags indicating whether fishery participates in common pool TAC", "", BOOLEAN, "0");
-	createHarvestParamXML(bm, fp, groupingNode, flagcap_id, "EffortCapFlag", "_flagcap$", "Flags indicating whether effort caps are used. 0=none, 1=yes.", "",
+	createHarvestParamXML(bm, fp, fileName, groupingNode, flagTACpartipcate_id, "Flags indicating whether fishery participates in common pool TAC", "",
 			BOOLEAN, "0");
-	createHarvestParamXML(bm, fp, groupingNode, flagcap_peak_id, "EffortCapPeakFlag", "_flagcap_peak$",
-			"Flags indicating whether effort caps are used. 0=none, 1=yes..", "", BOOLEAN, "0");
-	createHarvestParamXML(bm, fp, groupingNode, flaguseall_id, "FlagUseAll", "_flaguseall$",
+	createHarvestParamXML(bm, fp, fileName, groupingNode, flagcap_id, "Flags indicating whether effort caps are used. 0=none, 1=yes.", "", BOOLEAN, "0");
+	createHarvestParamXML(bm, fp, fileName, groupingNode, flagcap_peak_id, "Flags indicating whether effort caps are used. 0=none, 1=yes..", "", BOOLEAN, "0");
+	createHarvestParamXML(bm, fp, fileName, groupingNode, flaguseall_id,
 			"Flags indicating whether use all species caught to define CPUE for CPUE based effort models (1=yes) or not (0=use target species only).", "",
 			BOOLEAN, "0");
 
-	createHarvestParamXML(bm, fp, groupingNode, flagseasonal_id, "SeasonalFlag", "_flagseasonal$",
+	createHarvestParamXML(bm, fp, fileName, groupingNode, flagseasonal_id,
 			"Flag indicating whether the fishery is seasonal. 0=no seasonal closures, 1=fishery has seasonal closures.", "", BOOLEAN, "0");
 
 	node
 			= createHarvestParamXML(
 					bm,
 					fp,
+					fileName,
 					groupingNode,
 					flagmpa_id,
-					"FisherySpatialManagementOption",
-					"_flagmpa$",
 					"Flag indicating whether the fishery has spatial management. 0=no spatial management, \n1=fixed mpas,\n2=rotating (or changing) mpas, \n3=area closures when stock low (using fixed mpas), \n4=area closures when endangered groups depleted (using fixed mpas), \n5=area closures when stock low and/or when endangered groups depleted (using fixed mpas), \n6=area closures when stock low (using changing mpa locations), \n7=area closures when endangered groups depleted (using changing mpa locations), \n8=area closures when stock low and/or when endangered groups depleted (using changing mpa locations)",
 					"", LOOKUP, "1");
 
@@ -423,34 +431,33 @@ void ManamentFlagTimeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 
 }
 
-void ManagementSenarioFlagsXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+void ManagementSenarioFlagsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode;
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "ScenarioFlags", "Scenario specification flags", "", "");
 
-	//createHarvestParamXML(bm, fp, groupingNode, flagchangeEFF_id, "CoverageChange", "_changeSEL$", "", "");
+	//createHarvestParamXML(bm, fp, fileName, groupingNode, flagchangeEFF_id, "CoverageChange", "_changeSEL$", "", "");
 	createHarvestParamXML(
 			bm,
 			fp,
+			fileName,
 			groupingNode,
 			flagchangeEFF_id,
-			"EffortChange",
-			"_changeEFF$",
 			"Flag indicating whether the effort of a specific fishery changes through time. 0=no, 0=yes If any of these are set flagchangeeffort to 0 then set to 0 too",
 			"", BOOLEAN, "0");
-	createHarvestParamXML(bm, fp, groupingNode, flagchangeseason_id, "SeasonLengthChange", "_changeseason$",
+	createHarvestParamXML(bm, fp, fileName, groupingNode, flagchangeseason_id,
 			"Flag indicating whether the length of the fishing season changes for a specific fishery changes through time. 0=no, 1=yes", "", BOOLEAN, "0");
-	createHarvestParamXML(bm, fp, groupingNode, TACchange_id, "TACChange", "_TACchange$",
-			"Flag indicating whether the TACs for a fishery change through time. 0=no, 1=yes", "", BOOLEAN, "0");
+	createHarvestParamXML(bm, fp, fileName, groupingNode, TACchange_id, "Flag indicating whether the TACs for a fishery change through time. 0=no, 1=yes", "",
+			BOOLEAN, "0");
 
 }
 
-void ManagementMSYXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+void ManagementMSYXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode, node, lookupNode;
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "MSYParameters", "MSY related management parameters", "", "");
 
-	node = createNodeValueNextLine(fp, groupingNode, "UseLever",
+	node = createNodeValueNextLine(fp, fileName, groupingNode, "UseLever",
 			"When using MSY based management (tier6 above), then this identifies the lever to use for each group", "", INTEGER);
 	lookupNode = createAtlantisLookupXMLNode(node);
 	createAtlantisLookupValueXML(lookupNode, "0", "None");
@@ -460,52 +467,54 @@ void ManagementMSYXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 	createAtlantisLookupValueXML(lookupNode, "4", "Season (Will require meaningful seasonopen and seasonclose values below)");
 	createAtlantisLookupValueXML(lookupNode, "5", "Gear");
 
-	createHarvestParamXML(bm, fp, groupingNode, use_min_lever_id, "UseMinLever", "_use_min_lever$",
+	createHarvestParamXML(bm, fp, fileName, groupingNode, use_min_lever_id,
 			"Whether to rescale fisheries management levers based on minimum across species (1) or  the average (0)", "", BOOLEAN, "0");
 
 }
 
-void ManagementEffortXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+void ManagementEffortXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode, childGroupingNode;
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Effort", "Effort model parameters", "", "");
 
-	parseFile(bm, fp, groupingNode, "PerscribedEffort", "^mEff_", "Perscribed effort, per quarter", "d-1", FLOATARRAY, 4, TRUE, createFisheryXMLNodes,
-			FisheryLastXMLFunction);
+	parseFile(bm, fp, fileName, groupingNode, "PerscribedEffort", "^mEff_", "Perscribed effort, per quarter", "d-1", FLOATARRAY, 4, TRUE,
+			createFisheryXMLNodes, FisheryLastXMLFunction);
 
-	createHarvestParamXML(bm, fp, groupingNode, mEff_max_id, "MaximumEffortlevel", "_mEff_max$", "Maximum level of effort for dynamic effort model", "d-1",
-			FLOAT, "0.001");
-	createHarvestParamXML(bm, fp, groupingNode, mEff_a_id, "EffortCoefficient", "_mEff_a$", "Coefficient in dynamic effort model", "", FLOAT, "100.0");
-	createHarvestParamXML(bm, fp, groupingNode, mEff_offset_id, "EffortOffset", "_mEff_offset$",
+	createHarvestParamXML(bm, fp, fileName, groupingNode, mEff_max_id, "Maximum level of effort for dynamic effort model", "d-1", FLOAT, "0.001");
+	createHarvestParamXML(bm, fp, fileName, groupingNode, mEff_a_id, "Coefficient in dynamic effort model", "", FLOAT, "100.0");
+	createHarvestParamXML(bm, fp, fileName, groupingNode, mEff_offset_id,
 			"Offset in dynamic effort model (this value is taken away from the value calculated value so that can have zero effort in poor production boxes)",
 			"", FLOAT, "100.0");
-	createHarvestParamXML(bm, fp, groupingNode, mEff_testfish_id, "ExploratoryEffort", "_mEff_testfish$", "Exploratory fishing effort in dynamic effort model",
-			"", FLOAT, "1.0");
+	createHarvestParamXML(bm, fp, fileName, groupingNode, mEff_testfish_id, "Exploratory fishing effort in dynamic effort model", "", FLOAT, "1.0");
 
-	createHarvestParamXML(bm, fp, groupingNode, mEff_thresh_id, "EffortThreshold", "_mEff_thresh$",
+	createHarvestParamXML(bm, fp, fileName, groupingNode, mEff_thresh_id,
 			"Threshold CPUE for effort displacement (below this and fishery will try and displace effort to best stocked neighbouring cells)", "mg N m-3 d-1",
 			FLOAT, "0.0");
-	createHarvestParamXML(bm, fp, groupingNode, mEff_thresh_top_id, "EffortTopThreshold", "_mEff_thresh_top$", "CPUE threshold", "", FLOAT, "1.0");
-	createHarvestParamXML(bm, fp, groupingNode, mEff_shift_id, "EffortShift", "_mEff_shift$",
-			"Effort decrease will be (1-mEff_prop) and increase will be (1+mEff_prop)", "", FLOAT, "0.0");
+	createHarvestParamXML(bm, fp, fileName, groupingNode, mEff_thresh_top_id, "CPUE threshold", "", FLOAT, "1.0");
+	createHarvestParamXML(bm, fp, fileName, groupingNode, mEff_shift_id, "Effort decrease will be (1-mEff_prop) and increase will be (1+mEff_prop)", "", FLOAT,
+			"0.0");
 
-	createHarvestParamXML(bm, fp, groupingNode, mFCscale_id, "DistanceScaler", "_mFCscale$",
-			"Distance scalar for each fishery (this scales impact of travel on effort allocation)", "", FLOAT, "1.0");
+	createHarvestParamXML(bm, fp, fileName, groupingNode, mFCscale_id, "Distance scalar for each fishery (this scales impact of travel on effort allocation)",
+			"", FLOAT, "1.0");
 
-	createHarvestParamXML(bm, fp, groupingNode, EffortLevel_id, "EffortLevel", "_Effort$",
+	createHarvestParamXML(bm, fp, fileName, groupingNode, mFCpeak_id,
+			"Max proportion of the effort allowed in any one cell (for use with effort model 8 and flagcap_peak)", "", FLOAT, "1.0");
+
+	createHarvestParamXML(bm, fp, fileName, groupingNode, EffortLevel_id,
 			"Effort per day for each fishery (so this is effort in total days per day fished by the fishery)", "", FLOAT, "0 - 20800");
 
-	parseFile(bm, fp, groupingNode, "PrescribedEffortDistribution", "^Effort_hdistrib",
+	parseFile(bm, fp, fileName, groupingNode, "PrescribedEffortDistribution", "^Effort_hdistrib",
 			"Prescribed effort distributions (total effort per box per in each quarter)", "", FLOATARRAY, bm->nbox, TRUE, InitFisherySeasonalDistXML,
 			FisheriesEffortDistributionXML);
 
-	parseFile(bm, fp, groupingNode, "VerticalEffortDistribution", "^Effort_vdistrib",
+	parseFile(bm, fp, fileName, groupingNode, "VerticalEffortDistribution", "^Effort_vdistrib",
 			" Vertical effort distributions (proportion of effort for the box applied in each water column layer)", "", FLOATARRAY, bm->wcnz, TRUE,
 			createFisheryXMLNodes, FisheriesVerticalEffortDistXML);
 
 	parseFile(
 			bm,
 			fp,
+			fileName,
 			groupingNode,
 			"EffortPenalty",
 			"^EffortPenalty",
@@ -515,20 +524,20 @@ void ManagementEffortXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "CPUE_Thresholds",
 			"CPUE thresholds - CPUEs above or below this tonnes/days-at-sea for a target species will cause an effort shift", "", "");
 
-	createHarvestParamXML(bm, fp, childGroupingNode, CPUE_effort_thresh_id, "CPUEThresh", "CPUEthresh$",
-			"Proportional size of that shift is given by the scalar below", "", FLOAT, "0");
+	createHarvestParamXML(bm, fp, fileName, childGroupingNode, CPUE_effort_thresh_id, "Proportional size of that shift is given by the scalar below", "",
+			FLOAT, "0");
 
-	createNode(fp, childGroupingNode, "explore_thresh_effort", "Proportion of effort above which exploratory fishing will occur in nearby cells", "", FLOAT,
-			"0.10");
+	createNode(fp, fileName, childGroupingNode, "explore_thresh_effort", "Proportion of effort above which exploratory fishing will occur in nearby cells", "",
+			FLOAT, "0.10");
 
-	createHarvestParamXML(bm, fp, childGroupingNode, CPUE_effort_scale_id, "CPUEscale", "CPUEscale$",
+	createHarvestParamXML(bm, fp, fileName, childGroupingNode, CPUE_effort_scale_id,
 			"Incremental proportional change in CPUE if pass CPUE threshold (i.e. 1+prop on way up and 1-prop on way down)", "", FLOAT, "0");
-	createHarvestParamXML(bm, fp, childGroupingNode, cap_id, "EffortCaps", "_cap$",
+	createHarvestParamXML(bm, fp, fileName, childGroupingNode, cap_id,
 			"Effort caps - size in total days at sea allowed for the entire fleet for the year. Only need be > 0  if flagcap set = 1", "d", INTEGER,
 			"0 - 155000");
 }
 
-void PortIndexXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+void PortIndexXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode, childGroupingNode;
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Port_Information", "Port Information", "", "");
@@ -536,6 +545,7 @@ void PortIndexXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode)
 	parseFile(
 			bm,
 			fp,
+			fileName,
 			groupingNode,
 			"FisheryPort",
 			"^ports_.*[A-Z]{2,}",
@@ -544,17 +554,17 @@ void PortIndexXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode)
 
 	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Location_And_Timing",
 			"Port location and timing parameters - there must be as many entries as there are ports (K_num_ports).", "", "");
-	createNodeValueNextLine(fp, childGroupingNode, "ports_x", "X coordinate (in metres as in model space)", "", FLOAT);
-	createNodeValueNextLine(fp, childGroupingNode, "ports_y", "Y coordinate (in metres as in model space)", "", FLOAT);
-	createNodeValueNextLine(fp, childGroupingNode, "ports_start", "Time port first used (days from model start time)", "d", INTEGER);
-	createNodeValueNextLine(fp, childGroupingNode, "ports_pop", "Population of each port (numbers as of 2001)", "People", INTEGER);
-	createNodeValueNextLine(fp, childGroupingNode, "ports_markets", "Which market is feed by each port (for economic model)", "", BOOLEAN);
-	createNode(fp, childGroupingNode, "k_proprecfish", "The proportion of the population who fish recreationally", "", FLOAT, "0.20");
+	createNodeValueNextLine(fp, fileName, childGroupingNode, "ports_x", "X coordinate (in metres as in model space)", "", FLOAT);
+	createNodeValueNextLine(fp, fileName, childGroupingNode, "ports_y", "Y coordinate (in metres as in model space)", "", FLOAT);
+	createNodeValueNextLine(fp, fileName, childGroupingNode, "ports_start", "Time port first used (days from model start time)", "d", INTEGER);
+	createNodeValueNextLine(fp, fileName, childGroupingNode, "ports_pop", "Population of each port (numbers as of 2001)", "People", INTEGER);
+	createNodeValueNextLine(fp, fileName, childGroupingNode, "ports_markets", "Which market is feed by each port (for economic model)", "", BOOLEAN);
+	createNode(fp, fileName, childGroupingNode, "k_proprecfish", "The proportion of the population who fish recreationally", "", FLOAT, "0.20");
 
 }
 
 /* Create the TAC xml ndoes */
-void TACXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode, childGroupingNode, node, lookupNode;
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "TAC_Parameters", "Total Allowable Catch Parameters", "", "");
@@ -562,34 +572,34 @@ void TACXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Reference_Points",
 			"Reference points and trend lengths for use in dynamic TAC setting", "", "");
 
-	createNode(fp, childGroupingNode, "targ_refA", "Target reference point - tier1", "", FLOAT, "");
-	createNode(fp, childGroupingNode, "targ_refB", "Target reference point - tier2", "", FLOAT, "");
-	createNode(fp, childGroupingNode, "targ_refC", "Target reference point - tier3", "", FLOAT, "");
-	createNode(fp, childGroupingNode, "targ_refD", "Target reference point - tier4", "", FLOAT, "");
-	createNode(fp, childGroupingNode, "lim_ref", "Limit reference point", "", FLOAT, "");
+	createNode(fp, fileName, childGroupingNode, "targ_refA", "Target reference point - tier1", "", FLOAT, "");
+	createNode(fp, fileName, childGroupingNode, "targ_refB", "Target reference point - tier2", "", FLOAT, "");
+	createNode(fp, fileName, childGroupingNode, "targ_refC", "Target reference point - tier3", "", FLOAT, "");
+	createNode(fp, fileName, childGroupingNode, "targ_refD", "Target reference point - tier4", "", FLOAT, "");
+	createNode(fp, fileName, childGroupingNode, "lim_ref", "Limit reference point", "", FLOAT, "");
 
-	createNode(fp, childGroupingNode, "forage_refA", "Forage target reference point - tier1", "", FLOAT, "");
-	createNode(fp, childGroupingNode, "forage_refB", "Forage target reference point - tier2", "", FLOAT, "");
-	createNode(fp, childGroupingNode, "forage_refC", "Forage target reference point - tier3", "", FLOAT, "");
-	createNode(fp, childGroupingNode, "forage_refD", "Forage target reference point - tier4", "", FLOAT, "");
-	createNode(fp, childGroupingNode, "forage_lim_ref", "Forage limit reference point", "", FLOAT, "");
+	createNode(fp, fileName, childGroupingNode, "forage_refA", "Forage target reference point - tier1", "", FLOAT, "");
+	createNode(fp, fileName, childGroupingNode, "forage_refB", "Forage target reference point - tier2", "", FLOAT, "");
+	createNode(fp, fileName, childGroupingNode, "forage_refC", "Forage target reference point - tier3", "", FLOAT, "");
+	createNode(fp, fileName, childGroupingNode, "forage_refD", "Forage target reference point - tier4", "", FLOAT, "");
+	createNode(fp, fileName, childGroupingNode, "forage_lim_ref", "Forage limit reference point", "", FLOAT, "");
 
-	createNodeValueNextLine(fp, childGroupingNode, "whichref",
+	createNodeValueNextLine(fp, fileName, childGroupingNode, "whichref",
 			"Flag to indicate which set of reference points to use. Enter a 1 to use targ_ref reference points or 0 to use forage reference points", "",
 			BOOLEAN);
 
-	createNode(fp, childGroupingNode, "TAC_multiyr", "Years of trend before change TAC", "", INTEGER, "");
-	createNode(fp, childGroupingNode, "critCPUE", "Threshold CPUE before TAC changes", "", FLOAT, "");
-	createNode(fp, childGroupingNode, "TACbound", "Maximum possible TAC increase through run (relative to starting TACs)", "", FLOAT, "");
-	createNode(fp, childGroupingNode, "prop_incTAC", "Allowable proportional jump in TAC (scalar so if 20% jump put 1.2)", "", FLOAT, "");
-	createNode(fp, childGroupingNode, "prop_decTAC", "Allowable proportional drop in TAC (scalar so if 10% drop put 0.9)", "", FLOAT, "");
-	createNode(fp, childGroupingNode, "RBCalpha", "Coefficient for RBC calculations", "", FLOAT, "");
-	createNode(fp, childGroupingNode, "TAC_crit_change", "Magnitude of TAC shift before actually implemented (t) - so don;t get caught up shifting it 10kg",
-			"", FLOAT, "");
+	createNode(fp, fileName, childGroupingNode, "TAC_multiyr", "Years of trend before change TAC", "", INTEGER, "");
+	createNode(fp, fileName, childGroupingNode, "critCPUE", "Threshold CPUE before TAC changes", "", FLOAT, "");
+	createNode(fp, fileName, childGroupingNode, "TACbound", "Maximum possible TAC increase through run (relative to starting TACs)", "", FLOAT, "");
+	createNode(fp, fileName, childGroupingNode, "prop_incTAC", "Allowable proportional jump in TAC (scalar so if 20% jump put 1.2)", "", FLOAT, "");
+	createNode(fp, fileName, childGroupingNode, "prop_decTAC", "Allowable proportional drop in TAC (scalar so if 10% drop put 0.9)", "", FLOAT, "");
+	createNode(fp, fileName, childGroupingNode, "RBCalpha", "Coefficient for RBC calculations", "", FLOAT, "");
+	createNode(fp, fileName, childGroupingNode, "TAC_crit_change",
+			"Magnitude of TAC shift before actually implemented (t) - so don;t get caught up shifting it 10kg", "", FLOAT, "");
 
-	createNodeValueNextLine(fp, childGroupingNode, "estBo",
+	createNodeValueNextLine(fp, fileName, childGroupingNode, "estBo",
 			"Virgin biomasses for use with pseudo assessment (typically dynamically calculated in model instead)", "", FLOAT);
-	createNodeValueNextLine(fp, childGroupingNode, "Fref", "Fishing rate (F) that equates with BrefA (i.e.F to apply if B > Bref)", "", FLOAT);
+	createNodeValueNextLine(fp, fileName, childGroupingNode, "Fref", "Fishing rate (F) that equates with BrefA (i.e.F to apply if B > Bref)", "", FLOAT);
 
 	node
 			= createHarvestGroupParamXML(
@@ -612,37 +622,38 @@ void TACXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 	createHarvestFisheryGroupParamXML(
 			bm,
 			fp,
+			fileName,
 			groupingNode,
 			trip_lim_id,
-			"TripLimits",
-			"^TripLimit_",
 			"Trip Limit parameters - not necessarily associated with a TAC, this is a limit on total catch (in kg) of the group for that fishery per seven day period (if there are shorter trips in reality, \nsum over these trips to get 7 days duration and use the sum as the limit here).	\nIndividual trip limits (in tonnes) per fishery per group",
 			"", FLOATARRAY);
-	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, TAC_id, "TotalAllowableCatch", "^TAC_[A-Z]",
-			"Total allowable catch (TAC in tonnes) per fishery per group", "tonnes", FLOATARRAY);
+	createHarvestFisheryGroupParamXML(bm, fp, fileName, groupingNode, TAC_id, "Total allowable catch (TAC in tonnes) per fishery per group", "tonnes",
+			FLOATARRAY);
 
 	parseFile(
 			bm,
 			fp,
+			fileName,
 			groupingNode,
 			"BiMonthlyTAC",
 			"^BiTAC_Reg",
 			"Bimonthly trip limts (like in the US) - if you want to use these (currently only with Dan Holland economic model) then to enter them, fill in TAC above for entire year and then enter the proportion in each bimonthly period in the vectors below.\nYou must do one set for each management region (currently allows for 3 management regions)",
 			"", FLOATARRAY, 6, TRUE, InitBiMonthlyTACXML, BiMonthlyXML);
 
-	createHarvestParamXML(bm, fp, groupingNode, landallTAC_sp_id, "LandCatch", "_landallTAC_sp$",
+	createHarvestParamXML(bm, fp, fileName, groupingNode, landallTAC_sp_id,
 			"Whether the fishery must land all catch of quota groups regardless of quota remaining (i.e. no discards allowed if over quota).", "", BOOLEAN, "0");
-	createHarvestParamXML(bm, fp, groupingNode, max_num_sp_id, "MaxNumGroups", "_max_num_sp$",
+	createHarvestParamXML(bm, fp, fileName, groupingNode, max_num_sp_id,
 			"Maximum number of groups for which the fishery can exceed its TAC before being closed", "", INTEGER, "4");
 
 	createHarvestGroupParamXML(bm, fp, groupingNode, regionalSP_id, "RegionalQuotaFlag", "^regionalSP",
 			"True if the group is part of the regional quoa member", "", BOOLEAN, "0");
 
-	createNode(fp, groupingNode, "manage_reg", "Whether TACs use stock based regional TAC (0) or management area regional TAC (1)", "", BOOLEAN, "0");
+	createNode(fp, fileName, groupingNode, "manage_reg", "Whether TACs use stock based regional TAC (0) or management area regional TAC (1)", "", BOOLEAN, "0");
 
 	parseFile(
 			bm,
 			fp,
+			fileName,
 			groupingNode,
 			"RegionalTAC",
 			"^RegTAC_",
@@ -655,37 +666,38 @@ void TACXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 	parseFile(
 			bm,
 			fp,
+			fileName,
 			groupingNode,
 			"BasketTAC",
 			"^basketTAC_",
 			"Basket quota membership (entries should be the guild id numbers (see top of file for values) for each species in the basket other than the basket_TACFxx group (i.e. in basketTAC_FPS do not put the code for FPS, only the species other than FPS in the basket with FPS). For an entry of 'no other species' (i.e. single species quota) put in a single entry with value -1. Array length should be BasketSize for each species.",
 			"", FLOATARRAY, -1, TRUE, createFishedSpeciesXMLNodes, Fix_Not_Fished_SpeciesLastXMLFunction);
 
-	createNode(fp, groupingNode, "max_co_sp", "Maximum number of companions in a companion TAC", "", INTEGER, "2");
+	createNode(fp, fileName, groupingNode, "max_co_sp", "Maximum number of companions in a companion TAC", "", INTEGER, "2");
 
 	parseFile(
 			bm,
 			fp,
+			fileName,
 			groupingNode,
 			"CompanionSpecies",
-			"^co_sp_[A-Z]",
+			"^co_sp_[A-Z]{2,3}",
 			"Identity of companions in companion TAC - for all entries must have as many entries as for max_co_sp. \nIf there are not enough (or any) companions then for all extra entries enter companion as -1. For those WITH companions entries to the ID numbers of the companion then enter -1 to fill up the rest of the array. \nFor example if max_co_sp = 2 and the companions for FXX were FPS and FVV \nco_sp_FXX    2\n2 4",
 			"", INTEGERARRAY, -1, TRUE, createFishedSpeciesXMLNodes, Fix_Not_Fished_SpeciesLastXMLFunction);
 
 	createHarvestGroupParamXML(bm, fp, groupingNode, coType_id, "CompanionTACType", "^coType_",
 			"Type of companion TAC (0 = weakest link dictates quota, 1 = strongest link dictates quota)", "", BOOLEAN, "1");
 
-	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, co_sp_catch_id, "CompanionSpeciesRatio", "^co_sp_catch_",
+	createHarvestFisheryGroupParamXML(bm, fp, fileName, groupingNode, co_sp_catch_id,
 			"Vectors indicating ratio of catch of companion group identified above with each group in each fishery", "", FLOATARRAY);
-	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, co_sp_catch2_id, "SecondCompanionSpeciesRatio", "^co_sp_catch2_",
+	createHarvestFisheryGroupParamXML(bm, fp, fileName, groupingNode, co_sp_catch2_id,
 			"Vectors indicating ratio of catch of second companion group identified above with each group in each fishery", "", FLOATARRAY);
 	createHarvestFisheryGroupParamXML(
 			bm,
 			fp,
+			fileName,
 			groupingNode,
 			prop_spawn_close_id,
-			"ProportionSpawningClosed",
-			"^prop_spawn_close_",
 			"Proportion of spawning grounds closed when trading off vs TAC reduction of the group for that fishery per seven day period (if there are shorter trips in reality, sum over these trips to get 7 days duration and use the sum as the limit here). Individual trip limits (in tonnes) per fishery per group.",
 			"", FLOATARRAY);
 
@@ -694,6 +706,7 @@ void TACXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 	parseFile(
 			bm,
 			fp,
+			fileName,
 			groupingNode,
 			"SP_Concern",
 			"SP_Concern",
@@ -703,7 +716,7 @@ void TACXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
 }
 
 /* Create the Seasonal Fishery xml ndoes */
-void SeaonalFisheryXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+void SeaonalFisheryXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode;
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Seasonal_Fishery_Parameters", "Seasonal fishery parameters ", "", "");
@@ -711,38 +724,39 @@ void SeaonalFisheryXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr root
 	/* not sure this is going to give the correct array length */
 	createNodeValueNextLine(
 			fp,
+			fileName,
 			groupingNode,
 			"RegSeason",
 			"Whether seasonal closures in effect for that management region (must be as many entries as there are management regions (minimum = 1). \nIf want seasonal closure used in all regions enter 1 for all regions e.g.",
 			"", BOOLEANARRAY);
 
-	createHarvestParamXML(bm, fp, groupingNode, seasonopen_id, "SeasonOpenDay", "_seasonopen$",
-			"Day of the year season opens (note: start of the year is day 0 NOT day 1)", "d", INTEGER, "0");
-	createHarvestParamXML(bm, fp, groupingNode, seasonclose_id, "SeasonCloseDay", "_seasonclose$",
-			"Day of the year season closes (note: end of the year is day 364 NOT day 365)", "d", INTEGER, "364");
+	createHarvestParamXML(bm, fp, fileName, groupingNode, seasonopen_id, "Day of the year season opens (note: start of the year is day 0 NOT day 1)", "d",
+			INTEGER, "0");
+	createHarvestParamXML(bm, fp, fileName, groupingNode, seasonclose_id, "Day of the year season closes (note: end of the year is day 364 NOT day 365)", "d",
+			INTEGER, "364");
 }
 
 /* Create the Seasonal Fishery xml ndoes */
-void RuleBasedFisheryManagementXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+void RuleBasedFisheryManagementXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode;
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Rule_Based_Fishery_Management",
 			"Rule based fishery management. Population thresholds when populations fall below threshold values ", "", "");
 
-	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, FC_thresh_id, "ProportionEffortRestricted", "^FC_thresh_",
-			"Proportion of the population when effort restricted in each fishery.", "", FLOATARRAY);
+	createHarvestFisheryGroupParamXML(bm, fp, fileName, groupingNode, FC_thresh_id, "Proportion of the population when effort restricted in each fishery.", "",
+			FLOATARRAY);
 	createHarvestFisheryGroupParamXML(
 			bm,
 			fp,
+			fileName,
 			groupingNode,
 			FC_high_thresh_id,
-			"FCHighThreshold",
-			"^FC_high_thresh_",
 			"Population reference points (proportion of the population) when TAC restriction due to population size completely lifted and original TAC levels are reinstituted",
 			"", FLOATARRAY);
 
 	createNode(
 			fp,
+			fileName,
 			groupingNode,
 			"reinit_pop_day",
 			"Day virgin stocks calculated (reference point for stock declines). Normally first timestep of run, but can be set later if populations equilibrate at levels substantially different to initial conditions",
@@ -751,38 +765,36 @@ void RuleBasedFisheryManagementXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xml
 }
 
 /* This should perhaps be in the HarvestManagement input file */
-void RestricturedXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+void RestricturedXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode, childGroupingNode;
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Effort_Reduction", "Effort reduction parameters", "", "");
 
-	createHarvestParamXML(bm, fp, groupingNode, FC_restrict_id, "RestrictedEffortProportion", "_FC_restrict$",
+	createHarvestParamXML(bm, fp, fileName, groupingNode, FC_restrict_id,
 			"The following restrictions are applied once target or non-threatened stocks full to threshold levels defined by FC_thresh", "", FLOAT, "0.1");
-	createHarvestParamXML(bm, fp, groupingNode, FC_period_id, "RestrictionPeriod", "_FC_period$", "Period of time over which effort reduction occurs", "d",
-			INTEGER, "730 - 1825");
-	createHarvestParamXML(bm, fp, groupingNode, FC_period2_id, "RestrictedCheckDelay", "_FC_period2$",
-			"Period of time before check if need further effort reduction", "d", INTEGER, "1825");
+	createHarvestParamXML(bm, fp, fileName, groupingNode, FC_period_id, "Period of time over which effort reduction occurs", "d", INTEGER, "730 - 1825");
+	createHarvestParamXML(bm, fp, fileName, groupingNode, FC_period2_id, "Period of time before check if need further effort reduction", "d", INTEGER, "1825");
 
 	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Endangered_Restrictions",
 			"The following restrictions are applied when threatened stocks full to threshold levels defined by FC_thresh", "", "");
-	createHarvestParamXML(bm, fp, childGroupingNode, FC_restrict_endangered_id, "EndangeredRestrictedEffortProportion", "_FC_restrict_endangered$",
-			"Proportion of effort allowed once restrictions begin", "", FLOAT, "0.1");
-	createHarvestParamXML(bm, fp, childGroupingNode, FC_endanger_period_id, "EndangeredRestrictionPeriod", "_FC_endanger_period$",
-			"Period of time over which effort reduction occurs", "d", INTEGER, "730");
+	createHarvestParamXML(bm, fp, fileName, childGroupingNode, FC_restrict_endangered_id, "Proportion of effort allowed once restrictions begin", "", FLOAT,
+			"0.1");
+	createHarvestParamXML(bm, fp, fileName, childGroupingNode, FC_endanger_period_id, "Period of time over which effort reduction occurs", "d", INTEGER, "730");
 }
 
 /* Changes in effort */
-void EffortChangedXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+void EffortChangedXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode, childGroupingNode;
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Effort_Changes",
 			"Scenario specification - changing fisheries and management conditions", "", "");
 
-	createHarvestParamXML(bm, fp, groupingNode, EFF_num_changes_id, "NumEffortChanges", "_num_changes$", "number of changes in effort", "", INTEGER, "1");
+	createHarvestParamXML(bm, fp, fileName, groupingNode, EFF_num_changes_id, "number of changes in effort", "", INTEGER, "1");
 
 	parseFile(
 			bm,
 			fp,
+			fileName,
 			groupingNode,
 			"StartChangeDay",
 			"^EffortChange_start_",
@@ -792,6 +804,7 @@ void EffortChangedXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 	parseFile(
 			bm,
 			fp,
+			fileName,
 			groupingNode,
 			"StartChangePeriod",
 			"^EffortChange_period_",
@@ -801,20 +814,20 @@ void EffortChangedXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
 	parseFile(
 			bm,
 			fp,
+			fileName,
 			groupingNode,
 			"EffortChangeProportion",
 			"^Effort_mult_",
 			"Arrays to indicate proportional change in effort (relative to base mEff entered above) for each change in effort. There must be as many entries in this array as there are number of changes in effort for that fishery.",
 			"", FLOATARRAY, -1, TRUE, createFisheryXMLNodes, FisheryLastXMLFunction);
 
-	parseFile(bm, fp, groupingNode, "EffortChangePulseFlag", "^flagpulse",
+	parseFile(bm, fp, fileName, groupingNode, "EffortChangePulseFlag", "^flagpulse",
 			"Arrays to indicate whether each change in fishing is a simple pulse or not.1=return to original levels of fishing on FP, 0=remain changed", "",
 			FLOATARRAY, -1, TRUE, createFisheryXMLNodes, FisheriesEffortChangePulseXML);
 
 	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Effort_CAP", "Effort CAP paremeters", "", "");
-	createHarvestParamXML(bm, fp, childGroupingNode, CAP_num_changes_id, "NumChangesEffortCap", "_cap_changes$", "Change in effort cap through time", "",
-			INTEGER, "1");
-	createFisheryChangeXML(bm, fp, doc, childGroupingNode, "CAPchange", "effort cap", "Effort_CAP");
+	createHarvestParamXML(bm, fp, fileName, childGroupingNode, CAP_num_changes_id, "Change in effort cap through time", "", INTEGER, "1");
+	createFisheryChangeXML(bm, fp, fileName, doc, childGroupingNode, "CAPchange", "effort cap", "Effort_CAP");
 
 }
 
@@ -823,7 +836,7 @@ void EffortChangedXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootn
  *
  */
 
-void ManagementChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+void ManagementChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode, childGroupingNode;
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Management_Changes",
@@ -832,24 +845,25 @@ void ManagementChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
 	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Population_Changes",
 			"Human population size changes (results in changes weight of recreation fishing pressure)", "", "");
 
-	createNodeValueNextLine(fp, childGroupingNode, "ports_popchange", "Does population of port change (1=yes, 0=no)", "", BOOLEANARRAY);
-	createNodeValueNextLine(fp, childGroupingNode, "ports_popnumchange",
+	createNodeValueNextLine(fp, fileName, childGroupingNode, "ports_popchange", "Does population of port change (1=yes, 0=no)", "", BOOLEANARRAY);
+	createNodeValueNextLine(fp, fileName, childGroupingNode, "ports_popnumchange",
 			"number of changes in population for each port (1 is default as = minimum array size)", "", INTEGERARRAY);
 
-	parseFile(bm, fp, childGroupingNode, "PortPopulationChangeStart", "^PortPopChange_start_",
+	parseFile(bm, fp, fileName, childGroupingNode, "PortPopulationChangeStart", "^PortPopChange_start_",
 			"Start time of any changes in population size for each port. This must have the same number of entries as given by ports_pop", "d", INTEGERARRAY,
 			-1, TRUE, InitPortChangeXML, PortChangeXML);
 
 	parseFile(
 			bm,
 			fp,
+			fileName,
 			childGroupingNode,
 			"PortPopulationChangePeriod",
 			"^PortPopChange_period_",
 			"Arrays to indicate time period over which change in port population occurs (days). This must have the same number of entries as given by ports_pop",
 			"d", INTEGERARRAY, -1, TRUE, InitPortChangeXML, PortChangeXML);
 
-	parseFile(bm, fp, childGroupingNode, "PortPopulationChangeMult", "^PortPopChange_mult_",
+	parseFile(bm, fp, fileName, childGroupingNode, "PortPopulationChangeMult", "^PortPopChange_mult_",
 			"Start time of any changes in population size for each port. This must have the same number of entries as given by ports_pop", "", FLOATARRAY, -1,
 			TRUE, InitPortChangeXML, PortChangeXML);
 
@@ -860,49 +874,49 @@ void ManagementChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr ro
  *
  */
 
-void ManagementPerformanceIndicatorsXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+void ManagementPerformanceIndicatorsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode;
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Management_Performance_Indicators", "Management performance indicators.", "",
 			"");
 
-	createNode(fp, groupingNode, "enforce_coefft", "Coefficient for  management enforcement performance measure", "", FLOAT, "1.0");
-	createNode(fp, groupingNode, "habcoefft", "Coefficient for habitat impacts performance measure", "", FLOAT, "1.0");
-	createNode(fp, groupingNode, "tepcoefft", "Coefficient for interactions with TEP groups performance measure", "", FLOAT, "1.0");
-	createNode(fp, groupingNode, "sharkcoefft", "Coefficient for interactions with shark groups performance measure", "", FLOAT, "1.0");
+	createNode(fp, fileName, groupingNode, "enforce_coefft", "Coefficient for  management enforcement performance measure", "", FLOAT, "1.0");
+	createNode(fp, fileName, groupingNode, "habcoefft", "Coefficient for habitat impacts performance measure", "", FLOAT, "1.0");
+	createNode(fp, fileName, groupingNode, "tepcoefft", "Coefficient for interactions with TEP groups performance measure", "", FLOAT, "1.0");
+	createNode(fp, fileName, groupingNode, "sharkcoefft", "Coefficient for interactions with shark groups performance measure", "", FLOAT, "1.0");
 
 }
 
-void FisheriesgearConflictXML(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr) {
+void FisheriesGearConflictXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
-	FisheriesNodeXML(bm, parent, str, valueStr, "gear_conflict_");
+	FisheriesNodeXML(bm, fileName, parent, str, valueStr, "gear_conflict_");
 }
 
 /*
  * Fishing gear
  */
-void GearConflictXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+void GearConflictXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Gear_Conflict", "Fishing gear conflict parameters.", "", "");
 
-	parseFile(bm, fp, groupingNode, "GearConflictBetweenFisheries", "^gear_conflict_", "Vectors indicating which gears conflict", "", BOOLEANARRAY,
-			bm->K_num_fisheries, TRUE, createFisheryXMLNodes, FisheriesgearConflictXML);
+	parseFile(bm, fp, fileName, groupingNode, "GearConflictBetweenFisheries", "^gear_conflict_", "Vectors indicating which gears conflict", "", BOOLEANARRAY,
+			bm->K_num_fisheries, TRUE, createFisheryXMLNodes, FisheriesGearConflictXML);
 
 }
 
 /*
  * Fishing Spatial Management
  */
-void SpatialManagementXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+void SpatialManagementXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Spatial_Management", "Fisheries Spatial Management", "", "");
 
-	createHarvestParamXML(bm, fp, groupingNode, infringe_id, "ProportionInfringement", "_infringe", "Infringement (as proportion of uncontrolled effort)", "",
-			FLOAT, "0.0");
+	createHarvestParamXML(bm, fp, fileName, groupingNode, infringe_id, "Infringement (as proportion of uncontrolled effort)", "", FLOAT, "0.0");
 
 	parseFile(
 			bm,
 			fp,
+			fileName,
 			groupingNode,
 			"CellMPAStatus",
 			"^MPA",
@@ -911,13 +925,14 @@ void SpatialManagementXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr r
 	parseFile(
 			bm,
 			fp,
+			fileName,
 			groupingNode,
 			"MPAEndangered",
 			"^MPAendangered",
 			"MPA's imposed when threatened groups trigger spatial management for the fishery. 1.0=fishing allowed, 0.0=no fishing allowed, fractions represent some fishing allowed.",
 			"", FLOATARRAY, bm->nbox, TRUE, createFisheryXMLNodes, MPAEndangeredXML);
 
-	parseFile(bm, fp, groupingNode, "MPAOverFished", "^MPAoverfished",
+	parseFile(bm, fp, fileName, groupingNode, "MPAOverFished", "^MPAoverfished",
 			"MPA imposed if a fished judged as overfished has TAC exceeded (like in US style management)", "", FLOATARRAY, bm->nbox, TRUE,
 			createFishedSpeciesXMLNodes, MPAoverfishedXML);
 
@@ -945,21 +960,21 @@ void convertManagementToXML(MSEBoxModel *bm, char *fileName, char *outputFileNam
 	rootnode = xmlNewDocNode(doc, NULL, (const xmlChar*) "AtlantisManagement", NULL);
 	xmlDocSetRootElement(doc, rootnode);
 
-	ManamentFlagTimeXML(bm, fp, doc, rootnode);
-	ManagementSenarioFlagsXML(bm, fp, doc, rootnode);
-	ManagementMSYXML(bm, fp, doc, rootnode);
-	ManagementEffortXML(bm, fp, doc, rootnode);
-	PortIndexXML(bm, fp, doc, rootnode);
-	TACXML(bm, fp, doc, rootnode);
+	ManamentFlagTimeXML(bm, fp, fileName, doc, rootnode);
+	ManagementSenarioFlagsXML(bm, fp, fileName, doc, rootnode);
+	ManagementMSYXML(bm, fp, fileName, doc, rootnode);
+	ManagementEffortXML(bm, fp, fileName, doc, rootnode);
+	PortIndexXML(bm, fp, fileName, doc, rootnode);
+	TACXML(bm, fp, fileName, doc, rootnode);
 
-	SeaonalFisheryXML(bm, fp, doc, rootnode);
-	RuleBasedFisheryManagementXML(bm, fp, doc, rootnode);
-	RestricturedXML(bm, fp, doc, rootnode);
-	EffortChangedXML(bm, fp, doc, rootnode);
-	ManagementChangeXML(bm, fp, doc, rootnode);
-	ManagementPerformanceIndicatorsXML(bm, fp, doc, rootnode);
-	SpatialManagementXML(bm, fp, doc, rootnode);
-	GearConflictXML(bm, fp, doc, rootnode);
+	SeaonalFisheryXML(bm, fp, fileName, doc, rootnode);
+	RuleBasedFisheryManagementXML(bm, fp, fileName, doc, rootnode);
+	RestricturedXML(bm, fp, fileName, doc, rootnode);
+	EffortChangedXML(bm, fp, fileName, doc, rootnode);
+	ManagementChangeXML(bm, fp, fileName, doc, rootnode);
+	ManagementPerformanceIndicatorsXML(bm, fp, fileName, doc, rootnode);
+	SpatialManagementXML(bm, fp, fileName, doc, rootnode);
+	GearConflictXML(bm, fp, fileName, doc, rootnode);
 
 	/* Save to the output file */
 	xmlSaveFile(outputFileName, doc);

@@ -79,6 +79,8 @@
 #include <atlantisboxmodel.h>
 #include <atlantisutil.h>
 #include <atecologylib.h>
+
+
 /**********************************************************************************
  Variables defined in main routine area
  */
@@ -133,7 +135,7 @@ extern FPTYPE *****LinearMortChange;
 
 extern FPTYPE ***VERTinfo, ***shiftVERT, *TotVERT, *Box_degradedi;
 
-extern FPTYPE *KMIGa_INVERTi, *pFCPINi, *pFCWHTi, *pFCWHSi, *regIDi;
+extern FPTYPE *KMIGa_INVERTi, *regIDi;
 
 extern char *pFCPIN, *pFCWHT, *pFCWHS, *Box_degraded, *regids;
 
@@ -184,11 +186,11 @@ extern FPTYPE wcLayerThick, smLayerThick; /* depth of wc and sm layer */
  * Indices of specific functional groups - these just make things faster - it means we don't need to go searching for
  * particular groups.
  */
-extern int pelagicBactIndex;
-extern int SedBactIndex;
-extern int LabDetIndex;
-extern int RefDetIndex;
-extern int CarrionIndex;
+//extern int pelagicBactIndex;
+//extern int SedBactIndex;
+//extern int LabDetIndex;
+//extern int RefDetIndex;
+//extern int CarrionIndex;
 
 extern int ***DIET_check;
 
@@ -314,34 +316,34 @@ void Build_Diagnostic_NameList(MSEBoxModel *bm);
 void Build_EPI_NameList(MSEBoxModel *bm);
 
 /* The biological process and change of equation function declarations */
-int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
-int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
-int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
 
-int PelagicBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
 
-int SedBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
-int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
-int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
 
-int LabileDetritusProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
-int RefractoryDetritusProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
-int CarrionProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Labile_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Refractory_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Carrion_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
 
 /*
  * The nutrient process functions.
  */
-void DetritalSilicaROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo);
-void RefractoryDetritusROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo);
-void LabileDetritusROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo);
-void CarrionROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo);
+void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo);
+void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo);
+void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo);
+void Carrion_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo);
 
-void AmmoniumROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo);
-void NitrateROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo);
-void MicronutrientROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index,  BoxLayerValues *boxLayerInfo);
-void DONROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index,  BoxLayerValues *boxLayerInfo);
-void OxygenROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index,  BoxLayerValues *boxLayerInfo);
-void DissolvedSilicaROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index,  BoxLayerValues *boxLayerInfo);
+void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo);
+void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo);
+void Micronutrient_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index,  BoxLayerValues *boxLayerInfo);
+void DON_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index,  BoxLayerValues *boxLayerInfo);
+void Oxygen_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index,  BoxLayerValues *boxLayerInfo);
+void Dissolved_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index,  BoxLayerValues *boxLayerInfo);
 
 /* Functions related to larval dispersion */
 int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp);

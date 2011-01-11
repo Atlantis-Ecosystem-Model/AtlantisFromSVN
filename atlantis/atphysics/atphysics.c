@@ -1,60 +1,60 @@
 /*******************************************************************//**
-\file
-\brief Physical routines for general box model
-    File:           atphysics.c
+ \file
+ \brief Physical routines for general box model
+ File:           atphysics.c
 
-    Created:        Fri Nov 25 13:42:58 EST 1994
+ Created:        Fri Nov 25 13:42:58 EST 1994
 
-    Author:         Stephen Walker
-                    CSIRO Division of Oceanography
+ Author:         Stephen Walker
+ CSIRO Division of Oceanography
 
-    Purpose:        Physical routines for general box model
+ Purpose:        Physical routines for general box model
 
-    Arguments:      See each routine below
+ Arguments:      See each routine below
 
-    Revisions:      8/8/2004 EA Fulton
-					Ported across the code from the southeast (sephys) model
+ Revisions:      8/8/2004 EA Fulton
+ Ported across the code from the southeast (sephys) model
 
-					17/11/2004 EA Fulton
-					Converted original routine definitions from
-					void
-					routine_name(blah,blahblah)
-					int blah;
-					FPTYPE blahblah;
+ 17/11/2004 EA Fulton
+ Converted original routine definitions from
+ void
+ routine_name(blah,blahblah)
+ int blah;
+ FPTYPE blahblah;
 
-					to
+ to
 
-					void routine_name(int blah, FPTYPE blahblah)
+ void routine_name(int blah, FPTYPE blahblah)
 
-					24/4/2005 EA Fulton
-					Added constrain_wc
+ 24/4/2005 EA Fulton
+ Added constrain_wc
 
-					21-07-2009 Bec Gorton
-					Changed the error generated when the psschange array in the input file is too small. A more meaningful error
-					message is now displayed.
+ 21-07-2009 Bec Gorton
+ Changed the error generated when the psschange array in the input file is too small. A more meaningful error
+ message is now displayed.
 
-					24-07-2009 Bec Gorton
-					Changed the code that reads in the pss_mult, pss_start, pss_period, pss_mult2, pss_start2, and pss_period2 code
-					to read in arrays of length npss instead of reading in single values. This allows the user to scale each point source differently.
+ 24-07-2009 Bec Gorton
+ Changed the code that reads in the pss_mult, pss_start, pss_period, pss_mult2, pss_start2, and pss_period2 code
+ to read in arrays of length npss instead of reading in single values. This allows the user to scale each point source differently.
 
-					28-10-2009 Bec Gorton
-					Added code to close the salinity and temperature files a final time. This
-					will also free up the array of file names.
+ 28-10-2009 Bec Gorton
+ Added code to close the salinity and temperature files a final time. This
+ will also free up the array of file names.
 
-					17-09-2009 Bec Gorton
-					Added a check of the number of point sources before allocating arrays for the pss_mult, pss_period etc arrays.
+ 17-09-2009 Bec Gorton
+ Added a check of the number of point sources before allocating arrays for the pss_mult, pss_period etc arrays.
 
-					30-09-2009 Bec Gorton
-					Added a bit of code to free up new arrays - leaks found by valgrind.
+ 30-09-2009 Bec Gorton
+ Added a bit of code to free up new arrays - leaks found by valgrind.
 
-					19-04-2010 Bec Gorton
-					Changed the code that read in the pss scaling to allow for each variable in each point source file to be scaled
-					independently.
-					Also removed the pss_mult2 etc variables and now allow any number of pss scales to be defined in the input file.
+ 19-04-2010 Bec Gorton
+ Changed the code that read in the pss scaling to allow for each variable in each point source file to be scaled
+ independently.
+ Also removed the pss_mult2 etc variables and now allow any number of pss scales to be defined in the input file.
 
-					The nutrient_change variable in the input file will now specify the number of changes that will take place,
-					instead of it just being a flag.
-*********************************************************************/
+ The nutrient_change variable in the input file will now specify the number of changes that will take place,
+ instead of it just being a flag.
+ *********************************************************************/
 
 #include <stdio.h>
 #include <string.h>
@@ -67,81 +67,80 @@
 #include <atlantisutil.h>
 
 /* Prototypes for physical routines */
-void    bioturb(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
-void    bioirrig(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
-void    check_neg(MSEBoxModel *bm, FPTYPE ***val, char *msg);
-void    decayBM(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
-void	Eddy_Strength_Update(MSEBoxModel *bm);
-void    gasExchange(MSEBoxModel *bm, FPTYPE ***newwctr);
-void    hdiffBMwc(MSEBoxModel *bm, FPTYPE ***newwctr);
-void    resuspendBM(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogfp);
-void    Saturation_Check(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
-void    settleBMwc(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogfp);
-void    sourceSink(MSEBoxModel *bm, FPTYPE ***newwctr, FILE *llogfp);
-void    salinityBM(MSEBoxModel *bm, FPTYPE ***newwctr);
-void    temperatureBM(MSEBoxModel *bm, FPTYPE ***newwctr);
-void    transportBM(MSEBoxModel *bm, FPTYPE ***newwctr, FILE *llogfp);
-void    vdiffBMwc(MSEBoxModel *bm, FPTYPE ***newwctr);
-void    vertical_mixing(MSEBoxModel *bm, FPTYPE ***newwctr);
+void bioturb(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
+void bioirrig(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
+void check_neg(MSEBoxModel *bm, FPTYPE ***val, char *msg);
+void decayBM(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
+void Eddy_Strength_Update(MSEBoxModel *bm);
+void gasExchange(MSEBoxModel *bm, FPTYPE ***newwctr);
+void hdiffBMwc(MSEBoxModel *bm, FPTYPE ***newwctr);
+void resuspendBM(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogfp);
+void Saturation_Check(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
+void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogfp);
+void sourceSink(MSEBoxModel *bm, FPTYPE ***newwctr, FILE *llogfp);
+void salinityBM(MSEBoxModel *bm, FPTYPE ***newwctr);
+void temperatureBM(MSEBoxModel *bm, FPTYPE ***newwctr);
+void transportBM(MSEBoxModel *bm, FPTYPE ***newwctr, FILE *llogfp);
+void vdiffBMwc(MSEBoxModel *bm, FPTYPE ***newwctr);
+void vertical_mixing(MSEBoxModel *bm, FPTYPE ***newwctr);
 
 /* Pointers to functions for various processes */
 extern FPTYPE (*decay)(FPTYPE c, FPTYPE k, FPTYPE dt);
 
-void freePhysics(MSEBoxModel *bm)
-{
+void freePhysics(MSEBoxModel *bm) {
 	printf("Freeing physics specific arrays\n");
 
 	freeSourceSink(bm);
 	//free(bm->psschange);
 
-//	if(bm->npss > 0){
-//		d_free3d(bm->pss_mult);
-//		i_free3d(bm->pss_period);
-//		i_free3d(bm->pss_start);
-//
-////		d_free1d(bm->nut_mult2);
-////		i_free1d(bm->pss_period2);
-////		i_free1d(bm->pss_start2);
-//	}
+	//	if(bm->npss > 0){
+	//		d_free3d(bm->pss_mult);
+	//		i_free3d(bm->pss_period);
+	//		i_free3d(bm->pss_start);
+	//
+	////		d_free1d(bm->nut_mult2);
+	////		i_free1d(bm->pss_period2);
+	////		i_free1d(bm->pss_start2);
+	//	}
 
 	d_free2d(bm->eddy_seasonal);
 
-    /* Close the hydro file */
-    closeHydroFinal(bm);
-    /* Close the temperature and salinity files */
-    freeTempSalt(bm);
+	/* Close the hydro file */
+	closeHydroFinal(bm);
+	/* Close the temperature and salinity files */
+	freeTempSalt(bm);
 
-    d_free1d(bm->hc);
-    d_free1d(bm->hx);
-    d_free1d(bm->hk);
+	d_free1d(bm->hc);
+	d_free1d(bm->hx);
+	d_free1d(bm->hk);
 
-    freePhysicsStruct(bm);
+	freePhysicsStruct(bm);
 
 }
 
-void Read_PSS_Change(MSEBoxModel *bm, FILE *pfp){
+void Read_PSS_Change(MSEBoxModel *bm, FILE *pfp) {
 	int i, k, s;
 	char str[200];
 	int counter;
 
 	/* Read in information about each pss change */
-	for(s = 0; s < bm->npss; s++){
+	for (s = 0; s < bm->npss; s++) {
 		counter = 0;
 		keyprm_verbose = 1;
 
 		/* Read the number of changes */
 		sprintf(str, "pss%d_numchanges", s);
-		readkeyprm_i(pfp,str,&bm->pss[s].numPssChanges);
-//		fprintf(bm->logFile, "bm->pss[s].numPssChanges = %d\n", bm->pss[s].numPssChanges);
-//		fprintf(bm->logFile, "bm->pss[s].ts.nv = %d\n", bm->pss[s].ts.nv);
+		readkeyprm_i(pfp, str, &bm->pss[s].numPssChanges);
+		//		fprintf(bm->logFile, "bm->pss[s].numPssChanges = %d\n", bm->pss[s].numPssChanges);
+		//		fprintf(bm->logFile, "bm->pss[s].ts.nv = %d\n", bm->pss[s].ts.nv);
 
 		/* Now allocate memory for each of these changes */
-		bm->pss[s].pssChange = AllocInit2DArrayInt(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0);
-		bm->pss[s].pssMult = AllocInit2DArrayDouble(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0.0);
-		bm->pss[s].pssStart = AllocInit2DArrayInt(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0);
-		bm->pss[s].pssPeriod = AllocInit2DArrayInt(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0);
+		bm->pss[s].pssChange = Util_Alloc_Init_2D_Int(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0);
+		bm->pss[s].pssMult = Util_Alloc_Init_2D_Double(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0.0);
+		bm->pss[s].pssStart = Util_Alloc_Init_2D_Int(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0);
+		bm->pss[s].pssPeriod = Util_Alloc_Init_2D_Int(bm->pss[s].ts.nv - 1, bm->pss[s].numPssChanges, 0);
 
-		for(i = 0; i < bm->pss[s].numPssChanges; i++){
+		for (i = 0; i < bm->pss[s].numPssChanges; i++) {
 
 			/* Read the psschange list (pss - point source/sink) */
 
@@ -152,17 +151,17 @@ void Read_PSS_Change(MSEBoxModel *bm, FILE *pfp){
 			sprintf(str, "pss%d_mult%d", s, i);
 			readkeyprm_darray_checked(pfp, no_checking, str, &bm->pss[s].pssMult[i], &counter, bm->pss[s].ts.nv - 1);
 
-			for(k=0; k<bm->pss[s].ts.nv - 1; k++){
+			for (k = 0; k < bm->pss[s].ts.nv - 1; k++) {
 				//fprintf(bm->logFile, "bm->pss[s].pssMult[i][k] = %e\n", bm->pss[s].pssMult[i][k]);
 
-				if(bm->pss[s].pssChange[i][k] && bm->pss[s].pssMult[i][k] < 0)
+				if (bm->pss[s].pssChange[i][k] && bm->pss[s].pssMult[i][k] < 0)
 					quit("pss_mult values must be >0 for point sources that are being scaled.\n");
 			}
 
 			sprintf(str, "pss%d_period%d", s, i);
 			readkeyprm_iarray_checked(pfp, no_checking, str, &bm->pss[s].pssPeriod[i], &counter, bm->pss[s].ts.nv - 1);
-			for(k=0; k<bm->pss[s].ts.nv - 1; k++){
-				if(bm->pss[s].pssChange[i][k] && bm->pss[s].pssPeriod[i][k] <= 0)
+			for (k = 0; k < bm->pss[s].ts.nv - 1; k++) {
+				if (bm->pss[s].pssChange[i][k] && bm->pss[s].pssPeriod[i][k] <= 0)
 					quit("pss_period values must be >0 for point sources that are being scaled.\n");
 			}
 
@@ -172,18 +171,17 @@ void Read_PSS_Change(MSEBoxModel *bm, FILE *pfp){
 	}
 }
 /*******************************************************************..**
-Physics initialisation routine. This routine should be called
-once, after the box model structure has been set up.
-*********************************************************************/
-void initPhysics(MSEBoxModel *bm)
-{
-    int b = 0;
-    int k = 0;
-    int i;
+ Physics initialisation routine. This routine should be called
+ once, after the box model structure has been set up.
+ *********************************************************************/
+void initPhysics(MSEBoxModel *bm) {
+	int b = 0;
+	int k = 0;
+	int i;
 	int counter = 0;
-    static int called = 0;
-    FILE *pfp;
-    char buf[BMSLEN];
+	static int called = 0;
+	FILE *pfp;
+	char buf[BMSLEN];
 	char *reflect = "edge_type";
 	char *eddy_S1 = "eddy_S1";
 	char *eddy_S2 = "eddy_S2";
@@ -197,15 +195,15 @@ void initPhysics(MSEBoxModel *bm)
 	/* Create the physics module structure */
 	allocatePhysicsModule(bm);
 
-    /* Check that routine is only called once */
-    if( called )
+	/* Check that routine is only called once */
+	if (called)
 		quit("initPhysics: routine called multiple times\n");
-    called = 1;
+	called = 1;
 
 	/* Create arrays for horizontal diffusion */
 	bm->max_nconn = 0;
-    for(b=0; b<bm->nbox; b++) {
-		if(bm->boxes[b].nconn > bm->max_nconn)
+	for (b = 0; b < bm->nbox; b++) {
+		if (bm->boxes[b].nconn > bm->max_nconn)
 			bm->max_nconn = bm->boxes[b].nconn;
 	}
 
@@ -213,298 +211,295 @@ void initPhysics(MSEBoxModel *bm)
 	bm->hx = alloc1d(bm->max_nconn);
 	bm->hk = alloc1d(bm->max_nconn);
 
-    /* Open parameter file */
-    if( (pfp=fopen(bm->physprmIfname,"r")) == NULL )
-		quit("initPhysics: can't open parameter file %s\n",bm->physprmIfname);
+	/* Open parameter file */
+	if ((pfp = fopen(bm->physprmIfname, "r")) == NULL)
+		quit("initPhysics: can't open parameter file %s\n", bm->physprmIfname);
 
-    /* Set decay routine */
-    decay = decay_exact;
+	/* Set decay routine */
+	decay = decay_exact;
 
-    /* Set vertical diffusion weights */
-    readkeyprm_d(pfp,"vdiffwt_wc",&bm->a_wc);
-    readkeyprm_d(pfp,"vdiffwt_sed",&bm->a_sed);
+	/* Set vertical diffusion weights */
+	readkeyprm_d(pfp, "vdiffwt_wc", &bm->a_wc);
+	readkeyprm_d(pfp, "vdiffwt_sed", &bm->a_sed);
 
-    /* Read and store water column vertical diffusion parameter */
-    readkeyprm_d(pfp,"wc_kz",&bm->wc_kz);
-    for(b=0; b<bm->nbox; b++) {
+	/* Read and store water column vertical diffusion parameter */
+	readkeyprm_d(pfp, "wc_kz", &bm->wc_kz);
+	for (b = 0; b < bm->nbox; b++) {
 		Box *bp = &bm->boxes[b];
 		// Set the coefficent for each box layer.
-		for(k=1; k<bp->nz; k++)
+		for (k = 1; k < bp->nz; k++)
 			bp->kz[k] = bm->wc_kz;
 
-		for(k=0; k<bm->max_nconn; k++) // TODO: Why is this in here? Shouldn't be here - will be run every loop.
+		for (k = 0; k < bm->max_nconn; k++) // TODO: Why is this in here? Shouldn't be here - will be run every loop.
 			bm->hk[k] = bm->wc_kz;
 	}
 
-    /* Read dz tolerance - water column dz values will be
-     * reset to nominal values whenever they go outside
-     * the range nominal_dz*(1 +- tol)
-     */
-	readkeyprm_d(pfp,"wc_dz_tol",&bm->wc_dz_tol);
+	/* Read dz tolerance - water column dz values will be
+	 * reset to nominal values whenever they go outside
+	 * the range nominal_dz*(1 +- tol)
+	 */
+	readkeyprm_d(pfp, "wc_dz_tol", &bm->wc_dz_tol);
 
+	/* Read sediment related parameters if necessary */
+	if (bm->sednz > 0) {
+		/* Read maximum and minimum sediment layer thickness */
+		readkeyprm_d(pfp, "maxseddz", &bm->maxseddz);
+		readkeyprm_d(pfp, "minseddz", &bm->minseddz);
 
-
-    /* Read sediment related parameters if necessary */
-	if( bm->sednz > 0 ) {
-	/* Read maximum and minimum sediment layer thickness */
-		readkeyprm_d(pfp,"maxseddz",&bm->maxseddz);
-		readkeyprm_d(pfp,"minseddz",&bm->minseddz);
-
-		for(b=0; b<bm->nbox; b++) {
+		for (b = 0; b < bm->nbox; b++) {
 			bm->boxes[b].sm.maxdz = bm->maxseddz;
 			bm->boxes[b].sm.mindz = bm->minseddz;
 		}
-		readkeyprm_d(pfp,"max_erosion",&bm->max_erosion);
+		readkeyprm_d(pfp, "max_erosion", &bm->max_erosion);
 
 		/* Read bio-irrigation rates */
-		readkeyprm_d(pfp,"bi_dissol_kz",&bm->bi_dissol_kz);
-		readkeyprm_d(pfp,"bi_exchange",&bm->bi_exchange);
-		readkeyprm_d(pfp,"bi_injection",&bm->bi_injection);
+		readkeyprm_d(pfp, "bi_dissol_kz", &bm->bi_dissol_kz);
+		readkeyprm_d(pfp, "bi_exchange", &bm->bi_exchange);
+		readkeyprm_d(pfp, "bi_injection", &bm->bi_injection);
 
 		/* Read bio-turbation rates */
-		readkeyprm_d(pfp,"bt_partic_kz",&bm->bt_partic_kz);
-		readkeyprm_d(pfp,"bt_exchange",&bm->bt_exchange);
-		readkeyprm_d(pfp,"bt_expulsion",&bm->bt_expulsion);
+		readkeyprm_d(pfp, "bt_partic_kz", &bm->bt_partic_kz);
+		readkeyprm_d(pfp, "bt_exchange", &bm->bt_exchange);
+		readkeyprm_d(pfp, "bt_expulsion", &bm->bt_expulsion);
 
 		/* Read functional form of depth dependence of
 		 * bio-irrigation and bio-turbation processes
 		 */
-		readkeyprm_s(pfp,"biosedprofile",buf);
+		readkeyprm_s(pfp, "biosedprofile", buf);
 		bm->biosedprofile = tolower(buf[0]);
 		//TODO: Put in error checking here.
 
 		/* Read functional form of depth dependence of
 		 * oxygen distribution
 		 */
-		readkeyprm_s(pfp,"biooxprofile",buf);
+		readkeyprm_s(pfp, "biooxprofile", buf);
 		bm->biooxprofile = tolower(buf[0]);
 		//TODO: Put in error checking here.
 
 		/* Read coefficient used to set baseline temperature for the model
 		 */
-		readkeyprm_d(pfp,"baseline_temp",&bm->baseline_temp);
+		readkeyprm_d(pfp, "baseline_temp", &bm->baseline_temp);
 
 		/* Read coefficient used to set amplitude of temperature variation for the model
 		 */
-		readkeyprm_d(pfp,"temp_ampltiude",&bm->temp_amplitude);
+		readkeyprm_d(pfp, "temp_ampltiude", &bm->temp_amplitude);
 
 		/* Read switch indicating whether or not to constrain water depth
 		 * to a min value of 1m.
 		 */
 		//TODO: Add error checking for flag value. Should use the same function for all
 		// switch inputs
-		readkeyprm_i(pfp,"constrain_wc",&bm->constrain_wc);
+		readkeyprm_i(pfp, "constrain_wc", &bm->constrain_wc);
 
 		/* Read vertical upwelling mixing rate */
-		readkeyprm_d(pfp,"mix_injection",&bm->mix_injection);
+		readkeyprm_d(pfp, "mix_injection", &bm->mix_injection);
 
 		/* Read seasonal vertical upwelling mixing coefficient */
-		readkeyprm_d(pfp,"mix_season_kz",&bm->mix_season_kz);
+		readkeyprm_d(pfp, "mix_season_kz", &bm->mix_season_kz);
 
 		/* Read switch indicating whether or not deep ocean mixing occurs
 		 */
-		readkeyprm_i(pfp,"mix_deep",&bm->mix_deep);
+		readkeyprm_i(pfp, "mix_deep", &bm->mix_deep);
 
 		/* Read depth for deep ocean mixing */
-		readkeyprm_d(pfp,"mix_deep_depth",&bm->mix_deep_depth);
+		readkeyprm_d(pfp, "mix_deep_depth", &bm->mix_deep_depth);
 
 		/* Read switch indicating whether or not to use point sources
 		 */
-		readkeyprm_i(pfp,"injection",&bm->injection);
+		readkeyprm_i(pfp, "injection", &bm->injection);
 
 		/* Read switch indicating whether or not to use atmospheric exchange model
 		 */
-		readkeyprm_i(pfp,"atmospherics",&bm->atmospherics);
+		readkeyprm_i(pfp, "atmospherics", &bm->atmospherics);
 
 		/* Read switch indicating whether or not to use settling model
 		 */
-		readkeyprm_i(pfp,"settling",&bm->settling);
+		readkeyprm_i(pfp, "settling", &bm->settling);
 
 		/* Read switch indicating whether or not to use bioturbation model
 		 * or not	 */
-		readkeyprm_i(pfp,"bioirrigation",&bm->bioirrigation);
+		readkeyprm_i(pfp, "bioirrigation", &bm->bioirrigation);
 
 		/* Read switch indicating whether or not to use bioturbation model
 		 */
-		readkeyprm_i(pfp,"bioturbation",&bm->bioturbation);
+		readkeyprm_i(pfp, "bioturbation", &bm->bioturbation);
 
 		/* Read switch indicating whether or not to use horizontal diffusion model
 		 */
-		readkeyprm_i(pfp,"horiz_diffusion",&bm->horiz_diffusion);
+		readkeyprm_i(pfp, "horiz_diffusion", &bm->horiz_diffusion);
 
 		/* Read switch indicating whether or not to use vertical diffusion model
-		*/
-		readkeyprm_i(pfp,"vert_diffusion",&bm->vert_diffusion);
+		 */
+		readkeyprm_i(pfp, "vert_diffusion", &bm->vert_diffusion);
 
 		/* Read switch indicating whether or not to use forced vertical mixing model
 		 */
-		readkeyprm_i(pfp,"vert_mix",&bm->vert_mix);
+		readkeyprm_i(pfp, "vert_mix", &bm->vert_mix);
 
 		/* Read switch indicating whether or not to use transport model
 		 */
-		readkeyprm_i(pfp,"advect_diffusion",&bm->advect_diffusion);
+		readkeyprm_i(pfp, "advect_diffusion", &bm->advect_diffusion);
 
 		/* Read switch indicating whether or not to use resuspension model
 		 */
-		readkeyprm_i(pfp,"resuspension",&bm->resuspension);
+		readkeyprm_i(pfp, "resuspension", &bm->resuspension);
 
 		/* Read switch indicating whether or not to use decay model in water column
 		 */
-		readkeyprm_i(pfp,"decay_wc",&bm->decay_wc);
+		readkeyprm_i(pfp, "decay_wc", &bm->decay_wc);
 
 		/* Read switch indicating whether or not to use decay model in sediments
 		 */
-		readkeyprm_i(pfp,"decay_sed",&bm->decay_sed);
+		readkeyprm_i(pfp, "decay_sed", &bm->decay_sed);
 
 		/* Read scalar for decay in sediments
 		 */
-		readkeyprm_d(pfp,"decay_sed_scale",&bm->decay_sed_scale);
+		readkeyprm_d(pfp, "decay_sed_scale", &bm->decay_sed_scale);
 
 		/* Read switch indicating whether or not to scale exchanges
 		 */
-		readkeyprm_i(pfp,"scale_transport",&bm->scale_transport);
+		readkeyprm_i(pfp, "scale_transport", &bm->scale_transport);
 
 		/* Read coefficient used in constant scaling of exchanges
 		 */
-		readkeyprm_d(pfp,"prcnt_exchange",&bm->prcnt_exchange);
+		readkeyprm_d(pfp, "prcnt_exchange", &bm->prcnt_exchange);
 
 		/* Read coefficient used in area corrected scaling of exchanges
 		 */
-		readkeyprm_d(pfp,"ka_exchange",&bm->ka_exchange);
+		readkeyprm_d(pfp, "ka_exchange", &bm->ka_exchange);
 
 		/* Read switch indicating whether or not flows (exchanges) can cascade down slopes
-		*/
-		readkeyprm_i(pfp,"cascade_flows",&bm->cascade_flows);
+		 */
+		readkeyprm_i(pfp, "cascade_flows", &bm->cascade_flows);
 
 		/* Read in switches identifying boundaries as standard, absorptive or reflective */
 		counter = bm->nbox;
-		readkeyprm_darray(pfp,reflect,&bnd_type,&counter);
-		for(b=0; b<bm->nbox; b++){
-			bm->boxes[b].edge_type = (int)(bnd_type[b]);
+		readkeyprm_darray(pfp, reflect, &bnd_type, &counter);
+		for (b = 0; b < bm->nbox; b++) {
+			bm->boxes[b].edge_type = (int) (bnd_type[b]);
 		}
 
 		/* Get seasonal eddy info */
-		bm->eddy_seasonal = (FPTYPE **)alloc2d(4,bm->nbox);
-		readkeyprm_darray(pfp,eddy_S1,&eddy_S,&counter);
-		for(b=0; b<bm->nbox; b++){
+		bm->eddy_seasonal = (FPTYPE **) alloc2d(4, bm->nbox);
+		readkeyprm_darray(pfp, eddy_S1, &eddy_S, &counter);
+		for (b = 0; b < bm->nbox; b++) {
 			bm->eddy_seasonal[b][0] = eddy_S[b];
 		}
-		readkeyprm_darray(pfp,eddy_S2,&eddy_S,&counter);
-		for(b=0; b<bm->nbox; b++){
+		readkeyprm_darray(pfp, eddy_S2, &eddy_S, &counter);
+		for (b = 0; b < bm->nbox; b++) {
 			bm->eddy_seasonal[b][1] = eddy_S[b];
 		}
-		readkeyprm_darray(pfp,eddy_S3,&eddy_S,&counter);
-		for(b=0; b<bm->nbox; b++){
+		readkeyprm_darray(pfp, eddy_S3, &eddy_S, &counter);
+		for (b = 0; b < bm->nbox; b++) {
 			bm->eddy_seasonal[b][2] = eddy_S[b];
 		}
-		readkeyprm_darray(pfp,eddy_S4,&eddy_S,&counter);
-		for(b=0; b<bm->nbox; b++){
+		readkeyprm_darray(pfp, eddy_S4, &eddy_S, &counter);
+		for (b = 0; b < bm->nbox; b++) {
 			bm->eddy_seasonal[b][3] = eddy_S[b];
 		}
 
 		/* Read coefficient used in scaling of vertical exchanges by eddies
-		*/
-		readkeyprm_d(pfp,"eddy_mixscale",&bm->eddy_mixscale);
+		 */
+		readkeyprm_d(pfp, "eddy_mixscale", &bm->eddy_mixscale);
 
 		/* Number of gradial nutrient changes that will take place.
 		 */
 
-		readkeyprm_i(pfp,"nutrientchange",&bm->nutrientChange);
+		readkeyprm_i(pfp, "nutrientchange", &bm->nutrientChange);
 
-
-		if(bm->nutrientChange){
+		if (bm->nutrientChange) {
 			Read_PSS_Change(bm, pfp);
 		}
-//		readkeyprm_i(pfp,"maxNumPssChanges",&bm->maxNumPssChanges);
-//		printf("bm->maxNumPssChanges = %d\n", bm->maxNumPssChanges);
+		//		readkeyprm_i(pfp,"maxNumPssChanges",&bm->maxNumPssChanges);
+		//		printf("bm->maxNumPssChanges = %d\n", bm->maxNumPssChanges);
 
 		/* First allocate memory for the list of flags */
-//		bm->psschange = AllocInit3DArrayInt(bm->maxPSSVariables, bm->npss, bm->maxNumPssChanges, 0);
-//
-//		if(bm->npss > 0){
-//			bm->pssNumChanges = AllocInit1DArrayDouble(bm->npss, 0.0);
-//			bm->pss_mult = AllocInit3DArrayDouble(bm->maxPSSVariables, bm->npss, bm->maxNumPssChanges, 0.0);
-//			bm->pss_period = AllocInit3DArrayInt(bm->maxPSSVariables, bm->npss, bm->maxNumPssChanges, 0);
-//			bm->pss_start = AllocInit3DArrayInt(bm->maxPSSVariables, bm->npss, bm->maxNumPssChanges, 0);
-//		}
+		//		bm->psschange = Util_Alloc_Init_3D_Int(bm->maxPSSVariables, bm->npss, bm->maxNumPssChanges, 0);
+		//
+		//		if(bm->npss > 0){
+		//			bm->pssNumChanges = Util_Alloc_Init_1D_Double(bm->npss, 0.0);
+		//			bm->pss_mult = Util_Alloc_Init_3D_Double(bm->maxPSSVariables, bm->npss, bm->maxNumPssChanges, 0.0);
+		//			bm->pss_period = Util_Alloc_Init_3D_Int(bm->maxPSSVariables, bm->npss, bm->maxNumPssChanges, 0);
+		//			bm->pss_start = Util_Alloc_Init_3D_Int(bm->maxPSSVariables, bm->npss, bm->maxNumPssChanges, 0);
+		//		}
 
-//		/* Read in information about each pss change */
-//		Read_PSS_Change(bm, pfp);
+		//		/* Read in information about each pss change */
+		//		Read_PSS_Change(bm, pfp);
 
-//		for(i = 0; i < bm->numPssChanges; i++){
-//			/* Read the psschange list (pss - point source/sink) */
-//			counter = 0;
-//			keyprm_verbose = 1;
-//			readkeyprm_iarray_checked(pfp, binary_check, "psschange", &bm->psschange[i], &counter, bm->npss);
-//
-//			/* Read the rest of the nutrient change parameters */
-//			readkeyprm_darray_checked(pfp, no_checking, "pss_mult", &bm->pss_mult[i], &counter, bm->npss);
-//
-//			for(k=0; k<bm->npss; k++){
-//				if(bm->psschange[k] && bm->nut_mult[k] < 0)
-//					quit("pss_mult values must be >0 for point sources that are being scaled.\n");
-//			}
-//
-//			readkeyprm_iarray_checked(pfp, no_checking, "pss_period", &bm->pss_period[i], &counter, bm->npss);
-//			for(k=0; k<bm->npss; k++){
-//				if(bm->psschange[k] && bm->pss_period[k] <= 0)
-//					quit("pss_period values must be >0 for point sources that are being scaled.\n");
-//			}
-//
-//			readkeyprm_iarray_checked(pfp, no_checking, "pss_start", &bm->pss_start[i], &counter, bm->npss);
-//		}
+		//		for(i = 0; i < bm->numPssChanges; i++){
+		//			/* Read the psschange list (pss - point source/sink) */
+		//			counter = 0;
+		//			keyprm_verbose = 1;
+		//			readkeyprm_iarray_checked(pfp, binary_check, "psschange", &bm->psschange[i], &counter, bm->npss);
+		//
+		//			/* Read the rest of the nutrient change parameters */
+		//			readkeyprm_darray_checked(pfp, no_checking, "pss_mult", &bm->pss_mult[i], &counter, bm->npss);
+		//
+		//			for(k=0; k<bm->npss; k++){
+		//				if(bm->psschange[k] && bm->nut_mult[k] < 0)
+		//					quit("pss_mult values must be >0 for point sources that are being scaled.\n");
+		//			}
+		//
+		//			readkeyprm_iarray_checked(pfp, no_checking, "pss_period", &bm->pss_period[i], &counter, bm->npss);
+		//			for(k=0; k<bm->npss; k++){
+		//				if(bm->psschange[k] && bm->pss_period[k] <= 0)
+		//					quit("pss_period values must be >0 for point sources that are being scaled.\n");
+		//			}
+		//
+		//			readkeyprm_iarray_checked(pfp, no_checking, "pss_start", &bm->pss_start[i], &counter, bm->npss);
+		//		}
 
 
-//		/* Read the psschange list (pss - point source/sink) */
-//		counter = 0;
-//		keyprm_verbose = 1;
-//		readkeyprm_iarray_checked(pfp, binary_check, "psschange", &bm->psschange, &counter, bm->npss);
-//
-//		/* Read the rest of the nutrient change parameters */
-//		readkeyprm_darray_checked(pfp, no_checking, "pss_mult", &bm->nut_mult, &counter, bm->npss);
-//
-//		for(k=0; k<bm->npss; k++){
-//			if(bm->psschange[k] && bm->nut_mult[k] < 0)
-//				quit("pss_mult values must be >0 for point sources that are being scaled.\n");
-//		}
-//
-//		readkeyprm_iarray_checked(pfp, no_checking, "pss_period", &bm->pss_period, &counter, bm->npss);
-//		for(k=0; k<bm->npss; k++){
-//			if(bm->psschange[k] && bm->pss_period[k] <= 0)
-//				quit("pss_period values must be >0 for point sources that are being scaled.\n");
-//		}
-//
-//		readkeyprm_iarray_checked(pfp, no_checking, "pss_start", &bm->pss_start, &counter, bm->npss);
-//
-//		readkeyprm_i(pfp,"nutrientchange2",&bm->change2);
-//		if(bm->change2){
-//
-//			readkeyprm_darray_checked(pfp, no_checking, "pss_mult2", &bm->nut_mult2, &counter, bm->npss);
-//
-//			for(k=0; k<bm->npss; k++){
-//				printf("bm->psschange[%d] = %e\n", k, bm->nut_mult2[k] );
-//				if(bm->psschange[k] && bm->nut_mult2[k] < 0)
-//					quit("pss_mult2 values must be >0 for point sources that are being scaled.\n");
-//			}
-//
-//			readkeyprm_darray_checked(pfp, no_checking, "pss_period2", &bm->pss_period2, &counter, bm->npss);
-//			for(k=0; k<bm->npss; k++){
-//				if(bm->psschange[k] && bm->pss_period2[k] <= 0)
-//					quit("pss_period2 values must be >0 for point sources that are being scaled.\n");
-//			}
-//
-//			readkeyprm_darray_checked(pfp, no_checking, "pss_start2", &bm->pss_start2, &counter, bm->npss);
-//		}
+		//		/* Read the psschange list (pss - point source/sink) */
+		//		counter = 0;
+		//		keyprm_verbose = 1;
+		//		readkeyprm_iarray_checked(pfp, binary_check, "psschange", &bm->psschange, &counter, bm->npss);
+		//
+		//		/* Read the rest of the nutrient change parameters */
+		//		readkeyprm_darray_checked(pfp, no_checking, "pss_mult", &bm->nut_mult, &counter, bm->npss);
+		//
+		//		for(k=0; k<bm->npss; k++){
+		//			if(bm->psschange[k] && bm->nut_mult[k] < 0)
+		//				quit("pss_mult values must be >0 for point sources that are being scaled.\n");
+		//		}
+		//
+		//		readkeyprm_iarray_checked(pfp, no_checking, "pss_period", &bm->pss_period, &counter, bm->npss);
+		//		for(k=0; k<bm->npss; k++){
+		//			if(bm->psschange[k] && bm->pss_period[k] <= 0)
+		//				quit("pss_period values must be >0 for point sources that are being scaled.\n");
+		//		}
+		//
+		//		readkeyprm_iarray_checked(pfp, no_checking, "pss_start", &bm->pss_start, &counter, bm->npss);
+		//
+		//		readkeyprm_i(pfp,"nutrientchange2",&bm->change2);
+		//		if(bm->change2){
+		//
+		//			readkeyprm_darray_checked(pfp, no_checking, "pss_mult2", &bm->nut_mult2, &counter, bm->npss);
+		//
+		//			for(k=0; k<bm->npss; k++){
+		//				printf("bm->psschange[%d] = %e\n", k, bm->nut_mult2[k] );
+		//				if(bm->psschange[k] && bm->nut_mult2[k] < 0)
+		//					quit("pss_mult2 values must be >0 for point sources that are being scaled.\n");
+		//			}
+		//
+		//			readkeyprm_darray_checked(pfp, no_checking, "pss_period2", &bm->pss_period2, &counter, bm->npss);
+		//			for(k=0; k<bm->npss; k++){
+		//				if(bm->psschange[k] && bm->pss_period2[k] <= 0)
+		//					quit("pss_period2 values must be >0 for point sources that are being scaled.\n");
+		//			}
+		//
+		//			readkeyprm_darray_checked(pfp, no_checking, "pss_start2", &bm->pss_start2, &counter, bm->npss);
+		//		}
 
-        /* Calculate initial sediment parameters such as
-         * porosity and critical shear stress.
-         */
-		for(b=0; b<bm->nbox; b++) {
+		/* Calculate initial sediment parameters such as
+		 * porosity and critical shear stress.
+		 */
+		for (b = 0; b < bm->nbox; b++) {
 			// Get the index of the top layer
 			k = bm->boxes[b].sm.topk;
 
 			//TODO: Fix strange code.
-			if(bm->boxes[b].sm.porosity[k] > 0.0)
+			if (bm->boxes[b].sm.porosity[k] > 0.0)
 				k = 0;
 			else
 				sedprops(bm);
@@ -515,96 +510,94 @@ void initPhysics(MSEBoxModel *bm)
 
 	//TODO: Re-write so that you find the index of the tracer first and
 	// then loop through each box.
-	for(b=0; b<bm->nbox; b++){
-		for(i=0; i<bm->ntracer; i++){
+	for (b = 0; b < bm->nbox; b++) {
+		for (i = 0; i < bm->ntracer; i++) {
 
-			if(bm->mix_deep && (bm->mix_deep_depth > bm->boxes[b].botz)){
-				if(!strcmp(bm->tinfo[i].name, "NH3"))
+			if (bm->mix_deep && (bm->mix_deep_depth > bm->boxes[b].botz)) {
+				if (!strcmp(bm->tinfo[i].name, "NH3"))
 					bm->boxes[b].bottNH = bm->boxes[b].tr[0][i];
-				else if(!strcmp(bm->tinfo[i].name, "NO3"))
+				else if (!strcmp(bm->tinfo[i].name, "NO3"))
 					bm->boxes[b].bottNO = bm->boxes[b].tr[0][i];
-				else if(!strcmp(bm->tinfo[i].name, "Si"))
+				else if (!strcmp(bm->tinfo[i].name, "Si"))
 					bm->boxes[b].bottSi = bm->boxes[b].tr[0][i];
-				else if(!strcmp(bm->tinfo[i].name, "MicroNut"))
+				else if (!strcmp(bm->tinfo[i].name, "MicroNut"))
 					bm->boxes[b].bottFe = bm->boxes[b].tr[0][i];
 			}
 		}
 	}
-
 
 	/* Free local vectors */
 	free1d(bnd_type);
 	free1d(eddy_S);
 
 	/* close parameter file */
-    fclose(pfp);
+	fclose(pfp);
 }
 
 /*******************************************************************//**
-Routine to implement physical processes for 1 timestep
-*********************************************************************/
-void physics(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogfp)
-{
+ Routine to implement physical processes for 1 timestep
+ *********************************************************************/
+void physics(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogfp) {
 	/* Add source/sink terms for this time */
-    if (bm->injection == 1)
-		sourceSink(bm,newwctr,llogfp);
+	if (bm->injection == 1)
+		sourceSink(bm, newwctr, llogfp);
 
 	/* Gas exchange with atmosphere */
-    if (bm->atmospherics == 1)
+	if (bm->atmospherics == 1)
 		gasExchange(bm, newwctr);
 
 	/* Decay in water column and sediments */
 	if (bm->decay_wc == 1 || bm->decay_sed == 1)
-		decayBM(bm,newwctr,newsedtr);
+		decayBM(bm, newwctr, newsedtr);
 
 	/* Resuspension, sediments.
-     * This should be done before settling so that coarse
-     * particles which are resuspended immediately fall
-     * out again and are not transported elsewhere in
-     * the model by the transport process below
-     */
+	 * This should be done before settling so that coarse
+	 * particles which are resuspended immediately fall
+	 * out again and are not transported elsewhere in
+	 * the model by the transport process below
+	 */
 	if (bm->resuspension == 1)
-		resuspendBM(bm,newwctr,newsedtr,llogfp);
+		resuspendBM(bm, newwctr, newsedtr, llogfp);
 
-    /* Settling, water column. This routine
-     * calls the deposit() routine to
-     * add material to the sediments.
-     */
+	/* Settling, water column. This routine
+	 * calls the deposit() routine to
+	 * add material to the sediments.
+	 */
 	if (bm->settling == 1)
-		settleBMwc(bm,newwctr,newsedtr,llogfp);
+		settleBMwc(bm, newwctr, newsedtr, llogfp);
 
-    /* FIX - Compaction, sediments */
+	/* FIX - Compaction, sediments */
 
-    /* Bioirrigation */
+	/* Bioirrigation */
 	if (bm->bioirrigation == 1)
-		bioirrig(bm,newwctr,newsedtr);
+		bioirrig(bm, newwctr, newsedtr);
 
 	/* Bioturbation - only do it if switched on */
 	if (bm->bioturbation == 1)
-		bioturb(bm,newwctr,newsedtr);
+		bioturb(bm, newwctr, newsedtr);
 
-    /* FIX - There may be other non-biological processes,
-     * such as pressure gradient driven flows, which cause
-     * diffusion and exchange - see Ian Websters summary
-     * paper
-     */
+	/* FIX - There may be other non-biological processes,
+	 * such as pressure gradient driven flows, which cause
+	 * diffusion and exchange - see Ian Websters summary
+	 * paper
+	 */
 
-    /* Horizontal diffusion - this should really be covered
+	/* Horizontal diffusion - this should really be covered
 	 * in the transport model, but if all else fails in fine
 	 * estuarine boxes use this rather than panic.
-     */
+	 */
 	if (bm->horiz_diffusion == 1)
-		hdiffBMwc(bm,newwctr);
+		hdiffBMwc(bm, newwctr);
 
 	/* Vertical diffusion within water column.
-     * This process should be done after all other non-forced
-     * vertical processes, so that vertical gradients
-     * introduced by sources and sinks (or other things)
-     * have a chance to be smeared out before the next
-     * time step.
-     */
+	 * This process should be done after all other non-forced
+	 * vertical processes, so that vertical gradients
+	 * introduced by sources and sinks (or other things)
+	 * have a chance to be smeared out before the next
+	 * time step.
+	 */
 	if (bm->vert_diffusion == 1)
-		vdiffBMwc(bm,newwctr);
+		vdiffBMwc(bm, newwctr);
 
 	/* Vertical mixing. This is forced mixing to compensate for
 	 * the lack of vertical mixing and exchange in some sets
@@ -612,77 +605,71 @@ void physics(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogf
 	 * Allows for upwelling even when only explicitly
 	 * have horizontal transport information */
 	if (bm->vert_mix == 1)
-		vertical_mixing(bm,newwctr);
+		vertical_mixing(bm, newwctr);
 
-	 /* Transport, water column.
-     * This should be the last of the explicit physics processes
-     * to be done.
-     */
+	/* Transport, water column.
+	 * This should be the last of the explicit physics processes
+	 * to be done.
+	 */
 
 	if (bm->advect_diffusion == 1)
-	    transportBM(bm,newwctr,llogfp);
-
+		transportBM(bm, newwctr, llogfp);
 
 	/* Temperature forcing in the water column.
-     */
+	 */
 	if (bm->use_tempfiles)
-	    temperatureBM(bm,newwctr);
+		temperatureBM(bm, newwctr);
 
 	/* Salinity forcing in the water column.
-     */
+	 */
 	if (bm->use_saltfiles)
-	    salinityBM(bm,newwctr);
+		salinityBM(bm, newwctr);
 
 	/* Update eddy values */
 	Eddy_Strength_Update(bm);
 
 	/* Saturation check - make sure everything
-	is still in whack before continuing */
-	Saturation_Check(bm,newwctr,newsedtr);
+	 is still in whack before continuing */
+	Saturation_Check(bm, newwctr, newsedtr);
 
 }
 
-void check_vals(MSEBoxModel *bm, FPTYPE ***val, int nz, char *msg)
-{
-    int b = 0, k = 0, n = 0;
+void check_vals(MSEBoxModel *bm, FPTYPE ***val, int nz, char *msg) {
+	int b, k, n;
 
-    /*
-    fprintf(stderr,"check_neg start: %s\n",msg);
-     */
-    for( b=0; b<bm->nbox; b++) {
-	for(k=0; k<nz; k++) {
-	    for(n=0; n<bm->ntracer; n++) {
-		if( isnan(val[b][k][n]) )
-		    fprintf(stderr,"%s NaN (%e) b=%d k=%d, %s\n",bm->tinfo[n].name,val[b][k][n],b,k,msg);
+	/*
+	 fprintf(stderr,"check_neg start: %s\n",msg);
+	 */
+	for (b = 0; b < bm->nbox; b++) {
+		for (k = 0; k < nz; k++) {
+			for (n = 0; n < bm->ntracer; n++) {
+				if (isnan(val[b][k][n]))
+					fprintf(stderr, "%s NaN (%e) b=%d k=%d, %s\n", bm->tinfo[n].name, val[b][k][n], b, k, msg);
 
-		if( strcmp(bm->tinfo[n].name,"Oxygen") == 0 )
-		    continue;
-		if( strcmp(bm->tinfo[n].name,"X2") == 0 )
-		    continue;
+				if (strcmp(bm->tinfo[n].name, "Oxygen") == 0)
+					continue;
+				if (strcmp(bm->tinfo[n].name, "X2") == 0)
+					continue;
 
-		if( val[b][k][n] < 0 )
-		    fprintf(stderr,"%s negative (%e) b=%d k=%d, %s\n",bm->tinfo[n].name,val[b][k][n],b,k,msg);
-	    }
+				if (val[b][k][n] < 0)
+					fprintf(stderr, "%s negative (%e) b=%d k=%d, %s\n", bm->tinfo[n].name, val[b][k][n], b, k, msg);
+			}
+		}
 	}
-    }
 }
 
 /*********************************************************************//**
-Routine to determine current strength of seasonally changing eddies
-*/
-void Eddy_Strength_Update(MSEBoxModel *bm)
-{
+ Routine to determine current strength of seasonally changing eddies
+ */
+void Eddy_Strength_Update(MSEBoxModel *bm) {
 	int b = 0;
 	int qrt = bm->QofY;
 
-	for(b=0; b<bm->nbox; b++) {
-		if(qrt < 3)
-			bm->boxes[b].eddy = bm->HowFar * (bm->eddy_seasonal[b][qrt+1] - bm->eddy_seasonal[b][qrt])
-				+ bm->eddy_seasonal[b][qrt];
+	for (b = 0; b < bm->nbox; b++) {
+		if (qrt < 3)
+			bm->boxes[b].eddy = bm->HowFar * (bm->eddy_seasonal[b][qrt + 1] - bm->eddy_seasonal[b][qrt]) + bm->eddy_seasonal[b][qrt];
 		else
-			bm->boxes[b].eddy = bm->HowFar * (bm->eddy_seasonal[b][0] - bm->eddy_seasonal[b][qrt])
-				+ bm->eddy_seasonal[b][qrt];
-
+			bm->boxes[b].eddy = bm->HowFar * (bm->eddy_seasonal[b][0] - bm->eddy_seasonal[b][qrt]) + bm->eddy_seasonal[b][qrt];
 
 	}
 	return;

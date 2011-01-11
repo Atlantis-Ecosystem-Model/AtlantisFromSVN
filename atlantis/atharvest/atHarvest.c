@@ -6,7 +6,7 @@
  \author Beth Fulton 8/8/2004
 
 
-<b>Revisions:</b>
+ <b>Revisions:</b>
 
  8/8/2004 Created from the semanage.c file
 
@@ -79,7 +79,6 @@
 #include <math.h>
 #include <atHarvest.h>
 #include <atHarvestPrivate.h>
-
 
 /**
  *	These routines are called from Box_Bio_Process() and initialise the fisheries arrays for use in
@@ -189,7 +188,8 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 		printf("Initialise fisheries arrays\n");
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].isFished == TRUE) {
+		/* really shouldn't be including impacted species but had to to get vicMPA WDG to work */
+		if (FunctGroupArray[sp].isFished == TRUE) { // || FunctGroupArray[sp].isImpacted == TRUE) {
 			for (n = 0; n < bm->K_num_fisheries; n++) {
 
 				bm->TripCatch[sp][n] += bm->Catch[ij][sp][n][nl];
@@ -198,15 +198,15 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 				bm->CumCatch[sp][n][ij][nl] += bm->Catch[ij][sp][n][nl];
 
 				/**
-				 //	if(k == FPO_id &&  bm->Catch[ij][k][n][nl] > 0)
-				 //					fprintf(llogfp, "Time: %e, %s %s box-%d-%d uncorrectTotCumCatch: %e, TotCumCatch: %e TotCumBiCatch: %e, CumCatch: %e, Catch: %e\n",
-				 //						bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[n].fisheryCode,
-				 //						ij, nl,
-				 //                        TotCumCatch[sp][n],
-				 //						TotCumCatch[sp][n] * bm->X_CN * mg_2_kg,
-				 //						bm->TotCumBiCatch[sp][n],
-				 //						bm->CumCatch[sp][n][ij][nl],
-				 //						bm->Catch[ij][sp][n][nl] * bm->X_CN * mg_2_kg);
+				 if(strcmp(FunctGroupArray[sp].groupCodesp, "BMD") == 0) &&  bm->Catch[ij][k][n][nl] > 0)
+				 fprintf(llogfp, "Time: %e, %s %s box-%d-%d uncorrectTotCumCatch: %e, TotCumCatch: %e TotCumBiCatch: %e, CumCatch: %e, Catch: %e\n",
+				 bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[n].fisheryCode,
+				 ij, nl,
+				 TotCumCatch[sp][n],
+				 TotCumCatch[sp][n] * bm->X_CN * mg_2_kg,
+				 bm->TotCumBiCatch[sp][n],
+				 bm->CumCatch[sp][n][ij][nl],
+				 bm->Catch[ij][sp][n][nl] * bm->X_CN * mg_2_kg);
 				 **/
 
 				bm->Catch[ij][sp][n][nl] = 0.0;
@@ -304,8 +304,11 @@ void Harvest_Refresh_Fishing_Stats(MSEBoxModel *bm) {
 	if (verbose)
 		printf("Resetting fisheries statistics\n");
 
+	fprintf(bm->logFile, "Reset fishStat to 0\n");
+
 	for (b = 0; b < bm->nbox; b++) {
-		for (id = bm->min_fstatid; id < bm->max_fstatid + 1; id++) {
+		//for (id = bm->min_fstatid; id < bm->max_fstatid + 1; id++) {
+		for (id = 0; id < bm->nfstat; id++) {
 			bm->boxes[b].fishstat[id] = 0;
 		}
 	}
@@ -336,8 +339,8 @@ void Harvest_Set_Fishery_Active(MSEBoxModel *bm, FILE *llogfp) {
  *	impacted by fishing and then determines the numbers caught and discarded.
  *	It incorporates fishing induced incidental mortality on fish and invertebrates.
  */
-void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE SC, FPTYPE RC, FPTYPE NUMS, FPTYPE **FishingRes, FPTYPE *numsdead,
-		FPTYPE *waste) {
+void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE SC, FPTYPE RC, FPTYPE NUMS, FPTYPE **FishingRes,
+		FPTYPE *numsdead, FPTYPE *waste) {
 	FPTYPE w_on_a, li_a, li_b, wi, li, loadDetFC, FCtoDR, SPtoFC, fishing, age_catch, discards, Wgt, Dens, Biom, deadnums, age_discard, vert_scale,
 			gear_change_scale, discard_change_scale, survivors, quota, prop_dis_dead, flagrecfish, fishery_start, fishery_end, loadFC, mpa_losses;
 	int i, j, nf, sp, stage, age_mat, flagspfish, flagmanage, flagimposecatch, boxkey_id;
@@ -357,19 +360,15 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 	} else
 		do_debug_dis_orig = 0;
 
-	if((((bm->debug == debug_econeffort) && (!bm->debug_it)) || (bm->debug == debug_econ)) && ((guildcase == bm->which_check) || (bm->which_check == not_tracking_flux)) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt <= bm->checkstop)){
+	if ((((bm->debug == debug_econeffort) && (!bm->debug_it)) || (bm->debug == debug_econ)) && ((guildcase == bm->which_check) || (bm->which_check
+			== not_tracking_flux)) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt
+			<= bm->checkstop)) {
 		do_debug_econ_orig = 1;
 	} else
 		do_debug_econ_orig = 0;
 
 	//fprintf(llogfp,"Time: %e, %s, do_debug_orig: %d (debug: %d which_check: %s, checkbox: %d, checkstart: %e, checkstop: %e\n",
 	//	bm->dayt, bm->spNAME[guildcase], do_debug_orig, bm->debug, bm->spNAME[bm->which_check], bm->checkbox, bm->checkstart, bm->checkstop);
-
-	if(verbose > 1)
-		printf("Fishing and Bycatch\n");
-
-	//if(do_debug_orig || do_debug_dis_orig)
-	//	fprintf(llogfp, "Fishing and bycatch %d:%d, SC = %.20e, RC = %.20e, NUMS = %.20e\n", guildcase, chrt, SC, RC, NUMS);
 
 	if (verbose > 1)
 		printf("Fishing and Bycatch\n");
@@ -464,23 +463,23 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 			/* As must mean which fleet >= K_num_fisheries */
 			do_debug = 1;
 		}
-		if(do_debug_dis_orig && (bm->which_fleet < bm->K_num_fisheries)){
-			if(bm->which_fleet == nf)
+		if (do_debug_dis_orig && (bm->which_fleet < bm->K_num_fisheries)) {
+			if (bm->which_fleet == nf)
 				do_debug_dis = 1;
 			else
 				do_debug_dis = 0;
-		} else if(do_debug_dis_orig){
+		} else if (do_debug_dis_orig) {
 			/* As must mean which fleet >= K_num_fisheries */
 			do_debug_dis = 1;
 		}
 
 		//if(do_debug_econ_orig && (bm->which_fleet < bm->K_num_fisheries)){
-		if(do_debug_econ_orig && (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model)){
-			if(bm->which_fleet == nf)
+		if (do_debug_econ_orig && (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model)) {
+			if (bm->which_fleet == nf)
 				do_debug_econ = 1;
 			else
 				do_debug_econ = 0;
-		} else if(do_debug_econ_orig){
+		} else if (do_debug_econ_orig) {
 			/* As must mean which fleet >= K_num_fisheries */
 			do_debug_econ = 1;
 		}
@@ -512,13 +511,13 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 		}
 
 		//if(do_debug)
-		fprintf(llogfp, "Catch Outcomes %s:%d SPtoFC = %.20e\n", FunctGroupArray[sp].groupCode, chrt, SPtoFC);
+		//fprintf(llogfp, "Catch Outcomes %s:%d SPtoFC = %.20e\n", FunctGroupArray[sp].groupCode, chrt, SPtoFC);
 
 		/* Fisheries discarding - assumes all discards are dead
 		 * This is the proportion caught that is discarded
 		 */
-		loadDetFC = Get_Discards(bm, guildcase, chrt, stage, nf, do_debug, do_debug_econ, flagimposecatch, boxkey_id, Biom, li, vert_scale, loadFC, &SPtoFC, &quota,
-				mpa_losses, llogfp);
+		loadDetFC = Get_Discards(bm, guildcase, chrt, stage, nf, do_debug, do_debug_econ, flagimposecatch, boxkey_id, Biom, li, vert_scale, loadFC, &SPtoFC,
+				&quota, mpa_losses, llogfp);
 
 		/* Calculate total discards - minus any that are discarded and survive the experience */
 		FCtoDR = loadDetFC * SPtoFC * prop_dis_dead;
@@ -530,12 +529,12 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 		(*waste) += FCtoDR;
 
 		/**/
-		//if (!(_finite(*waste))) {
-		fprintf(llogfp, "Time: %e, %d-%d %s-%d (sp%d-cat%d) %s waste: %e, loatDetFC final: %e (FCtoDR: %e, SPtoFC: %e, prop_dis_dead: %e)\n", bm->dayt,
-				bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, chrt, sp, guildcase, FisheryArray[nf].fisheryCode, (*waste), loadDetFC, FCtoDR, SPtoFC,
-				prop_dis_dead);
+		if (!(_finite(*waste))) {
+			fprintf(llogfp, "Time: %e, %d-%d %s-%d (sp%d-cat%d) %s waste: %e, loatDetFC final: %e (FCtoDR: %e, SPtoFC: %e, prop_dis_dead: %e)\n", bm->dayt,
+					bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, chrt, sp, guildcase, FisheryArray[nf].fisheryCode, (*waste), loadDetFC,
+					FCtoDR, SPtoFC, prop_dis_dead);
 
-		//	}
+		}
 		/**/
 
 		/* Total landed catch */
@@ -576,16 +575,16 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 
 		/**/
 
-//		if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
-//			fprintf(llogfp,"time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, Catchsum: %e (vs quota: %e), DiscardSum: %e\n",
-//				bm->dayt, FunctGroupArray[sp].groupCode, chrt, FisheryArray[nf].fisheryCode, bm->current_box, bm->current_layer, CatchSum[sp][tscocatch_id], bm->TACamt[sp][nf][now_id] * kg_2_mg / bm->X_CN, CatchSum[sp][tscodiscard_id]);
-//			fprintf(llogfp,"time: %e, fishres: %e, totbiom: %e, SPtoFC: %e, Wgt: %e, bm->cell_vol: %e, fishing: %e, discards: %e, loadDetFC: %e prop_dis_dead: %e, survivors: %e, FCtoDR: %e\n",
-//				bm->dayt, FishingRes[nf][Catch_result_id], Biom * bm->cell_vol, SPtoFC, Wgt, bm->cell_vol, fishing, discards, loadDetFC, prop_dis_dead, survivors, FCtoDR);
-//			fprintf(llogfp,"(quota: %e, TripCatch: %e, catch_allowed: %e, TotCumCatch: %e, prop_within: %e)\n",
-//				quota, bm->TripCatch[sp][nf], bm->SP_FISHERYprms[guildcase][nf][catch_allowed], bm->TotCumCatch[sp][nf], bm->prop_within);
-//			fprintf(llogfp,"Effort[%d][%d]: %e, sel: %e, p_fished: %e, q: %e, FCvol: %e, FCescape: %e\n",
-//				 bm->current_box, nf, bm->Effort[bm->current_box][nf], sel, p_fished, q, FCvol, FCescape);
-//		}
+		//		if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
+		//			fprintf(llogfp,"time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, Catchsum: %e (vs quota: %e), DiscardSum: %e\n",
+		//				bm->dayt, FunctGroupArray[sp].groupCode, chrt, FisheryArray[nf].fisheryCode, bm->current_box, bm->current_layer, CatchSum[sp][tscocatch_id], bm->TACamt[sp][nf][now_id] * kg_2_mg / bm->X_CN, CatchSum[sp][tscodiscard_id]);
+		//			fprintf(llogfp,"time: %e, fishres: %e, totbiom: %e, SPtoFC: %e, Wgt: %e, bm->cell_vol: %e, fishing: %e, discards: %e, loadDetFC: %e prop_dis_dead: %e, survivors: %e, FCtoDR: %e\n",
+		//				bm->dayt, FishingRes[nf][Catch_result_id], Biom * bm->cell_vol, SPtoFC, Wgt, bm->cell_vol, fishing, discards, loadDetFC, prop_dis_dead, survivors, FCtoDR);
+		//			fprintf(llogfp,"(quota: %e, TripCatch: %e, catch_allowed: %e, TotCumCatch: %e, prop_within: %e)\n",
+		//				quota, bm->TripCatch[sp][nf], bm->SP_FISHERYprms[guildcase][nf][catch_allowed], bm->TotCumCatch[sp][nf], bm->prop_within);
+		//			fprintf(llogfp,"Effort[%d][%d]: %e, sel: %e, p_fished: %e, q: %e, FCvol: %e, FCescape: %e\n",
+		//				 bm->current_box, nf, bm->Effort[bm->current_box][nf], sel, p_fished, q, FCvol, FCescape);
+		//		}
 
 		/* Update fisheries performance indices */
 		harvestindx[nf][avg_sze_id] += fishing;
@@ -614,39 +613,39 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 	int FC_likeREEF, FC_likeFLAT, FC_likeSOFT, FC_likeCANYON;
 
 	/* Group's habitat preferences */
-	sp_likeREEF = bm->HABITATlike[sp][stage][REEFcover_id];
-	sp_likeFLAT = bm->HABITATlike[sp][stage][FLATcover_id];
-	sp_likeSOFT = bm->HABITATlike[sp][stage][SOFTcover_id];
-	sp_likeCANYON = bm->HABITATlike[sp][stage][CANYONcover_id];
+	sp_likeREEF = bm->HABITATlike[sp][stage][bm->REEFcover_id];
+	sp_likeFLAT = bm->HABITATlike[sp][stage][bm->FLATcover_id];
+	sp_likeSOFT = bm->HABITATlike[sp][stage][bm->SOFTcover_id];
+	sp_likeCANYON = bm->HABITATlike[sp][stage][bm->CANYONcover_id];
 
 	/* Fisheries' habitat preferences */
-	FC_likeREEF = bm->FC_HABITATlike[nf][REEFcover_id];
-	FC_likeFLAT = bm->FC_HABITATlike[nf][FLATcover_id];
-	FC_likeSOFT = bm->FC_HABITATlike[nf][SOFTcover_id];
-	FC_likeCANYON = bm->FC_HABITATlike[nf][CANYONcover_id];
+	FC_likeREEF = bm->FC_HABITATlike[nf][bm->REEFcover_id];
+	FC_likeFLAT = bm->FC_HABITATlike[nf][bm->FLATcover_id];
+	FC_likeSOFT = bm->FC_HABITATlike[nf][bm->SOFTcover_id];
+	FC_likeCANYON = bm->FC_HABITATlike[nf][bm->CANYONcover_id];
 
 	//	fprintf(bm->logFile, "sp_likeREEF = %d, sp_likeFLAT = %d, sp_likeSOFT = %d, sp_likeCANYON = %d\n", sp_likeREEF, sp_likeFLAT, sp_likeSOFT, sp_likeCANYON);
 	//	fprintf(bm->logFile, "FC_likeREEF = %d, FC_likeFLAT = %d, FC_likeSOFT = %d, FC_likeCANYON = %d\n", FC_likeREEF, FC_likeFLAT, FC_likeSOFT, FC_likeCANYON);
 	//	fprintf(bm->logFile, "check1 = %d, check2 = %d, check3 = %d, check4 = %d\n", check1, check2, check3, check4);
 	//
-	//	fprintf(bm->logFile, "b = %d, bm->coveramt[FLATcover_id][b] = %e, bm->coveramt[REEFcover_id][b] = %e, bm->coveramt[SOFTcover_id][b] = %e, bm->coveramt[CANYONcover_id][b] = %e\n", b, bm->coveramt[FLATcover_id][b], bm->coveramt[REEFcover_id][b], bm->coveramt[SOFTcover_id][b], bm->coveramt[CANYONcover_id][b]);
-	newvalue = (sp_likeFLAT * FC_likeFLAT * bm->coveramt[FLATcover_id][b]) + (sp_likeREEF * FC_likeREEF * bm->coveramt[REEFcover_id][b]) + (sp_likeSOFT
-			* FC_likeSOFT * bm->coveramt[SOFTcover_id][b]);
-	//		* 	(sp_likeCANYON * FC_likeCANYON * (1 + bm->coveramt[CANYONcover_id][b]))
-	//		* 	((sp_likeCANYON && !FC_likeCANYON) * (1.0 - bm->coveramt[CANYONcover_id][b]))
+	//	fprintf(bm->logFile, "b = %d, bm->coveramt[bm->FLATcover_id][b] = %e, bm->coveramt[bm->REEFcover_id][b] = %e, bm->coveramt[bm->SOFTcover_id][b] = %e, bm->coveramt[bm->CANYONcover_id][b] = %e\n", b, bm->coveramt[bm->FLATcover_id][b], bm->coveramt[bm->REEFcover_id][b], bm->coveramt[bm->SOFTcover_id][b], bm->coveramt[bm->CANYONcover_id][b]);
+	newvalue = (sp_likeFLAT * FC_likeFLAT * bm->coveramt[bm->FLATcover_id][b]) + (sp_likeREEF * FC_likeREEF * bm->coveramt[bm->REEFcover_id][b]) + (sp_likeSOFT
+			* FC_likeSOFT * bm->coveramt[bm->SOFTcover_id][b]);
+	//		* 	(sp_likeCANYON * FC_likeCANYON * (1 + bm->coveramt[bm->CANYONcover_id][b]))
+	//		* 	((sp_likeCANYON && !FC_likeCANYON) * (1.0 - bm->coveramt[bm->CANYONcover_id][b]))
 	//		* 	((!sp_likeCANYON && FC_likeCANYON) * (1.0));
 
 
-	newvalue = (sp_likeFLAT * FC_likeFLAT * bm->coveramt[FLATcover_id][b]) + (!sp_likeFLAT * FC_likeFLAT * bm->coveramt[FLATcover_id][b]) + (!sp_likeFLAT
-			* !FC_likeFLAT * bm->coveramt[FLATcover_id][b]) + (sp_likeREEF * FC_likeREEF * bm->coveramt[REEFcover_id][b]) + (!sp_likeREEF * FC_likeREEF
-			* bm->coveramt[REEFcover_id][b]) + (!sp_likeREEF * !FC_likeREEF * bm->coveramt[REEFcover_id][b]) + (sp_likeSOFT * FC_likeSOFT
-			* bm->coveramt[SOFTcover_id][b]) + (!sp_likeSOFT * FC_likeSOFT * bm->coveramt[SOFTcover_id][b]) + (!sp_likeSOFT * !FC_likeSOFT
-			* bm->coveramt[SOFTcover_id][b]);
+	newvalue = (sp_likeFLAT * FC_likeFLAT * bm->coveramt[bm->FLATcover_id][b]) + (!sp_likeFLAT * FC_likeFLAT * bm->coveramt[bm->FLATcover_id][b])
+			+ (!sp_likeFLAT * !FC_likeFLAT * bm->coveramt[bm->FLATcover_id][b]) + (sp_likeREEF * FC_likeREEF * bm->coveramt[bm->REEFcover_id][b])
+			+ (!sp_likeREEF * FC_likeREEF * bm->coveramt[bm->REEFcover_id][b]) + (!sp_likeREEF * !FC_likeREEF * bm->coveramt[bm->REEFcover_id][b])
+			+ (sp_likeSOFT * FC_likeSOFT * bm->coveramt[bm->SOFTcover_id][b]) + (!sp_likeSOFT * FC_likeSOFT * bm->coveramt[bm->SOFTcover_id][b])
+			+ (!sp_likeSOFT * !FC_likeSOFT * bm->coveramt[bm->SOFTcover_id][b]);
 
 	if (sp_likeCANYON && FC_likeCANYON)
-		newvalue = newvalue * (1.0 + bm->coveramt[CANYONcover_id][b]);
+		newvalue = newvalue * (1.0 + bm->coveramt[bm->CANYONcover_id][b]);
 	else if (sp_likeCANYON)
-		newvalue = newvalue * (1.0 - bm->coveramt[CANYONcover_id][b]);
+		newvalue = newvalue * (1.0 - bm->coveramt[bm->CANYONcover_id][b]);
 
 	newvalue = min(1.0, newvalue);
 
@@ -658,7 +657,7 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 				if (check4) { /* Both in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[CANYONcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[bm->CANYONcover_id][b];
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else { /* Neither in canyons */
@@ -666,19 +665,21 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 				}
 			} else if (sp_likeSOFT) { /* Not conincident because fishery not on soft */
 				if (check4) { /* Both in canyons */
-					p_fish_origi[b][sp][stage][nf] = (bm->coveramt[REEFcover_id][b] + bm->coveramt[FLATcover_id][b]) * (1.0 + bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = (bm->coveramt[bm->REEFcover_id][b] + bm->coveramt[bm->FLATcover_id][b]) * (1.0
+							+ bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = (bm->coveramt[REEFcover_id][b] + bm->coveramt[FLATcover_id][b]) * (1.0 - bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = (bm->coveramt[bm->REEFcover_id][b] + bm->coveramt[bm->FLATcover_id][b]) * (1.0
+							- bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b] + bm->coveramt[FLATcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b] + bm->coveramt[bm->FLATcover_id][b];
 				} else { /* Neither in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b] + bm->coveramt[FLATcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b] + bm->coveramt[bm->FLATcover_id][b];
 				}
 			} else if (FC_likeSOFT) { /* Not conincident because fish not on soft */
 				if (check4) { /* Both in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[CANYONcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[bm->CANYONcover_id][b];
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else { /* Neither in canyons */
@@ -688,7 +689,7 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 				if (check4) { /* Both in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[CANYONcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[bm->CANYONcover_id][b];
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else { /* Neither in canyons */
@@ -698,71 +699,75 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 		} else if (sp_likeFLAT) { /* Not conincident because fishery not on flats */
 			if (check3) { /* Both on soft */
 				if (check4) { /* Both in canyons */
-					p_fish_origi[b][sp][stage][nf] = (bm->coveramt[REEFcover_id][b] + bm->coveramt[SOFTcover_id][b]) * (1.0 + bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = (bm->coveramt[bm->REEFcover_id][b] + bm->coveramt[bm->SOFTcover_id][b]) * (1.0
+							+ bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = (bm->coveramt[REEFcover_id][b] + bm->coveramt[SOFTcover_id][b]) * (1.0 - bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = (bm->coveramt[bm->REEFcover_id][b] + bm->coveramt[bm->SOFTcover_id][b]) * (1.0
+							- bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b] + bm->coveramt[SOFTcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b] + bm->coveramt[bm->SOFTcover_id][b];
 				} else { /* Neither in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b] + bm->coveramt[SOFTcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b] + bm->coveramt[bm->SOFTcover_id][b];
 				}
 			} else if (sp_likeSOFT) { /* Not conincident because fishery not on soft */
 				if (check4) { /* Both in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b] * (1.0 + bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b] * (1.0 + bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b] * (1.0 - bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b] * (1.0 - bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b];
 				} else { /* Neither in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b];
 				}
 			} else if (FC_likeSOFT) { /* Not conincident because fish not on soft */
 				if (check4) { /* Both in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b] * (1.0 + bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b] * (1.0 + bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b] * (1.0 - bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b] * (1.0 - bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b];
 				} else { /* Neither in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b];
 				}
 			} else { /* Neither on soft */
 				if (check4) { /* Both in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b] * (1.0 + bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b] * (1.0 + bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b] * (1.0 - bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b] * (1.0 - bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b];
 				} else { /* Neither in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b];
 				}
 			}
 		} else if (FC_likeFLAT) { /* Not conincident because fish not on flats */
 			if (check3) { /* Both on soft */
 				if (check4) { /* Both in canyons */
-					p_fish_origi[b][sp][stage][nf] = (bm->coveramt[REEFcover_id][b] + bm->coveramt[SOFTcover_id][b]) * (1.0 + bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = (bm->coveramt[bm->REEFcover_id][b] + bm->coveramt[bm->SOFTcover_id][b]) * (1.0
+							+ bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = (bm->coveramt[REEFcover_id][b] + bm->coveramt[SOFTcover_id][b]) * (1.0 - bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = (bm->coveramt[bm->REEFcover_id][b] + bm->coveramt[bm->SOFTcover_id][b]) * (1.0
+							- bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b] + bm->coveramt[SOFTcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b] + bm->coveramt[bm->SOFTcover_id][b];
 				} else { /* Neither in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b] + bm->coveramt[SOFTcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b] + bm->coveramt[bm->SOFTcover_id][b];
 				}
 			} else if (sp_likeSOFT) { /* Not conincident because fishery not on soft */
 				if (check4) { /* Both in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b] * (1.0 + bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b] * (1.0 + bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b] * (1.0 - bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b] * (1.0 - bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b];
 				} else { /* Neither in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b];
 				}
 			} else if (FC_likeSOFT) { /* Not conincident because fish not on soft */
 				if (check4) { /* Both in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[CANYONcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[bm->CANYONcover_id][b];
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else { /* Neither in canyons */
@@ -772,7 +777,7 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 				if (check4) { /* Both in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[CANYONcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[bm->CANYONcover_id][b];
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else { /* Neither in canyons */
@@ -784,7 +789,7 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 				if (check4) { /* Both in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[CANYONcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[bm->CANYONcover_id][b];
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else { /* Neither in canyons */
@@ -792,19 +797,19 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 				}
 			} else if (sp_likeSOFT) { /* Not conincident because fishery not on soft */
 				if (check4) { /* Both in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b] * (1.0 + bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b] * (1.0 + bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b] * (1.0 - bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b] * (1.0 - bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b];
 				} else { /* Neither in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[REEFcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->REEFcover_id][b];
 				}
 			} else if (FC_likeSOFT) { /* Not conincident because fish not on soft */
 				if (check4) { /* Both in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[CANYONcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[bm->CANYONcover_id][b];
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else { /* Neither in canyons */
@@ -814,7 +819,7 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 				if (check4) { /* Both in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[CANYONcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[bm->CANYONcover_id][b];
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else { /* Neither in canyons */
@@ -826,55 +831,57 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 		if (check2) { /* Both on flats */
 			if (check3) { /* Both on soft */
 				if (check4) { /* Both in canyons */
-					p_fish_origi[b][sp][stage][nf] = (bm->coveramt[SOFTcover_id][b] + bm->coveramt[FLATcover_id][b]) * (1.0 + bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = (bm->coveramt[bm->SOFTcover_id][b] + bm->coveramt[bm->FLATcover_id][b]) * (1.0
+							+ bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = (bm->coveramt[SOFTcover_id][b] + bm->coveramt[FLATcover_id][b]) * (1.0 - bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = (bm->coveramt[bm->SOFTcover_id][b] + bm->coveramt[bm->FLATcover_id][b]) * (1.0
+							- bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b] + bm->coveramt[FLATcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b] + bm->coveramt[bm->FLATcover_id][b];
 				} else { /* Neither in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b] + bm->coveramt[FLATcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b] + bm->coveramt[bm->FLATcover_id][b];
 				}
 			} else if (sp_likeSOFT) { /* Not conincident because fishery not on soft */
 				if (check4) { /* Both in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b] * (1.0 + bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b] * (1.0 + bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b] * (1.0 - bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b] * (1.0 - bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b];
 				} else { /* Neither in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b];
 				}
 			} else if (FC_likeSOFT) { /* Not conincident because fish not on soft */
 				if (check4) { /* Both in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b] * (1.0 + bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b] * (1.0 + bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b] * (1.0 - bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b] * (1.0 - bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b];
 				} else { /* Neither in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b];
 				}
 			} else { /* Neither on soft */
 				if (check4) { /* Both in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b] * (1.0 + bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b] * (1.0 + bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b] * (1.0 - bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b] * (1.0 - bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b];
 				} else { /* Neither in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b];
 				}
 			}
 		} else if (sp_likeFLAT) { /* Not conincident because fishery not on flats */
 			if (check3) { /* Both on soft */
 				if (check4) { /* Both in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b] * (1.0 + bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b] * (1.0 + bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b] * (1.0 - bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b] * (1.0 - bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b];
 				} else { /* Neither in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b];
 				}
 			} else if (sp_likeSOFT) { /* Not conincident because fishery not on soft */
 				if (check4) { /* Both in canyons */
@@ -910,13 +917,13 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 		} else if (FC_likeFLAT) { /* Not conincident because fish not on flats */
 			if (check3) { /* Both on soft */
 				if (check4) { /* Both in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b] * (1.0 + bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b] * (1.0 + bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b] * (1.0 - bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b] * (1.0 - bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b];
 				} else { /* Neither in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b];
 				}
 			} else if (sp_likeSOFT) { /* Not conincident because fishery not on soft */
 				if (check4) { /* Both in canyons */
@@ -952,13 +959,13 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 		} else { /* Neither on flats */
 			if (check3) { /* Both on soft */
 				if (check4) { /* Both in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b] * (1.0 + bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b] * (1.0 + bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b] * (1.0 - bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b] * (1.0 - bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b];
 				} else { /* Neither in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b];
 				}
 			} else if (sp_likeSOFT) { /* Not conincident because fishery not on soft */
 				if (check4) { /* Both in canyons */
@@ -998,7 +1005,7 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 				if (check4) { /* Both in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[CANYONcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[bm->CANYONcover_id][b];
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else { /* Neither in canyons */
@@ -1006,29 +1013,29 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 				}
 			} else if (sp_likeSOFT) { /* Not conincident because fishery not on soft */
 				if (check4) { /* Both in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b] * (1.0 + bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b] * (1.0 + bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b] * (1.0 - bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b] * (1.0 - bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b];
 				} else { /* Neither in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b];
 				}
 			} else if (FC_likeSOFT) { /* Not conincident because fish not on soft */
 				if (check4) { /* Both in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b] * (1.0 + bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b] * (1.0 + bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b] * (1.0 - bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b] * (1.0 - bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b];
 				} else { /* Neither in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b];
 				}
 			} else { /* Neither on soft */
 				if (check4) { /* Both in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[CANYONcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[bm->CANYONcover_id][b];
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else { /* Neither in canyons */
@@ -1038,13 +1045,13 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 		} else if (sp_likeFLAT) { /* Not conincident because fishery not on flats */
 			if (check3) { /* Both on soft */
 				if (check4) { /* Both in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b] * (1.0 + bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b] * (1.0 + bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b] * (1.0 - bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b] * (1.0 - bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b];
 				} else { /* Neither in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b];
 				}
 			} else if (sp_likeSOFT) { /* Not conincident because fishery not on soft */
 				if (check4) { /* Both in canyons */
@@ -1082,7 +1089,7 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 				if (check4) { /* Both in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[CANYONcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[bm->CANYONcover_id][b];
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else { /* Neither in canyons */
@@ -1124,7 +1131,7 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 				if (check4) { /* Both in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[CANYONcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[bm->CANYONcover_id][b];
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else { /* Neither in canyons */
@@ -1168,7 +1175,7 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 				if (check4) { /* Both in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[CANYONcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[bm->CANYONcover_id][b];
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else { /* Neither in canyons */
@@ -1176,29 +1183,29 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 				}
 			} else if (sp_likeSOFT) { /* Not conincident because fishery not on soft */
 				if (check4) { /* Both in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b] * (1.0 + bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b] * (1.0 + bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b] * (1.0 - bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b] * (1.0 - bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b];
 				} else { /* Neither in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b];
 				}
 			} else if (FC_likeSOFT) { /* Not conincident because fish not on soft */
 				if (check4) { /* Both in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b] * (1.0 + bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b] * (1.0 + bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b] * (1.0 - bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b] * (1.0 - bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b];
 				} else { /* Neither in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[FLATcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->FLATcover_id][b];
 				}
 			} else { /* Neither on soft */
 				if (check4) { /* Both in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[CANYONcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[bm->CANYONcover_id][b];
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else { /* Neither in canyons */
@@ -1208,13 +1215,13 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 		} else if (sp_likeFLAT) { /* Not conincident because fishery not on flats */
 			if (check3) { /* Both on soft */
 				if (check4) { /* Both in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b] * (1.0 + bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b] * (1.0 + bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b] * (1.0 - bm->coveramt[CANYONcover_id][b]);
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b] * (1.0 - bm->coveramt[bm->CANYONcover_id][b]);
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b];
 				} else { /* Neither in canyons */
-					p_fish_origi[b][sp][stage][nf] = bm->coveramt[SOFTcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = bm->coveramt[bm->SOFTcover_id][b];
 				}
 			} else if (sp_likeSOFT) { /* Not conincident because fishery not on soft */
 				if (check4) { /* Both in canyons */
@@ -1252,7 +1259,7 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 				if (check4) { /* Both in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[CANYONcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[bm->CANYONcover_id][b];
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else { /* Neither in canyons */
@@ -1294,7 +1301,7 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 				if (check4) { /* Both in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else if (sp_likeCANYON) { /* Not conincident because fishery not in canyons */
-					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[CANYONcover_id][b];
+					p_fish_origi[b][sp][stage][nf] = 1.0 - bm->coveramt[bm->CANYONcover_id][b];
 				} else if (FC_likeCANYON) { /* Not conincident because fish not in canyons */
 					p_fish_origi[b][sp][stage][nf] = 1.0;
 				} else { /* Neither in canyons */
@@ -1356,16 +1363,16 @@ void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp) {
 	/* Determine area of each box available to each fishery as trawlable ground */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		/* Fisheries' habitat preferences */
-		FC_likeREEF = bm->FC_HABITATlike[nf][REEFcover_id];
-		FC_likeFLAT = bm->FC_HABITATlike[nf][FLATcover_id];
-		FC_likeSOFT = bm->FC_HABITATlike[nf][SOFTcover_id];
-		FC_likeCANYON = bm->FC_HABITATlike[nf][CANYONcover_id];
+		FC_likeREEF = bm->FC_HABITATlike[nf][bm->REEFcover_id];
+		FC_likeFLAT = bm->FC_HABITATlike[nf][bm->FLATcover_id];
+		FC_likeSOFT = bm->FC_HABITATlike[nf][bm->SOFTcover_id];
+		FC_likeCANYON = bm->FC_HABITATlike[nf][bm->CANYONcover_id];
 
 		/* Determine area of cell covered by the habitat types */
-		prop_reef = bm->coveramt[REEFcover_id][b];
-		prop_flat = bm->coveramt[FLATcover_id][b];
-		prop_soft = bm->coveramt[SOFTcover_id][b];
-		prop_canyon = bm->coveramt[CANYONcover_id][b];
+		prop_reef = bm->coveramt[bm->REEFcover_id][b];
+		prop_flat = bm->coveramt[bm->FLATcover_id][b];
+		prop_soft = bm->coveramt[bm->SOFTcover_id][b];
+		prop_canyon = bm->coveramt[bm->CANYONcover_id][b];
 
 		prop_access = 0.0;
 		if (FC_likeREEF)
@@ -1395,16 +1402,16 @@ void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp) {
 			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 				for (stage = 0; stage < 2; stage++) {
 					/* Group's habitat preferences */
-					sp_likeREEF = bm->HABITATlike[sp][stage][REEFcover_id];
-					sp_likeFLAT = bm->HABITATlike[sp][stage][FLATcover_id];
-					sp_likeSOFT = bm->HABITATlike[sp][stage][SOFTcover_id];
-					sp_likeCANYON = bm->HABITATlike[sp][stage][CANYONcover_id];
+					sp_likeREEF = bm->HABITATlike[sp][stage][bm->REEFcover_id];
+					sp_likeFLAT = bm->HABITATlike[sp][stage][bm->FLATcover_id];
+					sp_likeSOFT = bm->HABITATlike[sp][stage][bm->SOFTcover_id];
+					sp_likeCANYON = bm->HABITATlike[sp][stage][bm->CANYONcover_id];
 
 					/* Fisheries' habitat preferences */
-					FC_likeREEF = bm->FC_HABITATlike[nf][REEFcover_id];
-					FC_likeFLAT = bm->FC_HABITATlike[nf][FLATcover_id];
-					FC_likeSOFT = bm->FC_HABITATlike[nf][SOFTcover_id];
-					FC_likeCANYON = bm->FC_HABITATlike[nf][CANYONcover_id];
+					FC_likeREEF = bm->FC_HABITATlike[nf][bm->REEFcover_id];
+					FC_likeFLAT = bm->FC_HABITATlike[nf][bm->FLATcover_id];
+					FC_likeSOFT = bm->FC_HABITATlike[nf][bm->SOFTcover_id];
+					FC_likeCANYON = bm->FC_HABITATlike[nf][bm->CANYONcover_id];
 
 					/* Compare preferences */
 					/* Both the group and the fishery operate over reefs */
@@ -1638,7 +1645,7 @@ FPTYPE Get_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, FPTYPE li, in
 	case q_lognorm_id: /* Dynamic so selectivity based on size, lognormal */
 		sel_lsm = bm->FISHERYprms[nf][sel_lognormlsm_id] + addlsm;
 		sel_sigma = bm->FISHERYprms[nf][sel_lognormsigma_id] + addsigma;
-		sel = lognorm_distrib(sel_lsm, sel_sigma, li);
+		sel = Util_Lognorm_Distrib(sel_lsm, sel_sigma, li);
 		break;
 	case q_gamma_id: /* Dynamic so selectivity based on size, gamma */
 		sel_lsm = bm->FISHERYprms[nf][sel_gammalsm_id] + addlsm + small_num;
@@ -1850,7 +1857,6 @@ void Harvest_Update_Total_Catch(MSEBoxModel *bm, FPTYPE *FishTracers, int habita
 	}
 }
 
-
 /**
  *
  * Change the Catchability of a group for a fishery.
@@ -1871,12 +1877,12 @@ void Harvest_Scale_Q(MSEBoxModel *bm, int species, int fishery, double start, do
 	/* Increase the number of scaling events */
 	bm->SP_FISHERYprms[species][fishery][Q_num_changes_id]++;
 
-	if (((int)bm->SP_FISHERYprms[species][fishery][Q_num_changes_id]) > Q_max_num_changes) {
+	if (((int) bm->SP_FISHERYprms[species][fishery][Q_num_changes_id]) > Q_max_num_changes) {
 		Q_max_num_changes = bm->SP_FISHERYprms[species][fishery][Q_num_changes_id];
 	}
 
 	/* Check to see if there is just a single dummy value in the array - if so just overwrite it */
-	if(Q_max_num_changes == 1 && Qchange[species][fishery] == 0){
+	if (Q_max_num_changes == 1 && Qchange[species][fishery] == 0) {
 		Qchange[species][fishery][0][start_id] = start + bm->dayt;
 		Qchange[species][fishery][0][period_id] = period;
 		Qchange[species][fishery][0][mult_id] = mult;
@@ -1884,19 +1890,17 @@ void Harvest_Scale_Q(MSEBoxModel *bm, int species, int fishery, double start, do
 	}
 
 	/* Allocate a new array */
-	tempArray = AllocInit4DArrayDouble(3, Q_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
+	tempArray = Util_Alloc_Init_4D_Double(3, Q_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	/* Now insert the new value in the correct place */
-	Copy_Change_Values(bm, Qchange[species][fishery], tempArray[species][fishery], bm->SP_FISHERYprms[species][fishery][Q_num_changes_id],
-		start, period, mult);
+	Util_Copy_Change_Values(bm, Qchange[species][fishery], tempArray[species][fishery], bm->SP_FISHERYprms[species][fishery][Q_num_changes_id], start, period,
+			mult);
 
 	/* Now do some pointer magic and free up the 'old' array*/
 	tempArrayPointer = Qchange;
 	Qchange = tempArray;
 	d_free4d(tempArrayPointer);
 }
-
-
 
 /**
  *
@@ -1908,32 +1912,30 @@ void Harvest_Scale_mFC(MSEBoxModel *bm, int species, int fishery, double start, 
 	double ****tempArray;
 	double ****tempArrayPointer;
 
-
 	/* Make sure this species and fishery combination is scaled */
 	bm->flagchangeF = TRUE;
 
 	/* Increase the number of scaling events */
 	bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id]++;
 
-	if (((int)bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id]) > mFC_max_num_changes) {
+	if (((int) bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id]) > mFC_max_num_changes) {
 		mFC_max_num_changes = bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id];
 	}
 
 	/* Check to see if there is just a single dummy value in the array - if so just overwrite it */
-	if(mFC_max_num_changes == 1 && mFCchange[species][fishery] == 0){
+	if (mFC_max_num_changes == 1 && mFCchange[species][fishery] == 0) {
 		mFCchange[species][fishery][0][start_id] = start + bm->dayt;
 		mFCchange[species][fishery][0][period_id] = period;
 		mFCchange[species][fishery][0][mult_id] = mult;
 		return;
 	}
 
-
 	/* Allocate a new array */
-	tempArray =  AllocInit4DArrayDouble ( 3, Q_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0 );
+	tempArray = Util_Alloc_Init_4D_Double(3, Q_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	/* Now insert the new value in the correct place */
-	Copy_Change_Values(bm, mFCchange[species][fishery], tempArray[species][fishery], bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id],
-		start, period, mult);
+	Util_Copy_Change_Values(bm, mFCchange[species][fishery], tempArray[species][fishery], bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id], start,
+			period, mult);
 
 	/* Now do some pointer magic and free up the 'old' array*/
 	tempArrayPointer = mFCchange;

@@ -38,7 +38,7 @@ void LinkToModel(MSEBoxModel *bm)
 	/* Initialise the array if necessary */
 	if(	bm->eweLinkModule->convertPRMS.refresh == TRUE){
 		for(l=0; l<bm->eweLinkModule->convertPRMS.ingroup; l++){
-			Init2DArrayDouble(bm->eweLinkModule->ExportArray[l].values, eweLinkModule->convertPRMS.io_nrow, bm->eweLinkModule->convertPRMS.io_ncol, 0.0);
+			Util_Init_2D_Double(bm->eweLinkModule->ExportArray[l].values, eweLinkModule->convertPRMS.io_nrow, bm->eweLinkModule->convertPRMS.io_ncol, 0.0);
 		}
 	}
 

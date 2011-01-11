@@ -25,95 +25,12 @@
 
 *********************************************************************/
 
-
-//char  **spInvName;
-
 /* Parameter arrays */
-//int    *CON = 0;
 int    *InOffshorei = 0;
 
-FPTYPE **aprm = 0;
-FPTYPE *avginvsze = 0;
-//FPTYPE **contribvert = 0;
-//FPTYPE *CONii = 0;
 FPTYPE **detrit_import = 0;
 FPTYPE ****dietpref = 0;
-FPTYPE *DiscardFate = 0;
-//FPTYPE *limaxi = 0;
-//FPTYPE **lwprm = 0;
-FPTYPE *pZSi = 0;
-FPTYPE *pZMi = 0;
-FPTYPE *pZLi = 0;
-FPTYPE *pZGi = 0;
-FPTYPE *pCEPi = 0;
-FPTYPE *pPWNi = 0;
-FPTYPE *pBOi = 0;
-FPTYPE *pBDi = 0;
-FPTYPE *pBCi = 0;
-FPTYPE *pBFSi = 0;
-FPTYPE *pBFFi = 0;
-FPTYPE *pBFDi = 0;
-FPTYPE *pBMSi = 0;
-FPTYPE *pBMLi = 0;
-FPTYPE *pBMDi = 0;
-FPTYPE *pBGi = 0;
-FPTYPE *pFPLi = 0;
-FPTYPE *pFPSi = 0;
-FPTYPE *pFVDji = 0;
-FPTYPE *pFVDai = 0;
-FPTYPE *pFVSji = 0;
-FPTYPE *pFVSai = 0;
-FPTYPE *pFVTji = 0;
-FPTYPE *pFVTai = 0;
-FPTYPE *pFVOji = 0;
-FPTYPE *pFVOai = 0;
-FPTYPE *pFVBji = 0;
-FPTYPE *pFVBai = 0;
-FPTYPE *pFMMji = 0;
-FPTYPE *pFMMai = 0;
-FPTYPE *pFMNji = 0;
-FPTYPE *pFMNai = 0;
-FPTYPE *pFBPji = 0;
-FPTYPE *pFBPai = 0;
-FPTYPE *pFDDji = 0;
-FPTYPE *pFDDai = 0;
-FPTYPE *pFDSji = 0;
-FPTYPE *pFDSai = 0;
-FPTYPE *pFDBji = 0;
-FPTYPE *pFDBai = 0;
-FPTYPE *pFDCji = 0;
-FPTYPE *pFDCai = 0;
-FPTYPE *pFDOji = 0;
-FPTYPE *pFDOai = 0;
-FPTYPE *pFDEji = 0;
-FPTYPE *pFDEai = 0;
-FPTYPE *pFDFji = 0;
-FPTYPE *pFDFai = 0;
-FPTYPE *pSHBji = 0;
-FPTYPE *pSHBai = 0;
-FPTYPE *pSHDji = 0;
-FPTYPE *pSHDai = 0;
-FPTYPE *pSHPji = 0;
-FPTYPE *pSHPai = 0;
-FPTYPE *pSHRji = 0;
-FPTYPE *pSHRai = 0;
-FPTYPE *pSSKji = 0;
-FPTYPE *pSSKai = 0;
-FPTYPE *pSBji = 0;
-FPTYPE *pSBai = 0;
-FPTYPE *pSPji = 0;
-FPTYPE *pSPai = 0;
-FPTYPE *pREPji = 0;
-FPTYPE *pREPai = 0;
-FPTYPE *pPINji = 0;
-FPTYPE *pPINai = 0;
-FPTYPE *pWDGji = 0;
-FPTYPE *pWDGai = 0;
-FPTYPE *pWHTji = 0;
-FPTYPE *pWHTai = 0;
-FPTYPE *pWHBi = 0;
-FPTYPE **qprm = 0;
-FPTYPE *Rmax = 0;
+FPTYPE **DiscardFate = 0;
 
 /* Data storage arrays */
 FPTYPE *samplearea = 0;
@@ -185,20 +102,16 @@ int    *numsort = 0;
 int    *permpivot = 0;
 int	   **stomachs = 0;
 
-//FPTYPE **coefftmat = 0;
 FPTYPE ***cvsample = 0;
 FPTYPE ***cvphys = 0; /* Array to store coefficient variance values for the physical parameters that are sampled */
-//FPTYPE **food = 0;
 FPTYPE **globalfledge = 0;
 FPTYPE **globalpd = 0;
 FPTYPE **mineat = 0;
 FPTYPE ***oi = 0;
 FPTYPE **PBRglobal = 0;
-//FPTYPE *rhsmat = 0;
 FPTYPE *zasum = 0;
 
 /* Arrays to store the standard deviation of sampled values */
-FPTYPE **sampledSigma;
 FPTYPE **physicalSigma;
 
 /* Indices arrays */
@@ -266,7 +179,7 @@ typedef struct
 	FPTYPE discards;
 } biolInfoStruct;
 
-biolInfoStruct ***bioInfoArray ; // size is [species][cohort][box]
+biolInfoStruct ***bioInfoArray ; // size is [species][cohort][box]//
 ErrorStructure *spErrorStructure;
 
 int readModelAssessmentParameters(MSEBoxModel *bm, char *filename);

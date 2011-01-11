@@ -33,14 +33,14 @@
 #include <sjwlib.h>
 #include "atecology.h"
 
-static void readEcologyTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
+static void Read_Ecology_Time_Series(MSEBoxModel *bm, char *key, TimeSeries **ts,
 		char *t_units, void(*err)(char *format, ...)) {
 	FILE *fp;
 	char buf[BMSLEN];
 
 	/* Open the file */
 	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
-		quit("readEcologyTimeSeries: Can't open %s\n", bm->forceIfname);
+		quit("Read_Ecology_Time_Series: Can't open %s\n", bm->forceIfname);
 
 	/** Get recruitment time series **/
 	/* Find time series name in parameter file */
@@ -51,13 +51,13 @@ static void readEcologyTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
 	}
 
 	if (verbose)
-		fprintf(stderr, "readEcologyTimeSeries: reading from %s\n", key);
+		fprintf(stderr, "Read_Ecology_Time_Series: reading from %s\n", key);
 
 	/* Allocate space for time series */
 	if (*ts == NULL && (*ts = (TimeSeries *) malloc(sizeof(TimeSeries)))
 			== NULL)
 		quit(
-				"readEcologyTimeSeries: Can't allocate memory for %s time series\n",
+				"Read_Ecology_Time_Series: Can't allocate memory for %s time series\n",
 				key);
 
 	/* Read recruitment series data */
@@ -173,11 +173,10 @@ void Ecology_Read_Enviro_Forcing(MSEBoxModel *bm, char *key, TimeSeries **ts, ch
 void Ecology_Read_LinearMortality_TS(MSEBoxModel *bm, char *key, TimeSeries **ts,
 		char *t_units, void(*err)(char *format, ...)) {
 
-	printf("Reading in linear mortality time series forcing file with units %s\n", t_units);
 	if (verbose > 1)
 		fprintf(bm->logFile,
 				"Reading in linear mortality time series forcing file\n");
-	readEcologyTimeSeries(bm, key, ts, t_units, err);
+	Read_Ecology_Time_Series(bm, key, ts, t_units, err);
 }
 
 /**
@@ -189,9 +188,15 @@ void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
 	char str[50];
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		/* By default values are set to -1 so we can easily determine it values are not in the ts file */
-		FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_scale_id] = -1;
-		FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id] = -1;
+		if (FunctGroupArray[sp].groupType == AGE_STRUCTURED
+							|| FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS) {
+
+			FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_scale_id] = -1;
+			FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id] = -1;
+		}
+		else{
+			FunctGroupArray[sp].cohortSpeciesParams[0][mL_scale_id] = -1;
+		}
 	}
 	if(bm->tslinearMort != NULL){
 		/* Set up the indexing on the names in the forcing file */

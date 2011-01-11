@@ -41,7 +41,7 @@
  tassessstart value.
 
  03-01-2009 Beth Fulton
-Changed first tassess data to tassesststart+tassessinc (so don't get 3 samples in the first year instead of two)
+ Changed first tassess data to tassesststart+tassessinc (so don't get 3 samples in the first year instead of two)
 
  22-04-2009 Bec Gorton
  Added the atassesssModule code. This structure is used to contain the
@@ -89,6 +89,9 @@ Changed first tassess data to tassesststart+tassessinc (so don't get 3 samples i
 
  13-07-2010 Bec Gorton
  Removed spInvName.
+
+ 20-10-2010 Bec Gorton
+ Removed all references to bm->K_num_charis.
  *************************************************************************/
 
 #include <stdarg.h>
@@ -105,11 +108,12 @@ Changed first tassess data to tassesststart+tassessinc (so don't get 3 samples i
 
 static void Setup_Biased_Sample_Values(MSEBoxModel *bm, FILE *llogfp);
 
-/******************** Assessment models main call routined ***************************/
-void initAssess(MSEBoxModel *bm, FILE *llogfp) {
+/**
+ * \brief Initialise the assessment model.
+ */
+void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 
-	// int i, b, nk, nyr, max_nbs, nkk, numageclass, maxageclass, nsp, maxspage, spage, numyears, numsamples, nsb, sp, nf, j;
-	int i, b, nk, nyr, max_nbs, nkk, numageclass, maxageclass, nsp, maxspage, spage, numyears, numsamples, sp, nf, j;
+	int i, b, nk, nyr, max_nbs, nkk, numageclass, maxageclass, nsp, maxspage, spage, numyears, numsamples, sp, nf;
 	FPTYPE max_avail = 0;
 	char convertedXMLFileName[50];
 
@@ -118,9 +122,6 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
 	TINY = 1.0e-20;
 	minpool = 1.0e-6;
-
-	/* Allocate memory for the assess structure */
-	Allocate_Assess_Structure(bm);
 
 	/* Build the converted filename */
 	sprintf(convertedXMLFileName, "%s", bm->assessprmIfname);
@@ -132,80 +133,13 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
 	readModelAssessmentParameters(bm, convertedXMLFileName);
 
-
-
 	Setup_Biased_Sample_Values(bm, llogfp);
 
-	/* Read the model run parameters */
-	//readAssessParams1st(bm->assessprmIfname,bm);
-
-	/* Set up group name vectors (for error message clarity) */
-//	spInvName = (char **) c_alloc2d(15, bm->K_num_invert + (bm->K_num_detritus * 2));
-
-	//    printf("Create global assessment box arrays\n");
-	//	nsb = max(bm->nsbox_i, bm->nsbox_o);
-	//    bm->nsboxes = (int *)i_alloc1d(nsb); //number of sampling locations
-	//
-	//	bm->nsboxes_other = (int *)i_alloc1d(bm->nsbox_o); //number of sampling locations
-	//	bm->nsboxes_intense = (int *)i_alloc1d(bm->nsbox_i); //number of sampling locations
-	//
-	//    /* form of lwprm assumes
-	//    lwprm[0][vert] = li_a = coefficient in allometric relationship between weight and length
-	//    lwprm[1][vert] = li_b = exponent in allometric relationship between weight and length
-	//    lwprm[2][vert] = size of length bin
-	//    lwprm[3][vert] = size length bin start with (so if 0 then first bin size <= length bin
-	//    but if x then first bin size <= length bin + x
-	//    */
-	//    printf("Create global assessment parameter arrays\n");
-	// lwprm = (FPTYPE **)alloc2d(bm->K_num_vert_sp,4);
-	//limaxi = (FPTYPE *)alloc1d(bm->K_num_impacted_sp);
-	/* form of qprm assumes
-	 qprm[0][fish] = q_lsm = length half the population is selected
-	 qprm[1][fish] = q_sigma = spread of selectivity curve
-	 qprm[2][fish] = selcurve = flag for selectivity curve
-	 */
-	//    qprm = (FPTYPE **)alloc2d(bm->K_num_fisheries,3);
-	//
-	//    /* form of qprm assumes
-	//    qprm[chrt][fish] = availability of chrt of fish to fishing gear
-	//    (to save memory, adults treated as same chrt as have same availability)
-	//    */
-	//    aprm = (FPTYPE **)alloc2d(bm->K_num_fisheries,bm->K_num_vert_sp);
-	//
-	//
-	//    /* identifier as producer or consumer
-	//    CON = 0 if a non-consumer, 1 for consumer */
-	//    printf("Create assessment consumer parameter vectors\n");
-	//    CON = (int *)i_alloc1d(bm->K_num_tot_assess);
-	//
-	//    /* detritus inputs and flows */
-	//    printf("Create assessment detritus flow vectors\n");
-	//    detrit_import = (FPTYPE **)alloc2d(bm->nfzones,bm->K_num_detritus);
-	//    DiscardFate = (FPTYPE *)alloc1d(bm->K_num_detritus);
-	//
-	//    /* PBR parameters */
-	//    printf("Create assessment PBR parameter vector\n");
-	//    Rmax = (FPTYPE *)alloc1d(bm->K_num_vert_sp+1);
-	//
-	//    /* Create vector of average invertebrate sizes */
-	//    printf("Create assessment average invertebrate size parameter vector\n");
-	//    avginvsze = (FPTYPE *)alloc1d(bm->K_num_invert);
-	//
-	//    /* Classification of zone as inshore or offshore */
-	//    printf("Create assessment inshore-offshore classification vector\n");
-	//    InOffshorei = (int *)i_alloc1d(bm->nfzones);
-
-	/* Read the rest of the model run parameters */
-	printf("Read the rest of the parameter values\n");
-
-	//readAssessParams2nd(bm->assessprmIfname,bm);
-
 	/* Setup preference matrix array */
-	//dietpref = (FPTYPE **)alloc2d(bm->K_num_tot_assess,bm->K_num_tot_assess);
 	dietpref = (FPTYPE ****) d_alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
 
 	/* Copy over consumer status to integer vector and free read-in vector
-	 in setPreferenceMatrix() */
+	 in Set_Preference_Matrix() */
 	//    for (i=0; i<bm->K_num_tot_assess; i++)
 	//        CON[i] = (int)(CONii[i]);
 
@@ -260,18 +194,16 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	samplearea = (FPTYPE *) alloc1d(bm->nsbox);
 	totalarea = (FPTYPE *) alloc1d(bm->nsbox);
 	zonearea = (FPTYPE *) alloc1d(bm->nfzones);
-    zoneboxes = (int *)i_alloc1d(bm->nfzones);
+	zoneboxes = (int *) i_alloc1d(bm->nfzones);
 
 	/* Data storage */
-	//biolbiom = (FPTYPE **)alloc2d(bm->nbox,bm->K_num_invert+bm->K_num_detritus);
 	biolbiom = (FPTYPE ***) alloc3d(2, bm->nbox, bm->K_num_tot_sp);
 	bioleat = (FPTYPE **) alloc2d(bm->nbox, bm->K_num_tot_sp);
 	biolprod = (FPTYPE **) alloc2d(bm->nbox, bm->K_num_tot_sp);
-	biolVERTinfo = (FPTYPE ****) alloc4d(bm->nbox, bm->K_num_cohorts, bm->K_num_tot_sp, 7);
+	biolVERTinfo = (FPTYPE ****) alloc4d(bm->nbox, bm->K_num_max_cohort, bm->K_num_tot_sp, 7);
 
-	phys = (double **)d_alloc2d(bm->nbox,num_sampled_phy_id);
+	phys = (double **) d_alloc2d(bm->nbox, num_sampled_phy_id);
 	physprocess = (FPTYPE **) alloc2d(bm->nbox, 3);
-
 
 	/* Sampled data (mostly fisheries independent) */
 	individVERTinfo = (FPTYPE *****) d_alloc5d(2, bm->nfzones, bm->K_num_tot_sp, bm->K_num_size, K_num_individ_char);
@@ -291,16 +223,9 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	agebins = (FPTYPE *****) d_alloc5d(2, bm->K_num_size, bm->maxage, bm->nfzones, bm->K_num_tot_sp);
 	fishery = (FPTYPE *****) d_alloc5d(2, bm->nbox, bm->K_num_tot_sp, bm->K_num_fisheries, 3);
 	samplenums = (FPTYPE **) alloc2d(3, bm->K_num_sampleage);
-	sizebins = (FPTYPE ******) d_alloc6d(2, 2, bm->K_num_size, bm->nfzones, bm->K_num_vert_sp, 5);
+	sizebins = (FPTYPE ******) d_alloc6d(2, 2, bm->K_num_size, bm->nfzones, bm->K_num_tot_sp, 5);
 
 	/* Diet information */
-	//	inshorediet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
-	//	intruediet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
-	//	offshorediet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
-	//	offtruediet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
-	//	totareadiet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
-	//	tottruediet = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
-
 	inshorediet = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
 	intruediet = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
 	offshorediet = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
@@ -326,7 +251,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	/* Temporary data processing arrays */
 	maxageclass = 0;
 	for (nsp = 0; nsp < bm->K_num_tot_sp; nsp++) {
-		if(FunctGroupArray[nsp].isVertebrate == TRUE){
+		if (FunctGroupArray[nsp].isVertebrate == TRUE) {
 			if (!FunctGroupArray[nsp].speciesParams[AgeClassSize_id])
 				quit("%s ageclass size set to 0 in biology.prm correct this and restart (set to 1 if group not active)\n", FunctGroupArray[nsp].groupCode);
 
@@ -334,7 +259,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 				maxageclass = (int) (FunctGroupArray[nsp].speciesParams[AgeClassSize_id]);
 		}
 	}
-	numageclass = maxageclass * bm->K_num_cohorts;
+	numageclass = maxageclass * bm->K_num_max_cohort;
 
 	altavailfood = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
 	availfood = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
@@ -343,7 +268,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	nsq = (int ****) i_alloc4d(2, bm->K_num_size, bm->nfzones, bm->K_num_tot_sp);
 	nums = (FPTYPE **) alloc2d(2, bm->K_num_tot_sp);
 	num_nyr = (FPTYPE **) alloc2d(2, numageclass);
-	oldbaby = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_charis);
+	oldbaby = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_tot_sp);
 	totn = (FPTYPE *) alloc1d(3);
 	totnums = (FPTYPE ***) alloc3d(bm->nfzones, bm->K_num_tot_sp, 4);
 	totsamplebiom = (FPTYPE **) alloc2d(bm->nfzones + 1, 3);
@@ -359,40 +284,34 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	respnetwk = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp + 1);
 
 	/* Network indice calculation arrays */
-	//coefftmat = (FPTYPE **) alloc2d(bm->K_num_tot_assess, bm->K_num_tot_assess);
-	//contribvert = (FPTYPE **) alloc2d(bm->K_num_tot_sp, 2);
 	cvsample = (FPTYPE ***) alloc3d(bm->nfzones, bm->K_num_tot_sp, 3);
 	divfn = (int **) i_alloc2d(bm->nfzones, bm->K_num_tot_sp);
 	divsp = (int **) i_alloc2d(bm->nfzones, bm->K_num_tot_sp);
-    sampledSigma = (double **)d_alloc2d(bm->nfzones, bm->K_num_tot_assess+1);
-    cvphys = (double ***)d_alloc3d(bm->nfzones,num_sampled_phy_id+1,3);
-    physicalSigma = (double **)d_alloc2d(bm->nfzones, num_sampled_phy_id);
+	cvphys = (double ***) d_alloc3d(bm->nfzones, num_sampled_phy_id + 1, 3);
+	physicalSigma = (double **) d_alloc2d(bm->nfzones, num_sampled_phy_id);
 
 	/* Allow for the sediment and wc value of detritus  - could possibly be smarter about this or split them.*/
 	//food = (FPTYPE *) alloc2d(2, bm->K_num_tot_sp);
 
 	globalfledge = (FPTYPE **) alloc2d(bm->K_num_tot_sp, 3);
 	globalpd = (FPTYPE **) alloc2d(6, 2);
-	// mineat = (FPTYPE *)alloc1d(bm->nfzones);
-	mineat = AllocInit2DArrayDouble(2, bm->nfzones + 1, MAXDOUBLE);
+	mineat = Util_Alloc_Init_2D_Double(2, bm->nfzones + 1, MAXDOUBLE);
 	numsort = (int *) i_alloc1d(bm->K_num_tot_sp);
 	oi = (FPTYPE ***) alloc3d(2, bm->K_num_tot_sp, 3);
 	PBRglobal = (FPTYPE **) alloc2d(2, bm->K_num_tot_sp);
-	permpivot = (int *) i_alloc1d(bm->K_num_tot_assess + 1);
-	//rhsmat = (FPTYPE *) alloc1d(bm->K_num_tot_assess);
+	permpivot = (int *) i_alloc1d(bm->K_num_tot_sp * 2);
+
 	stomachs = (int **) i_alloc2d(2, bm->K_num_tot_sp);
 	zasum = (FPTYPE *) alloc1d(bm->nfzones + 1);
 
 	/* Arrays for indices */
 	avgtl = (FPTYPE **) alloc2d(bm->nfzones + 2, 8);
 	cvt = (FPTYPE *) alloc1d(bm->nfzones + 1);
-	//endnums = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_abcbin);
-	//endnumsbig = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_abcbin - bm->K_num_microfauna + bm->K_num_bacteria); // as K_num_microfauna includes K_num_bacteria
 	endnums = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp);
 	endnumsbig = (FPTYPE ***) alloc3d(bm->nfzones + 1, 2, bm->K_num_tot_sp); // as K_num_microfauna includes K_num_bacteria
 	disrate = (FPTYPE *) alloc1d(bm->nfzones + 1);
 	divindx = (int **) i_alloc2d(bm->nfzones + 1, 2);
-	fledge = (FPTYPE **) alloc2d(bm->nfzones + 1, bm->K_num_charis * 2);
+	fledge = (FPTYPE **) alloc2d(bm->nfzones + 1, bm->K_num_tot_sp * 2);
 	habindx = (FPTYPE **) alloc2d(bm->nfzones + 1, 2);
 	monbet = (FPTYPE **) alloc2d(bm->nfzones + 1, 2);
 	netwkindx = (FPTYPE **) alloc2d(bm->nfzones + 1, K_netwk_properties);
@@ -406,28 +325,28 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	trophspect = (FPTYPE ***) alloc3d(bm->nfzones + 2, 2, bm->K_num_trophbin);
 
 	max_lngth = (FPTYPE **) alloc2d(3, bm->nfzones + 1);
-	bm->rep_box_of_zone = (int ***)i_alloc3d(2, bm->nfzones, bm->K_num_tot_sp);
+	bm->rep_box_of_zone = (int ***) i_alloc3d(2, bm->nfzones, bm->K_num_tot_sp);
 
 	/* Stock assessment arrays */
-	if (bm->tassessstart > bm->tstop){
-		if(bm->pseudo_assess == TRUE){
-			nyr = (int)floor(ROUNDGUARD + ((bm->tstop - bm->tstart)/(86400.0*365.0) + 1.0));
-		}else
+	if (bm->tassessstart > bm->tstop) {
+		if (bm->pseudo_assess == TRUE) {
+			nyr = (int) floor(ROUNDGUARD + ((bm->tstop - bm->tstart) / (86400.0 * 365.0) + 1.0));
+		} else
 			nyr = 1;
-	}else{
-		nyr = (int)floor(ROUNDGUARD + (((bm->tstop / 86400.0) - bm->tassessstart)/365.0 + 1.0));
+	} else {
+		nyr = (int) floor(ROUNDGUARD + (((bm->tstop / 86400.0) - bm->tassessstart) / 365.0 + 1.0));
 	}
 
 	CPUEtrend = (FPTYPE **) alloc2d(nyr, bm->K_num_tot_sp);
 
-	nk = bm->K_num_cohorts * nyr + 1;
+	nk = bm->K_num_max_cohort * nyr + 1;
 	BootResu = (FPTYPE *) alloc1d(nk);
-	CData = (FPTYPE **) alloc2d(bm->K_num_cohorts, nyr);
-	IData = (FPTYPE **) alloc2d(bm->K_num_cohorts, nyr);
-	IDatahat = (FPTYPE **) alloc2d(bm->K_num_cohorts, nyr);
+	CData = (FPTYPE **) alloc2d(bm->K_num_max_cohort, nyr);
+	IData = (FPTYPE **) alloc2d(bm->K_num_max_cohort, nyr);
+	IDatahat = (FPTYPE **) alloc2d(bm->K_num_max_cohort, nyr);
 
-	if (bm->K_num_cohorts > num_est_prm)
-		nk = bm->K_num_cohorts;
+	if (bm->K_num_max_cohort > num_est_prm)
+		nk = bm->K_num_max_cohort;
 	else
 		nk = num_est_prm;
 
@@ -446,19 +365,19 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 
 	max_nbs = 0;
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
-		if(FunctGroupArray[i].isFished == TRUE){
+		if (FunctGroupArray[i].isFished == TRUE) {
 			if ((int) (FunctGroupArray[i].speciesParams[assess_bootstrap_id]) > max_nbs)
 				max_nbs = (int) (FunctGroupArray[i].speciesParams[assess_bootstrap_id]);
 		}
 	}
 
-	nk = max_nbs+2;  // One spare in case of overlaps
-	NResult = (FPTYPE ***) alloc3d(nk, bm->K_num_cohorts, nyr);
+	nk = max_nbs + 2; // One spare in case of overlaps
+	NResult = (FPTYPE ***) alloc3d(nk, bm->K_num_max_cohort, nyr);
 	ResultToSort = (FPTYPE *) alloc1d(nk);
 	ResultSorted = (FPTYPE *) alloc1d(nk);
 	nbsSort = (int *) i_alloc1d(nk);
 
-	fprintf(llogfp,"nk: %d\n", nk);
+	fprintf(llogfp, "nk: %d\n", nk);
 
 	/* Determine maximum vertebrate ageclass size */
 	maxspage = 0;
@@ -469,24 +388,10 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 				maxspage = spage;
 		}
 	}
-	zoneVERTpopratio = (FPTYPE ****) alloc4d(bm->nfzones, maxspage, bm->K_num_cohorts, bm->K_num_tot_sp);
-
-	/* Allocate the memory for the vertInfoArray array*/
-	//biolInfoArray = (biolInfoStruct ***)malloc(sizeof(biolInfoStruct) * alloc4d(bm->nbox,bm->K_num_cohorts,bm->K_num_vert_sp,7);
-	bioInfoArray = malloc(bm->K_num_tot_sp * sizeof(biolInfoStruct **));
-
-	for (i = 0; i < bm->K_num_tot_sp; i++) {
-		bioInfoArray[i] = malloc(bm->K_num_cohorts * sizeof(biolInfoStruct *));
-		for (j = 0; j < bm->K_num_cohorts; j++) {
-			bioInfoArray[i][j] = malloc(bm->nbox * sizeof(biolInfoStruct));
-		}
-	}
-
-	/* Set up global indexs and constants */
-	//setConstantSampleID(bm);
+	zoneVERTpopratio = (FPTYPE ****) alloc4d(bm->nfzones, maxspage, bm->K_num_max_cohort, bm->K_num_tot_sp);
 
 	/* Setup preference matrix */
-	setPreferenceMatrix(bm, llogfp);
+	Set_Preference_Matrix(bm, llogfp);
 
 	/* Initialise arrays */
 	for (i = 0; i < bm->nfzones; i++) {
@@ -505,24 +410,25 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	datain = 0;
 	firstdata = 1;
 
-	numsteps = (int)(floor(364.0/bm->tassessinc + 0.5));
+	numsteps = (int) (floor(364.0 / bm->tassessinc + 0.5));
 	numsteps_orig = numsteps;
 
-	fprintf(llogfp,"tassess: %e, numsteps: %d, tassessinc: %e, ratio: %e\n", bm->tassess, numsteps, bm->tassessinc, 364.0/bm->tassessinc);
+	fprintf(llogfp, "tassess: %e, numsteps: %d, tassessinc: %e, ratio: %e\n", bm->tassess, numsteps, bm->tassessinc, 364.0 / bm->tassessinc);
 
-	if(numsteps < 0){
+	if (numsteps < 0) {
 		numsteps_orig = 0;
 		numsteps = 1;
 	}
 
-	if(bm->flagcont && (numsteps > 0) && ((numsteps * bm->tassessinc) > 364)){
-		quit("With the current configuration of tassessinc (%e) which gives numsteps = %d annual samping will fail as would happen after end of year, so won't happen as reset for the new year\n",
-			bm->tassessinc, numsteps);
+	if (bm->flagcont && (numsteps > 0) && ((numsteps * bm->tassessinc) > 364)) {
+		quit(
+				"With the current configuration of tassessinc (%e) which gives numsteps = %d annual samping will fail as would happen after end of year, so won't happen as reset for the new year\n",
+				bm->tassessinc, numsteps);
 	}
 
 	bm->sample_now = 1;
 	bm->annual_assess = 0;
-	if(numsteps_orig < 1){
+	if (numsteps_orig < 1) {
 		bm->annual_assess = 1;
 	}
 
@@ -538,6 +444,12 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 	/* Numsamples +1 for time 0 and extra +1 for time after tstop (never executed but so don't trip nextij++) */
 	bm->tassPatchy = (FPTYPE **) d_alloc2d(2, numsamples + 2);
 
+	/* Open the output files in the Assessment Module */
+	Open_Attribute_Files(bm);
+	Open_Index_Files(bm);
+
+	/* Handle random number generation */
+
 	if (bm->flagrandom == 1) {
 		if (bm->flaggen == 1) {
 			/* Generate and record random numbers */
@@ -546,18 +458,15 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 				bm->tassPatchy[b][tasseat_id] = bm->teatassessinc / drandom(bm->minfreq, bm->maxfreq);
 			}
 			for (i = 0; i < bm->K_num_tot_sp; i++) {
-				if(FunctGroupArray[i].isFished == TRUE){
+				if (FunctGroupArray[i].isFished == TRUE) {
 					for (b = 0; b < numyears; b++) {
-						bm->rand[i][startN_id][b] = Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
-						bm->rand[i][calcF_id][b] = Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
-						bm->rand[i][calcM_id][b] = Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
+						bm->rand[i][startN_id][b] = Assess_Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
+						bm->rand[i][calcF_id][b] = Assess_Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
+						bm->rand[i][calcM_id][b] = Assess_Add_Error(flagprms, 1.0, k_avgprms, k_varprms);
 					}
 				}
 			}
-			WriteRandom(bm, numyears, numsamples);
-		} else {
-			/* Read in random numbers */
-			//readRandParams(bm->assessprmIfname,bm, numsamples, numyears);
+			Write_Random_Numbers(bm, numyears, numsamples);
 		}
 	} else {
 		/* No randomisation so make all scalars 1.0 */
@@ -566,7 +475,7 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 			bm->tassPatchy[b][tasseat_id] = 1.0;
 		}
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
-			if(FunctGroupArray[i].isFished == TRUE){
+			if (FunctGroupArray[i].isFished == TRUE) {
 				for (b = 0; b < numyears; b++) {
 					bm->rand[i][startN_id][b] = 1.0;
 					bm->rand[i][calcF_id][b] = 1.0;
@@ -591,26 +500,23 @@ void initAssess(MSEBoxModel *bm, FILE *llogfp) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			max_avail = 0;
 			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-				if (aprm[sp][nf] > max_avail) {
+				if (bm->SP_FISHERYprms[sp][nf][avail_id] > max_avail) {
 					FunctGroupArray[sp].speciesParams[primary_fishery_id] = nf;
-					max_avail = aprm[sp][nf];
+					max_avail = bm->SP_FISHERYprms[sp][nf][avail_id];
 				}
 			}
 		}
 	}
-
-	Open_Attribute_Files(bm);
-	Open_Index_Files(bm);
 
 	return;
 
 }
 
 /*************************** Model ID Set-up Routines ****************************/
-void setAssessNameID(MSEBoxModel *bm)
-/* This routine names the classical assessment parameters that are estimated
+/**
+ * \brief This routine names the classical assessment parameters that are estimated
  */
-{
+void Assess_Set_Name_ID(MSEBoxModel *bm) {
 	sprintf(bm->NAssessNAME[est_med_recruit_id], "%s", "Med_Recruit");
 	sprintf(bm->NAssessNAME[est_top_recruit_id], "%s", "Top_Recruit");
 	sprintf(bm->NAssessNAME[est_bot_recruit_id], "%s", "Bott_Recruit");
@@ -633,67 +539,19 @@ void setAssessNameID(MSEBoxModel *bm)
 
 	return;
 }
-//
-//void setConstantSampleID(MSEBoxModel *bm)
-///* This sets the id numbers use to refer to entires in the arrays
-// */
-//{
-//
-//	/* Pair up invertebrate groups and their names as strings (to aid in writing output) */
-//	sprintf(spInvName[PLinv_id], "%s", "PL");
-//	sprintf(spInvName[DFinv_id], "%s", "DF");
-//	sprintf(spInvName[PSinv_id], "%s", "PS");
-//	sprintf(spInvName[ZSinv_id], "%s", "ZS");
-//	sprintf(spInvName[ZMinv_id], "%s", "ZM");
-//	sprintf(spInvName[ZLinv_id], "%s", "ZL");
-//	sprintf(spInvName[ZGinv_id], "%s", "ZG");
-//	sprintf(spInvName[CEPinv_id], "%s", "CEP");
-//	sprintf(spInvName[PWNinv_id], "%s", "PWN");
-//	sprintf(spInvName[PBinv_id], "%s", "PB");
-//	sprintf(spInvName[BBinv_id], "%s", "BB");
-//	sprintf(spInvName[BOinv_id], "%s", "BO");
-//	sprintf(spInvName[BDinv_id], "%s", "BD");
-//	sprintf(spInvName[BCinv_id], "%s", "BC");
-//	sprintf(spInvName[BFSinv_id], "%s", "BFS");
-//	sprintf(spInvName[BFFinv_id], "%s", "BFF");
-//	sprintf(spInvName[BFDinv_id], "%s", "BFD");
-//	sprintf(spInvName[BGinv_id], "%s", "BG");
-//	sprintf(spInvName[BMSinv_id], "%s", "BMS");
-//	sprintf(spInvName[BMLinv_id], "%s", "BML");
-//	sprintf(spInvName[BMDinv_id], "%s", "BMD");
-//	sprintf(spInvName[MAinv_id], "%s", "MA");
-//	sprintf(spInvName[SGinv_id], "%s", "SG");
-//	sprintf(spInvName[MBinv_id], "%s", "MB");
-//	sprintf(spInvName[DLinv_id], "%s", "DL");
-//	sprintf(spInvName[DLsedinv_id], "%s", "DLsed");
-//	sprintf(spInvName[DRinv_id], "%s", "DR");
-//	sprintf(spInvName[DRsedinv_id], "%s", "DRsed");
-//	sprintf(spInvName[DCinv_id], "%s", "DC");
-//	sprintf(spInvName[DCsedinv_id], "%s", "DCsed");
-//
-//	return;
-//
-//}
 
 /******************** Free assessment arrays ***************************/
-void freeAssess(MSEBoxModel *bm) {
-	int i, j;
-	//c_free2d(spInvName);
-	//free2d(lwprm);
-	// free1d(limaxi);
-	free2d(qprm);
-	free2d(aprm);
-	//i_free1d(CON);
+void Assess_Free(MSEBoxModel *bm) {
+
 	free2d(detrit_import);
-	free1d(DiscardFate);
-	free1d(Rmax);
-	free1d(avginvsze);
+	free2d(DiscardFate);
+
 	i_free1d(InOffshorei);
 	d_free4d(dietpref);
 	free1d(samplearea);
 	free1d(totalarea);
 	free1d(zonearea);
-    i_free1d(zoneboxes);
+	i_free1d(zoneboxes);
 	free3d(biolbiom);
 	free2d(bioleat);
 	free2d(biolprod);
@@ -715,13 +573,6 @@ void freeAssess(MSEBoxModel *bm) {
 	d_free5d(fishery);
 	free2d(samplenums);
 	d_free6d(sizebins);
-	//	free2d(inshorediet);
-	//	free2d(intruediet);
-	//	free2d(offshorediet);
-	//	free2d(offtruediet);
-	//	free2d(totareadiet);
-	//	free2d(tottruediet);
-	//
 	free4d(inshorediet);
 	free4d(intruediet);
 	free4d(offshorediet);
@@ -748,15 +599,13 @@ void freeAssess(MSEBoxModel *bm) {
 	free3d(mortnetwk);
 	free3d(prodnetwk);
 	free3d(respnetwk);
-	//free2d(coefftmat);
-	//free2d(contribvert);
+
 	free3d(cvsample);
-    d_free2d(sampledSigma);
-    d_free2d(physicalSigma);
-    d_free3d(cvphys);
+	d_free2d(physicalSigma);
+	d_free3d(cvphys);
 	i_free2d(divfn);
 	i_free2d(divsp);
-	//free2d(food);
+
 	free2d(globalfledge);
 
 	free2d(globalpd);
@@ -765,7 +614,6 @@ void freeAssess(MSEBoxModel *bm) {
 	free3d(oi);
 	free2d(PBRglobal);
 	i_free1d(permpivot);
-	//free1d(rhsmat);
 	i_free2d(stomachs);
 	free1d(zasum);
 	free2d(avgtl);
@@ -815,23 +663,16 @@ void freeAssess(MSEBoxModel *bm) {
 	/* Free up the error structure */
 	free(spErrorStructure);
 
-	for (i = 0; i < bm->K_num_tot_sp; i++) {
-		for (j = 0; j < bm->K_num_cohorts; j++) {
-			free(bioInfoArray[i][j]);
-		}
-		free(bioInfoArray[i]);
-	}
-	free(bioInfoArray);
-
 	/* Close the output files */
 	Close_Attribute_Files(bm);
 	Close_Index_Files(bm);
 
-	Free_Assess_Structure(bm);
-
 	return;
 }
 
+/**
+ * \brief Populate the ErrorStructure for the given invert_type with the given values.
+ */
 static void Set_Species_Biased_Value(ErrorStructure *spErrorStructure, INVERT_TYPES type, int flag, FPTYPE WC_k_avg_bb, FPTYPE WC_k_var_bb,
 		FPTYPE SED_k_avg_bb, FPTYPE SED_k_var_bb, FPTYPE k_avg_pp, FPTYPE k_var_pp, FPTYPE k_avg_eat, FPTYPE k_var_eat) {
 
@@ -846,11 +687,10 @@ static void Set_Species_Biased_Value(ErrorStructure *spErrorStructure, INVERT_TY
 	spErrorStructure[type].k_var_eat = k_var_eat;
 }
 
+/**
+ * \brief Set the biased sample values for each invertebrate type.
+ */
 static void Setup_Biased_Sample_Values(MSEBoxModel *bm, FILE *llogfp) {
-
-	spKAvg = AllocInit2DArrayDouble(2, NUM_INVERT_TYPES, 0.0);
-	spKVar = AllocInit2DArrayDouble(2, NUM_INVERT_TYPES, 0.0);
-	//spErrorStructureFlag = AllocInit1DArrayInt(NUM_INVERT_TYPES, 0.0);
 
 	spErrorStructure = (ErrorStructure *) malloc(sizeof(ErrorStructure) * NUM_INVERT_TYPES);
 

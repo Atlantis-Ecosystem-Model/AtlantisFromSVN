@@ -45,6 +45,7 @@ FPTYPE drandom(FPTYPE min, FPTYPE max)
     ret = (min + (max-min)*ran3(&initValue));
    // printf("%e\n", ret);
 
+    ret = 0.5;
 	return ret;
 }
 

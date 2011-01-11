@@ -138,13 +138,13 @@ void Scale_Group_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort,
 		maxMortChange = numMortChanges[speciesIndex][cohort][box];
 	}
 	/* Allocate a new array */
-	tempArray = AllocInit5DArrayDouble(3, maxMortChange, bm->nbox, 2, bm->K_num_tot_sp, 0);
+	tempArray = Util_Alloc_Init_5D_Double(3, maxMortChange, bm->nbox, 2, bm->K_num_tot_sp, 0);
 
 	/* Copy all existing values across */
 //	memcpy(tempArray, LinearMortChange, sizeof(LinearMortChange));
 
 	/* Now insert the new value in the correct place */
-	Copy_Change_Values(bm, LinearMortChange[speciesIndex][cohort][box],
+	Util_Copy_Change_Values(bm, LinearMortChange[speciesIndex][cohort][box],
 			tempArray[speciesIndex][cohort][box],
 			numMortChanges[speciesIndex][cohort][box],
 			start, period, mult);
@@ -205,10 +205,10 @@ void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double pe
 				start, period);
 
 	/* Now allocate a temp array to store the updated values */
-	tempArray = AllocInit3DArrayDouble(3, BEDchange_max_num, K_num_sed_type, 0);
+	tempArray = Util_Alloc_Init_3D_Double(3, BEDchange_max_num, K_num_sed_type, 0);
 
 	/* Now copy the values across inserting the new value in the correct place.*/
-	Copy_Change_Values(bm, BEDchange[habitatIndex], tempArray[habitatIndex],
+	Util_Copy_Change_Values(bm, BEDchange[habitatIndex], tempArray[habitatIndex],
 			BEDchange_max_num, start, period, mult);
 
 	/* Now do some pointer magic and free up the 'old' array*/

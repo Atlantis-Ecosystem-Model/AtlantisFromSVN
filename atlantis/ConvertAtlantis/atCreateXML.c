@@ -8,8 +8,8 @@
 
  Changes:
 
-	06-01-2010 Bec Gorton
-	Added the homerangerad_id and rangeoverlap_id parameters to the createSpeciesParamXML function.
+ 06-01-2010 Bec Gorton
+ Added the homerangerad_id and rangeoverlap_id parameters to the createSpeciesParamXML function.
 
  */
 #include <stdio.h>
@@ -30,18 +30,16 @@
 #include <libxml/parser.h>
 #include <libxml/xpath.h>
 
-
-
 static regmatch_t pmatch[32];
 
-int at_compileRegExpression(regex_t *regBuffer, char *str)
-{
+extern char *cohortStrings[];
+
+int at_compileRegExpression(regex_t *regBuffer, char *str) {
 	int returnValue;
 	regBuffer->re_nsub = 1;
 	returnValue = regcomp(regBuffer, str, REG_EXTENDED);
 
-	if(returnValue != 0)
-	{
+	if (returnValue != 0) {
 		printf("error compiling regular expression");
 		return -1;
 	}
@@ -51,10 +49,10 @@ int at_compileRegExpression(regex_t *regBuffer, char *str)
 void setNodeValue(xmlDocPtr doc, char *xpath, char *valueStr) {
 	xmlXPathObjectPtr node;
 
-	node = execute_xpath_expression(doc, (unsigned char *)xpath, NULL);
+	node = execute_xpath_expression(doc, (unsigned char *) xpath, NULL);
 
 	if (node->nodesetval->nodeNr > 0)
-		xmlNodeSetContent(node->nodesetval->nodeTab[0], (unsigned char *)valueStr);
+		xmlNodeSetContent(node->nodesetval->nodeTab[0], (unsigned char *) valueStr);
 
 	xmlXPathFreeObject(node);
 }
@@ -64,7 +62,7 @@ int getNodeValue(xmlDocPtr doc, char *xpath, int doQuit, char *value) {
 	xmlXPathObjectPtr node;
 	printf("getNodeValue - xpath = %s\n", xpath);
 
-	node = execute_xpath_expression(doc, (unsigned char *)xpath, NULL);
+	node = execute_xpath_expression(doc, (unsigned char *) xpath, NULL);
 
 	/* If the parent node is not NULL we can just create the new node and add to the parent */
 	//	if(node == NULL || node->nodesetval->nodeNr  == 0 )
@@ -72,7 +70,7 @@ int getNodeValue(xmlDocPtr doc, char *xpath, int doQuit, char *value) {
 
 	if (node->nodesetval->nodeNr > 0) {
 		/* This is just ugly but it shoudl work - i should just be able to set the pointer */
-		tempValue = (char *)xmlNodeGetContent(node->nodesetval->nodeTab[0]);
+		tempValue = (char *) xmlNodeGetContent(node->nodesetval->nodeTab[0]);
 		strcpy(value, tempValue);
 		free(tempValue);
 		xmlXPathFreeObject(node);
@@ -87,10 +85,26 @@ int getNodeValue(xmlDocPtr doc, char *xpath, int doQuit, char *value) {
 	}
 }
 
+//int Check_Params(MSEBoxModel *bm, char *fileName, char *paramName, int checkType, int **guildCheck) {
+//	int sp;
+//
+//	switch (checkType) {
+//	case GENERAL_VERT_MOVEMENT:
+//		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+//			if(FunctGroupArray[sp].)
+//		}
+//		break;
+//	default:
+//		quit("Check_Params - paramType %d not found\n", checkType);
+//		/* Do nothing */
+//		break;
+//
+//	}
+//}
 
-xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur, char *tag, char *regEx, char *comment, char *units, int type, int length, int required,
-		void(*initFP)(MSEBoxModel *bm, xmlNodePtr parent),
-		void(*fp)(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr)) {
+xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr cur, char *tag, char *regEx, char *comment, char *units, int type, int length,
+		int required, void(*initFP)(MSEBoxModel *bm, xmlNodePtr parent), void(*fp)(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str,
+				char *valueStr)) {
 
 	char ch, buf[STRLEN], seps[] = " ,\t\n";
 	char *varStr;
@@ -102,18 +116,17 @@ xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur, char *tag, 
 	regex_t regBuffer;
 
 	at_compileRegExpression(&regBuffer, regEx);
-	if(length > 0)
+	if (length > 0)
 		sprintf(lengthStr, "%d", length);
 	else
 		strcpy(lengthStr, "");
 
-	printf("Searching for %s\n", tag);
 	fseek(inputFP, 0L, 0);
 
 	if (initFP != NULL) {
 		newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, cur, tag, comment, units, "");
 		initFP(bm, newnode);
-	}else{
+	} else {
 		newnode = cur;
 	}
 
@@ -136,7 +149,7 @@ xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur, char *tag, 
 			// valueStr = strtok ( NULL, seps );
 
 			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
-				fp(bm, newnode, varStr, buf);
+				fp(bm, fileName, newnode, varStr, buf);
 				found = TRUE;
 			}
 		}
@@ -144,7 +157,7 @@ xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur, char *tag, 
 	regfree(&(regBuffer));
 
 	if (!found && required)
-		quit("ParseFile %s not found. Regex = %s\n", tag, regEx);
+		quit("ParseFile %s not found in file %s. Regex = %s\n", tag, fileName, regEx);
 
 	setNodeProperty(newnode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
 	setNodeProperty(newnode, "ArrayLength", lengthStr);
@@ -152,16 +165,14 @@ xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr cur, char *tag, 
 	return newnode;
 }
 
+xmlNodePtr parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr parent, char *tag, char *regEx, char *comment, char *units, int type,
+		char *recommendedValue, int required, void(*initFP)(MSEBoxModel *bm, xmlNodePtr parent), void(*fp)(MSEBoxModel *bm, char *fileName, xmlNodePtr parent,
+				char *str, char *valueStr)) {
 
-xmlNodePtr parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent, char *tag, char *regEx, char *comment, char *units, int type, char *recommendedValue,
-		int required,
-		void(*initFP)(MSEBoxModel *bm, xmlNodePtr parent),
-		void(*fp)(MSEBoxModel *bm, xmlNodePtr parent, char *str, char *valueStr)) {
-
-	int buflen = 500;
-	char ch, buf[500], seps[] = " ,\t\n";
+	int buflen = STRLEN;
+	char ch, buf[STRLEN], seps[] = " ,\t\n";
 	char *varStr, *valueStr;
-	char tempBuf[500];
+	char tempBuf[STRLEN];
 	int found = FALSE;
 
 	xmlNodePtr newnode;
@@ -173,8 +184,7 @@ xmlNodePtr parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent
 		/* Create the new node */
 		newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag, comment, units, "");
 		initFP(bm, newnode);
-	}
-	else{
+	} else {
 		newnode = parent;
 	}
 
@@ -196,13 +206,13 @@ xmlNodePtr parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent
 			valueStr = strtok(NULL, seps);
 
 			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
-				fp(bm, newnode, varStr, valueStr);
+				fp(bm, fileName, newnode, varStr, valueStr);
 				found = TRUE;
 			}
 		}
 	}
 	if (found == FALSE && required == TRUE)
-		quit("Could not find any lines to match tag %s, regEx = %s\n", tag, regEx);
+		quit("Could not find any lines to match tag %s, regEx = %s in file %s\n", tag, regEx, fileName);
 
 	regfree(&(regBuffer));
 	setNodeProperty(newnode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
@@ -211,13 +221,376 @@ xmlNodePtr parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent
 	return newnode;
 }
 
+void Print_Species_Param_Error(MSEBoxModel *bm, char *fileName, int paramIndex, int guild) {
+	fprintf(stderr, "\n\nERROR: Failed to find species parameter %s in file %s for guild %s\n\n", paramStrings[paramIndex], fileName,
+			FunctGroupArray[guild].groupCode);
+	fflush(stderr);
+	fflush(stdout);
 
+	quit("");
+}
 
+//void Check_Or_Read(MSEBoxModel *bm, char *fileName, int paramID, int paramIndex, int opType, xmlNodePtr attributeGroup, int *checkGuild) {
+//	if (opType == 0) {
+//		/* read in the data */
+//		FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, paramIndex, guild, speciesParamStructArray);
+//	} else {
+//		if (guildCheck[guild] == FALSE)
+//			Print_Species_Param_Error(bm, fileName, paramID, guild);
+//	}
+//}
+int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID, int *guildCheck) {
+	int guild;
+	switch (speciesParamStructArray[index].paramType) {
+	case SP_TURNED_ON:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (guildCheck[guild] == FALSE)
+				Print_Species_Param_Error(bm, fileName, paramID, guild);
+		}
+		break;
+	case SP_ALL:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (guildCheck[guild] == FALSE)
+					Print_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+		}
+		break;
+	case SP_VERTS:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isVertebrate == TRUE) {
+				if (guildCheck[guild] == FALSE)
+					Print_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+		}
+		break;
+	case SP_NOT_DET:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].invert_type != REF_DET && FunctGroupArray[guild].invert_type
+					!= LAB_DET && FunctGroupArray[guild].invert_type != CARRION) {
+				if (guildCheck[guild] == FALSE)
+					Print_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+		}
+		break;
+	case SP_SED_BACT:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].invert_type == SED_BACT) {
+				if (guildCheck[guild] == FALSE)
+					Print_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+		}
+		break;
+	case SP_AGE_STRUCTURED:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS)
+					if (guildCheck[guild] == FALSE)
+						Print_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+		}
+
+		break;
+	case SP_PREDATOR:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].isPredator == TRUE)
+					if (guildCheck[guild] == FALSE)
+						Print_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+		}
+		break;
+	case SP_CONSUMER:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].isConsumer == TRUE)
+					if (guildCheck[guild] == FALSE)
+						Print_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+		}
+		break;
+	case SP_INVERT_PREDATORS:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].isPredator == TRUE)
+					if (guildCheck[guild] == FALSE)
+						Print_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+		}
+		break;
+	case SP_Q10:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].speciesParams[q10_method_id])
+					if (guildCheck[guild] == FALSE)
+						Print_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+		}
+
+		break;
+	case SP_BIOTURB:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == MOB_EP_OTHER || FunctGroupArray[guild].invert_type
+						== SED_EP_OTHER)
+					if (guildCheck[guild] == FALSE)
+						Print_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+		break;
+	case SP_INF:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SM_INF)
+					if (guildCheck[guild] == FALSE)
+						Print_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+		break;
+	case SP_KN:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].isVertebrate == FALSE) {
+					if (FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == SM_PHY || FunctGroupArray[guild].invert_type
+							== PHYTOBEN || FunctGroupArray[guild].invert_type == SEAGRASS || FunctGroupArray[guild].invert_type == DINOFLAG
+							|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS || FunctGroupArray[guild].invert_type == SED_BACT) {
+						if (guildCheck[guild] == FALSE)
+							Print_Species_Param_Error(bm, fileName, paramID, guild);
+					}
+				}
+
+			}
+
+		break;
+	case SP_PP:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].isVertebrate == FALSE) {
+					if (FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == SM_PHY || FunctGroupArray[guild].invert_type
+							== DINOFLAG || FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == SEAGRASS
+							|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS) {
+						if (guildCheck[guild] == FALSE)
+							Print_Species_Param_Error(bm, fileName, paramID, guild);
+					}
+				}
+			}
+		break;
+	case SP_MICROALGAE:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].isVertebrate == FALSE) {
+					if (FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == DINOFLAG || FunctGroupArray[guild].invert_type
+							== SM_PHY || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS) {
+						if (guildCheck[guild] == FALSE)
+							Print_Species_Param_Error(bm, fileName, paramID, guild);
+					}
+				}
+			}
+		break;
+	case SP_MACROPHYTE:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == SEAGRASS) {
+					if (guildCheck[guild] == FALSE)
+						Print_Species_Param_Error(bm, fileName, paramID, guild);
+				}
+			}
+		}
+		break;
+
+	case SP_OXYGEN:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].isVertebrate == FALSE) {
+					if (FunctGroupArray[guild].invert_type == SED_BACT || FunctGroupArray[guild].invert_type == PL_BACT || FunctGroupArray[guild].invert_type
+							== MOB_EP_OTHER || FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SM_INF
+							|| FunctGroupArray[guild].invert_type == SED_EP_OTHER || FunctGroupArray[guild].invert_type == SED_EP_FF) {
+						if (guildCheck[guild] == FALSE)
+							Print_Species_Param_Error(bm, fileName, paramID, guild);
+					}
+				}
+			}
+		break;
+	case SP_SED_EP_FF:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].isVertebrate == FALSE) {
+					if (FunctGroupArray[guild].invert_type == SED_EP_FF) {
+						if (guildCheck[guild] == FALSE)
+							Print_Species_Param_Error(bm, fileName, paramID, guild);
+					}
+				}
+			}
+		break;
+	case SP_BASAL:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].isVertebrate == FALSE) {
+					if (FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == SEAGRASS || FunctGroupArray[guild].invert_type
+							== MICROPHTYBENTHOS || FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER
+							|| FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SM_INF) {
+						if (guildCheck[guild] == FALSE)
+							Print_Species_Param_Error(bm, fileName, paramID, guild);
+					}
+				}
+			}
+		break;
+	case SP_HORIZONATAL_MOVE:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].sp_geo_move == TRUE)
+					if (guildCheck[guild] == FALSE)
+						Print_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+		break;
+	case SP_MOVEMENT:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == MOB_EP_OTHER || FunctGroupArray[guild].sp_geo_move
+					== TRUE) {
+
+				if (guildCheck[guild] == FALSE)
+					Print_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+
+		}
+		break;
+	case SP_FISHED:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].isFished == TRUE) {
+				if (guildCheck[guild] == FALSE)
+					Print_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+		}
+		break;
+	case SP_IMPACTED:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].isImpacted == TRUE) {
+				if (guildCheck[guild] == FALSE)
+					Print_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+		}
+		break;
+	case SP_NOT_PP:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].isPrimaryProducer == FALSE && FunctGroupArray[guild].isDetritus == FALSE) {
+				if (guildCheck[guild] == FALSE)
+					Print_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+		}
+		break;
+	case SP_MORT:
+	case SP_MORT_NOT_PP:
+	case SP_TIME:
+	case SP_TIME_AGE:
+		break;
+	}
+	return TRUE;
+}
+
+void Print_Species_Cohort_Param_Error(MSEBoxModel *bm, char *fileName, int paramIndex, int guild, int cohort) {
+	fprintf(stderr, "ERROR: Failed to find species parameter %s in file %s for guild %s, cohort %s", cohortParamStrings[paramIndex], fileName,
+			FunctGroupArray[guild].groupCode, cohortStrings[cohort]);
+	fflush(stderr);
+	fflush(stdout);
+
+	quit("");
+}
+
+int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int paramID, int **guildCheck) {
+	int guild, cohort;
+
+	switch (cohortSpeciesParamStructArray[index].paramType) {
+
+	case SP_MORT:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isDetritus == FALSE) {
+				if (strlen(FunctGroupArray[guild].name) > 0) {
+					if (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+						for (cohort = 0; cohort < 2; cohort++) {
+							if (guildCheck[guild][cohort] == FALSE)
+								Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
+						}
+					} else {
+						cohort = juv_id;
+						if (guildCheck[guild][cohort] == FALSE)
+							Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
+
+					}
+
+				}
+			}
+		}
+		break;
+	case SP_MORT_NOT_PP:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isDetritus == FALSE && FunctGroupArray[guild].isPrimaryProducer
+					== FALSE && FunctGroupArray[guild].isBacteria == FALSE) {
+				if (strlen(FunctGroupArray[guild].name) > 0) {
+					if (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+						for (cohort = 0; cohort < 2; cohort++) {
+							if (guildCheck[guild][cohort] == FALSE)
+								Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
+						}
+					} else {
+						cohort = juv_id;
+						if (guildCheck[guild][cohort] == FALSE)
+							Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
+
+					}
+
+				}
+			}
+		}
+
+	case SP_TIME:
+
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+
+				if (strlen(FunctGroupArray[guild].name) > 0) {
+					if (FunctGroupArray[guild].groupType == AGE_STRUCTURED) {
+						if (guildCheck[guild][adult_id] == FALSE)
+							Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, adult_id);
+
+					} else if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+						for (cohort = 0; cohort < 2; cohort++) {
+							if (guildCheck[guild][cohort] == FALSE) {
+								Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
+							}
+						}
+					}
+				}
+			}
+		}
+
+		break;
+	case SP_TIME_AGE:
+
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+					for (cohort = 0; cohort < 2; cohort++) {
+						if (guildCheck[guild][cohort] == FALSE)
+							Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
+					}
+				}
+			}
+		}
+
+		break;
+	default:
+		quit("Check_Species_Cohort_Param - paramType %d not found\n", cohortSpeciesParamStructArray[index].paramType);
+		/* Do nothing */
+		break;
+	}
+
+	//abort();
+	return TRUE;
+}
 
 /**
  */
-xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent,
-		int paramID, char *tag, char *regEx, char *comment, char *units, int type, char *recommendedValue) {
+xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP, xmlNodePtr parent, int paramID, char *comment, char *units, int type,
+		char *recommendedValue) {
 	char *speciesStr = NULL;
 	int buflen = 5000;
 	char ch, buf[5000], seps[] = " ,\t\n";
@@ -226,10 +599,17 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 	char tempBuf[5000];
 	xmlNodePtr newNode;
 	regex_t regBuffer;
-	int guild;
+	int guild, index;
+	int *guildCheck = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, FALSE);
 
-	at_compileRegExpression(&regBuffer, regEx);
-	printf("Reading in %s values, paramID = %d\n", tag, paramID);
+	/* Get the index of this paramID in the speciesParamStructArray structure - done this way so the
+	 * values in speciesParamStructArray don't have to be in any particular order
+	 */
+	index = getSpeciesParamIndex(speciesParamStructArray, tot_prms, paramID);
+
+	at_compileRegExpression(&regBuffer, speciesParamStructArray[index].regEx);
+	//if (verbose > 0)
+	//printf("Reading in %s values, paramID = %d\n", speciesParamStructArray[index].tag, paramID);
 
 	fseek(inputFP, 0L, 0);
 
@@ -238,9 +618,9 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 	 * This allows for cases when we want to pre fill have values in the tree.
 	 * */
 
-	newNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag);
-	if(newNode == NULL){
-		newNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag, comment, units, "");
+	newNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, speciesParamStructArray[index].tag);
+	if (newNode == NULL) {
+		newNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, speciesParamStructArray[index].tag, comment, units, "");
 		addNodeProperty(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
 		addNodeProperty(newNode, "AttributeRecommendedValue", recommendedValue);
 	}
@@ -285,9 +665,9 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 				case flaglocalrecruit_id:
 				case flagq10eff_id:
 				case q10_id:
-	            case q10_method_id:
-	            case q10_optimal_temp_id:
-	            case q10_correction_id:
+				case q10_method_id:
+				case q10_optimal_temp_id:
+				case q10_correction_id:
 				case predcase_id:
 				case recover_start_id:
 				case Recruit_Period_id:
@@ -343,7 +723,14 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 				case KO2LIM_id:
 				case FSBDR_id:
 				case age_structured_prey_id:
-
+				case flagfish_id:
+				case access_thru_wc_id:
+				case tier_id:
+				case regionalSP_id:
+				case basketSP_id:
+				case basket_size_id:
+				case coType_id:
+					printf("paramStrings[paramID] = %s\n", paramStrings[paramID]);
 					speciesStr = varStr + strlen(paramStrings[paramID]);
 					break;
 
@@ -434,58 +821,69 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr pare
 					break;
 
 				default:
-					quit("createSpeciesParamXML: paramID not found = %d, tag = %s\n", paramID, tag);
+					quit("createSpeciesParamXML: paramID not found = %d, tag = %s in file %s\n", paramID, speciesParamStructArray[index].tag, fileName);
 
 				}
 
-
+				printf("speciesStr = %s\n", speciesStr);
 				/* Get the groupCode */
-				guild = getFunctionalGroupIndex(bm, speciesStr);
-				if(guild != -1){
+				guild = Util_Get_FG_Index(bm, speciesStr);
+				printf("guild = %d\n", guild);
+				if (guild != -1) {
 
+					guildCheck[guild] = TRUE;
 					/* Get the next token. */
 					valuestr = strtok(NULL, seps);
-					//printf("varStr = %s, valuestr = %s\n", varStr, valuestr);
+					printf("varStr = %s, valuestr = %s\n", varStr, valuestr);
 					/* Set the group attribute - if the node does not already exist it will be created */
 					setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, valuestr);
 				}
 			}
 		}
 	}
-	regfree(&(regBuffer));
 
+	/* Check that we read in all of the required values */
+	Check_Species_Param(bm, fileName, index, paramID, guildCheck);
+	regfree(&(regBuffer));
+	free(guildCheck);
 	return newNode;
 }
 
 /**
  */
-xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr doc, xmlNodePtr parent, int paramID, char *tag, char *regEx,
-	char *comment, char *units, int type, char *recommendedValue) {
+xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP, xmlDocPtr doc, xmlNodePtr parent, int paramID, char *comment,
+		char *units, int type, char *recommendedValue) {
 	char *speciesStr = NULL;
-	int buflen = 500;
-	char ch, buf[500], seps[] = " ,\t\n";
+	int buflen = STRLEN;
+	char ch, buf[STRLEN], seps[] = " ,\t\n";
 	char *varStr, *valuestr;
 	char strPtr[50];
-	char tempBuf[500];
+	char tempBuf[STRLEN];
 	xmlNodePtr newNode;
 	regex_t regBuffer;
 	int cohort, speciesIndex;
 	char commentString[200];
 	int size = 0;
+	int **guildCheck = Util_Alloc_Init_2D_Int(2, bm->K_num_tot_sp, FALSE);
+	int index;
+
+	/* Get the index of this paramID in the speciesParamStructArray structure - done this way so the
+	 * values in speciesParamStructArray don't have to be in any particular order
+	 */
+	index = getSpeciesParamIndex(cohortSpeciesParamStructArray, cohortDepParams, paramID);
 
 	strcpy(commentString, comment);
 	strcat(commentString, ". Units = ");
 	strcat(commentString, units);
 
-	at_compileRegExpression(&regBuffer, regEx);
+	at_compileRegExpression(&regBuffer, cohortSpeciesParamStructArray[index].regEx);
 
 	fseek(inputFP, 0L, 0);
-	printf("tag = %s\n", tag);
 
 	/* Does the attribute node already exist? If not create it */
-	newNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent,  tag);
-	if(newNode == NULL)
-		newNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag, comment, units, "");
+	newNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, cohortSpeciesParamStructArray[index].tag);
+	if (newNode == NULL)
+		newNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, cohortSpeciesParamStructArray[index].tag, comment, units, "");
 
 	while (fgets(buf, buflen, inputFP) != NULL) {
 
@@ -509,7 +907,7 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr
 			//printf("varStr  = %s\n", varStr);
 			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
 
-				printf("varStr = %s\n", varStr);
+				//printf("varStr = %s\n", varStr);
 
 				/* Assume all the values are adult unless a 'j' is found*/
 				cohort = -1;
@@ -519,6 +917,10 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr
 
 				case Time_Spawn_id:
 
+					if (varStr[0] == 'j') {
+						cohort = juv_id;
+						varStr++;
+					}
 					strcpy(strPtr, varStr);
 					(*strchr(strPtr, '_')) = '\0';
 					speciesStr = strPtr;
@@ -550,19 +952,21 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr
 				}
 
 				// Get the speciesIndex;
-				speciesIndex = getFunctionalGroupIndex(bm, speciesStr);
+				speciesIndex = Util_Get_FG_Index(bm, speciesStr);
 
 				/* Now we know what type of group it is. Check to see if a cohort should have been found */
 				if (FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED) {
 					if (cohort == -1)
 						cohort = adult_id;
 
-					if(paramID == Time_Spawn_id ){
-						if(FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS)
+					//size = 2;
+
+					if (paramID == Time_Spawn_id) {
+						if (FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS)
 							size = 2;
 						else
 							size = 1;
-					}else{
+					} else {
 						size = 2;
 					}
 				} else {
@@ -571,19 +975,25 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, FILE *inputFP, xmlDocPtr
 				}
 
 				if (speciesIndex == -1)
-					quit("ecol_readSpeciesParam - species not found '%s', original parameter = %s, tag = %s\n", speciesStr, varStr, tag);
+					quit("ecol_readSpeciesParam - species not found '%s', original parameter = %s, tag = %s in file %s\n", speciesStr, varStr,
+							cohortSpeciesParamStructArray[index].tag, fileName);
 
+				guildCheck[speciesIndex][cohort] = TRUE;
 				/* Get the next token. */
 				valuestr = strtok(NULL, seps);
 
 				/* If there is more than one value in this node replace the correct value - else just set the node value */
-				if(size > 1)
+				if (size > 1)
 					setAtlantisXMLNodeValueReplace(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[speciesIndex].groupCode, valuestr, size, cohort);
 				else
 					setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[speciesIndex].groupCode, valuestr);
 			}
 		}
 	}
+
+	Check_Species_Cohort_Param(bm, fileName, index, paramID, guildCheck);
+
+	i_free2d(guildCheck);
 	regfree(&(regBuffer));
 	addNodeProperty(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
 	addNodeProperty(newNode, "AttributeRecommendedValue", recommendedValue);

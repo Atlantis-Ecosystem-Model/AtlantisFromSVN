@@ -123,7 +123,7 @@
  when these values are copied to the local arrays.
 
  26-04-2010 Bec Gorton
-Fixed a memory bug in getTimeChange.
+ Fixed a memory bug in getTimeChange.
  **************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -218,7 +218,7 @@ Fixed a memory bug in getTimeChange.
 
 static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, double dtsz, FILE *llogfp);
 static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp);
-static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, FPTYPE tsz, BoxLayerValues *boxLayerInfo ,FILE *llogfp);
+static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, FPTYPE tsz, BoxLayerValues *boxLayerInfo, FILE *llogfp);
 
 /**
  *
@@ -256,52 +256,51 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp) {
 	return;
 }
 
-
 /**
  *	\brief Box_Bio_Process
  *
  */
 static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp) {
-	int ij = 0, FlagModel = 0, k = 0, oceanic_only = 0, stopij = 0;
+	int ij, FlagModel, k, oceanic_only, stopij;
 	FPTYPE midpoint = pBox->inside.y;
-	FPTYPE sedC = 0, ratioC = 0, next_cell_depth = 0;
+	FPTYPE sedC, ratioC, next_cell_depth;
 	int maxdeep = bm->wcnz;
 	int totaldeep = pBox->nz;
 	int numwclayer = pBox->nz; /* Number of cells in WC */
 	int numsmlayer = pBox->sm.nz; /* Number of cells in Sm */
-	BoxLayerValues *boxLayerInfo = (BoxLayerValues *)malloc(sizeof(BoxLayerValues));
+	BoxLayerValues *boxLayerInfo = (BoxLayerValues *) malloc(sizeof(BoxLayerValues));
 	/* Set-up debugging arrays */
 	int totout = bm->K_num_tot_sp + 2; // Extra entries for remineralisation and final flux
 	int totfluxout = bm->K_num_tot_sp + num_nut_flux_id; // Extra entries for nutrient fluxes
 
 	/** Allocate memory to store all of the box layer information */
-	boxLayerInfo->NutsProd = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
-	boxLayerInfo->NutsProdGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
-	boxLayerInfo->NutsLost = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
-	boxLayerInfo->NutsLostGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
-	boxLayerInfo->DetritusProd = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
-	boxLayerInfo->DetritusProdGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
-	boxLayerInfo->DetritusLost = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
-	boxLayerInfo->DetritusLostGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
+	boxLayerInfo->NutsProd = Util_Alloc_Init_2D_Double(K_num_global_nonliving, epi_id, 0.0);
+	boxLayerInfo->NutsProdGlobal = Util_Alloc_Init_3D_Double(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
+	boxLayerInfo->NutsLost = Util_Alloc_Init_2D_Double(K_num_global_nonliving, epi_id, 0.0);
+	boxLayerInfo->NutsLostGlobal = Util_Alloc_Init_3D_Double(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
+	boxLayerInfo->DetritusProd = Util_Alloc_Init_2D_Double(K_num_global_nonliving, epi_id, 0.0);
+	boxLayerInfo->DetritusProdGlobal = Util_Alloc_Init_3D_Double(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
+	boxLayerInfo->DetritusLost = Util_Alloc_Init_2D_Double(K_num_global_nonliving, epi_id, 0.0);
+	boxLayerInfo->DetritusLostGlobal = Util_Alloc_Init_3D_Double(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
 
 	/** Allocate storage for the local copies of the tracers and flux values */
-	boxLayerInfo->localWCTracers = AllocInit1DArrayDouble(2* numwcvar + numepivar, 0.0);
-	boxLayerInfo->localWCFlux = AllocInit1DArrayDouble(2* numwcvar + numepivar, 0.0);
+	boxLayerInfo->localWCTracers = Util_Alloc_Init_1D_Double(2 * numwcvar + numepivar, 0.0);
+	boxLayerInfo->localWCFlux = Util_Alloc_Init_1D_Double(2 * numwcvar + numepivar, 0.0);
 
-	boxLayerInfo->localSEDTracers = AllocInit1DArrayDouble(numwcvar, 0.0);
-	boxLayerInfo->localSEDFlux = AllocInit1DArrayDouble(numwcvar, 0.0);
+	boxLayerInfo->localSEDTracers = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
+	boxLayerInfo->localSEDFlux = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
 
-	boxLayerInfo->localEPITracers = AllocInit1DArrayDouble(numwcvar, 0.0);
-	boxLayerInfo->localEPIFlux = AllocInit1DArrayDouble(numwcvar, 0.0);
+	boxLayerInfo->localEPITracers = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
+	boxLayerInfo->localEPIFlux = Util_Alloc_Init_1D_Double(numwcvar, 0.0);
 
-	boxLayerInfo->localDiagTracers = AllocInit1DArrayDouble(numdiagvar, 0.0);
-	boxLayerInfo->localDiagFlux = AllocInit1DArrayDouble(numdiagvar, 0.0);
+	boxLayerInfo->localDiagTracers = Util_Alloc_Init_1D_Double(numdiagvar, 0.0);
+	boxLayerInfo->localDiagFlux = Util_Alloc_Init_1D_Double(numdiagvar, 0.0);
 
-	boxLayerInfo->localFishTracers = AllocInit1DArrayDouble(numfstatvar, 0.0);
-	boxLayerInfo->localFishFlux = AllocInit1DArrayDouble(numfstatvar, 0.0);
+	boxLayerInfo->localFishTracers = Util_Alloc_Init_1D_Double(numfstatvar, 0.0);
+	boxLayerInfo->localFishFlux = Util_Alloc_Init_1D_Double(numfstatvar, 0.0);
 
-	boxLayerInfo->DebugInfo = AllocInit3DArrayDouble(Diagnostnlevel_id, nlevel_id, totout, 0.0);
-	boxLayerInfo->DebugFluxInfo = AllocInit3DArrayDouble(2, 3, totfluxout, 0.0);
+	boxLayerInfo->DebugInfo = Util_Alloc_Init_3D_Double(Diagnostnlevel_id, nlevel_id, totout, 0.0);
+	boxLayerInfo->DebugFluxInfo = Util_Alloc_Init_3D_Double(2, 3, totfluxout, 0.0);
 
 	boxLayerInfo->BB_DL = 0.0;
 	boxLayerInfo->BB_DR = 0.0;
@@ -412,7 +411,6 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp)
 			pBox->fishstat[k] = boxLayerInfo->localFishTracers[k]; /* To fisheries statistics */
 
 	}
-
 
 	/** Now process sediment layers not in contact with water. **/
 	if (!oceanic_only) {
@@ -676,7 +674,8 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 	}
 	if (doSed == TRUE) {
 		/* Get the max change in the sediment variables */
-		Get_Max_Flux_Change(bm, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, bm->ntracer, bm->ntracer, del, &maxSed_del, &sed_ind_unstable_var, llogfp);
+		Get_Max_Flux_Change(bm, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, bm->ntracer, bm->ntracer, del, &maxSed_del, &sed_ind_unstable_var,
+				llogfp);
 		offset_int = bm->ntracer;
 		if (maxSed_del > max_del) {
 			max_del = maxSed_del;
@@ -689,7 +688,8 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 
 	if (doEpi == TRUE) {
 		/* Get the max change in the epibenthic variables */
-		Get_Max_Flux_Change(bm, boxLayerInfo->localEPITracers, boxLayerInfo->localEPIFlux, bm->nepi, 2* bm ->ntracer, del, &maxEpi_del, &epi_ind_unstable_var, llogfp);
+		Get_Max_Flux_Change(bm, boxLayerInfo->localEPITracers, boxLayerInfo->localEPIFlux, bm->nepi, 2 * bm ->ntracer, del, &maxEpi_del, &epi_ind_unstable_var,
+				llogfp);
 		offset_int = 2 * bm->ntracer;
 		if (maxEpi_del > max_del) {
 			max_del = maxEpi_del;
@@ -699,9 +699,9 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 			unstable_offset = offset_int;
 		}
 	}
-//
-//	fprintf(llogfp, "tracerValue = %e, fluxValue = %e\n", tracerValue, fluxValue);
-//	printf("tracerValue = %e, fluxValue = %e\n", tracerValue, fluxValue);
+	//
+	//	fprintf(llogfp, "tracerValue = %e, fluxValue = %e\n", tracerValue, fluxValue);
+	//	printf("tracerValue = %e, fluxValue = %e\n", tracerValue, fluxValue);
 
 	/* Set a new time step size */
 	*dtsz = RelTol / max_del;
@@ -711,12 +711,13 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 	if (*dtsz < 0.1) {
 		fprintf(llogfp, "Time step size %e (seconds) is too small.\n", *dtsz);
 
-		fprintf(llogfp,"Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n",
-            bm->dayt, ind_unstable_var, Varname[ind_unstable_var+unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt, bm->current_box, bm->current_layer);
+		fprintf(llogfp, "Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt,
+				ind_unstable_var, Varname[ind_unstable_var + unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt,
+				bm->current_box, bm->current_layer);
 
-
-		printf("Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n",
-            bm->dayt, ind_unstable_var, Varname[ind_unstable_var+unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt, bm->current_box, bm->current_layer);
+		printf("Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt,
+				ind_unstable_var, Varname[ind_unstable_var + unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt,
+				bm->current_box, bm->current_layer);
 
 		fflush(llogfp);
 		Textfile_Dump(bm, llogfp);
@@ -746,7 +747,8 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
  *
  *
  */
-static void Integrate_Tracer_Variables(MSEBoxModel *bm, FPTYPE *tracerArray, FPTYPE *fluxArray, int numVariables, int offset, FPTYPE tsz, FPTYPE dtsz, FILE *llogfp) {
+static void Integrate_Tracer_Variables(MSEBoxModel *bm, FPTYPE *tracerArray, FPTYPE *fluxArray, int numVariables, int offset, FPTYPE tsz, FPTYPE dtsz,
+		FILE *llogfp) {
 	int ij;
 	FPTYPE old_local_pool;
 	FPTYPE dtstep;
@@ -869,7 +871,7 @@ static void Copy_SED_Tracers(MSEBoxModel *bm, FPTYPE *localTracers, FPTYPE *loca
 static void Copy_EPI_Tracers(MSEBoxModel *bm, FPTYPE *localTracers, FPTYPE *localFlux) {
 	int i;
 	for (i = 0; i < bm->nepi; i++) {
-		if (Fluxflag[i + 2* bm ->ntracer] == 1)
+		if (Fluxflag[i + 2 * bm ->ntracer] == 1)
 			localTracers[i] = 0.0;
 		else
 			localTracers[i] = bm->boxes[bm->current_box].epi[i];
@@ -1023,7 +1025,7 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, FPTYPE tsz, BoxLay
 		switch (flagModel) {
 		case 1:
 
-			Water_Column_Box(bm, dtsz, boxLayerInfo,  llogfp);
+			Water_Column_Box(bm, dtsz, boxLayerInfo, llogfp);
 			Get_Time_Change(bm, llogfp, TRUE, FALSE, FALSE, &dtsz, &time_left, boxLayerInfo);
 			break;
 		case 2:
@@ -1080,7 +1082,7 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, FPTYPE tsz, BoxLay
 
 	} /* End of while loop */
 
-	if(bm->debug_it && (bm->debug != debug_econeffort))
+	if (bm->debug_it && (bm->debug != debug_econeffort))
 		fprintf(llogfp, "Time: %e, box:%d-%d it_count: %d\n", bm->dayt, bm->current_box, bm->current_layer, it_count);
 
 	return;
@@ -1093,7 +1095,7 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, FPTYPE tsz, BoxLay
  */
 
 static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, double dtsz, FILE *llogfp) {
-	int prey = 0, pred = 0;
+	int prey, pred;
 
 	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 		if ((FunctGroupArray[prey].isOncePerDt == TRUE) && (it_count == 1)) {
@@ -1128,6 +1130,8 @@ static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, double dtsz, FILE *l
 			bm->calcMnum[prey][current_id] = 0;
 			bm->calcFnum[prey][expect_id] += bm->calcFnum[prey][current_id] * bm->dt;
 			bm->calcFnum[prey][current_id] = 0;
+
+			//fprintf(bm->logFile, "bm->calcMnum[prey][expect_id] = %e\n", bm->calcMnum[prey][expect_id]);
 		} else {
 			for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 				bm->calcMnumPerPred[prey][pred][expect_id] += bm->calcMnumPerPred[prey][pred][current_id] * dtsz;
@@ -1144,6 +1148,7 @@ static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, double dtsz, FILE *l
 				bm->calcFnum[prey][expect_id] += bm->calcFnum[prey][current_id] * bm->dt;
 				bm->calcFnum[prey][current_id] = 0;
 			}
+			//fprintf(bm->logFile, "bm->calcMnum[prey][expect_id] = %e\n", bm->calcMnum[prey][expect_id]);
 		}
 	}
 

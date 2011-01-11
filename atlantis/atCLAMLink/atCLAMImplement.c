@@ -91,10 +91,10 @@ void Scale_PointSource(MSEBoxModel *bm, char *varName, int pssIndex, double star
 
 	bm->pss[pssIndex].numPssChanges++;
 	/* Now increase the array sizes */
-	changeFlagArray = AllocInit2DArrayInt(bm->pss[pssIndex].ts.nv - 1, bm->pss[pssIndex].numPssChanges, FALSE);
-	multArray = AllocInit2DArrayDouble(bm->pss[pssIndex].ts.nv - 1, bm->pss[pssIndex].numPssChanges, 1.0);
-	startArray = AllocInit2DArrayInt(bm->pss[pssIndex].ts.nv - 1, bm->pss[pssIndex].numPssChanges, 0);
-	periodArray = AllocInit2DArrayInt(bm->pss[pssIndex].ts.nv - 1, bm->pss[pssIndex].numPssChanges, 0);
+	changeFlagArray = Util_Alloc_Init_2D_Int(bm->pss[pssIndex].ts.nv - 1, bm->pss[pssIndex].numPssChanges, FALSE);
+	multArray = Util_Alloc_Init_2D_Double(bm->pss[pssIndex].ts.nv - 1, bm->pss[pssIndex].numPssChanges, 1.0);
+	startArray = Util_Alloc_Init_2D_Int(bm->pss[pssIndex].ts.nv - 1, bm->pss[pssIndex].numPssChanges, 0);
+	periodArray = Util_Alloc_Init_2D_Int(bm->pss[pssIndex].ts.nv - 1, bm->pss[pssIndex].numPssChanges, 0);
 
 	/* Now copy the values across */
 	for (i = 0; i < bm->pss[pssIndex].numPssChanges - 1; i++) {
@@ -161,13 +161,13 @@ void Scale_PointSource(MSEBoxModel *bm, char *varName, int pssIndex, double star
 //		maxMortChange = numMortChanges[speciesIndex][cohort][box];
 //	}
 //	/* Allocate a new array */
-//	tempArray = AllocInit5DArrayDouble(3, maxMortChange, bm->nbox, 2, bm->K_num_tot_sp, 0);
+//	tempArray = Util_Alloc_Init_5D_Double(3, maxMortChange, bm->nbox, 2, bm->K_num_tot_sp, 0);
 //
 //	/* Copy all existing values across */
 ////	memcpy(tempArray, LinearMortChange, sizeof(LinearMortChange));
 //
 //	/* Now insert the new value in the correct place */
-//	Copy_Change_Values(bm, LinearMortChange[speciesIndex][cohort][box],
+//	Util_Copy_Change_Values(bm, LinearMortChange[speciesIndex][cohort][box],
 //			tempArray[speciesIndex][cohort][box],
 //			numMortChanges[speciesIndex][cohort][box],
 //			start, period, mult);
@@ -288,10 +288,10 @@ void Scale_Salinity(MSEBoxModel *bm, double start, double period, double mult) {
 //				start, period);
 //
 //	/* Now allocate a temp array to store the updated values */
-//	tempArray = AllocInit3DArrayDouble(3, BEDchange_max_num, K_num_sed_type, 0);
+//	tempArray = Util_Alloc_Init_3D_Double(3, BEDchange_max_num, K_num_sed_type, 0);
 //
 //	/* Now copy the values across inserting the new value in the correct place.*/
-//	Copy_Change_Values(bm, BEDchange[habitatIndex], tempArray[habitatIndex],
+//	Util_Copy_Change_Values(bm, BEDchange[habitatIndex], tempArray[habitatIndex],
 //			BEDchange_max_num, start, period, mult);
 //
 //	/* Now do some pointer magic and free up the 'old' array*/

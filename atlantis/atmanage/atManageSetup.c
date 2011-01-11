@@ -116,9 +116,9 @@
 
  12-08-2009 Bec Gorton
  Change the
- origEffort_vdistrib = AllocInit2DArrayDouble ( nfleets, bm->wcnz, 0.0 );
+ origEffort_vdistrib = Util_Alloc_Init_2D_Double ( nfleets, bm->wcnz, 0.0 );
  to:
- origEffort_vdistrib = AllocInit2DArrayDouble ( bm->wcnz, nfleets,  0.0 );
+ origEffort_vdistrib = Util_Alloc_Init_2D_Double ( bm->wcnz, nfleets,  0.0 );
  so that i could use generic loading functions.
 
  28-10-2009 Bec Gorton
@@ -149,20 +149,20 @@
  Removed the bm->fisheryNAME - now using the fisheryCode in the fisheryArray.
  Renamed functions to comply with the coding standard.
 
-26-04-2010 Bec Gorton
-Fixed a bug in the code that reads in the Effort time series. The code was actually using the Effort
-time series.
+ 26-04-2010 Bec Gorton
+ Fixed a bug in the code that reads in the Effort time series. The code was actually using the Effort
+ time series.
 
  7-05-2010 Bec Gorton
  Deleted the setSPid function and the bm_>SPid array.
 
-05-05-2010 Bec Gorton
-Added code to initialise the new mFC_scale_id species fishery param. This is used to scale the mFC value
-when the broken stick management strategy is in use. The default value is 1.0 so it shouldn't have any effect
-when this is not turned on.
+ 05-05-2010 Bec Gorton
+ Added code to initialise the new mFC_scale_id species fishery param. This is used to scale the mFC value
+ when the broken stick management strategy is in use. The default value is 1.0 so it shouldn't have any effect
+ when this is not turned on.
 
-25-05-2010 Beth Fulton
-Corrected  bm->SP_prms[b][spconcern_id] read-in as was point to [sp] not [b] originally
+ 25-05-2010 Beth Fulton
+ Corrected  bm->SP_prms[b][spconcern_id] read-in as was point to [sp] not [b] originally
 
  ************************************************************************************
 
@@ -284,9 +284,8 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	char convertedXMLFileName[50];
 
 	FPTYPE totTAC = 0;
-	int fishery_id = 0, guild = 0, flagimposecatch = 0, flagimposeeffort = 0, sp = 0, b = 0, i = 0, flagrecruit_sp = 0, flagimposediscard = 0,
-			need_discard = 0, nf = 0, count_it = 0, ij = 0, flagF = 0, flagfcmpa = 0, spid = 0, flag_sp = 0, flagspeffortmodel = 0, bim = 0,
-			in_quota = 0, no_mEff = 0, has_effort = 0, has_F = 0, need_LeverQueue = 0, num_years = 0, tier = 0;
+	int fishery_id, guild, flagimposecatch, flagimposeeffort, sp, b, i, flagrecruit_sp, flagimposediscard, need_discard, nf, count_it, ij, flagF, flagfcmpa,
+			 flag_sp, flagspeffortmodel, bim, in_quota, no_mEff, has_effort, has_F, need_LeverQueue, num_years, tier;
 	int nfleets = bm->K_num_fisheries;
 
 	bm->flagimposeglobal = 0;
@@ -302,22 +301,23 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/* Open the management performance output file */
 	Open_Management_Index_File(bm);
 
+	Open_Manage_Output_Files(bm);
 
 	if (!bm->flag_fisheries_on) {
 		/* If not using fishing don't bother with any of the parameters, set the ID match and leave */
 		printf("Skipping fisheries as not active\n");
 		/* Create basket quota management arrays */
-		bm->sp_basket = AllocInit2DArrayInt(1, bm->K_num_tot_sp, bm->K_num_tot_sp);
-		bm->TAC_over = AllocInit3DArrayInt(1, bm->K_num_fisheries, bm->K_num_tot_sp, 0);
+		bm->sp_basket = Util_Alloc_Init_2D_Int(1, bm->K_num_tot_sp, bm->K_num_tot_sp);
+		bm->TAC_over = Util_Alloc_Init_3D_Int(1, bm->K_num_fisheries, bm->K_num_tot_sp, 0);
 		//		bm->BiTAC_sp = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, totalreg_id + 1, 6);
-		//		bm->BiTACamt = AllocInit4DArrayDouble(6, 2, nfleets, bm->K_num_tot_sp, 0.0);
-		//		bm->TACamt = AllocInit3DArrayDouble(2, nfleets, bm->K_num_tot_sp, 0.0);
-		//		bm->TripCatch = AllocInit2DArrayDouble(nfleets, bm->K_num_tot_sp, 0.0);
-		//		bm->TotCumRecCatch = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
-		//		// bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_tot_sp, 0.0 );
-		//		bm->TotCumBiCatch = AllocInit2DArrayDouble(nfleets, bm->K_num_tot_sp, 0.0);
-		//		bm->inQuota = AllocInit2DArrayInt(bm->K_num_tot_sp, nfleets, 0);
-		//		bm->TotCumDiscards = AllocInit2DArrayDouble(nfleets, bm->K_num_tot_sp, 0.0);
+		//		bm->BiTACamt = Util_Alloc_Init_4D_Double(6, 2, nfleets, bm->K_num_tot_sp, 0.0);
+		//		bm->TACamt = Util_Alloc_Init_3D_Double(2, nfleets, bm->K_num_tot_sp, 0.0);
+		//		bm->TripCatch = Util_Alloc_Init_2D_Double(nfleets, bm->K_num_tot_sp, 0.0);
+		//		bm->TotCumRecCatch = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
+		//		// bm->TotCumCatch = Util_Alloc_Init_2D_Double( nfleets, bm->K_num_tot_sp, 0.0 );
+		//		bm->TotCumBiCatch = Util_Alloc_Init_2D_Double(nfleets, bm->K_num_tot_sp, 0.0);
+		//		bm->inQuota = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, nfleets, 0);
+		//		bm->TotCumDiscards = Util_Alloc_Init_2D_Double(nfleets, bm->K_num_tot_sp, 0.0);
 		return;
 	}
 
@@ -439,6 +439,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 					fprintf(llogfp, "Time: %e %s", bm->dayt, FunctGroupArray[sp].groupCode);
 					for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 						in_quota = bm->inQuota[nf][sp];
+						fprintf(llogfp, "nf = %d, in_quota = %d\n", nf, in_quota);
 						if (in_quota) {
 							totTAC += bm->TACamt[sp][nf][now_id];
 							fprintf(llogfp, " %s=%e", FisheryArray[nf].fisheryCode, bm->TACamt[sp][nf][now_id]);
@@ -447,7 +448,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 					if (totTAC < 0)
 						totTAC = 0;
 					fprintf(llogfp, " TAC = %f (%e)", totTAC, totTAC); /* No conversion necessary as already in tonnes */
-					FunctGroupArray[spid].speciesParams[TACorig_id] = totTAC;
+					FunctGroupArray[sp].speciesParams[TACorig_id] = totTAC;
 				}
 				fprintf(llogfp, "\n");
 			}
@@ -557,9 +558,10 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 		for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
 			for (i = 0; i < bm->FISHERYprms[fisheryIndex][EFF_num_changes_id]; i++) {
 				if (EFFORTchange[fisheryIndex][i][mult_id] < 0)
-					quit("Effort_mult_%s must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n", getFisheryName(bm, fisheryIndex));
+					quit("Effort_mult_%s must be >0, if not using it set it to 1.0, if want decrease make it a fraction\n", Util_Get_Fishery_Name(bm,
+							fisheryIndex));
 				if (EFFORTchange[fisheryIndex][i][period_id] == 0)
-					quit("EffortChange_period_%s must be >0, if not using it set it to 1, if want decrease make it a fraction\n", getFisheryName(bm,
+					quit("EffortChange_period_%s must be >0, if not using it set it to 1, if want decrease make it a fraction\n", Util_Get_Fishery_Name(bm,
 							fisheryIndex));
 			}
 		}
@@ -797,7 +799,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	if (need_LeverQueue) {
 		/* Initialise LeverQueue array as using US-like MSY-based management */
 		num_years = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
-		LeverQueue = AllocInit3DArrayDouble(num_years, bm->K_num_fisheries, bm->K_num_tot_sp, 1.0);
+		LeverQueue = Util_Alloc_Init_3D_Double(num_years, bm->K_num_fisheries, bm->K_num_tot_sp, 1.0);
 		bm->do_MSY = 1;
 	}
 
@@ -883,7 +885,7 @@ void Calculate_BiTAC(MSEBoxModel *bm, FILE *llogfp) {
 				}
 
 				bm->SP_FISHERYprms[sp][i][catch_allowed] = bm->SP_FISHERYprms[sp][i][TAC_id];
-			    bm->SP_FISHERYprms[sp][i][mFC_scale_id] = 1.0;
+				bm->SP_FISHERYprms[sp][i][mFC_scale_id] = 1.0;
 
 				if (bm->SP_FISHERYprms[sp][i][TAC_id] < no_quota)
 					bm->SP_FISHERYprms[sp][i][flagquota_id] = 1;
@@ -911,10 +913,6 @@ void Calculate_BiTAC(MSEBoxModel *bm, FILE *llogfp) {
 					for (bim = 0; bim < 6; bim++) {
 						bm->BiTACamt[bim][sp][i][now_id] *= 1000.0;
 					}
-				}
-
-				if(sp == FVD_id){
-					fprintf(llogfp, "%s by %s catch_allowed %e (vs %e)\n", FunctGroupArray[sp].groupCode,  FisheryArray[i].fisheryCode, bm->SP_FISHERYprms[sp][i][catch_allowed], no_quota);
 				}
 				/* Convert catch_allowed from tonnes to mg */
 				if (bm->SP_FISHERYprms[sp][i][catch_allowed] < no_quota) {
@@ -1051,20 +1049,20 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 
 	/* These are always allocated even if the management option is off */
 	bm->reg_season = (int *) i_alloc1d(bm->K_num_reg);
-	bm->phased_out = AllocInit2DArrayDouble(nfleets, bm->K_num_tot_sp, 1.0);
+	bm->phased_out = Util_Alloc_Init_2D_Double(nfleets, bm->K_num_tot_sp, 1.0);
 	bm->BiTAC_sp = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, totalreg_id + 1, 6);
-	bm->BiTACamt = AllocInit4DArrayDouble(6, 2, nfleets, bm->K_num_tot_sp, 0.0);
-	bm->TACamt = AllocInit3DArrayDouble(2, nfleets, bm->K_num_tot_sp, 0.0);
-	bm->TripCatch = AllocInit2DArrayDouble(nfleets, bm->K_num_tot_sp, 0.0);
-	bm->TotCumRecCatch = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
-	// bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_tot_sp, 0.0 );
-	bm->TotCumBiCatch = AllocInit2DArrayDouble(nfleets, bm->K_num_tot_sp, 0.0);
-	bm->inQuota = AllocInit2DArrayInt(bm->K_num_tot_sp, nfleets, 0);
-	bm->TotCumDiscards = AllocInit2DArrayDouble(nfleets, bm->K_num_tot_sp, 0.0);
+	bm->BiTACamt = Util_Alloc_Init_4D_Double(6, 2, nfleets, bm->K_num_tot_sp, 0.0);
+	bm->TACamt = Util_Alloc_Init_3D_Double(2, nfleets, bm->K_num_tot_sp, 0.0);
+	bm->TripCatch = Util_Alloc_Init_2D_Double(nfleets, bm->K_num_tot_sp, 0.0);
+	bm->TotCumRecCatch = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
+	// bm->TotCumCatch = Util_Alloc_Init_2D_Double( nfleets, bm->K_num_tot_sp, 0.0 );
+	bm->TotCumBiCatch = Util_Alloc_Init_2D_Double(nfleets, bm->K_num_tot_sp, 0.0);
+	bm->inQuota = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, nfleets, 0);
+	bm->TotCumDiscards = Util_Alloc_Init_2D_Double(nfleets, bm->K_num_tot_sp, 0.0);
 
 	/* Performance indicators */
 	manageindxNAME = (char **) c_alloc2d(20, K_num_manage_indx);
-	manageindx = AllocInit2DArrayDouble(K_num_manage_indx, bm->K_num_fisheries, 0.0);
+	manageindx = Util_Alloc_Init_2D_Double(K_num_manage_indx, bm->K_num_fisheries, 0.0);
 
 	if (!bm->flag_fisheries_on) {
 		/* If not using fishing don't bother with any of the parameters, set the ID match and leave */
@@ -1072,42 +1070,42 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 
 		return;
 	}
-	FC_case = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
+	FC_case = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 	/* Allocate and init memory for default MPAs and read-in MPA arrays */
-	bm->MPA = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 1.0);
+	bm->MPA = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->nbox, 1.0);
 
 	BoxKeyMap = (int **) i_alloc2d(2, bm->nbox);
-	//catchind = AllocInit2DArrayInt( nfleets, bm->K_num_tot_sp, 0);
-	DistPeak = AllocInit1DArrayDouble(nfleets, 0.0);
+	//catchind = Util_Alloc_Init_2D_Int( nfleets, bm->K_num_tot_sp, 0);
+	DistPeak = Util_Alloc_Init_1D_Double(nfleets, 0.0);
 
-	effort_scale = AllocInit2DArrayDouble(4, nfleets, 0.0);
-	Effort_vdistrib = AllocInit3DArrayDouble(nfleets, bm->wcnz, bm->nbox, 0.0);
+	effort_scale = Util_Alloc_Init_2D_Double(4, nfleets, 0.0);
+	Effort_vdistrib = Util_Alloc_Init_3D_Double(nfleets, bm->wcnz, bm->nbox, 0.0);
 
-	flagdropeffort = AllocInit1DArrayInt(nfleets, 0);
-	FC_hdistrib = AllocInit2DArrayDouble(nfleets, bm->nbox, 0.0);
+	flagdropeffort = Util_Alloc_Init_1D_Int(nfleets, 0);
+	FC_hdistrib = Util_Alloc_Init_2D_Double(nfleets, bm->nbox, 0.0);
 
-	oldFishEndDay = AllocInit1DArrayDouble(nfleets, 0.0);
+	oldFishEndDay = Util_Alloc_Init_1D_Double(nfleets, 0.0);
 
-	p_fishi = AllocInit3DArrayDouble(nfleets, 2, bm->K_num_tot_sp, 0.0);
-	p_fish_origi = AllocInit4DArrayDouble(nfleets, 2, bm->K_num_tot_sp, bm->nbox, 0.0);
+	p_fishi = Util_Alloc_Init_3D_Double(nfleets, 2, bm->K_num_tot_sp, 0.0);
+	p_fish_origi = Util_Alloc_Init_4D_Double(nfleets, 2, bm->K_num_tot_sp, bm->nbox, 0.0);
 
-	prev_mult = AllocInit1DArrayDouble(nfleets, 1.0);
-	scale_effort = AllocInit1DArrayDouble(nfleets, 0.0);
-	SEASONAL = AllocInit2DArrayDouble(2, nfleets, 0.0);
+	prev_mult = Util_Alloc_Init_1D_Double(nfleets, 1.0);
+	scale_effort = Util_Alloc_Init_1D_Double(nfleets, 0.0);
+	SEASONAL = Util_Alloc_Init_2D_Double(2, nfleets, 0.0);
 
-	mEff = AllocInit2DArrayDouble(4, bm->K_num_fisheries, 0.0);
-	gear_conflict = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->K_num_fisheries, 0.0);
+	mEff = Util_Alloc_Init_2D_Double(4, bm->K_num_fisheries, 0.0);
+	gear_conflict = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->K_num_fisheries, 0.0);
 
-	MPAendangeredlist = AllocInit3DArrayDouble(bm->K_num_fisheries, bm->nbox, 365, 1.0);
-	MPAoverfishedlist = AllocInit2DArrayDouble(bm->K_num_tot_sp, bm->nbox, 1.0);
+	MPAendangeredlist = Util_Alloc_Init_3D_Double(bm->K_num_fisheries, bm->nbox, 365, 1.0);
+	MPAoverfishedlist = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, bm->nbox, 1.0);
 
-	origEffort_vdistrib = AllocInit2DArrayDouble(bm->wcnz, bm->K_num_fisheries, 0.0);
+	origEffort_vdistrib = Util_Alloc_Init_2D_Double(bm->wcnz, bm->K_num_fisheries, 0.0);
 
 }
 
 void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 
-	bm->TAC_over = AllocInit3DArrayInt(bm->K_num_basket, bm->K_num_fisheries, bm->K_num_tot_sp, 0);
+	bm->TAC_over = Util_Alloc_Init_3D_Int(bm->K_num_basket, bm->K_num_fisheries, bm->K_num_tot_sp, 0);
 }
 
 /* Memory rationalisation ************************************************************/
@@ -1210,6 +1208,7 @@ void Manage_Free(MSEBoxModel *bm) {
 
 	/* Close the management performance output file */
 	Close_Management_Index_File(bm);
+	Close_Manage_Output_Files(bm);
 
 	d_free2d(bm->TripCatch);
 	/** The management performance indicators */
@@ -1266,7 +1265,7 @@ void Calculate_Flag_Impose(MSEBoxModel *bm) {
 	int *impose_classes; // local array used in setting of flagimposeglobal
 
 	/* Indices needed to define array size */
-	impose_classes = AllocInit1DArrayInt(K_num_impose_classes, 0);
+	impose_classes = Util_Alloc_Init_1D_Int(K_num_impose_classes, 0);
 
 	for (fleet = 0; fleet < bm->K_num_fisheries; fleet++) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {

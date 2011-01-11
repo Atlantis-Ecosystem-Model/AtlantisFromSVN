@@ -8,6 +8,19 @@
 #ifndef ATECOLOGYLIB_H_
 #define ATECOLOGYLIB_H_
 
+
+/**********************************************************************
+Performance Measure Ids
+*/
+#define PDratio_id 0
+#define FPFVratio_id 1
+#define DivCount_id 2
+#define InfEpi_id 3
+#define BSSslope_id 4
+#define coverindx_id 5
+
+#define K_num_ecol_indx 6
+
 /* Setup functions */
 void Ecology_Init(MSEBoxModel *bm, FILE *llogfp);
 void Ecology_Free(MSEBoxModel *bm);
@@ -61,5 +74,15 @@ void Scale_Group_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort,
 
 /* Time related prototypes */
 void    Ecology_Time_Check(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp);
+
+/**
+ * Indices of specific functional groups - these just make things faster - it means we don't need to go searching for
+ * particular groups.
+ */
+extern int pelagicBactIndex;
+extern int SedBactIndex;
+extern int LabDetIndex;
+extern int RefDetIndex;
+extern int CarrionIndex;
 
 #endif /*ATECOLOGYLIB_H_*/

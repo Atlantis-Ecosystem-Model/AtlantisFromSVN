@@ -78,7 +78,7 @@ and re-read.
 *********************************************************************/
 void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 {
-	FPTYPE maxeast = 0, maxsouth = 0, maxwest = 0, maxnorth = 0, xdist = 0, ydist = 0;
+	FPTYPE maxeast, maxsouth, maxwest, maxnorth, xdist, ydist;
     dpoint p;
     int i = 0;
     FILE *fp;
@@ -664,7 +664,6 @@ void writeFaceGeom(FILE *fp, Face *f)
 double getProjectionValue(char *str)
 {
 	char *valueStr;
-	printf("str = %s\n", str);
 	valueStr = strstr(str, "=");
 
 	if(valueStr == NULL){

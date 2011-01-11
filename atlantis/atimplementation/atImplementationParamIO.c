@@ -20,7 +20,7 @@
 #include <atManageLib.h>
 
 
-void readManagementImplementationChangeXML(MSEBoxModel *bm, xmlNodePtr rootnode) {
+void readManagementImplementationChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode;
 	int TAC_max_num_changes;
@@ -29,15 +29,15 @@ void readManagementImplementationChangeXML(MSEBoxModel *bm, xmlNodePtr rootnode)
 		quit("readManagementImplementationChangeXML node 'Fishing_Catchability_Change' not found.\n");
 	}
 
-	readImpactedGroupFisheryParamXML(bm, groupingNode, TAC_num_changes_id);
+	readImpactedGroupFisheryParamXML(bm, fileName, groupingNode, TAC_num_changes_id);
 	TAC_max_num_changes = Manage_Get_Max_Fishery_Param(bm, TAC_num_changes_id ) + 1;
 
 
 	/** Allocate the storage to hold the information on the TAC change */
-	TACchange = AllocInit4DArrayDouble ( 3, TAC_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0 );
+	//TACchange = Util_Alloc_Init_4D_Double ( 3, TAC_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0 );
 
 	/* Now load the data */
-	readChangeFishedGroupsXML(bm, groupingNode, "TACchange", TAC_num_changes_id, TACchange);
+	readChangeFishedGroupsXML(bm, fileName, groupingNode, "TACchange", TAC_num_changes_id, TACchange);
 }
 
 
@@ -54,7 +54,7 @@ int readModelManageImplParameters(MSEBoxModel *bm, char *filename) {
 
 	rootnode = inputDoc->children;
 
-	readManagementImplementationChangeXML(bm, inputDoc->children);
+	readManagementImplementationChangeXML(bm, filename, inputDoc->children);
 	xmlFreeDoc(inputDoc);
 	/* Shutdown libxml */
 	xmlCleanupParser();

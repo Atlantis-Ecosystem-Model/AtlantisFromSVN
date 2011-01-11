@@ -25,174 +25,176 @@
 #include <atlantisutil.h>
 #include <atFisheryXMLUtil.h>
 
-
-
-
 SpeciesParamStruct FisheryParamsArray[numFisheryParams] =
 	{
 
 	/** Fishery Flags */
-		{ "Set_Fishery_Active", fisheriesflagactive_id, integer_check, 1.0 },
-		{ "FisheryDemersal", flagdempelfishery_id, binary_check, 1.0 }, // TODO: Read this is from the fishery definition file.
-		{ "FisheryEffortModel", flageffortmodel_id, integer_check, 1.0 },
-		{ "ExploratoryFishingDone", flagexplore_id, integer_check, 1.0 },
-		{ "EffortDrop", flagdropEFF_id, integer_check, 1.0 },
-		{ "SelectivityCurve", selcurve_id, integer_check, 1.0 },
+		{ "Set_Fishery_Active", fisheriesflagactive_id, "^flag.*day$", integer_check, 1.0, -1 },
+		{ "FisheryDemersal", flagdempelfishery_id, "_flagdempelfishery$", binary_check, 1.0, -1 }, // TODO: Read this is from the fishery definition file.
+				{ "FisheryEffortModel", flageffortmodel_id, "_effortmodel$", integer_check, 1.0, -1 },
+				{ "ExploratoryFishingDone", flagexplore_id, "_explore$", integer_check, 1.0, -1 },
+				{ "EffortDrop", flagdropEFF_id, "_effortdrop$", integer_check, 1.0, -1 },
+				{ "SelectivityCurve", selcurve_id, "_selcurve$", integer_check, 1.0, -1 },
 
-		{ "FisheryStart", tStart_id, no_checking, 1.0 },
-		{ "FisheryEnd", tEnd_id, no_checking, 1.0 },
-		{ "FisheryManageStart", start_manage_id, no_checking, 1.0 },
-		{ "FisheryManageEnd", end_manage_id, no_checking, 1.0 },
-		{ "EffortCaps", cap_id, no_checking, 86400.0 },
+				{ "FisheryStart", tStart_id, "_tStart$", no_checking, 1.0, -1 },
+				{ "FisheryEnd", tEnd_id, "_tEnd$", no_checking, 1.0, -1 },
+				{ "FisheryManageStart", start_manage_id, "_start_manage$", no_checking, 1.0, -1 },
+				{ "FisheryManageEnd", end_manage_id, "_end_manage$", no_checking, 1.0, -1 },
+				{ "EffortCaps", cap_id, "_cap$", no_checking, 86400.0, -1 },
 
-		{ "SelectivityChangeFlag", flagchangeSEL_id, binary_check, 1.0 },
-		{ "CoverageChangeFlag", flagchangeP_id, binary_check, 1.0 },
-		{ "SweptAreaChangeFlag", flagchangeSWEPT_id, binary_check, 1.0 },
-		{ "MaxSeaFloorDepth", maxFCdepth_id, no_checking, 1.0 },
-		{ "MinSeaFloorDepth", minFCdepth_id, no_checking, 1.0 },
+				{ "SelectivityChangeFlag", flagchangeSEL_id, "_changeSEL$", binary_check, 1.0, -1 },
+				{ "CoverageChangeFlag", flagchangeP_id, "_changeP$", binary_check, 1.0, -1 },
+				{ "SweptAreaChangeFlag", flagchangeSWEPT_id, "_changeSWEPT$", binary_check, 1.0, -1 },
+				{ "MaxSeaFloorDepth", maxFCdepth_id, "_maxdepth$", no_checking, 1.0, -1 },
+				{ "MinSeaFloorDepth", minFCdepth_id, "_mindepth$", no_checking, 1.0, -1 },
 
-		{ "LogisticSelCurveB", sel_b_id, no_checking, 1.0 },
-		{ "LogisticSelCurveInflectionPoint", sel_lsm_id, no_checking, 1.0 },
+				{ "LogisticSelCurveB", sel_b_id, "sel_b$", no_checking, 1.0, -1 },
+				{ "LogisticSelCurveInflectionPoint", sel_lsm_id, "sel_lsm$", no_checking, 1.0, -1 },
 
-		{ "CurveSpread", sel_normsigma_id, no_checking, 1.0 },
-		{ "ModalLength", sel_normlsm_id, no_checking, 1.0 },
-		{ "LognormalCurveSpread", sel_lognormsigma_id, no_checking, 1.0 },
+				{ "CurveSpread", sel_normsigma_id, "sel_normsigma$", no_checking, 1.0, -1 },
+				{ "ModalLength", sel_normlsm_id, "sel_normlsm$", no_checking, 1.0, -1 },
+				{ "LognormalCurveSpread", sel_lognormsigma_id, "sel_lognormsigma$", no_checking, 1.0, -1 },
 
-		{ "LognormalCurveModalLength", sel_lognormlsm_id, no_checking, 1.0 },
-		{ "GammaCurveSpread", sel_gammasigma_id, no_checking, 1.0 },
-		{ "GammaCurveModalLength", sel_gammasigma_id, no_checking, 1.0 },
-		{ "GammaCurveSpread", sel_gammalsm_id, no_checking, 1.0 },
-		{ "biModalCurveSpread", sel_bisigma_id, no_checking, 1.0 },
-		{ "BimodalCurveLeftModalLength", sel_bilsm1_id, no_checking, 1.0 },
-		{ "BimodalCurveRightModalLength", sel_bilsm2_id, no_checking, 1.0 },
+				{ "LognormalCurveModalLength", sel_lognormlsm_id, "sel_lognormlsm$", no_checking, 1.0, -1 },
+				{ "GammaCurveSpread", sel_gammasigma_id, "sel_gammasigma$", no_checking, 1.0, -1 },
+				{ "GammaCurveModalLength", sel_gammalsm_id, "sel_gammalsm$", no_checking, 1.0, -1 },
+				{ "biModalCurveSpread", sel_bisigma_id, "sel_bisigma$", no_checking, 1.0, -1 },
+				{ "BimodalCurveLeftModalLength", sel_bilsm1_id, "sel_bilsm1$", no_checking, 1.0, -1 },
+				{ "BimodalCurveRightModalLength", sel_bilsm2_id, "sel_bilsm2$", no_checking, 1.0, -1 },
 
-		{ "MaxSalePrice", maxsaleprice_id, no_checking, 1.0 },
-		{ "FishingGearSweptArea", swept_area_id, no_checking, 1.0 },
+				{ "MaxSalePrice", maxsaleprice_id, "_maxsaleprice$", no_checking, 1.0, -1 },
+				{ "FishingGearSweptArea", swept_area_id, "_sweptarea$", no_checking, 1.0, -1 },
 
-		{ "ProportionInfringement", infringe_id, no_checking, 1.0 },
-		{ "SelectivityChange", SEL_num_changes_id, integer_check, 1.0 },
-		{ "NumCoverageChanges", P_num_changes_id, integer_check, 1.0 },
-		{ "NumSweptAreaChanges", SWEPT_num_changes_id, integer_check, 1.0 },
-		/* Not sure that these checking types are correct */
-		{ "FlagUseAll", flaguseall_id, integer_check, 1.0 },
-		{ "UseMinLever", use_min_lever_id, integer_check, 1.0 },
-		{ "FlagDV", flagDV_id, integer_check, 1.0 },
-		{ "DeemedValue", deemedvalue_id, integer_check, 1.0 },
+				{ "ProportionInfringement", infringe_id, "_infringe", no_checking, 1.0, -1 },
+				{ "SelectivityChange", SEL_num_changes_id, "_sel_changes$", integer_check, 1.0, -1 },
+				{ "NumCoverageChanges", P_num_changes_id, "_p_changes$", integer_check, 1.0, -1 },
+				{ "NumSweptAreaChanges", SWEPT_num_changes_id, "_swept_changes$", integer_check, 1.0, -1 },
+			/* Not sure that these checking types are correct */
+				{ "FlagUseAll", flaguseall_id, "_flaguseall$", integer_check, 1.0, -1 },
+				{ "UseMinLever", use_min_lever_id, "_use_min_lever$", integer_check, 1.0, -1 },
 
+			/* Management values - these are read in from the management input file */
+				{ "AdaptionManagementOption", flagmanage_id, "_flagmanage$", integer_check, 1.0, -1 },
+				{ "TACParticipationFlag", flagTACpartipcate_id, "^flagTACparticipate_", binary_check, 1.0, -1 },
+				{ "EffortCapFlag", flagcap_id, "_flagcap$", binary_check, 1.0, -1 },
 
-		/* Management values - these are read in from the management input file */
-		{ "AdaptionManagementOption", flagmanage_id, integer_check, 1.0 },
-		{ "TACParticipationFlag", flagTACpartipcate_id, binary_check, 1.0 },
-		{ "EffortCapFlag", flagcap_id, binary_check, 1.0 },
+				{ "EffortCapPeakFlag", flagcap_peak_id, "_flagcap_peak$", binary_check, 1.0, -1 },
+				{ "SeasonalFlag", flagseasonal_id, "_flagseasonal$", binary_check, 1.0, -1 },
+				{ "FisherySpatialManagementOption", flagmpa_id, "_flagmpa$", integer_check, 1.0, -1 },
 
+				{ "EffortChange", flagchangeEFF_id, "_changeEFF$", binary_check, 1.0, -1 },
+				{ "SeasonLengthChange", flagchangeseason_id, "_changeseason$", binary_check, 1.0, -1 },
+				{ "TACChange", TACchange_id, "_TACchange$", binary_check, 1.0, -1 },
 
-		{ "EffortCapPeakFlag", flagcap_peak_id, binary_check, 1.0 },
-		{ "SeasonalFlag", flagseasonal_id, binary_check, 1.0 },
-		{ "FisherySpatialManagementOption", flagmpa_id, integer_check, 1.0 },
+				{ "MaximumEffortlevel", mEff_max_id, "_mEff_max$", no_checking, 1.0, -1 },
+				{ "EffortCoefficient", mEff_a_id, "_mEff_a$", no_checking, 1.0, -1 },
+				{ "EffortOffset", mEff_offset_id, "_mEff_offset$", no_checking, 1.0, -1 },
+				{ "ExploratoryEffort", mEff_testfish_id, "_mEff_testfish$", no_checking, 1.0, -1 },
 
-		{ "EffortChange", flagchangeEFF_id, binary_check, 1.0 },
-		{ "SeasonLengthChange", flagchangeseason_id, binary_check, 1.0 },
-		{ "TACChange", TACchange_id, binary_check, 1.0 },
+				{ "EffortThreshold", mEff_thresh_id, "_mEff_thresh$", no_checking, 1.0, -1 },
+				{ "EffortTopThreshold", mEff_thresh_top_id, "_mEff_thresh_top$", no_checking, 1.0, -1 },
+				{ "EffortShift", mEff_shift_id, "_mEff_shift$", no_checking, 1.0, -1 },
+				{ "DistanceScaler", mFCscale_id, "_mFCscale$", no_checking, 1.0, -1 },
+				{ "EffortLevel", EffortLevel_id, "_Effort$", no_checking, 1.0, -1 },
 
-		{ "MaximumEffortlevel", mEff_max_id, no_checking, 1.0 },
-		{ "EffortCoefficient", mEff_a_id, no_checking, 1.0 },
-		{ "EffortOffset", mEff_offset_id, no_checking, 1.0 },
-		{ "ExploratoryEffort", mEff_testfish_id, no_checking, 1.0 },
+				{ "CPUEThresh", CPUE_effort_thresh_id, "CPUEthresh$", no_checking, 1.0, -1 },
+				{ "CPUEscale", CPUE_effort_scale_id, "CPUEscale$", no_checking, 1.0, -1 },
+				{ "EffortCaps", cap_id, "_cap$", integer_check, 1.0, -1 },
 
-		{ "EffortThreshold", mEff_thresh_id, no_checking, 1.0 },
-		{ "EffortTopThreshold", mEff_thresh_top_id, no_checking, 1.0 },
-		{ "EffortShift", mEff_shift_id, no_checking, 1.0 },
-		{ "DistanceScaler", mFCscale_id, no_checking, 1.0 },
-		{ "EffortLevel", EffortLevel_id, no_checking, 1.0 },
+				{ "LandCatch", landallTAC_sp_id, "_landallTAC_sp$", binary_check, 1.0, -1 },
+				{ "MaxNumGroups", max_num_sp_id, "_max_num_sp$", integer_check, 1.0, -1 },
 
-		{ "CPUEThresh", CPUE_effort_thresh_id, no_checking, 1.0 },
-		{ "CPUEscale", CPUE_effort_scale_id, no_checking, 1.0 },
-		{ "EffortCaps", cap_id, integer_check, 1.0 },
+			/* Seasonal fishery params */
+				{ "SeasonOpenDay", seasonopen_id, "_seasonopen$", integer_check, 1.0, -1 },
+				{ "SeasonCloseDay", seasonclose_id, "_seasonclose$", integer_check, 1.0, -1 },
 
-		{ "LandCatch", landallTAC_sp_id, binary_check, 1.0 },
-		{ "MaxNumGroups", max_num_sp_id, integer_check, 1.0 },
+				{ "RestrictedEffortProportion", FC_restrict_id, "_FC_restrict$", no_checking, 1.0, -1 },
+				{ "RestrictionPeriod", FC_period_id, "_FC_period$", integer_check, 1.0, -1 },
+				{ "RestrictedCheckDelay", FC_period2_id, "_FC_period2$", integer_check, 1.0, -1 },
 
-		/* Seasonal fishery params */
-		{ "SeasonOpenDay", seasonopen_id, integer_check, 1.0 },
-		{ "SeasonCloseDay", seasonclose_id, integer_check, 1.0 },
+				{ "EndangeredRestrictedEffortProportion", FC_restrict_endangered_id, "_FC_restrict_endangered$", no_checking, 1.0, -1 },
+				{ "EndangeredRestrictionPeriod", FC_endanger_period_id, "_FC_endanger_period$", integer_check, 1.0, -1 },
+				{ "mFCPeak", mFCpeak_id, "_mFCpeak$", no_checking, 1.0, -1 },
 
+				{ "NumEffortChanges", EFF_num_changes_id, "_num_changes$", integer_check, 1.0, -1 },
+				{ "NumChangesEffortCap", CAP_num_changes_id, "_cap_changes$", integer_check, 1.0, -1 },
 
-		{ "RestrictedEffortProportion", FC_restrict_id, no_checking, 1.0 },
-		{ "RestrictionPeriod", FC_period_id, integer_check, 1.0 },
-		{ "RestrictedCheckDelay", FC_period2_id, integer_check, 1.0 },
+			/* Assessment parameters */
+				{ "Population_Half_Length", q_lsm_id, "Population_Half_Length", no_checking, 1.0, -1 },
+				{ "Selectivity_Spread", q_sigma_id, "Selectivity_Spread", no_checking, 1.0, -1 },
+				{ "Selectivity_Option", assess_selcurve_id, "Selectivity_Option", integer_check, 1.0, -1 },
 
-		{ "EndangeredRestrictedEffortProportion", FC_restrict_endangered_id, no_checking, 1.0 },
-		{ "EndangeredRestrictionPeriod", FC_endanger_period_id, integer_check, 1.0 },
-		{ "mFCPeak", mFCpeak_id, no_checking, 1.0 },
+			/** Economic values **/
+				{ "NumSubfleets", nsubfleets_id, "_nsubfleets", integer_check, 1.0, -1 },
+				{ "MaxNumLicences", nlicence_id, "_nlicence", integer_check, 1.0, -1 },
+				{ "MultiSpeciesEffort", flagMultiSpEffort_id, "_flagMultiSpEffort", binary_check, 1.0, -1 },
+			//{ "DeemedValueFlag", flagDV_id, integer_check, 1.0, -1 },
+				{ "DeemedValueFlag", flagDV_id, "_flagDV", integer_check, 1.0, -1 },
+			//{	"DeemedValue", deemedvalue_id,  "deemed$",integer_check, 1.0, -1},
+				{ "BuyBackDate", buybackdate_id, "_buybackdate", integer_check, 1.0, -1 }
 
-		{ "NumEffortChanges", EFF_num_changes_id, integer_check, 1.0 },
-		{ "NumChangesEffortCap", CAP_num_changes_id, integer_check, 1.0 },
-
-		/* Assessment parameters */
-		{ "Population_Half_Length", q_lsm_id, no_checking, 1.0 },
-		{ "Selectivity_Spread", q_sigma_id, no_checking, 1.0 },
-		{ "Selectivity_Option", assess_selcurve_id, integer_check, 1.0 }
-
-		};
+	};
 
 SpeciesParamStruct FisheryGroupParamsArray[numGroupFisheryParams] =
 	{
 
 	/** Fishery Flags */
-		{ "GroupHabitat", flaghabitat_id, binary_check, 1.0 },
-		{ "GroupDiscard", flagdiscard_id, integer_check, 1.0 },
-		{ "GroupEscapement", flagescapement_id, integer_check, 1.0 },
+		{ "GroupHabitat", flaghabitat_id, "^flaghabitat_", binary_check, 1.0, SP_FISHED },
+		{ "GroupDiscard", flagdiscard_id, "^flagdiscard_", integer_check, 1.0, SP_FISHED },
+		{ "GroupEscapement", flagescapement_id, "^flagescapement_", integer_check, 1.0, SP_FISHED },
 
-		{ "GroupImposeCatch", flagimposecatch_id, integer_check, 1.0 },
-		{ "GroupCatchTimeSeries", flagF_id, integer_check, 1.0 },
-		{ "GroupSelectivity", sel_id, proportion_check, 1.0 },
-		{ "GroupCatchabilityChangesFlag", flagQchange_id, binary_check, 1.0 },
-		{ "GroupMortalityChangesFlag", flagFchange_id, binary_check, 1.0 },
-		{ "GroupDiscardingChangesFlag", flagchangeDISCRD_id, binary_check, 1.0 },
-		{ "GroupCatchability", q_id, no_checking, 1.0 },
-		{ "GroupFisheryStartDay", imposecatchstart_id, integer_check, 1.0 },
-		{ "GroupFisheryEndDay", imposecatchend_id, integer_check, 1.0 },
+		{ "GroupImposeCatch", flagimposecatch_id, "^flagimposecatch_", integer_check, 1.0, SP_FISHED },
+		{ "GroupCatchTimeSeries", flagF_id, "^flagF_", integer_check, 1.0, SP_FISHED },
+		{ "GroupCatchabilityChangesFlag", flagQchange_id, "^flagQchange_", binary_check, 1.0, SP_FISHED },
+		{ "GroupMortalityChangesFlag", flagFchange_id, "^flagFchange_", binary_check, 1.0, SP_FISHED },
+		{ "GroupDiscardingChangesFlag", flagchangeDISCRD_id, "^flagchangeDISCRD_", binary_check, 1.0, SP_FISHED },
+		{ "GroupCatchability", q_id, "^q_", no_checking, 1.0, SP_FISHED },
+		{ "GroupFisheryStartDay", imposecatchstart_id, "^imposecatchstart_", integer_check, 1.0, SP_FISHED },
+		{ "GroupFisheryEndDay", imposecatchend_id, "^imposecatchend_", integer_check, 1.0, SP_FISHED },
 
-		{ "CatchReportingScale", FC_reportscale_id, no_checking, 1.0 },
-		{ "ForcedFishingMortality", mFC_id, no_checking, 1.0 },
-		{ "ForcedFishingAgeClass", mFC_start_age_id, integer_check, 1.0 },
-		//{ "GroupSelectivity", sel_id, no_checking, 1.0 },
+		{ "CatchReportingScale", FC_reportscale_id, "^reportscale_", no_checking, 1.0, SP_FISHED },
+		{ "ForcedFishingMortality", mFC_id, "^mFC_", no_checking, 1.0, SP_FISHED },
+		{ "ForcedFishingAgeClass", mFC_start_age_id, "_mFC_startage$", integer_check, 1.0, SP_AGE_STRUCTURED },
+		{ "GroupSelectivity", sel_id, "^sel_[A-Z]{2,3}$", no_checking, 1.0 ,SP_FISHED},
 
-		{ "EscapeProportion", p_escape_id, no_checking, 1.0 },
-		{ "EscapeCoefficient", Ka_escape_id, proportion_check, 1.0 },
-		{ "EscapeExponent", Kb_escape_id, proportion_check, 1.0 },
+				{ "EscapeProportion", p_escape_id, "^p_escape_", no_checking, 1.0, SP_FISHED },
+				{ "EscapeCoefficient", Ka_escape_id, "^Ka_escape_", proportion_check, 1.0, SP_FISHED },
+				{ "EscapeExponent", Kb_escape_id, "^Kb_escape_", proportion_check, 1.0, SP_FISHED },
 
-		{ "FixedDiscardProportion", FFCDR_id, proportion_check, 1.0 },
-		{ "AgeDependantDiscarding", FC_case_id, binary_check, 1.0 },
-		{ "SizeBasedDiscarding", FCthreshli_id, no_checking, 1.0 },
-		{ "IncidentalMortality", incidmort_id, no_checking, 1.0 },
-		{ "ProportionRetained", k_retain_id, no_checking, 1.0 },
-		{ "ProportionDiscardedWaste", k_waste_id, no_checking, 1.0 },
+				{ "FixedDiscardProportion", FFCDR_id, "^FFCDR_[A-Z]{2,3}$", proportion_check, 1.0, SP_FISHED },
+				{ "AgeDependantDiscarding", FC_case_id, "^FC_case", binary_check, 1.0, SP_FISHED },
+				{ "SizeBasedDiscarding", FCthreshli_id, "^FCthreshli_", no_checking, 1.0, SP_VERTS },
+				{ "IncidentalMortality", incidmort_id, "^incidmort_", no_checking, 1.0, SP_VERTS },
+				{ "ProportionRetained", k_retain_id, "^k_retain_", no_checking, 1.0, SP_VERTS },
+				{ "ProportionDiscardedWaste", k_waste_id, "^k_waste_", no_checking, 1.0, SP_VERTS },
 
-		{ "DiscardingChanges", DISCRD_num_changes_id, integer_check, 1.0 },
-		{ "CatchabilityChanges", Q_num_changes_id, integer_check, 1.0 },
-		{ "FishingMortalityChanges", mFC_num_changes_id, integer_check, 1.0 },
+				{ "DiscardingChanges", DISCRD_num_changes_id, "_discard_changes$", integer_check, 1.0, SP_FISHED },
+				{ "CatchabilityChanges", Q_num_changes_id, "_q_changes$", integer_check, 1.0, SP_FISHED },
+				{ "FishingMortalityChanges", mFC_num_changes_id, "_mFC_changes$", integer_check, 1.0, SP_FISHED },
 
-		/* Management Implementation parameters */
-		{ "NumTACChanges", TAC_num_changes_id, integer_check, 1.0 },
-		{ "TripLimits", trip_lim_id, no_checking, 1.0 },
-		{ "TotalAllowableCatch", TAC_id, no_checking, 1.0 },
+			/* Management Implementation parameters */
+				{ "NumTACChanges", TAC_num_changes_id, "_TAC_changes$", integer_check, 1.0, SP_FISHED },
+				{ "TripLimits", trip_lim_id, "^TripLimit_", no_checking, 1.0, SP_FISHED },
+				{ "TotalAllowableCatch", TAC_id, "^TAC_[A-Z]", no_checking, 1.0, SP_FISHED },
 
+			/* TAC_Parameters */
+				{ "CompanionSpeciesRatio", co_sp_catch_id, "^co_sp_catch_", no_checking, 1.0, SP_FISHED },
+				{ "SecondCompanionSpeciesRatio", co_sp_catch2_id, "^co_sp_catch2_", no_checking, 1.0, SP_FISHED },
+				{ "ProportionSpawningClosed", prop_spawn_close_id, "^prop_spawn_close_", no_checking, 1.0, SP_FISHED },
 
-		/* TAC_Parameters */
-		{"CompanionSpeciesRatio", co_sp_catch_id, no_checking, 1.0},
-		{"SecondCompanionSpeciesRatio", co_sp_catch2_id, no_checking, 1.0},
-		{"ProportionSpawningClosed", prop_spawn_close_id, no_checking, 1.0},
+			/* Population threshold values */
+				{ "ProportionEffortRestricted", FC_thresh_id, "^FC_thresh_", proportion_check, 1.0, SP_FISHED },
+				{ "FCHighThreshold", FC_high_thresh_id, "^FC_high_thresh_", proportion_check, 1.0, SP_FISHED },
 
-		/* Population threshold values */
-		{"ProportionEffortRestricted", FC_thresh_id, proportion_check, 1.0},
-		{"FCHighThreshold", FC_high_thresh_id, proportion_check, 1.0},
+			/* Assessment parameters */
+				{ "StockAvailability", avail_id, "^avail_", proportion_check, 1.0, SP_VERTS },
 
+			/* Economic parameters */
+				{ "FishSalePrice", saleprice_id, "saleprice", no_checking, 1.0, SP_FISHED },
+				{ "PenaltyTax", tax_id, "tax", no_checking, 1.0, SP_FISHED },
+				{ "DeemedValue", deemedvalue_id, "deemed$", no_checking, 1.0, SP_FISHED },
 
-		/* Assessment parameters */
-		{"StockAvailability", avail_id, proportion_check, 1.0}
 	};
-
 
 double getFisheriesNodeValue(xmlNodePtr parent, int paramID, int fisheryIndex, SpeciesParamStruct *paramStruct) {
 
@@ -215,12 +217,10 @@ double getFisheriesNodeValue(xmlNodePtr parent, int paramID, int fisheryIndex, S
 	return value;
 }
 
-
 int getFisheryParamIndex(SpeciesParamStruct array[], int size, int paramID) {
 	int index;
 
 	for (index = 0; index < size; index++) {
-		printf("array[index].paramID = %d, array[index].tag = %s\n", array[index].paramID, array[index].tag);
 		if (array[index].paramID == paramID)
 			return index;
 	}
@@ -229,29 +229,29 @@ int getFisheryParamIndex(SpeciesParamStruct array[], int size, int paramID) {
 	return -1;
 }
 
-
-void readFisheryParamXML(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
+void readFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID) {
 	int fisheryIndex;
 	xmlNodePtr attributeGroup;
 	int index;
 
 	index = getFisheryParamIndex(FisheryParamsArray, numFisheryParams, paramID);
-	printf("Read fisheries parameters '%s'\n", FisheryParamsArray[index].tag);
+	if (verbose)
+		printf("Read fisheries parameters '%s'\n", FisheryParamsArray[index].tag);
+
 	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, FisheryParamsArray[index].tag);
 	if (attributeGroup == NULL)
-		quit("%s/%s attribute group not found.\n", parent->name, FisheryParamsArray[index].tag);
+		quit("%s/%s attribute group not found in file %s.\n", parent->name, FisheryParamsArray[index].tag, fileName);
 
 	for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
 		bm->FISHERYprms[fisheryIndex][paramID] = getFisheriesNodeValue(attributeGroup, index, fisheryIndex, FisheryParamsArray);
 	}
 }
 
-
 /**
  * Read integer data into the given array.
  *
  */
-void readFisheryParamXMLInt(MSEBoxModel *bm, xmlNodePtr parent, char *paramName, int checkType, int **targetArray, int size) {
+void readFisheryParamXMLInt(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType, int **targetArray, int size) {
 	int fisheryIndex;
 	xmlNodePtr attributeGroup;
 	FPTYPE *values = 0;
@@ -261,10 +261,13 @@ void readFisheryParamXMLInt(MSEBoxModel *bm, xmlNodePtr parent, char *paramName,
 	if (attributeGroup == NULL)
 		quit("readFisheryGroupParamXML - %s/%s attribute group not found.\n", parent->name, paramName);
 
-	printf("Read fisheries groups parameters %s\n", paramName);
+	if (verbose)
+		printf("Read fisheries groups parameters %s\n", paramName);
 
 	for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
-		readAtlantisXMLArrayChecked(ATLANTIS_FISHERY_ATTRIBUTE, attributeGroup, checkType, FisheryArray[fisheryIndex].fisheryCode, &values, size);
+		if(readAtlantisXMLArrayChecked(ATLANTIS_FISHERY_ATTRIBUTE, fileName, attributeGroup, checkType, FisheryArray[fisheryIndex].fisheryCode, &values, size) == FALSE){
+			quit("Error: Unable to find parameter '%s/%s' in input file %s\n", paramName, FisheryArray[fisheryIndex].fisheryCode, fileName);
+		}
 
 		for (b = 0; b < size; b++) {
 			targetArray[fisheryIndex][b] = (int) values[b];
@@ -277,7 +280,7 @@ void readFisheryParamXMLInt(MSEBoxModel *bm, xmlNodePtr parent, char *paramName,
  * Read integer data into the given array.
  *
  */
-void readFisheryParamXMLFloat(MSEBoxModel *bm, xmlNodePtr parent, char *paramName, int checkType, FPTYPE **targetArray, int size) {
+void readFisheryParamXMLFloat(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType, FPTYPE **targetArray, int size) {
 	int fisheryIndex;
 	xmlNodePtr attributeGroup;
 	FPTYPE *values = 0;
@@ -287,10 +290,13 @@ void readFisheryParamXMLFloat(MSEBoxModel *bm, xmlNodePtr parent, char *paramNam
 	if (attributeGroup == NULL)
 		quit("readFisheryGroupParamXML - %s/%s attribute group not found.\n", parent->name, paramName);
 
-	printf("Read fisheries groups parameters %s\n", paramName);
+	if (verbose)
+		printf("Read fisheries groups parameters %s\n", paramName);
 
 	for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
-		readAtlantisXMLArrayChecked(ATLANTIS_FISHERY_ATTRIBUTE, attributeGroup, checkType, FisheryArray[fisheryIndex].fisheryCode, &values, size);
+		if(readAtlantisXMLArrayChecked(ATLANTIS_FISHERY_ATTRIBUTE, fileName, attributeGroup, checkType, FisheryArray[fisheryIndex].fisheryCode, &values, size) == FALSE){
+			quit("Error: Unable to find parameter '%s/%s' in input file %s\n", paramName, FisheryArray[fisheryIndex].fisheryCode, fileName);
+		}
 
 		for (b = 0; b < size; b++) {
 			targetArray[fisheryIndex][b] = values[b];
@@ -299,7 +305,7 @@ void readFisheryParamXMLFloat(MSEBoxModel *bm, xmlNodePtr parent, char *paramNam
 	}
 }
 
-void readFishedGroupParamXML(MSEBoxModel *bm, xmlNodePtr parent, char *paramName, int check_type, double **targetArray, int size) {
+void readFishedGroupParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int check_type, double **targetArray, int size) {
 	int guild;
 	xmlNodePtr attributeGroup;
 	FPTYPE *values = 0;
@@ -315,9 +321,11 @@ void readFishedGroupParamXML(MSEBoxModel *bm, xmlNodePtr parent, char *paramName
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isFished == TRUE) {
 
-			readAtlantisXMLArrayChecked(ATLANTIS_GROUP_ATTRIBUTE, attributeGroup, check_type, FunctGroupArray[guild].groupCode, &values, size);
+			if(readAtlantisXMLArrayChecked(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeGroup, check_type, FunctGroupArray[guild].groupCode, &values, size) == FALSE){
+				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", paramName, FunctGroupArray[guild].groupCode, fileName);
+			}
 
-			for (b = 0; b <size; b++) {
+			for (b = 0; b < size; b++) {
 				targetArray[guild][b] = values[b];
 			}
 			free(values);
@@ -325,9 +333,7 @@ void readFishedGroupParamXML(MSEBoxModel *bm, xmlNodePtr parent, char *paramName
 	}
 }
 
-
-
-void readImpactedGroupFisheryParamXML(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
+void readImpactedGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID) {
 	int guild;
 	xmlNodePtr attributeGroup;
 	int index;
@@ -344,9 +350,10 @@ void readImpactedGroupFisheryParamXML(MSEBoxModel *bm, xmlNodePtr parent, int pa
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isImpacted == TRUE) {
 
-			readAtlantisXMLArrayChecked(ATLANTIS_GROUP_ATTRIBUTE, attributeGroup, FisheryGroupParamsArray[index].checkType,
-					FunctGroupArray[guild].groupCode,
-					&values, bm->K_num_fisheries);
+			if(readAtlantisXMLArrayChecked(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeGroup, FisheryGroupParamsArray[index].checkType, FunctGroupArray[guild].groupCode,
+					&values, bm->K_num_fisheries) == FALSE){
+				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", FisheryGroupParamsArray[index].tag, FunctGroupArray[guild].groupCode, fileName);
+			}
 
 			for (b = 0; b < bm->K_num_fisheries; b++) {
 				bm->SP_FISHERYprms[guild][b][paramID] = values[b];
@@ -356,9 +363,7 @@ void readImpactedGroupFisheryParamXML(MSEBoxModel *bm, xmlNodePtr parent, int pa
 	}
 }
 
-
-
-void readFishedGroupFisheryParamXML(MSEBoxModel *bm, xmlNodePtr parent, int paramID) {
+void readFishedGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID) {
 	int guild;
 	xmlNodePtr attributeGroup;
 	int index;
@@ -370,14 +375,16 @@ void readFishedGroupFisheryParamXML(MSEBoxModel *bm, xmlNodePtr parent, int para
 	if (attributeGroup == NULL)
 		quit("readFishedGroupFisheryParamXML - %s/%s attribute group not found.\n", parent->name, FisheryGroupParamsArray[index].tag);
 
-	printf("Read fisheries groups parameters %s\n", FisheryGroupParamsArray[index].tag);
+	if (verbose)
+		printf("Read fisheries groups parameters %s\n", FisheryGroupParamsArray[index].tag);
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isFished == TRUE) {
 
-			readAtlantisXMLArrayChecked(ATLANTIS_GROUP_ATTRIBUTE, attributeGroup, FisheryGroupParamsArray[index].checkType,
-					FunctGroupArray[guild].groupCode,
-					&values, bm->K_num_fisheries);
+			if(readAtlantisXMLArrayChecked(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeGroup, FisheryGroupParamsArray[index].checkType, FunctGroupArray[guild].groupCode,
+					&values, bm->K_num_fisheries) == FALSE){
+				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", FisheryGroupParamsArray[index].tag, FunctGroupArray[guild].groupCode, fileName);
+			}
 
 			for (b = 0; b < bm->K_num_fisheries; b++) {
 				bm->SP_FISHERYprms[guild][b][paramID] = values[b];
@@ -387,8 +394,7 @@ void readFishedGroupFisheryParamXML(MSEBoxModel *bm, xmlNodePtr parent, int para
 	}
 }
 
-
-void readChangeXML(MSEBoxModel *bm, xmlNodePtr attributeGroup, char *paramName, int paramID, FPTYPE ***array) {
+void readChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr attributeGroup, char *paramName, int paramID, FPTYPE ***array) {
 	xmlNodePtr groupNode;
 	FPTYPE *values = 0;
 	int fisheryIndex = -1;
@@ -399,14 +405,16 @@ void readChangeXML(MSEBoxModel *bm, xmlNodePtr attributeGroup, char *paramName, 
 	for (index = 0; index < 3; index++) {
 
 		groupNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, attributeGroup, paramStr[index]);
-		if(groupNode == NULL){
+		if (groupNode == NULL) {
 			quit("readChangeXML attributeNode not found %s\n", paramStr[index]);
 		}
 		for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
 
 			counter = (int) bm->FISHERYprms[fisheryIndex][paramID];
 
-			readAtlantisXMLArrayChecked(ATLANTIS_FISHERY_ATTRIBUTE, groupNode, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values, counter);
+			if(readAtlantisXMLArrayChecked(ATLANTIS_FISHERY_ATTRIBUTE, fileName, groupNode, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values, counter) == FALSE){
+				quit("Error: Unable to find parameter '%s/%s' in input file %s\n",  paramStr[index], FisheryArray[fisheryIndex].fisheryCode, fileName);
+			}
 
 			for (b = 0; b < counter; b++) {
 				array[fisheryIndex][b][index] = values[b];
@@ -416,9 +424,7 @@ void readChangeXML(MSEBoxModel *bm, xmlNodePtr attributeGroup, char *paramName, 
 	}
 }
 
-
-
-void readChangeFishedGroupsXML(MSEBoxModel *bm, xmlNodePtr attributeGroup, char *paramName, int paramID, FPTYPE ****array) {
+void readChangeFishedGroupsXML(MSEBoxModel *bm, char *fileName, xmlNodePtr attributeGroup, char *paramName, int paramID, FPTYPE ****array) {
 	xmlNodePtr groupNode;
 	FPTYPE *values = 0;
 	int counter, b, index, speciesIndex, i;
@@ -434,15 +440,17 @@ void readChangeFishedGroupsXML(MSEBoxModel *bm, xmlNodePtr attributeGroup, char 
 
 		for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
 
-			if(FunctGroupArray[speciesIndex].isImpacted == TRUE){
+			if (FunctGroupArray[speciesIndex].isImpacted == TRUE) {
 				counter = 1;
 				for (i = 0; i < bm->K_num_fisheries; i++)
 					counter = max ( counter,(int) bm->SP_FISHERYprms[speciesIndex][i][paramID] );
 
-				readAtlantisXMLArrayChecked(ATLANTIS_GROUP_ATTRIBUTE, groupNode, no_checking, FunctGroupArray[speciesIndex].groupCode, &values, counter);
+				if(readAtlantisXMLArrayChecked(ATLANTIS_GROUP_ATTRIBUTE, fileName, groupNode, no_checking, FunctGroupArray[speciesIndex].groupCode, &values, counter) == FALSE){
+					quit("Error: Unable to find parameter '%s/%s' in input file %s\n",  paramStr[index], FunctGroupArray[speciesIndex].groupCode, fileName);
+				}
 
 				for (i = 0; i < bm->K_num_fisheries; i++)
-					for (b = 0; b < bm->SP_FISHERYprms[speciesIndex][i][Q_num_changes_id]; b++)
+					for (b = 0; b < bm->SP_FISHERYprms[speciesIndex][i][paramID]; b++)
 						array[speciesIndex][i][b][index] = values[b];
 
 				free(values);
@@ -450,5 +458,4 @@ void readChangeFishedGroupsXML(MSEBoxModel *bm, xmlNodePtr attributeGroup, char 
 		}
 	}
 }
-
 

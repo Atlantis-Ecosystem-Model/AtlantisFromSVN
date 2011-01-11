@@ -30,6 +30,9 @@
 
  20/9/2004 Added AmoebaL() so can have cut down Amoeba call.
 
+ 12-11-2010 Bec Gorton
+ Commented out the LU functions. These have been replaced with some open source code in doolittle.c
+
  *********************************************************************/
 
 #include <stdio.h>
@@ -39,116 +42,12 @@
 #include "atsample.h"
 
 /**
- *  Given a matrix a[1..n][1..n], this routine replaces it by the LU decomposition
- of a rowise permutation of itself. a and n are input. a is output, arranged as
- [beta11 beta12  beta13  beta14
- alpha21 beta22  beta23  beta24
- alpha31 alpha32 beta33  beta34
- alpha41 alpha42 alpha43 beta44]
- (see page 46 of Numerical Recipes 2nd edition)
-
- indx[1..n] is an output vector that records the row permutation effected by the partial
- pivoting; d is output as +/-1 depending on whether the number of row interchanges was
- even or odd, respectively. This routine is used in combination with Lubacksub to solve
- linear equations or invert a matrix.
+ * static function definitions
  */
-void Ludecomp(FPTYPE **a, int n, int *indx, FPTYPE *d) {
-	int i = 0, imax = 0, j = 0, k = 0;
-	FPTYPE big = 0, dum = 0, sum = 0, temp = 0;
+static FPTYPE Amotry(FPTYPE **p, FPTYPE *y, FPTYPE *psum, int ndim, int funkflag, int ihi, int *nfunk, FPTYPE fac, int nchrt, int YrMax, FPTYPE prm_sp, int sp,
+		FILE *ofp);
 
-	/* Create local vectors */
-	FPTYPE *vv = alloc1d(n); // vv stores the implicit scaling of each row
 
-	*d = 1.0; // no row interchanges yet
-	for (i = 0; i < n; i++) {
-		big = 0.0;
-		for (j = 0; j < n; j++)
-			if ((temp = fabs(a[i][j])) > big)
-				big = temp;
-		if (big == 0.0)
-			quit("Singular matrix in routine Ludecomp");
-		// No nonzero largest element
-		vv[i] = 1.0 / big; // save the scaling
-	}
-	for (j = 0; j < n; j++) { // this loops over columns of Crout's method
-		for (i = 0; i < j; i++) {
-			sum = a[i][j];
-			for (k = 0; k < i - 1; k++)
-				sum -= a[i][k] * a[k][j];
-			a[i][j] = sum;
-		}
-		big = 0.0; // initialise for the search for largest pivot element
-		for (i = j; i < n; i++) {
-			sum = a[i][j];
-			for (k = 0; k < j; k++)
-				sum -= a[i][k] * a[k][j];
-			a[i][j] = sum;
-			if ((dum = vv[i] * fabs(sum)) >= big) {
-				big = dum; // is the figure of merit for the pivot better than the best so far?
-				imax = i;
-			}
-		}
-		if (j != imax) { // do we need to interchange rows?
-			for (k = 0; k < n; k++) { // yes, do so...
-				dum = a[imax][k];
-				a[imax][k] = a[j][k];
-				a[j][k] = dum;
-			}
-			*d = -(*d); // ...and change the parity of d
-			vv[imax] = vv[j]; // also interchange the scale factor
-		}
-		indx[j] = imax;
-		if (a[j][j] == 0.0)
-			a[j][j] = TINY; // if the pivot element is zero the matrix is singular (at least
-		// to the precision of the algorithm. For some applications on singular
-		// matrices, it is desirable to substitute TINY for zero
-		if (j != n) { // now divide by the pivot element
-			dum = 1.0 / (a[j][j]);
-			for (i = j + 1; i < n; i++)
-				a[i][j] *= dum;
-		}
-	}
-
-	/* Free local vectors */
-	free1d(vv);
-
-	return;
-
-}
-/* Solves the set of n linear equations A.X = b. Here a[1..n][1..n] is input, not as the
- matrix A, but rather as its LU decomposition, determined by the routine Ludecomp.
- indx[1..n] is input as the permutation vector returned by Ludecomp. b[1..n] is input
- as the right-hand side vector and returns with the solution vector X. a, n and indx are
- not modified by this routine and can be left in place for successive calls with different
- right-hand side b. This routine takes into account the possibility that b will begin with
- many zero elements, so it is efficent for use in matrix inversion.
- */
-void Lubacksub(FPTYPE **a, int n, int *indx, FPTYPE b[]) {
-	int i = 0, ii = 0, ip = 0, j = 0;
-	FPTYPE sum = 0;
-
-	ii = 0;
-
-	for (i = 0; i < n; i++) { // when ii is set to a positive value, it will become the
-		ip = indx[i]; // indx of the first nonvanishing element of b
-		sum = b[ip]; // now do the forward substitution
-		b[ip] = b[i]; // also need to unscramble teh permutation as we go
-		if (ii)
-			for (j = ii - 1; j < i - 1; j++)
-				sum -= a[i][j] * b[j];
-		else if (sum)
-			ii = i; // a nonzero element was encountered, so from now on
-		b[i] = sum; // have to do the sums in the loop above
-	}
-	for (i = n - 1; i >= 0; i--) { // now do the backsubstitution
-		sum = b[i];
-		for (j = i + 1; j < n; j++)
-			sum -= a[i][j] * b[j];
-		b[i] = sum / a[i][i]; // store a component of the solution vector X
-	}
-
-	return;
-}
 void AmoebaL(FPTYPE **p, FPTYPE *y, int ndim, FPTYPE ftol, int itmax, int funkflag, int nchrt, int YrMax, FPTYPE prm_sp, int sp, int *nfunk, int *ilow,
 		FILE *ofp) {
 	/* Not all calls to Amoeba will have the extra info needed by the Assessment model calls
@@ -176,10 +75,10 @@ void Amoeba(int assessing, int sp, FPTYPE dayt, char* speciesname, FPTYPE **p, F
 	 evaluations taken.
 	 */
 
-	int i = 0, j = 0, ilo = 0, ihi = 0, inhi = 0;
+	int i, j, ilo, ihi, inhi;
 	//int mpts=ndim+1;
 	int mpts = ndim;
-	FPTYPE ytry = 0, ysave = 0, sum = 0, rtol = 0;
+	FPTYPE ytry, ysave, sum, rtol;
 	FPTYPE *psum = alloc1d(ndim); /* Temporary storage */
 
 	*nfunk = 0;
@@ -225,16 +124,16 @@ void Amoeba(int assessing, int sp, FPTYPE dayt, char* speciesname, FPTYPE **p, F
 		/* Begin a new iteration */
 		/* First extrapolate by a factor alpha through the face of the simplex
 		 across from the high point (i.e. reflect the simplex from the high point) */
-		ytry = amotry(p, y, psum, ndim, funkflag, ihi, nfunk, -alpha, nchrt, YrMax, prm_sp, sp, ofp);
+		ytry = Amotry(p, y, psum, ndim, funkflag, ihi, nfunk, -alpha, nchrt, YrMax, prm_sp, sp, ofp);
 		if (ytry <= y[ilo]) {
 			/* Gives a result better than the best point, so try an additional
 			 extrapolation by a factor gamma */
-			ytry = amotry(p, y, psum, ndim, funkflag, ihi, nfunk, -gamma, nchrt, YrMax, prm_sp, sp, ofp);
+			ytry = Amotry(p, y, psum, ndim, funkflag, ihi, nfunk, -gamma, nchrt, YrMax, prm_sp, sp, ofp);
 		} else if (ytry >= y[inhi]) {
 			/* The reflected point is worse then the second highest, so look for
 			 an intermediate lower point (i.e. do a 1-dimensional contraction. */
 			ysave = y[ihi];
-			ytry = amotry(p, y, psum, ndim, funkflag, ihi, nfunk, -beta, nchrt, YrMax, prm_sp, sp, ofp);
+			ytry = Amotry(p, y, psum, ndim, funkflag, ihi, nfunk, -beta, nchrt, YrMax, prm_sp, sp, ofp);
 			if (ytry >= ysave) {
 				/* Can't seem to get rid of that high point. Better contract
 				 around the lowest (best) point */
@@ -244,7 +143,7 @@ void Amoeba(int assessing, int sp, FPTYPE dayt, char* speciesname, FPTYPE **p, F
 							psum[j] = 0.5 * (p[i][j] + p[ilo][j]);
 							p[i][j] = psum[j];
 						}
-						y[i] = funk(funkflag, sp, nchrt, ndim, YrMax, prm_sp, psum, ofp);
+						y[i] = Funk(funkflag, sp, nchrt, ndim, YrMax, prm_sp, psum, ofp);
 					}
 				}
 				/* Keep track of function evaluations */
@@ -271,13 +170,15 @@ void Amoeba(int assessing, int sp, FPTYPE dayt, char* speciesname, FPTYPE **p, F
 	return;
 }
 
-FPTYPE amotry(FPTYPE **p, FPTYPE *y, FPTYPE *psum, int ndim, int funkflag, int ihi, int *nfunk, FPTYPE fac, int nchrt, int YrMax, FPTYPE prm_sp, int sp,
+/**
+ * \brief Extrapolates by a factor fac through the face of the simplex across from the high point,
+ * tries it, and replaces the high point if the new point is better
+ */
+FPTYPE Amotry(FPTYPE **p, FPTYPE *y, FPTYPE *psum, int ndim, int funkflag, int ihi, int *nfunk, FPTYPE fac, int nchrt, int YrMax, FPTYPE prm_sp, int sp,
 		FILE *ofp)
-/* Extrapolates by a factor fac through the face of the simplex across from the high point,
- tries it, and replaces the high point if the new point is better */
 {
-	int j = 0;
-	FPTYPE fac1 = 0, fac2 = 0, ytry = 0;
+	int j;
+	FPTYPE fac1, fac2, ytry;
 	FPTYPE *ptry = alloc1d(ndim); /* Temporary storage */
 
 	fac1 = (1.0 - fac) / ndim;
@@ -287,7 +188,7 @@ FPTYPE amotry(FPTYPE **p, FPTYPE *y, FPTYPE *psum, int ndim, int funkflag, int i
 	}
 
 	/* Evaluate the function at the trial point */
-	ytry = funk(funkflag, sp, nchrt, ndim, YrMax, prm_sp, ptry, ofp);
+	ytry = Funk(funkflag, sp, nchrt, ndim, YrMax, prm_sp, ptry, ofp);
 
 	(*nfunk)++;
 

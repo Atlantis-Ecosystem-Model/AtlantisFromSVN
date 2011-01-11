@@ -19,7 +19,7 @@
     Revisions:      2/5/2006 Created using atfisheriests.c
 
     02-02-2009 Bec Gorton
-    Removed the unused freeEconTimeSeries function.
+    Removed the unused Free_Econ_Time_Series function.
 
 **/
 
@@ -63,7 +63,7 @@ econtsnn.data  filename
   * t_units:	Time units to be used for time series
   * econts:		Returned pointer to fisheries time series list
   */
-void readEconTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeries **ts)
+void Read_Econ_Time_Series(char *name, char *tsname, char *t_units, FisheryTimeSeries **ts)
 {
     FILE *fp;
     int nnts = 0;
@@ -74,7 +74,7 @@ void readEconTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeri
 
     /* Open the file */
     if( (fp=fopen(name,"r")) == NULL )
-        quit("readEconTimeSeries: Can't open %s\n",name);
+        quit("Read_Econ_Time_Series: Can't open %s\n",name);
 
     /* Print a heading on stderr if verbose enough */
     if( verbose > 1)
@@ -88,7 +88,7 @@ void readEconTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeri
 
 	/* Allocate memory for list of time series */
     if( (fts=(FisheryTimeSeries *)malloc(nnts*sizeof(FisheryTimeSeries))) == NULL )
-        quit("readEconTimeSeries: Can't allocate memory for economic %s time series list\n", tsname);
+        quit("Read_Econ_Time_Series: Can't allocate memory for economic %s time series list\n", tsname);
 
     /** Read each economic time series input **/
 	/* Location */
@@ -133,7 +133,7 @@ void readEconTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeri
 	return;
 }
 
-void freeEconTimeSeries(FisheryTimeSeries **ts)
+void Free_Econ_Time_Series(FisheryTimeSeries **ts)
 {
 	Harvest_Free_Time_Series(*ts, 1);
 }

@@ -55,9 +55,9 @@ void Open_Manage_Output_Files(MSEBoxModel *bm) {
 void Close_Manage_Output_Files(MSEBoxModel *bm) {
 
 	/* Close the annual TAC reporting file */
-	closeAtlantisOutputFile(anntacfp);
+	Util_Close_Output_File(anntacfp);
 	/* Close the broken stick output file */
-	closeAtlantisOutputFile(annBrokenfp);
+	Util_Close_Output_File(annBrokenfp);
 }
 
 /**
@@ -66,7 +66,7 @@ void Close_Manage_Output_Files(MSEBoxModel *bm) {
 void Report_TACs(MSEBoxModel *bm, FILE *llogfp){
 
 	if( verbose )
-		fprintf(stderr,"Writing annual TACs as output (instead of puting it in a logfile)\n");
+		fprintf(stderr,"Writing annual TACs as output (instead of putting it in a logfile)\n");
 
 	/* Initialise files if necessary */
 	if( !anntacfp )
@@ -108,7 +108,7 @@ void Write_Annual_TAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 						/* Convert kg to tonnes */
 						totTAC += bm->TACamt[sp][nf][now_id] / 1000.0;
 
-						fprintf(llogfp,"%s TAC on %s is %e\n", FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, bm->TACamt[sp][nf][now_id] / 1000.0);
+						//fprintf(llogfp,"%s TAC on %s is %e\n", FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, bm->TACamt[sp][nf][now_id] / 1000.0);
 
 					}
 				}

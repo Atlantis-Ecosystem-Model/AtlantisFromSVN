@@ -40,18 +40,18 @@ void initialiseLinkModule(MSEBoxModel *bm)
 	/* The transport arrays */
 
 	/* Set up Export and Import arrays */
-	//ExportArray = AllocInit4DArrayDouble(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow,2, bm->eweLinkModule->convertPRMS.ingroup, 0.0);
-	//ImportArray = AllocInit4DArrayDouble(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow,2, bm->eweLinkModule->convertPRMS.outgroup, 0.0);
+	//ExportArray = Util_Alloc_Init_4D_Double(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow,2, bm->eweLinkModule->convertPRMS.ingroup, 0.0);
+	//ImportArray = Util_Alloc_Init_4D_Double(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow,2, bm->eweLinkModule->convertPRMS.outgroup, 0.0);
 
 	bm->eweLinkModule->ImportArray = (LinkTransportStruct *)malloc(sizeof(LinkTransportStruct) * bm->eweLinkModule->convertPRMS.ingroup);
 	bm->eweLinkModule->ExportArray = (LinkTransportStruct *)malloc(sizeof(LinkTransportStruct) * bm->eweLinkModule->convertPRMS.outgroup);
 
 	for(group=0; group<bm->eweLinkModule->convertPRMS.ingroup; group++){
-		bm->eweLinkModule->ImportArray[group].values = AllocInit2DArrayDouble(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
-		bm->eweLinkModule->ExportArray[group].values = AllocInit2DArrayDouble(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
+		bm->eweLinkModule->ImportArray[group].values = Util_Alloc_Init_2D_Double(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
+		bm->eweLinkModule->ExportArray[group].values = Util_Alloc_Init_2D_Double(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
 
-		bm->eweLinkModule->ImportArray[group].area = AllocInit2DArrayDouble(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
-		bm->eweLinkModule->ExportArray[group].area = AllocInit2DArrayDouble(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
+		bm->eweLinkModule->ImportArray[group].area = Util_Alloc_Init_2D_Double(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
+		bm->eweLinkModule->ExportArray[group].area = Util_Alloc_Init_2D_Double(bm->eweLinkModule->convertPRMS.io_ncol,bm->eweLinkModule->convertPRMS.io_nrow, 0.0);
 	}
 }
 

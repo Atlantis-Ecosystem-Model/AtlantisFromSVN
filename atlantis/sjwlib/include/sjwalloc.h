@@ -13,6 +13,11 @@
 
     $Id$
 
+
+	Changes:
+		Bec Gorton
+		Moved the 5 and 6 D array allocation functions into this library instead of the
+		assessment lib.
 *********************************************************************/
 
 #ifdef __cplusplus
@@ -44,6 +49,12 @@ long double  ***d_alloc3longd(long n1, long n2, long n3);
 void    d_free3longd(long double ***ppp);
 long double  ****d_alloc4longd(long n1, long n2, long n3, long n4);
 void    d_free4longd(long double ****ppp);
+
+/* Memory handling routines */
+FPTYPE *****d_alloc5d(long n1, long n2, long n3, long n4, long n5);
+FPTYPE ******d_alloc6d(long n1, long n2, long n3, long n4, long n5, long n6);
+void d_free5d(FPTYPE *****ppppp);
+void d_free6d(FPTYPE ******pppppp);
 
 
 float	*f_alloc1d(long n1);

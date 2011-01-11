@@ -31,6 +31,14 @@
  Moved the assessment output file into the atAssessModule so
  that they can easily be closed at the end of the model run.
 
+ 19-10-2010 Bec Gorton
+ Changed the random and assessment output file to be opened and closed
+ with the index files.
+
+ 12-11-2010 Bec Gorton
+ Moved the attribute IO code into this file so i can change the IO functions to only be defined
+ within this file.
+
  *********************************************************************/
 
 #include <stdio.h>
@@ -40,17 +48,92 @@
 #include "atsample.h"
 
 /* Output files */
-static FILE * initAbcFile(MSEBoxModel *bm);
-static FILE * initCvtFile(MSEBoxModel *bm);
-static FILE * initFledgeFile(MSEBoxModel *bm);
-static FILE * initHabFile(MSEBoxModel *bm);
-static FILE * initMaxLFile(MSEBoxModel *bm);
-static FILE * initMortFile(MSEBoxModel *bm);
-static FILE * initMonbetFile(MSEBoxModel *bm);
-static FILE * initNppbFile(MSEBoxModel *bm);
-static FILE * initPbrFile(MSEBoxModel *bm);
-static FILE * initPdFile(MSEBoxModel *bm);
-static FILE * initTotBiomFile(MSEBoxModel *bm);
+static FILE * Init_Abc_File(MSEBoxModel *bm);
+static FILE * Init_Cvt_File(MSEBoxModel *bm);
+static FILE * Init_Fledge_File(MSEBoxModel *bm);
+static FILE * Init_Hab_File(MSEBoxModel *bm);
+static FILE * Init_MaxL_File(MSEBoxModel *bm);
+static FILE * Init_Mort_File(MSEBoxModel *bm);
+static FILE * Init_Monbet_File(MSEBoxModel *bm);
+static FILE * Init_Nppb_File(MSEBoxModel *bm);
+static FILE * Init_Pbr_File(MSEBoxModel *bm);
+static FILE * Init_Pd_File(MSEBoxModel *bm);
+static FILE * Init_Tot_Biom_File(MSEBoxModel *bm);
+
+static FILE * Init_Rand_File(MSEBoxModel *bm);
+
+static void Write_Assessed_Group_Names(MSEBoxModel *bm, FILE *fid);
+
+FILE *Init_Stock_File(MSEBoxModel *bm, char *fileName);
+FILE *Init_EP_File(MSEBoxModel *bm, char *fname);
+FILE *Init_StockSize_File(MSEBoxModel *bm, char *fname);
+FILE *Init_StockCatch_File(MSEBoxModel *bm, char *fname);
+FILE *Init_Individ_File(MSEBoxModel *bm, char *fname);
+FILE * Init_Age_File(MSEBoxModel *bm, char *fname);
+
+FILE *Init_Biom_File(MSEBoxModel *bm, char *fname);
+FILE *Init_Catch_File(MSEBoxModel *bm, char *fname);
+FILE *Init_Prod_File(MSEBoxModel *bm, char *fname);
+FILE * Init_Eat_File(MSEBoxModel *bm, char *fname);
+
+FILE * Init_InDiet_File(MSEBoxModel *bm, char *fname);
+FILE * Init_OffDiet_File(MSEBoxModel *bm, char *fname);
+FILE * Init_TL_File(MSEBoxModel *bm, char *fname);
+FILE * Init_Discard_File(MSEBoxModel *bm, char *fname);
+FILE * Init_Phys_File(MSEBoxModel *bm, char *fname);
+FILE *Init_Binbiom_File(MSEBoxModel *bm, char *fname);
+FILE * Init_Binabund_File(MSEBoxModel *bm, char *fname);
+FILE * Init_Div_File(MSEBoxModel *bm, char *fname);
+FILE * Init_Avgtl_File(MSEBoxModel *bm, char *fname);
+FILE * Init_TrophSpectra_File(MSEBoxModel *bm, char *fname);
+FILE * Init_Soi_File(MSEBoxModel *bm, char *fname);
+FILE * Init_Oi_File(MSEBoxModel *bm, char *fname);
+FILE * Init_PopFract_File(MSEBoxModel *bm, char *fname);
+FILE * Init_Netwk_File(MSEBoxModel *bm, char *fname);
+
+FILE * initAssessFile(MSEBoxModel *bm);
+
+/* Write output routines */
+void Write_Abcs(FILE *fid, MSEBoxModel *bm, int ij);
+void Write_Ages(FILE *fid, MSEBoxModel *bm, int ij, int id);
+void Write_Avgtls(FILE *fid, MSEBoxModel *bm, int ij);
+void Write_Binbioms(FILE *fid, MSEBoxModel *bm, int ij);
+void Write_Bin_Abunds(FILE *fid, MSEBoxModel *bm, int ij);
+void Write_Bioms(FILE *fid, MSEBoxModel *bm, int ij, int id);
+void Write_Catchs(FILE *fid, MSEBoxModel *bm, int ij, int id);
+void Write_Cvts(FILE *fid, MSEBoxModel *bm, int ij);
+void Write_DietOut(MSEBoxModel *bm, int ij);
+void Write_Discards(FILE *fid, MSEBoxModel *bm, int ij);
+void Write_Divs(FILE *fid, MSEBoxModel *bm, int ij);
+void Write_Eats(FILE *fid, MSEBoxModel *bm, int ij, int id);
+void Write_Fledges(FILE *fid, MSEBoxModel *bm, int ij);
+void Write_Habs(FILE *fid, MSEBoxModel *bm, int ij);
+
+void Write_InDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ****indiet);
+void Write_Individs(FILE *fid, MSEBoxModel *bm, int ij, int id);
+void Write_MaxLs(FILE *fid, MSEBoxModel *bm, int ij);
+void Write_Monbets(FILE *fid, MSEBoxModel *bm, int ij);
+void Write_Morts(FILE *fid, MSEBoxModel *bm, int ij);
+void Write_NetwkInfos(FILE *fid, MSEBoxModel *bm, int ij);
+void Write_Nppbs(FILE *fid, MSEBoxModel *bm, int ij);
+void Write_Pds(FILE *fid, MSEBoxModel *bm, int ij);
+void Write_Physs(FILE *fid, MSEBoxModel *bm, int ij, int id);
+void Write_Pbrs(FILE *fid, MSEBoxModel *bm, int ij);
+void Write_PopFracts(FILE *fid, MSEBoxModel *bm, int ij);
+void Write_Prods(FILE *fid, MSEBoxModel *bm, int ij, int id);
+void Write_OffDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ****offdiet);
+void Write_Ois(FILE *fid, MSEBoxModel *bm, int ij);
+void Write_Sois(FILE *fid, MSEBoxModel *bm, int ij);
+void Write_StockEP(FILE *fid, MSEBoxModel *bm, int ij, int id);
+void Write_StockF(FILE *fid, MSEBoxModel *bm, int ij, int id);
+void Write_StockNums(FILE *fid, MSEBoxModel *bm, int ij, int id);
+void Write_StockSize(FILE *fid, MSEBoxModel *bm, int ij, int id);
+void Write_TLs(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ***tl);
+void Write_TrophSpec(FILE *fid, MSEBoxModel *bm, int ij);
+void Write_TotBioms(FILE *fid, MSEBoxModel *bm, int ij);
+
+void Write_Assess_Results(FILE *fid, MSEBoxModel *bm, int ij);
+void Write_RandNum(FILE *fid, MSEBoxModel *bm, int numyr, int numsamples);
 
 /**
  * @name The diet out files
@@ -95,6 +178,42 @@ FILE *mortfp;
 FILE *totbiomfp;
 FILE *maxlfp;
 
+/**
+ * @name The Attribute Files. These are opened in Write_Attributes
+ * and left open. They are closed at the end of the model run in the function
+ * Close_Attribute_Files().
+ */
+//@{
+static FILE *stnumsfp;
+static FILE *stepfp;
+static FILE *stszfp;
+static FILE *stffp;
+static FILE *ifp;
+static FILE *bfp;
+static FILE *cfp;
+static FILE *pfp;
+static FILE *efp;
+static FILE *bbfp;
+static FILE *bafp;
+static FILE *dfp;
+static FILE *atlfp;
+static FILE *tlsfp;
+static FILE *TL2fp;
+static FILE *sofp;
+static FILE *phfp;
+static FILE *popfp;
+static FILE *netfp;
+
+static FILE *indfp;
+static FILE *offdfp;
+static FILE *oofp;
+
+//static FILE * initRtFile(MSEBoxModel *bm);
+
+/* Random number files */
+FILE *randoutfp;
+FILE *assessfp;
+
 /* Utility Functions */
 
 static void Write_Group_Name(MSEBoxModel *bm, FILE *fid, int prey, int preyStage) {
@@ -116,7 +235,6 @@ static void Write_Group_Name(MSEBoxModel *bm, FILE *fid, int prey, int preyStage
 	}
 }
 
-/* Static function definitions */
 static void Write_Verts(MSEBoxModel *bm, FILE *fid, char *str) {
 	int sp;
 
@@ -161,23 +279,9 @@ void Write_Assessed_Group_Names(MSEBoxModel *bm, FILE *fid) {
 	}
 }
 
-void Write_Non_Detritus_Assessed_Group_Names(MSEBoxModel *bm, FILE *fid) {
-	int pred;
+/******************************************************************************************/
+/*************************** Index IO functions ****************/
 
-	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
-		if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isDetritus == FALSE) {
-
-			if (FunctGroupArray[pred].isVertebrate == TRUE) {
-				fprintf(fid, "%sj ", FunctGroupArray[pred].groupCode);
-				fprintf(fid, "%sa ", FunctGroupArray[pred].groupCode);
-
-			} else {
-				fprintf(fid, "%s ", FunctGroupArray[pred].groupCode);
-			}
-		}
-	}
-
-}
 /**
  * \brief Open the output index files.
  *
@@ -199,24 +303,28 @@ void Open_Index_Files(MSEBoxModel *bm) {
 	TLfp = Init_TL_File(bm, "TLinfo.txt");
 	soifp = Init_Soi_File(bm, "soiindex.txt");
 	discardfp = Init_Discard_File(bm, "discardindex.txt");
-	pbrfp = initPbrFile(bm);
+	pbrfp = Init_Pbr_File(bm);
 	binbiomfp = Init_Binbiom_File(bm, "biombinindex.txt");
 	binabundfp = Init_Binabund_File(bm, "abundbinindex.txt");
-	abcfp = initAbcFile(bm);
-	cvtfp = initCvtFile(bm);
+	abcfp = Init_Abc_File(bm);
+	cvtfp = Init_Cvt_File(bm);
 	divfp = Init_Div_File(bm, "divindex.txt");
-	habfp = initHabFile(bm);
-	fledgefp = initFledgeFile(bm);
-	monbetfp = initMonbetFile(bm);
-	pdfp = initPdFile(bm);
-	nppbfp = initNppbFile(bm);
+	habfp = Init_Hab_File(bm);
+	fledgefp = Init_Fledge_File(bm);
+	monbetfp = Init_Monbet_File(bm);
+	pdfp = Init_Pd_File(bm);
+	nppbfp = Init_Nppb_File(bm);
 	avgtlfp = Init_Avgtl_File(bm, "avgtlindex.txt");
 	trophspectfp = Init_TrophSpectra_File(bm, "trophspecindex.txt");
 	popfractfp = Init_PopFract_File(bm, "popfractsindex.txt");
 	nifp = Init_Netwk_File(bm, "netwkindex.txt");
-	mortfp = initMortFile(bm);
-	totbiomfp = initTotBiomFile(bm);
-	maxlfp = initMaxLFile(bm);
+	mortfp = Init_Mort_File(bm);
+	totbiomfp = Init_Tot_Biom_File(bm);
+	maxlfp = Init_MaxL_File(bm);
+
+	/* Initialise files if necessary */
+	randoutfp = Init_Rand_File(bm);
+	assessfp = initAssessFile(bm);
 }
 
 /**
@@ -224,93 +332,222 @@ void Open_Index_Files(MSEBoxModel *bm) {
  */
 void Close_Index_Files(MSEBoxModel *bm) {
 
-	closeAtlantisOutputFile(indietfp);
-	closeAtlantisOutputFile(offdietfp);
-	closeAtlantisOutputFile(oifp);
+	Util_Close_Output_File(indietfp);
+	Util_Close_Output_File(offdietfp);
+	Util_Close_Output_File(oifp);
 
 	/* The sample output files */
-	closeAtlantisOutputFile(stocknumfp);
-	closeAtlantisOutputFile(stockepfp);
-	closeAtlantisOutputFile(stockszfp);
-	closeAtlantisOutputFile(stockffp);
-	closeAtlantisOutputFile(individfp);
-	closeAtlantisOutputFile(agefp);
-	closeAtlantisOutputFile(physfp);
-	closeAtlantisOutputFile(biomfp);
-	closeAtlantisOutputFile(catchfp);
-	closeAtlantisOutputFile(prodfp);
-	closeAtlantisOutputFile(eatfp);
-	closeAtlantisOutputFile(discardfp);
-	closeAtlantisOutputFile(pbrfp);
-	closeAtlantisOutputFile(binbiomfp);
-	closeAtlantisOutputFile(binabundfp);
-	closeAtlantisOutputFile(abcfp);
-	closeAtlantisOutputFile(cvtfp);
-	closeAtlantisOutputFile(divfp);
-	closeAtlantisOutputFile(habfp);
-	closeAtlantisOutputFile(fledgefp);
-	closeAtlantisOutputFile(monbetfp);
-	closeAtlantisOutputFile(pdfp);
-	closeAtlantisOutputFile(nppbfp);
-	closeAtlantisOutputFile(avgtlfp);
-	closeAtlantisOutputFile(trophspectfp);
-	closeAtlantisOutputFile(popfractfp);
-	closeAtlantisOutputFile(nifp);
-	closeAtlantisOutputFile(TLfp);
-	closeAtlantisOutputFile(soifp);
-	closeAtlantisOutputFile(mortfp);
-	closeAtlantisOutputFile(totbiomfp);
-	closeAtlantisOutputFile(maxlfp);
+	Util_Close_Output_File(stocknumfp);
+	Util_Close_Output_File(stockepfp);
+	Util_Close_Output_File(stockszfp);
+	Util_Close_Output_File(stockffp);
+	Util_Close_Output_File(individfp);
+	Util_Close_Output_File(agefp);
+	Util_Close_Output_File(physfp);
+	Util_Close_Output_File(biomfp);
+	Util_Close_Output_File(catchfp);
+	Util_Close_Output_File(prodfp);
+	Util_Close_Output_File(eatfp);
+	Util_Close_Output_File(discardfp);
+	Util_Close_Output_File(pbrfp);
+	Util_Close_Output_File(binbiomfp);
+	Util_Close_Output_File(binabundfp);
+	Util_Close_Output_File(abcfp);
+	Util_Close_Output_File(cvtfp);
+	Util_Close_Output_File(divfp);
+	Util_Close_Output_File(habfp);
+	Util_Close_Output_File(fledgefp);
+	Util_Close_Output_File(monbetfp);
+	Util_Close_Output_File(pdfp);
+	Util_Close_Output_File(nppbfp);
+	Util_Close_Output_File(avgtlfp);
+	Util_Close_Output_File(trophspectfp);
+	Util_Close_Output_File(popfractfp);
+	Util_Close_Output_File(nifp);
+	Util_Close_Output_File(TLfp);
+	Util_Close_Output_File(soifp);
+	Util_Close_Output_File(mortfp);
+	Util_Close_Output_File(totbiomfp);
+	Util_Close_Output_File(maxlfp);
+	/* Close the random number files */
+	Util_Close_Output_File(randoutfp);
+	Util_Close_Output_File(assessfp);
 
 }
 /**
  *	\brief This writes out all the sample output
  *
  */
-void WriteIndexOut(MSEBoxModel *bm, int ij) {
+void Write_Index_Out(MSEBoxModel *bm, int ij) {
 	if (verbose)
 		fprintf(stderr, "Writing output\n");
 
 	/* Write files */
 	Write_StockNums(stocknumfp, bm, ij, sample_id);
 	Write_StockEP(stockepfp, bm, ij, sample_id);
-	writeStockSize(stockszfp, bm, ij, sample_id);
-	writeStockF(stockffp, bm, ij, sample_id);
-	writeIndivids(individfp, bm, ij, sample_id);
-	writePhyss(physfp, bm, ij, sample_id);
-	writeBioms(biomfp, bm, ij, sample_id);
-	writeCatchs(catchfp, bm, ij, sample_id);
-	writeProds(prodfp, bm, ij, sample_id);
-	writeEats(eatfp, bm, ij, sample_id);
+	Write_StockSize(stockszfp, bm, ij, sample_id);
+	Write_StockF(stockffp, bm, ij, sample_id);
+	Write_Individs(individfp, bm, ij, sample_id);
+	Write_Physs(physfp, bm, ij, sample_id);
+	Write_Bioms(biomfp, bm, ij, sample_id);
+	Write_Catchs(catchfp, bm, ij, sample_id);
+	Write_Prods(prodfp, bm, ij, sample_id);
+	Write_Eats(eatfp, bm, ij, sample_id);
 
-	writeDiscards(discardfp, bm, ij);
-	writePbrs(pbrfp, bm, ij);
-	writeBinbioms(binbiomfp, bm, ij);
-	writeBinabunds(binabundfp, bm, ij);
-	writeAbcs(abcfp, bm, ij);
-	writeCvts(cvtfp, bm, ij);
-	writeDivs(divfp, bm, ij);
-	writeHabs(habfp, bm, ij);
-	writeFledges(fledgefp, bm, ij);
-	writeMonbets(monbetfp, bm, ij);
-	writePds(pdfp, bm, ij);
-	writeNppbs(nppbfp, bm, ij);
-	writeAvgtls(avgtlfp, bm, ij);
-	writeTrophSpec(trophspectfp, bm, ij);
-	writePopFracts(popfractfp, bm, ij);
-	writeNetwkInfos(nifp, bm, ij);
-	writeTLs(TLfp, bm, ij, TL);
-	writeSois(soifp, bm, ij);
-	writeMorts(mortfp, bm, ij);
-	writeMaxLs(maxlfp, bm, ij);
-	writeTotBioms(totbiomfp, bm, ij);
+	Write_Discards(discardfp, bm, ij);
+	Write_Pbrs(pbrfp, bm, ij);
+	Write_Binbioms(binbiomfp, bm, ij);
+	Write_Bin_Abunds(binabundfp, bm, ij);
+	Write_Abcs(abcfp, bm, ij);
+	Write_Cvts(cvtfp, bm, ij);
+	Write_Divs(divfp, bm, ij);
+	Write_Habs(habfp, bm, ij);
+	Write_Fledges(fledgefp, bm, ij);
+	Write_Monbets(monbetfp, bm, ij);
+	Write_Pds(pdfp, bm, ij);
+	Write_Nppbs(nppbfp, bm, ij);
+	Write_Avgtls(avgtlfp, bm, ij);
+	Write_TrophSpec(trophspectfp, bm, ij);
+	Write_PopFracts(popfractfp, bm, ij);
+	Write_NetwkInfos(nifp, bm, ij);
+	Write_TLs(TLfp, bm, ij, TL);
+	Write_Sois(soifp, bm, ij);
+	Write_Morts(mortfp, bm, ij);
+	Write_MaxLs(maxlfp, bm, ij);
+	Write_TotBioms(totbiomfp, bm, ij);
 
 	if (bm->ageout)
-		writeAges(agefp, bm, ij, sample_id);
+		Write_Ages(agefp, bm, ij, sample_id);
 
 	return;
 }
 
+/******************************************************************************************/
+/*************************** Attribute IO functions ****************/
+
+/* This writes out all the attribute output
+ */
+void Write_Attributes(MSEBoxModel *bm, int ij) {
+	if (verbose)
+		fprintf(stderr, "Writing attribute output\n");
+
+	/* Write files */
+	Write_StockNums(stnumsfp, bm, ij, attrib_id);
+	Write_StockEP(stepfp, bm, ij, attrib_id);
+	Write_StockSize(stszfp, bm, ij, attrib_id);
+	Write_StockF(stffp, bm, ij, attrib_id);
+	Write_Individs(ifp, bm, ij, attrib_id);
+	Write_Physs(phfp, bm, ij, attrib_id);
+	Write_Bioms(bfp, bm, ij, attrib_id);
+	Write_Catchs(cfp, bm, ij, attrib_id);
+	Write_Prods(pfp, bm, ij, attrib_id);
+	Write_Eats(efp, bm, ij, attrib_id);
+
+	Write_Binbioms(bbfp, bm, ij);
+	Write_Bin_Abunds(bafp, bm, ij);
+	Write_Divs(dfp, bm, ij);
+	Write_Avgtls(atlfp, bm, ij);
+	Write_TrophSpec(tlsfp, bm, ij);
+	Write_TLs(TL2fp, bm, ij, trueTL);
+	Write_Sois(sofp, bm, ij);
+	Write_PopFracts(popfp, bm, ij);
+	Write_NetwkInfos(netfp, bm, ij);
+
+	return;
+}
+
+/**
+ * \brief Open the attribute output files
+ *
+ */
+void Open_Attribute_Files(MSEBoxModel *bm) {
+
+	/* Initialise files if necessary */
+	stnumsfp = Init_Stock_File(bm, "stocknumattribs.txt");
+	stepfp = Init_EP_File(bm, "stockprodattribs.txt");
+	stszfp = Init_StockSize_File(bm, "stocksizeattribs.txt");
+	stffp = Init_StockCatch_File(bm, "stockcatchattribs.txt");
+	ifp = Init_Individ_File(bm, "individattribs.txt");
+
+	//if( !afp )
+	//	afp = Init_Age_File(bm, "ageattribs.txt");
+
+	phfp = Init_Phys_File(bm, "physattrib.txt");
+	bfp = Init_Biom_File(bm, "biomattribs.txt");
+	cfp = Init_Catch_File(bm, "catchattribs.txt");
+	pfp = Init_Prod_File(bm, "prodattribs.txt");
+	efp = Init_Eat_File(bm, "eatattribs.txt");
+	bbfp = Init_Binbiom_File(bm, "biombinattribs.txt");
+	bafp = Init_Binabund_File(bm, "abundbinattribs.txt");
+	dfp = Init_Div_File(bm, "divattribs.txt");
+	atlfp = Init_Avgtl_File(bm, "avgtlattribs.txt");
+	tlsfp = Init_TrophSpectra_File(bm, "trophspecattrib.txt");
+	//if( !rtfp )				Currently not calculating residence time
+	//	rtfp = initRtFile(bm);
+
+	TL2fp = Init_TL_File(bm, "TLattribs.txt");
+	sofp = Init_Soi_File(bm, "soiattribs.txt");
+	popfp = Init_PopFract_File(bm, "popfractattrib.txt");
+	netfp = Init_Netwk_File(bm, "netwkattrib.txt");
+}
+/**
+ * \brief Close the attribute output files.
+ */
+void Close_Attribute_Files(MSEBoxModel *bm) {
+
+	Util_Close_Output_File(stnumsfp);
+	Util_Close_Output_File(stepfp);
+	Util_Close_Output_File(stszfp);
+	Util_Close_Output_File(stffp);
+	Util_Close_Output_File(ifp);
+
+	Util_Close_Output_File(phfp);
+	Util_Close_Output_File(bfp);
+	Util_Close_Output_File(cfp);
+	Util_Close_Output_File(pfp);
+	Util_Close_Output_File(efp);
+
+	Util_Close_Output_File(atlfp);
+	Util_Close_Output_File(tlsfp);
+	Util_Close_Output_File(TL2fp);
+	Util_Close_Output_File(sofp);
+
+	Util_Close_Output_File(popfp);
+	Util_Close_Output_File(netfp);
+
+	Util_Close_Output_File(bbfp);
+	Util_Close_Output_File(bafp);
+	Util_Close_Output_File(dfp);
+
+	/* close the diet out files */
+	Util_Close_Output_File(offdfp);
+	Util_Close_Output_File(oofp);
+	Util_Close_Output_File(indfp);
+}
+/**
+ * \brief This writes out all the attribute output
+ */
+void Write_True_Diet_Out(MSEBoxModel *bm, int ij) {
+	if (verbose)
+		fprintf(stderr, "Writing attribute diet output\n");
+
+	/* Initialise files if necessary */
+	if (!indfp)
+		indfp = Init_InDiet_File(bm, "indietattribs.txt");
+	if (!offdfp)
+		offdfp = Init_OffDiet_File(bm, "offdietattribs.txt");
+	if (!oofp)
+		oofp = Init_Oi_File(bm, "oiattribs.txt");
+
+	/* Write files */
+	Write_InDiets(indfp, bm, ij, intruediet);
+	Write_OffDiets(offdfp, bm, ij, offtruediet);
+	Write_Ois(oofp, bm, ij);
+
+	return;
+}
+/******************************************************************************************/
+/*************************** The actual IO functions that are called above ****************/
 FILE *Init_Stock_File(MSEBoxModel *bm, char *fileName) {
 	FILE *fid;
 
@@ -454,8 +691,8 @@ FILE *Init_StockSize_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write out data to the stock size information file
  *
  */
-void writeStockSize(FILE *fid, MSEBoxModel *bm, int ij, int id) {
-	int z = 0;
+void Write_StockSize(FILE *fid, MSEBoxModel *bm, int ij, int id) {
+	int z;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write stock condition info\n");
@@ -509,7 +746,7 @@ FILE *Init_StockCatch_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write out data to the stock F information file
  *
  */
-void writeStockF(FILE *fid, MSEBoxModel *bm, int ij, int id) {
+void Write_StockF(FILE *fid, MSEBoxModel *bm, int ij, int id) {
 	int z, sp;
 	if (verbose > 1)
 		fprintf(stderr, "Stock catch info\n");
@@ -563,8 +800,8 @@ FILE *Init_Individ_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the individual stock information file
  *
  */
-void writeIndivids(FILE *fid, MSEBoxModel *bm, int ij, int id) {
-	int j = 0, z = 0, k = 0, sp = 0;
+void Write_Individs(FILE *fid, MSEBoxModel *bm, int ij, int id) {
+	int j, z, k, sp;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write individual info\n");
@@ -624,8 +861,8 @@ FILE * Init_Age_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the Age Length stock information file
  *
  */
-void writeAges(FILE *fid, MSEBoxModel *bm, int ij, int id) {
-	int j = 0, z = 0, k = 0, sp = 0;
+void Write_Ages(FILE *fid, MSEBoxModel *bm, int ij, int id) {
+	int j, z, k, sp;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write age info\n");
@@ -684,8 +921,8 @@ FILE * Init_Phys_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the physical and nutrient information file
  *
  */
-void writePhyss(FILE *fid, MSEBoxModel *bm, int ij, int id) {
-	int j = 0, z = 0;
+void Write_Physs(FILE *fid, MSEBoxModel *bm, int ij, int id) {
+	int j, z;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write physics\n");
@@ -749,8 +986,8 @@ FILE * Init_Biom_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the Invertebrate Biomass information file
  *
  */
-void writeBioms(FILE *fid, MSEBoxModel *bm, int ij, int id) {
-	int j = 0, z = 0;
+void Write_Bioms(FILE *fid, MSEBoxModel *bm, int ij, int id) {
+	int j, z;
 	int detIndex;
 	FPTYPE area_correct = 0.0;
 
@@ -780,15 +1017,8 @@ void writeBioms(FILE *fid, MSEBoxModel *bm, int ij, int id) {
 				} else {
 					fprintf(fid, "%.8g ", samplebiom[j][z][id] * mg_2_tonne / area_correct);
 				}
-				//samplebiom[i][z][sample_id] /= correct_size;
 			}
 		}
-
-		//		for(j=0; j<bm->K_num_invert; j++)
-		//			fprintf(fid,"%.8g ",samplebiom[j][z][id] * mg_2_tonne / area_correct);
-		//
-		//		for(j=DLinv_id; j<bm->K_num_invert+bm->K_num_detritus; j++)
-		//			fprintf(fid,"%.8g ",samplebiom[j][z][id] * mg_2_tonne / area_correct);
 
 		/* New line */
 		fprintf(fid, "\n");
@@ -803,7 +1033,7 @@ void writeBioms(FILE *fid, MSEBoxModel *bm, int ij, int id) {
  *
  */
 FILE *Init_Catch_File(MSEBoxModel *bm, char *fname) {
-	int i;
+	int sp;
 	FILE *fid;
 
 	/* Create file */
@@ -812,17 +1042,22 @@ FILE *Init_Catch_File(MSEBoxModel *bm, char *fname) {
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone ");
-	for (i = CEPguild_id; i < MAguild_id; i++) {
-		fprintf(fid, "Catch%s ", FunctGroupArray[i].groupCode);
+
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isVertebrate == FALSE && (FunctGroupArray[sp].isFished == TRUE || FunctGroupArray[sp].isImpacted == TRUE))
+			fprintf(fid, "Catch%s ", FunctGroupArray[sp].groupCode);
 	}
-	for (i = CEPguild_id; i < MAguild_id; i++) {
-		fprintf(fid, "Eff%s ", FunctGroupArray[i].groupCode);
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isVertebrate == FALSE && (FunctGroupArray[sp].isFished == TRUE || FunctGroupArray[sp].isImpacted == TRUE))
+			fprintf(fid, "Eff%s ", FunctGroupArray[sp].groupCode);
 	}
-	for (i = CEPguild_id; i < MAguild_id; i++) {
-		fprintf(fid, "Dis%s ", FunctGroupArray[i].groupCode);
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isVertebrate == FALSE && (FunctGroupArray[sp].isFished == TRUE || FunctGroupArray[sp].isImpacted == TRUE))
+			fprintf(fid, "Dis%s ", FunctGroupArray[sp].groupCode);
 	}
-	for (i = CEPguild_id; i < MAguild_id; i++) {
-		fprintf(fid, "CPUE%s ", FunctGroupArray[i].groupCode);
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isVertebrate == FALSE && (FunctGroupArray[sp].isFished == TRUE || FunctGroupArray[sp].isImpacted == TRUE))
+			fprintf(fid, "CPUE%s ", FunctGroupArray[sp].groupCode);
 	}
 	fprintf(fid, "#\n");
 
@@ -835,8 +1070,8 @@ FILE *Init_Catch_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the Invertebrate Biomass information file
  *
  */
-void writeCatchs(FILE *fid, MSEBoxModel *bm, int ij, int id) {
-	int j = 0, z = 0, sp = 0;
+void Write_Catchs(FILE *fid, MSEBoxModel *bm, int ij, int id) {
+	int j, z, sp;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write invertebrate catches\n");
@@ -850,11 +1085,18 @@ void writeCatchs(FILE *fid, MSEBoxModel *bm, int ij, int id) {
 		fprintf(fid, "%d ", z);
 
 		/* Write Info */
-		for (sp = 0; sp < bm->K_num_invfished; sp++) {
-			for (j = 0; j < 3; j++) {
-				fprintf(fid, "%.8g ", invstockinfo[j][sp][z][id]);
+		for (j = 0; j < 3; j++) {
+			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+				if (FunctGroupArray[sp].isVertebrate == FALSE && (FunctGroupArray[sp].isFished == TRUE || FunctGroupArray[sp].isImpacted == TRUE)) {
+					fprintf(fid, "%.8g ", invstockinfo[j][sp][z][id]);
+				}
 			}
-			fprintf(fid, "%.8g ", invstockinfo[0][sp][z][id] / (invstockinfo[1][sp][z][id] + small_num));
+		}
+
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if (FunctGroupArray[sp].isVertebrate == FALSE && (FunctGroupArray[sp].isFished == TRUE || FunctGroupArray[sp].isImpacted == TRUE)) {
+				fprintf(fid, "%.8g ", invstockinfo[0][sp][z][id] / (invstockinfo[1][sp][z][id] + small_num));
+			}
 		}
 
 		/* New line */
@@ -897,8 +1139,8 @@ FILE *Init_Prod_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the Invertebrate Production  information file
  *
  */
-void writeProds(FILE *fid, MSEBoxModel *bm, int ij, int id) {
-	int j = 0, z = 0;
+void Write_Prods(FILE *fid, MSEBoxModel *bm, int ij, int id) {
+	int j, z;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write production\n");
@@ -941,7 +1183,7 @@ FILE * Init_Eat_File(MSEBoxModel *bm, char *fname) {
 	/* Column definitions */
 	fprintf(fid, "#Time Zone ");
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isGrazer == FALSE) {
+		if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isGrazer == TRUE && FunctGroupArray[sp].invert_type != DINOFLAG) {
 			fprintf(fid, "%s ", FunctGroupArray[sp].groupCode);
 		}
 	}
@@ -956,8 +1198,8 @@ FILE * Init_Eat_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the Invertebrate Consumption information file
  *
  */
-void writeEats(FILE *fid, MSEBoxModel *bm, int ij, int id) {
-	int j = 0, z = 0;
+void Write_Eats(FILE *fid, MSEBoxModel *bm, int ij, int id) {
+	int j, z;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write consumption\n");
@@ -971,8 +1213,10 @@ void writeEats(FILE *fid, MSEBoxModel *bm, int ij, int id) {
 		fprintf(fid, "%d ", z);
 
 		/* Write Info */
+
+		// TODO : We should be including DF in this - check with Beth.
 		for (j = 0; j < bm->K_num_tot_sp; j++) {
-			if (FunctGroupArray[j].isVertebrate == FALSE && FunctGroupArray[j].isGrazer == FALSE) {
+			if (FunctGroupArray[j].isVertebrate == FALSE && FunctGroupArray[j].isGrazer == TRUE && FunctGroupArray[j].invert_type != DINOFLAG) {
 				fprintf(fid, "%.8g ", sampleeat[j][z][id]);
 			}
 		}
@@ -1053,30 +1297,12 @@ FILE * Init_InDiet_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the Inshore Data Matrix information file
  *
  */
-void writeinDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ****indiet) {
+void Write_InDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ****indiet) {
 
 	if (verbose > 1)
 		fprintf(stderr, "Write inshore diet information\n");
 
 	Write_Diet_Info(bm, fid, ij, indiet);
-
-	//
-	//	for (i = 0; i < bm->K_num_tot_assess; i++) {
-	//
-	//		/* Write Time */
-	//		fprintf(fid, "%d ", ij);
-	//
-	//		/* Write Prey */
-	//		fprintf(fid, "%d ", i);
-	//
-	//		/* Write Info */
-	//		for (j = 0; j < bm->K_num_tot_assess; j++)
-	//			fprintf(fid, "%.8g ", indiet[j][i]);
-	//
-	//		/* New line */
-	//		fprintf(fid, "\n");
-	//	}
-
 	return;
 }
 
@@ -1108,7 +1334,7 @@ FILE * Init_OffDiet_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the Offshore Data Matrix information file
  *
  */
-void writeoffDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ****offdiet) {
+void Write_OffDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ****offdiet) {
 
 	if (verbose > 1)
 		fprintf(stderr, "Writing offshore diet information\n");
@@ -1146,7 +1372,7 @@ FILE * Init_TL_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the Trophic level information file
  *
  */
-void writeTLs(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ***tl) {
+void Write_TLs(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ***tl) {
 	int sp, stage;
 	int maxStage;
 	char *location[3] =
@@ -1157,6 +1383,9 @@ void writeTLs(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ***tl) {
 		fprintf(stderr, "Write trophic level information\n");
 
 	for (locationIndex = 0; locationIndex <= 2; locationIndex++) {
+
+		/* Write Time */
+		fprintf(fid, "%d ", ij);
 
 		/* Write Location */
 		fprintf(fid, "%s ", location[locationIndex]);
@@ -1179,68 +1408,6 @@ void writeTLs(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ***tl) {
 		fprintf(fid, "\n");
 
 	}
-	//
-	//	/* Write Time */
-	//	fprintf(fid, "%d ", ij);
-	//
-	//	/* Write Location */
-	//	fprintf(fid, "In ");
-	//
-	//	/* Write Inshore Info */
-	//	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-	//		if (FunctGroupArray[sp].isAssessed == TRUE) {
-	//			if (FunctGroupArray[sp].isVertebrate == TRUE || FunctGroupArray[sp].isDetritus == TRUE) {
-	//				maxStage = adult_id;
-	//			} else {
-	//				maxStage = juv_id;
-	//			}
-	//			for (stage = 0; stage <= maxStage; stage++) {
-	//				fprintf(fid, "%.8g ", tl[0][sp][stage]);
-	//			}
-	//		}
-	//	}
-	//
-	//	/* New line */
-	//	fprintf(fid, "\n");
-	//
-	//	/* Write Time */
-	//	fprintf(fid, "%d ", ij);
-	//
-	//	/* Write Location */
-	//	fprintf(fid, "Off ");
-	//
-	//	/* Write Offshore Info */
-	//	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-	//		if (FunctGroupArray[sp].isAssessed == TRUE) {
-	//			if (FunctGroupArray[sp].isVertebrate == TRUE || FunctGroupArray[sp].isDetritus == TRUE) {
-	//				maxStage = adult_id;
-	//			} else {
-	//				maxStage = juv_id;
-	//			}
-	//			for (stage = 0; stage <= maxStage; stage++) {
-	//				fprintf(fid, "%.8g ", tl[1][sp][stage]);
-	//			}
-	//		}
-	//	}
-	//
-	//	//	for(j=0; j<bm->K_num_tot_assess; j++)
-	//	//		fprintf(fid,"%.8g ",tl[1][j]);
-	//
-	//	/* New line */
-	//	fprintf(fid, "\n");
-	//
-	//	/* Write Time */
-	//	fprintf(fid, "%d ", ij);
-	//
-	//	/* Write Location */
-	//	fprintf(fid, "Tot ");
-	//
-	//	/* Write Offshore Info */
-	//	for (j = 0; j < bm->K_num_tot_assess; j++)
-	//		fprintf(fid, "%.8g ", tl[2][j]);
-
-	/* New line */
-	fprintf(fid, "\n");
 
 	return;
 }
@@ -1269,8 +1436,8 @@ FILE * Init_Discard_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the Discard information file
  *
  */
-void writeDiscards(FILE *fid, MSEBoxModel *bm, int ij) {
-	int z = 0;
+void Write_Discards(FILE *fid, MSEBoxModel *bm, int ij) {
+	int z;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write discards\n");
@@ -1296,14 +1463,14 @@ void writeDiscards(FILE *fid, MSEBoxModel *bm, int ij) {
  *	\brief Routine to initialise the PBR indices information file
  *
  */
-FILE * initPbrFile(MSEBoxModel *bm) {
+FILE * Init_Pbr_File(MSEBoxModel *bm) {
 	int sp;
 	FILE *fid;
 	char *fname = "pbrindex.txt";
 
 	/* Create file */
 	if ((fid = fopen(fname, "w")) == NULL)
-		quit("initPbrFile: Can't open %s\n", fname);
+		quit("Init_Pbr_File: Can't open %s\n", fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone ");
@@ -1314,6 +1481,9 @@ FILE * initPbrFile(MSEBoxModel *bm) {
 		}
 	}
 
+	/* New line */
+	fprintf(fid, "\n");
+
 	/* Return file pointer */
 	return (fid);
 }
@@ -1323,7 +1493,7 @@ FILE * initPbrFile(MSEBoxModel *bm) {
  *	\brief Routine to write data to the Discard information file
  *
  */
-void writePbrs(FILE *fid, MSEBoxModel *bm, int ij) {
+void Write_Pbrs(FILE *fid, MSEBoxModel *bm, int ij) {
 	int sp, z;
 
 	if (verbose > 1)
@@ -1377,8 +1547,8 @@ FILE *Init_Binbiom_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the Biomass size spectra indices file
  *
  */
-void writeBinbioms(FILE *fid, MSEBoxModel *bm, int ij) {
-	int j = 0, z = 0;
+void Write_Binbioms(FILE *fid, MSEBoxModel *bm, int ij) {
+	int j, z;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write biomass bins\n");
@@ -1430,11 +1600,11 @@ FILE * Init_Binabund_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the Abundance size spectra indices file
  *
  */
-void writeBinabunds(FILE *fid, MSEBoxModel *bm, int ij) {
-	int j = 0, z = 0;
+void Write_Bin_Abunds(FILE *fid, MSEBoxModel *bm, int ij) {
+	int j, z;
 
 	if (verbose > 1)
-		fprintf(stderr, "Write avundance bins\n");
+		fprintf(stderr, "Write abundance bins\n");
 
 	for (z = 0; z < bm->nfzones + 1; z++) {
 
@@ -1461,14 +1631,15 @@ void writeBinabunds(FILE *fid, MSEBoxModel *bm, int ij) {
  *	\brief Routine to initialise the ABC curve indices file
  *
  */
-FILE * initAbcFile(MSEBoxModel *bm) {
+FILE * Init_Abc_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char *fname = "abcindex.txt";
 	int j = 0;
+	int index;
 
 	/* Create file */
 	if ((fid = fopen(fname, "w")) == NULL)
-		quit("initAbcFile: Can't open %s\n", fname);
+		quit("Init_Abc_File: Can't open %s\n", fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone");
@@ -1476,23 +1647,30 @@ FILE * initAbcFile(MSEBoxModel *bm) {
 		fprintf(fid, " B%d", j + 1);
 	for (j = 0; j < bm->K_num_abcbin; j++)
 		fprintf(fid, " A%d", j + 1);
-	//for (j = 0; j < bm->K_num_abcbin - bm->K_num_microfauna; j++)
-	//fprintf(fid, " BB%d", j + 1);
-	for(j = 0; j < bm->K_num_tot_sp; j++){
-		if(FunctGroupArray[j].isMacroFauna || FunctGroupArray[j].isMicroFauna){
-			fprintf(fid, " BB%d", j + 1);
+
+	index = 0;
+	for (j = 0; j < bm->K_num_tot_sp; j++) {
+		if (FunctGroupArray[j].isMacroFauna == TRUE) {
+			fprintf(fid, " BB%d", index + 1);
+			index++;
 		}
 	}
+	fprintf(fid, " BB%d", index + 1);
 
-	for(j = 0; j < bm->K_num_tot_sp; j++){
-		if(FunctGroupArray[j].isMacroFauna || FunctGroupArray[j].isMicroFauna){
-			fprintf(fid, " BA%d", j + 1);
+	index = 0;
+	for (j = 0; j < bm->K_num_tot_sp; j++) {
+		if (FunctGroupArray[j].isMacroFauna == TRUE) {
+			fprintf(fid, " BA%d", index + 1);
+			index++;
 		}
 	}
+	fprintf(fid, " BA%d", index + 1);
 
-//	for (j = 0; j < bm->K_num_abcbin - bm->K_num_microfauna; j++)
-//		fprintf(fid, " BA%d", j + 1);
+	//	for (j = 0; j < bm->K_num_abcbin - bm->K_num_microfauna; j++)
+	//		fprintf(fid, " BA%d", j + 1);
 
+	/* New line */
+	fprintf(fid, "\n");
 	/* Return file pointer */
 	return (fid);
 }
@@ -1502,8 +1680,9 @@ FILE * initAbcFile(MSEBoxModel *bm) {
  *	\brief Routine to write data to the ABC curve indices file
  *
  */
-void writeAbcs(FILE *fid, MSEBoxModel *bm, int ij) {
-	int j = 0, z = 0;
+void Write_Abcs(FILE *fid, MSEBoxModel *bm, int ij) {
+	int j, z;
+	int index;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write abc bins\n");
@@ -1524,26 +1703,24 @@ void writeAbcs(FILE *fid, MSEBoxModel *bm, int ij) {
 			/* Write Abundance Info */
 			fprintf(fid, "%.8g ", endnums[j][0][z]);
 
-//		for (j = 0; j < bm->K_num_abcbin - bm->K_num_microfauna; j++)
-//			/* Write Biomass Info */
-//			fprintf(fid, "%.8g ", endnumsbig[j][1][z]);
-//
-//		for (j = 0; j < bm->K_num_abcbin - bm->K_num_microfauna; j++)
-//			/* Write Abundance Info */
-//			fprintf(fid, "%.8g ", endnumsbig[j][0][z]);
-
 		/* Write Biomass Info */
-		for(j = 0; j < bm->K_num_tot_sp; j++){
-			if(FunctGroupArray[j].isMacroFauna || FunctGroupArray[j].isMicroFauna){
-				fprintf(fid, "%.8g ", endnumsbig[j][1][z]);
+		index = 0;
+		for (j = 0; j < bm->K_num_tot_sp; j++) {
+			if (FunctGroupArray[j].isMacroFauna == TRUE) {
+				fprintf(fid, "%.8g ", endnumsbig[index][1][z]);
+				index++;
 			}
 		}
+		fprintf(fid, "%.8g ", 0.0);
 		/* Write Abundance Info */
-		for(j = 0; j < bm->K_num_tot_sp; j++){
-			if(FunctGroupArray[j].isMacroFauna || FunctGroupArray[j].isMicroFauna){
-				fprintf(fid, "%.8g ", endnumsbig[j][1][z]);
+		index = 0;
+		for (j = 0; j < bm->K_num_tot_sp; j++) {
+			if (FunctGroupArray[j].isMacroFauna == TRUE) {
+				fprintf(fid, "%.8g ", endnumsbig[index][0][z]);
+				index++;
 			}
 		}
+		fprintf(fid, "%.8g ", 0.0);
 		/* New line */
 		fprintf(fid, "\n");
 	}
@@ -1556,13 +1733,13 @@ void writeAbcs(FILE *fid, MSEBoxModel *bm, int ij) {
  *	\brief Routine to initialise the Coefficient of Variation indices file
  *
  */
-FILE * initCvtFile(MSEBoxModel *bm) {
+FILE * Init_Cvt_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char *fname = "cvtindex.txt";
 
 	/* Create file */
 	if ((fid = fopen(fname, "w")) == NULL)
-		quit("initCvtFile: Can't open %s\n", fname);
+		quit("Init_Cvt_File: Can't open %s\n", fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone CVt #\n");
@@ -1576,8 +1753,8 @@ FILE * initCvtFile(MSEBoxModel *bm) {
  *	\brief Routine to write data to the Coefficient of Variation indices file
  *
  */
-void writeCvts(FILE *fid, MSEBoxModel *bm, int ij) {
-	int z = 0;
+void Write_Cvts(FILE *fid, MSEBoxModel *bm, int ij) {
+	int z;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write CVt information\n");
@@ -1625,8 +1802,8 @@ FILE * Init_Div_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the Diversity indices file
  *
  */
-void writeDivs(FILE *fid, MSEBoxModel *bm, int ij) {
-	int j = 0, z = 0;
+void Write_Divs(FILE *fid, MSEBoxModel *bm, int ij) {
+	int j, z;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write diversity information\n");
@@ -1656,13 +1833,13 @@ void writeDivs(FILE *fid, MSEBoxModel *bm, int ij) {
  *	\brief Routine to initialise the Habitat complexity indices file
  *
  */
-FILE * initHabFile(MSEBoxModel *bm) {
+FILE * Init_Hab_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char *fname = "habindex.txt";
 
 	/* Create file */
 	if ((fid = fopen(fname, "w")) == NULL)
-		quit("initHabFile: Can't open %s\n", fname);
+		quit("Init_Hab_File: Can't open %s\n", fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone inf/epi totepi #\n");
@@ -1676,8 +1853,8 @@ FILE * initHabFile(MSEBoxModel *bm) {
  *	\brief Routine to write data to the Habitat complexity indices file
  *
  */
-void writeHabs(FILE *fid, MSEBoxModel *bm, int ij) {
-	int j = 0, z = 0;
+void Write_Habs(FILE *fid, MSEBoxModel *bm, int ij) {
+	int j, z;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write habitat information\n");
@@ -1707,14 +1884,14 @@ void writeHabs(FILE *fid, MSEBoxModel *bm, int ij) {
  *	\brief Routine to initialise the Reproductive success indices file
  *
  */
-FILE * initFledgeFile(MSEBoxModel *bm) {
-	int i = 0;
+FILE * Init_Fledge_File(MSEBoxModel *bm) {
+	int i;
 	FILE *fid;
 	char *fname = "fledgeindex.txt";
 
 	/* Create file */
 	if ((fid = fopen(fname, "w")) == NULL)
-		quit("initFledgeFile: Can't open %s\n", fname);
+		quit("Init_Fledge_File: Can't open %s\n", fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone ");
@@ -1743,8 +1920,8 @@ FILE * initFledgeFile(MSEBoxModel *bm) {
  *	\brief Routine to write data to the Reproductive success indices file
  *
  */
-void writeFledges(FILE *fid, MSEBoxModel *bm, int ij) {
-	int j = 0, z = 0;
+void Write_Fledges(FILE *fid, MSEBoxModel *bm, int ij) {
+	int sp, z;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write fledge information\n");
@@ -1758,8 +1935,16 @@ void writeFledges(FILE *fid, MSEBoxModel *bm, int ij) {
 		fprintf(fid, "%d ", z);
 
 		/* Write Fledge Info */
-		for (j = 0; j < bm->K_num_charis * 2; j++)
-			fprintf(fid, "%.8g ", fledge[j][z]);
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if ((FunctGroupArray[sp].speciesParams[isbird_id] > 0) || (FunctGroupArray[sp].speciesParams[ismammal_id] > 0)) {
+				fprintf(fid, "%.8g ", fledge[sp][z]);
+			}
+		}
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if ((FunctGroupArray[sp].speciesParams[isbird_id] > 0) || (FunctGroupArray[sp].speciesParams[ismammal_id] > 0)) {
+				fprintf(fid, "%.8g ", fledge[sp + bm->K_num_tot_sp][z]);
+			}
+		}
 
 		/* New line */
 		fprintf(fid, "\n");
@@ -1774,13 +1959,13 @@ void writeFledges(FILE *fid, MSEBoxModel *bm, int ij) {
  *	\brief Routine to initialise the Monbet indices file
  *
  */
-FILE * initMonbetFile(MSEBoxModel *bm) {
+FILE * Init_Monbet_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char *fname = "monbetindex.txt";
 
 	/* Create file */
 	if ((fid = fopen(fname, "w")) == NULL)
-		quit("initMonbetFile: Can't open %s\n", fname);
+		quit("Init_Monbet_File: Can't open %s\n", fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone Chl DIN #\n");
@@ -1794,8 +1979,8 @@ FILE * initMonbetFile(MSEBoxModel *bm) {
  *	\brief Routine to write data to the Monbet indices file
  *
  */
-void writeMonbets(FILE *fid, MSEBoxModel *bm, int ij) {
-	int j = 0, z = 0;
+void Write_Monbets(FILE *fid, MSEBoxModel *bm, int ij) {
+	int j, z;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write monbet information\n");
@@ -1825,13 +2010,13 @@ void writeMonbets(FILE *fid, MSEBoxModel *bm, int ij) {
  *	\brief Routine to initialise the PD ratio indices file
  *
  */
-FILE * initPdFile(MSEBoxModel *bm) {
+FILE * Init_Pd_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char *fname = "pdindex.txt";
 
 	/* Create file */
 	if ((fid = fopen(fname, "w")) == NULL)
-		quit("initPdFile: Can't open %s\n", fname);
+		quit("Init_Pd_File: Can't open %s\n", fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone pd fpfv fpfvfd pdcat fpfvcat fpfvfdcat #\n");
@@ -1845,8 +2030,8 @@ FILE * initPdFile(MSEBoxModel *bm) {
  *	\brief Routine to write data to the PD ratio indices file
  *
  */
-void writePds(FILE *fid, MSEBoxModel *bm, int ij) {
-	int j = 0, z = 0;
+void Write_Pds(FILE *fid, MSEBoxModel *bm, int ij) {
+	int j, z;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write p:d ratio information\n");
@@ -1878,13 +2063,13 @@ void writePds(FILE *fid, MSEBoxModel *bm, int ij) {
  *	\brief Routine to initialise the NPP/B indices file
  *
  */
-FILE * initNppbFile(MSEBoxModel *bm) {
+FILE * Init_Nppb_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char *fname = "nppbindex.txt";
 
 	/* Create file */
 	if ((fid = fopen(fname, "w")) == NULL)
-		quit("initNppbFile: Can't open %s\n", fname);
+		quit("Init_Nppb_File: Can't open %s\n", fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone NppB #\n");
@@ -1898,8 +2083,8 @@ FILE * initNppbFile(MSEBoxModel *bm) {
  *	\brief Routine to write data to the NPP/B indices file
  *
  */
-void writeNppbs(FILE *fid, MSEBoxModel *bm, int ij) {
-	int z = 0;
+void Write_Nppbs(FILE *fid, MSEBoxModel *bm, int ij) {
+	int z;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write NPP/B information\n");
@@ -1947,8 +2132,8 @@ FILE * Init_Avgtl_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the Average Trophic Level indices file
  *
  */
-void writeAvgtls(FILE *fid, MSEBoxModel *bm, int ij) {
-	int j = 0, z = 0;
+void Write_Avgtls(FILE *fid, MSEBoxModel *bm, int ij) {
+	int j, z;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write average trophic level information\n");
@@ -1997,8 +2182,8 @@ FILE * Init_TrophSpectra_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the Trophic spectra indices indices file
  *
  */
-void writeTrophSpec(FILE *fid, MSEBoxModel *bm, int ij) {
-	int j = 0, z = 0, k = 0;
+void Write_TrophSpec(FILE *fid, MSEBoxModel *bm, int ij) {
+	int j, z, k;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write average trophic level information\n");
@@ -2033,7 +2218,7 @@ void writeTrophSpec(FILE *fid, MSEBoxModel *bm, int ij) {
  *
  */
 FILE * Init_PopFract_File(MSEBoxModel *bm, char *fname) {
-	int i = 0;
+	int i;
 	FILE *fid;
 
 	/* Create file */
@@ -2058,8 +2243,8 @@ FILE * Init_PopFract_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the Population fractions as indices file
  *
  */
-void writePopFracts(FILE *fid, MSEBoxModel *bm, int ij) {
-	int z = 0, i = 0, j = 0;
+void Write_PopFracts(FILE *fid, MSEBoxModel *bm, int ij) {
+	int z, i, j;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write population fractions\n");
@@ -2112,8 +2297,8 @@ FILE * Init_Netwk_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the Network indices file
  *
  */
-void writeNetwkInfos(FILE *fid, MSEBoxModel *bm, int ij) {
-	int z = 0, i = 0;
+void Write_NetwkInfos(FILE *fid, MSEBoxModel *bm, int ij) {
+	int z, i;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write totalnetwork information\n");
@@ -2162,8 +2347,8 @@ FILE * Init_Soi_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the System Omnivory indices file
  *
  */
-void writeSois(FILE *fid, MSEBoxModel *bm, int ij) {
-	int z = 0;
+void Write_Sois(FILE *fid, MSEBoxModel *bm, int ij) {
+	int z;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write SOI\n");
@@ -2194,6 +2379,7 @@ void writeSois(FILE *fid, MSEBoxModel *bm, int ij) {
  */
 FILE * Init_Oi_File(MSEBoxModel *bm, char *fname) {
 	FILE *fid;
+	int pred;
 
 	/* Create file */
 	if ((fid = fopen(fname, "w")) == NULL)
@@ -2202,7 +2388,19 @@ FILE * Init_Oi_File(MSEBoxModel *bm, char *fname) {
 	/* Column definitions */
 	fprintf(fid, "#Time Location ");
 
-	Write_Non_Detritus_Assessed_Group_Names(bm, fid);
+	//	Write_Non_Detritus_Assessed_Group_Names(bm, fid);
+	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+		if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isDetritus == FALSE) {
+
+			if (FunctGroupArray[pred].isVertebrate == TRUE) {
+				fprintf(fid, "%sj ", FunctGroupArray[pred].groupCode);
+				fprintf(fid, "%sa ", FunctGroupArray[pred].groupCode);
+
+			} else {
+				fprintf(fid, "%s ", FunctGroupArray[pred].groupCode);
+			}
+		}
+	}
 
 	fprintf(fid, "#\n");
 
@@ -2214,7 +2412,7 @@ FILE * Init_Oi_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the Omnivory index information file
  *
  */
-void writeOis(FILE *fid, MSEBoxModel *bm, int ij) {
+void Write_Ois(FILE *fid, MSEBoxModel *bm, int ij) {
 	int sp, locationIndex;
 	char *location[3] =
 		{ "In", "Off", "Tot" };
@@ -2243,39 +2441,6 @@ void writeOis(FILE *fid, MSEBoxModel *bm, int ij) {
 		/* New line */
 		fprintf(fid, "\n");
 	}
-
-	//	for (j = 0; j < DLpred_id; j++)
-	//		fprintf(fid, "%.8g ", oi[0][j]);
-	//
-	//	/* New line */
-	//	fprintf(fid, "\n");
-	//
-	//	/* Write Time */
-	//	fprintf(fid, "%d ", ij);
-	//
-	//	/* Write Location */
-	//	fprintf(fid, "Off ");
-	//
-	//	/* Write Offshore Info */
-	//	for (j = 0; j < DLpred_id; j++)
-	//		fprintf(fid, "%.8g ", oi[1][j]);
-	//
-	//	/* New line */
-	//	fprintf(fid, "\n");
-	//
-	//	/* Write Time */
-	//	fprintf(fid, "%d ", ij);
-	//
-	//	/* Write Location */
-	//	fprintf(fid, "Tot ");
-	//
-	//	/* Write Offshore Info */
-	//	for (j = 0; j < DLpred_id; j++)
-	//		fprintf(fid, "%.8g ", oi[2][j]);
-	//
-	//	/* New line */
-	//	fprintf(fid, "\n");
-
 	return;
 }
 
@@ -2284,10 +2449,10 @@ void writeOis(FILE *fid, MSEBoxModel *bm, int ij) {
  *	\brief Routine to initialise the Mortality information file
  *
  */
-FILE * initMortFile(MSEBoxModel *bm) {
-	//int i = 0;
+FILE * Init_Mort_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char *fname = "mortinfo.txt";
+	int pred;
 
 	/* Create file */
 	if ((fid = fopen(fname, "w")) == NULL)
@@ -2296,7 +2461,25 @@ FILE * initMortFile(MSEBoxModel *bm) {
 	/* Column definitions */
 	fprintf(fid, "#Time Location ");
 
-	Write_Non_Detritus_Assessed_Group_Names(bm, fid);
+	//Write_Non_Detritus_Assessed_Group_Names(bm, fid);
+
+	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+		if (FunctGroupArray[pred].isAssessed == TRUE) {
+
+			if (FunctGroupArray[pred].isVertebrate == TRUE) {
+				fprintf(fid, "%sj ", FunctGroupArray[pred].groupCode);
+				fprintf(fid, "%sa ", FunctGroupArray[pred].groupCode);
+
+			} else if (FunctGroupArray[pred].isDetritus == TRUE) {
+				fprintf(fid, "%s ", FunctGroupArray[pred].groupCode);
+				fprintf(fid, "%ssed ", FunctGroupArray[pred].groupCode);
+
+			} else {
+
+				fprintf(fid, "%s ", FunctGroupArray[pred].groupCode);
+			}
+		}
+	}
 
 	fprintf(fid, "#\n");
 
@@ -2309,7 +2492,7 @@ FILE * initMortFile(MSEBoxModel *bm) {
  *	\brief Routine to write data to the Mortality information file
  *
  */
-void writeMorts(FILE *fid, MSEBoxModel *bm, int ij) {
+void Write_Morts(FILE *fid, MSEBoxModel *bm, int ij) {
 	int z, sp;
 
 	if (verbose > 1)
@@ -2325,8 +2508,8 @@ void writeMorts(FILE *fid, MSEBoxModel *bm, int ij) {
 
 		/* Write Info */
 		for (sp = 1; sp < bm->K_num_tot_sp + 1; sp++) {
-			if (FunctGroupArray[sp].isAssessed == TRUE || FunctGroupArray[sp].isDetritus == FALSE) {
-				if (FunctGroupArray[sp].isVertebrate == TRUE) {
+			if (FunctGroupArray[sp - 1].isAssessed == TRUE) {
+				if (FunctGroupArray[sp - 1].isVertebrate == TRUE || FunctGroupArray[sp - 1].isDetritus == TRUE) {
 					fprintf(fid, "%.8g ", mortnetwk[sp][0][z]);
 					fprintf(fid, "%.8g ", mortnetwk[sp][1][z]);
 				} else {
@@ -2334,9 +2517,6 @@ void writeMorts(FILE *fid, MSEBoxModel *bm, int ij) {
 				}
 			}
 		}
-
-		//		for (j = 1; j < bm->K_num_tot_assess + 1; j++)
-		//			fprintf(fid, "%.8g ", mortnetwk[j][z]);
 
 		/* New line */
 		fprintf(fid, "\n");
@@ -2350,13 +2530,13 @@ void writeMorts(FILE *fid, MSEBoxModel *bm, int ij) {
  *	\brief Routine to initialise the Total biomass indices information file
  *
  */
-FILE * initTotBiomFile(MSEBoxModel *bm) {
+FILE * Init_Tot_Biom_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char *fname = "totbiomindex.txt";
 
 	/* Create file */
 	if ((fid = fopen(fname, "w")) == NULL)
-		quit("initTotBiomFile: Can't open %s\n", fname);
+		quit("Init_Tot_Biom_File: Can't open %s\n", fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone inv_totbiom vert_totbiom tot_totbiom_nodetrit #\n");
@@ -2370,8 +2550,8 @@ FILE * initTotBiomFile(MSEBoxModel *bm) {
  *	\brief Routine to write data to the Total biomass indices information file
  *
  */
-void writeTotBioms(FILE *fid, MSEBoxModel *bm, int ij) {
-	int z = 0, j = 0;
+void Write_TotBioms(FILE *fid, MSEBoxModel *bm, int ij) {
+	int z, j;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write total biomass information\n");
@@ -2401,13 +2581,13 @@ void writeTotBioms(FILE *fid, MSEBoxModel *bm, int ij) {
  *	\brief Routine to initialise the Maximum length caught information information file
  *
  */
-FILE * initMaxLFile(MSEBoxModel *bm) {
+FILE * Init_MaxL_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char *fname = "maxlinfo.txt";
 
 	/* Create file */
 	if ((fid = fopen(fname, "w")) == NULL)
-		quit("initMaxLFile: Can't open %s\n", fname);
+		quit("Init_MaxL_File: Can't open %s\n", fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone fixed var avg #\n");
@@ -2421,8 +2601,8 @@ FILE * initMaxLFile(MSEBoxModel *bm) {
  *	\brief Routine to write out data to the Maximum length caught information information file
  *
  */
-void writeMaxLs(FILE *fid, MSEBoxModel *bm, int ij) {
-	int z = 0, i = 0;
+void Write_MaxLs(FILE *fid, MSEBoxModel *bm, int ij) {
+	int z, i;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write maximum length information\n");
@@ -2455,9 +2635,6 @@ void writeMaxLs(FILE *fid, MSEBoxModel *bm, int ij) {
  *
  */
 void WriteDietOut(MSEBoxModel *bm, int ij) {
-	//static FILE *indietfp = NULL;
-	//static FILE *offdietfp = NULL;
-	//static FILE *oifp = NULL;
 
 	if (verbose)
 		fprintf(stderr, "Writing diet output\n");
@@ -2472,10 +2649,10 @@ void WriteDietOut(MSEBoxModel *bm, int ij) {
 
 	/* Write files */
 	if (bm->samplediet) {
-		writeinDiets(indietfp, bm, ij, inshorediet);
-		writeoffDiets(offdietfp, bm, ij, offshorediet);
+		Write_InDiets(indietfp, bm, ij, inshorediet);
+		Write_OffDiets(offdietfp, bm, ij, offshorediet);
 	}
-	writeOis(oifp, bm, ij);
+	Write_Ois(oifp, bm, ij);
 
 	return;
 }
@@ -2485,18 +2662,14 @@ void WriteDietOut(MSEBoxModel *bm, int ij) {
  *	This writes out all the sample output
  *
  **/
-void WriteAssessOut(MSEBoxModel *bm, int ij) {
+void Write_Assess_Out(MSEBoxModel *bm, int ij) {
 	// static FILE *assessfp = NULL;
 
 	if (verbose)
 		fprintf(stderr, "Writing assessment output\n");
 
-	/* Initialise files if necessary */
-	if (!bm->atAssessModule->assessfp)
-		bm->atAssessModule->assessfp = initAssessFile(bm);
-
 	/* Write files */
-	writeAssessResults(bm->atAssessModule->assessfp, bm, ij);
+	Write_Assess_Results(assessfp, bm, ij);
 
 	return;
 }
@@ -2508,7 +2681,7 @@ void WriteAssessOut(MSEBoxModel *bm, int ij) {
 FILE * initAssessFile(MSEBoxModel *bm) {
 	FILE *fid;
 	char *fname = "assessinfo.txt";
-	int i = 0;
+	int i;
 
 	/* Create file */
 	if ((fid = fopen(fname, "w")) == NULL)
@@ -2531,8 +2704,8 @@ FILE * initAssessFile(MSEBoxModel *bm) {
  *	Write out data to the assess output file
  *
  **/
-void writeAssessResults(FILE *fid, MSEBoxModel *bm, int ij) {
-	int sp = 0, k = 0, assess_flag_sp = 0;
+void Write_Assess_Results(FILE *fid, MSEBoxModel *bm, int ij) {
+	int sp, k, assess_flag_sp;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write stock numbers\n");
@@ -2569,18 +2742,14 @@ void writeAssessResults(FILE *fid, MSEBoxModel *bm, int ij) {
  *	This writes out all of the random numbers generated for use in the sampling and assesment model
  *
  */
-void WriteRandom(MSEBoxModel *bm, int numyr, int numsamples) {
+void Write_Random_Numbers(MSEBoxModel *bm, int numyr, int numsamples) {
 	// static FILE *randoutfp = NULL;
 
 	if (verbose)
 		fprintf(stderr, "Writing random number log file\n");
 
-	/* Initialise files if necessary */
-	if (!bm->atAssessModule->randoutfp)
-		bm->atAssessModule->randoutfp = initRandFile(bm);
-
 	/* Write files */
-	writeRandNum(bm->atAssessModule->randoutfp, bm, numyr, numsamples);
+	Write_RandNum(randoutfp, bm, numyr, numsamples);
 
 	return;
 }
@@ -2590,13 +2759,13 @@ void WriteRandom(MSEBoxModel *bm, int numyr, int numsamples) {
  *	\brief Initialise the random number information file
  *
  */
-FILE * initRandFile(MSEBoxModel *bm) {
+FILE * Init_Rand_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char *fname = "rand_num_log.txt";
 
 	/* Create file */
 	if ((fid = fopen(fname, "w")) == NULL)
-		quit("initRandFile: Can't open %s\n", fname);
+		quit("Init_Rand_File: Can't open %s\n", fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Random numbers used in run of Atlantis");
@@ -2610,8 +2779,8 @@ FILE * initRandFile(MSEBoxModel *bm) {
  *	\brief Write out the random numbers to the initialise output file.
  *
  */
-void writeRandNum(FILE *fid, MSEBoxModel *bm, int numyr, int numsamples) {
-	int b = 0, sp = 0;
+void Write_RandNum(FILE *fid, MSEBoxModel *bm, int numyr, int numsamples) {
+	int b, sp;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write rand number log file\n");

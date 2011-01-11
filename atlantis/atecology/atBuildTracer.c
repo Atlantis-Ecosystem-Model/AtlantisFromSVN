@@ -79,7 +79,8 @@ static void Add_Tracer(Namelist **tracerArray, int index, char *name, int *trace
 void Tracer_Array_Free(MSEBoxModel *bm) {
 	int index;
 
-	for (index = 0; index < bm->ntracer + 1; index++)
+	//for (index = 0; index < bm->ntracer + 1; index++)
+	for (index = 0; index < bm->ntracer; index++)
 		if (trnamelist[index].name != NULL) {
 			free(trnamelist[index].name);
 		}
@@ -162,15 +163,20 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 
 	Add_Tracer(&trnamelist, index++, "water", &Water_i, 0, 0, 0);
 	Add_Tracer(&trnamelist, index++, "salt", &Salinity_i, 0, 0, 0);
-	Add_Tracer(&trnamelist, index++, "Light_Adaptn_PL", &Light_Adaptn_PL_i, 0, 0, 0);
-	Add_Tracer(&trnamelist, index++, "Light_Adaptn_PS", &Light_Adaptn_PS_i, 0, 0, 0);
-	Add_Tracer(&trnamelist, index++, "Light_Adaptn_MB", &Light_Adaptn_MB_i, 0, 0, 0);
 
-	// Add_Tracer(&trnamelist, index++, "Light_Adaptn_DF", &Light_Adaptn_DF_i, 0, 0, 0);
+	/* Light adaptation tracers */
+	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 
+		if (FunctGroupArray[fgIndex].invert_type == SM_PHY || FunctGroupArray[fgIndex].invert_type == LG_PHY || FunctGroupArray[fgIndex].invert_type
+				== MICROPHTYBENTHOS) {
+			sprintf(str, "Light_Adaptn_%s", FunctGroupArray[fgIndex].groupCode);
+			Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].invertProps->Light_Adaptn_TracerID, 0, 0, 0);
+		}
+	}
+
+	/* Add the totN tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		if (strcmp(FunctGroupArray[fgIndex].name, "") != 0) {
-			// add the totNTracers
 			if (FunctGroupArray[fgIndex].habitat_type != EPIFAUNA) {
 
 				switch (FunctGroupArray[fgIndex].groupType) {
@@ -206,6 +212,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 		}
 	}
 
+	/* Add the silicon tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		if (FunctGroupArray[fgIndex].isSiliconDependant) {
 			sprintf(str, "%s_S", FunctGroupArray[fgIndex].diagName);
@@ -214,6 +221,10 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 		}
 	}
 
+
+	/* The rest of the vertebrate tracers
+	 * Do in this order to the file structure is similar to the original format
+	 */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		if (strcmp(FunctGroupArray[fgIndex].name, "") != 0) {
 			// add the totNTracers
@@ -251,40 +262,18 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 		}
 	}
 
-	// add physical and nutrient tracers
+	/* add physical and nutrient tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_physiochem; fgIndex++) {
 		if (strcmp(PhysioChemArray[fgIndex].name, "") != 0) {
 			sprintf(str, "%s", PhysioChemArray[fgIndex].name);
-			Add_Tracer(&trnamelist, index++, str, PhysioChemArray[fgIndex].tracerIndex, PhysioChemArray[fgIndex].diagFlux,
-					PhysioChemArray[fgIndex].diagTol, PhysioChemArray[fgIndex].diagBiol);
+			Add_Tracer(&trnamelist, index++, str, PhysioChemArray[fgIndex].tracerIndex, PhysioChemArray[fgIndex].diagFlux, PhysioChemArray[fgIndex].diagTol,
+					PhysioChemArray[fgIndex].diagBiol);
 		}
 	}
-
-	//
-	//
-	//	Add_Tracer(&trnamelist, index++, "NH3", &NH3_i, 0, 1, 0);
-	//	Add_Tracer(&trnamelist, index++, "NO3", &NO3_i, 0, 1, 0);
-	//	Add_Tracer(&trnamelist, index++, "DON", &DON_i, 0, 1, 0);
-	//	Add_Tracer(&trnamelist, index++, "MicroNut", &MicroNut_i, 0, 1, 1);
-	//	Add_Tracer(&trnamelist, index++, "Oxygen", &Oxygen_i, 0, 0, 0);
-	//	Add_Tracer(&trnamelist, index++, "Si",  &Si_i, 0, 1, 0);
-	//	Add_Tracer(&trnamelist, index++, "Det_Si",   &Det_Si_i, 0, 1, 0);
-	//	Add_Tracer(&trnamelist, index++, "Light", &Light_i, 0, 0, 0);
-	//	Add_Tracer(&trnamelist, index++, "Temp", &Temp_i, 0, 0, 0);
-	//	Add_Tracer(&trnamelist, index++, "Denitrifiction",    &Denitrification_i, 1, 0, 0);
-	//	Add_Tracer(&trnamelist, index++, "Nitrification",    &Nitrification_i, 1, 0, 0);
-	//	Add_Tracer(&trnamelist, index++, "Chl_a",    &Chl_a_i, 1, 0, 0);
-	//
-	//	Add_Tracer(&trnamelist, index++, "Stress", &Stress_i, 1, 0, 0);
-	//	Add_Tracer(&trnamelist, index++, "DiagNGain", &DiagNGain_i, 1, 0, 0);
-	//	Add_Tracer(&trnamelist, index++, "DiagNLoss", &DiagNLoss_i, 1, 0, 0);
-	//	Add_Tracer(&trnamelist, index++, "DiagNFlux", &DiagNFlux_i, 1, 0, 0);
 
 	Add_Tracer(&trnamelist, index++, NULL, NULL, 0, 0, 0);
 
 }
-
-
 
 /*
  *
@@ -358,7 +347,8 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 /**
  * \brief Add a new diagnostic tracer to the bm->dinfo array.
  */
-static void Add_Diagnostic_Tracer(MSEBoxModel *bm, int index, char *name, char *longName, char *units, int sumType, int dtype, int *tracerIndex, int flux, int tol, int bio) {
+static void Add_Diagnostic_Tracer(MSEBoxModel *bm, int index, char *name, char *longName, char *units, int sumType, int dtype, int *tracerIndex, int flux,
+		int tol, int bio) {
 	strcpy(bm->dinfo[index].name, name);
 	strcpy(bm->dinfo[index].long_name, longName);
 	bm->dinfo[index].sumtype = sumType;
@@ -420,7 +410,7 @@ void Ecology_Allocate_Diag_Arrays(MSEBoxModel *bm) {
 
 	/* Allocate memory for diagnostics */
 	//    /bm->diagnost = (FPTYPE **)alloc2d(bm->ndiag,bm->nbox);
-	bm->diagnost = AllocInit2DArrayDouble(bm->ndiag, bm->nbox, 0.0);
+	bm->diagnost = Util_Alloc_Init_2D_Double(bm->ndiag, bm->nbox, 0.0);
 
 	/* Set up pointers to data from each box */
 	for (b = 0; b < bm->nbox; b++) {
@@ -522,7 +512,8 @@ void Build_Diagnostic_NameList(MSEBoxModel *bm) {
 				/* Add the Spawn Size */
 				sprintf(name, "%s_SpwnSze", FunctGroupArray[fgIndex].diagName);
 				sprintf(longName, "%s average size spawning", FunctGroupArray[fgIndex].diagName);
-				Add_Diagnostic_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 2, &FunctGroupArray[fgIndex].SpawnSizeTracer, 0, FunctGroupArray[fgIndex].diagTol, 0);
+				Add_Diagnostic_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 2, &FunctGroupArray[fgIndex].SpawnSizeTracer, 0,
+						FunctGroupArray[fgIndex].diagTol, 0);
 			}
 		}
 	}

@@ -132,6 +132,8 @@ void Output_Management_Indices(MSEBoxModel *bm);
 void Set_Manage_Index_Names(MSEBoxModel *bm);
 void Open_Management_Index_File(MSEBoxModel *bm);
 void Close_Management_Index_File(MSEBoxModel *bm);
+void Open_Manage_Output_Files(MSEBoxModel *bm);
+void Close_Manage_Output_Files(MSEBoxModel *bm);
 
 
 /* Record output prototypes */

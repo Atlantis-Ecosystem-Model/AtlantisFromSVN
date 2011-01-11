@@ -1,5 +1,6 @@
 /**
  * \ingroup atUtil
+ * \file atFisheryStructure.h
  *
  * <b>Revisions</b>
  *

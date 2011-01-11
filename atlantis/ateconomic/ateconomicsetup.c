@@ -1,60 +1,65 @@
 /**
-\file
-\brief C file for running the setup of economic models in Atlantis.
-\ingroup ateconomic
+ \file
+ \brief C file for running the setup of economic models in Atlantis.
+ \ingroup ateconomic
 
-    File:		ateconomicsetup.c
-	Created:	27/10/2004
-	Author:		Beth Fulton,   CSIRO Marine Laboratories,  2004
-	Purpose:	C file for running the setup of economic models in Atlantis.
+ File:		ateconomicsetup.c
+ Created:	27/10/2004
+ Author:		Beth Fulton,   CSIRO Marine Laboratories,  2004
+ Purpose:	C file for running the setup of economic models in Atlantis.
 
-    Note:
+ Note:
 
-    Revisions:
+ Revisions:
 
-	3/10/2005 Added contents of parameter readin routines
-	initEconomic(), FreeEconParamArrays(), readModelEconParameter()
-	and readEconValue()
+ 3/10/2005 Added contents of parameter readin routines
+ initEconomic(), FreeEconParamArrays(), readModelEconParameter()
+ and readEconValue()
 
-	13/03/2008 Bec Gorton
-	Added the code to convert the input file and parse the file based on
-	tags.
+ 13/03/2008 Bec Gorton
+ Added the code to convert the input file and parse the file based on
+ tags.
 
-	16-04-2008 Beth Fulton
-	Fixed inQuota readin (in initEonomic) so ignores inactive subfleets and species
-	with no quota restrictions
-
-
-	02-02-2009 Bec Gorton
-	Moved the freeing of the economic arrays in the bm structure into the freeEconomic
-	function in this file instead of them being freed in the shutdownmodel function. This
-	means that we can check to see if the conomic module is on - if not these
-	arrays should not be freed.
-
-	03-04-2009 Bec Gorton
-	Changed the initEconomic function to not allocate any memory unless bm->flagecon_on is true.
+ 16-04-2008 Beth Fulton
+ Fixed inQuota readin (in initEonomic) so ignores inactive subfleets and species
+ with no quota restrictions
 
 
-	28-10-2009 Bec Gorton
-	Removed references to the K_num_fished_sp and K_num_impacted_sp. Arrays that were this
-	size have been resized to K_num_tot_sp.
-	Also resized arrays any arrays allocated in this file that referred to either of these
-	variables - these arrays are now K_num_tot_sp.
+ 02-02-2009 Bec Gorton
+ Moved the freeing of the economic arrays in the bm structure into the Economic_Free
+ function in this file instead of them being freed in the shutdownmodel function. This
+ means that we can check to see if the conomic module is on - if not these
+ arrays should not be freed.
 
-	04-11-2009 Bec Gorton
-	Merged in Beths new bycatch incentive code - revision 961.
+ 03-04-2009 Bec Gorton
+ Changed the initEconomic function to not allocate any memory unless bm->flagecon_on is true.
 
-	27-08-2009 Beth Fulton
-	Added option so clear whether TAC from harvest file is added to or superseded by infor from econ.prm
 
-	30-09-3009 Bec Gorton
-	Added some code to free up some new arrays correctly.
+ 28-10-2009 Bec Gorton
+ Removed references to the K_num_fished_sp and K_num_impacted_sp. Arrays that were this
+ size have been resized to K_num_tot_sp.
+ Also resized arrays any arrays allocated in this file that referred to either of these
+ variables - these arrays are now K_num_tot_sp.
 
-	04-05-2010 Bec Gorton
-	Changed the allocation of the bm->blackBook array to use the K_num_BBook_prms value. This
-	array was not being allocated the correct size resulting in a memory overwrite.
-*
-**/
+ 04-11-2009 Bec Gorton
+ Merged in Beths new bycatch incentive code - revision 961.
+
+ 27-08-2009 Beth Fulton
+ Added option so clear whether TAC from harvest file is added to or superseded by infor from econ.prm
+
+ 30-09-3009 Bec Gorton
+ Added some code to free up some new arrays correctly.
+
+ 04-05-2010 Bec Gorton
+ Changed the allocation of the bm->blackBook array to use the K_num_BBook_prms value. This
+ array was not being allocated the correct size resulting in a memory overwrite.
+
+ 15-11-2010 Bec Gorton
+ Removed the readEconValue function. Changed the setup code to use the new XML input format.
+ Renamed functions to match the new code format.
+ Changed the indicator name setup functions to be local to this file - these are now called from Economics_Init not the main lib.
+ *
+ **/
 
 /*  Open library routines */
 #include <stdio.h>
@@ -65,18 +70,866 @@
 
 #include "ateconomic.h"
 #include "ateconomicsetup.h"
-//#include "atFileConvert.h"
-#include "ateconParamIO.h"
 #include "atHarvestLib.h"
 #include <convertXML.h>
 
+void Pre_Load_Array_Alloc(MSEBoxModel *bm);
+void Post_Load_Array_Alloc(MSEBoxModel *bm);
+static void Init_Econ_Indicator_Names(MSEBoxModel *bm);
+static void Init_Entry_Names(MSEBoxModel *bm);
+static void Init_Port_Index_Names(MSEBoxModel *bm);
+static void Init_Econ_Index_Names(MSEBoxModel *bm);
 
-void economicPreLoadArrayAllocation(MSEBoxModel *bm);
-void economicPostLoadArrayAllocation(MSEBoxModel *bm);
+/**
+ *
+ * \brief This routine is to initialise biological global data,
+ * and is called by main() in transport module.
+ * Initialisation.
+ *
+ * The routine Economic_Init() is called once at the beginning of
+ * the run. It carries out the following steps.
+ *
+ * 1. Read economic parameter files
+ *
+ * 2. It allocates space for economic indicator vectors used in the economic models.
+ *
+ */
+void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
+	char convertedXMLFileName[50];
+	FPTYPE this_catch = 0.0, this_effort, max_month_effort, down_time, tot_quota_owned, tot_TAC, loadDetFC;
+	FPTYPE divnumhr = 1.0 / 24.0;
+	int i, b, nf, ns, porti, home_port, mth, sp, quitcheck, in_quota, trade_sp, flagspdiscard, chrt;
+	int maxmonth = 12;
+	int key_id = 0; // As only one economic property time series thus far - FIX make this read from array if get multiple time series
 
-void setUpInputnames(MSEBoxModel *bm)
-{
-	EconIndicatorInputNames =  (char **)c_alloc2d(15, K_sub_fleet_params);
+	printf("Initialise economics\n");
+
+	if (!bm->flagecon_on) {
+		/* Not using economics so skip it, set the arrays and leave */
+		printf("Skipping economics as not active\n");
+
+		return;
+	}
+
+	Init_Econ_Indicator_Names(bm);
+	Init_Entry_Names(bm);
+	/* Allocate memory for the box model arrays. */
+	Pre_Load_Array_Alloc(bm);
+
+	/* Build the converted filename */
+	sprintf(convertedXMLFileName, "%s", bm->econprmIfname);
+	*(strstr(convertedXMLFileName, ".prm")) = '\0';
+	strcat(convertedXMLFileName, ".xml");
+
+	/* Convert the input file to XML */
+	Convert_Economic_To_XML(bm, bm->econprmIfname, convertedXMLFileName);
+
+	/* Now read in the input parameters */
+	if (Read_Economic_Parameters(bm, convertedXMLFileName) == FALSE) {
+		fprintf(llogfp, "Error in economics parameter file !! \n");
+		quit("Error in economics parameter file !! \n");
+	}
+
+	/* Create economic arrays and set indices of all tracers and variables */
+	Post_Load_Array_Alloc(bm);
+
+	/* Populate arrays ***********************************************************/
+	printf("Populate economic arrays\n");
+
+	for (i = 0; i < bm->K_num_subfleet; i++) {
+
+		for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+			/* Correct unloading cost from per tonne to per kg */
+			bm->SUBFLEET_ECONprms[nf][i][unload_cost_id] /= 1000.0;
+			/* Re4cord starting fleet size */
+			bm->SUBFLEET_ECONprms[nf][i][nboat_orig_id] = bm->SUBFLEET_ECONprms[nf][i][nboat_id];
+
+			bm->SUBFLEET_ECONprms[nf][i][ShotLength_id] = bm->SUBFLEET_ECONprms[nf][i][ShotLength_id] * divnumhr;
+		}
+	}
+
+	/* Set up effective flex weights */
+	if (!bm->hist_only) {
+		for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+			for (i = 0; i < bm->K_num_subfleet; i++) {
+				bm->SUBFLEET_ECONprms[nf][i][flexweight_id] = bm->SUBFLEET_ECONprms[nf][i][flexweight_orig_id];
+			}
+		}
+	} else {
+		for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+			for (i = 0; i < bm->K_num_subfleet; i++) {
+				bm->SUBFLEET_ECONprms[nf][i][flexweight_id] = 0.0;
+			}
+		}
+	}
+
+	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+
+		/* Convert quotas to kg from tonnes and update catch_allowed for the first time step */
+		if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
+			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+				if (FunctGroupArray[sp].isFished == TRUE) {
+					bm->inQuota[nf][sp] = 0;
+					bm->SP_FISHERYprms[sp][nf][catch_allowed] = 0;
+
+					/* If superseding TAC from harvest prm with that from econ prm warn the user */
+					if (bm->UseEconQuotaDefine) {
+						warn("Using TAC from econ.prm in place of that from harvest.prm\n");
+					} else {
+						warn("Adding quota from econ.prm to that from harvest.prm\n");
+					}
+
+					tot_quota_owned = 0;
+					for (b = 0; b < bm->FISHERYprms[nf][nsubfleets_id]; b++) {
+						if (bm->QuotaAlloc[nf][b][sp][owned_id] < no_quota)
+							bm->inQuota[nf][sp] = 1;
+
+						/* Convert from tonnes to kg */
+						bm->QuotaAlloc[nf][b][sp][owned_id] *= 1000.0;
+						tot_quota_owned += bm->QuotaAlloc[nf][b][sp][owned_id];
+					}
+					tot_TAC = 0;
+					for (b = 0; b < bm->FISHERYprms[nf][nsubfleets_id]; b++) {
+						/* Up date to include  "discard" quota contribution - stored in TACamt from harvest.prm
+						 (typically when doing flagTACindcludDiscards so beefing up the total TAC to give room for discards) */
+						if (!bm->UseEconQuotaDefine)
+							bm->QuotaAlloc[nf][b][sp][owned_id] += (bm->TACamt[sp][nf][now_id] * bm->QuotaAlloc[nf][b][sp][owned_id] / (tot_quota_owned
+									+ small_num));
+						bm->QuotaAlloc[nf][b][sp][oldquota_id] = bm->QuotaAlloc[nf][b][sp][owned_id];
+						tot_TAC += bm->QuotaAlloc[nf][b][sp][owned_id];
+					}
+					/* Update old TAC */
+					bm->TACamt[sp][nf][now_id] = tot_TAC;
+					bm->TACamt[sp][nf][old_id] = bm->TACamt[sp][nf][now_id];
+
+					fprintf(llogfp, "Quota on %s is %e kg for %s\n", FunctGroupArray[sp].groupCode, bm->TACamt[sp][nf][now_id], FisheryArray[nf].fisheryCode);
+
+					trade_sp = (int) (bm->SP_FISHERYprms[sp][nf][flagquota_id]);
+					/*if(trade_sp != bm->inQuota[nf][sp]){
+					 printf("trade_sp = %d\n", trade_sp);
+					 printf("sp = %d\n", sp);
+					 printf("fishey =  %d\n", i);
+					 quit("How can the species be under quota but not tradeable? There must be a mismatch between TAC_F?? in harvest.prm and OwnQuotaF?? in econ.prm\n");
+					 }
+					 */
+
+					bm->SP_FISHERYprms[sp][nf][catch_allowed] = bm->TACamt[sp][nf][now_id] * kg_2_mg / bm->X_CN;
+					;
+					if (bm->SP_FISHERYprms[sp][nf][catch_allowed] > bm->SP_FISHERYprms[sp][nf][trip_lim_id])
+						bm->SP_FISHERYprms[sp][nf][catch_allowed] = bm->SP_FISHERYprms[sp][nf][trip_lim_id];
+				}
+				if (FunctGroupArray[sp].isFished == FALSE && FunctGroupArray[sp].isImpacted == TRUE) {
+					bm->SP_FISHERYprms[sp][nf][catch_allowed] = MAXDOUBLE;
+					bm->TACamt[sp][nf][now_id] = bm->SP_FISHERYprms[sp][nf][catch_allowed];
+				}
+			}
+		}
+
+		for (ns = 0; ns < bm->K_num_subfleet; ns++) {
+			this_catch = 0.0;
+			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+				if (FunctGroupArray[sp].isFished == TRUE) {
+					/* Initialise subfleet targeting */
+					bm->SUBFISHERYtarget[nf][ns][sp] = bm->FISHERYtarget[nf][sp];
+
+					for (mth = 0; mth < 12; mth++) {
+						/* Set initial BlackBook values for the starting year */
+						if (flaglbs) {
+							/* Convert from pounds if necessary */
+							bm->BlackBook[nf][ns][sp][mth][hist_id] /= 2.2;
+						}
+						bm->BlackBook[nf][ns][sp][mth][expect_id] = bm->BlackBook[nf][ns][sp][mth][hist_id];
+						bm->BlackBook[nf][ns][sp][mth][current_id] = bm->BlackBook[nf][ns][sp][mth][hist_id];
+					}
+
+					/* Initialise boatcatch - using average value per week in first month */
+					bm->QuotaAlloc[nf][ns][sp][boatcatch_id] = bm->BlackBook[nf][ns][sp][0][hist_id] * (7.0 / 30.0);
+					bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] = bm->BlackBook[nf][ns][sp][0][hist_id];
+
+					/* Get expected discards */
+					if (bm->TemporalBycatchAvoid || bm->SpatialBycatchAvoid) {
+						flagspdiscard = (int) (bm->SP_FISHERYprms[sp][nf][flagdiscard_id]);
+						chrt = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
+						switch (flagspdiscard) {
+						case fixed_discard: /* Fixed proportion discarded */
+							loadDetFC = bm->SP_FISHERYprms[sp][nf][FFCDR_id];
+							break;
+						case fixedage_discard: /* Fixed proportion per cohort discarded */
+							loadDetFC = Harvest_Get_Fixed_Cohort_Discard(sp, i, chrt, llogfp);
+							break;
+						case size_discard: /* Size based */
+						case impose_discard: /* Read from time series */
+						case depend_discard: /* Dependent on catch of other groups */
+							/* Not coded as yet */
+							quit(
+									"No code for having bycatch taxation and this form of dicsarding (size-based, imposed or density dependent) - change flagdiscard or recode\n");
+							break;
+						}
+						bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id] = bm->BlackBook[nf][ns][sp][0][hist_id] * (1 - loadDetFC)
+								* FunctGroupArray[sp].speciesParams[sp_concern_id];
+						for (mth = 0; mth < 12; mth++) {
+							/* Set initial BlackBook bycatch values for the starting year */
+							bm->BlackBook[nf][ns][sp][mth][bycatch_id] = bm->BlackBook[nf][ns][sp][mth][hist_id] * (1 - loadDetFC)
+									* FunctGroupArray[sp].speciesParams[sp_concern_id];
+
+							/*
+							 if(i == bm->which_fleet){
+							 fprintf(llogfp,"Blackbook_bycatch for %s-%d on %s in mth: %d set = %e (hist: %e, loadDetFC: %e, spconcern: %e)\n",
+							 bm->fisheryNAME[nf], ns, bm->spNAME[sp], mth, bm->BlackBook[nf][ns][sp][mth][bycatch_id], bm->BlackBook[nf][ns][sp][mth][hist_id], loadDetFC, bm->SP_prms[sp][spconcern_id]);
+							 }
+							 */
+
+							for (b = 0; b < bm->nbox; b++) {
+								bm->SpatialDisPUE[nf][ns][mth][b] = bm->SpatialCPUE[nf][ns][mth][b] * (1 - loadDetFC)
+										* FunctGroupArray[sp].speciesParams[sp_concern_id];
+							}
+						}
+
+					} else
+						bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id] = 0;
+
+					//printf("bm->QuotaAlloc[%d][%d][%d][cummonthcatch_id] = %e\n", i, ns, sp, bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id]);
+					this_catch += bm->QuotaAlloc[nf][ns][sp][boatcatch_id];
+				}
+			}
+			bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] = this_catch;
+			//fprintf(llogfp, "this_catch = %.25e\n", this_catch);
+			/* Give catch a starting values so can calculate a CPUE index for
+			 initial effort allocation
+			 */
+
+		}
+	}
+
+	/*Spatial CPUE and DisPUE - correct units (form pounds) for our American collegues */
+	if (flaglbs) {
+		for (b = 0; b < bm->nbox; b++) {
+			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+				for (ns = 0; ns < bm->K_num_subfleet; ns++) {
+					for (mth = 0; mth < 12; mth++) {
+						bm->SpatialCPUE[nf][ns][mth][b] /= 2.2;
+						bm->SpatialDisPUE[nf][ns][mth][b] /= 2.2;
+					}
+				}
+			}
+		}
+	}
+
+	/* Deal with parameters specific to the Dan Holland economic model */
+	if (!bm->MultiPlanEffort) {
+
+		/* Set quota_trading = 0 as that is what is assumed by Holland model */
+		if (bm->quota_trading) {
+			warn("Resetting quota_trading = 0 as Holland economic model has no quota trading\n");
+			bm->quota_trading = 0;
+		}
+
+		/* Warnings to do with assumptions behind Dan Holland model */
+		warn("qscale not used in Holland economic effort allocation calculations, but may still be used in actual fishing code - so qs may not match exactly\n");
+		warn("Regions for management identical over all species in model in Holland economic effort allocation model - location of regions set in biol.prm\n");
+		warn("No change in vessel numbers through time in Holland economic effort allocation model\n");
+
+		for (b = 0; b < bm->nbox; b++) {
+
+			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+				for (ns = 0; ns < bm->K_num_subfleet; ns++) {
+					prop_tow_time[nf][ns][b] = prop_tow_time[nf][0][i];
+					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+						if (FunctGroupArray[sp].isFished == TRUE) {
+							bm->ECONexprice[nf][ns][sp][b][hist_id] = bm->ECONexprice[midwcCEP_id][0][sp][b][hist_id];
+							bm->ECONexprice[nf][ns][sp][b][expect_id] = bm->ECONexprice[nf][ns][sp][b][hist_id];
+						}
+					}
+				}
+			}
+		}
+	}
+
+	/* Sanity check on whether effort is missing but still get catch */
+	quitcheck = 0;
+	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+		if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
+			for (ns = 0; ns < bm->K_num_subfleet; ns++) {
+				for (mth = 0; mth < maxmonth; mth++) {
+					this_effort = 0;
+					for (b = 0; b < bm->nbox; b++) {
+						this_effort += bm->SpatialBlackBook[nf][ns][mth][b][hist_id];
+					}
+					bm->BoxAlloc[nf][ns][mth][hist_id] = this_effort;
+					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+						if (FunctGroupArray[sp].isFished == TRUE) {
+							if (!this_effort && bm->BlackBook[nf][ns][sp][mth][hist_id]) {
+								fprintf(llogfp, "%s-%d in month %d effort: %e %s catch: %e this is a problem - catch without effort\n",
+										FisheryArray[nf].fisheryCode, ns, mth, this_effort, FunctGroupArray[sp].groupCode,
+										bm->BlackBook[nf][ns][sp][mth][hist_id]);
+								quitcheck = 1;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	if (quitcheck)
+		quit("Catch and effort mismatch - see log.txt\n");
+
+	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+		for (ns = 0; ns < bm->K_num_subfleet; ns++) {
+			/* Sanity check on effort levels (in days at sea vs number of boats per subfleet) */
+			down_time = bm->SUBFLEET_ECONprms[nf][ns][down_time_id];
+			max_month_effort = bm->month_scalar * (1 - down_time) * bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+			for (mth = 0; mth < maxmonth; mth++) {
+				this_effort = 0;
+				for (b = 0; b < bm->nbox; b++) {
+					this_effort += bm->SpatialBlackBook[nf][ns][mth][b][hist_id] * (7.0 / 30.0);
+				}
+				if (this_effort > max_month_effort) {
+					for (b= 0; b < bm->nbox; b++) {
+						/* Rescale to maximum humanly possible */
+						bm->SpatialBlackBook[nf][ns][mth][b][hist_id] *= (max_month_effort / (this_effort + small_num));
+					}
+				}
+			}
+
+			/* Initialise effort records */
+			this_effort = 0;
+			mth = 0;
+			for (b = 0; b < bm->nbox; b++) {
+				this_effort += bm->SpatialBlackBook[nf][ns][0][b][hist_id] * (7.0 / 30.0);
+			}
+			/* Give catch a starting values to effort so can calculate a CPUE index for
+			 initial effort allocation - using average per week in first month of
+			 historical data.
+			 */
+			bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id] = this_effort;
+		}
+	}
+
+	/* Now split off total Effort vs relative spatial distribution */
+	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+		for (ns = 0; ns < bm->K_num_subfleet; ns++) {
+			for (mth = 0; mth < maxmonth; mth++) {
+				/* Get total historical monthly effort */
+				for (b = 0; b < bm->nbox; b++) {
+					bm->EffortSchedule[nf][ns][mth][hist_id] += bm->SpatialBlackBook[nf][ns][mth][b][hist_id];
+				}
+				/* Now normalise historical spatial effort to make it relative */
+				for (b = 0; b < bm->nbox; b++) {
+					bm->SpatialBlackBook[nf][ns][mth][b][hist_id] /= (bm->EffortSchedule[nf][ns][mth][hist_id] + small_num);
+					bm->SpatialBlackBook[nf][ns][mth][b][updated_id] = bm->SpatialBlackBook[nf][ns][mth][b][hist_id];
+				}
+			}
+		}
+	}
+
+	/* Get final number of boats per fishery */
+	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+		bm->FISHERYprms[nf][nvessel_id] = 0;
+		for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+			/* Total up the boats */
+			bm->FISHERYprms[nf][nvessel_id] += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+		}
+	}
+
+	/* Initialise subfleet marginal rent and profit */
+	Initialise_Subfleets(bm, llogfp);
+
+	/* Read economic time series */
+	Read_Econ_Time_Series(bm->forceIfname, "Econ", bm->t_units, &bm->tsGDP);
+
+	if (bm->flagecon_on) {
+		/* This test just so can have the FisheryTimeSeries definition here
+		 (to get this far flagecon_on must be > 0 anyway */
+		FisheryTimeSeries *this_ts = &bm->tsGDP[key_id];
+
+		/* Assign economic property ids (currently only GDP and fuel costs) */
+		bm->GDP_id = -1;
+		bm->FuelCost_id = -1;
+		for (b = 0; b < this_ts->ts.nv; b++) {
+			if (strcmp("GDP", this_ts->ts.varname[b]) == 0) {
+				bm->GDP_id = b;
+			} else if (strcmp("FuelCost", this_ts->ts.varname[b]) == 0) {
+				bm->FuelCost_id = b;
+			}
+		}
+		if (bm->GDP_id < 0)
+			quit("Did not find time series of GDP in %s - check the ts files and retry\n", bm->tsGDP[key_id].ts.df->name);
+		if (bm->FuelCost_id < 0)
+			quit("Did not find time series of FuelCost in %s - check the ts files and retry\n", bm->tsGDP[key_id].ts.df->name);
+	}
+
+	/* Set port activity levels */
+	for (porti = 0; porti < bm->K_num_ports; porti++) {
+		portweight[porti] = 0;
+	}
+
+	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+		for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+			/* If no boats in the subfleet currently skip ahead */
+			if (!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]) {
+				continue;
+			}
+
+			home_port = (int) (bm->SUBFLEET_ECONprms[nf][ns][home_port_id]);
+			if (home_port < bm->K_num_ports) {
+				portweight[home_port] += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+			}
+		}
+
+		fprintf(llogfp, "BycatchDiscount rate for %s-%d = %e\n", FisheryArray[nf].fisheryCode, ns, bm->SUBFLEET_ECONprms[nf][ns][bycatchDiscount_id]);
+
+	}
+
+	for (porti = 0; porti < bm->K_num_ports; porti++) {
+		if (!portweight[porti])
+			portweight[porti] = 1.0;
+		bm->Port_info[porti][new_act_id] = portweight[porti];
+	}
+
+	if (bm->hist_only) {
+		warn("Using historical forcing of economic effort only with timeout %e\n", bm->hist_only_timeout);
+		fprintf(llogfp, "Using historical forcing of economic effort only with timeout %e\n", bm->hist_only_timeout);
+	}
+
+	/* Rescale and printout starting quotas in effect */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isFished == TRUE) {
+			tot_quota_owned = 0;
+			tot_TAC = 0;
+			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+				in_quota = bm->inQuota[nf][sp];
+				if (in_quota && (bm->FISHERYprms[nf][flagrecfish_id] < 1)) {
+					/* Don't count recfishing in this as only want commercial quota */
+					tot_TAC += bm->TACamt[sp][nf][now_id];
+
+					fprintf(llogfp, "%s %s TAC: %e (totTAC: %e)\n", FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, bm->TACamt[sp][nf][now_id],
+							tot_TAC);
+
+					for (i = 0; i < bm->FISHERYprms[nf][nsubfleets_id]; i++) {
+						tot_quota_owned += bm->QuotaAlloc[nf][i][sp][owned_id];
+
+						fprintf(llogfp, "%s by %s-%d owned: %e\n", FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, i,
+								bm->QuotaAlloc[nf][i][sp][owned_id]);
+					}
+				}
+			}
+			//fprintf(llogfp,"%s TAC: %e with %e owned by starting vessels\n", FunctGroupArray[guild].groupCode[spp_id], mg_2_kg, tot_quota_owned);
+			FunctGroupArray[sp].speciesParams[TACorig_id] = tot_TAC;
+		} else if (FunctGroupArray[sp].isImpacted == TRUE) {
+			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+				if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
+					bm->TACamt[sp][nf][now_id] = 1000000000.0;
+					bm->inQuota[nf][sp] = 0;
+					for (i = 0; i < bm->FISHERYprms[nf][nsubfleets_id]; i++) {
+						bm->QuotaAlloc[nf][i][sp][owned_id] = 1000000000.0;
+					}
+				}
+			}
+		}
+	}
+
+	/* To keep harvest and economic libaries in synch, find new max price off prices
+	 read in from the economics parameter file
+	 */
+	if (bm->UpdateMaxSalePrice) {
+		for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+			bm->FISHERYprms[nf][maxsaleprice_id] = 0;
+		}
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if (FunctGroupArray[sp].isFished == TRUE) {
+				for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+					if (bm->SP_FISHERYprms[sp][nf][saleprice_id] > bm->FISHERYprms[nf][maxsaleprice_id]) {
+						bm->FISHERYprms[nf][maxsaleprice_id] = bm->SP_FISHERYprms[sp][nf][saleprice_id];
+					}
+
+				}
+			}
+		}
+	}
+
+	bm->reset_month_val = 0;
+	bm->renewTrade = 0;
+	bm->TaxDone = 0;
+
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isImpacted == TRUE) {
+			fprintf(llogfp, "%s spconcern: %e\n", FunctGroupArray[sp].groupCode, FunctGroupArray[sp].speciesParams[sp_concern_id]);
+		}
+	}
+
+	/* Setup the indicator strings */
+	Init_Econ_Index_Names(bm);
+	Init_Port_Index_Names(bm);
+
+	/* Open the output files */
+	Open_Econ_Indx_Files(bm);
+	return;
+}
+
+/**
+ *
+ *	\brief Subfleet initialisation
+ *
+ *	Initialise marginal profit and rent per month for subfleets
+ */
+void Initialise_Subfleets(MSEBoxModel *bm, FILE *llogfp) {
+	int nf, ns, sp, month;
+	FPTYPE rent_scale, tot_cash;
+
+	for (month = 0; month < 12; month++) {
+		for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+			if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
+				for (ns = 0; ns < bm->K_num_subfleet; ns++) {
+					tot_cash = 0;
+					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+						if (FunctGroupArray[sp].isFished == TRUE) {
+							/* If can't catch the group skip ahead */
+							if (!bm->SP_FISHERYprms[sp][nf][q_id])
+								continue;
+
+							/* Put in average historical value (summed over all months) as
+							 starting value of previous catch - for calculating quota prices etc */
+							bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id] += bm->BlackBook[nf][ns][sp][month][hist_id];
+
+							/* Initial marginal profit - boatcatch is from first historic catches
+							 (read in from param file) averaged over the year. Soon updated by actual
+							 catches or end of historical catches so little impact on projection
+							 dynamics. FIX - is this true or need to read in season catch for all? */
+							bm->MargProfit[nf][ns][sp][month] = bm->SP_FISHERYprms[sp][nf][saleprice_id] - bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id]
+									/ (bm->QuotaAlloc[nf][ns][sp][boatcatch_id] + small_num);
+							tot_cash += bm->MargProfit[nf][ns][sp][month] * bm->BlackBook[nf][ns][sp][month][hist_id];
+						}
+					}
+					bm->SUBFLEET_ECONprms[nf][ns][tot_cash_id] = tot_cash;
+				}
+			}
+		}
+	}
+
+	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+		if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
+			for (ns = 0; ns < bm->K_num_subfleet; ns++) {
+				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+					if (FunctGroupArray[sp].isFished == TRUE) {
+
+						/* If can't catch the group skip ahead */
+						if (!bm->SP_FISHERYprms[sp][nf][q_id])
+							continue;
+						/* Initial marginal rent */
+						for (month = 0; month < 12; month++) {
+							bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id] += bm->MargProfit[nf][ns][sp][month] / (bm->FISHERYprms[nf][nvessel_id] + small_num);
+						}
+						/* If single vessel fleet then rescale so some rent left from profit */
+						rent_scale = 1.0;
+						if (bm->FISHERYprms[nf][nvessel_id] == 1.0)
+							rent_scale = 0.9;
+
+						for (month = 0; month < 12; month++) {
+							bm->MargRent[nf][ns][sp][month] = bm->MargProfit[nf][ns][sp][month] - rent_scale * bm->MargProfit[nf][ns][sp][month]
+									/ (bm->FISHERYprms[nf][nvessel_id] + small_num);
+
+							//fprintf(llogfp,"Time: %e, %s (%d) %s, mth: %d, MargProfit: %e, rent_scale: %e, nvessel: %e\n",
+							//	bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode, month, bm->MargProfit[nf][ns][sp][month], rent_scale, bm->FISHERYprms[nf][nvessel_id]);
+
+						}
+					}
+				}
+			}
+		}
+	}
+
+	return;
+}
+
+/**
+ *	\brief  Initialise parameter arrays
+ *
+ */
+void InitialiseEconArrays(MSEBoxModel *bm) {
+	int nf, ns, i, j, sp, b;
+	int maxmonth = 12;
+	int totpi = bm->K_num_subfleet * bm->K_num_fisheries * maxmonth;
+
+	if (verbose)
+		printf("Initialising economic arrays\n");
+
+	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+		for (ns = 0; ns < bm->K_num_subfleet; ns++) {
+			net_return[nf][ns][immed_id] = 0;
+			net_return[nf][ns][fut_id] = 0;
+			for (i = 0; i < bm->K_num_fisheries; i++) {
+				for (j = 0; j < bm->K_num_subfleet; j++) {
+					friendship_netwk[nf][i][ns][j] = 1.0;
+				}
+			}
+			for (i = 0; i < K_sub_fleet_params; i++) {
+				bm->SUBFLEET_ECONprms[nf][ns][i] = 0;
+			}
+			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+				if (FunctGroupArray[sp].isFished == TRUE) {
+					bm->SUBFISHERYtarget[nf][ns][sp] = 0;
+					for (i = 0; i < maxmonth; i++) {
+						bm->MargRent[nf][ns][sp][i] = 0;
+						bm->MargProfit[nf][ns][sp][i] = 0;
+						bm->MonthAlloc[nf][ns][sp][i] = 0;
+						for (j = 0; j < 4; j++) {
+							bm->BlackBook[nf][ns][sp][i][j] = 0;
+						}
+					}
+					for (i = 0; i < K_num_sp_econ_prms; i++) {
+						bm->QuotaAlloc[nf][ns][sp][i] = 0;
+					}
+					for (i = 0; i < bm->nbox; i++) {
+						prop_tow_time[nf][ns][i] = 1.0;
+						for (j = 0; j < 3; j++) {
+							bm->ECONexprice[nf][ns][sp][i][j] = 0;
+						}
+					}
+					for (i = 0; i < bm->K_num_reg; i++) {
+						RegCatch[nf][ns][i][sp] = 0;
+					}
+				}
+			}
+			for (i = 0; i < maxmonth; i++) {
+				for (j = 0; j < 3; j++) {
+					bm->BoxAlloc[nf][ns][i][j] = 0;
+					bm->EffortSchedule[nf][ns][i][j] = 0;
+				}
+				bm->EffortSchedule[nf][ns][i][3] = 0;
+				for (b = 0; b < bm->nbox; b++) {
+					for (j = 0; j < K_num_BBook_prms; j++) {
+						bm->SpatialBlackBook[nf][ns][i][b][j] = 0;
+					}
+					bm->SpatialCPUE[nf][ns][i][b] = 0;
+
+					bm->EffortTrades[nf][i][source_id] = 0;
+					bm->EffortTrades[nf][i][sink_id] = 0;
+				}
+			}
+			boats_free[nf][ns] = 0;
+			tot_marg_rent[nf][ns] = 0;
+		}
+		best_subfleet[nf] = -1;
+	}
+
+	for (i = 0; i < totpi; i++) {
+		ax[i] = 0;
+		bx[i] = 0;
+		cx[i] = 0;
+		dx[i] = 0;
+		ex[i] = 0;
+	}
+
+	for (sp = 0; sp > bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isFished == TRUE) {
+			maxTargetCatch[sp] = 0;
+			tempTarget[sp] = 0;
+			all_pi[sp] = 0;
+			orig_pi[sp] = 0;
+			raw_pi[sp] = 0;
+			any2spare[sp] = 0;
+			max_demand[sp] = 0;
+			tradeable_quota[sp] = 0;
+			for (b = 0; b < maxmonth; b++) {
+				bm->Trades[b][sp] = 0;
+			}
+			for (i = 0; i < bm->K_num_reg; i++) {
+				totland[sp][i] = 0;
+				tot_cumcatch[sp][i] = 0;
+				quota_left[sp][i] = 0;
+			}
+		}
+	}
+
+	for (i = 0; i < bm->K_num_ports; i++) {
+		portweight[i] = 0;
+	}
+
+	for (i = 0; i < K_econ_indicators; i++) {
+		for (ns = 0; ns < K_ecolharvest_indicators; ns++) {
+			for (sp = 0; sp < K_num_entry_indabc; sp++) {
+				bm->ECON_INDprms[i][ns][sp] = 0;
+			}
+		}
+	}
+
+	for (i = 0; i < maxmonth; i++) {
+		new_effort[i] = 0;
+		old_effort[i] = 0;
+		redo_effort[i] = 0;
+	}
+
+	return;
+}
+
+/**
+ *	\brief Free economic arrays
+ *
+ */
+void Economic_Free(MSEBoxModel *bm) {
+
+	if (!bm->flagecon_on) {
+		/* Not using economics so skip it */
+		printf("Skip freeing assessment specific arrays\n");
+		return;
+	}
+
+	Close_Econ_Indx_Files(bm);
+	printf("Freeing economic specific arrays\n");
+	c_free2d(EconIndicatorInputNames);
+	c_free2d(entryInputNames);
+	c_free2d(econInputNames);
+
+	free1d(all_pi);
+	free1d(any2spare);
+	free1d(ax);
+	i_free1d(best_subfleet);
+	i_free2d(boats_free);
+
+	i_free2d(boats_new);
+	free1d(bx);
+	free1d(cx);
+	d_free1d(dx);
+	d_free1d(ex);
+	free1d(maxTargetCatch);
+	free4d(friendship_netwk);
+	free1d(max_demand);
+	free3d(net_return);
+	free1d(new_effort);
+	free1d(old_effort);
+	free1d(orig_pi);
+	free4d(pi);
+	free1d(portweight);
+	free3d(prop_tow_time);
+	free1d(raw_pi);
+	i_free1d(redo_effort);
+	i_free1d(tempTarget);
+	free1d(tradeable_quota);
+	free2d(tot_marg_rent);
+	free4d(RegCatch);
+	free2d(tot_cumcatch);
+	free2d(quota_left);
+	free2d(totland);
+	d_free1d(quota_check);
+
+	printf("Freeing economics arrays\n");
+	d_free5d(bm->BlackBook);
+	free4d(bm->BoxAlloc);
+	free3d(bm->ECON_INDprms);
+	d_free5d(bm->ECONexprice);
+	free4d(bm->EffortSchedule);
+	free4d(bm->MargProfit);
+	free4d(bm->MargRent);
+	free4d(bm->MonthAlloc);
+	free4d(bm->QuotaAlloc);
+	d_free4d(bm->QuotaTrade);
+	d_free5d(bm->SpatialBlackBook);
+	free4d(bm->SpatialCPUE);
+	free4d(bm->SpatialDisPUE);
+	free4d(bm->SpatialVPUE);
+	i_free3d(bm->SUBFISHERYtarget);
+	free3d(bm->SUBFLEET_ECONprms);
+	i_free2d(bm->Trades);
+	i_free3d(bm->EffortTrades);
+
+	//	Free_Econ_Time_Series(&bm->tsGDP);
+	/* Free the bm->tsGDP time series. Tried to call Free_Econ_Time_Series
+	 * but it dumped core so do it by hand.
+	 */
+	//tsFree(&bm->tsGDP->ts);
+	if (bm->tsGDP->ts.varname != NULL) {
+		int i;
+		for (i = 0; i < bm->tsGDP->ts.nv; ++i) {
+
+			if (bm->tsGDP->ts.varname[i] != NULL)
+				free(bm->tsGDP->ts.varname[i]);
+			if (bm->tsGDP->ts.varunit[i] != NULL)
+				free(bm->tsGDP->ts.varunit[i]);
+
+		}
+		free(bm->tsGDP->ts.varname);
+		free(bm->tsGDP->ts.varunit);
+	}
+
+	dfFree(bm->tsGDP->ts.df);
+	free(bm->tsGDP);
+	return;
+}
+
+/**
+ * \brief Allocate the economic arrays prior to loading data from the
+ *	economic input arrays.
+ *
+ *
+ */
+void Pre_Load_Array_Alloc(MSEBoxModel *bm) {
+	bm->BlackBook = Util_Alloc_Init_5D_Double(K_num_BBook_prms, 12, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	bm->BoxAlloc = Util_Alloc_Init_4D_Double(3, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	bm->ECON_INDprms = Util_Alloc_Init_3D_Double(K_num_entry_indabc, K_ecolharvest_indicators, K_econ_indicators, 0.0);
+	bm->ECONexprice = Util_Alloc_Init_5D_Double(3, bm->nbox, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	bm->EffortSchedule = Util_Alloc_Init_4D_Double(4, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	bm->MargProfit = Util_Alloc_Init_4D_Double(12, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	bm->MargRent = Util_Alloc_Init_4D_Double(12, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	bm->MonthAlloc = Util_Alloc_Init_4D_Double(12, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	bm->QuotaAlloc = Util_Alloc_Init_4D_Double(K_num_sp_econ_prms, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	bm->QuotaTrade = Util_Alloc_Init_4D_Double(2, bm->K_num_tot_sp, bm->K_num_fisheries, bm->K_num_fisheries, 0.0);
+	bm->SpatialBlackBook = Util_Alloc_Init_5D_Double(K_num_BBook_prms, bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	bm->SpatialCPUE = Util_Alloc_Init_4D_Double(bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	bm->SpatialVPUE = Util_Alloc_Init_4D_Double(bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	bm->SpatialDisPUE = Util_Alloc_Init_4D_Double(bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	bm->SUBFISHERYtarget = (int ***) Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	bm->SUBFLEET_ECONprms = Util_Alloc_Init_3D_Double(K_sub_fleet_params, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	bm->Trades = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, 12, 0);
+	bm->EffortTrades = Util_Alloc_Init_3D_Int(bm->K_num_fisheries, 12, 2, 0);
+}
+
+/**
+ * \brief Allocate the economic arrays after loading data from the
+ *	economic input arrays.
+ *
+ */
+void Post_Load_Array_Alloc(MSEBoxModel *bm) {
+	int maxmonth = 12;
+	int totpi = bm->K_num_subfleet * bm->K_num_fisheries * maxmonth;
+
+	/* Create economic arrays */
+	all_pi = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
+	any2spare = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
+	ax = Util_Alloc_Init_1D_Double(totpi, 0.0);
+	best_subfleet = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, 0);
+
+	boats_free = Util_Alloc_Init_2D_Int(bm->K_num_subfleet, bm->K_num_fisheries, 0);
+	boats_new = Util_Alloc_Init_2D_Int(bm->K_num_subfleet, bm->K_num_fisheries, 0);
+
+	bx = Util_Alloc_Init_1D_Double(totpi, 0.0);
+	cx = Util_Alloc_Init_1D_Double(totpi, 0.0);
+	dx = Util_Alloc_Init_1D_Double(totpi, 0.0);
+	ex = Util_Alloc_Init_1D_Double(totpi, 0.0);
+
+	friendship_netwk = Util_Alloc_Init_4D_Double(bm->K_num_subfleet, bm->K_num_subfleet, bm->K_num_fisheries, bm->K_num_fisheries, 1.0);
+	max_demand = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
+	maxTargetCatch = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
+	net_return = Util_Alloc_Init_3D_Double(2, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	new_effort = Util_Alloc_Init_1D_Double(12, 0.0);
+	old_effort = Util_Alloc_Init_1D_Double(12, 0.0);
+	orig_pi = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
+	pi = Util_Alloc_Init_4D_Double(bm->K_num_tot_sp, maxmonth, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	portweight = Util_Alloc_Init_1D_Double(bm->K_num_ports, 0.0);
+	prop_tow_time = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_subfleet, bm->K_num_fisheries, 1.0);
+	quota_left = Util_Alloc_Init_2D_Double(bm->K_num_reg, bm->K_num_tot_sp, 0.0);
+	quota_check = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
+	raw_pi = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
+	redo_effort = Util_Alloc_Init_1D_Int(12, 0);
+	RegCatch = Util_Alloc_Init_4D_Double(bm->K_num_tot_sp, bm->K_num_reg, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+	tempTarget = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
+	tradeable_quota = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
+	tot_cumcatch = Util_Alloc_Init_2D_Double(bm->K_num_reg, bm->K_num_tot_sp, 0.0);
+	totland = Util_Alloc_Init_2D_Double(bm->K_num_reg, bm->K_num_tot_sp, 0.0);
+	tot_marg_rent = Util_Alloc_Init_2D_Double(bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+}
+
+void Init_Econ_Indicator_Names(MSEBoxModel *bm) {
+	EconIndicatorInputNames = (char **) c_alloc2d(15, K_sub_fleet_params);
 
 	sprintf(EconIndicatorInputNames[nboat_id], "%s", "nboat");
 	sprintf(EconIndicatorInputNames[boat_size_id], "%s", "boat_size");
@@ -103,7 +956,7 @@ void setUpInputnames(MSEBoxModel *bm)
 	sprintf(EconIndicatorInputNames[mgmt_cost_id], "%s", "mgmtcost");
 	sprintf(EconIndicatorInputNames[flexweight_orig_id], "%s", "flexweight");
 	sprintf(EconIndicatorInputNames[resale_id], "%s", "resale");
-	sprintf(EconIndicatorInputNames[buyout_id ], "%s", "buyout");
+	sprintf(EconIndicatorInputNames[buyout_id], "%s", "buyout");
 	sprintf(EconIndicatorInputNames[propbuyback_id], "%s", "propbuyback");
 	sprintf(EconIndicatorInputNames[flag_econind_id], "%s", "flageconind");
 	sprintf(EconIndicatorInputNames[flag_indtype_id], "%s", "flagtypeind");
@@ -114,9 +967,8 @@ void setUpInputnames(MSEBoxModel *bm)
 
 }
 
-void setUpEntryNames(MSEBoxModel *bm)
-{
-	entryInputNames =  (char **)c_alloc2d(15, K_num_entry_indabc);
+void Init_Entry_Names(MSEBoxModel *bm) {
+	entryInputNames = (char **) c_alloc2d(15, K_num_entry_indabc);
 
 	sprintf(entryInputNames[ecoefft_ind], "%s", "ecoefft");
 	sprintf(entryInputNames[escale_ind], "%s", "escale");
@@ -124,7 +976,7 @@ void setUpEntryNames(MSEBoxModel *bm)
 	sprintf(entryInputNames[ethresh_ind], "%s", "ethresh");
 	sprintf(entryInputNames[eindtype_ind], "%s", "eindtype");
 
-	econInputNames =  (char **)c_alloc2d(15, K_econ_indicators);
+	econInputNames = (char **) c_alloc2d(15, K_econ_indicators);
 
 	sprintf(econInputNames[igvp_id], "%s", "GVP");
 	sprintf(econInputNames[irevland_id], "%s", "RevLand");
@@ -139,603 +991,6 @@ void setUpEntryNames(MSEBoxModel *bm)
 	sprintf(econInputNames[icostton_id], "%s", "CostTon");
 }
 
-/**
- *
- * \brief This routine is to initialise biological global data,
- * and is called by main() in transport module.
- * Initialisation.
- *
- * The routine initEconomic() is called once at the beginning of
- * the run. It carries out the following steps.
- *
- * 1. Read economic parameter files
- *
- * 2. It allocates space for economic indicator vectors used in the economic models.
- *
- */
-void initEconomic(MSEBoxModel *bm, FILE *llogfp)
-{
-	char   economicsfile[120];
-	char convertedXMLFileName[50];
-	FPTYPE this_catch = 0.0, this_effort = 0, max_month_effort = 0, down_time = 0, tot_quota_owned = 0, tot_TAC = 0, loadDetFC = 0;
-	FPTYPE divnumhr = 1.0 / 24.0;
-	int i = 0, b = 0, nf = 0, ns = 0, porti = 0, home_port = 0, mth = 0, sp = 0, quitcheck = 0, in_quota = 0,
-		trade_sp = 0, flagspdiscard = 0, chrt = 0;
-	int maxmonth = 12;
-	int key_id = 0;		// As only one economic property time series thus far - FIX make this read from array if get multiple time series
-	char convertedFileName[50];
-
-	printf("Initialise economics\n");
-
-	//allocateEconomicStruct(bm);
-
-	if(!bm->flagecon_on){
-		/* Not using economics so skip it, set the arrays and leave */
-		printf("Skipping economics as not active\n");
-
-		return;
-	}
-
-	allocateEconomicStruct(bm);
-
-	setUpInputnames(bm);
-	setUpEntryNames(bm);
-	// Allocate memory for the box model arrays.
-	economicPreLoadArrayAllocation(bm);
-
-	/* Build the converted filename */
-	sprintf(convertedXMLFileName, "%s", bm->econprmIfname);
-	*(strstr(convertedXMLFileName, ".prm")) = '\0';
-	strcat(convertedXMLFileName, ".xml");
-
-	/* Convert the input file to XML */
-	Convert_Economic_To_XML(bm, bm->econprmIfname, convertedXMLFileName);
-
-	/* Build global vectors ******************************************************************
-	Using sjwlib routines for FPTYPEs and ints but spell it out in standard c for Name case */
-	strcpy(economicsfile, bm->econprmIfname);
-
-	// Build the converted filename
-	sprintf(convertedFileName, "con_%s", economicsfile);
-	// Convert the file.
-
-//	// 0 is return is the file is already converted, else 1 is returned.
-//	if(econ_convertFile(economicsfile, convertedFileName) == 1)
-//	{
-//		strcpy(economicsfile, convertedFileName);
-//	}
-
-
-	/* Read fisheries parameters ***************************************************/
-	if (readModelEconParameter(bm, economicsfile, llogfp) == FALSE){
-		fprintf(llogfp,"Error in economics parameter file !! \n");
-		quit("Error in economics parameter file !! \n");
-	}
-
-
-	/* Create economic arrays and set indices of all tracers and variables */
-	economicPostLoadArrayAllocation(bm);
-
-	/* Populate arrays ***********************************************************/
-	printf("Populate economic arrays\n");
-
-	for(i=0; i<bm->K_num_subfleet; i++){
-
-		for(b=0; b<bm->K_num_fisheries; b++){
-			/* Correct unloading cost from per tonne to per kg */
-			bm->SUBFLEET_ECONprms[b][i][unload_cost_id] /= 1000.0;
-			/* Re4cord starting fleet size */
-			bm->SUBFLEET_ECONprms[b][i][nboat_orig_id] = bm->SUBFLEET_ECONprms[b][i][nboat_id];
-		}
-
-		for(nf = 0; nf < bm->K_num_fisheries; nf++)
-		{
-			bm->SUBFLEET_ECONprms[nf][i][ShotLength_id] = bm->SUBFLEET_ECONprms[nf][i][ShotLength_id] * divnumhr;
-		}
-	}
-
-	/* Set up effective flex weights */
-	if(!bm->hist_only){
-		for(nf=0; nf< bm->K_num_fisheries; nf++){
-			for(i=0; i<bm->K_num_subfleet; i++){
-				bm->SUBFLEET_ECONprms[nf][i][flexweight_id] = bm->SUBFLEET_ECONprms[nf][i][flexweight_orig_id];
-			}
-		}
-	} else {
-		for(nf=0; nf< bm->K_num_fisheries; nf++){
-			for(i=0; i<bm->K_num_subfleet; i++){
-				bm->SUBFLEET_ECONprms[nf][i][flexweight_id] = 0.0;
-			}
-		}
-	}
-
-	for(i=0; i<bm->K_num_fisheries; i++){
-		for(sp=0; sp<bm->K_num_tot_sp; sp++){
-			if(FunctGroupArray[sp].isFished == TRUE){
-				bm->SP_FISHERYprms[sp][i][FixedMinTax_id] = FixedMinTaxi[sp];
-			}
-		}
-	}
-
-
-	for(i=0; i<bm->K_num_fisheries; i++)
-	{
-
-		/* Convert quotas to kg from tonnes and update catch_allowed for the first time step */
-		if(bm->FISHERYprms[i][flageffortmodel_id] > rec_econ_model){
-			for(sp=0; sp<bm->K_num_tot_sp; sp++){
-				if(FunctGroupArray[sp].isFished == TRUE){
-					bm->inQuota[i][sp] = 0;
-					bm->SP_FISHERYprms[sp][i][catch_allowed] = 0;
-
-					/* If superseding TAC from harvest prm with that from econ prm warn the user */
-					if(bm->UseEconQuotaDefine){
-						warn("Using TAC from econ.prm in place of that from harvest.prm\n");
-					} else {
-						warn ("Adding quota from econ.prm to that from harvest.prm\n");
-					}
-
-					tot_quota_owned = 0;
-					for(b=0; b<bm->FISHERYprms[i][nsubfleets_id]; b++){
-						if(bm->QuotaAlloc[i][b][sp][owned_id] < no_quota)
-							bm->inQuota[i][sp] = 1;
-
-						/* Convert from tonnes to kg */
-						bm->QuotaAlloc[i][b][sp][owned_id] *= 1000.0;
-						tot_quota_owned += bm->QuotaAlloc[i][b][sp][owned_id];
-					}
-					tot_TAC = 0;
-					for(b=0; b<bm->FISHERYprms[i][nsubfleets_id]; b++){
-						/* Up date to include  "discard" quota contribution - stored in TACamt from harvest.prm
-						(typically when doing flagTACindcludDiscards so beefing up the total TAC to give room for discards) */
-						if(!bm->UseEconQuotaDefine)
-							bm->QuotaAlloc[i][b][sp][owned_id] += (bm->TACamt[sp][i][now_id]* bm->QuotaAlloc[i][b][sp][owned_id] / (tot_quota_owned + small_num));
-						bm->QuotaAlloc[i][b][sp][oldquota_id] = bm->QuotaAlloc[i][b][sp][owned_id];
-						tot_TAC += bm->QuotaAlloc[i][b][sp][owned_id];
-					}
-					/* Update old TAC */
-					bm->TACamt[sp][i][now_id] = tot_TAC;
-					bm->TACamt[sp][i][old_id] = bm->TACamt[sp][i][now_id];
-
-					fprintf(llogfp,"Quota on %s is %e kg for %s\n", FunctGroupArray[sp].groupCode, bm->TACamt[sp][i][now_id], FisheryArray[i].fisheryCode);
-
-					trade_sp = (int)(bm->SP_FISHERYprms[sp][i][flagquota_id]);
-					/*if(trade_sp != bm->inQuota[i][sp]){
-						printf("trade_sp = %d\n", trade_sp);
-						printf("sp = %d\n", sp);
-						printf("fishey =  %d\n", i);
-						quit("How can the species be under quota but not tradeable? There must be a mismatch between TAC_F?? in harvest.prm and OwnQuotaF?? in econ.prm\n");
-					}
-					*/
-
-					bm->SP_FISHERYprms[sp][i][catch_allowed] = bm->TACamt[sp][i][now_id] * kg_2_mg / bm->X_CN;;
-					if(bm->SP_FISHERYprms[sp][i][catch_allowed] > bm->SP_FISHERYprms[sp][i][trip_lim_id])
-						bm->SP_FISHERYprms[sp][i][catch_allowed] = bm->SP_FISHERYprms[sp][i][trip_lim_id];
-				}
-				if(FunctGroupArray[sp].isFished == FALSE && FunctGroupArray[sp].isImpacted == TRUE){
-					bm->SP_FISHERYprms[sp][i][catch_allowed] = MAXDOUBLE;
-					bm->TACamt[sp][i][now_id] = bm->SP_FISHERYprms[sp][i][catch_allowed];
-				}
-			}
-		}
-
-
-		for(ns=0; ns<bm->K_num_subfleet; ns++){
-			this_catch = 0.0;
-			for(sp=0; sp<bm->K_num_tot_sp; sp++){
-				if(FunctGroupArray[sp].isFished == TRUE){
-					/* Initialise subfleet targeting */
-					bm->SUBFISHERYtarget[i][ns][sp] = bm->FISHERYtarget[i][sp];
-
-					for(mth=0; mth<12; mth++){
-						/* Set initial BlackBook values for the starting year */
-						if(flaglbs){
-							/* Convert from pounds if necessary */
-							bm->BlackBook[i][ns][sp][mth][hist_id] /= 2.2;
-						}
-						bm->BlackBook[i][ns][sp][mth][expect_id] = bm->BlackBook[i][ns][sp][mth][hist_id];
-						bm->BlackBook[i][ns][sp][mth][current_id] = bm->BlackBook[i][ns][sp][mth][hist_id];
-					}
-
-					/* Initialise boatcatch - using average value per week in first month */
-					bm->QuotaAlloc[i][ns][sp][boatcatch_id] = bm->BlackBook[i][ns][sp][0][hist_id] * (7.0 / 30.0);
-					bm->QuotaAlloc[i][ns][sp][cummonthcatch_id] = bm->BlackBook[i][ns][sp][0][hist_id];
-
-					/* Get expected discards */
-					if( bm->TemporalBycatchAvoid || bm->SpatialBycatchAvoid ){
-						flagspdiscard = (int)(bm->SP_FISHERYprms[sp][i][flagdiscard_id]);
-						chrt = (int)(FunctGroupArray[sp].speciesParams[age_mat_id]);
-						switch(flagspdiscard){
-						case fixed_discard:	/* Fixed proportion discarded */
-							loadDetFC = bm->SP_FISHERYprms[sp][i][FFCDR_id];
-							break;
-						case fixedage_discard: /* Fixed proportion per cohort discarded */
-							loadDetFC = Harvest_Get_Fixed_Cohort_Discard(sp, i, chrt, llogfp);
-							break;
-						case size_discard:	/* Size based */
-						case impose_discard: /* Read from time series */
-						case depend_discard: /* Dependent on catch of other groups */
-							/* Not coded as yet */
-							quit("No code for having bycatch taxation and this form of dicsarding (size-based, imposed or density dependent) - change flagdiscard or recode\n");
-							break;
-						}
-						bm->QuotaAlloc[i][ns][sp][cummonthbycatch_id] = bm->BlackBook[i][ns][sp][0][hist_id] * (1 - loadDetFC) * FunctGroupArray[sp].speciesParams[sp_concern_id];
-						for(mth=0; mth<12; mth++){
-							/* Set initial BlackBook bycatch values for the starting year */
-							bm->BlackBook[i][ns][sp][mth][bycatch_id] = bm->BlackBook[i][ns][sp][mth][hist_id] * (1 - loadDetFC) * FunctGroupArray[sp].speciesParams[sp_concern_id];
-
-							/*
-							if(i == bm->which_fleet){
-								fprintf(llogfp,"Blackbook_bycatch for %s-%d on %s in mth: %d set = %e (hist: %e, loadDetFC: %e, spconcern: %e)\n",
-									bm->fisheryNAME[i], ns, bm->spNAME[sp], mth, bm->BlackBook[i][ns][sp][mth][bycatch_id], bm->BlackBook[i][ns][sp][mth][hist_id], loadDetFC, bm->SP_prms[sp][spconcern_id]);
-							}
-							*/
-
-							for(b=0; b<bm->nbox; b++){
-								bm->SpatialDisPUE[i][ns][mth][b] = bm->SpatialCPUE[i][ns][mth][b] * (1 - loadDetFC) * FunctGroupArray[sp].speciesParams[sp_concern_id];
-							}
-						}
-
-					} else
-						bm->QuotaAlloc[i][ns][sp][cummonthbycatch_id] = 0;
-
-					//printf("bm->QuotaAlloc[%d][%d][%d][cummonthcatch_id] = %e\n", i, ns, sp, bm->QuotaAlloc[i][ns][sp][cummonthcatch_id]);
-					this_catch += bm->QuotaAlloc[i][ns][sp][boatcatch_id];
-				}
-			}
-			bm->SUBFLEET_ECONprms[i][ns][CurrentCatch_id] = this_catch;
-			//fprintf(llogfp, "this_catch = %.25e\n", this_catch);
-			/* Give catch a starting values so can calculate a CPUE index for
-			   initial effort allocation
-			*/
-
-		}
-	}
-
-
-	/*Spatial CPUE and DisPUE - correct units (form pounds) for our American collegues */
-	if(flaglbs){
-		for(i=0; i<bm->nbox; i++){
-			for(nf=0; nf<bm->K_num_fisheries; nf++){
-				for(ns=0; ns<bm->K_num_subfleet; ns++){
-					for(mth=0; mth<12; mth++){
-						bm->SpatialCPUE[nf][ns][mth][i] /= 2.2;
-						bm->SpatialDisPUE[nf][ns][mth][i] /= 2.2;
-					}
-				}
-			}
-		}
-	}
-
-
-	/* Deal with parameters specific to the Dan Holland economic model */
-	if(!bm->MultiPlanEffort){
-
-		/* Set quota_trading = 0 as that is what is assumed by Holland model */
-		if(bm->quota_trading){
-			warn("Resetting quota_trading = 0 as Holland economic model has no quota trading\n");
-			bm->quota_trading = 0;
-		}
-
-		/* Warnings to do with assumptions behind Dan Holland model */
-		warn("qscale not used in Holland economic effort allocation calculations, but may still be used in actual fishing code - so qs may not match exactly\n");
-		warn("Regions for management identical over all species in model in Holland economic effort allocation model - location of regions set in biol.prm\n");
-		warn("No change in vessel numbers through time in Holland economic effort allocation model\n");
-
-		for(i=0; i<bm->nbox; i++){
-			/* Area specific tow times (actually representing differential steam times as different distances from port */
-			prop_tow_time[midwcCEP_id][0][i] = TowTimemidwcCEPi[i];
-			prop_tow_time[jigCEP_id][0][i] = TowTimejigCEPi[i];
-			prop_tow_time[midwcFP_id][0][i] = TowTimemidwcFPi[i];
-			prop_tow_time[dredgeBFS_id][0][i] = TowTimedredgeBFSi[i];
-			prop_tow_time[netFD_id][0][i] = TowTimenetFDi[i];
-			prop_tow_time[netSH_id][0][i] = TowTimenetSHi[i];
-			prop_tow_time[plineFVO_id][0][i] = TowTimeplineFVOi[i];
-			prop_tow_time[pseineFVO_id][0][i] = TowTimepseineFVOi[i];
-			prop_tow_time[pseineFP_id][0][i] = TowTimepseineFPi[i];
-			prop_tow_time[trapBMS_id][0][i] = TowTimetrapBMSi[i];
-			prop_tow_time[trapFD_id][0][i] = TowTimetrapFDi[i];
-			prop_tow_time[dtrawlBMS_id][0][i] = TowTimedtrawlBMSi[i];
-			prop_tow_time[dtrawlCEP_id][0][i] = TowTimedtrawlCEPi[i];
-			prop_tow_time[dtrawlFD_id][0][i] = TowTimedtrawlFDi[i];
-			prop_tow_time[dtrawlFDB_id][0][i] = TowTimedtrawlFDBi[i];
-			prop_tow_time[dtrawlFDO_id][0][i] = TowTimedtrawlFDOi[i];
-			prop_tow_time[midwcFD_id][0][i] = TowTimemidwcFDi[i];
-			prop_tow_time[dseineFDB_id][0][i] = TowTimedseineFDBi[i];
-			prop_tow_time[dlineFD_id][0][i] = TowTimedlineFDi[i];
-			prop_tow_time[dlineFVS_id][0][i] = TowTimedlineFVSi[i];
-			prop_tow_time[dlineSH_id][0][i] = TowTimedlineSHi[i];
-			prop_tow_time[diveBG_id][0][i] = TowTimediveBGi[i];
-			prop_tow_time[cullPIN_id][0][i] = TowTimecullPINi[i];
-			prop_tow_time[recfish_id][0][i] = TowTimerecfishi[i];
-			prop_tow_time[ptrawlPWN_id][0][i] = TowTimeptrawlPWNi[i];
-			prop_tow_time[midwcPWN_id][0][i] = TowTimemidwcPWNi[i];
-			prop_tow_time[dtrawlFBP_id][0][i] = TowTimedtrawlFBPi[i];
-			prop_tow_time[midwcZL_id][0][i] = TowTimemidwcZLi[i];
-			prop_tow_time[trapFDE_id][0][i] = TowTimetrapFDEi[i];
-			prop_tow_time[dlineFDE_id][0][i] = TowTimedlineFDEi[i];
-			prop_tow_time[netFDE_id][0][i] = TowTimenetFDEi[i];
-			prop_tow_time[mowMA_id][0][i] = TowTimemowMAi[i];
-
-			/* Load area specific prices */
-			bm->ECONexprice[midwcCEP_id][0][FPLcat_id][i][hist_id] = ECONexpriceFPLi[i];
-			bm->ECONexprice[midwcCEP_id][0][FPScat_id][i][hist_id] = ECONexpriceFPSi[i];
-			bm->ECONexprice[midwcCEP_id][0][FPOcat_id][i][hist_id] = ECONexpriceFPOi[i];
-			bm->ECONexprice[midwcCEP_id][0][FVDcat_id][i][hist_id] = ECONexpriceFVDi[i];
-			bm->ECONexprice[midwcCEP_id][0][FVVcat_id][i][hist_id] = ECONexpriceFVVi[i];
-			bm->ECONexprice[midwcCEP_id][0][FVScat_id][i][hist_id] = ECONexpriceFVSi[i];
-			bm->ECONexprice[midwcCEP_id][0][FVBcat_id][i][hist_id] = ECONexpriceFVBi[i];
-			bm->ECONexprice[midwcCEP_id][0][FVTcat_id][i][hist_id] = ECONexpriceFVTi[i];
-			bm->ECONexprice[midwcCEP_id][0][FVOcat_id][i][hist_id] = ECONexpriceFVOi[i];
-			bm->ECONexprice[midwcCEP_id][0][FBPcat_id][i][hist_id] = ECONexpriceFBPi[i];
-			bm->ECONexprice[midwcCEP_id][0][FMMcat_id][i][hist_id] = ECONexpriceFMMi[i];
-			bm->ECONexprice[midwcCEP_id][0][FMNcat_id][i][hist_id] = ECONexpriceFMNi[i];
-			bm->ECONexprice[midwcCEP_id][0][FBPcat_id][i][hist_id] = ECONexpriceFBPi[i];
-			bm->ECONexprice[midwcCEP_id][0][FDDcat_id][i][hist_id] = ECONexpriceFDDi[i];
-			bm->ECONexprice[midwcCEP_id][0][FDEcat_id][i][hist_id] = ECONexpriceFDEi[i];
-			bm->ECONexprice[midwcCEP_id][0][FDScat_id][i][hist_id] = ECONexpriceFDSi[i];
-			bm->ECONexprice[midwcCEP_id][0][FDBcat_id][i][hist_id] = ECONexpriceFDBi[i];
-			bm->ECONexprice[midwcCEP_id][0][FDCcat_id][i][hist_id] = ECONexpriceFDCi[i];
-			bm->ECONexprice[midwcCEP_id][0][FDFcat_id][i][hist_id] = ECONexpriceFDFi[i];
-			bm->ECONexprice[midwcCEP_id][0][FDMcat_id][i][hist_id] = ECONexpriceFDMi[i];
-			bm->ECONexprice[midwcCEP_id][0][FDPcat_id][i][hist_id] = ECONexpriceFDPi[i];
-			bm->ECONexprice[midwcCEP_id][0][FDOcat_id][i][hist_id] = ECONexpriceFDOi[i];
-			bm->ECONexprice[midwcCEP_id][0][SHBcat_id][i][hist_id] = ECONexpriceSHBi[i];
-			bm->ECONexprice[midwcCEP_id][0][SHDcat_id][i][hist_id] = ECONexpriceSHDi[i];
-			bm->ECONexprice[midwcCEP_id][0][SHCcat_id][i][hist_id] = ECONexpriceSHCi[i];
-			bm->ECONexprice[midwcCEP_id][0][SHRcat_id][i][hist_id] = ECONexpriceSHRi[i];
-			bm->ECONexprice[midwcCEP_id][0][SSKcat_id][i][hist_id] = ECONexpriceSSKi[i];
-			bm->ECONexprice[midwcCEP_id][0][SBcat_id][i][hist_id] = ECONexpriceSBi[i];
-			bm->ECONexprice[midwcCEP_id][0][SPcat_id][i][hist_id] = ECONexpriceSPi[i];
-			bm->ECONexprice[midwcCEP_id][0][REPcat_id][i][hist_id] = ECONexpriceREPi[i];
-			bm->ECONexprice[midwcCEP_id][0][PINcat_id][i][hist_id] = ECONexpricePINi[i];
-			bm->ECONexprice[midwcCEP_id][0][WDGcat_id][i][hist_id] = ECONexpriceWDGi[i];
-			bm->ECONexprice[midwcCEP_id][0][WHScat_id][i][hist_id] = ECONexpriceWHSi[i];
-			bm->ECONexprice[midwcCEP_id][0][WHBcat_id][i][hist_id] = ECONexpriceWHBi[i];
-			bm->ECONexprice[midwcCEP_id][0][WHTcat_id][i][hist_id] = ECONexpriceWHTi[i];
-			bm->ECONexprice[midwcCEP_id][0][CEPcat_id][i][hist_id] = ECONexpriceCEPi[i];
-			bm->ECONexprice[midwcCEP_id][0][PWNcat_id][i][hist_id] = ECONexpricePWNi[i];
-			bm->ECONexprice[midwcCEP_id][0][BFScat_id][i][hist_id] = ECONexpriceBFSi[i];
-			bm->ECONexprice[midwcCEP_id][0][BFFcat_id][i][hist_id] = ECONexpriceBFFi[i];
-			bm->ECONexprice[midwcCEP_id][0][BFDcat_id][i][hist_id] = ECONexpriceBFDi[i];
-			bm->ECONexprice[midwcCEP_id][0][BGcat_id][i][hist_id] = ECONexpriceBGi[i];
-			bm->ECONexprice[midwcCEP_id][0][BMLcat_id][i][hist_id] = ECONexpriceBMLi[i];
-			bm->ECONexprice[midwcCEP_id][0][BMScat_id][i][hist_id] = ECONexpriceBMSi[i];
-			bm->ECONexprice[midwcCEP_id][0][BMDcat_id][i][hist_id] = ECONexpriceBMDi[i];
-			bm->ECONexprice[midwcCEP_id][0][ZLcat_id][i][hist_id] = ECONexpriceZLi[i];
-			bm->ECONexprice[midwcCEP_id][0][BDcat_id][i][hist_id] = ECONexpriceBDi[i];
-			bm->ECONexprice[midwcCEP_id][0][MAcat_id][i][hist_id] = ECONexpriceMAi[i];
-
-			for(nf=0; nf<bm->K_num_fisheries; nf++){
-				for(ns=0; ns<bm->K_num_subfleet; ns++){
-					prop_tow_time[nf][ns][i] = prop_tow_time[nf][0][i];
-					for(sp=0; sp<bm->K_num_tot_sp; sp++){
-						if(FunctGroupArray[sp].isFished == TRUE){
-							bm->ECONexprice[nf][ns][sp][i][hist_id] = bm->ECONexprice[midwcCEP_id][0][sp][i][hist_id];
-							bm->ECONexprice[nf][ns][sp][i][expect_id] = bm->ECONexprice[nf][ns][sp][i][hist_id];
-						}
-					}
-				}
-			}
-		}
-	}
-
-	/* Sanity check on whether effort is missing but still get catch */
-	quitcheck = 0;
-	for(nf=0; nf<bm->K_num_fisheries; nf++){
-		if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
-			for(ns=0; ns<bm->K_num_subfleet; ns++){
-				for(mth=0; mth<maxmonth; mth++){
-					this_effort = 0;
-					for(i=0; i<bm->nbox; i++){
-						this_effort += bm->SpatialBlackBook[nf][ns][mth][i][hist_id];
-					}
-					bm->BoxAlloc[nf][ns][mth][hist_id] = this_effort;
-					for(sp=0; sp<bm->K_num_tot_sp; sp++){
-						if(FunctGroupArray[sp].isFished == TRUE){
-							if(!this_effort && 	bm->BlackBook[nf][ns][sp][mth][hist_id]){
-								fprintf(llogfp,"%s-%d in month %d effort: %e %s catch: %e this is a problem - catch without effort\n",
-									FisheryArray[nf].fisheryCode, ns, mth, this_effort, FunctGroupArray[sp].groupCode, bm->BlackBook[nf][ns][sp][mth][hist_id]);
-								quitcheck = 1;
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-	if(quitcheck)
-		quit("Catch and effort mismatch - see log.txt\n");
-
-	for(nf=0; nf<bm->K_num_fisheries; nf++){
-		for(ns=0; ns<bm->K_num_subfleet; ns++){
-			/* Sanity check on effort levels (in days at sea vs number of boats per subfleet) */
-			down_time = bm->SUBFLEET_ECONprms[nf][ns][down_time_id];
-			max_month_effort = bm->month_scalar * (1 - down_time) * bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
-			for(mth=0; mth<maxmonth; mth++){
-				this_effort = 0;
-				for(i=0; i<bm->nbox; i++){
-					this_effort += bm->SpatialBlackBook[nf][ns][mth][i][hist_id] * (7.0 / 30.0);
-				}
-				if(this_effort > max_month_effort){
-					for(i=0; i<bm->nbox; i++){
-						/* Rescale to maximum humanly possible */
-						bm->SpatialBlackBook[nf][ns][mth][i][hist_id] *= (max_month_effort / (this_effort + small_num));
-					}
-				}
-			}
-
-			/* Initialise effort records */
-			this_effort = 0;
-			mth = 0;
-			for(i=0; i<bm->nbox; i++){
-				this_effort += bm->SpatialBlackBook[nf][ns][0][i][hist_id] * (7.0 / 30.0);
-			}
-			/* Give catch a starting values to effort so can calculate a CPUE index for
-			   initial effort allocation - using average per week in first month of
-			   historical data.
-			*/
-			bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id] = this_effort;
-		}
-	}
-
-	/* Now split off total Effort vs relative spatial distribution */
-	for(nf=0; nf<bm->K_num_fisheries; nf++){
-		for(ns=0; ns<bm->K_num_subfleet; ns++){
-			for(mth=0; mth<maxmonth; mth++){
-				/* Get total historical monthly effort */
-				for(i=0; i<bm->nbox; i++){
-					bm->EffortSchedule[nf][ns][mth][hist_id] += bm->SpatialBlackBook[nf][ns][mth][i][hist_id];
-				}
-				/* Now normalise historical spatial effort to make it relative */
-				for(i=0; i<bm->nbox; i++){
-					bm->SpatialBlackBook[nf][ns][mth][i][hist_id] /= (bm->EffortSchedule[nf][ns][mth][hist_id] + small_num);
-					bm->SpatialBlackBook[nf][ns][mth][i][updated_id] = bm->SpatialBlackBook[nf][ns][mth][i][hist_id];
-				}
-			}
-		}
-	}
-
-	/* Get final number of boats per fishery */
-	for(nf=0; nf<bm->K_num_fisheries; nf++){
-		bm->FISHERYprms[nf][nvessel_id] = 0;
-		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
-			/* Total up the boats */
-			bm->FISHERYprms[nf][nvessel_id] += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
-		}
-	}
-
-	/* Initialise subfleet marginal rent and profit */
-	InitialiseSubfleets(bm, llogfp);
-
-	/* Free memory for those parameter arrays no longer needed (as allocated
-	to species/time/cohort specific entries of larger arrays */
-	printf("Free unneeded memory\n");
-	FreeEconParamArrays(bm);
-
-	/* Read economic time series */
-	readEconTimeSeries(bm->forceIfname, "Econ", bm->t_units, &bm->tsGDP);
-
-	if(bm->flagecon_on){
-		/* This test just so can have the FisheryTimeSeries definition here
-		   (to get this far flagecon_on must be > 0 anyway */
-		FisheryTimeSeries *this_ts = &bm->tsGDP[key_id];
-
-		/* Assign economic property ids (currently only GDP and fuel costs) */
-		bm->GDP_id = -1;
-		bm->FuelCost_id = -1;
-		for(b=0; b<this_ts->ts.nv; b++){
-			if(strcmp("GDP",this_ts->ts.varname[b]) == 0){
-				bm->GDP_id = b;
-			} else if(strcmp("FuelCost",this_ts->ts.varname[b]) == 0){
-				bm->FuelCost_id = b;
-			}
-		}
-		if(bm->GDP_id < 0)
-			quit("Did not find time series of GDP in %s - check the ts files and retry\n",bm->tsGDP[key_id].ts.df->name);
-		if(bm->FuelCost_id < 0)
-			quit("Did not find time series of FuelCost in %s - check the ts files and retry\n",bm->tsGDP[key_id].ts.df->name);
-	}
-
-	/* Set port activity levels */
-	for(porti=0; porti<bm->K_num_ports; porti++){
-		portweight[porti] = 0;
-	}
-
-	for(nf=0; nf<bm->K_num_fisheries; nf++){
-		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
-			/* If no boats in the subfleet currently skip ahead */
-			if(!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]){
-				continue;
-			}
-
-			home_port = (int)(bm->SUBFLEET_ECONprms[nf][ns][home_port_id]);
-			if(home_port < bm->K_num_ports){
-				portweight[home_port] += bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
-			}
-		}
-
-		fprintf(llogfp,"BycatchDiscount rate for %s-%d = %e\n", FisheryArray[nf].fisheryCode, ns, bm->SUBFLEET_ECONprms[nf][ns][bycatchDiscount_id]);
-
-	}
-
-	for(porti=0; porti<bm->K_num_ports; porti++){
-		if(!portweight[porti])
-			portweight[porti] = 1.0;
-		bm->Port_info[porti][new_act_id] = portweight[porti];
-	}
-
-	if(bm->hist_only){
-		warn("Using historical forcing of economic effort only with timeout %e\n", bm->hist_only_timeout);
-		fprintf(llogfp,"Using historical forcing of economic effort only with timeout %e\n", bm->hist_only_timeout);
-	}
-
-	/* Rescale and printout starting quotas in effect */
-	for(sp=0; sp<bm->K_num_tot_sp; sp++){
-		if(FunctGroupArray[sp].isFished == TRUE){
-			tot_quota_owned = 0;
-			tot_TAC = 0;
-			for(nf=0; nf<bm->K_num_fisheries; nf++){
-				in_quota = bm->inQuota[nf][sp];
-				if(in_quota && (bm->FISHERYprms[nf][flagrecfish_id] < 1)){
-					/* Don't count recfishing in this as only want commercial quota */
-					tot_TAC += bm->TACamt[sp][nf][now_id];
-
-					fprintf(llogfp, "%s %s TAC: %e (totTAC: %e)\n", FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, bm->TACamt[sp][nf][now_id], tot_TAC);
-
-					for(i=0; i<bm->FISHERYprms[nf][nsubfleets_id]; i++){
-						tot_quota_owned += bm->QuotaAlloc[nf][i][sp][owned_id];
-
-						fprintf(llogfp,"%s by %s-%d owned: %e\n", FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, i, bm->QuotaAlloc[nf][i][sp][owned_id]);
-					}
-				}
-			}
-			//fprintf(llogfp,"%s TAC: %e with %e owned by starting vessels\n", FunctGroupArray[guild].groupCode[spp_id], mg_2_kg, tot_quota_owned);
-			FunctGroupArray[sp].speciesParams[TACorig_id] = tot_TAC;
-		}
-		else if(FunctGroupArray[sp].isImpacted == TRUE){
-			for(nf=0; nf<bm->K_num_fisheries; nf++){
-				if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
-					bm->TACamt[sp][nf][now_id] = 1000000000.0;
-					bm->inQuota[nf][sp] = 0;
-					for(i=0; i<bm->FISHERYprms[nf][nsubfleets_id]; i++){
-						bm->QuotaAlloc[nf][i][sp][owned_id] = 1000000000.0;
-					}
-				}
-			}
-		}
-	}
-
-	/* To keep harvest and economic libaries in synch, find new max price off prices
-	   read in from the economics parameter file
-	 */
-	if(bm->UpdateMaxSalePrice){
-		for(nf=0; nf<bm->K_num_fisheries; nf++){
-			bm->FISHERYprms[nf][maxsaleprice_id] = 0;
-		}
-		for(sp=0; sp<bm->K_num_tot_sp; sp++){
-			if(FunctGroupArray[sp].isFished == TRUE){
-				for(nf=0; nf<bm->K_num_fisheries; nf++){
-					if(bm->SP_FISHERYprms[sp][nf][saleprice_id] > bm->FISHERYprms[nf][maxsaleprice_id]){
-						bm->FISHERYprms[nf][maxsaleprice_id] = bm->SP_FISHERYprms[sp][nf][saleprice_id];
-					}
-
-				}
-			}
-		}
-	}
-
-	bm->reset_month_val = 0;
-	bm->renewTrade = 0;
-	bm->TaxDone = 0;
-
-	for(sp=0; sp<bm->K_num_tot_sp; sp++){
-		if(FunctGroupArray[sp].isImpacted == TRUE){
-			fprintf(llogfp, "%s spconcern: %e\n", FunctGroupArray[sp].groupCode, FunctGroupArray[sp].speciesParams[sp_concern_id]);
-		}
-	}
-	return;
-}
 
 /**
  *
@@ -743,8 +998,7 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
  *	This sets up names of economics performance indices
  *
  */
-void setEconIndxNameID(MSEBoxModel *bm)
-{
+void Init_Econ_Index_Names(MSEBoxModel *bm) {
 	/* Overall performance measures */
 	sprintf(bm->econindxNAME[fleetnum_id], "%s", "FleetSize");
 	sprintf(bm->econindxNAME[fleet_switch_id], "%s", "GearSwitching");
@@ -840,1008 +1094,9 @@ void setEconIndxNameID(MSEBoxModel *bm)
  *
  *	This sets up names of port performance indices
  */
-void setPortIndxNameID(MSEBoxModel *bm)
-{
+void Init_Port_Index_Names(MSEBoxModel *bm) {
 	sprintf(bm->portindxNAME[portwgt_id], "%s", "PortActivity");
 	sprintf(bm->portindxNAME[portpop_id], "%s", "PortEffectivePop");
 
 	return;
-}
-
-/**
- *
- *	\brief Subfleet initialisation
- *
- *	Initialise marginal profit and rent per month for subfleets
- */
-void InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp)
-{
-	int nf = 0, ns = 0, sp = 0, month = 0;
-	FPTYPE rent_scale = 0, tot_cash = 0;
-
-	for(month=0; month<12; month++){
-		for(nf=0; nf<bm->K_num_fisheries; nf++){
-			if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
-				for(ns=0; ns<bm->K_num_subfleet; ns++){
-					tot_cash = 0;
-					for(sp=0; sp<bm->K_num_tot_sp; sp++){
-						if(FunctGroupArray[sp].isFished == TRUE){
-							/* If can't catch the group skip ahead */
-							if(!bm->SP_FISHERYprms[sp][nf][q_id])
-								continue;
-
-							/* Put in average historical value (summed over all months) as
-							  starting value of previous catch - for calculating quota prices etc */
-							bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id] += bm->BlackBook[nf][ns][sp][month][hist_id];
-
-							/* Initial marginal profit - boatcatch is from first historic catches
-							(read in from param file) averaged over the year. Soon updated by actual
-							catches or end of historical catches so little impact on projection
-							dynamics. FIX - is this true or need to read in season catch for all? */
-							bm->MargProfit[nf][ns][sp][month] = bm->SP_FISHERYprms[sp][nf][saleprice_id]
-								- bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] / (bm->QuotaAlloc[nf][ns][sp][boatcatch_id] + small_num);
-							tot_cash += bm->MargProfit[nf][ns][sp][month] * bm->BlackBook[nf][ns][sp][month][hist_id];
-						}
-					}
-					bm->SUBFLEET_ECONprms[nf][ns][tot_cash_id] = tot_cash;
-				}
-			}
-		}
-	}
-
-	for(nf=0; nf<bm->K_num_fisheries; nf++){
-		if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
-			for(ns=0; ns<bm->K_num_subfleet; ns++){
-				for(sp=0; sp<bm->K_num_tot_sp; sp++){
-					if(FunctGroupArray[sp].isFished == TRUE){
-
-						/* If can't catch the group skip ahead */
-						if(!bm->SP_FISHERYprms[sp][nf][q_id])
-							continue;
-						/* Initial marginal rent */
-						for(month=0; month<12; month++){
-							bm->QuotaAlloc[nf][ns][sp][spmarg_rent_id] += bm->MargProfit[nf][ns][sp][month] / (bm->FISHERYprms[nf][nvessel_id] + small_num);
-						}
-						/* If single vessel fleet then rescale so some rent left from profit */
-						rent_scale = 1.0;
-						if(bm->FISHERYprms[nf][nvessel_id] == 1.0)
-							rent_scale = 0.9;
-
-						for(month=0; month<12; month++){
-							bm->MargRent[nf][ns][sp][month] = bm->MargProfit[nf][ns][sp][month] - rent_scale * bm->MargProfit[nf][ns][sp][month] / (bm->FISHERYprms[nf][nvessel_id] + small_num);
-
-							//fprintf(llogfp,"Time: %e, %s (%d) %s, mth: %d, MargProfit: %e, rent_scale: %e, nvessel: %e\n",
-							//	bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode, month, bm->MargProfit[nf][ns][sp][month], rent_scale, bm->FISHERYprms[nf][nvessel_id]);
-
-						}
-					}
-				}
-			}
-		}
-	}
-
-	return;
-}
-
-/**
- *	\brief  Initialise parameter arrays
- *
- */
-void InitialiseEconArrays(MSEBoxModel *bm)
-{
-	int nf = 0, ns = 0, i = 0, j = 0, sp = 0, b = 0;
-	int maxmonth = 12;
-	int totpi = bm->K_num_subfleet * bm->K_num_fisheries * maxmonth;
-
-	if(verbose)
-		printf("Initialising economic arrays\n");
-
-	for(nf=0; nf<bm->K_num_fisheries; nf++){
-		for(ns=0; ns<bm->K_num_subfleet; ns++){
-			net_return[nf][ns][immed_id] = 0;
-			net_return[nf][ns][fut_id] = 0;
-			for(i=0; i<bm->K_num_fisheries; i++){
-				for(j=0; j<bm->K_num_subfleet; j++){
-					friendship_netwk[nf][i][ns][j] = 1.0;
-				}
-			}
-			for(i=0; i<K_sub_fleet_params; i++){
-				bm->SUBFLEET_ECONprms[nf][ns][i] = 0;
-			}
-			for(sp=0; sp<bm->K_num_tot_sp; sp++){
-				if(FunctGroupArray[sp].isFished == TRUE){
-					bm->SUBFISHERYtarget[nf][ns][sp] = 0;
-					for(i=0; i<maxmonth; i++){
-						bm->MargRent[nf][ns][sp][i] = 0;
-						bm->MargProfit[nf][ns][sp][i] = 0;
-						bm->MonthAlloc[nf][ns][sp][i] = 0;
-						for(j=0; j<4; j++){
-							bm->BlackBook[nf][ns][sp][i][j] = 0;
-						}
-					}
-					for(i=0; i<K_num_sp_econ_prms; i++){
-						bm->QuotaAlloc[nf][ns][sp][i] = 0;
-					}
-					for(i=0; i<bm->nbox; i++){
-						prop_tow_time[nf][ns][i] = 1.0;
-						for(j=0; j<3; j++){
-							bm->ECONexprice[nf][ns][sp][i][j] = 0;
-						}
-					}
-					for(i=0; i<bm->K_num_reg; i++){
-						RegCatch[nf][ns][i][sp] = 0;
-					}
-				}
-			}
-			for(i=0; i<maxmonth; i++){
-				for(j=0; j<3; j++){
-					bm->BoxAlloc[nf][ns][i][j] = 0;
-					bm->EffortSchedule[nf][ns][i][j] = 0;
-				}
-				bm->EffortSchedule[nf][ns][i][3] = 0;
-				for(b=0; b<bm->nbox; b++){
-					for(j=0; j<K_num_BBook_prms; j++){
-						bm->SpatialBlackBook[nf][ns][i][b][j] = 0;
-					}
-					bm->SpatialCPUE[nf][ns][i][b] = 0;
-
-					bm->EffortTrades[nf][i][source_id] = 0;
-					bm->EffortTrades[nf][i][sink_id] = 0;
-				}
-			}
-			boats_free[nf][ns] = 0;
-			tot_marg_rent[nf][ns] = 0;
-		}
-		best_subfleet[nf] = -1;
-	}
-
-	for(i=0; i<totpi; i++){
-		ax[i] = 0;
-		bx[i] = 0;
-		cx[i] = 0;
-		dx[i] = 0;
-		ex[i] = 0;
-	}
-
-	for(sp=0; sp>bm->K_num_tot_sp; sp++){
-		if(FunctGroupArray[sp].isFished == TRUE){
-			maxTargetCatch[sp] = 0;
-			tempTarget[sp] = 0;
-			all_pi[sp] = 0;
-			orig_pi[sp] = 0;
-			raw_pi[sp] = 0;
-			any2spare[sp] = 0;
-			max_demand[sp] = 0;
-			tradeable_quota[sp] = 0;
-			for(b=0; b<maxmonth; b++){
-				bm->Trades[b][sp] = 0;
-			}
-			for(i=0; i<bm->K_num_reg; i++){
-				totland[sp][i] = 0;
-				tot_cumcatch[sp][i] = 0;
-				quota_left[sp][i] = 0;
-			}
-		}
-	}
-
-	for(i=0; i<bm->K_num_ports; i++){
-		portweight[i] = 0;
-	}
-
-	for(i=0; i<K_econ_indicators; i++){
-		for(ns=0; ns<K_ecolharvest_indicators; ns++){
-			for(sp=0; sp<K_num_entry_indabc; sp++){
-				bm->ECON_INDprms[i][ns][sp] = 0;
-			}
-		}
-	}
-
-	for(i=0; i<maxmonth; i++){
-		new_effort[i] = 0;
-		old_effort[i] = 0;
-		redo_effort[i] = 0;
-	}
-
-	return;
-}
-
-/**
- *
- *	\brief Free memory for those parameter arrays no longer needed (as allocated
- *	to species/time/cohort specific entries of larger arrays in the main setup code)
- *
- */
-void FreeEconParamArrays(MSEBoxModel *bm)
-{
-	d_free1d(FixedMinTaxi);
-
-	/* Free Dan Holland model parameters */
-	if(!bm->MultiPlanEffort){
-		free1d(midwcCEP_betarevi);
-		free1d(jigCEP_betarevi);
-		free1d(midwcFP_betarevi);
-		free1d(dredgeBFS_betarevi);
-		free1d(netFD_betarevi);
-		free1d(netSH_betarevi);
-		free1d(plineFVO_betarevi);
-		free1d(pseineFVO_betarevi);
-		free1d(pseineFP_betarevi);
-		free1d(trapBMS_betarevi);
-		free1d(trapFD_betarevi);
-		free1d(dtrawlBMS_betarevi);
-		free1d(dtrawlCEP_betarevi);
-		free1d(dtrawlFD_betarevi);
-		free1d(dtrawlFDB_betarevi);
-		free1d(dtrawlFDO_betarevi);
-		free1d(midwcFD_betarevi);
-		free1d(dseineFDB_betarevi);
-		free1d(dlineFD_betarevi);
-		free1d(dlineFVS_betarevi);
-		free1d(dlineSH_betarevi);
-		free1d(diveBG_betarevi);
-		free1d(pseineFVS_betarevi);
-		free1d(cullPIN_betarevi);
-		free1d(recfish_betarevi);
-		free1d(ptrawlPWN_betarevi);
-		free1d(dtrawlFBP_betarevi);
-		free1d(midwcZL_betarevi);
-		free1d(trapFDE_betarevi);
-		free1d(dlineFDE_betarevi);
-		free1d(netFDE_betarevi);
-		free1d(midwcPWN_betarevi);
-		free1d(mowMA_betarevi);
-
-		free1d(midwcCEP_minprobi);
-		free1d(jigCEP_minprobi);
-		free1d(midwcFP_minprobi);
-		free1d(dredgeBFS_minprobi);
-		free1d(netFD_minprobi);
-		free1d(netSH_minprobi);
-		free1d(plineFVO_minprobi);
-		free1d(pseineFVO_minprobi);
-		free1d(pseineFP_minprobi);
-		free1d(trapBMS_minprobi);
-		free1d(trapFD_minprobi);
-		free1d(dtrawlBMS_minprobi);
-		free1d(dtrawlCEP_minprobi);
-		free1d(dtrawlFD_minprobi);
-		free1d(dtrawlFDB_minprobi);
-		free1d(dtrawlFDO_minprobi);
-		free1d(midwcFD_minprobi);
-		free1d(dseineFDB_minprobi);
-		free1d(dlineFD_minprobi);
-		free1d(dlineFVS_minprobi);
-		free1d(dlineSH_minprobi);
-		free1d(diveBG_minprobi);
-		free1d(pseineFVS_minprobi);
-		free1d(cullPIN_minprobi);
-		free1d(recfish_minprobi);
-		free1d(ptrawlPWN_minprobi);
-		free1d(dtrawlFBP_minprobi);
-		free1d(midwcZL_minprobi);
-		free1d(trapFDE_minprobi);
-		free1d(dlineFDE_minprobi);
-		free1d(netFDE_minprobi);
-		free1d(midwcPWN_minprobi);
-		free1d(mowMA_minprobi);
-
-		free1d(TowTimemidwcCEPi);
-		free1d(TowTimejigCEPi);
-		free1d(TowTimemidwcFPi);
-		free1d(TowTimedredgeBFSi);
-		free1d(TowTimenetFDi);
-		free1d(TowTimenetSHi);
-		free1d(TowTimeplineFVOi);
-		free1d(TowTimepseineFVOi);
-		free1d(TowTimepseineFPi);
-		free1d(TowTimetrapBMSi);
-		free1d(TowTimetrapFDi);
-		free1d(TowTimedtrawlBMSi);
-		free1d(TowTimedtrawlCEPi);
-		free1d(TowTimedtrawlFDi);
-		free1d(TowTimedtrawlFDBi);
-		free1d(TowTimedtrawlFDOi);
-		free1d(TowTimemidwcFDi);
-		free1d(TowTimedseineFDBi);
-		free1d(TowTimedlineFDi);
-		free1d(TowTimedlineFVSi);
-		free1d(TowTimedlineSHi);
-		free1d(TowTimediveBGi);
-		free1d(TowTimepseineFVSi);
-		free1d(TowTimecullPINi);
-		free1d(TowTimerecfishi);
-		free1d(TowTimeptrawlPWNi);
-		free1d(TowTimedtrawlFBPi);
-		free1d(TowTimemidwcZLi);
-		free1d(TowTimetrapFDEi);
-		free1d(TowTimedlineFDEi);
-		free1d(TowTimenetFDEi);
-		free1d(TowTimemidwcPWNi);
-		free1d(TowTimemowMAi);
-
-		free1d(ECONexpriceFPSi);
-		free1d(ECONexpriceFPLi);
-		free1d(ECONexpriceFPOi);
-		free1d(ECONexpriceFVSi);
-		free1d(ECONexpriceFVDi);
-		free1d(ECONexpriceFVVi);
-		free1d(ECONexpriceFVTi);
-		free1d(ECONexpriceFMMi);
-		free1d(ECONexpriceFMNi);
-		free1d(ECONexpriceFDSi);
-		free1d(ECONexpriceFDDi);
-		free1d(ECONexpriceFDBi);
-		free1d(ECONexpriceSHBi);
-		free1d(ECONexpriceFDCi);
-		free1d(ECONexpriceFDOi);
-		free1d(ECONexpriceFDPi);
-		free1d(ECONexpriceFDMi);
-		free1d(ECONexpriceFVOi);
-		free1d(ECONexpriceSHDi);
-		free1d(ECONexpriceSHCi);
-		free1d(ECONexpriceSHPi);
-		free1d(ECONexpriceSBi);
-		free1d(ECONexpricePINi);
-		free1d(ECONexpriceWHBi);
-		free1d(ECONexpriceWHTi);
-		free1d(ECONexpriceWHSi);
-		free1d(ECONexpriceBFSi);
-		free1d(ECONexpriceBFDi);
-		free1d(ECONexpriceBGi);
-		free1d(ECONexpriceBMSi);
-		free1d(ECONexpriceBMDi);
-		free1d(ECONexpriceBDi);
-		free1d(ECONexpriceMAi);
-		free1d(ECONexpriceZLi);
-		free1d(ECONexpricePWNi);
-		free1d(ECONexpriceBMLi);
-		free1d(ECONexpriceBFFi);
-		free1d(ECONexpriceFVBi);
-		free1d(ECONexpriceFDEi);
-		free1d(ECONexpriceFDFi);
-		free1d(ECONexpriceFBPi);
-		free1d(ECONexpriceSPi);
-		free1d(ECONexpriceSHRi);
-		free1d(ECONexpriceSSKi);
-		free1d(ECONexpriceWDGi);
-		free1d(ECONexpriceREPi);
-	}
-
-	return;
-}
-
-/* Parameter reading **********************************************************************/
-
-/**
- *
- *	\brief This routine reads parameters value of social and economic models and
- *   modelling process according to its name, by searching from the begining of the file.
- *
- *  @param infile:  handle of input file,
- *	@param valueName: parameter name.
- *  @return returned value of the parameter, or 0.0 if it's not found.
- *
- */
-FPTYPE  readEconValue(int localecotest, FILE *infile, int entry_type, char *valueName)
-{
-    FPTYPE	value = 0, base = 0, diff = 0;
-    char	ch,  buf[200], seps[] = " ,\t\n";
-    char	*varstr, *valuestr;
-    int		buflen = 200;
-
-   /* Loop for all lines */
-    fseek(infile, 0L, 0);
-    while (fgets(buf, buflen, infile) != NULL) {
-	   ch = buf[0];
-	   if ( (ch != '#') && (ch != ' ') &&
-		(ch != '\n')&& (ch != '\t') )
-	   {  /* it's a parameter line */
-
-	      varstr = strtok( buf, seps);
-
-	      if (strcmp(varstr, valueName) == 0) {
-			valuestr = strtok( NULL, seps);
-			if (localecotest > 2)
-				printf("Economics parameter: %s = %s\n", varstr, valuestr);
- 			value = (FPTYPE) atof(valuestr);
-
-			if ((value < 0.0) && (entry_type > no_checking) )
-				quit("Error: Parameter %s with an invalid value: %e\n",varstr, value);
-
-			switch(entry_type){
-			case no_checking:
-			/* No check necessary */
-				break;
-			case binary_check:
-				/* flag value so either 1 or 0 */
-				if(value != 0.0 && value != 1.0)
-					quit("Error: flag %s must be either 1 or 0\n", valueName);
-				break;
-			case proportion_check:
-				/* value must be between 0 and 1 */
-				if(value < 0.0 && value > 1.0)
-					quit("Error: flag %s must be between 0 and 1 (currently %e)\n", valueName, value);
-				break;
-			case integer_check:
-				/* value must be an integer */
-				base = floor(value);
-				diff = fabs(base - value);
-				if(diff > 0)
-					quit("Error: %s must be an integer value (currently %e)\n", valueName, value);
-				break;
-			default:
-				quit("Error: entry_value must be set to 0, 1, 2, or 4, but current set to %d for %s (entry type 3 only makes sense for arrays as it is a sum check, no use for single values)\n", entry_type, valueName);
-				break;
-			}
-
-	        return value;
-	      }
-	   }
-    }
-    quit("Error: Cannot find economic parameter %s.\n", valueName);
-    return 0.0;
-}
-
-void readFisheryParam(MSEBoxModel *bm, FILE *fp, char *tag, int paramID, int check_type)
-{
-	int i;
-	char str[50];
-
-
-	for(i = 0; i < bm->K_num_fisheries; i++)
-	{
-		//"midwcCEP_nsubfleets"
-		sprintf(str, "%s%s", getFisheryName(bm, i), tag);
-		bm->FISHERYprms[i][paramID] = readEconValue(bm->ecotest, fp, check_type, str);
-	}
-}
-
-/**
- *	/brief This routine reads all parameters of the economics models
- *
- *  @param  filename: pointer to constant filename
- *
- */
-int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
-{
-	FILE	*infile;
-	int  nsubfleet = bm->K_num_subfleet;
-	int  ncells = bm->nbox;
-	int  counter;
-	int  nsp = bm->K_num_tot_sp;
-
-	if ((infile = fopen(filename, "rt")) == NULL)
-	{
-	  fprintf(stderr, "Cannot open economics input file. \n");
-	  return FALSE;
-	}
-	/* Note: time dependent parameters adjusted from /d to /s */
-
-	/* Flags and switches */
-	/* Those determining set-up and recording */
-	printf("Economics parameter file loading\n");
-	printf("0                                 100\n");
-	printf("*****");
-	fflush(stdout);
-
-	/* General economic fleet dynamics flags */
-	bm->immed_cost_only = (int) readEconValue(bm->ecotest, infile, binary_check, "immed_cost_only");
-	bm->UseConstPrice = (int) readEconValue(bm->ecotest, infile, binary_check, "UseConstPrice");
-	bm->UseEconQuotaDefine = (int) readEconValue(bm->ecotest, infile, binary_check, "UseEconQuotaDefine");
-	bm->UseMinValue = (int) readEconValue(bm->ecotest, infile, binary_check, "UseMinValue");
-	bm->MultiPlanEffort = (int) readEconValue(bm->ecotest, infile, binary_check, "MultiPlanEffort");
-	bm->EconLimDemand = (int) readEconValue(bm->ecotest, infile, binary_check, "EconLimDemand");
-	bm->OrigEconCalc = (int) readEconValue(bm->ecotest, infile, binary_check, "OrigEconCalc");
-	bm->econweekly = (int) readEconValue(bm->ecotest, infile, binary_check, "econweekly");
-	bm->quota_trading = (int) readEconValue(bm->ecotest, infile, binary_check, "quota_trading");
-
-	bm->fish_withoutQ = (int) readEconValue(bm->ecotest, infile, integer_check, "fish_withoutQ");
-	bm->stochastic_effort = (int) readEconValue(bm->ecotest, infile, integer_check, "stochastic_effort");
-	bm->flagallmonths = (int) readEconValue(bm->ecotest, infile, integer_check, "flagallmonths");
-	bm->flagslowsell = (int) readEconValue(bm->ecotest, infile, integer_check, "flagslowsell");
-	bm->flagnewboat = (int) readEconValue(bm->ecotest, infile, integer_check, "flagnewboat");
-	bm->flagsupp_allowed = (int) readEconValue(bm->ecotest, infile, integer_check, "flagsupp_allowed");
-	bm->sp_by_sp = (int) readEconValue(bm->ecotest, infile, integer_check, "sp_by_sp");
-	bm->flagLease = (int) readEconValue(bm->ecotest, infile, integer_check, "flagLease");
-	bm->yr_horizon = (int) readEconValue(bm->ecotest, infile, integer_check, "yr_horizon");
-	bm->interest_rate = readEconValue(bm->ecotest, infile, no_checking, "interest_rate");
-
-	bm->hist_only = (int) readEconValue(bm->ecotest, infile, integer_check, "hist_only");
-	bm->hist_only_timeout = readEconValue(bm->ecotest, infile, integer_check, "hist_only_timeout");
-
-	bm->month_scalar = readEconValue(bm->ecotest, infile, integer_check, "month_scalar");
-	bm->DVstart = readEconValue(bm->ecotest, infile, integer_check, "DVstart");
-	bm->TaxStart = readEconValue(bm->ecotest, infile, integer_check, "TaxStart");
-
-	bm->UseVPUE = (int) readEconValue(bm->ecotest, infile, integer_check, "UseVPUE");
-
-	bm->prop_leave = readEconValue(bm->ecotest, infile, proportion_check, "prop_leave");
-	bm->prop_switch = readEconValue(bm->ecotest, infile, proportion_check, "prop_switch");
-	bm->prop_supp = readEconValue(bm->ecotest, infile, proportion_check, "prop_supp");
-	bm->prop_boatbound = readEconValue(bm->ecotest, infile, proportion_check, "prop_boatbound");
-
-	/* Bycatch incentive flags */
-	bm->UsingEffortIncentive = (int) readEconValue(bm->ecotest, infile, binary_check, "UsingEffortIncentive");
-	bm->BycatchCountDiscards = (int) readEconValue(bm->ecotest, infile, binary_check, "BycatchCountDiscards");
-	bm->TemporalBycatchAvoid = (int) readEconValue(bm->ecotest, infile, binary_check, "TemporalBycatchAvoid");
-	bm->SpatialBycatchAvoid = (int) readEconValue(bm->ecotest, infile, binary_check, "SpatialBycatchAvoid");
-
-	//setUpEconTagStruct(bm);
-
-	/* Read the rest of the input parameters */
-//	at_readParams
-//		(
-//			bm,
-//			infile,
-//			0,
-//			numEconomicParams,
-//			EconomicParamStructArray,
-//			&econArrayStrings,
-//			&econArrayHashSize,
-//			"atEconomicsetup"
-//			);
-
-	/* Vessel characteristics */
-	readFisheryParam(bm, infile, "_nsubfleets", nsubfleets_id, integer_check);
-
-	/* Maximum number of licences the fishery can hold */
-	readFisheryParam(bm, infile, "_nlicence", nlicence_id, integer_check);
-
-	/* Vessel targeting considerations */
-	readFisheryParam(bm, infile, "_flagMultiSpEffort", flagMultiSpEffort_id, binary_check);
-
-	/* Use of deemed value */
-	readFisheryParam(bm, infile, "_flagDV", flagDV_id, integer_check);
-
-	printf("********");
-	fflush(stdout);
-
-	/* Subfleet costs */
-	bm->shorecost = readEconValue(bm->ecotest, infile, integer_check, "shore_costs");
-
-	/* Debt related parameters */
-	bm->effort_reduction = readEconValue(bm->ecotest, infile, proportion_check, "effort_reduction");
-	bm->cripple_nboat = readEconValue(bm->ecotest, infile, proportion_check, "cripple_nboat");
-	bm->cripple_period = (int) readEconValue(bm->ecotest, infile, integer_check, "cripple_period");
-
-	/* Fuel cost characteristics */
-	counter = 12;
-	bm->FUELprms[fuel_intercept_id] = readEconValue(bm->ecotest, infile, no_checking, "fuel_intercept");
-	bm->FUELprms[trend_coefft_id] = readEconValue(bm->ecotest, infile, no_checking, "fuel_trend_coefft");
-	bm->FUELprms[auto_coefft_id] = readEconValue(bm->ecotest, infile, no_checking, "fuel_auto_coefft");
-
-	printf("********");
-	fflush(stdout);
-
-	/* Quota reconciliation */
-	bm->recon_buffer = readEconValue(bm->ecotest, infile, no_checking, "recon_buffer");
-
-	/* Newell et al lease price model coefficients */
-	bm->price_Coefft = readEconValue(bm->ecotest, infile, no_checking, "price_Coefft");
-	bm->price_CoefftSq = readEconValue(bm->ecotest, infile, no_checking, "price_CoefftSq");
-	bm->cost_Coefft = readEconValue(bm->ecotest, infile, no_checking, "cost_Coefft");
-	bm->prev_fill_Coefft = readEconValue(bm->ecotest, infile, no_checking, "prev_fill_Coefft");
-	bm->prev_fill_CoefftSq = readEconValue(bm->ecotest, infile, no_checking, "prev_fill_CoefftSq");
-	bm->part_fill_Coefft = readEconValue(bm->ecotest, infile, no_checking, "part_fill_Coefft");
-	bm->part_fill_CoefftSq = readEconValue(bm->ecotest, infile, no_checking, "part_fill_CoefftSq");
-	bm->bind_Coefft = readEconValue(bm->ecotest, infile, no_checking, "bind_Coefft");
-	bm->tac_trend_Coefft = readEconValue(bm->ecotest, infile, no_checking, "tac_trend_Coefft");
-	bm->const_Coefft = readEconValue(bm->ecotest, infile, no_checking, "const_Coefft");
-	bm->GDP_Coefft = readEconValue(bm->ecotest, infile, no_checking, "GDP_Coefft");
-
-	bm->minValue = readEconValue(bm->ecotest, infile, no_checking, "minValue");
-
-	if(!bm->minValue && bm->UseMinValue && (bm->flagLease == NZmodel))
-		quit("Can not have zero minimum value for Newell quota model as will need to take the log, please set to a balue (e.g. 0.01)\n");
-
-	/* Fleet switching and decomission parameters - from Thebaud et al 2006 and Guyader 2002 */
-	bm->decom_return_coefft = readEconValue(bm->ecotest, infile, no_checking, "decom_return_coefft");
-	bm->resale_coeff = readEconValue(bm->ecotest, infile, no_checking, "resale_coeff");
-	bm->decom_crew_coefft = readEconValue(bm->ecotest, infile, no_checking, "decom_crew_coefft");
-	bm->switch_return_coefft = readEconValue(bm->ecotest, infile, no_checking, "switch_return_coefft");
-	bm->switch_coefft = readEconValue(bm->ecotest, infile, no_checking, "switch_coefft");
-	bm->max_size_buffer = readEconValue(bm->ecotest, infile, no_checking, "max_size_buffer");
-	bm->min_size_buffer = readEconValue(bm->ecotest, infile, no_checking, "min_size_buffer");
-	bm->new_return_coefft = readEconValue(bm->ecotest, infile, no_checking, "new_return_coefft");
-	bm->new_coefft = readEconValue(bm->ecotest, infile, no_checking, "new_coefft");
-
-	flaglbs = (int) readEconValue(bm->ecotest, infile, binary_check, "flaglbs");
-
-	/* Buyback parameters */
-	readFisheryParam(bm, infile, "_buybackdate", buybackdate_id, integer_check);
-
-	/* Quota purchase coefficents */
-	bm->perm_coefft = readEconValue(bm->ecotest, infile, no_checking, "perm_coefft");
-	bm->buy_coefft = readEconValue(bm->ecotest, infile, no_checking, "buy_coefft");
-
-	/* Relative weighting of target species above other species in preferences */
-	bm->targetscale = readEconValue(bm->ecotest, infile, no_checking, "targetscale");
-
-	/* Proportions where buyng and selling kick-on/off */
-	bm->prop_within = readEconValue(bm->ecotest, infile, no_checking, "prop_within");
-	bm->prop_spareend = readEconValue(bm->ecotest, infile, no_checking, "prop_spareend");
-
-	/* Tax information */
-	readkeyprm_darray_checked(infile, no_checking, FixedMinTax, &FixedMinTaxi, &nsp, bm->K_num_tot_sp);
-
-
-    printf("********");
-	fflush(stdout);
-
-	printf("***** done \n");
-
-	/** Read Holland economic model specific parameters **/
-	if(!bm->MultiPlanEffort){
-		printf("Holland economics parameter file loading\n");
-		printf("0                                 100\n");
-		printf("*");
-		fflush(stdout);
-
-		bm->ITQ_think_ahead = (int) readEconValue(bm->ecotest, infile, integer_check, "ITQ_think_ahead");
-		bm->high_price = readEconValue(bm->ecotest, infile, no_checking, "high_price");
-
-		readkeyprm_darray_checked(infile, no_checking, midwcCEP_betarev, &midwcCEP_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, jigCEP_betarev, &jigCEP_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, midwcFP_betarev, &midwcFP_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dredgeBFS_betarev, &dredgeBFS_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, netFD_betarev, &netFD_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, netSH_betarev, &netSH_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, plineFVO_betarev, &plineFVO_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, pseineFVO_betarev, &pseineFVO_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, pseineFP_betarev, &pseineFP_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, trapBMS_betarev, &trapBMS_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, trapFD_betarev, &trapFD_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dtrawlBMS_betarev, &dtrawlBMS_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dtrawlCEP_betarev, &dtrawlCEP_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dtrawlFD_betarev, &dtrawlFD_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dtrawlFDB_betarev, &dtrawlFDB_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dtrawlFDO_betarev, &dtrawlFDO_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, midwcFD_betarev, &midwcFD_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dseineFDB_betarev, &dseineFDB_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dlineFD_betarev, &dlineFD_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dlineFVS_betarev, &dlineFVS_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dlineSH_betarev, &dlineSH_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, diveBG_betarev, &diveBG_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, pseineFVS_betarev, &pseineFVS_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, cullPIN_betarev, &cullPIN_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, recfish_betarev, &recfish_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, ptrawlPWN_betarev, &ptrawlPWN_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dtrawlFBP_betarev, &dtrawlFBP_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, midwcZL_betarev, &midwcZL_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, trapFDE_betarev, &trapFDE_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dlineFDE_betarev, &dlineFDE_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, netFDE_betarev, &netFDE_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, midwcPWN_betarev, &midwcPWN_betarevi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, mowMA_betarev, &mowMA_betarevi, &nsubfleet, bm->K_num_subfleet);
-
-		printf("****");
-		fflush(stdout);
-
-		readkeyprm_darray_checked(infile, no_checking, midwcCEP_minprob, &midwcCEP_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, jigCEP_minprob, &jigCEP_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, midwcFP_minprob, &midwcFP_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dredgeBFS_minprob, &dredgeBFS_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, netFD_minprob, &netFD_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, netSH_minprob, &netSH_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, plineFVO_minprob, &plineFVO_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, pseineFVO_minprob, &pseineFVO_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, pseineFP_minprob, &pseineFP_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, trapBMS_minprob, &trapBMS_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, trapFD_minprob, &trapFD_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dtrawlBMS_minprob, &dtrawlBMS_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dtrawlCEP_minprob, &dtrawlCEP_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dtrawlFD_minprob, &dtrawlFD_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dtrawlFDB_minprob, &dtrawlFDB_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dtrawlFDO_minprob, &dtrawlFDO_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, midwcFD_minprob, &midwcFD_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dseineFDB_minprob, &dseineFDB_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dlineFD_minprob, &dlineFD_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dlineFVS_minprob, &dlineFVS_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dlineSH_minprob, &dlineSH_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, diveBG_minprob, &diveBG_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, pseineFVS_minprob, &pseineFVS_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, cullPIN_minprob, &cullPIN_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, recfish_minprob, &recfish_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, ptrawlPWN_minprob, &ptrawlPWN_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dtrawlFBP_minprob, &dtrawlFBP_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, midwcZL_minprob, &midwcZL_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, trapFDE_minprob, &trapFDE_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, dlineFDE_minprob, &dlineFDE_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, netFDE_minprob, &netFDE_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, midwcPWN_minprob, &midwcPWN_minprobi, &nsubfleet, bm->K_num_subfleet);
-		readkeyprm_darray_checked(infile, no_checking, mowMA_minprob, &mowMA_minprobi, &nsubfleet, bm->K_num_subfleet);
-
-		printf("********");
-		fflush(stdout);
-
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcCEP, &TowTimemidwcCEPi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimejigCEP, &TowTimejigCEPi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcFP, &TowTimemidwcFPi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedredgeBFS, &TowTimedredgeBFSi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimenetFD, &TowTimenetFDi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimenetSH, &TowTimenetSHi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimeplineFVO, &TowTimeplineFVOi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFVO, &TowTimepseineFVOi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFP, &TowTimepseineFPi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimetrapFD, &TowTimetrapFDi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimetrapBMS, &TowTimetrapBMSi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlBMS, &TowTimedtrawlBMSi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlCEP, &TowTimedtrawlCEPi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFD, &TowTimedtrawlFDi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFDB, &TowTimedtrawlFDBi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFDO, &TowTimedtrawlFDOi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcFD, &TowTimemidwcFDi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedseineFDB, &TowTimedseineFDBi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFD, &TowTimedlineFDi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFVS, &TowTimedlineFVSi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineSH, &TowTimedlineSHi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimediveBG, &TowTimediveBGi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimepseineFVS, &TowTimepseineFVSi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimecullPIN, &TowTimecullPINi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimerecfish, &TowTimerecfishi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimeptrawlPWN, &TowTimeptrawlPWNi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedtrawlFBP, &TowTimedtrawlFBPi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcZL, &TowTimemidwcZLi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimetrapFDE, &TowTimetrapFDEi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimedlineFDE, &TowTimedlineFDEi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimenetFDE, &TowTimenetFDEi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemidwcPWN, &TowTimemidwcPWNi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, TowTimemowMA, &TowTimemowMAi, &ncells, bm->nbox);
-
-		printf("******");
-		fflush(stdout);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFPL, &ECONexpriceFPLi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFPS, &ECONexpriceFPSi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFPO, &ECONexpriceFPOi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVS, &ECONexpriceFVSi, &ncells, bm->nbox);
-
-		printf("**");
-		fflush(stdout);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVD, &ECONexpriceFVDi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVV, &ECONexpriceFVVi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVB, &ECONexpriceFVBi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVT, &ECONexpriceFVTi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFVO, &ECONexpriceFVOi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFMM, &ECONexpriceFMMi, &ncells, bm->nbox);
-
-		printf("**");
-		fflush(stdout);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFMN, &ECONexpriceFMNi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFBP, &ECONexpriceFBPi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDD, &ECONexpriceFDDi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDS, &ECONexpriceFDSi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDB, &ECONexpriceFDBi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDC, &ECONexpriceFDCi, &ncells, bm->nbox);
-
-		printf("**");
-		fflush(stdout);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDE, &ECONexpriceFDEi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDF, &ECONexpriceFDFi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDM, &ECONexpriceFDMi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDP, &ECONexpriceFDPi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceFDO, &ECONexpriceFDOi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHB, &ECONexpriceSHBi, &ncells, bm->nbox);
-
-		printf("**");
-		fflush(stdout);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHD, &ECONexpriceSHDi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHC, &ECONexpriceSHCi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHR, &ECONexpriceSHRi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSSK, &ECONexpriceSSKi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSHP, &ECONexpriceSHPi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSB, &ECONexpriceSBi, &ncells, bm->nbox);
-
-		printf("**");
-		fflush(stdout);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceSP, &ECONexpriceSPi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceREP, &ECONexpriceREPi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpricePIN, &ECONexpricePINi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWDG, &ECONexpriceWDGi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHB, &ECONexpriceWHBi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHS, &ECONexpriceWHSi, &ncells, bm->nbox);
-
-		printf("**");
-		fflush(stdout);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceWHT, &ECONexpriceWHTi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceCEP, &ECONexpriceCEPi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpricePWN, &ECONexpricePWNi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFS, &ECONexpriceBFSi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFD, &ECONexpriceBFDi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBFF, &ECONexpriceBFFi, &ncells, bm->nbox);
-
-		printf("**");
-		fflush(stdout);
-
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBG, &ECONexpriceBGi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBMS, &ECONexpriceBMSi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBMD, &ECONexpriceBMDi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBML, &ECONexpriceBMLi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceZL, &ECONexpriceZLi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceMA, &ECONexpriceMAi, &ncells, bm->nbox);
-		readkeyprm_darray_checked(infile, no_checking, ECONexpriceBD, &ECONexpriceBDi, &ncells, bm->nbox);
-
-		printf("*** done \n");
-	}
-	printf("* done \n");
-
-	fclose(infile);
-	return TRUE;
-}
-
-/**
- *	\brief Free economic arrays
- *
- */
-void freeEconomic(MSEBoxModel *bm)
-{
-
-	if(!bm->flagecon_on){
-		/* Not using economics so skip it */
-		printf("Skip freeing assessment specific arrays\n");
-		return;
-	}
-
-	printf("Freeing economic specific arrays\n");
-	c_free2d(EconIndicatorInputNames);
-	c_free2d(entryInputNames);
-	c_free2d(econInputNames);
-
-	free1d(all_pi);
-	free1d(any2spare);
-	free1d(ax);
-	i_free1d(best_subfleet);
-	i_free2d(boats_free);
-
-	i_free2d(boats_new);
-	free1d(bx);
-	free1d(cx);
-	d_free1d(dx);
-	d_free1d(ex);
-	free1d(maxTargetCatch);
-	free4d(friendship_netwk);
-	free1d(max_demand);
-	free3d(net_return);
-	free1d(new_effort);
-	free1d(old_effort);
-	free1d(orig_pi);
-	free4d(pi);
-	free1d(portweight);
-	free3d(prop_tow_time);
-	free1d(raw_pi);
-	i_free1d(redo_effort);
-	i_free1d(tempTarget);
-	free1d(tradeable_quota);
-	free2d(tot_marg_rent);
-	free4d(RegCatch);
-	free2d(tot_cumcatch);
-	free2d(quota_left);
-	free2d(totland);
-	d_free1d(quota_check);
-
-	printf("Freeing economics arrays\n");
-	d_free5d(bm->BlackBook);
-	free4d(bm->BoxAlloc);
-	free3d(bm->ECON_INDprms);
-	d_free5d(bm->ECONexprice);
-	free4d(bm->EffortSchedule);
-	free4d(bm->MargProfit);
-	free4d(bm->MargRent);
-	free4d(bm->MonthAlloc);
-	free4d(bm->QuotaAlloc);
-	d_free4d(bm->QuotaTrade);
-	d_free5d(bm->SpatialBlackBook);
-	free4d(bm->SpatialCPUE);
-	free4d(bm->SpatialDisPUE);
-	free4d(bm->SpatialVPUE);
-	i_free3d(bm->SUBFISHERYtarget);
-	free3d(bm->SUBFLEET_ECONprms);
-	i_free2d(bm->Trades);
-	i_free3d(bm->EffortTrades);
-
-//	freeEconTimeSeries(&bm->tsGDP);
-	/* Free the bm->tsGDP time series. Tried to call freeEconTimeSeries
-	 * but it dumped core so do it by hand.
-	 */
-	//tsFree(&bm->tsGDP->ts);
-	if (bm->tsGDP->ts.varname != NULL) {
-		int i;
-		for (i = 0; i < bm->tsGDP->ts.nv; ++i) {
-
-			if (bm->tsGDP->ts.varname[i] != NULL)
-				free(bm->tsGDP->ts.varname[i]);
-			if (bm->tsGDP->ts.varunit[i] != NULL)
-				free(bm->tsGDP->ts.varunit[i]);
-
-		}
-		free(bm->tsGDP->ts.varname);
-		free(bm->tsGDP->ts.varunit);
-	}
-
-	dfFree(bm->tsGDP->ts.df);
-	free(bm->tsGDP);
-
-	/* Free the economic structure*/
-	freeEconomicStruct(bm);
-	return;
-}
-
-/**
- * \brief Allocate the economic arrays prior to loading data from the
- *	economic input arrays.
- *
- *
- */
-void economicPreLoadArrayAllocation(MSEBoxModel *bm)
-{
-	bm->BlackBook = AllocInit5DArrayDouble(K_num_BBook_prms, 12, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
-	bm->BoxAlloc = AllocInit4DArrayDouble(3, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
-	bm->ECON_INDprms = AllocInit3DArrayDouble(K_num_entry_indabc, K_ecolharvest_indicators, K_econ_indicators, 0.0);
-	bm->ECONexprice = AllocInit5DArrayDouble(3, bm->nbox, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
-	bm->EffortSchedule = AllocInit4DArrayDouble(4, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
-	bm->MargProfit = AllocInit4DArrayDouble(12, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
-	bm->MargRent = AllocInit4DArrayDouble(12, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
-	bm->MonthAlloc = AllocInit4DArrayDouble(12, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
-	bm->QuotaAlloc = AllocInit4DArrayDouble(K_num_sp_econ_prms, bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
-	bm->QuotaTrade = AllocInit4DArrayDouble(2, bm->K_num_tot_sp, bm->K_num_fisheries, bm->K_num_fisheries, 0.0);
-	bm->SpatialBlackBook = AllocInit5DArrayDouble(K_num_BBook_prms, bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
-	bm->SpatialCPUE = AllocInit4DArrayDouble(bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
-	bm->SpatialVPUE = AllocInit4DArrayDouble(bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
-	bm->SpatialDisPUE = AllocInit4DArrayDouble(bm->nbox, 12, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
-	bm->SUBFISHERYtarget = (int ***)AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
-	bm->SUBFLEET_ECONprms = AllocInit3DArrayDouble(K_sub_fleet_params, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
-	bm->Trades = AllocInit2DArrayInt(bm->K_num_tot_sp, 12, 0);
-	bm->EffortTrades = AllocInit3DArrayInt(bm->K_num_fisheries, 12, 2, 0);
-}
-
-/**
- * \brief Allocate the economic arrays after loading data from the
- *	economic input arrays.
- *
- */
-void economicPostLoadArrayAllocation(MSEBoxModel *bm)
-{
-	int maxmonth = 12;
-	int totpi = bm->K_num_subfleet * bm->K_num_fisheries * maxmonth;
-
-	/* Create economic arrays */
-	all_pi = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
-	any2spare = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
-	ax = AllocInit1DArrayDouble(totpi, 0.0);
-	best_subfleet = AllocInit1DArrayInt(bm->K_num_fisheries, 0);
-
-	boats_free = AllocInit2DArrayInt(bm->K_num_subfleet, bm->K_num_fisheries, 0);
-	boats_new = AllocInit2DArrayInt(bm->K_num_subfleet, bm->K_num_fisheries, 0);
-
-	bx = AllocInit1DArrayDouble(totpi, 0.0);
-	cx = AllocInit1DArrayDouble(totpi, 0.0);
-	dx = AllocInit1DArrayDouble(totpi, 0.0);
-	ex = AllocInit1DArrayDouble(totpi, 0.0);
-
-	friendship_netwk = AllocInit4DArrayDouble(bm->K_num_subfleet, bm->K_num_subfleet, bm->K_num_fisheries, bm->K_num_fisheries, 1.0);
-	max_demand = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
-	maxTargetCatch = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
-	net_return = AllocInit3DArrayDouble(2, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
-	new_effort = AllocInit1DArrayDouble(12, 0.0);
-	old_effort = AllocInit1DArrayDouble(12, 0.0);
-	orig_pi = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
-	pi = AllocInit4DArrayDouble(bm->K_num_tot_sp, maxmonth, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
-	portweight = AllocInit1DArrayDouble(bm->K_num_ports, 0.0);
-	prop_tow_time = AllocInit3DArrayDouble(bm->nbox, bm->K_num_subfleet, bm->K_num_fisheries, 1.0);
-	quota_left = AllocInit2DArrayDouble(bm->K_num_reg, bm->K_num_tot_sp, 0.0);
-	quota_check = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
-	raw_pi = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
-	redo_effort = AllocInit1DArrayInt(12, 0);
-	RegCatch = AllocInit4DArrayDouble(bm->K_num_tot_sp, bm->K_num_reg, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
-	tempTarget = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
-	tradeable_quota = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
-	tot_cumcatch = AllocInit2DArrayDouble(bm->K_num_reg, bm->K_num_tot_sp, 0.0);
-	totland = AllocInit2DArrayDouble(bm->K_num_reg, bm->K_num_tot_sp, 0.0);
-	tot_marg_rent = AllocInit2DArrayDouble(bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 }

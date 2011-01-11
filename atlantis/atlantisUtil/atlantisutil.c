@@ -14,141 +14,140 @@
  Revisions:      2/1/2008 Moved all code out of atlantismain except the main function.
 
 
-	15-Feb_2008 Bec Gorton
+ 15-Feb_2008 Bec Gorton
 
-	Fixed a bug in the initialisation of the bm->regionalData array.
-	It was indexing the array as
+ Fixed a bug in the initialisation of the bm->regionalData array.
+ It was indexing the array as
 
-	bm->RegionalData[i][b][sp] = 1.0;
+ bm->RegionalData[i][b][sp] = 1.0;
 
-	and it should be
+ and it should be
 
-	bm->RegionalData[sp][b][i] = 1.0;
+ bm->RegionalData[sp][b][i] = 1.0;
 
-	26-05-2008 Bec Gorton
-	Changed all references from bm->VERTind to the tracer arrays associated with
-	each functional group.
+ 26-05-2008 Bec Gorton
+ Changed all references from bm->VERTind to the tracer arrays associated with
+ each functional group.
 
-	14-06-2008 Bec Gorton
-	Updated code to dynamically build the bm->dinfo array instead of
-	reading in a blank file on start up.
+ 14-06-2008 Bec Gorton
+ Updated code to dynamically build the bm->dinfo array instead of
+ reading in a blank file on start up.
 
-	23-12-2008 Resized the following arrays:
+ 23-12-2008 Resized the following arrays:
 
-	bm->mS = AllocInit3DArrayDouble(2, 4, bm->K_num_vert_sp, 0.0); to
+ bm->mS = Util_Alloc_Init_3D_Double(2, 4, bm->K_num_vert_sp, 0.0); to
 
-	bm->mS = AllocInit2DArrayDouble(4, bm->K_num_vert_sp, 0.0); As the implicit
-	mortality due to seabirds and fishing is now being combined into a single parameter.
+ bm->mS = Util_Alloc_Init_2D_Double(4, bm->K_num_vert_sp, 0.0); As the implicit
+ mortality due to seabirds and fishing is now being combined into a single parameter.
 
-	The age diet availability of invertebrates for consumption by vertebrates
-	bm->pSPageeat = AllocInit3DArrayDouble(Not_age_specific_id, bm->K_num_cohorts, bm->K_num_vert_sp, 0.0); to:
-	bm->pSPageeat = AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
-	This means this array can be referenced by the groupCode instead of the AGE_PREY_id values.
+ The age diet availability of invertebrates for consumption by vertebrates
+ bm->pSPageeat = Util_Alloc_Init_3D_Double(Not_age_specific_id, bm->K_num_max_cohort, bm->K_num_vert_sp, 0.0); to:
+ bm->pSPageeat = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+ This means this array can be referenced by the groupCode instead of the AGE_PREY_id values.
 
-	02-02-2009 Bec Gorton
-	Moved the freeing of the economic arrays in the bm structure into the freeEconomic
-	function in this file instead of them being freed in the shutdownmodel function. This
-	means that we can check to see if the economic module is on - if not these
-	arrays should not be freed.
-	Also added checks before calling freeassess and freeeconomic so these are
-	only called if these modules are on in the model.
+ 02-02-2009 Bec Gorton
+ Moved the freeing of the economic arrays in the bm structure into the Economic_Free
+ function in this file instead of them being freed in the shutdownmodel function. This
+ means that we can check to see if the economic module is on - if not these
+ arrays should not be freed.
+ Also added checks before calling freeassess and freeeconomic so these are
+ only called if these modules are on in the model.
 
-	02-04-2009 Bec Gorton
-	Moved the function call that frees up the box geometry to after the call
-	that frees up the eoclogy structure. The ecology structure now needs to
-	free up the home range memory allocated in setupHomeRanges. A new function
-	has been added to atbiolsetup.c that will free this up. This needs to be
-	called before the code to free up the boxes.
-
-
-	22-04-2009 Bec Gorton
-	Removed the bm->fisheryParamNAME and SP_FISHERYprmsName arrays.
-	Moved all the IO related functions to atIOUtil.c
-
-	10-06-2009 Bec Gorton
-	Added support for rolling log files. The log file will be closed when it gets larger
-	than MAX_LOG_FILE_SIZE and a new one will be opened. The log file names are simply logD where D
-	starts at 1 and is incremented when a new log file is opened.
+ 02-04-2009 Bec Gorton
+ Moved the function call that frees up the box geometry to after the call
+ that frees up the eoclogy structure. The ecology structure now needs to
+ free up the home range memory allocated in setupHomeRanges. A new function
+ has been added to atbiolsetup.c that will free this up. This needs to be
+ called before the code to free up the boxes.
 
 
-	22-May-2009 Bec Gorton
-	Changed the ncopen calls to use sjw_ncopen. This function checks that the
-	netcdf file exits before calling ncopen which will crash if the file is not
-	found.
+ 22-04-2009 Bec Gorton
+ Removed the bm->fisheryParamNAME and SP_FISHERYprmsName arrays.
+ Moved all the IO related functions to atIOUtil.c
+
+ 10-06-2009 Bec Gorton
+ Added support for rolling log files. The log file will be closed when it gets larger
+ than MAX_LOG_FILE_SIZE and a new one will be opened. The log file names are simply logD where D
+ starts at 1 and is incremented when a new log file is opened.
 
 
-	07-07-2009 Bec Gorton
-	Moved the speciesParamStrings into this file - these are now setup in the atlantisUtil
-	lib so they can be used in the fishery and management libs.
-	Also started adding support for the fishery definition file to be read in. So there is now
-	an additional command line argument - the fishery definition file. Useage now includes:
-		-p fisheries.csv
-
-	28-10-2009 Bec Gorton
-	Changed array sizes and references to get rid of the K_num_fished_sp, K_num_impacted_sp
-	and K_num_fishedTac references.
-
-	30-10-2009 Bec Gorton
-	Added the closeAtlantisOutputFile function.
-
-	03-11-2009 Bec Gorton
-	Removed the SPtoCATid array as these values are no longer required
-
-	04-11-2009 Bec Gorton
-	Merged in Beths bycatch incentive code - revision 961.
-
-	05-11-2009 Bec Gorton
-	Trunk merge 1064. Added support for the Q10 parameter to be specified for each functional group.
-
-	14-12-2009 Bec Gorton
-	Trunk merge 1424. Added the calcMLinearMort, calcMQuadMort and calcMPredMort arrays to store different mortality values.
+ 22-May-2009 Bec Gorton
+ Changed the ncopen calls to use sjw_ncopen. This function checks that the
+ netcdf file exits before calling ncopen which will crash if the file is not
+ found.
 
 
-	15-12-2009 Bec Gorton
-	Trunk merge 1439 - Added the code to read in the clamlinkage input file.
+ 07-07-2009 Bec Gorton
+ Moved the speciesParamStrings into this file - these are now setup in the atlantisUtil
+ lib so they can be used in the fishery and management libs.
+ Also started adding support for the fishery definition file to be read in. So there is now
+ an additional command line argument - the fishery definition file. Useage now includes:
+ -p fisheries.csv
 
-	19-01-2010 Bec Gorton
-	Removed the bm->PREYid array as its no longer used!
-	Updated the headers that are included.
-	Removed the code that read in the fstatistic_blank.nc netcdf file. This is replaced
-	with a call to the harvest library to build the tracers as the biology tracers are now created.
-	Moved the Distance_to_Port call into the Manage_init function so it can be private to the
-	management library.
-	Deleted the bm->SPnid2guild, bm->SPmove2guild and bm->PREYid arrays.
-	The FFCDR array has been moved out of the bm and into the harvest library,
-	( as have the bm->tscatchid, bm->tsdiscardid, bm->harvestindx, bm->harvestindxNAME and bm->TotCumCatch variables).
+ 28-10-2009 Bec Gorton
+ Changed array sizes and references to get rid of the K_num_fished_sp, K_num_impacted_sp
+ and K_num_fishedTac references.
 
-	29-01-2010 Bec Gorton
-	Removed the bm->fisheryName array. How using the FisheryArray[nf].fisheryCode.
+ 30-10-2009 Bec Gorton
+ Added the Util_Close_Output_File function.
 
-	16-02-2010 Bec Gorton
-	Added the setupParamStrings function to this library - it was in the biology lib.
+ 03-11-2009 Bec Gorton
+ Removed the SPtoCATid array as these values are no longer required
 
-	25-02-2010 Bec Gorton
-	Moved the model setup code back into the atlantis main module. We no longer need to use the test interface that
-	meant they had to separate.
+ 04-11-2009 Bec Gorton
+ Merged in Beths bycatch incentive code - revision 961.
 
-	26-02-2010 Bec Gorton
-	Moved the functions that were defined in the atlog.h header file:
-		logx_result
-		lognorm_distrib
-		Mich_Ment
-	out of the eoclogy lib into the util library and deleted the atlog.h file from the repository/.
+ 05-11-2009 Bec Gorton
+ Trunk merge 1064. Added support for the Q10 parameter to be specified for each functional group.
+
+ 14-12-2009 Bec Gorton
+ Trunk merge 1424. Added the calcMLinearMort, calcMQuadMort and calcMPredMort arrays to store different mortality values.
 
 
-	04-05-2010 Bec Gorton
-	Added new functions to get calculate the scaling factor from the given change parameter arrays.
+ 15-12-2009 Bec Gorton
+ Trunk merge 1439 - Added the code to read in the clamlinkage input file.
 
-	05-05-2010 Bec Gorton
-	Added code to setupParamStrings() that will set up the paramString values
-	for the new Q10 algorithm.
+ 19-01-2010 Bec Gorton
+ Removed the bm->PREYid array as its no longer used!
+ Updated the headers that are included.
+ Removed the code that read in the fstatistic_blank.nc netcdf file. This is replaced
+ with a call to the harvest library to build the tracers as the biology tracers are now created.
+ Moved the Distance_to_Port call into the Manage_init function so it can be private to the
+ management library.
+ Deleted the bm->SPnid2guild, bm->SPmove2guild and bm->PREYid arrays.
+ The FFCDR array has been moved out of the bm and into the harvest library,
+ ( as have the bm->tscatchid, bm->tsdiscardid, bm->harvestindx, bm->harvestindxNAME and bm->TotCumCatch variables).
 
-	There is now an additional method of implementing temperature correction based on work by Gary G.
-	The new parameters to implement this are now read in from the input file. These are not compulsory unless the
-	q10_method_id method is set to 1 in which case ecol_readSpeciesParam will display an error message and quit.
+ 29-01-2010 Bec Gorton
+ Removed the bm->fisheryName array. How using the FisheryArray[nf].fisheryCode.
+
+ 16-02-2010 Bec Gorton
+ Added the Util_Setup_Species_Param_Strings function to this library - it was in the biology lib.
+
+ 25-02-2010 Bec Gorton
+ Moved the model setup code back into the atlantis main module. We no longer need to use the test interface that
+ meant they had to separate.
+
+ 26-02-2010 Bec Gorton
+ Moved the functions that were defined in the atlog.h header file:
+ Util_Logx_Result
+ Util_Lognorm_Distrib
+ Util_Mich_Ment
+ out of the eoclogy lib into the util library and deleted the atlog.h file from the repository/.
+
+
+ 04-05-2010 Bec Gorton
+ Added new functions to get calculate the scaling factor from the given change parameter arrays.
+
+ 05-05-2010 Bec Gorton
+ Added code to Util_Setup_Species_Param_Strings() that will set up the paramString values
+ for the new Q10 algorithm.
+
+ There is now an additional method of implementing temperature correction based on work by Gary G.
+ The new parameters to implement this are now read in from the input file. These are not compulsory unless the
+ q10_method_id method is set to 1 in which case ecol_readSpeciesParam will display an error message and quit.
 
  *********************************************************************/
-
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -179,17 +178,16 @@ char **cohortParamStrings;
  *
  */
 
-char *getFisheryName(MSEBoxModel *bm, int fisheryIndex) {
+char *Util_Get_Fishery_Name(MSEBoxModel *bm, int fisheryIndex) {
 	if (fisheryIndex == recfish_id)
 		return "REC";
 	return FisheryArray[fisheryIndex].fisheryCode;
 }
 
-
 /**
  * \brief Close the given output file if the given pointer is not null.
  */
-void closeAtlantisOutputFile(FILE *fp) {
+void Util_Close_Output_File(FILE *fp) {
 	if (fp != NULL)
 		fclose(fp);
 }
@@ -201,26 +199,24 @@ void closeAtlantisOutputFile(FILE *fp) {
  *
  *
  */
-int getFisheryIndex(MSEBoxModel *bm, char *strPtr) {
+int Util_Get_Fishery_Index(MSEBoxModel *bm, char *strPtr) {
 	int returnValue = -1;
 	int nf;
 
 	if (strcmp(strPtr, "REC") == 0)
 		return recfish_id;
-	else{
-		for(nf = 0; nf < bm->K_num_fisheries; nf++){
-			if(strcmp(strPtr, FisheryArray[nf].fisheryCode) == 0)
+	else {
+		for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+			if (strcmp(strPtr, FisheryArray[nf].fisheryCode) == 0)
 				return nf;
 		}
 	}
 
-	if(returnValue == -1)
-		quit("getFisheryName - fishery code %s not recognised", strPtr);
+	if (returnValue == -1)
+		quit("Util_Get_Fishery_Name - fishery code %s not recognised", strPtr);
 
 	return returnValue;
 }
-
-
 
 /**
  *	\brief Setup the array of species parameter strings.
@@ -228,11 +224,10 @@ int getFisheryIndex(MSEBoxModel *bm, char *strPtr) {
  *	These are used to read in values from the input file.
  *
  */
-void setupParamStrings(MSEBoxModel *bm)
-{
+void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	// Need to move this into a seperate function.
-	paramStrings = (char **)c_alloc2d(25, tot_prms);
-    cohortParamStrings = (char **)c_alloc2d(25, cohortDepParams);
+	paramStrings = (char **) c_alloc2d(25, tot_prms);
+	cohortParamStrings = (char **) c_alloc2d(25, cohortDepParams);
 
 	sprintf(paramStrings[flag_id], "%s", "flag");
 	sprintf(paramStrings[flagdem_id], "%s", "flagdem");
@@ -342,12 +337,12 @@ void setupParamStrings(MSEBoxModel *bm)
 	sprintf(paramStrings[sat_id], "%s", "_sat");
 	sprintf(paramStrings[FSBDR_id], "%s", "FSBDR_");
 
-    sprintf(paramStrings[flux_thresh_id], "%s", "thresh");
-    sprintf(paramStrings[flux_damp_id], "%s", "damp");
+	sprintf(paramStrings[flux_thresh_id], "%s", "thresh");
+	sprintf(paramStrings[flux_damp_id], "%s", "damp");
 
-    sprintf(cohortParamStrings[mL_T15_id], "%s", "mL_");
-    sprintf(cohortParamStrings[mQ_T15_id], "%s", "mQ_");
-    sprintf(cohortParamStrings[Time_Spawn_id], "%s", "_Time_Spawn");
+	sprintf(cohortParamStrings[mL_T15_id], "%s", "mL_");
+	sprintf(cohortParamStrings[mQ_T15_id], "%s", "mQ_");
+	sprintf(cohortParamStrings[Time_Spawn_id], "%s", "_Time_Spawn");
 
 	sprintf(paramStrings[mindepth_id], "%s", "_mindepth");
 	sprintf(paramStrings[maxdepth_id], "%s", "_maxdepth");
@@ -356,140 +351,141 @@ void setupParamStrings(MSEBoxModel *bm)
 
 	/* The fisheries params */
 	sprintf(paramStrings[flagfish_id], "%s", "flagfish");
-	sprintf(paramStrings[access_thru_wc_id], "%s", "flag_access_thru_wc_" );
+	sprintf(paramStrings[access_thru_wc_id], "%s", "flag_access_thru_wc_");
 	sprintf(paramStrings[tier_id], "%s", "tier");
 	sprintf(paramStrings[regionalSP_id], "%s", "regionalSP");
 	sprintf(paramStrings[basketSP_id], "%s", "basketSP");
 	sprintf(paramStrings[basket_size_id], "%s", "basket_size");
 	sprintf(paramStrings[coType_id], "%s", "coType_");
 
+	bm->SP_FISHERYprmsName = (char **) c_alloc2d(100, tot_sp_specif_fishing_prms);
+	sprintf(bm->SP_FISHERYprmsName[sel_id], "%s", "sel_");
+	sprintf(bm->SP_FISHERYprmsName[flagQchange_id], "%s", "flagQchange_");
+	sprintf(bm->SP_FISHERYprmsName[Q_num_changes_id], "%s", "_q_changes");
+	sprintf(bm->SP_FISHERYprmsName[q_id], "%s", "q_");
+	sprintf(bm->SP_FISHERYprmsName[mFC_start_age_id], "%s", "_mFC_startage");
+	sprintf(bm->SP_FISHERYprmsName[mFC_num_changes_id], "%s", "_mFC_changes");
+	sprintf(bm->SP_FISHERYprmsName[mFC_id], "%s", "mFC_");
+	sprintf(bm->SP_FISHERYprmsName[flagFchange_id], "%s", "flagFchange_");
+	sprintf(bm->SP_FISHERYprmsName[flaghabitat_id], "%s", "flaghabitat_");
+	sprintf(bm->SP_FISHERYprmsName[flagescapement_id], "%s", "flagescapement_");
+	sprintf(bm->SP_FISHERYprmsName[flagF_id], "%s", "flagF_");
+	sprintf(bm->SP_FISHERYprmsName[Ka_escape_id], "%s", "Ka_escape_");
+	sprintf(bm->SP_FISHERYprmsName[Kb_escape_id], "%s", "Kb_escape_");
+	sprintf(bm->SP_FISHERYprmsName[flagdiscard_id], "%s", "flagdiscard_");
+	sprintf(bm->SP_FISHERYprmsName[flagchangeDISCRD_id], "%s", "flagchangeDISCRD_");
+	sprintf(bm->SP_FISHERYprmsName[DISCRD_num_changes_id], "%s", "_discard_changes");
+	sprintf(bm->SP_FISHERYprmsName[FFCDR_id], "%s", "FFCDR_");
+	sprintf(bm->SP_FISHERYprmsName[FC_thresh_id], "%s", "FC_thresh_");
+	sprintf(bm->SP_FISHERYprmsName[FC_high_thresh_id], "%s", "FC_high_thresh_");
+	sprintf(bm->SP_FISHERYprmsName[FCthreshli_id], "%s", "FCthreshli_");
+	sprintf(bm->SP_FISHERYprmsName[k_retain_id], "%s", "k_retain_");
+	sprintf(bm->SP_FISHERYprmsName[incidmort_id], "%s", "incidmort_");
+	sprintf(bm->SP_FISHERYprmsName[k_waste_id], "%s", "k_waste_");
+	sprintf(bm->SP_FISHERYprmsName[p_escape_id], "%s", "p_escape_");
+	sprintf(bm->SP_FISHERYprmsName[TAC_num_changes_id], "%s", "_TAC_changes");
+	sprintf(bm->SP_FISHERYprmsName[flagimposecatch_id], "%s", "flagimposecatch_");
+	sprintf(bm->SP_FISHERYprmsName[imposecatchstart_id], "%s", "imposecatchstart_");
+	sprintf(bm->SP_FISHERYprmsName[imposecatchend_id], "%s", "imposecatchend_");
+	sprintf(bm->SP_FISHERYprmsName[FC_reportscale_id], "%s", "reportscale_");
+	sprintf(bm->SP_FISHERYprmsName[trip_lim_id], "%s", "TripLimit_");
+	sprintf(bm->SP_FISHERYprmsName[co_sp_catch_id], "%s", "co_sp_catch_");
+	sprintf(bm->SP_FISHERYprmsName[co_sp_catch2_id], "%s", "co_sp_catch2_");
+	sprintf(bm->SP_FISHERYprmsName[prop_spawn_close_id], "%s", "prop_spawn_close_");
+	sprintf(bm->SP_FISHERYprmsName[TAC_id], "%s", "TAC_");
+	sprintf(bm->SP_FISHERYprmsName[FC_case_id], "%s", "FC_case");
+	sprintf(bm->SP_FISHERYprmsName[avail_id], "%s", "avail_");
+	sprintf(bm->SP_FISHERYprmsName[saleprice_id], "%s", "saleprice");
+	sprintf(bm->SP_FISHERYprmsName[tax_id], "%s", "tax");
+	sprintf(bm->SP_FISHERYprmsName[deemedvalue_id], "%s", "deemed");
 
-
-
-	bm->SP_FISHERYprmsName = (char **)c_alloc2d(100, tot_sp_specif_fishing_prms);
-	sprintf(bm->SP_FISHERYprmsName[sel_id],"%s", "sel_");
-	sprintf(bm->SP_FISHERYprmsName[flagQchange_id],"%s","flagQchange_");
-	sprintf(bm->SP_FISHERYprmsName[Q_num_changes_id],"%s","_q_changes");
-	sprintf(bm->SP_FISHERYprmsName[q_id],"%s", "q_");
-	sprintf(bm->SP_FISHERYprmsName[mFC_start_age_id],"%s","_mFC_startage");
-	sprintf(bm->SP_FISHERYprmsName[mFC_num_changes_id],"%s","_mFC_changes");
-	sprintf(bm->SP_FISHERYprmsName[mFC_id],"%s", "mFC_");
-	sprintf(bm->SP_FISHERYprmsName[flagFchange_id],"%s","flagFchange_");
-	sprintf(bm->SP_FISHERYprmsName[flaghabitat_id],"%s","flaghabitat_");
-	sprintf(bm->SP_FISHERYprmsName[flagescapement_id],"%s","flagescapement_");
-	sprintf(bm->SP_FISHERYprmsName[flagF_id],"%s","flagF_");
-	sprintf(bm->SP_FISHERYprmsName[Ka_escape_id],"%s","Ka_escape_");
-	sprintf(bm->SP_FISHERYprmsName[Kb_escape_id],"%s","Kb_escape_");
-	sprintf(bm->SP_FISHERYprmsName[flagdiscard_id],"%s","flagdiscard_");
-	sprintf(bm->SP_FISHERYprmsName[flagchangeDISCRD_id],"%s","flagchangeDISCRD_");
-	sprintf(bm->SP_FISHERYprmsName[DISCRD_num_changes_id],"%s","_discard_changes");
-	sprintf(bm->SP_FISHERYprmsName[FFCDR_id],"%s","FFCDR_");
-	sprintf(bm->SP_FISHERYprmsName[FC_thresh_id],"%s","FC_thresh_");
-	sprintf(bm->SP_FISHERYprmsName[FC_high_thresh_id],"%s","FC_high_thresh_");
-	sprintf(bm->SP_FISHERYprmsName[FCthreshli_id],"%s","FCthreshli_");
-	sprintf(bm->SP_FISHERYprmsName[k_retain_id],"%s","k_retain_");
-	sprintf(bm->SP_FISHERYprmsName[incidmort_id],"%s","incidmort_");
-	sprintf(bm->SP_FISHERYprmsName[k_waste_id],"%s","k_waste_");
-	sprintf(bm->SP_FISHERYprmsName[p_escape_id],"%s","p_escape_");
-	sprintf(bm->SP_FISHERYprmsName[TAC_num_changes_id],"%s","_TAC_changes");
-	sprintf(bm->SP_FISHERYprmsName[flagimposecatch_id],"%s","flagimposecatch_");
-	sprintf(bm->SP_FISHERYprmsName[imposecatchstart_id],"%s","imposecatchstart_");
-	sprintf(bm->SP_FISHERYprmsName[imposecatchend_id],"%s","imposecatchend_");
-	sprintf(bm->SP_FISHERYprmsName[FC_reportscale_id],"%s","reportscale_");
-	sprintf(bm->SP_FISHERYprmsName[trip_lim_id],"%s","TripLimit_");
-	sprintf(bm->SP_FISHERYprmsName[co_sp_catch_id],"%s","co_sp_catch_");
-	sprintf(bm->SP_FISHERYprmsName[co_sp_catch2_id],"%s","co_sp_catch2_");
-	sprintf(bm->SP_FISHERYprmsName[prop_spawn_close_id],"%s","prop_spawn_close_");
-	sprintf(bm->SP_FISHERYprmsName[TAC_id],"%s", "TAC_");
-	sprintf(bm->SP_FISHERYprmsName[FC_case_id],"%s", "FC_case");
-	sprintf(bm->SP_FISHERYprmsName[avail_id],"%s", "avail_");
-
-
-
-
-//#define sel_id 0
-//#define flagQchange_id 1
-//#define Q_num_changes_id 2
-//#define q_id 3
-//#define flaghabitat_id 4
-//#define flagescapement_id 5
-//#define p_escape_id 6
-//#define Ka_escape_id 7
-//#define Kb_escape_id 8
-//#define flagdiscard_id 9
-//#define flagchangeDISCRD_id 10
-//#define DISCRD_num_changes_id 11
-//#define FFCDR_id 12
-//#define FCthreshli_id 13
-//#define k_retain_id 14
-//#define k_waste_id 15
-//#define FC_thresh_id 16
-//#define TAC_id 17
-//#define FC_high_thresh_id 18
-//#define flagimposecatch_id 19
-//#define imposecatchstart_id 20
-//#define imposecatchend_id 21
-//#define saleprice_id 22
-//#define catch_allowed 23				/* Catch currently allowed to take (quota - cumulative catch) */
-//#define flagquota_id 24
-//#define marketwgt_id 25					/* Market weighting for amount of fish feed to each market */
-//#define co_sp_catch_id 26			    /* ID of companion in companion TAC */
-//#define flagF_id 27					    /* flag indicating whether fishing mortalities being used instead of effort model */
-//#define mFC_id 28
-//#define mFC_num_changes_id 29
-//#define flagFchange_id 30
-//#define desired_chrt_id 31
-//#define origprice_id 32
-//#define co_sp_catch2_id 33			    /* ID of companion in companion TAC */
-//#define incidmort_id 34
-//#define TAC_num_changes_id 35
-//#define mFC_start_age_id 36
-//#define FC_reportscale_id 37
-//#define TACvsMPA_id 38					/* Whether to reduce q to reflect effects of seasonal spawning season closures */
-//#define prop_spawn_close_id 39
-//#define trip_lim_id 40
-//#define phase_out_id 41					/* Day of run when TAC should be phased out completely */
-//#define phase_start_id 42				/* Day of run when TAC phase out begins */
+	//#define sel_id 0
+	//#define flagQchange_id 1
+	//#define Q_num_changes_id 2
+	//#define q_id 3
+	//#define flaghabitat_id 4
+	//#define flagescapement_id 5
+	//#define p_escape_id 6
+	//#define Ka_escape_id 7
+	//#define Kb_escape_id 8
+	//#define flagdiscard_id 9
+	//#define flagchangeDISCRD_id 10
+	//#define DISCRD_num_changes_id 11
+	//#define FFCDR_id 12
+	//#define FCthreshli_id 13
+	//#define k_retain_id 14
+	//#define k_waste_id 15
+	//#define FC_thresh_id 16
+	//#define TAC_id 17
+	//#define FC_high_thresh_id 18
+	//#define flagimposecatch_id 19
+	//#define imposecatchstart_id 20
+	//#define imposecatchend_id 21
+	//#define saleprice_id 22
+	//#define catch_allowed 23				/* Catch currently allowed to take (quota - cumulative catch) */
+	//#define flagquota_id 24
+	//#define marketwgt_id 25					/* Market weighting for amount of fish feed to each market */
+	//#define co_sp_catch_id 26			    /* ID of companion in companion TAC */
+	//#define flagF_id 27					    /* flag indicating whether fishing mortalities being used instead of effort model */
+	//#define mFC_id 28
+	//#define mFC_num_changes_id 29
+	//#define flagFchange_id 30
+	//#define desired_chrt_id 31
+	//#define origprice_id 32
+	//#define co_sp_catch2_id 33			    /* ID of companion in companion TAC */
+	//#define incidmort_id 34
+	//#define TAC_num_changes_id 35
+	//#define mFC_start_age_id 36
+	//#define FC_reportscale_id 37
+	//#define TACvsMPA_id 38					/* Whether to reduce q to reflect effects of seasonal spawning season closures */
+	//#define prop_spawn_close_id 39
+	//#define trip_lim_id 40
+	//#define phase_out_id 41					/* Day of run when TAC should be phased out completely */
+	//#define phase_start_id 42				/* Day of run when TAC phase out begins */
 
 }
-
 
 /*
  * \brief Get the index of the given tracer
  *
  * return -1 if not found.
  */
-int getTracerID(MSEBoxModel *bm, char *tracerName){
-    int returnValue = -1;
-    int i;
+int Util_Get_Tracer_ID(MSEBoxModel *bm, char *tracerName) {
+	int returnValue = -1;
+	int i;
 
-    for(i = 0; i < bm->ntracer; i++){
-        if(strcmp(bm->tinfo[i].name, tracerName) == 0)
-            return i;
-    }
+	for (i = 0; i < bm->ntracer; i++) {
+		if (strcmp(bm->tinfo[i].name, tracerName) == 0)
+			return i;
+	}
 
-    return returnValue;
+	return returnValue;
 }
-
 
 /**
  * \brief Return the scaling factor that should be used at this timestep.
  *
  *
  */
-FPTYPE Get_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray) {
+FPTYPE Util_Get_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray) {
 
 	int now_change, past_change, i;
 	FPTYPE scale = 0.0, end_date, multB, multA, start, period;
+
+	//fprintf(bm->logFile, "changeArray[0][start_id] = %e\n",changeArray[0][start_id]);
 
 	if ((bm->dayt >= changeArray[0][start_id]) && (changeArray[0][start_id] != 0)) {
 		for (i = 0; i < num_changes; i++) {
 			if (bm->dayt >= changeArray[i][start_id])
 				now_change = i;
 		}
+
 		end_date = (changeArray[now_change][start_id] + changeArray[now_change][period_id]);
 		past_change = now_change - 1;
 		multA = changeArray[now_change][mult_id];
+
+		//fprintf(bm->logFile, "now_change = %d, end_date = %e, multA = %e\n", now_change, end_date, multA);
+
 		if (now_change > 0)
 			multB = changeArray[past_change][mult_id];
 		else
@@ -511,14 +507,12 @@ FPTYPE Get_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray) 
 	return scale;
 }
 
-
-
 /**
  * \brief Return the scaling factor that should be used at this timestep.
  *
  *
  */
-FPTYPE Get_Accumulative_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray) {
+FPTYPE Util_Get_Accumulative_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray) {
 
 	int changeIndex;
 	FPTYPE scale = 1.0, end_date;
@@ -527,12 +521,12 @@ FPTYPE Get_Accumulative_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **
 
 		if ((bm->dayt >= changeArray[changeIndex][start_id]) && (changeArray[0][start_id] != 0)) {
 
-			end_date =  changeArray[changeIndex][start_id] +  changeArray[changeIndex][period_id];
+			end_date = changeArray[changeIndex][start_id] + changeArray[changeIndex][period_id];
 
 			/* if the increase has finished then simply apply */
-			if(bm->dayt >= end_date){
+			if (bm->dayt >= end_date) {
 				scale = scale * changeArray[changeIndex][mult_id];
-			}else{
+			} else {
 				scale = scale * (changeArray[changeIndex][mult_id] * ((bm->dayt - changeArray[changeIndex][start_id]) / changeArray[changeIndex][period_id]));
 			}
 		}
@@ -540,8 +534,7 @@ FPTYPE Get_Accumulative_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **
 	return scale;
 }
 
-
-void Copy_Change_Values(MSEBoxModel *bm, double **originalArray, double **newArray, int size, double start, double period, double mult){
+void Util_Copy_Change_Values(MSEBoxModel *bm, double **originalArray, double **newArray, int size, double start, double period, double mult) {
 
 	int arrayIndex, i;
 	int beenInserted = FALSE;
@@ -568,13 +561,12 @@ void Copy_Change_Values(MSEBoxModel *bm, double **originalArray, double **newArr
 		}
 	}
 	/* Make sure the value has been inserted else insert it at the end */
-	if(beenInserted == FALSE) {
+	if (beenInserted == FALSE) {
 		newArray[arrayIndex][start_id] = start + bm->dayt;
 		newArray[arrayIndex][period_id] = period;
 		newArray[arrayIndex][mult_id] = mult;
 	}
 }
-
 
 /**
  * \brief Get the current stock id for this species in the given box and depth.
@@ -583,14 +575,12 @@ void Copy_Change_Values(MSEBoxModel *bm, double **originalArray, double **newArr
  *
  *
  */
-int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk)
-{
+int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int relk) {
 	int sp_stock_type;
 	int stock_id = 0;
 
-
-	sp_stock_type = (int)(FunctGroupArray[sp].speciesParams[stockstruct_type_id]);
-	switch(sp_stock_type){
+	sp_stock_type = (int) (FunctGroupArray[sp].speciesParams[stockstruct_type_id]);
+	switch (sp_stock_type) {
 	case horiz_only:
 		stock_id = bm->stock_struct[boxNumber][sp] - 1;
 		break;
@@ -598,8 +588,7 @@ int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk)
 		stock_id = bm->v_stock_struct[relk][sp] - 1;
 		break;
 	case mixed_stock:
-		stock_id = (bm->stock_struct[boxNumber][sp] - 1) +
-			(bm->v_stock_struct[relk][sp] - 1) * ((int)(FunctGroupArray[sp].speciesParams[hstockstruct_id]));
+		stock_id = (bm->stock_struct[boxNumber][sp] - 1) + (bm->v_stock_struct[relk][sp] - 1) * ((int) (FunctGroupArray[sp].speciesParams[hstockstruct_id]));
 
 		break;
 	default:
@@ -610,48 +599,44 @@ int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk)
 	return stock_id;
 }
 
-
 /******** HELPER ROUTINES ************************************************************
 
-These general routines are used by all the modules, mainly to do with feeding
-or are other helper routines.
-**/
+ These general routines are used by all the modules, mainly to do with feeding
+ or are other helper routines.
+ **/
 
 /**
  *	\brief Michaelis-Menten Kinetics
  *
  */
-FPTYPE Mich_Ment(FPTYPE x, FPTYPE m)
-{
+FPTYPE Util_Mich_Ment(FPTYPE x, FPTYPE m) {
 	FPTYPE result_MM = 0;
 
-	if( x > 0.0 )
-		if( m > 0.0 )
-			result_MM = x / ( m + x );
+	if (x > 0.0)
+		if (m > 0.0)
+			result_MM = x / (m + x);
 		else
 			result_MM = 1.0;
 	else
 		result_MM = 0.0;
 
-	return( result_MM );
+	return (result_MM);
 }
-
 
 /**
  *	\brief random number from lognormal distribution
  *
  */
-FPTYPE logx_result(FPTYPE mu, FPTYPE sigma)
-{
-	FPTYPE x_b = 0, result = 0, step_a = 0, step_b = 0, step_c = 0;
+FPTYPE Util_Logx_Result(FPTYPE mu, FPTYPE sigma) {
+	FPTYPE x_b, result, step_a, step_b, step_c;
 
 	x_b = drandom(0.0, 1.0);
-	step_a = 1.0/(x_b*sigma*sqrt(2.0*3.141592654));
+	step_a = 1.0 / (x_b * sigma * sqrt(2.0 * 3.141592654));
 	step_b = (log(x_b) - mu) * (log(x_b) - mu);
 	step_c = 2.0 * sigma * sigma;
-	result = step_a * exp( - step_b / step_c );
+	result = step_a * exp(-step_b / step_c);
 
-	return( result );
+	return (result);
 
 }
 
@@ -659,16 +644,15 @@ FPTYPE logx_result(FPTYPE mu, FPTYPE sigma)
  *	\brief lognormal distribution
  *
  */
-FPTYPE lognorm_distrib(FPTYPE mu, FPTYPE sigma, FPTYPE x_b)
-{
-	FPTYPE result = 0, step_a = 0, step_b = 0, step_c = 0;
+FPTYPE Util_Lognorm_Distrib(FPTYPE mu, FPTYPE sigma, FPTYPE x_b) {
+	FPTYPE result, step_a, step_b, step_c;
 
-	step_a = 1.0/(sigma*sqrt(2.0*3.141592654));
+	step_a = 1.0 / (sigma * sqrt(2.0 * 3.141592654));
 	step_b = (log(x_b) - mu) * (log(x_b) - mu);
 	step_c = 2.0 * sigma * sigma;
-	result = step_a * exp( - step_b / step_c );
+	result = step_a * exp(-step_b / step_c);
 
-	return( result );
+	return (result);
 
 }
 

@@ -62,7 +62,7 @@
  *	Added the isTAC functional group variable.
  *
  *	30-10-2009 Bec Gorton
- *	Added the closeAtlantisOutputFile function.
+ *	Added the Util_Close_Output_File function.
  *
  *	05-11-2009 Bec Gorton
  *	Merged with trunk - Added support for the species specific Tcorr value to be stored in the FunctGroupArray structure for
@@ -79,103 +79,19 @@
  *		isEpifauna - true if invert_type is one of the filter feeder groups, phytoben, seagrass or MB.
  *		isPrimaryProducer - true if the group is a primary producer.
  */
-//#include <regex.h>
-//#include <hash.h>
-//#include <regExUtil.h>
+
 //#include <atXMLUtil.h>
 #include "atFisheryStructure.h"
-
-/*Global variables */
-extern int verbose;
-extern int fishtest;
-extern int do_biology;
-extern int do_physics;
-extern int do_assess;
-extern int do_manage;
-extern int do_economics;
-extern int do_CLAMLinkage;
-extern int not_tracking_flux;
-
-extern FILE *logfp;
-extern FILE *haltfp;
+#include "atUtilLib.h"
 
 
-int *groupEatOrder;
-int *groupMovementOrder;
-int *wcOrder;
-int *sedOrder;
-int *epiOrder;
-
-/* Storage for new values at each time step */
-FPTYPE ***newwctr; /* new water column tracer */
-FPTYPE ***newsedtr; /* new sediment tracer */
-extern char **paramStrings;
-extern char **cohortParamStrings;
-
-extern FPTYPE X_SiN;
-
-void 	setupParamStrings(MSEBoxModel *bm);
+//void 	Util_Setup_Species_Param_Strings(MSEBoxModel *bm);
 void 	checkFGValue(char *code, int value, int min, int max);
 
 /* Prototypes for routines used in this file */
 
-void    set_up_vvdistrib(MSEBoxModel *bm);
 int 	valueCheck(char *paramString, FPTYPE value, int checkType);
 int 	skipToKeyEndNoRewind(FILE *fp, char *key);
-char 	*getFisheryName(MSEBoxModel *bm, int fisheryIndex);
-int 	getFisheryIndex(MSEBoxModel *bm, char *str);
-int 	getFunctionalGroupIndex(MSEBoxModel *bm, char *speciesName);
-void 	closeAtlantisOutputFile(FILE *fp);
-int 	getTracerID(MSEBoxModel *bm, char *tracerName);
-FPTYPE Get_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray);
-FPTYPE Get_Accumulative_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray);
-void Copy_Change_Values(MSEBoxModel *bm, double **originalArray, double **newArray, int size, double start, double period, double mult);
-
-
-/** Array function2 **/
-void Init5DArrayDouble(FPTYPE ****array, int dim1, int dim2, int dim3, int dim4, int dim5, FPTYPE value);
-void Init4DArrayDouble(FPTYPE ****array, int dim1, int dim2, int dim3, int dim4, FPTYPE value);
-void Init3DArrayDouble(FPTYPE ***array, int dim1, int dim2, int dim3,  FPTYPE value);
-void Init2DArrayDouble(FPTYPE **array, int dim1, int dim2,  FPTYPE value);
-void Init1DArrayDouble(FPTYPE *array, int dim1, FPTYPE value);
-
-FPTYPE *AllocInit1DArrayDouble(int dim1, FPTYPE value);
-FPTYPE **AllocInit2DArrayDouble(int dim1, int dim2, FPTYPE value);
-FPTYPE ***AllocInit3DArrayDouble(int dim1, int dim2, int dim3, FPTYPE value);
-FPTYPE ****AllocInit4DArrayDouble(int dim1, int dim2, int dim3, int dim4, FPTYPE value);
-FPTYPE *****AllocInit5DArrayDouble(int dim1, int dim2, int dim3, int dim4, int dim5, FPTYPE value);
-
-void Init5DArrayInt(int ****array, int dim1, int dim2, int dim3, int dim4, int dim5, int value);
-void Init4DArrayInt(int ****array, int dim1, int dim2, int dim3, int dim4, int value);
-void Init3DArrayInt(int ***array, int dim1, int dim2, int dim3,  int value);
-void Init2DArrayInt(int **array, int dim1, int dim2,  int value);
-void Init1DArrayInt(int *array, int dim1, int value);
-
-int *AllocInit1DArrayInt(int dim1, int value);
-int **AllocInit2DArrayInt(int dim1, int dim2, int value);
-int ***AllocInit3DArrayInt(int dim1, int dim2, int dim3, int value);
-int ****AllocInit4DArrayInt(int dim1, int dim2, int dim3, int dim4, int value);
-int *****AllocInit5DArrayInt(int dim1, int dim2, int dim3, int dim4, int dim5, int value);
-
-void output1DArrayInt(FILE *fp, int *array, int dim1, char *name);
-void output1DArray(FILE *fp, FPTYPE *array, int dim1, char *name);
-void output2DArray(FILE *fp, FPTYPE **array, int dim1, int dim2, char *name);
-void output2DArrayInt(FILE *fp, int **array, int dim1, int dim2, char *name);
-void output3DArray(FILE *fp, FPTYPE ***array, int dim1, int dim2, int dim3, char *name);
-void output3DArrayInt(FILE *fp, int ***array, int dim1, int dim2, int dim3, char *name);
-void output4DArray(FILE *fp, FPTYPE ****array, int dim1, int dim2, int dim3, int dim4, char *name);
-void output5DArray(FILE *fp, FPTYPE *****array, int dim1, int dim2, int dim3, int dim4, int dim5, char *name);
-
-void Usage(void);
-void closeAtlantisOutputFile(FILE *fp);
-
-int getCurrentStockID(MSEBoxModel *bm, int sp, int boxNumber, int relk);
-
-/* General useage subroutine prototypes */
-FPTYPE lognorm_distrib(FPTYPE mu, FPTYPE sigma, FPTYPE x_b);
-FPTYPE logx_result(FPTYPE mu, FPTYPE sigma);
-FPTYPE Mich_Ment(FPTYPE x, FPTYPE m);
-
 
 /**************************************************************************
 Functional group ********************************************************/
@@ -190,7 +106,8 @@ typedef enum
 
 //TODO: Add a Seagrass group.
 typedef enum {
-    LG_PHY,
+    VERTEBRATE = -1,
+	LG_PHY,
     SM_PHY,
     SM_ZOO,
     LG_ZOO,
@@ -294,15 +211,15 @@ typedef struct {
 // uses of the variables. Worried that inverts and vert have different units.
 typedef struct {
 
-    FPTYPE CLEAR;
-    FPTYPE GrazeLive;
-    FPTYPE dead; /* Death due to fishing. Need to list units*/
+    FPTYPE CLEAR;			/** Clearance rate */
+    FPTYPE GrazeLive;		/** Biomass of live prey */
+    FPTYPE dead; 			/* Death due to fishing. Need to list units*/
     FPTYPE deadGlobal;
-    FPTYPE grow[2];
+    FPTYPE grow[2];			/** Growth in RN and SN of the vertebrates - set in Do_Vertebrate_Living */
 
-    FPTYPE mortality; /* More invert type deaths. */
-    FPTYPE growth;
-    FPTYPE grazing;
+    FPTYPE mortality;		/* More invert type deaths. */
+    FPTYPE growth;			/** Non-vertebrate growth value */
+    FPTYPE grazing;			/** Set in Invert_Activities - the sum of the GrazeLive value and the DL and DR grazed */
     FPTYPE lysis;
     FPTYPE nat_mort_est;
     FPTYPE mort_iterations;
@@ -337,7 +254,7 @@ typedef struct {
 	 */
     FPTYPE sn;
 
-    FPTYPE preyEaten[3];
+    FPTYPE preyEaten[3];			/** Prey eaten in each habitat type */
     FPTYPE preyEatenGlobal[3][3];
     FPTYPE grazeInfo;
 
@@ -426,9 +343,7 @@ typedef struct {
 	int isEpiFauna;
 	int isPrimaryProducer;
 	int isMicroFauna;
-	int isMacroFauna;
-
-	//int isConsumer;
+	int isMacroFauna;		/**< True if the group thieves catch */
 	int isOncePerDt;					/**< True if this functional group is only executed once per time step */
 	int isWCActiveOnly;					/**< True if a phytoplankton group - so mortality in watercolumn not stored in diagnostics (as typically annoyed) */
 	int isDetritus;						/**< true if the group is either DR. DL or DC*/
@@ -438,7 +353,6 @@ typedef struct {
     int    secondNutrientTracerIndex;
     int ageGroupGuilds[2];				/**< This will be removed eventually. Will store the adult and juv guilds for the age structured biomass groups */
     int preyID;                         /**< This will be removed when the prey code is rewritten to standardise the group index values */
-   // int spawnID;
     GROUP_TYPES groupType;
 
     HABITAT_TYPES habitat_type;	               /**< The functional group habitat type */
@@ -461,6 +375,7 @@ typedef struct {
     int *prodnTracers;		// Only used for inverts.
     int *GrazingTracers;	// Only used for inverts.
     int CoverTracer;
+    int coverID; 			/* The index of the group in the coveramt array */
     int *CaughtByFisheryTracers;
     int *DiscardedByFisheryTracers;
     int totCatchTracer;
@@ -484,11 +399,11 @@ typedef struct {
     int habitatCoeffs[3]; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
 
 
-    FPTYPE Tcorr;
+    FPTYPE Tcorr;	/** Temperature correction value for this functional group */
     /**
      *  The species parameters
-     *  There are two seperate arrays here. The majority of parameters are cohort independant. These are stored in speciesParams.
-     *  The params that are dependant are stored in cohortSpeciesParams.  If the group is a age structured biomass group then there are values for adult and juv.
+     *  There are two separate arrays here. The majority of parameters are cohort independent. These are stored in speciesParams.
+     *  The params that are defendant are stored in cohortSpeciesParams.  If the group is a age structured biomass group then there are values for adult and juv.
      *  Otherwise (age structured and biomass groups) only one value is stored per group and it is stored in the cohort = 0 position.
      *
      * */
@@ -506,7 +421,7 @@ typedef struct {
 
     /**
 	 * Migration parameters. These are stored per cohort for each of the groups that migrate.
-	 * These replace the orginal Inv_Spawn_Now and Inv_Age_Now
+	 * These replace the original Inv_Spawn_Now and Inv_Age_Now
 	 */
     int *SpawnNow;
     int *AgeNow;
@@ -552,14 +467,12 @@ typedef struct {
 }PhysioChemStruct;
 PhysioChemStruct *PhysioChemArray;
 
-//int NHguild_id, NOguild_id, Siguild_id, Feguild_id, O2guild_id, DSiguild_id, DONguild_id;
 
 int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp);
-int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp);
+
 int readFisheryInput(MSEBoxModel *bm, char *fileName, FILE *llogfp);
 void freeFisheryMemory(MSEBoxModel *bm);
 void freeFunctionalGroupMemory(MSEBoxModel *bm);
-void assignTracerArrays(MSEBoxModel *bm);
 
 
 void outputEconomicData(MSEBoxModel *bm, FILE *fp);
@@ -571,17 +484,3 @@ void outputFVD(MSEBoxModel *bm, FILE *llogfp);
 void outputTracer(MSEBoxModel *bm, FILE *llogfp);
 
 void outputTracerArrays(MSEBoxModel *bm, FILE *llogfp);
-void assignTracerArrays(MSEBoxModel *bm);
-void outputTracerData(MSEBoxModel *bm, FILE *logfp);
-
-
-
-
-//
-//typedef struct
-//{
-//    char        tag[100];        // The tag to insert
-//    int         paramID;
-//    int			checkType;
-//    double		divider;
-//}  SpeciesParamStruct;

@@ -112,6 +112,21 @@ int Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug
 }
 
 
+FPTYPE Get_Fishery_Group_Change_Scale(MSEBoxModel *bm, int nf, int sp, int paramID, int numChangeParamID, FPTYPE ***changeArray) {
+
+	int flagchange, num_changes;
+	FPTYPE scale = 1.0;
+
+	flagchange = (int) (bm->SP_FISHERYprms[sp][nf][paramID]);
+	num_changes = (int) (bm->SP_FISHERYprms[sp][nf][numChangeParamID]);
+
+	//fprintf(bm->logFile, "flagchange = %d\n",flagchange);
+	if (flagchange){
+		scale = Util_Get_Change_Scale(bm, num_changes, changeArray[nf]);
+	}
+	return scale;
+
+}
 FPTYPE Get_Fishery_Change_Scale(MSEBoxModel *bm, int nf, int paramID, int numChangeParamID, FPTYPE ***changeArray) {
 
 	int flagchange, num_changes;
@@ -121,7 +136,7 @@ FPTYPE Get_Fishery_Change_Scale(MSEBoxModel *bm, int nf, int paramID, int numCha
 	num_changes = (int) (bm->FISHERYprms[nf][numChangeParamID]);
 
 	if (flagchange){
-		scale = Get_Change_Scale(bm, num_changes, changeArray[nf]);
+		scale = Util_Get_Change_Scale(bm, num_changes, changeArray[nf]);
 	}
 	return scale;
 
@@ -162,15 +177,15 @@ FPTYPE Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int nf, FPTYPE B
 	mFC_start_age = (int) (bm->SP_FISHERYprms[sp][nf][mFC_start_age_id]);
 	mFC = bm->SP_FISHERYprms[sp][nf][mFC_id] / 86400.0;
 
+	fprintf(bm->logFile, "mFC = %e\n", mFC);
 	/* Apply the broken stick scaler is there is any  - default will be 1.0*/
 	mFC = mFC * bm->SP_FISHERYprms[sp][nf][mFC_scale_id];
 
-
+	fprintf(bm->logFile, "scaled - mFC = %e\n", mFC);
 	if(do_debug){
-		fprintf(llogfp,"Time: %e %s %s origmFC: %e, mFC_scale: %e, mFC: %e)\n",
+		fprintf(llogfp,"Get_Fishing_Mortality - Time: %e %s %s origmFC: %e, mFC_scale: %e, mFC: %e)\n",
 			bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, bm->SP_FISHERYprms[sp][nf][mFC_id] / 86400.0, bm->SP_FISHERYprms[sp][nf][mFC_scale_id], mFC);
 	}
-
 
 	if (FunctGroupArray[sp].groupType == AGE_STRUCTURED || FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS) {
 		if (chrt < mFC_start_age)
@@ -179,11 +194,17 @@ FPTYPE Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int nf, FPTYPE B
 	}
 
 	/* Get scenario scalars */
-	if (bm->flagchangeF)
-		mFC_scale = Get_Fishery_Change_Scale(bm, nf, mFC_num_changes_id, mFC_num_changes_id, mFCchange[sp]);
+	if (bm->flagchangeF){
+		mFC_scale = Get_Fishery_Group_Change_Scale(bm, nf,sp, mFC_num_changes_id, mFC_num_changes_id, mFCchange[sp]);
+//		mFC_scale = 1.0;
+//
+//		if ((int) (bm->SP_FISHERYprms[sp][nf][mFC_num_changes_id])){
+//			mFC_scale = Util_Get_Change_Scale(bm, (int) (bm->SP_FISHERYprms[sp][nf][mFC_num_changes_id]), mFCchange[sp]);
+//		}
 
-	else
+	}else{
 		mFC_scale = 1.0;
+	}
 
 	/* Correct for presence of mpas */
 	flagfcmpa = (int) (bm->FISHERYprms[nf][flagmpa_id]);
@@ -201,6 +222,14 @@ FPTYPE Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int nf, FPTYPE B
 
 	/* Apply fishing mortality */
 	SPtoFC = mFC * mpa_scale * mFC_scale * Biom;
+
+
+	if(do_debug){
+		fprintf(llogfp,"Time: %e, %d-%d %s-%d %s SPtoFC orig: %e (with mFC: %e and Biom: %e, mpa_scale:%e, mFC_scale: %e)\n",
+			bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode,
+			chrt, FisheryArray[nf].fisheryCode, SPtoFC, mFC, Biom, mpa_scale, mFC_scale);
+	}
+
 
 	return SPtoFC;
 }
@@ -259,16 +288,12 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 				chrt, bm->current_box, FCpressure, sel, sel_curve, FisheryArray[nf].fisheryCode, selcurve_id, bm->FISHERYprms[nf][selcurve_id]);
 	}
 	/**/
-
-	fprintf(llogfp, "FCpressure = %e\n", FCpressure);
 	if (!FCpressure && !depend_dis) {
 		return -1;
 	}
 
 	/* Calculate catchability = result will be scaled to allow for seasonal closures. */
 	q = Get_Catchability(bm, guildcase, chrt, stage, nf);
-
-	fprintf(llogfp, "q = %e\n", q);
 
 	/**
 	 if(guildcase == FDD_id){
@@ -369,7 +394,7 @@ FPTYPE Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf) {
 	q = 0.0;
 
 	/* Calculate catchability */
-	q_scale = Get_Fishery_Change_Scale(bm, nf, flagQchange_id, Q_num_changes_id, Qchange[sp]);
+	q_scale = Get_Fishery_Group_Change_Scale(bm, nf, sp, flagQchange_id, Q_num_changes_id, Qchange[sp]);
 
 	q = bm->SP_FISHERYprms[sp][nf][q_id] * q_scale;
 
@@ -435,6 +460,8 @@ FPTYPE Get_Catch_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, FPTYPE 
 	addlsm = Get_addlsm_Scale(bm, sp, nf, addlsm, addsigma, *sel_curve, li);
 
 	/* Make sure use logistic curve for nets interacting with large mammals */
+
+	// TODO: Check with beth about getting rid of this special condition.
 	if (sp == WHB_id || sp == WHT_id || (sp == PIN_id && nf != cullPIN_id)) {
 		*sel_curve = 2;
 	}
@@ -562,10 +589,10 @@ FPTYPE Get_addlsm_Scale(MSEBoxModel *bm, int guildcase, int nf, FPTYPE addlsm, F
 			case q_lognorm_id: /* Dynamic so selectivity based on size, lognormal */
 				sel_lsm = bm->FISHERYprms[nf][sel_lognormlsm_id];
 				sel_sigma = bm->FISHERYprms[nf][sel_lognormsigma_id];
-				sel_temp = lognorm_distrib(sel_lsm, sel_sigma, li);
+				sel_temp = Util_Lognorm_Distrib(sel_lsm, sel_sigma, li);
 				sel_lsm = bm->FISHERYprms[nf][sel_lognormlsm_id] + addlsm;
 				sel_sigma = bm->FISHERYprms[nf][sel_lognormsigma_id] + addsigma;
-				sel = lognorm_distrib(sel_lsm, sel_sigma, li);
+				sel = Util_Lognorm_Distrib(sel_lsm, sel_sigma, li);
 				returnValue = sel - sel_temp;
 				break;
 			case q_gamma_id: /* Dynamic so selectivity based on size, gamma */

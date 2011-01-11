@@ -1,5 +1,5 @@
 AUTOMAKE_OPTIONS = foreign
-SUBDIRS = ConvertAtlantis atassess atecology ateconomic atFileConvert atlantisUtil \
+SUBDIRS = ConvertAtlantis atassess atecology ateconomic atlantisUtil \
 	 atharvest atmanage atlink atCLAMLink atimplementation atphysics sjwlib atlink atlantismain 
 
  

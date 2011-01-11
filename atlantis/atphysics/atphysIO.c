@@ -682,7 +682,7 @@ void writeBMphysData(int fid, int dump, MSEBoxModel *bm, int dtype)
 	FPINPUTTYPE **valvflux;
 	FPINPUTTYPE **valdz;
 	FPINPUTTYPE **valvol;
-    int b = 0, k = 0, kdiff = 0;
+    int b, k, kdiff;
     FPINPUTTYPE value;
 
     if( verbose > 0)

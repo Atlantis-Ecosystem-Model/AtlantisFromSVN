@@ -83,7 +83,7 @@ FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 		/* Vertebrates can have stock structure */
 		diff = bm->wcnz - bm->boxes[bm->current_box].nz;
 		relk = bm->current_layer + diff;
-		this_stock = getCurrentStockID(bm, guildcase, bm->current_box, relk);
+		this_stock = Util_Get_Current_Stock_Index(bm, guildcase, bm->current_box, relk);
 	}
 
 	/* Check for imposed catch and dependent discards */
@@ -120,6 +120,10 @@ FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	FCillegal = 0;
 	FCwaste = 0;
 
+	/*
+	 *  What proportion of the catch is thrown over board
+	 *
+	 */
 	switch (flagspdiscard) {
 	case fixed_discard: /* Fixed proportion discarded */
 		loadDetFC = bm->SP_FISHERYprms[guildcase][nf][FFCDR_id] * discard_scale3;
@@ -186,8 +190,11 @@ FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 			loadDetFC = 0;
 		}
 		break;
-	case depend_discard: /* Dependent on catch of other groups - typically used
-	 in conjunction with forced catch time series */
+	case depend_discard:
+		/* Dependent on catch of other groups - typically used
+		 in conjunction with forced catch time series */
+
+			/* Like high grading but across multiple species */
 
 		/* Load size of discards to impose - currently assume one dump for all
 		 fisheries,	FIX - will need to allow for this to be fishery specific

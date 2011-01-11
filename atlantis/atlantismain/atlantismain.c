@@ -9,7 +9,7 @@
 
  Purpose:        Main routine for atlantis mse box model
 
- Arguments:      See Usage() routine below for explanation
+ Arguments:      See Util_Usage() routine below for explanation
  of command line arguments
 
  Returns:        int - 0 if successful
@@ -94,12 +94,13 @@
  libraraies.
 
  25-02-2010 Bec Gorton
-  Moved the model setup code back into the atlantis main module. We no longer need to use the test interface that
-  meant they had to separate.
+ Moved the model setup code back into the atlantis main module. We no longer need to use the test interface that
+ meant they had to separate.
 
-  01-03-2010 Bec Gorton
-	Added code in AllocateArrayMemory() to allocate memory for the bm->connectivityMatrix and
-	bm->larvaldistrib arrays.
+ 01-03-2010 Bec Gorton
+ Added code in AllocateArrayMemory() to allocate memory for the bm->connectivityMatrix and
+ bm->larvaldistrib arrays.
+
  *********************************************************************/
 
 #include <stdio.h>
@@ -118,6 +119,8 @@
 #include <atHarvestLib.h>
 #include <atManageLib.h>
 #include <atImplementationLib.h>
+#include <atAssessLib.h>
+#include <atEconomicLib.h>
 #include <atComms.h>
 
 #ifdef _LINKCLAM
@@ -126,12 +129,14 @@
 #endif
 
 //static void setkill(void);
-
+static void set_up_vvdistrib(MSEBoxModel *bm);
 static void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm);
-
 
 FILE *logfp;
 FILE *haltfp;
+
+FPTYPE ***newwctr; /* new water column tracer */
+FPTYPE ***newsedtr; /* new sediment tracer */
 
 int verbose = 0;
 int fishtest = 0;
@@ -156,7 +161,8 @@ int not_tracking_flux;
 int main(int argc, char *argv[]) {
 	MSEBoxModel bm;
 	FPTYPE dtscale = 0;
-	int b = 0, halt = 0;
+	int b, halt;
+	//int sp;
 	//    int  i, j;
 	//    FPTYPE value, biomass;
 	//    int Soapargc = 2;
@@ -172,7 +178,6 @@ int main(int argc, char *argv[]) {
 
 	/* Set up the model */
 	setupMSEBoxModel(argc, argv, &bm);
-
 
 	if (logfp == NULL) {
 		quit("logfp is null\n");
@@ -281,10 +286,9 @@ int main(int argc, char *argv[]) {
 
 		/* Do assessments if required */
 		if (do_assess) {
-			printf("Call doing assessment \n");
 			if ((bm.TofY == 0) && bm.flagday)
-				Annual_Assess_Schedule(&bm, logfp);
-			Assess_resources(&bm, logfp);
+				Assess_Annual_Schedule(&bm, logfp);
+			Assess_Resources(&bm, logfp);
 		}
 
 		/* Annual fisheries management decisions (TACS and seasonal closure dates)
@@ -309,10 +313,13 @@ int main(int argc, char *argv[]) {
 
 				Harvest_Annual_Calculations(&bm, logfp);
 				Manage_Annual_Calculations(&bm, logfp);
+				Annual_Mgmt_Implementation(&bm, logfp);
+
+				Manage_Update_Indices(&bm, logfp);
 
 				//Annual_Fisheries_Mgmt(&bm, logfp);
 				if (bm.flagecon_on)
-					Annual_Economics(&bm, logfp);
+					Economic_Annual(&bm, logfp);
 				Harvest_Annual_Reset(&bm, logfp);
 			}
 		}
@@ -496,9 +503,9 @@ int main(int argc, char *argv[]) {
  Basic model initialisation
  */
 void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
-	double cellvol = 0;
-	int ij = 0, traceid = 0, den = 0, rn = 0, sn = 0, fgIndex = 0;
-	int fid = 0, fid2 = 0, fid3 = 0, fid4 = 0, fid5 = 0, b = 0, k = 0, totname = 0, totnz = 0;
+	double cellvol;
+	int ij, traceid, den, rn, sn, fgIndex;
+	int fid, fid2, fid3, fid4, fid5, b, k, totname, totnz;
 	long n = 0;
 	char *progname = argv[0];
 	char endname[] = ".nc";
@@ -522,52 +529,52 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	/* Process arguments - where specified output filename used as basis for all output netcdf file names */
 	if (argc < 18)
-		Usage();
+		Util_Usage();
 	while (--argc > 0) {
 		if ((*++argv)[0] == '-') {
 			switch ((*argv)[1]) {
 			case 'i':
 				if (argc < 3)
-					Usage();
+					Util_Usage();
 				strncpy(bm->ncIfname, *++argv, BMSLEN);
 				bm->ncIfdump = atoi(*++argv);
 				argc -= 2;
 				break;
 			case 'o':
 				if (argc < 2)
-					Usage();
+					Util_Usage();
 				strncpy(bm->ncOfname, *++argv, BMSLEN);
 				argc--;
 				break;
 			case 'r':
 				if (argc < 2)
-					Usage();
+					Util_Usage();
 				strncpy(bm->runprmIfname, *++argv, BMSLEN);
 				argc--;
 				break;
 			case 'f':
 				if (argc < 2)
-					Usage();
+					Util_Usage();
 				strncpy(bm->forceIfname, *++argv, BMSLEN);
 				argc--;
 				break;
 			case 'p':
 				if (argc < 2)
-					Usage();
+					Util_Usage();
 				strncpy(bm->physprmIfname, *++argv, BMSLEN);
 				argc--;
 				do_physics = 1;
 				break;
 			case 'b':
 				if (argc < 2)
-					Usage();
+					Util_Usage();
 				strncpy(bm->bioprmIfname, *++argv, BMSLEN);
 				argc--;
 				do_biology = 1;
 				break;
 			case 'h':
 				if (argc < 2)
-					Usage();
+					Util_Usage();
 				strncpy(bm->fishprmIfname, *++argv, BMSLEN);
 				argc--;
 				do_biology = 1;
@@ -575,59 +582,59 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 				break;
 			case 'a':
 				if (argc < 2)
-					Usage();
+					Util_Usage();
 				strncpy(bm->assessprmIfname, *++argv, BMSLEN);
 				argc--;
 				do_assess = 1;
 				break;
 			case 'e':
 				if (argc < 2)
-					Usage();
+					Util_Usage();
 				strncpy(bm->econprmIfname, *++argv, BMSLEN);
 				argc--;
 				do_economics = 1;
 				break;
 			case 'c':
 				if (argc < 2)
-					Usage();
+					Util_Usage();
 				strncpy(bm->cabspot, *++argv, BMSLEN);
 				argc--;
 				break;
 			case 's':
 				if (argc < 2)
-					Usage();
+					Util_Usage();
 				strncpy(bm->functionGroupIfname, *++argv, BMSLEN);
 				argc--;
 				break;
 
 			case 'q':
 				if (argc < 2)
-					Usage();
+					Util_Usage();
 				strncpy(bm->fisheryIfname, *++argv, BMSLEN);
 				argc--;
 				break;
 			case 'w':
 				if (argc < 2)
-					Usage();
+					Util_Usage();
 				do_CLAMLinkage = 1;
 				strncpy(bm->CLAMLinkageprmIfname, *++argv, BMSLEN);
 				argc--;
 				break;
 			default:
-				Usage();
+				Util_Usage();
 				break;
 			}
 		} else {
-			Usage();
+			Util_Usage();
 		}
 	}
 
 	if (strcmp(bm->functionGroupIfname, "") == 0) {
-		Usage();
+		Util_Usage();
 	}
 
 	if (strlen(bm->forceIfname) == 0) {
-		Usage();
+		Util_Usage();
 	}
 
 	/* Get core part of output netcdf filenames */
@@ -652,7 +659,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Check that all required arguments were present */
 	if (!bm->ncIfname[0] || !bm->ncOfname[0] || !bm->runprmIfname[0] || !bm->forceIfname || !bm->fishprmIfname || !bm->assessprmIfname || !bm->econprmIfname
 			|| !bm->ncODetFishfname[0] || !bm->ncOFishfname[0] || !bm->ncOSumfname[0] || !bm->ncOPCfname[0] || bm->ncIfdump < 0)
-		Usage();
+		Util_Usage();
 
 	/* Write arguments to parameter string */
 	sprintf(bm->params, "%s -i %s %d -o %s -s %s -g %s -c %s -d %s -r %s -f %s", progname, bm->ncIfname, bm->ncIfdump, bm->ncOfname, bm->ncOSumfname,
@@ -689,16 +696,16 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	initHaltFile(bm);
 
 	/* Set up the species parameter strings */
-	setupParamStrings(bm);
+	Util_Setup_Species_Param_Strings(bm);
 
 	/* Read the model run parameters */
 	readRunParams(bm->runprmIfname, bm);
 
 	/* Read in the functional group parameters */
-//	if (readFunctionalGroupInput(bm, bm->functionGroupIfname, logfp) == FALSE)
-//		quit("Failed to find functional group file\n");
+	//	if (readFunctionalGroupInput(bm, bm->functionGroupIfname, logfp) == FALSE)
+	//		quit("Failed to find functional group file\n");
 
-	if( Util_Read_Functional_Group_XML(bm, bm->functionGroupIfname, logfp) == FALSE)
+	if (Util_Read_Functional_Group_XML(bm, bm->functionGroupIfname, logfp) == FALSE)
 		quit("Failed to find functional group file\n");
 
 	/* Read in theFishery parameters */
@@ -715,11 +722,14 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == TRUE)
 			FunctGroupArray[guild].groupType = AGE_STRUCTURED;
-		else
-			FunctGroupArray[guild].groupType = BIOMASS;
+		else {
+			if (FunctGroupArray[guild].numCohorts > 1) {
+				FunctGroupArray[guild].groupType = AGE_STRUCTURED_BIOMASS;
+			} else {
+				FunctGroupArray[guild].groupType = BIOMASS;
+			}
+		}
 	}
-	FunctGroupArray[PWNguild_id].groupType = AGE_STRUCTURED_BIOMASS;
-	FunctGroupArray[CEPguild_id].groupType = AGE_STRUCTURED_BIOMASS;
 
 	/* Get Physiochemical properties */
 	Ecology_Assign_Physio_Chem(bm, logfp);
@@ -734,8 +744,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Echo geometry to stdout if verbose */
 	if (verbose > 1)
 		writeMSEBoxModelGeom(stdout, bm);
-
-	printf("Read info on variables\n");
 
 	/* Read the model variable info. Physical info must be first,
 	 * as it reads the number of water column and sediment layers
@@ -918,8 +926,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		initPhysics(bm);
 
 		/* Set transport arrays for tracer and volume changes to zero */
-		dvol = AllocInit2DArrayDouble(bm->wcnz, bm->nbox, 0.0);
-		dtr = AllocInit3DArrayDouble(bm->ntracer, bm->wcnz, bm->nbox, 0.0);
+		dvol = Util_Alloc_Init_2D_Double(bm->wcnz, bm->nbox, 0.0);
+		dtr = Util_Alloc_Init_3D_Double(bm->ntracer, bm->wcnz, bm->nbox, 0.0);
 	}
 
 	/* Read the bottom stress data, hydrodynamic time units, from timeseries unless supplied
@@ -984,12 +992,12 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 		if (do_assess) {
 			/* Initialise assessment model */
-			initAssess(bm, logfp);
+			Assess_Init(bm, logfp);
 		}
 
 		if (do_economics) {
 			/* Initialise economics model */
-			initEconomic(bm, logfp);
+			Economic_Init(bm, logfp);
 		}
 	}
 
@@ -1210,8 +1218,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 
 	/* Read in the CLAMLinkage input file */
 #ifdef _LINKCLAM
-	if(do_CLAMLinkage){
-	    CLAM_Init(bm);
+	if(do_CLAMLinkage) {
+		CLAM_Init(bm);
 	}
 	printf("going CLAM init\n");
 #endif
@@ -1248,8 +1256,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 /**
  *	\brief Routine to initialise vert_vdistrib box properties
  */
-void set_up_vvdistrib(MSEBoxModel *bm) {
-	int b = 0, k = 0, sp = 0, ij = 0;
+static void set_up_vvdistrib(MSEBoxModel *bm) {
+	int b, k, sp, ij;
 
 	/* Initialise vert_vdistrib */
 	for (b = 0; b < bm->nbox; b++) {
@@ -1292,44 +1300,35 @@ void set_up_vvdistrib(MSEBoxModel *bm) {
  * \brief Routine to initialise box model arrays
  */
 void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
-	int i = 0, b = 0, nyr = 0, nid = 0, totout = 0, totfluxout = 0, nreg = 0;
-	int numRunYears = ceil(bm->tstop/86400)/365.0 + 1;
+	int i, b, nyr, nid, totout, totfluxout, nreg;
+	int numRunYears = ceil(bm->tstop / 86400) / 365.0 + 1;
 
 	/* Initialise MSEBoxModel arrays */
-	bm->pSPageeat = AllocInit3DArrayDouble(bm->K_num_tot_sp, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
-	bm->pSPFCeat = AllocInit4DArrayDouble(2, 2, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
-	bm->pSPVERTeat = AllocInit4DArrayDouble(2, 2, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
-	bm->pFLEET = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
+	bm->pSPageeat = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+	bm->pSPFCeat = Util_Alloc_Init_4D_Double(2, 2, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
+	bm->pSPVERTeat = Util_Alloc_Init_4D_Double(2, 2, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
+	bm->pFLEET = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
-	bm->distrib = AllocInit4DArrayDouble(bm->K_num_tot_sp, 2, 4, bm->nbox, 0.0);
-	bm->VERT_PREYeaten = AllocInit2DArrayDouble(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
-	bm->FSPB = AllocInit2DArrayDouble(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
-	bm->mS = AllocInit3DArrayDouble(2, 4, bm->K_num_tot_sp, 0.0);
-	bm->recruit_hdistrib = AllocInit2DArrayDouble(bm->K_num_tot_sp, bm->nbox, 0.0);
-	bm->refuge_status = AllocInit3DArrayDouble(2, bm->nbox, bm->K_num_tot_sp, 1.0);
+	bm->distrib = Util_Alloc_Init_4D_Double(bm->K_num_tot_sp, 2, 4, bm->nbox, 0.0);
+	bm->VERT_PREYeaten = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+	bm->FSPB = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+	bm->mS = Util_Alloc_Init_3D_Double(2, 4, bm->K_num_tot_sp, 0.0);
+	bm->recruit_hdistrib = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, bm->nbox, 0.0);
+	bm->refuge_status = Util_Alloc_Init_3D_Double(2, bm->nbox, bm->K_num_tot_sp, 1.0);
 
-	bm->larvaldistrib = AllocInit2DArrayDouble(bm->K_num_tot_sp, bm->nbox, 0.0);
-	bm->connectivitymatrix = AllocInit4DArrayDouble(bm->nbox, bm->nbox, numRunYears, bm->K_num_tot_sp, 0.0);
+	bm->larvaldistrib = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, bm->nbox, 0.0);
+	bm->connectivitymatrix = Util_Alloc_Init_4D_Double(bm->nbox, bm->nbox, numRunYears, bm->K_num_tot_sp, 0.0);
 
-//	bm->NutsProd = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
-//	bm->NutsProdGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
-//	bm->NutsLost = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
-//	bm->NutsLostGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
-//	bm->DetritusProd = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
-//	bm->DetritusProdGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
-//	bm->DetritusLost = AllocInit2DArrayDouble(K_num_global_nonliving, epi_id, 0.0);
-//	bm->DetritusLostGlobal = AllocInit3DArrayDouble(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
-
-	bm->HABITATlike = AllocInit3DArrayInt(bm->K_num_cover_types, 2, bm->K_num_tot_sp, 0);
-	bm->stock_struct = AllocInit2DArrayInt(bm->K_num_tot_sp, bm->nbox, 0);
-	bm->v_stock_struct = AllocInit2DArrayInt(bm->K_num_tot_sp, bm->wcnz, 0);
+	bm->HABITATlike = Util_Alloc_Init_3D_Int(bm->K_num_cover_types, 2, bm->K_num_tot_sp, 0);
+	bm->stock_struct = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, bm->nbox, 0);
+	bm->v_stock_struct = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, bm->wcnz, 0);
 
 	//prey = bm->K_num_vert_sp + bm->K_num_tot_sp;
 
-	bm->coveramt = AllocInit2DArrayDouble(bm->nbox, bm->K_num_cover_types, 0.0);
+	bm->coveramt = Util_Alloc_Init_2D_Double(bm->nbox, bm->K_num_cover_types, 0.0);
 
-	bm->totinitpop = AllocInit1DArrayDouble(bm->K_num_tot_sp + 1, 0.0); // The +1 is for DIN
-	bm->totfishpop = AllocInit1DArrayDouble(bm->K_num_tot_sp + 1, 0.0); // The +1 is for DIN
+	bm->totinitpop = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp + 1, 0.0); // The +1 is for DIN
+	bm->totfishpop = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp + 1, 0.0); // The +1 is for DIN
 
 	/* Set up group and fisheries name arrays - the 15 is the length of the string and would
 	 need to be increased if the fisheries or group code ids increased in size */
@@ -1341,9 +1340,9 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	 arrays (whose size is dependent on parameters, so can't do those until
 	 after the parameter read */
 	/* Fishery specific parameters */
-	bm->FISHERYprms = AllocInit2DArrayDouble(tot_fisheries_prms, bm->K_num_fisheries, 0.0);
+	bm->FISHERYprms = Util_Alloc_Init_2D_Double(tot_fisheries_prms, bm->K_num_fisheries, 0.0);
 	/* Species specific fishery parameters */
-	bm->SP_FISHERYprms = AllocInit3DArrayDouble(tot_sp_specif_fishing_prms, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
+	bm->SP_FISHERYprms = Util_Alloc_Init_3D_Double(tot_sp_specif_fishing_prms, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	/* Set up arrays for fisheries processes and parameters. */
 	if (bm->K_num_reg > bm->K_num_stocks_per_sp)
@@ -1354,79 +1353,79 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	nid = DiscardsAtAge_result_id + 1;
 	bm->estBo = 0; // Set this way here so read in correctly in readModelFCParameter(), which needs zeroed pointed to allocate correctly
 
-	bm->FishingResults = AllocInit2DArrayDouble(nid, bm->K_num_fisheries, 0.0);
+	bm->FishingResults = Util_Alloc_Init_2D_Double(nid, bm->K_num_fisheries, 0.0);
 	bm->FCcaught = (double **) d_alloc2d(bm->K_num_max_cohort, bm->K_num_tot_sp);
 	bm->FCdiscard = (double **) d_alloc2d(bm->K_num_max_cohort, bm->K_num_tot_sp);
 	bm->FCcaughttemp = (double ***) d_alloc3d(bm->K_num_max_cohort, bm->K_num_fisheries, bm->K_num_tot_sp);
-	bm->FCcocatch = AllocInit2DArrayDouble(bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
-	bm->FCtsCarryOver = AllocInit3DArrayDouble(bm->K_num_tot_sp, 2, bm->nbox + 1 + bm->K_num_stocks_per_sp, 0.0);
+	bm->FCcocatch = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
+	bm->FCtsCarryOver = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, 2, bm->nbox + 1 + bm->K_num_stocks_per_sp, 0.0);
 
-	bm->calcMnum = AllocInit2DArrayDouble(3, bm->K_num_tot_sp, 0.0);
-	bm->calcMnumPerPred = AllocInit3DArrayDouble(3, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
-	bm->calcMLinearMort = AllocInit2DArrayDouble(3, bm->K_num_tot_sp, 0.0);
-	bm->calcMQuadMort = AllocInit2DArrayDouble(3, bm->K_num_tot_sp, 0.0);
-	bm->calcMPredMort = AllocInit2DArrayDouble(3, bm->K_num_tot_sp, 0.0);
+	bm->calcMnum = Util_Alloc_Init_2D_Double(3, bm->K_num_tot_sp, 0.0);
+	bm->calcMnumPerPred = Util_Alloc_Init_3D_Double(3, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
+	bm->calcMLinearMort = Util_Alloc_Init_2D_Double(3, bm->K_num_tot_sp, 0.0);
+	bm->calcMQuadMort = Util_Alloc_Init_2D_Double(3, bm->K_num_tot_sp, 0.0);
+	bm->calcMPredMort = Util_Alloc_Init_2D_Double(3, bm->K_num_tot_sp, 0.0);
 
-	bm->calcFnum = AllocInit2DArrayDouble(3, bm->K_num_tot_sp, 0.0);
-	bm->calcNstart = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
-	bm->calcNstartPerPred = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
+	bm->calcFnum = Util_Alloc_Init_2D_Double(3, bm->K_num_tot_sp, 0.0);
+	bm->calcNstart = Util_Alloc_Init_2D_Double(2, bm->K_num_tot_sp, 0.0);
+	bm->calcNstartPerPred = Util_Alloc_Init_2D_Double(2, bm->K_num_tot_sp, 0.0);
 
-	bm->Catch = AllocInit4DArrayDouble(bm->wcnz, bm->K_num_fisheries, bm->K_num_tot_sp, bm->nbox, 0.0);
-	bm->CatchQueue = AllocInit4DArrayDouble(bm->K_num_catchqueue, bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
+	bm->Catch = Util_Alloc_Init_4D_Double(bm->wcnz, bm->K_num_fisheries, bm->K_num_tot_sp, bm->nbox, 0.0);
+	bm->CatchQueue = Util_Alloc_Init_4D_Double(bm->K_num_catchqueue, bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
-	bm->CumCatch = AllocInit4DArrayDouble(bm->wcnz, bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
-	bm->CumDiscards = AllocInit3DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
-	bm->CumEffort = AllocInit2DArrayDouble(bm->nbox, bm->K_num_fisheries, 0.0);
-	bm->CatchTS_agedistrib = AllocInit3DArrayDouble(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->K_num_fisheries, 0.0);
-	bm->CatchTS_agedistribOrig = AllocInit3DArrayDouble(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->K_num_fisheries, 0.0);
-	bm->DAScalc = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
-	bm->DiscardTS_agedistrib = AllocInit3DArrayDouble(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->K_num_fisheries, 0.0);
-	bm->DiscardTS_agedistribOrig = AllocInit3DArrayDouble(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->K_num_fisheries, 0.0);
-	bm->Discards = AllocInit3DArrayDouble(bm->K_num_fisheries, bm->K_num_tot_sp, bm->nbox, 0.0);
-	bm->Effort = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
-	bm->Effort_hdistrib = AllocInit3DArrayDouble(K_num_effort_entries, bm->K_num_fisheries, bm->nbox, 0.0); // 12 months + one entry for today_effort and one entry for calc_effort
-	bm->EffortPenalty = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
-	bm->estinitpop = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
+	bm->CumCatch = Util_Alloc_Init_4D_Double(bm->wcnz, bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
+	bm->CumDiscards = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
+	bm->CumEffort = Util_Alloc_Init_2D_Double(bm->nbox, bm->K_num_fisheries, 0.0);
+	bm->CatchTS_agedistrib = Util_Alloc_Init_3D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->K_num_fisheries, 0.0);
+	bm->CatchTS_agedistribOrig = Util_Alloc_Init_3D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->K_num_fisheries, 0.0);
+	bm->DAScalc = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
+	bm->DiscardTS_agedistrib = Util_Alloc_Init_3D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->K_num_fisheries, 0.0);
+	bm->DiscardTS_agedistribOrig = Util_Alloc_Init_3D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->K_num_fisheries, 0.0);
+	bm->Discards = Util_Alloc_Init_3D_Double(bm->K_num_fisheries, bm->K_num_tot_sp, bm->nbox, 0.0);
+	bm->Effort = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->nbox, 0.0);
+	bm->Effort_hdistrib = Util_Alloc_Init_3D_Double(K_num_effort_entries, bm->K_num_fisheries, bm->nbox, 0.0); // 12 months + one entry for today_effort and one entry for calc_effort
+	bm->EffortPenalty = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->nbox, 0.0);
+	bm->estinitpop = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
 
-	bm->GhostEffort = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
-	bm->LastCatch = AllocInit3DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
+	bm->GhostEffort = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->nbox, 0.0);
+	bm->LastCatch = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
-	bm->FC_HABITATlike = AllocInit2DArrayInt(bm->K_num_cover_types, bm->K_num_fisheries, 0);
+	bm->FC_HABITATlike = Util_Alloc_Init_2D_Int(bm->K_num_cover_types, bm->K_num_fisheries, 0);
 
-	bm->FISHERYtarget = AllocInit2DArrayInt(bm->K_num_tot_sp, bm->K_num_fisheries, 0);
-	bm->OldCumEffort = AllocInit2DArrayDouble(bm->nbox, bm->K_num_fisheries, 0.0);
-	bm->OldEffort = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
+	bm->FISHERYtarget = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, bm->K_num_fisheries, 0);
+	bm->OldCumEffort = Util_Alloc_Init_2D_Double(bm->nbox, bm->K_num_fisheries, 0.0);
+	bm->OldEffort = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->nbox, 0.0);
 
-	bm->Port_Fishery = AllocInit2DArrayInt(bm->K_num_ports, bm->K_num_fisheries, 0);
-	bm->Port_info = AllocInit2DArrayDouble(K_num_port_prm, bm->K_num_ports, 0.0);
-	bm->Port_distance = AllocInit2DArrayDouble(bm->nbox, bm->K_num_ports, 0.0);
-	bm->PortContrib = AllocInit3DArrayDouble(2, bm->nbox, bm->K_num_fisheries, 0.0);
-	bm->totPortContrib = AllocInit2DArrayDouble(2, bm->K_num_fisheries, 0.0);
+	bm->Port_Fishery = Util_Alloc_Init_2D_Int(bm->K_num_ports, bm->K_num_fisheries, 0);
+	bm->Port_info = Util_Alloc_Init_2D_Double(K_num_port_prm, bm->K_num_ports, 0.0);
+	bm->Port_distance = Util_Alloc_Init_2D_Double(bm->nbox, bm->K_num_ports, 0.0);
+	bm->PortContrib = Util_Alloc_Init_3D_Double(2, bm->nbox, bm->K_num_fisheries, 0.0);
+	bm->totPortContrib = Util_Alloc_Init_2D_Double(2, bm->K_num_fisheries, 0.0);
 
 	// Not initialised.
 	bm->RecCatch = (FPTYPE **) alloc2d(bm->K_num_tot_sp, bm->nbox);
-	bm->RegionalData = AllocInit3DArrayDouble(2, nreg, bm->K_num_tot_sp, 1.0);
+	bm->RegionalData = Util_Alloc_Init_3D_Double(2, nreg, bm->K_num_tot_sp, 1.0);
 
 	// The following are used but were never set.
-	bm->SizeCatch = AllocInit4DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
-	bm->SizeDiscard = AllocInit4DArrayDouble(bm->nbox, bm->K_num_fisheries, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+	bm->SizeCatch = Util_Alloc_Init_4D_Double(bm->nbox, bm->K_num_fisheries, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+	bm->SizeDiscard = Util_Alloc_Init_4D_Double(bm->nbox, bm->K_num_fisheries, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 
-	bm->targetspbiom = AllocInit2DArrayDouble(bm->nbox, bm->K_num_tot_sp, 0.0);
-	bm->TAC_trigger = AllocInit2DArrayDouble(3, bm->K_num_fisheries, 0.0);
-	bm->TempCPUE = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
-	bm->totcatch = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
-	bm->totCPUE = AllocInit1DArrayDouble(bm->K_num_fisheries, 0.0);
-	bm->totdiscards = AllocInit1DArrayDouble(bm->K_num_tot_sp, 0.0);
-	bm->totNewEffort = AllocInit1DArrayDouble(bm->K_num_fisheries, 0.0);
-	bm->TotOldCumEffort = AllocInit1DArrayDouble(bm->K_num_fisheries, 0.0);
-	bm->totOldEffort = AllocInit1DArrayDouble(bm->K_num_fisheries, 0.0);
+	bm->targetspbiom = Util_Alloc_Init_2D_Double(bm->nbox, bm->K_num_tot_sp, 0.0);
+	bm->TAC_trigger = Util_Alloc_Init_2D_Double(3, bm->K_num_fisheries, 0.0);
+	bm->TempCPUE = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->nbox, 0.0);
+	bm->totcatch = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
+	bm->totCPUE = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
+	bm->totdiscards = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
+	bm->totNewEffort = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
+	bm->TotOldCumEffort = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
+	bm->totOldEffort = Util_Alloc_Init_1D_Double(bm->K_num_fisheries, 0.0);
 
 	// Not initialised.
 	bm->tseffortid = (int *) i_alloc1d(bm->K_num_fisheries);
 	bm->tseconid = (int *) i_alloc1d(bm->K_num_tot_sp);
 	bm->tsMPAid = (int *) i_alloc1d(bm->K_num_fisheries);
 
-	bm->pSPcheck = AllocInit2DArrayInt(bm->K_num_max_cohort, bm->K_num_tot_sp, 0);
+	bm->pSPcheck = Util_Alloc_Init_2D_Int(bm->K_num_max_cohort, bm->K_num_tot_sp, 0);
 
 	/* Initialise fishery parameter arrays */
 
@@ -1438,28 +1437,28 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/* Set-up market arrays */
-	bm->MARKETprms = AllocInit3DArrayDouble(K_num_market_prm, bm->K_num_tot_sp, bm->K_num_markets, 0.0);
-	bm->MARKETmonth = AllocInit3DArrayDouble(12, bm->K_num_tot_sp, bm->K_num_markets, 0.0);
+	bm->MARKETprms = Util_Alloc_Init_3D_Double(K_num_market_prm, bm->K_num_tot_sp, bm->K_num_markets, 0.0);
+	bm->MARKETmonth = Util_Alloc_Init_3D_Double(12, bm->K_num_tot_sp, bm->K_num_markets, 0.0);
 
 	/* Set-up fuel arrays */
-	bm->FUELprms = AllocInit1DArrayDouble(K_num_fuel_prm, 0.0);
-	bm->FUELmonth = AllocInit1DArrayDouble(12, 0.0);
+	bm->FUELprms = Util_Alloc_Init_1D_Double(K_num_fuel_prm, 0.0);
+	bm->FUELmonth = Util_Alloc_Init_1D_Double(12, 0.0);
 
 	/* Set-up assessment arrays */
-	if(bm->tassessstart > bm->tstop)
+	if (bm->tassessstart > bm->tstop)
 		nyr = 1;
 	else
-		nyr = (int)floor(ROUNDGUARD + (((bm->tstop/86400.0) - bm->tassessstart)/365.0 + 1));
+		nyr = (int) floor(ROUNDGUARD + (((bm->tstop / 86400.0) - bm->tassessstart) / 365.0 + 1));
 
-	fprintf(llogfp,"nyr: %d, ROUNDGUARD: %e, bm->tstop: %e, bm->tassessstart: %e, bracket: %e\n", nyr, ROUNDGUARD , bm->tstop, bm->tassessstart, ((bm->tstop - bm->tassessstart)/365.0 + 1));
+	//fprintf(llogfp,"nyr: %d, ROUNDGUARD: %e, bm->tstop: %e, bm->tassessstart: %e, bracket: %e\n", nyr, ROUNDGUARD , bm->tstop, bm->tassessstart, ((bm->tstop - bm->tassessstart)/365.0 + 1));
 
 	/* Initialise assessment arrays */
-	bm->EffortRecord = AllocInit3DArrayDouble(2, bm->K_num_tot_sp, nyr, 0.0);
-	bm->CatchRecord = AllocInit4DArrayDouble(2, bm->K_num_max_cohort, bm->K_num_tot_sp, nyr, 0.0);
-	bm->NAssess = AllocInit2DArrayDouble(K_num_assess_prms, bm->K_num_tot_sp, 0.0);
+	bm->EffortRecord = Util_Alloc_Init_3D_Double(2, bm->K_num_tot_sp, nyr, 0.0);
+	bm->CatchRecord = Util_Alloc_Init_4D_Double(2, bm->K_num_max_cohort, bm->K_num_tot_sp, nyr, 0.0);
+	bm->NAssess = Util_Alloc_Init_2D_Double(K_num_assess_prms, bm->K_num_tot_sp, 0.0);
 
 	bm->NAssessNAME = (char **) c_alloc2d(20, K_num_assess_prms);
-	setAssessNameID(bm);
+	Assess_Set_Name_ID(bm);
 
 	/* Set-up debugging arrays */
 	totout = bm->K_num_tot_sp + 2; // Extra entries for remineralisation and final flux
@@ -1471,9 +1470,9 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 				bm->K_num_tot_sp, num_nut_flux_id);
 
 	/* Set up performance measure arrays */
-	bm->ecolindx = AllocInit1DArrayDouble(K_num_ecol_indx, 0.0);
-	bm->econindx = AllocInit2DArrayDouble(K_num_econ_indx, bm->K_num_fisheries, 0.0);
-	bm->portindx = AllocInit2DArrayDouble(K_num_port_indx, bm->K_num_ports, 0.0);
+	bm->ecolindx = Util_Alloc_Init_1D_Double(K_num_ecol_indx, 0.0);
+	bm->econindx = Util_Alloc_Init_2D_Double(K_num_econ_indx, bm->K_num_fisheries, 0.0);
+	bm->portindx = Util_Alloc_Init_2D_Double(K_num_port_indx, bm->K_num_ports, 0.0);
 
 	/* Set up performance measure name arrays - the 20 is the length of the string and would
 	 need to be increased if the names of the code ids increased in size */
@@ -1483,9 +1482,6 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->portindxNAME = (char **) c_alloc2d(20, K_num_port_indx);
 
 	Ecology_Set_Index_Name_ID(bm);
-
-	setEconIndxNameID(bm);
-	setPortIndxNameID(bm);
 
 	return;
 }
@@ -1641,6 +1637,7 @@ FILE *checkLogFileSize(FILE *llogfp, MSEBoxModel *bm) {
 		if ((fp = fopen(bm->logFileName, "w")) == NULL)
 			quit("initLogFile: Can't open %s\n", bm->logFileName);
 
+		bm->logFile = fp;
 		return fp;
 	}
 	bm->logFile = llogfp;
@@ -1718,15 +1715,13 @@ void modelshutdown(MSEBoxModel *bm) {
 
 	/* Free library specific arrays */
 	if (do_assess)
-		freeAssess(bm);
+		Assess_Free(bm);
 
 	Ecology_Free(bm);
-	if (do_economics)
-		freeEconomic(bm);
 	Manage_Free(bm);
 	Harvest_Free(bm);
 	freePhysics(bm);
-
+	Economic_Free(bm);
 	/* If defined free up the CLAM module */
 #ifdef _LINKCLAM
 	CLAM_Free(bm);
@@ -1929,22 +1924,9 @@ void modelshutdown(MSEBoxModel *bm) {
  but without that part of the model (biology or physics)
  */
 
-void Usage() {
-	// Old code quit("Usage: bm -i input.nc dump -o output.nc -s summary.nc -g grow_eat.nc -c fishing.nc -d detailed_fishing.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm\n\n Also check diagnostic_blank.nc appropriate bgm file present\n");
+void Util_Usage() {
+	// Old code quit("Util_Usage: bm -i input.nc dump -o output.nc -s summary.nc -g grow_eat.nc -c fishing.nc -d detailed_fishing.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm\n\n Also check diagnostic_blank.nc appropriate bgm file present\n");
 	quit(
-			"Usage: atlantis -i input.nc dump -o output.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -a assess.prm -e economics.prm -s functionGroupFile.prm -p fisheries.csv\n\n Other output files will be generated automatically. Also check diagnostic_blank.nc appropriate bgm file present\n");
+			"Util_Usage: atlantis -i input.nc dump -o output.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -a assess.prm -e economics.prm -s functionGroupFile.prm -p fisheries.csv\n\n Other output files will be generated automatically. Also check diagnostic_blank.nc appropriate bgm file present\n");
 }
 
-//void setkill(void) {
-//	killed = 1;
-//}
-
-int getArrayIndex(char **Array, int arrayLength, char *str) {
-	int index;
-
-	for (index = 0; index < arrayLength; index++) {
-		if (strcmp(Array[index], str) == 0)
-			return index;
-	}
-	return -1;
-}

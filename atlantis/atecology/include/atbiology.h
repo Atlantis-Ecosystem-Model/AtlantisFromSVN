@@ -205,7 +205,6 @@ names in the parameter file but with an i on the end.
 // Can have an array for pSTOCK, recSTOCK, pjSTOCK etc.
 
 FPTYPE
-	*pFCPINi = 0, *pFCWHTi = 0, *pFCWHSi = 0,
 	*KMIGa_INVERTi = 0,
 	*vertTchange_multi,
 	*vertSchange_multi,

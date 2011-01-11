@@ -44,187 +44,12 @@
 #include "atManageLib.h"
 #include "atecologylib.h"
 #include "atHarvestLib.h"
-#include <regex.h>
-#include <hash.h>
-#include <regExUtil.h>
 #include <atXMLUtil.h>
-#include <atHashUtil.h>
+
+#include <atEconomicLib.h>
 
 
 int checkArray(FPTYPE **p, int sized, int entry_type, char *key);
-
-/**
- *	/brief Set the index'th value in the paramStructArray with the given values.
- *
- *	@param paramStructArray A pointer to the TagParamStruct array that is being populated.
- *	@param index A pointer to the current index in the TagParamStruct array. The vlalue pointed
- *	to by this pointer will be incremented by this function.
-
- *
- */
-void at_addTag(
-    TagParamStruct *paramStructArray,
-    int *index,
-    char *tag,
-    void (*fp)(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp),
-    hash *(*checkSetupFP)(MSEBoxModel *bm)) {
-    strcpy(paramStructArray[*index].tag, tag);
-    paramStructArray[*index].fp = fp;
-    paramStructArray[*index].checkSetupFP = checkSetupFP;
-    (*index)++;
-}
-/**
- *
- *
- *
- *	@param index A pointer to the index that will be used to insert elements into the arrayStrings array.
- *	@param size
- *	@param
- *
- */
-hash *at_initHashTable(int *index, int size, HashArrayStruct **arrayStrings) {
-    hash *hash_fp;
-
-    *index = 0;
-    (*arrayStrings) = (HashArrayStruct *)malloc(sizeof(HashArrayStruct)*size);
-    hash_fp = hash_new(size);
-
-    return hash_fp;
-}
-
-void at_addToHash(HashArrayStruct *arrayStrings, int size, int index, hash *hash_fp, char *str) {
-    int i;
-
-    if (index != size)
-        quit("at_AddToHash %s  - index (%d) != size (%d)", str, index, size);
-
-    for (i = 0; i < size; i++) {
-        hash_add(hash_fp, arrayStrings[i].paramString, i);
-        //printf("arrayStrings[%d].paramString = %s\n", i, arrayStrings[i].paramString);
-    }
-}
-
-void at_buildArrayStruct(HashArrayStruct *arrayStrings, int *index, char *paramString) {
-    sprintf(arrayStrings[*index].paramString, "%s", paramString);
-    arrayStrings[*index].isLoaded = FALSE;
-    (*index)++;
-}
-
-void at_checkHashTable(HashArrayStruct *arrayStrings, int size, char *str) {
-    int i;
-    for (i = 0; i < size; i++)
-        if (arrayStrings[i].isLoaded == FALSE)
-            quit("%s failed to read in %s\n", str, arrayStrings[i].paramString);
-}
-
-/*************************************************************************//**
-
- This function is used to load data from the input files. See the call graph below
- to see the packages that call it.
-
- The basic idea with the input parameter loading is the following:
-
- Each input file is converted so that parameter groups are wrapped in a start and end tag.
-
- The start tags are stored in the TagParamStruct array passed to this function. For each
- structure in the array the start tag is found in the given file. The checkSetupFP function
- is called to insert the required parameter token into the hash table.
- For each parameter token within the start and end tag the fp function is called
- to store the data into the required array. The parameter token is also found in the
- created hash table and this value is flagged to indicate that it has been found.
-
- Once all of the parameter tokens within the start and end tag are parsed the hash table
- is checked to make sure that all the required tokens were found.
-
-*/
-void at_readParams
-(
-    MSEBoxModel *bm,
-    FILE *inputFP,
-    int startIndex,
-    int endIndex,
-    TagParamStruct *paramStructArray,
-    HashArrayStruct **hashStringsArray,
-    int *hashArraySize,
-    char *errorStr
-) {
-    int	    buflen = 1200;
-    char    buf[1200], seps[] = " ,\t\n";
-    char    *varStr, *valueStr;
-    int		i, index;
-    char	ch;
-    hash	*hash_pt;
-
-
-    // Loop through the tags.
-    for (i = startIndex; i < endIndex; i++) {
-        printf("reading %s\n", paramStructArray[i].tag);
-
-        // Set up the hash table.
-        hash_pt = paramStructArray[i].checkSetupFP(bm);
-
-        // Go to the start of the file.
-        fseek(inputFP, 0L, 0);
-
-        // Go to the tag in the file.
-        while (skipToKeyEndNoRewind ( inputFP, paramStructArray[i].tag ) != 0) {
-
-            // Now deal with each line.
-            while ( fgets ( buf, buflen, inputFP ) != NULL ) {
-                // If we are at the end of the group find the next start tag,
-                if ( strstr ( buf, "TAG_END" ) != NULL )
-                    break;
-
-                // If this is a comment or empty line continue ignore.
-                ch = buf[0];
-
-                if ( (
-                            ch == '#' ) || ( ch == ' ' ) ||
-                        ( ch == '\n' ) || ( ch == '\t' ) || isdigit(ch) )
-                    continue;
-
-				//printf("buf = %s\n", buf);
-                // Get the first token in the line.
-                varStr = strtok ( buf, seps );
-
-                // Get the next token.
-                valueStr = strtok ( NULL, seps );
-
-				if(valueStr == NULL){
-					fprintf(stderr, "ERROR: Reading in the parameters (%s). You must specify the number of values to be read in. Atlantis was trying to read in %s\n", paramStructArray[i].tag, varStr);
-					fprintf(stderr, "Parameters format must be \n parameter_name N\n Then a line containing N values.\n");
-					quit("");
-				}
-
-
-
-                // Call the function to load the data.
-                paramStructArray[i].fp(bm, varStr, valueStr, inputFP);
-
-                // flag that we have found this tag in the hash table.
-                // Quit if the tag is not found in the hash table.
-                index = hash_get(hash_pt, varStr);
-                if (index != -1)
-                    (*hashStringsArray)[index].isLoaded = TRUE;
-                //else
-                //	quit("%s at_readParams - not found in hash table - %s, tag is %s \n",errorStr, varStr, paramStructArray[i].tag);
-            }
-        }
-        // Check that the all required tags have been found.
-        if (hash_pt != NULL) {
-            at_checkHashTable(*hashStringsArray, *hashArraySize, errorStr);
-
-            // now free up the hash table memory. Important or there will be a nasty memory leak.
-          //  free(hash_pt);
-            hash_destroy(hash_pt);
-
-
-            //Free up the HashArrayStruct structures.
-            free(*hashStringsArray);
-        }
-    }
-}
-
 
 /**
  *	Parameter reading
@@ -237,7 +62,7 @@ void at_readParams
  *	Output: returned value of the parameter, or 0.0 if it's not found.
  *
  */
-FPTYPE  readXMLValue(int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName)
+FPTYPE  readXMLValue( char *fileName,int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName)
 {
    // char *valueStr;
     FPTYPE value;
@@ -248,7 +73,7 @@ FPTYPE  readXMLValue(int type, int localecotest, int isRequired, xmlNodePtr pare
 
 	if(attributeNode == NULL){
 		if(isRequired == TRUE)
-			quit("Error: Cannot find ecological parameter %s.\n", valueName);
+			quit("readXMLValue. Error: Cannot find atlantis parameter %s in input file %s.\n", valueName, fileName);
 		return 0.0;
 	}
 
@@ -266,117 +91,11 @@ FPTYPE  readXMLValue(int type, int localecotest, int isRequired, xmlNodePtr pare
 	return value;
 }
 
-FPTYPE  readXMLValueDivided(int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, FPTYPE divider)
-{
-    FPTYPE value;
-	//xmlXPathObjectPtr node;
-	xmlNodePtr attributeNode;
-
-	attributeNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, valueName);
-
-	if(attributeNode == NULL){
-		if(isRequired == TRUE)
-			quit("Error: Cannot find ecological parameter %s.\n", valueName);
-		return 0.0;
-	}
-
-
-	/* Sucessfully found parameter - convert to FPTYPE, check and return.*/
-	value = getAtlantisNodeValueDouble(ATLANTIS_ATTRIBUTE, attributeNode) / divider;
-
-	if(verbose > 1)
-		printf("value = %e\n",value);
-
-	valueCheck(valueName, value, entry_type);
-	if (localecotest > 2)
-		printf("Ecosystem parameter: %s = %e\n", valueName, value);
-
-	//free(valueStr);
-	//xmlXPathFreeObject(attributeNode);
-	return value;
-}
-
-
-// Will allocate memory for the array as well.
-int readArray(FPTYPE **values, int size, char *valueStr, FILE *fp, int entry_type, char *key) {
-	int i;
-	FPTYPE val, lastval;
-	int index = 0;
-	int statedSize;
-
-	lastval = 0;
-
-	*values = (FPTYPE *) malloc(size * sizeof(FPTYPE));
-
-	statedSize = atoi(valueStr);
-	// Check that the file states the correct length array.
-	if (statedSize < 0) {
-		printf("statedSize = %d\n", statedSize);
-		printf("readArray: Parameter array size format bad\n");
-		quit("");
-		return -1;
-	}
-
-	// Read in value until size is reached.
-	for (i = 0; i < size; ++i) {
-		if (fscanf(fp, "%lf", &val) != 1) {
-			if (i == 0) {
-				printf("readArray: Can't read any array values for %s\n", key);
-				return -1;
-			} else {
-				// not enough values - fill remainder with last value */
-				printf("readArray: Filling to end of array %s with last value, %e\n", key, lastval);
-				for (; i < size; ++i)
-					(*values)[i] = lastval;
-				break;
-			}
-		} else {
-			// A single value was located, so populate the array */
-			(*values)[i] = val;
-			lastval = val;
-		}
-	}
-
-	// Check the data is of the correct type.
-	if (checkArray(values, size, entry_type, key))
-		return index;
-
-	return -1;
-}
-
-int compileRegExpression(regex_t *regBuffer, char *str) {
-	int returnValue;
-	regBuffer->re_nsub = 1;
-	returnValue = regcomp(regBuffer, str, REG_EXTENDED);
-
-	if (returnValue != 0) {
-		printf("error compiling regular expression");
-		return -1;
-	}
-	return 0;
-}
-
-
 /**
  *	\brief This function will return the species id that matches the given speciesStr.
  */
 
-int getSpeciesIndex(MSEBoxModel *bm, char *speciesName) {
-	int index;
-
-	for (index = 0; index < bm->K_num_tot_sp; index++) {
-		if (strcmp(FunctGroupArray[index].groupCode, speciesName) == 0) {
-			return index;
-		}
-	}
-	return -1;
-}
-
-/**
- *	\brief This function will return the species id that matches the given speciesStr.
- */
-
-int getFunctionalGroupIndex(MSEBoxModel *bm, char *speciesName) {
+int Util_Get_FG_Index(MSEBoxModel *bm, char *speciesName) {
 	int index;
 
 	for (index = 0; index < bm->K_num_tot_sp; index++) {
@@ -398,7 +117,7 @@ int valueCheck(char *paramString, FPTYPE value, int checkType) {
 	case binary_check:
 		/* flag value so either 1 or 0 */
 		if (value != 0.0 && value != 1.0)
-			quit("Error: flag %s must be either 1 or 0\n", paramString);
+			quit("Error: flag %s must be either 1 or 0. Value is %f\n", paramString, value);
 		break;
 	case proportion_check:
 		/* value must be between 0 and 1 */
@@ -465,22 +184,6 @@ int skipToKeyEndNoRewind(FILE *fp, char *key) {
 	return (1);
 }
 
-
-
-void outputTracerData(MSEBoxModel *bm, FILE *logfp) {
-	int b, k, i;
-
-	for (i = 0; i < bm->ntracer; i++) {
-		/* Move water column data to model storage */
-		for (b = 0; b < bm->nbox; b++) {
-			for (k = 0; k < bm->wcnz; k++) {
-				printf("bm->wctr[%d][%d][%d] = %.14f\n", b, k, i, bm->wctr[b][k][i]);
-			}
-		}
-	}
-}
-
-
 /**
  * \brief Routine to error check size of array as its read in
  *
@@ -515,11 +218,11 @@ void Textfile_Dump(MSEBoxModel *bm, FILE *llogfp)
 		Harvest_Report_Annual_Stats(bm, llogfp);
 
 		if (bm->flagecon_on) {
-			Output_Econ_Indx(bm, llogfp);
-			Output_EffortSchedule(bm);
-			Output_Econ_Meas(bm);
-			Output_Port_Meas(bm);
-			Output_Trades(bm);
+			Economic_Output_Indices(bm, llogfp);
+			Economic_Output_Effort_Schedule(bm);
+			Economic_Output_Meas(bm);
+			Economic_Output_Port_Meas(bm);
+			Economic_Output_Trades(bm);
 		}
 	}
 
@@ -537,8 +240,8 @@ void Textfile_Dump(MSEBoxModel *bm, FILE *llogfp)
  */
 int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, double **p, int *size, int verifsize)
 {
-	int i = 0, sized = 0;
-	FPTYPE sum = 0, base = 0, diff = 0;
+	int i, sized;
+	FPTYPE sum, base, diff;
 	int ans = 1;
 
 	ans = readkeyprm_darray(fp, key, p, size);
@@ -622,7 +325,7 @@ int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, double **p, i
  */
 int readkeyprm_iarray_checked(FILE *fp, int entry_type, char *key, int **p, int *size, int verifsize)
 {
-	int i = 0, sized = 0;
+	int i, sized;
 	int ans = 1;
 
 	ans = readkeyprm_iarray(fp, key, p, size);

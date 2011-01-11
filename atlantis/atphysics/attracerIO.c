@@ -524,7 +524,7 @@ is done here.
 *********************************************************************/
 void readBMTracerData(int fid, int dump, MSEBoxModel *bm)
 {
-    int i = 0, sp = 0, found_partial_match = 0, this_sp = 0;
+    int i, sp, found_partial_match = 0, this_sp;
     FPINPUTTYPE **val;
     long start[3];
     long count[3];

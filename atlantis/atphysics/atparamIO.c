@@ -80,7 +80,7 @@
 
 void readRunParams(char *name, MSEBoxModel *bm)
 {
-	int counter = 0, dt_scale = 0;
+	int counter, dt_scale;
     FILE *fp;
 	char *init_scalars = "init_scalar";
 
@@ -208,7 +208,7 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	readkeyprm_i(fp,"K_num_tot_sp",&bm->K_num_tot_sp);
 	readkeyprm_i(fp,"K_num_vert_sp",&bm->K_num_vert_sp);
 	readkeyprm_i(fp,"K_num_stocks_per_sp",&bm->K_num_stocks_per_sp);
-	readkeyprm_i(fp,"K_num_cohorts",&bm->K_num_cohorts);
+	//readkeyprm_i(fp,"K_num_cohorts",&bm->K_num_cohorts);
 	readkeyprm_i(fp,"K_num_invert",&bm->K_num_invert);
 	readkeyprm_i(fp,"K_num_invcohorts",&bm->K_num_invcohorts);
 	readkeyprm_i(fp,"K_num_invmig",&bm->K_num_invmig);

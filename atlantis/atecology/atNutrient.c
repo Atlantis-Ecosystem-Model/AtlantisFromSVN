@@ -5,7 +5,7 @@
  *	Revision History:
  *
  *  21-04-2009 Bec Gorton
- *  Added the RefractoryDetritusROC function to calculate the DR rate of change.
+ *  Added the Refractory_Detritus_ROC function to calculate the DR rate of change.
  *  Added the rest of the nutrient flux calculations.
  *
  *	@author Bec Gorton 20/April/2009
@@ -24,7 +24,7 @@
  *
  *
  */
-void RefractoryDetritusROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo) {
+void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo) {
 
 	int guild;
 	FPTYPE gain, loss;
@@ -108,7 +108,7 @@ void RefractoryDetritusROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLa
  *
  *
  */
-void LabileDetritusROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo) {
+void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo) {
 
 	int guild;
 	FPTYPE loss;
@@ -177,7 +177,7 @@ void LabileDetritusROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerV
  *
  *
  */
-void CarrionROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo) {
+void Carrion_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo) {
 
 	switch (processType) {
 	case WC:
@@ -227,7 +227,7 @@ void CarrionROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *
  *
  */
 
-void AmmoniumROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
+void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
 
 	FPTYPE gain, loss;
 
@@ -288,7 +288,7 @@ void AmmoniumROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxL
  *  \brief The Detrital Silica tracer flux calculation function.
  *
  */
-void DetritalSilicaROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
+void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
 
 	int guild;
 	FPTYPE Si_Flux, DSi;
@@ -343,7 +343,7 @@ void DetritalSilicaROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index
  *  \brief The Nitrate tracer flux calculation function.
  *
  */
-void NitrateROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
+void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
 
 	switch (processType) {
 	case WC:
@@ -375,7 +375,7 @@ void NitrateROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLa
  *  Micronutrient flux is dependant on N flux minus uptake due to primary producers.
  *
  */
-void MicronutrientROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
+void Micronutrient_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
 
 	FPTYPE gain = 0.0;
 
@@ -431,7 +431,7 @@ void MicronutrientROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index,
  *  \brief The DON tracer flux calculation function.
  *
  */
-void DONROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
+void DON_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
 
 	switch (processType) {
 	case WC:
@@ -461,7 +461,7 @@ void DONROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerV
  *  \brief The Oxygen tracer flux calculation function.
  *
  */
-void OxygenROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
+void Oxygen_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
 
 	switch (processType) {
 	case WC:
@@ -490,7 +490,7 @@ void OxygenROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLay
  *  \brief The Dissolved Silica tracer flux calculation function.
  *
  */
-void DissolvedSilicaROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
+void Dissolved_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
 
 	FPTYPE DSi;
 

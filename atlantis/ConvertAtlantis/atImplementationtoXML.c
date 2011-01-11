@@ -2,7 +2,7 @@
 
  \file
  \brief This file contains functions to convert the harvest prm file to the implemention.XML file. Only the management implementation parameters will be pulled
-	 into the new XML file.
+ into the new XML file.
 
  Changes:
 
@@ -26,18 +26,16 @@
 #include <libxml/parser.h>
 #include <libxml/xpath.h>
 
-
 extern int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int size, int entry_type);
 
-
-void ManagementImplementationChangeXML(MSEBoxModel *bm, FILE *fp, xmlDocPtr doc, xmlNodePtr rootnode) {
+void ManagementImplementationChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode;
 	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Catchability_Change", "Changes in catchability through time", "", "");
 
-	createHarvestFisheryGroupParamXML(bm, fp, groupingNode, TAC_num_changes_id, "NumTACChanges", "_TAC_changes$", "Number of changes of fishing catchability.", "", INTEGERARRAY);
+	createHarvestFisheryGroupParamXML(bm, fp, fileName, groupingNode, TAC_num_changes_id, "Number of changes of fishing catchability.", "", INTEGERARRAY);
 
-	createFishedGroupsChangeXML(bm, fp, doc, groupingNode, "TACchange", "catchability");
+	createFishedGroupsChangeXML(bm, fp, fileName, doc, groupingNode, "TACchange", "catchability");
 }
 
 void convertImplementationToXML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
@@ -53,7 +51,7 @@ void convertImplementationToXML(MSEBoxModel *bm, char *fileName, char *outputFil
 		quit("Cannot open implementation input file. \n");
 	}
 
-	doc = xmlNewDoc((unsigned char *)"1.0");
+	doc = xmlNewDoc((unsigned char *) "1.0");
 
 	if (doc == NULL) {
 		fprintf(stderr, "Document not created successfully. \n");
@@ -63,7 +61,7 @@ void convertImplementationToXML(MSEBoxModel *bm, char *fileName, char *outputFil
 	rootnode = xmlNewDocNode(doc, NULL, (const xmlChar*) "AtlantisManagementImplementation", NULL);
 	xmlDocSetRootElement(doc, rootnode);
 
-	ManagementImplementationChangeXML(bm, fp, doc, rootnode);
+	ManagementImplementationChangeXML(bm, fp, fileName, doc, rootnode);
 
 	/* Save to the output file */
 	xmlSaveFile(outputFileName, doc);

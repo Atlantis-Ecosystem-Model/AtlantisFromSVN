@@ -21,9 +21,6 @@
 #include <string.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
-#include <hash.h>
-#include <regex.h>
-#include <regExUtil.h>
 #include <atlantisutil.h>
 #include <atlink.h>
 #include "atCLAMLinkPrivate.h"
@@ -69,12 +66,12 @@ int CLAM_Init(MSEBoxModel *bm){
  */
 void Allocate_CLAM_Arrays(MSEBoxModel *bm){
 
-    outcomeValueArray = AllocInit4DArrayDouble(MAXNUMOUTPUTSTATES, maxStrategyOptions, numScenarioOptions, numClamIndicators, 0.0);
-    expectedValue = AllocInit3DArrayDouble(numClamIndicators, maxStrategyOptions, numScenarioOptions, 0.0);
-    variance = AllocInit3DArrayDouble(numClamIndicators, maxStrategyOptions, numScenarioOptions, 0.0);
-    distance = AllocInit3DArrayDouble(numClamIndicators, maxStrategyOptions, numScenarioOptions, 0.0);
-    euclidDistance = AllocInit2DArrayDouble(maxStrategyOptions, numScenarioOptions, 0.0);
-    indicatorWeightings = AllocInit1DArrayDouble(numClamIndicators, 0.0);
+    outcomeValueArray = Util_Alloc_Init_4D_Double(MAXNUMOUTPUTSTATES, maxStrategyOptions, numScenarioOptions, numClamIndicators, 0.0);
+    expectedValue = Util_Alloc_Init_3D_Double(numClamIndicators, maxStrategyOptions, numScenarioOptions, 0.0);
+    variance = Util_Alloc_Init_3D_Double(numClamIndicators, maxStrategyOptions, numScenarioOptions, 0.0);
+    distance = Util_Alloc_Init_3D_Double(numClamIndicators, maxStrategyOptions, numScenarioOptions, 0.0);
+    euclidDistance = Util_Alloc_Init_2D_Double(maxStrategyOptions, numScenarioOptions, 0.0);
+    indicatorWeightings = Util_Alloc_Init_1D_Double(numClamIndicators, 0.0);
 }
 /**
  * \brief Free the arrays used in the code that determines the 'best' management scenario to implement

@@ -101,12 +101,12 @@ void Open_Harvest_Output_Files(MSEBoxModel *bm) {
 
 void Close_Harvest_Output_Files(MSEBoxModel *bm) {
 
-	closeAtlantisOutputFile(anncatchfp);
-	closeAtlantisOutputFile(annreccatchfp);
-	closeAtlantisOutputFile(anncpffp);
-	closeAtlantisOutputFile(anndpffp);
-	closeAtlantisOutputFile(anndiscardfp);
-	closeAtlantisOutputFile(anneffortfp);
+	Util_Close_Output_File(anncatchfp);
+	Util_Close_Output_File(annreccatchfp);
+	Util_Close_Output_File(anncpffp);
+	Util_Close_Output_File(anndpffp);
+	Util_Close_Output_File(anndiscardfp);
+	Util_Close_Output_File(anneffortfp);
 }
 
 /******************************************************************************************
@@ -120,7 +120,7 @@ void Close_Harvest_Output_Files(MSEBoxModel *bm) {
 FILE * initAnnCatchFile(MSEBoxModel *bm) {
 	FILE *fid;
 	char fname[BMSLEN];
-	int sp = 0, flag_sp = 0;
+	int sp, flag_sp;
 
 	/** Create filename **/
 	sprintf(fname, "%sCatch.txt", bm->startfname);
@@ -163,7 +163,7 @@ FILE * initAnnCatchFile(MSEBoxModel *bm) {
 FILE * initAnnRecCatchFile(MSEBoxModel *bm) {
 	FILE *fid;
 	char fname[BMSLEN];
-	int sp = 0, flag_sp = 0;
+	int sp, flag_sp;
 
 	/** Create filename **/
 	sprintf(fname, "%sRecCatch.txt", bm->startfname);
@@ -350,13 +350,12 @@ FILE * initAnnTACFile(MSEBoxModel *bm) {
 	return (fid);
 }
 
-
 /**
  * \brief File writing routines
  *
  */
 void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llogfp) {
-	int sp = 0, flag_sp = 0;
+	int sp, flag_sp;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write total catch information\n");
@@ -411,7 +410,7 @@ void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llo
 }
 
 void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
-	int sp = 0, flag_sp = 0, fishery_id = 0;
+	int sp, flag_sp, fishery_id;
 	FPTYPE catch_2_print = 0;
 
 	if (verbose > 1)
@@ -427,10 +426,10 @@ void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 				if (flag_sp) {
 					if (fishery_id != recfish_id) {
 						catch_2_print = TotCumCatch[sp][fishery_id] * bm->X_CN * mg_2_tonne;
-						fprintf(fid, " %f", catch_2_print);
+						fprintf(fid, " %e", catch_2_print);
 					} else {
 						catch_2_print = bm->TotCumRecCatch[sp] * bm->X_CN * mg_2_tonne;
-						fprintf(fid, " %f", catch_2_print);
+						fprintf(fid, " %e", catch_2_print);
 					}
 				}
 			}
@@ -442,7 +441,7 @@ void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 }
 
 void writeAnnDiscardPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
-	int sp = 0, flag_sp = 0, fishery_id = 0;
+	int sp, flag_sp, fishery_id;
 	double discard_2_print = 0;
 
 	if (verbose > 1)
@@ -466,7 +465,7 @@ void writeAnnDiscardPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 	return;
 }
 void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
-	int nf = 0, b = 0;
+	int nf, b;
 	FPTYPE toteffort = 0;
 
 	if (verbose > 1)
@@ -487,6 +486,4 @@ void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 
 	return;
 }
-
-
 

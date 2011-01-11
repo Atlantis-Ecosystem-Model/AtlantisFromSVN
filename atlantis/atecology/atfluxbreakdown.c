@@ -40,9 +40,10 @@
  *	Routine to check for largest flux
  *	- FIX need to update this so it really works
  */
-void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int *fluxpool, int *fluxn, FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux, FILE *llogfp) {
-	int ans = 0, fluxnum = 0, fcnum = 0, flux_sp = 0, flagsp = 0;
-	double maxflux = -MAXDOUBLE, valcheck = 0;
+void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int *fluxpool, int *fluxn, FPTYPE *localWCFlux, FPTYPE *localSEDFlux,
+		FPTYPE *localEPIFlux, FILE *llogfp) {
+	int ans, fluxnum, fcnum, flux_sp, flagsp;
+	FPTYPE maxflux = -MAXDOUBLE, valcheck;
 	int fgIndex, n;
 
 	ans = -1;
@@ -414,7 +415,8 @@ void Call_Diagnostics(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int level_i
  *
  */
 void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_id, double wcFlux, double wcFlux1, double wcFlux2, double wcFlux3,
-		double wcFlux4, double smFlux, double epiFlux, double TotFlux, double FishingFlux, FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux, FILE *llogfp) {
+		double wcFlux4, double smFlux, double epiFlux, double TotFlux, double FishingFlux, FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux,
+		FILE *llogfp) {
 	int n = 0;
 	int fgIndex, index;
 	int flagsp;
@@ -440,8 +442,7 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 											+ spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol, bm->VERT_PREYeaten[fgIndex][n] * (spSPinfo[fgIndex][n][SN_id]
 											+ spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol);
 
-							fprintf(llogfp, "%s-%d flux: %.20e\n", FunctGroupArray[fgIndex].fullName, n,
-									localWCFlux[FunctGroupArray[fgIndex].NumsTracers[n]]);
+							fprintf(llogfp, "%s-%d flux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, localWCFlux[FunctGroupArray[fgIndex].NumsTracers[n]]);
 
 						}
 					} else {
@@ -508,9 +509,8 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 		}
 
 		for (index = 0; index < bm->K_num_physiochem; index++) {
-			fprintf(llogfp, "%s N sedflux: %.20e, %s*spor = %.20e\n", PhysioChemArray[index].name,
-					localSEDFlux[*PhysioChemArray[index].tracerIndex], PhysioChemArray[index].name,
-					localSEDFlux[*PhysioChemArray[index].tracerIndex] * sporosity);
+			fprintf(llogfp, "%s N sedflux: %.20e, %s*spor = %.20e\n", PhysioChemArray[index].name, localSEDFlux[*PhysioChemArray[index].tracerIndex],
+					PhysioChemArray[index].name, localSEDFlux[*PhysioChemArray[index].tracerIndex] * sporosity);
 		}
 
 		fprintf(llogfp, "sporosity: %.20e\n", sporosity);
@@ -544,8 +544,7 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 											+ spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol, bm->VERT_PREYeaten[fgIndex][n] * (spSPinfo[fgIndex][n][SN_id]
 											+ spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol);
 
-							fprintf(llogfp, "%s-%d flux: %.20e\n", FunctGroupArray[fgIndex].fullName, n,
-									localWCFlux[FunctGroupArray[fgIndex].NumsTracers[n]]);
+							fprintf(llogfp, "%s-%d flux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, localWCFlux[FunctGroupArray[fgIndex].NumsTracers[n]]);
 
 						}
 					} else {
@@ -608,9 +607,8 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 		}
 
 		for (index = 0; index < bm->K_num_physiochem; index++) {
-			fprintf(llogfp, "epi %s N sedflux: %.20e, %s*spor = %.20e\n", PhysioChemArray[index].name,
-					localSEDFlux[*PhysioChemArray[index].tracerIndex], PhysioChemArray[index].name,
-					localSEDFlux[*PhysioChemArray[index].tracerIndex] * sporosity);
+			fprintf(llogfp, "epi %s N sedflux: %.20e, %s*spor = %.20e\n", PhysioChemArray[index].name, localSEDFlux[*PhysioChemArray[index].tracerIndex],
+					PhysioChemArray[index].name, localSEDFlux[*PhysioChemArray[index].tracerIndex] * sporosity);
 		}
 
 		if (vert_note) {

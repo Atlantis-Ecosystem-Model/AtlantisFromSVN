@@ -128,7 +128,6 @@ AC_FUNC_VPRINTF
 AC_CHECK_FUNCS([floor localtime_r memset pow regcomp sqrt strcasecmp strchr strdup strerror strncasecmp strstr])
 
 AC_CONFIG_FILES([Makefile
-                 atFileConvert/Makefile
                  ConvertAtlantis/Makefile
                  atassess/Makefile
                  atecology/Makefile

@@ -22,10 +22,9 @@
  *
  */
 
-
 #ifndef _WIN32
-	#define	UINT		unsigned int
-	#define BOOL  UINT
+#define	UINT		unsigned int
+#define BOOL  UINT
 #endif
 
 #define linPI_id    0
@@ -35,14 +34,14 @@
 #include <atlantisboxmodel.h>
 #include <atlantisutil.h>
 #include "atHarvestLib.h"
+#include <atEconomicLib.h>
 
 /***********************************************************************************
-Modelling variables for control of processes within the model
-*/
-extern FPTYPE ****pi, ****friendship_netwk, ****RegCatch, ***linearPI, ***prop_tow_time,
-	**tot_marg_rent, **totland,	**tot_cumcatch, **quota_left, ***net_return,
-	*ax, *bx, *cx,  *dx, *ex, *portweight, *maxTargetCatch, *all_pi, *max_demand, *any2spare,
-	*old_effort, *new_effort, *orig_pi, *raw_pi, *tradeable_quota, *quota_check;
+ Modelling variables for control of processes within the model
+ */
+extern FPTYPE ****pi, ****friendship_netwk, ****RegCatch, ***linearPI, ***prop_tow_time, **tot_marg_rent, **totland, **tot_cumcatch, **quota_left,
+		***net_return, *ax, *bx, *cx, *dx, *ex, *portweight, *maxTargetCatch, *all_pi, *max_demand, *any2spare, *old_effort, *new_effort, *orig_pi, *raw_pi,
+		*tradeable_quota, *quota_check;
 
 extern int **boats_free, **boats_new, *best_subfleet, *tempTarget, *redo_effort;
 
@@ -50,8 +49,6 @@ extern int **boats_free, **boats_new, *best_subfleet, *tempTarget, *redo_effort;
 extern FPTYPE H2Otemp, tot_model_area, X_CN, k_avgcatch, k_varcatch;
 
 extern int it_count, waterboundary, flagcatch, flaglbs;
-
-//extern FPTYPE  ****DISCRDchange;
 
 FPTYPE k_initEffortThresh;
 
@@ -62,79 +59,57 @@ extern char **econInputNames;
 extern char *monthStrings[];
 
 /*************************************************************************************
-Model  Parameters
-*/
+ Model  Parameters
+ */
 /**************************************************************************
-  Function prototypes
-*/
+ Function prototypes
+ */
 
 /* Initialisation routines */
-int		readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp);
 
-FPTYPE	readEconValue(int localecotest, FILE *infile, int entry_type, char *valueName);
+int Read_Economic_Parameters(MSEBoxModel *bm, char *filename);
 
-void	FreeEconParamArrays(MSEBoxModel *bm);
-void	InitialiseSubfleets(MSEBoxModel *bm, FILE *llogfp);
-void	readEconTimeSeries(char *name, char *tsname, char *t_units, FisheryTimeSeries **ts);
-void 	freeEconTimeSeries(FisheryTimeSeries **ts);
+void Initialise_Subfleets(MSEBoxModel *bm, FILE *llogfp);
+void Read_Econ_Time_Series(char *name, char *tsname, char *t_units, FisheryTimeSeries **ts);
+void Free_Econ_Time_Series(FisheryTimeSeries **ts);
 
 /* Economic model routines */
-void	Allocate_Catch(MSEBoxModel *bm, FILE *llogfp);
-void	Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp);
-void	Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp);
-void	Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp);
-void	Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp);
-void	Economic_Response(MSEBoxModel *bm, FILE *llogfp);
-void	Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp);
-void    Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp);
-void	Marginal_Rent_Calc(MSEBoxModel *bm, FILE *llogfp);
-void	Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp);
-void	Quota_trade(MSEBoxModel *bm, FILE *llogfp);
-void	Total_Catch_Value(MSEBoxModel *bm, FILE *llogfp);
-void	Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp);
-void	trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sellernf, int sellerns, FPTYPE demand,
-			  FPTYPE supply, int buyerMonth, int sellerMonth, FPTYPE max_month_effort, FPTYPE *remain_demand,
-			  FPTYPE *remain_supply, FILE *llogfp);
-void	Effort_Quota_trade(MSEBoxModel *bm, FILE *llogfp);
-void	Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp);
+void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp);
+void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp);
+void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp);
+void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp);
+void Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp);
+void Economic_Response(MSEBoxModel *bm, FILE *llogfp);
+void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp);
+void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp);
+void Marginal_Rent_Calc(MSEBoxModel *bm, FILE *llogfp);
+void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp);
+void Quota_trade(MSEBoxModel *bm, FILE *llogfp);
+void Total_Catch_Value(MSEBoxModel *bm, FILE *llogfp);
+void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp);
+void Port_Growth(MSEBoxModel *bm, FILE *llogfp);
+void Economic_Indicators(MSEBoxModel *bm, FILE *llogfp);
+
+void Effort_Quota_trade(MSEBoxModel *bm, FILE *llogfp);
+void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp);
 
 /* Economic indicator calculation routines */
-FPTYPE  EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharvind_id, int actharvind_id);
+FPTYPE EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharvind_id, int actharvind_id);
 
-void	Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp);
-void	Expected_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp);
-void	Profit_Dependent_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp);
-void	Simple_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp);
-void	Update_Econ_Indx(MSEBoxModel *bm, FILE *llogfp);
-void	Update_Port_Indx(MSEBoxModel *bm, FILE *llogfp);
-void	writeEconInd(FILE *fid, MSEBoxModel *bm);
-void    writeEconMeas(FILE *fid, MSEBoxModel *bm);
-void	writeEffortScehdule(FILE *fid, MSEBoxModel *bm);
-void    writePortMeas(FILE *fid, MSEBoxModel *bm);
-void	writePrices(FILE *fid, MSEBoxModel *bm);
-void	writeQuotaAlloc(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
-void	writeRealEffortScehdule(FILE *fid, MSEBoxModel *bm);
-void	writeTemporalCatches(FILE *fid, MSEBoxModel *bm);
-void	writeTrades(FILE *fid, MSEBoxModel *bm);
-void	writeTradeMatrix(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
+void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp);
+void Expected_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp);
+void Profit_Dependent_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp);
+void Simple_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp);
+void Update_Econ_Indx(MSEBoxModel *bm, FILE *llogfp);
+void Update_Port_Indx(MSEBoxModel *bm, FILE *llogfp);
 
-/* Output files */
-FILE * initEconIndFile(MSEBoxModel *bm);
-FILE * initEconMeasFile(MSEBoxModel *bm);
-FILE * initEffortScheduleFile(MSEBoxModel *bm);
-FILE * initPortMeasFile(MSEBoxModel *bm);
-FILE * initPriceFile(MSEBoxModel *bm);
-FILE * initQuotaAllocFile(MSEBoxModel *bm);
-FILE * initRealEffortScheduleFile(MSEBoxModel *bm);
-FILE * initTemporalCatchFile(MSEBoxModel *bm);
-FILE * initTradesFile(MSEBoxModel *bm);
-FILE * initTradeMatrixFile(MSEBoxModel *bm);
-
+/* Open and close all of the economic output files. */
+void Open_Econ_Indx_Files(MSEBoxModel *bm);
+void Close_Econ_Indx_Files(MSEBoxModel *bm);
 
 /* Numerical routines */
-void	quicksort_dir(double *x, double *bbx, double *ccx, double *ddx, double *eex, int n, int ascendflag);
+void Quicksort_Dir(double *x, double *bbx, double *ccx, double *ddx, double *eex, int n, int ascendflag);
 
-
-
-void allocateEconomicStruct(MSEBoxModel *bm);
-void freeEconomicStruct(MSEBoxModel *bm);
+/* Util functions */
+FPTYPE Get_Deemed_Value_Scale(MSEBoxModel *bm, int sp, int nf);
+FPTYPE Get_Expected_Profit(MSEBoxModel *bm, int nf, int ns, int sp, int month, int ntarg, FPTYPE ExpEffort, char *checkName, int do_debug, FILE *llogfp);
