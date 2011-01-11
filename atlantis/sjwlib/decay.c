@@ -36,7 +36,6 @@
 
 #include <stdio.h>
 #include <math.h>
-#include <atlantisMem.h>
 
 /** Decay using a forward time step. Numerically, this is as follows:
   *

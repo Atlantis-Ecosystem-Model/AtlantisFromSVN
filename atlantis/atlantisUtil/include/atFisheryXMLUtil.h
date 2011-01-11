@@ -24,5 +24,6 @@ void Util_XML_Read_Impacted_Group_Param(MSEBoxModel *bm, char *fileName, xmlNode
 void Util_XML_Read_Fishery_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
 void Util_XML_Read_Change_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr attributeGroup, char *paramName, int paramID, FPTYPE ***array);
 void Util_XML_Read_Change_Fished_Groups(MSEBoxModel *bm, char *fileName, xmlNodePtr attributeGroup, char *paramName, int paramID, FPTYPE ****array);
+void Util_XML_Read_Vert_Fishery_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
 
 #endif /* ATFISHERYXMLUTIL_H_ */

@@ -8,6 +8,8 @@
 #include <atXMLUtil.h>
 #include <atTracer.h>
 #include <atlantisutil.h>
+#include "atFisheryXMLUtil.h"
+#include <atlantisMem.h>
 
 /*Global variables */
 extern int verbose;

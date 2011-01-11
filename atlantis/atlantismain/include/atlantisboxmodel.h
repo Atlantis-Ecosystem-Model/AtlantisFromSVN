@@ -262,7 +262,6 @@
 //TODO: dtype - chnage to enum.
 //TODO: Split box model into more structs - one struct per data type.
 
-//#include <atlantisMem.h>
 #include <atLinkModule.h>
 #include <atPhysicsModule.h>
 

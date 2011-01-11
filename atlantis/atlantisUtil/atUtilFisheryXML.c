@@ -17,13 +17,7 @@
 #include <netcdf.h>
 #include <assert.h>
 #include <atlantisboxmodel.h>
-#include <libxml/xmlmemory.h>
-#include <libxml/parser.h>
-#include <libxml/xpathInternals.h>
-#include <libxml/xpath.h>
-#include <atXMLUtil.h>
 #include <atUtilLib.h>
-#include <atFisheryXMLUtil.h>
 
 SpeciesParamStruct FisheryParamsArray[numFisheryParams] =
 	{
@@ -465,4 +459,37 @@ void Util_XML_Read_Change_Fished_Groups(MSEBoxModel *bm, char *fileName, xmlNode
 		}
 	}
 }
+
+
+void Util_XML_Read_Vert_Fishery_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID) {
+	int guild;
+	xmlNodePtr attributeGroup;
+	int index;
+	FPTYPE *values = 0;
+	int b;
+
+	index = Util_XML_Get_Fishery_Param_Index(FisheryGroupParamsArray, numGroupFisheryParams, paramID);
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, FisheryGroupParamsArray[index].tag);
+	if (attributeGroup == NULL)
+		quit("Util_XML_Read_Vert_Fishery_Param - %s/%s attribute group not found.\n", parent->name, FisheryGroupParamsArray[index].tag);
+	if (verbose)
+		printf("Read vertebrate groups parameters %s\n", FisheryGroupParamsArray[index].tag);
+
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeGroup, FisheryGroupParamsArray[index].checkType,
+					FunctGroupArray[guild].groupCode, &values, bm->K_num_fisheries) == FALSE) {
+				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", FisheryGroupParamsArray[index].tag, FunctGroupArray[guild].groupCode,
+						fileName);
+			}
+
+			for (b = 0; b < bm->K_num_fisheries; b++) {
+				bm->SP_FISHERYprms[guild][b][paramID] = values[b];
+			}
+			free(values);
+		}
+	}
+}
+
 

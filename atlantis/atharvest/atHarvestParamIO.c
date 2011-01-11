@@ -22,7 +22,6 @@
 #include <atHarvest.h>
 #include <atManageLib.h>
 #include "convertXML.h"
-#include "atFisheryXMLUtil.h"
 
 /**
  * Variables that are global to the atHarvest Lib. See atHarvest.h for the full list.
@@ -72,37 +71,6 @@ static int knife_curve;
 //   {"FLAG_GROUP_PROP_SPAWN_CLOSE",	"prop_spawn_close_","^prop_spawn_close_",	prop_spawn_close_id,	proportion_check,	END,	TRUE},
 //   {"FLAG_GROUP_TAC",				"TAC_",				"^TAC_[A-Z]{2,3}$",		TAC_id,					no_checking,		END,	TRUE}
 //
-
-void readVertebrateGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID) {
-	int guild;
-	xmlNodePtr attributeGroup;
-	int index;
-	FPTYPE *values = 0;
-	int b;
-
-	index = Util_XML_Get_Fishery_Param_Index(FisheryGroupParamsArray, numGroupFisheryParams, paramID);
-	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, FisheryGroupParamsArray[index].tag);
-	if (attributeGroup == NULL)
-		quit("readVertebrateGroupFisheryParamXML - %s/%s attribute group not found.\n", parent->name, FisheryGroupParamsArray[index].tag);
-	if (verbose)
-		printf("Read vertebrate groups parameters %s\n", FisheryGroupParamsArray[index].tag);
-
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == TRUE) {
-
-			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeGroup, FisheryGroupParamsArray[index].checkType,
-					FunctGroupArray[guild].groupCode, &values, bm->K_num_fisheries) == FALSE) {
-				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", FisheryGroupParamsArray[index].tag, FunctGroupArray[guild].groupCode,
-						fileName);
-			}
-
-			for (b = 0; b < bm->K_num_fisheries; b++) {
-				bm->SP_FISHERYprms[guild][b][paramID] = values[b];
-			}
-			free(values);
-		}
-	}
-}
 
 /**
  * will only read in values for the impacted and age structured groups.

@@ -18,7 +18,7 @@
 
 #ifndef	_SJWLIB_H
 #define _SJWLIB_H
-#include <atlantisMem.h>
+
 
 /* For WIN32 */
 #ifdef _WIN32

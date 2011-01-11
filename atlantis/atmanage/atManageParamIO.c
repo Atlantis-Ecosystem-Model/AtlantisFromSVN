@@ -21,7 +21,6 @@
 #include <ctype.h>
 #include <atManage.h>
 #include "convertXML.h"
-#include "atFisheryXMLUtil.h"
 
 /**
  *	\brief Create the XML structure to hold the seasonal effort distribution for each fishery.

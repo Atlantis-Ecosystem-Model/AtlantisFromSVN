@@ -28,18 +28,7 @@
 #include <netcdf.h>
 #include <atsample.h>
 #include "convertXML.h"
-#include <libxml/xmlmemory.h>
-#include <libxml/parser.h>
-#include <libxml/xpath.h>
 
-/* These functions are defined in the harvest input files */
-void Util_XML_Read_Fishery_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
-void Util_XML_Read_Fishery_Param_Double(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType, FPTYPE **targetArray, int size);
-void Util_XML_Read_Fishery_Param_Int(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType, int **targetArray, int size);
-void Util_XML_Read_Fished_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int check_type, double **targetArray);
-void Util_XML_Read_Impacted_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
-void Util_XML_Read_Fishery_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
-void readVertebrateGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
 
 /**
  * Read in the input detritus values.
@@ -419,7 +408,7 @@ void readAssessFishingSelectivityXML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	Util_XML_Read_Fishery_Param(bm, fileName, groupingNode, q_sigma_id);
 	Util_XML_Read_Fishery_Param(bm, fileName, groupingNode, assess_selcurve_id);
 
-	readVertebrateGroupFisheryParamXML(bm, fileName, groupingNode, avail_id);
+	Util_XML_Read_Vert_Fishery_Param(bm, fileName, groupingNode, avail_id);
 }
 
 /**

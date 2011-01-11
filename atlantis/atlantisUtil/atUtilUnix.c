@@ -10,6 +10,7 @@
 #include <math.h>
 #include <atlantisMem.h>
 
+
 void _spawnlp( int mode, char *fname, char *arg0 )
 {
 	fprintf( stderr, "_spawnlp unimplemented\n" );

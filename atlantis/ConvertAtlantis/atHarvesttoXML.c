@@ -33,10 +33,6 @@
 #include <atHarvestLib.h>
 #include "convertXML.h"
 #include "atXMLUtil.h"
-#include <libxml/xmlmemory.h>
-#include <libxml/parser.h>
-#include <libxml/xpath.h>
-#include "atFisheryXMLUtil.h"
 
 static regmatch_t pmatch[32];
 
