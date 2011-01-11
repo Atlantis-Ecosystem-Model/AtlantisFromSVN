@@ -231,33 +231,29 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 
 	/* Catch tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		if (strcmp(FunctGroupArray[fgIndex].name, "") != 0) {
-			// add the production Tracers
-			if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
-				for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
+		// add the production Tracers
+		if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
+			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 
-					sprintf(name, "%s%d_Catch", FunctGroupArray[fgIndex].diagName, cohort + 1);
-					sprintf(longName, "Catch of age class %d %s", cohort + 1, FunctGroupArray[fgIndex].fullName);
+				sprintf(name, "%s%d_Catch", FunctGroupArray[fgIndex].diagName, cohort + 1);
+				sprintf(longName, "Catch of age class %d %s", cohort + 1, FunctGroupArray[fgIndex].fullName);
 
-					Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 3, &FunctGroupArray[fgIndex].CatchTracers[cohort], 0, 2, 0);
-				}
+				Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 3, &FunctGroupArray[fgIndex].CatchTracers[cohort], 0, 2, 0);
 			}
 		}
 	}
 
 	/* Discard tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		if (strcmp(FunctGroupArray[fgIndex].name, "") != 0) {
-			// add the production Tracers
-			if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
-				for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
+		// add the production Tracers
+		if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
+			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 
-					sprintf(name, "%s%d_Discards", FunctGroupArray[fgIndex].diagName, cohort + 1);
-					sprintf(longName, "Discards of age class %d %s", cohort + 1, FunctGroupArray[fgIndex].fullName);
+				sprintf(name, "%s%d_Discards", FunctGroupArray[fgIndex].diagName, cohort + 1);
+				sprintf(longName, "Discards of age class %d %s", cohort + 1, FunctGroupArray[fgIndex].fullName);
 
-					Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 3, &FunctGroupArray[fgIndex].DiscardTracers[cohort], 0, 2, 0);
+				Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 3, &FunctGroupArray[fgIndex].DiscardTracers[cohort], 0, 2, 0);
 
-				}
 			}
 		}
 	}
@@ -265,75 +261,63 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 	/* Species caught by fishery tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 
-		if (strcmp(FunctGroupArray[fgIndex].name, "") != 0) {
-			// add the totNTracers
-			if (FunctGroupArray[fgIndex].isFished == TRUE) {
+		// add the totNTracers
+		if (FunctGroupArray[fgIndex].isFished == TRUE) {
 
-				for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 
-					if (FisherySpeciesCatchFlags[fgIndex][nf] == TRUE) {
+				if (FisherySpeciesCatchFlags[fgIndex][nf] == TRUE) {
 
-						sprintf(name, "%s_Catch_FC%d", FunctGroupArray[fgIndex].groupCode, nf + 1);
-						sprintf(longName, "Total catch of %s by fishery %d (%s)", FunctGroupArray[fgIndex].groupCode, nf + 1, FisheryArray[nf].fisheryCode);
+					sprintf(name, "%s_Catch_FC%d", FunctGroupArray[fgIndex].groupCode, nf + 1);
+					sprintf(longName, "Total catch of %s by fishery %d (%s)", FunctGroupArray[fgIndex].groupCode, nf + 1, FisheryArray[nf].fisheryCode);
 
-						Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 3, &FunctGroupArray[fgIndex].CaughtByFisheryTracers[nf], 0, 2, 0);
-					}
+					Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 3, &FunctGroupArray[fgIndex].CaughtByFisheryTracers[nf], 0, 2, 0);
 				}
 			}
 		}
 	}
 	/* Species discarded by fishery tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+		// add the totNTracers
+		if (FunctGroupArray[fgIndex].isImpacted == TRUE) {
 
-		if (strcmp(FunctGroupArray[fgIndex].name, "") != 0) {
-			// add the totNTracers
-			if (FunctGroupArray[fgIndex].isImpacted == TRUE) {
+			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 
-				for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+				if (FisherySpeciesCatchFlags[fgIndex][nf] == TRUE) {
 
-					if (FisherySpeciesCatchFlags[fgIndex][nf] == TRUE) {
+					sprintf(name, "%s_Discard_FC%d", FunctGroupArray[fgIndex].groupCode, nf + 1);
+					sprintf(longName, "Total discards of %s by fishery %d (%s)", FunctGroupArray[fgIndex].groupCode, nf + 1, FisheryArray[nf].fisheryCode);
 
-						sprintf(name, "%s_Discard_FC%d", FunctGroupArray[fgIndex].groupCode, nf + 1);
-						sprintf(longName, "Total discards of %s by fishery %d (%s)", FunctGroupArray[fgIndex].groupCode, nf + 1, FisheryArray[nf].fisheryCode);
-
-						Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 3, &FunctGroupArray[fgIndex].DiscardedByFisheryTracers[nf], 0, 2,
-								0);
-					}
+					Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 3, &FunctGroupArray[fgIndex].DiscardedByFisheryTracers[nf], 0, 2, 0);
 				}
 			}
 		}
 	}
 	/* The total catch tracer */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		if (strcmp(FunctGroupArray[fgIndex].name, "") != 0) {
-			if (FunctGroupArray[fgIndex].isFished == TRUE) {
-				sprintf(name, "Tot_%s_Catch", FunctGroupArray[fgIndex].groupCode);
-				sprintf(longName, "Total catch of %s", FunctGroupArray[fgIndex].fullName);
+		if (FunctGroupArray[fgIndex].isFished == TRUE) {
+			sprintf(name, "Tot_%s_Catch", FunctGroupArray[fgIndex].groupCode);
+			sprintf(longName, "Total catch of %s", FunctGroupArray[fgIndex].fullName);
 
-				Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 1, &FunctGroupArray[fgIndex].totCatchTracer, 0, 2, 0);
-			}
+			Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 1, &FunctGroupArray[fgIndex].totCatchTracer, 0, 2, 0);
 		}
 	}
 	/* The total REC catch tracer */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		if (strcmp(FunctGroupArray[fgIndex].name, "") != 0) {
-			if (FunctGroupArray[fgIndex].isImpacted == TRUE) {
-				sprintf(name, "Tot_%s_RecCatch", FunctGroupArray[fgIndex].groupCode);
-				sprintf(longName, "Total recreational catch of %s", FunctGroupArray[fgIndex].fullName);
+		if (FunctGroupArray[fgIndex].isImpacted == TRUE) {
+			sprintf(name, "Tot_%s_RecCatch", FunctGroupArray[fgIndex].groupCode);
+			sprintf(longName, "Total recreational catch of %s", FunctGroupArray[fgIndex].fullName);
 
-				Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 1, &FunctGroupArray[fgIndex].totRecCatchTracer, 0, 2, 0);
-			}
+			Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 1, &FunctGroupArray[fgIndex].totRecCatchTracer, 0, 2, 0);
 		}
 	}
 	/* The total Discards catch tracer */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		if (strcmp(FunctGroupArray[fgIndex].name, "") != 0) {
-			if (FunctGroupArray[fgIndex].isImpacted == TRUE) {
-				sprintf(name, "Tot_%s_Discards", FunctGroupArray[fgIndex].groupCode);
-				sprintf(longName, "Total discards of %s", FunctGroupArray[fgIndex].fullName);
+		if (FunctGroupArray[fgIndex].isImpacted == TRUE) {
+			sprintf(name, "Tot_%s_Discards", FunctGroupArray[fgIndex].groupCode);
+			sprintf(longName, "Total discards of %s", FunctGroupArray[fgIndex].fullName);
 
-				Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 1, &FunctGroupArray[fgIndex].totDiscardsTracer, 0, 2, 0);
-			}
+			Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 1, &FunctGroupArray[fgIndex].totDiscardsTracer, 0, 2, 0);
 		}
 	}
 

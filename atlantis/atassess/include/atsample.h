@@ -82,9 +82,8 @@
  open source functions in doolittle.c.
 
  *********************************************************************/
-#include <atTracer.h>
 #include <atlantisboxmodel.h>
-#include <atlantisutil.h>
+#include <atUtilLib.h>
 #include <atecologylib.h>
 #include <atAssessLib.h>
 

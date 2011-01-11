@@ -21,7 +21,7 @@
 #include <string.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
-#include <atlantisutil.h>
+#include <atUtilLib.h>
 #include <atlink.h>
 #ifdef _WIN32
 #include <windows.h>

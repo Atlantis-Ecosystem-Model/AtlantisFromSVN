@@ -24,12 +24,12 @@ void readManagementImplementationChangeXML(MSEBoxModel *bm, char *fileName, xmlN
 
 	xmlNodePtr groupingNode;
 	int TAC_max_num_changes;
-	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Catchability_Change");
+	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Catchability_Change");
 	if(groupingNode == NULL){
 		quit("readManagementImplementationChangeXML node 'Fishing_Catchability_Change' not found.\n");
 	}
 
-	readImpactedGroupFisheryParamXML(bm, fileName, groupingNode, TAC_num_changes_id);
+	Util_XML_Read_Impacted_Group_Param(bm, fileName, groupingNode, TAC_num_changes_id);
 	TAC_max_num_changes = Manage_Get_Max_Fishery_Param(bm, TAC_num_changes_id ) + 1;
 
 
@@ -37,7 +37,7 @@ void readManagementImplementationChangeXML(MSEBoxModel *bm, char *fileName, xmlN
 	//TACchange = Util_Alloc_Init_4D_Double ( 3, TAC_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0 );
 
 	/* Now load the data */
-	readChangeFishedGroupsXML(bm, fileName, groupingNode, "TACchange", TAC_num_changes_id, TACchange);
+	Util_XML_Read_Change_Fished_Groups(bm, fileName, groupingNode, "TACchange", TAC_num_changes_id, TACchange);
 }
 
 

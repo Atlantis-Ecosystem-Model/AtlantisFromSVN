@@ -5,10 +5,9 @@
  * This file contains the headers for the public functions in the atlantis utility library.
  */
 
-#include <libxml/xmlmemory.h>
-#include <libxml/parser.h>
-#include <libxml/xpath.h>
 #include <atXMLUtil.h>
+#include <atTracer.h>
+#include <atlantisutil.h>
 
 /*Global variables */
 extern int verbose;

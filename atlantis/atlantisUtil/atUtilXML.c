@@ -66,7 +66,7 @@
 #include <libxml/xpathInternals.h>
 #include <libxml/xpath.h>
 #include <atXMLUtil.h>
-#include <atlantisutil.h>
+#include <atUtilLib.h>
 
 static char *Replace_String_Entry(char *valueStr, char *replaceStr, int size, int replaceIndex);
 

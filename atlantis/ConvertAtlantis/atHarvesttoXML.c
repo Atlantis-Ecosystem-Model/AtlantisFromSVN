@@ -29,7 +29,7 @@
 #include <netcdf.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
-#include <atlantisutil.h>
+#include <atUtilLib.h>
 #include <atHarvestLib.h>
 #include "convertXML.h"
 #include "atXMLUtil.h"
@@ -43,9 +43,6 @@ static regmatch_t pmatch[32];
 xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP, xmlNodePtr parent, int paramID, char *comment, char *units, int type,
 		char *recommendedValue);
 
-
-extern int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int size, int entry_type);
-//char *cohortStrings[] = { "juv", "adult" };
 
 /**
  */
@@ -61,7 +58,7 @@ void FisheryLastXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 		fisheryStr++;
 	}
 	fisheryIndex = Util_Get_Fishery_Index(bm, fisheryStr);
-	setAtlantisXMLNodeValue(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[fisheryIndex].fisheryCode, valueStr);
+	Util_XML_Set_Node_Value(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[fisheryIndex].fisheryCode, valueStr);
 }
 
 /**
@@ -72,7 +69,7 @@ void createFisheryXMLNodes(MSEBoxModel *bm,  xmlNodePtr parent) {
 
 	/* Create a node for each functional group*/
 	for (index = 0; index < bm->K_num_fisheries; index++)
-		createAtlantisXMLNode(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[index].fisheryCode, "", "", "");
+		Util_XML_Create_Node(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[index].fisheryCode, "", "", "");
 }
 
 /**
@@ -85,7 +82,7 @@ void createFishedSpeciesXMLNodes(MSEBoxModel *bm, xmlNodePtr parent) {
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isFished == TRUE) {
-			createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
+			Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
 		}
 	}
 }
@@ -100,7 +97,7 @@ void createImpactedSpeciesXMLNodes(MSEBoxModel *bm, xmlNodePtr parent) {
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isImpacted == TRUE) {
-			createAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
+			Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
 		}
 	}
 }
@@ -184,7 +181,7 @@ void TargetSpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *
 	fisheryStr = str + strlen("target_");
 	fisheryIndex = Util_Get_Fishery_Index(bm, fisheryStr);
 
-	setAtlantisXMLNodeValue(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[fisheryIndex].fisheryCode, newValueStr);
+	Util_XML_Set_Node_Value(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[fisheryIndex].fisheryCode, newValueStr);
 
 }
 
@@ -201,7 +198,7 @@ void ProportionalBiomassDiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodePt
 	speciesStr = str + strlen("FCcocatch");
 	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
 
-	setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, newValueStr);
+	Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, newValueStr);
 
 }
 
@@ -235,8 +232,8 @@ void IncidentalMortalityXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isImpacted == TRUE) {
-			//setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, newValueStr);
-			setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "0.0");
+			//Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, newValueStr);
+			Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "0.0");
 		}
 	}
 }
@@ -253,7 +250,7 @@ void FisheriesNodeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *
 	}
 	fisheryIndex = Util_Get_Fishery_Index(bm, fisheryStr);
 
-	setAtlantisXMLNodeValue(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[fisheryIndex].fisheryCode, valueStr);
+	Util_XML_Set_Node_Value(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[fisheryIndex].fisheryCode, valueStr);
 }
 
 void SpeciesNodeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr, char *paramStr) {
@@ -269,7 +266,7 @@ void SpeciesNodeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *st
 	}
 	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
 
-	setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
+	Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
 }
 
 void FisheriesHabitatXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
@@ -329,9 +326,9 @@ void GroupCatchSelectivityXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePt
 		quit("GroupCatchSelectivityXMLFunction - species is not found %s\n", strPtr);
 
 	/* Get the species node and set the cohort value */
-	speciesNode = getOrCreateAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode);
+	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode);
 
-	setAtlantisXMLNodeValue(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[cohort], valueStr);
+	Util_XML_Set_Node_Value(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[cohort], valueStr);
 }
 
 void Print_Fishery_Param_Error(MSEBoxModel *bm, char *fileName, int paramID, int fisheryIndex) {
@@ -369,7 +366,7 @@ xmlNodePtr createHarvestParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileName,
 	int paramIndex;
 	int *fisheryCheck = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, FALSE);
 
-	paramIndex = getSpeciesParamIndex(FisheryParamsArray, numFisheryParams, paramID);
+	paramIndex = Util_XML_Get_Param_Index(FisheryParamsArray, numFisheryParams, paramID);
 
 	at_compileRegExpression(&regBuffer, FisheryParamsArray[paramIndex].regEx);
 
@@ -383,9 +380,9 @@ xmlNodePtr createHarvestParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileName,
 	 * This allows for cases when we want to pre fill have values in the tree.
 	 * */
 
-	newNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, FisheryParamsArray[paramIndex].tag);
+	newNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, FisheryParamsArray[paramIndex].tag);
 	if (newNode == NULL)
-		newNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, FisheryParamsArray[paramIndex].tag, comment, units, "");
+		newNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, parent, FisheryParamsArray[paramIndex].tag, comment, units, "");
 
 	while (fgets(buf, buflen, inputFP) != NULL) {
 
@@ -514,7 +511,7 @@ xmlNodePtr createHarvestParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileName,
 					/* Get the next token. */
 					valuestr = strtok(NULL, seps);
 					/* Set the group attribute - if the node does not already exist it will be created */
-					setAtlantisXMLNodeValue(ATLANTIS_FISHERY_ATTRIBUTE, newNode, FisheryArray[index].fisheryCode, valuestr);
+					Util_XML_Set_Node_Value(ATLANTIS_FISHERY_ATTRIBUTE, newNode, FisheryArray[index].fisheryCode, valuestr);
 				} else {
 					//					printf("varStr = %s\n", varStr);
 					//					printf("bm->fisheryParamNAME[paramID] = %s\n", bm->fisheryParamNAME[paramID]);
@@ -527,8 +524,8 @@ xmlNodePtr createHarvestParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileName,
 	/* Check that we read in all of the required values */
 	Check_Fishery_Param(bm, fileName, paramIndex, paramID, fisheryCheck);
 	regfree(&(regBuffer));
-	addNodeProperty(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
-	addNodeProperty(newNode, "AttributeRecommendedValue", recommendedValue);
+	Util_XML_Add_Node_Property(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+	Util_XML_Add_Node_Property(newNode, "AttributeRecommendedValue", recommendedValue);
 	free(fisheryCheck);
 	return newNode;
 }
@@ -557,9 +554,9 @@ xmlNodePtr createHarvestGroupParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr
 	 * This allows for cases when we want to pre fill have values in the tree.
 	 * */
 
-	newNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag);
+	newNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, tag);
 	if (newNode == NULL)
-		newNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag, comment, units, "");
+		newNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, parent, tag, comment, units, "");
 
 	while (fgets(buf, buflen, inputFP) != NULL) {
 
@@ -608,7 +605,7 @@ xmlNodePtr createHarvestGroupParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr
 					/* Get the next token. */
 					valuestr = strtok(NULL, seps);
 					/* Set the group attribute - if the node does not already exist it will be created */
-					setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, valuestr);
+					Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, valuestr);
 				} else {
 					printf("paramStrings[%d] = %s\n", paramID, paramStrings[paramID]);
 					quit("createHarvestGroupParamXML: SpeciesString not recognised '%s'.\n varStr = %s\n", speciesStr, varStr);
@@ -617,8 +614,8 @@ xmlNodePtr createHarvestGroupParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr
 		}
 	}
 	regfree(&(regBuffer));
-	addNodeProperty(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
-	addNodeProperty(newNode, "AttributeRecommendedValue", recommendedValue);
+	Util_XML_Add_Node_Property(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+	Util_XML_Add_Node_Property(newNode, "AttributeRecommendedValue", recommendedValue);
 	return newNode;
 }
 
@@ -687,7 +684,7 @@ xmlNodePtr createHarvestFisheryGroupParamXML(MSEBoxModel *bm, FILE *inputFP, cha
 	int index;
 	int *guildCheck = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, FALSE);
 
-	index = getSpeciesParamIndex(FisheryGroupParamsArray, numGroupFisheryParams, paramID);
+	index = Util_XML_Get_Param_Index(FisheryGroupParamsArray, numGroupFisheryParams, paramID);
 
 	if(index == -1){
 		quit("createHarvestFisheryGroupParamXML param (%d) not found in the FisheryGroupParamsArray array.\n", paramID);
@@ -706,9 +703,9 @@ xmlNodePtr createHarvestFisheryGroupParamXML(MSEBoxModel *bm, FILE *inputFP, cha
 	 * This allows for cases when we want to pre fill have values in the tree.
 	 * */
 
-	newNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, FisheryGroupParamsArray[index].tag);
+	newNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, FisheryGroupParamsArray[index].tag);
 	if (newNode == NULL)
-		newNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, FisheryGroupParamsArray[index].tag, comment, units, "");
+		newNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, parent, FisheryGroupParamsArray[index].tag, comment, units, "");
 
 	while (fgets(buf, buflen, inputFP) != NULL) {
 
@@ -796,8 +793,8 @@ xmlNodePtr createHarvestFisheryGroupParamXML(MSEBoxModel *bm, FILE *inputFP, cha
 					// Get the next line.
 					fgets(buf, buflen, inputFP);
 					/* Set the group attribute - if the node does not already exist it will be created */
-					//setAtlantisXMLNodeValue(ATLANTIS_FISHERY_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, buf);
-					setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, buf);
+					//Util_XML_Set_Node_Value(ATLANTIS_FISHERY_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, buf);
+					Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, buf);
 				} else {
 					quit("createHarvestFisheryGroupParamXML: SpeciesString not recognised '%s'.\n varStr = %s, bm->SP_FISHERYprmsName[%d] = %s\n", speciesStr,
 							varStr, paramID, bm->SP_FISHERYprmsName[paramID]);
@@ -809,8 +806,8 @@ xmlNodePtr createHarvestFisheryGroupParamXML(MSEBoxModel *bm, FILE *inputFP, cha
 	Check_Fishery_Species_Param(bm, fileName, index, paramID, guildCheck);
 	i_free1d(guildCheck);
 	regfree(&(regBuffer));
-	setNodeProperty(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
-	setNodeProperty(newNode, "ArrayLength", lengthStr);
+	Util_XML_Set_Node_Property(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+	Util_XML_Set_Node_Property(newNode, "ArrayLength", lengthStr);
 	return newNode;
 }
 
@@ -876,14 +873,14 @@ void createFisheryChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr
 void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode, node, lookupNode;
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Flags", "Fishing Flags", "", "");
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Flags", "Fishing Flags", "", "");
 
 	node = createHarvestParamXML(bm, fp, fileName, groupingNode, fisheriesflagactive_id,
 			"Period of activity for fisheries.  Active: 2 = no preference, 1 = day, 0 = night", "", LOOKUP, "2");
-	lookupNode = createAtlantisLookupXMLNode(node);
-	createAtlantisLookupValueXML(lookupNode, "0", "Night");
-	createAtlantisLookupValueXML(lookupNode, "1", "Day");
-	createAtlantisLookupValueXML(lookupNode, "2", "No preference");
+	lookupNode = Util_XML_Create_Lookup_Node(node);
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "Night");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Day");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "No preference");
 
 	createHarvestParamXML(bm, fp, fileName, groupingNode, tStart_id, "This sets the start date of a fishery in days after the start of the run", "d", INTEGER,
 			"0");
@@ -909,9 +906,9 @@ void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 					flaghabitat_id,
 					"Fisheries habitat related - the vectors indicate which habitat patchiness equation to use when applying fishing mortality related mortality. 0=standard % overlap, 1=Ellis and Pantus based subgrid scale model",
 					"", LOOKUP);
-	lookupNode = createAtlantisLookupXMLNode(node);
-	createAtlantisLookupValueXML(lookupNode, "0", "standard % overlap");
-	createAtlantisLookupValueXML(lookupNode, "1", "Ellis and Pantus based subgrid scale model");
+	lookupNode = Util_XML_Create_Lookup_Node(node);
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "standard % overlap");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Ellis and Pantus based subgrid scale model");
 
 	createHarvestParamXML(bm, fp, fileName, groupingNode, flagdempelfishery_id,
 			"This sets the flag for each group and fishery to show whether it is benthic or pelagic. 0 = pelagic, 1 = demersal", "", BOOLEAN, "");
@@ -926,23 +923,23 @@ void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 					"Flag indicating effort dynamics model to use. \n0=Constant fishing pressure per quarter per cell (evenly distributed across cells), \n1=Constant fishing pressure per quarter per cell (adjusted by relative area of the cell), \n2=Constant effort with spatial distribution based on location of previous day's cpue, \n3=Prescribed spatial effort matrices, \n4=Effort based on cpue of previous day, \n5=full fleet dynamics model using ports, \n6=human population-based recreational fishing,\n 7=alternative full fleet dynamics model using ports, \n8=alternative fleet model but weighted by prescribed effort matrices, \n9=ideal distribution of effort (perfect knowledge of biomass distribution), \n10=dynamic cpue based effort distribution, \n11=read effort timeseries, \n12=recreational economic model, \n13=dynamic economic commercial fleet model",
 					"", LOOKUP, "0");
 
-	lookupNode = createAtlantisLookupXMLNode(node);
-	createAtlantisLookupValueXML(lookupNode, "0", "Constant fishing pressure per quarter per cell (evenly distributed across cells)");
-	createAtlantisLookupValueXML(lookupNode, "1", "Constant fishing pressure per quarter per cell (adjusted by relative area of the cell)");
-	createAtlantisLookupValueXML(lookupNode, "2", "Constant effort with spatial distribution based on location of previous day's cpue.");
-	createAtlantisLookupValueXML(lookupNode, "3", "Prescribed spatial effort matrices, ");
-	createAtlantisLookupValueXML(lookupNode, "4", "Effort based on cpue of previous day,");
-	createAtlantisLookupValueXML(lookupNode, "5", "Full fleet dynamics model using ports");
-	createAtlantisLookupValueXML(lookupNode, "6", "human population-based recreational fishing");
-	createAtlantisLookupValueXML(lookupNode, "7", "alternative full fleet dynamics model using ports");
-	createAtlantisLookupValueXML(lookupNode, "8", "alternative fleet model but weighted by prescribed effort matrices");
-	createAtlantisLookupValueXML(lookupNode, "9", "ideal distribution of effort (perfect knowledge of biomass distribution)");
-	createAtlantisLookupValueXML(lookupNode, "10", "dynamic cpue based effort distribution");
-	createAtlantisLookupValueXML(lookupNode, "11", "read effort timeseries");
-	createAtlantisLookupValueXML(lookupNode, "12", "recreational economic model");
-	createAtlantisLookupValueXML(lookupNode, "13", "dynamic economic commercial fleet model");
+	lookupNode = Util_XML_Create_Lookup_Node(node);
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "Constant fishing pressure per quarter per cell (evenly distributed across cells)");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Constant fishing pressure per quarter per cell (adjusted by relative area of the cell)");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Constant effort with spatial distribution based on location of previous day's cpue.");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "3", "Prescribed spatial effort matrices, ");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "4", "Effort based on cpue of previous day,");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "5", "Full fleet dynamics model using ports");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "6", "human population-based recreational fishing");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "7", "alternative full fleet dynamics model using ports");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "8", "alternative fleet model but weighted by prescribed effort matrices");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "9", "ideal distribution of effort (perfect knowledge of biomass distribution)");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "10", "dynamic cpue based effort distribution");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "11", "read effort timeseries");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "12", "recreational economic model");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "13", "dynamic economic commercial fleet model");
 
-	createNode(fp, fileName, groupingNode, "dynanyway",
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "dynanyway",
 			"Flag to indicate whether want dynamic (=1) or pseudo (=0) movement if using pseudo assemssments and effortmodel = 8", "", BOOLEAN, "0");
 
 	createHarvestParamXML(bm, fp, fileName, groupingNode, flagexplore_id,
@@ -958,14 +955,14 @@ void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 					selcurve_id,
 					"Flag indicating what form of selectivity a fishery starts with (this can change through time if the appropriate changeSEL is set to 1 below). \n0=groups specific constant, \n1=cohort specific constant for each group, \n2=size based logistic curve, \n3=size based normal curve, \n4=size based lognormal curve, \n5=size based gamma curve, \n6=knife edged",
 					"", BOOLEAN, "0");
-	lookupNode = createAtlantisLookupXMLNode(node);
-	createAtlantisLookupValueXML(lookupNode, "0", "Groups specific constant");
-	createAtlantisLookupValueXML(lookupNode, "1", "Cohort specific constant for each group");
-	createAtlantisLookupValueXML(lookupNode, "2", "Size based logistic curve");
-	createAtlantisLookupValueXML(lookupNode, "3", "Size based normal curve");
-	createAtlantisLookupValueXML(lookupNode, "4", "Size based lognormal curve");
-	createAtlantisLookupValueXML(lookupNode, "5", "Size based gamma curve");
-	createAtlantisLookupValueXML(lookupNode, "6", "Knife edged");
+	lookupNode = Util_XML_Create_Lookup_Node(node);
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "Groups specific constant");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Cohort specific constant for each group");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Size based logistic curve");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "3", "Size based normal curve");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "4", "Size based lognormal curve");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "5", "Size based gamma curve");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "6", "Knife edged");
 
 	node
 			= createHarvestFisheryGroupParamXML(
@@ -976,19 +973,19 @@ void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 					flagdiscard_id,
 					"Flag indicating which discarding formulation is used. \n0=constant %, \n1=constant % per cohort, \n2=size based, \n3=loaded from timeseries file, \n4 = conditional on catch of other species.",
 					"", LOOKUPARRAY);
-	lookupNode = createAtlantisLookupXMLNode(node);
-	createAtlantisLookupValueXML(lookupNode, "0", "Constant %");
-	createAtlantisLookupValueXML(lookupNode, "1", "Constant % per cohort");
-	createAtlantisLookupValueXML(lookupNode, "2", "Size based");
-	createAtlantisLookupValueXML(lookupNode, "3", "Loaded from timeseries file");
-	createAtlantisLookupValueXML(lookupNode, "2", "Conditional on catch of other species");
+	lookupNode = Util_XML_Create_Lookup_Node(node);
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "Constant %");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Constant % per cohort");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Size based");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "3", "Loaded from timeseries file");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Conditional on catch of other species");
 
 	node = createHarvestFisheryGroupParamXML(bm, fp, fileName, groupingNode, flagescapement_id,
 			"Flag indicating which escapement formulation is used. 0=no escapement, 1=fixed proportion escape, 2=size based", "", LOOKUPARRAY);
-	lookupNode = createAtlantisLookupXMLNode(node);
-	createAtlantisLookupValueXML(lookupNode, "0", "No escapement");
-	createAtlantisLookupValueXML(lookupNode, "1", "Fixed proportion escape");
-	createAtlantisLookupValueXML(lookupNode, "2", "size based");
+	lookupNode = Util_XML_Create_Lookup_Node(node);
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "No escapement");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Fixed proportion escape");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "size based");
 
 	createHarvestGroupParamXML(
 			bm,
@@ -1007,22 +1004,22 @@ void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 void FisheryCatchTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode, node, lookupNode;
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Catch_Time", "Catch Time", "", "");
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Catch_Time", "Catch Time", "", "");
 
 	node
-			= createNode(
+			= Util_XML_Parse_Create_Node(
 					fp,
 					fileName,
 					groupingNode,
 					"flagimposeglobal",
 					"Fisheries catch time series used. This flag indicates whether generally there is:\n 0 = no imposed catch,\n 1 = imposed catch matches global biomass distribution,\n 2 = imposed catch is spatially explicit,\n 3 = imposed catch is spatially explicit but will 'steal' from the stock if can't fill local catch,\n 4 = imposed catch is spatially explicit but will from adjacent cells only if cant'y fill local catch time series",
 					"", LOOKUP, "0");
-	lookupNode = createAtlantisLookupXMLNode(node);
-	createAtlantisLookupValueXML(lookupNode, "0", "No imposed catch");
-	createAtlantisLookupValueXML(lookupNode, "1", "Imposed catch matches global biomass distribution");
-	createAtlantisLookupValueXML(lookupNode, "2", "Imposed catch is spatially explicit");
-	createAtlantisLookupValueXML(lookupNode, "3", "Imposed catch is spatially explicit but will 'steal' from the stock if can't fill local catch");
-	createAtlantisLookupValueXML(lookupNode, "4",
+	lookupNode = Util_XML_Create_Lookup_Node(node);
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "No imposed catch");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Imposed catch matches global biomass distribution");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Imposed catch is spatially explicit");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "3", "Imposed catch is spatially explicit but will 'steal' from the stock if can't fill local catch");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "4",
 			"Imposed catch is spatially explicit but will from adjacent cells only if cant'y fill local catch time series");
 
 	node
@@ -1034,12 +1031,12 @@ void FisheryCatchTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 					flagimposecatch_id,
 					"Fisheries catch time series used - the vectors indicate which of the 5 options listed above \n(no imposed catch, global, spatially explicit, stock associated or adjacent cells) is \nused for each fishery for each group",
 					"", LOOKUPARRAY);
-	lookupNode = createAtlantisLookupXMLNode(node);
-	createAtlantisLookupValueXML(lookupNode, "0", "No imposed catch");
-	createAtlantisLookupValueXML(lookupNode, "1", "Imposed catch matches global biomass distribution");
-	createAtlantisLookupValueXML(lookupNode, "2", "Imposed catch is spatially explicit");
-	createAtlantisLookupValueXML(lookupNode, "3", "Imposed catch is spatially explicit but will 'steal' from the stock if can't fill local catch");
-	createAtlantisLookupValueXML(lookupNode, "4",
+	lookupNode = Util_XML_Create_Lookup_Node(node);
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "No imposed catch");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Imposed catch matches global biomass distribution");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Imposed catch is spatially explicit");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "3", "Imposed catch is spatially explicit but will 'steal' from the stock if can't fill local catch");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "4",
 			"Imposed catch is spatially explicit but will from adjacent cells only if cant'y fill local catch time series");
 
 	createHarvestFisheryGroupParamXML(bm, fp, fileName, groupingNode, flagF_id,
@@ -1056,7 +1053,7 @@ void createFisheryXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
 	/* Create a node for each functional group*/
 	for (index = 0; index < bm->K_num_fisheries; index++)
-		groupNode = createAtlantisXMLNode(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[index].fisheryCode, "", "", "");
+		groupNode = Util_XML_Create_Node(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[index].fisheryCode, "", "", "");
 }
 /**
  * \brief Creates the fishing scenario xml.
@@ -1065,7 +1062,7 @@ void createFisheryXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
  */
 void FisheryScenarioFlags(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Scenario_Flags", "Scenario specification flags", "", "");
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Scenario_Flags", "Scenario specification flags", "", "");
 
 	createHarvestParamXML(
 			bm,
@@ -1105,7 +1102,7 @@ void FisheryScenarioFlags(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	createHarvestFisheryGroupParamXML(bm, fp, fileName, groupingNode, flagchangeDISCRD_id,
 			"Flag indicating whether discarding of a group by a fishery changes through time. 0=no, 1=yes", "", BOOLEAN);
 
-	createNode(fp, fileName, groupingNode, "k_mismatch", "Reduction in effectiveness of gear due to mismatch in watercolumn of gear and vertebrates", "",
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "k_mismatch", "Reduction in effectiveness of gear due to mismatch in watercolumn of gear and vertebrates", "",
 			BOOLEAN, "0.25");
 
 	/* Might need a new sub-group here */
@@ -1123,7 +1120,7 @@ void FisheryScenarioFlags(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 			"Catch by age distribution for conditioning time series of catch (if used)", "", FLOATARRAY, bm->K_num_max_cohort, TRUE,
 			InitAgeStructuredSpeciesXML, AgeCatchDistributionXML);
 
-	createNode(fp, fileName, groupingNode, "highgrade_thresh",
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "highgrade_thresh",
 			"Proportion of catch which defines perferred target size (so if CatchTS value > highgrade_thresh this is preferred cohort)", "", FLOAT, "0.1");
 
 	createHarvestFisheryGroupParamXML(bm, fp, fileName, groupingNode, q_id, "Catchability per fished group per fishery", "", FLOATARRAY);
@@ -1135,12 +1132,12 @@ void FisheryScenarioFlags(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
  */
 void GeneralVesselCharateristics(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "General_Vessel_Characteristics",
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "General_Vessel_Characteristics",
 			"General vessel characteristics (specific characteristics are in the economics parameter file )", "", "");
 
-	createNode(fp, fileName, groupingNode, "Speed_boat", "Speed of average fishing vessel", "m.hr-1 ", FLOAT, "9260");
-	createNode(fp, fileName, groupingNode, "Speed_recboat", "Speed of average recreational fishing vessel ", "m.hr-1 ", FLOAT, "9260");
-	createNode(fp, fileName, groupingNode, "KDEP_fishery", "Sediment penetration depth of fishing gear", "m", FLOAT, "0.1");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Speed_boat", "Speed of average fishing vessel", "m.hr-1 ", FLOAT, "9260");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Speed_recboat", "Speed of average recreational fishing vessel ", "m.hr-1 ", FLOAT, "9260");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "KDEP_fishery", "Sediment penetration depth of fishing gear", "m", FLOAT, "0.1");
 }
 
 /*
@@ -1148,7 +1145,7 @@ void GeneralVesselCharateristics(MSEBoxModel *bm, FILE *fp, char *fileName, xmlD
  */
 void FisheryHabitat(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode, childGroupingNode;
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishery_Habitat", "Fisheries habitat association", "", "");
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishery_Habitat", "Fisheries habitat association", "", "");
 
 	parseFile(
 			bm,
@@ -1165,10 +1162,10 @@ void FisheryHabitat(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 
 	createHarvestParamXML(bm, fp, fileName, groupingNode, minFCdepth_id, "Min seafloor depths fishery will act over", "m", FLOAT, "1 - 1805");
 
-	childGroupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Habitat_Patchiness", "Habitat patchiness parameters for fishing",
+	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Habitat_Patchiness", "Habitat patchiness parameters for fishing",
 			"", "");
-	createNode(fp, fileName, childGroupingNode, "k_pattern", "", "", FLOAT, "0.0");
-	createNode(fp, fileName, childGroupingNode, "k_patches", "", "", FLOAT, "2.0");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "k_pattern", "", "", FLOAT, "0.0");
+	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "k_patches", "", "", FLOAT, "2.0");
 
 	parseFile(bm, fp, fileName, childGroupingNode, "BoxHabitatProportion", "^k_cover", "", "", FLOATARRAY, bm->nbox, TRUE, createFisheryXMLNodes, FisheriesKCoverXML);
 }
@@ -1178,7 +1175,7 @@ void FisheryHabitat(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
  */
 void FisheryTimeValues(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishery_Times", "Fisheries time values", "", "");
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishery_Times", "Fisheries time values", "", "");
 
 	createHarvestFisheryGroupParamXML(bm, fp, fileName, groupingNode, imposecatchstart_id, "Catch time series start dates (day from run start)", "", INTEGER);
 	createHarvestFisheryGroupParamXML(bm, fp, fileName, groupingNode, imposecatchend_id, "Catch time series end dates (day from run start)", "", INTEGER);
@@ -1189,7 +1186,7 @@ void FisheryTimeValues(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
  */
 void CatchReportingValues(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Catch_Reporting", "Catch reporting", "", "");
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Catch_Reporting", "Catch reporting", "", "");
 
 	createHarvestFisheryGroupParamXML(
 			bm,
@@ -1206,7 +1203,7 @@ void CatchReportingValues(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
  */
 void FishingMortalityXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Mortality", "Fishing mortality values.", "", "");
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Mortality", "Fishing mortality values.", "", "");
 
 	createHarvestFisheryGroupParamXML(bm, fp, fileName, groupingNode, mFC_id, "Forced fishing mortality rates - one entry per fishery", "", FLOATARRAY);
 	createHarvestFisheryGroupParamXML(bm, fp, fileName, groupingNode, mFC_start_age_id,
@@ -1218,7 +1215,7 @@ void FishingMortalityXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
  */
 void FishingSelectivityXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode, selGroupNode;
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Selectivity", "Fishing selectivity values.", "", "");
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Selectivity", "Fishing selectivity values.", "", "");
 
 	createHarvestFisheryGroupParamXML(
 			bm,
@@ -1237,7 +1234,7 @@ void FishingSelectivityXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 			"Constant selectivity per cohort or stage for each group (for the invertebrates it is identical to the entries above for constant selectivity regardless of size. \nThe following vectors are the selectivities per maturity level for each species for each fishery it is captured in.",
 			"", FLOATARRAY, bm->K_num_fisheries, TRUE, InitAgeStructuredSpeciesXML, GroupCatchSelectivityXMLFunction);
 
-	selGroupNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Selectivity_Curve", "Selectivity curve parameters", "", "");
+	selGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Selectivity_Curve", "Selectivity curve parameters", "", "");
 	createHarvestParamXML(bm, fp, fileName, selGroupNode, sel_b_id, "Logistic selectivity curve parameters - the b parameter", "", FLOAT, "0.0 - 0.2");
 	createHarvestParamXML(bm, fp, fileName, selGroupNode, sel_lsm_id, "Inflexion point of the logistic selectivity curve", "", FLOAT, "0.0 - 40.0");
 	createHarvestParamXML(bm, fp, fileName, selGroupNode, sel_normsigma_id, "Measure of spread of normal selectivity curve", "", FLOAT, "0.0 - 70.0");
@@ -1260,7 +1257,7 @@ void FishingSelectivityXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
  */
 void FishingEscapmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Escapment", "Fishing escapement values.", "", "");
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Escapment", "Fishing escapement values.", "", "");
 
 	createHarvestFisheryGroupParamXML(bm, fp, fileName, groupingNode, p_escape_id, "Proportion that escape per fishery per group", "", FLOATARRAY);
 	createHarvestFisheryGroupParamXML(bm, fp, fileName, groupingNode, Ka_escape_id, "Coefficient of escape for size based escapement", "", FLOATARRAY);
@@ -1272,10 +1269,10 @@ void FishingEscapmentXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
  */
 void FishingDiscardingXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode, node, selGroupNode, lookupNode;
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Discarding", "Fishing Discarding Parameters.", "", "");
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Discarding", "Fishing Discarding Parameters.", "", "");
 
-	createNode(fp, fileName, groupingNode, "prop_within", "Proportion of quota which when exceeded will see fisheries begin high grading", "", FLOAT, "0.9");
-	createNode(fp, fileName, groupingNode, "salethresh", "Proportion of maximum market value below which fishery will begin market-based discarding", "",
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "prop_within", "Proportion of quota which when exceeded will see fisheries begin high grading", "", FLOAT, "0.9");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "salethresh", "Proportion of maximum market value below which fishery will begin market-based discarding", "",
 			FLOAT, "0.1");
 
 	createHarvestParamXML(bm, fp, fileName, groupingNode, maxsaleprice_id, "Maximum Sale Price", "Monetary unit ($) per kilo", FLOAT, "1.0 - 100.0");
@@ -1297,9 +1294,9 @@ void FishingDiscardingXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	node = createHarvestFisheryGroupParamXML(bm, fp, fileName, groupingNode, FC_case_id,
 			"Which version of the age-dependent discarding distribution to use for which fishery (currently only two options A=0 and B=1)", "", LOOKUPARRAY);
 
-	lookupNode = createAtlantisLookupXMLNode(node);
-	createAtlantisLookupValueXML(lookupNode, "0", "Use the values in AgeGroupConstantDiscardingA");
-	createAtlantisLookupValueXML(lookupNode, "1", "Use the values in AgeGroupConstantDiscardingB");
+	lookupNode = Util_XML_Create_Lookup_Node(node);
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "Use the values in AgeGroupConstantDiscardingA");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Use the values in AgeGroupConstantDiscardingB");
 
 	parseFile(bm, fp, fileName, groupingNode, "AgeGroupConstantDiscardingA", "^FFCDR_.*chrt$",
 			"Constant discards per cohort per group. Note that for CEP only the first 2 entries are effective.", "", FLOATARRAY, bm->K_num_max_cohort, TRUE,
@@ -1309,7 +1306,7 @@ void FishingDiscardingXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 			"Constant discards per cohort per group. Note that this is entry 1 for the purposes of FC_case above (for the vertebrates only)", "", FLOATARRAY,
 			bm->K_num_max_cohort, TRUE, InitVertSpeciesZeroValuesXML, AgeGroupConstantDiscardsXML);
 
-	selGroupNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Size_Based_Discarding", "Size based discarding parameters.", "", "");
+	selGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Size_Based_Discarding", "Size based discarding parameters.", "", "");
 
 	createHarvestFisheryGroupParamXML(bm, fp, fileName, selGroupNode, FCthreshli_id,
 			"Size based discarding. Threshold length below which the group is disarded for each fishery.", "cm", FLOATARRAY);
@@ -1329,7 +1326,7 @@ void FishingDiscardingXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
  */
 void FishingGearXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Gear", "Fishing gear parameters..", "", "");
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Gear", "Fishing gear parameters..", "", "");
 
 	createHarvestParamXML(bm, fp, fileName, groupingNode, swept_area_id, "Swept area of each piece of fishing gear or shot (in m3) in an average day", "m^3",
 			FLOAT, "0 - 1080000000000");
@@ -1355,7 +1352,7 @@ void FishingGearXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 // */
 //void SpatialManagementXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 //	xmlNodePtr groupingNode;
-//	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Spatial_Management", "Fisheries Spatial Management", "", "");
+//	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Spatial_Management", "Fisheries Spatial Management", "", "");
 //
 //	createHarvestParamXML(bm, fp, fileName, groupingNode, infringe_id, "ProportionInfringement", "_infringe", "Infringement (as proportion of uncontrolled effort)", "", FLOAT, "0.0");
 //
@@ -1396,11 +1393,11 @@ void FishingGearXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 void FisheryChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode, selGroupNode, node, lookupNode;
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishery_Change",
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishery_Change",
 			"Scenario specification - changing fisheries conditions over time", "", "");
 
 	/* not sure about the grouping of these nodes */
-	selGroupNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Selectivity_Change", "Selectivity curve change parameters", "", "");
+	selGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Selectivity_Change", "Selectivity curve change parameters", "", "");
 	createHarvestParamXML(bm, fp, fileName, selGroupNode, SEL_num_changes_id, "Changes in selectivity through time", "", INTEGER, "1");
 
 	parseFile(
@@ -1423,12 +1420,12 @@ void FisheryChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 					"Arrays to indicate new form of the selectivity for that group. select curve: \n0=const, \n1=logistic, \n2=norm, \n3=lognorm, \n4=gamma. \nThere must be as many entries in this array as there are number of changes in selectivity for that group.",
 					"", LOOKUPARRAY, -1, TRUE, createFisheryXMLNodes, FisheryLastXMLFunction);
 
-	lookupNode = createAtlantisLookupXMLNode(node);
-	createAtlantisLookupValueXML(lookupNode, "0", "Constant");
-	createAtlantisLookupValueXML(lookupNode, "1", "Logistic");
-	createAtlantisLookupValueXML(lookupNode, "2", "Norm");
-	createAtlantisLookupValueXML(lookupNode, "3", "lognorm");
-	createAtlantisLookupValueXML(lookupNode, "4", "gamma");
+	lookupNode = Util_XML_Create_Lookup_Node(node);
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "Constant");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Logistic");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Norm");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "3", "lognorm");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "4", "gamma");
 
 	parseFile(
 			bm,
@@ -1449,17 +1446,17 @@ void FisheryChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 			"", FLOAT, -1, TRUE, createFisheryXMLNodes, FisheryLastXMLFunction);
 
 	/* */
-	selGroupNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Coverage_Change", "Changes in fishery coverage.", "", "");
+	selGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Coverage_Change", "Changes in fishery coverage.", "", "");
 	createHarvestParamXML(bm, fp, fileName, selGroupNode, P_num_changes_id, "Change in fisheries coverage through time", "", INTEGER, "1");
 
 	createFisheryChangeXML(bm, fp, fileName, doc, selGroupNode, "Pchange", "fishing coverage", "K_cover");
 
-	selGroupNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Swept_change", "Changes in fishing gear swept area.", "", "");
+	selGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Swept_change", "Changes in fishing gear swept area.", "", "");
 	createHarvestParamXML(bm, fp, fileName, selGroupNode, SWEPT_num_changes_id, "number of changes in fishing gear swept area", "", INTEGER, "1");
 
 	createFisheryChangeXML(bm, fp,fileName, doc, selGroupNode, "SWEPTchange", "swept area", "swept_area");
 
-	selGroupNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Discard_Changes", "Changes in discarding through time.", "", "");
+	selGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Discard_Changes", "Changes in discarding through time.", "", "");
 
 	createHarvestFisheryGroupParamXML(bm, fp, fileName, selGroupNode, DISCRD_num_changes_id, "Number of changes in discarding", "", INTEGER);
 
@@ -1500,14 +1497,14 @@ void FisheryChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 			"", FLOATARRAY, -1, TRUE, createFishedSpeciesXMLNodes, SpeciesLastXMLFunction);
 
 	/* not sure about the grouping of these nodes */
-	selGroupNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Catchability_Change", "Changes in catchability through time", "", "");
+	selGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Catchability_Change", "Changes in catchability through time", "", "");
 
 	createHarvestFisheryGroupParamXML(bm, fp, fileName, selGroupNode, Q_num_changes_id, "Number of changes of catchability", "", INTEGER);
 
 	createFishedGroupsChangeXML(bm, fp, fileName, doc, selGroupNode, "Qchange", "catchability");
 
 	/* not sure about the grouping of these nodes */
-	selGroupNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Fishing_Mortality_Change", "Changes in fishing mortality through time",
+	selGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Fishing_Mortality_Change", "Changes in fishing mortality through time",
 			"", "");
 
 	createHarvestFisheryGroupParamXML(bm, fp, fileName, selGroupNode, mFC_num_changes_id, "Number of changes of fishing mortality", "", INTEGER);
@@ -1537,7 +1534,7 @@ void convertHarvestToXML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 	}
 
 	rootnode = xmlNewDocNode(doc, NULL, (const xmlChar*) AtlantisXMLObjectNAMES[ATLANTIS_ATTRIBUTE_GROUP], NULL);
-	addNodeProperty(rootnode, AtlantisXMLObjectNAMES[ATLANTIS_ATTRIBUTE_GROUP][ATTRIBUTE_NAME], "AtlantisHarvest");
+	Util_XML_Add_Node_Property(rootnode, AtlantisXMLObjectNAMES[ATLANTIS_ATTRIBUTE_GROUP][ATTRIBUTE_NAME], "AtlantisHarvest");
 
 	xmlDocSetRootElement(doc, rootnode);
 

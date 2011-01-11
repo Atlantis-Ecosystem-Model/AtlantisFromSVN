@@ -15,7 +15,7 @@
 #include <string.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
-#include <atlantisutil.h>
+#include <atUtilLib.h>
 #include "atecologylib.h"
 #include "atHarvestLib.h"
 #include <atlink.h>

@@ -82,8 +82,7 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include "convertXML.h"
-#include <atlantisutil.h>
-#include <atTracer.h>
+#include <atUtilLib.h>
 
 int *groupEatOrder;
 int *groupMovementOrder;

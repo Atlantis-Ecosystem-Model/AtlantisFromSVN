@@ -155,13 +155,14 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	FPTYPE DON, DL, DR;
 	FPTYPE totdepth = pBox->botz;
 	FPTYPE phytoBiomass = 0.0;
-	int guild;
+	int guild, sp;
 	double layerSEDValue = 0.0;
 
 	int numwclayer = pBox->nz; /* Number of cells in WC */
 	int numsmlayer = pBox->sm.nz; /* Number of cells in Sm */
 
-	FPTYPE addepth, adfactor, derivative, KI_PL_aint, KI_PS_aint, KI_MB_aint, KI_DF_aint, ddepth;
+	FPTYPE addepth, adfactor, derivative, ddepth, KI_aint;
+	//FPTYPE KI_PL_aint, KI_PS_aint, KI_MB_aint, KI_DF_aint;
 
 	if (verbose > 1) {
 		printf("Light levels are assessed\n");
@@ -256,14 +257,21 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 			adfactor = exp(-Kd * addepth);
 			derivative = max(pBox->swr * KI_avail * adfactor,KIOP_min);
 
-			KI_MB_aint = derivative - Y1[Light_Adaptn_MB_i];
-			KI_PL_aint = derivative - Y1[Light_Adaptn_PL_i];
-			KI_PS_aint = derivative - Y1[Light_Adaptn_PS_i];
-			KI_DF_aint = derivative - Y1[Light_Adaptn_DF_i];
-			Y1[Light_Adaptn_MB_i] += KIOP_shift * KI_MB_aint;
-			Y1[Light_Adaptn_PL_i] += KIOP_shift * KI_PL_aint;
-			Y1[Light_Adaptn_PS_i] += KIOP_shift * KI_PS_aint;
-			Y1[Light_Adaptn_DF_i] += KIOP_shift * KI_DF_aint;
+			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+				if (FunctGroupArray[sp].invert_type == MICROPHTYBENTHOS || FunctGroupArray[sp].invert_type == DINOFLAG || FunctGroupArray[sp].invert_type
+						== LG_PHY || FunctGroupArray[sp].invert_type == SM_PHY) {
+					KI_aint = derivative - Y1[FunctGroupArray[sp].invertProps->Light_Adaptn_TracerID];
+					Y1[FunctGroupArray[sp].invertProps->Light_Adaptn_TracerID] = KIOP_shift * KI_aint;
+				}
+			}
+//			KI_MB_aint = derivative - Y1[Light_Adaptn_MB_i];
+//			KI_PL_aint = derivative - Y1[Light_Adaptn_PL_i];
+//			KI_PS_aint = derivative - Y1[Light_Adaptn_PS_i];
+//			KI_DF_aint = derivative - Y1[Light_Adaptn_DF_i];
+//			Y1[Light_Adaptn_MB_i] += KIOP_shift * KI_MB_aint;
+//			Y1[Light_Adaptn_PL_i] += KIOP_shift * KI_PL_aint;
+//			Y1[Light_Adaptn_PS_i] += KIOP_shift * KI_PS_aint;
+//			Y1[Light_Adaptn_DF_i] += KIOP_shift * KI_DF_aint;
 		}
 
 		lightbot = lighttop * exp(-Kd * dz);

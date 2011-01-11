@@ -19,8 +19,7 @@
 #include <ctype.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
-#include <atlantisutil.h>
-#include <atTracer.h>
+#include <atUtilLib.h>
 
 #include <libcsoap/soap-ctx.h>
 #include <libcsoap/soap-xml.h>

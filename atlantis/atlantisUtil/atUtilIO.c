@@ -40,7 +40,7 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atTracer.h>
-#include <atlantisutil.h>
+#include <atUtilLib.h>
 #include "atManageLib.h"
 #include "atecologylib.h"
 #include "atHarvestLib.h"

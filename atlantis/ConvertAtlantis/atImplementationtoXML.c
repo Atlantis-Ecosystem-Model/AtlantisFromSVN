@@ -19,19 +19,17 @@
 #include <netcdf.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
-#include <atlantisutil.h>
+#include <atUtilLib.h>
 #include <atImplementationLib.h>
 #include "convertXML.h"
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h>
 #include <libxml/xpath.h>
 
-extern int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int size, int entry_type);
-
 void ManagementImplementationChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode;
-	groupingNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Catchability_Change", "Changes in catchability through time", "", "");
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Catchability_Change", "Changes in catchability through time", "", "");
 
 	createHarvestFisheryGroupParamXML(bm, fp, fileName, groupingNode, TAC_num_changes_id, "Number of changes of fishing catchability.", "", INTEGERARRAY);
 

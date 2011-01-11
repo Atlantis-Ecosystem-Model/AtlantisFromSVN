@@ -1400,7 +1400,7 @@ void Sediment_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, FI
 			break;
 		case BIOMASS:
 			/*
-			 * tracerFlux = growth - lysis - mortality - dead - preyEaten - lysis
+			 * tracerFlux = growth - lysis - mortality - dead - preyEaten
 			 *
 			 */
 			if (FunctGroupArray[guild].habitatCoeffs[SED] > 0) {
@@ -1520,26 +1520,14 @@ void Sediment_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, FI
 			fished_chrt = 0;
 			/* For use in pseudo M estimate */
 
-			if(FunctGroupArray[guild].isDetritus == TRUE){
+			if (FunctGroupArray[guild].isDetritus == TRUE) {
 				bm->calcMnum[guild][current_id] += FunctGroupArray[guild].processProps[0].preyEaten[wc_id];
-			}else{
+			} else {
 				hab = sed_id;
 				bm->calcMnum[guild][current_id] += FunctGroupArray[guild].processProps[0].preyEaten[hab];
 			}
-			//hab = sed_id;
-		//	for (hab = wc_id; hab <= epi_id; hab++)
-				//bm->calcMnum[guild][current_id] += FunctGroupArray[guild].processProps[0].preyEaten[hab];
 			bm->calcMnum[guild][current_id] += (FunctGroupArray[guild].processProps[fished_chrt].mortality
 					+ linkageSEDMortality[bm->current_box][bm->current_layer][guild][fished_chrt]);
-
-			//fished_chrt = (FunctGroupArray[guild].numCohorts/2);
-
-
-			//			/* For use in pseudo M estimate */
-			//			bm->calcMnum[guild][current_id] = (FunctGroupArray[guild].processProps[0].preyEaten[habitat_type]
-			//					+ FunctGroupArray[guild].processProps[fished_chrt].mortality);
-
-			//fprintf(bm->logFile, "SED - bm->calcMnum[%s][current_id] = %e\n", FunctGroupArray[guild].groupCode, bm->calcMnum[guild][current_id]);
 		}
 	}
 
@@ -1685,16 +1673,13 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 	FPTYPE wcFlux = 0, wcFlux1 = 0, wcFlux2 = 0, wcFlux3 = 0, wcFlux4 = 0, smFlux = 0, smFlux1 = 0, smFlux2 = 0, epiFlux = 0, epiFlux1 = 0, epiFlux2 = 0,
 			epiFishing = 0, TotFlux = 0;
 
-	int guild, kij, i, flag_sp, nf, fished_chrt;
+	int guild, kij, i, flag_sp, nf;
 
 	int max_flux_id = -1;
 	int flux_model_id = -1;
 	int flux_sp = -1;
 	int fluxnum = -1;
-	int fgIndex, cohort;
-	int habitat_type = epi_id;
-	int hab;
-	int index;
+	int fgIndex, cohort, habitat_type = epi_id, hab, index;
 	FPTYPE Epifauna = 0, Infauna = 0;
 
 	FPTYPE *initialSedBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
@@ -1937,16 +1922,6 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 					break;
 				case AGE_STRUCTURED_BIOMASS:
 					if ((int) (FunctGroupArray[guild].speciesParams[active_id])) {
-
-						// TODO: get rid of this special case - FunctGroupArray[guild].invertProps->availBB should default to 1.0
-						//if(FunctGroupArray[guild].invert_type == PWN)
-						/* Calculate the availability of sediment fauna */
-
-						//						Calculate_Sediment_Prey_Avail(bm, llogfp, guild,
-						//								FunctGroupArray[guild].speciesParams[KDEP_id],
-						//								boxLayerInfo->sDLscale, boxLayerInfo->sDRscale, boxLayerInfo->sDCscale, PREYinfo,
-						//								&FunctGroupArray[guild].invertProps->availBB);
-
 						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
 							FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, cohort, boxLayerInfo);
 					}
@@ -1977,7 +1952,6 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 			fprintf(llogfp, "Turbatn_contribs = %.20e\n", Turbatn_contribs);
 		}
 	}
-	//abort();
 
 	/*******************************************************************************************
 	 Reconcile global consumption for adaptive timestep
@@ -2166,7 +2140,7 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 				//TODO: Check with beth why this is ignored here.
 				//TODO - BEC CHECK - THIS WILL CHANGE OUTPUT - change in output is only to debugging netcdf files.
 
-				if (FunctGroupArray[fgIndex].invert_type == CEP ) {
+				if (FunctGroupArray[fgIndex].invert_type == CEP) {
 					for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 						boxLayerInfo->localDiagFlux[FunctGroupArray[fgIndex].GrazingTracers[0]] += FunctGroupArray[fgIndex].processProps[cohort].grazing;
 						boxLayerInfo->localDiagFlux[FunctGroupArray[fgIndex].prodnTracers[0]] += FunctGroupArray[fgIndex].processProps[cohort].growth;
@@ -2187,21 +2161,10 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == TRUE) {
 			/* For use in pseudo M estimate */
-			fished_chrt = (int) (FunctGroupArray[guild].speciesParams[Age95pcntV_id]);
-			if (fished_chrt < (FunctGroupArray[guild].numCohorts / 2))
-				fished_chrt = (FunctGroupArray[guild].numCohorts / 2);
-
-			//bm->calcMnum[guild][current_id] += bm->VERT_PREYeaten[guild][fished_chrt]; // Summation here as have already been through WaterColumn
-
-
 			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
 				bm->calcMnum[guild][current_id] += bm->VERT_PREYeaten[guild][cohort]; // Summation here as have already been through WaterColumn
 
-			//fprintf(llogfp, "EPI - bm->calcMnum[%s][current_id] = %e\n", FunctGroupArray[guild].groupCode, bm->calcMnum[guild][current_id]);
 		} else {
-			fished_chrt = (FunctGroupArray[guild].numCohorts / 2);
-
-			fished_chrt = 0;
 			/* For use in pseudo M estimate */
 			if (FunctGroupArray[guild].habitat_type == EPIFAUNA) {
 
@@ -2209,7 +2172,7 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 					bm->calcMnum[guild][current_id] += FunctGroupArray[guild].processProps[0].preyEaten[hab];
 
 			}
-			bm->calcMnum[guild][current_id] += FunctGroupArray[guild].processProps[fished_chrt].mortality;
+			bm->calcMnum[guild][current_id] += FunctGroupArray[guild].processProps[0].mortality;
 
 			//fprintf(bm->logFile, "EPI - bm->calcMnum[%s][current_id] = %e\n", FunctGroupArray[guild].groupCode, bm->calcMnum[guild][current_id]);
 
@@ -2629,10 +2592,6 @@ static void Check_Prey_Is_Finite(MSEBoxModel *bm, FILE *llogfp, int habitat_type
 				fprintf(llogfp, "%e box%d-%d %s is %e in PREYinfo\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode,
 						PREYinfo[guild][hab]);
 			}
-			//			if (FunctGroupArray[guild].isVertebrate == FALSE && hab == wc_id) {
-			//				fprintf(llogfp, "%e box%d-%d %s is %e in PREYinfo\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode,
-			//						PREYinfo[guild][hab]);
-			//			}
 		}
 	}
 	/* Check that the fish available and catch avail values are finite */

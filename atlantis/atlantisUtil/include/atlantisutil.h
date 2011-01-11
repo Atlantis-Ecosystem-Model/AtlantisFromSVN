@@ -80,10 +80,6 @@
  *		isPrimaryProducer - true if the group is a primary producer.
  */
 
-//#include <atXMLUtil.h>
-#include "atFisheryStructure.h"
-#include "atUtilLib.h"
-
 /* Prototypes for routines used in this file */
 int 	Check_Value(char *paramString, FPTYPE value, int checkType);
 
@@ -178,12 +174,7 @@ typedef struct {
 	int Light_Adaptn_TracerID;
 	FPTYPE SP_IRR;
 
-
 	int flagLim;
-
-    /* Primary Producer values */
-//    FPTYPE secondNutrient;
-//    int    secondNutrientTracerIndex;
 
     /* Co-efficents */
     FPTYPE PelagicBactCoeff[3]; // There will be a value per habitat for each group.
@@ -215,9 +206,6 @@ typedef struct {
     FPTYPE growth;			/** Non-vertebrate growth value */
     FPTYPE grazing;			/** Set in Invert_Activities - the sum of the GrazeLive value and the DL and DR grazed */
     FPTYPE lysis;
-    FPTYPE nat_mort_est;
-    FPTYPE mort_iterations;
-    FPTYPE init_biomass;
 
     FPTYPE prodnDR;
     FPTYPE prodnDL;
@@ -250,13 +238,12 @@ typedef struct {
 
     FPTYPE preyEaten[3];			/** Prey eaten in each habitat type */
     FPTYPE preyEatenGlobal[3][3];
-    FPTYPE grazeInfo;
-
 
 }ProcessProps;
 
 
-/* Structure Definitions */
+/* The structure used to store the box layer data.
+ */
 
 typedef struct {
 	FPTYPE ***DebugInfo; /**< Array to store debug variable term values */
@@ -461,6 +448,22 @@ typedef struct {
 }PhysioChemStruct;
 PhysioChemStruct *PhysioChemArray;
 
+
+/**
+ *	The structure that is used to store information about each functional group
+ *	in the model.
+ */
+typedef struct {
+    char fisheryCode[20];					/**< The code used to identify this fishery in the input files */
+	char name[200];						/**< The verbose name */
+	int index;
+
+	int totalEffortTracer;
+	int averageCatchSizeTracer;
+	int isRec;
+
+}FisheryStruct;
+FisheryStruct *FisheryArray;
 
 void Free_Functional_Group_Memory(MSEBoxModel *bm);
 void Free_Fishery_Def_Memory(MSEBoxModel *bm);

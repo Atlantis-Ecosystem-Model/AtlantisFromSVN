@@ -64,7 +64,7 @@
 #include <ctype.h>
 #include <atlantisboxmodel.h>
 #include <atPhysics.h>
-#include <atlantisutil.h>
+#include <atUtilLib.h>
 
 /* Prototypes for physical routines */
 void bioturb(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);

@@ -33,12 +33,12 @@
 #include "atFisheryXMLUtil.h"
 //
 ///* These functions are defined in the harvest input files */
-//void readFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
-//void readFisheryParamXMLFloat(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType, FPTYPE **targetArray, int size);
-//void readFisheryParamXMLInt(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType, int **targetArray, int size);
-//void readFishedGroupParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int check_type, double **targetArray);
-//void readImpactedGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
-//void readFishedGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
+//void Util_XML_Read_Fishery_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
+//void Util_XML_Read_Fishery_Param_Double(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType, FPTYPE **targetArray, int size);
+//void Util_XML_Read_Fishery_Param_Int(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType, int **targetArray, int size);
+//void Util_XML_Read_Fished_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int check_type, double **targetArray);
+//void Util_XML_Read_Impacted_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
+//void Util_XML_Read_Fishery_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
 //void readVertebrateGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
 
 #define numEconIndicators 31
@@ -85,8 +85,8 @@ void readEconIndicatorParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 	FPTYPE *values = 0;
 	int ns;
 
-	index = getFisheryParamIndex(econIndicatorInputs, numEconIndicators, paramID);
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, econIndicatorInputs[index].tag);
+	index = Util_XML_Get_Fishery_Param_Index(econIndicatorInputs, numEconIndicators, paramID);
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, econIndicatorInputs[index].tag);
 	if (attributeGroup == NULL)
 		quit("readEconIndicatorParamXML - %s/%s attribute group not found.\n", parent->name, econIndicatorInputs[index].tag);
 
@@ -94,7 +94,7 @@ void readEconIndicatorParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 
 	for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
 
-		if(readAtlantisXMLArrayChecked(ATLANTIS_FISHERY_ATTRIBUTE, fileName, attributeGroup, econIndicatorInputs[index].checkType, FisheryArray[fisheryIndex].fisheryCode,
+		if(Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, attributeGroup, econIndicatorInputs[index].checkType, FisheryArray[fisheryIndex].fisheryCode,
 				&values, bm->K_num_subfleet) == FALSE){
 			quit("Error: Unable to find parameter '%s/%s' in input file %s\n", econIndicatorInputs[index].tag,  FisheryArray[fisheryIndex].fisheryCode, fileName);
 		}
@@ -145,81 +145,81 @@ void readEconIndicatorParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 void Read_Economic_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode;
-	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Economic_Flags");
+	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Economic_Flags");
 	if (groupingNode == NULL)
 		quit("Read_Economic_Flags: Economic_Flags attribute group not found in input file %s.\n", fileName);
 
 	/* General economic fleet dynamics flags */
 
-	bm->immed_cost_only = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "immed_cost_only");
-	bm->UseConstPrice = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "UseConstPrice");
-	bm->UseEconQuotaDefine = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "UseEconQuotaDefine");
-	bm->UseMinValue = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "UseMinValue");
-	bm->MultiPlanEffort = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "MultiPlanEffort");
-	bm->EconLimDemand = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "EconLimDemand");
-	bm->OrigEconCalc = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "OrigEconCalc");
-	bm->econweekly = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "econweekly");
-	bm->quota_trading = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "quota_trading");
+	bm->immed_cost_only = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "immed_cost_only");
+	bm->UseConstPrice = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "UseConstPrice");
+	bm->UseEconQuotaDefine = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "UseEconQuotaDefine");
+	bm->UseMinValue = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "UseMinValue");
+	bm->MultiPlanEffort = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "MultiPlanEffort");
+	bm->EconLimDemand = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "EconLimDemand");
+	bm->OrigEconCalc = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "OrigEconCalc");
+	bm->econweekly = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "econweekly");
+	bm->quota_trading = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "quota_trading");
 
-	bm->fish_withoutQ = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "fish_withoutQ");
-	bm->stochastic_effort = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "stochastic_effort");
-	bm->flagallmonths = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "flagallmonths");
-	bm->flagslowsell = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "flagslowsell");
-	bm->flagnewboat = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "flagnewboat");
-	bm->flagsupp_allowed = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "flagsupp_allowed");
-	bm->sp_by_sp = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "sp_by_sp");
-	bm->flagLease = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "flagLease");
-	bm->yr_horizon = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "yr_horizon");
-	bm->interest_rate = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, no_checking, "interest_rate");
+	bm->fish_withoutQ = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "fish_withoutQ");
+	bm->stochastic_effort = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "stochastic_effort");
+	bm->flagallmonths = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "flagallmonths");
+	bm->flagslowsell = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "flagslowsell");
+	bm->flagnewboat = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "flagnewboat");
+	bm->flagsupp_allowed = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "flagsupp_allowed");
+	bm->sp_by_sp = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "sp_by_sp");
+	bm->flagLease = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "flagLease");
+	bm->yr_horizon = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "yr_horizon");
+	bm->interest_rate = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, no_checking, "interest_rate");
 
-	bm->hist_only = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "hist_only");
-	bm->hist_only_timeout = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "hist_only_timeout");
+	bm->hist_only = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "hist_only");
+	bm->hist_only_timeout = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "hist_only_timeout");
 
-	bm->DVstart = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, no_checking, "DVstart");
-	bm->TaxStart = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, no_checking, "TaxStart");
-	bm->UseVPUE = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "UseVPUE");
-	bm->month_scalar = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "month_scalar");
+	bm->DVstart = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, no_checking, "DVstart");
+	bm->TaxStart = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, no_checking, "TaxStart");
+	bm->UseVPUE = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "UseVPUE");
+	bm->month_scalar = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "month_scalar");
 
-	bm->prop_leave = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, proportion_check, "prop_leave");
-	bm->prop_switch = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, proportion_check, "prop_switch");
-	bm->prop_supp = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, proportion_check, "prop_supp");
-	bm->prop_boatbound = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, proportion_check, "prop_boatbound");
-
-	printf("********");
-	fflush(stdout);
+	bm->prop_leave = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, proportion_check, "prop_leave");
+	bm->prop_switch = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, proportion_check, "prop_switch");
+	bm->prop_supp = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, proportion_check, "prop_supp");
+	bm->prop_boatbound = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, proportion_check, "prop_boatbound");
 
 	printf("********");
 	fflush(stdout);
 
-	bm->minValue = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, no_checking, "minValue");
+	printf("********");
+	fflush(stdout);
+
+	bm->minValue = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, no_checking, "minValue");
 
 	if (!bm->minValue && bm->UseMinValue && (bm->flagLease == NZmodel))
 		quit("Can not have zero minimum value for Newell quota model as will need to take the log, please set to a balue (e.g. 0.01)\n");
 
-	flaglbs = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "flaglbs");
+	flaglbs = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "flaglbs");
 }
 
 void Read_Vessel_Characteristics_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode;
-	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Vessel_Characteristics");
+	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Vessel_Characteristics");
 	if (groupingNode == NULL)
 		quit("Read_Vessel_Characteristics_XML: Vessel_characteristics attribute group not found in input file %s.\n", fileName);
 
 	/* Vessel characteristics */
-	readFisheryParamXML(bm, fileName, groupingNode, nsubfleets_id);
+	Util_XML_Read_Fishery_Param(bm, fileName, groupingNode, nsubfleets_id);
 
 	/* Maximum number of licences the fishery can hold */
-	readFisheryParamXML(bm, fileName, groupingNode, nlicence_id);
+	Util_XML_Read_Fishery_Param(bm, fileName, groupingNode, nlicence_id);
 
 	/* Vessel targeting considerations */
-	readFisheryParamXML(bm, fileName, groupingNode, flagMultiSpEffort_id);
+	Util_XML_Read_Fishery_Param(bm, fileName, groupingNode, flagMultiSpEffort_id);
 
 	/* Use of deemed value */
-	readFisheryParamXML(bm, fileName, groupingNode, flagDV_id);
+	Util_XML_Read_Fishery_Param(bm, fileName, groupingNode, flagDV_id);
 
 	/* Deemed value */
-	readImpactedGroupFisheryParamXML(bm, fileName, groupingNode, deemedvalue_id);
+	Util_XML_Read_Impacted_Group_Param(bm, fileName, groupingNode, deemedvalue_id);
 
 }
 
@@ -227,15 +227,15 @@ void Read_ByCatch_Incentives_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr roo
 
 	xmlNodePtr groupingNode;
 
-	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Bycatch_Incentives");
+	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Bycatch_Incentives");
 	if (groupingNode == NULL)
 		quit("Read_ByCatch_Incentives_XML: Bycatch_Incentives attribute group not found in input file %s.\n", fileName);
 
 	/* Bycatch incentive flags */
-	bm->UsingEffortIncentive = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "UsingEffortIncentive");
-	bm->BycatchCountDiscards = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "BycatchCountDiscards");
-	bm->TemporalBycatchAvoid = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "TemporalBycatchAvoid");
-	bm->SpatialBycatchAvoid = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "SpatialBycatchAvoid");
+	bm->UsingEffortIncentive = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "UsingEffortIncentive");
+	bm->BycatchCountDiscards = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "BycatchCountDiscards");
+	bm->TemporalBycatchAvoid = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "TemporalBycatchAvoid");
+	bm->SpatialBycatchAvoid = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "SpatialBycatchAvoid");
 
 }
 
@@ -245,13 +245,13 @@ static void Read_Market_Value(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 	xmlNodePtr attributeNode;
 	char str[100];
 
-	attributeNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, paramName);
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeNode == NULL)
 		quit("Market_Characteristics/Market_Intercept attribute group not found in input file %s.\n", fileName);
 
 	for (index = 0; index < bm->K_num_markets; index++) {
 		sprintf(str, "Market_%d", index);
-		if(readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, fileName, attributeNode, no_checking, str, &values, bm->K_num_tot_sp) == FALSE){
+		if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, attributeNode, no_checking, str, &values, bm->K_num_tot_sp) == FALSE){
 			quit("Error: Unable to find parameter 'Market_Characteristics/Market_Intercept/%s' in input file %s\n", str, fileName);
 		}
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -267,19 +267,19 @@ static void Read_Monthly_Market_Value(MSEBoxModel *bm, char *fileName, xmlNodePt
 	FPTYPE *values = 0;
 	xmlNodePtr groupingNode, attributeNode;
 
-	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, "MonthlyMarket");
+	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "MonthlyMarket");
 	if (groupingNode == NULL)
 		quit("Read_Monthly_Market_Value: MonthlyMarket attribute group not found in input file %s.\n", fileName);
 
 	for (index = 0; index < bm->K_num_markets; index++) {
 		sprintf(str, "MarketCoefft%d", index + 1);
 
-		attributeNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, str);
+		attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, groupingNode, str);
 		if (attributeNode == NULL)
 			quit("Market_Characteristics/Market_Intercept/%s attribute group not found.\n", str);
 
 		for (month = 0; month < 12; month++) {
-			if(readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, fileName, attributeNode, no_checking, monthStrings[month], &values, bm->K_num_tot_sp) == FALSE){
+			if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, attributeNode, no_checking, monthStrings[month], &values, bm->K_num_tot_sp) == FALSE){
 				quit("Error: Unable to find parameter 'Market_Characteristics/Market_Intercept/%s/%s' in input file %s\n", str, monthStrings[month], fileName);
 			}
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -297,7 +297,7 @@ void Read_Market_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
 	xmlNodePtr groupingNode;
 
-	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, "Market");
+	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "Market");
 	if (groupingNode == NULL)
 		quit("Read_Market_XML: Market attribute group not found in input file %s.\n", fileName);
 
@@ -311,14 +311,14 @@ void Read_Market_Characteristics_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	int sp, i;
 	xmlNodePtr groupingNode;
 
-	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Market_Characteristics");
+	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Market_Characteristics");
 	if (groupingNode == NULL)
 		quit("Read_Market_Characteristics_XML: Market_Characteristics attribute group not found in input file %s.\n", fileName);
 
 	Read_Market_XML(bm, fileName, groupingNode);
 	Read_Monthly_Market_Value(bm, fileName, groupingNode);
 
-	readImpactedGroupFisheryParamXML(bm, fileName, groupingNode, saleprice_id);
+	Util_XML_Read_Impacted_Group_Param(bm, fileName, groupingNode, saleprice_id);
 
 	/* Copy the value across to the original sale price field */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -333,68 +333,68 @@ void Read_Quota_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode, subGroupingNode;
 
-	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Quota_Reconciliation");
+	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Quota_Reconciliation");
 	if (groupingNode == NULL)
 		quit("Read_Quota_XML: Quota_Reconciliation attribute group not found in input file %s.\n", fileName);
 
 	/* Quota reconciliation */
-	bm->recon_buffer = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, no_checking, "recon_buffer");
+	bm->recon_buffer = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, no_checking, "recon_buffer");
 
-	subGroupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "LeaseValues");
+	subGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "LeaseValues");
 	if (groupingNode == NULL)
 		quit("Read_Quota_XML: LeaseValues attribute group not found in input file %s.\n", fileName);
 
 	/* Newell et al lease price model coefficients */
-	bm->price_Coefft = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "price_Coefft");
-	bm->price_CoefftSq = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "price_CoefftSq");
-	bm->cost_Coefft = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "cost_Coefft");
-	bm->prev_fill_Coefft = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "prev_fill_Coefft");
-	bm->prev_fill_CoefftSq = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "prev_fill_CoefftSq");
-	bm->part_fill_Coefft = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "part_fill_Coefft");
-	bm->part_fill_CoefftSq = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "part_fill_CoefftSq");
-	bm->bind_Coefft = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "bind_Coefft");
-	bm->tac_trend_Coefft = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "tac_trend_Coefft");
-	bm->const_Coefft = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "const_Coefft");
-	bm->GDP_Coefft = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "GDP_Coefft");
-	bm->minValue = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "minValue");
+	bm->price_Coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "price_Coefft");
+	bm->price_CoefftSq = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "price_CoefftSq");
+	bm->cost_Coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "cost_Coefft");
+	bm->prev_fill_Coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "prev_fill_Coefft");
+	bm->prev_fill_CoefftSq = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "prev_fill_CoefftSq");
+	bm->part_fill_Coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "part_fill_Coefft");
+	bm->part_fill_CoefftSq = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "part_fill_CoefftSq");
+	bm->bind_Coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "bind_Coefft");
+	bm->tac_trend_Coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "tac_trend_Coefft");
+	bm->const_Coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "const_Coefft");
+	bm->GDP_Coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "GDP_Coefft");
+	bm->minValue = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "minValue");
 
-	subGroupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "FleetSwitching");
+	subGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "FleetSwitching");
 	if (groupingNode == NULL)
 		quit("Read_Quota_XML: FleetSwitching attribute group not found in input file %s.\n", fileName);
 
 	/* Fleet switching and decomission parameters - from Thebaud et al 2006 and Guyader 2002 */
-	bm->decom_return_coefft = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "decom_return_coefft");
-	bm->resale_coeff = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "resale_coeff");
-	bm->decom_crew_coefft = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "decom_crew_coefft");
-	bm->switch_return_coefft = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "switch_return_coefft");
-	bm->switch_coefft = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "switch_coefft");
-	bm->max_size_buffer = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "max_size_buffer");
-	bm->min_size_buffer = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "min_size_buffer");
-	bm->new_return_coefft = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "new_return_coefft");
-	bm->new_coefft = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "new_coefft");
+	bm->decom_return_coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "decom_return_coefft");
+	bm->resale_coeff = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "resale_coeff");
+	bm->decom_crew_coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "decom_crew_coefft");
+	bm->switch_return_coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "switch_return_coefft");
+	bm->switch_coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "switch_coefft");
+	bm->max_size_buffer = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "max_size_buffer");
+	bm->min_size_buffer = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "min_size_buffer");
+	bm->new_return_coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "new_return_coefft");
+	bm->new_coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "new_coefft");
 
-	subGroupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "BuyBack");
+	subGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "BuyBack");
 	if (groupingNode == NULL)
 		quit("Read_Quota_XML: BuyBack attribute group not found in input file %s.\n", fileName);
 
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, propbuyback_id);
 
-	readFisheryParamXML(bm, fileName, subGroupingNode, buybackdate_id);
+	Util_XML_Read_Fishery_Param(bm, fileName, subGroupingNode, buybackdate_id);
 
-	subGroupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "QuotaPurchase");
+	subGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "QuotaPurchase");
 	if (groupingNode == NULL)
 		quit("Read_Quota_XML: QuotaPurchase attribute group not found in input file %s.\n", fileName);
 
 	/* Quota purchase coefficents */
-	bm->perm_coefft = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "perm_coefft");
-	bm->buy_coefft = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "buy_coefft");
+	bm->perm_coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "perm_coefft");
+	bm->buy_coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "buy_coefft");
 
 	/* Relative weighting of target species above other species in preferences */
-	bm->targetscale = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "targetscale");
+	bm->targetscale = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "targetscale");
 
 	/* Proportions where buyng and selling kick-on/off */
-	bm->prop_within = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "prop_within");
-	bm->prop_spareend = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "prop_spareend");
+	bm->prop_within = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "prop_within");
+	bm->prop_spareend = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "prop_spareend");
 
 }
 
@@ -403,12 +403,12 @@ static void Read_Functional_Reponse(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 	int index, i;
 	xmlNodePtr attributeNode;
 
-	attributeNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, paramName);
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeNode == NULL)
 		quit("Basic_Economic_Indicators/FunctionalResponseParameters attribute group not found in input file %s.\n", fileName);
 
 	for (index = 0; index < K_econ_indicators; index++) {
-		if(readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, fileName, attributeNode, no_checking, econInputNames[index], &values, K_ecolharvest_indicators) == FALSE){
+		if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, attributeNode, no_checking, econInputNames[index], &values, K_ecolharvest_indicators) == FALSE){
 			quit("Error: Unable to find parameter 'Basic_Economic_Indicators/FunctionalResponseParameters/%s' in input file %s\n", econInputNames[index], fileName);
 		}
 		for (i = 0; i < K_ecolharvest_indicators; i++) {
@@ -422,14 +422,14 @@ void Read_Econ_Indicators_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 
 	xmlNodePtr groupingNode, subGroupingNode;
 
-	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Basic_Economic_Indicators");
+	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Basic_Economic_Indicators");
 	if (groupingNode == NULL)
 		quit("Basic_Economic_Indicators: Basic_Economic_Indicators attribute group not found in input file %s.\n", fileName);
 
 	readEconIndicatorParamXML(bm, fileName, groupingNode, flag_econind_id);
 	readEconIndicatorParamXML(bm, fileName, groupingNode, flag_indtype_id);
 
-	subGroupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "FunctionalResponseParameters");
+	subGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "FunctionalResponseParameters");
 	if (subGroupingNode == NULL)
 		quit("Basic_Economic_Indicators: FunctionalResponseParameters attribute group not found in input file %s.\n", fileName);
 
@@ -449,7 +449,7 @@ void Read_Subfleet_Characteristics_XML(MSEBoxModel *bm, char *fileName, xmlNodeP
 	FPTYPE *values = 0;
 	xmlNodePtr groupingNode, subGroupingNode, fuelNode, debtNode;
 
-	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Subfleet_Characteristics");
+	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Subfleet_Characteristics");
 	if (groupingNode == NULL)
 		quit("Read_Subfleet_Characteristics_XML: Subfleet_Characteristics attribute group not found in input file %s.\n", fileName);
 
@@ -459,7 +459,7 @@ void Read_Subfleet_Characteristics_XML(MSEBoxModel *bm, char *fileName, xmlNodeP
 	readEconIndicatorParamXML(bm, fileName, groupingNode, crew_size_id);
 	readEconIndicatorParamXML(bm, fileName, groupingNode, home_port_id);
 
-	subGroupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "SubfleetEffort");
+	subGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "SubfleetEffort");
 	if (subGroupingNode == NULL)
 		quit("Subfleet_Characteristics/SubfleetEffort attribute group not found in input file %s\n", fileName);
 
@@ -470,22 +470,22 @@ void Read_Subfleet_Characteristics_XML(MSEBoxModel *bm, char *fileName, xmlNodeP
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, choicebuffer_id);
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, effortDiscount_id);
 
-	subGroupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "SubfleetCosts");
+	subGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "SubfleetCosts");
 	if (subGroupingNode == NULL)
 		quit("Subfleet_Characteristics/SubfleetCosts attribute group not found in input file %s\n", fileName);
 
-	bm->shorecost = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, integer_check, "shore_costs");
+	bm->shorecost = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, integer_check, "shore_costs");
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, var_cost_id);
 
 	/* Fuel costs */
-	fuelNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, subGroupingNode, "FuelCosts");
+	fuelNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, subGroupingNode, "FuelCosts");
 	if (fuelNode == NULL)
 		quit("Subfleet_Characteristics/FuelCosts attribute group not found in input file %s\n", fileName);
-	bm->FUELprms[fuel_intercept_id] = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, fuelNode, no_checking, "fuel_intercept");
-	bm->FUELprms[trend_coefft_id] = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, fuelNode, no_checking, "fuel_trend_coefft");
-	bm->FUELprms[auto_coefft_id] = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, fuelNode, no_checking, "fuel_auto_coefft");
+	bm->FUELprms[fuel_intercept_id] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, fuelNode, no_checking, "fuel_intercept");
+	bm->FUELprms[trend_coefft_id] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, fuelNode, no_checking, "fuel_trend_coefft");
+	bm->FUELprms[auto_coefft_id] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, fuelNode, no_checking, "fuel_auto_coefft");
 
-	if(readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, fileName, fuelNode, no_checking, "FuelMonthCoefft", &values, 12) == FALSE){
+	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, fuelNode, no_checking, "FuelMonthCoefft", &values, 12) == FALSE){
 		quit("Error: Unable to find parameter 'Subfleet_Characteristics/FuelCosts/FuelMonthCoefft' in input file %s\n", fileName);
 	}
 	for (index = 0; index < 12; index++) {
@@ -503,14 +503,14 @@ void Read_Subfleet_Characteristics_XML(MSEBoxModel *bm, char *fileName, xmlNodeP
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, capital_cost_id);
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, capital_cost_id);
 
-	debtNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, subGroupingNode, "GeneralDebt");
+	debtNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, subGroupingNode, "GeneralDebt");
 	if (debtNode == NULL)
 		quit("Read_Subfleet_Characteristics_XML: GeneralDebt attribute group not found in input file %s.\n", fileName);
 
 	/* Debt related parameters */
-	bm->effort_reduction = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, debtNode, proportion_check, "effort_reduction");
-	bm->cripple_nboat = readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, debtNode, proportion_check, "cripple_nboat");
-	bm->cripple_period = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, debtNode, integer_check, "cripple_period");
+	bm->effort_reduction = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, debtNode, proportion_check, "effort_reduction");
+	bm->cripple_nboat = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, debtNode, proportion_check, "cripple_nboat");
+	bm->cripple_period = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, debtNode, integer_check, "cripple_period");
 
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, tol_debt_id);
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, crewshare_id);
@@ -530,20 +530,20 @@ void Read_Own_Quota_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode, attributeNode;
 	char str[500];
 
-	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, rootnode, "OwnQuota");
+	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, rootnode, "OwnQuota");
 	if (groupingNode == NULL)
 		quit("Basic_Economic_Indicators: OwnQuota attribute group not found in input file %s.\n", fileName);
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
 		if (FunctGroupArray[sp].isFished == TRUE) {
-			attributeNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, FunctGroupArray[sp].groupCode);
+			attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, groupingNode, FunctGroupArray[sp].groupCode);
 			if (attributeNode == NULL)
 				quit("OwnQuota/%s attribute group not found.\n", FunctGroupArray[sp].groupCode);
 
 			for (index = 0; index < 5; index++) {
 				sprintf(str, "sub%d", index + 1);
-				if(readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, fileName, attributeNode, no_checking, str, &values, bm->K_num_fisheries) == FALSE){
+				if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, attributeNode, no_checking, str, &values, bm->K_num_fisheries) == FALSE){
 					quit("Error: Unable to find parameter 'OwnQuota/%s/%s' in input file %s\n",FunctGroupArray[sp].groupCode, str, fileName);
 				}
 				for (i = 0; i < bm->K_num_fisheries; i++) {
@@ -562,28 +562,28 @@ void Read_Black_Book_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode, subGroupingNode, attributeNode, monthNode;
 	char str[500];
 
-	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "BlackBook");
+	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "BlackBook");
 	if (groupingNode == NULL)
 		quit("Read_Black_Book_XML: BlackBook attribute group not found in input file %s.\n", fileName);
 
-	subGroupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "TemporalBlackBook");
+	subGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, groupingNode, "TemporalBlackBook");
 	if (subGroupingNode == NULL)
 		quit("Read_Black_Book_XML: TemporalBlackBook attribute group not found in input file %s.\n", fileName);
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
-			attributeNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, subGroupingNode, FunctGroupArray[sp].groupCode);
+			attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, subGroupingNode, FunctGroupArray[sp].groupCode);
 			if (attributeNode == NULL)
 				quit("TemporalBlackBook/%s attribute group not found.\n", FunctGroupArray[sp].groupCode);
 
 			for (monthIndex = 0; monthIndex < 12; monthIndex++) {
-				monthNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, attributeNode, monthStrings[monthIndex]);
+				monthNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeNode, monthStrings[monthIndex]);
 				if (monthNode == NULL)
 					quit("TemporalBlackBook/%s/%s attribute group not found.\n", FunctGroupArray[sp].groupCode, monthStrings[monthIndex]);
 
 				for (index = 0; index < 5; index++) {
 					sprintf(str, "sub%d", index + 1);
-					if(readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, fileName, monthNode, no_checking, str, &values, bm->K_num_fisheries) == FALSE){
+					if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, monthNode, no_checking, str, &values, bm->K_num_fisheries) == FALSE){
 						quit("Error: Unable to find parameter 'TemporalBlackBook/%s/%s/%s' in input file %s\n",FunctGroupArray[sp].groupCode, monthStrings[monthIndex], str, fileName);
 					}
 					for (i = 0; i < bm->K_num_fisheries; i++) {
@@ -595,7 +595,7 @@ void Read_Black_Book_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 		}
 	}
 
-	subGroupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "SpatialBlackBook");
+	subGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, groupingNode, "SpatialBlackBook");
 	if (subGroupingNode == NULL)
 		quit("Read_Black_Book_XML: TemporalBlackBook attribute group not found in input file %s.\n", fileName);
 
@@ -607,18 +607,18 @@ void Read_Black_Book_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 				continue;
 
 		}
-		attributeNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, subGroupingNode, FisheryArray[fisheryIndex].fisheryCode);
+		attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, subGroupingNode, FisheryArray[fisheryIndex].fisheryCode);
 		if (attributeNode == NULL)
 			quit("SpatialBlackBook/%s attribute group not found.\n", FisheryArray[fisheryIndex].fisheryCode);
 
 		for (monthIndex = 0; monthIndex < 12; monthIndex++) {
-			monthNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, attributeNode, monthStrings[monthIndex]);
+			monthNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeNode, monthStrings[monthIndex]);
 			if (monthNode == NULL)
 				quit("SpatialBlackBook/%s/%s attribute group not found.\n", FisheryArray[fisheryIndex].fisheryCode, monthStrings[monthIndex]);
 
 			for (index = 0; index < 5; index++) {
 				sprintf(str, "sub%d", index + 1);
-				if(readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, fileName, monthNode, no_checking, str, &values, bm->nbox) == FALSE){
+				if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, monthNode, no_checking, str, &values, bm->nbox) == FALSE){
 					quit("Error: Unable to find parameter 'SpatialBlackBook/%s/%s/%s' in input file %s\n",FunctGroupArray[sp].groupCode, monthStrings[monthIndex], str, fileName);
 				}
 				for (i = 0; i < bm->nbox; i++) {
@@ -634,7 +634,7 @@ void Read_Management_Costs_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootn
 
 	xmlNodePtr groupingNode;
 
-	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "ManagementCosts");
+	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "ManagementCosts");
 	if (groupingNode == NULL)
 		quit("Read_Management_Costs_XML: ManagementCosts attribute group not found in input file %s.\n", fileName);
 
@@ -646,17 +646,17 @@ void Read_Dan_Holland_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) 
 	FPTYPE *values = 0;
 	xmlNodePtr groupingNode, subGroupingNode;
 
-	groupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "DanHolland");
+	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "DanHolland");
 	if (groupingNode == NULL)
 		quit("Read_Management_Costs_XML: DanHolland attribute group not found in input file %s.\n", fileName);
 
-	bm->ITQ_think_ahead = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "ITQ_think_ahead");
-	bm->high_price = (int) readXMLValue(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, no_checking, "high_price");
+	bm->ITQ_think_ahead = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "ITQ_think_ahead");
+	bm->high_price = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, no_checking, "high_price");
 
 	/* Penatly tax */
-	readImpactedGroupFisheryParamXML(bm, fileName, groupingNode, tax_id);
+	Util_XML_Read_Impacted_Group_Param(bm, fileName, groupingNode, tax_id);
 
-	if(readAtlantisXMLArrayChecked(ATLANTIS_ATTRIBUTE, fileName, groupingNode, no_checking, "FixedMinTax", &values, bm->K_num_tot_sp) == FALSE){
+	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, groupingNode, no_checking, "FixedMinTax", &values, bm->K_num_tot_sp) == FALSE){
 		quit("Error: Unable to find parameter 'DanHolland/FixedMinTax' in input file %s\n", fileName);
 	}
 
@@ -672,13 +672,13 @@ void Read_Dan_Holland_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) 
 	readEconIndicatorParamXML(bm, fileName, groupingNode, minprob_id);
 
 	/* Read in the tow time values */
-	subGroupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "TowTime");
+	subGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, groupingNode, "TowTime");
 	if (subGroupingNode == NULL)
 		quit("Read_Dan_Holland_XML: TowTime attribute group not found in input file %s.\n", fileName);
 
 	for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
 
-		if(readAtlantisXMLArrayChecked(ATLANTIS_FISHERY_ATTRIBUTE, fileName, subGroupingNode, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values, bm->nbox) == FALSE){
+		if(Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, subGroupingNode, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values, bm->nbox) == FALSE){
 			quit("Error: Unable to find parameter 'DanHolland/TowTime/%s' in input file %s\n",  FisheryArray[fisheryIndex].fisheryCode, fileName);
 		}
 
@@ -691,14 +691,14 @@ void Read_Dan_Holland_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) 
 	}
 
 	/* Read in the ECONexprice values */
-	subGroupingNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, groupingNode, "ECONexprice");
+	subGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, groupingNode, "ECONexprice");
 	if (subGroupingNode == NULL)
 		quit("Read_Dan_Holland_XML: ECONexprice attribute group not found in input file %s.\n", fileName);
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
 
-			if(readAtlantisXMLArrayChecked(ATLANTIS_GROUP_ATTRIBUTE, fileName, subGroupingNode, no_checking, FunctGroupArray[sp].groupCode, &values, bm->nbox) == FALSE){
+			if(Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, subGroupingNode, no_checking, FunctGroupArray[sp].groupCode, &values, bm->nbox) == FALSE){
 				quit("Error: Unable to find parameter 'DanHolland/ECONexprice/%s' in input file %s\n",  FunctGroupArray[sp].groupCode, fileName);
 			}
 

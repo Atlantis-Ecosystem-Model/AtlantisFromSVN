@@ -407,7 +407,7 @@ static int Ecology_Read_Larval_Matrix(MSEBoxModel *bm);
  * arrays to distinguish different types of tracers and variables for
  * subsequent model integration (see below).
  *
- * 3. It reads the parameter files by calling readModelBioParameter() and readModelFCParameter().
+ * 3. It reads the parameter files by calling Read_Biology_Parameters() and readModelFCParameter().
  *
  * 4. It allocates space for local vectors used in model integration.
  */
@@ -456,7 +456,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	printf("Start reading biological parameters from %s.\n", biologyfile);
 
-	if (readModelBioParameter(bm, convertedXMLFileName) == FALSE) {
+	if (Read_Biology_Parameters(bm, convertedXMLFileName) == FALSE) {
 		fprintf(llogfp, "Error in biological parameter file !! \n");
 		quit("Error in biological parameter file !! \n");
 	}
@@ -868,7 +868,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	 The ratios will only be read if readin_popratio is true.
 	 */
 	/* Read in the stock parameters */
-	readStockParameters(bm, convertedXMLFileName);
+	Read_Biology_Stock_Parameters(bm, convertedXMLFileName);
 
 	/* Do the actual initial allocations. If no popratios readin then simply assign numbers
 	 uniformly, otherwise assign	pre-loaded distributions readin above */

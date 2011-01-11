@@ -31,13 +31,6 @@ void convertAssessToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void convertImplementationToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void Convert_Economic_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 
-xmlXPathObjectPtr execute_xpath_expression(xmlDocPtr doc, const xmlChar* xpathExpr, const xmlChar* nsList);
-void setNodeValue(xmlDocPtr doc, char *xpath, char *valueStr);
-int getNodeValue(xmlDocPtr doc, char *xpath, int doQuit, char *value);
-
-int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int size, int entry_type);
-void addCommentNode(xmlNodePtr rootNode, char *comment, char *units);
-
 /**
  * These define the type of error checking done when parameters are read in.
  */

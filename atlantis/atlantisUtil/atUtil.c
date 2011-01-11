@@ -160,7 +160,7 @@
 #include <netcdf.h>
 #include <sys/stat.h>
 #include <atlantisboxmodel.h>
-#include <atlantisutil.h>
+#include <atUtilLib.h>
 #include <atecologylib.h>
 #include <atHarvestLib.h>
 #include <atManageLib.h>

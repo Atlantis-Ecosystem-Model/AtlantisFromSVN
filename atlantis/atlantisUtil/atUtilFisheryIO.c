@@ -20,7 +20,7 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atlantisboxmodel.h>
-#include <atlantisutil.h>
+#include <atUtilLib.h>
 
 /**
  * /brief This function reads in the fishery definition input file.

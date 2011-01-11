@@ -22,7 +22,7 @@
 #include <libxml/xpathInternals.h>
 #include <libxml/xpath.h>
 #include <atXMLUtil.h>
-#include <atlantisutil.h>
+#include <atUtilLib.h>
 #include <atFisheryXMLUtil.h>
 
 SpeciesParamStruct FisheryParamsArray[numFisheryParams] =

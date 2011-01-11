@@ -7,8 +7,7 @@
  */
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
-#include <atTracer.h>
-#include <atlantisutil.h>
+#include <atUtilLib.h>
 #include "atImplementationLib.h"
 
 

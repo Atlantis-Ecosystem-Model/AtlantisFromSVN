@@ -22,7 +22,7 @@
 #include <netcdf.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
-#include <atlantisutil.h>
+#include <atUtilLib.h>
 #include <atecologylib.h>
 #include "convertXML.h"
 #include "atXMLUtil.h"
@@ -46,44 +46,7 @@ int at_compileRegExpression(regex_t *regBuffer, char *str) {
 	return 0;
 }
 
-void setNodeValue(xmlDocPtr doc, char *xpath, char *valueStr) {
-	xmlXPathObjectPtr node;
 
-	node = execute_xpath_expression(doc, (unsigned char *) xpath, NULL);
-
-	if (node->nodesetval->nodeNr > 0)
-		xmlNodeSetContent(node->nodesetval->nodeTab[0], (unsigned char *) valueStr);
-
-	xmlXPathFreeObject(node);
-}
-
-int getNodeValue(xmlDocPtr doc, char *xpath, int doQuit, char *value) {
-	char *tempValue;
-	xmlXPathObjectPtr node;
-	printf("getNodeValue - xpath = %s\n", xpath);
-
-	node = execute_xpath_expression(doc, (unsigned char *) xpath, NULL);
-
-	/* If the parent node is not NULL we can just create the new node and add to the parent */
-	//	if(node == NULL || node->nodesetval->nodeNr  == 0 )
-	//		quit("%s node not found in XML\n", xpath);
-
-	if (node->nodesetval->nodeNr > 0) {
-		/* This is just ugly but it shoudl work - i should just be able to set the pointer */
-		tempValue = (char *) xmlNodeGetContent(node->nodesetval->nodeTab[0]);
-		strcpy(value, tempValue);
-		free(tempValue);
-		xmlXPathFreeObject(node);
-		return 1;
-	} else {
-
-		if (doQuit)
-			quit("getNodeValue - xpath %s not found", xpath);
-
-		xmlXPathFreeObject(node);
-		return 0;
-	}
-}
 
 //int Check_Params(MSEBoxModel *bm, char *fileName, char *paramName, int checkType, int **guildCheck) {
 //	int sp;
@@ -124,7 +87,7 @@ xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr 
 	fseek(inputFP, 0L, 0);
 
 	if (initFP != NULL) {
-		newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, cur, tag, comment, units, "");
+		newnode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, cur, tag, comment, units, "");
 		initFP(bm, newnode);
 	} else {
 		newnode = cur;
@@ -159,8 +122,8 @@ xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr 
 	if (!found && required)
 		quit("ParseFile %s not found in file %s. Regex = %s\n", tag, fileName, regEx);
 
-	setNodeProperty(newnode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
-	setNodeProperty(newnode, "ArrayLength", lengthStr);
+	Util_XML_Set_Node_Property(newnode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+	Util_XML_Set_Node_Property(newnode, "ArrayLength", lengthStr);
 
 	return newnode;
 }
@@ -182,7 +145,7 @@ xmlNodePtr parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, char *fileName, x
 
 	if (initFP != NULL) {
 		/* Create the new node */
-		newnode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, tag, comment, units, "");
+		newnode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, parent, tag, comment, units, "");
 		initFP(bm, newnode);
 	} else {
 		newnode = parent;
@@ -215,8 +178,8 @@ xmlNodePtr parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, char *fileName, x
 		quit("Could not find any lines to match tag %s, regEx = %s in file %s\n", tag, regEx, fileName);
 
 	regfree(&(regBuffer));
-	setNodeProperty(newnode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
-	setNodeProperty(newnode, "AttributeRecommendedValue", recommendedValue);
+	Util_XML_Set_Node_Property(newnode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+	Util_XML_Set_Node_Property(newnode, "AttributeRecommendedValue", recommendedValue);
 
 	return newnode;
 }
@@ -233,7 +196,7 @@ void Print_Species_Param_Error(MSEBoxModel *bm, char *fileName, int paramIndex, 
 //void Check_Or_Read(MSEBoxModel *bm, char *fileName, int paramID, int paramIndex, int opType, xmlNodePtr attributeGroup, int *checkGuild) {
 //	if (opType == 0) {
 //		/* read in the data */
-//		FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, paramIndex, guild, speciesParamStructArray);
+//		FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, paramIndex, guild, speciesParamStructArray);
 //	} else {
 //		if (guildCheck[guild] == FALSE)
 //			Print_Species_Param_Error(bm, fileName, paramID, guild);
@@ -605,7 +568,7 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP,
 	/* Get the index of this paramID in the speciesParamStructArray structure - done this way so the
 	 * values in speciesParamStructArray don't have to be in any particular order
 	 */
-	index = getSpeciesParamIndex(speciesParamStructArray, tot_prms, paramID);
+	index = Util_XML_Get_Param_Index(speciesParamStructArray, tot_prms, paramID);
 
 	at_compileRegExpression(&regBuffer, speciesParamStructArray[index].regEx);
 	//if (verbose > 0)
@@ -618,11 +581,11 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP,
 	 * This allows for cases when we want to pre fill have values in the tree.
 	 * */
 
-	newNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, speciesParamStructArray[index].tag);
+	newNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, speciesParamStructArray[index].tag);
 	if (newNode == NULL) {
-		newNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, speciesParamStructArray[index].tag, comment, units, "");
-		addNodeProperty(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
-		addNodeProperty(newNode, "AttributeRecommendedValue", recommendedValue);
+		newNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, parent, speciesParamStructArray[index].tag, comment, units, "");
+		Util_XML_Add_Node_Property(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+		Util_XML_Add_Node_Property(newNode, "AttributeRecommendedValue", recommendedValue);
 	}
 
 	while (fgets(buf, buflen, inputFP) != NULL) {
@@ -836,7 +799,7 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP,
 					valuestr = strtok(NULL, seps);
 					printf("varStr = %s, valuestr = %s\n", varStr, valuestr);
 					/* Set the group attribute - if the node does not already exist it will be created */
-					setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, valuestr);
+					Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, valuestr);
 				}
 			}
 		}
@@ -870,7 +833,7 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 	/* Get the index of this paramID in the speciesParamStructArray structure - done this way so the
 	 * values in speciesParamStructArray don't have to be in any particular order
 	 */
-	index = getSpeciesParamIndex(cohortSpeciesParamStructArray, cohortDepParams, paramID);
+	index = Util_XML_Get_Param_Index(cohortSpeciesParamStructArray, cohortDepParams, paramID);
 
 	strcpy(commentString, comment);
 	strcat(commentString, ". Units = ");
@@ -881,9 +844,9 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 	fseek(inputFP, 0L, 0);
 
 	/* Does the attribute node already exist? If not create it */
-	newNode = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, cohortSpeciesParamStructArray[index].tag);
+	newNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, cohortSpeciesParamStructArray[index].tag);
 	if (newNode == NULL)
-		newNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, cohortSpeciesParamStructArray[index].tag, comment, units, "");
+		newNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, parent, cohortSpeciesParamStructArray[index].tag, comment, units, "");
 
 	while (fgets(buf, buflen, inputFP) != NULL) {
 
@@ -984,9 +947,9 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 
 				/* If there is more than one value in this node replace the correct value - else just set the node value */
 				if (size > 1)
-					setAtlantisXMLNodeValueReplace(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[speciesIndex].groupCode, valuestr, size, cohort);
+					Util_XML_Replace_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[speciesIndex].groupCode, valuestr, size, cohort);
 				else
-					setAtlantisXMLNodeValue(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[speciesIndex].groupCode, valuestr);
+					Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[speciesIndex].groupCode, valuestr);
 			}
 		}
 	}
@@ -995,7 +958,7 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 
 	i_free2d(guildCheck);
 	regfree(&(regBuffer));
-	addNodeProperty(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
-	addNodeProperty(newNode, "AttributeRecommendedValue", recommendedValue);
+	Util_XML_Add_Node_Property(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+	Util_XML_Add_Node_Property(newNode, "AttributeRecommendedValue", recommendedValue);
 	return newNode;
 }

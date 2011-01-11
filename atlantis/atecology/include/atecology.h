@@ -75,9 +75,8 @@
  */
 
 #include <sjwlib.h>
-#include <atTracer.h>
 #include <atlantisboxmodel.h>
-#include <atlantisutil.h>
+#include <atUtilLib.h>
 #include <atecologylib.h>
 
 
@@ -225,8 +224,8 @@ extern double ***linkageSEDDetritusFlux;
 
 /* For setup */
 void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);
-int readModelBioParameter(MSEBoxModel *bm, char *filename);
-int readStockParameters(MSEBoxModel *bm, char *filename);
+int Read_Biology_Parameters(MSEBoxModel *bm, char *filename);
+int Read_Biology_Stock_Parameters(MSEBoxModel *bm, char *filename);
 
 /*  For main biology code and daily migration code */
 

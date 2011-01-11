@@ -114,7 +114,7 @@
 #include <netcdf.h>
 #include <sys/stat.h>
 #include <atlantisboxmodel.h>
-#include <atlantisutil.h>
+#include <atUtilLib.h>
 #include <atecologylib.h>
 #include <atHarvestLib.h>
 #include <atManageLib.h>
@@ -702,14 +702,11 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	readRunParams(bm->runprmIfname, bm);
 
 	/* Read in the functional group parameters */
-	//	if (readFunctionalGroupInput(bm, bm->functionGroupIfname, logfp) == FALSE)
-	//		quit("Failed to find functional group file\n");
-
 	if (Util_Read_Functional_Group_XML(bm, bm->functionGroupIfname, logfp) == FALSE)
 		quit("Failed to find functional group file\n");
 
 	/* Read in theFishery parameters */
-	if (readFisheryInput(bm, bm->fisheryIfname, logfp) == FALSE)
+	if (Util_Read_Fishery_Defs(bm, bm->fisheryIfname, logfp) == FALSE)
 		quit("Failed to find Fishery definition file %s\n", bm->fisheryIfname);
 
 	/*TODO: Fix so this isn't needed */
@@ -1892,14 +1889,11 @@ void modelshutdown(MSEBoxModel *bm) {
 	c_free2d(bm->econindxNAME);
 	c_free2d(bm->SUBFLEETeconindxNAME);
 
-	printf("Freeing functional group memory\n");
-	freeFunctionalGroupMemory(bm);
-
 	printf("Freeing physiochem property memory\n");
 	Ecology_PhysioChem_Free(bm);
 
-	printf("Freeing fishery group memory\n");
-	freeFisheryMemory(bm);
+	/* Free up the structures allocated by the util lib */
+	Util_Free(bm);
 
 	return;
 
