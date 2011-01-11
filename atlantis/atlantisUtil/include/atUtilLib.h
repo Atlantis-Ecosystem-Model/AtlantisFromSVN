@@ -5,6 +5,11 @@
  * This file contains the headers for the public functions in the atlantis utility library.
  */
 
+#include <libxml/xmlmemory.h>
+#include <libxml/parser.h>
+#include <libxml/xpath.h>
+#include <atXMLUtil.h>
+
 /*Global variables */
 extern int verbose;
 extern int fishtest;
@@ -18,7 +23,6 @@ extern int not_tracking_flux;
 
 extern FILE *logfp;
 extern FILE *haltfp;
-
 
 extern int *groupEatOrder;
 extern int *groupMovementOrder;
@@ -52,20 +56,20 @@ FPTYPE Util_Get_Accumulative_Change_Scale(MSEBoxModel *bm, int num_changes, FPTY
 void Util_Copy_Change_Values(MSEBoxModel *bm, double **originalArray, double **newArray, int size, double start, double period, double mult);
 
 void Util_Usage(void);
+void Util_Free(MSEBoxModel *bm);
 
 /* General useage subroutine prototypes */
 FPTYPE Util_Lognorm_Distrib(FPTYPE mu, FPTYPE sigma, FPTYPE x_b);
 FPTYPE Util_Logx_Result(FPTYPE mu, FPTYPE sigma);
 FPTYPE Util_Mich_Ment(FPTYPE x, FPTYPE m);
 
-
 int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp);
 
 /** Array functions **/
 void Util_Init_5D_Double(FPTYPE ****array, int dim1, int dim2, int dim3, int dim4, int dim5, FPTYPE value);
 void Util_Init_4D_Double(FPTYPE ****array, int dim1, int dim2, int dim3, int dim4, FPTYPE value);
-void Util_Init_3D_Double(FPTYPE ***array, int dim1, int dim2, int dim3,  FPTYPE value);
-void Util_Init_2D_Double(FPTYPE **array, int dim1, int dim2,  FPTYPE value);
+void Util_Init_3D_Double(FPTYPE ***array, int dim1, int dim2, int dim3, FPTYPE value);
+void Util_Init_2D_Double(FPTYPE **array, int dim1, int dim2, FPTYPE value);
 void Util_Init_1D_Double(FPTYPE *array, int dim1, FPTYPE value);
 
 FPTYPE *Util_Alloc_Init_1D_Double(int dim1, FPTYPE value);
@@ -76,8 +80,8 @@ FPTYPE *****Util_Alloc_Init_5D_Double(int dim1, int dim2, int dim3, int dim4, in
 
 void Util_Init_5D_Int(int ****array, int dim1, int dim2, int dim3, int dim4, int dim5, int value);
 void Util_Init_4D_Int(int ****array, int dim1, int dim2, int dim3, int dim4, int value);
-void Util_Init_3D_Int(int ***array, int dim1, int dim2, int dim3,  int value);
-void Util_Init_2D_Int(int **array, int dim1, int dim2,  int value);
+void Util_Init_3D_Int(int ***array, int dim1, int dim2, int dim3, int value);
+void Util_Init_2D_Int(int **array, int dim1, int dim2, int value);
 void Util_Init_1D_Int(int *array, int dim1, int value);
 
 int *Util_Alloc_Init_1D_Int(int dim1, int value);
@@ -85,3 +89,47 @@ int **Util_Alloc_Init_2D_Int(int dim1, int dim2, int value);
 int ***Util_Alloc_Init_3D_Int(int dim1, int dim2, int dim3, int value);
 int ****Util_Alloc_Init_4D_Int(int dim1, int dim2, int dim3, int dim4, int value);
 int *****Util_Alloc_Init_5D_Int(int dim1, int dim2, int dim3, int dim4, int dim5, int value);
+
+/* Read in the fisheries definition input file */
+int Util_Read_Fishery_Defs(MSEBoxModel *bm, char *fileName, FILE *llogfp);
+
+/**
+ * XML util functions
+ */
+FPTYPE Util_XML_Read_Value(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr doc, int entry_type, char *valueName);
+
+/* General purpose functions */
+xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr cur, char *valueName, char *comment, char *units, int type,
+		char *recommendedValue);
+xmlNodePtr Util_XML_Create_Node_Next_Line(FILE *infile, char *fileName, xmlNodePtr cur, char *valueName, char *comment, char *units, int type);
+
+int Util_XML_Read_Array_Integer(int type, char *fileName, xmlNodePtr parent, int entry_type, char *key, int **p, int size);
+int Util_XML_Read_Array_Double(int type, char *fileName, xmlNodePtr parent, int entry_type, char *key, double **p, int size);
+
+void Util_XML_Set_Node_Property(xmlNodePtr attributeNode, char *attributeName, char *attributeValue);
+void Util_XML_Add_Node_Property(xmlNodePtr attributeNode, char *attributeName, char *attributeValue);
+
+xmlNodePtr Util_XML_Create_Lookup_Node(xmlNodePtr parent);
+xmlNodePtr Util_XML_Create_Lookup_Value_Node(xmlNodePtr parent, char *value, char *description);
+
+xmlNodePtr Util_XML_Create_Node(int type, xmlNodePtr parent, char *attributeName, char *commentString, char *units, char *value);
+xmlNodePtr Util_XML_Get_Node(int type, xmlNodePtr parent, char *attributeName);
+xmlXPathObjectPtr Util_XML_Get_Node_List(int type, xmlNodePtr parent, char *attributeName);
+xmlNodePtr Util_XML_Get_Or_Create_Node(int type, xmlNodePtr parent, char *attributeName);
+void Util_XML_Set_Node_Value(int type, xmlNodePtr parent, char *attributeName, char *value);
+void Util_XML_Replace_Node_Value(int type, xmlNodePtr parent, char *attributeName, char *value, int size, int replaceIndex);
+
+FPTYPE Util_XML_Get_Node_Value_Double(int type, xmlNodePtr node);
+int Util_XML_Get_Node_Value_Int(char *fileName, int type, xmlNodePtr node);
+char *Util_XML_Get_Node_Value_String(int type, xmlNodePtr node);
+
+int Util_XML_Get_Value_String(char *fileName, int type, int isRequired, xmlNodePtr parent, char *valueName, char *returnValue);
+int Util_XML_Get_Value_Double(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName,
+		double *returnValue);
+int
+		Util_XML_Get_Value_Integer(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName,
+				int *returnValue);
+
+void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
+int Util_XML_Get_Param_Index(SpeciesParamStruct array[], int size, int paramID);
+FPTYPE Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild, SpeciesParamStruct *paramStruct);

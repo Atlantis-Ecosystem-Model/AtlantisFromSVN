@@ -85,48 +85,6 @@ extern char AtlantisXMLAttributeTypeStrings[8][100];
 extern SpeciesParamStruct speciesParamStructArray[tot_prms];
 extern SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams];
 
-/* General purpose functions */
-xmlNodePtr createNode(FILE *infile, char *fileName, xmlNodePtr cur, char *valueName, char *comment, char *units, int type, char *recommendedValue);
-xmlNodePtr createNodeValueNextLine(FILE *infile, char *fileName, xmlNodePtr cur, char *valueName, char *comment, char *units, int type);
-
-xmlXPathObjectPtr execute_xpath_expression(xmlDocPtr doc, const xmlChar* xpathExpr, const xmlChar* nsList);
-
-void setNodeValue(xmlDocPtr doc, char *xpath, char *valueStr);
-int doesNodeExist(xmlDocPtr doc, char *xpath);
-xmlNodePtr getNode(xmlDocPtr doc, char *xpath);
-
-int checkArray(FPTYPE **p, int sized, int entry_type, char *key);
-int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int size, int entry_type);
-int readAtlantisXMLIntArrayChecked(int type, char *fileName, xmlNodePtr parent, int entry_type, char *key, int **p, int size);
-int readAtlantisXMLArrayChecked(int type, char *fileName, xmlNodePtr parent, int entry_type, char *key, double **p, int size);
-int readXMLArrayInt(xmlDocPtr doc, char *xpath, int doQuit, int **values, int size, int entry_type);
-
-char *getNodeProperty(xmlNodePtr attributeNode, char *attributeName);
-void setNodeProperty(xmlNodePtr attributeNode, char *attributeName, char *attributeValue);
-void addNodeProperty(xmlNodePtr attributeNode, char *attributeName, char *attributeValue);
-
-xmlNodePtr createAtlantisLookupXMLNode(xmlNodePtr parent);
-xmlNodePtr createAtlantisLookupValueXML(xmlNodePtr parent, char *value, char *description);
-
-xmlNodePtr createAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName, char *commentString, char *units, char *value);
-xmlNodePtr getAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName);
-xmlXPathObjectPtr getAtlantisXMLNodeList(int type, xmlNodePtr parent, char *attributeName);
-xmlNodePtr getOrCreateAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName);
-void setAtlantisXMLNodeValue(int type, xmlNodePtr parent, char *attributeName, char *value);
-void setAtlantisXMLNodeValueReplace(int type, xmlNodePtr parent, char *attributeName, char *value, int size, int replaceIndex);
-
-FPTYPE getAtlantisNodeValueDouble(int type, xmlNodePtr node);
-int getAtlantisNodeValueInt(int type, xmlNodePtr node);
-char *getAtlantisNodeValueString(int type, xmlNodePtr node);
-int readXMLStringValue(char *fileName, int type, int isRequired, xmlNodePtr parent, char *valueName, char *returnValue);
-int readXMLValueDouble(char *fileName,int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, double *returnValue);
-int readXMLValueInteger(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, int *returnValue);
-
-FPTYPE readXMLValue(char *fileName, int type,  int localecotest, int isRequired, xmlNodePtr doc, int entry_type, char *valueName);
-
-void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
-int getSpeciesParamIndex(SpeciesParamStruct array[], int size, int paramID);
-double getSpeciesNodeValue(xmlNodePtr parent, int paramID, int guild, SpeciesParamStruct *paramStruct);
 
 /* Functions that are used to load information about fisheries */
 

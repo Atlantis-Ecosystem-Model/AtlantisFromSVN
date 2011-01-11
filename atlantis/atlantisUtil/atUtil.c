@@ -172,6 +172,11 @@
 char **paramStrings;
 char **cohortParamStrings;
 
+
+void Util_Free(MSEBoxModel *bm){
+	Free_Fishery_Def_Memory(bm);
+	Free_Functional_Group_Memory(bm);
+}
 /**
  *	\brief These functions are to get around the issue that the economic input files
  *	use 'recfish' for the recfish_id parameter but the manage input files use 'REC'.
@@ -472,8 +477,6 @@ FPTYPE Util_Get_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeAr
 	int now_change, past_change, i;
 	FPTYPE scale = 0.0, end_date, multB, multA, start, period;
 
-	//fprintf(bm->logFile, "changeArray[0][start_id] = %e\n",changeArray[0][start_id]);
-
 	if ((bm->dayt >= changeArray[0][start_id]) && (changeArray[0][start_id] != 0)) {
 		for (i = 0; i < num_changes; i++) {
 			if (bm->dayt >= changeArray[i][start_id])
@@ -483,8 +486,6 @@ FPTYPE Util_Get_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeAr
 		end_date = (changeArray[now_change][start_id] + changeArray[now_change][period_id]);
 		past_change = now_change - 1;
 		multA = changeArray[now_change][mult_id];
-
-		//fprintf(bm->logFile, "now_change = %d, end_date = %e, multA = %e\n", now_change, end_date, multA);
 
 		if (now_change > 0)
 			multB = changeArray[past_change][mult_id];

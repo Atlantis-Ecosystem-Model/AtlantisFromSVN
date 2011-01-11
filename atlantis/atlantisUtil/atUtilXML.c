@@ -11,7 +11,7 @@
  *  Added the doesNodeExist function to replace calls made to getNodeValue that were just used to check if a node
  *  with the given xpath exists in the dom. doesNodeExist will return true is the given xpath exits in the dom. getNodeValue
  *  was leaking memory so this was changed to no longer return a pointer to a string - instead a destination string is passed
- *  to the function as a parameter. This means the call to execute_xpath_expression can be cleaned up by calling xmlXPathFreeObject to
+ *  to the function as a parameter. This means the call to Execute_Xpath_Expression can be cleaned up by calling xmlXPathFreeObject to
  *  free up any memory allocated.
  *
  *  28-04-2009 Bec Gorton
@@ -22,7 +22,7 @@
  *  Added the more generic XMl functions.
  *
  *  11-05-2009 Bec Gorton
- *  Added the setAtlantisXMLNodeValueReplace function and got rid of the append function.
+ *  Added the Util_XML_Replace_Node_Value function and got rid of the append function.
  *
  *  07-07-2009 Bec Gorton
  *  Changed the AtlantisXMLObjectNAMES to include information about the fishery nodes.
@@ -39,12 +39,15 @@
  *  Changed the AtlantisXMLObjectNAMES values and fixed memory issues highlighted by valgrind.
  *
  *	18-01-2010 Bec Gorton
- *	Changed the parseIntoArray function to allow for tab seperated arrays. This was causing a problem with the NSW input files
+ *	Changed the Parse_Into_Array function to allow for tab seperated arrays. This was causing a problem with the NSW input files
  *	which had many tab seperated fields.
  *
  *	29-01-2010 Bec Gorton
  *	Moved the definition of the speciesParamStructArray array from the biology library into this file.
- *	Also moved the functions getSpeciesParamIndex() and getSpeciesNodeValue() into here.
+ *	Also moved the functions Util_XML_Get_Param_Index() and Util_XML_Get_Species_Node_Value() into here.
+ *
+ *	11-01-2011 Bec Gorton
+ *	Removed doesNodeExist and updated function names.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -65,9 +68,7 @@
 #include <atXMLUtil.h>
 #include <atlantisutil.h>
 
-char *writeIntoArray(char *paramName, FPTYPE *valueArray, int size);
-FPTYPE *parseIntoArray(char *fileName, char *paramName, char *valueStr, int size, int entry_type);
-char *replaceStringEntry(char *valueStr, char *replaceStr, int size, int replaceIndex);
+static char *Replace_String_Entry(char *valueStr, char *replaceStr, int size, int replaceIndex);
 
 SpeciesParamStruct speciesParamStructArray[tot_prms] =
 	{
@@ -314,6 +315,66 @@ char AtlantisXMLAttributeTypeStrings[8][100] =
 		{ "BooleanArray" },
 		{ "LookupArray" } };
 
+
+
+static int Check_Input_Array(FPTYPE **p, int sized, int entry_type, char *key) {
+	int returnValue = TRUE;
+	int i;
+	FPTYPE sum, diff, base;
+
+	switch (entry_type) {
+	case no_checking:
+		/* No checks needed */
+		break;
+	case binary_check:
+		/* Flag values only (i.e. either 1 or 0 only) */
+		for (i = 0; i < sized; i++) {
+			if ((*p)[i] != 0.0 && (*p)[i] != 1.0)
+				quit("Entries in %s are supposed to be flag values (i.e. either 1 or 0), but %d entry is %e\n", key, i, (*p)[i]);
+		}
+		break;
+	case proportion_check:
+		/* Values are between 0 and 1 */
+		for (i = 0; i < sized; i++) {
+			if ((*p)[i] < 0.0 || (*p)[i] > 1.0)
+				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %e\n", key, i, (*p)[i]);
+		}
+		break;
+	case probability_check:
+		/* Values are between 0 and 1, and sum is 1.0 */
+		if (verbose > 2)
+			printf("Checking %s\n", key);
+		sum = 0.0;
+		for (i = 0; i < sized; i++) {
+			if ((*p)[i] < 0.0 && (*p)[i] > 1.0)
+				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %e\n", key, i, (*p)[i]);
+			else {
+				sum += (*p)[i];
+				if (verbose > 2)
+					printf("%e (sum %e)\n", (*p)[i], sum);
+			}
+		}
+		diff = fabs(sum - 1.0);
+		if (diff > buffer_rounding)
+			quit("Entries in %s are supposed to sum to 1.0, but current sum is %e (diff %e)\n", key, sum, diff);
+		break;
+	case integer_check:
+		/* Check that integer values are integer */
+		for (i = 0; i < sized; i++) {
+			base = floor((*p)[i]);
+			diff = fabs((*p)[i] - base);
+			if (diff > 0)
+				quit("Entries in %s are supposed to be integer values, but %d entry is %e\n", key, i, (*p)[i]);
+		}
+		break;
+	default:
+		quit("Check id for array check must be 0, 1, 2 or 3. You have set %d, so recode\n", entry_type);
+		break;
+	}
+
+	return returnValue;
+}
+
 /* Comment out if attributes should be added as attributes not elements */
 //#define ELEMENT_ATTRIBUTE
 
@@ -327,7 +388,7 @@ char AtlantisXMLAttributeTypeStrings[8][100] =
  *
  * Returns 0 on success and a negative value otherwise.
  */
-int register_namespaces(xmlXPathContextPtr xpathCtx, const xmlChar* nsList) {
+static int Register_Namespaces(xmlXPathContextPtr xpathCtx, const xmlChar* nsList) {
 	xmlChar* nsListDup;
 	xmlChar* prefix;
 	xmlChar* href;
@@ -380,7 +441,7 @@ int register_namespaces(xmlXPathContextPtr xpathCtx, const xmlChar* nsList) {
 }
 
 /**
- * execute_xpath_expression:
+ * Execute_Xpath_Expression:
  * @filename:       the input XML filename.
  * @xpathExpr:      the xpath expression for evaluation.
  * @nsList:     the optional list of known namespaces in
@@ -390,7 +451,7 @@ int register_namespaces(xmlXPathContextPtr xpathCtx, const xmlChar* nsList) {
  *
  * Returns 0 on success and a negative value otherwise.
  */
-xmlXPathObjectPtr execute_xpath_expression(xmlDocPtr doc, const xmlChar* xpathExpr, const xmlChar* nsList) {
+static xmlXPathObjectPtr Execute_Xpath_Expression(xmlDocPtr doc, const xmlChar* xpathExpr, const xmlChar* nsList) {
 	xmlXPathContextPtr xpathCtx;
 	xmlXPathObjectPtr xpathObj;
 
@@ -405,7 +466,7 @@ xmlXPathObjectPtr execute_xpath_expression(xmlDocPtr doc, const xmlChar* xpathEx
 	}
 
 	/* Register namespaces from list (if any) */
-	if ((nsList != NULL) && (register_namespaces(xpathCtx, nsList) < 0)) {
+	if ((nsList != NULL) && (Register_Namespaces(xpathCtx, nsList) < 0)) {
 		fprintf(stderr, "Error: failed to register namespaces list \"%s\"\n", nsList);
 		xmlXPathFreeContext(xpathCtx);
 		return (NULL);
@@ -441,7 +502,7 @@ void printNode(xmlNodePtr node) {
  * This will either be done using an attribute or creating a new text child node.
  */
 
-void addNodeProperty(xmlNodePtr attributeNode, char *attributeName, char *attributeValue) {
+void Util_XML_Add_Node_Property(xmlNodePtr attributeNode, char *attributeName, char *attributeValue) {
 
 #ifdef ELEMENT_ATTRIBUTE
 	xmlNewTextChild(attributeNode, NULL, (unsigned char *)attributeName, (unsigned char *)attributeValue);
@@ -451,34 +512,19 @@ void addNodeProperty(xmlNodePtr attributeNode, char *attributeName, char *attrib
 
 }
 
-void addCommentNode(xmlNodePtr rootNode, char *comment, char *units) {
-	//xmlNodePtr commentNode;
-	//char commentString[20000];
+static void Add_Comment_Node(xmlNodePtr rootNode, char *comment, char *units) {
 
 	if (comment != NULL) {
 		if (strlen(comment) > 2000) {
 			quit("Comment is too long length = %d\n", strlen(comment));
 		}
 		if (strlen(comment) > 0) {
-			addNodeProperty(rootNode, "AttributeDescription", comment);
+			Util_XML_Add_Node_Property(rootNode, "AttributeDescription", comment);
 		}
 	}
-	//  strcpy(commentString, comment);
-	//  if(strlen(units) > 0){
-	//      strcat(commentString, ". Units = ");
-	//      strcat(commentString, units);
-	//  }
-	//if(strlen(commentString) > 0){
-	//commentNode = xmlNewComment((unsigned char *) commentString);
-	//xmlAddChild(rootNode, commentNode);
-	//}
 	if (strlen(units) > 0) {
-		addNodeProperty(rootNode, "AttributeUnits", units);
+		Util_XML_Add_Node_Property(rootNode, "AttributeUnits", units);
 	}
-
-	//  if(strlen(comment) > 0){
-	//      addNodeProperty(rootNode, "AttributeDescription", comment);
-	//  }
 }
 
 /**
@@ -487,7 +533,7 @@ void addCommentNode(xmlNodePtr rootNode, char *comment, char *units) {
  * This will either be done using an attribute or creating a new text child node.
  */
 
-void setNodeProperty(xmlNodePtr attributeNode, char *attributeName, char *attributeValue) {
+void Util_XML_Set_Node_Property(xmlNodePtr attributeNode, char *attributeName, char *attributeValue) {
 
 #ifdef ELEMENT_ATTRIBUTE
 	xmlXPathObjectPtr attributeValueNode;
@@ -497,7 +543,7 @@ void setNodeProperty(xmlNodePtr attributeNode, char *attributeName, char *attrib
 	free(currentPath);
 
 	/* Need to see if the given attributeNode has a child called attributeName - if so then set its value */
-	attributeValueNode = execute_xpath_expression(attributeNode->doc, (unsigned char *)xpath, NULL);
+	attributeValueNode = Execute_Xpath_Expression(attributeNode->doc, (unsigned char *)xpath, NULL);
 	if(attributeValueNode->nodesetval->nodeNr > 0)
 	xmlSetProp(attributeValueNode->nodesetval->nodeTab[0], (unsigned char *)attributeName, (unsigned char *)attributeValue);
 	else
@@ -516,7 +562,7 @@ void setNodeProperty(xmlNodePtr attributeNode, char *attributeName, char *attrib
  * This will either be done using an attribute or creating a new text child node.
  */
 
-char *getNodeProperty(xmlNodePtr attributeNode, char *attributeName) {
+static char *Get_Node_Property(xmlNodePtr attributeNode, char *attributeName) {
 
 #ifdef ELEMENT_ATTRIBUTE
 	xmlXPathObjectPtr attributeValueNode;
@@ -527,7 +573,7 @@ char *getNodeProperty(xmlNodePtr attributeNode, char *attributeName) {
 	free(currentPath);
 
 	/* Need to see if the given attributeNode has a child called attributeName - if so then set its value */
-	attributeValueNode = execute_xpath_expression(attributeNode->doc, (unsigned char *)xpath, NULL);
+	attributeValueNode = Execute_Xpath_Expression(attributeNode->doc, (unsigned char *)xpath, NULL);
 	if(attributeValueNode->nodesetval->nodeNr > 0)
 	returnValue = (char *)xmlGetProp(attributeValueNode->nodesetval->nodeTab[0], (unsigned char *)attributeName);
 	else
@@ -549,7 +595,7 @@ char *getNodeProperty(xmlNodePtr attributeNode, char *attributeName) {
  *
  *
  */
-void buildNodeXPath(xmlNodePtr parent, char *xpath, char *nodeName, char *attributeName, char *attributeValue) {
+static void Build_Node_XPath(xmlNodePtr parent, char *xpath, char *nodeName, char *attributeName, char *attributeValue) {
 
 	char *currentPath = (char *) xmlGetNodePath(parent);
 
@@ -567,12 +613,10 @@ void buildNodeXPath(xmlNodePtr parent, char *xpath, char *nodeName, char *attrib
  *
  *
  */
-xmlNodePtr createAtlantisLookupXMLNode(xmlNodePtr parent) {
+xmlNodePtr Util_XML_Create_Lookup_Node(xmlNodePtr parent) {
 	xmlNodePtr attributeNode;
 
-	//addCommentNode(parent, commentString, units);
 	attributeNode = xmlNewChild(parent, NULL, (unsigned char *) "Lookup", (unsigned char *) "");
-	//addNodeProperty(attributeNode, AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
 
 	return attributeNode;
 }
@@ -583,13 +627,12 @@ xmlNodePtr createAtlantisLookupXMLNode(xmlNodePtr parent) {
  *
  *
  */
-xmlNodePtr createAtlantisLookupValueXML(xmlNodePtr parent, char *value, char *description) {
+xmlNodePtr Util_XML_Create_Lookup_Value_Node(xmlNodePtr parent, char *value, char *description) {
 	xmlNodePtr lookupNode;
 
-	//addCommentNode(parent, commentString, units);
 	lookupNode = xmlNewChild(parent, NULL, (unsigned char *) "LookupValue", (unsigned char *) "");
-	addNodeProperty(lookupNode, "LookupValue", value);
-	addNodeProperty(lookupNode, "LookupDescription", description);
+	Util_XML_Add_Node_Property(lookupNode, "LookupValue", value);
+	Util_XML_Add_Node_Property(lookupNode, "LookupDescription", description);
 
 	return lookupNode;
 }
@@ -600,20 +643,19 @@ xmlNodePtr createAtlantisLookupValueXML(xmlNodePtr parent, char *value, char *de
  *
  *
  */
-xmlNodePtr createAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName, char *commentString, char *units, char *value) {
+xmlNodePtr Util_XML_Create_Node(int type, xmlNodePtr parent, char *attributeName, char *commentString, char *units, char *value) {
 	xmlNodePtr attributeNode;
 
-	//addCommentNode(parent, commentString, units);
 	attributeNode = xmlNewChild(parent, NULL, (unsigned char *) AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], (unsigned char *) "");
-	addNodeProperty(attributeNode, AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
-	addCommentNode(attributeNode, commentString, units);
+	Util_XML_Add_Node_Property(attributeNode, AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
+	Add_Comment_Node(attributeNode, commentString, units);
 
 	if (strlen(value) > 0) {
 		//printf("set prop %s = %s\n", attributeName, value);
 		/* Make sure there is not \n on the end of the value */
 		if (strchr(value, '\n') != NULL)
 			*strchr(value, '\n') = '\0';
-		addNodeProperty(attributeNode, AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE], value);
+		Util_XML_Add_Node_Property(attributeNode, AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE], value);
 	}
 
 	return attributeNode;
@@ -630,18 +672,18 @@ xmlNodePtr createAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeNam
  *
  *  This function results in a memory issue that will have to be cleaned up.
  */
-xmlXPathObjectPtr getAtlantisXMLNodeList(int type, xmlNodePtr parent, char *attributeName) {
+xmlXPathObjectPtr Util_XML_Get_Node_List(int type, xmlNodePtr parent, char *attributeName) {
 	char xpath[1000];
 	xmlXPathObjectPtr attributeNode;
 	/**
 	 * See if the node already exists.
 	 */
-	buildNodeXPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
+	Build_Node_XPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
 
 	if (verbose > 0)
-		printf("getAtlantisXMLNodeList: xpath = %s\n", xpath);
+		printf("Util_XML_Get_Node_List: xpath = %s\n", xpath);
 
-	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *) xpath, NULL);
+	attributeNode = Execute_Xpath_Expression(parent->doc, (unsigned char *) xpath, NULL);
 
 	return attributeNode;
 }
@@ -655,10 +697,10 @@ xmlXPathObjectPtr getAtlantisXMLNodeList(int type, xmlNodePtr parent, char *attr
  * and return the pointer to the node as an output parameter.
  *
  */
-xmlNodePtr getAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName) {
+xmlNodePtr Util_XML_Get_Node(int type, xmlNodePtr parent, char *attributeName) {
 
 	xmlNodePtr returnValue = NULL;
-	xmlXPathObjectPtr attributeNode = getAtlantisXMLNodeList(type, parent, attributeName);
+	xmlXPathObjectPtr attributeNode = Util_XML_Get_Node_List(type, parent, attributeName);
 
 	if (attributeNode == NULL)
 		returnValue = NULL;
@@ -670,13 +712,13 @@ xmlNodePtr getAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName) 
 	return returnValue;
 }
 
-xmlNodePtr getOrCreateAtlantisXMLNode(int type, xmlNodePtr parent, char *attributeName) {
+xmlNodePtr Util_XML_Get_Or_Create_Node(int type, xmlNodePtr parent, char *attributeName) {
 
 	xmlNodePtr returnValue;
 
-	returnValue = getAtlantisXMLNode(type, parent, attributeName);
+	returnValue = Util_XML_Get_Node(type, parent, attributeName);
 	if (returnValue == NULL)
-		returnValue = createAtlantisXMLNode(type, parent, attributeName, "", "", "");
+		returnValue = Util_XML_Create_Node(type, parent, attributeName, "", "", "");
 	return returnValue;
 
 }
@@ -687,7 +729,7 @@ xmlNodePtr getOrCreateAtlantisXMLNode(int type, xmlNodePtr parent, char *attribu
  *
  *
  */
-void setAtlantisXMLNodeValue(int type, xmlNodePtr parent, char *attributeName, char *value) {
+void Util_XML_Set_Node_Value(int type, xmlNodePtr parent, char *attributeName, char *value) {
 
 	xmlXPathObjectPtr attributeNode;
 	char xpath[1000];
@@ -696,31 +738,31 @@ void setAtlantisXMLNodeValue(int type, xmlNodePtr parent, char *attributeName, c
 	if (strchr(value, '\n') != NULL)
 		*strchr(value, '\n') = '\0';
 
-	buildNodeXPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
-	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *) xpath, NULL);
+	Build_Node_XPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
+	attributeNode = Execute_Xpath_Expression(parent->doc, (unsigned char *) xpath, NULL);
 	if (attributeNode->nodesetval->nodeNr > 0) {
-		setNodeProperty(attributeNode->nodesetval->nodeTab[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE], value);
+		Util_XML_Set_Node_Property(attributeNode->nodesetval->nodeTab[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE], value);
 	} else {
 		/* Create the node */
-		createAtlantisXMLNode(type, parent, attributeName, "", "", value);
+		Util_XML_Create_Node(type, parent, attributeName, "", "", value);
 	}
 	xmlXPathFreeObject(attributeNode);
 }
 
-void setAtlantisXMLNodeValueReplace(int type, xmlNodePtr parent, char *attributeName, char *value, int size, int replaceIndex) {
+void Util_XML_Replace_Node_Value(int type, xmlNodePtr parent, char *attributeName, char *value, int size, int replaceIndex) {
 	xmlXPathObjectPtr attributeNode;
 	char xpath[1000];
 	char *currentValue;
 	char *newNodeValue;
 	int i;
 
-	buildNodeXPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
+	Build_Node_XPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
 
-	attributeNode = execute_xpath_expression(parent->doc, (unsigned char *) xpath, NULL);
+	attributeNode = Execute_Xpath_Expression(parent->doc, (unsigned char *) xpath, NULL);
 	if (attributeNode->nodesetval->nodeNr > 0) {
-		currentValue = getNodeProperty(attributeNode->nodesetval->nodeTab[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
-		newNodeValue = replaceStringEntry(currentValue, value, size, replaceIndex);
-		setNodeProperty(attributeNode->nodesetval->nodeTab[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE], newNodeValue);
+		currentValue = Get_Node_Property(attributeNode->nodesetval->nodeTab[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
+		newNodeValue = Replace_String_Entry(currentValue, value, size, replaceIndex);
+		Util_XML_Set_Node_Property(attributeNode->nodesetval->nodeTab[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE], newNodeValue);
 
 		free(currentValue);
 		free(newNodeValue);
@@ -731,8 +773,8 @@ void setAtlantisXMLNodeValueReplace(int type, xmlNodePtr parent, char *attribute
 		for (i = 1; i < size; i++)
 			strcat(currentValue, " 0.0");
 
-		newNodeValue = replaceStringEntry(currentValue, value, size, replaceIndex);
-		createAtlantisXMLNode(type, parent, attributeName, "", "", newNodeValue);
+		newNodeValue = Replace_String_Entry(currentValue, value, size, replaceIndex);
+		Util_XML_Create_Node(type, parent, attributeName, "", "", newNodeValue);
 
 		free(currentValue);
 		free(newNodeValue);
@@ -742,10 +784,9 @@ void setAtlantisXMLNodeValueReplace(int type, xmlNodePtr parent, char *attribute
 	xmlXPathFreeObject(attributeNode);
 }
 
-FPTYPE getAtlantisNodeValueDouble(int type, xmlNodePtr node) {
-
-	char *value = getNodeProperty(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
+FPTYPE Util_XML_Get_Node_Value_Double(int type, xmlNodePtr node) {
 	FPTYPE returnValue;
+	char *value = Get_Node_Property(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
 
 	returnValue = atof(value);
 
@@ -753,23 +794,24 @@ FPTYPE getAtlantisNodeValueDouble(int type, xmlNodePtr node) {
 	return returnValue;
 
 }
-int getAtlantisNodeValueInt(int type, xmlNodePtr node) {
+int Util_XML_Get_Node_Value_Int(char *fileName, int type, xmlNodePtr node) {
 
 	char *value;
 	int returnValue;
 
 	if (node == NULL) {
-		quit("getAtlantisNodeValueInt given node is null\n");
+		quit("Util_XML_Get_Node_Value_Int given node is null\n");
 	}
-	value = getNodeProperty(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
+	value = Get_Node_Property(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
 
 	if (value == NULL) {
 		printNode(node);
 		printf("AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE] = %s\n", AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
-		quit("getAtlantisNodeValueInt %s not found\n", getNodeProperty(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME]));
+		quit("Util_XML_Get_Node_Value_Int %s not found in file %s\n",
+				Get_Node_Property(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME]), fileName);
 	}
 	if (strlen(value) == 0)
-		quit("getAtlantisNodeValueInt %s not found\n", node->name);
+		quit("Util_XML_Get_Node_Value_Int %s not found in file %s\n", node->name, fileName);
 	returnValue = atoi(value);
 
 	free(value);
@@ -788,13 +830,13 @@ int getAtlantisNodeValueInt(int type, xmlNodePtr node) {
  *  Output: returned value of the parameter, or 0.0 if it's not found.
  *
  */
-int readXMLValueDouble(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, FPTYPE *returnValue) {
+int Util_XML_Get_Value_Double(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, FPTYPE *returnValue) {
 	// char *valueStr;
 	FPTYPE value;
 	//xmlXPathObjectPtr node;
 	xmlNodePtr attributeNode;
 
-	attributeNode = getAtlantisXMLNode(type, parent, valueName);
+	attributeNode = Util_XML_Get_Node(type, parent, valueName);
 
 	if (attributeNode == NULL) {
 		if (isRequired == TRUE)
@@ -804,11 +846,11 @@ int readXMLValueDouble(char *fileName, int type, int localecotest, int isRequire
 	}
 
 	/* Sucessfully found parameter - convert to FPTYPE, check and return.*/
-	value = getAtlantisNodeValueDouble(ATLANTIS_ATTRIBUTE, attributeNode);
+	value = Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode);
 
 	if (verbose > 1)
 		printf("value = %e\n", value);
-	valueCheck(valueName, value, entry_type);
+	Check_Value(valueName, value, entry_type);
 	if (localecotest > 2)
 		printf("Ecosystem parameter: %s = %f\n", valueName, value);
 
@@ -829,13 +871,13 @@ int readXMLValueDouble(char *fileName, int type, int localecotest, int isRequire
  *  Output: returned value of the parameter, or 0.0 if it's not found.
  *
  */
-int readXMLValueInteger(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, int *returnValue) {
+int Util_XML_Get_Value_Integer(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, int *returnValue) {
 	// char *valueStr;
 	int value;
 	//xmlXPathObjectPtr node;
 	xmlNodePtr attributeNode;
 
-	attributeNode = getAtlantisXMLNode(type, parent, valueName);
+	attributeNode = Util_XML_Get_Node(type, parent, valueName);
 
 	if (attributeNode == NULL) {
 		if (isRequired == TRUE)
@@ -845,11 +887,11 @@ int readXMLValueInteger(char *fileName, int type, int localecotest, int isRequir
 	}
 
 	/* Sucessfully found parameter - convert to FPTYPE, check and return.*/
-	value = getAtlantisNodeValueInt(ATLANTIS_ATTRIBUTE, attributeNode);
+	value = Util_XML_Get_Node_Value_Int(fileName, ATLANTIS_ATTRIBUTE, attributeNode);
 
 	if (verbose > 1)
 		printf("value = %d\n", value);
-	valueCheck(valueName, value, entry_type);
+	Check_Value(valueName, value, entry_type);
 	if (localecotest > 2)
 		printf("Ecosystem parameter: %s = %d\n", valueName, value);
 
@@ -870,11 +912,11 @@ int readXMLValueInteger(char *fileName, int type, int localecotest, int isRequir
  *  Output: returned value of the parameter, or 0.0 if it's not found.
  *
  */
-int readXMLStringValue( char *fileName, int type,int isRequired, xmlNodePtr parent, char *valueName, char *returnValue) {
+int Util_XML_Get_Value_String( char *fileName, int type,int isRequired, xmlNodePtr parent, char *valueName, char *returnValue) {
 	char *value;
 	xmlNodePtr attributeNode;
 
-	attributeNode = getAtlantisXMLNode(type, parent, valueName);
+	attributeNode = Util_XML_Get_Node(type, parent, valueName);
 
 	if (attributeNode == NULL) {
 		if (isRequired == TRUE)
@@ -883,20 +925,19 @@ int readXMLStringValue( char *fileName, int type,int isRequired, xmlNodePtr pare
 	}
 
 	/* Sucessfully found parameter - convert to FPTYPE, check and return.*/
-	value = getAtlantisNodeValueString(ATLANTIS_ATTRIBUTE, attributeNode);
+	value = Util_XML_Get_Node_Value_String(ATLANTIS_ATTRIBUTE, attributeNode);
 
 	if (verbose > 1)
-		printf("readXMLStringValue: Read in value %s for variable %s\n", value, valueName);
+		printf("Util_XML_Get_Value_String: Read in value %s for variable %s\n", value, valueName);
 
 	if (value == NULL && isRequired == TRUE) {
-		quit("readXMLStringValue: NULL value found for node %s in input file %s.\n", valueName, fileName);
+		quit("Util_XML_Get_Value_String: NULL value found for node %s in input file %s.\n", valueName, fileName);
 	}
 
 	/* Copy the found string into the destination */
 	strcpy(returnValue, value);
 
 	free(value);
-	//xmlXPathFreeObject(node);
 	return TRUE;
 }
 
@@ -906,9 +947,9 @@ int readXMLStringValue( char *fileName, int type,int isRequired, xmlNodePtr pare
  *
  *
  */
-char *getAtlantisNodeValueString(int type, xmlNodePtr node) {
+char *Util_XML_Get_Node_Value_String(int type, xmlNodePtr node) {
 
-	char *value = getNodeProperty(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
+	char *value = Get_Node_Property(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
 	return value;
 }
 
@@ -919,7 +960,7 @@ char *getAtlantisNodeValueString(int type, xmlNodePtr node) {
  * and create a replacement node in the XML document.
  *
  */
-xmlNodePtr createNode(FILE *infile, char *fileName, xmlNodePtr cur, char *valueName, char *comment, char *units, int type, char *recommendedValue) {
+xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr cur, char *valueName, char *comment, char *units, int type, char *recommendedValue) {
 	double value = 0;
 	char ch, buf[STRLEN], seps[] = " ,\t\n";
 	char *varstr, *valuestr;
@@ -939,9 +980,9 @@ xmlNodePtr createNode(FILE *infile, char *fileName, xmlNodePtr cur, char *valueN
 				valuestr = strtok(NULL, seps);
 
 				if (valuestr == NULL)
-					quit("\ncreateNode: %s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
+					quit("\nUtil_XML_Create_Node: %s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
 				if (strlen(valuestr) == 0) {
-					quit("\ncreateNode: %s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
+					quit("\nUtil_XML_Create_Node: %s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
 				}
 
 				value = (double) atof(valuestr);
@@ -949,12 +990,10 @@ xmlNodePtr createNode(FILE *infile, char *fileName, xmlNodePtr cur, char *valueN
 
 
 				/* Create the new node */
-				returnNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, cur, valueName, comment, units, valuestr);
-				//createAtlantisAttributeXMLNode(ATLANTIS_ATTRIBUTE, cur, valueName, comment, units, valuestr);
+				returnNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, cur, valueName, comment, units, valuestr);
 
-
-				addNodeProperty(returnNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
-				addNodeProperty(returnNode, "AttributeRecommendedValue", recommendedValue);
+				Util_XML_Add_Node_Property(returnNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+				Util_XML_Add_Node_Property(returnNode, "AttributeRecommendedValue", recommendedValue);
 
 				return returnNode;
 
@@ -965,7 +1004,7 @@ xmlNodePtr createNode(FILE *infile, char *fileName, xmlNodePtr cur, char *valueN
 	return NULL;
 }
 
-xmlNodePtr createNodeValueNextLine(FILE *infile, char *fileName, xmlNodePtr cur, char *valueName, char *comment, char *units, int type) {
+xmlNodePtr Util_XML_Create_Node_Next_Line(FILE *infile, char *fileName, xmlNodePtr cur, char *valueName, char *comment, char *units, int type) {
 	char ch, buf[2000], seps[] = " ,\t\n";
 	char *varstr, *valuestr;
 	int buflen = 2000;
@@ -996,11 +1035,11 @@ xmlNodePtr createNodeValueNextLine(FILE *infile, char *fileName, xmlNodePtr cur,
 				fgets(buf, buflen, infile);
 
 				/* Create the new node */
-				returnNode = createAtlantisXMLNode(ATLANTIS_ATTRIBUTE, cur, valueName, comment, units, buf);
+				returnNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, cur, valueName, comment, units, buf);
 
-				addNodeProperty(returnNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
-				addNodeProperty(returnNode, "ArrayLength", lengthStr);
-				//addNodeProperty(returnNode, "AttributeRecommendedValue", recommendedValue);
+				Util_XML_Add_Node_Property(returnNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+				Util_XML_Add_Node_Property(returnNode, "ArrayLength", lengthStr);
+				//Util_XML_Add_Node_Property(returnNode, "AttributeRecommendedValue", recommendedValue);
 
 				return returnNode;
 
@@ -1011,55 +1050,7 @@ xmlNodePtr createNodeValueNextLine(FILE *infile, char *fileName, xmlNodePtr cur,
 	return NULL;
 }
 
-int doesNodeExist(xmlDocPtr doc, char *xpath) {
-	xmlXPathObjectPtr node;
-	int returnValue = 0;
-
-	node = execute_xpath_expression(doc, (unsigned char *) xpath, NULL);
-
-	if (node->nodesetval->nodeNr > 0)
-		returnValue = 1;
-
-	xmlXPathFreeObject(node);
-	return returnValue;
-}
-
-xmlNodePtr getNode(xmlDocPtr doc, char *xpath) {
-	xmlXPathObjectPtr node;
-	xmlNodePtr childNode = NULL;
-
-	node = execute_xpath_expression(doc, (unsigned char *) xpath, NULL);
-
-	if (node->nodesetval->nodeNr > 0)
-		childNode = node->nodesetval->nodeTab[0];
-
-	printf("freeing the node\n");
-
-	xmlXPathFreeObject(node);
-	//  quit("");
-	return childNode;
-}
-/**
- *
- * \brief  Allocates memory that must be freed by the called.
- *
- *
- *
- */
-char *writeIntoArray(char *paramName, FPTYPE *valueArray, int size) {
-	int index = 0;
-	char *valueStr;
-
-	/* Check that the array valueStr is long enough to hold the size number of values */
-	valueStr = (char *) malloc(sizeof(char) * size * 10);
-	sprintf(valueStr, "%e", valueArray[0]);
-	for (index = 1; index < size; index++) {
-		sprintf(valueStr, "%s %f", valueStr, valueArray[index]);
-	}
-	return valueStr;
-}
-
-char *replaceStringEntry(char *valueStr, char *replaceStr, int size, int replaceIndex) {
+static char *Replace_String_Entry(char *valueStr, char *replaceStr, int size, int replaceIndex) {
 	char *varStr;
 	char seps[] = " ";
 	char *returnString = (char *) malloc(sizeof(char) * size * 10);
@@ -1103,7 +1094,7 @@ char *replaceStringEntry(char *valueStr, char *replaceStr, int size, int replace
 	return returnString;
 }
 
-int *parseIntoIntArray(char *fileName, char *paramName, char *valueStr, int size, int entry_type) {
+static int *Parse_Into_Int_Array(char *fileName, char *paramName, char *valueStr, int size, int entry_type) {
 	int i;
 	int *values = (int *) malloc(size * sizeof(int));
 	char *varStr;
@@ -1125,10 +1116,10 @@ int *parseIntoIntArray(char *fileName, char *paramName, char *valueStr, int size
 
 		if (varStr == NULL) {
 			if (i == 0) {
-				quit("readXMLArray: Can't read any array values for %s in input file %s\n", paramName, fileName);
+				quit("Parse_Into_Int_Array: Can't read any array values for %s in input file %s\n", paramName, fileName);
 			} else {
 				// not enough values - fill remainder with last value */
-				printf("readXMLArray: Filling to end of array %s with last value, %d\n", paramName, lastval);
+				printf("Parse_Into_Int_Array: Filling to end of array %s with last value, %d\n", paramName, lastval);
 				for (; i < size; ++i)
 					values[i] = lastval;
 				break;
@@ -1157,7 +1148,7 @@ int *parseIntoIntArray(char *fileName, char *paramName, char *valueStr, int size
 
 			break;
 		default:
-			quit("parseIntoIntArray - Check id for array check must be integer or binary check when reading in integer arrays\n");
+			quit("Parse_Into_Int_Array - Check id for array check must be integer or binary check when reading in integer arrays\n");
 			break;
 		}
 
@@ -1177,25 +1168,23 @@ int *parseIntoIntArray(char *fileName, char *paramName, char *valueStr, int size
  *  2 = values are [0,1]
  *  3 = values are [0,1] and sum of values is 1.0
  */
-int readAtlantisXMLIntArrayChecked(int type, char *fileName, xmlNodePtr parent, int entry_type, char *key, int **p, int size) {
+int Util_XML_Read_Array_Integer(int type, char *fileName, xmlNodePtr parent, int entry_type, char *key, int **p, int size) {
 	xmlNodePtr attributeNode;
 	char *values;
 
-	attributeNode = getAtlantisXMLNode(type, parent, key);
+	attributeNode = Util_XML_Get_Node(type, parent, key);
 	if (attributeNode == NULL)
 		return FALSE;
-	//	if (attributeNode == NULL)
-	//		quit("readAtlantisXMLArrayChecked - attribute node not found %s\n", key);
-	values = getAtlantisNodeValueString(type, attributeNode);
+	values = Util_XML_Get_Node_Value_String(type, attributeNode);
 	if(values == NULL)
 		return FALSE;
 
 	// Read the data into a temp array.
-	*p = parseIntoIntArray(key, fileName, values, size, entry_type);
+	*p = Parse_Into_Int_Array(key, fileName, values, size, entry_type);
 	return TRUE;
 }
 
-FPTYPE *parseIntoArray(char *fileName, char *paramName, char *valueStr, int size, int entry_type) {
+static FPTYPE *Parse_Into_Array(char *fileName, char *paramName, char *valueStr, int size, int entry_type) {
 	int i;
 	FPTYPE *values = (FPTYPE *) malloc(size * sizeof(FPTYPE));
 	char *varStr;
@@ -1216,10 +1205,10 @@ FPTYPE *parseIntoArray(char *fileName, char *paramName, char *valueStr, int size
 
 		if (varStr == NULL) {
 			if (i == 0) {
-				quit("readXMLArray: Can't read any array values for %s in input file %s\n", paramName, fileName);
+				quit("Parse_Into_Array: Can't read any array values for %s in input file %s\n", paramName, fileName);
 			} else {
 				// not enough values - fill remainder with last value */
-				warn("readXMLArray: Filling to end of array %s with last value, %e\n", paramName, lastval);
+				warn("Parse_Into_Array: Filling to end of array %s with last value, %e\n", paramName, lastval);
 				for (; i < size; ++i)
 					values[i] = lastval;
 				break;
@@ -1239,7 +1228,7 @@ FPTYPE *parseIntoArray(char *fileName, char *paramName, char *valueStr, int size
 
 	free(valueStr);
 	// Check the data is of the correct type.
-	if (checkArray(&values, size, entry_type, paramName))
+	if (Check_Input_Array(&values, size, entry_type, paramName))
 		return values;
 
 	return NULL;
@@ -1254,54 +1243,52 @@ FPTYPE *parseIntoArray(char *fileName, char *paramName, char *valueStr, int size
  *  2 = values are [0,1]
  *  3 = values are [0,1] and sum of values is 1.0
  */
-int readAtlantisXMLArrayChecked(int type, char *fileName, xmlNodePtr parent, int entry_type, char *key, double **p, int size) {
+int Util_XML_Read_Array_Double(int type, char *fileName, xmlNodePtr parent, int entry_type, char *key, double **p, int size) {
 	xmlNodePtr attributeNode;
 	char *values;
 
-	attributeNode = getAtlantisXMLNode(type, parent, key);
+	attributeNode = Util_XML_Get_Node(type, parent, key);
 	if (attributeNode == NULL) {
 		return FALSE;
 	}
-	//		quit("readAtlantisXMLArrayChecked - attribute node not found %s/%s\n", getNodeProperty(parent,
-	//				AtlantisXMLObjectNAMES[ATLANTIS_ATTRIBUTE][ATTRIBUTE_NAME]), key);
 
-	values = getAtlantisNodeValueString(type, attributeNode);
+	values = Util_XML_Get_Node_Value_String(type, attributeNode);
 	if (values == NULL) {
 		return FALSE;
 	}
 	// Read the data into a temp array.
-	*p = parseIntoArray(fileName, key, values, size, entry_type);
+	*p = Parse_Into_Array(fileName, key, values, size, entry_type);
 	return TRUE;
 }
 
-int getSpeciesParamIndex(SpeciesParamStruct array[], int size, int paramID) {
+int Util_XML_Get_Param_Index(SpeciesParamStruct array[], int size, int paramID) {
 	int index;
 
 	for (index = 0; index < size; index++) {
 		if (array[index].paramID == paramID)
 			return index;
 	}
-	quit("getSpeciesParamIndex - paramID %d not found.", paramID);
+	quit("Util_XML_Get_Param_Index - paramID %d not found.", paramID);
 	return FALSE;
 }
 
-double getSpeciesNodeValue(xmlNodePtr parent, int paramID, int guild, SpeciesParamStruct *paramStruct) {
+FPTYPE Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild, SpeciesParamStruct *paramStruct) {
 
-	double value;
+	FPTYPE value;
 	xmlNodePtr attributeNode;
 
-	attributeNode = getAtlantisXMLNode(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode);
+	attributeNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode);
 
 	if (attributeNode == NULL)
-		quit("getSpeciesNodeValue. Error: Cannot find parameter %s/%s in file %s.\n", paramStruct[paramID].tag, FunctGroupArray[guild].groupCode,
+		quit("Util_XML_Get_Species_Node_Value. Error: Cannot find parameter %s/%s in file %s.\n", paramStruct[paramID].tag, FunctGroupArray[guild].groupCode,
 				parent->doc->URL);
 
 	/* Sucessfully found parameter - convert to FPTYPE, check and return.*/
-	value = getAtlantisNodeValueDouble(ATLANTIS_ATTRIBUTE, attributeNode) / paramStruct[paramID].divider;
+	value = Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode) / paramStruct[paramID].divider;
 
 	if (verbose > 1)
 		printf("Ecosystem parameter: %s = %e\n", FunctGroupArray[guild].groupCode, value);
-	valueCheck(FunctGroupArray[guild].groupCode, value, paramStruct[paramID].checkType);
+	Check_Value(FunctGroupArray[guild].groupCode, value, paramStruct[paramID].checkType);
 
 	return value;
 }
@@ -1310,7 +1297,7 @@ double getSpeciesNodeValue(xmlNodePtr parent, int paramID, int guild, SpeciesPar
  * Might need to pass the node type to this function.
  *
  */
-void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID) {
+void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID) {
 	int guild;
 	xmlNodePtr attributeGroup;
 	int index;
@@ -1318,12 +1305,12 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 	/* Get the index of this paramID in the speciesParamStructArray structure - done this way so the
 	 * values in speciesParamStructArray don't have to be in any particular order
 	 */
-	index = getSpeciesParamIndex(speciesParamStructArray, tot_prms, paramID);
+	index = Util_XML_Get_Param_Index(speciesParamStructArray, tot_prms, paramID);
 
 	if (verbose > 1)
 		printf("Read species parameters %s\n", speciesParamStructArray[index].tag);
 
-	attributeGroup = getAtlantisXMLNode(ATLANTIS_ATTRIBUTE, parent, speciesParamStructArray[index].tag);
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, speciesParamStructArray[index].tag);
 	if (attributeGroup == NULL)
 		quit("%s/%s attribute group not found in file %s.\n", parent->name, speciesParamStructArray[index].tag, fileName);
 
@@ -1336,7 +1323,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (strlen(FunctGroupArray[guild].name) > 0)
-				FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+				FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 
 		break;
 
@@ -1344,14 +1331,14 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 	case q10_correction_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (strlen(FunctGroupArray[guild].name) > 0 && FunctGroupArray[guild].speciesParams[q10_method_id])
-				FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+				FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 
 		break;
 
 		//	case catcheater_id:
 		//		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 		//			if (guild == PIN_id || guild == WHS_id || guild == WHT_id)
-		//				FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+		//				FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 		//		break;
 		/* Deal with all the vertebrate only params first */
 	case flagplankfish_id:
@@ -1407,7 +1394,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 	case allometic_bin_size_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isVertebrate == TRUE)
-				FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+				FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 		break;
 
 		/* Vertebrates and age structured biomass groups */
@@ -1424,7 +1411,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS)
-					FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 			}
 		break;
 
@@ -1437,7 +1424,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (strlen(FunctGroupArray[guild].name) > 0)
-					FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 			}
 
 		break;
@@ -1449,7 +1436,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isConsumer == TRUE) {
-					FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			}
 		break;
@@ -1461,7 +1448,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 				printf(" FunctGroupArray[guild].invert_type = %d\n", FunctGroupArray[guild].invert_type);
 				if (strlen(FunctGroupArray[guild].name) > 0 && FunctGroupArray[guild].invert_type != REF_DET && FunctGroupArray[guild].invert_type != LAB_DET
 						&& FunctGroupArray[guild].invert_type != CARRION) {
-					FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			}
 		break;
@@ -1477,7 +1464,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isPredator == TRUE) {
-					FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			}
 		break;
@@ -1488,7 +1475,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].isPredator == TRUE) {
-					FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			}
 		break;
@@ -1498,7 +1485,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].isPredator == TRUE) {
-					FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray) * 86400.0;
+					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray) * 86400.0;
 				}
 			}
 
@@ -1512,7 +1499,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 				if (strlen(FunctGroupArray[guild].name) > 0) {
 					if (FunctGroupArray[guild].invert_type != LAB_DET && FunctGroupArray[guild].invert_type != REF_DET && FunctGroupArray[guild].invert_type
 							!= CARRION) {
-						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+						FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 					}
 				}
 			}
@@ -1522,7 +1509,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].sp_geo_move == TRUE)
-					FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 			}
 		break;
 
@@ -1531,7 +1518,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS)
-					FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 			}
 		break;
 
@@ -1540,14 +1527,14 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == MOB_EP_OTHER || FunctGroupArray[guild].invert_type
 						== SED_EP_OTHER)
-					FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 			}
 		break;
 	case KIRR_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SM_INF)
-					FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 			}
 		break;
 
@@ -1560,7 +1547,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 					if (FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == SM_PHY || FunctGroupArray[guild].invert_type
 							== DINOFLAG || FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == SEAGRASS
 							|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS) {
-						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+						FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 					}
 				}
 			}
@@ -1574,7 +1561,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 					if (FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == SM_PHY || FunctGroupArray[guild].invert_type
 							== PHYTOBEN || FunctGroupArray[guild].invert_type == SEAGRASS || FunctGroupArray[guild].invert_type == DINOFLAG
 							|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS || FunctGroupArray[guild].invert_type == SED_BACT) {
-						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+						FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 
 					}
 				}
@@ -1588,7 +1575,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
 					if (FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == DINOFLAG || FunctGroupArray[guild].invert_type
 							== SM_PHY || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS) {
-						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+						FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 
 					}
 				}
@@ -1607,7 +1594,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 					if (FunctGroupArray[guild].invert_type == SED_BACT || FunctGroupArray[guild].invert_type == PL_BACT || FunctGroupArray[guild].invert_type
 							== MOB_EP_OTHER || FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SM_INF
 							|| FunctGroupArray[guild].invert_type == SED_EP_OTHER || FunctGroupArray[guild].invert_type == SED_EP_FF) {
-						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+						FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 					}
 				}
 			}
@@ -1622,7 +1609,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
 					if (FunctGroupArray[guild].invert_type == SED_EP_FF) {
-						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+						FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 
 					}
 				}
@@ -1636,7 +1623,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 					if (FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == SEAGRASS || FunctGroupArray[guild].invert_type
 							== MICROPHTYBENTHOS || FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER
 							|| FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SM_INF) {
-						FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+						FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 					}
 				}
 			}
@@ -1649,7 +1636,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == SEAGRASS) {
-					FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			}
 		}
@@ -1659,7 +1646,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == MOB_EP_OTHER || FunctGroupArray[guild].sp_geo_move
 					== TRUE) {
-				FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+				FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 			}
 		}
 		break;
@@ -1668,7 +1655,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 	case flux_damp_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].invert_type == SED_BACT) {
-				FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+				FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 			}
 		}
 		break;
@@ -1677,7 +1664,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].sp_geo_move == TRUE) {
-					FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			}
 		}
@@ -1702,7 +1689,7 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isFished == TRUE) {
-				FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+				FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 			}
 		}
 		break;
@@ -1711,13 +1698,13 @@ void readSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 	case max_length_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isImpacted == TRUE) {
-				FunctGroupArray[guild].speciesParams[paramID] = getSpeciesNodeValue(attributeGroup, index, guild, speciesParamStructArray);
+				FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 			}
 		}
 		break;
 
 	default:
-		quit("readSpeciesParams: paramID %s is not found. Add to the switch statement in readSpeciesParamValues.\n", speciesParamStructArray[index].tag);
+		quit("Util_XML_Read_Species_Param: paramID %s is not found. Add to the switch statement in Util_XML_Read_Species_Param.\n", speciesParamStructArray[index].tag);
 	}
 }
 

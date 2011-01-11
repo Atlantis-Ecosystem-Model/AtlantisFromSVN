@@ -118,12 +118,6 @@ invertTypesStruct invertTypes[] =
 		{ DINOFLAG, "DINOFLAG" },
 		{ SEAGRASS, "SEAGRASS" } };
 
-void checkFGValue(char *code, int value, int min, int max) {
-	// Check that this value is within the expected range.
-	if (value < min || value > max) {
-		quit("Index %d of %s is outside the allowed range of %d - %d\n", value, code, min, max);
-	}
-}
 
 void setInvertTypeEatIndex(MSEBoxModel *bm, INVERT_TYPES invert_type, int *index) {
 	int sp;
@@ -203,7 +197,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	}
 
 	/* Read in each of the functional groups */
-	groupList = getAtlantisXMLNodeList(ATLANTIS_ATTRIBUTE_SUB_GROUP, inputDoc->children, "FunctionalGroup");
+	groupList = Util_XML_Get_Node_List(ATLANTIS_ATTRIBUTE_SUB_GROUP, inputDoc->children, "FunctionalGroup");
 
 	if (groupList && groupList->nodesetval->nodeNr > 0) {
 
@@ -222,41 +216,41 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 			groupNode = groupList->nodesetval->nodeTab[groupIndex];
 
-			readXMLStringValue(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "GroupCode", FunctGroupArray[groupIndex].groupCode);
+			Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "GroupCode", FunctGroupArray[groupIndex].groupCode);
 			if (verbose > 0)
 				printf("Reading in definition of %s\n", FunctGroupArray[groupIndex].groupCode);
-			readXMLStringValue(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "Name", FunctGroupArray[groupIndex].name);
-			readXMLValueDouble(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "IsTurnedOn",
+			Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "Name", FunctGroupArray[groupIndex].name);
+			Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "IsTurnedOn",
 					&FunctGroupArray[groupIndex].speciesParams[flag_id]);
-			readXMLStringValue(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "DiagName", FunctGroupArray[groupIndex].diagName);
-			readXMLStringValue(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "LongName", FunctGroupArray[groupIndex].fullName);
-			// readXMLValueInteger(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, integer_check, "IndicatorLocation", &bm->atCLAMLinkModule->indicators[indicatorID].indicatorLocation);
+			Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "DiagName", FunctGroupArray[groupIndex].diagName);
+			Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "LongName", FunctGroupArray[groupIndex].fullName);
+			// Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, integer_check, "IndicatorLocation", &bm->atCLAMLinkModule->indicators[indicatorID].indicatorLocation);
 
-			readXMLValueInteger(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "DiagTol", &FunctGroupArray[groupIndex].diagTol);
+			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "DiagTol", &FunctGroupArray[groupIndex].diagTol);
 			// Set whether only executed once per timestep - for calculating total natural mortality (M) estimates
 			FunctGroupArray[groupIndex].isOncePerDt = TRUE;
 			if (FunctGroupArray[groupIndex].diagTol < 2)
 				FunctGroupArray[groupIndex].isOncePerDt = FALSE;
 
-			//readXMLValueInteger(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsVertebrate", &FunctGroupArray[groupIndex].isVertebrate);
-			readXMLValueInteger(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumCohorts", &FunctGroupArray[groupIndex].numCohorts);
+			//Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsVertebrate", &FunctGroupArray[groupIndex].isVertebrate);
+			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumCohorts", &FunctGroupArray[groupIndex].numCohorts);
 
 			/* See if this is the max number of cohorts so far */
 			bm->K_num_max_cohort = max(bm->K_num_max_cohort, FunctGroupArray[groupIndex].numCohorts );
 
-			readXMLValueInteger(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "VerticallyMigrates", &FunctGroupArray[groupIndex].isMobile);
-			readXMLValueInteger(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "HorizontallyMigrates",
+			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "VerticallyMigrates", &FunctGroupArray[groupIndex].isMobile);
+			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "HorizontallyMigrates",
 					&FunctGroupArray[groupIndex].sp_geo_move);
-			readXMLValueInteger(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "HabitatPreference",
+			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "HabitatPreference",
 					(int *) &FunctGroupArray[groupIndex].habitat_type);
-			readXMLValueInteger(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "FoundInWC", &FunctGroupArray[groupIndex].habitatCoeffs[WC]);
-			readXMLValueInteger(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "FoundInSED", &FunctGroupArray[groupIndex].habitatCoeffs[SED]);
-			readXMLValueInteger(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "FoundInEPI",
+			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "FoundInWC", &FunctGroupArray[groupIndex].habitatCoeffs[WC]);
+			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "FoundInSED", &FunctGroupArray[groupIndex].habitatCoeffs[SED]);
+			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "FoundInEPI",
 					&FunctGroupArray[groupIndex].habitatCoeffs[EPIFAUNA]);
-			readXMLValueInteger(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsFished", &FunctGroupArray[groupIndex].isFished);
-			readXMLValueInteger(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsImpacted", &FunctGroupArray[groupIndex].isImpacted);
-			readXMLValueInteger(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsTAC", &FunctGroupArray[groupIndex].isTAC);
-			readXMLStringValue(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "GroupType", varStr);
+			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsFished", &FunctGroupArray[groupIndex].isFished);
+			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsImpacted", &FunctGroupArray[groupIndex].isImpacted);
+			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsTAC", &FunctGroupArray[groupIndex].isTAC);
+			Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "GroupType", varStr);
 
 			/* Find the correct invert type */
 			FunctGroupArray[groupIndex].invert_type = -1;
@@ -273,13 +267,13 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			else
 				FunctGroupArray[groupIndex].isVertebrate = FALSE;
 
-			readXMLValueInteger(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsPredator", &FunctGroupArray[groupIndex].isPredator);
-			readXMLValueInteger(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsCover", &FunctGroupArray[groupIndex].isCover);
-			readXMLValueInteger(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsGrazer", &FunctGroupArray[groupIndex].isGrazer);
-			readXMLValueInteger(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsSiliconDep", &FunctGroupArray[groupIndex].isSiliconDependant);
+			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsPredator", &FunctGroupArray[groupIndex].isPredator);
+			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsCover", &FunctGroupArray[groupIndex].isCover);
+			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsGrazer", &FunctGroupArray[groupIndex].isGrazer);
+			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsSiliconDep", &FunctGroupArray[groupIndex].isSiliconDependant);
 			FunctGroupArray[groupIndex].secondNutrientTracerIndex = -1;
-			readXMLValueInteger(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsAssessed", &FunctGroupArray[groupIndex].isAssessed);
-			readXMLValueDouble(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsCatchGrazer",
+			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsAssessed", &FunctGroupArray[groupIndex].isAssessed);
+			Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsCatchGrazer",
 					&FunctGroupArray[groupIndex].speciesParams[catcheater_id]);
 			/* Is producer */
 			FunctGroupArray[groupIndex].isProducer = FALSE;
@@ -685,7 +679,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
  *
  *	Frees up each of the tracer arrays and then the functGroupArray array.
  */
-void freeFunctionalGroupMemory(MSEBoxModel *bm) {
+void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 	int i;
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
@@ -746,7 +740,7 @@ void freeFunctionalGroupMemory(MSEBoxModel *bm) {
 }
 
 
-void outputTracerArrays(MSEBoxModel *bm, FILE *fp) {
+void Output_Tracer_Arrays(MSEBoxModel *bm, FILE *fp) {
 	int i, cohort;
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
@@ -789,16 +783,6 @@ void outputTracerArrays(MSEBoxModel *bm, FILE *fp) {
 
 		}
 	}
-}
-
-/**
- *  \brief This function is used to output the functional group data that is set
- *  when the model loads. It can be used to check that the groups have been set up correctly.
- *
- *
- */
-void outputFunctionalGroupLoadState(MSEBoxModel *bm, FILE *llogfp) {
-	outputTracerArrays(bm, llogfp);
 }
 
 /**

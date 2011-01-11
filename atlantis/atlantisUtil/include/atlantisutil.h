@@ -84,14 +84,8 @@
 #include "atFisheryStructure.h"
 #include "atUtilLib.h"
 
-
-//void 	Util_Setup_Species_Param_Strings(MSEBoxModel *bm);
-void 	checkFGValue(char *code, int value, int min, int max);
-
 /* Prototypes for routines used in this file */
-
-int 	valueCheck(char *paramString, FPTYPE value, int checkType);
-int 	skipToKeyEndNoRewind(FILE *fp, char *key);
+int 	Check_Value(char *paramString, FPTYPE value, int checkType);
 
 /**************************************************************************
 Functional group ********************************************************/
@@ -468,19 +462,6 @@ typedef struct {
 PhysioChemStruct *PhysioChemArray;
 
 
-int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp);
-
-int readFisheryInput(MSEBoxModel *bm, char *fileName, FILE *llogfp);
-void freeFisheryMemory(MSEBoxModel *bm);
-void freeFunctionalGroupMemory(MSEBoxModel *bm);
-
-
-void outputEconomicData(MSEBoxModel *bm, FILE *fp);
-void outputEcologyData(MSEBoxModel *bm, FILE *fp);
-void outputAssessData(MSEBoxModel *bm, FILE *fp);
-void outputManageData(MSEBoxModel *bm, FILE *fp);
-
-void outputFVD(MSEBoxModel *bm, FILE *llogfp);
-void outputTracer(MSEBoxModel *bm, FILE *llogfp);
-
-void outputTracerArrays(MSEBoxModel *bm, FILE *llogfp);
+void Free_Functional_Group_Memory(MSEBoxModel *bm);
+void Free_Fishery_Def_Memory(MSEBoxModel *bm);
+void Output_Tracer_Arrays(MSEBoxModel *bm, FILE *llogfp);
