@@ -2,7 +2,9 @@
 #define MAXNUMOUTPUTSTATES 10   /* The max number of output states - we are assuming the max is 10 */
 #define numClamIndicators 8     /* The number of output indicators */
 #define maxStrategyOptions 7    /* The max number of stategies in any scenario */
-#define MAXSCENARIOS 10
+#define MAXSCENARIOS 13
+
+#define STRLEN 5000
 
 typedef enum{
 PSS_CHANGE,
@@ -38,6 +40,8 @@ typedef struct{
 /* Information about each strategy */
 typedef struct {
 	char strategyName[2000];
+	int CLAMStrategyID;
+	int isEnabled;
 	double lockoutPeriod;
 	double timeLockOutStarted;
 	int numLevers;
@@ -56,6 +60,7 @@ typedef struct{
 	int optionSelected;
 	int doRun;
 	CLAMStrategyOptions strategies[maxStrategyOptions];
+	int clamScenarioIndex;
 } CLAMScenarioOptionStructure;
 
 extern CLAMScenarioOptionStructure *CLAMScenarioOptions;
@@ -78,9 +83,18 @@ typedef struct{
 	int    numStates;
 } CLAMOutputOptionStructure;
 
+/* Each of the scenarios and strategies - these are used to check the values in the input file are valid */
+typedef struct{
+	char scenarioName[STRLEN];
+	char strategyNames[maxStrategyOptions][STRLEN];
+
+} CLAMScenarioNames;
 
 extern CLAMOutputOptionStructure CLAMOutputOptions[];
 extern int numScenarioOptions;
+
+extern CLAMScenarioNames CLAMScenarios[];
+
 
 /*
  *  The information about each indicator we are watching within Atlantis.

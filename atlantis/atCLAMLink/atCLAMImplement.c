@@ -29,7 +29,7 @@ void Implement_Strategy(MSEBoxModel *bm, int scenarioIndex, int strategyIndex, F
 	int leverID;
 	CLAMLeverStructure *lever;
 
-	fprintf(llogfp, "CLAM: Implementing scenario %d strategy %d\n", scenarioIndex, strategyIndex);
+	fprintf(llogfp, "CLAM: Implementing scenario '%s' strategy '%s'\n", CLAMScenarioOptions[scenarioIndex].scenarioOptionName, CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].strategyName);
 	for (leverID = 0; leverID < CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].numLevers; leverID++) {
 		lever = &CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].strategyLevers[leverID];
 
