@@ -29,11 +29,10 @@ void Implement_Strategy(MSEBoxModel *bm, int scenarioIndex, int strategyIndex, F
 	int leverID;
 	CLAMLeverStructure *lever;
 
+	fprintf(llogfp, "CLAM: Implementing scenario %d strategy %d\n", scenarioIndex, strategyIndex);
 	for (leverID = 0; leverID < CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].numLevers; leverID++) {
 		lever = &CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].strategyLevers[leverID];
 
-		printf("leverID = %d\n", leverID);
-		printf("lever.leverType = %d\n", lever->leverType);
 		switch (lever->leverType) {
 		case PSS_CHANGE:
 			Scale_PointSource(bm, lever->targetName, lever->location, lever->start, lever->period, lever->mult, llogfp);
@@ -93,6 +92,9 @@ void Scale_PointSource(MSEBoxModel *bm, char *varName, int pssIndex, double star
 	int **changeFlagArray;
 	int i, j, variableIndex;
 
+	fprintf(llogfp, "Scale_PointSource: Scaling %s: %s by mult %e from %e over %e\n", bm->pss[pssIndex].name, varName, mult,
+			start, period);
+
 	bm->pss[pssIndex].numPssChanges++;
 	/* Now increase the array sizes */
 	changeFlagArray = Util_Alloc_Init_2D_Int(bm->pss[pssIndex].ts.nv - 1, bm->pss[pssIndex].numPssChanges, FALSE);
@@ -115,7 +117,7 @@ void Scale_PointSource(MSEBoxModel *bm, char *varName, int pssIndex, double star
 	if (variableIndex == -1)
 		quit("Scale_PointSource - The variable %s is not in the point source %s\n", varName, bm->pss[pssIndex].name);
 
-	fprintf(llogfp, "variableIndex = %d\n", variableIndex);
+	//fprintf(llogfp, "variableIndex = %d\n", variableIndex);
 	/* Now add this change to the end of the array - the rest of the variables will have been set 'off' when the
 	 * new array is allocated.
 	 */
@@ -130,6 +132,8 @@ void Scale_PointSource(MSEBoxModel *bm, char *varName, int pssIndex, double star
 	SwapInt(&bm->pss[pssIndex].pssPeriod, &periodArray);
 	SwapInt(&bm->pss[pssIndex].pssChange, &changeFlagArray);
 
+	/* After scaling */
+	fprintf(llogfp, "After scaling the point source scaling will be:\n");
 	for (i = 0; i < bm->pss[pssIndex].numPssChanges; i++) {
 		for (j = 0; j < bm->pss[pssIndex].ts.nv - 1; j++) {
 			fprintf(llogfp, "bm->pss[pssIndex].pssMult = %e\n", bm->pss[pssIndex].pssMult[i][j]);

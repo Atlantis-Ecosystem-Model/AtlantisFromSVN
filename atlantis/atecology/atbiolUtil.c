@@ -174,7 +174,7 @@ void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double pe
 	double ***tempArrayPointer;
 	int i;
 
-	fprintf(llogfp, "Scale_Habitat: Scaling %s\n", name);
+	fprintf(llogfp, "Scale_Habitat: Scaling %s in box %d by mult %e from %e over %e\n", name, box, mult, start, period);
 
 	/* First - work out which habitat we are changing */
 	if (strcmp(name, "REEF") == 0) {
