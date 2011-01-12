@@ -62,6 +62,7 @@
 static void Init_Mortality_Estimates(MSEBoxModel *bm);
 static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp);
 static void Calculate_Migration_Dates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, int migrationID, int do_debug);
+static void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp);
 
 /**
  *	\brief This routine resets any annual biological processes (done 1st day of the year)
@@ -264,6 +265,9 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Initialse mortality estimate arrays */
 	Init_Mortality_Estimates(bm);
+
+	/* Scale the groups size (sn and rn values) */
+	Scale_Group_Size(bm, llogfp);
 
 	return;
 }
@@ -669,3 +673,53 @@ static void Calculate_Migration_Dates(MSEBoxModel *bm, FILE *llogfp, int sp, int
 	}
 }
 
+
+void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp){
+
+	int sp;
+	int size_scale_index;
+	int cohort, index;
+	int b, k, sn, rn;
+	double sizeScaler;
+
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isVertebrate == TRUE){
+			size_scale_index = FunctGroupArray[sp].speciesParams[size_scale_id];
+			if(size_scale_index != -1){
+				for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
+					index = cohort + size_scale_index;
+					sizeScaler = tsEval(bm->tsSizeChange, index, bm->t);
+
+					if(fabs(sizeScaler - 1.0) > 1e-100){
+						sn = FunctGroupArray[sp].structNTracers[cohort];
+						rn = FunctGroupArray[sp].resNTracers[cohort];
+
+						for(b = 0; b < bm->nbox; b++){
+							/* Cover the wc tracers first */
+
+							// Loop through each pelagic layer
+							for (k=0; k<bm->boxes[b].nz; k++) {
+								fprintf(llogfp, "Before - sizeScaler = %e\n", sizeScaler);
+								fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
+								fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
+								bm->boxes[b].tr[k][sn] = bm->boxes[b].tr[k][sn] * sizeScaler;
+								bm->boxes[b].tr[k][rn] = bm->boxes[b].tr[k][rn] * sizeScaler;
+								fprintf(llogfp, "After\n");
+								fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
+								fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
+							}
+							// Loop through each sediment layer
+							for(k=0; k<bm->boxes[b].sm.nz; k++){
+								bm->boxes[b].sm.tr[k][sn] = bm->boxes[b].sm.tr[k][sn] * sizeScaler;
+								bm->boxes[b].sm.tr[k][rn] = bm->boxes[b].sm.tr[k][rn] * sizeScaler;
+							}
+							// Loop over epibenthic layer
+							bm->boxes[b].epi[sn] = bm->boxes[b].epi[sn] * sizeScaler;
+							bm->boxes[b].epi[rn] = bm->boxes[b].epi[rn] * sizeScaler;
+						}
+					}
+				}
+			}
+		}
+	}
+}

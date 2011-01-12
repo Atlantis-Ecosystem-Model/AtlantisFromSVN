@@ -1091,7 +1091,7 @@ enum checkTypes {
 #define flagimposecatch_id 19
 #define imposecatchstart_id 20
 #define imposecatchend_id 21
-#define saleprice_id 22
+#define saleprice_id 22					/** Current sale price in $/kg */
 #define catch_allowed 23				/* Catch currently allowed to take (quota - cumulative catch) */
 #define flagquota_id 24
 #define marketwgt_id 25					/* Market weighting for amount of fish feed to each market */
@@ -1184,7 +1184,7 @@ typedef enum {
 	nlicence_id,
 	relconflict_id,
 	conflict_contrib_id,
-	maxsaleprice_id,
+	maxsaleprice_id,		/** Current sale price in $/kg */
 	EffortLevel_id,
 	CPUE_effort_scale_id,
 	CPUE_effort_thresh_id,
@@ -1513,7 +1513,7 @@ enum {
 	gvp_ind_id,
 	rev_land_ind_id,
 	rev_effort_ind_id,
-	cost_ind_id, // equivalent of Rich's trip Cost
+	cost_ind_id, // equivalent of Rich's trip Cost - cost in $ per unit effort. - calculated monthly.
 	boat_cash_ind_id, // equivalent of Rich's MP
 	invest_return_ind_id,
 	cap_util_ind_id,
@@ -1527,7 +1527,7 @@ enum {
 	totPlanEffort_id, // equivalent of Rich's totalPlannedEffort
 	totPlanCatch_id, // equivalent of Rich's totalPlannedCatch
 	AnnualCatch_id, // equiavlent of Rich's annualC
-	CurrentCatch_id, // equivalent of Rich's currentC
+	CurrentCatch_id, // equivalent of Rich's currentC = current catch in kg.
 	ShotLength_id,
 	effortDiscount_id, // equivalent of Rich's effortDiscount
 	CurrentEffort_id, // equivalent of Rich's currentEffort
@@ -1877,6 +1877,7 @@ typedef enum {
 	q10_correction_id,
 	use_lever_id,
 	assessDataStream_id,
+	size_scale_id,
 	tot_prms
 
 } SPECIES_PARAMS;
@@ -3025,6 +3026,7 @@ typedef struct {
 	TimeSeries *env_force; /**< Environmental recruitment forcing */
 	TimeSeries *tsRecruit; /**< Environmental recruitment forcing */
 	TimeSeries *tslinearMort;
+	TimeSeries *tsSizeChange; /* Size change forcing */
 
 	HydroData hd; /**< Hydrodynamic model data input structure */
 	/*@}*/

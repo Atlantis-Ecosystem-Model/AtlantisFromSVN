@@ -960,6 +960,9 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/* Set up the indexing for the linear mortality scalar timeseries */
 	Setup_Linear_Mortality_Indicies(bm);
 
+	/* Do the same for the changes in size */
+	Setup_Size_Change_Indicies(bm);
+
 	bm->predayt = -2.0;
 	bm->DofW = 6; /* So that newweek flag tripped for first step of run */
 

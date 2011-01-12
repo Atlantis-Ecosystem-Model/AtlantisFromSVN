@@ -348,3 +348,4 @@ void Dissolved_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int in
 int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp);
 
 void 	Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) ;
+void 	Setup_Size_Change_Indicies(MSEBoxModel *bm) ;

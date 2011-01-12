@@ -139,7 +139,7 @@ void Economic_Output_Indices(MSEBoxModel *bm, FILE *llogfp) {
 	/* Write output */
 	Write_Econ_Ind(anneconindfp, bm);
 	Write_Prices(pricesfp, bm);
-	Write_Deemed_Values(deemedValuefp,bm);
+	Write_Deemed_Values(deemedValuefp, bm);
 	Write_QuotaAlloc(quotaallocfp, bm, llogfp);
 	Write_Trade_Matrix(tradematrixfp, bm, llogfp);
 
@@ -634,68 +634,66 @@ void Write_Prices(FILE *fid, MSEBoxModel *bm) {
 	return;
 }
 
-
-
-
 /**************************************************************************//**
  *
  *	\brief Routine to initialise fishery deemed value output file.
  *
  *****************************************************************************/
-FILE * Init_Deemed_Value_File(MSEBoxModel *bm)
-{
-    FILE *fid;
-    char fname[BMSLEN];
+FILE * Init_Deemed_Value_File(MSEBoxModel *bm) {
+	FILE *fid;
+	char fname[BMSLEN];
 	int sp = 0;
 
 	/** Create filename **/
-	sprintf(fname,"%sDeemedValue.txt",bm->startfname);
-	printf("Creating %s\n",fname);
+	sprintf(fname, "%sDeemedValue.txt", bm->startfname);
+	printf("Creating %s\n", fname);
 
-    /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
-    	quit("Init_Deemed_Value_File: Can't open %s\n",fname);
+	/** Create file **/
+	if ((fid = fopen(fname, "w")) == NULL)
+		quit("Init_Deemed_Value_File: Can't open %s\n", fname);
 
-    /** Column definitions **/
-    fprintf(fid,"Time Fleet Subfleet");
+	/** Column definitions **/
+	fprintf(fid, "Time Fleet Subfleet");
 
 	/* Deemed values */
-	for(sp=0; sp<bm->K_num_fished_sp; sp++){
-		fprintf(fid," %s", bm->spNAME[sp]);
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isFished == TRUE) {
+			fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
+		}
 	}
 
-	fprintf(fid,"\n");
+	fprintf(fid, "\n");
 
-    /* Return file pointer */
-    return(fid);
+	/* Return file pointer */
+	return (fid);
 }
 
-void Write_Deemed_Values(FILE *fid, MSEBoxModel *bm)
-{
-    int sp = 0, nf = 0, ns = 0;
+void Write_Deemed_Values(FILE *fid, MSEBoxModel *bm) {
+	int sp = 0, nf = 0, ns = 0;
 
-	if( verbose > 1)
-		fprintf(stderr,"Write market performance measures\n");
+	if (verbose > 1)
+		fprintf(stderr, "Write market performance measures\n");
 
 	/* Write prices */
-	for(nf=0; nf<bm->K_num_fisheries; nf++){
-		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+		for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
 
 			/* Write time and fleet info */
-			fprintf(fid,"%e %s %d", bm->dayt, bm->fisheryNAME[nf], ns);
+			fprintf(fid, "%e %s %d", bm->dayt, FisheryArray[nf].fisheryCode, ns);
 
 			/* Sale prices */
-			for(sp=0; sp<bm->K_num_fished_sp; sp++){
-				fprintf(fid," %e", bm->QuotaAlloc[nf][ns][sp][deemed_value_id]);
+			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+				if (FunctGroupArray[sp].isFished == TRUE) {
+					fprintf(fid, " %e", bm->QuotaAlloc[nf][ns][sp][deemed_value_id]);
+				}
 			}
 
-			fprintf(fid,"\n");
+			fprintf(fid, "\n");
 		}
 	}
 
 	return;
 }
-
 
 /**************************************************************************//**
  *

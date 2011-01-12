@@ -165,21 +165,6 @@ int *nbsSort = 0;
 int *checkedz = 0;
 
 
-/**
- * /struct Structure to store functional group data characteristics
- */
-typedef struct
-{
-	double structValue;         /**< no idea yet */
-	double res;
-	double stockNums;
-	double catchNums;
-	double prod;
-	double eat;
-	double discards;
-} biolInfoStruct;
-
-biolInfoStruct ***bioInfoArray ; // size is [species][cohort][box]//
 ErrorStructure *spErrorStructure;
 
 int readModelAssessmentParameters(MSEBoxModel *bm, char *filename);
