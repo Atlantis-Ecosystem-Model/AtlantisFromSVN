@@ -1,10 +1,8 @@
 
 #define MAXNUMOUTPUTSTATES 10   /* The max number of output states - we are assuming the max is 10 */
-#define numClamIndicators 8     /* The number of output indicators */
+#define numClamIndicators 9     /* The number of output indicators */
 #define maxStrategyOptions 7    /* The max number of stategies in any scenario */
 #define MAXSCENARIOS 13
-
-#define STRLEN 5000
 
 typedef enum{
 PSS_CHANGE,
@@ -101,7 +99,6 @@ extern CLAMScenarioNames CLAMScenarios[];
  *  There should be a corresponding value in the CLAMOutputOptions array for each of these indicators
  */
 typedef struct{
-    int tracerID;
     double minValue;
     double maxValue;
     double idealValue;

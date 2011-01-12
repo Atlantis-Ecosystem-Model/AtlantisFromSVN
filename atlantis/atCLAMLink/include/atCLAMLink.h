@@ -190,6 +190,7 @@ CLAMOutputOptionStructure CLAMOutputOptions[numClamIndicators] = {
     //{"Sedimentation",1, ""},
     {"Lake pH",1, {-0.33, 0, 0.33}, STANDARD_DEV, 3},
     {"Lake Dissolved Oxygen",1, {-0.33, 0, 0.33}, STANDARD_DEV, 3},
+	{ "Lake Algae", 1, { -0.05, 0, 0.05 }, PERCENT, 3}
 };
 
 //CLAMOutputOptionStructure CLAMOutputOptions[numClamIndicators] = {

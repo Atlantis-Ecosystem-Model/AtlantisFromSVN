@@ -339,15 +339,13 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 	xmlNodePtr IndicatorListNode, SetupGroupNode, indicatorNode, node, ScenarioListNode, scenarioNode;
 	xmlNodePtr StrategyListNode, strategyNode;
 	xmlDocPtr inputDoc;
-	int indicatorID = 0, linkID = 0, tracerID, scenarioID;
-	char *tracerName, *scenarioName;
+	int indicatorID = 0, linkID = 0, scenarioID;
+	char *scenarioName;
 	xmlXPathObjectPtr indicatorList, scenarioList, strategyList;
 	xmlNodePtr indicatorScenarioList;
 	int numDays, index;
 	char strategyName[STRLEN];
 	int numStrategyOptions;
-
-	int numStrategyOptions, strategyID;
 
 	/* Force this for now - will want it to be an input param eventually */
 	considerAllIndicators = TRUE;
@@ -430,7 +428,7 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 
 					strategyNode = strategyList->nodesetval->nodeTab[index];
 
-					readXMLStringValue(ATLANTIS_ATTRIBUTE, TRUE, strategyNode, "StrategyName", strategyName);
+					Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, strategyNode, "StrategyName", strategyName);
 
 					CLAMScenarioOptions[scenarioID].strategies[index].CLAMStrategyID = Get_Strategy_Index(CLAMScenarioOptions[scenarioID].clamScenarioIndex,
 							strategyName);
@@ -443,20 +441,20 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 					strcpy(CLAMScenarioOptions[scenarioID].strategies[index].strategyName, strategyName);
 
 					/* Read in the enable value */
-					readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, strategyNode, integer_check, "IsEnabled",
+					Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, strategyNode, integer_check, "IsEnabled",
 							&CLAMScenarioOptions[scenarioID].strategies[index].isEnabled);
 					printf("CLAMScenarioOptions[scenarioID].strategies[index].isEnabled = %d\n", CLAMScenarioOptions[scenarioID].strategies[index].isEnabled);
 
 					/* readin the lock out period - user will have specified in days but we want seconds */
-					readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, strategyNode, integer_check, "StrategyLockoutPeriod", &numDays);
+					Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, strategyNode, integer_check, "StrategyLockoutPeriod", &numDays);
 					CLAMScenarioOptions[scenarioID].strategies[index].lockoutPeriod = numDays * 24 * 60 * 60;
 
-					readXMLValueDouble(ATLANTIS_ATTRIBUTE, 0, TRUE, strategyNode, proportion_check, "StrategyCost",
+					Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, strategyNode, proportion_check, "StrategyCost",
 							&CLAMScenarioOptions[scenarioID].strategies[index].strategyCost);
 
 					printf("StrategyName = %s\n", CLAMScenarioOptions[scenarioID].strategies[index].strategyName);
 					/* Strategy Levers */
-					Read_Lever_List(bm, scenarioID, strategyNode, index);
+					Read_Lever_List(bm, fileName, scenarioID, strategyNode, index);
 				}
 			}
 		}
@@ -488,23 +486,7 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 		 * than the user configuring it. */
 		for (indicatorID = 0; indicatorID < numIndicators; indicatorID++) {
 
-			indicators[indicatorID].tracerID = 0;
-
 			indicatorNode = indicatorList->nodesetval->nodeTab[indicatorID];
-
-			node = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, indicatorNode, "TracerName");
-
-			if (node == NULL)
-				quit("Read_CLAM_Link_Params: Error parsing the IndicatorList nodes. One of the nodes does not have a TracerName node\n");
-			tracerName = Util_XML_Get_Node_Value_String(ATLANTIS_ATTRIBUTE, node);
-
-			/* Find the tracer ID in the tinfo list */
-			tracerID = Util_Get_Tracer_ID(bm, tracerName);
-			if (tracerID == -1)
-				quit("Read_CLAM_Link_Params: Could not match the tracer %s with any known tracers in this model\n", tracerName);
-
-			indicators[indicatorID].tracerID = tracerID;
-			free(tracerName);
 
 			/* get the min and max values */
 			Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, indicatorNode, "CLAMOutputName", indicators[indicatorID].CLAMOutputName);
@@ -517,6 +499,11 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 
 			/* Link this CLAMoutputName to the values in the CLAMOutputOptions values */
 			indicators[indicatorID].CLAMOutputIndex = Get_CLAM_OutputID(indicators[indicatorID].CLAMOutputName);
+
+			if(indicators[indicatorID].CLAMOutputIndex < 0){
+				quit("Read_CLAM_Link_Params: The CLAMOutputName %s is not yet supported. We may need to add support to the assessment module to support this.\n", indicators[indicatorID].CLAMOutputName);
+			}
+
 			fprintf(bm->logFile, "name = %s, index - %d\n", indicators[indicatorID].CLAMOutputName, indicators[indicatorID].CLAMOutputIndex);
 
 			indicatorScenarioList = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, indicatorNode, "ScenarioLinks");

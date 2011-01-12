@@ -70,7 +70,8 @@
 #define din_wc_id 9
 #define vol_id 10
 #define temperature_id 11
-#define num_sampled_phy_id 12
+#define chl_a_id 12
+#define num_sampled_phy_id 13
 
 /** Initialise the assessment module */
 void Assess_Init(MSEBoxModel *bm, FILE *llogfp);
