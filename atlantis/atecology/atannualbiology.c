@@ -673,7 +673,12 @@ static void Calculate_Migration_Dates(MSEBoxModel *bm, FILE *llogfp, int sp, int
 	}
 }
 
-
+/**
+ * \brief Scale the group size based on scaler values read in from the SizeChange ts forcing input file.
+ *
+ *
+ *
+ */
 void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp){
 
 	int sp;
@@ -695,27 +700,22 @@ void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp){
 						rn = FunctGroupArray[sp].resNTracers[cohort];
 
 						for(b = 0; b < bm->nbox; b++){
-							/* Cover the wc tracers first */
+							if(bm->boxes[b].type != BOUNDARY){
+								/* Cover the wc tracers first */
 
-							// Loop through each pelagic layer
-							for (k=0; k<bm->boxes[b].nz; k++) {
-								fprintf(llogfp, "Before - sizeScaler = %e\n", sizeScaler);
-								fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
-								fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
-								bm->boxes[b].tr[k][sn] = bm->boxes[b].tr[k][sn] * sizeScaler;
-								bm->boxes[b].tr[k][rn] = bm->boxes[b].tr[k][rn] * sizeScaler;
-								fprintf(llogfp, "After\n");
-								fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
-								fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
+								// Loop through each wc layer
+								for (k=0; k<bm->boxes[b].nz; k++) {
+//									fprintf(llogfp, "Before - sizeScaler = %e\n", sizeScaler);
+//									fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
+//									fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
+									bm->boxes[b].tr[k][sn] = bm->boxes[b].tr[k][sn] * sizeScaler;
+									bm->boxes[b].tr[k][rn] = bm->boxes[b].tr[k][rn] * sizeScaler;
+//									fprintf(llogfp, "After\n");
+//									fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
+//									fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
+								}
+								/* No support for SED or EPI yet */
 							}
-							// Loop through each sediment layer
-							for(k=0; k<bm->boxes[b].sm.nz; k++){
-								bm->boxes[b].sm.tr[k][sn] = bm->boxes[b].sm.tr[k][sn] * sizeScaler;
-								bm->boxes[b].sm.tr[k][rn] = bm->boxes[b].sm.tr[k][rn] * sizeScaler;
-							}
-							// Loop over epibenthic layer
-							bm->boxes[b].epi[sn] = bm->boxes[b].epi[sn] * sizeScaler;
-							bm->boxes[b].epi[rn] = bm->boxes[b].epi[rn] * sizeScaler;
 						}
 					}
 				}
