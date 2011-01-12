@@ -16,7 +16,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "ateconomic.h"
+#include <atEconomic.h>
 
 /**
  *

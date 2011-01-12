@@ -49,7 +49,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "atManage.h"
-#include "atecologylib.h"
+#include <atEcologyLib.h>
 #include "atHarvestLib.h"
 
 /* Static prototypes delarations of private functions */

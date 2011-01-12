@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "ateconomic.h"
+#include <atEconomic.h>
 
 static void Initialise_Annual_Effort(MSEBoxModel *bm, FILE *llogfp);
 static double Calculate_Projected_Income(MSEBoxModel *bm, int nf, int ns, int do_debug, FILE *llogfp);

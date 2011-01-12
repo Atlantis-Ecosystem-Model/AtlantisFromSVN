@@ -60,7 +60,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "ateconomic.h"
+#include <atEconomic.h>
 
 static void Multi_Plan_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp);
 static void Holland_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp);

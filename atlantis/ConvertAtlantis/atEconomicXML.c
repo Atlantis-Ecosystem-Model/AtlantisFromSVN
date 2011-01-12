@@ -15,7 +15,7 @@
 #include <assert.h>
 #include <netcdf.h>
 #include <sjwlib.h>
-#include <ateconomic.h>
+#include <atEconomic.h>
 #include "convertXML.h"
 
 

@@ -13,7 +13,7 @@
 #include <assert.h>
 #include <math.h>
 #include <atHarvest.h>
-#include <atecologylib.h>
+#include <atEcologyLib.h>
 
 /*
  * Prototypes of static 'private' functions local to this files

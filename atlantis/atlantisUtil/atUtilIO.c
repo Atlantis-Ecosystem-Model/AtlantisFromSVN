@@ -41,8 +41,8 @@
 #include <atlantisboxmodel.h>
 #include <atTracer.h>
 #include <atUtilLib.h>
-#include "atManageLib.h"
-#include "atecologylib.h"
+#include <atManageLib.h>
+#include "atEcologyLib.h"
 #include "atHarvestLib.h"
 #include <atXMLUtil.h>
 

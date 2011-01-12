@@ -23,7 +23,7 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
-#include <atecologylib.h>
+#include <atEcologyLib.h>
 #include "convertXML.h"
 
 static regmatch_t pmatch[32];

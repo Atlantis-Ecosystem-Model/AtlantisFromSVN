@@ -25,7 +25,7 @@
 #include <ctype.h>
 #include <sjwlib.h>
 #include <netcdf.h>
-#include <ateconomic.h>
+#include <atEconomic.h>
 
 
 #define numEconIndicators 31

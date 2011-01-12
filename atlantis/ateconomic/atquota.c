@@ -45,7 +45,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "ateconomic.h"
+#include <atEconomic.h>
 
 static void Trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sellernf, int sellerns, double demand, double supply, int buyerMonth,
 		int sellerMonth, double max_month_effort, double *remain_demand, double *remain_supply, FILE *llogfp);

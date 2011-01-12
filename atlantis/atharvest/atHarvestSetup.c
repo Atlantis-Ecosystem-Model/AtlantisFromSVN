@@ -25,7 +25,7 @@
 #include <assert.h>
 #include <math.h>
 #include <atHarvest.h>
-#include <atecologylib.h>
+#include <atEcologyLib.h>
 #include <convertXML.h>
 #include "atHarvestIO.h"
 

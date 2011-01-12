@@ -59,7 +59,7 @@
 #include <math.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
-#include <atecologylib.h>
+#include <atEcologyLib.h>
 
 /* Prototypes */
 double fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, double scale, double ***newwattr);

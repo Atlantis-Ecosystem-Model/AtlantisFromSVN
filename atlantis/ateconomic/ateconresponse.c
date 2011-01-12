@@ -32,7 +32,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "ateconomic.h"
+#include <atEconomic.h>
 
 /**
  *	\brief Boxmodel economics model - dynamics economics and response model (where make

@@ -29,7 +29,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "ateconomic.h"
+#include <atEconomic.h>
 
 void Economic_Output_Temporal_Catches(MSEBoxModel *bm);
 

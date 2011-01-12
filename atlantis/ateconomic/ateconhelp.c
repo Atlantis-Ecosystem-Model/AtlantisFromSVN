@@ -17,7 +17,7 @@
 #include <math.h>
 #include <sjwlib.h>
 
-#include "ateconomic.h"
+#include <atEconomic.h>
 
 #define SWAP(a,b) temp=(a);(a)=(b);(b)=temp;
 #define I_LIM 7	  /* The size limit for arrays to be sorted by straight insertion

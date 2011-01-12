@@ -68,8 +68,8 @@
 #include <math.h>
 #include <sjwlib.h>
 
-#include "ateconomic.h"
-#include "ateconomicsetup.h"
+#include <atEconomic.h>
+#include <atEconomicSetup.h>
 #include "atHarvestLib.h"
 #include <convertXML.h>
 

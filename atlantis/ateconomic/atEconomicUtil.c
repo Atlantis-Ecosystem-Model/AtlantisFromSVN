@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
-#include "ateconomic.h"
+#include <atEconomic.h>
 
 double Get_Deemed_Value_Scale(MSEBoxModel *bm, int sp, int nf) {
 	int fdv;

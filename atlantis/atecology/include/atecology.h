@@ -77,7 +77,7 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
-#include <atecologylib.h>
+#include <atEcologyLib.h>
 
 
 /**********************************************************************************
