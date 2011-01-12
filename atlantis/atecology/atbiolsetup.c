@@ -417,7 +417,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	int nstock = bm->K_num_stocks_per_sp;
 	int cohort;
 	int sp, b, sp_active, i, spage, k, pid, pred, prey, chrtstage, preyage, spmig, spmigrate, age_mat, check_for_ts, checkspot, done_it, done_itA;
-	FPTYPE sum = 0.0;
+	double sum = 0.0;
 	char convertedFileName[50];
 	char convertedXMLFileName[50];
 
@@ -1205,8 +1205,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	int ncells = bm->nbox;
 	int totnum = bm->K_num_tot_sp + 1; // The +1 is for DIN
 	int nstock = bm->K_num_stocks_per_sp;
-	FPTYPE sp_abund, diffs, sumstock, regtot;
-	FPTYPE reScaleValue = 0;
+	double sp_abund, diffs, sumstock, regtot;
+	double reScaleValue = 0;
 	int fgIndex, cohort, localised_recruit;
 
 	/* Initialise size spectra parameters */
@@ -1873,7 +1873,7 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 	totalNumberDiagVars = numdiagvar + numfstatvar;
 
 	/* Build global vectors ******************************************************************
-	 Using sjwlib routines for FPTYPEs and ints but spell it out in standard c for Name case */
+	 Using sjwlib routines for doubles and ints but spell it out in standard c for Name case */
 
 	/* Now those for the eco libraries */
 	Fluxflag = (int *) i_alloc1d(totalNumberDynVars);
@@ -1937,17 +1937,17 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	 */
 
 	/* Arrays - listed in alphabetical order for ease of access */
-	//adults_spawning = (FPTYPE *) alloc1d(nstock);
+	//adults_spawning = (double *) alloc1d(nstock);
 
 	Age_Now = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	AGEnewden = Util_Alloc_Init_4D_Double(ncells, nlayer, ncohorts, bm->K_num_tot_sp, 0.0);
-	AGE_stock_struct_prop = (FPTYPE ***) alloc3d(nstock, ncohorts, bm->K_num_tot_sp);
+	AGE_stock_struct_prop = (double ***) alloc3d(nstock, ncohorts, bm->K_num_tot_sp);
 
 	bm->agingVERT = Util_Alloc_Init_4D_Double(3, nstock, ncohorts, bm->K_num_tot_sp, 0.0);
 	bm->agingMIG = Util_Alloc_Init_2D_Double(ncohorts, bm->K_num_tot_sp, 0.0);
 
 	// No initial values are set. These are set in InitiliseArrays.
-	//	BEDchange = (FPTYPE ***)alloc3d(3, BEDchange_max_num, K_num_sed_type);
+	//	BEDchange = (double ***)alloc3d(3, BEDchange_max_num, K_num_sed_type);
 	BED_scale = Util_Alloc_Init_1D_Double(K_num_sed_type, 1.0);
 	//boxden = Util_Alloc_Init_2D_Double(ncohorts, ncells, 0.0);
 	boxVERTpopratio = Util_Alloc_Init_5D_Double(maxspage, ncohorts, bm->K_num_tot_sp, nlayer, ncells, 0.0);
@@ -1955,10 +1955,10 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	DIET_check = Util_Alloc_Init_3D_Int(3, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
 	EndDay = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	EndDayOld = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
-	EATINGinfo = (FPTYPE **) alloc2d(3, bm->K_num_tot_sp + 2);
+	EATINGinfo = (double **) alloc2d(3, bm->K_num_tot_sp + 2);
 
-	FEEDinfo = (FPTYPE **) alloc2d(3, bm->K_num_tot_sp + 2);
-	GRAZEinfo = (FPTYPE **) alloc2d(3, bm->K_num_tot_sp + 2);
+	FEEDinfo = (double **) alloc2d(3, bm->K_num_tot_sp + 2);
+	GRAZEinfo = (double **) alloc2d(3, bm->K_num_tot_sp + 2);
 	//IndSpawn = Util_Alloc_Init_1D_Double(ncohorts, 0.0);
 
 	init_stock_struct_prop = Util_Alloc_Init_3D_Double(nstock, ncohorts, bm->K_num_tot_sp, 0.0);
@@ -1981,10 +1981,10 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	num_recruits = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->wcnz, bm->nbox, 0.0);
 	num_recruits_old = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->wcnz, bm->nbox, 0.0);
 
-	PREYinfo = (FPTYPE **) alloc2d(3, bm->K_num_tot_sp + 2);
+	PREYinfo = (double **) alloc2d(3, bm->K_num_tot_sp + 2);
 	prop_mig = Util_Alloc_Init_3D_Double(3, ncohorts, bm->K_num_tot_sp, 0.0);
 
-	//ratioA = (FPTYPE *)alloc1d(bm->K_num_fisheries);
+	//ratioA = (double *)alloc1d(bm->K_num_fisheries);
 	readytospawn = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	recover_help = Util_Alloc_Init_2D_Int(2, bm->K_num_tot_sp, 0);
 	recover_help_set = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
@@ -1992,7 +1992,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	RecruitPeriod = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	RecruitPeriodOld = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 
-	recVERTpopratio = (FPTYPE ***) alloc3d(maxspage, bm->K_num_tot_sp, nstock);
+	recVERTpopratio = (double ***) alloc3d(maxspage, bm->K_num_tot_sp, nstock);
 	bm->regID = Util_Alloc_Init_1D_Int(bm->nbox, 0);
 	bm->reg_prop = Util_Alloc_Init_2D_Double(bm->K_num_reg, ntotsp + 1, 0.0);
 	roc = Util_Alloc_Init_2D_Double(ncohorts, ncells, 0.0);
@@ -2005,27 +2005,27 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	//sp_amt = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
 	Spawn_Now = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 
-	spSTOCKprop = (FPTYPE **) alloc2d(ncohorts, nstock);
+	spSTOCKprop = (double **) alloc2d(ncohorts, nstock);
 	StartDay = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	StartDayOld = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	starve_vert = Util_Alloc_Init_2D_Int(ncells, bm->K_num_tot_sp, 0);
-	bm->stock_struct_prop = (FPTYPE ***) alloc3d(nstock, ncohorts, bm->K_num_tot_sp);
-	stock_prop = (FPTYPE **) alloc2d(nstock, bm->K_num_tot_sp);
-	sumSTOCK = (FPTYPE **) alloc2d(maxspage, nstock);
+	bm->stock_struct_prop = (double ***) alloc3d(nstock, ncohorts, bm->K_num_tot_sp);
+	stock_prop = (double **) alloc2d(nstock, bm->K_num_tot_sp);
+	sumSTOCK = (double **) alloc2d(maxspage, nstock);
 
-	tempdistrib = (FPTYPE **) alloc2d(2, bm->wcnz);
-	bm->tempVERTpopratio = (FPTYPE ****) alloc4d(maxspage, ncohorts, bm->K_num_tot_sp, nstock);
+	tempdistrib = (double **) alloc2d(2, bm->wcnz);
+	bm->tempVERTpopratio = (double ****) alloc4d(maxspage, ncohorts, bm->K_num_tot_sp, nstock);
 	bm->totbiom = Util_Alloc_Init_1D_Double(ntotsp + 1, 0.0);
-	tot_SSB = (FPTYPE *) alloc1d(ntotsp + 1); // Use same size as totbiom as can initialise it quickly
+	tot_SSB = (double *) alloc1d(ntotsp + 1); // Use same size as totbiom as can initialise it quickly
 	//totboxden = Util_Alloc_Init_1D_Double(ncohorts, 0.0);
 	totden = Util_Alloc_Init_2D_Double(ncohorts, bm->K_num_tot_sp, 0.0);
-	//tot_new_mat = (FPTYPE *)alloc1d(ncohorts);
+	//tot_new_mat = (double *)alloc1d(ncohorts);
 	//totprop_mig = Util_Alloc_Init_2D_Double(ncohorts,bm->K_num_tot_sp, 0.0);
 	totrecruit = Util_Alloc_Init_2D_Double(nstock, bm->K_num_tot_sp, 0.0);
-	tot_yoy = (FPTYPE **) alloc2d(nstock, bm->K_num_tot_sp);
+	tot_yoy = (double **) alloc2d(nstock, bm->K_num_tot_sp);
 	//totroc = Util_Alloc_Init_1D_Double(ncohorts, 0.0);
 
-	Vchange = (FPTYPE ***) alloc3d(2, bm->wcnz, Vchange_max_num);
+	Vchange = (double ***) alloc3d(2, bm->wcnz, Vchange_max_num);
 
 	Wrap = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	WrapOld = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
@@ -2047,7 +2047,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 void Init_Population_Ratios(MSEBoxModel *bm) {
 	int i, k, ij, b;
 	int sp, update_popratio;
-	FPTYPE totsum;
+	double totsum;
 	int stock_id, diff, relk;
 
 	/* Do the actual initial allocations. If no popratios readin then simply assign numbers
@@ -2533,7 +2533,7 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
  */
 static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 	int sppred_id, predatorGuildID, preyGuildID, habitat, cohort;
-	FPTYPE prey_avail;
+	double prey_avail;
 
 	for (predatorGuildID = 0; predatorGuildID < bm->K_num_tot_sp; predatorGuildID++) {
 

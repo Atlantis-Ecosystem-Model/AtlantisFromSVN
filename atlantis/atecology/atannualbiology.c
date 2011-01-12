@@ -82,7 +82,7 @@ static void Calculate_Migration_Dates(MSEBoxModel *bm, FILE *llogfp, int sp, int
  */
 void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
-	FPTYPE temp1, real_mig_length;
+	double temp1, real_mig_length;
 	int b, sp, Time_Spawn_sp, VarTime1, sp_Migrate_Time, sp_Migrate_Return, Time_Age_sp, cohort, do_debug, migrationID;
 	int sp_migrate;
 
@@ -308,12 +308,12 @@ static void Init_Mortality_Estimates(MSEBoxModel *bm) {
  *
  */
 static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
-	FPTYPE temp1, temp2, sumnzj1, sumnzj2, vertdistrib, maxstock, AgeClassSize_sp;
+	double temp1, temp2, sumnzj1, sumnzj2, vertdistrib, maxstock, AgeClassSize_sp;
 	int nboxes = bm->nbox;
 	int nlayers = bm->wcnz;
 	int i, j, k, b, layerk, Time_Spawn_sp, Recruit_Period_sp, Recruit_Time_sp, den, VarTime1, VarTime2, stock_id = 0, diffdeep, cohort, flagdem, recruit_sp,
 			age_mat, diff, relk;
-	FPTYPE *adults_spawning = (FPTYPE *) alloc1d(bm->K_num_stocks_per_sp);
+	double *adults_spawning = (double *) alloc1d(bm->K_num_stocks_per_sp);
 
 	Time_Spawn_sp = (int) (FunctGroupArray[sp].cohortSpeciesParams[0][Time_Spawn_id]);
 	Recruit_Period_sp = (int) (FunctGroupArray[sp].speciesParams[Recruit_Period_id]);
@@ -617,7 +617,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
  */
 static void Calculate_Migration_Dates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, int migrationID, int do_debug) {
 	int sp_Migrate_Time, sp_Migrate_Return, mig_window, VarTime4, VarTime3;
-	FPTYPE temp3, temp4;
+	double temp3, temp4;
 
 	sp_Migrate_Time = (int) (MigrateIO[sp][cohort][migrationID][Time_id]);
 	sp_Migrate_Return = (int) (MigrateIO[sp][cohort][migrationID][Return_id]);

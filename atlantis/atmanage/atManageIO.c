@@ -84,7 +84,7 @@ void Report_TACs(MSEBoxModel *bm, FILE *llogfp){
 void Write_Annual_TAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 {
     int sp, flag_sp, nf, flagrecfish, in_quota;
-	FPTYPE totTAC = 0;
+	double totTAC = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write tac information\n");

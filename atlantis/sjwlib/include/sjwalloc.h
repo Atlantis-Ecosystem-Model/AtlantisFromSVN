@@ -24,11 +24,11 @@
 extern "C" {
 #endif
 
-FPINPUTTYPE *d_alloc1Input(long int n1);  
-void free1dInput(FPINPUTTYPE *p);
+double *d_alloc1Input(long int n1);  
+void free1dInput(double *p);
 
-FPINPUTTYPE ** alloc2dInput(long int n1, long int n2);
-void free2dInput(FPINPUTTYPE **pp);
+double ** alloc2dInput(long int n1, long int n2);
+void free2dInput(double **pp);
 
 
 double	*d_alloc1d(long n1);
@@ -51,10 +51,10 @@ long double  ****d_alloc4longd(long n1, long n2, long n3, long n4);
 void    d_free4longd(long double ****ppp);
 
 /* Memory handling routines */
-FPTYPE *****d_alloc5d(long n1, long n2, long n3, long n4, long n5);
-FPTYPE ******d_alloc6d(long n1, long n2, long n3, long n4, long n5, long n6);
-void d_free5d(FPTYPE *****ppppp);
-void d_free6d(FPTYPE ******pppppp);
+double *****d_alloc5d(long n1, long n2, long n3, long n4, long n5);
+double ******d_alloc6d(long n1, long n2, long n3, long n4, long n5, long n6);
+void d_free5d(double *****ppppp);
+void d_free6d(double ******pppppp);
 
 
 float	*f_alloc1d(long n1);
@@ -95,6 +95,54 @@ char	***c_alloc3d(long n1, long n2, long n3);
 void	c_free3d(char ***ppp);
 char	****c_alloc4d(long n1, long n2, long n3, long n4);
 void	c_free4d(char ****ppp);
+
+//#define _ATLANTIS_LONG_DOUBLE
+
+#ifdef  _ATLANTIS_LONG_DOUBLE
+#define double  long double
+#define double  double
+
+#define alloc1d d_alloc1longd
+#define free1d d_free1longd
+
+#define alloc2d d_alloc2longd
+#define free2d d_free2longd
+
+#define alloc3d d_alloc3longd
+#define free3d d_free3longd
+
+#define alloc4d d_alloc4longd
+#define free4d d_free4longd
+
+#else
+
+#define alloc1d d_alloc1d
+#define free1d d_free1d
+
+#define alloc2d d_alloc2d
+#define free2d d_free2d
+
+#define alloc3d d_alloc3d
+#define free3d d_free3d
+
+#define alloc4d d_alloc4d
+#define free4d d_free4d
+
+#endif  /* defined(double) */
+
+
+#define alloc1dInput d_alloc1d
+#define free1dInput d_free1d
+
+#define alloc2dInput d_alloc2d
+#define free2dInput d_free2d
+
+#define alloc3dInput d_alloc3d
+#define free3dInput d_free3d
+
+
+#define alloc4dInput d_alloc4d
+#define free4dInput d_free4d
 
 #ifdef  __cplusplus
 }

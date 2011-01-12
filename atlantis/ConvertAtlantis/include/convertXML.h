@@ -13,12 +13,8 @@
  Removed the references to the hash table code.
 
  *********************************************************************/
-#include <libxml/xmlmemory.h>
-#include <libxml/parser.h>
-#include <libxml/xpath.h>
 
 #include <regex.h>
-#include <atXMLUtil.h>
 
 #define elementsof(x)	(sizeof(x)/sizeof(x[0]))
 
@@ -49,7 +45,7 @@ xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP,char *fileName,  xmlNodePtr 
 void InitAgeStructuredSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent);
 void InitVertSpeciesZeroValuesXML(MSEBoxModel *bm,  xmlNodePtr parent);
 
-extern char *cohortStrings[];
+
 void SpeciesLastXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr);
 
 void InitSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent);

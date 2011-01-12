@@ -145,24 +145,24 @@
  *	should be zero.
  */
 void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
-	FPTYPE DepthBotm = 0; /* Depth from water surface to the current cell bottom */
+	double DepthBotm = 0; /* Depth from water surface to the current cell bottom */
 	int ij = 0;
-	FPTYPE *Y1 = 0; /*Pointer to initial variables of a WC cell */
-	FPTYPE Kd = 0; /* Light Attenuation */
-	FPTYPE Io = 0; /* Defult light depth - not used yet so set to zero */
-	FPTYPE dz = 0; /* depth of a cell */
-	FPTYPE lighttop, lightbot, lightsurf, midwater_dz;
-	FPTYPE DON, DL, DR;
-	FPTYPE totdepth = pBox->botz;
-	FPTYPE phytoBiomass = 0.0;
+	double *Y1 = 0; /*Pointer to initial variables of a WC cell */
+	double Kd = 0; /* Light Attenuation */
+	double Io = 0; /* Defult light depth - not used yet so set to zero */
+	double dz = 0; /* depth of a cell */
+	double lighttop, lightbot, lightsurf, midwater_dz;
+	double DON, DL, DR;
+	double totdepth = pBox->botz;
+	double phytoBiomass = 0.0;
 	int guild, sp;
 	double layerSEDValue = 0.0;
 
 	int numwclayer = pBox->nz; /* Number of cells in WC */
 	int numsmlayer = pBox->sm.nz; /* Number of cells in Sm */
 
-	FPTYPE addepth, adfactor, derivative, ddepth, KI_aint;
-	//FPTYPE KI_PL_aint, KI_PS_aint, KI_MB_aint, KI_DF_aint;
+	double addepth, adfactor, derivative, ddepth, KI_aint;
+	//double KI_PL_aint, KI_PS_aint, KI_MB_aint, KI_DF_aint;
 
 	if (verbose > 1) {
 		printf("Light levels are assessed\n");
@@ -196,7 +196,7 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	/* Calculate thickness and light intensity on surfaces of water column cells */
 	/* Loop for all water column cells */
 	for (ij = numwclayer - 1; ij > -1; ij--) {
-		Y1 = (FPTYPE*) pBox->tr[ij];
+		Y1 = (double*) pBox->tr[ij];
 
 		DON = Y1[DON_i];
 		DL = Y1[FunctGroupArray[LabDetIndex].totNTracers[0]];
@@ -341,7 +341,7 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 
 	/* from the second sediment cell, LightIntensity is 0. */
 	for (ij = pBox->sm.topk + 1; ij < numsmlayer; ij++) {
-		Y1 = (FPTYPE*) pBox->sm.tr[ij];
+		Y1 = (double*) pBox->sm.tr[ij];
 		Y1[Light_i] = 0.0;
 	}
 	return;
@@ -359,10 +359,10 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
  */
 void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox) {
 	int ij = 0;
-	FPTYPE smLayerThick; /* Thickness of sediment layer */
-	FPTYPE *Y1, /* Pointer to initial variables of a water column cell */
+	double smLayerThick; /* Thickness of sediment layer */
+	double *Y1, /* Pointer to initial variables of a water column cell */
 	*Y2; /* Pointer to initial variables of a sediment cell */
-	FPTYPE O2_bottomH2O, O2_sed, O2activity, irrigenh, turbenh, newO2;
+	double O2_bottomH2O, O2_sed, O2activity, irrigenh, turbenh, newO2;
 
 	if (verbose > 1)
 		printf("Oxygen levels are assessed\n");
@@ -372,13 +372,13 @@ void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox) {
 
 	/* Get value of oxygen in the bottom water */
 	ij = 0;
-	Y1 = (FPTYPE*) pBox->tr[ij];
+	Y1 = (double*) pBox->tr[ij];
 
 	O2_bottomH2O = Y1[Oxygen_i];
 
 	/* Get value of oxygen in the sediment */
 	ij = pBox->sm.topk;
-	Y2 = (FPTYPE*) pBox->sm.tr[ij];
+	Y2 = (double*) pBox->sm.tr[ij];
 	smLayerThick = -pBox->sm.gridz[ij + 1];
 
 	O2_sed = Y2[Oxygen_i];
@@ -411,14 +411,14 @@ void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox) {
  *	\brief Calculate current temperature at current depth at current time
  *
  */
-void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth, int clayer, FPTYPE midpoint, int flagmodel,
-		FPTYPE *ansH2Otemp, FILE *llogfp) {
+void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel,
+		double *ansH2Otemp, FILE *llogfp) {
 	int i, now_change, past_change, checked_already;
-	FPTYPE surfH2Otemp, deepH2Otemp, basetemp, end_date, TmultA, TmultB, Tstart, Tperiod, T_scale, base_salt, SmultA, SmultB, Sstart, Speriod, S_scale,
+	double surfH2Otemp, deepH2Otemp, basetemp, end_date, TmultA, TmultB, Tstart, Tperiod, T_scale, base_salt, SmultA, SmultB, Sstart, Speriod, S_scale,
 			ansSalt, Vmult;
-	FPTYPE *Y1; /* Pointer to initial variables of a WC cell */
+	double *Y1; /* Pointer to initial variables of a WC cell */
 
-	Y1 = (FPTYPE*) pBox->tr[clayer];
+	Y1 = (double*) pBox->tr[clayer];
 
 	checked_already = bm->checkedalready[pBox->n][clayer + flagmodel * bm->wcnz];
 	*ansH2Otemp = 15.0;

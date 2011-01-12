@@ -33,6 +33,7 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <atlantisboxmodel.h>
+#include <atUtilLib.h>
 
 /*******************************************************************************************
  Routine to create overall data summary file
@@ -80,15 +81,15 @@ void writeBMSummaryInfo(int fid, MSEBoxModel *bm) {
 	int dim[3];
 
 	/* set netCDF data type */
-	switch (sizeof(FPTYPE)) {
-	case sizeof(FPTYPE):
+	switch (sizeof(double)) {
+	case sizeof(double):
 		dt = NC_DOUBLE;
 		break;
 	case sizeof(float):
 		dt = NC_FLOAT;
 		break;
 	default:
-		quit("writeBMSummaryInfo: unknown FPTYPE\n");
+		quit("writeBMSummaryInfo: unknown double\n");
 	}
 
 	/* Get dimension ids */
@@ -183,10 +184,10 @@ void writeBMSummaryInfo(int fid, MSEBoxModel *bm) {
  *********************************************************************/
 void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm) {
 	int i = 0;//, j = 0;
-	FPINPUTTYPE *val;
-	FPINPUTTYPE **valdz;
-	FPINPUTTYPE **valvol;
-	FPINPUTTYPE value;
+	double *val;
+	double **valdz;
+	double **valvol;
+	double value;
 
 	short *topk;
 	long start[3];
@@ -202,9 +203,9 @@ void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm) {
 
 	/* Allocate temporary storage for one tracer */
 
-	val = (FPINPUTTYPE *) alloc1dInput(bm->nbox);
-	valdz = (FPINPUTTYPE **) alloc2dInput(bm->wcnz + bm->sednz, bm->nbox);
-	valvol = (FPINPUTTYPE **) alloc2dInput(bm->wcnz + bm->sednz, bm->nbox);
+	val = (double *) alloc1dInput(bm->nbox);
+	valdz = (double **) alloc2dInput(bm->wcnz + bm->sednz, bm->nbox);
+	valvol = (double **) alloc2dInput(bm->wcnz + bm->sednz, bm->nbox);
 
 	topk = s_alloc1d(bm->nbox);
 
@@ -216,7 +217,7 @@ void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm) {
 	count[1] = 1L;
 	count[2] = 1L;
 
-	value = (FPINPUTTYPE) bm->t;
+	value = (double) bm->t;
 	ncvarput(fid, ncvarid(fid, "t"), start, count, &value);
 
 	/* Set indices for writing tracers */
@@ -278,9 +279,9 @@ void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm) {
 			/* Get netCDF variable id */
 			vid = ncvarid(fid, bm->tinfo[i].name);
 
-			/* Check FPTYPE compatibility */
-			if ((n = ncvarsize(fid, vid)) != sizeof(FPINPUTTYPE))
-				quit("writeBMSummaryData: %s has %d bytes per value in file, code compiled with %d\n", bm->tinfo[i].name, n, sizeof(FPINPUTTYPE));
+			/* Check double compatibility */
+			if ((n = ncvarsize(fid, vid)) != sizeof(double))
+				quit("writeBMSummaryData: %s has %d bytes per value in file, code compiled with %d\n", bm->tinfo[i].name, n, sizeof(double));
 
 			/* Check to see if chlorophyll */
 			if (strcmp(bm->tinfo[i].name, "Chl_a") == 0) {
@@ -329,9 +330,9 @@ void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm) {
 	}
 
 	/* Free temporary storage */
-	free1dInput((FPINPUTTYPE *) val);
-	free2dInput((FPINPUTTYPE **) valdz);
-	free2dInput((FPINPUTTYPE **) valvol);
+	free1dInput((double *) val);
+	free2dInput((double **) valdz);
+	free2dInput((double **) valvol);
 
 	s_free1d(topk);
 }
@@ -344,7 +345,7 @@ void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm) {
  *********************************************************************/
 void writeBMSummaryEpiData(int fid, int dump, MSEBoxModel *bm) {
 	int i = 0;
-	FPINPUTTYPE *val;
+	double *val;
 	long start[2];
 	long count[2];
 
@@ -355,7 +356,7 @@ void writeBMSummaryEpiData(int fid, int dump, MSEBoxModel *bm) {
 	ncopts = NC_VERBOSE | NC_FATAL;
 
 	/* Allocate temporary storage for one epi variable */
-	val = (FPINPUTTYPE *) alloc1dInput(bm->nbox);
+	val = (double *) alloc1dInput(bm->nbox);
 
 	/* Set indices for writing epis */
 	start[0] = dump;
@@ -373,9 +374,9 @@ void writeBMSummaryEpiData(int fid, int dump, MSEBoxModel *bm) {
 			/* Get netCDF variable id */
 			vid = ncvarid(fid, bm->einfo[i].name);
 
-			/* Check FPTYPE compatibility */
-			if ((n = ncvarsize(fid, vid)) != sizeof(FPINPUTTYPE))
-				quit("writeBMSummaryEpiData: %s has %d bytes per value in file, code compiled with %d\n", bm->einfo[i].name, n, sizeof(FPINPUTTYPE));
+			/* Check double compatibility */
+			if ((n = ncvarsize(fid, vid)) != sizeof(double))
+				quit("writeBMSummaryEpiData: %s has %d bytes per value in file, code compiled with %d\n", bm->einfo[i].name, n, sizeof(double));
 
 			/* Get epi data from model storage */
 			for (b = 0; b < bm->nbox; b++) {
@@ -391,7 +392,7 @@ void writeBMSummaryEpiData(int fid, int dump, MSEBoxModel *bm) {
 	}
 
 	/* Free temporary storage */
-	free1dInput((FPINPUTTYPE *) val);
+	free1dInput((double *) val);
 
 }
 

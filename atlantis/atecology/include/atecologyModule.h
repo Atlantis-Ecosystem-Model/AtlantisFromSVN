@@ -35,8 +35,8 @@
 	 23-03-2009 Bec Gorton
 	  Moved the following arrays into the ecologyModule structure:
 
-  	FPTYPE	***DebugInfo;	/// Array to store debug variable term values
- 	FPTYPE **DebugFluxInfo; /// Array to store debug flux values
+  	double	***DebugInfo;	/// Array to store debug variable term values
+ 	double **DebugFluxInfo; /// Array to store debug flux values
 
  	Thses are not used anywhere but the ecology module.
 

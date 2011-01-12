@@ -22,11 +22,11 @@
  void
  routine_name(blah,blahblah)
  int blah;
- FPTYPE blahblah;
+ double blahblah;
 
  to
 
- void routine_name(int blah, FPTYPE blahblah)
+ void routine_name(int blah, double blahblah)
  *********************************************************************/
 
 #include <stdio.h>
@@ -37,9 +37,9 @@
 
 /* Checking for saturation of oxygen and nitrogen in the model layers */
 
-void Saturation_Check(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed) {
+void Saturation_Check(MSEBoxModel *bm, double ***newwc, double ***newsed) {
 	int b, n, k, do_break;
-	FPTYPE DIN, NH, NO;
+	double DIN, NH, NO;
 
 	if (verbose)
 		fprintf(stderr, "Entering Saturation_Check\n");

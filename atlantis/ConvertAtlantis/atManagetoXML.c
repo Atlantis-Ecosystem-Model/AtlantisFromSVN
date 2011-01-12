@@ -30,9 +30,6 @@
 #include <atUtilLib.h>
 #include <atHarvestLib.h>
 #include "convertXML.h"
-#include <libxml/xmlmemory.h>
-#include <libxml/parser.h>
-#include <libxml/xpath.h>
 
 
 void Fix_Not_Fished_SpeciesLastXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {

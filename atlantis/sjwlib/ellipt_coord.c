@@ -48,33 +48,33 @@
   * @param nsimm number of symmetric cells in e2 reflected about sigma = 1
   */
 void ellipt_coord(
-FPTYPE **x,	/* where to store grid x values */
-FPTYPE **y,	/* where to store grid y values */
-FPTYPE **h1,	/* where to store h1 metric values */
-FPTYPE **h2,	/* where to store h2 metric values */
-FPTYPE **a1,	/* where to store a1 angle values */
-FPTYPE **a2,	/* where to store a2 angle values */
+double **x,	/* where to store grid x values */
+double **y,	/* where to store grid y values */
+double **h1,	/* where to store h1 metric values */
+double **h2,	/* where to store h2 metric values */
+double **a1,	/* where to store a1 angle values */
+double **a2,	/* where to store a2 angle values */
 long int nce1,	/* number of cells in e1 direction */
 long int nce2,	/* number of cells in e2 direction */
-FPTYPE x00,	/* x origin offset */
-FPTYPE y00,	/* y origin offset */
-FPTYPE rotn,	/* angle (degrees) between East and sigma=1 axis */
-FPTYPE ella,	/* distance from origin to either focus point */
-FPTYPE taumax,	/* max tau value ( 1 >= taumax > taumin >= -1 ) */
-FPTYPE taumin,	/* max tau value ( 1 >= taumax > taumin >= -1 ) */
+double x00,	/* x origin offset */
+double y00,	/* y origin offset */
+double rotn,	/* angle (degrees) between East and sigma=1 axis */
+double ella,	/* distance from origin to either focus point */
+double taumax,	/* max tau value ( 1 >= taumax > taumin >= -1 ) */
+double taumin,	/* max tau value ( 1 >= taumax > taumin >= -1 ) */
 long int nsimm	/* number of symmetric cells in e2 reflected about sigma = 1 */
 )
 {
     int i,j;
-    FPTYPE dtau;
-    FPTYPE sinth;
-    FPTYPE costh;
-    FPTYPE th;
-    FPTYPE sigma;
-    FPTYPE tau;
-    FPTYPE xval;
-    FPTYPE yval;
-    FPTYPE v;
+    double dtau;
+    double sinth;
+    double costh;
+    double th;
+    double sigma;
+    double tau;
+    double xval;
+    double yval;
+    double v;
 
     th = rotn*DEG2RAD;
     sinth = sin(th);

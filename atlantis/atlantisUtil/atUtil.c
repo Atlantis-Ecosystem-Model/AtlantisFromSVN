@@ -165,13 +165,12 @@
 #include <atHarvestLib.h>
 #include <atManageLib.h>
 #include <atImplementationLib.h>
-#include <libxml/xmlmemory.h>
-#include <libxml/parser.h>
-#include <libxml/xpath.h>
 
 char **paramStrings;
 char **cohortParamStrings;
 
+char *cohortStrings[] =
+	{ "juv", "adult" };
 
 void Util_Free(MSEBoxModel *bm){
 	Free_Fishery_Def_Memory(bm);
@@ -472,10 +471,10 @@ int Util_Get_Tracer_ID(MSEBoxModel *bm, char *tracerName) {
  *
  *
  */
-FPTYPE Util_Get_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray) {
+double Util_Get_Change_Scale(MSEBoxModel *bm, int num_changes, double **changeArray) {
 
 	int now_change, past_change, i;
-	FPTYPE scale = 0.0, end_date, multB, multA, start, period;
+	double scale = 0.0, end_date, multB, multA, start, period;
 
 	if ((bm->dayt >= changeArray[0][start_id]) && (changeArray[0][start_id] != 0)) {
 		for (i = 0; i < num_changes; i++) {
@@ -513,10 +512,10 @@ FPTYPE Util_Get_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeAr
  *
  *
  */
-FPTYPE Util_Get_Accumulative_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray) {
+double Util_Get_Accumulative_Change_Scale(MSEBoxModel *bm, int num_changes, double **changeArray) {
 
 	int changeIndex;
-	FPTYPE scale = 1.0, end_date;
+	double scale = 1.0, end_date;
 
 	for (changeIndex = 0; changeIndex < num_changes; changeIndex++) {
 
@@ -610,8 +609,8 @@ int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int rel
  *	\brief Michaelis-Menten Kinetics
  *
  */
-FPTYPE Util_Mich_Ment(FPTYPE x, FPTYPE m) {
-	FPTYPE result_MM = 0;
+double Util_Mich_Ment(double x, double m) {
+	double result_MM = 0;
 
 	if (x > 0.0)
 		if (m > 0.0)
@@ -628,8 +627,8 @@ FPTYPE Util_Mich_Ment(FPTYPE x, FPTYPE m) {
  *	\brief random number from lognormal distribution
  *
  */
-FPTYPE Util_Logx_Result(FPTYPE mu, FPTYPE sigma) {
-	FPTYPE x_b, result, step_a, step_b, step_c;
+double Util_Logx_Result(double mu, double sigma) {
+	double x_b, result, step_a, step_b, step_c;
 
 	x_b = drandom(0.0, 1.0);
 	step_a = 1.0 / (x_b * sigma * sqrt(2.0 * 3.141592654));
@@ -645,8 +644,8 @@ FPTYPE Util_Logx_Result(FPTYPE mu, FPTYPE sigma) {
  *	\brief lognormal distribution
  *
  */
-FPTYPE Util_Lognorm_Distrib(FPTYPE mu, FPTYPE sigma, FPTYPE x_b) {
-	FPTYPE result, step_a, step_b, step_c;
+double Util_Lognorm_Distrib(double mu, double sigma, double x_b) {
+	double result, step_a, step_b, step_c;
 
 	step_a = 1.0 / (sigma * sqrt(2.0 * 3.141592654));
 	step_b = (log(x_b) - mu) * (log(x_b) - mu);

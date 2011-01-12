@@ -343,7 +343,7 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
  * \brief Calculate and return the expect value of this strategy for the given indicator.
  */
 static double Get_Expected_Value(MSEBoxModel *bm, int indicatorIndex, int scenarioIndex, int strategyIndex) {
-	FPTYPE sum;
+	double sum;
 	int index;
 	sum = 0.0;
 	for (index = 0; index < CLAMOutputOptions[indicators[indicatorIndex].CLAMOutputIndex].numStates; index++) {
@@ -360,7 +360,7 @@ static double Get_Expected_Value(MSEBoxModel *bm, int indicatorIndex, int scenar
  *
  */
 static double Get_Variance(MSEBoxModel *bm, int indicatorIndex, int scenarioIndex, int strategyIndex, double E) {
-	FPTYPE sum;
+	double sum;
 	int index;
 	sum = 0.0;
 	for (index = 0; index < MAXNUMOUTPUTSTATES; index++) {

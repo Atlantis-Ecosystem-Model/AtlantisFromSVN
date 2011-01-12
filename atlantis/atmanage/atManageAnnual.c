@@ -103,7 +103,7 @@ void Manage_Update_Indices(MSEBoxModel *bm, FILE *llogfp) {
 void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp) {
 
 	int b, nf, flagspeffortmodel, sp;
-	FPTYPE effort_scale, toteffort, totcatch, ann_CPUE, newtoteffort, reset_yrs, lastEffort;
+	double effort_scale, toteffort, totcatch, ann_CPUE, newtoteffort, reset_yrs, lastEffort;
 
 	/* If aqppropriate rescale effort based on past years CPUE */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
@@ -223,10 +223,10 @@ void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp) {
 void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 	int sp, sp_basket_mem, tier, nf, flag_sp, flagrecfish, co_sp, co_sp2, co_TYPE, dont_scale, dont_scale2, do_assess, assess_flag_sp, cue_spatial_closure,
 			bim, in_quota, use_lever, yr_id;
-	FPTYPE RBC_scale, BrefA, BrefB, BrefC, BrefD, Bcurr, FrefA, Fcurr, M, Ccurr, Cslope, Num_yr, CPUE_now, CPUE_start, CPUE_ratio, FTARG, RBC, Blim, FrefC,
+	double RBC_scale, BrefA, BrefB, BrefC, BrefD, Bcurr, FrefA, Fcurr, M, Ccurr, Cslope, Num_yr, CPUE_now, CPUE_start, CPUE_ratio, FTARG, RBC, Blim, FrefC,
 			totTAC, TACorig, TAC_prop, TAC_scale, RBC_alloc, olddiff, newdiff, FC_ratio, FC2_ratio, spA_TAC, spB_TAC, spC_TAC, expect_spB, expect_spC,
 			end_date, start_date, period, totcatch, avg_DAS, num_DAS, FC_restrict, Fratio, K_est, r_est;
-	FPTYPE spTotCumCatch, co_sp_TotCumCatch, co_sp2_TotCumCatch;
+	double spTotCumCatch, co_sp_TotCumCatch, co_sp2_TotCumCatch;
 	if (verbose)
 		printf("Making management decisions\n");
 

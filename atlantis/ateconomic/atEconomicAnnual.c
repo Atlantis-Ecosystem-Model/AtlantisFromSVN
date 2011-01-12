@@ -6,10 +6,10 @@
 #include "ateconomic.h"
 
 static void Initialise_Annual_Effort(MSEBoxModel *bm, FILE *llogfp);
-static FPTYPE Calculate_Projected_Income(MSEBoxModel *bm, int nf, int ns, int do_debug, FILE *llogfp);
+static double Calculate_Projected_Income(MSEBoxModel *bm, int nf, int ns, int do_debug, FILE *llogfp);
 static void Identify_Target_Species(MSEBoxModel *bm, int nf, int ns, FILE *llogfp);
-static void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, FPTYPE max_month_effort, int do_debug, FILE *llogfp);
-static void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bounded, FPTYPE totexpect_return, FPTYPE max_month_effort, int do_debug,
+static void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, double max_month_effort, int do_debug, FILE *llogfp);
+static void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bounded, double totexpect_return, double max_month_effort, int do_debug,
 		FILE *llogfp);
 static void Calculate_Box_Allocation(MSEBoxModel *bm, int nf, int ns, int do_debug, FILE *llogfp);
 /**
@@ -95,8 +95,8 @@ static void Calculate_Box_Allocation(MSEBoxModel *bm, int nf, int ns, int do_deb
  */
 void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 	int nf, ns, month, sp, not_bounded, do_debug, do_debug_base;
-	FPTYPE totexpect_return, max_month_effort, down_time;
-	FPTYPE min_month_effort = 1;
+	double totexpect_return, max_month_effort, down_time;
+	double min_month_effort = 1;
 
 	/* If no yearly effort plan write last years effort schedule and skip ahead */
 	if (!bm->MultiPlanEffort) {
@@ -273,10 +273,10 @@ void Initialise_Annual_Effort(MSEBoxModel *bm, FILE *llogfp) {
  * subfleet targetting that species.
  *
  */
-FPTYPE Calculate_Projected_Income(MSEBoxModel *bm, int nf, int ns, int do_debug, FILE *llogfp) {
+double Calculate_Projected_Income(MSEBoxModel *bm, int nf, int ns, int do_debug, FILE *llogfp) {
 	int ntarg, month, sp;
-	FPTYPE ExpEffort, ans, totexpect_return, calcTax;
-	FPTYPE TripCost = bm->SUBFLEET_ECONprms[nf][ns][pereffort_cost_ind_id];
+	double ExpEffort, ans, totexpect_return, calcTax;
+	double TripCost = bm->SUBFLEET_ECONprms[nf][ns][pereffort_cost_ind_id];
 	//TripCost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];	replaced with pereffort_costs as multiply by exepcted effort later on
 
 	ntarg = (int) (bm->FISHERYprms[nf][ntargets_id]);
@@ -365,7 +365,7 @@ FPTYPE Calculate_Projected_Income(MSEBoxModel *bm, int nf, int ns, int do_debug,
  */
 void Identify_Target_Species(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 	int sp, nt, ntt, ntarg, newtarg, found_it, last_sp;
-	FPTYPE check_value;
+	double check_value;
 	/** Identify species to target - will find the top ntarget species in the list. **/
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
@@ -467,13 +467,13 @@ void Identify_Target_Species(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 /**
  * \brief More deterministic effort allocation - this is used in most models
  */
-void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, FPTYPE max_month_effort, int do_debug, FILE *llogfp) {
+void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, double max_month_effort, int do_debug, FILE *llogfp) {
 
-	FPTYPE totppi, tot_expecteffort, tolerable_debt, potential_totppi, oldtotpi, stepE, this_profit, this_effort, rescale_effort, rescale_needed, prop_olease,
+	double totppi, tot_expecteffort, tolerable_debt, potential_totppi, oldtotpi, stepE, this_profit, this_effort, rescale_effort, rescale_needed, prop_olease,
 			prop_tlease, quota_avail, cumcatch, expectedCatch, ExpExposure;
 	int month, last_sp, sp;
-	FPTYPE TripCost = bm->SUBFLEET_ECONprms[nf][ns][pereffort_cost_ind_id];
-	FPTYPE ExpEffort;
+	double TripCost = bm->SUBFLEET_ECONprms[nf][ns][pereffort_cost_ind_id];
+	double ExpEffort;
 	/** Using more deterministic effort allocation - this is used in most models.**/
 
 	/* Find total and monthly potential profit contributions */
@@ -629,14 +629,14 @@ void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, FPTYPE max_month
 /**
  * \brief Stochastic effort allocation
  */
-void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bounded, FPTYPE totexpect_return, FPTYPE max_month_effort, int do_debug,
+void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bounded, double totexpect_return, double max_month_effort, int do_debug,
 		FILE *llogfp) {
 
 	int last_sp, nt, sp, month, itc, checkmonth, do_extra;
-	FPTYPE prop_olease, prop_tlease, quota_avail, cumcatch, pi_bound, final_toteffort;
-	FPTYPE rndmax, rndnum, cum_pi, lost_pi, new_bound, expectedCatch, ExpExposure;
-	FPTYPE totneweffort, totoldeffort, totallpi, totppi, allocedeffort, remain_effort, totpi;
-	FPTYPE TripLength = bm->SUBFLEET_ECONprms[nf][ns][max_trip_length_id];
+	double prop_olease, prop_tlease, quota_avail, cumcatch, pi_bound, final_toteffort;
+	double rndmax, rndnum, cum_pi, lost_pi, new_bound, expectedCatch, ExpExposure;
+	double totneweffort, totoldeffort, totallpi, totppi, allocedeffort, remain_effort, totpi;
+	double TripLength = bm->SUBFLEET_ECONprms[nf][ns][max_trip_length_id];
 	int ntarg = bm->FISHERYprms[nf][ntargets_id];
 
 	last_sp = -1;
@@ -932,7 +932,7 @@ void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bound
  */
 void Calculate_Box_Allocation(MSEBoxModel *bm, int nf, int ns, int do_debug, FILE *llogfp) {
 	int month, ij, sp, last_sp;
-	FPTYPE expectedEffort, expectedCatch, rescale_ratio;
+	double expectedEffort, expectedCatch, rescale_ratio;
 
 	expectedEffort = 0;
 	expectedCatch = 0;

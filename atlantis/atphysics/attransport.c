@@ -48,10 +48,10 @@
 /* Prototypes */
 void get_hydro(MSEBoxModel *bm);
 FILE *initExportFile(MSEBoxModel *bm);
-void writeExports(FILE *fp, MSEBoxModel *bm, FPTYPE ***dtr);
+void writeExports(FILE *fp, MSEBoxModel *bm, double ***dtr);
 
 /*********************************************************************/
-void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp) {
+void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 	int totnz, diffnz;
 	int b;
 	int k, startk;
@@ -388,7 +388,7 @@ FILE * initExportFile(MSEBoxModel *bm) {
 	return (fp);
 }
 
-void writeExports(FILE *fp, MSEBoxModel *bm, FPTYPE ***dtr) {
+void writeExports(FILE *fp, MSEBoxModel *bm, double ***dtr) {
 	int n = 0;
 
 	/* Write time */

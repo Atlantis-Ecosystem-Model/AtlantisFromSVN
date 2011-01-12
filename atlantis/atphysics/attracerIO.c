@@ -30,7 +30,7 @@ and should be read, written and created using the routines below.
 					double blahblah;
 					to
 
-					void routine_name(int blah, FPTYPE blahblah)
+					void routine_name(int blah, double blahblah)
 
 					28/3/2005 Added bm->tinfo[n].flagid to indicate whether a
 					group is active and so can be advected/diffused (so that
@@ -118,7 +118,7 @@ format (roughly written in CDL).
   variables:
 
   // A typical dissolved tracer entry
-  FPTYPE salt(t,b,z);            // Salinity values
+  double salt(t,b,z);            // Salinity values
     salt:bmtype = "tracer";      // This is a tracer variable
     salt:units = "PSU";          // Units for salt
     salt:long_name = "Salinity"; // Long name of salt
@@ -130,7 +130,7 @@ format (roughly written in CDL).
     salt:partic = 0;             // Flag => particulate
 
   // A typical particulate tracer entry
-  FPTYPE sand(t,b,z);            // Sand concentration values
+  double sand(t,b,z);            // Sand concentration values
     sand:bmtype = "tracer";      // This is a tracer variable
     sand:units = "kg m-3";       // Units for sand
     sand:long_name = "Sand";     // Long name of sand
@@ -172,7 +172,7 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm)
     long n = 0;
     int i = 0;
     int b = 0;
-    FPINPUTTYPE value;
+    double value;
 
 	if( verbose > 1 )
 		fprintf(stderr,"Entering readBMTracerInfo\n");
@@ -315,10 +315,10 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm)
 			fprintf(stderr,"readBMTracerInfo: reading decay\n");
 		ncattinq(fid,ncvarid(fid,bm->tinfo[i].name),"decay",&dt,&len);
 
-		if( nctypelen(dt) != sizeof(FPINPUTTYPE))
+		if( nctypelen(dt) != sizeof(double))
 			quit("readBMTracerInfo: decay attribute wrong type (%s)\n",bm->tinfo[i].name);
 		ncattget(fid,idlist[i],"decay", &value);
-        bm->tinfo[i].decay = (FPTYPE)value;
+        bm->tinfo[i].decay = (double)value;
 
         if(bm->tinfo[i].decay > 0)
             printf("bm->tinfo[i].decay = %e\n",bm->tinfo[i].decay);
@@ -358,7 +358,7 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm)
 				fprintf(stderr,"readBMTracerInfo: reading svel\n");
 			ncattinq(fid,ncvarid(fid,bm->tinfo[i].name),"svel",&dt,&len);
 
-			if( nctypelen(dt) != sizeof(FPINPUTTYPE) )
+			if( nctypelen(dt) != sizeof(double) )
 			 quit("readBMTracerInfo: svel attribute wrong type (%s)\n",bm->tinfo[i].name);
 			ncattget(fid,idlist[i],"svel", &value);
             bm->tinfo[i].svel = (double long)value;
@@ -368,7 +368,7 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm)
 				fprintf(stderr,"readBMTracerInfo: reading xvel\n");
 			ncattinq(fid,ncvarid(fid,bm->tinfo[i].name),"xvel",&dt,&len);
 
-			if( nctypelen(dt) != sizeof(FPINPUTTYPE) )
+			if( nctypelen(dt) != sizeof(double) )
 			quit("readBMTracerInfo: xvel attribute wrong type (%s)\n",bm->tinfo[i].name);
 			ncattget(fid,idlist[i],"xvel",&value);
             bm->tinfo[i].xvel = (double long)value;
@@ -378,7 +378,7 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm)
 				fprintf(stderr,"readBMTracerInfo: reading psize\n");
 			ncattinq(fid,ncvarid(fid,bm->tinfo[i].name),"psize",&dt,&len);
 
-			if( nctypelen(dt) != sizeof(FPINPUTTYPE) )
+			if( nctypelen(dt) != sizeof(double) )
 			     quit("readBMTracerInfo: psize attribute wrong type (%s)\n",bm->tinfo[i].name);
 			ncattget(fid,idlist[i],"psize",&value);
             bm->tinfo[i].psize =  (double long)value;
@@ -388,7 +388,7 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm)
 				fprintf(stderr,"readBMTracerInfo: reading b_dens\n");
 			ncattinq(fid,ncvarid(fid,bm->tinfo[i].name),"b_dens",&dt,&len);
 
-			if( nctypelen(dt) != sizeof(FPINPUTTYPE) )
+			if( nctypelen(dt) != sizeof(double) )
 				quit("readBMTracerInfo: b_dens attribute wrong type (%s)\n",bm->tinfo[i].name);
 			ncattget(fid,idlist[i],"b_dens",&value);
             bm->tinfo[i].b_dens =  (double long)value;
@@ -399,7 +399,7 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm)
 				fprintf(stderr,"readBMTracerInfo: reading i_conc\n");
 			ncattinq(fid,ncvarid(fid,bm->tinfo[i].name),"i_conc",&dt,&len);
 
-			if( nctypelen(dt) != sizeof(FPINPUTTYPE) )
+			if( nctypelen(dt) != sizeof(double) )
 				quit("readBMTracerInfo: i_conc attribute wrong type (%s)\n",bm->tinfo[i].name);
 			ncattget(fid,idlist[i],"i_conc",&value);
             bm->tinfo[i].i_conc = (double long)value;
@@ -409,7 +409,7 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm)
 				fprintf(stderr,"readBMTracerInfo: reading f_conc\n");
 			ncattinq(fid,ncvarid(fid,bm->tinfo[i].name),"f_conc",&dt,&len);
 
-			if( nctypelen(dt) != sizeof(FPINPUTTYPE) )
+			if( nctypelen(dt) != sizeof(double) )
 				quit("readBMTracerInfo: f_conc attribute wrong type (%s)\n",bm->tinfo[i].name);
 			ncattget(fid,idlist[i],"f_conc",&value);
             bm->tinfo[i].f_conc = (double long)value;
@@ -456,13 +456,13 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype)
     nc_type dt;
     int dim[3];
     int vid;
-    FPINPUTTYPE value;
+    double value;
 
     /* set netCDF data type */
-    switch( sizeof(FPTYPE) ) {
-	case sizeof(FPTYPE): dt = NC_DOUBLE; break;
+    switch( sizeof(double) ) {
+	case sizeof(double): dt = NC_DOUBLE; break;
 	case sizeof(float): dt = NC_FLOAT; break;
-	default: quit("writeBMTracerInfo: unknown FPTYPE\n");
+	default: quit("writeBMTracerInfo: unknown double\n");
     }
 
 	 /* Get dimension ids */
@@ -525,7 +525,7 @@ is done here.
 void readBMTracerData(int fid, int dump, MSEBoxModel *bm)
 {
     int i, sp, found_partial_match = 0, this_sp;
-    FPINPUTTYPE **val;
+    double **val;
     long start[3];
     long count[3];
     long n = 0;
@@ -542,7 +542,7 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm)
         quit("readBMTracerData: dump %d not in file (%ld records)\n",dump,n);
 
     /* Allocate temporary storage for one tracer */
-    val = (FPINPUTTYPE **)alloc2dInput(bm->wcnz+bm->sednz,bm->nbox);
+    val = (double **)alloc2dInput(bm->wcnz+bm->sednz,bm->nbox);
 
     /* Set indices for reading tracers */
     start[0] = dump;
@@ -558,7 +558,7 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm)
         int k;
 
 		/* Read data */
-        ncvarread(fid,bm->tinfo[i].name,sizeof(FPINPUTTYPE),start,count,val[0]);
+        ncvarread(fid,bm->tinfo[i].name,sizeof(double),start,count,val[0]);
 
 		/* Check if need to scale inital vertebrate numbers */
 		if(bm->flagscaleinit){
@@ -625,7 +625,7 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm)
 		printf("Bottom stress values found in input file\n");
 
     /* Free temporary storage */
-    free2dInput((FPINPUTTYPE **)val);
+    free2dInput((double **)val);
 
 }
 
@@ -640,7 +640,7 @@ on whether fisheries or general data type.
 void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype)
 {
     int i = 0;
-    FPINPUTTYPE **val;
+    double **val;
     long start[3];
     long count[3];
     int n = 0;
@@ -652,7 +652,7 @@ void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype)
     ncopts = NC_VERBOSE | NC_FATAL;
 
     /* Allocate temporary storage for one tracer */
-    val = (FPINPUTTYPE **)alloc2dInput(bm->wcnz+bm->sednz,bm->nbox);
+    val = (double **)alloc2dInput(bm->wcnz+bm->sednz,bm->nbox);
 
     /* Set indices for writing tracers */
     start[0] = dump;
@@ -674,9 +674,9 @@ void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype)
 	       /* Get netCDF variable id */
 	        vid = ncvarid(fid,bm->tinfo[i].name);
 
-			/* Check FPTYPE compatibility */
-			if( (n=ncvarsize(fid,vid)) != sizeof(FPINPUTTYPE) )
-				quit("writeBMTracerData: %s has %d bytes per value in file, code compiled with %d\n",bm->tinfo[i].name,n,sizeof(FPINPUTTYPE));
+			/* Check double compatibility */
+			if( (n=ncvarsize(fid,vid)) != sizeof(double) )
+				quit("writeBMTracerData: %s has %d bytes per value in file, code compiled with %d\n",bm->tinfo[i].name,n,sizeof(double));
 
 			/* Get water column data from model storage */
 			for(b=0; b<bm->nbox; b++){
@@ -700,7 +700,7 @@ void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype)
     }
 
     /* Free temporary storage */
-    free2dInput((FPINPUTTYPE **)val);
+    free2dInput((double **)val);
 
 }
 

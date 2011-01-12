@@ -45,23 +45,23 @@
 static int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday);
 static void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt);
 static void Bio_Active(MSEBoxModel *bm, FILE *llogfp);
-static void Time_OYr(MSEBoxModel *bm, FPTYPE thisday);
+static void Time_OYr(MSEBoxModel *bm, double thisday);
 
 /*************************************************************************//**
  *	This routine is the main time procedure in the ecological module.
  *	It is called by the main() function.
  *
  *	Inputs :
- *	FPTYPE	t     :  current time  (seconds)
- *	FPTYPE  dt    :  time range
+ *	double	t     :  current time  (seconds)
+ *	double  dt    :  time range
  *
  *  Outputs :
  *  time information for the MSEBoxModel (Time of year etc)
  */
-void Ecology_Time_Check(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp) {
-	FPTYPE ht = bm->t; /* Was ht=bm->hd.t; but one now used gives peak	in summer when wanted */
-	FPTYPE thisday = bm->dayt;
-	FPTYPE lastday = bm->predayt;
+void Ecology_Time_Check(MSEBoxModel *bm, double t, double dt, FILE *llogfp) {
+	double ht = bm->t; /* Was ht=bm->hd.t; but one now used gives peak	in summer when wanted */
+	double thisday = bm->dayt;
+	double lastday = bm->predayt;
 	int newflagday = 0;
 	int totnz = bm->wcnz + bm->sednz;
 	int i, j;
@@ -106,7 +106,7 @@ void Ecology_Time_Check(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp) {
  *	purposes of seasonal activties (like spawning and migration)
  *
  */
-void Time_OYr(MSEBoxModel *bm, FPTYPE thisday) {
+void Time_OYr(MSEBoxModel *bm, double thisday) {
 	int DaysInQ = 0;
 	int PointInYear = 0;
 	int DayInQuarter = 0;

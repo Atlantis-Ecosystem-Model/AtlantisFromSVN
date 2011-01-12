@@ -57,36 +57,36 @@
 #include <atsample.h>
 #include "atHarvestLib.h"
 
-static void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, FPTYPE prm_sp, FPTYPE top_pcnt, FPTYPE bot_pcnt, FILE *ofp);
-static void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, FPTYPE prm_sp, FPTYPE top_pcnt, FPTYPE bot_pcnt, FILE *ofp);
-static void MSVPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, FPTYPE prm_sp, FPTYPE top_pcnt, FPTYPE bot_pcnt, FILE *ofp);
-static void Integrated_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, FPTYPE prm_sp, FPTYPE top_pcnt, FPTYPE bot_pcnt, FILE *ofp);
-static void Assessment_mimic(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, FPTYPE prm_sp, FPTYPE top_pcnt, FPTYPE bot_pcnt, FILE *ofp);
+static void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp, double top_pcnt, double bot_pcnt, FILE *ofp);
+static void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp, double top_pcnt, double bot_pcnt, FILE *ofp);
+static void MSVPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp, double top_pcnt, double bot_pcnt, FILE *ofp);
+static void Integrated_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp, double top_pcnt, double bot_pcnt, FILE *ofp);
+static void Assessment_mimic(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp, double top_pcnt, double bot_pcnt, FILE *ofp);
 
 /* VPA specific routines */
-static void Back_Calc(int ndim, int nchrt, int YrMax, FPTYPE prm_sp);
-static void VPA_Funk_Val(int ndim, int nchrt, int YrMax, FPTYPE *SS);
-static void Solve_Back(int Yr, int age, int ndim, FPTYPE M_sp);
-static void Solve_Plus(int Yr, int nchrt, int ndim, FPTYPE M_sp);
+static void Back_Calc(int ndim, int nchrt, int YrMax, double prm_sp);
+static void VPA_Funk_Val(int ndim, int nchrt, int YrMax, double *SS);
+static void Solve_Back(int Yr, int age, int ndim, double M_sp);
+static void Solve_Plus(int Yr, int nchrt, int ndim, double M_sp);
 
 /* Production model routines */
-static void Prod_Calc(int ndim, int sp, int nchrt, int YrMax, FPTYPE prm_sp, FILE *ofp);
-static void Prod_Funk_Val(int ndim, int sp, int nchrt, int YrMax, FPTYPE *SS);
+static void Prod_Calc(int ndim, int sp, int nchrt, int YrMax, double prm_sp, FILE *ofp);
+static void Prod_Funk_Val(int ndim, int sp, int nchrt, int YrMax, double *SS);
 
 /* Linear regression routines */
-static void Linear_Regression(int funkflag, int sp, FPTYPE *X, int ndim, FPTYPE **P, FPTYPE *Y, int YrMax, int ESTQ, FILE *ofp);
-static void Regression_CPUE_Funk_Val(int ndim, int nid, int YrMax, FPTYPE *X, FPTYPE *SS);
-static void Regression_Funk_Val(int ndim, int YrMax, FPTYPE *X, FPTYPE *SS);
+static void Linear_Regression(int funkflag, int sp, double *X, int ndim, double **P, double *Y, int YrMax, int ESTQ, FILE *ofp);
+static void Regression_CPUE_Funk_Val(int ndim, int nid, int YrMax, double *X, double *SS);
+static void Regression_Funk_Val(int ndim, int YrMax, double *X, double *SS);
 
 /* Percentile calculation */
-static void Calc_Percentile(FPTYPE *EstToSort, FPTYPE *SortedResults, int *SortRank, int nbs, int nchrt, int YrMax, FILE *ofp);
+static void Calc_Percentile(double *EstToSort, double *SortedResults, int *SortRank, int nbs, int nchrt, int YrMax, FILE *ofp);
 
 /**
  * \brief This routine calls the appropriate classical assessment method (if there is one) for each fished species
  */
 void Classical_Assessment(MSEBoxModel *bm, FILE *ofp) {
 	int sp, assess_flag_sp, assess_bootstrap_sp, flag_sp;
-	FPTYPE mort_sp, pmodel_sp, top_pcnt, bot_pcnt;
+	double mort_sp, pmodel_sp, top_pcnt, bot_pcnt;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
@@ -147,16 +147,16 @@ void Classical_Assessment(MSEBoxModel *bm, FILE *ofp) {
  * - if prm_sp == 0, p = 1 and schaefer model used
  * - if prm_sp == 1, p is free to vary and Pella and Tomlinson model used
  */
-void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, FPTYPE prm_sp, FPTYPE top_pcnt, FPTYPE bot_pcnt, FILE *ofp) {
+void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp, double top_pcnt, double bot_pcnt, FILE *ofp) {
 
 	int i, j, nbs, icnt, ipnt, Yr, age, nfunk, Ilow, Ndim, low_p, high_p, med_p, indxm, indxt, indxb;
-	FPTYPE yr_effort, r_est, K_est, B_est, q_est, MSY_med, BMSY, FMSY, Effort_MSY, Fmax, Effort_max;
+	double yr_effort, r_est, K_est, B_est, q_est, MSY_med, BMSY, FMSY, Effort_MSY, Fmax, Effort_max;
 
 	int dataid = (int) (FunctGroupArray[sp].speciesParams[assessDataStream_id]);
 
 	/* Sums of squares */
-	FPTYPE SS = MAXDOUBLE;
-	FPTYPE GRD = 1.2;
+	double SS = MAXDOUBLE;
+	double GRD = 1.2;
 	/* Current year since assessment started */
 	int YrMax = (int) floor(ROUNDGUARD + ((bm->dayt - bm->tassessstart) / 365.0));
 	CTData = Util_Alloc_Init_1D_Double(YrMax + 1, 0.0);
@@ -386,9 +386,9 @@ void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bo
 /**
  * \brief Calculate all aspects of production model, estimate biomass and cpue so can calculate SS
  */
-void Prod_Calc(int ndim, int sp, int nchrt, int YrMax, FPTYPE prm_sp, FILE *ofp) {
+void Prod_Calc(int ndim, int sp, int nchrt, int YrMax, double prm_sp, FILE *ofp) {
 	int Yr, model_state, p_dynamic, q_dynamic;
-	FPTYPE r, K, B0, step1, step2, step3, Biom_estimate, p, avgq, q, qinc;
+	double r, K, B0, step1, step2, step3, Biom_estimate, p, avgq, q, qinc;
 
 	/* Determine production model assumptions being used
 	 prm_sp = 0: Constant q and p
@@ -499,9 +499,9 @@ void Prod_Calc(int ndim, int sp, int nchrt, int YrMax, FPTYPE prm_sp, FILE *ofp)
  * Not using sum of squares, bur using log likelihood - as suggested in Chapter 10
  * of Modelling and Quantitative Methods in Fisheries by Malcolm Haddon
  * */
-void Prod_Funk_Val(int ndim, int sp, int nchrt, int YrMax, FPTYPE *SS) {
+void Prod_Funk_Val(int ndim, int sp, int nchrt, int YrMax, double *SS) {
 	int Yr;
-	FPTYPE Nval, Lval, SSQval, SSavg, Error;
+	double Nval, Lval, SSQval, SSavg, Error;
 
 	*SS = 0;
 
@@ -534,15 +534,15 @@ void Prod_Funk_Val(int ndim, int sp, int nchrt, int YrMax, FPTYPE *SS) {
  * supplied by Andre Punt.
  * prm_sp in this case is natural mortality (M) for use in VPA calculations
  */
-void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, FPTYPE prm_sp, FPTYPE top_pcnt, FPTYPE bot_pcnt, FILE *ofp) {
+void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp, double top_pcnt, double bot_pcnt, FILE *ofp) {
 	int chrt, i, j, nbs, icnt, ipnt, Yr, age, nfunk, Ilow, low_p, high_p, med_p, indxm, indxt, indxb, pchrt, assess_failed;
-	FPTYPE yr_effort, top_biom, bot_biom, med_biom;
+	double yr_effort, top_biom, bot_biom, med_biom;
 
 	int dataid = (int) (FunctGroupArray[sp].speciesParams[assessDataStream_id]);
 
 	/* Sums of squares */
-	FPTYPE SS = MAXDOUBLE;
-	FPTYPE GRD = 1.2;
+	double SS = MAXDOUBLE;
+	double GRD = 1.2;
 	/* Number of dimensions in data arrays to be solved */
 	int Ndim = FunctGroupArray[sp].numCohorts;
 	/* Current year since assessment started */
@@ -753,7 +753,7 @@ void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, FPTYPE
 /**
  * \brief For VPA assessment, back project for all ages and years
  */
-void Back_Calc(int ndim, int nchrt, int YrMax, FPTYPE prm_sp) {
+void Back_Calc(int ndim, int nchrt, int YrMax, double prm_sp) {
 	int Yr, age;
 
 	for (Yr = YrMax; Yr > 0; Yr--) {
@@ -767,8 +767,8 @@ void Back_Calc(int ndim, int nchrt, int YrMax, FPTYPE prm_sp) {
 
 }
 
-void Solve_Plus(int Yr, int nchrt, int ndim, FPTYPE M_sp) {
-	FPTYPE Fmin, Fmax, Nmax1, Nmax2, Nproj, Nhit, FF, ZZ;
+void Solve_Plus(int Yr, int nchrt, int ndim, double M_sp) {
+	double Fmin, Fmax, Nmax1, Nmax2, Nproj, Nhit, FF, ZZ;
 	int II;
 
 	Fmin = 0;
@@ -799,8 +799,8 @@ void Solve_Plus(int Yr, int nchrt, int ndim, FPTYPE M_sp) {
 /**
  * \brief Back projection
  */
-void Solve_Back(int Yr, int age, int ndim, FPTYPE M_sp) {
-	FPTYPE ZZ, FF, Fmin, Fmax, Nback, CTarg, CProj;
+void Solve_Back(int Yr, int age, int ndim, double M_sp) {
+	double ZZ, FF, Fmin, Fmax, Nback, CTarg, CProj;
 	int II;
 
 	Fmin = 0;
@@ -827,9 +827,9 @@ void Solve_Back(int Yr, int age, int ndim, FPTYPE M_sp) {
 /**
  * \brief This routine calculates sum of squares for VPA model fit
  */
-void VPA_Funk_Val(int ndim, int nchrt, int YrMax, FPTYPE *SS) {
+void VPA_Funk_Val(int ndim, int nchrt, int YrMax, double *SS) {
 	int age, Yr;
-	FPTYPE Qval, Nval, Error;
+	double Qval, Nval, Error;
 
 	*SS = 0;
 
@@ -861,7 +861,7 @@ void VPA_Funk_Val(int ndim, int nchrt, int YrMax, FPTYPE *SS) {
 }
 
 /********************** MultiSpecies Virtual Population Analysis ***************/
-void MSVPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, FPTYPE prm_sp, FPTYPE top_pcnt, FPTYPE bot_pcnt, FILE *ofp)
+void MSVPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp, double top_pcnt, double bot_pcnt, FILE *ofp)
 /* This is a MultiSpecies Virtual Population Analysis taken from
  */
 {
@@ -881,7 +881,7 @@ void MSVPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, FPTY
  *	else
  *  wait(i);
  */
-void Integrated_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, FPTYPE prm_sp, FPTYPE top_pcnt, FPTYPE bot_pcnt, FILE *ofp)
+void Integrated_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp, double top_pcnt, double bot_pcnt, FILE *ofp)
 
 {
 
@@ -899,9 +899,9 @@ void Integrated_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap,
 /**
  * \brief This is a time saving exercise - just uses perfect knowledge and adds lognormal error
  */
-void Assessment_mimic(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, FPTYPE prm_sp, FPTYPE top_pcnt, FPTYPE bot_pcnt, FILE *ofp) {
+void Assessment_mimic(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp, double top_pcnt, double bot_pcnt, FILE *ofp) {
 	int z, i;
-	FPTYPE med_recruit, bot_recruit, top_recruit, med_biom, bot_biom, top_biom, biom_yoy;
+	double med_recruit, bot_recruit, top_recruit, med_biom, bot_biom, top_biom, biom_yoy;
 
 	/** Initialise estimates **/
 	med_recruit = 0;
@@ -971,21 +971,21 @@ void Assessment_mimic(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, FPTY
  CPUEstart
  */
 void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
-	FPTYPE tempF, calcM, calcF, calcZ, spawn_biom1, spawn_biom2, tempF2, BrefC, sp_SN, weight, V, M, num_rec1, num_rec2, calcB1, calcB2, minend_N, maxend_N,
+	double tempF, calcM, calcF, calcZ, spawn_biom1, spawn_biom2, tempF2, BrefC, sp_SN, weight, V, M, num_rec1, num_rec2, calcB1, calcB2, minend_N, maxend_N,
 			clear, Fcurr, BrefA, reldiff, ratiodiff, diff, currentcatch, currenteffort, this_N, this_CPUE, current_slope, E1_sp, start_N, end_N, catch_N,
 			popratio, totDead_N, calcE, calcB, calcC, step1, step2, sp_RN, tbiom1, tbiom2, lngth, lngth_end, max_yrs_included, wgt, wgt_end;
 	int chrt, z, ai, na, nc, nyr, not_done, nf, ij, ny, reset_yes, do_debug, nc_remain, yrs_included, minnc, min_remain, maxnc, max_remain, thisai, oldest_age,
 			b, youngest_age, testai, all_done, pred, counter, nc_end, chrt_size, end_nc, nc_remain_end, size_nc, size_nc_end, size_nc_start, stage;
 
-	FPTYPE numsec = 86400.0; /* number of seconds in a day */
-	FPTYPE Balpha = bm->NAssess[sp][est_balpha_id];
-	FPTYPE Bbeta = bm->NAssess[sp][est_bbeta_id];
-	FPTYPE KWSR_sp = FunctGroupArray[sp].speciesParams[KWSR_id];
-	FPTYPE KWRR_sp = FunctGroupArray[sp].speciesParams[KWRR_id];
-	FPTYPE mL = FunctGroupArray[sp].cohortSpeciesParams[0][mL_id];
-	FPTYPE mQ = FunctGroupArray[sp].cohortSpeciesParams[0][mQ_id];
-	FPTYPE KSPA_sp = FunctGroupArray[sp].speciesParams[KSPA_id];
-	FPTYPE FSP_sp = FunctGroupArray[sp].speciesParams[FSP_id];
+	double numsec = 86400.0; /* number of seconds in a day */
+	double Balpha = bm->NAssess[sp][est_balpha_id];
+	double Bbeta = bm->NAssess[sp][est_bbeta_id];
+	double KWSR_sp = FunctGroupArray[sp].speciesParams[KWSR_id];
+	double KWRR_sp = FunctGroupArray[sp].speciesParams[KWRR_id];
+	double mL = FunctGroupArray[sp].cohortSpeciesParams[0][mL_id];
+	double mQ = FunctGroupArray[sp].cohortSpeciesParams[0][mQ_id];
+	double KSPA_sp = FunctGroupArray[sp].speciesParams[KSPA_id];
+	double FSP_sp = FunctGroupArray[sp].speciesParams[FSP_id];
 	int nc_fishery = 0; // dummy variable that needs to be read into Sort_Length_Weight, but never used as don't use the flag value that needs it
 	int va50 = (int) (FunctGroupArray[sp].speciesParams[Age50pcntV_id]);
 	int va95 = (int) (FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
@@ -1453,10 +1453,10 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 }
 
 /********************** Model fitting function (funk) **************************/
-FPTYPE Funk(int funkflag, int sp, int nchrt, int ndim, int YrMax, FPTYPE prm_sp, FPTYPE *X, FILE *ofp) {
+double Funk(int funkflag, int sp, int nchrt, int ndim, int YrMax, double prm_sp, double *X, FILE *ofp) {
 	int age, i;
-	FPTYPE SS;
-	FPTYPE ans = 0;
+	double SS;
+	double ans = 0;
 
 	switch (funkflag) {
 	case no_assess: /* No assessment */
@@ -1522,10 +1522,10 @@ FPTYPE Funk(int funkflag, int sp, int nchrt, int ndim, int YrMax, FPTYPE prm_sp,
  *	\brief This routine fits a linear regression model of the form Y = A1 + A2*X by doing least squares minimisation using amoeba
  *
  */
-void Linear_Regression(int funkflag, int sp, FPTYPE *X, int ndim, FPTYPE **P, FPTYPE *Y, int YrMax, int ESTQ, FILE *ofp) {
+void Linear_Regression(int funkflag, int sp, double *X, int ndim, double **P, double *Y, int YrMax, int ESTQ, FILE *ofp) {
 	int i, j, nfunk, Ilow;
-	FPTYPE SS;
-	FPTYPE GRD = 1.2;
+	double SS;
+	double GRD = 1.2;
 
 	/* Assumes X already initialised so set up tolerances and gridding */
 	for (i = 0; i < ndim; i++) {
@@ -1579,9 +1579,9 @@ void Linear_Regression(int funkflag, int sp, FPTYPE *X, int ndim, FPTYPE **P, FP
 /**
  * \brief Routine calculating sums of squares for linear regression line  y = a + bx
  */
-void Regression_Funk_Val(int ndim, int YrMax, FPTYPE *X, FPTYPE *SS) {
+void Regression_Funk_Val(int ndim, int YrMax, double *X, double *SS) {
 	int Yr;
-	FPTYPE a, b, y, Error;
+	double a, b, y, Error;
 
 	a = X[0];
 	b = X[1];
@@ -1598,9 +1598,9 @@ void Regression_Funk_Val(int ndim, int YrMax, FPTYPE *X, FPTYPE *SS) {
 /**
  * \brief  Routine calculating sums of squares for linear regression line  y = a + bx
  */
-void Regression_CPUE_Funk_Val(int ndim, int nid, int YrMax, FPTYPE *X, FPTYPE *SS) {
+void Regression_CPUE_Funk_Val(int ndim, int nid, int YrMax, double *X, double *SS) {
 	int Yr;
-	FPTYPE a, b, y, Error;
+	double a, b, y, Error;
 
 	a = X[0];
 	b = X[1];
@@ -1616,7 +1616,7 @@ void Regression_CPUE_Funk_Val(int ndim, int nid, int YrMax, FPTYPE *X, FPTYPE *S
 }
 
 /**************/
-void Calc_Percentile(FPTYPE *EstToSort, FPTYPE *SortedResults, int *SortRank, int nbs, int nchrt, int YrMax, FILE *ofp) {
+void Calc_Percentile(double *EstToSort, double *SortedResults, int *SortRank, int nbs, int nchrt, int YrMax, FILE *ofp) {
 	int i, j, rank, indx;
 
 	/* Sort in descending order */
@@ -1650,7 +1650,7 @@ void Calc_Percentile(FPTYPE *EstToSort, FPTYPE *SortedResults, int *SortRank, in
 void Assess_Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp) {
 	int na, nc, nyr, not_done, nf, ij, ny, reset_yes, nreset1, nreset2, do_debug, va50, va95, nageclass, nagemat, nid, counter, tier, update_date,
 			sp_AgeClassSize;
-	FPTYPE tempF, spawn_biom2, weight, V, M, num_rec2, calcZ, calcF, spawn_biom1, num_rec1, calcB2, Fcurr, BrefA, reldiff, ratiodiff, diff, natDead_N, sp_SN,
+	double tempF, spawn_biom2, weight, V, M, num_rec2, calcZ, calcF, spawn_biom1, num_rec1, calcB2, Fcurr, BrefA, reldiff, ratiodiff, diff, natDead_N, sp_SN,
 			sp_RN, calcB1, currentcatch, currenteffort, this_CPUE, current_slope, start_N, calcM, tbiom1, catch_N, Balpha, Bbeta, KWSR_sp, KWRR_sp, temp,
 			mort_scale, KSPA_sp, FSP_sp, tempF2, BrefC, tbiom2, prevF, prevF2, prevR, prevR2, avgF;
 
@@ -1816,7 +1816,7 @@ void Assess_Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp) {
 						fprintf(
 								ofp,
 								"Time: %e %s-%d it: %d, nyr: %d, nend: %e, nstart: %e, mortexp: %e, wgt: %e, spbiom2: %e tbiom2 : %e, (V: %e, M: %e, tempF2: %e, nagemat: %d)\n",
-								bm->dayt, FunctGroupArray[sp].groupCode, na, counter, nyr, num_nyr[na][est2_id], num_nyr[na - 1][est2_id], (FPTYPE) exp(-M - V
+								bm->dayt, FunctGroupArray[sp].groupCode, na, counter, nyr, num_nyr[na][est2_id], num_nyr[na - 1][est2_id], (double) exp(-M - V
 										* tempF), weight, spawn_biom2, tbiom2, V, M, tempF2, nagemat);
 					}
 

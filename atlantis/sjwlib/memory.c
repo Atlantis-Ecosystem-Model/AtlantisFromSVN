@@ -31,10 +31,10 @@
 
 int checkMemory = 0;
 
-/** Allocate and clear a 1d array of FPTYPE values.
+/** Allocate and clear a 1d array of double values.
   *
   * @param n1 size of array.
-  * @return an array n1 of FPTYPE value.
+  * @return an array n1 of double value.
   */
 long double *
 d_alloc1longd(long int n1)
@@ -52,10 +52,10 @@ d_alloc1longd(long int n1)
     return((long double *)p);
 }
 
-/** Deallocates the memory for a 1d array of FPTYPEs.
+/** Deallocates the memory for a 1d array of doubles.
   * Was allocated using alloc1d.
   *
-  * @param p pointer to aray of FPTYPEs.
+  * @param p pointer to aray of doubles.
   */
 void
 d_free1longd(long double *p)
@@ -73,7 +73,7 @@ d_free1longd(long double *p)
   *
   * @param n1 size of first dimension of the array.
   * @param n2 size of second dimension of the array.
-  * @return a 2d array n1*n2 FPTYPE values.
+  * @return a 2d array n1*n2 double values.
   */
 long double **
 d_alloc2longd(long int n1, long int n2)
@@ -356,7 +356,7 @@ d_free1d(double *p)
   *
   * @param n1 size of first dimension of the array.
   * @param n2 size of second dimension of the array.
-  * @return a 2d array n1*n2 FPTYPE values.
+  * @return a 2d array n1*n2 double values.
   */
 double **
 d_alloc2d(long int n1, long int n2)
@@ -603,53 +603,53 @@ d_free4d(double ****pppp)
   * @param n3 size of third dimension of the array.
   * @param n4 size of fourth dimension of the array.
   * @param n5 size of fifth dimension of the array
-  * @return a 5d array n1*n2*n3*n4*n5 FPTYPE values.
+  * @return a 5d array n1*n2*n3*n4*n5 double values.
   */
-FPTYPE *****
+double *****
 d_alloc5d(long int n1, long int n2, long int n3, long int n4, long int n5)
 {
-	FPTYPE *p;
-	FPTYPE **pp;
-	FPTYPE ***ppp;
-	FPTYPE ****pppp;
-	FPTYPE *****ppppp;
+	double *p;
+	double **pp;
+	double ***ppp;
+	double ****pppp;
+	double *****ppppp;
 	size_t size;
 	long i;
 
 	/* first allocate main storage */
-	size = n1*n2*n3*n4*n5*sizeof(FPTYPE);
-	if( (p=(FPTYPE *)malloc(size)) == NULL )
+	size = n1*n2*n3*n4*n5*sizeof(double);
+	if( (p=(double *)malloc(size)) == NULL )
 		quit("d_alloc5d: Not enough memory\n");
 	for(i=0; i<n1*n2*n3*n4*n5; i++)
 	    p[i] = 0.0;
 
 	/* now allocate row pointers */
-	size = n2*n3*n4*n5*sizeof(FPTYPE *);
-	if( (pp=(FPTYPE **)malloc(size)) == NULL )
+	size = n2*n3*n4*n5*sizeof(double *);
+	if( (pp=(double **)malloc(size)) == NULL )
 		quit("d_alloc5d: Can't allocate row pointers\n");
 	/* point to the rows */
 	for(i=0; i<n2*n3*n4*n5; i++)
 		pp[i] = p+i*n1;
 
 	/* now allocate the plane pointers */
-	size = n3*n4*n5*sizeof(FPTYPE **);
-	if( (ppp=(FPTYPE ***)malloc(size)) == NULL )
+	size = n3*n4*n5*sizeof(double **);
+	if( (ppp=(double ***)malloc(size)) == NULL )
 		quit("d_alloc5d: Can't allocate plane pointers\n");
 	/* point to the planes */
 	for(i=0; i<n3*n4*n5; i++)
 		ppp[i] = pp + i*n2;
 
 	/* now allocate the cube pointers */
-	size = n4*n5*sizeof(FPTYPE *);
-	if( (pppp=(FPTYPE ****)malloc(size)) == NULL )
+	size = n4*n5*sizeof(double *);
+	if( (pppp=(double ****)malloc(size)) == NULL )
 		quit("d_alloc5d: Can't allocate cube pointers\n");
 	/* point to the cubes */
 	for(i=0; i<n4*n5; i++)
 		pppp[i] = ppp + i*n3;
 
 	/* now allocate the hypercube pointers */
-	size = n5*sizeof(FPTYPE *);
-	if( (ppppp=(FPTYPE *****)malloc(size)) == NULL )
+	size = n5*sizeof(double *);
+	if( (ppppp=(double *****)malloc(size)) == NULL )
 		quit("d_alloc5d: Can't allocate hypercube pointers\n");
 	/* point to hypercubes */
 	for(i=0; i<n5; i++)
@@ -658,18 +658,18 @@ d_alloc5d(long int n1, long int n2, long int n3, long int n4, long int n5)
 	return(ppppp);
 }
 
-/** Deallocates the memory for a 5d array of FPTYPEs.
+/** Deallocates the memory for a 5d array of doubles.
   * Was allocated using d_alloc5d.
   *
-  * @param p pointer to aray of FPTYPEs.
+  * @param p pointer to aray of doubles.
   */
 void
-d_free5d(FPTYPE *****ppppp)
+d_free5d(double *****ppppp)
 {
-	FPTYPE ****pppp;
-	FPTYPE ***ppp;
-	FPTYPE **pp;
-	FPTYPE *p;
+	double ****pppp;
+	double ***ppp;
+	double **pp;
+	double *p;
 
 	if (checkMemory)
     if( ppppp == NULL )
@@ -722,62 +722,62 @@ d_free5d(FPTYPE *****ppppp)
   * @param n4 size of fourth dimension of the array.
   * @param n5 size of fifth dimension of the array
   * @param n6 size of sixth dimension of the array
-  * @return a 6d array n1*n2*n3*n4*n5*n6 FPTYPE values.
+  * @return a 6d array n1*n2*n3*n4*n5*n6 double values.
   */
-FPTYPE ******
+double ******
 d_alloc6d(long int n1, long int n2, long int n3, long int n4, long int n5, long int n6)
 {
-	FPTYPE *p;
-	FPTYPE **pp;
-	FPTYPE ***ppp;
-	FPTYPE ****pppp;
-	FPTYPE *****ppppp;
-	FPTYPE ******pppppp;
+	double *p;
+	double **pp;
+	double ***ppp;
+	double ****pppp;
+	double *****ppppp;
+	double ******pppppp;
 	size_t size;
 	long i;
 
 	/* first allocate main storage */
-	size = n1*n2*n3*n4*n5*n6*sizeof(FPTYPE);
-	if( (p=(FPTYPE *)malloc(size)) == NULL )
+	size = n1*n2*n3*n4*n5*n6*sizeof(double);
+	if( (p=(double *)malloc(size)) == NULL )
 		quit("d_alloc6d: Not enough memory\n");
 	for(i=0; i<n1*n2*n3*n4*n5*n6; i++)
 	    p[i] = 0.0;
 
 	/* now allocate row pointers */
-	size = n2*n3*n4*n5*n6*sizeof(FPTYPE *);
-	if( (pp=(FPTYPE **)malloc(size)) == NULL )
+	size = n2*n3*n4*n5*n6*sizeof(double *);
+	if( (pp=(double **)malloc(size)) == NULL )
 		quit("d_alloc6d: Can't allocate row pointers\n");
 	/* point to the rows */
 	for(i=0; i<n2*n3*n4*n5*n6; i++)
 		pp[i] = p+i*n1;
 
 	/* now allocate the plane pointers */
-	size = n3*n4*n5*n6*sizeof(FPTYPE **);
-	if( (ppp=(FPTYPE ***)malloc(size)) == NULL )
+	size = n3*n4*n5*n6*sizeof(double **);
+	if( (ppp=(double ***)malloc(size)) == NULL )
 		quit("d_alloc6d: Can't allocate plane pointers\n");
 	/* point to the planes */
 	for(i=0; i<n3*n4*n5*n6; i++)
 		ppp[i] = pp + i*n2;
 
 	/* now allocate the cube pointers */
-	size = n4*n5*n6*sizeof(FPTYPE ***);
-	if( (pppp=(FPTYPE ****)malloc(size)) == NULL )
+	size = n4*n5*n6*sizeof(double ***);
+	if( (pppp=(double ****)malloc(size)) == NULL )
 		quit("d_alloc6d: Can't allocate cube pointers\n");
 	/* point to the cubes */
 	for(i=0; i<n4*n5*n6; i++)
 		pppp[i] = ppp + i*n3;
 
 	/* now allocate the hypercube pointers */
-	size = n5*n6*sizeof(FPTYPE **);
-	if( (ppppp=(FPTYPE *****)malloc(size)) == NULL )
+	size = n5*n6*sizeof(double **);
+	if( (ppppp=(double *****)malloc(size)) == NULL )
 		quit("d_alloc6d: Can't allocate hypercube pointers\n");
 	/* point to hypercubes */
 	for(i=0; i<n5*n6; i++)
 		ppppp[i] = pppp + i*n4;
 
 	/* now allocate the hypercube pointers */
-	size = n6*sizeof(FPTYPE *);
-	if( (pppppp=(FPTYPE ******)malloc(size)) == NULL )
+	size = n6*sizeof(double *);
+	if( (pppppp=(double ******)malloc(size)) == NULL )
 		quit("d_alloc6d: Can't allocate higher hypercube pointers\n");
 	/* point to hypercubes */
 	for(i=0; i<n6; i++)
@@ -786,19 +786,19 @@ d_alloc6d(long int n1, long int n2, long int n3, long int n4, long int n5, long 
 	return(pppppp);
 }
 
-/** Deallocates the memory for a 6d array of FPTYPEs.
+/** Deallocates the memory for a 6d array of doubles.
   * Was allocated using d_alloc6d.
   *
-  * @param p pointer to aray of FPTYPEs.
+  * @param p pointer to aray of doubles.
   */
 void
-d_free6d(FPTYPE ******pppppp)
+d_free6d(double ******pppppp)
 {
-	FPTYPE *****ppppp;
-	FPTYPE ****pppp;
-	FPTYPE ***ppp;
-	FPTYPE **pp;
-	FPTYPE *p;
+	double *****ppppp;
+	double ****pppp;
+	double ***ppp;
+	double **pp;
+	double *p;
 
     if( pppppp == NULL )
 		quit("free6d: attempt to free NULL pointer\n");

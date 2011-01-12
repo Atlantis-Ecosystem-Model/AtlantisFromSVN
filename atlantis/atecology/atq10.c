@@ -124,9 +124,9 @@ static void Scale_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int boxID) {
  * \brief Computing temperature sensitive parameters based on time
  *
  */
-void Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth, int clayer, FPTYPE midpoint, int flagmodel, FILE *llogfp) {
+void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel, FILE *llogfp) {
 	int sp, sp_q10eff;
-	FPTYPE current_temp, Tcorr, current_corr;
+	double current_temp, Tcorr, current_corr;
 	int cohort;
 	double step1, step2;
 	double opt_temp;

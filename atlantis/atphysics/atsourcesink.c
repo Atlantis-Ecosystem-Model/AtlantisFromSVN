@@ -27,11 +27,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					FPTYPE blahblah;
+					double blahblah;
 
 					to
 
-					void routine_name(int blah, FPTYPE blahblah)
+					void routine_name(int blah, double blahblah)
 
 
 					2-02-2009 Bec Gorton
@@ -62,12 +62,12 @@
 #include <atecologylib.h>
 
 /* Prototypes */
-FPTYPE fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, FPTYPE scale, FPTYPE ***newwattr);
+double fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, double scale, double ***newwattr);
 FILE    *initInputsFile(MSEBoxModel *bm);
-void    writeInputs(FILE *fp, MSEBoxModel *bm, FPTYPE *inp);
+void    writeInputs(FILE *fp, MSEBoxModel *bm, double *inp);
 
-void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
-/* FPTYPE ***newwattr      new water column tracer values */
+void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
+/* double ***newwattr      new water column tracer values */
 {
     int s = 0;
     int i = 0;
@@ -100,14 +100,14 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 		int b = pss->e1;
 		int k = pss->e3;
 		Box *bp = &bm->boxes[b];
-		FPTYPE vol = bp->volume[k];
+		double vol = bp->volume[k];
 
 		if( bp->type == BOUNDARY )
 			continue;
 
 		if( pss->watertsid >= 0 ) {
 			/* Water is associated with this source/sink. */
-			FPTYPE wvol = bm->dt*tsEvalR(&pss->ts,pss->watertsid,bm->hd.t,pss->rewindid);
+			double wvol = bm->dt*tsEvalR(&pss->ts,pss->watertsid,bm->hd.t,pss->rewindid);
 
 			/* FIX - How to adjust volumes if not in surface layer */
 			if( k != bp->nz-1 )
@@ -127,7 +127,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 					int n = pss->vid[i];
 					/* Add mass if it is a valid index */
 					if( n >= 0 && bm->tinfo[n].inwc && n != bm->waterid ) {
-						FPTYPE mass = wvol*tsEvalR(&pss->ts,i,bm->hd.t,pss->rewindid);
+						double mass = wvol*tsEvalR(&pss->ts,i,bm->hd.t,pss->rewindid);
 						bm->atPhysicsModule->totinp[n] += mass;
 						newwattr[b][k][n] += mass/vol;
 					}
@@ -160,7 +160,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 				int n = pss->vid[i];
 				/* Add source/sink if it is a valid index */
 				if( n >= 0 && bm->tinfo[n].inwc && n != bm->waterid ) {
-					FPTYPE mass = bm->dt*tsEvalR(&pss->ts,i,bm->hd.t,pss->rewindid);
+					double mass = bm->dt*tsEvalR(&pss->ts,i,bm->hd.t,pss->rewindid);
 					variableIndex++;
 					nut_scale = 1.0;
 					if(bm->nutrientChange){
@@ -263,10 +263,10 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 		/* Loop over each box */
 		for(b=0; b<bm->nbox; b++) {
 			int k = bm->boxes[b].nz-1;
-			FPTYPE vol = bm->boxes[b].volume[k];
-			FPTYPE x = bm->boxes[b].inside.x;
-			FPTYPE y = bm->boxes[b].inside.y;
-			FPTYPE a = bm->boxes[b].area;
+			double vol = bm->boxes[b].volume[k];
+			double x = bm->boxes[b].inside.x;
+			double y = bm->boxes[b].inside.y;
+			double a = bm->boxes[b].area;
 
 			/* Skip boundary boxes */
 			if( bm->boxes[b].type == BOUNDARY )
@@ -276,7 +276,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 			for(n=0; n<bm->ntracer; n++)
 			{
 				if( tsid[n] >= 0 ) {
-					FPTYPE mass = a*bm->dt*tsEvalXY(bm->tr_areainp,tsid[n],bm->hd.t,x,y);
+					double mass = a*bm->dt*tsEvalXY(bm->tr_areainp,tsid[n],bm->hd.t,x,y);
 					bm->atPhysicsModule->totinp[n] += mass;
 					newwattr[b][k][n] += mass/vol;
 				}
@@ -312,13 +312,13 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 
 /** Area inputs of fresh water - precipitation and evaporation
 
-	@param FPTYPE ***newwattr       new water column tracer values
+	@param double ***newwattr       new water column tracer values
 
 */
-FPTYPE fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, FPTYPE scale, FPTYPE ***newwattr)
+double fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, double scale, double ***newwattr)
 {
     int b;
-    FPTYPE total = 0;
+    double total = 0;
 
     /* Check that parameters are sensible */
     if( !bm || !ts )
@@ -327,10 +327,10 @@ FPTYPE fw_area_input(MSEBoxModel *bm, TimeSeries *ts, int id, FPTYPE scale, FPTY
     for(b=0; b<bm->nbox; b++) {
 		Box *bp = &bm->boxes[b];
 		int k = bp->nz-1;
-		FPTYPE x = bp->inside.x;
-		FPTYPE y = bp->inside.y;
-		FPTYPE vol = bp->volume[k];
-		FPTYPE wvol = bp->area*bm->dt*tsEvalXY(ts,id,bm->hd.t,x,y)*scale;
+		double x = bp->inside.x;
+		double y = bp->inside.y;
+		double vol = bp->volume[k];
+		double wvol = bp->area*bm->dt*tsEvalXY(ts,id,bm->hd.t,x,y)*scale;
 		int n;
 
 		/* Skip boundary boxes */
@@ -618,7 +618,7 @@ FILE * initInputsFile(MSEBoxModel *bm)
     return(fp);
 }
 
-void writeInputs(FILE *fp, MSEBoxModel *bm, FPTYPE *inp)
+void writeInputs(FILE *fp, MSEBoxModel *bm, double *inp)
 {
     int n = 0;
 

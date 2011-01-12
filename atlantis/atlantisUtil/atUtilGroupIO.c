@@ -81,7 +81,6 @@
 #include <ctype.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
-#include "convertXML.h"
 #include <atUtilLib.h>
 
 int *groupEatOrder;

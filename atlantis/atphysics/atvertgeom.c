@@ -78,7 +78,7 @@ void dz_from_volume(MSEBoxModel *bm)
     for(b=0; b<bm->nbox; b++) {
 	Box *bp = &bm->boxes[b];
 	SedModel *sm = &bm->boxes[b].sm;
-	FPTYPE a = bp->area;
+	double a = bp->area;
 
 	/* Loop over each water column layer */
 	for( k=0; k<bp->nz; k++)
@@ -97,12 +97,12 @@ void dz_from_volume(MSEBoxModel *bm)
 void nz_from_nomdz(MSEBoxModel *bm)
 {
     int b = 0;
-    FPTYPE diff;
+    double diff;
 
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {
 		Box *bp = &bm->boxes[b];
-		FPTYPE z = bp->botz;
+		double z = bp->botz;
 		int k = 0;
 		double totdz = 0.0;
 		double totnomdz = 0.0;
@@ -168,7 +168,7 @@ void volume_from_dz(MSEBoxModel *bm)
     for(b=0; b<bm->nbox; b++) {
 		Box *bp = &bm->boxes[b];
 		SedModel *sm = &bm->boxes[b].sm;
-		FPTYPE a = bp->area;
+		double a = bp->area;
 
 		/* Loop over each water column layer */
 		for( k=0; k<bp->nz; k++){
@@ -303,14 +303,14 @@ void check_sed_dz(MSEBoxModel *bm, FILE *llogfp)
  * to a non-empty layer. If the entire contents of the source
  * layer are transferred, it is deleted.
  */
-void transfer_sed(SedModel *sm, int src_k, int dst_k, FPTYPE a)
+void transfer_sed(SedModel *sm, int src_k, int dst_k, double a)
 /* SedModel *sm   pointer to sdiment model
    src_k          index of source layer
    dst_k          index of destination layer
    a              thickness of material to transfer */
 {
     int n = 0;
-    FPTYPE ddz = sm->dz[dst_k];
+    double ddz = sm->dz[dst_k];
 
     if( src_k < sm->topk || src_k >= sm->nz )
 	quit("transfer_sed: Invalid source index (%d)\n",src_k);

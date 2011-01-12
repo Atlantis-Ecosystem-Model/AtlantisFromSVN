@@ -37,16 +37,16 @@
 
 /* structure used by contouring routines */
 struct pv {
-    FPTYPE x;
-    FPTYPE y;
-    FPTYPE val;
+    double x;
+    double y;
+    double val;
 };
 
 /* prototypes */
 void conbox(struct pv *bl, struct pv *br, struct pv *tl, struct pv *tr,
-	    FPTYPE cval, FPTYPE badval);
-void contri(struct pv *p1, struct pv *p2, struct pv *p3, FPTYPE cval);
-int con_between(struct pv *p1, struct pv *p2, FPTYPE val, struct pv *at);
+	    double cval, double badval);
+void contri(struct pv *p1, struct pv *p2, struct pv *p3, double cval);
+int con_between(struct pv *p1, struct pv *p2, double val, struct pv *at);
 void labelcontour(polyline pl, char *cval);
 int lencmp( const void *pl1, const void *pl2);
 
@@ -87,13 +87,13 @@ lencmp(const void *p1, const void *p2)
   */
 void
 contour(
-FPTYPE **val,		/* 2d array of values */
-FPTYPE **x,		/* 2d array of x-coordinates */
-FPTYPE **y,		/* 2d array of y-coordinates */
+double **val,		/* 2d array of values */
+double **x,		/* 2d array of x-coordinates */
+double **y,		/* 2d array of y-coordinates */
 long int nx, 		/* number of points in x direction */
 long int ny, 		/* number of points in y direction */
 char *cval, 		/* contour value */
-FPTYPE badval
+double badval
 )
 {
     long i;
@@ -158,10 +158,10 @@ FPTYPE badval
 /* finds contour lines in a box with value cval */
 void
 conbox(struct pv *bl, struct pv *br, struct pv *tl,
-       struct pv *tr, FPTYPE cval, FPTYPE badval)
+       struct pv *tr, double cval, double badval)
 {
     struct pv mid;
-    FPTYPE sum;
+    double sum;
     int n;
     
     /* calculate midpoint of box */
@@ -202,7 +202,7 @@ conbox(struct pv *bl, struct pv *br, struct pv *tl,
 
 /* finds contour lines in a triangle with value cval */
 void
-contri(struct pv *p1, struct pv *p2, struct pv *p3, FPTYPE cval)
+contri(struct pv *p1, struct pv *p2, struct pv *p3, double cval)
 {
     struct pv where;
     int n;
@@ -277,9 +277,9 @@ contri(struct pv *p1, struct pv *p2, struct pv *p3, FPTYPE cval)
 }	
 
 int
-con_between(struct pv *p1, struct pv *p2, FPTYPE val, struct pv *at)
+con_between(struct pv *p1, struct pv *p2, double val, struct pv *at)
 {
-    FPTYPE frac;
+    double frac;
     
     if( (p1->val == p2->val)             ||
         (val < p1->val && val < p2->val) ||
@@ -299,7 +299,7 @@ labelcontour(polyline pl, char *cval)
     int i;
     int mid;
     linepoint *ptr;
-    FPTYPE x1, y1, x2, y2;
+    double x1, y1, x2, y2;
     static int pos = 1;
 
     /* reject really small lines */

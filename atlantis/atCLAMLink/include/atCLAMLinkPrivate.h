@@ -65,7 +65,7 @@ typedef enum{
 typedef struct{
 	char   outputOptionName[200];
 	int    optionSelected;
-	FPTYPE   OutputStates[MAXNUMOUTPUTSTATES];
+	double   OutputStates[MAXNUMOUTPUTSTATES];
 	CLAMOutputType  outputType;    /* Either standard dev or percent */
 	int    numStates;
 } CLAMOutputOptionStructure;

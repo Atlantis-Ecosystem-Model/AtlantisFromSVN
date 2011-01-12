@@ -29,11 +29,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					FPTYPE blahblah;
+					double blahblah;
 					
 					to
 
-					void routine_name(int blah, FPTYPE blahblah)
+					void routine_name(int blah, double blahblah)
 *********************************************************************/
 
 #include <stdio.h>
@@ -41,13 +41,13 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 
-void deposit(MSEBoxModel *bm, Box *bp, FPTYPE *m, FPTYPE **newwc, FPTYPE **newsed, FILE *llogfp)
+void deposit(MSEBoxModel *bm, Box *bp, double *m, double **newwc, double **newsed, FILE *llogfp)
 {
     int n = 0;
-    FPTYPE depvol = 0;
-    FPTYPE solidvol = 0;
-    FPTYPE depdz = 0;
-    FPTYPE newpor = 0;
+    double depvol = 0;
+    double solidvol = 0;
+    double depdz = 0;
+    double newpor = 0;
     SedModel *sm = &bp->sm;
 
     /* Loop over each tracer to calculate total volume,
@@ -99,15 +99,15 @@ void deposit(MSEBoxModel *bm, Box *bp, FPTYPE *m, FPTYPE **newwc, FPTYPE **newse
 	/* Top sediment layer index */
 	int tk = sm->topk;
 	/* Old volume of top layer */
-	FPTYPE oldvol = sm->volume[tk];
+	double oldvol = sm->volume[tk];
 	/* Old water volume of top layer */
-	FPTYPE oldwatervol = oldvol*sm->porosity[tk];
+	double oldwatervol = oldvol*sm->porosity[tk];
 	/* Thickness of material to deposit in this layer */
-	FPTYPE thisdz = min(depdz, sm->maxdz - sm->dz[tk]);
-	FPTYPE thisdepvol;
-	FPTYPE frac;
-	FPTYPE newvol;
-	FPTYPE newwatervol;
+	double thisdz = min(depdz, sm->maxdz - sm->dz[tk]);
+	double thisdepvol;
+	double frac;
+	double newvol;
+	double newwatervol;
 
 	/* If this layer is already too thick, don't deposit any material in it
 	 * The code at the end of the loop will then form a new layer

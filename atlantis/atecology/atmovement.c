@@ -221,20 +221,20 @@
  *
  *
  */
-static FPTYPE Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, int ij, FPTYPE ***preyamt) {
+static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, int ij, double ***preyamt) {
 
-	FPTYPE step1, clear;
+	double step1, clear;
 	int prey, chrtstage;
-	FPTYPE invertPreyAmount;
-	FPTYPE E1_sp = FunctGroupArray[sp].speciesParams[E1_id];
-	FPTYPE E2_sp = FunctGroupArray[sp].speciesParams[E2_id];
-	FPTYPE E3_sp = FunctGroupArray[sp].speciesParams[E3_id];
-	FPTYPE KDEP_sp = FunctGroupArray[sp].speciesParams[KDEP_id];
-	FPTYPE C_SP = 0;
-	FPTYPE mum_SP = 0;
-	FPTYPE VERTfoodAnim = 0.0;
-	FPTYPE VERTfoodPlant = 0.0;
-	FPTYPE VERTfoodDead = 0.0;
+	double invertPreyAmount;
+	double E1_sp = FunctGroupArray[sp].speciesParams[E1_id];
+	double E2_sp = FunctGroupArray[sp].speciesParams[E2_id];
+	double E3_sp = FunctGroupArray[sp].speciesParams[E3_id];
+	double KDEP_sp = FunctGroupArray[sp].speciesParams[KDEP_id];
+	double C_SP = 0;
+	double mum_SP = 0;
+	double VERTfoodAnim = 0.0;
+	double VERTfoodPlant = 0.0;
+	double VERTfoodDead = 0.0;
 
 	C_SP = FunctGroupArray[sp].processProps[cohort].SP_C_per_day;
 	mum_SP = FunctGroupArray[sp].processProps[cohort].mum_per_day;
@@ -341,11 +341,11 @@ static FPTYPE Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
  *
  *
  */
-static void Calculate_Prey_Values(MSEBoxModel *bm, FPTYPE ***preyamt, FILE *llogfp) {
+static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llogfp) {
 
 	int ij, k, sp, flagsp, stock_id, n, sn, rn, den, rij, rangeid, nid, pid;
 	int spjmin, spjmax, spamin, spamax;
-	FPTYPE cdepth, diff, relk;
+	double cdepth, diff, relk;
 	int **counted;
 	int sp_ddepend_move;
 
@@ -548,33 +548,33 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, FPTYPE ***preyamt, FILE *llog
  *	\brief This routine calculates any movements by vertebrates
  *	(horizontal or vertical)
  */
-void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
+void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	int ij, k, n, qrt, sp, nid, flagmother, layerk, diff, relk, flagsp, /*spjmin, spjmax, spamin =
 	 0, spamax,*/age_mat, sp_ddepend_move, day_part, localised_recruit, sn, rn, den, pid, diffdeep, totaldeep, mig_done, spmigrate, bearlive, stage,
 			flagimposecatch, chrtstage, flagdem, stock_id, spupdatemig, i, do_debug, recalc_needed, decdis, do_debug2, sp_feed_while_spawn, sp_spawn_now,
 			flagchannel, desired_chrt, nf;
-	FPTYPE ldayt = bm->t / 86400.0;
-	FPTYPE migtemp = 86400.0 / dt;
+	double ldayt = bm->t / 86400.0;
+	double migtemp = 86400.0 / dt;
 	int maxdeep = bm->wcnz;
 	int maxij = bm->K_num_stocks_per_sp;
-	FPTYPE clear, E1_sp, E2_sp, E3_sp, spSpeed, vertdistrib, KDEP_sp, mignum, mignum_actual, spawnmove, totmig, totad, midpoint, sumnzj1, sumnza1, sumnzj2,
+	double clear, E1_sp, E2_sp, E3_sp, spSpeed, vertdistrib, KDEP_sp, mignum, mignum_actual, spawnmove, totmig, totad, midpoint, sumnzj1, sumnza1, sumnzj2,
 			sumnza2, FSMG_grow, migtime, oldden, totdenom, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig,
 			avgsn, avgrn, sumdiff, dynsn, dynrn, min_salt_sp, max_salt_sp, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect,
 			o2_effect;
 	int enviro_depend = 0;
 	int **counted;
 	int rij, rangeid;
-	FPTYPE orig_val, nbox_spread;
+	double orig_val, nbox_spread;
 	int adbox, chkbox;
-	FPTYPE prop_range;
+	double prop_range;
 	int prij, rrid;
-	FPTYPE ***preyamt;
-	FPTYPE **boxden;
-	FPTYPE ****currentden;
-	FPTYPE **leftden;
-	FPTYPE sp_amt;
-	FPTYPE *totboxden;
-	FPTYPE *totroc;
+	double ***preyamt;
+	double **boxden;
+	double ****currentden;
+	double **leftden;
+	double sp_amt;
+	double *totboxden;
+	double *totroc;
 
 	nid = -100;
 	counted = Util_Alloc_Init_2D_Int(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
@@ -1931,16 +1931,16 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
  *
  */
 
-void Ecology_Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
+void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	int fgIndex;
 	int ij, k, n, day_part, pid, layerk, diffdeep, totaldeep, sp, flagsp, migij, sp_ddepend_move, sp_geo_move, spmigrate, cohort, do_debug;
-	FPTYPE amt, spSpeed, sumnz1, sumnz2, current_enviro, min_temp_sp, max_temp_sp, min_spawntemp_sp, max_spawntemp_sp, migperiod, FSM_sp, FSMG_sp, migtime,
+	double amt, spSpeed, sumnz1, sumnz2, current_enviro, min_temp_sp, max_temp_sp, min_spawntemp_sp, max_spawntemp_sp, migperiod, FSM_sp, FSMG_sp, migtime,
 			oldden, migbiom, migbiom_basic, FSMG_grow, origamt, totamt, min_O2_sp, min_salt_sp, max_salt_sp, min_spawnsalt_sp, max_spawnsalt_sp;
-	FPTYPE migtemp = 86400.0 / dt;
+	double migtemp = 86400.0 / dt;
 	int maxdeep = bm->wcnz;
 	int qrt = bm->QofY;
 	int sp_debug;
-	FPTYPE totboxden[invert_biosum + 1];
+	double totboxden[invert_biosum + 1];
 	int enviro_depend = 0;
 
 	if (bm->debug && ((bm->debug == debug_migrate) || ((bm->debug > debug_eat) || ((bm->debug > debug_spawn) && (bm->debug < debug_biom)))) && (bm->dayt

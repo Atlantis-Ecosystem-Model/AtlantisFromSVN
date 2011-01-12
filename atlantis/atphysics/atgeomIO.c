@@ -23,11 +23,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					FPTYPE blahblah;
+					double blahblah;
 
 					to
 
-					void routine_name(int blah, FPTYPE blahblah)
+					void routine_name(int blah, double blahblah)
 
 					14-04-2009 Bec Gorton
 					Added support for projections in the input bgm file. These projections use the proj4
@@ -78,7 +78,7 @@ and re-read.
 *********************************************************************/
 void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 {
-	FPTYPE maxeast, maxsouth, maxwest, maxnorth, xdist, ydist;
+	double maxeast, maxsouth, maxwest, maxnorth, xdist, ydist;
     dpoint p;
     int i = 0;
     FILE *fp;

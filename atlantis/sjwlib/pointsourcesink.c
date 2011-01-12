@@ -82,7 +82,7 @@ char *t_units,
 PointSourceSink **pss,
 int *np,
 void *model_data,		/* Data for xyzijk and trI */
-int (*xyzijk) (void *, FPTYPE, FPTYPE, FPTYPE, int *, int *, int *),
+int (*xyzijk) (void *, double, double, double, int *, int *, int *),
 int (*trI) (void *, char *)
 )
 {
@@ -176,7 +176,7 @@ int (*trI) (void *, char *)
 }
 
 void
-locatePointSourceSink(PointSourceSink *p, FPTYPE t)
+locatePointSourceSink(PointSourceSink *p, double t)
 {
     /* Check if the source/sink has a time varying location */
     if( p->loc == NULL )

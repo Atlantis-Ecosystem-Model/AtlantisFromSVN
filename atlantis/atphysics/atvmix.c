@@ -23,11 +23,11 @@
  void
  routine_name(blah,blahblah)
  int blah;
- FPTYPE blahblah;
+ double blahblah;
 
  to
 
- void routine_name(int blah, FPTYPE blahblah)
+ void routine_name(int blah, double blahblah)
 
  *********************************************************************/
 
@@ -36,18 +36,19 @@
 #include <string.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
+#include <atUtilLib.h>
 
 /* Forced vertical mixing in the water column -
  to simulate enhanced mixing due to upwelling */
-void vertical_mixing(MSEBoxModel *bm, FPTYPE ***newval) {
+void vertical_mixing(MSEBoxModel *bm, double ***newval) {
 	int b = 0;
 	int k = 0;
 	int n = 0;
-	FPTYPE eddy_scale = 0;
-	FPTYPE *c = alloc1d(bm->wcnz);
-	FPTYPE *mrate = alloc1d(bm->wcnz); /* Temporary storage of rates */
-	FPTYPE cvol, wvol, lvol, seasonal_scale;
-	FPTYPE nowtime = bm->t / 86400.0;
+	double eddy_scale = 0;
+	double *c = alloc1d(bm->wcnz);
+	double *mrate = alloc1d(bm->wcnz); /* Temporary storage of rates */
+	double cvol, wvol, lvol, seasonal_scale;
+	double nowtime = bm->t / 86400.0;
 
 	if (verbose)
 		fprintf(stderr, "Entering vertical_mixing\n");

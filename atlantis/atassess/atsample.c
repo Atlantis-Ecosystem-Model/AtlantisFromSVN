@@ -179,7 +179,7 @@ void Assess_Resources(MSEBoxModel *bm, FILE *llogfp) {
 /**************************** Annual sampling schedule creation *****************************************/
 void Assess_Annual_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 	int bb, intense_sampling;
-	FPTYPE time_since_last_snapshot;
+	double time_since_last_snapshot;
 
 	/* Is this a case of punctuated snapshots with low level in between (if not skip ahead) */
 	if (bm->flagpatchy < 2) {

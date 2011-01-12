@@ -25,11 +25,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					FPTYPE blahblah;
+					double blahblah;
 					
 					to
 
-					void routine_name(int blah, FPTYPE blahblah)
+					void routine_name(int blah, double blahblah)
 *********************************************************************/
 
 #include <stdio.h>
@@ -37,7 +37,7 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 
-FPTYPE bioprofile(MSEBoxModel *bm, FPTYPE z, FPTYPE scale)
+double bioprofile(MSEBoxModel *bm, double z, double scale)
 /* z          depth at which to evaluate function
    scale      length scale for function */
 {

@@ -1,7 +1,7 @@
 /**
  * This header file defines the precision of the model.
  * Be warned that if you want to change the precision from long double to double you will need to do a global find and replace on
- * all printf statements that print out the FPTYPE values.
+ * all printf statements that print out the double values.
  *
  * Its is highly recommended that you turn on the WARN +=-Werror compiler flag. This will treat all warnings as errors.
  *
@@ -20,8 +20,8 @@
 //#define _ATLANTIS_LONG_DOUBLE
 
 #ifdef  _ATLANTIS_LONG_DOUBLE
-#define FPTYPE  long double
-#define FPINPUTTYPE  double
+#define double  long double
+#define double  double
 
 #define alloc1d d_alloc1longd
 #define free1d d_free1longd
@@ -36,8 +36,6 @@
 #define free4d d_free4longd
 
 #else
-#define FPTYPE  double
-#define FPINPUTTYPE  double
 
 #define alloc1d d_alloc1d
 #define free1d d_free1d
@@ -51,7 +49,7 @@
 #define alloc4d d_alloc4d
 #define free4d d_free4d
 
-#endif  /* defined(FPTYPE) */
+#endif  /* defined(double) */
 
 
 #define alloc1dInput d_alloc1d

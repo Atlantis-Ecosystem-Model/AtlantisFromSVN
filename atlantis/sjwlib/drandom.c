@@ -18,7 +18,7 @@
 
 /** Random number generator, based on the routines described
   * in Numerical Recipes. Note that although this routine
-  * returns a FPTYPE, ran[123]() return a float, so that the
+  * returns a double, ran[123]() return a float, so that the
   * distribution of random numbers can't be more fine than a
   * float can produce. Also, from test done by John Hunter,
   * ran1 is poorly distributed when plotted in 4-space and also
@@ -28,12 +28,12 @@
   * @param max maximum of number range
   * @return Random number in the range min to max
   */
-FPTYPE drandom(FPTYPE min, FPTYPE max)
+double drandom(double min, double max)
 {
     static int count = 0;
 	int initValue;
 	float ran3(int *idum);
-    FPTYPE ret;
+    double ret;
 
 	/* ran3() initialises itself automatically,
 	 * so we don't ever need to do this

@@ -40,7 +40,7 @@
   */
 void
 readparticles(char *name, int rec, long int *np, Particle **p,
-	      FPTYPE *t, char *t_units, int *ndump)
+	      double *t, char *t_units, int *ndump)
 {
     int fid;
     int ndims;       /* Number of dimensions */
@@ -59,7 +59,7 @@ readparticles(char *name, int rec, long int *np, Particle **p,
     int y_vid;
     int z_vid;
     int f_vid;
-    FPTYPE *b;
+    double *b;
     short *f;
     size_t nrec;
 
@@ -231,9 +231,9 @@ int createptfile(char *name, long int np, char *t_units)
   * @param p array of particles to write.
   */
 void
-writeparticles(int fid, int rec, FPTYPE t, long int np, Particle *p)
+writeparticles(int fid, int rec, double t, long int np, Particle *p)
 {
-    FPTYPE *b;
+    double *b;
     short *f;
     size_t start[2];
     size_t count[2];

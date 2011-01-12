@@ -149,12 +149,12 @@ static void Holland_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp);
 //void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 //	int nf = 0, ns = 0, month = 0, sp = 0, checkmonth = 0, ij = 0, ntarg = 0, nt = 0, ntt = 0, newtarg = 0, found_it = 0, itc = 0, last_sp = 0, do_extra = 0,
 //			not_bounded = 0, rescale_needed = 0, do_debug = 0, do_debug_base = 0, fdv = 0;
-//	FPTYPE totexpect_return = 0, TripLength = 0, TripCost = 0, ExpEffort = 0, ExpCatch = 0, ans = 0, quota_avail = 0, thiscatch = 0, rndnum = 0, expectedCatch =
+//	double totexpect_return = 0, TripLength = 0, TripCost = 0, ExpEffort = 0, ExpCatch = 0, ans = 0, quota_avail = 0, thiscatch = 0, rndnum = 0, expectedCatch =
 //			0, max_month_effort = 0, rndmax = 0, lost_pi = 0, cumcatch = 0, prop_olease = 0, prop_tlease = 0, expectedEffort = 0, pi_bound = 0, totneweffort =
 //			0, totoldeffort = 0, totallpi = 0, allocedeffort = 0, final_toteffort = 0, remain_effort = 0, totpi = 0, totppi = 0, down_time = 0, rescale_ratio =
 //			0, new_bound = 0, cum_pi = 0, this_profit = 0, this_effort = 0, rescale_effort = 0, ExpExposure = 0, tot_expecteffort = 0, calcTax = 0,
 //			check_value = 0, DVscale = 0, DVprice = 0, oldtotpi = 0, potential_totppi = 0, tolerable_debt = 0, stepE = 0;
-//	FPTYPE min_month_effort = 1;
+//	double min_month_effort = 1;
 //
 //	/* If no yearly effort plan write last years effort schedule and skip ahead */
 //	if (!bm->MultiPlanEffort) {
@@ -1110,7 +1110,7 @@ static void Holland_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp);
  */
 void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 	int nf, ns, month, sp, ij, last_sp, nt, do_debug_base, do_debug, boats_tied_up, boats_semi_active, redo_needed = 0;
-	FPTYPE max_eff_ratio, max_month_effort, cumcatch, tolerable_debt, ntarg, expectedcatch, eff_ratio, effort_adjust, down_time, choice_buffer,
+	double max_eff_ratio, max_month_effort, cumcatch, tolerable_debt, ntarg, expectedcatch, eff_ratio, effort_adjust, down_time, choice_buffer,
 			effort_correction, check_time, step1, ans, ExpEffort, oldtotpi, this_profit, totppi, TripCost, potential_totppi, stepE;
 
 	nt = 0; /* Checking with Beth about this - think it should use the targetting order calculated in the yearly effort schedule*/
@@ -1480,7 +1480,7 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp) {
 	int nf, ij, ns, do_debug_base, do_debug, mth;
-	FPTYPE toteffort;
+	double toteffort;
 
 	if (((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && (bm->dayt > bm->checkstart)) {
 		do_debug_base = 1;
@@ -1553,7 +1553,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp) {
 void Multi_Plan_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp) {
 
 	int ij, nf, ns, sp, end_run, days_left, do_debug_base, do_debug, any_quota, all_done, porti, flagfishhere;
-	FPTYPE down_time, max_month_effort, cumcatch, prop_olease, prop_tlease, totCPUE, totDIS, totVPUE, toteffort, step1, CPUEbased, FCweight, Costscale,
+	double down_time, max_month_effort, cumcatch, prop_olease, prop_tlease, totCPUE, totDIS, totVPUE, toteffort, step1, CPUEbased, FCweight, Costscale,
 			tempEffort, FCpressure, this_effort, old_realised, permisible_left;
 
 	if (((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && (bm->dayt > bm->checkstart)) {
@@ -1873,7 +1873,7 @@ void Multi_Plan_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Holland_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp) {
 	int nf, ij, ns, sp, do_debug_base, do_debug, regid, trip_length, do_biTAC, mth, nss, use_history, need_to_init;
-	FPTYPE cumcatch, toteffort, FCpressure, spbiom, q, tolerable_debt, TotCC, use_minprob, minprob, maxprob, totallowedcatch, totscore, max_hold, regTAC_scale,
+	double cumcatch, toteffort, FCpressure, spbiom, q, tolerable_debt, TotCC, use_minprob, minprob, maxprob, totallowedcatch, totscore, max_hold, regTAC_scale,
 			totTAC, catchleft, totcatch, regcatch_nf, regcatch, diff_catch, max_quota_left, totmaxland, totland_overall, maxland, catch_here, hold_size;
 
 	if (((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && (bm->dayt > bm->checkstart)) {

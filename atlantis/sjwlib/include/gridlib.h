@@ -17,78 +17,78 @@
 *********************************************************************/
     
 void rect_coord(
-    FPTYPE **x,
-    FPTYPE **y,
-    FPTYPE **h1,
-    FPTYPE **h2,
-    FPTYPE **a1,
-    FPTYPE **a2,
+    double **x,
+    double **y,
+    double **h1,
+    double **h2,
+    double **a1,
+    double **a2,
     long nce1,
     long nce2,
-    FPTYPE x00,
-    FPTYPE y00,
-    FPTYPE rotn,
-    FPTYPE xinc,
-    FPTYPE yinc
+    double x00,
+    double y00,
+    double rotn,
+    double xinc,
+    double yinc
 );
 void polar_coord(
-    FPTYPE **x,
-    FPTYPE **y,
-    FPTYPE **h1,
-    FPTYPE **h2,
-    FPTYPE **a1,
-    FPTYPE **a2,
+    double **x,
+    double **y,
+    double **h1,
+    double **h2,
+    double **a1,
+    double **a2,
     long nce1,
     long nce2,
-    FPTYPE x00,
-    FPTYPE y00,
-    FPTYPE rotn,
-    FPTYPE arc,
-    FPTYPE rmin
+    double x00,
+    double y00,
+    double rotn,
+    double arc,
+    double rmin
 );
 void ellipt_coord(
-    FPTYPE **x,
-    FPTYPE **y,
-    FPTYPE **h1,
-    FPTYPE **h2,
-    FPTYPE **a1,
-    FPTYPE **a2,
+    double **x,
+    double **y,
+    double **h1,
+    double **h2,
+    double **a1,
+    double **a2,
     long nce1,
     long nce2,
-    FPTYPE x00,
-    FPTYPE y00,
-    FPTYPE rotn,
-    FPTYPE ella,
-    FPTYPE taumax,
-    FPTYPE taumin,
+    double x00,
+    double y00,
+    double rotn,
+    double ella,
+    double taumax,
+    double taumin,
     long nsimm
 );
 void gridmetric(
-    FPTYPE **x,
-    FPTYPE **y,
+    double **x,
+    double **y,
     long nce1,
     long nce2,
-    FPTYPE **h1,
-    FPTYPE **h2
+    double **h1,
+    double **h2
 );
 void gridangle(
-    FPTYPE **x,
-    FPTYPE **y,
+    double **x,
+    double **y,
     long nce1,
     long nce2,
-    FPTYPE **a1,
-    FPTYPE **a2
+    double **a1,
+    double **a2
 );
 void CentreToCorner(
     int nce1,
     int nce2,
-    FPTYPE **cx,
-    FPTYPE **cy,
-    FPTYPE **gx,
-    FPTYPE **gy
+    double **cx,
+    double **cy,
+    double **gx,
+    double **gy
 );
 
-void geog_gridmetric(FPTYPE **x, FPTYPE **y, int nce1, int nce2,
-                      FPTYPE **h1, FPTYPE **h2);
-void geog_gridangle(FPTYPE **x, FPTYPE **y, int nce1, int nce2,
-                      FPTYPE **a1, FPTYPE **a2);
+void geog_gridmetric(double **x, double **y, int nce1, int nce2,
+                      double **h1, double **h2);
+void geog_gridangle(double **x, double **y, int nce1, int nce2,
+                      double **a1, double **a2);

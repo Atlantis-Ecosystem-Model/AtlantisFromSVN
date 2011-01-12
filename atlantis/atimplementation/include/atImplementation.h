@@ -12,7 +12,7 @@
 
 
 /* Variables that are private to the implementation library */
-FPTYPE ****TACchange;
+double ****TACchange;
 
 
 int readModelManageImplParameters(MSEBoxModel *bm, char *filename) ;

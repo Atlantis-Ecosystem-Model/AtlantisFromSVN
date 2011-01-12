@@ -66,7 +66,7 @@ colourtable *readCT(char *fname)
     /* Read table */
     fseek(fp,0L,0);
     for(i=0; fgets(line,MAXLINELEN,fp) != NULL; ) {
-        FPTYPE v, r, g, b;
+        double v, r, g, b;
 
         if(line[0]!='#' && line[0]!=0) {
 	    if( sscanf(line,"%lf %lf %lf %lf",&v,&r,&g,&b)!= 4 )
@@ -107,9 +107,9 @@ void writeCT(void)
   * @param b Blue corresponding to specified value.
   */
 void
-valcolour(FPTYPE v, colourtable ct, FPTYPE *r, FPTYPE *g, FPTYPE *b)
+valcolour(double v, colourtable ct, double *r, double *g, double *b)
 {
-    FPTYPE frac;
+    double frac;
     int ilow;
     int imid;
     int ihigh;

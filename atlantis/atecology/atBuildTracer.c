@@ -394,7 +394,7 @@ void Ecology_Allocate_Diag_Arrays(MSEBoxModel *bm) {
 	totalNumberDiagVars = bm->ndiag + bm->nfstat;
 
 	/* Allocate memory for diagnostics */
-	//    /bm->diagnost = (FPTYPE **)alloc2d(bm->ndiag,bm->nbox);
+	//    /bm->diagnost = (double **)alloc2d(bm->ndiag,bm->nbox);
 	bm->diagnost = Util_Alloc_Init_2D_Double(bm->ndiag, bm->nbox, 0.0);
 
 	/* Set up pointers to data from each box */

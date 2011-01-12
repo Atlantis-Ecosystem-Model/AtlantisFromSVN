@@ -16,6 +16,7 @@
 #ifndef ATXMLUTIL_H_
 #define ATXMLUTIL_H_
 
+#include <libxml/xpathInternals.h>
 #include <libxml/xmlmemory.h>
 #include <libxml/parser.h>
 #include <libxml/xpath.h>

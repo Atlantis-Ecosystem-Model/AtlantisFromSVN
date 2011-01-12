@@ -72,8 +72,6 @@
 #include <atecologylib.h>
 #include "convertXML.h"
 
-char *cohortStrings[] =
-	{ "juv", "adult" };
 
 xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP, xmlNodePtr parent, int paramID, char *comment, char *units, int type,
 		char *recommendedValue);
@@ -129,7 +127,7 @@ void InitInvertSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 void InitSpeciesQ10ValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 	char valueStr[20];
 	xmlNodePtr attributeGroupNode, attributeGroup;
-	FPTYPE Q10;
+	double Q10;
 	int guild;
 
 	/* Get the generic Q10 value */

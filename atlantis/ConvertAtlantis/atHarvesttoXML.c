@@ -32,7 +32,6 @@
 #include <atUtilLib.h>
 #include <atHarvestLib.h>
 #include "convertXML.h"
-#include "atXMLUtil.h"
 
 static regmatch_t pmatch[32];
 

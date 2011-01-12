@@ -187,7 +187,7 @@ void Ecology_Starve_Notice(MSEBoxModel *bm, FILE *llogfp) {
 void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int isInitPops) {
 	int sp, sn, rn, den, pid, n, nid;
 	int k, fished_chrt, stock_id;
-	FPTYPE biomass;
+	double biomass;
 	int diff, relk;
 
 	diff = bm->wcnz - bm->boxes[ij].nz;
@@ -391,12 +391,12 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
  *	a call_type of 1 is box specific
  *
  */
-void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
+void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 
 	int ij, k, n, sp, nreg, spmigin, flagstockout;
 	int ncells = bm->nbox;
 	int totnum = bm->K_num_tot_sp + 1; // The +1 is for DIN
-	FPTYPE coverindx, regtot;
+	double coverindx, regtot;
 	int cohort, fgIndex;
 
 	flagstockout = 0;
@@ -771,7 +771,7 @@ static void Write_VirginBiomass(FILE *fid, MSEBoxModel *bm) {
 		if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (strlen(FunctGroupArray[sp].name) > 0) && (FunctGroupArray[sp].isDetritus == TRUE
 				|| (FunctGroupArray[sp].isDetritus == FALSE && (int) (FunctGroupArray[sp].speciesParams[flag_id]))))) {
 			if (!bm->totinitpop[sp]) {
-				fprintf(fid, " %f", (FPTYPE) 1.0);
+				fprintf(fid, " %f", (double) 1.0);
 			} else {
 				fprintf(fid, " %f", bm->totfishpop[sp] / bm->totinitpop[sp]);
 			}
@@ -872,7 +872,7 @@ static void Write_Regional_Biomass(FILE *fid, MSEBoxModel *bm) {
 			if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (strlen(FunctGroupArray[sp].name) > 0) && (FunctGroupArray[sp].isDetritus == TRUE
 					|| (FunctGroupArray[sp].isDetritus == FALSE && (int) (FunctGroupArray[sp].speciesParams[flag_id]))))) {
 				if (!bm->totinitpop[sp] || !bm->initreg_prop[sp][nreg]) {
-					fprintf(fid, " %f", (FPTYPE) 1.0);
+					fprintf(fid, " %f", (double) 1.0);
 				} else {
 					fprintf(fid, " %f", bm->totfishpop[sp] * bm->reg_prop[sp][nreg] / (bm->totinitpop[sp] * bm->initreg_prop[sp][nreg]));
 				}
@@ -1376,7 +1376,7 @@ static void Print_Biomass_Value(MSEBoxModel *bm, int call_type, FILE *llogfp, in
 		/* Final biomass results */
 		if (!bm->totinitpop[sp]) {
 			fprintf(llogfp, "Time: %e, species %s is at %f of virgin biomass (now %f t vs virgin %f t)\n", bm->dayt, FunctGroupArray[sp].groupCode,
-					(FPTYPE) 1.0, bm->totfishpop[sp] * bm->X_CN * mg_2_tonne, bm->totinitpop[sp] * bm->X_CN * mg_2_tonne);
+					(double) 1.0, bm->totfishpop[sp] * bm->X_CN * mg_2_tonne, bm->totinitpop[sp] * bm->X_CN * mg_2_tonne);
 		} else {
 			fprintf(llogfp, "Time: %e, species %s is at %f of virgin biomass (now %f t vs virgin %f t)\n", bm->dayt, FunctGroupArray[sp].groupCode,
 					bm->totfishpop[sp] / bm->totinitpop[sp], bm->totfishpop[sp] * bm->X_CN * mg_2_tonne, bm->totinitpop[sp] * bm->X_CN * mg_2_tonne);

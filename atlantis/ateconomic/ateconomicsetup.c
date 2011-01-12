@@ -96,8 +96,8 @@ static void Init_Econ_Index_Names(MSEBoxModel *bm);
  */
 void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 	char convertedXMLFileName[50];
-	FPTYPE this_catch = 0.0, this_effort, max_month_effort, down_time, tot_quota_owned, tot_TAC, loadDetFC;
-	FPTYPE divnumhr = 1.0 / 24.0;
+	double this_catch = 0.0, this_effort, max_month_effort, down_time, tot_quota_owned, tot_TAC, loadDetFC;
+	double divnumhr = 1.0 / 24.0;
 	int i, b, nf, ns, porti, home_port, mth, sp, quitcheck, in_quota, trade_sp, flagspdiscard, chrt;
 	int maxmonth = 12;
 	int key_id = 0; // As only one economic property time series thus far - FIX make this read from array if get multiple time series
@@ -574,7 +574,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Initialise_Subfleets(MSEBoxModel *bm, FILE *llogfp) {
 	int nf, ns, sp, month;
-	FPTYPE rent_scale, tot_cash;
+	double rent_scale, tot_cash;
 
 	for (month = 0; month < 12; month++) {
 		for (nf = 0; nf < bm->K_num_fisheries; nf++) {

@@ -45,7 +45,7 @@
  */
 void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 	int k, sp, detIndex;
-	FPTYPE eatsum, exsum, imsum, prodsum, biomsum, respsum, u, pcalc, ge, aprop, afprop;
+	double eatsum, exsum, imsum, prodsum, biomsum, respsum, u, pcalc, ge, aprop, afprop;
 	int maxStage, stage;
 
 	for (k = 0; k < K_netwk_properties; k++)
@@ -255,7 +255,7 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
  */
 void Calc_Total_PP(MSEBoxModel *bm, int z) {
 	int sp;
-	FPTYPE totPP = 0;
+	double totPP = 0;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isAssessed == TRUE && FunctGroupArray[sp].isDetritus == FALSE) {

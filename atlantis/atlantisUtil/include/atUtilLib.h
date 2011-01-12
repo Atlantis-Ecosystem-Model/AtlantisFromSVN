@@ -34,8 +34,8 @@ extern int *sedOrder;
 extern int *epiOrder;
 
 /* Storage for new values at each time step */
-extern FPTYPE ***newwctr; /* new water column tracer */
-extern FPTYPE ***newsedtr; /* new sediment tracer */
+extern double ***newwctr; /* new water column tracer */
+extern double ***newsedtr; /* new sediment tracer */
 extern char **paramStrings;
 extern char **cohortParamStrings;
 
@@ -52,32 +52,32 @@ int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int rel
 int Util_Get_Tracer_ID(MSEBoxModel *bm, char *tracerName);
 
 /* Parameter change functions - these are used in functionality like the temperature and salinity change */
-FPTYPE Util_Get_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray);
-FPTYPE Util_Get_Accumulative_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray);
+double Util_Get_Change_Scale(MSEBoxModel *bm, int num_changes, double **changeArray);
+double Util_Get_Accumulative_Change_Scale(MSEBoxModel *bm, int num_changes, double **changeArray);
 void Util_Copy_Change_Values(MSEBoxModel *bm, double **originalArray, double **newArray, int size, double start, double period, double mult);
 
 void Util_Usage(void);
 void Util_Free(MSEBoxModel *bm);
 
 /* General useage subroutine prototypes */
-FPTYPE Util_Lognorm_Distrib(FPTYPE mu, FPTYPE sigma, FPTYPE x_b);
-FPTYPE Util_Logx_Result(FPTYPE mu, FPTYPE sigma);
-FPTYPE Util_Mich_Ment(FPTYPE x, FPTYPE m);
+double Util_Lognorm_Distrib(double mu, double sigma, double x_b);
+double Util_Logx_Result(double mu, double sigma);
+double Util_Mich_Ment(double x, double m);
 
 int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp);
 
 /** Array functions **/
-void Util_Init_5D_Double(FPTYPE ****array, int dim1, int dim2, int dim3, int dim4, int dim5, FPTYPE value);
-void Util_Init_4D_Double(FPTYPE ****array, int dim1, int dim2, int dim3, int dim4, FPTYPE value);
-void Util_Init_3D_Double(FPTYPE ***array, int dim1, int dim2, int dim3, FPTYPE value);
-void Util_Init_2D_Double(FPTYPE **array, int dim1, int dim2, FPTYPE value);
-void Util_Init_1D_Double(FPTYPE *array, int dim1, FPTYPE value);
+void Util_Init_5D_Double(double ****array, int dim1, int dim2, int dim3, int dim4, int dim5, double value);
+void Util_Init_4D_Double(double ****array, int dim1, int dim2, int dim3, int dim4, double value);
+void Util_Init_3D_Double(double ***array, int dim1, int dim2, int dim3, double value);
+void Util_Init_2D_Double(double **array, int dim1, int dim2, double value);
+void Util_Init_1D_Double(double *array, int dim1, double value);
 
-FPTYPE *Util_Alloc_Init_1D_Double(int dim1, FPTYPE value);
-FPTYPE **Util_Alloc_Init_2D_Double(int dim1, int dim2, FPTYPE value);
-FPTYPE ***Util_Alloc_Init_3D_Double(int dim1, int dim2, int dim3, FPTYPE value);
-FPTYPE ****Util_Alloc_Init_4D_Double(int dim1, int dim2, int dim3, int dim4, FPTYPE value);
-FPTYPE *****Util_Alloc_Init_5D_Double(int dim1, int dim2, int dim3, int dim4, int dim5, FPTYPE value);
+double *Util_Alloc_Init_1D_Double(int dim1, double value);
+double **Util_Alloc_Init_2D_Double(int dim1, int dim2, double value);
+double ***Util_Alloc_Init_3D_Double(int dim1, int dim2, int dim3, double value);
+double ****Util_Alloc_Init_4D_Double(int dim1, int dim2, int dim3, int dim4, double value);
+double *****Util_Alloc_Init_5D_Double(int dim1, int dim2, int dim3, int dim4, int dim5, double value);
 
 void Util_Init_5D_Int(int ****array, int dim1, int dim2, int dim3, int dim4, int dim5, int value);
 void Util_Init_4D_Int(int ****array, int dim1, int dim2, int dim3, int dim4, int value);
@@ -97,7 +97,7 @@ int Util_Read_Fishery_Defs(MSEBoxModel *bm, char *fileName, FILE *llogfp);
 /**
  * XML util functions
  */
-FPTYPE Util_XML_Read_Value(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr doc, int entry_type, char *valueName);
+double Util_XML_Read_Value(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr doc, int entry_type, char *valueName);
 
 /* General purpose functions */
 xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr cur, char *valueName, char *comment, char *units, int type,
@@ -120,7 +120,7 @@ xmlNodePtr Util_XML_Get_Or_Create_Node(int type, xmlNodePtr parent, char *attrib
 void Util_XML_Set_Node_Value(int type, xmlNodePtr parent, char *attributeName, char *value);
 void Util_XML_Replace_Node_Value(int type, xmlNodePtr parent, char *attributeName, char *value, int size, int replaceIndex);
 
-FPTYPE Util_XML_Get_Node_Value_Double(int type, xmlNodePtr node);
+double Util_XML_Get_Node_Value_Double(int type, xmlNodePtr node);
 int Util_XML_Get_Node_Value_Int(char *fileName, int type, xmlNodePtr node);
 char *Util_XML_Get_Node_Value_String(int type, xmlNodePtr node);
 
@@ -133,4 +133,4 @@ int
 
 void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
 int Util_XML_Get_Param_Index(SpeciesParamStruct array[], int size, int paramID);
-FPTYPE Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild, SpeciesParamStruct *paramStruct);
+double Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild, SpeciesParamStruct *paramStruct);

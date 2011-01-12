@@ -70,13 +70,13 @@
 /* Prototypes */
 void	quit(char *format, ...);
 void	warn(char *format, ...);
-void	dspline(FPTYPE *x, FPTYPE *y, long n, int derivspec,
-		FPTYPE start_deriv, FPTYPE end_deriv, FPTYPE *ydd);
-void	dsplint(FPTYPE *xa, FPTYPE *ya, FPTYPE *ydd, long n, FPTYPE x,
-		FPTYPE *y);
-void	contour(FPTYPE **val, FPTYPE **x, FPTYPE **y, long nx, long ny,
-	char *cval, FPTYPE badval);
-void	cfft(FPTYPE data[], int ndata, int dirn);
+void	dspline(double *x, double *y, long n, int derivspec,
+		double start_deriv, double end_deriv, double *ydd);
+void	dsplint(double *xa, double *ya, double *ydd, long n, double x,
+		double *y);
+void	contour(double **val, double **x, double **y, long nx, long ny,
+	char *cval, double badval);
+void	cfft(double data[], int ndata, int dirn);
 void	flushline(FILE *fp);
 int 	nextline(char *line, long n, FILE *fp);
 int 	iscommentline(char *line);
@@ -86,8 +86,8 @@ void    set_keyprm_case(int c);
 int     skipToKeyStart(FILE *fp, char *key);
 int     skipToKeyEnd(FILE *fp, char *key);
 int     readkeyprm_i(FILE *fp, char *key, int *p);
-int     readkeyprm_d(FILE *fp, char *key, FPTYPE *p);
-int	    readkeyprm_darray(FILE *fp, char *key, FPTYPE **p, int *size);
+int     readkeyprm_d(FILE *fp, char *key, double *p);
+int	    readkeyprm_darray(FILE *fp, char *key, double **p, int *size);
 int 	readkeyprm_iarray(FILE *fp, char *key, int **p, int *size);
 int     readkeyprm_s(FILE *fp, char *key, char *p);
 int     keyfscanf(FILE *fp, char *key, char *format, ...);
@@ -97,41 +97,41 @@ int     ncvarfind(int fid, int nvdims, int *vdims, char *attr, char *attval, int
 int     ncvarsize(int fid, int vid);
 void    ncvarread(int fid, char *name, int size, long *start, long *count, void *buf);
 int		sjw_ncopen(const char* name ,int mode);
-FPTYPE  decay_forward(FPTYPE c,FPTYPE k,FPTYPE dt);
-FPTYPE  decay_centered(FPTYPE c,FPTYPE k,FPTYPE dt);
-FPTYPE  decay_backward(FPTYPE c,FPTYPE k,FPTYPE dt);
-FPTYPE  decay_exact(FPTYPE c,FPTYPE k,FPTYPE dt);
-void    diffusion1d(int n, FPTYPE *c, FPTYPE *xc,
-		    FPTYPE *k, FPTYPE *xk, FPTYPE dt, FPTYPE a);
-FPTYPE  w_tophat(FPTYPE x, FPTYPE scale);
-FPTYPE  w_linear(FPTYPE x, FPTYPE scale);
-FPTYPE  w_parabolic(FPTYPE x, FPTYPE scale);
-FPTYPE  w_gaussian(FPTYPE x, FPTYPE scale);
-FPTYPE  drandom(FPTYPE min, FPTYPE max);
+double  decay_forward(double c,double k,double dt);
+double  decay_centered(double c,double k,double dt);
+double  decay_backward(double c,double k,double dt);
+double  decay_exact(double c,double k,double dt);
+void    diffusion1d(int n, double *c, double *xc,
+		    double *k, double *xk, double dt, double a);
+double  w_tophat(double x, double scale);
+double  w_linear(double x, double scale);
+double  w_parabolic(double x, double scale);
+double  w_gaussian(double x, double scale);
+double  drandom(double min, double max);
 float   ran3(int *init);
-FPTYPE  tojul(int y, int mo, int d, int h, int mi, int s);
-void    todat(FPTYPE j, int *y, int *mo, int *d, int *h, int *mi, int *s);
-int     strtosecs(char *str, FPTYPE *sec);
-int     time_sec_param(FILE *fp, char *key, FPTYPE *v);
-char   *TimeToDate(FPTYPE t, char *u);
-FPTYPE  DateToTime(char *d, char *u);
-FPTYPE  DateToJulian(char *d);
-void    ChangeTimeUnits(char *oepoch, char *nepoch, FPTYPE *times, int n);
-FPTYPE water_vapourp(FPTYPE t);
-FPTYPE ppbfetch(int useuv, FPTYPE dir, FPTYPE u, FPTYPE v, FPTYPE x, FPTYPE y);
-FPTYPE inv_robbins(FPTYPE x1, FPTYPE y1, FPTYPE z1, FPTYPE x2, FPTYPE y2, FPTYPE z2,
-              FPTYPE a, FPTYPE ecs);
-FPTYPE inv_sodanos(FPTYPE x1, FPTYPE y1, FPTYPE x2, FPTYPE y2,
-              FPTYPE a, FPTYPE ecs);
-FPTYPE inv_sodanos_angles(FPTYPE x1, FPTYPE y1, FPTYPE x2, FPTYPE y2,
-                 FPTYPE a, FPTYPE e2, FPTYPE *raz);
-void sodanos(FPTYPE x1, FPTYPE y1, FPTYPE az1, FPTYPE s,
-                 FPTYPE a, FPTYPE e2, FPTYPE *x2, FPTYPE *y2);
-FPTYPE gc_distance(FPTYPE x1, FPTYPE y1, FPTYPE x2, FPTYPE y2);
-void fwd_spherical_rot(FPTYPE elon, FPTYPE elat, FPTYPE plon, FPTYPE plat,
-                       FPTYPE *alon, FPTYPE *alat);
-void inv_spherical_rot(FPTYPE alon, FPTYPE alat, FPTYPE plon, FPTYPE plat,
-                       FPTYPE *elon, FPTYPE *elat);
+double  tojul(int y, int mo, int d, int h, int mi, int s);
+void    todat(double j, int *y, int *mo, int *d, int *h, int *mi, int *s);
+int     strtosecs(char *str, double *sec);
+int     time_sec_param(FILE *fp, char *key, double *v);
+char   *TimeToDate(double t, char *u);
+double  DateToTime(char *d, char *u);
+double  DateToJulian(char *d);
+void    ChangeTimeUnits(char *oepoch, char *nepoch, double *times, int n);
+double water_vapourp(double t);
+double ppbfetch(int useuv, double dir, double u, double v, double x, double y);
+double inv_robbins(double x1, double y1, double z1, double x2, double y2, double z2,
+              double a, double ecs);
+double inv_sodanos(double x1, double y1, double x2, double y2,
+              double a, double ecs);
+double inv_sodanos_angles(double x1, double y1, double x2, double y2,
+                 double a, double e2, double *raz);
+void sodanos(double x1, double y1, double az1, double s,
+                 double a, double e2, double *x2, double *y2);
+double gc_distance(double x1, double y1, double x2, double y2);
+void fwd_spherical_rot(double elon, double elat, double plon, double plat,
+                       double *alon, double *alat);
+void inv_spherical_rot(double alon, double alat, double plon, double plat,
+                       double *elon, double *elat);
 
 
 /* External variables */

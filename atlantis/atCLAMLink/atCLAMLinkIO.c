@@ -40,12 +40,6 @@
 #include <string.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
-
-#include <libxml/xmlmemory.h>
-#include <libxml/parser.h>
-#include <libxml/xpathInternals.h>
-#include <libxml/xpath.h>
-#include <atXMLUtil.h>
 #include <atUtilLib.h>
 #include <atCLAMLinkPrivate.h>
 #include <atCLAMLink.h>

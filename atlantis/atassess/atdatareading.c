@@ -204,7 +204,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
  */
 {
 	int b, k, z, smtopk, ij, nf;
-	FPTYPE sed_dz;
+	double sed_dz;
 	int sp, cohort;
 
 	for (b = 0; b < bm->nbox; b++) {
@@ -302,7 +302,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 
 					if (FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS) {
 						for (k = 0; k < bm->wcnz; k++) {
-							FPTYPE sum = 0;
+							double sum = 0;
 							for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 								sum += bm->wctr[b][k][FunctGroupArray[sp].totNTracers[cohort]];
 							}

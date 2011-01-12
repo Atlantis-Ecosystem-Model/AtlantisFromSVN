@@ -54,9 +54,9 @@
  *   totden:	tot numbers for each vertebrate group in each cohort
  *
  */
-void Ecology_Test_Fish_Total(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcall, FILE *llogfp) {
+void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, int calltype, char *spotcall, FILE *llogfp) {
 	int ij, k, n, sp, den;
-	FPTYPE diff, buffsize, totold, totnew;
+	double diff, buffsize, totold, totnew;
 
 	/* Initialise the totden matrix */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -167,7 +167,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 	char keymore[BMSLEN];
 	char key[BMSLEN];
 	int ij, k, n, sn, rn, den, sp, prey, preyage, chrtstage, preychrt, flag_sp, maxstock_id, i, recdate, spmigrate, age_mat, pid;
-	FPTYPE sp_abund, sum_prop, totrec, totrecold, sp_AgeClassSize;
+	double sp_abund, sum_prop, totrec, totrecold, sp_AgeClassSize;
 
 	if (!bm->flaggape && !bm->flagchecksize && !bm->flagdietcheck && !bm->fishout && !bm->coming_to_end)
 		return;

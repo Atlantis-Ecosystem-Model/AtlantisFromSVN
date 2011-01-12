@@ -266,8 +266,8 @@ void Update_Debug_Info(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int proces
  *
  *
  */
-static FPTYPE *getTracerArray(BoxLayerValues *boxLayerInfo, int processType) {
-	FPTYPE *tracerArray = NULL;
+static double *getTracerArray(BoxLayerValues *boxLayerInfo, int processType) {
+	double *tracerArray = NULL;
 
 	switch (processType) {
 	case WC:
@@ -302,8 +302,8 @@ static FPTYPE *getTracerArray(BoxLayerValues *boxLayerInfo, int processType) {
  *
  */
 int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	FPTYPE NH, NO, Si, Fe, IRR, initialBiomass, mL_sp, area_hab;
-	FPTYPE *tracerArray;
+	double NH, NO, Si, Fe, IRR, initialBiomass, mL_sp, area_hab;
+	double *tracerArray;
 	int flag_sp, lim_case = one_nut_lim;
 
 	flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
@@ -461,20 +461,20 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int gu
  *
  */
 int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	FPTYPE DL = 0.0, DR = 0.0, mat_pcnt = 0.0, avail_fishfood = 0.0;
-	FPTYPE initialBiomass;
+	double DL = 0.0, DR = 0.0, mat_pcnt = 0.0, avail_fishfood = 0.0;
+	double initialBiomass;
 	int feed_while_spawn = 1, preyID, sp, hab;
 	int addGrazeInfo = FALSE;
-	FPTYPE DL_DRSplit = FDL_wc;
+	double DL_DRSplit = FDL_wc;
 	int spawn_now = (int) (FunctGroupArray[guild].speciesParams[spawn_now_id]);
-	FPTYPE PB_scale = p_PBwc;
-	FPTYPE BB_scale = 0.0, mL_other = 0.0, DLsed = 0.0, DRsed = 0.0;
-	FPTYPE *tracerArray = getTracerArray(boxLayerInfo, processType);
-	FPTYPE hO_SP = 1.0;
-	FPTYPE O2 = tracerArray[Oxygen_i];
-	FPTYPE E2_sp = FunctGroupArray[guild].speciesParams[E2_id];
-	FPTYPE bact_DL, bact_DR, sedbact_DL, sedbact_DR;
-	FPTYPE eatBiomass = -1;
+	double PB_scale = p_PBwc;
+	double BB_scale = 0.0, mL_other = 0.0, DLsed = 0.0, DRsed = 0.0;
+	double *tracerArray = getTracerArray(boxLayerInfo, processType);
+	double hO_SP = 1.0;
+	double O2 = tracerArray[Oxygen_i];
+	double E2_sp = FunctGroupArray[guild].speciesParams[E2_id];
+	double bact_DL, bact_DR, sedbact_DL, sedbact_DR;
+	double eatBiomass = -1;
 
 	DL = boxLayerInfo->localWCTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
 	DR = boxLayerInfo->localWCTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
@@ -683,11 +683,11 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int
  */
 
 int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	FPTYPE NH, NO, Si, Fe, IRR, initialBiomass, DL, DR, DFscale, DFphagotroph, DFgrazeTot;
-	FPTYPE *tracerArray;
+	double NH, NO, Si, Fe, IRR, initialBiomass, DL, DR, DFscale, DFphagotroph, DFgrazeTot;
+	double *tracerArray;
 	int sp, predcase_sp, inv_feed_while_spawn = 1, inv_spawn_now = 0, hab;
-	FPTYPE inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools
-	FPTYPE mL_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mL_id];
+	double inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools
+	double mL_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mL_id];
 
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id])) {
 
@@ -834,9 +834,9 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, 
  *
  */
 int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	FPTYPE *tracerArray;
-	FPTYPE NH, NO, Si, Fe, IRR, PB, DL, DR, O2, hO_SP, potential_PB;
-	FPTYPE mL_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mL_id];
+	double *tracerArray;
+	double NH, NO, Si, Fe, IRR, PB, DL, DR, O2, hO_SP, potential_PB;
+	double mL_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mL_id];
 
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id])) {
 
@@ -933,8 +933,8 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int
  *
  */
 int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	FPTYPE mL_sp, biomass, hO_SP, BB_DL, BB_DR, potential_BB, DL, DR, O2;
-	FPTYPE *tracerArray = getTracerArray(boxLayerInfo, processType);
+	double mL_sp, biomass, hO_SP, BB_DL, BB_DR, potential_BB, DL, DR, O2;
+	double *tracerArray = getTracerArray(boxLayerInfo, processType);
 
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id])) {
 
@@ -1002,17 +1002,17 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, int processType, i
  */
 int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	int preyID, sp, hab;
-	FPTYPE *tracerArray = getTracerArray(boxLayerInfo, processType);
-	FPTYPE biomass, eatBiomass, hO_SP, area_hab, NumSp, x_Sp, BB_scale, avail_fishfood = 0.0, grazeFISH;
-	FPTYPE Crwd_Effect = 1.0;
-	FPTYPE O2 = boxLayerInfo->localWCTracers[Oxygen_i];
-	FPTYPE DR = boxLayerInfo->localWCTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
-	FPTYPE DL = boxLayerInfo->localWCTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
-	FPTYPE DLsed = boxLayerInfo->localSEDTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
-	FPTYPE DRsed = boxLayerInfo->localSEDTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
+	double *tracerArray = getTracerArray(boxLayerInfo, processType);
+	double biomass, eatBiomass, hO_SP, area_hab, NumSp, x_Sp, BB_scale, avail_fishfood = 0.0, grazeFISH;
+	double Crwd_Effect = 1.0;
+	double O2 = boxLayerInfo->localWCTracers[Oxygen_i];
+	double DR = boxLayerInfo->localWCTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
+	double DL = boxLayerInfo->localWCTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
+	double DLsed = boxLayerInfo->localSEDTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
+	double DRsed = boxLayerInfo->localSEDTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
 	int inv_feed_while_spawn = 1;
 	int inv_spawn_now = 0;
-	FPTYPE inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools
+	double inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools
 	int predcase_sp = (int) (FunctGroupArray[guild].speciesParams[predcase_id]);
 
 	/* Check that we are within the acceptable depth range for this group */
@@ -1131,16 +1131,16 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, int processType, in
  */
 int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	int preyID, flag_sp, active_sp, predcase_sp, sp, hab, prey;
-	FPTYPE biomass, eatBiomass, BB_scale, hO_SP, depth_scalar, prey_avail = 0.0;
+	double biomass, eatBiomass, BB_scale, hO_SP, depth_scalar, prey_avail = 0.0;
 	int inv_feed_while_spawn = 1;
 	int inv_spawn_now = 0;
 	double inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools
 
-	FPTYPE O2 = boxLayerInfo->localWCTracers[Oxygen_i];
-	FPTYPE DL = boxLayerInfo->localWCTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
-	FPTYPE DR = boxLayerInfo->localWCTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
-	FPTYPE DLsed = boxLayerInfo->localSEDTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
-	FPTYPE DRsed = boxLayerInfo->localSEDTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
+	double O2 = boxLayerInfo->localWCTracers[Oxygen_i];
+	double DL = boxLayerInfo->localWCTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
+	double DR = boxLayerInfo->localWCTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
+	double DLsed = boxLayerInfo->localSEDTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
+	double DRsed = boxLayerInfo->localSEDTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
 
 	flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
 	biomass = boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[cohort]];
@@ -1232,7 +1232,7 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, int processType, i
  *
  */
 int Labile_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	FPTYPE DL;
+	double DL;
 
 	if (processType == WC)
 		DL = boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]];
@@ -1274,7 +1274,7 @@ int Labile_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int 
  *
  */
 int Refractory_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	FPTYPE DR;
+	double DR;
 
 	if (processType == WC)
 		DR = boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]];
@@ -1308,7 +1308,7 @@ int Refractory_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, int processType, 
  *
  */
 int Carrion_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	FPTYPE DC;
+	double DC;
 
 	if (processType == WC)
 		DC = boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]];

@@ -21,16 +21,16 @@
 
 /* Prototype for tri-diagonal system solver */
 void
-solvetri(FPTYPE *Cm1, FPTYPE *C, FPTYPE *Cp1, FPTYPE *rhs,
-	 FPTYPE *x,int imin,int imax);
+solvetri(double *Cm1, double *C, double *Cp1, double *rhs,
+	 double *x,int imin,int imax);
 
 /* Local temporary storage */
 static int max_n = -1;
-static FPTYPE *Cm1;
-static FPTYPE *C;
-static FPTYPE *Cp1;
-static FPTYPE *rhs;
-static FPTYPE *ud;
+static double *Cm1;
+static double *C;
+static double *Cp1;
+static double *rhs;
+static double *ud;
 
 
 /** Calculates 1 time step for the diffusion equation.
@@ -76,12 +76,12 @@ dt     dx(  dx)
   */
                     
 void
-diffusion1d(int n, FPTYPE *c, FPTYPE *xc, FPTYPE *k,
-	    FPTYPE *xk, FPTYPE dt, FPTYPE a)
+diffusion1d(int n, double *c, double *xc, double *k,
+	    double *xk, double dt, double a)
 {
     int i;
-    FPTYPE dx;
-    FPTYPE v;
+    double dx;
+    double v;
 
     /* Sanity checks */
     if( n < 1 )
@@ -123,9 +123,9 @@ diffusion1d(int n, FPTYPE *c, FPTYPE *xc, FPTYPE *k,
 
     /* middle points */
     for(i=1; i<n-1; i++) {
-	FPTYPE dxi = xk[i+1]-xk[i];
-	FPTYPE vm = dt*k[i]/((xc[i]-xc[i-1])*dxi);
-	FPTYPE vp = dt*k[i+1]/((xc[i+1]-xc[i])*dxi);
+	double dxi = xk[i+1]-xk[i];
+	double vm = dt*k[i]/((xc[i]-xc[i-1])*dxi);
+	double vp = dt*k[i+1]/((xc[i+1]-xc[i])*dxi);
 
 	Cm1[i] = -a*vm;
 	C[i] = 1.0 + a*(vm+vp);
@@ -163,11 +163,11 @@ diffusion1d(int n, FPTYPE *c, FPTYPE *xc, FPTYPE *k,
 
 */
 void
-solvetri(FPTYPE *Cm1, FPTYPE *C, FPTYPE *Cp1, FPTYPE *rhs,
-	 FPTYPE *x, int imin, int imax)
+solvetri(double *Cm1, double *C, double *Cp1, double *rhs,
+	 double *x, int imin, int imax)
 {
     int i;
-    FPTYPE div;
+    double div;
 
     /* check indices - note imin == imax => 1 trivial eqn */
     if( imin >= imax || imin < 0 )

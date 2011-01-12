@@ -109,7 +109,7 @@ void Write_Eats(FILE *fid, MSEBoxModel *bm, int ij, int id);
 void Write_Fledges(FILE *fid, MSEBoxModel *bm, int ij);
 void Write_Habs(FILE *fid, MSEBoxModel *bm, int ij);
 
-void Write_InDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ****indiet);
+void Write_InDiets(FILE *fid, MSEBoxModel *bm, int ij, double ****indiet);
 void Write_Individs(FILE *fid, MSEBoxModel *bm, int ij, int id);
 void Write_MaxLs(FILE *fid, MSEBoxModel *bm, int ij);
 void Write_Monbets(FILE *fid, MSEBoxModel *bm, int ij);
@@ -121,14 +121,14 @@ void Write_Physs(FILE *fid, MSEBoxModel *bm, int ij, int id);
 void Write_Pbrs(FILE *fid, MSEBoxModel *bm, int ij);
 void Write_PopFracts(FILE *fid, MSEBoxModel *bm, int ij);
 void Write_Prods(FILE *fid, MSEBoxModel *bm, int ij, int id);
-void Write_OffDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ****offdiet);
+void Write_OffDiets(FILE *fid, MSEBoxModel *bm, int ij, double ****offdiet);
 void Write_Ois(FILE *fid, MSEBoxModel *bm, int ij);
 void Write_Sois(FILE *fid, MSEBoxModel *bm, int ij);
 void Write_StockEP(FILE *fid, MSEBoxModel *bm, int ij, int id);
 void Write_StockF(FILE *fid, MSEBoxModel *bm, int ij, int id);
 void Write_StockNums(FILE *fid, MSEBoxModel *bm, int ij, int id);
 void Write_StockSize(FILE *fid, MSEBoxModel *bm, int ij, int id);
-void Write_TLs(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ***tl);
+void Write_TLs(FILE *fid, MSEBoxModel *bm, int ij, double ***tl);
 void Write_TrophSpec(FILE *fid, MSEBoxModel *bm, int ij);
 void Write_TotBioms(FILE *fid, MSEBoxModel *bm, int ij);
 
@@ -576,7 +576,7 @@ FILE *Init_Stock_File(MSEBoxModel *bm, char *fileName) {
  */
 void Write_StockNums(FILE *fid, MSEBoxModel *bm, int ij, int id) {
 	int z, sp;
-	FPTYPE area_correct = 0.0;
+	double area_correct = 0.0;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write stock numbers\n");
@@ -989,7 +989,7 @@ FILE * Init_Biom_File(MSEBoxModel *bm, char *fname) {
 void Write_Bioms(FILE *fid, MSEBoxModel *bm, int ij, int id) {
 	int j, z;
 	int detIndex;
-	FPTYPE area_correct = 0.0;
+	double area_correct = 0.0;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write biomasses\n");
@@ -1228,7 +1228,7 @@ void Write_Eats(FILE *fid, MSEBoxModel *bm, int ij, int id) {
 	return;
 }
 
-static void Write_Diet_Info(MSEBoxModel *bm, FILE *fid, int time, FPTYPE ****dietInfo) {
+static void Write_Diet_Info(MSEBoxModel *bm, FILE *fid, int time, double ****dietInfo) {
 
 	int pred, predStage, prey, preyStage;
 	int maxPredStage, maxPreyStage;
@@ -1297,7 +1297,7 @@ FILE * Init_InDiet_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the Inshore Data Matrix information file
  *
  */
-void Write_InDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ****indiet) {
+void Write_InDiets(FILE *fid, MSEBoxModel *bm, int ij, double ****indiet) {
 
 	if (verbose > 1)
 		fprintf(stderr, "Write inshore diet information\n");
@@ -1334,7 +1334,7 @@ FILE * Init_OffDiet_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the Offshore Data Matrix information file
  *
  */
-void Write_OffDiets(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ****offdiet) {
+void Write_OffDiets(FILE *fid, MSEBoxModel *bm, int ij, double ****offdiet) {
 
 	if (verbose > 1)
 		fprintf(stderr, "Writing offshore diet information\n");
@@ -1372,7 +1372,7 @@ FILE * Init_TL_File(MSEBoxModel *bm, char *fname) {
  *	\brief Routine to write data to the Trophic level information file
  *
  */
-void Write_TLs(FILE *fid, MSEBoxModel *bm, int ij, FPTYPE ***tl) {
+void Write_TLs(FILE *fid, MSEBoxModel *bm, int ij, double ***tl) {
 	int sp, stage;
 	int maxStage;
 	char *location[3] =

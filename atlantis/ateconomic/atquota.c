@@ -47,8 +47,8 @@
 #include <sjwlib.h>
 #include "ateconomic.h"
 
-static void Trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sellernf, int sellerns, FPTYPE demand, FPTYPE supply, int buyerMonth,
-		int sellerMonth, FPTYPE max_month_effort, FPTYPE *remain_demand, FPTYPE *remain_supply, FILE *llogfp);
+static void Trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sellernf, int sellerns, double demand, double supply, int buyerMonth,
+		int sellerMonth, double max_month_effort, double *remain_demand, double *remain_supply, FILE *llogfp);
 /**
  *
  *	\brief Get monthly price of each species in the markets - either major
@@ -61,7 +61,7 @@ static void Trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, 
  */
 void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp) {
 	int sp, nmarket, ts_id, nf, do_debug, fdv, quota_trip, do_debug_base, ns, do_stuff;
-	FPTYPE market_wgt, market_intercept, trend_coefft, month_coefft, auto_coefft, resid, FinalDV, quota, catch_count, DVscale, calcTax, discard_count;
+	double market_wgt, market_intercept, trend_coefft, month_coefft, auto_coefft, resid, FinalDV, quota, catch_count, DVscale, calcTax, discard_count;
 	double marketSalePrice;
 
 	if (verbose > 1)
@@ -277,7 +277,7 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp) {
 	int sp, nf, ns, do_debug, do_debug_base;
-	FPTYPE TAC, TACdenom, temp_correct;
+	double TAC, TACdenom, temp_correct;
 
 	if (((bm->debug == debug_econeffort) || (bm->debug == debug_econ) || (bm->debug == debug_quota)) && (bm->dayt > bm->checkstart)) {
 		do_debug_base = 1;
@@ -462,7 +462,7 @@ void Marginal_Rent_Calc(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp) {
 	int nf, ns, sp, mth, in_quota;
-	FPTYPE totLeasePrice, current_GDP, price_coefft, price_coefftsq, cost_coefft, prev_fill_coefft, prev_fill_coefftsq, part_fill_coefft, part_fill_coefftsq,
+	double totLeasePrice, current_GDP, price_coefft, price_coefftsq, cost_coefft, prev_fill_coefft, prev_fill_coefftsq, part_fill_coefft, part_fill_coefftsq,
 			bind_coefft, tac_trend_coefft, const_coefft, past_cum_catch, this_cum_catch, price, cost, last_catch, last_quota, this_quota, cumCatch,
 			last_totQuota, this_totQuota, gdp_coefft, prop_olease, prop_tlease;
 
@@ -661,7 +661,7 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Total_Catch_Value(MSEBoxModel *bm, FILE *llogfp) {
 	int nf, ns, sp;
-	FPTYPE catchval;
+	double catchval;
 
 	if (verbose > 1)
 		printf("Calculating value of the catch\n");
@@ -693,8 +693,8 @@ void Total_Catch_Value(MSEBoxModel *bm, FILE *llogfp) {
 	return;
 }
 
-FPTYPE Get_Buyer_Demand(MSEBoxModel *bm, int do_debug, int itc, int buyernf, int buyerns, int sp, FPTYPE *ownQuota, FPTYPE *leaseQuota) {
-	FPTYPE BUYEReffortschedule, BUYERexpectedCPUE, BUYERexpectedCatch, BUYERcumCatch, prop_olease, prop_tlease, BUYERownQuota, BUYERleaseQuota, sp_needed;
+double Get_Buyer_Demand(MSEBoxModel *bm, int do_debug, int itc, int buyernf, int buyerns, int sp, double *ownQuota, double *leaseQuota) {
+	double BUYEReffortschedule, BUYERexpectedCPUE, BUYERexpectedCatch, BUYERcumCatch, prop_olease, prop_tlease, BUYERownQuota, BUYERleaseQuota, sp_needed;
 	/* Buyer needs */
 	BUYEReffortschedule = bm->EffortSchedule[buyernf][buyerns][bm->MofY][expect_id];
 	BUYERexpectedCPUE = bm->BlackBook[buyernf][buyerns][sp][bm->MofY][expect_id] / (bm->EffortSchedule[buyernf][buyerns][bm->MofY][hist_id] + small_num);
@@ -724,9 +724,9 @@ FPTYPE Get_Buyer_Demand(MSEBoxModel *bm, int do_debug, int itc, int buyernf, int
 	return sp_needed;
 }
 
-FPTYPE Get_Seller_Supply(MSEBoxModel *bm, int sellernf, int sellerns, int sp, FPTYPE *ownQuota, FPTYPE *leaseQuota) {
+double Get_Seller_Supply(MSEBoxModel *bm, int sellernf, int sellerns, int sp, double *ownQuota, double *leaseQuota) {
 
-	FPTYPE SELLEReffortschedule, SELLERexpectedCPUE, SELLERexpectedCatch, SELLERcumCatch, prop_olease, prop_tlease, SELLERownQuota, SELLERleaseQuota, supply;
+	double SELLEReffortschedule, SELLERexpectedCPUE, SELLERexpectedCatch, SELLERcumCatch, prop_olease, prop_tlease, SELLERownQuota, SELLERleaseQuota, supply;
 
 	/* Seller extra holdings */
 	SELLEReffortschedule = bm->EffortSchedule[sellernf][sellerns][bm->MofY][expect_id];
@@ -766,7 +766,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
 	int nm = maxmonth - bm->MofY;
 	int ascendflag = 0;
 	int totpi = bm->K_num_subfleet * bm->K_num_fisheries * maxmonth;
-	FPTYPE scheduledEffort, TripLength, TripCost, cumCatch, expectedCatch, ownQuota, leaseQuota, priceQuota, fishprice, expectedCPUE, aggDemand, aggSupply,
+	double scheduledEffort, TripLength, TripCost, cumCatch, expectedCatch, ownQuota, leaseQuota, priceQuota, fishprice, expectedCPUE, aggDemand, aggSupply,
 			demand, supply, ExpCatch, ExpEffort, expectedIncreasedCatch, expectedDecreaseCatch, remainderQ, sp_wgt, totPlannedEffort, totPlannedCatch,
 			effThresh, max_month_effort, prop_olease, prop_tlease, friend_weight, tot_match, this_max_demand, BUYERexpectedCatch, BUYERcumCatch, BUYERownQuota,
 			BUYERleaseQuota, sp_needed, SELLERexpectedCatch, SELLERcumCatch, SELLERownQuota, SELLERleaseQuota, sp_avail, spareend, remain_demand,

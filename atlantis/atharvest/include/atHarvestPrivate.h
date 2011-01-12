@@ -14,23 +14,23 @@
  * Variables that are public to the atHarvest library.
  **/
 
-FPTYPE **k_cover;
-FPTYPE k_pattern;
-FPTYPE k_patches;
-FPTYPE k_mismatch;
+double **k_cover;
+double k_pattern;
+double k_patches;
+double k_mismatch;
 
-FPTYPE ***selectivity;
-FPTYPE ***FFCDR;
-FPTYPE ***SELchange;
-FPTYPE ***Pchange;
-FPTYPE ****Qchange;
-FPTYPE ***SWEPTchange;
-FPTYPE ****mFCchange;
+double ***selectivity;
+double ***FFCDR;
+double ***SELchange;
+double ***Pchange;
+double ****Qchange;
+double ***SWEPTchange;
+double ****mFCchange;
 
-FPTYPE ****DISCRDchange;
-FPTYPE **CatchSum;
+double ****DISCRDchange;
+double **CatchSum;
 int *checkedBox;
-FPTYPE **TotCumCatch;
+double **TotCumCatch;
 
 int **FisherySpeciesCatchFlags; /* Array to hold a flag for each fishery/species combinations to indicate which species are fished by which fisheries */
 

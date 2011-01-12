@@ -63,7 +63,7 @@
 
  27/9/2005 Added catch and effort time series usage
 
- 17/8/2006 Fixed bug with Fcocatch array where reading it in as int not FPTYPE
+ 17/8/2006 Fixed bug with Fcocatch array where reading it in as int not double
  so always effectively set to zero (in effect)
 
  5/9/2006 Removed limitation on fisheries per group, so did away
@@ -283,7 +283,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	char fisheriesfile[120];
 	char convertedXMLFileName[50];
 
-	FPTYPE totTAC = 0;
+	double totTAC = 0;
 	int fishery_id, guild, flagimposecatch, flagimposeeffort, sp, b, i, flagrecruit_sp, flagimposediscard, need_discard, nf, count_it, ij, flagF, flagfcmpa,
 			 flag_sp, flagspeffortmodel, bim, in_quota, no_mEff, has_effort, has_F, need_LeverQueue, num_years, tier;
 	int nfleets = bm->K_num_fisheries;
@@ -309,7 +309,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 		/* Create basket quota management arrays */
 		bm->sp_basket = Util_Alloc_Init_2D_Int(1, bm->K_num_tot_sp, bm->K_num_tot_sp);
 		bm->TAC_over = Util_Alloc_Init_3D_Int(1, bm->K_num_fisheries, bm->K_num_tot_sp, 0);
-		//		bm->BiTAC_sp = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, totalreg_id + 1, 6);
+		//		bm->BiTAC_sp = (double ****) alloc4d(2, bm->K_num_tot_sp, totalreg_id + 1, 6);
 		//		bm->BiTACamt = Util_Alloc_Init_4D_Double(6, 2, nfleets, bm->K_num_tot_sp, 0.0);
 		//		bm->TACamt = Util_Alloc_Init_3D_Double(2, nfleets, bm->K_num_tot_sp, 0.0);
 		//		bm->TripCatch = Util_Alloc_Init_2D_Double(nfleets, bm->K_num_tot_sp, 0.0);
@@ -322,7 +322,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/* Build global vectors ******************************************************************
-	 Using sjwlib routines for FPTYPEs and ints but spell it out in standard c for Name case */
+	 Using sjwlib routines for doubles and ints but spell it out in standard c for Name case */
 	strcpy(fisheriesfile, bm->fishprmIfname);
 
 	/* Build the converted filename */
@@ -818,7 +818,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 void Calculate_BiTAC(MSEBoxModel *bm, FILE *llogfp) {
 	int bim, sp, nreg, nf, i, fishery_id;
 	int Kreg;
-	FPTYPE sumBiTAC;
+	double sumBiTAC;
 
 	/* Read in BiTACs for use later */
 	for (bim = 0; bim < 6; bim++) {
@@ -994,7 +994,7 @@ int Is_Council_Needed(MSEBoxModel *bm, FILE *llogfp) {
 void Calculate_Effort_Depth(MSEBoxModel *bm) {
 
 	int maxdeep, totaldeep, diffdeep, layerk, ij, b, k, nf;
-	FPTYPE vertdistrib, sumnz1, sumnz2;
+	double vertdistrib, sumnz1, sumnz2;
 
 	maxdeep = bm->wcnz;
 	for (b = 0; b < bm->wcnz; b++) {
@@ -1050,7 +1050,7 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 	/* These are always allocated even if the management option is off */
 	bm->reg_season = (int *) i_alloc1d(bm->K_num_reg);
 	bm->phased_out = Util_Alloc_Init_2D_Double(nfleets, bm->K_num_tot_sp, 1.0);
-	bm->BiTAC_sp = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, totalreg_id + 1, 6);
+	bm->BiTAC_sp = (double ****) alloc4d(2, bm->K_num_tot_sp, totalreg_id + 1, 6);
 	bm->BiTACamt = Util_Alloc_Init_4D_Double(6, 2, nfleets, bm->K_num_tot_sp, 0.0);
 	bm->TACamt = Util_Alloc_Init_3D_Double(2, nfleets, bm->K_num_tot_sp, 0.0);
 	bm->TripCatch = Util_Alloc_Init_2D_Double(nfleets, bm->K_num_tot_sp, 0.0);

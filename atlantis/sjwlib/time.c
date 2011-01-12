@@ -114,10 +114,10 @@ caldat(long int julian, int *mm, int *id, int *iyyy)
   * @param mi minute of hour.
   * @param s seconds of minute.
   */
-FPTYPE tojul(int y, int mo, int d, int h, int mi, int s)
+double tojul(int y, int mo, int d, int h, int mi, int s)
 {
-	FPTYPE j;
-	FPTYPE frac;
+	double j;
+	double frac;
 
 	j = julday(mo,d,y);
 	frac = ((h*60.0 + mi)*60.0 + s)/86400.0;
@@ -134,10 +134,10 @@ FPTYPE tojul(int y, int mo, int d, int h, int mi, int s)
   * @param mi pointer to returned minute of hour.
   * @param s pointer to returned seconds of minute.
   */
-void todat(FPTYPE j, int *y, int *mo, int *d, int *h, int *mi, int *s)
+void todat(double j, int *y, int *mo, int *d, int *h, int *mi, int *s)
 {
 	long ij;
-	FPTYPE sec;
+	double sec;
 
 	ij = (long)(floor(j+0.5));
 	caldat(ij,mo,d,y);
@@ -158,7 +158,7 @@ void todat(FPTYPE j, int *y, int *mo, int *d, int *h, int *mi, int *s)
 	    *h += 1;
 	}
 	if( *h >= 24 ) {
-	    FPTYPE j = tojul(*y,*mo,*d,0,0,0) + 1;
+	    double j = tojul(*y,*mo,*d,0,0,0) + 1;
 	    caldat((long)j,mo,d,y);
 	    *h -= 24;
 	}
@@ -169,7 +169,7 @@ void todat(FPTYPE j, int *y, int *mo, int *d, int *h, int *mi, int *s)
 
 struct {
     char *unit;
-    FPTYPE mult;
+    double mult;
 } sec_conv[] = {
     { "us", 0.000001 },
     { "usec", 0.000001 },
@@ -196,10 +196,10 @@ struct {
   * @param sec seconds.
   * @return non-zero if successful.
   */
-int strtosecs(char *str, FPTYPE *sec)
+int strtosecs(char *str, double *sec)
 {
     int n;
-    FPTYPE v;
+    double v;
     char u[MAXLINELEN];
 
     n = sscanf(str,"%lf %s",&v,u);
@@ -242,15 +242,15 @@ int strtosecs(char *str, FPTYPE *sec)
   * @param n Number of times.
   * @return non-zero if successful.
   */
-void ChangeTimeUnits(char *oepoch, char *nepoch, FPTYPE *times, int n)
+void ChangeTimeUnits(char *oepoch, char *nepoch, double *times, int n)
 {
     char buf[MAXLINELEN];
-    FPTYPE oscale = 0.0;
-    FPTYPE ooffset = 0.0;
-    FPTYPE nscale = 0.0;
-    FPTYPE noffset = 0.0;
-    FPTYPE scale = 0.0;
-    FPTYPE offset = 0.0;
+    double oscale = 0.0;
+    double ooffset = 0.0;
+    double nscale = 0.0;
+    double noffset = 0.0;
+    double scale = 0.0;
+    double offset = 0.0;
     int i;
 
     /* Compute the scaling and offset (in julian seconds) for the old epoch. */
@@ -285,13 +285,13 @@ char datestring[] = "1995-12-29 10:01:00";
   * @param u units.
   * @return ISO formated date/time string.
   */
-char *TimeToDate(FPTYPE t, char *u)
+char *TimeToDate(double t, char *u)
 {
     char units[] = "1 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX";
-    FPTYPE mult;
+    double mult;
     int y, mo, d;
     int h, mi, s;
-    FPTYPE j = DateToJulian(u);
+    double j = DateToJulian(u);
 
     /* Read units, convert to seconds */
     if( sscanf(u,"%10s since %*d-%*d-%*d",&units[2]) != 1 )
@@ -322,12 +322,12 @@ char *TimeToDate(FPTYPE t, char *u)
   * @param u units in ISO date/time format (YYYY-MM-DD HH:MM:SS).
   * @return julian seconds.
   */
-FPTYPE DateToTime(char *d, char *u)
+double DateToTime(char *d, char *u)
 {
-    FPTYPE e;
-    FPTYPE j;
-    FPTYPE t;
-    FPTYPE mult;
+    double e;
+    double j;
+    double t;
+    double mult;
     char buf[MAXLINELEN];
 
     /* Convert date and units to respective Julian days */
@@ -352,11 +352,11 @@ FPTYPE DateToTime(char *d, char *u)
   * @param d date and time in ISO date/time format (YYYY-MM-DD HH:MM:SS).
   * @return julian seconds.
   */
-FPTYPE DateToJulian(char *d)
+double DateToJulian(char *d)
 {
     int y, mo, day;
     int h, mi, s;
-    FPTYPE j;
+    double j;
     char *p;
 
     /* Strip "units since", if present */

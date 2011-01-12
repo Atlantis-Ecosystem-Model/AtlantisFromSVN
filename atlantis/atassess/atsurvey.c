@@ -84,7 +84,7 @@ static void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp);
 static void FishEstimates(MSEBoxModel *bm, FILE *ofp);
 static void FisheriesRecords(MSEBoxModel *bm, FILE *ofp);
 
-static FPTYPE Selectivity(MSEBoxModel *bm, FPTYPE li, int i, FPTYPE av, int err, FILE *ofp);
+static double Selectivity(MSEBoxModel *bm, double li, int i, double av, int err, FILE *ofp);
 
 /**
  * \brief This reads in the value of the tracer at each timestep as well as the
@@ -127,7 +127,7 @@ static void SamplePhysicalProperty(MSEBoxModel *bm, int propertyIndex, int bb, i
  */
 void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp) {
 	int bb, b, i, j, z, chrt, flag, sampleIndex;
-	FPTYPE raw, sample, k_avg, k_var, min, correct_size;
+	double raw, sample, k_avg, k_var, min, correct_size;
 	int sp;
 	int detIndex;
 
@@ -389,9 +389,9 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp) {
 void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp) {
 
 	int chrt, b, z, i, j, k, bb, nsample, samplen1, samplen2, sp, ltc, cage, fishery_id;
-	FPTYPE wgt, lngth, raw, sample, sampleN, sampleW, rawn, sum, vol;
+	double wgt, lngth, raw, sample, sampleN, sampleW, rawn, sum, vol;
 	int lbin;
-	/* FPTYPE correct_size = 0; Not used here as all vertebrates corrected at the end of FishEstimates() */
+	/* double correct_size = 0; Not used here as all vertebrates corrected at the end of FishEstimates() */
 
 	int cmaxage = bm->maxage - 1;
 	int cmaxsize = bm->K_num_size - 1;
@@ -775,7 +775,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp) {
  **/
 void FisheriesRecords(MSEBoxModel *bm, FILE *ofp) {
 	int b, i, k, z, samplen1, samplen2, chrt, j, bb, nsample, sp, fishery_id, flagspeffortmodel, nf, ltc, ij;
-	FPTYPE raw, sample, rawwgt, wgt, lngth, correct_size;
+	double raw, sample, rawwgt, wgt, lngth, correct_size;
 	int cmaxsize = bm->K_num_size - 1;
 
 	int Yr = (int) floor(ROUNDGUARD + ((bm->dayt - bm->tassessstart) / 365.0));
@@ -1103,7 +1103,7 @@ void FisheriesRecords(MSEBoxModel *bm, FILE *ofp) {
  */
 void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 	int chrt, z, b, bb, i, j, k, samplen1, samplen2, nsample, sp, diffdz, nzk, relk, ltc, cage, matage, fishery_id, sp_AgeClassSize, stock_id, ai;
-	FPTYPE rawn, sample, rawwgt, q, lngth, avail, bioms, wgt, rawlngth, vol, raw, sum, step1, eaten, min, raw1, raw2, contrib1, contrib2, correct_size;
+	double rawn, sample, rawwgt, q, lngth, avail, bioms, wgt, rawlngth, vol, raw, sum, step1, eaten, min, raw1, raw2, contrib1, contrib2, correct_size;
 
 	int cmaxage = bm->maxage - 1;
 	int cmaxsize = bm->K_num_size - 1;
@@ -1487,7 +1487,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
  Also returns the size class the animal was sorted into so that condition factors can be stored
  for that animal in the entries for that size class
  */
-void Sort_Length_Weight(MSEBoxModel *bm, int casetype, int flag, int ni, int z, int i, int fishery_id, FPTYPE l, FPTYPE num, FPTYPE w, int ci, int id,
+void Sort_Length_Weight(MSEBoxModel *bm, int casetype, int flag, int ni, int z, int i, int fishery_id, double l, double num, double w, int ci, int id,
 		int *lengthclass, FILE *ofp) {
 	int chk = 0, k = 0;
 	double val = 0, q = 0;
@@ -1547,9 +1547,9 @@ void Sort_Length_Weight(MSEBoxModel *bm, int casetype, int flag, int ni, int z, 
 /**
  * \brief Age sampled fish and create age length key
  */
-void Length_Age_Key(MSEBoxModel *bm, int z, int i, int ni, FPTYPE l, int c, int cmax, FPTYPE n, int id) {
+void Length_Age_Key(MSEBoxModel *bm, int z, int i, int ni, double l, int c, int cmax, double n, int id) {
 	int chk = 0, k = 0, samplec;
-	FPTYPE val, sample;
+	double val, sample;
 
 	sample = Assess_Add_Error(flagage, c, k_avgage, k_varage);
 	samplec = (int) (sample);
@@ -1570,8 +1570,8 @@ void Length_Age_Key(MSEBoxModel *bm, int z, int i, int ni, FPTYPE l, int c, int 
 	}
 }
 
-FPTYPE Assess_Add_Error(int er_case, FPTYPE true_val, FPTYPE a, FPTYPE v) {
-	FPTYPE rndnum, ans, step1, step2, step3;
+double Assess_Add_Error(int er_case, double true_val, double a, double v) {
+	double rndnum, ans, step1, step2, step3;
 	int idum;
 
 	return true_val;
@@ -1605,8 +1605,8 @@ FPTYPE Assess_Add_Error(int er_case, FPTYPE true_val, FPTYPE a, FPTYPE v) {
 	return (ans);
 }
 
-FPTYPE Get_Length(FPTYPE w, int sp) {
-	FPTYPE ans, wgt, w_on_a, lt, bpow;
+double Get_Length(double w, int sp) {
+	double ans, wgt, w_on_a, lt, bpow;
 
 	wgt = w * 5.7 * mg_2_g;
 	w_on_a = wgt / FunctGroupArray[sp].speciesParams[allometic_li_a_id];
@@ -1621,8 +1621,8 @@ FPTYPE Get_Length(FPTYPE w, int sp) {
 /**
  * Never used.
  */
-FPTYPE Get_Weight(FPTYPE l, int sp) {
-	FPTYPE ans, wgt, bpow;
+double Get_Weight(double l, int sp) {
+	double ans, wgt, bpow;
 
 	bpow = FunctGroupArray[sp].speciesParams[allometic_li_b_id];
 	wgt = FunctGroupArray[sp].speciesParams[allometic_li_a_id] * pow(l, bpow);
@@ -1631,10 +1631,10 @@ FPTYPE Get_Weight(FPTYPE l, int sp) {
 	return (ans);
 }
 
-FPTYPE Selectivity(MSEBoxModel *bm, FPTYPE li, int i, FPTYPE av, int err, FILE *ofp) {
+double Selectivity(MSEBoxModel *bm, double li, int i, double av, int err, FILE *ofp) {
 
 	int q_curve;
-	FPTYPE ans, q_lsm, q_sigma, step1, step2, step3, raw, sample, bpow, apow;
+	double ans, q_lsm, q_sigma, step1, step2, step3, raw, sample, bpow, apow;
 
 	q_curve = (int) (bm->FISHERYprms[i][assess_selcurve_id]);
 	q_lsm = bm->FISHERYprms[i][q_lsm_id];

@@ -26,11 +26,6 @@
 #include <sjwlib.h>
 #include <netcdf.h>
 #include <ateconomic.h>
-#include "convertXML.h"
-#include <libxml/xmlmemory.h>
-#include <libxml/parser.h>
-#include <libxml/xpath.h>
-
 
 
 #define numEconIndicators 31
@@ -74,7 +69,7 @@ void readEconIndicatorParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 	int fisheryIndex;
 	xmlNodePtr attributeGroup;
 	int index;
-	FPTYPE *values = 0;
+	double *values = 0;
 	int ns;
 
 	index = Util_XML_Get_Fishery_Param_Index(econIndicatorInputs, numEconIndicators, paramID);
@@ -232,7 +227,7 @@ void Read_ByCatch_Incentives_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr roo
 }
 
 static void Read_Market_Value(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int paramIndex) {
-	FPTYPE *values = 0;
+	double *values = 0;
 	int index, sp;
 	xmlNodePtr attributeNode;
 	char str[100];
@@ -256,7 +251,7 @@ static void Read_Market_Value(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 static void Read_Monthly_Market_Value(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	char str[100];
 	int sp, index, month;
-	FPTYPE *values = 0;
+	double *values = 0;
 	xmlNodePtr groupingNode, attributeNode;
 
 	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "MonthlyMarket");
@@ -391,7 +386,7 @@ void Read_Quota_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 }
 
 static void Read_Functional_Reponse(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int paramIndex) {
-	FPTYPE *values = 0;
+	double *values = 0;
 	int index, i;
 	xmlNodePtr attributeNode;
 
@@ -438,7 +433,7 @@ void Read_Econ_Indicators_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 void Read_Subfleet_Characteristics_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
 	int index;
-	FPTYPE *values = 0;
+	double *values = 0;
 	xmlNodePtr groupingNode, subGroupingNode, fuelNode, debtNode;
 
 	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Subfleet_Characteristics");
@@ -517,7 +512,7 @@ void Read_Subfleet_Characteristics_XML(MSEBoxModel *bm, char *fileName, xmlNodeP
 
 void Read_Own_Quota_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
-	FPTYPE *values = 0;
+	double *values = 0;
 	int sp, index, i;
 	xmlNodePtr groupingNode, attributeNode;
 	char str[500];
@@ -549,7 +544,7 @@ void Read_Own_Quota_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
 void Read_Black_Book_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
-	FPTYPE *values = 0;
+	double *values = 0;
 	int sp, index, i, monthIndex, fisheryIndex;
 	xmlNodePtr groupingNode, subGroupingNode, attributeNode, monthNode;
 	char str[500];
@@ -635,7 +630,7 @@ void Read_Management_Costs_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootn
 void Read_Dan_Holland_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
 	int sp, i, fisheryIndex, ns;
-	FPTYPE *values = 0;
+	double *values = 0;
 	xmlNodePtr groupingNode, subGroupingNode;
 
 	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "DanHolland");

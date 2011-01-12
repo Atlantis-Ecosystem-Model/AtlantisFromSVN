@@ -145,7 +145,7 @@ void Init_Attribute_Array(MSEBoxModel *bm, FILE *ofp, int id) {
  */
 void Calculate_Attribute_Values(MSEBoxModel *bm, FILE *ofp) {
 	int b, k, sp, jj, matage, nt;
-	FPTYPE step1, newnums, scalarsum;
+	double step1, newnums, scalarsum;
 
 	nt = (int) (bm->dt / 86400.0);
 
@@ -221,7 +221,7 @@ void Calculate_Attribute_Values(MSEBoxModel *bm, FILE *ofp) {
 void Invertebrate_Attributes(MSEBoxModel *bm) {
 	int sp;
 	int bb, b, i, z;
-	FPTYPE sample, min;
+	double sample, min;
 	int detIndex;
 
 	/* Scientific sampling */
@@ -308,7 +308,7 @@ void Invertebrate_Attributes(MSEBoxModel *bm) {
 void Charismatic_Attributes(MSEBoxModel *bm, FILE *ofp) {
 
 	int chrt, b, z, i, j, k, indx, bb, nraw, sp, naa, nsubages, ninsubage, ltc, cage, fishery_id, lbin;
-	FPTYPE wgt, lngth, raw, sum, vol, rawN, rawW;
+	double wgt, lngth, raw, sum, vol, rawN, rawW;
 	int cmaxage = bm->maxage - 1;
 	int cmaxsize = bm->K_num_size - 1;
 
@@ -563,7 +563,7 @@ void Charismatic_Attributes(MSEBoxModel *bm, FILE *ofp) {
  */
 void Fisheries_Attributes(MSEBoxModel *bm, FILE *ofp) {
 	int b, i, k, z, chrt, j, bb, nraw, nf, ij, fishery_id, flagspeffortmodel, sp, ltc;
-	FPTYPE raw, wgt, lngth, correct_size;
+	double raw, wgt, lngth, correct_size;
 	int cmaxsize = bm->K_num_size - 1;
 
 	if (verbose) {
@@ -775,7 +775,7 @@ void Fisheries_Attributes(MSEBoxModel *bm, FILE *ofp) {
  */
 void Fish_Attributes(MSEBoxModel *bm, FILE *ofp) {
 	int chrt, z, b, bb, i, j, k, indx, nraw, naa, sp, ltc, nsubages, cage, ninsubage, matage, fishery_id;
-	FPTYPE lngth, bioms, raw, wgt, sum, step1, eaten, min, raw1, raw2, contrib1, contrib2, vol, correct_size;
+	double lngth, bioms, raw, wgt, sum, step1, eaten, min, raw1, raw2, contrib1, contrib2, vol, correct_size;
 
 	int cmaxage = bm->maxage - 1;
 	int cmaxsize = bm->K_num_size - 1;
@@ -1009,7 +1009,7 @@ void Fish_Attributes(MSEBoxModel *bm, FILE *ofp) {
 /**
  * \brief Add the values in the dietArray to the targetArray.
  */
-static void Add_Diet_Info(MSEBoxModel *bm, FPTYPE ****targetArray, FPTYPE ****dietArray) {
+static void Add_Diet_Info(MSEBoxModel *bm, double ****targetArray, double ****dietArray) {
 	int prey, preyStage, pred, predStage;
 
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
@@ -1029,7 +1029,7 @@ static void Add_Diet_Info(MSEBoxModel *bm, FPTYPE ****targetArray, FPTYPE ****di
 /**
  *  \brief Calculate the overall diet composition matrix.
  */
-void Calculate_Overall_Diet_Composition(MSEBoxModel *bm, FPTYPE ****totDiet, FPTYPE ****indiet, FPTYPE ****offdiet) {
+void Calculate_Overall_Diet_Composition(MSEBoxModel *bm, double ****totDiet, double ****indiet, double ****offdiet) {
 
 	int pred, predStage, prey, preyStage;
 	/* Overall diet composition */
@@ -1053,7 +1053,7 @@ void Calculate_Overall_Diet_Composition(MSEBoxModel *bm, FPTYPE ****totDiet, FPT
  */
 void Calculate_Real_Stomachs(MSEBoxModel *bm, FILE *ofp) {
 	int bb, b, z;
-	FPTYPE d;
+	double d;
 
 	if (verbose)
 		fprintf(stderr, "Calculating true diet matrix\n");

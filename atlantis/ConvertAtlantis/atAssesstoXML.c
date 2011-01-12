@@ -29,11 +29,7 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
-//#include <atAssessLib.h>
 #include "convertXML.h"
-#include <libxml/xmlmemory.h>
-#include <libxml/parser.h>
-#include <libxml/xpath.h>
 
 char *habitatStrings[] =
 	{ "WC", "SED" };

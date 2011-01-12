@@ -42,40 +42,40 @@
   * @param ecs First eccentricity squared of Earth.
   * @return Distance.
   */
-FPTYPE inv_robbins(FPTYPE x1, FPTYPE y1, FPTYPE z1,
-		   FPTYPE x2, FPTYPE y2, FPTYPE z2,
-	           FPTYPE a, FPTYPE ecs)
+double inv_robbins(double x1, double y1, double z1,
+		   double x2, double y2, double z2,
+	           double a, double ecs)
 {
-      FPTYPE eps=ecs/(1-ecs);
-      FPTYPE sp1=sin(y1);
-      FPTYPE sp2=sin(y2);
-      FPTYPE f1=a/sqrt(1-ecs*sp1*sp1);
-      FPTYPE f2=a/sqrt(1-ecs*sp2*sp2);
-      FPTYPE cp1=cos(y1);
-      FPTYPE cdl=cos(x2-x1);
-      FPTYPE sdl=sin(x2-x1);
-      FPTYPE t=((1-ecs)*sp2+ecs*sp1*f1/f2)/cos(y2);
-      FPTYPE tau1=cp1*t-sp1*cdl;
-      FPTYPE chi=sqrt(tau1*tau1+sdl*sdl);
-      FPTYPE sig=asin(chi/sqrt(1+t*t));
-      FPTYPE caz=tau1/chi;
-      FPTYPE dum=cp1*caz;
-      FPTYPE h2=dum*dum*eps;
-      FPTYPE dum1=f1*sig;
-      FPTYPE dums=dum1;
-      FPTYPE sigp=sig*sig;
-      FPTYPE dum3=-sigp*h2*(1-h2)*0.16666666666666667;
-      FPTYPE dum2=dum1*dum3;
+      double eps=ecs/(1-ecs);
+      double sp1=sin(y1);
+      double sp2=sin(y2);
+      double f1=a/sqrt(1-ecs*sp1*sp1);
+      double f2=a/sqrt(1-ecs*sp2*sp2);
+      double cp1=cos(y1);
+      double cdl=cos(x2-x1);
+      double sdl=sin(x2-x1);
+      double t=((1-ecs)*sp2+ecs*sp1*f1/f2)/cos(y2);
+      double tau1=cp1*t-sp1*cdl;
+      double chi=sqrt(tau1*tau1+sdl*sdl);
+      double sig=asin(chi/sqrt(1+t*t));
+      double caz=tau1/chi;
+      double dum=cp1*caz;
+      double h2=dum*dum*eps;
+      double dum1=f1*sig;
+      double dums=dum1;
+      double sigp=sig*sig;
+      double dum3=-sigp*h2*(1-h2)*0.16666666666666667;
+      double dum2=dum1*dum3;
       dums=dums+dum2;
       if((fabs(dum2) > EABS) && (fabs(dum3) > EPROP)) {
-	FPTYPE gh;
+	double gh;
         sigp=sigp*sig;
         gh=sp1*dum*eps;
         dum3=sigp*gh*(1-2*h2)*0.125;
         dum2=dum1*dum3;
         dums=dums+dum2;
         if((fabs(dum2) > EABS) && (fabs(dum3) > EPROP)) {
-	  FPTYPE g2;
+	  double g2;
           sigp=sigp*sig;
           g2=sp1*sp1*eps;
           dum3=sigp*(h2*(4-7*h2)-3*g2*(1-7*h2))*8.3333333333333333e-3;
@@ -108,31 +108,31 @@ FPTYPE inv_robbins(FPTYPE x1, FPTYPE y1, FPTYPE z1,
   * @param x2 Pointer to computed longitude.
   * @param y2 Pointer to computed latitude.
   */
-void sodanos(FPTYPE x1, FPTYPE y1, FPTYPE az1, FPTYPE s,
-		 FPTYPE a, FPTYPE e2, FPTYPE *x2, FPTYPE *y2)
+void sodanos(double x1, double y1, double az1, double s,
+		 double a, double e2, double *x2, double *y2)
 {
-FPTYPE term1, term2, term3, term4, term5;
-FPTYPE phi0, sinphi0, cosphi0, v, omega, sinbeta2, cosbeta2;
-FPTYPE e4 = e2*e2;
-FPTYPE e22 = e2/2;
-FPTYPE e24 = e2/4;
-FPTYPE f = (1.0 - sqrt(1.0-e2));
-FPTYPE f2 = f*f;
-FPTYPE b = a*(1-f);
-FPTYPE beta1 = atan(tan(y1)*(1-f));
-FPTYPE sinbeta1 = sin(beta1);
-FPTYPE sin2beta1 = sinbeta1*sinbeta1;
-FPTYPE cosbeta1 = cos(beta1);
-FPTYPE saz = sin(az1);
-FPTYPE caz = cos(az1);
-FPTYPE cosbeta0=cosbeta1*saz;
-FPTYPE g = cosbeta1*caz;
-FPTYPE m1 = (1+e22*sin2beta1)*(1-cosbeta0*cosbeta0);
-FPTYPE phis = s/b;
-FPTYPE sinphis = sin(phis);
-FPTYPE cosphis = cos(phis);
-FPTYPE cos2phis = cosphis*cosphis;
-FPTYPE a1 = (1+e22*sin2beta1)*(sin2beta1*cosphis+g*sinbeta1*sinphis);
+double term1, term2, term3, term4, term5;
+double phi0, sinphi0, cosphi0, v, omega, sinbeta2, cosbeta2;
+double e4 = e2*e2;
+double e22 = e2/2;
+double e24 = e2/4;
+double f = (1.0 - sqrt(1.0-e2));
+double f2 = f*f;
+double b = a*(1-f);
+double beta1 = atan(tan(y1)*(1-f));
+double sinbeta1 = sin(beta1);
+double sin2beta1 = sinbeta1*sinbeta1;
+double cosbeta1 = cos(beta1);
+double saz = sin(az1);
+double caz = cos(az1);
+double cosbeta0=cosbeta1*saz;
+double g = cosbeta1*caz;
+double m1 = (1+e22*sin2beta1)*(1-cosbeta0*cosbeta0);
+double phis = s/b;
+double sinphis = sin(phis);
+double cosphis = cos(phis);
+double cos2phis = cosphis*cosphis;
+double a1 = (1+e22*sin2beta1)*(sin2beta1*cosphis+g*sinbeta1*sinphis);
 
    term1 = a1*(-e22*sinphis);
    term2 = m1*(-e24*phis + e24*sinphis*cosphis);
@@ -172,27 +172,27 @@ FPTYPE a1 = (1+e22*sin2beta1)*(sin2beta1*cosphis+g*sinbeta1*sinphis);
   * @param a Semi-major axis of Earth.
   * @param e2 First eccentricity squared of Earth.
   */
-FPTYPE inv_sodanos(FPTYPE x1, FPTYPE y1, FPTYPE x2, FPTYPE y2,
-		 FPTYPE a, FPTYPE e2)
+double inv_sodanos(double x1, double y1, double x2, double y2,
+		 double a, double e2)
 {
-FPTYPE term1, term2, term3, term4, term5, term6;
-FPTYPE sinphi, cosphi, tanphi, phi, c, m;
-FPTYPE f = (1.0 - sqrt(1.0-e2));
-FPTYPE f1 = f+f*f;
-FPTYPE f2 = f*f/2;
-FPTYPE f3 = f1/2;
-FPTYPE f4 = f*f/8;
-FPTYPE f5 = f*f/16;
-FPTYPE beta1 = atan(tan(y1)*(1-f));
-FPTYPE beta2 = atan(tan(y2)*(1-f));
-FPTYPE sinbeta1 = sin(beta1);
-FPTYPE sinbeta2 = sin(beta2);
-FPTYPE cosbeta1 = cos(beta1);
-FPTYPE cosbeta2 = cos(beta2);
-FPTYPE omega = x2-x1;
-FPTYPE sinomega = sin(omega);
-FPTYPE cosomega = cos(omega);
-FPTYPE b = a*(1-f);
+double term1, term2, term3, term4, term5, term6;
+double sinphi, cosphi, tanphi, phi, c, m;
+double f = (1.0 - sqrt(1.0-e2));
+double f1 = f+f*f;
+double f2 = f*f/2;
+double f3 = f1/2;
+double f4 = f*f/8;
+double f5 = f*f/16;
+double beta1 = atan(tan(y1)*(1-f));
+double beta2 = atan(tan(y2)*(1-f));
+double sinbeta1 = sin(beta1);
+double sinbeta2 = sin(beta2);
+double cosbeta1 = cos(beta1);
+double cosbeta2 = cos(beta2);
+double omega = x2-x1;
+double sinomega = sin(omega);
+double cosomega = cos(omega);
+double b = a*(1-f);
 
    term1 = sinomega*cosbeta2;
    term2 = sinbeta2*cosbeta1 - sinbeta1*cosbeta2*cosomega;
@@ -225,23 +225,23 @@ FPTYPE b = a*(1-f);
   * @param a Semi-major axis of Earth.
   * @param e2 First eccentricity squared of Earth.
   */
-FPTYPE inv_sodanos_angles(FPTYPE x1, FPTYPE y1, FPTYPE x2, FPTYPE y2,
-		 FPTYPE a, FPTYPE e2, FPTYPE *raz)
+double inv_sodanos_angles(double x1, double y1, double x2, double y2,
+		 double a, double e2, double *raz)
 {
-FPTYPE term1, term2, term3;
-FPTYPE sinphi, cosphi, tanphi, phi, c, m, v, sinv, cosv, az1, az2;
-FPTYPE f = (1.0 - sqrt(1.0-e2));
-FPTYPE f1 = f+f*f;
-FPTYPE f2 = f*f/2;
-FPTYPE beta1 = atan(tan(y1)*(1-f));
-FPTYPE beta2 = atan(tan(y2)*(1-f));
-FPTYPE sinbeta1 = sin(beta1);
-FPTYPE sinbeta2 = sin(beta2);
-FPTYPE cosbeta1 = cos(beta1);
-FPTYPE cosbeta2 = cos(beta2);
-FPTYPE omega = x2-x1;
-FPTYPE sinomega = sin(omega);
-FPTYPE cosomega = cos(omega);
+double term1, term2, term3;
+double sinphi, cosphi, tanphi, phi, c, m, v, sinv, cosv, az1, az2;
+double f = (1.0 - sqrt(1.0-e2));
+double f1 = f+f*f;
+double f2 = f*f/2;
+double beta1 = atan(tan(y1)*(1-f));
+double beta2 = atan(tan(y2)*(1-f));
+double sinbeta1 = sin(beta1);
+double sinbeta2 = sin(beta2);
+double cosbeta1 = cos(beta1);
+double cosbeta2 = cos(beta2);
+double omega = x2-x1;
+double sinomega = sin(omega);
+double cosomega = cos(omega);
 
    term1 = sinomega*cosbeta2;
    term2 = sinbeta2*cosbeta1 - sinbeta1*cosbeta2*cosomega;
@@ -279,7 +279,7 @@ FPTYPE cosomega = cos(omega);
   * @param y2 Latitude at point 2.
   * @return great circle distance on sphere.
   */
-FPTYPE gc_distance(FPTYPE x1, FPTYPE y1, FPTYPE x2, FPTYPE y2)
+double gc_distance(double x1, double y1, double x2, double y2)
 {
    return 1852.0*60*(180.0/M_PI)
 	*acos(sin(y1)*sin(y2)+cos(y1)*cos(y2)*cos(x2-x1));
@@ -296,13 +296,13 @@ FPTYPE gc_distance(FPTYPE x1, FPTYPE y1, FPTYPE x2, FPTYPE y2)
   * @param alon Auxillary longitude (radians).
   * @param alat Auxillary latitude (radians).
   */
-void fwd_spherical_rot(FPTYPE elon, FPTYPE elat, FPTYPE plon, FPTYPE plat,
-		       FPTYPE *alon, FPTYPE *alat)
+void fwd_spherical_rot(double elon, double elat, double plon, double plat,
+		       double *alon, double *alat)
 {
-   FPTYPE dl = elon - plon;
-   FPTYPE sinplat = sin(plat);
-   FPTYPE cosplat = cos(plat);
-   FPTYPE cosdl = cos(dl);
+   double dl = elon - plon;
+   double sinplat = sin(plat);
+   double cosplat = cos(plat);
+   double cosdl = cos(dl);
    *alon = 2*M_PI - atan2(sin(dl),(cosplat*tan(elat) - sinplat*cosdl));
    *alat = asin(sin(elat)*sinplat + cos(elat)*cosplat*cosdl);
 }
@@ -318,12 +318,12 @@ void fwd_spherical_rot(FPTYPE elon, FPTYPE elat, FPTYPE plon, FPTYPE plat,
   * @param elon Equitorial longitude (radians).
   * @param elat Equitorial latitude (radians).
   */
-void inv_spherical_rot(FPTYPE alon, FPTYPE alat, FPTYPE plon, FPTYPE plat,
-		       FPTYPE *elon, FPTYPE *elat)
+void inv_spherical_rot(double alon, double alat, double plon, double plat,
+		       double *elon, double *elat)
 {
-   FPTYPE sinplat = sin(plat);
-   FPTYPE cosplat = cos(plat);
-   FPTYPE cosalon = cos(alon);
+   double sinplat = sin(plat);
+   double cosplat = cos(plat);
+   double cosalon = cos(alon);
    alon = 2*M_PI - alon;
    *elat = asin(sinplat*sin(alat) + cosplat*cos(alat)*cosalon);
    *elon = atan2(sin(alon),(cosplat*tan(alat) - sinplat*cosalon)) + plon;
@@ -331,23 +331,23 @@ void inv_spherical_rot(FPTYPE alon, FPTYPE alat, FPTYPE plon, FPTYPE plat,
 
 #if TEST
 void main(int argc, char *argv[]) {
-    FPTYPE x1 = 150*M_PI/180.0;
-    FPTYPE y1 = -30*M_PI/180.0;
-    FPTYPE x2 = 151*M_PI/180.0;
-    FPTYPE y2 = -80*M_PI/180.0;
-    FPTYPE a = 6378160.0;
-    FPTYPE f = 1/298.25;
-    FPTYPE e2 = 2*f - f*f;
-    FPTYPE lat, lon;
-    FPTYPE plat = 90*M_PI/180.0;
-    FPTYPE plon = 0*M_PI/180.0;
-    FPTYPE tlon, tlat;
-    FPTYPE az2;
+    double x1 = 150*M_PI/180.0;
+    double y1 = -30*M_PI/180.0;
+    double x2 = 151*M_PI/180.0;
+    double y2 = -80*M_PI/180.0;
+    double a = 6378160.0;
+    double f = 1/298.25;
+    double e2 = 2*f - f*f;
+    double lat, lon;
+    double plat = 90*M_PI/180.0;
+    double plon = 0*M_PI/180.0;
+    double tlon, tlat;
+    double az2;
 
-    FPTYPE rdist = inv_robbins(x1, y1, 0.0, x2, y2, 0.0, a, e2);
-    FPTYPE sdist = inv_sodanos(x1, y1, x2, y2, a, e2);
-    FPTYPE az1 = inv_sodanos_angles(x1, y1, x2, y2, a, e2, &az2);
-    FPTYPE gcdist = gc_distance(x1, y1, x2, y2);
+    double rdist = inv_robbins(x1, y1, 0.0, x2, y2, 0.0, a, e2);
+    double sdist = inv_sodanos(x1, y1, x2, y2, a, e2);
+    double az1 = inv_sodanos_angles(x1, y1, x2, y2, a, e2, &az2);
+    double gcdist = gc_distance(x1, y1, x2, y2);
 
     printf("Robbins distance = %e\n", rdist);
     printf("Sodanos distance = %e\n", sdist);

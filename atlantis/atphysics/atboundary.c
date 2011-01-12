@@ -19,11 +19,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					FPTYPE blahblah;
+					double blahblah;
 					
 					to
 
-					void routine_name(int blah, FPTYPE blahblah)
+					void routine_name(int blah, double blahblah)
 *********************************************************************/
 
 #include <stdio.h>
@@ -36,7 +36,7 @@
  * values for all tracers stays constant at the value that
  * was read at the start of the model run.
  */
-void boundaries(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogfp)
+void boundaries(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp)
 {
     int b = 0;
     int k = 0;

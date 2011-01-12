@@ -22,9 +22,6 @@
 #include <atUtilLib.h>
 #include <atImplementationLib.h>
 #include "convertXML.h"
-#include <libxml/xmlmemory.h>
-#include <libxml/parser.h>
-#include <libxml/xpath.h>
 
 void ManagementImplementationChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 

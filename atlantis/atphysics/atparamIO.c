@@ -36,11 +36,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					FPTYPE blahblah;
+					double blahblah;
 
 					to
 
-					void routine_name(int blah, FPTYPE blahblah)
+					void routine_name(int blah, double blahblah)
 
 
   					29/3/2004 Added bm->DIN_id so can track "stock size" of DIN,
@@ -76,6 +76,7 @@
 #include <math.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
+#include <atUtilLib.h>
 
 
 void readRunParams(char *name, MSEBoxModel *bm)
@@ -274,8 +275,8 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	/* In case of emergencies (such as emocc) have vertebrate density scalar
 	to bring values in cdf up to actual values intended */
 
-	bm->init_scalar = (FPTYPE *)alloc1d(bm->K_num_tot_sp);
-	//init_scalari = (FPTYPE *)alloc1d(bm->K_num_tot_sp);
+	bm->init_scalar = (double *)alloc1d(bm->K_num_tot_sp);
+	//init_scalari = (double *)alloc1d(bm->K_num_tot_sp);
 
 	readkeyprm_i(fp,"flagscaleinit",&bm->flagscaleinit);
 	if(bm->flagscaleinit){

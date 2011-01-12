@@ -217,8 +217,8 @@
 #include <atHarvestLib.h>
 
 static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, double dtsz, FILE *llogfp);
-static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp);
-static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, FPTYPE tsz, BoxLayerValues *boxLayerInfo, FILE *llogfp);
+static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp);
+static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLayerValues *boxLayerInfo, FILE *llogfp);
 
 /**
  *
@@ -227,13 +227,13 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, FPTYPE tsz, BoxLay
  *	It is called by main() in the transport module.
  *
  *	@input	Box	*pBox :  pointer to a Box structure
- *	@input	FPTYPE	t     :  current time  (seconds)
- *	@input	FPTYPE  dt    :  time range
- *	@input	FPTYPE	**Yp  :  vector of pointers to tracers at time t+dt
+ *	@input	double	t     :  current time  (seconds)
+ *	@input	double  dt    :  time range
+ *	@input	double	**Yp  :  vector of pointers to tracers at time t+dt
  *
  */
-void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp) {
-	FPTYPE midpoint = pBox->inside.y;
+void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
+	double midpoint = pBox->inside.y;
 
 	if (verbose > 0)
 		printf("processing box %d\n", pBox->n);
@@ -260,10 +260,10 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp) {
  *	\brief Box_Bio_Process
  *
  */
-static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp) {
+static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
 	int ij, FlagModel, k, oceanic_only, stopij;
-	FPTYPE midpoint = pBox->inside.y;
-	FPTYPE sedC, ratioC, next_cell_depth;
+	double midpoint = pBox->inside.y;
+	double sedC, ratioC, next_cell_depth;
 	int maxdeep = bm->wcnz;
 	int totaldeep = pBox->nz;
 	int numwclayer = pBox->nz; /* Number of cells in WC */
@@ -429,7 +429,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp)
 				fprintf(llogfp, "processing sediment layer ij, %d\n", ij);
 
 			bm->current_layer = ij;
-			sporosity = (FPTYPE) pBox->sm.porosity[ij];
+			sporosity = (double) pBox->sm.porosity[ij];
 
 			/** Set benthos stimulation of bacteria - compound of current
 			 bioturbation levels and sediment porosity effect, the
@@ -479,12 +479,12 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp)
 		/** Get data at the top cell in sediment **/
 		ij = pBox->sm.topk;
 		current_layer_sed = ij;
-		sporosity = (FPTYPE) pBox->sm.porosity[ij];
+		sporosity = (double) pBox->sm.porosity[ij];
 
 		if (!bm->supplied_stress)
-			surf_stress = (FPTYPE) pBox->stress / 1000.0;
+			surf_stress = (double) pBox->stress / 1000.0;
 		else
-			surf_stress = (FPTYPE) pBox->stress;
+			surf_stress = (double) pBox->stress;
 
 		/* Note pBox->stress are the surface stresses from the hydrodunamic model
 		 and the division by 1000 just gets them into the correct
@@ -496,7 +496,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp)
 		 of stress on the sediment and want absolute consistency
 		 with the transport library. If want to use actual
 		 hydrodynamic stresses (from hydrodynamic model) then use
-		 line above instead. (i.e. surf_stress = (FPTYPE) pBox->stress / 1000) */
+		 line above instead. (i.e. surf_stress = (double) pBox->stress / 1000) */
 
 		/* Give index of amount of suspended sediment in the water column */
 		/* If no resuspension inmodel then this means no nitrifcation potential
@@ -604,7 +604,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp)
  *
  *
  **/
-static void Get_Max_Flux_Change(MSEBoxModel *bm, FPTYPE *tracerArray, FPTYPE *fluxArray, int numVariables, int offset, FPTYPE del, FPTYPE *max_del,
+static void Get_Max_Flux_Change(MSEBoxModel *bm, double *tracerArray, double *fluxArray, int numVariables, int offset, double del, double *max_del,
 		int *ind_unstable_var, FILE *llogfp) {
 	int ij;
 
@@ -643,12 +643,12 @@ static void Get_Max_Flux_Change(MSEBoxModel *bm, FPTYPE *tracerArray, FPTYPE *fl
  *
  *
  */
-static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi, FPTYPE *dtsz, FPTYPE *time_left, BoxLayerValues *boxLayerInfo) {
-	FPTYPE maxTracer_del, maxSed_del, maxEpi_del;
+static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi, double *dtsz, double *time_left, BoxLayerValues *boxLayerInfo) {
+	double maxTracer_del, maxSed_del, maxEpi_del;
 	int tracer_ind_unstable_var, sed_ind_unstable_var, epi_ind_unstable_var;
-	FPTYPE fluxValue = 0.0, tracerValue = 0.0;
-	FPTYPE del, max_del;
-	FPTYPE old_time_left;
+	double fluxValue = 0.0, tracerValue = 0.0;
+	double del, max_del;
+	double old_time_left;
 	int ind_unstable_var;
 	int offset_int;
 	int unstable_offset;
@@ -747,11 +747,11 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
  *
  *
  */
-static void Integrate_Tracer_Variables(MSEBoxModel *bm, FPTYPE *tracerArray, FPTYPE *fluxArray, int numVariables, int offset, FPTYPE tsz, FPTYPE dtsz,
+static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, double *fluxArray, int numVariables, int offset, double tsz, double dtsz,
 		FILE *llogfp) {
 	int ij;
-	FPTYPE old_local_pool;
-	FPTYPE dtstep;
+	double old_local_pool;
+	double dtstep;
 
 	/** Dynamic integration **/
 	/* Use one-step method to integrate all dynamic variables */
@@ -823,7 +823,7 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, FPTYPE *tracerArray, FPT
  *	\brief Set the localWCTracers and tracerFlux values.
  *
  */
-static void Copy_WC_Tracers(MSEBoxModel *bm, FPTYPE *localWCTracers, FPTYPE *localWCFlux) {
+static void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *localWCFlux) {
 	int i;
 
 	for (i = 0; i < bm->ntracer; i++) {
@@ -848,7 +848,7 @@ static void Copy_WC_Tracers(MSEBoxModel *bm, FPTYPE *localWCTracers, FPTYPE *loc
  *	\brief Set the localSed and sedFlux values.
  *
  **/
-static void Copy_SED_Tracers(MSEBoxModel *bm, FPTYPE *localTracers, FPTYPE *localFlux) {
+static void Copy_SED_Tracers(MSEBoxModel *bm, double *localTracers, double *localFlux) {
 	int i;
 	for (i = 0; i < bm->ntracer; i++) {
 		if (Fluxflag[i + bm->ntracer] == 1)
@@ -868,7 +868,7 @@ static void Copy_SED_Tracers(MSEBoxModel *bm, FPTYPE *localTracers, FPTYPE *loca
  *	\brief Set the localEpi and epiFlux values.
  *
  */
-static void Copy_EPI_Tracers(MSEBoxModel *bm, FPTYPE *localTracers, FPTYPE *localFlux) {
+static void Copy_EPI_Tracers(MSEBoxModel *bm, double *localTracers, double *localFlux) {
 	int i;
 	for (i = 0; i < bm->nepi; i++) {
 		if (Fluxflag[i + 2 * bm ->ntracer] == 1)
@@ -888,7 +888,7 @@ static void Copy_EPI_Tracers(MSEBoxModel *bm, FPTYPE *localTracers, FPTYPE *loca
  *	\brief Set the localDiagTracers and localDiagFlux values.
  *
  */
-static void Copy_Diag_Tracers(MSEBoxModel *bm, FPTYPE *localTracers, FPTYPE *localFlux) {
+static void Copy_Diag_Tracers(MSEBoxModel *bm, double *localTracers, double *localFlux) {
 	int i;
 	for (i = 0; i < bm->ndiag; i++) {
 		if ((DiagFluxflag[i] == 1) || (bm->flagday && (!DiagFluxflag[i]) && (bm->current_layer > (bm->boxes[bm->current_box].nz - 2))))
@@ -902,7 +902,7 @@ static void Copy_Diag_Tracers(MSEBoxModel *bm, FPTYPE *localTracers, FPTYPE *loc
  *	\brief Set the localFishTracers and localFishFlux values.
  *
  */
-static void Copy_FishStat_Tracers(MSEBoxModel *bm, FPTYPE *localTracers, FPTYPE *localFlux) {
+static void Copy_FishStat_Tracers(MSEBoxModel *bm, double *localTracers, double *localFlux) {
 	int i;
 	for (i = 0; i < bm->nfstat; i++) {
 		localTracers[i] = bm->boxes[bm->current_box].fishstat[i];
@@ -917,7 +917,7 @@ static void Copy_FishStat_Tracers(MSEBoxModel *bm, FPTYPE *localTracers, FPTYPE 
  *	message is written to the log file.
  *
  */
-static void Check_Tracer_Values(MSEBoxModel *bm, FPTYPE *localTracer, FILE *llogfp) {
+static void Check_Tracer_Values(MSEBoxModel *bm, double *localTracer, FILE *llogfp) {
 	int i;
 	for (i = 0; i < bm->ntracer; i++)
 		if (!(_finite(localTracer[i])))
@@ -927,7 +927,7 @@ static void Check_Tracer_Values(MSEBoxModel *bm, FPTYPE *localTracer, FILE *llog
  *	\brief Diagnostic integration. Use one-step method to integrate all diagnostic variables
  *
  */
-static void Integrate_Diag_Variables(MSEBoxModel *bm, FPTYPE *tracerArray, FPTYPE *fluxArray, int numVariables, int offset, FPTYPE tsz, FPTYPE dtsz) {
+static void Integrate_Diag_Variables(MSEBoxModel *bm, double *tracerArray, double *fluxArray, int numVariables, int offset, double tsz, double dtsz) {
 	int i;
 
 	for (i = 0; i < numVariables; i++) {
@@ -968,9 +968,9 @@ static void Integrate_Diag_Variables(MSEBoxModel *bm, FPTYPE *tracerArray, FPTYP
  *		totaldeep: Maximum number of water column layers in this box
  *
  */
-static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, FPTYPE tsz, BoxLayerValues *boxLayerInfo, FILE *llogfp) {
-	FPTYPE dtsz = 0, time_left = 0, old_time_left = 0;
-	FPTYPE dzz = 0, numsec = 86400.0;
+static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLayerValues *boxLayerInfo, FILE *llogfp) {
+	double dtsz = 0, time_left = 0, old_time_left = 0;
+	double dzz = 0, numsec = 86400.0;
 	int i;
 
 	if (verbose > 1) {

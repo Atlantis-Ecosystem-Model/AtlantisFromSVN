@@ -49,11 +49,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					FPTYPE blahblah;
+					double blahblah;
 					
 					to
 
-					void routine_name(int blah, FPTYPE blahblah)
+					void routine_name(int blah, double blahblah)
 *********************************************************************/
 
 #include <stdio.h>
@@ -69,9 +69,9 @@ struct
 {
     char *name;       /* Name of gas tracer */
     int  *index;      /* pointer to gas tracer index */
-    FPTYPE K;         /* Diffusion cfft */ 
-    FPTYPE sat;       /* Saturation value */
-    FPTYPE dz;        /* stagnant layer thickness */
+    double K;         /* Diffusion cfft */ 
+    double sat;       /* Saturation value */
+    double dz;        /* stagnant layer thickness */
 
 }  gaslist[] = {
     {"Oxygen", &Oxygen_i, 2e-9, 8000.0, 2e-5},
@@ -80,7 +80,7 @@ struct
 
 /* Prototypes for routines used here */
 
-void gasExchange(MSEBoxModel *bm, FPTYPE ***newwc)
+void gasExchange(MSEBoxModel *bm, double ***newwc)
 {
     int b = 0;
     static int first = 1;
@@ -106,7 +106,7 @@ void gasExchange(MSEBoxModel *bm, FPTYPE ***newwc)
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {
 	Box *bp = &bm->boxes[b];
-	FPTYPE layerdz;
+	double layerdz;
 	int i;
 
 	if( bp->type != BOUNDARY ) {
@@ -116,10 +116,10 @@ void gasExchange(MSEBoxModel *bm, FPTYPE ***newwc)
 	    /* Loop over each gas */
 	    for(i=0; gaslist[i].name != NULL; i++) {
 		int n = *(gaslist[i].index);
-		FPTYPE sat;
-		FPTYPE dz;
-		FPTYPE diff;
-		FPTYPE r;
+		double sat;
+		double dz;
+		double diff;
+		double r;
 		
 		if( n >= 0 ) {
 		    /* Calculate saturation values etc

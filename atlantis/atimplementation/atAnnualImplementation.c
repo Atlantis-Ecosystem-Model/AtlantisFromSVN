@@ -58,9 +58,9 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 			fishstartday, fishendday, season_length, new_length, high_trigger_tripped, high_end_trigger_tripped, chrt, TAC_num_changes, n, sn, rn, den, pid,
 			pseudo_survey_trip, in_quota;
 
-	FPTYPE FC_restrict, FC_period, FC_period2, EFF_scale, FC_thresh, startpop, fishnowpop, step1, TACorig, TAC_scale, SEASON_scale, tempendday, newfishendday,
+	double FC_restrict, FC_period, FC_period2, EFF_scale, FC_thresh, startpop, fishnowpop, step1, TACorig, TAC_scale, SEASON_scale, tempendday, newfishendday,
 			FC_high_thresh, regtot;
-	FPTYPE biomass;
+	double biomass;
 
 	if (verbose)
 		printf("Annual fisheries management\n");

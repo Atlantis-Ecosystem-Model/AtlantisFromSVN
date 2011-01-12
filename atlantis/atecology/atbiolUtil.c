@@ -94,7 +94,7 @@ void Init_Invert_Properties(MSEBoxModel *bm){
  *
  *
  */
-void Set_VERTinfo(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *llogfp)
+void Set_VERTinfo(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp)
 {
     int fgIndex, cohort;
 

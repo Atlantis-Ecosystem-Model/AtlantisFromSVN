@@ -27,19 +27,19 @@
   * @author Stephen Walker.
   */
 void
-cfft(FPTYPE *data, int ndata, int dirn)
+cfft(double *data, int ndata, int dirn)
 {
     int mmax;
     int i,j,m,n;
     int istep;
-    FPTYPE wtemp;
-    FPTYPE wr;
-    FPTYPE wpr;
-    FPTYPE wpi;
-    FPTYPE wi;
-    FPTYPE theta;
-    FPTYPE tempr;
-    FPTYPE tempi;
+    double wtemp;
+    double wr;
+    double wpr;
+    double wpi;
+    double wi;
+    double theta;
+    double tempr;
+    double tempi;
 
     /* NOTE - NR seems to have the transform direction backwards! */
     dirn = -dirn;
@@ -55,7 +55,7 @@ cfft(FPTYPE *data, int ndata, int dirn)
     j = 1;
     for(i=1; i<n; i += 2) {
         if(j > i) {
-            FPTYPE tmp;
+            double tmp;
             tmp = data[i-1]; data[i-1] = data[j-1]; data[j-1] = tmp;
             tmp = data[i]; data[i] = data[j]; data[j] = tmp;
         }

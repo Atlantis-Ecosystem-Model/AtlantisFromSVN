@@ -61,10 +61,6 @@
 #include <netcdf.h>
 #include <assert.h>
 #include <atlantisboxmodel.h>
-#include <libxml/xmlmemory.h>
-#include <libxml/parser.h>
-#include <libxml/xpathInternals.h>
-#include <libxml/xpath.h>
 #include <atXMLUtil.h>
 #include <atUtilLib.h>
 
@@ -317,10 +313,10 @@ char AtlantisXMLAttributeTypeStrings[8][100] =
 
 
 
-static int Check_Input_Array(FPTYPE **p, int sized, int entry_type, char *key) {
+static int Check_Input_Array(double **p, int sized, int entry_type, char *key) {
 	int returnValue = TRUE;
 	int i;
-	FPTYPE sum, diff, base;
+	double sum, diff, base;
 
 	switch (entry_type) {
 	case no_checking:
@@ -784,8 +780,8 @@ void Util_XML_Replace_Node_Value(int type, xmlNodePtr parent, char *attributeNam
 	xmlXPathFreeObject(attributeNode);
 }
 
-FPTYPE Util_XML_Get_Node_Value_Double(int type, xmlNodePtr node) {
-	FPTYPE returnValue;
+double Util_XML_Get_Node_Value_Double(int type, xmlNodePtr node) {
+	double returnValue;
 	char *value = Get_Node_Property(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
 
 	returnValue = atof(value);
@@ -830,9 +826,9 @@ int Util_XML_Get_Node_Value_Int(char *fileName, int type, xmlNodePtr node) {
  *  Output: returned value of the parameter, or 0.0 if it's not found.
  *
  */
-int Util_XML_Get_Value_Double(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, FPTYPE *returnValue) {
+int Util_XML_Get_Value_Double(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, double *returnValue) {
 	// char *valueStr;
-	FPTYPE value;
+	double value;
 	//xmlXPathObjectPtr node;
 	xmlNodePtr attributeNode;
 
@@ -845,7 +841,7 @@ int Util_XML_Get_Value_Double(char *fileName, int type, int localecotest, int is
 		return FALSE;
 	}
 
-	/* Sucessfully found parameter - convert to FPTYPE, check and return.*/
+	/* Sucessfully found parameter - convert to double, check and return.*/
 	value = Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode);
 
 	if (verbose > 1)
@@ -886,7 +882,7 @@ int Util_XML_Get_Value_Integer(char *fileName, int type, int localecotest, int i
 		return FALSE;
 	}
 
-	/* Sucessfully found parameter - convert to FPTYPE, check and return.*/
+	/* Sucessfully found parameter - convert to double, check and return.*/
 	value = Util_XML_Get_Node_Value_Int(fileName, ATLANTIS_ATTRIBUTE, attributeNode);
 
 	if (verbose > 1)
@@ -924,7 +920,7 @@ int Util_XML_Get_Value_String( char *fileName, int type,int isRequired, xmlNodeP
 		return FALSE;
 	}
 
-	/* Sucessfully found parameter - convert to FPTYPE, check and return.*/
+	/* Sucessfully found parameter - convert to double, check and return.*/
 	value = Util_XML_Get_Node_Value_String(ATLANTIS_ATTRIBUTE, attributeNode);
 
 	if (verbose > 1)
@@ -1101,7 +1097,7 @@ static int *Parse_Into_Int_Array(char *fileName, char *paramName, char *valueStr
 	char seps[] = " ,\t";
 	int val;
 	int lastval = 0;
-	FPTYPE diff, base;
+	double diff, base;
 
 	//printf("valueStr  = %s\n", valueStr);
 	// Read in value until size is reached.
@@ -1184,14 +1180,14 @@ int Util_XML_Read_Array_Integer(int type, char *fileName, xmlNodePtr parent, int
 	return TRUE;
 }
 
-static FPTYPE *Parse_Into_Array(char *fileName, char *paramName, char *valueStr, int size, int entry_type) {
+static double *Parse_Into_Array(char *fileName, char *paramName, char *valueStr, int size, int entry_type) {
 	int i;
-	FPTYPE *values = (FPTYPE *) malloc(size * sizeof(FPTYPE));
+	double *values = (double *) malloc(size * sizeof(double));
 	char *varStr;
 	char *endPtr;
 	char seps[] = " ,\t";
-	FPTYPE val;
-	FPTYPE lastval;
+	double val;
+	double lastval;
 
 	// Read in value until size is reached.
 	for (i = 0; i < size; ++i) {
@@ -1272,9 +1268,9 @@ int Util_XML_Get_Param_Index(SpeciesParamStruct array[], int size, int paramID) 
 	return FALSE;
 }
 
-FPTYPE Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild, SpeciesParamStruct *paramStruct) {
+double Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild, SpeciesParamStruct *paramStruct) {
 
-	FPTYPE value;
+	double value;
 	xmlNodePtr attributeNode;
 
 	attributeNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode);
@@ -1283,7 +1279,7 @@ FPTYPE Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild
 		quit("Util_XML_Get_Species_Node_Value. Error: Cannot find parameter %s/%s in file %s.\n", paramStruct[paramID].tag, FunctGroupArray[guild].groupCode,
 				parent->doc->URL);
 
-	/* Sucessfully found parameter - convert to FPTYPE, check and return.*/
+	/* Sucessfully found parameter - convert to double, check and return.*/
 	value = Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode) / paramStruct[paramID].divider;
 
 	if (verbose > 1)

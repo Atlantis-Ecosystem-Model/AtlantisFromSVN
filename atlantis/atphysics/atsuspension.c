@@ -21,11 +21,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					FPTYPE blahblah;
+					double blahblah;
 					
 					to
 
-					void routine_name(int blah, FPTYPE blahblah)
+					void routine_name(int blah, double blahblah)
 *********************************************************************/
 
 #include <stdio.h>
@@ -33,7 +33,7 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 
-void resuspendBM(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp)
+void resuspendBM(MSEBoxModel *bm, double ***newwc, double ***newsed, FILE *llogfp)
 {
     int b = 0;
 
@@ -41,9 +41,9 @@ void resuspendBM(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogf
     for(b=0; b<bm->nbox; b++) {
 	Box *bp = &bm->boxes[b];
 	SedModel *sm = &bm->boxes[b].sm;
-	FPTYPE tleft = bm->dt;
-	FPTYPE nxsbs = 0;
-	FPTYPE er_limited;
+	double tleft = bm->dt;
+	double nxsbs = 0;
+	double er_limited;
 
 	if( verbose )
 		fprintf(stderr,"Entering resuspendBM\n");
@@ -90,16 +90,16 @@ void resuspendBM(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogf
 	    /* Get sediment surface index */
 	    int tk = sm->topk;
 	    /* Erosion rate for this sediment layer (m/s) */
-	    /* FPTYPE er = sm->er[tk]*nxsbs; FIX - removed layer dependence SJW 12/11/96 */
-	    FPTYPE er = er_limited;
+	    /* double er = sm->er[tk]*nxsbs; FIX - removed layer dependence SJW 12/11/96 */
+	    double er = er_limited;
 	    /* Amount to erode from this layer */
-	    FPTYPE erdz = min(er*tleft, sm->dz[tk]);
+	    double erdz = min(er*tleft, sm->dz[tk]);
 	    /* Volume eroded */
-	    FPTYPE ervol = erdz*bp->area;
+	    double ervol = erdz*bp->area;
 	    /* Pore water volume */
-	    FPTYPE pwv = ervol*sm->porosity[tk];
+	    double pwv = ervol*sm->porosity[tk];
 	    /* New bottom water layer volume */
-	    FPTYPE newwcvol = bp->volume[0]+pwv;
+	    double newwcvol = bp->volume[0]+pwv;
 
 	    /* Subtract erosion time for this layer */
 		tleft -= erdz/er;
