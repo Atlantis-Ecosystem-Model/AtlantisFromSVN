@@ -1439,13 +1439,13 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 	*FRCsp = FRC_sp;
 
 	/**/
-	assert((_finite(*Growth)));
 	if (!(_finite(*Growth))) {
 		fprintf(llogfp, "%s, Growth: %e, Resp: %e, Density: %e\n", FunctGroupArray[guildcase].groupCode, sp_Growth, Resp, Density);
 		/* Print the diagnostic grazing information to the log file */
 		Print_Diagnostic_Grazing(bm, llogfp, guildcase, spGRAZEinfo);
 	}
 	/**/
+	assert((_finite(*Growth)));
 
 	Vert_Mortality(bm, guildcase, chrt, SN, Biomass, Density, Weight, &sp_Mortality, &sp_Wastes, llogfp);
 	Mort_biomass = sp_Mortality * Weight / bm->cell_vol;
