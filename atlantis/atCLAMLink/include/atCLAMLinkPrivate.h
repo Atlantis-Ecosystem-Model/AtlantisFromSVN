@@ -1,6 +1,6 @@
 
 #define MAXNUMOUTPUTSTATES 10   /* The max number of output states - we are assuming the max is 10 */
-#define numClamIndicators 9     /* The number of output indicators */
+#define numClamIndicators 7     /* The number of output indicators */
 #define maxStrategyOptions 7    /* The max number of stategies in any scenario */
 #define MAXSCENARIOS 13
 

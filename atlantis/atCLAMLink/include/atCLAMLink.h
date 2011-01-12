@@ -180,17 +180,15 @@ CLAMScenarios[MAXSCENARIOS] = {
 						"Removing the levee between the Taloumbi Ring Drain and Palmers Channel.",
 						"Relocating the levee between Taloumbi Ring Drain and Palmers Channel adjacent to Radial Drain No 1." } } };
 
-CLAMOutputOptionStructure CLAMOutputOptions[numClamIndicators] = {
-    {"Lake Total Nitrogen", 1, {-0.5, -0.2, 0, 0.33}, STANDARD_DEV, 4},
-    {"Lake Total Suspended Solids",1, {-0.5, -0.2, 0, 0.33}, STANDARD_DEV, 4},
-    {"Lake Salinity",1, {-0.33, 0, 0.33}, STANDARD_DEV, 3},
-    {"Lake Pathogens",1, {-0.5, -0.2, 0, 0.33}, STANDARD_DEV, 4},
-    {"Lake Temperature",1, {-0.33, 0, 0.2, 0.5}, STANDARD_DEV, 4},
-    {"Fish & Prawn Catch",1, {-0.5, -0.35, 0, 0.25, 0.5}, PERCENT, 5}, /* Need to check these values */
-    //{"Sedimentation",1, ""},
-    {"Lake pH",1, {-0.33, 0, 0.33}, STANDARD_DEV, 3},
-    {"Lake Dissolved Oxygen",1, {-0.33, 0, 0.33}, STANDARD_DEV, 3},
-	{ "Lake Algae", 1, { -0.05, 0, 0.05 }, PERCENT, 3}
+CLAMOutputOptionStructure CLAMOutputOptions[numClamIndicators] =
+{
+		{ "Lake Total Nitrogen", 1, { -0.5, -0.2, 0, 0.33 }, STANDARD_DEV, 4 },
+		{ "Lake Total Suspended Solids", 1, { -0.5, -0.2, 0, 0.33 }, STANDARD_DEV, 4 },
+		{ "Lake Salinity", 1, { -0.33, 0, 0.33 }, STANDARD_DEV, 3 },
+		{ "Lake Temperature", 1, { -0.33, 0, 0.2, 0.5 }, STANDARD_DEV, 4 },
+		{ "Lake Dissolved Oxygen", 1, { -0.33, 0, 0.33 }, STANDARD_DEV, 3 },
+		{ "Lake Algae", 1, { -0.05, 0, 0.05 }, PERCENT, 3},
+		{ "Change in Seagrass Area", 1, { -0.05, 0, 0.05 }, PERCENT, 3}
 };
 
 //CLAMOutputOptionStructure CLAMOutputOptions[numClamIndicators] = {
