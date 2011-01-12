@@ -1214,7 +1214,7 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 					this_profit = 1.0;
 					if (redo_needed) {
 						for (month = bm->MofY; month < 12; month++) {
-							totppi = 0;
+							totppi = 0; /* Total expected profit */
 							ExpEffort = bm->EffortSchedule[nf][ns][month][expect_id];
 							for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 								if (FunctGroupArray[sp].isFished == TRUE) {
@@ -1261,6 +1261,7 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 									totppi -= (TripCost * ExpEffort);
 							}
 
+							/* Calculate the prop of this profit compared to past profit */
 							this_profit = totppi / (oldtotpi + small_num);
 
 							if (do_debug) {
@@ -1325,6 +1326,7 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 						}
 
 						if (redo_needed) {
+							/* Adjust the expected profit ?*/
 							bm->EffortSchedule[nf][ns][month][expect_id] = step1;
 							new_effort[month] += bm->EffortSchedule[nf][ns][month][expect_id];
 							redo_effort[month] = 1;

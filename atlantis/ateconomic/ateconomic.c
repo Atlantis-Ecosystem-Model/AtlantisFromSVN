@@ -89,10 +89,11 @@ void Economic_Annual(MSEBoxModel *bm, FILE *llogfp) {
 			bm->SUBFLEET_ECONprms[nf][ns][dv_ind_id] = 0;
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isFished == TRUE) {
+					bm->QuotaAlloc[nf][ns][sp][DVtriggered_id] = 0;
+					bm->QuotaAlloc[nf][ns][sp][TAXtriggered_id] = 0;
+					bm->QuotaAlloc[nf][ns][sp][deemed_value_id] = 0;
 					for (regid = 0; regid < bm->K_num_active_reg; regid++) {
 						RegCatch[nf][ns][regid][sp] = 0;
-						bm->QuotaAlloc[nf][ns][sp][DVtriggered_id] = 0;
-						bm->QuotaAlloc[nf][ns][sp][TAXtriggered_id] = 0;
 					}
 				}
 			}

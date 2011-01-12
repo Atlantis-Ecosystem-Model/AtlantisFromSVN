@@ -21,6 +21,8 @@
  Removed references to the K_num_fished_sp and K_num_impacted_sp. Arrays that were this
  size have been resized to K_num_tot_sp.
 
+ 12-05-2010 Bec Gorton
+ Added code to create a new deemed value output file for Olivier.
 
 
  **/
@@ -40,6 +42,9 @@ static FILE *anneconindfp;
 
 /* Quota and market prices */
 static FILE *pricesfp;
+
+/* Deemed values */
+static FILE *deemedValuefp;
 
 /* Effort schedule reporting output file*/
 static FILE *efftschedfp;
@@ -68,6 +73,7 @@ static FILE *tempcatchfp;
 /* Static function declarations */
 static FILE * Init_Econ_Ind_File(MSEBoxModel *bm);
 static FILE * Init_Price_File(MSEBoxModel *bm);
+static FILE * Init_Deemed_Value_File(MSEBoxModel *bm);
 static FILE * Init_QuotaAlloc_File(MSEBoxModel *bm);
 static FILE * Init_Trade_Matrix_File(MSEBoxModel *bm);
 static FILE * Init_Effort_Schedule_File(MSEBoxModel *bm);
@@ -80,6 +86,7 @@ static FILE * Init_Temporal_Catch_File(MSEBoxModel *bm);
 /* write out functions */
 static void Write_Econ_Ind(FILE *fid, MSEBoxModel *bm);
 static void Write_Prices(FILE *fid, MSEBoxModel *bm);
+static void Write_Deemed_Values(FILE *fid, MSEBoxModel *bm);
 static void Write_QuotaAlloc(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 static void Write_Trade_Matrix(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 static void Write_Econ_Meas(FILE *fid, MSEBoxModel *bm);
@@ -93,6 +100,7 @@ void Open_Econ_Indx_Files(MSEBoxModel *bm) {
 
 	anneconindfp = Init_Econ_Ind_File(bm);
 	pricesfp = Init_Price_File(bm);
+	deemedValuefp = Init_Deemed_Value_File(bm);
 	quotaallocfp = Init_QuotaAlloc_File(bm);
 	tradematrixfp = Init_Trade_Matrix_File(bm);
 	efftschedfp = Init_Effort_Schedule_File(bm);
@@ -106,6 +114,7 @@ void Open_Econ_Indx_Files(MSEBoxModel *bm) {
 void Close_Econ_Indx_Files(MSEBoxModel *bm) {
 	Util_Close_Output_File(anneconindfp);
 	Util_Close_Output_File(pricesfp);
+	Util_Close_Output_File(deemedValuefp);
 	Util_Close_Output_File(efftschedfp);
 	Util_Close_Output_File(realefftschedfp);
 	Util_Close_Output_File(tradefp);
@@ -130,6 +139,7 @@ void Economic_Output_Indices(MSEBoxModel *bm, FILE *llogfp) {
 	/* Write output */
 	Write_Econ_Ind(anneconindfp, bm);
 	Write_Prices(pricesfp, bm);
+	Write_Deemed_Values(deemedValuefp,bm);
 	Write_QuotaAlloc(quotaallocfp, bm, llogfp);
 	Write_Trade_Matrix(tradematrixfp, bm, llogfp);
 
@@ -623,6 +633,69 @@ void Write_Prices(FILE *fid, MSEBoxModel *bm) {
 
 	return;
 }
+
+
+
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise fishery deemed value output file.
+ *
+ *****************************************************************************/
+FILE * Init_Deemed_Value_File(MSEBoxModel *bm)
+{
+    FILE *fid;
+    char fname[BMSLEN];
+	int sp = 0;
+
+	/** Create filename **/
+	sprintf(fname,"%sDeemedValue.txt",bm->startfname);
+	printf("Creating %s\n",fname);
+
+    /** Create file **/
+    if( (fid=fopen(fname,"w")) == NULL )
+    	quit("Init_Deemed_Value_File: Can't open %s\n",fname);
+
+    /** Column definitions **/
+    fprintf(fid,"Time Fleet Subfleet");
+
+	/* Deemed values */
+	for(sp=0; sp<bm->K_num_fished_sp; sp++){
+		fprintf(fid," %s", bm->spNAME[sp]);
+	}
+
+	fprintf(fid,"\n");
+
+    /* Return file pointer */
+    return(fid);
+}
+
+void Write_Deemed_Values(FILE *fid, MSEBoxModel *bm)
+{
+    int sp = 0, nf = 0, ns = 0;
+
+	if( verbose > 1)
+		fprintf(stderr,"Write market performance measures\n");
+
+	/* Write prices */
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
+		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+
+			/* Write time and fleet info */
+			fprintf(fid,"%e %s %d", bm->dayt, bm->fisheryNAME[nf], ns);
+
+			/* Sale prices */
+			for(sp=0; sp<bm->K_num_fished_sp; sp++){
+				fprintf(fid," %e", bm->QuotaAlloc[nf][ns][sp][deemed_value_id]);
+			}
+
+			fprintf(fid,"\n");
+		}
+	}
+
+	return;
+}
+
 
 /**************************************************************************//**
  *
