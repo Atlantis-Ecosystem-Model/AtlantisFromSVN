@@ -260,6 +260,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 					phys[temperature_id][b] += bm->wctr[b][k][Temp_i];
 					phys[TSS_id][b] += bm->wctr[b][k][SED_i];
 					phys[o2_wc_id][b] += bm->wctr[b][k][Oxygen_i];
+					phys[chl_a_id][b] += bm->wctr[b][k][Chl_a_i];
 				}
 
 				/* If verbose enough read back the data values */

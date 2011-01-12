@@ -229,6 +229,10 @@ double Assess_Get_Physical_Sampled_Value(MSEBoxModel *bm, int sample, int b) {
 
 	zone = bm->boxes[b].zone - 1;
 
+	if(sample > num_sampled_phy_id){
+		quit("Get_Physical_Sampled_Value attempting to sample physical property %d that isn't sampled\n", sample);
+	}
+
 	/* Not 100% sure this is correct - dividing by the sampleingsize */
 	return samplephys[sample - 2][zone][sample_id] / (phys_samplingsize * bm->annual_sample);
 }
