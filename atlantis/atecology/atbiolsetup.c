@@ -271,6 +271,9 @@
  group where the isCatchGrazer value is set to 1 in the functional group input file. This is now used to set the
  catcheater_id species param instead of reading it in from the biology file.
 
+ 14-07-2010 Beth Fulton
+ Put in a trap in SetupInvade() so don't initialise these arrays unless needed
+
  ************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -1074,8 +1077,8 @@ void Set_Epiben_Index(MSEBoxModel* bm, FILE *llogfp) {
 
 		sprintf(Varname[id + 2 * numwcvar], "%s %s", epinamelist[ij].name, "in epi");
 
-//		if (verbose > 1)
-//			fprintf(llogfp, "Found %s, %d\n", Varname[id + 2 * numwcvar], id);
+		//		if (verbose > 1)
+		//			fprintf(llogfp, "Found %s, %d\n", Varname[id + 2 * numwcvar], id);
 
 		Fluxflag[id + 2 * numwcvar] = epinamelist[ij].Flux;
 		Tolflag[id + 2 * numwcvar] = epinamelist[ij].Tol;
@@ -2149,6 +2152,10 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 static void Setup_Invade(MSEBoxModel *bm) {
 	int b, chkbox, nb, ndist, k, sp_move;
 	double xdiff = 0.0, ydiff = 0.0, avgdist = 0.0, basedt = 0.0, dt = 0.0, dist_step1 = 0.0, maxdist = 0.0, nsteps = 0.0;
+
+	/* Don't bother setting things up if never invading or can't spread as have zero speed */
+	if((bm->invading_sp_model == no_invader) || (!bm->InvaderSpeed))
+		return;
 
 	/* Rescale InvaderScalar to a per bm->dt rate */
 	nsteps = 365.0 * 86400.0 / bm->dt;
