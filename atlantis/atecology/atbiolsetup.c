@@ -1830,7 +1830,8 @@ void Ecology_Free(MSEBoxModel *bm) {
 
 	d_free1d(Box_degradedi);
 
-	d_free2d(bm->InvadeArray);
+	if (bm->InvadeArray)
+		d_free2d(bm->InvadeArray);
 	d_free5d(LinearMortChange);
 	i_free3d(numMortChanges);
 
@@ -2154,7 +2155,7 @@ static void Setup_Invade(MSEBoxModel *bm) {
 	double xdiff = 0.0, ydiff = 0.0, avgdist = 0.0, basedt = 0.0, dt = 0.0, dist_step1 = 0.0, maxdist = 0.0, nsteps = 0.0;
 
 	/* Don't bother setting things up if never invading or can't spread as have zero speed */
-	if((bm->invading_sp_model == no_invader) || (!bm->InvaderSpeed))
+	if ((bm->invading_sp_model == no_invader) || (!bm->InvaderSpeed))
 		return;
 
 	/* Rescale InvaderScalar to a per bm->dt rate */
