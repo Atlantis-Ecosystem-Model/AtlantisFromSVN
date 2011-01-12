@@ -21,6 +21,10 @@
  was not quite working - it was tending to select options with the highest variance.
  Updated spreadsheet in the project repository for this project and linked from the wiki.
 
+ 06-08-2010 Bec Gorton
+ Changed the code to consider all indicators when selecting the best strategy.
+
+
  *************/
 #include <stdio.h>
 #include <stdlib.h>
@@ -88,6 +92,45 @@ void CLAM_Check_Indicators(MSEBoxModel *bm, FILE *llogfp) {
 				/* Save if its the max required change - might need other ways of doing this - might want to do weighted average over sites */
 				if (change > requiredChange || requiredChange == 0) {
 					requiredChange = change;
+				}
+			}
+		}
+		if (requiredChange != 0) {
+			runCLAM = TRUE;
+		}
+	}
+
+	/* Ok one of our indicators is outside its acceptable range - now take all of the other indicators into account
+	 * so we don't select a strategy that will have nasty effects on the rest of them
+	 */
+	if (runCLAM) {
+		printf("numIndicators = %d\n", numIndicators);
+		for (i = 0; i < numIndicators; i++) {
+
+			/* By default we are not running the scenarios attached to this indicator */
+			indicators[i].runScenarios = TRUE;
+			numOutputStates = CLAMOutputOptions[indicators[i].CLAMOutputIndex].numStates;
+			requiredChange = 0;
+
+			/* How we calculate the required change depends on the type of indicator.
+			 * If its a standard dev indicator then we calculate the standard deviation over all boxes.
+			 * If its a percent change indicator then we calculate the indicator value in a number of special boxes.
+			 */
+			/* For each site of interest - get the required change. Just look at the intense sites.*/
+			for (bb = 0; bb < bm->nsbox_i; bb++) {
+				b = bm->nsboxes[bb];
+				tempIndicatorValue = Get_Box_Indicator_Value(bm, i, b);
+
+				printf("tempIndicatorValue = %e\n", tempIndicatorValue);
+				/* Check that the indicator is inside the allowed range */
+				//if (tempIndicatorValue < indicators[i].minValue || tempIndicatorValue > indicators[i].maxValue) {
+
+				/* get the required change */
+				change = indicators[i].idealValue - tempIndicatorValue;
+
+				/* Save if its the max required change - might need other ways of doing this - might want to do weighted average over sites */
+				if (change > requiredChange || requiredChange == 0) {
+					requiredChange = change;
 					indicatorValue = tempIndicatorValue;
 
 					/* if this indicator values are returned from the CLAM in SD then get the SD of this indicator so we can
@@ -97,28 +140,29 @@ void CLAM_Check_Indicators(MSEBoxModel *bm, FILE *llogfp) {
 						SD = Get_Indicator_SD(bm, i, b);
 					}
 				}
+				//}
 			}
-		}
-		if (requiredChange != 0) {
-			/* Assign the impact values for this indicator */
-			// allocatedImpactWeightings(bm, i, requiredChange);
-			if (CLAMOutputOptions[indicators[i].CLAMOutputIndex].outputType == PERCENT) {
-				/* Calculate the percentage change required */
-				requiredChange = requiredChange / indicatorValue * 100;
-				indicators[i].targetChange = requiredChange;
-			} else {
+			if (requiredChange != 0) {
+				/* Assign the impact values for this indicator */
+				// allocatedImpactWeightings(bm, i, requiredChange);
+				if (CLAMOutputOptions[indicators[i].CLAMOutputIndex].outputType == PERCENT) {
+					/* Calculate the percentage change required */
+					requiredChange = requiredChange / indicatorValue * 100;
+					indicators[i].targetChange = requiredChange;
+				} else {
 
-				requiredChange = requiredChange / SD;
-				indicators[i].targetChange = requiredChange;
-				indicators[i].currentValue = indicatorValue;
+					requiredChange = requiredChange / SD;
+					indicators[i].targetChange = requiredChange;
+					indicators[i].currentValue = indicatorValue;
+				}
+				/* log the info to the log file */
+				fprintf(llogfp, "CLAM: Indicator %s, indicatorValue = %e, RequiredChange = %e, SD =  %e\n", indicators[i].CLAMOutputName, indicatorValue,
+						requiredChange, SD);
+
+				/* Add the scenarios for this indicator to the list of scenarios to run */
+				indicators[i].runScenarios = TRUE;
+				runCLAM = TRUE;
 			}
-			/* log the info to the log file */
-			fprintf(llogfp, "CLAM: Indicator %s, indicatorValue = %e, RequiredChange = %e, SD =  %e\n", indicators[i].CLAMOutputName, indicatorValue,
-					requiredChange, SD);
-
-			/* Add the scenarios for this indicator to the list of scenarios to run */
-			indicators[i].runScenarios = TRUE;
-			runCLAM = TRUE;
 		}
 	}
 	/* Now run the CLAM and implement the 'best' strategy at this site.*/
@@ -185,7 +229,7 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 
 				/* Flag this scenario as 'on' */
 				CLAMScenarioOptions[scenarioID].doRun = TRUE;
-				printf("CLAMScenarioOptions[%d].doRun \n", scenarioID);
+				//printf("CLAMScenarioOptions[%d].doRun \n", scenarioID);
 			}
 		}
 	}
@@ -195,7 +239,7 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 	 */
 	for (scenarioIndex = 0; scenarioIndex < numScenarioOptions; scenarioIndex++) {
 		if (CLAMScenarioOptions[scenarioIndex].doRun == TRUE) {
-			printf("Trying scenario %s\n", CLAMScenarioOptions[scenarioIndex].scenarioOptionName);
+			//printf("Trying scenario %s\n", CLAMScenarioOptions[scenarioIndex].scenarioOptionName);
 			for (strategyIndex = 0; strategyIndex < CLAMScenarioOptions[scenarioIndex].maxOptionValue; strategyIndex++) {
 				/* Select this strategy - this is done so its flagged in the CLAM input file */
 				CLAMScenarioOptions[scenarioIndex].optionSelected = strategyIndex;
@@ -252,12 +296,9 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 									- expectedValue[scenarioIndex][strategyIndex][indicatorIndex]);
 							sum = sum + distance[scenarioIndex][strategyIndex][indicatorIndex];
 						} else {
-							distance[scenarioIndex][strategyIndex][indicatorIndex] = 
-								variance[scenarioIndex][strategyIndex][indicatorIndex] / varSum * 
-								fabs(targetChange - expectedValue[scenarioIndex][strategyIndex][indicatorIndex]) 
-									/
-									sqrt(
-										variance[scenarioIndex][strategyIndex][indicatorIndex] / targetChange);
+							distance[scenarioIndex][strategyIndex][indicatorIndex] = variance[scenarioIndex][strategyIndex][indicatorIndex] / varSum * fabs(
+									targetChange - expectedValue[scenarioIndex][strategyIndex][indicatorIndex]) / sqrt(
+									variance[scenarioIndex][strategyIndex][indicatorIndex]);
 							sum = sum + distance[scenarioIndex][strategyIndex][indicatorIndex];
 							count++;
 						}
@@ -267,10 +308,11 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 								CLAMScenarioOptions[scenarioIndex].scenarioOptionName, strategyIndex,
 								expectedValue[scenarioIndex][strategyIndex][indicatorIndex], variance[scenarioIndex][strategyIndex][indicatorIndex],
 								distance[scenarioIndex][strategyIndex][indicatorIndex]);
-						printf("CLAM: Indicator %s, Scenario %s, strategy %d, E = %e, Var = %e, D = %e\n", indicators[indicatorIndex].CLAMOutputName,
-								CLAMScenarioOptions[scenarioIndex].scenarioOptionName, strategyIndex,
-								expectedValue[scenarioIndex][strategyIndex][indicatorIndex], variance[scenarioIndex][strategyIndex][indicatorIndex],
-								distance[scenarioIndex][strategyIndex][indicatorIndex]);
+						//						printf("CLAM: Indicator %s, Scenario %s, strategy %d, E = %e, Var = %e, D = %e\n", indicators[indicatorIndex].CLAMOutputName,
+						//								CLAMScenarioOptions[scenarioIndex].scenarioOptionName, strategyIndex,
+						//								expectedValue[scenarioIndex][strategyIndex][indicatorIndex], variance[scenarioIndex][strategyIndex][indicatorIndex],
+						//								distance[scenarioIndex][strategyIndex][indicatorIndex]);
+
 
 					}
 				}
@@ -283,7 +325,7 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 				averageDistance = 0;
 
 			fprintf(llogfp, "CLAM: Indicator %s, Average Distance = %e\n", indicators[indicatorIndex].CLAMOutputName, averageDistance);
-			printf("CLAM: Indicator %s, Average Distance = %e\n", indicators[indicatorIndex].CLAMOutputName, averageDistance);
+			//printf("CLAM: Indicator %s, Average Distance = %e\n", indicators[indicatorIndex].CLAMOutputName, averageDistance);
 
 			/* Now assign the trivial case (where E == 0 and V == 0) the average non-trivial distance value */
 			/* This calculates the corrected distance */
@@ -322,8 +364,7 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 				}
 				euclidDistance[scenarioIndex][strategyIndex] = sum;
 
-				fprintf(llogfp, "euclidDistance[%d][%d] = %e\n",scenarioIndex, strategyIndex,  euclidDistance[scenarioIndex][strategyIndex]);
-
+				fprintf(llogfp, "euclidDistance[%d][%d] = %e\n", scenarioIndex, strategyIndex, euclidDistance[scenarioIndex][strategyIndex]);
 
 				if (sum < minDistance) {
 					minDistance = sum;
@@ -444,7 +485,7 @@ static void Determine_Indicator_Weightings(MSEBoxModel *bm) {
 	/* Assign dummy values for now */
 	for (indicatorIndex = 0; indicatorIndex < numIndicators; indicatorIndex++) {
 
-		switch(CLAMManagerType){
+		switch (CLAMManagerType) {
 		case RANDOM_MANAGER:
 			indicatorWeightings[indicatorIndex] = drandom(0.0, 1.0);
 
