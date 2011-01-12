@@ -395,9 +395,12 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 					strategyNode = strategyList->nodesetval->nodeTab[strategyID];
 					Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, strategyNode, "StrategyName", CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyName);
 
+					/* readin the lock out period - user will have specified in days but we want seconds */
 					Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, strategyNode, integer_check, "StrategyLockoutPeriod", &numDays);
 
 					CLAMScenarioOptions[scenarioID].strategies[strategyID].lockoutPeriod = numDays * 24 * 60 * 60;
+
+					Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, strategyNode, proportion_check, "StrategyCost", &CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyCost);
 
 					printf("StrategyName = %s\n", CLAMScenarioOptions[scenarioID].strategies[strategyID].strategyName);
 					/* Strategy Levers */

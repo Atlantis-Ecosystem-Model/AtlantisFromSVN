@@ -42,6 +42,7 @@ typedef struct {
 	double timeLockOutStarted;
 	int numLevers;
 	int isLocked;
+	double strategyCost;	/* The cost of this strategy */
 	CLAMLeverStructure strategyLevers[20]; /* Assuming the max number of levers for each strategy */
 } CLAMStrategyOptions;
 /**
