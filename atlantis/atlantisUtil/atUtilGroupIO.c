@@ -251,7 +251,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "GroupType", varStr);
 
 			/* Find the correct invert type */
-			FunctGroupArray[groupIndex].invert_type = -1;
+			FunctGroupArray[groupIndex].invert_type = VERTEBRATE;
 			for (j = 0; j < (int) (sizeof(invertTypes) / sizeof(invertTypesStruct)); j++) {
 				if (strcmp(varStr, invertTypes[j].str) == 0) {
 					FunctGroupArray[groupIndex].invert_type = invertTypes[j].invert_type;

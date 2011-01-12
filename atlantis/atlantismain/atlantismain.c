@@ -636,6 +636,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	if (strlen(bm->forceIfname) == 0) {
 		Util_Usage();
 	}
+	if (strlen(bm->ncOfname) == 0) {
+		Util_Usage();
+	}
 
 	/* Get core part of output netcdf filenames */
 	pdest = strstr(bm->ncOfname, endname);
@@ -1721,7 +1724,9 @@ void modelshutdown(MSEBoxModel *bm) {
 	Economic_Free(bm);
 	/* If defined free up the CLAM module */
 #ifdef _LINKCLAM
-	CLAM_Free(bm);
+	if(do_CLAMLinkage){
+		CLAM_Free(bm);
+	}
 #endif
 	/* Free memory allocated for the geometry. */
 	printf("Freeing box geometry\n");
