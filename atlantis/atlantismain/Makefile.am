@@ -7,7 +7,7 @@ atlantisNew_SOURCES = atlantismain.c atlantisboxmodel.h
 
 atlantisNew_LDADD   = -latlantisutil -latassess -latphysics -latecology -lateconomic -latmanage -latharvest\
     -latimplementation -latphysics -latCLAMLink -latlantisutil  -lsjwlib  -latConvertAtlantis\
-    -lnetcdf -latlink  -lnanohttp -lcsoap -lproj -lm -lcurl
+    -lnetcdf -latlink  -lnanohttp -lcsoap -lproj -lm
 
 LIBDIRS = -L$(top_srcdir)/atassess -L$(top_srcdir)/atecology \
 	-L$(top_srcdir)/ateconomic -L$(top_srcdir)/atlantisUtil -L$(top_srcdir)/atlantismain \
