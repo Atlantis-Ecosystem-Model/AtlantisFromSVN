@@ -1682,8 +1682,8 @@ void modelshutdown(MSEBoxModel *bm) {
 	free2d((double**) bm->efluxes);
 	free2d((double**) bm->vfluxes);
 	free4d((double****) bm->vvdistrib);
-	free4d((double****) newwctr);
-	free4d((double****) newsedtr);
+	free3d((double***) newwctr);
+	free3d((double***) newsedtr);
 
 	i_free2d(bm->checkedalready);
 	free2d(dvol);
