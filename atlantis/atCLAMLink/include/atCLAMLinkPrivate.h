@@ -34,6 +34,16 @@ typedef struct{
 	char targetName[200]; /* This could be the group code or the tracer name in the case of a PSS change */
 
 } CLAMLeverStructure;
+
+/* Information about each strategy */
+typedef struct {
+	char strategyName[2000];
+	double lockoutPeriod;
+	double timeLockOutStarted;
+	int numLevers;
+	int isLocked;
+	CLAMLeverStructure strategyLevers[20]; /* Assuming the max number of levers for each strategy */
+} CLAMStrategyOptions;
 /**
  *	These are in effect the radio buttons in the scenario tab of the CLAM GUI.
  *	These will change depending on the CLAM implementation. If we are going to use another CLAM model
@@ -44,10 +54,7 @@ typedef struct{
 	int maxOptionValue;
 	int optionSelected;
 	int doRun;
-	char strategies[maxStrategyOptions][2000];
-	int numLevers[maxStrategyOptions];
-	CLAMLeverStructure strategyLevers[maxStrategyOptions][20]; /* Assuming the max number of levers for each strategy */
-
+	CLAMStrategyOptions strategies[maxStrategyOptions];
 } CLAMScenarioOptionStructure;
 
 extern CLAMScenarioOptionStructure *CLAMScenarioOptions;
@@ -134,6 +141,7 @@ extern double **euclidDistance;
 /* The 'best' outcome */
 extern int bestScenarioIndex;
 extern int bestStrategyIndex;
+extern int considerAllIndicators;
 
 /* Function definitions */
 void Allocate_CLAM_Arrays(MSEBoxModel *bm);
