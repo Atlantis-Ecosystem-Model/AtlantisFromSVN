@@ -2016,8 +2016,22 @@ static void Read_Detritus_Conversion_Values(MSEBoxModel *bm, char *fileName, xml
 				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_fish;
 			else
 				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_top;
+		}else{
+			/* Now set up the invert FDL_id values */
+			if(FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS){
+				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_benth;
+			}else{
+				if(FunctGroupArray[sp].habitat_type == SED || FunctGroupArray[sp].habitat_type == EPIFAUNA){
+					FunctGroupArray[sp].speciesParams[FDL_id] = FDL_benth;
+				}else{
+					FunctGroupArray[sp].speciesParams[FDL_id] = FDL_wc;
+				}
+			}
 		}
 	}
+
+
+
 
 	/* Fraction of bacterial losses sent to detritus */
 	FPB_DR = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FPB_DR");

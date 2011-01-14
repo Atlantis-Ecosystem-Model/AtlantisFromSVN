@@ -647,9 +647,14 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int
 			FunctGroupArray[guild].processProps[cohort].GrazeLive += GRAZEinfo[CarrionIndex][sed_id];
 		}
 
+//		Invert_Activities(bm, llogfp, guild, cohort, initialBiomass, FunctGroupArray[guild].speciesParams[E1_id], FunctGroupArray[guild].speciesParams[E3_id],
+//				FunctGroupArray[guild].speciesParams[E4_id], bact_DL, bact_DR, sedbact_DL, sedbact_DR, PB_scale, BB_scale, mL_other, DL_DRSplit, DL, DR, DLsed,
+//				DRsed, GRAZEinfo);
+
 		Invert_Activities(bm, llogfp, guild, cohort, initialBiomass, FunctGroupArray[guild].speciesParams[E1_id], FunctGroupArray[guild].speciesParams[E3_id],
-				FunctGroupArray[guild].speciesParams[E4_id], bact_DL, bact_DR, sedbact_DL, sedbact_DR, PB_scale, BB_scale, mL_other, DL_DRSplit, DL, DR, DLsed,
+				FunctGroupArray[guild].speciesParams[E4_id], bact_DL, bact_DR, sedbact_DL, sedbact_DR, PB_scale, BB_scale, mL_other, FunctGroupArray[guild].speciesParams[FDL_id], DL, DR, DLsed,
 				DRsed, GRAZEinfo);
+
 
 		//TODO: Replace below with this.
 		//Update_Detritus(bm, boxLayerInfo, processType, guild, guild, cohort);
@@ -1110,9 +1115,13 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, int processType, in
 		 Production of detritus, release of NH3 - Benthic feeders produce both NH3 and
 		 labile detritus. There are different fractions for feeding on labile detritus.
 		 **/
+//		Invert_Activities(bm, llogfp, guild, cohort, biomass, FunctGroupArray[guild].speciesParams[E1_id], FunctGroupArray[guild].speciesParams[E3_id],
+//				FunctGroupArray[guild].speciesParams[E4_id], boxLayerInfo->PB_DL, boxLayerInfo->PB_DR, boxLayerInfo->BB_DL, boxLayerInfo->BB_DR, p_PBben,
+//				BB_scale, (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id], FDL_benth, DL, DR, DLsed * boxLayerInfo->sDLscale, DRsed, GRAZEinfo);
+
 		Invert_Activities(bm, llogfp, guild, cohort, biomass, FunctGroupArray[guild].speciesParams[E1_id], FunctGroupArray[guild].speciesParams[E3_id],
 				FunctGroupArray[guild].speciesParams[E4_id], boxLayerInfo->PB_DL, boxLayerInfo->PB_DR, boxLayerInfo->BB_DL, boxLayerInfo->BB_DR, p_PBben,
-				BB_scale, (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id], FDL_benth, DL, DR, DLsed * boxLayerInfo->sDLscale, DRsed, GRAZEinfo);
+				BB_scale, (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id], FunctGroupArray[guild].speciesParams[FDL_id], DL, DR, DLsed * boxLayerInfo->sDLscale, DRsed, GRAZEinfo);
 
 		/* Update the detritus arrays */
 		Update_Detritus(bm, boxLayerInfo, EPIFAUNA, guild, guild, cohort);
@@ -1218,9 +1227,14 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, int processType, i
 
 		}
 
+//		Invert_Activities(bm, llogfp, guild, cohort, biomass, FunctGroupArray[guild].speciesParams[E2_id], FunctGroupArray[guild].speciesParams[E3_id],
+//				FunctGroupArray[guild].speciesParams[E4_id], boxLayerInfo->PB_DL, boxLayerInfo->PB_DR, boxLayerInfo->BB_DL, boxLayerInfo->BB_DR, p_PBben,
+//				BB_scale, (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id], FDL_benth, DL, DR, DLsed * boxLayerInfo->sDLscale, DRsed, GRAZEinfo);
+
 		Invert_Activities(bm, llogfp, guild, cohort, biomass, FunctGroupArray[guild].speciesParams[E2_id], FunctGroupArray[guild].speciesParams[E3_id],
 				FunctGroupArray[guild].speciesParams[E4_id], boxLayerInfo->PB_DL, boxLayerInfo->PB_DR, boxLayerInfo->BB_DL, boxLayerInfo->BB_DR, p_PBben,
-				BB_scale, (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id], FDL_benth, DL, DR, DLsed * boxLayerInfo->sDLscale, DRsed, GRAZEinfo);
+				BB_scale, (1.0 - hO_SP) * FunctGroupArray[guild].speciesParams[mO_id], FunctGroupArray[guild].speciesParams[FDL_id], DL, DR, DLsed * boxLayerInfo->sDLscale, DRsed, GRAZEinfo);
+
 
 		Update_Detritus(bm, boxLayerInfo, EPIFAUNA, guild, guild, cohort);
 		/* Diagnostic information storage */
