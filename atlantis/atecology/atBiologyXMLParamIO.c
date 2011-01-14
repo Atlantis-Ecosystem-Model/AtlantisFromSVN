@@ -292,7 +292,7 @@ void ReadVertSpeciesIntegerXML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 		if (FunctGroupArray[guild].isVertebrate == TRUE) {
 			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeNode, checkType, FunctGroupArray[guild].groupCode, &values, size)
 					== FALSE) {
-				quit("Error: Unable to find parameter %s\%s in input file %s\n", parameterName, FunctGroupArray[guild].groupCode, fileName);
+				quit("Error: Unable to find parameter %s/%s in input file %s\n", parameterName, FunctGroupArray[guild].groupCode, fileName);
 			}
 
 			for (b = 0; b < size; b++)
@@ -325,7 +325,7 @@ void ReadVertSpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char
 
 			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeNode, checkType, FunctGroupArray[guild].groupCode, &values, size)
 					== FALSE) {
-				quit("Error: Unable to find parameter %s\%s in input file %s\n", parameterName, FunctGroupArray[guild].groupCode, fileName);
+				quit("Error: Unable to find parameter %s/%s in input file %s\n", parameterName, FunctGroupArray[guild].groupCode, fileName);
 			}
 
 			for (b = 0; b < size; b++)
@@ -361,7 +361,7 @@ void ReadVertSpeciesXMLSecondIndex(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 
 			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeNode, checkType, FunctGroupArray[guild].groupCode, &values, size)
 					== FALSE) {
-				quit("Error: Unable to find parameter %s\%s in input file %s\n", parameterName, FunctGroupArray[guild].groupCode, fileName);
+				quit("Error: Unable to find parameter %s/%s in input file %s\n", parameterName, FunctGroupArray[guild].groupCode, fileName);
 			}
 
 			for (b = 0; b < size; b++)
@@ -419,10 +419,6 @@ static void Read_Group_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 
 	//Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flag_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagdem_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagplankfish_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, isbird_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, isshark_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, ismammal_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flux_thresh_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flux_damp_id);
 
@@ -705,7 +701,7 @@ static void Read_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 				// Read the data into a temp array.
 				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeGroup, no_checking, FunctGroupArray[guild].groupCode, &values,
 						bm->K_num_cover_types) == FALSE) {
-					quit("Error: Unable to find parameter Group_Habitat_Preference\%s in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+					quit("Error: Unable to find parameter Group_Habitat_Preference/%s in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
 				}
 
 				for (b = 0; b < bm->K_num_cover_types; b++) {
@@ -725,7 +721,7 @@ static void Read_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 			for (cohort = 0; cohort < 2; cohort++) {
 				if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, speciesNode, no_checking, cohortString[cohort], &values,
 						bm->K_num_cover_types) == FALSE) {
-					quit("Error: Unable to find parameter Group_Habitat_Preference\%s\%s in input file %s\n", FunctGroupArray[guild].groupCode,
+					quit("Error: Unable to find parameter Group_Habitat_Preference/%s/%s in input file %s\n", FunctGroupArray[guild].groupCode,
 							cohortString[cohort], fileName);
 				}
 				for (b = 0; b < bm->K_num_cover_types; b++) {
@@ -1883,11 +1879,11 @@ static void Read_Fish_Respiration_Values(MSEBoxModel *bm, char *fileName, xmlNod
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			if (FunctGroupArray[sp].speciesParams[isfish_id] > 0)
+			if (FunctGroupArray[sp].invert_type == FISH)
 				FunctGroupArray[sp].speciesParams[KST_id] = KST_fish;
-			else if (FunctGroupArray[sp].speciesParams[isshark_id] > 0)
+			else if (FunctGroupArray[sp].invert_type == SHARK)
 				FunctGroupArray[sp].speciesParams[KST_id] = KST_shark;
-			else if (FunctGroupArray[sp].speciesParams[isbird_id] > 0)
+			else if (FunctGroupArray[sp].invert_type == BIRD)
 				FunctGroupArray[sp].speciesParams[KST_id] = KST_bird;
 			else
 				FunctGroupArray[sp].speciesParams[KST_id] = KST_mammal;
@@ -2016,7 +2012,7 @@ static void Read_Detritus_Conversion_Values(MSEBoxModel *bm, char *fileName, xml
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			if ((FunctGroupArray[sp].speciesParams[isfish_id] > 0) || (FunctGroupArray[sp].speciesParams[isshark_id] > 0))
+			if ((FunctGroupArray[sp].invert_type == FISH) || (FunctGroupArray[sp].invert_type == SHARK))
 				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_fish;
 			else
 				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_top;
@@ -2409,15 +2405,15 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename) {
 	}
 
 	/* Check for fish based on ismammal, isbird and isshark - assume if not one of these then isfish */
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			if ((FunctGroupArray[sp].speciesParams[ismammal_id] < 1) && (FunctGroupArray[sp].speciesParams[isshark_id] < 1)
-					&& (FunctGroupArray[sp].speciesParams[isbird_id] < 1))
-				FunctGroupArray[sp].speciesParams[isfish_id] = 1;
-			else
-				FunctGroupArray[sp].speciesParams[isfish_id] = 0;
-		}
-	}
+//	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+//		if (FunctGroupArray[sp].isVertebrate == TRUE) {
+//			if ((FunctGroupArray[sp].invert_type != MAMMAL) && (FunctGroupArray[sp].invert_type != SHARK)
+//					&& (FunctGroupArray[sp].invert_type != BIRD))
+//				FunctGroupArray[sp].speciesParams[isfish_id] = 1;
+//			else
+//				FunctGroupArray[sp].speciesParams[isfish_id] = 0;
+//		}
+//	}
 
 	/* Record habitat defining groups */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -2458,25 +2454,25 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename) {
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			if (FunctGroupArray[sp].speciesParams[isfish_id] > 0)
+			if (FunctGroupArray[sp].invert_type == FISH)
 				FunctGroupArray[sp].speciesParams[KST_id] = KST_fish;
-			else if (FunctGroupArray[sp].speciesParams[isshark_id] > 0)
+			else if (FunctGroupArray[sp].invert_type == SHARK)
 				FunctGroupArray[sp].speciesParams[KST_id] = KST_shark;
-			else if (FunctGroupArray[sp].speciesParams[isbird_id] > 0)
+			else if (FunctGroupArray[sp].invert_type == BIRD)
 				FunctGroupArray[sp].speciesParams[KST_id] = KST_bird;
 			else
 				FunctGroupArray[sp].speciesParams[KST_id] = KST_mammal;
 
-			if (FunctGroupArray[sp].speciesParams[isfish_id] > 0)
+			if (FunctGroupArray[sp].invert_type == FISH)
 				FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_fish;
-			else if (FunctGroupArray[sp].speciesParams[isshark_id] > 0)
+			else if (FunctGroupArray[sp].invert_type == SHARK)
 				FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_shark;
-			else if (FunctGroupArray[sp].speciesParams[isbird_id] > 0)
+			else if (FunctGroupArray[sp].invert_type == BIRD)
 				FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_bird;
 			else
 				FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_mammal;
 
-			if ((FunctGroupArray[sp].speciesParams[isfish_id] > 0) || (FunctGroupArray[sp].speciesParams[isshark_id] > 0))
+			if ((FunctGroupArray[sp].invert_type == FISH) || (FunctGroupArray[sp].invert_type == SHARK))
 				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_fish;
 			else
 				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_top;

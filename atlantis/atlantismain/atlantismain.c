@@ -712,13 +712,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	if (Util_Read_Fishery_Defs(bm, bm->fisheryIfname, logfp) == FALSE)
 		quit("Failed to find Fishery definition file %s\n", bm->fisheryIfname);
 
-	/*TODO: Fix so this isn't needed */
-	FunctGroupArray[PWNguild_id].ageGroupGuilds[adult_id] = PWNguild_id;
-	FunctGroupArray[PWNguild_id].ageGroupGuilds[juv_id] = jPWNguild_id;
-
-	FunctGroupArray[CEPguild_id].ageGroupGuilds[adult_id] = CEPguild_id;
-	FunctGroupArray[CEPguild_id].ageGroupGuilds[juv_id] = jCEPguild_id;
-
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == TRUE)
 			FunctGroupArray[guild].groupType = AGE_STRUCTURED;

@@ -72,10 +72,6 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 	/** Functional Group Flags */
 		{ "Group_Functioning_Flag", flag_id, "^flag(j[A-Z]{3}|[A-Z]{2,3})$", binary_check, 1, SP_TURNED_ON },
 		{ "Preferred_Location_Trend_Flag", flagdem_id, "^flagdem", binary_check, 1, SP_NOT_DET },
-		{ "IsPlanktivore_Flag", flagplankfish_id, "^flagplankfish", binary_check, 1, SP_VERTS },
-		{ "IsBird_Flag", isbird_id, "^isbird", binary_check, 1, SP_VERTS },
-		{ "IsShark_Flag", isshark_id, "^isshark", binary_check, 1, SP_VERTS },
-		{ "IsMammal_Flag", ismammal_id, "^ismammal", binary_check, 1, SP_VERTS },
 		{ "Flux_Threshhold", flux_thresh_id, "BBthresh$", no_checking, 1, SP_SED_BACT },
 		{ "Flux_Damp", flux_damp_id, "BBdamp$", no_checking, 1, SP_SED_BACT },
 
@@ -1337,10 +1333,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 		//				FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 		//		break;
 		/* Deal with all the vertebrate only params first */
-	case flagplankfish_id:
-	case isbird_id:
-	case isshark_id:
-	case ismammal_id:
 	case flagbearlive_id:
 	case flagmother_id:
 	case flagrecpeak_id:

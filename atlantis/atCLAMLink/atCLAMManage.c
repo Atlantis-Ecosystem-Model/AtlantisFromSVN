@@ -567,7 +567,7 @@ static double Get_Box_Indicator_Value(MSEBoxModel *bm, int indicatorIndex, int b
 		return Assess_Get_Physical_Sampled_Value(bm, din_wc_id, b);
 	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Algae") == 0) {
-		return Assess_Get_Process_Sampled_Value(bm, chl_a_id, b);
+		return Assess_Get_Process_Sampled_Value(bm, 2, b);
 	}
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Total Suspended Solids") == 0) {
 		return Assess_Get_Physical_Sampled_Value(bm, TSS_id, b);

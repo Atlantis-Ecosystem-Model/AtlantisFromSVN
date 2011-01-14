@@ -36,14 +36,9 @@ char *habitatStrings[] =
 
 
 void createVertCEPSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
-
-	//char newValueStr[STRLEN];	/* the value string once it has been padded with 0 values for the non impacted groups */
 	int speciesIndex;
 	char *varstr;
 	char seps[] = " ";
-
-	/* Pad the valueStr*/
-	//padImpactedSpeciesValues(bm, valueStr, newValueStr);
 
 	/* Now find the node for each group and use the appropriate value in the list */
 	for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
@@ -65,14 +60,10 @@ void createVertCEPSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 
 void createLiveInvertSpeciesParam(MSEBoxModel *bm,  xmlNodePtr parent, char *str, char *valueStr) {
 
-	//char newValueStr[STRLEN];	/* the value string once it has been padded with 0 values for the non impacted groups */
 	int speciesIndex;
 	char *varstr;
 	char seps[] = " ";
 	int first = TRUE;
-
-	/* Pad the valueStr*/
-	//padImpactedSpeciesValues(bm, valueStr, newValueStr);
 
 	/* Now find the node for each group and use the appropriate value in the list */
 	for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {

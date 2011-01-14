@@ -355,8 +355,8 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 
 						case LG_ZOO:
 							for (k = 0; k < bm->wcnz; k++) {
-								if (sp == ZLguild_id)
-								//if (FunctGroupArray[sp].isFished == TRUE)
+								//if (sp == ZLguild_id)
+								if (FunctGroupArray[sp].isFished == TRUE)
 									biolbiom[sp][b][WC] += bm->wctr[b][k][FunctGroupArray[sp].totNTracers[0]] * bm->boxes[b].dz[k];
 								else if (bm->flagecosysassess)
 									biolbiom[sp][b][WC] += bm->wctr[b][k][FunctGroupArray[sp].totNTracers[0]] * bm->boxes[b].dz[k];

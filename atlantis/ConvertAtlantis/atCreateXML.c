@@ -200,6 +200,8 @@ void Print_Species_Param_Error(MSEBoxModel *bm, char *fileName, int paramIndex, 
 //}
 int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID, int *guildCheck) {
 	int guild;
+
+	printf("speciesParamStructArray[index].tag  = %s\n", speciesParamStructArray[index].tag);
 	switch (speciesParamStructArray[index].paramType) {
 	case SP_TURNED_ON:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
@@ -611,10 +613,6 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP,
 				switch (paramID) {
 				case flag_id:
 				case flagdem_id:
-				case flagplankfish_id:
-				case isbird_id:
-				case isshark_id:
-				case ismammal_id:
 				case flagbearlive_id:
 				case feed_while_spawn_id:
 				case flagtempsensitive_id:

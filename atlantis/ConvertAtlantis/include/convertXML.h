@@ -63,8 +63,6 @@ xmlNodePtr createHarvestGroupParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr
 xmlNodePtr createHarvestFisheryGroupParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr parent, int paramID, char *comment,
 		char *units, int type);
 void createFishedGroupsChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr parent, char *paramName, char *comment);
-void padImpactedSpeciesValues(MSEBoxModel *bm, char *valueStr, char *newValueStr);
-void padFishedSpeciesValues(MSEBoxModel *bm, char *valueStr, char *newValueStr);
 
 void createImpactedSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr);
 void createFishedSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr);

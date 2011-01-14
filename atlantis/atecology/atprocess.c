@@ -363,7 +363,11 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 	//TODO: Check that BB and PB will be ignored when we turn off the groupEatOrder.
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
+#ifdef ORIGINAL_GROUP_ORDER
 		preyID = groupEatOrder[i];
+#else
+		preyID = i;
+#endif
 		if (FunctGroupArray[preyID].isVertebrate == FALSE) {
 			for (habitat = wc_id; habitat <= epi_id; habitat++)
 				spGRAZEinfo[preyID][habitat] = 0.0;
@@ -373,6 +377,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			 */
 			Calculate_PreyAvail(bm, llogfp, sp_id, cohort, preyID, spPREYinfo, &plant_prey, &living_prey, &living_prey_sq, &refdet, &labdet);
 
+			//fprintf(bm->logFile, "sp = %s\n", FunctGroupArray[preyID].groupCode);
 		}
 	}
 
@@ -572,7 +577,11 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 	/* Corrections when dealing with epibenthic predators or prey */
 	for (preyID = 0; preyID < bm->K_num_tot_sp; preyID++) {
+#ifdef ORIGINAL_GROUP_ORDER
 		i = groupEatOrder[preyID];
+#else
+		i = preyID;
+#endif
 
 		if (FunctGroupArray[i].isVertebrate == FALSE) {
 
@@ -595,8 +604,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			if (FunctGroupArray[i].invert_type != MICROPHTYBENTHOS) {
 				graze_live += spGRAZEinfo[i][epi_id] / smLayerThick;
 			}
-			if ((FunctGroupArray[i].invert_type != LAB_DET && FunctGroupArray[i].invert_type != REF_DET && FunctGroupArray[i].invert_type != CARRION)
-					|| FunctGroupArray[i].invert_type == MICROPHTYBENTHOS) {
+			if ((FunctGroupArray[i].invert_type != LAB_DET && FunctGroupArray[i].invert_type != REF_DET && FunctGroupArray[i].invert_type != CARRION)){
+					//|| FunctGroupArray[i].invert_type == MICROPHTYBENTHOS) {
 				/* Add the wc and sed values */
 				graze_live += spGRAZEinfo[i][wc_id];
 				graze_live += spGRAZEinfo[i][sed_id];
@@ -909,9 +918,9 @@ void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo
 			switch (FunctGroupArray[prey].invert_type) {
 			case SED_BACT:
 				*avail_BB = depth_scalar;
-				if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-					fprintf(llogfp, "Prey_Avail avail_BB = %e\n", *avail_BB);
-				}
+//				if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+//					fprintf(llogfp, "Prey_Avail avail_BB = %e\n", *avail_BB);
+//				}
 				continue;
 				break;
 			case CARRION:

@@ -603,7 +603,11 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int
 		 * Add up the grazeLive values in the eat order.
 		 */
 		for (preyID = 0; preyID < bm->K_num_tot_sp; preyID++) {
+#ifdef ORIGINAL_GROUP_ORDER
 			sp = groupEatOrder[preyID];
+#else
+			sp = preyID;
+#endif
 
 			if (FunctGroupArray[sp].isVertebrate == FALSE) {
 
@@ -640,7 +644,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int
 		 *
 		 * */
 		if (FunctGroupArray[guild].diagTol == 2 && it_count == 1 && processType == SED) {
-			FunctGroupArray[guild].processProps[cohort].GrazeLive += GRAZEinfo[DCguild_id][sed_id];
+			FunctGroupArray[guild].processProps[cohort].GrazeLive += GRAZEinfo[CarrionIndex][sed_id];
 		}
 
 		Invert_Activities(bm, llogfp, guild, cohort, initialBiomass, FunctGroupArray[guild].speciesParams[E1_id], FunctGroupArray[guild].speciesParams[E3_id],
@@ -1075,7 +1079,11 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, int processType, in
 
 		/* Update the prey eaten arrays so the prey biomass values can be adjusted accordingly */
 		for (preyID = 0; preyID < bm->K_num_tot_sp; preyID++) {
+#ifdef ORIGINAL_GROUP_ORDER
 			sp = groupEatOrder[preyID];
+#else
+			sp = preyID;
+#endif
 
 			if (FunctGroupArray[sp].isVertebrate == FALSE) {
 
@@ -1188,7 +1196,11 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, int processType, i
 				inv_feed_while_spawn, inv_spawn_now, inv_mat_pcnt, PREYinfo, GRAZEinfo);
 
 		for (preyID = 0; preyID < bm->K_num_tot_sp; preyID++) {
+#ifdef ORIGINAL_GROUP_ORDER
 			sp = groupEatOrder[preyID];
+#else
+			sp = preyID;
+#endif
 			if (FunctGroupArray[sp].isVertebrate == FALSE) {
 				for (hab = 0; hab <= epi_id; hab++) {
 					if (FunctGroupArray[sp].invert_type != LG_PHY && FunctGroupArray[sp].invert_type != DINOFLAG && FunctGroupArray[sp].invert_type != SM_PHY) {

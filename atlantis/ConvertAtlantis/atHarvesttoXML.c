@@ -97,103 +97,31 @@ void createImpactedSpeciesXMLNodes(MSEBoxModel *bm, xmlNodePtr parent) {
 	}
 }
 
-void padFishedSpeciesValues(MSEBoxModel *bm, char *valueStr, char *newValueStr) {
 
-	//	char seps[] = " ";
-	//	char *varstr;
-	//	int guild;
-	//	int flag = TRUE;
-	//
-	//	strcpy(newValueStr, "");
-	//
-	//	/* OK for now there should be bm->K_num_fished_sp values */
-	//	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-	//
-	//		if (FunctGroupArray[guild].isFished) {
-	//			/* Pull the next token off the list and insert into the new array */
-	//			if (flag) {
-	//				varstr = strtok(valueStr, seps);
-	//			} else {
-	//				varstr = strtok(NULL, seps);
-	//				strcat(newValueStr, " ");
-	//			}
-	//			flag = FALSE;
-	//
-	//			strcat(newValueStr, varstr);
-	//		} else {
-	//			strcat(newValueStr, " 0");
-	//		}
-	//	}
-	strcpy(newValueStr, valueStr);
-}
-/**
- *
- * \brief Pad the given valueStr with '0' values for the groups that are not impacted.
- * The returned value will then be an array of K_num_tot_sp length.
- *
- */
-void padImpactedSpeciesValues(MSEBoxModel *bm, char *valueStr, char *newValueStr) {
-
-	//	char seps[] = " ";
-	//	char *varstr;
-	//	int guild;
-	//	int flag = TRUE;
-	//
-	//	strcpy(newValueStr, "");
-	//
-	//	/* OK for now there should be bm->K_num_fished_sp values */
-	//	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-	//
-	//		if (FunctGroupArray[guild].isImpacted) {
-	//			/* Pull the next token off the list and insert into the new array */
-	//			if (flag) {
-	//				varstr = strtok(valueStr, seps);
-	//			} else {
-	//				varstr = strtok(NULL, seps);
-	//				strcat(newValueStr, " ");
-	//			}
-	//			flag = FALSE;
-	//
-	//			strcat(newValueStr, varstr);
-	//		} else {
-	//			strcat(newValueStr, " 0");
-	//		}
-	//	}
-
-	strcpy(newValueStr, valueStr);
-}
 
 void TargetSpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
-	char newValueStr[5000]; /* the value string once it has been padded with 0 values for the non fished groups */
 	int fisheryIndex;
 	char *fisheryStr;
-
-	/* Pad the valueStr*/
-	padFishedSpeciesValues(bm, valueStr, newValueStr);
 
 	/* Get the fishery index based on the str value */
 	fisheryStr = str + strlen("target_");
 	fisheryIndex = Util_Get_Fishery_Index(bm, fisheryStr);
 
-	Util_XML_Set_Node_Value(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[fisheryIndex].fisheryCode, newValueStr);
+	Util_XML_Set_Node_Value(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[fisheryIndex].fisheryCode, valueStr);
 
 }
 
 void ProportionalBiomassDiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
-	char newValueStr[5000]; /* the value string once it has been padded with 0 values for the non impacted groups */
 	int speciesIndex;
 	char *speciesStr;
-
-	/* Pad the valueStr*/
-	padImpactedSpeciesValues(bm, valueStr, newValueStr);
 
 	/* Get the fishery index based on the str value */
 	speciesStr = str + strlen("FCcocatch");
 	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
 
-	Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, newValueStr);
+	Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
 
 }
 

@@ -96,7 +96,13 @@ typedef enum
 
 //TODO: Add a Seagrass group.
 typedef enum {
-    VERTEBRATE = -1,
+	UNDEFINED = -1,
+	BIRD,
+	MAMMAL,
+	SHARK,
+	FISH,
+	PLANKTIVORE,
+    //VERTEBRATE = -1,
 	LG_PHY,
     SM_PHY,
     SM_ZOO,
@@ -332,7 +338,7 @@ typedef struct {
     int isSiliconDependant;            /**< If True then silicon is traced for this group */
 	double secondNutrient;
     int    secondNutrientTracerIndex;
-    int ageGroupGuilds[2];				/**< This will be removed eventually. Will store the adult and juv guilds for the age structured biomass groups */
+   // int ageGroupGuilds[2];				/**< This will be removed eventually. Will store the adult and juv guilds for the age structured biomass groups */
     int preyID;                         /**< This will be removed when the prey code is rewritten to standardise the group index values */
     GROUP_TYPES groupType;
 

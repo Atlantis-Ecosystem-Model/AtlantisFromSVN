@@ -1897,14 +1897,14 @@ FILE * Init_Fledge_File(MSEBoxModel *bm) {
 	fprintf(fid, "#Time Zone ");
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
-			if ((FunctGroupArray[i].speciesParams[isbird_id] > 0) || (FunctGroupArray[i].speciesParams[ismammal_id] > 0)) {
+			if ((FunctGroupArray[i].invert_type == BIRD) || (FunctGroupArray[i].invert_type == MAMMAL)) {
 				fprintf(fid, "%smat ", FunctGroupArray[i].groupCode);
 			}
 		}
 	}
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
-			if ((FunctGroupArray[i].speciesParams[isbird_id] > 0) || (FunctGroupArray[i].speciesParams[ismammal_id] > 0)) {
+			if ((FunctGroupArray[i].invert_type == BIRD) || (FunctGroupArray[i].invert_type == MAMMAL)) {
 				fprintf(fid, "%swean ", FunctGroupArray[i].groupCode);
 			}
 		}
@@ -1936,12 +1936,12 @@ void Write_Fledges(FILE *fid, MSEBoxModel *bm, int ij) {
 
 		/* Write Fledge Info */
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if ((FunctGroupArray[sp].speciesParams[isbird_id] > 0) || (FunctGroupArray[sp].speciesParams[ismammal_id] > 0)) {
+			if(FunctGroupArray[sp].invert_type == BIRD || FunctGroupArray[sp].invert_type == MAMMAL){
 				fprintf(fid, "%.8g ", fledge[sp][z]);
 			}
 		}
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if ((FunctGroupArray[sp].speciesParams[isbird_id] > 0) || (FunctGroupArray[sp].speciesParams[ismammal_id] > 0)) {
+			if(FunctGroupArray[sp].invert_type == BIRD || FunctGroupArray[sp].invert_type == MAMMAL){
 				fprintf(fid, "%.8g ", fledge[sp + bm->K_num_tot_sp][z]);
 			}
 		}

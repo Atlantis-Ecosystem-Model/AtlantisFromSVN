@@ -316,7 +316,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	/* Define pool, flux and flag names */
 	double wcFlux, wcFlux1, wcFlux2, wcFlux3, wcFishing;
 
-	int guild, cohort, kij, active_sp, flag_sp, nf, present_here, spdem, spplank, spfish, fished_chrt, flagimposecatch;
+	int guild, cohort, kij, active_sp, flag_sp, nf, present_here, spdem, fished_chrt, flagimposecatch;
 
 	int max_flux_id = -1;
 	int flux_model_id = -1;
@@ -521,8 +521,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 				present_here = 0;
 				flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
 				spdem = (int) (FunctGroupArray[guild].speciesParams[flagdem_id]);
-				spplank = (int) (FunctGroupArray[guild].speciesParams[flagplankfish_id]);
-				spfish = (int) (FunctGroupArray[guild].speciesParams[isfish_id]);
+				//spplank = (int) (FunctGroupArray[guild].speciesParams[flagplankfish_id]);
 
 				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
 					if (flag_sp && (VERTinfo[guild][cohort][SN_id] > bm->min_pool) && (VERTinfo[guild][cohort][DEN_id] > bm->min_dens)) {
@@ -535,10 +534,10 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 							PDnum += (VERTinfo[guild][cohort][SN_id] + VERTinfo[guild][cohort][RN_id]) * (VERTinfo[guild][cohort][DEN_id]);
 
 							/* Piscivore / Planktivore ratio */
-							if (spplank) {
+							if (FunctGroupArray[guild].invert_type == PLANKTIVORE) {
 								/* Planktivorous fish biomass */
 								FVFPnum += (VERTinfo[guild][cohort][SN_id] + VERTinfo[guild][cohort][RN_id]) * (VERTinfo[guild][cohort][DEN_id]);
-							} else if (spfish) {
+							} else if (FunctGroupArray[guild].invert_type == FISH) {
 								/* Piscivorous fish biomass */
 								FVFPdenom += (VERTinfo[guild][cohort][SN_id] + VERTinfo[guild][cohort][RN_id]) * (VERTinfo[guild][cohort][DEN_id]);
 							}
@@ -607,7 +606,11 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	 **/
 
 	for (index = 0; index < bm->K_num_tot_sp; index++) {
+#ifdef ORIGINAL_GROUP_ORDER
 		guild = wcOrder[index];
+#else
+		guild = index;
+#endif
 		if (guild != -1) {
 			flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
 			active_sp = (int) (FunctGroupArray[guild].speciesParams[active_id]);
@@ -711,6 +714,8 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 				}
 				totalBiomass += small_num;
 
+				boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] = 0;
+				boxLayerInfo->DebugFluxInfo[guild][WC][loss_id] = 0;
 				/* Now divide the prey eaten values between the cohorts based on the initial biomass proportion */
 				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
 					grazeEaten = (FunctGroupArray[guild].processProps[0].preyEaten[habitat_type]
@@ -719,10 +724,16 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 					boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]] = FunctGroupArray[guild].processProps[cohort].growth
 							- FunctGroupArray[guild].processProps[cohort].mortality - FunctGroupArray[guild].processProps[cohort].dead - grazeEaten;
 
-					boxLayerInfo->DebugFluxInfo[FunctGroupArray[guild].ageGroupGuilds[cohort]][WC][gain_id]
-							= FunctGroupArray[guild].processProps[cohort].growth;
-					boxLayerInfo->DebugFluxInfo[FunctGroupArray[guild].ageGroupGuilds[cohort]][WC][loss_id]
-							= FunctGroupArray[guild].processProps[cohort].mortality + FunctGroupArray[guild].processProps[cohort].dead + grazeEaten;
+					//					boxLayerInfo->DebugFluxInfo[FunctGroupArray[guild].ageGroupGuilds[cohort]][WC][gain_id]
+					//							= FunctGroupArray[guild].processProps[cohort].growth;
+					//					boxLayerInfo->DebugFluxInfo[FunctGroupArray[guild].ageGroupGuilds[cohort]][WC][loss_id]
+					//							= FunctGroupArray[guild].processProps[cohort].mortality + FunctGroupArray[guild].processProps[cohort].dead + grazeEaten;
+
+					/* Do an add to take into account the cohorts */
+					boxLayerInfo->DebugFluxInfo[guild][WC][gain_id]
+							+= FunctGroupArray[guild].processProps[cohort].growth;
+					boxLayerInfo->DebugFluxInfo[guild][WC][loss_id]
+							+= FunctGroupArray[guild].processProps[cohort].mortality + FunctGroupArray[guild].processProps[cohort].dead + grazeEaten;
 
 					/* Save growth and grazing values */
 					boxLayerInfo->localDiagFlux[FunctGroupArray[guild].prodnTracers[0]] += FunctGroupArray[guild].processProps[cohort].growth;
@@ -735,10 +746,10 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 
 				}
 			} else {
-				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
-					boxLayerInfo->DebugFluxInfo[FunctGroupArray[guild].ageGroupGuilds[cohort]][WC][gain_id] = 0.0;
-					boxLayerInfo->DebugFluxInfo[FunctGroupArray[guild].ageGroupGuilds[cohort]][WC][loss_id] = 0.0;
-				}
+				//for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+					boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] = 0.0;
+					boxLayerInfo->DebugFluxInfo[guild][WC][loss_id] = 0.0;
+				//}
 			}
 			break;
 		case BIOMASS:
@@ -1269,7 +1280,11 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 
 	/* now call the process function for each group in the sediment */
 	for (index = 0; index < bm->K_num_tot_sp; index++) {
+#ifdef ORIGINAL_GROUP_ORDER
 		guild = sedOrder[index];
+#else
+		guild = index;
+#endif
 		if (guild != -1) {
 			flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
 
@@ -1906,7 +1921,11 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 
 	/* now call the process function for each group in the sediment */
 	for (index = 0; index < bm->K_num_tot_sp; index++) {
+#ifdef ORIGINAL_GROUP_ORDER
 		guild = epiOrder[index];
+#else
+		guild = index;
+#endif
 		if (guild != -1) {
 			flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
 

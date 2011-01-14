@@ -235,10 +235,6 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 
 	sprintf(paramStrings[flag_id], "%s", "flag");
 	sprintf(paramStrings[flagdem_id], "%s", "flagdem");
-	sprintf(paramStrings[flagplankfish_id], "%s", "flagplankfish");
-	sprintf(paramStrings[isbird_id], "%s", "isbird");
-	sprintf(paramStrings[isshark_id], "%s", "isshark");
-	sprintf(paramStrings[ismammal_id], "%s", "ismammal");
 	sprintf(paramStrings[flagrecruit_id], "%s", "flagrecruit");
 	sprintf(paramStrings[flagrecpeak_id], "%s", "flagrecpeak");
 	sprintf(paramStrings[flaglocalrecruit_id], "%s", "flaglocalrecruit");

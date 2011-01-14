@@ -1620,13 +1620,6 @@ void speciesXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNod
 
 			"Preferred location trend (whether to weight vertical distributions towards surface or bottom layers when in depths where there were less than complete set of depth layers)",
 			"", BOOLEAN, "1");
-	createSpeciesParamXML(bm, fileName, fp, groupingNode, flagplankfish_id, "Flag indicating whether or not the vertebrate is a planktivore", "", BOOLEAN, "1");
-	createSpeciesParamXML(bm, fileName, fp, groupingNode, isbird_id, "Identifier indicating whether vertebrate group is parameterised as a bird.", "", BOOLEAN,
-			"0");
-	createSpeciesParamXML(bm, fileName, fp, groupingNode, isshark_id, "Identifier indicating whether vertebrate group is parameterised as a shark", "",
-			BOOLEAN, "0");
-	createSpeciesParamXML(bm, fileName, fp, groupingNode, ismammal_id, "Identifier indicating whether vertebrate group is parameterised as a mammal", "",
-			BOOLEAN, "0");
 
 	parseFileSingleLine(bm, fp, fileName, groupingNode, "flaglim", "^flag.*lim$", "Flag to turn on population limitation for biomass groups.", "", BOOLEAN,
 			"0", TRUE, InitInvertSpeciesZeroValuesXML, PopulationLimitationXMLFunction);

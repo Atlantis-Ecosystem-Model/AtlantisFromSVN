@@ -171,7 +171,7 @@ void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bo
 		Ndim = est_B0_id + 1;
 
 	/* Specifiy data type to use */
-	if ((FunctGroupArray[sp].speciesParams[isbird_id] > 0) && (FunctGroupArray[sp].speciesParams[ismammal_id] > 0)) {
+	if ((FunctGroupArray[sp].invert_type == BIRD) && (FunctGroupArray[sp].invert_type == MAMMAL)) {
 		/* FIX - Current code only allows for survey data of birds and mammals, this may need to change if have whaling etc */
 		dataid = survey_id;
 	}
@@ -549,7 +549,7 @@ void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double
 	int YrMax = (int) floor(ROUNDGUARD + ((bm->dayt - bm->tassessstart) / 365.0));
 
 	/* Specify data type to use */
-	if ((FunctGroupArray[sp].speciesParams[isbird_id] > 0) && (FunctGroupArray[sp].speciesParams[ismammal_id] > 0)) {
+	if ((FunctGroupArray[sp].invert_type == BIRD) && (FunctGroupArray[sp].invert_type == MAMMAL)) {
 		/* FIX - Current code only allows for survey data of birds and mammals, this may need to change if have whaling etc */
 		dataid = survey_id;
 	}

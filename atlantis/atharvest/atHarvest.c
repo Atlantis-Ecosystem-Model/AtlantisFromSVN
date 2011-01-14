@@ -197,6 +197,8 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 				bm->TotCumBiCatch[sp][n] += bm->Catch[ij][sp][n][nl];
 				bm->CumCatch[sp][n][ij][nl] += bm->Catch[ij][sp][n][nl];
 
+				//fprintf(bm->logFile, "bm->TripCatch[%s][n] = %e\n", FunctGroupArray[sp].groupCode, bm->TripCatch[sp][n]);
+
 				/**
 				 if(strcmp(FunctGroupArray[sp].groupCodesp, "BMD") == 0) &&  bm->Catch[ij][k][n][nl] > 0)
 				 fprintf(llogfp, "Time: %e, %s %s box-%d-%d uncorrectTotCumCatch: %e, TotCumCatch: %e TotCumBiCatch: %e, CumCatch: %e, Catch: %e\n",

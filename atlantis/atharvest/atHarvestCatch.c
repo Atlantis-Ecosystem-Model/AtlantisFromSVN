@@ -181,11 +181,12 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int nf, double B
 	/* Apply the broken stick scaler is there is any  - default will be 1.0*/
 	mFC = mFC * bm->SP_FISHERYprms[sp][nf][mFC_scale_id];
 
+
 	fprintf(bm->logFile, "scaled - mFC = %e\n", mFC);
-	if(do_debug){
+	//if(do_debug){
 		fprintf(llogfp,"Get_Fishing_Mortality - Time: %e %s %s origmFC: %e, mFC_scale: %e, mFC: %e)\n",
 			bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, bm->SP_FISHERYprms[sp][nf][mFC_id] / 86400.0, bm->SP_FISHERYprms[sp][nf][mFC_scale_id], mFC);
-	}
+	//}
 
 	if (FunctGroupArray[sp].groupType == AGE_STRUCTURED || FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS) {
 		if (chrt < mFC_start_age)

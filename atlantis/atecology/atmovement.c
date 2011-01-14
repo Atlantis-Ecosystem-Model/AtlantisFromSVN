@@ -273,8 +273,27 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 	}
 
 	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-		int preyID = groupMovementOrder[prey];
-		if (FunctGroupArray[preyID].speciesParams[flag_id] == TRUE) {
+
+
+		int preyID;
+		double preyFlag;
+
+
+#ifdef ORIGINAL_GROUP_ORDER
+		preyID = groupMovementOrder[prey];
+
+		//fprintf(bm->logFile, "prey = %s\n", FunctGroupArray[prey].groupCode);
+		if(preyID == -1)
+			continue;
+#else
+		preyID = prey;
+#endif
+		invertPreyAmount = 0;
+		//preyID = prey;
+		preyFlag = FunctGroupArray[preyID].speciesParams[flag_id];
+		//fprintf(bm->logFile, "group - %s\n", FunctGroupArray[preyID].groupCode);
+		//if (FunctGroupArray[preyID].speciesParams[flag_id] == TRUE) {
+			//fprintf(bm->logFile, "%s\n", FunctGroupArray[preyID].groupCode);
 			switch (FunctGroupArray[preyID].groupType) {
 			case AGE_STRUCTURED:
 				/*Do nothing handled above */
@@ -282,7 +301,9 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 			case AGE_STRUCTURED_BIOMASS:
 
 				/* the preyAmt values is a summation of adult and juv values so we don't need to worry about adding the cohort values.*/
-				VERTfoodAnim += FunctGroupArray[sp].pSPEat[0][preyID][wc_id] * preyamt[preyID][ij][0];
+				invertPreyAmount = FunctGroupArray[sp].pSPEat[0][preyID][wc_id] * preyamt[preyID][ij][0];
+				VERTfoodAnim += (preyFlag * FunctGroupArray[sp].pSPEat[0][preyID][wc_id] * preyamt[preyID][ij][0]);
+				//fprintf(bm->logFile, "After %s VERTfoodAnim = %.20e, invertPreyAmount = %.20e\n", FunctGroupArray[preyID].groupCode, VERTfoodAnim, invertPreyAmount);
 				break;
 			case BIOMASS:
 
@@ -298,14 +319,15 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 				case PHYTOBEN:
 				case SEAGRASS:
 				case MICROPHTYBENTHOS:
-					VERTfoodPlant += invertPreyAmount;
+					VERTfoodPlant += (preyFlag * invertPreyAmount);
 					break;
 				case LAB_DET:
 
-					VERTfoodDead += invertPreyAmount;
+					VERTfoodDead += (1.0 * invertPreyAmount);
 					break;
 				case CARRION:
-					VERTfoodAnim += invertPreyAmount;
+					VERTfoodAnim += (1.0 * invertPreyAmount);
+					//fprintf(bm->logFile, "After %s VERTfoodAnim = %.20e, invertPreyAmount = %.20e\n", FunctGroupArray[preyID].groupCode, VERTfoodAnim, invertPreyAmount);
 					break;
 					/* original code does not include this! */
 				case REF_DET:
@@ -313,12 +335,15 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 					break;
 				default: /* All the rest */
 					VERTfoodAnim += invertPreyAmount;
+					//fprintf(bm->logFile, "After %s VERTfoodAnim = %.20e, invertPreyAmount = %.20e\n", FunctGroupArray[preyID].groupCode, VERTfoodAnim, invertPreyAmount);
 					break;
 				}
 
 				break;
 			}
-		}
+
+			//fprintf(bm->logFile, "After %s VERTfoodAnim = %.20e, invertPreyAmount = %.20e\n", FunctGroupArray[preyID].groupCode, VERTfoodAnim, invertPreyAmount);
+		//}
 	}
 
 	/* Feeding rates resulting from this level of food supply */

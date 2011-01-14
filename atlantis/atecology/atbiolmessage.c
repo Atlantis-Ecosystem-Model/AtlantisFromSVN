@@ -110,7 +110,6 @@ static FILE * Init_Regional_Biomass_File(MSEBoxModel *bm);
 static FILE * Init_YOY_File(MSEBoxModel *bm);
 static FILE * Init_SSB_File(MSEBoxModel *bm);
 static FILE * Init_DietCheck_File(MSEBoxModel *bm);
-;
 
 static void Write_VirginBiomass(FILE *fid, MSEBoxModel *bm);
 static void Write_Regional_Biomass(FILE *fid, MSEBoxModel *bm);
@@ -317,42 +316,39 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 	}
 
 	/* Only include benthos and epibenthics if not oceanic cell - oceanic cells should not be counted as their sediments are not dynamic */
-	if (isInitPops == TRUE){
-		if(bm->boxes[ij].botz < bm->maxwcbotz){
-			/* Oceanic cell so no dynamic benthos so do nothing here */
-		} else {
-			for (k = 0; k < bm->boxes[ij].sm.nz; k++) { // Loop through each sediment layer
-				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-					switch (FunctGroupArray[sp].groupType) {
-					case AGE_STRUCTURED:
-						/* Do nothing  - this is not yet supported.*/
-						break;
-					case AGE_STRUCTURED_BIOMASS:
-						/* Do nothing  - this is not yet supported.*/
-						break;
-					case BIOMASS:
-						//TODO: Fix this.
-						if (FunctGroupArray[sp].invert_type != LG_PHY && FunctGroupArray[sp].invert_type != SM_PHY) {
+	if (isInitPops == TRUE || bm->boxes[ij].botz >= bm->maxwcbotz) {
 
-							pid = FunctGroupArray[sp].totNTracers[0];
-							/* Calculate the biomass of this group in this cell */
-							biomass = bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
+		for (k = 0; k < bm->boxes[ij].sm.nz; k++) { // Loop through each sediment layer
+			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+				switch (FunctGroupArray[sp].groupType) {
+				case AGE_STRUCTURED:
+					/* Do nothing  - this is not yet supported.*/
+					break;
+				case AGE_STRUCTURED_BIOMASS:
+					/* Do nothing  - this is not yet supported.*/
+					break;
+				case BIOMASS:
+					//TODO: Fix this.
+					if (FunctGroupArray[sp].invert_type != LG_PHY && FunctGroupArray[sp].invert_type != SM_PHY) {
 
-							bm->totbiom[sp] += biomass;
+						pid = FunctGroupArray[sp].totNTracers[0];
+						/* Calculate the biomass of this group in this cell */
+						biomass = bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
 
-							if (isInitPops == TRUE) {
-								if (FunctGroupArray[sp].isImpacted == TRUE)
-									bm->targetspbiom[sp][ij] += biomass;
-								bm->initreg_prop[sp][nreg] += biomass;
-							} else {
-								bm->reg_prop[sp][nreg] += biomass;
-							}
-							//						fprintf(llogfp, "SED %s in %d-%d contribs %.16f to totbiom: %e\n", FunctGroupArray[sp].groupCode, ij, k, biomass,
-							//									bm->totbiom[sp]);
+						bm->totbiom[sp] += biomass;
+
+						if (isInitPops == TRUE) {
+							if (FunctGroupArray[sp].isImpacted == TRUE)
+								bm->targetspbiom[sp][ij] += biomass;
+							bm->initreg_prop[sp][nreg] += biomass;
+						} else {
+							bm->reg_prop[sp][nreg] += biomass;
 						}
-						break;
-
+						//						fprintf(llogfp, "SED %s in %d-%d contribs %.16f to totbiom: %e\n", FunctGroupArray[sp].groupCode, ij, k, biomass,
+						//									bm->totbiom[sp]);
 					}
+					break;
+
 				}
 			}
 		}

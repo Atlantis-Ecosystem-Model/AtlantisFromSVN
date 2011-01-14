@@ -294,8 +294,8 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 								}
 							}
 						}
-						if (pred == ZGguild_id || pred == BMSguild_id || pred == BMDguild_id || pred == BMLguild_id) {
-						//else{
+						//if (pred == ZGguild_id || pred == BMSguild_id || pred == BMDguild_id || pred == BMLguild_id) {
+						else{
 							if (biolVERTinfo[bstruct_id][prey][chrt][b] >= (FunctGroupArray[pred].processProps[0].sn
 									* FunctGroupArray[pred].speciesParams[KLP_id])) {
 								if (biolVERTinfo[bstruct_id][prey][chrt][b] <= (FunctGroupArray[pred].processProps[0].sn
@@ -308,7 +308,7 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 						}
 					} else {
 						/* Vertebrate food - skip planktivores and start with first piscivores */
-						if (FunctGroupArray[pred].speciesParams[flagplankfish_id] < 1) {
+						if (FunctGroupArray[pred].invert_type != PLANKTIVORE) {
 
 							/* Set the gap limitations to the default and re-set
 							 where necessary using the swtich statement */
@@ -406,8 +406,11 @@ static void Multinomial(MSEBoxModel *bm, int n, double **p, int **count, int m, 
 		upper = 0.0;
 
 		for (sp = 0; sp < m; sp++) {
+#ifdef ORIGINAL_GROUP_ORDER
 			bin = TLorder2[sp];
-			//bin = sp;
+#else
+			bin = sp;
+#endif
 			flag = 0;
 			if (FunctGroupArray[bin].isAssessed == TRUE) {
 				if (FunctGroupArray[bin].isVertebrate == TRUE || FunctGroupArray[bin].isDetritus == TRUE)

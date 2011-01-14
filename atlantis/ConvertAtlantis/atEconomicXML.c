@@ -61,7 +61,6 @@ void createMarketXMLNodes(MSEBoxModel *bm, xmlNodePtr parent) {
 
 void MarketXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
-	char newValueStr[5000]; /* the value string once it has been padded with 0 values for the non fished groups */
 	int index;
 	char paramStr[200];
 	xmlNodePtr groupingNode;
@@ -70,9 +69,6 @@ void MarketXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, ch
 	lastLetter = str + strlen(str) - 1;
 	index = atoi(lastLetter) - 1;
 	*lastLetter = '\0';
-
-	/* Pad the valueStr*/
-	padFishedSpeciesValues(bm, valueStr, newValueStr);
 
 	/* find the parent node */
 	if (strcmp(str, "MARKET_intercept") == 0) {
@@ -86,7 +82,7 @@ void MarketXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, ch
 	}
 
 	sprintf(paramStr, "Market_%d", index);
-	Util_XML_Set_Node_Value(ATLANTIS_ATTRIBUTE, groupingNode, paramStr, newValueStr);
+	Util_XML_Set_Node_Value(ATLANTIS_ATTRIBUTE, groupingNode, paramStr, valueStr);
 
 }
 
@@ -112,7 +108,6 @@ void createMonthlyMarketXMLNodes(MSEBoxModel *bm, xmlNodePtr parent) {
 
 void MonthlyMarketXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
-	char newValueStr[5000]; /* the value string once it has been padded with 0 values for the non fished groups */
 	int index;
 	char paramStr[200];
 	xmlNodePtr groupingNode;
@@ -125,15 +120,11 @@ void MonthlyMarketXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *
 	/* strip off the MarketCoefft1 bit from the string */
 	*strstr(str, "MarketCoefft") = '\0';
 
-	printf("str = %s\n", str);
-	/* Pad the valueStr*/
-	padFishedSpeciesValues(bm, valueStr, newValueStr);
-
 	/* find the parent node */
 	sprintf(paramStr, "MarketCoefft%d", index);
 	groupingNode = Util_XML_Get_Or_Create_Node(ATLANTIS_ATTRIBUTE, parent, paramStr);
 
-	Util_XML_Set_Node_Value(ATLANTIS_ATTRIBUTE, groupingNode, str, newValueStr);
+	Util_XML_Set_Node_Value(ATLANTIS_ATTRIBUTE, groupingNode, str, valueStr);
 }
 
 /**
@@ -670,12 +661,7 @@ void createMinFixedTaxXML(MSEBoxModel *bm, xmlNodePtr parent) {
 }
 void MinFixedTaxXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
-	char newValueStr[5000]; /* the value string once it has been padded with 0 values for the non fished groups */
-
-	/* Pad the valueStr*/
-	padFishedSpeciesValues(bm, valueStr, newValueStr);
-
-	Util_XML_Set_Node_Value(ATLANTIS_ATTRIBUTE, parent->parent, str, newValueStr);
+	Util_XML_Set_Node_Value(ATLANTIS_ATTRIBUTE, parent->parent, str, valueStr);
 
 }
 

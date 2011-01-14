@@ -191,7 +191,7 @@ void Calc_PBR(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 		} else if (FunctGroupArray[j].isVertebrate == TRUE) {
 			Nmin = stockinfo[sstocknums_id][j][z][id] / (exp(0.842 * sqrt(log(1.0 + 0.25 * 0.25))));
 			PBR = Nmin * 0.5 * FunctGroupArray[j].speciesParams[r_max_id] * Fr;
-			if ((FunctGroupArray[j].speciesParams[isbird_id] < 1) && (FunctGroupArray[j].speciesParams[ismammal_id] < 1))
+			if ((FunctGroupArray[j].invert_type != BIRD) && (FunctGroupArray[j].invert_type != MAMMAL))
 				step1 = stockinfo[scatchnums_id][j][z][id];
 			else
 				step1 = stockinfo[scatchnums_id][j][z][id] + stockinfo[sdiscardnums_id][j][z][id];
@@ -263,7 +263,7 @@ void Calc_Max_Size(MSEBoxModel *bm, int z, int id) {
 	maxlngth2 = 0;
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
-			if (FunctGroupArray[i].speciesParams[isbird_id] > 0) {
+			if (FunctGroupArray[i].invert_type == BIRD) {
 				/* Treat seabirds a little differently to the rest */
 				maxlngth += (stockinfo[stotcatch_id][i][z][id] / (zonearea[z] + TINY)) * FunctGroupArray[i].speciesParams[max_length_id] / (totcatch + TINY);
 			} else {
@@ -323,7 +323,7 @@ void Calc_Size_Mature_And_Condn(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 			step1 = 0.0;
 			step2 = 0.0;
 			stepA = 0.0;
-			if (FunctGroupArray[indx].speciesParams[isbird_id] < 1) {
+			if (FunctGroupArray[indx].invert_type != BIRD) {
 				for (k = 0; k < bm->K_num_size; k++) {
 					coefft = agelengthkey[k][j][indx][z][id];
 					step1 += coefft;
@@ -450,7 +450,8 @@ void Calc_Size_Spectra(MSEBoxModel *bm, int z, int id) {
 			case LG_ZOO:
 
 				// TODO: ZG should be handled separately - need to talk to Beth about this.
-				if (sp == ZGguild_id) {
+				//if (sp == ZGguild_id) {
+				if (FunctGroupArray[sp].isFished != TRUE){
 					pelbin[4][0][z] += samplebiom[sp][z][id];
 					pelbin[4][1][z] += samplebiom[sp][z][id] / (FunctGroupArray[sp].speciesParams[avg_inv_size_id] + TINY);
 				} else {
@@ -507,7 +508,7 @@ void Calc_Size_Spectra(MSEBoxModel *bm, int z, int id) {
 	 this */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			if (FunctGroupArray[sp].speciesParams[isbird_id] > 0) {
+			if(FunctGroupArray[sp].invert_type == BIRD){
 				/* Birds */
 				for (sizeclass = 0; sizeclass < 3; sizeclass++) {
 					wgt = individVERTinfo[iweight_id][sizeclass][sp][z][id] * mg_2_g * bm->X_CN;
@@ -953,12 +954,12 @@ void Calc_Reprod_Success(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 	double step1, step2, step3, newnums, scalarsum;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if ((FunctGroupArray[sp].speciesParams[isbird_id] > 0) || (FunctGroupArray[sp].speciesParams[ismammal_id] > 0)) {
+		if(FunctGroupArray[sp].invert_type == BIRD || FunctGroupArray[sp].invert_type == MAMMAL){
 			/* Get young of year values */
 			if (!firstdata) {
 				step1 = oldbaby[sp][z][id];
 			} else {
-				if (FunctGroupArray[sp].speciesParams[isbird_id] > 0) {
+				if(FunctGroupArray[sp].invert_type == BIRD){
 					step1 = stockinfo[sstocknums_id][sp][z][id] * individVERTinfo[istocknums_id][0][sp][z][id];
 					if (step1 == 0.0)
 						step1 = minpool;
@@ -981,7 +982,7 @@ void Calc_Reprod_Success(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 				}
 			}
 			/* Determine older groups (e.g. fledglings) */
-			if (FunctGroupArray[sp].speciesParams[isbird_id] > 0) {
+			if(FunctGroupArray[sp].invert_type == BIRD){
 				step2 = stockinfo[sstocknums_id][sp][z][id] * individVERTinfo[istocknums_id][1][sp][z][id];
 				step3 = step2;
 			} else {
@@ -1014,7 +1015,7 @@ void Calc_Reprod_Success(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 	/* For bay as a whole */
 	if (z == (bm->nfzones - 1)) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if ((FunctGroupArray[sp].speciesParams[isbird_id] > 0) || (FunctGroupArray[sp].speciesParams[ismammal_id] > 0)) {
+			if(FunctGroupArray[sp].invert_type == BIRD || FunctGroupArray[sp].invert_type == MAMMAL){
 				fledge[sp][z + 1] = globalfledge[1][sp] / (globalfledge[0][sp] + TINY);
 				fledge[sp + bm->K_num_tot_sp][z + 1] = globalfledge[2][sp] / (globalfledge[0][sp] + TINY);
 			}
@@ -1071,10 +1072,10 @@ void Calc_PD_Ratio(MSEBoxModel *bm, int z, int id) {
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			if (FunctGroupArray[sp].speciesParams[flagdem_id] < 1) {
-				if (FunctGroupArray[sp].speciesParams[flagplankfish_id] > 0)
+				if (FunctGroupArray[sp].invert_type == PLANKTIVORE)
 					/* Planktivorous surface fish biomass */
 					step1 += stockinfo[sbiomass_id][sp][z][id];
-				else if (FunctGroupArray[sp].speciesParams[isfish_id] > 0)
+				else if (FunctGroupArray[sp].invert_type == FISH)
 					/* Pisivorous non-demersal fish biomass */
 					step2 += stockinfo[sbiomass_id][sp][z][id];
 			}
@@ -1089,10 +1090,10 @@ void Calc_PD_Ratio(MSEBoxModel *bm, int z, int id) {
 	step2 = 0.0;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			if (FunctGroupArray[sp].speciesParams[flagplankfish_id] > 0)
+			if (FunctGroupArray[sp].invert_type == PLANKTIVORE)
 				/* Planktivorous fish biomass */
 				step1 += stockinfo[sbiomass_id][sp][z][id];
-			else if (FunctGroupArray[sp].speciesParams[isfish_id] > 0)
+			else if (FunctGroupArray[sp].invert_type == FISH)
 				/* Piscivorous fish biomass */
 				step2 += stockinfo[sbiomass_id][sp][z][id];
 		}
@@ -1124,10 +1125,10 @@ void Calc_PD_Ratio(MSEBoxModel *bm, int z, int id) {
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			if (FunctGroupArray[sp].speciesParams[flagdem_id] < 1) {
-				if (FunctGroupArray[sp].speciesParams[flagplankfish_id] > 0)
+				if (FunctGroupArray[sp].invert_type == PLANKTIVORE)
 					/* Planktivorous surface fish catch */
 					step1 += stockinfo[stotcatch_id][sp][z][id];
-				else if (FunctGroupArray[sp].speciesParams[isfish_id] > 0)
+				else if (FunctGroupArray[sp].invert_type == FISH)
 					/* Pisivorous non-demersal fish catch */
 					step2 += stockinfo[stotcatch_id][sp][z][id];
 			}
@@ -1142,10 +1143,10 @@ void Calc_PD_Ratio(MSEBoxModel *bm, int z, int id) {
 	step2 = 0.0;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			if (FunctGroupArray[sp].speciesParams[flagplankfish_id] > 0)
+			if (FunctGroupArray[sp].invert_type == PLANKTIVORE)
 				/* Planktivorous fish catch */
 				step1 += stockinfo[stotcatch_id][sp][z][id];
-			else if (FunctGroupArray[sp].speciesParams[isfish_id] > 0)
+			else if (FunctGroupArray[sp].invert_type == FISH)
 				/* Piscivorous fish catch */
 				step2 += stockinfo[stotcatch_id][sp][z][id];
 		}
@@ -1782,7 +1783,7 @@ void Init_Globals_And_Arrays(MSEBoxModel *bm) {
 	}
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if ((FunctGroupArray[sp].speciesParams[isbird_id] > 0) || (FunctGroupArray[sp].speciesParams[ismammal_id] > 0)) {
+		if(FunctGroupArray[sp].invert_type == BIRD || FunctGroupArray[sp].invert_type == MAMMAL){
 			fledge[sp][bm->nfzones] = 0.0;
 			fledge[sp + bm->K_num_tot_sp][bm->nfzones] = 0.0;
 
