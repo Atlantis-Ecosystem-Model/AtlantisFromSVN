@@ -559,9 +559,11 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 			pBox->fishstat[k] = boxLayerInfo->localFishTracers[k]; /* To fisheries statistics */
 	}
 
+	fprintf(bm->logFile, "before - BioturbEnh = %.20e\n", BioturbEnh);
 	/* Calculate bioirrigation and bioturbation enhancements */
 	Irrig_and_Turb(bm, &BioirrigEnh, &BioturbEnh);
 
+	fprintf(bm->logFile, "BioturbEnh = %.20e\n", BioturbEnh);
 	/* Update bioirrigation and bioturbation enhancement */
 	bm->boxes[bm->current_box].sm.irrigenh = BioirrigEnh;
 	bm->boxes[bm->current_box].sm.turbenh = BioturbEnh;

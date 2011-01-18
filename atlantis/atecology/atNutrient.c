@@ -347,6 +347,10 @@ void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxL
 
 	switch (processType) {
 	case WC:
+
+		fprintf(bm->logFile, "FunctGroupArray[pelagicBactIndex].invertProps->nitrif = %.20e\n", FunctGroupArray[pelagicBactIndex].invertProps->nitrif);
+		fprintf(bm->logFile, "boxLayerInfo->NutsLost[wc_id][NO_id] = %.20e\n", boxLayerInfo->NutsLost[wc_id][NO_id]);
+
 		boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] = FunctGroupArray[pelagicBactIndex].invertProps->nitrif - boxLayerInfo->NutsLost[wc_id][NO_id];
 
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] = FunctGroupArray[pelagicBactIndex].invertProps->nitrif;

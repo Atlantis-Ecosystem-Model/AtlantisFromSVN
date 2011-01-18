@@ -123,6 +123,7 @@ invertTypesStruct invertTypes[] =
 	{	DINOFLAG, "DINOFLAG"},
 	{	SEAGRASS, "SEAGRASS"}};
 
+#ifdef ORIGINAL_GROUP_ORDER
 void setInvertTypeEatIndex(MSEBoxModel *bm, INVERT_TYPES invert_type, int *index) {
 	int sp;
 
@@ -133,6 +134,7 @@ void setInvertTypeEatIndex(MSEBoxModel *bm, INVERT_TYPES invert_type, int *index
 		}
 	}
 }
+#endif
 /*
  * <AttributeGroup AttributeGroupName="AtlantisFunctionalGroups">
  <AttributeSubGroup AttributeGroupName="FunctionalGroup" AttributeDescription="The defintion of a functional group">
@@ -171,7 +173,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	char varStr[STRLEN];
 	int j, i;
 	int guild;
+#ifdef ORIGINAL_GROUP_ORDER
 	int eatIndex = 0;
+#endif
 
 	if (strstr(fileName, ".csv") != NULL) {
 		fprintf(
@@ -183,14 +187,17 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 	FunctGroupArray = (FunctionalGroupStruct *) malloc(sizeof(FunctionalGroupStruct) * (bm->K_num_tot_sp + 1));
 
+
+
+
 #ifdef ORIGINAL_GROUP_ORDER
 	groupEatOrder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
 	groupMovementOrder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
 	//TLorder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
 	TLorder2 = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
-	wcOrder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
-	sedOrder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
-	epiOrder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
+	wcOrder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
+	sedOrder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
+	epiOrder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
 #endif
 
 	inputDoc = xmlReadFile(fileName, NULL, 0);
@@ -459,6 +466,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	/* Add the DIN groupCode */
 	strcpy(FunctGroupArray[bm->K_num_tot_sp].groupCode, "DIN");
 
+#ifdef ORIGINAL_GROUP_ORDER
 	eatIndex = bm->K_num_vert_sp;
 	groupMovementOrder[eatIndex++] = PLguild_id;
 	groupMovementOrder[eatIndex++] = ZGguild_id;
@@ -681,6 +689,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	TLorder2[eatIndex++] = DRguild_id;
 	TLorder2[eatIndex++] = DCguild_id;
 
+#endif
 	/* Setup the cover indices */
 	Setup_Cover_Groups(bm, llogfp);
 

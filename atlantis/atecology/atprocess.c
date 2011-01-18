@@ -267,8 +267,6 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 		EATINGinfo[preyGuildID][habitat] = prey_eat;
 
 		//fprintf(llogfp, "prey = %d, prey_eat = %.20e, spPREYinfo[preyGuildID][habitat] = %.20e,prey_active = %e, prey_avail = %e\n", preyGuildID, prey_eat, spPREYinfo[preyGuildID][habitat], prey_active, prey_avail);
-		//fprintf(llogfp, "prey = %d, prey_eat = %.20e, spPREYinfo[preyGuildID][habitat] = %.20e,prey_active = %e, prey_avail = %e\n", preyGuildID, prey_eat, spPREYinfo[preyGuildID][habitat], prey_active, prey_avail);
-
 
 		/**/
 		if (_isnan(EATINGinfo[preyGuildID][habitat])) {
@@ -325,7 +323,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	int habitat;
 	double living_prey = 0, tot_prey = 0, living_prey_sq = 0, tot_prey_sq = 0, labdet = 0, refdet = 0, CLEAR = 0, step1 = 0, plant_prey = 0, graze_live = 0;
 
-	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) || sp_id == BMLguild_id) {
 		fprintf(
 				llogfp,
 				"EAT parameters: flagcase = %d, sp_id = %s, cohort = %d, sp = %.20e, C_sp = %.20e, mum_sp = %.20e, KL_sp = %.20e, KU_sp = %.20e, vl_sp = %.20e, ht_sp = %.20e, E1_sp = %.20e, E2_sp = %.20e, EDL_sp = %.20e, EDR_sp = %.20e, sp_feed_while_spawn = %d,  sp_spawn_now = %d, chrt_mat = %.20e\n",
@@ -384,6 +382,9 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	// fprintf(llogfp, "living_prey = %e\n", living_prey);
 
 
+	if(sp_id == BMLguild_id){
+		fprintf(bm->logFile, "spPREYinfo[availfish_id][wc_id] = %e\n", spPREYinfo[availfish_id][wc_id]);
+	}
 	/*
 	 * Now do availcatch_id and availfish_id.
 	 */
@@ -642,7 +643,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	}
 
 	FunctGroupArray[sp_id].processProps[cohort].GrazeLive = graze_live;
-	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))|| sp_id == BMLguild_id) {
 		fprintf(
 				llogfp,
 				"Eat outcomes: sp_id = %s, tot_prey = %.20e, living_prey = %.20e, plant_prey = %.20e, labdet = %.20e, refdet = %.20e, spGRAZEinfo[availfish_id][wc_id] = %.20e, spGRAZEinfo[availcatch_id][wc_id] = %.20e, GrazeLive = %.20e, CLEAR = %.20e\n",
@@ -671,7 +672,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, dou
 	double FDGDR_SP = FunctGroupArray[guild].speciesParams[FDGDR_id];
 	int habitat, i;
 
-	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) || guild == BMLguild_id) {
 		fprintf(
 				llogfp,
 				"Invert_Activities, sp_id = %s, sp = %.20e, E_SP = %.20e, EDL_SP = %.20e, EDR_SP = %.20e, bact_DL = %.20e, bact_DR = %.20e, sedbact_DL = %.20e, sedbact_DR = %.20e, PB_scale = %.20e, BB_scale = %.20e, mL_other = %.20e, SPgrazeLive = %.20e, FDL_SP = %.20e, DL = %.20e, DR = %.20e, DLsed = %.20e, DRsed = %.20e, mL_SP = %e, mQ_SP = %e\n\n ",
@@ -723,7 +724,6 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, dou
 				spGRAZEinfo[i][habitat] = SPgrazeBB;
 		}
 	}
-
 	FunctGroupArray[guild].processProps[cohort].grazing = FunctGroupArray[guild].processProps[cohort].GrazeLive + SPgrazeDR + SPgrazeDL;
 	FunctGroupArray[guild].processProps[cohort].growth = E_SP * FunctGroupArray[guild].processProps[cohort].GrazeLive + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL;
 
@@ -757,7 +757,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, dou
 			== MOB_EP_OTHER)
 		FunctGroupArray[guild].processProps[cohort].growth *= smLayerThick;
 
-	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) || guild == BMLguild_id) {
 		fprintf(
 				llogfp,
 				"Invert_Activities outcomes: sp_id = %s, SPgrazePB = %.20e, SPgrazeBB = %.20e, GrazeLive = %.20e, mortality = %.20e, grazing = %.20e, growth = %.20e, releaseNH = %.20e, prodnDL = %.20e, prodnDR = %.20e\n",
@@ -866,7 +866,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	 *sp_uptakeFe, *sp_growth, *sp_mortality, *sp_lysis, scale_uptake);
 	 }
 	 **/
-	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))){// || sp_id == PSguild_id) {
 		fprintf(
 				llogfp,
 				"Primary_Production outcomes: sp_id = %d, growth = %.20e, uptakeNH = %.20e, uptakeNO = %.20e, uptakeSi = %.20e, uptakeFe = %.20e, mortality = %.20e, lysis = %.20e, maxPhagotrophy = %.20e, hN_sp = %.20e\n",
@@ -1621,6 +1621,8 @@ void Irrig_and_Turb(MSEBoxModel *bm, double *Irrig, double *Turb) {
 
 	/* Must multiply by number in the day as only working it out once now not every iteration */
 	Turb_enhance = 1.0 + K_MAX_TUR * Util_Mich_Ment(Turbatn_contribs * bm->dt, K_TUR);
+	fprintf(bm->logFile, "K_MAX_TUR = %.20e, Turbatn_contribs = %.20e, K_TUR= %.20e\n", K_MAX_TUR, Turbatn_contribs, K_TUR);
+	fprintf(bm->logFile, "Turb_enhance = %.20e\n", Turb_enhance);
 	*Turb = (*Turb + Turb_enhance) / 2.0;
 
 	Irr_enhance = K_MIN_IRR + K_MAX_IRR * Util_Mich_Ment(Irrig_contribs * bm->dt, K_IRR);

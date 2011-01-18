@@ -176,12 +176,33 @@ int main(int argc, char *argv[]) {
 	//double next_logrenew;  Used for case where wanted to continually refresh the log.txt file so didn't get too big to load
 	char keystrname[BMSLEN];
 
+	long double value = 0;
+
+	value += 4.57204048660723915200e-20;
+	value += 4.68198757953834704063e-10;
+	value += 6.12378652958013177465e-21;
+
+	value += 1.01314981644476547032e-07;
+
+	printf("value = %.20LE\n", value);
+
+	value = 0;
+
+	value += 4.57204048660723915200e-20;
+	value += 4.68198757953834704063e-10;
+	value += 1.01314981644476547032e-07;
+	value += 6.12378652958013177465e-21;
+	printf("value = %.20LE\n", value);
+	abort();
+
+
 	/* Set up the model */
 	setupMSEBoxModel(argc, argv, &bm);
 
 	if (logfp == NULL) {
 		quit("logfp is null\n");
 	}
+
 
 #if 0
 	/* Set signal to allow clean up on SIGTERM */
@@ -1717,7 +1738,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	Economic_Free(bm);
 	/* If defined free up the CLAM module */
 #ifdef _LINKCLAM
-	if(do_CLAMLinkage){
+	if(do_CLAMLinkage) {
 		CLAM_Free(bm);
 	}
 #endif

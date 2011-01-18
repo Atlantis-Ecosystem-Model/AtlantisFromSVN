@@ -1198,6 +1198,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				TotSP += Vtotchrt;
 
 				boxLayerInfo->DetritusProd[wc_id][DLdet_id] += VprodDLchrt;
+
 				boxLayerInfo->DetritusProd[wc_id][DRdet_id] += VprodDRchrt;
 				boxLayerInfo->NutsProd[wc_id][NH_id] += VreleaseNHchrt;
 

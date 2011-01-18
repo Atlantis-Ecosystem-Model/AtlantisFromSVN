@@ -1695,6 +1695,17 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 		quit("Diet attribute group not found in input file %s.\n", fileName);
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, predcase_id);
+
+	/* Check the predcase of the invertebrates */
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isVertebrate == FALSE){
+			if(FunctGroupArray[sp].isPredator == TRUE){
+				if ((int) (FunctGroupArray[sp].speciesParams[predcase_id]) == 3)
+					quit("Invalid predcase for %s\n", FunctGroupArray[sp].groupCode);
+			}
+		}
+	}
+
 	//Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, catcheater_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagactive_id);
 
