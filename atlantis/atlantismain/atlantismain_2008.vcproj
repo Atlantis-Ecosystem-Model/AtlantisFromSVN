@@ -4,6 +4,7 @@
 	Version="9.00"
 	Name="atlantismain"
 	ProjectGUID="{7F4D40AB-A1FB-4E0B-B336-8A4B3D22559D}"
+	RootNamespace="atlantismain"
 	Keyword="Win32Proj"
 	TargetFrameworkVersion="131072"
 	>
@@ -64,7 +65,7 @@
 			<Tool
 				Name="VCLinkerTool"
 				AdditionalOptions=" /out:&quot;Debug/atlantismain.exe&quot; /nodefaultlib:&quot;libcmt.lib&quot;"
-				AdditionalDependencies="WSock32.lib C:\Software\win32_vs_dll_4.0.1-beta3.tar\netcdf.lib $(SolutionDir)externalLibs\tre\tre_VS2005.lib msvcprt.lib $(SolutionDir)atphysics\Debug\atphysics.lib $(SolutionDir)atlantisUtil\Debug\atlantisUtil.lib $(SolutionDir)atmanage\Debug\atmanage.lib $(SolutionDir)ateconomic\Debug\ateconomic.lib $(SolutionDir)atecology\Debug\atecology.lib $(SolutionDir)atassess\Debug\atassess.lib $(SolutionDir)atFileConvert\Debug\atFileConvert.lib $(SolutionDir)sjwlib\Debug\sjwlib.lib $(SolutionDir)atlink\Debug\atlink.lib $(SolutionDir)externalLibs\libiconv\lib\iconv_a.lib $(SolutionDir)externalLibs\libcsoap.lib $(SolutionDir)externalLibs\libxml2_a.lib $(SolutionDir)externalLibs\zlib.lib $(SolutionDir)externalLibs\nanohttp.lib $(SolutionDir)externalLibs\proj4Lib.lib"
+				AdditionalDependencies="WSock32.lib $(SolutionDir)netcdf\lib\netcdf_VS2008.lib $(SolutionDir)externalLibs\tre\tre_VS2005.lib msvcprt.lib $(SolutionDir)atphysics\Debug\atphysics.lib $(SolutionDir)atlantisUtil\Debug\atlantisUtil.lib $(SolutionDir)atmanage\Debug\atmanage.lib $(SolutionDir)ateconomic\Debug\ateconomic.lib $(SolutionDir)atecology\Debug\atecology.lib $(SolutionDir)atassess\Debug\atassess.lib $(SolutionDir)atFileConvert\Debug\atFileConvert.lib $(SolutionDir)sjwlib\Debug\sjwlib.lib $(SolutionDir)atlink\Debug\atlink.lib $(SolutionDir)externalLibs\libiconv\lib\iconv_a.lib $(SolutionDir)externalLibs\libcsoap.lib $(SolutionDir)externalLibs\libxml2_a.lib $(SolutionDir)externalLibs\zlib.lib $(SolutionDir)externalLibs\nanohttp.lib $(SolutionDir)externalLibs\proj4Lib.lib"
 				ShowProgress="2"
 				OutputFile="$(OutDir)/atlantismain.exe"
 				LinkIncremental="2"
