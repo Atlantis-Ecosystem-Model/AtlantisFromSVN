@@ -45,6 +45,10 @@
 				26-11-2010 Beth Fulton
 				Put in a more accurate (algebraically speaking) way of initialising discards
 
+				11-02-2011 Bec Gorton
+				Added code to read in the friendship network values from a csv file. Could probably
+				be done in a more generic manner but this will do for now.
+
 ******************************************************************************/
 
 
@@ -66,6 +70,7 @@
 
 void economicPreLoadArrayAllocation(MSEBoxModel *bm);
 void economicPostLoadArrayAllocation(MSEBoxModel *bm);
+int Read_FriendShip_Network(MSEBoxModel *bm, char *filePath);
 
 void setUpInputnames(MSEBoxModel *bm)
 {
@@ -765,7 +770,7 @@ void setEconIndxNameID(MSEBoxModel *bm)
 	/* Subfleet parameters and performance measures */
 	sprintf(bm->SUBFLEETeconindxNAME[crew_size_id], "%s", "CrewSize");
 	sprintf(bm->SUBFLEETeconindxNAME[capital_cost_id], "%s", "CapCost");
-	sprintf(bm->SUBFLEETeconindxNAME[max_trip_length_id], "%s", "TripLength");
+	sprintf(bm->SUBFLEETeconindxNAME[max_trip_length_id], "%s", "TripLength (days)");
 	sprintf(bm->SUBFLEETeconindxNAME[var_cost_id], "%s", "VarCost");
 	sprintf(bm->SUBFLEETeconindxNAME[boat_size_id], "%s", "BoatSize");
 	sprintf(bm->SUBFLEETeconindxNAME[home_port_id], "%s", "HomePort");
@@ -1303,6 +1308,7 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 	int  ncells = bm->nbox;
 	int  nsp = bm->K_num_fished_sp;
 	int  counter;
+	char friendship_network_file[5000];
 
 	if ((infile = fopen(filename, "rt")) == NULL)
 	{
@@ -1662,6 +1668,12 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 
 		printf("*** done \n");
 	}
+
+	/* read in the path to the friendship network input file  - don't quit if we don't find it in the input file.*/
+	set_keyprm_errfn(warn);
+	if(readkeyprm_s(infile, "friendship_network_file", friendship_network_file))
+		Read_FriendShip_Network(bm, friendship_network_file);
+	set_keyprm_errfn(quit);
 	printf("* done \n");
 
 	fclose(infile);
@@ -1792,6 +1804,8 @@ void economicPreLoadArrayAllocation(MSEBoxModel *bm)
 	bm->SUBFLEET_ECONprms = AllocInit3DArrayDouble(K_sub_fleet_params, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
 	bm->Trades = AllocInit2DArrayInt(bm->K_num_fished_sp, 12, 0);
 	bm->EffortTrades = AllocInit3DArrayInt(bm->K_num_fisheries, 12, 2, 0);
+	friendship_netwk = AllocInit4DArrayDouble(bm->K_num_subfleet, bm->K_num_subfleet, bm->K_num_fisheries, bm->K_num_fisheries, 1.0);
+
 }
 
 /**************************************************************************//**
@@ -1818,7 +1832,6 @@ void economicPostLoadArrayAllocation(MSEBoxModel *bm)
 	dx = AllocInit1DArrayDouble(totpi, 0.0);
 	ex = AllocInit1DArrayDouble(totpi, 0.0);
 
-	friendship_netwk = AllocInit4DArrayDouble(bm->K_num_subfleet, bm->K_num_subfleet, bm->K_num_fisheries, bm->K_num_fisheries, 1.0);
 	max_demand = AllocInit1DArrayDouble(bm->K_num_fished_sp, 0.0);
 	maxTargetCatch = AllocInit1DArrayDouble(bm->K_num_fished_sp, 0.0);
 	net_return = AllocInit3DArrayDouble(2, bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
@@ -1838,4 +1851,117 @@ void economicPostLoadArrayAllocation(MSEBoxModel *bm)
 	tot_cumcatch = AllocInit2DArrayDouble(bm->K_num_reg, bm->K_num_fished_sp, 0.0);
 	totland = AllocInit2DArrayDouble(bm->K_num_reg, bm->K_num_fished_sp, 0.0);
 	tot_marg_rent = AllocInit2DArrayDouble(bm->K_num_subfleet, bm->K_num_fisheries, 0.0);
+}
+
+
+/**
+ * \brief Read in the friendship network cvs file.
+ *
+ * This is a csv file of size ( K_num_fisheries * K_num_subfleets) * ( K_num_fisheries * K_num_subfleets)
+ *
+ * Each row represents a friendship network for a  fleet within a fishery with other fleets.
+ *
+ *
+ */
+int Read_FriendShip_Network(MSEBoxModel *bm, char *filePath){
+
+	FILE *inputFP;
+	int		buflen = 2000;
+	char	buf[2000], seps[] = ",";
+	int index, count, fisheryIndex, rowIndex;
+	char *indexStr, *varStr;
+	FPTYPE value;
+
+	int numExpectedTokens = (bm->K_num_fisheries * bm->K_num_subfleet);
+	int **columnIndexValues = AllocInit2DArrayInt(2, numExpectedTokens, 0);
+
+
+	if( (inputFP=fopen(filePath,"r")) == NULL )
+		quit("Read_FriendShip_Network: Can't open %s\n",filePath);
+
+	/* This is a wee bit hard coded for this file structure due to time but would be
+	* easy to generalise if required later.
+	*
+	* So we know this file structure is ( K_num_fisheries * K_num_subfleets) * ( K_num_fisheries * K_num_subfleets)
+	*/
+
+	fseek ( inputFP, 0L, 0 );
+
+	/* Get the first line */
+	fgets ( buf, buflen, inputFP );
+
+	/* First we need to check that the number of tokens is correct */
+	varStr = strtok ( buf, seps );
+	count = 0;
+	while((varStr = strtok ( NULL, seps )) != NULL){
+
+		/* get rid of a \n in case there is one */
+		if(strchr(varStr, '\n') != NULL)
+			*(strchr(varStr, '\n')) = '\0';
+		/* Parse the values */
+		/* grab the fleet index off the end */
+		indexStr = varStr + strlen(varStr) - 1;
+
+		index = atoi(indexStr);
+		*(indexStr) = '\0';
+
+		/* get the index of the fishery */
+		fisheryIndex = getFisheryIndex(bm, varStr);
+		if(fisheryIndex == -1)
+			quit("\n\nERROR: The friendship network input file %s contains an unrecognised fishery name %s\n\n", filePath, varStr);
+
+		columnIndexValues[count][0] = fisheryIndex;
+		columnIndexValues[count][1] = index;
+		count++;
+	}
+
+	if(count != numExpectedTokens){
+		quit("\n\nERROR: The friendship network input file %s does not have the correct number of columns %d it has %d columns\n\n", filePath, numExpectedTokens, count);
+	}
+
+
+	while ( fgets ( buf, buflen, inputFP ) != NULL )
+	{
+		if(strstr(buf, "FisheryGroup") != NULL)
+			continue;
+
+		//printf("buf = %s\n", buf);
+		varStr = strtok ( buf, seps );
+
+		/* Parse the values */
+		indexStr = varStr + strlen(varStr) - 1;
+		//printf("indexStr = %s\n", indexStr);
+		index = atoi(indexStr);
+		*(indexStr) = '\0';
+		fisheryIndex = getFisheryIndex(bm, varStr);
+		if(fisheryIndex == -1)
+			quit("\n\nERROR: The friendship network input file %s contains an unrecognised fishery name %s\n\n", filePath, varStr);
+
+		/* Now parse all of the values */
+		rowIndex = 0;
+		while((varStr = strtok ( NULL, seps )) != NULL){
+			if(strcmp(varStr, "-") == 0){
+				rowIndex++;
+				continue;	/* the friendship value will default to 1.0 */
+			}
+			value = atof(varStr);
+
+			if(value <= 1.0){
+				warn("Read_FriendShip_Network. You have tried to set the friendship index between %s:%d and %s:%d to less than the min value 1.0. It will default back to 1.0\n",
+						bm->fisheryNAME[fisheryIndex], index, bm->fisheryNAME[columnIndexValues[rowIndex][0]], columnIndexValues[rowIndex][1]);
+				value = 1.0;
+			}
+			friendship_netwk[fisheryIndex][columnIndexValues[rowIndex][0]][index][columnIndexValues[rowIndex][1]] = value;
+			//fprintf(bm->logFile, "friendship_netwk[%s][%s][%d][%d] = %e\n", bm->fisheryNAME[fisheryIndex], bm->fisheryNAME[columnIndexValues[rowIndex][0]], index, columnIndexValues[rowIndex][1], friendship_netwk[fisheryIndex][columnIndexValues[rowIndex][0]][index][columnIndexValues[rowIndex][1]]);
+
+			rowIndex++;
+		}
+		if(rowIndex != numExpectedTokens){
+			quit("\n\nERROR: The friendship network input file %s does not have the correct number of columns %d it has %d columns\n\n", filePath, numExpectedTokens, rowIndex);
+		}
+	}
+	i_free2d(columnIndexValues);
+	fclose(inputFP);
+	return 0;
+
 }
