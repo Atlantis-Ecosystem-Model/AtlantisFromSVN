@@ -22,11 +22,11 @@
  void
  routine_name(blah,blahblah)
  int blah;
- double blahblah;
+ FPTYPE blahblah;
 
  to
 
- void routine_name(int blah, double blahblah)
+ void routine_name(int blah, FPTYPE blahblah)
  *********************************************************************/
 
 #include <stdio.h>
@@ -37,9 +37,9 @@
 
 /* Checking for saturation of oxygen and nitrogen in the model layers */
 
-void Saturation_Check(MSEBoxModel *bm, double ***newwc, double ***newsed) {
+void Saturation_Check(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed) {
 	int b, n, k, do_break;
-	double DIN, NH, NO;
+	FPTYPE DIN, NH, NO;
 
 	if (verbose)
 		fprintf(stderr, "Entering Saturation_Check\n");
@@ -85,7 +85,7 @@ void Saturation_Check(MSEBoxModel *bm, double ***newwc, double ***newsed) {
 				DIN = NH + NO;
 
 				if (DIN > 12500.0) {
-					//					printf("day: %e, box: %d-%d start DIN: %e (NH: %e NO: %e)", bm->dayt, b, k, DIN, NH, NO);
+					//					printf("day: %Le, box: %d-%d start DIN: %Le (NH: %Le NO: %Le)", bm->dayt, b, k, DIN, NH, NO);
 					do_break = 0;
 					for (n = 0; n < bm->ntracer && do_break < 2; n++) {
 						/* Correct ammonium and nitrate */
@@ -100,7 +100,7 @@ void Saturation_Check(MSEBoxModel *bm, double ***newwc, double ***newsed) {
 						}
 					}
 					DIN = NH + NO;
-					//					printf(" end DIN: %e (NH: %e NO: %e)\n", DIN, NH, NO);
+					//					printf(" end DIN: %Le (NH: %Le NO: %Le)\n", DIN, NH, NO);
 				}
 			}
 

@@ -23,11 +23,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					double blahblah;
+					FPTYPE blahblah;
 
 					to
 
-					void routine_name(int blah, double blahblah)
+					void routine_name(int blah, FPTYPE blahblah)
 
 
 					17-06-2009 Bec Gorton
@@ -78,7 +78,7 @@ void dz_from_volume(MSEBoxModel *bm)
     for(b=0; b<bm->nbox; b++) {
 	Box *bp = &bm->boxes[b];
 	SedModel *sm = &bm->boxes[b].sm;
-	double a = bp->area;
+	FPTYPE a = bp->area;
 
 	/* Loop over each water column layer */
 	for( k=0; k<bp->nz; k++)
@@ -97,15 +97,15 @@ void dz_from_volume(MSEBoxModel *bm)
 void nz_from_nomdz(MSEBoxModel *bm)
 {
     int b = 0;
-    double diff;
+    FPTYPE diff;
 
     /* Loop over each box */
     for(b=0; b<bm->nbox; b++) {
 		Box *bp = &bm->boxes[b];
-		double z = bp->botz;
+		FPTYPE z = bp->botz;
 		int k = 0;
-		double totdz = 0.0;
-		double totnomdz = 0.0;
+		FPTYPE totdz = 0.0;
+		FPTYPE totnomdz = 0.0;
 
 		/* Check if bottom depth greater than allowed */
 		if(z < bm->maxwcbotz)
@@ -128,13 +128,13 @@ void nz_from_nomdz(MSEBoxModel *bm)
 		if(totdz > (- 1.0 * bp->botz)){
 			diff = totdz - (- 1.0 * bp->botz);
 
-			warn("Sum of dz (%e) in box %d is greater than botz (%e) for that box in bgm file. Difference = %e - correct and retry\n", totdz, b, - 1.0 * bp->botz, diff);
-			fprintf(bm->logFile, "WARNING - Sum of dz (%e) in box %d is greater than botz (%e) for that box in bgm file. Difference = %e - correct and retry\n", totdz, b, - 1.0 * bp->botz, diff);
+			warn("Sum of dz (%Le) in box %d is greater than botz (%Le) for that box in bgm file. Difference = %Le - correct and retry\n", totdz, b, - 1.0 * bp->botz, diff);
+			fprintf(bm->logFile, "WARNING - Sum of dz (%Le) in box %d is greater than botz (%Le) for that box in bgm file. Difference = %Le - correct and retry\n", totdz, b, - 1.0 * bp->botz, diff);
 
 		}
 		if(totnomdz > (- 1.0 * bp->botz)){
-			warn("Sum of nominal_dz (%e) in box %d is greater than botz (%e) for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", totnomdz, b, - 1.0 * bp->botz);
-			fprintf(bm->logFile, "WARNING - Sum of nominal_dz (%e) in box %d is greater than botz (%e) for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", totnomdz, b, - 1.0 * bp->botz);
+			warn("Sum of nominal_dz (%Le) in box %d is greater than botz (%Le) for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", totnomdz, b, - 1.0 * bp->botz);
+			fprintf(bm->logFile, "WARNING - Sum of nominal_dz (%Le) in box %d is greater than botz (%Le) for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", totnomdz, b, - 1.0 * bp->botz);
 		}
 
 		if(bp->nz != bp->numlayers){
@@ -168,7 +168,7 @@ void volume_from_dz(MSEBoxModel *bm)
     for(b=0; b<bm->nbox; b++) {
 		Box *bp = &bm->boxes[b];
 		SedModel *sm = &bm->boxes[b].sm;
-		double a = bp->area;
+		FPTYPE a = bp->area;
 
 		/* Loop over each water column layer */
 		for( k=0; k<bp->nz; k++){
@@ -197,7 +197,6 @@ void layer_coords(MSEBoxModel *bm, FILE *llogfp)
 		bp->gridz[0] = bp->botz;
 		for(k=0; k<bp->nz; k++) {
 			bp->gridz[k+1] = bp->gridz[k] + bp->dz[k];
-
 			bp->cellz[k] = (bp->gridz[k] + bp->gridz[k+1])/2.0;
 		}
 
@@ -235,7 +234,7 @@ void check_wc_dz(MSEBoxModel *bm, FILE *llogfp)
 		for(k=0; k<bp->nz; k++) {
 			if( bp->dz[k] > bm->nom_dz[b][k]*(1.0+bm->wc_dz_tol) || bp->dz[k] < bm->nom_dz[b][k]*(1.0-bm->wc_dz_tol) ) {
 				if( verbose > 1 )
-					fprintf(stderr,"check_wc_dz: Resetting dz in box %d, layer %d from %g to %g\n",b,k,bp->dz[k],bm->nom_dz[b][k]);
+					fprintf(stderr,"check_wc_dz: Resetting dz in box %d, layer %d from %Lg to %Lg\n",b,k,bp->dz[k],bm->nom_dz[b][k]);
 				bp->dz[k] = bm->nom_dz[b][k];
 			}
 		}
@@ -303,14 +302,14 @@ void check_sed_dz(MSEBoxModel *bm, FILE *llogfp)
  * to a non-empty layer. If the entire contents of the source
  * layer are transferred, it is deleted.
  */
-void transfer_sed(SedModel *sm, int src_k, int dst_k, double a)
+void transfer_sed(SedModel *sm, int src_k, int dst_k, FPTYPE a)
 /* SedModel *sm   pointer to sdiment model
    src_k          index of source layer
    dst_k          index of destination layer
    a              thickness of material to transfer */
 {
     int n = 0;
-    double ddz = sm->dz[dst_k];
+    FPTYPE ddz = sm->dz[dst_k];
 
     if( src_k < sm->topk || src_k >= sm->nz )
 	quit("transfer_sed: Invalid source index (%d)\n",src_k);

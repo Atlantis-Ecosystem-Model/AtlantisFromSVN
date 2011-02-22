@@ -102,10 +102,10 @@ Routine to convert Atlantis state variables to the array to send to EwE
 void WeightedAvg(MSEBoxModel *bm)
 {
 	int layer=0, fgIndex=0, b=0, nr=0, nc=0, col=0, row=0, k=0, l;
-	double area=0.0;
+	FPTYPE area=0.0;
 	int cohort, bid, pid, nid;
 	int c, r;
-	double dz = 1.0; //REMOVE
+	FPTYPE dz = 1.0; //REMOVE
 
 	/* Update the array */
 	switch(bm->eweLinkModule->convertPRMS.spacehandling){

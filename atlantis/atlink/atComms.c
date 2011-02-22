@@ -313,7 +313,7 @@ int runModel(void)
  * \brief Build the data string to send to EwE.
  *
  */
-char *buildDataString(double **dataArray, int numRows, int numColumns)
+char *buildDataString(FPTYPE **dataArray, int numRows, int numColumns)
 {
 	int rows, columns;
 	char *str;
@@ -323,9 +323,9 @@ char *buildDataString(double **dataArray, int numRows, int numColumns)
    	for(rows = 0; rows < numRows; rows++){
    		for(columns = 0; columns < numColumns; columns++){
    			if(rows == 0 && columns == 0)
-   				sprintf(str, "%e", dataArray[rows][columns]);
+   				sprintf(str, "%Le", dataArray[rows][columns]);
    			else
-   				sprintf(str, "%s,%e", str, dataArray[rows][columns]);
+   				sprintf(str, "%s,%Le", str, dataArray[rows][columns]);
    		}
    	}
    	return str;
@@ -335,7 +335,7 @@ char *buildDataString(double **dataArray, int numRows, int numColumns)
  * \brief Get a parameter set back from EwE
  *
  */
-int getParameter(char *method, char *species, double **dataArray, int numRows, int numColumns)
+int getParameter(char *method, char *species, FPTYPE **dataArray, int numRows, int numColumns)
 {
 	SoapCtx *request;
 	SoapCtx *response;
@@ -374,7 +374,7 @@ int getParameter(char *method, char *species, double **dataArray, int numRows, i
  * \brief Set an EwE parameter
  *
  */
-int setParameter(char *method, char *species, double **dataArray, int numRows, int numColumns)
+int setParameter(char *method, char *species, FPTYPE **dataArray, int numRows, int numColumns)
 {
 	SoapCtx *request;
 	SoapCtx *response;
@@ -428,7 +428,7 @@ int setParameter(char *method, char *species, double **dataArray, int numRows, i
  * Where each row value is seperated by a comma.
  *
  */
-int setBiomass(char *species, double **dataArray, int numRows, int numColumns)
+int setBiomass(char *species, FPTYPE **dataArray, int numRows, int numColumns)
 {
 	return setParameter((char *)EwESetBiomassMethod, species, dataArray, numRows, numColumns);
 }
@@ -443,7 +443,7 @@ int setBiomass(char *species, double **dataArray, int numRows, int numColumns)
  * Where each row value is seperated by a comma.
  *
  */
-int setProduction(char *species, double **dataArray, int numRows, int numColumns)
+int setProduction(char *species, FPTYPE **dataArray, int numRows, int numColumns)
 {
 	return setParameter((char *)EwESetProductionMethod, species, dataArray, numRows, numColumns);
 }
@@ -458,7 +458,7 @@ int setProduction(char *species, double **dataArray, int numRows, int numColumns
  * Where each row value is seperated by a comma.
  *
  */
-int setMortality(char *species, double **dataArray, int numRows, int numColumns)
+int setMortality(char *species, FPTYPE **dataArray, int numRows, int numColumns)
 {
 	return setParameter((char *)EwESetMortalityMethod, species, dataArray, numRows, numColumns);
 }
@@ -473,7 +473,7 @@ int setMortality(char *species, double **dataArray, int numRows, int numColumns)
  * Where each row value is seperated by a comma.
  *
  */
-int setNutrients(char *species, double **dataArray, int numRows, int numColumns)
+int setNutrients(char *species, FPTYPE **dataArray, int numRows, int numColumns)
 {
 	return setParameter((char *)EwESetNutrientMethod, species, dataArray, numRows, numColumns);
 }
@@ -488,7 +488,7 @@ int setNutrients(char *species, double **dataArray, int numRows, int numColumns)
  * Where each row value is seperated by a comma.
  *
  */
-int setProperties(char *species, double **dataArray, int numRows, int numColumns)
+int setProperties(char *species, FPTYPE **dataArray, int numRows, int numColumns)
 {
 	return setParameter((char *)EwESetPropertiesMethod, species, dataArray, numRows, numColumns);
 }
@@ -498,7 +498,7 @@ int setProperties(char *species, double **dataArray, int numRows, int numColumns
  *	Will get the biomass data back from EwE.
  *
  */
-int getBiomass(char *species, double **values, int numRows, int numColumns)
+int getBiomass(char *species, FPTYPE **values, int numRows, int numColumns)
 {
 	return getParameter((char *)EwEGetBiomassMethod, species, values, numRows, numColumns);
 }
@@ -509,7 +509,7 @@ int getBiomass(char *species, double **values, int numRows, int numColumns)
  *	Will get the biomass data back from EwE.
  *
  */
-int getProduction(char *species, double **values, int numRows, int numColumns)
+int getProduction(char *species, FPTYPE **values, int numRows, int numColumns)
 {
 	return getParameter((char *)EwEGetProductionMethod, species, values, numRows, numColumns);
 }
@@ -520,7 +520,7 @@ int getProduction(char *species, double **values, int numRows, int numColumns)
  *	Will get the biomass data back from EwE.
  *
  */
-int getMortality(char *species, double **values, int numRows, int numColumns)
+int getMortality(char *species, FPTYPE **values, int numRows, int numColumns)
 {
 	return getParameter((char *)EwEGetMortalityMethod, species, values, numRows, numColumns);
 }
@@ -531,7 +531,7 @@ int getMortality(char *species, double **values, int numRows, int numColumns)
  *	Will get the biomass data back from EwE.
  *
  */
-int getNutrients(char *species, double **values, int numRows, int numColumns)
+int getNutrients(char *species, FPTYPE **values, int numRows, int numColumns)
 {
 	return getParameter((char *)EwEGetNutrientsMethod, species, values, numRows, numColumns);
 }
@@ -541,7 +541,7 @@ int getNutrients(char *species, double **values, int numRows, int numColumns)
  *	Will get the biomass data back from EwE.
  *
  */
-int getProperties(char *species, double **values, int numRows, int numColumns)
+int getProperties(char *species, FPTYPE **values, int numRows, int numColumns)
 {
 	return getParameter((char *)EwEGetPropertiesMethod, species, values, numRows, numColumns);
 }

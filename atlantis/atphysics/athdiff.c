@@ -23,7 +23,7 @@
 #include <atlantisboxmodel.h>
 
 /* Vertical mixing in the water column */
-void hdiffBMwc(MSEBoxModel *bm, double ***newval)
+void hdiffBMwc(MSEBoxModel *bm, FPTYPE ***newval)
 {
     int b = 0;
 	int nb = 0;
@@ -31,7 +31,7 @@ void hdiffBMwc(MSEBoxModel *bm, double ***newval)
     int k = 0;
     int n = 0;
 	int nnconn = 0;
-    double dt = bm->dt;
+    FPTYPE dt = bm->dt;
 
 	if( verbose )
 		fprintf(stderr,"Entering vdiffBMwc\n");

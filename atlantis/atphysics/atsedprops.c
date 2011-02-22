@@ -22,11 +22,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					double blahblah;
+					FPTYPE blahblah;
 
 					to
 
-					void routine_name(int blah, double blahblah)
+					void routine_name(int blah, FPTYPE blahblah)
 *********************************************************************/
 
 #include <stdio.h>
@@ -35,9 +35,9 @@
 #include <atlantisboxmodel.h>
 
 /* Prototypes for routines used here */
-double calc_por(MSEBoxModel *bm, SedModel *sm, int k);
-double calc_css(MSEBoxModel *bm, SedModel *sm, int k);
-double calc_er(MSEBoxModel *bm, SedModel *sm, int k);
+FPTYPE calc_por(MSEBoxModel *bm, SedModel *sm, int k);
+FPTYPE calc_css(MSEBoxModel *bm, SedModel *sm, int k);
+FPTYPE calc_er(MSEBoxModel *bm, SedModel *sm, int k);
 
 void sedprops(MSEBoxModel *bm)
 {
@@ -75,10 +75,10 @@ void sedprops(MSEBoxModel *bm)
     }
 }
 
-double calc_por(MSEBoxModel *bm, SedModel *sm, int k)
+FPTYPE calc_por(MSEBoxModel *bm, SedModel *sm, int k)
 {
     int n = 0;
-    double solidvol = 0.0;
+    FPTYPE solidvol = 0.0;
 
     /* Loop over each tracer */
     for(n=0; n<bm->ntracer; n++) {
@@ -109,7 +109,7 @@ double calc_por(MSEBoxModel *bm, SedModel *sm, int k)
  * value for fine sediments consolidated for about 24 hours
  * - see Teisson J Hydraul. Res. 29 1992
  */
-double calc_css(MSEBoxModel *bm, SedModel *sm, int k)
+FPTYPE calc_css(MSEBoxModel *bm, SedModel *sm, int k)
 {
     return(0.2);
 }
@@ -128,7 +128,7 @@ double calc_css(MSEBoxModel *bm, SedModel *sm, int k)
  * density of 1000 kg m-3.
  *
  */
-double calc_er(MSEBoxModel *bm, SedModel *sm, int k)
+FPTYPE calc_er(MSEBoxModel *bm, SedModel *sm, int k)
 {
     return(0.002*sm->css[k]/1000.0);
 }

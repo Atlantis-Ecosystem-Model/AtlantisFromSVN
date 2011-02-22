@@ -39,8 +39,8 @@
  *	(ascending or descending)
  *
  */
-void Quicksort_Dir(double *x, double *bbx, double *ccx, double *ddx, double *eex, int n, int ascendflag) {
-	double a, b, c, d, e, temp;
+void Quicksort_Dir(FPTYPE *x, FPTYPE *bbx, FPTYPE *ccx, FPTYPE *ddx, FPTYPE *eex, int n, int ascendflag) {
+	FPTYPE a, b, c, d, e, temp;
 	int i, j, k;
 	int ir = n - 1;
 	int jstack = 0;

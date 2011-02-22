@@ -214,31 +214,31 @@ char commandLinesStr[1000];
 char pathToICMSBuilder[200];
 char ICMSProject[200];
 char ICMSDLL[200];
-double CLAMStartDay;
-double CLAMFreq;
+FPTYPE CLAMStartDay;
+FPTYPE CLAMFreq;
 CLAMMANAGERTYPE CLAMManagerType;
 
-double processWaitTime; /* the number of ms we will wait for the CLAM process to finish before we terminate it */
-double startedWaitTime; /* the number of ms we will wait for the CLAM process to create the started file */
+FPTYPE processWaitTime; /* the number of ms we will wait for the CLAM process to finish before we terminate it */
+FPTYPE startedWaitTime; /* the number of ms we will wait for the CLAM process to create the started file */
 
-double *indicatorWeightings;  /* Weight for each of the indicators against each management objective */
-double **impact; /* The impact value assigned to each outcome of the CLAM strategy */
+FPTYPE *indicatorWeightings;  /* Weight for each of the indicators against each management objective */
+FPTYPE **impact; /* The impact value assigned to each outcome of the CLAM strategy */
 
 int numIndicators;
 atCLAMIndicator *indicators;
 int indicatorCalculationFlag; /* If 1 then we are using an integration through the water column, else we are using a single layer value*/
 int numIndicatorScenarioLinks;
-double  ****outcomeValueArray;    /* Store the outcomes for each scenario */
-double *scenarioOutcome;
+FPTYPE  ****outcomeValueArray;    /* Store the outcomes for each scenario */
+FPTYPE *scenarioOutcome;
 int maxNumOutputStates;
 
 /* Calculate results on the returned probabilities from the CLAM */
-double ***expectedValue;
-double ***variance;
-double ***distance;
+FPTYPE ***expectedValue;
+FPTYPE ***variance;
+FPTYPE ***distance;
 
 /* The euclidian distance values */
-double **euclidDistance;
+FPTYPE **euclidDistance;
 
 /* The 'best' outcome */
 int bestScenarioIndex;

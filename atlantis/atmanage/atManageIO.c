@@ -84,13 +84,13 @@ void Report_TACs(MSEBoxModel *bm, FILE *llogfp){
 void Write_Annual_TAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 {
     int sp, flag_sp, nf, flagrecfish, in_quota;
-	double totTAC = 0;
+	FPTYPE totTAC = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write tac information\n");
 
 	/* Write time */
-	fprintf(fid,"%e", bm->dayt);
+	fprintf(fid,"%Le", bm->dayt);
 
 	/* Write TAC values */
 	for(sp=0; sp<bm->K_num_tot_sp; sp++){
@@ -108,13 +108,13 @@ void Write_Annual_TAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 						/* Convert kg to tonnes */
 						totTAC += bm->TACamt[sp][nf][now_id] / 1000.0;
 
-						//fprintf(llogfp,"%s TAC on %s is %e\n", FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, bm->TACamt[sp][nf][now_id] / 1000.0);
+						//fprintf(llogfp,"%s TAC on %s is %Le\n", FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, bm->TACamt[sp][nf][now_id] / 1000.0);
 
 					}
 				}
 				if(totTAC < 0)
 					totTAC = 0;
-				fprintf(fid," %f", totTAC);		/* No conversion necessary as already in tonnes */
+				fprintf(fid," %Lf", totTAC);		/* No conversion necessary as already in tonnes */
 			}
 		}
 	}
@@ -162,10 +162,10 @@ FILE * initAnnBrokenStickFile(MSEBoxModel *bm)
 /**
  * \brief Write out info to the broken stick output file.
  */
-void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, double FCurr, double FTARG, double Bcurr, double scaler)
+void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, FPTYPE FCurr, FPTYPE FTARG, FPTYPE Bcurr, FPTYPE scaler)
 {
 	if(annBrokenfp == NULL){
 		annBrokenfp = initAnnBrokenStickFile(bm);
 	}
-	fprintf(annBrokenfp, "%e %s %s %e %e %e %e\n", bm->dayt, FunctGroupArray[species].groupCode,  FisheryArray[nf].fisheryCode, FCurr, FTARG, Bcurr, scaler);
+	fprintf(annBrokenfp, "%Le %s %s %Le %Le %Le %Le\n", bm->dayt, FunctGroupArray[species].groupCode,  FisheryArray[nf].fisheryCode, FCurr, FTARG, Bcurr, scaler);
 }

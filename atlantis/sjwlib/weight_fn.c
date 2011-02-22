@@ -11,7 +11,7 @@
 		    calculate various functional forms.
 		    All routines are of the form
 
-		    double function(x,scale);
+		    FPTYPE function(x,scale);
 
                     All functions have unit value at x=0,
 		    and in general decrease to zero
@@ -21,7 +21,7 @@
 		    scale - length scale over which function
 			    decreases to zero
 
-    Returns:        double     (1.0 at x=0)
+    Returns:        FPTYPE     (1.0 at x=0)
     
     Revisions:      None
 
@@ -39,10 +39,10 @@
   * @param scale length scale for function.
   * @return evaluate value.
   */
-double
+FPTYPE
 w_tophat(
-double x,	/* Where to evaluate function */
-double scale	/* Length scale for function */
+FPTYPE x,	/* Where to evaluate function */
+FPTYPE scale	/* Length scale for function */
 )
 {
     if( fabs(x) <= scale )
@@ -57,10 +57,10 @@ double scale	/* Length scale for function */
   * @param scale length scale for function.
   * @return evaluate value.
   */
-double
+FPTYPE
 w_linear(
-double x,	/* Where to evaluate function */
-double scale	/* Length scale for function */
+FPTYPE x,	/* Where to evaluate function */
+FPTYPE scale	/* Length scale for function */
 )
 {
     if( fabs(x) <= scale )
@@ -75,10 +75,10 @@ double scale	/* Length scale for function */
   * @param scale length scale for function.
   * @return evaluate value.
   */
-double
+FPTYPE
 w_parabolic(
-double x,	/* Where to evaluate function */
-double scale	/* Length scale for function */
+FPTYPE x,	/* Where to evaluate function */
+FPTYPE scale	/* Length scale for function */
 )
 {
     if( fabs(x) <= scale )
@@ -93,10 +93,10 @@ double scale	/* Length scale for function */
   * @param scale length scale for function.
   * @return evaluate value.
   */
-double
+FPTYPE
 w_gaussian(
-double x,	/* Where to evaluate function */
-double scale	/* Length scale for function */
+FPTYPE x,	/* Where to evaluate function */
+FPTYPE scale	/* Length scale for function */
 )
 {
     return( exp( - x*x/(2*scale*scale)));

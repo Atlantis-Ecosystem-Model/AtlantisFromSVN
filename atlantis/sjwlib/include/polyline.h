@@ -17,8 +17,8 @@
 
 typedef struct
 {
-	double x;
-	double y;
+	FPTYPE x;
+	FPTYPE y;
 } dpoint;
 
 typedef struct
@@ -42,14 +42,14 @@ typedef struct
 } polyline;
 
 /* Prototypes */
-dpoint 	*createdpoint(double x, double y);
+dpoint 	*createdpoint(FPTYPE x, FPTYPE y);
 linepoint 	*createlinepoint(dpoint p);
 polyline *createpolyline(void);
 void freepolyline(polyline *pl);
-rect 	*createrect(double x1, double y1, double x2, double y2);
-dpoint 	def_dpoint(double x, double y);
-rect	def_rect(double left, double bot, double right, double top);
-int	samepoint(dpoint p1, dpoint p2, double dist);
+rect 	*createrect(FPTYPE x1, FPTYPE y1, FPTYPE x2, FPTYPE y2);
+dpoint 	def_dpoint(FPTYPE x, FPTYPE y);
+rect	def_rect(FPTYPE left, FPTYPE bot, FPTYPE right, FPTYPE top);
+int	samepoint(dpoint p1, dpoint p2, FPTYPE dist);
 int	pointinrect(dpoint p, rect r);
 int	pointinpoly(dpoint p, polyline pl);
 int	pointonpolyline(dpoint p, polyline pl);
@@ -57,15 +57,15 @@ int	sectrect(rect r1, rect r2);
 void	clearpolyline(polyline *pl);
 void	printpolyline(FILE *fp, polyline *pl);
 long	readpolyline(FILE *fp, polyline *pl);
-polyline *resamplepolyline(polyline *pl, double resolution);
+polyline *resamplepolyline(polyline *pl, FPTYPE resolution);
 polyline *reverseline(polyline *pl);
 polyline *smoothpolyline(polyline *pl, long ns);
 void	addtostart(polyline *pl, dpoint p);
 void	addtoend(polyline *pl, dpoint p);
 void	deletefromline(polyline *pl, dpoint p);
-long	joinsegments(polyline list[], long n, double gap);
+long	joinsegments(polyline list[], long n, FPTYPE gap);
 void	plotpolyline(FILE *fp, polyline pl);
-void	despike(polyline *pl, double tol);
-double  polyarea(polyline pl);
-double  dist(dpoint p, dpoint q);
+void	despike(polyline *pl, FPTYPE tol);
+FPTYPE  polyarea(polyline pl);
+FPTYPE  dist(dpoint p, dpoint q);
 int     polyclip(rect *clipWindow, polyline *pl, polyline ***outputList);

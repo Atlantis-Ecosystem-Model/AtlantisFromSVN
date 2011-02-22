@@ -41,7 +41,7 @@ int CLAM_Init(MSEBoxModel *bm){
 
 	for(i = 0; i < numClamIndicators; i++){
 		for(index= 0; index < CLAMOutputOptions[i].numStates; index++){
-			fprintf(bm->logFile, "CLAMOutputOptions[%d].OutputStates[index] = %e\n", i, CLAMOutputOptions[i].OutputStates[index]);
+			fprintf(bm->logFile, "CLAMOutputOptions[%d].OutputStates[index] = %Le\n", i, CLAMOutputOptions[i].OutputStates[index]);
 		}
 	}
 
@@ -79,12 +79,12 @@ void Allocate_CLAM_Arrays(MSEBoxModel *bm){
  */
 void Free_CLAM_Arrays(MSEBoxModel *bm){
 
-    d_free4d(outcomeValueArray);
-    d_free3d(expectedValue);
-    d_free3d(variance);
-    d_free3d(distance);
-    d_free2d(euclidDistance);
-    d_free1d(indicatorWeightings);
+    free4d(outcomeValueArray);
+    free3d(expectedValue);
+    free3d(variance);
+    free3d(distance);
+    free2d(euclidDistance);
+    free1d(indicatorWeightings);
     free(indicators);
     free(CLAMScenarioOptions);
 }

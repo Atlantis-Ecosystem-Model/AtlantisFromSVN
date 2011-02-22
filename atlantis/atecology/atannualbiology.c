@@ -83,7 +83,7 @@ static void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp);
  */
 void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
-	double temp1, real_mig_length;
+	FPTYPE temp1, real_mig_length;
 	int b, sp, Time_Spawn_sp, VarTime1, sp_Migrate_Time, sp_Migrate_Return, Time_Age_sp, cohort, do_debug, migrationID;
 	int sp_migrate;
 
@@ -145,7 +145,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 							sp_migrate = FALSE;
 
 						if (do_debug && (sp == bm->which_check)) {
-							fprintf(llogfp, "%s-%d migrate_sp%d: %d, T%d: %d, R%d: %d, mig_length: %e\n", FunctGroupArray[sp].groupCode, cohort, migrationID,
+							fprintf(llogfp, "%s-%d migrate_sp%d: %d, T%d: %d, R%d: %d, mig_length: %Le\n", FunctGroupArray[sp].groupCode, cohort, migrationID,
 									sp_migrate, migrationID, sp_Migrate_Time, migrationID, sp_Migrate_Return, real_mig_length);
 						}
 
@@ -157,7 +157,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
 								/*
 								 if(do_debug && (sp == bm->which_check)){
-								 fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%e and %e)\n",
+								 fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%Le and %Le)\n",
 								 FunctGroupArray[sp].groupCode, b, KMIG[sp][b][SN_id], KMIG[sp][b][RN_id]);
 								 }
 								 */
@@ -312,12 +312,12 @@ static void Init_Mortality_Estimates(MSEBoxModel *bm) {
  *
  */
 static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
-	double temp1, temp2, sumnzj1, sumnzj2, vertdistrib, maxstock, AgeClassSize_sp;
+	FPTYPE temp1, temp2, sumnzj1, sumnzj2, vertdistrib, maxstock, AgeClassSize_sp;
 	int nboxes = bm->nbox;
 	int nlayers = bm->wcnz;
 	int i, j, k, b, layerk, Time_Spawn_sp, Recruit_Period_sp, Recruit_Time_sp, den, VarTime1, VarTime2, stock_id = 0, diffdeep, cohort, flagdem, recruit_sp,
 			age_mat, diff, relk;
-	double *adults_spawning = (double *) alloc1d(bm->K_num_stocks_per_sp);
+	FPTYPE *adults_spawning = (FPTYPE *) alloc1d(bm->K_num_stocks_per_sp);
 
 	Time_Spawn_sp = (int) (FunctGroupArray[sp].cohortSpeciesParams[0][Time_Spawn_id]);
 	Recruit_Period_sp = (int) (FunctGroupArray[sp].speciesParams[Recruit_Period_id]);
@@ -513,7 +513,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 					if (do_debug && (sp == bm->which_check)) {
 						fprintf(
 								llogfp,
-								"%s, num_recruits_old_start-%d-%d: %e, VERTembryo%s-%d: %e (old: %e), KDENR: %e, adults_spawning: %e, vertdistrib: %e, bm->recruit_hdistrib%d-%s: %e\n",
+								"%s, num_recruits_old_start-%d-%d: %Le, VERTembryo%s-%d: %Le (old: %Le), KDENR: %Le, adults_spawning: %Le, vertdistrib: %Le, bm->recruit_hdistrib%d-%s: %Le\n",
 								FunctGroupArray[sp].groupCode, i, j, num_recruits_old[i][j][sp], FunctGroupArray[sp].groupCode, stock_id,
 								VERTembryo[sp][stock_id], VERTembryoOld[sp][stock_id], KDENR[sp][stock_id], adults_spawning[stock_id], vertdistrib, i,
 								FunctGroupArray[sp].groupCode, bm->recruit_hdistrib[i][sp]);
@@ -573,7 +573,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 				FunctGroupArray[sp].groupCode, StartDay[sp], StartDayOld[sp], RecruitPeriod[sp], RecruitPeriodOld[sp], EndDay[sp], EndDayOld[sp], Wrap[sp],
 				WrapOld[sp]);
 		for (stock_id = 0; stock_id < bm->K_num_stocks_per_sp; stock_id++) {
-			fprintf(llogfp, "%s stock: %d VERTembryo: %e VERTembryoOld: %e\n", FunctGroupArray[sp].groupCode, stock_id, VERTembryo[sp][stock_id],
+			fprintf(llogfp, "%s stock: %d VERTembryo: %Le VERTembryoOld: %Le\n", FunctGroupArray[sp].groupCode, stock_id, VERTembryo[sp][stock_id],
 					VERTembryoOld[sp][stock_id]);
 		}
 	}
@@ -598,7 +598,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 			RecruitPeriod[sp] = initDATES[sp][recdays_id];
 			Wrap[sp] = initDATES[sp][wrapon_id];
 
-			fprintf(llogfp, "Time: %e, %s had recruitdate etc reset as had wrapping mismatch (not a problem just for info sake)\n", bm->dayt,
+			fprintf(llogfp, "Time: %Le, %s had recruitdate etc reset as had wrapping mismatch (not a problem just for info sake)\n", bm->dayt,
 					FunctGroupArray[sp].groupCode);
 			fprintf(llogfp, "Now AgeDate: %d, SpawnDate: %d, RecruitDate:%d, EndDate: %d, (Wrap: %d, WrapOld: %d) RecruitPeriod: %d\n", Age_Now[sp],
 					Spawn_Now[sp], StartDay[sp], EndDay[sp], Wrap[sp], WrapOld[sp], RecruitPeriod[sp]);
@@ -608,7 +608,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	free1d(adults_spawning);
 	/* Final check on consistency */
 	if (Wrap[sp] != WrapOld[sp])
-		quit("Time: %e, %s had wrap mismatch even after reallocation\n", bm->dayt, FunctGroupArray[sp].groupCode);
+		quit("Time: %Le, %s had wrap mismatch even after reallocation\n", bm->dayt, FunctGroupArray[sp].groupCode);
 }
 
 /**
@@ -621,7 +621,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
  */
 static void Calculate_Migration_Dates(MSEBoxModel *bm, FILE *llogfp, int sp, int cohort, int migrationID, int do_debug) {
 	int sp_Migrate_Time, sp_Migrate_Return, mig_window, VarTime4, VarTime3;
-	double temp3, temp4;
+	FPTYPE temp3, temp4;
 
 	sp_Migrate_Time = (int) (MigrateIO[sp][cohort][migrationID][Time_id]);
 	sp_Migrate_Return = (int) (MigrateIO[sp][cohort][migrationID][Return_id]);
@@ -685,7 +685,7 @@ void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp){
 	int size_scale_index;
 	int cohort, index;
 	int b, k, sn, rn;
-	double sizeScaler;
+	FPTYPE sizeScaler;
 
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].isVertebrate == TRUE){
@@ -705,14 +705,14 @@ void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp){
 
 								// Loop through each wc layer
 								for (k=0; k<bm->boxes[b].nz; k++) {
-//									fprintf(llogfp, "Before - sizeScaler = %e\n", sizeScaler);
-//									fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
-//									fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
+//									fprintf(llogfp, "Before - sizeScaler = %Le\n", sizeScaler);
+//									fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %Le\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
+//									fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %Le\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
 									bm->boxes[b].tr[k][sn] = bm->boxes[b].tr[k][sn] * sizeScaler;
 									bm->boxes[b].tr[k][rn] = bm->boxes[b].tr[k][rn] * sizeScaler;
 //									fprintf(llogfp, "After\n");
-//									fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
-//									fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
+//									fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %Le\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
+//									fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %Le\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
 								}
 								/* No support for SED or EPI yet */
 							}

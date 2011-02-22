@@ -1,27 +1,27 @@
 /*********************************************************************
 
-    File:           atdiagIO.c
+ File:           atdiagIO.c
 
-    Created:        Mon June 13 13:54:39 EST 2005
+ Created:        Mon June 13 13:54:39 EST 2005
 
-    Author:         Beth Fulton
-                    CSIRO Marine Research
+ Author:         Beth Fulton
+ CSIRO Marine Research
 
-    Purpose:        Routines which deal with fisheries statistics files. These
-	                files are in netCDF format and should be read, written
-					and created using the routines below.
+ Purpose:        Routines which deal with fisheries statistics files. These
+ files are in netCDF format and should be read, written
+ and created using the routines below.
 
-    Arguments:      See each routine below
+ Arguments:      See each routine below
 
-    Returns:        See each routine below
+ Returns:        See each routine below
 
-    Revisions:      13/6/2005 EA Fulton
-					Created from atepiIO.c
+ Revisions:      13/6/2005 EA Fulton
+ Created from atepiIO.c
 
-					1/9/2005 EA Fulton
-					Added initialisation
+ 1/9/2005 EA Fulton
+ Added initialisation
 
-*********************************************************************/
+ *********************************************************************/
 
 #include <stdio.h>
 #include <string.h>
@@ -32,39 +32,38 @@
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
 
-
 /*******************************************************************//**
-Routine to read the model diagnostics from a netCDF file.
-This routine assumes that the file has the following
-format (roughly written in CDL).
+ Routine to read the model diagnostics from a netCDF file.
+ This routine assumes that the file has the following
+ format (roughly written in CDL).
 
-  dimensions:
+ dimensions:
 
-  t = unlimited;    // Time dimension
-  b = N;            // Number of boxes
-  z = N;	    // Number of layers (water column + sediment)
+ t = unlimited;    // Time dimension
+ b = N;            // Number of boxes
+ z = N;	    // Number of layers (water column + sediment)
 
-  variables:
+ variables:
 
-  // A typical diagnostic entry
-  double DinoProd(t,b);                           // DinoProd values
-    weed:bmtype = "diagnostic";                   // This is a diagnostic output
-    weed:units = "mg N s-1";                      // Units for DinoProd
-    weed:long_name = "Dinoflagellate production"; // Long name of DinoProd
-	weed:dtype = 0;                               // Flag => general data type (1 if fisheries data)
+ // A typical diagnostic entry
+ FPTYPE DinoProd(t,b);                           // DinoProd values
+ weed:bmtype = "diagnostic";                   // This is a diagnostic output
+ weed:units = "mg N s-1";                      // Units for DinoProd
+ weed:long_name = "Dinoflagellate production"; // Long name of DinoProd
+ weed:dtype = 0;                               // Flag => general data type (1 if fisheries data)
 
-  // The netCDF file has global attributes as follows
-  :title = "Description of this data set";
-  :geometry = "Name of geometry file";
-  :parameters = "Name of parameter file";
-  :wcnz = N;     // Number of water column layers
-  :sednz = N;    // Number of sediment layers
+ // The netCDF file has global attributes as follows
+ :title = "Description of this data set";
+ :geometry = "Name of geometry file";
+ :parameters = "Name of parameter file";
+ :wcnz = N;     // Number of water column layers
+ :sednz = N;    // Number of sediment layers
 
-The routine finds out how many diagnostic variables there
-are, allocates memory and reads the information and
-values for each diagnostic.
+ The routine finds out how many diagnostic variables there
+ are, allocates memory and reads the information and
+ values for each diagnostic.
 
-*********************************************************************/
+ *********************************************************************/
 //void
 //readBMDiagInfo(int fid, MSEBoxModel *bm)
 //{
@@ -142,12 +141,12 @@ values for each diagnostic.
 //		ncattinq(fid,ncvarid(fid,bm->dinfo[i].name),"dtype",&dt,&len);
 //
 //
-//		if( nctypelen(dt) != sizeof(double))
+//		if( nctypelen(dt) != sizeof(FPTYPE))
 //			quit("readBMDiagInfo: dtype attribute wrong type (%s)\n",bm->dinfo[i].name);
 //		ncattget(fid,idlist[i],"dtype",&bm->dinfo[i].dtype);
 //
 //		ncattinq(fid,ncvarid(fid,bm->dinfo[i].name),"sumtype",&dt,&len);
-//		if( nctypelen(dt) != sizeof(double))
+//		if( nctypelen(dt) != sizeof(FPTYPE))
 //			quit("readBMDiagInfo: sumtype attribute wrong type (%s)\n",bm->dinfo[i].name);
 //		ncattget(fid,idlist[i],"sumtype",&bm->dinfo[i].sumtype);
 //
@@ -166,15 +165,15 @@ values for each diagnostic.
 ////	fprintf(stderr, "Read in %d diagnostics\n", bm->ndiag);
 ////
 ////	/* Allocate memory for diagnostics */
-////    switch( sizeof(double) ) {
+////    switch( sizeof(FPTYPE) ) {
 ////	case sizeof(float):
-////	    bm->diagnost = (double **)f_alloc2d(bm->ndiag,bm->nbox);
+////	    bm->diagnost = (FPTYPE **)f_alloc2d(bm->ndiag,bm->nbox);
 ////	    break;
-////	case sizeof(double):
-////	    bm->diagnost = (double **)alloc2d(bm->ndiag,bm->nbox);
+////	case sizeof(FPTYPE):
+////	    bm->diagnost = (FPTYPE **)alloc2d(bm->ndiag,bm->nbox);
 ////	    break;
 ////	default:
-////	    quit("setupMSEBoxModel: Unknown size for double\n");
+////	    quit("setupMSEBoxModel: Unknown size for FPTYPE\n");
 ////    }
 ////
 ////    /* Set up pointers to data from each box */
@@ -196,114 +195,114 @@ values for each diagnostic.
 
 /**//** Free any memory allocated during a readBMDiagInfo call.
  ****/
-void freeBMDiagInfo(MSEBoxModel *bm)
-{
+void freeBMDiagInfo(MSEBoxModel *bm) {
 	free(bm->dinfo);
 }
 
 /*********//**
-Routine to write diagnostic info to general data file
-***********/
-void writeBMDiagInfo(int fid, MSEBoxModel *bm, int dtype)
-{
-    int i = 0;
-    nc_type dt;
-    int dim[2];
+ Routine to write diagnostic info to general data file
+ ***********/
+void writeBMDiagInfo(int fid, MSEBoxModel *bm, int dtype) {
+	int i = 0;
+	nc_type dt;
+	int dim[2];
 
-    /* set netCDF data type */
-    switch( sizeof(double) ) {
-	case sizeof(double): dt = NC_DOUBLE; break;
-	case sizeof(float): dt = NC_FLOAT; break;
-	default: quit("writeBMDiagInfo: unknown double\n");
-    }
+	/* set netCDF data type */
+	switch (sizeof(FPTYPE)) {
+	case sizeof(double):
+	case sizeof(long double):
+		dt = NC_DOUBLE;
+		break;
+	case sizeof(float):
+		dt = NC_FLOAT;
+		break;
+	default:
+		quit("writeBMDiagInfo: unknown FPTYPE\n");
+	}
 
-    /* Get dimension ids */
-    dim[0] = ncdimid(fid,"t");
-    dim[1] = ncdimid(fid,"b");
+	/* Get dimension ids */
+	dim[0] = ncdimid(fid, "t");
+	dim[1] = ncdimid(fid, "b");
 
-    /* Loop over the diagnostics */
-    for(i=0; i<bm->ndiag; i++) {
+	/* Loop over the diagnostics */
+	for (i = 0; i < bm->ndiag; i++) {
 		int vid;
 
-		if(dtype == bm->dinfo[i].dtype && bm->dinfo[i].flagid){
+		if (dtype == bm->dinfo[i].dtype && bm->dinfo[i].flagid) {
 
 			/* Define the variable */
-			vid = ncvardef(fid,bm->dinfo[i].name,dt,2,dim);
+			vid = ncvardef(fid, bm->dinfo[i].name, dt, 2, dim);
 
 			/* Set the attributes */
-			ncattput(fid,vid,"bmtype",NC_CHAR,(int)strlen("diagnostic")+1,"diagnostic");
-			ncattput(fid,vid,"units",NC_CHAR,(int)strlen(bm->dinfo[i].units)+1,bm->dinfo[i].units);
-			ncattput(fid,vid,"long_name",NC_CHAR,(int)strlen(bm->dinfo[i].long_name)+1,bm->dinfo[i].long_name);
-			ncattput(fid,vid,"dtype",NC_LONG,1,&bm->dinfo[i].dtype);
-			ncattput(fid,vid,"sumtype",NC_LONG,1,&bm->dinfo[i].sumtype);
+			ncattput(fid, vid, "bmtype", NC_CHAR, (int) strlen("diagnostic") + 1, "diagnostic");
+			ncattput(fid, vid, "units", NC_CHAR, (int) strlen(bm->dinfo[i].units) + 1, bm->dinfo[i].units);
+			ncattput(fid, vid, "long_name", NC_CHAR, (int) strlen(bm->dinfo[i].long_name) + 1, bm->dinfo[i].long_name);
+			ncattput(fid, vid, "dtype", NC_LONG, 1, &bm->dinfo[i].dtype);
+			ncattput(fid, vid, "sumtype", NC_LONG, 1, &bm->dinfo[i].sumtype);
 
-			if( verbose > 1 )
-				fprintf(stderr,"writeBMDiagInfo: %d entry %s info written\n",i, bm->dinfo[i].name);
-		/*		fprintf(stderr,"with units: %s\n",bm->dinfo[i].units);
-				fprintf(stderr,"and long name: %s\n",bm->dinfo[i].long_name);
-		*/
+			if (verbose > 1)
+				fprintf(stderr, "writeBMDiagInfo: %d entry %s info written\n", i, bm->dinfo[i].name);
+			/*		fprintf(stderr,"with units: %s\n",bm->dinfo[i].units);
+			 fprintf(stderr,"and long name: %s\n",bm->dinfo[i].long_name);
+			 */
 
 		}
-    }
-
+	}
 
 }
 
 /*******************************************************************//**
-Routine to write the diagnostics to a netCDF file. This routine
-assumes that the dinfo in the MSEBoxModel is valid and
-corresponds with the netCDF file. Minimal checking for consistency
-is done here.
-*********************************************************************/
-void writeBMDiagData(int fid, int dump, MSEBoxModel *bm, int dtype)
-{
-    int i = 0;
-    double *val;
-    long start[2];
-    long count[2];
+ Routine to write the diagnostics to a netCDF file. This routine
+ assumes that the dinfo in the MSEBoxModel is valid and
+ corresponds with the netCDF file. Minimal checking for consistency
+ is done here.
+ *********************************************************************/
+void writeBMDiagData(int fid, int dump, MSEBoxModel *bm, int dtype) {
+	int i = 0;
+	FPTYPEINPUT *val;
+	long start[2];
+	long count[2];
 
-	if( verbose > 0)
-		fprintf(stderr,"Entering writeBMDiagData\n");
+	if (verbose > 0)
+		fprintf(stderr, "Entering writeBMDiagData\n");
 
-    /* Set netCDF library error handling */
-    ncopts = NC_VERBOSE | NC_FATAL;
+	/* Set netCDF library error handling */
+	ncopts = NC_VERBOSE | NC_FATAL;
 
-    /* Allocate temporary storage for one diagnostic */
-    val = (double *)alloc1dInput(bm->nbox);
+	/* Allocate temporary storage for one diagnostic */
+	val = (FPTYPEINPUT *) alloc1dInput(bm->nbox);
 
-    /* Set indices for writing diagnostics */
-    start[0] = dump;
-    start[1] = 0;
-    count[0] = 1;
-    count[1] = bm->nbox;
+	/* Set indices for writing diagnostics */
+	start[0] = dump;
+	start[1] = 0;
+	count[0] = 1;
+	count[1] = bm->nbox;
 
-    /* Loop over each diagnostic */
-    for(i=0; i<bm->ndiag; i++) {
-        int vid;
-        int b;
-        int n;
+	/* Loop over each diagnostic */
+	for (i = 0; i < bm->ndiag; i++) {
+		int vid;
+		int b;
+		int n;
 
-        if(dtype == bm->dinfo[i].dtype && bm->dinfo[i].flagid){
+		if (dtype == bm->dinfo[i].dtype && bm->dinfo[i].flagid) {
 			/* Get netCDF variable id */
-			vid = ncvarid(fid,bm->dinfo[i].name);
+			vid = ncvarid(fid, bm->dinfo[i].name);
 
-			/* Check double compatibility */
-			if( (n=ncvarsize(fid,vid)) != sizeof(double) )
-				quit("writeBMDiagData: %s has %d bytes per value in file, code compiled with %d\n",bm->dinfo[i].name,n,sizeof(double));
+			/* Check FPTYPE compatibility */
+			if ((n = ncvarsize(fid, vid)) != sizeof(FPTYPEINPUT))
+				quit("writeBMDiagData: %s has %d bytes per value in file, code compiled with %d\n", bm->dinfo[i].name, n, sizeof(FPTYPEINPUT));
 
 			/* Get diagnostic from model storage */
-			for(b=0; b<bm->nbox; b++){
-                val[b] = (double)bm->diagnost[b][i];
+			for (b = 0; b < bm->nbox; b++) {
+				val[b] = (FPTYPEINPUT) bm->diagnost[b][i];
 			}
 
-
-
 			/* Write data */
-			ncvarput(fid,vid,start,count,val);
+			ncvarput(fid, vid, start, count, val);
 		}
-    }
+	}
 
-    /* Free temporary storage */
-    free1dInput((double *)val);
+	/* Free temporary storage */
+	free1dInput((FPTYPEINPUT *) val);
 
 }

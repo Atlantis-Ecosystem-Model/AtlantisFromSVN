@@ -32,12 +32,12 @@ static char fetchname[] = "/home/walker/ppb/waves/fetch.nc";
   * @param y Northing of point where fetch is wanted
   * @return fetch value in metres.
   */
-double
-ppbfetch(int useuv, double dir, double u, double v, double x, double y)
+FPTYPE
+ppbfetch(int useuv, FPTYPE dir, FPTYPE u, FPTYPE v, FPTYPE x, FPTYPE y)
 {
     static TimeSeries fts;
     static int fid = -1;
-    double f;
+    FPTYPE f;
 
     if( fid == -1 ) {
 	/* Read fetch data */

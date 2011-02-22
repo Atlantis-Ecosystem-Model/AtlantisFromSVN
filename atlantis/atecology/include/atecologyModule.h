@@ -35,8 +35,8 @@
 	 23-03-2009 Bec Gorton
 	  Moved the following arrays into the ecologyModule structure:
 
-  	double	***DebugInfo;	/// Array to store debug variable term values
- 	double **DebugFluxInfo; /// Array to store debug flux values
+  	FPTYPE	***DebugInfo;	/// Array to store debug variable term values
+ 	FPTYPE **DebugFluxInfo; /// Array to store debug flux values
 
  	Thses are not used anywhere but the ecology module.
 
@@ -52,16 +52,16 @@ typedef struct
 	/*
 	 * The additional mortality values that are used when atlantis links to other models such as EwE
 	 */
-	double ****linkageWCMortality;
-	double ****linkageSEDMortality;
-	double ***linkageEPIMortality;
+	FPTYPE ****linkageWCMortality;
+	FPTYPE ****linkageSEDMortality;
+	FPTYPE ***linkageEPIMortality;
 
 	/* The additional detritus flux values that are used to change the atlantis detritus biomass values
 	 * when Atlantis links with other models such as EwE
 	 */
 
-	double ***linkageWCDetritusFlux;
-	double ***linkageSEDDetritusFlux;
+	FPTYPE ***linkageWCDetritusFlux;
+	FPTYPE ***linkageSEDDetritusFlux;
 
 } atEcologyStructure;
 

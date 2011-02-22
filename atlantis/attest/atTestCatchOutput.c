@@ -21,14 +21,14 @@
 void testCatchOutput(MSEBoxModel *bm)
 {
     int TotCatchFile, CohortCatchFile;
-    double **totalCatch;
-    double **totalDiscard;
-    double **cohortCatch;
-    double **cohortDiscard;
-    double **summedCohortCatch;
-    double **summedCohortDiscard;
+    FPTYPE **totalCatch;
+    FPTYPE **totalDiscard;
+    FPTYPE **cohortCatch;
+    FPTYPE **cohortDiscard;
+    FPTYPE **summedCohortCatch;
+    FPTYPE **summedCohortDiscard;
 
-    double *valtime;
+    FPTYPE *valtime;
     long start[2];
     long count[2];
     int fgIndex;
@@ -40,14 +40,14 @@ void testCatchOutput(MSEBoxModel *bm)
     long startt[1];
     long countt[1];
     int t;
-    double catchTotal;
-    double catchCohortTotal;
-    double catchGrandTotal;
-    double catchCohortGrandTotal;
-    double discardTotal;
-    double discardCohortTotal;
-    double discardGrandTotal;
-    double discardCohortGrandTotal;
+    FPTYPE catchTotal;
+    FPTYPE catchCohortTotal;
+    FPTYPE catchGrandTotal;
+    FPTYPE catchCohortGrandTotal;
+    FPTYPE discardTotal;
+    FPTYPE discardCohortTotal;
+    FPTYPE discardGrandTotal;
+    FPTYPE discardCohortGrandTotal;
 
 
     TotCatchFile = ncopen(bm->ncOFishfname,NC_NOWRITE);
@@ -64,13 +64,13 @@ void testCatchOutput(MSEBoxModel *bm)
     ncopts = NC_VERBOSE | NC_FATAL;
 
     /* Allocate temporary storage for one statistics */
-	totalCatch = (double **)alloc2d(bm->nbox, dt);
-	totalDiscard = (double **)alloc2d(bm->nbox, dt);
-	cohortCatch = (double **)alloc2d(bm->nbox, dt);
-	cohortDiscard = (double **)alloc2d(bm->nbox, dt);
-	summedCohortCatch = (double **)alloc2d(bm->nbox, dt);
-	summedCohortDiscard = (double **)alloc2d(bm->nbox, dt);
-	valtime = (double *)alloc1d(dt);
+	totalCatch = (FPTYPE **)alloc2d(bm->nbox, dt);
+	totalDiscard = (FPTYPE **)alloc2d(bm->nbox, dt);
+	cohortCatch = (FPTYPE **)alloc2d(bm->nbox, dt);
+	cohortDiscard = (FPTYPE **)alloc2d(bm->nbox, dt);
+	summedCohortCatch = (FPTYPE **)alloc2d(bm->nbox, dt);
+	summedCohortDiscard = (FPTYPE **)alloc2d(bm->nbox, dt);
+	valtime = (FPTYPE *)alloc1d(dt);
 
     /* Set indices for writing statistics */
    // start[0] = 0;
@@ -163,18 +163,18 @@ void testCatchOutput(MSEBoxModel *bm)
 
 
 //                    if(fabs(summedCohortCatch[t][b] - totalCatch[t][b]) > small_num)
-//                        printf("testCatchOutput-catch- TOTCATCH.nc (%e) != the sum of the cohort values in CATCH.nc (%e) for (%d) %s, t = %d, b = %d\n", totalCatch[t][b], summedCohortCatch[t][b], fgIndex, FunctGroupArray[fgIndex].fullName, t, b);
+//                        printf("testCatchOutput-catch- TOTCATCH.nc (%Le) != the sum of the cohort values in CATCH.nc (%Le) for (%d) %s, t = %d, b = %d\n", totalCatch[t][b], summedCohortCatch[t][b], fgIndex, FunctGroupArray[fgIndex].fullName, t, b);
 //
 //
 //                    if(fabs(summedCohortDiscard[t][b] - totalDiscard[t][b]) > small_num)
-//                        printf("testCatchOutput-discard- TOTCATCH.nc (%e) != the sum of the cohort values in CATCH.nc (%e) for (%d) %s, t = %d, b = %d\n", totalDiscard[t][b], summedCohortDiscard[t][b], fgIndex, FunctGroupArray[fgIndex].fullName, t, b);
+//                        printf("testCatchOutput-discard- TOTCATCH.nc (%Le) != the sum of the cohort values in CATCH.nc (%Le) for (%d) %s, t = %d, b = %d\n", totalDiscard[t][b], summedCohortDiscard[t][b], fgIndex, FunctGroupArray[fgIndex].fullName, t, b);
 //
 
                 }
-//                printf("%s catchTotal at %d = %e\n", FunctGroupArray[fgIndex].fullName, t, catchTotal);
-//                printf("%s catchCohortTotal at %d = %e\n", FunctGroupArray[fgIndex].fullName, t, catchCohortTotal);
-//                printf("%s discardTotal at %d = %e\n", FunctGroupArray[fgIndex].fullName, t, discardTotal);
-//                printf("%s discardCohortTotal at %d = %e\n", FunctGroupArray[fgIndex].fullName, t, discardCohortTotal);
+//                printf("%s catchTotal at %d = %Le\n", FunctGroupArray[fgIndex].fullName, t, catchTotal);
+//                printf("%s catchCohortTotal at %d = %Le\n", FunctGroupArray[fgIndex].fullName, t, catchCohortTotal);
+//                printf("%s discardTotal at %d = %Le\n", FunctGroupArray[fgIndex].fullName, t, discardTotal);
+//                printf("%s discardCohortTotal at %d = %Le\n", FunctGroupArray[fgIndex].fullName, t, discardCohortTotal);
 //
                 /* Add the total for this timestep to the grand total */
                 catchGrandTotal += catchTotal;
@@ -184,23 +184,23 @@ void testCatchOutput(MSEBoxModel *bm)
                 discardCohortGrandTotal += discardCohortTotal;
             }
 
-            printf("%s catch grand total = %e\n", FunctGroupArray[fgIndex].fullName, catchGrandTotal);
-            printf("%s catch cohort grand total = %e\n", FunctGroupArray[fgIndex].fullName, catchCohortGrandTotal);
-            printf("%s discard grand total = %e\n", FunctGroupArray[fgIndex].fullName, discardGrandTotal);
-            printf("%s discard cohort grand total = %e\n", FunctGroupArray[fgIndex].fullName, discardCohortGrandTotal);
+            printf("%s catch grand total = %Le\n", FunctGroupArray[fgIndex].fullName, catchGrandTotal);
+            printf("%s catch cohort grand total = %Le\n", FunctGroupArray[fgIndex].fullName, catchCohortGrandTotal);
+            printf("%s discard grand total = %Le\n", FunctGroupArray[fgIndex].fullName, discardGrandTotal);
+            printf("%s discard cohort grand total = %Le\n", FunctGroupArray[fgIndex].fullName, discardCohortGrandTotal);
 
         }//if
     } //for
 
 
     /* Free temporary storage */
-	free2d((double**)totalCatch);
-	free2d((double**)totalDiscard);
-	free2d((double**)cohortCatch);
-	free2d((double**)cohortDiscard);
-	free2d((double**)summedCohortCatch);
-	free2d((double**)summedCohortDiscard);
-	free1d((double*)valtime);
+	free2d((FPTYPE**)totalCatch);
+	free2d((FPTYPE**)totalDiscard);
+	free2d((FPTYPE**)cohortCatch);
+	free2d((FPTYPE**)cohortDiscard);
+	free2d((FPTYPE**)summedCohortCatch);
+	free2d((FPTYPE**)summedCohortDiscard);
+	free1d((FPTYPE*)valtime);
 
     ncclose(TotCatchFile);
     ncclose(CohortCatchFile);

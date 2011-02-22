@@ -12,8 +12,8 @@
 		    cell containing the point
 		    (x,y)
 
-    Arguments:      x - world x coordinate (double)
-                    y - world y coordinate (double)
+    Arguments:      x - world x coordinate (FPTYPE)
+                    y - world y coordinate (FPTYPE)
 		    i - pointer to storage for i
 		    j - pointer to storage for j
 
@@ -58,18 +58,18 @@ typedef struct
 	int lastj;
 	polyline *lastcell;
 
-	double **gridx;	/* Array of X coords (of size (nce1+1)*(nce2+1)). */
-	double **gridy;	/* Array of Y coords (of size (nce1+1)*(nce2+1)). */
+	FPTYPE **gridx;	/* Array of X coords (of size (nce1+1)*(nce2+1)). */
+	FPTYPE **gridy;	/* Array of Y coords (of size (nce1+1)*(nce2+1)). */
 	int    nce1;	/* Number of cells in e1 direction. */
 	int    nce2;	/* Number of cells in e2 direction. */
 
 } tree;
 
 /* Proto-types */
-tree *xytoij_init(double **gx, double **gy, int nce1, int nce2);
-int xytoij(tree *partition, double x, double y, int *ival, int *jval);
-int ijtoxy(tree *partition, int ival, int jval, double *x, double *y);
-int xytofij(tree *partition, double x, double y, double *ival, double *jval);
-int fijtoxy(tree *partition, double ival, double jval, double *x, double *y);
+tree *xytoij_init(FPTYPE **gx, FPTYPE **gy, int nce1, int nce2);
+int xytoij(tree *partition, FPTYPE x, FPTYPE y, int *ival, int *jval);
+int ijtoxy(tree *partition, int ival, int jval, FPTYPE *x, FPTYPE *y);
+int xytofij(tree *partition, FPTYPE x, FPTYPE y, FPTYPE *ival, FPTYPE *jval);
+int fijtoxy(tree *partition, FPTYPE ival, FPTYPE jval, FPTYPE *x, FPTYPE *y);
 
 #endif

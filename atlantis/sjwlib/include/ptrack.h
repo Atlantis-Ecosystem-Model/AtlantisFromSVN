@@ -20,9 +20,9 @@
 
 typedef struct
 {
-    double e1;
-    double e2;
-    double e3;
+    FPTYPE e1;
+    FPTYPE e2;
+    FPTYPE e3;
     short flag;
 } Particle;
 
@@ -30,7 +30,7 @@ typedef struct
 #define PT_LOST   0x002
 
 int     createptfile(char *name, long np, char *t_units);
-void    readparticles(char *name, int rec, long *np, Particle **p, double *t, char *t_units, int *ndump);
-void    writeparticles(int fid, int rec, double t, long np, Particle *p);
+void    readparticles(char *name, int rec, long *np, Particle **p, FPTYPE *t, char *t_units, int *ndump);
+void    writeparticles(int fid, int rec, FPTYPE t, long np, Particle *p);
 
 #endif /* SJW_PTRACK */

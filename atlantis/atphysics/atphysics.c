@@ -20,11 +20,11 @@
  void
  routine_name(blah,blahblah)
  int blah;
- double blahblah;
+ FPTYPE blahblah;
 
  to
 
- void routine_name(int blah, double blahblah)
+ void routine_name(int blah, FPTYPE blahblah)
 
  24/4/2005 EA Fulton
  Added constrain_wc
@@ -67,25 +67,25 @@
 #include <atUtilLib.h>
 
 /* Prototypes for physical routines */
-void bioturb(MSEBoxModel *bm, double ***newwctr, double ***newsedtr);
-void bioirrig(MSEBoxModel *bm, double ***newwctr, double ***newsedtr);
-void check_neg(MSEBoxModel *bm, double ***val, char *msg);
-void decayBM(MSEBoxModel *bm, double ***newwctr, double ***newsedtr);
+void bioturb(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
+void bioirrig(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
+void check_neg(MSEBoxModel *bm, FPTYPE ***val, char *msg);
+void decayBM(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
 void Eddy_Strength_Update(MSEBoxModel *bm);
-void gasExchange(MSEBoxModel *bm, double ***newwctr);
-void hdiffBMwc(MSEBoxModel *bm, double ***newwctr);
-void resuspendBM(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp);
-void Saturation_Check(MSEBoxModel *bm, double ***newwctr, double ***newsedtr);
-void settleBMwc(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp);
-void sourceSink(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
-void salinityBM(MSEBoxModel *bm, double ***newwctr);
-void temperatureBM(MSEBoxModel *bm, double ***newwctr);
-void transportBM(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
-void vdiffBMwc(MSEBoxModel *bm, double ***newwctr);
-void vertical_mixing(MSEBoxModel *bm, double ***newwctr);
+void gasExchange(MSEBoxModel *bm, FPTYPE ***newwctr);
+void hdiffBMwc(MSEBoxModel *bm, FPTYPE ***newwctr);
+void resuspendBM(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogfp);
+void Saturation_Check(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
+void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogfp);
+void sourceSink(MSEBoxModel *bm, FPTYPE ***newwctr, FILE *llogfp);
+void salinityBM(MSEBoxModel *bm, FPTYPE ***newwctr);
+void temperatureBM(MSEBoxModel *bm, FPTYPE ***newwctr);
+void transportBM(MSEBoxModel *bm, FPTYPE ***newwctr, FILE *llogfp);
+void vdiffBMwc(MSEBoxModel *bm, FPTYPE ***newwctr);
+void vertical_mixing(MSEBoxModel *bm, FPTYPE ***newwctr);
 
 /* Pointers to functions for various processes */
-extern double (*decay)(double c, double k, double dt);
+extern FPTYPE (*decay)(FPTYPE c, FPTYPE k, FPTYPE dt);
 
 void freePhysics(MSEBoxModel *bm) {
 	printf("Freeing physics specific arrays\n");
@@ -94,25 +94,25 @@ void freePhysics(MSEBoxModel *bm) {
 	//free(bm->psschange);
 
 	//	if(bm->npss > 0){
-	//		d_free3d(bm->pss_mult);
+	//		free3d(bm->pss_mult);
 	//		i_free3d(bm->pss_period);
 	//		i_free3d(bm->pss_start);
 	//
-	////		d_free1d(bm->nut_mult2);
+	////		free1d(bm->nut_mult2);
 	////		i_free1d(bm->pss_period2);
 	////		i_free1d(bm->pss_start2);
 	//	}
 
-	d_free2d(bm->eddy_seasonal);
+	free2d(bm->eddy_seasonal);
 
 	/* Close the hydro file */
 	closeHydroFinal(bm);
 	/* Close the temperature and salinity files */
 	freeTempSalt(bm);
 
-	d_free1d(bm->hc);
-	d_free1d(bm->hx);
-	d_free1d(bm->hk);
+	free1d(bm->hc);
+	free1d(bm->hx);
+	free1d(bm->hk);
 
 	freePhysicsStruct(bm);
 
@@ -152,7 +152,7 @@ void Read_PSS_Change(MSEBoxModel *bm, FILE *pfp) {
 			readkeyprm_darray_checked(pfp, no_checking, str, &bm->pss[s].pssMult[i], &counter, bm->pss[s].ts.nv - 1);
 
 			for (k = 0; k < bm->pss[s].ts.nv - 1; k++) {
-				//fprintf(bm->logFile, "bm->pss[s].pssMult[i][k] = %e\n", bm->pss[s].pssMult[i][k]);
+				//fprintf(bm->logFile, "bm->pss[s].pssMult[i][k] = %Le\n", bm->pss[s].pssMult[i][k]);
 
 				if (bm->pss[s].pssChange[i][k] && bm->pss[s].pssMult[i][k] < 0)
 					quit("pss_mult values must be >0 for point sources that are being scaled.\n");
@@ -189,8 +189,8 @@ void initPhysics(MSEBoxModel *bm) {
 	char *eddy_S4 = "eddy_S4";
 
 	/* Create local vectors */
-	double *bnd_type = alloc1d(bm->nbox);
-	double *eddy_S = alloc1d(bm->nbox);
+	FPTYPE *bnd_type = alloc1d(bm->nbox);
+	FPTYPE *eddy_S = alloc1d(bm->nbox);
 
 	/* Create the physics module structure */
 	allocatePhysicsModule(bm);
@@ -380,7 +380,7 @@ void initPhysics(MSEBoxModel *bm) {
 		}
 
 		/* Get seasonal eddy info */
-		bm->eddy_seasonal = (double **) alloc2d(4, bm->nbox);
+		bm->eddy_seasonal = (FPTYPE **) alloc2d(4, bm->nbox);
 		readkeyprm_darray(pfp, eddy_S1, &eddy_S, &counter);
 		for (b = 0; b < bm->nbox; b++) {
 			bm->eddy_seasonal[b][0] = eddy_S[b];
@@ -477,7 +477,7 @@ void initPhysics(MSEBoxModel *bm) {
 		//			readkeyprm_darray_checked(pfp, no_checking, "pss_mult2", &bm->nut_mult2, &counter, bm->npss);
 		//
 		//			for(k=0; k<bm->npss; k++){
-		//				printf("bm->psschange[%d] = %e\n", k, bm->nut_mult2[k] );
+		//				printf("bm->psschange[%d] = %Le\n", k, bm->nut_mult2[k] );
 		//				if(bm->psschange[k] && bm->nut_mult2[k] < 0)
 		//					quit("pss_mult2 values must be >0 for point sources that are being scaled.\n");
 		//			}
@@ -537,7 +537,7 @@ void initPhysics(MSEBoxModel *bm) {
 /*******************************************************************//**
  Routine to implement physical processes for 1 timestep
  *********************************************************************/
-void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp) {
+void physics(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogfp) {
 	/* Add source/sink terms for this time */
 	if (bm->injection == 1)
 		sourceSink(bm, newwctr, llogfp);
@@ -634,7 +634,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogf
 
 }
 
-void check_vals(MSEBoxModel *bm, double ***val, int nz, char *msg) {
+void check_vals(MSEBoxModel *bm, FPTYPE ***val, int nz, char *msg) {
 	int b, k, n;
 
 	/*
@@ -644,7 +644,7 @@ void check_vals(MSEBoxModel *bm, double ***val, int nz, char *msg) {
 		for (k = 0; k < nz; k++) {
 			for (n = 0; n < bm->ntracer; n++) {
 				if (isnan(val[b][k][n]))
-					fprintf(stderr, "%s NaN (%e) b=%d k=%d, %s\n", bm->tinfo[n].name, val[b][k][n], b, k, msg);
+					fprintf(stderr, "%s NaN (%Le) b=%d k=%d, %s\n", bm->tinfo[n].name, val[b][k][n], b, k, msg);
 
 				if (strcmp(bm->tinfo[n].name, "Oxygen") == 0)
 					continue;
@@ -652,7 +652,7 @@ void check_vals(MSEBoxModel *bm, double ***val, int nz, char *msg) {
 					continue;
 
 				if (val[b][k][n] < 0)
-					fprintf(stderr, "%s negative (%e) b=%d k=%d, %s\n", bm->tinfo[n].name, val[b][k][n], b, k, msg);
+					fprintf(stderr, "%s negative (%Le) b=%d k=%d, %s\n", bm->tinfo[n].name, val[b][k][n], b, k, msg);
 			}
 		}
 	}

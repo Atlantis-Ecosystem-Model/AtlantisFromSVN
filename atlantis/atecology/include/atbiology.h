@@ -89,9 +89,9 @@ Local Modelling variables
 char **Varname;
 char **DiagVarname;
 
-double   sporosity;
-double   surf_stress;   /* stress on bottom */
-double   wcLayerThick, smLayerThick;  /* depth of wc and sm layer */
+FPTYPE   sporosity;
+FPTYPE   surf_stress;   /* stress on bottom */
+FPTYPE   wcLayerThick, smLayerThick;  /* depth of wc and sm layer */
 
 
 
@@ -99,7 +99,7 @@ double   wcLayerThick, smLayerThick;  /* depth of wc and sm layer */
  Modelling variables for control of processes within the model
 */
 
-double Susp_Sed, tot_model_area,
+FPTYPE Susp_Sed, tot_model_area,
 	DRdepth, O2depth, newO2depth, Enviro_turb, current_layer_sed, eddy_strength,
 	BioirrigEnh, BioturbEnh, Turbatn_contribs, Irrig_contribs, cell_depth,
 	H2Otemp, Bact_stim,	current_depth, area_reef, area_flat,
@@ -112,7 +112,7 @@ int BEDchange_max_num, Tchange_max_num, Schange_max_num, Vchange_max_num;
 /**************************************************************************
 Model  Parameters
 */
-double
+FPTYPE
 	Fben_den, FDL_wc,
 	MB_wc,	FDL_benth, FDL_fish, FDL_top,
 	p_linePIN, p_netPIN, p_trawlPIN, p_mtrawlPIN, p_lineWHT, p_BBfish, p_BBben, p_PBwc, p_PBben,
@@ -134,7 +134,7 @@ double
 
 
 /* Parameters after Q10 adjustments */
-double  r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D;
+FPTYPE  r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D;
 
 
 /* Flags and switches */
@@ -146,13 +146,13 @@ int	flagtrecruitdistrib, flagresp, flagkdrop, flagbactstim,
 - the names given are the same as the parameter
 names in the parameter file but with an i on the end.*/
 
-extern double *Box_degradedi;
+extern FPTYPE *Box_degradedi;
 
 
 /****************************************************************************
 Tracking values for one step per day animals that impact on multi-dt per day groups
 */
-double RecycledNHglobal, wcFlux2global, wcFlux3global, wcFlux2aglobal, wcFlux3aglobal,
+FPTYPE RecycledNHglobal, wcFlux2global, wcFlux3global, wcFlux2aglobal, wcFlux3aglobal,
 	wcFlux4global, smFlux2global, epiFlux2global, wcFishingGlobal, epiFishingGlobal;
 
 
@@ -167,10 +167,10 @@ int **recover_help = 0, **starve_vert = 0,
 	*Age_Now = 0, *StartDay = 0, *StartDayOld = 0, *EndDay = 0, *EndDayOld = 0, *Wrap = 0, *WrapOld = 0,
 	*readytospawn = 0, *RecruitPeriod = 0, *RecruitPeriodOld = 0;
 
-double ****distrib_VERTICAL;
+FPTYPE ****distrib_VERTICAL;
 
 
-double	*****boxVERTpopratio = 0 ,
+FPTYPE	*****boxVERTpopratio = 0 ,
 	****Migration = 0, ****MigIOBox = 0, ****MigrateIO = 0,
 	****AGEnewden = 0, 	/* Updated in Prepare_Age_Distrib which is called when a group ages. - used to store the normalised spatial distribution of each species cohort. */
 	***AGE_stock_struct_prop = 0, /* Also updated in Prepare_Age_Distrib - used to store the normalised distribution of the cohort species across each stock */
@@ -187,11 +187,11 @@ double	*****boxVERTpopratio = 0 ,
 	*recover_help_set = 0, *BED_scale = 0,
 	**PREYinfo = 0, **GRAZEinfo = 0, **EATINGinfo = 0, **FEEDinfo = 0;
 
-double ****readinpopratio = 0;
+FPTYPE ****readinpopratio = 0;
 
 int   maxMortChange;
 int ***numMortChanges;
-double *****LinearMortChange = 0;
+FPTYPE *****LinearMortChange = 0;
 
 /**************************************************************************************
 Defining pointers to arrays for preference and fish distribution
@@ -204,7 +204,7 @@ names in the parameter file but with an i on the end.
 // The readin code can then just loop through the bio enums and store the data in the array.
 // Can have an array for pSTOCK, recSTOCK, pjSTOCK etc.
 
-double
+FPTYPE
 	*KMIGa_INVERTi = 0,
 	*vertTchange_multi,
 	*vertSchange_multi,
@@ -244,7 +244,7 @@ int LabDetIndex;
 int RefDetIndex;
 int CarrionIndex;
 
-double ****spPreyAvail;	/** Information about prey availbility for predators. Calculated once at the start of the model and then used in Eat() */
+FPTYPE ****spPreyAvail;	/** Information about prey availbility for predators. Calculated once at the start of the model and then used in Eat() */
 char **cohortParamStrings;
 
 /**
@@ -254,15 +254,15 @@ char **cohortParamStrings;
 /*
  * The additional mortality values that are used when atlantis links to other models such as EwE
  */
-double ****linkageWCMortality;
-double ****linkageSEDMortality;
-double ***linkageEPIMortality;
+FPTYPE ****linkageWCMortality;
+FPTYPE ****linkageSEDMortality;
+FPTYPE ***linkageEPIMortality;
 
 /* The additional detritus flux values that are used to change the atlantis detritus biomass values
  * when Atlantis links with other models such as EwE
  */
 
-double ***linkageWCDetritusFlux;
-double ***linkageSEDDetritusFlux;
+FPTYPE ***linkageWCDetritusFlux;
+FPTYPE ***linkageSEDDetritusFlux;
 
 

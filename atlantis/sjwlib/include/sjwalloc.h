@@ -24,7 +24,7 @@
 extern "C" {
 #endif
 
-double *d_alloc1Input(long int n1);  
+double *alloc1Input(long int n1);
 void free1dInput(double *p);
 
 double ** alloc2dInput(long int n1, long int n2);
@@ -49,12 +49,20 @@ long double  ***d_alloc3longd(long n1, long n2, long n3);
 void    d_free3longd(long double ***ppp);
 long double  ****d_alloc4longd(long n1, long n2, long n3, long n4);
 void    d_free4longd(long double ****ppp);
+long double *****d_alloc5longd(long n1, long n2, long n3, long n4, long n5);
+long double ******d_alloc6longd(long n1, long n2, long n3, long n4, long n5, long n6);
+void d_free5longd(long double *****ppppp);
+void d_free6longd(long double ******pppppp);
+
 
 /* Memory handling routines */
 double *****d_alloc5d(long n1, long n2, long n3, long n4, long n5);
-double ******d_alloc6d(long n1, long n2, long n3, long n4, long n5, long n6);
+double ******alloc6d(long n1, long n2, long n3, long n4, long n5, long n6);
 void d_free5d(double *****ppppp);
 void d_free6d(double ******pppppp);
+
+
+
 
 
 float	*f_alloc1d(long n1);
@@ -98,37 +106,37 @@ void	c_free4d(char ****ppp);
 
 //#define _ATLANTIS_LONG_DOUBLE
 
-#ifdef  _ATLANTIS_LONG_DOUBLE
-#define double  long double
-#define double  double
-
-#define alloc1d d_alloc1longd
-#define free1d d_free1longd
-
-#define alloc2d d_alloc2longd
-#define free2d d_free2longd
-
-#define alloc3d d_alloc3longd
-#define free3d d_free3longd
-
-#define alloc4d d_alloc4longd
-#define free4d d_free4longd
-
-#else
-
-#define alloc1d d_alloc1d
-#define free1d d_free1d
-
-#define alloc2d d_alloc2d
-#define free2d d_free2d
-
-#define alloc3d d_alloc3d
-#define free3d d_free3d
-
-#define alloc4d d_alloc4d
-#define free4d d_free4d
-
-#endif  /* defined(double) */
+//#ifdef  _ATLANTIS_LONG_DOUBLE
+//#define FPTYPE  long FPTYPE
+//#define FPTYPE  FPTYPE
+//
+//#define alloc1d alloc1longd
+//#define free1d free1longd
+//
+//#define alloc2d alloc2longd
+//#define free2d free2longd
+//
+//#define alloc3d alloc3longd
+//#define free3d free3longd
+//
+//#define alloc4d alloc4longd
+//#define free4d free4longd
+//
+//#else
+//
+//#define alloc1d alloc1d
+//#define free1d free1d
+//
+//#define alloc2d alloc2d
+//#define free2d free2d
+//
+//#define alloc3d alloc3d
+//#define free3d free3d
+//
+//#define alloc4d alloc4d
+//#define free4d free4d
+//
+//#endif  /* defined(FPTYPE) */
 
 
 #define alloc1dInput d_alloc1d

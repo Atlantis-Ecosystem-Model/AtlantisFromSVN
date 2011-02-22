@@ -38,7 +38,7 @@ FisheryTimeSeries *tsDiscard; /**< List of discard time series (one per box) */
 
 int first_data_done;
 
-static double Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage, int boxkey_id, double vert_scale, double Biom, double *mpa_losses,
+static FPTYPE Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage, int boxkey_id, FPTYPE vert_scale, FPTYPE Biom, FPTYPE *mpa_losses,
 		int do_debug, FILE *llogfp);
 
 /**
@@ -186,10 +186,10 @@ int Load_Imposed_Discards(MSEBoxModel *bm) {
  *
  *
  */
-double Get_Imposed_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, double vert_scale, double Biom, int boxkey_id,
-		double *mpa_losses, FILE *llogfp) {
+FPTYPE Get_Imposed_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, FPTYPE vert_scale, FPTYPE Biom, int boxkey_id,
+		FPTYPE *mpa_losses, FILE *llogfp) {
 
-	double q, loadFC;
+	FPTYPE q, loadFC;
 	/* Assumes one time series per box - FIX generalise so checks for time series to use
 	 so don't have to have dummy fields in unfished boxes */
 
@@ -209,14 +209,14 @@ double Get_Imposed_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, in
 	return loadFC;
 }
 
-double Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage, int boxkey_id, double vert_scale, double Biom, double *mpa_losses,
+FPTYPE Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage, int boxkey_id, FPTYPE vert_scale, FPTYPE Biom, FPTYPE *mpa_losses,
 		int do_debug, FILE *llogfp) {
 
 	FisheryTimeSeries *this_tsCatch = &tsCatch[boxkey_id];
 	int ts_id;
-	double age_scale_catch, active_scale, distrib_scale, tsEvaled, mgmt_scale, report_scale, mpa_scale;
-	double ts_dtscale = 86400.0 / bm->dt; // As timeseries generating code assumes timestep of 86400 timestep
-	double loadFC;
+	FPTYPE age_scale_catch, active_scale, distrib_scale, tsEvaled, mgmt_scale, report_scale, mpa_scale;
+	FPTYPE ts_dtscale = 86400.0 / bm->dt; // As timeseries generating code assumes timestep of 86400 timestep
+	FPTYPE loadFC;
 	int flagimposecatch = (int) (bm->SP_FISHERYprms[guildcase][nf][flagimposecatch_id]);
 	int i, flagmanage, flagfcmpa;
 
@@ -282,7 +282,7 @@ double Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 
 				/**/
 				if (do_debug) {
-					fprintf(llogfp, "Time: %e, box%d, key: %d, tsid: %d, tsEval: %e\n", bm->dayt, i, boxkey_id, ts_id, tsEvaled);
+					fprintf(llogfp, "Time: %Le, box%d, key: %d, tsid: %d, tsEval: %Le\n", bm->dayt, i, boxkey_id, ts_id, tsEvaled);
 				}
 				/**/
 			}
@@ -323,7 +323,7 @@ double Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 	if (do_debug) {
 		fprintf(
 				llogfp,
-				"Time: %e, %s-%d (%d) box%d-%d (%d), biom: %e, histcatch: %e (totscale: %e, tsEval: %e, mpa_scale: %e, active_scale: %e, vert_scale: %e (vert_vdistrib[%d-%d]: %e), age_scale_catch: %e, distrib_scale: %e, mgmt_scale: %e, report_scale: %e, ts_dtscale: %e, bm->cell_vol: %e)\n",
+				"Time: %Le, %s-%d (%d) box%d-%d (%d), biom: %Le, histcatch: %Le (totscale: %Le, tsEval: %Le, mpa_scale: %Le, active_scale: %Le, vert_scale: %Le (vert_vdistrib[%d-%d]: %Le), age_scale_catch: %Le, distrib_scale: %Le, mgmt_scale: %Le, report_scale: %Le, ts_dtscale: %Le, bm->cell_vol: %Le)\n",
 				bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, tscatchid[guildcase], bm->current_box, bm->current_layer, boxkey_id, Biom, loadFC, (loadFC
 						* bm->cell_vol / (tsEvaled + small_num)), tsEvaled, mpa_scale, active_scale, vert_scale, bm->current_box, bm->current_layer,
 				bm->boxes[bm->current_box].vert_vdistrib[guildcase][stage][bm->current_layer], age_scale_catch, distrib_scale, mgmt_scale, report_scale,
@@ -332,7 +332,7 @@ double Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 	/**/
 
 	if (!first_data_done && (tsEvaled > 0)) {
-		fprintf(llogfp, "First hist catch data used at %e in box%d-%d on %s\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode);
+		fprintf(llogfp, "First hist catch data used at %Le in box%d-%d on %s\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode);
 		first_data_done = 1;
 	}
 

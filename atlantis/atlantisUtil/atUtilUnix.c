@@ -8,6 +8,8 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <math.h>
+#include <sjwlib.h>
+#include <atlantisboxmodel.h>
 #include <atlantisMem.h>
 
 
@@ -17,5 +19,5 @@ void _spawnlp( int mode, char *fname, char *arg0 )
 	abort();
 }
 
-int _isnan( double v ) { return isnan( v ); }
-int _finite( double v ) { return isfinite( v ); }
+int _isnan( FPTYPE v ) { return isnan( v ); }
+int _finite( FPTYPE v ) { return isfinite( v ); }

@@ -204,7 +204,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
  */
 {
 	int b, k, z, smtopk, ij, nf;
-	double sed_dz;
+	FPTYPE sed_dz;
 	int sp, cohort;
 
 	for (b = 0; b < bm->nbox; b++) {
@@ -265,7 +265,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 				/* If verbose enough read back the data values */
 				if (verbose > 2) {
 					for (k = 0; k < 9; k++)
-						fprintf(ofp, "phys[%d][%d]: %e\n", k, b, phys[k][b]);
+						fprintf(ofp, "phys[%d][%d]: %Le\n", k, b, phys[k][b]);
 				}
 
 				/* Move physical process data from storage to data arrays
@@ -290,7 +290,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 
 				if (verbose > 2) {
 					for (k = 0; k < 3; k++)
-						fprintf(ofp, "physprocess[%d][%d]: %e\n", k, b, physprocess[k][b]);
+						fprintf(ofp, "physprocess[%d][%d]: %Le\n", k, b, physprocess[k][b]);
 				}
 			}
 
@@ -302,7 +302,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 
 					if (FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS) {
 						for (k = 0; k < bm->wcnz; k++) {
-							double sum = 0;
+							FPTYPE sum = 0;
 							for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 								sum += bm->wctr[b][k][FunctGroupArray[sp].totNTracers[cohort]];
 							}
@@ -402,7 +402,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 							biolVERTinfo[bstocknums_id][sp][cohort][b] += bm->wctr[b][k][FunctGroupArray[sp].NumsTracers[cohort]];
 
 							/*
-							 fprintf(ofp, "Time: %e, %s-%d in box %d-%d SN: %e (realSN: %e, dz: %e, depth: %e), RN: %e (realRN: %e), nums: %e (realNums: %e)\n",
+							 fprintf(ofp, "Time: %Le, %s-%d in box %d-%d SN: %Le (realSN: %Le, dz: %Le, depth: %Le), RN: %Le (realRN: %Le), nums: %Le (realNums: %Le)\n",
 							 bm->dayt, FunctGroupArray[sp].groupCode, cohort, b, k, biolVERTinfo[bstruct_id][sp][cohort][b],
 							 bm->wctr[b][k][FunctGroupArray[sp].structNTracers[cohort]], bm->boxes[b].dz[k], phys[wc_depth_id][b],
 							 biolVERTinfo[bres_id][sp][cohort][b], bm->wctr[b][k][FunctGroupArray[sp].resNTracers[cohort]],
@@ -427,7 +427,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 				if (bm->flagecosysassess) {
 					for (k = 0; k < bm->K_num_tot_sp; k++) {
 						if (FunctGroupArray[k].isVertebrate == FALSE) {
-							fprintf(ofp, "biolbiom[%s][%d][WC]: %e\n", FunctGroupArray[k].groupCode, b, biolbiom[k][b][WC]);
+							fprintf(ofp, "biolbiom[%s][%d][WC]: %Le\n", FunctGroupArray[k].groupCode, b, biolbiom[k][b][WC]);
 						}
 					}
 				}
@@ -436,7 +436,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 					if (FunctGroupArray[k].isVertebrate == TRUE) {
 						for (z = 0; z < FunctGroupArray[k].numCohorts; z++)
 							for (ij = 0; ij < 7; ij++)
-								fprintf(ofp, "biolVERT[%d][%d][%d][%d]: %e\n", ij, k, z, b, biolVERTinfo[ij][k][z][b]);
+								fprintf(ofp, "biolVERT[%d][%d][%d][%d]: %Le\n", ij, k, z, b, biolVERTinfo[ij][k][z][b]);
 					}
 				}
 			}
@@ -492,12 +492,12 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 				if (verbose > 2) {
 					for (k = 0; k < bm->K_num_tot_sp; k++) {
 						if (FunctGroupArray[k].isVertebrate == FALSE && FunctGroupArray[k].isDetritus == FALSE) {
-							fprintf(ofp, "biolprod[%d][%d]: %e\n", k, b, biolprod[k][b]);
+							fprintf(ofp, "biolprod[%d][%d]: %Le\n", k, b, biolprod[k][b]);
 						}
 					}
 					for (k = 0; k < bm->K_num_tot_sp; k++) {
 						if (FunctGroupArray[k].isVertebrate == FALSE && FunctGroupArray[k].isGrazer == FALSE) {
-							fprintf(ofp, "bioleat[%d][%d]: %e\n", k, b, bioleat[k][b]);
+							fprintf(ofp, "bioleat[%d][%d]: %Le\n", k, b, bioleat[k][b]);
 						}
 					}
 				}

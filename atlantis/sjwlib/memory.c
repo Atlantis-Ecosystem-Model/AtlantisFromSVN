@@ -43,7 +43,7 @@ d_alloc1longd(long int n1) {
 	long i;
 
 	if (n1 < 0)
-		quit("d_alloc1d: you have asked to allocate an array of size %d\n", n1);
+		quit("alloc1d: you have asked to allocate an array of size %d\n", n1);
 
 	/* allocate storage */
 	size = n1 * sizeof(long double);
@@ -83,7 +83,7 @@ d_alloc2longd(long int n1, long int n2) {
 	long i;
 
 	if (n1 < 0 || n2 < 0)
-		quit("d_alloc2longd: you have asked to allocate an array of size %d, %d\n", n1, n2);
+		quit("alloc2longd: you have asked to allocate an array of size %d, %d\n", n1, n2);
 
 	/* first allocate main storage */
 	size = n1 * n2 * sizeof(long double);
@@ -147,7 +147,7 @@ d_alloc3longd(long int n1, long int n2, long int n3) {
 	long i;
 
 	if (n1 < 0 || n2 < 0 || n3 < 0)
-		quit("d_alloc3longd: you have asked to allocate an array of size %d, %d, %d\n", n1, n2, n3);
+		quit("alloc3longd: you have asked to allocate an array of size %d, %d, %d\n", n1, n2, n3);
 
 	/* first allocate main storage */
 	size = n1 * n2 * n3 * sizeof(long double);
@@ -229,7 +229,7 @@ d_alloc4longd(long int n1, long int n2, long int n3, long int n4) {
 	long i;
 
 	if (n1 < 0 || n2 < 0 || n3 < 0 || n4 < 0)
-		quit("d_alloc4longd: you have asked to allocate an array of size %d, %d, %d, %d\n", n1, n2, n3, n4);
+		quit("alloc4longd: you have asked to allocate an array of size %d, %d, %d, %d\n", n1, n2, n3, n4);
 
 	/* first allocate main storage */
 	size = n1 * n2 * n3 * n4 * sizeof(long double);
@@ -310,6 +310,255 @@ void d_free4longd(long double ****pppp) {
 	free((void *) p);
 }
 
+
+/** Allocate a 5longd array. Note that the storage for the values
+ * is one large piece of memory so that it can be read or written
+ * easily. The h,i,j,k,l value is accessed by saying array[l][k][j][i][h].
+ *
+ * @param n1 size of first dimension of the array.
+ * @param n2 size of second dimension of the array.
+ * @param n3 size of third dimension of the array.
+ * @param n4 size of fourth dimension of the array.
+ * @param n5 size of fifth dimension of the array
+ * @return a 5longd array n1*n2*n3*n4*n5 long double values.
+ */
+long double *****
+d_alloc5longd(long int n1, long int n2, long int n3, long int n4, long int n5) {
+	long double *p;
+	long double **pp;
+	long double ***ppp;
+	long double ****pppp;
+	long double *****ppppp;
+	size_t size;
+	long i;
+
+	if (n1 < 0 || n2 < 0 || n3 < 0 || n4 < 0 || n5 < 0)
+		quit("alloc5longd: you have asked to allocate an array of size %d, %d, %d, %d, %d\n", n1, n2, n3, n4, n5);
+
+	/* first allocate main storage */
+	size = n1 * n2 * n3 * n4 * n5 * sizeof(long double);
+	if ((p = (long double *) malloc(size)) == NULL)
+		quit("alloc5longd: Not enough memory\n");
+	for (i = 0; i < n1 * n2 * n3 * n4 * n5; i++)
+		p[i] = 0.0;
+
+	/* now allocate row pointers */
+	size = n2 * n3 * n4 * n5 * sizeof(long double *);
+	if ((pp = (long double **) malloc(size)) == NULL)
+		quit("alloc5longd: Can't allocate row pointers\n");
+	/* point to the rows */
+	for (i = 0; i < n2 * n3 * n4 * n5; i++)
+		pp[i] = p + i * n1;
+
+	/* now allocate the plane pointers */
+	size = n3 * n4 * n5 * sizeof(long double **);
+	if ((ppp = (long double ***) malloc(size)) == NULL)
+		quit("alloc5longd: Can't allocate plane pointers\n");
+	/* point to the planes */
+	for (i = 0; i < n3 * n4 * n5; i++)
+		ppp[i] = pp + i * n2;
+
+	/* now allocate the cube pointers */
+	size = n4 * n5 * sizeof(long double *);
+	if ((pppp = (long double ****) malloc(size)) == NULL)
+		quit("alloc5longd: Can't allocate cube pointers\n");
+	/* point to the cubes */
+	for (i = 0; i < n4 * n5; i++)
+		pppp[i] = ppp + i * n3;
+
+	/* now allocate the hypercube pointers */
+	size = n5 * sizeof(long double *);
+	if ((ppppp = (long double *****) malloc(size)) == NULL)
+		quit("alloc5longd: Can't allocate hypercube pointers\n");
+	/* point to hypercubes */
+	for (i = 0; i < n5; i++)
+		ppppp[i] = pppp + i * n4;
+
+	return (ppppp);
+}
+
+/** Deallocates the memory for a 5longd array of long doubles.
+ * Was allocated using alloc5longd.
+ *
+ * @param p pointer to aray of long doubles.
+ */
+void d_free5longd(long double *****ppppp) {
+	long double ****pppp;
+	long double ***ppp;
+	long double **pp;
+	long double *p;
+
+	if (checkMemory)
+		if (ppppp == NULL)
+			quit("free5longd: attempt to free NULL pointer\n");
+	/* extract pointer to main storage */
+	p = ppppp[0][0][0][0];
+	/* extract pointer to row pointer storage */
+	pp = ppppp[0][0][0];
+	/* extract pointer to plane pointer storage */
+	ppp = ppppp[0][0];
+	/* free cube pointer space */
+	pppp = ppppp[0];
+	/* free hypercube pointer space */
+	free((void *) ppppp);
+
+	/* free cube pointer space */
+	if (checkMemory)
+		if (pppp == NULL)
+			quit("free5longd: attempt to free NULL pointer\n");
+	free((void *) pppp);
+
+	/* free plane pointer space */
+	if (checkMemory)
+		if (ppp == NULL)
+			quit("free5longd: attempt to free NULL pointer\n");
+	free((void *) ppp);
+
+	/* free row storage */
+	if (checkMemory)
+		if (pp == NULL)
+			quit("free5longd: attempt to free NULL pointer\n");
+	free((void *) pp);
+
+	/* free main storage */
+	if (checkMemory)
+		if (p == NULL)
+			quit("free5longd: attempt to free NULL pointer\n");
+	free((void *) p);
+
+	return;
+}
+
+/** Allocate a 6longd array. Note that the storage for the values
+ * is one large piece of memory so that it can be read or written
+ * easily. The h,i,j,k,l,m value is accessed by saying array[m][l][k][j][i][h].
+ *
+ * @param n1 size of first dimension of the array.
+ * @param n2 size of second dimension of the array.
+ * @param n3 size of third dimension of the array.
+ * @param n4 size of fourth dimension of the array.
+ * @param n5 size of fifth dimension of the array
+ * @param n6 size of sixth dimension of the array
+ * @return a 6longd array n1*n2*n3*n4*n5*n6 long double values.
+ */
+long double ******
+d_alloc6longd(long int n1, long int n2, long int n3, long int n4, long int n5, long int n6) {
+	long double *p;
+	long double **pp;
+	long double ***ppp;
+	long double ****pppp;
+	long double *****ppppp;
+	long double ******pppppp;
+	size_t size;
+	long i;
+
+	if (n1 < 0 || n2 < 0 || n3 < 0 || n4 < 0 || n5 < 0 ||n6 < 0)
+		quit("alloc6longd: you have asked to allocate an array of size %d, %d, %d, %d, %d, %d\n", n1, n2, n3, n4, n5, n6);
+
+	/* first allocate main storage */
+	size = n1 * n2 * n3 * n4 * n5 * n6 * sizeof(long double);
+	if ((p = (long double *) malloc(size)) == NULL)
+		quit("alloc6longd: Not enough memory\n");
+	for (i = 0; i < n1 * n2 * n3 * n4 * n5 * n6; i++)
+		p[i] = 0.0;
+
+	/* now allocate row pointers */
+	size = n2 * n3 * n4 * n5 * n6 * sizeof(long double *);
+	if ((pp = (long double **) malloc(size)) == NULL)
+		quit("alloc6longd: Can't allocate row pointers\n");
+	/* point to the rows */
+	for (i = 0; i < n2 * n3 * n4 * n5 * n6; i++)
+		pp[i] = p + i * n1;
+
+	/* now allocate the plane pointers */
+	size = n3 * n4 * n5 * n6 * sizeof(long double **);
+	if ((ppp = (long double ***) malloc(size)) == NULL)
+		quit("alloc6longd: Can't allocate plane pointers\n");
+	/* point to the planes */
+	for (i = 0; i < n3 * n4 * n5 * n6; i++)
+		ppp[i] = pp + i * n2;
+
+	/* now allocate the cube pointers */
+	size = n4 * n5 * n6 * sizeof(long double ***);
+	if ((pppp = (long double ****) malloc(size)) == NULL)
+		quit("alloc6longd: Can't allocate cube pointers\n");
+	/* point to the cubes */
+	for (i = 0; i < n4 * n5 * n6; i++)
+		pppp[i] = ppp + i * n3;
+
+	/* now allocate the hypercube pointers */
+	size = n5 * n6 * sizeof(long double **);
+	if ((ppppp = (long double *****) malloc(size)) == NULL)
+		quit("alloc6longd: Can't allocate hypercube pointers\n");
+	/* point to hypercubes */
+	for (i = 0; i < n5 * n6; i++)
+		ppppp[i] = pppp + i * n4;
+
+	/* now allocate the hypercube pointers */
+	size = n6 * sizeof(long double *);
+	if ((pppppp = (long double ******) malloc(size)) == NULL)
+		quit("alloc6longd: Can't allocate higher hypercube pointers\n");
+	/* point to hypercubes */
+	for (i = 0; i < n6; i++)
+		pppppp[i] = ppppp + i * n5;
+
+	return (pppppp);
+}
+
+/** Deallocates the memory for a 6longd array of long doubles.
+ * Was allocated using alloc6longd.
+ *
+ * @param p pointer to aray of long doubles.
+ */
+void d_free6longd(long double ******pppppp) {
+	long double *****ppppp;
+	long double ****pppp;
+	long double ***ppp;
+	long double **pp;
+	long double *p;
+
+	if (pppppp == NULL)
+		quit("free6longd: attempt to free NULL pointer\n");
+	/* extract pointer to main storage */
+	p = pppppp[0][0][0][0][0];
+	/* extract pointer to row pointer storage */
+	pp = pppppp[0][0][0][0];
+	/* extract pointer to plane pointer storage */
+	ppp = pppppp[0][0][0];
+	/* free cube pointer space */
+	pppp = pppppp[0][0];
+	/* free hypercube pointer space */
+	ppppp = pppppp[0];
+	/* free higher hypercube pointer space */
+	free((void *) pppppp);
+
+	/* free hypercube pointer space */
+	if (ppppp == NULL)
+		quit("free6longd: attempt to free NULL pointer\n");
+	free((void *) ppppp);
+
+	/* free cube pointer space */
+	if (pppp == NULL)
+		quit("free6longd: attempt to free NULL pointer\n");
+	free((void *) pppp);
+
+	/* free plane pointer space */
+	if (ppp == NULL)
+		quit("free6longd: attempt to free NULL pointer\n");
+	free((void *) ppp);
+
+	/* free row storage */
+	if (pp == NULL)
+		quit("free6longd: attempt to free NULL pointer\n");
+	free((void *) pp);
+
+	/* free main storage */
+	if (p == NULL)
+		quit("free6longd: attempt to free NULL pointer\n");
+	free((void *) p);
+
+	return;
+}
 /** Allocate and clear a 1d array of double values.
  *
  * @param n1 size of array.
@@ -322,7 +571,7 @@ d_alloc1d(long int n1) {
 	long i;
 
 	if (n1 < 0)
-		quit("d_alloc1d: you have asked to allocate an array of size %d\n", n1);
+		quit("alloc1d: you have asked to allocate an array of size %d\n", n1);
 
 	/* allocate storage */
 	size = n1 * sizeof(double);
@@ -364,7 +613,7 @@ d_alloc2d(long int n1, long int n2) {
 	long i;
 
 	if (n1 < 0 || n2 < 0)
-		quit("d_alloc2d: you have asked to allocate an array of size %d, %d\n", n1, n2);
+		quit("alloc2d: you have asked to allocate an array of size %d, %d\n", n1, n2);
 
 	/* first allocate main storage */
 	size = n1 * n2 * sizeof(double);
@@ -428,7 +677,7 @@ d_alloc3d(long int n1, long int n2, long int n3) {
 	long i;
 
 	if (n1 < 0 || n2 < 0 || n3 < 0)
-		quit("d_alloc3d: you have asked to allocate an array of size %d, %d, %d\n", n1, n2, n3);
+		quit("alloc3d: you have asked to allocate an array of size %d, %d, %d\n", n1, n2, n3);
 
 	/* first allocate main storage */
 	size = n1 * n2 * n3 * sizeof(double);
@@ -510,7 +759,7 @@ d_alloc4d(long int n1, long int n2, long int n3, long int n4) {
 	long i;
 
 	if (n1 < 0 || n2 < 0 || n3 < 0 || n4 < 0)
-		quit("d_alloc4d: you have asked to allocate an array of size %d, %d, %d, %d\n", n1, n2, n3, n4);
+		quit("alloc4d: you have asked to allocate an array of size %d, %d, %d, %d\n", n1, n2, n3, n4);
 
 	/* first allocate main storage */
 	size = n1 * n2 * n3 * n4 * sizeof(double);
@@ -613,19 +862,19 @@ d_alloc5d(long int n1, long int n2, long int n3, long int n4, long int n5) {
 	long i;
 
 	if (n1 < 0 || n2 < 0 || n3 < 0 || n4 < 0 || n5 < 0)
-		quit("d_alloc5d: you have asked to allocate an array of size %d, %d, %d, %d, %d\n", n1, n2, n3, n4, n5);
+		quit("alloc5d: you have asked to allocate an array of size %d, %d, %d, %d, %d\n", n1, n2, n3, n4, n5);
 
 	/* first allocate main storage */
 	size = n1 * n2 * n3 * n4 * n5 * sizeof(double);
 	if ((p = (double *) malloc(size)) == NULL)
-		quit("d_alloc5d: Not enough memory\n");
+		quit("alloc5d: Not enough memory\n");
 	for (i = 0; i < n1 * n2 * n3 * n4 * n5; i++)
 		p[i] = 0.0;
 
 	/* now allocate row pointers */
 	size = n2 * n3 * n4 * n5 * sizeof(double *);
 	if ((pp = (double **) malloc(size)) == NULL)
-		quit("d_alloc5d: Can't allocate row pointers\n");
+		quit("alloc5d: Can't allocate row pointers\n");
 	/* point to the rows */
 	for (i = 0; i < n2 * n3 * n4 * n5; i++)
 		pp[i] = p + i * n1;
@@ -633,7 +882,7 @@ d_alloc5d(long int n1, long int n2, long int n3, long int n4, long int n5) {
 	/* now allocate the plane pointers */
 	size = n3 * n4 * n5 * sizeof(double **);
 	if ((ppp = (double ***) malloc(size)) == NULL)
-		quit("d_alloc5d: Can't allocate plane pointers\n");
+		quit("alloc5d: Can't allocate plane pointers\n");
 	/* point to the planes */
 	for (i = 0; i < n3 * n4 * n5; i++)
 		ppp[i] = pp + i * n2;
@@ -641,7 +890,7 @@ d_alloc5d(long int n1, long int n2, long int n3, long int n4, long int n5) {
 	/* now allocate the cube pointers */
 	size = n4 * n5 * sizeof(double *);
 	if ((pppp = (double ****) malloc(size)) == NULL)
-		quit("d_alloc5d: Can't allocate cube pointers\n");
+		quit("alloc5d: Can't allocate cube pointers\n");
 	/* point to the cubes */
 	for (i = 0; i < n4 * n5; i++)
 		pppp[i] = ppp + i * n3;
@@ -649,7 +898,7 @@ d_alloc5d(long int n1, long int n2, long int n3, long int n4, long int n5) {
 	/* now allocate the hypercube pointers */
 	size = n5 * sizeof(double *);
 	if ((ppppp = (double *****) malloc(size)) == NULL)
-		quit("d_alloc5d: Can't allocate hypercube pointers\n");
+		quit("alloc5d: Can't allocate hypercube pointers\n");
 	/* point to hypercubes */
 	for (i = 0; i < n5; i++)
 		ppppp[i] = pppp + i * n4;
@@ -658,7 +907,7 @@ d_alloc5d(long int n1, long int n2, long int n3, long int n4, long int n5) {
 }
 
 /** Deallocates the memory for a 5d array of doubles.
- * Was allocated using d_alloc5d.
+ * Was allocated using alloc5d.
  *
  * @param p pointer to aray of doubles.
  */
@@ -733,19 +982,19 @@ d_alloc6d(long int n1, long int n2, long int n3, long int n4, long int n5, long 
 	long i;
 
 	if (n1 < 0 || n2 < 0 || n3 < 0 || n4 < 0 || n5 < 0 ||n6 < 0)
-		quit("d_alloc6d: you have asked to allocate an array of size %d, %d, %d, %d, %d, %d\n", n1, n2, n3, n4, n5, n6);
+		quit("alloc6d: you have asked to allocate an array of size %d, %d, %d, %d, %d, %d\n", n1, n2, n3, n4, n5, n6);
 
 	/* first allocate main storage */
 	size = n1 * n2 * n3 * n4 * n5 * n6 * sizeof(double);
 	if ((p = (double *) malloc(size)) == NULL)
-		quit("d_alloc6d: Not enough memory\n");
+		quit("alloc6d: Not enough memory\n");
 	for (i = 0; i < n1 * n2 * n3 * n4 * n5 * n6; i++)
 		p[i] = 0.0;
 
 	/* now allocate row pointers */
 	size = n2 * n3 * n4 * n5 * n6 * sizeof(double *);
 	if ((pp = (double **) malloc(size)) == NULL)
-		quit("d_alloc6d: Can't allocate row pointers\n");
+		quit("alloc6d: Can't allocate row pointers\n");
 	/* point to the rows */
 	for (i = 0; i < n2 * n3 * n4 * n5 * n6; i++)
 		pp[i] = p + i * n1;
@@ -753,7 +1002,7 @@ d_alloc6d(long int n1, long int n2, long int n3, long int n4, long int n5, long 
 	/* now allocate the plane pointers */
 	size = n3 * n4 * n5 * n6 * sizeof(double **);
 	if ((ppp = (double ***) malloc(size)) == NULL)
-		quit("d_alloc6d: Can't allocate plane pointers\n");
+		quit("alloc6d: Can't allocate plane pointers\n");
 	/* point to the planes */
 	for (i = 0; i < n3 * n4 * n5 * n6; i++)
 		ppp[i] = pp + i * n2;
@@ -761,7 +1010,7 @@ d_alloc6d(long int n1, long int n2, long int n3, long int n4, long int n5, long 
 	/* now allocate the cube pointers */
 	size = n4 * n5 * n6 * sizeof(double ***);
 	if ((pppp = (double ****) malloc(size)) == NULL)
-		quit("d_alloc6d: Can't allocate cube pointers\n");
+		quit("alloc6d: Can't allocate cube pointers\n");
 	/* point to the cubes */
 	for (i = 0; i < n4 * n5 * n6; i++)
 		pppp[i] = ppp + i * n3;
@@ -769,7 +1018,7 @@ d_alloc6d(long int n1, long int n2, long int n3, long int n4, long int n5, long 
 	/* now allocate the hypercube pointers */
 	size = n5 * n6 * sizeof(double **);
 	if ((ppppp = (double *****) malloc(size)) == NULL)
-		quit("d_alloc6d: Can't allocate hypercube pointers\n");
+		quit("alloc6d: Can't allocate hypercube pointers\n");
 	/* point to hypercubes */
 	for (i = 0; i < n5 * n6; i++)
 		ppppp[i] = pppp + i * n4;
@@ -777,7 +1026,7 @@ d_alloc6d(long int n1, long int n2, long int n3, long int n4, long int n5, long 
 	/* now allocate the hypercube pointers */
 	size = n6 * sizeof(double *);
 	if ((pppppp = (double ******) malloc(size)) == NULL)
-		quit("d_alloc6d: Can't allocate higher hypercube pointers\n");
+		quit("alloc6d: Can't allocate higher hypercube pointers\n");
 	/* point to hypercubes */
 	for (i = 0; i < n6; i++)
 		pppppp[i] = ppppp + i * n5;
@@ -786,7 +1035,7 @@ d_alloc6d(long int n1, long int n2, long int n3, long int n4, long int n5, long 
 }
 
 /** Deallocates the memory for a 6d array of doubles.
- * Was allocated using d_alloc6d.
+ * Was allocated using alloc6d.
  *
  * @param p pointer to aray of doubles.
  */

@@ -5,9 +5,9 @@
 #include <sjwlib.h>
 #include <atEconomic.h>
 
-double Get_Deemed_Value_Scale(MSEBoxModel *bm, int sp, int nf) {
+FPTYPE Get_Deemed_Value_Scale(MSEBoxModel *bm, int sp, int nf) {
 	int fdv;
-	double DVscale;
+	FPTYPE DVscale;
 
 	fdv = (int) (bm->FISHERYprms[nf][flagDV_id]);
 	switch (fdv) {
@@ -37,10 +37,10 @@ double Get_Deemed_Value_Scale(MSEBoxModel *bm, int sp, int nf) {
 	return DVscale;
 }
 
-double Get_Expected_Profit(MSEBoxModel *bm, int nf, int ns, int sp, int month, int ntarg, double ExpEffort, char *checkName, int do_debug, FILE *llogfp) {
-	double ExpCatch, ExpExposure, ans, calcTax, DVscale, DVprice;
-	double TripLength = bm->SUBFLEET_ECONprms[nf][ns][max_trip_length_id];
-	double TripCost = bm->SUBFLEET_ECONprms[nf][ns][pereffort_cost_ind_id];;
+FPTYPE Get_Expected_Profit(MSEBoxModel *bm, int nf, int ns, int sp, int month, int ntarg, FPTYPE ExpEffort, char *checkName, int do_debug, FILE *llogfp) {
+	FPTYPE ExpCatch, ExpExposure, ans, calcTax, DVscale, DVprice;
+	FPTYPE TripLength = bm->SUBFLEET_ECONprms[nf][ns][max_trip_length_id];
+	FPTYPE TripCost = bm->SUBFLEET_ECONprms[nf][ns][pereffort_cost_ind_id];;
 
 	/* the expected catch is set to the historic catch read in from the input file initially then calculated later */
 	ExpCatch = bm->BlackBook[nf][ns][sp][month][expect_id];
@@ -53,7 +53,7 @@ double Get_Expected_Profit(MSEBoxModel *bm, int nf, int ns, int sp, int month, i
 
 	/*
 	 if(do_debug){
-	 fprintf(llogfp,"Time: %e %s-%d on %s TemporalBycatchAvoid: %d, ExpExposure: %e, spconcern: %e, month: %d, Blackbook_bycatch: %e\n",
+	 fprintf(llogfp,"Time: %Le %s-%d on %s TemporalBycatchAvoid: %d, ExpExposure: %Le, spconcern: %Le, month: %d, Blackbook_bycatch: %Le\n",
 	 bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode, bm->TemporalBycatchAvoid, ExpExposure, bm->SP_prms[spp_id][spconcern_id], month, bm->BlackBook[nf][ns][sp][month][bycatch_id]);
 	 }
 	 */
@@ -87,7 +87,7 @@ double Get_Expected_Profit(MSEBoxModel *bm, int nf, int ns, int sp, int month, i
 		//if(bm->dayt > bm->checkstart){
 		fprintf(
 				llogfp,
-				"Time: %e %s %s %s ans: %e, ExpCatch: %e, TripLength: %e price: %e, ExpEffort: %e, TripCost: %e, DVprice: %e, tax: %e (FixedMinTax_id: %e, tax_id: %e), ExpExposure: %e, ans %e \n",
+				"Time: %Le %s %s %s ans: %Le, ExpCatch: %Le, TripLength: %Le price: %Le, ExpEffort: %Le, TripCost: %Le, DVprice: %Le, tax: %Le (FixedMinTax_id: %Le, tax_id: %Le), ExpExposure: %Le, ans %Le \n",
 				bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, checkName, ans, ExpCatch, TripLength,
 				bm->SP_FISHERYprms[sp][nf][saleprice_id], ExpEffort, TripCost, DVprice, calcTax, bm->SP_FISHERYprms[sp][nf][FixedMinTax_id],
 				bm->SP_FISHERYprms[sp][nf][tax_id], ExpExposure, ans);

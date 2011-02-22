@@ -201,7 +201,6 @@ void Print_Species_Param_Error(MSEBoxModel *bm, char *fileName, int paramIndex, 
 int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID, int *guildCheck) {
 	int guild;
 
-	printf("speciesParamStructArray[index].tag  = %s\n", speciesParamStructArray[index].tag);
 	switch (speciesParamStructArray[index].paramType) {
 	case SP_TURNED_ON:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
@@ -687,7 +686,7 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP,
 				case basketSP_id:
 				case basket_size_id:
 				case coType_id:
-					printf("paramStrings[paramID] = %s\n", paramStrings[paramID]);
+					//printf("paramStrings[paramID] = %s\n", paramStrings[paramID]);
 					speciesStr = varStr + strlen(paramStrings[paramID]);
 					break;
 
@@ -782,16 +781,16 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP,
 
 				}
 
-				printf("speciesStr = %s\n", speciesStr);
+				//printf("speciesStr = %s\n", speciesStr);
 				/* Get the groupCode */
 				guild = Util_Get_FG_Index(bm, speciesStr);
-				printf("guild = %d\n", guild);
+				//printf("guild = %d\n", guild);
 				if (guild != -1) {
 
 					guildCheck[guild] = TRUE;
 					/* Get the next token. */
 					valuestr = strtok(NULL, seps);
-					printf("varStr = %s, valuestr = %s\n", varStr, valuestr);
+					//printf("varStr = %s, valuestr = %s\n", varStr, valuestr);
 					/* Set the group attribute - if the node does not already exist it will be created */
 					Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, valuestr);
 				}

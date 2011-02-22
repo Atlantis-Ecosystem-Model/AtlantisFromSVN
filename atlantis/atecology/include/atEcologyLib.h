@@ -33,23 +33,23 @@ void Ecology_Add_FStat_Tracer(MSEBoxModel *bm, int index, char *name, char *long
 void Ecology_Output_Mort_Estimates(MSEBoxModel *bm, FILE *llogfp);
 void Ecology_Output_Mort_Per_Pred_Estimates(MSEBoxModel *bm, FILE *llogfp);
 
-void Ecology_Box_Biology(MSEBoxModel *bm, Box *bx, double dt, FILE *llogfp);
+void Ecology_Box_Biology(MSEBoxModel *bm, Box *bx, FPTYPE dt, FILE *llogfp);
 void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp);
-void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp);
+void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp);
 
 void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp);
 void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp);
 
 /* Migration prototypes */
-void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp);
-void Ecology_Invading_Species(MSEBoxModel *bm, double dt, FILE *llogfp);
-void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp);
+void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp);
+void Ecology_Invading_Species(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp);
+void Ecology_Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp);
 
 /* Warning and testing prototypes */
-void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, int calltype, char *spotcall, FILE *llogfp);
+void Ecology_Test_Fish_Total(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcall, FILE *llogfp);
 void Ecology_Starve_Notice(MSEBoxModel *bm, FILE *llogfp);
 
-double Ecology_Spawn(int species, double KSPA_SP, double FSP_SP, double SN, double RN, double FSPB_SP, FILE *llogfp);
+FPTYPE Ecology_Spawn(int species, FPTYPE KSPA_SP, FPTYPE FSP_SP, FPTYPE SN, FPTYPE RN, FPTYPE FSPB_SP, FILE *llogfp);
 
 void Ecology_Set_Index_Name_ID(MSEBoxModel *bm);
 
@@ -69,12 +69,12 @@ void 	Ecology_Read_Size_Change_TS(MSEBoxModel *bm, char *key, TimeSeries **ts,	c
 void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp);
 void Ecology_PhysioChem_Free(MSEBoxModel *bm);
 
-void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double period, double mult, FILE *llogfp);
-void Scale_Group_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, double start, double period, double mult, FILE *llogfp);
+void Scale_Habitat(MSEBoxModel *bm, char *name, int box, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp);
+void Scale_Group_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp);
 
 
 /* Time related prototypes */
-void    Ecology_Time_Check(MSEBoxModel *bm, double t, double dt, FILE *llogfp);
+void    Ecology_Time_Check(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp);
 
 /**
  * Indices of specific functional groups - these just make things faster - it means we don't need to go searching for

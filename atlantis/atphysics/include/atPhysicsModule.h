@@ -13,13 +13,13 @@ typedef struct {
 	 */
 	//@{
 	FILE *inpfp;
-	double *totinp;
+	FPTYPE *totinp;
 	//@}
 
 	/**
 	 *
 	 */
-	double **masstosed;
+	FPTYPE **masstosed;
 
 	/* Transport files*/
 	FILE *expfp;

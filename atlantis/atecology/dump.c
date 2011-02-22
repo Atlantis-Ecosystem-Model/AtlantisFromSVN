@@ -32,9 +32,9 @@ extern int errno;
 extern errfn keyprm_errfn;
 
 char* cuserid(char *string);
-void set_boxes(tr2ex* e, FILE* f, double* dz);
+void set_boxes(tr2ex* e, FILE* f, FPTYPE* dz);
 int xy2b(tr2ex* e, dpoint* p);
-int z2k(tr2ex* e, int bindex, int strict, double z);
+int z2k(tr2ex* e, int bindex, int strict, FPTYPE z);
 
 /* from "mparams.h" */
 #define SOLID 0x00010000
@@ -55,12 +55,12 @@ void init_from_meco_dump(char* fname, tr2ex* e)
     int start[4] = {0, 0, 0, 0};
     int count[4];
     meco_dump* meco = malloc(sizeof(meco_dump));
-    double* xc = NULL;
-    double* yc = NULL;
-    double* zc = NULL;
-    //double* h1acell = NULL;
-    //double* h2acell = NULL;
-    double* validu = NULL;
+    FPTYPE* xc = NULL;
+    FPTYPE* yc = NULL;
+    FPTYPE* zc = NULL;
+    //FPTYPE* h1acell = NULL;
+    //FPTYPE* h2acell = NULL;
+    FPTYPE* validu = NULL;
     int* flag = NULL;
     int xyz_index, xy_index;
     int i, j, k;
@@ -95,39 +95,39 @@ void init_from_meco_dump(char* fname, tr2ex* e)
 
     NC_inq_varid(fname, fid, "u", &validuid); // Read in some data so that can use its values to set the flag up from that rather than using a flag field defined in the model output
 
-    xc = malloc(ni * nj * sizeof(double));
-    yc = malloc(ni * nj * sizeof(double));
-    zc = malloc(nk * sizeof(double));
-    //h1acell = malloc(ni * nj * sizeof(double));
-    //h2acell = malloc(ni * nj * sizeof(double));
+    xc = malloc(ni * nj * sizeof(FPTYPE));
+    yc = malloc(ni * nj * sizeof(FPTYPE));
+    zc = malloc(nk * sizeof(FPTYPE));
+    //h1acell = malloc(ni * nj * sizeof(FPTYPE));
+    //h2acell = malloc(ni * nj * sizeof(FPTYPE));
     flag = malloc(ni * nj * nk * sizeof(int));
-    validu = malloc(ni * nj * nk * sizeof(double));
+    validu = malloc(ni * nj * nk * sizeof(FPTYPE));
     nxy = ni * nj;
     meco->count[0] = 1;
     meco->count[1] = nk;
     meco->count[2] = nj;
     meco->count[3] = ni;
     meco->ncells = nk * nj * ni;
-    meco->zgrid = malloc((nk+1) * sizeof(double));
+    meco->zgrid = malloc((nk+1) * sizeof(FPTYPE));
 
     /* read cell positions */
     count[0] = nk;
-    NC_get_vara_double(fname, fid, zcid, start, count, zc);
+    NC_get_vara_FPTYPE(fname, fid, zcid, start, count, zc);
     count[0] = nk + 1;
-    //NC_get_vara_double(fname, fid, zgridid, start, count, meco->zgrid);
+    //NC_get_vara_FPTYPE(fname, fid, zgridid, start, count, meco->zgrid);
     count[0] = nj;
     count[1] = ni;
-    NC_get_vara_double(fname, fid, xcid, start, count, xc);
-    NC_get_vara_double(fname, fid, ycid, start, count, yc);
-    //NC_get_vara_double(fname, fid, h1acellid, start, count, h1acell);
-    //NC_get_vara_double(fname, fid, h2acellid, start, count, h2acell);
+    NC_get_vara_FPTYPE(fname, fid, xcid, start, count, xc);
+    NC_get_vara_FPTYPE(fname, fid, ycid, start, count, yc);
+    //NC_get_vara_FPTYPE(fname, fid, h1acellid, start, count, h1acell);
+    //NC_get_vara_FPTYPE(fname, fid, h2acellid, start, count, h2acell);
 
     count[0] = 1;
     count[1] = nk;
     count[2] = nj;
     count[3] = ni;
 
-    NC_get_vara_double(fname, fid, validuid, start, count, validu);
+    NC_get_vara_FPTYPE(fname, fid, validuid, start, count, validu);
 
     //NC_get_vara_int(fname, fid, flagid, start, count, flag);
 
@@ -262,7 +262,7 @@ void init_from_bm_dump(char* fname, tr2ex* e)
     char buf[512] = "";
     int tid = -1;
     int zid = -1;
-    double* dz = NULL;
+    FPTYPE* dz = NULL;
     int start[2] = {0,0};
     int count[2];
     dpoint p;
@@ -297,7 +297,7 @@ void init_from_bm_dump(char* fname, tr2ex* e)
     /* read boundary polyline */
     e->boundary = createpolyline();
     skipToKeyStart(f,"bnd_vert");
-    while (fscanf(f, "bnd_vert %e %e ", &p.x, &p.y) == 2)
+    while (fscanf(f, "bnd_vert %Le %Le ", &p.x, &p.y) == 2)
 	addtoend(e->boundary, p);
 
     if (verbose)
@@ -314,11 +314,11 @@ void init_from_bm_dump(char* fname, tr2ex* e)
     NC_get_att_int(fname, fid, NC_GLOBAL, "wcnz", &e->nk);
     NC_get_att_int(fname, fid, NC_GLOBAL, "sednz", &e->nktot);
     e->nktot += e->nk;
-    dz = malloc(e->nktot * e->nb * sizeof(double));
+    dz = malloc(e->nktot * e->nb * sizeof(FPTYPE));
     NC_inq_varid(fname, fid, "nominal_dz", &zid);
     count[0] = e->nb;
     count[1] = e->nktot;
-    NC_get_vara_double(fname, fid, zid, start, count, dz);
+    NC_get_vara_FPTYPE(fname, fid, zid, start, count, dz);
 
     set_boxes(e, f, dz);
 
@@ -337,9 +337,9 @@ void create_exchange_dump(FILE* f, tr2ex* e)
     int ncells = e->ncells;
     cell** cells = e->cells;
     char* t_units = e->t_units;
-    double dt = e->dt;
+    FPTYPE dt = e->dt;
     int dims[4];
-    double fill = -1.0;
+    FPTYPE fill = -1.0;
     int ifill = -1;
     int i;
 
@@ -386,7 +386,7 @@ void create_exchange_dump(FILE* f, tr2ex* e)
     dims[0] = hd->tid;
     NC_def_var(fname, fid, "t", NC_DOUBLE, 1, dims, &hd->tvid);
     NC_put_att_text(fname, fid, hd->tvid, "units", t_units);
-    NC_put_att_double(fname, fid, hd->tvid, "dt", 1, &dt);
+    NC_put_att_FPTYPE(fname, fid, hd->tvid, "dt", 1, &dt);
 
     /* exchange */
     dims[0] = hd->tid;
@@ -394,7 +394,7 @@ void create_exchange_dump(FILE* f, tr2ex* e)
     dims[2] = hd->zid;
     dims[3] = hd->did;
     NC_def_var(fname, fid, "exchange", NC_DOUBLE, 4, dims, &hd->evid);
-    NC_put_att_double(fname, fid, hd->evid, "_FillValue", 1, &fill);
+    NC_put_att_FPTYPE(fname, fid, hd->evid, "_FillValue", 1, &fill);
 
     /* dest_b */
     NC_def_var(fname, fid, "dest_b", NC_INT, 4, dims, &hd->bvid);
@@ -421,9 +421,9 @@ void create_exchange_dump(FILE* f, tr2ex* e)
     }
     NC_put_att_text(fname, fid, NC_GLOBAL, "MECOdumpfile", meco->fname);
     NC_put_att_text(fname, fid, NC_GLOBAL, "BMdumpfile", e->bm->fname);
-    NC_put_att_double(fname, fid, NC_GLOBAL, "scale_exchanges", 1, &e->scale_exchanges);
-    NC_put_att_double(fname, fid, NC_GLOBAL, "scale_tracers", 1, &e->scale_tracers);
-    NC_put_att_double(fname, fid, NC_GLOBAL, "weight_tracers", 1, &e->weight_tracers);
+    NC_put_att_FPTYPE(fname, fid, NC_GLOBAL, "scale_exchanges", 1, &e->scale_exchanges);
+    NC_put_att_FPTYPE(fname, fid, NC_GLOBAL, "scale_tracers", 1, &e->scale_tracers);
+    NC_put_att_FPTYPE(fname, fid, NC_GLOBAL, "weight_tracers", 1, &e->weight_tracers);
     NC_put_att_int(fname, fid, NC_GLOBAL, "volpower", 1, &e->volpower);
     for (i = 0; i < e->ntracers; ++i) {
 	trinfo* t = &e->tracers[i];
@@ -431,9 +431,9 @@ void create_exchange_dump(FILE* f, tr2ex* e)
 	sprintf(buf, "tracer%d.name", i);
 	NC_put_att_text(fname, fid, NC_GLOBAL, buf, t->name);
 	sprintf(buf, "tracer%d.scale", i);
-	NC_put_att_double(fname, fid, NC_GLOBAL, buf, 1, &t->scale);
+	NC_put_att_FPTYPE(fname, fid, NC_GLOBAL, buf, 1, &t->scale);
 	sprintf(buf, "tracer%d.weight", i);
-	NC_put_att_double(fname, fid, NC_GLOBAL, buf, 1, &t->weight);
+	NC_put_att_FPTYPE(fname, fid, NC_GLOBAL, buf, 1, &t->weight);
     }
 
     nc_enddef(fid);
@@ -447,7 +447,7 @@ void write_exchange_dump(tr2ex* e)
     int fid = hd->fid;
     cell** cells = e->cells;
     link* links = e->links;
-    double* exchanges = e->x;
+    FPTYPE* exchanges = e->x;
     int nexchanges = e->nlinks;
     int nb = hd->nb;
     int nk = hd->nk;
@@ -456,7 +456,7 @@ void write_exchange_dump(tr2ex* e)
     size_t start[4];
     size_t count[4];
     int* cdest = NULL;
-    double*** exchange = NULL;
+    FPTYPE*** exchange = NULL;
     int*** dest_k = NULL;
     int*** dest_b = NULL;
 
@@ -470,7 +470,7 @@ void write_exchange_dump(tr2ex* e)
 
     start[0] = hd->r;
     count[0] = 1;
-    NC_put_vara_double(fname, fid, hd->tvid, &start[0], &count[0], &e->t);
+    NC_put_vara_FPTYPE(fname, fid, hd->tvid, &start[0], &count[0], &e->t);
 
     for (b = 0; b < nb; ++b)
 	for (k = 0; k < nk; ++k)
@@ -496,7 +496,7 @@ void write_exchange_dump(tr2ex* e)
     count[1] = nb;
     count[2] = nk;
     count[3] = nd;
-    NC_put_vara_double(fname, fid, hd->evid, start, count, exchange[0][0]);
+    NC_put_vara_FPTYPE(fname, fid, hd->evid, start, count, exchange[0][0]);
     NC_put_vara_int(fname, fid, hd->bvid, start, count, dest_b[0][0]);
     NC_put_vara_int(fname, fid, hd->kvid, start, count, dest_k[0][0]);
     nc_sync(fid);

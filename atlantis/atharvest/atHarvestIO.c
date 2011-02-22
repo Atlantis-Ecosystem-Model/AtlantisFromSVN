@@ -361,16 +361,16 @@ void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llo
 		fprintf(stderr, "Write total catch information\n");
 
 	/* Write time */
-	fprintf(fid, "%e", bm->dayt);
-	fprintf(fid2, "%e", bm->dayt);
-	fprintf(fid3, "%e", bm->dayt);
+	fprintf(fid, "%Le", bm->dayt);
+	fprintf(fid2, "%Le", bm->dayt);
+	fprintf(fid3, "%Le", bm->dayt);
 
 	/* Write catch values */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isImpacted == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp) {
-				fprintf(fid, " %f", CatchSum[sp][tscocatch_id] * bm->X_CN * mg_2_tonne);
+				fprintf(fid, " %Lf", CatchSum[sp][tscocatch_id] * bm->X_CN * mg_2_tonne);
 			}
 		}
 	}
@@ -380,7 +380,7 @@ void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llo
 		if (FunctGroupArray[sp].isImpacted == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp)
-				fprintf(fid, " %f", CatchSum[sp][tsactcatch_id] * bm->X_CN * mg_2_tonne);
+				fprintf(fid, " %Lf", CatchSum[sp][tsactcatch_id] * bm->X_CN * mg_2_tonne);
 		}
 	}
 	fprintf(fid, "\n");
@@ -390,7 +390,7 @@ void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llo
 		if (FunctGroupArray[sp].isImpacted == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp)
-				fprintf(fid2, " %f", CatchSum[sp][tscodiscard_id] * bm->X_CN * mg_2_tonne);
+				fprintf(fid2, " %Lf", CatchSum[sp][tscodiscard_id] * bm->X_CN * mg_2_tonne);
 		}
 	}
 
@@ -401,7 +401,7 @@ void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llo
 		if (FunctGroupArray[sp].isImpacted == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp)
-				fprintf(fid3, " %f", bm->TotCumRecCatch[sp] * bm->X_CN * mg_2_tonne);
+				fprintf(fid3, " %Lf", bm->TotCumRecCatch[sp] * bm->X_CN * mg_2_tonne);
 		}
 	}
 	fprintf(fid3, "\n");
@@ -411,7 +411,7 @@ void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llo
 
 void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 	int sp, flag_sp, fishery_id;
-	double catch_2_print = 0;
+	FPTYPE catch_2_print = 0;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write catch per fishery information\n");
@@ -419,17 +419,17 @@ void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Write catch values */
 	for (fishery_id = 0; fishery_id < bm->K_num_fisheries; fishery_id++) {
-		fprintf(fid, "%e %s", bm->dayt, FisheryArray[fishery_id].fisheryCode);
+		fprintf(fid, "%Le %s", bm->dayt, FisheryArray[fishery_id].fisheryCode);
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isTAC == TRUE) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				if (flag_sp) {
 					if (fishery_id != recfish_id) {
 						catch_2_print = TotCumCatch[sp][fishery_id] * bm->X_CN * mg_2_tonne;
-						fprintf(fid, " %e", catch_2_print);
+						fprintf(fid, " %Le", catch_2_print);
 					} else {
 						catch_2_print = bm->TotCumRecCatch[sp] * bm->X_CN * mg_2_tonne;
-						fprintf(fid, " %e", catch_2_print);
+						fprintf(fid, " %Le", catch_2_print);
 					}
 				}
 			}
@@ -442,20 +442,20 @@ void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 
 void writeAnnDiscardPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 	int sp, flag_sp, fishery_id;
-	double discard_2_print = 0;
+	FPTYPE discard_2_print = 0;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write discards per fishery information\n");
 
 	/* Write discard values */
 	for (fishery_id = 0; fishery_id < bm->K_num_fisheries; fishery_id++) {
-		fprintf(fid, "%e %s", bm->dayt, FisheryArray[fishery_id].fisheryCode);
+		fprintf(fid, "%Le %s", bm->dayt, FisheryArray[fishery_id].fisheryCode);
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isTAC == TRUE) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				if (flag_sp) {
 					discard_2_print = bm->TotCumDiscards[sp][fishery_id] * bm->X_CN * mg_2_tonne;
-					fprintf(fid, " %f", discard_2_print);
+					fprintf(fid, " %Lf", discard_2_print);
 				}
 			}
 		}
@@ -466,13 +466,13 @@ void writeAnnDiscardPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 }
 void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 	int nf, b;
-	double toteffort = 0;
+	FPTYPE toteffort = 0;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write total effort information\n");
 
 	/* Write time */
-	fprintf(fid, "%e", bm->dayt);
+	fprintf(fid, "%Le", bm->dayt);
 
 	/* Write effort values */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
@@ -480,7 +480,7 @@ void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 		for (b = 0; b < bm->nbox; b++) {
 			toteffort += bm->CumEffort[nf][b];
 		}
-		fprintf(fid, " %f", toteffort);
+		fprintf(fid, " %Lf", toteffort);
 	}
 	fprintf(fid, "\n");
 

@@ -168,41 +168,41 @@ int readkeyprm_i(FILE *fp, char *key, int *p)
     return(1);
 }
 
-/** Read an double value following a key.
+/** Read an FPTYPE value following a key.
   *
   * @param fp pointer to stdio FILE structure.
   * @param key keyname to locate in file.
-  * @param p pointer to returned double value.
+  * @param p pointer to returned FPTYPE value.
   * @return non-zero if successful.
   */
 int
-readkeyprm_d(FILE *fp, char *key, double *p)
+readkeyprm_d(FILE *fp, char *key, FPTYPE *p)
 {
     /* Read parameter */
     if( !skipToKeyEnd(fp,key) )
 		return(0);
 
-    if( fscanf(fp,"%lf",p) != 1 )
+    if( fscanf(fp,"%Lf",p) != 1 )
 	quit("readkeyprm_d: Can't read %s\n",key);
 
     /* Echo to stdout if verbose enough */
     if( keyprm_verbose > 1 )
-	printf("%s  %.10g\n",key,*p);
+	printf("%s  %.10Lg\n",key,*p);
 
     return(1);
 }
 
 
-/** Read an array of double value following a key.
+/** Read an array of FPTYPE value following a key.
   *
   * @param fp pointer to stdio FILE structure.
   * @param key keyname to locate in file.
-  * @param p pointer to returned array of double value.
+  * @param p pointer to returned array of FPTYPE value.
   * @param size pointer to returned array size.
   * @return non-zero if successful.
   */
 int
-readkeyprm_darray(FILE *fp, char *key, double **p, int *size)
+readkeyprm_darray(FILE *fp, char *key, FPTYPE **p, int *size)
 {
 int i=0;
 
@@ -218,12 +218,12 @@ int i=0;
     }
 
     if (*size > 0) {
-       double val = 0.0;
-       double lastval = 0.0;
+       FPTYPE val = 0.0;
+       FPTYPE lastval = 0.0;
 
 /* allocate memory for the array if required */
 
-       if( *p==NULL && (*p=(double *)malloc((*size)*sizeof(double))) == NULL ) {
+       if( *p==NULL && (*p=(FPTYPE *)malloc((*size)*sizeof(FPTYPE))) == NULL ) {
            keyprm_errfn("readkeyprm_darray: %s: Can't read array value\n",key);
            return(-1);
        }
@@ -232,14 +232,14 @@ int i=0;
  **** to end with the last value
  ****/
        for (i=0; i<(*size); ++i) {
-	   if(fscanf(fp,"%lf",&val) != 1 ) {
+	   if(fscanf(fp,"%Lf",&val) != 1 ) {
 	      if ( i == 0 ) {
 	         keyprm_errfn("readkeyprm_darray: %s: Can't read any array values\n", key);
 		 return -1;
 	      }
 	      else {
 /* not enough values - fill remainder with last value */
-                 warn("readkeyprm_darray: %s: Filling to end of array with last value, %f\n",key, lastval);
+                 warn("readkeyprm_darray: %s: Filling to end of array with last value, %Lf\n",key, lastval);
                  for(; i<(*size); ++i)
                     (*p)[i] = lastval;
 		 break;
@@ -248,7 +248,7 @@ int i=0;
 	   else {
 /* A single value was located, so populate the array */
 		   if((*p) == NULL)
-			   quit("readkeyprm_darray array is null. Should have been a double array of length %d\n", *size);
+			   quit("readkeyprm_darray array is null. Should have been a FPTYPE array of length %d\n", *size);
 
 	      (*p)[i] = val;
 	      lastval = val;
@@ -261,7 +261,7 @@ int i=0;
     if( keyprm_verbose > 1 ) {
         printf("%s  %d\n",key, *size);
 	for (i=0; i<(*size); ++i)
-	   printf("%f\n", (*p)[i]);
+	   printf("%Lf\n", (*p)[i]);
     }
 
     return 1;
@@ -380,7 +380,7 @@ int readkeyprm_s(FILE *fp, char *key, char *p)
   * @param val pointer to returned time value.
   * @return non-zero if successful.
   */
-int time_sec_param(FILE *fp, char *key, double *val)
+int time_sec_param(FILE *fp, char *key, FPTYPE *val)
 {
     char buf[MAXLINELEN];
 

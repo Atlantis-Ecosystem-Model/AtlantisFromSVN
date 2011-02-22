@@ -12,8 +12,8 @@
 		    cell containing the point
 		    (x,y)
     
-    Arguments:      x - world x coordinate (double)
-                    y - world y coordinate (double)
+    Arguments:      x - world x coordinate (FPTYPE)
+                    y - world y coordinate (FPTYPE)
 		    i - pointer to storage for i
 		    j - pointer to storage for j
 
@@ -97,7 +97,7 @@ intavrge(long int n1, long int n2)
 }
 
 polyline
-*formbndry(long int i1, long int i2, long int j1, long int j2, double **gx, double **gy)
+*formbndry(long int i1, long int i2, long int j1, long int j2, FPTYPE **gx, FPTYPE **gy)
 {
 	polyline *pl;
 	dpoint point;
@@ -125,7 +125,7 @@ polyline
 }
 
 void
-divideleaf(leaf *currleaf, leaf **leaf1, leaf **leaf2, double **gx, double **gy)
+divideleaf(leaf *currleaf, leaf **leaf1, leaf **leaf2, FPTYPE **gx, FPTYPE **gy)
 {
 	polyline *pl1;
 	polyline *pl2;
@@ -165,7 +165,7 @@ divideleaf(leaf *currleaf, leaf **leaf1, leaf **leaf2, double **gx, double **gy)
 }
 
 void
-subdivide(tree *partition, leaf *currleaf, double **gx, double **gy)
+subdivide(tree *partition, leaf *currleaf, FPTYPE **gx, FPTYPE **gy)
 {
 	leaf *leaf1;
 	leaf *leaf2;
@@ -190,7 +190,7 @@ subdivide(tree *partition, leaf *currleaf, double **gx, double **gy)
   * @return a partition tree to be use by xytoij.
   */
 tree *
-xytoij_init(double **gx, double **gy, int nce1, int nce2)
+xytoij_init(FPTYPE **gx, FPTYPE **gy, int nce1, int nce2)
 {
 tree *partition;
 
@@ -223,7 +223,7 @@ tree *partition;
   * @return non-zero if successful.
   */
 int
-xytoij(tree *partition, double x, double y, int *ival, int *jval)
+xytoij(tree *partition, FPTYPE x, FPTYPE y, int *ival, int *jval)
 {
 	dpoint point;
 	leaf *currleaf;
@@ -278,14 +278,14 @@ xytoij(tree *partition, double x, double y, int *ival, int *jval)
   * @param y Pointer to returned Y coordinate.
   * @return non-zero if successful.
   */
-int fijtoxy(tree *partition, double ival, double jval, double *x, double *y)
+int fijtoxy(tree *partition, FPTYPE ival, FPTYPE jval, FPTYPE *x, FPTYPE *y)
 {
    int status = 1;
    int i, j;
-   double u, v;
-   double **gx = partition->gridx;
-   double **gy = partition->gridy;
-   double a, b, c, d, e, f, g, h;
+   FPTYPE u, v;
+   FPTYPE **gx = partition->gridx;
+   FPTYPE **gy = partition->gridy;
+   FPTYPE a, b, c, d, e, f, g, h;
 
    /* Trim I to range 0 to nce1 */
    if (ival < 0) {
@@ -340,7 +340,7 @@ int fijtoxy(tree *partition, double ival, double jval, double *x, double *y)
   * @param y Pointer to returned Y coordinate.
   * @return non-zero if successful.
   */
-int ijtoxy(tree *partition, int ival, int jval, double *x, double *y)
+int ijtoxy(tree *partition, int ival, int jval, FPTYPE *x, FPTYPE *y)
 {
    int status = 1;
 
@@ -385,27 +385,27 @@ int ijtoxy(tree *partition, int ival, int jval, double *x, double *y)
   * @param y Pointer to returned Y coordinate.
   * @return non-zero if successful.
   */
-int xytofij(tree *partition, double x, double y, double *ival, double *jval)
+int xytofij(tree *partition, FPTYPE x, FPTYPE y, FPTYPE *ival, FPTYPE *jval)
 {
    int i, j;
-   double u, v, v_denom;
-   double **gx = partition->gridx;
-   double **gy = partition->gridy;
+   FPTYPE u, v, v_denom;
+   FPTYPE **gx = partition->gridx;
+   FPTYPE **gy = partition->gridy;
    int status = xytoij(partition, x, y, &i, &j);
 
    if (status > 0) {
-      double a = gx[j][i] - gx[j][i+1] - gx[j+1][i] + gx[j+1][i+1];
-      double b = gx[j][i+1] - gx[j][i];
-      double c = gx[j+1][i] - gx[j][i];
-      double d = gx[j][i];
-      double e = gy[j][i] - gy[j][i+1] - gy[j+1][i] + gy[j+1][i+1];
-      double f = gy[j][i+1] - gy[j][i];
-      double g = gy[j+1][i] - gy[j][i];
-      double h = gy[j][i];
+      FPTYPE a = gx[j][i] - gx[j][i+1] - gx[j+1][i] + gx[j+1][i+1];
+      FPTYPE b = gx[j][i+1] - gx[j][i];
+      FPTYPE c = gx[j+1][i] - gx[j][i];
+      FPTYPE d = gx[j][i];
+      FPTYPE e = gy[j][i] - gy[j][i+1] - gy[j+1][i] + gy[j+1][i+1];
+      FPTYPE f = gy[j][i+1] - gy[j][i];
+      FPTYPE g = gy[j+1][i] - gy[j][i];
+      FPTYPE h = gy[j][i];
 
-      double A = a*f -b*e;
-      double B = e*x - a*y + a*h - d*e + c*f - b*g;
-      double C = g*x - c*y + c*h -d*g;
+      FPTYPE A = a*f -b*e;
+      FPTYPE B = e*x - a*y + a*h - d*e + c*f - b*g;
+      FPTYPE C = g*x - c*y + c*h -d*g;
 
       u = (iszero(A)) ? -C/B : (-B - sqrt(B*B -4*A*C))/(2*A);
       v_denom = a*u + c;

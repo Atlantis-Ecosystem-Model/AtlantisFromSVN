@@ -94,7 +94,7 @@ void Init_Invert_Properties(MSEBoxModel *bm){
  *
  *
  */
-void Set_VERTinfo(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp)
+void Set_VERTinfo(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *llogfp)
 {
     int fgIndex, cohort;
 
@@ -105,9 +105,9 @@ void Set_VERTinfo(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp)
                 VERTinfo[fgIndex][cohort][RN_id] = localWCTracers[FunctGroupArray[fgIndex].resNTracers[cohort]];
                 VERTinfo[fgIndex][cohort][DEN_id] = localWCTracers[FunctGroupArray[fgIndex].NumsTracers[cohort]];
                 if ((it_count == 1) && (bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-               	 	fprintf(llogfp, "VERTinfo[%d][%d][SN_id] = %.20e\n", fgIndex, cohort, VERTinfo[fgIndex][cohort][SN_id]);
-	                fprintf(llogfp, "VERTinfo[%d][%d][RN_id] = %.20e\n", fgIndex, cohort, VERTinfo[fgIndex][cohort][RN_id]);
-                	fprintf(llogfp, "VERTinfo[%d][%d][DEN_id] = %.20e\n", fgIndex, cohort, VERTinfo[fgIndex][cohort][DEN_id]);
+               	 	fprintf(llogfp, "VERTinfo[%d][%d][SN_id] = %.20Le\n", fgIndex, cohort, VERTinfo[fgIndex][cohort][SN_id]);
+	                fprintf(llogfp, "VERTinfo[%d][%d][RN_id] = %.20Le\n", fgIndex, cohort, VERTinfo[fgIndex][cohort][RN_id]);
+                	fprintf(llogfp, "VERTinfo[%d][%d][DEN_id] = %.20Le\n", fgIndex, cohort, VERTinfo[fgIndex][cohort][DEN_id]);
 				}
             }
         }
@@ -122,13 +122,13 @@ void Set_VERTinfo(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp)
  * MortScale[sp][ageclass][b][index][period_id]
  * MortScale[sp][ageclass][b][index][end_id]
  */
-void Scale_Group_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, double start, double period, double mult, FILE *llogfp) {
+void Scale_Group_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp) {
 
-	double *****tempArray;
-	double *****tempArrayPointer;
+	FPTYPE *****tempArray;
+	FPTYPE *****tempArrayPointer;
 	int i;
 
-	fprintf(llogfp, "Scale_Linear_Mortality: Scaling %s:%d in box %d by mult %e from %e over %e\n", FunctGroupArray[speciesIndex].groupCode, cohort, box, mult,
+	fprintf(llogfp, "Scale_Linear_Mortality: Scaling %s:%d in box %d by mult %Le from %Le over %Le\n", FunctGroupArray[speciesIndex].groupCode, cohort, box, mult,
 			start, period);
 	/* Increase the number of scaling events */
 	numMortChanges[speciesIndex][cohort][box]++;
@@ -152,12 +152,12 @@ void Scale_Group_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort,
 	/* Now do some pointer magic and free up the 'old' array*/
 	tempArrayPointer = LinearMortChange;
 	LinearMortChange = tempArray;
-	d_free5d(tempArrayPointer);
+	free5d(tempArrayPointer);
 
 	for(i = 0; i < ((int) numMortChanges[speciesIndex][cohort][box]); i++){
-		fprintf(llogfp, "LinearMortChange[speciesIndex][cohort][box][%d][start_id = %e\n", i, LinearMortChange[speciesIndex][cohort][box][i][start_id]);
-		fprintf(llogfp, "LinearMortChange[speciesIndex][cohort][box][%d][period_id] = %e\n", i, LinearMortChange[speciesIndex][cohort][box][i][period_id]);
-		fprintf(llogfp, "LinearMortChange[speciesIndex][cohort][box][%d][mult_id] = %e\n", i, LinearMortChange[speciesIndex][cohort][box][i][mult_id]);
+		fprintf(llogfp, "LinearMortChange[speciesIndex][cohort][box][%d][start_id = %Le\n", i, LinearMortChange[speciesIndex][cohort][box][i][start_id]);
+		fprintf(llogfp, "LinearMortChange[speciesIndex][cohort][box][%d][period_id] = %Le\n", i, LinearMortChange[speciesIndex][cohort][box][i][period_id]);
+		fprintf(llogfp, "LinearMortChange[speciesIndex][cohort][box][%d][mult_id] = %Le\n", i, LinearMortChange[speciesIndex][cohort][box][i][mult_id]);
 	}
 
 }
@@ -167,14 +167,14 @@ void Scale_Group_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort,
 /**
  * \brief Scale the specified habitat.
  */
-void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double period, double mult, FILE *llogfp) {
+void Scale_Habitat(MSEBoxModel *bm, char *name, int box, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp) {
 
 	int habitatIndex;
-	double ***tempArray;
-	double ***tempArrayPointer;
+	FPTYPE ***tempArray;
+	FPTYPE ***tempArrayPointer;
 	int i;
 
-	fprintf(llogfp, "Scale_Habitat: Scaling %s in box %d by mult %e from %e over %e\n", name, box, mult, start, period);
+	fprintf(llogfp, "Scale_Habitat: Scaling %s in box %d by mult %Le from %Le over %Le\n", name, box, mult, start, period);
 
 	/* First - work out which habitat we are changing */
 	if (strcmp(name, "REEF") == 0) {
@@ -201,7 +201,7 @@ void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double pe
 	/* Otherwise increase the size and insert it into the correct location */
 	BEDchange_max_num++;
 
-	fprintf(llogfp, "Scale_Habitat: Scaling %s:%d in box %d by mult %e from %e over %e\n", name, habitatIndex, box, mult,
+	fprintf(llogfp, "Scale_Habitat: Scaling %s:%d in box %d by mult %Le from %Le over %Le\n", name, habitatIndex, box, mult,
 				start, period);
 
 	/* Now allocate a temp array to store the updated values */
@@ -214,12 +214,12 @@ void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double pe
 	/* Now do some pointer magic and free up the 'old' array*/
 	tempArrayPointer = BEDchange;
 	BEDchange = tempArray;
-	d_free3d(tempArrayPointer);
+	free3d(tempArrayPointer);
 
 	for(i = 0; i < BEDchange_max_num; i++){
-		fprintf(llogfp, "BEDchange[habitatIndex][%d][start_id = %e\n", i, BEDchange[habitatIndex][i][start_id]);
-		fprintf(llogfp, "BEDchange[habitatIndex][%d][period_id] = %e\n", i, BEDchange[habitatIndex][i][period_id]);
-		fprintf(llogfp, "BEDchange[habitatIndex][%d][mult_id] = %e\n", i, BEDchange[habitatIndex][i][mult_id]);
+		fprintf(llogfp, "BEDchange[habitatIndex][%d][start_id = %Le\n", i, BEDchange[habitatIndex][i][start_id]);
+		fprintf(llogfp, "BEDchange[habitatIndex][%d][period_id] = %Le\n", i, BEDchange[habitatIndex][i][period_id]);
+		fprintf(llogfp, "BEDchange[habitatIndex][%d][mult_id] = %Le\n", i, BEDchange[habitatIndex][i][mult_id]);
 	}
 
 }

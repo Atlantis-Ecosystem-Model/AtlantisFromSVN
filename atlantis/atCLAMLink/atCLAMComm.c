@@ -247,9 +247,9 @@ void Parse_CLAM_OutputFile(MSEBoxModel *bm, int scenarioIndex, int strategyIndex
 			i = 0;
 			while ((valueStr = strtok(NULL, seps)) != NULL) {
 				outcomeValueArray[indicatorIndex][scenarioIndex][strategyIndex][i] = atof(valueStr);
-				printf("outcomeValueArray[%d][%d][%d][%d] = %e, \n", indicatorIndex, scenarioIndex, strategyIndex, i,
+				printf("outcomeValueArray[%d][%d][%d][%d] = %Le, \n", indicatorIndex, scenarioIndex, strategyIndex, i,
 						outcomeValueArray[indicatorIndex][scenarioIndex][strategyIndex][i]);
-				fprintf(bm->logFile, "outcomeValueArray[%d][%d][%d][%d] = %e, \n", indicatorIndex, scenarioIndex, strategyIndex, i,
+				fprintf(bm->logFile, "outcomeValueArray[%d][%d][%d][%d] = %Le, \n", indicatorIndex, scenarioIndex, strategyIndex, i,
 						outcomeValueArray[indicatorIndex][scenarioIndex][strategyIndex][i]);
 
 				i++;

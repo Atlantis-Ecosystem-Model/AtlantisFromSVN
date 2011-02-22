@@ -216,9 +216,9 @@
 #include "atbiology.h"
 #include <atHarvestLib.h>
 
-static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, double dtsz, FILE *llogfp);
-static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp);
-static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLayerValues *boxLayerInfo, FILE *llogfp);
+static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, FPTYPE dtsz, FILE *llogfp);
+static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp);
+static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, FPTYPE tsz, BoxLayerValues *boxLayerInfo, FILE *llogfp);
 
 /**
  *
@@ -227,13 +227,13 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
  *	It is called by main() in the transport module.
  *
  *	@input	Box	*pBox :  pointer to a Box structure
- *	@input	double	t     :  current time  (seconds)
- *	@input	double  dt    :  time range
- *	@input	double	**Yp  :  vector of pointers to tracers at time t+dt
+ *	@input	FPTYPE	t     :  current time  (seconds)
+ *	@input	FPTYPE  dt    :  time range
+ *	@input	FPTYPE	**Yp  :  vector of pointers to tracers at time t+dt
  *
  */
-void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
-	double midpoint = pBox->inside.y;
+void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp) {
+	FPTYPE midpoint = pBox->inside.y;
 
 	if (verbose > 0)
 		printf("processing box %d\n", pBox->n);
@@ -260,10 +260,10 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
  *	\brief Box_Bio_Process
  *
  */
-static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
+static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp) {
 	int ij, FlagModel, k, oceanic_only, stopij;
-	double midpoint = pBox->inside.y;
-	double sedC, ratioC, next_cell_depth;
+	FPTYPE midpoint = pBox->inside.y;
+	FPTYPE sedC, ratioC, next_cell_depth;
 	int maxdeep = bm->wcnz;
 	int totaldeep = pBox->nz;
 	int numwclayer = pBox->nz; /* Number of cells in WC */
@@ -376,7 +376,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 		assert((_finite(bm->cell_vol)));
 
 		if (!wcLayerThick) {
-			fprintf(llogfp, "WARNING box %d layer %d has water depth of %e\n", bm->current_box, bm->current_layer, wcLayerThick);
+			fprintf(llogfp, "WARNING box %d layer %d has water depth of %Le\n", bm->current_box, bm->current_layer, wcLayerThick);
 			wcLayerThick += small_num;
 		}
 
@@ -429,7 +429,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 				fprintf(llogfp, "processing sediment layer ij, %d\n", ij);
 
 			bm->current_layer = ij;
-			sporosity = (double) pBox->sm.porosity[ij];
+			sporosity = (FPTYPE) pBox->sm.porosity[ij];
 
 			/** Set benthos stimulation of bacteria - compound of current
 			 bioturbation levels and sediment porosity effect, the
@@ -479,12 +479,12 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 		/** Get data at the top cell in sediment **/
 		ij = pBox->sm.topk;
 		current_layer_sed = ij;
-		sporosity = (double) pBox->sm.porosity[ij];
+		sporosity = (FPTYPE) pBox->sm.porosity[ij];
 
 		if (!bm->supplied_stress)
-			surf_stress = (double) pBox->stress / 1000.0;
+			surf_stress = (FPTYPE) pBox->stress / 1000.0;
 		else
-			surf_stress = (double) pBox->stress;
+			surf_stress = (FPTYPE) pBox->stress;
 
 		/* Note pBox->stress are the surface stresses from the hydrodunamic model
 		 and the division by 1000 just gets them into the correct
@@ -496,7 +496,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 		 of stress on the sediment and want absolute consistency
 		 with the transport library. If want to use actual
 		 hydrodynamic stresses (from hydrodynamic model) then use
-		 line above instead. (i.e. surf_stress = (double) pBox->stress / 1000) */
+		 line above instead. (i.e. surf_stress = (FPTYPE) pBox->stress / 1000) */
 
 		/* Give index of amount of suspended sediment in the water column */
 		/* If no resuspension inmodel then this means no nitrifcation potential
@@ -526,12 +526,12 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 			wcLayerThick = max(wcLayerThick, 1.0);
 
 		if (!wcLayerThick) {
-			fprintf(llogfp, "WARNING box %d layer %d has water depth of %e\n", bm->current_box, bm->current_layer, wcLayerThick);
+			fprintf(llogfp, "WARNING box %d layer %d has water depth of %Le\n", bm->current_box, bm->current_layer, wcLayerThick);
 			wcLayerThick += small_num;
 		}
 
 		if (!smLayerThick) {
-			fprintf(llogfp, "WARNING box %d layer %d has sediment depth of %e\n", bm->current_box, bm->current_layer, smLayerThick);
+			fprintf(llogfp, "WARNING box %d layer %d has sediment depth of %Le\n", bm->current_box, bm->current_layer, smLayerThick);
 			smLayerThick += small_num;
 		}
 
@@ -559,11 +559,9 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 			pBox->fishstat[k] = boxLayerInfo->localFishTracers[k]; /* To fisheries statistics */
 	}
 
-	fprintf(bm->logFile, "before - BioturbEnh = %.20e\n", BioturbEnh);
 	/* Calculate bioirrigation and bioturbation enhancements */
 	Irrig_and_Turb(bm, &BioirrigEnh, &BioturbEnh);
 
-	fprintf(bm->logFile, "BioturbEnh = %.20e\n", BioturbEnh);
 	/* Update bioirrigation and bioturbation enhancement */
 	bm->boxes[bm->current_box].sm.irrigenh = BioirrigEnh;
 	bm->boxes[bm->current_box].sm.turbenh = BioturbEnh;
@@ -573,28 +571,28 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 			+ small_num)));
 
 	/* Free up the allocated memory */
-	d_free1d(boxLayerInfo->localWCTracers);
-	d_free1d(boxLayerInfo->localSEDTracers);
-	d_free1d(boxLayerInfo->localEPITracers);
-	d_free1d(boxLayerInfo->localWCFlux);
-	d_free1d(boxLayerInfo->localSEDFlux);
-	d_free1d(boxLayerInfo->localEPIFlux);
-	d_free1d(boxLayerInfo->localDiagFlux);
-	d_free1d(boxLayerInfo->localDiagTracers);
-	d_free1d(boxLayerInfo->localFishFlux);
-	d_free1d(boxLayerInfo->localFishTracers);
+	free1d(boxLayerInfo->localWCTracers);
+	free1d(boxLayerInfo->localSEDTracers);
+	free1d(boxLayerInfo->localEPITracers);
+	free1d(boxLayerInfo->localWCFlux);
+	free1d(boxLayerInfo->localSEDFlux);
+	free1d(boxLayerInfo->localEPIFlux);
+	free1d(boxLayerInfo->localDiagFlux);
+	free1d(boxLayerInfo->localDiagTracers);
+	free1d(boxLayerInfo->localFishFlux);
+	free1d(boxLayerInfo->localFishTracers);
 
-	d_free3d(boxLayerInfo->DebugInfo);
-	d_free3d(boxLayerInfo->DebugFluxInfo);
+	free3d(boxLayerInfo->DebugInfo);
+	free3d(boxLayerInfo->DebugFluxInfo);
 
-	d_free2d(boxLayerInfo->NutsProd);
-	d_free3d(boxLayerInfo->NutsProdGlobal);
-	d_free2d(boxLayerInfo->NutsLost);
-	d_free3d(boxLayerInfo->NutsLostGlobal);
-	d_free2d(boxLayerInfo->DetritusProd);
-	d_free3d(boxLayerInfo->DetritusProdGlobal);
-	d_free2d(boxLayerInfo->DetritusLost);
-	d_free3d(boxLayerInfo->DetritusLostGlobal);
+	free2d(boxLayerInfo->NutsProd);
+	free3d(boxLayerInfo->NutsProdGlobal);
+	free2d(boxLayerInfo->NutsLost);
+	free3d(boxLayerInfo->NutsLostGlobal);
+	free2d(boxLayerInfo->DetritusProd);
+	free3d(boxLayerInfo->DetritusProdGlobal);
+	free2d(boxLayerInfo->DetritusLost);
+	free3d(boxLayerInfo->DetritusLostGlobal);
 
 	free(boxLayerInfo);
 
@@ -606,7 +604,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
  *
  *
  **/
-static void Get_Max_Flux_Change(MSEBoxModel *bm, double *tracerArray, double *fluxArray, int numVariables, int offset, double del, double *max_del,
+static void Get_Max_Flux_Change(MSEBoxModel *bm, FPTYPE *tracerArray, FPTYPE *fluxArray, int numVariables, int offset, FPTYPE del, FPTYPE *max_del,
 		int *ind_unstable_var, FILE *llogfp) {
 	int ij;
 
@@ -614,7 +612,7 @@ static void Get_Max_Flux_Change(MSEBoxModel *bm, double *tracerArray, double *fl
 
 		/* List fluxs and pools of every variable */
 		if (bm->ecotest == 4)
-			fprintf(llogfp, "Box: %d-%d (it_count: %d) Vari ij: %d (%s) has Netflux %e and local pool is %e\n", bm->current_box, bm->current_layer, it_count,
+			fprintf(llogfp, "Box: %d-%d (it_count: %d) Vari ij: %d (%s) has Netflux %Le and local pool is %Le\n", bm->current_box, bm->current_layer, it_count,
 					ij, Varname[ij + offset], fluxArray[ij], tracerArray[ij]);
 
 		/* Find the most unstable variable and its maximum change rate */
@@ -645,12 +643,12 @@ static void Get_Max_Flux_Change(MSEBoxModel *bm, double *tracerArray, double *fl
  *
  *
  */
-static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi, double *dtsz, double *time_left, BoxLayerValues *boxLayerInfo) {
-	double maxTracer_del, maxSed_del, maxEpi_del;
+static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, int doEpi, FPTYPE *dtsz, FPTYPE *time_left, BoxLayerValues *boxLayerInfo) {
+	FPTYPE maxTracer_del, maxSed_del, maxEpi_del;
 	int tracer_ind_unstable_var, sed_ind_unstable_var, epi_ind_unstable_var;
-	double fluxValue = 0.0, tracerValue = 0.0;
-	double del, max_del;
-	double old_time_left;
+	FPTYPE fluxValue = 0.0, tracerValue = 0.0;
+	FPTYPE del, max_del;
+	FPTYPE old_time_left;
 	int ind_unstable_var;
 	int offset_int;
 	int unstable_offset;
@@ -702,8 +700,8 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 		}
 	}
 	//
-	//	fprintf(llogfp, "tracerValue = %e, fluxValue = %e\n", tracerValue, fluxValue);
-	//	printf("tracerValue = %e, fluxValue = %e\n", tracerValue, fluxValue);
+	//	fprintf(llogfp, "tracerValue = %Le, fluxValue = %Le\n", tracerValue, fluxValue);
+	//	printf("tracerValue = %Le, fluxValue = %Le\n", tracerValue, fluxValue);
 
 	/* Set a new time step size */
 	*dtsz = RelTol / max_del;
@@ -711,13 +709,13 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 	/* Check if the new step size (unit: second) is too small_num, or not. */
 	/* minimum time step reduced */
 	if (*dtsz < 0.1) {
-		fprintf(llogfp, "Time step size %e (seconds) is too small.\n", *dtsz);
+		fprintf(llogfp, "Time step size %Le (seconds) is too small.\n", *dtsz);
 
-		fprintf(llogfp, "Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt,
+		fprintf(llogfp, "Time: %Le The UNstable vari. %d is %s (offset: %d %s), its  Pool = %Lg, Netflux =%Lg on day: %Le in box: %d layer %d\n", bm->dayt,
 				ind_unstable_var, Varname[ind_unstable_var + unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt,
 				bm->current_box, bm->current_layer);
 
-		printf("Time: %e The UNstable vari. %d is %s (offset: %d %s), its  Pool = %g, Netflux =%g on day: %e in box: %d layer %d\n", bm->dayt,
+		printf("Time: %Le The UNstable vari. %d is %s (offset: %d %s), its  Pool = %Lg, Netflux =%Lg on day: %Le in box: %d layer %d\n", bm->dayt,
 				ind_unstable_var, Varname[ind_unstable_var + unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt,
 				bm->current_box, bm->current_layer);
 
@@ -725,7 +723,7 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 		Textfile_Dump(bm, llogfp);
 
 		/* This quit is broken go for something simpler
-		 quit("Time step size %e (seconds) is too small due to UNstable vari. %s in box %d-%d\n",
+		 quit("Time step size %Le (seconds) is too small due to UNstable vari. %s in box %d-%d\n",
 		 *dtsz, Varname[ind_unstable_var].name, bm->current_box, bm->current_layer);
 		 */
 		quit(" ");
@@ -749,11 +747,11 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
  *
  *
  */
-static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, double *fluxArray, int numVariables, int offset, double tsz, double dtsz,
+static void Integrate_Tracer_Variables(MSEBoxModel *bm, FPTYPE *tracerArray, FPTYPE *fluxArray, int numVariables, int offset, FPTYPE tsz, FPTYPE dtsz,
 		FILE *llogfp) {
 	int ij;
-	double old_local_pool;
-	double dtstep;
+	FPTYPE old_local_pool;
+	FPTYPE dtstep;
 
 	/** Dynamic integration **/
 	/* Use one-step method to integrate all dynamic variables */
@@ -765,7 +763,7 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, dou
 			if (!Activeflag[offset + ij]) {
 				/* Checkif non-zero flux */
 				if (fluxArray[ij] != 0) {
-					quit("Non-zero flux of %s in box %d layer %d on day %e, it_count = %d\n", Varname[ij], bm->current_box, bm->current_layer, bm->dayt,
+					quit("Non-zero flux of %s in box %d layer %d on day %Le, it_count = %d\n", Varname[ij], bm->current_box, bm->current_layer, bm->dayt,
 							it_count);
 				}
 				/* Reset pool */
@@ -792,7 +790,7 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, dou
 		}
 
 		if (!(_finite(tracerArray[ij]))) {
-			fprintf(llogfp, "day: %e, box: %d, layer: %d %s localpool set to: %e (old_pool: %e, flux: %e, dt: %e)\n", bm->dayt, bm->current_box,
+			fprintf(llogfp, "day: %Le, box: %d, layer: %d %s localpool set to: %Le (old_pool: %Le, flux: %Le, dt: %Le)\n", bm->dayt, bm->current_box,
 					bm->current_layer, Varname[ij], tracerArray[ij], old_local_pool, fluxArray[ij], dtstep);
 		}
 
@@ -816,7 +814,7 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, dou
 
 		/*Check the tracers */
 		if (!(_finite(fluxArray[ij])) || !(_finite(tracerArray[ij]))) {
-			quit("day %e, box %d-%d %s: local_pool:%.10f, netflux:%.10f, (it_count %d, old_pool: %e, flux: %e, dt: %e)\n", bm->dayt, bm->current_box,
+			quit("day %Le, box %d-%d %s: local_pool:%.10Lf, netflux:%.10Lf, (it_count %d, old_pool: %Le, flux: %Le, dt: %Le)\n", bm->dayt, bm->current_box,
 					bm->current_layer, Varname[ij], tracerArray[ij], fluxArray[ij], it_count, old_local_pool, fluxArray[ij], dtstep);
 		}
 	}
@@ -825,7 +823,7 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, dou
  *	\brief Set the localWCTracers and tracerFlux values.
  *
  */
-static void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *localWCFlux) {
+static void Copy_WC_Tracers(MSEBoxModel *bm, FPTYPE *localWCTracers, FPTYPE *localWCFlux) {
 	int i;
 
 	for (i = 0; i < bm->ntracer; i++) {
@@ -835,22 +833,25 @@ static void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *loc
 		 */
 		if (Fluxflag[i] == 1)
 			localWCTracers[i] = 0.0;
-		else
+		else{
 			localWCTracers[i] = bm->boxes[bm->current_box].tr[bm->current_layer][i];
+		}
 
 		if (!(_finite(localWCTracers[i]))) {
-			quit("Copy_WC_Tracers - day: %e, box: %d, layer: %d %s localpool set to: %e.\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i],
+			quit("Copy_WC_Tracers - day: %Le, box: %d, layer: %d %s (%d) localpool set to: %Le.\n",
+					bm->dayt, bm->current_box, bm->current_layer, Varname[i], i,
 					localWCTracers[i]);
 		}
 
 		localWCFlux[i] = 0;
 	}
+	//abort();
 }
 /**
  *	\brief Set the localSed and sedFlux values.
  *
  **/
-static void Copy_SED_Tracers(MSEBoxModel *bm, double *localTracers, double *localFlux) {
+static void Copy_SED_Tracers(MSEBoxModel *bm, FPTYPE *localTracers, FPTYPE *localFlux) {
 	int i;
 	for (i = 0; i < bm->ntracer; i++) {
 		if (Fluxflag[i + bm->ntracer] == 1)
@@ -860,7 +861,7 @@ static void Copy_SED_Tracers(MSEBoxModel *bm, double *localTracers, double *loca
 		localFlux[i] = 0;
 
 		if (!(_finite(localTracers[i]))) {
-			quit("Copy_SED_Tracers - day: %e, box: %d, layer: %d %s localpool set to: %e.\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i],
+			quit("Copy_SED_Tracers - day: %Le, box: %d, layer: %d %s localpool set to: %Le.\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i],
 					localTracers[i]);
 		}
 
@@ -870,7 +871,7 @@ static void Copy_SED_Tracers(MSEBoxModel *bm, double *localTracers, double *loca
  *	\brief Set the localEpi and epiFlux values.
  *
  */
-static void Copy_EPI_Tracers(MSEBoxModel *bm, double *localTracers, double *localFlux) {
+static void Copy_EPI_Tracers(MSEBoxModel *bm, FPTYPE *localTracers, FPTYPE *localFlux) {
 	int i;
 	for (i = 0; i < bm->nepi; i++) {
 		if (Fluxflag[i + 2 * bm ->ntracer] == 1)
@@ -880,7 +881,7 @@ static void Copy_EPI_Tracers(MSEBoxModel *bm, double *localTracers, double *loca
 		localFlux[i] = 0;
 
 		if (!(_finite(localTracers[i]))) {
-			quit("Copy_EPI_Tracers - day: %e, box: %d, layer: %d %s localpool set to: %e.\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i],
+			quit("Copy_EPI_Tracers - day: %Le, box: %d, layer: %d %s localpool set to: %Le.\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i],
 					localTracers[i]);
 		}
 
@@ -890,7 +891,7 @@ static void Copy_EPI_Tracers(MSEBoxModel *bm, double *localTracers, double *loca
  *	\brief Set the localDiagTracers and localDiagFlux values.
  *
  */
-static void Copy_Diag_Tracers(MSEBoxModel *bm, double *localTracers, double *localFlux) {
+static void Copy_Diag_Tracers(MSEBoxModel *bm, FPTYPE *localTracers, FPTYPE *localFlux) {
 	int i;
 	for (i = 0; i < bm->ndiag; i++) {
 		if ((DiagFluxflag[i] == 1) || (bm->flagday && (!DiagFluxflag[i]) && (bm->current_layer > (bm->boxes[bm->current_box].nz - 2))))
@@ -904,7 +905,7 @@ static void Copy_Diag_Tracers(MSEBoxModel *bm, double *localTracers, double *loc
  *	\brief Set the localFishTracers and localFishFlux values.
  *
  */
-static void Copy_FishStat_Tracers(MSEBoxModel *bm, double *localTracers, double *localFlux) {
+static void Copy_FishStat_Tracers(MSEBoxModel *bm, FPTYPE *localTracers, FPTYPE *localFlux) {
 	int i;
 	for (i = 0; i < bm->nfstat; i++) {
 		localTracers[i] = bm->boxes[bm->current_box].fishstat[i];
@@ -919,17 +920,17 @@ static void Copy_FishStat_Tracers(MSEBoxModel *bm, double *localTracers, double 
  *	message is written to the log file.
  *
  */
-static void Check_Tracer_Values(MSEBoxModel *bm, double *localTracer, FILE *llogfp) {
+static void Check_Tracer_Values(MSEBoxModel *bm, FPTYPE *localTracer, FILE *llogfp) {
 	int i;
 	for (i = 0; i < bm->ntracer; i++)
 		if (!(_finite(localTracer[i])))
-			fprintf(llogfp, "day %e, box %d-%d %s (%d) starts:%.10f \n", bm->dayt, bm->current_box, bm->current_layer, Varname[i], i, localTracer[i]);
+			fprintf(llogfp, "day %Le, box %d-%d %s (%d) starts:%.10Lf \n", bm->dayt, bm->current_box, bm->current_layer, Varname[i], i, localTracer[i]);
 }
 /**
  *	\brief Diagnostic integration. Use one-step method to integrate all diagnostic variables
  *
  */
-static void Integrate_Diag_Variables(MSEBoxModel *bm, double *tracerArray, double *fluxArray, int numVariables, int offset, double tsz, double dtsz) {
+static void Integrate_Diag_Variables(MSEBoxModel *bm, FPTYPE *tracerArray, FPTYPE *fluxArray, int numVariables, int offset, FPTYPE tsz, FPTYPE dtsz) {
 	int i;
 
 	for (i = 0; i < numVariables; i++) {
@@ -970,9 +971,9 @@ static void Integrate_Diag_Variables(MSEBoxModel *bm, double *tracerArray, doubl
  *		totaldeep: Maximum number of water column layers in this box
  *
  */
-static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLayerValues *boxLayerInfo, FILE *llogfp) {
-	double dtsz = 0, time_left = 0, old_time_left = 0;
-	double dzz = 0, numsec = 86400.0;
+static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, FPTYPE tsz, BoxLayerValues *boxLayerInfo, FILE *llogfp) {
+	FPTYPE dtsz = 0, time_left = 0, old_time_left = 0;
+	FPTYPE dzz = 0, numsec = 86400.0;
 	int i;
 
 	if (verbose > 1) {
@@ -1043,7 +1044,7 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 		}
 
 		if (verbose > 1)
-			fprintf(llogfp, "dtsz: %e, time_left: %e\n", dtsz, time_left);
+			fprintf(llogfp, "dtsz: %Le, time_left: %Le\n", dtsz, time_left);
 
 		/** Update mortality estimates */
 		Accumulate_Mortality_Estimates(bm, dtsz, llogfp);
@@ -1074,7 +1075,7 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 
 		/* Degugging aids */
 		if (bm->ecotest == 5) {
-			quit("One iteration done. Current time_left is %e\n", time_left);
+			quit("One iteration done. Current time_left is %Le\n", time_left);
 		}
 		/* Reset the fishFlux and diagFlux flux values to zero */
 		for (i = 0; i < numdiagvar; i++)
@@ -1085,7 +1086,7 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 	} /* End of while loop */
 
 	if (bm->debug_it && (bm->debug != debug_econeffort))
-		fprintf(llogfp, "Time: %e, box:%d-%d it_count: %d\n", bm->dayt, bm->current_box, bm->current_layer, it_count);
+		fprintf(llogfp, "Time: %Le, box:%d-%d it_count: %d\n", bm->dayt, bm->current_box, bm->current_layer, it_count);
 
 	return;
 }
@@ -1096,7 +1097,7 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
  *
  */
 
-static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, double dtsz, FILE *llogfp) {
+static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, FPTYPE dtsz, FILE *llogfp) {
 	int prey, pred;
 
 	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
@@ -1112,7 +1113,7 @@ static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, double dtsz, FILE *l
 
 				/*
 				 if(pred == FVS_id)
-				 fprintf(llogfp,"Time: %e, box: %d-%d, it_count: %d, calcM-%s by %s expect: %e, adding %e (current: %e, dt: %e)\n",
+				 fprintf(llogfp,"Time: %Le, box: %d-%d, it_count: %d, calcM-%s by %s expect: %Le, adding %Le (current: %Le, dt: %Le)\n",
 				 bm->dayt, bm->current_box, bm->current_layer, it_count, FunctGroupArray[guild].groupCode[prey], FunctGroupArray[guild].groupCode[pred], bm->calcMnumPerPred[prey][pred][expect_id], bm->calcMnumPerPred[prey][pred][current_id] * bm->dt, bm->calcMnumPerPred[prey][pred][current_id], bm->dt);
 				 */
 				bm->calcMnumPerPred[prey][pred][current_id] = 0;
@@ -1133,7 +1134,7 @@ static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, double dtsz, FILE *l
 			bm->calcFnum[prey][expect_id] += bm->calcFnum[prey][current_id] * bm->dt;
 			bm->calcFnum[prey][current_id] = 0;
 
-			//fprintf(bm->logFile, "bm->calcMnum[prey][expect_id] = %e\n", bm->calcMnum[prey][expect_id]);
+			//fprintf(bm->logFile, "bm->calcMnum[prey][expect_id] = %Le\n", bm->calcMnum[prey][expect_id]);
 		} else {
 			for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 				bm->calcMnumPerPred[prey][pred][expect_id] += bm->calcMnumPerPred[prey][pred][current_id] * dtsz;
@@ -1150,7 +1151,7 @@ static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, double dtsz, FILE *l
 				bm->calcFnum[prey][expect_id] += bm->calcFnum[prey][current_id] * bm->dt;
 				bm->calcFnum[prey][current_id] = 0;
 			}
-			//fprintf(bm->logFile, "bm->calcMnum[prey][expect_id] = %e\n", bm->calcMnum[prey][expect_id]);
+			//fprintf(bm->logFile, "bm->calcMnum[prey][expect_id] = %Le\n", bm->calcMnum[prey][expect_id]);
 		}
 	}
 

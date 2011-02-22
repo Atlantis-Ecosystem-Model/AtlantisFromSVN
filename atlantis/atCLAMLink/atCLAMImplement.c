@@ -21,9 +21,9 @@
 #include <atlink.h>
 #include <atCLAMLinkPrivate.h>
 
-static void Scale_PointSource(MSEBoxModel *bm, char *name, int location, double start, double period, double mult, FILE *llogfp);
-//void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double period, double mult, FILE *llogfp);
-//void Scale_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, double start, double period, double mult, FILE *llogfp);
+static void Scale_PointSource(MSEBoxModel *bm, char *name, int location, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp);
+//void Scale_Habitat(MSEBoxModel *bm, char *name, int box, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp);
+//void Scale_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp);
 
 void Implement_Strategy(MSEBoxModel *bm, int scenarioIndex, int strategyIndex, FILE *llogfp) {
 	int leverID;
@@ -55,16 +55,16 @@ void Implement_Strategy(MSEBoxModel *bm, int scenarioIndex, int strategyIndex, F
 	if(CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].lockoutPeriod > 0){
 		CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].timeLockOutStarted = bm->t;
 		CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isLocked = TRUE;
-		fprintf(llogfp, "Locking scenario %d, strategy %d, t = %e\n", scenarioIndex, strategyIndex, bm->t);
+		fprintf(llogfp, "Locking scenario %d, strategy %d, t = %Le\n", scenarioIndex, strategyIndex, bm->t);
 	}
 }
 
-void SwapDouble(double ***x, double ***y) {
-	double **tempArray;
+void SwapDouble(FPTYPE ***x, FPTYPE ***y) {
+	FPTYPE **tempArray;
 
 	tempArray = *x;
 	*x = *y;
-	d_free2d(tempArray);
+	free2d(tempArray);
 }
 
 void SwapInt(int ***x, int ***y) {
@@ -84,15 +84,15 @@ void SwapInt(int ***x, int ***y) {
  * The point source scaling data is not sorted and more than one scaling can take place at any time.
  *
  */
-void Scale_PointSource(MSEBoxModel *bm, char *varName, int pssIndex, double start, double period, double mult, FILE *llogfp) {
+void Scale_PointSource(MSEBoxModel *bm, char *varName, int pssIndex, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp) {
 
-	double **multArray;
+	FPTYPE **multArray;
 	int **startArray;
 	int **periodArray;
 	int **changeFlagArray;
 	int i, j, variableIndex;
 
-	fprintf(llogfp, "Scale_PointSource: Scaling %s: %s by mult %e from %e over %e\n", bm->pss[pssIndex].name, varName, mult,
+	fprintf(llogfp, "Scale_PointSource: Scaling %s: %s by mult %Le from %Le over %Le\n", bm->pss[pssIndex].name, varName, mult,
 			start, period);
 
 	bm->pss[pssIndex].numPssChanges++;
@@ -136,7 +136,7 @@ void Scale_PointSource(MSEBoxModel *bm, char *varName, int pssIndex, double star
 	fprintf(llogfp, "After scaling the point source scaling will be:\n");
 	for (i = 0; i < bm->pss[pssIndex].numPssChanges; i++) {
 		for (j = 0; j < bm->pss[pssIndex].ts.nv - 1; j++) {
-			fprintf(llogfp, "bm->pss[pssIndex].pssMult = %e\n", bm->pss[pssIndex].pssMult[i][j]);
+			fprintf(llogfp, "bm->pss[pssIndex].pssMult = %Le\n", bm->pss[pssIndex].pssMult[i][j]);
 			fprintf(llogfp, "bm->pss[pssIndex].psschange = %d\n", bm->pss[pssIndex].pssChange[i][j]);
 			fprintf(llogfp, "bm->pss[pssIndex].pssStart = %d\n", bm->pss[pssIndex].pssStart[i][j]);
 			fprintf(llogfp, "bm->pss[pssIndex].pssPeriod = %d\n", bm->pss[pssIndex].pssPeriod[i][j]);
@@ -153,13 +153,13 @@ void Scale_PointSource(MSEBoxModel *bm, char *varName, int pssIndex, double star
 // * MortScale[sp][ageclass][b][index][period_id]
 // * MortScale[sp][ageclass][b][index][end_id]
 // */
-//void Scale_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, double start, double period, double mult, FILE *llogfp) {
+//void Scale_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp) {
 //
-//	double *****tempArray;
-//	double *****tempArrayPointer;
+//	FPTYPE *****tempArray;
+//	FPTYPE *****tempArrayPointer;
 //	int i;
 //
-//	fprintf(llogfp, "Scale_Linear_Mortality: Scaling %s:%d in box %d by mult %e from %e over %e\n", FunctGroupArray[speciesIndex].groupCode, cohort, box, mult,
+//	fprintf(llogfp, "Scale_Linear_Mortality: Scaling %s:%d in box %d by mult %Le from %Le over %Le\n", FunctGroupArray[speciesIndex].groupCode, cohort, box, mult,
 //			start, period);
 //	/* Increase the number of scaling events */
 //	numMortChanges[speciesIndex][cohort][box]++;
@@ -183,29 +183,29 @@ void Scale_PointSource(MSEBoxModel *bm, char *varName, int pssIndex, double star
 //	/* Now do some pointer magic and free up the 'old' array*/
 //	tempArrayPointer = LinearMortChange;
 //	LinearMortChange = tempArray;
-//	d_free5d(tempArrayPointer);
+//	free5d(tempArrayPointer);
 //
 //	for(i = 0; i < ((int) numMortChanges[speciesIndex][cohort][box]); i++){
-//		fprintf(llogfp, "LinearMortChange[speciesIndex][cohort][box][%d][start_id = %e\n", i, LinearMortChange[speciesIndex][cohort][box][i][start_id]);
-//		fprintf(llogfp, "LinearMortChange[speciesIndex][cohort][box][%d][period_id] = %e\n", i, LinearMortChange[speciesIndex][cohort][box][i][period_id]);
-//		fprintf(llogfp, "LinearMortChange[speciesIndex][cohort][box][%d][mult_id] = %e\n", i, LinearMortChange[speciesIndex][cohort][box][i][mult_id]);
+//		fprintf(llogfp, "LinearMortChange[speciesIndex][cohort][box][%d][start_id = %Le\n", i, LinearMortChange[speciesIndex][cohort][box][i][start_id]);
+//		fprintf(llogfp, "LinearMortChange[speciesIndex][cohort][box][%d][period_id] = %Le\n", i, LinearMortChange[speciesIndex][cohort][box][i][period_id]);
+//		fprintf(llogfp, "LinearMortChange[speciesIndex][cohort][box][%d][mult_id] = %Le\n", i, LinearMortChange[speciesIndex][cohort][box][i][mult_id]);
 //	}
 //
 //}
 
 //
-//void Scale_Temperature(MSEBoxModel *bm, double start, double period, double mult) {
+//void Scale_Temperature(MSEBoxModel *bm, FPTYPE start, FPTYPE period, FPTYPE mult) {
 //
-//	double **TchangeArray;
+//	FPTYPE **TchangeArray;
 //	int i, j, arrayIndex;
 //	int beenInserted = FALSE;
 //	int clayer;
 //	Tchange_max_num++;
 //
 //	/* Now increase the array sizes */
-//	TchangeArray = (double **) d_alloc2d(3, Tchange_max_num);
+//	TchangeArray = (FPTYPE **) alloc2d(3, Tchange_max_num);
 //	/* increase the size of the
-//	VchangeArray = (double **) d_alloc2d(3, Tchange_max_num);
+//	VchangeArray = (FPTYPE **) alloc2d(3, Tchange_max_num);
 //
 //	/* Now copy the values across inserting the new value in the correct place.*/
 //	arrayIndex = 0;
@@ -251,18 +251,18 @@ void Scale_PointSource(MSEBoxModel *bm, char *varName, int pssIndex, double star
 //
 //}
 
-void Scale_Salinity(MSEBoxModel *bm, double start, double period, double mult) {
+void Scale_Salinity(MSEBoxModel *bm, FPTYPE start, FPTYPE period, FPTYPE mult) {
 
 }
 //
 ///**
 // * \brief Scale the specified habitat.
 // */
-//void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double period, double mult, FILE *llogfp) {
+//void Scale_Habitat(MSEBoxModel *bm, char *name, int box, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp) {
 //
 //	int habitatIndex;
-//	double ***tempArray;
-//	double ***tempArrayPointer;
+//	FPTYPE ***tempArray;
+//	FPTYPE ***tempArrayPointer;
 //	int i;
 //
 //	fprintf(llogfp, "Scale_Habitat: Scaling %s\n", name);
@@ -292,7 +292,7 @@ void Scale_Salinity(MSEBoxModel *bm, double start, double period, double mult) {
 //	/* Otherwise increase the size and insert it into the correct location */
 //	BEDchange_max_num++;
 //
-//	fprintf(llogfp, "Scale_Habitat: Scaling %s:%d in box %d by mult %e from %e over %e\n", name, habitatIndex, box, mult,
+//	fprintf(llogfp, "Scale_Habitat: Scaling %s:%d in box %d by mult %Le from %Le over %Le\n", name, habitatIndex, box, mult,
 //				start, period);
 //
 //	/* Now allocate a temp array to store the updated values */
@@ -305,12 +305,12 @@ void Scale_Salinity(MSEBoxModel *bm, double start, double period, double mult) {
 //	/* Now do some pointer magic and free up the 'old' array*/
 //	tempArrayPointer = BEDchange;
 //	BEDchange = tempArray;
-//	d_free3d(tempArrayPointer);
+//	free3d(tempArrayPointer);
 //
 //	for(i = 0; i < BEDchange_max_num; i++){
-//		fprintf(llogfp, "BEDchange[habitatIndex][%d][start_id = %e\n", i, BEDchange[habitatIndex][i][start_id]);
-//		fprintf(llogfp, "BEDchange[habitatIndex][%d][period_id] = %e\n", i, BEDchange[habitatIndex][i][period_id]);
-//		fprintf(llogfp, "BEDchange[habitatIndex][%d][mult_id] = %e\n", i, BEDchange[habitatIndex][i][mult_id]);
+//		fprintf(llogfp, "BEDchange[habitatIndex][%d][start_id = %Le\n", i, BEDchange[habitatIndex][i][start_id]);
+//		fprintf(llogfp, "BEDchange[habitatIndex][%d][period_id] = %Le\n", i, BEDchange[habitatIndex][i][period_id]);
+//		fprintf(llogfp, "BEDchange[habitatIndex][%d][mult_id] = %Le\n", i, BEDchange[habitatIndex][i][mult_id]);
 //	}
 //
 //}

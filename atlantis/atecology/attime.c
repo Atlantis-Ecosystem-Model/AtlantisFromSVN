@@ -42,26 +42,26 @@
 #include "atecology.h"
 #include <atHarvestLib.h>
 
-static int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday);
-static void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt);
+static int Time_ODay(MSEBoxModel *bm, FPTYPE modeldt, FPTYPE startday, FPTYPE nowday);
+static void Calculate_Prop_Light_Time(MSEBoxModel *bm, FPTYPE timeleft, FPTYPE modeldt);
 static void Bio_Active(MSEBoxModel *bm, FILE *llogfp);
-static void Time_OYr(MSEBoxModel *bm, double thisday);
+static void Time_OYr(MSEBoxModel *bm, FPTYPE thisday);
 
 /*************************************************************************//**
  *	This routine is the main time procedure in the ecological module.
  *	It is called by the main() function.
  *
  *	Inputs :
- *	double	t     :  current time  (seconds)
- *	double  dt    :  time range
+ *	FPTYPE	t     :  current time  (seconds)
+ *	FPTYPE  dt    :  time range
  *
  *  Outputs :
  *  time information for the MSEBoxModel (Time of year etc)
  */
-void Ecology_Time_Check(MSEBoxModel *bm, double t, double dt, FILE *llogfp) {
-	double ht = bm->t; /* Was ht=bm->hd.t; but one now used gives peak	in summer when wanted */
-	double thisday = bm->dayt;
-	double lastday = bm->predayt;
+void Ecology_Time_Check(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp) {
+	FPTYPE ht = bm->t; /* Was ht=bm->hd.t; but one now used gives peak	in summer when wanted */
+	FPTYPE thisday = bm->dayt;
+	FPTYPE lastday = bm->predayt;
 	int newflagday = 0;
 	int totnz = bm->wcnz + bm->sednz;
 	int i, j;
@@ -106,7 +106,7 @@ void Ecology_Time_Check(MSEBoxModel *bm, double t, double dt, FILE *llogfp) {
  *	purposes of seasonal activties (like spawning and migration)
  *
  */
-void Time_OYr(MSEBoxModel *bm, double thisday) {
+void Time_OYr(MSEBoxModel *bm, FPTYPE thisday) {
 	int DaysInQ = 0;
 	int PointInYear = 0;
 	int DayInQuarter = 0;
@@ -232,10 +232,10 @@ void Time_OYr(MSEBoxModel *bm, double thisday) {
  *
  **/
 
-int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday) {
+int Time_ODay(MSEBoxModel *bm, FPTYPE modeldt, FPTYPE startday, FPTYPE nowday) {
 
 	int daytime, dayswitch;
-	double timeleft;
+	FPTYPE timeleft;
 
 	daytime = 1;
 
@@ -295,13 +295,13 @@ int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday) {
  *  included in the bgm file
  *
  **/
-double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord) {
-	double lon = 0.0, lat = 0.0;
+FPTYPE Projection_GetLatitude(MSEBoxModel *bm, FPTYPE x_coord, FPTYPE y_coord) {
+	FPTYPE lon = 0.0, lat = 0.0;
 
 	/* Use the proj4 or sjwlib code to do the tranformation */
 	mpInverse(bm->projection, x_coord, y_coord, &lat, &lon);
 
-	//printf("x_coord = %e, y_coord = %e, lat - %e, lon = %e\n", x_coord, y_coord, lat, lon);
+	//printf("x_coord = %Le, y_coord = %Le, lat - %Le, lon = %Le\n", x_coord, y_coord, lat, lon);
 
 	return lat;
 }
@@ -315,20 +315,20 @@ double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord) {
  * Equations used to get P and D are off internet site on calculating daylength given latitude
  *
  **/
-void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt) {
-	double prop_light = 1;
-	double prop_done = 1 - timeleft;
-	double latitude, calendar_day, P, D, D_in_sec, prop_day_light, min_prop_day, max_prop_day, diff_to_max, diff_to_min;
+void Calculate_Prop_Light_Time(MSEBoxModel *bm, FPTYPE timeleft, FPTYPE modeldt) {
+	FPTYPE prop_light = 1;
+	FPTYPE prop_done = 1 - timeleft;
+	FPTYPE latitude, calendar_day, P, D, D_in_sec, prop_day_light, min_prop_day, max_prop_day, diff_to_max, diff_to_min;
 	int b;
 
 	/* First calculate P */
-	calendar_day = (double) (bm->TofY);
+	calendar_day = (FPTYPE) (bm->TofY);
 	P = asin(0.39795 * cos(0.2163108 + 2 * atan(0.9671396 * tan(0.00680 * (calendar_day - 186.0)))));
 
 	/* Now use that and current latitude to calculate day length */
 	for (b = 0; b < bm->nbox; b++) {
 		latitude = Projection_GetLatitude(bm, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
-		//fprintf(bm->logFile, "latitude = %e\n", latitude);
+		//fprintf(bm->logFile, "latitude = %Le\n", latitude);
 
 		D = 24.0 - (24.0 / PI) * acos((sin(0.8333 * PI / 180.0) + sin(latitude * PI / 180.0) * sin(P)) / cos(latitude * PI / 180.0) * cos(P));
 		D_in_sec = D * 3600.0;
@@ -356,7 +356,7 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
 				bm->boxes[b].prop_light_time = prop_light;
 			}
 		}
-		//fprintf(bm->logFile, "bm->boxes[b].prop_light_time = %.20e\n", bm->boxes[b].prop_light_time);
+		//fprintf(bm->logFile, "bm->boxes[b].prop_light_time = %.20Le\n", bm->boxes[b].prop_light_time);
 	}
 	return;
 }

@@ -77,7 +77,7 @@ typedef struct {
 	int paramID;
 	char regEx[500];
 	int checkType;
-	double divider;
+	FPTYPE divider;
 	AtlantisSPECIESPARAMTYPES paramType;
 } SpeciesParamStruct;
 

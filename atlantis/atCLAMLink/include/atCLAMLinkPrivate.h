@@ -25,9 +25,9 @@ typedef enum{
 typedef struct{
 	char leverName[200];
 	CLAMLevers leverType;
-	double start;
-	double period;
-	double mult;
+	FPTYPE start;
+	FPTYPE period;
+	FPTYPE mult;
 	int groupCode;
 	int cohort;
 	int location;
@@ -40,11 +40,11 @@ typedef struct {
 	char strategyName[2000];
 	int CLAMStrategyID;
 	int isEnabled;
-	double lockoutPeriod;
-	double timeLockOutStarted;
+	FPTYPE lockoutPeriod;
+	FPTYPE timeLockOutStarted;
 	int numLevers;
 	int isLocked;
-	double strategyCost;	/* The cost of this strategy */
+	FPTYPE strategyCost;	/* The cost of this strategy */
 	CLAMLeverStructure strategyLevers[20]; /* Assuming the max number of levers for each strategy */
 } CLAMStrategyOptions;
 /**
@@ -76,7 +76,7 @@ typedef enum{
 typedef struct{
 	char   outputOptionName[200];
 	int    optionSelected;
-	double   OutputStates[MAXNUMOUTPUTSTATES];
+	FPTYPE   OutputStates[MAXNUMOUTPUTSTATES];
 	CLAMOutputType  outputType;    /* Either standard dev or percent */
 	int    numStates;
 } CLAMOutputOptionStructure;
@@ -99,18 +99,18 @@ extern CLAMScenarioNames CLAMScenarios[];
  *  There should be a corresponding value in the CLAMOutputOptions array for each of these indicators
  */
 typedef struct{
-    double minValue;
-    double maxValue;
-    double idealValue;
+    FPTYPE minValue;
+    FPTYPE maxValue;
+    FPTYPE idealValue;
     int indicatorLocation;     /* This is a bitwise indicator. 1 is wc, 2 is SED and 4 is Epi */
     int CLAMOutputIndex;    /* This links the indicator to the values in the CLAMOutputOptions array */
     char CLAMOutputName[500];
     int numScenarioLinks;
     int scenarioLinks[MAXSCENARIOS];
     int runScenarios;
-    double targetChange;
-    double currentValue;
-    double indicatorWeighting;
+    FPTYPE targetChange;
+    FPTYPE currentValue;
+    FPTYPE indicatorWeighting;
 } atCLAMIndicator;
 
 extern char outputFolderPath[200];
@@ -124,31 +124,31 @@ extern char commandLinesStr[1000];
 extern char pathToICMSBuilder[200];
 extern char ICMSProject[200];
 extern char ICMSDLL[200];
-extern double CLAMStartDay;
-extern double CLAMFreq;
+extern FPTYPE CLAMStartDay;
+extern FPTYPE CLAMFreq;
 extern CLAMMANAGERTYPE CLAMManagerType;
 
-extern double processWaitTime; /* the number of ms we will wait for the CLAM process to finish before we terminate it */
-extern double startedWaitTime; /* the number of ms we will wait for the CLAM process to create the started file */
+extern FPTYPE processWaitTime; /* the number of ms we will wait for the CLAM process to finish before we terminate it */
+extern FPTYPE startedWaitTime; /* the number of ms we will wait for the CLAM process to create the started file */
 
-extern double *indicatorWeightings;  /* Weight for each of the indicators against each management objective */
-extern double **impact; /* The impact value assigned to each outcome of the CLAM strategy */
+extern FPTYPE *indicatorWeightings;  /* Weight for each of the indicators against each management objective */
+extern FPTYPE **impact; /* The impact value assigned to each outcome of the CLAM strategy */
 
 extern int numIndicators;
 extern atCLAMIndicator *indicators;
 extern int indicatorCalculationFlag; /* If 1 then we are using an integration through the water column, else we are using a single layer value*/
 extern int numIndicatorScenarioLinks;
-extern double  ****outcomeValueArray;    /* Store the outcomes for each scenario */
-extern double *scenarioOutcome;
+extern FPTYPE  ****outcomeValueArray;    /* Store the outcomes for each scenario */
+extern FPTYPE *scenarioOutcome;
 extern int maxNumOutputStates;
 
 /* Calculate results on the returned probabilities from the CLAM */
-extern double ***expectedValue;
-extern double ***variance;
-extern double ***distance;
+extern FPTYPE ***expectedValue;
+extern FPTYPE ***variance;
+extern FPTYPE ***distance;
 
 /* The euclidian distance values */
-extern double **euclidDistance;
+extern FPTYPE **euclidDistance;
 
 /* The 'best' outcome */
 extern int bestScenarioIndex;

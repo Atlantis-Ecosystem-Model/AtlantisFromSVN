@@ -25,7 +25,7 @@
 /**
  * Variables that are global to the atHarvest Lib. See atHarvest.h for the full list.
  */
-double KDEP_fishery; /* Depth fishery gear penetrates into sediment */
+FPTYPE KDEP_fishery; /* Depth fishery gear penetrates into sediment */
 
 /**
  * Private variables.
@@ -80,7 +80,7 @@ void readAgeStructuredBiomassFisheryParamXML(MSEBoxModel *bm, char *fileName, xm
 	int guild;
 	xmlNodePtr attributeGroup;
 	int index;
-	double *values = 0;
+	FPTYPE *values = 0;
 	int b;
 
 	index = Util_XML_Get_Fishery_Param_Index(FisheryGroupParamsArray, numGroupFisheryParams, paramID);
@@ -118,7 +118,7 @@ void readAgeStructuredGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlN
 	int guild;
 	xmlNodePtr attributeGroup;
 	int index;
-	double *values = 0;
+	FPTYPE *values = 0;
 	int b;
 
 	index = Util_XML_Get_Fishery_Param_Index(FisheryGroupParamsArray, numGroupFisheryParams, paramID);
@@ -147,10 +147,10 @@ void readAgeStructuredGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlN
 	}
 }
 
-void readFisheryAgeDistrubutionXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType, double ***arrayPtr) {
+void readFisheryAgeDistrubutionXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType, FPTYPE ***arrayPtr) {
 	int guild, fisheryIndex, cohort;
 	xmlNodePtr attributeGroup;
-	double *values = 0;
+	FPTYPE *values = 0;
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeGroup == NULL)
@@ -177,10 +177,10 @@ void readFisheryAgeDistrubutionXML(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 	}
 }
 
-void readGroupAgeGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int checkType, char *paramName, double ***targetArray) {
+void readGroupAgeGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int checkType, char *paramName, FPTYPE ***targetArray) {
 	int guild;
 	xmlNodePtr attributeGroup, speciesNode;
-	double *values = 0;
+	FPTYPE *values = 0;
 	int b, cohort;
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
@@ -215,7 +215,7 @@ void readGroupAgeGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlNodePt
 void readAgeGroupConstantDiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName) {
 	int guild;
 	xmlNodePtr attributeGroup;
-	double *values = 0;
+	FPTYPE *values = 0;
 	int b, cohort;
 	int isA = strcmp(paramName, "AgeGroupConstantDiscardingA");
 
@@ -266,10 +266,10 @@ void readAgeGroupConstantDiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodeP
 	}
 }
 
-void readImpactedGroupParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int check_type, double **targetArray) {
+void readImpactedGroupParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int check_type, FPTYPE **targetArray) {
 	int guild;
 	xmlNodePtr attributeGroup;
-	double *values = 0;
+	FPTYPE *values = 0;
 	int b;
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
@@ -295,10 +295,10 @@ void readImpactedGroupParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 	}
 }
 
-void readMPAXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, double **targetArray) {
+void readMPAXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, FPTYPE **targetArray) {
 	xmlNodePtr attributeGroup;
 	int fisheryIndex, b, flagF, index;
-	double *values = 0;
+	FPTYPE *values = 0;
 	int check_type = proportion_check;
 	int isMPA = FALSE;
 
@@ -351,7 +351,7 @@ void readMPAXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramN
 void readSelChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int paramID) {
 
 	xmlNodePtr attributeGroup;
-	double *values = 0;
+	FPTYPE *values = 0;
 	int fisheryIndex = -1;
 	int counter, b;
 
@@ -377,7 +377,7 @@ void readSelChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *
 void readDiscardChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int paramID) {
 
 	xmlNodePtr attributeGroup;
-	double *values = 0;
+	FPTYPE *values = 0;
 	int counter, b;
 	int check = no_checking;
 	int speciesIndex, i;

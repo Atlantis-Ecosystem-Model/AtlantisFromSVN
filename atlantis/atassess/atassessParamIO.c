@@ -35,7 +35,7 @@
  *
  */
 void readZoneXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int paramIndex) {
-	double *values = 0;
+	FPTYPE *values = 0;
 	int b;
 
 	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, parent, no_checking, paramName, &values, bm->nfzones) == FALSE){
@@ -53,7 +53,7 @@ void readAssessFlagXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	int numMacro;
 	int b, nsb;
 	xmlNodePtr groupingNode;
-	double *zsi;
+	FPTYPE *zsi;
 
 	printf("Assessment - Reading in Assess_Run_Params\n");
 	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Assess_Run_Params");
@@ -75,7 +75,7 @@ void readAssessFlagXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	Util_XML_Get_Value_Double(fileName,ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tClassicalAssessStart", &bm->tClassicalAssessStart);
 
 	if (bm->tClassicalAssessStart < (bm->tassessstart + 3650.0))
-		warn("Time between start of surveys (day %e) and start of assessments (day %e) is less than 10 years (3650.0 days), this may cause problems\n",
+		warn("Time between start of surveys (day %Le) and start of assessments (day %Le) is less than 10 years (3650.0 days), this may cause problems\n",
 				bm->tassessstart, bm->tClassicalAssessStart);
 
 	/* Whether generating or loading sampling frequency */
@@ -535,8 +535,8 @@ int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
 	/* detritus inputs and flows */
 	printf("Create assessment detritus flow vectors\n");
 
-	detrit_import = (double **) alloc2d(bm->nfzones, bm->K_num_detritus * 2);
-	DiscardFate = (double **) alloc2d(2, bm->K_num_detritus);
+	detrit_import = (FPTYPE **) alloc2d(bm->nfzones, bm->K_num_detritus * 2);
+	DiscardFate = (FPTYPE **) alloc2d(2, bm->K_num_detritus);
 
 	/* Read the rest of the model run parameters */
 	readErrorStructureXML(bm, filename, inputDoc->children);

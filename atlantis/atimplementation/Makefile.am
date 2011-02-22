@@ -14,3 +14,4 @@ libatimplementation_a_SOURCES = $(c_sources) $(h_sources)
 
 # overide the -O2 flag
 CFLAGS=
+WARN += -Werror

@@ -33,13 +33,13 @@
 //void describe_box(box* b);
 //void describe_cell(tr2ex* e, int b, int k);
 //void describe_link(tr2ex* m2b, int i);
-//double get_meco_record_number(tr2ex* e, double t);
-//double get_tscale(const char* t_units);
+//FPTYPE get_meco_record_number(tr2ex* e, FPTYPE t);
+//FPTYPE get_tscale(const char* t_units);
 //const char* get_tunit(const char* t_units);
 //void init_from_bm_dump(char* fname, tr2ex* e);
 //void init_from_meco_dump(char* fname, tr2ex* e);
 //void create_exchange_dump(FILE* f, tr2ex* e);
-//int xyz2cell(void* _e, double x, double y, double z, int* i, int* j, int* k);
+//int xyz2cell(void* _e, FPTYPE x, FPTYPE y, FPTYPE z, int* i, int* j, int* k);
 //int find_trindex(void* _e, char* name);
 //
 //extern errfn keyprm_errfn;
@@ -157,13 +157,13 @@
 //    b->boundary = createpolyline();
 //    sprintf(key, "box%d.vert", b->index);
 //    skipToKeyStart(f, key);
-//    sprintf(key, "box%d.vert %%e %%e ", b->index);
+//    sprintf(key, "box%d.vert %%Le %%Le ", b->index);
 //    while (fscanf(f, key, &p.x, &p.y) == 2)
 //	addtoend(b->boundary, p);
 //
 //    sprintf(key, "box%d.inside", b->index);
 //    skipToKeyEnd(f,key);
-//    if (fscanf(f,"%e %e",&b->inside.x,&b->inside.y) != 2)
+//    if (fscanf(f,"%Le %Le",&b->inside.x,&b->inside.y) != 2)
 //	keyprm_errfn("error: could not read \"%s\"\n", key, b->index);
 //
 //    if (!pointinpoly(b->boundary, b->inside))
@@ -191,7 +191,7 @@
 // * @param f geometry file
 // * @param dz array of cell depths [(nwc+nsed) * nz] read from "nominal_dz"
 // */
-//void set_boxes(tr2ex* e, FILE* f, double* dz)
+//void set_boxes(tr2ex* e, FILE* f, FPTYPE* dz)
 //{
 //    int i, j, index;
 //
@@ -386,12 +386,12 @@
 //	char key[32];
 //	int b0, k0, b1, k1;
 //	int l;
-//	double w;
+//	FPTYPE w;
 //
 //	sprintf(key, "exchangeweight%d", i);
 //	readkeyprm_s(f, key, buf);
-//	if (sscanf(buf, "(%d,%d)->(%d,%d) %e", &b0, &k0, &b1, &k1, &w) != 5)
-//	    quit("error: %s: %s: \"%s\" does not match format \"(%%d,%%d)->(%%d,%%d) %%e\"\n", e->fname, key, buf);
+//	if (sscanf(buf, "(%d,%d)->(%d,%d) %Le", &b0, &k0, &b1, &k1, &w) != 5)
+//	    quit("error: %s: %s: \"%s\" does not match format \"(%%d,%%d)->(%%d,%%d) %%Le\"\n", e->fname, key, buf);
 //	check_cell(e, b0, k0);
 //	check_cell(e, b1, k1);
 //	l = find_link(e, b0, k0, b1, k1);
@@ -455,7 +455,7 @@
 //static void set_fixed_links(FILE* f, tr2ex* e)
 //{
 //    errfn errfn_orig = keyprm_errfn;
-//    double tscale = 86400.0 / get_tscale(e->t_units);
+//    FPTYPE tscale = 86400.0 / get_tscale(e->t_units);
 //    int n = 0;
 //    int i;
 //
@@ -471,12 +471,12 @@
 //	char key[32];
 //	int b0, k0, b1, k1;
 //	int l;
-//	double w;
+//	FPTYPE w;
 //
 //	sprintf(key, "fixedexchange%d", i);
 //	readkeyprm_s(f, key, buf);
-//	if (sscanf(buf, "(%d,%d)->(%d,%d) %e", &b0, &k0, &b1, &k1, &w) != 5) {
-//	    printf("error: %s: %s: \"%s\" does not match format \"(%%d,%%d)->(%%d,%%d) %%e\"\n", e->fname, key, buf);
+//	if (sscanf(buf, "(%d,%d)->(%d,%d) %Le", &b0, &k0, &b1, &k1, &w) != 5) {
+//	    printf("error: %s: %s: \"%s\" does not match format \"(%%d,%%d)->(%%d,%%d) %%Le\"\n", e->fname, key, buf);
 //	    exit(1);
 //	}
 //	check_cell(e, b0, k0);
@@ -775,7 +775,7 @@
 //static void set_time(FILE* f, tr2ex* e)
 //{
 //    char buf[512];
-//    double dtscale;
+//    FPTYPE dtscale;
 //    errfn errfn_orig = keyprm_errfn;
 //
 //    readkeyprm_d(f, "tstart", &e->tstart);
@@ -825,25 +825,25 @@
 //static void set_work_variables(tr2ex* e)
 //{
 //    int i;
-//    e->trv0 = malloc(e->ntracers * sizeof(double*));
-//    e->trv1 = malloc(e->ntracers * sizeof(double*));
+//    e->trv0 = malloc(e->ntracers * sizeof(FPTYPE*));
+//    e->trv1 = malloc(e->ntracers * sizeof(FPTYPE*));
 //    e->dtrv = alloc2d(e->nacells,  e->ntracers);
 //    for (i = 0; i < e->ntracers; ++i) {
-//	e->trv0[i] = malloc(e->ncells * sizeof(double));
-//	e->trv1[i] = malloc(e->ncells * sizeof(double));
+//	e->trv0[i] = malloc(e->ncells * sizeof(FPTYPE));
+//	e->trv1[i] = malloc(e->ncells * sizeof(FPTYPE));
 //    }
-//    e->cvol0 = malloc(e->ncells * sizeof(double));
-//    e->cvol1 = malloc(e->ncells * sizeof(double));
+//    e->cvol0 = malloc(e->ncells * sizeof(FPTYPE));
+//    e->cvol1 = malloc(e->ncells * sizeof(FPTYPE));
 //    e->nv = e->nlinks;
 //    e->nc = e->nacells * 2 + e->nflinks;
 //    e->nec = e->nacells + e->nflinks;
-//    e->x = calloc(e->nv, sizeof(double));
-//    e->vfrom = malloc(e->ncells * sizeof(double));
-//    e->vto = malloc(e->ncells * sizeof(double));
-//    e->dtrmax = malloc(e->ntracers * sizeof(double));
+//    e->x = calloc(e->nv, sizeof(FPTYPE));
+//    e->vfrom = malloc(e->ncells * sizeof(FPTYPE));
+//    e->vto = malloc(e->ncells * sizeof(FPTYPE));
+//    e->dtrmax = malloc(e->ntracers * sizeof(FPTYPE));
 //    e->idtrmax = malloc(e->ntracers * sizeof(int));
 //    e->Etotal = 0.0;
-//    e->DTRtotal = calloc(e->ntracers, sizeof(double));
+//    e->DTRtotal = calloc(e->ntracers, sizeof(FPTYPE));
 //}
 //
 //void init(char* fname, tr2ex* e)
@@ -885,7 +885,7 @@
 //    set_time(f, e);
 //
 //    if (e->periodic) {
-//	double pscale;
+//	FPTYPE pscale;
 //	char buf[512];
 //	readkeyprm_s(f, "period", buf);
 //	pscale = get_tscale(buf);

@@ -22,9 +22,9 @@
 
  31-03-2009 Bec Gorton
  Changed the readXMLArray function from
- int readXMLArray(double **values, int size, char *valueStr, int entry_type)
+ int readXMLArray(FPTYPE **values, int size, char *valueStr, int entry_type)
  to
- int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, double **values, int size, int entry_type)
+ int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, FPTYPE **values, int size, int entry_type)
 
  So the readXMLArray now takes the xpath, finds the node in the tree, allocates memory for
  the values array, checks each values is the correct entry_type and sets each value in the
@@ -89,11 +89,11 @@ char *cohortString[] =
 
 void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
 void readCohortSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc);
-void ReadVertSpeciesXMLSecondIndex(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, double **array, int size, int checkType);
+void ReadVertSpeciesXMLSecondIndex(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, FPTYPE **array, int size, int checkType);
 
-static double *getSpeciesCohortNodeValue(xmlNodePtr parent, char *fileName, int paramID, int guild, int numCohorts, SpeciesParamStruct *paramStruct) {
+static FPTYPE *getSpeciesCohortNodeValue(xmlNodePtr parent, char *fileName, int paramID, int guild, int numCohorts, SpeciesParamStruct *paramStruct) {
 
-	double *values;
+	FPTYPE *values;
 
 	Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, parent, paramStruct[paramID].checkType, FunctGroupArray[guild].groupCode, &values,
 			numCohorts);
@@ -111,7 +111,7 @@ void readCohortSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 	int guild;
 	int index;
 	int cohort;
-	double *values;
+	FPTYPE *values;
 	xmlNodePtr attributeGroup;
 
 	index = Util_XML_Get_Param_Index(cohortSpeciesParamStructArray, cohortDepParams, paramID);
@@ -243,8 +243,8 @@ void readCohortSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 	}
 }
 
-void ReadChangeDataXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, double **array, int size, int checkType) {
-	double *values = 0;
+void ReadChangeDataXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, FPTYPE **array, int size, int checkType) {
+	FPTYPE *values = 0;
 	int b, i;
 	char *names[] =
 		{ "_start", "_period", "_mult" };
@@ -276,7 +276,7 @@ void ReadChangeDataXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char 
  */
 void ReadVertSpeciesIntegerXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, int **array, int size, int checkType) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int guild, b;
 	xmlNodePtr attributeNode;
 
@@ -306,9 +306,9 @@ void ReadVertSpeciesIntegerXML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 /**
  *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
  */
-void ReadVertSpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, double **array, int size, int checkType) {
+void ReadVertSpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, FPTYPE **array, int size, int checkType) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int guild, b;
 	xmlNodePtr attributeNode;
 
@@ -342,9 +342,9 @@ void ReadVertSpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char
  *
  *
  */
-void ReadVertSpeciesXMLSecondIndex(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, double **array, int size, int checkType) {
+void ReadVertSpeciesXMLSecondIndex(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, FPTYPE **array, int size, int checkType) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int guild, b;
 	xmlNodePtr attributeNode;
 
@@ -464,9 +464,9 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 }
 
 static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
-	double numsec = 86400.0; /* number of seconds in a day */
+	FPTYPE numsec = 86400.0; /* number of seconds in a day */
 	int counter;
-	double nset, base, diff;
+	FPTYPE nset, base, diff;
 
 	/** Biophysical constants ************/
 	xmlNodePtr attributeGroupNode, attributeGroup;
@@ -567,7 +567,7 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 	Tchange_max_num = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "Tchange_max_num");
 
 	/* We can now allocate the Tchange array */
-	Tchange = (double **) alloc2d(3, Tchange_max_num);
+	Tchange = (FPTYPE **) alloc2d(3, Tchange_max_num);
 	ReadChangeDataXML(bm, fileName, attributeGroup, "Tchange", Tchange, Tchange_max_num, no_checking);
 
 	/* Salinity effects */
@@ -577,7 +577,7 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 
 	Schange_max_num = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "Schange_max_num");
 
-	Schange = (double **) alloc2d(3, Schange_max_num);
+	Schange = (FPTYPE **) alloc2d(3, Schange_max_num);
 	ReadChangeDataXML(bm, fileName, attributeGroup, "Schange", Schange, Schange_max_num, no_checking);
 
 	/* Vertical differential in temperature and salinity scaling */
@@ -600,7 +600,7 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 	nset = counter / 1.0;
 	diff = fabs(base - nset);
 	if (diff > 0) {
-		quit("Incomplete set of entries for vertTchange_mult (says there are %e entries instead of %e = %d * %d (Vchange_num * wcnz)\n", nset, base,
+		quit("Incomplete set of entries for vertTchange_mult (says there are %Le entries instead of %Le = %d * %d (Vchange_num * wcnz)\n", nset, base,
 				Vchange_max_num, bm->wcnz);
 	}
 
@@ -616,7 +616,7 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 	base = floor(nset);
 	diff = fabs(base - nset);
 	if (diff > 0) {
-		quit("Incomplete set of entries for vertSchange_mult (says there are %e entries instead of %d = %d * %d (Vchange_num * wcnz)\n", nset, Vchange_max_num
+		quit("Incomplete set of entries for vertSchange_mult (says there are %Le entries instead of %d = %d * %d (Vchange_num * wcnz)\n", nset, Vchange_max_num
 				* bm->wcnz, Vchange_max_num, bm->wcnz);
 	}
 }
@@ -678,7 +678,7 @@ static void Read_Bacteria_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr par
  */
 static void Read_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int guild, b, cohort;
 	xmlNodePtr attributeGroup, speciesNode;
 
@@ -764,7 +764,7 @@ static void Read_Habitat_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pare
 		BEDchange_max_num = SOFTchange_max_num;
 
 	/* Now we can allocate the BEDchange array */
-	BEDchange = (double ***) alloc3d(3, BEDchange_max_num, K_num_sed_type);
+	BEDchange = (FPTYPE ***) alloc3d(3, BEDchange_max_num, K_num_sed_type);
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Habitat_Change");
 	if (attributeGroup == NULL)
@@ -806,7 +806,7 @@ static void Read_Spatial_Threshold_Values(MSEBoxModel *bm, char *fileName, xmlNo
  *
  **/
 static void Read_VERT_Function(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
-	double *values = 0;
+	FPTYPE *values = 0;
 	int b;
 	int cohort, dayIndex;
 	int guild;
@@ -876,7 +876,7 @@ static void Read_VERT_Function(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
  */
 static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int cohort, guild, b, season;
 	xmlNodePtr attributeNode, specieNode, cohortNode;
 	char str[100];
@@ -912,8 +912,9 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 									FunctGroupArray[guild].groupCode, cohortString[cohort], str, fileName);
 						}
 
-						for (b = 0; b < bm->nbox; b++)
+						for (b = 0; b < bm->nbox; b++){
 							bm->distrib[b][season - 1][cohort][guild] = values[b];
+						}
 
 						free(values);
 					}
@@ -989,7 +990,7 @@ static void Read_Movement_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 static void Read_MigrateIO_Box_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
 	char str[100];
-	double *values = 0;
+	FPTYPE *values = 0;
 	int guild, cohort, migrate, b;
 	xmlNodePtr attributeNode, specieNode, cohortNode;
 
@@ -1052,7 +1053,7 @@ static void Read_MigrateIO_Box_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr p
  */
 static void Read_MigrateIO_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, int parameterIndex) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int guild, cohort, b;
 	int counter;
 	xmlNodePtr attributeNode, specieNode;
@@ -1134,7 +1135,7 @@ static void Read_MigrateIO_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
  */
 static void Read_KMIG_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, int parameterIndex) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int guild, b;
 	xmlNodePtr attributeNode;
 
@@ -1212,7 +1213,7 @@ static void Read_Vert_Body_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
  */
 static void Read_Detritus_Sediment_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int cohort, guild, b;
 	int prey;
 	xmlNodePtr attributeNode, specieNode;
@@ -1293,7 +1294,7 @@ static void Read_Detritus_Sediment_Food_Avail(MSEBoxModel *bm, char *fileName, x
  */
 static void Read_Vertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int cohort, guild, preyCohort, b;
 	xmlNodePtr attributeNode, specieNode, cohortNode;
 
@@ -1339,7 +1340,7 @@ static void Read_Vertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNodeP
  */
 static void Read_Invertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int cohort, guild, b;
 	xmlNodePtr attributeNode, specieNode;
 
@@ -1412,7 +1413,7 @@ static void Read_Invertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNod
  */
 static void Read_Age_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	//char xpath[100];
 	int guild, vertGuild, b;
 	xmlNodePtr attributeNode, specieNode;
@@ -1457,7 +1458,7 @@ static void Read_Age_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr 
  */
 static void Read_PStock_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	//char xpath[100];
 	int guild, b, cohort;
 	int counter;
@@ -1501,7 +1502,7 @@ static void Read_PStock_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) 
  */
 static void Read_Invertebrate_SN_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int guild, b;
 	xmlNodePtr attributeNode;
 
@@ -1540,8 +1541,8 @@ static void Read_Invertebrate_SN_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr
  */
 static void Read_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	double numsec = 86400.0; /* number of seconds in a day */
-	double *values = 0;
+	FPTYPE numsec = 86400.0; /* number of seconds in a day */
+	FPTYPE *values = 0;
 	int guild, b;
 	xmlNodePtr attributeNode;
 
@@ -1575,8 +1576,8 @@ static void Read_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr
  */
 static void Read_Invert_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	double numsec = 86400.0; /* number of seconds in a day */
-	double *values = 0;
+	FPTYPE numsec = 86400.0; /* number of seconds in a day */
+	FPTYPE *values = 0;
 	int guild, b;
 	xmlNodePtr attributeNode;
 
@@ -1612,8 +1613,8 @@ static void Read_Invert_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xml
  */
 static void Read_Invert_Growth_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	double numsec = 86400.0; /* number of seconds in a day */
-	double *values = 0;
+	FPTYPE numsec = 86400.0; /* number of seconds in a day */
+	FPTYPE *values = 0;
 	int guild, b;
 	xmlNodePtr attributeNode;
 
@@ -1653,8 +1654,8 @@ static void Read_Invert_Growth_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNod
  */
 static void Read_Vert_Growth_Rate_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	double numsec = 86400.0; /* number of seconds in a day */
-	double *values = 0;
+	FPTYPE numsec = 86400.0; /* number of seconds in a day */
+	FPTYPE *values = 0;
 	int guild, b;
 	xmlNodePtr attributeNode;
 
@@ -1685,7 +1686,7 @@ static void Read_Vert_Growth_Rate_XML(MSEBoxModel *bm, char *fileName, xmlNodePt
 static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	xmlNodePtr attributeGroupNode, attributeGroup, catchNode;
 	int sp, prey, pred, chrtstage, preyage, nf;
-	double *values;
+	FPTYPE *values;
 
 	if (verbose)
 		printf("Reading the Diet values\n");
@@ -1915,7 +1916,7 @@ static void Read_Fish_Respiration_Values(MSEBoxModel *bm, char *fileName, xmlNod
  */
 static void Read_Implicit_Mortality_Rate_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int guild, b;
 	xmlNodePtr attributeNode;
 
@@ -1965,7 +1966,7 @@ static void Read_Implicit_Mortality_Rate_XML(MSEBoxModel *bm, char *fileName, xm
 
 static void Read_Mortality_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	xmlNodePtr attributeGroupNode, attributeGroup;
-	double numsec = 86400.0; /* number of seconds in a day */
+	FPTYPE numsec = 86400.0; /* number of seconds in a day */
 
 	if (verbose)
 		printf("Reading the Mortality values\n");
@@ -2062,10 +2063,10 @@ static void Read_Detritus_Conversion_Values(MSEBoxModel *bm, char *fileName, xml
  */
 static void Read_KDENR_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int guild, b;
 	int counter;
-	double sum;
+	FPTYPE sum;
 
 	xmlNodePtr attributeNode;
 
@@ -2115,7 +2116,7 @@ static void Read_KDENR_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
  */
 static void Read_RecSTOCK_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int guild, b, counter;
 	xmlNodePtr attributeNode;
 
@@ -2149,7 +2150,7 @@ static void Read_RecSTOCK_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
  */
 static void Read_Popratio_Stock_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int guild, b, cohort, stock_id, i, counter;
 	xmlNodePtr attributeNode, speciesNode, cohortNode;
 	char str[100];
@@ -2203,7 +2204,7 @@ static void Read_Popratio_Stock_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr 
  */
 static void Read_Vertical_Recruit_Location_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int guild, b;
 	xmlNodePtr attributeNode;
 
@@ -2339,7 +2340,7 @@ void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 
 void Read_Invading_Species_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	xmlNodePtr attributeGroupNode;
-	double numsechr = 3600.0; /* number of seconds in a hour */
+	FPTYPE numsechr = 3600.0; /* number of seconds in a hour */
 
 	if (verbose)
 		printf("Reading the Invading_Species values\n");

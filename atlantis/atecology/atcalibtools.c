@@ -54,9 +54,9 @@
  *   totden:	tot numbers for each vertebrate group in each cohort
  *
  */
-void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, int calltype, char *spotcall, FILE *llogfp) {
+void Ecology_Test_Fish_Total(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcall, FILE *llogfp) {
 	int ij, k, n, sp, den;
-	double diff, buffsize, totold, totnew;
+	FPTYPE diff, buffsize, totold, totnew;
 
 	/* Initialise the totden matrix */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -99,7 +99,7 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, int calltype, cha
 
 									/*
 									 if(bm->debug && ((bm->debug > debug_stock) && bm->current_box == bm->checkbox && sp == bm->which_check && (bm->dayt > bm->checkstart))){
-									 fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n",
+									 fprintf(llogfp,"%s in %d-%d contribs %.16Lf to totden %Le\n",
 									 FunctGroupArray[sp].groupCode, ij, k, valtr[ij][k][den], totden[sp][n]);
 									 }
 									 */
@@ -109,7 +109,7 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, int calltype, cha
 
 									/*
 									 if(bm->debug && ((bm->debug > debug_stock) && bm->current_box == bm->checkbox && sp == bm->which_check && (bm->dayt > bm->checkstart))){
-									 fprintf(llogfp,"%s in %d-%d contribs %.16f to totden %e\n",
+									 fprintf(llogfp,"%s in %d-%d contribs %.16Lf to totden %Le\n",
 									 FunctGroupArray[sp].groupCode, ij, k, bm->boxes[ij].tr[k][den], totden[sp][n]);
 									 }
 									 */
@@ -141,7 +141,7 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, int calltype, cha
 			diff = totnew - totold;
 			buffsize = small_num * totold;
 			if ((diff > buffsize) && (diff > small_num))
-				fprintf(llogfp, "time: %e, %s %s gained in size (%e vs now %e so gained %e individuals)\n", bm->dayt, spotcall, FunctGroupArray[sp].groupCode,
+				fprintf(llogfp, "time: %Le, %s %s gained in size (%Le vs now %Le so gained %Le individuals)\n", bm->dayt, spotcall, FunctGroupArray[sp].groupCode,
 						totold, totnew, diff);
 
 		}
@@ -167,7 +167,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 	char keymore[BMSLEN];
 	char key[BMSLEN];
 	int ij, k, n, sn, rn, den, sp, prey, preyage, chrtstage, preychrt, flag_sp, maxstock_id, i, recdate, spmigrate, age_mat, pid;
-	double sp_abund, sum_prop, totrec, totrecold, sp_AgeClassSize;
+	FPTYPE sp_abund, sum_prop, totrec, totrecold, sp_AgeClassSize;
 
 	if (!bm->flaggape && !bm->flagchecksize && !bm->flagdietcheck && !bm->fishout && !bm->coming_to_end)
 		return;
@@ -212,7 +212,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 								/**/
 								if (bm->debug && (((bm->debug == debug_age) || (bm->debug == debug_migrate)) && (sp == bm->which_check) && (bm->dayt
 										> bm->checkstart))) {
-									fprintf(llogfp, "Time: %e, %s-%d box%d-%d added abund: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k,
+									fprintf(llogfp, "Time: %Le, %s-%d box%d-%d added abund: %Le\n", bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k,
 											bm->boxes[ij].tr[k][den]);
 								}
 								/**/
@@ -240,7 +240,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 
 						/**/
 						if (bm->debug && (((bm->debug == debug_age) || (bm->debug == debug_migrate)) && (sp == bm->which_check) && (bm->dayt > bm->checkstart))) {
-							fprintf(llogfp, "Time: %e, %s-%d mig-%d added abund: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, ij,
+							fprintf(llogfp, "Time: %Le, %s-%d mig-%d added abund: %Le\n", bm->dayt, FunctGroupArray[sp].groupCode, n, ij,
 									Migration[sp][ij][n][DEN_id]);
 						}
 						/**/
@@ -317,7 +317,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 						totrecold += VERTembryoOld[sp][k];
 					}
 					if (totrec || totrecold) {
-						fprintf(llogfp, "%s has %e (%e + %e old) larvae in watercolumn - spawndate: %d, settledate: %d (wrap: %d)\n",
+						fprintf(llogfp, "%s has %Le (%Le + %Le old) larvae in watercolumn - spawndate: %d, settledate: %d (wrap: %d)\n",
 								FunctGroupArray[sp].groupCode, totrec + totrecold, totrec, totrecold, Spawn_Now[sp], StartDay[sp], Wrap[sp]);
 					}
 
@@ -336,7 +336,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 						}
 
 						/* Size structure */
-//						fprintf(llogfp, "%s-%d sn-%d %e, rn-%d %e, den-%d %e (SN: %e, RN: %e, DEN: %e vs initSN: %e, initRN: %e, initDEN: %e)\n",
+//						fprintf(llogfp, "%s-%d sn-%d %Le, rn-%d %Le, den-%d %Le (SN: %Le, RN: %Le, DEN: %Le vs initSN: %Le, initRN: %Le, initDEN: %Le)\n",
 //								FunctGroupArray[sp].groupCode, n, n, VERTinfo[sp][n][SN_id] / (initVERTinfo[sp][n][SN_id] + small_num), n,
 //								VERTinfo[sp][n][RN_id] / (initVERTinfo[sp][n][RN_id] + small_num), n, VERTinfo[sp][n][DEN_id] / (initVERTinfo[sp][n][DEN_id]
 //										+ small_num), VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id], VERTinfo[sp][n][DEN_id], initVERTinfo[sp][n][SN_id],
@@ -353,7 +353,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 							recdate = StartDayOld[sp];
 						}
 
-						fprintf(llogfp, "Current TofY: %d, AgeDate: %d, SpawnDate: %d, RecruitDate:%d (Wrap: %d, WrapOld: %d) ageclass_size: %e\n", bm->TofY,
+						fprintf(llogfp, "Current TofY: %d, AgeDate: %d, SpawnDate: %d, RecruitDate:%d (Wrap: %d, WrapOld: %d) ageclass_size: %Le\n", bm->TofY,
 								Age_Now[sp], Spawn_Now[sp], recdate, Wrap[sp], WrapOld[sp], sp_AgeClassSize);
 						for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
 							for (i = 0; i < maxstock_id; i++) {
@@ -361,9 +361,9 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 								fprintf(llogfp, "%s-%d stock: %d", FunctGroupArray[sp].groupCode, n, i);
 								for (k = 0; k < sp_AgeClassSize; k++) {
 									sum_prop += bm->tempVERTpopratio[i][sp][n][k];
-									fprintf(llogfp, " nc-%d: %e", k, bm->tempVERTpopratio[i][sp][n][k]);
+									fprintf(llogfp, " nc-%d: %Le", k, bm->tempVERTpopratio[i][sp][n][k]);
 								}
-								fprintf(llogfp, " sumprop: %e\n", sum_prop);
+								fprintf(llogfp, " sumprop: %Le\n", sum_prop);
 							}
 						}
 					}
@@ -389,7 +389,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 							chrtstage = 1;
 
 						/* Print output - predator name */
-						fprintf(llogfp, "Predator: %s cohort: %d, KLP: %e, KUP: %e\n", FunctGroupArray[sp].groupCode, n,
+						fprintf(llogfp, "Predator: %s cohort: %d, KLP: %Le, KUP: %Le\n", FunctGroupArray[sp].groupCode, n,
 								FunctGroupArray[sp].speciesParams[KLP_id], FunctGroupArray[sp].speciesParams[KUP_id]);
 
 						//TODO: Check to see if i can change this to loop over the sp then cohorts instead.
@@ -419,18 +419,18 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 											} else {
 												/* Above upper gape */
 												if (VERTinfo[prey][preychrt][SN_id] > VERTinfo[sp][n][SN_id]) {
-													sprintf(key, "%s %s-%d (>SN %e)", keymore, FunctGroupArray[prey].groupCode, preychrt,
+													sprintf(key, "%s %s-%d (>SN %Le)", keymore, FunctGroupArray[prey].groupCode, preychrt,
 															VERTinfo[prey][preychrt][SN_id] / VERTinfo[sp][n][SN_id]);
 													sprintf(keymore, "%s", key);
 												} else {
-													sprintf(key, "%s %s-%d (%e)", keymore, FunctGroupArray[prey].groupCode, preychrt,
+													sprintf(key, "%s %s-%d (%Le)", keymore, FunctGroupArray[prey].groupCode, preychrt,
 															VERTinfo[prey][preychrt][SN_id] / VERTinfo[sp][n][SN_id]);
 													sprintf(keymore, "%s", key);
 												}
 											}
 										} else {
 											/* Less than lower gape */
-											sprintf(key, "%s %s-%d (%e)", keyless, FunctGroupArray[prey].groupCode, preychrt, VERTinfo[prey][preychrt][SN_id]
+											sprintf(key, "%s %s-%d (%Le)", keyless, FunctGroupArray[prey].groupCode, preychrt, VERTinfo[prey][preychrt][SN_id]
 													/ VERTinfo[sp][n][SN_id]);
 											sprintf(keyless, "%s", key);
 										}

@@ -84,7 +84,7 @@ static void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp);
 static void FishEstimates(MSEBoxModel *bm, FILE *ofp);
 static void FisheriesRecords(MSEBoxModel *bm, FILE *ofp);
 
-static double Selectivity(MSEBoxModel *bm, double li, int i, double av, int err, FILE *ofp);
+static FPTYPE Selectivity(MSEBoxModel *bm, FPTYPE li, int i, FPTYPE av, int err, FILE *ofp);
 
 /**
  * \brief This reads in the value of the tracer at each timestep as well as the
@@ -111,8 +111,8 @@ void Sample_Stuff(MSEBoxModel *bm, FILE *ofp) {
  *
  *
  */
-static void SamplePhysicalProperty(MSEBoxModel *bm, int propertyIndex, int bb, int box, int zone, double k_avg, double k_var) {
-	double raw, sample;
+static void SamplePhysicalProperty(MSEBoxModel *bm, int propertyIndex, int bb, int box, int zone, FPTYPE k_avg, FPTYPE k_var) {
+	FPTYPE raw, sample;
 
 	raw = phys[propertyIndex][box];
 	sample = Assess_Add_Error(flagphys, raw, k_avg, k_var);
@@ -127,7 +127,7 @@ static void SamplePhysicalProperty(MSEBoxModel *bm, int propertyIndex, int bb, i
  */
 void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp) {
 	int bb, b, i, j, z, chrt, flag, sampleIndex;
-	double raw, sample, k_avg, k_var, min, correct_size;
+	FPTYPE raw, sample, k_avg, k_var, min, correct_size;
 	int sp;
 	int detIndex;
 
@@ -326,34 +326,34 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp) {
 		}
 		if (verbose > 2 && bm->flagecosysassess) {
 			for (i = 0; i < num_sampled_phy_id - 2; i++)
-				fprintf(ofp, "samplephys[%d][%d]: %e\n", i, z, samplephys[i][z][sample_id]);
+				fprintf(ofp, "samplephys[%d][%d]: %Le\n", i, z, samplephys[i][z][sample_id]);
 			/* Processes */
 			for (i = 0; i < 3; i++)
-				fprintf(ofp, "sampleprocess[%d][%d]: %e\n", i, z, sampleprocess[i][z][sample_id]);
+				fprintf(ofp, "sampleprocess[%d][%d]: %Le\n", i, z, sampleprocess[i][z][sample_id]);
 			/* Biomass */
 			for (i = 0; i < bm->K_num_invert + bm->K_num_detritus; i++) {
 				if (FunctGroupArray[i].isVertebrate == FALSE) {
 					if (FunctGroupArray[i].isDetritus == TRUE) {
 						detIndex = i + bm->K_num_detritus - bm->K_num_tot_sp;
-						fprintf(ofp, "sampledetbiom[%d][WC][%d]: %e\n", i, z, sampledetbiom[i][WC][z][sample_id]);
-						fprintf(ofp, "sampledetbiom[%d][SED][%d]: %e\n", i, z, sampledetbiom[i][SED][z][sample_id]);
+						fprintf(ofp, "sampledetbiom[%d][WC][%d]: %Le\n", i, z, sampledetbiom[i][WC][z][sample_id]);
+						fprintf(ofp, "sampledetbiom[%d][SED][%d]: %Le\n", i, z, sampledetbiom[i][SED][z][sample_id]);
 					} else {
-						fprintf(ofp, "samplebiom[%d][%d]: %e\n", i, z, samplebiom[i][z][sample_id]);
+						fprintf(ofp, "samplebiom[%d][%d]: %Le\n", i, z, samplebiom[i][z][sample_id]);
 					}
 					//samplebiom[i][z][sample_id] /= correct_size;
 				}
 			}
-			//fprintf(ofp,"samplebiom[%d][%d]: %e\n", i, z, samplebiom[i][z][sample_id]);
+			//fprintf(ofp,"samplebiom[%d][%d]: %Le\n", i, z, samplebiom[i][z][sample_id]);
 			/* Production */
 			for (i = 0; i < bm->K_num_tot_sp; i++) {
 				if (FunctGroupArray[i].isVertebrate == FALSE && FunctGroupArray[i].isDetritus == FALSE) {
-					fprintf(ofp, "sampleprod[%d][%d]: %e\n", i, z, sampleprod[i][z][sample_id]);
+					fprintf(ofp, "sampleprod[%d][%d]: %Le\n", i, z, sampleprod[i][z][sample_id]);
 				}
 			}
 			/* Consumption */
 			for (i = 0; i < bm->K_num_tot_sp; i++) {
 				if (FunctGroupArray[i].isVertebrate == FALSE && FunctGroupArray[i].isGrazer == TRUE) {
-					fprintf(ofp, "sampleeat[%d][%d]: %e\n", i, z, sampleeat[i][z][sample_id]);
+					fprintf(ofp, "sampleeat[%d][%d]: %Le\n", i, z, sampleeat[i][z][sample_id]);
 				}
 			}
 		}
@@ -365,17 +365,17 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp) {
 			min = MAXDOUBLE;
 			for (i = 0; i < bm->K_num_tot_sp; i++) {
 				if (FunctGroupArray[i].isVertebrate == FALSE && FunctGroupArray[i].isGrazer == TRUE && FunctGroupArray[i].invert_type != DINOFLAG) {
-					//fprintf(bm->logFile, "sampleeat[%s][z][sample_id] = %e\n", FunctGroupArray[i].groupCode, sampleeat[i][z][sample_id]);
+					//fprintf(bm->logFile, "sampleeat[%s][z][sample_id] = %Le\n", FunctGroupArray[i].groupCode, sampleeat[i][z][sample_id]);
 					if ((sampleeat[i][z][sample_id] > 0.0) && (sampleeat[i][z][sample_id] < min))
 						min = sampleeat[i][z][sample_id];
 				}
 			}
 			mineat[z][sample_id] = min;
-			//fprintf(bm->logFile, "inverts - mineat[%d][sample_id] = %e\n", z,  mineat[z][sample_id]);
+			//fprintf(bm->logFile, "inverts - mineat[%d][sample_id] = %Le\n", z,  mineat[z][sample_id]);
 
 			//abort();
 			if (verbose > 2)
-				fprintf(ofp, "mineat[%d]: %e\n", z, mineat[z][sample_id]);
+				fprintf(ofp, "mineat[%d]: %Le\n", z, mineat[z][sample_id]);
 		}
 	}
 
@@ -389,9 +389,9 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp) {
 void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp) {
 
 	int chrt, b, z, i, j, k, bb, nsample, samplen1, samplen2, sp, ltc, cage, fishery_id;
-	double wgt, lngth, raw, sample, sampleN, sampleW, rawn, sum, vol;
+	FPTYPE wgt, lngth, raw, sample, sampleN, sampleW, rawn, sum, vol;
 	int lbin;
-	/* double correct_size = 0; Not used here as all vertebrates corrected at the end of FishEstimates() */
+	/* FPTYPE correct_size = 0; Not used here as all vertebrates corrected at the end of FishEstimates() */
 
 	int cmaxage = bm->maxage - 1;
 	int cmaxsize = bm->K_num_size - 1;
@@ -775,7 +775,7 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp) {
  **/
 void FisheriesRecords(MSEBoxModel *bm, FILE *ofp) {
 	int b, i, k, z, samplen1, samplen2, chrt, j, bb, nsample, sp, fishery_id, flagspeffortmodel, nf, ltc, ij;
-	double raw, sample, rawwgt, wgt, lngth, correct_size;
+	FPTYPE raw, sample, rawwgt, wgt, lngth, correct_size;
 	int cmaxsize = bm->K_num_size - 1;
 
 	int Yr = (int) floor(ROUNDGUARD + ((bm->dayt - bm->tassessstart) / 365.0));
@@ -1061,11 +1061,11 @@ void FisheriesRecords(MSEBoxModel *bm, FILE *ofp) {
 								/* Total number of mammals in discards */
 								stockinfo[sdiscardnums_id][sp][z][sample_id] += stockinfo[sdiscards_id][sp][z][sample_id]
 										* individVERTinfo[idiscards_id][i][sp][z][sample_id] / (individVERTinfo[iweight_id][i][sp][z][sample_id] + TINY);
-								fprintf(bm->logFile, "stockinfo[sdiscardnums_id][sp][z][sample_id] = %e\n", stockinfo[sdiscardnums_id][sp][z][sample_id]);
-								fprintf(bm->logFile, "stockinfo[sdiscards_id][sp][z][sample_id] = %e\n", stockinfo[sdiscards_id][sp][z][sample_id]);
-								fprintf(bm->logFile, "individVERTinfo[idiscards_id][i][sp][z][sample_id] = %e\n",
+								fprintf(bm->logFile, "stockinfo[sdiscardnums_id][sp][z][sample_id] = %Le\n", stockinfo[sdiscardnums_id][sp][z][sample_id]);
+								fprintf(bm->logFile, "stockinfo[sdiscards_id][sp][z][sample_id] = %Le\n", stockinfo[sdiscards_id][sp][z][sample_id]);
+								fprintf(bm->logFile, "individVERTinfo[idiscards_id][i][sp][z][sample_id] = %Le\n",
 										individVERTinfo[idiscards_id][i][sp][z][sample_id]);
-								fprintf(bm->logFile, "individVERTinfo[iweight_id][i][sp][z][sample_id] = %e\n",
+								fprintf(bm->logFile, "individVERTinfo[iweight_id][i][sp][z][sample_id] = %Le\n",
 										individVERTinfo[iweight_id][i][sp][z][sample_id]);
 
 							}
@@ -1105,7 +1105,7 @@ void FisheriesRecords(MSEBoxModel *bm, FILE *ofp) {
  */
 void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 	int chrt, z, b, bb, i, j, k, samplen1, samplen2, nsample, sp, diffdz, nzk, relk, ltc, cage, matage, fishery_id, sp_AgeClassSize, stock_id, ai;
-	double rawn, sample, rawwgt, q, lngth, avail, bioms, wgt, rawlngth, vol, raw, sum, step1, eaten, min, raw1, raw2, contrib1, contrib2, correct_size;
+	FPTYPE rawn, sample, rawwgt, q, lngth, avail, bioms, wgt, rawlngth, vol, raw, sum, step1, eaten, min, raw1, raw2, contrib1, contrib2, correct_size;
 
 	int cmaxage = bm->maxage - 1;
 	int cmaxsize = bm->K_num_size - 1;
@@ -1312,7 +1312,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 							individVERTinfo[istocknums_id][i][sp][z][sample_id] = (sizebins[sizestocknums_id][sp][z][i][0][sample_id]
 									/ (totnums[totstocknums_id][sp][z] + TINY)) / (individVERTinfo[iq_id][i][sp][z][sample_id] + TINY);
 
-							fprintf(ofp, "Time: %e, %s-%d, z: %d, individVERTinfo: %e, sizebin; %e, totnums: %e, iq: %e\n", bm->dayt,
+							fprintf(ofp, "Time: %Le, %s-%d, z: %d, individVERTinfo: %Le, sizebin; %Le, totnums: %Le, iq: %Le\n", bm->dayt,
 									FunctGroupArray[sp].groupCode, i, z, individVERTinfo[istocknums_id][i][sp][z][sample_id],
 									sizebins[sizestocknums_id][sp][z][i][0][sample_id], totnums[totstocknums_id][sp][z],
 									individVERTinfo[iq_id][i][sp][z][sample_id]);
@@ -1352,7 +1352,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 							individVERTinfo[istocknums_id][i][sp][z][sample_id] = individVERTinfo[istocknums_id][i][sp][z][sample_id]
 									/ (totnums[totstocknums_id][sp][z] + TINY);
 
-							fprintf(ofp, "Time: %e %s-%d new individVERT: %e (totnums: %e)\n", bm->dayt, FunctGroupArray[sp].groupCode, i,
+							fprintf(ofp, "Time: %Le %s-%d new individVERT: %Le (totnums: %Le)\n", bm->dayt, FunctGroupArray[sp].groupCode, i,
 									individVERTinfo[istocknums_id][i][sp][z][sample_id], totnums[totstocknums_id][sp][z]);
 
 							/* Do stuff that was dependent on rescaled size distribution */
@@ -1364,7 +1364,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 							stockinfo[sstocknums_id][sp][z][sample_id] += stockinfo[sbiomass_id][sp][z][sample_id]
 									* individVERTinfo[istocknums_id][i][sp][z][sample_id] / (individVERTinfo[iweight_id][i][sp][z][sample_id] + TINY);
 
-							fprintf(ofp, "Time: %e %s-%d z: %d, stocknums: %e, stockinfo: %e, individVERT: %e, individWGT: %e\n", bm->dayt,
+							fprintf(ofp, "Time: %Le %s-%d z: %d, stocknums: %Le, stockinfo: %Le, individVERT: %Le, individWGT: %Le\n", bm->dayt,
 									FunctGroupArray[sp].groupCode, i, z, stockinfo[sstocknums_id][sp][z][sample_id], stockinfo[sbiomass_id][sp][z][sample_id],
 									individVERTinfo[istocknums_id][i][sp][z][sample_id], individVERTinfo[iweight_id][i][sp][z][sample_id]);
 						}
@@ -1420,39 +1420,39 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 				mineat[z][sample_id] = min;
 
 			//	if (verbose > 2) {
-			fprintf(ofp, "mineat[%d]: %e\n", z, mineat[z][sample_id]);
+			fprintf(ofp, "mineat[%d]: %Le\n", z, mineat[z][sample_id]);
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isVertebrate == TRUE) {
-					fprintf(ofp, "stockinfo[sbiomass_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[sbiomass_id][sp][z][sample_id]);
-					fprintf(ofp, "stockinfo[sstocknums_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[sstocknums_id][sp][z][sample_id]);
-					fprintf(ofp, "stockinfo[scatchnums_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[scatchnums_id][sp][z][sample_id]);
-					fprintf(ofp, "stockinfo[sprod_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[sprod_id][sp][z][sample_id]);
-					fprintf(ofp, "stockinfo[seat_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[seat_id][sp][z][sample_id]);
-					fprintf(ofp, "stockinfo[sdiscardnums_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[sdiscardnums_id][sp][z][sample_id]);
-					fprintf(ofp, "stockinfo[stotcatch_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[stotcatch_id][sp][z][sample_id]);
-					fprintf(ofp, "stockinfo[stoteffort_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[stoteffort_id][sp][z][sample_id]);
-					fprintf(ofp, "stockinfo[sdiscards_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[sdiscards_id][sp][z][sample_id]);
-					fprintf(ofp, "stockinfo[ssizemat_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[ssizemat_id][sp][z][sample_id]);
-					fprintf(ofp, "stockinfo[scondn_id][%s][%d]: %e\n", FunctGroupArray[sp].groupCode, z, stockinfo[scondn_id][sp][z][sample_id]);
+					fprintf(ofp, "stockinfo[sbiomass_id][%s][%d]: %Le\n", FunctGroupArray[sp].groupCode, z, stockinfo[sbiomass_id][sp][z][sample_id]);
+					fprintf(ofp, "stockinfo[sstocknums_id][%s][%d]: %Le\n", FunctGroupArray[sp].groupCode, z, stockinfo[sstocknums_id][sp][z][sample_id]);
+					fprintf(ofp, "stockinfo[scatchnums_id][%s][%d]: %Le\n", FunctGroupArray[sp].groupCode, z, stockinfo[scatchnums_id][sp][z][sample_id]);
+					fprintf(ofp, "stockinfo[sprod_id][%s][%d]: %Le\n", FunctGroupArray[sp].groupCode, z, stockinfo[sprod_id][sp][z][sample_id]);
+					fprintf(ofp, "stockinfo[seat_id][%s][%d]: %Le\n", FunctGroupArray[sp].groupCode, z, stockinfo[seat_id][sp][z][sample_id]);
+					fprintf(ofp, "stockinfo[sdiscardnums_id][%s][%d]: %Le\n", FunctGroupArray[sp].groupCode, z, stockinfo[sdiscardnums_id][sp][z][sample_id]);
+					fprintf(ofp, "stockinfo[stotcatch_id][%s][%d]: %Le\n", FunctGroupArray[sp].groupCode, z, stockinfo[stotcatch_id][sp][z][sample_id]);
+					fprintf(ofp, "stockinfo[stoteffort_id][%s][%d]: %Le\n", FunctGroupArray[sp].groupCode, z, stockinfo[stoteffort_id][sp][z][sample_id]);
+					fprintf(ofp, "stockinfo[sdiscards_id][%s][%d]: %Le\n", FunctGroupArray[sp].groupCode, z, stockinfo[sdiscards_id][sp][z][sample_id]);
+					fprintf(ofp, "stockinfo[ssizemat_id][%s][%d]: %Le\n", FunctGroupArray[sp].groupCode, z, stockinfo[ssizemat_id][sp][z][sample_id]);
+					fprintf(ofp, "stockinfo[scondn_id][%s][%d]: %Le\n", FunctGroupArray[sp].groupCode, z, stockinfo[scondn_id][sp][z][sample_id]);
 				}
 			}
 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isVertebrate == TRUE) {
 					for (j = 0; j < bm->K_num_size; j++) {
-						fprintf(ofp, "individVERTinfo[iweight_id][%d][%s][%d]: %e\n", j, FunctGroupArray[sp].groupCode, z,
+						fprintf(ofp, "individVERTinfo[iweight_id][%d][%s][%d]: %Le\n", j, FunctGroupArray[sp].groupCode, z,
 								individVERTinfo[iweight_id][j][sp][z][sample_id]);
-						fprintf(ofp, "individVERTinfo[istocknums_id][%d][%s][%d]: %e\n", j, FunctGroupArray[sp].groupCode, z,
+						fprintf(ofp, "individVERTinfo[istocknums_id][%d][%s][%d]: %Le\n", j, FunctGroupArray[sp].groupCode, z,
 								individVERTinfo[istocknums_id][j][sp][z][sample_id]);
-						fprintf(ofp, "individVERTinfo[icatchnums_id][%d][%s][%d]: %e\n", j, FunctGroupArray[sp].groupCode, z,
+						fprintf(ofp, "individVERTinfo[icatchnums_id][%d][%s][%d]: %Le\n", j, FunctGroupArray[sp].groupCode, z,
 								individVERTinfo[icatchnums_id][j][sp][z][sample_id]);
-						fprintf(ofp, "individVERTinfo[ibiomass_id][%d][%s][%d]: %e\n", j, FunctGroupArray[sp].groupCode, z,
+						fprintf(ofp, "individVERTinfo[ibiomass_id][%d][%s][%d]: %Le\n", j, FunctGroupArray[sp].groupCode, z,
 								individVERTinfo[ibiomass_id][j][sp][z][sample_id]);
-						fprintf(ofp, "individVERTinfo[idiscards_id][%d][%s][%d]: %e\n", j, FunctGroupArray[sp].groupCode, z,
+						fprintf(ofp, "individVERTinfo[idiscards_id][%d][%s][%d]: %Le\n", j, FunctGroupArray[sp].groupCode, z,
 								individVERTinfo[idiscards_id][j][sp][z][sample_id]);
-						fprintf(ofp, "individVERTinfo[iq_id][%d][%s][%d]: %e\n", j, FunctGroupArray[sp].groupCode, z,
+						fprintf(ofp, "individVERTinfo[iq_id][%d][%s][%d]: %Le\n", j, FunctGroupArray[sp].groupCode, z,
 								individVERTinfo[iq_id][j][sp][z][sample_id]);
-						fprintf(ofp, "individVERTinfo[icondn_id][%d][%s][%d]: %e\n", j, FunctGroupArray[sp].groupCode, z,
+						fprintf(ofp, "individVERTinfo[icondn_id][%d][%s][%d]: %Le\n", j, FunctGroupArray[sp].groupCode, z,
 								individVERTinfo[icondn_id][j][sp][z][sample_id]);
 
 					}
@@ -1490,10 +1490,10 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
  Also returns the size class the animal was sorted into so that condition factors can be stored
  for that animal in the entries for that size class
  */
-void Sort_Length_Weight(MSEBoxModel *bm, int casetype, int flag, int ni, int z, int i, int fishery_id, double l, double num, double w, int ci, int id,
+void Sort_Length_Weight(MSEBoxModel *bm, int casetype, int flag, int ni, int z, int i, int fishery_id, FPTYPE l, FPTYPE num, FPTYPE w, int ci, int id,
 		int *lengthclass, FILE *ofp) {
 	int chk = 0, k = 0;
-	double val = 0, q = 0;
+	FPTYPE val = 0, q = 0;
 
 	while ((chk == 0) && (k < ci)) {
 		val = FunctGroupArray[i].speciesParams[allometic_bin_start_id] + FunctGroupArray[i].speciesParams[allometic_bin_size_id] * (k + 1);
@@ -1550,9 +1550,9 @@ void Sort_Length_Weight(MSEBoxModel *bm, int casetype, int flag, int ni, int z, 
 /**
  * \brief Age sampled fish and create age length key
  */
-void Length_Age_Key(MSEBoxModel *bm, int z, int i, int ni, double l, int c, int cmax, double n, int id) {
+void Length_Age_Key(MSEBoxModel *bm, int z, int i, int ni, FPTYPE l, int c, int cmax, FPTYPE n, int id) {
 	int chk = 0, k = 0, samplec;
-	double val, sample;
+	FPTYPE val, sample;
 
 	sample = Assess_Add_Error(flagage, c, k_avgage, k_varage);
 	samplec = (int) (sample);
@@ -1573,8 +1573,8 @@ void Length_Age_Key(MSEBoxModel *bm, int z, int i, int ni, double l, int c, int 
 	}
 }
 
-double Assess_Add_Error(int er_case, double true_val, double a, double v) {
-	double rndnum, ans, step1, step2, step3;
+FPTYPE Assess_Add_Error(int er_case, FPTYPE true_val, FPTYPE a, FPTYPE v) {
+	FPTYPE rndnum, ans, step1, step2, step3;
 	int idum;
 
 	return true_val;
@@ -1608,8 +1608,8 @@ double Assess_Add_Error(int er_case, double true_val, double a, double v) {
 	return (ans);
 }
 
-double Get_Length(double w, int sp) {
-	double ans, wgt, w_on_a, lt, bpow;
+FPTYPE Get_Length(FPTYPE w, int sp) {
+	FPTYPE ans, wgt, w_on_a, lt, bpow;
 
 	wgt = w * 5.7 * mg_2_g;
 	w_on_a = wgt / FunctGroupArray[sp].speciesParams[allometic_li_a_id];
@@ -1624,8 +1624,8 @@ double Get_Length(double w, int sp) {
 /**
  * Never used.
  */
-double Get_Weight(double l, int sp) {
-	double ans, wgt, bpow;
+FPTYPE Get_Weight(FPTYPE l, int sp) {
+	FPTYPE ans, wgt, bpow;
 
 	bpow = FunctGroupArray[sp].speciesParams[allometic_li_b_id];
 	wgt = FunctGroupArray[sp].speciesParams[allometic_li_a_id] * pow(l, bpow);
@@ -1634,10 +1634,10 @@ double Get_Weight(double l, int sp) {
 	return (ans);
 }
 
-double Selectivity(MSEBoxModel *bm, double li, int i, double av, int err, FILE *ofp) {
+FPTYPE Selectivity(MSEBoxModel *bm, FPTYPE li, int i, FPTYPE av, int err, FILE *ofp) {
 
 	int q_curve;
-	double ans, q_lsm, q_sigma, step1, step2, step3, raw, sample, bpow, apow;
+	FPTYPE ans, q_lsm, q_sigma, step1, step2, step3, raw, sample, bpow, apow;
 
 	q_curve = (int) (bm->FISHERYprms[i][assess_selcurve_id]);
 	q_lsm = bm->FISHERYprms[i][q_lsm_id];

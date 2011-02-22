@@ -123,7 +123,7 @@ void Diet_Indices(MSEBoxModel *bm) {
  */
 void Calc_Discards(MSEBoxModel *bm, int z, int id) {
 	int j;
-	double discards, catches;
+	FPTYPE discards, catches;
 
 	discards = 0.0;
 	catches = 0.0;
@@ -171,8 +171,8 @@ void Calc_Discards(MSEBoxModel *bm, int z, int id) {
  */
 void Calc_PBR(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 	int j;
-	double Fr, Nmin, PBR, step1;
-	double Totbiom, Nj;
+	FPTYPE Fr, Nmin, PBR, step1;
+	FPTYPE Totbiom, Nj;
 	Fr = 0.5;
 
 	for (j = 0; j < bm->K_num_tot_sp; j++) {
@@ -227,7 +227,7 @@ void Calc_PBR(MSEBoxModel *bm, int z, int id, FILE *ofp) {
  *  size of the animals caught.
  */
 void Calc_Max_Size(MSEBoxModel *bm, int z, int id) {
-	double totcatch, maxlngth, wgt, lmax, maxwgt, maxlngth1, maxlngth2, prop;
+	FPTYPE totcatch, maxlngth, wgt, lmax, maxwgt, maxlngth1, maxlngth2, prop;
 	int i, j;
 
 	/* Method 1 */
@@ -312,7 +312,7 @@ void Calc_Max_Size(MSEBoxModel *bm, int z, int id) {
  */
 void Calc_Size_Mature_And_Condn(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 	int j, k, indx;
-	double step1, step2, wgt, lngth, coefft, stepA;
+	FPTYPE step1, step2, wgt, lngth, coefft, stepA;
 
 	for (indx = 0; indx < bm->K_num_tot_sp; indx++) {
 		if (FunctGroupArray[indx].isVertebrate == TRUE) {
@@ -414,7 +414,7 @@ void Calc_Size_Mature_And_Condn(MSEBoxModel *bm, int z, int id, FILE *ofp) {
  */
 void Calc_Size_Spectra(MSEBoxModel *bm, int z, int id) {
 	int j, k, bin, sizeclass, nextbin, bincount, startbin, sp, nbin, nbinbig, nbinleft, staysmall, staybig, sizeclasstransit, nextbinB, startbinbig;
-	double wgt, prop_bin, binbita, numbin, numbinB, prop_binB, biK_num_sizeleft, binsze;
+	FPTYPE wgt, prop_bin, binbita, numbin, numbinB, prop_binB, biK_num_sizeleft, binsze;
 	int pelbinbird = bm->K_num_pelbin - 4;
 	int pelbinbig = bm->K_num_pelbin - 11;
 
@@ -912,7 +912,7 @@ void Calc_ABC(MSEBoxModel *bm, int z, int id) {
  */
 void Calc_Hab_Complx(MSEBoxModel *bm, int z, int id) {
 	int sp = 0;
-	double step1, step2;
+	FPTYPE step1, step2;
 
 	step1 = 0.0;
 	step2 = 0.0;
@@ -951,7 +951,7 @@ void Calc_Hab_Complx(MSEBoxModel *bm, int z, int id) {
  */
 void Calc_Reprod_Success(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 	int k, chrt, sp, matage, jj;
-	double step1, step2, step3, newnums, scalarsum;
+	FPTYPE step1, step2, step3, newnums, scalarsum;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if(FunctGroupArray[sp].invert_type == BIRD || FunctGroupArray[sp].invert_type == MAMMAL){
@@ -1048,7 +1048,7 @@ void Calc_Monbet(MSEBoxModel *bm, int z, int id)
  */
 void Calc_PD_Ratio(MSEBoxModel *bm, int z, int id) {
 	int sp;
-	double step1, step2;
+	FPTYPE step1, step2;
 
 	step1 = 0.0;
 	step2 = 0.0;
@@ -1172,7 +1172,7 @@ void Calc_PD_Ratio(MSEBoxModel *bm, int z, int id) {
  */
 void Calc_Nppb(MSEBoxModel *bm, int z, int id) {
 	int sp;
-	double step1, step2, stepinv, stepvert;
+	FPTYPE step1, step2, stepinv, stepvert;
 
 	step1 = 0.0;
 	step2 = 0.0;
@@ -1221,7 +1221,7 @@ void Calc_Nppb(MSEBoxModel *bm, int z, int id) {
  */
 void Calculate_Phys_SD(MSEBoxModel *bm, int z) {
 	int i;
-	double mean, step1, step2;
+	FPTYPE mean, step1, step2;
 
 	for (i = 0; i < num_sampled_phy_id; i++) {
 		mean = cvphys[0][i][z] / (cvphys[2][i][z] + TINY);
@@ -1238,8 +1238,8 @@ void Calculate_Phys_SD(MSEBoxModel *bm, int z) {
  */
 void Calc_CV(MSEBoxModel *bm, int z) {
 	int j;
-	double mean, step1, step2, cv;
-	double sigma;
+	FPTYPE mean, step1, step2, cv;
+	FPTYPE sigma;
 
 	cvt[z] = 0.0;
 
@@ -1271,9 +1271,9 @@ void Calc_CV(MSEBoxModel *bm, int z) {
  * avgtl[6][z] = mean trophic level of vertebrates
  * avgtl[8][z] = mean trophic level of vertebrates using a constant trophic level for each group
  */
-void Calc_Avgtl(MSEBoxModel *bm, double ***tl, int id, FILE *ofp) {
+void Calc_Avgtl(MSEBoxModel *bm, FPTYPE ***tl, int id, FILE *ofp) {
 	int z, bb, b, a, sp, stage;
-	double catches, sample, d, biom, totcatch, totbiom, catchesST, biomST, totcatchA, totcatchAST, biomA, biomAST;
+	FPTYPE catches, sample, d, biom, totcatch, totbiom, catchesST, biomST, totcatchA, totcatchAST, biomA, biomAST;
 	int habitat;
 
 	if (bm->dayt == bm->tassessstart) {
@@ -1434,9 +1434,9 @@ void Calc_Avgtl(MSEBoxModel *bm, double ***tl, int id, FILE *ofp) {
 /**
  * \brief This calculates trophic spectra (bins catches based on trophic level rounded to halves e.g 2, 2.5, 3, 3.5 etc)
  */
-void Calc_Trophic_Spectra(MSEBoxModel *bm, double ***tl, int id) {
+void Calc_Trophic_Spectra(MSEBoxModel *bm, FPTYPE ***tl, int id) {
 	int z, bb, b, a, sp, tlindx;
-	double sample, d;
+	FPTYPE sample, d;
 	int stage;
 
 	for (z = 0; z < bm->nfzones + 1; z++)
@@ -1548,11 +1548,11 @@ void Calc_Trophic_Spectra(MSEBoxModel *bm, double ***tl, int id) {
 }
 /**
  * \brief  This calculates  Diversity indices
- * For functional diversity double count non-planktivorous fish and sharks as diet changes with age
+ * For functional diversity FPTYPE count non-planktivorous fish and sharks as diet changes with age
  */
 void Calc_Div(MSEBoxModel *bm, FILE *ofp) {
 	int z, bb, b, chrt, rank, nagemat_sp;
-	double sample;
+	FPTYPE sample;
 	int sp, j;
 
 	for (z = 0; z < bm->nfzones; z++) {
@@ -1638,9 +1638,9 @@ void Calc_Div(MSEBoxModel *bm, FILE *ofp) {
 	return;
 }
 
-static void Calculate_DietIO(MSEBoxModel *bm, double ***tl, double ****diet, int index) {
+static void Calculate_DietIO(MSEBoxModel *bm, FPTYPE ***tl, FPTYPE ****diet, int index) {
 	int pred, predStage, prey, preyStage;
-	double step1, step2;
+	FPTYPE step1, step2;
 
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 		if (FunctGroupArray[pred].isAssessed == TRUE) {
@@ -1675,7 +1675,7 @@ static void Calculate_DietIO(MSEBoxModel *bm, double ***tl, double ****diet, int
 /**
  * \brief This calculates Ominivory Index for each group
  */
-void Calc_OI(MSEBoxModel *bm, double ***tl, double ****indiet, double ****offdiet, double ****totdiet) {
+void Calc_OI(MSEBoxModel *bm, FPTYPE ***tl, FPTYPE ****indiet, FPTYPE ****offdiet, FPTYPE ****totdiet) {
 
 	/* Calculate OI and avgOI */
 	Calculate_DietIO(bm, tl, indiet, 0);
@@ -1692,7 +1692,7 @@ void Calc_OI(MSEBoxModel *bm, double ***tl, double ****indiet, double ****offdie
  */
 void Calc_SOI(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 	int pred, predStage, zz;
-	double tot, step3, step4, step5, sigma, d, oij, sysom, sysdenom, min;
+	FPTYPE tot, step3, step4, step5, sigma, d, oij, sysom, sysdenom, min;
 
 	if (z == bm->nfzones) {
 		/* Determine overall minimum consumption */

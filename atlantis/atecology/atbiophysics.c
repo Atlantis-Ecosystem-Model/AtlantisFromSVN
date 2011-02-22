@@ -24,7 +24,7 @@
 
  20-07-2009 Bec Gorton
  Fixed a bug in the Box_Light_Process code. This was missing the line:
- Y1 = (double*) pBox->sm.tr[pBox->sm.topk];
+ Y1 = (FPTYPE*) pBox->sm.tr[pBox->sm.topk];
  to set the Y1 value to point to teh top of the sediment layer.
  Thus the light value at the last water column (0) was being over written.
 
@@ -145,24 +145,24 @@
  *	should be zero.
  */
 void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
-	double DepthBotm = 0; /* Depth from water surface to the current cell bottom */
+	FPTYPE DepthBotm = 0; /* Depth from water surface to the current cell bottom */
 	int ij = 0;
-	double *Y1 = 0; /*Pointer to initial variables of a WC cell */
-	double Kd = 0; /* Light Attenuation */
-	double Io = 0; /* Defult light depth - not used yet so set to zero */
-	double dz = 0; /* depth of a cell */
-	double lighttop, lightbot, lightsurf, midwater_dz;
-	double DON, DL, DR;
-	double totdepth = pBox->botz;
-	double phytoBiomass = 0.0;
+	FPTYPE *Y1 = 0; /*Pointer to initial variables of a WC cell */
+	FPTYPE Kd = 0; /* Light Attenuation */
+	FPTYPE Io = 0; /* Defult light depth - not used yet so set to zero */
+	FPTYPE dz = 0; /* depth of a cell */
+	FPTYPE lighttop, lightbot, lightsurf, midwater_dz;
+	FPTYPE DON, DL, DR;
+	FPTYPE totdepth = pBox->botz;
+	FPTYPE phytoBiomass = 0.0;
 	int guild, sp;
-	double layerSEDValue = 0.0;
+	FPTYPE layerSEDValue = 0.0;
 
 	int numwclayer = pBox->nz; /* Number of cells in WC */
 	int numsmlayer = pBox->sm.nz; /* Number of cells in Sm */
 
-	double addepth, adfactor, derivative, ddepth, KI_aint;
-	//double KI_PL_aint, KI_PS_aint, KI_MB_aint, KI_DF_aint;
+	FPTYPE addepth, adfactor, derivative, ddepth, KI_aint;
+	//FPTYPE KI_PL_aint, KI_PS_aint, KI_MB_aint, KI_DF_aint;
 
 	if (verbose > 1) {
 		printf("Light levels are assessed\n");
@@ -196,7 +196,7 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	/* Calculate thickness and light intensity on surfaces of water column cells */
 	/* Loop for all water column cells */
 	for (ij = numwclayer - 1; ij > -1; ij--) {
-		Y1 = (double*) pBox->tr[ij];
+		Y1 = (FPTYPE*) pBox->tr[ij];
 
 		DON = Y1[DON_i];
 		DL = Y1[FunctGroupArray[LabDetIndex].totNTracers[0]];
@@ -222,7 +222,7 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 			layerSEDValue = Y1[SED_i] * k_SED;
 
 		if (verbose > 1) {
-			fprintf(llogfp, "Calculating light coefficient due to sediment box %d:%d - k_SED = %e, Sed Tracer = %e, sediment light coefficient = %e\n",
+			fprintf(llogfp, "Calculating light coefficient due to sediment box %d:%d - k_SED = %Le, Sed Tracer = %Le, sediment light coefficient = %Le\n",
 					pBox->n, ij, k_SED, Y1[SED_i], layerSEDValue);
 		}
 		/*
@@ -234,7 +234,7 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 			Kd = k_w_shallow + k_PN * phytoBiomass + k_DON * DON + k_DL * (DL + DR) + k_IS + layerSEDValue;
 
 		if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
-			fprintf(llogfp, "phytoBiomass = %.20e, Kd = %.20e\n", phytoBiomass, Kd);
+			fprintf(llogfp, "phytoBiomass = %.20Le, Kd = %.20Le\n", phytoBiomass, Kd);
 		}
 
 		/* Water-column overloading of unused diagnostic  */
@@ -264,14 +264,14 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 					Y1[FunctGroupArray[sp].invertProps->Light_Adaptn_TracerID] = KIOP_shift * KI_aint;
 				}
 			}
-//			KI_MB_aint = derivative - Y1[Light_Adaptn_MB_i];
-//			KI_PL_aint = derivative - Y1[Light_Adaptn_PL_i];
-//			KI_PS_aint = derivative - Y1[Light_Adaptn_PS_i];
-//			KI_DF_aint = derivative - Y1[Light_Adaptn_DF_i];
-//			Y1[Light_Adaptn_MB_i] += KIOP_shift * KI_MB_aint;
-//			Y1[Light_Adaptn_PL_i] += KIOP_shift * KI_PL_aint;
-//			Y1[Light_Adaptn_PS_i] += KIOP_shift * KI_PS_aint;
-//			Y1[Light_Adaptn_DF_i] += KIOP_shift * KI_DF_aint;
+			//			KI_MB_aint = derivative - Y1[Light_Adaptn_MB_i];
+			//			KI_PL_aint = derivative - Y1[Light_Adaptn_PL_i];
+			//			KI_PS_aint = derivative - Y1[Light_Adaptn_PS_i];
+			//			KI_DF_aint = derivative - Y1[Light_Adaptn_DF_i];
+			//			Y1[Light_Adaptn_MB_i] += KIOP_shift * KI_MB_aint;
+			//			Y1[Light_Adaptn_PL_i] += KIOP_shift * KI_PL_aint;
+			//			Y1[Light_Adaptn_PS_i] += KIOP_shift * KI_PS_aint;
+			//			Y1[Light_Adaptn_DF_i] += KIOP_shift * KI_DF_aint;
 		}
 
 		lightbot = lighttop * exp(-Kd * dz);
@@ -298,11 +298,16 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 			break;
 		}
 
+		/* Check we have calculated a valid light values */
+		if (!(_finite(Y1[Light_i]))) {
+			quit("Box_Light_Process - box: %d, layer: %d Invalid Light value calculated.\n",
+					pBox->n, ij);
+		}
 		lighttop = lightbot;
 	}
 
 	/* Save light intensity on surface of the first sediment cell. */
-	Y1 = (double*) pBox->sm.tr[pBox->sm.topk];
+	Y1 = (FPTYPE*) pBox->sm.tr[pBox->sm.topk];
 	switch (bm->flaglightopt) {
 	case light_orig:
 		lightbot = lightsurf * exp(-Kd * midwater_dz);
@@ -339,9 +344,14 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 		assert((_finite(Y1[Light_i])));
 	}
 
+	if (!(_finite(Y1[Light_i]))) {
+				quit("Box_Light_Process - box: %d. Invalid light value calculated for the sediment layer.\n",
+						pBox->n);
+			}
+
 	/* from the second sediment cell, LightIntensity is 0. */
 	for (ij = pBox->sm.topk + 1; ij < numsmlayer; ij++) {
-		Y1 = (double*) pBox->sm.tr[ij];
+		Y1 = (FPTYPE*) pBox->sm.tr[ij];
 		Y1[Light_i] = 0.0;
 	}
 	return;
@@ -359,10 +369,10 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
  */
 void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox) {
 	int ij = 0;
-	double smLayerThick; /* Thickness of sediment layer */
-	double *Y1, /* Pointer to initial variables of a water column cell */
+	FPTYPE smLayerThick; /* Thickness of sediment layer */
+	FPTYPE *Y1, /* Pointer to initial variables of a water column cell */
 	*Y2; /* Pointer to initial variables of a sediment cell */
-	double O2_bottomH2O, O2_sed, O2activity, irrigenh, turbenh, newO2;
+	FPTYPE O2_bottomH2O, O2_sed, O2activity, irrigenh, turbenh, newO2;
 
 	if (verbose > 1)
 		printf("Oxygen levels are assessed\n");
@@ -372,13 +382,13 @@ void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox) {
 
 	/* Get value of oxygen in the bottom water */
 	ij = 0;
-	Y1 = (double*) pBox->tr[ij];
+	Y1 = (FPTYPE*) pBox->tr[ij];
 
 	O2_bottomH2O = Y1[Oxygen_i];
 
 	/* Get value of oxygen in the sediment */
 	ij = pBox->sm.topk;
-	Y2 = (double*) pBox->sm.tr[ij];
+	Y2 = (FPTYPE*) pBox->sm.tr[ij];
 	smLayerThick = -pBox->sm.gridz[ij + 1];
 
 	O2_sed = Y2[Oxygen_i];
@@ -411,19 +421,19 @@ void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox) {
  *	\brief Calculate current temperature at current depth at current time
  *
  */
-void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel,
-		double *ansH2Otemp, FILE *llogfp) {
+void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth, int clayer, FPTYPE midpoint, int flagmodel,
+		FPTYPE *ansH2Otemp, FILE *llogfp) {
 	int i, now_change, past_change, checked_already;
-	double surfH2Otemp, deepH2Otemp, basetemp, end_date, TmultA, TmultB, Tstart, Tperiod, T_scale, base_salt, SmultA, SmultB, Sstart, Speriod, S_scale,
+	FPTYPE surfH2Otemp, deepH2Otemp, basetemp, end_date, TmultA, TmultB, Tstart, Tperiod, T_scale, base_salt, SmultA, SmultB, Sstart, Speriod, S_scale,
 			ansSalt, Vmult;
-	double *Y1; /* Pointer to initial variables of a WC cell */
+	FPTYPE *Y1; /* Pointer to initial variables of a WC cell */
 
-	Y1 = (double*) pBox->tr[clayer];
+	Y1 = (FPTYPE*) pBox->tr[clayer];
 
 	checked_already = bm->checkedalready[pBox->n][clayer + flagmodel * bm->wcnz];
 	*ansH2Otemp = 15.0;
 
-	//fprintf(llogfp,"Time: %e, box: %d, basetemp: %e\n", bm->dayt, pBox->n, basetemp);
+	//fprintf(llogfp,"Time: %Le, box: %d, basetemp: %Le\n", bm->dayt, pBox->n, basetemp);
 
 	/* Regression and southern hemisphere */
 	if ((bm->flagmodeltemp == 1) && (!bm->flaghemisphere)) {
@@ -441,7 +451,7 @@ void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclaye
 		basetemp = Y1[Temp_i];
 	}
 
-	//fprintf(llogfp,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, flaghemisphere: %d (Y1: %e)\n",
+	//fprintf(llogfp,"Time: %Le, box: %d, basetemp: %Le, flagmodeltemp: %d, flaghemisphere: %d (Y1: %Le)\n",
 	//	bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flaghemisphere, Y1[Temp_i]);
 
 
@@ -478,14 +488,14 @@ void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclaye
 				}
 			}
 
-			fprintf(llogfp, "TmultA = %e\n", TmultA);
-			fprintf(llogfp, "TmultB = %e\n", TmultB);
-			fprintf(llogfp, "Tstart = %e\n", Tstart);
-			fprintf(llogfp, "Tperiod = %e\n", Tperiod);
+			fprintf(llogfp, "TmultA = %Le\n", TmultA);
+			fprintf(llogfp, "TmultB = %Le\n", TmultB);
+			fprintf(llogfp, "Tstart = %Le\n", Tstart);
+			fprintf(llogfp, "Tperiod = %Le\n", Tperiod);
 
 			/* Correct for differential effects with depth */
 			T_scale *= Vmult;
-			fprintf(llogfp, "T_scale = %.20e\n", T_scale);
+			fprintf(llogfp, "T_scale = %.20Le\n", T_scale);
 		} else {
 			T_scale = 1.0;
 		}
@@ -506,7 +516,7 @@ void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclaye
 			surfH2Otemp = basetemp * T_scale;
 		}
 
-		//fprintf(llogfp,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, bm->flagseason: %d, surfH2Otemp: %e, T_scale: %e\n",
+		//fprintf(llogfp,"Time: %Le, box: %d, basetemp: %Le, flagmodeltemp: %d, bm->flagseason: %d, surfH2Otemp: %Le, T_scale: %Le\n",
 		//	bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flagseason, surfH2Otemp, T_scale);
 
 

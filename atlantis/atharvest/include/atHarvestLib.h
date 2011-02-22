@@ -39,8 +39,8 @@ void Harvest_Update_Temp_Catch_Array(MSEBoxModel *bm, FILE *llogfp);
 /* Harvest Index functions - writing and set/get functions */
 void Harvest_Init_Index_Output(MSEBoxModel *bm, FILE *outputFile);
 void Harvest_Write_Harvest_Index(MSEBoxModel *bm, int nf, FILE *outputFile);
-void Harvest_Set_Harvest_Index(MSEBoxModel *bm, int nf, int index, double value);
-double Harvest_Get_Harvest_Index(MSEBoxModel *bm, int nf, int index);
+void Harvest_Set_Harvest_Index(MSEBoxModel *bm, int nf, int index, FPTYPE value);
+FPTYPE Harvest_Get_Harvest_Index(MSEBoxModel *bm, int nf, int index);
 
 /* Public Functions*/
 void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp);
@@ -48,25 +48,25 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp);
 void Harvest_Update_Temp_Catch_Array(MSEBoxModel *bm, FILE *llogfp);
 
 void Harvest_Set_Fishery_Active(MSEBoxModel *bm, FILE *llogfp);
-void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SC, double RC, double NUMS, double **FishingRes,
-		double *numsdead, double *waste);
+void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE SC, FPTYPE RC, FPTYPE NUMS, FPTYPE **FishingRes,
+		FPTYPE *numsdead, FPTYPE *waste);
 int Harvest_Get_Num_Gear_Changes(MSEBoxModel *bm, int nf, FILE *llogfp);
-void Harvest_Update_Total_Catch(MSEBoxModel *bm, double *FishTracers, int habitat, FILE *llogfp);
+void Harvest_Update_Total_Catch(MSEBoxModel *bm, FPTYPE *FishTracers, int habitat, FILE *llogfp);
 void Harvest_Allocate_FStat_Arrays(MSEBoxModel *bm);
 void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp); /* Dummy routine to use when biology turned off so can quickly test fisheries */
 void Harvest_Update_Habitat_Overlap(MSEBoxModel *bm, int b);
-void 	Harvest_Scale_Q(MSEBoxModel *bm, int species, int fishery, double start, double period, double mult ,FILE *llogfp);
+void 	Harvest_Scale_Q(MSEBoxModel *bm, int species, int fishery, FPTYPE start, FPTYPE period, FPTYPE mult ,FILE *llogfp);
 
 
 /* Discards information */
-double Harvest_Get_Fixed_Cohort_Discard(int sp, int nf, int chrt, FILE *llogfp);
+FPTYPE Harvest_Get_Fixed_Cohort_Discard(int sp, int nf, int chrt, FILE *llogfp);
 
 /* Catch information */
-double Harvest_Get_TotCumCatch(int sp, int nf);
+FPTYPE Harvest_Get_TotCumCatch(int sp, int nf);
 
 /* Reading in and recalculating time series data */
 void Harvest_Read_Time_Series(char *name, char *tsname, char *t_units, FisheryTimeSeries **ts, int *nts, int *typets);
-void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, double **sptotden, int sp, int decdis, FILE *llogfp);
+void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, FPTYPE **sptotden, int sp, int decdis, FILE *llogfp);
 void Harvest_Free_Time_Series(FisheryTimeSeries *fts, int nnts);
 
 

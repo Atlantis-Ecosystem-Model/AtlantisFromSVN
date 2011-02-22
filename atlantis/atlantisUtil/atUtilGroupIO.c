@@ -725,7 +725,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		i_free1d(FunctGroupArray[i].DiscardedByFisheryTracers);
 
 		free(FunctGroupArray[i].processProps);
-		d_free1d(FunctGroupArray[i].speciesParams);
+		free1d(FunctGroupArray[i].speciesParams);
 
 		/* Free the group type dependant arrays */
 		switch (FunctGroupArray[i].groupType) {

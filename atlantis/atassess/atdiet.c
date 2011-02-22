@@ -57,11 +57,11 @@
 #include <sjwlib.h>
 #include "atsample.h"
 
-int Doolittle_LU_Decomposition(double *A, int n);
-int Doolittle_LU_Solve(double *LU, double B[], double x[], int n);
-static void Multinomial(MSEBoxModel *bm, int n, double **p, int **count, int m, int numStages, int pred);
+int Doolittle_LU_Decomposition(FPTYPE *A, int n);
+int Doolittle_LU_Solve(FPTYPE *LU, FPTYPE B[], FPTYPE x[], int n);
+static void Multinomial(MSEBoxModel *bm, int n, FPTYPE **p, int **count, int m, int numStages, int pred);
 
-static void Sample_Diet(MSEBoxModel *bm, double ****targetArray) {
+static void Sample_Diet(MSEBoxModel *bm, FPTYPE ****targetArray) {
 	int pred, predStage, prey, preyStage;
 	int maxPredStage;
 	int K_num_stomaches_small = (int) (ceil(K_num_stomaches / 100.0));
@@ -99,7 +99,7 @@ static void Sample_Diet(MSEBoxModel *bm, double ****targetArray) {
  */
 void Year_Of_Stomach(MSEBoxModel *bm, FILE *ofp) {
 	int bb, b;
-	double d;
+	FPTYPE d;
 
 	if (verbose)
 		fprintf(stderr, "Calculating diet matrix\n");
@@ -163,9 +163,9 @@ static void Set_Species_Avail_Food(MSEBoxModel *bm, int b, int pred, int predSta
 /**
  * \brief Normalise the given foodavail array.
  */
-void Normalise_AvailFood(MSEBoxModel *bm, double ****availfoodArray) {
+void Normalise_AvailFood(MSEBoxModel *bm, FPTYPE ****availfoodArray) {
 	int pred, predStage, prey, preyStage;
-	double sum, sumCheck;
+	FPTYPE sum, sumCheck;
 
 	/* Normalise the array so each column sums to one */
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
@@ -214,10 +214,10 @@ void Normalise_AvailFood(MSEBoxModel *bm, double ****availfoodArray) {
 void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 	int pred, chrt, prey = 0;
 	int predChrt;
-	double contrib, KLP_sp, KUP_sp;
+	FPTYPE contrib, KLP_sp, KUP_sp;
 	int predStage, preyStage;
-	double **contribvert;
-	double thisarea = bm->boxes[b].area;
+	FPTYPE **contribvert;
+	FPTYPE thisarea = bm->boxes[b].area;
 
 	if (verbose > 2)
 		fprintf(bm->logFile, "Setup_Avail_Food in box %d\n", b);
@@ -373,7 +373,7 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 					if (FunctGroupArray[prey].isAssessed == TRUE) {
 						for (predStage = 0; predStage < K_num_invageclass; predStage++)
 							for (preyStage = 0; preyStage < K_num_invageclass; preyStage++)
-								fprintf(ofp, "availfood[%s][%d][%s][%d]: %e, altavailfood[%d][%d][%d][%d]: %e\n", FunctGroupArray[pred].groupCode, predStage,
+								fprintf(ofp, "availfood[%s][%d][%s][%d]: %Le, altavailfood[%d][%d][%d][%d]: %Le\n", FunctGroupArray[pred].groupCode, predStage,
 										FunctGroupArray[prey].groupCode, predStage, availfood[pred][predStage][prey][predStage], pred, predStage, prey,
 										preyStage, altavailfood[pred][predStage][prey][predStage]);
 					}
@@ -383,17 +383,17 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 	}
 
 	/* Free up local memory */
-	d_free2d(contribvert);
+	free2d(contribvert);
 	return;
 
 }
 /**
  * \brief generating a sample from a multinomial
  */
-static void Multinomial(MSEBoxModel *bm, int n, double **p, int **count, int m, int numStages, int pred) {
+static void Multinomial(MSEBoxModel *bm, int n, FPTYPE **p, int **count, int m, int numStages, int pred) {
 
 	int i, bin, j, sp;
-	double u, lower, upper;
+	FPTYPE u, lower, upper;
 	int maxNumStages;
 	int flag = 0;
 
@@ -440,15 +440,15 @@ static void Multinomial(MSEBoxModel *bm, int n, double **p, int **count, int m, 
 	return;
 }
 
-void Calculate_Location_Trophic_Levels(MSEBoxModel *bm, double **tl, double ****diet, FILE *llogfp) {
+void Calculate_Location_Trophic_Levels(MSEBoxModel *bm, FPTYPE **tl, FPTYPE ****diet, FILE *llogfp) {
 	int pred, predStage, prey, preyStage;
-	//double ans = 0;
-	double *rhsmat;
-	double **sumDiet;
-	double **lhsmat;
+	//FPTYPE ans = 0;
+	FPTYPE *rhsmat;
+	FPTYPE **sumDiet;
+	FPTYPE **lhsmat;
 	int num_to_check;
 	int predMaxStage;
-	double *t;
+	FPTYPE *t;
 
 	/* Allocate and init the local arrays */
 	t = Util_Alloc_Init_1D_Double(2 * bm->K_num_tot_sp, 1.0);
@@ -485,7 +485,7 @@ void Calculate_Location_Trophic_Levels(MSEBoxModel *bm, double **tl, double ****
 
 				/*
 				if (fabs(sumDiet[pred][predStage] - 1.0) > TINY)
-					fprintf(llogfp, "Warning: sumdiet (%e) for %s doesn't add to 1.0, diff = %e\n", sumDiet[pred][predStage], FunctGroupArray[pred].groupCode,
+					fprintf(llogfp, "Warning: sumdiet (%Le) for %s doesn't add to 1.0, diff = %Le\n", sumDiet[pred][predStage], FunctGroupArray[pred].groupCode,
 							sumDiet[pred][predStage] - 1.0);
 							*/
 			}
@@ -528,9 +528,9 @@ void Calculate_Location_Trophic_Levels(MSEBoxModel *bm, double **tl, double ****
 		}
 	}
 
-	d_free2d(lhsmat);
-	d_free1d(rhsmat);
-	d_free2d(sumDiet);
+	free2d(lhsmat);
+	free1d(rhsmat);
+	free2d(sumDiet);
 	free(t);
 
 }
@@ -542,7 +542,7 @@ void Calculate_Location_Trophic_Levels(MSEBoxModel *bm, double **tl, double ****
  *
  * Assumes coefftmat[pred][prey] and diet[pred][prey]
  */
-void Calculate_Trophic_Levels(MSEBoxModel *bm, double ***tl, double ****indiet, double ****offdiet, double ****totdiet, FILE *ofp) {
+void Calculate_Trophic_Levels(MSEBoxModel *bm, FPTYPE ***tl, FPTYPE ****indiet, FPTYPE ****offdiet, FPTYPE ****totdiet, FILE *ofp) {
 
 	if (verbose)
 		fprintf(stderr, "Calculating inshore trophic levels\n");
@@ -572,7 +572,7 @@ void Calculate_Trophic_Levels(MSEBoxModel *bm, double ***tl, double ****indiet, 
  * is a diet entry for adults and another for juveniles
  */
 void Set_Preference_Matrix(MSEBoxModel *bm, FILE *ofp) {
-	double sum;
+	FPTYPE sum;
 	int pred, predStage, prey, preyStage;
 	int habitat;
 

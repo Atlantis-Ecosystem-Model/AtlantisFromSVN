@@ -26,7 +26,7 @@
  */
 void ReadPrescribedEffortDistributionXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int fisheryIndex, b, season;
 	xmlNodePtr attributeNode, fisheryNode;
 	char str[100];
@@ -56,7 +56,7 @@ void ReadPrescribedEffortDistributionXML(MSEBoxModel *bm, char *fileName, xmlNod
 
 			for (b = 0; b < bm->nbox; b++) {
 				bm->Effort_hdistrib[b][fisheryIndex][season - 1] = values[b];
-				//fprintf(bm->logFile, "bm->Effort_hdistrib[%d][%d][%d] = %e\n", b, fisheryIndex, season, bm->Effort_hdistrib[b][fisheryIndex][season]);
+				//fprintf(bm->logFile, "bm->Effort_hdistrib[%d][%d][%d] = %Le\n", b, fisheryIndex, season, bm->Effort_hdistrib[b][fisheryIndex][season]);
 			}
 
 			free(values);
@@ -69,7 +69,7 @@ void ReadPrescribedEffortDistributionXML(MSEBoxModel *bm, char *fileName, xmlNod
  *
  */
 void readEffortPenaltyXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
-	double *values = 0;
+	FPTYPE *values = 0;
 	int fisheryIndex, b;
 	xmlNodePtr attributeNode;
 
@@ -101,7 +101,7 @@ void readEffortPenaltyXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
  *
  */
 void readPortXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int paramID) {
-	double *values = 0;
+	FPTYPE *values = 0;
 	int b;
 
 	if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, parent, no_checking, paramName, &values, bm->K_num_ports) == FALSE) {
@@ -119,7 +119,7 @@ void readBiMonthlyXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	int guild;
 	xmlNodePtr attributeGroup, speciesNode;
 	int region;
-	double *values = 0;
+	FPTYPE *values = 0;
 	int b;
 	char str[STRLEN];
 
@@ -153,7 +153,7 @@ void readBiMonthlyXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 void readRegionalTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	int guild, i;
 	xmlNodePtr attributeGroup;
-	double *values = 0;
+	FPTYPE *values = 0;
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "RegionalTAC");
 	if (attributeGroup == NULL)
@@ -177,7 +177,7 @@ void readRegionalTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 void readBasketTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	int guild, i;
 	xmlNodePtr attributeGroup;
-	double *values = 0;
+	FPTYPE *values = 0;
 	int counter = 0;
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "BasketTAC");
@@ -210,7 +210,7 @@ void readBasketTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 void readCompanionSpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	int guild, i, b;
 	xmlNodePtr attributeGroup;
-	double *values = 0;
+	FPTYPE *values = 0;
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "CompanionSpecies");
 	if (attributeGroup == NULL)
@@ -239,7 +239,7 @@ void readCompanionSpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
  */
 void readEffortChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int paramID) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int fisheryIndex, b;
 	xmlNodePtr attributeNode;
 	int numChanges = 0;
@@ -277,7 +277,7 @@ void readEffortChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, cha
  */
 void readCellMPAStatusXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int fisheryIndex, b;
 	xmlNodePtr attributeNode;
 	int flagF, index;
@@ -327,7 +327,7 @@ void readCellMPAStatusXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
  */
 void readMPAEndangeredXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int fisheryIndex, b, thisday;
 	xmlNodePtr attributeNode;
 
@@ -358,7 +358,7 @@ void readMPAEndangeredXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
  qoverfished groups is set off */
 void readMPAOverFishedXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int speciesIndex, b;
 	xmlNodePtr attributeNode;
 
@@ -391,7 +391,7 @@ void readMPAOverFishedXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
  qoverfished groups is set off */
 void readPopulationChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int paramID) {
 
-	double *values = 0;
+	FPTYPE *values = 0;
 	int counter, b;
 	xmlNodePtr attributeNode;
 	int index;
@@ -696,13 +696,13 @@ void readSeaonalFisheryXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode)
 
 	int i;
 	xmlNodePtr groupingNode;
-	double *values = 0;
+	FPTYPE *values = 0;
 
 	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Seasonal_Fishery_Parameters");
 	if (groupingNode == NULL)
 		quit("readSeaonalFisheryXML: Seasonal_Fishery_Parameters attribute group not found in input file %s.\n", fileName);
 
-	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, groupingNode, integer_check, "RegSeason", (double **) &values, bm->K_num_reg) == FALSE){
+	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, groupingNode, integer_check, "RegSeason", (FPTYPE **) &values, bm->K_num_reg) == FALSE){
 		quit("Error: Unable to find parameter 'Seasonal_Fishery_Parameters/RegSeason' in input file %s\n",  fileName);
 	}
 	for (i = 0; i < bm->K_num_reg; i++) {
@@ -814,7 +814,7 @@ void readManagementChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 	//TODO: This might be a bug - should POP_changes be set to 0 intially?
 	POP_changes = 1;
 	for (i = 0; i < bm->K_num_ports; i++) {
-		POP_changes = (int) max ( (double) POP_changes, bm->Port_info[i][POP_num_changes_id] );
+		POP_changes = (int) max ( (FPTYPE) POP_changes, bm->Port_info[i][POP_num_changes_id] );
 	}
 
 	if (POP_changes > 0)
@@ -824,7 +824,7 @@ void readManagementChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 	if (bm->flagchangepop)
 		POP_max_num_changes = POP_changes + 1;
 
-	bm->POPchange = (double ***) alloc3d(3, POP_max_num_changes, bm->K_num_ports);
+	bm->POPchange = (FPTYPE ***) alloc3d(3, POP_max_num_changes, bm->K_num_ports);
 
 	readPopulationChangeXML(bm, fileName, childGroupingNode, "PortPopulationChangeStart", start_id);
 	readPopulationChangeXML(bm, fileName, childGroupingNode, "PortPopulationChangePeriod", period_id);

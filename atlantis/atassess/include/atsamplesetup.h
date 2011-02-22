@@ -28,71 +28,71 @@
 /* Parameter arrays */
 int    *InOffshorei = 0;
 
-double **detrit_import = 0;
-double ****dietpref = 0;
-double **DiscardFate = 0;
+FPTYPE **detrit_import = 0;
+FPTYPE ****dietpref = 0;
+FPTYPE **DiscardFate = 0;
 
 /* Data storage arrays */
-double *samplearea = 0;
-double *totalarea = 0;
-double *zonearea = 0;
+FPTYPE *samplearea = 0;
+FPTYPE *totalarea = 0;
+FPTYPE *zonearea = 0;
 int    *zoneboxes; /* The number of boxes in a zone */
 
-double ***biolbiom = 0;
-double **bioleat = 0;
-double **biolprod = 0;
-double ****biolVERTinfo = 0;
-double **phys = 0;
-double **physprocess = 0;
+FPTYPE ***biolbiom = 0;
+FPTYPE **bioleat = 0;
+FPTYPE **biolprod = 0;
+FPTYPE ****biolVERTinfo = 0;
+FPTYPE **phys = 0;
+FPTYPE **physprocess = 0;
 
 /* Sample storage arrays */
-double *****individVERTinfo = 0;
-double ****invstockinfo = 0;
-double ***pop_fraction = 0;
-double ***samplebiom = 0;
-double ****sampledetbiom;
-double ***sampleeat = 0;
-double ***samplephys = 0;
-double ***sampleprocess = 0;
-double ***sampleprod = 0;
-double ****stockinfo = 0;
+FPTYPE *****individVERTinfo = 0;
+FPTYPE ****invstockinfo = 0;
+FPTYPE ***pop_fraction = 0;
+FPTYPE ***samplebiom = 0;
+FPTYPE ****sampledetbiom;
+FPTYPE ***sampleeat = 0;
+FPTYPE ***samplephys = 0;
+FPTYPE ***sampleprocess = 0;
+FPTYPE ***sampleprod = 0;
+FPTYPE ****stockinfo = 0;
 
 /* Fisheries data arrays */
-double *****agebins = 0;
-double *****agelengthkey = 0;
-double *****fishery = 0;
-double **samplenums = 0;
-double ******sizebins = 0;
+FPTYPE *****agebins = 0;
+FPTYPE *****agelengthkey = 0;
+FPTYPE *****fishery = 0;
+FPTYPE **samplenums = 0;
+FPTYPE ******sizebins = 0;
 
 /* Diet info arrays */
-double ****inshorediet = 0;
-double ****intruediet = 0;
-double ****offshorediet = 0;
-double ****offtruediet = 0;
-double ****totareadiet = 0;
-double ****tottruediet = 0;
-double ***TL = 0;
-double ***trueTL = 0;
+FPTYPE ****inshorediet = 0;
+FPTYPE ****intruediet = 0;
+FPTYPE ****offshorediet = 0;
+FPTYPE ****offtruediet = 0;
+FPTYPE ****totareadiet = 0;
+FPTYPE ****tottruediet = 0;
+FPTYPE ***TL = 0;
+FPTYPE ***trueTL = 0;
 
 /* Data processing arrays */
-double ****altavailfood = 0;
-double ****availfood = 0;
-double ***biom = 0;
-double ***globalnums = 0;
-double ***oldbaby = 0;
-double **nums = 0;
-double *totn = 0;
-double ***totnums = 0;
-double **totsamplebiom = 0;
+FPTYPE ****altavailfood = 0;
+FPTYPE ****availfood = 0;
+FPTYPE ***biom = 0;
+FPTYPE ***globalnums = 0;
+FPTYPE ***oldbaby = 0;
+FPTYPE **nums = 0;
+FPTYPE *totn = 0;
+FPTYPE ***totnums = 0;
+FPTYPE **totsamplebiom = 0;
 
 /* Network calculation arrays */
-double ***biomnetwk = 0;
-double ***eatnetwk = 0;
-double ***exportnetwk = 0;
-double ***importnetwk = 0;
-double ***mortnetwk = 0;
-double ***prodnetwk = 0;
-double ***respnetwk = 0;
+FPTYPE ***biomnetwk = 0;
+FPTYPE ***eatnetwk = 0;
+FPTYPE ***exportnetwk = 0;
+FPTYPE ***importnetwk = 0;
+FPTYPE ***mortnetwk = 0;
+FPTYPE ***prodnetwk = 0;
+FPTYPE ***respnetwk = 0;
 
 /* Indice calculation arrays */
 int    **divsp = 0;
@@ -102,62 +102,62 @@ int    *numsort = 0;
 int    *permpivot = 0;
 int	   **stomachs = 0;
 
-double ***cvsample = 0;
-double ***cvphys = 0; /* Array to store coefficient variance values for the physical parameters that are sampled */
-double **globalfledge = 0;
-double **globalpd = 0;
-double **mineat = 0;
-double ***oi = 0;
-double **PBRglobal = 0;
-double *zasum = 0;
+FPTYPE ***cvsample = 0;
+FPTYPE ***cvphys = 0; /* Array to store coefficient variance values for the physical parameters that are sampled */
+FPTYPE **globalfledge = 0;
+FPTYPE **globalpd = 0;
+FPTYPE **mineat = 0;
+FPTYPE ***oi = 0;
+FPTYPE **PBRglobal = 0;
+FPTYPE *zasum = 0;
 
 /* Arrays to store the standard deviation of sampled values */
-double **physicalSigma;
+FPTYPE **physicalSigma;
 
 /* Indices arrays */
-double **avgtl = 0;
-double *cvt = 0;
-double ***endnums = 0;
-double ***endnumsbig = 0;
-double *disrate = 0;
-double **fledge = 0;
-double **habindx = 0;
-double **max_lngth = 0;
-double **monbet = 0;
-double **netwkindx = 0;
-double *nppb = 0;
-double **PBRcat = 0;
-double **pd = 0;
-double **pdcat = 0;
-double ***pelbin = 0;
-double **sedbin = 0;
-double *soi = 0;
-double ***trophspect = 0;
+FPTYPE **avgtl = 0;
+FPTYPE *cvt = 0;
+FPTYPE ***endnums = 0;
+FPTYPE ***endnumsbig = 0;
+FPTYPE *disrate = 0;
+FPTYPE **fledge = 0;
+FPTYPE **habindx = 0;
+FPTYPE **max_lngth = 0;
+FPTYPE **monbet = 0;
+FPTYPE **netwkindx = 0;
+FPTYPE *nppb = 0;
+FPTYPE **PBRcat = 0;
+FPTYPE **pd = 0;
+FPTYPE **pdcat = 0;
+FPTYPE ***pelbin = 0;
+FPTYPE **sedbin = 0;
+FPTYPE *soi = 0;
+FPTYPE ***trophspect = 0;
 
 int    **divindx = 0;
 
 /* Asessment arrays */
-double *BootResu = 0;
-double **CData = 0;
-double *CTData = 0;
-double **CPUEtrend = 0;
-double **F = 0;
-double **IData = 0;
-double *ITData = 0;
-double **IDatahat = 0;
-double **NEst = 0;
-double ***NResult = 0;
-double **num_nyr = 0;
-double **P = 0;
-double **PP = 0;
-double **Resu = 0;
-double *ResultToSort = 0;
-double *ResultSorted = 0;
-double *X = 0;
-double *XX = 0;
-double *Y = 0;
-double *YY = 0;
-double ****zoneVERTpopratio = 0;
+FPTYPE *BootResu = 0;
+FPTYPE **CData = 0;
+FPTYPE *CTData = 0;
+FPTYPE **CPUEtrend = 0;
+FPTYPE **F = 0;
+FPTYPE **IData = 0;
+FPTYPE *ITData = 0;
+FPTYPE **IDatahat = 0;
+FPTYPE **NEst = 0;
+FPTYPE ***NResult = 0;
+FPTYPE **num_nyr = 0;
+FPTYPE **P = 0;
+FPTYPE **PP = 0;
+FPTYPE **Resu = 0;
+FPTYPE *ResultToSort = 0;
+FPTYPE *ResultSorted = 0;
+FPTYPE *X = 0;
+FPTYPE *XX = 0;
+FPTYPE *Y = 0;
+FPTYPE *YY = 0;
+FPTYPE ****zoneVERTpopratio = 0;
 
 int *nbsSort = 0;
 

@@ -22,11 +22,11 @@
  void
  routine_name(blah,blahblah)
  int blah;
- double blahblah;
+ FPTYPE blahblah;
 
  to
 
- void routine_name(int blah, double blahblah)
+ void routine_name(int blah, FPTYPE blahblah)
 
  28/3/2005 Added checks using bm->do_availflag (flag indicating
  whether to do the check at all) and bm->tinfo[n].flagid (flag
@@ -48,17 +48,17 @@
 /* Prototypes */
 void get_hydro(MSEBoxModel *bm);
 FILE *initExportFile(MSEBoxModel *bm);
-void writeExports(FILE *fp, MSEBoxModel *bm, double ***dtr);
+void writeExports(FILE *fp, MSEBoxModel *bm, FPTYPE ***dtr);
 
 /*********************************************************************/
-void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
+void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp) {
 	int totnz, diffnz;
 	int b;
 	int k, startk;
 	long d;
 	int n;
-	double k_transcale, k_transcale_final, exchange_amt, e;
-	double tleft = bm->dt;
+	FPTYPE k_transcale, k_transcale_final, exchange_amt, e;
+	FPTYPE tleft = bm->dt;
 
 	if (verbose)
 		fprintf(stderr, "Entering transportBM\n");
@@ -69,7 +69,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 
 	/* Loop while more time remains in this transport time step */
 	while (tleft > 0) {
-		double dt;
+		FPTYPE dt;
 
 		/* Get more hydro data if necessary */
 		if (bm->hd.tleft <= 0)
@@ -114,7 +114,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 				totnz = bm->wcnz;
 
 			for (k = 0; k < totnz; k++) {
-				double dv = 0.0;
+				FPTYPE dv = 0.0;
 				/* Loop over destination cells */
 				for (d = 0; d < bm->hd.dsize; d++) {
 					if ((bp->edge_type == 2) && (bm->hd.exch[b][k][d] < 0)) // Reflective
@@ -123,9 +123,6 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 						exchange_amt = -bm->hd.exch[b][k][d];
 					else
 						exchange_amt = bm->hd.exch[b][k][d]; // Standard (everything else)
-
-					//printf("exchange_amt: %e (bm->hd.exch[%d][%d][%d]: %e), bm->hd.b[b][k][d]: %ld\n",
-					//	exchange_amt, b, k, d, bm->hd.exch[b][k][d], bm->hd.b[b][k][d]);
 
 					/* correct any difference in timesteps */
 					if (bm->hd.b[b][k][d] >= 0)
@@ -141,8 +138,10 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 					startk = k;
 				if (dv > bp->volume[startk]) {
 					/* More water going out of box than was in it!! */
-					if (verbose > 1)
-						fprintf(stderr, "transport: Exchange %f greater than volume %f at box %d k = %d\n", dv, bp->volume[startk], b, startk);
+					if (verbose > 1){
+						fprintf(stderr, "transport: Exchange %Lf greater than volume %Lf at box %d k = %d\n", dv, bp->volume[startk], b, startk);
+						abort();
+					}
 					/* Scale the exchanges to correct the problem. */
 					for (d = 0; d < bm->hd.dsize; d++) {
 						if (bm->hd.b[b][k][d] >= 0)
@@ -187,7 +186,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 
 					/*
 					 if ((bm->dayt < 10) || (bm->dayt > 580)){
-					 fprintf(llogfp,"Time: %e, amt: %e, b: %d, k: %d, d: %d, bb: %d, kk: %d\n",
+					 fprintf(llogfp,"Time: %Le, amt: %Le, b: %d, k: %d, d: %d, bb: %d, kk: %d\n",
 					 bm->dayt, bm->hd.exch[b][k][d], b, k, d, bm->hd.b[b][k][d], bm->hd.k[b][k][d]);
 					 }
 					 */
@@ -217,7 +216,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 						e = k_transcale_final * dt * exchange_amt / bm->hd.dt;
 
 						/*if(b == 10 || bb == 10)
-						 fprintf(bm->logFile, "transport: exchange %f from box%d-%d to box %d-%d (nz: %d) with k_transcale: %e\n",
+						 fprintf(bm->logFile, "transport: exchange %Lf from box%d-%d to box %d-%d (nz: %d) with k_transcale: %Le\n",
 						 e, b, k, bb, kk, bm->boxes[bb].nz, k_transcale_final);
 						 */
 						/* Add water to destination cell and subtract from source cell */
@@ -225,7 +224,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 							/* This destination cell doesn't exist - log an error and continue */
 							fprintf(
 									llogfp,
-									"WARNING - trying to advect water (amt: %e) to nonexistent box-layer combination (%d, %d) from box-layer (%d, %d) at time: %e (TofY: %d)\n",
+									"WARNING - trying to advect water (amt: %Le) to nonexistent box-layer combination (%d, %d) from box-layer (%d, %d) at time: %Le (TofY: %d)\n",
 									exchange_amt, bb, kk, b, k, bm->dayt, bm->TofY);
 						} else {
 							dvol[bb][kk] += e;
@@ -243,7 +242,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 								/**
 								 //if((bb == 9 || b == 9) && (!strcmp(bm->tinfo[n].name, "Diatom_N")))
 								 if(!strcmp(bm->tinfo[n].name, "NH3"))
-								 printf("exchanging %e (of %e => %e) %s from box %d layer %d to box %d layer %d with flowvol %e\n",
+								 printf("exchanging %Le (of %Le => %Le) %s from box %d layer %d to box %d layer %d with flowvol %Le\n",
 								 e*newwc[b][startk][n], newwc[b][startk][n]*bp->volume[startk], newwc[b][startk][n], bm->tinfo[n].name, b, startk, bb, kk, e);
 								 **/
 
@@ -286,16 +285,17 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 				bp->current_botz = 0.0;
 			for (k = 0; k < bp->nz; k++) {
 				/* Old and new volume values */
-				double oldvol = bp->volume[k];
-				double newvol = bp->volume[k] + dvol[b][k];
+				FPTYPE oldvol = bp->volume[k];
+				FPTYPE newvol = bp->volume[k] + dvol[b][k];
 
-				//fprintf(llogfp, "box:%d:%d, oldvol = %e, newvol = %e, volumeChange = %e\n", b, k, oldvol, newvol, dvol[b][k]);
+				//fprintf(bm->logFile, "bp->volume[k] = %.20Le, dvol[b][k] = %.20Le\n", bp->volume[k], dvol[b][k]);
+				//fprintf(llogfp, "box:%d:%d, oldvol = %Le, newvol = %Le, volumeChange = %Le\n", b, k, oldvol, newvol, dvol[b][k]);
 
 				/* New concentration for each water column tracer */
 				for (n = 0; n < bm->ntracer; n++) {
 					if (bm->tinfo[n].inwc) {
 						int can_be_moved = 1;
-						double newwat = 0;
+						FPTYPE newwat = 0;
 
 						/* Check if flag sensitive and then if actually active */
 						if ((bm->do_availflag && !bm->tinfo[n].flagid) || (bm->tinfo[n].partic && !bm->tinfo[n].passive))
@@ -310,17 +310,17 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 
 							newwat = (newwc[b][k][n] * oldvol + dtr[b][k][n]) / newvol;
 							if (newwat < 0) {
-								//printf("transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n]);
-								warn("transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",
+								//printf("transport: %s negative (was %.10Lg, now %.10Lg) at box %d layer %d\noldvol = %.10Lg, newvol = %.10Lg, dtr = %.10Lg\n",bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n]);
+								warn("transport: %s negative (was %.10Lg, now %.10Lg) at box %d layer %d\noldvol = %.10Lg, newvol = %.10Lg, dtr = %.10Lg\n",
 										bm->tinfo[n].name, newwc[b][k][n], newwat, b, k, oldvol, newvol, dtr[b][k][n]);
 								fprintf(llogfp,
-										"transport: %s negative (was %.10g, now %.10g) at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",
+										"transport: %s negative (was %.10Lg, now %.10Lg) at box %d layer %d\noldvol = %.10Lg, newvol = %.10Lg, dtr = %.10Lg\n",
 										bm->tinfo[n].name, newwc[b][k][n], newwat, b, k, oldvol, newvol, dtr[b][k][n]);
 							}
 
 							/**
 							 if(!strcmp(bm->tinfo[n].name, "NH3"))
-							 printf("transport: %s was %.10g, now %.10g at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",
+							 printf("transport: %s was %.10Lg, now %.10Lg at box %d layer %d\noldvol = %.10Lg, newvol = %.10Lg, dtr = %.10Lg\n",
 							 bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n]);
 							 **/
 						} else
@@ -388,15 +388,15 @@ FILE * initExportFile(MSEBoxModel *bm) {
 	return (fp);
 }
 
-void writeExports(FILE *fp, MSEBoxModel *bm, double ***dtr) {
+void writeExports(FILE *fp, MSEBoxModel *bm, FPTYPE ***dtr) {
 	int n = 0;
 
 	/* Write time */
-	fprintf(fp, "%.10g", bm->t);
+	fprintf(fp, "%.10Lg", bm->t);
 
 	/* Write values */
 	for (n = 0; n < bm->ntracer; n++)
-		fprintf(fp, " %.8g", dtr[0][0][n]);
+		fprintf(fp, " %.8Lg", dtr[0][0][n]);
 
 	/* New line */
 	fprintf(fp, "\n");

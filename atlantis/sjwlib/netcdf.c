@@ -175,7 +175,8 @@ int ncvarsize(int fid, int vid)
 	break;
 
     case NC_DOUBLE:
-	size=sizeof(double);
+	//size=sizeof(FPTYPE);
+    	size = sizeof(double);
 	break;
 
     case NC_NAT:
@@ -227,6 +228,7 @@ void ncvarread(int fid, char *name, int size, long int *start, long int *count, 
 	break;
 
     case NC_DOUBLE:
+        //nc_get_vara_double(fid,vid,(size_t*)start, (size_t*)count,(FPTYPE *)buf);
         nc_get_vara_double(fid,vid,(size_t*)start, (size_t*)count,(double *)buf);
 	break;
 

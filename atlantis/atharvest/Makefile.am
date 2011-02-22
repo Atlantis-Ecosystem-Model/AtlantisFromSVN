@@ -12,3 +12,4 @@ libatharvest_a_SOURCES = atHarvestAnnual.c atHarvest.c atHarvestIndex.c atHarves
 
 # overide the -O2 flag
 CFLAGS=
+WARN += -Werror

@@ -23,11 +23,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					double blahblah;
+					FPTYPE blahblah;
 
 					to
 
-					void routine_name(int blah, double blahblah)
+					void routine_name(int blah, FPTYPE blahblah)
 *********************************************************************/
 
 #include <stdio.h>
@@ -39,12 +39,12 @@
 #include <atUtilLib.h>
 
 /* Prototypes for local routines */
-void dissol_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **newsed);
-void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **newsed);
-void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **newsed);
+void dissol_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed);
+void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed);
+void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed);
 
 /* Overall routine called by physics() */
-void bioirrig(MSEBoxModel *bm, double ***newwc, double ***newsed)
+void bioirrig(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
 {
     int b = 0;
 
@@ -73,16 +73,16 @@ void bioirrig(MSEBoxModel *bm, double ***newwc, double ***newsed)
 /* This routine implements diffusion of dissolved tracers within the
  * sediments, for one sediment model (1 box).
  */
-void dissol_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **newsed)
+void dissol_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed)
 {
     int k = 0;
     int n = 0;
     int tk = sm->topk;              /* Index of top sediment layer */
-    double *c = alloc1d(sm->nz);  /* Temporary storage */
+    FPTYPE *c = alloc1d(sm->nz);  /* Temporary storage */
 
     /* Nothing to do if less than 2 layers */
     if( tk >= sm->nz-1 ){
-    	d_free1d(c);
+    	free1d(c);
     	return;
     }
 
@@ -123,19 +123,19 @@ void dissol_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double 
     free1d(c);
 }
 
-void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **newsed)
+void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed)
 {
     int k = 0;
     int n = 0;
-    double sum;
+    FPTYPE sum;
     int tk = sm->topk;                /* Index of top sediment layer */
-    double wvol = bp->volume[0];      /* Volume of bottom water column layer */
-    double *rate = alloc1d(sm->nz); /* Temporary storage */
+    FPTYPE wvol = bp->volume[0];      /* Volume of bottom water column layer */
+    FPTYPE *rate = alloc1d(sm->nz); /* Temporary storage */
 
 	/* Total exchange rate (m3 s-1)
      * for bottom water column layer
      */
-    double erate = bm->bi_exchange*bp->area*sm->biodens*sm->irrigenh;
+    FPTYPE erate = bm->bi_exchange*bp->area*sm->biodens*sm->irrigenh;
 
 	/* Calculate activity for each layer and integrate */
     sum = 0.0;
@@ -174,21 +174,21 @@ void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **n
 				column as per method outlined by Parslow rather than the one
 				Walker had implemented for all dissolved groups */
 				/* Volume of pore water */
-				double oxvol = sm->oxdepth*bp->area;
+				FPTYPE oxvol = sm->oxdepth*bp->area;
 				/* Uses same form as before but adjusts volume being considered
 				to that due to oxygen depth rather than just the sediment layer
 				- FIX this is OK if only have one sediment layer in implementation
 				(as was case for PhD work) must be corrected if more than one layer used.
 				The 0.00000000001 was added so that pvol was never exactly equal to
 				zero as you must divide by it*/
-				double pvol = sm->porosity[k]*(oxvol/sm->volume[k]) + small_num;
+				FPTYPE pvol = sm->porosity[k]*(oxvol/sm->volume[k]) + small_num;
 				/* Constants in exponential formula */
-				double ek = rate[k]*(1.0/wvol + 1.0/pvol);
-				double ce = (newwc[0][n]*wvol + newsed[k][n]*pvol)/(wvol+pvol);
+				FPTYPE ek = rate[k]*(1.0/wvol + 1.0/pvol);
+				FPTYPE ce = (newwc[0][n]*wvol + newsed[k][n]*pvol)/(wvol+pvol);
 				/* New water column concentration */
-				double cw = ce + decay_exact(newwc[0][n]-ce,ek,bm->dt);
+				FPTYPE cw = ce + decay_exact(newwc[0][n]-ce,ek,bm->dt);
 				/* New sediment value  - part changed here */
-				double cs = newsed[k][n] - (wvol/pvol)*(cw-newwc[0][n]);
+				FPTYPE cs = newsed[k][n] - (wvol/pvol)*(cw-newwc[0][n]);
 
 				/* FIX - may have to modify this further so not just modifying
 				depth considered to the oxygen depth instead of sediment depth,
@@ -212,14 +212,14 @@ void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **n
 				 * effort which does not seem warranted here.
 				 */
 				/* Volume of pore water */
-				double pvol = sm->porosity[k]*sm->volume[k] + small_num;
+				FPTYPE pvol = sm->porosity[k]*sm->volume[k] + small_num;
 				/* Constants in exponential formula */
-				double ek = rate[k]*(1.0/wvol + 1.0/pvol);
-				double ce = (newwc[0][n]*wvol + newsed[k][n]*pvol)/(wvol+pvol);
+				FPTYPE ek = rate[k]*(1.0/wvol + 1.0/pvol);
+				FPTYPE ce = (newwc[0][n]*wvol + newsed[k][n]*pvol)/(wvol+pvol);
 				/* New water column concentration */
-				double cw = ce + decay_exact(newwc[0][n]-ce,ek,bm->dt);
+				FPTYPE cw = ce + decay_exact(newwc[0][n]-ce,ek,bm->dt);
 				/* New sediment value */
-				double cs = newsed[k][n] - (wvol/pvol)*(cw-newwc[0][n]);
+				FPTYPE cs = newsed[k][n] - (wvol/pvol)*(cw-newwc[0][n]);
 
 				/* Store results */
 				newwc[0][n] = cw;
@@ -227,7 +227,7 @@ void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **n
 
 				/**
 				if((bm->current_box == 14 || bm->current_box == 15) && !strcmp(bm->tinfo[n].name, "NH3"))
-					printf("new bioirrig2 %s, newwc[0]: %e\n", bm->tinfo[n].name, newwc[0][n]);
+					printf("new bioirrig2 %s, newwc[0]: %Le\n", bm->tinfo[n].name, newwc[0][n]);
 				**/
 
 			}
@@ -237,18 +237,18 @@ void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **n
     free1d(rate);
 }
 
-void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **newsed)
+void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed)
 {
     int k = 0;
     int n = 0;
-    double sum;
+    FPTYPE sum;
     int tk = sm->topk;                /* Index of top sediment layer */
-    double *rate = alloc1d(sm->nz); /* Temporary storage */
+    FPTYPE *rate = alloc1d(sm->nz); /* Temporary storage */
 
     /* Total injection rate (m3 s-1)
      * from bottom water column layer
      */
-    double irate = bm->bi_injection*bp->area*sm->biodens*sm->irrigenh;
+    FPTYPE irate = bm->bi_injection*bp->area*sm->biodens*sm->irrigenh;
 
     /* Calculate activity for each layer and integrate */
     sum = 0.0;
@@ -272,8 +272,8 @@ void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **
 	 * set to zero, as the loop below starts at the deepest
 	 * sediment layer.
 	 */
-	double bvol = 0.0;
-	double bconc = 0.0;
+	FPTYPE bvol = 0.0;
+	FPTYPE bconc = 0.0;
 
 	/* Skip tracers which are not dissolved and or
 	 * not allowed in sediment. Also skip the water tracer
@@ -286,9 +286,9 @@ void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **
 	/* Loop up through each sediment layer */
 	for(k=sm->nz-1; k>=tk; k--) {
 	    /* Pore water volume in this layer */
-	    double pvol = sm->porosity[k]*sm->volume[k];
+	    FPTYPE pvol = sm->porosity[k]*sm->volume[k];
 	    /* Injected volume from bottom water layer */
-	    double wvol = rate[k]*bm->dt;
+	    FPTYPE wvol = rate[k]*bm->dt;
 	    /* New concentration - this is made up from
 	     * stuff already here, stuff coming from injected
 	     * water, and stuff from layer below. This assumes that
@@ -315,13 +315,13 @@ void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **
 	/* DEBUGGING  check volumes */
 	if( fabs(irate*bm->dt/bvol - 1.0) > 1e-10 )
 	    quit("injection: Injected and returned volumes don't match\n",
-		 "(%s t=%f injected=%f returned=%f\n",bp->label,bm->t,irate*bm->dt,bvol);
+		 "(%s t=%Lf injected=%Lf returned=%Lf\n",bp->label,bm->t,irate*bm->dt,bvol);
 
 	newwc[0][n] += (bconc*bvol-newwc[0][n]*irate*bm->dt)/bp->volume[0];
 
 	/**
 	if((bm->current_box == 14 || bm->current_box == 15) && !strcmp(bm->tinfo[n].name, "NH3"))
-		printf("new bioirrig3 %s, newwc[0]: %e\n", bm->tinfo[n].name, newwc[0][n]);
+		printf("new bioirrig3 %s, newwc[0]: %Le\n", bm->tinfo[n].name, newwc[0][n]);
 	**/
     }
 

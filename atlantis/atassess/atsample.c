@@ -95,7 +95,7 @@ void Assess_Resources(MSEBoxModel *bm, FILE *llogfp) {
 			bm->annual_assess = 1;
 		}
 
-		//		fprintf(llogfp, "Time: %e, annual_sample: %d, numsteps: %d annual_assess: %d, flagcont: %d, sample_now: %d, tassess: %e\n",
+		//		fprintf(llogfp, "Time: %Le, annual_sample: %d, numsteps: %d annual_assess: %d, flagcont: %d, sample_now: %d, tassess: %Le\n",
 		//			bm->dayt, bm->annual_sample, numsteps, bm->annual_assess, bm->flagcont, bm->sample_now, bm->tassess);
 	}
 
@@ -152,7 +152,7 @@ void Assess_Resources(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/**** Other forms of assessment ****/
-	fprintf(llogfp, "dayt: %e, tassess: %e, annual_assess: %d, tClassicalAssessStart: %e\n", bm->dayt, bm->tassess, bm->annual_assess,
+	fprintf(llogfp, "dayt: %Le, tassess: %Le, annual_assess: %d, tClassicalAssessStart: %Le\n", bm->dayt, bm->tassess, bm->annual_assess,
 			bm->tClassicalAssessStart);
 
 	if ((bm->dayt == bm->tassess) && bm->annual_assess && (bm->dayt > bm->tClassicalAssessStart)) {
@@ -166,7 +166,7 @@ void Assess_Resources(MSEBoxModel *bm, FILE *llogfp) {
 	/**** Update sample counter for next round of collection ****/
 	if (bm->dayt == bm->tassess) {
 
-				fprintf(llogfp, "TIme: %e, tassess: %e, next tassess: %e (assessinc: %e, tassPatchy[%d][%d]: %e)\n", bm->dayt, bm->tassess, bm->tassess
+				fprintf(llogfp, "TIme: %Le, tassess: %Le, next tassess: %Le (assessinc: %Le, tassPatchy[%d][%d]: %Le)\n", bm->dayt, bm->tassess, bm->tassess
 				+ max(1.0,(ceil(bm->tassessinc * bm->tassPatchy[nextij][tass_id]))), bm->tassessinc, nextij, tass_id, bm->tassPatchy[nextij][tass_id]);
 
 		bm->tassess += max(1.0,(ceil(bm->tassessinc * bm->tassPatchy[nextij][tass_id])));
@@ -179,7 +179,7 @@ void Assess_Resources(MSEBoxModel *bm, FILE *llogfp) {
 /**************************** Annual sampling schedule creation *****************************************/
 void Assess_Annual_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 	int bb, intense_sampling;
-	double time_since_last_snapshot;
+	FPTYPE time_since_last_snapshot;
 
 	/* Is this a case of punctuated snapshots with low level in between (if not skip ahead) */
 	if (bm->flagpatchy < 2) {
@@ -223,7 +223,7 @@ void Assess_Annual_Schedule(MSEBoxModel *bm, FILE *llogfp) {
  * \brief Return the value of the sample in the given zone.
  *
  */
-double Assess_Get_Physical_Sampled_Value(MSEBoxModel *bm, int sample, int b) {
+FPTYPE Assess_Get_Physical_Sampled_Value(MSEBoxModel *bm, int sample, int b) {
 
 	int zone;
 
@@ -241,7 +241,7 @@ double Assess_Get_Physical_Sampled_Value(MSEBoxModel *bm, int sample, int b) {
  * \brief Return the Standard Deviation of the sample in the given zone.
  *
  */
-double Assess_Get_Physical_Sampled_SD(MSEBoxModel *bm, int sample, int b) {
+FPTYPE Assess_Get_Physical_Sampled_SD(MSEBoxModel *bm, int sample, int b) {
 	int zone;
 
 	zone = bm->boxes[b].zone - 1;
@@ -250,7 +250,7 @@ double Assess_Get_Physical_Sampled_SD(MSEBoxModel *bm, int sample, int b) {
 }
 
 
-double Assess_Get_Process_Sampled_Value(MSEBoxModel *bm, int sample, int b){
+FPTYPE Assess_Get_Process_Sampled_Value(MSEBoxModel *bm, int sample, int b){
 
 	int zone;
 
@@ -265,7 +265,7 @@ double Assess_Get_Process_Sampled_Value(MSEBoxModel *bm, int sample, int b){
 }
 
 
-double Assess_Get_Biomass_Sampled_Value(MSEBoxModel *bm, int sample, int b){
+FPTYPE Assess_Get_Biomass_Sampled_Value(MSEBoxModel *bm, int sample, int b){
 
 	int zone;
 

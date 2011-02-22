@@ -414,7 +414,7 @@ xmlNodePtr createHarvestParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileName,
 				case buybackdate_id:
 				case mFCpeak_id:
 					strcpy(strPtr, varStr);
-					printf("strPtr = %s\n", strPtr);
+					//printf("strPtr = %s\n", strPtr);
 					(*strstr(strPtr, bm->fisheryParamNAME[paramID])) = '\0';
 					fisheryStr = strPtr;
 					break;
@@ -653,7 +653,7 @@ xmlNodePtr createHarvestFisheryGroupParamXML(MSEBoxModel *bm, FILE *inputFP, cha
 
 			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
 
-				printf("varStr  = %s\n", varStr);
+				//printf("varStr  = %s\n", varStr);
 				/* Get the speciesName. */
 				switch (paramID) {
 

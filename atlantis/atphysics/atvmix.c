@@ -23,11 +23,11 @@
  void
  routine_name(blah,blahblah)
  int blah;
- double blahblah;
+ FPTYPE blahblah;
 
  to
 
- void routine_name(int blah, double blahblah)
+ void routine_name(int blah, FPTYPE blahblah)
 
  *********************************************************************/
 
@@ -40,15 +40,15 @@
 
 /* Forced vertical mixing in the water column -
  to simulate enhanced mixing due to upwelling */
-void vertical_mixing(MSEBoxModel *bm, double ***newval) {
+void vertical_mixing(MSEBoxModel *bm, FPTYPE ***newval) {
 	int b = 0;
 	int k = 0;
 	int n = 0;
-	double eddy_scale = 0;
-	double *c = alloc1d(bm->wcnz);
-	double *mrate = alloc1d(bm->wcnz); /* Temporary storage of rates */
-	double cvol, wvol, lvol, seasonal_scale;
-	double nowtime = bm->t / 86400.0;
+	FPTYPE eddy_scale = 0;
+	FPTYPE *c = alloc1d(bm->wcnz);
+	FPTYPE *mrate = alloc1d(bm->wcnz); /* Temporary storage of rates */
+	FPTYPE cvol, wvol, lvol, seasonal_scale;
+	FPTYPE nowtime = bm->t / 86400.0;
 
 	if (verbose)
 		fprintf(stderr, "Entering vertical_mixing\n");
@@ -91,7 +91,7 @@ void vertical_mixing(MSEBoxModel *bm, double ***newval) {
 					c[k] = newval[b][k][n];
 
 					//if(strcmp(bm->tinfo[n].name, "NH3") == 0)
-					//	printf("day: %e, box: %d starting conc[%d]: %e\n", bm->dayt, b, k, c[k]);
+					//	printf("day: %Le, box: %d starting conc[%d]: %Le\n", bm->dayt, b, k, c[k]);
 				}
 				/* Calculate exchanges  - ignoring bottom most water column
 				 layer as obviously can't have upwelling through the seafloor */
@@ -125,7 +125,7 @@ void vertical_mixing(MSEBoxModel *bm, double ***newval) {
 						bp->vflux[k] -= cvol;
 
 						/**
-						 printf("day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, lvol: %e, wvol: %e, mrate: %e, \n",
+						 printf("day: %Le, box: %d, %s conc[%d]: %Le, conc[%d]: %Le, cvol: %Le, lvol: %Le, wvol: %Le, mrate: %Le, \n",
 						 bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, lvol, wvol, mrate[k]);
 						 **/
 					} else {
@@ -149,14 +149,14 @@ void vertical_mixing(MSEBoxModel *bm, double ***newval) {
 
 						/**
 						 if(!strcmp(bm->tinfo[n].name, "NH3"))
-						 printf("day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, lvol: %e, wvol: %e, mrate: %e, \n",
+						 printf("day: %Le, box: %d, %s conc[%d]: %Le, conc[%d]: %Le, cvol: %Le, lvol: %Le, wvol: %Le, mrate: %Le, \n",
 						 bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, lvol, wvol, mrate[k]);
 						 **/
 					}
 
 					/**
 					 //if(strcmp(bm->tinfo[n].name, "Ref_Det_N") == 0)
-					 printf("day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, mrate: %e, \n",
+					 printf("day: %Le, box: %d, %s conc[%d]: %Le, conc[%d]: %Le, cvol: %Le, mrate: %Le, \n",
 					 bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, mrate[k]);
 					 **/
 

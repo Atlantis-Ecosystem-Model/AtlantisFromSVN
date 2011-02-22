@@ -20,7 +20,7 @@
 #include <atlantisboxmodel.h>
 #include <atlantisMem.h>
 
-void Util_Init_5D_Double(double *****array, int dim1, int dim2, int dim3, int dim4, int dim5, double value)
+void Util_Init_5D_Double(FPTYPE *****array, int dim1, int dim2, int dim3, int dim4, int dim5, FPTYPE value)
 {
 	int i, j, k, l, m;
 
@@ -37,7 +37,7 @@ void Util_Init_5D_Double(double *****array, int dim1, int dim2, int dim3, int di
 	}
 }
 
-void Util_Init_4D_Double(double ****array, int dim1, int dim2, int dim3, int dim4, double value)
+void Util_Init_4D_Double(FPTYPE ****array, int dim1, int dim2, int dim3, int dim4, FPTYPE value)
 {
 	int i, j, k, l;
 
@@ -52,7 +52,7 @@ void Util_Init_4D_Double(double ****array, int dim1, int dim2, int dim3, int dim
 	}
 }
 
-void Util_Init_3D_Double(double ***array, int dim1, int dim2, int dim3,  double value)
+void Util_Init_3D_Double(FPTYPE ***array, int dim1, int dim2, int dim3,  FPTYPE value)
 {
 	int i,j, k;
 
@@ -65,7 +65,7 @@ void Util_Init_3D_Double(double ***array, int dim1, int dim2, int dim3,  double 
 	}
 }
 
-void Util_Init_2D_Double(double **array, int dim1, int dim2,  double value)
+void Util_Init_2D_Double(FPTYPE **array, int dim1, int dim2,  FPTYPE value)
 {
 	int i, j;
 
@@ -76,7 +76,7 @@ void Util_Init_2D_Double(double **array, int dim1, int dim2,  double value)
 	}
 }
 
-void Util_Init_1D_Double(double *array, int dim1, double value)
+void Util_Init_1D_Double(FPTYPE *array, int dim1, FPTYPE value)
 {
 	int i;
 
@@ -85,47 +85,47 @@ void Util_Init_1D_Double(double *array, int dim1, double value)
 	}
 }
 
-double ***Util_Alloc_Init_3D_Double(int dim1, int dim2, int dim3, double value)
+FPTYPE ***Util_Alloc_Init_3D_Double(int dim1, int dim2, int dim3, FPTYPE value)
 {
-	double ***array;
+	FPTYPE ***array;
 
-	array = (double ***)alloc3d(dim1, dim2, dim3);
+	array = (FPTYPE ***)alloc3d(dim1, dim2, dim3);
 	Util_Init_3D_Double(array, dim3, dim2, dim1, value);
 
 	return array;
 }
 
-double **Util_Alloc_Init_2D_Double(int dim1, int dim2,  double value)
+FPTYPE **Util_Alloc_Init_2D_Double(int dim1, int dim2,  FPTYPE value)
 {
-	double **array;
+	FPTYPE **array;
 
-	array = (double **)alloc2d(dim1, dim2);
+	array = (FPTYPE **)alloc2d(dim1, dim2);
 	Util_Init_2D_Double(array, dim2, dim1, value);
 
 	return array;
 }
 
-double ****Util_Alloc_Init_4D_Double(int dim1, int dim2, int dim3, int dim4, double value)
+FPTYPE ****Util_Alloc_Init_4D_Double(int dim1, int dim2, int dim3, int dim4, FPTYPE value)
 {
-	double ****array;
+	FPTYPE ****array;
 
-	array = (double ****)alloc4d(dim1, dim2, dim3, dim4);
+	array = (FPTYPE ****)alloc4d(dim1, dim2, dim3, dim4);
 	Util_Init_4D_Double(array, dim4, dim3, dim2, dim1, value);
 
 	return array;
 }
-double *****Util_Alloc_Init_5D_Double(int dim1, int dim2, int dim3, int dim4, int dim5, double value)
+FPTYPE *****Util_Alloc_Init_5D_Double(int dim1, int dim2, int dim3, int dim4, int dim5, FPTYPE value)
 {
-	double *****array;
-	array = (double *****)d_alloc5d(dim1, dim2, dim3, dim4, dim5);
+	FPTYPE *****array;
+	array = (FPTYPE *****)alloc5d(dim1, dim2, dim3, dim4, dim5);
 	Util_Init_5D_Double(array, dim5, dim4, dim3, dim2, dim1, value);
 	return array;
 }
-double *Util_Alloc_Init_1D_Double(int dim1, double value)
+FPTYPE *Util_Alloc_Init_1D_Double(int dim1, FPTYPE value)
 {
-	double *array;
+	FPTYPE *array;
 
-	array = (double *)alloc1d(dim1);
+	array = (FPTYPE *)alloc1d(dim1);
 	Util_Init_1D_Double(array, dim1, value);
 
 	return array;
@@ -232,7 +232,7 @@ int *****Util_Alloc_Init_5D_Int(int dim1, int dim2, int dim3, int dim4, int dim5
 {
 	int *****array;
 
-	array = (int *****)d_alloc5d(dim1, dim2, dim3, dim4, dim5);
+	array = (int *****)alloc5d(dim1, dim2, dim3, dim4, dim5);
 	Util_Init_5D_Int(array, dim5, dim4, dim3, dim2, dim1, value);
 
 	return array;

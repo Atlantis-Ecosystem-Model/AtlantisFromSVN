@@ -35,7 +35,7 @@
 /* Table of pressures from 0 to 100 degrees C (inclusive)
  * Units here are Pa
  */
-double vp[] = 
+FPTYPE vp[] = 
 {
 610.4816,
 663.1198,
@@ -149,13 +149,13 @@ double vp[] =
   * @param t Temperature at which to evaluate table.
   * @returnwater vapour.
   */
-double water_vapourp(double t)
+FPTYPE water_vapourp(FPTYPE t)
 {
-    double f;
+    FPTYPE f;
     int i;
 
     if( t < 0 || t > 100 )
-	warn("water_vapourp: temperature %e outside table range\n",t);
+	warn("water_vapourp: temperature %Le outside table range\n",t);
     if( t <= 0 )
 	return(vp[0]);
     if( t >= 100 )

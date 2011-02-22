@@ -38,7 +38,7 @@
 /* File containing management and fisheries performance measures */
 static FILE *annhmindxfp;
 char **manageindxNAME; /**< name of management performance measures */
-double **manageindx; /**< management performance measures */
+FPTYPE **manageindx; /**< management performance measures */
 
 static void Write_Performance_Measures(FILE *fid, MSEBoxModel *bm);
 static FILE * Init_Performance_Measures_File(MSEBoxModel *bm);
@@ -65,10 +65,10 @@ void Close_Management_Index_File(MSEBoxModel *bm) {
 	Util_Close_Output_File(annhmindxfp);
 }
 
-void Manage_Set_Manage_Index(MSEBoxModel *bm, int nf, int index, double value) {
+void Manage_Set_Manage_Index(MSEBoxModel *bm, int nf, int index, FPTYPE value) {
 	manageindx[nf][index] = value;
 }
-double Manage_Get_Manage_Index(MSEBoxModel *bm, int nf, int index) {
+FPTYPE Manage_Get_Manage_Index(MSEBoxModel *bm, int nf, int index) {
 	return manageindx[nf][index];
 }
 
@@ -78,7 +78,7 @@ double Manage_Get_Manage_Index(MSEBoxModel *bm, int nf, int index) {
 
 void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp) {
 	int fishery_id, flagseasonal, ij, first_indx;
-	double season_impact, TAC_impact, MPA_impact, TEP_impact, newindx, oldindx, mpa_enforce;
+	FPTYPE season_impact, TAC_impact, MPA_impact, TEP_impact, newindx, oldindx, mpa_enforce;
 
 	for (fishery_id = 0; fishery_id < bm->K_num_fisheries; fishery_id++) {
 		/* Access - running average of largest change in TAC for the fishery,
@@ -177,14 +177,14 @@ void Write_Performance_Measures(FILE *fid, MSEBoxModel *bm) {
 	/* Write catch values */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		/* Write time */
-		fprintf(fid, "%e %s", bm->dayt, FisheryArray[nf].fisheryCode);
+		fprintf(fid, "%Le %s", bm->dayt, FisheryArray[nf].fisheryCode);
 
 		/* Write out the harvest performance measures */
 		Harvest_Write_Harvest_Index(bm, nf, fid);
 
 		/* Management performance measures */
 		for (sp = 0; sp < K_num_manage_indx; sp++) {
-			fprintf(fid, " %e", manageindx[nf][sp]);
+			fprintf(fid, " %Le", manageindx[nf][sp]);
 		}
 
 		fprintf(fid, "\n");

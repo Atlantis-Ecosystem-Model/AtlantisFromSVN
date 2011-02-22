@@ -18,8 +18,8 @@
 /*
  * Prototypes of static 'private' functions local to this files
  */
-static double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int this_stock, int do_debug, int do_debug_dis, int flagimposecatch,
-		double li, double vert_scale, double Biom, int boxkey_id, double loadFC, double tsDetFC, double loadDetFC, double *SPtoFC, double mpa_losses,
+static FPTYPE Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int this_stock, int do_debug, int do_debug_dis, int flagimposecatch,
+		FPTYPE li, FPTYPE vert_scale, FPTYPE Biom, int boxkey_id, FPTYPE loadFC, FPTYPE tsDetFC, FPTYPE loadDetFC, FPTYPE *SPtoFC, FPTYPE mpa_losses,
 		FILE *llogfp);
 
 
@@ -30,9 +30,9 @@ static double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int
  *
  * This is called by the economics code during quota calculations.
  */
-double Harvest_Get_Fixed_Cohort_Discard(int sp, int nf, int chrt, FILE *llogfp)
+FPTYPE Harvest_Get_Fixed_Cohort_Discard(int sp, int nf, int chrt, FILE *llogfp)
 {
-	double loadDetFC;
+	FPTYPE loadDetFC;
 
 	/* Fixed proportion per cohort discarded */
 	loadDetFC = FFCDR[sp][nf][chrt];
@@ -48,17 +48,17 @@ double Harvest_Get_Fixed_Cohort_Discard(int sp, int nf, int chrt, FILE *llogfp)
  *
  *
  */
-double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int do_debug_econ, int flagimposecatch, int boxkey_id, double Biom, double li,
-		double vert_scale, double loadFC, double *SPtoFC, double *quota, double mpa_losses, FILE *llogfp) {
+FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int do_debug_econ, int flagimposecatch, int boxkey_id, FPTYPE Biom, FPTYPE li,
+		FPTYPE vert_scale, FPTYPE loadFC, FPTYPE *SPtoFC, FPTYPE *quota, FPTYPE mpa_losses, FILE *llogfp) {
 
-	double tsDetFC, loadDetFCorig;
-	double discard_scale1, discard_scale2, discard_scale3, discard_change_scale, thresh_li, FCillegal, FCwaste;
-	double loadDetFC, prop_dis_dead;
-	double age_scale_catch, active_scale, tsEvaled, distrib_scale;
-	double saleprice, maxsaleprice;
+	FPTYPE tsDetFC, loadDetFCorig;
+	FPTYPE discard_scale1, discard_scale2, discard_scale3, discard_change_scale, thresh_li, FCillegal, FCwaste;
+	FPTYPE loadDetFC, prop_dis_dead;
+	FPTYPE age_scale_catch, active_scale, tsEvaled, distrib_scale;
+	FPTYPE saleprice, maxsaleprice;
 	int flagchangeDISCRD, DISCRD_num_changes, i, now_change, mustkeep, flagspdiscard;
 	int do_debug_dis, ts_id;
-	double ts_dtscale = 86400.0 / bm->dt; // As timeseries generating code assumes timestep of 86400 timestep
+	FPTYPE ts_dtscale = 86400.0 / bm->dt; // As timeseries generating code assumes timestep of 86400 timestep
 	int flagmanage = (int) (bm->FISHERYprms[nf][flagmanage_id]);
 	int this_stock, diff, relk, desired_chrt, larger_extant;
 
@@ -70,7 +70,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 		do_debug_dis = 0;
 
 	if(do_debug_dis){
-		fprintf(llogfp, "Time %e %s by %s Calculating Discard - %s:%d. Biom = %.20e, SPtoFC = %.20e\n",
+		fprintf(llogfp, "Time %Le %s by %s Calculating Discard - %s:%d. Biom = %.20Le, SPtoFC = %.20Le\n",
 			bm->dayt, FunctGroupArray[guildcase].groupCode, FisheryArray[nf].fisheryCode,
 			FunctGroupArray[guildcase].groupCode, chrt, Biom, *SPtoFC);
 	}
@@ -133,7 +133,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 
 		/**/
 		if((do_debug || do_debug_dis) && bm->newweek){
-			fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC initial: %e (with FFCDR: %e, discard_scale: %e)\n", bm->dayt, bm->current_box,
+			fprintf(llogfp, "Time: %Le, %d-%d %s-%d %s loatDetFC initial: %Le (with FFCDR: %Le, discard_scale: %Le)\n", bm->dayt, bm->current_box,
 					bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, FisheryArray[nf].fisheryCode, loadDetFC, FFCDR[guildcase][nf][chrt], discard_scale3);
 		}
 		/**/
@@ -219,7 +219,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 			if (FunctGroupArray[i].isFished == TRUE) {
 				/*
 				 if(do_debug_dis){
-				 fprintf(llogfp,"Time: %e %s FCcocatch-%s %e, boxkey: %d\n",
+				 fprintf(llogfp,"Time: %Le %s FCcocatch-%s %Le, boxkey: %d\n",
 				 bm->dayt, FunctGroupArray[guildcase].groupCode, FunctGroupArray[i].groupCode, bm->FCcocatch[guildcase][i], boxkey_id);
 				 }
 				 */
@@ -259,7 +259,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 						if (!(_finite(*SPtoFC))) {
 							fprintf(
 									llogfp,
-									"Time: %e %s SPtoFC %e (FCcocatch-%s %e, distrib_scale: %e, active_scale: %e, age_scale_catch: %e, vert_scale: %e, tsEvaled: %e\n",
+									"Time: %Le %s SPtoFC %Le (FCcocatch-%s %Le, distrib_scale: %Le, active_scale: %Le, age_scale_catch: %Le, vert_scale: %Le, tsEvaled: %Le\n",
 									bm->dayt, FunctGroupArray[guildcase].groupCode, *SPtoFC, FunctGroupArray[i].groupCode, bm->FCcocatch[guildcase][i], distrib_scale, active_scale,
 									age_scale_catch, vert_scale, tsEvaled / (bm->cell_vol + small_num));
 						}
@@ -273,7 +273,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 
 		/**/
 		if((do_debug || do_debug_dis) && bm->newweek){
-			fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC initial: %e (with SPtoFC = %e)\n", bm->dayt, bm->current_box, bm->current_layer,
+			fprintf(llogfp, "Time: %Le, %d-%d %s-%d %s loatDetFC initial: %Le (with SPtoFC = %Le)\n", bm->dayt, bm->current_box, bm->current_layer,
 					FunctGroupArray[guildcase].groupCode, chrt, FisheryArray[nf].fisheryCode, loadDetFC, *SPtoFC);
 		}
 		/**/
@@ -295,7 +295,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 
 	/**/
 	if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
-		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC initial: %e (flagspdiscard = %d)\n", bm->dayt, bm->current_box, bm->current_layer,
+		fprintf(llogfp, "Time: %Le, %d-%d %s-%d %s loatDetFC initial: %Le (flagspdiscard = %d)\n", bm->dayt, bm->current_box, bm->current_layer,
 				FunctGroupArray[guildcase].groupCode, chrt, FisheryArray[nf].fisheryCode, loadDetFC, flagspdiscard);
 	}
 	/**/
@@ -314,7 +314,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 
 	/**/
 	if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
-		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC after flagmanage: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt,
+		fprintf(llogfp, "Time: %Le, %d-%d %s-%d %s loatDetFC after flagmanage: %Le\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt,
 				FisheryArray[nf].fisheryCode, loadDetFC);
 	}
 	/**/
@@ -328,7 +328,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 
 	/**/
 	if ((do_debug || do_debug_dis) && bm->newweek) {
-		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC after carry-over: %e, SPtoFC: %e\n", bm->dayt, bm->current_box, bm->current_layer,
+		fprintf(llogfp, "Time: %Le, %d-%d %s-%d %s loatDetFC after carry-over: %Le, SPtoFC: %Le\n", bm->dayt, bm->current_box, bm->current_layer,
 				FunctGroupArray[guildcase].groupCode, chrt, FisheryArray[nf].fisheryCode, loadDetFC, *SPtoFC);
 	}
 	/**/
@@ -341,20 +341,20 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 		loadDetFC = 1.0;
 
 	if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
-		fprintf(llogfp,"Time: %e, %d-%d %s-%d %s loatDetFC after high grading: %e\n",
+		fprintf(llogfp,"Time: %Le, %d-%d %s-%d %s loatDetFC after high grading: %Le\n",
 			bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, FisheryArray[nf].fisheryCode, loadDetFC);
 	}
 
 	/* Check whether allowed to retain the catch (i.e. check if over quota) */
 	if (!mustkeep && (bm->TripCatch[guildcase][nf] > bm->SP_FISHERYprms[guildcase][nf][catch_allowed]) && (!flagimposecatch)) {
 		loadDetFC = 1.0;
-		//fprintf(llogfp,"Time: %e %s has exceeded allowed catch of %s (allowed: %e, TripCatch: %e, nf = %d, guildcase = %d\n",
+		//fprintf(llogfp,"Time: %Le %s has exceeded allowed catch of %s (allowed: %Le, TripCatch: %Le, nf = %d, guildcase = %d\n",
 		//	bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, bm->SP_FISHERYprms[guildcase][nf][catch_allowed], bm->TripCatch[sp][nf], nf, guildcase);
 	}
 
 
 	if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
-		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC after trip limits: %e (tripcatch: %e, catch_allowed: %e)\n", bm->dayt, bm->current_box,
+		fprintf(llogfp, "Time: %Le, %d-%d %s-%d %s loatDetFC after trip limits: %Le (tripcatch: %Le, catch_allowed: %Le)\n", bm->dayt, bm->current_box,
 				bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, FisheryArray[nf].fisheryCode, loadDetFC, bm->TripCatch[guildcase][nf],
 				bm->SP_FISHERYprms[guildcase][nf][catch_allowed]);
 	}
@@ -367,7 +367,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	}
 
 	if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
-		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC after market-based discarding: %e\n", bm->dayt, bm->current_box, bm->current_layer,
+		fprintf(llogfp, "Time: %Le, %d-%d %s-%d %s loatDetFC after market-based discarding: %Le\n", bm->dayt, bm->current_box, bm->current_layer,
 				FunctGroupArray[guildcase].groupCode, chrt, FisheryArray[nf].fisheryCode, loadDetFC);
 	}
 
@@ -378,11 +378,11 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
  *
  */
 
-double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int this_stock, int do_debug, int do_debug_dis, int flagimposecatch,
-		double li, double vert_scale, double Biom, int boxkey_id, double loadFC, double tsDetFC, double loadDetFC, double *SPtoFC, double mpa_losses,
+FPTYPE Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int this_stock, int do_debug, int do_debug_dis, int flagimposecatch,
+		FPTYPE li, FPTYPE vert_scale, FPTYPE Biom, int boxkey_id, FPTYPE loadFC, FPTYPE tsDetFC, FPTYPE loadDetFC, FPTYPE *SPtoFC, FPTYPE mpa_losses,
 		FILE *llogfp) {
 
-	double step1, step2, FCdiff, step3, biomCarryOver, disCarryOver;
+	FPTYPE step1, step2, FCdiff, step3, biomCarryOver, disCarryOver;
 	int flagspdiscard, adbox, chkbox;
 
 	flagspdiscard = (int) (bm->SP_FISHERYprms[guildcase][nf][flagdiscard_id]);
@@ -396,15 +396,15 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 	if (do_debug) {
 		fprintf(
 				llogfp,
-				"Get_Imposed_Discards - sp %d:%d stage = %d, fishery %s, li = %e, vert_scale = %e, Biom = %e, boxkey_id = %d, loadFC = %e, loadFC = %e, loadDetFC = %e, SPtoFC = %e\n",
+				"Get_Imposed_Discards - sp %d:%d stage = %d, fishery %s, li = %Le, vert_scale = %Le, Biom = %Le, boxkey_id = %d, loadFC = %Le, loadFC = %Le, loadDetFC = %Le, SPtoFC = %Le\n",
 				guildcase, chrt, stage, FisheryArray[nf].fisheryCode, li, vert_scale, Biom, boxkey_id, loadFC, tsDetFC, loadDetFC, *SPtoFC);
 	}
 	if (!(_finite(*SPtoFC))) {
-		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s SPtoFC: %e, loadFC: %e, loadDetFC: %e\n", bm->dayt, bm->current_box, bm->current_layer,
+		fprintf(llogfp, "Time: %Le, %d-%d %s-%d %s SPtoFC: %Le, loadFC: %Le, loadDetFC: %Le\n", bm->dayt, bm->current_box, bm->current_layer,
 				FunctGroupArray[guildcase].groupCode, chrt, FisheryArray[nf].fisheryCode, *SPtoFC, loadFC, loadDetFC);
 	}
 
-	fprintf(llogfp, "Get_Imposed_Discards - bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] = %e\n",
+	fprintf(llogfp, "Get_Imposed_Discards - bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] = %Le\n",
 			bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase]);
 
 	/* Check whether enough biomass present to be caught and discarded */
@@ -422,7 +422,7 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 
 			/**/
 			if (do_debug || do_debug_dis) {
-				fprintf(llogfp, "Time: %e, %s-%d box%d reset loadDetFC = 0, cOver %e catch (now %e stock%dv %e) %e discards (now %e stock%dv %e)\n", bm->dayt,
+				fprintf(llogfp, "Time: %Le, %s-%d box%d reset loadDetFC = 0, cOver %Le catch (now %Le stock%dv %Le) %Le discards (now %Le stock%dv %Le)\n", bm->dayt,
 						FunctGroupArray[guildcase].groupCode, chrt, bm->current_box, FCdiff, bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase], this_stock,
 						bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscocatch_id][guildcase], loadDetFC * (*SPtoFC),
 						bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase], this_stock,
@@ -449,7 +449,7 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 
 			/**/
 			if (do_debug || do_debug_dis) {
-				fprintf(llogfp, "Time: %e, %s-%d box%d reducing loadDetFC to %e, cOver %e discards (now %e or stock%dv: %e)\n", bm->dayt,
+				fprintf(llogfp, "Time: %Le, %s-%d box%d reducing loadDetFC to %Le, cOver %Le discards (now %Le or stock%dv: %Le)\n", bm->dayt,
 						FunctGroupArray[guildcase].groupCode, chrt, bm->current_box, loadDetFC, FCdiff, bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase],
 						this_stock, bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscodiscard_id][guildcase]);
 			}
@@ -458,7 +458,7 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 	}
 
 	/* Check if must account for displacement due to an MPA */
-	fprintf(llogfp, "mpa_losses = %e\n", mpa_losses);
+	fprintf(llogfp, "mpa_losses = %Le\n", mpa_losses);
 
 	if (mpa_losses > 0) {
 		bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] += mpa_losses * bm->cell_vol;
@@ -486,7 +486,7 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 	case adjacent_impose:
 		biomCarryOver = 0;
 		disCarryOver = 0;
-		fprintf(llogfp, "bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] = %e\n", bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase]);
+		fprintf(llogfp, "bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] = %Le\n", bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase]);
 
 		biomCarryOver += bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase] / (bm->cell_vol + small_num);
 		disCarryOver += bm->FCtsCarryOver[bm->current_box][tscodiscard_id][guildcase] / (bm->cell_vol + small_num);
@@ -510,18 +510,18 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 	}
 
 	if (!(_finite((*SPtoFC)))) {
-		fprintf(llogfp, "Time: %e, %d-%d %s-%d %s SPtoFC: %e, Biom: %e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt,
+		fprintf(llogfp, "Time: %Le, %d-%d %s-%d %s SPtoFC: %Le, Biom: %Le\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt,
 				FisheryArray[nf].fisheryCode, (*SPtoFC), Biom);
 	}
 
-	fprintf(llogfp, "flagimposecatch = %d, biomCarryOver = %e\n", flagimposecatch, biomCarryOver);
+	fprintf(llogfp, "flagimposecatch = %d, biomCarryOver = %Le\n", flagimposecatch, biomCarryOver);
 
 	if (biomCarryOver > 0) {
 		step1 = Biom - (*SPtoFC);
-		fprintf(llogfp, "SPtoFC = %e, biomCarryOver = %e, step1 = %e\n", (*SPtoFC), biomCarryOver, step1);
+		fprintf(llogfp, "SPtoFC = %Le, biomCarryOver = %Le, step1 = %Le\n", (*SPtoFC), biomCarryOver, step1);
 		/**/
 		if (do_debug) {
-			fprintf(llogfp, "Time %e %s-%d box%d %e catch to catchup from spare %e biom\n", bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, bm->current_box,
+			fprintf(llogfp, "Time %Le %s-%d box%d %Le catch to catchup from spare %Le biom\n", bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, bm->current_box,
 					biomCarryOver, step1);
 		}
 		/**/
@@ -553,7 +553,7 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 
 					/**/
 					if (!(_finite((*SPtoFC)))) {
-						fprintf(llogfp, "Time %e %s-%d box%d caught up %e catch (cOver now %e gcOver: %e stock%dOver: %e)\n", bm->dayt, FunctGroupArray[guildcase].groupCode,
+						fprintf(llogfp, "Time %Le %s-%d box%d caught up %Le catch (cOver now %Le gcOver: %Le stock%dOver: %Le)\n", bm->dayt, FunctGroupArray[guildcase].groupCode,
 								chrt, bm->current_box, step1, bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase],
 								bm->FCtsCarryOver[bm->nbox][tscocatch_id][guildcase], this_stock,
 								bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscocatch_id][guildcase]);
@@ -585,7 +585,7 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 
 							/**
 							 if(do_debug){
-							 fprintf(llogfp, "Time %e %s-%d box%d caught up %e catch (cOver now %e)\n",
+							 fprintf(llogfp, "Time %Le %s-%d box%d caught up %Le catch (cOver now %Le)\n",
 							 bm->dayt, FunctGroupArray[sp].groupCode, chrt, chkbox, step1, bm->FCtsCarryOver[chkbox][tscocatch_id][guildcase]);
 							 }
 							 **/
@@ -594,7 +594,7 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 
 					/**
 					 if(do_debug){
-					 fprintf(llogfp, "Time %e %s-%d box%d caught up %e catch (cOver now %e gcOver: %e stock%dOver: %e)\n",
+					 fprintf(llogfp, "Time %Le %s-%d box%d caught up %Le catch (cOver now %Le gcOver: %Le stock%dOver: %Le)\n",
 					 bm->dayt, FunctGroupArray[sp].groupCode, chrt, bm->current_box, step1, bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase], bm->FCtsCarryOver[bm->nbox][tscocatch_id][guildcase]);
 					 }
 					 **/
@@ -627,7 +627,7 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 					if (!(_finite((*SPtoFC)))) {
 						fprintf(
 								llogfp,
-								"Time %e %s-%d box%d caught up %e catch (cOver now %e and gcOver: %e and stock%dOver) and %e discards (now %e and %e and %e), %e\n",
+								"Time %Le %s-%d box%d caught up %Le catch (cOver now %Le and gcOver: %Le and stock%dOver) and %Le discards (now %Le and %Le and %Le), %Le\n",
 								bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, bm->current_box, biomCarryOver,
 								bm->FCtsCarryOver[bm->current_box][tscocatch_id][guildcase], bm->FCtsCarryOver[bm->nbox][tscocatch_id][guildcase], this_stock,
 								bm->FCtsCarryOver[bm->nbox + this_stock + 1][tscocatch_id][guildcase], step3,

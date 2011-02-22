@@ -208,7 +208,7 @@
  *********************************************************************/
 extern int verbose;
 
-extern double ***initVERTinfo;
+extern FPTYPE ***initVERTinfo;
 
 /********************************************************************/
 
@@ -217,71 +217,71 @@ extern double ***initVERTinfo;
 /* Parameter arrays */
 extern int *InOffshorei;
 
-extern double **detrit_import;
-extern double ****dietpref;
-extern double **DiscardFate;
+extern FPTYPE **detrit_import;
+extern FPTYPE ****dietpref;
+extern FPTYPE **DiscardFate;
 
 /* Data storage arrays */
-extern double *samplearea;
-extern double *totalarea;
-extern double *zonearea;
+extern FPTYPE *samplearea;
+extern FPTYPE *totalarea;
+extern FPTYPE *zonearea;
 extern int *zoneboxes;
 
-extern double ***biolbiom;
-extern double **bioleat;
-extern double **biolprod;
-extern double ****biolVERTinfo;
-extern double **phys;
-extern double **physprocess;
+extern FPTYPE ***biolbiom;
+extern FPTYPE **bioleat;
+extern FPTYPE **biolprod;
+extern FPTYPE ****biolVERTinfo;
+extern FPTYPE **phys;
+extern FPTYPE **physprocess;
 
 /* Sample storage arrays */
-extern double *****individVERTinfo;
-extern double ****invstockinfo;
-extern double ***pop_fraction;
-extern double ***samplebiom;
-extern double ****sampledetbiom;
-extern double ***sampleeat;
-extern double ***samplephys;
-extern double ***sampleprocess;
-extern double ***sampleprod;
-extern double ****stockinfo;
+extern FPTYPE *****individVERTinfo;
+extern FPTYPE ****invstockinfo;
+extern FPTYPE ***pop_fraction;
+extern FPTYPE ***samplebiom;
+extern FPTYPE ****sampledetbiom;
+extern FPTYPE ***sampleeat;
+extern FPTYPE ***samplephys;
+extern FPTYPE ***sampleprocess;
+extern FPTYPE ***sampleprod;
+extern FPTYPE ****stockinfo;
 
 /* Fisheries data arrays */
-extern double *****agebins;
-extern double *****agelengthkey;
-extern double *****fishery;
-extern double **samplenums;
-extern double ******sizebins;
+extern FPTYPE *****agebins;
+extern FPTYPE *****agelengthkey;
+extern FPTYPE *****fishery;
+extern FPTYPE **samplenums;
+extern FPTYPE ******sizebins;
 
 /* Diet info arrays */
-extern double ****inshorediet;
-extern double ****intruediet;
-extern double ****offshorediet;
-extern double ****offtruediet;
-extern double ****totareadiet;
-extern double ****tottruediet;
-extern double ***TL;
-extern double ***trueTL;
+extern FPTYPE ****inshorediet;
+extern FPTYPE ****intruediet;
+extern FPTYPE ****offshorediet;
+extern FPTYPE ****offtruediet;
+extern FPTYPE ****totareadiet;
+extern FPTYPE ****tottruediet;
+extern FPTYPE ***TL;
+extern FPTYPE ***trueTL;
 
 /* Data processing arrays */
-extern double ****altavailfood;
-extern double ****availfood;
-extern double ***biom;
-extern double ***globalnums;
-extern double ***oldbaby;
-extern double **nums;
-extern double *totn;
-extern double ***totnums;
-extern double **totsamplebiom;
+extern FPTYPE ****altavailfood;
+extern FPTYPE ****availfood;
+extern FPTYPE ***biom;
+extern FPTYPE ***globalnums;
+extern FPTYPE ***oldbaby;
+extern FPTYPE **nums;
+extern FPTYPE *totn;
+extern FPTYPE ***totnums;
+extern FPTYPE **totsamplebiom;
 
 /* Network calculation arrays */
-extern double ***biomnetwk;
-extern double ***eatnetwk;
-extern double ***exportnetwk;
-extern double ***importnetwk;
-extern double ***mortnetwk;
-extern double ***prodnetwk;
-extern double ***respnetwk;
+extern FPTYPE ***biomnetwk;
+extern FPTYPE ***eatnetwk;
+extern FPTYPE ***exportnetwk;
+extern FPTYPE ***importnetwk;
+extern FPTYPE ***mortnetwk;
+extern FPTYPE ***prodnetwk;
+extern FPTYPE ***respnetwk;
 
 /* Indice calculation arrays */
 extern int **divsp;
@@ -291,63 +291,63 @@ extern int *numsort;
 extern int *permpivot;
 extern int **stomachs;
 
-extern double ***cvsample;
-extern double ***cvphys; /* Array to store coefficient variance values for the physical parameters that are sampled */
-extern double **food;
-extern double **globalfledge;
-extern double **globalpd;
-extern double **mineat;
-extern double ***oi;
-extern double **PBRglobal;
-extern double *zasum;
+extern FPTYPE ***cvsample;
+extern FPTYPE ***cvphys; /* Array to store coefficient variance values for the physical parameters that are sampled */
+extern FPTYPE **food;
+extern FPTYPE **globalfledge;
+extern FPTYPE **globalpd;
+extern FPTYPE **mineat;
+extern FPTYPE ***oi;
+extern FPTYPE **PBRglobal;
+extern FPTYPE *zasum;
 
 /* Arrays to store the standard deviation of sampled values */
-extern double **physicalSigma;
+extern FPTYPE **physicalSigma;
 
 /* Indices arrays */
-extern double **avgtl;
-extern double *cvt;
-extern double ***endnums;
-extern double ***endnumsbig;
-extern double *disrate;
-extern double **fledge;
-extern double **habindx;
-extern double **max_lngth;
-extern double **monbet;
-extern double **netwkindx;
-extern double *nppb;
-extern double **PBRcat;
-extern double **pd;
-extern double **pdcat;
-extern double ***pelbin;
-extern double **sedbin;
-extern double *soi;
-extern double ***trophspect;
+extern FPTYPE **avgtl;
+extern FPTYPE *cvt;
+extern FPTYPE ***endnums;
+extern FPTYPE ***endnumsbig;
+extern FPTYPE *disrate;
+extern FPTYPE **fledge;
+extern FPTYPE **habindx;
+extern FPTYPE **max_lngth;
+extern FPTYPE **monbet;
+extern FPTYPE **netwkindx;
+extern FPTYPE *nppb;
+extern FPTYPE **PBRcat;
+extern FPTYPE **pd;
+extern FPTYPE **pdcat;
+extern FPTYPE ***pelbin;
+extern FPTYPE **sedbin;
+extern FPTYPE *soi;
+extern FPTYPE ***trophspect;
 
 extern int **divindx;
 
 /* Asessment arrays */
-extern double *BootResu;
-extern double **CData;
-extern double *CTData;
-extern double **CPUEtrend;
-extern double **F;
-extern double **IData;
-extern double *ITData;
-extern double **IDatahat;
-extern double **NEst;
-extern double ***NResult;
-extern double **num_nyr;
-extern double **P;
-extern double **PP;
-extern double **Resu;
-extern double *ResultToSort;
-extern double *ResultSorted;
-extern double *X;
-extern double *XX;
-extern double *Y;
-extern double *YY;
-extern double ****zoneVERTpopratio;
+extern FPTYPE *BootResu;
+extern FPTYPE **CData;
+extern FPTYPE *CTData;
+extern FPTYPE **CPUEtrend;
+extern FPTYPE **F;
+extern FPTYPE **IData;
+extern FPTYPE *ITData;
+extern FPTYPE **IDatahat;
+extern FPTYPE **NEst;
+extern FPTYPE ***NResult;
+extern FPTYPE **num_nyr;
+extern FPTYPE **P;
+extern FPTYPE **PP;
+extern FPTYPE **Resu;
+extern FPTYPE *ResultToSort;
+extern FPTYPE *ResultSorted;
+extern FPTYPE *X;
+extern FPTYPE *XX;
+extern FPTYPE *Y;
+extern FPTYPE *YY;
+extern FPTYPE ****zoneVERTpopratio;
 
 extern int *nbsSort;
 
@@ -355,34 +355,34 @@ extern int *nbsSort;
 extern int *checkedz;
 
 /* Global parameters */
-double SSmin;
+FPTYPE SSmin;
 
 int flagphys, phys_samplingsize, flaginvpbiom, flagepibiom, flaginfbiom, flagdetbiom, flagverts, flagprod, flageat, flagcatch, flageffort, flagdiscrd,
 		flagcount, flagcurve, flagprms, flagage, flagfishbiom, K_num_stomaches;
 
-double k_avgsalt, k_avgphys, k_avgnuts, k_avgprocs, k_avgphytl, k_avgphyts, k_avgzoops, k_avgzoopl, k_avgcep, k_avgpbact, k_avgsbact, k_avginfs, k_avginfl,
+FPTYPE k_avgsalt, k_avgphys, k_avgnuts, k_avgprocs, k_avgphytl, k_avgphyts, k_avgzoops, k_avgzoopl, k_avgcep, k_avgpbact, k_avgsbact, k_avginfs, k_avginfl,
 		k_avgepif1, k_avgepif2, k_avgppben, k_avgrdet, k_avgldet, k_avgpelpp, k_avgzoopp, k_avgcepp, k_avgpbactp, k_avgsbactp, k_avginfsp, k_avginflp,
 		k_avgepi1p, k_avgepi2p, k_avgbenpp, k_avgzoopeat, k_avgcepeat, k_avgpbacteat, k_avgsbacteat, k_avginfseat, k_avginfleat, k_avgepi1eat, k_avgepi2eat,
 		k_avgweight, k_avgprodn, k_avgeat, k_avgdiscrd, k_avgcount, k_avgcatch, k_avgeffort, k_avgtdiscrd, k_avgcobs, k_avgcurve, k_avgprms, k_avgage,
 		k_avgfish;
 
-double k_varsalt, k_varphys, k_varnuts, k_varprocs, k_varphytl, k_varphyts, k_varzoops, k_varzoopl, k_varcep, k_varpbact, k_varsbact, k_varinfs, k_varinfl,
+FPTYPE k_varsalt, k_varphys, k_varnuts, k_varprocs, k_varphytl, k_varphyts, k_varzoops, k_varzoopl, k_varcep, k_varpbact, k_varsbact, k_varinfs, k_varinfl,
 		k_varepif1, k_varepif2, k_varppben, k_varrdet, k_varldet, k_varpelpp, k_varzoopp, k_varcepp, k_varpbactp, k_varsbactp, k_varinfsp, k_varinflp,
 		k_varepi1p, k_varepi2p, k_varbenpp, k_varzoopeat, k_varcepeat, k_varpbacteat, k_varsbacteat, k_varinfseat, k_varinfleat, k_varepi1eat, k_varepi2eat,
 		k_varweight, k_varprodn, k_vareat, k_vardiscrd, k_varcount, k_varcatch, k_vareffort, k_vartdiscrd, k_varcobs, k_varcurve, k_varprms, k_varage,
 		k_varfish;
 
-double TINY, minpool;
+FPTYPE TINY, minpool;
 
 int firstdata, numsteps, numsteps_orig, datain, nextij, nexteatij;
 
 typedef struct {
-	double k_avg_Biomass[2];
-	double k_var_Biomass[2];
-	double k_avg_pp;
-	double k_var_pp;
-	double k_avg_eat;
-	double k_var_eat;
+	FPTYPE k_avg_Biomass[2];
+	FPTYPE k_var_Biomass[2];
+	FPTYPE k_avg_pp;
+	FPTYPE k_var_pp;
+	FPTYPE k_avg_eat;
+	FPTYPE k_var_eat;
 	int spErrorStructureFlag;
 } ErrorStructure;
 
@@ -398,22 +398,22 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp);
 void Sample_Stuff(MSEBoxModel *bm, FILE *ofp);
 
 /* Sample handDemersal_DC routines */
-double Get_Length(double w, int i);
-double Get_Weight(double l, int i);
-void Length_Age_Key(MSEBoxModel *bm, int z, int i, int ni, double l, int c, int cmax, double n, int id);
+FPTYPE Get_Length(FPTYPE w, int i);
+FPTYPE Get_Weight(FPTYPE l, int i);
+void Length_Age_Key(MSEBoxModel *bm, int z, int i, int ni, FPTYPE l, int c, int cmax, FPTYPE n, int id);
 void
-Sort_Length_Weight(MSEBoxModel *bm, int casetype, int flag, int ni, int z, int i, int fishery_id, double l, double num, double w, int ci, int id,
+Sort_Length_Weight(MSEBoxModel *bm, int casetype, int flag, int ni, int z, int i, int fishery_id, FPTYPE l, FPTYPE num, FPTYPE w, int ci, int id,
 		int *lengthclass, FILE *ofp);
 
 /* Diet sampDemersal_DC routines */
-void Calculate_Trophic_Levels(MSEBoxModel *bm, double ***tl, double ****indiet, double ****offdiet, double ****totdiet, FILE *ofp);
+void Calculate_Trophic_Levels(MSEBoxModel *bm, FPTYPE ***tl, FPTYPE ****indiet, FPTYPE ****offdiet, FPTYPE ****totdiet, FILE *ofp);
 void Set_Preference_Matrix(MSEBoxModel *bm, FILE *ofp);
 void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp);
 void Year_Of_Stomach(MSEBoxModel *bm, FILE *ofp);
 
 /* Ecological indicator routines */
 void Calc_ABC(MSEBoxModel *bm, int z, int id);
-void Calc_Avgtl(MSEBoxModel *bm, double ***tl, int id, FILE *ofp);
+void Calc_Avgtl(MSEBoxModel *bm, FPTYPE ***tl, int id, FILE *ofp);
 void Calc_CV(MSEBoxModel *bm, int z);
 void Calculate_Phys_SD(MSEBoxModel *bm, int z);
 void Calc_Discards(MSEBoxModel *bm, int z, int id);
@@ -425,13 +425,13 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id);
 void Calc_Nppb(MSEBoxModel *bm, int z, int id);
 void Calc_PBR(MSEBoxModel *bm, int z, int id, FILE *ofp);
 void Calc_PD_Ratio(MSEBoxModel *bm, int z, int id);
-void Calc_OI(MSEBoxModel *bm, double ***tl, double ****indiet, double ****offdiet, double ****totdiet);
+void Calc_OI(MSEBoxModel *bm, FPTYPE ***tl, FPTYPE ****indiet, FPTYPE ****offdiet, FPTYPE ****totdiet);
 void Calc_Reprod_Success(MSEBoxModel *bm, int z, int id, FILE *ofp);
 void Calc_Size_Mature_And_Condn(MSEBoxModel *bm, int z, int id, FILE *ofp);
 void Calc_Size_Spectra(MSEBoxModel *bm, int z, int id);
 void Calc_SOI(MSEBoxModel *bm, int z, int id, FILE *ofp);
 void Calc_Total_PP(MSEBoxModel *bm, int z);
-void Calc_Trophic_Spectra(MSEBoxModel *bm, double ***tl, int id);
+void Calc_Trophic_Spectra(MSEBoxModel *bm, FPTYPE ***tl, int id);
 void Diet_Indices(MSEBoxModel *bm);
 void Indices(MSEBoxModel *bm, FILE *ofp);
 void Init_Globals_And_Arrays(MSEBoxModel *bm);
@@ -455,13 +455,13 @@ void Close_Index_Files(MSEBoxModel *bm);
 void Write_Index_Out(MSEBoxModel *bm, int ij);
 
 /* Numerical matrix solution and minimisation routines */
-void Amoeba(int assessing, int sp, double dayt, char* speciesname, double **p, double *y, int ndim, double ftol, int itmax, int funkflag, int nchrt, int YrMax,
-		double prm_sp, int *nfunk, int *ilow, FILE *ofp);
-void AmoebaL(double **p, double *y, int ndim, double ftol, int itmax, int funkflag, int nchrt, int YrMax, double prm_sp, int sp, int *nfunk, int *ilow,
+void Amoeba(int assessing, int sp, FPTYPE dayt, char* speciesname, FPTYPE **p, FPTYPE *y, int ndim, FPTYPE ftol, int itmax, int funkflag, int nchrt, int YrMax,
+		FPTYPE prm_sp, int *nfunk, int *ilow, FILE *ofp);
+void AmoebaL(FPTYPE **p, FPTYPE *y, int ndim, FPTYPE ftol, int itmax, int funkflag, int nchrt, int YrMax, FPTYPE prm_sp, int sp, int *nfunk, int *ilow,
 		FILE *ofp);
 
 /* Assessment routines */
-double Funk(int funkflag, int sp, int nchrt, int ndim, int YrMax, double prm_sp, double *X, FILE *ofp);
+FPTYPE Funk(int funkflag, int sp, int nchrt, int ndim, int YrMax, FPTYPE prm_sp, FPTYPE *X, FILE *ofp);
 void Classical_Assessment(MSEBoxModel *bm, FILE *ofp);
 void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp);
 
@@ -473,5 +473,5 @@ void Write_Random_Numbers(MSEBoxModel *bm, int numyr, int numsamples);
 
 
 /* Diet functions  - used in the TL caclulations.*/
-void Normalise_AvailFood(MSEBoxModel *bm, double ****availfoodArray);
-void Calculate_Overall_Diet_Composition(MSEBoxModel *bm, double ****totDiet, double ****indiet, double ****offdiet);
+void Normalise_AvailFood(MSEBoxModel *bm, FPTYPE ****availfoodArray);
+void Calculate_Overall_Diet_Composition(MSEBoxModel *bm, FPTYPE ****totDiet, FPTYPE ****indiet, FPTYPE ****offdiet);

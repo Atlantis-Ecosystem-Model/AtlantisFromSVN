@@ -172,7 +172,7 @@ void Load_MPAlist_From_File(MSEBoxModel *bm, FILE *llogfp) {
 	int nfleets = bm->K_num_fisheries;
 	int ncells = bm->nbox;
 	int nyr, ij, b, fishery_id, list_needed, nyears, boxkey_id, ts_id;
-	double this_t, tsEvaled;
+	FPTYPE this_t, tsEvaled;
 
 	nyears = (int) (ceil((bm->tstop - bm->tstart) / (365.0 * 86400.0)));
 

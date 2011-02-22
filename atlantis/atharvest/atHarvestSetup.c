@@ -200,7 +200,7 @@ void Harvest_Allocate_FStat_Arrays(MSEBoxModel *bm) {
 	bm->nfstat = size;
 
 	/* Allocate memory for diagnostics */
-	//    /bm->diagnost = (double **)alloc2d(bm->ndiag,bm->nbox);
+	//    /bm->diagnost = (FPTYPE **)alloc2d(bm->ndiag,bm->nbox);
 	bm->fishstat = Util_Alloc_Init_2D_Double(bm->nfstat, bm->nbox, 0.0);
 
 	/* Set up pointers to data from each box */
@@ -347,10 +347,6 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 			sprintf(longName, "Total effort of fishery %d (%s)", FCindex + 1, FisheryArray[nf].fisheryCode);
 			FCindex++;
 		}
-
-		printf("name = '%s'\n", name);
-		printf("longName = %s\n", longName);
-		printf("diagIndex = %d\n", diagIndex);
 		Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 1, &FisheryArray[nf].averageCatchSizeTracer, 0, 2, 0);
 	}
 
@@ -400,7 +396,7 @@ void Allocate_Harvest_Memory(MSEBoxModel *bm) {
 void Build_Fishery_Species_Linkage(MSEBoxModel *bm, FILE *llogfp) {
 	int sp, nf;
 	int flagimposecatch, flagF;
-	double q;
+	FPTYPE q;
 
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -419,7 +415,7 @@ void Build_Fishery_Species_Linkage(MSEBoxModel *bm, FILE *llogfp) {
 				/* Dynamic catch - catability is used to test for this */
 				q = bm->SP_FISHERYprms[sp][nf][q_id];
 
-				//printf("species %d, nf = %d, flagimposecatch = %d, flagF = %d, q = %e\n", sp, nf, flagimposecatch, flagF, q);
+				//printf("species %d, nf = %d, flagimposecatch = %d, flagF = %d, q = %Le\n", sp, nf, flagimposecatch, flagF, q);
 
 				if (flagimposecatch > 0 || flagF > 0 || q > 0) {
 					FisherySpeciesCatchFlags[sp][nf] = TRUE;
@@ -542,7 +538,7 @@ void Setup_Fishery_Param_Strings(MSEBoxModel *bm) {
  */
 void Calculate_Age_Vulnerability(MSEBoxModel *bm, FILE *llogfp) {
 
-	double Wgt, li, wi, w_on_a, li_a, li_b, sel;
+	FPTYPE Wgt, li, wi, w_on_a, li_a, li_b, sel;
 	int sp, nf, age50, age95, chrt, sn, rn, sel_curve, age_mat, stage;
 
 	/* Calculate age of 50% and 95% capture defaults */
@@ -572,7 +568,7 @@ void Calculate_Age_Vulnerability(MSEBoxModel *bm, FILE *llogfp) {
 
 					sel = Get_Selectivity(bm, sp, stage, nf, li, sel_curve, 0.0, 0.0);
 
-					//fprintf(llogfp, "For %s-%d in %s get sel = %e\n", FunctGroupArray[sp].groupCode, chrt, FisheryArray[nf].fisheryCode, sel);
+					//fprintf(llogfp, "For %s-%d in %s get sel = %Le\n", FunctGroupArray[sp].groupCode, chrt, FisheryArray[nf].fisheryCode, sel);
 
 					/* 50% vulnerability to the fisheries */
 					if ((sel > 0.50) && (chrt < age50)) {
@@ -587,7 +583,7 @@ void Calculate_Age_Vulnerability(MSEBoxModel *bm, FILE *llogfp) {
 				}
 			}
 			if (verbose) {
-				fprintf(llogfp, "For %s setting Vage50 = %e, Vage95 = %e\n", FunctGroupArray[sp].groupCode, FunctGroupArray[sp].speciesParams[Age50pcntV_id],
+				fprintf(llogfp, "For %s setting Vage50 = %Le, Vage95 = %Le\n", FunctGroupArray[sp].groupCode, FunctGroupArray[sp].speciesParams[Age50pcntV_id],
 						FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
 			}
 		}

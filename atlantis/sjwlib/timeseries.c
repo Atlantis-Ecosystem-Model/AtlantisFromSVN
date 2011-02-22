@@ -147,8 +147,7 @@ void tsRead(char *name, TimeSeries *ts) {
 		quit("tsRead: Failed to allocate memory for variable names.\n");
 	memset(ts->varname, 0, sizeof(char *) * df->nv);
 	for (i = 0; i < df->nv; ++i) {
-		ts->varname[i] = (char *) malloc(sizeof(char) * (strlen(
-				df->variables[i].name) + 1));
+		ts->varname[i] = (char *) malloc(sizeof(char) * (strlen(df->variables[i].name) + 1));
 		if (ts->varname[i] == NULL)
 			quit("tsRead: Failed to allocate memory.\n");
 		strcpy(ts->varname[i], df->variables[i].name);
@@ -159,8 +158,7 @@ void tsRead(char *name, TimeSeries *ts) {
 	memset(ts->varunit, 0, sizeof(char *) * df->nv);
 	for (i = 0; i < df->nv; ++i) {
 		if (df->variables[i].units != NULL) {
-			ts->varunit[i] = (char *) malloc(sizeof(char) * (strlen(
-					df->variables[i].units) + 1));
+			ts->varunit[i] = (char *) malloc(sizeof(char) * (strlen(df->variables[i].units) + 1));
 			if (ts->varunit[i] == NULL)
 				quit("tsRead: Failed to allocate memory.\n");
 			strcpy(ts->varunit[i], df->variables[i].units);
@@ -204,22 +202,21 @@ void tsSetDefaultGeoType(char *type) {
  * @param after index value just after time specified
  * @param frac fraction of time interval
  */
-void tsFindTime(TimeSeries *ts, double t, int *before, int *after, double *frac) {
+void tsFindTime(TimeSeries *ts, FPTYPE t, int *before, int *after, FPTYPE *frac) {
 	dfFindRecord(ts->df, t, before, after, frac);
 }
 
 /** Evaluate a time series at a specified time.
-  *
-  * @param ts pointer to time series structure
-  * @param id index of variable to evaluate
-  * @param t time value
-  * @return value at time t.
-  *
-  * Calls quit() if something goes wrong.
-  */
-double tsEval(TimeSeries *ts, int id, double t)
-{
-	double ans;
+ *
+ * @param ts pointer to time series structure
+ * @param id index of variable to evaluate
+ * @param t time value
+ * @return value at time t.
+ *
+ * Calls quit() if something goes wrong.
+ */
+FPTYPE tsEval(TimeSeries *ts, int id, FPTYPE t) {
+	FPTYPE ans;
 
 	/* As no rewinding specified, assume none wanted */
 	ans = tsEvalR(ts, id, t, 0);
@@ -227,17 +224,16 @@ double tsEval(TimeSeries *ts, int id, double t)
 	return ans;
 }
 
-double tsEvalR(TimeSeries *ts, int id, double t, int rwindid)
-{
-    Variable *v;
-	double newt = t;
+FPTYPE tsEvalR(TimeSeries *ts, int id, FPTYPE t, int rwindid) {
+	Variable *v;
+	FPTYPE newt = t;
 
-	if( ts == NULL )
-        quit("tsEval: NULL TimeSeries pointer\n");
+	if (ts == NULL)
+		quit("tsEval: NULL TimeSeries pointer\n");
 
-    v = dfGetVariable(ts->df, id);
-    if( v == NULL )
-        quit("tsEval: No variable corresponding to id = %d\n",id);
+	v = dfGetVariable(ts->df, id);
+	if (v == NULL)
+		quit("tsEval: No variable corresponding to id = %d\n", id);
 
 	if (rwindid && (dfFindTime(ts->df, t, rwindid, &newt) == 1)) {
 		return dfEval(ts->df, v, newt);
@@ -245,7 +241,7 @@ double tsEvalR(TimeSeries *ts, int id, double t, int rwindid)
 		return dfEval(ts->df, v, t);
 }
 
-double tsEvalEx(TimeSeries *ts, int id, double t)
+FPTYPE tsEvalEx(TimeSeries *ts, int id, FPTYPE t)
 /* When do not want interpolation */
 {
 	Variable *v;
@@ -261,51 +257,49 @@ double tsEvalEx(TimeSeries *ts, int id, double t)
 }
 
 /** Evaluate a time series at a specified time and place.
-  *
-  * @param ts pointer to time series structure
-  * @param id index of variable to evaluate
-  * @param t time value
-  * @param x x value
-  * @param y y value
-  * @return value at (t,x,y).
-  *
-  * Calls quit() if something goes wrong.
-  */
-double tsEvalXY(TimeSeries *ts, int id, double t, double x, double y){
+ *
+ * @param ts pointer to time series structure
+ * @param id index of variable to evaluate
+ * @param t time value
+ * @param x x value
+ * @param y y value
+ * @return value at (t,x,y).
+ *
+ * Calls quit() if something goes wrong.
+ */
+FPTYPE tsEvalXY(TimeSeries *ts, int id, FPTYPE t, FPTYPE x, FPTYPE y) {
 
-	double ans;
+	FPTYPE ans;
 
 	/* As no rewinding specified, assume none wanted */
 	ans = tsEvalXYR(ts, id, t, x, y, 0);
-
 	return ans;
 }
 
-double tsEvalXYR(TimeSeries *ts, int id, double t, double x, double y, int rwindid)
-{
-Datafile *df = ts->df;
-Variable *v = dfGetVariable(df, id);
-double coords[MAXNUMCOORDS];
-int i;
-int nc = 0;
-int *coordtypes = NULL;
-double newt = t;
+FPTYPE tsEvalXYR(TimeSeries *ts, int id, FPTYPE t, FPTYPE x, FPTYPE y, int rwindid) {
+	Datafile *df = ts->df;
+	Variable *v = dfGetVariable(df, id);
+	FPTYPE coords[MAXNUMCOORDS];
+	int i;
+	int nc = 0;
+	int *coordtypes = NULL;
+	FPTYPE newt = t;
 
-    if (v == NULL)
-       quit("tsEvalXY: Invalid variable id specified (%d).\n", id);
+	if (v == NULL)
+		quit("tsEvalXY: Invalid variable id specified (%d).\n", id);
 
-    /* If 0 dimension, then the best we can do is give the
-     * interpolated time value */
-    if (v->nd == 0) {
-		if(rwindid && (dfFindTime(df,t,rwindid,&newt) == 1)){
+	/* If 0 dimension, then the best we can do is give the
+	 * interpolated time value */
+	if (v->nd == 0) {
+		if (rwindid && (dfFindTime(df, t, rwindid, &newt) == 1)) {
 			return dfEval(df, v, newt);
-		} else
+		} else {
 			return dfEval(df, v, t);
+		}
 	}
 
 	/* Define the coordinate system if one is not specified. */
 	if (v->csystem == NULL) {
-
 		/* Guess by looking at the attributes */
 		if (!dfInferAndSetCoordSystem(df, v)) {
 			/* Failed to inter a coordinate system. To be backwardly
@@ -349,11 +343,9 @@ double newt = t;
 							Attribute *y0 = dfGetGlobalAttribute(df, "yorigin");
 							Attribute *dx = dfGetGlobalAttribute(df, "dx");
 							Attribute *dy = dfGetGlobalAttribute(df, "dy");
-							Attribute *rot = dfGetGlobalAttribute(df,
-									"rotation");
-							sprintf(analytic,
-									"rectangular 0.0 0.0 %d %d %g %g %g %g %g",
-									dim1size, dim2size, ATT_DOUBLE(x0,0), ATT_DOUBLE(y0,0), ATT_DOUBLE(dx,0), ATT_DOUBLE(dy,0), ATT_DOUBLE(rot,0));
+							Attribute *rot = dfGetGlobalAttribute(df, "rotation");
+							sprintf(analytic, "rectangular 0.0 0.0 %d %d %g %g %g %g %g", dim1size, dim2size, ATT_DOUBLE(x0,0), ATT_DOUBLE(y0,0),
+									ATT_DOUBLE(dx,0), ATT_DOUBLE(dy,0), ATT_DOUBLE(rot,0));
 						}
 
 						else if (strcasecmp(str, "polar") == 0) {
@@ -361,11 +353,9 @@ double newt = t;
 							Attribute *y0 = dfGetGlobalAttribute(df, "yorigin");
 							Attribute *arc = dfGetGlobalAttribute(df, "arc");
 							Attribute *rmin = dfGetGlobalAttribute(df, "rmin");
-							Attribute *rot = dfGetGlobalAttribute(df,
-									"rotation");
-							sprintf(analytic,
-									"polar 0.0 0.0 %d %d %g %g %g %g %g",
-									dim1size, dim2size, ATT_DOUBLE(x0,0), ATT_DOUBLE(y0,0), ATT_DOUBLE(arc,0), ATT_DOUBLE(rmin,0), ATT_DOUBLE(rot,0));
+							Attribute *rot = dfGetGlobalAttribute(df, "rotation");
+							sprintf(analytic, "polar 0.0 0.0 %d %d %g %g %g %g %g", dim1size, dim2size, ATT_DOUBLE(x0,0), ATT_DOUBLE(y0,0),
+									ATT_DOUBLE(arc,0), ATT_DOUBLE(rmin,0), ATT_DOUBLE(rot,0));
 						}
 
 						if (analytic[0] != 0) {
@@ -377,9 +367,7 @@ double newt = t;
 				}
 
 				else
-					quit(
-							"tsEvalXY: Unable to locate any appropriate coordinate variables for variable '%s'.\n",
-							v->name);
+					quit("tsEvalXY: Unable to locate any appropriate coordinate variables for variable '%s'.\n", v->name);
 
 				/* Build the coordinate map and try to set the coordinate.
 				 */
@@ -391,13 +379,9 @@ double newt = t;
 				map.coordids[1] = y_id;
 				map.coordtypes[1] = VT_Y;
 				if (dfSetCoordSystem(df, v, 1, &map) == 0)
-					quit(
-							"tsEvalXY: Unable to locate any appropriate coordinate variables for variable '%s'.\n",
-							v->name);
+					quit("tsEvalXY: Unable to locate any appropriate coordinate variables for variable '%s'.\n", v->name);
 			} else
-				quit(
-						"tsEvalXY: Unable to locate any appropriate coordinate variables for variable '%s'.\n",
-						v->name);
+				quit("tsEvalXY: Unable to locate any appropriate coordinate variables for variable '%s'.\n", v->name);
 		}
 	}
 
@@ -412,8 +396,7 @@ double newt = t;
 		else if (coordtypes[i] & (VT_Y | VT_LATITUDE))
 			coords[i] = y;
 		else
-			quit(
-					"tsEvalXY: The coordinate maps do not contain XY coordinate types.\n");
+			quit("tsEvalXY: The coordinate maps do not contain XY coordinate types.\n");
 	}
 
 	if (rwindid && (dfFindTime(ts->df, t, rwindid, &newt) == 1)) {
@@ -424,20 +407,19 @@ double newt = t;
 }
 
 /** Evaluate a time series at a specified time and 3d place.
-  *
-  * @param ts pointer to time series structure
-  * @param id index of variable to evaluate
-  * @param t time value
-  * @param x x value
-  * @param y y value
-  * @param z z value
-  * @return value at (t,x,y,z).
-  *
-  * Calls quit() if something goes wrong.
-  */
-double tsEvalXYZ(TimeSeries *ts, int id, double t, double x, double y, double z)
-{
-	double ans;
+ *
+ * @param ts pointer to time series structure
+ * @param id index of variable to evaluate
+ * @param t time value
+ * @param x x value
+ * @param y y value
+ * @param z z value
+ * @return value at (t,x,y,z).
+ *
+ * Calls quit() if something goes wrong.
+ */
+FPTYPE tsEvalXYZ(TimeSeries *ts, int id, FPTYPE t, FPTYPE x, FPTYPE y, FPTYPE z) {
+	FPTYPE ans;
 
 	/* As no rewinding specified, assume none wanted */
 	ans = tsEvalXYZR(ts, id, t, x, y, z, 0);
@@ -446,23 +428,22 @@ double tsEvalXYZ(TimeSeries *ts, int id, double t, double x, double y, double z)
 
 }
 
-double tsEvalXYZR(TimeSeries *ts, int id, double t, double x, double y, double z, int rwindid)
-{
-Datafile *df = ts->df;
-Variable *v = dfGetVariable(df, id);
-double coords[MAXNUMCOORDS];
-int i;
-int nc = 0;
-int *coordtypes = NULL;
-double newt = t;
+FPTYPE tsEvalXYZR(TimeSeries *ts, int id, FPTYPE t, FPTYPE x, FPTYPE y, FPTYPE z, int rwindid) {
+	Datafile *df = ts->df;
+	Variable *v = dfGetVariable(df, id);
+	FPTYPE coords[MAXNUMCOORDS];
+	int i;
+	int nc = 0;
+	int *coordtypes = NULL;
+	FPTYPE newt = t;
 
-    if (v == NULL)
-       quit("tsEvalXYZ: Invalid variable id specified (%d).\n", id);
+	if (v == NULL)
+		quit("tsEvalXYZ: Invalid variable id specified (%d).\n", id);
 
-    /* If 0 dimension, then the best we can do is give the
-     * interpolated time value */
-    if (v->nd == 0){
-		if(rwindid && (dfFindTime(df,t,rwindid,&newt) == 1)){
+	/* If 0 dimension, then the best we can do is give the
+	 * interpolated time value */
+	if (v->nd == 0) {
+		if (rwindid && (dfFindTime(df, t, rwindid, &newt) == 1)) {
 			return dfEval(df, v, newt);
 		} else
 			return dfEval(df, v, t);
@@ -492,8 +473,7 @@ double newt = t;
 		else if (coordtypes[i] & (VT_Z))
 			coords[i] = z;
 		else
-			quit(
-					"tsEvalXYZ: The coordinate maps do not contain XYZ coordinate types.\n");
+			quit("tsEvalXYZ: The coordinate maps do not contain XYZ coordinate types.\n");
 	}
 
 	if (rwindid && (dfFindTime(ts->df, t, rwindid, &newt) == 1)) {
@@ -503,24 +483,22 @@ double newt = t;
 }
 
 /** Check whether the specified variable located in a series
-  * of timeseries file. Also check whether the variable spans
-  * the range.
-  *
-  * The time check is still fairly simple minded. It does not
-  * look for holes in the data.
-  *
-  * @param ntsfiles Number of timeseries files in array.
-  * @param tsfiles Array of timeseries files.
-  * @param var Name of variable to check.
-  * @param tstart Lower end of range to check.
-  * @param tstop Upper end of range to check.
-  * @return non-zero value if successful.
-  */
-int tsMultiCheck(int ntsfiles, TimeSeries *tsfiles, char *var,
-                        double tstart, double tstop)
-{
-	double f_tstart = 1e300;
-	double f_tstop = -1e300;
+ * of timeseries file. Also check whether the variable spans
+ * the range.
+ *
+ * The time check is still fairly simple minded. It does not
+ * look for holes in the data.
+ *
+ * @param ntsfiles Number of timeseries files in array.
+ * @param tsfiles Array of timeseries files.
+ * @param var Name of variable to check.
+ * @param tstart Lower end of range to check.
+ * @param tstop Upper end of range to check.
+ * @return non-zero value if successful.
+ */
+int tsMultiCheck(int ntsfiles, TimeSeries *tsfiles, char *var, FPTYPE tstart, FPTYPE tstop) {
+	FPTYPE f_tstart = 1e300;
+	FPTYPE f_tstop = -1e300;
 	int found_var = 0;
 
 	if (ntsfiles > 0) {
@@ -532,21 +510,17 @@ int tsMultiCheck(int ntsfiles, TimeSeries *tsfiles, char *var,
 			if (varid >= 0) {
 				found_var = 1;
 				f_tstart = (ts->t[0] < f_tstart) ? ts->t[0] : f_tstart;
-				f_tstop = (ts->t[ts->nt - 1] > f_tstop) ? ts->t[ts->nt - 1]
-						: f_tstop;
+				f_tstop = (ts->t[ts->nt - 1] > f_tstop) ? ts->t[ts->nt - 1] : f_tstop;
 			}
 		}
 
 		if (!found_var) {
-			quit(
-					"tsMultiCheck: Unable to located the variable '%s' in the timeseries files.\n",
-					var);
+			quit("tsMultiCheck: Unable to located the variable '%s' in the timeseries files.\n", var);
 			return 0;
 		} else {
 			if (!((tstart >= f_tstart) && (tstop <= f_tstop)))
-				warn(
-						"tsMultiCheck: The variable '%s' does not span the\ntimeseries files for the time range %.10g to %.10g (%.10g to %.10g).\n",
-						var, tstart, tstop, f_tstart, f_tstop);
+				warn("tsMultiCheck: The variable '%s' does not span the\ntimeseries files for the time range %.10Lg to %.10Lg (%.10Lg to %.10Lg).\n", var,
+						tstart, tstop, f_tstart, f_tstop);
 		}
 	} else {
 		quit("tsMultiCheck: No timeseries files specified.\n");
@@ -558,20 +532,18 @@ int tsMultiCheck(int ntsfiles, TimeSeries *tsfiles, char *var,
 }
 
 /** Evaluate in the first appropriate file the specified variable
-  * at the given point and time.
-  *
-  * @param ntsfiles Number of timeseries files in array.
-  * @param tsfiles Array of timeseries files.
-  * @param var Name of variable to check.
-  * @param t time value
-  * @param x x value
-  * @param y y value
-  * @param z z value
-  * @return non-zero value if successful.
-  */
-double tsMultiEvalXYZ(int ntsfiles, TimeSeries *tsfiles, char *var,
-                         double t, double x, double y, double z)
-{
+ * at the given point and time.
+ *
+ * @param ntsfiles Number of timeseries files in array.
+ * @param tsfiles Array of timeseries files.
+ * @param var Name of variable to check.
+ * @param t time value
+ * @param x x value
+ * @param y y value
+ * @param z z value
+ * @return non-zero value if successful.
+ */
+FPTYPE tsMultiEvalXYZ(int ntsfiles, TimeSeries *tsfiles, char *var, FPTYPE t, FPTYPE x, FPTYPE y, FPTYPE z) {
 	if (ntsfiles > 0) {
 		int i;
 		int lastvalidindex = -1;
@@ -597,9 +569,7 @@ double tsMultiEvalXYZ(int ntsfiles, TimeSeries *tsfiles, char *var,
 					varid = tsIndex(ts, var);
 					return tsEvalXYZ(ts, varid, t, x, y, z);
 				} else
-					quit(
-							"tsMultiEvalXYZ: Unable to evaluate the variable '%s'.\n",
-							var);
+					quit("tsMultiEvalXYZ: Unable to evaluate the variable '%s'.\n", var);
 			}
 		}
 	} else
@@ -631,8 +601,7 @@ void tsNewTimeUnits(TimeSeries *ts, char *newunits) {
 	ChangeTimeUnits(ts->t_units, newunits, df->records, df->nrecords);
 
 	/* Store new units in time series */
-	if ((ts->t_units = (char *) realloc((void *) ts->t_units, strlen(newunits)
-			+ 1)) == NULL)
+	if ((ts->t_units = (char *) realloc((void *) ts->t_units, strlen(newunits) + 1)) == NULL)
 		quit("tsNewTimeUnits: Can't allocate memory for new units\n");
 	strcpy(ts->t_units, newunits);
 

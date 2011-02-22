@@ -8,13 +8,19 @@
 //    Unit_Lower_Triangular_Solve                                             //
 //    Upper_Triangular_Solve                                                  //
 ////////////////////////////////////////////////////////////////////////////////
+#include <stdio.h>
+#include <ctype.h>
+#include <math.h>
+#include <sjwlib.h>
+#include <atlantisboxmodel.h>
+#include <atUtilLib.h>
 
 //                    Required Externally Defined Routines 
-void Unit_Lower_Triangular_Solve(double *L, double B[], double x[], int n);
-int  Upper_Triangular_Solve(double *U, double B[], double x[], int n);
+void Unit_Lower_Triangular_Solve(FPTYPE *L, FPTYPE B[], FPTYPE x[], int n);
+int  Upper_Triangular_Solve(FPTYPE *U, FPTYPE B[], FPTYPE x[], int n);
 
 ////////////////////////////////////////////////////////////////////////////////
-//  int Doolittle_LU_Decomposition(double *A, int n)                          //
+//  int Doolittle_LU_Decomposition(FPTYPE *A, int n)                          //
 //                                                                            //
 //  Description:                                                              //
 //     This routine uses Doolittle's method to decompose the n x n matrix A   //
@@ -49,7 +55,7 @@ int  Upper_Triangular_Solve(double *U, double B[], double x[], int n);
 //       forms the lower triangular matrix.                                   //
 //                                                                            //
 //  Arguments:                                                                //
-//     double *A   Pointer to the first element of the matrix A[n][n].        //
+//     FPTYPE *A   Pointer to the first element of the matrix A[n][n].        //
 //     int     n   The number of rows or columns of the matrix A.             //
 //                                                                            //
 //  Return Values:                                                            //
@@ -58,7 +64,7 @@ int  Upper_Triangular_Solve(double *U, double B[], double x[], int n);
 //                                                                            //
 //  Example:                                                                  //
 //     #define N                                                              //
-//     double A[N][N];                                                        //
+//     FPTYPE A[N][N];                                                        //
 //                                                                            //
 //     (your code to intialize the matrix A)                                  //
 //                                                                            //
@@ -68,10 +74,10 @@ int  Upper_Triangular_Solve(double *U, double B[], double x[], int n);
 //           ...                                                              //
 ////////////////////////////////////////////////////////////////////////////////
 //                                                                            //
-int Doolittle_LU_Decomposition(double *A, int n)
+int Doolittle_LU_Decomposition(FPTYPE *A, int n)
 {
    int i, j, k, p;
-   double *p_k, *p_row, *p_col;
+   FPTYPE *p_k, *p_row, *p_col;
 
 //         For each row and column, k = 0, ..., n-1,
 //            find the upper triangular matrix elements for row k
@@ -95,7 +101,7 @@ int Doolittle_LU_Decomposition(double *A, int n)
 
 
 ////////////////////////////////////////////////////////////////////////////////
-//  int Doolittle_LU_Solve(double *LU, double *B, double *x,  int n)           //
+//  int Doolittle_LU_Solve(FPTYPE *LU, FPTYPE *B, FPTYPE *x,  int n)           //
 //                                                                            //
 //  Description:                                                              //
 //     This routine uses Doolittle's method to solve the linear equation      //
@@ -109,10 +115,10 @@ int Doolittle_LU_Decomposition(double *A, int n)
 //     subsequently solving the linear equation Ux = y for x.                 //
 //                                                                            //
 //  Arguments:                                                                //
-//     double *LU  Pointer to the first element of the matrix whose elements  //
+//     FPTYPE *LU  Pointer to the first element of the matrix whose elements  //
 //                 form the lower and upper triangular matrix factors of A.   //
-//     double *B   Pointer to the column vector, (n x 1) matrix, B            //
-//     double *x   Solution to the equation Ax = B.                           //
+//     FPTYPE *B   Pointer to the column vector, (n x 1) matrix, B            //
+//     FPTYPE *x   Solution to the equation Ax = B.                           //
 //     int     n   The number of rows or columns of the matrix LU.            //
 //                                                                            //
 //  Return Values:                                                            //
@@ -121,7 +127,7 @@ int Doolittle_LU_Decomposition(double *A, int n)
 //                                                                            //
 //  Example:                                                                  //
 //     #define N                                                              //
-//     double A[N][N], B[N], x[N];                                            //
+//     FPTYPE A[N][N], B[N], x[N];                                            //
 //                                                                            //
 //     (your code to create matrix A and column vector B)                     //
 //     err = Doolittle_LU_Decomposition(&A[0][0], N);                         //
@@ -134,7 +140,7 @@ int Doolittle_LU_Decomposition(double *A, int n)
 //     }                                                                      //
 ////////////////////////////////////////////////////////////////////////////////
 //                                                                            //
-int Doolittle_LU_Solve(double *LU, double B[], double x[], int n)
+int Doolittle_LU_Solve(FPTYPE *LU, FPTYPE B[], FPTYPE x[], int n)
 {
 
 //         Solve the linear equation Lx = B for x, where L is a lower

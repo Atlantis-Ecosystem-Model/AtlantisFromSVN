@@ -25,6 +25,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "sjwlib.h"
+#include <atlantisboxmodel.h>
+#include <atUtilLib.h>
 
 
 /** Create a new instance of a dpoint.
@@ -33,7 +35,7 @@
   * @param y Y coordinate.
   * @return pointer to a dpoint.
   */
-dpoint *createdpoint(double x, double y)
+dpoint *createdpoint(FPTYPE x, FPTYPE y)
 {
 	dpoint *p;
 
@@ -104,7 +106,7 @@ freepolyline(polyline *pl)
   * @return pointer to a rect structure.
   */
 rect
-*createrect(double x1, double y1, double x2, double y2)
+*createrect(FPTYPE x1, FPTYPE y1, FPTYPE x2, FPTYPE y2)
 {
 	rect *r;
 	if( (r=(rect *)malloc(sizeof(rect))) == NULL )
@@ -124,7 +126,7 @@ rect
   * @return dpoint structure.
   */
 dpoint
-def_dpoint(double x, double y)
+def_dpoint(FPTYPE x, FPTYPE y)
 {
 	dpoint p;
 
@@ -143,7 +145,7 @@ def_dpoint(double x, double y)
   * @return rect structure.
   */
 rect
-def_rect(double x1, double y1, double x2, double y2)
+def_rect(FPTYPE x1, FPTYPE y1, FPTYPE x2, FPTYPE y2)
 {
 	rect r;
 	r.botleft.x = x1;
@@ -164,7 +166,7 @@ def_rect(double x1, double y1, double x2, double y2)
   * @return non-zero if successful.
   */
 int
-samepoint(dpoint p1, dpoint p2, double dist)
+samepoint(dpoint p1, dpoint p2, FPTYPE dist)
 {
 	return( (fabs(p1.x-p2.x)<=dist) && (fabs(p1.y-p2.y)<=dist) );
 }
@@ -204,7 +206,7 @@ pointinpoly(dpoint p, polyline pl)
 	dpoint p1;
 	dpoint p2;
 	long cnum;
-	double x;
+	FPTYPE x;
 
 	if( pl.np <= 1 )
 	    return(0);
@@ -317,10 +319,10 @@ pointonpolyline(dpoint p, polyline pl)
 int
 sectrect(rect r1, rect r2)
 {
-	double x1;
-	double y1;
-	double x2;
-	double y2;
+	FPTYPE x1;
+	FPTYPE y1;
+	FPTYPE x2;
+	FPTYPE y2;
 
 	x1 = max(r1.botleft.x, r2.botleft.x);
 	y1 = max(r1.botleft.y, r2.botleft.y);
@@ -380,7 +382,7 @@ readpolyline(FILE *fp, polyline *pl)
     pl->start = NULL;
     pl->end = NULL;
     more = 1;
-    while( more && sscanf(line,"%lf %lf",&p.x,&p.y) == 2 ) {
+    while( more && sscanf(line,"%Lf %Lf",&p.x,&p.y) == 2 ) {
 	addtoend(pl,p);
 	if( fgets(line,MAXLINELEN,fp) == NULL )
 	    more = 0;
@@ -416,7 +418,7 @@ printpolyline(FILE *fp, polyline *pl)
   * @return a new resampled polyline.
   */
 polyline *
-resamplepolyline(polyline *pl, double res)
+resamplepolyline(polyline *pl, FPTYPE res)
 {
 	polyline *new;
 	linepoint *ptr;
@@ -452,17 +454,17 @@ smoothpolyline(polyline *pl, long int ns)
 {
     polyline *new;
     linepoint *ptr;
-    double *x1;	/* original x values */
-    double *y1;	/* original y values */
-    double *d;	/* distance from start values */
-    double *ydd;	/* spline computed second derivatives */
-    double *x2;	/* smoothed x values */
-    double *y2;	/* smoothed y values */
-    double x;
-    double y;
-    double prevx;
-    double prevy;
-    double dist;
+    FPTYPE *x1;	/* original x values */
+    FPTYPE *y1;	/* original y values */
+    FPTYPE *d;	/* distance from start values */
+    FPTYPE *ydd;	/* spline computed second derivatives */
+    FPTYPE *x2;	/* smoothed x values */
+    FPTYPE *y2;	/* smoothed y values */
+    FPTYPE x;
+    FPTYPE y;
+    FPTYPE prevx;
+    FPTYPE prevy;
+    FPTYPE dist;
     long i;
     long np;
 
@@ -663,7 +665,7 @@ deletefromline(polyline *pl, dpoint p)
   * @return number of joins.
   */
 long
-joinsegments(polyline *list, long int n, double gap)
+joinsegments(polyline *list, long int n, FPTYPE gap)
 {
     long joins;
     long i, j;
@@ -744,7 +746,7 @@ plotpolyline(FILE *fp, polyline pl)
 	    fprintf(fp,"moredat\n");
 	    n = 0;
 	}
-	fprintf(fp,"%e %e DP\n",ptr->p.x, ptr->p.y);
+	fprintf(fp,"%Le %Le DP\n",ptr->p.x, ptr->p.y);
     }
 
     fprintf(fp,"enddat\n");
@@ -757,7 +759,7 @@ plotpolyline(FILE *fp, polyline pl)
   * @param tol maximum permitted jump distance.
   */
 void
-despike(polyline *pl, double tol)
+despike(polyline *pl, FPTYPE tol)
 {
     linepoint *before;
     linepoint *ptr;
@@ -807,12 +809,12 @@ despike(polyline *pl, double tol)
   * @param area of polygon (positive if polygon defined in
   * anticlockwise order).
   */
-double
+FPTYPE
 polyarea(polyline pl)
 {
     linepoint *lp1;
     linepoint *lp2;
-    double area = 0.0;
+    FPTYPE area = 0.0;
 
     for(lp1=pl.start; lp1!=NULL; lp1 = lp1->next) {
 	lp2 = lp1->next;
@@ -827,7 +829,7 @@ polyarea(polyline pl)
 /**
  * Calculate the Euclidian distance between two dpoints.
  */
-double
+FPTYPE
 dist(dpoint p, dpoint q) {
     return sqrt((p.x-q.x)*(p.x-q.x) + (p.y-q.y)*(p.y-q.y));
 }
@@ -847,7 +849,7 @@ typedef struct _waNode {
     int             intersect;  /* 1 if an intersection point, 0 otherwise */
     int             entry;      /* 1 if an entry point, 0 otherwise */
     int             visited;    /* 1 if the node has been visited, 0 otherwise */
-    double          alpha;      /* intersection point placemet */
+    FPTYPE          alpha;      /* intersection point placemet */
 } waNode;
 
 void
@@ -875,7 +877,7 @@ wa_insert(waNode *ins, waNode *first, waNode *last) {
 
 waNode *
 wa_create(dpoint p, waNode *next, waNode *prev, waNode *nextPoly,
-       waNode *neighbor, int intersect, int entry, int visited, double alpha) {
+       waNode *neighbor, int intersect, int entry, int visited, FPTYPE alpha) {
     waNode *new          = malloc(sizeof(waNode));
     new->p               = p;
     new->next            = next;
@@ -932,11 +934,11 @@ wa_circle(waNode *p) {
  * Returns 1 if an intersection is found, 0 otherwise. */
 int
 wa_I(waNode *p1, waNode *p2, waNode *q1, waNode *q2,
-     double *alpha_p, double *alpha_q, dpoint *pout) {
-    double tp, tq, par;
+     FPTYPE *alpha_p, FPTYPE *alpha_q, dpoint *pout) {
+    FPTYPE tp, tq, par;
     dpoint pi;
 
-    par = (double) ((p2->p.x - p1->p.x)*(q2->p.y - q1->p.y) -
+    par = (FPTYPE) ((p2->p.x - p1->p.x)*(q2->p.y - q1->p.y) -
                     (p2->p.y - p1->p.y)*(q2->p.x - q1->p.x));
 
     if (!par) return 0;         /* parallel lines */
@@ -1005,7 +1007,7 @@ polyclip(rect *clipWindow, polyline *pl, polyline ***outputList) {
     waNode *auxs, *auxc, *is, *ic, *root = 0;
     dpoint pi;
     int e;
-    double alpha_s, alpha_c;
+    FPTYPE alpha_s, alpha_c;
 
     waNode *crt, *new, *old, *aux;
     linepoint *lp;

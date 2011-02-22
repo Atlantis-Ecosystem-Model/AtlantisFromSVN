@@ -28,7 +28,7 @@
 
 /* Variable definitions */
 char **harvestindxNAME; /**< name of fisheries performance measures */
-double **harvestindx; /**< fisheries performance measures */
+FPTYPE **harvestindx; /**< fisheries performance measures */
 
 /**
  * \brief Write out the names of the harvest index parameters to the provided outputFile.
@@ -53,14 +53,14 @@ void Harvest_Write_Harvest_Index(MSEBoxModel *bm, int nf, FILE *outputFile) {
 
 	/* Harvest performance measures (don't want to list harvest_indx update checker)*/
 	for (index = 0; index < K_num_harvest_indx - 1; index++) {
-		fprintf(outputFile, " %e", harvestindx[nf][index]);
+		fprintf(outputFile, " %Le", harvestindx[nf][index]);
 	}
 }
 
-void Harvest_Set_Harvest_Index(MSEBoxModel *bm, int nf, int index, double value) {
+void Harvest_Set_Harvest_Index(MSEBoxModel *bm, int nf, int index, FPTYPE value) {
 	harvestindx[nf][index] = value;
 }
-double Harvest_Get_Harvest_Index(MSEBoxModel *bm, int nf, int index) {
+FPTYPE Harvest_Get_Harvest_Index(MSEBoxModel *bm, int nf, int index) {
 	return harvestindx[nf][index];
 }
 
@@ -95,8 +95,8 @@ void Set_Harvest_Index_Names(MSEBoxModel *bm) {
  */
 void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp) {
 	int b, sp, nf, is_cute, is_shark, is_hab, ij;
-	double tot_sp_catch, totconflict, catch_ratio, sp_catch, max_ratio;
-	double dtscale = 86400.0 / bm->dt;
+	FPTYPE tot_sp_catch, totconflict, catch_ratio, sp_catch, max_ratio;
+	FPTYPE dtscale = 86400.0 / bm->dt;
 	int managementCost;
 
 	if (verbose > 0)

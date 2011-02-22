@@ -42,35 +42,35 @@ void df_set_geo_transform(Datafile *df, CoordinateMapping *cm);
 struct CoordinateTransform *df_create_geo_transform(int int_geotype,
 		char *int_proj, int ext_geotype, char *ext_proj);
 
-void geo_forward(void *d, int n, double from[], double to[]);
-void geo_inverse(void *d, int n, double from[], double to[]);
+void geo_forward(void *d, int n, FPTYPE from[], FPTYPE to[]);
+void geo_inverse(void *d, int n, FPTYPE from[], FPTYPE to[]);
 void geo_free(void *d);
 
-void cm_1d_free(Datafile *df, CoordinateMapping *cm);
+void cm_1free(Datafile *df, CoordinateMapping *cm);
 int cm_1d_ctoi(Datafile * df, CoordinateMapping *cm, const int depindicies[],
-		const double coords[], double indices[]);
+		const FPTYPE coords[], FPTYPE indices[]);
 int cm_1d_itoc(Datafile * df, CoordinateMapping *cm, const int depindicies[],
-		const double indices[], double coords[]);
-void cm_rect_2d_free(Datafile *df, CoordinateMapping *cm);
+		const FPTYPE indices[], FPTYPE coords[]);
+void cm_rect_2free(Datafile *df, CoordinateMapping *cm);
 int cm_rect_2d_ctoi(Datafile * df, CoordinateMapping *cm,
-		const int depindicies[], const double coords[], double indices[]);
+		const int depindicies[], const FPTYPE coords[], FPTYPE indices[]);
 int cm_rect_2d_itoc(Datafile * df, CoordinateMapping *cm,
-		const int depindicies[], const double indices[], double coords[]);
-void cm_polar_2d_free(Datafile *df, CoordinateMapping *cm);
+		const int depindicies[], const FPTYPE indices[], FPTYPE coords[]);
+void cm_polar_2free(Datafile *df, CoordinateMapping *cm);
 int cm_polar_2d_ctoi(Datafile * df, CoordinateMapping *cm,
-		const int depindicies[], const double coords[], double indices[]);
+		const int depindicies[], const FPTYPE coords[], FPTYPE indices[]);
 int cm_polar_2d_itoc(Datafile * df, CoordinateMapping *cm,
-		const int depindicies[], const double indices[], double coords[]);
-void cm_bilinear_2d_free(Datafile *df, CoordinateMapping *cm);
+		const int depindicies[], const FPTYPE indices[], FPTYPE coords[]);
+void cm_bilinear_2free(Datafile *df, CoordinateMapping *cm);
 int cm_bilinear_2d_ctoi(Datafile * df, CoordinateMapping *cm,
-		const int depindicies[], const double coords[], double indices[]);
+		const int depindicies[], const FPTYPE coords[], FPTYPE indices[]);
 int cm_bilinear_2d_itoc(Datafile * df, CoordinateMapping *cm,
-		const int depindicies[], const double indices[], double coords[]);
+		const int depindicies[], const FPTYPE indices[], FPTYPE coords[]);
 void cm_1d_multi_free(Datafile *df, CoordinateMapping *cm);
 int cm_1d_multi_ctoi(Datafile * df, CoordinateMapping *cm,
-		const int depindicies[], const double coords[], double indices[]);
+		const int depindicies[], const FPTYPE coords[], FPTYPE indices[]);
 int cm_1d_multi_itoc(Datafile * df, CoordinateMapping *cm,
-		const int depindicies[], const double indices[], double coords[]);
+		const int depindicies[], const FPTYPE indices[], FPTYPE coords[]);
 
 int df_default_geotype = GT_NONE;
 char *df_default_projection = NULL;
@@ -655,13 +655,13 @@ int *dfGetCoordTypes(Datafile *df, Variable *v) {
  * @param indices Index values in order of dimensions.
  * @returns Zero if failed, else number of indices.
  */
-int dfCoordsToIndices(Datafile *df, Variable *v, const double coords[],
-		double indices[]) {
+int dfCoordsToIndices(Datafile *df, Variable *v, const FPTYPE coords[],
+		FPTYPE indices[]) {
 	int i, j, k;
 	int depindices[MAXNUMDIMS];
-	double tcoords[MAXNUMDIMS];
-	double ttcoords[MAXNUMDIMS];
-	double tindices[MAXNUMDIMS];
+	FPTYPE tcoords[MAXNUMDIMS];
+	FPTYPE ttcoords[MAXNUMDIMS];
+	FPTYPE tindices[MAXNUMDIMS];
 	CoordinateSystem *cs = v->csystem;
 
 	if (cs == NULL)
@@ -723,13 +723,13 @@ int dfCoordsToIndices(Datafile *df, Variable *v, const double coords[],
  * @param coords Coordinate values in order of original coord system.
  * @returns Zero if failed, else number of coordinates.
  */
-int dfIndicesToCoords(Datafile *df, Variable *v, const double indices[],
-		double coords[]) {
+int dfIndicesToCoords(Datafile *df, Variable *v, const FPTYPE indices[],
+		FPTYPE coords[]) {
 	int i, j, k;
 	int depindices[MAXNUMDIMS];
-	double tcoords[MAXNUMDIMS];
-	double ttcoords[MAXNUMDIMS];
-	double tindices[MAXNUMDIMS];
+	FPTYPE tcoords[MAXNUMDIMS];
+	FPTYPE ttcoords[MAXNUMDIMS];
+	FPTYPE tindices[MAXNUMDIMS];
 	CoordinateSystem *cs = v->csystem;
 
 	if (cs == NULL)
@@ -1146,7 +1146,7 @@ char *df_get_text_attrib(Datafile *df, int varid, const char *attrib) {
  */
 void df_set_1d_coords(Datafile *df, Variable *v, CoordinateMapping *cm) {
 	if (cm->ndepd == 0) {
-		cm->free = cm_1d_free;
+		cm->free = cm_1free;
 		cm->coords_to_indices = cm_1d_ctoi;
 		cm->indices_to_coords = cm_1d_itoc;
 	} else
@@ -1154,13 +1154,13 @@ void df_set_1d_coords(Datafile *df, Variable *v, CoordinateMapping *cm) {
 				"df_set_1d_coords: Dependent dimensions is not currently supported\n");
 }
 
-void cm_1d_free(Datafile *df, CoordinateMapping *cm) {
+void cm_1free(Datafile *df, CoordinateMapping *cm) {
 }
 
 int cm_1d_ctoi(Datafile * df, CoordinateMapping *cm, const int depindicies[],
-		const double coords[], double indices[]) {
+		const FPTYPE coords[], FPTYPE indices[]) {
 	Variable *v = &df->variables[cm->coordids[0]];
-	double *data = NULL;
+	FPTYPE *data = NULL;
 	int imid;
 	int ilow = 0;
 	int ihigh = -1;
@@ -1203,9 +1203,9 @@ int cm_1d_ctoi(Datafile * df, CoordinateMapping *cm, const int depindicies[],
 }
 
 int cm_1d_itoc(Datafile * df, CoordinateMapping *cm, const int depindicies[],
-		const double indices[], double coords[]) {
+		const FPTYPE indices[], FPTYPE coords[]) {
 	Variable *v = &df->variables[cm->coordids[0]];
-	double *data = NULL;
+	FPTYPE *data = NULL;
 	int i = 0;
 	int ihigh = -1;
 
@@ -1248,19 +1248,19 @@ void cm_1d_multi_free(Datafile *df, CoordinateMapping *cm) {
 }
 
 int cm_1d_multi_ctoi(Datafile * df, CoordinateMapping *cm,
-		const int depindicies[], const double coords[], double indices[]) {
+		const int depindicies[], const FPTYPE coords[], FPTYPE indices[]) {
 	int dsize = df->dimensions[cm->dimids[cm->nd - 1]].size;
-	double smalldist = 0.0;
+	FPTYPE smalldist = 0.0;
 	Variable *vars = df->variables;
 	int i, j;
 
 	indices[0] = 0.0;
 	/* Calculate weighted sum of all data points */
 	for (i = 0; i < dsize; ++i) {
-		double dist = 0.0;
+		FPTYPE dist = 0.0;
 
 		for (j = 0; j < cm->nc; ++j) {
-			double dx = VAR_1D(&vars[cm->coordids[j]])[0][i] - coords[j];
+			FPTYPE dx = VAR_1D(&vars[cm->coordids[j]])[0][i] - coords[j];
 			dist += dx * dx;
 		}
 
@@ -1274,7 +1274,7 @@ int cm_1d_multi_ctoi(Datafile * df, CoordinateMapping *cm,
 }
 
 int cm_1d_multi_itoc(Datafile * df, CoordinateMapping *cm,
-		const int depindicies[], const double indices[], double coords[]) {
+		const int depindicies[], const FPTYPE indices[], FPTYPE coords[]) {
 	int dsize = df->dimensions[cm->dimids[cm->nd - 1]].size;
 	Variable *vars = df->variables;
 	int i, j;
@@ -1320,7 +1320,7 @@ void df_set_2d_coords(Datafile *df, Variable *v, CoordinateMapping *cm) {
 				if (strcasecmp(atype, "rectangular") == 0) {
 					RectGridInfo *rgi = (RectGridInfo *) malloc(
 							sizeof(RectGridInfo));
-					if (sscanf(xa, "%s %lf %lf %d %d %lf %lf %lf %lf %lf",
+					if (sscanf(xa, "%s %Lf %Lf %d %d %Lf %Lf %Lf %Lf %Lf",
 							atype, &rgi->ioffset, &rgi->joffset, &rgi->ni,
 							&rgi->nj, &rgi->x0, &rgi->y0, &rgi->dx, &rgi->dy,
 							&rgi->th) == 10) {
@@ -1332,7 +1332,7 @@ void df_set_2d_coords(Datafile *df, Variable *v, CoordinateMapping *cm) {
 								- rgi->joffset * rgi->dy * rgi->sinth + rgi->x0;
 						rgi->y0 = rgi->ioffset * rgi->dx * rgi->sinth
 								+ rgi->joffset * rgi->dy * rgi->costh + rgi->y0;
-						cm->free = cm_rect_2d_free;
+						cm->free = cm_rect_2free;
 						cm->coords_to_indices = cm_rect_2d_ctoi;
 						cm->indices_to_coords = cm_rect_2d_itoc;
 						cm->special_data = rgi;
@@ -1344,7 +1344,7 @@ void df_set_2d_coords(Datafile *df, Variable *v, CoordinateMapping *cm) {
 				else if (strcasecmp(atype, "polar") == 0) {
 					PolarGridInfo *pgi = (PolarGridInfo *) malloc(
 							sizeof(PolarGridInfo));
-					if (sscanf(xa, "%s %lf %lf %d %d %lf %lf %lf %lf %lf",
+					if (sscanf(xa, "%s %Lf %Lf %d %d %Lf %Lf %Lf %Lf %Lf",
 							atype, &pgi->ioffset, &pgi->joffset, &pgi->ni,
 							&pgi->nj, &pgi->x0, &pgi->y0, &pgi->arc,
 							&pgi->rmin, &pgi->rotation) == 10) {
@@ -1357,7 +1357,7 @@ void df_set_2d_coords(Datafile *df, Variable *v, CoordinateMapping *cm) {
 						pgi->dth = (pgi->arc / (pgi->ni - 1)) * DEG2RAD;
 						pgi->logrmin = log(pgi->rmin);
 
-						cm->free = cm_polar_2d_free;
+						cm->free = cm_polar_2free;
 						cm->coords_to_indices = cm_polar_2d_ctoi;
 						cm->indices_to_coords = cm_polar_2d_itoc;
 						cm->special_data = pgi;
@@ -1383,7 +1383,7 @@ void df_set_2d_coords(Datafile *df, Variable *v, CoordinateMapping *cm) {
 						== df->dimensions[coordvar1->dimids[0]].size)
 				&& (df->dimensions[coordvar0->dimids[1]].size
 						== df->dimensions[coordvar1->dimids[1]].size)) {
-			cm->free = cm_bilinear_2d_free;
+			cm->free = cm_bilinear_2free;
 			cm->coords_to_indices = cm_bilinear_2d_ctoi;
 			cm->indices_to_coords = cm_bilinear_2d_itoc;
 			dfReadRecord(df, coordvar0, 0);
@@ -1480,9 +1480,9 @@ struct CoordinateTransform *df_create_geo_transform(int int_geotype,
 
 /* Geographic transformations.
  */
-void geo_forward(void *d, int n, double from[], double to[]) {
+void geo_forward(void *d, int n, FPTYPE from[], FPTYPE to[]) {
 	struct GeoTransformData *data = (struct GeoTransformData *) d;
-	double lat, lon;
+	FPTYPE lat, lon;
 
 	/* User to lat/long */
 	switch (data->ext_geotype) {
@@ -1509,9 +1509,9 @@ void geo_forward(void *d, int n, double from[], double to[]) {
 	}
 }
 
-void geo_inverse(void *d, int n, double from[], double to[]) {
+void geo_inverse(void *d, int n, FPTYPE from[], FPTYPE to[]) {
 	struct GeoTransformData *data = (struct GeoTransformData *) d;
-	double lat, lon;
+	FPTYPE lat, lon;
 
 	/* File to lat/long */
 	switch (data->int_geotype) {
@@ -1544,14 +1544,14 @@ void geo_free(void *d) {
 }
 
 /* Rectangular mapping */
-void cm_rect_2d_free(Datafile *df, CoordinateMapping *cm) {
+void cm_rect_2free(Datafile *df, CoordinateMapping *cm) {
 	free(cm->special_data);
 }
 
 int cm_rect_2d_ctoi(Datafile * df, CoordinateMapping *cm,
-		const int depindicies[], const double coords[], double indices[]) {
+		const int depindicies[], const FPTYPE coords[], FPTYPE indices[]) {
 	RectGridInfo *rgi = (RectGridInfo*) cm->special_data;
-	double i, j, x, y;
+	FPTYPE i, j, x, y;
 
 	x = coords[0];
 	y = coords[1];
@@ -1566,9 +1566,9 @@ int cm_rect_2d_ctoi(Datafile * df, CoordinateMapping *cm,
 }
 
 int cm_rect_2d_itoc(Datafile * df, CoordinateMapping *cm,
-		const int depindicies[], const double indices[], double coords[]) {
+		const int depindicies[], const FPTYPE indices[], FPTYPE coords[]) {
 	RectGridInfo *rgi = (RectGridInfo*) cm->special_data;
-	double i, j, x, y;
+	FPTYPE i, j, x, y;
 
 	i = indices[1];
 	j = indices[0];
@@ -1583,15 +1583,15 @@ int cm_rect_2d_itoc(Datafile * df, CoordinateMapping *cm,
 }
 
 /* Square cell polar grid */
-void cm_polar_2d_free(Datafile *df, CoordinateMapping *cm) {
+void cm_polar_2free(Datafile *df, CoordinateMapping *cm) {
 	free(cm->special_data);
 }
 
 int cm_polar_2d_ctoi(Datafile * df, CoordinateMapping *cm,
-		const int depindicies[], const double coords[], double indices[]) {
+		const int depindicies[], const FPTYPE coords[], FPTYPE indices[]) {
 	PolarGridInfo *pgi = (PolarGridInfo*) cm->special_data;
-	double i, j, x, y;
-	double r2, th, xdiff, ydiff;
+	FPTYPE i, j, x, y;
+	FPTYPE r2, th, xdiff, ydiff;
 
 	x = coords[0];
 	y = coords[1];
@@ -1616,9 +1616,9 @@ int cm_polar_2d_ctoi(Datafile * df, CoordinateMapping *cm,
 }
 
 int cm_polar_2d_itoc(Datafile * df, CoordinateMapping *cm,
-		const int depindicies[], const double indices[], double coords[]) {
+		const int depindicies[], const FPTYPE indices[], FPTYPE coords[]) {
 	PolarGridInfo *pgi = (PolarGridInfo*) cm->special_data;
-	double i, j, x, y, r, th;
+	FPTYPE i, j, x, y, r, th;
 
 	i = indices[1] + pgi->ioffset;
 	j = indices[0] + pgi->joffset;
@@ -1635,12 +1635,12 @@ int cm_polar_2d_itoc(Datafile * df, CoordinateMapping *cm,
 }
 
 /* Generic time-invariant bilinear mapping.  */
-void cm_bilinear_2d_free(Datafile *df, CoordinateMapping *cm) {
+void cm_bilinear_2free(Datafile *df, CoordinateMapping *cm) {
 	free(cm->special_data);
 }
 
 int cm_bilinear_2d_ctoi(Datafile * df, CoordinateMapping *cm,
-		const int depindicies[], const double coords[], double indices[]) {
+		const int depindicies[], const FPTYPE coords[], FPTYPE indices[]) {
 	tree *partition = (tree*) cm->special_data;
 
 	(void) xytofij(partition, coords[0], coords[1], &indices[1], &indices[0]);
@@ -1648,7 +1648,7 @@ int cm_bilinear_2d_ctoi(Datafile * df, CoordinateMapping *cm,
 }
 
 int cm_bilinear_2d_itoc(Datafile * df, CoordinateMapping *cm,
-		const int depindicies[], const double indices[], double coords[]) {
+		const int depindicies[], const FPTYPE indices[], FPTYPE coords[]) {
 	tree *partition = (tree*) cm->special_data;
 
 	(void) fijtoxy(partition, indices[1], indices[0], &coords[0], &coords[1]);

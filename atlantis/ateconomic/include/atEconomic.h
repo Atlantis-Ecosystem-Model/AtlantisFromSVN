@@ -39,18 +39,18 @@
 /***********************************************************************************
  Modelling variables for control of processes within the model
  */
-extern double ****pi, ****friendship_netwk, ****RegCatch, ***linearPI, ***prop_tow_time, **tot_marg_rent, **totland, **tot_cumcatch, **quota_left,
+extern FPTYPE ****pi, ****friendship_netwk, ****RegCatch, ***linearPI, ***prop_tow_time, **tot_marg_rent, **totland, **tot_cumcatch, **quota_left,
 		***net_return, *ax, *bx, *cx, *dx, *ex, *portweight, *maxTargetCatch, *all_pi, *max_demand, *any2spare, *old_effort, *new_effort, *orig_pi, *raw_pi,
 		*tradeable_quota, *quota_check;
 
 extern int **boats_free, **boats_new, *best_subfleet, *tempTarget, *redo_effort;
 
 /* External parameters */
-extern double H2Otemp, tot_model_area, X_CN, k_avgcatch, k_varcatch;
+extern FPTYPE H2Otemp, tot_model_area, X_CN, k_avgcatch, k_varcatch;
 
 extern int it_count, waterboundary, flagcatch, flaglbs;
 
-double k_initEffortThresh;
+FPTYPE k_initEffortThresh;
 
 extern char ** EconIndicatorInputNames;
 extern char ** entryInputNames;
@@ -94,7 +94,7 @@ void Effort_Quota_trade(MSEBoxModel *bm, FILE *llogfp);
 void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp);
 
 /* Economic indicator calculation routines */
-double EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharvind_id, int actharvind_id);
+FPTYPE EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharvind_id, int actharvind_id);
 
 void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp);
 void Expected_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp);
@@ -108,8 +108,8 @@ void Open_Econ_Indx_Files(MSEBoxModel *bm);
 void Close_Econ_Indx_Files(MSEBoxModel *bm);
 
 /* Numerical routines */
-void Quicksort_Dir(double *x, double *bbx, double *ccx, double *ddx, double *eex, int n, int ascendflag);
+void Quicksort_Dir(FPTYPE *x, FPTYPE *bbx, FPTYPE *ccx, FPTYPE *ddx, FPTYPE *eex, int n, int ascendflag);
 
 /* Util functions */
-double Get_Deemed_Value_Scale(MSEBoxModel *bm, int sp, int nf);
-double Get_Expected_Profit(MSEBoxModel *bm, int nf, int ns, int sp, int month, int ntarg, double ExpEffort, char *checkName, int do_debug, FILE *llogfp);
+FPTYPE Get_Deemed_Value_Scale(MSEBoxModel *bm, int sp, int nf);
+FPTYPE Get_Expected_Profit(MSEBoxModel *bm, int nf, int ns, int sp, int month, int ntarg, FPTYPE ExpEffort, char *checkName, int do_debug, FILE *llogfp);

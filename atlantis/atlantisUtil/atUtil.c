@@ -467,10 +467,10 @@ int Util_Get_Tracer_ID(MSEBoxModel *bm, char *tracerName) {
  *
  *
  */
-double Util_Get_Change_Scale(MSEBoxModel *bm, int num_changes, double **changeArray) {
+FPTYPE Util_Get_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray) {
 
 	int now_change, past_change, i;
-	double scale = 0.0, end_date, multB, multA, start, period;
+	FPTYPE scale = 0.0, end_date, multB, multA, start, period;
 
 	if ((bm->dayt >= changeArray[0][start_id]) && (changeArray[0][start_id] != 0)) {
 		for (i = 0; i < num_changes; i++) {
@@ -508,10 +508,10 @@ double Util_Get_Change_Scale(MSEBoxModel *bm, int num_changes, double **changeAr
  *
  *
  */
-double Util_Get_Accumulative_Change_Scale(MSEBoxModel *bm, int num_changes, double **changeArray) {
+FPTYPE Util_Get_Accumulative_Change_Scale(MSEBoxModel *bm, int num_changes, FPTYPE **changeArray) {
 
 	int changeIndex;
-	double scale = 1.0, end_date;
+	FPTYPE scale = 1.0, end_date;
 
 	for (changeIndex = 0; changeIndex < num_changes; changeIndex++) {
 
@@ -530,7 +530,7 @@ double Util_Get_Accumulative_Change_Scale(MSEBoxModel *bm, int num_changes, doub
 	return scale;
 }
 
-void Util_Copy_Change_Values(MSEBoxModel *bm, double **originalArray, double **newArray, int size, double start, double period, double mult) {
+void Util_Copy_Change_Values(MSEBoxModel *bm, FPTYPE **originalArray, FPTYPE **newArray, int size, FPTYPE start, FPTYPE period, FPTYPE mult) {
 
 	int arrayIndex, i;
 	int beenInserted = FALSE;
@@ -605,8 +605,8 @@ int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int rel
  *	\brief Michaelis-Menten Kinetics
  *
  */
-double Util_Mich_Ment(double x, double m) {
-	double result_MM = 0;
+FPTYPE Util_Mich_Ment(FPTYPE x, FPTYPE m) {
+	FPTYPE result_MM = 0;
 
 	if (x > 0.0)
 		if (m > 0.0)
@@ -623,8 +623,8 @@ double Util_Mich_Ment(double x, double m) {
  *	\brief random number from lognormal distribution
  *
  */
-double Util_Logx_Result(double mu, double sigma) {
-	double x_b, result, step_a, step_b, step_c;
+FPTYPE Util_Logx_Result(FPTYPE mu, FPTYPE sigma) {
+	FPTYPE x_b, result, step_a, step_b, step_c;
 
 	x_b = drandom(0.0, 1.0);
 	step_a = 1.0 / (x_b * sigma * sqrt(2.0 * 3.141592654));
@@ -640,8 +640,8 @@ double Util_Logx_Result(double mu, double sigma) {
  *	\brief lognormal distribution
  *
  */
-double Util_Lognorm_Distrib(double mu, double sigma, double x_b) {
-	double result, step_a, step_b, step_c;
+FPTYPE Util_Lognorm_Distrib(FPTYPE mu, FPTYPE sigma, FPTYPE x_b) {
+	FPTYPE result, step_a, step_b, step_c;
 
 	step_a = 1.0 / (sigma * sqrt(2.0 * 3.141592654));
 	step_b = (log(x_b) - mu) * (log(x_b) - mu);
