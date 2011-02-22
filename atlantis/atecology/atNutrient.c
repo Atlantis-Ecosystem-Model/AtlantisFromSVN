@@ -38,7 +38,7 @@ void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, Box
 			if (FunctGroupArray[guild].invert_type == LAB_DET || FunctGroupArray[guild].invert_type == REF_DET || FunctGroupArray[guild].invert_type == PL_BACT) {
 				gain += FunctGroupArray[guild].processProps[0].prodnDR;
 				loss += FunctGroupArray[guild].invertProps->remin + FunctGroupArray[guild].invertProps->solDON + FunctGroupArray[guild].invertProps->uptakeDR;
-				//fprintf(bm->logFile, "DLprodnDR = %.20Le\n", FunctGroupArray[guild].processProps[0].prodnDR);
+				//fprintf(bm->logFile, "DLprodnDR = %.20e\n", FunctGroupArray[guild].processProps[0].prodnDR);
 			}
 		}
 
@@ -51,8 +51,8 @@ void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, Box
 
 		boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][gain_id] = gain + boxLayerInfo->DetritusProd[wc_id][DRdet_id];
 		boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][loss_id] = loss + boxLayerInfo->DetritusLost[wc_id][DRdet_id];
-//		fprintf(bm->logFile, "boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][gain_id] = %.20Le\n", boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][gain_id]);
-//		fprintf(bm->logFile, "boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][loss_id] = %.20Le\n", boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][loss_id]);
+//		fprintf(bm->logFile, "boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][gain_id] = %.20e\n", boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][gain_id]);
+//		fprintf(bm->logFile, "boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][loss_id] = %.20e\n", boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][loss_id]);
 
 		break;
 	case SED:
@@ -361,14 +361,14 @@ void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxL
 	switch (processType) {
 	case WC:
 
-//		fprintf(bm->logFile, "FunctGroupArray[pelagicBactIndex].invertProps->nitrif = %.20Le\n",FunctGroupArray[pelagicBactIndex].invertProps->nitrif);
+//		fprintf(bm->logFile, "FunctGroupArray[pelagicBactIndex].invertProps->nitrif = %.20e\n",FunctGroupArray[pelagicBactIndex].invertProps->nitrif);
 //
-//		fprintf(bm->logFile, "boxLayerInfo->NutsLost[wc_id][NO_id] = %.20Le\n",boxLayerInfo->NutsLost[wc_id][NO_id]);
+//		fprintf(bm->logFile, "boxLayerInfo->NutsLost[wc_id][NO_id] = %.20e\n",boxLayerInfo->NutsLost[wc_id][NO_id]);
 
 		boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] = FunctGroupArray[pelagicBactIndex].invertProps->nitrif
 				- boxLayerInfo->NutsLost[wc_id][NO_id];
 
-		 //fprintf(bm->logFile, "bm->atEcologyModule->tracerFlux[NO3_i] = %.20Le\n",boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex]);
+		 //fprintf(bm->logFile, "bm->atEcologyModule->tracerFlux[NO3_i] = %.20e\n",boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex]);
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] = FunctGroupArray[pelagicBactIndex].invertProps->nitrif;
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = boxLayerInfo->NutsLost[wc_id][NO_id];
 		break;

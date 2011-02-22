@@ -76,10 +76,10 @@ FPTYPE Util_XML_Read_Value(char *fileName, int type, int localecotest, int isReq
 	value = Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode);
 
 	if (verbose > 1)
-		printf("value = %Le\n", value);
+		printf("value = %e\n", value);
 	Check_Value(valueName, value, entry_type);
 	if (localecotest > 2)
-		printf("Ecosystem parameter: %s = %Lf\n", valueName, value);
+		printf("Ecosystem parameter: %s = %f\n", valueName, value);
 
 	return value;
 }
@@ -109,19 +109,19 @@ int Check_Value(char *paramString, FPTYPE value, int checkType) {
 	case binary_check:
 		/* flag value so either 1 or 0 */
 		if (value != 0.0 && value != 1.0)
-			quit("Error: flag %s must be either 1 or 0. Value is %Lf\n", paramString, value);
+			quit("Error: flag %s must be either 1 or 0. Value is %f\n", paramString, value);
 		break;
 	case proportion_check:
 		/* value must be between 0 and 1 */
 		if (value < 0.0 && value > 1.0)
-			quit("Error: flag %s must be between 0 and 1 (currently %Le)\n", paramString, value);
+			quit("Error: flag %s must be between 0 and 1 (currently %e)\n", paramString, value);
 		break;
 	case integer_check:
 		/* value must be integer */
 		base = floor(value);
 		diff = fabs(base - value);
 		if (diff > 0)
-			quit("Error: value of %s must be an integer (currently %Le)\n", paramString, value);
+			quit("Error: value of %s must be an integer (currently %e)\n", paramString, value);
 		break;
 	default:
 		quit(
@@ -190,14 +190,14 @@ int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, FPTYPE **p, i
 		/* Flag values only (i.e. either 1 or 0 only) */
 		for (i = 0; i < sized; i++) {
 			if ((*p)[i] != 0.0 && (*p)[i] != 1.0)
-				quit("Entries in %s are supposed to be flag values (i.e. either 1 or 0), but %d entry is %Le\n", key, i, (*p)[i]);
+				quit("Entries in %s are supposed to be flag values (i.e. either 1 or 0), but %d entry is %e\n", key, i, (*p)[i]);
 		}
 		break;
 	case proportion_check:
 		/* Values are between 0 and 1 */
 		for (i = 0; i < sized; i++) {
 			if ((*p)[i] < 0.0 || (*p)[i] > 1.0)
-				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %Le\n", key, i, (*p)[i]);
+				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %e\n", key, i, (*p)[i]);
 		}
 		break;
 	case probability_check:
@@ -207,16 +207,16 @@ int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, FPTYPE **p, i
 		sum = 0.0;
 		for (i = 0; i < sized; i++) {
 			if ((*p)[i] < 0.0 && (*p)[i] > 1.0)
-				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %Le\n", key, i, (*p)[i]);
+				quit("Entries in %s are supposed to be proportions (i.e. between 0 and 1), but %d entry is %e\n", key, i, (*p)[i]);
 			else {
 				sum += (*p)[i];
 				if (verbose > 2)
-					printf("%Le (sum %Le)\n", (*p)[i], sum);
+					printf("%e (sum %e)\n", (*p)[i], sum);
 			}
 		}
 		diff = fabs(sum - 1.0);
 		if (diff > buffer_rounding)
-			quit("Entries in %s are supposed to sum to 1.0, but current sum is %Le (diff %Le)\n", key, sum, diff);
+			quit("Entries in %s are supposed to sum to 1.0, but current sum is %e (diff %e)\n", key, sum, diff);
 		break;
 	case integer_check:
 		/* Check that integer values are integer */
@@ -224,7 +224,7 @@ int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, FPTYPE **p, i
 			base = floor((*p)[i]);
 			diff = fabs((*p)[i] - base);
 			if (diff > 0)
-				quit("Entries in %s are supposed to be integer values, but %d entry is %Le\n", key, i, (*p)[i]);
+				quit("Entries in %s are supposed to be integer values, but %d entry is %e\n", key, i, (*p)[i]);
 		}
 		break;
 	default:

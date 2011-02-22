@@ -349,23 +349,23 @@ void main(int argc, char *argv[]) {
     FPTYPE az1 = inv_sodanos_angles(x1, y1, x2, y2, a, e2, &az2);
     FPTYPE gcdist = gc_distance(x1, y1, x2, y2);
 
-    printf("Robbins distance = %Le\n", rdist);
-    printf("Sodanos distance = %Le\n", sdist);
-    printf("Sodanos angles = %Le %Le\n", az1*180/M_PI, az2*180/M_PI);
-    printf("Greate circle distance = %Le\n", gcdist);
+    printf("Robbins distance = %e\n", rdist);
+    printf("Sodanos distance = %e\n", sdist);
+    printf("Sodanos angles = %e %e\n", az1*180/M_PI, az2*180/M_PI);
+    printf("Greate circle distance = %e\n", gcdist);
 
     sodanos(x1, y1, 315*M_PI/180.0, 1000000.0, a, e2, &x2, &y2);
-    printf("Sodanos computed position = %Le %Le\n", x2*180.0/M_PI, y2*180.0/M_PI);
+    printf("Sodanos computed position = %e %e\n", x2*180.0/M_PI, y2*180.0/M_PI);
 
 #if 0
     for (lon=-160.0; lon<=160.0; lon+=20.0) {
        for (lat=-80.0; lat<=80.0; lat+=20.0) {
 	  fwd_spherical_rot(lon*M_PI/180.0, lat*M_PI/180.0,
 			    plon, plat, &tlon, &tlat);
-	  printf("%Lg %Lg %Lg %Lg", lon, lat,
+	  printf("%g %g %g %g", lon, lat,
 			tlon*180/M_PI, tlat*180/M_PI);
 	  inv_spherical_rot(tlon, tlat, plon, plat, &tlon, &tlat);
-	  printf(" %Lg %Lg\n", tlon*180/M_PI, tlat*180/M_PI);
+	  printf(" %g %g\n", tlon*180/M_PI, tlat*180/M_PI);
        }
     }
 
@@ -374,10 +374,10 @@ void main(int argc, char *argv[]) {
     lat = -25.53;
 	  fwd_spherical_rot(lon*M_PI/180.0, lat*M_PI/180.0,
 			    plon, plat, &tlon, &tlat);
-	  printf("%Lg %Lg %Lg %Lg", lon, lat,
+	  printf("%g %g %g %g", lon, lat,
 			tlon*180/M_PI, tlat*180/M_PI);
 	  inv_spherical_rot(tlon+1*M_PI/180, tlat+1*M_PI/180, plon, plat, &tlon, &tlat);
-	  printf(" %Lg %Lg\n", tlon*180/M_PI, tlat*180/M_PI);
+	  printf(" %g %g\n", tlon*180/M_PI, tlat*180/M_PI);
 #endif
 
     exit(0);

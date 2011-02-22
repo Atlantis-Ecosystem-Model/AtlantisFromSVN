@@ -586,7 +586,7 @@ void temperatureBM(MSEBoxModel *bm, FPTYPE ***newwc) {
 	int k = 0;
 	FPTYPE tleft = bm->dt;
 
-	printf("tleft = %Le\n", tleft);
+	printf("tleft = %e\n", tleft);
 	if (verbose)
 		fprintf(stderr, "Entering temperatureBM\n");
 

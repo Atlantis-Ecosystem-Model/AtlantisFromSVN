@@ -74,7 +74,7 @@ static void Scale_Cohort_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int spe
 		if ((bm->dayt > bm->checkstart) && (bm->debug == debug_mL)) {
 			fprintf(
 					llogfp,
-					"%.10Lg: Environmental Scaling %s:%d in box %d linear Mort. Original value = %Le, scaling factor = %Le, scaled ml = %Le, mL_scale_index = %d\n",
+					"%.10g: Environmental Scaling %s:%d in box %d linear Mort. Original value = %e, scaling factor = %e, scaled ml = %e, mL_scale_index = %d\n",
 					bm->t / 86400.0, FunctGroupArray[speciesIndex].groupCode, ageClass, boxID, *mL, environScaler, (*mL * environScaler), mL_scale_index);
 		}
 		*mL = *mL * environScaler;
@@ -89,7 +89,7 @@ static void Scale_Cohort_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int spe
 		/**if (bm->debug == clam_debug) {
 		 fprintf(
 		 llogfp,
-		 "Scaling %s:%d in box %d linear Mort. Original value = %Le, scaling factor = %Le, scaled ml = %Le\n",
+		 "Scaling %s:%d in box %d linear Mort. Original value = %e, scaling factor = %e, scaled ml = %e\n",
 		 FunctGroupArray[speciesIndex].groupCode, ageClass, boxID,
 		 *mL, scalingFactor, scaledmL);
 		 }**/
@@ -146,7 +146,7 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 
 	/**
 	 if(verbose)
-	 fprintf(llogfp,"Checking for temperature corrections in box: %d, (day: %Le) with temp %Le\n",
+	 fprintf(llogfp,"Checking for temperature corrections in box: %d, (day: %e) with temp %e\n",
 	 bm->current_box, bm->dayt, current_temp);
 
 	 **/
@@ -156,7 +156,7 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 	/* Calculate the TCorr value for each group */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
-		//fprintf(llogfp, "bm->SP_prms[%d][q10_id] = %Le, method = %d\n", sp, FunctGroupArray[sp].speciesParams[q10_id], (int)FunctGroupArray[sp].speciesParams[q10_method_id]);
+		//fprintf(llogfp, "bm->SP_prms[%d][q10_id] = %e, method = %d\n", sp, FunctGroupArray[sp].speciesParams[q10_id], (int)FunctGroupArray[sp].speciesParams[q10_method_id]);
 		if (bm->flagq10) {
 			/* Now check the type of q10 correction that we are doing for this group */
 			if (FunctGroupArray[sp].speciesParams[q10_method_id] > 0) {
@@ -168,7 +168,7 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 
 				FunctGroupArray[sp].Tcorr = step1 * step2;
 
-				//fprintf(llogfp, "ParameterQ10 - opt_temp = %Le, current_temp, = %Le, FunctGroupArray[%d].Tcorr  = %Le, step1 = %Le, step2 = %Le\n",opt_temp, current_temp, sp, FunctGroupArray[sp].Tcorr, step1, step2);
+				//fprintf(llogfp, "ParameterQ10 - opt_temp = %e, current_temp, = %e, FunctGroupArray[%d].Tcorr  = %e, step1 = %e, step2 = %e\n",opt_temp, current_temp, sp, FunctGroupArray[sp].Tcorr, step1, step2);
 
 			} else {
 				FunctGroupArray[sp].Tcorr = (FPTYPE)pow(FunctGroupArray[sp].speciesParams[q10_id], current_corr);
@@ -176,7 +176,7 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 		} else {
 			FunctGroupArray[sp].Tcorr = 1.0;
 		}
-		//fprintf(llogfp, "FunctGroupArray[%d].Tcorr = %Le\n", sp,  FunctGroupArray[sp].Tcorr);
+		//fprintf(llogfp, "FunctGroupArray[%d].Tcorr = %e\n", sp,  FunctGroupArray[sp].Tcorr);
 	}
 
 	/** Parameter corrections **/

@@ -221,8 +221,8 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 		if (bm->flagIsEstuary)
 			layerSEDValue = Y1[SED_i] * k_SED;
 
-		if (verbose > 1) {
-			fprintf(llogfp, "Calculating light coefficient due to sediment box %d:%d - k_SED = %Le, Sed Tracer = %Le, sediment light coefficient = %Le\n",
+		if (verbose > 2) {
+			fprintf(llogfp, "Calculating light coefficient due to sediment box %d:%d - k_SED = %e, Sed Tracer = %e, sediment light coefficient = %e\n",
 					pBox->n, ij, k_SED, Y1[SED_i], layerSEDValue);
 		}
 		/*
@@ -230,11 +230,12 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 		 coastal k_w and open ocean k_w */
 		if (totdepth < k_w_depth)
 			Kd = k_w_deep + k_PN * phytoBiomass + k_DON * DON + k_DL * (DL + DR) + k_IS + layerSEDValue;
-		else
+		else{
 			Kd = k_w_shallow + k_PN * phytoBiomass + k_DON * DON + k_DL * (DL + DR) + k_IS + layerSEDValue;
-
+		}
 		if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
-			fprintf(llogfp, "phytoBiomass = %.20Le, Kd = %.20Le\n", phytoBiomass, Kd);
+			fprintf(llogfp, "phytoBiomass = %.20e, Kd = %.20e, k_PN = %.20e, k_DON = %.20e, DON = %.20e, k_DL = %.20e\n", phytoBiomass, Kd, k_PN, k_DON, DON, k_DL);
+			fprintf(bm->logFile, "DL = %.20e, DR = %.20e, k_IS = %.20e, layerSEDValue = %.20e\n", DL, DR, k_IS, layerSEDValue);
 		}
 
 		/* Water-column overloading of unused diagnostic  */
@@ -433,7 +434,7 @@ void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclaye
 	checked_already = bm->checkedalready[pBox->n][clayer + flagmodel * bm->wcnz];
 	*ansH2Otemp = 15.0;
 
-	//fprintf(llogfp,"Time: %Le, box: %d, basetemp: %Le\n", bm->dayt, pBox->n, basetemp);
+	//fprintf(llogfp,"Time: %e, box: %d, basetemp: %e\n", bm->dayt, pBox->n, basetemp);
 
 	/* Regression and southern hemisphere */
 	if ((bm->flagmodeltemp == 1) && (!bm->flaghemisphere)) {
@@ -451,7 +452,7 @@ void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclaye
 		basetemp = Y1[Temp_i];
 	}
 
-	//fprintf(llogfp,"Time: %Le, box: %d, basetemp: %Le, flagmodeltemp: %d, flaghemisphere: %d (Y1: %Le)\n",
+	//fprintf(llogfp,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, flaghemisphere: %d (Y1: %e)\n",
 	//	bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flaghemisphere, Y1[Temp_i]);
 
 
@@ -488,14 +489,14 @@ void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclaye
 				}
 			}
 
-			fprintf(llogfp, "TmultA = %Le\n", TmultA);
-			fprintf(llogfp, "TmultB = %Le\n", TmultB);
-			fprintf(llogfp, "Tstart = %Le\n", Tstart);
-			fprintf(llogfp, "Tperiod = %Le\n", Tperiod);
+			fprintf(llogfp, "TmultA = %e\n", TmultA);
+			fprintf(llogfp, "TmultB = %e\n", TmultB);
+			fprintf(llogfp, "Tstart = %e\n", Tstart);
+			fprintf(llogfp, "Tperiod = %e\n", Tperiod);
 
 			/* Correct for differential effects with depth */
 			T_scale *= Vmult;
-			fprintf(llogfp, "T_scale = %.20Le\n", T_scale);
+			fprintf(llogfp, "T_scale = %.20e\n", T_scale);
 		} else {
 			T_scale = 1.0;
 		}
@@ -516,7 +517,7 @@ void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclaye
 			surfH2Otemp = basetemp * T_scale;
 		}
 
-		//fprintf(llogfp,"Time: %Le, box: %d, basetemp: %Le, flagmodeltemp: %d, bm->flagseason: %d, surfH2Otemp: %Le, T_scale: %Le\n",
+		//fprintf(llogfp,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, bm->flagseason: %d, surfH2Otemp: %e, T_scale: %e\n",
 		//	bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flagseason, surfH2Otemp, T_scale);
 
 

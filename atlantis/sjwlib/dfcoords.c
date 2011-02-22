@@ -1320,7 +1320,7 @@ void df_set_2d_coords(Datafile *df, Variable *v, CoordinateMapping *cm) {
 				if (strcasecmp(atype, "rectangular") == 0) {
 					RectGridInfo *rgi = (RectGridInfo *) malloc(
 							sizeof(RectGridInfo));
-					if (sscanf(xa, "%s %Lf %Lf %d %d %Lf %Lf %Lf %Lf %Lf",
+					if (sscanf(xa, "%s %lf %lf %d %d %lf %lf %lf %lf %lf",
 							atype, &rgi->ioffset, &rgi->joffset, &rgi->ni,
 							&rgi->nj, &rgi->x0, &rgi->y0, &rgi->dx, &rgi->dy,
 							&rgi->th) == 10) {
@@ -1344,7 +1344,7 @@ void df_set_2d_coords(Datafile *df, Variable *v, CoordinateMapping *cm) {
 				else if (strcasecmp(atype, "polar") == 0) {
 					PolarGridInfo *pgi = (PolarGridInfo *) malloc(
 							sizeof(PolarGridInfo));
-					if (sscanf(xa, "%s %Lf %Lf %d %d %Lf %Lf %Lf %Lf %Lf",
+					if (sscanf(xa, "%s %lf %lf %d %d %lf %lf %lf %lf %lf",
 							atype, &pgi->ioffset, &pgi->joffset, &pgi->ni,
 							&pgi->nj, &pgi->x0, &pgi->y0, &pgi->arc,
 							&pgi->rmin, &pgi->rotation) == 10) {

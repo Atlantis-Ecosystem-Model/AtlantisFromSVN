@@ -69,7 +69,7 @@ void deposit(MSEBoxModel *bm, Box *bp, FPTYPE *m, FPTYPE **newwc, FPTYPE **newse
 			solidvol += m[n]/bm->tinfo[n].b_dens;
 
 			if((bm->debug == debug_deposit) && (bm->dayt > bm->checkstart)){
-				fprintf(llogfp, "Time: %Le, box%d depvol: %Le (m: %Le, i_conc: %Le) and solidvol: %Le, b_dens: %Le\n",
+				fprintf(llogfp, "Time: %e, box%d depvol: %e (m: %e, i_conc: %e) and solidvol: %e, b_dens: %e\n",
 					bm->dayt, bp->n, depvol, m[n], bm->tinfo[n].i_conc, solidvol, bm->tinfo[n].b_dens);
 			}
 		}
@@ -83,14 +83,14 @@ void deposit(MSEBoxModel *bm, Box *bp, FPTYPE *m, FPTYPE **newwc, FPTYPE **newse
     newpor = 1.0 - solidvol/depvol;
 
 	if((bm->debug == debug_deposit) && (bm->dayt > bm->checkstart))
-		fprintf(llogfp, "Time: %Le, box%d newpor: %Le\n", bm->dayt, bp->n, newpor);
+		fprintf(llogfp, "Time: %e, box%d newpor: %e\n", bm->dayt, bp->n, newpor);
 
     /* Check for sensible porosity value - this should not be a problem
      * as the bulk density (b_dens) of a tracer should be greater than
      * its initial deposit concentration (i_conc)
      */
     if( newpor < 0.0 || newpor > 1.0 )
-	quit("deposit: porosity outside range 0.0 to 1.0 (box %d, time %.10Lg)\n",bp->n, bm->t);
+	quit("deposit: porosity outside range 0.0 to 1.0 (box %d, time %.10g)\n",bp->n, bm->t);
 
     /* Add particulate material to sediment,
      * creating new layers as necessary
@@ -183,7 +183,7 @@ void deposit(MSEBoxModel *bm, Box *bp, FPTYPE *m, FPTYPE **newwc, FPTYPE **newse
 		 * this could happen, and we really should merge deeper layers
 		 * to allow the creation of a new surface layer
 		 */
-		quit("deposit: Cannot create new sediment layer, box %d, time %.10Lg\n",bp->n, bm->t);
+		quit("deposit: Cannot create new sediment layer, box %d, time %.10g\n",bp->n, bm->t);
 	    sm->topk = tk;
 	    sm->volume[tk] = 0.0;
 	    sm->dz[tk] = 0.0;
@@ -224,6 +224,6 @@ void deposit(MSEBoxModel *bm, Box *bp, FPTYPE *m, FPTYPE **newwc, FPTYPE **newse
     }
     bp->volume[0] -= newpor*depvol;
     if( bp->volume[0] <= 0.0 )
-	quit("deposit: Bottom water column layer filled with sediment, box %d, t = %.10Lg\n",bp->n, bm->t);
+	quit("deposit: Bottom water column layer filled with sediment, box %d, t = %.10g\n",bp->n, bm->t);
     bp->dz[0] = bp->volume[0]/bp->area;
 }

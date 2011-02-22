@@ -141,7 +141,7 @@ void resuspendBM(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogf
 		    /* No - can't erode any more */
 		    tleft = 0.0;
 		    if( verbose )
-			warn("resuspendBM: Sediment totally eroded, box %d, time %Lg\n",b,bm->t);
+			warn("resuspendBM: Sediment totally eroded, box %d, time %g\n",b,bm->t);
 		}
 	    }
 	}

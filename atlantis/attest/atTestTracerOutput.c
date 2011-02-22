@@ -139,19 +139,19 @@ void testTracerOutput
 
 
                     if(fabs(summedCohortVals[t][b] - totalVals[t][b]) > small_num)
-                        printf("testTracerOutput - %s (%Le) != the sum of the cohort values in %s (%Le) for (%d) %s, t = %d, b = %d\n", totalFileName, totalVals[t][b], cohortFileName, summedCohortVals[t][b], fgIndex, FunctGroupArray[fgIndex].fullName, t, b);
+                        printf("testTracerOutput - %s (%e) != the sum of the cohort values in %s (%e) for (%d) %s, t = %d, b = %d\n", totalFileName, totalVals[t][b], cohortFileName, summedCohortVals[t][b], fgIndex, FunctGroupArray[fgIndex].fullName, t, b);
 
                 }
-                printf("%s Total at %d = %Le\n", FunctGroupArray[fgIndex].fullName, t, total);
-                printf("%s CohortTotal at %d = %Le\n", FunctGroupArray[fgIndex].fullName, t, cohortTotal);
+                printf("%s Total at %d = %e\n", FunctGroupArray[fgIndex].fullName, t, total);
+                printf("%s CohortTotal at %d = %e\n", FunctGroupArray[fgIndex].fullName, t, cohortTotal);
 
                 /* Add the total for this timestep to the grand total */
                 grandTotal += total;
                 cohortGrandTotal += cohortTotal;
             }
 
-            printf("%s grand total = %Le\n", FunctGroupArray[fgIndex].fullName, grandTotal);
-            printf("%s cohort grand total = %Le\n", FunctGroupArray[fgIndex].fullName, cohortGrandTotal);
+            printf("%s grand total = %e\n", FunctGroupArray[fgIndex].fullName, grandTotal);
+            printf("%s cohort grand total = %e\n", FunctGroupArray[fgIndex].fullName, cohortGrandTotal);
 
         }//if
     } //for

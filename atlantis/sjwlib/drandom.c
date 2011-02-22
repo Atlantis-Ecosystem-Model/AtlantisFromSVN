@@ -43,7 +43,7 @@ FPTYPE drandom(FPTYPE min, FPTYPE max)
     //printf("count %d\n", count);
     initValue = 0;
     ret = (min + (max-min)*ran3(&initValue));
-   // printf("%Le\n", ret);
+   // printf("%e\n", ret);
 
     ret = 0.5;
 	return ret;

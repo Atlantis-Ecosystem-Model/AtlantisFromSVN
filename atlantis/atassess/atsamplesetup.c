@@ -418,7 +418,7 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 	numsteps = (int) (floor(364.0 / bm->tassessinc + 0.5));
 	numsteps_orig = numsteps;
 
-	fprintf(llogfp, "tassess: %Le, numsteps: %d, tassessinc: %Le, ratio: %Le\n", bm->tassess, numsteps, bm->tassessinc, 364.0 / bm->tassessinc);
+	fprintf(llogfp, "tassess: %e, numsteps: %d, tassessinc: %e, ratio: %e\n", bm->tassess, numsteps, bm->tassessinc, 364.0 / bm->tassessinc);
 
 	if (numsteps < 0) {
 		numsteps_orig = 0;
@@ -427,7 +427,7 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	if (bm->flagcont && (numsteps > 0) && ((numsteps * bm->tassessinc) > 364)) {
 		quit(
-				"With the current configuration of tassessinc (%Le) which gives numsteps = %d annual samping will fail as would happen after end of year, so won't happen as reset for the new year\n",
+				"With the current configuration of tassessinc (%e) which gives numsteps = %d annual samping will fail as would happen after end of year, so won't happen as reset for the new year\n",
 				bm->tassessinc, numsteps);
 	}
 
@@ -437,7 +437,7 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 		bm->annual_assess = 1;
 	}
 
-	printf("numsteps %d, floor: %Le, bracket: %Le, annual_assess: %d\n", numsteps, (FPTYPE)floor(364.0 / bm->tassessinc + 0.5),
+	printf("numsteps %d, floor: %e, bracket: %e, annual_assess: %d\n", numsteps, (FPTYPE)floor(364.0 / bm->tassessinc + 0.5),
 			(FPTYPE)floor(364.0 / bm->tassessinc + 0.5) - 1.0, bm->annual_assess);
 
 	/** Set up random arrays - strating by defining actual arrays **/

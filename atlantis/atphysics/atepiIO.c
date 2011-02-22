@@ -297,7 +297,7 @@ void readBMEpiData(int fid, int dump, MSEBoxModel *bm) {
 		/* Move data to model storage */
 		for (b = 0; b < bm->nbox; b++) {
 			bm->epi[b][i] = (FPTYPEINPUT) val[b];
-			// printf("bm->epi[%d][%d] = %Le\n", b, i, bm->epi[b][i]);
+			// printf("bm->epi[%d][%d] = %e\n", b, i, bm->epi[b][i]);
 		}
 	}
 	/* Free temporary storage */

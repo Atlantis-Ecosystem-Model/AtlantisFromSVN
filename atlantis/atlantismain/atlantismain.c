@@ -194,7 +194,7 @@ int main(int argc, char *argv[]) {
 //
 //	value += 1.01314981644476547032e-07;
 //
-//	printf("value = %.20Le\n", value);
+//	printf("value = %.20e\n", value);
 //
 //	value = 0;
 //
@@ -202,9 +202,18 @@ int main(int argc, char *argv[]) {
 //	value += 4.68198757953834704063e-10;
 //	value += 1.01314981644476547032e-07;
 //	value += 6.12378652958013177465e-21;
-//	printf("value = %.20Le\n", value);
+//	printf("value = %.20e\n", value);
 //	abort();
-
+//
+//	FPTYPE x = 6.12487056015286981392e+01;
+//	FPTYPE y = 1.62309069844194993948e+02;
+//			FPTYPE z = 2.49999999999999994774e-17;
+//			FPTYPE value = (x + y) * z;
+//
+//printf("sizeof(FPTYPE) = %d\n", sizeof(FPTYPE));
+//			printf("value = %.20e\n",value);
+//
+//			abort();
 
 	/* Set up the model */
 	setupMSEBoxModel(argc, argv, &bm);
@@ -248,9 +257,9 @@ int main(int argc, char *argv[]) {
 		Ecology_Time_Check(&bm, bm.t, bm.dt, logfp);
 
 		/* Print current time */
-		printf("t = %.10Lg, hd.t = %.10Lg, TofY: %d\n", bm.t / 86400.0, bm.hd.t / 86400.0, bm.TofY);
+		printf("t = %.10g, hd.t = %.10g, TofY: %d\n", bm.t / 86400.0, bm.hd.t / 86400.0, bm.TofY);
 		if (verbose > 1)
-			fprintf(logfp, "t = %.10Lg, hd.t = %.10Lg, TofY: %d\n", bm.t / 86400.0, bm.hd.t / 86400.0, bm.TofY);
+			fprintf(logfp, "t = %.10g, hd.t = %.10g, TofY: %d\n", bm.t / 86400.0, bm.hd.t / 86400.0, bm.TofY);
 
 		dtscale = bm.dt / 86400.0; /* So that always output in daytime (so light has non-zero entry value) */
 
@@ -526,7 +535,7 @@ int main(int argc, char *argv[]) {
 	modelshutdown(&bm);
 
 	execTime = clock() / (FPTYPE) CLOCKS_PER_SEC;
-	printf("execTime = %Le\n", execTime);
+	printf("execTime = %e\n", execTime);
 
 	exit(0);
 }
@@ -1335,7 +1344,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->pFLEET = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	bm->distrib = Util_Alloc_Init_4D_Double(bm->K_num_tot_sp, 2, 4, bm->nbox, 0.0);
-	bm->VERT_PREYeaten = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+	//bm->VERT_PREYeaten = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 	bm->FSPB = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 	bm->mS = Util_Alloc_Init_3D_Double(2, 4, bm->K_num_tot_sp, 0.0);
 	bm->recruit_hdistrib = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, bm->nbox, 0.0);
@@ -1475,7 +1484,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	else
 		nyr = (int) floor(ROUNDGUARD + (((bm->tstop / 86400.0) - bm->tassessstart) / 365.0 + 1));
 
-	//fprintf(llogfp,"nyr: %d, ROUNDGUARD: %Le, bm->tstop: %Le, bm->tassessstart: %Le, bracket: %Le\n", nyr, ROUNDGUARD , bm->tstop, bm->tassessstart, ((bm->tstop - bm->tassessstart)/365.0 + 1));
+	//fprintf(llogfp,"nyr: %d, ROUNDGUARD: %e, bm->tstop: %e, bm->tassessstart: %e, bracket: %e\n", nyr, ROUNDGUARD , bm->tstop, bm->tassessstart, ((bm->tstop - bm->tassessstart)/365.0 + 1));
 
 	/* Initialise assessment arrays */
 	bm->EffortRecord = Util_Alloc_Init_3D_Double(2, bm->K_num_tot_sp, nyr, 0.0);
@@ -1765,7 +1774,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	free4d(bm->pSPFCeat);
 	free4d(bm->pSPVERTeat);
 	free2d(bm->pFLEET);
-	free2d(bm->VERT_PREYeaten);
+	//free2d(bm->VERT_PREYeaten);
 	free2d(bm->FSPB);
 
 	free3d(bm->mS);

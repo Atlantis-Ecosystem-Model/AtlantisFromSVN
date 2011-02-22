@@ -117,7 +117,7 @@ void Amoeba(int assessing, int sp, FPTYPE dayt, char* speciesname, FPTYPE **p, F
 		if (*nfunk >= itmax) {
 			*ilow = ilo;
 			if (assessing)
-				fprintf(ofp, "Time: %Le assessment of %s has failed to converge", dayt, speciesname);
+				fprintf(ofp, "Time: %e assessment of %s has failed to converge", dayt, speciesname);
 			return;
 		}
 

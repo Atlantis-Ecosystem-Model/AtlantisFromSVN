@@ -314,7 +314,7 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm) {
 		bm->tinfo[i].decay = (FPTYPE) value;
 
 		if (bm->tinfo[i].decay > 0)
-			printf("bm->tinfo[i].decay = %Le\n", bm->tinfo[i].decay);
+			printf("bm->tinfo[i].decay = %e\n", bm->tinfo[i].decay);
 
 		/* dissolved flag */
 		if (verbose > 2)
@@ -573,8 +573,8 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 
 			/* If a species was found scale */
 			if (this_sp < bm->K_num_tot_sp) {
-				//printf("%s scaled by %Le\n", bm->tinfo[i].name, bm->init_scalar[this_sp]);
-				warn("%s scaled by %Le\n", bm->tinfo[i].name, bm->init_scalar[this_sp]);
+				//printf("%s scaled by %e\n", bm->tinfo[i].name, bm->init_scalar[this_sp]);
+				warn("%s scaled by %e\n", bm->tinfo[i].name, bm->init_scalar[this_sp]);
 				for (b = 0; b < bm->nbox; b++) {
 
 					for (k = 0; k < bm->wcnz; k++) {
@@ -591,7 +591,7 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 			for (k = 0; k < bm->wcnz; k++) {
 				bm->wctr[b][k][i] = (FPTYPE) val[b][k];
 				if (!(_finite(bm->wctr[b][k][i]))) {
-					quit("readBMTracerData - box: %d, layer: %d %s (%d) localpool set to: %Le.\n", b, k, bm->tinfo[i].name, i, bm->wctr[b][k][i]);
+					quit("readBMTracerData - box: %d, layer: %d %s (%d) localpool set to: %e.\n", b, k, bm->tinfo[i].name, i, bm->wctr[b][k][i]);
 				}
 			}
 		}

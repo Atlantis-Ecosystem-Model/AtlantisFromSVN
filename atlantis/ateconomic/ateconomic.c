@@ -54,7 +54,7 @@ void Economic_Annual(MSEBoxModel *bm, FILE *llogfp) {
 	Update_Port_Indx(bm, llogfp);
 	Economic_Output_Indices(bm, llogfp);
 
-	fprintf(llogfp, "Day %Le, output econ measure\n", bm->dayt);
+	fprintf(llogfp, "Day %e, output econ measure\n", bm->dayt);
 
 	Economic_Output_Meas(bm);
 	Economic_Output_Port_Meas(bm);
@@ -166,7 +166,7 @@ void Economics(MSEBoxModel *bm, FILE *llogfp) {
 		trip_on = 0;
 	}
 
-	//	fprintf(llogfp,"TIme: %Le, trip_on: %d, bm->newweek: %d, bm->flagday: %d\n",
+	//	fprintf(llogfp,"TIme: %e, trip_on: %d, bm->newweek: %d, bm->flagday: %d\n",
 	//		bm->dayt, trip_on, bm->newweek, bm->flagday);
 
 	if ((trip_on || bm->newweek) && bm->flagday) {
@@ -225,7 +225,7 @@ void Economics(MSEBoxModel *bm, FILE *llogfp) {
 		bm->reset_month_val = 0;
 
 		if (((bm->debug == debug_econeffort) || (bm->debug == debug_econ)) && (bm->dayt > bm->checkstart))
-			fprintf(llogfp, "Time: %Le Reset cummonthcatch\n", bm->dayt);
+			fprintf(llogfp, "Time: %e Reset cummonthcatch\n", bm->dayt);
 	}
 
 	return;

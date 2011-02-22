@@ -75,7 +75,7 @@ void readAssessFlagXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	Util_XML_Get_Value_Double(fileName,ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tClassicalAssessStart", &bm->tClassicalAssessStart);
 
 	if (bm->tClassicalAssessStart < (bm->tassessstart + 3650.0))
-		warn("Time between start of surveys (day %Le) and start of assessments (day %Le) is less than 10 years (3650.0 days), this may cause problems\n",
+		warn("Time between start of surveys (day %e) and start of assessments (day %e) is less than 10 years (3650.0 days), this may cause problems\n",
 				bm->tassessstart, bm->tClassicalAssessStart);
 
 	/* Whether generating or loading sampling frequency */

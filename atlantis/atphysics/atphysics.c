@@ -152,7 +152,7 @@ void Read_PSS_Change(MSEBoxModel *bm, FILE *pfp) {
 			readkeyprm_darray_checked(pfp, no_checking, str, &bm->pss[s].pssMult[i], &counter, bm->pss[s].ts.nv - 1);
 
 			for (k = 0; k < bm->pss[s].ts.nv - 1; k++) {
-				//fprintf(bm->logFile, "bm->pss[s].pssMult[i][k] = %Le\n", bm->pss[s].pssMult[i][k]);
+				//fprintf(bm->logFile, "bm->pss[s].pssMult[i][k] = %e\n", bm->pss[s].pssMult[i][k]);
 
 				if (bm->pss[s].pssChange[i][k] && bm->pss[s].pssMult[i][k] < 0)
 					quit("pss_mult values must be >0 for point sources that are being scaled.\n");
@@ -477,7 +477,7 @@ void initPhysics(MSEBoxModel *bm) {
 		//			readkeyprm_darray_checked(pfp, no_checking, "pss_mult2", &bm->nut_mult2, &counter, bm->npss);
 		//
 		//			for(k=0; k<bm->npss; k++){
-		//				printf("bm->psschange[%d] = %Le\n", k, bm->nut_mult2[k] );
+		//				printf("bm->psschange[%d] = %e\n", k, bm->nut_mult2[k] );
 		//				if(bm->psschange[k] && bm->nut_mult2[k] < 0)
 		//					quit("pss_mult2 values must be >0 for point sources that are being scaled.\n");
 		//			}
@@ -644,7 +644,7 @@ void check_vals(MSEBoxModel *bm, FPTYPE ***val, int nz, char *msg) {
 		for (k = 0; k < nz; k++) {
 			for (n = 0; n < bm->ntracer; n++) {
 				if (isnan(val[b][k][n]))
-					fprintf(stderr, "%s NaN (%Le) b=%d k=%d, %s\n", bm->tinfo[n].name, val[b][k][n], b, k, msg);
+					fprintf(stderr, "%s NaN (%e) b=%d k=%d, %s\n", bm->tinfo[n].name, val[b][k][n], b, k, msg);
 
 				if (strcmp(bm->tinfo[n].name, "Oxygen") == 0)
 					continue;
@@ -652,7 +652,7 @@ void check_vals(MSEBoxModel *bm, FPTYPE ***val, int nz, char *msg) {
 					continue;
 
 				if (val[b][k][n] < 0)
-					fprintf(stderr, "%s negative (%Le) b=%d k=%d, %s\n", bm->tinfo[n].name, val[b][k][n], b, k, msg);
+					fprintf(stderr, "%s negative (%e) b=%d k=%d, %s\n", bm->tinfo[n].name, val[b][k][n], b, k, msg);
 			}
 		}
 	}

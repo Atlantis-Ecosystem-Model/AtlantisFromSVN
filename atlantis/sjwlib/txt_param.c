@@ -140,7 +140,7 @@ dparam(FILE *fp, char *label, FPTYPE *p, FPTYPE min, FPTYPE max)
 			break;
 		/* check for label match, plus following space */
 		if( strncmp(label,line,ll)==0 && isspace(line[ll]) ) {
-			if( sscanf(line+ll,"%Lf",&val) != 1 ) {
+			if( sscanf(line+ll,"%lf",&val) != 1 ) {
 				sprintf(msg,"Parameter %s format bad on line>> %s",label,line);
 				param_error(msg);
 				return(-1);
@@ -203,7 +203,7 @@ fparam(FILE *fp, char *label, float *p, FPTYPE min, FPTYPE max)
 			break;
 		/* check for label match, plus following space */
 		if( strncmp(label,line,ll)==0 && isspace(line[ll]) ) {
-			if( sscanf(line+ll,"%Lf",&val) != 1 ) {
+			if( sscanf(line+ll,"%lf",&val) != 1 ) {
 				sprintf(msg,"Parameter %s format bad on line>> %s",label,line);
 				param_error(msg);
 				return(-1);
@@ -628,7 +628,7 @@ dparamarray(FILE *fp, char *label, FPTYPE **p, FPTYPE min, FPTYPE max, long int 
 	fgets(line,MAXLINELEN,fp);
 	/* loop to read array elements */
 	for(i=0; i<(*size); i++) {
-	    if(fscanf(fp,"%Lf",&val) != 1 ) {
+	    if(fscanf(fp,"%lf",&val) != 1 ) {
 		/* we've run out of values */
 		if( i == 0 ) {
 		    /* no values at all */
@@ -638,7 +638,7 @@ dparamarray(FILE *fp, char *label, FPTYPE **p, FPTYPE min, FPTYPE max, long int 
 		}
 		else {
 		    /* not enough values - fill remainder with last value */
-		    sprintf(msg,"dparamarray: %s: Filling to end of array with last value, %Le\n",label,lastval);
+		    sprintf(msg,"dparamarray: %s: Filling to end of array with last value, %e\n",label,lastval);
 		    warn(msg);
                     for(; i<(*size); i++)
 			(*p)[i] = lastval;

@@ -53,7 +53,7 @@ FPTYPE Get_Expected_Profit(MSEBoxModel *bm, int nf, int ns, int sp, int month, i
 
 	/*
 	 if(do_debug){
-	 fprintf(llogfp,"Time: %Le %s-%d on %s TemporalBycatchAvoid: %d, ExpExposure: %Le, spconcern: %Le, month: %d, Blackbook_bycatch: %Le\n",
+	 fprintf(llogfp,"Time: %e %s-%d on %s TemporalBycatchAvoid: %d, ExpExposure: %e, spconcern: %e, month: %d, Blackbook_bycatch: %e\n",
 	 bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode, bm->TemporalBycatchAvoid, ExpExposure, bm->SP_prms[spp_id][spconcern_id], month, bm->BlackBook[nf][ns][sp][month][bycatch_id]);
 	 }
 	 */
@@ -87,7 +87,7 @@ FPTYPE Get_Expected_Profit(MSEBoxModel *bm, int nf, int ns, int sp, int month, i
 		//if(bm->dayt > bm->checkstart){
 		fprintf(
 				llogfp,
-				"Time: %Le %s %s %s ans: %Le, ExpCatch: %Le, TripLength: %Le price: %Le, ExpEffort: %Le, TripCost: %Le, DVprice: %Le, tax: %Le (FixedMinTax_id: %Le, tax_id: %Le), ExpExposure: %Le, ans %Le \n",
+				"Time: %e %s %s %s ans: %e, ExpCatch: %e, TripLength: %e price: %e, ExpEffort: %e, TripCost: %e, DVprice: %e, tax: %e (FixedMinTax_id: %e, tax_id: %e), ExpExposure: %e, ans %e \n",
 				bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, checkName, ans, ExpCatch, TripLength,
 				bm->SP_FISHERYprms[sp][nf][saleprice_id], ExpEffort, TripCost, DVprice, calcTax, bm->SP_FISHERYprms[sp][nf][FixedMinTax_id],
 				bm->SP_FISHERYprms[sp][nf][tax_id], ExpExposure, ans);

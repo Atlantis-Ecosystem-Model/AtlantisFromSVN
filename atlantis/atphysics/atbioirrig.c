@@ -227,7 +227,7 @@ void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **n
 
 				/**
 				if((bm->current_box == 14 || bm->current_box == 15) && !strcmp(bm->tinfo[n].name, "NH3"))
-					printf("new bioirrig2 %s, newwc[0]: %Le\n", bm->tinfo[n].name, newwc[0][n]);
+					printf("new bioirrig2 %s, newwc[0]: %e\n", bm->tinfo[n].name, newwc[0][n]);
 				**/
 
 			}
@@ -315,13 +315,13 @@ void injection(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **
 	/* DEBUGGING  check volumes */
 	if( fabs(irate*bm->dt/bvol - 1.0) > 1e-10 )
 	    quit("injection: Injected and returned volumes don't match\n",
-		 "(%s t=%Lf injected=%Lf returned=%Lf\n",bp->label,bm->t,irate*bm->dt,bvol);
+		 "(%s t=%f injected=%f returned=%f\n",bp->label,bm->t,irate*bm->dt,bvol);
 
 	newwc[0][n] += (bconc*bvol-newwc[0][n]*irate*bm->dt)/bp->volume[0];
 
 	/**
 	if((bm->current_box == 14 || bm->current_box == 15) && !strcmp(bm->tinfo[n].name, "NH3"))
-		printf("new bioirrig3 %s, newwc[0]: %Le\n", bm->tinfo[n].name, newwc[0][n]);
+		printf("new bioirrig3 %s, newwc[0]: %e\n", bm->tinfo[n].name, newwc[0][n]);
 	**/
     }
 

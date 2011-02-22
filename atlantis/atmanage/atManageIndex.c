@@ -177,14 +177,14 @@ void Write_Performance_Measures(FILE *fid, MSEBoxModel *bm) {
 	/* Write catch values */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		/* Write time */
-		fprintf(fid, "%Le %s", bm->dayt, FisheryArray[nf].fisheryCode);
+		fprintf(fid, "%e %s", bm->dayt, FisheryArray[nf].fisheryCode);
 
 		/* Write out the harvest performance measures */
 		Harvest_Write_Harvest_Index(bm, nf, fid);
 
 		/* Management performance measures */
 		for (sp = 0; sp < K_num_manage_indx; sp++) {
-			fprintf(fid, " %Le", manageindx[nf][sp]);
+			fprintf(fid, " %e", manageindx[nf][sp]);
 		}
 
 		fprintf(fid, "\n");

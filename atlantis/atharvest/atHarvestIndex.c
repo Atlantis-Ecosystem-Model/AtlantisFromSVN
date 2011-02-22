@@ -53,7 +53,7 @@ void Harvest_Write_Harvest_Index(MSEBoxModel *bm, int nf, FILE *outputFile) {
 
 	/* Harvest performance measures (don't want to list harvest_indx update checker)*/
 	for (index = 0; index < K_num_harvest_indx - 1; index++) {
-		fprintf(outputFile, " %Le", harvestindx[nf][index]);
+		fprintf(outputFile, " %e", harvestindx[nf][index]);
 	}
 }
 

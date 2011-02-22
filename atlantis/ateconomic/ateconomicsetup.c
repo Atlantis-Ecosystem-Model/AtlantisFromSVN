@@ -202,7 +202,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 					bm->TACamt[sp][nf][now_id] = tot_TAC;
 					bm->TACamt[sp][nf][old_id] = bm->TACamt[sp][nf][now_id];
 
-					fprintf(llogfp, "Quota on %s is %Le kg for %s\n", FunctGroupArray[sp].groupCode, bm->TACamt[sp][nf][now_id], FisheryArray[nf].fisheryCode);
+					fprintf(llogfp, "Quota on %s is %e kg for %s\n", FunctGroupArray[sp].groupCode, bm->TACamt[sp][nf][now_id], FisheryArray[nf].fisheryCode);
 
 					trade_sp = (int) (bm->SP_FISHERYprms[sp][nf][flagquota_id]);
 					/*if(trade_sp != bm->inQuota[nf][sp]){
@@ -274,7 +274,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 							/*
 							 if(i == bm->which_fleet){
-							 fprintf(llogfp,"Blackbook_bycatch for %s-%d on %s in mth: %d set = %Le (hist: %Le, loadDetFC: %Le, spconcern: %Le)\n",
+							 fprintf(llogfp,"Blackbook_bycatch for %s-%d on %s in mth: %d set = %e (hist: %e, loadDetFC: %e, spconcern: %e)\n",
 							 bm->fisheryNAME[nf], ns, bm->spNAME[sp], mth, bm->BlackBook[nf][ns][sp][mth][bycatch_id], bm->BlackBook[nf][ns][sp][mth][hist_id], loadDetFC, bm->SP_prms[sp][spconcern_id]);
 							 }
 							 */
@@ -288,7 +288,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 					} else
 						bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id] = 0;
 
-					//printf("bm->QuotaAlloc[%d][%d][%d][cummonthcatch_id] = %Le\n", i, ns, sp, bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id]);
+					//printf("bm->QuotaAlloc[%d][%d][%d][cummonthcatch_id] = %e\n", i, ns, sp, bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id]);
 					this_catch += bm->QuotaAlloc[nf][ns][sp][boatcatch_id];
 				}
 			}
@@ -359,7 +359,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 						if (FunctGroupArray[sp].isFished == TRUE) {
 							if (!this_effort && bm->BlackBook[nf][ns][sp][mth][hist_id]) {
-								fprintf(llogfp, "%s-%d in month %d effort: %Le %s catch: %Le this is a problem - catch without effort\n",
+								fprintf(llogfp, "%s-%d in month %d effort: %e %s catch: %e this is a problem - catch without effort\n",
 										FisheryArray[nf].fisheryCode, ns, mth, this_effort, FunctGroupArray[sp].groupCode,
 										bm->BlackBook[nf][ns][sp][mth][hist_id]);
 								quitcheck = 1;
@@ -476,7 +476,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 
-		fprintf(llogfp, "BycatchDiscount rate for %s-%d = %Le\n", FisheryArray[nf].fisheryCode, ns, bm->SUBFLEET_ECONprms[nf][ns][bycatchDiscount_id]);
+		fprintf(llogfp, "BycatchDiscount rate for %s-%d = %e\n", FisheryArray[nf].fisheryCode, ns, bm->SUBFLEET_ECONprms[nf][ns][bycatchDiscount_id]);
 
 	}
 
@@ -487,8 +487,8 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	if (bm->hist_only) {
-		warn("Using historical forcing of economic effort only with timeout %Le\n", bm->hist_only_timeout);
-		fprintf(llogfp, "Using historical forcing of economic effort only with timeout %Le\n", bm->hist_only_timeout);
+		warn("Using historical forcing of economic effort only with timeout %e\n", bm->hist_only_timeout);
+		fprintf(llogfp, "Using historical forcing of economic effort only with timeout %e\n", bm->hist_only_timeout);
 	}
 
 	/* Rescale and printout starting quotas in effect */
@@ -502,18 +502,18 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 					/* Don't count recfishing in this as only want commercial quota */
 					tot_TAC += bm->TACamt[sp][nf][now_id];
 
-					fprintf(llogfp, "%s %s TAC: %Le (totTAC: %Le)\n", FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, bm->TACamt[sp][nf][now_id],
+					fprintf(llogfp, "%s %s TAC: %e (totTAC: %e)\n", FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, bm->TACamt[sp][nf][now_id],
 							tot_TAC);
 
 					for (i = 0; i < bm->FISHERYprms[nf][nsubfleets_id]; i++) {
 						tot_quota_owned += bm->QuotaAlloc[nf][i][sp][owned_id];
 
-						fprintf(llogfp, "%s by %s-%d owned: %Le\n", FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, i,
+						fprintf(llogfp, "%s by %s-%d owned: %e\n", FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, i,
 								bm->QuotaAlloc[nf][i][sp][owned_id]);
 					}
 				}
 			}
-			//fprintf(llogfp,"%s TAC: %Le with %Le owned by starting vessels\n", FunctGroupArray[guild].groupCode[spp_id], mg_2_kg, tot_quota_owned);
+			//fprintf(llogfp,"%s TAC: %e with %e owned by starting vessels\n", FunctGroupArray[guild].groupCode[spp_id], mg_2_kg, tot_quota_owned);
 			FunctGroupArray[sp].speciesParams[TACorig_id] = tot_TAC;
 		} else if (FunctGroupArray[sp].isImpacted == TRUE) {
 			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
@@ -553,7 +553,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isImpacted == TRUE) {
-			fprintf(llogfp, "%s spconcern: %Le\n", FunctGroupArray[sp].groupCode, FunctGroupArray[sp].speciesParams[sp_concern_id]);
+			fprintf(llogfp, "%s spconcern: %e\n", FunctGroupArray[sp].groupCode, FunctGroupArray[sp].speciesParams[sp_concern_id]);
 		}
 	}
 
@@ -628,7 +628,7 @@ void Initialise_Subfleets(MSEBoxModel *bm, FILE *llogfp) {
 							bm->MargRent[nf][ns][sp][month] = bm->MargProfit[nf][ns][sp][month] - rent_scale * bm->MargProfit[nf][ns][sp][month]
 									/ (bm->FISHERYprms[nf][nvessel_id] + small_num);
 
-							//fprintf(llogfp,"Time: %Le, %s (%d) %s, mth: %d, MargProfit: %Le, rent_scale: %Le, nvessel: %Le\n",
+							//fprintf(llogfp,"Time: %e, %s (%d) %s, mth: %d, MargProfit: %e, rent_scale: %e, nvessel: %e\n",
 							//	bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode, month, bm->MargProfit[nf][ns][sp][month], rent_scale, bm->FISHERYprms[nf][nvessel_id]);
 
 						}

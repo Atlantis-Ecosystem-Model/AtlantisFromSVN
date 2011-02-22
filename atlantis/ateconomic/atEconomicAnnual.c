@@ -131,7 +131,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 				bm->SUBFLEET_ECONprms[nf][ns][flexweight_id] = bm->SUBFLEET_ECONprms[nf][ns][flexweight_orig_id];
 			}
 		}
-		fprintf(llogfp, "Time: %Le hist_only timed out, dynamic effort allocation from now\n", bm->dayt);
+		fprintf(llogfp, "Time: %e hist_only timed out, dynamic effort allocation from now\n", bm->dayt);
 	}
 
 	/* Updated expectations - only for those using economically based effort model */
@@ -155,7 +155,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 				max_month_effort = bm->month_scalar * (1 - down_time) * bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
 
 				if (do_debug) {
-					fprintf(llogfp, "Time: %Le %s-%d max_effort %Le, down_time: %Le, nboat: %Le\n", bm->dayt, FisheryArray[nf].fisheryCode, ns, max_month_effort,
+					fprintf(llogfp, "Time: %e %s-%d max_effort %e, down_time: %e, nboat: %e\n", bm->dayt, FisheryArray[nf].fisheryCode, ns, max_month_effort,
 							down_time, bm->SUBFLEET_ECONprms[nf][ns][nboat_id]);
 				}
 
@@ -198,7 +198,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 						bm->EffortSchedule[nf][ns][month][expect_id] = bm->EffortSchedule[nf][ns][month][hist_id];
 
 						if (do_debug) {
-							fprintf(llogfp, "Time: %Le, %s-%d mth: %d, effort schedule: %Le\n", bm->dayt, FisheryArray[nf].fisheryCode, ns, month,
+							fprintf(llogfp, "Time: %e, %s-%d mth: %d, effort schedule: %e\n", bm->dayt, FisheryArray[nf].fisheryCode, ns, month,
 									bm->EffortSchedule[nf][ns][month][hist_id]);
 						}
 					}
@@ -301,7 +301,7 @@ FPTYPE Calculate_Projected_Income(MSEBoxModel *bm, int nf, int ns, int do_debug,
 				totexpect_return += ans;
 
 				if (do_debug) {
-					fprintf(llogfp, "pi[%s][%d][%d][%s]: %Le (totexpect_return: %Le)\n", FisheryArray[nf].fisheryCode, ns, month, FunctGroupArray[sp].groupCode,
+					fprintf(llogfp, "pi[%s][%d][%d][%s]: %e (totexpect_return: %e)\n", FisheryArray[nf].fisheryCode, ns, month, FunctGroupArray[sp].groupCode,
 							pi[nf][ns][month][sp], totexpect_return);
 				}
 			}
@@ -316,7 +316,7 @@ FPTYPE Calculate_Projected_Income(MSEBoxModel *bm, int nf, int ns, int do_debug,
 		totexpect_return = 0;
 
 	if (do_debug) {
-		fprintf(llogfp, "Time: %Le %s totexpect_return %Le (TripCost: %Le, ExpEffort: %Le)\n", bm->dayt, FisheryArray[nf].fisheryCode, totexpect_return, TripCost,
+		fprintf(llogfp, "Time: %e %s totexpect_return %e (TripCost: %e, ExpEffort: %e)\n", bm->dayt, FisheryArray[nf].fisheryCode, totexpect_return, TripCost,
 				ExpEffort);
 	}
 
@@ -346,7 +346,7 @@ FPTYPE Calculate_Projected_Income(MSEBoxModel *bm, int nf, int ns, int do_debug,
 					bm->MonthAlloc[nf][ns][sp][month] = bm->BlackBook[nf][ns][sp][month][expect_id];
 
 					if (do_debug) {
-						fprintf(llogfp, "Time: %Le %s-%d %s mth: %d QuotaAlloc-expected %Le (BlackBook: %Le and pi[%s][%d][%d][%s]: %Le)\n", bm->dayt,
+						fprintf(llogfp, "Time: %e %s-%d %s mth: %d QuotaAlloc-expected %e (BlackBook: %e and pi[%s][%d][%d][%s]: %e)\n", bm->dayt,
 								FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode, month, bm->QuotaAlloc[nf][ns][sp][spexpectcatch_id],
 								bm->BlackBook[nf][ns][sp][month][expect_id], FisheryArray[nf].fisheryCode, ns, month, FunctGroupArray[sp].groupCode,
 								pi[nf][ns][month][sp]);
@@ -418,7 +418,7 @@ void Identify_Target_Species(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 		/* New target identified */
 		if (newtarg != Not_fished_id) {
 			if (!bm->SUBFISHERYtarget[nf][ns][newtarg]) {
-				fprintf(llogfp, "Time: %Le, %s subfleet %d switching to target %s\n", bm->dayt, FisheryArray[nf].fisheryCode, ns,
+				fprintf(llogfp, "Time: %e, %s subfleet %d switching to target %s\n", bm->dayt, FisheryArray[nf].fisheryCode, ns,
 						FunctGroupArray[newtarg].groupCode);
 			}
 			bm->SUBFISHERYtarget[nf][ns][newtarg] = nt;
@@ -433,7 +433,7 @@ void Identify_Target_Species(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 					found_it = 1;
 			}
 			if (!found_it && (bm->SUBFISHERYtarget[nf][ns][sp] > 0)) {
-				fprintf(llogfp, "Time: %Le, %s subfleet %d switching away from %s\n", bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode);
+				fprintf(llogfp, "Time: %e, %s subfleet %d switching away from %s\n", bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode);
 				bm->SUBFISHERYtarget[nf][ns][sp] = 0;
 			}
 			/* Update overall fleet targetting list - for use in harvest model and quota trading model */
@@ -444,7 +444,7 @@ void Identify_Target_Species(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 	/* Report current targets */
 	ntarg = (int) (bm->FISHERYprms[nf][ntargets_id]);
 	last_sp = -1;
-	fprintf(llogfp, "Time: %Le %s-%d targets ", bm->dayt, FisheryArray[nf].fisheryCode, ns);
+	fprintf(llogfp, "Time: %e %s-%d targets ", bm->dayt, FisheryArray[nf].fisheryCode, ns);
 	for (nt = 0; nt < ntarg; nt++) {
 		sp = bm->SUBFISHERYtarget[nf][ns][nt];
 		/* As each group should only be entered once can kill the iteration once hit duplicate group */
@@ -494,7 +494,7 @@ void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, FPTYPE max_month
 				tot_expecteffort += bm->EffortSchedule[nf][ns][month][hist_id];
 
 				if (do_debug) {
-					fprintf(llogfp, "Time: %Le, %s-%d for %s for mth: %d, add pi: %Le totppi: %Le\n", bm->dayt, FisheryArray[nf].fisheryCode, ns,
+					fprintf(llogfp, "Time: %e, %s-%d for %s for mth: %d, add pi: %e totppi: %e\n", bm->dayt, FisheryArray[nf].fisheryCode, ns,
 							FunctGroupArray[sp].groupCode, month, pi[nf][ns][month][sp], totppi);
 				}
 			}
@@ -544,7 +544,7 @@ void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, FPTYPE max_month
 		bm->EffortSchedule[nf][ns][month][expect_id] = min(max_month_effort, this_effort);
 
 		if (do_debug) {
-			fprintf(llogfp, "Time: %Le, %s-%d month %d EffortSchedule: %Le, this_profit: %Le (totppi: %Le, lastpi: %Le), this_effort: %Le, hist_effort: %Le\n",
+			fprintf(llogfp, "Time: %e, %s-%d month %d EffortSchedule: %e, this_profit: %e (totppi: %e, lastpi: %e), this_effort: %e, hist_effort: %e\n",
 					bm->dayt, FisheryArray[nf].fisheryCode, ns, month, bm->EffortSchedule[nf][ns][month][expect_id], this_profit, totppi,
 					bm->SUBFLEET_ECONprms[nf][ns][last_pi_id], this_effort, bm->EffortSchedule[nf][ns][month][hist_id]);
 		}
@@ -598,7 +598,7 @@ void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, FPTYPE max_month
 				if (do_debug) {
 					fprintf(
 							llogfp,
-							"Time: %Le, %s-%d rescale_effort: %Le, all_pi[%s]: %Le, totppi: %Le, quota: %Le, cumcatch: %Le, prop_olease: %Le, prop_tlease: %Le, bm->QuotaAlloc[owned_id]: %Le, bm->QuotaAlloc[leased_id]: %Le, tradeable_quota: %Le\n",
+							"Time: %e, %s-%d rescale_effort: %e, all_pi[%s]: %e, totppi: %e, quota: %e, cumcatch: %e, prop_olease: %e, prop_tlease: %e, bm->QuotaAlloc[owned_id]: %e, bm->QuotaAlloc[leased_id]: %e, tradeable_quota: %e\n",
 							bm->dayt, FisheryArray[nf].fisheryCode, ns, rescale_effort, FunctGroupArray[sp].groupCode, all_pi[sp], totppi, ((1.0 - prop_olease
 									- prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id] + bm->QuotaAlloc[nf][ns][sp][leased_id]), cumcatch, prop_olease,
 							prop_tlease, bm->QuotaAlloc[nf][ns][sp][owned_id], bm->QuotaAlloc[nf][ns][sp][leased_id], tradeable_quota[sp]);
@@ -613,7 +613,7 @@ void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, FPTYPE max_month
 	if (rescale_needed) {
 
 		if (do_debug) {
-			fprintf(llogfp, "Time: %Le, %s-%d rescale_effort: %Le\n", bm->dayt, FisheryArray[nf].fisheryCode, ns, rescale_effort);
+			fprintf(llogfp, "Time: %e, %s-%d rescale_effort: %e\n", bm->dayt, FisheryArray[nf].fisheryCode, ns, rescale_effort);
 		}
 
 		for (month = 0; month < 12; month++) {
@@ -673,7 +673,7 @@ void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bound
 		if (do_debug) {
 			fprintf(
 					llogfp,
-					"Setup annual effort allocation for %s-%d sp: %s - quota_avail: %Le prop_olease: %Le, prop_tlease: %Le, owned: %Le, leased: %Le, all_pi: %Le, pi_bound: %Le)\n",
+					"Setup annual effort allocation for %s-%d sp: %s - quota_avail: %e prop_olease: %e, prop_tlease: %e, owned: %e, leased: %e, all_pi: %e, pi_bound: %e)\n",
 					FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode, quota_avail, prop_olease, prop_tlease,
 					bm->QuotaAlloc[nf][ns][sp][owned_id], bm->QuotaAlloc[nf][ns][sp][leased_id], all_pi[sp], pi_bound);
 		}
@@ -699,7 +699,7 @@ void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bound
 				cum_pi += pi[nf][ns][month][sp];
 
 				if (do_debug) {
-					fprintf(llogfp, "Allocating effort for %s-%d sp: %s - checking month %d (rndnum: %Le vs pi: %Le)\n", FisheryArray[nf].fisheryCode, ns,
+					fprintf(llogfp, "Allocating effort for %s-%d sp: %s - checking month %d (rndnum: %e vs pi: %e)\n", FisheryArray[nf].fisheryCode, ns,
 							FunctGroupArray[sp].groupCode, month, rndnum, cum_pi);
 				}
 
@@ -727,7 +727,7 @@ void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bound
 			bm->EffortSchedule[nf][ns][checkmonth][expect_id] += min(TripLength, max_month_effort - bm->EffortSchedule[nf][ns][checkmonth][expect_id]);
 
 			if ((bm->EffortSchedule[nf][ns][checkmonth][expect_id] > 1e10) || (bm->EffortSchedule[nf][ns][checkmonth][expect_id] < 0) || (do_debug)) {
-				fprintf(llogfp, "Allocating effort for %s-%d sp: %s month: %d (pi: %Le) - expect_effort %Le vs max_effort: %Le\n", FisheryArray[nf].fisheryCode,
+				fprintf(llogfp, "Allocating effort for %s-%d sp: %s month: %d (pi: %e) - expect_effort %e vs max_effort: %e\n", FisheryArray[nf].fisheryCode,
 						ns, FunctGroupArray[sp].groupCode, checkmonth, pi[nf][ns][month][sp], bm->EffortSchedule[nf][ns][checkmonth][expect_id],
 						max_month_effort);
 			}
@@ -775,7 +775,7 @@ void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bound
 			if (do_debug) {
 				fprintf(
 						llogfp,
-						"Allocating effort for %s-%d sp: %s - new_cum: %Le, (EffortSchedule[checkmonth - %d][expect]: %Le, BlackBook: %Le, EffortSchedule[hist]: %Le, quota_avail: %Le, prop_olease: %Le, prop_tlease: %Le, QuotaAlloc[owned]: %Le, QuotaAlloc[leased_id]: %Le\n",
+						"Allocating effort for %s-%d sp: %s - new_cum: %e, (EffortSchedule[checkmonth - %d][expect]: %e, BlackBook: %e, EffortSchedule[hist]: %e, quota_avail: %e, prop_olease: %e, prop_tlease: %e, QuotaAlloc[owned]: %e, QuotaAlloc[leased_id]: %e\n",
 						FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode, cumcatch, checkmonth,
 						bm->EffortSchedule[nf][ns][checkmonth][expect_id], bm->BlackBook[nf][ns][sp][checkmonth][expect_id],
 						bm->EffortSchedule[nf][ns][checkmonth][hist_id], quota_avail, prop_olease, prop_tlease, bm->QuotaAlloc[nf][ns][sp][owned_id],
@@ -807,7 +807,7 @@ void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bound
 		totoldeffort += bm->EffortSchedule[nf][ns][month][hist_id];
 
 		if (do_debug) {
-			fprintf(llogfp, "Time: %Le, %s-%d month %d start EffortSchedule: %Le (vs old: %Le - old/max: %Le)\n", bm->dayt, FisheryArray[nf].fisheryCode, ns,
+			fprintf(llogfp, "Time: %e, %s-%d month %d start EffortSchedule: %e (vs old: %e - old/max: %e)\n", bm->dayt, FisheryArray[nf].fisheryCode, ns,
 					month, bm->EffortSchedule[nf][ns][month][expect_id], bm->EffortSchedule[nf][ns][month][hist_id], bm->EffortSchedule[nf][ns][month][hist_id]
 							/ max_month_effort);
 		}
@@ -900,7 +900,7 @@ void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bound
 				if (bm->EffortSchedule[nf][ns][month][expect_id] < 0) {
 					fprintf(
 							llogfp,
-							"Time: %Le, %s-%d month %d EffortSchedule: %Le, totpi: %Le, totppi: %Le, totallpi: %Le, remain_effort: %Le (ratio: %Le, final_toteffort: %Le, allocedeffort: %Le)\n",
+							"Time: %e, %s-%d month %d EffortSchedule: %e, totpi: %e, totppi: %e, totallpi: %e, remain_effort: %e (ratio: %e, final_toteffort: %e, allocedeffort: %e)\n",
 							bm->dayt, FisheryArray[nf].fisheryCode, ns, month, bm->EffortSchedule[nf][ns][month][expect_id], totpi, totppi, totallpi,
 							remain_effort, (totpi / (totppi + small_num)), final_toteffort, allocedeffort);
 					bm->EffortSchedule[nf][ns][month][expect_id] = 0;
@@ -909,7 +909,7 @@ void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bound
 				if (bm->EffortSchedule[nf][ns][month][expect_id] > 1e10) {
 					fprintf(
 							llogfp,
-							"Time: %Le, %s-%d month %d EffortSchedule: %Le, totpi: %Le, totppi: %Le, totallpi: %Le, remain_effort: %Le (ratio: %Le, final_toteffort: %Le, allocedeffort: %Le)\n",
+							"Time: %e, %s-%d month %d EffortSchedule: %e, totpi: %e, totppi: %e, totallpi: %e, remain_effort: %e (ratio: %e, final_toteffort: %e, allocedeffort: %e)\n",
 							bm->dayt, FisheryArray[nf].fisheryCode, ns, month, bm->EffortSchedule[nf][ns][month][expect_id], totpi, totppi, totallpi,
 							remain_effort, (totpi / (totppi + small_num)), final_toteffort, allocedeffort);
 					quit("EffortSchedule muckup in pi alloc\n");
@@ -918,7 +918,7 @@ void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bound
 				if (do_debug) {
 					fprintf(
 							llogfp,
-							"Time: %Le, %s-%d month %d final EffortSchedule: %Le, totpi: %Le, totppi: %Le, totallpi: %Le, remain_effort: %Le (ratio: %Le, final_toteffort: %Le, allocedeffort: %Le)\n",
+							"Time: %e, %s-%d month %d final EffortSchedule: %e, totpi: %e, totppi: %e, totallpi: %e, remain_effort: %e (ratio: %e, final_toteffort: %e, allocedeffort: %e)\n",
 							bm->dayt, FisheryArray[nf].fisheryCode, ns, month, bm->EffortSchedule[nf][ns][month][expect_id], totpi, totppi, totallpi,
 							remain_effort, (totpi / (totppi + small_num)), final_toteffort, allocedeffort);
 				}
@@ -945,7 +945,7 @@ void Calculate_Box_Allocation(MSEBoxModel *bm, int nf, int ns, int do_debug, FIL
 		 **/
 
 		if (do_debug) {
-			fprintf(llogfp, "%s-%d month %d expectedeffort = %Le hist: %Le flexweight: %Le\n", FisheryArray[nf].fisheryCode, ns, month,
+			fprintf(llogfp, "%s-%d month %d expectedeffort = %e hist: %e flexweight: %e\n", FisheryArray[nf].fisheryCode, ns, month,
 					bm->EffortSchedule[nf][ns][month][expect_id], bm->BoxAlloc[nf][ns][month][hist_id], bm->SUBFLEET_ECONprms[nf][ns][flexweight_id]);
 		}
 
@@ -962,7 +962,7 @@ void Calculate_Box_Allocation(MSEBoxModel *bm, int nf, int ns, int do_debug, FIL
 				bm->Effort_hdistrib[ij][nf][month] += bm->BoxAlloc[nf][ns][month][current_id] * bm->SpatialBlackBook[nf][ns][month][ij][updated_id];
 
 				if (do_debug) {
-					fprintf(llogfp, "%s-%d month: %d Effort_hdistrib-%d = %Le (Boxalloc: %Le, SpatialBlackBook: %Le)\n", FisheryArray[nf].fisheryCode, ns, month,
+					fprintf(llogfp, "%s-%d month: %d Effort_hdistrib-%d = %e (Boxalloc: %e, SpatialBlackBook: %e)\n", FisheryArray[nf].fisheryCode, ns, month,
 							ij, bm->Effort_hdistrib[ij][nf][month], bm->BoxAlloc[nf][ns][month][current_id], bm->SpatialBlackBook[nf][ns][month][ij][hist_id]);
 				}
 			}
@@ -973,7 +973,7 @@ void Calculate_Box_Allocation(MSEBoxModel *bm, int nf, int ns, int do_debug, FIL
 			bm->EffortSchedule[nf][ns][month][expect_id] = bm->BoxAlloc[nf][ns][month][current_id];
 
 		if (do_debug) {
-			fprintf(llogfp, "Time: %Le %s-%d month %d totexpectedeffort = %Le (vs current: %Le vs hist: %Le and aggregate: %Le)\n", bm->dayt,
+			fprintf(llogfp, "Time: %e %s-%d month %d totexpectedeffort = %e (vs current: %e vs hist: %e and aggregate: %e)\n", bm->dayt,
 					FisheryArray[nf].fisheryCode, ns, month, expectedEffort, bm->BoxAlloc[nf][ns][month][current_id], bm->BoxAlloc[nf][ns][month][hist_id],
 					bm->FISHERYprms[nf][EffortLevel_id]);
 		}

@@ -19,7 +19,7 @@
 #ifndef	_SJWLIB_H
 #define _SJWLIB_H
 
-#define FPTYPE  long double
+#define FPTYPE double
 
 #define FPTYPEINPUT  double
 /* For WIN32 */

@@ -700,12 +700,12 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 				for (b = 0; b < bm->nbox; b++) {
 					for (k = 0; k < 3; k++) {
 						for (i = 0; i < 2; i++) {
-							fprintf(llogfp, "MigIO%s-%d-%d-%d %Le\n", FunctGroupArray[sp].groupCode, k, i, b, MigIOBox[b][k][i][sp]);
+							fprintf(llogfp, "MigIO%s-%d-%d-%d %e\n", FunctGroupArray[sp].groupCode, k, i, b, MigIOBox[b][k][i][sp]);
 						}
 					}
 					for (k = 0; k < 4; k++) {
 						for (i = 0; i < 2; i++) {
-							fprintf(llogfp, "distrib%s-%d-%d-%d %Le\n", FunctGroupArray[sp].groupCode, b, k, i, bm->distrib[b][k][i][sp]);
+							fprintf(llogfp, "distrib%s-%d-%d-%d %e\n", FunctGroupArray[sp].groupCode, b, k, i, bm->distrib[b][k][i][sp]);
 						}
 					}
 				}
@@ -809,7 +809,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 				for (i = 0; i < 3; i++) {
 					if (bm->debug && (bm->which_check == sp)) {
-						fprintf(llogfp, "%s-%d Time: %Le, Return: %Le\n", FunctGroupArray[sp].groupCode, b, MigrateIO[sp][pid][i][Time_id],
+						fprintf(llogfp, "%s-%d Time: %e, Return: %e\n", FunctGroupArray[sp].groupCode, b, MigrateIO[sp][pid][i][Time_id],
 								MigrateIO[sp][pid][i][Return_id]);
 					}
 
@@ -819,11 +819,11 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 						Migration[spmig][i][b][DEN_id] = KMIG[sp][b][DEN_id] / done_itA;
 
 						if (KMIG[sp][b][DEN_id] > 0)
-							warn("%s-%d added %Le to Migration array %d (ok if migrants are supposed to be outside model at run start)\n",
+							warn("%s-%d added %e to Migration array %d (ok if migrants are supposed to be outside model at run start)\n",
 									FunctGroupArray[sp].groupCode, b, KMIG[sp][b][DEN_id] / done_itA, i);
 
 						if (bm->debug && (bm->which_check == sp)) {
-							fprintf(llogfp, "%s-%d added %Le (SN: %Le RN: %Le) to Migration array %d\n", FunctGroupArray[sp].groupCode, b, KMIG[sp][b][DEN_id]
+							fprintf(llogfp, "%s-%d added %e (SN: %e RN: %e) to Migration array %d\n", FunctGroupArray[sp].groupCode, b, KMIG[sp][b][DEN_id]
 									/ done_itA, KMIG[sp][b][SN_id], KMIG[sp][b][RN_id], i);
 						}
 
@@ -831,11 +831,11 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 					} else if ((done_it != done_itA) && (KMIG[sp][b][DEN_id] > 0) && (i < spmigrate)) {
 						warn(
-								"%s-%d had %Le migrants in KMIG array but its migration (%d) dates (T: %Le R: %Le) say that it shouldn't be away at the start of the model run\n",
+								"%s-%d had %e migrants in KMIG array but its migration (%d) dates (T: %e R: %e) say that it shouldn't be away at the start of the model run\n",
 								FunctGroupArray[sp].groupCode, b, KMIG[sp][b][DEN_id], i, MigrateIO[sp][pid][i][Time_id], MigrateIO[sp][pid][i][Return_id]);
 						fprintf(
 								llogfp,
-								"%s-%d had %Le migrants in KMIG array but its migration (%d) dates (T: %Le R: %Le) say that it shouldn't be away at the start of the model run\n",
+								"%s-%d had %e migrants in KMIG array but its migration (%d) dates (T: %e R: %e) say that it shouldn't be away at the start of the model run\n",
 								FunctGroupArray[sp].groupCode, b, KMIG[sp][b][DEN_id], i, MigrateIO[sp][pid][i][Time_id], MigrateIO[sp][pid][i][Return_id]);
 					}
 				}
@@ -1330,7 +1330,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 								}
 								/**/
 								if (bm->debug && ((bm->debug > debug_stock) && ((sp == bm->which_check) || (sp > bm->K_num_tot_sp)))) {
-									fprintf(llogfp, "%s box%d-%d, SN-%d: %Le RN-%d %Le DEN-%d %Le\n", FunctGroupArray[sp].groupCode, ij, k, n,
+									fprintf(llogfp, "%s box%d-%d, SN-%d: %e RN-%d %e DEN-%d %e\n", FunctGroupArray[sp].groupCode, ij, k, n,
 											bm->boxes[ij].tr[k][sn], n, bm->boxes[ij].tr[k][rn], n, bm->boxes[ij].tr[k][den]);
 								}
 								/**/
@@ -1346,10 +1346,10 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 						if (n == fished_chrt) {
 							//							fprintf(llogfp, "sp = %d\n", sp);
-							//							fprintf(llogfp, "MigrateIO[sp][mid][k][FSM_id] = %Le\n", MigrateIO[sp][mid][k][FSM_id]);
-							//							fprintf(llogfp, "Migration[sp][k][n][DEN_id] = %Le\n", Migration[sp][k][n][DEN_id]);
-							//							fprintf(llogfp, "(Migration[sp][k][n][SN_id] = %Le\n", Migration[sp][k][n][SN_id]);
-							//							fprintf(llogfp, "Migration[sp][k][n][RN_id] = %Le\n", Migration[sp][k][n][RN_id]);
+							//							fprintf(llogfp, "MigrateIO[sp][mid][k][FSM_id] = %e\n", MigrateIO[sp][mid][k][FSM_id]);
+							//							fprintf(llogfp, "Migration[sp][k][n][DEN_id] = %e\n", Migration[sp][k][n][DEN_id]);
+							//							fprintf(llogfp, "(Migration[sp][k][n][SN_id] = %e\n", Migration[sp][k][n][SN_id]);
+							//							fprintf(llogfp, "Migration[sp][k][n][RN_id] = %e\n", Migration[sp][k][n][RN_id]);
 
 							//	bm->calcNstart[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * (Migration[sp][k][n][DEN_id] * (Migration[sp][k][n][SN_id] + Migration[sp][k][n][RN_id]));
 							bm->calcNstart[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * Migration[sp][k][n][DEN_id];
@@ -1360,7 +1360,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 						if (Migration[spmig][k][n][DEN_id] > bm->min_dens) {
 
 							if (bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))) {
-								fprintf(llogfp, "mig %d, MigSN-%d: %Le (min: %Le, max: %Le) MigRN-%d %Le MigDEN-%d %Le\n", k, n, Migration[spmig][k][n][SN_id],
+								fprintf(llogfp, "mig %d, MigSN-%d: %e (min: %e, max: %e) MigRN-%d %e MigDEN-%d %e\n", k, n, Migration[spmig][k][n][SN_id],
 										sizeMinMax[min_SN_id], sizeMinMax[max_SN_id], n, Migration[spmig][k][n][RN_id], n, Migration[spmig][k][n][DEN_id]);
 							}
 
@@ -1380,7 +1380,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 						/**/
 						if (bm->debug && ((bm->debug > debug_stock) && ((sp == bm->which_check) || (sp > bm->K_num_tot_sp)))) {
-							fprintf(llogfp, "%s mig %d, MigSN-%d: %Le MigRN-%d %Le MigDEN-%d %Le (%d, %d, %d, %d)\n", FunctGroupArray[sp].groupCode, k, n,
+							fprintf(llogfp, "%s mig %d, MigSN-%d: %e MigRN-%d %e MigDEN-%d %e (%d, %d, %d, %d)\n", FunctGroupArray[sp].groupCode, k, n,
 									Migration[spmig][k][n][SN_id], n, Migration[spmig][k][n][RN_id], n, Migration[spmig][k][n][DEN_id], bm->debug, debug_stock,
 									sp, bm->which_check);
 						}
@@ -1390,23 +1390,23 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 					/* Check here to see if numbers are very small */
 					if (flag_sp && sizeMinMax[min_SN_id] < buffer_rounding) {
-						warn("inital size of %s-SN is VERY small: %Le;\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_SN_id], n);
-						fprintf(llogfp, "inital size of %s-SN is VERY small: %Le (cohort (%d)\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_SN_id], n);
+						warn("inital size of %s-SN is VERY small: %e;\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_SN_id], n);
+						fprintf(llogfp, "inital size of %s-SN is VERY small: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_SN_id], n);
 					}
 					if (flag_sp && sizeMinMax[min_RN_id] < buffer_rounding) {
-						warn("inital size of %s-RN is VERY small: %Le;\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_RN_id], n);
-						fprintf(llogfp, "inital size of %s-RN is VERY small: %Le (cohort (%d)\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_RN_id], n);
+						warn("inital size of %s-RN is VERY small: %e;\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_RN_id], n);
+						fprintf(llogfp, "inital size of %s-RN is VERY small: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_RN_id], n);
 					}
 
 					/* Use 10000 to arbitrate the check here as numbers involved
 					 are huge when dealing with MAXDOUBLE */
 					if (flag_sp && sizeMinMax[min_SN_id] > MAXDOUBLE / 3.0) {
-						warn("inital size of %s-SN is VERY large: %Le (cohort %d)\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_SN_id], n);
-						fprintf(llogfp, "inital size of %s-SN is VERY large: %Le (cohort (%d)\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_SN_id], n);
+						warn("inital size of %s-SN is VERY large: %e (cohort %d)\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_SN_id], n);
+						fprintf(llogfp, "inital size of %s-SN is VERY large: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_SN_id], n);
 					}
 					if (flag_sp && sizeMinMax[min_RN_id] > MAXDOUBLE / 3.0) {
-						warn("inital size of %s-RN is VERY large: %Le (cohort (%d)\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_RN_id], n);
-						fprintf(llogfp, "inital size of %s-RN is VERY large: %Le (cohort (%d)\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_RN_id], n);
+						warn("inital size of %s-RN is VERY large: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_RN_id], n);
+						fprintf(llogfp, "inital size of %s-RN is VERY large: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_RN_id], n);
 					}
 
 					/* Store final results - including average size for each cohort of species */
@@ -1458,7 +1458,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 			bm->calcNstartPerPred[sp][expect_id] = bm->calcNstartPerPred[sp][hist_id];
 
 			if (verbose)
-				fprintf(llogfp, "%s has startN = %Le\n", FunctGroupArray[sp].groupCode, bm->calcNstart[sp][hist_id]);
+				fprintf(llogfp, "%s has startN = %e\n", FunctGroupArray[sp].groupCode, bm->calcNstart[sp][hist_id]);
 
 			/* If going to skip biology while debugging fisheries */
 			if (bm->flag_skip_biol) {
@@ -1474,12 +1474,12 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Output name of smallest and largest vertebrates */
 	// COMMENTED OUT FOR MARIES MODEL
-	fprintf(llogfp, "%s is smallest vertebrate (at %Le kg) - SN: %Le, RN: %Le\n", FunctGroupArray[bm->smallID].groupCode, bm->smallsize * bm->X_CN * mg_2_kg,
+	fprintf(llogfp, "%s is smallest vertebrate (at %e kg) - SN: %e, RN: %e\n", FunctGroupArray[bm->smallID].groupCode, bm->smallsize * bm->X_CN * mg_2_kg,
 			initVERTinfo[bm->smallID][bm->K_num_max_cohort - 1][SN_id], initVERTinfo[bm->smallID][bm->K_num_max_cohort - 1][RN_id]);
-	printf("%s is smallest vertebrate (at %Le kg)\n", FunctGroupArray[bm->smallID].groupCode, bm->smallsize * bm->X_CN * mg_2_kg);
-	fprintf(llogfp, "%s is largest vertebrate (at %Le kg) - SN: %Le, RN: %Le\n", FunctGroupArray[bm->largeID].groupCode, bm->largesize * bm->X_CN * mg_2_kg,
+	printf("%s is smallest vertebrate (at %e kg)\n", FunctGroupArray[bm->smallID].groupCode, bm->smallsize * bm->X_CN * mg_2_kg);
+	fprintf(llogfp, "%s is largest vertebrate (at %e kg) - SN: %e, RN: %e\n", FunctGroupArray[bm->largeID].groupCode, bm->largesize * bm->X_CN * mg_2_kg,
 			initVERTinfo[bm->largeID][bm->K_num_max_cohort - 1][SN_id], initVERTinfo[bm->largeID][bm->K_num_max_cohort - 1][RN_id]);
-	printf("%s is largest vertebrate (at %Le kg)\n", FunctGroupArray[bm->largeID].groupCode, bm->largesize * bm->X_CN * mg_2_kg);
+	printf("%s is largest vertebrate (at %e kg)\n", FunctGroupArray[bm->largeID].groupCode, bm->largesize * bm->X_CN * mg_2_kg);
 
 	spmig = -1;
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
@@ -1503,7 +1503,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 			bm->estinitpop[sp] = bm->totbiom[sp];
 		if (sp == bm->K_num_tot_sp || ((strlen(FunctGroupArray[sp].name) > 0) && (FunctGroupArray[sp].isDetritus == TRUE || (FunctGroupArray[sp].isDetritus
 				== FALSE && (int) (FunctGroupArray[sp].speciesParams[flag_id]))))) {
-			fprintf(llogfp, "Time: %Le, species %s virgin biomass is %Lf t\n", bm->dayt, FunctGroupArray[sp].groupCode, bm->totinitpop[sp] * bm->X_CN
+			fprintf(llogfp, "Time: %e, species %s virgin biomass is %f t\n", bm->dayt, FunctGroupArray[sp].groupCode, bm->totinitpop[sp] * bm->X_CN
 					* mg_2_tonne);
 		}
 
@@ -1540,7 +1540,6 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 					if (bm->boxes[ij].type != BOUNDARY) {
 						stock_id = bm->stock_struct[ij][sp] - 1;
 						init_stock_struct_prop[sp][0][stock_id] += bm->recruit_hdistrib[ij][sp];
-
 					}
 				}
 				break;
@@ -1564,7 +1563,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 					diffs = fabs(init_stock_struct_prop[sp][0][ij] - bm->stock_struct_prop[sp][0][ij]);
 					if (diffs > buffer_rounding) {
 						give_warn = 1;
-						warn("Ecology_Init: %s stock %d (of %d) would have recruit contrib %.12Lf, but stock prop is %.12Lf\n", FunctGroupArray[sp].groupCode,
+						warn("Ecology_Init: %s stock %d (of %d) would have recruit contrib %.12f, but stock prop is %.12f\n", FunctGroupArray[sp].groupCode,
 								ij, maxij, init_stock_struct_prop[sp][0][ij], bm->stock_struct_prop[sp][0][ij]);
 					}
 					sumstock += bm->stock_struct_prop[sp][0][ij];
@@ -1714,8 +1713,8 @@ void Ecology_Boundary_Check(MSEBoxModel *bm, FILE *llogfp) {
 				for (n = 0; n < bm->ntracer; n++) {
 					if (bm->boxes[b].tr[k][n] > 0) {
 						if (strstr(bm->tinfo[n].name, numstr) != NULL) {
-							warn("%s has non zero members in box-%d layer-%d %Le\n", bm->tinfo[n].name, b, k, bm->boxes[b].tr[k][n]);
-							fprintf(llogfp, "%s has non zero members in box-%d layer-%d %Le\n", bm->tinfo[n].name, b, k, bm->boxes[b].tr[k][n]);
+							warn("%s has non zero members in box-%d layer-%d %e\n", bm->tinfo[n].name, b, k, bm->boxes[b].tr[k][n]);
+							fprintf(llogfp, "%s has non zero members in box-%d layer-%d %e\n", bm->tinfo[n].name, b, k, bm->boxes[b].tr[k][n]);
 						}
 					}
 				}
@@ -2140,8 +2139,8 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 						for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
 							bm->tempVERTpopratio[stock_id][sp][b][i] = readinpopratio[stock_id][sp][b][i];
 							//							if((int)(FunctGroupArray[sp].speciesParams[flag_id])){
-							//								fprintf(bm->logFile, "bm->tempVERTpopratio[%d][%d][%d][%d] = %Le\n",stock_id,  sp, b, i, bm->tempVERTpopratio[stock_id][sp][b][i]);
-							//								fprintf(bm->logFile, "readinpopratio[%d][%d][%d][%d] = %Le\n", stock_id, sp, b, i, readinpopratio[stock_id][sp][b][i]);
+							//								fprintf(bm->logFile, "bm->tempVERTpopratio[%d][%d][%d][%d] = %e\n",stock_id,  sp, b, i, bm->tempVERTpopratio[stock_id][sp][b][i]);
+							//								fprintf(bm->logFile, "readinpopratio[%d][%d][%d][%d] = %e\n", stock_id, sp, b, i, readinpopratio[stock_id][sp][b][i]);
 							//							}
 
 						}
@@ -2326,7 +2325,7 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 			for (ij = 0; ij < bm->nbox; ij++) {
 				if (bm->boxes[ij].type != BOUNDARY) {
 
-					fprintf(llogfp, "%s depth: %Le vs mindepth: %Le, maxdepth: %Le\n", FunctGroupArray[sp].groupCode, -1.0 * bm->boxes[ij].botz,
+					fprintf(llogfp, "%s depth: %e vs mindepth: %e, maxdepth: %e\n", FunctGroupArray[sp].groupCode, -1.0 * bm->boxes[ij].botz,
 							FunctGroupArray[sp].speciesParams[mindepth_id], FunctGroupArray[sp].speciesParams[maxdepth_id]);
 
 					if (((-1.0 * bm->boxes[ij].botz) > FunctGroupArray[sp].speciesParams[mindepth_id]) && ((-1.0 * bm->boxes[ij].botz)
@@ -2361,20 +2360,20 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 														- bm->boxes[chkbox].inside.x) + (bm->boxes[start_box].inside.y - bm->boxes[chkbox].inside.y)
 														* (bm->boxes[start_box].inside.y - bm->boxes[chkbox].inside.y));
 
-												fprintf(llogfp, "%s dist: %Le vs rad: %Le\n", FunctGroupArray[sp].groupCode, dist,
+												fprintf(llogfp, "%s dist: %e vs rad: %e\n", FunctGroupArray[sp].groupCode, dist,
 														FunctGroupArray[sp].speciesParams[homerangerad_id]);
 
 												if (dist < FunctGroupArray[sp].speciesParams[homerangerad_id]) {
 													/* Check if in appropriate depth range */
 
-													fprintf(llogfp, "botz: %Le vs mindepth: %Le, maxdepth: %Le\n", -1.0 * bm->boxes[chkbox].botz,
+													fprintf(llogfp, "botz: %e vs mindepth: %e, maxdepth: %e\n", -1.0 * bm->boxes[chkbox].botz,
 															FunctGroupArray[sp].speciesParams[mindepth_id], FunctGroupArray[sp].speciesParams[maxdepth_id]);
 
 													if (((-1.0 * bm->boxes[chkbox].botz) > FunctGroupArray[sp].speciesParams[mindepth_id]) && ((-1.0
 															* bm->boxes[chkbox].botz) < FunctGroupArray[sp].speciesParams[maxdepth_id])) {
 														/* For no-overlap case check whether home-range already exists in this cell */
 
-														fprintf(llogfp, "%s overlap: %Le and chkbox-homrange-n: %d\n", FunctGroupArray[sp].groupCode,
+														fprintf(llogfp, "%s overlap: %e and chkbox-homrange-n: %d\n", FunctGroupArray[sp].groupCode,
 																FunctGroupArray[sp].speciesParams[rangeoverlap_id], bm->boxes[chkbox].HomeRangeInfo[sp].n);
 
 														if (FunctGroupArray[sp].speciesParams[rangeoverlap_id] == 0) {
@@ -2508,7 +2507,7 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 								if (bm->boxes[ij].HomeRangeInfo[sp].ids[rij] == idnum) {
 									totarea += bm->boxes[ij].area;
 
-									//fprintf(llogfp,"Box-%d (vs Box-%d) - homerange: %d (vs %d), boxarea: %Le, totarea: %Le\n",
+									//fprintf(llogfp,"Box-%d (vs Box-%d) - homerange: %d (vs %d), boxarea: %e, totarea: %e\n",
 									//	b, ij, idnum, bm->boxes[ij].HomeRangeInfo[sp].ids[rij], bm->boxes[ij].area, totarea);
 								}
 							}
@@ -2517,7 +2516,7 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 						for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
 							bm->boxes[b].HomeRangeInfo[sp].rangenum[n][rij] = 0.0;
 						}
-						fprintf(llogfp, "Box: %d homerange-%d (%d) has wgt: %Le\n", b, rij, idnum, bm->boxes[b].HomeRangeInfo[sp].rangewgt[rij]);
+						fprintf(llogfp, "Box: %d homerange-%d (%d) has wgt: %e\n", b, rij, idnum, bm->boxes[b].HomeRangeInfo[sp].rangewgt[rij]);
 					}
 
 					/* Work out numbers in each home range */
@@ -2530,7 +2529,7 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 									/* Distribute individuals in the box evenly over the starting home ranges */
 									bm->boxes[b].HomeRangeInfo[sp].rangenum[n][rij] += bm->boxes[b].tr[k][den] / bm->boxes[b].HomeRangeInfo[sp].n;
 
-									//fprintf(llogfp, "Box: %d-%d homerange-%d (of %d) %s-%d has num: %Le (den: %Le, n: %d)\n",
+									//fprintf(llogfp, "Box: %d-%d homerange-%d (of %d) %s-%d has num: %e (den: %e, n: %d)\n",
 									//	b, k, rij, bm->boxes[b].HomeRangeInfo[sp].n, FunctGroupArray[sp].groupCode, n, bm->boxes[b].HomeRangeInfo[sp].rangenum[n][rij], bm->boxes[b].tr[k][den], bm->boxes[b].HomeRangeInfo[sp].n);
 
 								}
@@ -2582,7 +2581,7 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 						prey_avail = 0.0;
 					}
 
-					//fprintf(llogfp, "prey_avail = %Le\n", prey_avail);
+					//fprintf(llogfp, "prey_avail = %e\n", prey_avail);
 					/* get vertebrate age structured prey availability terms */
 					if (sppred_id && (FunctGroupArray[preyGuildID].invert_type == LG_ZOO //|| FunctGroupArray[preyGuildID].invert_type == SM_ZOO
 							|| FunctGroupArray[preyGuildID].invert_type == LG_INF || FunctGroupArray[preyGuildID].invert_type == SED_EP_FF
@@ -2591,11 +2590,11 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 						if (prey_avail > 0)
 							prey_avail = bm->pSPageeat[predatorGuildID][cohort][preyGuildID];
 
-						//fprintf(llogfp, "bm->pSPageeat[predatorGuildID][cohort][preyGuildID] = %Le\n", bm->pSPageeat[predatorGuildID][cohort][preyGuildID]);
+						//fprintf(llogfp, "bm->pSPageeat[predatorGuildID][cohort][preyGuildID] = %e\n", bm->pSPageeat[predatorGuildID][cohort][preyGuildID]);
 					}
 
 					spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat] = prey_avail;
-					//fprintf(llogfp, "spPreyAvail[%d][%d][%d][%d] = %Le\n", predatorGuildID, cohort, preyGuildID, habitat, spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat]);
+					//fprintf(llogfp, "spPreyAvail[%d][%d][%d][%d] = %e\n", predatorGuildID, cohort, preyGuildID, habitat, spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat]);
 
 					/* If the group eats detritus then set the isDetritusEater flag to true */
 					if (prey_avail > 0.0 && (FunctGroupArray[preyGuildID].invert_type == LAB_DET || FunctGroupArray[preyGuildID].invert_type == REF_DET)) {

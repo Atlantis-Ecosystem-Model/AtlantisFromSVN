@@ -321,12 +321,12 @@ labelcontour(polyline pl, char *cval)
     x2 = ptr->next->p.x;
     y2 = ptr->next->p.y; 
     printf("(%s)\n",cval); 
-    printf("%Le %Le dat2page %Le %Le dat2page\n",x2,y2,x1,y1);
+    printf("%e %e dat2page %e %e dat2page\n",x2,y2,x1,y1);
     printf("exch 3 1 roll sub 3 1 roll sub atan\n"); 
     printf("dup 180 gt { 360 sub} if\n");
     printf("dup 90 gt { 180 sub} if\n");
     printf("dup -90 lt { 180 add} if\n");
-    printf("%Le %Le dat2page txt_CC\n",(x1+x2)/2, (y1+y2)/2);
+    printf("%e %e dat2page txt_CC\n",(x1+x2)/2, (y1+y2)/2);
 
     pos++;
     if( pos > 3 ) pos = 1;

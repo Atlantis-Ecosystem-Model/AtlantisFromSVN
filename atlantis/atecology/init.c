@@ -157,13 +157,13 @@
 //    b->boundary = createpolyline();
 //    sprintf(key, "box%d.vert", b->index);
 //    skipToKeyStart(f, key);
-//    sprintf(key, "box%d.vert %%Le %%Le ", b->index);
+//    sprintf(key, "box%d.vert %%e %%e ", b->index);
 //    while (fscanf(f, key, &p.x, &p.y) == 2)
 //	addtoend(b->boundary, p);
 //
 //    sprintf(key, "box%d.inside", b->index);
 //    skipToKeyEnd(f,key);
-//    if (fscanf(f,"%Le %Le",&b->inside.x,&b->inside.y) != 2)
+//    if (fscanf(f,"%e %e",&b->inside.x,&b->inside.y) != 2)
 //	keyprm_errfn("error: could not read \"%s\"\n", key, b->index);
 //
 //    if (!pointinpoly(b->boundary, b->inside))
@@ -390,8 +390,8 @@
 //
 //	sprintf(key, "exchangeweight%d", i);
 //	readkeyprm_s(f, key, buf);
-//	if (sscanf(buf, "(%d,%d)->(%d,%d) %Le", &b0, &k0, &b1, &k1, &w) != 5)
-//	    quit("error: %s: %s: \"%s\" does not match format \"(%%d,%%d)->(%%d,%%d) %%Le\"\n", e->fname, key, buf);
+//	if (sscanf(buf, "(%d,%d)->(%d,%d) %e", &b0, &k0, &b1, &k1, &w) != 5)
+//	    quit("error: %s: %s: \"%s\" does not match format \"(%%d,%%d)->(%%d,%%d) %%e\"\n", e->fname, key, buf);
 //	check_cell(e, b0, k0);
 //	check_cell(e, b1, k1);
 //	l = find_link(e, b0, k0, b1, k1);
@@ -475,8 +475,8 @@
 //
 //	sprintf(key, "fixedexchange%d", i);
 //	readkeyprm_s(f, key, buf);
-//	if (sscanf(buf, "(%d,%d)->(%d,%d) %Le", &b0, &k0, &b1, &k1, &w) != 5) {
-//	    printf("error: %s: %s: \"%s\" does not match format \"(%%d,%%d)->(%%d,%%d) %%Le\"\n", e->fname, key, buf);
+//	if (sscanf(buf, "(%d,%d)->(%d,%d) %e", &b0, &k0, &b1, &k1, &w) != 5) {
+//	    printf("error: %s: %s: \"%s\" does not match format \"(%%d,%%d)->(%%d,%%d) %%e\"\n", e->fname, key, buf);
 //	    exit(1);
 //	}
 //	check_cell(e, b0, k0);
@@ -803,9 +803,9 @@
 //    e->t_units = strdup(buf);
 //    readkeyprm_s(f, "tunits", buf);
 //    if (verbose) {
-//	fprintf(stderr, "tstart = %.2Lf %s\n", e->tstart, buf);
-//	fprintf(stderr, "tend = %.2Lf %s \n", e->tstop, buf);
-//	fprintf(stderr, "dt = %.2Lf %s\n", e->dt, buf);
+//	fprintf(stderr, "tstart = %.2f %s\n", e->tstart, buf);
+//	fprintf(stderr, "tend = %.2f %s \n", e->tstop, buf);
+//	fprintf(stderr, "dt = %.2f %s\n", e->dt, buf);
 //    }
 //    e->t_units_out = strdup(buf); /* screen output time units */
 //    ChangeTimeUnits(e->t_units_out, e->t_units, &e->tstart, 1);

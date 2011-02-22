@@ -85,7 +85,7 @@ void Saturation_Check(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed) {
 				DIN = NH + NO;
 
 				if (DIN > 12500.0) {
-					//					printf("day: %Le, box: %d-%d start DIN: %Le (NH: %Le NO: %Le)", bm->dayt, b, k, DIN, NH, NO);
+					//					printf("day: %e, box: %d-%d start DIN: %e (NH: %e NO: %e)", bm->dayt, b, k, DIN, NH, NO);
 					do_break = 0;
 					for (n = 0; n < bm->ntracer && do_break < 2; n++) {
 						/* Correct ammonium and nitrate */
@@ -100,7 +100,7 @@ void Saturation_Check(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed) {
 						}
 					}
 					DIN = NH + NO;
-					//					printf(" end DIN: %Le (NH: %Le NO: %Le)\n", DIN, NH, NO);
+					//					printf(" end DIN: %e (NH: %e NO: %e)\n", DIN, NH, NO);
 				}
 			}
 

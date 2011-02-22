@@ -91,7 +91,7 @@ void vertical_mixing(MSEBoxModel *bm, FPTYPE ***newval) {
 					c[k] = newval[b][k][n];
 
 					//if(strcmp(bm->tinfo[n].name, "NH3") == 0)
-					//	printf("day: %Le, box: %d starting conc[%d]: %Le\n", bm->dayt, b, k, c[k]);
+					//	printf("day: %e, box: %d starting conc[%d]: %e\n", bm->dayt, b, k, c[k]);
 				}
 				/* Calculate exchanges  - ignoring bottom most water column
 				 layer as obviously can't have upwelling through the seafloor */
@@ -125,7 +125,7 @@ void vertical_mixing(MSEBoxModel *bm, FPTYPE ***newval) {
 						bp->vflux[k] -= cvol;
 
 						/**
-						 printf("day: %Le, box: %d, %s conc[%d]: %Le, conc[%d]: %Le, cvol: %Le, lvol: %Le, wvol: %Le, mrate: %Le, \n",
+						 printf("day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, lvol: %e, wvol: %e, mrate: %e, \n",
 						 bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, lvol, wvol, mrate[k]);
 						 **/
 					} else {
@@ -149,14 +149,14 @@ void vertical_mixing(MSEBoxModel *bm, FPTYPE ***newval) {
 
 						/**
 						 if(!strcmp(bm->tinfo[n].name, "NH3"))
-						 printf("day: %Le, box: %d, %s conc[%d]: %Le, conc[%d]: %Le, cvol: %Le, lvol: %Le, wvol: %Le, mrate: %Le, \n",
+						 printf("day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, lvol: %e, wvol: %e, mrate: %e, \n",
 						 bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, lvol, wvol, mrate[k]);
 						 **/
 					}
 
 					/**
 					 //if(strcmp(bm->tinfo[n].name, "Ref_Det_N") == 0)
-					 printf("day: %Le, box: %d, %s conc[%d]: %Le, conc[%d]: %Le, cvol: %Le, mrate: %Le, \n",
+					 printf("day: %e, box: %d, %s conc[%d]: %e, conc[%d]: %e, cvol: %e, mrate: %e, \n",
 					 bm->dayt, b, bm->tinfo[n].name, k, c[k], k-1, c[k-1], cvol, mrate[k]);
 					 **/
 

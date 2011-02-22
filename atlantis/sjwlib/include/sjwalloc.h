@@ -57,11 +57,9 @@ void d_free6longd(long double ******pppppp);
 
 /* Memory handling routines */
 double *****d_alloc5d(long n1, long n2, long n3, long n4, long n5);
-double ******alloc6d(long n1, long n2, long n3, long n4, long n5, long n6);
+double ******d_alloc6d(long n1, long n2, long n3, long n4, long n5, long n6);
 void d_free5d(double *****ppppp);
 void d_free6d(double ******pppppp);
-
-
 
 
 

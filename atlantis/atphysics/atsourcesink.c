@@ -169,7 +169,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 							//						fprintf(llogfp, "bm->pss[s].pssChange[index][variableIndex] = %d\n", bm->pss[s].pssChange[index][variableIndex]);
 							//						fprintf(llogfp, "bm->pss[s].pssStart[index][variableIndex] = %d\n", bm->pss[s].pssStart[index][variableIndex]);
 							//						fprintf(llogfp, "bm->pss[s].pssPeriod[index][variableIndex] = %d\n", bm->pss[s].pssPeriod[index][variableIndex]);
-							//						fprintf(llogfp, "bm->pss[s].pssMult[index][variableIndex] = %Le\n", bm->pss[s].pssMult[index][variableIndex]);
+							//						fprintf(llogfp, "bm->pss[s].pssMult[index][variableIndex] = %e\n", bm->pss[s].pssMult[index][variableIndex]);
 
 							if (bm->pss[s].pssChange[index][variableIndex] && (bm->t >= (bm->pss[s].pssStart[index][variableIndex] * 86400.0))) {
 								/* Must correct nutrient change period into seconds as that's what bm works in */
@@ -211,7 +211,7 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 						if (nut_scale != 1.0) {
 							fprintf(
 									llogfp,
-									"sourceSink - time:%Le box:%d, layer:%d sourcesink %s (%s) scaling factor = %Le. Unscaled mass = %Le, scaled mass = %Le, scaledMass/vol = %Le\n",
+									"sourceSink - time:%e box:%d, layer:%d sourcesink %s (%s) scaling factor = %e. Unscaled mass = %e, scaled mass = %e, scaledMass/vol = %e\n",
 									bm->t, b, k, bm->pss[s].name, bm->pss[s].ts.varname[i], nut_scale, mass, (mass * nut_scale), (mass * nut_scale) / vol);
 						}
 
@@ -220,11 +220,11 @@ void sourceSink(MSEBoxModel *bm, FPTYPE ***newwattr, FILE *llogfp)
 
 					bm->atPhysicsModule->totinp[n] += mass;
 
-					//			printf("starting conc %Le (%s) in box %d ",newwattr[b][k][n], bm->tinfo[n].name, b);
+					//			printf("starting conc %e (%s) in box %d ",newwattr[b][k][n], bm->tinfo[n].name, b);
 
 					newwattr[b][k][n] += mass / vol;
 
-					//			printf("adding %Le -> new conc %Le\n", mass, newwattr[b][k][n]);
+					//			printf("adding %e -> new conc %e\n", mass, newwattr[b][k][n]);
 				} //for
 			}
 		}
@@ -606,11 +606,11 @@ void writeInputs(FILE *fp, MSEBoxModel *bm, FPTYPE *inp) {
 	int n = 0;
 
 	/* Write time */
-	fprintf(fp, "%.10Lg", bm->t);
+	fprintf(fp, "%.10g", bm->t);
 
 	/* Write values */
 	for (n = 0; n < bm->ntracer; n++)
-		fprintf(fp, " %.8Lg", inp[n]);
+		fprintf(fp, " %.8g", inp[n]);
 
 	/* New line */
 	fprintf(fp, "\n");

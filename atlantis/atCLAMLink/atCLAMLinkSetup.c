@@ -41,7 +41,7 @@ int CLAM_Init(MSEBoxModel *bm){
 
 	for(i = 0; i < numClamIndicators; i++){
 		for(index= 0; index < CLAMOutputOptions[i].numStates; index++){
-			fprintf(bm->logFile, "CLAMOutputOptions[%d].OutputStates[index] = %Le\n", i, CLAMOutputOptions[i].OutputStates[index]);
+			fprintf(bm->logFile, "CLAMOutputOptions[%d].OutputStates[index] = %e\n", i, CLAMOutputOptions[i].OutputStates[index]);
 		}
 	}
 

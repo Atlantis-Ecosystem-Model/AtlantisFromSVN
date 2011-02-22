@@ -191,7 +191,7 @@ locatePointSourceSink(PointSourceSink *p, FPTYPE t)
 
     /* Convert to model indices */
     if( (*(p->xyzijk))(p->model_data, p->x,p->y,p->z,&p->e1,&p->e2,&p->e3) < 0 )
-	quit("locatePointSourceSink: %s location (%.10Lg,%.10Lg,%.10Lg) can't be converted to indices\n",p->name,p->x,p->y,p->z);
+	quit("locatePointSourceSink: %s location (%.10g,%.10g,%.10g) can't be converted to indices\n",p->name,p->x,p->y,p->z);
 }
 
 void
@@ -203,21 +203,21 @@ parse_location( PointSourceSink *p, char *line)
     p->loc = NULL;
 
     /* Time independent, range of z values */
-    if( sscanf(line,"%Lf %Lf %Lf %Lf",&p->x,&p->y,&p->zlow,&p->zhigh) == 4 ) {
+    if( sscanf(line,"%lf %lf %lf %lf",&p->x,&p->y,&p->zlow,&p->zhigh) == 4 ) {
         if( p->zlow >= p->zhigh )
 	    quit("readPointSourceSink: %s has bad z range (must be low then high)\n",p->name);
 	p->z = (p->zlow+p->zhigh)/2;
 	if( (*(p->xyzijk))(p->model_data, p->x,p->y,p->z,&e1,&e2,&e3) < 0 )
-	    quit("readPointSourceSink: %s location (%.10Lg,%.10Lg,%.10Lg) can't be converted to indices\n",p->name,p->x,p->y,p->z);
+	    quit("readPointSourceSink: %s location (%.10g,%.10g,%.10g) can't be converted to indices\n",p->name,p->x,p->y,p->z);
 	p->e1 = e1;
 	p->e2 = e2;
 	p->e3 = e3;
 
     }
     /* Time independent, single  z value */
-    else if( sscanf(line,"%Lf %Lf %Lf",&p->x,&p->y,&p->z) == 3 ) {
+    else if( sscanf(line,"%lf %lf %lf",&p->x,&p->y,&p->z) == 3 ) {
 	if( (*(p->xyzijk))(p->model_data, p->x,p->y,p->z,&e1,&e2,&e3) < 0 )
-	    quit("readPointSourceSink: %s location (%.10Lg,%.10Lg,%.10Lg) can't be converted to indices\n",p->name,p->x,p->y,p->z);
+	    quit("readPointSourceSink: %s location (%.10g,%.10g,%.10g) can't be converted to indices\n",p->name,p->x,p->y,p->z);
 	p->e1 = e1;
 	p->e2 = e2;
 	p->e3 = e3;

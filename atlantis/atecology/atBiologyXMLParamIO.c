@@ -600,7 +600,7 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 	nset = counter / 1.0;
 	diff = fabs(base - nset);
 	if (diff > 0) {
-		quit("Incomplete set of entries for vertTchange_mult (says there are %Le entries instead of %Le = %d * %d (Vchange_num * wcnz)\n", nset, base,
+		quit("Incomplete set of entries for vertTchange_mult (says there are %e entries instead of %e = %d * %d (Vchange_num * wcnz)\n", nset, base,
 				Vchange_max_num, bm->wcnz);
 	}
 
@@ -616,7 +616,7 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 	base = floor(nset);
 	diff = fabs(base - nset);
 	if (diff > 0) {
-		quit("Incomplete set of entries for vertSchange_mult (says there are %Le entries instead of %d = %d * %d (Vchange_num * wcnz)\n", nset, Vchange_max_num
+		quit("Incomplete set of entries for vertSchange_mult (says there are %e entries instead of %d = %d * %d (Vchange_num * wcnz)\n", nset, Vchange_max_num
 				* bm->wcnz, Vchange_max_num, bm->wcnz);
 	}
 }

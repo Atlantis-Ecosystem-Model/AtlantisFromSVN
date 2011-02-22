@@ -188,11 +188,11 @@ void Write_Econ_Ind(FILE *fid, MSEBoxModel *bm) {
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
 			/* Write time, fishery and subfleet */
-			fprintf(fid, "%Le %s %d", bm->dayt, FisheryArray[nf].fisheryCode, ns);
+			fprintf(fid, "%e %s %d", bm->dayt, FisheryArray[nf].fisheryCode, ns);
 
 			/* Economic indicators */
 			for (sp = 0; sp < K_sub_fleet_reporting; sp++) {
-				fprintf(fid, " %Le", bm->SUBFLEET_ECONprms[nf][ns][sp]);
+				fprintf(fid, " %e", bm->SUBFLEET_ECONprms[nf][ns][sp]);
 			}
 			fprintf(fid, "\n");
 		}
@@ -284,11 +284,11 @@ void Write_Effort_Schedule(FILE *fid, MSEBoxModel *bm) {
 		for (ns = 0; ns < max(1,bm->FISHERYprms[nf][nsubfleets_id]); ns++) {
 
 			/* Write time and port */
-			fprintf(fid, "%Le %s %d", bm->dayt, FisheryArray[nf].fisheryCode, ns);
+			fprintf(fid, "%e %s %d", bm->dayt, FisheryArray[nf].fisheryCode, ns);
 
 			/* Economic effort schedule */
 			for (month = 0; month < 12; month++) {
-				fprintf(fid, " %Le", bm->EffortSchedule[nf][ns][month][expect_id]);
+				fprintf(fid, " %e", bm->EffortSchedule[nf][ns][month][expect_id]);
 			}
 			fprintf(fid, "\n");
 		}
@@ -308,11 +308,11 @@ void Write_Real_Effort_Schedule(FILE *fid, MSEBoxModel *bm) {
 		for (ns = 0; ns < max(1,bm->FISHERYprms[nf][nsubfleets_id]); ns++) {
 
 			/* Write time and port */
-			fprintf(fid, "%Le %s %d", bm->dayt, FisheryArray[nf].fisheryCode, ns);
+			fprintf(fid, "%e %s %d", bm->dayt, FisheryArray[nf].fisheryCode, ns);
 
 			/* Economic effort schedule */
 			for (month = 0; month < 12; month++) {
-				fprintf(fid, " %Le", bm->EffortSchedule[nf][ns][month][expect_id]);
+				fprintf(fid, " %e", bm->EffortSchedule[nf][ns][month][expect_id]);
 			}
 			fprintf(fid, "\n");
 		}
@@ -323,11 +323,11 @@ void Write_Real_Effort_Schedule(FILE *fid, MSEBoxModel *bm) {
 		for (ns = 0; ns < max(1,bm->FISHERYprms[nf][nsubfleets_id]); ns++) {
 
 			/* Write time and port */
-			fprintf(fid, "%Le %s %d", bm->dayt, FisheryArray[nf].fisheryCode, ns);
+			fprintf(fid, "%e %s %d", bm->dayt, FisheryArray[nf].fisheryCode, ns);
 
 			/* Realised effort schedule */
 			for (month = 0; month < 12; month++) {
-				fprintf(fid, " %Le", bm->EffortSchedule[nf][ns][month][current_id]);
+				fprintf(fid, " %e", bm->EffortSchedule[nf][ns][month][current_id]);
 			}
 			fprintf(fid, "\n");
 		}
@@ -386,7 +386,7 @@ void Write_Trades(FILE *fid, MSEBoxModel *bm) {
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
 			/* Write time and group */
-			fprintf(fid, "%Le %s", bm->dayt, FunctGroupArray[sp].groupCode);
+			fprintf(fid, "%e %s", bm->dayt, FunctGroupArray[sp].groupCode);
 
 			/* Trades per month */
 			for (month = 0; month < 12; month++) {
@@ -455,11 +455,11 @@ void Write_Econ_Meas(FILE *fid, MSEBoxModel *bm) {
 	/* Write catch values */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		/* Write time and fishery */
-		fprintf(fid, "%Le %s", bm->dayt, FisheryArray[nf].fisheryCode);
+		fprintf(fid, "%e %s", bm->dayt, FisheryArray[nf].fisheryCode);
 
 		/* Economic performance measures */
 		for (sp = 0; sp < K_num_econ_indx; sp++) {
-			fprintf(fid, " %Le", bm->econindx[nf][sp]);
+			fprintf(fid, " %e", bm->econindx[nf][sp]);
 		}
 		fprintf(fid, "\n");
 	}
@@ -534,11 +534,11 @@ void Write_Port_Meas(FILE *fid, MSEBoxModel *bm) {
 	for (nm = 0; nm < bm->K_num_ports; nm++) {
 
 		/* Write time and port */
-		fprintf(fid, "%Le %d", bm->dayt, nm);
+		fprintf(fid, "%e %d", bm->dayt, nm);
 
 		/* Economic performance measures */
 		for (sp = 0; sp < K_num_port_indx; sp++) {
-			fprintf(fid, " %Le", bm->portindx[nm][sp]);
+			fprintf(fid, " %e", bm->portindx[nm][sp]);
 		}
 		fprintf(fid, "\n");
 	}
@@ -605,26 +605,26 @@ void Write_Prices(FILE *fid, MSEBoxModel *bm) {
 		for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
 
 			/* Write time and fleet info */
-			fprintf(fid, "%Le %s %d", bm->dayt, FisheryArray[nf].fisheryCode, ns);
+			fprintf(fid, "%e %s %d", bm->dayt, FisheryArray[nf].fisheryCode, ns);
 
 			/* Sale prices */
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isFished == TRUE) {
-					fprintf(fid, " %Le", bm->SP_FISHERYprms[sp][nf][saleprice_id]);
+					fprintf(fid, " %e", bm->SP_FISHERYprms[sp][nf][saleprice_id]);
 				}
 			}
 
 			/* Deemed values */
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isFished == TRUE) {
-					fprintf(fid, " %Le", bm->SP_FISHERYprms[sp][nf][deemprice_id]);
+					fprintf(fid, " %e", bm->SP_FISHERYprms[sp][nf][deemprice_id]);
 				}
 			}
 
 			/* Quota prices */
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isFished == TRUE) {
-					fprintf(fid, " %Le", bm->QuotaAlloc[nf][ns][sp][quotaprice_id]);
+					fprintf(fid, " %e", bm->QuotaAlloc[nf][ns][sp][quotaprice_id]);
 				}
 			}
 			fprintf(fid, "\n");
@@ -679,12 +679,12 @@ void Write_Deemed_Values(FILE *fid, MSEBoxModel *bm) {
 		for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
 
 			/* Write time and fleet info */
-			fprintf(fid, "%Le %s %d", bm->dayt, FisheryArray[nf].fisheryCode, ns);
+			fprintf(fid, "%e %s %d", bm->dayt, FisheryArray[nf].fisheryCode, ns);
 
 			/* Sale prices */
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isFished == TRUE) {
-					fprintf(fid, " %Le", bm->QuotaAlloc[nf][ns][sp][deemed_value_id]);
+					fprintf(fid, " %e", bm->QuotaAlloc[nf][ns][sp][deemed_value_id]);
 				}
 			}
 
@@ -750,7 +750,7 @@ void Write_QuotaAlloc(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Write Quota Allocations */
 	for (fishery_id = 0; fishery_id < bm->K_num_fisheries; fishery_id++) {
-		fprintf(fid, "%Le %s", bm->dayt, FisheryArray[fishery_id].fisheryCode);
+		fprintf(fid, "%e %s", bm->dayt, FisheryArray[fishery_id].fisheryCode);
 		/* Quota held */
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isTAC == TRUE) {
@@ -765,13 +765,13 @@ void Write_QuotaAlloc(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 							value_2_print += bm->QuotaAlloc[fishery_id][ns][sp][leased_id];
 
 							//							if(fishery_id == dtrawlFDB_id)
-							//								fprintf(llogfp,"Time: %Le, %s by %s-%d prop_olease: %Le, prop_tlease: %Le, own: %Le, leased: %Le, final_value: %Le\n",
+							//								fprintf(llogfp,"Time: %e, %s by %s-%d prop_olease: %e, prop_tlease: %e, own: %e, leased: %e, final_value: %e\n",
 							//									bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[fishery_id].fisheryCode, ns, prop_olease, prop_tlease, bm->QuotaAlloc[fishery_id][ns][sp][owned_id], bm->QuotaAlloc[fishery_id][ns][sp][leased_id], value_2_print);
 						}
-						fprintf(fid, " %Lf", value_2_print);
+						fprintf(fid, " %f", value_2_print);
 					} else {
 						value_2_print = 0.0;
-						fprintf(fid, " %Lf", value_2_print);
+						fprintf(fid, " %f", value_2_print);
 					}
 				}
 			}
@@ -783,10 +783,10 @@ void Write_QuotaAlloc(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				if (flag_sp) {
 					if (fishery_id != recfish_id) {
-						fprintf(fid, " %Lf", bm->SP_FISHERYprms[sp][fishery_id][totquota_remain]);
+						fprintf(fid, " %f", bm->SP_FISHERYprms[sp][fishery_id][totquota_remain]);
 					} else {
 						value_2_print = 0.0;
-						fprintf(fid, " %Lf", value_2_print);
+						fprintf(fid, " %f", value_2_print);
 					}
 				}
 			}
@@ -846,14 +846,14 @@ void Write_Trade_Matrix(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 			if (FunctGroupArray[sp].isTAC == TRUE) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				if (flag_sp) {
-					fprintf(fid, "%Le %s %s", bm->dayt, FisheryArray[sellernf].fisheryCode, FunctGroupArray[sp].groupCode);
+					fprintf(fid, "%e %s %s", bm->dayt, FisheryArray[sellernf].fisheryCode, FunctGroupArray[sp].groupCode);
 					/* Write amount traded */
 					for (buyernf = 0; buyernf < bm->K_num_fisheries; buyernf++) {
-						fprintf(fid, " %Lf", bm->QuotaTrade[sellernf][buyernf][sp][amttrade_id]);
+						fprintf(fid, " %f", bm->QuotaTrade[sellernf][buyernf][sp][amttrade_id]);
 					}
 					/* Write number of trades */
 					for (buyernf = 0; buyernf < bm->K_num_fisheries; buyernf++) {
-						fprintf(fid, " %Lf", bm->QuotaTrade[sellernf][buyernf][sp][numtrade_id]);
+						fprintf(fid, " %f", bm->QuotaTrade[sellernf][buyernf][sp][numtrade_id]);
 					}
 					fprintf(fid, "\n");
 				}
@@ -937,12 +937,12 @@ void Write_Temporal_Catches(FILE *fid, MSEBoxModel *bm) {
 		for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
 
 			/* Write time and fleet info */
-			fprintf(fid, "%Le %s %d %d", bm->dayt, FisheryArray[nf].fisheryCode, ns, bm->MofY);
+			fprintf(fid, "%e %s %d %d", bm->dayt, FisheryArray[nf].fisheryCode, ns, bm->MofY);
 
 			/* Monthly Catches */
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isFished == TRUE) {
-					fprintf(fid, " %Le", bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id]);
+					fprintf(fid, " %e", bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id]);
 				}
 			}
 

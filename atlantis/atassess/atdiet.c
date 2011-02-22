@@ -373,7 +373,7 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 					if (FunctGroupArray[prey].isAssessed == TRUE) {
 						for (predStage = 0; predStage < K_num_invageclass; predStage++)
 							for (preyStage = 0; preyStage < K_num_invageclass; preyStage++)
-								fprintf(ofp, "availfood[%s][%d][%s][%d]: %Le, altavailfood[%d][%d][%d][%d]: %Le\n", FunctGroupArray[pred].groupCode, predStage,
+								fprintf(ofp, "availfood[%s][%d][%s][%d]: %e, altavailfood[%d][%d][%d][%d]: %e\n", FunctGroupArray[pred].groupCode, predStage,
 										FunctGroupArray[prey].groupCode, predStage, availfood[pred][predStage][prey][predStage], pred, predStage, prey,
 										preyStage, altavailfood[pred][predStage][prey][predStage]);
 					}
@@ -485,7 +485,7 @@ void Calculate_Location_Trophic_Levels(MSEBoxModel *bm, FPTYPE **tl, FPTYPE ****
 
 				/*
 				if (fabs(sumDiet[pred][predStage] - 1.0) > TINY)
-					fprintf(llogfp, "Warning: sumdiet (%Le) for %s doesn't add to 1.0, diff = %Le\n", sumDiet[pred][predStage], FunctGroupArray[pred].groupCode,
+					fprintf(llogfp, "Warning: sumdiet (%e) for %s doesn't add to 1.0, diff = %e\n", sumDiet[pred][predStage], FunctGroupArray[pred].groupCode,
 							sumDiet[pred][predStage] - 1.0);
 							*/
 			}

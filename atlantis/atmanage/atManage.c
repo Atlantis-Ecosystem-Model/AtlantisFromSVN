@@ -83,7 +83,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 	FPTYPE totCumCatch;
 
 	if (bm->debug == debug_effort) {
-		fprintf(llogfp, "time: %Le record_period: %Le, t: %Le, tfishout: %Le, toutfinc: %Le\n", bm->dayt, record_period, bm->t, bm->tfishout, bm->toutfinc);
+		fprintf(llogfp, "time: %e record_period: %e, t: %e, tfishout: %e, toutfinc: %e\n", bm->dayt, record_period, bm->t, bm->tfishout, bm->toutfinc);
 		do_debug = 1;
 	} else
 		do_debug = 0;
@@ -102,7 +102,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 			bm->TempCPUE[ij][sp] = 0.0;
 
 			if (do_debug && (sp == bm->which_fleet)) {
-				fprintf(llogfp, "Time: %Le, %s-%d, effort: %Le (oldeffort: %Le with totOldEffort: %Le)\n", bm->dayt, FisheryArray[sp].fisheryCode, ij,
+				fprintf(llogfp, "Time: %e, %s-%d, effort: %e (oldeffort: %e with totOldEffort: %e)\n", bm->dayt, FisheryArray[sp].fisheryCode, ij,
 						bm->Effort[ij][sp], bm->OldEffort[ij][sp], bm->totOldEffort[sp]);
 			}
 
@@ -180,7 +180,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 	 to this effect has been added to the model initialisation code. */
 
 	if (do_debug && (bm->which_fleet < No_such_fishery_id)) {
-		fprintf(llogfp, "Time: %Le, %s totCPUE starts %Le\n", bm->dayt, FisheryArray[bm->which_fleet].fisheryCode, bm->totCPUE[bm->which_fleet]);
+		fprintf(llogfp, "Time: %e, %s totCPUE starts %e\n", bm->dayt, FisheryArray[bm->which_fleet].fisheryCode, bm->totCPUE[bm->which_fleet]);
 	}
 
 	/* Update Port population if not using dynamic economic drivers */
@@ -212,7 +212,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 
 							if ((bm->newmonth) && (bm->debug == debug_effort) && (nf == bm->which_fleet)) {
 								//if(bm->newweek && (nf == trapBMS_id)){
-								fprintf(llogfp, "Time: %Le, %s in Box%d step1: %Le (%Le on %s)\n", bm->dayt, FisheryArray[nf].fisheryCode, ij, step1_cpue,
+								fprintf(llogfp, "Time: %e, %s in Box%d step1: %e (%e on %s)\n", bm->dayt, FisheryArray[nf].fisheryCode, ij, step1_cpue,
 										bm->LastCatch[sp][nf][ij], FunctGroupArray[sp].groupCode);
 							}
 						}
@@ -223,20 +223,20 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 
 					/**
 					 if(bm->newweek && (nf == trapBMS_id)){
-					 fprintf(llogfp, "Time: %Le, %s biox%d CPUE contrib by BML: %Le\n",
+					 fprintf(llogfp, "Time: %e, %s biox%d CPUE contrib by BML: %e\n",
 					 bm->dayt, FisheryArray[nf].fisheryCode, ij, bm->LastCatch[BMLguild_id][nf][ij]/(bm->TempCPUE[ij][nf] + small_num));
 					 }
 					 **/
 
 					if (do_debug && (bm->which_fleet == nf)) {
-						fprintf(llogfp, "Time: %Le, sp: %s %s tempCPUE-%d in %d = %Le catch: %Le, OldEffort: %Le\n", bm->dayt, FunctGroupArray[sp].groupCode,
+						fprintf(llogfp, "Time: %e, sp: %s %s tempCPUE-%d in %d = %e catch: %e, OldEffort: %e\n", bm->dayt, FunctGroupArray[sp].groupCode,
 								FisheryArray[nf].fisheryCode, ij, k, bm->TempCPUE[ij][nf], step1_cpue, bm->OldEffort[ij][nf]);
 					}
 
 					bm->totCPUE[nf] += bm->TempCPUE[ij][nf];
 
 					if (do_debug && (bm->which_fleet == nf)) {
-						fprintf(llogfp, "Time: %Le, %s totCPUE %Le tempCPUE-%d %Le\n", bm->dayt, FisheryArray[nf].fisheryCode, bm->totCPUE[nf], ij,
+						fprintf(llogfp, "Time: %e, %s totCPUE %e tempCPUE-%d %e\n", bm->dayt, FisheryArray[nf].fisheryCode, bm->totCPUE[nf], ij,
 								bm->TempCPUE[ij][nf]);
 					}
 				}
@@ -251,7 +251,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 		if (do_debug && (bm->which_fleet == k)) {
 			//if((k == bm->which_fleet) && ((!bm->TofY) || (bm->TofY == 91) || (bm->TofY == 182) || (bm->TofY == 273))){
 			for (ij = 0; ij < bm->nbox; ij++) {
-				fprintf(llogfp, "Time: %Le, %s totCPUE %Le tempCPUE-%d %Le\n", bm->dayt, FisheryArray[k].fisheryCode, bm->totCPUE[k], ij, bm->TempCPUE[ij][k]);
+				fprintf(llogfp, "Time: %e, %s totCPUE %e tempCPUE-%d %e\n", bm->dayt, FisheryArray[k].fisheryCode, bm->totCPUE[k], ij, bm->TempCPUE[ij][k]);
 			}
 		}
 	}
@@ -345,7 +345,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 
 					if (do_debug_nf) {
 						//if(fishery_id == trapBMS_id)
-						fprintf(llogfp, "Time: %Le box %d %s in %d FCpressure: %Le, EFF_scale1: %Le, EFF_scale2: %Le, EFF_scale3: %Le, EFF_scale4: %Le\n", bm->dayt,
+						fprintf(llogfp, "Time: %e box %d %s in %d FCpressure: %e, EFF_scale1: %e, EFF_scale2: %e, EFF_scale3: %e, EFF_scale4: %e\n", bm->dayt,
 								ij, FisheryArray[fishery_id].fisheryCode, ij, FCpressure, EFF_scale1, EFF_scale2, EFF_scale3, EFF_scale4);
 					}
 
@@ -355,7 +355,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 
 					if (do_debug_nf) {
 						//if(fishery_id == trapBMS_id)
-						fprintf(llogfp, "Time: %Le, box %d %s FCpressure: %Le (with MPA_scale: %Le)\n", bm->dayt, ij, FisheryArray[fishery_id].fisheryCode,
+						fprintf(llogfp, "Time: %e, box %d %s FCpressure: %e (with MPA_scale: %e)\n", bm->dayt, ij, FisheryArray[fishery_id].fisheryCode,
 								FCpressure, bm->MPA[ij][fishery_id]);
 					}
 
@@ -392,7 +392,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 					FCdisplaced = 0.0;
 				}
 
-				//fprintf(llogfp, "Fishery = %d, box - %d, FCpressure = %Le, active_scale = %Le, flagspeffortmodel = %d\n", fishery_id, ij, FCpressure, active_scale, flagspeffortmodel);
+				//fprintf(llogfp, "Fishery = %d, box - %d, FCpressure = %e, active_scale = %e, flagspeffortmodel = %d\n", fishery_id, ij, FCpressure, active_scale, flagspeffortmodel);
 				/* Store effort in terms of effort per active time step rather than per day per se.
 				 If only active in part of the day then only count that period
 				 */
@@ -407,7 +407,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 
 				if (do_debug_nf) {
 					//if((fishery_id == bm->which_fleet) && ((!bm->TofY) || (bm->TofY == 91) || (bm->TofY == 182) || (bm->TofY == 273))){
-					fprintf(llogfp, "time: %Le, %s bm->Effort[%d] = %Le, displaced: %Lf to bm->Effort[%d][%d]: %Le\n", bm->dayt,
+					fprintf(llogfp, "time: %e, %s bm->Effort[%d] = %e, displaced: %f to bm->Effort[%d][%d]: %e\n", bm->dayt,
 							FisheryArray[fishery_id].fisheryCode, ij, bm->Effort[ij][fishery_id], FCdisplaced, new_fish_loc, fishery_id,
 							bm->Effort[new_fish_loc][fishery_id]);
 				}
@@ -577,7 +577,7 @@ FPTYPE Effort_Restrict_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, in
 			*trigger_tripped = 1;
 			/* If first time for the year record the fact */
 			if (effort_scale[fishery_id][target_message_id]) {
-				fprintf(llogfp, "time: %Le, Stock size trigger set off by fishery %s\n", bm->dayt, FisheryArray[fishery_id].fisheryCode);
+				fprintf(llogfp, "time: %e, Stock size trigger set off by fishery %s\n", bm->dayt, FisheryArray[fishery_id].fisheryCode);
 				effort_scale[fishery_id][target_message_id] = 0;
 			}
 		} else
@@ -628,7 +628,7 @@ FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 		do_debug = 0;
 
 	if (do_debug) {
-		fprintf(llogfp, "Time: %Le, %s has sp_TAC_mgmt: %d, sp_coTAC_mgmt: %d, cumTripLim_mgmt: %d, sp_basketTAC_mgmt: %d, sp_regionalTAC_mgmt: %d\n", bm->dayt,
+		fprintf(llogfp, "Time: %e, %s has sp_TAC_mgmt: %d, sp_coTAC_mgmt: %d, cumTripLim_mgmt: %d, sp_basketTAC_mgmt: %d, sp_regionalTAC_mgmt: %d\n", bm->dayt,
 				FisheryArray[fishery_id].fisheryCode, sp_TAC_mgmt, sp_coTAC_mgmt, cumTripLim_mgmt, sp_basketTAC_mgmt, sp_regionalTAC_mgmt);
 	}
 
@@ -655,7 +655,7 @@ FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 					}
 
 					if (do_debug) {
-						fprintf(llogfp, "Time: %Le %s for %s for mgmt in_quota: %d, CumCatch: %Le, TAC: %Le (base TAC: %Le)\n", bm->dayt,
+						fprintf(llogfp, "Time: %e %s for %s for mgmt in_quota: %d, CumCatch: %e, TAC: %e (base TAC: %e)\n", bm->dayt,
 								FisheryArray[fishery_id].fisheryCode, FunctGroupArray[sp].groupCode, in_quota, CumCatch, TAC,
 								bm->TACamt[sp][fishery_id][now_id]);
 					}
@@ -663,7 +663,7 @@ FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 					if (in_quota && (CumCatch > TAC)) {
 						bm->TAC_over[sp][fishery_id][0] = 1;
 						if (bm->dayt > bm->checkstart)
-							fprintf(llogfp, "time: %Le, Cumulative catch of %s (Cumcatch %Le - totcum_t: %Le totcumdis_t %Le) is over TAC (%Le) for fishery %s\n",
+							fprintf(llogfp, "time: %e, Cumulative catch of %s (Cumcatch %e - totcum_t: %e totcumdis_t %e) is over TAC (%e) for fishery %s\n",
 									bm->dayt, FunctGroupArray[sp].groupCode, CumCatch, totCumCatch * bm->X_CN * mg_2_tonne, bm->TotCumDiscards[sp][fishery_id]
 											* bm->X_CN * mg_2_tonne, TAC, FisheryArray[fishery_id].fisheryCode);
 						taccount++;
@@ -671,13 +671,13 @@ FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 				}
 			}
 			if (do_debug) {
-				fprintf(llogfp, "Time: %Le %s comgmt taccount: %d, max_sp: %d\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, taccount, max_sp);
+				fprintf(llogfp, "Time: %e %s comgmt taccount: %d, max_sp: %d\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, taccount, max_sp);
 			}
 
 			if (taccount >= max_sp) {
 				baseEFF_scale1 = 0.0;
 				if (!bm->FISHERYprms[fishery_id][closenotice_id]) {
-					fprintf(llogfp, "time: %Le, due to number of species over TAC (%d vs max_allowed %d) fishery %s closed\n", bm->dayt, taccount, max_sp,
+					fprintf(llogfp, "time: %e, due to number of species over TAC (%d vs max_allowed %d) fishery %s closed\n", bm->dayt, taccount, max_sp,
 							FisheryArray[fishery_id].fisheryCode);
 					bm->FISHERYprms[fishery_id][closenotice_id] = 1;
 				}
@@ -736,7 +736,7 @@ FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 						}
 
 						if (do_debug) {
-							fprintf(llogfp, "time: %Le, Cumulative basket catch of %s (%Le) is over TAC (%Le) for fishery %s\n", bm->dayt,
+							fprintf(llogfp, "time: %e, Cumulative basket catch of %s (%e) is over TAC (%e) for fishery %s\n", bm->dayt,
 									FunctGroupArray[sp].groupCode, basketCatch, TAC, FisheryArray[fishery_id].fisheryCode);
 						}
 
@@ -747,13 +747,13 @@ FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 			max_sp = (int) (bm->FISHERYprms[fishery_id][max_num_sp_id]);
 
 			if (do_debug) {
-				fprintf(llogfp, "Time: %Le %s comgmt taccount: %d, max_sp: %d\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, taccount, max_sp);
+				fprintf(llogfp, "Time: %e %s comgmt taccount: %d, max_sp: %d\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, taccount, max_sp);
 			}
 
 			if (taccount >= max_sp) {
 				baskEFF_scale1 = 0.0;
 				if (!bm->FISHERYprms[fishery_id][closenotice_id]) {
-					fprintf(llogfp, "time: %Le, due to number of basket species over TAC (%d vs max_allowed %d) fishery %s closed\n", bm->dayt, taccount,
+					fprintf(llogfp, "time: %e, due to number of basket species over TAC (%d vs max_allowed %d) fishery %s closed\n", bm->dayt, taccount,
 							max_sp, FisheryArray[fishery_id].fisheryCode);
 					bm->FISHERYprms[fishery_id][closenotice_id] = 1;
 				}
@@ -791,7 +791,7 @@ FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 							bm->TAC_over[sp][fishery_id][nreg] = 1;
 
 							if (do_debug) {
-								fprintf(llogfp, "time: %Le, Cumulative regional catch of %s (%Le) is over TAC (%Le) for fishery %s in region %d\n", bm->dayt,
+								fprintf(llogfp, "time: %e, Cumulative regional catch of %s (%e) is over TAC (%e) for fishery %s in region %d\n", bm->dayt,
 										FunctGroupArray[sp].groupCode, (totCumCatch * regC_scale), TAC, FisheryArray[fishery_id].fisheryCode, nreg);
 							}
 						}
@@ -815,13 +815,13 @@ FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 			max_sp = (int) (bm->FISHERYprms[fishery_id][max_num_sp_id]);
 
 			if (do_debug) {
-				fprintf(llogfp, "Time: %Le %s regional taccount: %d, max_sp: %d\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, taccount, max_sp);
+				fprintf(llogfp, "Time: %e %s regional taccount: %d, max_sp: %d\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, taccount, max_sp);
 			}
 
 			if (taccount >= max_sp) {
 				regEFF_scale1 = 0.0;
 				if (!bm->FISHERYprms[fishery_id][closenotice_id]) {
-					fprintf(llogfp, "time: %Le, due to number of regional species over TAC (%d vs max_allowed %d) in every region fishery %s closed\n",
+					fprintf(llogfp, "time: %e, due to number of regional species over TAC (%d vs max_allowed %d) in every region fishery %s closed\n",
 							bm->dayt, taccount, max_sp, FisheryArray[fishery_id].fisheryCode);
 					bm->FISHERYprms[fishery_id][closenotice_id] = 1;
 				}
@@ -861,7 +861,7 @@ FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 							flagTACparticipate = (int) (bm->FISHERYprms[nf][flagTACpartipcate_id]);
 							if (flagTACparticipate) {
 								bm->TAC_over[sp][nf][0] = 1;
-								//fprintf(llogfp,"time: %Le, Cumulative catch of %s (%Le) is over common pool TAC (%Le) for fisheries including %s\n", bm->dayt, FunctGroupArray[sp].groupCode, bm->TotCumCatch[sp][fishery_id], TAC, FisheryArray[fishery_id].fisheryCode);
+								//fprintf(llogfp,"time: %e, Cumulative catch of %s (%e) is over common pool TAC (%e) for fisheries including %s\n", bm->dayt, FunctGroupArray[sp].groupCode, bm->TotCumCatch[sp][fishery_id], TAC, FisheryArray[fishery_id].fisheryCode);
 								taccount++;
 							}
 						}
@@ -870,13 +870,13 @@ FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 			}
 
 			if (do_debug) {
-				fprintf(llogfp, "Time: %Le %s comon pool TAC taccount: %d, max_sp: %d\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, taccount, max_sp);
+				fprintf(llogfp, "Time: %e %s comon pool TAC taccount: %d, max_sp: %d\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, taccount, max_sp);
 			}
 
 			if (taccount >= max_sp) {
 				baseEFF_scale1 = 0.0;
 				if (!bm->FISHERYprms[fishery_id][closenotice_id]) {
-					fprintf(llogfp, "time: %Le, due to number of species over TAC (%d vs max_allowed %d) fishery %s closed\n", bm->dayt, taccount, max_sp,
+					fprintf(llogfp, "time: %e, due to number of species over TAC (%d vs max_allowed %d) fishery %s closed\n", bm->dayt, taccount, max_sp,
 							FisheryArray[fishery_id].fisheryCode);
 					bm->FISHERYprms[fishery_id][closenotice_id] = 1;
 				}
@@ -931,7 +931,7 @@ FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 									//
 									if (do_debug) {
 										FPTYPE totCumCatch = Harvest_Get_TotCumCatch(sp, nf);
-										fprintf(llogfp, "time: %Le, Cumulative regional catch of %s (%Le) is over TAC (%Le) for fishery %s in region %d\n",
+										fprintf(llogfp, "time: %e, Cumulative regional catch of %s (%e) is over TAC (%e) for fishery %s in region %d\n",
 												bm->dayt, FunctGroupArray[sp].groupCode, (totCumCatch * regC_scale), TAC, FisheryArray[fishery_id].fisheryCode,
 												nreg);
 									}
@@ -958,13 +958,13 @@ FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 			max_sp = (int) (bm->FISHERYprms[fishery_id][max_num_sp_id]);
 
 			if (do_debug) {
-				fprintf(llogfp, "Time: %Le %s comgmt taccount: %d, max_sp: %d\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, taccount, max_sp);
+				fprintf(llogfp, "Time: %e %s comgmt taccount: %d, max_sp: %d\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, taccount, max_sp);
 			}
 
 			if (taccount >= max_sp) {
 				regEFF_scale1 = 0.0;
 				if (!bm->FISHERYprms[fishery_id][closenotice_id]) {
-					fprintf(llogfp, "time: %Le, due to number of regional species over TAC (%d vs max_allowed %d) in every region fishery %s closed\n",
+					fprintf(llogfp, "time: %e, due to number of regional species over TAC (%d vs max_allowed %d) in every region fishery %s closed\n",
 							bm->dayt, taccount, max_sp, FisheryArray[fishery_id].fisheryCode);
 					bm->FISHERYprms[fishery_id][closenotice_id] = 1;
 				}
@@ -985,7 +985,7 @@ FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 	EFF_scale1 = (baseEFF_scale1 * baskEFF_scale1 * regEFF_scale1);
 
 	if (do_debug) {
-		fprintf(llogfp, "Time: %Le, %s has EFF_scale1: %Le, baseEFF_scale1: %Le, baskEFF_scale1: %Le, regEFF_scale1: %Le\n", bm->dayt,
+		fprintf(llogfp, "Time: %e, %s has EFF_scale1: %e, baseEFF_scale1: %e, baskEFF_scale1: %e, regEFF_scale1: %e\n", bm->dayt,
 				FisheryArray[fishery_id].fisheryCode, EFF_scale1, baseEFF_scale1, baskEFF_scale1, regEFF_scale1);
 	}
 
@@ -1012,7 +1012,7 @@ FPTYPE Endangered_Check(MSEBoxModel *bm, int fishery_id, FPTYPE EFF_scale1, int 
 			*end_trigger_tripped = 1;
 			/* If first time for the year record the fact */
 			if (effort_scale[fishery_id][endangered_message_id]) {
-				fprintf(llogfp, "time: %Le, endangered species trigger set off by fishery %s\n", bm->dayt, FisheryArray[fishery_id].fisheryCode);
+				fprintf(llogfp, "time: %e, endangered species trigger set off by fishery %s\n", bm->dayt, FisheryArray[fishery_id].fisheryCode);
 				effort_scale[fishery_id][endangered_message_id] = 0;
 			}
 		} else
@@ -1229,7 +1229,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		}
 
 		if (do_debug) {
-			fprintf(llogfp, "Time: %Le %s box %d, FCpressure: %Le, level: %Le, cpue_ratio: %Le (TempCPUE: %Le totCPUE: %Le), mEff: %Le\n", bm->dayt,
+			fprintf(llogfp, "Time: %e %s box %d, FCpressure: %e, level: %e, cpue_ratio: %e (TempCPUE: %e totCPUE: %e), mEff: %e\n", bm->dayt,
 					FisheryArray[fishery_id].fisheryCode, ij, FCpressure, bm->FISHERYprms[fishery_id][EffortLevel_id], (bm->TempCPUE[ij][fishery_id]
 							/ (bm->totCPUE[fishery_id] + small_num)), bm->TempCPUE[ij][fishery_id], bm->totCPUE[fishery_id], ((bm->HowFar
 							* (mEff[fishery_id][bm->NextQofY] - mEff[fishery_id][bm->QofY]) + mEff[fishery_id][bm->QofY])));
@@ -1246,7 +1246,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		FCpressure *= bm->FISHERYprms[fishery_id][EffortLevel_id];
 
 		if (do_debug) {
-			fprintf(llogfp, "Time: %Le, %s %d FCpressure: %Le (Effort_hdistrib: %Le and Level: %Le)\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, ij,
+			fprintf(llogfp, "Time: %e, %s %d FCpressure: %e (Effort_hdistrib: %e and Level: %e)\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, ij,
 					FCpressure, bm->Effort_hdistrib[ij][fishery_id][bm->QofY], bm->FISHERYprms[fishery_id][EffortLevel_id]);
 		}
 
@@ -1315,7 +1315,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		FCpressure *= bm->FISHERYprms[fishery_id][EffortLevel_id];
 
 		if (do_debug) {
-			fprintf(llogfp, "Time: %Le, %s-%d, FCpressure: %Le, FCweight: %Le, EffortLevel: %Le, hdistrib: %Le\n", bm->dayt, FisheryArray[fishery_id].fisheryCode,
+			fprintf(llogfp, "Time: %e, %s-%d, FCpressure: %e, FCweight: %e, EffortLevel: %e, hdistrib: %e\n", bm->dayt, FisheryArray[fishery_id].fisheryCode,
 					ij, FCpressure, FCweight, bm->FISHERYprms[fishery_id][EffortLevel_id], bm->Effort_hdistrib[ij][fishery_id][bm->QofY]);
 		}
 		break;
@@ -1349,7 +1349,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 				}
 			}
 			if (do_debug) {
-				fprintf(llogfp, "\nFCpressure: %Le, FCweight: %Le, tempFCpressure: %Le, bm->OldEffort[%d][%d]: %Le, bm->TempCPUE/bm->totCPUE: %Le\n", FCpressure,
+				fprintf(llogfp, "\nFCpressure: %e, FCweight: %e, tempFCpressure: %e, bm->OldEffort[%d][%d]: %e, bm->TempCPUE/bm->totCPUE: %e\n", FCpressure,
 						FCweight, tempFCpressure, ij, fishery_id, bm->OldEffort[ij][fishery_id], bm->TempCPUE[ij][fishery_id] / bm->totCPUE[fishery_id]);
 			}
 		}
@@ -1366,7 +1366,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 			FCpressure = bm->Effort_hdistrib[ij][fishery_id][bm->QofY] * bm->FISHERYprms[fishery_id][EffortLevel_id];
 
 			if (do_debug) {
-				fprintf(llogfp, "Time: %Le, %s-%d, FCpressure: %Le, hdistrib: %Le, EffortLevel: %Le\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, ij,
+				fprintf(llogfp, "Time: %e, %s-%d, FCpressure: %e, hdistrib: %e, EffortLevel: %e\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, ij,
 						FCpressure, bm->Effort_hdistrib[ij][fishery_id][bm->QofY], bm->FISHERYprms[fishery_id][EffortLevel_id]);
 			}
 
@@ -1380,7 +1380,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 			 FCpressure = bm->Effort_hdistrib[ij][fishery_id][bm->QofY] * das_effort;
 
 			 if(do_debug){
-			 fprintf(llogfp,"Time: %Le, %s-%d, das_effort: %Le, reset: %Le, CPUE_effort_scale: %Le, EffortLevel: %Le, oldeffort: %Le\n",
+			 fprintf(llogfp,"Time: %e, %s-%d, das_effort: %e, reset: %e, CPUE_effort_scale: %e, EffortLevel: %e, oldeffort: %e\n",
 			 bm->dayt, FisheryArray[fishery_id].fisheryCode, ij, das_effort, bm->FISHERYprms[fishery_id][reset_id], bm->FISHERYprms[fishery_id][CPUE_effort_scale_id], bm->FISHERYprms[fishery_id][EffortLevel_id], bm->totOldEffort[fishery_id]);
 			 }
 			 } else {
@@ -1428,7 +1428,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 					/* Buy in new effort */
 					grow_effort = 1.0 + CPUEshift;
 
-					//fprintf(llogfp,"Time: %Le, Box%d growing effort by %Le (cpue: %Le vs thresh: %Le)\n",
+					//fprintf(llogfp,"Time: %e, Box%d growing effort by %e (cpue: %e vs thresh: %e)\n",
 					//	bm->dayt, ij, grow_effort, current_CPUE, bm->FISHERYprms[fishery_id][mEff_thresh_top_id]);
 
 				} else if (current_CPUE < bm->FISHERYprms[fishery_id][mEff_thresh_id]) {
@@ -1437,7 +1437,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 					if (grow_effort < 0.0)
 						grow_effort = 0.0;
 
-					//fprintf(llogfp,"Time: %Le, Box%d shrinking effort by %Le (cpue: %Le vs thresh: %Le)\n",
+					//fprintf(llogfp,"Time: %e, Box%d shrinking effort by %e (cpue: %e vs thresh: %e)\n",
 					//	bm->dayt, ij, grow_effort, current_CPUE, bm->FISHERYprms[fishery_id][mEff_thresh_id]);
 
 				}
@@ -1460,7 +1460,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 			if (do_debug) {
 				fprintf(
 						llogfp,
-						"time: %Le, %s %d FCpressure: %Le, scalar: %Le, FCweight: %Le, tempFCpressure: %Le, bm->OldEffort: %Le, grow_effort: %Le, CPUE_and_port: %Le, totPortContrib: %Le, totOldEffort: %Le, active_scale: %Le\n",
+						"time: %e, %s %d FCpressure: %e, scalar: %e, FCweight: %e, tempFCpressure: %e, bm->OldEffort: %e, grow_effort: %e, CPUE_and_port: %e, totPortContrib: %e, totOldEffort: %e, active_scale: %e\n",
 						bm->dayt, FisheryArray[fishery_id].fisheryCode, ij, FCpressure, (grow_effort * port_bit * cpue_bit
 								/ (bm->totPortContrib[fishery_id][compound_id] + small_num)), FCweight, tempFCpressure, bm->OldEffort[ij][fishery_id],
 						grow_effort, CPUE_and_port, bm->totPortContrib[fishery_id][compound_id], bm->totOldEffort[fishery_id], active_scale);
@@ -1474,7 +1474,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 			FCpressure = bm->Effort_hdistrib[ij][fishery_id][bm->QofY] * bm->FISHERYprms[fishery_id][EffortLevel_id];
 
 			if (do_debug) {
-				fprintf(llogfp, "Time: %Le, %s-%d, FCpressure: %Le, hdistrib: %Le, EffortLevel: %Le\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, ij,
+				fprintf(llogfp, "Time: %e, %s-%d, FCpressure: %e, hdistrib: %e, EffortLevel: %e\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, ij,
 						FCpressure, bm->Effort_hdistrib[ij][fishery_id][bm->QofY], bm->FISHERYprms[fishery_id][EffortLevel_id]);
 			}
 
@@ -1492,7 +1492,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 
 						/*
 						 if(do_debug){
-						 fprintf(llogfp,"Time %Le %s in %d - sp %s contrib: %Le, ntarget %Le\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, ij, FunctGroupArray[guild].groupCode[spcat], bm->targetspbiom[sp][ij] / (bm->totbiom[spcat] + small_num), ntarget);
+						 fprintf(llogfp,"Time %e %s in %d - sp %s contrib: %e, ntarget %e\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, ij, FunctGroupArray[guild].groupCode[spcat], bm->targetspbiom[sp][ij] / (bm->totbiom[spcat] + small_num), ntarget);
 						 }
 						 */
 					}
@@ -1521,7 +1521,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 			}
 
 			if (do_debug) {
-				fprintf(llogfp, "time: %Le, %s %d FCpressure: %Le, FCweight: %Le, EffortLevel: %Le\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, ij,
+				fprintf(llogfp, "time: %e, %s %d FCpressure: %e, FCweight: %e, EffortLevel: %e\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, ij,
 						FCpressure, FCweight, bm->FISHERYprms[fishery_id][EffortLevel_id]);
 			}
 		}
@@ -1560,7 +1560,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		 */
 		if (flagexplore && (bm->boxes[ij].botz < maxdepth_constraint) && (bm->boxes[ij].botz > mindepth_constraint)) {
 			if (fishery_id == dlineFDE_id)
-				fprintf(llogfp, "Found ground in box %d at depth: %Le between %Le and %Le\n", ij, bm->boxes[ij].botz, maxdepth_constraint, mindepth_constraint);
+				fprintf(llogfp, "Found ground in box %d at depth: %e between %e and %e\n", ij, bm->boxes[ij].botz, maxdepth_constraint, mindepth_constraint);
 
 			if (((bm->TofY == 0) || (bm->newmonth)) && (!FCpressure)) {
 				adjacent_to_effort = 0;
@@ -1576,7 +1576,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		}
 
 		if (do_debug) {
-			fprintf(llogfp, "Time: %Le, %s %d applied FCpressure: %Le (Effort_hdistrib: %Le vs forced: %Le (QofY: %Le, EffortLevel: %Le))\n", bm->dayt,
+			fprintf(llogfp, "Time: %e, %s %d applied FCpressure: %e (Effort_hdistrib: %e vs forced: %e (QofY: %e, EffortLevel: %e))\n", bm->dayt,
 					FisheryArray[fishery_id].fisheryCode, ij, FCpressure, bm->Effort_hdistrib[ij][fishery_id][today_effort],
 					bm->Effort_hdistrib[ij][fishery_id][bm->QofY] * bm->FISHERYprms[fishery_id][EffortLevel_id], bm->Effort_hdistrib[ij][fishery_id][bm->QofY],
 					bm->FISHERYprms[fishery_id][EffortLevel_id]);
@@ -1823,7 +1823,7 @@ void Check_CAP(MSEBoxModel *bm, FILE *llogfp) {
 				bm->Effort[b][fishery_id] *= allow_effort / (bm->totNewEffort[fishery_id] + small_num);
 
 				//if(do_debug){
-				fprintf(llogfp, "Time: %Le, %s-%d neweffort: %Le (due to cap being exceeded)\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, b,
+				fprintf(llogfp, "Time: %e, %s-%d neweffort: %e (due to cap being exceeded)\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, b,
 						bm->Effort[b][fishery_id]);
 				//}
 
@@ -1835,14 +1835,14 @@ void Check_CAP(MSEBoxModel *bm, FILE *llogfp) {
 			if ((bm->totNewEffort[fishery_id] * 365.0) > cap) {
 				/* Reset effort so spread through the year */
 
-				fprintf(llogfp, "Time: %Le %s effort restreamed to avoid effective cap\n", bm->dayt, FisheryArray[fishery_id].fisheryCode);
+				fprintf(llogfp, "Time: %e %s effort restreamed to avoid effective cap\n", bm->dayt, FisheryArray[fishery_id].fisheryCode);
 
 				effort_rescale = cap / (bm->totNewEffort[fishery_id] * 365.0 + small_num);
 				for (b = 0; b < bm->nbox; b++) {
 					bm->Effort[b][fishery_id] *= effort_rescale;
 
 					//if(do_debug){
-					fprintf(llogfp, "Time: %Le, %s-%d neweffort: %Le (due to cap rescaling)\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, b,
+					fprintf(llogfp, "Time: %e, %s-%d neweffort: %e (due to cap rescaling)\n", bm->dayt, FisheryArray[fishery_id].fisheryCode, b,
 							bm->Effort[b][fishery_id]);
 					//}
 
@@ -1901,7 +1901,7 @@ void Calculate_Port_Contrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmod
 
 			/*
 			 if(do_debug){
-			 fprintf(llogfp, "Time: %Le, %s port-%d has flagfishhere = %d (port_start: %d port_end: %d)\n",
+			 fprintf(llogfp, "Time: %e, %s port-%d has flagfishhere = %d (port_start: %d port_end: %d)\n",
 			 bm->dayt, FisheryArray[fishery_id].fisheryCode, porti, flagfishhere, bm->Port_info[porti][port_start_id], bm->Port_info[porti][port_end_id]);
 			 }
 			 */
@@ -1916,7 +1916,7 @@ void Calculate_Port_Contrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmod
 
 				/*
 				 if(do_debug){
-				 fprintf(llogfp, "Time: %Le, %s in %d has FCweight: %Le, mEffscale: %Le, port_dist-%d: %Le\n",
+				 fprintf(llogfp, "Time: %e, %s in %d has FCweight: %e, mEffscale: %e, port_dist-%d: %e\n",
 				 bm->dayt, FisheryArray[fishery_id].fisheryCode, ij, FCweight, mEffscale, porti, bm->Port_distance[porti][ij]);
 				 }
 				 */
@@ -1930,7 +1930,7 @@ void Calculate_Port_Contrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmod
 	if (bm->FISHERYprms[fishery_id][flagcap_peak_id]) {
 		newport = 0;
 
-		//fprintf(llogfp,"Time: %Le, %s portcontrib start: %Le\n",
+		//fprintf(llogfp,"Time: %e, %s portcontrib start: %e\n",
 		//	bm->dayt, FisheryArray[fishery_id].fisheryCode, bm->totPortContrib[fishery_id][simple_id]);
 
 		for (b = 0; b < bm->nbox; b++) {
@@ -1940,7 +1940,7 @@ void Calculate_Port_Contrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmod
 				bm->PortContrib[b][fishery_id][pvalue_id] = bm->FISHERYprms[fishery_id][mFCpeak_id] * bm->totPortContrib[fishery_id][simple_id];
 				bm->PortContrib[b][fishery_id][clipped_id] = 1;
 
-				//fprintf(llogfp, "Time: %Le, box: %d, %s portcontrib clipped to: %Le (from %Le)\n",
+				//fprintf(llogfp, "Time: %e, box: %d, %s portcontrib clipped to: %e (from %e)\n",
 				//	bm->dayt, ij, FisheryArray[fishery_id].fisheryCode, bm->PortContrib[ij][fishery_id][pvalue_id], port_bit);
 			}
 			newport += bm->PortContrib[b][fishery_id][pvalue_id];
@@ -1950,7 +1950,7 @@ void Calculate_Port_Contrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmod
 			if (bm->PortContrib[b][fishery_id][clipped_id] < 1) {
 				bm->PortContrib[b][fishery_id][pvalue_id] *= (bm->totPortContrib[fishery_id][simple_id]) / (newport + small_num);
 
-				//fprintf(llogfp, "Time: %Le, box: %d, %s final portcontrib: %Le\n",
+				//fprintf(llogfp, "Time: %e, box: %d, %s final portcontrib: %e\n",
 				//	bm->dayt, ij, FisheryArray[fishery_id].fisheryCode, bm->PortContrib[ij][fishery_id][pvalue_id]);
 			}
 
@@ -2085,7 +2085,7 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 								other_biTAC_reg = (1.0 - regTAC_scale) * bm->BiTACamt[bim][sp][nf][now_id];
 								bm->BiTACamt[bim][sp][nf][now_id] = other_biTAC_reg;
 
-								printf("Time1: %Le, %s by %s, bim: %d, BiTACamt: %Le\n", bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode,
+								printf("Time1: %e, %s by %s, bim: %d, BiTACamt: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode,
 										bim, bm->BiTACamt[bim][sp][nf][now_id]);
 
 							}
@@ -2248,7 +2248,7 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 										other_biTAC_reg = (1.0 - regTAC_scale) * bm->BiTACamt[bim][sp][nf][now_id];
 										bm->BiTACamt[bim][sp][nf][now_id] = bm->BiTAC_sp[bim][nreg][sp][now_id] + other_biTAC_reg;
 
-										printf("Time2: %Le, %s by %s, bim: %d, BiTACamt: %Le\n", bm->dayt, FunctGroupArray[sp].groupCode,
+										printf("Time2: %e, %s by %s, bim: %d, BiTACamt: %e\n", bm->dayt, FunctGroupArray[sp].groupCode,
 												FisheryArray[nf].fisheryCode, bim, bm->BiTACamt[bim][sp][nf][now_id]);
 									}
 								}

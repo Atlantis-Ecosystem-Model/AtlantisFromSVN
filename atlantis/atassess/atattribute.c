@@ -288,14 +288,14 @@ void Invertebrate_Attributes(MSEBoxModel *bm) {
 		min = MAXDOUBLE;
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isGrazer == TRUE && FunctGroupArray[sp].invert_type != DINOFLAG) {
-				//fprintf(bm->logFile, "sampleeat[%s][z][attrib_id] = %Le\n", FunctGroupArray[i].groupCode, sampleeat[i][z][attrib_id]);
+				//fprintf(bm->logFile, "sampleeat[%s][z][attrib_id] = %e\n", FunctGroupArray[i].groupCode, sampleeat[i][z][attrib_id]);
 
 				if ((sampleeat[sp][z][attrib_id] > 0.0) && (sampleeat[sp][z][attrib_id] < min))
 					min = sampleeat[sp][z][attrib_id];
 			}
 		}
 		mineat[z][attrib_id] = min;
-		//fprintf(bm->logFile, "verts - mineat[z][attrib_id] = %Le\n", mineat[z][attrib_id]);
+		//fprintf(bm->logFile, "verts - mineat[z][attrib_id] = %e\n", mineat[z][attrib_id]);
 	}
 
 	return;

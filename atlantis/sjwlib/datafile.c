@@ -712,7 +712,7 @@ void dfCheckRecords(Datafile *df) {
 	if (failed) {
 		for (i = df->nrecords - 1; i > 0; i--) {
 			if (df->records[i] >= df->records[i - 1]){
-				quit("tsCheckRecords: Records out of order, %s, record=%Lg\n", df->name, df->records[i]);
+				quit("tsCheckRecords: Records out of order, %s, record=%g\n", df->name, df->records[i]);
 			}
 		}
 	}
@@ -798,8 +798,8 @@ void dfPrintInfo(Datafile *df, FILE *fp, int level) {
 					: v->name);
 			fprintf(fp, "Units:        %s\n", (v->units) ? v->units
 					: "no units");
-			fprintf(fp, "Missing:      %Lg\n", v->missing);
-			fprintf(fp, "Fill value:   %Lg\n", v->fillvalue);
+			fprintf(fp, "Missing:      %g\n", v->missing);
+			fprintf(fp, "Fill value:   %g\n", v->fillvalue);
 			if (level > 2) {
 				for (i = 0; i < v->na; ++i) {
 					Attribute *a = &v->attributes[i];
@@ -1234,7 +1234,7 @@ void df_ascii_read(FILE *fp, Datafile *df) {
 			quit("df_ascii_read: Wrong number of data values on line %d\n", n);
 		/* Loop over each value */
 		for (i = 0; i < df->nv; i++) {
-			if (sscanf(str[i], "%Lf", &df->variables[i].data[n]) != 1)
+			if (sscanf(str[i], "%lf", &df->variables[i].data[n]) != 1)
 				quit(
 						"df_ascii_read: Can't read data value for column %d, line %d\n",
 						i + 1, n);
@@ -1254,16 +1254,16 @@ void df_ascii_write(FILE *fp, Datafile *df) {
 		fprintf(fp, "## COLUMN%d.long_name  %s\n", i + 1,
 				df->variables[i].longname);
 		fprintf(fp, "## COLUMN%d.units  %s\n", i + 1, df->variables[i].units);
-		fprintf(fp, "## COLUMN%d.missing_value  %Lg\n", i + 1,
+		fprintf(fp, "## COLUMN%d.missing_value  %g\n", i + 1,
 				df->variables[i].missing);
-		/*fprintf(fp,"## COLUMN%d.fill_value  %Lg\n",i+1,df->variables[i].fillvalue);*/
+		/*fprintf(fp,"## COLUMN%d.fill_value  %g\n",i+1,df->variables[i].fillvalue);*/
 		fprintf(fp, "##\n");
 	}
 
 	/* Write values */
 	for (i = 0; i < df->nrecords; i++) {
 		for (n = 0; n < df->nv; n++) {
-			fprintf(fp, "%.10Lg", df->variables[n].data[i]);
+			fprintf(fp, "%.10g", df->variables[n].data[i]);
 			if (n < df->nv - 1)
 				fprintf(fp, " ");
 		}

@@ -182,12 +182,12 @@ readkeyprm_d(FILE *fp, char *key, FPTYPE *p)
     if( !skipToKeyEnd(fp,key) )
 		return(0);
 
-    if( fscanf(fp,"%Lf",p) != 1 )
+    if( fscanf(fp,"%lf",p) != 1 )
 	quit("readkeyprm_d: Can't read %s\n",key);
 
     /* Echo to stdout if verbose enough */
     if( keyprm_verbose > 1 )
-	printf("%s  %.10Lg\n",key,*p);
+	printf("%s  %.10g\n",key,*p);
 
     return(1);
 }
@@ -232,14 +232,14 @@ int i=0;
  **** to end with the last value
  ****/
        for (i=0; i<(*size); ++i) {
-	   if(fscanf(fp,"%Lf",&val) != 1 ) {
+	   if(fscanf(fp,"%lf",&val) != 1 ) {
 	      if ( i == 0 ) {
 	         keyprm_errfn("readkeyprm_darray: %s: Can't read any array values\n", key);
 		 return -1;
 	      }
 	      else {
 /* not enough values - fill remainder with last value */
-                 warn("readkeyprm_darray: %s: Filling to end of array with last value, %Lf\n",key, lastval);
+                 warn("readkeyprm_darray: %s: Filling to end of array with last value, %f\n",key, lastval);
                  for(; i<(*size); ++i)
                     (*p)[i] = lastval;
 		 break;
@@ -261,7 +261,7 @@ int i=0;
     if( keyprm_verbose > 1 ) {
         printf("%s  %d\n",key, *size);
 	for (i=0; i<(*size); ++i)
-	   printf("%Lf\n", (*p)[i]);
+	   printf("%f\n", (*p)[i]);
     }
 
     return 1;

@@ -111,7 +111,7 @@ void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed, FILE *llogfp
 
 
 				if((bm->debug == debug_deposit) && (bm->dayt > bm->checkstart)){
-					fprintf(llogfp,"Time: %Le, depositing %Le of %s which settles as %Le\n", bm->dayt, m, bm->tinfo[n].name, v);
+					fprintf(llogfp,"Time: %e, depositing %e of %s which settles as %e\n", bm->dayt, m, bm->tinfo[n].name, v);
 				}
 
 				if( bm->tinfo[n].insed ){

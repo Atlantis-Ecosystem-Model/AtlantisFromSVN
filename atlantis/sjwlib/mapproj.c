@@ -326,7 +326,7 @@ char errorString[4000];
       else
          new_args = add_argument("y_0=10000000.0", new_nargs, new_args, &new_nargs);
 
-      sprintf(buf, "lon_0=%Lf", UTM_ZONE(new_nargs, new_args)*6 - 183);
+      sprintf(buf, "lon_0=%f", UTM_ZONE(new_nargs, new_args)*6 - 183);
       new_args = add_argument(buf, new_nargs, new_args, &new_nargs);
 
       new_args = add_argument("k_0=0.9996", new_nargs, new_args, &new_nargs);
@@ -1191,8 +1191,8 @@ static void proj_inverse(struct MapProjection *mp, FPTYPE east, FPTYPE north,
    y = north;
 
    if((returnValue = pj_transform(mp->private_data, pj_latlong, 1, 1, &x, &y, NULL)) != 0){
-	   printf("east = %Lf\n", east);
-	   printf("north = %Lf\n", north);
+	   printf("east = %f\n", east);
+	   printf("north = %f\n", north);
 
 	   printf("pj_get_def(pj_latlong) = %s\n", pj_get_def(pj_latlong, 0));
 	   printf("pj_get_def(mp->private_data) = %s\n", pj_get_def(mp->private_data, 0));

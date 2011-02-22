@@ -142,7 +142,7 @@ void InitSpeciesQ10ValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 	/* Should really pass the fileName */
 	Util_XML_Get_Value_Double("", ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "Q10", &Q10);
 
-	sprintf(valueStr, "%Lf", Q10);
+	sprintf(valueStr, "%f", Q10);
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {

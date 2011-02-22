@@ -282,7 +282,7 @@ FPTYPE Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 
 				/**/
 				if (do_debug) {
-					fprintf(llogfp, "Time: %Le, box%d, key: %d, tsid: %d, tsEval: %Le\n", bm->dayt, i, boxkey_id, ts_id, tsEvaled);
+					fprintf(llogfp, "Time: %e, box%d, key: %d, tsid: %d, tsEval: %e\n", bm->dayt, i, boxkey_id, ts_id, tsEvaled);
 				}
 				/**/
 			}
@@ -323,7 +323,7 @@ FPTYPE Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 	if (do_debug) {
 		fprintf(
 				llogfp,
-				"Time: %Le, %s-%d (%d) box%d-%d (%d), biom: %Le, histcatch: %Le (totscale: %Le, tsEval: %Le, mpa_scale: %Le, active_scale: %Le, vert_scale: %Le (vert_vdistrib[%d-%d]: %Le), age_scale_catch: %Le, distrib_scale: %Le, mgmt_scale: %Le, report_scale: %Le, ts_dtscale: %Le, bm->cell_vol: %Le)\n",
+				"Time: %e, %s-%d (%d) box%d-%d (%d), biom: %e, histcatch: %e (totscale: %e, tsEval: %e, mpa_scale: %e, active_scale: %e, vert_scale: %e (vert_vdistrib[%d-%d]: %e), age_scale_catch: %e, distrib_scale: %e, mgmt_scale: %e, report_scale: %e, ts_dtscale: %e, bm->cell_vol: %e)\n",
 				bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, tscatchid[guildcase], bm->current_box, bm->current_layer, boxkey_id, Biom, loadFC, (loadFC
 						* bm->cell_vol / (tsEvaled + small_num)), tsEvaled, mpa_scale, active_scale, vert_scale, bm->current_box, bm->current_layer,
 				bm->boxes[bm->current_box].vert_vdistrib[guildcase][stage][bm->current_layer], age_scale_catch, distrib_scale, mgmt_scale, report_scale,
@@ -332,7 +332,7 @@ FPTYPE Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 	/**/
 
 	if (!first_data_done && (tsEvaled > 0)) {
-		fprintf(llogfp, "First hist catch data used at %Le in box%d-%d on %s\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode);
+		fprintf(llogfp, "First hist catch data used at %e in box%d-%d on %s\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode);
 		first_data_done = 1;
 	}
 

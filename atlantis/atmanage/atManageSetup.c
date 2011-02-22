@@ -436,18 +436,18 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				if (flag_sp) {
 					totTAC = 0;
-					fprintf(llogfp, "Time: %Le %s", bm->dayt, FunctGroupArray[sp].groupCode);
+					fprintf(llogfp, "Time: %e %s", bm->dayt, FunctGroupArray[sp].groupCode);
 					for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 						in_quota = bm->inQuota[nf][sp];
 						fprintf(llogfp, "nf = %d, in_quota = %d\n", nf, in_quota);
 						if (in_quota) {
 							totTAC += bm->TACamt[sp][nf][now_id];
-							fprintf(llogfp, " %s=%Le", FisheryArray[nf].fisheryCode, bm->TACamt[sp][nf][now_id]);
+							fprintf(llogfp, " %s=%e", FisheryArray[nf].fisheryCode, bm->TACamt[sp][nf][now_id]);
 						}
 					}
 					if (totTAC < 0)
 						totTAC = 0;
-					fprintf(llogfp, " TAC = %Lf (%Le)", totTAC, totTAC); /* No conversion necessary as already in tonnes */
+					fprintf(llogfp, " TAC = %f (%e)", totTAC, totTAC); /* No conversion necessary as already in tonnes */
 					FunctGroupArray[sp].speciesParams[TACorig_id] = totTAC;
 				}
 				fprintf(llogfp, "\n");
@@ -477,7 +477,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 					FunctGroupArray[sp].speciesParams[flagimpose_id] = 1;
 					/* Check for sensible discarding parameters */
 					if (!bm->SP_FISHERYprms[sp][i][flagdiscard_id] && bm->SP_FISHERYprms[sp][i][FFCDR_id] > 0.1) {
-						warn("%s on %s has imposed catch, but also constant discarding that is > 0.1 (%Le) - is that correct?\n", FisheryArray[i].fisheryCode,
+						warn("%s on %s has imposed catch, but also constant discarding that is > 0.1 (%e) - is that correct?\n", FisheryArray[i].fisheryCode,
 								FunctGroupArray[sp].groupCode, bm->SP_FISHERYprms[sp][i][FFCDR_id]);
 					}
 				}
@@ -570,7 +570,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/* Sanity check on port activation */
 	for (i = 0; i < bm->K_num_ports; i++) {
 		if (bm->Port_info[i][port_start_id] > 0)
-			warn("Port %d will not start to day %Le - OK if delayed start intended\n", i, bm->Port_info[i][port_start_id]);
+			warn("Port %d will not start to day %e - OK if delayed start intended\n", i, bm->Port_info[i][port_start_id]);
 	}
 
 	/* Initialise fishery seasons */
@@ -866,7 +866,7 @@ void Calculate_BiTAC(MSEBoxModel *bm, FILE *llogfp) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isImpacted == TRUE) {
 				if (bm->SP_FISHERYprms[sp][i][p_escape_id] > 1)
-					warn("Manage_Init: p_escape is > 1 (it's %Le) for species or group with id number %d\n", bm->SP_FISHERYprms[sp][i][p_escape_id],
+					warn("Manage_Init: p_escape is > 1 (it's %e) for species or group with id number %d\n", bm->SP_FISHERYprms[sp][i][p_escape_id],
 							FunctGroupArray[sp].groupCode);
 
 				if (FunctGroupArray[sp].isFished == TRUE) {

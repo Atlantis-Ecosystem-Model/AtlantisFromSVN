@@ -177,7 +177,7 @@ solvetri(FPTYPE *Cm1, FPTYPE *C, FPTYPE *Cp1, FPTYPE *rhs,
     
     /* DEBUGGING
     for(i=imin; i<=imax; i++)
-	fprintf(stderr,"%Le %Le %Le %Le\n",Cm1[i],C[i],Cp1[i],rhs[i]);
+	fprintf(stderr,"%e %e %e %e\n",Cm1[i],C[i],Cp1[i],rhs[i]);
     */
 
     div = C[imin];

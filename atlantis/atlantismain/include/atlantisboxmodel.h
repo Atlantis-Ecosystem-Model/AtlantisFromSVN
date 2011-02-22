@@ -266,7 +266,7 @@
 #include <atPhysicsModule.h>
 
 #define FPTYPEINPUT  double
-#define FPTYPE long double
+#define FPTYPE double
 
 #ifndef WIN32
 int _isnan(FPTYPE v);
@@ -355,7 +355,7 @@ typedef enum {
 
 #define no_quota 1000000000000.0
 //#define small_num 0.0000000000000001
-#define small_num (long double) 1e-08
+#define small_num (FPTYPE) 1e-08
 //#define small_num 0.0000000000000001
 #define buffer_rounding 0.000001
 #define mg_2_tonne 0.00000002    /* mg C converted to wet weight in tonnes == 20 / 1000000000 */
@@ -1231,90 +1231,6 @@ typedef enum {
 	tot_fisheries_prms
 /* The total number of values should always be last */
 } FISHERY_PARAMS;
-
-//#define fisheriesactive_id 0
-//#define flagchangeSEL_id 1
-//#define SEL_num_changes_id 2
-//#define sel_b_id 3
-//#define sel_lsm_id 4
-//#define sel_normlsm_id 5
-//#define sel_normsigma_id 6
-//#define sel_lognormlsm_id 7
-//#define sel_lognormsigma_id 8
-//#define sel_gammalsm_id 9
-//#define sel_gammasigma_id 10
-//#define flagmanage_id 11
-//#define flagchangeP_id 12
-//#define P_num_changes_id 13
-//#define flageffortmodel_id 14
-//#define max_num_sp_id 15
-//#define flagchangeEFF_id 16
-//#define EFF_num_changes_id 17
-//#define flagseasonal_id 18
-//#define mEff_max_id 19
-//#define mEff_a_id 20
-//#define flagmpa_id 21
-//#define max_mpa_sequence_id 22
-//#define infringe_id 23
-//#define FC_restrict_id 24
-//#define FC_period_id 25
-//#define FC_period2_id 26
-//#define FC_restrict_endangered_id 27
-//#define FC_endanger_period_id 28
-//#define TACchange_id 29
-//#define flagchangeseason_id 30
-//#define seasonopen_id 31
-//#define seasonclose_id 32
-//#define selcurve_id 33
-//#define mFCscale_id 34
-//#define flagchangeSWEPT_id 35
-//#define SWEPT_num_changes_id 36
-//#define swept_area_id 37
-//#define mEff_offset_id 38
-//#define mEff_thresh_id 39
-//
-//#define mEff_thresh_top_id 40
-//#define mEff_shift_id 41
-//#define mEff_testfish_id 42
-//#define flagdropEFF_id 43
-//#define fisheriesflagactive_id 44
-//#define sel_bilsm1_id 45
-//#define sel_bilsm2_id 46
-//#define sel_bisigma_id 47
-//#define flagdempelfishery_id 48
-//#define nvessel_id 49
-//#define flagconflict_id 50
-//#define nsubfleets_id 51
-//#define nlicence_id 52
-//#define relconflict_id 53
-//#define conflict_contrib_id 54
-//#define maxsaleprice_id 55
-//#define EffortLevel_id 56
-//#define CPUE_effort_scale_id 57
-//#define CPUE_effort_thresh_id 58
-//#define flagcap_id 59
-//#define flagchangeCAP_id 60
-//#define CAP_num_changes_id 61
-//#define cap_id 62
-//#define ntargets_id 63
-//#define reset_id 64
-//#define closenotice_id 65
-//#define maxFCdepth_id 66
-//#define flagexplore_id 67
-//#define flagrecfish_id 68
-//#define flagMultiSpEffort_id 69
-//#define landallTAC_sp_id 70
-//#define buybackdate_id 71
-//#define flagTACpartipcate_id 72
-//#define flaguse_preveffort_id 73
-//#define visitcouncil_id 74
-//#define mpadepth_id 75
-//#define depthoption_id 76
-//#define fisheries_need_port_id 77
-//#define tStart_id 78
-//#define tEnd_id 79
-
-//#define tot_fisheries_prms 80
 
 /* IDs identifying whether weighting is simple or compound */
 #define simple_id 0
@@ -3157,7 +3073,7 @@ typedef struct {
 	//										adaptive time-steps for those groups that only
 	//										act on it_count == 1 (from variable speed splitting) */
 
-	FPTYPE **VERT_PREYeaten; /* Array of consumed vertebrates in latest time-step */
+	//FPTYPE **VERT_PREYeaten; /* Array of consumed vertebrates in latest time-step */
 	FPTYPE ****distrib; /* Array of vertebrate distributions in each quarter */
 	//	FPTYPE **NutsProd;			 /* Array of nutrients produced in current time-step */
 	//	FPTYPE **NutsLost;			 /* Array of nutrients lost in current time-step */

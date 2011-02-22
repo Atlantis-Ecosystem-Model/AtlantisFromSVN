@@ -140,7 +140,7 @@ void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp) {
 					bm->Effort[b][nf] *= (1.0 + effort_scale);
 				}
 				if ((bm->debug == debug_effort) && (bm->which_fleet == nf)) {
-					fprintf(llogfp, "Time: %Le, %s totOldEffort scaled by %Le (effort_scale = %Le)\n", bm->dayt, FisheryArray[nf].fisheryCode,
+					fprintf(llogfp, "Time: %e, %s totOldEffort scaled by %e (effort_scale = %e)\n", bm->dayt, FisheryArray[nf].fisheryCode,
 							(1.0 + effort_scale), effort_scale);
 				}
 
@@ -150,7 +150,7 @@ void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp) {
 					bm->Effort[b][nf] *= (1.0 - effort_scale / 2.0);
 				}
 				if ((bm->debug == debug_effort) && (bm->which_fleet == nf)) {
-					fprintf(llogfp, "Time: %Le, %s totOldEffort scaled down by %Le (effort_scale / 2 = %Le)\n", bm->dayt, FisheryArray[nf].fisheryCode, (1.0
+					fprintf(llogfp, "Time: %e, %s totOldEffort scaled down by %e (effort_scale / 2 = %e)\n", bm->dayt, FisheryArray[nf].fisheryCode, (1.0
 							- effort_scale / 2.0), effort_scale / 2.0);
 				}
 
@@ -169,7 +169,7 @@ void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp) {
 					bm->Effort[b][nf] *= (((1.0 - effort_scale) * toteffort) / (newtoteffort + small_num));
 
 					if ((bm->debug == debug_effort) && (bm->which_fleet == nf)) {
-						fprintf(llogfp, "Time: %Le  %s in %d newEffort = %Le (effort_scale: %Le, toteffort: %Le, newtoteffort: %Le, lastEffort: %Le)\n", bm->dayt,
+						fprintf(llogfp, "Time: %e  %s in %d newEffort = %e (effort_scale: %e, toteffort: %e, newtoteffort: %e, lastEffort: %e)\n", bm->dayt,
 								FisheryArray[nf].fisheryCode, b, bm->Effort[b][nf], effort_scale, toteffort, newtoteffort, lastEffort);
 					}
 
@@ -183,7 +183,7 @@ void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp) {
 			}
 			if (fabs(1 - (newtoteffort / ((1.0 - effort_scale) * toteffort))) > buffer_rounding) {
 				fprintf(llogfp,
-						"Time: %Le - Something is wrong in annual effort adjustment for %s as oldeffort: %Le, neweffort: %Le but expecting %Le so resetting\n",
+						"Time: %e - Something is wrong in annual effort adjustment for %s as oldeffort: %e, neweffort: %e but expecting %e so resetting\n",
 						bm->dayt, FisheryArray[nf].fisheryCode, toteffort, newtoteffort, ((1.0 - effort_scale) * toteffort));
 				reset_yrs = bm->FISHERYprms[nf][reset_id];
 				for (b = 0; b < bm->nbox; b++) {
@@ -191,7 +191,7 @@ void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp) {
 					bm->Effort[b][nf] = bm->Effort_hdistrib[b][nf][bm->QofY] * bm->FISHERYprms[nf][EffortLevel_id] * pow((1.0 - effort_scale), reset_yrs);
 
 					if ((bm->debug == debug_effort) && (bm->which_fleet == nf)) {
-						fprintf(llogfp, "Time: %Le  %s in %d newEffort = %Le (hdistrib: %Le, EffortLevel: %Le, effort_scale: %Le, reset_yrs: %Le)\n", bm->dayt,
+						fprintf(llogfp, "Time: %e  %s in %d newEffort = %e (hdistrib: %e, EffortLevel: %e, effort_scale: %e, reset_yrs: %e)\n", bm->dayt,
 								FisheryArray[nf].fisheryCode, b, bm->Effort[b][nf], bm->Effort_hdistrib[b][nf][bm->QofY], bm->FISHERYprms[nf][EffortLevel_id],
 								effort_scale, reset_yrs);
 					}
@@ -204,11 +204,11 @@ void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp) {
 				bm->totOldEffort[nf] = 0;
 
 			for (b = 0; b < bm->nbox; b++) {
-				fprintf(llogfp, "bm->Effort[%d][%d] = %Le\n", b, nf, bm->Effort[b][nf]);
+				fprintf(llogfp, "bm->Effort[%d][%d] = %e\n", b, nf, bm->Effort[b][nf]);
 			}
 
 			for (b = 0; b < bm->nbox; b++) {
-				fprintf(llogfp, "bm->Effort[%d][%d] = %Le\n", b, nf, bm->Effort[b][nf]);
+				fprintf(llogfp, "bm->Effort[%d][%d] = %e\n", b, nf, bm->Effort[b][nf]);
 			}
 		}
 	}
@@ -345,7 +345,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 				RBC = Bcurr * (1.0 - exp(-FTARG));
 
 				if (bm->debug == debug_assess) {
-					fprintf(llogfp, "Time: %Le %s tier: %d, RBC: %Le, Bcurr: %Le, FTARG: %Le (BrefA: %Le, BrefB: %Le, Blim: %Le)\n", bm->dayt,
+					fprintf(llogfp, "Time: %e %s tier: %d, RBC: %e, Bcurr: %e, FTARG: %e (BrefA: %e, BrefB: %e, Blim: %e)\n", bm->dayt,
 							FunctGroupArray[sp].groupCode, tier, RBC, Bcurr, FTARG, BrefA, BrefB, Blim);
 				}
 				break;
@@ -366,7 +366,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 				RBC = Bcurr * (1.0 - exp(-FTARG));
 
 				if (bm->debug == debug_assess) {
-					fprintf(llogfp, "Time: %Le %s tier: %d, RBC: %Le, Bcurr: %Le, FTARG: %Le (BrefC: %Le, BrefD: %Le, Blim: %Le)\n", bm->dayt,
+					fprintf(llogfp, "Time: %e %s tier: %d, RBC: %e, Bcurr: %e, FTARG: %e (BrefC: %e, BrefD: %e, Blim: %e)\n", bm->dayt,
 							FunctGroupArray[sp].groupCode, tier, RBC, Bcurr, FTARG, BrefC, BrefD, Blim);
 				}
 				break;
@@ -457,7 +457,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 			/* Convert RBC to kg from tonnes */
 			RBC *= 1000.0;
 
-			fprintf(bm->logFile, "RBC = %Le\n", RBC);
+			fprintf(bm->logFile, "RBC = %e\n", RBC);
 			/* Get total quota for the previous year */
 			totTAC = 0;
 			totcatch = 0;
@@ -498,7 +498,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 				RBC = totTAC * RBC_scale;
 			} else {
 
-				fprintf(bm->logFile, "totTAC = %Le, bm->prop_incTAC = %Le, bm->prop_decTAC = %Le\n", totTAC, bm->prop_incTAC, bm->prop_decTAC);
+				fprintf(bm->logFile, "totTAC = %e, bm->prop_incTAC = %e, bm->prop_decTAC = %e\n", totTAC, bm->prop_incTAC, bm->prop_decTAC);
 
 				/* Else check if moderation of TAC change required */
 				if (RBC > (bm->prop_incTAC * totTAC))
@@ -516,13 +516,13 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 					}
 				}
 
-				fprintf(llogfp, "Time: %Le, %s RBC: %Le check before bounding\n", bm->dayt, FunctGroupArray[sp].groupCode, RBC);
+				fprintf(llogfp, "Time: %e, %s RBC: %e check before bounding\n", bm->dayt, FunctGroupArray[sp].groupCode, RBC);
 
 				if (bm->flagQuotaBound) {
 					if (RBC > (bm->TACbound * TACorig)) {
 						RBC = bm->TACbound * TACorig;
 
-						fprintf(llogfp, "Time: %Le, %s RBC: %Le, TACbound: %Le, TACorig: %Le\n", bm->dayt, FunctGroupArray[sp].groupCode, RBC, bm->TACbound,
+						fprintf(llogfp, "Time: %e, %s RBC: %e, TACbound: %e, TACorig: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, RBC, bm->TACbound,
 								TACorig);
 					}
 				}
@@ -530,7 +530,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 					if (RBC < (TACorig / bm->TACbound)) {
 						RBC = TACorig / bm->TACbound;
 
-						fprintf(llogfp, "Time: %Le, %s RBC: %Le, TACbound: %Le, TACorig: %Le\n", bm->dayt, FunctGroupArray[sp].groupCode, RBC, bm->TACbound,
+						fprintf(llogfp, "Time: %e, %s RBC: %e, TACbound: %e, TACorig: %e\n", bm->dayt, FunctGroupArray[sp].groupCode, RBC, bm->TACbound,
 								TACorig);
 					}
 				}
@@ -600,7 +600,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 						bm->TAC_trigger[nf][triggered_scalar_id] = TAC_scale;
 
 					/* Output simple list of new TACs */
-					fprintf(llogfp, "Time: %Le, sp %s in %s new TAC = %Le (TAC_prop: %Le, RBC: %Le, TAC_scale: %Le, TACold: %Le, RBC_alloc: %Le)\n", bm->dayt,
+					fprintf(llogfp, "Time: %e, sp %s in %s new TAC = %e (TAC_prop: %e, RBC: %e, TAC_scale: %e, TACold: %e, RBC_alloc: %e)\n", bm->dayt,
 							FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, bm->TACamt[sp][nf][now_id], TAC_prop, RBC, TAC_scale,
 							bm->TACamt[sp][nf][old_id], RBC_alloc);
 				}
@@ -625,14 +625,14 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 						bm->TACamt[sp][nf][now_id] *= RBC / (RBC_alloc + small_num);
 
 						/* Output simple list of new TACs */
-						fprintf(llogfp, "Time: %Le, sp %s in %s new updated TAC = %Le (RBC: %Le, RBC_alloc: %Le)\n", bm->dayt, FunctGroupArray[sp].groupCode,
+						fprintf(llogfp, "Time: %e, sp %s in %s new updated TAC = %e (RBC: %e, RBC_alloc: %e)\n", bm->dayt, FunctGroupArray[sp].groupCode,
 								FisheryArray[nf].fisheryCode, bm->TACamt[sp][nf][now_id], RBC, RBC_alloc);
 					}
 				}
 			}
 
 			/* Output simple list of new TACs */
-			fprintf(llogfp, "Time: %Le, sp %s RBC (t): %Le (old TAC (t): %Le, RBC_alloc: %Le)\n", bm->dayt, FunctGroupArray[sp].groupCode, RBC / 1000.0, totTAC
+			fprintf(llogfp, "Time: %e, sp %s RBC (t): %e (old TAC (t): %e, RBC_alloc: %e)\n", bm->dayt, FunctGroupArray[sp].groupCode, RBC / 1000.0, totTAC
 					/ 1000.0, RBC_alloc);
 
 			/* If trading seasonal spatial closure of group for reduced TAC put in marker now */
@@ -671,11 +671,11 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 			//				continue;
 			//			}
 			if (co_sp2 > 0) {
-				fprintf(llogfp, "Time: %Le, looking at %s vs co_sp: %s, co_sp2: %s, flagdyn_coupdate: %d\n", bm->dayt, FunctGroupArray[sp].groupCode,
+				fprintf(llogfp, "Time: %e, looking at %s vs co_sp: %s, co_sp2: %s, flagdyn_coupdate: %d\n", bm->dayt, FunctGroupArray[sp].groupCode,
 						FunctGroupArray[co_sp].groupCode, FunctGroupArray[co_sp2].groupCode, bm->flagdyn_coupdate);
 
 			} else {
-				fprintf(llogfp, "Time: %Le, looking at %s vs co_sp: %s, flagdyn_coupdate: %d\n", bm->dayt, FunctGroupArray[sp].groupCode,
+				fprintf(llogfp, "Time: %e, looking at %s vs co_sp: %s, flagdyn_coupdate: %d\n", bm->dayt, FunctGroupArray[sp].groupCode,
 						FunctGroupArray[co_sp].groupCode, bm->flagdyn_coupdate);
 			}
 
@@ -710,8 +710,8 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 
 				/*
 				 if((nf == dtrawlBMS_id) && ((co_sp == FPO_id) || (co_sp2 == FPO_id))){
-				 fprintf(llogfp, "Time: %Le, %s, FC_ratio: %Le, FC2_ratio: %Le, spA_TAC: %Le\n", bm->dayt, FisheryArray[nf].fisheryCode, FC_ratio, FC2_ratio, spA_TAC);
-				 fprintf(llogfp, "TotCumCatch%s: %Le, TotCumCatch%s: %Le, TotCumCatch%s: %Le, co_sp_catch: %Le, co_sp_Catch2: %Le\n",
+				 fprintf(llogfp, "Time: %e, %s, FC_ratio: %e, FC2_ratio: %e, spA_TAC: %e\n", bm->dayt, FisheryArray[nf].fisheryCode, FC_ratio, FC2_ratio, spA_TAC);
+				 fprintf(llogfp, "TotCumCatch%s: %e, TotCumCatch%s: %e, TotCumCatch%s: %e, co_sp_catch: %e, co_sp_Catch2: %e\n",
 				 FunctGroupArray[sp].groupCode, spTotCumCatch, FunctGroupArray[co_sp].groupCode, co_sp_TotCumCatch], FunctGroupArray[co_sp2].groupCode, co_sp2_TotCumCatch, bm->SP_FISHERYprms[sp][nf][co_sp_catch_id], bm->SP_FISHERYprms[sp][nf][co_sp_catch2_id]);
 				 }
 				 */
@@ -746,7 +746,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 
 				/*
 				 if((nf == dtrawlBMS_id) && ((co_sp == FPO_id) || (co_sp2 == FPO_id))){
-				 fprintf(llogfp,"Time: %Le, spB_TAC: %Le, expect_spB: %Le, dont_scale: %d, spC_TAC: %Le, expect_spC: %Le, dont_scale2: %d\n",
+				 fprintf(llogfp,"Time: %e, spB_TAC: %e, expect_spB: %e, dont_scale: %d, spC_TAC: %e, expect_spC: %e, dont_scale2: %d\n",
 				 bm->dayt, spB_TAC, expect_spB, dont_scale, spC_TAC, expect_spC, dont_scale2);
 				 }
 				 */
@@ -758,7 +758,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 						bm->TACamt[co_sp][nf][now_id] = expect_spB;
 						bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spB / (spB_TAC + small_num);
 
-						fprintf(llogfp, "Time: %Le, TAC for %s in %s was changed by %Le (WLtrig_scalar: %Le, expect_spB: %Le, spB_Tac: %Le) to %Le\n", bm->dayt,
+						fprintf(llogfp, "Time: %e, TAC for %s in %s was changed by %e (WLtrig_scalar: %e, expect_spB: %e, spB_Tac: %e) to %e\n", bm->dayt,
 								FunctGroupArray[co_sp].groupCode, FisheryArray[nf].fisheryCode, expect_spB / (spB_TAC + small_num),
 								bm->TAC_trigger[nf][triggered_scalar_id], expect_spB, spB_TAC, bm->TACamt[co_sp][nf][now_id]);
 
@@ -767,7 +767,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 						bm->TACamt[co_sp2][nf][now_id] = expect_spC;
 						bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spC / (spC_TAC + small_num);
 
-						fprintf(llogfp, "Time: %Le, TAC for %s in %s was changed by %Le (WLtrig_scalar: %Le, expect_spB: %Le, spC_Tac: %Le) to %Le\n", bm->dayt,
+						fprintf(llogfp, "Time: %e, TAC for %s in %s was changed by %e (WLtrig_scalar: %e, expect_spB: %e, spC_Tac: %e) to %e\n", bm->dayt,
 								FunctGroupArray[co_sp2].groupCode, FisheryArray[nf].fisheryCode, expect_spC / (spC_TAC + small_num),
 								bm->TAC_trigger[nf][triggered_scalar_id], expect_spC, spC_TAC, bm->TACamt[co_sp2][nf][now_id]);
 					}
@@ -777,7 +777,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 						bm->TACamt[co_sp][nf][now_id] = expect_spB;
 						bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spB / (spB_TAC + small_num);
 
-						fprintf(llogfp, "Time: %Le, TAC for %s in %s was changed by %Le (SLtrig_scalar: %Le, expect_spB: %Le, spB_Tac: %Le) to %Le\n", bm->dayt,
+						fprintf(llogfp, "Time: %e, TAC for %s in %s was changed by %e (SLtrig_scalar: %e, expect_spB: %e, spB_Tac: %e) to %e\n", bm->dayt,
 								FunctGroupArray[co_sp].groupCode, FisheryArray[nf].fisheryCode, expect_spB / (spB_TAC + small_num),
 								bm->TAC_trigger[nf][triggered_scalar_id], expect_spB, spB_TAC, bm->TACamt[co_sp][nf][now_id]);
 					}
@@ -785,7 +785,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 						bm->TACamt[co_sp2][nf][now_id] = expect_spC;
 						bm->TAC_trigger[nf][triggered_scalar_id] *= expect_spC / (spC_TAC + small_num);
 
-						fprintf(llogfp, "Time: %Le, TAC for %s in %s was changed by %Le (SLtrig_scalar: %Le, expect_spB: %Le, spC_Tac: %Le) to %Le\n", bm->dayt,
+						fprintf(llogfp, "Time: %e, TAC for %s in %s was changed by %e (SLtrig_scalar: %e, expect_spB: %e, spC_Tac: %e) to %e\n", bm->dayt,
 								FunctGroupArray[co_sp2].groupCode, FisheryArray[nf].fisheryCode, expect_spC / (spC_TAC + small_num),
 								bm->TAC_trigger[nf][triggered_scalar_id], expect_spC, spC_TAC, bm->TACamt[co_sp2][nf][now_id]);
 					}
@@ -799,7 +799,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 
 				//if ((!dont_scale) || (!dont_scale2))
 				//				if ((!dont_scale) && (!dont_scale2))
-				//					fprintf(llogfp, "Time: %Le, sp %s in %s coTAC = %Le (%s-TAC: %Le, %s-TAC: %Le)\n", bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode,
+				//					fprintf(llogfp, "Time: %e, sp %s in %s coTAC = %e (%s-TAC: %e, %s-TAC: %e)\n", bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode,
 				//							bm->TACamt[sp][nf][now_id], FunctGroupArray[co_sp].groupCode, bm->TACamt[co_sp][nf][now_id], FunctGroupArray[co_sp2].groupCode, bm->TACamt[co_sp2][nf][now_id]);
 			}
 		}
@@ -859,11 +859,11 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 			continue;
 
 		if (bm->TAC_trigger[nf][triggered_scalar_id] < 1.0) {
-			fprintf(llogfp, "Time: %Le, fishery %s has at least one TAC reduction of %Le\n", bm->dayt, FisheryArray[nf].fisheryCode,
+			fprintf(llogfp, "Time: %e, fishery %s has at least one TAC reduction of %e\n", bm->dayt, FisheryArray[nf].fisheryCode,
 					bm->TAC_trigger[nf][triggered_scalar_id]);
 			manageindx[nf][mgmtstability_id] = 0;
 		} else if (bm->TAC_trigger[nf][triggered_scalar_id] > 1.0) {
-			fprintf(llogfp, "Time: %Le, fishery %s has at least one TAC increase  of %Le\n", bm->dayt, FisheryArray[nf].fisheryCode,
+			fprintf(llogfp, "Time: %e, fishery %s has at least one TAC increase  of %e\n", bm->dayt, FisheryArray[nf].fisheryCode,
 					bm->TAC_trigger[nf][triggered_scalar_id]);
 			manageindx[nf][mgmtstability_id] = 0;
 		}
@@ -881,7 +881,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp) {
 				totTAC = 0;
-				fprintf(llogfp, "Time: %Le %s", bm->dayt, FunctGroupArray[sp].groupCode);
+				fprintf(llogfp, "Time: %e %s", bm->dayt, FunctGroupArray[sp].groupCode);
 				for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 					flagrecfish = (int) (bm->FISHERYprms[nf][flagrecfish_id]);
 					in_quota = bm->inQuota[nf][sp];
@@ -890,12 +890,12 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 						 FIX - may have to change this if recfishing becomes quota allocated group
 						 */
 						totTAC += bm->TACamt[sp][nf][now_id];
-						fprintf(llogfp, " %s=%Le", FisheryArray[nf].fisheryCode, bm->TACamt[sp][nf][now_id]);
+						fprintf(llogfp, " %s=%e", FisheryArray[nf].fisheryCode, bm->TACamt[sp][nf][now_id]);
 					}
 				}
 				if (totTAC < 0)
 					totTAC = 0;
-				fprintf(llogfp, " TAC = %Lf (%Le)", totTAC / 1000.0, totTAC / 1000.0); /* Convert kg to tonnes */
+				fprintf(llogfp, " TAC = %f (%e)", totTAC / 1000.0, totTAC / 1000.0); /* Convert kg to tonnes */
 			}
 			fprintf(llogfp, "\n");
 		}
@@ -1018,7 +1018,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 				F_rescale = FTARG / (Fcurr + small_num);
 
 				if (bm->checkstart) {
-					fprintf(llogfp, "Time: %Le %s F_rescale: %Le, FTARG: %Le, Fcurr: %Le)\n", bm->dayt, FunctGroupArray[sp].groupCode, F_rescale, FTARG, Fcurr);
+					fprintf(llogfp, "Time: %e %s F_rescale: %e, FTARG: %e, Fcurr: %e)\n", bm->dayt, FunctGroupArray[sp].groupCode, F_rescale, FTARG, Fcurr);
 				}
 
 				/*if this is the first year then don't do the scaling */
@@ -1035,7 +1035,7 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 							WriteAnnBrokenStickFile(bm, sp, nf, Fcurr, FTARG, Bcurr, F_rescale);
 
 							if (bm->checkstart) {
-								fprintf(llogfp, "Time: %Le %s mFC_scale: %Le, F_rescale: %Le)\n", bm->dayt, FunctGroupArray[sp].groupCode,
+								fprintf(llogfp, "Time: %e %s mFC_scale: %e, F_rescale: %e)\n", bm->dayt, FunctGroupArray[sp].groupCode,
 										bm->SP_FISHERYprms[sp][nf][mFC_scale_id], F_rescale);
 							}
 						}

@@ -94,7 +94,7 @@ void Read_Econ_Time_Series(char *name, char *tsname, char *t_units, FisheryTimeS
 	/* Location */
     sprintf(key,"%sts%d.location",tsname,i);
 	readkeyprm_s(fp,key,buf);
-	if( sscanf(buf,"%Lf %Lf",&fts[i].x,&fts[i].y) != 2 )
+	if( sscanf(buf,"%lf %lf",&fts[i].x,&fts[i].y) != 2 )
 		quit("Incorrect information specified for %s, need x y format", key);
 
 	/* Box entry for FisheryTimeSeries template not actually needed for economic time

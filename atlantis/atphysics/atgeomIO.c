@@ -123,7 +123,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 
     /* read boundary polyline */
     skipToKeyStart(fp,"bnd_vert");
-    while( fscanf(fp,"bnd_vert %Lf %Lf ",&p.x,&p.y) == 2 ){
+    while( fscanf(fp,"bnd_vert %lf %lf ",&p.x,&p.y) == 2 ){
 		addtoend(bm->bnd, p);
     }
 
@@ -137,7 +137,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 	/* Read and store maximum water column depth */
     skipToKeyEnd(fp,"maxwcbotz");
    // if(fscanf(fp,"%lf",&bm->maxwcbotz) != 1 || bm->maxwcbotz > 0.0 )
-    if(fscanf(fp,"%Lf",&bm->maxwcbotz) != 1 || bm->maxwcbotz > 0.0 )
+    if(fscanf(fp,"%lf",&bm->maxwcbotz) != 1 || bm->maxwcbotz > 0.0 )
 		quit("readBoxGeom: Can't read maxwcbotz\n");
 
     /* allocate box and face arrays */
@@ -301,7 +301,7 @@ void writeMSEBoxModelGeom(FILE *fp, MSEBoxModel *bm)
     fprintf(fp,"# %ld points\n",bm->bnd->np);
 
     for(ptr=bm->bnd->start; ptr != NULL; ptr = ptr->next )
-		fprintf(fp,"bnd_vert %.10Lg %.10Lg\n",ptr->p.x,ptr->p.y);
+		fprintf(fp,"bnd_vert %.10g %.10g\n",ptr->p.x,ptr->p.y);
 
     fprintf(fp,"\n");
 
@@ -388,7 +388,7 @@ void readBoxGeom(FILE *fp, Box *b)
     /* Read station location */
     sprintf(key,"box%d.inside",b->n);
     skipToKeyEnd(fp,key);
-    if( fscanf(fp,"%Lf %Lf",&b->inside.x,&b->inside.y) != 2 )
+    if( fscanf(fp,"%lf %lf",&b->inside.x,&b->inside.y) != 2 )
 		quit("readBoxGeom: Can't read %s\n",key);
 
     /* Read number of connections */
@@ -420,26 +420,26 @@ void readBoxGeom(FILE *fp, Box *b)
     /* Read the bottom z-coord for this box */
     sprintf(key,"box%d.botz",b->n);
     skipToKeyEnd(fp,key);
-    if( fscanf(fp,"%Lf",&b->botz) != 1 || b->botz > 0.0 )
+    if( fscanf(fp,"%lf",&b->botz) != 1 || b->botz > 0.0 )
 		quit("readBoxGeom: Can't read %s\n",key);
 	b->current_botz = b->botz;
 
 	/* Read box area */
     sprintf(key,"box%d.area",b->n);
     skipToKeyEnd(fp,key);
-    if( fscanf(fp,"%Lf",&b->area) != 1 || b->area <= 0.0 )
+    if( fscanf(fp,"%lf",&b->area) != 1 || b->area <= 0.0 )
 		quit("readBoxGeom: Can't read %s\n",key);
 
     /* Read box vertical mixing constant */
     sprintf(key,"box%d.vertmix",b->n);
     skipToKeyEnd(fp,key);
-    if( fscanf(fp,"%Lf",&b->vertmix) != 1 || b->vertmix < 0.0 )
+    if( fscanf(fp,"%lf",&b->vertmix) != 1 || b->vertmix < 0.0 )
 		quit("readBoxGeom: Can't read %s\n",key);
 
     /* Read box specific horizontal mixing constant */
     sprintf(key,"box%d.horizmix",b->n);
     skipToKeyEnd(fp,key);
-    if( fscanf(fp,"%Lf",&b->horizmix) != 1 || b->horizmix < 0.0 )
+    if( fscanf(fp,"%lf",&b->horizmix) != 1 || b->horizmix < 0.0 )
 		quit("readBoxGeom: Can't read %s\n",key);
 
     /* Read box boundary, assumes polyline has not already
@@ -450,7 +450,7 @@ void readBoxGeom(FILE *fp, Box *b)
 	sprintf(key,"box%d.vert",b->n);
     skipToKeyStart(fp,key);
 
-    sprintf(key,"box%d.vert %%Lf %%Lf ",b->n);
+    sprintf(key,"box%d.vert %%lf %%lf ",b->n);
 
 	while( fscanf(fp,key,&p.x,&p.y) == 2 ){
 		addtoend(b->bnd, p);
@@ -495,7 +495,7 @@ void writeBoxGeom(FILE *fp, Box *b)
 
     if( writecomments )
         fprintf(fp,"# Position of station or point inside box\n");
-    fprintf(fp,"box%d.inside  %.10Lg %.10Lg\n",b->n,b->inside.x,b->inside.y);
+    fprintf(fp,"box%d.inside  %.10g %.10g\n",b->n,b->inside.x,b->inside.y);
 
     if( writecomments )
         fprintf(fp,"# Number of faces (number of neighbouring boxes)\n");
@@ -517,17 +517,17 @@ void writeBoxGeom(FILE *fp, Box *b)
 
     if( writecomments )
         fprintf(fp,"# Depth for box%d\n",b->n);
-    fprintf(fp,"box%d.botz  %.10Lg\n",b->n,b->botz);
+    fprintf(fp,"box%d.botz  %.10g\n",b->n,b->botz);
 
     if( writecomments )
         fprintf(fp,"# Area of box%d\n",b->n);
-    fprintf(fp,"box%d.area  %.10Lg\n",b->n,b->area);
+    fprintf(fp,"box%d.area  %.10g\n",b->n,b->area);
 
     if( writecomments )
         fprintf(fp,"# Boundary of box%d\n",b->n);
     fprintf(fp,"# %ld points\n",b->bnd->np);
     for(ptr=b->bnd->start; ptr != NULL; ptr = ptr->next )
-        fprintf(fp,"box%d.vert %.10Lg %.10Lg\n",b->n,ptr->p.x,ptr->p.y);
+        fprintf(fp,"box%d.vert %.10g %.10g\n",b->n,ptr->p.x,ptr->p.y);
     fprintf(fp,"\n");
 }
 
@@ -579,24 +579,24 @@ void readFaceGeom(FILE *fp, Face *f)
     /* Read face endpoints */
     sprintf(key,"face%d.p1",f->n);
     skipToKeyEnd(fp,key);
-    if( fscanf(fp,"%Lf %Lf",&f->p1.x,&f->p1.y) != 2 )
+    if( fscanf(fp,"%lf %lf",&f->p1.x,&f->p1.y) != 2 )
 		quit("readFaceGeom: Can't read %s\n",key);
 
     sprintf(key,"face%d.p2",f->n);
     skipToKeyEnd(fp,key);
-    if( fscanf(fp,"%Lf %Lf",&f->p2.x,&f->p2.y) != 2 )
+    if( fscanf(fp,"%lf %lf",&f->p2.x,&f->p2.y) != 2 )
 		quit("readFaceGeom: Can't read %s\n",key);
 
     /* Read face length */
     sprintf(key,"face%d.length",f->n);
     skipToKeyEnd(fp,key);
-    if( fscanf(fp,"%Lf",&f->len) != 1 || f->len <= 0.0 )
+    if( fscanf(fp,"%lf",&f->len) != 1 || f->len <= 0.0 )
 		quit("readFaceGeom: Can't read %s\n",key);
 
     /* Read face orientation */
     sprintf(key,"face%d.cs",f->n);
     skipToKeyEnd(fp,key);
-    if( fscanf(fp,"%Lf %Lf",&f->cos,&f->sin) != 2 )
+    if( fscanf(fp,"%lf %lf",&f->cos,&f->sin) != 2 )
 		quit("readFaceGeom: Can't read %s\n",key);
 
     /* Read indices of boxes to left and right */
@@ -635,19 +635,19 @@ void writeFaceGeom(FILE *fp, Face *f)
 
     if( writecomments )
         fprintf(fp,"# Start point of face\n");
-    fprintf(fp,"face%d.p1  %.10Lg %.10Lg\n",f->n,f->p1.x,f->p1.y);
+    fprintf(fp,"face%d.p1  %.10g %.10g\n",f->n,f->p1.x,f->p1.y);
 
     if( writecomments )
         fprintf(fp,"# End point of face\n");
-    fprintf(fp,"face%d.p2  %.10Lg %.10Lg\n",f->n,f->p2.x,f->p2.y);
+    fprintf(fp,"face%d.p2  %.10g %.10g\n",f->n,f->p2.x,f->p2.y);
 
     if( writecomments )
         fprintf(fp,"# Length of face\n");
-    fprintf(fp,"face%d.length  %.10Lg\n",f->n,f->len);
+    fprintf(fp,"face%d.length  %.10g\n",f->n,f->len);
 
     if( writecomments )
         fprintf(fp,"# Cos and Sin of angle from +ve x axis to normal to face\n");
-    fprintf(fp,"face%d.cs  %.10Lg %.10Lg\n",f->n,f->cos,f->sin);
+    fprintf(fp,"face%d.cs  %.10g %.10g\n",f->n,f->cos,f->sin);
 
     if( writecomments )
         fprintf(fp,"# Indices of boxes to left and right of face\n");

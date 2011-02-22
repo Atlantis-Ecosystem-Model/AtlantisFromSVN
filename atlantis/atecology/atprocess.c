@@ -147,7 +147,7 @@ static FPTYPE Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, FPTYPE
 	FPTYPE hN, xx;
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-		fprintf(bm->logFile, "nut_case = %d, micro_case = %d, amt_din = %.20Le, amt_si = %.20Le, amt_fe = %.20Le, KN_sp = %.20Le, KS_sp = %.20Le, KF_sp = %.20Le\n",
+		fprintf(bm->logFile, "nut_case = %d, micro_case = %d, amt_din = %.20e, amt_si = %.20e, amt_fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e\n",
 				nut_case, micro_case, amt_din, amt_si, amt_fe, KN_sp, KS_sp, KF_sp);
 	}
 	if (!micro_case) {
@@ -268,7 +268,7 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 
 		/**/
 		if (_isnan(EATINGinfo[preyGuildID][habitat])) {
-			fprintf(llogfp, "pred: %s, chrt: %d, prey: %s, EATINGinfo: %Le, spPREYinfo: %Le, prey_avail: %Le, prey_active: %Le, prey_eat: %Le\n",
+			fprintf(llogfp, "pred: %s, chrt: %d, prey: %s, EATINGinfo: %e, spPREYinfo: %e, prey_avail: %e, prey_active: %e, prey_eat: %e\n",
 					FunctGroupArray[predatorGuildID].groupCode, cohort, FunctGroupArray[preyGuildID].groupCode, EATINGinfo[preyGuildID][habitat],
 					spPREYinfo[preyGuildID][habitat], prey_avail, prey_active, prey_eat);
 		}
@@ -301,7 +301,7 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 
 		}
 
-		//fprintf(llogfp, "after %s - living_prey = %Le, prey_eat = %Le, prey_avail = %Le\n", FunctGroupArray[preyGuildID].groupCode, *living_prey, prey_eat, prey_avail);
+		//fprintf(llogfp, "after %s - living_prey = %e, prey_eat = %e, prey_avail = %e\n", FunctGroupArray[preyGuildID].groupCode, *living_prey, prey_eat, prey_avail);
 	}
 }
 
@@ -324,7 +324,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 		fprintf(
 				llogfp,
-				"EAT parameters: flagcase = %d, sp_id = %s, cohort = %d, sp = %.20Le, C_sp = %.20Le, mum_sp = %.20Le, KL_sp = %.20Le, KU_sp = %.20Le, vl_sp = %.20Le, ht_sp = %.20Le, E1_sp = %.20Le, E2_sp = %.20Le, EDL_sp = %.20Le, EDR_sp = %.20Le, sp_feed_while_spawn = %d,  sp_spawn_now = %d, chrt_mat = %.20Le\n",
+				"EAT parameters: flagcase = %d, sp_id = %s, cohort = %d, sp = %.20e, C_sp = %.20e, mum_sp = %.20e, KL_sp = %.20e, KU_sp = %.20e, vl_sp = %.20e, ht_sp = %.20e, E1_sp = %.20e, E2_sp = %.20e, EDL_sp = %.20e, EDR_sp = %.20e, sp_feed_while_spawn = %d,  sp_spawn_now = %d, chrt_mat = %.20e\n",
 				flagcase, FunctGroupArray[sp_id].groupCode, cohort, sp, C_sp, mum_sp, KL_sp, KU_sp, vl_sp, ht_sp, E1_sp, E2_sp, EDL_sp, EDR_sp, sp_feed_while_spawn, sp_spawn_now,
 				chrt_mat);
 	}
@@ -377,7 +377,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 		}
 	}
 
-	// fprintf(llogfp, "living_prey = %Le\n", living_prey);
+	// fprintf(llogfp, "living_prey = %e\n", living_prey);
 
 
 /*
@@ -387,22 +387,22 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 	living_prey += EATINGinfo[availfish_id][wc_id];
 	living_prey_sq += EATINGinfo[availfish_id][wc_id] * EATINGinfo[availfish_id][wc_id];
 
-	// fprintf(llogfp, "living_prey = %.20Le\n", living_prey);
+	// fprintf(llogfp, "living_prey = %.20e\n", living_prey);
 	//
 
-	// fprintf(llogfp, "living_prey = %Le\n", living_prey);
+	// fprintf(llogfp, "living_prey = %e\n", living_prey);
 	EATINGinfo[availcatch_id][wc_id] = spPREYinfo[availcatch_id][wc_id];
 	living_prey += EATINGinfo[availcatch_id][wc_id];
 	living_prey_sq += EATINGinfo[availcatch_id][wc_id] * EATINGinfo[availcatch_id][wc_id];
 
-	// fprintf(llogfp, "living_prey = %Le\n", living_prey);
+	// fprintf(llogfp, "living_prey = %e\n", living_prey);
 	//	if(sp_id == 3 && cohort == 3)
 	//		quit("");
-	//    printf("living_prey = %.14Le\n", living_prey);
-	//    printf("plant_prey = %.14Le\n", plant_prey);
-	//    printf("labdet = %.14Le\n", labdet);
-	//    printf("refdet = %.14Le\n", refdet);
-	//    printf("tot_prey = %.14Le\n", tot_prey);
+	//    printf("living_prey = %.14e\n", living_prey);
+	//    printf("plant_prey = %.14e\n", plant_prey);
+	//    printf("labdet = %.14e\n", labdet);
+	//    printf("refdet = %.14e\n", refdet);
+	//    printf("tot_prey = %.14e\n", tot_prey);
 
 	tot_prey = living_prey + plant_prey + labdet + refdet + small_num;
 	tot_prey_sq = living_prey_sq + (plant_prey * plant_prey) + (labdet * labdet) + (refdet * refdet);
@@ -627,14 +627,14 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
 			if (FunctGroupArray[i].isVertebrate == FALSE) {
 				for (habitat = wc_id; habitat <= epi_id; habitat++) {
-					fprintf(llogfp, "box: %d, pred %s eats %Le %s, wcLayerThick: %Le, smLayerThick: %Le, EATINGinfo: %Le, CLEAR: %Le\n", bm->current_box,
+					fprintf(llogfp, "box: %d, pred %s eats %e %s, wcLayerThick: %e, smLayerThick: %e, EATINGinfo: %e, CLEAR: %e\n", bm->current_box,
 							FunctGroupArray[sp_id].groupCode, spGRAZEinfo[i][habitat], FunctGroupArray[i].groupCode, wcLayerThick, smLayerThick,
 							EATINGinfo[i][habitat], CLEAR);
 				}
 			}
 		}
 		for (habitat = wc_id; habitat <= epi_id; habitat++) {
-			fprintf(llogfp, "box: %d, pred %s eats %Le preyfish, wcLayerThick: %Le, smLayerThick: %Le, EATINGinfo: %Le, CLEAR: %Le\n", bm->current_box,
+			fprintf(llogfp, "box: %d, pred %s eats %e preyfish, wcLayerThick: %e, smLayerThick: %e, EATINGinfo: %e, CLEAR: %e\n", bm->current_box,
 					FunctGroupArray[sp_id].groupCode, spGRAZEinfo[i][habitat], wcLayerThick, smLayerThick, EATINGinfo[i][habitat], CLEAR);
 		}
 	}
@@ -643,7 +643,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
 		fprintf(
 				llogfp,
-				"Eat outcomes: sp_id = %s, tot_prey = %.20Le, living_prey = %.20Le, plant_prey = %.20Le, labdet = %.20Le, refdet = %.20Le, spGRAZEinfo[availfish_id][wc_id] = %.20Le, spGRAZEinfo[availcatch_id][wc_id] = %.20Le, GrazeLive = %.20Le, CLEAR = %.20Le\n",
+				"Eat outcomes: sp_id = %s, tot_prey = %.20e, living_prey = %.20e, plant_prey = %.20e, labdet = %.20e, refdet = %.20e, spGRAZEinfo[availfish_id][wc_id] = %.20e, spGRAZEinfo[availcatch_id][wc_id] = %.20e, GrazeLive = %.20e, CLEAR = %.20e\n",
 				FunctGroupArray[sp_id].groupCode, tot_prey, living_prey, plant_prey, labdet, refdet, spGRAZEinfo[availfish_id][wc_id], spGRAZEinfo[availcatch_id][wc_id],
 				FunctGroupArray[sp_id].processProps[cohort].GrazeLive, FunctGroupArray[sp_id].processProps[cohort].CLEAR);
 	}
@@ -672,7 +672,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPT
 	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
 		fprintf(
 				llogfp,
-				"Invert_Activities, sp_id = %s, sp = %.20Le, E_SP = %.20Le, EDL_SP = %.20Le, EDR_SP = %.20Le, bact_DL = %.20Le, bact_DR = %.20Le, sedbact_DL = %.20Le, sedbact_DR = %.20Le, PB_scale = %.20Le, BB_scale = %.20Le, mL_other = %.20Le, SPgrazeLive = %.20Le, FDL_SP = %.20Le, DL = %.20Le, DR = %.20Le, DLsed = %.20Le, DRsed = %.20Le, mL_SP = %Le, mQ_SP = %Le\n\n ",
+				"Invert_Activities, sp_id = %s, sp = %.20e, E_SP = %.20e, EDL_SP = %.20e, EDR_SP = %.20e, bact_DL = %.20e, bact_DR = %.20e, sedbact_DL = %.20e, sedbact_DR = %.20e, PB_scale = %.20e, BB_scale = %.20e, mL_other = %.20e, SPgrazeLive = %.20e, FDL_SP = %.20e, DL = %.20e, DR = %.20e, DLsed = %.20e, DRsed = %.20e, mL_SP = %e, mQ_SP = %e\n\n ",
 				FunctGroupArray[guild].groupCode, SP, E_SP, EDL_SP, EDR_SP, bact_DL, bact_DR, sedbact_DL, sedbact_DR, PB_scale, BB_scale, mL_other,
 				FunctGroupArray[guild].processProps[cohort].GrazeLive, FDL_SP, DL, DR, DLsed, DRsed, mL_SP, mQ_SP);
 	}
@@ -757,7 +757,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPT
 	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
 		fprintf(
 				llogfp,
-				"Invert_Activities outcomes: sp_id = %s, SPgrazePB = %.20Le, SPgrazeBB = %.20Le, GrazeLive = %.20Le, mortality = %.20Le, grazing = %.20Le, growth = %.20Le, releaseNH = %.20Le, prodnDL = %.20Le, prodnDR = %.20Le\n",
+				"Invert_Activities outcomes: sp_id = %s, SPgrazePB = %.20e, SPgrazeBB = %.20e, GrazeLive = %.20e, mortality = %.20e, grazing = %.20e, growth = %.20e, releaseNH = %.20e, prodnDL = %.20e, prodnDR = %.20e\n",
 				FunctGroupArray[guild].groupCode, SPgrazePB, SPgrazeBB, FunctGroupArray[guild].processProps[cohort].GrazeLive,
 				FunctGroupArray[guild].processProps[cohort].mortality, FunctGroupArray[guild].processProps[cohort].grazing,
 				FunctGroupArray[guild].processProps[cohort].growth, FunctGroupArray[guild].processProps[cohort].releaseNH,
@@ -779,10 +779,9 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	FPTYPE prop_daylight;
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-	//if(sp_id == DFguild_id){
 		fprintf(
 				llogfp,
-				"Primary_Production parameters: sp_id = %d, micro_case = %d, lim_case = %d, macro_producer = %d, sp = %.20Le, DIN = %.20Le, NH = %.20Le, NO = %.20Le, Si = %.20Le, Fe = %.20Le, KN_sp = %.20Le, KS_sp = %.20Le, KF_sp = %.20Le, KI_sp = %.20Le, IRR = %.20Le, OPT_IRR_sp = %.20Le, mum_sp = %.20Le, E_sp = %.20Le, KLYS_sp = %.20Le, mL_other = %.20Le, SPmax = %.20Le, area_hab = %.20Le, mL_sp = %.20Le\n",
+				"Primary_Production parameters: sp_id = %d, micro_case = %d, lim_case = %d, macro_producer = %d, sp = %.20e, DIN = %.20e, NH = %.20e, NO = %.20e, Si = %.20e, Fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e, KI_sp = %.20e, IRR = %.20e, OPT_IRR_sp = %.20e, mum_sp = %.20e, E_sp = %.20e, KLYS_sp = %.20e, mL_other = %.20e, SPmax = %.20e, area_hab = %.20e, mL_sp = %.20e\n",
 				sp_id, micro_case, lim_case, macro_producer, sp, DIN, NH, NO, Si, Fe, FunctGroupArray[sp_id].speciesParams[KN_id],
 				FunctGroupArray[sp_id].speciesParams[KS_id], FunctGroupArray[sp_id].speciesParams[KF_id], FunctGroupArray[sp_id].speciesParams[KI_id], IRR,
 				FunctGroupArray[sp_id].invertProps->SP_IRR, FunctGroupArray[sp_id].processProps[0].mum, E_sp, FunctGroupArray[sp_id].speciesParams[KLYS_id],
@@ -798,7 +797,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	prop_daylight = bm->boxes[bm->current_box].prop_light_time;
 	hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].speciesParams[KI_id], FunctGroupArray[sp_id].invertProps->SP_IRR, prop_daylight);
 
-	//fprintf(llogfp, "hN_sp = %Le, hI_sp= %Le, eddy_strength = %Le, bm->eddy_scale = %Le\n",hN_sp, hI_sp, eddy_strength, bm->eddy_scale);
+	//fprintf(llogfp, "hN_sp = %e, hI_sp= %e, eddy_strength = %e, bm->eddy_scale = %e\n",hN_sp, hI_sp, eddy_strength, bm->eddy_scale);
 
 	/* eddy_strength is a value per box. Think this is read in from the bgm file?
 	 * Eddy_scale is an input parameter from the input biology file
@@ -858,17 +857,16 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 
 	/**
 	 if(bm->debug && ((bm->debug > debug_stock) && (sp_id == bm->which_check))){
-	 fprintf(llogfp,"sp: %s, uptakeNH: %Le, uptakeNO: %Le, uptakeSi: %Le\n",
+	 fprintf(llogfp,"sp: %s, uptakeNH: %e, uptakeNO: %e, uptakeSi: %e\n",
 	 FunctGroupArray[sp_id].groupCode, *sp_uptakeNH,  *sp_uptakeNO,  *sp_uptakeSi);
-	 fprintf(llogfp,"uptakeFE: %Le, growth: %Le, mort: %Le, lysis: %Le, scale_uptake: %Le\n",
+	 fprintf(llogfp,"uptakeFE: %e, growth: %e, mort: %e, lysis: %e, scale_uptake: %e\n",
 	 *sp_uptakeFe, *sp_growth, *sp_mortality, *sp_lysis, scale_uptake);
 	 }
 	 **/
-	//if(sp_id == DFguild_id){
-	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))){// || sp_id == PSguild_id) {
+	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))){
 		fprintf(
 				llogfp,
-				"Primary_Production outcomes: sp_id = %d, growth = %.20Le, uptakeNH = %.20Le, uptakeNO = %.20Le, uptakeSi = %.20Le, uptakeFe = %.20Le, mortality = %.20Le, lysis = %.20Le, maxPhagotrophy = %.20Le, hN_sp = %.20Le\n",
+				"Primary_Production outcomes: sp_id = %d, growth = %.20e, uptakeNH = %.20e, uptakeNO = %.20e, uptakeSi = %.20e, uptakeFe = %.20e, mortality = %.20e, lysis = %.20e, maxPhagotrophy = %.20e, hN_sp = %.20e\n",
 				sp_id, FunctGroupArray[sp_id].processProps[0].growth, FunctGroupArray[sp_id].invertProps->uptakeNH,
 				FunctGroupArray[sp_id].invertProps->uptakeNO, FunctGroupArray[sp_id].invertProps->uptakeSi, FunctGroupArray[sp_id].invertProps->uptakeFe,
 				FunctGroupArray[sp_id].processProps[0].mortality, FunctGroupArray[sp_id].processProps[0].lysis,
@@ -895,7 +893,7 @@ void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo
 		depth_scalar = 1.0;
 
 //	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-//		fprintf(llogfp, "Prey_Avail parameters: guild = %d, KDEP_sp = %Le, sDLscale = %Le, sDRscale = %Le, sDCscale = %Le, depth_scalar = %Le\n", guild, KDEP_sp,
+//		fprintf(llogfp, "Prey_Avail parameters: guild = %d, KDEP_sp = %e, sDLscale = %e, sDRscale = %e, sDCscale = %e, depth_scalar = %e\n", guild, KDEP_sp,
 //				boxLayerInfo->sDLscale, boxLayerInfo->sDRscale, boxLayerInfo->sDCscale, depth_scalar);
 //	}
 
@@ -918,7 +916,7 @@ void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo
 			case SED_BACT:
 				*avail_BB = depth_scalar;
 //				if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-//					fprintf(llogfp, "Prey_Avail avail_BB = %Le\n", *avail_BB);
+//					fprintf(llogfp, "Prey_Avail avail_BB = %e\n", *avail_BB);
 //				}
 				continue;
 				break;
@@ -941,7 +939,7 @@ void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo
 			}
 
 //			if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-//				fprintf(llogfp, "Prey_Avail prey = %d, biomass = %Le, avail = %Le\n", prey, biomass, spPREYinfo[prey][sed_id]);
+//				fprintf(llogfp, "Prey_Avail prey = %d, biomass = %e, avail = %e\n", prey, biomass, spPREYinfo[prey][sed_id]);
 //
 //			}
 		}
@@ -1236,11 +1234,11 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *ll
 				if ((bm->current_box == bm->last_box) && (bm->current_layer == 0)) {
 					yoysum = tot_yoy[sp][0];
 
-					fprintf(llogfp, "At %Le species %s has %Le YOY (avgbiom = %Le)\n", bm->dayt, FunctGroupArray[sp].groupCode, yoysum, yoysum / bm->nbox);
+					fprintf(llogfp, "At %e species %s has %e YOY (avgbiom = %e)\n", bm->dayt, FunctGroupArray[sp].groupCode, yoysum, yoysum / bm->nbox);
 				}
 
 				if (do_debug) {
-					fprintf(llogfp, "Time: %Le, %s box%d-%d spawned_biomass: %Le recruitcase: %d\n", bm->dayt, FunctGroupArray[sp].groupCode, bm->current_box,
+					fprintf(llogfp, "Time: %e, %s box%d-%d spawned_biomass: %e recruitcase: %d\n", bm->dayt, FunctGroupArray[sp].groupCode, bm->current_box,
 							bm->current_layer, spawned_biomass, recruit_sp);
 				}
 			}
@@ -1259,7 +1257,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *ll
 
 				/*
 				 if(do_debug){
-				 fprintf(llogfp,"Time: %Le, box%d-%d biomterm: %Le (adactive: %Le adsp: %Le), biomnewmat: %Le (jactive: %Le jsp: %Le), agematadj: %Le, dz: %Le\n",
+				 fprintf(llogfp,"Time: %e, box%d-%d biomterm: %e (adactive: %e adsp: %e), biomnewmat: %e (jactive: %e jsp: %e), agematadj: %e, dz: %e\n",
 				 bm->dayt, bm->current_box, bm->current_layer, biomass_terminal_class, ad_active, ad_sp, biomass_newly_mature, juv_active, juv_sp, age_mature_adjustment, bm->boxes[ij].dz[k] * bm->boxes[ij].area);
 				 }
 				 */
@@ -1307,7 +1305,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *ll
 
 			/**/
 			//	if(bm->debug && (((bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->which_check == sp))){
-			fprintf(llogfp, "Time: %Le %s box%d-%d jSPstart: %Le, aSPstart: %Le, jSPend: %Le, aSPend: %Le\n", bm->dayt, FunctGroupArray[sp].groupCode,
+			fprintf(llogfp, "Time: %e %s box%d-%d jSPstart: %e, aSPstart: %e, jSPend: %e, aSPend: %e\n", bm->dayt, FunctGroupArray[sp].groupCode,
 					bm->current_box, bm->current_layer, juv_sp, ad_sp, juv_sp + spawned_biomass - biomass_newly_mature, ad_sp + age_mature_adjustment);
 			//}
 			/**/
@@ -1327,7 +1325,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *ll
 
 					/*
 					 if(do_debug){
-					 fprintf(llogfp,"Time: %Le %s box%d-%d added j_sp: %Le, totjsp: %Le, a_sp: %Le, totasp: %Le\n",
+					 fprintf(llogfp,"Time: %e %s box%d-%d added j_sp: %e, totjsp: %e, a_sp: %e, totasp: %e\n",
 					 bm->dayt, FunctGroupArray[species].groupCode, bm->current_box, bm->current_layer, j_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area, FunctGroupArray[sp].tempINVpopratio[spawnchrt][juvbiom_id], a_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area, FunctGroupArray[sp].tempINVpopratio[spawnchrt][adbiom_id]);
 					 }
 					 */
@@ -1337,7 +1335,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *ll
 
 					/*
 					 if(do_debug){
-					 fprintf(llogfp,"Time: %Le %s box%d-%d added j_sp: %Le, totjsp: %Le, a_sp: %Le, totasp: %Le\n",
+					 fprintf(llogfp,"Time: %e %s box%d-%d added j_sp: %e, totjsp: %e, a_sp: %e, totasp: %e\n",
 					 bm->dayt, FunctGroupArray[species].groupCode, bm->current_box, bm->current_layer, j_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area, FunctGroupArray[sp].tempINVpopratio[agechrt][juvbiom_id], a_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area, FunctGroupArray[sp].tempINVpopratio[agechrt][adbiom_id]);
 					 }
 					 */
@@ -1386,7 +1384,7 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 					/*
 					 if(do_debug && spawnupdate){
 					 for(chrt=0; chrt<bm->FunctGroupArray[species].numCohorts; chrt++){
-					 fprintf(llogfp,"Time: %Le, %s doing %d with chrt: %d, startjpopratio: %Le (jsp: %Le), apopratio: %Le (asp: %Le)\n",
+					 fprintf(llogfp,"Time: %e, %s doing %d with chrt: %d, startjpopratio: %e (jsp: %e), apopratio: %e (asp: %e)\n",
 					 bm->dayt, FunctGroupArray[species].groupCode, i, chrt, INVpopratio[sp][chrt][juv_id], j_sp, INVpopratio[sp][chrt][adult_id], a_sp);
 					 }
 					 }
@@ -1424,7 +1422,7 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 					 in minpool sized buffer */
 					if ((FunctGroupArray[sp].INVpopratio[cohort][juv_id] > 1.0 + bm->min_pool) || (FunctGroupArray[sp].INVpopratio[cohort][adult_id] > 1.0
 							+ bm->min_pool))
-						quit("Error in invert aging (jratio: %Le, aratio: %Le)\n", FunctGroupArray[sp].INVpopratio[cohort][juv_id],
+						quit("Error in invert aging (jratio: %e, aratio: %e)\n", FunctGroupArray[sp].INVpopratio[cohort][juv_id],
 								FunctGroupArray[sp].INVpopratio[cohort][adult_id]);
 
 					/* Update (rescale) other age classes so still sum to one.
@@ -1490,7 +1488,7 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 					}
 					/*
 					 if(do_debug){
-					 fprintf(llogfp,"Time: %Le, %s end chrt: %d, jpopratio: %Le, apopratio: %Le\n",
+					 fprintf(llogfp,"Time: %e, %s end chrt: %d, jpopratio: %e, apopratio: %e\n",
 					 bm->dayt, FunctGroupArray[species].groupCode, i, INVpopratio[sp][i][juv_id], INVpopratio[sp][i][adult_id]);
 					 }
 					 */
@@ -1673,8 +1671,8 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 		}
 
 		if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-			fprintf(llogfp, "bm->FishingResults[nf][Catch_result_id] = %Le\n", bm->FishingResults[nf][Catch_result_id]);
-			fprintf(llogfp, "bm->FishingResults[nf][Discards_result_id] = %Le\n", bm->FishingResults[nf][Discards_result_id]);
+			fprintf(llogfp, "Group %s - bm->FishingResults[%s][Catch_result_id] = %e\n", FunctGroupArray[guild].groupCode, FisheryArray[nf].fisheryCode, bm->FishingResults[nf][Catch_result_id]);
+			fprintf(llogfp, "bm->FishingResults[%s][Discards_result_id] = %e\n", FisheryArray[nf].fisheryCode, bm->FishingResults[nf][Discards_result_id]);
 		}
 	}
 	if (FunctGroupArray[guild].isVertebrate == FALSE) {

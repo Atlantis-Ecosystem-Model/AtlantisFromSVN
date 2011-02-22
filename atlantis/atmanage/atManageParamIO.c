@@ -56,7 +56,7 @@ void ReadPrescribedEffortDistributionXML(MSEBoxModel *bm, char *fileName, xmlNod
 
 			for (b = 0; b < bm->nbox; b++) {
 				bm->Effort_hdistrib[b][fisheryIndex][season - 1] = values[b];
-				//fprintf(bm->logFile, "bm->Effort_hdistrib[%d][%d][%d] = %Le\n", b, fisheryIndex, season, bm->Effort_hdistrib[b][fisheryIndex][season]);
+				//fprintf(bm->logFile, "bm->Effort_hdistrib[%d][%d][%d] = %e\n", b, fisheryIndex, season, bm->Effort_hdistrib[b][fisheryIndex][season]);
 			}
 
 			free(values);

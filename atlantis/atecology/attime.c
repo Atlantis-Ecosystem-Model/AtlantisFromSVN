@@ -301,7 +301,7 @@ FPTYPE Projection_GetLatitude(MSEBoxModel *bm, FPTYPE x_coord, FPTYPE y_coord) {
 	/* Use the proj4 or sjwlib code to do the tranformation */
 	mpInverse(bm->projection, x_coord, y_coord, &lat, &lon);
 
-	//printf("x_coord = %Le, y_coord = %Le, lat - %Le, lon = %Le\n", x_coord, y_coord, lat, lon);
+	//printf("x_coord = %e, y_coord = %e, lat - %e, lon = %e\n", x_coord, y_coord, lat, lon);
 
 	return lat;
 }
@@ -328,7 +328,7 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, FPTYPE timeleft, FPTYPE modeldt)
 	/* Now use that and current latitude to calculate day length */
 	for (b = 0; b < bm->nbox; b++) {
 		latitude = Projection_GetLatitude(bm, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
-		//fprintf(bm->logFile, "latitude = %Le\n", latitude);
+		//fprintf(bm->logFile, "latitude = %e\n", latitude);
 
 		D = 24.0 - (24.0 / PI) * acos((sin(0.8333 * PI / 180.0) + sin(latitude * PI / 180.0) * sin(P)) / cos(latitude * PI / 180.0) * cos(P));
 		D_in_sec = D * 3600.0;
@@ -356,7 +356,7 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, FPTYPE timeleft, FPTYPE modeldt)
 				bm->boxes[b].prop_light_time = prop_light;
 			}
 		}
-		//fprintf(bm->logFile, "bm->boxes[b].prop_light_time = %.20Le\n", bm->boxes[b].prop_light_time);
+		//fprintf(bm->logFile, "bm->boxes[b].prop_light_time = %.20e\n", bm->boxes[b].prop_light_time);
 	}
 	return;
 }

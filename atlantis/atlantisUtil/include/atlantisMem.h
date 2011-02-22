@@ -8,16 +8,16 @@
  *
  * You will need to find and replace the following:
  *
- * %Le - change to %Le
- * %Lf - change to %Lf
- *%.10Lf%.10Lf
- *%.20Le%.20Le
+ * %e - change to %e
+ * %f - change to %f
+ *%.10f%.10f
+ *%.20e%.20e
  */
 
 #ifndef ATLANTISMEM_H_
 #define ATLANTISMEM_H_
 
-#define _ATLANTIS_LONG_DOUBLE
+//#define _ATLANTIS_LONG_DOUBLE
 
 #ifdef  _ATLANTIS_LONG_DOUBLE
 //#define FPTYPE  long double
@@ -56,6 +56,12 @@
 
 #define alloc4d d_alloc4d
 #define free4d d_free4d
+
+#define alloc5d d_alloc5d
+#define free5d d_free5d
+
+#define alloc6d d_alloc6d
+#define free6d d_free6d
 
 #endif  /* defined(FPTYPE) */
 

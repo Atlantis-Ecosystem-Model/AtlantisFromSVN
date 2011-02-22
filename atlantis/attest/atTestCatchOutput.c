@@ -163,18 +163,18 @@ void testCatchOutput(MSEBoxModel *bm)
 
 
 //                    if(fabs(summedCohortCatch[t][b] - totalCatch[t][b]) > small_num)
-//                        printf("testCatchOutput-catch- TOTCATCH.nc (%Le) != the sum of the cohort values in CATCH.nc (%Le) for (%d) %s, t = %d, b = %d\n", totalCatch[t][b], summedCohortCatch[t][b], fgIndex, FunctGroupArray[fgIndex].fullName, t, b);
+//                        printf("testCatchOutput-catch- TOTCATCH.nc (%e) != the sum of the cohort values in CATCH.nc (%e) for (%d) %s, t = %d, b = %d\n", totalCatch[t][b], summedCohortCatch[t][b], fgIndex, FunctGroupArray[fgIndex].fullName, t, b);
 //
 //
 //                    if(fabs(summedCohortDiscard[t][b] - totalDiscard[t][b]) > small_num)
-//                        printf("testCatchOutput-discard- TOTCATCH.nc (%Le) != the sum of the cohort values in CATCH.nc (%Le) for (%d) %s, t = %d, b = %d\n", totalDiscard[t][b], summedCohortDiscard[t][b], fgIndex, FunctGroupArray[fgIndex].fullName, t, b);
+//                        printf("testCatchOutput-discard- TOTCATCH.nc (%e) != the sum of the cohort values in CATCH.nc (%e) for (%d) %s, t = %d, b = %d\n", totalDiscard[t][b], summedCohortDiscard[t][b], fgIndex, FunctGroupArray[fgIndex].fullName, t, b);
 //
 
                 }
-//                printf("%s catchTotal at %d = %Le\n", FunctGroupArray[fgIndex].fullName, t, catchTotal);
-//                printf("%s catchCohortTotal at %d = %Le\n", FunctGroupArray[fgIndex].fullName, t, catchCohortTotal);
-//                printf("%s discardTotal at %d = %Le\n", FunctGroupArray[fgIndex].fullName, t, discardTotal);
-//                printf("%s discardCohortTotal at %d = %Le\n", FunctGroupArray[fgIndex].fullName, t, discardCohortTotal);
+//                printf("%s catchTotal at %d = %e\n", FunctGroupArray[fgIndex].fullName, t, catchTotal);
+//                printf("%s catchCohortTotal at %d = %e\n", FunctGroupArray[fgIndex].fullName, t, catchCohortTotal);
+//                printf("%s discardTotal at %d = %e\n", FunctGroupArray[fgIndex].fullName, t, discardTotal);
+//                printf("%s discardCohortTotal at %d = %e\n", FunctGroupArray[fgIndex].fullName, t, discardCohortTotal);
 //
                 /* Add the total for this timestep to the grand total */
                 catchGrandTotal += catchTotal;
@@ -184,10 +184,10 @@ void testCatchOutput(MSEBoxModel *bm)
                 discardCohortGrandTotal += discardCohortTotal;
             }
 
-            printf("%s catch grand total = %Le\n", FunctGroupArray[fgIndex].fullName, catchGrandTotal);
-            printf("%s catch cohort grand total = %Le\n", FunctGroupArray[fgIndex].fullName, catchCohortGrandTotal);
-            printf("%s discard grand total = %Le\n", FunctGroupArray[fgIndex].fullName, discardGrandTotal);
-            printf("%s discard cohort grand total = %Le\n", FunctGroupArray[fgIndex].fullName, discardCohortGrandTotal);
+            printf("%s catch grand total = %e\n", FunctGroupArray[fgIndex].fullName, catchGrandTotal);
+            printf("%s catch cohort grand total = %e\n", FunctGroupArray[fgIndex].fullName, catchCohortGrandTotal);
+            printf("%s discard grand total = %e\n", FunctGroupArray[fgIndex].fullName, discardGrandTotal);
+            printf("%s discard cohort grand total = %e\n", FunctGroupArray[fgIndex].fullName, discardCohortGrandTotal);
 
         }//if
     } //for

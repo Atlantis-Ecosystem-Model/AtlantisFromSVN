@@ -519,7 +519,7 @@ int tsMultiCheck(int ntsfiles, TimeSeries *tsfiles, char *var, FPTYPE tstart, FP
 			return 0;
 		} else {
 			if (!((tstart >= f_tstart) && (tstop <= f_tstop)))
-				warn("tsMultiCheck: The variable '%s' does not span the\ntimeseries files for the time range %.10Lg to %.10Lg (%.10Lg to %.10Lg).\n", var,
+				warn("tsMultiCheck: The variable '%s' does not span the\ntimeseries files for the time range %.10g to %.10g (%.10g to %.10g).\n", var,
 						tstart, tstop, f_tstart, f_tstop);
 		}
 	} else {

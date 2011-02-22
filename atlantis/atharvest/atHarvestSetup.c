@@ -415,7 +415,7 @@ void Build_Fishery_Species_Linkage(MSEBoxModel *bm, FILE *llogfp) {
 				/* Dynamic catch - catability is used to test for this */
 				q = bm->SP_FISHERYprms[sp][nf][q_id];
 
-				//printf("species %d, nf = %d, flagimposecatch = %d, flagF = %d, q = %Le\n", sp, nf, flagimposecatch, flagF, q);
+				//printf("species %d, nf = %d, flagimposecatch = %d, flagF = %d, q = %e\n", sp, nf, flagimposecatch, flagF, q);
 
 				if (flagimposecatch > 0 || flagF > 0 || q > 0) {
 					FisherySpeciesCatchFlags[sp][nf] = TRUE;
@@ -568,7 +568,7 @@ void Calculate_Age_Vulnerability(MSEBoxModel *bm, FILE *llogfp) {
 
 					sel = Get_Selectivity(bm, sp, stage, nf, li, sel_curve, 0.0, 0.0);
 
-					//fprintf(llogfp, "For %s-%d in %s get sel = %Le\n", FunctGroupArray[sp].groupCode, chrt, FisheryArray[nf].fisheryCode, sel);
+					//fprintf(llogfp, "For %s-%d in %s get sel = %e\n", FunctGroupArray[sp].groupCode, chrt, FisheryArray[nf].fisheryCode, sel);
 
 					/* 50% vulnerability to the fisheries */
 					if ((sel > 0.50) && (chrt < age50)) {
@@ -583,7 +583,7 @@ void Calculate_Age_Vulnerability(MSEBoxModel *bm, FILE *llogfp) {
 				}
 			}
 			if (verbose) {
-				fprintf(llogfp, "For %s setting Vage50 = %Le, Vage95 = %Le\n", FunctGroupArray[sp].groupCode, FunctGroupArray[sp].speciesParams[Age50pcntV_id],
+				fprintf(llogfp, "For %s setting Vage50 = %e, Vage95 = %e\n", FunctGroupArray[sp].groupCode, FunctGroupArray[sp].speciesParams[Age50pcntV_id],
 						FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
 			}
 		}

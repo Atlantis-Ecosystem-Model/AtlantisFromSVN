@@ -297,7 +297,7 @@ void init_from_bm_dump(char* fname, tr2ex* e)
     /* read boundary polyline */
     e->boundary = createpolyline();
     skipToKeyStart(f,"bnd_vert");
-    while (fscanf(f, "bnd_vert %Le %Le ", &p.x, &p.y) == 2)
+    while (fscanf(f, "bnd_vert %e %e ", &p.x, &p.y) == 2)
 	addtoend(e->boundary, p);
 
     if (verbose)

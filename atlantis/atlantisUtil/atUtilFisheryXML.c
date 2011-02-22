@@ -204,7 +204,7 @@ static FPTYPE Get_Fisheries_Node_Value(char *fileName, xmlNodePtr parent, int pa
 	value = Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode) / paramStruct[paramID].divider;
 
 	if (verbose > 1)
-		printf("Fishery parameter: %s = %Le\n", FisheryArray[fisheryIndex].fisheryCode, value);
+		printf("Fishery parameter: %s = %e\n", FisheryArray[fisheryIndex].fisheryCode, value);
 
 	Check_Value(FisheryArray[fisheryIndex].fisheryCode, value, paramStruct[paramID].checkType);
 

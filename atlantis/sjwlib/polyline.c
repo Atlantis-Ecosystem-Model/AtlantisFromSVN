@@ -382,7 +382,7 @@ readpolyline(FILE *fp, polyline *pl)
     pl->start = NULL;
     pl->end = NULL;
     more = 1;
-    while( more && sscanf(line,"%Lf %Lf",&p.x,&p.y) == 2 ) {
+    while( more && sscanf(line,"%lf %lf",&p.x,&p.y) == 2 ) {
 	addtoend(pl,p);
 	if( fgets(line,MAXLINELEN,fp) == NULL )
 	    more = 0;
@@ -746,7 +746,7 @@ plotpolyline(FILE *fp, polyline pl)
 	    fprintf(fp,"moredat\n");
 	    n = 0;
 	}
-	fprintf(fp,"%Le %Le DP\n",ptr->p.x, ptr->p.y);
+	fprintf(fp,"%e %e DP\n",ptr->p.x, ptr->p.y);
     }
 
     fprintf(fp,"enddat\n");

@@ -37,7 +37,7 @@
 
 
  21/05/2008 Bec Gorton
- Added extra %Le to fprintf on line 1439 to get rid of compiler warning.
+ Added extra %e to fprintf on line 1439 to get rid of compiler warning.
 
  26-05-2008 Bec Gorton
  Changed all references from bm->VERTind to the tracer arrays associated with
@@ -98,7 +98,7 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 
 				/***/
 				//if((k == FPO_id) &&  (bm->Discards[ij][sp][n] > 0))
-				//					fprintf(llogfp, "Time: %Le, %s %s box-%d TotCumCatch: %Le, Discards: %Le \n",
+				//					fprintf(llogfp, "Time: %e, %s %s box-%d TotCumCatch: %e, Discards: %e \n",
 				//						bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[n].fisheryCode, ij,
 				//						TotCumCatch[sp][n] * bm->X_CN * mg_2_kg,
 				//						bm->Discards[ij][sp][n] * bm->X_CN * mg_2_kg);
@@ -117,7 +117,7 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 
 					/**/
 					//	if((k == FPO_id) && (bm->RecCatch[n][k] > 0))
-					//					fprintf(llogfp, "Time: %Le, %s %s box-%d TotCumCatch: %Le Discards: %Le \n",
+					//					fprintf(llogfp, "Time: %e, %s %s box-%d TotCumCatch: %e Discards: %e \n",
 					//					bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[n].fisheryCode, ij,
 					//					TotCumCatch[sp][n] * bm->X_CN * mg_2_kg,
 					//					bm->Discards[ij][sp][n] * bm->X_CN * mg_2_kg);
@@ -139,7 +139,7 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 
 				/**/
 				//if((k == FPO_id) && (bm->RecCatch[n][k] > 0))
-				//					fprintf(llogfp, "Time: %Le, %s %s box-%d TotCumCatch: %Le reccatch: %Le \n",
+				//					fprintf(llogfp, "Time: %e, %s %s box-%d TotCumCatch: %e reccatch: %e \n",
 				//						bm->dayt, FunctGroupArray[sp].groupCode,
 				//						FisheryArray[recfish_id].fisheryCode, n,
 				//						TotCumCatch[sp][recfish_id] * bm->X_CN * mg_2_kg,
@@ -197,11 +197,11 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 				bm->TotCumBiCatch[sp][n] += bm->Catch[ij][sp][n][nl];
 				bm->CumCatch[sp][n][ij][nl] += bm->Catch[ij][sp][n][nl];
 
-				//fprintf(bm->logFile, "bm->TripCatch[%s][n] = %Le\n", FunctGroupArray[sp].groupCode, bm->TripCatch[sp][n]);
+				//fprintf(bm->logFile, "bm->TripCatch[%s][n] = %e\n", FunctGroupArray[sp].groupCode, bm->TripCatch[sp][n]);
 
 				/**
 				 if(strcmp(FunctGroupArray[sp].groupCodesp, "BMD") == 0) &&  bm->Catch[ij][k][n][nl] > 0)
-				 fprintf(llogfp, "Time: %Le, %s %s box-%d-%d uncorrectTotCumCatch: %Le, TotCumCatch: %Le TotCumBiCatch: %Le, CumCatch: %Le, Catch: %Le\n",
+				 fprintf(llogfp, "Time: %e, %s %s box-%d-%d uncorrectTotCumCatch: %e, TotCumCatch: %e TotCumBiCatch: %e, CumCatch: %e, Catch: %e\n",
 				 bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[n].fisheryCode,
 				 ij, nl,
 				 TotCumCatch[sp][n],
@@ -369,14 +369,14 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 	} else
 		do_debug_econ_orig = 0;
 
-	//fprintf(llogfp,"Time: %Le, %s, do_debug_orig: %d (debug: %d which_check: %s, checkbox: %d, checkstart: %Le, checkstop: %Le\n",
+	//fprintf(llogfp,"Time: %e, %s, do_debug_orig: %d (debug: %d which_check: %s, checkbox: %d, checkstart: %e, checkstop: %e\n",
 	//	bm->dayt, bm->spNAME[guildcase], do_debug_orig, bm->debug, bm->spNAME[bm->which_check], bm->checkbox, bm->checkstart, bm->checkstop);
 
 	if (verbose > 1)
 		printf("Fishing and Bycatch\n");
 
 	if (do_debug_orig || do_debug_dis_orig)
-		fprintf(llogfp, "Fishing and bycatch %d:%d, SC = %.20Le, RC = %.20Le, NUMS = %.20Le\n", guildcase, chrt, SC, RC, NUMS);
+		fprintf(llogfp, "Fishing and bycatch %d:%d, SC = %.20e, RC = %.20e, NUMS = %.20e\n", guildcase, chrt, SC, RC, NUMS);
 
 	flagspfish = 1;
 
@@ -513,7 +513,7 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 		}
 
 		//if(do_debug)
-		//fprintf(llogfp, "Catch Outcomes %s:%d SPtoFC = %.20Le\n", FunctGroupArray[sp].groupCode, chrt, SPtoFC);
+		//fprintf(llogfp, "Catch Outcomes %s:%d SPtoFC = %.20e\n", FunctGroupArray[sp].groupCode, chrt, SPtoFC);
 
 		/* Fisheries discarding - assumes all discards are dead
 		 * This is the proportion caught that is discarded
@@ -532,7 +532,7 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 
 		/**/
 		if (!(_finite(*waste))) {
-			fprintf(llogfp, "Time: %Le, %d-%d %s-%d (sp%d-cat%d) %s waste: %Le, loatDetFC final: %Le (FCtoDR: %Le, SPtoFC: %Le, prop_dis_dead: %Le)\n", bm->dayt,
+			fprintf(llogfp, "Time: %e, %d-%d %s-%d (sp%d-cat%d) %s waste: %e, loatDetFC final: %e (FCtoDR: %e, SPtoFC: %e, prop_dis_dead: %e)\n", bm->dayt,
 					bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, chrt, sp, guildcase, FisheryArray[nf].fisheryCode, (*waste), loadDetFC,
 					FCtoDR, SPtoFC, prop_dis_dead);
 
@@ -570,7 +570,7 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 
 		/**
 		 if(do_debug){
-		 fprintf(llogfp,"diff: %Le, catchsum: %Le vs actsum: %Le, Time: %Le, %s-%d box%d-%d\n",
+		 fprintf(llogfp,"diff: %e, catchsum: %e vs actsum: %e, Time: %e, %s-%d box%d-%d\n",
 		 (CatchSum[guildcase][tsactcatch_id] - CatchSum[guildcase][tscocatch_id]) * bm->X_CN * mg_2_tonne, CatchSum[guildcase][tsactcatch_id] * bm->X_CN * mg_2_tonne, CatchSum[guildcase][tscocatch_id] * bm->X_CN * mg_2_tonne, bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, bm->current_box, bm->current_layer);
 		 }
 		 **/
@@ -578,13 +578,13 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 		/**/
 
 		//		if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
-		//			fprintf(llogfp,"time: %Le, sp: %s, chrt: %d, nf: %s, box: %d-%d, Catchsum: %Le (vs quota: %Le), DiscardSum: %Le\n",
+		//			fprintf(llogfp,"time: %e, sp: %s, chrt: %d, nf: %s, box: %d-%d, Catchsum: %e (vs quota: %e), DiscardSum: %e\n",
 		//				bm->dayt, FunctGroupArray[sp].groupCode, chrt, FisheryArray[nf].fisheryCode, bm->current_box, bm->current_layer, CatchSum[sp][tscocatch_id], bm->TACamt[sp][nf][now_id] * kg_2_mg / bm->X_CN, CatchSum[sp][tscodiscard_id]);
-		//			fprintf(llogfp,"time: %Le, fishres: %Le, totbiom: %Le, SPtoFC: %Le, Wgt: %Le, bm->cell_vol: %Le, fishing: %Le, discards: %Le, loadDetFC: %Le prop_dis_dead: %Le, survivors: %Le, FCtoDR: %Le\n",
+		//			fprintf(llogfp,"time: %e, fishres: %e, totbiom: %e, SPtoFC: %e, Wgt: %e, bm->cell_vol: %e, fishing: %e, discards: %e, loadDetFC: %e prop_dis_dead: %e, survivors: %e, FCtoDR: %e\n",
 		//				bm->dayt, FishingRes[nf][Catch_result_id], Biom * bm->cell_vol, SPtoFC, Wgt, bm->cell_vol, fishing, discards, loadDetFC, prop_dis_dead, survivors, FCtoDR);
-		//			fprintf(llogfp,"(quota: %Le, TripCatch: %Le, catch_allowed: %Le, TotCumCatch: %Le, prop_within: %Le)\n",
+		//			fprintf(llogfp,"(quota: %e, TripCatch: %e, catch_allowed: %e, TotCumCatch: %e, prop_within: %e)\n",
 		//				quota, bm->TripCatch[sp][nf], bm->SP_FISHERYprms[guildcase][nf][catch_allowed], bm->TotCumCatch[sp][nf], bm->prop_within);
-		//			fprintf(llogfp,"Effort[%d][%d]: %Le, sel: %Le, p_fished: %Le, q: %Le, FCvol: %Le, FCescape: %Le\n",
+		//			fprintf(llogfp,"Effort[%d][%d]: %e, sel: %e, p_fished: %e, q: %e, FCvol: %e, FCescape: %e\n",
 		//				 bm->current_box, nf, bm->Effort[bm->current_box][nf], sel, p_fished, q, FCvol, FCescape);
 		//		}
 
@@ -630,7 +630,7 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 	//	fprintf(bm->logFile, "FC_likeREEF = %d, FC_likeFLAT = %d, FC_likeSOFT = %d, FC_likeCANYON = %d\n", FC_likeREEF, FC_likeFLAT, FC_likeSOFT, FC_likeCANYON);
 	//	fprintf(bm->logFile, "check1 = %d, check2 = %d, check3 = %d, check4 = %d\n", check1, check2, check3, check4);
 	//
-	//	fprintf(bm->logFile, "b = %d, bm->coveramt[bm->FLATcover_id][b] = %Le, bm->coveramt[bm->REEFcover_id][b] = %Le, bm->coveramt[bm->SOFTcover_id][b] = %Le, bm->coveramt[bm->CANYONcover_id][b] = %Le\n", b, bm->coveramt[bm->FLATcover_id][b], bm->coveramt[bm->REEFcover_id][b], bm->coveramt[bm->SOFTcover_id][b], bm->coveramt[bm->CANYONcover_id][b]);
+	//	fprintf(bm->logFile, "b = %d, bm->coveramt[bm->FLATcover_id][b] = %e, bm->coveramt[bm->REEFcover_id][b] = %e, bm->coveramt[bm->SOFTcover_id][b] = %e, bm->coveramt[bm->CANYONcover_id][b] = %e\n", b, bm->coveramt[bm->FLATcover_id][b], bm->coveramt[bm->REEFcover_id][b], bm->coveramt[bm->SOFTcover_id][b], bm->coveramt[bm->CANYONcover_id][b]);
 	newvalue = (sp_likeFLAT * FC_likeFLAT * bm->coveramt[bm->FLATcover_id][b]) + (sp_likeREEF * FC_likeREEF * bm->coveramt[bm->REEFcover_id][b]) + (sp_likeSOFT
 			* FC_likeSOFT * bm->coveramt[bm->SOFTcover_id][b]);
 	//		* 	(sp_likeCANYON * FC_likeCANYON * (1 + bm->coveramt[bm->CANYONcover_id][b]))
@@ -1342,8 +1342,8 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 			}
 		}
 	}
-	//	fprintf(bm->logFile, "p_fish_origi[%d][%d][%d][%d] = %Le\n", b, sp, stage, nf, p_fish_origi[b][sp][stage][nf]);
-	//	fprintf(bm->logFile, "newvalue = %Le\n", newvalue);
+	//	fprintf(bm->logFile, "p_fish_origi[%d][%d][%d][%d] = %e\n", b, sp, stage, nf, p_fish_origi[b][sp][stage][nf]);
+	//	fprintf(bm->logFile, "newvalue = %e\n", newvalue);
 	//
 	//	if(newvalue !=  p_fish_origi[b][sp][stage][nf])
 	//		quit("Different value\n");
@@ -1470,7 +1470,7 @@ void Harvest_Update_Habitat_Overlap(MSEBoxModel *bm, int b) {
 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isImpacted == TRUE) {
-					//fprintf(bm->logFile, "P_scale = %Le\n", P_scale);
+					//fprintf(bm->logFile, "P_scale = %e\n", P_scale);
 					P_orig = p_fish_origi[b][sp][stage][nf];
 					newP = P_scale * P_orig;
 
@@ -1604,7 +1604,7 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 					if (FunctGroupArray[sp].isTAC == TRUE) {
 						for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 							TotCumCatch[sp][nf] += bm->Catch[ij][sp][nf][k];
-							//fprintf(llogfp, "TotCumCatch[%d][%d] = %Le\n", sp, nf, TotCumCatch[sp][nf]);
+							//fprintf(llogfp, "TotCumCatch[%d][%d] = %e\n", sp, nf, TotCumCatch[sp][nf]);
 						}
 					}
 				}

@@ -315,8 +315,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 			) {
 				FunctGroupArray[groupIndex].isConsumer = TRUE;
-
 			}
+			if(FunctGroupArray[groupIndex].isConsumer != FunctGroupArray[groupIndex].isPredator )
+					quit("Difference in isConsumer and isPredator\n");
 
 			/* Check to see if phytoplankton - */
 			FunctGroupArray[groupIndex].isWCActiveOnly = FALSE;

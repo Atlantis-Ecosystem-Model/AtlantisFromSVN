@@ -69,7 +69,7 @@ colourtable *readCT(char *fname)
         FPTYPE v, r, g, b;
 
         if(line[0]!='#' && line[0]!=0) {
-	    if( sscanf(line,"%Lf %Lf %Lf %Lf",&v,&r,&g,&b)!= 4 )
+	    if( sscanf(line,"%lf %lf %lf %lf",&v,&r,&g,&b)!= 4 )
 		quit("readCT: Can't read table values\n");
             p->v[i] = v;
             p->r[i] = r;

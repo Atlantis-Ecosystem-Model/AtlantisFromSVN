@@ -202,7 +202,7 @@ int strtosecs(char *str, FPTYPE *sec)
     FPTYPE v;
     char u[MAXLINELEN];
 
-    n = sscanf(str,"%Lf %s",&v,u);
+    n = sscanf(str,"%lf %s",&v,u);
 
     if( n < 1 )
 	/* Can't read anything */
