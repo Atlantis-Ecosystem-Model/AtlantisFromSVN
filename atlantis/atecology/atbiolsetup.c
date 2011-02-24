@@ -296,7 +296,7 @@ void SetupInvade(MSEBoxModel *bm);
 void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp);
 void FreeHomeRangeStructures(MSEBoxModel *bm);
 
-void setpSPVERTeat(MSEBoxModel *bm,int guild, int prey, FPTYPE *array)
+void setpSPVERTeat(MSEBoxModel *bm,int guild, int prey, double *array)
 {
 	bm->pSPVERTeat[guild][prey][0][0] = array[prey];
 	bm->pSPVERTeat[guild][prey][0][1] = array[prey];
@@ -341,7 +341,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		spmig = 0, spmigrate = 0, age_mat = 0,
 		check_for_ts = 0,
 		checkspot = 0, done_it = 0, done_itA;
-	FPTYPE sum = 0;
+	double sum = 0;
 
 
 	FILE *infile;
@@ -940,7 +940,6 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 				if(FunctGroupArray[fgIndex].sp_geo_move == FALSE)
 					continue;
 
-				b = FunctGroupArray[fgIndex].moveID;
 				for(i=0; i<3; i++){
 					spmigrate = (int)(bm->SP_prms[fgIndex][num_migrate_id]);
 
@@ -1603,8 +1602,8 @@ void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
 
 		sprintf(Varname[id+2*numwcvar].name, "%s %s", epinamelist[ij].name, "in epi");
 
-//		if(verbose > 1)
-//			fprintf(llogfp, "Found %s, %d\n", Varname[id+2*numwcvar].name, id);
+		if(verbose > 1)
+			fprintf(llogfp, "Found %s, %d\n", Varname[id+2*numwcvar].name, id);
 
 		Fluxflag[id+2*numwcvar] = epinamelist[ij].Flux;
 		Tolflag[id+2*numwcvar] = epinamelist[ij].Tol;
@@ -1923,11 +1922,10 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	int nvertsp = bm->K_num_vert_sp;
 	int ncohorts = bm->K_num_cohorts;
 	int nstock = bm->K_num_stocks_per_sp;
-	FPTYPE sp_abund = 0, diffs = 0, sumstock = 0, regtot = 0;
-	FPTYPE reScaleValue = 0;
+	double sp_abund = 0, diffs = 0, sumstock = 0, regtot = 0;
+	double reScaleValue = 0;
 	int fgIndex, cohort, localised_recruit;
-    FPTYPE biomass;
-    int vertebratesActive = FALSE;
+    double biomass;
 
 	/* Initialise size spectra parameters */
 	bm->smallID = -1;
@@ -1976,7 +1974,6 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 
 		if(bm->boxes[ij].type != BOUNDARY){
 			diff = bm->wcnz - bm->boxes[ij].nz;
-
 			for(k=0; k<bm->boxes[ij].nz; k++){	// loop through each layer in this box.
 				relk = k + diff;
 
@@ -2097,7 +2094,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 
                                     bm->totbiom[sp] += biomass;
                                     bm->initreg_prop[sp][nreg] += biomass;
-                                    //fprintf(llogfp, "ij = %d, k = %d, bm->initreg_prop[%d][nreg] = %.20e\n", ij, k, sp, bm->initreg_prop[sp][nreg]);
+                                   // fprintf(llogfp, "ij = %d, k = %d, bm->initreg_prop[%d][nreg] = %.20e\n", ij, k, sp, bm->initreg_prop[sp][nreg]);
 
                                 }
 
@@ -2201,7 +2198,6 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 			mid = 1;
 
 		if(flag_sp){
-			vertebratesActive = TRUE;
 			for(n=0; n<ncohorts; n++){
 
 
@@ -2348,16 +2344,14 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	/* Check size spectra parameters make sense */
 	// COMMENTED OUT FOR MARIES MODEL
 
-	if(vertebratesActive){
-		if(bm->smallID < 0)
-			quit("No suitable small vertebrate found for size spectra (smallID: %d)\n", bm->smallID);
-		if(bm->largeID < 0)
-			quit("No suitable large vertebrate found for size spectra (largeID: %d)\n", bm->largeID);
-		if(!bm->smallsize)
-			quit("smallest vertebrate (%s) has zero size\n", bm->spNAME[bm->smallID]);
-		if(!bm->largesize)
-			quit("Largest vertebrate (%s) has zero size\n", bm->spNAME[bm->largeID]);
-	}
+	if(bm->smallID < 0)
+		quit("No suitable small vertebrate found for size spectra (smallID: %d)\n", bm->smallID);
+	if(bm->largeID < 0)
+		quit("No suitable large vertebrate found for size spectra (largeID: %d)\n", bm->largeID);
+	if(!bm->smallsize)
+		quit("smallest vertebrate (%s) has zero size\n", bm->spNAME[bm->smallID]);
+	if(!bm->largesize)
+		quit("Largest vertebrate (%s) has zero size\n", bm->spNAME[bm->largeID]);
 
 	for(sp=0; sp<nvertsp; sp++){
 		bm->calcNstart[sp][expect_id] = bm->calcNstart[sp][hist_id];
@@ -2379,14 +2373,13 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Output name of smallest and largest vertebrates */
 	// COMMENTED OUT FOR MARIES MODEL
-	if(vertebratesActive){
-		fprintf(llogfp,"%s is smallest vertebrate (at %e kg) - SN: %e, RN: %e\n",
-			bm->spNAME[bm->smallID], bm->smallsize * bm->X_CN * mg_2_kg, initVERTinfo[bm->smallID][bm->K_num_cohorts-1][SN_id], initVERTinfo[bm->smallID][bm->K_num_cohorts-1][RN_id]);
-		printf("%s is smallest vertebrate (at %e kg)\n", bm->spNAME[bm->smallID], bm->smallsize * bm->X_CN * mg_2_kg);
-		fprintf(llogfp,"%s is largest vertebrate (at %e kg) - SN: %e, RN: %e\n",
-			bm->spNAME[bm->largeID], bm->largesize * bm->X_CN * mg_2_kg, initVERTinfo[bm->largeID][bm->K_num_cohorts-1][SN_id], initVERTinfo[bm->largeID][bm->K_num_cohorts-1][RN_id]);
-		printf("%s is largest vertebrate (at %e kg)\n", bm->spNAME[bm->largeID], bm->largesize * bm->X_CN * mg_2_kg);
-	}
+	fprintf(llogfp,"%s is smallest vertebrate (at %e kg) - SN: %e, RN: %e\n",
+		bm->spNAME[bm->smallID], bm->smallsize * bm->X_CN * mg_2_kg, initVERTinfo[bm->smallID][bm->K_num_cohorts-1][SN_id], initVERTinfo[bm->smallID][bm->K_num_cohorts-1][RN_id]);
+	printf("%s is smallest vertebrate (at %e kg)\n", bm->spNAME[bm->smallID], bm->smallsize * bm->X_CN * mg_2_kg);
+	fprintf(llogfp,"%s is largest vertebrate (at %e kg) - SN: %e, RN: %e\n",
+		bm->spNAME[bm->largeID], bm->largesize * bm->X_CN * mg_2_kg, initVERTinfo[bm->largeID][bm->K_num_cohorts-1][SN_id], initVERTinfo[bm->largeID][bm->K_num_cohorts-1][RN_id]);
+	printf("%s is largest vertebrate (at %e kg)\n", bm->spNAME[bm->largeID], bm->largesize * bm->X_CN * mg_2_kg);
+
 	spmig = -1;
 	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++)
 	{
@@ -2611,33 +2604,33 @@ void FreeBiolParamArrays(MSEBoxModel *bm)
 	if( verbose > 1 )
 		printf("Freeing pFC\n");
 
-	free1d(pFCPINi);
-	free1d(pFCWHTi);
-	free1d(pFCWHSi);
+	d_free1d(pFCPINi);
+	d_free1d(pFCWHTi);
+	d_free1d(pFCWHSi);
 
 	if( verbose > 1 )
 		printf("Freeing pPREY for inverts\n");
 
-	free1d(pPREYZGi);
-	free1d(pPREYZLi);
-	free1d(pPREYZMi);
-	free1d(pPREYZSi);
-	free1d(pPREYDFi);
-	free1d(pPREYBDi);
-	free1d(pPREYBOi);
-	free1d(pPREYBCi);
-	free1d(pPREYBFSi);
-	free1d(pPREYBFFi);
-	free1d(pPREYBFDi);
-	free1d(pPREYBGi);
-	free1d(pPREYCEP1i);
-	free1d(pPREYCEP2i);
-	free1d(pPREYPWN1i);
-	free1d(pPREYPWN2i);
-	free1d(pPREYBMSi);
-	free1d(pPREYBMLi);
-	free1d(pPREYBMDi);
-	free1d(KMIGa_INVERTi);
+	d_free1d(pPREYZGi);
+	d_free1d(pPREYZLi);
+	d_free1d(pPREYZMi);
+	d_free1d(pPREYZSi);
+	d_free1d(pPREYDFi);
+	d_free1d(pPREYBDi);
+	d_free1d(pPREYBOi);
+	d_free1d(pPREYBCi);
+	d_free1d(pPREYBFSi);
+	d_free1d(pPREYBFFi);
+	d_free1d(pPREYBFDi);
+	d_free1d(pPREYBGi);
+	d_free1d(pPREYCEP1i);
+	d_free1d(pPREYCEP2i);
+	d_free1d(pPREYPWN1i);
+	d_free1d(pPREYPWN2i);
+	d_free1d(pPREYBMSi);
+	d_free1d(pPREYBMLi);
+	d_free1d(pPREYBMDi);
+	d_free1d(KMIGa_INVERTi);
 
 
 
@@ -2648,48 +2641,48 @@ void FreeBiolParamArrays(MSEBoxModel *bm)
 	if( verbose > 1 )
 		printf("Freeing Tchange\n");
 
-	free1d(Tchange_starti);
-	free1d(Tchange_periodi);
-	free1d(Tchange_multi);
-	free1d(vertTchange_multi);
+	d_free1d(Tchange_starti);
+	d_free1d(Tchange_periodi);
+	d_free1d(Tchange_multi);
+	d_free1d(vertTchange_multi);
 
 	if( verbose > 1 )
 		printf("Freeing Schange\n");
 
-	free1d(Schange_starti);
-	free1d(Schange_periodi);
-	free1d(Schange_multi);
-	free1d(vertSchange_multi);
+	d_free1d(Schange_starti);
+	d_free1d(Schange_periodi);
+	d_free1d(Schange_multi);
+	d_free1d(vertSchange_multi);
 
 	if( verbose > 1 )
 		printf("Freeing REEFchange, FLATchange and SOFTchange\n");
 
-	free1d(REEFchange_starti);
-	free1d(REEFchange_periodi);
-	free1d(REEFchange_multi);
-	free1d(FLATchange_starti);
-	free1d(FLATchange_periodi);
-	free1d(FLATchange_multi);
-	free1d(SOFTchange_starti);
-	free1d(SOFTchange_periodi);
-	free1d(SOFTchange_multi);
+	d_free1d(REEFchange_starti);
+	d_free1d(REEFchange_periodi);
+	d_free1d(REEFchange_multi);
+	d_free1d(FLATchange_starti);
+	d_free1d(FLATchange_periodi);
+	d_free1d(FLATchange_multi);
+	d_free1d(SOFTchange_starti);
+	d_free1d(SOFTchange_periodi);
+	d_free1d(SOFTchange_multi);
 
-	free1d(VERTday_CEPi);
-	free1d(VERTnight_CEPi);
-	free1d(VERTday_PWNi);
-	free1d(VERTnight_PWNi);
-	free1d(VERTday_ZGi);
-	free1d(VERTnight_ZGi);
-	free1d(VERTday_ZLi);
-	free1d(VERTnight_ZLi);
-	free1d(VERTday_ZMi);
-	free1d(VERTnight_ZMi);
-	free1d(VERTday_ZSi);
-	free1d(VERTnight_ZSi);
+	d_free1d(VERTday_CEPi);
+	d_free1d(VERTnight_CEPi);
+	d_free1d(VERTday_PWNi);
+	d_free1d(VERTnight_PWNi);
+	d_free1d(VERTday_ZGi);
+	d_free1d(VERTnight_ZGi);
+	d_free1d(VERTday_ZLi);
+	d_free1d(VERTnight_ZLi);
+	d_free1d(VERTday_ZMi);
+	d_free1d(VERTnight_ZMi);
+	d_free1d(VERTday_ZSi);
+	d_free1d(VERTnight_ZSi);
 
 
 	//if(bm->K_num_stocks_per_sp > 1)
-	free1d(regIDi);
+	d_free1d(regIDi);
 
 	return;
 }
@@ -2705,9 +2698,9 @@ void FreeBiolParamArrays(MSEBoxModel *bm)
  *	Output: returned value of the parameter, or 0.0 if it's not found.
  *
  *****************************************************************************/
-FPTYPE  readValue(int localecotest, int reg, FILE *infile, int entry_type, char *valueName)
+double  readValue(int localecotest, int reg, FILE *infile, int entry_type, char *valueName)
 {
-	FPTYPE	value = 0, base = 0, diff = 0;
+	double	value = 0, base = 0, diff = 0;
     char	ch,  buf[200], seps[] = " ,\t\n";
     char	*varstr, *valuestr;
     int		buflen = 200;
@@ -2734,8 +2727,7 @@ FPTYPE  readValue(int localecotest, int reg, FILE *infile, int entry_type, char 
 				}
 				if (localecotest > 2)
 					printf("Ecosystem parameter: %s = %s\n", varstr, valuestr);
- 				value = (FPTYPE) atof(valuestr);
- 				//sscanf(valuestr, "%lf",&value);
+ 				value = (double) atof(valuestr);
 				if (value < 0.0 && reg)
 					quit("Error: Parameter %s with an invalid value: %e\n", varstr, value);
 
@@ -2786,14 +2778,14 @@ FPTYPE  readValue(int localecotest, int reg, FILE *infile, int entry_type, char 
 int readModelBioParameter(MSEBoxModel *bm, char *filename)
 {
 	FILE	*infile;
-	FPTYPE  numsec = 86400.0;		/* number of seconds in a day */
-    FPTYPE  numsechr = 3600.0;		/* number of seconds in a hour */
+	double  numsec = 86400.0;		/* number of seconds in a day */
+    double  numsechr = 3600.0;		/* number of seconds in a hour */
 	int  counter = 0;					/* spare counter for use when reading in arrays */
 	int  numbox = bm->nbox;
 	int  numlayer = bm->wcnz;
 	int  invcohort = bm->K_num_invcohorts;
 	int  sp = 0 , verifcounter = 0, i = 0;
-	FPTYPE nset = 0, base = 0, diff = 0;
+	double nset = 0, base = 0, diff = 0;
 	int guild;
 	char	str[100];
 
@@ -2857,8 +2849,8 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->flagsenesce = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagsenesce");
 	bm->flagtsforcerecruit = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagtsforcerecruit");
 
-//	if((bm->flagmodeltemp == 1) && (bm->flaghemisphere == 1))
-//		quit("Regression temperature model only works in southern hemisphere.  You have set flagmodeltemp = 1.\n");
+	if((bm->flagmodeltemp == 1) && (bm->flaghemisphere == 1))
+		quit("Regression temperature model only works in southern hemisphere.  You have set flagmodeltemp = 1.\n");
 
 	/* The default Q10 value */
 	Q10 = readValue(bm->ecotest, 1, infile, no_checking, "Q10");
@@ -2878,7 +2870,6 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 
 	free(checkFlags);
 
-
 	// Calculate the number of active functional groups.
 	bm->num_active_funcGroups = 0;
 	for(i = 0; i < bm->K_num_vert_sp; i++)
@@ -2897,7 +2888,6 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 			&ecolArrayHashSize,
 			"atEcolsetup"
 			);
-
 
 	gen_nut_case = bm->flagnut;
 
@@ -3433,7 +3423,6 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	printf("**");
 	fflush(stdout);
 
-
 /* Detritus handling parameters (transfer rates to sediment by filter feeders,
 and reference levels for omnivores supplementing on detritus) */
 	k_trans = readValue(bm->ecotest, 1, infile, no_checking, "k_trans");
@@ -3609,7 +3598,6 @@ and reference levels for omnivores supplementing on detritus) */
 	printf("**");
 	fflush(stdout);
 
-
 	/** Waste related **********************************************************************************************/
 
 /* Seabird sloppy feeding */
@@ -3759,7 +3747,6 @@ and reference levels for omnivores supplementing on detritus) */
 	if(fclose(infile) != 0)
 		quit("Failed to close the biology input file\n");
 
-
 	return TRUE;
 }
 
@@ -3830,123 +3817,123 @@ void freeEcology(MSEBoxModel *bm)
 	i_free1d(DiagBioflag);
 	i_free1d(DiagActiveflag);
 
-	free1d(Ylocal);
-	free1d(DYlocal);
-	free2d(VERTabund_check);
-	free2d(VERTembryo);
-	free2d(VERTembryoOld);
-	free2d(VERTfoodAnim);
-	free2d(VERTfoodPlant);
-	free2d(VERTfoodDead);
+	d_free1d(Ylocal);
+	d_free1d(DYlocal);
+	d_free2d(VERTabund_check);
+	d_free2d(VERTembryo);
+	d_free2d(VERTembryoOld);
+	d_free2d(VERTfoodAnim);
+	d_free2d(VERTfoodPlant);
+	d_free2d(VERTfoodDead);
 
 
-	free3d(VERTinfo);
-	free1d(adults_spawning);
+	d_free3d(VERTinfo);
+	d_free1d(adults_spawning);
 	i_free1d(Age_Now);
-	free4d(AGEnewden);
-	free3d(AGE_stock_struct_prop);
-	free3d(BEDchange);
-	free1d(BED_scale);
-	free2d(boxden);
-	free5d(boxVERTpopratio);
+	d_free4d(AGEnewden);
+	d_free3d(AGE_stock_struct_prop);
+	d_free3d(BEDchange);
+	d_free1d(BED_scale);
+	d_free2d(boxden);
+	d_free5d(boxVERTpopratio);
 	i_free1d(COVERid);
 	i_free1d(cover2guild);
-	free4d(currentden);
+	d_free4d(currentden);
 	i_free2d(DIET_check);
 
-	free4d(distribVERT_VERTICAL);
-	free3d(distribINVERT_VERTICAL);
-	free4d(distrib_VERTICAL);
+	d_free4d(distribVERT_VERTICAL);
+	d_free3d(distribINVERT_VERTICAL);
+	d_free4d(distrib_VERTICAL);
 	i_free1d(EndDay);
 	i_free1d(EndDayOld);
-	free1d(EATINGinfo);
+	d_free1d(EATINGinfo);
 	i_free1d(epiPREYid);
 	i_free1d(epiSPnid2guild);
-	free1d(FEEDinfo);
-	free1d(GRAZEinfo);
-	free1d(IndSpawn);
-	free3d(init_stock_struct_prop);
+	d_free1d(FEEDinfo);
+	d_free1d(GRAZEinfo);
+	d_free1d(IndSpawn);
+	d_free3d(init_stock_struct_prop);
 	i_free2d(initDATES);
-	free3d(initVERTinfo);
-	free3d(INVpopratio);
+	d_free3d(initVERTinfo);
+	d_free3d(INVpopratio);
 	i_free2d(Inv_Spawn_Now);
 	i_free2d(Inv_Age_Now);
-	free2d(KDENR);
-	free3d(KMIGa_i);
-	free2d(leftden);
-	free4d(MigIOBox);
-	free4d(MigrateIO);
+	d_free2d(KDENR);
+	d_free3d(KMIGa_i);
+	d_free2d(leftden);
+	d_free4d(MigIOBox);
+	d_free4d(MigrateIO);
 	i_free3d(MigrateAway);
 	i_free3d(MigrateBack);
 	i_free1d(MOVEid);
 	//i_free1d(MIGRATEid);
-	free4d(Migration);
-	free2d(MIGrecruit);
-	free4d(newden);
+	d_free4d(Migration);
+	d_free2d(MIGrecruit);
+	d_free4d(newden);
 	i_free2d(nSTOCK);
-	free3d(num_recruits);
-	free3d(num_recruits_old);
-	free2d(preyamt);
-	free1d(PREYinfo);
-	free3d(prop_mig);
-	free3d(pSTOCK);
-	free2d(recSTOCK);
-	free1d(ratioA);
+	d_free3d(num_recruits);
+	d_free3d(num_recruits_old);
+	d_free2d(preyamt);
+	d_free1d(PREYinfo);
+	d_free3d(prop_mig);
+	d_free3d(pSTOCK);
+	d_free2d(recSTOCK);
+	d_free1d(ratioA);
 	i_free1d(readytospawn);
 	i_free2d(recover_help);
-	free1d(recover_help_set);
-	free2d(recruit_vdistrib);
+	d_free1d(recover_help_set);
+	d_free2d(recruit_vdistrib);
 	i_free1d(RecruitPeriod);
 	i_free1d(RecruitPeriodOld);
-	free3d(recVERTpopratio);
-	free2d(roc);
+	d_free3d(recVERTpopratio);
+	d_free2d(roc);
 
 	if(Schange_max_num > 0)
-		free2d(Schange);
-	free3d(shiftVERT);
+		d_free2d(Schange);
+	d_free3d(shiftVERT);
 	i_free1d(shiftVERTON);
-	free1d(sizeMinMax);
+	d_free1d(sizeMinMax);
 
-	free1d(sp_amt);
+	d_free1d(sp_amt);
 	i_free1d(Spawn_Now);
 	i_free2d(spMinMax);
 	i_free1d(spAGE_PREYid);
 	i_free1d(spPREYid);
 
-	free2d(spSTOCKprop);
+	d_free2d(spSTOCKprop);
 	i_free1d(StartDay);
 	i_free1d(StartDayOld);
 	i_free2d(starve_vert);
-	free2d(stock_prop);
-	free2d(sumSTOCK);
-	free2d(Tchange);
-	free2d(tempdistrib);
-	free3d(tempINVpopratio);
-	free1d(totboxden);
-	free2d(totden);
-	free1d(tot_new_mat);
-	free2d(totprop_mig);
-	free2d(totrecruit);
-	free1d(totroc);
-	free1d(tot_SSB);
-	free2d(tot_yoy);
-	free1d(TotVERT);
-	free3d(Vchange);
+	d_free2d(stock_prop);
+	d_free2d(sumSTOCK);
+	d_free2d(Tchange);
+	d_free2d(tempdistrib);
+	d_free3d(tempINVpopratio);
+	d_free1d(totboxden);
+	d_free2d(totden);
+	d_free1d(tot_new_mat);
+	d_free2d(totprop_mig);
+	d_free2d(totrecruit);
+	d_free1d(totroc);
+	d_free1d(tot_SSB);
+	d_free2d(tot_yoy);
+	d_free1d(TotVERT);
+	d_free3d(Vchange);
 	i_free1d(Wrap);
 	i_free1d(WrapOld);
 	i_free2d(InvertMOVEID);
 	free(Varname);
 	free(DiagVarname);
 
-	free1d(Time_Age_CEPi);
-	free1d(Time_Age_PWNi);
-	free1d(Time_Spawn_CEPi);
-	free1d(Time_Spawn_PWNi);
-	free1d(Box_degradedi);
+	d_free1d(Time_Age_CEPi);
+	d_free1d(Time_Age_PWNi);
+	d_free1d(Time_Spawn_CEPi);
+	d_free1d(Time_Spawn_PWNi);
+	d_free1d(Box_degradedi);
 
 	if(bm->InvadeArray)
-		free2d(bm->InvadeArray);
-	free5d(LinearMortChange);
+		d_free2d(bm->InvadeArray);
+	d_free5d(LinearMortChange);
 	i_free3d(numMortChanges);
 
 
@@ -3987,7 +3974,6 @@ void setupParamStrings()
 
 	sprintf(paramStrings[catcheater_id], "%s", "catcheater");
 
-	sprintf(paramStrings[flagactive_id], "%s", "flag_day");
 	sprintf(paramStrings[Kcov_juv_id], "%s", "Kcov_juv_");
 	sprintf(paramStrings[Bcov_juv_id], "%s", "Bcov_juv_");
 	sprintf(paramStrings[Kcov_ad_id], "%s", "Kcov_ad_");
@@ -4159,7 +4145,7 @@ void preLoadArrayAllocation(MSEBoxModel *bm)
 	totalNumberDiagVars = numdiagvar+numfstatvar;
 
 	/* Build global vectors ******************************************************************
-	Using sjwlib routines for FPTYPEs and ints but spell it out in standard c for Name case */
+	Using sjwlib routines for doubles and ints but spell it out in standard c for Name case */
 
 	/* Now those for the eco libraries */
 	Fluxflag = (int *)i_alloc1d(totalNumberDynVars);
@@ -4170,8 +4156,8 @@ void preLoadArrayAllocation(MSEBoxModel *bm)
 	DiagTolflag = (int *)i_alloc1d(totalNumberDiagVars);
 	DiagBioflag = (int *)i_alloc1d(totalNumberDiagVars);
 	DiagActiveflag = (int *)i_alloc1d(totalNumberDiagVars);
-	Ylocal = (FPTYPE *)alloc1d(totalNumberVars);
-	DYlocal = (FPTYPE *)alloc1d(totalNumberVars);
+	Ylocal = (double *)d_alloc1d(totalNumberVars);
+	DYlocal = (double *)d_alloc1d(totalNumberVars);
 
 
 	sizevar = (size_t) sizeof(Name)*(totalNumberDynVars);
@@ -4228,17 +4214,17 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	*/
 
 	/* Arrays - listed in alphabetical order for ease of access */
-	adults_spawning = (FPTYPE *)alloc1d(nstock);
+	adults_spawning = (double *)d_alloc1d(nstock);
 
 	Age_Now = AllocInit1DArrayInt(nvertsp, 0);
 	AGEnewden = AllocInit4DArrayDouble(ncells, nlayer, ncohorts, nvertsp, 0.0);
-	AGE_stock_struct_prop = (FPTYPE ***)alloc3d(nstock, ncohorts, nvertsp);
+	AGE_stock_struct_prop = (double ***)d_alloc3d(nstock, ncohorts, nvertsp);
 
 	bm->agingVERT = AllocInit4DArrayDouble(3, nstock, ncohorts, nvertsp, 0.0);
 	bm->agingMIG = AllocInit2DArrayDouble(ncohorts, nvertsp, 0.0);
 
 	// No initial values are set. These are set in InitiliseArrays.
-	BEDchange = (FPTYPE ***)alloc3d(3, BEDchange_max_num, K_num_sed_type);
+	BEDchange = (double ***)d_alloc3d(3, BEDchange_max_num, K_num_sed_type);
 	BED_scale = AllocInit1DArrayDouble(K_num_sed_type, 1.0);
 	boxden = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
 	boxVERTpopratio = AllocInit5DArrayDouble(maxspage,ncohorts,nvertsp, nlayer, ncells, 0.0);
@@ -4250,12 +4236,12 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 
 	EndDay = AllocInit1DArrayInt(nvertsp, 0);
 	EndDayOld = AllocInit1DArrayInt(nvertsp, 0);
-	EATINGinfo = (FPTYPE *)alloc1d(nprey);
+	EATINGinfo = (double *)d_alloc1d(nprey);
 	epiPREYid = AllocInit1DArrayInt(K_num_epi_prey, 0);
 	epiSPnid2guild = (int *)i_alloc1d(K_num_epi_prey);
 
-	FEEDinfo = (FPTYPE *)alloc1d(nprey);
-	GRAZEinfo = (FPTYPE *)alloc1d(nprey);
+	FEEDinfo = (double *)d_alloc1d(nprey);
+	GRAZEinfo = (double *)d_alloc1d(nprey);
 	IndSpawn = AllocInit1DArrayDouble(ncohorts, 0.0);
 
 	init_stock_struct_prop = AllocInit3DArrayDouble(nstock, ncohorts, nvertsp, 0.0);
@@ -4263,7 +4249,7 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 
 	bm->initreg_prop = AllocInit2DArrayDouble(bm->K_num_reg, ntotsp+1, 0.0);
 	initVERTinfo = AllocInit3DArrayDouble(3, ncohorts, nvertsp, 0.0);
-	INVpopratio = (FPTYPE ***)alloc3d(2,ninvcohort,K_num_inv_aging);
+	INVpopratio = (double ***)d_alloc3d(2,ninvcohort,K_num_inv_aging);
 	Inv_Spawn_Now = AllocInit2DArrayInt(bm->K_num_invcohorts,K_num_inv_aging, 0);
 	Inv_Age_Now = AllocInit2DArrayInt(bm->K_num_invcohorts,K_num_inv_aging, 0);
 
@@ -4290,10 +4276,10 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	num_recruits_old = AllocInit3DArrayDouble(nvertsp, bm->wcnz, bm->nbox, 0.0);
 
 	preyamt = AllocInit2DArrayDouble(ncells, i, 0.0);
-	PREYinfo = (FPTYPE *)alloc1d(nprey);
+	PREYinfo = (double *)d_alloc1d(nprey);
 	prop_mig = AllocInit3DArrayDouble(3,ncohorts,nvertsp, 0.0);
 
-	ratioA = (FPTYPE *)alloc1d(bm->K_num_fisheries);
+	ratioA = (double *)d_alloc1d(bm->K_num_fisheries);
 	readytospawn = AllocInit1DArrayInt(nvertsp, 0);
 	recover_help = AllocInit2DArrayInt(2,nvertsp, 0);
 	recover_help_set = AllocInit1DArrayDouble(nvertsp, 0.0);
@@ -4301,13 +4287,13 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	RecruitPeriod = AllocInit1DArrayInt(nvertsp, 0);
 	RecruitPeriodOld = AllocInit1DArrayInt(nvertsp, 0);
 
-	recVERTpopratio = (FPTYPE ***)alloc3d(maxspage,nvertsp,nstock);
+	recVERTpopratio = (double ***)d_alloc3d(maxspage,nvertsp,nstock);
 	bm->regID = AllocInit1DArrayInt(bm->nbox, 0);
 	bm->reg_prop = AllocInit2DArrayDouble(bm->K_num_reg, ntotsp+1, 0.0);
 	roc = AllocInit2DArrayDouble(ncohorts, ncells, 0.0);
 
 	if(Schange_max_num > 0)
-		Schange = (FPTYPE **)alloc2d(3, Schange_max_num);
+		Schange = (double **)d_alloc2d(3, Schange_max_num);
 	shiftVERT = AllocInit3DArrayDouble(3, ncohorts, nvertsp, 0.0);
 	shiftVERTON = AllocInit1DArrayInt(nvertsp, 0);
 	sizeMinMax = AllocInit1DArrayDouble(4, 0.0);
@@ -4316,31 +4302,31 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	spMinMax = AllocInit2DArrayInt(4, nvertsp, 0);
 	spAGE_PREYid = (int *)i_alloc1d(nprey);
 	spPREYid = (int *)i_alloc1d(nprey);
-	spSTOCKprop = (FPTYPE **)alloc2d(ncohorts, nstock);
+	spSTOCKprop = (double **)d_alloc2d(ncohorts, nstock);
 	StartDay = AllocInit1DArrayInt(nvertsp, 0);
 	StartDayOld = AllocInit1DArrayInt(nvertsp, 0);
 	starve_vert = AllocInit2DArrayInt(ncells, nvertsp, 0);
-	bm->stock_struct_prop = (FPTYPE ***)alloc3d(nstock, ncohorts, nvertsp);
-	stock_prop = (FPTYPE **)alloc2d(nstock, nvertsp);
-	sumSTOCK = (FPTYPE **)alloc2d(maxspage, nstock);
+	bm->stock_struct_prop = (double ***)d_alloc3d(nstock, ncohorts, nvertsp);
+	stock_prop = (double **)d_alloc2d(nstock, nvertsp);
+	sumSTOCK = (double **)d_alloc2d(maxspage, nstock);
 
-	Tchange = (FPTYPE **)alloc2d(3, Tchange_max_num);
-	tempdistrib = (FPTYPE **)alloc2d(2, bm->wcnz);
+	Tchange = (double **)d_alloc2d(3, Tchange_max_num);
+	tempdistrib = (double **)d_alloc2d(2, bm->wcnz);
 	tempINVpopratio = AllocInit3DArrayDouble(invert_reprod_prm,ninvcohort,K_num_inv_aging, 0.0);
-	bm->tempVERTpopratio = (FPTYPE ****)alloc4d(maxspage,ncohorts,nvertsp,nstock);
+	bm->tempVERTpopratio = (double ****)d_alloc4d(maxspage,ncohorts,nvertsp,nstock);
 	bm->totbiom = AllocInit1DArrayDouble(ntotsp+1, 0.0);
-	//bm->totbiom = (FPTYPE *)alloc1d(ntotsp+1);	// The +1 is for DIN
-	tot_SSB = (FPTYPE *)alloc1d(ntotsp+1);	// Use same size as totbiom as can initialise it quickly
+	//bm->totbiom = (double *)d_alloc1d(ntotsp+1);	// The +1 is for DIN
+	tot_SSB = (double *)d_alloc1d(ntotsp+1);	// Use same size as totbiom as can initialise it quickly
 	totboxden = AllocInit1DArrayDouble(ncohorts, 0.0);
 	totden = AllocInit2DArrayDouble(ncohorts, nvertsp, 0.0);
-	tot_new_mat = (FPTYPE *)alloc1d(ncohorts);
+	tot_new_mat = (double *)d_alloc1d(ncohorts);
 	totprop_mig = AllocInit2DArrayDouble(ncohorts,nvertsp, 0.0);
 	totrecruit = AllocInit2DArrayDouble(nstock,nvertsp, 0.0);
-	tot_yoy = (FPTYPE **)alloc2d(nstock, nvertsp);
+	tot_yoy = (double **)d_alloc2d(nstock, nvertsp);
 	totroc = AllocInit1DArrayDouble(ncohorts, 0.0);
 	TotVERT = AllocInit1DArrayDouble(nvertsp, 0.0);
 
-	Vchange = (FPTYPE ***)alloc3d(2, bm->wcnz, Vchange_max_num);
+	Vchange = (double ***)d_alloc3d(2, bm->wcnz, Vchange_max_num);
 
 	Wrap = AllocInit1DArrayInt(nvertsp, 0);
 	WrapOld = AllocInit1DArrayInt(nvertsp, 0);
@@ -4352,7 +4338,7 @@ void allocatePoprations(MSEBoxModel *bm)
 {
 	int i, k, ij, b;
 	int sp, update_popratio;
-	FPTYPE totsum;
+	double totsum;
 	int sp_stock_type, stock_id, diff, relk;
 
 /* Do the actual initial allocations. If no popratios readin then simply assign numbers
@@ -4446,7 +4432,7 @@ void allocatePoprations(MSEBoxModel *bm)
 		}
 
 		/* Free readinpopratio as no longer needed */
-		free4d(readinpopratio);
+		d_free4d(readinpopratio);
 	}
 }
 
@@ -4458,7 +4444,7 @@ void allocatePoprations(MSEBoxModel *bm)
 void SetupInvade(MSEBoxModel *bm)
 {
 	int b = 0, chkbox = 0, nb = 0, ndist = 0, k = 0, sp_move = 0;
-	FPTYPE xdiff = 0.0, ydiff = 0.0, avgdist = 0.0, basedt = 0.0, dt = 0.0,
+	double xdiff = 0.0, ydiff = 0.0, avgdist = 0.0, basedt = 0.0, dt = 0.0,
 		dist_step1 = 0.0, maxdist = 0.0, nsteps = 0.0;
 
 	/* Don't bother setting things up if never invading or can't spread as have zero speed */
@@ -4577,14 +4563,14 @@ void FreeHomeRangeStructures(MSEBoxModel *bm)
 		for(sp=0; sp<bm->K_num_tot_sp; sp++){
 			i_free1d(bm->boxes[b].HomeRangeInfo[sp].ids);
 
-			free1d(bm->boxes[b].HomeRangeInfo[sp].rangewgt);
-			free2d(bm->boxes[b].HomeRangeInfo[sp].rangenum);
+			d_free1d(bm->boxes[b].HomeRangeInfo[sp].rangewgt);
+			d_free2d(bm->boxes[b].HomeRangeInfo[sp].rangenum);
 
 		}
 		free(bm->boxes[b].HomeRangeInfo);
 	}
 
-	free3d(bm->HomeRangeTotal);
+	d_free3d(bm->HomeRangeTotal);
 
 }
 
@@ -4597,7 +4583,7 @@ void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp)
 	int b = 0, sp = 0, sp_ddepend_move, n = 0, den = 0, k = 0, bb = 0, chkbox = 0, idnum = 0,
 		ij = 0, nij = 0, rij = 0, last_checked = 0, new_checked = 0, more_to_do = 0,
 		sides_covered = 0, start_box = 0, surrounded = 0;
-	FPTYPE totarea = 0.0, dist = 0.0;
+	double totarea = 0.0, dist = 0.0;
 	int *connected;
 	connected = AllocInit1DArrayInt(bm->nbox, 0);
 
@@ -4776,8 +4762,8 @@ void SetupHomeRanges(MSEBoxModel *bm, FILE *llogfp)
 
 	for(b=0; b<bm->nbox; b++){
 		for(sp=0; sp<bm->K_num_tot_sp; sp++){
-			bm->boxes[b].HomeRangeInfo[sp].rangewgt = (FPTYPE *)alloc1d(bm->boxes[b].HomeRangeInfo[sp].n);
-			bm->boxes[b].HomeRangeInfo[sp].rangenum = (FPTYPE **)alloc2d(bm->boxes[b].HomeRangeInfo[sp].n, bm->K_num_cohorts);
+			bm->boxes[b].HomeRangeInfo[sp].rangewgt = (double *)d_alloc1d(bm->boxes[b].HomeRangeInfo[sp].n);
+			bm->boxes[b].HomeRangeInfo[sp].rangenum = (double **)d_alloc2d(bm->boxes[b].HomeRangeInfo[sp].n, bm->K_num_cohorts);
 
 			if(bm->boxes[b].type != BOUNDARY){
 				/* Initialise the arrays */
