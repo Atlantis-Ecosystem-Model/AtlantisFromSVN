@@ -940,6 +940,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 				if(FunctGroupArray[fgIndex].sp_geo_move == FALSE)
 					continue;
 
+        b = FunctGroupArray[fgIndex].moveID;
 				for(i=0; i<3; i++){
 					spmigrate = (int)(bm->SP_prms[fgIndex][num_migrate_id]);
 
