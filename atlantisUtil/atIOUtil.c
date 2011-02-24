@@ -139,6 +139,8 @@ void at_readParams
 
         // Set up the hash table.
         hash_pt = paramStructArray[i].checkSetupFP(bm);
+        if(hash_pt == NULL)
+        	continue;
 
         // Go to the start of the file.
         fseek(inputFP, 0L, 0);
