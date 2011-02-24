@@ -1927,6 +1927,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	double reScaleValue = 0;
 	int fgIndex, cohort, localised_recruit;
     double biomass;
+  int vertebratesActive = FALSE;
 
 	/* Initialise size spectra parameters */
 	bm->smallID = -1;
@@ -2199,6 +2200,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 			mid = 1;
 
 		if(flag_sp){
+      vertebratesActive = TRUE;
 			for(n=0; n<ncohorts; n++){
 
 
@@ -2344,16 +2346,16 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Check size spectra parameters make sense */
 	// COMMENTED OUT FOR MARIES MODEL
-
-	if(bm->smallID < 0)
-		quit("No suitable small vertebrate found for size spectra (smallID: %d)\n", bm->smallID);
-	if(bm->largeID < 0)
-		quit("No suitable large vertebrate found for size spectra (largeID: %d)\n", bm->largeID);
-	if(!bm->smallsize)
-		quit("smallest vertebrate (%s) has zero size\n", bm->spNAME[bm->smallID]);
-	if(!bm->largesize)
-		quit("Largest vertebrate (%s) has zero size\n", bm->spNAME[bm->largeID]);
-
+  if(vertebratesActive){
+	  if(bm->smallID < 0)
+		  quit("No suitable small vertebrate found for size spectra (smallID: %d)\n", bm->smallID);
+	  if(bm->largeID < 0)
+		  quit("No suitable large vertebrate found for size spectra (largeID: %d)\n", bm->largeID);
+	  if(!bm->smallsize)
+		  quit("smallest vertebrate (%s) has zero size\n", bm->spNAME[bm->smallID]);
+	  if(!bm->largesize)
+		  quit("Largest vertebrate (%s) has zero size\n", bm->spNAME[bm->largeID]);
+  }
 	for(sp=0; sp<nvertsp; sp++){
 		bm->calcNstart[sp][expect_id] = bm->calcNstart[sp][hist_id];
 		bm->calcNstartPerPred[sp][expect_id] = bm->calcNstartPerPred[sp][hist_id];
@@ -2374,12 +2376,14 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Output name of smallest and largest vertebrates */
 	// COMMENTED OUT FOR MARIES MODEL
-	fprintf(llogfp,"%s is smallest vertebrate (at %e kg) - SN: %e, RN: %e\n",
-		bm->spNAME[bm->smallID], bm->smallsize * bm->X_CN * mg_2_kg, initVERTinfo[bm->smallID][bm->K_num_cohorts-1][SN_id], initVERTinfo[bm->smallID][bm->K_num_cohorts-1][RN_id]);
-	printf("%s is smallest vertebrate (at %e kg)\n", bm->spNAME[bm->smallID], bm->smallsize * bm->X_CN * mg_2_kg);
-	fprintf(llogfp,"%s is largest vertebrate (at %e kg) - SN: %e, RN: %e\n",
-		bm->spNAME[bm->largeID], bm->largesize * bm->X_CN * mg_2_kg, initVERTinfo[bm->largeID][bm->K_num_cohorts-1][SN_id], initVERTinfo[bm->largeID][bm->K_num_cohorts-1][RN_id]);
-	printf("%s is largest vertebrate (at %e kg)\n", bm->spNAME[bm->largeID], bm->largesize * bm->X_CN * mg_2_kg);
+  if(vertebratesActive){
+	  fprintf(llogfp,"%s is smallest vertebrate (at %e kg) - SN: %e, RN: %e\n",
+		  bm->spNAME[bm->smallID], bm->smallsize * bm->X_CN * mg_2_kg, initVERTinfo[bm->smallID][bm->K_num_cohorts-1][SN_id], initVERTinfo[bm->smallID][bm->K_num_cohorts-1][RN_id]);
+	  printf("%s is smallest vertebrate (at %e kg)\n", bm->spNAME[bm->smallID], bm->smallsize * bm->X_CN * mg_2_kg);
+	  fprintf(llogfp,"%s is largest vertebrate (at %e kg) - SN: %e, RN: %e\n",
+		  bm->spNAME[bm->largeID], bm->largesize * bm->X_CN * mg_2_kg, initVERTinfo[bm->largeID][bm->K_num_cohorts-1][SN_id], initVERTinfo[bm->largeID][bm->K_num_cohorts-1][RN_id]);
+	  printf("%s is largest vertebrate (at %e kg)\n", bm->spNAME[bm->largeID], bm->largesize * bm->X_CN * mg_2_kg);
+  }
 
 	spmig = -1;
 	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++)
