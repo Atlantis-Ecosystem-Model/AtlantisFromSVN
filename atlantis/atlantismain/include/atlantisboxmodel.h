@@ -2869,6 +2869,8 @@ typedef struct
     double b_dens;           /**< Particle bulk density */
     double i_conc;           /**< Initial deposit concentration */
     double f_conc;           /**< Compacted deposit concentration */
+
+    double fillValue;
 	/*@}*/
 } TracerInfo;
 
