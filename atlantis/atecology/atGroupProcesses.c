@@ -290,7 +290,6 @@ int PhytoPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 						- bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort]
 						- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 
-
 		bm->DebugFluxInfo[guild][gain_id]
 				= FunctGroupArray[guild].processProps[cohort].growth;
 
@@ -317,6 +316,7 @@ int PhytoPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 		bm->atEcologyModule->diagFlux[FunctGroupArray[guild].prodnTracers[0]]
 				+= FunctGroupArray[guild].processProps[cohort].growth;
+
 		break;
 	case EPIFAUNA:
 
@@ -722,8 +722,6 @@ int ZooPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 						- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
 
 
-
-
 		bm->DebugFluxInfo[guild][gain_id]
 				= FunctGroupArray[guild].processProps[cohort].growth;
 		bm->DebugFluxInfo[guild][loss_id]
@@ -746,7 +744,6 @@ int ZooPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 							- FunctGroupArray[guild].processProps[cohort].mortality
 							- bm->atEcologyModule->linkageSEDMortality[bm->current_box][bm->current_layer][guild][cohort]
 							- bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID];
-
 			bm->DebugFluxInfo[guild][gain_id]
 					= FunctGroupArray[guild].processProps[cohort].growth;
 			bm->DebugFluxInfo[guild][loss_id]
@@ -1606,7 +1603,10 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		}
 
 		for (sp = 0; sp < nprey_id; sp++) {
-			if (FunctGroupArray[guild].isWCActiveOnly == FALSE) {
+			// BUG FIX.
+			prey = spPREYid[sp];
+			if (FunctGroupArray[prey].isWCActiveOnly == FALSE) {
+			//	if (sp != PSinv_id && sp != DFinv_id && sp != PLinv_id) {
 				bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp];
 				bm->INVERT_PREYeatenGlobal[epi_id][sp] += GRAZEinfo[sp];
 
