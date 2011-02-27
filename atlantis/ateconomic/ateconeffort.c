@@ -411,7 +411,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 				/* Report current targets */
 				ntarg = (int)(bm->FISHERYprms[nf][ntargets_id]);
 				last_sp = -1;
-				fprintf(llogfp,"Time: %e %s-%d targets ", bm->dayt, bm->fisheryNAME[nf], ns);
+				fprintf(llogfp,"Time: %e %s-%d, ntarg = %d, targets ", bm->dayt, bm->fisheryNAME[nf], ns, ntarg);
 				for(nt=0; nt<ntarg; nt++){
 					sp = tempTarget[nt];
 					/* As each group should only be entered once can kill the iteration once hit duplicate group */
