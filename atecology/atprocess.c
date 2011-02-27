@@ -223,9 +223,9 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 		CLEAR = 0, step1 = 0, plant_prey = 0, prey_avail = 0, prey_active = 0, graze_live = 0, prey_eat = 0;
 
 	if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
-		fprintf(llogfp, "EAT parameters: flagcase = %d, sp_id = %d, cohort = %d, sp = %.20e, C_sp = %.20e, mum_sp = %.20e, KL_sp = %.20e, KU_sp = %.20e, vl_sp = %.20e, ht_sp = %.20e, E1_sp = %.20e, E2_sp = %.20e, EDL_sp = %.20e, EDR_sp = %.20e, sp_feed_while_spawn = %d,  sp_spawn_now = %d, chrt_mat = %.20e\n",
+		fprintf(llogfp, "EAT parameters: flagcase = %d, sp_id = %d, cohort = %d, sp = %.20e, C_sp = %.20e, mum_sp = %.20e, KL_sp = %.20e, KU_sp = %.20e, vl_sp = %.20e, ht_sp = %.20e, E1_sp = %.20e, E2_sp = %.20e, EDL_sp = %.20e, EDR_sp = %.20e, KDEP_sp = %.20e, sp_feed_while_spawn = %d,  sp_spawn_now = %d, chrt_mat = %.20e\n",
 			flagcase, sp_id ,cohort,sp,C_sp,mum_sp,KL_sp,KU_sp,vl_sp, ht_sp,E1_sp, E2_sp, EDL_sp,
-			EDR_sp, sp_feed_while_spawn, sp_spawn_now , chrt_mat);
+			EDR_sp, KDEP_sp, sp_feed_while_spawn, sp_spawn_now , chrt_mat);
 
 	}
 
@@ -331,6 +331,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 					prey_avail = bm->pSPeat[jPWNguild_id][nid];
 			}
 
+
 			/* get vertebrate age structured prey availability terms */
 			if(pid != Not_age_specific_id && sppred_id){
 
@@ -353,10 +354,11 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 			prey_eat = spPREYinfo[i] * prey_avail * prey_active;
 			EATINGinfo[i] = prey_eat;
 
+
 			//printf("spPREYinfo[i] = %e, prey_avail = %e\n",spPREYinfo[i], prey_avail);
 			/**
 			if(_isnan(EATINGinfo[i])){
-				fprintf(llogfp, "pred: %s, chrt: %d, prey: %s, EATINGinfo: %e, spPREYinfo: %e, prey_avail: %e, prey_active: %e, prey_eat: %e\n",
+				fprintf(llogfp, "pred: %s, chrt: %d, prey: %s, EATINGinfo: %.20e, spPREYinfo: %.20e, prey_avail: %.20e, prey_active: %.20e, prey_eat: %.20e\n",
 					bm->spNAME[sp_id], cohort, bm->spNAME[nid], EATINGinfo[i], spPREYinfo[i], prey_avail, prey_active, prey_eat);
 			}
 			**/
@@ -540,7 +542,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 	for(i=0; i<nprey_id; i++){
 
   		/* if not epibenthic predator convert epibenthic prey back to m-2 */
-		if((sp_id<=CEPguild_id || sp_id>=PWNguild_id) && (i>=BFSinv_id && i<=SGinv_id)){			spGRAZEinfo[i] *= smLayerThick;
+		if((sp_id<=CEPguild_id || sp_id>=PWNguild_id) && (i>=BFSinv_id && i<=SGinv_id)){
+			spGRAZEinfo[i] *= smLayerThick;
 			//printf("scaling epi prey \n");
 		}
 
@@ -566,7 +569,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 
 		/**
 		if((bm->dayt > 100.0)& (bm->current_box == 7) && (i == ZSinv_id) && (sp_id == ZLguild_id))
-			fprintf(llogfp, "Time: %e box%d-%d %s on %s graze_live = %e, spGRAZEinfo = %e\n",
+			fprintf(llogfp, "Time: %e box%d-%d %s on %s graze_live = %.20e, spGRAZEinfo = %.20e\n",
 				bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp_id], bm->spNAME[spPREYid[i]], graze_live, spGRAZEinfo[i]);
 		**/
 
@@ -732,8 +735,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, int guild, int 
 			bm->spNAME[sp_id], FunctGroupArray[sp_id].invertProps->prodnDL, bm->spNAME[sp_id], FunctGroupArray[sp_id].invertProps->prodnDR, SPprodnDET, FDL_SP);
 	}
 	**/
-
-    if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
+	if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
         fprintf(llogfp, "Invert_Activities outcomes: sp_id = %d, SPgrazePB = %.20e, SPgrazeBB = %.20e, GrazeLive = %.20e, mortality = %.20e, grazing = %.20e, growth = %.20e, releaseNH = %.20e, prodnDL = %.20e, prodnDR = %.20e\n",
         sp_id, SPgrazePB, SPgrazeBB, FunctGroupArray[guild].processProps[cohort].GrazeLive,  FunctGroupArray[guild].processProps[cohort].mortality,
         FunctGroupArray[guild].processProps[cohort].grazing, FunctGroupArray[guild].processProps[cohort].growth, FunctGroupArray[sp_id].invertProps->releaseNH,
@@ -773,6 +775,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	FunctGroupArray[sp_id].invertProps->hN = hN_sp;
 
 	prop_daylight = bm->boxes[bm->current_box].prop_light_time;
+
 	hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].invertProps->KI, FunctGroupArray[sp_id].invertProps->SP_IRR, prop_daylight);
 
 	//fprintf(llogfp, "hN_sp = %e, hI_sp= %e, eddy_strength = %e, bm->eddy_scale = %e\n",hN_sp, hI_sp, eddy_strength, bm->eddy_scale);
