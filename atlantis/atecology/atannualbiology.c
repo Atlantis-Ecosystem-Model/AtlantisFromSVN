@@ -778,43 +778,52 @@ void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp){
 
 	int sp;
 	int size_scale_index;
-	int cohort, index;
+	int cohort;
 	int b, k, sn, rn;
 	double sizeScaler;
 
-	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-		if(FunctGroupArray[sp].isVertebrate == TRUE){
-			size_scale_index = bm->SP_prms[sp][size_scale_id];
-			if(size_scale_index != -1){
+	//if(bm->tsSizeChange != NULL){
+		if(verbose > 2)
+			printf("Scaling group size\n");
+		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+			if(FunctGroupArray[sp].isVertebrate == TRUE){
+
 				for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
-					index = cohort + size_scale_index;
-					sizeScaler = tsEval(bm->tsSizeChange, index, bm->t);
 
-					if(fabs(sizeScaler - 1.0) > 1e-100){
-						sn = FunctGroupArray[sp].structNTracers[cohort];
-						rn = FunctGroupArray[sp].resNTracers[cohort];
+					size_scale_index = bm->scaling_indices[size_scale_id][sp][cohort];
 
-						for(b = 0; b < bm->nbox; b++){
-							if(bm->boxes[b].type != BOUNDARY){
-								/* Cover the wc tracers first */
+					if(size_scale_index > -1){
+						printf("bm->scaling_indices[%d][%d][%d] = %d\n",size_scale_id, sp, cohort, bm->scaling_indices[size_scale_id][sp][cohort]);
 
-								// Loop through each wc layer
-								for (k=0; k<bm->boxes[b].nz; k++) {
-//									fprintf(llogfp, "Before - sizeScaler = %e\n", sizeScaler);
-//									fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
-//									fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
-									bm->boxes[b].tr[k][sn] = bm->boxes[b].tr[k][sn] * sizeScaler;
-									bm->boxes[b].tr[k][rn] = bm->boxes[b].tr[k][rn] * sizeScaler;
-//									fprintf(llogfp, "After\n");
-//									fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
-//									fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
+						sizeScaler = tsEval(bm->tsSizeChange, size_scale_index, bm->t);
+
+
+						if(fabs(sizeScaler - 1.0) > 1e-100){
+							sn = FunctGroupArray[sp].structNTracers[cohort];
+							rn = FunctGroupArray[sp].resNTracers[cohort];
+
+							for(b = 0; b < bm->nbox; b++){
+								if(bm->boxes[b].type != BOUNDARY){
+									/* Cover the wc tracers first */
+
+									// Loop through each wc layer
+									for (k=0; k<bm->boxes[b].nz; k++) {
+										fprintf(llogfp, "Before - sizeScaler = %e\n", sizeScaler);
+										fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
+										fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
+										bm->boxes[b].tr[k][sn] = bm->boxes[b].tr[k][sn] * sizeScaler;
+										bm->boxes[b].tr[k][rn] = bm->boxes[b].tr[k][rn] * sizeScaler;
+										fprintf(llogfp, "After\n");
+										fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][sn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][sn]);
+										fprintf(llogfp, "%s:%d bm->boxes[%d].tr[%d][rn] = %e\n", FunctGroupArray[sp].groupCode, cohort, b, k, bm->boxes[b].tr[k][rn]);
+									}
+									/* No support for SED or EPI yet */
 								}
-								/* No support for SED or EPI yet */
 							}
 						}
 					}
 				}
 			}
 		}
-	}
+	//}
 }

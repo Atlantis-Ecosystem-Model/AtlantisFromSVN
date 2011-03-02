@@ -847,7 +847,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 													KDEP_sp);
 
 											fprintf(llogfp, "FunctGroupArray[sp].processProps[cohort].SP_C = %.20e\n", bm->C_spVERT[sp][n]);
-											fprintf(llogfp, "FunctGroupArray[sp].processProps[cohort].mum= %.20e\n", bm->mum_spVERT[sp][n]);
+											fprintf(llogfp, "FunctGroupArray[sp].processProps[cohort].mum= %.20e\n", bm->scaled_mum_spVERT[sp][n]);
 										}
 
 									/* Calculate potential growth as an index of habitat suitability */
@@ -914,7 +914,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									/* Feeding rates resulting from this level of food supply */
 									clear = (VERTfoodAnim[ij][n] + VERTfoodPlant[ij][n] + VERTfoodDead[ij][n]) * bm->C_spVERT[sp][n] / (1.0 + (VERTfoodAnim[ij][n] * E1_sp
 										+ VERTfoodPlant[ij][n] * E2_sp + VERTfoodDead[ij][n] * E3_sp)
-										* bm->C_spVERT[sp][n] / bm->mum_spVERT[sp][n]);
+										* bm->C_spVERT[sp][n] / bm->scaled_mum_spVERT[sp][n]);
 
 									if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
 									//if((sp == REP_id) && (n == 9)){

@@ -600,6 +600,9 @@ void temperatureBM(MSEBoxModel *bm, FPTYPE ***newwc)
 	    /* Loop through water column */
 	    for(k=0; k<bp->nz; k++) {
 			newwc[b][k][bm->tempid] = bm->tsinput.degC[b][k];
+			if(!_finite(newwc[b][k][bm->tempid])){
+				quit("Temperature in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, newwc[b][k][bm->tempid]);
+			}
 	    }
 	}
 
@@ -643,6 +646,9 @@ void salinityBM(MSEBoxModel *bm, FPTYPE ***newwc)
 	    /* Loop through water column */
 	    for(k=0; k<bp->nz; k++) {
 			newwc[b][k][bm->saltid] = bm->tsinput.ppt[b][k];
+			if(!_finite(newwc[b][k][bm->saltid])){
+				quit("Salinity in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, newwc[b][k][bm->saltid]);
+			}
 	    }
 	}
 

@@ -432,7 +432,9 @@ void sourcesink_init(MSEBoxModel *bm)
 	readLinearMortalityTimeSeries(bm,"LinearMort",&bm->tslinearMort,bm->t_units,warn);
 
 	/* Read size change forcing timeseries - basing it on model time units rather than hydrodynamic time units for ease of use */
-	readSizeChangeTimeSeries(bm,"SizeChange",&bm->tsSizeChange,bm->t_units,warn);
+	readSizeChangeTimeSeries(bm, "SizeChange",&bm->tsSizeChange,bm->t_units,warn);
+	readGrowthRateTimeSeries(bm, "GrowthRateChange", &bm->tsGrowthRateChange, bm->t_units,warn);
+	readFSPBTimeSeries(bm, "FSPBChange", &bm->tsFSPBChange, bm->t_units,warn);
 
     /* Store initial short wave radiation values */
     if( bm->swr ) {

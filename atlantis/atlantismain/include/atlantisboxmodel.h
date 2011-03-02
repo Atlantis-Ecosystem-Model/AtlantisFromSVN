@@ -144,6 +144,10 @@
 					12-07-2010 Bec Gorton
 					Added code to read in a size change ts file.
 
+					03-03-2011 Bec Gorton
+					Added code to read in changes in mum and FSPB rates for vertebrates. Functionality documented on the Atlantis wiki at:
+						https://wiki.csiro.au/confluence/display/Atlantis/2011/03/03/Changing+growth+rates+and+FSPB+over+time
+
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -981,6 +985,8 @@ to later itcounts)
 #define clam_debug 22
 #define debug_deposit 23	// debug deposition
 #define debug_mL 24			// debug mortality scalar
+#define debug_mum 25		// debug growth scalar
+#define debug_FSPB 26		// debug FSPB additions
 
 /***************************************************************************************************
  For Fisheries
@@ -2475,11 +2481,19 @@ discards_id
 #define q10_correction_id 155
 #define jmL_scale_id 156
 #define mL_scale_id 157
-#define size_scale_id 158
+//#define size_scale_id 158
 
 #define tot_prms 159 // total params
 
 
+/* Scaling indices */
+typedef enum {
+	size_scale_id = 0,
+	mum_scale_id,
+	FSPB_scale_id,
+	//E_scale_id,	/* not yet implemented */
+	num_scaling_indicies
+} SCALING_INDICES;
 /******* Management model indices *******/
 
 /* TAC handling indices */
@@ -3637,6 +3651,8 @@ typedef struct
 	TimeSeries *tsRecruit;	/**< Environmental recruitment forcing */
 	TimeSeries *tslinearMort;
 	TimeSeries *tsSizeChange; /* Size change forcing */
+	TimeSeries *tsGrowthRateChange; /* Growth rate change forcing */
+	TimeSeries *tsFSPBChange; /* FSPB change forcing */
 
     HydroData        hd;	/**< Hydrodynamic model data input structure */
 	/*@}*/
@@ -3785,7 +3801,9 @@ typedef struct
 	double **agingMIG;			/* Storage for newly aged vertebrates in migration array */
 	double **C_spVERT;			/* Clearance rates for vertebrates */
 	double **FSPB;				/* Spawning ogives for vertebrates */
+	double **scaled_FSPB;		/* Scaled spawning */
 	double **mum_spVERT;		/* Growth rates for vertebrates */
+	double **scaled_mum_spVERT; /* Scaled Growth rates for vertebrates */
 	double **recruit_hdistrib;	/* Spatial distribution for vertebrate recruits */
 	double ***mS;				/* Additional seasonal mortality rates for vertebrates */
 	double ***refuge_status;	/* Refuge status of habitat for vertebrates */
@@ -3797,6 +3815,7 @@ typedef struct
 	double **initreg_prop;	    /* Inital split of biomasses between reporting regions for biomass output */
 	double **lastreg_prop;	    /* Inital split of biomasses between reporting regions for biomass output */
 
+	int ***scaling_indices; 	/** Array to store scaling indices - used for size, mum and efficency rates */
 	int *PREYid;				/* ID for prey groups - used for calculating overall biomasses */
 	int *SPtoGUILD;				/* Mapping from species ID to guild ID */
 	int *GUILDtoSP;				/* Mapping from guild ID to species ID */
@@ -4498,9 +4517,13 @@ void    read_bm_ts_rewind(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_u
 void	readEnviroForcing(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...));
 void	readRecruitTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...));
 void 	readLinearMortalityTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,	char *t_units, void(*err)(char *format, ...)) ;
+
 void 	readSizeChangeTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,	char *t_units, void(*err)(char *format, ...)) ;
+void 	readGrowthRateTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,	char *t_units, void(*err)(char *format, ...));
+void 	readFSPBTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...));
+
 void 	Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) ;
-void 	Setup_Size_Change_Indicies(MSEBoxModel *bm);
+void 	Setup_Change_Indicies(MSEBoxModel *bm, TimeSeries *ts, int index);
 void    readRunParams(char *name, MSEBoxModel *bm);
 void    readSourceSink(char *name, MSEBoxModel *bm);
 void    writeBMEpiData(int fid, int dump, MSEBoxModel *bm, int dtype);
@@ -4626,6 +4649,7 @@ void    TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclay
 void	TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp);
 void	Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp);
 void	Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp);
+void 	Ecology_Update_Scaled_Values(MSEBoxModel *bm);
 void    Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double SC, double RC,
 						   double NUMS, int predcase, int chrt, double E1_sp,
 						   double E2_sp, double E3_sp, double E4_sp, double KDEP_sp,

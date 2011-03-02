@@ -881,12 +881,12 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	bm->calcMPredMort[guildcase][current_id] += (pred_mort);
 
 
-	/**/
+	/**
 	if((bm->dayt > bm->checkstart) && ((guildcase == FMM_id) || (guildcase == FMN_id)) && bm->newweek){
 		fprintf(llogfp, "time: %e, sp: %d, nat_mort (st: %e, mL: %e, mQ: %e): %e, pred_mort: %e\n",
 			bm->dayt, guildcase, starving* nums, mL*nums, mQ*nums*nums, nat_mort, pred_mort);
 	}
-	/**/
+	**/
 
 	if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
 		fprintf(llogfp, "Vert_Mortality outcomes: guildcase = %d, chrt = %d, age_mat = %d, mL = %e, mQ = %e, pred_mort = %e, nat_mort = %e, mortality = %e, SBtoDR = %.20e, FDStoDR = %.20e, waste = %.20e\n",
@@ -1093,10 +1093,10 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 
 	if(!bm->flagfishrates){
 		C_sp = bm->C_spVERT[guildcase][chrt]/86400.0;
-		mum_sp = bm->mum_spVERT[guildcase][chrt]/86400.0;
+		mum_sp = bm->scaled_mum_spVERT[guildcase][chrt]/86400.0;
 	} else {
 		C_sp = (SN + RN) * bm->C_spVERT[guildcase][chrt]/86400.0;
-		mum_sp = (SN + RN) * bm->mum_spVERT[guildcase][chrt]/86400.0;
+		mum_sp = (SN + RN) * bm->scaled_mum_spVERT[guildcase][chrt]/86400.0;
 	}
 
 	KL_sp = bm->SP_prms[guildcase][KL_id];
@@ -1114,6 +1114,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 	sp_spawn_now = (int)(bm->SP_prms[guildcase][spawn_now_id]);
 
 	if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
+	//if(guildcase == 9 && chrt == 0)
 		fprintf(llogfp, "Vertebrate_Activities: guildcase = %d, chrt = %d, C_sp = %e, mum_sp = %e, sp_spawn_now = %d\n",
 			guildcase,
 			chrt,
@@ -1121,7 +1122,6 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 			mum_sp,
 			sp_spawn_now);
 	}
-
 
 	if(sp_spawn_now)
 		sp_mat_pcnt = bm->FSPB[guildcase][chrt];
@@ -3472,3 +3472,4 @@ void Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call
 	*/
 	return;
 }
+
