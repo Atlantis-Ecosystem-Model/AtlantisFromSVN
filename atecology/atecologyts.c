@@ -255,32 +255,157 @@ void readSizeChangeTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
 	readEcologyTimeSeries(bm, key, ts, t_units, err);
 }
 
+
+/**************************************************************************//**
+ *	\brief Reads a list of time series of growth rate chanegs from a ts file.
+ *
+ *	@param bm Pointer to box model
+ *	@param key Pointer to name of series to read
+ *	@param ts Pointer to array of TimeSeries structures to populate - not yet allocated.
+ *	@param t_units Pointer to time units used by the hydrological model
+ *	@param err Pointer to the error function to be called if there is an error.
+ *****************************************************************************/
+void readGrowthRateTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
+		char *t_units, void(*err)(char *format, ...)) {
+
+	printf("Reading in growth rate time series forcing file with units %s\n", t_units);
+	if (verbose > 1)
+		fprintf(bm->logFile,
+				"Reading in growth rate time series forcing file\n");
+	readEcologyTimeSeries(bm, key, ts, t_units, err);
+}
+
+/**************************************************************************//**
+ *	\brief Reads a list of time series of FSPB changes from a ts file.
+ *
+ *	@param bm Pointer to box model
+ *	@param key Pointer to name of series to read
+ *	@param ts Pointer to array of TimeSeries structures to populate - not yet allocated.
+ *	@param t_units Pointer to time units used by the hydrological model
+ *	@param err Pointer to the error function to be called if there is an error.
+ *****************************************************************************/
+void readFSPBTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
+		char *t_units, void(*err)(char *format, ...)) {
+
+	printf("Reading in FSPB time series forcing file with units %s\n", t_units);
+	if (verbose > 1)
+		fprintf(bm->logFile,
+				"Reading in FSPB time series forcing file\n");
+	readEcologyTimeSeries(bm, key, ts, t_units, err);
+}
+
 /**
- * \brief Setup the links between the variables defined in the size change time series file
+ * \brief Setup the links between the variables defined in the time series file
  * and each of the functional groups. The resulting indices are stored in the bm->Sp_prms array.
  */
-void Setup_Size_Change_Indicies(MSEBoxModel *bm) {
-	int b, sp;
+void Setup_Change_Indicies(MSEBoxModel *bm, TimeSeries *ts, int index) {
+	int b, sp, n;
 	char str[50];
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		/* By default values are set to -1 so we can easily determine it values are not in the ts file */
-		bm->SP_prms[sp][size_scale_id] = -1;
+		for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+			/* By default values are set to -1 so we can easily determine it values are not in the ts file */
+			bm->scaling_indices[index][sp][n] = -1;
+		}
 	}
-	if(bm->tsSizeChange != NULL){
+	if(ts != NULL){
 		/* Set up the indexing on the names in the forcing file */
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isVertebrate == TRUE) {
-
-				sprintf(str, "%s_0", bm->spNAME[sp]);
-				for (b = 0; b < bm->tsSizeChange->nv; b++) {
-					if (strcmp(str, bm->tsSizeChange->varname[b]) == 0){
-						bm->SP_prms[sp][size_scale_id] = b;
-						fprintf(bm->logFile, "bm->SP_prms[%s][size_scale_id] = %d\n",bm->spNAME[sp], (int)bm->SP_prms[sp][size_scale_id]);
+				for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+					sprintf(str, "%s_%d", bm->spNAME[sp], n);
+					for (b = 0; b < ts->nv; b++) {
+						if (strcmp(str, ts->varname[b]) == 0){
+							bm->scaling_indices[index][sp][n] = b;
+							fprintf(bm->logFile,  "bm->scaling_indices[%d][%s][%d] = %d\n",index, bm->spNAME[sp], n, bm->scaling_indices[index][sp][n]);
+						}
 					}
 				}
-
 			}
 		}
 	}
+}
+
+/**
+ * \brief Scale the group size based on scaler values read in from the SizeChange ts forcing input file.
+ *
+ *
+ *
+ */
+static void Scale_Growth_Rate(MSEBoxModel *bm){
+	int sp, scale_index, cohort;
+	double scalar;
+
+	if(verbose > 2)
+		printf("Scale_Growth_Rate\n");
+	if(bm->tsGrowthRateChange != NULL){
+		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+			if(FunctGroupArray[sp].isVertebrate == TRUE){
+				for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
+					scale_index = bm->scaling_indices[mum_scale_id][sp][cohort];
+					if(scale_index != -1){
+						scalar = tsEval(bm->tsGrowthRateChange, scale_index, bm->t);
+
+						if(fabs(scalar - 1.0) > 1e-100){
+							bm->scaled_mum_spVERT[sp][cohort] = bm->mum_spVERT[sp][cohort]* scalar;
+							if((bm->dayt > bm->checkstart) && (bm->debug == debug_mum)){
+								fprintf(bm->logFile, "Time: %e, Growth Rate %s:%d - %e scaled by %e. Final growth rate = %e\n",
+									bm->dayt, FunctGroupArray[sp].groupCode, cohort, bm->mum_spVERT[sp][cohort], scalar, bm->scaled_mum_spVERT[sp][cohort]);
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+/**
+ * \brief Calculate the updated FSPB rate.
+ *
+ * 	This function will read in the value that should be added to the FSPB value for each
+ * 	vertebrate cohort from the supplied TS file.
+ *
+ * 	The index of each cohort for each vertebrate is set in Setup_Change_Indicies which is called from initBiology().
+ *
+ * 	This will set the value in the bm->scaled_FSPB array with the value in bm->FSPB + the value read in.
+ *
+ * 	Important to remember that the values added are not accumulative but the value read in from the TS input file
+ * 	will be added to the initial value from the biology input file.
+ *
+ *
+ */
+static void Scale_FSPB_Rate(MSEBoxModel *bm){
+	int sp, scale_index, cohort;
+	double scalar;
+
+	if(bm->tsFSPBChange != NULL){
+		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+			if(FunctGroupArray[sp].isVertebrate == TRUE){
+				for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
+					scale_index = bm->scaling_indices[FSPB_scale_id][sp][cohort];
+					if(scale_index != -1){
+						scalar = tsEval(bm->tsFSPBChange, scale_index, bm->t);
+
+						/* Need to check to see if this should be an addition or a scalar */
+						if(fabs(scalar) > 1e-100){
+							bm->scaled_FSPB[sp][cohort] = bm->FSPB[sp][cohort] + scalar;
+							if(bm->scaled_FSPB[sp][cohort] > 1.0)
+								bm->scaled_FSPB[sp][cohort] = 1.0;
+
+							if((bm->dayt > bm->checkstart) && (bm->debug == debug_FSPB)){
+								fprintf(bm->logFile, "Time: %e, FSPB Rate %s:%d - %e with %e added. Final FSPB rate = %e\n",
+									bm->dayt, FunctGroupArray[sp].groupCode, cohort, bm->FSPB[sp][cohort], scalar, bm->scaled_FSPB[sp][cohort]);
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+void Ecology_Update_Scaled_Values(MSEBoxModel *bm){
+	Scale_Growth_Rate(bm);
+	Scale_FSPB_Rate(bm);
 }

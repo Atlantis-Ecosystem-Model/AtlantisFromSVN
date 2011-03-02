@@ -968,10 +968,15 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->INVERT_PREYeatenGlobal = AllocInit2DArrayDouble(nprey_id,nlevel_id, 0.0);
 	bm->VERT_PREYeaten = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
 	bm->FSPB = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
+	bm->scaled_FSPB = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
 	bm->C_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp,0.0);
 	bm->mum_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
+	bm->scaled_mum_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
+
 	bm->mS = AllocInit3DArrayDouble(2,4,bm->K_num_vert_sp, 0.0);
 	bm->recruit_hdistrib = AllocInit2DArrayDouble(bm->K_num_vert_sp,bm->nbox,0.0);
+
+	bm->scaling_indices = AllocInit3DArrayInt(bm->K_num_cohorts,bm->K_num_tot_sp, num_scaling_indicies, -1);
 
 	bm->larvaldistrib = AllocInit2DArrayDouble(bm->K_num_tot_sp, bm->nbox, 0.0);
 	bm->connectivitymatrix = AllocInit4DArrayDouble(bm->nbox, bm->nbox, numRunYears, bm->K_num_tot_sp, 0.0);
@@ -1702,8 +1707,11 @@ void modelshutdown(MSEBoxModel *bm)
 	d_free2d(bm->INVERT_PREYeatenGlobal);
 	d_free2d(bm->VERT_PREYeaten);
 	d_free2d(bm->FSPB);
+	d_free2d(bm->scaled_FSPB);
 	d_free2d(bm->C_spVERT);
 	d_free2d(bm->mum_spVERT);
+	d_free2d(bm->scaled_mum_spVERT);
+	i_free3d(bm->scaling_indices);
 	d_free3d(bm->mS);
 
 	d_free2d(bm->larvaldistrib);

@@ -1198,7 +1198,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 					/* Predation mortality */
 					E1_sp = bm->SP_prms[pred][E1_id];
 					step1 = bm->pSPVERTeat[pred][sp][adult_id][adult_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
-					clear = bm->C_spVERT[sp][nagemat] / (1.0 + step1 * E1_sp * bm->C_spVERT[sp][nagemat] / bm->mum_spVERT[sp][nagemat]);
+					clear = bm->C_spVERT[sp][nagemat] / (1.0 + step1 * E1_sp * bm->C_spVERT[sp][nagemat] / bm->scaled_mum_spVERT[sp][nagemat]);
 					calcE += clear * step1;
 
 					fprintf(ofp,"Time: %e %s on %s E1: %e, step1: %e, clear: %e, calcE: %e (+ %e) and mL: %e, mQ: %e, step2: %e\n",

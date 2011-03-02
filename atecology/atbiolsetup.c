@@ -1081,7 +1081,16 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	Setup_Linear_Mortality_Indicies(bm);
 
 	/* Do the same for the changes in size */
-	Setup_Size_Change_Indicies(bm);
+	//Setup_Size_Change_Indicies(bm);
+	Setup_Change_Indicies(bm, bm->tsSizeChange, size_scale_id);
+	Setup_Change_Indicies(bm, bm->tsGrowthRateChange, mum_scale_id);
+	Setup_Change_Indicies(bm, bm->tsFSPBChange, FSPB_scale_id);
+	for(sp = 0; sp < bm->K_num_vert_sp; sp++){
+		for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
+			bm->scaled_mum_spVERT[sp][cohort] = bm->mum_spVERT[sp][cohort];
+			bm->scaled_FSPB[sp][cohort] = bm->FSPB[sp][cohort];
+		}
+	}
 
 	bm->predayt = -2.0;
 	bm->DofW = 6;		/* So that newweek flag tripped for first step of run */
@@ -1098,13 +1107,6 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	// Free up the tag structure array.
 	free(EcologyParamStructArray);
 
-	/* Remove the converted biology input file*/
-	//sprintf(biologyfile, "del %s", biologyfile);
-
-	//system(biologyfile);
-
-//	outputEcologyData(bm, llogfp);
-//	quit("");
 	return;
 }
 

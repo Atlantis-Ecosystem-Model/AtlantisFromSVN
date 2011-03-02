@@ -323,6 +323,9 @@ int main(int argc, char *argv[]) {
 			Update_Invert_Cohorts(&bm, logfp);
 			Update_Aged_Cohorts(&bm, logfp);
 
+			/* Update any scaled values such as growth rates */
+			Ecology_Update_Scaled_Values(&bm);
+
 			/* Calculate total vertebrates for the area and perform migrations */
 			if(bm.fishmove)
 				Total_Verts_And_Migration(&bm, bm.dt, logfp);
