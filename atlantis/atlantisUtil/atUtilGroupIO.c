@@ -305,20 +305,6 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 			}
 
-			/* Is consumer */
-			FunctGroupArray[groupIndex].isConsumer = FALSE;
-			if (FunctGroupArray[groupIndex].invert_type != LAB_DET && FunctGroupArray[groupIndex].invert_type != REF_DET
-					&& FunctGroupArray[groupIndex].invert_type != PHYTOBEN && FunctGroupArray[groupIndex].invert_type != SEAGRASS
-					&& FunctGroupArray[groupIndex].invert_type != MICROPHTYBENTHOS && FunctGroupArray[groupIndex].invert_type != LG_PHY
-					&& FunctGroupArray[groupIndex].invert_type != SM_PHY && FunctGroupArray[groupIndex].invert_type != SED_BACT
-					&& FunctGroupArray[groupIndex].invert_type != PL_BACT && FunctGroupArray[groupIndex].invert_type != CARRION
-
-			) {
-				FunctGroupArray[groupIndex].isConsumer = TRUE;
-			}
-			if(FunctGroupArray[groupIndex].isConsumer != FunctGroupArray[groupIndex].isPredator )
-					quit("Difference in isConsumer and isPredator\n");
-
 			/* Check to see if phytoplankton - */
 			FunctGroupArray[groupIndex].isWCActiveOnly = FALSE;
 			if (FunctGroupArray[groupIndex].habitat_type == WC && (FunctGroupArray[groupIndex].invert_type == LG_PHY || FunctGroupArray[groupIndex].invert_type

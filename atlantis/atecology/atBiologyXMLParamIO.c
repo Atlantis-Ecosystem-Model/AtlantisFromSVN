@@ -127,40 +127,38 @@ void readCohortSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (strlen(FunctGroupArray[guild].name) > 0) {
-					switch (FunctGroupArray[guild].groupType) {
-					case AGE_STRUCTURED:
-						/* We need to read in the adult and juv values and then store then in the cohort slots*/
-						if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
-								FunctGroupArray[guild].groupCode, &values, 2) == FALSE) {
-							quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
-									FunctGroupArray[guild].groupCode, fileName);
-						}
-
-						//values = getSpeciesCohortNodeValue(attributeGroup, fileName, index, guild, 2, cohortSpeciesParamStructArray);
-						for (cohort = 0; cohort < 2; cohort++) {
-							FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[paramID].divider;
-						}
-						free(values);
-						break;
-					case BIOMASS:
-						FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
-								cohortSpeciesParamStructArray);
-						break;
-					case AGE_STRUCTURED_BIOMASS:
-						/* We need to read in the array of values and then store then in the cohort slots*/
-						if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
-								FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
-							quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
-									FunctGroupArray[guild].groupCode, fileName);
-						}
-						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
-							FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[paramID].divider;
-						}
-						free(values);
-						break;
-
+				switch (FunctGroupArray[guild].groupType) {
+				case AGE_STRUCTURED:
+					/* We need to read in the adult and juv values and then store then in the cohort slots*/
+					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
+							FunctGroupArray[guild].groupCode, &values, 2) == FALSE) {
+						quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
+								FunctGroupArray[guild].groupCode, fileName);
 					}
+
+					//values = getSpeciesCohortNodeValue(attributeGroup, fileName, index, guild, 2, cohortSpeciesParamStructArray);
+					for (cohort = 0; cohort < 2; cohort++) {
+						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[paramID].divider;
+					}
+					free(values);
+					break;
+				case BIOMASS:
+					FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
+							cohortSpeciesParamStructArray);
+					break;
+				case AGE_STRUCTURED_BIOMASS:
+					/* We need to read in the array of values and then store then in the cohort slots*/
+					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
+							FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
+						quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
+								FunctGroupArray[guild].groupCode, fileName);
+					}
+					for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[paramID].divider;
+					}
+					free(values);
+					break;
+
 				}
 			}
 		}
@@ -169,19 +167,17 @@ void readCohortSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 	case Time_Spawn_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (strlen(FunctGroupArray[guild].name) > 0) {
-					if (FunctGroupArray[guild].groupType == AGE_STRUCTURED) {
-						FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
-								cohortSpeciesParamStructArray);
-					} else if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
-						/* We need to read in the array of values and then store then in the cohort slots*/
-						values = getSpeciesCohortNodeValue(attributeGroup, fileName, index, guild, FunctGroupArray[guild].numCohorts,
-								cohortSpeciesParamStructArray);
-						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
-							FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort];
-						}
-						free(values);
+				if (FunctGroupArray[guild].groupType == AGE_STRUCTURED) {
+					FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
+							cohortSpeciesParamStructArray);
+				} else if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+					/* We need to read in the array of values and then store then in the cohort slots*/
+					values = getSpeciesCohortNodeValue(attributeGroup, fileName, index, guild, FunctGroupArray[guild].numCohorts,
+							cohortSpeciesParamStructArray);
+					for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort];
 					}
+					free(values);
 				}
 			}
 		}
@@ -411,7 +407,7 @@ static void Read_Group_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 		quit("FunctionalGroupFlags/flaglim attribute group not found in input file %s.\n", fileName);
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == FALSE && (strlen(FunctGroupArray[guild].name) > 0)) {
+		if (FunctGroupArray[guild].isVertebrate == FALSE) {
 			FunctGroupArray[guild].invertProps->flagLim = (int) Util_XML_Read_Value(fileName, ATLANTIS_GROUP_ATTRIBUTE, bm->ecotest, 1, attributeNode, binary_check,
 					FunctGroupArray[guild].groupCode);
 		}
@@ -693,10 +689,7 @@ static void Read_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		switch (FunctGroupArray[guild].groupType) {
 		case BIOMASS:
-			if (FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER || FunctGroupArray[guild].invert_type
-					== MOB_EP_OTHER || FunctGroupArray[guild].invert_type == LG_ZOO || FunctGroupArray[guild].invert_type == LG_INF
-					|| FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
-					|| FunctGroupArray[guild].invert_type == SEAGRASS) {
+			if(FunctGroupArray[guild].isImpacted == TRUE){
 
 				// Read the data into a temp array.
 				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeGroup, no_checking, FunctGroupArray[guild].groupCode, &values,
@@ -754,7 +747,6 @@ static void Read_Habitat_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pare
 
 	/* Find the max of these values */
 	/* Check which is largest number of habitat degradations */
-	//TODO: change to use math.max
 	BEDchange_max_num = 0;
 	if (REEFchange_max_num > BEDchange_max_num)
 		BEDchange_max_num = REEFchange_max_num;
@@ -1515,22 +1507,17 @@ static void Read_Invertebrate_SN_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 
 	/* Clearance rates for invertebrate consumers */
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		//TODO: Get rid of once functional groups are cleaned up.
-		if (strlen(FunctGroupArray[guild].name) > 0) {
-			if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupType == BIOMASS) {
-				if (FunctGroupArray[guild].isGrazer == TRUE || FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == SEAGRASS
-						|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS || FunctGroupArray[guild].invert_type == LG_PHY
-						|| FunctGroupArray[guild].invert_type == DINOFLAG || FunctGroupArray[guild].invert_type == SM_PHY) {
+		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupType == BIOMASS) {
+			if (FunctGroupArray[guild].isGrazer == TRUE || FunctGroupArray[guild].isPrimaryProducer == TRUE) {
 
-					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
-							FunctGroupArray[guild].numCohorts) == FALSE) {
-						quit("Error: Unable to find parameter 'Diet/InvertebrateSN/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
-					}
-					for (b = 0; b < FunctGroupArray[guild].numCohorts; b++) {
-						FunctGroupArray[guild].processProps[b].sn = values[b];
-					}
-					free(values);
+				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
+						FunctGroupArray[guild].numCohorts) == FALSE) {
+					quit("Error: Unable to find parameter 'Diet/InvertebrateSN/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
 				}
+				for (b = 0; b < FunctGroupArray[guild].numCohorts; b++) {
+					FunctGroupArray[guild].processProps[b].sn = values[b];
+				}
+				free(values);
 			}
 		}
 	}
@@ -1591,7 +1578,7 @@ static void Read_Invert_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xml
 	/* Clearance rates for invertebrate consumers */
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupType == BIOMASS) {
-			if (FunctGroupArray[guild].isGrazer == TRUE && strlen(FunctGroupArray[guild].name) > 0) {
+			if (FunctGroupArray[guild].isGrazer == TRUE) {
 
 				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
 						FunctGroupArray[guild].numCohorts) == FALSE) {
@@ -1629,11 +1616,8 @@ static void Read_Invert_Growth_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNod
 	/* Clearance rates for invertevrate consumers */
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupType == BIOMASS) {
-			if (strlen(FunctGroupArray[guild].name) > 0 && (FunctGroupArray[guild].isGrazer == TRUE || FunctGroupArray[guild].invert_type == PHYTOBEN
-					|| FunctGroupArray[guild].invert_type == SEAGRASS || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
-					|| FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == DINOFLAG || FunctGroupArray[guild].invert_type
-					== SM_PHY)) {
 
+			if(FunctGroupArray[guild].isGrazer == TRUE|| FunctGroupArray[guild].isPrimaryProducer == TRUE) {
 				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
 						FunctGroupArray[guild].numCohorts) == FALSE) {
 					quit("Error: Unable to find parameter 'Diet/InvertebrateGrowthRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
@@ -2443,8 +2427,9 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename) {
 
 	/* Record habitat defining groups */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].invert_type == MICROPHTYBENTHOS || FunctGroupArray[sp].invert_type == SED_EP_FF || FunctGroupArray[sp].invert_type == SEAGRASS
-				|| FunctGroupArray[sp].invert_type == PHYTOBEN)
+		if(FunctGroupArray[sp].isCover == TRUE)
+//		if (FunctGroupArray[sp].invert_type == MICROPHTYBENTHOS || FunctGroupArray[sp].invert_type == SED_EP_FF || FunctGroupArray[sp].invert_type == SEAGRASS
+//				|| FunctGroupArray[sp].invert_type == PHYTOBEN)
 			FunctGroupArray[sp].speciesParams[isbiogenhab_id] = TRUE;
 	}
 

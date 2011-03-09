@@ -627,7 +627,6 @@ static void Calculate_Migration_Dates(MSEBoxModel *bm, FILE *llogfp, int sp, int
 	sp_Migrate_Return = (int) (MigrateIO[sp][cohort][migrationID][Return_id]);
 
 	mig_window = (int) floor(ROUNDGUARD + (min(14.0, (abs(sp_Migrate_Return - sp_Migrate_Time) / 2.0))));
-	//TODO: Might need to check if this is a vertebrate - original code did not check this for inverts.
 	if (bm->flagrandom) {
 		temp3 = drandom(-mig_window, mig_window);
 		if (temp3 < 0.0)

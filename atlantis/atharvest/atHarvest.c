@@ -85,7 +85,7 @@
  *	that cell or layer
  */
 void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
-	int n, sp;
+	int n, sp, b;
 
 	if (verbose > 1)
 		printf("Initialise fisheries arrays\n");
@@ -134,8 +134,12 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 				bm->TotCumDiscards[sp][n] += bm->Discards[ij][sp][n];
 				bm->Discards[ij][sp][n] = 0.0;
 			}
-			for (n = 0; n < bm->nbox; n++) {
-				TotCumCatch[sp][recfish_id] += bm->RecCatch[n][sp];
+			for (b = 0; b < bm->nbox; b++) {
+				for (n = 0; n < bm->K_num_fisheries; n++) {
+					if(FisheryArray[n].isRec == TRUE){
+						TotCumCatch[sp][n] += bm->RecCatch[b][sp];
+					}
+				}
 
 				/**/
 				//if((k == FPO_id) && (bm->RecCatch[n][k] > 0))
@@ -197,7 +201,7 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 				bm->TotCumBiCatch[sp][n] += bm->Catch[ij][sp][n][nl];
 				bm->CumCatch[sp][n][ij][nl] += bm->Catch[ij][sp][n][nl];
 
-				//fprintf(bm->logFile, "bm->TripCatch[%s][n] = %e\n", FunctGroupArray[sp].groupCode, bm->TripCatch[sp][n]);
+				//fprintf(bm->logFile, "bm->TripCatch[%s][%d] = %e\n", FunctGroupArray[sp].groupCode, n, bm->TripCatch[sp][n]);
 
 				/**
 				 if(strcmp(FunctGroupArray[sp].groupCodesp, "BMD") == 0) &&  bm->Catch[ij][k][n][nl] > 0)
@@ -215,6 +219,7 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 			}
 		}
 	}
+	//abort();
 	return;
 }
 /**
@@ -356,6 +361,7 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 	} else
 		do_debug_orig = 0;
 
+	do_debug_orig = 1;
 	if ((bm->debug == debug_discard) && ((guildcase == bm->which_check) || (bm->which_check >= not_tracking_flux)) && ((bm->current_box == bm->checkbox)
 			|| (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt <= bm->checkstop)) {
 		do_debug_dis_orig = 1;
@@ -1826,6 +1832,7 @@ void Harvest_Update_Total_Catch(MSEBoxModel *bm, FPTYPE *FishTracers, int habita
 				FishTracers[FunctGroupArray[guild].totCatchTracer] += bm->totcatch[guild] * bm->X_CN * mg_2_tonne;
 
 				/* Total Rec Catch tracers */
+				//TODO: Sum over all rec fisheries.
 				FishTracers[FunctGroupArray[guild].totRecCatchTracer] += bm->RecCatch[bm->current_box][guild] * bm->X_CN * mg_2_tonne;
 			}
 			if (FunctGroupArray[guild].isImpacted == TRUE) {

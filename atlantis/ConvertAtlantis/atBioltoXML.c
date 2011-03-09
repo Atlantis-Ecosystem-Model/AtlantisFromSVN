@@ -118,7 +118,7 @@ void InitInvertSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == FALSE && strlen(FunctGroupArray[guild].name) > 0) {
+		if (FunctGroupArray[guild].isVertebrate == FALSE) {
 			Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "0");
 		}
 	}
@@ -146,9 +146,7 @@ void InitSpeciesQ10ValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (strlen(FunctGroupArray[guild].name) > 0) {
-			Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", valueStr);
-		}
+		Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", valueStr);
 	}
 }
 
@@ -212,10 +210,8 @@ void InitBiomassSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (strlen(FunctGroupArray[guild].name) > 0) {
-			if (FunctGroupArray[guild].groupType == BIOMASS) {
-				Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "0.0");
-			}
+		if (FunctGroupArray[guild].groupType == BIOMASS) {
+			Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "0.0");
 		}
 	}
 }
@@ -232,13 +228,8 @@ void InitPrimaryProducerSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent,
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (strlen(FunctGroupArray[guild].name) > 0) {
-			if (FunctGroupArray[guild].groupType == BIOMASS && (FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == SM_PHY
-					|| FunctGroupArray[guild].invert_type == DINOFLAG || FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type
-					== SEAGRASS || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS)) {
-
-				Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, "", "", "0.0");
-			}
+		if (FunctGroupArray[guild].groupType == BIOMASS && FunctGroupArray[guild].isPrimaryProducer == TRUE){
+			Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, "", "", "0.0");
 		}
 	}
 }
@@ -267,9 +258,7 @@ void InitSpeciesValuesXML(MSEBoxModel *bm, xmlNodePtr parent, char *valueStr) {
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (strlen(FunctGroupArray[guild].name) > 0) {
-			Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", valueStr);
-		}
+		Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", valueStr);
 	}
 }
 
@@ -1169,12 +1158,8 @@ void InitHabitatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		switch (FunctGroupArray[guild].groupType) {
 		case BIOMASS: /* Do nothing */
-			if (FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER || FunctGroupArray[guild].invert_type
-					== MOB_EP_OTHER || FunctGroupArray[guild].invert_type == LG_ZOO || FunctGroupArray[guild].invert_type == LG_INF
-					|| FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == SEAGRASS || FunctGroupArray[guild].invert_type
-					== MICROPHTYBENTHOS) {
+			if(FunctGroupArray[guild].isImpacted == TRUE){
 				Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "0 0 0 0 0 0 0 0 0 0");
-				//Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
 			}
 			break;
 		case AGE_STRUCTURED_BIOMASS: /* Intentional follow through */
@@ -1182,8 +1167,6 @@ void InitHabitatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
 			Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "adult", "", "", "0 0 0 0 0 0 0 0 0 0");
 			Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "juv", "", "", "0 0 0 0 0 0 0 0 0 0");
-			//Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "adult", "", "", "0 0 0 0 0 0 0 0 0 0");
-			//Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "juv", "", "", "0 0 0 0 0 0 0 0 0 0");
 			break;
 		}
 	}
@@ -1200,6 +1183,8 @@ void InitHabitatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
  The values in the biology input file are in a predefined order. The values written to the output file
  are in the order of the cover groups as they are defined in the functional group input file.
+
+ TODO: Get rid of the specific code.
  */
 void HabitatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 

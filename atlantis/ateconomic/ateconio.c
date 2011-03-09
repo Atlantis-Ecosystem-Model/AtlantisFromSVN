@@ -756,7 +756,7 @@ void Write_QuotaAlloc(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 			if (FunctGroupArray[sp].isTAC == TRUE) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				if (flag_sp) {
-					if (fishery_id != recfish_id) {
+					if(!FisheryArray[fishery_id].isRec){
 						value_2_print = 0.0;
 						for (ns = 0; ns < bm->FISHERYprms[fishery_id][nsubfleets_id]; ns++) {
 							prop_olease = bm->QuotaAlloc[fishery_id][ns][sp][permolease_id];
@@ -782,7 +782,7 @@ void Write_QuotaAlloc(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 			if (FunctGroupArray[sp].isTAC == TRUE) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				if (flag_sp) {
-					if (fishery_id != recfish_id) {
+					if(!FisheryArray[fishery_id].isRec){
 						fprintf(fid, " %f", bm->SP_FISHERYprms[sp][fishery_id][totquota_remain]);
 					} else {
 						value_2_print = 0.0;

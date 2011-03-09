@@ -13,7 +13,7 @@
 
 
     08-04-2010 Bec Gorton
-    Removed the CON array as we can now just use the isConsumer flag in the functional group definition file.
+    Removed the CON array as we can now just use the isPredator flag in the functional group definition file.
 	Resized the availfood and altavailfood arrays to store stage and habitat information .
 
 	16-04-2010 Bec Gorton

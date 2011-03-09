@@ -259,7 +259,7 @@ void Calc_Total_PP(MSEBoxModel *bm, int z) {
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isAssessed == TRUE && FunctGroupArray[sp].isDetritus == FALSE) {
-			if (FunctGroupArray[sp].isConsumer == FALSE || FunctGroupArray[sp].invert_type == DINOFLAG) {
+			if (FunctGroupArray[sp].isPredator == FALSE || FunctGroupArray[sp].invert_type == DINOFLAG) {
 				totPP += prodnetwk[sp + 1][0][z];
 			}
 		}

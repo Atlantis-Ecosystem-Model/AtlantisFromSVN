@@ -232,7 +232,7 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp) {
 	/** Boats leaving or entering the fishery - based on models by Thebaud et al 2006 and Guyader 2002 */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
-			if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))) {
+			if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet >= bm->K_num_fisheries))) {
 				do_debug = 1;
 			} else
 				do_debug = 0;
@@ -492,7 +492,7 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp) {
 	/* Move boats switching fisheries */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
-			if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))) {
+			if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet >= bm->K_num_fisheries))) {
 				do_debug = 1;
 			} else
 				do_debug = 0;
@@ -581,7 +581,7 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp) {
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
 
-			if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))) {
+			if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet >= bm->K_num_fisheries))) {
 				do_debug = 1;
 			} else
 				do_debug = 0;
@@ -811,7 +811,7 @@ void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp) {
 						owned_quota += bm->QuotaAlloc[nf][ns][sp][owned_id];
 
 						if ((((bm->debug == debug_econeffort) || (bm->debug == debug_effort) || (bm->debug == debug_quota)) && ((bm->which_fleet == nf)
-								|| (bm->which_fleet == No_such_fishery_id))) && (bm->dayt > bm->checkstart)) {
+								|| (bm->which_fleet >= bm->K_num_fisheries))) && (bm->dayt > bm->checkstart)) {
 							fprintf(
 									llogfp,
 									"Time: %e, %s-%d QuotaAlloc[%s][owned]: %e, TACamt: %e, last_owned_prop: %e, last_owned: %e, last_totQuota: %e, oldTACamt: %e\n",
@@ -881,7 +881,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp) {
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
 
-			if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))) {
+			if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet >= bm->K_num_fisheries))) {
 				do_debug = 1;
 			} else
 				do_debug = 0;
@@ -1151,7 +1151,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp) {
 void Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp) {
 	int nf, ns, sp, do_debug, do_debug_base, fdv;
 	FPTYPE totallowedcatch, quotabit, prop_olease, prop_tlease;
-	FPTYPE totCumCatch;
+	FPTYPE totCumCatch = 0;
 
 	if (verbose > 1)
 		printf("Calculating allowed catches\n");
@@ -1164,7 +1164,7 @@ void Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp) {
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
 			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-				if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))) {
+				if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet >= bm->K_num_fisheries))) {
 					do_debug = 1;
 				} else
 					do_debug = 0;
@@ -1231,11 +1231,11 @@ void Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp) {
 					bm->TripCatch[sp][nf] = 0.0;
 
 					/*
-					 if(do_debug)
+					 if(do_debug) */
 					 fprintf(llogfp, "Time: %e, fishery: %s, sp: %s, totallowedcatch: %e (orig: %e), TotCumCatch: %e, catch_allowed: %e, trip_lim: %e (tripcatch: %e)\n",
-					 bm->dayt, FisheryArray[nf].fisheryCode, bm->spNAME[spp_id], totallowedcatch, quotabit, bm->TotCumCatch[sp][nf], bm->SP_FISHERYprms[spp_id][nf][catch_allowed], bm->SP_FISHERYprms[spp_id][nf][trip_lim_id], bm->TripCatch[spp_id][nf]);
-					 }
-					 */
+					 bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, totallowedcatch, quotabit, totCumCatch, bm->SP_FISHERYprms[sp][nf][catch_allowed], bm->SP_FISHERYprms[sp][nf][trip_lim_id], bm->TripCatch[sp][nf]);
+					 //}
+					/* */
 				}
 			}
 		}

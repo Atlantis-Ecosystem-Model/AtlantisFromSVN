@@ -67,7 +67,7 @@ static void Sample_Diet(MSEBoxModel *bm, FPTYPE ****targetArray) {
 	int K_num_stomaches_small = (int) (ceil(K_num_stomaches / 100.0));
 
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
-		if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isConsumer == TRUE) {
+		if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isPredator == TRUE) {
 
 			/* Note: Working with operating model-type age classes so use agemat */
 			if (FunctGroupArray[pred].groupType == AGE_STRUCTURED || FunctGroupArray[pred].groupType == AGE_STRUCTURED_BIOMASS) {
@@ -173,7 +173,7 @@ void Normalise_AvailFood(MSEBoxModel *bm, FPTYPE ****availfoodArray) {
 		/* Only bother with this if the group is a consumer else the avail food values should all be 0 anyway so no
 		 * point normalising
 		 */
-		if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isConsumer == TRUE) {
+		if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isPredator == TRUE) {
 			for (predStage = 0; predStage < K_num_invageclass; predStage++) {
 				sum = 0;
 				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
@@ -250,7 +250,7 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 		if (FunctGroupArray[pred].isAssessed == TRUE) {
 			/* Don't bother with groups that aren't consumers - the array is set to 0 by default above */
-			if (FunctGroupArray[pred].isConsumer == TRUE) {
+			if (FunctGroupArray[pred].isPredator == TRUE) {
 
 				/* If the consumer is a vertebrate then we need to set the diet preference for adult and juv, else just set the first slot */
 				/* This will just set the values for the invertebrates - vertebrates are handled below */
@@ -281,9 +281,7 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 				for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 					if (FunctGroupArray[pred].isVertebrate == FALSE) {
 
-						// TODO - remove this hard coding once i have tested that the new code is working ok */
-
-						if (FunctGroupArray[pred].groupType == AGE_STRUCTURED_BIOMASS) {
+						//if (FunctGroupArray[pred].groupType == AGE_STRUCTURED_BIOMASS) {
 
 							if (biolVERTinfo[bstruct_id][prey][chrt][b] >= (FunctGroupArray[pred].processProps[adult_id].sn
 									* FunctGroupArray[pred].speciesParams[KLP_id])) {
@@ -293,19 +291,18 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 											* biolVERTinfo[bstocknums_id][prey][chrt][b] * dietpref[pred][0][prey][preyStage] / (thisarea + TINY);
 								}
 							}
-						}
-						//if (pred == ZGguild_id || pred == BMSguild_id || pred == BMDguild_id || pred == BMLguild_id) {
-						else{
-							if (biolVERTinfo[bstruct_id][prey][chrt][b] >= (FunctGroupArray[pred].processProps[0].sn
-									* FunctGroupArray[pred].speciesParams[KLP_id])) {
-								if (biolVERTinfo[bstruct_id][prey][chrt][b] <= (FunctGroupArray[pred].processProps[0].sn
-										* FunctGroupArray[pred].speciesParams[KUP_id])) {
-									availfood[pred][0][prey][preyStage] += (biolVERTinfo[bstruct_id][prey][chrt][b] + biolVERTinfo[bres_id][prey][chrt][b])
-											* biolVERTinfo[bstocknums_id][prey][chrt][b] * dietpref[pred][0][prey][preyStage] / (thisarea + TINY);
-								}
-							}
-
-						}
+//						}
+//						else{
+//							if (biolVERTinfo[bstruct_id][prey][chrt][b] >= (FunctGroupArray[pred].processProps[0].sn
+//									* FunctGroupArray[pred].speciesParams[KLP_id])) {
+//								if (biolVERTinfo[bstruct_id][prey][chrt][b] <= (FunctGroupArray[pred].processProps[0].sn
+//										* FunctGroupArray[pred].speciesParams[KUP_id])) {
+//									availfood[pred][0][prey][preyStage] += (biolVERTinfo[bstruct_id][prey][chrt][b] + biolVERTinfo[bres_id][prey][chrt][b])
+//											* biolVERTinfo[bstocknums_id][prey][chrt][b] * dietpref[pred][0][prey][preyStage] / (thisarea + TINY);
+//								}
+//							}
+//
+//						}
 					} else {
 						/* Vertebrate food - skip planktivores and start with first piscivores */
 						if (FunctGroupArray[pred].invert_type != PLANKTIVORE) {
@@ -347,7 +344,7 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 	/* Set up case where rare dietary components are encountered more often */
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 
-		if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isConsumer == TRUE) {
+		if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isPredator == TRUE) {
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 				if (FunctGroupArray[prey].isAssessed == TRUE) {
 					for (predStage = 0; predStage < K_num_invageclass; predStage++) {

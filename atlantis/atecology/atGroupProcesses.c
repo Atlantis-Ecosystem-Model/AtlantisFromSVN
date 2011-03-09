@@ -332,10 +332,6 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int gu
 
 			boxLayerInfo->NutsLost[processType][NH_id] += FunctGroupArray[guild].invertProps->uptakeNH;
 			boxLayerInfo->NutsLost[processType][NO_id] += FunctGroupArray[guild].invertProps->uptakeNO;
-//			fprintf(bm->logFile, "After %s boxLayerInfo->NutsLost[processType][NO_id] = %.20e\n",FunctGroupArray[guild].groupCode,
-//									boxLayerInfo->NutsLost[wc_id][NO_id]);
-//			fprintf(bm->logFile, "FunctGroupArray[guild].invertProps->uptakeNO = %.20e\n",FunctGroupArray[guild].invertProps->uptakeNO);
-
 			boxLayerInfo->NutsLost[processType][Si_id] += FunctGroupArray[guild].invertProps->uptakeSi;
 			boxLayerInfo->NutsLost[processType][Fe_id] += FunctGroupArray[guild].invertProps->uptakeFe;
 
@@ -426,11 +422,6 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int gu
 
 				boxLayerInfo->NutsLost[wc_id][NH_id] += FunctGroupArray[guild].invertProps->uptakeNH / wcLayerThick;
 				boxLayerInfo->NutsLost[wc_id][NO_id] += FunctGroupArray[guild].invertProps->uptakeNO / wcLayerThick;
-//				fprintf(bm->logFile, "After %s boxLayerInfo->NutsLost[processType][NO_id] = %.20e\n",FunctGroupArray[guild].groupCode,
-//										boxLayerInfo->NutsLost[wc_id][NO_id]/ wcLayerThick);
-//
-//				fprintf(bm->logFile, "FunctGroupArray[guild].invertProps->uptakeNO = %.20e\n",FunctGroupArray[guild].invertProps->uptakeNO);
-
 
 				boxLayerInfo->DetritusProd[wc_id][DLdet_id] += FunctGroupArray[guild].processProps[cohort].mortality / wcLayerThick;
 
@@ -1178,7 +1169,7 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, int processType, i
 
 		/* BG can access PS and PL in the sediment */
 		if (FunctGroupArray[guild].speciesParams[KDEP_id] < O2depth) {
-			/* Calculate the depeth scalar - otherwise it will just be 1.0 */
+			/* Calculate the depth scalar - otherwise it will just be 1.0 */
 			depth_scalar = (O2depth - FunctGroupArray[guild].speciesParams[KDEP_id]) / (O2depth + small_num);
 		}
 

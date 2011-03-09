@@ -260,7 +260,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 	FisheryTimeSeries *this_fuel = &bm->tsGDP[key_id];
 
 	if (((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && (bm->dayt > bm->checkstart) && ((bm->which_fleet == nf) || (bm->which_fleet
-			== No_such_fishery_id))) {
+			>= bm->K_num_fisheries))) {
 		do_debug = 1;
 	} else
 		do_debug = 0;
@@ -402,7 +402,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 				gvp += saleprice * current_catch;
 
 				if (((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && (bm->dayt > bm->checkstart) && ((bm->which_fleet == nf)
-						|| (bm->which_fleet == No_such_fishery_id))) {
+						|| (bm->which_fleet >= bm->K_num_fisheries))) {
 					//if(bm->dayt > bm->checkstart)
 					fprintf(llogfp, "Time: %e, %s-%d %s value: %e, saleprice: %e, catch: %e, gvp: %e\n", bm->dayt, FisheryArray[nf].fisheryCode, ns,
 							FunctGroupArray[sp].groupCode, (saleprice * current_catch), saleprice, current_catch, gvp);
@@ -618,7 +618,7 @@ void Expected_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 	cost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];
 
 	if (((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && (bm->dayt > bm->checkstart) && ((bm->which_fleet == nf) || (bm->which_fleet
-			== No_such_fishery_id))) {
+			>= bm->K_num_fisheries))) {
 		fprintf(
 				llogfp,
 				"Time: %e %s-%d totcost: %e, fixed: %e (fix: %e, capital %e), var: %e (fuel: %e, gear: %e, expeffort: %e), unloaded: %e (unload: %e, catchinhold: %e)\n",
@@ -723,7 +723,7 @@ void Update_Econ_Indx(MSEBoxModel *bm, FILE *llogfp) {
 			bm->econindx[nf][overallrent_id] += tot_marg_rent[nf][ns];
 
 			if (((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && (bm->dayt > bm->checkstart) && ((bm->which_fleet == nf) || (bm->which_fleet
-					== No_such_fishery_id))) {
+					>= bm->K_num_fisheries))) {
 				//if(bm->dayt > bm->checkstart)
 				fprintf(llogfp, "Time: %e, %s totrent: %e %s-%d contrib: %e\n", bm->dayt, FisheryArray[nf].fisheryCode, bm->econindx[nf][overallrent_id],
 						FisheryArray[nf].fisheryCode, ns, tot_marg_rent[nf][ns]);
@@ -734,7 +734,7 @@ void Update_Econ_Indx(MSEBoxModel *bm, FILE *llogfp) {
 
 			//if(bm->dayt > bm->checkstart)
 			if (((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && (bm->dayt > bm->checkstart) && ((bm->which_fleet == nf) || (bm->which_fleet
-					== No_such_fishery_id))) {
+					>= bm->K_num_fisheries))) {
 				fprintf(llogfp, "Time: %e, %s totGVP: %e %s-%d contrib: %e\n", bm->dayt, FisheryArray[nf].fisheryCode, bm->econindx[nf][GrossVal_id],
 						FisheryArray[nf].fisheryCode, ns, bm->SUBFLEET_ECONprms[nf][ns][gvp_ind_id]);
 			}

@@ -199,11 +199,6 @@ Defining pointers to arrays for preference and fish distribution
 names in the parameter file but with an i on the end.
 */
 
-//TODO: Move all of the STOCK values in the a single 2D array.
-// have an intialise function that will setup a names array based on enumed biological parameters.
-// The readin code can then just loop through the bio enums and store the data in the array.
-// Can have an array for pSTOCK, recSTOCK, pjSTOCK etc.
-
 FPTYPE
 	*KMIGa_INVERTi = 0,
 	*vertTchange_multi,

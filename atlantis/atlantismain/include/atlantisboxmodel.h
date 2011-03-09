@@ -1016,7 +1016,7 @@ enum checkTypes {
  */
 
 // Fisheries.
-//TODO: Enum - then can loop over the parameters.
+////TODO: Enum - then can loop over the parameters.
 #define midwcCEP_id 0	// midwater trawl on cephalopods
 #define jigCEP_id 1		// jig on cephalopods
 #define midwcFP_id 2	// midwater trawl on planktivores

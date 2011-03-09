@@ -1126,7 +1126,6 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 										guild = sp;
 										checkdone++;
 										break;
-
 									}
 								} else {
 									if (id == FunctGroupArray[sp].totNTracers[chrt]) {
@@ -1501,7 +1500,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 		bm->totinitpop[sp] = bm->totbiom[sp];
 		if (sp < bm->K_num_tot_sp)
 			bm->estinitpop[sp] = bm->totbiom[sp];
-		if (sp == bm->K_num_tot_sp || ((strlen(FunctGroupArray[sp].name) > 0) && (FunctGroupArray[sp].isDetritus == TRUE || (FunctGroupArray[sp].isDetritus
+		if (sp == bm->K_num_tot_sp || ((FunctGroupArray[sp].isDetritus == TRUE || (FunctGroupArray[sp].isDetritus
 				== FALSE && (int) (FunctGroupArray[sp].speciesParams[flag_id]))))) {
 			fprintf(llogfp, "Time: %e, species %s virgin biomass is %f t\n", bm->dayt, FunctGroupArray[sp].groupCode, bm->totinitpop[sp] * bm->X_CN
 					* mg_2_tonne);
@@ -2562,8 +2561,6 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 		/* Determine if use age structured prey availability to represent ontogenetic feeding
 		 shifts for this group */
 		sppred_id = (int) FunctGroupArray[predatorGuildID].speciesParams[age_structured_prey_id];
-
-		//fprintf(llogfp, "pred = %d, cohorts = %d, sppred_id = %d\n", predatorGuildID, FunctGroupArray[predatorGuildID].numCohorts, sppred_id);
 		for (cohort = 0; cohort < FunctGroupArray[predatorGuildID].numCohorts; cohort++) {
 			for (preyGuildID = 0; preyGuildID < bm->K_num_tot_sp; preyGuildID++) {
 				for (habitat = wc_id; habitat <= epi_id; habitat++) {
@@ -2580,21 +2577,16 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 					if (FunctGroupArray[preyGuildID].invert_type == PL_BACT || FunctGroupArray[preyGuildID].invert_type == SED_BACT) {
 						prey_avail = 0.0;
 					}
-
-					//fprintf(llogfp, "prey_avail = %e\n", prey_avail);
 					/* get vertebrate age structured prey availability terms */
-					if (sppred_id && (FunctGroupArray[preyGuildID].invert_type == LG_ZOO //|| FunctGroupArray[preyGuildID].invert_type == SM_ZOO
+					if (sppred_id && (FunctGroupArray[preyGuildID].invert_type == LG_ZOO
 							|| FunctGroupArray[preyGuildID].invert_type == LG_INF || FunctGroupArray[preyGuildID].invert_type == SED_EP_FF
 							|| FunctGroupArray[preyGuildID].invert_type == SED_EP_OTHER || FunctGroupArray[preyGuildID].invert_type == MOB_EP_OTHER)) {
 						/* Only use ontogenetic shift if possible link identified in general array */
 						if (prey_avail > 0)
 							prey_avail = bm->pSPageeat[predatorGuildID][cohort][preyGuildID];
-
-						//fprintf(llogfp, "bm->pSPageeat[predatorGuildID][cohort][preyGuildID] = %e\n", bm->pSPageeat[predatorGuildID][cohort][preyGuildID]);
 					}
 
 					spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat] = prey_avail;
-					//fprintf(llogfp, "spPreyAvail[%d][%d][%d][%d] = %e\n", predatorGuildID, cohort, preyGuildID, habitat, spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat]);
 
 					/* If the group eats detritus then set the isDetritusEater flag to true */
 					if (prey_avail > 0.0 && (FunctGroupArray[preyGuildID].invert_type == LAB_DET || FunctGroupArray[preyGuildID].invert_type == REF_DET)) {

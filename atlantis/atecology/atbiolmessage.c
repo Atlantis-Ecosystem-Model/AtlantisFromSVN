@@ -593,12 +593,10 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, FPTYPE dt, int call_type
 			fprintf(llogfp, "\n");
 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (strlen(FunctGroupArray[sp].name) > 0) {
-					if (FunctGroupArray[sp].isDetritus == TRUE || (FunctGroupArray[sp].isDetritus == FALSE
-							&& (int) (FunctGroupArray[sp].speciesParams[flag_id]))) { /* Allow for DIN */
+				if (FunctGroupArray[sp].isDetritus == TRUE || (FunctGroupArray[sp].isDetritus == FALSE
+						&& (int) (FunctGroupArray[sp].speciesParams[flag_id]))) { /* Allow for DIN */
 
-						Print_Biomass_Value(bm, call_type, llogfp, sp);
-					}
+					Print_Biomass_Value(bm, call_type, llogfp, sp);
 				}
 			}
 
@@ -725,14 +723,14 @@ static FILE * Init_VirginBiom_File(MSEBoxModel *bm) {
 	 *  The +1 is for DIN
 	 */
 	for (sp = 0; sp < bm->K_num_tot_sp + 1; sp++) {
-		if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (strlen(FunctGroupArray[sp].name) > 0) && (FunctGroupArray[sp].isDetritus == TRUE
+		if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (FunctGroupArray[sp].isDetritus == TRUE
 				|| (FunctGroupArray[sp].isDetritus == FALSE && (int) (FunctGroupArray[sp].speciesParams[flag_id]))))) {
 			fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
 		}
 	}
 	/* Relative values */
 	for (sp = 0; sp < bm->K_num_tot_sp + 1; sp++) {
-		if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (strlen(FunctGroupArray[sp].name) > 0) && (FunctGroupArray[sp].isDetritus == TRUE
+		if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (FunctGroupArray[sp].isDetritus == TRUE
 				|| (FunctGroupArray[sp].isDetritus == FALSE && (int) (FunctGroupArray[sp].speciesParams[flag_id]))))) {
 			fprintf(fid, " Rel%s", FunctGroupArray[sp].groupCode);
 		}
@@ -767,7 +765,7 @@ static void Write_VirginBiomass(FILE *fid, MSEBoxModel *bm) {
 	 * The +1 is for DIN
 	 * */
 	for (sp = 0; sp < bm->K_num_tot_sp + 1; sp++) {
-		if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (strlen(FunctGroupArray[sp].name) > 0) && (FunctGroupArray[sp].isDetritus == TRUE
+		if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (FunctGroupArray[sp].isDetritus == TRUE
 				|| (FunctGroupArray[sp].isDetritus == FALSE && (int) (FunctGroupArray[sp].speciesParams[flag_id]))))) {
 			fprintf(fid, " %f", bm->totfishpop[sp] * bm->X_CN * mg_2_tonne);
 		}
@@ -775,7 +773,7 @@ static void Write_VirginBiomass(FILE *fid, MSEBoxModel *bm) {
 
 	/* Write relative values */
 	for (sp = 0; sp < bm->K_num_tot_sp + 1; sp++) {
-		if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (strlen(FunctGroupArray[sp].name) > 0) && (FunctGroupArray[sp].isDetritus == TRUE
+		if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (FunctGroupArray[sp].isDetritus == TRUE
 				|| (FunctGroupArray[sp].isDetritus == FALSE && (int) (FunctGroupArray[sp].speciesParams[flag_id]))))) {
 			if (!bm->totinitpop[sp]) {
 				fprintf(fid, " %f", (FPTYPE) 1.0);
@@ -820,7 +818,7 @@ static FILE * Init_Regional_Biomass_File(MSEBoxModel *bm) {
 	 *  The +1 is for DIN
 	 */
 	for (sp = 0; sp < bm->K_num_tot_sp + 1; sp++) {
-		if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (strlen(FunctGroupArray[sp].name) > 0) && (FunctGroupArray[sp].isDetritus == TRUE
+		if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (FunctGroupArray[sp].isDetritus == TRUE
 				|| (FunctGroupArray[sp].isDetritus == FALSE && (int) (FunctGroupArray[sp].speciesParams[flag_id]))))) {
 			fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
 		}
@@ -828,7 +826,7 @@ static FILE * Init_Regional_Biomass_File(MSEBoxModel *bm) {
 
 	/* Relative values */
 	for (sp = 0; sp < bm->K_num_tot_sp + 1; sp++) {
-		if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (strlen(FunctGroupArray[sp].name) > 0) && (FunctGroupArray[sp].isDetritus == TRUE
+		if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (FunctGroupArray[sp].isDetritus == TRUE
 				|| (FunctGroupArray[sp].isDetritus == FALSE && (int) (FunctGroupArray[sp].speciesParams[flag_id]))))) {
 			fprintf(fid, " Rel%s", FunctGroupArray[sp].groupCode);
 		}
@@ -868,7 +866,7 @@ static void Write_Regional_Biomass(FILE *fid, MSEBoxModel *bm) {
 		 * The +1 is for DIN
 		 */
 		for (sp = 0; sp < bm->K_num_tot_sp + 1; sp++) {
-			if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (strlen(FunctGroupArray[sp].name) > 0) && (FunctGroupArray[sp].isDetritus == TRUE
+			if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (FunctGroupArray[sp].isDetritus == TRUE
 					|| (FunctGroupArray[sp].isDetritus == FALSE && (int) (FunctGroupArray[sp].speciesParams[flag_id]))))) {
 				fprintf(fid, " %f", bm->totfishpop[sp] * bm->reg_prop[sp][nreg] * bm->X_CN * mg_2_tonne);
 			}
@@ -876,7 +874,7 @@ static void Write_Regional_Biomass(FILE *fid, MSEBoxModel *bm) {
 
 		/* Write relative values */
 		for (sp = 0; sp < bm->K_num_tot_sp + 1; sp++) {
-			if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (strlen(FunctGroupArray[sp].name) > 0) && (FunctGroupArray[sp].isDetritus == TRUE
+			if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (FunctGroupArray[sp].isDetritus == TRUE
 					|| (FunctGroupArray[sp].isDetritus == FALSE && (int) (FunctGroupArray[sp].speciesParams[flag_id]))))) {
 				if (!bm->totinitpop[sp] || !bm->initreg_prop[sp][nreg]) {
 					fprintf(fid, " %f", (FPTYPE) 1.0);
@@ -1130,6 +1128,10 @@ static void Write_Mort(FILE *fid, MSEBoxModel *bm) {
 			}
 
 			Mest = mort_scale * (natDead_N / (start_N + small_num));
+
+			fprintf(bm->logFile, "%s - Mest = %e, start_N = %e, natDead_N = %e, mort_scale = %e\n",
+								FunctGroupArray[sp].groupCode, Mest, start_N, natDead_N, mort_scale);
+
 			fprintf(fid, " %e", Mest);
 		}
 	}

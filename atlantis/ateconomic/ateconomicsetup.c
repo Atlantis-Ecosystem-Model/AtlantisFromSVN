@@ -336,7 +336,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 					prop_tow_time[nf][ns][b] = prop_tow_time[nf][0][i];
 					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 						if (FunctGroupArray[sp].isFished == TRUE) {
-							bm->ECONexprice[nf][ns][sp][b][hist_id] = bm->ECONexprice[midwcCEP_id][0][sp][b][hist_id];
+							//bm->ECONexprice[nf][ns][sp][b][hist_id] = bm->ECONexprice[midwcCEP_id][0][sp][b][hist_id];
 							bm->ECONexprice[nf][ns][sp][b][expect_id] = bm->ECONexprice[nf][ns][sp][b][hist_id];
 						}
 					}

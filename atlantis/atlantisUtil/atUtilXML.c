@@ -125,10 +125,10 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 
 	/**Diet parameters */
 		{ "FLAG_CATCHEATE", catcheater_id, "_catcheater$", integer_check, 1, SP_VERTS },
-		{ "FLAG_ACTIVE", flagactive_id, "day$", integer_check, 1, SP_CONSUMER },
+		{ "FLAG_ACTIVE", flagactive_id, "day$", integer_check, 1, SP_PREDATOR },
 		{ "FLAG_VLA_T15", vla_T15_id, "vla_[A-Z]{2,3}_T15$", no_checking, 1, SP_VERTS },
-		{ "FLAG_KL", KL_id, "^KL_([A-Z]{2,3})$", no_checking, 1, SP_CONSUMER },
-		{ "FLAG_KU", KU_id, "^KU_([A-Z]{2,3})$", no_checking, 1, SP_CONSUMER },
+		{ "FLAG_KL", KL_id, "^KL_([A-Z]{2,3})$", no_checking, 1, SP_PREDATOR },
+		{ "FLAG_KU", KU_id, "^KU_([A-Z]{2,3})$", no_checking, 1, SP_PREDATOR },
 		{ "FLAG_KUP", KUP_id, "^KUP_([A-Z]{2,3})$", no_checking, 1, SP_PREDATOR },
 		{ "FLAG_KLP", KLP_id, "^KLP_([A-Z]{2,3})$", no_checking, 1, SP_PREDATOR },
 		{ "FLAG_KDEP", KDEP_id, "^KDEP_([A-Z]{2,3})$", no_checking, 1, SP_PREDATOR }, //Sediment penetration depth
@@ -1320,15 +1320,14 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 	case q10_method_id:
 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
-			if (strlen(FunctGroupArray[guild].name) > 0)
-				FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+			FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 
 		break;
 
 	case q10_optimal_temp_id:
 	case q10_correction_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
-			if (strlen(FunctGroupArray[guild].name) > 0 && FunctGroupArray[guild].speciesParams[q10_method_id])
+			if (FunctGroupArray[guild].speciesParams[q10_method_id])
 				FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 
 		break;
@@ -1417,8 +1416,7 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (strlen(FunctGroupArray[guild].name) > 0)
-					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+				FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 			}
 
 		break;
@@ -1429,7 +1427,7 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 	case KU_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (FunctGroupArray[guild].isConsumer == TRUE) {
+				if (FunctGroupArray[guild].isPredator == TRUE) {
 					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			}
@@ -1439,7 +1437,7 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 	case flagdem_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (strlen(FunctGroupArray[guild].name) > 0 && FunctGroupArray[guild].invert_type != REF_DET && FunctGroupArray[guild].invert_type != LAB_DET
+				if (FunctGroupArray[guild].invert_type != REF_DET && FunctGroupArray[guild].invert_type != LAB_DET
 						&& FunctGroupArray[guild].invert_type != CARRION) {
 					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
@@ -1489,11 +1487,9 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 	case E4_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (strlen(FunctGroupArray[guild].name) > 0) {
-					if (FunctGroupArray[guild].invert_type != LAB_DET && FunctGroupArray[guild].invert_type != REF_DET && FunctGroupArray[guild].invert_type
-							!= CARRION) {
-						FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
-					}
+				if (FunctGroupArray[guild].invert_type != LAB_DET && FunctGroupArray[guild].invert_type != REF_DET && FunctGroupArray[guild].invert_type
+						!= CARRION) {
+					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			}
 		break;
@@ -1526,7 +1522,8 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 	case KIRR_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SM_INF)
+				//if (FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SM_INF)
+				if(FunctGroupArray[guild].isInfauna == TRUE)
 					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 			}
 		break;
@@ -1537,9 +1534,7 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
-					if (FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == SM_PHY || FunctGroupArray[guild].invert_type
-							== DINOFLAG || FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == SEAGRASS
-							|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS) {
+					if(FunctGroupArray[guild].isPrimaryProducer == TRUE){
 						FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 					}
 				}
@@ -1551,9 +1546,7 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
-					if (FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == SM_PHY || FunctGroupArray[guild].invert_type
-							== PHYTOBEN || FunctGroupArray[guild].invert_type == SEAGRASS || FunctGroupArray[guild].invert_type == DINOFLAG
-							|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS || FunctGroupArray[guild].invert_type == SED_BACT) {
+					if(FunctGroupArray[guild].isPrimaryProducer == TRUE || FunctGroupArray[guild].invert_type == SED_BACT) {
 						FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 
 					}

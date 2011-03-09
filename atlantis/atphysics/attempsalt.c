@@ -607,6 +607,7 @@ void temperatureBM(MSEBoxModel *bm, FPTYPE ***newwc) {
 			/* Loop through water column */
 			for (k = 0; k < bp->nz; k++) {
 				newwc[b][k][bm->tempid] = bm->tsinput.degC[b][k];
+				//fprintf(bm->logFile, "temp[%d][%d] = %e\n", b, k, newwc[b][k][bm->tempid]);
 			}
 		}
 
@@ -615,6 +616,7 @@ void temperatureBM(MSEBoxModel *bm, FPTYPE ***newwc) {
 
 	}
 
+	//abort();
 	/* Get more temperature data if necessary, so that temperature time
 	 * is updated appropriately
 	 */

@@ -6,7 +6,7 @@
  *	Changes:
  *
  *	08-04-2010 Bec Gorton
- *	Removed the CON input array as we can just use the isConsumer flag in the functional group input file.
+ *	Removed the CON input array as we can just use the isPredator flag in the functional group input file.
  *
  *	14-05-2010 Bec Gorton
  *	Added code to read in the assessDataStream_id species params.

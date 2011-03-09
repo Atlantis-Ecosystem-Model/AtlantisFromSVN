@@ -278,8 +278,6 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 		case LG_PHY:
 		case SM_PHY:
 		case DINOFLAG:
-			*plant_prey += EATINGinfo[preyGuildID][habitat];
-			break;
 		case PHYTOBEN:
 		case SEAGRASS:
 		case MICROPHTYBENTHOS:
@@ -603,7 +601,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 				graze_live += spGRAZEinfo[i][epi_id] / smLayerThick;
 			}
 			if ((FunctGroupArray[i].invert_type != LAB_DET && FunctGroupArray[i].invert_type != REF_DET && FunctGroupArray[i].invert_type != CARRION)){
-					//|| FunctGroupArray[i].invert_type == MICROPHTYBENTHOS) {
 				/* Add the wc and sed values */
 				graze_live += spGRAZEinfo[i][wc_id];
 				graze_live += spGRAZEinfo[i][sed_id];
@@ -1304,10 +1301,10 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *ll
 			}
 
 			/**/
-			//	if(bm->debug && (((bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->which_check == sp))){
-			fprintf(llogfp, "Time: %e %s box%d-%d jSPstart: %e, aSPstart: %e, jSPend: %e, aSPend: %e\n", bm->dayt, FunctGroupArray[sp].groupCode,
+			if(bm->debug && (((bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->which_check == sp))){
+				fprintf(llogfp, "Time: %e %s box%d-%d jSPstart: %e, aSPstart: %e, jSPend: %e, aSPend: %e\n", bm->dayt, FunctGroupArray[sp].groupCode,
 					bm->current_box, bm->current_layer, juv_sp, ad_sp, juv_sp + spawned_biomass - biomass_newly_mature, ad_sp + age_mature_adjustment);
-			//}
+			}
 			/**/
 
 			/* Update Pools  */
@@ -1646,7 +1643,7 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 	Harvest_Do_Fishing_And_ByCatch(bm, llogfp, guild, cohort, SN, RN, NUMS, bm->FishingResults, &numDead, &biomassToDL);
 
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-		if (nf != recfish_id) {
+		if(!FisheryArray[nf].isRec){
 			bm->Catch[bm->current_box][guild][nf][bm->current_layer] += bm->FishingResults[nf][Catch_result_id];
 
 			if (FunctGroupArray[guild].isVertebrate == TRUE) {

@@ -137,7 +137,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 	/* Updated expectations - only for those using economically based effort model */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
-			if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))) {
+			if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet >= bm->K_num_fisheries))) {
 				do_debug = 1;
 			} else
 				do_debug = 0;

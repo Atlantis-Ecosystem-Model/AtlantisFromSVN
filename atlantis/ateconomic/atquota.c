@@ -99,7 +99,7 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp) {
 
 					ts_id = bm->tseconid[sp];
 					for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-						if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))) {
+						if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet >= bm->K_num_fisheries))) {
 							do_debug = 1;
 						} else
 							do_debug = 0;
@@ -306,7 +306,7 @@ void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp) {
 				continue;
 			}
 
-			if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))) {
+			if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet >= bm->K_num_fisheries))) {
 				do_debug = 1;
 			} else
 				do_debug = 0;
@@ -377,7 +377,7 @@ void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp) {
 				continue;
 			}
 
-			if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))) {
+			if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet >= bm->K_num_fisheries))) {
 				do_debug = 1;
 			} else
 				do_debug = 0;
@@ -587,7 +587,7 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp) {
 						/* Note: ignored SOI and fixed effects as values not stated in the Newell et al paper */
 						totLeasePrice += bm->QuotaAlloc[nf][ns][sp][newleased_id] * bm->QuotaAlloc[nf][ns][sp][quotaprice_id];
 
-						if ((bm->debug == debug_quota) && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))) {
+						if ((bm->debug == debug_quota) && ((bm->which_fleet == nf) || (bm->which_fleet >= bm->K_num_fisheries))) {
 							//if((sp == FPO_id) && (bm->newweek)){
 							fprintf(
 									llogfp,
@@ -1132,7 +1132,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
 			for (buyernf = 0; buyernf < bm->K_num_fisheries; buyernf++) {
 				if (bm->FISHERYprms[buyernf][flageffortmodel_id] > rec_econ_model) { /* Only commerical fisheries trade quota */
 
-					if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet == No_such_fishery_id))) {
+					if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet >= bm->K_num_fisheries))) {
 						do_debug = 1;
 					} else
 						do_debug = 0;
@@ -1355,7 +1355,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
 				sellernf = (int) (dx[idd]); /* Finding the seller fishery_id */
 				sellerns = (int) (ex[idd]); /* Finding the seller subfleet_id */
 
-				if (do_debug_base && ((bm->which_fleet == buyernf) || (bm->which_fleet == sellernf) || (bm->which_fleet == No_such_fishery_id))) {
+				if (do_debug_base && ((bm->which_fleet == buyernf) || (bm->which_fleet == sellernf) || (bm->which_fleet >= bm->K_num_fisheries))) {
 					do_debug = 1;
 				} else
 					do_debug = 0;
@@ -1537,7 +1537,7 @@ void Trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sel
 	int nodemand;
 	int do_debug;
 
-	if ((bm->debug == debug_quota) && ((bm->which_fleet == buyernf) || (bm->which_fleet == sellernf) || (bm->which_fleet == No_such_fishery_id))) {
+	if ((bm->debug == debug_quota) && ((bm->which_fleet == buyernf) || (bm->which_fleet == sellernf) || (bm->which_fleet >= bm->K_num_fisheries))) {
 		do_debug = 1;
 	} else
 		do_debug = 0;

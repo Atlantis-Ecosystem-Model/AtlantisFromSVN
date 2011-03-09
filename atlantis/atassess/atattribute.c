@@ -1012,7 +1012,7 @@ static void Add_Diet_Info(MSEBoxModel *bm, FPTYPE ****targetArray, FPTYPE ****di
 	int prey, preyStage, pred, predStage;
 
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
-		if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isConsumer == TRUE) {
+		if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isPredator == TRUE) {
 			for (predStage = 0; predStage < K_num_invageclass; predStage++) {
 				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 					if (FunctGroupArray[prey].isAssessed == TRUE) {
@@ -1033,7 +1033,7 @@ void Calculate_Overall_Diet_Composition(MSEBoxModel *bm, FPTYPE ****totDiet, FPT
 	int pred, predStage, prey, preyStage;
 	/* Overall diet composition */
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
-		if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isConsumer == TRUE) {
+		if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isPredator == TRUE) {
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 				if (FunctGroupArray[prey].isAssessed == TRUE) {
 					for (predStage = 0; predStage < K_num_invageclass; predStage++) {

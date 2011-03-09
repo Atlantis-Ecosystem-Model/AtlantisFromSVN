@@ -80,7 +80,8 @@
  *		isPrimaryProducer - true if the group is a primary producer.
  *
  *	22/02/2011 Bec Gorton
- *		Updated the vert code to use the preyEaten array in the processProps instead of having a seperate array for
+ *		Updated the vert code to use the preyEaten array in the processProps instead of having a seperate array for the vertebrates.
+ *		Removed the isConsumer flag from the functional group structure - can just use the isPredator flag set in the FG input file.
  */
 
 /* Prototypes for routines used in this file */
@@ -325,7 +326,6 @@ typedef struct {
     int isProducer;                     /**< True if this functional group produces */
     int isCover;                        /**< True if this functional group is a cover species */
     int isGrazer;                       /**< True if this functional group is a grazer */
-	int isConsumer;
 	int isPredator;
 	int isAssessed;
 	int isBacteria;

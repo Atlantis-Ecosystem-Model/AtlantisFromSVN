@@ -987,11 +987,11 @@ void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE *av
 							eatthis = step1 * (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) / (bm->cell_vol + small_num);
 							catch_available += eatthis;
 
-							//if (!(_finite(catch_available))) {
+							if (!(_finite(catch_available))) {
 
 								fprintf(llogfp, "availcatch: %.20e, prey: %s, preychrt: %d, step1: %.20e, bm->cell_vol: %.20e, preySN: %.20e, preyRN: %.20e\n", catch_available,
 										FunctGroupArray[prey].groupCode, preychrt, step1, bm->cell_vol, SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id]);
-							//}
+							}
 							/**/
 						}
 					}
@@ -1399,9 +1399,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 	sp_GrazePlant = 0.0;
 	for (habitat = wc_id; habitat <= epi_id; habitat++) {
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
-			if (FunctGroupArray[i].invert_type == PHYTOBEN || FunctGroupArray[i].invert_type == SEAGRASS || FunctGroupArray[i].invert_type == MICROPHTYBENTHOS
-					|| FunctGroupArray[i].invert_type == LG_PHY || FunctGroupArray[i].invert_type == DINOFLAG || FunctGroupArray[i].invert_type == SM_PHY) {
-
+			if(FunctGroupArray[i].isPrimaryProducer == TRUE){
 				/* if this prey is epibenthic scale to get units in m^2 not m^3*/
 				if (FunctGroupArray[i].habitat_type == EPIFAUNA)
 					sp_GrazePlant += spGRAZEinfo[i][habitat] / smLayerThick;

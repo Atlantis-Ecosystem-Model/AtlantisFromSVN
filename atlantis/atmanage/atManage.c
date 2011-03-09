@@ -308,7 +308,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 			EFF_scale3 = Forced_Effort_Change(bm, fishery_id, flagspeffortmodel, llogfp);
 
 			/* If recreational fishery determine human population actually fishing */
-			if (fishery_id == recfish_id)
+			if(FisheryArray[fishery_id].isRec)
 				prop_pop_fish = k_proprecfish;
 			else
 				prop_pop_fish = 1.0;
@@ -620,9 +620,9 @@ FPTYPE TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 	flag_commonpool_TAC = (int) (bm->FISHERYprms[fishery_id][flagTACpartipcate_id]);
 	max_sp = (int) (bm->FISHERYprms[fishery_id][max_num_sp_id]);
 
-	if (((bm->debug == debug_fishing) || (bm->debug == debug_effort)) && ((bm->which_fleet == fishery_id) || (bm->which_fleet == No_such_fishery_id))
+	if (((bm->debug == debug_fishing) || (bm->debug == debug_effort)) && ((bm->which_fleet == fishery_id) || (bm->which_fleet >= bm->K_num_fisheries))
 			&& (bm->dayt >= bm->checkstart) && (bm->dayt <= bm->checkstop))
-		//	if(((bm->which_fleet == fishery_id) || (bm->which_fleet == No_such_fishery_id)) && (bm->dayt >= bm->checkstart) && (bm->dayt <= bm->checkstop))
+		//	if(((bm->which_fleet == fishery_id) || (bm->which_fleet >= bm->K_num_fisheries)) && (bm->dayt >= bm->checkstart) && (bm->dayt <= bm->checkstop))
 		do_debug = 1;
 	else
 		do_debug = 0;
@@ -1181,7 +1181,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 
 	int ncells = bm->nbox;
 
-	if ((((bm->debug == debug_effort) || (bm->debug == debug_econeffort)) && ((bm->which_fleet == fishery_id) || (bm->which_fleet == No_such_fishery_id)))
+	if ((((bm->debug == debug_effort) || (bm->debug == debug_econeffort)) && ((bm->which_fleet == fishery_id) || (bm->which_fleet >= bm->K_num_fisheries)))
 			&& (bm->dayt > bm->checkstart)) {
 		do_debug = 1;
 	} else
@@ -1776,7 +1776,7 @@ void Check_CAP(MSEBoxModel *bm, FILE *llogfp) {
 	CAP_scale = 0;
 	for (fishery_id = 0; fishery_id < bm->K_num_fisheries; fishery_id++) {
 
-		if (do_debug_base && ((bm->which_fleet == fishery_id) || (bm->which_fleet == No_such_fishery_id))) {
+		if (do_debug_base && ((bm->which_fleet == fishery_id) || (bm->which_fleet >= bm->K_num_fisheries))) {
 			do_debug = 1;
 		} else
 			do_debug = 0;

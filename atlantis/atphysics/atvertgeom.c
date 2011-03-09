@@ -143,6 +143,7 @@ void nz_from_nomdz(MSEBoxModel *bm)
 
 		}
 		bp->numlayers = bp->nz;
+
 		/* Check whether sum of dz > maxwcbotz */
 		/*for(k=0; k<bp->nz; k++){
 			totdz += bp->dz[k];
@@ -156,6 +157,13 @@ void nz_from_nomdz(MSEBoxModel *bm)
 
 		*/
     }
+
+//    for(b=0; b<bm->nbox; b++) {
+//    	Box *bp = &bm->boxes[b];
+//    	fprintf(bm->logFile, "%d ", bp->numlayers );
+//    }
+//    fprintf(bm->logFile, "\n");
+//    abort();
 }
 
 /* Routine to calculate layer volumes from layer thicknesses */

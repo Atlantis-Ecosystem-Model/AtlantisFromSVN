@@ -42,8 +42,6 @@ int at_compileRegExpression(regex_t *regBuffer, char *str) {
 	return 0;
 }
 
-
-
 //int Check_Params(MSEBoxModel *bm, char *fileName, char *paramName, int checkType, int **guildCheck) {
 //	int sp;
 //
@@ -260,15 +258,6 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 			}
 		}
 		break;
-	case SP_CONSUMER:
-		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (FunctGroupArray[guild].isConsumer == TRUE)
-					if (guildCheck[guild] == FALSE)
-						Print_Species_Param_Error(bm, fileName, paramID, guild);
-			}
-		}
-		break;
 	case SP_INVERT_PREDATORS:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
@@ -300,7 +289,8 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 	case SP_INF:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SM_INF)
+				//if (FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SM_INF)
+				if (FunctGroupArray[guild].isInfauna == TRUE)
 					if (guildCheck[guild] == FALSE)
 						Print_Species_Param_Error(bm, fileName, paramID, guild);
 			}
@@ -309,9 +299,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
-					if (FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == SM_PHY || FunctGroupArray[guild].invert_type
-							== PHYTOBEN || FunctGroupArray[guild].invert_type == SEAGRASS || FunctGroupArray[guild].invert_type == DINOFLAG
-							|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS || FunctGroupArray[guild].invert_type == SED_BACT) {
+					if (FunctGroupArray[guild].isPrimaryProducer == TRUE || FunctGroupArray[guild].invert_type == SED_BACT) {
 						if (guildCheck[guild] == FALSE)
 							Print_Species_Param_Error(bm, fileName, paramID, guild);
 					}
@@ -324,9 +312,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
-					if (FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == SM_PHY || FunctGroupArray[guild].invert_type
-							== DINOFLAG || FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == SEAGRASS
-							|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS) {
+					if (FunctGroupArray[guild].isPrimaryProducer == TRUE) {
 						if (guildCheck[guild] == FALSE)
 							Print_Species_Param_Error(bm, fileName, paramID, guild);
 					}
@@ -384,9 +370,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
-					if (FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == SEAGRASS || FunctGroupArray[guild].invert_type
-							== MICROPHTYBENTHOS || FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER
-							|| FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SM_INF) {
+					if (FunctGroupArray[guild].isInfauna || FunctGroupArray[guild].isEpiFauna == TRUE) {
 						if (guildCheck[guild] == FALSE)
 							Print_Species_Param_Error(bm, fileName, paramID, guild);
 					}
@@ -462,18 +446,15 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 	case SP_MORT:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isDetritus == FALSE) {
-				if (strlen(FunctGroupArray[guild].name) > 0) {
-					if (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
-						for (cohort = 0; cohort < 2; cohort++) {
-							if (guildCheck[guild][cohort] == FALSE)
-								Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
-						}
-					} else {
-						cohort = juv_id;
+				if (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+					for (cohort = 0; cohort < 2; cohort++) {
 						if (guildCheck[guild][cohort] == FALSE)
 							Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
-
 					}
+				} else {
+					cohort = juv_id;
+					if (guildCheck[guild][cohort] == FALSE)
+						Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
 
 				}
 			}
@@ -483,18 +464,15 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isDetritus == FALSE && FunctGroupArray[guild].isPrimaryProducer
 					== FALSE && FunctGroupArray[guild].isBacteria == FALSE) {
-				if (strlen(FunctGroupArray[guild].name) > 0) {
-					if (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
-						for (cohort = 0; cohort < 2; cohort++) {
-							if (guildCheck[guild][cohort] == FALSE)
-								Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
-						}
-					} else {
-						cohort = juv_id;
+				if (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+					for (cohort = 0; cohort < 2; cohort++) {
 						if (guildCheck[guild][cohort] == FALSE)
 							Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
-
 					}
+				} else {
+					cohort = juv_id;
+					if (guildCheck[guild][cohort] == FALSE)
+						Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
 
 				}
 			}
@@ -503,19 +481,15 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 	case SP_TIME:
 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].groupType == AGE_STRUCTURED) {
+					if (guildCheck[guild][adult_id] == FALSE)
+						Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, adult_id);
 
-				if (strlen(FunctGroupArray[guild].name) > 0) {
-					if (FunctGroupArray[guild].groupType == AGE_STRUCTURED) {
-						if (guildCheck[guild][adult_id] == FALSE)
-							Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, adult_id);
-
-					} else if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
-						for (cohort = 0; cohort < 2; cohort++) {
-							if (guildCheck[guild][cohort] == FALSE) {
-								Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
-							}
+				} else if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+					for (cohort = 0; cohort < 2; cohort++) {
+						if (guildCheck[guild][cohort] == FALSE) {
+							Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
 						}
 					}
 				}
