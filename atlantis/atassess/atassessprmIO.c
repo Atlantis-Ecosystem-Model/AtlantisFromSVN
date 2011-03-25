@@ -218,6 +218,7 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 {
     FILE *fp;
 	int b, indx, counter, needobs, dataid;
+	int check_assess = 0;
 	char	str[50];
 	char   *InOffshore = "InOffshore";
 	char   *zs = "zones";
@@ -556,12 +557,17 @@ void readAssessParams2nd(char *name, MSEBoxModel *bm)
 	for(b=0; b<bm->K_num_fished_sp; b++){
 		indx = bm->SPid[b];
 		bm->SP_prms[indx][assess_flag_id] = assessprms[b];
+		check_assess += (int)(assessprms[b]);
 
 		if(assessprms[b] && (b >= bm->K_num_vert_sp)){
 			/* So far only doing estimates for vertebrate species */
 			bm->SP_prms[indx][assess_flag_id] = 0;
 			warn("%s originally set to being assessed in assess (sampling) prm, but no biomass pool groups may be assessed as yet\n", bm->spNAME[b]);
 		}
+	}
+	if(!check_assess && bm->pseudo_assess){
+		bm->pseudo_assess = 0;
+		warn("Resetting pseudo_assess as nothing being assessed at all\n");
 	}
 
 	readSpParamsAccess(bm, fp, assessbootstrap, assess_bootstrap_id);
