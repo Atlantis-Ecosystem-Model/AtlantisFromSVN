@@ -1034,6 +1034,7 @@ FILE * initMortPerPredEstFile(MSEBoxModel *bm)
 
     /** Column definitions **/
     fprintf(fid,"Note rows are prey, columns are predators - all groups printed out as predator and prey for convenience (if not a consumer)\n");
+	fprintf(fid,"Time ");
 	fprintf(fid,"Prey");
 	fprintf(fid," startN");
 	fprintf(fid," mL");
@@ -1073,17 +1074,21 @@ void writeMortPerPred(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
     if ( verbose > 1)
         fprintf(stderr,"Write mortality estimates\n");
 
-    /* Write time */
-	fprintf(fid,"Time: %e\n", bm->dayt);
-
 	/* Write mortality per predetor values */
     for (sp=0; sp<totnum; sp++) {
+		/* Write time */
         totalPredMort = 0.0;
         flag_sp = (int)(bm->SP_prms[sp][flag_id]);
         if (flag_sp) {
+			fprintf(fid,"%e ", bm->dayt);
             fprintf(fid, "%s", bm->spNAME[sp]);
 
 			update_date = (int)(bm->SP_prms[sp][calcupdate_date_id]);
+
+			if(sp == CEPguild_id)
+				fprintf(llogfp,"Time: %e, %s update_date: %d, SN1: %e, SN2: %e\n", bm->dayt, bm->spNAME[sp], update_date, bm->calcNstartPerPred[sp][hist_id], bm->calcNstartPerPred[sp][expect_id]);
+			
+			mort_scale = 1.0;
 			if(bm->flagannual_Mest || ((bm->dayt > 367.0) && (update_date > 182))){
 				/* If restarted records within last 6 months use previous
 				year's records as more complete */
@@ -1109,6 +1114,9 @@ void writeMortPerPred(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 				mort_scale = 365.0 / scale_denom;
 			}
 
+			if(sp == CEPguild_id)
+				fprintf(llogfp,"Time: %e, %s flagannual: %d, mort_scale: %e, caseid: %d (calcmL: %e, calcmQ: %e, calcPredMort: %e)\n", 
+					bm->dayt, bm->spNAME[sp], bm->flagannual_Mest, mort_scale, caseid, bm->calcMLinearMort[sp][caseid], bm->calcMQuadMort[sp][caseid], bm->calcMPredMort[sp][caseid]);
 
 			fprintf(fid," %e", start_N);
 			fprintf(fid," %e", mort_scale * bm->calcMLinearMort[sp][caseid] / (start_N + small_num));
@@ -1128,7 +1136,10 @@ void writeMortPerPred(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 					natDead_N = bm->calcMnumPerPred[sp][pred][caseid];
 
 					total += natDead_N;
-					//fprintf(llogfp, "bm->calcMnumPerPred[%d][%d][caseid] = %e\n", sp, pred, bm->calcMnumPerPred[sp][pred][caseid]);
+				
+					if(sp == CEPguild_id)
+						fprintf(llogfp, "%s by %s bm->calcMnumPerPred[%d] = %e\n", bm->spNAME[sp], bm->spNAME[pred], caseid, bm->calcMnumPerPred[sp][pred][caseid]);
+
 					Mest = mort_scale * (natDead_N / (start_N + small_num));
 					fprintf(fid," %e", Mest);
 					totalPredMort = totalPredMort + Mest;

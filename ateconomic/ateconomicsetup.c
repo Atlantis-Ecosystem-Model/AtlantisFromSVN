@@ -1356,6 +1356,8 @@ int readModelEconParameter(MSEBoxModel *bm, char *filename, FILE *llogfp)
 
 	bm->UseVPUE = (int) readEconValue(bm->ecotest, infile, integer_check, "UseVPUE");
 
+	//bm->TradeEffort = (int) ( readEconValue ( bm->ecotest, infile, binary_check, "TradeEffort" ) );
+
 	bm->prop_leave = readEconValue(bm->ecotest, infile, proportion_check, "prop_leave");
 	bm->prop_switch = readEconValue(bm->ecotest, infile, proportion_check, "prop_switch");
 	bm->prop_supp = readEconValue(bm->ecotest, infile, proportion_check, "prop_supp");

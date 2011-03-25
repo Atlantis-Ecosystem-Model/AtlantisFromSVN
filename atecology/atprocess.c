@@ -658,6 +658,8 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, int guild, int 
 	SPmort = (mL_SP + mQ_SP * SP) * SP;
 	//*SPmortality = SPmort;
     FunctGroupArray[guild].processProps[cohort].mortality = SPmort;
+	bm->calcMLinearMort[guild][current_id] += (mL_SP * SP);
+	bm->calcMQuadMort[guild][current_id] += (mQ_SP * SP * SP);
 
 	/* If epibenthos need to get in m-3 for the rest of detritus and NH release calculations */
 	if(sp_id>CEPguild_id && sp_id<BGguild_id){

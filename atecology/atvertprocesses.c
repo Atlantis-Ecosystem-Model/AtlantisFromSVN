@@ -922,7 +922,7 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 {
 	double TotSP = 0, E1_sp = 0, E2_sp = 0, E3_sp = 0, E4_sp = 0, avail_BB = 0, KDEP_sp = 0, PB_scale = 0, BB_scale = 0,
 		VGrowth = 0, VGrazelive = 0, FRC_V = 0, Vtotchrt = 0, Vmortality = 0, VreleaseNHchrt = 0, VprodDLchrt = 0,
-		VprodDRchrt = 0;
+		VprodDRchrt = 0, biomass_correction = 0;
 	int flag_sp = 0, active_sp = 0, predcase_sp = 0, cohort = 0, sp = 0, prey = 0;
 	int do_level = 0;
 	int	ncohorts = bm->K_num_cohorts;
@@ -1009,15 +1009,27 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 
 					if(sp<availfish_id){
 						prey = spPREYid[sp];
-						bm->calcMnumPerPred[prey][guildcase][current_id] += GRAZEinfo[sp];
+						switch(FunctGroupArray[prey].habitat_type) {
+							case WC:
+								biomass_correction =  bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[prey].habitatCoeffs[WC];
+								break;
+							case SED:
+								biomass_correction = bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[prey].habitatCoeffs[SED];
+								break;
+							case EPIFAUNA:
+								biomass_correction = bm->boxes[bm->current_box].area * FunctGroupArray[prey].habitatCoeffs[EPIFAUNA];
+								break;
+						}
+
+						bm->calcMnumPerPred[prey][guildcase][current_id] += (GRAZEinfo[sp] * biomass_correction);
 					}
 
-					/*
-					if((bm->dayt > 100.0)& (bm->current_box == 7)){
+					/**
+					if(prey == CEPguild_id){
 						fprintf(llogfp,"Time: %e, it_count: %d, calcM-%s-pred%s: %e, GRAZEinfo: %e bm->INVERT_PREYeaten: %e bm->INVERT_PREYeatenGlobal: %e (sp: %d, availfish: %d)\n",
 							bm->dayt, it_count, bm->spNAME[prey], bm->spNAME[guildcase], bm->calcMnumPerPred[prey][guildcase][current_id], GRAZEinfo[sp], bm->INVERT_PREYeaten[sp], bm->INVERT_PREYeatenGlobal[level_id][sp], sp, availfish_id);
 					}
-					*/
+					**/
 
 				}
 				//printf("GRAZEinfo[PBinv_id] = %.10e\n", GRAZEinfo[PBinv_id]);

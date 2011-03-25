@@ -895,8 +895,8 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 							if(!bm->SP_FISHERYprms[nid][nf][q_id])
 								continue;
 							
-							totthisspcatch = 0;
-							totthisspdiscard = 0;
+
+
 
 							target_scale = 1.0;
 							if(bm->FISHERYtarget[nf][sp])
@@ -942,8 +942,10 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 									}
 
 									/* if(do_debug)
+									//if(sp == FDB_id){
 										fprintf(llogfp,"Time: %e, %s-%d month: %d box%d-%d, RegCatch-%d: %e, thisspcatch: %e, thisspdiscard: %e, totthisspcatch: %e (%e), sp_catchkg: %e SpatialBlackBook[current_id]: %e (%s catch: %e, XCN: %e, mg2kg: %e, target_scale: %e, tottotcatch: %e)\n",
 											bm->dayt, bm->fisheryNAME[nf], ns, bm->MofY, b, ij, nreg, RegCatch[nf][ns][nreg][sp], thisspcatch, thisspdiscard, totthisspcatch, oldspcatch, sp_catchkg, bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id], bm->spNAME[nid], bm->Catch[b][sp][nf][ij], bm->X_CN, mg_2_kg, target_scale, tottotcatch);
+									}
 									*/
 								}
 
@@ -963,12 +965,12 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 							bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id] += sp_bycatchkg * bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id] * bm->SP_prms[sp][spconcern_id];
 
 							/**
-							if((nf==bm->which_fleet) && (sp == FDB_id)){
+							if((sp == FDB_id)){
 								fprintf(llogfp,"Time: %e, %s-%d month: %d totthisspcatch: %e cummonthcatch: %e\n",
 									bm->dayt, bm->fisheryNAME[nf], ns, bm->MofY, totthisspcatch, bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id]);
 							}
 
-							if((nf==bm->which_fleet) && (sp == FDB_id) && (do_debug)){
+							if((sp == FDB_id)){
 								fprintf(llogfp,"Time: %e, %s-%d month: %d cummonthbycatch: %e, sp_bycatchkg: %e, SpatialBlackBook: %e, spconcern: %e (Discards: %e)\n",
 									bm->dayt, bm->fisheryNAME[nf], ns, bm->MofY, bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id], sp_bycatchkg, bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id], bm->SP_prms[sp][spconcern_id], bm->Discards[b][nid][nf] * bm->X_CN * mg_2_kg);
 							}
