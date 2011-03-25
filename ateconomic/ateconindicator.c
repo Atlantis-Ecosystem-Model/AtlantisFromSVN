@@ -670,7 +670,9 @@ void Profit_Dependent_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp)
 	/* Marginal rent given as profit - tot lease price */
 	bm->SUBFLEET_ECONprms[nf][ns][marg_rent_id] = boat_cash - Quota_lease_value;
 
-	/* Utility */
+	/* Utility - rent at present, need to add social features to make it a true measure of utility
+	 * or make it stochastic based on level of effort vs conservative bent (and if conservative and
+	 * little variation in effort applied then happy and have high utility) */
     bm->SUBFLEET_ECONprms[nf][ns][AnnualUtility_id] = boat_cash - effort * (cost / (TripLength + small_num))
 		- Quota_lease_value * purchased_quota;
 

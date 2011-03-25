@@ -768,6 +768,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 
 							//stepE = ExpEffort;
 							stepE = tot_expecteffort;
+
 							ExpEffort = (totppi - tolerable_debt) / (TripCost + small_num);
 							if(ExpEffort < 0.0)
 							ExpEffort = 0.0;
@@ -783,6 +784,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					/* Initialise last_pi if at model start or only just ended the historical period */
 					if((bm->dayt < 1) || (bm->dayt < (bm->hist_only_timeout + 360.0)))
 						bm->SUBFLEET_ECONprms[nf][ns][last_pi_id] = totppi;
+
+					bm->SUBFLEET_ECONprms[nf][ns][AnnualExpectPI_id] = totppi; // This is total expected returns (prices * catches - costs) that influences decisions
 
 					/* Allocate effort in proportion to gross profitability of fishing in this month */
 					for(month=0; month<12; month++){
@@ -803,6 +806,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					last_sp = -1;
 					rescale_effort = 0;
 					rescale_needed = 0;
+					expectedEffort = 0;
+					double TOTexpectedCatch = 0.0;
 					for(sp=0; sp<bm->K_num_fished_sp; sp++){
 						/* If can't catch the group skip ahead */
 						spp_id = bm->SPid[sp];
@@ -816,6 +821,8 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 							/* New expected catch for the month selected = current effort * historical CPUE */
 							expectedCatch = bm->EffortSchedule[nf][ns][month][expect_id] * bm->BlackBook[nf][ns][sp][month][expect_id]
 								/ (bm->EffortSchedule[nf][ns][month][hist_id] + small_num);
+							expectedEffort += bm->EffortSchedule[nf][ns][month][expect_id];
+							TOTexpectedCatch += expectedCatch;
 
 							if(bm->TemporalBycatchAvoid){
 								/* If taking temporal exposure to bycatch species (and discards) into account when scheduling effort */
@@ -854,6 +861,9 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 						}
 					}
 
+					bm->SUBFLEET_ECONprms[nf][ns][Expectedeffort_id] = expectedEffort;
+					bm->SUBFLEET_ECONprms[nf][ns][ExpectedCatch_id] = TOTexpectedCatch;
+
 					if(rescale_needed){
 
 						if(do_debug){
@@ -889,7 +899,6 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 						+ bm->BoxAlloc[nf][ns][month][hist_id];
 					if(bm->BoxAlloc[nf][ns][month][current_id] < 0)
 						bm->BoxAlloc[nf][ns][month][current_id] = 0;
-					bm->SUBFLEET_ECONprms[nf][ns][totPlanEffort_id] += bm->EffortSchedule[nf][ns][month][expect_id];
 
 					/* Consolidate effort allocation */
 					for(ij=0; ij<bm->nbox; ij++){
@@ -931,8 +940,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 				}
 
 				/* Calculate total scheduled effort and expected catch */
-				bm->SUBFLEET_ECONprms[nf][ns][Expectedeffort_id] = expectedEffort;
-				bm->SUBFLEET_ECONprms[nf][ns][ExpectedCatch_id] = expectedCatch;
+				bm->SUBFLEET_ECONprms[nf][ns][totPlanEffort_id] = expectedEffort;
 				bm->SUBFLEET_ECONprms[nf][ns][totPlanCatch_id] = expectedCatch;
 			}
 		}
@@ -1475,7 +1483,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 					}
 
 					if(!any_quota || all_done){
-						/* If run out of quota in total (over all gruops) or done for the month skip ahead */
+						/* If run out of quota in total (over all groups) or done for the month skip ahead */
 						continue;
 					}
 
@@ -1510,7 +1518,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 
 							   Note that for cases where using incentives-based effort modification
 							   (where there is an effort cap and a differential cost for fishing in specific
-							   locations) the effort cost of a particualr cell is already accounted for 
+							   locations) the effort cost of a particular cell is already accounted for
 							   in the SpatialCPUE (as penalised effort used in its calculation).
 							*/
 

@@ -2339,6 +2339,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 
 				/* Also normalise stock structure for recruitment reseeding check below */
 				maxij = (int)(bm->SP_prms[sp][numstock_id]);
+
 				for(ij=0; ij<maxij; ij++){
 					bm->stock_struct_prop[sp][n][ij] = bm->stock_struct_prop[sp][n][ij] / (totden[sp][n] + small_num);
 				}
@@ -2404,7 +2405,6 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
-
 	/* Initial total population size */
 	tot_model_area = 0.0;
 	for(ij=0; ij<ncells; ij++)
@@ -2444,108 +2444,111 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
-
-	/* Check for artifical stock reseeding in horizontal recruitment distributions */
+	/* Check for artificial stock reseeding in horizontal recruitment distributions */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
+		flag_sp = (int)(bm->SP_prms[sp][flag_id]);
 
-		/* Get allocation per stock */
-		sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
-		switch(sp_stock_type){
-		case horiz_only:
-			for(ij=0; ij<bm->nbox; ij++){
-				if(bm->boxes[ij].type != BOUNDARY){
-					stock_id = bm->stock_struct[ij][sp] - 1;
-					init_stock_struct_prop[sp][0][stock_id] += bm->recruit_hdistrib[ij][sp];
+		if(flag_sp) {
+			/* Get allocation per stock */
+			sp_stock_type = (int)(bm->SP_prms[sp][stockstruct_type_id]);
+			switch(sp_stock_type){
+			case horiz_only:
+				for(ij=0; ij<bm->nbox; ij++){
+					if(bm->boxes[ij].type != BOUNDARY){
+						stock_id = bm->stock_struct[ij][sp] - 1;
+						init_stock_struct_prop[sp][0][stock_id] += bm->recruit_hdistrib[ij][sp];
+					}
 				}
-			}
-			break;
-		case vert_only:
-		case mixed_stock:
-			warn("initBiology: %s has vertical or mixed stock definition so isn't currently checked for artifical stock reseeding\n", bm->spNAME[sp]);
-			break;
-		default:
-			quit("No such stock structure case (%d) defined for %s. Recode\n", sp_stock_type, bm->spNAME[sp]);
-			break;
-		}
-
-
-		/* If horizontal stocks, normalise if sum doesn't match what it needs to */
-		if(sp_stock_type == horiz_only){
-			give_warn = 0;
-			alert_msg = 0;
-			sumstock = 0;
-			maxij = (int)(bm->SP_prms[sp][numstock_id]);
-			for(ij=0; ij<maxij; ij++){
-				diffs = fabs(init_stock_struct_prop[sp][0][ij] - bm->stock_struct_prop[sp][0][ij]);
-				if(diffs > buffer_rounding){
-					give_warn = 1;
-					warn("initBiology: %s stock %d (of %d) would have recruit contrib %.12f, but stock prop is %.12f\n",
-						bm->spNAME[sp], ij, maxij, init_stock_struct_prop[sp][0][ij], bm->stock_struct_prop[sp][0][ij]);
-				}
-				sumstock += bm->stock_struct_prop[sp][0][ij];
+				break;
+			case vert_only:
+			case mixed_stock:
+				warn("initBiology: %s has vertical or mixed stock definition so isn't currently checked for artifical stock reseeding\n", bm->spNAME[sp]);
+				break;
+			default:
+				quit("No such stock structure case (%d) defined for %s. Recode\n", sp_stock_type, bm->spNAME[sp]);
+				break;
 			}
 
-			if(sumstock < small_num){
+			/* If horizontal stocks, normalise if sum doesn't match what it needs to */
+			if(sp_stock_type == horiz_only){
 				give_warn = 0;
-				alert_msg = 1;
-			}
-			for(k=0; k<3; k++){
-				if(Migration[sp][k][0][DEN_id] > 1.0){
+				alert_msg = 0;
+				sumstock = 0;
+				maxij = (int)(bm->SP_prms[sp][numstock_id]);
+				for(ij=0; ij<maxij; ij++){
+					diffs = fabs(init_stock_struct_prop[sp][0][ij] - bm->stock_struct_prop[sp][0][ij]);
+					if(diffs > buffer_rounding){
+						give_warn = 1;
+						warn("initBiology: %s stock %d (of %d) would have recruit contrib %.12f, but stock prop is %.12f\n",
+							bm->spNAME[sp], ij, maxij, init_stock_struct_prop[sp][0][ij], bm->stock_struct_prop[sp][0][ij]);
+						fprintf(llogfp,"%s stock %d (of %d) would have recruit contrib %.12f, but stock prop is %.12f\n",
+							bm->spNAME[sp], ij, maxij, init_stock_struct_prop[sp][0][ij], bm->stock_struct_prop[sp][0][ij]);
+
+					}
+					sumstock += bm->stock_struct_prop[sp][0][ij];
+				}
+
+				if(sumstock < small_num){
 					give_warn = 0;
 					alert_msg = 1;
 				}
-			}
-
-
-			if(give_warn){
-				warn("initBiology: Renormalising %s recruit_hdistrib as entered values would cause artifical reseeding of stocks\n", bm->spNAME[sp]);
-				for(ij=0; ij<bm->nbox; ij++){
-					if(bm->boxes[ij].type != BOUNDARY){
-						stock_id = bm->stock_struct[ij][sp] - 1;
-						bm->recruit_hdistrib[ij][sp] = bm->recruit_hdistrib[ij][sp] * bm->stock_struct_prop[sp][0][stock_id] / (init_stock_struct_prop[sp][0][stock_id] + small_num);
+				for(k=0; k<3; k++){
+					if(Migration[sp][k][0][DEN_id] > 1.0){
+						give_warn = 0;
+						alert_msg = 1;
 					}
 				}
-			}
 
 
-			if(alert_msg){
-				warn("initBiology: %s has migrants outside model domain at model start so can't perform artifical reseeding preventative check.\n", bm->spNAME[sp]);
-				warn("initBiology: This is probably not an issue, but if you are having troubles with %s check recruit_hdistrib.\n", bm->spNAME[sp]);
-			}
-
-
-			/** Recaste recruit_hdistrib so that can assume that internal sum of proportions for boxes
-			   covered by the stock sums to 1
-			**/
-			maxij = (int)(bm->SP_prms[sp][numstock_id]);
-			for(ns=0; ns<maxij; ns++){
-				sumstock = 0.0;
-				/* Get current total across internal boxes */
-				for(ij=0; ij<bm->nbox; ij++){
-					if(bm->boxes[ij].type != BOUNDARY){
-						stock_id = bm->stock_struct[ij][sp] - 1;
-						if(stock_id == ns){
-							sumstock += bm->recruit_hdistrib[ij][sp];
+				if(give_warn){
+					warn("initBiology: Renormalising %s recruit_hdistrib as entered values would cause artifical reseeding of stocks\n", bm->spNAME[sp]);
+					for(ij=0; ij<bm->nbox; ij++){
+						if(bm->boxes[ij].type != BOUNDARY){
+							stock_id = bm->stock_struct[ij][sp] - 1;
+							bm->recruit_hdistrib[ij][sp] = bm->recruit_hdistrib[ij][sp] * bm->stock_struct_prop[sp][0][stock_id] / (init_stock_struct_prop[sp][0][stock_id] + small_num);
 						}
 					}
 				}
-				/* Rescale if necessary - only deal with < 1 case as can't
-				   sum > 1 as overall sum = 1 checked on read-in
-				*/
-				diffs = fabs(sumstock - 1);
-				if(diffs > buffer_rounding){
-					reScaleValue = 1.0 / (sumstock + small_num);
+
+
+				if(alert_msg){
+					warn("initBiology: %s has migrants outside model domain at model start so can't perform artifical reseeding preventative check.\n", bm->spNAME[sp]);
+					warn("initBiology: This is probably not an issue, but if you are having troubles with %s check recruit_hdistrib.\n", bm->spNAME[sp]);
+				}
+
+
+				/** Recaste recruit_hdistrib so that can assume that internal sum of proportions for boxes
+				   covered by the stock sums to 1
+				**/
+				maxij = (int)(bm->SP_prms[sp][numstock_id]);
+				for(ns=0; ns<maxij; ns++){
+					sumstock = 0.0;
+					/* Get current total across internal boxes */
 					for(ij=0; ij<bm->nbox; ij++){
 						if(bm->boxes[ij].type != BOUNDARY){
 							stock_id = bm->stock_struct[ij][sp] - 1;
 							if(stock_id == ns){
-								bm->recruit_hdistrib[ij][sp] = (1.0 / (sumstock + small_num)) * bm->recruit_hdistrib[ij][sp];
+								sumstock += bm->recruit_hdistrib[ij][sp];
+							}
+						}
+					}
+					/* Rescale if necessary - only deal with < 1 case as can't
+					   sum > 1 as overall sum = 1 checked on read-in
+					*/
+					diffs = fabs(sumstock - 1);
+					if(diffs > buffer_rounding){
+						reScaleValue = 1.0 / (sumstock + small_num);
+						for(ij=0; ij<bm->nbox; ij++){
+							if(bm->boxes[ij].type != BOUNDARY){
+								stock_id = bm->stock_struct[ij][sp] - 1;
+								if(stock_id == ns){
+									bm->recruit_hdistrib[ij][sp] = (1.0 / (sumstock + small_num)) * bm->recruit_hdistrib[ij][sp];
+								}
 							}
 						}
 					}
 				}
 			}
-
 		}
 	}
 	for(sp=0; sp<bm->K_num_tot_sp; sp++){
@@ -3599,7 +3602,7 @@ and reference levels for omnivores supplementing on detritus) */
 	mS_SG_T15 = readValue(bm->ecotest, 1, infile, proportion_check, "mS_SG_T15")/numsec;
 
 /* Starvation mortality for fish (based on condition) */
-	mStarve = readValue(bm->ecotest, 1, infile, proportion_check, "mStarve")/numsec;
+	//mStarve = readValue(bm->ecotest, 1, infile, proportion_check, "mStarve")/numsec;
 	Kthreshm = readValue(bm->ecotest, 1, infile, proportion_check, "Kthreshm");
 
 	printf("**");

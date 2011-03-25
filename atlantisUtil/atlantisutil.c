@@ -1982,7 +1982,7 @@ int readArray(double **values, int size, char *valueStr, FILE *fp, int entry_typ
 			}
 			else {
 				// not enough values - fill remainder with last value */
-                printf("readkeyprm_darray: Filling to end of array %s with last value, %f\n", key, lastval);
+                printf("readkeyprm_darray: Filling to end of array %s with last value, %f (thought the array should be %d long)\n", key, lastval, size);
                 for(; i<size; ++i)
 					(*values)[i] = lastval;
 				 break;

@@ -124,27 +124,28 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
     {"FLAG_JML_T15",				jmL_T15_id},
     {"FLAG_MQ_T15",					mQ_T15_id},
     {"FLAG_JMQ_T15",				jmQ_T15_id}, //72
+    {"FLAG_MSTARVE",				mStarve_id},
 
-    {"FLAG_SPEED",					Speed_id}, //73
-	{"FLAG_FDGDL",					FDGDL_id}, //74
-	{"FLAG_FDGDR",					FDGDR_id},// //75
+    {"FLAG_SPEED",					Speed_id}, //74
+	{"FLAG_FDGDL",					FDGDL_id},
+	{"FLAG_FDGDR",					FDGDR_id},
 
-	{"FLAG_CHANNEL",				flagchannel_id}, //76
+	{"FLAG_CHANNEL",				flagchannel_id}, //77
 	{"FLAG_MINDEPTH",				mindepth_id},
 	{"FLAG_MAXDEPTH",				maxdepth_id},
 	{"FLAG_HOMERANGE",				homerangerad_id},
 	{"FLAG_OVERLAP",				rangeoverlap_id},
-	{"FLAG_Q10",					q10_id},  //81
+	{"FLAG_Q10",					q10_id},  //82
 
 	{"FLAG_MAX_MOVE_SALT",			max_move_salt_id},
     {"FLAG_MIN_MOVE_SALT",			min_move_salt_id},
     {"FLAG_MIN_SPAWN_SALT",			min_spawn_salt_id},
     {"FLAG_MAX_SPAWN_SALT",			max_spawn_salt_id},
-    {"FLAG_MIN_O2",					min_O2_id},  //86
+    {"FLAG_MIN_O2",					min_O2_id},  //87
 
-	{"FLAG_Q10_METHOD",				q10_method_id},  //87
-	{"FLAG_Q10_OPTIMAL_TEMP",		q10_optimal_temp_id},  //88
-	{"FLAG_Q10_CORRECTION",			q10_correction_id}  //89
+	{"FLAG_Q10_METHOD",				q10_method_id},
+	{"FLAG_Q10_OPTIMAL_TEMP",		q10_optimal_temp_id},
+	{"FLAG_Q10_CORRECTION",			q10_correction_id}  //90
     
 
 };
@@ -397,6 +398,14 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
                 speciesStr = varStr +  strlen("jmL_");
                 strcpy(strPtr, speciesStr);
                 (*strstr(strPtr, "_T15")) = '\0';
+                speciesStr = strPtr;
+                checkValue = proportion_check;
+                divider = numsec;	// Data values are divided by the numsec value.
+                break;
+
+            case mStarve_id:
+                speciesStr = varStr +  strlen("mStarve_");
+                strcpy(strPtr, speciesStr);
                 speciesStr = strPtr;
                 checkValue = proportion_check;
                 divider = numsec;	// Data values are divided by the numsec value.

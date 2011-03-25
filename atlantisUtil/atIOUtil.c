@@ -169,6 +169,8 @@ void at_readParams
                 // Get the next token.
                 valueStr = strtok ( NULL, seps );
 
+				//fprintf(stderr, "Reading %s\n", varStr);
+
 				if(valueStr == NULL){
 					fprintf(stderr, "ERROR: Reading in the parameters (%s). You must specify the number of values to be read in. Atlantis was trying to read in %s\n", paramStructArray[i].tag, varStr);
 					fprintf(stderr, "Parameters format must be \n parameter_name N\n Then a line containing N values.\n");

@@ -822,7 +822,7 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 					double Wgt, double *mort, double *waste, FILE *llogfp)
 {
 	double mL = 0, mQ = 0, FSBDR = 0, loadFSB = 0, loadFFDS = 0, SPtoSB = 0, SPtoFDS = 0, SBtoDR = 0, FDStoDR = 0,
-		opt_cond = 0, starving = 0, nat_mort = 0, pred_mort = 0, nums = 0;
+		opt_cond = 0, starving = 0, nat_mort = 0, pred_mort = 0, nums = 0, mStarve = 0;
 	int age_mat = (int)(bm->SP_prms[guildcase][age_mat_id]);
 
 	FSBDR = bm->SP_prms[guildcase][FSBDR_id];
@@ -834,6 +834,7 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 		mL = bm->SP_prms[guildcase][mL_id];
 		mQ = bm->SP_prms[guildcase][mQ_id];
 	}
+	mStarve = bm->SP_prms[guildcase][mStarve_id];
 
 	/* Pressures due to fish and seabirds not represented explicitly in the model*/
 	loadFSB = bm->HowFar * (bm->mS[guildcase][bm->NextQofY][0] - bm->mS[guildcase][bm->QofY][0])

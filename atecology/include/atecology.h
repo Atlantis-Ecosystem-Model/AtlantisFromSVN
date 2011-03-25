@@ -115,7 +115,7 @@ extern double
 	p_PBwc, p_BBben, p_PBben, p_BBfish,
 	lognorm_mu, lognorm_sigma, roc_wgt, ref_chl,
 	recover_span, recover_trigger, recover_subseq,
-	Kthresh1, Kthresh2, KHTD, KHTI, mStarve, Kthreshm,
+	Kthresh1, Kthresh2, KHTD, KHTI, Kthreshm,
 	KDEP_Pelfish, KDEP_Demfish, KDEP_fishery,
 	r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15,
 	FFDDR, FDR_DL, FDON_D, FDR_DC, EDR_BC,

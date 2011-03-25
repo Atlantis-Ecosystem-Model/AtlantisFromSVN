@@ -123,6 +123,10 @@
 			25-05-2010 Beth Fulton
 			Corrected  bm->SP_prms[b][spconcern_id] read-in as was point to [sp] not [b] originally
 
+			01-02-2011 Beth Fulton
+			Put in warning if no residuals for market (it used to cause a fail in econ code, but now just assumes
+			zero residuals so warning needed here)
+
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -1135,6 +1139,8 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
             if ( bm->tseconid[sp] == -1 )
                 warn ( "Did not find time series of price residuals for %s\n", bm->spNAME[sp] );
         }
+    } else {
+    	warn("No market residual time series provided, this means that the pure market fish price model will be used rather than exact histroical prices through any historical period\n");
     }
 
     /* Set up desired cohorts for high grading purposes */
