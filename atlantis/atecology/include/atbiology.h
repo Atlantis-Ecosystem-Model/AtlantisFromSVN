@@ -163,7 +163,7 @@ double
 	lognorm_sigma, roc_wgt, ref_chl, Kthresh1, Kthresh2, KHTD, KHTI, KLP_otherfish, KLP_whale,
 	KLP_fish, KLP_shark, KLP_bird, KLP_mammal, KLP_baleen, KLP_deepfish, KUP_mesopelag,
 	KUP_fish, KUP_shark, KUP_bird, KUP_mammal, KUP_baleen, KUP_deepfish, KUP_whale, KUP_otherfish,
-	mStarve, Kthreshm, mL_CEP_T15, mQ_CEP_T15, FDL_top, FDL_fish, mL_jCEP_T15, mQ_jCEP_T15,
+	Kthreshm, mL_CEP_T15, mQ_CEP_T15, FDL_top, FDL_fish, mL_jCEP_T15, mQ_jCEP_T15,
 	KDEP_Pelfish, KDEP_Demfish, KDEP_fishery,
 	r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15,
 	FFDDR, FDR_DL, FDON_D, FDR_DC,

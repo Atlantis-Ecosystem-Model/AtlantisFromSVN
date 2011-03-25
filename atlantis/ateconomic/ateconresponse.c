@@ -878,7 +878,6 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 				/* Allocate catch from fleet amongst subfleets */
 				for(b=0; b<bm->nbox; b++){
 					totcatch = 0;
-
 			
 					/*
 					if(sp == FPO_id)
@@ -888,6 +887,9 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 
 					if(bm->Effort_hdistrib[b][nf][today_effort]){
 						for(sp=0; sp<bm->K_num_fished_sp; sp++){
+							totthisspcatch = 0;
+							totthisspdiscard = 0;
+
 							/* If can't catch the group skip ahead */
 							nid = bm->SPid[sp];
 							if(!bm->SP_FISHERYprms[nid][nf][q_id])
@@ -953,7 +955,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp)
 							}
 							bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] += totthisspcatch;
 							bm->QuotaAlloc[nf][ns][sp][boatcatch_id] += totthisspcatch;							// Landed catch only as used to calculate cash flow for the boat
-							bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id] += totthisspcatch + totthisspdiscard;   // Catch and discards as comapred agaonst quota
+							bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id] += totthisspcatch + totthisspdiscard;   // Catch and discards as compared against quota
 							bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] += totthisspcatch;						// Landed catch only as used to calculate revenue
 							bm->BlackBook[nf][ns][sp][bm->MofY][current_id] += totthisspcatch;
 

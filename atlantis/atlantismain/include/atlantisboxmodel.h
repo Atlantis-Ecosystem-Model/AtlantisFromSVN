@@ -181,7 +181,7 @@
  * add the line in the conversion code (in ecol_convertSetup()) to
  * tag the parameters.
  */
-#define numSpeciesParams 89
+#define numSpeciesParams 90
 #define numEcologyParams 25
 #define numEcologyStockParams 4
 
@@ -2148,71 +2148,74 @@ Parameter IDS for parameter arrays
 #define Q_trade_ind_id 26			// equivalent of Rich's totalPurchasedQuota
 #define cost_ton_ind_id 27
 #define flag_indtype_id 28
-#define Expectedeffort_id 29		// equivalent of Rich's RS_E (note Rich's q dealt with elsewhere in fisheries params)
-#define marg_rent_id 30				// equivalent of Rich's MR
-#define totPlanEffort_id 31			// equivalent of Rich's totalPlannedEffort
-#define totPlanCatch_id 32			// equivalent of Rich's totalPlannedCatch
-#define AnnualCatch_id	33			// equiavlent of Rich's annualC
-#define CurrentCatch_id 34			// equivalent of Rich's currentC = current catch in kg.
-#define ShotLength_id 35
-#define effortDiscount_id 36		// equivalent of Rich's effortDiscount
-#define CurrentEffort_id 37			// equivalent of Rich's currentEffort
-#define AnnualEffort_id 38			// equivalent of Rich's annualEffort
-#define AnnualUtility_id 39			// equivalent of Rich's annualUtility
-#define ExpectCPUE_id	40			/* Expected CPUE based on historical take for that month
+#define marg_rent_id 29				// equivalent of Rich's MR
+#define ExpectedCatch_id 30			// equivalent of Rich's RS_C (??)
+#define Expectedeffort_id 31		// equivalent of Rich's RS_E (note Rich's q dealt with elsewhere in fisheries params)
+#define ExpectCPUE_id	32			/* Expected CPUE based on historical take for that month
 								   (for use in calculating the quota) */
-#define totcatch_saleprice_id 41	/* Sum of total price obtained for the groups landed by the subfleet */
-#define totQuota_id 42				/* Total catch of all groups allowed (allocation + leased quota) */
-#define ExpectedCatch_id 43			// equivalent of Rich's RS_C (??)
-#define OpUtility_id 44			    /* Operators share of the utility (crew share taken from total) */
-#define crewshare_id 45			    /* Percentage of the profits that belong to the crew */
-#define OldQuota_id 46				/* Last years total quota (owned and leased) */
-#define flexweight_id 47			/* Weighting of history when interpolating between accumulated history
+#define totPlanCatch_id 33			// equivalent of Rich's totalPlannedCatch
+#define totPlanEffort_id 34			// equivalent of Rich's totalPlannedEffort
+#define AnnualCatch_id	35			// equiavlent of Rich's annualC
+#define AnnualEffort_id 36			// equivalent of Rich's annualEffort
+#define CurrentCatch_id 37			// equivalent of Rich's currentC = current catch in kg.
+#define CurrentEffort_id 38			// equivalent of Rich's currentEffort
+#define AnnualExpectPI_id 39			/* Annual expected returns so can see expectations vs realised returns */
+#define AnnualUtility_id 40			// equivalent of Rich's annualUtility
+#define AnnualProfit_id 41			// equivalent of Rich's annualUtility
+									//TODO: Actually code this in
+#define effortDiscount_id 42		// equivalent of Rich's effortDiscount
+#define totcatch_saleprice_id 43	/* Sum of total price obtained for the groups landed by the subfleet */
+#define totQuota_id 44				/* Total catch of all groups allowed (allocation + leased quota) */
+#define ShotLength_id 45
+#define OpUtility_id 46			    /* Operators share of the utility (crew share taken from total) */
+#define crewshare_id 47			    /* Percentage of the profits that belong to the crew */
+#define OldQuota_id 48				/* Last years total quota (owned and leased) */
+#define flexweight_id 49			/* Weighting of history when interpolating between accumulated history
 									   and most recent CPUE map */
-#define resale_id 48				/* Resale value of that boat type */
-#define switch_cost_id 49			/* Cost of refitting this type of boat to work in another fleet */
-#define fuel_cost_id 50
-#define gear_cost_id 51
-#define unload_cost_id 52
-#define fixed_cost_id 53
-#define buyout_id 54
-#define newboat_id 55
-#define switchboat_id 56
-#define newboat_cost_id 57			/* Cost of buying new boat */
-#define lostboat_id 58
-#define down_time_id 59
-#define tot_cash_id 60
-#define tied_up_id 61
-#define mth_tiedup_id 62
-#define revenue_ind_id 63
-#define minrev_ind_id 64
-#define maxleased_Q_val_ind_id 65
-#define effortquotaprice_id 66
-#define eleased_Q_val_ind_id 67
-#define margprofit_id 68
-#define tax_ind_id 69
-#define dv_ind_id 70
-#define tol_debt_id 71
-#define last_pi_id 72				/* Previous years expected profitability */
-#define months_crippled_id 73		/* Number of months under crippling debt */
-#define cripples_lost_id 74			/* Number of extra cripples lost within the year */
-#define FCwgtscale_id 75
-#define flexweight_orig_id 76		/* So can restore flexweights once historical effort forcing period is over */
-#define choicebuffer_id 77			/* So can buffer effort reductions if catch exceeds expectations */
-#define lasttot_cash_id 78
-#define propbuyback_id 79
-#define fleet_thresh_id 80
-#define nboat_orig_id 81
-#define betarev_id 82
-#define minprob_id 83
-#define supp_cost_id 84				/* Cost of flexibly using gear type of choice */
-#define mgmt_cost_id 85
-#define hold_capacity_id 86			/* Capacity of hold of avaerge vessel in the subfleet */
-#define bycatchDiscount_id 87		/* Bycatch related equivalent of Rich's effortDiscount */
-#define pereffort_cost_ind_id 88	
+#define resale_id 50				/* Resale value of that boat type */
+#define switch_cost_id 51			/* Cost of refitting this type of boat to work in another fleet */
+#define fuel_cost_id 52
+#define gear_cost_id 53
+#define unload_cost_id 54
+#define fixed_cost_id 55
+#define buyout_id 56
+#define newboat_id 57
+#define switchboat_id 58
+#define newboat_cost_id 59			/* Cost of buying new boat */
+#define lostboat_id 60
+#define down_time_id 61
+#define tot_cash_id 62
+#define tied_up_id 63
+#define mth_tiedup_id 64
+#define revenue_ind_id 65
+#define minrev_ind_id 66
+#define maxleased_Q_val_ind_id 67
+#define effortquotaprice_id 68
+#define eleased_Q_val_ind_id 69
+#define margprofit_id 70
+#define tax_ind_id 71
+#define dv_ind_id 72
+#define tol_debt_id 73
+#define last_pi_id 74				/* Previous years expected profitability */
+#define months_crippled_id 75		/* Number of months under crippling debt */
+#define cripples_lost_id 76			/* Number of extra cripples lost within the year */
+#define FCwgtscale_id 77
+#define flexweight_orig_id 78		/* So can restore flexweights once historical effort forcing period is over */
+#define choicebuffer_id 79			/* So can buffer effort reductions if catch exceeds expectations */
+#define lasttot_cash_id 80
+#define propbuyback_id 81
+#define fleet_thresh_id 82
+#define nboat_orig_id 83
+#define betarev_id 84
+#define minprob_id 85
+#define supp_cost_id 86				/* Cost of flexibly using gear type of choice */
+#define mgmt_cost_id 87
+#define hold_capacity_id 88			/* Capacity of hold of avaerge vessel in the subfleet */
+#define bycatchDiscount_id 89		/* Bycatch related equivalent of Rich's effortDiscount */
+#define pereffort_cost_ind_id 90
 
-#define K_sub_fleet_params 89
-#define K_sub_fleet_reporting 70	/* Number of entries that will be reported on (so doesn't report tol_debt onwards) */
+#define K_sub_fleet_params 91
+#define K_sub_fleet_reporting 73	/* Number of entries that will be reported on (so doesn't report tol_debt onwards) */
 
 #define K_ecolharvest_indicators 9
 
@@ -2482,8 +2485,9 @@ discards_id
 #define jmL_scale_id 156
 #define mL_scale_id 157
 //#define size_scale_id 158
+#define mStarve_id 159
 
-#define tot_prms 159 // total params
+#define tot_prms 160 // total params
 
 
 /* Scaling indices */

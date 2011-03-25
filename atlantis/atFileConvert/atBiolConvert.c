@@ -170,10 +170,11 @@ eat out all food */
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_JML_T15",					"^jmL_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MQ_T15",					"^mQ_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_JMQ_T15",					"^jmQ_"); //68
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MSTARVE",					"^mStarve_");
 
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_SPEED",					"^Speed_"); //69
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDGDL",					"^FDGDL_"); //70
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDGDR",					"^FDGDR_"); //71
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_SPEED",					"^Speed_"); //70
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDGDL",					"^FDGDL_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDGDR",					"^FDGDR_");
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_CHANNEL",					"^flagchannel");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MINDEPTH",				"_mindepth$");

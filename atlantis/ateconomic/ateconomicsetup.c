@@ -623,10 +623,10 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 	printf("Free unneeded memory\n");
 	FreeEconParamArrays(bm);
 
-	/* Read economic time series */
-	readEconTimeSeries(bm->forceIfname, "Econ", bm->t_units, &bm->tsGDP);
-
 	if(bm->flagecon_on){
+		/* Read economic time series */
+		readEconTimeSeries(bm->forceIfname, "Econ", bm->t_units, &bm->tsGDP);
+
 		/* This test just so can have the FisheryTimeSeries definition here
 		   (to get this far flagecon_on must be > 0 anyway */
 		FisheryTimeSeries *this_ts = &bm->tsGDP[key_id];
@@ -788,6 +788,7 @@ void setEconIndxNameID(MSEBoxModel *bm)
 	sprintf(bm->SUBFLEETeconindxNAME[gvp_ind_id], "%s", "GVPInd");
 	sprintf(bm->SUBFLEETeconindxNAME[tax_ind_id], "%s", "TaxInd");
 	sprintf(bm->SUBFLEETeconindxNAME[dv_ind_id], "%s", "DVInd");
+	sprintf(bm->SUBFLEETeconindxNAME[AnnualExpectPI_id], "%s", "AnnualExpectedProfitInd");
 	sprintf(bm->SUBFLEETeconindxNAME[rev_land_ind_id], "%s", "RevLandInd");
 	sprintf(bm->SUBFLEETeconindxNAME[rev_effort_ind_id], "%s", "RevEffortInd");
 	sprintf(bm->SUBFLEETeconindxNAME[revenue_ind_id], "%s", "RevenueInd");
