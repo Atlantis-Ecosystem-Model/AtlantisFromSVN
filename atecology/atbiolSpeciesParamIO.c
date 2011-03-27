@@ -30,6 +30,9 @@
 					The new parameters to implement this are now read in from the input file. These are not compulsory unless the
 					q10_method_id method is set to 1 in which case ecol_readSpeciesParam will display an error message and quit.
 
+					26-03-2011 Beth Fulton
+					Added mStarve so have species specific starvation coefficients
+
 *********************************************************************/
 
 /*  Open library routines */

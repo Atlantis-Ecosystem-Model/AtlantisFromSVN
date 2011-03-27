@@ -29,6 +29,9 @@
 	16-08-2009 Bec Gorton
 	Added the q10 species parameter.
 
+	26-03-2011 Beth Fulton
+	Added mStarve so have species specific starvation coefficients
+
 ******************************************************************************/
 /*  Open library routines */
 #include <stdio.h>

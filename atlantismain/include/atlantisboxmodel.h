@@ -148,6 +148,10 @@
 					Added code to read in changes in mum and FSPB rates for vertebrates. Functionality documented on the Atlantis wiki at:
 						https://wiki.csiro.au/confluence/display/Atlantis/2011/03/03/Changing+growth+rates+and+FSPB+over+time
 
+					26-03-2011 Beth Fulton
+					Added mStarve so have species specific starvation coefficients
+
+
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
