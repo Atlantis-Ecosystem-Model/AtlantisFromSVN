@@ -148,6 +148,9 @@
 			07-07-2010 Beth Fulton
 			In Vertebrate_Reproduction() added mxs so not dividing by maxstick_id so get a double answer not an integer
 
+			26-03-2011 Beth Fulton
+			Added species specific starvation coefficients - mStarve
+
 ***************************************************************************************
 
 Table 1. Summary of Model State Variables.
