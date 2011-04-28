@@ -727,6 +727,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 				} else {
 				/** Using more deterministic effort allocation **/
 
+					double TOTexpectedCatch = 0.0;
 					/* Find total and monthly potential profit contributions */
 					totppi = 0;
 					tot_expecteffort = 0;
@@ -807,7 +808,6 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					rescale_effort = 0;
 					rescale_needed = 0;
 					expectedEffort = 0;
-					double TOTexpectedCatch = 0.0;
 					for(sp=0; sp<bm->K_num_fished_sp; sp++){
 						/* If can't catch the group skip ahead */
 						spp_id = bm->SPid[sp];
