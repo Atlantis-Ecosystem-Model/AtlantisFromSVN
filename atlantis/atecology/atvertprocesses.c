@@ -343,7 +343,6 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 				bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
 				bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
 				FunctGroupArray[sp].speciesParams[calcupdate_date_id] = bm->TofY;
-				fprintf(bm->logFile, "Update_Aged_Cohorts - bm->calcMnum[%s][hist_id] = %e\n", FunctGroupArray[sp].groupCode, bm->calcMnum[sp][hist_id]);
 
 				for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 					bm->calcMnumPerPred[sp][pred][hist_id] = bm->calcMnumPerPred[sp][pred][expect_id];
@@ -365,14 +364,14 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 				if (fished_chrt > 0) {
 					bm->calcNstart[sp][expect_id] = 0;
 					for (k = 0; k < maxstock; k++) {
-						bm->calcNstart[sp][expect_id] += bm->agingVERT[sp][fished_chrt][k][DEN_id];
+						bm->calcNstart[sp][expect_id] += FunctGroupArray[sp].agingVERT[fished_chrt][k][DEN_id];
 					}
 					fprintf(llogfp, "%s has startN = %e. Fished cohort = %d\n", FunctGroupArray[sp].groupCode, bm->calcNstart[sp][expect_id], fished_chrt);
 				}
 
 				/* For purposes of PerPred calculations sum on all these new individuals too */
 				for (k = 0; k < maxstock; k++) {
-					bm->calcNstartPerPred[sp][expect_id] += bm->agingVERT[sp][fished_chrt][k][DEN_id];
+					bm->calcNstartPerPred[sp][expect_id] += FunctGroupArray[sp].agingVERT[fished_chrt][k][DEN_id];
 				}
 
 				/* Initialise mortality trackers for pseudo assessment */
@@ -385,16 +384,16 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 					for (k = 0; k < maxstock; k++) {
 
 						/* tot_new_mat = sum of vertebrates aging in this cohort */
-						tot_new_mat[cohort] += bm->agingVERT[sp][cohort][k][DEN_id];
+						tot_new_mat[cohort] += FunctGroupArray[sp].agingVERT[cohort][k][DEN_id];
 
 						/* Correct SN and RN to average rather than cumulative value */
-						bm->agingVERT[sp][cohort][k][SN_id] /= (bm->agingVERT[sp][cohort][k][DEN_id] + small_num);
-						bm->agingVERT[sp][cohort][k][RN_id] /= (bm->agingVERT[sp][cohort][k][DEN_id] + small_num);
+						FunctGroupArray[sp].agingVERT[cohort][k][SN_id] /= (FunctGroupArray[sp].agingVERT[cohort][k][DEN_id] + small_num);
+						FunctGroupArray[sp].agingVERT[cohort][k][RN_id] /= (FunctGroupArray[sp].agingVERT[cohort][k][DEN_id] + small_num);
 
 						/*
 						 if(do_debug && (bm->which_check == species)){
 						 fprintf(llogfp,"Time: %e, %s-chrt_aged_into%d stock: %d, agingDEN: %e, agingSN: %e, agingRN: %e\n",
-						 bm->dayt, FunctGroupArray[sp].groupCode, cohort, k, bm->agingVERT[sp][cohort][k][DEN_id], bm->agingVERT[sp][cohort][k][SN_id], bm->agingVERT[sp][cohort][k][RN_id]);
+						 bm->dayt, FunctGroupArray[sp].groupCode, cohort, k, FunctGroupArray[sp].agingVERT[cohort][k][DEN_id], FunctGroupArray[sp].agingVERT[cohort][k][SN_id], FunctGroupArray[sp].agingVERT[cohort][k][RN_id]);
 						 }
 						 */
 					}
@@ -408,7 +407,7 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 					for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 						/* proportion of aging vertebrates aging in this stock */
 						/* Proportion of total vertebrates aging into this cohort that are in this stock */
-						spSTOCKprop[k][cohort] = bm->agingVERT[sp][cohort][k][DEN_id] / tot_new_mat[cohort];
+						spSTOCKprop[k][cohort] = FunctGroupArray[sp].agingVERT[cohort][k][DEN_id] / tot_new_mat[cohort];
 					}
 				}
 
@@ -475,22 +474,22 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 										oldden = Migration[sp][ij][cohort + 1][DEN_id];
 										oldSN = Migration[sp][ij][cohort + 1][SN_id];
 										oldRN = Migration[sp][ij][cohort + 1][RN_id];
-										Migration[sp][ij][cohort + 1][DEN_id] += prop_mig[sp][cohort][ij] * bm->agingVERT[sp][cohort][k][DEN_id];
+										Migration[sp][ij][cohort + 1][DEN_id] += prop_mig[sp][cohort][ij] * FunctGroupArray[sp].agingVERT[cohort][k][DEN_id];
 										Migration[sp][ij][cohort + 1][SN_id] += (oldden * oldSN + prop_mig[sp][cohort][ij]
-												* bm->agingVERT[sp][cohort][k][DEN_id] * bm->agingVERT[sp][cohort][k][SN_id])
+												* FunctGroupArray[sp].agingVERT[cohort][k][DEN_id] * FunctGroupArray[sp].agingVERT[cohort][k][SN_id])
 												/ (Migration[sp][ij][cohort + 1][DEN_id] + small_num);
 										Migration[sp][ij][cohort + 1][RN_id] += (oldden * oldRN + prop_mig[sp][cohort][ij]
-												* bm->agingVERT[sp][cohort][k][DEN_id] * bm->agingVERT[sp][cohort][k][RN_id])
+												* FunctGroupArray[sp].agingVERT[cohort][k][DEN_id] * FunctGroupArray[sp].agingVERT[cohort][k][RN_id])
 												/ (Migration[sp][ij][cohort + 1][DEN_id] + small_num);
-										totmig = prop_mig[sp][cohort][ij] * bm->agingVERT[sp][cohort][k][DEN_id];
-										finalmig += prop_mig[sp][cohort][ij] * bm->agingVERT[sp][cohort][k][DEN_id];
+										totmig = prop_mig[sp][cohort][ij] * FunctGroupArray[sp].agingVERT[cohort][k][DEN_id];
+										finalmig += prop_mig[sp][cohort][ij] * FunctGroupArray[sp].agingVERT[cohort][k][DEN_id];
 										avgsn = (avgsn * (finalmig - totmig) + Migration[sp][ij][cohort + 1][SN_id] * totmig) / (finalmig + small_num);
 										avgrn = (avgrn * (finalmig - totmig) + Migration[sp][ij][cohort + 1][RN_id] * totmig) / (finalmig + small_num);
 
 										/*
 										 if(do_debug && (bm->which_check == species)){
 										 fprintf(llogfp,"Time: %e, %s-%d aged up: %e (prop: %e, agingVERT[%s][%d][%d]: %e)\n",
-										 bm->dayt, FunctGroupArray[sp].groupCode, cohort, (prop_mig[sp][cohort][ij] * bm->agingVERT[sp][cohort][k][DEN_id]), prop_mig[sp][cohort][ij], FunctGroupArray[sp].groupCode, cohort, k, bm->agingVERT[sp][cohort][k][DEN_id]);
+										 bm->dayt, FunctGroupArray[sp].groupCode, cohort, (prop_mig[sp][cohort][ij] * FunctGroupArray[sp].agingVERT[cohort][k][DEN_id]), prop_mig[sp][cohort][ij], FunctGroupArray[sp].groupCode, cohort, k, FunctGroupArray[sp].agingVERT[cohort][k][DEN_id]);
 										 }
 										 */
 									}
@@ -548,11 +547,11 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 								 to go into the Migration Array instead of these boxes here */
 
 								/*
-								 * 	bm->agingVERT[sp][cohort][stock_id][DEN_id] = number of vertebrates in this stock that are aging into
+								 * 	FunctGroupArray[sp].agingVERT[cohort][stock_id][DEN_id] = number of vertebrates in this stock that are aging into
 								 *  the this cohort.
 								 *
 								 *
-								 *  AGEnewden[sp][cohort][k][ij] = proportion of the vertebrates in this box/layer.
+								 *  FunctGroupArray[sp].AGEnewden[cohort][k][ij] = proportion of the vertebrates in this box/layer.
 								 *
 								 *  spSTOCKprop[stock_id][cohort] =  Proportion of total vertebrates aging into this cohort that are in this stock
 								 *
@@ -561,8 +560,9 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 								 *
 								 *
 								 */
-								denup = (1.0 - totprop_mig[cohort]) * bm->agingVERT[sp][cohort][stock_id][DEN_id] * AGEnewden[sp][cohort][k][ij]
-										* spSTOCKprop[stock_id][cohort] / AGE_stock_struct_prop[sp][cohort][stock_id];
+								denup = (1.0 - totprop_mig[cohort]) * FunctGroupArray[sp].agingVERT[cohort][stock_id][DEN_id]
+										* FunctGroupArray[sp].AGEnewden[cohort][k][ij] * spSTOCKprop[stock_id][cohort]
+										/ AGE_stock_struct_prop[sp][cohort][stock_id];
 
 								nextden = bm->boxes[ij].tr[k][den] + denup + small_num;
 								dennow = bm->boxes[ij].tr[k][den];
@@ -570,19 +570,19 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 								rnnow = bm->boxes[ij].tr[k][rn];
 
 								if (nextden > 0 && totprop_mig[cohort] < 0.99) {
-									bm->boxes[ij].tr[k][sn] = (dennow * snnow + bm->agingVERT[sp][cohort][stock_id][SN_id] * denup) / nextden;
-									bm->boxes[ij].tr[k][rn] = (dennow * rnnow + bm->agingVERT[sp][cohort][stock_id][RN_id] * denup) / nextden;
+									bm->boxes[ij].tr[k][sn] = (dennow * snnow + FunctGroupArray[sp].agingVERT[cohort][stock_id][SN_id] * denup) / nextden;
+									bm->boxes[ij].tr[k][rn] = (dennow * rnnow + FunctGroupArray[sp].agingVERT[cohort][stock_id][RN_id] * denup) / nextden;
 								}
 								bm->boxes[ij].tr[k][den] = nextden;
 
 								if (do_debug && (bm->which_check == sp)) {
 									fprintf(llogfp, "Time: %e, box%d-%d %s-chrt%d, dennow: %e, snnow: %e, aging-stock%d-SN: %e, denup: %e, nextden: %e\n",
 											bm->dayt, ij, k, FunctGroupArray[sp].groupCode, cohort, dennow, snnow, stock_id,
-											bm->agingVERT[sp][cohort][stock_id][SN_id], denup, nextden);
+											FunctGroupArray[sp].agingVERT[cohort][stock_id][SN_id], denup, nextden);
 									fprintf(llogfp, "Time: %e, box: %d-%d %s-chrt%d den: %e (dennow: %e, agingDEN: %e, AGEnewden: %e, stockratio: %e)\n",
 											bm->dayt, ij, k, FunctGroupArray[sp].groupCode, cohort, bm->boxes[ij].tr[k][den], dennow,
-											bm->agingVERT[sp][cohort][stock_id][DEN_id], AGEnewden[sp][cohort][k][ij], spSTOCKprop[stock_id][cohort]
-													/ AGE_stock_struct_prop[sp][cohort][stock_id]);
+											FunctGroupArray[sp].agingVERT[cohort][stock_id][DEN_id], FunctGroupArray[sp].AGEnewden[cohort][k][ij],
+											spSTOCKprop[stock_id][cohort] / AGE_stock_struct_prop[sp][cohort][stock_id]);
 									fprintf(llogfp, "Time: %e, box%d-%d %s-chrt%d, denratio: %e, snratio: %e, rnratio: %e\n", bm->dayt, ij, k,
 											FunctGroupArray[sp].groupCode, cohort, bm->boxes[ij].tr[k][den] / (dennow + small_num), bm->boxes[ij].tr[k][sn]
 													/ snnow, bm->boxes[ij].tr[k][rn] / rnnow);
@@ -732,14 +732,24 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, FPTYPE 
  */
 void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE SN, FPTYPE *availfish, FPTYPE ***SP) {
 	FPTYPE eatthis, step1, initavailfish, initstep1, fish_available;
-	int prey, preyage, boxin, chrtstage, preychrt, maxstock_id, preystock, diff, relk;
+	int prey, preyage, boxin, chrtstage, preychrt, /*maxstock_id, */preystock, diff, relk;
+	char code[100];
+	FPTYPE KLP_SN, KUP_SN;
+
 
 	if (bm->debug == debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
-		fprintf(llogfp, "Avail_Fish parameters: guildcase = %s, chrt = %d, SN = %.20e, KUP_id = %e, KLP_id = %e\n", FunctGroupArray[guildcase].groupCode, chrt, SN,
+		if (FunctGroupArray[guildcase].groupType == AGE_STRUCTURED_BIOMASS && chrt == 0)
+			sprintf(code, "j%s", FunctGroupArray[guildcase].groupCode);
+		else
+			sprintf(code, "%s", FunctGroupArray[guildcase].groupCode);
+
+		fprintf(llogfp, "Avail_Fish parameters: guildcase = %s, chrt = %d, SN = %.20e, KUP_id = %e, KLP_id = %e\n", code, chrt, SN,
 				FunctGroupArray[guildcase].speciesParams[KUP_id], FunctGroupArray[guildcase].speciesParams[KLP_id]);
 	}
 
 	boxin = bm->current_box;
+	KLP_SN = FunctGroupArray[guildcase].speciesParams[KLP_id] * SN;
+	KUP_SN = FunctGroupArray[guildcase].speciesParams[KUP_id] * SN;
 
 	fish_available = 0.0;
 	step1 = 0;
@@ -749,26 +759,25 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE S
 
 	for (preychrt = 0; preychrt < bm->K_num_max_cohort; preychrt++) {
 		for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+			if (FunctGroupArray[prey].isVertebrate == TRUE && FunctGroupArray[prey].speciesParams[flag_id]) {
 
-			if (FunctGroupArray[prey].isVertebrate == TRUE) {
+				/* Have to leave loop order as is for now to match original code */
+				if(preychrt > FunctGroupArray[prey].numCohorts )
+					continue;
+
 				if (SP[prey][preychrt][DEN_id] > 0) {
 					if (preychrt < FunctGroupArray[prey].speciesParams[age_mat_id])
 						preyage = 0;
 					else
 						preyage = 1;
 
-					maxstock_id = (int) (FunctGroupArray[prey].speciesParams[numstock_id]);
-
-					diff = bm->wcnz - bm->boxes[bm->current_box].nz;
-					relk = bm->current_layer + diff;
-					preystock = Util_Get_Current_Stock_Index(bm, prey, bm->current_box, relk);
-
-					if (FunctGroupArray[prey].speciesParams[flag_id] && (SP[prey][preychrt][DEN_id] > 0)
-							&& (bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] > 0.0)) {
-						if (SP[prey][preychrt][SN_id] >= FunctGroupArray[guildcase].speciesParams[KLP_id] * SN) {
-							if (SP[prey][preychrt][SN_id] <= FunctGroupArray[guildcase].speciesParams[KUP_id] * SN) {
+					if (bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] > 0.0) {
+						if (SP[prey][preychrt][SN_id] >= KLP_SN &&  SP[prey][preychrt][SN_id] <= KUP_SN) {
 
 								initavailfish = (fish_available);
+								diff = bm->wcnz - bm->boxes[bm->current_box].nz;
+								relk = bm->current_layer + diff;
+								preystock = Util_Get_Current_Stock_Index(bm, prey, bm->current_box, relk);
 
 								step1 = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage]
 										* bm->refuge_status[prey][boxin][preyage];
@@ -807,8 +816,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE S
 											preyage, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage], eatthis, step1, initstep1, prey, preystock, preyage,
 											pSTOCK[prey][preystock][preyage], prey, boxin, preyage, bm->refuge_status[prey][boxin][preyage]);
 								}
-
-							}
+							//}
 						}
 					}
 				}
@@ -819,7 +827,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE S
 	(*availfish) = fish_available;
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-		fprintf(llogfp, "Avail_Fish outcomes: guildcase = %s, chrt = %d, fish_available = %.20e\n", FunctGroupArray[guildcase].groupCode, chrt, fish_available);
+		fprintf(llogfp, "Avail_Fish outcomes: guildcase = %s, chrt = %d, fish_available = %.20e\n", code, chrt, fish_available);
 	}
 
 	return;
@@ -832,11 +840,19 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE S
  */
 void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE availfish, FPTYPE grazedfish, FPTYPE ***SP, FILE *llogfp) {
 	FPTYPE ratio, eatthis, step1, initval_eaten, initratio, initeatthis;
-	int prey, preyage, boxin, chrtstage, preychrt, maxstock_id, prey_stock_type, preystock, diff, relk;
+	int prey, preyage, boxin, chrtstage, preychrt, /*maxstock_id, */prey_stock_type, preystock, diff, relk;
+	char code[100];
+	//FPTYPE KLP_SN, KUP_SN;
+
+
+	if (FunctGroupArray[guildcase].groupType == AGE_STRUCTURED_BIOMASS && chrt == 0)
+		sprintf(code, "j%s", FunctGroupArray[guildcase].groupCode);
+	else
+		sprintf(code, "%s", FunctGroupArray[guildcase].groupCode);
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-		fprintf(llogfp, "Partition_Grazed_Fish parameters: guildcase = %s, chrt = %d, SN = %.20e, availfish = %.20e, grazedfish = %.20e\n", FunctGroupArray[guildcase].groupCode, chrt,
-				SN, availfish, grazedfish);
+		fprintf(llogfp, "Partition_Grazed_Fish parameters: guildcase = %s, chrt = %d, SN = %.20e, availfish = %.20e, grazedfish = %.20e\n",
+				code, chrt, SN, availfish, grazedfish);
 
 	}
 	// If something has gone wrong with the grazing term don't go any further here
@@ -847,41 +863,44 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, 
 
 	/* Get the cohort value = either adult or juv depending on the maturity age of the group */
 	chrtstage = Get_Cohort_Stage(bm, guildcase, chrt);
+	//KLP_SN = FunctGroupArray[guildcase].speciesParams[KLP_id] * SN;
+	//KUP_SN = FunctGroupArray[guildcase].speciesParams[KUP_id] * SN;
 
-	for (preychrt = 0; preychrt < bm->K_num_max_cohort; preychrt++) {
-		for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-			if (FunctGroupArray[prey].isVertebrate == TRUE) {
+	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+		if (FunctGroupArray[prey].isVertebrate == TRUE && FunctGroupArray[prey].speciesParams[flag_id]) {
+			for (preychrt = 0; preychrt < FunctGroupArray[prey].numCohorts; preychrt++) {
 				if (preychrt < FunctGroupArray[prey].speciesParams[age_mat_id])
 					preyage = 0;
 				else
 					preyage = 1;
 
-				maxstock_id = (int) (FunctGroupArray[prey].speciesParams[numstock_id]);
-				prey_stock_type = (int) (FunctGroupArray[prey].speciesParams[stockstruct_type_id]);
-				diff = bm->wcnz - bm->boxes[bm->current_box].nz;
-				relk = bm->current_layer + diff;
-				switch (prey_stock_type) {
-				case horiz_only:
-					preystock = bm->stock_struct[bm->current_box][prey] - 1;
-					break;
-				case vert_only:
-					preystock = bm->v_stock_struct[relk][prey] - 1;
-					break;
-				case mixed_stock:
-					preystock = (bm->stock_struct[bm->current_box][prey] - 1) + (bm->v_stock_struct[relk][prey] - 1)
-							* ((int) (FunctGroupArray[prey].speciesParams[hstockstruct_id]));
-					break;
-				default:
-					quit("No such stock structure case (%d) defined. Recode\n", prey_stock_type);
-					break;
-				}
-
-				if (FunctGroupArray[prey].speciesParams[flag_id] && (SP[prey][preychrt][DEN_id] > 0.0) && (bm->pSPVERTeat[guildcase][prey][chrtstage][preyage]
-						> 0.0)) {
+				if ((SP[prey][preychrt][DEN_id] > 0.0) && (bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] > 0.0)) {
+//					if (SP[prey][preychrt][SN_id] >= KLP_SN) {
+//						if (SP[prey][preychrt][SN_id] <= KUP_SN) {
 					if (SP[prey][preychrt][SN_id] >= FunctGroupArray[guildcase].speciesParams[KLP_id] * SN) {
 						if (SP[prey][preychrt][SN_id] <= FunctGroupArray[guildcase].speciesParams[KUP_id] * SN) {
 
-							initval_eaten = FunctGroupArray[prey].processProps[preychrt].preyEaten[wc_id];
+							prey_stock_type = (int) (FunctGroupArray[prey].speciesParams[stockstruct_type_id]);
+							diff = bm->wcnz - bm->boxes[bm->current_box].nz;
+							relk = bm->current_layer + diff;
+
+							switch (prey_stock_type) {
+							case horiz_only:
+								preystock = bm->stock_struct[bm->current_box][prey] - 1;
+								break;
+							case vert_only:
+								preystock = bm->v_stock_struct[relk][prey] - 1;
+								break;
+							case mixed_stock:
+								preystock = (bm->stock_struct[bm->current_box][prey] - 1) + (bm->v_stock_struct[relk][prey] - 1)
+										* ((int) (FunctGroupArray[prey].speciesParams[hstockstruct_id]));
+								break;
+							default:
+								quit("No such stock structure case (%d) defined. Recode\n", prey_stock_type);
+								break;
+							}
+
+						//	initval_eaten = FunctGroupArray[prey].processProps[preychrt].preyEaten[wc_id];
 
 							eatthis = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage]
 									* bm->refuge_status[prey][boxin][preyage] * (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id])
@@ -911,21 +930,24 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, 
 
 							/**/
 							if (!(_finite(FunctGroupArray[prey].processProps[preychrt].preyEaten[wc_id]))) {
+
+								initval_eaten = FunctGroupArray[prey].processProps[preychrt].preyEaten[wc_id];
+
 								fprintf(
 										llogfp,
 										"t: %e, b: %d, l: %d, pred: %s, chrt: %d, preychrt: %d, eats: %e of %seaten[%d]: %e (%e), eatthis: %e (%e), availfish: %e, pSPVERTeat: %e, pSTOCK: %e, refuge_status: %e, grazedfish: %e, ratio: %e (%e), bm->cell_vol: %e, SN: %e, RN: %e, DEN: %e\n",
 										bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, preychrt, step1,
-										FunctGroupArray[prey].groupCode, preychrt, FunctGroupArray[prey].processProps[preychrt].preyEaten[wc_id], initval_eaten, eatthis, initeatthis,
-										availfish, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage], pSTOCK[prey][preystock][preyage],
-										bm->refuge_status[prey][boxin][preyage], grazedfish, ratio, initratio, bm->cell_vol, SP[prey][preychrt][SN_id],
-										SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id]);
+										FunctGroupArray[prey].groupCode, preychrt, FunctGroupArray[prey].processProps[preychrt].preyEaten[wc_id],
+										initval_eaten, eatthis, initeatthis, availfish, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage],
+										pSTOCK[prey][preystock][preyage], bm->refuge_status[prey][boxin][preyage], grazedfish, ratio, initratio, bm->cell_vol,
+										SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id]);
 								quit(
 										"t: %e, b: %d, l: %d, pred: %s, chrt: %d, preychrt: %d, eats: %e of %seaten[%d]: %e (%e), eatthis: %e, availfish: %e, pSPVERTeat: %e, pSTOCK: %e, refuge_status: %e, grazedfish: %e, ratio: %e, bm->cell_vol: %e, SN: %e, RN: %e, DEN: %e\n",
 										bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, preychrt, step1,
-										FunctGroupArray[prey].groupCode, preychrt, FunctGroupArray[prey].processProps[preychrt].preyEaten[wc_id], initval_eaten, eatthis, availfish,
-										bm->pSPVERTeat[guildcase][prey][chrtstage][preyage], pSTOCK[prey][preystock][preyage],
-										bm->refuge_status[prey][boxin][preyage], grazedfish, ratio, bm->cell_vol, SP[prey][preychrt][SN_id],
-										SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id]);
+										FunctGroupArray[prey].groupCode, preychrt, FunctGroupArray[prey].processProps[preychrt].preyEaten[wc_id],
+										initval_eaten, eatthis, availfish, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage],
+										pSTOCK[prey][preystock][preyage], bm->refuge_status[prey][boxin][preyage], grazedfish, ratio, bm->cell_vol,
+										SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id]);
 							}
 
 							/**/
@@ -989,8 +1011,9 @@ void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE *av
 
 							if (!(_finite(catch_available))) {
 
-								fprintf(llogfp, "availcatch: %.20e, prey: %s, preychrt: %d, step1: %.20e, bm->cell_vol: %.20e, preySN: %.20e, preyRN: %.20e\n", catch_available,
-										FunctGroupArray[prey].groupCode, preychrt, step1, bm->cell_vol, SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id]);
+								fprintf(llogfp, "availcatch: %.20e, prey: %s, preychrt: %d, step1: %.20e, bm->cell_vol: %.20e, preySN: %.20e, preyRN: %.20e\n",
+										catch_available, FunctGroupArray[prey].groupCode, preychrt, step1, bm->cell_vol, SP[prey][preychrt][SN_id],
+										SP[prey][preychrt][RN_id]);
 							}
 							/**/
 						}
@@ -1198,7 +1221,6 @@ FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				TotSP += Vtotchrt;
 
 				boxLayerInfo->DetritusProd[wc_id][DLdet_id] += VprodDLchrt;
-
 				boxLayerInfo->DetritusProd[wc_id][DRdet_id] += VprodDRchrt;
 				boxLayerInfo->NutsProd[wc_id][NH_id] += VreleaseNHchrt;
 
@@ -1314,7 +1336,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 	}
 
 	if (sp_spawn_now)
-		sp_mat_pcnt = bm->FSPB[guildcase][chrt];
+		sp_mat_pcnt = FunctGroupArray[guildcase].FSPB[chrt];
 	else
 		sp_mat_pcnt = 0.0;
 
@@ -1399,7 +1421,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 	sp_GrazePlant = 0.0;
 	for (habitat = wc_id; habitat <= epi_id; habitat++) {
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
-			if(FunctGroupArray[i].isPrimaryProducer == TRUE){
+			if (FunctGroupArray[i].isPrimaryProducer == TRUE) {
 				/* if this prey is epibenthic scale to get units in m^2 not m^3*/
 				if (FunctGroupArray[i].habitat_type == EPIFAUNA)
 					sp_GrazePlant += spGRAZEinfo[i][habitat] / smLayerThick;
@@ -1468,7 +1490,8 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 	/**/
 	assert((_finite(*ReleaseNH)));
 	//if(!(_finite(*ReleaseNH)) || !(_finite(*Mort))){
-	if ((bm->dayt > bm->checkstart) && (bm->debug == debug_deposit) && ((strcmp(FunctGroupArray[guildcase].groupCode, "FMM") == 0) || (strcmp(FunctGroupArray[guildcase].groupCode, "FMN") == 0))) {
+	if ((bm->dayt > bm->checkstart) && (bm->debug == debug_deposit) && ((strcmp(FunctGroupArray[guildcase].groupCode, "FMM") == 0) || (strcmp(
+			FunctGroupArray[guildcase].groupCode, "FMN") == 0))) {
 		fprintf(llogfp, "Time: %e Box%d-%d %s, Growth: %e, GrazeLive: %e, FRCsp: %e, Tot_sp: %e, Mort: %e (%e), ReleaseNH: %e, ProdnDL: %e, ProdnDR: %e\n",
 				bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, *Growth, *GrazeLive, *FRCsp, *Tot_sp, *Mort, Mort_biomass,
 				*ReleaseNH, *ProdnDL, *ProdnDR);
@@ -1567,12 +1590,9 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 		/* Calculate the plankton value */
 		if (FunctGroupArray[species].invert_type == LG_PHY || FunctGroupArray[species].invert_type == LG_ZOO || FunctGroupArray[species].invert_type == SM_ZOO) {
 			plankton += localWCTracers[FunctGroupArray[species].totNTracers[0]];
-			//printf("species  = %d\n", species);
 		}
 	}
 
-	//fprintf(llogfp, "plankton = %.20e\n", plankton);
-	//quit("");
 	recruitSPsn = 0;
 	recruitSPrn = 0;
 	recruitSPden = 0;
@@ -1711,14 +1731,15 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 								if (!allowed_to_spawn) // If not big enough to spawn skip ahead
 									continue;
 
-								MigIndSpawn = bm->FSPB[species][cohort] * Ecology_Spawn(species, KSPA_sp, FSP_sp, Migration[spmig][ij][cohort][SN_id],
-										Migration[spmig][ij][cohort][RN_id], bm->FSPB[species][cohort], llogfp);
+								MigIndSpawn = FunctGroupArray[species].FSPB[cohort]
+										* Ecology_Spawn(species, KSPA_sp, FSP_sp, Migration[spmig][ij][cohort][SN_id], Migration[spmig][ij][cohort][RN_id],
+												FunctGroupArray[species].FSPB[cohort], llogfp);
 								TotSpawn += MigIndSpawn * Migration[species][ij][cohort][DEN_id];
 								Migration[species][ij][cohort][RN_id] -= MigIndSpawn;
 
 								/* If semelparous reproduction */
 								if (flagmother < 0)
-									Migration[species][ij][cohort][DEN_id] *= (1.0 - bm->FSPB[species][cohort]);
+									Migration[species][ij][cohort][DEN_id] *= (1.0 - FunctGroupArray[species].FSPB[cohort]);
 							}
 
 							/**/
@@ -1747,23 +1768,23 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 							continue;
 
 						/* Animals in this box spawn */
-						IndSpawn[cohort] = bm->FSPB[species][cohort] * Ecology_Spawn(species, KSPA_sp, FSP_sp, VERTinfo[species][cohort][SN_id],
-								VERTinfo[species][cohort][RN_id], bm->FSPB[species][cohort], llogfp);
+						IndSpawn[cohort] = FunctGroupArray[species].FSPB[cohort] * Ecology_Spawn(species, KSPA_sp, FSP_sp, VERTinfo[species][cohort][SN_id],
+								VERTinfo[species][cohort][RN_id], FunctGroupArray[species].FSPB[cohort], llogfp);
 						TotSpawn += IndSpawn[cohort] * VERTinfo[species][cohort][DEN_id];
 
 						if (do_debug && (bm->which_check == species)) {
 							fprintf(llogfp, "Time: %e, %s TotSpawn: %e, IndSpawn[%d]: %e, DEN: %e, FSPB: %e, SN: %e, RN: %e, FSP: %e, KSPA: %e\n", bm->dayt,
 									FunctGroupArray[species].groupCode, TotSpawn, cohort, IndSpawn[cohort], VERTinfo[species][cohort][DEN_id],
-									bm->FSPB[species][cohort], VERTinfo[species][cohort][SN_id], VERTinfo[species][cohort][RN_id], FSP_sp, KSPA_sp);
+									FunctGroupArray[species].FSPB[cohort], VERTinfo[species][cohort][SN_id], VERTinfo[species][cohort][RN_id], FSP_sp, KSPA_sp);
 						}
 
 						/* If semelparous reproduction */
 						if (flagmother < 0) {
 							/* In case need to do aging correct adult abundance directly */
-							VERTinfo[species][cohort][DEN_id] *= (1.0 - bm->FSPB[species][cohort]);
+							VERTinfo[species][cohort][DEN_id] *= (1.0 - FunctGroupArray[species].FSPB[cohort]);
 
 							/* If not at same time aging then need to update the shift values */
-							shiftVERT[species][cohort][DEN_id] = (1.0 - bm->FSPB[species][cohort]) * VERTinfo[species][cohort][DEN_id];
+							shiftVERT[species][cohort][DEN_id] = (1.0 - FunctGroupArray[species].FSPB[cohort]) * VERTinfo[species][cohort][DEN_id];
 							shiftVERTON[species]++;
 						}
 					}
@@ -1802,14 +1823,14 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						break;
 					case fixed_linear_recruit:/* Pupping or calving a fixed number per adult spawning */
 						for (cohort = 0; cohort < FunctGroupArray[species].numCohorts; cohort++) {
-							VERTembryo[species][stock_id] += recSTOCK[species][stock_id] * KDENR_sp * bm->FSPB[species][cohort]
+							VERTembryo[species][stock_id] += recSTOCK[species][stock_id] * KDENR_sp * FunctGroupArray[species].FSPB[cohort]
 									* VERTinfo[species][cohort][DEN_id];
 
 							/**/
 							if (do_debug && (bm->which_check == species)) {
 								fprintf(llogfp, "species %s, case: %d, VERTembryo[%d][%d]: %e, KDENR_sp: %e, FSPB-%d: %e, den-%d: %e\n",
 										FunctGroupArray[species].groupCode, recruit_sp, species, stock_id, VERTembryo[species][stock_id], KDENR_sp, cohort,
-										bm->FSPB[species][cohort], cohort, VERTinfo[species][cohort][DEN_id]);
+										FunctGroupArray[species].FSPB[cohort], cohort, VERTinfo[species][cohort][DEN_id]);
 							}
 							/* */
 						}
@@ -2257,9 +2278,9 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
 						for (cohort = 0; cohort < FunctGroupArray[species].numCohorts; cohort++) {
 							for (i = 0; i < maxstock_id; i++) {
-								bm->agingVERT[species][cohort][i][DEN_id] = 0.0;
-								bm->agingVERT[species][cohort][i][SN_id] = 0.0;
-								bm->agingVERT[species][cohort][i][RN_id] = 0.0;
+								FunctGroupArray[species].agingVERT[cohort][i][DEN_id] = 0.0;
+								FunctGroupArray[species].agingVERT[cohort][i][SN_id] = 0.0;
+								FunctGroupArray[species].agingVERT[cohort][i][RN_id] = 0.0;
 
 								if (sp_ddepend_move != 1) {
 									for (nc = 0; nc < sp_AgeClassSize; nc++) {
@@ -2315,13 +2336,13 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 							i = (int) (sp_AgeClassSize - 1);
 							if (i < 0)
 								i = 0;
-							p_ageup = boxVERTpopratio[bm->current_box][bm->current_layer][species][cohort][i];
+							p_ageup = FunctGroupArray[species].boxVERTpopratio[bm->current_box][bm->current_layer][cohort][i];
 
 							if (p_ageup < 0) {
 								fprintf(llogfp, "p_ageup: %e, sp: %s, cohort: %d, i: %d is NEGATIVE?! (boxVERTpopratio: %e)\n", p_ageup,
-										FunctGroupArray[species].groupCode, cohort, i, boxVERTpopratio[bm->current_box][bm->current_layer][species][cohort][i]);
+										FunctGroupArray[species].groupCode, cohort, i, FunctGroupArray[species].boxVERTpopratio[bm->current_box][bm->current_layer][cohort][i]);
 								quit("p_ageup: %e, sp: %s, cohort: %d, i: %d is NEGATIVE?!  (boxVERTpopratio: %e)\n", p_ageup,
-										FunctGroupArray[species].groupCode, cohort, i, boxVERTpopratio[bm->current_box][bm->current_layer][species][cohort][i]);
+										FunctGroupArray[species].groupCode, cohort, i, FunctGroupArray[species].boxVERTpopratio[bm->current_box][bm->current_layer][cohort][i]);
 							}
 						}
 
@@ -2340,7 +2361,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 							 already zeroed */
 							for (i = (int) (sp_AgeClassSize - 1); i > 0; i--) {
 								bm->tempVERTpopratio[stock_id][species][cohort][i] += VERTinfo[species][cohort][DEN_id]
-										* boxVERTpopratio[bm->current_box][bm->current_layer][species][cohort][i - 1];
+										* FunctGroupArray[species].boxVERTpopratio[bm->current_box][bm->current_layer][cohort][i - 1];
 							}
 							if (cohort < num_cohorts) {
 								bm->tempVERTpopratio[stock_id][species][cohort + 1][0] += dennow;
@@ -2350,14 +2371,16 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 						/* Store numbers and sizes to carry over in aging updating of stocks */
 						if (cohort < num_cohorts) {
-							bm->agingVERT[species][cohort + 1][stock_id][SN_id] += VERTinfo[species][cohort][SN_id] * dennow;
-							bm->agingVERT[species][cohort + 1][stock_id][RN_id] += (VERTinfo[species][cohort][RN_id] - IndSpawn[cohort]) * dennow;
-							bm->agingVERT[species][cohort + 1][stock_id][DEN_id] += dennow;
+							FunctGroupArray[species].agingVERT[cohort + 1][stock_id][SN_id] += VERTinfo[species][cohort][SN_id] * dennow;
+							FunctGroupArray[species].agingVERT[cohort + 1][stock_id][RN_id] += (VERTinfo[species][cohort][RN_id] - IndSpawn[cohort]) * dennow;
+							FunctGroupArray[species].agingVERT[cohort + 1][stock_id][DEN_id] += dennow;
 
 							if (do_debug && (bm->which_check == species)) {
 								fprintf(llogfp, "Time: %e, %s-chrt_aged_into%d stock: %d, agingDEN: %e, agingSN: %e, agingRN: %e\n", bm->dayt,
-										FunctGroupArray[species].groupCode, cohort + 1, stock_id, bm->agingVERT[species][cohort + 1][stock_id][DEN_id],
-										bm->agingVERT[species][cohort + 1][stock_id][SN_id], bm->agingVERT[species][cohort + 1][stock_id][RN_id]);
+										FunctGroupArray[species].groupCode, cohort + 1, stock_id,
+										FunctGroupArray[species].agingVERT[cohort + 1][stock_id][DEN_id],
+										FunctGroupArray[species].agingVERT[cohort + 1][stock_id][SN_id],
+										FunctGroupArray[species].agingVERT[cohort + 1][stock_id][RN_id]);
 							}
 						}
 
@@ -2463,15 +2486,17 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 											/* Homogeneously spread across stocks */
 											for (mxk = 0; mxk < maxstock_id; mxk++) {
 												mignum_actual = (mignum / maxstock_id);
-												bm->agingVERT[species][cohort + 1][mxk][DEN_id] += mignum_actual;
-												bm->agingVERT[species][cohort + 1][mxk][SN_id] += Migration[spmig][ij][cohort][SN_id] * mignum_actual;
-												bm->agingVERT[species][cohort + 1][mxk][RN_id] += Migration[spmig][ij][cohort][RN_id] * mignum_actual;
+												FunctGroupArray[species].agingVERT[cohort + 1][mxk][DEN_id] += mignum_actual;
+												FunctGroupArray[species].agingVERT[cohort + 1][mxk][SN_id] += Migration[spmig][ij][cohort][SN_id]
+														* mignum_actual;
+												FunctGroupArray[species].agingVERT[cohort + 1][mxk][RN_id] += Migration[spmig][ij][cohort][RN_id]
+														* mignum_actual;
 											}
 										} else {
 											/* Directed to a specific stock */
-											bm->agingVERT[species][cohort + 1][migstock_id][DEN_id] += mignum;
-											bm->agingVERT[species][cohort + 1][migstock_id][SN_id] += Migration[spmig][ij][cohort][SN_id] * mignum;
-											bm->agingVERT[species][cohort + 1][migstock_id][RN_id] += Migration[spmig][ij][cohort][RN_id] * mignum;
+											FunctGroupArray[species].agingVERT[cohort + 1][migstock_id][DEN_id] += mignum;
+											FunctGroupArray[species].agingVERT[cohort + 1][migstock_id][SN_id] += Migration[spmig][ij][cohort][SN_id] * mignum;
+											FunctGroupArray[species].agingVERT[cohort + 1][migstock_id][RN_id] += Migration[spmig][ij][cohort][RN_id] * mignum;
 										}
 
 										if (do_debug && (bm->which_check == species)) {
@@ -2545,7 +2570,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 						for (i = (int) (sp_AgeClassSize - 1); i >= 0; i--) {
 							recVERTpopratio[stock_id][species][i] += VERTinfo[species][cohort][DEN_id]
-									* boxVERTpopratio[bm->current_box][bm->current_layer][species][cohort][i];
+									* FunctGroupArray[species].boxVERTpopratio[bm->current_box][bm->current_layer][cohort][i];
 						}
 
 						recVERTpopratio[stock_id][species][0] += coming_SPden;
@@ -2598,9 +2623,13 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 				/**/
 				if ((recruitSPden > 0) && do_debug && (bm->which_check == species)) {
-					fprintf(llogfp, "Time: %e, %s shiftVERT-SN: %e, KWSR_sp: %e, recruitSPden: %e, VERTinfo-SN: %e, starting_num: %e, new_num: %e\n", bm->dayt,
-							FunctGroupArray[species].groupCode, shiftVERT[species][cohort][SN_id], KWSR_sp, recruitSPden, VERTinfo[species][cohort][SN_id],
-							starting_num, new_num);
+					fprintf(bm->logFile, "VERTinfo[species][cohort][DEN_id] = %e\n", VERTinfo[species][cohort][DEN_id]);
+
+					fprintf(
+							llogfp,
+							"Time: %e, box%d %s shiftVERT-SN: %e, KWSR_sp: %e, recruitSPden: %e, VERTinfo-SN: %e, starting_num: %e, new_num: %e, lostden: %e\n",
+							bm->dayt, bm->current_box, FunctGroupArray[species].groupCode, shiftVERT[species][cohort][SN_id], KWSR_sp, recruitSPden,
+							VERTinfo[species][cohort][SN_id], starting_num, new_num, lostden);
 				}
 				/**/
 
@@ -2641,12 +2670,14 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						localWCTracers[vidr] = shiftVERT[species][i][RN_id];
 						localWCTracers[vidd] += recruitSPden;
 
-						/*
-						 if((recruitSPden > 0) && do_debug && (species == bm->which_check)){
-						 fprintf(llogfp, "Time: %e, %s-%d Pool[vidd]: %e, recruitSPden: %e\n",
-						 bm->dayt, FunctGroupArray[species].groupCode, cohort, Pool[vidd], recruitSPden);
-						 }
-						 */
+						/* */
+						if ((recruitSPden > 0) && do_debug && (species == bm->which_check)) {
+
+							fprintf(llogfp, "Time: %e, box%d %s-%d newden: %e, recruitSPden: %e\n", bm->dayt, bm->current_box,
+									FunctGroupArray[species].groupCode, cohort, localWCTracers[vidd], recruitSPden);
+
+						}
+						/**/
 					}
 					if (do_debug && (bm->which_check == species)) {
 						fprintf(llogfp, "Time: %e, %s-%d newPool: %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, localWCTracers[vidd]);
@@ -2723,11 +2754,11 @@ static void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_dde
 				/* If site attached just update one box - doesn't effect calculations, but done for speed
 				 (remove redundant loops)
 				 */
-				boxVERTpopratio[bm->current_box][bm->current_layer][sp][cohort][0] = 1.0;
+				FunctGroupArray[sp].boxVERTpopratio[bm->current_box][bm->current_layer][cohort][0] = 1.0;
 			} else {
 				for (ij = 0; ij < bm->nbox; ij++) {
 					for (k = 0; k < bm->boxes[ij].nz; k++) {
-						boxVERTpopratio[ij][k][sp][cohort][0] = 1.0;
+						FunctGroupArray[sp].boxVERTpopratio[ij][k][cohort][0] = 1.0;
 					}
 				}
 			}
@@ -2784,7 +2815,7 @@ static void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_dde
 
 				/* If site attached update local age distribution */
 				for (k = 0; k < classize; k++) {
-					boxVERTpopratio[bm->current_box][bm->current_layer][sp][cohort][k] = bm->tempVERTpopratio[stock_id][sp][cohort][k];
+					FunctGroupArray[sp].boxVERTpopratio[bm->current_box][bm->current_layer][cohort][k] = bm->tempVERTpopratio[stock_id][sp][cohort][k];
 				}
 
 				/* If last box then save average value for the entire stock */
@@ -2807,7 +2838,7 @@ static void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_dde
 								stock_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
 
 								for (b = 0; b < classize; b++) {
-									sumSTOCK[stock_id][b] += boxVERTpopratio[ij][k][sp][cohort][b];
+									sumSTOCK[stock_id][b] += FunctGroupArray[sp].boxVERTpopratio[ij][k][cohort][b];
 									nSTOCK[stock_id][b]++;
 								}
 							}
@@ -2889,7 +2920,7 @@ static void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_dde
 									/* If in box matching current stock id then update local age distribution with
 									 overall stock value */
 									for (b = 0; b < classize; b++) {
-										boxVERTpopratio[ij][k][sp][cohort][b] = bm->tempVERTpopratio[i][sp][cohort][b];
+										FunctGroupArray[sp].boxVERTpopratio[ij][k][cohort][b] = bm->tempVERTpopratio[i][sp][cohort][b];
 									}
 								}
 							}
@@ -2951,11 +2982,11 @@ static void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_
 			/* If site attached just update one box - doesn't effect calculations, but done for speed
 			 (remove redundant loops)
 			 */
-			boxVERTpopratio[bm->current_box][bm->current_layer][sp][cohort][0] = 1.0;
+			FunctGroupArray[sp].boxVERTpopratio[bm->current_box][bm->current_layer][cohort][0] = 1.0;
 		} else {
 			for (ij = 0; ij < bm->nbox; ij++) {
 				for (k = 0; k < bm->boxes[ij].nz; k++) {
-					boxVERTpopratio[ij][k][sp][cohort][0] = 1.0;
+					FunctGroupArray[sp].boxVERTpopratio[ij][k][cohort][0] = 1.0;
 				}
 			}
 		}
@@ -3010,7 +3041,7 @@ static void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_
 
 			/* If site attached update local age distribution */
 			for (k = 0; k < classize; k++) {
-				boxVERTpopratio[bm->current_box][bm->current_layer][sp][cohort][k] = bm->tempVERTpopratio[stock_id][sp][cohort][k];
+				FunctGroupArray[sp].boxVERTpopratio[bm->current_box][bm->current_layer][cohort][k] = bm->tempVERTpopratio[stock_id][sp][cohort][k];
 			}
 
 			/* If last box then save average value for the entire stock */
@@ -3033,7 +3064,7 @@ static void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_
 							s_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
 
 							for (b = 0; b < classize; b++) {
-								sumSTOCK[s_id][b] += boxVERTpopratio[ij][k][sp][cohort][b];
+								sumSTOCK[s_id][b] += FunctGroupArray[sp].boxVERTpopratio[ij][k][cohort][b];
 								nSTOCK[s_id][b]++;
 							}
 						}
@@ -3107,7 +3138,7 @@ static void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_
 								/* If in box matching current stock id then update local age distribution with
 								 overall stock value */
 								for (b = 0; b < classize; b++) {
-									boxVERTpopratio[ij][k][sp][cohort][b] = bm->tempVERTpopratio[i][sp][cohort][b];
+									FunctGroupArray[sp].boxVERTpopratio[ij][k][cohort][b] = bm->tempVERTpopratio[i][sp][cohort][b];
 								}
 							}
 						}
@@ -3149,7 +3180,7 @@ static void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp) {
 		}
 		for (k = 0; k < bm->wcnz; k++) {
 			for (ij = 0; ij < bm->nbox; ij++) {
-				AGEnewden[sp][cohort][k][ij] = 0.0;
+				FunctGroupArray[sp].AGEnewden[cohort][k][ij] = 0.0;
 			}
 		}
 	}
@@ -3174,7 +3205,7 @@ static void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp) {
 					AGE_stock_struct_prop[sp][cohort][stock_id] += bm->boxes[ij].tr[k][den];
 
 					/* Begin constructing spatial distribution */
-					AGEnewden[sp][cohort][k][ij] = bm->boxes[ij].tr[k][den];
+					FunctGroupArray[sp].AGEnewden[cohort][k][ij] = bm->boxes[ij].tr[k][den];
 				}
 			}
 		}
@@ -3184,7 +3215,7 @@ static void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp) {
 	for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 		for (ij = 0; ij < bm->nbox; ij++) {
 			for (k = 0; k < bm->boxes[ij].nz; k++) {
-				AGEnewden[sp][cohort][k][ij] /= totden[sp][cohort];
+				FunctGroupArray[sp].AGEnewden[cohort][k][ij] /= totden[sp][cohort];
 			}
 		}
 	}
@@ -3217,7 +3248,7 @@ static void Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int w
 		if (!who_call)
 			scale = 1.0;
 		else
-			scale = bm->FSPB[sp][n];
+			scale = FunctGroupArray[sp].FSPB[n];
 
 		for (stock_id = 0; stock_id < maxstock_id; stock_id++) {
 			stock_prop[sp][stock_id] += bm->stock_struct_prop[sp][n][stock_id] * scale;
@@ -3313,13 +3344,13 @@ static void Partition_Grazed_Catch(MSEBoxModel *bm, int guildcase, int chrt, FPT
 	chrtstage = Get_Cohort_Stage(bm, guildcase, chrt);
 
 	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-		if (FunctGroupArray[prey].isVertebrate == TRUE) {
+		if (FunctGroupArray[prey].speciesParams[flag_id] && FunctGroupArray[prey].isVertebrate == TRUE) {
 			for (preychrt = 0; preychrt < FunctGroupArray[prey].numCohorts; preychrt++) {
 				if (preychrt < FunctGroupArray[prey].speciesParams[age_mat_id])
 					preyage = 0;
 				else
 					preyage = 1;
-				if (FunctGroupArray[prey].speciesParams[flag_id] && (bm->pSPFCeat[guildcase][prey][chrtstage][preyage] > 0.0)) {
+				if ((bm->pSPFCeat[guildcase][prey][chrtstage][preyage] > 0.0)) {
 					if (SP[prey][preychrt][SN_id] >= FunctGroupArray[guildcase].speciesParams[KLP_id] * SN) {
 						if (SP[prey][preychrt][SN_id] <= FunctGroupArray[guildcase].speciesParams[KUP_id] * SN) {
 							step1 = 0;

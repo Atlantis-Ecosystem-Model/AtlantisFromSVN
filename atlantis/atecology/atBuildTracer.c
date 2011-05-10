@@ -41,6 +41,8 @@
 
 extern Namelist *trnamelist;
 extern Namelist *epinamelist;
+extern int nEpiSize;
+extern int nTrSize;
 
 /**
  *\brief Function to add a tracer to a given tracer array
@@ -58,10 +60,10 @@ extern Namelist *epinamelist;
  */
 static void Add_Tracer(Namelist **tracerArray, int index, char *name, int *tracerIndex, int flux, int tol, int bio) {
 	if (name == NULL) {
-		(*tracerArray)[index].name = NULL;
+		//(*tracerArray)[index].name = NULL;
 		(*tracerArray)[index].index = NULL;
 	} else {
-		(*tracerArray)[index].name = (char *) malloc(sizeof(char) * 50);
+		//(*tracerArray)[index].name = (char *) malloc(sizeof(char) * 50);
 		strcpy((*tracerArray)[index].name, name);
 		(*tracerArray)[index].index = tracerIndex;
 	}
@@ -77,13 +79,13 @@ static void Add_Tracer(Namelist **tracerArray, int index, char *name, int *trace
  *
  */
 void Tracer_Array_Free(MSEBoxModel *bm) {
-	int index;
+	//int index;
 
 	//for (index = 0; index < bm->ntracer + 1; index++)
-	for (index = 0; index < bm->ntracer; index++)
-		if (trnamelist[index].name != NULL) {
-			free(trnamelist[index].name);
-		}
+	//	for (index = 0; index < bm->ntracer; index++)
+	//		if (trnamelist[index].name != NULL) {
+	//			free(trnamelist[index].name);
+	//		}
 	free(trnamelist);
 }
 
@@ -95,8 +97,10 @@ void Tracer_Array_Free(MSEBoxModel *bm) {
 void Epi_Tracer_Array_Free(MSEBoxModel *bm) {
 	int index;
 
-	for (index = 0; index <= bm->nepi; index++)
-		free(epinamelist[index].name);
+	for (index = 0; index <= bm->nepi; index++){
+		if(!epinamelist[index].name)
+			free(epinamelist[index].name);
+	}
 	free(epinamelist);
 }
 
@@ -158,6 +162,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 	}
 
 	trnamelist = (Namelist *) malloc(size * sizeof(Namelist));
+	nTrSize = size - 1;
 
 	Add_Tracer(&trnamelist, index++, "water", &Water_i, 0, 0, 0);
 	Add_Tracer(&trnamelist, index++, "salt", &Salinity_i, 0, 0, 0);
@@ -298,15 +303,22 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		// add the totNTracers
 		if (FunctGroupArray[fgIndex].habitatCoeffs[EPIFAUNA] > 0) {
+
+			if (FunctGroupArray[fgIndex].invert_type != MICROPHTYBENTHOS) {
+				size += 1;
+			}
+		}
+
+		if (FunctGroupArray[fgIndex].isCover == TRUE)
 			size += 1;
 
-			if (FunctGroupArray[fgIndex].isCover == TRUE)
-				size += 1;
-		}
 	}
 	epinamelist = (Namelist *) malloc(size * sizeof(Namelist));
+	nEpiSize = size - 1;
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+
+		FunctGroupArray[fgIndex].CoverTracer = -1;
 		// add the totNTracers
 		if (FunctGroupArray[fgIndex].habitatCoeffs[EPIFAUNA] > 0) {
 
@@ -320,6 +332,7 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 		if (FunctGroupArray[fgIndex].isCover == TRUE) {
 			sprintf(str, "%s_Cover", FunctGroupArray[fgIndex].diagName);
 
+			//printf("sttr = %s\n", str);
 			Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].CoverTracer, 1, 0, 0);
 
 		}

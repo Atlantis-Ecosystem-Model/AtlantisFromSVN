@@ -68,7 +68,7 @@ FPTYPE Util_XML_Read_Value(char *fileName, int type, int localecotest, int isReq
 
 	if (attributeNode == NULL) {
 		if (isRequired == TRUE)
-			quit("Util_XML_Read_Value. Error: Cannot find atlantis parameter %s in input file %s.\n", valueName, fileName);
+			quit("Util_XML_Read_Value. Error: Cannot find atlantis parameter '%s' in input file %s.\n", valueName, fileName);
 		return 0.0;
 	}
 
@@ -82,6 +82,19 @@ FPTYPE Util_XML_Read_Value(char *fileName, int type, int localecotest, int isReq
 		printf("Ecosystem parameter: %s = %f\n", valueName, value);
 
 	return value;
+}
+
+int Util_XML_Get_Value_Time(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, FPTYPE *val) {
+
+	char value[STRLEN];
+
+	Util_XML_Get_Value_String(fileName, type, isRequired, parent, valueName, value);
+
+
+	if(!strtosecs(value,val) )
+		quit("Util_XML_Read_Time: Can't read %s\n",valueName);
+
+	return TRUE;
 }
 
 /**

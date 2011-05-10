@@ -368,6 +368,42 @@ void ReadVertSpeciesXMLSecondIndex(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 }
 
 /**
+ *	\brief Read in data
+ *
+ *	The data is stored in the second dimension of the given array.
+ *
+ *
+ */
+void ReadVertFSPB(MSEBoxModel *bm, char *fileName, xmlNodePtr parent){
+
+	FPTYPE *values = 0;
+	int guild, b;
+	xmlNodePtr attributeNode;
+
+	if (verbose)
+		printf("Reading SpawningProportion values\n");
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "SpawningProportion");
+	if (attributeNode == NULL)
+		quit("SpawningProportion attribute group not found.\n");
+
+	/* Read in the value for each vertebrate */
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeNode, proportion_check, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts)
+					== FALSE) {
+				quit("Error: Unable to find parameter SpawningProportion/%s in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+
+			for (b = 0; b < FunctGroupArray[guild].numCohorts; b++)
+				FunctGroupArray[guild].FSPB[b] = values[b];
+			free(values);
+		}
+	}
+}
+
+/**
  * \brief Read in the physical limitation input parameters.
  *
  */
@@ -390,31 +426,33 @@ static void Read_Setup_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 
 static void Read_Group_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	int guild;
-	xmlNodePtr attributeGroupNode, attributeNode;
+	//int guild;
+	xmlNodePtr attributeGroupNode;//, attributeNode;
 
 	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "FunctionalGroupFlags");
 	if (attributeGroupNode == NULL)
 		quit("FunctionalGroupFlags attribute group not found in input file %s.\n", fileName);
 
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++)
-		if (FunctGroupArray[guild].isVertebrate == FALSE)
-			FunctGroupArray[guild].invertProps->flagLim = FALSE;
+//	for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+//		if (FunctGroupArray[guild].isVertebrate == FALSE)
+//			FunctGroupArray[guild].invertProps->flagLim = FALSE;
 
-	/* Read in the population limitation flag */
-	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeGroupNode, "flaglim");
-	if (attributeNode == NULL)
-		quit("FunctionalGroupFlags/flaglim attribute group not found in input file %s.\n", fileName);
-
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == FALSE) {
-			FunctGroupArray[guild].invertProps->flagLim = (int) Util_XML_Read_Value(fileName, ATLANTIS_GROUP_ATTRIBUTE, bm->ecotest, 1, attributeNode, binary_check,
-					FunctGroupArray[guild].groupCode);
-		}
-	}
+//	/* Read in the population limitation flag */
+//	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeGroupNode, "flaglim");
+//	if (attributeNode == NULL)
+//		quit("FunctionalGroupFlags/flaglim attribute group not found in input file %s.\n", fileName);
+//
+//	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+//		if (FunctGroupArray[guild].isVertebrate == FALSE) {
+//			FunctGroupArray[guild].invertProps->flagLim = (int) Util_XML_Read_Value(fileName, ATLANTIS_GROUP_ATTRIBUTE, bm->ecotest, 1, attributeNode, binary_check,
+//					FunctGroupArray[guild].groupCode);
+//		}
+//	}
 
 	//Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flag_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flag_lim_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagdem_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagplankfish_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flux_thresh_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flux_damp_id);
 
@@ -831,7 +869,7 @@ static void Read_VERT_Function(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 								dayStrings[dayIndex], cohortString[cohort], fileName);
 					}
 					for (b = 0; b < bm->wcnz; b++)
-						distrib_VERTICAL[dayIndex][b][cohort][guild] = values[b];
+						FunctGroupArray[guild].distrib_VERTICAL[dayIndex][b][cohort] = values[b];
 
 					free(values);
 				}
@@ -853,8 +891,8 @@ static void Read_VERT_Function(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 				}
 
 				for (b = 0; b < bm->wcnz; b++) {
-					distrib_VERTICAL[dayIndex][b][adult_id][guild] = values[b];
-					distrib_VERTICAL[dayIndex][b][juv_id][guild] = values[b];
+					FunctGroupArray[guild].distrib_VERTICAL[dayIndex][b][adult_id] = values[b];
+					FunctGroupArray[guild].distrib_VERTICAL[dayIndex][b][juv_id] = values[b];
 				}
 
 				free(values);
@@ -1518,6 +1556,9 @@ static void Read_Invertebrate_SN_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 					FunctGroupArray[guild].processProps[b].sn = values[b];
 				}
 				free(values);
+			}else{
+				FunctGroupArray[guild].processProps[juv_id].sn = 0;
+				//FunctGroupArray[guild].processProps[adult_id].sn = 0;
 			}
 		}
 	}
@@ -1699,6 +1740,7 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	Read_Invertebrate_Food_Avail(bm, fileName, attributeGroupNode);
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, age_structured_prey_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, p_split_id);
 
 	Read_Age_Diet_Avail_XML(bm, fileName, attributeGroupNode);
 
@@ -1802,7 +1844,6 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	if (attributeGroup == NULL)
 		quit("Diet/Detritus_Handover attribute group not found in input file %s.\n", fileName);
 
-	//TODO: Change this to a species param - the BFS group should have this value, all other groups it should be set to 1.
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, k_trans_id);
 	k_refDL = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_refDL");
 	k_refDR = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_refDR");
@@ -2307,8 +2348,8 @@ void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KSPA_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, FSP_id);
 
-	ReadVertSpeciesXMLSecondIndex(bm, fileName, attributeGroupNode, "SpawningProportion", bm->FSPB, bm->K_num_max_cohort, proportion_check);
-
+	//ReadVertSpeciesXMLSecondIndex(bm, fileName, attributeGroupNode, "SpawningProportion", bm->FSPB, bm->K_num_max_cohort, proportion_check);
+	ReadVertFSPB(bm, fileName, attributeGroupNode);
 	ReadVertSpeciesXML(bm, fileName, attributeGroupNode, "RecruitDistribution", bm->recruit_hdistrib, bm->nbox, proportion_check);
 
 	/* Distribution of recruits within recruitment period */
@@ -2368,10 +2409,10 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename) {
 	printf("0                                 100\n");
 	printf("**");
 	fflush(stdout);
-
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++)
-		if (FunctGroupArray[guild].isVertebrate == FALSE)
-			FunctGroupArray[guild].invertProps->flagLim = FALSE;
+//
+//	for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+//		if (FunctGroupArray[guild].isVertebrate == FALSE)
+//			FunctGroupArray[guild].invertProps->flagLim = FALSE;
 
 	/* Initalise the min and max depth values for each group - this is only used for the shallow and deep benthic groups.*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
@@ -2428,8 +2469,6 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename) {
 	/* Record habitat defining groups */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if(FunctGroupArray[sp].isCover == TRUE)
-//		if (FunctGroupArray[sp].invert_type == MICROPHTYBENTHOS || FunctGroupArray[sp].invert_type == SED_EP_FF || FunctGroupArray[sp].invert_type == SEAGRASS
-//				|| FunctGroupArray[sp].invert_type == PHYTOBEN)
 			FunctGroupArray[sp].speciesParams[isbiogenhab_id] = TRUE;
 	}
 

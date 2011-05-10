@@ -212,7 +212,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 					bm->totbiom[sp] += biomass;
 
-					tot_SSB[sp] += bm->FSPB[sp][n] * biomass;
+					tot_SSB[sp] += FunctGroupArray[sp].FSPB[n] * biomass;
 
 					/* If this is the initPopulations call then do the extra steps */
 					if (isInitPops == FALSE) {
@@ -254,7 +254,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 						/* Starting YOY */
 						if (n == 0)
-							tot_yoy[sp][stock_id] += (boxVERTpopratio[ij][k][sp][0][0] * (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn])
+							tot_yoy[sp][stock_id] += (FunctGroupArray[sp].boxVERTpopratio[ij][k][0][0] * (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn])
 									* bm->boxes[ij].tr[k][den]);
 
 					}
@@ -1129,10 +1129,6 @@ static void Write_Mort(FILE *fid, MSEBoxModel *bm) {
 
 			Mest = mort_scale * (natDead_N / (start_N + small_num));
 
-			fprintf(bm->logFile, "%s - Mest = %e, start_N = %e, natDead_N = %e, mort_scale = %e\n",
-								FunctGroupArray[sp].groupCode, Mest, start_N, natDead_N, mort_scale);
-
-			fprintf(fid, " %e", Mest);
 		}
 	}
 	/* Write F values */

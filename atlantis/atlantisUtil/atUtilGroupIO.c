@@ -88,6 +88,7 @@ int *groupEatOrder;
 int *groupMovementOrder;
 //int *TLorder;
 int *TLorder2;
+int *TLorder3;
 int *wcOrder;
 int *sedOrder;
 int *epiOrder;
@@ -95,33 +96,36 @@ int *epiOrder;
 
 static void Setup_Cover_Groups(MSEBoxModel *bm, FILE *llogfp);
 
+/**
+ * Structure linking the names of the GroupType values in the input XML file and the
+ * definitions in the code.
+ */
 invertTypesStruct invertTypes[] =
-{
-	{	BIRD,"BIRD"},
-	{	MAMMAL,"MAMMAL"},
-	{	SHARK,"SHARK"},
-	{	FISH, "FISH"},
-	{	PLANKTIVORE,"PLANKTIVORE"},
-	{	LG_PHY, "LG_PHY"},
-	{	SM_PHY, "SM_PHY"},
-	{	SM_ZOO, "SM_ZOO"},
-	{	LG_ZOO, "LG_ZOO"},
-	{	CEP, "CEP"},
-	{	PWN, "PWN"},
-	{	PL_BACT, "PL_BACT"},
-	{	SED_BACT, "SED_BACT"},
-	{	SM_INF, "SM_INF"},
-	{	LG_INF, "LG_INF"},
-	{	SED_EP_FF, "SED_EP_FF"},
-	{	SED_EP_OTHER, "SED_EP_OTHER"},
-	{	MOB_EP_OTHER, "MOB_EP_OTHER"},
-	{	MICROPHTYBENTHOS, "MICROPHTYBENTHOS"},
-	{	PHYTOBEN, "PHYTOBEN"},
-	{	LAB_DET, "LAB_DET"},
-	{	REF_DET, "REF_DET"},
-	{	CARRION, "CARRION"},
-	{	DINOFLAG, "DINOFLAG"},
-	{	SEAGRASS, "SEAGRASS"}};
+	{
+		{ BIRD, "BIRD" },
+		{ MAMMAL, "MAMMAL" },
+		{ SHARK, "SHARK" },
+		{ FISH, "FISH" },
+		{ LG_PHY, "LG_PHY" },
+		{ SM_PHY, "SM_PHY" },
+		{ SM_ZOO, "SM_ZOO" },
+		{ LG_ZOO, "LG_ZOO" },
+		{ CEP, "CEP" },
+		{ PWN, "PWN" },
+		{ PL_BACT, "PL_BACT" },
+		{ SED_BACT, "SED_BACT" },
+		{ SM_INF, "SM_INF" },
+		{ LG_INF, "LG_INF" },
+		{ SED_EP_FF, "SED_EP_FF" },
+		{ SED_EP_OTHER, "SED_EP_OTHER" },
+		{ MOB_EP_OTHER, "MOB_EP_OTHER" },
+		{ MICROPHTYBENTHOS, "MICROPHTYBENTHOS" },
+		{ PHYTOBEN, "PHYTOBEN" },
+		{ LAB_DET, "LAB_DET" },
+		{ REF_DET, "REF_DET" },
+		{ CARRION, "CARRION" },
+		{ DINOFLAG, "DINOFLAG" },
+		{ SEAGRASS, "SEAGRASS" } };
 
 #ifdef ORIGINAL_GROUP_ORDER
 void setInvertTypeEatIndex(MSEBoxModel *bm, INVERT_TYPES invert_type, int *index) {
@@ -172,7 +176,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	xmlNodePtr groupNode;
 	char varStr[STRLEN];
 	int j, i;
-	int guild;
+	int guild, cohort;
+	int nlayer = bm->wcnz;
+	int ncells = bm->nbox;
+	int nstock = bm->K_num_stocks_per_sp;
 #ifdef ORIGINAL_GROUP_ORDER
 	int eatIndex = 0;
 #endif
@@ -185,20 +192,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		exit(-1);
 	}
 
-	FunctGroupArray = (FunctionalGroupStruct *) malloc(sizeof(FunctionalGroupStruct) * (bm->K_num_tot_sp + 1));
 
-
-
-
-#ifdef ORIGINAL_GROUP_ORDER
-	groupEatOrder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
-	groupMovementOrder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
-	//TLorder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
-	TLorder2 = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
-	wcOrder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
-	sedOrder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
-	epiOrder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
-#endif
 
 	inputDoc = xmlReadFile(fileName, NULL, 0);
 	if (!inputDoc) {
@@ -222,6 +216,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					"Util_Read_Functional_Group_XML: Number of groups specified (%d) in your group defintion file %s does not match the K_num_tot_sp value in your run file\n",
 					numGroups, fileName, bm->K_num_tot_sp);
 		}
+
+		FunctGroupArray = (FunctionalGroupStruct *) malloc(sizeof(FunctionalGroupStruct) * (bm->K_num_tot_sp + 1));
 
 		/* Now read in the groups. */
 		for (groupIndex = 0; groupIndex < numGroups; groupIndex++) {
@@ -278,13 +274,16 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 				}
 			}
 
+			if (FunctGroupArray[groupIndex].invert_type == UNDEFINED) {
+				quit("Util_Read_Functional_Group_XML: The 'GroupType' parameter value %s is not defined \n", varStr);
+			}
+
 			/* If we haven't found any invert type then it must be a vertebrate */
-			if (FunctGroupArray[groupIndex].invert_type == BIRD || FunctGroupArray[groupIndex].invert_type == FISH || FunctGroupArray[groupIndex].invert_type == MAMMAL ||
-					FunctGroupArray[groupIndex].invert_type == SHARK || FunctGroupArray[groupIndex].invert_type == PLANKTIVORE)
+			if (FunctGroupArray[groupIndex].invert_type == BIRD || FunctGroupArray[groupIndex].invert_type == FISH || FunctGroupArray[groupIndex].invert_type
+					== MAMMAL || FunctGroupArray[groupIndex].invert_type == SHARK)
 				FunctGroupArray[groupIndex].isVertebrate = TRUE;
 			else
 				FunctGroupArray[groupIndex].isVertebrate = FALSE;
-
 
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsPredator", &FunctGroupArray[groupIndex].isPredator);
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsCover", &FunctGroupArray[groupIndex].isCover);
@@ -391,33 +390,34 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 	// Allocate the tracer array memory for each functional group.
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
-		FunctGroupArray[i].CoverTracer = -1;
+		//FunctGroupArray[i].CoverTracer = -1;
 
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
-			FunctGroupArray[i].structNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0);
-			FunctGroupArray[i].resNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0);
-			FunctGroupArray[i].NumsTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0);
-			FunctGroupArray[i].GrowthTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0);
-			FunctGroupArray[i].EatTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0);
-			FunctGroupArray[i].CatchTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0);
-			FunctGroupArray[i].DiscardTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0);
-			FunctGroupArray[i].totNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].structNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);
+			FunctGroupArray[i].resNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);
+			FunctGroupArray[i].NumsTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);
+			FunctGroupArray[i].GrowthTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);
+			FunctGroupArray[i].EatTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);
+			FunctGroupArray[i].CatchTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);
+			FunctGroupArray[i].DiscardTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);
+			FunctGroupArray[i].totNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);
 		} else {
-			FunctGroupArray[i].totNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0);
-			FunctGroupArray[i].prodnTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0);
-			FunctGroupArray[i].GrazingTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].totNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);
+			FunctGroupArray[i].prodnTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);
+			FunctGroupArray[i].GrazingTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);
 			FunctGroupArray[i].invertProps = (InvertProps *) malloc(sizeof(InvertProps));
 			FunctGroupArray[i].invertProps->SP_IRR = 0.0;
 			FunctGroupArray[i].invertProps->Light_Adaptn_TracerID = -1;
 
 			/* Initalise the values in case functional groups are not active */
 			FunctGroupArray[i].invertProps->uptakeDL = 0.0;
-			FunctGroupArray[i].invertProps->uptakeNO = 0.0;
-			FunctGroupArray[i].invertProps->uptakeSi = 0.0;
-			FunctGroupArray[i].invertProps->uptakeFe = 0.0;
-			FunctGroupArray[i].invertProps->uptakeNH = 0.0;
 			FunctGroupArray[i].invertProps->uptakeDR = 0.0;
 			FunctGroupArray[i].invertProps->prodnDON = 0.0;
+
+		}
+
+		if (FunctGroupArray[i].isMobile) {
+			FunctGroupArray[i].distrib_VERTICAL = Util_Alloc_Init_3D_Double(2, bm->wcnz, 2, 0.0);
 		}
 
 		/* Allocate memory to store amount of this  group caught and discarded by each fishery */
@@ -425,12 +425,20 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		FunctGroupArray[i].DiscardedByFisheryTracers = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, 0);
 
 		FunctGroupArray[i].processProps = (ProcessProps *) malloc(sizeof(ProcessProps) * FunctGroupArray[i].numCohorts);
-		//FunctGroupArray[i].speciesParams = Util_Alloc_Init_1D_Double(tot_prms, 0.0);
+
+		for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++) {
+			FunctGroupArray[i].processProps[cohort].uptakeNH = 0.0;
+		}
 
 		switch (FunctGroupArray[i].groupType) {
 		case AGE_STRUCTURED:
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, 2, 0.0);
 			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(3, bm->K_num_tot_sp, 1, 0.0);
+			FunctGroupArray[i].FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].AGEnewden = Util_Alloc_Init_3D_Double(ncells, nlayer, FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].agingVERT = Util_Alloc_Init_3D_Double(3, nstock, FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].SizeDiscard = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_fisheries, FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].SizeCaught = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_fisheries, FunctGroupArray[i].numCohorts, 0.0);
 			break;
 		case AGE_STRUCTURED_BIOMASS:
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numCohorts, 0.0);
@@ -454,6 +462,16 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	strcpy(FunctGroupArray[bm->K_num_tot_sp].groupCode, "DIN");
 
 #ifdef ORIGINAL_GROUP_ORDER
+
+	groupEatOrder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
+	groupMovementOrder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
+	TLorder2 = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
+	TLorder3 = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
+	wcOrder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
+	sedOrder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
+	epiOrder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
+
+
 	eatIndex = bm->K_num_vert_sp;
 	groupMovementOrder[eatIndex++] = PLguild_id;
 	groupMovementOrder[eatIndex++] = ZGguild_id;
@@ -616,35 +634,35 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	 */
 	eatIndex = 0;
 
-//	TLorder[PLguild_id] = eatIndex++;
-//	TLorder[DFguild_id] = eatIndex++;
-//	TLorder[PSguild_id] = eatIndex++;
-//	TLorder[ZSguild_id] = eatIndex++;
-//	TLorder[ZMguild_id] = eatIndex++;
-//	TLorder[ZLguild_id] = eatIndex++;
-//	TLorder[ZGguild_id] = eatIndex++;
-//	TLorder[CEPguild_id] = eatIndex++;
-//	TLorder[PWNguild_id] = eatIndex++;
-//	TLorder[BDguild_id] = eatIndex++;
-//	TLorder[BCguild_id] = eatIndex++;
-//	TLorder[BFSguild_id] = eatIndex++;
-//	TLorder[BFFguild_id] = eatIndex++;
-//	TLorder[BFDguild_id] = eatIndex++;
-//	TLorder[BGguild_id] = eatIndex++;
-//	TLorder[BMSguild_id] = eatIndex++;
-//	TLorder[BMLguild_id] = eatIndex++;
-//	TLorder[BMDguild_id] = eatIndex++;
-//	TLorder[MAguild_id] = eatIndex++;
-//	TLorder[MBguild_id] = eatIndex++;
-//	TLorder[SGguild_id] = eatIndex++;
-//
-//	for (i = 0; i < bm->K_num_vert_sp; i++) {
-//		TLorder[i] = eatIndex++;
-//	}
-//
-//	TLorder[DLguild_id] = eatIndex++;
-//	TLorder[DRguild_id] = eatIndex++;
-//	TLorder[DCguild_id] = eatIndex++;
+	//	TLorder[PLguild_id] = eatIndex++;
+	//	TLorder[DFguild_id] = eatIndex++;
+	//	TLorder[PSguild_id] = eatIndex++;
+	//	TLorder[ZSguild_id] = eatIndex++;
+	//	TLorder[ZMguild_id] = eatIndex++;
+	//	TLorder[ZLguild_id] = eatIndex++;
+	//	TLorder[ZGguild_id] = eatIndex++;
+	//	TLorder[CEPguild_id] = eatIndex++;
+	//	TLorder[PWNguild_id] = eatIndex++;
+	//	TLorder[BDguild_id] = eatIndex++;
+	//	TLorder[BCguild_id] = eatIndex++;
+	//	TLorder[BFSguild_id] = eatIndex++;
+	//	TLorder[BFFguild_id] = eatIndex++;
+	//	TLorder[BFDguild_id] = eatIndex++;
+	//	TLorder[BGguild_id] = eatIndex++;
+	//	TLorder[BMSguild_id] = eatIndex++;
+	//	TLorder[BMLguild_id] = eatIndex++;
+	//	TLorder[BMDguild_id] = eatIndex++;
+	//	TLorder[MAguild_id] = eatIndex++;
+	//	TLorder[MBguild_id] = eatIndex++;
+	//	TLorder[SGguild_id] = eatIndex++;
+	//
+	//	for (i = 0; i < bm->K_num_vert_sp; i++) {
+	//		TLorder[i] = eatIndex++;
+	//	}
+	//
+	//	TLorder[DLguild_id] = eatIndex++;
+	//	TLorder[DRguild_id] = eatIndex++;
+	//	TLorder[DCguild_id] = eatIndex++;
 
 	eatIndex = 0;
 	TLorder2[eatIndex++] = PLguild_id;
@@ -675,6 +693,26 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	TLorder2[eatIndex++] = DLguild_id;
 	TLorder2[eatIndex++] = DRguild_id;
 	TLorder2[eatIndex++] = DCguild_id;
+
+	eatIndex = 0;
+
+	for (i = 0; i < bm->K_num_tot_sp; i++) {
+		if (FunctGroupArray[i].isVertebrate == FALSE && FunctGroupArray[i].isDetritus == FALSE) {
+			TLorder3[eatIndex++] = i;
+		}
+	}
+
+	for (i = 0; i < bm->K_num_tot_sp; i++) {
+		if (FunctGroupArray[i].isVertebrate == TRUE) {
+			TLorder3[eatIndex++] = i;
+		}
+	}
+
+	for (i = 0; i < bm->K_num_tot_sp; i++) {
+		if (FunctGroupArray[i].isDetritus == TRUE) {
+			TLorder3[eatIndex++] = i;
+		}
+	}
 
 #endif
 	/* Setup the cover indices */
@@ -714,11 +752,22 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		free(FunctGroupArray[i].processProps);
 		free1d(FunctGroupArray[i].speciesParams);
 
+		if (FunctGroupArray[i].isMobile) {
+			free3d(FunctGroupArray[i].distrib_VERTICAL);
+		}
+
 		/* Free the group type dependant arrays */
 		switch (FunctGroupArray[i].groupType) {
 		case AGE_STRUCTURED:
 			free2d(FunctGroupArray[i].cohortSpeciesParams);
 			free3d(FunctGroupArray[i].pSPEat);
+			free1d(FunctGroupArray[i].FSPB);
+			free3d(FunctGroupArray[i].AGEnewden);
+			free3d(FunctGroupArray[i].agingVERT);
+			free3d(FunctGroupArray[i].SizeDiscard);
+			free3d(FunctGroupArray[i].SizeCaught);
+			free4d(FunctGroupArray[i].boxVERTpopratio);
+
 			break;
 		case AGE_STRUCTURED_BIOMASS:
 			free2d(FunctGroupArray[i].cohortSpeciesParams);
@@ -745,6 +794,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 	i_free1d(groupMovementOrder);
 	//i_free1d(TLorder);
 	i_free1d(TLorder2);
+	i_free1d(TLorder3);
 	i_free1d(wcOrder);
 	i_free1d(sedOrder);
 	i_free1d(epiOrder);

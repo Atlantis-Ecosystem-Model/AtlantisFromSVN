@@ -266,6 +266,11 @@ extern FPTYPE ***trueTL;
 /* Data processing arrays */
 extern FPTYPE ****altavailfood;
 extern FPTYPE ****availfood;
+
+extern FPTYPE **new_altavailfood;
+extern FPTYPE **new_availfood;
+
+extern FPTYPE **contribvert;
 extern FPTYPE ***biom;
 extern FPTYPE ***globalnums;
 extern FPTYPE ***oldbaby;
@@ -290,6 +295,10 @@ extern int ****nsq;
 extern int *numsort;
 extern int *permpivot;
 extern int **stomachs;
+extern FPTYPE *upper;
+extern FPTYPE *lower;
+extern int *MultiNom_binIndex;
+extern int *MultiNom_cohortIndex;
 
 extern FPTYPE ***cvsample;
 extern FPTYPE ***cvphys; /* Array to store coefficient variance values for the physical parameters that are sampled */
@@ -474,4 +483,6 @@ void Write_Random_Numbers(MSEBoxModel *bm, int numyr, int numsamples);
 
 /* Diet functions  - used in the TL caclulations.*/
 void Normalise_AvailFood(MSEBoxModel *bm, FPTYPE ****availfoodArray);
+void new_Normalise_AvailFood(MSEBoxModel *bm, FPTYPE **availfoodArray);
+
 void Calculate_Overall_Diet_Composition(MSEBoxModel *bm, FPTYPE ****totDiet, FPTYPE ****indiet, FPTYPE ****offdiet);

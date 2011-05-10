@@ -677,6 +677,7 @@ void TowTimeXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char
 
 	fisheryIndex = Util_Get_Fishery_Index(bm, str);
 	Util_XML_Set_Node_Value(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[fisheryIndex].fisheryCode, valueStr);
+
 }
 
 /**

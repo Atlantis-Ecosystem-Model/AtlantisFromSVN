@@ -435,10 +435,10 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 						/* Homogeneously spread across stocks */
 						maxstock = FunctGroupArray[sp].speciesParams[numstock_id];
 						for (j = 0; j < maxstock; j++)
-							adults_spawning[j] += bm->FSPB[sp][cohort] * (KMIG[sp][cohort][DEN_id] / maxstock);
+							adults_spawning[j] += FunctGroupArray[sp].FSPB[cohort] * (KMIG[sp][cohort][DEN_id] / maxstock);
 					} else
 						/* Directed to a specific stock */
-						adults_spawning[stock_id] += bm->FSPB[sp][cohort] * KMIG[sp][cohort][DEN_id];
+						adults_spawning[stock_id] += FunctGroupArray[sp].FSPB[cohort] * KMIG[sp][cohort][DEN_id];
 
 					/* Now do those inside the model domain */
 					den = FunctGroupArray[sp].NumsTracers[cohort];
@@ -449,7 +449,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 							relk = j + diff;
 							stock_id = Util_Get_Current_Stock_Index(bm, sp, i, relk);
 
-							adults_spawning[stock_id] += bm->FSPB[sp][cohort] * bm->boxes[i].tr[j][den];
+							adults_spawning[stock_id] += FunctGroupArray[sp].FSPB[cohort] * bm->boxes[i].tr[j][den];
 						}
 					}
 				}

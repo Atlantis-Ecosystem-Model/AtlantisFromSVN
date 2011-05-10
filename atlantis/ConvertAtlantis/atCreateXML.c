@@ -102,10 +102,13 @@ xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr 
 			varStr = strtok(tempBuf, seps);
 
 			// Get the next line.
-			fgets(buf, STRLEN, inputFP);
+			//fgets(buf, STRLEN, inputFP);
 			// valueStr = strtok ( NULL, seps );
 
 			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
+				// Get the next line.
+				fgets(buf, STRLEN, inputFP);
+
 				fp(bm, fileName, newnode, varStr, buf);
 				found = TRUE;
 			}
@@ -420,6 +423,23 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 			}
 		}
 		break;
+	case SP_POP_LIM:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].isInfauna == TRUE || FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType == SED_EP_FF) {
+				if (guildCheck[guild] == FALSE)
+					Print_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+		}
+		break;
+	case SP_AGE_DIET:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].invert_type == LG_ZOO || FunctGroupArray[guild].invert_type == SM_ZOO || FunctGroupArray[guild].invert_type == LG_INF
+					|| FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER
+					|| FunctGroupArray[guild].invert_type == MOB_EP_OTHER)
+				if (guildCheck[guild] == FALSE)
+					Print_Species_Param_Error(bm, fileName, paramID, guild);
+		}
+		break;
 	case SP_MORT:
 	case SP_MORT_NOT_PP:
 	case SP_TIME:
@@ -586,6 +606,7 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP,
 				switch (paramID) {
 				case flag_id:
 				case flagdem_id:
+				case flagplankfish_id:
 				case flagbearlive_id:
 				case feed_while_spawn_id:
 				case flagtempsensitive_id:
@@ -660,6 +681,7 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP,
 				case basketSP_id:
 				case basket_size_id:
 				case coType_id:
+				case p_split_id:
 					//printf("paramStrings[paramID] = %s\n", paramStrings[paramID]);
 					speciesStr = varStr + strlen(paramStrings[paramID]);
 					break;
@@ -708,6 +730,12 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP,
 					strcpy(strPtr, varStr);
 					speciesStr = strPtr + strlen("flag");
 					(*strstr(speciesStr, "day")) = '\0';
+					break;
+
+				case flag_lim_id:
+					strcpy(strPtr, varStr);
+					speciesStr = strPtr + strlen("flag");
+					(*strstr(speciesStr, "lim")) = '\0';
 					break;
 
 				case vla_T15_id:

@@ -101,7 +101,9 @@ extern int **initDATES, *Spawn_Now, *Age_Now, *StartDay, *StartDayOld, *EndDay, 
 extern int **recover_help, **starve_vert, **nSTOCK;
 
 /* Population arrays */
-extern FPTYPE *****boxVERTpopratio, ****readinpopratio, ****AGEnewden, ****newden, ***init_stock_struct_prop, ***AGE_stock_struct_prop, ***recVERTpopratio,
+extern FPTYPE /******boxVERTpopratio,*/ ****readinpopratio,
+	//****AGEnewden,
+	****newden, ***init_stock_struct_prop, ***AGE_stock_struct_prop, ***recVERTpopratio,
 		***initVERTinfo, ***prop_mig, ***num_recruits, ***num_recruits_old, ***KMIG, ***BEDchange, ***Vchange, ***pSTOCK, **sumSTOCK, **Tchange, **roc,
 		**spSTOCKprop, *sizeMinMax, **stock_prop, **recSTOCK, **totden, **recruit_vdistrib, **tempdistrib, **totrecruit, **VERTembryo, **VERTembryoOld,
 		**KDENR, **VERTabund_check, **Schange, **tot_yoy, *adults_spawning, *tot_SSB, *recover_help_set, *BED_scale, **PREYinfo, **GRAZEinfo, **EATINGinfo,
@@ -110,10 +112,11 @@ extern FPTYPE *****boxVERTpopratio, ****readinpopratio, ****AGEnewden, ****newde
 
 extern int   maxMortChange;
 extern int ***numMortChanges;
+extern int **counted;
 
 extern FPTYPE *****LinearMortChange;
 
-extern FPTYPE ****distrib_VERTICAL;
+//extern FPTYPE ****distrib_VERTICAL;
 
 extern int *Fluxflag; /* Flag vector for diagonostic tracers, 1=yes, 0=no */
 extern int *Tolflag; /* Flag vector for tolerance checking variables, 1=yes, 0=no*/
@@ -143,7 +146,7 @@ extern FPTYPE Susp_Sed, cell_depth, DRdepth, O2depth, newO2depth, current_layer_
 
 extern FPTYPE tot_model_area, Enviro_turb, BioirrigEnh, BioturbEnh;
 
-extern int numwcvar, numepivar, numdiagvar, numfstatvar, first_year, idum, maxspage;
+extern int numwcvar, numepivar, numdiagvar, numfstatvar, first_year, idum;
 
 /* Flags and switches */
 extern int flagtrecruitdistrib, flagresp, flagkdrop, flagbactstim, flagchangepop, REEFchange_max_num, FLATchange_max_num, SOFTchange_max_num, readin_popratio;
@@ -244,9 +247,6 @@ FPTYPE Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohot);
 void Set_VERTinfo(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *llogfp);
 void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, int nz, FPTYPE *localWCTracers, FILE *llogfp);
 void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, FPTYPE **cover_info, FPTYPE cdepth, FILE *llogfp);
-//FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int level_id, FPTYPE PB_DL, FPTYPE PB_DR, FPTYPE BB_DL, FPTYPE BB_DR,
-//		FPTYPE sDLscale, FPTYPE sDRscale, FPTYPE sDCscale, FPTYPE DLsed, FPTYPE DRsed, FPTYPE DCsed, FPTYPE **spPREYinfo, FPTYPE **spGRAZEinfo,
-//		FPTYPE ***spSPinfo, FPTYPE *localSEDTracers);
 
 FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int level_id, BoxLayerValues *boxLayerInfo,
 		FPTYPE DLsed, FPTYPE DRsed, FPTYPE DCsed, FPTYPE **spPREYinfo, FPTYPE **spGRAZEinfo,
@@ -299,7 +299,8 @@ void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo
 		FPTYPE **spPREYinfo, FPTYPE *avail_BB);
 
 void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, int macro_producer, FPTYPE sp, FPTYPE DIN, FPTYPE NH,
-		FPTYPE NO, FPTYPE Si, FPTYPE Fe, FPTYPE IRR, FPTYPE E_sp, FPTYPE mL_other, FPTYPE SPmax, FPTYPE area_hab);
+		FPTYPE NO, FPTYPE Si, FPTYPE Fe, FPTYPE IRR, FPTYPE E_sp, FPTYPE mL_other, FPTYPE SPmax, FPTYPE area_hab,
+		FPTYPE *spUptakeNO, FPTYPE *spUptakeSi, FPTYPE *spUptakeFe, FPTYPE *sphN);
 
 void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE SC, FPTYPE *availfish, FPTYPE ***SP);
 

@@ -98,15 +98,12 @@ typedef enum
 	BIOMASS
 }GROUP_TYPES;
 
-//TODO: Add a Seagrass group.
 typedef enum {
 	UNDEFINED = -1,
 	BIRD,
 	MAMMAL,
 	SHARK,
 	FISH,
-	PLANKTIVORE,
-    //VERTEBRATE = -1,
 	LG_PHY,
     SM_PHY,
     SM_ZOO,
@@ -155,44 +152,25 @@ typedef struct {
  */
 typedef struct {
 
-    /* These are temporary variables that are calculated during the process functions */
-	FPTYPE uptakeNH;
-	FPTYPE uptakeNO;
-	FPTYPE uptakeSi;
-	FPTYPE uptakeFe;
+	/* Leave these two for now - related to bacteria and primary producers - no need to have cohort level data at this stage.*/
     FPTYPE uptakeDL;
     FPTYPE uptakeDR;
+    FPTYPE prodnDON;	/* used by bacteria */
 
-    FPTYPE prodnDON;
+	FPTYPE maxPhagotrophy;	/* Used for DF */
+	FPTYPE chl;		/* Used by primary producers - then used to update the Chl_a tracer */
+    FPTYPE nitrif;	/* used by pelagic bacteria */
 
-	FPTYPE maxPhagotrophy;
-	FPTYPE hN;
-	FPTYPE chl;
-	FPTYPE grazeTot;
-    FPTYPE nitrif;
-
-	FPTYPE transDR;
-    FPTYPE availBB;
-    FPTYPE brokenDown;
-    FPTYPE remin;
-    FPTYPE solDON;
+    FPTYPE brokenDown;	/* value required for detritus and sed bacteria and DC*/
+    FPTYPE remin;		/* Used by detritus */
+    FPTYPE solDON;		/* Used by detritus */
 
     /**@name
-     *          These parameters are read in from the biology input file
+     *          Used for primary producers.
      */
     /*@{*/
 	int Light_Adaptn_TracerID;
 	FPTYPE SP_IRR;
-
-	int flagLim;
-
-    /* Co-efficents */
-    FPTYPE PelagicBactCoeff[3]; // There will be a value per habitat for each group.
-    FPTYPE SedBactCoeff[3]; // There will be a value per habitat for each group.
-
-    FPTYPE DetCoeff[3]; // There will be a value per habitat for each group.
-    FPTYPE sedDetCoeff[3]; // There will be a value per habitat for each group.
-
 
 }InvertProps;
 
@@ -220,6 +198,8 @@ typedef struct {
     FPTYPE prodnDR;
     FPTYPE prodnDL;
     FPTYPE releaseNH;
+    FPTYPE uptakeNH;
+    //FPTYPE uptakeNO;
 
 	//note: These can't be loaded into the cohort species params as there are 10 cohort values for the verts.
     FPTYPE C_T15;
@@ -248,6 +228,9 @@ typedef struct {
 
     FPTYPE preyEaten[3];			/** Prey eaten in each habitat type */
     FPTYPE preyEatenGlobal[3][3];
+
+
+    FPTYPE transDR;
 
 }ProcessProps;
 
@@ -424,6 +407,21 @@ typedef struct {
 	bounds on structural weight) so can determine which grey groups can fit through
 	their gapes. */
     int spMinMax[4];
+
+    /* Vertical distribution */
+    FPTYPE ***distrib_VERTICAL;
+
+    FPTYPE *FSPB; /* Spawning ogives for vertebrates */
+    FPTYPE ***AGEnewden;
+    FPTYPE ***agingVERT;
+    FPTYPE ****boxVERTpopratio;
+
+    /** Used in the assessment module - moved here to save memory so we don't allocate huge arrays for groups where
+     * there is no fishing.
+     */
+    FPTYPE ***SizeDiscard; /**< Sampled discards */
+    FPTYPE ***SizeCaught;
+
 
 }FunctionalGroupStruct;
 FunctionalGroupStruct *FunctGroupArray;

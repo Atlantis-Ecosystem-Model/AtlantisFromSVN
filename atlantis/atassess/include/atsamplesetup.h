@@ -77,6 +77,11 @@ FPTYPE ***trueTL = 0;
 /* Data processing arrays */
 FPTYPE ****altavailfood = 0;
 FPTYPE ****availfood = 0;
+
+FPTYPE **new_altavailfood = 0;
+FPTYPE **new_availfood = 0;
+
+FPTYPE **contribvert = 0;
 FPTYPE ***biom = 0;
 FPTYPE ***globalnums = 0;
 FPTYPE ***oldbaby = 0;
@@ -101,6 +106,12 @@ int    ****nsq = 0;
 int    *numsort = 0;
 int    *permpivot = 0;
 int	   **stomachs = 0;
+
+FPTYPE *upper = 0;
+FPTYPE *lower = 0;
+
+int *MultiNom_binIndex = 0;
+int *MultiNom_cohortIndex = 0;
 
 FPTYPE ***cvsample = 0;
 FPTYPE ***cvphys = 0; /* Array to store coefficient variance values for the physical parameters that are sampled */

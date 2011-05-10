@@ -48,7 +48,7 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp);
 void Harvest_Update_Temp_Catch_Array(MSEBoxModel *bm, FILE *llogfp);
 
 void Harvest_Set_Fishery_Active(MSEBoxModel *bm, FILE *llogfp);
-void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE SC, FPTYPE RC, FPTYPE NUMS, FPTYPE **FishingRes,
+int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE SC, FPTYPE RC, FPTYPE NUMS, FPTYPE **FishingRes,
 		FPTYPE *numsdead, FPTYPE *waste);
 int Harvest_Get_Num_Gear_Changes(MSEBoxModel *bm, int nf, FILE *llogfp);
 void Harvest_Update_Total_Catch(MSEBoxModel *bm, FPTYPE *FishTracers, int habitat, FILE *llogfp);

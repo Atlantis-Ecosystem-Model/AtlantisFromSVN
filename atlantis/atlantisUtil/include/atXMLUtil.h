@@ -38,7 +38,7 @@ typedef enum {
 } AtlantisXMLATTRIBUTES;
 
 typedef enum {
-	FLOAT = 0, INTEGER = 1, BOOLEAN = 2, FLOATARRAY = 3, INTEGERARRAY = 4, LOOKUP = 5, BOOLEANARRAY = 6, LOOKUPARRAY = 7
+	FLOAT = 0, INTEGER = 1, BOOLEAN = 2, FLOATARRAY = 3, INTEGERARRAY = 4, LOOKUP = 5, BOOLEANARRAY = 6, LOOKUPARRAY = 7, STRING = 8
 } AtlantisXMLATTRIBUTETYPES;
 
 typedef enum {
@@ -68,7 +68,9 @@ typedef enum {
 	SP_TIME = 23,
 	SP_TIME_AGE = 24,
 	SP_MORT_NOT_PP = 25,
-	SP_NOT_PP = 26/* All groups except primary producers and detritus */
+	SP_NOT_PP = 26,/* All groups except primary producers and detritus */
+	SP_POP_LIM = 27,	/* infauna and filter feeders */
+	SP_AGE_DIET = 28
 } AtlantisSPECIESPARAMTYPES;
 
 typedef struct {
@@ -81,7 +83,7 @@ typedef struct {
 } SpeciesParamStruct;
 
 extern char AtlantisXMLObjectNAMES[9][3][100];
-extern char AtlantisXMLAttributeTypeStrings[8][100];
+extern char AtlantisXMLAttributeTypeStrings[9][100];
 extern SpeciesParamStruct speciesParamStructArray[tot_prms];
 extern SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams];
 

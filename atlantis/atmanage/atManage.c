@@ -1559,8 +1559,8 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		 First find if adjacent to a cell fished in previous year. If is nearby then do exploratory fishing.
 		 */
 		if (flagexplore && (bm->boxes[ij].botz < maxdepth_constraint) && (bm->boxes[ij].botz > mindepth_constraint)) {
-			if (fishery_id == dlineFDE_id)
-				fprintf(llogfp, "Found ground in box %d at depth: %e between %e and %e\n", ij, bm->boxes[ij].botz, maxdepth_constraint, mindepth_constraint);
+//			if (fishery_id == dlineFDE_id)
+//				fprintf(llogfp, "Found ground in box %d at depth: %e between %e and %e\n", ij, bm->boxes[ij].botz, maxdepth_constraint, mindepth_constraint);
 
 			if (((bm->TofY == 0) || (bm->newmonth)) && (!FCpressure)) {
 				adjacent_to_effort = 0;

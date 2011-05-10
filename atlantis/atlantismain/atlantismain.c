@@ -176,6 +176,36 @@ int main(int argc, char *argv[]) {
 	//FPTYPE next_logrenew;  Used for case where wanted to continually refresh the log.txt file so didn't get too big to load
 	char keystrname[BMSLEN];
 
+//	FPTYPE x = 0;
+//	FPTYPE y = 0;
+//	x+= 1.05000000000000023870e-02;
+//	x+= 4.99999995000000117124e-03;
+//	x+= 2.16499997835000040913e-02;
+//	x+= 5.55000044449999695162e-03;
+//	x+= 4.80000000000000044686e-03;
+//	x+= 3.32999999999999962697e-02;
+//	x+= 6.00030000000000063309e-01;
+//	x+= 7.92857142857142545289e-03;
+//	x+= 2.49750000000000006717e-02;
+//	x+= 4.16250000000000022760e-02;
+//
+//
+//	y += 7.92857142857142545289e-03;
+//	y += 3.32999999999999962697e-02;
+//	y += 2.49750000000000006717e-02;
+//	y += 4.16250000000000022760e-02;
+//	y += 1.05000000000000023870e-02;
+//	y += 4.80000000000000044686e-03;
+//	y += 6.00030000000000063309e-01;
+//	y += 4.99999995000000117124e-03;
+//	y += 5.55000044449999695162e-03;
+//	y += 2.16499997835000040913e-02;
+//
+//	printf("x = %.20e\n", x);
+//	printf("y = %.20e\n", y);
+//	abort();
+
+
 //	double test = 0.0;
 //
 //	test = 1.0 /(test + small_num);
@@ -369,7 +399,6 @@ int main(int argc, char *argv[]) {
 			printf("Call effort allocation and economics (if appropriate)\n");
 
 		if (do_manage && bm.flag_fisheries_on) {
-			printf("Call effort allocation and economics (if appropriate)\n");
 			/* Reset bimonthly effort if need be */
 			if (bm.Council_needed)
 				Manage_Visit_Council(&bm, logfp);
@@ -742,29 +771,33 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Set up the species parameter strings */
 	Util_Setup_Species_Param_Strings(bm);
 
-	/* Read the model run parameters */
-	readRunParams(bm->runprmIfname, bm);
-
-	/* Read in the functional group parameters */
-	if (Util_Read_Functional_Group_XML(bm, bm->functionGroupIfname, logfp) == FALSE)
-		quit("Failed to find functional group file\n");
-
-	/* Read in theFishery parameters */
-	if (Util_Read_Fishery_Defs(bm, bm->fisheryIfname, logfp) == FALSE)
-		quit("Failed to find Fishery definition file %s\n", bm->fisheryIfname);
-
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == TRUE)
-			FunctGroupArray[guild].groupType = AGE_STRUCTURED;
-		else {
-			if (FunctGroupArray[guild].numCohorts > 1) {
-				FunctGroupArray[guild].groupType = AGE_STRUCTURED_BIOMASS;
-			} else {
-				FunctGroupArray[guild].groupType = BIOMASS;
-			}
-		}
+	if(Util_Read_Run_XML(bm, bm->runprmIfname) == FALSE){
+		quit("setupMSEBoxModel: Failed to load the model run parameter file %s\n", bm->runprmIfname);
 	}
 
+	/* Read the model run parameters */
+	//readRunParams(bm->runprmIfname, bm);
+
+//	/* Read in the functional group parameters */
+//	if (Util_Read_Functional_Group_XML(bm, bm->functionGroupIfname, logfp) == FALSE)
+//		quit("Failed to find functional group file\n");
+//
+//	/* Read in theFishery parameters */
+//	if (Util_Read_Fishery_Defs(bm, bm->fisheryIfname, logfp) == FALSE)
+//		quit("Failed to find Fishery definition file %s\n", bm->fisheryIfname);
+//
+//	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+//		if (FunctGroupArray[guild].isVertebrate == TRUE)
+//			FunctGroupArray[guild].groupType = AGE_STRUCTURED;
+//		else {
+//			if (FunctGroupArray[guild].numCohorts > 1) {
+//				FunctGroupArray[guild].groupType = AGE_STRUCTURED_BIOMASS;
+//			} else {
+//				FunctGroupArray[guild].groupType = BIOMASS;
+//			}
+//		}
+//	}
+//
 	/* Get Physiochemical properties */
 	Ecology_Assign_Physio_Chem(bm, logfp);
 
@@ -786,6 +819,26 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	readBMphysInfo(fid, bm);
 	readBMTracerInfo(fid, bm);
 	readBMEpiInfo(fid, bm);
+
+	/* Read in the functional group parameters */
+	if (Util_Read_Functional_Group_XML(bm, bm->functionGroupIfname, logfp) == FALSE)
+		quit("Failed to find functional group file\n");
+
+	/* Read in theFishery parameters */
+	if (Util_Read_Fishery_Defs(bm, bm->fisheryIfname, logfp) == FALSE)
+		quit("Failed to find Fishery definition file %s\n", bm->fisheryIfname);
+
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE)
+			FunctGroupArray[guild].groupType = AGE_STRUCTURED;
+		else {
+			if (FunctGroupArray[guild].numCohorts > 1) {
+				FunctGroupArray[guild].groupType = AGE_STRUCTURED_BIOMASS;
+			} else {
+				FunctGroupArray[guild].groupType = BIOMASS;
+			}
+		}
+	}
 
 	/* Allocate memory for variables. Note that the casts (FPTYPE ***)
 	 * are only needed to supress compiler warnings. Note also that the
@@ -1335,7 +1388,7 @@ static void set_up_vvdistrib(MSEBoxModel *bm) {
  */
 void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	int i, b, nyr, nid, totout, totfluxout, nreg;
-	int numRunYears = ceil(bm->tstop / 86400) / 365.0 + 1;
+	//int numRunYears = ceil(bm->tstop / 86400) / 365.0 + 1;
 
 	/* Initialise MSEBoxModel arrays */
 	bm->pSPageeat = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
@@ -1345,19 +1398,17 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 
 	bm->distrib = Util_Alloc_Init_4D_Double(bm->K_num_tot_sp, 2, 4, bm->nbox, 0.0);
 	//bm->VERT_PREYeaten = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
-	bm->FSPB = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+	//bm->FSPB = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 	bm->mS = Util_Alloc_Init_3D_Double(2, 4, bm->K_num_tot_sp, 0.0);
 	bm->recruit_hdistrib = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, bm->nbox, 0.0);
 	bm->refuge_status = Util_Alloc_Init_3D_Double(2, bm->nbox, bm->K_num_tot_sp, 1.0);
 
-	bm->larvaldistrib = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, bm->nbox, 0.0);
-	bm->connectivitymatrix = Util_Alloc_Init_4D_Double(bm->nbox, bm->nbox, numRunYears, bm->K_num_tot_sp, 0.0);
+	/* Larval dispersion information */
+		bm->HABITATlike = Util_Alloc_Init_3D_Int(bm->K_num_cover_types, 2, bm->K_num_tot_sp, 0);
 
-	bm->HABITATlike = Util_Alloc_Init_3D_Int(bm->K_num_cover_types, 2, bm->K_num_tot_sp, 0);
+	/* Stock structure information */
 	bm->stock_struct = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, bm->nbox, 0);
 	bm->v_stock_struct = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, bm->wcnz, 0);
-
-	//prey = bm->K_num_vert_sp + bm->K_num_tot_sp;
 
 	bm->coveramt = Util_Alloc_Init_2D_Double(bm->nbox, bm->K_num_cover_types, 0.0);
 
@@ -1366,7 +1417,6 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Set up group and fisheries name arrays - the 15 is the length of the string and would
 	 need to be increased if the fisheries or group code ids increased in size */
-	//FunctGroupArray[guild].groupCode =  (char **)c_alloc2d(15, bm->K_num_tot_sp+1);	// The +1 is for DIN
 	bm->fisheryParamNAME = (char **) c_alloc2d(25, tot_fisheries_prms);
 
 	/* Overall fishery parameter arrays - values are passed to these directly
@@ -1387,6 +1437,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	nid = DiscardsAtAge_result_id + 1;
 	bm->estBo = 0; // Set this way here so read in correctly in readModelFCParameter(), which needs zeroed pointed to allocate correctly
 
+	/* Fishing results */
 	bm->FishingResults = Util_Alloc_Init_2D_Double(nid, bm->K_num_fisheries, 0.0);
 	bm->FCcaught = (FPTYPE **) alloc2d(bm->K_num_max_cohort, bm->K_num_tot_sp);
 	bm->FCdiscard = (FPTYPE **) alloc2d(bm->K_num_max_cohort, bm->K_num_tot_sp);
@@ -1394,6 +1445,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->FCcocatch = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
 	bm->FCtsCarryOver = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, 2, bm->nbox + 1 + bm->K_num_stocks_per_sp, 0.0);
 
+	/* Mortality tracking - used to generate the mort output files */
 	bm->calcMnum = Util_Alloc_Init_2D_Double(3, bm->K_num_tot_sp, 0.0);
 	bm->calcMnumPerPred = Util_Alloc_Init_3D_Double(3, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
 	bm->calcMLinearMort = Util_Alloc_Init_2D_Double(3, bm->K_num_tot_sp, 0.0);
@@ -1441,8 +1493,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->RegionalData = Util_Alloc_Init_3D_Double(2, nreg, bm->K_num_tot_sp, 1.0);
 
 	// The following are used but were never set.
-	bm->SizeCatch = Util_Alloc_Init_4D_Double(bm->nbox, bm->K_num_fisheries, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
-	bm->SizeDiscard = Util_Alloc_Init_4D_Double(bm->nbox, bm->K_num_fisheries, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+	//bm->SizeCatch = Util_Alloc_Init_4D_Double(bm->nbox, bm->K_num_fisheries, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+	//bm->SizeDiscard = Util_Alloc_Init_4D_Double(bm->nbox, bm->K_num_fisheries, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 
 	bm->targetspbiom = Util_Alloc_Init_2D_Double(bm->nbox, bm->K_num_tot_sp, 0.0);
 	bm->TAC_trigger = Util_Alloc_Init_2D_Double(3, bm->K_num_fisheries, 0.0);
@@ -1775,12 +1827,15 @@ void modelshutdown(MSEBoxModel *bm) {
 	free4d(bm->pSPVERTeat);
 	free2d(bm->pFLEET);
 	//free2d(bm->VERT_PREYeaten);
-	free2d(bm->FSPB);
+	//free2d(bm->FSPB);
 
 	free3d(bm->mS);
 
-	free2d(bm->larvaldistrib);
-	free4d(bm->connectivitymatrix);
+	if(bm->larvaldistrib)
+		free2d(bm->larvaldistrib);
+	if(bm->connectivitymatrix)
+		free4d(bm->connectivitymatrix);
+
 	free2d(bm->recruit_hdistrib);
 	free3d(bm->refuge_status);
 
@@ -1792,7 +1847,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	free4d(bm->tempVERTpopratio);
 	free1d(bm->totinitpop);
 	free1d(bm->totfishpop);
-	free4d(bm->agingVERT);
+	//free4d(bm->agingVERT);
 	free2d(bm->agingMIG);
 	free1d(bm->totbiom);
 	i_free1d(bm->regID);
@@ -1871,8 +1926,8 @@ void modelshutdown(MSEBoxModel *bm) {
 	free2d(bm->phased_out);
 	free2d(bm->RecCatch);
 	free3d(bm->RegionalData);
-	free4d(bm->SizeCatch);
-	free4d(bm->SizeDiscard);
+	//free4d(bm->SizeCatch);
+	//free4d(bm->SizeDiscard);
 	free2d(bm->targetspbiom);
 	free2d(bm->TAC_trigger);
 	free2d(bm->TempCPUE);

@@ -386,7 +386,7 @@ void InitspInvertEatXML(MSEBoxModel *bm, xmlNodePtr parent) {
  */
 void spInvertEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
-	char seps[] = " ";
+	char seps[] = " ,\t";
 	char speciesStr[20];
 	int cohort = -1;
 	char sedimentValues[1000];
@@ -465,7 +465,7 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 
 	char speciesStr[STRLEN];
 	int i, j, sp;
-	char seps[] = " ";
+	char seps[] = " ,\t";
 	char *varStr;
 	char sedimentValues[STRLEN];
 	char finalValues[STRLEN];
@@ -1606,8 +1606,16 @@ void speciesXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNod
 			"Preferred location trend (whether to weight vertical distributions towards surface or bottom layers when in depths where there were less than complete set of depth layers)",
 			"", BOOLEAN, "1");
 
-	parseFileSingleLine(bm, fp, fileName, groupingNode, "flaglim", "^flag.*lim$", "Flag to turn on population limitation for biomass groups.", "", BOOLEAN,
-			"0", TRUE, InitInvertSpeciesZeroValuesXML, PopulationLimitationXMLFunction);
+//	parseFileSingleLine(bm, fp, fileName, groupingNode, "flaglim", "^flag.*lim$", "Flag to turn on population limitation for biomass groups.", "", BOOLEAN,
+//			"0", TRUE, InitInvertSpeciesZeroValuesXML, PopulationLimitationXMLFunction);
+
+	createSpeciesParamXML(bm, fileName, fp, groupingNode, flagplankfish_id, "Identification of planktivores.", "", BOOLEAN, "1");
+
+	createSpeciesParamXML(bm, fileName, fp, groupingNode, flag_lim_id, "Flag to turn on population limitation for biomass groups.", "", BOOLEAN, "1");
+
+
+
+
 
 	createSpeciesParamXML(bm, fileName, fp, groupingNode, flux_thresh_id, "Threshold BB flux level where damping starts", "mg N m-2 s-1", FLOAT, "0.1");
 	createSpeciesParamXML(bm, fileName, fp, groupingNode, flux_damp_id, "Damping coefficient for group fluxes", "", FLOAT, "0.75");
@@ -2108,6 +2116,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 
 	//InitVertSpeciesZeroValuesXML(bm, newnode);
 	createSpeciesParamXML(bm, fileName, fp, groupingNode, age_structured_prey_id, "Flag to indicate that the group uses age structured prey.", "", BOOLEAN, "1");
+	createSpeciesParamXML(bm, fileName, fp, groupingNode, p_split_id, "1=use explicit interactions above, 0=use ontogenetic values below", "", BOOLEAN, "1");
 
 	parseFile(bm, fp, fileName, groupingNode, "AgeDietAvail", "^p_(ZG|ZL|ZM|BC|BD|BF|BG|BM).*[^a-z]$", "Age Diet Avail", "", FLOATARRAY, bm->K_num_max_cohort,
 			TRUE, InitDietAvailXML, AgeDietXMLFunction);

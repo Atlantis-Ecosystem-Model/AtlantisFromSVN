@@ -269,7 +269,7 @@ FPTYPE Assess_Get_Biomass_Sampled_Value(MSEBoxModel *bm, int sample, int b){
 
 	int zone;
 
-	if(sample > (bm->K_num_invert+bm->K_num_detritus)){
+	if(sample > (bm->K_num_tot_sp)){
 		quit("Assess_Get_Process_Sampled_Value attempting to sample physical property %d that isn't sampled\n", sample);
 	}
 

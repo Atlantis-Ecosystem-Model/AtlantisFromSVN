@@ -316,7 +316,7 @@ void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo
 	/* Define pool, flux and flag names */
 	FPTYPE wcFlux, wcFlux1, wcFlux2, wcFlux3, wcFishing;
 
-	int guild, cohort, kij, active_sp, flag_sp, nf, present_here, spdem, fished_chrt, flagimposecatch;
+	int guild, cohort, kij, active_sp, flag_sp, nf, present_here, spdem, fished_chrt, flagimposecatch, spplank;
 
 	int max_flux_id = -1;
 	int flux_model_id = -1;
@@ -450,11 +450,10 @@ void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo
 		 Epibenthic_Box().
 		 **/
 		for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-			if (FunctGroupArray[fgIndex].isVertebrate == FALSE) {
+			if (FunctGroupArray[fgIndex].isVertebrate == FALSE && (int) FunctGroupArray[fgIndex].speciesParams[flag_id]) {
 				flagimposecatch = (int) (FunctGroupArray[fgIndex].speciesParams[flagimpose_id]);
-				flag_sp = (int) (FunctGroupArray[fgIndex].speciesParams[flag_id]);
 
-				if (flag_sp && FunctGroupArray[fgIndex].isImpacted == TRUE && FunctGroupArray[fgIndex].habitat_type == WC) {
+				if (FunctGroupArray[fgIndex].isImpacted == TRUE && FunctGroupArray[fgIndex].habitat_type == WC) {
 
 					switch (FunctGroupArray[fgIndex].groupType) {
 					case AGE_STRUCTURED:
@@ -486,19 +485,18 @@ void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo
 		/* Note the the VERTdead array is initialised to 0 in initialiseEcologyArrays*/
 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].isVertebrate == TRUE) {
+			if (FunctGroupArray[guild].isVertebrate == TRUE && (int)(FunctGroupArray[guild].speciesParams[flag_id])) {
 
-				flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
 				flagimposecatch = (int) (FunctGroupArray[guild].speciesParams[flagimpose_id]);
-				if (flag_sp) {
-					for (cohort = FunctGroupArray[guild].numCohorts - 1; cohort >= 0; cohort--) {
-						if (flagimposecatch || ((VERTinfo[guild][cohort][SN_id] > bm->min_pool) && (VERTinfo[guild][cohort][DEN_id] > bm->min_dens))) {
 
-							Calculate_Catch(bm, boxLayerInfo, llogfp, guild, cohort, VERTinfo[guild][cohort][SN_id], VERTinfo[guild][cohort][RN_id],
-									VERTinfo[guild][cohort][DEN_id], 1.0, 1.0);
-						}
+				for (cohort = FunctGroupArray[guild].numCohorts - 1; cohort >= 0; cohort--) {
+					if (flagimposecatch || ((VERTinfo[guild][cohort][SN_id] > bm->min_pool) && (VERTinfo[guild][cohort][DEN_id] > bm->min_dens))) {
+
+						Calculate_Catch(bm, boxLayerInfo, llogfp, guild, cohort, VERTinfo[guild][cohort][SN_id], VERTinfo[guild][cohort][RN_id],
+								VERTinfo[guild][cohort][DEN_id], 1.0, 1.0);
 					}
 				}
+
 			}
 		}
 	}
@@ -519,7 +517,7 @@ void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo
 				present_here = 0;
 				flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
 				spdem = (int) (FunctGroupArray[guild].speciesParams[flagdem_id]);
-				//spplank = (int) (FunctGroupArray[guild].speciesParams[flagplankfish_id]);
+				spplank = (int) (FunctGroupArray[guild].speciesParams[flagplankfish_id]);
 
 				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
 					if (flag_sp && (VERTinfo[guild][cohort][SN_id] > bm->min_pool) && (VERTinfo[guild][cohort][DEN_id] > bm->min_dens)) {
@@ -532,7 +530,7 @@ void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo
 							PDnum += (VERTinfo[guild][cohort][SN_id] + VERTinfo[guild][cohort][RN_id]) * (VERTinfo[guild][cohort][DEN_id]);
 
 							/* Piscivore / Planktivore ratio */
-							if (FunctGroupArray[guild].invert_type == PLANKTIVORE) {
+							if (spplank){
 								/* Planktivorous fish biomass */
 								FVFPnum += (VERTinfo[guild][cohort][SN_id] + VERTinfo[guild][cohort][RN_id]) * (VERTinfo[guild][cohort][DEN_id]);
 							} else if (FunctGroupArray[guild].invert_type == FISH) {
@@ -544,8 +542,12 @@ void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo
 						present_here = 1;
 
 					}
+					//fprintf(bm->logFile, "SN = %e, RN = %e, DEN = %e\n", VERTinfo[guild][cohort][SN_id], VERTinfo[guild][cohort][RN_id], VERTinfo[guild][cohort][DEN_id]);
+					//fprintf(bm->logFile, "After %s:%d FVFPnum = %e\n", FunctGroupArray[guild].groupCode, cohort, FVFPnum);
 				}
 				DivHere += present_here;
+
+
 			}
 		}
 
@@ -617,7 +619,8 @@ void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo
 				switch (FunctGroupArray[guild].groupType) {
 
 				case BIOMASS:
-					if (FunctGroupArray[guild].habitatCoeffs[WC] > 0 || FunctGroupArray[guild].invert_type == PHYTOBEN ){
+					//if (FunctGroupArray[guild].habitatCoeffs[WC] > 0 || FunctGroupArray[guild].invert_type == PHYTOBEN ){
+					if (FunctGroupArray[guild].habitatCoeffs[WC] > 0 ){
 						FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, 0, boxLayerInfo);
 					}
 
@@ -749,8 +752,13 @@ void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo
 							+ FunctGroupArray[guild].processProps[cohort].dead + grazeEaten;
 
 					/* Save growth and grazing values */
-					boxLayerInfo->localDiagFlux[FunctGroupArray[guild].prodnTracers[0]] += FunctGroupArray[guild].processProps[cohort].growth;
-					boxLayerInfo->localDiagFlux[FunctGroupArray[guild].GrazingTracers[0]] += FunctGroupArray[guild].processProps[cohort].grazing;
+
+					if (FunctGroupArray[guild].isProducer) {
+						boxLayerInfo->localDiagFlux[FunctGroupArray[guild].prodnTracers[0]] += FunctGroupArray[guild].processProps[cohort].growth;
+					}
+					if (FunctGroupArray[guild].isGrazer){
+						boxLayerInfo->localDiagFlux[FunctGroupArray[guild].GrazingTracers[0]] += FunctGroupArray[guild].processProps[cohort].grazing;
+					}
 
 					/* Add the linkage flux if present */
 					boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[0]] += -linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
@@ -784,14 +792,19 @@ void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo
 							- FunctGroupArray[guild].processProps[0].lysis - FunctGroupArray[guild].processProps[0].mortality - dead
 							- FunctGroupArray[guild].processProps[0].preyEaten[habitat_type];
 
+
 					boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] = FunctGroupArray[guild].processProps[0].growth;
 					boxLayerInfo->DebugFluxInfo[guild][WC][loss_id] = FunctGroupArray[guild].processProps[0].mortality
 							+ FunctGroupArray[guild].processProps[0].lysis + dead + FunctGroupArray[guild].processProps[0].preyEaten[habitat_type];
 
-					boxLayerInfo->localDiagFlux[FunctGroupArray[guild].prodnTracers[0]] += FunctGroupArray[guild].processProps[0].growth;
-					boxLayerInfo->localDiagFlux[FunctGroupArray[guild].GrazingTracers[0]] += FunctGroupArray[guild].invertProps->uptakeDL
-							+ FunctGroupArray[guild].invertProps->uptakeDR + FunctGroupArray[guild].processProps[0].grazing
-							+ FunctGroupArray[guild].invertProps->maxPhagotrophy;
+					if (FunctGroupArray[guild].isProducer) {
+						boxLayerInfo->localDiagFlux[FunctGroupArray[guild].prodnTracers[0]] += FunctGroupArray[guild].processProps[0].growth;
+					}
+					if (FunctGroupArray[guild].isGrazer) {
+						boxLayerInfo->localDiagFlux[FunctGroupArray[guild].GrazingTracers[0]] += FunctGroupArray[guild].invertProps->uptakeDL
+								+ FunctGroupArray[guild].invertProps->uptakeDR + FunctGroupArray[guild].processProps[0].grazing
+								+ FunctGroupArray[guild].invertProps->maxPhagotrophy;
+					}
 
 					/* If this is not detritus then subtract the ewe linkage flux */
 					if (FunctGroupArray[guild].isDetritus == FALSE) {
@@ -813,6 +826,7 @@ void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo
 						boxLayerInfo->localWCFlux[FunctGroupArray[guild].secondNutrientTracerIndex]
 								= boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[0]] * FunctGroupArray[guild].secondNutrient;
 					}
+
 				}
 			}
 			break;
@@ -1240,8 +1254,11 @@ void Sediment_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, FI
 	 **/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE) {
+			PREYinfo[guild][wc_id] = 0.0;
+			PREYinfo[guild][sed_id] = 0.0;
+			PREYinfo[guild][epi_id] = 0.0;
 			if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
-				PREYinfo[guild][sed_id] = 0.0;
+				//PREYinfo[guild][sed_id] = 0.0;
 				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
 					PREYinfo[guild][sed_id] += boxLayerInfo->localSEDTracers[FunctGroupArray[guild].totNTracers[cohort]]
 							* FunctGroupArray[guild].habitatCoeffs[sed_id];
@@ -1372,7 +1389,6 @@ void Sediment_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, FI
 	 **/
 	boxLayerInfo->Remin = FunctGroupArray[LabDetIndex].invertProps->remin + boxLayerInfo->DONremin + FunctGroupArray[RefDetIndex].invertProps->remin;
 
-	//    TODO: CHECK WHY BC IS IGNORED?
 	/* Plan for this is to create a flag on setup to check to see if a group eats detritus
 	 * If so then include this group in the following calculations
 	 *
@@ -1385,12 +1401,14 @@ void Sediment_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, FI
 	ReminNet = boxLayerInfo->Remin;
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE) {
-			if (FunctGroupArray[guild].isDetritusEater == TRUE
-					&& (FunctGroupArray[guild].invert_type == SM_INF || FunctGroupArray[guild].invert_type == LG_INF))
-				ReminNet += (FunctGroupArray[guild].processProps[0].releaseNH * Fben_den);
-			else if (FunctGroupArray[guild].invert_type == SED_BACT)
-				ReminNet += FunctGroupArray[guild].processProps[0].releaseNH;
-			ReminNet -= FunctGroupArray[guild].invertProps->uptakeNH;
+			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+				if (FunctGroupArray[guild].isDetritusEater == TRUE
+						&& (FunctGroupArray[guild].invert_type == SM_INF || FunctGroupArray[guild].invert_type == LG_INF))
+					ReminNet += (FunctGroupArray[guild].processProps[cohort].releaseNH * Fben_den);
+				else if (FunctGroupArray[guild].invert_type == SED_BACT)
+					ReminNet += FunctGroupArray[guild].processProps[cohort].releaseNH;
+				ReminNet -= FunctGroupArray[guild].processProps[cohort].uptakeNH;
+			}
 		}
 
 	}
@@ -1458,10 +1476,14 @@ void Sediment_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, FI
 					boxLayerInfo->DebugFluxInfo[guild][habitat_type][loss_id] = FunctGroupArray[guild].processProps[0].mortality
 							+ FunctGroupArray[guild].processProps[0].preyEaten[habitat_type];
 
-					boxLayerInfo->localDiagFlux[FunctGroupArray[guild].prodnTracers[0]] += FunctGroupArray[guild].processProps[0].growth;
-					boxLayerInfo->localDiagFlux[FunctGroupArray[guild].GrazingTracers[0]] += FunctGroupArray[guild].invertProps->uptakeDL
-							+ FunctGroupArray[guild].invertProps->uptakeDR + FunctGroupArray[guild].processProps[0].grazing
-							+ FunctGroupArray[guild].invertProps->maxPhagotrophy;
+					if (FunctGroupArray[guild].isProducer) {
+						boxLayerInfo->localDiagFlux[FunctGroupArray[guild].prodnTracers[0]] += FunctGroupArray[guild].processProps[0].growth;
+					}
+					if (FunctGroupArray[guild].isGrazer) {
+						boxLayerInfo->localDiagFlux[FunctGroupArray[guild].GrazingTracers[0]] += FunctGroupArray[guild].invertProps->uptakeDL
+								+ FunctGroupArray[guild].invertProps->uptakeDR + FunctGroupArray[guild].processProps[0].grazing
+								+ FunctGroupArray[guild].invertProps->maxPhagotrophy;
+					}
 
 
 					if (FunctGroupArray[guild].isDetritus == FALSE) {
@@ -1760,6 +1782,9 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 		fprintf(llogfp, "Epibenthic processes running now (it_count = %d), box = %d, layer = %d, t = %e\n", it_count, bm->current_box, bm->current_layer,
 				bm->dayt);
 
+
+//	fprintf(bm->logFile, "Epi start bm->NutsProd[wc_id][NH_id] = %e\n", boxLayerInfo->NutsProd[wc_id][NH_id]);
+
 	Reset_Arrays(bm, epi_id, it_count, boxLayerInfo);
 
 	/* Initialise the invert properties */
@@ -1809,16 +1834,15 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 							* FunctGroupArray[guild].habitatCoeffs[sed_id];
 					PREYinfo[guild][epi_id] += boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[cohort]]
 							* FunctGroupArray[guild].habitatCoeffs[epi_id];
-
 				}
 			} else {
 				PREYinfo[guild][wc_id] += boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[0]] * FunctGroupArray[guild].habitatCoeffs[wc_id];
+
 				if (FunctGroupArray[guild].invert_type != LG_PHY && FunctGroupArray[guild].invert_type != SM_PHY && FunctGroupArray[guild].invert_type
 						!= DINOFLAG && FunctGroupArray[guild].invert_type != SM_INF)
 					PREYinfo[guild][sed_id] += boxLayerInfo->localSEDTracers[FunctGroupArray[guild].totNTracers[0]]
 							* FunctGroupArray[guild].habitatCoeffs[sed_id];
 				PREYinfo[guild][epi_id] += boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[0]] * FunctGroupArray[guild].habitatCoeffs[epi_id];
-
 			}
 		}
 	}
@@ -1826,6 +1850,12 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 	PREYinfo[LabDetIndex][wc_id] = PREYinfo[LabDetIndex][wc_id] * boxLayerInfo->DLscale;
 	PREYinfo[RefDetIndex][wc_id] = PREYinfo[RefDetIndex][wc_id] * boxLayerInfo->DRscale;
 	PREYinfo[LabDetIndex][sed_id] = PREYinfo[LabDetIndex][sed_id] * boxLayerInfo->sDLscale;
+
+//	fprintf(bm->logFile, "PREYinfo[LabDetIndex][wc_id] = %.20e\n",PREYinfo[LabDetIndex][wc_id]);
+//	fprintf(bm->logFile, "PREYinfo[MAinv_id] = %e\n",PREYinfo[MAguild_id][WC]);
+//	fprintf(bm->logFile, "FunctGroupArray[guild].totNTracers[0] = %d\n", FunctGroupArray[MAguild_id].totNTracers[0]);
+//	abort();
+
 
 	/* Check that the prey values are finite */
 	Check_Prey_Is_Finite(bm, llogfp, habitat_type);
@@ -1891,7 +1921,6 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 					Epifauna += initialWaterBiomass[FunctGroupArray[guild].totNTracers[0]] * smLayerThick;
 				else
 					Epifauna += initialEpiBiomass[FunctGroupArray[guild].totNTracers[0]];
-			//} else if (FunctGroupArray[guild].invert_type == SM_INF || FunctGroupArray[guild].invert_type == LG_INF) {
 			} else if (FunctGroupArray[guild].isInfauna == TRUE){
 				Infauna += initialSedBiomass[FunctGroupArray[guild].totNTracers[0]];
 			}
@@ -1983,6 +2012,16 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 					boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[0]] = totSp;
 					break;
 				}
+
+//
+//				fprintf(bm->logFile, "EPI - after %s boxLayerInfo->NutsProd[wc_id][NH_id] = %e\n",
+//						FunctGroupArray[guild].groupCode,
+//						boxLayerInfo->NutsProd[wc_id][NH_id]);
+
+//				fprintf(bm->logFile, "after %s - FunctGroupArray[%s].processProps[0].preyEaten[sed_id] = %e\n",
+//						FunctGroupArray[guild].groupCode, FunctGroupArray[PLguild_id].groupCode, FunctGroupArray[PLguild_id].processProps[0].preyEaten[sed_id]);
+
+
 			}
 		}
 	}
@@ -2045,12 +2084,12 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 					boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]] += FunctGroupArray[guild].processProps[cohort].growth
 							- FunctGroupArray[guild].processProps[cohort].mortality - grazeEaten;
 
+
 					//TODO: Check if these should just be WC
 					boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] += FunctGroupArray[guild].processProps[cohort].growth;
 					boxLayerInfo->DebugFluxInfo[guild][WC][loss_id] += FunctGroupArray[guild].processProps[cohort].mortality + grazeEaten;
 
-					boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[0]] += -linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
-
+					boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]] += -linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
 					boxLayerInfo->DebugFluxInfo[guild][habitat_type][loss_id] += linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
 
 				}
@@ -2075,6 +2114,7 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 
 						boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[0]] += -FunctGroupArray[guild].processProps[0].preyEaten[wc_id];
 
+
 						if (FunctGroupArray[guild].secondNutrientTracerIndex > 0) {
 							boxLayerInfo->localWCFlux[FunctGroupArray[guild].secondNutrientTracerIndex]
 									+= -(FunctGroupArray[guild].processProps[0].preyEaten[wc_id] * FunctGroupArray[guild].secondNutrient);
@@ -2084,6 +2124,11 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 					if (FunctGroupArray[guild].habitatCoeffs[SED] > 0) {
 
 						boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[0]] += -FunctGroupArray[guild].processProps[0].preyEaten[sed_id];
+
+//						if(guild == PLguild_id){
+//							fprintf(bm->logFile, "FunctGroupArray[guild].invertProps->BGgrazeSed = %e\n", FunctGroupArray[guild].processProps[0].preyEaten[sed_id]);
+//							fprintf(bm->logFile, "boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[0]] = %e\n",boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[0]]);
+//						}
 
 						if (FunctGroupArray[guild].secondNutrientTracerIndex > 0) {
 							boxLayerInfo->localSEDFlux[FunctGroupArray[guild].secondNutrientTracerIndex]
@@ -2190,17 +2235,23 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 
 				if (FunctGroupArray[fgIndex].invert_type != CEP) {
 					for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
+						if (FunctGroupArray[fgIndex].isGrazer) {
 						boxLayerInfo->localDiagFlux[FunctGroupArray[fgIndex].GrazingTracers[0]] += FunctGroupArray[fgIndex].processProps[cohort].grazing;
-						boxLayerInfo->localDiagFlux[FunctGroupArray[fgIndex].prodnTracers[0]] += FunctGroupArray[fgIndex].processProps[cohort].growth;
+						}
+						if (FunctGroupArray[fgIndex].isProducer) {
+							boxLayerInfo->localDiagFlux[FunctGroupArray[fgIndex].prodnTracers[0]] += FunctGroupArray[fgIndex].processProps[cohort].growth;
+						}
 					}
 				}
 
 				break;
 			case BIOMASS:
-
-				boxLayerInfo->localDiagFlux[FunctGroupArray[fgIndex].GrazingTracers[0]] += FunctGroupArray[fgIndex].processProps[0].grazing;
-				boxLayerInfo->localDiagFlux[FunctGroupArray[fgIndex].prodnTracers[0]] += FunctGroupArray[fgIndex].processProps[0].growth;
-
+				if (FunctGroupArray[fgIndex].isGrazer) {
+					boxLayerInfo->localDiagFlux[FunctGroupArray[fgIndex].GrazingTracers[0]] += FunctGroupArray[fgIndex].processProps[0].grazing;
+				}
+				if (FunctGroupArray[fgIndex].isProducer) {
+					boxLayerInfo->localDiagFlux[FunctGroupArray[fgIndex].prodnTracers[0]] += FunctGroupArray[fgIndex].processProps[0].growth;
+				}
 				break;
 
 			}
@@ -2233,7 +2284,7 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 	 Determine habitat coverage
 	 **/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (((int) FunctGroupArray[guild].speciesParams[flag_id]) == TRUE) {
+		//if (((int) FunctGroupArray[guild].speciesParams[flag_id]) == TRUE) {
 			if (FunctGroupArray[guild].isCover == TRUE) {
 				FPTYPE biomass;
 				/* If the habitat type is epifauna use the that biomass - else if its sediment use sediment (covers the MB case) */
@@ -2248,13 +2299,18 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 					biomass = initialEpiBiomass[FunctGroupArray[guild].totNTracers[0]];
 					break;
 				}
-				if (FunctGroupArray[guild].invertProps->flagLim == FALSE)
+
+//				if (((int) FunctGroupArray[guild].speciesParams[flag_id]) != TRUE) {
+//					biomass = 0;
+//				}
+				if (FunctGroupArray[guild].speciesParams[flag_lim_id] == FALSE)
 					boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer] = min(1.0, biomass / FunctGroupArray[guild].speciesParams[max_id]);
-				else
+				else{
 					boxLayerInfo->localEPITracers[FunctGroupArray[guild].CoverTracer]
 							= min(1.0, biomass / (50.0 * FunctGroupArray[guild].speciesParams[thresh_id]));
+				}
 			}
-		}
+		//}
 	}
 
 	/**
@@ -2491,7 +2547,7 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 	free1d(initialSedBiomass);
 	free1d(initialEpiBiomass);
 	free1d(initialWaterBiomass);
-
+	//abort();
 }
 
 /**
@@ -2499,7 +2555,8 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
  */
 static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo) {
 
-	int guild, cohort;
+	int guild, cohort;//, habitat;
+	//FPTYPE eat;
 	/**
 	 Vertebrates - if in lowest watercolumn layer than this will all actually happen
 	 in Epibenthic_Box()
@@ -2533,9 +2590,16 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, int process
 								+ linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort] + FunctGroupArray[guild].processProps[cohort].preyEaten[wc_id]);
 
 					} else {
+
 						boxLayerInfo->localWCFlux[FunctGroupArray[guild].NumsTracers[cohort]] += -(FunctGroupArray[guild].processProps[cohort].dead
 								+ linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort] + FunctGroupArray[guild].processProps[cohort].preyEaten[wc_id]);
 					}
+
+//					fprintf(bm->logFile, "%s:%d - SN: %e, RN: %e, NUMS: %e\n",
+//							FunctGroupArray[guild].groupCode, cohort,
+//							boxLayerInfo->localWCFlux[FunctGroupArray[guild].structNTracers[cohort]],
+//							boxLayerInfo->localWCFlux[FunctGroupArray[guild].resNTracers[cohort]],
+//							boxLayerInfo->localWCFlux[FunctGroupArray[guild].NumsTracers[cohort]]);
 
 					/**
 					 if(bm->newmonth && (bm->which_check == guild)){
@@ -2585,6 +2649,12 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, int process
 					 }
 					 **/
 
+//					fprintf(bm->logFile, "%s:%d - SN: %e, RN: %e, NUMS: %e\n",
+//						FunctGroupArray[guild].groupCode, cohort,
+//						boxLayerInfo->localWCFlux[FunctGroupArray[guild].structNTracers[cohort]],
+//						boxLayerInfo->localWCFlux[FunctGroupArray[guild].resNTracers[cohort]],
+//						boxLayerInfo->localWCFlux[FunctGroupArray[guild].NumsTracers[cohort]]);
+
 				}
 			}
 		}
@@ -2620,6 +2690,10 @@ static void Reconcile_Global_Values(MSEBoxModel *bm, BoxLayerValues *boxLayerInf
 				boxLayerInfo->NutsLost[kij][guild] += boxLayerInfo->NutsLostGlobal[processType][kij][guild];
 				boxLayerInfo->DetritusProd[kij][guild] += boxLayerInfo->DetritusProdGlobal[processType][kij][guild];
 				boxLayerInfo->DetritusLost[kij][guild] += boxLayerInfo->DetritusLostGlobal[processType][kij][guild];
+
+				//fprintf(bm->logFile, "reset with global boxLayerInfo->NutsProd[kij][guild] = %e\n",boxLayerInfo->NutsProd[kij][guild]);
+
+				//fprintf(bm->logFile, "boxLayerInfo->DetritusLost[kij][guild] = %.20e\n", boxLayerInfo->DetritusLost[kij][guild]);
 			}
 		}
 	}
@@ -2665,67 +2739,55 @@ void Reset_Arrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it_count, Box
 	int guild, kij, k;
 	int hab;
 
-	if (habitat_type == wc_id || habitat_type == epi_id) {
-		/* Set amount grown, dead or eaten to zero */
-		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+
+		if (habitat_type == wc_id || habitat_type == epi_id) {
 			if (FunctGroupArray[guild].isVertebrate == TRUE) {
 				for (kij = 0; kij < FunctGroupArray[guild].numCohorts; kij++) {
-					FunctGroupArray[guild].processProps[kij].dead = 0.0;
-					/* Initalise consumption, catch, detritus and nutrient flow arrays */
-					//bm->VERT_PREYeaten[guild][kij] = 0.0;
-					FunctGroupArray[guild].processProps[kij].preyEaten[wc_id] = 0.0;
+					//if (habitat_type == wc_id || habitat_type == epi_id) {
+						FunctGroupArray[guild].processProps[kij].dead = 0.0;
+						/* Initalise consumption, catch, detritus and nutrient flow arrays */
+						FunctGroupArray[guild].processProps[kij].preyEaten[wc_id] = 0.0;
+					//}
+
+					if (habitat_type == wc_id) {
+						FunctGroupArray[guild].processProps[kij].GrazeLive = 0;
+						for (k = 0; k < 2; k++)
+							FunctGroupArray[guild].processProps[kij].grow[k] = 0.0;
+						/* Initalise consumption, catch, detritus and nutrient flow arrays */
+						for (k = 0; k < bm->K_num_fisheries; k++) {
+							bm->FCcaughttemp[guild][k][kij] = 0.0;
+						}
+					}
 				}
 			}
 		}
+
+		for (hab = 0; hab <= epi_id; hab++) {
+			PREYinfo[guild][hab] = 0.0;
+			FunctGroupArray[guild].processProps[0].preyEaten[hab] = 0.0;
+			/* Set the global value to zero on the first iteration in this time step */
+			if (it_count == 1)
+				FunctGroupArray[guild].processProps[0].preyEatenGlobal[habitat_type][hab] = 0.0;
+		}
 	}
+
 
 	if (bm->which_check < not_tracking_flux) {
 		boxLayerInfo->DebugFluxInfo[bm->which_check][habitat_type][gain_id] = 0;
 		boxLayerInfo->DebugFluxInfo[bm->which_check][habitat_type][loss_id] = 0;
 	}
 
-	if (habitat_type == wc_id) {
-
-		/* Set amount grown, dead or eaten to zero */
-		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].isVertebrate == TRUE) {
-				for (kij = 0; kij < FunctGroupArray[guild].numCohorts; kij++) {
-					FunctGroupArray[guild].processProps[kij].GrazeLive = 0;
-					for (k = 0; k < 2; k++)
-						FunctGroupArray[guild].processProps[kij].grow[k] = 0.0;
-					/* Initalise consumption, catch, detritus and nutrient flow arrays */
-					for (k = 0; k < bm->K_num_fisheries; k++) {
-						bm->FCcaughttemp[guild][k][kij] = 0.0;
-					}
-				}
-			}
-		}
-	}
-
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-
-		for (hab = 0; hab <= epi_id; hab++) {
-			FunctGroupArray[guild].processProps[0].preyEaten[hab] = 0.0;
-			/* Set the global value to zero on the first iteration in this time step */
-			if (it_count == 1)
-				FunctGroupArray[guild].processProps[0].preyEatenGlobal[habitat_type][hab] = 0.0;
-		}
-		PREYinfo[guild][wc_id] = 0.0;
-		PREYinfo[guild][sed_id] = 0.0;
-		PREYinfo[guild][epi_id] = 0.0;
-
-	}
-
 	if (it_count == 1) {
 		RecycledNHglobal = 0;
-		for (guild = 0; guild < K_num_global_nonliving; guild++) {
-			for (kij = 0; kij < epi_id; kij++) {
-				boxLayerInfo->NutsProdGlobal[habitat_type][kij][guild] = 0.0;
-				boxLayerInfo->NutsLostGlobal[habitat_type][kij][guild] = 0.0;
-				boxLayerInfo->DetritusProdGlobal[habitat_type][kij][guild] = 0.0;
-				boxLayerInfo->DetritusLostGlobal[habitat_type][kij][guild] = 0.0;
-			}
-		}
+//		for (guild = 0; guild < K_num_global_nonliving; guild++) {
+//			for (kij = 0; kij < epi_id; kij++) {
+//				boxLayerInfo->NutsProdGlobal[habitat_type][kij][guild] = 0.0;
+//				boxLayerInfo->NutsLostGlobal[habitat_type][kij][guild] = 0.0;
+//				boxLayerInfo->DetritusProdGlobal[habitat_type][kij][guild] = 0.0;
+//				boxLayerInfo->DetritusLostGlobal[habitat_type][kij][guild] = 0.0;
+//			}
+//		}
 	}
 
 	for (guild = 0; guild < K_num_global_nonliving; guild++) {
@@ -2734,6 +2796,13 @@ void Reset_Arrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it_count, Box
 			boxLayerInfo->NutsLost[kij][guild] = 0.0;
 			boxLayerInfo->DetritusProd[kij][guild] = 0.0;
 			boxLayerInfo->DetritusLost[kij][guild] = 0.0;
+
+			if (it_count == 1) {
+				boxLayerInfo->NutsProdGlobal[habitat_type][kij][guild] = 0.0;
+				boxLayerInfo->NutsLostGlobal[habitat_type][kij][guild] = 0.0;
+				boxLayerInfo->DetritusProdGlobal[habitat_type][kij][guild] = 0.0;
+				boxLayerInfo->DetritusLostGlobal[habitat_type][kij][guild] = 0.0;
+			}
 		}
 	}
 }

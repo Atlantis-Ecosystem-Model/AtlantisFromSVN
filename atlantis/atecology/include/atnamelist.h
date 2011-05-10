@@ -70,6 +70,8 @@
 
 Namelist  *trnamelist;
 Namelist  *epinamelist;
+int nEpiSize;
+int nTrSize;
 
 /*******************************************************************************
 Tracer indices

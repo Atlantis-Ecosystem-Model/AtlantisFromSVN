@@ -309,15 +309,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 		/* Create basket quota management arrays */
 		bm->sp_basket = Util_Alloc_Init_2D_Int(1, bm->K_num_tot_sp, bm->K_num_tot_sp);
 		bm->TAC_over = Util_Alloc_Init_3D_Int(1, bm->K_num_fisheries, bm->K_num_tot_sp, 0);
-		//		bm->BiTAC_sp = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, totalreg_id + 1, 6);
-		//		bm->BiTACamt = Util_Alloc_Init_4D_Double(6, 2, nfleets, bm->K_num_tot_sp, 0.0);
-		//		bm->TACamt = Util_Alloc_Init_3D_Double(2, nfleets, bm->K_num_tot_sp, 0.0);
-		//		bm->TripCatch = Util_Alloc_Init_2D_Double(nfleets, bm->K_num_tot_sp, 0.0);
-		//		bm->TotCumRecCatch = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
-		//		// bm->TotCumCatch = Util_Alloc_Init_2D_Double( nfleets, bm->K_num_tot_sp, 0.0 );
-		//		bm->TotCumBiCatch = Util_Alloc_Init_2D_Double(nfleets, bm->K_num_tot_sp, 0.0);
-		//		bm->inQuota = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, nfleets, 0);
-		//		bm->TotCumDiscards = Util_Alloc_Init_2D_Double(nfleets, bm->K_num_tot_sp, 0.0);
+
 		return;
 	}
 
@@ -373,38 +365,49 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/* Parameter check *************************************************************/
-	if (bm->FISHERYprms[recfish_id][flageffortmodel_id] == 5 || bm->FISHERYprms[recfish_id][flageffortmodel_id] == 3) {
-		bm->FISHERYprms[recfish_id][flageffortmodel_id] = 4;
-		fprintf(llogfp,
-				"Effort model for recreational fishing was set to dynamic effort, this is only appropriate for commerical fleets, so effort model reset to 4\n");
-		warn("Effort model for recreational fishing was set to dynamic effort, this is only appropriate for commerical fleets, so effort model reset to 4\n");
+	for(nf = 0; nf < bm->K_num_fisheries; nf++){
+		if(FisheryArray[nf].isRec == TRUE){
+			if(bm->FISHERYprms[nf][flageffortmodel_id] == 5 || bm->FISHERYprms[nf][flageffortmodel_id] == 3) {
+					bm->FISHERYprms[nf][flageffortmodel_id] = 4;
+					fprintf(llogfp,
+							"Effort model for recreational fishing was set to dynamic effort, this is only appropriate for commerical fleets, so effort model reset to 4\n");
+					warn("Effort model for recreational fishing was set to dynamic effort, this is only appropriate for commerical fleets, so effort model reset to 4\n");
+				}
+
+		}
 	}
+//	if (bm->FISHERYprms[recfish_id][flageffortmodel_id] == 5 || bm->FISHERYprms[recfish_id][flageffortmodel_id] == 3) {
+//		bm->FISHERYprms[recfish_id][flageffortmodel_id] = 4;
+//		fprintf(llogfp,
+//				"Effort model for recreational fishing was set to dynamic effort, this is only appropriate for commerical fleets, so effort model reset to 4\n");
+//		warn("Effort model for recreational fishing was set to dynamic effort, this is only appropriate for commerical fleets, so effort model reset to 4\n");
+//	}
 
 	/* Determine if we will be visiting a council in US-like system*/
 	bm->Council_needed = Is_Council_Needed(bm, llogfp);
 
 	/* If size based selectivity curves used in fisheries impacting squid warn that
 	 stage based constant selectivity will be used for cephalopods and prawns */
-	if (bm->FISHERYprms[midwcCEP_id][selcurve_id] > 1) {
-		fprintf(llogfp, "Manage_Init: size-based selectivity curve set for midwcCEP fishery so stage based selectivity constants adopted for CEP\n");
-		warn("Manage_Init: size-based selectivity curve set for midwcCEP fishery so stage based selectivity constants adopted for CEP\n");
-	}
-	if (bm->FISHERYprms[jigCEP_id][selcurve_id] > 1) {
-		fprintf(llogfp, "Manage_Init: size-based selectivity curve set for jigCEP fishery so stage based selectivity constants adopted for CEP\n");
-		warn("Manage_Init: size-based selectivity curve set for jigCEP fishery so stage based selectivity constants adopted for CEP\n");
-	}
-	if (bm->FISHERYprms[dtrawlCEP_id][selcurve_id] > 1) {
-		fprintf(llogfp, "Manage_Init: size-based selectivity curve set for dtrawlCEP fishery so stage based selectivity constants adopted for CEP\n");
-		warn("Manage_Init: size-based selectivity curve set for dtrawlCEP fishery so stage based selectivity constants adopted for CEP\n");
-	}
-	if (bm->FISHERYprms[dtrawlFDB_id][selcurve_id] > 1) {
-		fprintf(llogfp, "Manage_Init: size-based selectivity curve set for dtrawlFDB fishery so stage based selectivity constants adopted for CEP\n");
-		warn("Manage_Init: size-based selectivity curve set for dtrawlFDB fishery so stage based selectivity constants adopted for CEP\n");
-	}
-	if (bm->FISHERYprms[ptrawlPWN_id][selcurve_id] > 1) {
-		fprintf(llogfp, "Manage_Init: size-based selectivity curve set for ptrawlPWN fishery so stage based selectivity constants adopted for PWN\n");
-		warn("Manage_Init: size-based selectivity curve set for ptrawlPWN fishery so stage based selectivity constants adopted for PWN\n");
-	}
+//	if (bm->FISHERYprms[midwcCEP_id][selcurve_id] > 1) {
+//		fprintf(llogfp, "Manage_Init: size-based selectivity curve set for midwcCEP fishery so stage based selectivity constants adopted for CEP\n");
+//		warn("Manage_Init: size-based selectivity curve set for midwcCEP fishery so stage based selectivity constants adopted for CEP\n");
+//	}
+//	if (bm->FISHERYprms[jigCEP_id][selcurve_id] > 1) {
+//		fprintf(llogfp, "Manage_Init: size-based selectivity curve set for jigCEP fishery so stage based selectivity constants adopted for CEP\n");
+//		warn("Manage_Init: size-based selectivity curve set for jigCEP fishery so stage based selectivity constants adopted for CEP\n");
+//	}
+//	if (bm->FISHERYprms[dtrawlCEP_id][selcurve_id] > 1) {
+//		fprintf(llogfp, "Manage_Init: size-based selectivity curve set for dtrawlCEP fishery so stage based selectivity constants adopted for CEP\n");
+//		warn("Manage_Init: size-based selectivity curve set for dtrawlCEP fishery so stage based selectivity constants adopted for CEP\n");
+//	}
+//	if (bm->FISHERYprms[dtrawlFDB_id][selcurve_id] > 1) {
+//		fprintf(llogfp, "Manage_Init: size-based selectivity curve set for dtrawlFDB fishery so stage based selectivity constants adopted for CEP\n");
+//		warn("Manage_Init: size-based selectivity curve set for dtrawlFDB fishery so stage based selectivity constants adopted for CEP\n");
+//	}
+//	if (bm->FISHERYprms[ptrawlPWN_id][selcurve_id] > 1) {
+//		fprintf(llogfp, "Manage_Init: size-based selectivity curve set for ptrawlPWN fishery so stage based selectivity constants adopted for PWN\n");
+//		warn("Manage_Init: size-based selectivity curve set for ptrawlPWN fishery so stage based selectivity constants adopted for PWN\n");
+//	}
 
 	/* initialised the effort scale array */
 	for (sp = 0; sp < bm->K_num_fisheries; sp++) {
@@ -509,7 +512,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 				if (bm->FISHERYtarget[i][sp]) {
 					count_it++;
 
-					fprintf(llogfp, "%s is target of %s\n", FunctGroupArray[sp].groupCode, FisheryArray[i].fisheryCode);
+					//fprintf(llogfp, "%s is target of %s\n", FunctGroupArray[sp].groupCode, FisheryArray[i].fisheryCode);
 				}
 			}
 		}
@@ -1074,7 +1077,7 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 	/* Allocate and init memory for default MPAs and read-in MPA arrays */
 	bm->MPA = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->nbox, 1.0);
 
-	BoxKeyMap = (int **) i_alloc2d(2, bm->nbox);
+
 	//catchind = Util_Alloc_Init_2D_Int( nfleets, bm->K_num_tot_sp, 0);
 	DistPeak = Util_Alloc_Init_1D_Double(nfleets, 0.0);
 
@@ -1223,7 +1226,7 @@ void Manage_Free(MSEBoxModel *bm) {
 
 	printf("Freeing fishery specific arrays\n");
 
-	i_free2d(BoxKeyMap);
+
 	i_free1d(MPAKeyMap);
 	// i_free2d ( catchind );
 	free1d(DistPeak);

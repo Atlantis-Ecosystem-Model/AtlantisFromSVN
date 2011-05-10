@@ -26,6 +26,7 @@ void convertManagementToXML(MSEBoxModel *bm, char *fileName, char *outputFileNam
 void convertAssessToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void convertImplementationToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void Convert_Economic_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
+void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 
 /**
  * These define the type of error checking done when parameters are read in.

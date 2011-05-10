@@ -403,7 +403,7 @@ FPTYPE Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf) {
 		if (FunctGroupArray[sp].speciesParams[spawn_now_id]) {
 			/* In the spawning season then adjust q if a reproductively mature adult age class */
 			if (FunctGroupArray[sp].isVertebrate == TRUE)
-				prop_spawn = bm->FSPB[sp][chrt];
+				prop_spawn = FunctGroupArray[sp].FSPB[chrt];
 			else if (stage)
 				prop_spawn = 1;
 			else
@@ -458,7 +458,7 @@ FPTYPE Get_Catch_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, FPTYPE 
 
 	/* Make sure use logistic curve for nets interacting with large mammals */
 
-	// TODO: Check with beth about getting rid of this special condition.
+	// TODO: Check with beth about getting rid of this special condition - getting rid of this changes output!
 	if (sp == WHB_id || sp == WHT_id || (sp == PIN_id && nf != cullPIN_id)) {
 		*sel_curve = 2;
 	}

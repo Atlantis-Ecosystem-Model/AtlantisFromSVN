@@ -183,8 +183,8 @@ void Util_Free(MSEBoxModel *bm){
  */
 
 char *Util_Get_Fishery_Name(MSEBoxModel *bm, int fisheryIndex) {
-	if (fisheryIndex == recfish_id)
-		return "REC";
+//	if (fisheryIndex == recfish_id)
+//		return "REC";
 	return FisheryArray[fisheryIndex].fisheryCode;
 }
 
@@ -206,15 +206,15 @@ void Util_Close_Output_File(FILE *fp) {
 int Util_Get_Fishery_Index(MSEBoxModel *bm, char *strPtr) {
 	int returnValue = -1;
 	int nf;
-
-	if (strcmp(strPtr, "REC") == 0)
-		return recfish_id;
-	else {
+//
+//	if (strcmp(strPtr, "REC") == 0)
+//		return recfish_id;
+//	else {
 		for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 			if (strcmp(strPtr, FisheryArray[nf].fisheryCode) == 0)
 				return nf;
 		}
-	}
+	//}
 
 	if (returnValue == -1)
 		quit("Util_Get_Fishery_Name - fishery code %s not recognised", strPtr);
@@ -235,6 +235,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 
 	sprintf(paramStrings[flag_id], "%s", "flag");
 	sprintf(paramStrings[flagdem_id], "%s", "flagdem");
+	sprintf(paramStrings[flagplankfish_id], "%s", "flagplankfish");
 	sprintf(paramStrings[flagrecruit_id], "%s", "flagrecruit");
 	sprintf(paramStrings[flagrecpeak_id], "%s", "flagrecpeak");
 	sprintf(paramStrings[flaglocalrecruit_id], "%s", "flaglocalrecruit");
@@ -317,6 +318,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[FDGDL_id], "%s", "FDGDL_");
 	sprintf(paramStrings[FDGDR_id], "%s", "FDGDR_");
 	sprintf(paramStrings[age_structured_prey_id], "%s", "age_structured_prey_");
+	sprintf(paramStrings[p_split_id], "%s", "p_split_");
 	sprintf(paramStrings[KTUR_id], "%s", "KTUR_");
 	sprintf(paramStrings[KIRR_id], "%s", "KIRR_");
 	sprintf(paramStrings[vl_id], "%s", "vl_");
@@ -339,6 +341,8 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 
 	sprintf(paramStrings[flux_thresh_id], "%s", "thresh");
 	sprintf(paramStrings[flux_damp_id], "%s", "damp");
+	sprintf(paramStrings[flag_lim_id], "%s", "flaglim");
+
 
 	sprintf(cohortParamStrings[mL_T15_id], "%s", "mL_");
 	sprintf(cohortParamStrings[mQ_T15_id], "%s", "mQ_");
@@ -358,7 +362,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[basket_size_id], "%s", "basket_size");
 	sprintf(paramStrings[coType_id], "%s", "coType_");
 
-	bm->SP_FISHERYprmsName = (char **) c_alloc2d(100, tot_sp_specif_fishing_prms);
+	bm->SP_FISHERYprmsName = (char **) c_alloc2d(50, tot_sp_specif_fishing_prms);
 	sprintf(bm->SP_FISHERYprmsName[sel_id], "%s", "sel_");
 	sprintf(bm->SP_FISHERYprmsName[flagQchange_id], "%s", "flagQchange_");
 	sprintf(bm->SP_FISHERYprmsName[Q_num_changes_id], "%s", "_q_changes");

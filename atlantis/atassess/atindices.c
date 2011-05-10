@@ -334,6 +334,7 @@ void Calc_Size_Mature_And_Condn(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 					wgt = individVERTinfo[iweight_id][k][indx][z][id];
 					coefft = agelengthkey[k][j][indx][z][id];
 					lngth = Get_Length(wgt, indx);
+
 					if (step1 > 0.0)
 						step2 += lngth * coefft / (step1 + TINY);
 					else
@@ -348,6 +349,7 @@ void Calc_Size_Mature_And_Condn(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 					wgt = individVERTinfo[iweight_id][k][indx][z][id];
 					lngth = Get_Length(wgt, indx);
 
+
 					step2 += lngth;
 					/* Condition factor */
 					stepA += individVERTinfo[icondn_id][k][indx][z][id] * individVERTinfo[istocknums_id][k][indx][z][id];
@@ -356,7 +358,6 @@ void Calc_Size_Mature_And_Condn(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 
 			stockinfo[ssizemat_id][indx][z][id] = step2;
 			stockinfo[scondn_id][indx][z][id] = stepA;
-
 		}
 	}
 
@@ -1072,7 +1073,7 @@ void Calc_PD_Ratio(MSEBoxModel *bm, int z, int id) {
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			if (FunctGroupArray[sp].speciesParams[flagdem_id] < 1) {
-				if (FunctGroupArray[sp].invert_type == PLANKTIVORE)
+				if(FunctGroupArray[sp].speciesParams[flagplankfish_id])
 					/* Planktivorous surface fish biomass */
 					step1 += stockinfo[sbiomass_id][sp][z][id];
 				else if (FunctGroupArray[sp].invert_type == FISH)
@@ -1090,7 +1091,7 @@ void Calc_PD_Ratio(MSEBoxModel *bm, int z, int id) {
 	step2 = 0.0;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			if (FunctGroupArray[sp].invert_type == PLANKTIVORE)
+			if(FunctGroupArray[sp].speciesParams[flagplankfish_id])
 				/* Planktivorous fish biomass */
 				step1 += stockinfo[sbiomass_id][sp][z][id];
 			else if (FunctGroupArray[sp].invert_type == FISH)
@@ -1125,7 +1126,7 @@ void Calc_PD_Ratio(MSEBoxModel *bm, int z, int id) {
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			if (FunctGroupArray[sp].speciesParams[flagdem_id] < 1) {
-				if (FunctGroupArray[sp].invert_type == PLANKTIVORE)
+				if(FunctGroupArray[sp].speciesParams[flagplankfish_id])
 					/* Planktivorous surface fish catch */
 					step1 += stockinfo[stotcatch_id][sp][z][id];
 				else if (FunctGroupArray[sp].invert_type == FISH)
@@ -1143,7 +1144,7 @@ void Calc_PD_Ratio(MSEBoxModel *bm, int z, int id) {
 	step2 = 0.0;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			if (FunctGroupArray[sp].invert_type == PLANKTIVORE)
+			if(FunctGroupArray[sp].speciesParams[flagplankfish_id])
 				/* Planktivorous fish catch */
 				step1 += stockinfo[stotcatch_id][sp][z][id];
 			else if (FunctGroupArray[sp].invert_type == FISH)

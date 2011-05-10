@@ -52,7 +52,7 @@
 Modelling variables for control of processes within the model
 */
 
-int *flagdropeffort = 0, **BoxKeyMap = 0, *MPAKeyMap = 0, *checkedbox = 0, need_discard;
+int *flagdropeffort = 0, *MPAKeyMap = 0, *checkedbox = 0, need_discard;
 
 FPTYPE ***p_fishi = 0, **k_cover = 0, ***Effort_vdistrib = 0, ****p_fish_origi = 0,
 	***EFFORTchange = 0,

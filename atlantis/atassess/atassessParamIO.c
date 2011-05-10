@@ -126,9 +126,9 @@ void readAssessFlagXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	bm->K_num_eweinvert = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "K_num_eweinvert");
 	//bm->K_num_charis = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "K_num_charis");
 
-	if (bm->K_num_eweinvert != (bm->K_num_invert - 3))
-		quit(
-				"The code assumes K_num_eweinvert = K_num_invert - 3 (ignores bacteria and meiobenthos groups). Please reset the parameters to match this assumption\n");
+//	if (bm->K_num_eweinvert != (bm->K_num_invert - 3))
+//		quit(
+//				"The code assumes K_num_eweinvert = K_num_invert - 3 (ignores bacteria and meiobenthos groups). Please reset the parameters to match this assumption\n");
 
 	/* Number of vertebrates with explicit length-weight relationships */
 	bm->K_num_sampleage = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "K_num_sampleage");

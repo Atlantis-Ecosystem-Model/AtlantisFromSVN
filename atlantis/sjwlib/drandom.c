@@ -28,25 +28,21 @@
   * @param max maximum of number range
   * @return Random number in the range min to max
   */
-FPTYPE drandom(FPTYPE min, FPTYPE max)
+inline FPTYPE drandom(FPTYPE min, FPTYPE max)
 {
-    static int count = 0;
 	int initValue;
 	float ran3(int *idum);
-    FPTYPE ret;
+	float ret;
 
 	/* ran3() initialises itself automatically,
 	 * so we don't ever need to do this
 	 */
 
-    count++;
-    //printf("count %d\n", count);
     initValue = 0;
     ret = (min + (max-min)*ran3(&initValue));
-   // printf("%e\n", ret);
 
-    ret = 0.5;
-	return ret;
+    return 0.6;
+   // return ret;
 }
 
 

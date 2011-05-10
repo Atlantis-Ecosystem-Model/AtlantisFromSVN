@@ -105,7 +105,7 @@ FPTYPE Susp_Sed, tot_model_area,
 	H2Otemp, Bact_stim,	current_depth, area_reef, area_flat,
 	area_canyon, area_box, area_soft;
 
-int numwcvar, numepivar, numdiagvar, numfstatvar, first_year, idum, maxspage;
+int numwcvar, numepivar, numdiagvar, numfstatvar, first_year, idum;
 
 /* defining sizes for arrays for preference and fish distribution parameters*/
 int BEDchange_max_num, Tchange_max_num, Schange_max_num, Vchange_max_num;
@@ -165,14 +165,14 @@ int **recover_help = 0, **starve_vert = 0,
 	***MigrateAway = 0, ***MigrateBack = 0, **nSTOCK = 0, **initDATES = 0,
 	*shiftVERTON = 0, *Spawn_Now = 0,
 	*Age_Now = 0, *StartDay = 0, *StartDayOld = 0, *EndDay = 0, *EndDayOld = 0, *Wrap = 0, *WrapOld = 0,
-	*readytospawn = 0, *RecruitPeriod = 0, *RecruitPeriodOld = 0;
+	*readytospawn = 0, *RecruitPeriod = 0, *RecruitPeriodOld = 0, **counted;
 
-FPTYPE ****distrib_VERTICAL;
+//FPTYPE ****distrib_VERTICAL;
 
 
-FPTYPE	*****boxVERTpopratio = 0 ,
+FPTYPE	/******boxVERTpopratio = 0 , */
 	****Migration = 0, ****MigIOBox = 0, ****MigrateIO = 0,
-	****AGEnewden = 0, 	/* Updated in Prepare_Age_Distrib which is called when a group ages. - used to store the normalised spatial distribution of each species cohort. */
+	//****AGEnewden = 0, 	/* Updated in Prepare_Age_Distrib which is called when a group ages. - used to store the normalised spatial distribution of each species cohort. */
 	***AGE_stock_struct_prop = 0, /* Also updated in Prepare_Age_Distrib - used to store the normalised distribution of the cohort species across each stock */
 	****newden = 0,
 	***init_stock_struct_prop = 0,

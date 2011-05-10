@@ -113,7 +113,7 @@ static void Setup_Biased_Sample_Values(MSEBoxModel *bm, FILE *llogfp);
  */
 void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 
-	int i, b, nk, nyr, max_nbs, nkk, numageclass, maxageclass, nsp, maxspage, spage, numyears, numsamples, sp, nf;
+	int i, b, nk, nyr, max_nbs, nkk, numageclass, maxageclass, nsp, numyears, numsamples, sp, nf;
 	FPTYPE max_avail = 0;
 	char convertedXMLFileName[50];
 
@@ -123,13 +123,17 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 	TINY = 1.0e-20;
 	minpool = 1.0e-6;
 
-	/* Build the converted filename */
 	sprintf(convertedXMLFileName, "%s", bm->assessprmIfname);
-	*(strstr(convertedXMLFileName, ".prm")) = '\0';
-	strcat(convertedXMLFileName, ".xml");
 
-	/* Convert the input file to XML */
-	convertAssessToXML(bm, bm->assessprmIfname, convertedXMLFileName);
+	/* If the input file is a prm file convert it to the XML format */
+	if(strstr(bm->assessprmIfname, ".xml") == NULL){
+		/* Build the converted filename */
+		*(strstr(convertedXMLFileName, ".prm")) = '\0';
+		strcat(convertedXMLFileName, ".xml");
+
+		/* Convert the input file to XML */
+		convertAssessToXML(bm, bm->assessprmIfname, convertedXMLFileName);
+	}
 
 	readModelAssessmentParameters(bm, convertedXMLFileName);
 
@@ -251,7 +255,8 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/* Temporary data processing arrays */
 	maxageclass = 0;
 	for (nsp = 0; nsp < bm->K_num_tot_sp; nsp++) {
-		if (FunctGroupArray[nsp].isVertebrate == TRUE) {
+		//if (FunctGroupArray[nsp].isVertebrate == TRUE ) {
+		if (FunctGroupArray[nsp].isVertebrate == TRUE && FunctGroupArray[nsp].speciesParams[flag_id]) {
 			if (!FunctGroupArray[nsp].speciesParams[AgeClassSize_id])
 				quit("%s ageclass size set to 0 in biology.prm correct this and restart (set to 1 if group not active)\n", FunctGroupArray[nsp].groupCode);
 
@@ -263,6 +268,11 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	altavailfood = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
 	availfood = (FPTYPE ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
+
+	//new_altavailfood = (FPTYPE **) alloc2d(2 * bm->K_num_tot_sp, 2 * bm->K_num_tot_sp);
+	//new_availfood = (FPTYPE **) alloc2d(2 * bm->K_num_tot_sp, 2 * bm->K_num_tot_sp);
+
+	contribvert = Util_Alloc_Init_2D_Double(2, bm->K_num_tot_sp, 0.0);
 	biom = (FPTYPE ***) alloc3d(2, bm->nfzones, bm->K_num_tot_sp);
 	globalnums = (FPTYPE ***) alloc3d(2, 2, bm->K_num_tot_sp);
 	nsq = (int ****) i_alloc4d(2, bm->K_num_size, bm->nfzones, bm->K_num_tot_sp);
@@ -302,7 +312,12 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 	permpivot = (int *) i_alloc1d(bm->K_num_tot_sp * 2);
 
 	stomachs = (int **) i_alloc2d(2, bm->K_num_tot_sp);
+	upper = (FPTYPE *) alloc1d(2 * bm->K_num_tot_sp);
+	lower = (FPTYPE *) alloc1d(2 * bm->K_num_tot_sp);
 	zasum = (FPTYPE *) alloc1d(bm->nfzones + 1);
+
+	MultiNom_binIndex = (int *)i_alloc1d(2* bm->K_num_tot_sp);
+	MultiNom_cohortIndex= (int *)i_alloc1d(2* bm->K_num_tot_sp);
 
 	/* Arrays for indices */
 	avgtl = (FPTYPE **) alloc2d(bm->nfzones + 2, 8);
@@ -385,15 +400,7 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 	fprintf(llogfp, "nk: %d\n", nk);
 
 	/* Determine maximum vertebrate ageclass size */
-	maxspage = 0;
-	for (i = 0; i < bm->K_num_tot_sp; i++) {
-		if (FunctGroupArray[i].isVertebrate == TRUE) {
-			spage = (int) (FunctGroupArray[i].speciesParams[AgeClassSize_id]);
-			if (spage > maxspage)
-				maxspage = spage;
-		}
-	}
-	zoneVERTpopratio = (FPTYPE ****) alloc4d(bm->nfzones, maxspage, bm->K_num_max_cohort, bm->K_num_tot_sp);
+	zoneVERTpopratio = (FPTYPE ****) alloc4d(bm->nfzones, bm->maxspage, bm->K_num_max_cohort, bm->K_num_tot_sp);
 
 	/* Setup preference matrix */
 	Set_Preference_Matrix(bm, llogfp);
@@ -589,6 +596,12 @@ void Assess_Free(MSEBoxModel *bm) {
 	free3d(trueTL);
 	free4d(altavailfood);
 	free4d(availfood);
+
+	//free2d(new_altavailfood);
+	//free2d(new_availfood);
+
+
+	free2d(contribvert);
 	free3d(biom);
 	free3d(globalnums);
 	i_free4d(nsq);
@@ -620,6 +633,10 @@ void Assess_Free(MSEBoxModel *bm) {
 	free2d(PBRglobal);
 	i_free1d(permpivot);
 	i_free2d(stomachs);
+	free1d(upper);
+	free1d(lower);
+	i_free1d(MultiNom_binIndex);
+	i_free1d(MultiNom_cohortIndex);
 	free1d(zasum);
 	free2d(avgtl);
 	free1d(cvt);

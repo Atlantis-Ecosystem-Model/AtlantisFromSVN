@@ -760,11 +760,6 @@ enum checkTypes {
 
 #define K_num_sed_type 3
 
-//#define bm->REEFcover_id 6
-//#define bm->FLATcover_id 7
-//#define bm->SOFTcover_id 8
-//#define bm->CANYONcover_id 9
-
 #define aerobic_sed 0
 #define anaerobic_sed 1
 
@@ -970,7 +965,7 @@ enum checkTypes {
 #define debug_general 18	// debug everything
 #define debug_biology_process 20 //print the biology process function parameters
 #define debug_prey_biology_process 21 //print the biology process function parameter
-#define clam_debug 22
+#define clam_debug 22		// debug clam - atlantis linkage
 #define debug_deposit 23	// debug deposition
 #define debug_mL 24			// debug mortality scalar
 /***************************************************************************************************
@@ -1634,6 +1629,7 @@ typedef enum {
 	flag_id,
 	flagactive_id,
 	flagdem_id,
+	flagplankfish_id,
 	fisheater_id,
 	flagrecruit_id,
 	FDMort_id,
@@ -1749,6 +1745,7 @@ typedef enum {
 	num_migrate_id,
 	k_trans_id,
 	age_structured_prey_id,
+	p_split_id,
 	KTUR_id,
 	KIRR_id,
 	vl_id,
@@ -1794,13 +1791,13 @@ typedef enum {
 	use_lever_id,
 	assessDataStream_id,
 	size_scale_id,
+	flag_lim_id,
 	tot_prms
 
 } SPECIES_PARAMS;
 
 typedef enum {
 	mQ_T15_id, mL_T15_id,
-	// num_migrate_id,
 	Time_Spawn_id,
 	Time_Age_id,
 	mL_id,
@@ -2881,23 +2878,9 @@ typedef struct {
 	/*@{*/
 	int npss; /**< Number of point source/sinks */
 	PointSourceSink *pss; /**< List of point source/sinks */
-	//	FPTYPE ***pss_mult;         /**< Multiplier for gradually inc/dec nutrient inputs */
-	//	int    ***pss_period;       /**< Period over which point source nutrients inc/dec */
-	//	int    ***pss_start;       	/**< Day increase/decreas of nutrients will begin */
-	//	int    *pssNumChanges;  	/**< The number of nutrient changes for each point source.. */
-	//	int    maxNumPssChanges;	/**< The max number of changes */
+
 	int pulsechange; /**< Switch to turn pulse of nutrient change on */
 	int nutrientChange; /**< Switch to turn pulse of nutrient change on */
-	//	int 	maxPSSVariables;	/**< The maximum number of variables that are defined in any point source input */
-	////	FPTYPE *nut_mult2;       	/**< Multiplier for second round of gradually inc/dec nutrient inputs */
-	////	int    *pss_period2;     	/**< Period over which second round of point source nutrients inc/dec */
-	////	int    *pss_start2;      	/**< Day second round of increase/decreas of nutrients will begin */
-	////	int    change2;         	/**< Switch to turn second gradual nutrient change on */
-	//
-	//
-	//    int    ***psschange;  		/**< array of flags indicating whether pss can be scaled.
-	//								 A value per variable in each point source input file*/
-	//	/*@}*/
 
 	/**@name
 	 * Precipitation and evaporation
@@ -2971,22 +2954,23 @@ typedef struct {
 
 	int K_num_bed_types; /**< Total number of seabed types in the model */
 	int K_num_cover_types; /**< Total number of benthic habitat (cover) types in the model */
-	//int K_num_cohorts;     /**< Total number of vertebrate cohorts in the model */
 	int K_num_max_cohort; /**< The maximum number of cohorts in the model */
-	int K_num_invmig; /**< Total number of invertebrate migrant groups in the model */
+	//int K_num_invmig; /**< Total number of invertebrate migrant groups in the model */
 	int K_num_migout; /**< Total number of migrant groups in the model */
 	int K_num_tot_sp; /**< Total number of groups in the model with no juvenile invertebrates */
 	int K_num_vert_sp; /**< Total number of vertebrate groups in the model */
 	int K_num_stocks_per_sp; /**< Maximum number of stocks per vertebrate group in the model */
-	int K_num_invert; /**< Total number of invertebrate groups in the model */
-	int K_num_invcohorts; /**< Total number of invertebrate cohorts for age structured
-	 invertebrates like cephalopods and prawns */
+	//int K_num_invert; /**< Total number of invertebrate groups in the model */
+	//int K_num_invcohorts; /**< Total number of invertebrate cohorts for age structured
+	// invertebrates like cephalopods and prawns */
 	int K_num_physiochem; /**<Total number of physiochemical properties */
 	int K_num_homerange; /**< Total number of home ranges */
+	int maxspage;
 
 	int K_num_reg; /* Number of biomass reporting regions */
 	int K_num_active_reg; /* Number of active managment or biomass reporting regions (rather than max number needed for read-in */
 	int DIN_id; /* ID of entry in totbiom and totfishpop arrays for DIN
+
 
 	 - for overall total "stock size" output record keeping purposes */
 	/*@}*/
@@ -3068,34 +3052,14 @@ typedef struct {
 	 (for finer scale ontogentic shifts in prey availability) */
 	FPTYPE ****pSPFCeat; /**< Array of availability of catch as prey */
 	FPTYPE ****pSPVERTeat; /**< Array of diet availability to vertebrates and invertebrates that eat fish. */
-	//	FPTYPE *INVERT_PREYeaten; /**< Array of consumed invertebrates in latest time-step */
-	//	FPTYPE **INVERT_PREYeatenGlobal; /**< Array of consumed invertebrates carried through
-	//										adaptive time-steps for those groups that only
-	//										act on it_count == 1 (from variable speed splitting) */
-
-	//FPTYPE **VERT_PREYeaten; /* Array of consumed vertebrates in latest time-step */
 	FPTYPE ****distrib; /* Array of vertebrate distributions in each quarter */
-	//	FPTYPE **NutsProd;			 /* Array of nutrients produced in current time-step */
-	//	FPTYPE **NutsLost;			 /* Array of nutrients lost in current time-step */
-	//	FPTYPE ***NutsProdGlobal;	 /* Array of nutrients produced only in it_count == 1
-	//
-	//									that need to carry through adaptive time-steps */
-	//	FPTYPE ***NutsLostGlobal;	 /**< Array of nutrients lost only in it_count == 1
-	//									that need to carry through adaptive time-steps */
-	//	FPTYPE **DetritusProd;		 /**< Array of detritus produced in latest time-step */
-	//	FPTYPE **DetritusLost;		 /**< Array of detritus lost in latest time-step */
-	//	FPTYPE ***DetritusProdGlobal; /**< Array of detritus produced only in it_count == 1
-	//								  that need to carry through adaptive time-steps */
-	//	FPTYPE ***DetritusLostGlobal; /**< Array of detritus lost only in it_count == 1
-	//								  that need to carry through adaptive time-steps */
-
 	FPTYPE ****tempVERTpopratio; /**< Ratio of age classes within age phases (store it here so
 	 can use it in assessment library) */
 
-	FPTYPE ****agingVERT; /* Storage for newly aged vertebrates */
+	//FPTYPE ****agingVERT; /* Storage for newly aged vertebrates */
 	FPTYPE **agingMIG; /* Storage for newly aged vertebrates in migration array */
 	//FPTYPE **C_spVERT;			/* Clearance rates for vertebrates */
-	FPTYPE **FSPB; /* Spawning ogives for vertebrates */
+	//FPTYPE **FSPB; /* Spawning ogives for vertebrates */
 	//FPTYPE **mum_spVERT;		/* Growth rates for vertebrates */
 	FPTYPE **recruit_hdistrib; /* Spatial distribution for vertebrate recruits */
 	FPTYPE ***mS; /* Additional seasonal mortality rates for vertebrates */
@@ -3112,19 +3076,10 @@ typedef struct {
 	FPTYPE **reg_prop; /* Biomass split between reporting regions for reporting of biomass output */
 	FPTYPE **initreg_prop; /* Inital split of biomasses between reporting regions for biomass output */
 	FPTYPE **lastreg_prop; /* Inital split of biomasses between reporting regions for biomass output */
-
-	//int *PREYid;				/* ID for prey groups - used for calculating overall biomasses */
-	//int *SPtoGUILD;				/* Mapping from species ID to guild ID */
-	//int *GUILDtoSP;				/* Mapping from guild ID to species ID */
 	int *regID; /* ID for each box indicating which biomass reporting region it is in */
 	int ***HABITATlike; /* Habitat preferences */
-	//int *SPnid2guild;			/* ID mapping of vertebrate forage ids to guild ids */
-	//int *SPmove2guild;			/* ID mapping of invertebrate movement ids to guild ids */
 	int **stock_struct; /* Array mapping stocks to boxes */
 	int **v_stock_struct; /* Array mapping stocks to layers */
-
-	//	char **spNAME;			    /**< Array of species names (as strings so meaningful codes
-	//								   output in error and log messages) */
 
 	FPTYPE ***HomeRangeTotal; /**< Array of total numbers of each species in each home range */
 
@@ -3487,8 +3442,8 @@ typedef struct {
 	 * Assessment model parameters
 	 */
 	/*@{*/
-	FPTYPE ****SizeCatch; /**< Sampled catch */
-	FPTYPE ****SizeDiscard; /**< Sampled discards */
+	//FPTYPE ****SizeCatch; /**< Sampled catch */
+	//FPTYPE ****SizeDiscard; /**< Sampled discards */
 
 	/**@name
 	 * Globals to do with calculating system wide indicator values
@@ -3721,7 +3676,8 @@ typedef struct {
 } MSEBoxModel;
 
 typedef struct {
-	char *name; /* Name of tracer/epibenthos */
+	//char *name; /* Name of tracer/epibenthos */
+	char name[100]; /* Name of tracer/epibenthos */
 	int *index; /* pointer to tracer/epibenthos index */
 	int Flux; /* flag of diagonostic variable, 1=yes, 0=no */
 	int Tol; /* flag of tolerance checking variable, 1=yes, 0=no,
@@ -3775,6 +3731,7 @@ void read_bm_ts_rewind(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_unit
 		...));
 
 void readRunParams(char *name, MSEBoxModel *bm);
+int Util_Read_Run_XML( MSEBoxModel *bm, char *name);
 void readSourceSink(char *name, MSEBoxModel *bm);
 void writeBMEpiData(int fid, int dump, MSEBoxModel *bm, int dtype);
 void writeBMEpiInfo(int fid, MSEBoxModel *bm, int dtype);

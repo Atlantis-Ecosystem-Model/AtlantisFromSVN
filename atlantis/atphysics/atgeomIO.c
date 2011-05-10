@@ -689,9 +689,7 @@ void parseProjectionString(MSEBoxModel *bm, FILE *fp)
 {
 	 char buf[200];
 	 int  buflen = 200;
-	 //char *valueStr;
-	// char **str = c_alloc2d(10, 100);
-	 char str[100][10];// = c_alloc2d(10, 100);
+	 char str[100][10];
 	 int count = 0;
 
 	 /* read in the line from the input file */

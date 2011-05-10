@@ -253,6 +253,7 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp) {
 	/* Run biological process */
 	Box_Bio_Process(bm, pBox, dt, llogfp);
 
+
 	return;
 }
 
@@ -703,6 +704,8 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 	//	fprintf(llogfp, "tracerValue = %e, fluxValue = %e\n", tracerValue, fluxValue);
 	//	printf("tracerValue = %e, fluxValue = %e\n", tracerValue, fluxValue);
 
+//	fprintf(bm->logFile, "max_del = %e, ind_unstable_var = %d, tracerValue = %e, fluxValue = %e\n",
+//			max_del, ind_unstable_var, tracerValue, fluxValue);
 	/* Set a new time step size */
 	*dtsz = RelTol / max_del;
 
@@ -837,6 +840,9 @@ static void Copy_WC_Tracers(MSEBoxModel *bm, FPTYPE *localWCTracers, FPTYPE *loc
 			localWCTracers[i] = bm->boxes[bm->current_box].tr[bm->current_layer][i];
 		}
 
+		//fprintf(bm->logFile, "%s - bm->atEcologyModule->localTracer[i] = %.20e\n",Varname[i], localWCTracers[i]);
+
+
 		if (!(_finite(localWCTracers[i]))) {
 			quit("Copy_WC_Tracers - day: %e, box: %d, layer: %d %s (%d) localpool set to: %e.\n",
 					bm->dayt, bm->current_box, bm->current_layer, Varname[i], i,
@@ -879,6 +885,9 @@ static void Copy_EPI_Tracers(MSEBoxModel *bm, FPTYPE *localTracers, FPTYPE *loca
 		else
 			localTracers[i] = bm->boxes[bm->current_box].epi[i];
 		localFlux[i] = 0;
+
+		//fprintf(bm->logFile, "%s - bm->atEcologyModule->localEpi[i] = %.20e\n",Varname[i], localTracers[i]);
+
 
 		if (!(_finite(localTracers[i]))) {
 			quit("Copy_EPI_Tracers - day: %e, box: %d, layer: %d %s localpool set to: %e.\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i],
@@ -1044,7 +1053,7 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, FPTYPE tsz, BoxLay
 		}
 
 		if (verbose > 1)
-			fprintf(llogfp, "dtsz: %e, time_left: %e\n", dtsz, time_left);
+			fprintf(llogfp, "dtsz: %.20e, time_left: %e\n", dtsz, time_left);
 
 		/** Update mortality estimates */
 		Accumulate_Mortality_Estimates(bm, dtsz, llogfp);
@@ -1134,7 +1143,6 @@ static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, FPTYPE dtsz, FILE *l
 			bm->calcFnum[prey][expect_id] += bm->calcFnum[prey][current_id] * bm->dt;
 			bm->calcFnum[prey][current_id] = 0;
 
-			//fprintf(bm->logFile, "bm->calcMnum[prey][expect_id] = %e\n", bm->calcMnum[prey][expect_id]);
 		} else {
 			for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 				bm->calcMnumPerPred[prey][pred][expect_id] += bm->calcMnumPerPred[prey][pred][current_id] * dtsz;
@@ -1151,7 +1159,6 @@ static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, FPTYPE dtsz, FILE *l
 				bm->calcFnum[prey][expect_id] += bm->calcFnum[prey][current_id] * bm->dt;
 				bm->calcFnum[prey][current_id] = 0;
 			}
-			//fprintf(bm->logFile, "bm->calcMnum[prey][expect_id] = %e\n", bm->calcMnum[prey][expect_id]);
 		}
 	}
 

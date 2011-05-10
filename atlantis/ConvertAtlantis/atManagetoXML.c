@@ -166,6 +166,7 @@ void FisheriesEffortDistributionXML(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 		quit("FisheriesEffortDistributionXML - Failed to get the index value %s\n", fisheryStr);
 
 	fisheryNode = Util_XML_Get_Or_Create_Node(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[fisheryIndex].fisheryCode);
+
 	sprintf(stockStr, "season%d", index);
 	Util_XML_Set_Node_Value(ATLANTIS_TEMPORAL_ATTRIBUTE, fisheryNode, stockStr, valueStr);
 }

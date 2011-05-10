@@ -31,6 +31,7 @@ FPTYPE ****DISCRDchange;
 FPTYPE **CatchSum;
 int *checkedBox;
 FPTYPE **TotCumCatch;
+int **BoxKeyMap;
 
 int **FisherySpeciesCatchFlags; /* Array to hold a flag for each fishery/species combinations to indicate which species are fished by which fisheries */
 

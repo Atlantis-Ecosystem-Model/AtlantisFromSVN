@@ -519,9 +519,9 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 						for (ij = 0; ij < FunctGroupArray[k].numCohorts; ij++) {
 							for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 								/* Cumulative catch size data  */
-								biolVERTinfo[bcatchnums_id][k][ij][b] += bm->SizeCatch[k][ij][nf][b];
+								biolVERTinfo[bcatchnums_id][k][ij][b] += FunctGroupArray[k].SizeCaught[ij][nf][b];
 								/* Cumulative discards size data */
-								biolVERTinfo[bdiscards_id][k][ij][b] += bm->SizeDiscard[k][ij][nf][b];
+								biolVERTinfo[bdiscards_id][k][ij][b] += FunctGroupArray[k].SizeDiscard[ij][nf][b];
 							}
 						}
 					}

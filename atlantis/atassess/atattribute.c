@@ -454,8 +454,17 @@ void Charismatic_Attributes(MSEBoxModel *bm, FILE *ofp) {
 
 					nsubages = (int) (ceil(FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
 					for (naa = 0; naa < nsubages; naa++) {
+						FPTYPE v = drandom(0.0, 1.0);
 						/* Assume animal uniformly distributed in age class - may not be right! */
-						cage = (int) (floor((chrt + drandom(0.0, 1.0)) * FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
+						//cage = (int) (floor((chrt + v) * FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
+
+						//TODO Check with beth about changing to a round instead of a floor.
+						cage = (int) (round((chrt + v) * FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
+//						fprintf(bm->logFile, "sp = %d, chrt = %d, naa = %d, cage = %d, v = %e\n", sp, chrt, naa, cage, v);
+//
+//						fprintf(bm->logFile, "value = %e\n", ((chrt + v) * FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
+
+
 						ninsubage = nraw / nsubages;
 						Length_Age_Key(bm, z, indx, cmaxsize, lngth, cage, cmaxage, ninsubage, attrib_id);
 					}
@@ -482,7 +491,9 @@ void Charismatic_Attributes(MSEBoxModel *bm, FILE *ofp) {
 						stockinfo[seat_id][sp][z][attrib_id] += raw * samplearea[bb];
 					}
 				}
+				//abort();
 			}
+			//abort();
 		}
 
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -1025,6 +1036,24 @@ static void Add_Diet_Info(MSEBoxModel *bm, FPTYPE ****targetArray, FPTYPE ****di
 		}
 	}
 }
+
+//static void Add_Diet_Info(MSEBoxModel *bm, FPTYPE ****targetArray, FPTYPE **dietArray) {
+//	int prey, preyStage, pred, predStage;
+//
+//	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+//		if (FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isPredator == TRUE) {
+//			for (predStage = 0; predStage < K_num_invageclass; predStage++) {
+//				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+//					if (FunctGroupArray[prey].isAssessed == TRUE) {
+//						for (preyStage = 0; preyStage < K_num_invageclass; preyStage++) {
+//							targetArray[pred][predStage][prey][preyStage] += dietArray[pred * (predStage + 1)][prey * (preyStage + 1)];
+//						}
+//					}
+//				}
+//			}
+//		}
+//	}
+//}
 /**
  *  \brief Calculate the overall diet composition matrix.
  */
@@ -1072,10 +1101,12 @@ void Calculate_Real_Stomachs(MSEBoxModel *bm, FILE *ofp) {
 		if (d < bm->cdz) {
 			/* Inshore diets */
 			Add_Diet_Info(bm, intruediet, availfood);
+			//Add_Diet_Info(bm, intruediet, new_availfood);
 
 		} else {
 			/* Offshore diets */
 			Add_Diet_Info(bm, offtruediet, availfood);
+			//Add_Diet_Info(bm, offtruediet, new_availfood);
 		}
 	}
 

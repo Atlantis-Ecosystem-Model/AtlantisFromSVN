@@ -298,7 +298,6 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp) {
 			for (i = 0; i < 3; i++)
 				sampleprocess[i][z][sample_id] /= correct_size;
 			/* Biomass */
-			//for(i=0; i<bm->K_num_invert+bm->K_num_detritus; i++)
 			for (i = 0; i < bm->K_num_tot_sp; i++) {
 				if (FunctGroupArray[i].isVertebrate == FALSE) {
 					if (FunctGroupArray[i].isDetritus == TRUE) {
@@ -331,7 +330,7 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp) {
 			for (i = 0; i < 3; i++)
 				fprintf(ofp, "sampleprocess[%d][%d]: %e\n", i, z, sampleprocess[i][z][sample_id]);
 			/* Biomass */
-			for (i = 0; i < bm->K_num_invert + bm->K_num_detritus; i++) {
+			for (i = 0; i < bm->K_num_tot_sp; i++) {
 				if (FunctGroupArray[i].isVertebrate == FALSE) {
 					if (FunctGroupArray[i].isDetritus == TRUE) {
 						detIndex = i + bm->K_num_detritus - bm->K_num_tot_sp;
@@ -1501,7 +1500,6 @@ void Sort_Length_Weight(MSEBoxModel *bm, int casetype, int flag, int ni, int z, 
 			switch (flag) {
 			case 0:
 				sizebins[ni][i][z][k][casetype][id] += num;
-
 				break;
 			case 1:
 				sizebins[sizeweight_id][i][z][k][casetype][id] += w * num;

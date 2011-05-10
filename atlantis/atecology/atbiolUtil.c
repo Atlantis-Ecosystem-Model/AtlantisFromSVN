@@ -48,17 +48,12 @@ void Init_Invert_Properties(MSEBoxModel *bm){
 		if (FunctGroupArray[guild].isVertebrate == FALSE){
 			/* Primary Production Properties */
 			FunctGroupArray[guild].invertProps->chl = 0.0;
-			FunctGroupArray[guild].invertProps->hN = 0.0;
+			//FunctGroupArray[guild].invertProps->hN = 0.0;
 			FunctGroupArray[guild].invertProps->maxPhagotrophy = 0.0;
 
-			FunctGroupArray[guild].invertProps->uptakeFe = 0.0;
-			FunctGroupArray[guild].invertProps->uptakeNH = 0.0;
 			FunctGroupArray[guild].invertProps->uptakeDR = 0.0;
 			FunctGroupArray[guild].invertProps->uptakeDL = 0.0;
 
-			FunctGroupArray[guild].invertProps->uptakeNO = 0.0;
-			FunctGroupArray[guild].invertProps->uptakeSi = 0.0;
-			FunctGroupArray[guild].invertProps->grazeTot = 0.0;
 			FunctGroupArray[guild].invertProps->nitrif = 0.0;
 			FunctGroupArray[guild].invertProps->remin = 0.0;
 			FunctGroupArray[guild].invertProps->brokenDown = 0.0;
@@ -81,10 +76,12 @@ void Init_Invert_Properties(MSEBoxModel *bm){
 				if(it_count == 1){
 					FunctGroupArray[guild].processProps[cohort].deadGlobal = 0.0;
 				}
-			}
 
-			/* Invert Activities properties */
-			FunctGroupArray[guild].invertProps->transDR = 0.0;
+				FunctGroupArray[guild].processProps[cohort].transDR = 0.0;
+				FunctGroupArray[guild].processProps[cohort].uptakeNH = 0.0;
+				//FunctGroupArray[guild].processProps[cohort].uptakeNO = 0.0;
+				//FunctGroupArray[guild].processProps[cohort].uptakeSi = 0.0;
+			}
 		}
 	}
 }

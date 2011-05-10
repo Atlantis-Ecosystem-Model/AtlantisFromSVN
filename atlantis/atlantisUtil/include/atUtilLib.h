@@ -29,6 +29,7 @@ extern int *groupEatOrder;
 extern int *groupMovementOrder;
 extern int *TLorder;
 extern int *TLorder2;
+extern int *TLorder3;
 extern int *wcOrder;
 extern int *sedOrder;
 extern int *epiOrder;
@@ -98,6 +99,7 @@ int Util_Read_Fishery_Defs(MSEBoxModel *bm, char *fileName, FILE *llogfp);
  * XML util functions
  */
 FPTYPE Util_XML_Read_Value(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr doc, int entry_type, char *valueName);
+int Util_XML_Get_Value_Time(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, FPTYPE *val);
 
 /* General purpose functions */
 xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr cur, char *valueName, char *comment, char *units, int type,

@@ -116,7 +116,7 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 					TotCumCatch[sp][n] += bm->Discards[ij][sp][n];
 
 					/**/
-					//	if((k == FPO_id) && (bm->RecCatch[n][k] > 0))
+					//	if((k == FPO_id) && (bm->Discards[n][k] > 0))
 					//					fprintf(llogfp, "Time: %e, %s %s box-%d TotCumCatch: %e Discards: %e \n",
 					//					bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[n].fisheryCode, ij,
 					//					TotCumCatch[sp][n] * bm->X_CN * mg_2_kg,
@@ -346,34 +346,33 @@ void Harvest_Set_Fishery_Active(MSEBoxModel *bm, FILE *llogfp) {
  *	impacted by fishing and then determines the numbers caught and discarded.
  *	It incorporates fishing induced incidental mortality on fish and invertebrates.
  */
-void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE SC, FPTYPE RC, FPTYPE NUMS, FPTYPE **FishingRes,
+int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE SC, FPTYPE RC, FPTYPE NUMS, FPTYPE **FishingRes,
 		FPTYPE *numsdead, FPTYPE *waste) {
 	FPTYPE w_on_a, li_a, li_b, wi, li, loadDetFC, FCtoDR, SPtoFC, fishing, age_catch, discards, Wgt, Dens, Biom, deadnums, age_discard, vert_scale,
 			gear_change_scale, discard_change_scale, survivors, quota, prop_dis_dead, flagrecfish, fishery_start, fishery_end, loadFC, mpa_losses;
-	int i, j, nf, sp, stage, age_mat, flagspfish, flagmanage, flagimposecatch, boxkey_id;
+	int i, j, nf, sp, stage, age_mat, flagspfish,/* flagmanage, */flagimposecatch, boxkey_id;
 	int do_debug = 0, do_debug_dis = 0, do_debug_orig = 0, do_debug_dis_orig = 0, do_debug_econ = 0, do_debug_econ_orig = 0;
 	int depend_dis;
 
 	/* Comment out the debug flags for speed - only uncomment as needed */
-	if (((bm->debug == debug_fishing) || (bm->debug == debug_histfishing)) && ((guildcase == bm->which_check) || (bm->which_check >= not_tracking_flux))
-			&& ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt <= bm->checkstop)) {
-		do_debug_orig = 1;
-	} else
-		do_debug_orig = 0;
+	if( ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt
+			<= bm->checkstop) ){
+		if (((bm->debug == debug_fishing) || (bm->debug == debug_histfishing)) && ((guildcase == bm->which_check) || (bm->which_check >= not_tracking_flux))) {
+			do_debug_orig = 1;
+		} else
+			do_debug_orig = 0;
 
-	do_debug_orig = 1;
-	if ((bm->debug == debug_discard) && ((guildcase == bm->which_check) || (bm->which_check >= not_tracking_flux)) && ((bm->current_box == bm->checkbox)
-			|| (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt <= bm->checkstop)) {
-		do_debug_dis_orig = 1;
-	} else
-		do_debug_dis_orig = 0;
+		if ((bm->debug == debug_discard) && ((guildcase == bm->which_check) || (bm->which_check >= not_tracking_flux))) {
+			do_debug_dis_orig = 1;
+		} else
+			do_debug_dis_orig = 0;
 
-	if ((((bm->debug == debug_econeffort) && (!bm->debug_it)) || (bm->debug == debug_econ)) && ((guildcase == bm->which_check) || (bm->which_check
-			== not_tracking_flux)) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt
-			<= bm->checkstop)) {
-		do_debug_econ_orig = 1;
-	} else
-		do_debug_econ_orig = 0;
+		if ((((bm->debug == debug_econeffort) && (!bm->debug_it)) || (bm->debug == debug_econ)) && ((guildcase == bm->which_check) || (bm->which_check
+				== not_tracking_flux))) {
+			do_debug_econ_orig = 1;
+		} else
+			do_debug_econ_orig = 0;
+	}
 
 	//fprintf(llogfp,"Time: %e, %s, do_debug_orig: %d (debug: %d which_check: %s, checkbox: %d, checkstart: %e, checkstop: %e\n",
 	//	bm->dayt, bm->spNAME[guildcase], do_debug_orig, bm->debug, bm->spNAME[bm->which_check], bm->checkbox, bm->checkstart, bm->checkstop);
@@ -410,8 +409,6 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 	*waste = 0.0;
 	*numsdead = 0.0;
 
-	li_a = FunctGroupArray[guildcase].speciesParams[li_a_id];
-	li_b = 1.0 / (FunctGroupArray[guildcase].speciesParams[li_b_id] + small_num);
 	age_mat = (int) (FunctGroupArray[guildcase].speciesParams[age_mat_id]);
 	flagspfish = (int) (FunctGroupArray[guildcase].speciesParams[flagfish_id]);
 
@@ -424,6 +421,8 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 
 	/* Convert model weight (mg AFDSW) into g wet weight and then length in cm */
 	if (FunctGroupArray[guildcase].isVertebrate == TRUE) {
+		li_a = FunctGroupArray[guildcase].speciesParams[li_a_id];
+		li_b = 1.0 / (FunctGroupArray[guildcase].speciesParams[li_b_id] + small_num);
 		wi = (Wgt * k_wetdry * bm->X_CN) / 1000.0;
 		w_on_a = wi / (li_a + small_num);
 		li = pow(w_on_a, li_b);
@@ -443,18 +442,14 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 
 	if (!bm->flagincidmort && !flagspfish && !bm->flagfinfish) {
 		/* Nothing to actually do so stop now */
-		return;
+		return FALSE;
 	}
 
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-		gear_change_scale = 1.0;
-		discard_change_scale = 1.0;
-		SPtoFC = 0;
-		flagrecfish = (int) (bm->FISHERYprms[nf][flagrecfish_id]);
-		flagmanage = (int) (bm->FISHERYprms[nf][flagmanage_id]);
+
 		fishery_end = bm->FISHERYprms[nf][tEnd_id];
 		fishery_start = bm->FISHERYprms[nf][tStart_id];
-		prop_dis_dead = bm->SP_FISHERYprms[guildcase][nf][incidmort_id];
+
 
 		/* Check if fishery even allowed - fishery may not have started yet or may have been
 		 ended by legislation (e.g. international fisheries kicked out of EEZ
@@ -462,24 +457,43 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 		if ((bm->dayt < fishery_start) || (bm->dayt > fishery_end))
 			continue;
 
-		if (do_debug_orig && (bm->which_fleet < bm->K_num_fisheries)) {
-			if (bm->which_fleet == nf)
-				do_debug = 1;
-			else
-				do_debug = 0;
-		} else if (do_debug_orig) {
-			/* As must mean which fleet >= K_num_fisheries */
+		gear_change_scale = 1.0;
+		discard_change_scale = 1.0;
+		SPtoFC = 0;
+		flagrecfish = (int) (bm->FISHERYprms[nf][flagrecfish_id]);
+		//flagmanage = (int) (bm->FISHERYprms[nf][flagmanage_id]);
+		prop_dis_dead = bm->SP_FISHERYprms[guildcase][nf][incidmort_id];
+
+		if(do_debug_orig && (bm->which_fleet == nf || bm->which_fleet >= bm->K_num_fisheries)){
 			do_debug = 1;
+		}else{
+			do_debug = 0;
 		}
-		if (do_debug_dis_orig && (bm->which_fleet < bm->K_num_fisheries)) {
-			if (bm->which_fleet == nf)
-				do_debug_dis = 1;
-			else
-				do_debug_dis = 0;
-		} else if (do_debug_dis_orig) {
-			/* As must mean which fleet >= K_num_fisheries */
+
+//		if (do_debug_orig && (bm->which_fleet < bm->K_num_fisheries)) {
+//			if (bm->which_fleet == nf)
+//				do_debug = 1;
+//			else
+//				do_debug = 0;
+//		} else if (do_debug_orig) {
+//			/* As must mean which fleet >= K_num_fisheries */
+//			do_debug = 1;
+//		}
+
+		if(do_debug_dis_orig && (bm->which_fleet == nf || bm->which_fleet >= bm->K_num_fisheries)){
 			do_debug_dis = 1;
+		}else{
+			do_debug_dis = 0;
 		}
+//		if (do_debug_dis_orig && (bm->which_fleet < bm->K_num_fisheries)) {
+//			if (bm->which_fleet == nf)
+//				do_debug_dis = 1;
+//			else
+//				do_debug_dis = 0;
+//		} else if (do_debug_dis_orig) {
+//			/* As must mean which fleet >= K_num_fisheries */
+//			do_debug_dis = 1;
+//		}
 
 		//if(do_debug_econ_orig && (bm->which_fleet < bm->K_num_fisheries)){
 		if (do_debug_econ_orig && (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model)) {
@@ -524,7 +538,7 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 		/* Fisheries discarding - assumes all discards are dead
 		 * This is the proportion caught that is discarded
 		 */
-		loadDetFC = Get_Discards(bm, guildcase, chrt, stage, nf, do_debug, do_debug_econ, flagimposecatch, boxkey_id, Biom, li, vert_scale, loadFC, &SPtoFC,
+		loadDetFC = Get_Discards(bm, guildcase, chrt, stage, nf, do_debug, do_debug_econ, do_debug_dis, flagimposecatch, boxkey_id, Biom, li, vert_scale, loadFC, &SPtoFC,
 				&quota, mpa_losses, llogfp);
 
 		/* Calculate total discards - minus any that are discarded and survive the experience */
@@ -610,7 +624,7 @@ void Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase
 	/* Return total number dead */
 	*numsdead = deadnums;
 
-	return;
+	return TRUE;
 
 }
 
