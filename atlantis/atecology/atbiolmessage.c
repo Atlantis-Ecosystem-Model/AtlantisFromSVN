@@ -112,6 +112,12 @@ void  Starve_Notice(MSEBoxModel *bm, FILE *llogfp) {
  *	Assumes that call_type of 0 wants info across the model domain, and
  *	a call_type of 1 is box specific
  *
+ *	call_type
+ *		-2 - Indicated that the model is coming to an end.
+ *		-1 - The annual call.
+ *		0 - Non-annual call
+ *		1 - Box specific information.
+ *
  *****************************************************************************/
 void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 
@@ -187,7 +193,6 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
             }
         }
 
-
 		/** Work out the total biomass in the model domain for all groups, the biomass
         per box for the groups targeted by fisheries and the ecological indicators **/
 
@@ -198,7 +203,6 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
         bm->ecolindx[InfEpi_id] = 0;
         bm->ecolindx[coverindx_id] = 0;
         coverindx = 0;
-
 
         for (ij=0; ij<ncells; ij++) {
             nreg = bm->regID[ij];
@@ -280,8 +284,7 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 										bm->reg_prop[sp][nreg] += biomass;
 									}
 									break;
-
-						 }
+							 }
 						}
 					}
 
@@ -381,14 +384,22 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                     fprintf(llogfp,"\n");
                 }
 
-                if (bm->t > bm->tsumoutnext || bm->t > bm->tstop - 86400.0) {
+                if (bm->t >= bm->tsumoutnext && bm->t > 0){
+                	 /* Added for 2-03-2011 For Gary Griffith to enable advanced analysis */
+					if (flagstockout != 2){
+						Write_VirginBiom(bm);
+					}
+                }
+
+                if (bm->t >= bm->tsumoutnext || bm->t > bm->tstop - 86400.0) {
+                //if (bm->t > bm->tsumoutnext || bm->t > bm->tstop - 86400.0) {
                     /* Every tsumout days of the run give stock state summary */
                     flagstockout = 1;
                     bm->tsumoutnext = bm->t + bm->tsumout;
+
                 }
             }
         }
-
 
         /* If annual call write to Biom.txt file */
         if (flagstockout == 2) {
@@ -463,11 +474,6 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
  *****************************************************************************/
 void Write_VirginBiom(MSEBoxModel *bm)
 {
-//    static FILE *vbiomfp = NULL;
-//    static FILE *vbiomRfp = NULL;
-//    static FILE *SSBfp = NULL;
-//    static FILE *yoyfp = NULL;
-
     if ( verbose )
         fprintf(stderr,"Writing relative biomass output (instead of puting it in a logfile)\n");
 
