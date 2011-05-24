@@ -3356,6 +3356,7 @@ typedef struct
 	char    econprmIfname[BMSLEN];   /**< economics model parameter file */
 	char    functionGroupIfname[BMSLEN];   /**< functional group parameter file */
 	char    CLAMLinkageprmIfname[BMSLEN];   /**< The parameter file for the CLAM linkage code */
+	char	destFolder[BMSLEN];			/**< Destination folder */
 	double  clamDay;
 
 	char    startfname[BMSLEN];		 /**< output base name - readin from command line and

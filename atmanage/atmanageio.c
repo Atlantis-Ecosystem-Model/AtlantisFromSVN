@@ -103,7 +103,7 @@ FILE * initAnnCatchFile(MSEBoxModel *bm)
 	printf("Creating %s\n",fname);
 
     /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("initAnnCatchFile: Can't open %s\n",fname);
 
     /** Column definitions **/
@@ -142,7 +142,7 @@ FILE * initAnnRecCatchFile(MSEBoxModel *bm)
 	printf("Creating %s\n",fname);
 
     /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initAnnRecCatchFile: Can't open %s\n",fname);
 
     /** Column definitions **/
@@ -173,7 +173,7 @@ FILE * initAnnDiscardFile(MSEBoxModel *bm)
 	printf("Creating %s\n",fname);
 
     /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initAnnDiscardFile: Can't open %s\n",fname);
 
     /** Column definitions **/
@@ -204,7 +204,7 @@ FILE * initAnnCatchPerFisheryFile(MSEBoxModel *bm)
 	printf("Creating %s\n",fname);
 
     /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initAnnCatchFile: Can't open %s\n",fname);
 
     /** Column definitions **/
@@ -235,7 +235,7 @@ FILE * initAnnDiscardPerFisheryFile(MSEBoxModel *bm)
 	printf("Creating %s\n",fname);
 
     /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initAnnDiscardFile: Can't open %s\n",fname);
 
     /** Column definitions **/
@@ -266,7 +266,7 @@ FILE * initAnnEffortFile(MSEBoxModel *bm)
 	printf("Creating %s\n",fname);
 
     /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initAnnEffortFile: Can't open %s\n",fname);
 
     /** Column definitions **/
@@ -294,7 +294,7 @@ FILE * initAnnTACFile(MSEBoxModel *bm)
 	printf("Creating %s\n",fname);
 
     /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initAnnTACFile: Can't open %s\n",fname);
 
     /** Column definitions **/
@@ -325,7 +325,7 @@ FILE * initAnnBrokenStickFile(MSEBoxModel *bm){
 	printf("Creating %s\n",fname);
 
     /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("initAnnBrokenStickFile: Can't open %s\n",fname);
 
     /** Column definitions **/

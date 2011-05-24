@@ -76,7 +76,7 @@ FILE * initEconIndFile(MSEBoxModel *bm)
 	printf("Creating %s\n",fname);
 
     /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initEconMeasFile: Can't open %s\n",fname);
 
     /** Column definitions **/
@@ -166,7 +166,7 @@ FILE * initEffortScheduleFile(MSEBoxModel *bm)
 	printf("Creating %s\n",fname);
 
     /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initEffortScheduleFile: Can't open %s\n",fname);
 
     /** Column definitions **/
@@ -191,7 +191,7 @@ FILE * initRealEffortScheduleFile(MSEBoxModel *bm)
 	printf("Creating %s\n",fname);
 
     /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initRealEffortScheduleFile: Can't open %s\n",fname);
 
     /** Column definitions **/
@@ -301,7 +301,7 @@ FILE * initTradesFile(MSEBoxModel *bm)
 	printf("Creating %s\n",fname);
 
     /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initTradeFile: Can't open %s\n",fname);
 
     /** Column definitions **/
@@ -367,7 +367,7 @@ FILE * initEconMeasFile(MSEBoxModel *bm)
 	printf("Creating %s\n",fname);
 
     /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initEconMeasFile: Can't open %s\n",fname);
 
     /** Column definitions **/
@@ -453,7 +453,7 @@ FILE * initPortMeasFile(MSEBoxModel *bm)
 	printf("Creating %s\n",fname);
 
     /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initPortMeasFile: Can't open %s\n",fname);
 
     /** Column definitions **/
@@ -509,7 +509,7 @@ FILE * initPriceFile(MSEBoxModel *bm)
 	printf("Creating %s\n",fname);
 
     /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initPriceFile: Can't open %s\n",fname);
 
     /** Column definitions **/
@@ -591,7 +591,7 @@ FILE * initDeemedValueFile(MSEBoxModel *bm)
 	printf("Creating %s\n",fname);
 
     /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("initDeemedValueFile: Can't open %s\n",fname);
 
     /** Column definitions **/
@@ -650,7 +650,7 @@ FILE * initQuotaAllocFile(MSEBoxModel *bm)
 	printf("Creating %s\n",fname);
 
     /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initQuotaAllocFile: Can't open %s\n",fname);
 
 	/** Write column headers **/
@@ -750,7 +750,7 @@ FILE * initTradeMatrixFile(MSEBoxModel *bm)
 	printf("Creating %s\n",fname);
 
     /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initTradeMatrixFile: Can't open %s\n",fname);
 
 	/** Write column headers **/
@@ -845,7 +845,7 @@ FILE * initTemporalCatchFile(MSEBoxModel *bm)
 	printf("Creating %s\n",fname);
 
     /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initTemporalCatchFile: Can't open %s\n",fname);
 
     /** Column definitions **/
