@@ -439,3 +439,5 @@ void outputTracerArrays(MSEBoxModel *bm, FILE *llogfp);
 void assignTracerArrays(MSEBoxModel *bm);
 void outputTracerData(MSEBoxModel *bm, FILE *logfp);
 
+FILE	*Util_fopen(MSEBoxModel *bm, const char *name, const char *mode);
+

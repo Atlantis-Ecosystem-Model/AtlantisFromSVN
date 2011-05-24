@@ -163,7 +163,7 @@ int main(int argc, char *argv[]) {
 
     /* First check to see if can continue run or need to come to premature stop.
     To do this check to see if can open dummy halt file in current directory */
-    if ( (haltfp=fopen("delete_to_halt_run","r")) == NULL ) {
+    if ( (haltfp=Util_fopen(&bm, "delete_to_halt_run","r")) == NULL ) {
         printf("warning: Can't open delete_to_halt_run file so ending the run\n");
         halt = 1;
     } else {
@@ -413,7 +413,7 @@ int main(int argc, char *argv[]) {
 
 		/* Check to see if can continue run or need to come to premature stop.
 		To do this check to see if can open dummy halt file in current directory */
-		if( (haltfp=fopen("delete_to_halt_run","r")) == NULL ){
+		if( (haltfp=Util_fopen(&bm, "delete_to_halt_run","r")) == NULL ){
 			printf("warning: Can't open delete_to_halt_run file so ending the run\n");
 			halt = 1;
 		} else

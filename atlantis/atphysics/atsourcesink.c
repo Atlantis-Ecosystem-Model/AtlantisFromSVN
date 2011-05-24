@@ -594,7 +594,7 @@ FILE * initInputsFile(MSEBoxModel *bm)
     int n;
 
     /* Create file */
-    if( (fp=fopen(fname,"w")) == NULL )
+    if( (fp=Util_fopen(bm, fname, "w")) == NULL )
 		quit("initInputsFile: Can't open %s\n",fname);
 
     /* File title */

@@ -366,7 +366,7 @@ FILE * initExportFile(MSEBoxModel *bm)
     int n = 0;
 
     /* Create file */
-    if( (fp=fopen(fname,"w")) == NULL )
+    if( (fp=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initExportFile: Can't open %s\n",fname);
 
     /* File title */

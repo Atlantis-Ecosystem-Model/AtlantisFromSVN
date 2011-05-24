@@ -1242,7 +1242,7 @@ FILE * initStNumsFile(MSEBoxModel *bm)
     char *fname = "stocknumattribs.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
     	quit("initStNumsFile: Can't open %s\n",fname);
 
     /* Column definitions */
@@ -1273,7 +1273,7 @@ FILE * initStEPFile(MSEBoxModel *bm)
     char *fname = "stockprodattribs.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initStEPFile: Can't open %s\n",fname);
 
     /* Column definitions */
@@ -1298,7 +1298,7 @@ FILE * initStSzFile(MSEBoxModel *bm)
     char *fname = "stocksizeattribs.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initStSzFile: Can't open %s\n",fname);
 
     /* Column definitions */
@@ -1323,7 +1323,7 @@ FILE * initStFFile(MSEBoxModel *bm)
     char *fname = "stockcatchattribs.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initStFFile: Can't open %s\n",fname);
 
     /* Column definitions */
@@ -1354,7 +1354,7 @@ initIFile(MSEBoxModel *bm)
     char *fname = "individattribs.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initIFile: Can't open %s\n",fname);
 
     /* Column definitions */
@@ -1371,7 +1371,7 @@ FILE * initAFile(MSEBoxModel *bm)
     char *fname = "ageattribs.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initAFile: Can't open %s\n",fname);
 
     /* Column definitions */
@@ -1389,7 +1389,7 @@ FILE * initBFile(MSEBoxModel *bm)
     char *fname = "biomattribs.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initBFile: Can't open %s\n",fname);
 
 	/* Column definitions */
@@ -1411,7 +1411,7 @@ FILE * initCFile(MSEBoxModel *bm)
     char *fname = "catchattribs.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initCFile: Can't open %s\n",fname);
 
     /* Column definitions */
@@ -1446,7 +1446,7 @@ FILE * initPFile(MSEBoxModel *bm)
     char *fname = "prodattribs.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initPFile: Can't open %s\n",fname);
 
     /* Column definitions */
@@ -1468,7 +1468,7 @@ FILE * initEFile(MSEBoxModel *bm)
     char *fname = "eatattribs.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initEFile: Can't open %s\n",fname);
 
     /* Column definitions */
@@ -1490,7 +1490,7 @@ FILE * initinDFile(MSEBoxModel *bm)
     char *fname = "indietattribs.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initinDFile: Can't open %s\n",fname);
 
     /* Column definitions */
@@ -1512,7 +1512,7 @@ FILE * initoffDFile(MSEBoxModel *bm)
     char *fname = "offdietattribs.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initoffDFile: Can't open %s\n",fname);
 
    /* Column definitions */
@@ -1534,7 +1534,7 @@ FILE * initTFile(MSEBoxModel *bm)
     char *fname = "TLattribs.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initTFile: Can't open %s\n",fname);
 
 	/* Column definitions */
@@ -1555,7 +1555,7 @@ FILE * initBbFile(MSEBoxModel *bm)
     char *fname = "biombinattribs.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initBbFile: Can't open %s\n",fname);
 
     /* Column definitions */
@@ -1572,7 +1572,7 @@ FILE * initBaFile(MSEBoxModel *bm)
     char *fname = "abundbinattribs.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initBaFile: Can't open %s\n",fname);
 
     /* Column definitions */
@@ -1589,7 +1589,7 @@ FILE * initDFile(MSEBoxModel *bm)
     char *fname = "divattribs.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initDFile: Can't open %s\n",fname);
 
     /* Column definitions */
@@ -1607,7 +1607,7 @@ FILE * initAtlFile(MSEBoxModel *bm)
     char *fname = "avgtlattribs.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initAtlFile: Can't open %s\n",fname);
 
     /* Column definitions */
@@ -1624,7 +1624,7 @@ FILE * initTLSFile(MSEBoxModel *bm)
     char *fname = "trophspecattrib.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initTLSFile: Can't open %s\n",fname);
 
     /* Column definitions */
@@ -1641,7 +1641,7 @@ FILE * initSoFile(MSEBoxModel *bm)
     char *fname = "soiattribs.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initSoFile: Can't open %s\n",fname);
 
     /* Column definitions */
@@ -1659,7 +1659,7 @@ FILE * initOFile(MSEBoxModel *bm)
     char *fname = "oiattribs.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initTLFile: Can't open %s\n",fname);
 
     /* Column definitions */
@@ -1680,7 +1680,7 @@ FILE * initRtFile(MSEBoxModel *bm)
     char *fname = "restimeattribs.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initRtFile: Can't open %s\n",fname);
 
     /* Column definitions */
@@ -1697,7 +1697,7 @@ FILE * initPhFile(MSEBoxModel *bm)
     char *fname = "physattrib.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initPhFile: Can't open %s\n",fname);
 
     /* Column definitions */
@@ -1715,7 +1715,7 @@ FILE * initPopFile(MSEBoxModel *bm)
     char *fname = "popfractattrib.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initPopFile: Can't open %s\n",fname);
 
     /* Column definitions */
@@ -1736,7 +1736,7 @@ FILE * initNetFile(MSEBoxModel *bm)
     char *fname = "netwkattrib.txt";
 
     /* Create file */
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 	quit("initNetFile: Can't open %s\n",fname);
 
     /* Column definitions */

@@ -531,7 +531,7 @@ FILE * initVBiomFile(MSEBoxModel *bm)
     printf("Creating %s\n",fname);
 
     /** Create file **/
-    if ( (fid=fopen(fname,"w")) == NULL )
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("initBiolVBiomFile: Can't open %s\n",fname);
 
     /** Column definitions **/
@@ -642,7 +642,7 @@ FILE * initVBiomFileReg(MSEBoxModel *bm)
     printf("Creating %s\n",fname);
 
     /** Create file **/
-    if ( (fid=fopen(fname,"w")) == NULL )
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("initBiolVBiomFile: Can't open %s\n",fname);
 
     /** Column definitions **/
@@ -757,7 +757,7 @@ FILE * initYOYFile(MSEBoxModel *bm)
     printf("Creating %s\n",fname);
 
     /** Create file **/
-    if ( (fid=fopen(fname,"w")) == NULL )
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("initYOYFile: Can't open %s\n",fname);
 
     /** Column definitions **/
@@ -827,7 +827,7 @@ FILE * initSSBFile(MSEBoxModel *bm)
     printf("Creating %s\n",fname);
 
     /** Create file **/
-    if ( (fid=fopen(fname,"w")) == NULL )
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("initSSBFile: Can't open %s\n",fname);
 
     /** Column definitions **/
@@ -923,7 +923,7 @@ FILE * initMortEstFile(MSEBoxModel *bm)
     printf("Creating %s\n",fname);
 
     /** Create file **/
-    if ( (fid=fopen(fname,"w")) == NULL )
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("initMortFile: Can't open %s\n",fname);
 
     /** Column definitions **/
@@ -1035,7 +1035,7 @@ FILE * initMortPerPredEstFile(MSEBoxModel *bm)
     printf("Creating %s\n",fname);
 
     /** Create file **/
-    if ( (fid=fopen(fname,"w")) == NULL )
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
         quit("initMortFile: Can't open %s\n",fname);
 
     /** Column definitions **/
