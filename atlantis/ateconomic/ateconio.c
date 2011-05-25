@@ -26,11 +26,11 @@
 #include <attime.h>
 #include <atlog.h>
 #include "ateconomic.h"
-
 #include <hash.h>
 #include <regex.h>
 #include <regExUtil.h>
 #include <atlantisutil.h>
+
 /**************************************************************************//**
  *
  *	\brief Write out economic indicators per subfleet

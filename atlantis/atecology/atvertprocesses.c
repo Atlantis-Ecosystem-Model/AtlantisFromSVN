@@ -1012,13 +1012,13 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 
 					if(sp<availfish_id){
 						prey = spPREYid[sp];
-						switch(FunctGroupArray[prey].habitat_type) {
+						switch(level_id) {
 							case WC:
 								biomass_correction =  bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[prey].habitatCoeffs[WC];
 								break;
 							case SED:
-								biomass_correction = bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[prey].habitatCoeffs[SED];
-								break;
+								/* shouldn't get into here */
+								 break;
 							case EPIFAUNA:
 								biomass_correction = bm->boxes[bm->current_box].area * FunctGroupArray[prey].habitatCoeffs[EPIFAUNA];
 								break;
