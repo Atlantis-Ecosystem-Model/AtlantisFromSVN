@@ -1123,13 +1123,14 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
                         break;
                     case  LG_PHY:
                     case  SM_PHY:
-						if(guild == DFguild_id){
-							FunctGroupArray[guild].biologicalProcessFunction = DinoFlagProcess;
-							FunctGroupArray[guild].biologicalChangeEqnFunction = DinoFlagChangeEqn;
-						}else{
-							FunctGroupArray[guild].biologicalChangeEqnFunction = PhytoPlanktonChangeEqn;
-							FunctGroupArray[guild].biologicalProcessFunction = PhytoPlanktonProcess;
-						}
+                    case  PHYTOBEN:
+                    case  PL_BACT:
+					case  SED_BACT:
+					case  SED_EP_FF:
+					case  MOB_EP_OTHER:
+					case  SED_EP_OTHER:
+					case  LAB_DET:
+					case  REF_DET:
                         break;
 
 
@@ -1137,9 +1138,6 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
                     case  LG_INF:
                     case  SM_ZOO:
                     case  LG_ZOO:
-                        FunctGroupArray[guild].biologicalChangeEqnFunction = ZooPlanktonChangeEqn;
-						FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
-
                         FunctGroupArray[guild].invertProps->PelagicBactCoeff[wc_id] = 1.0;
                         FunctGroupArray[guild].invertProps->PelagicBactCoeff[sed_id] = 0.0;
                         FunctGroupArray[guild].invertProps->PelagicBactCoeff[epi_id] = 1.0;
@@ -1155,18 +1153,9 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
                         FunctGroupArray[guild].invertProps->sedDetCoeff[wc_id] = 0.0;
                         FunctGroupArray[guild].invertProps->sedDetCoeff[sed_id] = 1.0;
                         FunctGroupArray[guild].invertProps->sedDetCoeff[epi_id] = 0.0;
-
-
-                        break;
-
-                    case  PHYTOBEN:
-                        FunctGroupArray[guild].biologicalChangeEqnFunction = PhytoPlanktonChangeEqn;
-                        FunctGroupArray[guild].biologicalProcessFunction = PhytoPlanktonProcess;
                         break;
 
                     case  CEP:
-                        FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
-
                         FunctGroupArray[guild].invertProps->PelagicBactCoeff[wc_id] = 1.0;
                         FunctGroupArray[guild].invertProps->PelagicBactCoeff[sed_id] = 0.0;
                         FunctGroupArray[guild].invertProps->PelagicBactCoeff[epi_id] = 1.0;
@@ -1182,13 +1171,9 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
                         FunctGroupArray[guild].invertProps->DetCoeff[wc_id] = 1.0;
                         FunctGroupArray[guild].invertProps->DetCoeff[sed_id] = 0.0;
                         FunctGroupArray[guild].invertProps->DetCoeff[epi_id] = 1.0;
-
-
                         break;
 
                     case  PWN:
-                        FunctGroupArray[guild].biologicalProcessFunction = ZooPlanktonProcess;
-
                         FunctGroupArray[guild].invertProps->PelagicBactCoeff[wc_id] = 1.0;
                         FunctGroupArray[guild].invertProps->PelagicBactCoeff[sed_id] = 0.0;
                         FunctGroupArray[guild].invertProps->PelagicBactCoeff[epi_id] = 1.0;
@@ -1206,25 +1191,7 @@ void setEcologyFunctionPointers(MSEBoxModel *bm)
                         FunctGroupArray[guild].invertProps->DetCoeff[epi_id] = 1.0;
 
                          break;
-                    case  PL_BACT:
-						FunctGroupArray[guild].biologicalProcessFunction = PelagicBactProcess;
-						FunctGroupArray[guild].biologicalChangeEqnFunction = PelagicBactChangeEqn;
 
-						break;
-                    case  SED_BACT:
-						FunctGroupArray[guild].biologicalProcessFunction = SedBactProcess;
-						FunctGroupArray[guild].biologicalChangeEqnFunction = SedBactChangeEqn;
-						break;
-                    case   SED_EP_FF:
-					case  MOB_EP_OTHER:
-						FunctGroupArray[guild].biologicalProcessFunction = EpibenthicInvertProcess;
-						break;
-                    case  SED_EP_OTHER:
-                        FunctGroupArray[guild].biologicalProcessFunction = SedEpOtherProcess;
-						break;
-                    case   LAB_DET:
-                    case  REF_DET:
-                    break;
                     default:
                     quit("%d is not a recognised invertebrate type\n", FunctGroupArray[guild].invert_type);
                 }

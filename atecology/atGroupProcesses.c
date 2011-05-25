@@ -518,7 +518,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 			if(sp < availfish_id){
 				prey = spPREYid[sp];
 
-				switch(FunctGroupArray[prey].habitat_type) {
+				switch(processType) {
 					case WC:
 			            biomass_correction =  bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[prey].habitatCoeffs[WC];
 						break;
@@ -923,11 +923,13 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 				bm->INVERT_PREYeaten[sp] += GRAZEinfo[sp] * DFscale;
 				if(sp < availfish_id){
 					prey = spPREYid[sp];
-					switch(FunctGroupArray[prey].habitat_type) {
+
+					switch(processType) {
 						case WC:
 							biomass_correction = bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[prey].habitatCoeffs[WC];
 							break;
 						case SED:
+
 							biomass_correction = bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[prey].habitatCoeffs[SED];
 							break;
 						case EPIFAUNA:
@@ -1407,7 +1409,7 @@ int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 			if(sp < availfish_id){
 				prey = spPREYid[sp];
 
-				switch(FunctGroupArray[prey].habitat_type) {
+				switch(processType) {
 					case WC:
 			            biomass_correction =  bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[prey].habitatCoeffs[WC];
 						break;
@@ -1555,7 +1557,6 @@ int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 	}
 
 	return TRUE;
-
 }
 
 int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
@@ -1651,7 +1652,7 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 				if(sp < availfish_id){
 					prey = spPREYid[sp];
-					switch(FunctGroupArray[prey].habitat_type) {
+					switch(processType) {
 						case WC:
 							biomass_correction =  bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[prey].habitatCoeffs[WC];
 							break;

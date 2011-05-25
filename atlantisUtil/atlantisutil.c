@@ -98,11 +98,7 @@
 #include <atlantisutil.h>
 #include "atecologyModule.h"
 #include "atbiolUtil.h"
-#ifdef ATLANTIS_SVN
-#include "atlantisSVN.h"
-#else
-#define ATLANTIS_REVISION -1
-#endif
+
 #ifdef _LINKCLAM
 #include "atCLAMLinkLib.h"
 #endif
@@ -154,14 +150,12 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	/* Process arguments - where specified output filename used as basis for all output netcdf file names */
 	if( argc < 12 ){
 		if(argc == 2){
-			if(ATLANTIS_REVISION > 0)
-				quit("Atlantis version %d\n", ATLANTIS_REVISION);
-			else{
-				quit("Atlantis version unknown\n");
-			}
+			quit("Atlantis version %s\n", ATLANTIS_REVISION);
 		}
 		Usage();
 	}
+	strcpy(bm->destFolder, "");
+
     while( --argc > 0 ) {
 		if( (*++argv)[0] == '-' ) {
 			switch( (*argv)[1] ) {
@@ -236,6 +230,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 			case 'd': /* Destination folder */
 				if( argc < 2 ) Usage();
 				strncpy(bm->destFolder, *++argv,BMSLEN);
+				strcat(bm->destFolder, "/");
 
 				/* Make the output folder */
 				sprintf(tempStr, "mkdir %s", bm->destFolder);
@@ -1272,11 +1267,8 @@ FILE * initLogFile(MSEBoxModel *bm)
     	quit("initLogFile: Can't open %s\n",fname);
     bm->logFile = fp;
 
+	fprintf(fp, "#\n#Atlantis Version %s\n#\n#\n", ATLANTIS_REVISION);
 
-	if(ATLANTIS_REVISION > 0)
-		fprintf(fp, "#\n#Atlantis Version %d\n#\n#\n", ATLANTIS_REVISION);
-	else
-		fprintf(fp, "#\n#Atlantis Version Unknown\n#\n#\n");
     /* File title */
     fprintf(fp,"# Log file for run of Atlantis - only ecological errors and important events are recorded here #\n");
 	fprintf(fp,"# Key to indices used in Atlantis, which may appear in logged errors here:\n");
@@ -1954,10 +1946,9 @@ but without that part of the model (biology or physics)
 
 void Usage()
 {
-	if(ATLANTIS_REVISION > 0)
-		printf("\nAtlantis version %d\n\n", ATLANTIS_REVISION);
-	else
-		printf("\nAtlantis version unknown\n\n");
+
+	printf("\nAtlantis version %s\n\n", ATLANTIS_REVISION);
+
     // Old code quit("Usage: bm -i input.nc dump -o output.nc -s summary.nc -g grow_eat.nc -c fishing.nc -d detailed_fishing.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm\n\n Also check diagnostic_blank.nc appropriate bgm file present\n");
 	
 	printf("Usage: atlantis -i input.nc dump -o output.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm -s functionGroupFile.prm [-d destinationFolder]\n\n Other output files will be generated automatically. Also check diagnostic_blank.nc appropriate bgm file present\n");
@@ -2355,6 +2346,8 @@ void Copy_Change_Values(MSEBoxModel *bm, double **originalArray, double **newArr
 FILE	*Util_fopen(MSEBoxModel *bm, const char *name, const char *mode){
 	char fileName[BMSLEN];
 
-	sprintf(fileName, "%s/%s", bm->destFolder, name);
+
+	sprintf(fileName, "%s%s", bm->destFolder, name);
+	printf("fileName = %s\n", fileName);
 	return fopen(fileName,mode);
 }

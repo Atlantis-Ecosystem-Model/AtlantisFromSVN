@@ -44,6 +44,18 @@
  *
  */
 
+#ifdef _WIN32
+	#ifdef ATLANTIS_SVN
+		#include "atlantisSVN.h"
+	#else
+		#define ATLANTIS_REVISION "Unknown"
+	#endif
+#else
+	#ifndef ATLANTIS_REVISION
+		#define ATLANTIS_REVISION "Unknown"
+	#endif
+#endif
+
 /*Global variables */
 extern int verbose;
 extern int fishtest;
@@ -379,9 +391,6 @@ typedef struct {
 
 	InvertProps *invertProps;
     ProcessProps *processProps;
-
-    int (*biologicalProcessFunction)(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,int cohort);
-    int (*biologicalChangeEqnFunction)(MSEBoxModel *bm, FILE *llogfp, int processType,  int guild, int cohort);
 
     /* Parameters associated with linking to other models */
     int isExported;

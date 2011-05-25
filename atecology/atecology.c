@@ -442,6 +442,7 @@ Get initial values for fish vectors
                 guild, VERTinfo[bm->which_check][guild][SN_id], guild, VERTinfo[bm->which_check][guild][RN_id], guild, VERTinfo[bm->which_check][guild][DEN_id]);
         }
 	}
+
 /**
 Transfer tracer values from array argument to local variables
 (see Table above):
@@ -731,14 +732,26 @@ the sediment
 				FunctGroupArray[guild].invert_type == SM_PHY
 				)
 				){
-                    FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, 0);
-
+					switch(FunctGroupArray[guild].invert_type){
+						case PHYTOBEN:
+							PhytoPlanktonProcess(bm, llogfp, WC, guild, 0);
+							break;
+						case LG_PHY:	/* Intentional follow through */
+						case SM_PHY:
+							if(guild != DFguild_id){	/* DF handled below */
+								PhytoPlanktonProcess(bm, llogfp, WC, guild, 0);
+							}
+							break;
+						default:
+							/* Handled elsewhere */
+							break;
+					}
                 }
 	}
 
     /** Dinoflagellates **/
     guild = DFguild_id;
-	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, 0);
+    DinoFlagProcess(bm, llogfp, WC, guild, 0);
 
 /**
 Zooplankton grazing:
@@ -753,27 +766,26 @@ zooplankton, which feed on only one food type:
 
     /** Small zooplankton **/
     guild = ZSguild_id;
-    FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, 0);
+    ZooPlanktonProcess(bm, llogfp, WC, guild, 0);
 
 /**
 Mesozooplankton. These feed on large phytoplankton, PL.
 **/
     guild = ZMguild_id;
-    FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, 0);
-
+    ZooPlanktonProcess(bm, llogfp, WC, guild, 0);
 
     if(it_count == 1){
 /**
 Large zooplankton. These are crustacea (e.g. krill) and other large non-gelatinous plankton.
 **/
         guild = ZLguild_id;
-        FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, 0);
+        ZooPlanktonProcess(bm, llogfp, WC, guild, 0);
 
 /**
 Gelatinous zooplankton.
 **/
         guild = ZGguild_id;
-        FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, 0);
+        ZooPlanktonProcess(bm, llogfp, WC, guild, 0);
 
 /**
 Cephalopods (squid)
@@ -791,8 +803,9 @@ Cephalopods (squid)
 
 		if((flag_sp || flagjuv_sp) && active_sp && ((bm->current_layer != 0) || waterboundary)){
 
-			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
-				FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, cohort);
+			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+				ZooPlanktonProcess(bm, llogfp, WC, guild, cohort);
+			}
 
 			/* Now apply the rate of change equations */
 			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
@@ -840,7 +853,8 @@ Prawns
 		 if((flag_sp || flagjuv_sp) && active_sp && ((bm->current_layer != 0) || waterboundary)){
 
 			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
-				FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, cohort);
+				ZooPlanktonProcess(bm, llogfp, WC, guild, cohort);
+
 //				if( bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
 //                    printEatDiagnostics(bm, logfp, guild, WC, 1);
 //				}
@@ -904,7 +918,7 @@ of DL works out to be
 where m_PB is total specific mortality rate (i.e due to natural, oxygen and grazing mortality )
 **/
     guild = PBguild_id;
-	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, WC, guild, 0);
+    PelagicBactProcess(bm, llogfp, WC, guild, 0);
     flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 
 
@@ -1001,39 +1015,41 @@ The equations for rate of change are therefore:
 
 Large Phytoplankton in the water column
 **/
-    (*FunctGroupArray[PLguild_id].biologicalChangeEqnFunction)(bm, llogfp, WC, PLguild_id, 0);
+    PhytoPlanktonChangeEqn(bm, llogfp, WC, PLguild_id, 0);
     bm->atEcologyModule->tracerFlux[Diatom_S_i] = bm->atEcologyModule->tracerFlux[FunctGroupArray[PLguild_id].totNTracers[0]] * X_SiN;
 
 /**
 Small Phytoplankton in the water column
 **/
-	(*FunctGroupArray[PSguild_id].biologicalChangeEqnFunction)(bm, llogfp, WC, PSguild_id, 0);
+    PhytoPlanktonChangeEqn(bm, llogfp, WC, PSguild_id, 0);
 
 /**
 Microphytobenthos in the water column
 **/
-    (*FunctGroupArray[MBguild_id].biologicalChangeEqnFunction)(bm, llogfp, WC, MBguild_id, 0);
+
+    PhytoPlanktonChangeEqn(bm, llogfp, WC, MBguild_id, 0);
     bm->atEcologyModule->tracerFlux[MicroPB_S_i] = bm->atEcologyModule->tracerFlux[FunctGroupArray[MBguild_id].totNTracers[0]] * X_SiN;
 
 /**
 Dinoflagellates in the water column
 **/
-	 (*FunctGroupArray[DFguild_id].biologicalChangeEqnFunction)(bm, llogfp, WC, DFguild_id, 0);
+    DinoFlagChangeEqn(bm, llogfp, WC, DFguild_id, 0);
 /**
 Small zooplankton in the water column
 **/
-    (*FunctGroupArray[ZSguild_id].biologicalChangeEqnFunction)(bm, llogfp, WC, ZSguild_id, 0);
+    ZooPlanktonChangeEqn(bm, llogfp, WC, ZSguild_id, 0);
 
 	/**
 Mesoooplankton in the water column
 **/
 
-    (*FunctGroupArray[ZMguild_id].biologicalChangeEqnFunction)(bm, llogfp, WC, ZMguild_id, 0);
+    ZooPlanktonChangeEqn(bm, llogfp, WC, ZMguild_id, 0);
 
 /**
 Pelagic attached bacteria in the water column
 **/
-	(*FunctGroupArray[PBguild_id].biologicalChangeEqnFunction)(bm, llogfp, WC, PBguild_id, 0);
+
+    PelagicBactChangeEqn(bm, llogfp, WC, PBguild_id, 0);
 
 /**
 Ammonium in water column
@@ -1164,13 +1180,13 @@ Carcasses in the water column
 /**
 Gelatinous Zooplankton in the water column
 **/
-         (*FunctGroupArray[ZGguild_id].biologicalChangeEqnFunction)(bm, llogfp, WC, ZGguild_id, 0);
+        ZooPlanktonChangeEqn(bm, llogfp, WC, ZGguild_id, 0);
 		 bm->atEcologyModule->tracerFlux[FunctGroupArray[ZGguild_id].totNTracers[0]]  +=  - dead[ZGguild_id][adult_id];
 
 /**
 Large Carnivorous Zooplankton in the water column
 **/
-         (*FunctGroupArray[ZLguild_id].biologicalChangeEqnFunction)(bm, llogfp, WC, ZLguild_id, 0);
+		 ZooPlanktonChangeEqn(bm, llogfp, WC, ZLguild_id, 0);
 		 bm->atEcologyModule->tracerFlux[FunctGroupArray[ZLguild_id].totNTracers[0]]  +=  - dead[ZLguild_id][adult_id];
 
 /**
@@ -2625,19 +2641,19 @@ light-limitation factor hI, and a nutrient limitation factor, hN.
 Nutrient limitation allows for N or Si limitation and calculate uptake of NO3, NH4
 **/
     guild = MBguild_id;
-	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, SED, guild, 0);
+    PhytoPlanktonProcess(bm, llogfp, SED, guild, 0);
 /**
 Natural Mortality
 Phytoplankton suffer natural mortality in the sediment:
 **/
     guild = PLguild_id;
-	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, SED, guild, 0);
+    PhytoPlanktonProcess(bm, llogfp, SED, guild, 0);
 
     guild = PSguild_id;
-	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, SED, guild, 0);
+    PhytoPlanktonProcess(bm, llogfp, SED, guild, 0);
 
     guild = DFguild_id;
-	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, SED, guild, 0);
+    DinoFlagProcess(bm, llogfp, SED, guild, 0);
 
 /**
 (All this mortality goes to labile detritus).
@@ -2662,16 +2678,16 @@ depth or oxygen is too low.
 
     /** Meiofauna **/
     guild = BOguild_id;
-	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, SED, guild, 0);
+    ZooPlanktonProcess(bm, llogfp, SED, guild, 0);
 
     /** Benthic deposit feeders **/
     if(it_count == 1){
         guild = BDguild_id;
-		FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, SED, guild, 0);
+        ZooPlanktonProcess(bm, llogfp, SED, guild, 0);
 
         /** Carnivorous infauna **/
         guild = BCguild_id;
-		FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, SED, guild, 0);
+        ZooPlanktonProcess(bm, llogfp, SED, guild, 0);
 
 /**
 Bioturbation and Bioiirigation effects of feeding
@@ -2698,7 +2714,7 @@ mortality are split across DL and NH in the usual way.
 	Adsorp_NH = p_NH_anad + 1.0;
 
     guild = BBguild_id;
-	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, SED, guild, 0);
+    SedBactProcess(bm, llogfp, SED, guild, 0);
 	flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 /**
 Remineralization of detritus.- only used when bacteria off.
@@ -2827,52 +2843,50 @@ The equations for rate of change of tracers are:
 
 Large Phytoplankton in sediment
 **/
-	(*FunctGroupArray[PLguild_id].biologicalChangeEqnFunction)(bm, llogfp, SED, PLguild_id, 0);
+    PhytoPlanktonChangeEqn(bm, llogfp, SED, PLguild_id, 0);
     bm->atEcologyModule->sedFlux[Diatom_S_i] = bm->atEcologyModule->sedFlux[FunctGroupArray[PLguild_id].totNTracers[0]] * X_SiN;
 
 /**
 Small phytoplankton in sediment
 **/
-	(*FunctGroupArray[PSguild_id].biologicalChangeEqnFunction)(bm, llogfp, SED, PSguild_id, 0);
+    PhytoPlanktonChangeEqn(bm, llogfp, SED, PSguild_id, 0);
 
 /**
 Dinoflagellates in sediment
 **/
-	(*FunctGroupArray[DFguild_id].biologicalChangeEqnFunction)(bm, llogfp, SED, DFguild_id, 0);
-
+    DinoFlagChangeEqn(bm, llogfp, SED, DFguild_id, 0);
 
 /**
 Microphytobenthos in sediment
 **/
 
 	guild = MBguild_id;
-	(*FunctGroupArray[MBguild_id].biologicalChangeEqnFunction)(bm, llogfp, SED, MBguild_id, 0);
+	PhytoPlanktonChangeEqn(bm, llogfp, SED, MBguild_id, 0);
 	bm->atEcologyModule->sedFlux[MicroPB_S_i] = bm->atEcologyModule->sedFlux[FunctGroupArray[MBguild_id].totNTracers[0]] * X_SiN;
 
 /**
 Bacteria in the sediment
 **/
 	guild = BBguild_id;
-	(*FunctGroupArray[guild].biologicalChangeEqnFunction)(bm, llogfp, SED, guild, 0);
-
+	SedBactChangeEqn(bm, llogfp, SED, guild, 0);
 
 /**
 Meiobenthos in the sediment
 **/
 	guild = BOguild_id;
-	(*FunctGroupArray[guild].biologicalChangeEqnFunction)(bm, llogfp, SED, guild, 0);
+	ZooPlanktonChangeEqn(bm, llogfp, SED, guild, 0);
 /**
 Deposit feeders in the sediment
 **/
     if(it_count == 1){
 		guild = BDguild_id;
-		(*FunctGroupArray[guild].biologicalChangeEqnFunction)(bm, llogfp, SED, guild, 0);
+		ZooPlanktonChangeEqn(bm, llogfp, SED, guild, 0);
 
 /**
 Infaunal carnivores in the sediment
 **/
 		guild = BCguild_id;
-		(*FunctGroupArray[guild].biologicalChangeEqnFunction)(bm, llogfp, SED, guild, 0);
+		ZooPlanktonChangeEqn(bm, llogfp, SED, guild, 0);
     }
 /**
 Ammonium in sediment
@@ -3567,8 +3581,7 @@ these effects, a mortality term related to bottom stress has been included.
 Use global surf_stress as proxy containing errosion rates.
 **/
 	guild = MAguild_id;
-	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, 0);
-
+	PhytoPlanktonProcess(bm, llogfp, EPIFAUNA, guild, 0);
 
 /**
 Seagrass get nutrients from the top sediment layer:
@@ -3582,7 +3595,7 @@ here by including a mortality term proportional to water column DIN.
 **/
 
 	guild = SGguild_id;
-	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, 0);
+	PhytoPlanktonProcess(bm, llogfp, EPIFAUNA, guild, 0);
 
 
 /**
@@ -3625,26 +3638,17 @@ efficiency on detritus. It follows that:
      *  BFD - Deep water filter feeders
      */
 
-//    for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//    {
-//        if(FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].invert_type == SED_EP_FF){
-//                FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, 0);
-//        }
-//    }
-
 	guild = BFSguild_id;
-	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, 0);
+	EpibenthicInvertProcess(bm, llogfp, EPIFAUNA, guild, 0);
 
 
 	/** Other filter feeders **/
 	guild = BFFguild_id;
-	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, 0);
-
+	EpibenthicInvertProcess(bm, llogfp, EPIFAUNA, guild, 0);
 
 	/** Deep water filter feeders **/
 	guild = BFDguild_id;
-	FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, 0);
-
+	EpibenthicInvertProcess(bm, llogfp, EPIFAUNA, guild, 0);
 
 	if( it_count == 1){
 
@@ -3657,26 +3661,19 @@ efficiency on detritus. It follows that:
          */
 		/** Megazoobenthos **/
 		guild = BMLguild_id;
-		FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, 0);
+		EpibenthicInvertProcess(bm, llogfp, EPIFAUNA, guild, 0);
 
 		/** Shallow water macrozoobenthos **/
 		guild = BMSguild_id;
-		FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, 0);
+		EpibenthicInvertProcess(bm, llogfp, EPIFAUNA, guild, 0);
 
 		/** Deep water macrozoobenthos **/
 		guild = BMDguild_id;
-		FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, 0);
+		EpibenthicInvertProcess(bm, llogfp, EPIFAUNA, guild, 0);
 
-//         for(guild = 0; guild < bm->K_num_tot_sp; guild++)
-//        {
-//            if(FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].invert_type == MOB_EP_OTHER){
-//                    FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, 0);
-//            }
-//        }
-//
 		/** Benthic herbivorous grazers **/
 		guild = BGguild_id;
-		FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, 0);
+		SedEpOtherProcess(bm, llogfp, EPIFAUNA, guild, 0);
 
 		/* Reset to planktonic groups */
 		PREYinfo[PLinv_id] = PL;
@@ -3697,8 +3694,9 @@ Cephalopods (squid)
       flagjuv_sp = (int)(bm->SP_prms[jCEPguild_id][flag_id]);
 
       if((flag_sp || flagjuv_sp) && active_sp){
-          for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
-              FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, cohort);
+          for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+              ZooPlanktonProcess(bm, llogfp, EPIFAUNA, guild, cohort);
+          }
 
       }
 
@@ -3715,8 +3713,9 @@ Prawns
 			Prey_Avail(bm, llogfp, guild, BO, BD, BC, MBsed, DLsed, DRsed, DCsed, bm->SP_prms[guild][KDEP_id], sDLscale, 1.0, 1.0,
                  PREYinfo, &FunctGroupArray[guild].invertProps->availBB);
 
-	       for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
-				    FunctGroupArray[guild].biologicalProcessFunction(bm, llogfp, EPIFAUNA, guild, cohort);
+	       for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+	    	   ZooPlanktonProcess(bm, llogfp, EPIFAUNA, guild, cohort);
+	       }
 
 		}
 
@@ -3783,7 +3782,7 @@ Large Phytoplankton in the water column
 **/
     guild = PLguild_id;
 
-    (*FunctGroupArray[guild].biologicalChangeEqnFunction)(bm, llogfp, EPIFAUNA, guild, 0);
+    PhytoPlanktonChangeEqn(bm, llogfp, EPIFAUNA, guild, 0);
 	//bm->atEcologyModule->tracerFlux[FunctGroupArray[PLguild_id].totNTracers[0]] += - bm->INVERT_PREYeaten[PLinv_id];
 	bm->atEcologyModule->tracerFlux[Diatom_S_i] += - bm->INVERT_PREYeaten[PLinv_id] * X_SiN;
 //	bm->DebugFluxInfo[PLguild_id][loss_id] = bm->INVERT_PREYeaten[PLinv_id];

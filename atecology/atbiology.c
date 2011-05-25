@@ -415,6 +415,7 @@ void  BioProcess(MSEBoxModel *bm, Box *pBox, double dt,  FILE *llogfp)
 				fprintf(llogfp, "processing sediment layer ij %d\n", ij);
 
 			bm->current_layer = ij;
+
 			sporosity = (double) pBox->sm.porosity[ij];
 
 			/** Set benthos stimulation of bacteria - compound of current
