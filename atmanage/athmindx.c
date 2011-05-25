@@ -23,6 +23,11 @@
 #include <atlog.h>
 #include "atmanage.h"
 
+#include <hash.h>
+#include <regex.h>
+#include <regExUtil.h>
+#include <atlantisutil.h>
+
 /******************************************************************************************
 Routines to set names of harvest and management performance measures
 */

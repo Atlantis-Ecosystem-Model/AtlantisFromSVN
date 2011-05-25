@@ -25,6 +25,10 @@
 #include <atlog.h>
 #include "atmanage.h"
 
+#include <hash.h>
+#include <regex.h>
+#include <regExUtil.h>
+#include <atlantisutil.h>
 
 /*******************************************************************************************
 Routines to report the aggregate fisheries statistics to date - done on an annual basis,
