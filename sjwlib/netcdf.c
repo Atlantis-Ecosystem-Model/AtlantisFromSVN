@@ -19,7 +19,8 @@
 					now crashes if we try to open a file that does not exist. It should just return NULL.
 
 
-
+					26-May-2011 Bec Gorton
+					Removed the sjw_ncopen function - its been replaced by the Util_ncopen function in the util lib.
 */
 
 #include <stdlib.h>
@@ -247,25 +248,25 @@ void ncvarread(int fid, char *name, int size, long int *start, long int *count, 
  *
  *
  */
-int sjw_ncopen(const char* name ,int mode){
-	FILE *fp;
-
-	/**
-	 *	Open the file to check that it exists if the mode is NC_NOWRITE.
-	 *	The netcdf library should return an error if the file
-	 *	does not exits but its spitting the dummy.
-	 *
-	 */
-	if(mode == NC_NOWRITE){
-		if((fp = fopen(name, "r")) == NULL)
-			quit("sjw_ncopen: Can't open netcdf model input data file %s\n",name);
-		fclose(fp);
-	}
-
-
-    /* Open the file */
-    if( (fp=ncopen(name,mode)) < 0 )
-	   quit("sjw_ncopen: Can't open netcdf model input data file %s\n",name);
-
-	return fp;
-}
+//int sjw_ncopen(const char* name ,int mode){
+//	FILE *fp;
+//
+//	/**
+//	 *	Open the file to check that it exists if the mode is NC_NOWRITE.
+//	 *	The netcdf library should return an error if the file
+//	 *	does not exits but its spitting the dummy.
+//	 *
+//	 */
+//	if(mode == NC_NOWRITE){
+//		if((fp = fopen(name, "r")) == NULL)
+//			quit("sjw_ncopen: Can't open netcdf model input data file %s\n",name);
+//		fclose(fp);
+//	}
+//
+//
+//    /* Open the file */
+//    if( (fp=ncopen(name,mode)) < 0 )
+//	   quit("sjw_ncopen: Can't open netcdf model input data file %s\n",name);
+//
+//	return fp;
+//}

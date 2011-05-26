@@ -116,6 +116,8 @@ int do_CLAMLinkage = 0;
 FILE *logfp;
 FILE *haltfp;
 
+
+
 /**
  * \brief Basic model initialisation
  *
@@ -230,7 +232,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 			case 'd': /* Destination folder */
 				if( argc < 2 ) Usage();
 				strncpy(bm->destFolder, *++argv,BMSLEN);
-				strcat(bm->destFolder, "/");
+				strcat(bm->destFolder, FOLDER_SEP);
 
 				/* Make the output folder */
 				sprintf(tempStr, "mkdir %s", bm->destFolder);
@@ -351,7 +353,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	assignPhysioChem(bm, logfp);
 
 	/* Open input netCDF file */
-    fid = sjw_ncopen(bm->ncIfname,NC_NOWRITE);
+    fid = Util_ncopen("", bm->ncIfname,NC_NOWRITE);
 
     /* Read the model geometry */
     ncattget(fid,NC_GLOBAL,"geometry",bm->geomIfname);
@@ -461,7 +463,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	if(verbose > 1)
 	    printf("Open %s\n", bm->ncIDfsname);
 
-    fid = sjw_ncopen(bm->ncIDfsname,NC_NOWRITE);
+    fid = Util_ncopen("", bm->ncIDfsname,NC_NOWRITE);
 
 	if( fid == -1 )  /* Check if blank diagnostics file present */
 		quit("Can't find fstatistic_blank.nc in run directory, please put a copy there and try again\n");
@@ -490,7 +492,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	    /* Open the general tracer output file */
 	printf("Create general output file\n");
     ncopts = 0;
-    fid = sjw_ncopen(bm->ncOfname,NC_WRITE);
+    fid = Util_ncopen(bm->destFolder, bm->ncOfname,NC_WRITE);
     if( fid == -1 ) {
 		/* File doesn't exist so will have to create it later */
     } else if(!bm->flagreusefile){
@@ -504,7 +506,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
 		/* Overall fisheries data */
 		ncopts = 0;
-		fid2 = sjw_ncopen(bm->ncOFishfname,NC_WRITE);
+		fid2 = Util_ncopen(bm->destFolder, bm->ncOFishfname,NC_WRITE);
 		if( fid2 == -1) {
 			/* File doesn't exist so will have to create it later */
 		} else if(!bm->flagreusefile){
@@ -514,7 +516,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 
 		/* Detailed fisheries output file */
 		ncopts = 0;
-		fid5 = sjw_ncopen(bm->ncODetFishfname,NC_WRITE);
+		fid5 = Util_ncopen(bm->destFolder, bm->ncODetFishfname,NC_WRITE);
 		if( fid5 == -1) {
 			/* File doesn't exist so will have to create it later */
 		} else if(!bm->flagreusefile){
@@ -526,7 +528,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	/* Open the summary output file */
 	printf("Create summary output file\n");
 	ncopts = 0;
-	fid3 = sjw_ncopen(bm->ncOSumfname,NC_WRITE);
+	fid3 = Util_ncopen(bm->destFolder, bm->ncOSumfname,NC_WRITE);
 	if( fid3 == -1) {
 		/* File doesn't exist so will have to create it later */
 	} else if(!bm->flagreusefile){
@@ -537,7 +539,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
     /* Open the growth/consumption output file */
 	printf("Create growth and consumption output file\n");
 	ncopts = 0;
-	fid4 = sjw_ncopen(bm->ncOPCfname,NC_WRITE);
+	fid4 = Util_ncopen(bm->destFolder, bm->ncOPCfname,NC_WRITE);
 	if( fid4 == -1) {
 		/* File doesn't exist so will have to create it later */
 	} else if(!bm->flagreusefile){
@@ -656,13 +658,13 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
     ncopts = 0;
     if( fid == -1 ) {
 		/* Create file */
-		fid = createBMDataFile(bm->ncOfname,bm,0);
+		fid = createBMDataFile(bm->destFolder, bm->ncOfname,bm,0);
 		bm->ncOfdump = 0;
     } else if(bm->flagreusefile == 2){
 		/* Create file anew */
 		ncopts = NC_CLOBBER;
 		ncclose(fid);
-		fid = createBMDataFile(bm->ncOfname,bm,0);
+		fid = createBMDataFile(bm->destFolder,bm->ncOfname,bm,0);
 		bm->ncOfdump = 0;
 	} else if (bm->flagreusefile == 1){
 		/* File does exist - check dimension lengths */
@@ -702,13 +704,13 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 		/* Overall fisheries output file */
 		ncopts = 0;
 		if( fid2 == -1 ) {
-			fid2 = createBMDataFile(bm->ncOFishfname,bm,1);
+			fid2 = createBMDataFile(bm->destFolder,bm->ncOFishfname,bm,1);
 			bm->ncOfishdump = 0;
 		} else if(bm->flagreusefile == 2){
 			/* Create file anew */
 			ncopts = NC_CLOBBER;
 			ncclose(fid2);
-			fid2 = createBMDataFile(bm->ncOFishfname,bm,1);
+			fid2 = createBMDataFile(bm->destFolder,bm->ncOFishfname,bm,1);
 			bm->ncOfishdump = 0;
 		} else if(bm->flagreusefile == 1){
 			/* File does exist - check dimension lengths */
@@ -736,13 +738,13 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 		/* Detailed fisheries output file */
 		ncopts = 0;
 		if( fid5 == -1 ) {
-			fid5 = createBMDataFile(bm->ncODetFishfname,bm,3);
+			fid5 = createBMDataFile(bm->destFolder,bm->ncODetFishfname,bm,3);
 			bm->ncOdetfishdump = 0;
 		} else if(bm->flagreusefile == 2){
 			/* Create file anew */
 			ncopts = NC_CLOBBER;
 			ncclose(fid5);
-			fid5 = createBMDataFile(bm->ncODetFishfname,bm,3);
+			fid5 = createBMDataFile(bm->destFolder,bm->ncODetFishfname,bm,3);
 			bm->ncOdetfishdump = 0;
 		} else if(bm->flagreusefile == 1){
 			/* File does exist - check dimension lengths */
@@ -771,13 +773,13 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	printf("Create summary output file\n");
 	ncopts = 0;
 	if( fid3 == -1 ) {
-		fid3 = createBMSummaryDataFile(bm->ncOSumfname,bm);
+		fid3 = createBMSummaryDataFile(bm->destFolder, bm->ncOSumfname,bm);
 		bm->ncOsumdump = 0;
 	} else if(bm->flagreusefile == 2){
 		/* Create file anew */
 		ncopts = NC_CLOBBER;
 		ncclose(fid3);
-		fid3 = createBMSummaryDataFile(bm->ncOSumfname,bm);
+		fid3 = createBMSummaryDataFile(bm->destFolder, bm->ncOSumfname,bm);
 		bm->ncOsumdump = 0;
 	} else if(bm->flagreusefile){
 		/* File does exist - check dimension lengths */
@@ -814,14 +816,14 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
     ncopts = 0;
     if( fid4 == -1 ) {
 		/* Create file */
-		fid4 = createBMDataFile(bm->ncOPCfname,bm,2);
+		fid4 = createBMDataFile(bm->destFolder,bm->ncOPCfname,bm,2);
 		bm->ncOpcdump = 0;
 
     } else if(bm->flagreusefile == 2){
 		/* Create file anew */
 		ncopts = NC_CLOBBER;
 		ncclose(fid4);
-		fid4 = createBMDataFile(bm->ncOPCfname,bm,2);
+		fid4 = createBMDataFile(bm->destFolder,bm->ncOPCfname,bm,2);
 		bm->ncOpcdump = 0;
 	} else if (bm->flagreusefile == 1){
 		/* File does exist - check dimension lengths */
@@ -2348,6 +2350,53 @@ FILE	*Util_fopen(MSEBoxModel *bm, const char *name, const char *mode){
 
 
 	sprintf(fileName, "%s%s", bm->destFolder, name);
-	printf("fileName = %s\n", fileName);
 	return fopen(fileName,mode);
+}
+
+/**
+ *	\brief - Wrapper around the ncopen function to check that a file with the given filename
+ *	exists before ncopen is call.
+ *
+ *	@returns The FILE * pointer to the opened file.
+ *
+ *	@param name The name of the file to open
+ *	@param mode The netcdf mode to use when opening the file. See the ncopen documentation
+ *	for more information.
+ *
+ *
+ */
+int Util_ncopen(const char *destFolder, const char* name ,int mode){
+	int fp;
+	FILE *fileFp;
+	char fileName[BMSLEN];
+
+	sprintf(fileName, "%s%s", destFolder, name);
+	//sprintf(fileName, "%s",  name);
+
+
+	/**
+	 *	Open the file to check that it exists if the mode is NC_NOWRITE.
+	 *	The netcdf library should return an error if the file
+	 *	does not exits but its spitting the dummy.
+	 *
+	 */
+	if(mode == NC_NOWRITE){
+		if((fileFp = fopen(fileName, "r")) == NULL)
+			quit("fopen: Can't open netcdf model input data file %s\n",fileName);
+		fclose(fileFp);
+		/* Open the file */
+		if( (fp=ncopen(fileName,mode)) < 0 )
+		   quit("Util_ncopen: Can't open netcdf model input data file %s\n",fileName);
+	}
+	else{
+		if( (fp=ncopen(fileName,mode)) < 0 ){
+			return -1;
+		}
+			//quit("Util_ncopen: Can't create netcdf model input data file %s\n",fileName);
+
+	}
+
+
+
+	return fp;
 }

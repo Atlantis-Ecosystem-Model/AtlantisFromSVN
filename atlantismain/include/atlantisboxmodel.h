@@ -4507,8 +4507,8 @@ void    writeMSEBoxModelGeom(FILE *fp, MSEBoxModel *bm);
 void	writeFaceGeom(FILE *fp, Face *f);
 
 /* Parameter and tracer IO prototypes */
-int		createBMDataFile(char *name, MSEBoxModel *bm, int dtype);
-int		createBMSummaryDataFile(char *name, MSEBoxModel *bm);
+int		createBMDataFile(char *destFolder, char *name, MSEBoxModel *bm, int dtype);
+int		createBMSummaryDataFile(char *destFolder, char *name, MSEBoxModel *bm);
 int	    readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, double **p, int *size, int verifsize);
 int 	readkeyprm_iarray_checked(FILE *fp, int entry_type, char *key, int **p, int *size, int verifsize);
 void    alloc_names(MSEBoxModel *bm);

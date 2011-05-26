@@ -50,10 +50,12 @@
 	#else
 		#define ATLANTIS_REVISION "Unknown"
 	#endif
+	#define FOLDER_SEP "\\"
 #else
 	#ifndef ATLANTIS_REVISION
 		#define ATLANTIS_REVISION "Unknown"
 	#endif
+	#define FOLDER_SEP "/"
 #endif
 
 /*Global variables */
@@ -449,4 +451,5 @@ void assignTracerArrays(MSEBoxModel *bm);
 void outputTracerData(MSEBoxModel *bm, FILE *logfp);
 
 FILE	*Util_fopen(MSEBoxModel *bm, const char *name, const char *mode);
+int		Util_ncopen(const char *destFolder, const char* name ,int mode);
 
