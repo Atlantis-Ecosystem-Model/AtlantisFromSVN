@@ -58,18 +58,21 @@
 /*****************************************************************************************//**
  Routine to create general data summary file
  ********************************************************************************************/
-int createBMDataFile(char *name, MSEBoxModel *bm, int dtype) 
+int createBMDataFile(char *destFolder, char *name, MSEBoxModel *bm, int dtype)
 {
 	int fid;
+	char fileName[BMSLEN];
+
+	sprintf(fileName, "%s%s", destFolder, name);
 
 	/* Set netCDF error handling */
 	ncopts = NC_VERBOSE | NC_FATAL;
 
 	/* Create new netCDF file */
 	if (bm->flagreusefile == 2)
-		fid = nccreate(name, NC_CLOBBER);
+		fid = nccreate(fileName, NC_CLOBBER);
 	else
-		fid = nccreate(name, NC_NOCLOBBER);
+		fid = nccreate(fileName, NC_NOCLOBBER);
 
 	/* Define dimensions */
 	ncdimdef(fid, "t", NC_UNLIMITED);
