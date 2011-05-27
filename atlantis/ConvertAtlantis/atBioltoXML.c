@@ -1187,16 +1187,7 @@ void InitHabitatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 	xmlNodePtr groupNode;
 	int guild;
 	int i;
-
-	/* Create a default string */
-	char *tempStr = (char *)malloc(sizeof(char) * bm->K_num_cover_types * 2);
-	for(i = 0; i < bm->K_num_cover_types; i++){
-		if(i == 0){
-			strcpy(tempStr, "0");
-		}else{
-			tempStr = strcat(tempStr, " 0");
-		}
-	}
+	char *zeroString =  CreateZeroString(bm->K_num_cover_types);
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
@@ -1215,6 +1206,7 @@ void InitHabitatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 		}
 	}
 	free(tempStr);
+	free(zeroString);
 }
 
 /**
