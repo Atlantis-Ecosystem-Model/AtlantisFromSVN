@@ -245,8 +245,9 @@ void Calc_Max_Size(MSEBoxModel *bm, int z, int id) {
 	//abort();
 	maxlngth = 0;
 	for (i = 0; i < bm->K_num_tot_sp; i++)
-		if (FunctGroupArray[i].isVertebrate == TRUE)
+		if (FunctGroupArray[i].isVertebrate == TRUE){
 			maxlngth += (stockinfo[stotcatch_id][i][z][id] / (zonearea[z] + TINY)) * FunctGroupArray[i].speciesParams[max_length_id] / (totcatch + TINY);
+		}
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) { // Targeted invertebrates only
 		if (FunctGroupArray[i].isVertebrate == FALSE && FunctGroupArray[i].isFished == TRUE) {

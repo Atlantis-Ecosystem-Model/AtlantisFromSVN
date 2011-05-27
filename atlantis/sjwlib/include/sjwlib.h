@@ -135,6 +135,7 @@ void fwd_spherical_rot(FPTYPE elon, FPTYPE elat, FPTYPE plon, FPTYPE plat,
 void inv_spherical_rot(FPTYPE alon, FPTYPE alat, FPTYPE plon, FPTYPE plat,
                        FPTYPE *elon, FPTYPE *elat);
 
+void trim(char *s);
 
 /* External variables */
 

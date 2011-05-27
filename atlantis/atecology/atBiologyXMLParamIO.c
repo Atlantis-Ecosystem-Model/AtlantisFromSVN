@@ -874,10 +874,10 @@ static void Read_VERT_Function(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 					free(values);
 				}
 			}
-		}
+		}else if(FunctGroupArray[guild].isMobile == TRUE && FunctGroupArray[guild].habitat_type != EPIFAUNA){
 
-		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].invert_type == LG_ZOO || FunctGroupArray[guild].invert_type
-				== SM_ZOO) {
+//		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].invert_type == LG_ZOO || FunctGroupArray[guild].invert_type
+//				== SM_ZOO) {
 			specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
 			if (specieNode == NULL)
 				quit("Movement/VerticalDistribution/%s species attribute group not found.\n", FunctGroupArray[guild].groupCode);
@@ -1190,6 +1190,39 @@ static void Read_KMIG_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 	}
 }
 
+/**
+ *	\brief Read the data into the recruit_vdistrib array from the input XML file.
+ */
+static void Read_KMIG_INVERT_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName){
+
+	FPTYPE *values = 0;
+	int guild, b, i;
+	xmlNodePtr attributeNode;
+
+	if (verbose)
+		printf("Reading %s values\n", parameterName);
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, parameterName);
+	if (attributeNode == NULL)
+		quit("Migration/%s attribute group not found.\n", parameterName);
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].sp_geo_move == TRUE) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
+					FunctGroupArray[guild].numCohorts) == FALSE) {
+				quit("Error: Unable to find parameter 'Migration/%s/%s' in input file %s\n", parameterName, FunctGroupArray[guild].groupCode, fileName);
+			}
+			for (b = 0; b < FunctGroupArray[guild].numCohorts; b++){
+				//KMIGa_INVERTi[guild][b][parameterIndex] = values[b];
+				for(i = 0; i < 3; i++)
+					Migration[guild][i][b][DEN_id]  = values[b];
+			}
+			free(values);
+		}
+	}
+}
+
 static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	xmlNodePtr attributeGroupNode;
 
@@ -1214,10 +1247,7 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 	Read_KMIG_XML(bm, fileName, attributeGroupNode, "KMIG_RN", RN_id);
 	Read_KMIG_XML(bm, fileName, attributeGroupNode, "KMIG_SN", SN_id);
 
-	//TODO - fix this - should not read in an array like this - the values should be defined per functional group.
-	if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, attributeGroupNode, no_checking, "KMIGa_INVERT", &KMIGa_INVERTi, K_num_inv_move) == FALSE) {
-		quit("Error: Unable to find parameter 'Migration/KMIGa_INVERT' in input file %s\n", fileName);
-	}
+	Read_KMIG_INVERT_XML(bm, fileName, attributeGroupNode, "KMIG_INVERT");
 
 }
 
@@ -1463,6 +1493,8 @@ static void Read_Age_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 				quit("Diet/AgeDietAvail/%s species attribute group not found.\n", FunctGroupArray[vertGuild].groupCode);
 
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+
+				//TODO: Can this be simplified?
 				if (FunctGroupArray[guild].invert_type == LG_ZOO || FunctGroupArray[guild].invert_type == SM_ZOO || FunctGroupArray[guild].invert_type
 						== LG_INF || FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER
 						|| FunctGroupArray[guild].invert_type == MOB_EP_OTHER) {

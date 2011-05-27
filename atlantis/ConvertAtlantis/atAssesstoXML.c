@@ -87,26 +87,21 @@ void createLiveInvertsSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 	int speciesIndex;
 	char *varstr;
 	char seps[] = " ";
-	int first = TRUE;
-	int index = 0;
-	char *groups[] =
-		{ "PL", "DF", "PS", "ZS", "ZM", "ZL", "ZG", "CEP", "PWN", "PB", "BB", "BO", "BD", "BC", "BFS", "BFF", "BFD", "BG", "BMS", "BML", "BMD", "MA", "SG",
-				"MB" };
 
 	/* Now find the node for each group and use the appropriate value in the list */
 	for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
 
+		if (speciesIndex == 0)
+			varstr = strtok(valueStr, seps);
+		else
+			varstr = strtok(NULL, seps);
+
+		printf("varstr = %s\n", varstr);
+
 		if (FunctGroupArray[speciesIndex].isVertebrate == FALSE && FunctGroupArray[speciesIndex].isDetritus == FALSE) {
-			if (first == TRUE)
-				varstr = strtok(valueStr, seps);
-			else
-				varstr = strtok(NULL, seps);
-
-			first = FALSE;
-
 			/* get the species node */
-			Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, groups[index], varstr);
-			index++;
+			Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, varstr);
+
 		}
 	}
 }
@@ -132,38 +127,34 @@ void InitDiscardEffortXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 void createDiscardFateSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 	int speciesIndex, stage;
-	char *varstr;
+	char *varstr, *ptr;
 	char seps[] = " ";
-	int first = TRUE;
-	int index = 0;
-	char *groups[] =
-		{ "DL", "DC", "DR" };
 	xmlNodePtr attributeGroupNode;
 
+	/* get the functional group name */
+	char tempStr[STRLEN];
+
+	strcpy(tempStr, str);
+	ptr = tempStr + strlen("Discard_Fate_");
+
+	speciesIndex = Util_Get_FG_Index(bm, ptr);
+	if (speciesIndex == -1) {
+		quit("Error. Unrecognised species string %s in parameter %s in input file %s\n", ptr, str, fileName);
+	}
+
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, ptr);
+	if (attributeGroupNode == NULL)
+		quit("createDiscardFateSpeciesParam -%s attribute group not found.\n", ptr);
+
 	for (stage = 0; stage <= SED; stage++) {
+		if (stage == 0)
+			varstr = strtok(valueStr, seps);
+		else
+			varstr = strtok(NULL, seps);
 
-		index = 0;
-		/* Now find the node for each group and use the appropriate value in the list */
-		for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
+		Util_XML_Set_Node_Value(ATLANTIS_ATTRIBUTE, attributeGroupNode, habitatStrings[stage], varstr);
 
-			if (FunctGroupArray[speciesIndex].isDetritus == TRUE) {
-
-				attributeGroupNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, groups[index]);
-				if (attributeGroupNode == NULL)
-					quit("createDiscardFateSpeciesParam -%s attribute group not found.\n", groups[index]);
-
-				if (first == TRUE)
-					varstr = strtok(valueStr, seps);
-				else
-					varstr = strtok(NULL, seps);
-
-				first = FALSE;
-
-				/* get the species node */
-				Util_XML_Set_Node_Value(ATLANTIS_ATTRIBUTE, attributeGroupNode, habitatStrings[stage], varstr);
-				index++;
-			}
-		}
 	}
 }
 

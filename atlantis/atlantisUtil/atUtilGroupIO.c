@@ -868,5 +868,8 @@ void Setup_Cover_Groups(MSEBoxModel *bm, FILE *llogfp) {
 	bm->SOFTcover_id = coverIndex;
 	coverIndex++;
 	bm->CANYONcover_id = coverIndex;
-	bm->K_num_cover_types = coverIndex + 1;
+
+	if(bm->K_num_cover_types != coverIndex + 1){
+		quit("Setup_Cover_Groups. Incorrect value in your run input file for 'K_num_cover_types'. There are %d cover types defined in your functional group definition file.\n", (coverIndex + 1));
+	}
 }

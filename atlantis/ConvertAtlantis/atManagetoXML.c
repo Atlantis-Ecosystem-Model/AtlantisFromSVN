@@ -213,11 +213,12 @@ void createImpactedSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr pare
 	/* Now find the node for each group and use the appropriate value in the list */
 	for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
 
+		if (speciesIndex == 0)
+			varstr = strtok(valueStr, seps);
+		else
+			varstr = strtok(NULL, seps);
+
 		if (FunctGroupArray[speciesIndex].isImpacted == TRUE) {
-			if (speciesIndex == 0)
-				varstr = strtok(valueStr, seps);
-			else
-				varstr = strtok(NULL, seps);
 
 			if (varstr == NULL) {
 				quit("ERROR: Parameter %s is not the required length in file %s. A value is required for each impacted group.\n", str, fileName);
@@ -238,11 +239,12 @@ void createFishedSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 	/* Now find the node for each group and use the appropriate value in the list */
 	for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
 
+		if (speciesIndex == 0)
+			varstr = strtok(valueStr, seps);
+		else
+			varstr = strtok(NULL, seps);
+
 		if (FunctGroupArray[speciesIndex].isFished == TRUE) {
-			if (speciesIndex == 0)
-				varstr = strtok(valueStr, seps);
-			else
-				varstr = strtok(NULL, seps);
 
 			if (varstr == NULL) {
 				quit("ERROR: Parameter %s is not the required length in file %s. A value is required for each fished group.\n", str, fileName);
@@ -254,9 +256,31 @@ void createFishedSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 	}
 }
 
+void createSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
+
+	int speciesIndex;
+	char *varstr;
+	char seps[] = " ";
+
+	/* Now find the node for each group and use the appropriate value in the list */
+	for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
+
+		if (speciesIndex == 0)
+			varstr = strtok(valueStr, seps);
+		else
+			varstr = strtok(NULL, seps);
+
+		if (varstr == NULL) {
+			quit("ERROR: Parameter %s is not the required length in file %s. A value is required for each functional group.\n", str, fileName);
+		}
+
+		/* get the species node */
+		Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, varstr);
+	}
+}
+
 void createVertebrateSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 
-	//char newValueStr[STRLEN];	/* the value string once it has been padded with 0 values for the non impacted groups */
 	int speciesIndex;
 	char *varstr;
 	char seps[] = " ";

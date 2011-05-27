@@ -202,26 +202,6 @@ void FisheriesKCoverXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char
 	FisheriesNodeXML(bm, fileName, parent, str, valueStr, "k_cover");
 }
 
-//void FisheriesgearConflictXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
-//
-//	FisheriesNodeXML(bm, parent, str, valueStr,"gear_conflict_");
-//}
-//
-//void CellMPAProportionXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
-//
-//	if((strstr(str, "endangered") == NULL) && (strstr(str, "overfished") == NULL))
-//		FisheriesNodeXML(bm, parent, str, valueStr,"MPA");
-//}
-//void MPAEndangeredXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
-//
-//	FisheriesNodeXML(bm, parent, str, valueStr,"MPAendangered");
-//}
-//void MPAoverfishedXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
-//
-//	SpeciesNodeXML(bm, parent, str, valueStr,"MPAoverfished");
-//}
-
-
 /**
  */
 void GroupCatchSelectivityXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
@@ -572,10 +552,10 @@ int Check_Fishery_Species_Param(MSEBoxModel *bm, char *fileName, int index, int 
 		break;
 	case SP_FISHED:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-					if (FunctGroupArray[guild].isFished == TRUE)
-						if (guildCheck[guild] == FALSE)
-							Print_Fishery_Species_Param_Error(bm, fileName, paramID, guild);
-				}
+			if (FunctGroupArray[guild].isFished == TRUE)
+				if (guildCheck[guild] == FALSE)
+					Print_Fishery_Species_Param_Error(bm, fileName, paramID, guild);
+		}
 		break;
 
 	default:
@@ -814,12 +794,9 @@ void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 	createHarvestParamXML(bm, fp, fileName, groupingNode, end_manage_id, "This sets the end date for fishery management in days after the start of the run",
 			"d", INTEGER, "1000000000");
 
-//	createSpeciesParamXML(bm, fileName, fp, groupingNode, flag_id, "Groups functioning", "", BOOLEAN, "");
-
 	createSpeciesParamXML(bm, fileName, fp,  groupingNode, flagfish_id,
 			"Fisheries targeting options - If true then the group is fished.", "", BOOLEAN, "");
-//	createHarvestGroupParamXML(bm, fp, groupingNode, flagfish_id, "GroupTargettingOptions", "^flagfish",
-//				"Fisheries targeting options - If true then the group is fished.", "", BOOLEAN, "");
+
 	node
 			= createHarvestFisheryGroupParamXML(
 					bm,
@@ -1076,7 +1053,7 @@ void FisheryHabitat(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 			groupingNode,
 			"FisheryHabitats",
 			"^habitat_",
-			"Vectors indicating which habitats each fishery can operate in. \n1 = in the habitat, 0 = excluded from the habitat. \nThe list of habitats are BFS, BFF, BFD, MA, SG, MB, reef, flat, soft, canyon",
+			"Vectors indicating which habitats each fishery can operate in. \n1 = in the habitat, 0 = excluded from the habitat. \nThe list of habitats are the habitat groups in order of definition then reef, flat, soft, canyon",
 			"", BOOLEAN, bm->K_num_cover_types, TRUE, createFisheryXMLNodes, FisheryLastXMLFunction);
 
 	//TODO possibly should be in management */
@@ -1163,9 +1140,7 @@ void FishingSelectivityXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 	createHarvestParamXML(bm, fp, fileName, selGroupNode, sel_normsigma_id, "Measure of spread of normal selectivity curve", "", FLOAT, "0.0 - 70.0");
 
 	createHarvestParamXML(bm, fp, fileName, selGroupNode, sel_normlsm_id, "Modal length of the normal selectivity curve", "", FLOAT, "0.0 - 100.0");
-
 	createHarvestParamXML(bm, fp, fileName, selGroupNode, sel_lognormsigma_id, "Measure of spread of lognormal selectivity curve", "", FLOAT, "0.0");
-
 	createHarvestParamXML(bm, fp, fileName, selGroupNode, sel_lognormlsm_id, "Modal length of the lognormal selectivity curve", "", FLOAT, "0.0");
 
 	createHarvestParamXML(bm, fp, fileName, selGroupNode, sel_gammasigma_id, "Measure of spread of gamma selectivity curve", "", FLOAT, "0.0 - 400.0");
@@ -1253,63 +1228,8 @@ void FishingGearXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 
 	createHarvestParamXML(bm, fp, fileName, groupingNode, swept_area_id, "Swept area of each piece of fishing gear or shot (in m3) in an average day", "m^3",
 			FLOAT, "0 - 1080000000000");
-
-	//
-	//	parseFile(
-	//			bm,
-	//			fp,
-	//			groupingNode,
-	//			"GearConflictBetweenFisheries",
-	//			"^gear_conflict_",
-	//			"Vectors indicating which gears conflict",
-	//			"",
-	//			BOOLEANARRAY, bm->K_num_fisheries,
-	//			createFisheryXMLNodes,
-	//			FisheriesgearConflictXML);
-
 }
 
-//
-///*
-// * Fishing Spatial Management
-// */
-//void SpatialManagementXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
-//	xmlNodePtr groupingNode;
-//	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Spatial_Management", "Fisheries Spatial Management", "", "");
-//
-//	createHarvestParamXML(bm, fp, fileName, groupingNode, infringe_id, "ProportionInfringement", "_infringe", "Infringement (as proportion of uncontrolled effort)", "", FLOAT, "0.0");
-//
-//	parseFile(
-//		bm,
-//		fp,
-//		groupingNode,
-//		"CellMPAStatus",
-//		"^MPA",
-//		"General MPA status of the cell with regard to the specific fishery (proportion of cell open to fishing). 1.0=fishing allowed, 0.0=no fishing allowed, fractions represent some fishing allowed.",
-//		"",
-//		FLOATARRAY, bm->nbox,
-//		createFisheryXMLNodes, CellMPAProportionXML);
-//	parseFile(
-//		bm,	fp,
-//		groupingNode,
-//		"MPAEndangered",
-//		"^MPAendangered",
-//		"MPA's imposed when threatened groups trigger spatial management for the fishery. 1.0=fishing allowed, 0.0=no fishing allowed, fractions represent some fishing allowed.",
-//		"",
-//		FLOATARRAY, bm->nbox,
-//		createFisheryXMLNodes,	MPAEndangeredXML);
-//
-//	parseFile(
-//		bm,	fp,
-//		groupingNode,
-//		"MPAOverFished",
-//		"^MPAoverfished",
-//		"MPA imposed if a fished judged as overfished has TAC exceeded (like in US style management)",
-//		"",
-//		FLOATARRAY, bm->nbox,
-//		createFishedSpeciesXMLNodes, MPAoverfishedXML);
-//
-//}
 /*
  * Changes in fisheries over time.
  */
@@ -1371,12 +1291,10 @@ void FisheryChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 	/* */
 	selGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Coverage_Change", "Changes in fishery coverage.", "", "");
 	createHarvestParamXML(bm, fp, fileName, selGroupNode, P_num_changes_id, "Change in fisheries coverage through time", "", INTEGER, "1");
-
 	createFisheryChangeXML(bm, fp, fileName, doc, selGroupNode, "Pchange", "fishing coverage", "K_cover");
 
 	selGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Swept_change", "Changes in fishing gear swept area.", "", "");
 	createHarvestParamXML(bm, fp, fileName, selGroupNode, SWEPT_num_changes_id, "number of changes in fishing gear swept area", "", INTEGER, "1");
-
 	createFisheryChangeXML(bm, fp,fileName, doc, selGroupNode, "SWEPTchange", "swept area", "swept_area");
 
 	selGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Discard_Changes", "Changes in discarding through time.", "", "");

@@ -1999,7 +1999,6 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 					quit("Check following code can handle more than two *cohorts* (juvenile and adult) before removing this quit\n");
 				}
 
-				//pid = InvertMOVEID[fgIndex][cohort];
 				pid = FunctGroupArray[fgIndex].totNTracers[cohort];
 
 				spmigrate = 0;
@@ -2292,8 +2291,6 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp) {
 
 								/* Calculate total in the local watercolumn */
 								for (k = 0; k < bm->boxes[ij].nz; k++){
-//									fprintf(bm->logFile, "bm->boxes[%d].tr[%d][%d] = %.20e, bm->boxes[ij].dz[k] = %.20e,bm->boxes[ij].area = %.20e\n",
-//											ij, k, pid, bm->boxes[ij].tr[k][pid], bm->boxes[ij].dz[k], bm->boxes[ij].area);
 									amt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 								}
 

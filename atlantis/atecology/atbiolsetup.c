@@ -1911,6 +1911,7 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 	 */
 	MigIOBox = Util_Alloc_Init_4D_Double(bm->K_num_tot_sp, 2, 3, ncells, 0.0);
 	MigrateIO = Util_Alloc_Init_4D_Double(num_mig_param, 3, 2, bm->K_num_tot_sp, 0.0);
+	Migration = Util_Alloc_Init_4D_Double(3, bm->K_num_max_cohort, 3, bm->K_num_tot_sp, 0.0);
 
 	/* Set vertebrate array values (i.e. populate the array with values, which are
 	 actual parameter values read in previously or defaults to be used if no
@@ -2000,7 +2001,6 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	MigrateAway = Util_Alloc_Init_3D_Int(bm->K_num_tot_sp, 2, 3, 0);
 	MigrateBack = Util_Alloc_Init_3D_Int(bm->K_num_tot_sp, 2, 3, 0);
 
-	Migration = Util_Alloc_Init_4D_Double(3, ncohorts, 3, bm->K_num_tot_sp, 0.0);
 	MIGrecruit = Util_Alloc_Init_2D_Double(3, bm->K_num_tot_sp, 0.0);
 
 	newden = Util_Alloc_Init_4D_Double(ncells, nlayer, ncohorts, bm->K_num_tot_sp, 0.0);
