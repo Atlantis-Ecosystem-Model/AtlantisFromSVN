@@ -33,6 +33,9 @@
 					26-03-2011 Beth Fulton
 					Added mStarve so have species specific starvation coefficients
 
+					07-06-2011 Bec Gorton
+					Updated the ecol_readSpeciesParam function to quit if a required species parameter is not found.
+
 *********************************************************************/
 
 /*  Open library routines */
