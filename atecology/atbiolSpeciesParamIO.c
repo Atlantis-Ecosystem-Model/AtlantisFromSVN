@@ -242,11 +242,16 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             case flagbearlive_id:
             case feed_while_spawn_id:
             case flagtempsensitive_id:
-			case flagchannel_id:
 
                 speciesStr = varStr + strlen ( paramStrings[paramID] );
                 checkValue = binary_check;
                 break;
+
+			case flagchannel_id:
+				speciesStr = varStr + strlen ( paramStrings[paramID] );
+				checkValue = binary_check;
+				must_have = FALSE;	/* never used */
+				break;
 
             case flagmother_id:
             case flagrecruit_id:
@@ -446,8 +451,8 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 
     /* Check that we at least found the tag in the input file */
     //TODO: Change to fail.
-    if(found == FALSE){
-    	warn("biosetup failed to load the %s parameters from the biology input file\n", tag);
+    if(found == FALSE && must_have == TRUE){
+    	quit("biosetup failed to load the %s parameters from the biology input file\n", tag);
     }
     // Check that the data was loaded for this parameter.
     //if (paramID == flagmother_id)
