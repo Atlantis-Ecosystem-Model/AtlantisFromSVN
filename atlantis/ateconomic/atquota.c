@@ -1128,6 +1128,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
 			idp = 0;
 			/* See whose sale package is the closest match */
 			for (buyernf = 0; buyernf < bm->K_num_fisheries; buyernf++) {
+				/* won't attempt to trade non-dynamic fisheries */
 				if (bm->FISHERYprms[buyernf][flageffortmodel_id] > rec_econ_model) { /* Only commerical fisheries trade quota */
 
 					if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet >= bm->K_num_fisheries))) {
@@ -1146,7 +1147,9 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
 						}
 
 						/* TODO: create a seperate # define for the within_id in the subfleet econ params */
-						if ((!bm->SUBFLEET_ECONprms[buyernf][buyerns][nboat_id]) || (!bm->SUBFLEET_ECONprms[buyernf][buyerns][within_id])) {
+						/* if not close to exceeding quota they are not looking to buy stuff in */
+						if((!bm->SUBFLEET_ECONprms[buyernf][buyerns][nboat_id]) ||
+						   (!bm->SUBFLEET_ECONprms[buyernf][buyerns][within_id])){
 							continue;
 						}
 
@@ -1566,6 +1569,7 @@ void Trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sel
 
 	/* Add leased quota to buyers information. First determine if bought, permanent ot
 	 temporary lease. Also adjust sellers information accordingly.
+	 VNRA - net present value.
 	 */
 
 	/* quotaprice_id is calculated before we work out what to trade.
