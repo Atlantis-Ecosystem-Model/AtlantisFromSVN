@@ -575,7 +575,6 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 			/* If a species was found scale */
 			if (this_sp < bm->K_num_tot_sp) {
 				if(bm->init_scalar[this_sp] != 1.0){
-					//printf("%s scaled by %e\n", bm->tinfo[i].name, bm->init_scalar[this_sp]);
 					warn("%s scaled by %e\n", bm->tinfo[i].name, bm->init_scalar[this_sp]);
 				}
 				for (b = 0; b < bm->nbox; b++) {

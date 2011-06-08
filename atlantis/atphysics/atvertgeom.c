@@ -110,6 +110,7 @@ void nz_from_nomdz(MSEBoxModel *bm)
 		/* Check if bottom depth greater than allowed */
 		if(z < bm->maxwcbotz)
 			z = bm->maxwcbotz;
+
 		/* Loop over the nominal_dz values until we reach the surface */
 		while( z < -0.001 && k < bm->wcnz ) {
 			z += bm->nom_dz[b][k];
@@ -140,7 +141,6 @@ void nz_from_nomdz(MSEBoxModel *bm)
 		if(bp->nz != bp->numlayers){
 			warn("The numLayers value for box %d is %d but the number of layers calculated based on nominal_dz is %d - check and retry.\n", b, bp->numlayers, bp->nz);
 			fprintf(bm->logFile, "WARNING - The numLayers value for box %d is %d but the number of layers calculated based on nominal_dz is %d - check and retry.\n", b, bp->numlayers, bp->nz);
-
 		}
 		bp->numlayers = bp->nz;
 
