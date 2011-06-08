@@ -398,6 +398,11 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
  *	Assumes that call_type of 0 wants info across the model domain, and
  *	a call_type of 1 is box specific
  *
+ * 	call_type
+ *		-2 - Indicated that the model is coming to an end.
+ *		-1 - The annual call.
+ *		0 - Non-annual call
+ *		1 - Box specific information.
  */
 void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, FPTYPE dt, int call_type, FILE *llogfp) {
 
@@ -581,11 +586,13 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, FPTYPE dt, int call_type
 					}
                 }
 
-				if (bm->t >= bm->tsumoutnext || bm->t > bm->tstop - 86400.0) {
-					/* Every tsumout days of the run give stock state summary */
-					flagstockout = 1;
-					bm->tsumoutnext = bm->t + bm->tsumout;
-				}
+                if (bm->t >= bm->tsumoutnext || bm->t > bm->tstop - 86400.0) {
+                //if (bm->t > bm->tsumoutnext || bm->t > bm->tstop - 86400.0) {
+                    /* Every tsumout days of the run give stock state summary */
+                    flagstockout = 1;
+                    bm->tsumoutnext = bm->t + bm->tsumout;
+
+                }
 			}
 		}
 
