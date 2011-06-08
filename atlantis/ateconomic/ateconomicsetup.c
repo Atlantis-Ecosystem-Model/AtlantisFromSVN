@@ -280,7 +280,8 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 						 * then Haul = Catch / (1 - loadDetFC)
 						 * so substituting back in we get Discards = Catch * (loadDetFC / (1 - loadDetFC))
 						 */
-						bm->QuotaAlloc[i][ns][sp][cummonthbycatch_id] = bm->BlackBook[i][ns][sp][0][hist_id] * (loadDetFC / (1 - loadDetFC)) * FunctGroupArray[sp].speciesParams[sp_concern_id];
+						bm->QuotaAlloc[i][ns][sp][cummonthbycatch_id] = bm->BlackBook[i][ns][sp][0][hist_id] * (loadDetFC / (small_num + 1 - loadDetFC)) * FunctGroupArray[sp].speciesParams[sp_concern_id];
+
 						for(mth=0; mth<12; mth++){
 							/* Set initial BlackBook bycatch values for the starting year */
 							bm->BlackBook[i][ns][sp][mth][bycatch_id] = bm->BlackBook[i][ns][sp][mth][hist_id] * (loadDetFC / (1 - loadDetFC)) * FunctGroupArray[sp].speciesParams[sp_concern_id];
