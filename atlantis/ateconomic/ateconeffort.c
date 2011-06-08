@@ -1195,6 +1195,7 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 						/* Correct for targeting priority - primary target weighted highly, bycatch (groups lower on target
 						 list have very low weighting
 						 */
+						nt = bm->SUBFISHERYtarget[nf][ns][sp];
 						eff_ratio *= (1 / ((nt + 1.0) * (nt + 1.0)));
 
 						if (do_debug) {
