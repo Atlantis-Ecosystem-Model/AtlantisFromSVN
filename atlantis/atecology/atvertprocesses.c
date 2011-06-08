@@ -168,6 +168,9 @@
  10-05-2010 Bec Gorton
  Got rid of the Ecology_Get_Species_LMort function. These calculation are now done in ParameterQ10.
 
+ 26-03-2011 Beth Fulton
+ Added species specific starvation coefficients - mStarve
+
  ***************************************************************************************
 
  Table 1. Summary of Model State Variables.

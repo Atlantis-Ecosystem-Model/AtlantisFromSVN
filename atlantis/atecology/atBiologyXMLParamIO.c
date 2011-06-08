@@ -63,6 +63,9 @@
  Removed the code that read in the catcheater_id species param from the biology input file
  - this is now read in from the functional group input file.
 
+ 26-03-2011 Beth Fulton
+ Added species specific starvation coefficients - mStarve
+
  *********************************************************************/
 
 /*  Open library routines */
