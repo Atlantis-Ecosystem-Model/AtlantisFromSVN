@@ -1204,6 +1204,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	FPTYPE sp_abund, diffs, sumstock, regtot;
 	FPTYPE reScaleValue = 0;
 	int fgIndex, cohort, localised_recruit;
+  int vertebratesActive = FALSE;
 
 	/* Initialise size spectra parameters */
 	bm->smallID = -1;
@@ -1276,6 +1277,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 				mid = 1;
 
 			if (flag_sp) {
+				vertebratesActive = TRUE;
 				for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
 
 					sn = FunctGroupArray[sp].structNTracers[n];
@@ -1419,15 +1421,16 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/* Check size spectra parameters make sense */
-	// COMMENTED OUT FOR MARIES MODEL
-	if (bm->smallID < 0)
-		quit("No suitable small vertebrate found for size spectra (smallID: %d)\n", bm->smallID);
-	if (bm->largeID < 0)
-		quit("No suitable large vertebrate found for size spectra (largeID: %d)\n", bm->largeID);
-	if (!bm->smallsize)
-		quit("Smallest vertebrate (%s) has zero size\n", FunctGroupArray[bm->smallID].groupCode);
-	if (!bm->largesize)
-		quit("Largest vertebrate (%s) has zero size\n", FunctGroupArray[bm->largeID].groupCode);
+	if(vertebratesActive){
+		if (bm->smallID < 0)
+			quit("No suitable small vertebrate found for size spectra (smallID: %d)\n", bm->smallID);
+		if (bm->largeID < 0)
+			quit("No suitable large vertebrate found for size spectra (largeID: %d)\n", bm->largeID);
+		if (!bm->smallsize)
+			quit("Smallest vertebrate (%s) has zero size\n", FunctGroupArray[bm->smallID].groupCode);
+		if (!bm->largesize)
+			quit("Largest vertebrate (%s) has zero size\n", FunctGroupArray[bm->largeID].groupCode);
+	}
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
@@ -1450,13 +1453,14 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/* Output name of smallest and largest vertebrates */
-	// COMMENTED OUT FOR MARIES MODEL
-	fprintf(llogfp, "%s is smallest vertebrate (at %e kg) - SN: %e, RN: %e\n", FunctGroupArray[bm->smallID].groupCode, bm->smallsize * bm->X_CN * mg_2_kg,
-			initVERTinfo[bm->smallID][bm->K_num_max_cohort - 1][SN_id], initVERTinfo[bm->smallID][bm->K_num_max_cohort - 1][RN_id]);
-	printf("%s is smallest vertebrate (at %e kg)\n", FunctGroupArray[bm->smallID].groupCode, bm->smallsize * bm->X_CN * mg_2_kg);
-	fprintf(llogfp, "%s is largest vertebrate (at %e kg) - SN: %e, RN: %e\n", FunctGroupArray[bm->largeID].groupCode, bm->largesize * bm->X_CN * mg_2_kg,
-			initVERTinfo[bm->largeID][bm->K_num_max_cohort - 1][SN_id], initVERTinfo[bm->largeID][bm->K_num_max_cohort - 1][RN_id]);
-	printf("%s is largest vertebrate (at %e kg)\n", FunctGroupArray[bm->largeID].groupCode, bm->largesize * bm->X_CN * mg_2_kg);
+	if(vertebratesActive){
+		fprintf(llogfp, "%s is smallest vertebrate (at %e kg) - SN: %e, RN: %e\n", FunctGroupArray[bm->smallID].groupCode, bm->smallsize * bm->X_CN * mg_2_kg,
+				initVERTinfo[bm->smallID][bm->K_num_max_cohort - 1][SN_id], initVERTinfo[bm->smallID][bm->K_num_max_cohort - 1][RN_id]);
+		printf("%s is smallest vertebrate (at %e kg)\n", FunctGroupArray[bm->smallID].groupCode, bm->smallsize * bm->X_CN * mg_2_kg);
+		fprintf(llogfp, "%s is largest vertebrate (at %e kg) - SN: %e, RN: %e\n", FunctGroupArray[bm->largeID].groupCode, bm->largesize * bm->X_CN * mg_2_kg,
+				initVERTinfo[bm->largeID][bm->K_num_max_cohort - 1][SN_id], initVERTinfo[bm->largeID][bm->K_num_max_cohort - 1][RN_id]);
+		printf("%s is largest vertebrate (at %e kg)\n", FunctGroupArray[bm->largeID].groupCode, bm->largesize * bm->X_CN * mg_2_kg);
+	}
 
 	spmig = -1;
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
