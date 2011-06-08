@@ -58,6 +58,9 @@
  Removed the readEconValue function. Changed the setup code to use the new XML input format.
  Renamed functions to match the new code format.
  Changed the indicator name setup functions to be local to this file - these are now called from Economics_Init not the main lib.
+
+ 26-11-2010 Beth Fulton
+ Put in a more accurate (algebraically speaking) way of initialising discards
  *
  **/
 
@@ -268,23 +271,29 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 									"No code for having bycatch taxation and this form of dicsarding (size-based, imposed or density dependent) - change flagdiscard or recode\n");
 							break;
 						}
-						bm->QuotaAlloc[nf][ns][sp][cummonthbycatch_id] = bm->BlackBook[nf][ns][sp][0][hist_id] * (1 - loadDetFC)
-								* FunctGroupArray[sp].speciesParams[sp_concern_id];
-						for (mth = 0; mth < 12; mth++) {
+
+						/* To get discards from catch you must multiply catch by (loadDetFC / (1 - loadDetFC))
+						 * This is because
+						 * 		Catch = Haul - Discards
+						 * where Discards = Haul * loadDetFC
+						 * so as Catch = Haul * (1 - loadDetFC)
+						 * then Haul = Catch / (1 - loadDetFC)
+						 * so substituting back in we get Discards = Catch * (loadDetFC / (1 - loadDetFC))
+						 */
+						bm->QuotaAlloc[i][ns][sp][cummonthbycatch_id] = bm->BlackBook[i][ns][sp][0][hist_id] * (loadDetFC / (1 - loadDetFC)) * FunctGroupArray[sp].speciesParams[sp_concern_id];
+						for(mth=0; mth<12; mth++){
 							/* Set initial BlackBook bycatch values for the starting year */
-							bm->BlackBook[nf][ns][sp][mth][bycatch_id] = bm->BlackBook[nf][ns][sp][mth][hist_id] * (1 - loadDetFC)
-									* FunctGroupArray[sp].speciesParams[sp_concern_id];
+							bm->BlackBook[i][ns][sp][mth][bycatch_id] = bm->BlackBook[i][ns][sp][mth][hist_id] * (loadDetFC / (1 - loadDetFC)) * FunctGroupArray[sp].speciesParams[sp_concern_id];
 
 							/*
-							 if(i == bm->which_fleet){
-							 fprintf(llogfp,"Blackbook_bycatch for %s-%d on %s in mth: %d set = %e (hist: %e, loadDetFC: %e, spconcern: %e)\n",
-							 bm->fisheryNAME[nf], ns, bm->spNAME[sp], mth, bm->BlackBook[nf][ns][sp][mth][bycatch_id], bm->BlackBook[nf][ns][sp][mth][hist_id], loadDetFC, bm->SP_prms[sp][spconcern_id]);
-							 }
-							 */
+							if(i == bm->which_fleet){
+								fprintf(llogfp,"Blackbook_bycatch for %s-%d on %s in mth: %d set = %e (hist: %e, loadDetFC: %e, spconcern: %e)\n",
+									bm->fisheryNAME[i], ns, bm->spNAME[sp], mth, bm->BlackBook[i][ns][sp][mth][bycatch_id], bm->BlackBook[i][ns][sp][mth][hist_id], loadDetFC, bm->SP_prms[sp][spconcern_id]);
+							}
+							*/
 
-							for (b = 0; b < bm->nbox; b++) {
-								bm->SpatialDisPUE[nf][ns][mth][b] = bm->SpatialCPUE[nf][ns][mth][b] * (1 - loadDetFC)
-										* FunctGroupArray[sp].speciesParams[sp_concern_id];
+							for(b=0; b<bm->nbox; b++){
+								bm->SpatialDisPUE[i][ns][mth][b] = bm->SpatialCPUE[i][ns][mth][b] * (loadDetFC / (1 - loadDetFC)) * FunctGroupArray[sp].speciesParams[sp_concern_id];
 							}
 						}
 
