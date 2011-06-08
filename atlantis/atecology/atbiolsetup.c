@@ -932,9 +932,8 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	 */
 	if (bm->lim_sun_hours) {
 		//Check_Projection(); - if no projection quit
-		if (bm->projection == NULL) {
-			quit(
-					"ERROR: If you have the lim_sun_hours flag set to true (1) your bgm box model file must have a projection.\n The projection format shoudl be like: \nprojection proj=alb, lon_0=134. ,lat_1=-36. ,lat_2=-18. x_0=3000000., y_0=6000000\n");
+		if(bm->projection == NULL)		{
+			quit("ERROR: If you have the lim_sun_hours flag set to true (1) your bgm box model file must have a projection.\n The projection format should be like: \nprojection proj=alb, lon_0=134. ,lat_1=-36. ,lat_2=-18. x_0=3000000., y_0=6000000\n");
 		}
 	}
 
