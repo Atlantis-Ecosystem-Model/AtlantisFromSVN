@@ -35,8 +35,7 @@ void Economic_Output_Temporal_Catches(MSEBoxModel *bm);
 
 /**
  *
- *
- *	\brief Boxmodel annual economic routines - this is done each year.
+ *	\brief Boxmodel annual economic routines - this is called each year.
  *
  */
 void Economic_Annual(MSEBoxModel *bm, FILE *llogfp) {
@@ -60,12 +59,13 @@ void Economic_Annual(MSEBoxModel *bm, FILE *llogfp) {
 	Economic_Output_Port_Meas(bm);
 
 	/** Quota allocations **/
+	/* Need to know what quota you have to make your effort decisions */
 	Annual_Quota_Allocation(bm, llogfp);
 
 	/** Annual scale economic decisions - also write out econ indicators at this scale **/
 	Annual_Effort_Schedule(bm, llogfp);
 
-	/* Reinitialise indices for the first year */
+	/* Reinitialise indices for the new year */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		bm->econindx[nf][fleet_switch_id] = 0;
 		bm->econindx[nf][overallrent_id] = 0;
@@ -108,7 +108,7 @@ void Economic_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
 /**
  *
- *	\brief Boxmodel economic routines - this is done per day.
+ *	\brief Boxmodel economic routines - this is called each timestep.
  *
  *	Harvest code doesn't really have the subfleets. So each time info is passed between
  *	harvest and economics they need to be aggregates.
