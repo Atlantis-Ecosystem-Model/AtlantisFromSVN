@@ -1196,6 +1196,9 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 						 list have very low weighting
 						 */
 						nt = bm->SUBFISHERYtarget[nf][ns][sp];
+						if(!nt)
+							nt = ntarg;
+
 						eff_ratio *= (1 / ((nt + 1.0) * (nt + 1.0)));
 
 						if (do_debug) {
