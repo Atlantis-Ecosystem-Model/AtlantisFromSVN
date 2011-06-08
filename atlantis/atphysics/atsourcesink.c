@@ -440,8 +440,13 @@ void sourcesink_init(MSEBoxModel *bm) {
 	/* Read linear mortality forcing timeseries - basing it on model time units rather than hydrodynamic time units for ease of use */
 	Ecology_Read_LinearMortality_TS(bm, "LinearMort", &bm->tslinearMort, bm->hd.t_units, warn);
 
-	/* Store initial short wave radiation values */
-	if (bm->swr) {
+	/* Read size change forcing timeseries - basing it on model time units rather than hydrodynamic time units for ease of use */
+	Ecology_Read_Size_Change_TS(bm, "SizeChange",&bm->tsSizeChange,bm->t_units,warn);
+	Ecology_Read_Growth_Rate_TS(bm, "GrowthRateChange", &bm->tsGrowthRateChange, bm->t_units,warn);
+	Ecology_Read_FSPB_TS(bm, "FSPBChange", &bm->tsFSPBChange, bm->t_units,warn);
+
+    /* Store initial short wave radiation values */
+    if( bm->swr ) {
 		int b;
 
 		/* Check that we have a valid time */

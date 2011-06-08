@@ -1145,6 +1145,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE 
 				guildcase, chrt, age_mat, mL, mQ, pred_mort, nat_mort, *mort, SBtoDR, FDStoDR, *waste);
 	}
 
+
 	return;
 
 }
@@ -1312,10 +1313,10 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 
 	if (!bm->flagfishrates) {
 		C_sp = FunctGroupArray[guildcase].processProps[chrt].SP_C;
-		mum_sp = FunctGroupArray[guildcase].processProps[chrt].mum;
+		mum_sp = FunctGroupArray[guildcase].processProps[chrt].scaled_mum;
 	} else {
 		C_sp = (SN + RN) * FunctGroupArray[guildcase].processProps[chrt].SP_C;
-		mum_sp = (SN + RN) * FunctGroupArray[guildcase].processProps[chrt].mum;
+		mum_sp = (SN + RN) * FunctGroupArray[guildcase].processProps[chrt].scaled_mum;
 	}
 
 	KL_sp = FunctGroupArray[guildcase].speciesParams[KL_id];

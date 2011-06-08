@@ -955,7 +955,16 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	Setup_Linear_Mortality_Indicies(bm);
 
 	/* Do the same for the changes in size */
-	Setup_Size_Change_Indicies(bm);
+	//Setup_Size_Change_Indicies(bm);
+	Setup_Change_Indicies(bm, bm->tsSizeChange, size_scale_id);
+	Setup_Change_Indicies(bm, bm->tsGrowthRateChange, mum_scale_id);
+	Setup_Change_Indicies(bm, bm->tsFSPBChange, FSPB_scale_id);
+	for(sp = 0; sp < bm->K_num_vert_sp; sp++){
+		for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
+			FunctGroupArray[sp].processProps[cohort].scaled_mum = FunctGroupArray[sp].processProps[cohort].mum;
+			FunctGroupArray[sp].scaled_FSPB[cohort] = FunctGroupArray[sp].FSPB[cohort];
+		}
+	}
 
 	bm->predayt = -2.0;
 	bm->DofW = 6; /* So that newweek flag tripped for first step of run */

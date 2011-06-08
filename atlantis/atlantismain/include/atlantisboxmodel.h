@@ -143,6 +143,7 @@
  KI_id, KLYS_id, mD_id, mO_id, mS_id, mS_T15_id, KO2_id, KO2LIM_id,
  max_id, low_id, thresh_id, sat_id, min_depth_id, max_depth_id, flagchannel_id
 
+<<<<<<< .working
  Added references to each of the module data structures in the BoxModel structure.
  Moved the definitions to the ecology functions that don't need to be globally defined such as Eat
  inte the atEcology module.
@@ -257,7 +258,12 @@
 
  15-11-2010 Bec Gorton
  Removed references to K_num_charis.
- *********************************************************************/
+
+ 03-03-2011 Bec Gorton
+ Added code to read in changes in mum and FSPB rates for vertebrates. Functionality documented on the Atlantis wiki at:
+	https://wiki.csiro.au/confluence/display/Atlantis/2011/03/03/Changing+growth+rates+and+FSPB+over+time
+
+*********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
 //TODO: Split box model into more structs - one struct per data type.
@@ -970,6 +976,9 @@ enum checkTypes {
 #define clam_debug 22		// debug clam - atlantis linkage
 #define debug_deposit 23	// debug deposition
 #define debug_mL 24			// debug mortality scalar
+#define debug_mum 25		// debug growth scalar
+#define debug_FSPB 26		// debug FSPB additions
+
 /***************************************************************************************************
  For Fisheries
  fishery							id
@@ -1792,7 +1801,6 @@ typedef enum {
 	q10_correction_id,
 	use_lever_id,
 	assessDataStream_id,
-	size_scale_id,
 	flag_lim_id,
 	tot_prms
 
@@ -1808,6 +1816,15 @@ typedef enum {
 	cohortDepParams
 
 } COHORT_SPECIES_PARAMS;
+
+/* Scaling indices */
+typedef enum {
+	size_scale_id = 0,
+	mum_scale_id,
+	FSPB_scale_id,
+	//E_scale_id,	/* not yet implemented */
+	num_scaling_indicies
+} SCALING_INDICES;
 
 /******* Management model indices *******/
 
@@ -2928,6 +2945,8 @@ typedef struct {
 	TimeSeries *tsRecruit; /**< Environmental recruitment forcing */
 	TimeSeries *tslinearMort;
 	TimeSeries *tsSizeChange; /* Size change forcing */
+	TimeSeries *tsGrowthRateChange; /* Growth rate change forcing */
+	TimeSeries *tsFSPBChange; /* FSPB change forcing */
 
 	HydroData hd; /**< Hydrodynamic model data input structure */
 	/*@}*/
@@ -3084,6 +3103,7 @@ typedef struct {
 	int **v_stock_struct; /* Array mapping stocks to layers */
 
 	FPTYPE ***HomeRangeTotal; /**< Array of total numbers of each species in each home range */
+	int ***scaling_indices; 	/** Array to store scaling indices - used for size, mum and efficency rates */
 
 	/** Larval Dispsersion matrices */
 	int use_larvalfiles;

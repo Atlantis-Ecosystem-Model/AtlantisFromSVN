@@ -1223,7 +1223,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 						//	clear = bm->C_spVERT[sp][nagemat] / (1.0 + step1 * E1_sp * bm->C_spVERT[sp][nagemat] / bm->mum_spVERT[sp][nagemat]);
 						/* Don't worry about the numsec in the later part of the equation as they will cancel out */
 						clear = FunctGroupArray[sp].processProps[nagemat].SP_C * numsec / (1.0 + step1 * E1_sp * FunctGroupArray[sp].processProps[nagemat].SP_C
-								/ FunctGroupArray[sp].processProps[nagemat].mum);
+								/ FunctGroupArray[sp].processProps[nagemat].scaled_mum);
 						calcE += clear * step1;
 					}
 

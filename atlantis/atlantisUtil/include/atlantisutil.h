@@ -205,7 +205,8 @@ typedef struct {
     FPTYPE C_T15;
     FPTYPE SP_C;
     FPTYPE mum_T15;
-    FPTYPE mum;			 /**<Primary producer growth */
+    FPTYPE mum;			 /**<Max growth rate */
+    FPTYPE scaled_mum;
 
     //* These are per day values like those in the original code for the vertebrates.
     /* The original code stored the invert values per second and the verts in per day values
@@ -412,6 +413,7 @@ typedef struct {
     FPTYPE ***distrib_VERTICAL;
 
     FPTYPE *FSPB; /* Spawning ogives for vertebrates */
+    FPTYPE *scaled_FSPB; /* Spawning ogives for vertebrates */
     FPTYPE ***AGEnewden;
     FPTYPE ***agingVERT;
     FPTYPE ****boxVERTpopratio;

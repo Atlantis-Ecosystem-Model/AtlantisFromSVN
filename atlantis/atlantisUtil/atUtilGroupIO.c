@@ -434,6 +434,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, 2, 0.0);
 			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(3, bm->K_num_tot_sp, 1, 0.0);
 			FunctGroupArray[i].FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+			//TODO: Should really only allocate this is we are scaling.
+			FunctGroupArray[i].scaled_FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
 			FunctGroupArray[i].AGEnewden = Util_Alloc_Init_3D_Double(ncells, nlayer, FunctGroupArray[i].numCohorts, 0.0);
 			FunctGroupArray[i].agingVERT = Util_Alloc_Init_3D_Double(3, nstock, FunctGroupArray[i].numCohorts, 0.0);
 			FunctGroupArray[i].SizeDiscard = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_fisheries, FunctGroupArray[i].numCohorts, 0.0);
@@ -766,6 +768,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			free2d(FunctGroupArray[i].cohortSpeciesParams);
 			free3d(FunctGroupArray[i].pSPEat);
 			free1d(FunctGroupArray[i].FSPB);
+			free1d(FunctGroupArray[i].scaled_FSPB);
 			free3d(FunctGroupArray[i].AGEnewden);
 			free3d(FunctGroupArray[i].agingVERT);
 			free3d(FunctGroupArray[i].SizeDiscard);

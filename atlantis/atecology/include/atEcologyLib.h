@@ -61,9 +61,10 @@ void	Ecology_Boundary_Check(MSEBoxModel *bm, FILE *llogfp);
 /* Reading in forcing files */
 void	Ecology_Read_Recruit_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...));
 void	Ecology_Read_Enviro_Forcing(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void (*err)(char *format, ...));
-void 	Ecology_Read_LinearMortality_TS(MSEBoxModel *bm, char *key, TimeSeries **ts,	char *t_units, void(*err)(char *format, ...)) ;
-void 	Ecology_Read_Size_Change_TS(MSEBoxModel *bm, char *key, TimeSeries **ts,	char *t_units, void(*err)(char *format, ...)) ;
-
+void 	Ecology_Read_LinearMortality_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...)) ;
+void 	Ecology_Read_Size_Change_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...)) ;
+void 	Ecology_Read_Growth_Rate_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...));
+void 	Ecology_Read_FSPB_TS(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...));
 
 /* PhysioChem tracers */
 void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp);
@@ -71,7 +72,7 @@ void Ecology_PhysioChem_Free(MSEBoxModel *bm);
 
 void Scale_Habitat(MSEBoxModel *bm, char *name, int box, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp);
 void Scale_Group_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp);
-
+void Ecology_Update_Scaled_Values(MSEBoxModel *bm);
 
 /* Time related prototypes */
 void    Ecology_Time_Check(MSEBoxModel *bm, FPTYPE t, FPTYPE dt, FILE *llogfp);

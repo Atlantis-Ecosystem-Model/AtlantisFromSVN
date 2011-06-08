@@ -1270,6 +1270,8 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, int processType, i
 #endif
 			if (FunctGroupArray[sp].isVertebrate == FALSE) {
 				for (hab = 0; hab <= epi_id; hab++) {
+					//TODO: - See if we cna use this?
+					//if (FunctGroupArray[sp].isWCActiveOnly == FALSE) {
 					if (FunctGroupArray[sp].invert_type != LG_PHY && FunctGroupArray[sp].invert_type != DINOFLAG && FunctGroupArray[sp].invert_type != SM_PHY) {
 						FunctGroupArray[sp].processProps[0].preyEaten[hab] += GRAZEinfo[sp][hab];
 						FunctGroupArray[sp].processProps[0].preyEatenGlobal[epi_id][hab] += GRAZEinfo[sp][hab];

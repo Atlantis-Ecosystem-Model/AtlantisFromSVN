@@ -1731,7 +1731,7 @@ static void Read_Invert_Growth_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNod
 		quit("Diet/InvertebrateGrowthRate attribute group not found in input file %s.\n", fileName);
 
 	/* Create a node for each functional group*/
-	/* Clearance rates for invertevrate consumers */
+	/* Clearance rates for invertebrate consumers */
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupType == BIOMASS) {
 

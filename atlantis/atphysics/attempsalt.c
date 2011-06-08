@@ -601,12 +601,14 @@ void temperatureBM(MSEBoxModel *bm, FPTYPE ***newwc) {
 		dt = min(tleft, bm->tsinput.ttleft);
 
 		/* Loop over each box to check temperatures */
-		for (b = 0; b < bm->nbox; b++) {
+		for(b=0; b<bm->nbox; b++) {
 			Box *bp = &bm->boxes[b];
 			/* Loop through water column */
-			for (k = 0; k < bp->nz; k++) {
+			for(k=0; k<bp->nz; k++) {
 				newwc[b][k][bm->tempid] = bm->tsinput.degC[b][k];
-				//fprintf(bm->logFile, "temp[%d][%d] = %e\n", b, k, newwc[b][k][bm->tempid]);
+				if(!_finite(newwc[b][k][bm->tempid])){
+					quit("Temperature in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, newwc[b][k][bm->tempid]);
+				}
 			}
 		}
 
@@ -645,11 +647,14 @@ void salinityBM(MSEBoxModel *bm, FPTYPE ***newwc) {
 		dt = min(tleft, bm->tsinput.stleft);
 
 		/* Loop over each box to check temperatures */
-		for (b = 0; b < bm->nbox; b++) {
+		for(b=0; b<bm->nbox; b++) {
 			Box *bp = &bm->boxes[b];
 			/* Loop through water column */
-			for (k = 0; k < bp->nz; k++) {
+			for(k=0; k<bp->nz; k++) {
 				newwc[b][k][bm->saltid] = bm->tsinput.ppt[b][k];
+				if(!_finite(newwc[b][k][bm->saltid])){
+					quit("Salinity in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, newwc[b][k][bm->saltid]);
+				}
 			}
 		}
 

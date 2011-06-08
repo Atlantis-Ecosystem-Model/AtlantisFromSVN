@@ -437,6 +437,9 @@ int main(int argc, char *argv[]) {
 			Ecology_Update_Invert_Cohorts(&bm, logfp);
 			Ecology_Update_Vertebrate_Cohorts(&bm, logfp);
 
+			/* Update any scaled values such as growth rates */
+			Ecology_Update_Scaled_Values(&bm);
+
 			/* Calculate total vertebrates for the area and perform migrations */
 			if (bm.fishmove)
 				Ecology_Total_Verts_And_Migration(&bm, bm.dt, logfp);
@@ -1399,6 +1402,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->mS = Util_Alloc_Init_3D_Double(2, 4, bm->K_num_tot_sp, 0.0);
 	bm->recruit_hdistrib = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, bm->nbox, 0.0);
 	bm->refuge_status = Util_Alloc_Init_3D_Double(2, bm->nbox, bm->K_num_tot_sp, 1.0);
+	bm->scaling_indices = Util_Alloc_Init_3D_Int(bm->K_num_max_cohort,bm->K_num_tot_sp, num_scaling_indicies, -1);
+
 
 	/* Larval dispersion information */
 		bm->HABITATlike = Util_Alloc_Init_3D_Int(bm->K_num_cover_types, 2, bm->K_num_tot_sp, 0);
@@ -1835,6 +1840,7 @@ void modelshutdown(MSEBoxModel *bm) {
 
 	free2d(bm->recruit_hdistrib);
 	free3d(bm->refuge_status);
+	i_free3d(bm->scaling_indices);
 
 	i_free3d(bm->HABITATlike);
 	i_free2d(bm->stock_struct);
