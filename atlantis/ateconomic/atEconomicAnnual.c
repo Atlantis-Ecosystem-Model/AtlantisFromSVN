@@ -477,6 +477,7 @@ void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, FPTYPE max_month
 	int month, last_sp, sp;
 	FPTYPE TripCost = bm->SUBFLEET_ECONprms[nf][ns][pereffort_cost_ind_id];
 	FPTYPE ExpEffort;
+	double TOTexpectedCatch = 0.0;
 	/** Using more deterministic effort allocation - this is used in most models.**/
 
 	/* Find total and monthly potential profit contributions */
@@ -559,7 +560,6 @@ void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, FPTYPE max_month
 	rescale_effort = 0;
 	rescale_needed = 0;
 	expectedEffort = 0;
-	double TOTexpectedCatch = 0.0;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
 

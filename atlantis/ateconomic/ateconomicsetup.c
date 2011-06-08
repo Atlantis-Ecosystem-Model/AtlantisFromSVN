@@ -457,12 +457,14 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 	Initialise_Subfleets(bm, llogfp);
 
 	if(bm->flagecon_on){
+		FisheryTimeSeries *this_ts;
+
 		/* Read economic time series */
 		Read_Econ_Time_Series(bm->forceIfname, "Econ", bm->t_units, &bm->tsGDP);
 
 		/* This test just so can have the FisheryTimeSeries definition here
 		 (to get this far flagecon_on must be > 0 anyway */
-		FisheryTimeSeries *this_ts = &bm->tsGDP[key_id];
+		this_ts = &bm->tsGDP[key_id];
 
 		/* Assign economic property ids (currently only GDP and fuel costs) */
 		bm->GDP_id = -1;
