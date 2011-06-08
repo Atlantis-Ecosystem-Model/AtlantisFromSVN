@@ -67,6 +67,7 @@ void Read_Econ_Time_Series(char *name, char *tsname, char *t_units, FisheryTimeS
 {
     FILE *fp;
     int nnts = 0;
+    int nEconts;
     FisheryTimeSeries *fts = NULL;
     int i = 0;
     char key[MAXLINELEN];
@@ -89,6 +90,10 @@ void Read_Econ_Time_Series(char *name, char *tsname, char *t_units, FisheryTimeS
 	/* Allocate memory for list of time series */
     if( (fts=(FisheryTimeSeries *)malloc(nnts*sizeof(FisheryTimeSeries))) == NULL )
         quit("Read_Econ_Time_Series: Can't allocate memory for economic %s time series list\n", tsname);
+
+    readkeyprm_i(fp,"nEconts",&nEconts);
+    if(!nEconts)
+    	quit("Economic model currently expects a GDP file, if you don't have one please create a dummy file (filled with zeroes for example)\n");
 
     /** Read each economic time series input **/
 	/* Location */

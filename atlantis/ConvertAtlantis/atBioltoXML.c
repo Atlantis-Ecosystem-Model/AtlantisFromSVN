@@ -1753,8 +1753,8 @@ void createMortalityXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc
 			"Static mammal induced mortality of each fish group, per quarter, d-1", "", FLOATARRAY, 4, TRUE, InitImplicitMortalityRateXML,
 			ImplicitMortalityRateXMLFunction);
 
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "mStarve", "Starvation mortality of fish", "d-1", FLOAT, "0.005");
 	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "Kthreshm", "Threshold starvation level when mort starts ", "", FLOAT, "0.7");
+	createSpeciesParamXML(bm, fileName, fp, childGoupingNode, mStarve_id, "Starvation mortality of fish", "d-1", FLOAT, "0.005");
 
 	/* Oxygen species parameters */
 	newChildGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, childGoupingNode, "Oxygen_Mortality", "Oxygen Mortality Parameters", "", "");

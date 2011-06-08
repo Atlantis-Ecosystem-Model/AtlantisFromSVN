@@ -974,7 +974,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp) {
 								}
 								bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] += totthisspcatch;
 								bm->QuotaAlloc[nf][ns][sp][boatcatch_id] += totthisspcatch; // Landed catch only as used to calculate cash flow for the boat
-								bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id] += totthisspcatch + totthisspdiscard; // Catch and discards as comapred agaonst quota
+								bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id] += totthisspcatch + totthisspdiscard;   // Catch and discards as compared against quota
 								bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] += totthisspcatch; // Landed catch only as used to calculate revenue
 								bm->BlackBook[nf][ns][sp][bm->MofY][current_id] += totthisspcatch;
 

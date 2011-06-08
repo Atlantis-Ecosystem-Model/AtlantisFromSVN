@@ -1429,7 +1429,7 @@ enum {
 	nboat_id,
 	flag_econind_id,
 	cpue_ind_id,
-	yield_ind_id, /* total catch (equivalent of Rich's RS_C) */
+	yield_ind_id, 				/* total catch (equivalent of Rich's RS_C) */
 	size_ind_id,
 	comp_ind_id,
 	zone_ind_id,
@@ -1440,38 +1440,40 @@ enum {
 	gvp_ind_id,
 	rev_land_ind_id,
 	rev_effort_ind_id,
-	cost_ind_id, // equivalent of Rich's trip Cost - cost in $ per unit effort. - calculated monthly.
-	boat_cash_ind_id, // equivalent of Rich's MP
+	cost_ind_id, 				// equivalent of Rich's trip Cost - cost in $ per unit effort. - calculated monthly.
+	boat_cash_ind_id, 			// equivalent of Rich's MP
 	invest_return_ind_id,
 	cap_util_ind_id,
 	leased_Q_val_ind_id,
 	sale_Q_val_ind_id,
-	Q_trade_ind_id, // equivalent of Rich's totalPurchasedQuota
+	Q_trade_ind_id, 			// equivalent of Rich's totalPurchasedQuota
 	cost_ton_ind_id,
 	flag_indtype_id,
-	Expectedeffort_id, // equivalent of Rich's RS_E (note Rich's q dealt with elsewhere in fisheries params)
-	marg_rent_id, // equivalent of Rich's MR
-	totPlanEffort_id, // equivalent of Rich's totalPlannedEffort
-	totPlanCatch_id, // equivalent of Rich's totalPlannedCatch
-	AnnualCatch_id, // equiavlent of Rich's annualC
-	CurrentCatch_id, // equivalent of Rich's currentC = current catch in kg.
+	marg_rent_id, 				// equivalent of Rich's MR
+	ExpectedCatch_id,			// equivalent of Rich's RS_C (??)
+	Expectedeffort_id, 			// equivalent of Rich's RS_E (note Rich's q dealt with elsewhere in fisheries params)
+	ExpectCPUE_id, 				/* Expected CPUE based on historical take for that month
+								 (for use in calculating the quota) */
+	totPlanCatch_id, 			// equivalent of Rich's totalPlannedCatch
+	totPlanEffort_id, 			// equivalent of Rich's totalPlannedEffort
+	AnnualCatch_id, 			// equiavlent of Rich's annualC
+	AnnualEffort_id, 			// equivalent of Rich's annualEffort
+	CurrentCatch_id, 			// equivalent of Rich's currentC = current catch in kg.
+	CurrentEffort_id, 			// equivalent of Rich's currentEffort
+	AnnualExpectPI_id,			/* Annual expected returns so can see expectations vs realised returns */
+	AnnualUtility_id, 			// equivalent of Rich's annualUtility
+	AnnualProfit_id,
+								//TODO: Actually code this in
+	effortDiscount_id, 			// equivalent of Rich's effortDiscount
+	totcatch_saleprice_id, 		/* Sum of total price obtained for the groups landed by the subfleet */
+	totQuota_id, 				/* Total catch of all groups allowed (allocation + leased quota) */
 	ShotLength_id,
-	effortDiscount_id, // equivalent of Rich's effortDiscount
-	CurrentEffort_id, // equivalent of Rich's currentEffort
-	AnnualEffort_id, // equivalent of Rich's annualEffort
-	AnnualUtility_id, // equivalent of Rich's annualUtility
-	ExpectCPUE_id, /* Expected CPUE based on historical take for that month
-	 (for use in calculating the quota) */
-	totcatch_saleprice_id, /* Sum of total price obtained for the groups landed by the subfleet */
-	totQuota_id, /* Total catch of all groups allowed (allocation + leased quota) */
-	ExpectedCatch_id, // equivalent of Rich's RS_C (??)
-	OpUtility_id, /* Operators share of the utility (crew share taken from total) */
-	crewshare_id, /* Percentage of the profits that belong to the crew */
-	OldQuota_id, /* Last years total quota (owned and leased) */
-	flexweight_id, /* Weighting of history when interpolating between accumulated history
-	 and most recent CPUE map */
-	resale_id, /* Resale value of that boat type */
-	switch_cost_id, /* Cost of refitting this type of boat to work in another fleet */
+	OpUtility_id, 				/* Operators share of the utility (crew share taken from total) */
+	crewshare_id, 				/* Percentage of the profits that belong to the crew */
+	OldQuota_id, 				/* Last years total quota (owned and leased) */
+	flexweight_id, 				/* Weighting of history when interpolating between accumulated history and most recent CPUE map */
+	resale_id, 					/* Resale value of that boat type */
+	switch_cost_id, 			/* Cost of refitting this type of boat to work in another fleet */
 	fuel_cost_id,
 	gear_cost_id,
 	unload_cost_id,
@@ -1479,7 +1481,7 @@ enum {
 	buyout_id,
 	newboat_id,
 	switchboat_id,
-	newboat_cost_id, /* Cost of buying new boat */
+	newboat_cost_id, 			/* Cost of buying new boat */
 	lostboat_id,
 	down_time_id,
 	tot_cash_id,
@@ -1494,22 +1496,22 @@ enum {
 	tax_ind_id,
 	dv_ind_id,
 	tol_debt_id,
-	last_pi_id, /* Previous years expected profitability */
-	months_crippled_id, /* Number of months under crippling debt */
-	cripples_lost_id, /* Number of extra cripples lost within the year */
+	last_pi_id, 				/* Previous years expected profitability */
+	months_crippled_id, 		/* Number of months under crippling debt */
+	cripples_lost_id, 			/* Number of extra cripples lost within the year */
 	FCwgtscale_id,
-	flexweight_orig_id, /* So can restore flexweights once historical effort forcing period is over */
-	choicebuffer_id, /* So can buffer effort reductions if catch exceeds expectations */
+	flexweight_orig_id, 		/* So can restore flexweights once historical effort forcing period is over */
+	choicebuffer_id, 			/* So can buffer effort reductions if catch exceeds expectations */
 	lasttot_cash_id,
 	propbuyback_id,
 	fleet_thresh_id,
 	nboat_orig_id,
 	betarev_id,
 	minprob_id,
-	supp_cost_id, /* Cost of flexibly using gear type of choice */
+	supp_cost_id, 				/* Cost of flexibly using gear type of choice */
 	mgmt_cost_id,
-	hold_capacity_id, /* Capacity of hold of avaerge vessel in the subfleet */
-	bycatchDiscount_id, /* Bycatch related equivalent of Rich's effortDiscount */
+	hold_capacity_id, 			/* Capacity of hold of avaerge vessel in the subfleet */
+	bycatchDiscount_id, 		/* Bycatch related equivalent of Rich's effortDiscount */
 	pereffort_cost_ind_id,
 	K_sub_fleet_params,
 
@@ -1802,6 +1804,7 @@ typedef enum {
 	use_lever_id,
 	assessDataStream_id,
 	flag_lim_id,
+	mStarve_id,
 	tot_prms
 
 } SPECIES_PARAMS;

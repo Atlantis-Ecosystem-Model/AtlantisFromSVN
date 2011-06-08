@@ -456,10 +456,10 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/* Initialise subfleet marginal rent and profit */
 	Initialise_Subfleets(bm, llogfp);
 
-	/* Read economic time series */
-	Read_Econ_Time_Series(bm->forceIfname, "Econ", bm->t_units, &bm->tsGDP);
+	if(bm->flagecon_on){
+		/* Read economic time series */
+		Read_Econ_Time_Series(bm->forceIfname, "Econ", bm->t_units, &bm->tsGDP);
 
-	if (bm->flagecon_on) {
 		/* This test just so can have the FisheryTimeSeries definition here
 		 (to get this far flagecon_on must be > 0 anyway */
 		FisheryTimeSeries *this_ts = &bm->tsGDP[key_id];
@@ -590,6 +590,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Open the output files */
 	Open_Econ_Indx_Files(bm);
+
 	return;
 }
 
@@ -1063,6 +1064,7 @@ void Init_Econ_Index_Names(MSEBoxModel *bm) {
 	sprintf(bm->SUBFLEETeconindxNAME[gvp_ind_id], "%s", "GVPInd");
 	sprintf(bm->SUBFLEETeconindxNAME[tax_ind_id], "%s", "TaxInd");
 	sprintf(bm->SUBFLEETeconindxNAME[dv_ind_id], "%s", "DVInd");
+	sprintf(bm->SUBFLEETeconindxNAME[AnnualExpectPI_id], "%s", "AnnualExpectedProfitInd");
 	sprintf(bm->SUBFLEETeconindxNAME[rev_land_ind_id], "%s", "RevLandInd");
 	sprintf(bm->SUBFLEETeconindxNAME[rev_effort_ind_id], "%s", "RevEffortInd");
 	sprintf(bm->SUBFLEETeconindxNAME[revenue_ind_id], "%s", "RevenueInd");

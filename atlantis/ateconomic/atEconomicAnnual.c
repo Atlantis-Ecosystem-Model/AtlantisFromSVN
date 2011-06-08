@@ -473,7 +473,7 @@ void Identify_Target_Species(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, FPTYPE max_month_effort, int do_debug, FILE *llogfp) {
 
 	FPTYPE totppi, tot_expecteffort, tolerable_debt, potential_totppi, oldtotpi, stepE, this_profit, this_effort, rescale_effort, rescale_needed, prop_olease,
-			prop_tlease, quota_avail, cumcatch, expectedCatch, ExpExposure;
+			prop_tlease, quota_avail, cumcatch, expectedCatch, ExpExposure, expectedEffort;
 	int month, last_sp, sp;
 	FPTYPE TripCost = bm->SUBFLEET_ECONprms[nf][ns][pereffort_cost_ind_id];
 	FPTYPE ExpEffort;
@@ -537,6 +537,8 @@ void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, FPTYPE max_month
 	if ((bm->dayt < 1) || (bm->dayt < (bm->hist_only_timeout + 360.0)))
 		bm->SUBFLEET_ECONprms[nf][ns][last_pi_id] = totppi;
 
+	bm->SUBFLEET_ECONprms[nf][ns][AnnualExpectPI_id] = totppi; // This is total expected returns (prices * catches - costs) that influences decisions
+
 	/* Allocate effort in proportion to gross profitability of fishing in this month */
 	for (month = 0; month < 12; month++) {
 		/* Look at this year expected profitability vs last years and scale effort accordingly */
@@ -556,6 +558,8 @@ void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, FPTYPE max_month
 	last_sp = -1;
 	rescale_effort = 0;
 	rescale_needed = 0;
+	expectedEffort = 0;
+	double TOTexpectedCatch = 0.0;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
 
@@ -569,6 +573,9 @@ void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, FPTYPE max_month
 				expectedCatch
 						= bm->EffortSchedule[nf][ns][month][expect_id] * bm->BlackBook[nf][ns][sp][month][expect_id]
 								/ (bm->EffortSchedule[nf][ns][month][hist_id] + small_num);
+
+				expectedEffort += bm->EffortSchedule[nf][ns][month][expect_id];
+				TOTexpectedCatch += expectedCatch;
 
 				if (bm->TemporalBycatchAvoid) {
 					/* If taking temporal exposure to bycatch species (and discards) into account when scheduling effort */
@@ -612,6 +619,9 @@ void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, FPTYPE max_month
 			}
 		}
 	}
+
+	bm->SUBFLEET_ECONprms[nf][ns][Expectedeffort_id] = expectedEffort;
+	bm->SUBFLEET_ECONprms[nf][ns][ExpectedCatch_id] = TOTexpectedCatch;
 
 	if (rescale_needed) {
 
@@ -957,8 +967,6 @@ void Calculate_Box_Allocation(MSEBoxModel *bm, int nf, int ns, int do_debug, FIL
 				- bm->BoxAlloc[nf][ns][month][hist_id]) + bm->BoxAlloc[nf][ns][month][hist_id];
 		if (bm->BoxAlloc[nf][ns][month][current_id] < 0)
 			bm->BoxAlloc[nf][ns][month][current_id] = 0;
-		bm->SUBFLEET_ECONprms[nf][ns][totPlanEffort_id] += bm->EffortSchedule[nf][ns][month][expect_id];
-		fprintf(bm->logFile, "bm->SUBFLEET_ECONprms[nf][ns][totPlanEffort_id] = %e\n", bm->SUBFLEET_ECONprms[nf][ns][totPlanEffort_id]);
 
 		/* Consolidate effort allocation */
 		for (ij = 0; ij < bm->nbox; ij++) {
@@ -1001,7 +1009,6 @@ void Calculate_Box_Allocation(MSEBoxModel *bm, int nf, int ns, int do_debug, FIL
 		}
 	}
 	/* Calculate total scheduled effort and expected catch */
-	bm->SUBFLEET_ECONprms[nf][ns][Expectedeffort_id] = expectedEffort;
-	bm->SUBFLEET_ECONprms[nf][ns][ExpectedCatch_id] = expectedCatch;
+	bm->SUBFLEET_ECONprms[nf][ns][totPlanEffort_id] = expectedEffort;
 	bm->SUBFLEET_ECONprms[nf][ns][totPlanCatch_id] = expectedCatch;
 }

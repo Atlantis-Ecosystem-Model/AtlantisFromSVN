@@ -186,7 +186,7 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	if ((!bm->flagday) && (!bm->lim_sun_hours)) {
 		lighttop = 0.00000001;
 	} else {
-		/* Do nothing here and calculate light as if daytme
+		/* Do nothing here and calculate light as if daytime
 		 as prop_light_time will handle truncation of light
 		 hours for purposes of primary production */
 	}

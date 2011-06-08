@@ -1518,112 +1518,114 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
-	/* Check for artifical stock reseeding in horizontal recruitment distributions */
+	/* Check for artificial stock reseeding in horizontal recruitment distributions */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
+			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 
-			/* Get allocation per stock */
-			sp_stock_type = (int) (FunctGroupArray[sp].speciesParams[stockstruct_type_id]);
-			switch (sp_stock_type) {
-			case horiz_only:
-				for (ij = 0; ij < bm->nbox; ij++) {
-					if (bm->boxes[ij].type != BOUNDARY) {
-						stock_id = bm->stock_struct[ij][sp] - 1;
-						init_stock_struct_prop[sp][0][stock_id] += bm->recruit_hdistrib[ij][sp];
+			if(flag_sp){
+				/* Get allocation per stock */
+				sp_stock_type = (int) (FunctGroupArray[sp].speciesParams[stockstruct_type_id]);
+				switch (sp_stock_type) {
+				case horiz_only:
+					for (ij = 0; ij < bm->nbox; ij++) {
+						if (bm->boxes[ij].type != BOUNDARY) {
+							stock_id = bm->stock_struct[ij][sp] - 1;
+							init_stock_struct_prop[sp][0][stock_id] += bm->recruit_hdistrib[ij][sp];
+						}
 					}
-				}
-				break;
-			case vert_only:
-			case mixed_stock:
-				warn("Ecology_Init: %s has vertical or mixed stock definition so isn't currently checked for artifical stock reseeding\n",
-						FunctGroupArray[sp].groupCode);
-				break;
-			default:
-				quit("No such stock structure case (%d) defined for %s. Recode\n", sp_stock_type, FunctGroupArray[sp].groupCode);
-				break;
-			}
-
-			/* If horizontal stocks, normalise if sum doesn't match what it needs to */
-			if (sp_stock_type == horiz_only) {
-				give_warn = 0;
-				alert_msg = 0;
-				sumstock = 0;
-				maxij = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
-				for (ij = 0; ij < maxij; ij++) {
-					diffs = fabs(init_stock_struct_prop[sp][0][ij] - bm->stock_struct_prop[sp][0][ij]);
-					if (diffs > buffer_rounding) {
-						give_warn = 1;
-						warn("Ecology_Init: %s stock %d (of %d) would have recruit contrib %.12f, but stock prop is %.12f\n", FunctGroupArray[sp].groupCode,
-								ij, maxij, init_stock_struct_prop[sp][0][ij], bm->stock_struct_prop[sp][0][ij]);
-						fprintf(bm->logFile, "%s stock %d (of %d) would have recruit contrib %.12f, but stock prop is %.12f\n", FunctGroupArray[sp].groupCode,
-														ij, maxij, init_stock_struct_prop[sp][0][ij], bm->stock_struct_prop[sp][0][ij]);
-					}
-					sumstock += bm->stock_struct_prop[sp][0][ij];
+					break;
+				case vert_only:
+				case mixed_stock:
+					warn("Ecology_Init: %s has vertical or mixed stock definition so isn't currently checked for artifical stock reseeding\n",
+							FunctGroupArray[sp].groupCode);
+					break;
+				default:
+					quit("No such stock structure case (%d) defined for %s. Recode\n", sp_stock_type, FunctGroupArray[sp].groupCode);
+					break;
 				}
 
-				if (sumstock < small_num) {
+				/* If horizontal stocks, normalise if sum doesn't match what it needs to */
+				if (sp_stock_type == horiz_only) {
 					give_warn = 0;
-					alert_msg = 1;
-				}
-				for (k = 0; k < 3; k++) {
-					if (Migration[sp][k][0][DEN_id] > 1.0) {
+					alert_msg = 0;
+					sumstock = 0;
+					maxij = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
+					for (ij = 0; ij < maxij; ij++) {
+						diffs = fabs(init_stock_struct_prop[sp][0][ij] - bm->stock_struct_prop[sp][0][ij]);
+						if (diffs > buffer_rounding) {
+							give_warn = 1;
+							warn("Ecology_Init: %s stock %d (of %d) would have recruit contrib %.12f, but stock prop is %.12f\n", FunctGroupArray[sp].groupCode,
+									ij, maxij, init_stock_struct_prop[sp][0][ij], bm->stock_struct_prop[sp][0][ij]);
+							fprintf(bm->logFile, "%s stock %d (of %d) would have recruit contrib %.12f, but stock prop is %.12f\n", FunctGroupArray[sp].groupCode,
+															ij, maxij, init_stock_struct_prop[sp][0][ij], bm->stock_struct_prop[sp][0][ij]);
+						}
+						sumstock += bm->stock_struct_prop[sp][0][ij];
+					}
+
+					if (sumstock < small_num) {
 						give_warn = 0;
 						alert_msg = 1;
 					}
-				}
-
-				if (give_warn) {
-					warn("Ecology_Init: Renormalising %s recruit_hdistrib as entered values would cause artifical reseeding of stocks\n",
-							FunctGroupArray[sp].groupCode);
-					for (ij = 0; ij < bm->nbox; ij++) {
-						if (bm->boxes[ij].type != BOUNDARY) {
-							stock_id = bm->stock_struct[ij][sp] - 1;
-							bm->recruit_hdistrib[ij][sp] = bm->recruit_hdistrib[ij][sp] * bm->stock_struct_prop[sp][0][stock_id]
-									/ (init_stock_struct_prop[sp][0][stock_id] + small_num);
+					for (k = 0; k < 3; k++) {
+						if (Migration[sp][k][0][DEN_id] > 1.0) {
+							give_warn = 0;
+							alert_msg = 1;
 						}
 					}
-				}
 
-				if (alert_msg) {
-					warn("Ecology_Init: %s has migrants outside model domain at model start so can't perform artifical reseeding preventative check.\n",
-							FunctGroupArray[sp].groupCode);
-					warn("Ecology_Init: This is probably not an issue, but if you are having troubles with %s check recruit_hdistrib.\n",
-							FunctGroupArray[sp].groupCode);
-				}
-
-				/** Recaste recruit_hdistrib so that can assume that internal sum of proportions for boxes
-				 covered by the stock sums to 1
-				 **/
-				maxij = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
-				for (ns = 0; ns < maxij; ns++) {
-					sumstock = 0.0;
-					/* Get current total across internal boxes */
-					for (ij = 0; ij < bm->nbox; ij++) {
-						if (bm->boxes[ij].type != BOUNDARY) {
-							stock_id = bm->stock_struct[ij][sp] - 1;
-							if (stock_id == ns) {
-								sumstock += bm->recruit_hdistrib[ij][sp];
+					if (give_warn) {
+						warn("Ecology_Init: Renormalising %s recruit_hdistrib as entered values would cause artifical reseeding of stocks\n",
+								FunctGroupArray[sp].groupCode);
+						for (ij = 0; ij < bm->nbox; ij++) {
+							if (bm->boxes[ij].type != BOUNDARY) {
+								stock_id = bm->stock_struct[ij][sp] - 1;
+								bm->recruit_hdistrib[ij][sp] = bm->recruit_hdistrib[ij][sp] * bm->stock_struct_prop[sp][0][stock_id]
+										/ (init_stock_struct_prop[sp][0][stock_id] + small_num);
 							}
 						}
 					}
-					/* Rescale if necessary - only deal with < 1 case as can't
-					 sum > 1 as overall sum = 1 checked on read-in
-					 */
-					diffs = fabs(sumstock - 1);
-					if (diffs > buffer_rounding) {
-						reScaleValue = 1.0 / (sumstock + small_num);
+
+					if (alert_msg) {
+						warn("Ecology_Init: %s has migrants outside model domain at model start so can't perform artifical reseeding preventative check.\n",
+								FunctGroupArray[sp].groupCode);
+						warn("Ecology_Init: This is probably not an issue, but if you are having troubles with %s check recruit_hdistrib.\n",
+								FunctGroupArray[sp].groupCode);
+					}
+
+					/** Recaste recruit_hdistrib so that can assume that internal sum of proportions for boxes
+					 covered by the stock sums to 1
+					 **/
+					maxij = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
+					for (ns = 0; ns < maxij; ns++) {
+						sumstock = 0.0;
+						/* Get current total across internal boxes */
 						for (ij = 0; ij < bm->nbox; ij++) {
 							if (bm->boxes[ij].type != BOUNDARY) {
 								stock_id = bm->stock_struct[ij][sp] - 1;
 								if (stock_id == ns) {
-									bm->recruit_hdistrib[ij][sp] = (1.0 / (sumstock + small_num)) * bm->recruit_hdistrib[ij][sp];
+									sumstock += bm->recruit_hdistrib[ij][sp];
+								}
+							}
+						}
+						/* Rescale if necessary - only deal with < 1 case as can't
+						 sum > 1 as overall sum = 1 checked on read-in
+						 */
+						diffs = fabs(sumstock - 1);
+						if (diffs > buffer_rounding) {
+							reScaleValue = 1.0 / (sumstock + small_num);
+							for (ij = 0; ij < bm->nbox; ij++) {
+								if (bm->boxes[ij].type != BOUNDARY) {
+									stock_id = bm->stock_struct[ij][sp] - 1;
+									if (stock_id == ns) {
+										bm->recruit_hdistrib[ij][sp] = (1.0 / (sumstock + small_num)) * bm->recruit_hdistrib[ij][sp];
+									}
 								}
 							}
 						}
 					}
 				}
 			}
-
 		}
 	}
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {

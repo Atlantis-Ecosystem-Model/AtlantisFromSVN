@@ -38,6 +38,10 @@
  for that market. The original code calculated the deemed value based on the accumulative saleprice rather than
  just the saleprice of the current market.
 
+ 01-02-2011 Beth Fulton
+ Removed the quit if no residuals, but put a warning in load up that residuals
+ will be treated as a zero if not provided
+
  **/
 
 /*  Open library routines */
@@ -88,163 +92,164 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Find new prices */
 	for (nmarket = 0; nmarket < bm->K_num_markets; nmarket++) {
-		/* Residual times series for use with autoregressive price model */
-		if (!bm->ntsResid)
-			quit("Get_Fish_Prices wants a residual time series but you don't have one\n");
-		else {
-			FisheryTimeSeries *this_residual = &bm->tsResid[nmarket];
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if (FunctGroupArray[sp].isFished == TRUE) {
 
-			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].isFished == TRUE) {
+				ts_id = bm->tseconid[sp];
+				for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+					if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet >= bm->K_num_fisheries))) {
+						do_debug = 1;
+					} else
+						do_debug = 0;
 
-					ts_id = bm->tseconid[sp];
-					for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-						if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet >= bm->K_num_fisheries))) {
-							do_debug = 1;
-						} else
-							do_debug = 0;
+					/* If can't catch the group skip ahead */
+					if (!bm->SP_FISHERYprms[sp][nf][q_id])
+						continue;
+					if (!nmarket)
+						market_wgt = bm->SP_FISHERYprms[sp][nf][marketwgt_id];
+					else
+						market_wgt = 1.0 - bm->SP_FISHERYprms[sp][nf][marketwgt_id];
 
-						/* If can't catch the group skip ahead */
-						if (!bm->SP_FISHERYprms[sp][nf][q_id])
-							continue;
-						if (!nmarket)
-							market_wgt = bm->SP_FISHERYprms[sp][nf][marketwgt_id];
-						else
-							market_wgt = 1.0 - bm->SP_FISHERYprms[sp][nf][marketwgt_id];
+					/* Get weighted average over the autoregressive
+					 regression models used to represent the prices
+					 in each of the markets. This gives the final
+					 saleprice - the weighting is to show preference
+					 for one or other of the markets.
+					 */
+					market_intercept = bm->MARKETprms[nmarket][sp][market_intercept_id] * bm->SP_FISHERYprms[sp][nf][origprice_id];
+					trend_coefft = bm->MARKETprms[nmarket][sp][trend_coefft_id];
+					month_coefft = bm->MARKETmonth[nmarket][sp][bm->MofY];
+					auto_coefft = bm->MARKETprms[nmarket][sp][auto_coefft_id];
 
-						/* Get weighted average over the autoregressive
-						 regression models used to represent the prices
-						 in each of the markets. This gives the final
-						 saleprice - the weighting is to show preference
-						 for one or other of the markets.
-						 */
-						market_intercept = bm->MARKETprms[nmarket][sp][market_intercept_id] * bm->SP_FISHERYprms[sp][nf][origprice_id];
-						trend_coefft = bm->MARKETprms[nmarket][sp][trend_coefft_id];
-						month_coefft = bm->MARKETmonth[nmarket][sp][bm->MofY];
-						auto_coefft = bm->MARKETprms[nmarket][sp][auto_coefft_id];
+					if(bm->ntsResid){
+						/* Residual times series for use with autoregressive price model */
+						FisheryTimeSeries *this_residual = &bm->tsResid[nmarket];
 						resid = tsEval(&this_residual->ts, ts_id, bm->t);
-						//						bm->SP_FISHERYprms[sp][nf][saleprice_id] += market_wgt * (market_intercept + trend_coefft * bm->thisyear
-						//													+ month_coefft + auto_coefft * resid);
+					} else
+						resid = 0.0;
 
-						marketSalePrice = market_wgt * (market_intercept + trend_coefft * bm->thisyear + month_coefft + auto_coefft * resid);
 
+					//						bm->SP_FISHERYprms[sp][nf][saleprice_id] += market_wgt * (market_intercept + trend_coefft * bm->thisyear
+					//													+ month_coefft + auto_coefft * resid);
+
+					marketSalePrice = market_wgt * (market_intercept + trend_coefft * bm->thisyear + month_coefft + auto_coefft * resid);
+
+					if (do_debug) {
+						fprintf(
+								llogfp,
+								"Time: %e %s by %s price: %e, market_wgt: %e, market_intercept: %e, trend_coefft: %e, thisyear: %d, month_coefft: %e, auto_coefft: %e, resid: %e (intercept: %e, origprice: %e)\n",
+								bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, marketSalePrice, market_wgt, market_intercept,
+								trend_coefft, bm->thisyear, month_coefft, auto_coefft, resid, bm->MARKETprms[nmarket][sp][market_intercept_id],
+								bm->SP_FISHERYprms[sp][nf][origprice_id]);
+					}
+
+					/* If using deemed values implement them here */
+					FinalDV = 0;
+					quota = (bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
+					catch_count = Harvest_Get_TotCumCatch(sp, nf);
+					discard_count = bm->TotCumDiscards[sp][nf];
+
+					if (bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (FunctGroupArray[sp].isFished == TRUE))) {
+						/* Include discards in the count if they are a species of concern and they aren't already counted (don't want to FPTYPE dip) */
+						catch_count += FunctGroupArray[sp].speciesParams[sp_concern_id] * bm->TotCumDiscards[sp][nf];
+					}
+
+					quota_trip = 0;
+					do_stuff = 0;
+					if ((!bm->flagTACincludeDiscard || bm->BycatchCountDiscards) && (catch_count > quota)) {
+						/* Use deemed values if either (i) not counting discards and landings exceed quota or
+						 (ii) counting bycatch and overall catch (landings and discard) exceeds quota
+						 */
+						do_stuff = 1;
+					} else if (bm->flagTACincludeDiscard && ((catch_count - discard_count) > quota)) {
+						/* Use deemed values if are counting discards in cumulative catch but only want to know
+						 when cumulative landings exceeds quota
+						 */
+						do_stuff = 1;
+					}
+
+					if (bm->dayt > bm->DVstart) {
+
+						/* Get the deemed value scale */
+						DVscale = Get_Deemed_Value_Scale(bm, sp, nf);
+						fdv = (int) (bm->FISHERYprms[nf][flagDV_id]);
+
+						if (do_stuff) {
+							quota_trip = 1;
+							//FinalDV = bm->SP_FISHERYprms[sp][nf][saleprice_id] * DVscale;
+							FinalDV = marketSalePrice * DVscale;
+
+							/* For complex deemed values need to take into account marketing costs too */
+							if (fdv == complexDV_id) {
+								FinalDV -= bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id];
+							}
+
+							/* Record that deemed values active by recording the scalar being used */
+
+							for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+								bm->QuotaAlloc[nf][ns][sp][DVtriggered_id] = DVscale;
+							}
+						}
+
+						/**/
 						if (do_debug) {
 							fprintf(
 									llogfp,
-									"Time: %e %s by %s price: %e, market_wgt: %e, market_intercept: %e, trend_coefft: %e, thisyear: %d, month_coefft: %e, auto_coefft: %e, resid: %e (intercept: %e, origprice: %e)\n",
-									bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, marketSalePrice, market_wgt, market_intercept,
-									trend_coefft, bm->thisyear, month_coefft, auto_coefft, resid, bm->MARKETprms[nmarket][sp][market_intercept_id],
-									bm->SP_FISHERYprms[sp][nf][origprice_id]);
+									"Time: %e, %s  %s do_stuff: %d, deemed_value: %e (fdv: %d, fixed_cost: %e, quota_trip: %d, catch_count: %e,  quota: %e, saleprice: %e, DVscale: %e\n",
+									bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, do_stuff, FinalDV, fdv,
+									bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id], quota_trip, catch_count, quota, marketSalePrice, DVscale);
 						}
+						/**/
 
-						/* If using deemed values implement them here */
-						FinalDV = 0;
-						quota = (bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
-						catch_count = Harvest_Get_TotCumCatch(sp, nf);
-						discard_count = bm->TotCumDiscards[sp][nf];
+						/* Just make sure deemed values don't start increasing the sale price */
+						if (FinalDV < 0.0)
+							FinalDV = 0.0;
+					}
 
-						if (bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (FunctGroupArray[sp].isFished == TRUE))) {
-							/* Include discards in the count if they are a species of concern and they aren't already counted (don't want to FPTYPE dip) */
-							catch_count += FunctGroupArray[sp].speciesParams[sp_concern_id] * bm->TotCumDiscards[sp][nf];
-						}
+					//if(bm->dayt > bm->checkstart)
+					if (do_debug) {
+						fprintf(llogfp, "Time: %e, %s by %s has saleprice %e with FInalDV: %e ", bm->dayt, FunctGroupArray[sp].groupCode,
+								FisheryArray[nf].fisheryCode, marketSalePrice, FinalDV);
+					}
 
-						quota_trip = 0;
-						do_stuff = 0;
-						if ((!bm->flagTACincludeDiscard || bm->BycatchCountDiscards) && (catch_count > quota)) {
-							/* Use deemed values if either (i) not counting discards and landings exceed quota or
-							 (ii) counting bycatch and overall catch (landings and discard) exceeds quota
-							 */
-							do_stuff = 1;
-						} else if (bm->flagTACincludeDiscard && ((catch_count - discard_count) > quota)) {
-							/* Use deemed values if are counting discards in cumulative catch but only want to know
-							 when cumulative landings exceeds quota
-							 */
-							do_stuff = 1;
-						}
+					bm->SP_FISHERYprms[sp][nf][saleprice_id] += marketSalePrice - FinalDV;
+					//bm->SP_FISHERYprms[spp_id][nf][saleprice_id] -= FinalDV;
+					bm->SP_FISHERYprms[sp][nf][deemprice_id] = FinalDV;
 
-						if (bm->dayt > bm->DVstart) {
+					if (do_debug) {
+						fprintf(llogfp, "Time: %e, %s by %s has final saleprice %e with deemedprice: %e\n", bm->dayt, FunctGroupArray[sp].groupCode,
+								FisheryArray[nf].fisheryCode, bm->SP_FISHERYprms[sp][nf][saleprice_id], bm->SP_FISHERYprms[sp][nf][deemprice_id]);
+					}
 
-							/* Get the deemed value scale */
-							DVscale = Get_Deemed_Value_Scale(bm, sp, nf);
-							fdv = (int) (bm->FISHERYprms[nf][flagDV_id]);
+					/* Or if using taxes and have exceeded the quota then the price becomes a tax instead */
+					calcTax = 0.0;
+					if (bm->TemporalBycatchAvoid || bm->SpatialBycatchAvoid) {
 
-							if (do_stuff) {
-								quota_trip = 1;
-								//FinalDV = bm->SP_FISHERYprms[sp][nf][saleprice_id] * DVscale;
-								FinalDV = marketSalePrice * DVscale;
+						//if(bm->dayt > bm->checkstart)
+						//	fprintf(llogfp,"Time: %e, %s by %s has saleprice %e ", bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, bm->SP_FISHERYprms[spp_id][nf][saleprice_id]);
 
-								/* For complex deemed values need to take into account marketing costs too */
-								if (fdv == complexDV_id) {
-									FinalDV -= bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id];
-								}
+						if ((do_stuff && (bm->dayt > bm->TaxStart)) || ((bm->SP_FISHERYprms[sp][nf][tax_id] > 0.0)
+								|| (bm->SP_FISHERYprms[sp][nf][FixedMinTax_id] > 0.0))) {
+							calcTax
+									= max(bm->SP_FISHERYprms[sp][nf][FixedMinTax_id], bm->SP_FISHERYprms[sp][nf][tax_id] * bm->SP_FISHERYprms[sp][nf][saleprice_id]);
+							bm->SP_FISHERYprms[sp][nf][taxpaid_id] = calcTax;
 
-								/* Record that deemed values active by recording the scalar being used */
-
-								for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
-									bm->QuotaAlloc[nf][ns][sp][DVtriggered_id] = DVscale;
-								}
+							/* Record that deemed values active by recording the scalar being used */
+							for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+								bm->QuotaAlloc[nf][ns][sp][TAXtriggered_id] = calcTax;
 							}
 
-							/**/
-							if (do_debug) {
-								fprintf(
-										llogfp,
-										"Time: %e, %s  %s do_stuff: %d, deemed_value: %e (fdv: %d, fixed_cost: %e, quota_trip: %d, catch_count: %e,  quota: %e, saleprice: %e, DVscale: %e\n",
-										bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, do_stuff, FinalDV, fdv,
-										bm->SUBFLEET_ECONprms[nf][0][fixed_cost_id], quota_trip, catch_count, quota, marketSalePrice, DVscale);
-							}
-							/**/
+							/*
+							 if(bm->dayt > bm->checkstart)
+							 fprintf(llogfp,"Time: %e, %s by %s has saleprice now %e as applied tax %e (FixedTax: %e, tax: %e, catch_count: %e, discard_count: %e, quota: %e)\n",
+							 bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, bm->SP_FISHERYprms[sp][nf][saleprice_id], bm->SP_FISHERYprms[sp][nf][taxpaid_id], bm->SP_FISHERYprms[sp][nf][FixedMinTax_id], bm->SP_FISHERYprms[sp][nf][tax_id], catch_count, discard_count, quota);
+							 */
 
-							/* Just make sure deemed values don't start increasing the sale price */
-							if (FinalDV < 0.0)
-								FinalDV = 0.0;
 						}
 
 						//if(bm->dayt > bm->checkstart)
-						if (do_debug) {
-							fprintf(llogfp, "Time: %e, %s by %s has saleprice %e with FInalDV: %e ", bm->dayt, FunctGroupArray[sp].groupCode,
-									FisheryArray[nf].fisheryCode, marketSalePrice, FinalDV);
-						}
+						//	fprintf(llogfp,"as catch_count: %e quota: %e\n", catch_count, quota);
 
-						bm->SP_FISHERYprms[sp][nf][saleprice_id] += marketSalePrice - FinalDV;
-						//bm->SP_FISHERYprms[spp_id][nf][saleprice_id] -= FinalDV;
-						bm->SP_FISHERYprms[sp][nf][deemprice_id] = FinalDV;
-
-						if (do_debug) {
-							fprintf(llogfp, "Time: %e, %s by %s has final saleprice %e with deemedprice: %e\n", bm->dayt, FunctGroupArray[sp].groupCode,
-									FisheryArray[nf].fisheryCode, bm->SP_FISHERYprms[sp][nf][saleprice_id], bm->SP_FISHERYprms[sp][nf][deemprice_id]);
-						}
-
-						/* Or if using taxes and have exceeded the quota then the price becomes a tax instead */
-						calcTax = 0.0;
-						if (bm->TemporalBycatchAvoid || bm->SpatialBycatchAvoid) {
-
-							//if(bm->dayt > bm->checkstart)
-							//	fprintf(llogfp,"Time: %e, %s by %s has saleprice %e ", bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, bm->SP_FISHERYprms[spp_id][nf][saleprice_id]);
-
-							if ((do_stuff && (bm->dayt > bm->TaxStart)) || ((bm->SP_FISHERYprms[sp][nf][tax_id] > 0.0)
-									|| (bm->SP_FISHERYprms[sp][nf][FixedMinTax_id] > 0.0))) {
-								calcTax
-										= max(bm->SP_FISHERYprms[sp][nf][FixedMinTax_id], bm->SP_FISHERYprms[sp][nf][tax_id] * bm->SP_FISHERYprms[sp][nf][saleprice_id]);
-								bm->SP_FISHERYprms[sp][nf][taxpaid_id] = calcTax;
-
-								/* Record that deemed values active by recording the scalar being used */
-								for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
-									bm->QuotaAlloc[nf][ns][sp][TAXtriggered_id] = calcTax;
-								}
-
-								/*
-								 if(bm->dayt > bm->checkstart)
-								 fprintf(llogfp,"Time: %e, %s by %s has saleprice now %e as applied tax %e (FixedTax: %e, tax: %e, catch_count: %e, discard_count: %e, quota: %e)\n",
-								 bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, bm->SP_FISHERYprms[sp][nf][saleprice_id], bm->SP_FISHERYprms[sp][nf][taxpaid_id], bm->SP_FISHERYprms[sp][nf][FixedMinTax_id], bm->SP_FISHERYprms[sp][nf][tax_id], catch_count, discard_count, quota);
-								 */
-
-							}
-
-							//if(bm->dayt > bm->checkstart)
-							//	fprintf(llogfp,"as catch_count: %e quota: %e\n", catch_count, quota);
-
-						}
 					}
 				}
 			}
@@ -1275,6 +1280,9 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
 											 desired and available then any weighting should be inverse to strength of
 											 desire or friendship network (so more desirable get smaller scalar so picked
 											 out preferentially in the minimisation
+
+											 TODO: Reintroduce explicit read-in for the friendship network
+
 											 */
 											tot_match += sp_wgt * (sp_needed - sp_avail) / (friend_weight + small_num);
 

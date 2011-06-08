@@ -1068,7 +1068,7 @@ void Partition_Weight(int sp, FPTYPE pR_SP, FPTYPE SN, FPTYPE RN, FPTYPE *FRC_sp
  *
  */
 void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE Biom, FPTYPE Dens, FPTYPE Wgt, FPTYPE *mort, FPTYPE *waste, FILE *llogfp) {
-	FPTYPE mL, mQ, FSBDR, loadFSB, loadFFDS, SPtoSB, SPtoFDS, SBtoDR, FDStoDR, opt_cond, starving, nat_mort, pred_mort, nums;
+	FPTYPE mL, mQ, FSBDR, loadFSB, loadFFDS, SPtoSB, SPtoFDS, SBtoDR, FDStoDR, opt_cond, starving, nat_mort, pred_mort, nums, mStarve;
 	int age_mat = (int) (FunctGroupArray[guildcase].speciesParams[age_mat_id]);
 	FSBDR = FunctGroupArray[guildcase].speciesParams[FSBDR_id];
 
@@ -1079,6 +1079,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE 
 		mL = FunctGroupArray[guildcase].cohortSpeciesParams[adult_id][mL_id];
 		mQ = FunctGroupArray[guildcase].cohortSpeciesParams[adult_id][mQ_id];
 	}
+	mStarve = FunctGroupArray[guildcase].speciesParams[mStarve_id];
 
 	/* Pressures due to fish and seabirds not represented explicitly in the model*/
 	//	loadImplicitMortality = bm->HowFar * (bm->mS[guildcase][bm->NextQofY] - bm->mS[guildcase][bm->QofY])

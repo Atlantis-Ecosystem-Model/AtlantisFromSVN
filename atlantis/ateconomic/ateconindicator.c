@@ -665,16 +665,11 @@ void Profit_Dependent_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) 
 	/* boat_cash - cash flow. Net income. */
 	bm->SUBFLEET_ECONprms[nf][ns][marg_rent_id] = boat_cash - Quota_lease_value;
 
-	/* Utility - happiness measure. Like a human measure of success of the trip.
-	 *
-	 * Cash generated - cost - lease cost.
-	 *
-	 * This is more like rent rather than utility.
-	 *
-	 * Also takes into account fear and tradeoffs and risks.
-	 *
-	 */
-	bm->SUBFLEET_ECONprms[nf][ns][AnnualUtility_id] = boat_cash - effort * (cost / (TripLength + small_num)) - Quota_lease_value * purchased_quota;
+	/* Utility - rent at present, need to add social features to make it a true measure of utility
+	 * or make it stochastic based on level of effort vs conservative bent (and if conservative and
+	 * little variation in effort applied then happy and have high utility) */
+    bm->SUBFLEET_ECONprms[nf][ns][AnnualUtility_id] = boat_cash - effort * (cost / (TripLength + small_num))
+		- Quota_lease_value * purchased_quota;
 
 	/* Operator share  didn't include min wage constraint.*/
 	bm->SUBFLEET_ECONprms[nf][ns][OpUtility_id] = (1.0 - crew_share) * bm->SUBFLEET_ECONprms[nf][ns][AnnualUtility_id];

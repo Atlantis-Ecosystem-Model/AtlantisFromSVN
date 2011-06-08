@@ -1702,7 +1702,7 @@ void Multi_Plan_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp) {
 
 						 Note that for cases where using incentives-based effort modification
 						 (where there is an effort cap and a differential cost for fishing in specific
-						 locations) the effort cost of a particualr cell is already accounted for
+						 locations) the effort cost of a particular cell is already accounted for
 						 in the SpatialCPUE (as penalised effort used in its calculation).
 						 */
 

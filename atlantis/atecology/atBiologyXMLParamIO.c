@@ -2068,7 +2068,6 @@ static void Read_Implicit_Mortality_Rate_XML(MSEBoxModel *bm, char *fileName, xm
 
 static void Read_Mortality_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	xmlNodePtr attributeGroupNode, attributeGroup;
-	FPTYPE numsec = 86400.0; /* number of seconds in a day */
 
 	if (verbose)
 		printf("Reading the Mortality values\n");
@@ -2085,8 +2084,9 @@ static void Read_Mortality_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 	Read_Implicit_Mortality_Rate_XML(bm, fileName, attributeGroupNode);
 
 	/* Starvation mortality for fish (based on condition) */
-	mStarve = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "mStarve") / numsec;
 	Kthreshm = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "Kthreshm");
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, mStarve_id);
+
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Oxygen_Mortality");
 	if (attributeGroup == NULL)
