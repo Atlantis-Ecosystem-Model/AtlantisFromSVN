@@ -457,9 +457,13 @@ FPTYPE Get_Catch_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, FPTYPE 
 	addlsm = Get_addlsm_Scale(bm, sp, nf, addlsm, addsigma, *sel_curve, li);
 
 	/* Make sure use logistic curve for nets interacting with large mammals */
+//	if(FunctGroupArray[sp].groupType == MAMMAL){
+//		*sel_curve = 2;
+//	}
 
-	// TODO: Check with beth about getting rid of this special condition - getting rid of this changes output!
-	if (sp == WHB_id || sp == WHT_id || (sp == PIN_id && nf != cullPIN_id)) {
+	// TODO: Check with beth about getting rid of this special condition - getting rid of this changes output in the AMS model!
+	//if (sp == WHB_id || sp == WHT_id || (sp == PIN_id && nf != cullPIN_id)) {
+	if (sp == WHB_id || sp == WHT_id || sp == PIN_id ){//|| sp == WHS_id){
 		*sel_curve = 2;
 	}
 

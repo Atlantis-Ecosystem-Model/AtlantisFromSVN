@@ -1731,16 +1731,16 @@ int Harvest_Get_Num_Gear_Changes(MSEBoxModel *bm, int nf, FILE *llogfp) {
 	 */
 	flagchangeON = (int) (bm->FISHERYprms[nf][flagchangeSEL_id]);
 	Num_changes = (int) (bm->FISHERYprms[nf][SEL_num_changes_id]);
-	if (flagchangeON) {
+	//if (flagchangeON) {
 		for (i = 0; i < Num_changes; i++) {
 			if ((SELchange[nf][i][start_id] > (bm->dayt - 365)) && (SELchange[nf][i][start_id] < bm->dayt + 1)) {
 				gear_change++;
 			}
 		}
-	}
+	//}
 
 	flagchangeON = (int) (bm->FISHERYprms[nf][flagQchange_id]);
-	if (flagchangeON) {
+	//if (flagchangeON) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isImpacted == TRUE) {
 				Num_changes = (int) (bm->SP_FISHERYprms[sp][nf][Q_num_changes_id]);
@@ -1751,20 +1751,20 @@ int Harvest_Get_Num_Gear_Changes(MSEBoxModel *bm, int nf, FILE *llogfp) {
 				}
 			}
 		}
-	}
+	//}
 
 	flagchangeON = (int) (bm->FISHERYprms[nf][flagchangeSWEPT_id]);
 	Num_changes = (int) (bm->FISHERYprms[nf][SWEPT_num_changes_id]);
-	if (flagchangeON) {
+	//if (flagchangeON) {
 		for (i = 0; i < Num_changes; i++) {
 			if ((SWEPTchange[nf][i][start_id] > (bm->dayt - 365)) && (SWEPTchange[nf][i][start_id] < bm->dayt + 1)) {
 				gear_change++;
 			}
 		}
-	}
+	//}
 
 	flagchangeON = (int) (bm->FISHERYprms[nf][flagchangeDISCRD_id]);
-	if (flagchangeON) {
+	//if (flagchangeON) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isImpacted == TRUE) {
 				Num_changes = (int) (bm->SP_FISHERYprms[sp][nf][DISCRD_num_changes_id]);
@@ -1775,17 +1775,17 @@ int Harvest_Get_Num_Gear_Changes(MSEBoxModel *bm, int nf, FILE *llogfp) {
 				}
 			}
 		}
-	}
+	//}
 
 	flagchangeON = (int) (bm->FISHERYprms[nf][flagchangeP_id]);
 	Num_changes = (int) (bm->FISHERYprms[nf][P_num_changes_id]);
-	if (flagchangeON) {
+	//if (flagchangeON) {
 		for (i = 0; i < Num_changes; i++) {
 			if ((Pchange[nf][i][start_id] > (bm->dayt - 365)) && (Pchange[nf][i][start_id] < bm->dayt + 1)) {
 				gear_change++;
 			}
 		}
-	}
+	//}
 
 	return gear_change;
 }

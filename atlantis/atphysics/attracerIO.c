@@ -86,8 +86,9 @@ int createBMDataFile(char *name, MSEBoxModel *bm, int dtype) {
 	writeBMTracerInfo(fid, bm, dtype);
 	writeBMEpiInfo(fid, bm, dtype);
 	writeBMDiagInfo(fid, bm, dtype);
-	writeBMFisheriesInfo(fid, bm, dtype);
-
+	if (bm->flag_fisheries_on) {
+		writeBMFisheriesInfo(fid, bm, dtype);
+	}
 	/* Exit from netCDF define mode */
 	ncendef(fid);
 	ncsync(fid);
@@ -573,8 +574,10 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 
 			/* If a species was found scale */
 			if (this_sp < bm->K_num_tot_sp) {
-				//printf("%s scaled by %e\n", bm->tinfo[i].name, bm->init_scalar[this_sp]);
-				warn("%s scaled by %e\n", bm->tinfo[i].name, bm->init_scalar[this_sp]);
+				if(bm->init_scalar[this_sp] != 1.0){
+					//printf("%s scaled by %e\n", bm->tinfo[i].name, bm->init_scalar[this_sp]);
+					warn("%s scaled by %e\n", bm->tinfo[i].name, bm->init_scalar[this_sp]);
+				}
 				for (b = 0; b < bm->nbox; b++) {
 
 					for (k = 0; k < bm->wcnz; k++) {

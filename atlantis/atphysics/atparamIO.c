@@ -141,6 +141,10 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 	if (bm->flag_skip_phys)
 		warn("flag_skip_phys in %s set to one - physics is disabled\n", fileName);
 
+	if(!do_economics && bm->flagecon_on){
+		quit("Can't have economic model (flagecon_on) active without providing an economics input file.\n");
+	}
+
 	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, inputDoc->children, "ScenarioOptions");
 	if (groupingNode == NULL)
 		quit("ScenarioOptions attribute group not found in input file %s.\n", fileName);
@@ -169,6 +173,11 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 	bm->tburnday /= 86400.0;
 
 	bm->fishout = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "fishout");
+
+	if(bm->fishout && !bm->flag_fisheries_on){
+		warn("Can't have fishout turned on without the fishery model on. Have turned off fishout\n");
+		bm->fishout = FALSE;
+	}
 	bm->flagreusefile = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "flagreusefile");
 	bm->flagannual_Mest = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagannual_Mest");
 
@@ -219,7 +228,7 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 		quit("GroupOptions attribute group not found in input file %s.\n", fileName);
 
 	bm->K_num_tot_sp = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_tot_sp");
-	bm->K_num_vert_sp = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_vert_sp");
+	//bm->K_num_vert_sp = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_vert_sp");
 	bm->K_num_stocks_per_sp = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_stocks_per_sp");
 	bm->K_num_detritus = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_detritus");
 	bm->K_num_bed_types = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_bed_types");
@@ -240,7 +249,7 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 
 	bm->K_num_catchqueue = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_catchqueue");
 	bm->K_num_fisheries = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_fisheries");
-	bm->K_num_subfleet = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_subfleet");
+	//bm->K_num_subfleet = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_subfleet");
 	bm->K_num_ports = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_ports");
 	bm->K_num_reg = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_reg");
 	bm->K_num_markets = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_markets");
@@ -264,7 +273,7 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 
 	//bm->init_scalar = (FPTYPE *) alloc1d(bm->K_num_tot_sp);
 
-	if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, groupingNode, no_checking, "init_scalar", &bm->init_scalar, bm->K_num_tot_sp) == FALSE) {
+	if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "ScaleGroupDensities", groupingNode, no_checking, "init_scalar", &bm->init_scalar, bm->K_num_tot_sp) == FALSE) {
 		quit("Error: Unable to read parameter 'ScaleGroupDensities/init_scalar' from input file %s\n", fileName);
 	}
 

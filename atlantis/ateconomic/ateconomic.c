@@ -125,6 +125,9 @@ void Economics(MSEBoxModel *bm, FILE *llogfp) {
 	 as done in initialisation in initEconomic() */
 	if (bm->dayt > 0)
 		Allocate_Catch(bm, llogfp);
+	else
+		fprintf(bm->logFile, "catch not allocated yet \n");
+
 
 	/** Coarse scale economic decisions
 	 Roughly monthly level calculations, some part of quota calulations, but

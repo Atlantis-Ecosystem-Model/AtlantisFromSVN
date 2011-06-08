@@ -252,6 +252,9 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[flagchannel_id], "%s", "flagchannel");
 
 	sprintf(paramStrings[catcheater_id], "%s", "catcheater");
+	sprintf(paramStrings[num_migrate_id], "%s", "Migrate");
+	sprintf(paramStrings[flagactive_id], "%s", "day");
+	sprintf(paramStrings[vla_T15_id], "%s", "vla_");
 
 	sprintf(paramStrings[Kcov_juv_id], "%s", "Kcov_juv_");
 	sprintf(paramStrings[Bcov_juv_id], "%s", "Bcov_juv_");
@@ -351,7 +354,8 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[mindepth_id], "%s", "_mindepth");
 	sprintf(paramStrings[maxdepth_id], "%s", "_maxdepth");
 	sprintf(paramStrings[homerangerad_id], "%s", "_homerangerad");
-	sprintf(paramStrings[rangeoverlap_id], "%s", "_rangeoverlap");
+	sprintf(paramStrings[rangeoverlap_id], "%s", "_overlap");
+	sprintf(paramStrings[Speed_id], "%s", "Speed_");
 
 	/* The fisheries params */
 	sprintf(paramStrings[flagfish_id], "%s", "flagfish");

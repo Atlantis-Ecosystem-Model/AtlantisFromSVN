@@ -70,7 +70,8 @@ typedef enum {
 	SP_MORT_NOT_PP = 25,
 	SP_NOT_PP = 26,/* All groups except primary producers and detritus */
 	SP_POP_LIM = 27,	/* infauna and filter feeders */
-	SP_AGE_DIET = 28
+	SP_AGE_DIET = 28,
+	SP_VERTS_HOME_RANGE = 29
 } AtlantisSPECIESPARAMTYPES;
 
 typedef struct {
@@ -82,7 +83,8 @@ typedef struct {
 	AtlantisSPECIESPARAMTYPES paramType;
 } SpeciesParamStruct;
 
-extern char AtlantisXMLObjectNAMES[9][3][100];
+#define NUM_ATLANTIS_NODE_TYPES 9
+extern char AtlantisXMLObjectNAMES[NUM_ATLANTIS_NODE_TYPES][3][100];
 extern char AtlantisXMLAttributeTypeStrings[9][100];
 extern SpeciesParamStruct speciesParamStructArray[tot_prms];
 extern SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams];

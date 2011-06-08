@@ -30,7 +30,7 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	LIBXML_TEST_VERSION
 
 	if ((fp = fopen(fileName, "rt")) == NULL) {
-		quit("Cannot open run input file. \n");
+		quit("Cannot open run input file %s. \n", fileName);
 	}
 
 	doc = xmlNewDoc((unsigned char *) "1.0");
@@ -148,7 +148,7 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "GroupOptions", "Parameters defining the numbers of certain types of groups.", "", "");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_tot_sp", "Total number of groups in the model", "", INTEGER, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_vert_sp", "total number of vertebrate groups in the model", "", INTEGER, "0");
+	//Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_vert_sp", "total number of vertebrate groups in the model", "", INTEGER, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_stocks_per_sp", "Maximum number of stocks per group in the model", "", INTEGER, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_detritus", "Total number of detritus groups in the model (labile and refractory; water column and sediments)", "", INTEGER, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_bed_types", "Maximum number of seabed types (currently only reef, soft and flat)", "", INTEGER, "0");
@@ -158,7 +158,7 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_catchqueue", "Length of the catch queue in days for use in running average of recent catch (typically a week or month)", "", INTEGER, "1");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_fisheries", "Maximum number of fisheries", "", INTEGER, "33");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_subfleet", "Maximum number of sub fleets (vessel types)", "", INTEGER, "5");
+	//Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_subfleet", "Maximum number of sub fleets (vessel types)", "", INTEGER, "5");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_ports", "Number of ports in the model area", "", INTEGER, "5");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_reg", "Maximum number of management zonings used in the model", "", INTEGER, "5");

@@ -150,7 +150,7 @@ void createOwnQuotaXMLNodes(MSEBoxModel *bm, xmlNodePtr parent) {
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
 			groupingNode = Util_XML_Get_Or_Create_Node(ATLANTIS_ATTRIBUTE, parent, FunctGroupArray[sp].groupCode);
-			for (i = 0; i < bm->K_num_subfleet; i++) {
+			for (i = 0; i < bm->K_max_num_subfleet; i++) {
 				sprintf(str, "sub%d", i + 1);
 				Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupingNode, str, "", "", "");
 
@@ -328,48 +328,48 @@ void Subfleet_Characteristics_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xml
 	xmlNodePtr groupingNode, subGroupingNode, sgNode;
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Subfleet_Characteristics", "Subfleet characteristics", "", "");
 
-	parseFile(bm, fp, fileName, groupingNode, "NumBoats", "_nboat", "Number of boats per subfleet", "", INTEGERARRAY, bm->K_num_subfleet, TRUE, createFisheryXMLNodes,
+	parseFile(bm, fp, fileName, groupingNode, "NumBoats", "_nboat$", "Number of boats per subfleet", "", INTEGERARRAY, bm->K_max_num_subfleet, TRUE, createFisheryXMLNodes,
 			FisheryFirstXMLFunction);
-	parseFile(bm, fp, fileName, groupingNode, "BoatSize", "_boat_size", "Boat size per subfleet", "", FLOATARRAY, bm->K_num_subfleet, TRUE, createFisheryXMLNodes,
+	parseFile(bm, fp, fileName, groupingNode, "BoatSize", "_boat_size", "Boat size per subfleet", "", FLOATARRAY, bm->K_max_num_subfleet, TRUE, createFisheryXMLNodes,
 			FisheryFirstXMLFunction);
 
 	parseFile(bm, fp, fileName, groupingNode, "HoldCapacity", "_hold_capacity", "Hold capacity in tonnes - used in Dan Holland-like bioeconomic model variants", "",
-			FLOATARRAY, bm->K_num_subfleet, TRUE, createFisheryXMLNodes, FisheryFirstXMLFunction);
+			FLOATARRAY, bm->K_max_num_subfleet, TRUE, createFisheryXMLNodes, FisheryFirstXMLFunction);
 
-	parseFile(bm, fp, fileName, groupingNode, "CrewSize", "_crewsize", "Crew Size per subfleet", "", FLOATARRAY, bm->K_num_subfleet, TRUE, createFisheryXMLNodes,
+	parseFile(bm, fp, fileName, groupingNode, "CrewSize", "_crewsize", "Crew Size per subfleet", "", FLOATARRAY, bm->K_max_num_subfleet, TRUE, createFisheryXMLNodes,
 			FisheryFirstXMLFunction);
 
-	parseFile(bm, fp, fileName, groupingNode, "HomePort", "_home_port", "The home port for each subfleet", "", FLOATARRAY, bm->K_num_subfleet, TRUE,
+	parseFile(bm, fp, fileName, groupingNode, "HomePort", "_home_port", "The home port for each subfleet", "", FLOATARRAY, bm->K_max_num_subfleet, TRUE,
 			createFisheryXMLNodes, FisheryFirstXMLFunction);
 
 	subGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "SubfleetEffort", "Subfleet effort characteristics", "", "");
 
 	parseFile(bm, fp, fileName, subGroupingNode, "FCWeightScale", "_FCwgtscale", "Scalar for influence of distance on effort allocation decisions per subfleet", "",
-			INTEGERARRAY, bm->K_num_subfleet, TRUE, createFisheryXMLNodes, FisheryFirstXMLFunction);
+			INTEGERARRAY, bm->K_max_num_subfleet, TRUE, createFisheryXMLNodes, FisheryFirstXMLFunction);
 
-	parseFile(bm, fp, fileName, subGroupingNode, "TripLength", "_triplength", "Trip length per subfleet", "d", INTEGERARRAY, bm->K_num_subfleet, TRUE,
+	parseFile(bm, fp, fileName, subGroupingNode, "TripLength", "_triplength", "Trip length per subfleet", "d", INTEGERARRAY, bm->K_max_num_subfleet, TRUE,
 			createFisheryXMLNodes, FisheryFirstXMLFunction);
 
 	parseFile(bm, fp, fileName, subGroupingNode, "ShotLength", "_ShotLength",
 			"Length of average time actually fished per day (in hours) (assuming typical shot length and typical number of shots per day)", "d", INTEGERARRAY,
-			bm->K_num_subfleet, TRUE, createFisheryXMLNodes, FisheryFirstXMLFunction);
+			bm->K_max_num_subfleet, TRUE, createFisheryXMLNodes, FisheryFirstXMLFunction);
 
 	parseFile(bm, fp, fileName, subGroupingNode, "MinDownTime", "_minDownTime",
-			"Down time per month - minimum proportion of month where need to be in port for maintenance", "", FLOATARRAY, bm->K_num_subfleet, TRUE,
+			"Down time per month - minimum proportion of month where need to be in port for maintenance", "", FLOATARRAY, bm->K_max_num_subfleet, TRUE,
 			createFisheryXMLNodes, FisheryFirstXMLFunction);
 
 	parseFile(bm, fp, fileName, subGroupingNode, "ChoiceBuffer", "_choicebuffer",
-			"Degree (per subfleet) that will reduce effort in any one month in response to catch exceeding expectations.", "", FLOATARRAY, bm->K_num_subfleet,
+			"Degree (per subfleet) that will reduce effort in any one month in response to catch exceeding expectations.", "", FLOATARRAY, bm->K_max_num_subfleet,
 			TRUE, createFisheryXMLNodes, FisheryFirstXMLFunction);
 
-	parseFile(bm, fp, fileName, subGroupingNode, "EffortDiscount", "_EffortDiscount", "Effort discounting per subfleet", "", FLOATARRAY, bm->K_num_subfleet, TRUE,
+	parseFile(bm, fp, fileName, subGroupingNode, "EffortDiscount", "_EffortDiscount", "Effort discounting per subfleet", "", FLOATARRAY, bm->K_max_num_subfleet, TRUE,
 			createFisheryXMLNodes, FisheryFirstXMLFunction);
 
 	subGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "SubfleetCosts", "Subfleet costs", "", "");
 
 	Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, "shore_costs", "Annual cost of running shore-based household", "", FLOAT, "100000");
 
-	parseFile(bm, fp, fileName, subGroupingNode, "VariableCosts", "_varcost", "Variable costs per subfleet in $ per day", "", FLOATARRAY, bm->K_num_subfleet, TRUE,
+	parseFile(bm, fp, fileName, subGroupingNode, "VariableCosts", "_varcost", "Variable costs per subfleet in $ per day", "", FLOATARRAY, bm->K_max_num_subfleet, TRUE,
 			createFisheryXMLNodes, FisheryFirstXMLFunction);
 
 	/* Fuel costs */
@@ -381,50 +381,50 @@ void Subfleet_Characteristics_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xml
 
 	Util_XML_Create_Node_Next_Line(fp, fileName, sgNode, "FuelMonthCoefft", "", "", FLOATARRAY);
 
-	parseFile(bm, fp, fileName, sgNode, "FuelPerDay", "_fuelcost", "L per day needed", "", FLOATARRAY, bm->K_num_subfleet, TRUE, createFisheryXMLNodes,
+	parseFile(bm, fp, fileName, sgNode, "FuelPerDay", "_fuelcost", "L per day needed", "", FLOATARRAY, bm->K_max_num_subfleet, TRUE, createFisheryXMLNodes,
 			FisheryFirstXMLFunction);
 
-	parseFile(bm, fp, fileName, subGroupingNode, "GearCosts", "_gearcost", "Cost of gear maintenance per subfleet in $ per day", "", FLOATARRAY, bm->K_num_subfleet,
+	parseFile(bm, fp, fileName, subGroupingNode, "GearCosts", "_gearcost", "Cost of gear maintenance per subfleet in $ per day", "", FLOATARRAY, bm->K_max_num_subfleet,
 			TRUE, createFisheryXMLNodes, FisheryFirstXMLFunction);
 
-	parseFile(bm, fp, fileName, subGroupingNode, "UnloadCosts", "_unloadcost", "Cost of unloading per subfleet in $ per tonne", "", FLOATARRAY, bm->K_num_subfleet, TRUE,
+	parseFile(bm, fp, fileName, subGroupingNode, "UnloadCosts", "_unloadcost", "Cost of unloading per subfleet in $ per tonne", "", FLOATARRAY, bm->K_max_num_subfleet, TRUE,
 			createFisheryXMLNodes, FisheryFirstXMLFunction);
 
-	parseFile(bm, fp, fileName, subGroupingNode, "FixedCosts", "_fixedcost", "Fixed costs per subfleet in $ per day", "", FLOATARRAY, bm->K_num_subfleet, TRUE,
+	parseFile(bm, fp, fileName, subGroupingNode, "FixedCosts", "_fixedcost", "Fixed costs per subfleet in $ per day", "", FLOATARRAY, bm->K_max_num_subfleet, TRUE,
 			createFisheryXMLNodes, FisheryFirstXMLFunction);
 
-	parseFile(bm, fp, fileName, subGroupingNode, "CapitalCosts", "_capitalcost", "Capital costs per subfleet in $ per day", "", FLOATARRAY, bm->K_num_subfleet, TRUE,
+	parseFile(bm, fp, fileName, subGroupingNode, "CapitalCosts", "_capitalcost", "Capital costs per subfleet in $ per day", "", FLOATARRAY, bm->K_max_num_subfleet, TRUE,
 			createFisheryXMLNodes, FisheryFirstXMLFunction);
 
 	sgNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, subGroupingNode, "GeneralDebt", "General debt parameters", "", "");
 
 	Util_XML_Parse_Create_Node(fp, fileName, sgNode, "effort_reduction", "Proportion of effort in the month lost due to crippling debt (when debt is greater than TolDebt)", "", FLOAT,
 			"0.15");
-	Util_XML_Parse_Create_Node(fp, fileName, sgNode, "cripple_nboat", "Proportion of boats lost from fishery once debt has been crippling for more than cripple_period", "", FLOAT,
+	Util_XML_Parse_Create_Node(fp, fileName, sgNode, "cripple_nboat_lost", "Proportion of boats lost from fishery once debt has been crippling for more than cripple_period", "", FLOAT,
 			"0.05");
 	Util_XML_Parse_Create_Node(fp, fileName, sgNode, "cripple_period", "Number of months of debt back to back before boats are forced from the fishery", "", FLOAT, "12");
 
-	parseFile(bm, fp, fileName, subGroupingNode, "ToleratedDebt", "_TolDebt", "Debt tolerated in $ per day", "", FLOATARRAY, bm->K_num_subfleet, TRUE,
+	parseFile(bm, fp, fileName, subGroupingNode, "ToleratedDebt", "_TolDebt", "Debt tolerated in $ per day", "", FLOATARRAY, bm->K_max_num_subfleet, TRUE,
 			createFisheryXMLNodes, FisheryFirstXMLFunction);
 
 	parseFile(bm, fp, fileName, subGroupingNode, "CrewShare", "_crewshare", "Proportion of the profits that are the crew share (per subfleet)", "", FLOATARRAY,
-			bm->K_num_subfleet, TRUE, createFisheryXMLNodes, FisheryFirstXMLFunction);
+			bm->K_max_num_subfleet, TRUE, createFisheryXMLNodes, FisheryFirstXMLFunction);
 
-	parseFile(bm, fp, fileName, subGroupingNode, "FlexWeight", "_flexweight", "Flexibility of behaviour (weighting) per subfleet", "", FLOATARRAY, bm->K_num_subfleet,
+	parseFile(bm, fp, fileName, subGroupingNode, "FlexWeight", "_flexweight", "Flexibility of behaviour (weighting) per subfleet", "", FLOATARRAY, bm->K_max_num_subfleet,
 			TRUE, createFisheryXMLNodes, FisheryFirstXMLFunction);
-	parseFile(bm, fp, fileName, subGroupingNode, "Resale", "_resale", "Resale value per subfleet", "", FLOATARRAY, bm->K_num_subfleet, TRUE, createFisheryXMLNodes,
+	parseFile(bm, fp, fileName, subGroupingNode, "Resale", "_resale", "Resale value per subfleet", "", FLOATARRAY, bm->K_max_num_subfleet, TRUE, createFisheryXMLNodes,
 			FisheryFirstXMLFunction);
 
-	parseFile(bm, fp, fileName, subGroupingNode, "BuyOut", "_buyout", "Buy out value per subfleet", "", FLOATARRAY, bm->K_num_subfleet, TRUE, createFisheryXMLNodes,
+	parseFile(bm, fp, fileName, subGroupingNode, "BuyOut", "_buyout", "Buy out value per subfleet", "", FLOATARRAY, bm->K_max_num_subfleet, TRUE, createFisheryXMLNodes,
 			FisheryFirstXMLFunction);
 
-	parseFile(bm, fp, fileName, subGroupingNode, "SuppCost", "_suppcost", "Cost of supplementing fleets per subfleet", "", FLOATARRAY, bm->K_num_subfleet, TRUE,
+	parseFile(bm, fp, fileName, subGroupingNode, "SuppCost", "_suppcost", "Cost of supplementing fleets per subfleet", "", FLOATARRAY, bm->K_max_num_subfleet, TRUE,
 			createFisheryXMLNodes, FisheryFirstXMLFunction);
 
-	parseFile(bm, fp, fileName, subGroupingNode, "SwitchCost", "_switchcost", "Cost of switching fleets per subfleet", "", FLOATARRAY, bm->K_num_subfleet, TRUE,
+	parseFile(bm, fp, fileName, subGroupingNode, "SwitchCost", "_switchcost", "Cost of switching fleets per subfleet", "", FLOATARRAY, bm->K_max_num_subfleet, TRUE,
 			createFisheryXMLNodes, FisheryFirstXMLFunction);
 
-	parseFile(bm, fp, fileName, subGroupingNode, "NewBoatCost", "_newcost", "Cost of purchasing new boat per subfleet", "", FLOATARRAY, bm->K_num_subfleet, TRUE,
+	parseFile(bm, fp, fileName, subGroupingNode, "NewBoatCost", "_newcost", "Cost of purchasing new boat per subfleet", "", FLOATARRAY, bm->K_max_num_subfleet, TRUE,
 			createFisheryXMLNodes, FisheryFirstXMLFunction);
 }
 
@@ -472,7 +472,7 @@ void Quota_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNode
 
 	createHarvestParamXML(bm, fp, fileName, subGroupingNode, buybackdate_id, "Buy back date (day after start of run)", "", INTEGER, "0");
 
-	parseFile(bm, fp, fileName, subGroupingNode, "PropBuyBack", "_propbuyback", "dayTrip 3dayTrip weekTrip longTrip", "", FLOATARRAY, bm->K_num_subfleet, TRUE,
+	parseFile(bm, fp, fileName, subGroupingNode, "PropBuyBack", "_propbuyback", "dayTrip 3dayTrip weekTrip longTrip", "", FLOATARRAY, bm->K_max_num_subfleet, TRUE,
 			createFisheryXMLNodes, FisheryFirstXMLFunction);
 
 	subGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "QuotaPurchase", "Quota purchase coefficents", "", "");
@@ -501,28 +501,28 @@ void Econ_Indicators_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 			"EconIndicatorType",
 			"_flageconind",
 			"Economic indicator calculation type (0=functional responses, 1=dynamics models, 2=expected functions). Only option 0 is in place as yet. This assumes one entry for each subfleet type, assuming the following order - dayTrip 3dayTrip weekTrip longTrip",
-			"", FLOATARRAY, bm->K_num_subfleet, TRUE, createFisheryXMLNodes, FisheryFirstXMLFunction);
+			"", FLOATARRAY, bm->K_max_num_subfleet, TRUE, createFisheryXMLNodes, FisheryFirstXMLFunction);
 
 	parseFile(bm, fp, fileName, groupingNode, "EconIndicatorCombination", "_flagtypeind", "Type of indicator combination, addition = 0, multiplication = 1", "",
-			FLOATARRAY, bm->K_num_subfleet, TRUE, createFisheryXMLNodes, FisheryFirstXMLFunction);
+			FLOATARRAY, bm->K_max_num_subfleet, TRUE, createFisheryXMLNodes, FisheryFirstXMLFunction);
 
 	subGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "FunctionalResponseParameters",
 			"Economic indication - functional response parameters", "", "");
 
-	parseFile(bm, fp, fileName, subGroupingNode, "FunctionalResponseType", "_eindtype", "Type of economic indicator functional response", "", FLOATARRAY,
+	parseFile(bm, fp, fileName, subGroupingNode, "FunctionalResponseType", "_eindtype$", "Type of economic indicator functional response", "", FLOATARRAY,
 			K_ecolharvest_indicators, TRUE, createEconInputMLNodes, EconInputXMLFunction);
 
-	parseFile(bm, fp, fileName, subGroupingNode, "FunctionalResponseConstant", "_ecoefft", "Constant in the economic indicator functional response", "", FLOATARRAY,
+	parseFile(bm, fp, fileName, subGroupingNode, "FunctionalResponseConstant", "_ecoefft$", "Constant in the economic indicator functional response", "", FLOATARRAY,
 			K_ecolharvest_indicators, TRUE, createEconInputMLNodes, EconInputXMLFunction);
 
-	parseFile(bm, fp, fileName, subGroupingNode, "FunctionalResponseSlope", "_escale", "Slope (coefficient) in the economic indicator functional response", "",
+	parseFile(bm, fp, fileName, subGroupingNode, "FunctionalResponseSlope", "_escale$", "Slope (coefficient) in the economic indicator functional response", "",
 			FLOATARRAY, K_ecolharvest_indicators, TRUE, createEconInputMLNodes, EconInputXMLFunction);
 
-	parseFile(bm, fp, fileName, subGroupingNode, "FunctionalResponseSlopeB", "_escaleB",
+	parseFile(bm, fp, fileName, subGroupingNode, "FunctionalResponseSlopeB", "_escaleB$",
 			"Slope (coefficient) in second stage (piecewise) economic indicator functional response", "", FLOATARRAY, K_ecolharvest_indicators, TRUE,
 			createEconInputMLNodes, EconInputXMLFunction);
 
-	parseFile(bm, fp, fileName, subGroupingNode, "FunctionalResponseThreshold", "_ethresh", "Threshold in piecewise economic indicator functional response", "",
+	parseFile(bm, fp, fileName, subGroupingNode, "FunctionalResponseThreshold", "_ethresh$", "Threshold in piecewise economic indicator functional response", "",
 			FLOATARRAY, K_ecolharvest_indicators, TRUE, createEconInputMLNodes, EconInputXMLFunction);
 }
 
@@ -548,7 +548,7 @@ void createTempBlackBookXMLNodes(MSEBoxModel *bm, xmlNodePtr parent) {
 			groupingNode = Util_XML_Get_Or_Create_Node(ATLANTIS_ATTRIBUTE, parent, FunctGroupArray[sp].groupCode);
 			for (month = 0; month < 12; month++) {
 				monthNode = Util_XML_Get_Or_Create_Node(ATLANTIS_ATTRIBUTE, groupingNode, monthStrings[month]);
-				for (i = 0; i < bm->K_num_subfleet; i++) {
+				for (i = 0; i < bm->K_max_num_subfleet; i++) {
 					sprintf(str, "sub%d", i + 1);
 					Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, monthNode, str, "", "", "");
 
@@ -595,7 +595,7 @@ void createSpatialBlackBookXMLNodes(MSEBoxModel *bm, xmlNodePtr parent) {
 		groupingNode = Util_XML_Get_Or_Create_Node(ATLANTIS_ATTRIBUTE, parent, FisheryArray[fisheryIndex].fisheryCode);
 		for (month = 0; month < 12; month++) {
 			monthNode = Util_XML_Get_Or_Create_Node(ATLANTIS_ATTRIBUTE, groupingNode, monthStrings[month]);
-			for (i = 0; i < bm->K_num_subfleet; i++) {
+			for (i = 0; i < bm->K_max_num_subfleet; i++) {
 				sprintf(str, "sub%d", i + 1);
 				Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, monthNode, str, "", "", "");
 
@@ -652,7 +652,7 @@ void ManagementCosts_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 					"Management Cost - do this the same as the other costs (vector per fleet with entry for each subfleet) and it's the proportion of revenue that can be taken as recovered management costs. For the observer costs just put that addition cost into the fixed cost value (i.e. normal fixed costs + observer cost = new value to put in for that param).",
 					"", "");
 
-	parseFile(bm, fp, fileName, groupingNode, "ManagementCosts", "_mgmtcost", "Subfleet management costs", "", FLOATARRAY, bm->K_num_subfleet, TRUE,
+	parseFile(bm, fp, fileName, groupingNode, "ManagementCosts", "_mgmtcost", "Subfleet management costs", "", FLOATARRAY, bm->K_max_num_subfleet, TRUE,
 			createFisheryXMLNodes, FisheryFirstXMLFunction);
 }
 
@@ -713,7 +713,7 @@ void Dan_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePt
 			bm->K_num_tot_sp, TRUE, createMinFixedTaxXML, MinFixedTaxXML);
 
 	parseFile(bm, fp, fileName, groupingNode, "Betarev", "_betarev$", "betarev is a parameter to concentrate effort set equal to 1 initially", "", FLOATARRAY,
-			bm->K_num_subfleet, TRUE, createFisheryXMLNodes, FisheryFirstXMLFunction);
+			bm->K_max_num_subfleet, TRUE, createFisheryXMLNodes, FisheryFirstXMLFunction);
 
 	parseFile(
 			bm,
@@ -722,7 +722,7 @@ void Dan_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePt
 			"MinProb",
 			"_minprob$",
 			"minprob is minimum probability score that is minimum probability score for a location choice below which that choice is eliminated from the subfleet's choice set. Choice probabilties are then renormalized based on the scores of the remaining areas",
-			"", FLOATARRAY, bm->K_num_subfleet, TRUE, createFisheryXMLNodes, FisheryFirstXMLFunction);
+			"", FLOATARRAY, bm->K_max_num_subfleet, TRUE, createFisheryXMLNodes, FisheryFirstXMLFunction);
 
 	parseFile(bm, fp, fileName, groupingNode, "TowTime", "^TowTime",
 			"Area specific tow times (actually representing differential steam times as different distances from port", "", FLOATARRAY, bm->nbox, TRUE,

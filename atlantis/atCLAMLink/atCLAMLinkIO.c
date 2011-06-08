@@ -516,7 +516,6 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 			node = indicatorScenarioList->children;
 			indicators[indicatorID].numScenarioLinks = 0;
 
-			printf("node = %s\n", node->name);
 			/* For each child */
 			while (node != NULL) {
 

@@ -472,8 +472,6 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp) {
 	if (verbose > 1)
 		printf("Calculating quota prices\n");
 
-	fprintf(llogfp, "Trading quota\n");
-
 	/* Rich Little's lease price proxy */
 	switch (bm->flagLease) {
 	case RichModel:
@@ -765,7 +763,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
 	int maxmonth = 12;
 	int nm = maxmonth - bm->MofY;
 	int ascendflag = 0;
-	int totpi = bm->K_num_subfleet * bm->K_num_fisheries * maxmonth;
+	int totpi = bm->K_max_num_subfleet * bm->K_num_fisheries * maxmonth;
 	FPTYPE scheduledEffort, TripLength, TripCost, cumCatch, expectedCatch, ownQuota, leaseQuota, priceQuota, fishprice, expectedCPUE, aggDemand, aggSupply,
 			demand, supply, ExpCatch, ExpEffort, expectedIncreasedCatch, expectedDecreaseCatch, remainderQ, sp_wgt, totPlannedEffort, totPlannedCatch,
 			effThresh, max_month_effort, prop_olease, prop_tlease, friend_weight, tot_match, this_max_demand, BUYERexpectedCatch, BUYERcumCatch, BUYERownQuota,

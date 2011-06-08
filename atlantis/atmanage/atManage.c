@@ -1773,7 +1773,7 @@ void Check_CAP(MSEBoxModel *bm, FILE *llogfp) {
 	} else
 		do_debug_base = 0;
 
-	CAP_scale = 0;
+	CAP_scale = 1.0;
 	for (fishery_id = 0; fishery_id < bm->K_num_fisheries; fishery_id++) {
 
 		if (do_debug_base && ((bm->which_fleet == fishery_id) || (bm->which_fleet >= bm->K_num_fisheries))) {

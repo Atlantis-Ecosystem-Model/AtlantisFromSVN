@@ -93,7 +93,8 @@ int ****Util_Alloc_Init_4D_Int(int dim1, int dim2, int dim3, int dim4, int value
 int *****Util_Alloc_Init_5D_Int(int dim1, int dim2, int dim3, int dim4, int dim5, int value);
 
 /* Read in the fisheries definition input file */
-int Util_Read_Fishery_Defs(MSEBoxModel *bm, char *fileName, FILE *llogfp);
+//int Util_Read_Fishery_Defs(MSEBoxModel *bm, char *fileName, FILE *llogfp);
+int Util_Read_Fisheries_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp);
 
 /**
  * XML util functions
@@ -107,7 +108,7 @@ xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr c
 xmlNodePtr Util_XML_Create_Node_Next_Line(FILE *infile, char *fileName, xmlNodePtr cur, char *valueName, char *comment, char *units, int type);
 
 int Util_XML_Read_Array_Integer(int type, char *fileName, xmlNodePtr parent, int entry_type, char *key, int **p, int size);
-int Util_XML_Read_Array_Double(int type, char *fileName, xmlNodePtr parent, int entry_type, char *key, FPTYPE **p, int size);
+int Util_XML_Read_Array_Double(int type, char *fileName, char *errorPath, xmlNodePtr parent, int entry_type, char *key, FPTYPE **p, int size);
 
 void Util_XML_Set_Node_Property(xmlNodePtr attributeNode, char *attributeName, char *attributeValue);
 void Util_XML_Add_Node_Property(xmlNodePtr attributeNode, char *attributeName, char *attributeValue);
@@ -135,4 +136,5 @@ int
 
 void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
 int Util_XML_Get_Param_Index(SpeciesParamStruct array[], int size, int paramID);
+char *Util_Get_Node_Name(xmlNodePtr node);
 FPTYPE Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild, SpeciesParamStruct *paramStruct);

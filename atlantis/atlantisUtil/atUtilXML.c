@@ -201,8 +201,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 
 			/** Home range values */
 				{ "FLAG_CHANNEL", flagchannel_id, "", binary_check, 1.0, SP_VERTS }, //TODO This is never used in this code. fix.
-				{ "HOME_RANGE_RADIUS", homerangerad_id, "_homerangerad$", no_checking, 1.0, SP_VERTS },
-				{ "HOME_RANGE_OVERLAP", rangeoverlap_id, "_overlap$", binary_check, 1.0, SP_VERTS },
+				{ "HOME_RANGE_RADIUS", homerangerad_id, "_homerangerad$", no_checking, 1.0, SP_VERTS_HOME_RANGE },
+				{ "HOME_RANGE_OVERLAP", rangeoverlap_id, "_overlap$", binary_check, 1.0, SP_VERTS_HOME_RANGE },
 
 			/** Detritus_Handover parameters */
 				{ "K_TRANS", k_trans_id, "k_trans", no_checking, 1.0, SP_SED_EP_FF },
@@ -279,7 +279,7 @@ SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams] =
 	/** Recruitment */
 		{ "FLAG_TIME_AGE", Time_Age_id, "^Time_Age_", integer_check, 1, SP_TIME_AGE } };
 
-char AtlantisXMLObjectNAMES[9][3][100] =
+char AtlantisXMLObjectNAMES[NUM_ATLANTIS_NODE_TYPES][3][100] =
 	{
 		{ "AttributeGroup", "AttributeGroupName", "" },
 		{ "AttributeSubGroup", "AttributeGroupName", "" },
@@ -1201,6 +1201,7 @@ static FPTYPE *Parse_Into_Array(char *fileName, char *paramName, char *valueStr,
 	FPTYPE val;
 	FPTYPE lastval;
 
+
 	// Read in value until size is reached.
 	for (i = 0; i < size; ++i) {
 
@@ -1213,10 +1214,10 @@ static FPTYPE *Parse_Into_Array(char *fileName, char *paramName, char *valueStr,
 
 		if (varStr == NULL) {
 			if (i == 0) {
-				quit("Parse_Into_Array: Can't read any array values for %s in input file %s\n", paramName, fileName);
+				quit("Parse_Into_Array: Can't read any array values for %s in input file %s.\n", paramName, fileName);
 			} else {
 				// not enough values - fill remainder with last value */
-				warn("Parse_Into_Array: Filling to end of array %s with last value, %e\n", paramName, lastval);
+				warn("Parse_Into_Array: Filling %d values to end of array %s with last value, %e.\n", (size - i), paramName, lastval);
 				for (; i < size; ++i)
 					values[i] = (FPTYPE) lastval;
 				break;
@@ -1254,9 +1255,11 @@ static FPTYPE *Parse_Into_Array(char *fileName, char *paramName, char *valueStr,
  *  2 = values are [0,1]
  *  3 = values are [0,1] and sum of values is 1.0
  */
-int Util_XML_Read_Array_Double(int type, char *fileName, xmlNodePtr parent, int entry_type, char *key, FPTYPE **p, int size) {
+int Util_XML_Read_Array_Double(int type, char *fileName, char *errorPath, xmlNodePtr parent, int entry_type, char *key, FPTYPE **p, int size) {
 	xmlNodePtr attributeNode;
 	char *values;
+	char xpath[1000];
+	sprintf(xpath, "%s/%s", errorPath, key);
 
 	attributeNode = Util_XML_Get_Node(type, parent, key);
 	if (attributeNode == NULL) {
@@ -1268,7 +1271,8 @@ int Util_XML_Read_Array_Double(int type, char *fileName, xmlNodePtr parent, int 
 		return FALSE;
 	}
 	// Read the data into a temp array.
-	*p = Parse_Into_Array(fileName, key, values, size, entry_type);
+	//*p = Parse_Into_Array(fileName, key, values, size, entry_type);
+	*p = Parse_Into_Array(fileName, xpath, values, size, entry_type);
 	return TRUE;
 }
 
@@ -1393,8 +1397,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 	case min_move_temp_id:
 	case min_spawn_temp_id:
 	case max_spawn_temp_id:
-	case homerangerad_id:
-	case rangeoverlap_id:
 	case AgeClassSize_id:
 	case Speed_id:
 	case min_O2_id:
@@ -1411,6 +1413,16 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isVertebrate == TRUE)
 				FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 		break;
+
+		/* Home range movers */
+	case rangeoverlap_id:
+	case homerangerad_id:
+
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+			if(FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isVertebrate == TRUE
+							&& (int) (FunctGroupArray[guild].speciesParams[ddepend_move_id]) == homerange_move) {
+				FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+			}
 
 		/* Vertebrates and age structured biomass groups */
 	case feed_while_spawn_id:
@@ -1724,3 +1736,30 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 	}
 }
 
+/*
+ * char AtlantisXMLObjectNAMES[9][3][100] =
+	{
+		{ "AttributeGroup", "AttributeGroupName", "" },
+		{ "AttributeSubGroup", "AttributeGroupName", "" },
+		{ "Attribute", "AttributeName", "AttributeValue" },
+		{ "GroupValue", "GroupName", "AttributeValue" },
+		{ "AgeClassValue", "AgeClassName", "AttributeValue" },
+		{ "TemporalValue", "AttributeName", "AttributeValue" },
+		{ "CohortValue", "CohortName", "AttributeValue" },
+		{ "FisheryValue", "FisheryName", "AttributeValue" },
+		{ "FisheyGroupValue", "GroupName", "AttributeValue" } };
+ *
+ *
+ */
+char *Util_Get_Node_Name(xmlNodePtr node){
+	int i;
+//
+	for(i = 0; i < NUM_ATLANTIS_NODE_TYPES; i++){
+		if(strcmp((char *)node->name, AtlantisXMLObjectNAMES[i][0]))
+			return Get_Node_Property(node, AtlantisXMLObjectNAMES[i][ATTRIBUTE_NAME]);
+	}
+	return (char *)node->name;
+//	if(node->name)
+	//return (char *)Get_Node_Property(node, (char *)node->name);
+
+}

@@ -182,6 +182,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	int nstock = bm->K_num_stocks_per_sp;
 #ifdef ORIGINAL_GROUP_ORDER
 	int eatIndex = 0;
+	int vertCount = 0;
 #endif
 
 	if (strstr(fileName, ".csv") != NULL) {
@@ -191,8 +192,6 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		Util_Usage();
 		exit(-1);
 	}
-
-
 
 	inputDoc = xmlReadFile(fileName, NULL, 0);
 	if (!inputDoc) {
@@ -472,7 +471,12 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	epiOrder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
 
 
-	eatIndex = bm->K_num_vert_sp;
+	/* count the number of vert species */
+	for(i = 0; i < bm->K_num_tot_sp; i++){
+		if(FunctGroupArray[i].isVertebrate == TRUE)
+			vertCount++;
+	}
+	eatIndex = vertCount;
 	groupMovementOrder[eatIndex++] = PLguild_id;
 	groupMovementOrder[eatIndex++] = ZGguild_id;
 	groupMovementOrder[eatIndex++] = ZLguild_id;

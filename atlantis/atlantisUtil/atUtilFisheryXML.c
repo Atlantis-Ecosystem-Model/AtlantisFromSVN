@@ -201,7 +201,7 @@ static FPTYPE Get_Fisheries_Node_Value(char *fileName, xmlNodePtr parent, int pa
 		quit("Error: Cannot find fishery parameter %s/%s in input file %s.\n", paramStruct[paramID].tag, FisheryArray[fisheryIndex].fisheryCode, fileName);
 
 	/* Sucessfully found parameter - convert to FPTYPE, check and return.*/
-	value = Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode) / paramStruct[paramID].divider;
+	value = Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode) * paramStruct[paramID].divider;
 
 	if (verbose > 1)
 		printf("Fishery parameter: %s = %e\n", FisheryArray[fisheryIndex].fisheryCode, value);
@@ -234,7 +234,7 @@ void Util_XML_Read_Fishery_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, FisheryParamsArray[index].tag);
 	if (attributeGroup == NULL)
-		quit("%s/%s attribute group not found in file %s.\n", parent->name, FisheryParamsArray[index].tag, fileName);
+		quit("%s/%s attribute group not found in file %s.\n", Util_Get_Node_Name(parent), FisheryParamsArray[index].tag, fileName);
 
 	for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
 		bm->FISHERYprms[fisheryIndex][paramID] = Get_Fisheries_Node_Value(fileName, attributeGroup, index, fisheryIndex, FisheryParamsArray);
@@ -250,18 +250,20 @@ void Util_XML_Read_Fishery_Param_Int(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	xmlNodePtr attributeGroup;
 	FPTYPE *values = 0;
 	int b;
+	char errorString[STRLEN];
 
+	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), paramName);
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeGroup == NULL)
-		quit("readFisheryGroupParamXML - %s/%s attribute group not found.\n", parent->name, paramName);
+		quit("readFisheryGroupParamXML - %s attribute group not found.\n", errorString);
 
 	if (verbose)
 		printf("Read fisheries groups parameters %s\n", paramName);
 
 	for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
-		if (Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, attributeGroup, checkType, FisheryArray[fisheryIndex].fisheryCode, &values, size)
+		if (Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, errorString, attributeGroup, checkType, FisheryArray[fisheryIndex].fisheryCode, &values, size)
 				== FALSE) {
-			quit("Error: Unable to find parameter '%s/%s' in input file %s\n", paramName, FisheryArray[fisheryIndex].fisheryCode, fileName);
+			quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FisheryArray[fisheryIndex].fisheryCode, fileName);
 		}
 
 		for (b = 0; b < size; b++) {
@@ -276,22 +278,23 @@ void Util_XML_Read_Fishery_Param_Int(MSEBoxModel *bm, char *fileName, xmlNodePtr
  *
  */
 void Util_XML_Read_Fishery_Param_Double(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType, FPTYPE **targetArray, int size) {
-	int fisheryIndex;
+	int fisheryIndex, b;
 	xmlNodePtr attributeGroup;
 	FPTYPE *values = 0;
-	int b;
+	char errorString[STRLEN];
+	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), paramName);
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeGroup == NULL)
-		quit("readFisheryGroupParamXML - %s/%s attribute group not found.\n", parent->name, paramName);
+		quit("readFisheryGroupParamXML - %s attribute group not found.\n", errorString);
 
 	if (verbose)
 		printf("Read fisheries groups parameters %s\n", paramName);
 
 	for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
-		if (Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, attributeGroup, checkType, FisheryArray[fisheryIndex].fisheryCode, &values, size)
+		if (Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, errorString, attributeGroup, checkType, FisheryArray[fisheryIndex].fisheryCode, &values, size)
 				== FALSE) {
-			quit("Error: Unable to find parameter '%s/%s' in input file %s\n", paramName, FisheryArray[fisheryIndex].fisheryCode, fileName);
+			quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FisheryArray[fisheryIndex].fisheryCode, fileName);
 		}
 
 		for (b = 0; b < size; b++) {
@@ -302,14 +305,15 @@ void Util_XML_Read_Fishery_Param_Double(MSEBoxModel *bm, char *fileName, xmlNode
 }
 
 void Util_XML_Read_Fished_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int check_type, FPTYPE **targetArray, int size) {
-	int guild;
+	int guild, b;
 	xmlNodePtr attributeGroup;
 	FPTYPE *values = 0;
-	int b;
+	char errorString[STRLEN];
+	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), paramName);
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeGroup == NULL)
-		quit("Util_XML_Read_Fished_Group_Param - %s/%s attribute group not found.\n", parent->name, paramName);
+		quit("Util_XML_Read_Fished_Group_Param - %s attribute group not found.\n", errorString);
 
 	if (verbose > 1)
 		printf("Read fisheries groups parameters %s\n", paramName);
@@ -317,9 +321,9 @@ void Util_XML_Read_Fished_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodePt
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isFished == TRUE) {
 
-			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeGroup, check_type, FunctGroupArray[guild].groupCode, &values, size)
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, check_type, FunctGroupArray[guild].groupCode, &values, size)
 					== FALSE) {
-				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", paramName, FunctGroupArray[guild].groupCode, fileName);
+				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
 			}
 
 			for (b = 0; b < size; b++) {
@@ -331,25 +335,27 @@ void Util_XML_Read_Fished_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodePt
 }
 
 void Util_XML_Read_Impacted_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID) {
-	int guild;
+	int guild, b;
 	xmlNodePtr attributeGroup;
 	int index;
 	FPTYPE *values = 0;
-	int b;
+	char errorString[STRLEN];
 
 	index = Util_XML_Get_Fishery_Param_Index(FisheryGroupParamsArray, numGroupFisheryParams, paramID);
+	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), FisheryGroupParamsArray[index].tag);
+
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, FisheryGroupParamsArray[index].tag);
 	if (attributeGroup == NULL)
-		quit("Util_XML_Read_Impacted_Group_Param - %s/%s attribute group not found.\n", parent->name, FisheryGroupParamsArray[index].tag);
+		quit("Util_XML_Read_Impacted_Group_Param - %s attribute group not found.\n", errorString);
 
 	printf("Read fisheries groups parameters %s\n", FisheryGroupParamsArray[index].tag);
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isImpacted == TRUE) {
 
-			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeGroup, FisheryGroupParamsArray[index].checkType,
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, FisheryGroupParamsArray[index].checkType,
 					FunctGroupArray[guild].groupCode, &values, bm->K_num_fisheries) == FALSE) {
-				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", FisheryGroupParamsArray[index].tag, FunctGroupArray[guild].groupCode,
+				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode,
 						fileName);
 			}
 
@@ -362,16 +368,19 @@ void Util_XML_Read_Impacted_Group_Param(MSEBoxModel *bm, char *fileName, xmlNode
 }
 
 void Util_XML_Read_Fishery_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID) {
-	int guild;
+	int guild, b;
 	xmlNodePtr attributeGroup;
 	int index;
 	FPTYPE *values = 0;
-	int b;
+	char errorString[STRLEN];
 
 	index = Util_XML_Get_Fishery_Param_Index(FisheryGroupParamsArray, numGroupFisheryParams, paramID);
+
+	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), FisheryGroupParamsArray[index].tag);
+
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, FisheryGroupParamsArray[index].tag);
 	if (attributeGroup == NULL)
-		quit("Util_XML_Read_Fishery_Group_Param - %s/%s attribute group not found.\n", parent->name, FisheryGroupParamsArray[index].tag);
+		quit("Util_XML_Read_Fishery_Group_Param - %s attribute group not found.\n", errorString);
 
 	if (verbose)
 		printf("Read fisheries groups parameters %s\n", FisheryGroupParamsArray[index].tag);
@@ -379,9 +388,9 @@ void Util_XML_Read_Fishery_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodeP
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isFished == TRUE) {
 
-			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeGroup, FisheryGroupParamsArray[index].checkType,
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, FisheryGroupParamsArray[index].checkType,
 					FunctGroupArray[guild].groupCode, &values, bm->K_num_fisheries) == FALSE) {
-				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", FisheryGroupParamsArray[index].tag, FunctGroupArray[guild].groupCode,
+				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode,
 						fileName);
 			}
 
@@ -401,19 +410,23 @@ void Util_XML_Read_Change_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr att
 	char *paramStr[] =
 		{ "ChangeStart", "ChangePeriod", "ChangeMult" };
 
+	char errorString[STRLEN];
+
+
 	for (index = 0; index < 3; index++) {
 
+		sprintf(errorString, "%s/%s", Util_Get_Node_Name(attributeGroup), paramStr[index]);
 		groupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeGroup, paramStr[index]);
 		if (groupNode == NULL) {
-			quit("Util_XML_Read_Change_Values attributeNode not found %s\n", paramStr[index]);
+			quit("Util_XML_Read_Change_Values attributeNode not found %s\n", errorString);
 		}
 		for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
 
 			counter = (int) bm->FISHERYprms[fisheryIndex][paramID];
 
-			if (Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, groupNode, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values,
+			if (Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, errorString, groupNode, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values,
 					counter) == FALSE) {
-				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", paramStr[index], FisheryArray[fisheryIndex].fisheryCode, fileName);
+				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FisheryArray[fisheryIndex].fisheryCode, fileName);
 			}
 
 			for (b = 0; b < counter; b++) {
@@ -431,12 +444,18 @@ void Util_XML_Read_Change_Fished_Groups(MSEBoxModel *bm, char *fileName, xmlNode
 	int check = no_checking;
 	char *paramStr[] =
 		{ "ChangeStart", "ChangePeriod", "ChangeMult" };
+	char errorString[STRLEN];
 
 	for (index = 0; index < 3; index++) {
 
 		if (index == 0)
 			check = integer_check;
+
+		sprintf(errorString, "%s/%s", Util_Get_Node_Name(attributeGroup), paramStr[index]);
 		groupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeGroup, paramStr[index]);
+		if (groupNode == NULL) {
+			quit("Util_XML_Read_Change_Fished_Groups attributeNode not found %s\n", errorString);
+		}
 
 		for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
 
@@ -445,9 +464,9 @@ void Util_XML_Read_Change_Fished_Groups(MSEBoxModel *bm, char *fileName, xmlNode
 				for (i = 0; i < bm->K_num_fisheries; i++)
 					counter = max ( counter,(int) bm->SP_FISHERYprms[speciesIndex][i][paramID] );
 
-				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, groupNode, no_checking, FunctGroupArray[speciesIndex].groupCode, &values,
+				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, groupNode, no_checking, FunctGroupArray[speciesIndex].groupCode, &values,
 						counter) == FALSE) {
-					quit("Error: Unable to find parameter '%s/%s' in input file %s\n", paramStr[index], FunctGroupArray[speciesIndex].groupCode, fileName);
+					quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[speciesIndex].groupCode, fileName);
 				}
 
 				for (i = 0; i < bm->K_num_fisheries; i++)
@@ -462,25 +481,27 @@ void Util_XML_Read_Change_Fished_Groups(MSEBoxModel *bm, char *fileName, xmlNode
 
 
 void Util_XML_Read_Vert_Fishery_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID) {
-	int guild;
+	int guild, b;
 	xmlNodePtr attributeGroup;
 	int index;
 	FPTYPE *values = 0;
-	int b;
+	char errorString[STRLEN];
 
 	index = Util_XML_Get_Fishery_Param_Index(FisheryGroupParamsArray, numGroupFisheryParams, paramID);
+
+	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), FisheryGroupParamsArray[index].tag);
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, FisheryGroupParamsArray[index].tag);
 	if (attributeGroup == NULL)
-		quit("Util_XML_Read_Vert_Fishery_Param - %s/%s attribute group not found.\n", parent->name, FisheryGroupParamsArray[index].tag);
+		quit("Util_XML_Read_Vert_Fishery_Param - %s attribute group not found.\n", errorString);
 	if (verbose)
 		printf("Read vertebrate groups parameters %s\n", FisheryGroupParamsArray[index].tag);
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == TRUE) {
 
-			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeGroup, FisheryGroupParamsArray[index].checkType,
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, FisheryGroupParamsArray[index].checkType,
 					FunctGroupArray[guild].groupCode, &values, bm->K_num_fisheries) == FALSE) {
-				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", FisheryGroupParamsArray[index].tag, FunctGroupArray[guild].groupCode,
+				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode,
 						fileName);
 			}
 

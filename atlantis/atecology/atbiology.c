@@ -339,7 +339,8 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp)
 	eddy_strength = bm->boxes[bm->current_box].eddy;
 
 	/** Initialise catch, discard and bycatch arrays for the box **/
-	Harvest_Init_Box_Arrays(bm, bm->current_box, llogfp);
+	if(bm->flag_fisheries_on)
+		Harvest_Init_Box_Arrays(bm, bm->current_box, llogfp);
 
 	/** Check for spawning groups **/
 	if (bm->current_box == bm->first_box)
@@ -385,7 +386,8 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp)
 		if (numwclayer > 1)
 			Parameter_Q10(bm, pBox, bm->dayt, numwclayer, current_depth, bm->current_layer, midpoint, wc_id, llogfp);
 
-		Harvest_Init_Layer_Arrays(bm, bm->current_box, bm->current_layer, llogfp);
+		if(bm->flag_fisheries_on)
+			Harvest_Init_Layer_Arrays(bm, bm->current_box, bm->current_layer, llogfp);
 
 		/* Get sediment depth in case need it for fisheries statistics calculations */
 		smLayerThick = -pBox->sm.dz[0];
@@ -475,7 +477,8 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp)
 		if (numwclayer > 1)
 			Parameter_Q10(bm, pBox, bm->dayt, numwclayer, current_depth, bm->current_layer, midpoint, wc_id, llogfp);
 
-		Harvest_Init_Layer_Arrays(bm, bm->current_box, bm->current_layer, llogfp);
+		if(bm->flag_fisheries_on)
+			Harvest_Init_Layer_Arrays(bm, bm->current_box, bm->current_layer, llogfp);
 
 		/** Get data at the top cell in sediment **/
 		ij = pBox->sm.topk;

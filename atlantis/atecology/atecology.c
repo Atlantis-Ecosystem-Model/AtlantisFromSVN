@@ -1046,21 +1046,26 @@ void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo
 			}
 
 			if (it_count == 1) {
-				if (FunctGroupArray[guild].isFished == TRUE) {
-					/* Skip over those done in Epibenthic_Box() */
-					/* select the vertebrate, age structured groups and large zooplankton */
-					if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupType == AGE_STRUCTURED
-							|| FunctGroupArray[guild].invert_type == LG_ZOO) {
+				if(bm->flag_fisheries_on){
+					if (FunctGroupArray[guild].isFished == TRUE) {
+						/* Skip over those done in Epibenthic_Box() */
+						/* select the vertebrate, age structured groups and large zooplankton */
+						if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupType == AGE_STRUCTURED
+								|| FunctGroupArray[guild].invert_type == LG_ZOO) {
 
-						for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-							if(!FisheryArray[nf].isRec){
-								wcFishing += bm->Catch[bm->current_box][guild][nf][bm->current_layer] / (bm->cell_vol * bm->dt + small_num);
-							} else {
-								wcFishing += bm->RecCatch[bm->current_box][guild] / (bm->cell_vol * bm->dt + small_num);
+							for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+								if(!FisheryArray[nf].isRec){
+									wcFishing += bm->Catch[bm->current_box][guild][nf][bm->current_layer] / (bm->cell_vol * bm->dt + small_num);
+								} else {
+									wcFishing += bm->RecCatch[bm->current_box][guild] / (bm->cell_vol * bm->dt + small_num);
+								}
 							}
 						}
 					}
+				}else{
+					wcFishing = 0;
 				}
+
 			}
 		}
 
@@ -2428,17 +2433,19 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 			/* Amount removed from the system by fishing */
 			epiFishing = 0;
 
-			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-				if (FunctGroupArray[guild].isImpacted == TRUE) {
-					/* Skip over those done in Epibenthic_Box() */
-					/* select the vertebrate, age structured groups and large zooplankton */
-					if (FunctGroupArray[guild].habitat_type == EPIFAUNA || FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type
-							== MICROPHTYBENTHOS) {
-						for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-							if(!FisheryArray[nf].isRec){
-								epiFishing += bm->Catch[bm->current_box][guild][nf][bm->current_layer] / (bm->cell_vol * bm->dt + small_num);
-							} else {
-								epiFishing += bm->RecCatch[bm->current_box][guild] / (bm->cell_vol * bm->dt + small_num);
+			if (bm->flag_fisheries_on){
+				for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+					if (FunctGroupArray[guild].isImpacted == TRUE) {
+						/* Skip over those done in Epibenthic_Box() */
+						/* select the vertebrate, age structured groups and large zooplankton */
+						if (FunctGroupArray[guild].habitat_type == EPIFAUNA || FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type
+								== MICROPHTYBENTHOS) {
+							for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+								if(!FisheryArray[nf].isRec){
+									epiFishing += bm->Catch[bm->current_box][guild][nf][bm->current_layer] / (bm->cell_vol * bm->dt + small_num);
+								} else {
+									epiFishing += bm->RecCatch[bm->current_box][guild] / (bm->cell_vol * bm->dt + small_num);
+								}
 							}
 						}
 					}

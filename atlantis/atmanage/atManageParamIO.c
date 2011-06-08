@@ -30,6 +30,7 @@ void ReadPrescribedEffortDistributionXML(MSEBoxModel *bm, char *fileName, xmlNod
 	int fisheryIndex, b, season;
 	xmlNodePtr attributeNode, fisheryNode;
 	char str[100];
+	char errorString[STRLEN];
 
 	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "PrescribedEffortDistribution");
 	if (attributeNode == NULL)
@@ -41,22 +42,22 @@ void ReadPrescribedEffortDistributionXML(MSEBoxModel *bm, char *fileName, xmlNod
 	/* Read in the data for each functional group.*/
 	for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
 
+		sprintf(errorString, "Effort/PrescribedEffortDistribution/%s", FisheryArray[fisheryIndex].fisheryCode);
 		fisheryNode = Util_XML_Get_Node(ATLANTIS_FISHERY_ATTRIBUTE, attributeNode, FisheryArray[fisheryIndex].fisheryCode);
 		if (fisheryNode == NULL)
-			quit("Effort/PrescribedEffortDistribution/%s fishery attribute group not found.\n", FisheryArray[fisheryIndex].fisheryCode);
+			quit("%s fishery attribute group not found.\n", errorString);
 
 		if (verbose > 1)
 			printf(" FisheryArray[fisheryIndex].fisheryCode = %s\n", FisheryArray[fisheryIndex].fisheryCode);
 		for (season = 1; season <= 4; season++) {
 			sprintf(str, "season%d", season);
-			if (Util_XML_Read_Array_Double(ATLANTIS_TEMPORAL_ATTRIBUTE, fileName, fisheryNode, proportion_check, str, &values, bm->nbox) == FALSE) {
-				quit("Error: Unable to find parameter 'Effort/PrescribedEffortDistribution/%s/%s' in input file %s\n", FisheryArray[fisheryIndex].fisheryCode,
+			if (Util_XML_Read_Array_Double(ATLANTIS_TEMPORAL_ATTRIBUTE, fileName, errorString, fisheryNode, proportion_check, str, &values, bm->nbox) == FALSE) {
+				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,
 						str, fileName);
 			}
 
 			for (b = 0; b < bm->nbox; b++) {
 				bm->Effort_hdistrib[b][fisheryIndex][season - 1] = values[b];
-				//fprintf(bm->logFile, "bm->Effort_hdistrib[%d][%d][%d] = %e\n", b, fisheryIndex, season, bm->Effort_hdistrib[b][fisheryIndex][season]);
 			}
 
 			free(values);
@@ -83,7 +84,7 @@ void readEffortPenaltyXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 	/* Read in the data for each functional group.*/
 	for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
 
-		if (Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, attributeNode, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values,
+		if (Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, "Effort/EffortPenalty", attributeNode, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values,
 				bm->nbox) == FALSE) {
 			quit("Error: Unable to find parameter 'Effort/EffortPenalty/%s' in input file %s\n", FisheryArray[fisheryIndex].fisheryCode, fileName);
 		}
@@ -103,9 +104,11 @@ void readEffortPenaltyXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 void readPortXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int paramID) {
 	FPTYPE *values = 0;
 	int b;
+	char errorString[STRLEN];
+	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), paramName);
 
-	if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, parent, no_checking, paramName, &values, bm->K_num_ports) == FALSE) {
-		quit("Error: Unable to find parameter '%s' in input file %s\n", paramName, fileName);
+	if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, parent, no_checking, paramName, &values, bm->K_num_ports) == FALSE) {
+		quit("Error: Unable to find parameter '%s' in input file %s\n", errorString, fileName);
 	}
 
 	for (b = 0; b < bm->K_num_ports; b++) {
@@ -116,12 +119,11 @@ void readPortXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *p
 }
 
 void readBiMonthlyXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
-	int guild;
+	int guild, b, region;
 	xmlNodePtr attributeGroup, speciesNode;
-	int region;
 	FPTYPE *values = 0;
-	int b;
 	char str[STRLEN];
+	char errorString[STRLEN];
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "BiMonthlyTAC");
 	if (attributeGroup == NULL)
@@ -130,15 +132,17 @@ void readBiMonthlyXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isFished == TRUE) {
 
+			sprintf(errorString, "TAC_Parameters/BiMonthlyTAC/%s", FunctGroupArray[guild].groupCode);
+
 			speciesNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeGroup, FunctGroupArray[guild].groupCode);
 			if (speciesNode == NULL)
-				quit("readBiMonthlyXML - BiMonthlyTAC/%s attribute group not found.\n", FunctGroupArray[guild].groupCode);
+				quit("readBiMonthlyXML - %s attribute group not found.\n", errorString);
 			for (region = 0; region < 2; region++) {
 
 				sprintf(str, "region%d", region + 1);
 
-				if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, speciesNode, proportion_check, str, &values, 6) == FALSE) {
-					quit("Error: Unable to find parameter 'TAC_Parameters/%s/%s' in input file %s\n", FunctGroupArray[guild].groupCode, str, fileName);
+				if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, speciesNode, proportion_check, str, &values, 6) == FALSE) {
+					quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str, fileName);
 				}
 
 				for (b = 0; b < 6; b++) {
@@ -154,16 +158,18 @@ void readRegionalTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	int guild, i;
 	xmlNodePtr attributeGroup;
 	FPTYPE *values = 0;
+	char errorString[STRLEN];
 
+	sprintf(errorString, "%s/RegionalTAC", Util_Get_Node_Name(parent));
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "RegionalTAC");
 	if (attributeGroup == NULL)
-		quit("readRegionalTACXML - %s/RegionalTAC attribute group not found.\n", parent->name);
+		quit("readRegionalTACXML - %s attribute group not found.\n", errorString);
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isFished == TRUE) {
-			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeGroup, proportion_check, FunctGroupArray[guild].groupCode, &values,
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, proportion_check, FunctGroupArray[guild].groupCode, &values,
 					bm->K_num_reg) == FALSE) {
-				quit("Error: Unable to find parameter 'RegionalTAC/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
 			}
 
 			for (i = 0; i < bm->K_num_reg; i++)
@@ -179,19 +185,21 @@ void readBasketTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	xmlNodePtr attributeGroup;
 	FPTYPE *values = 0;
 	int counter = 0;
+	char errorString[STRLEN];
 
+	sprintf(errorString, "%s/BasketTAC", Util_Get_Node_Name(parent));
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "BasketTAC");
 	if (attributeGroup == NULL)
-		quit("BasketTAC - %s/BasketTAC attribute group not found.\n", parent->name);
+		quit("BasketTAC - %s attribute group not found.\n", errorString);
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isFished == TRUE) {
 
 			counter = (int) (FunctGroupArray[guild].speciesParams[basket_size_id]);
 
-			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeGroup, integer_check, FunctGroupArray[guild].groupCode, &values,
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, integer_check, FunctGroupArray[guild].groupCode, &values,
 					counter) == FALSE) {
-				quit("Error: Unable to find parameter 'BasketTAC/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
 			}
 
 			for (i = 0; i < counter; i++)
@@ -211,16 +219,19 @@ void readCompanionSpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 	int guild, i, b;
 	xmlNodePtr attributeGroup;
 	FPTYPE *values = 0;
+	char errorString[STRLEN];
+
+	sprintf(errorString, "%s/CompanionSpecies", Util_Get_Node_Name(parent));
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "CompanionSpecies");
 	if (attributeGroup == NULL)
-		quit("readCompanionSpeciesXML - %s/CompanionSpecies attribute group not found.\n", parent->name);
+		quit("readCompanionSpeciesXML - %s attribute group not found.\n", errorString);
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isFished == TRUE) {
-			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeGroup, integer_check, FunctGroupArray[guild].groupCode, &values,
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, integer_check, FunctGroupArray[guild].groupCode, &values,
 					max_co_sp) == FALSE) {
-				quit("Error: Unable to find parameter 'CompanionSpecies/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
 			}
 
 			for (i = 0; i < max_co_sp; i++) {
@@ -243,10 +254,12 @@ void readEffortChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, cha
 	int fisheryIndex, b;
 	xmlNodePtr attributeNode;
 	int numChanges = 0;
+	char errorString[STRLEN];
+	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), paramName);
 
 	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeNode == NULL)
-		quit("Effort/%s attribute group not found.\n", paramName);
+		quit("errorString%s attribute group not found.\n", errorString);
 
 	if (verbose)
 		printf("Reading %s values\n", paramName);
@@ -256,9 +269,9 @@ void readEffortChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, cha
 
 		numChanges = bm->FISHERYprms[fisheryIndex][EFF_num_changes_id];
 		if (numChanges > 0) {
-			if (Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, attributeNode, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values,
+			if (Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, errorString, attributeNode, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values,
 					numChanges) == FALSE) {
-				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", paramName, FisheryArray[fisheryIndex].fisheryCode, fileName);
+				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FisheryArray[fisheryIndex].fisheryCode, fileName);
 			}
 
 			for (b = 0; b < numChanges; b++)
@@ -281,10 +294,12 @@ void readCellMPAStatusXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	int fisheryIndex, b;
 	xmlNodePtr attributeNode;
 	int flagF, index;
+	char errorString[STRLEN];
+	sprintf(errorString, "%s/CellMPAStatus", Util_Get_Node_Name(parent));
 
 	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "CellMPAStatus");
 	if (attributeNode == NULL)
-		quit("Spatial_Management/CellMPAStatus attribute group not found in input file %s.\n", fileName);
+		quit("%s attribute group not found in input file %s.\n", errorString, fileName);
 
 	if (verbose)
 		printf("Reading CellMPAStatus values\n");
@@ -299,14 +314,14 @@ void readCellMPAStatusXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 			}
 		}
 		if (flagF > 0) {
-			if (Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, attributeNode, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values,
+			if (Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, errorString, attributeNode, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values,
 					bm->nbox) == FALSE) {
-				quit("Error: Unable to find parameter 'CellMPAStatus/%s' in input file %s\n", FisheryArray[fisheryIndex].fisheryCode, fileName);
+				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FisheryArray[fisheryIndex].fisheryCode, fileName);
 			}
 		} else {
-			if (Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, attributeNode, proportion_check, FisheryArray[fisheryIndex].fisheryCode,
+			if (Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, errorString, attributeNode, proportion_check, FisheryArray[fisheryIndex].fisheryCode,
 					&values, bm->nbox) == FALSE) {
-				quit("Error: Unable to find parameter 'CellMPAStatus/%s' in input file %s\n", FisheryArray[fisheryIndex].fisheryCode, fileName);
+				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FisheryArray[fisheryIndex].fisheryCode, fileName);
 			}
 		}
 		for (b = 0; b < bm->nbox; b++) {
@@ -330,10 +345,13 @@ void readMPAEndangeredXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	FPTYPE *values = 0;
 	int fisheryIndex, b, thisday;
 	xmlNodePtr attributeNode;
+	char errorString[STRLEN];
+	sprintf(errorString, "%s/MPAEndangered", Util_Get_Node_Name(parent));
+
 
 	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "MPAEndangered");
 	if (attributeNode == NULL)
-		quit("Spatial_Management/MPAEndangered attribute group not found in input file %s.\n", fileName);
+		quit("%s attribute group not found in input file %s.\n", errorString, fileName);
 
 	if (verbose)
 		printf("Reading MPAEndangered values\n");
@@ -341,8 +359,8 @@ void readMPAEndangeredXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	/* Read in the data for each functional group.*/
 	for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
 
-		if(Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, attributeNode, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values, bm->nbox) == FALSE){
-			quit("Error: Unable to find parameter 'MPAEndangered/%s' in input file %s\n", FisheryArray[fisheryIndex].fisheryCode, fileName);
+		if(Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, errorString, attributeNode, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values, bm->nbox) == FALSE){
+			quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FisheryArray[fisheryIndex].fisheryCode, fileName);
 		}
 
 		for (b = 0; b < bm->nbox; b++)
@@ -361,10 +379,12 @@ void readMPAOverFishedXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	FPTYPE *values = 0;
 	int speciesIndex, b;
 	xmlNodePtr attributeNode;
+	char errorString[STRLEN];
+	sprintf(errorString, "%s/MPAOverFished", Util_Get_Node_Name(parent));
 
 	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "MPAOverFished");
 	if (attributeNode == NULL)
-		quit("Spatial_Management/MPAOverFished attribute group not found in input file %s.\n", fileName);
+		quit("%s attribute group not found in input file %s.\n", errorString, fileName);
 
 	if (verbose)
 		printf("Reading MPAOverFished values\n");
@@ -373,9 +393,9 @@ void readMPAOverFishedXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
 
 		if (FunctGroupArray[speciesIndex].isImpacted == TRUE) {
-			if(Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, attributeNode, proportion_check, FunctGroupArray[speciesIndex].groupCode, &values,
+			if(Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeNode, proportion_check, FunctGroupArray[speciesIndex].groupCode, &values,
 					bm->nbox) == FALSE){
-				quit("Error: Unable to find parameter 'MPAOverFished/%s' in input file %s\n", FunctGroupArray[speciesIndex].groupCode, fileName);
+				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[speciesIndex].groupCode, fileName);
 			}
 
 			for (b = 0; b < bm->nbox; b++)
@@ -396,10 +416,12 @@ void readPopulationChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent,
 	xmlNodePtr attributeNode;
 	int index;
 	char str[STRLEN];
+	char errorString[STRLEN];
+	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), paramName);
 
 	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeNode == NULL)
-		quit("Population_Changes/%s attribute group not found.\n", paramName);
+		quit("%s attribute group not found.\n", errorString);
 
 	if (verbose)
 		printf("Reading %s values\n", paramName);
@@ -410,8 +432,8 @@ void readPopulationChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent,
 		counter = (int) bm->Port_info[index][POP_num_changes_id];
 
 		sprintf(str, "port%d", index + 1);
-		if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, attributeNode, no_checking, str, &values, counter) == FALSE){
-			quit("Error: Unable to find parameter 'Population_Changes/%s/%s' in input file %s\n", paramName, str, fileName);
+		if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, attributeNode, no_checking, str, &values, counter) == FALSE){
+			quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str, fileName);
 		}
 		for (b = 0; b < counter; b++)
 			bm->POPchange[index][b][paramID] = values[b];
@@ -533,7 +555,7 @@ void readManagementMSYXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) 
 	if (groupingNode == NULL)
 		quit("readManagementMSYXML: MSYParameters attribute group not found in input file %s.\n", fileName);
 
-	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, groupingNode, integer_check, "UseLever", &LeverUsei, bm->K_num_tot_sp) == FALSE){
+	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "MSYParameters", groupingNode, integer_check, "UseLever", &LeverUsei, bm->K_num_tot_sp) == FALSE){
 		quit("Error: Unable to find parameter 'MSYParameters/UseLever' in input file %s\n",  fileName);
 	}
 
@@ -626,7 +648,7 @@ void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	bm->forage_refD = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, proportion_check, "forage_refD");
 	bm->forage_lim_ref = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, proportion_check, "forage_lim_ref");
 
-	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, childGroupingNode, binary_check, "whichref", &whichrefi, bm->K_num_tot_sp) == FALSE){
+	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "TAC_Parameters/Reference_Points", childGroupingNode, binary_check, "whichref", &whichrefi, bm->K_num_tot_sp) == FALSE){
 		quit("Error: Unable to find parameter 'TAC_Parameters/Reference_Points/whichref' in input file %s\n",  fileName);
 	}
 
@@ -638,10 +660,10 @@ void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	bm->RBCalpha = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, no_checking, "RBCalpha");
 	bm->TAC_crit_change = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, childGroupingNode, no_checking, "TAC_crit_change");
 
-	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, childGroupingNode, no_checking, "estBo", &bm->estBo, bm->K_num_tot_sp) == FALSE){
+	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "TAC_Parameters/Reference_Points",childGroupingNode, no_checking, "estBo", &bm->estBo, bm->K_num_tot_sp) == FALSE){
 		quit("Error: Unable to find parameter 'TAC_Parameters/Reference_Points/estBo' in input file %s\n",  fileName);
 	}
-	if(	Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, childGroupingNode, no_checking, "Fref", &FrefAi, bm->K_num_tot_sp) == FALSE){
+	if(	Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "TAC_Parameters/Reference_Points",childGroupingNode, no_checking, "Fref", &FrefAi, bm->K_num_tot_sp) == FALSE){
 		quit("Error: Unable to find parameter 'TAC_Parameters/Reference_Points/Fref' in input file %s\n",  fileName);
 	}
 
@@ -697,13 +719,15 @@ void readSeaonalFisheryXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode)
 	int i;
 	xmlNodePtr groupingNode;
 	FPTYPE *values = 0;
+	char errorString[STRLEN];
+	sprintf(errorString, "%s/Seasonal_Fishery_Parameters", (char *)rootnode->name);
 
 	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Seasonal_Fishery_Parameters");
 	if (groupingNode == NULL)
-		quit("readSeaonalFisheryXML: Seasonal_Fishery_Parameters attribute group not found in input file %s.\n", fileName);
+		quit("readSeaonalFisheryXML: %s attribute group not found in input file %s.\n", errorString, fileName);
 
-	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, groupingNode, integer_check, "RegSeason", (FPTYPE **) &values, bm->K_num_reg) == FALSE){
-		quit("Error: Unable to find parameter 'Seasonal_Fishery_Parameters/RegSeason' in input file %s\n",  fileName);
+	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, groupingNode, integer_check, "RegSeason", (FPTYPE **) &values, bm->K_num_reg) == FALSE){
+		quit("Error: Unable to find parameter '%s/RegSeason' in input file %s\n",  errorString, fileName);
 	}
 	for (i = 0; i < bm->K_num_reg; i++) {
 		bm->reg_season[i] = (int) values[i];

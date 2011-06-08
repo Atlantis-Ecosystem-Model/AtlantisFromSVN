@@ -38,7 +38,7 @@ void readZoneXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *param
 	FPTYPE *values = 0;
 	int b;
 
-	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, parent, no_checking, paramName, &values, bm->nfzones) == FALSE){
+	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName,Util_Get_Node_Name(parent), parent,  no_checking, paramName, &values, bm->nfzones) == FALSE){
 		quit("ERROR: Cannot read parameter %s in input file %s\n", paramName, fileName);
 	}
 
@@ -168,7 +168,7 @@ void readAssessFlagXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	bm->samplediet = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "samplediet");
 	bm->ageout = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "ageout");
 
-	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, groupingNode, integer_check, "zones", &zsi, bm->nbox) == FALSE){
+	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "Assess_Run_Params", groupingNode, integer_check, "zones", &zsi, bm->nbox) == FALSE){
 		quit("Error: Unable to read parameter 'Assess_Run_Params/zones' from input file %s\n", fileName);
 	}
 	for (b = 0; b < bm->nbox; b++) {

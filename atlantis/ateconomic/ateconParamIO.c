@@ -71,23 +71,26 @@ void readEconIndicatorParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 	int index;
 	FPTYPE *values = 0;
 	int ns;
+	char errorString[STRLEN];
 
 	index = Util_XML_Get_Fishery_Param_Index(econIndicatorInputs, numEconIndicators, paramID);
+
+	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), econIndicatorInputs[index].tag);
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, econIndicatorInputs[index].tag);
 	if (attributeGroup == NULL)
-		quit("readEconIndicatorParamXML - %s/%s attribute group not found.\n", parent->name, econIndicatorInputs[index].tag);
+		quit("readEconIndicatorParamXML - %s attribute group not found.\n", errorString);
 
 	if(verbose > 1)
 		printf("Read fisheries groups parameters %s\n", econIndicatorInputs[index].tag);
 
 	for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
 
-		if(Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, attributeGroup, econIndicatorInputs[index].checkType, FisheryArray[fisheryIndex].fisheryCode,
-				&values, bm->K_num_subfleet) == FALSE){
-			quit("Error: Unable to find parameter '%s/%s' in input file %s\n", econIndicatorInputs[index].tag,  FisheryArray[fisheryIndex].fisheryCode, fileName);
+		if(Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, errorString, attributeGroup, econIndicatorInputs[index].checkType, FisheryArray[fisheryIndex].fisheryCode,
+				&values, bm->FISHERYprms[fisheryIndex][nsubfleets_id]) == FALSE){
+			quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,  FisheryArray[fisheryIndex].fisheryCode, fileName);
 		}
 
-		for (ns = 0; ns < bm->K_num_subfleet; ns++) {
+		for (ns = 0; ns < bm->FISHERYprms[fisheryIndex][nsubfleets_id]; ns++) {
 			bm->SUBFLEET_ECONprms[fisheryIndex][ns][paramID] = values[ns];
 		}
 		free(values);
@@ -239,7 +242,7 @@ static void Read_Market_Value(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 
 	for (index = 0; index < bm->K_num_markets; index++) {
 		sprintf(str, "Market_%d", index);
-		if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, attributeNode, no_checking, str, &values, bm->K_num_tot_sp) == FALSE){
+		if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "Market_Characteristics/Market_Intercept", attributeNode, no_checking, str, &values, bm->K_num_tot_sp) == FALSE){
 			quit("Error: Unable to find parameter 'Market_Characteristics/Market_Intercept/%s' in input file %s\n", str, fileName);
 		}
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -253,6 +256,7 @@ static void Read_Monthly_Market_Value(MSEBoxModel *bm, char *fileName, xmlNodePt
 	char str[100];
 	int sp, index, month;
 	FPTYPE *values = 0;
+	char errorString[STRLEN];
 	xmlNodePtr groupingNode, attributeNode;
 
 	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "MonthlyMarket");
@@ -262,13 +266,14 @@ static void Read_Monthly_Market_Value(MSEBoxModel *bm, char *fileName, xmlNodePt
 	for (index = 0; index < bm->K_num_markets; index++) {
 		sprintf(str, "MarketCoefft%d", index + 1);
 
+		sprintf(errorString, "Market_Characteristics/Market_Intercept/%s", str);
 		attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, groupingNode, str);
 		if (attributeNode == NULL)
 			quit("Market_Characteristics/Market_Intercept/%s attribute group not found.\n", str);
 
 		for (month = 0; month < 12; month++) {
-			if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, attributeNode, no_checking, monthStrings[month], &values, bm->K_num_tot_sp) == FALSE){
-				quit("Error: Unable to find parameter 'Market_Characteristics/Market_Intercept/%s/%s' in input file %s\n", str, monthStrings[month], fileName);
+			if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, attributeNode, no_checking, monthStrings[month], &values, bm->K_num_tot_sp) == FALSE){
+				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, monthStrings[month], fileName);
 			}
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				bm->MARKETmonth[index][sp][month] = values[sp];
@@ -396,7 +401,7 @@ static void Read_Functional_Reponse(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 		quit("Basic_Economic_Indicators/FunctionalResponseParameters attribute group not found in input file %s.\n", fileName);
 
 	for (index = 0; index < K_econ_indicators; index++) {
-		if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, attributeNode, no_checking, econInputNames[index], &values, K_ecolharvest_indicators) == FALSE){
+		if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "Basic_Economic_Indicators/FunctionalResponseParameters", attributeNode, no_checking, econInputNames[index], &values, K_ecolharvest_indicators) == FALSE){
 			quit("Error: Unable to find parameter 'Basic_Economic_Indicators/FunctionalResponseParameters/%s' in input file %s\n", econInputNames[index], fileName);
 		}
 		for (i = 0; i < K_ecolharvest_indicators; i++) {
@@ -473,7 +478,7 @@ void Read_Subfleet_Characteristics_XML(MSEBoxModel *bm, char *fileName, xmlNodeP
 	bm->FUELprms[trend_coefft_id] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, fuelNode, no_checking, "fuel_trend_coefft");
 	bm->FUELprms[auto_coefft_id] = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, fuelNode, no_checking, "fuel_auto_coefft");
 
-	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, fuelNode, no_checking, "FuelMonthCoefft", &values, 12) == FALSE){
+	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "SubfleetEffort/FuelCosts", fuelNode, no_checking, "FuelMonthCoefft", &values, 12) == FALSE){
 		quit("Error: Unable to find parameter 'Subfleet_Characteristics/FuelCosts/FuelMonthCoefft' in input file %s\n", fileName);
 	}
 	for (index = 0; index < 12; index++) {
@@ -497,7 +502,7 @@ void Read_Subfleet_Characteristics_XML(MSEBoxModel *bm, char *fileName, xmlNodeP
 
 	/* Debt related parameters */
 	bm->effort_reduction = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, debtNode, proportion_check, "effort_reduction");
-	bm->cripple_nboat = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, debtNode, proportion_check, "cripple_nboat");
+	bm->cripple_nboat = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, debtNode, proportion_check, "cripple_nboat_lost");
 	bm->cripple_period = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, debtNode, integer_check, "cripple_period");
 
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, tol_debt_id);
@@ -517,6 +522,7 @@ void Read_Own_Quota_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	int sp, index, i;
 	xmlNodePtr groupingNode, attributeNode;
 	char str[500];
+	char errorString[STRLEN];
 
 	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, rootnode, "OwnQuota");
 	if (groupingNode == NULL)
@@ -524,18 +530,20 @@ void Read_Own_Quota_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
-		if (FunctGroupArray[sp].isFished == TRUE) {
+		if (FunctGroupArray[sp].isFished == TRUE){
+			sprintf(errorString, "OwnQuota/%s", FunctGroupArray[sp].groupCode);
 			attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, groupingNode, FunctGroupArray[sp].groupCode);
 			if (attributeNode == NULL)
-				quit("OwnQuota/%s attribute group not found.\n", FunctGroupArray[sp].groupCode);
+				quit("%s attribute group not found.\n", errorString);
 
-			for (index = 0; index < 5; index++) {
+			for (index = 0; index < bm->K_max_num_subfleet; index++) {
 				sprintf(str, "sub%d", index + 1);
-				if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, attributeNode, no_checking, str, &values, bm->K_num_fisheries) == FALSE){
-					quit("Error: Unable to find parameter 'OwnQuota/%s/%s' in input file %s\n",FunctGroupArray[sp].groupCode, str, fileName);
+				if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, attributeNode, no_checking, str, &values, bm->K_num_fisheries) == FALSE){
+					quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str, fileName);
 				}
 				for (i = 0; i < bm->K_num_fisheries; i++) {
 					bm->QuotaAlloc[i][index][sp][owned_id] = values[i];
+
 				}
 				free(values);
 			}
@@ -549,6 +557,7 @@ void Read_Black_Book_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	int sp, index, i, monthIndex, fisheryIndex;
 	xmlNodePtr groupingNode, subGroupingNode, attributeNode, monthNode;
 	char str[500];
+	char errorString[STRLEN];
 
 	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "BlackBook");
 	if (groupingNode == NULL)
@@ -565,14 +574,15 @@ void Read_Black_Book_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 				quit("TemporalBlackBook/%s attribute group not found.\n", FunctGroupArray[sp].groupCode);
 
 			for (monthIndex = 0; monthIndex < 12; monthIndex++) {
+				sprintf(errorString, "TemporalBlackBook/%s/%s", FunctGroupArray[sp].groupCode, monthStrings[monthIndex]);
 				monthNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeNode, monthStrings[monthIndex]);
 				if (monthNode == NULL)
-					quit("TemporalBlackBook/%s/%s attribute group not found.\n", FunctGroupArray[sp].groupCode, monthStrings[monthIndex]);
+					quit("%s attribute group not found.\n", errorString);
 
-				for (index = 0; index < 5; index++) {
+				for (index = 0; index < bm->K_max_num_subfleet; index++) {
 					sprintf(str, "sub%d", index + 1);
-					if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, monthNode, no_checking, str, &values, bm->K_num_fisheries) == FALSE){
-						quit("Error: Unable to find parameter 'TemporalBlackBook/%s/%s/%s' in input file %s\n",FunctGroupArray[sp].groupCode, monthStrings[monthIndex], str, fileName);
+					if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, monthNode, no_checking, str, &values, bm->K_num_fisheries) == FALSE){
+						quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str, fileName);
 					}
 					for (i = 0; i < bm->K_num_fisheries; i++) {
 						bm->BlackBook[i][index][sp][monthIndex][hist_id] = values[i];
@@ -600,14 +610,15 @@ void Read_Black_Book_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 			quit("SpatialBlackBook/%s attribute group not found.\n", FisheryArray[fisheryIndex].fisheryCode);
 
 		for (monthIndex = 0; monthIndex < 12; monthIndex++) {
+			sprintf(errorString, "SpatialBlackBook/%s/%s", FisheryArray[fisheryIndex].fisheryCode, monthStrings[monthIndex]);
 			monthNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeNode, monthStrings[monthIndex]);
 			if (monthNode == NULL)
-				quit("SpatialBlackBook/%s/%s attribute group not found.\n", FisheryArray[fisheryIndex].fisheryCode, monthStrings[monthIndex]);
+				quit("%s attribute group not found.\n", errorString);
 
-			for (index = 0; index < 5; index++) {
+			for (index = 0; index < bm->K_max_num_subfleet; index++) {
 				sprintf(str, "sub%d", index + 1);
-				if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, monthNode, no_checking, str, &values, bm->nbox) == FALSE){
-					quit("Error: Unable to find parameter 'SpatialBlackBook/%s/%s/%s' in input file %s\n",FunctGroupArray[sp].groupCode, monthStrings[monthIndex], str, fileName);
+				if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, monthNode, no_checking, str, &values, bm->nbox) == FALSE){
+					quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str, fileName);
 				}
 				for (i = 0; i < bm->nbox; i++) {
 					bm->SpatialBlackBook[fisheryIndex][index][monthIndex][i][hist_id] = values[i];
@@ -644,7 +655,7 @@ void Read_Dan_Holland_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) 
 	/* Penatly tax */
 	Util_XML_Read_Impacted_Group_Param(bm, fileName, groupingNode, tax_id);
 
-	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, groupingNode, no_checking, "FixedMinTax", &values, bm->K_num_tot_sp) == FALSE){
+	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "DanHolland", groupingNode, no_checking, "FixedMinTax", &values, bm->K_num_tot_sp) == FALSE){
 		quit("Error: Unable to find parameter 'DanHolland/FixedMinTax' in input file %s\n", fileName);
 	}
 
@@ -666,12 +677,12 @@ void Read_Dan_Holland_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) 
 
 	for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
 
-		if(Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, subGroupingNode, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values, bm->nbox) == FALSE){
+		if(Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, "DanHolland/TowTime", subGroupingNode, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values, bm->nbox) == FALSE){
 			quit("Error: Unable to find parameter 'DanHolland/TowTime/%s' in input file %s\n",  FisheryArray[fisheryIndex].fisheryCode, fileName);
 		}
 
 		for (i = 0; i < bm->nbox; i++) {
-			for (ns = 0; ns < bm->K_num_subfleet; ns++) {
+			for (ns = 0; ns < bm->FISHERYprms[fisheryIndex][nsubfleets_id]; ns++) {
 				prop_tow_time[fisheryIndex][ns][i] = values[i];
 			}
 		}
@@ -686,7 +697,7 @@ void Read_Dan_Holland_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
 
-			if(Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, subGroupingNode, no_checking, FunctGroupArray[sp].groupCode, &values, bm->nbox) == FALSE){
+			if(Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "DanHolland/ECONexprice", subGroupingNode, no_checking, FunctGroupArray[sp].groupCode, &values, bm->nbox) == FALSE){
 				quit("Error: Unable to find parameter 'DanHolland/ECONexprice/%s' in input file %s\n",  FunctGroupArray[sp].groupCode, fileName);
 			}
 

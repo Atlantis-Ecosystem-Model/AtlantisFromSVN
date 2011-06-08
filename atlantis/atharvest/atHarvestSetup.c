@@ -43,21 +43,27 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 	int i, b, nf, sp;
 	char convertedXMLFileName[50];
 
+
+
 	first_data_done = 0;
 	Setup_Fishery_Param_Strings(bm);
 	Allocate_Harvest_Memory(bm);
 
 	if (!bm->flag_fisheries_on) {
 
-		/* We still need to build the tracer array */
-		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-				FisherySpeciesCatchFlags[sp][nf] = TRUE;
-			}
-		}
-		Build_Fishery_Tracers(bm);
+//		/* We still need to build the tracer array */
+//		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+//			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+//				FisherySpeciesCatchFlags[sp][nf] = TRUE;
+//			}
+//		}
+//		Build_Fishery_Tracers(bm);
 		return;
 	}
+
+	/* Read in theFishery parameters */
+	if (Util_Read_Fisheries_XML(bm, bm->fisheryIfname, logfp) == FALSE)
+		quit("Failed to find Fishery definition file %s\n", bm->fisheryIfname);
 
 	Open_Harvest_Output_Files(bm);
 	Set_Harvest_Index_Names(bm);
@@ -130,15 +136,21 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Harvest_Free(MSEBoxModel *bm) {
 
-	i_free2d(FisherySpeciesCatchFlags);
-	/* Harvest Index arrays */
-	c_free2d(harvestindxNAME);
-	free2d(harvestindx);
-	free2d(TotCumCatch);
+//	i_free2d(FisherySpeciesCatchFlags);
+//	/* Harvest Index arrays */
+//	c_free2d(harvestindxNAME);
+//	free2d(harvestindx);
+//	free2d(TotCumCatch);
 
 	if (!bm->flag_fisheries_on) {
 		return;
 	}
+
+	i_free2d(FisherySpeciesCatchFlags);
+		/* Harvest Index arrays */
+		c_free2d(harvestindxNAME);
+		free2d(harvestindx);
+		free2d(TotCumCatch);
 
 	Close_Harvest_Output_Files(bm);
 
@@ -365,15 +377,22 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
  */
 void Allocate_Harvest_Memory(MSEBoxModel *bm) {
 
-	FisherySpeciesCatchFlags = Util_Alloc_Init_2D_Int(bm->K_num_fisheries, bm->K_num_tot_sp, 0);
-	/* Harvest Index*/
-	harvestindxNAME = (char **) c_alloc2d(20, K_num_harvest_indx);
-	harvestindx = Util_Alloc_Init_2D_Double(K_num_harvest_indx, bm->K_num_fisheries, 0.0);
-	TotCumCatch = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
+//	FisherySpeciesCatchFlags = Util_Alloc_Init_2D_Int(bm->K_num_fisheries, bm->K_num_tot_sp, 0);
+//	/* Harvest Index*/
+//	harvestindxNAME = (char **) c_alloc2d(20, K_num_harvest_indx);
+//	harvestindx = Util_Alloc_Init_2D_Double(K_num_harvest_indx, bm->K_num_fisheries, 0.0);
+//	TotCumCatch = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	if (!bm->flag_fisheries_on) {
 		return;
 	}
+
+	FisherySpeciesCatchFlags = Util_Alloc_Init_2D_Int(bm->K_num_fisheries, bm->K_num_tot_sp, 0);
+		/* Harvest Index*/
+		harvestindxNAME = (char **) c_alloc2d(20, K_num_harvest_indx);
+		harvestindx = Util_Alloc_Init_2D_Double(K_num_harvest_indx, bm->K_num_fisheries, 0.0);
+		TotCumCatch = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
+
 	/* Allocate the arrays*/
 	k_cover = Util_Alloc_Init_2D_Double(bm->nbox, bm->K_num_fisheries, 0.0);
 	selectivity = Util_Alloc_Init_3D_Double(2, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);

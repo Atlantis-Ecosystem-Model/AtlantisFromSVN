@@ -772,51 +772,51 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE S
 						preyage = 1;
 
 					if (bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] > 0.0) {
-						if (SP[prey][preychrt][SN_id] >= KLP_SN &&  SP[prey][preychrt][SN_id] <= KUP_SN) {
+						if (SP[prey][preychrt][SN_id] >= KLP_SN && SP[prey][preychrt][SN_id] <= KUP_SN) {
 
-								initavailfish = (fish_available);
-								diff = bm->wcnz - bm->boxes[bm->current_box].nz;
-								relk = bm->current_layer + diff;
-								preystock = Util_Get_Current_Stock_Index(bm, prey, bm->current_box, relk);
+							initavailfish = (fish_available);
+							diff = bm->wcnz - bm->boxes[bm->current_box].nz;
+							relk = bm->current_layer + diff;
+							preystock = Util_Get_Current_Stock_Index(bm, prey, bm->current_box, relk);
 
-								step1 = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage]
-										* bm->refuge_status[prey][boxin][preyage];
-								if (step1 > 1.0)
-									step1 = 1.0;
+							step1 = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage]
+									* bm->refuge_status[prey][boxin][preyage];
+							if (step1 > 1.0)
+								step1 = 1.0;
 
-								initstep1 = step1;
-								/**
-								 if(_isnan(step1)){
-								 fprintf(llogfp, "pred: %s, availfish: %e, chrtstage: %d, prey: %s, preychrt: %d, step1: %e, p_SP: %e, pSTOCK[%s][%d][%d]: %e, refuge_status: %e, KLP: %e, KUP: %e\n",
-								 FunctGroupArray[guildcase].groupCode, fish_available, chrtstage, FunctGroupArray[prey].groupCode, preychrt, step1, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage], FunctGroupArray[prey].groupCode, preystock, preyage, pSTOCK[prey][preystock][preyage], bm->refuge_status[prey][boxin][preyage], FunctGroupArray[guildcase].speciesParams[KLP_id], FunctGroupArray[guildcase].speciesParams[KUP_id]);
-								 fprintf(llogfp,"preySN: %e, predSN: %e, KLPpredSC: %e, KUPpredSN: %e\n",
-								 SP[prey][preychrt][SN_id], SN, FunctGroupArray[guildcase].speciesParams[KLP_id]*SN, FunctGroupArray[guildcase].speciesParams[KUP_id]*SN);
-								 }
-								 **/
+							initstep1 = step1;
+							/**
+							 if(_isnan(step1)){
+							 fprintf(llogfp, "pred: %s, availfish: %e, chrtstage: %d, prey: %s, preychrt: %d, step1: %e, p_SP: %e, pSTOCK[%s][%d][%d]: %e, refuge_status: %e, KLP: %e, KUP: %e\n",
+							 FunctGroupArray[guildcase].groupCode, fish_available, chrtstage, FunctGroupArray[prey].groupCode, preychrt, step1, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage], FunctGroupArray[prey].groupCode, preystock, preyage, pSTOCK[prey][preystock][preyage], bm->refuge_status[prey][boxin][preyage], FunctGroupArray[guildcase].speciesParams[KLP_id], FunctGroupArray[guildcase].speciesParams[KUP_id]);
+							 fprintf(llogfp,"preySN: %e, predSN: %e, KLPpredSC: %e, KUPpredSN: %e\n",
+							 SP[prey][preychrt][SN_id], SN, FunctGroupArray[guildcase].speciesParams[KLP_id]*SN, FunctGroupArray[guildcase].speciesParams[KUP_id]*SN);
+							 }
+							 **/
 
-								/* The amount of fish available - this value is a biomass value */
-								eatthis = step1 * ((SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (bm->cell_vol
-										+ small_num));
-								fish_available += eatthis;
+							/* The amount of fish available - this value is a biomass value */
+							eatthis = step1 * ((SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (bm->cell_vol
+									+ small_num));
+							fish_available += eatthis;
 
-								/**/
+							/**/
+							//assert((_finite(fish_available)));
+
+							if (!(_finite(fish_available))) {//|| ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))){
+								fprintf(
+										llogfp,
+										"pred: %s, availfish: %e (%e), chrtstage: %d, prey: %s, preychrt: %d, bm->cell_vol: %e, preySN: %e, preyRN: %e, preyDEN: %e, preyBiom: %e\n",
+										FunctGroupArray[guildcase].groupCode, fish_available, initavailfish, chrtstage, FunctGroupArray[prey].groupCode,
+										preychrt, bm->cell_vol, SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id],
+										((SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (bm->cell_vol + small_num)));
+								fprintf(
+										llogfp,
+										"(%s-%d vs %s-%d) bm->pSPVERTeat[%d][%d][%d][%d]: %e, eatthis: %e, step1: %e (%e), pSTOCK[%d][%d][%d]: %e, refuge_status[%d][%d][%d]: %e\n",
+										FunctGroupArray[guildcase].groupCode, chrt, FunctGroupArray[prey].groupCode, preychrt, guildcase, prey, chrtstage,
+										preyage, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage], eatthis, step1, initstep1, prey, preystock, preyage,
+										pSTOCK[prey][preystock][preyage], prey, boxin, preyage, bm->refuge_status[prey][boxin][preyage]);
 								assert((_finite(fish_available)));
-
-								if (!(_finite(fish_available))) {//|| ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))){
-									fprintf(
-											llogfp,
-											"pred: %s, availfish: %e (%e), chrtstage: %d, prey: %s, preychrt: %d, bm->cell_vol: %e, preySN: %e, preyRN: %e, preyDEN: %e, preyBiom: %e\n",
-											FunctGroupArray[guildcase].groupCode, fish_available, initavailfish, chrtstage, FunctGroupArray[prey].groupCode,
-											preychrt, bm->cell_vol, SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id],
-											((SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (bm->cell_vol + small_num)));
-									fprintf(
-											llogfp,
-											"(%s-%d vs %s-%d) bm->pSPVERTeat[%d][%d][%d][%d]: %e, eatthis: %e, step1: %e (%e), pSTOCK[%d][%d][%d]: %e, refuge_status[%d][%d][%d]: %e\n",
-											FunctGroupArray[guildcase].groupCode, chrt, FunctGroupArray[prey].groupCode, preychrt, guildcase, prey, chrtstage,
-											preyage, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage], eatthis, step1, initstep1, prey, preystock, preyage,
-											pSTOCK[prey][preystock][preyage], prey, boxin, preyage, bm->refuge_status[prey][boxin][preyage]);
-								}
-							//}
+							}
 						}
 					}
 				}
@@ -1108,10 +1108,12 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE 
 	/* Natural mortality (disease, starvation, implicit predation) */
 	opt_cond = (1.0 + X_RS) * SN;
 	starving = mStarve * (Kthreshm * opt_cond - Wgt) / opt_cond;
+
 	if (starving < 0.0)
 		starving = 0.0;
 	else {
 		starve_vert[guildcase][bm->current_box] = 1;
+
 	}
 
 	nums = Dens * bm->cell_vol;

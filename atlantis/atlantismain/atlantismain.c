@@ -598,7 +598,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	bm->ncIfdump = -1;
 
 	/* Process arguments - where specified output filename used as basis for all output netcdf file names */
-	if (argc < 18)
+	if (argc < 16)
 		Util_Usage();
 	while (--argc > 0) {
 		if ((*++argv)[0] == '-') {
@@ -823,10 +823,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Read in the functional group parameters */
 	if (Util_Read_Functional_Group_XML(bm, bm->functionGroupIfname, logfp) == FALSE)
 		quit("Failed to find functional group file\n");
-
-	/* Read in theFishery parameters */
-	if (Util_Read_Fishery_Defs(bm, bm->fisheryIfname, logfp) == FALSE)
-		quit("Failed to find Fishery definition file %s\n", bm->fisheryIfname);
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == TRUE)
@@ -1057,6 +1053,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Initialise remaining BoxModel arrays */
 	AllocateArrayMemory(bm, logfp);
 
+
 	/* Initialise year (set -1 here so update to 0 by first Annual_Fisheries_Mgmt) */
 	bm->thisyear = -1;
 
@@ -1082,7 +1079,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 			Assess_Init(bm, logfp);
 		}
 
-		if (do_economics) {
+		if (bm->flagecon_on) {
 			/* Initialise economics model */
 			Economic_Init(bm, logfp);
 		}
@@ -1923,11 +1920,9 @@ void modelshutdown(MSEBoxModel *bm) {
 	free3d(bm->PortContrib);
 	free2d(bm->totPortContrib);
 	i_free1d(bm->reg_season);
-	free2d(bm->phased_out);
+
 	free2d(bm->RecCatch);
 	free3d(bm->RegionalData);
-	//free4d(bm->SizeCatch);
-	//free4d(bm->SizeDiscard);
 	free2d(bm->targetspbiom);
 	free2d(bm->TAC_trigger);
 	free2d(bm->TempCPUE);
@@ -1942,15 +1937,9 @@ void modelshutdown(MSEBoxModel *bm) {
 	i_free1d(bm->tsMPAid);
 	i_free2d(bm->pSPcheck);
 	i_free2d(bm->sp_basket);
-	free3d(bm->TACamt);
-	free4d(bm->BiTACamt);
-	free4d(bm->BiTAC_sp);
+
 	i_free3d(bm->TAC_over);
 	free1d(bm->TotCumRecCatch);
-
-	free2d(bm->TotCumBiCatch);
-	free2d(bm->TotCumDiscards);
-	i_free2d(bm->inQuota);
 
 	/* Free market arrays */
 	printf("Freeing market arrays\n");

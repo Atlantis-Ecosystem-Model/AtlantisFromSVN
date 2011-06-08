@@ -793,11 +793,9 @@ void VertSeasonalDistXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr par
  */
 void InitDietAvailXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupNode;
-	xmlNodePtr newNode;
-	//xmlNodePtr daynode;
-	int guild;
-	int vertGuild;
+	xmlNodePtr groupNode, newNode;
+	int guild, vertGuild;
+	char *zeroString =  CreateZeroString(bm->K_num_max_cohort);
 
 	/* Create a node for each functional group */
 	for (vertGuild = 0; vertGuild < bm->K_num_tot_sp; vertGuild++) {
@@ -810,12 +808,12 @@ void InitDietAvailXML(MSEBoxModel *bm, xmlNodePtr parent) {
 						== LG_INF || FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER
 						|| FunctGroupArray[guild].invert_type == MOB_EP_OTHER) {
 
-					newNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, groupNode, FunctGroupArray[guild].groupCode, "", "",
-							"0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0");
+					newNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, groupNode, FunctGroupArray[guild].groupCode, "", "", zeroString);
 				}
 			}
 		}
 	}
+	free(zeroString);
 }
 
 /**
@@ -890,13 +888,15 @@ void InvertebrateClearanceRateXMLFunction(MSEBoxModel *bm, char *fileName, xmlNo
 void InitImplicitMortalityRateXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 	int guild;
+	char *zeroString = CreateZeroString(bm->wcnz);
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == TRUE) {
-			Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "0.0 0.0 0.0 0.0");
+			Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", zeroString);
 		}
 	}
+	free(zeroString);
 }
 
 void ImplicitMortalityRateXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
@@ -1174,7 +1174,9 @@ void KMIGXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *s
 	char tempStr[20];
 
 	strcpy(tempStr, str);
-	tempStr[strlen(tempStr) - 2] = '\0';
+	if(strstr(tempStr, "rn") != NULL || strstr(tempStr, "sn") != NULL  )
+		tempStr[strlen(tempStr) - 2] = '\0';
+
 	SpeciesLastXMLFunction(bm, fileName, parent, tempStr, valueStr);
 }
 
@@ -1186,7 +1188,6 @@ void InitHabitatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 	xmlNodePtr groupNode;
 	int guild;
-	int i;
 	char *zeroString =  CreateZeroString(bm->K_num_cover_types);
 
 	/* Create a node for each functional group*/
@@ -1194,18 +1195,17 @@ void InitHabitatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 		switch (FunctGroupArray[guild].groupType) {
 		case BIOMASS: /* Do nothing */
 			if(FunctGroupArray[guild].isImpacted == TRUE){
-				Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", tempStr);
+				Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", zeroString);
 			}
 			break;
 		case AGE_STRUCTURED_BIOMASS: /* Intentional follow through */
 		case AGE_STRUCTURED:
 			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
-			Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "adult", "", "", tempStr);
-			Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "juv", "", "", tempStr);
+			Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "adult", "", "", zeroString);
+			Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "juv", "", "", zeroString);
 			break;
 		}
 	}
-	free(tempStr);
 	free(zeroString);
 }
 
@@ -2002,11 +2002,11 @@ void createMigrationXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc
 
 	parseFile(bm, fp, fileName, groupingNode, "KMIG_DEN", "^KMIGa_[A-Z]{2,3}$",
 			"Numbers of each group that begin outside the model domain and must migrate in during the first year", "", FLOATARRAY, bm->K_num_max_cohort, TRUE,
-			InitVertSpeciesZeroValuesXML, SpeciesLastXMLFunction);
-	parseFile(bm, fp, fileName, groupingNode, "KMIG_SN", "^KMIGa_[A-Z]{2,3}sn$",
+			InitVertSpeciesZeroValuesXML, KMIGXMLFunction);
+	parseFile(bm, fp, fileName, groupingNode, "KMIG_SN", "^KMIGa_.*sn$",
 			"Reserve weights for each age group that begin outside the model domain and must migrate in during the first year", "", FLOATARRAY,
 			bm->K_num_max_cohort, TRUE, InitVertSpeciesZeroValuesXML, KMIGXMLFunction);
-	parseFile(bm, fp, fileName, groupingNode, "KMIG_RN", "^KMIGa_[A-Z]{2,3}rn$",
+	parseFile(bm, fp, fileName, groupingNode, "KMIG_RN", "^KMIGa_.*rn$",
 			"Structural weights for each age group that begin outside the model domain and must migrate in during the first year", "", FLOATARRAY,
 			bm->K_num_max_cohort, TRUE, InitVertSpeciesZeroValuesXML, KMIGXMLFunction);
 

@@ -59,6 +59,47 @@ int at_compileRegExpression(regex_t *regBuffer, char *str) {
 //	}
 //}
 
+//static int getArrayValues(FILE *fp, char *buf, int length, char *paramName, char *fileName){
+//
+//	int i;
+//	double lastValue, val;
+//	char temp[100];
+//
+//	/* Clear the buffer */
+//	strcpy(buf, "");
+//
+//	// Read in value until size is reached.
+//	for (i=0; i<length; ++i)	{
+//		if(fscanf(fp,"%lf",&val) != 1 )		{
+//			if ( i == 0 ) {
+//				printf("Error: Can't read any array values for %s in file %s\n", paramName, fileName);
+//				return -1;
+//			}
+//			else {
+//				// not enough values - fill remainder with last value */
+//				printf("getArrayValues: Filling to end of array %s with last value, %f (thought the array should be %d long)\n",
+//						paramName, lastValue, length);
+//				for(; i<length; ++i){
+//					strcat(buf, " ");
+//					sprintf(temp, "%lf", lastValue);
+//					strcat(buf, temp);
+//				}
+//				 break;
+//			}
+//		}
+//		else {
+//			// A single value was located, so populate the array */
+//			if(i > 0)
+//				strcat(buf, " ");
+//			sprintf(temp, "%lf", val);
+//			strcat(buf, temp);
+//			lastValue = (FPTYPE)val;
+//		}
+//	}
+//	printf("%s '%s'\n", paramName, buf);
+//	return TRUE;
+//}
+
 xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr cur, char *tag, char *regEx, char *comment, char *units, int type, int length,
 		int required, void(*initFP)(MSEBoxModel *bm, xmlNodePtr parent), void(*fp)(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str,
 				char *valueStr)) {
@@ -101,12 +142,9 @@ xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr 
 			// Get the first token in the line.
 			varStr = strtok(tempBuf, seps);
 
-			// Get the next line.
-			//fgets(buf, STRLEN, inputFP);
-			// valueStr = strtok ( NULL, seps );
-
 			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
 				// Get the next line.
+				//getArrayValues(inputFP, buf, length, varStr, fileName);
 				fgets(buf, STRLEN, inputFP);
 
 				fp(bm, fileName, newnode, varStr, buf);
@@ -182,7 +220,7 @@ xmlNodePtr parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, char *fileName, x
 }
 
 void Print_Species_Param_Error(MSEBoxModel *bm, char *fileName, int paramIndex, int guild) {
-	fprintf(stderr, "\n\nERROR: Failed to find species parameter %s in file %s for guild %s\n\n", paramStrings[paramIndex], fileName,
+	fprintf(stderr, "\n\nERROR: Failed to find species parameter %s in file %s for group %s\n\n", paramStrings[paramIndex], fileName,
 			FunctGroupArray[guild].groupCode);
 	fflush(stderr);
 	fflush(stdout);
@@ -220,6 +258,15 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 	case SP_VERTS:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isVertebrate == TRUE) {
+				if (guildCheck[guild] == FALSE)
+					Print_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+		}
+		break;
+	case SP_VERTS_HOME_RANGE:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isVertebrate == TRUE
+					&& (int) (FunctGroupArray[guild].speciesParams[ddepend_move_id]) == homerange_move) {
 				if (guildCheck[guild] == FALSE)
 					Print_Species_Param_Error(bm, fileName, paramID, guild);
 			}
@@ -450,7 +497,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 }
 
 void Print_Species_Cohort_Param_Error(MSEBoxModel *bm, char *fileName, int paramIndex, int guild, int cohort) {
-	fprintf(stderr, "ERROR: Failed to find species parameter %s in file %s for guild %s, cohort %s", cohortParamStrings[paramIndex], fileName,
+	fprintf(stderr, "ERROR: Failed to find species parameter %s in file %s for group %s, cohort %s", cohortParamStrings[paramIndex], fileName,
 			FunctGroupArray[guild].groupCode, cohortStrings[cohort]);
 	fflush(stderr);
 	fflush(stdout);

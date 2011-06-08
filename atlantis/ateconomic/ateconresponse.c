@@ -784,6 +784,7 @@ void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp) {
 					 FIX - may have to change this if recfishing becomes quota allocated group
 					 */
 					last_totQuota = bm->TACamt[sp][nf][old_id];
+
 					for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
 						/* Zero catch sum */
 						bm->QuotaAlloc[nf][ns][sp][oldcatch_id] = 0;

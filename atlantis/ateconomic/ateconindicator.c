@@ -226,6 +226,7 @@ FPTYPE EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharv
 			ans = bm->ECON_INDprms[econind_id][ecolharvind_id][ecoefft_ind] + bm->ECON_INDprms[econind_id][ecolharvind_id][escaleB_ind] * val;
 		else
 			ans = bm->ECON_INDprms[econind_id][ecolharvind_id][ecoefft_ind] + bm->ECON_INDprms[econind_id][ecolharvind_id][escale_ind] * val;
+		break;	/* Bug fix - missing break statement */
 	case asymptotic_curve:
 		e_b = bm->ECON_INDprms[econind_id][ecolharvind_id][ecoefft_ind];
 		e_m = bm->ECON_INDprms[econind_id][ecolharvind_id][escale_ind];
@@ -259,6 +260,7 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 	FPTYPE saleprice = bm->SUBFLEET_ECONprms[nf][ns][totcatch_saleprice_id];
 	FisheryTimeSeries *this_fuel = &bm->tsGDP[key_id];
 
+	return;
 	if (((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && (bm->dayt > bm->checkstart) && ((bm->which_fleet == nf) || (bm->which_fleet
 			>= bm->K_num_fisheries))) {
 		do_debug = 1;
@@ -302,6 +304,9 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 	bm->SUBFLEET_ECONprms[nf][ns][var_cost_id] = var_cost;
 	/* Cost per kilo */
 	bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] = fixed_cost + var_cost + unload_cost;
+
+	fprintf(bm->logFile, "bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] = %e\n",bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id]);
+
 	cost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];
 
 	/* Also update the per effort cost structure for use in the effort calculations */
@@ -615,6 +620,9 @@ void Expected_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 	unload_cost = bm->SUBFLEET_ECONprms[nf][ns][unload_cost_id] * catch_in_hold;
 	bm->SUBFLEET_ECONprms[nf][ns][var_cost_id] = var_cost;
 	bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] = fixed_cost + var_cost + unload_cost;
+
+	fprintf(bm->logFile, "bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] = %e\n",bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id]);
+
 	cost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];
 
 	if (((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && (bm->dayt > bm->checkstart) && ((bm->which_fleet == nf) || (bm->which_fleet

@@ -138,6 +138,7 @@ void Ecology_Starve_Notice(MSEBoxModel *bm, FILE *llogfp) {
 	if (!bm->flagstarve)
 		return;
 
+	fprintf(bm->logFile, "Starve notice \n");
 	/* Identify any starving vertebrate group */
 	for (k = 0; k < bm->K_num_tot_sp; k++) {
 		if (FunctGroupArray[k].isVertebrate == TRUE) {
@@ -573,7 +574,14 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, FPTYPE dt, int call_type
 					fprintf(llogfp, "\n");
 				}
 
-				if (bm->t > bm->tsumoutnext || bm->t > bm->tstop - 86400.0) {
+                if (bm->t >= bm->tsumoutnext && bm->t > 0){
+                	 /* Added for 2-03-2011 For Gary Griffith to enable advanced analysis */
+					if (flagstockout != 2){
+						Write_Biomass(bm);
+					}
+                }
+
+				if (bm->t >= bm->tsumoutnext || bm->t > bm->tstop - 86400.0) {
 					/* Every tsumout days of the run give stock state summary */
 					flagstockout = 1;
 					bm->tsumoutnext = bm->t + bm->tsumout;

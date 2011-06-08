@@ -1347,12 +1347,6 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 						sp_abund += Migration[sp][k][n][DEN_id];
 
 						if (n == fished_chrt) {
-							//							fprintf(llogfp, "sp = %d\n", sp);
-							//							fprintf(llogfp, "MigrateIO[sp][mid][k][FSM_id] = %e\n", MigrateIO[sp][mid][k][FSM_id]);
-							//							fprintf(llogfp, "Migration[sp][k][n][DEN_id] = %e\n", Migration[sp][k][n][DEN_id]);
-							//							fprintf(llogfp, "(Migration[sp][k][n][SN_id] = %e\n", Migration[sp][k][n][SN_id]);
-							//							fprintf(llogfp, "Migration[sp][k][n][RN_id] = %e\n", Migration[sp][k][n][RN_id]);
-
 							//	bm->calcNstart[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * (Migration[sp][k][n][DEN_id] * (Migration[sp][k][n][SN_id] + Migration[sp][k][n][RN_id]));
 							bm->calcNstart[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * Migration[sp][k][n][DEN_id];
 						}
@@ -1415,6 +1409,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 					initVERTinfo[sp][n][DEN_id] = sp_abund;
 					initVERTinfo[sp][n][SN_id] = (sizeMinMax[min_SN_id] + sizeMinMax[max_SN_id]) / 2.0;
 					initVERTinfo[sp][n][RN_id] = (sizeMinMax[min_RN_id] + sizeMinMax[max_RN_id]) / 2.0;
+
 
 					/* Store population sizes */
 					if (fishtest) {
@@ -1567,6 +1562,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 						give_warn = 1;
 						warn("Ecology_Init: %s stock %d (of %d) would have recruit contrib %.12f, but stock prop is %.12f\n", FunctGroupArray[sp].groupCode,
 								ij, maxij, init_stock_struct_prop[sp][0][ij], bm->stock_struct_prop[sp][0][ij]);
+						fprintf(bm->logFile, "%s stock %d (of %d) would have recruit contrib %.12f, but stock prop is %.12f\n", FunctGroupArray[sp].groupCode,
+														ij, maxij, init_stock_struct_prop[sp][0][ij], bm->stock_struct_prop[sp][0][ij]);
 					}
 					sumstock += bm->stock_struct_prop[sp][0][ij];
 				}

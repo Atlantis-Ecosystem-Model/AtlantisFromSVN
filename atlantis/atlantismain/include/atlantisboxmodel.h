@@ -450,7 +450,7 @@ enum checkTypes {
  1 = reserve N
  2 = numbers
  */
-
+//
 #define FPL_id 0
 #define FPO_id 1
 #define FPS_id 2
@@ -565,6 +565,7 @@ enum checkTypes {
 //
 //#define K_num_prey 29
 
+#ifdef ORIGINAL_GROUP_ORDER
 // A biological guild is a group of species that use the same class of environmental resources in a similar way
 #define CEPguild_id 35
 #define BFSguild_id 36
@@ -598,6 +599,7 @@ enum checkTypes {
 #define DCsedguild_id 64
 #define jCEPguild_id 65
 #define jPWNguild_id 66
+#endif
 
 //
 //#define PLinv_id 0
@@ -3146,7 +3148,8 @@ typedef struct {
 	FPTYPE Speed_recboat; /* Speed of recreational fishing boats */
 
 	int K_num_fisheries; /* Maximum number of fisheries in the model */
-	int K_num_subfleet; /* Maximum number of subfleets (vessel types) in the model */
+	//int K_num_subfleet; /* Maximum number of subfleets (vessel types) in the model */
+	int K_max_num_subfleet;
 	//int K_num_impacted_sp;  /* Maximum number of groups impacted by fishing directly or indirectly */
 	//int	K_num_fished_sp;    /* Maximum number of groups directly impacted by fisheries */
 	//int	K_num_fishedtac_sp; /* Maximum number of groups under a TAC in the model */

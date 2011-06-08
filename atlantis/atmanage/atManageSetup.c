@@ -290,7 +290,28 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	bm->flagimposeglobal = 0;
 
-	printf("Initialise fisheries\n");
+	printf("Initialise management\n");
+
+//	/* Init arrays */
+//	Allocate_Arrays_Pre_Load(bm);
+//
+//	/* Setup the management performance names */
+//	Set_Manage_Index_Names(bm);
+//
+//	/* Open the management performance output file */
+//	Open_Management_Index_File(bm);
+//
+//	Open_Manage_Output_Files(bm);
+
+	if (!bm->flag_fisheries_on) {
+		/* If not using fishing don't bother with any of the parameters, set the ID match and leave */
+		printf("Skipping fisheries as not active\n");
+		/* Create basket quota management arrays */
+		bm->sp_basket = Util_Alloc_Init_2D_Int(1, bm->K_num_tot_sp, bm->K_num_tot_sp);
+		bm->TAC_over = Util_Alloc_Init_3D_Int(1, bm->K_num_fisheries, bm->K_num_tot_sp, 0);
+
+		return;
+	}
 
 	/* Init arrays */
 	Allocate_Arrays_Pre_Load(bm);
@@ -302,16 +323,6 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	Open_Management_Index_File(bm);
 
 	Open_Manage_Output_Files(bm);
-
-	if (!bm->flag_fisheries_on) {
-		/* If not using fishing don't bother with any of the parameters, set the ID match and leave */
-		printf("Skipping fisheries as not active\n");
-		/* Create basket quota management arrays */
-		bm->sp_basket = Util_Alloc_Init_2D_Int(1, bm->K_num_tot_sp, bm->K_num_tot_sp);
-		bm->TAC_over = Util_Alloc_Init_3D_Int(1, bm->K_num_fisheries, bm->K_num_tot_sp, 0);
-
-		return;
-	}
 
 	/* Build global vectors ******************************************************************
 	 Using sjwlib routines for FPTYPEs and ints but spell it out in standard c for Name case */
@@ -1209,6 +1220,30 @@ int Init_Manage_Flags(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Manage_Free(MSEBoxModel *bm) {
 
+//	/* Close the management performance output file */
+//	Close_Management_Index_File(bm);
+//	Close_Manage_Output_Files(bm);
+//
+//	free2d(bm->TripCatch);
+//	/** The management performance indicators */
+//	c_free2d(manageindxNAME);
+//	free2d(manageindx);
+
+	if (!bm->flag_fisheries_on) {
+		/* If not using fishing don't bother with any of these arrays */
+
+		return;
+	}
+
+	free2d(bm->phased_out);
+	free3d(bm->TACamt);
+	free4d(bm->BiTACamt);
+	free4d(bm->BiTAC_sp);
+	free2d(bm->TotCumBiCatch);
+	free2d(bm->TotCumDiscards);
+	i_free2d(bm->inQuota);
+
+
 	/* Close the management performance output file */
 	Close_Management_Index_File(bm);
 	Close_Manage_Output_Files(bm);
@@ -1217,12 +1252,6 @@ void Manage_Free(MSEBoxModel *bm) {
 	/** The management performance indicators */
 	c_free2d(manageindxNAME);
 	free2d(manageindx);
-
-	if (!bm->flag_fisheries_on) {
-		/* If not using fishing don't bother with any of these arrays */
-
-		return;
-	}
 
 	printf("Freeing fishery specific arrays\n");
 

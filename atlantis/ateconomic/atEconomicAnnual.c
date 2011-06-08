@@ -127,7 +127,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 	if (bm->hist_only && ((bm->dayt + 7.0) > bm->hist_only_timeout)) {
 		bm->hist_only = 0;
 		for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-			for (ns = 0; ns < bm->K_num_subfleet; ns++) {
+			for (ns = 0; ns < bm->FISHERYprms[ns][nsubfleets_id]; ns++) {
 				bm->SUBFLEET_ECONprms[nf][ns][flexweight_id] = bm->SUBFLEET_ECONprms[nf][ns][flexweight_orig_id];
 			}
 		}
@@ -197,10 +197,10 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 					for (month = 0; month < 12; month++) {
 						bm->EffortSchedule[nf][ns][month][expect_id] = bm->EffortSchedule[nf][ns][month][hist_id];
 
-						if (do_debug) {
+						//if (do_debug) {
 							fprintf(llogfp, "Time: %e, %s-%d mth: %d, effort schedule: %e\n", bm->dayt, FisheryArray[nf].fisheryCode, ns, month,
 									bm->EffortSchedule[nf][ns][month][hist_id]);
-						}
+						//}
 					}
 					/** Using stochastic effort allocation **/
 				} else if (bm->stochastic_effort) {
@@ -443,13 +443,16 @@ void Identify_Target_Species(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 	}
 	/* Report current targets */
 	ntarg = (int) (bm->FISHERYprms[nf][ntargets_id]);
+
 	last_sp = -1;
-	fprintf(llogfp, "Time: %e %s-%d targets ", bm->dayt, FisheryArray[nf].fisheryCode, ns);
+	fprintf(llogfp, "Time: %e %s-%d, ntarg = %d, targets ", bm->dayt, FisheryArray[nf].fisheryCode, ns, ntarg);
 	for (nt = 0; nt < ntarg; nt++) {
-		sp = bm->SUBFISHERYtarget[nf][ns][nt];
+		sp = tempTarget[nt];
 		/* As each group should only be entered once can kill the iteration once hit duplicate group */
-		if (sp == last_sp)
+		if (sp == last_sp){
 			break;
+		}
+
 		last_sp = sp;
 
 		/* If current species actually set to be beyond fished group list then let it go the
@@ -955,6 +958,7 @@ void Calculate_Box_Allocation(MSEBoxModel *bm, int nf, int ns, int do_debug, FIL
 		if (bm->BoxAlloc[nf][ns][month][current_id] < 0)
 			bm->BoxAlloc[nf][ns][month][current_id] = 0;
 		bm->SUBFLEET_ECONprms[nf][ns][totPlanEffort_id] += bm->EffortSchedule[nf][ns][month][expect_id];
+		fprintf(bm->logFile, "bm->SUBFLEET_ECONprms[nf][ns][totPlanEffort_id] = %e\n", bm->SUBFLEET_ECONprms[nf][ns][totPlanEffort_id]);
 
 		/* Consolidate effort allocation */
 		for (ij = 0; ij < bm->nbox; ij++) {
@@ -996,4 +1000,8 @@ void Calculate_Box_Allocation(MSEBoxModel *bm, int nf, int ns, int do_debug, FIL
 			}
 		}
 	}
+	/* Calculate total scheduled effort and expected catch */
+	bm->SUBFLEET_ECONprms[nf][ns][Expectedeffort_id] = expectedEffort;
+	bm->SUBFLEET_ECONprms[nf][ns][ExpectedCatch_id] = expectedCatch;
+	bm->SUBFLEET_ECONprms[nf][ns][totPlanCatch_id] = expectedCatch;
 }

@@ -333,6 +333,7 @@ void Write_Real_Effort_Schedule(FILE *fid, MSEBoxModel *bm) {
 		}
 	}
 
+	abort();
 	return;
 }
 
