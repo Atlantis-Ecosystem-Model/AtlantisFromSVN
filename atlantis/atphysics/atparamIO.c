@@ -170,8 +170,6 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 	Util_XML_Get_Value_Time(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tburnday", &bm->tburnday);
 	Util_XML_Get_Value_Time(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "tsumout", &bm->tsumout);
 
-	bm->tburnday /= 86400.0;
-
 	bm->fishout = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "fishout");
 
 	if(bm->fishout && !bm->flag_fisheries_on){
