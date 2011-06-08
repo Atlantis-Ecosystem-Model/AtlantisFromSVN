@@ -487,6 +487,12 @@ void Quota_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNode
 	Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, "prop_spareend",
 			"Proportions where buyng and selling kick-on/off - Proportion of quota below which willing to trade extra quota", "", FLOAT, "1");
 
+	subGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "FriendShip", "Friendship parameters ", "", "");
+
+	Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, "friendship_network_file", "csv file containing friendship network information", "", STRING, "1");
+
+
+
 }
 
 void Econ_Indicators_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {

@@ -389,6 +389,13 @@ void Read_Quota_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	bm->prop_within = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "prop_within");
 	bm->prop_spareend = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, subGroupingNode, no_checking, "prop_spareend");
 
+
+	subGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "FriendShip");
+	if (groupingNode == NULL)
+		quit("Read_Quota_XML: FriendShip attribute group not found in input file %s.\n", fileName);
+
+	Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, FALSE, subGroupingNode, "friendship_network_file", bm->friendship_file);
+
 }
 
 static void Read_Functional_Reponse(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int paramIndex) {

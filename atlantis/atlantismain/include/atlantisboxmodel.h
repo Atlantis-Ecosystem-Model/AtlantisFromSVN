@@ -3627,6 +3627,7 @@ typedef struct {
 	FPTYPE targetscale; /**< Scalar on CPUE distribution so weight for targeting */
 	FPTYPE prop_within; /**< Proportion of quota filled when start seeking more */
 	FPTYPE prop_spareend; /**< Proportion of quota filled when no longer willing to trade quota */
+	char friendship_file[STRLEN];	/**> The name of the friendship network input file */
 
 	int ntsResid; /**< Number of time series, but as only one its really effectively a flag to say
 	 whether this time series is in use or not */
