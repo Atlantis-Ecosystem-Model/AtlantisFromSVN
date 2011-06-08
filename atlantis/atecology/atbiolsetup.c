@@ -843,25 +843,6 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 					}
 				}
 			}
-		} else {
-			/*
-			 *	Set up the Migration array for the migrating invertebrates.
-			 */
-			if (FunctGroupArray[sp].isMobile == TRUE) {
-				spmigrate = (int) (FunctGroupArray[sp].speciesParams[num_migrate_id]);
-
-				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
-					if (FunctGroupArray[sp].sp_geo_move == FALSE)
-						continue;
-
-					for (i = 0; i < 3; i++) {
-
-						if (spmigrate && (MigrateIO[sp][pid][i][Time_id] > MigrateIO[sp][pid][i][Return_id])) {
-							Migration[sp][i][cohort][DEN_id] = KMIGa_INVERTi[b];
-						}
-					}
-				}
-			}
 		}
 	}
 
@@ -1673,11 +1654,6 @@ void Initialise_Arrays(MSEBoxModel *bm) {
  *
  */
 void Free_Biol_Param_Arrays(MSEBoxModel *bm) {
-
-	if (verbose > 1)
-		printf("Freeing KMIGa_INVERTi for inverts\n");
-
-	free1d(KMIGa_INVERTi);
 
 	if (verbose > 1)
 		printf("Freeing vertTchange_multi and vertSchange_multi\n");

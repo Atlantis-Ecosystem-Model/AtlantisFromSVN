@@ -200,7 +200,6 @@ names in the parameter file but with an i on the end.
 */
 
 FPTYPE
-	*KMIGa_INVERTi = 0,
 	*vertTchange_multi,
 	*vertSchange_multi,
 	*Box_degradedi, *regIDi;

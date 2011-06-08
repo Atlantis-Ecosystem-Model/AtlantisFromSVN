@@ -137,7 +137,7 @@ extern FPTYPE *****LinearMortChange;
 
 extern FPTYPE ***VERTinfo, ***shiftVERT, *TotVERT, *Box_degradedi;
 
-extern FPTYPE *KMIGa_INVERTi, *regIDi;
+extern FPTYPE *regIDi;
 
 extern char *pFCPIN, *pFCWHT, *pFCWHS, *Box_degraded, *regids;
 
