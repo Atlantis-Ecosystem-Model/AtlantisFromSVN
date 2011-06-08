@@ -178,7 +178,8 @@ void Economics(MSEBoxModel *bm, FILE *llogfp) {
 			Effort_Quota_trade(bm, llogfp);
 
 		/* Trade catch quota */
-		Quota_trade(bm, llogfp);
+		if(bm->quota_trading)
+			Quota_trade(bm, llogfp);
 
 		/** Calculate final realised effort allocation - distribute the spatial effort.
 		 * Aggregate the subfleet data to pass to the harvest module.

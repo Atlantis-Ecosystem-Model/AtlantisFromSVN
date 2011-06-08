@@ -454,7 +454,7 @@ void readDetritusXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
 void readAssessmentParamsXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
-	int sp, dataid;
+	int sp, dataid, check_assess = 0;
 	xmlNodePtr groupingNode;
 
 	printf("Assessment - Reading in Assessment_Parameters\n");
@@ -477,6 +477,7 @@ void readAssessmentParamsXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
 
+			check_assess += (int)(FunctGroupArray[sp].speciesParams[assess_flag_id]);
 			switch (FunctGroupArray[sp].groupType) {
 			case AGE_STRUCTURED_BIOMASS: /* intentional fall though */
 			case BIOMASS:
@@ -494,6 +495,10 @@ void readAssessmentParamsXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 
 			}
 		}
+	}
+	if(!check_assess && bm->pseudo_assess){
+		bm->pseudo_assess = 0;
+		warn("Resetting pseudo_assess as nothing being assessed at all\n");
 	}
 
 	Util_XML_Read_Species_Param(bm, fileName, groupingNode, assess_bootstrap_id);

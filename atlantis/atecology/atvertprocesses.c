@@ -1159,7 +1159,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE 
 FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int level_id, BoxLayerValues *boxLayerInfo, FPTYPE DLsed, FPTYPE DRsed, FPTYPE DCsed,
 		FPTYPE **spPREYinfo, FPTYPE **spGRAZEinfo, FPTYPE ***spSPinfo) {
 	FPTYPE TotSP, E1_sp, E2_sp, E3_sp, E4_sp, avail_BB, KDEP_sp, PB_scale, BB_scale, VGrowth, VGrazelive, FRC_V, Vtotchrt, Vmortality, VreleaseNHchrt,
-			VprodDLchrt, VprodDRchrt;
+			VprodDLchrt, VprodDRchrt, biomass_correction;
 	int flag_sp, active_sp, predcase_sp, cohort, sp;
 	int do_level = 0;
 	int habitat;
@@ -1240,7 +1240,19 @@ FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 							FunctGroupArray[sp].processProps[0].preyEaten[habitat] += GRAZEinfo[sp][habitat];
 							FunctGroupArray[sp].processProps[0].preyEatenGlobal[level_id][habitat] += GRAZEinfo[sp][habitat];
 						}
-						bm->calcMnumPerPred[sp][guildcase][current_id] += GRAZEinfo[sp][habitat];
+						switch(level_id) {
+							case WC:
+								biomass_correction =  bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[WC];
+								break;
+							case SED:
+								biomass_correction = bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED];
+								break;
+							case EPIFAUNA:
+								biomass_correction = bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+								break;
+						}
+
+						bm->calcMnumPerPred[sp][guildcase][current_id] += (GRAZEinfo[sp][habitat] * biomass_correction);
 
 						/*
 						 if((bm->dayt > 100.0)& (bm->current_box == 7)){

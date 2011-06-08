@@ -722,6 +722,8 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPT
 			* BB_scale;
 
 	FunctGroupArray[guild].processProps[cohort].GrazeLive += SPgrazePB + SPgrazeBB;
+	bm->calcMLinearMort[guild][current_id] += (mL_SP * SP);
+	bm->calcMQuadMort[guild][current_id] += (mQ_SP * SP * SP);
 
 	/* Do mortality */
 	SPmort = (mL_SP + mQ_SP * SP) * SP;

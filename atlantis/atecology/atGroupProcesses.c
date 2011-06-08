@@ -83,7 +83,7 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int p
 
 	case WC:
 		FunctGroupArray[pelagicBactIndex].processProps[0].preyEaten[wc_id] += GRAZEinfo[pelagicBactIndex][wc_id];
-		bm->calcMnumPerPred[pelagicBactIndex][guild][current_id] += GRAZEinfo[pelagicBactIndex][wc_id];
+		bm->calcMnumPerPred[pelagicBactIndex][guild][current_id] += (GRAZEinfo[pelagicBactIndex][wc_id]* bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[guild].habitatCoeffs[WC]);
 
 		boxLayerInfo->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[RefDetIndex][wc_id];
 		boxLayerInfo->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[LabDetIndex][wc_id];
@@ -110,7 +110,7 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int p
 	case SED:
 
 		FunctGroupArray[SedBactIndex].processProps[0].preyEaten[sed_id] += GRAZEinfo[SedBactIndex][sed_id];
-		bm->calcMnumPerPred[SedBactIndex][guild][current_id] += GRAZEinfo[SedBactIndex][sed_id];
+		bm->calcMnumPerPred[SedBactIndex][guild][current_id] += (GRAZEinfo[SedBactIndex][sed_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[guild].habitatCoeffs[SED]);
 		boxLayerInfo->DetritusLost[sed_id][DRdet_id] += GRAZEinfo[RefDetIndex][sed_id];
 		boxLayerInfo->DetritusLost[sed_id][DLdet_id] += GRAZEinfo[LabDetIndex][sed_id];
 		boxLayerInfo->DetritusProd[sed_id][DLdet_id] += FunctGroupArray[guild].processProps[cohort].prodnDL;// + FunctGroupArray[guild].processProps[cohort].lysis;
@@ -130,8 +130,8 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int p
 		break;
 	case EPIFAUNA:
 
-		FunctGroupArray[pelagicBactIndex].processProps[0].preyEaten[wc_id] += GRAZEinfo[pelagicBactIndex][wc_id];
-		FunctGroupArray[SedBactIndex].processProps[0].preyEaten[sed_id] += GRAZEinfo[SedBactIndex][sed_id];
+		FunctGroupArray[pelagicBactIndex].processProps[0].preyEaten[wc_id] += (GRAZEinfo[pelagicBactIndex][wc_id]  * bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[guild].habitatCoeffs[WC]);
+		FunctGroupArray[SedBactIndex].processProps[0].preyEaten[sed_id] += (GRAZEinfo[SedBactIndex][sed_id]  * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[guild].habitatCoeffs[SED]);
 
 		bm->calcMnumPerPred[pelagicBactIndex][guild][current_id] += GRAZEinfo[pelagicBactIndex][wc_id];
 		bm->calcMnumPerPred[SedBactIndex][guild][current_id] += GRAZEinfo[SedBactIndex][sed_id];
@@ -489,6 +489,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int
 	FPTYPE E2_sp = FunctGroupArray[guild].speciesParams[E2_id];
 	FPTYPE bact_DL = 0, bact_DR = 0, sedbact_DL = 0, sedbact_DR = 0;
 	FPTYPE eatBiomass = -1;
+	double biomass_correction = 0;
 
 //	DL = boxLayerInfo->localWCTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
 //	DR = boxLayerInfo->localWCTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
@@ -661,7 +662,20 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int
 				for (hab = wc_id; hab <= epi_id; hab++) {
 					/* Update the amount of the prey eaten so that groups biomass will reflect how much of it has been eaten */
 					FunctGroupArray[sp].processProps[0].preyEaten[hab] += GRAZEinfo[sp][hab];
-					bm->calcMnumPerPred[sp][guild][current_id] += GRAZEinfo[sp][hab];
+
+					switch(processType) {
+						case WC:
+				            biomass_correction =  bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[WC];
+							break;
+						case SED:
+							biomass_correction = bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED];
+							break;
+						case EPIFAUNA:
+							biomass_correction = bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+							break;
+					}
+
+					bm->calcMnumPerPred[sp][guild][current_id] += (GRAZEinfo[sp][hab] * biomass_correction);
 
 					/* If this is done the grazeLive values will have been calculated twice  - the grazelive values are added in eat?*/
 					if (addGrazeInfo == TRUE) {
@@ -740,6 +754,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, 
 	FPTYPE inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools
 	FPTYPE mL_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mL_id];
 	FPTYPE uptakeNO, uptakeSi, uptakeFe, hN;
+	double biomass_correction = 0.0;
 
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id])) {
 
@@ -803,7 +818,20 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, 
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
 					for (hab = wc_id; hab <= epi_id; hab++) {
 						FunctGroupArray[guild].processProps[0].preyEaten[hab] += GRAZEinfo[sp][hab] * DFscale;
-						bm->calcMnumPerPred[sp][guild][current_id] += GRAZEinfo[sp][hab] * DFscale;
+
+						switch(processType) {
+							case WC:
+								biomass_correction = bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[WC];
+								break;
+							case SED:
+								biomass_correction = bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED];
+								break;
+							case EPIFAUNA:
+								biomass_correction = bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+								break;
+						}
+
+						bm->calcMnumPerPred[sp][guild][current_id] += (GRAZEinfo[sp][hab] * DFscale * biomass_correction);
 					}
 				}
 			}
@@ -1074,6 +1102,8 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, int processType, in
 	int inv_spawn_now = 0;
 	FPTYPE inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools
 	int predcase_sp = (int) (FunctGroupArray[guild].speciesParams[predcase_id]);
+	double biomass_correction = 0.0;
+
 
 	/* Check that we are within the acceptable depth range for this group */
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) && (current_depth <= (-1
@@ -1147,7 +1177,20 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, int processType, in
 
 				for (hab = wc_id; hab <= epi_id; hab++) {
 					FunctGroupArray[sp].processProps[cohort].preyEaten[hab] += GRAZEinfo[sp][hab];
-					bm->calcMnumPerPred[sp][guild][current_id] += GRAZEinfo[sp][hab];
+
+					switch(processType) {
+						case WC:
+				            biomass_correction =  bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[WC];
+							break;
+						case SED:
+							biomass_correction = bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED];
+							break;
+						case EPIFAUNA:
+							biomass_correction = bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+							break;
+					}
+					bm->calcMnumPerPred[sp][guild][current_id] += (GRAZEinfo[sp][hab] * biomass_correction);
+
 					if (FunctGroupArray[guild].diagTol == 2 && it_count == 1)
 						FunctGroupArray[sp].processProps[cohort].preyEatenGlobal[epi_id][hab] += GRAZEinfo[sp][hab];
 
@@ -1203,6 +1246,7 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, int processType, i
 	int inv_spawn_now = 0;
 	FPTYPE inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools
 	FPTYPE b;
+	double biomass_correction = 0.0;
 
 	FPTYPE O2 = boxLayerInfo->localWCTracers[Oxygen_i];
 	FPTYPE DL = boxLayerInfo->localWCTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
@@ -1276,7 +1320,20 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, int processType, i
 						FunctGroupArray[sp].processProps[0].preyEaten[hab] += GRAZEinfo[sp][hab];
 						FunctGroupArray[sp].processProps[0].preyEatenGlobal[epi_id][hab] += GRAZEinfo[sp][hab];
 
-						bm->calcMnumPerPred[sp][guild][current_id] += GRAZEinfo[sp][hab];
+						switch(processType) {
+							case WC:
+								biomass_correction =  bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[WC];
+								break;
+							case SED:
+								biomass_correction = bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED];
+								break;
+							case EPIFAUNA:
+								biomass_correction = bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+								break;
+						}
+
+
+						bm->calcMnumPerPred[sp][guild][current_id] += (GRAZEinfo[sp][hab] * biomass_correction);
 
 					}
 				}

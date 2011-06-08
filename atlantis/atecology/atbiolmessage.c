@@ -1188,6 +1188,7 @@ static FILE * Init_MortPerPredEst_File(MSEBoxModel *bm) {
 
 	/** Column definitions **/
 	fprintf(fid, "Note rows are prey, columns are predators - all groups printed out as predator and prey for convenience (if not a consumer)\n");
+	fprintf(fid,"Time ");
 	fprintf(fid, "Prey");
 	fprintf(fid, " startN");
 	fprintf(fid, " mL");
@@ -1233,9 +1234,11 @@ static void Write_MortPerPred(FILE *fid, MSEBoxModel *bm) {
 		flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 		if (flag_sp) {
 			totalPredMort = 0.0;
+			fprintf(fid,"%e ", bm->dayt);
 			fprintf(fid, "%s", FunctGroupArray[sp].groupCode);
 			update_date = (int) (FunctGroupArray[sp].speciesParams[calcupdate_date_id]);
 
+			mort_scale = 1.0;
 			if (bm->flagannual_Mest || ((bm->dayt > 367.0) && (update_date > 182))) {
 				/* If restarted records within last 6 months use previous
 				 year's records as more complete */
