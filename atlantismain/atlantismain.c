@@ -120,6 +120,7 @@ int main(int argc, char *argv[]) {
    // int i, j;
 
 	double execTime;
+	clock_t startTime = clock();
 
 	//double next_logrenew;  Used for case where wanted to continually refresh the log.txt file so didn't get too big to load
 	char keystrname[BMSLEN];
@@ -471,7 +472,7 @@ int main(int argc, char *argv[]) {
     modelshutdown(&bm);
 
 
-	execTime = clock()/ (double)CLOCKS_PER_SEC;
+	execTime = (clock() - startTime)/ (double)CLOCKS_PER_SEC;
 	printf("execTime = %f\n", execTime );
 
     exit(0);
