@@ -82,10 +82,13 @@ void readAgeStructuredBiomassFisheryParamXML(MSEBoxModel *bm, char *fileName, xm
 	int index;
 	FPTYPE *values = 0;
 	char errorString[STRLEN];
+	char *nodeName;
+
+	nodeName =  Util_Get_Node_Name(parent);
 
 	index = Util_XML_Get_Fishery_Param_Index(FisheryGroupParamsArray, numGroupFisheryParams, paramID);
 
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), FisheryGroupParamsArray[index].tag);
+	sprintf(errorString, "%s/%s", nodeName, FisheryGroupParamsArray[index].tag);
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, FisheryGroupParamsArray[index].tag);
 	if (attributeGroup == NULL)
 		quit("readAgeStructuredGroupFisheryParamXML - %s attribute group not found.\n", errorString);
@@ -109,6 +112,7 @@ void readAgeStructuredBiomassFisheryParamXML(MSEBoxModel *bm, char *fileName, xm
 			free(values);
 		}
 	}
+	free(nodeName);
 }
 
 /**
@@ -122,10 +126,12 @@ void readAgeStructuredGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlN
 	int index;
 	FPTYPE *values = 0;
 	char errorString[STRLEN];
+	char *nodeName =  Util_Get_Node_Name(parent);
+
 
 	index = Util_XML_Get_Fishery_Param_Index(FisheryGroupParamsArray, numGroupFisheryParams, paramID);
 
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), FisheryGroupParamsArray[index].tag);
+	sprintf(errorString, "%s/%s", nodeName, FisheryGroupParamsArray[index].tag);
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, FisheryGroupParamsArray[index].tag);
 	if (attributeGroup == NULL)
 		quit("readAgeStructuredGroupFisheryParamXML - %s attribute group not found.\n", errorString);
@@ -149,6 +155,7 @@ void readAgeStructuredGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlN
 			free(values);
 		}
 	}
+	free(nodeName);
 }
 
 void readFisheryAgeDistrubutionXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType, FPTYPE ***arrayPtr) {
@@ -156,8 +163,11 @@ void readFisheryAgeDistrubutionXML(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 	xmlNodePtr attributeGroup;
 	FPTYPE *values = 0;
 	char errorString[STRLEN];
+	char *nodeName;
 
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), paramName);
+	nodeName =  Util_Get_Node_Name(parent);
+
+	sprintf(errorString, "%s/%s", nodeName, paramName);
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeGroup == NULL)
 		quit("readFisheryAgeDistrubutionXML - %s attribute group not found.\n", errorString);
@@ -181,6 +191,7 @@ void readFisheryAgeDistrubutionXML(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 			free(values);
 		}
 	}
+	free(nodeName);
 }
 
 void readGroupAgeGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int checkType, char *paramName, FPTYPE ***targetArray) {
@@ -189,10 +200,13 @@ void readGroupAgeGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlNodePt
 	FPTYPE *values = 0;
 	int b, cohort;
 	char errorString[STRLEN];
+	char *nodeName;
+
+	nodeName =  Util_Get_Node_Name(parent);
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeGroup == NULL)
-		quit("readGroupAgeGroupFisheryParamXML - %s/%s attribute group not found.\n", Util_Get_Node_Name(parent), paramName);
+		quit("readGroupAgeGroupFisheryParamXML - %s/%s attribute group not found.\n", nodeName, paramName);
 
 	if (verbose > 1)
 		printf("Read fisheries groups parameters %s\n", paramName);
@@ -220,6 +234,7 @@ void readGroupAgeGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlNodePt
 			}
 		}
 	}
+	free(nodeName);
 }
 
 void readAgeGroupConstantDiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName) {
@@ -229,8 +244,11 @@ void readAgeGroupConstantDiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodeP
 	int b, cohort;
 	int isA = strcmp(paramName, "AgeGroupConstantDiscardingA");
 	char errorString[STRLEN];
+	char *nodeName;
 
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), paramName);
+	nodeName =  Util_Get_Node_Name(parent);
+
+	sprintf(errorString, "%s/%s", nodeName, paramName);
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeGroup == NULL)
@@ -277,6 +295,7 @@ void readAgeGroupConstantDiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodeP
 			}
 		}
 	}
+	free(nodeName);
 }
 
 void readImpactedGroupParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int check_type, FPTYPE **targetArray) {
@@ -284,8 +303,11 @@ void readImpactedGroupParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 	xmlNodePtr attributeGroup;
 	FPTYPE *values = 0;
 	char errorString[STRLEN];
+	char *nodeName;
 
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), paramName);
+	nodeName =  Util_Get_Node_Name(parent);
+
+	sprintf(errorString, "%s/%s",nodeName, paramName);
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeGroup == NULL)
@@ -308,6 +330,7 @@ void readImpactedGroupParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 			free(values);
 		}
 	}
+	free(nodeName);
 }
 
 void readMPAXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, FPTYPE **targetArray) {
@@ -317,7 +340,10 @@ void readMPAXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramN
 	int check_type = proportion_check;
 	int isMPA = FALSE;
 	char errorString[STRLEN];
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), paramName);
+	char *nodeName;
+
+	nodeName =  Util_Get_Node_Name(parent);
+	sprintf(errorString, "%s/%s", nodeName, paramName);
 
 	if (strcmp(paramName, "CellMPAStatus") == 0)
 		isMPA = TRUE;
@@ -363,6 +389,7 @@ void readMPAXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramN
 		}
 		free(values);
 	}
+	free(nodeName);
 }
 
 void readSelChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int paramID) {
@@ -372,7 +399,10 @@ void readSelChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *
 	int fisheryIndex = -1;
 	int counter, b;
 	char errorString[STRLEN];
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), paramName);
+	char *nodeName;
+
+	nodeName =  Util_Get_Node_Name(parent);
+	sprintf(errorString, "%s/%s", nodeName, paramName);
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeGroup == NULL)
@@ -391,6 +421,7 @@ void readSelChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *
 		}
 		free(values);
 	}
+	free(nodeName);
 }
 
 void readDiscardChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int paramID) {
@@ -401,7 +432,10 @@ void readDiscardChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 	int check = no_checking;
 	int speciesIndex, i;
 	char errorString[STRLEN];
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), paramName);
+	char *nodeName;
+
+	nodeName =  Util_Get_Node_Name(parent);
+	sprintf(errorString, "%s/%s", nodeName, paramName);
 
 	if (paramID == start_id)
 		check = integer_check;
@@ -429,6 +463,7 @@ void readDiscardChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 			free(values);
 		}
 	}
+	free(nodeName);
 }
 
 /**
@@ -527,6 +562,7 @@ void readFisheryScenarioFlags(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
  */
 void readGeneralVesselCharateristics(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	xmlNodePtr attributeGroupNode;
+	 FPTYPE  numsechr = 3600.0;		/* number of seconds in a hour */
 
 	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "General_Vessel_Characteristics");
 	if (attributeGroupNode == NULL)
@@ -535,6 +571,9 @@ void readGeneralVesselCharateristics(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Speed_boat", &bm->Speed_boat);
 	Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Speed_recboat", &bm->Speed_recboat);
 	Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "KDEP_fishery", &KDEP_fishery);
+
+	bm->Speed_boat = bm->Speed_boat / numsechr;
+	bm->Speed_recboat = bm->Speed_recboat / numsechr;
 }
 
 /*

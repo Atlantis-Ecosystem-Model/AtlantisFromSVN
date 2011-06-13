@@ -489,8 +489,9 @@ void Quota_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNode
 
 	subGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "FriendShip", "Friendship parameters ", "", "");
 
+	set_keyprm_errfn(warn);
 	Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, "friendship_network_file", "csv file containing friendship network information", "", STRING, "1");
-
+	set_keyprm_errfn(quit);
 
 
 }
@@ -609,10 +610,11 @@ void createSpatialBlackBookXMLNodes(MSEBoxModel *bm, xmlNodePtr parent) {
 		}
 	}
 }
+
 /**
- * JanCatchFPL_sub1
+ * JanmidwcCEPCPUE_sub1
  */
-void SpatialBlackBookXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
+void SpatialBlackBookXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr, char *paramName) {
 
 	char tempStr[2000];
 	int fisheryIndex, index;
@@ -625,7 +627,7 @@ void SpatialBlackBookXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, cha
 	*lastLetter = '\0';
 
 	fisheryStr = str + strlen("Jan");
-	*strstr(fisheryStr, "Effort") = '\0';
+	*strstr(fisheryStr, paramName) = '\0';
 	fisheryIndex = Util_Get_Fishery_Index(bm, fisheryStr);
 
 	*(str + strlen("Jan")) = '\0';
@@ -636,6 +638,22 @@ void SpatialBlackBookXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, cha
 	sprintf(tempStr, "sub%d", index + 1);
 	Util_XML_Set_Node_Value(ATLANTIS_ATTRIBUTE, monthNode, tempStr, valueStr);
 }
+
+/**
+ * JanCatchFPL_sub1
+ */
+void EffortSpatialBlackBookXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
+	SpatialBlackBookXML(bm, fileName, parent, str, valueStr, "Effort");
+}
+
+/**
+ * JanmidwcCEPCPUE_sub1
+ */
+void CPUESpatialBlackBookXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
+
+	SpatialBlackBookXML(bm, fileName, parent, str, valueStr, "CPUE");
+}
+
 void BlackBook_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode;
@@ -643,8 +661,10 @@ void BlackBook_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 
 	parseFile(bm, fp, fileName, groupingNode, "TemporalBlackBook", "Catch", "Temporal black books - catch per month (in kg) per species for each fleet and subfleet", "",
 			FLOATARRAY, bm->K_num_fisheries, TRUE, createTempBlackBookXMLNodes, TemporalBlackBookXML);
-	parseFile(bm, fp, fileName, groupingNode, "SpatialBlackBook", "Effort_", "Spatial black books - effort (shots) per box per month per subfleet per fishery", "",
-			FLOATARRAY, bm->nbox, TRUE, createSpatialBlackBookXMLNodes, SpatialBlackBookXML);
+	parseFile(bm, fp, fileName, groupingNode, "SpatialEffortBlackBook", "Effort_", "Spatial black books - effort (shots) per box per month per subfleet per fishery", "",
+			FLOATARRAY, bm->nbox, TRUE, createSpatialBlackBookXMLNodes, EffortSpatialBlackBookXML);
+	parseFile(bm, fp, fileName, groupingNode, "SpatialCPUEBlackBook", "CPUE_", "Spatial CPUE per box per month per subfleet per fishery", "",
+				FLOATARRAY, bm->nbox, TRUE, createSpatialBlackBookXMLNodes, CPUESpatialBlackBookXML);
 }
 
 void ManagementCosts_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {

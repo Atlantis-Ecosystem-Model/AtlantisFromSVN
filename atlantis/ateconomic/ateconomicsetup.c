@@ -548,9 +548,9 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 				if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
 					bm->TACamt[sp][nf][now_id] = 1000000000.0;
 					bm->inQuota[nf][sp] = 0;
-					for (i = 0; i < bm->FISHERYprms[nf][nsubfleets_id]; i++) {
-						bm->QuotaAlloc[nf][i][sp][owned_id] = 1000000000.0;
-					}
+//					for (i = 0; i < bm->FISHERYprms[nf][nsubfleets_id]; i++) {
+//						bm->QuotaAlloc[nf][i][sp][owned_id] = 1000000000.0;
+//					}
 				}
 			}
 		}

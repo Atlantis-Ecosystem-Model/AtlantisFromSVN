@@ -679,7 +679,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
  *	\brief Invertebrate metabolic, consumption and waste processes
  *
  */
-void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYPE SP, FPTYPE E_SP, FPTYPE EDL_SP, FPTYPE EDR_SP, FPTYPE bact_DL,
+void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int habitat, FPTYPE SP, FPTYPE E_SP, FPTYPE EDL_SP, FPTYPE EDR_SP, FPTYPE bact_DL,
 		FPTYPE bact_DR, FPTYPE sedbact_DL, FPTYPE sedbact_DR, FPTYPE PB_scale, FPTYPE BB_scale, FPTYPE mL_other, FPTYPE FDL_SP, FPTYPE DL, FPTYPE DR,
 		FPTYPE DLsed, FPTYPE DRsed, FPTYPE **spGRAZEinfo) {
 
@@ -691,7 +691,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPT
 	FPTYPE FDGDL_SP = FunctGroupArray[guild].speciesParams[FDGDL_id];
 	FPTYPE FDGDR_SP = FunctGroupArray[guild].speciesParams[FDGDR_id];
 	char code[100];
-	int habitat, i;
+	//int  i;
 
 	if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS && cohort == 0)
 		sprintf(code, "j%s", FunctGroupArray[guild].groupCode);
@@ -744,15 +744,11 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPT
 	SPprodnDET = FunctGroupArray[guild].processProps[cohort].GrazeLive * (1.0 - E_SP) * FDG_SP + SPgrazeDR * (1.0 - EDR_SP) * FDGDR_SP + SPgrazeDL * (1.0
 			- EDL_SP) * FDGDL_SP + SPmort * FDM_SP;
 
-	/* Return the final growth, waste etc values */
-	for (habitat = wc_id; habitat <= epi_id; habitat++) {
-		for (i = 0; i < bm->K_num_tot_sp; i++) {
-			if (FunctGroupArray[i].invert_type == PL_BACT)
-				spGRAZEinfo[i][habitat] = SPgrazePB;
-			if (FunctGroupArray[i].invert_type == SED_BACT)
-				spGRAZEinfo[i][habitat] = SPgrazeBB;
-		}
-	}
+
+ 	/* Return the final growth, waste etc values */
+	spGRAZEinfo[pelagicBactIndex][WC] = SPgrazePB;
+	spGRAZEinfo[SedBactIndex][SED] = SPgrazeBB;
+
 	FunctGroupArray[guild].processProps[cohort].grazing = FunctGroupArray[guild].processProps[cohort].GrazeLive + SPgrazeDR + SPgrazeDL;
 	FunctGroupArray[guild].processProps[cohort].growth = E_SP * FunctGroupArray[guild].processProps[cohort].GrazeLive + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL;
 
@@ -818,7 +814,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 			"Primary_Production parameters: sp_id = %d, micro_case = %d, lim_case = %d, macro_producer = %d, sp = %.20e, DIN = %.20e, NH = %.20e, NO = %.20e, Si = %.20e, Fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e, KI_sp = %.20e, IRR = %.20e, OPT_IRR_sp = %.20e, mum_sp = %.20e, E_sp = %.20e, KLYS_sp = %.20e, mL_other = %.20e, SPmax = %.20e, area_hab = %.20e, mL_sp = %.20e\n",
 			sp_id, micro_case, lim_case, macro_producer, sp, DIN, NH, NO, Si, Fe, FunctGroupArray[sp_id].speciesParams[KN_id],
 			FunctGroupArray[sp_id].speciesParams[KS_id], FunctGroupArray[sp_id].speciesParams[KF_id], FunctGroupArray[sp_id].speciesParams[KI_id], IRR,
-			FunctGroupArray[sp_id].invertProps->SP_IRR, FunctGroupArray[sp_id].processProps[0].mum, E_sp, FunctGroupArray[sp_id].speciesParams[KLYS_id],
+			FunctGroupArray[sp_id].invertProps->SP_IRR, FunctGroupArray[sp_id].mum[0], E_sp, FunctGroupArray[sp_id].speciesParams[KLYS_id],
 			mL_other, SPmax, area_hab, mL_sp);
 
 	}
@@ -840,9 +836,9 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	 */
 	/* Calculate resulting growth */
 	if (!macro_producer)
-		sp_grow = sp * FunctGroupArray[sp_id].processProps[0].mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale;
+		sp_grow = sp * FunctGroupArray[sp_id].mum[0] * hN_sp * hI_sp * eddy_strength * bm->eddy_scale;
 	else
-		sp_grow = sp * FunctGroupArray[sp_id].processProps[0].mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale
+		sp_grow = sp * FunctGroupArray[sp_id].mum[0] * hN_sp * hI_sp * eddy_strength * bm->eddy_scale
 				* min(1.0,max(0.0,(1.0 - sp / (SPmax * area_hab + small_num))));
 
 	//*sp_growth = sp_grow;
@@ -891,7 +887,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	/* For dinoflagellates calculate maximum growth rate possible if nutrients non-limiting */
 	if (FunctGroupArray[sp_id].invert_type == DINOFLAG)
 		//*sp_maxPhagotrophy = sp * (mum_sp / E_sp) * hI_sp * (1.0 - hN_sp);
-		FunctGroupArray[sp_id].invertProps->maxPhagotrophy = sp * (FunctGroupArray[sp_id].processProps[0].mum / E_sp) * hI_sp * (1.0 - hN_sp);
+		FunctGroupArray[sp_id].invertProps->maxPhagotrophy = sp * (FunctGroupArray[sp_id].mum[0] / E_sp) * hI_sp * (1.0 - hN_sp);
 	else
 		FunctGroupArray[sp_id].invertProps->maxPhagotrophy = 0.0;
 
@@ -1762,6 +1758,7 @@ void Calculate_PelagicBact_Scale(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo) 
 		boxLayerInfo->PB_DL = 0.0;
 		boxLayerInfo->PB_DR = 0.0;
 	}
+
 }
 /**
  *	\brief Sediment Bacteria partitioning

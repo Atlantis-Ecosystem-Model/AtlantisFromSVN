@@ -989,9 +989,9 @@ xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr c
 				}
 
 				if (valueBuf == NULL)
-					quit("\nUtil_XML_Create_Node: %s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
+					keyprm_errfn("\nUtil_XML_Create_Node: %s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
 				if (strlen(valueBuf) == 0) {
-					quit("\nUtil_XML_Create_Node: %s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
+					keyprm_errfn("\nUtil_XML_Create_Node: %s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
 				}
 
 				//value = (FPTYPE) atof(valuestr);
@@ -1009,7 +1009,7 @@ xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr c
 			}
 		}
 	}
-	quit("\nERROR: Could not find parameter '%s' in input file %s\n\n", valueName, fileName);
+	keyprm_errfn("Could not find parameter '%s' in input file %s\n\n", valueName, fileName);
 	return NULL;
 }
 
@@ -1403,6 +1403,7 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 	case min_O2_id:
 	case age_structured_prey_id:
 	case FSBDR_id:
+	case mStarve_id:
 
 		/* Assessment params */
 	case samplesize_id:

@@ -105,7 +105,9 @@ void readPortXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *p
 	FPTYPE *values = 0;
 	int b;
 	char errorString[STRLEN];
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), paramName);
+	char *nodeName =  Util_Get_Node_Name(parent);
+
+	sprintf(errorString, "%s/%s", nodeName, paramName);
 
 	if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, parent, no_checking, paramName, &values, bm->K_num_ports) == FALSE) {
 		quit("Error: Unable to find parameter '%s' in input file %s\n", errorString, fileName);
@@ -115,6 +117,7 @@ void readPortXMLData(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *p
 		bm->Port_info[b][paramID] = values[b];
 	}
 	free(values);
+	free(nodeName);
 
 }
 
@@ -159,8 +162,9 @@ void readRegionalTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	xmlNodePtr attributeGroup;
 	FPTYPE *values = 0;
 	char errorString[STRLEN];
+	char *nodeName =  Util_Get_Node_Name(parent);
 
-	sprintf(errorString, "%s/RegionalTAC", Util_Get_Node_Name(parent));
+	sprintf(errorString, "%s/RegionalTAC", nodeName);
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "RegionalTAC");
 	if (attributeGroup == NULL)
 		quit("readRegionalTACXML - %s attribute group not found.\n", errorString);
@@ -178,6 +182,7 @@ void readRegionalTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
 		}
 	}
+	free(nodeName);
 }
 
 void readBasketTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
@@ -186,8 +191,10 @@ void readBasketTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	FPTYPE *values = 0;
 	int counter = 0;
 	char errorString[STRLEN];
+	char *nodeName =  Util_Get_Node_Name(parent);
 
-	sprintf(errorString, "%s/BasketTAC", Util_Get_Node_Name(parent));
+
+	sprintf(errorString, "%s/BasketTAC", nodeName);
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "BasketTAC");
 	if (attributeGroup == NULL)
 		quit("BasketTAC - %s attribute group not found.\n", errorString);
@@ -208,6 +215,7 @@ void readBasketTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
 		}
 	}
+	free(nodeName);
 }
 
 /**
@@ -220,8 +228,10 @@ void readCompanionSpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 	xmlNodePtr attributeGroup;
 	FPTYPE *values = 0;
 	char errorString[STRLEN];
+	char *nodeName =  Util_Get_Node_Name(parent);
 
-	sprintf(errorString, "%s/CompanionSpecies", Util_Get_Node_Name(parent));
+
+	sprintf(errorString, "%s/CompanionSpecies", nodeName);
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "CompanionSpecies");
 	if (attributeGroup == NULL)
@@ -241,6 +251,7 @@ void readCompanionSpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 			free(values);
 		}
 	}
+	free(nodeName);
 }
 
 /**
@@ -255,7 +266,9 @@ void readEffortChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, cha
 	xmlNodePtr attributeNode;
 	int numChanges = 0;
 	char errorString[STRLEN];
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), paramName);
+	char *nodeName =  Util_Get_Node_Name(parent);
+
+	sprintf(errorString, "%s/%s", nodeName, paramName);
 
 	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeNode == NULL)
@@ -280,6 +293,7 @@ void readEffortChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, cha
 			free(values);
 		}
 	}
+	free(nodeName);
 }
 
 /**
@@ -295,7 +309,9 @@ void readCellMPAStatusXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	xmlNodePtr attributeNode;
 	int flagF, index;
 	char errorString[STRLEN];
-	sprintf(errorString, "%s/CellMPAStatus", Util_Get_Node_Name(parent));
+	char *nodeName =  Util_Get_Node_Name(parent);
+
+	sprintf(errorString, "%s/CellMPAStatus", nodeName);
 
 	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "CellMPAStatus");
 	if (attributeNode == NULL)
@@ -333,6 +349,7 @@ void readCellMPAStatusXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 		}
 		free(values);
 	}
+	free(nodeName);
 }
 /**
  *
@@ -346,7 +363,9 @@ void readMPAEndangeredXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	int fisheryIndex, b, thisday;
 	xmlNodePtr attributeNode;
 	char errorString[STRLEN];
-	sprintf(errorString, "%s/MPAEndangered", Util_Get_Node_Name(parent));
+	char *nodeName =  Util_Get_Node_Name(parent);
+
+	sprintf(errorString, "%s/MPAEndangered", nodeName);
 
 
 	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "MPAEndangered");
@@ -370,6 +389,7 @@ void readMPAEndangeredXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 		free(values);
 
 	}
+	free(nodeName);
 }
 
 /* Zoning for each box per fishery when	trip limit trigger to protect
@@ -380,7 +400,9 @@ void readMPAOverFishedXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	int speciesIndex, b;
 	xmlNodePtr attributeNode;
 	char errorString[STRLEN];
-	sprintf(errorString, "%s/MPAOverFished", Util_Get_Node_Name(parent));
+	char *nodeName =  Util_Get_Node_Name(parent);
+
+	sprintf(errorString, "%s/MPAOverFished", nodeName);
 
 	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "MPAOverFished");
 	if (attributeNode == NULL)
@@ -405,6 +427,7 @@ void readMPAOverFishedXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 		}
 
 	}
+	free(nodeName);
 }
 
 /* Zoning for each box per fishery when	trip limit trigger to protect
@@ -417,7 +440,9 @@ void readPopulationChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent,
 	int index;
 	char str[STRLEN];
 	char errorString[STRLEN];
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), paramName);
+	char *nodeName =  Util_Get_Node_Name(parent);
+
+	sprintf(errorString, "%s/%s", nodeName, paramName);
 
 	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeNode == NULL)
@@ -441,6 +466,7 @@ void readPopulationChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent,
 		free(values);
 
 	}
+	free(nodeName);
 }
 
 void readManamentFlagTimeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
@@ -615,6 +641,7 @@ void readPortIndexXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	readPortXMLData(bm, fileName, childGroupingNode, "ports_x", portx_id);
 	readPortXMLData(bm, fileName, childGroupingNode, "ports_y", porty_id);
 	readPortXMLData(bm, fileName, childGroupingNode, "ports_start", port_start_id);
+	readPortXMLData(bm, fileName, childGroupingNode, "ports_end", port_end_id);
 	readPortXMLData(bm, fileName, childGroupingNode, "ports_pop", population_id);
 	readPortXMLData(bm, fileName, childGroupingNode, "ports_markets", prime_market_id);
 

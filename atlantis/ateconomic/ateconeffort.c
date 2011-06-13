@@ -1759,6 +1759,7 @@ void Multi_Plan_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp) {
 							//	bm->dayt, FisheryArray[nf].fisheryCode, ns, porti, FCweight, Costscale, bm->Speed_boat, bm->dt, bm->Port_distance[porti][ij], flagfishhere, bm->Port_Fishery[nf][porti], bm->Port_info[porti][port_start_id], bm->Port_info[porti][port_end_id]);
 
 						}
+
 						FCweight *= bm->SUBFLEET_ECONprms[nf][ns][FCwgtscale_id];
 
 						/* Interpolate between planned effort locations and CPUE-based ones (so shift across

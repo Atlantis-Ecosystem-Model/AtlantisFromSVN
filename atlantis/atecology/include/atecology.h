@@ -257,7 +257,7 @@ FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 /* Invertebrate proptypes */
 void Init_Invert_Properties(MSEBoxModel *bm);
 void Invertebrate_Reproduction(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *llogfp);
-void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, FPTYPE SP, FPTYPE E_SP, FPTYPE EDL_SP, FPTYPE EDR_SP, FPTYPE bact_DL,
+void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int habitat, FPTYPE SP, FPTYPE E_SP, FPTYPE EDL_SP, FPTYPE EDR_SP, FPTYPE bact_DL,
 		FPTYPE bact_DR, FPTYPE sedbact_DL, FPTYPE sedbact_DR, FPTYPE PB_scale, FPTYPE BB_scale, FPTYPE mL_other, FPTYPE FDL_SP, FPTYPE DL, FPTYPE DR,
 		FPTYPE DLsed, FPTYPE DRsed, FPTYPE **spGRAZEinfo);
 

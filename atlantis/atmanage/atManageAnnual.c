@@ -105,6 +105,8 @@ void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp) {
 	int b, nf, flagspeffortmodel, sp;
 	FPTYPE effort_scale, toteffort, totcatch, ann_CPUE, newtoteffort, reset_yrs, lastEffort;
 
+	fprintf(bm->logFile, "Annual_Effort_Scale \n");
+
 	/* If aqppropriate rescale effort based on past years CPUE */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		flagspeffortmodel = (int) (bm->FISHERYprms[nf][flageffortmodel_id]);
@@ -204,12 +206,9 @@ void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp) {
 				bm->totOldEffort[nf] = 0;
 
 			for (b = 0; b < bm->nbox; b++) {
-				fprintf(llogfp, "bm->Effort[%d][%d] = %e\n", b, nf, bm->Effort[b][nf]);
+				fprintf(llogfp, "bm->Effort[%d][%d] = %.20e\n", b, nf, bm->Effort[b][nf]);
 			}
 
-			for (b = 0; b < bm->nbox; b++) {
-				fprintf(llogfp, "bm->Effort[%d][%d] = %e\n", b, nf, bm->Effort[b][nf]);
-			}
 		}
 	}
 }

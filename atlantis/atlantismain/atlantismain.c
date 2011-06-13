@@ -245,6 +245,7 @@ int main(int argc, char *argv[]) {
 //
 //			abort();
 
+	set_keyprm_errfn(quit);
 	/* Set up the model */
 	setupMSEBoxModel(argc, argv, &bm);
 

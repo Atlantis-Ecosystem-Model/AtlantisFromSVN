@@ -87,6 +87,7 @@ int Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug
 	if (!(int) (bm->FISHERYprms[nf][fisheriesactive_id])) {
 		return -1;
 	}
+
 	/* imposed time series catch */
 	if (flagimposecatch) {
 
@@ -261,7 +262,7 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 
 	/**/
 	if((do_debug) && (bm->newweek)){
-		fprintf(llogfp, "guildcase: %s, nf: %s, Effort[%d][%s]: %e, FCpressure: %e, vertdistrib: %e, current_layer: %d\n", FunctGroupArray[guildcase].groupCode,
+		fprintf(llogfp, "guildcase: %s, nf: %s, Effort[%d][%s]: %.20e, FCpressure: %.20e, vertdistrib: %e, current_layer: %d\n", FunctGroupArray[guildcase].groupCode,
 				FisheryArray[nf].fisheryCode, bm->current_box, FisheryArray[nf].fisheryCode, bm->Effort[bm->current_box][nf], FCpressure, vertdistrib, bm->current_layer);
 	}
 	/**/
@@ -281,7 +282,7 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 
 	/**/
 	if (do_debug && bm->newweek) {
-		fprintf(llogfp, "Fishing after selectivity - guildcase: %s-%d, box%d FCpressure: %e, sel: %e, sel_curve: %d, sel[%s][%d]: %e\n", FunctGroupArray[guildcase].groupCode,
+		fprintf(llogfp, "Fishing after selectivity - guildcase: %s-%d, box%d FCpressure: %.20e, sel: %e, sel_curve: %d, sel[%s][%d]: %e\n", FunctGroupArray[guildcase].groupCode,
 				chrt, bm->current_box, FCpressure, sel, sel_curve, FisheryArray[nf].fisheryCode, selcurve_id, bm->FISHERYprms[nf][selcurve_id]);
 	}
 	/**/

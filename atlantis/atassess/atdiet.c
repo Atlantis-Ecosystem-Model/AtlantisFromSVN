@@ -217,7 +217,6 @@ void Normalise_AvailFood(MSEBoxModel *bm, FPTYPE ****availfoodArray) {
 			}
 		}
 	}
-	//abort();
 }
 
 /**
@@ -396,7 +395,6 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 	}
 	**/
 
-	//abort();
 	return;
 
 }

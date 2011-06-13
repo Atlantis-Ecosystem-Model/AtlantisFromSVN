@@ -236,8 +236,8 @@ static FPTYPE Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 	FPTYPE VERTfoodPlant = 0.0;
 	FPTYPE VERTfoodDead = 0.0;
 
-	C_SP = FunctGroupArray[sp].processProps[cohort].SP_C_per_day;
-	mum_SP = FunctGroupArray[sp].processProps[cohort].mum_per_day;
+	C_SP = FunctGroupArray[sp].SP_C_per_day[cohort];
+	mum_SP = FunctGroupArray[sp].mum_per_day[cohort];
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 		fprintf(llogfp, "Calculate_Species_Clearance_Rate input parameters sp = %d, cohort = %d, E1_sp = %e, E2_sp = %e, E3_sp = %e, KDEP_sp = %e\n", sp,

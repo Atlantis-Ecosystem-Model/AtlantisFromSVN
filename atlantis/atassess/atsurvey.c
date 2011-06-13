@@ -117,6 +117,10 @@ static void SamplePhysicalProperty(MSEBoxModel *bm, int propertyIndex, int bb, i
 	raw = phys[propertyIndex][box];
 	sample = Assess_Add_Error(flagphys, raw, k_avg, k_var);
 	samplephys[propertyIndex - 2][zone][sample_id] += sample * samplearea[bb];
+
+	fprintf(bm->logFile, "raw = %e, sample = %e, samplearea[bb]= %e\n",raw, sample, samplearea[bb]);
+	fprintf(bm->logFile, "samplephys[propertyIndex - 2][zone][sample_id] = %e\n", samplephys[propertyIndex - 2][zone][sample_id]);
+
 	cvphys[0][propertyIndex][zone] += sample;// * samplearea[bb];
 	cvphys[1][propertyIndex][zone] += sample * sample;//(sample * samplearea[bb]) * (sample * samplearea[bb]);
 	cvphys[2][propertyIndex][zone]++;
@@ -364,15 +368,12 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp) {
 			min = MAXDOUBLE;
 			for (i = 0; i < bm->K_num_tot_sp; i++) {
 				if (FunctGroupArray[i].isVertebrate == FALSE && FunctGroupArray[i].isGrazer == TRUE && FunctGroupArray[i].invert_type != DINOFLAG) {
-					//fprintf(bm->logFile, "sampleeat[%s][z][sample_id] = %e\n", FunctGroupArray[i].groupCode, sampleeat[i][z][sample_id]);
 					if ((sampleeat[i][z][sample_id] > 0.0) && (sampleeat[i][z][sample_id] < min))
 						min = sampleeat[i][z][sample_id];
 				}
 			}
 			mineat[z][sample_id] = min;
-			//fprintf(bm->logFile, "inverts - mineat[%d][sample_id] = %e\n", z,  mineat[z][sample_id]);
 
-			//abort();
 			if (verbose > 2)
 				fprintf(ofp, "mineat[%d]: %e\n", z, mineat[z][sample_id]);
 		}

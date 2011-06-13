@@ -191,8 +191,8 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 		if (FunctGroupArray[sp].groupType != AGE_STRUCTURED) {
 			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 
-				FunctGroupArray[sp].processProps[cohort].SP_C = FunctGroupArray[sp].processProps[cohort].C_T15 * FunctGroupArray[sp].Tcorr;
-				FunctGroupArray[sp].processProps[cohort].mum = FunctGroupArray[sp].processProps[cohort].mum_T15 * FunctGroupArray[sp].Tcorr;
+				FunctGroupArray[sp].SP_C[cohort] = FunctGroupArray[sp].C_T15[cohort] * FunctGroupArray[sp].Tcorr;
+				FunctGroupArray[sp].mum[cohort] = FunctGroupArray[sp].mum_T15[cohort] * FunctGroupArray[sp].Tcorr;
 			}
 			FunctGroupArray[sp].speciesParams[mS_id] = FunctGroupArray[sp].speciesParams[mS_T15_id] * FunctGroupArray[sp].Tcorr;
 		}

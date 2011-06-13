@@ -729,6 +729,7 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP,
 				case basket_size_id:
 				case coType_id:
 				case p_split_id:
+	            case mStarve_id:
 					//printf("paramStrings[paramID] = %s\n", paramStrings[paramID]);
 					speciesStr = varStr + strlen(paramStrings[paramID]);
 					break;

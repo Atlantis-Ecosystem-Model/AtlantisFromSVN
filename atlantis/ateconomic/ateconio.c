@@ -333,7 +333,6 @@ void Write_Real_Effort_Schedule(FILE *fid, MSEBoxModel *bm) {
 		}
 	}
 
-	abort();
 	return;
 }
 
@@ -719,7 +718,8 @@ FILE * Init_QuotaAlloc_File(MSEBoxModel *bm) {
 
 	/* Species quota name */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].isTAC == TRUE) {
+		if (FunctGroupArray[sp].isFished == TRUE) {
+			//if (FunctGroupArray[sp].isTAC == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp)
 				fprintf(fid, " Quota-%s", FunctGroupArray[sp].groupCode);
@@ -728,7 +728,8 @@ FILE * Init_QuotaAlloc_File(MSEBoxModel *bm) {
 
 	/* Species remaining quota name */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].isTAC == TRUE) {
+		//if (FunctGroupArray[sp].isTAC == TRUE) {
+		if (FunctGroupArray[sp].isFished == TRUE) {
 			flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 			if (flag_sp)
 				fprintf(fid, " Remain-%s", FunctGroupArray[sp].groupCode);
@@ -754,7 +755,8 @@ void Write_QuotaAlloc(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 		fprintf(fid, "%e %s", bm->dayt, FisheryArray[fishery_id].fisheryCode);
 		/* Quota held */
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if (FunctGroupArray[sp].isTAC == TRUE) {
+			//if (FunctGroupArray[sp].isTAC == TRUE) {
+			if (FunctGroupArray[sp].isFished == TRUE) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				if (flag_sp) {
 					if(!FisheryArray[fishery_id].isRec){
@@ -764,6 +766,7 @@ void Write_QuotaAlloc(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 							prop_tlease = bm->QuotaAlloc[fishery_id][ns][sp][templease_id];
 							value_2_print += (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[fishery_id][ns][sp][owned_id];
 							value_2_print += bm->QuotaAlloc[fishery_id][ns][sp][leased_id];
+
 
 							//							if(fishery_id == dtrawlFDB_id)
 							//								fprintf(llogfp,"Time: %e, %s by %s-%d prop_olease: %e, prop_tlease: %e, own: %e, leased: %e, final_value: %e\n",
@@ -780,7 +783,8 @@ void Write_QuotaAlloc(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 
 		/* Quota remaining */
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if (FunctGroupArray[sp].isTAC == TRUE) {
+			//if (FunctGroupArray[sp].isTAC == TRUE) {
+			if (FunctGroupArray[sp].isFished == TRUE) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				if (flag_sp) {
 					if(!FisheryArray[fishery_id].isRec){

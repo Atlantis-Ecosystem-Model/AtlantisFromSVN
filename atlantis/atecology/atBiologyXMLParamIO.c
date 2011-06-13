@@ -97,10 +97,14 @@ void ReadVertSpeciesXMLSecondIndex(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 static FPTYPE *getSpeciesCohortNodeValue(xmlNodePtr parent, char *fileName, int paramID, int guild, int numCohorts, SpeciesParamStruct *paramStruct) {
 
 	FPTYPE *values;
+	char *nodeName;
 
-	Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName,  Util_Get_Node_Name(parent), parent, paramStruct[paramID].checkType, FunctGroupArray[guild].groupCode, &values,
+	nodeName =  Util_Get_Node_Name(parent);
+
+	Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, nodeName, parent, paramStruct[paramID].checkType, FunctGroupArray[guild].groupCode, &values,
 			numCohorts);
 
+	free(nodeName);
 	return values;
 }
 
@@ -117,12 +121,16 @@ void readCohortSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 	FPTYPE *values;
 	xmlNodePtr attributeGroup;
 	char errorString[STRLEN];
+	char *nodeName;
+
+	nodeName =  Util_Get_Node_Name(parent);
 
 	index = Util_XML_Get_Param_Index(cohortSpeciesParamStructArray, cohortDepParams, paramID);
 	if (verbose > 0)
 		printf("Read species cohort parameters %s\n", cohortSpeciesParamStructArray[index].tag);
 
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), cohortSpeciesParamStructArray[index].tag);
+	sprintf(errorString, "%s/%s", nodeName, cohortSpeciesParamStructArray[index].tag);
+	free(nodeName);
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, cohortSpeciesParamStructArray[index].tag);
 	if (attributeGroup == NULL)
 		quit("%s attribute group not found.\n", errorString);
@@ -254,12 +262,14 @@ void ReadChangeDataXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char 
 		{ start_id, period_id, mult_id };
 	char str[STRLEN];
 	char errorString[STRLEN];
+	char *nodeName;
 
+	nodeName =  Util_Get_Node_Name(parent);
 
 	for (i = 0; i < 3; i++) {
 
 		sprintf(str, "%s%s", parameterName, names[i]);
-		sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), str);
+		sprintf(errorString, "%s/%s", nodeName, str);
 		if (verbose)
 			printf("Reading %s values\n", str);
 
@@ -274,6 +284,7 @@ void ReadChangeDataXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char 
 
 		free(values);
 	}
+	free(nodeName);
 
 }
 /**
@@ -285,7 +296,10 @@ void ReadVertSpeciesIntegerXML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 	int guild, b;
 	xmlNodePtr attributeNode;
 	char errorString[STRLEN];
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), parameterName);
+	char *nodeName;
+
+	nodeName =  Util_Get_Node_Name(parent);
+	sprintf(errorString, "%s/%s", nodeName, parameterName);
 
 	if (verbose)
 		printf("Reading %s values\n", parameterName);
@@ -308,6 +322,7 @@ void ReadVertSpeciesIntegerXML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 			free(values);
 		}
 	}
+	free(nodeName);
 }
 
 /**
@@ -319,8 +334,11 @@ void ReadVertSpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char
 	int guild, b;
 	xmlNodePtr attributeNode;
 	char errorString[STRLEN];
+	char *nodeName;
 
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), parameterName);
+	nodeName =  Util_Get_Node_Name(parent);
+
+	sprintf(errorString, "%s/%s", nodeName, parameterName);
 
 	if (verbose)
 		printf("Reading %s values\n", parameterName);
@@ -343,6 +361,7 @@ void ReadVertSpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char
 			free(values);
 		}
 	}
+	free(nodeName);
 }
 
 /**
@@ -358,7 +377,10 @@ void ReadVertSpeciesXMLSecondIndex(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 	int guild, b;
 	xmlNodePtr attributeNode;
 	char errorString[STRLEN];
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), parameterName);
+	char *nodeName;
+
+	nodeName =  Util_Get_Node_Name(parent);
+	sprintf(errorString, "%s/%s",nodeName, parameterName);
 
 	if (verbose)
 		printf("Reading %s values\n", parameterName);
@@ -381,6 +403,7 @@ void ReadVertSpeciesXMLSecondIndex(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 			free(values);
 		}
 	}
+	free(nodeName);
 }
 
 /**
@@ -396,7 +419,10 @@ void ReadVertFSPB(MSEBoxModel *bm, char *fileName, xmlNodePtr parent){
 	int guild, b;
 	xmlNodePtr attributeNode;
 	char errorString[STRLEN];
-	sprintf(errorString, "%s/SpawningProportion", Util_Get_Node_Name(parent));
+	char *nodeName;
+
+	nodeName =  Util_Get_Node_Name(parent);
+	sprintf(errorString, "%s/SpawningProportion", nodeName);
 
 	if (verbose)
 		printf("Reading SpawningProportion values\n");
@@ -419,6 +445,7 @@ void ReadVertFSPB(MSEBoxModel *bm, char *fileName, xmlNodePtr parent){
 			free(values);
 		}
 	}
+	free(nodeName);
 }
 
 /**
@@ -734,8 +761,9 @@ static void Read_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 	int guild, b, cohort;
 	xmlNodePtr attributeGroup, speciesNode;
 	char errorString[STRLEN];
+	char *nodeName;
 
-
+	nodeName =  Util_Get_Node_Name(parent);
 	if (verbose)
 		printf("Reading habitat values\n");
 
@@ -765,7 +793,7 @@ static void Read_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 		case AGE_STRUCTURED_BIOMASS: /* Intentional follow through */
 		case AGE_STRUCTURED:
 			/* get the species node */
-			sprintf(errorString, "%s/Group_Habitat_Preference/%s", Util_Get_Node_Name(parent), FunctGroupArray[guild].groupCode);
+			sprintf(errorString, "%s/Group_Habitat_Preference/%s", nodeName, FunctGroupArray[guild].groupCode);
 
 			speciesNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeGroup, FunctGroupArray[guild].groupCode);
 			if (speciesNode == NULL)
@@ -785,6 +813,7 @@ static void Read_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 			break;
 		}
 	}
+	free(nodeName);
 }
 
 static void Read_Habitat_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
@@ -1500,6 +1529,8 @@ static void Read_Invertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNod
 					bm->pSPVERTeat[guild][b][adult_id][adult_id] = values[b];
 
 					FunctGroupArray[guild].pSPEat[0][b][wc_id] = values[b];
+					//if(b == PBguild_id || b == BBguild_id)
+						//fprintf(bm->logFile, "FunctGroupArray[%s].pSPEat[0][%d - %s][wc_id] = %e\n", FunctGroupArray[guild].groupCode, b, FunctGroupArray[b].groupCode, FunctGroupArray[guild].pSPEat[0][b][wc_id]);
 
 				}
 				free(values);
@@ -1671,8 +1702,8 @@ static void Read_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 			}
 
 			for (b = 0; b < FunctGroupArray[guild].numCohorts; b++) {
-				FunctGroupArray[guild].processProps[b].SP_C = values[b] / numsec;
-				FunctGroupArray[guild].processProps[b].SP_C_per_day = values[b];
+				FunctGroupArray[guild].SP_C[b] = values[b] / numsec;
+				FunctGroupArray[guild].SP_C_per_day[b] = values[b];
 			}
 			free(values);
 		}
@@ -1707,8 +1738,8 @@ static void Read_Invert_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xml
 				}
 
 				for (b = 0; b < FunctGroupArray[guild].numCohorts; b++) {
-					FunctGroupArray[guild].processProps[b].C_T15 = values[b] / numsec;
-					FunctGroupArray[guild].processProps[b].SP_C_per_day = values[b];
+					FunctGroupArray[guild].C_T15[b] = values[b] / numsec;
+					FunctGroupArray[guild].C_T15_per_day[b] = values[b];
 				}
 				free(values);
 			}
@@ -1745,8 +1776,8 @@ static void Read_Invert_Growth_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNod
 				}
 
 				for (b = 0; b < FunctGroupArray[guild].numCohorts; b++) {
-					FunctGroupArray[guild].processProps[b].mum_T15 = values[b] / numsec;
-					FunctGroupArray[guild].processProps[b].mum_T15_per_day = values[b];
+					FunctGroupArray[guild].mum_T15[b] = values[b] / numsec;
+					FunctGroupArray[guild].mum_T15_per_day[b] = values[b];
 				}
 				free(values);
 			}
@@ -1780,8 +1811,8 @@ static void Read_Vert_Growth_Rate_XML(MSEBoxModel *bm, char *fileName, xmlNodePt
 			}
 
 			for (b = 0; b < FunctGroupArray[guild].numCohorts; b++) {
-				FunctGroupArray[guild].processProps[b].mum = values[b] / numsec;
-				FunctGroupArray[guild].processProps[b].mum_per_day = values[b];
+				FunctGroupArray[guild].mum[b] = values[b] / numsec;
+				FunctGroupArray[guild].mum_per_day[b] = values[b];
 			}
 			free(values);
 		}

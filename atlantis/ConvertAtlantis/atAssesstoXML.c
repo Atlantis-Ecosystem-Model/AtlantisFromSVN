@@ -96,8 +96,6 @@ void createLiveInvertsSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 		else
 			varstr = strtok(NULL, seps);
 
-		printf("varstr = %s\n", varstr);
-
 		if (FunctGroupArray[speciesIndex].isVertebrate == FALSE && FunctGroupArray[speciesIndex].isDetritus == FALSE) {
 			/* get the species node */
 			Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, varstr);

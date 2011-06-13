@@ -429,6 +429,17 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].processProps[cohort].uptakeNH = 0.0;
 		}
 
+		FunctGroupArray[i].C_T15 = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+		FunctGroupArray[i].C_T15_per_day = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+		FunctGroupArray[i].SP_C = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+		FunctGroupArray[i].SP_C_per_day = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+		FunctGroupArray[i].mum_T15 = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+		FunctGroupArray[i].mum_T15_per_day = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+		FunctGroupArray[i].mum = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+		FunctGroupArray[i].scaled_mum = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+		FunctGroupArray[i].mum_per_day = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+
+
 		switch (FunctGroupArray[i].groupType) {
 		case AGE_STRUCTURED:
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, 2, 0.0);
@@ -757,6 +768,15 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 
 		free(FunctGroupArray[i].processProps);
 		free1d(FunctGroupArray[i].speciesParams);
+		free1d(FunctGroupArray[i].C_T15);
+		free1d(FunctGroupArray[i].C_T15_per_day);
+		free1d(FunctGroupArray[i].SP_C_per_day);
+		free1d(FunctGroupArray[i].SP_C);
+		free1d(FunctGroupArray[i].mum_T15);
+		free1d(FunctGroupArray[i].mum_T15_per_day);
+		free1d(FunctGroupArray[i].mum);
+		free1d(FunctGroupArray[i].scaled_mum);
+		free1d(FunctGroupArray[i].mum_per_day);
 
 		if (FunctGroupArray[i].isMobile) {
 			free3d(FunctGroupArray[i].distrib_VERTICAL);

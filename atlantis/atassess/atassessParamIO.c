@@ -37,14 +37,17 @@
 void readZoneXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int paramIndex) {
 	FPTYPE *values = 0;
 	int b;
+	char *nodeName;
 
-	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName,Util_Get_Node_Name(parent), parent,  no_checking, paramName, &values, bm->nfzones) == FALSE){
+	nodeName =  Util_Get_Node_Name(parent);
+	if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, nodeName, parent,  no_checking, paramName, &values, bm->nfzones) == FALSE){
 		quit("ERROR: Cannot read parameter %s in input file %s\n", paramName, fileName);
 	}
 
 	for (b = 0; b < bm->nfzones; b++) {
 		detrit_import[paramIndex][b] = values[b];
 	}
+	free(nodeName);
 	free(values);
 
 }

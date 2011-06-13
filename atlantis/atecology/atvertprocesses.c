@@ -1328,11 +1328,11 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 	preycatch = 0;
 
 	if (!bm->flagfishrates) {
-		C_sp = FunctGroupArray[guildcase].processProps[chrt].SP_C;
-		mum_sp = FunctGroupArray[guildcase].processProps[chrt].scaled_mum;
+		C_sp = FunctGroupArray[guildcase].SP_C[chrt];
+		mum_sp = FunctGroupArray[guildcase].scaled_mum[chrt];
 	} else {
-		C_sp = (SN + RN) * FunctGroupArray[guildcase].processProps[chrt].SP_C;
-		mum_sp = (SN + RN) * FunctGroupArray[guildcase].processProps[chrt].scaled_mum;
+		C_sp = (SN + RN) * FunctGroupArray[guildcase].SP_C[chrt];
+		mum_sp = (SN + RN) * FunctGroupArray[guildcase].scaled_mum[chrt];
 	}
 
 	KL_sp = FunctGroupArray[guildcase].speciesParams[KL_id];

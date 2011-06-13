@@ -227,18 +227,27 @@ void Util_XML_Read_Fishery_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 	int fisheryIndex;
 	xmlNodePtr attributeGroup;
 	int index;
+	char *nodeName;
+	char errorString[STRLEN];
+
+
 
 	index = Util_XML_Get_Fishery_Param_Index(FisheryParamsArray, numFisheryParams, paramID);
 	if (verbose)
 		printf("Read fisheries parameters '%s'\n", FisheryParamsArray[index].tag);
 
+	nodeName =  Util_Get_Node_Name(parent);
+	sprintf(errorString, "%s/%s", nodeName, FisheryParamsArray[index].tag);
+
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, FisheryParamsArray[index].tag);
 	if (attributeGroup == NULL)
-		quit("%s/%s attribute group not found in file %s.\n", Util_Get_Node_Name(parent), FisheryParamsArray[index].tag, fileName);
+		quit("%s attribute group not found in file %s.\n", errorString, fileName);
 
 	for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
 		bm->FISHERYprms[fisheryIndex][paramID] = Get_Fisheries_Node_Value(fileName, attributeGroup, index, fisheryIndex, FisheryParamsArray);
 	}
+	free(nodeName);
+
 }
 
 /**
@@ -251,8 +260,9 @@ void Util_XML_Read_Fishery_Param_Int(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	FPTYPE *values = 0;
 	int b;
 	char errorString[STRLEN];
+	char *nodeName =  Util_Get_Node_Name(parent);
 
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), paramName);
+	sprintf(errorString, "%s/%s", nodeName, paramName);
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeGroup == NULL)
 		quit("readFisheryGroupParamXML - %s attribute group not found.\n", errorString);
@@ -271,6 +281,7 @@ void Util_XML_Read_Fishery_Param_Int(MSEBoxModel *bm, char *fileName, xmlNodePtr
 		}
 		free(values);
 	}
+	free(nodeName);
 }
 
 /**
@@ -282,7 +293,9 @@ void Util_XML_Read_Fishery_Param_Double(MSEBoxModel *bm, char *fileName, xmlNode
 	xmlNodePtr attributeGroup;
 	FPTYPE *values = 0;
 	char errorString[STRLEN];
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), paramName);
+	char *nodeName =  Util_Get_Node_Name(parent);
+
+	sprintf(errorString, "%s/%s", nodeName, paramName);
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeGroup == NULL)
@@ -302,6 +315,7 @@ void Util_XML_Read_Fishery_Param_Double(MSEBoxModel *bm, char *fileName, xmlNode
 		}
 		free(values);
 	}
+	free(nodeName);
 }
 
 void Util_XML_Read_Fished_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int check_type, FPTYPE **targetArray, int size) {
@@ -309,7 +323,9 @@ void Util_XML_Read_Fished_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodePt
 	xmlNodePtr attributeGroup;
 	FPTYPE *values = 0;
 	char errorString[STRLEN];
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), paramName);
+	char *nodeName =  Util_Get_Node_Name(parent);
+
+	sprintf(errorString, "%s/%s", nodeName, paramName);
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, paramName);
 	if (attributeGroup == NULL)
@@ -332,6 +348,7 @@ void Util_XML_Read_Fished_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodePt
 			free(values);
 		}
 	}
+	free(nodeName);
 }
 
 void Util_XML_Read_Impacted_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID) {
@@ -340,9 +357,11 @@ void Util_XML_Read_Impacted_Group_Param(MSEBoxModel *bm, char *fileName, xmlNode
 	int index;
 	FPTYPE *values = 0;
 	char errorString[STRLEN];
+	char *nodeName =  Util_Get_Node_Name(parent);
+
 
 	index = Util_XML_Get_Fishery_Param_Index(FisheryGroupParamsArray, numGroupFisheryParams, paramID);
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), FisheryGroupParamsArray[index].tag);
+	sprintf(errorString, "%s/%s", nodeName, FisheryGroupParamsArray[index].tag);
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, FisheryGroupParamsArray[index].tag);
 	if (attributeGroup == NULL)
@@ -365,6 +384,7 @@ void Util_XML_Read_Impacted_Group_Param(MSEBoxModel *bm, char *fileName, xmlNode
 			free(values);
 		}
 	}
+	free(nodeName);
 }
 
 void Util_XML_Read_Fishery_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID) {
@@ -373,10 +393,12 @@ void Util_XML_Read_Fishery_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodeP
 	int index;
 	FPTYPE *values = 0;
 	char errorString[STRLEN];
+	char *nodeName =  Util_Get_Node_Name(parent);
+
 
 	index = Util_XML_Get_Fishery_Param_Index(FisheryGroupParamsArray, numGroupFisheryParams, paramID);
 
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), FisheryGroupParamsArray[index].tag);
+	sprintf(errorString, "%s/%s", nodeName, FisheryGroupParamsArray[index].tag);
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, FisheryGroupParamsArray[index].tag);
 	if (attributeGroup == NULL)
@@ -400,6 +422,7 @@ void Util_XML_Read_Fishery_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodeP
 			free(values);
 		}
 	}
+	free(nodeName);
 }
 
 void Util_XML_Read_Change_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr attributeGroup, char *paramName, int paramID, FPTYPE ***array) {
@@ -411,11 +434,13 @@ void Util_XML_Read_Change_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr att
 		{ "ChangeStart", "ChangePeriod", "ChangeMult" };
 
 	char errorString[STRLEN];
+	char *nodeName =  Util_Get_Node_Name(attributeGroup);
+
 
 
 	for (index = 0; index < 3; index++) {
 
-		sprintf(errorString, "%s/%s", Util_Get_Node_Name(attributeGroup), paramStr[index]);
+		sprintf(errorString, "%s/%s", nodeName, paramStr[index]);
 		groupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeGroup, paramStr[index]);
 		if (groupNode == NULL) {
 			quit("Util_XML_Read_Change_Values attributeNode not found %s\n", errorString);
@@ -435,6 +460,7 @@ void Util_XML_Read_Change_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr att
 			free(values);
 		}
 	}
+	free(nodeName);
 }
 
 void Util_XML_Read_Change_Fished_Groups(MSEBoxModel *bm, char *fileName, xmlNodePtr attributeGroup, char *paramName, int paramID, FPTYPE ****array) {
@@ -445,13 +471,15 @@ void Util_XML_Read_Change_Fished_Groups(MSEBoxModel *bm, char *fileName, xmlNode
 	char *paramStr[] =
 		{ "ChangeStart", "ChangePeriod", "ChangeMult" };
 	char errorString[STRLEN];
+	char *nodeName =  Util_Get_Node_Name(attributeGroup);
+
 
 	for (index = 0; index < 3; index++) {
 
 		if (index == 0)
 			check = integer_check;
 
-		sprintf(errorString, "%s/%s", Util_Get_Node_Name(attributeGroup), paramStr[index]);
+		sprintf(errorString, "%s/%s", nodeName, paramStr[index]);
 		groupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeGroup, paramStr[index]);
 		if (groupNode == NULL) {
 			quit("Util_XML_Read_Change_Fished_Groups attributeNode not found %s\n", errorString);
@@ -477,6 +505,7 @@ void Util_XML_Read_Change_Fished_Groups(MSEBoxModel *bm, char *fileName, xmlNode
 			}
 		}
 	}
+	free(nodeName);
 }
 
 
@@ -486,10 +515,12 @@ void Util_XML_Read_Vert_Fishery_Param(MSEBoxModel *bm, char *fileName, xmlNodePt
 	int index;
 	FPTYPE *values = 0;
 	char errorString[STRLEN];
+	char *nodeName =  Util_Get_Node_Name(parent);
+
 
 	index = Util_XML_Get_Fishery_Param_Index(FisheryGroupParamsArray, numGroupFisheryParams, paramID);
 
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), FisheryGroupParamsArray[index].tag);
+	sprintf(errorString, "%s/%s", nodeName, FisheryGroupParamsArray[index].tag);
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, FisheryGroupParamsArray[index].tag);
 	if (attributeGroup == NULL)
 		quit("Util_XML_Read_Vert_Fishery_Param - %s attribute group not found.\n", errorString);
@@ -511,6 +542,7 @@ void Util_XML_Read_Vert_Fishery_Param(MSEBoxModel *bm, char *fileName, xmlNodePt
 			free(values);
 		}
 	}
+	free(nodeName);
 }
 
 

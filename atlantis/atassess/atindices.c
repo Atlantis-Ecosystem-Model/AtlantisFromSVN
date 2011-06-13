@@ -242,7 +242,6 @@ void Calc_Max_Size(MSEBoxModel *bm, int z, int id) {
 		}
 	}
 
-	//abort();
 	maxlngth = 0;
 	for (i = 0; i < bm->K_num_tot_sp; i++)
 		if (FunctGroupArray[i].isVertebrate == TRUE){
@@ -452,8 +451,8 @@ void Calc_Size_Spectra(MSEBoxModel *bm, int z, int id) {
 			case LG_ZOO:
 
 				// TODO: ZG should be handled separately - need to talk to Beth about this.
-				//if (sp == ZGguild_id) {
-				if (FunctGroupArray[sp].isFished != TRUE){
+				if (sp == ZGguild_id) {
+				//if (FunctGroupArray[sp].isFished != TRUE){
 					pelbin[4][0][z] += samplebiom[sp][z][id];
 					pelbin[4][1][z] += samplebiom[sp][z][id] / (FunctGroupArray[sp].speciesParams[avg_inv_size_id] + TINY);
 				} else {

@@ -959,10 +959,12 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	Setup_Change_Indicies(bm, bm->tsSizeChange, size_scale_id);
 	Setup_Change_Indicies(bm, bm->tsGrowthRateChange, mum_scale_id);
 	Setup_Change_Indicies(bm, bm->tsFSPBChange, FSPB_scale_id);
-	for(sp = 0; sp < bm->K_num_vert_sp; sp++){
-		for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
-			FunctGroupArray[sp].processProps[cohort].scaled_mum = FunctGroupArray[sp].processProps[cohort].mum;
-			FunctGroupArray[sp].scaled_FSPB[cohort] = FunctGroupArray[sp].FSPB[cohort];
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isVertebrate == TRUE){
+			for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
+				FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort];
+				FunctGroupArray[sp].scaled_FSPB[cohort] = FunctGroupArray[sp].FSPB[cohort];
+			}
 		}
 	}
 
@@ -2592,9 +2594,9 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 
 					spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat] = prey_avail;
 
-					//					if(predatorGuildID == BGguild_id  && cohort == 0 && preyGuildID == PSguild_id)
-					//						fprintf(bm->logFile, "after spPreyAvail %s %d %s = %e\n", FunctGroupArray[predatorGuildID].groupCode, cohort, FunctGroupArray[preyGuildID].groupCode,
-					//							spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat]);
+//					if(predatorGuildID == BFDguild_id  && cohort == 0 && preyGuildID == PBguild_id)
+//						fprintf(bm->logFile, "after spPreyAvail %s %d %s = %e, prey_avail = %e\n", FunctGroupArray[predatorGuildID].groupCode, cohort, FunctGroupArray[preyGuildID].groupCode,
+//							spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat], prey_avail);
 
 					/* If the group eats detritus then set the isDetritusEater flag to true */
 					if (prey_avail > 0.0 && (FunctGroupArray[preyGuildID].invert_type == LAB_DET || FunctGroupArray[preyGuildID].invert_type == REF_DET)) {
@@ -2604,7 +2606,6 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 	}
-	//abort();
 }
 
 static void Set_Default_Species_Values(MSEBoxModel *bm, FILE *llogfp) {

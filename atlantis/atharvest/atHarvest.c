@@ -219,7 +219,6 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 			}
 		}
 	}
-	//abort();
 	return;
 }
 /**
@@ -373,7 +372,6 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 		} else
 			do_debug_econ_orig = 0;
 	}
-
 	//fprintf(llogfp,"Time: %e, %s, do_debug_orig: %d (debug: %d which_check: %s, checkbox: %d, checkstart: %e, checkstop: %e\n",
 	//	bm->dayt, bm->spNAME[guildcase], do_debug_orig, bm->debug, bm->spNAME[bm->which_check], bm->checkbox, bm->checkstart, bm->checkstop);
 
@@ -532,8 +530,11 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 			continue;
 		}
 
-		//if(do_debug)
-		//fprintf(llogfp, "Catch Outcomes %s:%d SPtoFC = %.20e\n", FunctGroupArray[sp].groupCode, chrt, SPtoFC);
+		if(do_debug){
+			//fprintf(llogfp, "Catch Outcomes %s:%d SPtoFC = %.20e\n", FunctGroupArray[sp].groupCode, chrt, SPtoFC);
+			fprintf(llogfp, "Time: %e %s Catch Outcomes %s:%d SPtoFC = %.20e\n",
+								bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, chrt, SPtoFC);
+		}
 
 		/* Fisheries discarding - assumes all discards are dead
 		 * This is the proportion caught that is discarded
@@ -1624,7 +1625,6 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 					if (FunctGroupArray[sp].isTAC == TRUE) {
 						for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 							TotCumCatch[sp][nf] += bm->Catch[ij][sp][nf][k];
-							//fprintf(llogfp, "TotCumCatch[%d][%d] = %e\n", sp, nf, TotCumCatch[sp][nf]);
 						}
 					}
 				}

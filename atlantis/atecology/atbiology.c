@@ -854,7 +854,6 @@ static void Copy_WC_Tracers(MSEBoxModel *bm, FPTYPE *localWCTracers, FPTYPE *loc
 
 		localWCFlux[i] = 0;
 	}
-	//abort();
 }
 /**
  *	\brief Set the localSed and sedFlux values.

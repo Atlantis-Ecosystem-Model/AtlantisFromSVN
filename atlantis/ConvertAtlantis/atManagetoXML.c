@@ -550,6 +550,26 @@ void ManagementEffortXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 			"0 - 155000");
 }
 
+void PortXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
+
+	char *fisheryStr;
+	int fisheryIndex;
+	if(strcmp(str, "ports_x") == 0 || strcmp(str, "ports_y") == 0 ||
+			strcmp(str, "ports_start") == 0 || strcmp(str, "ports_end") == 0 ||
+			strcmp(str, "ports_pop") == 0	|| strcmp(str, "ports_markets") == 0
+			|| strcmp(str, "ports_popchange") == 0 || strcmp(str, "ports_popnumchange") == 0 )
+		return;
+
+	fisheryStr = strchr(str, '_');
+	fisheryStr++;
+	while (strchr(fisheryStr, '_') != NULL) {
+		fisheryStr = strchr(fisheryStr, '_');
+		fisheryStr++;
+	}
+	fisheryIndex = Util_Get_Fishery_Index(bm, fisheryStr);
+	Util_XML_Set_Node_Value(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[fisheryIndex].fisheryCode, valueStr);
+}
+
 void PortIndexXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode, childGroupingNode;
@@ -561,15 +581,16 @@ void PortIndexXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlN
 			fileName,
 			groupingNode,
 			"FisheryPort",
-			"^ports_.*[A-Z]{2,}",
+			"^ports_.*",
 			"Vectors indicating which ports each fishery can operate from initially (other ports may be activated using the flagnewport option in the switch and flag section at the top of the file). \n1 = from the port, 0 = not active from the port. \nThe list of ports are listed at the top of the parameter file - there must be as many entries as there are ports (K_num_ports)",
-			"", BOOLEANARRAY, bm->K_num_ports, TRUE, createFisheryXMLNodes, FisheryLastXMLFunction);
+			"", BOOLEANARRAY, bm->K_num_ports, TRUE, createFisheryXMLNodes, PortXMLFunction);
 
 	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Location_And_Timing",
 			"Port location and timing parameters - there must be as many entries as there are ports (K_num_ports).", "", "");
 	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "ports_x", "X coordinate (in metres as in model space)", "", FLOAT);
 	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "ports_y", "Y coordinate (in metres as in model space)", "", FLOAT);
 	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "ports_start", "Time port first used (days from model start time)", "d", INTEGER);
+	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "ports_end", "Time port last used (days from model start time)", "d", INTEGER);
 	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "ports_pop", "Population of each port (numbers as of 2001)", "People", INTEGER);
 	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "ports_markets", "Which market is feed by each port (for economic model)", "", BOOLEAN);
 	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "k_proprecfish", "The proportion of the population who fish recreationally", "", FLOAT, "0.20");

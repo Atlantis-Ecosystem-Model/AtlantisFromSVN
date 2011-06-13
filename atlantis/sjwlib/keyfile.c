@@ -29,12 +29,13 @@
 
 
 int keyprm_verbose = 0;
-void (*keyprm_errfn)(char *format, ...) = quit;
+//void (*keyprm_errfn)(char *format, ...) = quit;
 int keyprm_case_sensitive = 1;
 
 #define STRCMP(a,b) ((keyprm_case_sensitive) ? strcmp(a,b) : strcasecmp(a,b))
 #define STRNCMP(a,b,l) ((keyprm_case_sensitive) ? strncmp(a,b,l) : strncasecmp(a,b,l))
 
+//keyprm_errfn
 /** Set the behavior of the key finding routines
   * if a key is not found.
   *

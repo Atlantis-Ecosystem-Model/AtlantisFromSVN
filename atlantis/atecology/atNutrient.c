@@ -245,17 +245,6 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, Box
 
 	switch (processType) {
 	case WC:
-
-//		fprintf(bm->logFile, "boxLayerInfo->DONremin = %.20e\n",boxLayerInfo->DONremin);
-//		fprintf(bm->logFile, "FunctGroupArray[LabDetIndex].invertProps->remin  = %.20e\n",FunctGroupArray[LabDetIndex].invertProps->remin );
-//		fprintf(bm->logFile, "FunctGroupArray[RefDetIndex].invertProps->remin = %.20e\n", FunctGroupArray[RefDetIndex].invertProps->remin);
-//
-//		fprintf(bm->logFile, "FunctGroupArray[pelagicBactIndex].processProps[0].releaseNH= %.20e\n", FunctGroupArray[pelagicBactIndex].processProps[0].releaseNH);
-//		fprintf(bm->logFile, " FunctGroupArray[pelagicBactIndex].invertProps->nitrif = %.20e\n",  FunctGroupArray[pelagicBactIndex].invertProps->nitrif);
-//
-//		fprintf(bm->logFile, "WC - boxLayerInfo->NutsProd[wc_id][NH_id] = %.20e\n", boxLayerInfo->NutsProd[wc_id][NH_id]);
-//		fprintf(bm->logFile, "boxLayerInfo->NutsLost[wc_id][NH_id] = %.20e\n", boxLayerInfo->NutsLost[wc_id][NH_id]);
-
 		gain = boxLayerInfo->DONremin + FunctGroupArray[LabDetIndex].invertProps->remin + FunctGroupArray[RefDetIndex].invertProps->remin
 				+ FunctGroupArray[pelagicBactIndex].processProps[0].releaseNH;
 		loss = FunctGroupArray[pelagicBactIndex].invertProps->nitrif;
@@ -263,8 +252,6 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, Box
 		boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] = gain - loss + boxLayerInfo->NutsProd[wc_id][NH_id]
 				- boxLayerInfo->NutsLost[wc_id][NH_id];
 
-		//fprintf(bm->logFile, "NH3 = %.20e\n",boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex]);
-//		abort();
 		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][wc_id][DiagnostNH_id] = gain - loss;
 		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][wc_id][DiagnostNH_id] = boxLayerInfo->localWCFlux[NH3_i];
 

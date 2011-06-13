@@ -47,8 +47,8 @@ void df_ascii_free(Datafile *df);
 
 void df_alloc_data_records(Datafile *df, Variable *v, int nrecs);
 void df_free_data_records(Datafile *df, Variable *v);
-FPTYPE* df_alloc_data(Datafile *df, Variable *v);
-void df_free_data(Datafile *df, Variable *v, FPTYPE *data);
+double* df_alloc_data(Datafile *df, Variable *v);
+void df_free_data(Datafile *df, Variable *v, double *data);
 void df_read_data(Datafile *df, Variable *v, int rec);
 void df_left_shift_data(Datafile *df, Variable *v, int nrecs);
 void df_right_shift_data(Datafile *df, Variable *v, int nrecs);
@@ -160,7 +160,7 @@ void dfSetRecord(Datafile *df, int varid) {
 	Variable *rv = NULL;
 	int recdimid = -1;
 	int i, n;
-	FPTYPEINPUT *data;
+	double *data;
 
 	/* Check if this is a valid variable */
 	if ((varid < 0) && (varid >= df->nv))
@@ -180,8 +180,8 @@ void dfSetRecord(Datafile *df, int varid) {
 	if (df->type == DFT_NETCDF) {
 		if (rv->data != NULL)
 			free(rv->data);
-		rv->data = (FPTYPE *) malloc(sizeof(FPTYPE) * df->dimensions[recdimid].size);
-		data = (FPTYPEINPUT *) malloc(sizeof(FPTYPEINPUT) * df->dimensions[recdimid].size);
+		rv->data = (double *) malloc(sizeof(double) * df->dimensions[recdimid].size);
+		data = (double *) malloc(sizeof(double) * df->dimensions[recdimid].size);
 		//nc_get_var_double(df->ncid, varid, rv->data);
 		nc_get_var_double(df->ncid, varid, data);
 		for(n = 0; n < (int)df->dimensions[recdimid].size; n++){
@@ -238,7 +238,7 @@ void dfSetRecord(Datafile *df, int varid) {
  * @param after index value just after record specified
  * @param frac fraction of record interval
  */
-int dfFindRecord(Datafile *df, FPTYPE r, int *before, int *after, FPTYPE *frac) {
+int dfFindRecord(Datafile *df, double r, int *before, int *after, double *frac) {
 	int imid;
 	int ilow = 0;
 	int ihigh = df->nrecords - 1;
@@ -289,7 +289,7 @@ int dfFindRecord(Datafile *df, FPTYPE r, int *before, int *after, FPTYPE *frac) 
  * @param before index value just before record specified
  * @param after index value just after record specified
  */
-int dfFindTime(Datafile *df, FPTYPE r, int rwind, FPTYPE *newt) {
+int dfFindTime(Datafile *df, double r, int rwind, double *newt) {
 	int ilow = 0;
 	int ihigh = df->nrecords - 1;
 
@@ -309,8 +309,8 @@ int dfFindTime(Datafile *df, FPTYPE r, int rwind, FPTYPE *newt) {
 			return (0);
 		} else {
 			/* If not in range and use cycling of forcing then recycle */
-			FPTYPE lengthdf = df->records[ihigh] - df->records[ilow];
-			FPTYPE leftover = floor(r / lengthdf);
+			double lengthdf = df->records[ihigh] - df->records[ilow];
+			double leftover = floor(r / lengthdf);
 
 			*newt = r - leftover * df->records[ilow];
 			return (1);
@@ -733,8 +733,8 @@ void dfPrintInfo(Datafile *df, FILE *fp, int level) {
 	fprintf(fp, "Data file: %s\n", df->name);
 	if ((df->nrecords > 0) && (df->records != NULL)) {
 		fprintf(fp, "Units %s\n", df->rec_units);
-		fprintf(fp, "Starts=%.12Lg - ", df->records[0]);
-		fprintf(fp, "Ends=%.12Lg\n", df->records[last]);
+		fprintf(fp, "Starts=%.12g - ", df->records[0]);
+		fprintf(fp, "Ends=%.12g\n", df->records[last]);
 
 		if (level > 2) {
 			for (i = 0; i < df->na; ++i) {
@@ -903,9 +903,9 @@ void dfPrintInfo(Datafile *df, FILE *fp, int level) {
  *
  * @see dfGetNumDimensions
  */
-FPTYPE dfGetDataValue(Datafile *df, Variable *v, int record, int *is) {
+double dfGetDataValue(Datafile *df, Variable *v, int record, int *is) {
 	int ri = record - v->start_record;
-	FPTYPE val = 0.0;
+	double val = 0.0;
 
 	if (ri < 0)
 		ri = 0;
@@ -1222,8 +1222,8 @@ void df_ascii_read(FILE *fp, Datafile *df) {
 		df->variables[i].start_record = 0;
 		df->variables[i].nrecords = 1;
 		df->variables[i].dim_as_record = 0;
-		df->variables[i].data = (FPTYPE*) malloc(df->dimensions[0].size
-				* sizeof(FPTYPE));
+		df->variables[i].data = (double*) malloc(df->dimensions[0].size
+				* sizeof(double));
 	}
 
 	/* Read data */
@@ -1321,8 +1321,8 @@ void df_netcdf_read_attrib(Datafile *df, int varid, int attnum, Attribute *a) {
 			break;
 
 		case NC_DOUBLE:
-//			a->value = (void*) malloc(sizeof(FPTYPE) * a->n);
-//			nc_get_att_double(df->ncid, varid, a->name, (FPTYPE*) a->value);
+//			a->value = (void*) malloc(sizeof(double) * a->n);
+//			nc_get_att_double(df->ncid, varid, a->name, (double*) a->value);
 			a->value = (void*) malloc(sizeof(double) * a->n);
 			nc_get_att_double(df->ncid, varid, a->name, (double*) a->value);
 			a->type = AT_DOUBLE;
@@ -1390,19 +1390,19 @@ void df_alloc_data_record(Datafile *df, Variable *v, int r) {
 	}
 }
 
-FPTYPE* df_alloc_data(Datafile *df, Variable *v) {
-	FPTYPE *data = 0;
+double* df_alloc_data(Datafile *df, Variable *v) {
+	double *data = 0;
 
 	switch (v->nd) {
 	case 0:
-		data = (FPTYPE*) malloc(sizeof(FPTYPE) * v->nrecords);
+		data = (double*) malloc(sizeof(double) * v->nrecords);
 		break;
 
 	case 1:
 	case 2:
 	case 3:
 	case 4:
-		data = (FPTYPE*) malloc(sizeof(FPTYPE *) * v->nrecords);
+		data = (double*) malloc(sizeof(double *) * v->nrecords);
 		break;
 
 	default:
@@ -1542,7 +1542,7 @@ void df_read_data(Datafile *df, Variable *v, int r) {
 /* Shift the data to the left by nrec places */
 void df_left_shift_data(Datafile *df, Variable *v, int nrecs) {
 	int i;
-	FPTYPE *newdata = df_alloc_data(df, v);
+	double *newdata = df_alloc_data(df, v);
 
 	for (i = 0; i < v->nrecords; ++i) {
 		int j = (i - nrecs + v->nrecords) % v->nrecords;
@@ -1554,19 +1554,19 @@ void df_left_shift_data(Datafile *df, Variable *v, int nrecs) {
 			break;
 
 		case 1:
-			((FPTYPE**) newdata)[j] = VAR_1D(v)[i];
+			((double**) newdata)[j] = VAR_1D(v)[i];
 			break;
 
 		case 2:
-			((FPTYPE***) newdata)[j] = VAR_2D(v)[i];
+			((double***) newdata)[j] = VAR_2D(v)[i];
 			break;
 
 		case 3:
-			((FPTYPE****) newdata)[j] = VAR_3D(v)[i];
+			((double****) newdata)[j] = VAR_3D(v)[i];
 			break;
 
 		case 4:
-			((FPTYPE*****) newdata)[j] = VAR_4D(v)[i];
+			((double*****) newdata)[j] = VAR_4D(v)[i];
 			break;
 		}
 	}
@@ -1578,7 +1578,7 @@ void df_left_shift_data(Datafile *df, Variable *v, int nrecs) {
 /* Shift the data to the right by nrec places */
 void df_right_shift_data(Datafile *df, Variable *v, int nrecs) {
 	int i;
-	FPTYPE *newdata = df_alloc_data(df, v);
+	double *newdata = df_alloc_data(df, v);
 
 	for (i = 0; i < v->nrecords; ++i) {
 		int j = (i + nrecs + v->nrecords) % v->nrecords;
@@ -1590,19 +1590,19 @@ void df_right_shift_data(Datafile *df, Variable *v, int nrecs) {
 			break;
 
 		case 1:
-			((FPTYPE**) newdata)[j] = VAR_1D(v)[i];
+			((double**) newdata)[j] = VAR_1D(v)[i];
 			break;
 
 		case 2:
-			((FPTYPE***) newdata)[j] = VAR_2D(v)[i];
+			((double***) newdata)[j] = VAR_2D(v)[i];
 			break;
 
 		case 3:
-			((FPTYPE****) newdata)[j] = VAR_3D(v)[i];
+			((double****) newdata)[j] = VAR_3D(v)[i];
 			break;
 
 		case 4:
-			((FPTYPE*****) newdata)[j] = VAR_4D(v)[i];
+			((double*****) newdata)[j] = VAR_4D(v)[i];
 			break;
 		}
 	}
@@ -1654,35 +1654,35 @@ void df_shift_data(Datafile *df, Variable *v, int nrecs) {
 			/* Swap the values or addresses */
 			switch (v->nd) {
 			case 0: {
-				FPTYPE tmp = v->data[j];
+				double tmp = v->data[j];
 				v->data[j] = v->data[i];
 				v->data[i] = tmp;
 			}
 				break;
 
 			case 1: {
-				FPTYPE *tmp = VAR_1D(v)[j];
+				double *tmp = VAR_1D(v)[j];
 				VAR_1D(v)[j] = VAR_1D(v)[i];
 				VAR_1D(v)[i] = tmp;
 			}
 				break;
 
 			case 2: {
-				FPTYPE **tmp = VAR_2D(v)[j];
+				double **tmp = VAR_2D(v)[j];
 				VAR_2D(v)[j] = VAR_2D(v)[i];
 				VAR_2D(v)[i] = tmp;
 			}
 				break;
 
 			case 3: {
-				FPTYPE ***tmp = VAR_3D(v)[j];
+				double ***tmp = VAR_3D(v)[j];
 				VAR_3D(v)[j] = VAR_3D(v)[i];
 				VAR_3D(v)[i] = tmp;
 			}
 				break;
 
 			case 4: {
-				FPTYPE ****tmp = VAR_4D(v)[j];
+				double ****tmp = VAR_4D(v)[j];
 				VAR_4D(v)[j] = VAR_4D(v)[i];
 				VAR_4D(v)[i] = tmp;
 			}

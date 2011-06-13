@@ -332,11 +332,11 @@ static void Scale_Growth_Rate(MSEBoxModel *bm){
 						scalar = tsEval(bm->tsGrowthRateChange, scale_index, bm->t);
 
 						if(fabs(scalar - 1.0) > 1e-100){
-							FunctGroupArray[sp].processProps[cohort].scaled_mum = FunctGroupArray[sp].processProps[cohort].mum * scalar;
+							FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort] * scalar;
 							if((bm->dayt > bm->checkstart) && (bm->debug == debug_mum)){
 								fprintf(bm->logFile, "Time: %e, Growth Rate %s:%d - %e scaled by %e. Final growth rate = %e\n",
-									bm->dayt, FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].processProps[cohort].mum, scalar,
-									FunctGroupArray[sp].processProps[cohort].scaled_mum);
+									bm->dayt, FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].mum[cohort], scalar,
+									FunctGroupArray[sp].scaled_mum[cohort]);
 							}
 						}
 					}

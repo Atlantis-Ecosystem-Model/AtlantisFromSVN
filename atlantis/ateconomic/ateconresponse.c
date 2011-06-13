@@ -882,6 +882,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp) {
 		fprintf(llogfp, "Time: %e allocating catch to subfleets\n", bm->dayt);
 	}
 
+	totval = 0;
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
 
@@ -1014,6 +1015,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp) {
 					/* Update spatial Value Per Unit Effort - for use with deemed value behavioural changes */
 					oldVpue = bm->SpatialVPUE[nf][ns][bm->MofY][b];
 					newVpue = totval / (bm->Effort_hdistrib[b][nf][today_effort] + small_num);
+
 					bm->SpatialVPUE[nf][ns][bm->MofY][b] = bm->SUBFLEET_ECONprms[nf][ns][flexweight_id] * (newVpue - oldVpue) + oldVpue;
 
 				}
@@ -1081,16 +1083,17 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp) {
 
 					/* Update expected catch, discards and CPUE */
 					cpueval = 0;
+
 					if (bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] > 0) {
 						for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 							if (FunctGroupArray[sp].isFished == TRUE) {
 								/* If can't catch the group skip ahead */
-								if (!bm->SP_FISHERYprms[sp][nf][q_id])
+								if (!bm->SP_FISHERYprms[sp][nf][q_id]){
 									continue;
+								}
 
 								/**/
-								if (((bm->debug == debug_econ) || (bm->debug == debug_effort) || (bm->debug == debug_econeffort))
-										&& (bm->dayt > bm->checkstart)) {
+								if(do_debug){
 									fprintf(llogfp, "Time: %e, %s-%d %s BlackBookExpect: %e effDis: %e, BoatCatch: %e\n", bm->dayt,
 											FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode,
 											bm->BlackBook[nf][ns][sp][bm->lastMofY][expect_id], bm->SUBFLEET_ECONprms[nf][ns][effortDiscount_id],
@@ -1232,11 +1235,11 @@ void Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp) {
 					/* Reset TripCatch for the new trip */
 					bm->TripCatch[sp][nf] = 0.0;
 
-					/*
-					 if(do_debug) */
-					 fprintf(llogfp, "Time: %e, fishery: %s, sp: %s, totallowedcatch: %e (orig: %e), TotCumCatch: %e, catch_allowed: %e, trip_lim: %e (tripcatch: %e)\n",
-					 bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, totallowedcatch, quotabit, totCumCatch, bm->SP_FISHERYprms[sp][nf][catch_allowed], bm->SP_FISHERYprms[sp][nf][trip_lim_id], bm->TripCatch[sp][nf]);
-					 //}
+					/* */
+					 if(do_debug){
+						 fprintf(llogfp, "Time: %e, fishery: %s, sp: %s, totallowedcatch: %e (orig: %e), TotCumCatch: %e, catch_allowed: %e, trip_lim: %e (tripcatch: %e)\n",
+								 bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, totallowedcatch, quotabit, totCumCatch, bm->SP_FISHERYprms[sp][nf][catch_allowed], bm->SP_FISHERYprms[sp][nf][trip_lim_id], bm->TripCatch[sp][nf]);
+					 }
 					/* */
 				}
 			}

@@ -70,8 +70,10 @@
 #include "gridlib.h"
 
 /* Prototypes */
+
 void	quit(char *format, ...);
 void	warn(char *format, ...);
+void (*keyprm_errfn)(char *format, ...);// = quit;
 void	dspline(FPTYPE *x, FPTYPE *y, long n, int derivspec,
 		FPTYPE start_deriv, FPTYPE end_deriv, FPTYPE *ydd);
 void	dsplint(FPTYPE *xa, FPTYPE *ya, FPTYPE *ydd, long n, FPTYPE x,

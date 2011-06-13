@@ -1856,12 +1856,6 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 	PREYinfo[RefDetIndex][wc_id] = PREYinfo[RefDetIndex][wc_id] * boxLayerInfo->DRscale;
 	PREYinfo[LabDetIndex][sed_id] = PREYinfo[LabDetIndex][sed_id] * boxLayerInfo->sDLscale;
 
-//	fprintf(bm->logFile, "PREYinfo[LabDetIndex][wc_id] = %.20e\n",PREYinfo[LabDetIndex][wc_id]);
-//	fprintf(bm->logFile, "PREYinfo[MAinv_id] = %e\n",PREYinfo[MAguild_id][WC]);
-//	fprintf(bm->logFile, "FunctGroupArray[guild].totNTracers[0] = %d\n", FunctGroupArray[MAguild_id].totNTracers[0]);
-//	abort();
-
-
 	/* Check that the prey values are finite */
 	Check_Prey_Is_Finite(bm, llogfp, habitat_type);
 
@@ -2554,7 +2548,6 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 	free1d(initialSedBiomass);
 	free1d(initialEpiBiomass);
 	free1d(initialWaterBiomass);
-	//abort();
 }
 
 /**

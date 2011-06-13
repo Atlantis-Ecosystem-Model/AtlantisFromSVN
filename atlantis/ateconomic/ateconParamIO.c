@@ -72,10 +72,13 @@ void readEconIndicatorParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 	FPTYPE *values = 0;
 	int ns;
 	char errorString[STRLEN];
+	char *nodeName;
+
+	nodeName =  Util_Get_Node_Name(parent);
 
 	index = Util_XML_Get_Fishery_Param_Index(econIndicatorInputs, numEconIndicators, paramID);
 
-	sprintf(errorString, "%s/%s", Util_Get_Node_Name(parent), econIndicatorInputs[index].tag);
+	sprintf(errorString, "%s/%s", nodeName, econIndicatorInputs[index].tag);
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, econIndicatorInputs[index].tag);
 	if (attributeGroup == NULL)
 		quit("readEconIndicatorParamXML - %s attribute group not found.\n", errorString);
@@ -94,8 +97,8 @@ void readEconIndicatorParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 			bm->SUBFLEET_ECONprms[fisheryIndex][ns][paramID] = values[ns];
 		}
 		free(values);
-
 	}
+	free(nodeName);
 }
 
 //sprintf(EconIndicatorInputNames[nboat_id], "%s", "nboat");
@@ -161,7 +164,7 @@ void Read_Economic_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	bm->sp_by_sp = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "sp_by_sp");
 	bm->flagLease = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "flagLease");
 	bm->yr_horizon = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "yr_horizon");
-	bm->interest_rate = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, no_checking, "interest_rate");
+	bm->interest_rate = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, no_checking, "interest_rate");
 
 	bm->hist_only = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "hist_only");
 	bm->hist_only_timeout = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "hist_only_timeout");
@@ -550,7 +553,6 @@ void Read_Own_Quota_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 				}
 				for (i = 0; i < bm->K_num_fisheries; i++) {
 					bm->QuotaAlloc[i][index][sp][owned_id] = values[i];
-
 				}
 				free(values);
 			}
@@ -600,7 +602,7 @@ void Read_Black_Book_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 		}
 	}
 
-	subGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, groupingNode, "SpatialBlackBook");
+	subGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, groupingNode, "SpatialEffortBlackBook");
 	if (subGroupingNode == NULL)
 		quit("Read_Black_Book_XML: TemporalBlackBook attribute group not found in input file %s.\n", fileName);
 
@@ -614,10 +616,10 @@ void Read_Black_Book_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 		}
 		attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, subGroupingNode, FisheryArray[fisheryIndex].fisheryCode);
 		if (attributeNode == NULL)
-			quit("SpatialBlackBook/%s attribute group not found.\n", FisheryArray[fisheryIndex].fisheryCode);
+			quit("SpatialEffortBlackBook/%s attribute group not found.\n", FisheryArray[fisheryIndex].fisheryCode);
 
 		for (monthIndex = 0; monthIndex < 12; monthIndex++) {
-			sprintf(errorString, "SpatialBlackBook/%s/%s", FisheryArray[fisheryIndex].fisheryCode, monthStrings[monthIndex]);
+			sprintf(errorString, "SpatialEffortBlackBook/%s/%s", FisheryArray[fisheryIndex].fisheryCode, monthStrings[monthIndex]);
 			monthNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeNode, monthStrings[monthIndex]);
 			if (monthNode == NULL)
 				quit("%s attribute group not found.\n", errorString);
@@ -629,6 +631,37 @@ void Read_Black_Book_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 				}
 				for (i = 0; i < bm->nbox; i++) {
 					bm->SpatialBlackBook[fisheryIndex][index][monthIndex][i][hist_id] = values[i];
+				}
+				free(values);
+			}
+		}
+	}
+
+	subGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, groupingNode, "SpatialCPUEBlackBook");
+	if (subGroupingNode == NULL)
+		quit("Read_Black_Book_XML: TemporalBlackBook attribute group not found in input file %s.\n", fileName);
+
+	for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
+		attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, subGroupingNode, FisheryArray[fisheryIndex].fisheryCode);
+		if (attributeNode == NULL)
+			quit("SpatialCPUEBlackBook/%s attribute group not found.\n", FisheryArray[fisheryIndex].fisheryCode);
+
+		for (monthIndex = 0; monthIndex < 12; monthIndex++) {
+			sprintf(errorString, "SpatialCPUEBlackBook/%s/%s", FisheryArray[fisheryIndex].fisheryCode, monthStrings[monthIndex]);
+			monthNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeNode, monthStrings[monthIndex]);
+			if (monthNode == NULL)
+				quit("%s attribute group not found.\n", errorString);
+
+			for (index = 0; index < bm->K_max_num_subfleet; index++) {
+				sprintf(str, "sub%d", index + 1);
+				if(Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, monthNode, no_checking, str, &values, bm->nbox) == FALSE){
+					quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str, fileName);
+				}
+				for (i = 0; i < bm->nbox; i++) {
+					bm->SpatialCPUE[fisheryIndex][index][monthIndex][i] = values[i];
+
+					/* Start with VPUE matching CPUE */
+					bm->SpatialVPUE[fisheryIndex][index][monthIndex][i] = bm->SpatialCPUE[fisheryIndex][index][monthIndex][i];
 				}
 				free(values);
 			}

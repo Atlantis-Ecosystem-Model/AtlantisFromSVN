@@ -201,26 +201,6 @@ typedef struct {
     FPTYPE uptakeNH;
     //FPTYPE uptakeNO;
 
-	//note: These can't be loaded into the cohort species params as there are 10 cohort values for the verts.
-    FPTYPE C_T15;
-    FPTYPE SP_C;
-    FPTYPE mum_T15;
-    FPTYPE mum;			 /**<Max growth rate */
-    FPTYPE scaled_mum;
-
-    //* These are per day values like those in the original code for the vertebrates.
-    /* The original code stored the invert values per second and the verts in per day values
-     * Then in the Eat code the verts were converted to values per second but the movement and Estimate_Other_AssessPrm
-     * code uses the clearance and max growth rate values in growth per day!
-     * I was getting rounding issues when i changed the code to just store in values per second and then
-     * multiple by number of seconds in a day in the movement and Estimate_Other_AssessPrm code. So to fix this for now
-     * i'll store the values in value per second and value per day.
-     */
-	FPTYPE C_T15_per_day;
-	FPTYPE SP_C_per_day;
-	FPTYPE mum_T15_per_day;
-	FPTYPE mum_per_day;			 /**<Primary producer growth */
-
 
 	/* Size of fish eating invertebrates (needed here as required in ecology
 	 * and assessment libraries
@@ -392,6 +372,26 @@ typedef struct {
      *
      */
     FPTYPE ***pSPEat;
+
+	//note: These can't be loaded into the cohort species params as there are 10 cohort values for the verts.
+    FPTYPE *C_T15;
+    FPTYPE *SP_C;
+    FPTYPE *mum_T15;
+    FPTYPE *mum;			 /**<Max growth rate */
+    FPTYPE *scaled_mum;
+
+    //* These are per day values like those in the original code for the vertebrates.
+    /* The original code stored the invert values per second and the verts in per day values
+     * Then in the Eat code the verts were converted to values per second but the movement and Estimate_Other_AssessPrm
+     * code uses the clearance and max growth rate values in growth per day!
+     * I was getting rounding issues when i changed the code to just store in values per second and then
+     * multiple by number of seconds in a day in the movement and Estimate_Other_AssessPrm code. So to fix this for now
+     * i'll store the values in value per second and value per day.
+     */
+	FPTYPE *C_T15_per_day;
+	FPTYPE *SP_C_per_day;
+	FPTYPE *mum_T15_per_day;
+	FPTYPE *mum_per_day;			 /**<Primary producer growth */
 
     /**
 	 * Migration parameters. These are stored per cohort for each of the groups that migrate.

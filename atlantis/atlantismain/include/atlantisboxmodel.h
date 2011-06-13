@@ -1520,7 +1520,7 @@ enum {
 
 };
 
-#define K_sub_fleet_reporting dv_ind_id /* Number of entries that will be reported on (so doesn't report tol_debt onwards) */
+#define K_sub_fleet_reporting tol_debt_id /* Number of entries that will be reported on (so doesn't report tol_debt onwards) */
 #define K_ecolharvest_indicators 9
 
 /* For ecological/harvets vs economic index matchup

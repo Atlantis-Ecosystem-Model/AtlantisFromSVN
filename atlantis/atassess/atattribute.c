@@ -491,9 +491,7 @@ void Charismatic_Attributes(MSEBoxModel *bm, FILE *ofp) {
 						stockinfo[seat_id][sp][z][attrib_id] += raw * samplearea[bb];
 					}
 				}
-				//abort();
 			}
-			//abort();
 		}
 
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -737,6 +735,11 @@ void Fisheries_Attributes(MSEBoxModel *bm, FILE *ofp) {
 							individVERTinfo[icatchnums_id][i][sp][z][attrib_id] = sizebins[sizecatchnums_id][sp][z][i][1][attrib_id]
 									/ (totnums[totcatchnums_id][sp][z] + TINY);
 
+
+							fprintf(bm->logFile, "individVERTinfo[icatchnums_id][i][sp][z][attrib_id] = %e\n", individVERTinfo[icatchnums_id][i][sp][z][attrib_id]);
+							fprintf(bm->logFile, "sizebins[sizecatchnums_id][sp][z][i][1][attrib_id] = %e\n",sizebins[sizecatchnums_id][sp][z][i][1][attrib_id]);
+							fprintf(bm->logFile, "totnums[totcatchnums_id][sp][z] = %e\n", totnums[totcatchnums_id][sp][z]);
+
 							/* Size distribution of discards */
 							individVERTinfo[idiscards_id][i][sp][z][attrib_id] = sizebins[sizediscardnums_id][sp][z][i][1][attrib_id]
 									/ (totnums[totdiscardnums_id][sp][z] + TINY);
@@ -906,13 +909,23 @@ void Fish_Attributes(MSEBoxModel *bm, FILE *ofp) {
 						if (step1 > 0)
 							individVERTinfo[iweight_id][i][sp][z][attrib_id] = step1;
 
+
 						/* Numbers in the catch */
 						stockinfo[scatchnums_id][sp][z][attrib_id] += stockinfo[stotcatch_id][sp][z][attrib_id]
 								* individVERTinfo[icatchnums_id][sp][i][z][attrib_id] / (individVERTinfo[iweight_id][i][sp][z][attrib_id] + TINY);
 
+
+						fprintf(bm->logFile, "stockinfo[stotcatch_id][sp][z][attrib_id] = %e\n", stockinfo[stotcatch_id][sp][z][attrib_id]);
+						fprintf(bm->logFile, "individVERTinfo[icatchnums_id][sp][i][z][attrib_id] = %e\n", individVERTinfo[icatchnums_id][sp][i][z][attrib_id]);
+						fprintf(bm->logFile, "individVERTinfo[iweight_id][i][sp][z][attrib_id] = %e\n", individVERTinfo[iweight_id][i][sp][z][attrib_id]);
+						fprintf(bm->logFile, "stockinfo[scatchnums_id][sp][z][attrib_id] = %e\n",stockinfo[scatchnums_id][sp][z][attrib_id]);
 						/* Numbers in the discards */
 						stockinfo[sdiscardnums_id][sp][z][attrib_id] += stockinfo[sdiscards_id][sp][z][attrib_id]
 								* individVERTinfo[idiscards_id][i][sp][z][attrib_id] / (individVERTinfo[iweight_id][i][sp][z][attrib_id] + TINY);
+
+						fprintf(bm->logFile, "stockinfo[sdiscards_id][sp][z][attrib_id] = %e\n",stockinfo[sdiscards_id][sp][z][attrib_id]);
+						fprintf(bm->logFile, "individVERTinfo[idiscards_id][i][sp][z][attrib_id] = %e\n",individVERTinfo[idiscards_id][i][sp][z][attrib_id]);
+						fprintf(bm->logFile, "stockinfo[sdiscardnums_id][sp][z][attrib_id] = %e\n",stockinfo[sdiscardnums_id][sp][z][attrib_id]);
 
 						/* Age-length keys */
 						sum = 0.0;

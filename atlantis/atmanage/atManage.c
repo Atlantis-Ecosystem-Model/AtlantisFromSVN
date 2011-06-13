@@ -229,17 +229,18 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 					 **/
 
 					if (do_debug && (bm->which_fleet == nf)) {
-						fprintf(llogfp, "Time: %e, sp: %s %s tempCPUE-%d in %d = %e catch: %e, OldEffort: %e\n", bm->dayt, FunctGroupArray[sp].groupCode,
+						fprintf(llogfp, "Time: %e, %s tempCPUE-%d in %d = %e catch: %e, OldEffort: %e\n", bm->dayt,
 								FisheryArray[nf].fisheryCode, ij, k, bm->TempCPUE[ij][nf], step1_cpue, bm->OldEffort[ij][nf]);
 					}
-
-					bm->totCPUE[nf] += bm->TempCPUE[ij][nf];
-
-					if (do_debug && (bm->which_fleet == nf)) {
-						fprintf(llogfp, "Time: %e, %s totCPUE %e tempCPUE-%d %e\n", bm->dayt, FisheryArray[nf].fisheryCode, bm->totCPUE[nf], ij,
-								bm->TempCPUE[ij][nf]);
-					}
 				}
+
+				bm->totCPUE[nf] += bm->TempCPUE[ij][nf];
+
+				if (do_debug && (bm->which_fleet == nf)) {
+					fprintf(llogfp, "Time: %e, %s totCPUE %e tempCPUE-%d %e\n", bm->dayt, FisheryArray[nf].fisheryCode, bm->totCPUE[nf], ij,
+							bm->TempCPUE[ij][nf]);
+				}
+
 			}
 		}
 	}
@@ -263,6 +264,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 			do_debug_nf = 1;
 		} else
 			do_debug_nf = 0;
+
 
 		/* Determine effort model type */
 		flagspeffortmodel = (int) (bm->FISHERYprms[fishery_id][flageffortmodel_id]);
@@ -392,6 +394,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 					FCdisplaced = 0.0;
 				}
 
+				//fprintf(bm->logFile, "FCpressure = %.20e, active_scale = %.20e\n",FCpressure, active_scale);
 				//fprintf(llogfp, "Fishery = %d, box - %d, FCpressure = %e, active_scale = %e, flagspeffortmodel = %d\n", fishery_id, ij, FCpressure, active_scale, flagspeffortmodel);
 				/* Store effort in terms of effort per active time step rather than per day per se.
 				 If only active in part of the day then only count that period
@@ -407,7 +410,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 
 				if (do_debug_nf) {
 					//if((fishery_id == bm->which_fleet) && ((!bm->TofY) || (bm->TofY == 91) || (bm->TofY == 182) || (bm->TofY == 273))){
-					fprintf(llogfp, "time: %e, %s bm->Effort[%d] = %e, displaced: %f to bm->Effort[%d][%d]: %e\n", bm->dayt,
+					fprintf(llogfp, "time: %e, %s bm->Effort[%d] = %.20e, displaced: %f to bm->Effort[%d][%d]: %e\n", bm->dayt,
 							FisheryArray[fishery_id].fisheryCode, ij, bm->Effort[ij][fishery_id], FCdisplaced, new_fish_loc, fishery_id,
 							bm->Effort[new_fish_loc][fishery_id]);
 				}
@@ -1551,6 +1554,7 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		break;
 	case econ_model_effort: /* Effort time series as calculated in the economics model (in atecon.lib) */
 		FCpressure = bm->Effort_hdistrib[ij][fishery_id][today_effort];
+		//fprintf(bm->logFile, "Effort_hdistrib - FCpressure = %.20e\n", FCpressure);
 
 		/* If a fishery that explores and at appropriate depths then once a year do exploratory
 		 fish - in case low stocks have seen fishery close and now no CPUE to base dynamics
@@ -1588,6 +1592,8 @@ FPTYPE Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		break;
 	}
 
+
+	//fprintf(bm->logFile, "flagspeffortmodel = %d, FCpressure = %.20e\n", flagspeffortmodel, FCpressure);
 	return FCpressure;
 }
 
