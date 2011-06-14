@@ -404,15 +404,14 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].totNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);
 			FunctGroupArray[i].prodnTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);
 			FunctGroupArray[i].GrazingTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);
-			FunctGroupArray[i].invertProps = (InvertProps *) malloc(sizeof(InvertProps));
-			FunctGroupArray[i].invertProps->SP_IRR = 0.0;
-			FunctGroupArray[i].invertProps->Light_Adaptn_TracerID = -1;
+			//FunctGroupArray[i].invertProps = (InvertProps *) malloc(sizeof(InvertProps));
+			FunctGroupArray[i].SP_IRR = 0.0;
+			FunctGroupArray[i].Light_Adaptn_TracerID = -1;
 
 			/* Initalise the values in case functional groups are not active */
-			FunctGroupArray[i].invertProps->uptakeDL = 0.0;
-			FunctGroupArray[i].invertProps->uptakeDR = 0.0;
-			FunctGroupArray[i].invertProps->prodnDON = 0.0;
-
+			FunctGroupArray[i].uptakeDL = 0.0;
+			FunctGroupArray[i].uptakeDR = 0.0;
+			FunctGroupArray[i].prodnDON = 0.0;
 		}
 
 		if (FunctGroupArray[i].isMobile) {
@@ -438,6 +437,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		FunctGroupArray[i].mum = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
 		FunctGroupArray[i].scaled_mum = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
 		FunctGroupArray[i].mum_per_day = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+		FunctGroupArray[i].CLEAR = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+		FunctGroupArray[i].GrazeLive = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
 
 
 		switch (FunctGroupArray[i].groupType) {
@@ -445,7 +446,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, 2, 0.0);
 			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(3, bm->K_num_tot_sp, 1, 0.0);
 			FunctGroupArray[i].FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
-			//TODO: Should really only allocate this is we are scaling.
+			//TODO: Should really only allocate this is we are scaling - not really used yet?
 			FunctGroupArray[i].scaled_FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
 			FunctGroupArray[i].AGEnewden = Util_Alloc_Init_3D_Double(ncells, nlayer, FunctGroupArray[i].numCohorts, 0.0);
 			FunctGroupArray[i].agingVERT = Util_Alloc_Init_3D_Double(3, nstock, FunctGroupArray[i].numCohorts, 0.0);
@@ -455,6 +456,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		case AGE_STRUCTURED_BIOMASS:
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numCohorts, 0.0);
 			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(3, bm->K_num_tot_sp, FunctGroupArray[i].numCohorts, 0.0);
+
 			/* Initialise invertebrate cohort sizes */
 			FunctGroupArray[i].INVpopratio = Util_Alloc_Init_2D_Double(FunctGroupArray[i].numCohorts, FunctGroupArray[i].numCohorts, 1.0
 					/ (FunctGroupArray[i].numCohorts + small_num));
@@ -761,12 +763,13 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			i_free1d(FunctGroupArray[i].totNTracers);
 			i_free1d(FunctGroupArray[i].prodnTracers);
 			i_free1d(FunctGroupArray[i].GrazingTracers);
-			free(FunctGroupArray[i].invertProps);
+			//free(FunctGroupArray[i].invertProps);
 		}
 		i_free1d(FunctGroupArray[i].CaughtByFisheryTracers);
 		i_free1d(FunctGroupArray[i].DiscardedByFisheryTracers);
 
 		free(FunctGroupArray[i].processProps);
+
 		free1d(FunctGroupArray[i].speciesParams);
 		free1d(FunctGroupArray[i].C_T15);
 		free1d(FunctGroupArray[i].C_T15_per_day);
@@ -777,6 +780,8 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		free1d(FunctGroupArray[i].mum);
 		free1d(FunctGroupArray[i].scaled_mum);
 		free1d(FunctGroupArray[i].mum_per_day);
+		free1d(FunctGroupArray[i].CLEAR);
+		free1d(FunctGroupArray[i].GrazeLive);
 
 		if (FunctGroupArray[i].isMobile) {
 			free3d(FunctGroupArray[i].distrib_VERTICAL);

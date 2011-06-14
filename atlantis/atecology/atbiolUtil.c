@@ -47,24 +47,24 @@ void Init_Invert_Properties(MSEBoxModel *bm){
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE){
 			/* Primary Production Properties */
-			FunctGroupArray[guild].invertProps->chl = 0.0;
-			//FunctGroupArray[guild].invertProps->hN = 0.0;
-			FunctGroupArray[guild].invertProps->maxPhagotrophy = 0.0;
+			FunctGroupArray[guild].chl = 0.0;
+			//FunctGroupArray[guild].hN = 0.0;
+			FunctGroupArray[guild].maxPhagotrophy = 0.0;
 
-			FunctGroupArray[guild].invertProps->uptakeDR = 0.0;
-			FunctGroupArray[guild].invertProps->uptakeDL = 0.0;
+			FunctGroupArray[guild].uptakeDR = 0.0;
+			FunctGroupArray[guild].uptakeDL = 0.0;
 
-			FunctGroupArray[guild].invertProps->nitrif = 0.0;
-			FunctGroupArray[guild].invertProps->remin = 0.0;
-			FunctGroupArray[guild].invertProps->brokenDown = 0.0;
-			FunctGroupArray[guild].invertProps->solDON = 0.0;
-		   // FunctGroupArray[guild].invertProps->SP_IRR = 0;
+			FunctGroupArray[guild].nitrif = 0.0;
+			FunctGroupArray[guild].remin = 0.0;
+			FunctGroupArray[guild].brokenDown = 0.0;
+			FunctGroupArray[guild].solDON = 0.0;
+		   // FunctGroupArray[guild].SP_IRR = 0;
 
 			/* Cohort dependant properties */
 			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
-				FunctGroupArray[guild].processProps[cohort].CLEAR = 0.0;
+				FunctGroupArray[guild].CLEAR[cohort] = 0.0;
 				FunctGroupArray[guild].processProps[cohort].dead = 0.0;
-				FunctGroupArray[guild].processProps[cohort].GrazeLive= 0.0;
+				FunctGroupArray[guild].GrazeLive[cohort]= 0.0;
 				FunctGroupArray[guild].processProps[cohort].growth= 0.0;
 				FunctGroupArray[guild].processProps[cohort].mortality= 0.0;
 				FunctGroupArray[guild].processProps[cohort].grazing= 0.0;

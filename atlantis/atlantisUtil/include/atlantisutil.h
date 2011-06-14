@@ -132,48 +132,6 @@ typedef struct {
     char *str;
 }invertTypesStruct;
 
-
-
-/*********************************************************************\\**
- * \struct
- *
- * \brief Structure to store the properties associated with invertebrate functional
- *	groups.
- *
- *	Most of these are read in from the biology input file or calculated during
- *	the bio process functions.
- *
- *	Any temporary properties should also be stored here instead of using global
- *	variables. This will mean we can reduce the number of parameters passed to
- *	and from functions and allow easy debugging as we can just dump states of
- *	functional groups before and after process functions to check that things are
- *	calculated correctly.
- *
- */
-typedef struct {
-
-	/* Leave these two for now - related to bacteria and primary producers - no need to have cohort level data at this stage.*/
-    FPTYPE uptakeDL;
-    FPTYPE uptakeDR;
-    FPTYPE prodnDON;	/* used by bacteria */
-
-	FPTYPE maxPhagotrophy;	/* Used for DF */
-	FPTYPE chl;		/* Used by primary producers - then used to update the Chl_a tracer */
-    FPTYPE nitrif;	/* used by pelagic bacteria */
-
-    FPTYPE brokenDown;	/* value required for detritus and sed bacteria and DC*/
-    FPTYPE remin;		/* Used by detritus */
-    FPTYPE solDON;		/* Used by detritus */
-
-    /**@name
-     *          Used for primary producers.
-     */
-    /*@{*/
-	int Light_Adaptn_TracerID;
-	FPTYPE SP_IRR;
-
-}InvertProps;
-
 /**
  * \brief The cohort level data storage.
  *
@@ -184,8 +142,8 @@ typedef struct {
 // uses of the variables. Worried that inverts and vert have different units.
 typedef struct {
 
-    FPTYPE CLEAR;			/** Clearance rate */
-    FPTYPE GrazeLive;		/** Biomass of live prey */
+
+
     FPTYPE dead; 			/* Death due to fishing. Need to list units*/
     FPTYPE deadGlobal;
     FPTYPE grow[2];			/** Growth in RN and SN of the vertebrates - set in Do_Vertebrate_Living */
@@ -199,7 +157,6 @@ typedef struct {
     FPTYPE prodnDL;
     FPTYPE releaseNH;
     FPTYPE uptakeNH;
-    //FPTYPE uptakeNO;
 
 
 	/* Size of fish eating invertebrates (needed here as required in ecology
@@ -305,18 +262,67 @@ typedef struct {
     int isSiliconDependant;            /**< If True then silicon is traced for this group */
 	FPTYPE secondNutrient;
     int    secondNutrientTracerIndex;
-   // int ageGroupGuilds[2];				/**< This will be removed eventually. Will store the adult and juv guilds for the age structured biomass groups */
     int preyID;                         /**< This will be removed when the prey code is rewritten to standardise the group index values */
     GROUP_TYPES groupType;
 
     HABITAT_TYPES habitat_type;	               /**< The functional group habitat type */
     INVERT_TYPES invert_type;		        /**< If this is a group if inverts then what type of invert is it.
 											This might be changed to allow for vert types if necessary */
+    FPTYPE Tcorr;	/** Temperature correction value for this functional group */
+    int habitatCoeffs[3]; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
 
 
+	/************************************************************************************************/
+    /* Invertebrate values */
+    int *totNTracers;		// Only used for inverts.
+    int *prodnTracers;		// Only used for inverts.
+    int *GrazingTracers;	// Only used for inverts.
+    int CoverTracer;
+    int coverID; 			/* The index of the group in the coveramt array */
 
-    /** Tracer indices */
+    FPTYPE *C_T15;
+    FPTYPE *C_T15_per_day;
+    FPTYPE *mum_T15;
+    FPTYPE *mum_T15_per_day;
 
+    /* Additional properties */
+    FPTYPE uptakeDL;
+    FPTYPE uptakeDR;
+    FPTYPE prodnDON;	/* used by bacteria */
+
+	FPTYPE maxPhagotrophy;	/* Used for DF */
+	FPTYPE chl;		/* Used by primary producers - then used to update the Chl_a tracer */
+    FPTYPE nitrif;	/* used by pelagic bacteria */
+
+    FPTYPE brokenDown;	/* value required for detritus and sed bacteria and DC*/
+    FPTYPE remin;		/* Used by detritus */
+    FPTYPE solDON;		/* Used by detritus */
+
+    /**@name
+     *          Used for primary producers.
+     */
+    /*@{*/
+	int Light_Adaptn_TracerID;
+	FPTYPE SP_IRR;
+
+	/************************************************************************************************/
+	/* Age structured biomass group values */
+	/* Migration parameters. These are stored per cohort for each of the groups that migrate. */
+	int *SpawnNow;
+	int *AgeNow;
+	FPTYPE **INVpopratio;
+	FPTYPE **tempINVpopratio; /* This might be better as a structure instead of an array */
+
+	/************************************************************************************************/
+    /* Values for fished groups */
+    int *CaughtByFisheryTracers;
+    int *DiscardedByFisheryTracers;
+    int totCatchTracer;
+    int totRecCatchTracer;
+    int totDiscardsTracer;
+
+	/************************************************************************************************/
+    /** Vertebrate values */
     int *structNTracers;				/**< The array of structural nitrogen tracer indices.*/
     int *resNTracers;					/**< The array of residual nitrogen tracer indices.*/
     int *NumsTracers;
@@ -325,19 +331,28 @@ typedef struct {
     int *CatchTracers;
     int *DiscardTracers;
     int SpawnSizeTracer;
-    int *totNTracers;		// Only used for inverts.
-    int *prodnTracers;		// Only used for inverts.
-    int *GrazingTracers;	// Only used for inverts.
-    int CoverTracer;
-    int coverID; 			/* The index of the group in the coveramt array */
-    int *CaughtByFisheryTracers;
-    int *DiscardedByFisheryTracers;
-    int totCatchTracer;
-    int totRecCatchTracer;
-    int totDiscardsTracer;
 
-    /* Additional properties */
-    InvertProps *invertProps;
+    /** Used in the assessment module - moved here to save memory so we don't allocate huge arrays for groups where
+     * there is no fishing.
+     */
+    FPTYPE ***SizeDiscard; /**< Sampled discards */
+    FPTYPE ***SizeCaught;
+
+    FPTYPE *FSPB; /* Spawning ogives for vertebrates */
+    FPTYPE *scaled_FSPB; /* Spawning ogives for vertebrates */
+
+    /* For the vertebrate eaters, set bounds on juvenile and adult size (upper and lower
+	bounds on structural weight) so can determine which grey groups can fit through
+	their gapes. */
+	int spMinMax[4];
+
+
+    FPTYPE ***AGEnewden;
+    FPTYPE ***agingVERT;
+    FPTYPE ****boxVERTpopratio;
+
+
+	/************************************************************************************************/
 
     /* Cohort level properties */
     ProcessProps *processProps;
@@ -350,10 +365,6 @@ typedef struct {
     int isImported;
     DATA_TYPES exportType;
 
-    int habitatCoeffs[3]; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
-
-
-    FPTYPE Tcorr;	/** Temperature correction value for this functional group */
     /**
      *  The species parameters
      *  There are two separate arrays here. The majority of parameters are cohort independent. These are stored in speciesParams.
@@ -373,56 +384,22 @@ typedef struct {
      */
     FPTYPE ***pSPEat;
 
-	//note: These can't be loaded into the cohort species params as there are 10 cohort values for the verts.
-    FPTYPE *C_T15;
+
+    /* Clearance and max growth rates. */
     FPTYPE *SP_C;
-    FPTYPE *mum_T15;
+    FPTYPE *SP_C_per_day;
     FPTYPE *mum;			 /**<Max growth rate */
+    FPTYPE *mum_per_day;			 /**<Primary producer growth */
     FPTYPE *scaled_mum;
 
-    //* These are per day values like those in the original code for the vertebrates.
-    /* The original code stored the invert values per second and the verts in per day values
-     * Then in the Eat code the verts were converted to values per second but the movement and Estimate_Other_AssessPrm
-     * code uses the clearance and max growth rate values in growth per day!
-     * I was getting rounding issues when i changed the code to just store in values per second and then
-     * multiple by number of seconds in a day in the movement and Estimate_Other_AssessPrm code. So to fix this for now
-     * i'll store the values in value per second and value per day.
-     */
-	FPTYPE *C_T15_per_day;
-	FPTYPE *SP_C_per_day;
-	FPTYPE *mum_T15_per_day;
-	FPTYPE *mum_per_day;			 /**<Primary producer growth */
 
-    /**
-	 * Migration parameters. These are stored per cohort for each of the groups that migrate.
-	 * These replace the original Inv_Spawn_Now and Inv_Age_Now
-	 */
-    int *SpawnNow;
-    int *AgeNow;
-
-    //TODO: There might be a better place for this.
-    FPTYPE **INVpopratio;
-    FPTYPE **tempINVpopratio; /* This might be better as a structure instead of an array */
-
-    /* For the vertebrate eaters, set bounds on juvenile and adult size (upper and lower
-	bounds on structural weight) so can determine which grey groups can fit through
-	their gapes. */
-    int spMinMax[4];
 
     /* Vertical distribution */
     FPTYPE ***distrib_VERTICAL;
 
-    FPTYPE *FSPB; /* Spawning ogives for vertebrates */
-    FPTYPE *scaled_FSPB; /* Spawning ogives for vertebrates */
-    FPTYPE ***AGEnewden;
-    FPTYPE ***agingVERT;
-    FPTYPE ****boxVERTpopratio;
 
-    /** Used in the assessment module - moved here to save memory so we don't allocate huge arrays for groups where
-     * there is no fishing.
-     */
-    FPTYPE ***SizeDiscard; /**< Sampled discards */
-    FPTYPE ***SizeCaught;
+    FPTYPE *CLEAR;			/** Clearance rate */
+    FPTYPE *GrazeLive;		/** Biomass of live prey */
 
 
 }FunctionalGroupStruct;

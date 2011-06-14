@@ -1962,8 +1962,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	//boxVERTpopratio = Util_Alloc_Init_5D_Double(maxspage, ncohorts, bm->K_num_tot_sp, nlayer, ncells, 0.0);
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
-		if (FunctGroupArray[i].groupType == AGE_STRUCTURED){
-			//FunctGroupArray[i].boxVERTpopratio = Util_Alloc_Init_4D_Double(bm->maxspage, FunctGroupArray[i].numCohorts, nlayer, ncells, 0.0);
+		if (FunctGroupArray[i].isVertebrate){
 			FunctGroupArray[i].boxVERTpopratio = Util_Alloc_Init_4D_Double(FunctGroupArray[i].speciesParams[AgeClassSize_id], FunctGroupArray[i].numCohorts, nlayer, ncells, 0.0);
 		}
 	}
@@ -2682,61 +2681,61 @@ static void Set_Ecology_Function_Pointers(MSEBoxModel *bm) {
 			case LG_ZOO:
 				FunctGroupArray[guild].biologicalProcessFunction = Invert_Consumers_Process;
 
-				//				FunctGroupArray[guild].invertProps->PelagicBactCoeff[wc_id] = 1.0;
-				//				FunctGroupArray[guild].invertProps->PelagicBactCoeff[sed_id] = 0.0;
-				//				FunctGroupArray[guild].invertProps->PelagicBactCoeff[epi_id] = 1.0;
+				//				FunctGroupArray[guild].PelagicBactCoeff[wc_id] = 1.0;
+				//				FunctGroupArray[guild].PelagicBactCoeff[sed_id] = 0.0;
+				//				FunctGroupArray[guild].PelagicBactCoeff[epi_id] = 1.0;
 				//
-				//				FunctGroupArray[guild].invertProps->SedBactCoeff[wc_id] = 0.0;
-				//				FunctGroupArray[guild].invertProps->SedBactCoeff[sed_id] = 1.0;
-				//				FunctGroupArray[guild].invertProps->SedBactCoeff[epi_id] = 0.0;
+				//				FunctGroupArray[guild].SedBactCoeff[wc_id] = 0.0;
+				//				FunctGroupArray[guild].SedBactCoeff[sed_id] = 1.0;
+				//				FunctGroupArray[guild].SedBactCoeff[epi_id] = 0.0;
 				//
-				//				FunctGroupArray[guild].invertProps->DetCoeff[wc_id] = 1.0;
-				//				FunctGroupArray[guild].invertProps->DetCoeff[sed_id] = 0.0;
-				//				FunctGroupArray[guild].invertProps->DetCoeff[epi_id] = 1.0;
+				//				FunctGroupArray[guild].DetCoeff[wc_id] = 1.0;
+				//				FunctGroupArray[guild].DetCoeff[sed_id] = 0.0;
+				//				FunctGroupArray[guild].DetCoeff[epi_id] = 1.0;
 				//
-				//				FunctGroupArray[guild].invertProps->sedDetCoeff[wc_id] = 0.0;
-				//				FunctGroupArray[guild].invertProps->sedDetCoeff[sed_id] = 1.0;
-				//				FunctGroupArray[guild].invertProps->sedDetCoeff[epi_id] = 0.0;
+				//				FunctGroupArray[guild].sedDetCoeff[wc_id] = 0.0;
+				//				FunctGroupArray[guild].sedDetCoeff[sed_id] = 1.0;
+				//				FunctGroupArray[guild].sedDetCoeff[epi_id] = 0.0;
 				break;
 
 			case CEP:
 				FunctGroupArray[guild].biologicalProcessFunction = Invert_Consumers_Process;
 
-				//				FunctGroupArray[guild].invertProps->PelagicBactCoeff[wc_id] = 1.0;
-				//				FunctGroupArray[guild].invertProps->PelagicBactCoeff[sed_id] = 0.0;
-				//				FunctGroupArray[guild].invertProps->PelagicBactCoeff[epi_id] = 1.0;
+				//				FunctGroupArray[guild].PelagicBactCoeff[wc_id] = 1.0;
+				//				FunctGroupArray[guild].PelagicBactCoeff[sed_id] = 0.0;
+				//				FunctGroupArray[guild].PelagicBactCoeff[epi_id] = 1.0;
 				//
-				//				FunctGroupArray[guild].invertProps->SedBactCoeff[wc_id] = 0.0;
-				//				FunctGroupArray[guild].invertProps->SedBactCoeff[sed_id] = 1.0;
-				//				FunctGroupArray[guild].invertProps->SedBactCoeff[epi_id] = 0.0;
+				//				FunctGroupArray[guild].SedBactCoeff[wc_id] = 0.0;
+				//				FunctGroupArray[guild].SedBactCoeff[sed_id] = 1.0;
+				//				FunctGroupArray[guild].SedBactCoeff[epi_id] = 0.0;
 				//
-				//				FunctGroupArray[guild].invertProps->sedDetCoeff[wc_id] = 0.0;
-				//				FunctGroupArray[guild].invertProps->sedDetCoeff[sed_id] = 1.0;
-				//				FunctGroupArray[guild].invertProps->sedDetCoeff[epi_id] = 0.0;
+				//				FunctGroupArray[guild].sedDetCoeff[wc_id] = 0.0;
+				//				FunctGroupArray[guild].sedDetCoeff[sed_id] = 1.0;
+				//				FunctGroupArray[guild].sedDetCoeff[epi_id] = 0.0;
 				//
-				//				FunctGroupArray[guild].invertProps->DetCoeff[wc_id] = 1.0;
-				//				FunctGroupArray[guild].invertProps->DetCoeff[sed_id] = 0.0;
-				//				FunctGroupArray[guild].invertProps->DetCoeff[epi_id] = 1.0;
+				//				FunctGroupArray[guild].DetCoeff[wc_id] = 1.0;
+				//				FunctGroupArray[guild].DetCoeff[sed_id] = 0.0;
+				//				FunctGroupArray[guild].DetCoeff[epi_id] = 1.0;
 				break;
 
 			case PWN:
 				FunctGroupArray[guild].biologicalProcessFunction = Invert_Consumers_Process;
 
-				//				FunctGroupArray[guild].invertProps->PelagicBactCoeff[wc_id] = 1.0;
-				//				FunctGroupArray[guild].invertProps->PelagicBactCoeff[sed_id] = 0.0;
-				//				FunctGroupArray[guild].invertProps->PelagicBactCoeff[epi_id] = 1.0;
+				//				FunctGroupArray[guild].PelagicBactCoeff[wc_id] = 1.0;
+				//				FunctGroupArray[guild].PelagicBactCoeff[sed_id] = 0.0;
+				//				FunctGroupArray[guild].PelagicBactCoeff[epi_id] = 1.0;
 				//
-				//				FunctGroupArray[guild].invertProps->SedBactCoeff[wc_id] = 0.0;
-				//				FunctGroupArray[guild].invertProps->SedBactCoeff[sed_id] = 1.0;
-				//				FunctGroupArray[guild].invertProps->SedBactCoeff[epi_id] = 1.0;
+				//				FunctGroupArray[guild].SedBactCoeff[wc_id] = 0.0;
+				//				FunctGroupArray[guild].SedBactCoeff[sed_id] = 1.0;
+				//				FunctGroupArray[guild].SedBactCoeff[epi_id] = 1.0;
 				//
-				//				FunctGroupArray[guild].invertProps->sedDetCoeff[wc_id] = 0.0;
-				//				FunctGroupArray[guild].invertProps->sedDetCoeff[sed_id] = 1.0;
-				//				FunctGroupArray[guild].invertProps->sedDetCoeff[epi_id] = 1.0;
+				//				FunctGroupArray[guild].sedDetCoeff[wc_id] = 0.0;
+				//				FunctGroupArray[guild].sedDetCoeff[sed_id] = 1.0;
+				//				FunctGroupArray[guild].sedDetCoeff[epi_id] = 1.0;
 				//
-				//				FunctGroupArray[guild].invertProps->DetCoeff[wc_id] = 1.0;
-				//				FunctGroupArray[guild].invertProps->DetCoeff[sed_id] = 0.0;
-				//				FunctGroupArray[guild].invertProps->DetCoeff[epi_id] = 1.0;
+				//				FunctGroupArray[guild].DetCoeff[wc_id] = 1.0;
+				//				FunctGroupArray[guild].DetCoeff[sed_id] = 0.0;
+				//				FunctGroupArray[guild].DetCoeff[epi_id] = 1.0;
 
 				break;
 			case PL_BACT:

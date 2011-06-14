@@ -363,8 +363,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 				spGRAZEinfo[i][sed_id] = 0.0;
 				spGRAZEinfo[i][epi_id] = 0.0;
 			}
-			FunctGroupArray[sp_id].processProps[cohort].CLEAR = 0.0;
-			FunctGroupArray[sp_id].processProps[cohort].GrazeLive = 0.0;
+			FunctGroupArray[sp_id].CLEAR[cohort] = 0.0;
+			FunctGroupArray[sp_id].GrazeLive[cohort] = 0.0;
 
 			return;
 		} else
@@ -440,7 +440,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 		spGRAZEinfo[availfish_id][wc_id] = EATINGinfo[availfish_id][wc_id] * CLEAR;
 		spGRAZEinfo[availcatch_id][wc_id] = EATINGinfo[availcatch_id][wc_id] * CLEAR;
 
-		FunctGroupArray[sp_id].processProps[cohort].CLEAR = CLEAR;
+		FunctGroupArray[sp_id].CLEAR[cohort] = CLEAR;
 		break;
 
 	case eat_holling1:
@@ -479,7 +479,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 
 		}
 
-		FunctGroupArray[sp_id].processProps[cohort].CLEAR = CLEAR;
+		FunctGroupArray[sp_id].CLEAR[cohort] = CLEAR;
 
 		break;
 	case eat_holling3:
@@ -499,7 +499,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 		spGRAZEinfo[availfish_id][wc_id] = EATINGinfo[availfish_id][wc_id] * EATINGinfo[availfish_id][wc_id] * CLEAR;
 		spGRAZEinfo[availcatch_id][wc_id] = EATINGinfo[availcatch_id][wc_id] * EATINGinfo[availcatch_id][wc_id] * CLEAR;
 
-		FunctGroupArray[sp_id].processProps[cohort].CLEAR = CLEAR;
+		FunctGroupArray[sp_id].CLEAR[cohort] = CLEAR;
 		break;
 	case eat_ecosim: /* Not used at present */
 		quit("At this point case 3 (ecosim-based) feeding is not implemented reset the case and try again");
@@ -547,7 +547,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 		spGRAZEinfo[availfish_id][wc_id] = EATINGinfo[availfish_id][wc_id] * CLEAR * mum_sp * FEEDinfo[availfish_id][wc_id];
 		spGRAZEinfo[availcatch_id][wc_id] = EATINGinfo[availcatch_id][wc_id] * CLEAR * mum_sp * FEEDinfo[availcatch_id][wc_id];
 
-		FunctGroupArray[sp_id].processProps[cohort].CLEAR = CLEAR;
+		FunctGroupArray[sp_id].CLEAR[cohort] = CLEAR;
 		break;
 	case eat_holling3size:
 		CLEAR = sp * vl_sp * tot_prey / (1.0 + vl_sp * ht_sp);
@@ -567,7 +567,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 		spGRAZEinfo[availfish_id][wc_id] = EATINGinfo[availfish_id][wc_id] * CLEAR / tot_prey;
 		spGRAZEinfo[availcatch_id][wc_id] = EATINGinfo[availcatch_id][wc_id] * CLEAR / tot_prey;
 
-		FunctGroupArray[sp_id].processProps[cohort].CLEAR = CLEAR;
+		FunctGroupArray[sp_id].CLEAR[cohort] = CLEAR;
 		break;
 	case eat_ratio_dependent:
 		quit("Ask Beth to finish coding this\n");
@@ -662,13 +662,13 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, FPT
 		}
 	}
 
-	FunctGroupArray[sp_id].processProps[cohort].GrazeLive = graze_live;
+	FunctGroupArray[sp_id].GrazeLive[cohort] = graze_live;
 	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
 		fprintf(
 				llogfp,
 				"Eat outcomes: sp_id = %s, tot_prey = %.20e, living_prey = %.20e, plant_prey = %.20e, labdet = %.20e, refdet = %.20e, spGRAZEinfo[availfish_id][wc_id] = %.20e, spGRAZEinfo[availcatch_id][wc_id] = %.20e, GrazeLive = %.20e, CLEAR = %.20e\n",
 				code, tot_prey, living_prey, plant_prey, labdet, refdet, spGRAZEinfo[availfish_id][wc_id], spGRAZEinfo[availcatch_id][wc_id],
-				FunctGroupArray[sp_id].processProps[cohort].GrazeLive, FunctGroupArray[sp_id].processProps[cohort].CLEAR);
+				FunctGroupArray[sp_id].GrazeLive[cohort], FunctGroupArray[sp_id].CLEAR[cohort]);
 	}
 
 	return;
@@ -704,7 +704,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int
 				llogfp,
 				"Invert_Activities, sp_id = %s, sp = %.20e, E_SP = %.20e, EDL_SP = %.20e, EDR_SP = %.20e, bact_DL = %.20e, bact_DR = %.20e, sedbact_DL = %.20e, sedbact_DR = %.20e, PB_scale = %.20e, BB_scale = %.20e, mL_other = %.20e, SPgrazeLive = %.20e, FDL_SP = %.20e, DL = %.20e, DR = %.20e, DLsed = %.20e, DRsed = %.20e, mL_SP = %e, mQ_SP = %e\n\n ",
 				code, SP, E_SP, EDL_SP, EDR_SP, bact_DL, bact_DR, sedbact_DL, sedbact_DR, PB_scale, BB_scale, mL_other,
-				FunctGroupArray[guild].processProps[cohort].GrazeLive, FDL_SP, DL, DR, DLsed, DRsed, mL_SP, mQ_SP);
+				FunctGroupArray[guild].GrazeLive[cohort], FDL_SP, DL, DR, DLsed, DRsed, mL_SP, mQ_SP);
 	}
 
 	SPgrazeDR = 0.0;
@@ -721,7 +721,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int
 	SPgrazeBB = (spGRAZEinfo[LabDetIndex][sed_id] * sedbact_DL / (DLsed + small_num) + spGRAZEinfo[RefDetIndex][sed_id] * sedbact_DR / (DRsed + small_num))
 			* BB_scale;
 
-	FunctGroupArray[guild].processProps[cohort].GrazeLive += SPgrazePB + SPgrazeBB;
+	FunctGroupArray[guild].GrazeLive[cohort] += SPgrazePB + SPgrazeBB;
 	bm->calcMLinearMort[guild][current_id] += (mL_SP * SP);
 	bm->calcMQuadMort[guild][current_id] += (mQ_SP * SP * SP);
 
@@ -741,7 +741,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int
 	}
 
 	/* Do detritus production */
-	SPprodnDET = FunctGroupArray[guild].processProps[cohort].GrazeLive * (1.0 - E_SP) * FDG_SP + SPgrazeDR * (1.0 - EDR_SP) * FDGDR_SP + SPgrazeDL * (1.0
+	SPprodnDET = FunctGroupArray[guild].GrazeLive[cohort] * (1.0 - E_SP) * FDG_SP + SPgrazeDR * (1.0 - EDR_SP) * FDGDR_SP + SPgrazeDL * (1.0
 			- EDL_SP) * FDGDL_SP + SPmort * FDM_SP;
 
 
@@ -749,8 +749,8 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int
 	spGRAZEinfo[pelagicBactIndex][WC] = SPgrazePB;
 	spGRAZEinfo[SedBactIndex][SED] = SPgrazeBB;
 
-	FunctGroupArray[guild].processProps[cohort].grazing = FunctGroupArray[guild].processProps[cohort].GrazeLive + SPgrazeDR + SPgrazeDL;
-	FunctGroupArray[guild].processProps[cohort].growth = E_SP * FunctGroupArray[guild].processProps[cohort].GrazeLive + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL;
+	FunctGroupArray[guild].processProps[cohort].grazing = FunctGroupArray[guild].GrazeLive[cohort] + SPgrazeDR + SPgrazeDL;
+	FunctGroupArray[guild].processProps[cohort].growth = E_SP * FunctGroupArray[guild].GrazeLive[cohort] + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL;
 
 	/**
 	 Ammonia and detritus production by grazers.
@@ -771,7 +771,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int
 	 production, with a fraction FDM going to detritus. It follows that:
 	 **/
 
-	FunctGroupArray[guild].processProps[cohort].releaseNH = SPmortNH * (1.0 - FDM_SP) + FunctGroupArray[guild].processProps[cohort].GrazeLive * (1.0 - E_SP)
+	FunctGroupArray[guild].processProps[cohort].releaseNH = SPmortNH * (1.0 - FDM_SP) + FunctGroupArray[guild].GrazeLive[cohort] * (1.0 - E_SP)
 			* (1.0 - FDG_SP) + SPgrazeDR * (1.0 - EDR_SP) * (1.0 - FDGDR_SP) + SPgrazeDL * (1.0 - EDL_SP) * (1.0 - FDGDL_SP);
 
 	FunctGroupArray[guild].processProps[cohort].prodnDL = SPprodnDET * FDL_SP;
@@ -786,7 +786,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int
 		fprintf(
 				llogfp,
 				"Invert_Activities outcomes: sp_id = %s, SPgrazePB = %.20e, SPgrazeBB = %.20e, GrazeLive = %.20e, mortality = %.20e, grazing = %.20e, growth = %.20e, releaseNH = %.20e, prodnDL = %.20e, prodnDR = %.20e\n",
-				code, SPgrazePB, SPgrazeBB, FunctGroupArray[guild].processProps[cohort].GrazeLive,
+				code, SPgrazePB, SPgrazeBB, FunctGroupArray[guild].GrazeLive[cohort],
 				FunctGroupArray[guild].processProps[cohort].mortality, FunctGroupArray[guild].processProps[cohort].grazing,
 				FunctGroupArray[guild].processProps[cohort].growth, FunctGroupArray[guild].processProps[cohort].releaseNH,
 				FunctGroupArray[guild].processProps[cohort].prodnDL, FunctGroupArray[guild].processProps[cohort].prodnDR);
@@ -814,7 +814,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 			"Primary_Production parameters: sp_id = %d, micro_case = %d, lim_case = %d, macro_producer = %d, sp = %.20e, DIN = %.20e, NH = %.20e, NO = %.20e, Si = %.20e, Fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e, KI_sp = %.20e, IRR = %.20e, OPT_IRR_sp = %.20e, mum_sp = %.20e, E_sp = %.20e, KLYS_sp = %.20e, mL_other = %.20e, SPmax = %.20e, area_hab = %.20e, mL_sp = %.20e\n",
 			sp_id, micro_case, lim_case, macro_producer, sp, DIN, NH, NO, Si, Fe, FunctGroupArray[sp_id].speciesParams[KN_id],
 			FunctGroupArray[sp_id].speciesParams[KS_id], FunctGroupArray[sp_id].speciesParams[KF_id], FunctGroupArray[sp_id].speciesParams[KI_id], IRR,
-			FunctGroupArray[sp_id].invertProps->SP_IRR, FunctGroupArray[sp_id].mum[0], E_sp, FunctGroupArray[sp_id].speciesParams[KLYS_id],
+			FunctGroupArray[sp_id].SP_IRR, FunctGroupArray[sp_id].mum[0], E_sp, FunctGroupArray[sp_id].speciesParams[KLYS_id],
 			mL_other, SPmax, area_hab, mL_sp);
 
 	}
@@ -823,11 +823,11 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DIN, Si, Fe, FunctGroupArray[sp_id].speciesParams[KN_id], FunctGroupArray[sp_id].speciesParams[KS_id],
 			FunctGroupArray[sp_id].speciesParams[KF_id]);
 
-	//FunctGroupArray[sp_id].invertProps->hN = hN_sp;
+	//FunctGroupArray[sp_id].hN = hN_sp;
 	*sphN = hN_sp;
 
 	prop_daylight = bm->boxes[bm->current_box].prop_light_time;
-	hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].speciesParams[KI_id], FunctGroupArray[sp_id].invertProps->SP_IRR, prop_daylight);
+	hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].speciesParams[KI_id], FunctGroupArray[sp_id].SP_IRR, prop_daylight);
 
 	//fprintf(llogfp, "hN_sp = %e, hI_sp= %e, eddy_strength = %e, bm->eddy_scale = %e\n",hN_sp, hI_sp, eddy_strength, bm->eddy_scale);
 
@@ -878,7 +878,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	*spUptakeFe = uptakeFe * scale_uptake;
 
 	//FunctGroupArray[sp_id].processProps[0].uptakeSi = uptakeSi * scale_uptake;
-	//FunctGroupArray[sp_id].invertProps->uptakeFe = uptakeFe * scale_uptake;
+	//FunctGroupArray[sp_id].uptakeFe = uptakeFe * scale_uptake;
 
 	/* Calculate mortality and lysis */
 	FunctGroupArray[sp_id].processProps[0].mortality = mL_sp * sp;
@@ -887,9 +887,9 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	/* For dinoflagellates calculate maximum growth rate possible if nutrients non-limiting */
 	if (FunctGroupArray[sp_id].invert_type == DINOFLAG)
 		//*sp_maxPhagotrophy = sp * (mum_sp / E_sp) * hI_sp * (1.0 - hN_sp);
-		FunctGroupArray[sp_id].invertProps->maxPhagotrophy = sp * (FunctGroupArray[sp_id].mum[0] / E_sp) * hI_sp * (1.0 - hN_sp);
+		FunctGroupArray[sp_id].maxPhagotrophy = sp * (FunctGroupArray[sp_id].mum[0] / E_sp) * hI_sp * (1.0 - hN_sp);
 	else
-		FunctGroupArray[sp_id].invertProps->maxPhagotrophy = 0.0;
+		FunctGroupArray[sp_id].maxPhagotrophy = 0.0;
 
 	/**
 	 if(bm->debug && ((bm->debug > debug_stock) && (sp_id == bm->which_check))){
@@ -905,7 +905,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 			llogfp,
 			"Primary_Production outcomes: sp_id = %d, growth = %.20e, uptakeNH = %.20e, uptakeNO = %.20e, uptakeSi = %.20e, uptakeFe = %.20e, mortality = %.20e, lysis = %.20e, maxPhagotrophy = %.20e, hN_sp = %.20e\n",
 			sp_id, FunctGroupArray[sp_id].processProps[0].growth, FunctGroupArray[sp_id].processProps[0].uptakeNH, *spUptakeNO, *spUptakeSi, *spUptakeFe,
-			FunctGroupArray[sp_id].processProps[0].mortality, FunctGroupArray[sp_id].processProps[0].lysis, FunctGroupArray[sp_id].invertProps->maxPhagotrophy,
+			FunctGroupArray[sp_id].processProps[0].mortality, FunctGroupArray[sp_id].processProps[0].lysis, FunctGroupArray[sp_id].maxPhagotrophy,
 			*sphN);
 
 	}

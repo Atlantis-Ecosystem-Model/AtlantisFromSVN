@@ -188,7 +188,7 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 	}
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].groupType != AGE_STRUCTURED) {
+		if (FunctGroupArray[sp].isVertebrate == FALSE) {
 			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 
 				FunctGroupArray[sp].SP_C[cohort] = FunctGroupArray[sp].C_T15[cohort] * FunctGroupArray[sp].Tcorr;

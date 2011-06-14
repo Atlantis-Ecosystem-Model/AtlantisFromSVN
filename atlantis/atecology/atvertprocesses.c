@@ -1221,7 +1221,7 @@ FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 						spSPinfo[guildcase][cohort][DEN_id], predcase_sp, cohort, E1_sp, E2_sp, E3_sp, E4_sp, PB_scale, avail_BB * BB_scale, spPREYinfo,
 						spGRAZEinfo, spSPinfo, &VGrowth, &VGrazelive, &FRC_V, &Vtotchrt, &Vmortality, &VreleaseNHchrt, &VprodDLchrt, &VprodDRchrt);
 
-				FunctGroupArray[guildcase].processProps[cohort].GrazeLive = VGrazelive;
+				FunctGroupArray[guildcase].GrazeLive[cohort] = VGrazelive;
 				FunctGroupArray[guildcase].processProps[cohort].grow[SN_id] = FRC_V * VGrowth;
 				FunctGroupArray[guildcase].processProps[cohort].grow[RN_id] = VGrowth - FRC_V * VGrowth;
 				FunctGroupArray[guildcase].processProps[cohort].dead += Vmortality;
@@ -1277,7 +1277,7 @@ FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				FunctGroupArray[guildcase].processProps[cohort].grow[SN_id] = 0.0;
 				FunctGroupArray[guildcase].processProps[cohort].grow[RN_id] = 0.0;
 				FunctGroupArray[guildcase].processProps[cohort].dead += 0.0;
-				FunctGroupArray[guildcase].processProps[cohort].GrazeLive = 0.0;
+				FunctGroupArray[guildcase].GrazeLive[cohort] = 0.0;
 			}
 		}
 	} else {
@@ -1287,7 +1287,7 @@ FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 			FunctGroupArray[guildcase].processProps[cohort].grow[SN_id] = 0.0;
 			FunctGroupArray[guildcase].processProps[cohort].grow[RN_id] = 0.0;
 			FunctGroupArray[guildcase].processProps[cohort].dead += 0.0;
-			FunctGroupArray[guildcase].processProps[cohort].GrazeLive = 0.0;
+			FunctGroupArray[guildcase].GrazeLive[cohort] = 0.0;
 
 			if (flag_sp)
 				TotSP += (spSPinfo[guildcase][cohort][SN_id] + spSPinfo[guildcase][cohort][RN_id]) * spSPinfo[guildcase][cohort][DEN_id] / bm->cell_vol;
@@ -1450,12 +1450,12 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 		}
 	}
 
-	FunctGroupArray[guildcase].processProps[chrt].GrazeLive += eatBact;
+	FunctGroupArray[guildcase].GrazeLive[chrt] += eatBact;
 
 	/**/
-	if (_isnan(FunctGroupArray[guildcase].processProps[chrt].GrazeLive)) {
+	if (_isnan(FunctGroupArray[guildcase].GrazeLive[chrt])) {
 		fprintf(llogfp, "%s, sp_GrazeLive: %e, spGRAZEinfo[DC][sed_id]: %e, spGRAZEinfo[DC][wc_id]: %e, eatfish: %e, eatcatch: %e, eatBact: %e\n",
-				FunctGroupArray[guildcase].groupCode, FunctGroupArray[guildcase].processProps[chrt].GrazeLive, spGRAZEinfo[CarrionIndex][sed_id],
+				FunctGroupArray[guildcase].groupCode, FunctGroupArray[guildcase].GrazeLive[chrt], spGRAZEinfo[CarrionIndex][sed_id],
 				spGRAZEinfo[CarrionIndex][wc_id], eatfish, eatcatch, eatBact);
 
 		/* Print the diagnostic grazing information to the log file */
@@ -1463,8 +1463,8 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 	}
 	/**/
 
-	*GrazeLive = FunctGroupArray[guildcase].processProps[chrt].GrazeLive;
-	sp_Growth = E1_sp * (FunctGroupArray[guildcase].processProps[chrt].GrazeLive - sp_GrazePlant) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp
+	*GrazeLive = FunctGroupArray[guildcase].GrazeLive[chrt];
+	sp_Growth = E1_sp * (FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp
 			* SPgrazeDR;
 
 	if (flagresp) {
@@ -1499,11 +1499,11 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 
 	*Mort = sp_Mortality;
 
-	*ReleaseNH = Mort_biomass * (1.0 - FDM_sp) + FunctGroupArray[guildcase].processProps[chrt].GrazeLive * (1.0 - E1_sp) * (1.0 - FDG_sp) + sp_GrazePlant
+	*ReleaseNH = Mort_biomass * (1.0 - FDM_sp) + FunctGroupArray[guildcase].GrazeLive[chrt] * (1.0 - E1_sp) * (1.0 - FDG_sp) + sp_GrazePlant
 			* (1.0 - E2_sp) * (1.0 - FDG_sp) + SPgrazeDL * (1.0 - E3_sp) * (1.0 - FDGDL_sp) + SPgrazeDR * (1.0 - E4_sp) * (1.0 - FDGDR_sp) + Resp;
-	*ProdnDL = (FunctGroupArray[guildcase].processProps[chrt].GrazeLive * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp + SPgrazeDL * (1.0
+	*ProdnDL = (FunctGroupArray[guildcase].GrazeLive[chrt] * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp + SPgrazeDL * (1.0
 			- E3_sp) * FDGDL_sp + SPgrazeDR * (1.0 - E4_sp) * FDGDR_sp + Mort_biomass * FDM_sp) * FDL_sp;
-	*ProdnDR = (FunctGroupArray[guildcase].processProps[chrt].GrazeLive * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp + SPgrazeDL * (1.0
+	*ProdnDR = (FunctGroupArray[guildcase].GrazeLive[chrt] * (1.0 - E1_sp) * FDG_sp + sp_GrazePlant * (1.0 - E2_sp) * FDG_sp + SPgrazeDL * (1.0
 			- E3_sp) * FDGDL_sp + SPgrazeDR * (1.0 - E4_sp) * FDGDR_sp + Mort_biomass * FDM_sp) * (1.0 - FDL_sp) + sp_Wastes;
 
 	/**/
@@ -1517,7 +1517,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 		fprintf(
 				llogfp,
 				"%s Density: %e, sp_Growth: %e, E1_sp: %e, sp_GrazeLive: %e, E2_sp: %e, sp_GrazePlant: %e, E3_sp: %e, eatlabdet: %e, E4_sp: %e, eatrefdet: %e, Resp: %e\n",
-				FunctGroupArray[guildcase].groupCode, Density, sp_Growth, E1_sp, FunctGroupArray[guildcase].processProps[chrt].GrazeLive, E2_sp, sp_GrazePlant,
+				FunctGroupArray[guildcase].groupCode, Density, sp_Growth, E1_sp, FunctGroupArray[guildcase].GrazeLive[chrt], E2_sp, sp_GrazePlant,
 				E3_sp, SPgrazeDL, E4_sp, SPgrazeDR, Resp);
 		/* Print the diagnostic grazing information to the log file */
 		Print_Diagnostic_Grazing(bm, llogfp, guildcase, spGRAZEinfo);

@@ -695,7 +695,14 @@ void Fisheries_Attributes(MSEBoxModel *bm, FILE *ofp) {
 					wgt = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
 					lngth = Get_Length(wgt, sp);
 					raw = biolVERTinfo[bcatchnums_id][sp][chrt][b];
+
 					nraw = (int) (ceil(raw));
+
+					fprintf(bm->logFile, "biolVERTinfo[bstruct_id][sp][chrt][b] = %e\n", biolVERTinfo[bstruct_id][sp][chrt][b]);
+					fprintf(bm->logFile, "biolVERTinfo[bres_id][sp][chrt][b] = %e\n", biolVERTinfo[bres_id][sp][chrt][b]);
+
+					fprintf(bm->logFile, "raw = %e, wgt = %e, lngth = %e, nraw= %d\n", raw, wgt, lngth, nraw );
+
 					Sort_Length_Weight(bm, 1, 1, sizecatchnums_id, z, sp, fishery_id, lngth, nraw, wgt, cmaxsize, attrib_id, &ltc, ofp);
 
 					raw = biolVERTinfo[bdiscards_id][sp][chrt][b] / (wgt + TINY);
@@ -711,10 +718,11 @@ void Fisheries_Attributes(MSEBoxModel *bm, FILE *ofp) {
 		for (z = 0; z < bm->nfzones; z++) {
 			for (i = 0; i < bm->K_num_size; i++) {
 				for (b = 0; b < bm->K_num_tot_sp; b++) {
-					if (FunctGroupArray[b].isVertebrate == TRUE && (FunctGroupArray[k].invert_type != BIRD)
+					if (FunctGroupArray[b].isVertebrate == TRUE && (FunctGroupArray[b].invert_type != BIRD)
 							&& (FunctGroupArray[b].invert_type != MAMMAL)) {
 						for (j = 2; j < 4; j++) {
 							totnums[j][b][z] += sizebins[j][b][z][i][1][attrib_id];
+							fprintf(bm->logFile, "totnums[j][b][z] = %e\n", totnums[j][b][z]);
 						}
 					}
 				}

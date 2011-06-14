@@ -480,7 +480,7 @@ static void Read_Group_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 
 //	for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 //		if (FunctGroupArray[guild].isVertebrate == FALSE)
-//			FunctGroupArray[guild].invertProps->flagLim = FALSE;
+//			FunctGroupArray[guild].flagLim = FALSE;
 
 //	/* Read in the population limitation flag */
 //	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeGroupNode, "flaglim");
@@ -489,7 +489,7 @@ static void Read_Group_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 //
 //	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 //		if (FunctGroupArray[guild].isVertebrate == FALSE) {
-//			FunctGroupArray[guild].invertProps->flagLim = (int) Util_XML_Read_Value(fileName, ATLANTIS_GROUP_ATTRIBUTE, bm->ecotest, 1, attributeNode, binary_check,
+//			FunctGroupArray[guild].flagLim = (int) Util_XML_Read_Value(fileName, ATLANTIS_GROUP_ATTRIBUTE, bm->ecotest, 1, attributeNode, binary_check,
 //					FunctGroupArray[guild].groupCode);
 //		}
 //	}
@@ -1729,7 +1729,7 @@ static void Read_Invert_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xml
 
 	/* Clearance rates for invertebrate consumers */
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupType == BIOMASS) {
+		if (FunctGroupArray[guild].isVertebrate == FALSE){
 			if (FunctGroupArray[guild].isGrazer == TRUE) {
 
 				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/InvertebrateClearanceRate", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
@@ -1767,7 +1767,7 @@ static void Read_Invert_Growth_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNod
 	/* Create a node for each functional group*/
 	/* Clearance rates for invertebrate consumers */
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupType == BIOMASS) {
+		if (FunctGroupArray[guild].isVertebrate == FALSE){
 
 			if(FunctGroupArray[guild].isGrazer == TRUE|| FunctGroupArray[guild].isPrimaryProducer == TRUE) {
 				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/InvertebrateGrowthRate", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
@@ -2527,7 +2527,7 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename) {
 //
 //	for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 //		if (FunctGroupArray[guild].isVertebrate == FALSE)
-//			FunctGroupArray[guild].invertProps->flagLim = FALSE;
+//			FunctGroupArray[guild].flagLim = FALSE;
 
 	/* Initalise the min and max depth values for each group - this is only used for the shallow and deep benthic groups.*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {

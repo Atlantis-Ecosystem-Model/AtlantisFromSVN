@@ -173,7 +173,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 		if (FunctGroupArray[fgIndex].invert_type == SM_PHY || FunctGroupArray[fgIndex].invert_type == LG_PHY || FunctGroupArray[fgIndex].invert_type
 				== MICROPHTYBENTHOS) {
 			sprintf(str, "Light_Adaptn_%s", FunctGroupArray[fgIndex].groupCode);
-			Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].invertProps->Light_Adaptn_TracerID, 0, 0, 0);
+			Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].Light_Adaptn_TracerID, 0, 0, 0);
 		}
 	}
 

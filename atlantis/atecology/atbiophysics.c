@@ -261,8 +261,8 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].invert_type == MICROPHTYBENTHOS || FunctGroupArray[sp].invert_type == DINOFLAG || FunctGroupArray[sp].invert_type
 						== LG_PHY || FunctGroupArray[sp].invert_type == SM_PHY) {
-					KI_aint = derivative - Y1[FunctGroupArray[sp].invertProps->Light_Adaptn_TracerID];
-					Y1[FunctGroupArray[sp].invertProps->Light_Adaptn_TracerID] = KIOP_shift * KI_aint;
+					KI_aint = derivative - Y1[FunctGroupArray[sp].Light_Adaptn_TracerID];
+					Y1[FunctGroupArray[sp].Light_Adaptn_TracerID] = KIOP_shift * KI_aint;
 				}
 			}
 			//			KI_MB_aint = derivative - Y1[Light_Adaptn_MB_i];
