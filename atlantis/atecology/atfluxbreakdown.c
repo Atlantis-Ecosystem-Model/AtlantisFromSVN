@@ -60,7 +60,7 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 				switch (FunctGroupArray[fgIndex].groupType) {
 				case AGE_STRUCTURED:
 					for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
-						valcheck = (FunctGroupArray[fgIndex].processProps[n].grow[SN_id] + FunctGroupArray[fgIndex].processProps[n].grow[RN_id])
+						valcheck = (FunctGroupArray[fgIndex].grow[n][SN_id] + FunctGroupArray[fgIndex].grow[n][RN_id])
 								* VERTinfo[fgIndex][n][DEN_id] / bm->cell_vol;
 						if (fabs(valcheck) > maxflux) {
 							ans = FunctGroupArray[fgIndex].totNTracers[n];
@@ -69,7 +69,7 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 							fluxnum = WC;
 							fcnum = n;
 						}
-						valcheck = (FunctGroupArray[fgIndex].processProps[n].dead + FunctGroupArray[fgIndex].processProps[n].preyEaten[wc_id]) * (VERTinfo[fgIndex][n][SN_id]
+						valcheck = (FunctGroupArray[fgIndex].dead[n] + FunctGroupArray[fgIndex].preyEaten[n][wc_id]) * (VERTinfo[fgIndex][n][SN_id]
 								+ VERTinfo[fgIndex][n][RN_id]) / bm->cell_vol;
 						if (fabs(valcheck) > maxflux) {
 							ans = -fgIndex;
@@ -78,7 +78,7 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 							fluxnum = death_id;
 							fcnum = n;
 						}
-						valcheck = (FunctGroupArray[fgIndex].processProps[n].grow[SN_id] + FunctGroupArray[fgIndex].processProps[n].grow[RN_id])
+						valcheck = (FunctGroupArray[fgIndex].grow[n][SN_id] + FunctGroupArray[fgIndex].grow[n][RN_id])
 								* VERTinfo[fgIndex][n][DEN_id] / bm->cell_vol;
 						if (fabs(valcheck) > maxflux) {
 							ans = -fgIndex;
@@ -196,7 +196,7 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 								"Currently no age structured groups allowed inside the sediments (at least in maxflux) - if this is allowed now recode this fluxcheck\n");
 					} else {
 						for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
-							valcheck = (FunctGroupArray[fgIndex].processProps[n].grow[SN_id] + FunctGroupArray[fgIndex].processProps[n].grow[RN_id])
+							valcheck = (FunctGroupArray[fgIndex].grow[n][SN_id] + FunctGroupArray[fgIndex].grow[n][RN_id])
 									* VERTinfo[fgIndex][n][DEN_id] / bm->cell_vol;
 							if (fabs(valcheck) > maxflux) {
 								ans = FunctGroupArray[fgIndex].totNTracers[0];
@@ -205,7 +205,7 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 								fluxnum = WC;
 								fcnum = 0;
 							}
-							valcheck = (FunctGroupArray[fgIndex].processProps[n].dead + FunctGroupArray[fgIndex].processProps[n].preyEaten[wc_id]) * (VERTinfo[fgIndex][n][SN_id]
+							valcheck = (FunctGroupArray[fgIndex].dead[n] + FunctGroupArray[fgIndex].preyEaten[n][wc_id]) * (VERTinfo[fgIndex][n][SN_id]
 									+ VERTinfo[fgIndex][n][RN_id]) / bm->cell_vol;
 							if (fabs(valcheck) > maxflux) {
 								ans = -fgIndex;
@@ -214,7 +214,7 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 								fluxnum = death_id;
 								fcnum = n;
 							}
-							valcheck = (FunctGroupArray[fgIndex].processProps[n].grow[SN_id] + FunctGroupArray[fgIndex].processProps[n].grow[RN_id])
+							valcheck = (FunctGroupArray[fgIndex].grow[n][SN_id] + FunctGroupArray[fgIndex].grow[n][RN_id])
 									* VERTinfo[fgIndex][n][DEN_id] / bm->cell_vol;
 							if (fabs(valcheck) > maxflux) {
 								ans = -fgIndex;
@@ -435,11 +435,11 @@ void Print_Flux(MSEBoxModel *bm, int level_id, FPTYPE ***spSPinfo, int qnancheck
 					if (it_count == 1) {
 						for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
 							fprintf(llogfp, "%s-%d growth flux: %.20e\n", FunctGroupArray[fgIndex].fullName, n,
-									(FunctGroupArray[fgIndex].processProps[n].grow[SN_id] + FunctGroupArray[fgIndex].processProps[n].grow[RN_id])
+									(FunctGroupArray[fgIndex].grow[n][SN_id] + FunctGroupArray[fgIndex].grow[n][RN_id])
 											* spSPinfo[fgIndex][n][DEN_id] / bm->cell_vol);
 							fprintf(llogfp, "%s-%d mortality flux: %.20e (eaten: %.20e)\n", FunctGroupArray[fgIndex].fullName, n,
-									(FunctGroupArray[fgIndex].processProps[n].dead + FunctGroupArray[fgIndex].processProps[n].preyEaten[wc_id]) * (spSPinfo[fgIndex][n][SN_id]
-											+ spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol, FunctGroupArray[fgIndex].processProps[n].preyEaten[wc_id] * (spSPinfo[fgIndex][n][SN_id]
+									(FunctGroupArray[fgIndex].dead[n] + FunctGroupArray[fgIndex].preyEaten[n][wc_id]) * (spSPinfo[fgIndex][n][SN_id]
+											+ spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol, FunctGroupArray[fgIndex].preyEaten[n][wc_id] * (spSPinfo[fgIndex][n][SN_id]
 											+ spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol);
 
 							fprintf(llogfp, "%s-%d flux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, localWCFlux[FunctGroupArray[fgIndex].NumsTracers[n]]);
@@ -537,11 +537,11 @@ void Print_Flux(MSEBoxModel *bm, int level_id, FPTYPE ***spSPinfo, int qnancheck
 					if (it_count == 1) {
 						for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
 							fprintf(llogfp, "%s-%d growth epiflux: %.20e\n", FunctGroupArray[fgIndex].fullName, n,
-									(FunctGroupArray[fgIndex].processProps[n].grow[SN_id] + FunctGroupArray[fgIndex].processProps[n].grow[RN_id])
+									(FunctGroupArray[fgIndex].grow[n][SN_id] + FunctGroupArray[fgIndex].grow[n][RN_id])
 											* spSPinfo[fgIndex][n][DEN_id] / bm->cell_vol);
 							fprintf(llogfp, "%s-%d mortality epiflux: %.20e (eaten: %.20e)\n", FunctGroupArray[fgIndex].fullName, n,
-									(FunctGroupArray[fgIndex].processProps[n].dead + FunctGroupArray[fgIndex].processProps[n].preyEaten[wc_id]) * (spSPinfo[fgIndex][n][SN_id]
-											+ spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol, FunctGroupArray[fgIndex].processProps[n].preyEaten[wc_id] * (spSPinfo[fgIndex][n][SN_id]
+									(FunctGroupArray[fgIndex].dead[n] + FunctGroupArray[fgIndex].preyEaten[n][wc_id]) * (spSPinfo[fgIndex][n][SN_id]
+											+ spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol, FunctGroupArray[fgIndex].preyEaten[n][wc_id] * (spSPinfo[fgIndex][n][SN_id]
 											+ spSPinfo[fgIndex][n][RN_id]) / bm->cell_vol);
 
 							fprintf(llogfp, "%s-%d flux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, localWCFlux[FunctGroupArray[fgIndex].NumsTracers[n]]);
@@ -706,19 +706,19 @@ static void Print_SPEAT_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habi
 static void Print_PreyEaten_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, int processType) {
 	switch (habitat) {
 	case wc_id:
-		fprintf(llogfp, "preyEaten %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].processProps[0].preyEaten[habitat]);
+		fprintf(llogfp, "preyEaten %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].preyEaten[0][habitat]);
 		fprintf(llogfp, "preyEatenGlobal %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild,
-				FunctGroupArray[guild].processProps[0].preyEatenGlobal[processType][habitat]);
+				FunctGroupArray[guild].preyEatenGlobal[0][processType][habitat]);
 		break;
 	case sed_id:
-		fprintf(llogfp, "preyEaten %s (%d) sed %.14e\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].processProps[0].preyEaten[habitat]);
+		fprintf(llogfp, "preyEaten %s (%d) sed %.14e\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].preyEaten[0][habitat]);
 		fprintf(llogfp, "preyEatenGlobal %s (%d) sed %.14e\n", FunctGroupArray[guild].groupCode, guild,
-				FunctGroupArray[guild].processProps[0].preyEatenGlobal[processType][habitat]);
+				FunctGroupArray[guild].preyEatenGlobal[0][processType][habitat]);
 		break;
 	case epi_id:
-		fprintf(llogfp, "preyEaten %s (%d) epi %.14e\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].processProps[0].preyEaten[habitat]);
+		fprintf(llogfp, "preyEaten %s (%d) epi %.14e\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].preyEaten[0][habitat]);
 		fprintf(llogfp, "preyEatenGlobal %s (%d) epi %.14e\n", FunctGroupArray[guild].groupCode, guild,
-				FunctGroupArray[guild].processProps[0].preyEatenGlobal[processType][habitat]);
+				FunctGroupArray[guild].preyEatenGlobal[0][processType][habitat]);
 		break;
 	}
 }
@@ -791,7 +791,7 @@ static void Print_EATINGinfo_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int
  * diagType:
  *
  * 0 - print out the values in the PreyInfo array.
- * 1 - print out the values in the FunctGroupArray[guild].processProps[0].preyEaten[habitat].
+ * 1 - print out the values in the FunctGroupArray[guild].preyEaten[0][habitat].
  * 2 - print out the values in the GRAZEInfo array.
  * 3 - print out the values in the spEAT array.
  * 4 - print out the prey availability values.

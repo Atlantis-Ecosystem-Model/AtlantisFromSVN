@@ -8,8 +8,8 @@
  *
  *	01-04-2009 Bec Gorton
  *
- *	Added code to intialise the FunctGroupArray[guild].processProps[cohort].dead value in InitInvertProperties.
- *	Also added code to set FunctGroupArray[guild].processProps[cohort].deadGlobal to 0 if it_count ==1. valgrind
+ *	Added code to intialise the FunctGroupArray[guild].dead[cohort] value in InitInvertProperties.
+ *	Also added code to set FunctGroupArray[guild].deadGlobal[cohort] to 0 if it_count ==1. valgrind
  *	was spitting the dummy as these values were not intialised if fishing is not turned on.
  *
  *
@@ -58,29 +58,26 @@ void Init_Invert_Properties(MSEBoxModel *bm){
 			FunctGroupArray[guild].remin = 0.0;
 			FunctGroupArray[guild].brokenDown = 0.0;
 			FunctGroupArray[guild].solDON = 0.0;
-		   // FunctGroupArray[guild].SP_IRR = 0;
 
 			/* Cohort dependant properties */
 			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
 				FunctGroupArray[guild].CLEAR[cohort] = 0.0;
-				FunctGroupArray[guild].processProps[cohort].dead = 0.0;
+				FunctGroupArray[guild].dead[cohort] = 0.0;
 				FunctGroupArray[guild].GrazeLive[cohort]= 0.0;
-				FunctGroupArray[guild].processProps[cohort].growth= 0.0;
-				FunctGroupArray[guild].processProps[cohort].mortality= 0.0;
-				FunctGroupArray[guild].processProps[cohort].grazing= 0.0;
-				FunctGroupArray[guild].processProps[cohort].lysis = 0.0;
-				FunctGroupArray[guild].processProps[cohort].prodnDR  = 0.0;
-				FunctGroupArray[guild].processProps[cohort].prodnDL  = 0.0;
-				FunctGroupArray[guild].processProps[cohort].releaseNH = 0.0;
+				FunctGroupArray[guild].growth[cohort] = 0.0;
+				FunctGroupArray[guild].mortality[cohort]= 0.0;
+				FunctGroupArray[guild].grazing[cohort]= 0.0;
+				FunctGroupArray[guild].lysis[cohort] = 0.0;
+				FunctGroupArray[guild].prodnDR[cohort]  = 0.0;
+				FunctGroupArray[guild].prodnDL[cohort]  = 0.0;
+				FunctGroupArray[guild].releaseNH[cohort] = 0.0;
 
 				if(it_count == 1){
-					FunctGroupArray[guild].processProps[cohort].deadGlobal = 0.0;
+					FunctGroupArray[guild].deadGlobal[cohort] = 0.0;
 				}
 
-				FunctGroupArray[guild].processProps[cohort].transDR = 0.0;
-				FunctGroupArray[guild].processProps[cohort].uptakeNH = 0.0;
-				//FunctGroupArray[guild].processProps[cohort].uptakeNO = 0.0;
-				//FunctGroupArray[guild].processProps[cohort].uptakeSi = 0.0;
+				FunctGroupArray[guild].transDR[cohort] = 0.0;
+				FunctGroupArray[guild].uptakeNH[cohort] = 0.0;
 			}
 		}
 	}

@@ -132,45 +132,6 @@ typedef struct {
     char *str;
 }invertTypesStruct;
 
-/**
- * \brief The cohort level data storage.
- *
- *
- *
- */
-//TODO Add units for all of these parameters. Need to make sure that the units are the same for all
-// uses of the variables. Worried that inverts and vert have different units.
-typedef struct {
-
-
-
-    FPTYPE dead; 			/* Death due to fishing. Need to list units*/
-    FPTYPE deadGlobal;
-    FPTYPE grow[2];			/** Growth in RN and SN of the vertebrates - set in Do_Vertebrate_Living */
-
-    FPTYPE mortality;		/* More invert type deaths. */
-    FPTYPE growth;			/** Non-vertebrate growth value */
-    FPTYPE grazing;			/** Set in Invert_Activities - the sum of the GrazeLive value and the DL and DR grazed */
-    FPTYPE lysis;
-
-    FPTYPE prodnDR;
-    FPTYPE prodnDL;
-    FPTYPE releaseNH;
-    FPTYPE uptakeNH;
-
-
-	/* Size of fish eating invertebrates (needed here as required in ecology
-	 * and assessment libraries
-	 */
-    FPTYPE sn;
-
-    FPTYPE preyEaten[3];			/** Prey eaten in each habitat type */
-    FPTYPE preyEatenGlobal[3][3];
-
-
-    FPTYPE transDR;
-
-}ProcessProps;
 
 
 /* The structure used to store the box layer data.
@@ -289,7 +250,16 @@ typedef struct {
     FPTYPE uptakeDL;
     FPTYPE uptakeDR;
     FPTYPE prodnDON;	/* used by bacteria */
-
+    FPTYPE *releaseNH;
+    FPTYPE *uptakeNH;
+    FPTYPE *prodnDR;
+    FPTYPE *prodnDL;
+    FPTYPE *growth;			/** Non-vertebrate growth value */
+    FPTYPE *mortality;		/* More invert type deaths. */
+    FPTYPE *grazing;			/** Set in Invert_Activities - the sum of the GrazeLive value and the DL and DR grazed */
+    FPTYPE *lysis;
+    FPTYPE *sn;	/* Size of fish eating invertebrates (needed here as required in ecology and assessment libraries */
+    FPTYPE *transDR;
 	FPTYPE maxPhagotrophy;	/* Used for DF */
 	FPTYPE chl;		/* Used by primary producers - then used to update the Chl_a tracer */
     FPTYPE nitrif;	/* used by pelagic bacteria */
@@ -340,6 +310,7 @@ typedef struct {
 
     FPTYPE *FSPB; /* Spawning ogives for vertebrates */
     FPTYPE *scaled_FSPB; /* Spawning ogives for vertebrates */
+    FPTYPE **grow;			/** Growth in RN and SN of the vertebrates - set in Do_Vertebrate_Living */
 
     /* For the vertebrate eaters, set bounds on juvenile and adult size (upper and lower
 	bounds on structural weight) so can determine which grey groups can fit through
@@ -351,15 +322,7 @@ typedef struct {
     FPTYPE ***agingVERT;
     FPTYPE ****boxVERTpopratio;
 
-
 	/************************************************************************************************/
-
-    /* Cohort level properties */
-    ProcessProps *processProps;
-
-    int (*biologicalProcessFunction)(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort,
-    		BoxLayerValues *boxLayerInfo);
-
     /* Parameters associated with linking to other models */
     int isExported;
     int isImported;
@@ -375,6 +338,9 @@ typedef struct {
     FPTYPE *speciesParams;
     FPTYPE **cohortSpeciesParams;
 
+    FPTYPE **preyEaten;			/** Prey eaten in each habitat type */
+    FPTYPE ***preyEatenGlobal;
+
     /**
      * The array that is used to store information about which groups eat what and where.
      * The dimensions of this array are [cohort][prey][habitat]
@@ -384,23 +350,21 @@ typedef struct {
      */
     FPTYPE ***pSPEat;
 
-
     /* Clearance and max growth rates. */
     FPTYPE *SP_C;
     FPTYPE *SP_C_per_day;
-    FPTYPE *mum;			 /**<Max growth rate */
+    FPTYPE *mum;			 		/**<Max growth rate */
     FPTYPE *mum_per_day;			 /**<Primary producer growth */
     FPTYPE *scaled_mum;
 
-
+    FPTYPE *dead; 			/* Death due to fishing. Need to list units*/
+    FPTYPE *deadGlobal;
 
     /* Vertical distribution */
     FPTYPE ***distrib_VERTICAL;
 
-
     FPTYPE *CLEAR;			/** Clearance rate */
     FPTYPE *GrazeLive;		/** Biomass of live prey */
-
 
 }FunctionalGroupStruct;
 FunctionalGroupStruct *FunctGroupArray;

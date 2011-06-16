@@ -44,7 +44,7 @@ void Harvest_Annual_Calculations(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/* Update fisheries performance measures */
-	Update_Harvest_Index_Values(bm, llogfp);
+	//Update_Harvest_Index_Values(bm, llogfp);
 
 	return;
 }

@@ -79,6 +79,9 @@
 #include <atecology.h>
 #include "convertXML.h"
 
+#define K_max_num_mig 3
+
+
 #ifdef _WIN32
 #ifdef _DEBUG
 #include <crtdbg.h>
@@ -1105,7 +1108,7 @@ static void Read_MigrateIO_Box_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 					if (cohortNode == NULL)
 						quit("%s cohort attribute group not found.\n", errorString);
 
-					for (migrate = 0; migrate < K_max_num_mig; migrate++) {
+					for (migrate = 0; migrate < bm->K_max_num_migration; migrate++) {
 						sprintf(str, "Migrate%d", migrate + 1);
 						if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, cohortNode, proportion_check, str, &values, bm->nbox) == FALSE) {
 							quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str, fileName);
@@ -1120,7 +1123,7 @@ static void Read_MigrateIO_Box_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 			case BIOMASS:
 				cohort = juv_id;
 				sprintf(errorString, "Migration/MigrateIOBox/%s", FunctGroupArray[guild].groupCode);
-				for (migrate = 0; migrate < K_max_num_mig; migrate++) {
+				for (migrate = 0; migrate < bm->K_max_num_migration; migrate++) {
 					sprintf(str, "Migrate%d", migrate + 1);
 					if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, specieNode, proportion_check, str, &values, bm->nbox) == FALSE) {
 						quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str,
@@ -1293,12 +1296,30 @@ static void Read_KMIG_INVERT_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 
 static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	xmlNodePtr attributeGroupNode;
+	int sp;
+	int ncells = bm->nbox;
+
 
 	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Migration");
 	if (attributeGroupNode == NULL)
 		quit("Migration attribute group not found in input file %s.\n", fileName);
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, num_migrate_id);
+	bm->K_max_num_migration = 3;
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].sp_geo_move){
+			if(FunctGroupArray[sp].speciesParams[num_migrate_id] > bm->K_max_num_migration)
+				bm->K_max_num_migration = FunctGroupArray[sp].speciesParams[num_migrate_id];
+		}
+	}
+
+	fprintf(bm->logFile, "bm->K_max_num_migration = %d\n", bm->K_max_num_migration);
+
+	MigIOBox = Util_Alloc_Init_4D_Double(bm->K_num_tot_sp, 2, bm->K_max_num_migration, ncells, 0.0);
+	MigrateIO = Util_Alloc_Init_4D_Double(num_mig_param, bm->K_max_num_migration, 2, bm->K_num_tot_sp, 0.0);
+	Migration = Util_Alloc_Init_4D_Double(3, bm->K_num_max_cohort, bm->K_max_num_migration, bm->K_num_tot_sp, 0.0);
+	KMIG = Util_Alloc_Init_3D_Double(bm->K_max_num_migration, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+
 	Read_MigrateIO_Box_XML(bm, fileName, attributeGroupNode);
 
 	Read_MigrateIO_XML(bm, fileName, attributeGroupNode, "MigrateReturn", Return_id);
@@ -1664,12 +1685,11 @@ static void Read_Invertebrate_SN_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 					quit("Error: Unable to find parameter 'Diet/InvertebrateSN/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
 				}
 				for (b = 0; b < FunctGroupArray[guild].numCohorts; b++) {
-					FunctGroupArray[guild].processProps[b].sn = values[b];
+					FunctGroupArray[guild].sn[b] = values[b];
 				}
 				free(values);
 			}else{
-				FunctGroupArray[guild].processProps[juv_id].sn = 0;
-				//FunctGroupArray[guild].processProps[adult_id].sn = 0;
+				FunctGroupArray[guild].sn[juv_id] = 0;
 			}
 		}
 	}

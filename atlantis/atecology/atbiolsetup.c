@@ -372,7 +372,7 @@
 static void Allocate_Arrays_Pre_Load(MSEBoxModel *bm);
 static void Allocate_Arrays_Post_Load(MSEBoxModel *bm);
 static void Set_Default_Species_Values(MSEBoxModel *bm, FILE *llogfp);
-static void Set_Ecology_Function_Pointers(MSEBoxModel *bm);
+//static void Set_Ecology_Function_Pointers(MSEBoxModel *bm);
 static void Set_Tracer_Index(MSEBoxModel *pbm, FILE *llogfp);
 static void Set_Epiben_Index(MSEBoxModel *pbm, FILE *llogfp);
 static void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp);
@@ -553,7 +553,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	Set_Active_Flag(bm, llogfp);
 
 	printf("Populate biological arrays\n");
-	Set_Ecology_Function_Pointers(bm);
+	//Set_Ecology_Function_Pointers(bm);
 
 	if (verbose > 1)
 		printf("Checking settings\n");
@@ -1872,7 +1872,6 @@ void Check_Input_Data(MSEBoxModel *bm) {
  *
  */
 void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
-	int ncells = bm->nbox;
 	int totalNumberVars, totalNumberDiagVars, totalNumberDynVars;
 
 	totalNumberVars = 2 * numwcvar + numepivar + numdiagvar + numfstatvar;
@@ -1898,9 +1897,9 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 	/* Allocate the arrays that are required to store input parameters.
 	 * Allocate the rest once we have successfully loaded the input file.
 	 */
-	MigIOBox = Util_Alloc_Init_4D_Double(bm->K_num_tot_sp, 2, 3, ncells, 0.0);
-	MigrateIO = Util_Alloc_Init_4D_Double(num_mig_param, 3, 2, bm->K_num_tot_sp, 0.0);
-	Migration = Util_Alloc_Init_4D_Double(3, bm->K_num_max_cohort, 3, bm->K_num_tot_sp, 0.0);
+//	MigIOBox = Util_Alloc_Init_4D_Double(bm->K_num_tot_sp, 2, 3, ncells, 0.0);
+//	MigrateIO = Util_Alloc_Init_4D_Double(num_mig_param, 3, 2, bm->K_num_tot_sp, 0.0);
+//	Migration = Util_Alloc_Init_4D_Double(3, bm->K_num_max_cohort, 3, bm->K_num_tot_sp, 0.0);
 
 	/* Set vertebrate array values (i.e. populate the array with values, which are
 	 actual parameter values read in previously or defaults to be used if no
@@ -1908,8 +1907,6 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 	//distrib_VERTICAL = Util_Alloc_Init_4D_Double(bm->K_num_tot_sp, 2, bm->wcnz, 2, 0.0);
 
 	recruit_vdistrib = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, bm->wcnz, 0.0);
-
-	KMIG = Util_Alloc_Init_3D_Double(3, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 
 	pSTOCK = Util_Alloc_Init_3D_Double(2, bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 1.0);
 	KDENR = Util_Alloc_Init_2D_Double(bm->K_num_stocks_per_sp, bm->K_num_tot_sp, 0.0);
@@ -1949,17 +1946,12 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	//adults_spawning = (FPTYPE *) alloc1d(nstock);
 
 	Age_Now = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
-	//AGEnewden = Util_Alloc_Init_4D_Double(ncells, nlayer, ncohorts, bm->K_num_tot_sp, 0.0);
 	AGE_stock_struct_prop = (FPTYPE ***) alloc3d(nstock, ncohorts, bm->K_num_tot_sp);
 
-	//bm->agingVERT = Util_Alloc_Init_4D_Double(3, nstock, ncohorts, bm->K_num_tot_sp, 0.0);
 	bm->agingMIG = Util_Alloc_Init_2D_Double(ncohorts, bm->K_num_tot_sp, 0.0);
 
 	// No initial values are set. These are set in InitiliseArrays.
-	//	BEDchange = (FPTYPE ***)alloc3d(3, BEDchange_max_num, K_num_sed_type);
 	BED_scale = Util_Alloc_Init_1D_Double(K_num_sed_type, 1.0);
-	//boxden = Util_Alloc_Init_2D_Double(ncohorts, ncells, 0.0);
-	//boxVERTpopratio = Util_Alloc_Init_5D_Double(maxspage, ncohorts, bm->K_num_tot_sp, nlayer, ncells, 0.0);
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if (FunctGroupArray[i].isVertebrate){
@@ -1974,7 +1966,6 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 
 	FEEDinfo = (FPTYPE **) alloc2d(3, bm->K_num_tot_sp + 2);
 	GRAZEinfo = (FPTYPE **) alloc2d(3, bm->K_num_tot_sp + 2);
-	//IndSpawn = Util_Alloc_Init_1D_Double(ncohorts, 0.0);
 
 	init_stock_struct_prop = Util_Alloc_Init_3D_Double(nstock, ncohorts, bm->K_num_tot_sp, 0.0);
 	initDATES = (int **) i_alloc2d(K_num_agecheck_id, bm->K_num_tot_sp);
@@ -1983,11 +1974,10 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	initVERTinfo = Util_Alloc_Init_3D_Double(3, ncohorts, bm->K_num_tot_sp, 0.0);
 
 	bm->lastreg_prop = Util_Alloc_Init_2D_Double(bm->K_num_reg, ntotsp + 1, 0.0);
-	//leftden = Util_Alloc_Init_2D_Double(ncohorts,bm->K_num_tot_sp, 0.0);
 	counted = Util_Alloc_Init_2D_Int(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 
-	MigrateAway = Util_Alloc_Init_3D_Int(bm->K_num_tot_sp, 2, 3, 0);
-	MigrateBack = Util_Alloc_Init_3D_Int(bm->K_num_tot_sp, 2, 3, 0);
+	MigrateAway = Util_Alloc_Init_3D_Int(bm->K_num_tot_sp, 2, bm->K_max_num_migration, 0);
+	MigrateBack = Util_Alloc_Init_3D_Int(bm->K_num_tot_sp, 2, bm->K_max_num_migration, 0);
 
 	MIGrecruit = Util_Alloc_Init_2D_Double(3, bm->K_num_tot_sp, 0.0);
 
@@ -2651,142 +2641,96 @@ static void Set_spMinMax_Values(MSEBoxModel *bm) {
  *
  *
  */
-static void Set_Ecology_Function_Pointers(MSEBoxModel *bm) {
-	int guild;
-
-	SedBactIndex = -1;
-	pelagicBactIndex = -1;
-	LabDetIndex = -1;
-	RefDetIndex = -1;
-	CarrionIndex = -1;
-
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == FALSE) {
-			switch (FunctGroupArray[guild].invert_type) {
-			case -1:
-				break;
-			case DINOFLAG:
-				FunctGroupArray[guild].biologicalProcessFunction = Dinoflag_Process;
-				break;
-			case LG_PHY:
-			case SM_PHY:
-			case PHYTOBEN:
-			case SEAGRASS:
-			case MICROPHTYBENTHOS:
-				FunctGroupArray[guild].biologicalProcessFunction = Phytoplankton_Process;
-				break;
-			case SM_INF:
-			case LG_INF:
-			case SM_ZOO:
-			case LG_ZOO:
-				FunctGroupArray[guild].biologicalProcessFunction = Invert_Consumers_Process;
-
-				//				FunctGroupArray[guild].PelagicBactCoeff[wc_id] = 1.0;
-				//				FunctGroupArray[guild].PelagicBactCoeff[sed_id] = 0.0;
-				//				FunctGroupArray[guild].PelagicBactCoeff[epi_id] = 1.0;
-				//
-				//				FunctGroupArray[guild].SedBactCoeff[wc_id] = 0.0;
-				//				FunctGroupArray[guild].SedBactCoeff[sed_id] = 1.0;
-				//				FunctGroupArray[guild].SedBactCoeff[epi_id] = 0.0;
-				//
-				//				FunctGroupArray[guild].DetCoeff[wc_id] = 1.0;
-				//				FunctGroupArray[guild].DetCoeff[sed_id] = 0.0;
-				//				FunctGroupArray[guild].DetCoeff[epi_id] = 1.0;
-				//
-				//				FunctGroupArray[guild].sedDetCoeff[wc_id] = 0.0;
-				//				FunctGroupArray[guild].sedDetCoeff[sed_id] = 1.0;
-				//				FunctGroupArray[guild].sedDetCoeff[epi_id] = 0.0;
-				break;
-
-			case CEP:
-				FunctGroupArray[guild].biologicalProcessFunction = Invert_Consumers_Process;
-
-				//				FunctGroupArray[guild].PelagicBactCoeff[wc_id] = 1.0;
-				//				FunctGroupArray[guild].PelagicBactCoeff[sed_id] = 0.0;
-				//				FunctGroupArray[guild].PelagicBactCoeff[epi_id] = 1.0;
-				//
-				//				FunctGroupArray[guild].SedBactCoeff[wc_id] = 0.0;
-				//				FunctGroupArray[guild].SedBactCoeff[sed_id] = 1.0;
-				//				FunctGroupArray[guild].SedBactCoeff[epi_id] = 0.0;
-				//
-				//				FunctGroupArray[guild].sedDetCoeff[wc_id] = 0.0;
-				//				FunctGroupArray[guild].sedDetCoeff[sed_id] = 1.0;
-				//				FunctGroupArray[guild].sedDetCoeff[epi_id] = 0.0;
-				//
-				//				FunctGroupArray[guild].DetCoeff[wc_id] = 1.0;
-				//				FunctGroupArray[guild].DetCoeff[sed_id] = 0.0;
-				//				FunctGroupArray[guild].DetCoeff[epi_id] = 1.0;
-				break;
-
-			case PWN:
-				FunctGroupArray[guild].biologicalProcessFunction = Invert_Consumers_Process;
-
-				//				FunctGroupArray[guild].PelagicBactCoeff[wc_id] = 1.0;
-				//				FunctGroupArray[guild].PelagicBactCoeff[sed_id] = 0.0;
-				//				FunctGroupArray[guild].PelagicBactCoeff[epi_id] = 1.0;
-				//
-				//				FunctGroupArray[guild].SedBactCoeff[wc_id] = 0.0;
-				//				FunctGroupArray[guild].SedBactCoeff[sed_id] = 1.0;
-				//				FunctGroupArray[guild].SedBactCoeff[epi_id] = 1.0;
-				//
-				//				FunctGroupArray[guild].sedDetCoeff[wc_id] = 0.0;
-				//				FunctGroupArray[guild].sedDetCoeff[sed_id] = 1.0;
-				//				FunctGroupArray[guild].sedDetCoeff[epi_id] = 1.0;
-				//
-				//				FunctGroupArray[guild].DetCoeff[wc_id] = 1.0;
-				//				FunctGroupArray[guild].DetCoeff[sed_id] = 0.0;
-				//				FunctGroupArray[guild].DetCoeff[epi_id] = 1.0;
-
-				break;
-			case PL_BACT:
-				FunctGroupArray[guild].biologicalProcessFunction = Pelagic_Bacteria_Process;
-				pelagicBactIndex = guild;
-
-				break;
-			case SED_BACT:
-				FunctGroupArray[guild].biologicalProcessFunction = Sediment_Bacterica_Process;
-				SedBactIndex = guild;
-				break;
-			case SED_EP_FF:
-			case MOB_EP_OTHER:
-				FunctGroupArray[guild].biologicalProcessFunction = Epibenthic_Invert_Process;
-				break;
-			case SED_EP_OTHER:
-				FunctGroupArray[guild].biologicalProcessFunction = Sediment_Epi_Other_Process;
-				break;
-			case LAB_DET:
-				LabDetIndex = guild;
-				FunctGroupArray[guild].biologicalProcessFunction = Labile_Detritus_Process;
-
-				break;
-			case REF_DET:
-				RefDetIndex = guild;
-
-				FunctGroupArray[guild].biologicalProcessFunction = Refractory_Detritus_Process;
-				break;
-			case CARRION:
-				CarrionIndex = guild;
-				FunctGroupArray[guild].biologicalProcessFunction = Carrion_Process;
-
-				break;
-			default:
-				quit("%d is not a recognised invertebrate type\n", FunctGroupArray[guild].invert_type);
-			}
-		}
-	}
-
-	/* now check that the detritus and bacteria groups have been found */
-	if (SedBactIndex == -1)
-		quit("ERROR: There must be one sediment bacteria group in your functional group input file.");
-	if (pelagicBactIndex == -1)
-		quit("ERROR: There must be one pelagic bacteria group in your functional group input file.");
-	if (LabDetIndex == -1)
-		quit("ERROR: There must be one Labile detritus group in your functional group input file.");
-	if (RefDetIndex == -1)
-		quit("ERROR: There must be one Refractory detritus group in your functional group input file.");
-	if (CarrionIndex == -1)
-		quit("ERROR: There must be one Carrion group in your functional group input file.");
-}
+//static void Set_Ecology_Function_Pointers(MSEBoxModel *bm) {
+//	int guild;
+//
+//	SedBactIndex = -1;
+//	pelagicBactIndex = -1;
+//	LabDetIndex = -1;
+//	RefDetIndex = -1;
+//	CarrionIndex = -1;
+//
+//	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+//		if (FunctGroupArray[guild].isVertebrate == FALSE) {
+//			switch (FunctGroupArray[guild].invert_type) {
+//			case -1:
+//				break;
+//			case DINOFLAG:
+//				FunctGroupArray[guild].biologicalProcessFunction = Dinoflag_Process;
+//				break;
+//			case LG_PHY:
+//			case SM_PHY:
+//			case PHYTOBEN:
+//			case SEAGRASS:
+//			case MICROPHTYBENTHOS:
+//				FunctGroupArray[guild].biologicalProcessFunction = Phytoplankton_Process;
+//				break;
+//			case SM_INF:
+//			case LG_INF:
+//			case SM_ZOO:
+//			case LG_ZOO:
+//				FunctGroupArray[guild].biologicalProcessFunction = Invert_Consumers_Process;
+//				break;
+//
+//			case CEP:
+//				FunctGroupArray[guild].biologicalProcessFunction = Invert_Consumers_Process;
+//
+//
+//				break;
+//
+//			case PWN:
+//				FunctGroupArray[guild].biologicalProcessFunction = Invert_Consumers_Process;
+//
+//				break;
+//			case PL_BACT:
+//				FunctGroupArray[guild].biologicalProcessFunction = Pelagic_Bacteria_Process;
+//				pelagicBactIndex = guild;
+//
+//				break;
+//			case SED_BACT:
+//				FunctGroupArray[guild].biologicalProcessFunction = Sediment_Bacterica_Process;
+//				SedBactIndex = guild;
+//				break;
+//			case SED_EP_FF:
+//			case MOB_EP_OTHER:
+//				FunctGroupArray[guild].biologicalProcessFunction = Epibenthic_Invert_Process;
+//				break;
+//			case SED_EP_OTHER:
+//				FunctGroupArray[guild].biologicalProcessFunction = Sediment_Epi_Other_Process;
+//				break;
+//			case LAB_DET:
+//				LabDetIndex = guild;
+//				FunctGroupArray[guild].biologicalProcessFunction = Labile_Detritus_Process;
+//
+//				break;
+//			case REF_DET:
+//				RefDetIndex = guild;
+//
+//				FunctGroupArray[guild].biologicalProcessFunction = Refractory_Detritus_Process;
+//				break;
+//			case CARRION:
+//				CarrionIndex = guild;
+//				FunctGroupArray[guild].biologicalProcessFunction = Carrion_Process;
+//
+//				break;
+//			default:
+//				quit("%d is not a recognised invertebrate type\n", FunctGroupArray[guild].invert_type);
+//			}
+//		}
+//	}
+//
+//	/* now check that the detritus and bacteria groups have been found */
+//	if (SedBactIndex == -1)
+//		quit("ERROR: There must be one sediment bacteria group in your functional group input file.");
+//	if (pelagicBactIndex == -1)
+//		quit("ERROR: There must be one pelagic bacteria group in your functional group input file.");
+//	if (LabDetIndex == -1)
+//		quit("ERROR: There must be one Labile detritus group in your functional group input file.");
+//	if (RefDetIndex == -1)
+//		quit("ERROR: There must be one Refractory detritus group in your functional group input file.");
+//	if (CarrionIndex == -1)
+//		quit("ERROR: There must be one Carrion group in your functional group input file.");
+//}
 
 /**
  *	Check the migration data is valid.

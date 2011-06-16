@@ -392,20 +392,6 @@ enum checkTypes {
 	no_checking, binary_check, proportion_check, probability_check, integer_check
 };
 
-/*#define no_checking 0
- #define binary_check 1
- #define proportion_check 2
- #define probability_check 3
- #define integer_check 4
- */
-
-/* Linux specific prototypes
- int _isnan(FPTYPE);
- */
-
-/* Linux specific prototypes
- int _isnan(FPTYPE);
- */
 
 /*********************************************************************
 
@@ -754,14 +740,11 @@ enum checkTypes {
 #define Not_fished_id 51
 //#define K_num_inv_aging 2
 #define K_num_inv_move 9
-//#define K_num_det 6
-#define K_max_num_mig 3
-//#define K_num_migrating_inverts 4
+//#define K_max_num_mig 3
 
 /* For Eat() need following ids in addition to inv_id above */
 #define availfish_id 31
 #define availcatch_id 32
-//#define nprey_id 33
 
 /* The seafloor types have the following ids */
 #define reef_id 0
@@ -2993,6 +2976,7 @@ typedef struct {
 	int K_num_physiochem; /**<Total number of physiochemical properties */
 	int K_num_homerange; /**< Total number of home ranges */
 	int maxspage;
+	int K_max_num_migration;
 
 	int K_num_reg; /* Number of biomass reporting regions */
 	int K_num_active_reg; /* Number of active managment or biomass reporting regions (rather than max number needed for read-in */

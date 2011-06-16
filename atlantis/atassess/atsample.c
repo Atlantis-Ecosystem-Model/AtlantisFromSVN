@@ -77,6 +77,7 @@ void Assess_Resources(MSEBoxModel *bm, FILE *llogfp) {
 		/* Do check to see whether should be doing survey sampling in this sampling round */
 		bm->sample_now = 0;
 		bm->annual_assess = 0;
+		//bm->annual_assess = 1; //TODO: Get rid of this bec testing change.
 
 		if (numsteps > 0) {
 			if (!bm->flagcont) {
@@ -126,7 +127,6 @@ void Assess_Resources(MSEBoxModel *bm, FILE *llogfp) {
 
 			/* Write output files */
 			Write_Index_Out(bm, nt);
-
 		}
 
 		/* Do true diet sampling if appropriate */

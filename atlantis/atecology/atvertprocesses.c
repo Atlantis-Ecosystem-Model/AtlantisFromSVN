@@ -903,8 +903,6 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, 
 								break;
 							}
 
-						//	initval_eaten = FunctGroupArray[prey].processProps[preychrt].preyEaten[wc_id];
-
 							eatthis = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage]
 									* bm->refuge_status[prey][boxin][preyage] * (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id])
 									* SP[prey][preychrt][DEN_id] / (bm->cell_vol + small_num);
@@ -928,33 +926,33 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, 
 							/* Calculate the number eaten */
 							step1 = grazedfish * ratio * bm->cell_vol / (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id] + small_num);
 
-							FunctGroupArray[prey].processProps[preychrt].preyEaten[wc_id] += step1;
+							FunctGroupArray[prey].preyEaten[preychrt][wc_id] += step1;
 							bm->calcMnumPerPred[prey][guildcase][current_id] += step1;
 
 							/**/
-							if (!(_finite(FunctGroupArray[prey].processProps[preychrt].preyEaten[wc_id]))) {
+							if (!(_finite(FunctGroupArray[prey].preyEaten[preychrt][wc_id]))) {
 
-								initval_eaten = FunctGroupArray[prey].processProps[preychrt].preyEaten[wc_id];
+								initval_eaten = FunctGroupArray[prey].preyEaten[preychrt][wc_id];
 
 								fprintf(
 										llogfp,
 										"t: %e, b: %d, l: %d, pred: %s, chrt: %d, preychrt: %d, eats: %e of %seaten[%d]: %e (%e), eatthis: %e (%e), availfish: %e, pSPVERTeat: %e, pSTOCK: %e, refuge_status: %e, grazedfish: %e, ratio: %e (%e), bm->cell_vol: %e, SN: %e, RN: %e, DEN: %e\n",
 										bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, preychrt, step1,
-										FunctGroupArray[prey].groupCode, preychrt, FunctGroupArray[prey].processProps[preychrt].preyEaten[wc_id],
+										FunctGroupArray[prey].groupCode, preychrt, FunctGroupArray[prey].preyEaten[preychrt][wc_id],
 										initval_eaten, eatthis, initeatthis, availfish, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage],
 										pSTOCK[prey][preystock][preyage], bm->refuge_status[prey][boxin][preyage], grazedfish, ratio, initratio, bm->cell_vol,
 										SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id]);
 								quit(
 										"t: %e, b: %d, l: %d, pred: %s, chrt: %d, preychrt: %d, eats: %e of %seaten[%d]: %e (%e), eatthis: %e, availfish: %e, pSPVERTeat: %e, pSTOCK: %e, refuge_status: %e, grazedfish: %e, ratio: %e, bm->cell_vol: %e, SN: %e, RN: %e, DEN: %e\n",
 										bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, preychrt, step1,
-										FunctGroupArray[prey].groupCode, preychrt, FunctGroupArray[prey].processProps[preychrt].preyEaten[wc_id],
+										FunctGroupArray[prey].groupCode, preychrt, FunctGroupArray[prey].preyEaten[preychrt][wc_id],
 										initval_eaten, eatthis, availfish, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage],
 										pSTOCK[prey][preystock][preyage], bm->refuge_status[prey][boxin][preyage], grazedfish, ratio, bm->cell_vol,
 										SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id]);
 							}
 
 							/**/
-							if (FunctGroupArray[prey].processProps[preychrt].preyEaten[wc_id] > 0) {
+							if (FunctGroupArray[prey].preyEaten[preychrt][wc_id] > 0) {
 								DIET_check[guildcase][prey][wc_id] = 1;
 							}
 						}
@@ -1222,9 +1220,9 @@ FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 						spGRAZEinfo, spSPinfo, &VGrowth, &VGrazelive, &FRC_V, &Vtotchrt, &Vmortality, &VreleaseNHchrt, &VprodDLchrt, &VprodDRchrt);
 
 				FunctGroupArray[guildcase].GrazeLive[cohort] = VGrazelive;
-				FunctGroupArray[guildcase].processProps[cohort].grow[SN_id] = FRC_V * VGrowth;
-				FunctGroupArray[guildcase].processProps[cohort].grow[RN_id] = VGrowth - FRC_V * VGrowth;
-				FunctGroupArray[guildcase].processProps[cohort].dead += Vmortality;
+				FunctGroupArray[guildcase].grow[cohort][SN_id] = FRC_V * VGrowth;
+				FunctGroupArray[guildcase].grow[cohort][RN_id] = VGrowth - FRC_V * VGrowth;
+				FunctGroupArray[guildcase].dead[cohort] += Vmortality;
 				TotSP += Vtotchrt;
 
 				boxLayerInfo->DetritusProd[wc_id][DLdet_id] += VprodDLchrt;
@@ -1240,8 +1238,8 @@ FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				for (habitat = wc_id; habitat <= epi_id; habitat++) {
 					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 						if (FunctGroupArray[sp].isVertebrate == FALSE) {
-							FunctGroupArray[sp].processProps[0].preyEaten[habitat] += GRAZEinfo[sp][habitat];
-							FunctGroupArray[sp].processProps[0].preyEatenGlobal[level_id][habitat] += GRAZEinfo[sp][habitat];
+							FunctGroupArray[sp].preyEaten[0][habitat] += GRAZEinfo[sp][habitat];
+							FunctGroupArray[sp].preyEatenGlobal[0][level_id][habitat] += GRAZEinfo[sp][habitat];
 						}
 						switch(level_id) {
 							case WC:
@@ -1274,9 +1272,9 @@ FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostDLsed_id] += -spGRAZEinfo[LabDetIndex][sed_id];
 				boxLayerInfo->DebugInfo[guildcase][level_id][DiagnostDRsed_id] += -spGRAZEinfo[RefDetIndex][sed_id];
 			} else {
-				FunctGroupArray[guildcase].processProps[cohort].grow[SN_id] = 0.0;
-				FunctGroupArray[guildcase].processProps[cohort].grow[RN_id] = 0.0;
-				FunctGroupArray[guildcase].processProps[cohort].dead += 0.0;
+				FunctGroupArray[guildcase].grow[cohort][SN_id] = 0.0;
+				FunctGroupArray[guildcase].grow[cohort][RN_id] = 0.0;
+				FunctGroupArray[guildcase].dead[cohort] += 0.0;
 				FunctGroupArray[guildcase].GrazeLive[cohort] = 0.0;
 			}
 		}
@@ -1284,9 +1282,9 @@ FPTYPE Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 		TotSP = 0.0;
 
 		for (cohort = 0; cohort < FunctGroupArray[guildcase].numCohorts; cohort++) {
-			FunctGroupArray[guildcase].processProps[cohort].grow[SN_id] = 0.0;
-			FunctGroupArray[guildcase].processProps[cohort].grow[RN_id] = 0.0;
-			FunctGroupArray[guildcase].processProps[cohort].dead += 0.0;
+			FunctGroupArray[guildcase].grow[cohort][SN_id] = 0.0;
+			FunctGroupArray[guildcase].grow[cohort][RN_id] = 0.0;
+			FunctGroupArray[guildcase].dead[cohort] += 0.0;
 			FunctGroupArray[guildcase].GrazeLive[cohort] = 0.0;
 
 			if (flag_sp)

@@ -380,12 +380,14 @@ int main(int argc, char *argv[]) {
 			Ecology_Output_Mort_Per_Pred_Estimates(&bm, logfp);
 
 			if (bm.flag_fisheries_on) {
+				fprintf(bm.logFile, "in here\n");
 				printf("Call annual fisheries, management and economics related things (if appropriate)\n");
 
 				Harvest_Annual_Calculations(&bm, logfp);
 				Manage_Annual_Calculations(&bm, logfp);
 				Annual_Mgmt_Implementation(&bm, logfp);
 
+				Update_Harvest_Index_Values(&bm, logfp);
 				Manage_Update_Indices(&bm, logfp);
 
 				//Annual_Fisheries_Mgmt(&bm, logfp);
@@ -1590,6 +1592,9 @@ FILE * initLogFile(MSEBoxModel *bm) {
 		quit("initLogFile: Can't open %s\n", fname);
 
 	bm->logFile = fp;
+
+	fprintf(fp, "#\n#Atlantis Version %s\n#\n#\n", ATLANTIS_REVISION);
+
 	/* File title */
 	fprintf(fp, "# Log file for run of Atlantis - only ecological errors and important events are recorded here #\n");
 	fprintf(fp, "# Key to indices used in Atlantis, which may appear in logged errors here:\n");

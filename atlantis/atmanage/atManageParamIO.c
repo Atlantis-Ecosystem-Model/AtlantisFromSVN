@@ -651,7 +651,7 @@ void readPortIndexXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 /* Create the TAC xml ndoes */
 void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
-	int i;
+	int i, guild;
 	xmlNodePtr groupingNode, childGroupingNode;
 
 	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "TAC_Parameters");
@@ -726,10 +726,10 @@ void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	readBasketTACXML(bm, fileName, groupingNode);
 
 	max_co_sp = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "max_co_sp");
-
 	//Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "max_co_sp", "Maximum number of companions in a companion TAC", "", INTEGER, "2");
 
 	readCompanionSpeciesXML(bm, fileName, groupingNode);
+
 
 	Util_XML_Read_Species_Param(bm, fileName, groupingNode, coType_id);
 	Util_XML_Read_Impacted_Group_Param(bm, fileName, groupingNode, co_sp_catch_id);

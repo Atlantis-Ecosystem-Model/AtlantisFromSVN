@@ -133,7 +133,7 @@ FPTYPE 	Get_Fishery_Change_Scale(MSEBoxModel *bm, int nf, int paramID, int numCh
 /**
  * Performance measure functions
  */
-void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp);
+//void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp);
 void Set_Harvest_Index_Names(MSEBoxModel *bm);
 
 /**

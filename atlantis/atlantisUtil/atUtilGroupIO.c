@@ -82,11 +82,11 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
+#include <atEcologyLib.h>
 
 #ifdef ORIGINAL_GROUP_ORDER
 int *groupEatOrder;
 int *groupMovementOrder;
-//int *TLorder;
 int *TLorder2;
 int *TLorder3;
 int *wcOrder;
@@ -176,7 +176,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	xmlNodePtr groupNode;
 	char varStr[STRLEN];
 	int j, i;
-	int guild, cohort;
+	int guild;
 	int nlayer = bm->wcnz;
 	int ncells = bm->nbox;
 	int nstock = bm->K_num_stocks_per_sp;
@@ -310,6 +310,18 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 				FunctGroupArray[groupIndex].isWCActiveOnly = TRUE;
 			}
 
+			if(FunctGroupArray[groupIndex].invert_type == REF_DET){
+				RefDetIndex = groupIndex;
+			}else if(FunctGroupArray[groupIndex].invert_type == LAB_DET){
+				LabDetIndex = groupIndex;
+			}else if(FunctGroupArray[groupIndex].invert_type == SED_BACT){
+				SedBactIndex = groupIndex;
+			}else if(FunctGroupArray[groupIndex].invert_type == PL_BACT){
+				pelagicBactIndex = groupIndex;
+			}else if(FunctGroupArray[groupIndex].invert_type == CARRION){
+				CarrionIndex = groupIndex;
+			}
+
 		}
 		xmlXPathFreeObject(groupList);
 	}
@@ -318,7 +330,19 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	/* Shutdown libxml */
 	xmlCleanupParser();
 
-	/** This needs to come out */
+
+	/* now check that the detritus and bacteria groups have been found */
+	if (SedBactIndex == -1)
+		quit("ERROR: There must be one sediment bacteria group in your functional group input file.");
+	if (pelagicBactIndex == -1)
+		quit("ERROR: There must be one pelagic bacteria group in your functional group input file.");
+	if (LabDetIndex == -1)
+		quit("ERROR: There must be one Labile detritus group in your functional group input file.");
+	if (RefDetIndex == -1)
+		quit("ERROR: There must be one Refractory detritus group in your functional group input file.");
+	if (CarrionIndex == -1)
+		quit("ERROR: There must be one Carrion group in your functional group input file.");
+
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == TRUE)
 			FunctGroupArray[guild].groupType = AGE_STRUCTURED;
@@ -400,11 +424,13 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].CatchTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);
 			FunctGroupArray[i].DiscardTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);
 			FunctGroupArray[i].totNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);
+			FunctGroupArray[i].grow = Util_Alloc_Init_2D_Double(2, FunctGroupArray[i].numCohorts, -1);
+
+
 		} else {
 			FunctGroupArray[i].totNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);
 			FunctGroupArray[i].prodnTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);
 			FunctGroupArray[i].GrazingTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);
-			//FunctGroupArray[i].invertProps = (InvertProps *) malloc(sizeof(InvertProps));
 			FunctGroupArray[i].SP_IRR = 0.0;
 			FunctGroupArray[i].Light_Adaptn_TracerID = -1;
 
@@ -412,6 +438,17 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].uptakeDL = 0.0;
 			FunctGroupArray[i].uptakeDR = 0.0;
 			FunctGroupArray[i].prodnDON = 0.0;
+
+			FunctGroupArray[i].releaseNH = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].uptakeNH = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].prodnDR = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].prodnDL = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].growth = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].mortality = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].grazing = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].lysis = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].sn = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].transDR = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
 		}
 
 		if (FunctGroupArray[i].isMobile) {
@@ -421,12 +458,6 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		/* Allocate memory to store amount of this  group caught and discarded by each fishery */
 		FunctGroupArray[i].CaughtByFisheryTracers = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, 0);
 		FunctGroupArray[i].DiscardedByFisheryTracers = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, 0);
-
-		FunctGroupArray[i].processProps = (ProcessProps *) malloc(sizeof(ProcessProps) * FunctGroupArray[i].numCohorts);
-
-		for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++) {
-			FunctGroupArray[i].processProps[cohort].uptakeNH = 0.0;
-		}
 
 		FunctGroupArray[i].C_T15 = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
 		FunctGroupArray[i].C_T15_per_day = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
@@ -439,6 +470,11 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		FunctGroupArray[i].mum_per_day = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
 		FunctGroupArray[i].CLEAR = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
 		FunctGroupArray[i].GrazeLive = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+		FunctGroupArray[i].dead = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+		FunctGroupArray[i].deadGlobal = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+
+		FunctGroupArray[i].preyEaten = Util_Alloc_Init_2D_Double(3, FunctGroupArray[i].numCohorts, 0.0);
+		FunctGroupArray[i].preyEatenGlobal = Util_Alloc_Init_3D_Double(3, 3, FunctGroupArray[i].numCohorts, 0.0);
 
 
 		switch (FunctGroupArray[i].groupType) {
@@ -759,16 +795,25 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			i_free1d(FunctGroupArray[i].CatchTracers);
 			i_free1d(FunctGroupArray[i].DiscardTracers);
 			i_free1d(FunctGroupArray[i].totNTracers);
+			free2d(FunctGroupArray[i].grow);
 		} else {
 			i_free1d(FunctGroupArray[i].totNTracers);
 			i_free1d(FunctGroupArray[i].prodnTracers);
 			i_free1d(FunctGroupArray[i].GrazingTracers);
+			free1d(FunctGroupArray[i].releaseNH);
+			free1d(FunctGroupArray[i].uptakeNH);
+			free1d(FunctGroupArray[i].prodnDR);
+			free1d(FunctGroupArray[i].prodnDL);
+			free1d(FunctGroupArray[i].growth);
+			free1d(FunctGroupArray[i].mortality);
+			free1d(FunctGroupArray[i].grazing);
+			free1d(FunctGroupArray[i].lysis);
+			free1d(FunctGroupArray[i].sn);
+			free1d(FunctGroupArray[i].transDR);
 			//free(FunctGroupArray[i].invertProps);
 		}
 		i_free1d(FunctGroupArray[i].CaughtByFisheryTracers);
 		i_free1d(FunctGroupArray[i].DiscardedByFisheryTracers);
-
-		free(FunctGroupArray[i].processProps);
 
 		free1d(FunctGroupArray[i].speciesParams);
 		free1d(FunctGroupArray[i].C_T15);
@@ -782,6 +827,13 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		free1d(FunctGroupArray[i].mum_per_day);
 		free1d(FunctGroupArray[i].CLEAR);
 		free1d(FunctGroupArray[i].GrazeLive);
+		free1d(FunctGroupArray[i].dead);
+		free1d(FunctGroupArray[i].deadGlobal);
+
+		free2d(FunctGroupArray[i].preyEaten);
+		free3d(FunctGroupArray[i].preyEatenGlobal);
+
+
 
 		if (FunctGroupArray[i].isMobile) {
 			free3d(FunctGroupArray[i].distrib_VERTICAL);

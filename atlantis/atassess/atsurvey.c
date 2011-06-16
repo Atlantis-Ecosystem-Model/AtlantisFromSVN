@@ -118,9 +118,6 @@ static void SamplePhysicalProperty(MSEBoxModel *bm, int propertyIndex, int bb, i
 	sample = Assess_Add_Error(flagphys, raw, k_avg, k_var);
 	samplephys[propertyIndex - 2][zone][sample_id] += sample * samplearea[bb];
 
-	fprintf(bm->logFile, "raw = %e, sample = %e, samplearea[bb]= %e\n",raw, sample, samplearea[bb]);
-	fprintf(bm->logFile, "samplephys[propertyIndex - 2][zone][sample_id] = %e\n", samplephys[propertyIndex - 2][zone][sample_id]);
-
 	cvphys[0][propertyIndex][zone] += sample;// * samplearea[bb];
 	cvphys[1][propertyIndex][zone] += sample * sample;//(sample * samplearea[bb]) * (sample * samplearea[bb]);
 	cvphys[2][propertyIndex][zone]++;

@@ -144,6 +144,7 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 								biomnetwk[sp + 1][stage][z] = samplebiom[sp][z][id];
 								exportnetwk[sp + 1][stage][z] = invstockinfo[fcatch_id][sp][z][id] / (zonearea[z] + TINY);
 								importnetwk[sp + 1][stage][z] = 0.0;
+
 								break;
 
 							case PHYTOBEN: /* Macrophytes */
@@ -176,11 +177,13 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 								break;
 
 							}
-
 						}
 					}
 
+
 					mortnetwk[sp + 1][stage][z] = prodnetwk[sp + 1][stage][z] / (biomnetwk[sp + 1][stage][z] + TINY);
+
+
 					netwkindx[netwk_cons_id][z] += eatnetwk[sp + 1][stage][z];
 					netwkindx[netwk_prod_id][z] += prodnetwk[sp + 1][stage][z];
 

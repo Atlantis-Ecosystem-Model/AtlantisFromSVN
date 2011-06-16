@@ -962,11 +962,14 @@ xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr c
 		char *recommendedValue) {
 	//FPTYPE value = 0;
 	char ch, buf[STRLEN], seps[] = " ,\t\n";
-	char *varstr, *valuestr;
+	char *varstr, *valuestr, *unitstr;
 	int buflen = STRLEN;
 	xmlNodePtr returnNode;
-	char valueBuf[STRLEN], tempBuf[STRLEN];
-
+	//char valueBuf[STRLEN], tempBuf[STRLEN];
+	char tempBuf[STRLEN];
+	char *unitTypes[] =  { "us", "usec",  "ms",  "msec",  "s",  "sec",  "second",  "min", "minute",  "h",  "hr", "hour",  "d",  "day",  "week"};
+	int numUnits = 15;
+	int i;
 	/* Loop for all lines */
 	fseek(infile, 0L, 0);
 	while (fgets(buf, buflen, infile) != NULL) {
@@ -977,20 +980,34 @@ xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr c
 
 			if (strcmp(varstr, valueName) == 0) {
 
-				strcpy(valueBuf, "");
-				while((valuestr = strtok(NULL, seps)) != NULL && strstr(valuestr, "#") == NULL){
-					if(strlen(valueBuf) > 0){
-						sprintf(tempBuf, " %s", valuestr);
-						strcat(valueBuf, tempBuf);
-					}else{
-						strcat(valueBuf, valuestr);
+				//strcpy(valueBuf, "");
+				valuestr = strtok(NULL, seps);
+
+				/* grab the next token in case its a unit */
+				unitstr = strtok(NULL, seps);
+
+				if(unitstr != NULL){
+					for(i = 0; i < numUnits; i++){
+						if(strstr(unitstr, unitTypes[i]) != NULL){
+							sprintf(tempBuf, "%s %s", valuestr, unitstr);
+							strcpy(valuestr, tempBuf);
+							break;
+						}
 					}
-
 				}
+//				while((valuestr = strtok(NULL, seps)) != NULL && strstr(valuestr, "#") == NULL){
+//					if(strlen(valueBuf) > 0){
+//						sprintf(tempBuf, " %s", valuestr);
+//						strcat(valueBuf, tempBuf);
+//					}else{
+//						strcat(valueBuf, valuestr);
+//					}
+//
+//				}
 
-				if (valueBuf == NULL)
+				if (valuestr == NULL)
 					keyprm_errfn("\nUtil_XML_Create_Node: %s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
-				if (strlen(valueBuf) == 0) {
+				if (strlen(valuestr) == 0) {
 					keyprm_errfn("\nUtil_XML_Create_Node: %s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
 				}
 
@@ -999,7 +1016,7 @@ xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr c
 
 
 				/* Create the new node */
-				returnNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, cur, valueName, comment, units, valueBuf);
+				returnNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, cur, valueName, comment, units, valuestr);
 
 				Util_XML_Add_Node_Property(returnNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
 				Util_XML_Add_Node_Property(returnNode, "AttributeRecommendedValue", recommendedValue);

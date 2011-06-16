@@ -105,8 +105,6 @@ void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp) {
 	int b, nf, flagspeffortmodel, sp;
 	FPTYPE effort_scale, toteffort, totcatch, ann_CPUE, newtoteffort, reset_yrs, lastEffort;
 
-	fprintf(bm->logFile, "Annual_Effort_Scale \n");
-
 	/* If aqppropriate rescale effort based on past years CPUE */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		flagspeffortmodel = (int) (bm->FISHERYprms[nf][flageffortmodel_id]);
@@ -651,13 +649,13 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
 
-			co_sp = (int) (FunctGroupArray[sp].speciesParams[co_sp_id]);
-			co_sp2 = (int) (FunctGroupArray[sp].speciesParams[co_sp2_id]);
-			co_TYPE = (int) (FunctGroupArray[sp].speciesParams[coType_id]);
-
 			/* If only resetting Fs skip ahead now */
 			if (FunctGroupArray[sp].speciesParams[flagFonly_id])
 				continue;
+
+			co_sp = (int) (FunctGroupArray[sp].speciesParams[co_sp_id]);
+			co_sp2 = (int) (FunctGroupArray[sp].speciesParams[co_sp2_id]);
+			co_TYPE = (int) (FunctGroupArray[sp].speciesParams[coType_id]);
 
 			/* If neither of the companion groups is fished then do nothing */
 			if ((co_sp == -1 || FunctGroupArray[co_sp].isFished == FALSE) && (co_sp2 == -1 || FunctGroupArray[co_sp2].isFished == FALSE))

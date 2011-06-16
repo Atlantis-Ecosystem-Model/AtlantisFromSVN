@@ -69,7 +69,7 @@ void Harvest_Read_Time_Series(char *name, char *tsname, char *t_units, FisheryTi
 void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, FPTYPE **sptotden, int sp, int decdis, FILE *llogfp);
 void Harvest_Free_Time_Series(FisheryTimeSeries *fts, int nnts);
 
-
+void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp);
 /*
  * Harvest statistics functions
  *

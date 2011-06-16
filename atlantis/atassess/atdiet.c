@@ -115,6 +115,9 @@ void Year_Of_Stomach(MSEBoxModel *bm, FILE *ofp) {
 	for (bb = 0; bb < bm->nsbox; bb++) {
 		b = bm->nsboxes[bb];
 		d = phys[wc_depth_id][b];
+		fprintf(bm->logFile, "bb = %d, b = %d, d = %e\n", bb, b, d);
+
+		Util_Init_2D_Int(stomachs, bm->K_num_tot_sp, 2, 0);
 
 		/* This will set up the food available to each predator.
 		 * The values per predator are then normalised to sum to 1.0
@@ -124,9 +127,11 @@ void Year_Of_Stomach(MSEBoxModel *bm, FILE *ofp) {
 		Setup_Avail_Food(bm, b, ofp);
 
 		if (d < bm->cdz) {
+			fprintf(bm->logFile, "inshore\n");
 			/* Inshore diets */
 			Sample_Diet(bm, inshorediet);
 		} else {
+			fprintf(bm->logFile, "offshore\n");
 			/* Offshore diets */
 			Sample_Diet(bm, offshorediet);
 		}
@@ -301,11 +306,9 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 							else
 								predStage = juv_id;
 
-							//predStage = adult_id;
-
-							if (biolVERTinfo[bstruct_id][prey][chrt][b] >= (FunctGroupArray[pred].processProps[predStage].sn
+							if (biolVERTinfo[bstruct_id][prey][chrt][b] >= (FunctGroupArray[pred].sn[predStage]
 									* FunctGroupArray[pred].speciesParams[KLP_id])) {
-								if (biolVERTinfo[bstruct_id][prey][chrt][b] <= (FunctGroupArray[pred].processProps[predStage].sn
+								if (biolVERTinfo[bstruct_id][prey][chrt][b] <= (FunctGroupArray[pred].sn[predStage]
 										* FunctGroupArray[pred].speciesParams[KUP_id])) {
 
 									availfood[pred][0][prey][preyStage] += (biolVERTinfo[bstruct_id][prey][chrt][b] + biolVERTinfo[bres_id][prey][chrt][b])
@@ -379,15 +382,17 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 	if (verbose > 1) {
 		for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
 			if (FunctGroupArray[pred].isAssessed == TRUE) {
-				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-					if (FunctGroupArray[prey].isAssessed == TRUE) {
-						for (predStage = 0; predStage < K_num_invageclass; predStage++)
+				for (predStage = 0; predStage < K_num_invageclass; predStage++){
+					for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+						if (FunctGroupArray[prey].isAssessed == TRUE) {
+
 							for (preyStage = 0; preyStage < K_num_invageclass; preyStage++){
 								if( availfood[pred][predStage][prey][preyStage] > 0 || altavailfood[pred][predStage][prey][preyStage] > 0)
 								fprintf(ofp, "availfood[%s][%d][%s][%d]: %.20e, altavailfood[%d][%d][%d][%d]: %e\n", FunctGroupArray[pred].groupCode, predStage,
 										FunctGroupArray[prey].groupCode, preyStage, availfood[pred][predStage][prey][preyStage], pred, predStage, prey,
 										preyStage, altavailfood[pred][predStage][prey][preyStage]);
 							}
+						}
 					}
 				}
 			}
@@ -476,60 +481,96 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 //
 //	return;
 //}
+
+//static void Multinomial(MSEBoxModel *bm, int n, FPTYPE **p, int **count, int m, int numStages) {
 //
+//	int i, bin, j;//, sp;
+//	//FPTYPE u,/* lower, upper, */swap;
+//	int maxNumStages, index;
+//	FPTYPE swap, u;
+//
+//	Util_Init_1D_Double(lower, bm->K_num_tot_sp* 2, 0.0);
+//	Util_Init_1D_Double(upper, bm->K_num_tot_sp* 2, 0.0);
+//
+//	index = 0;
+//	swap = 0.0;
+//	for(bin = m - 1; bin >= 0; bin--){
+//		if (FunctGroupArray[bin].isAssessed == TRUE) {
+//			if (FunctGroupArray[bin].isVertebrate == TRUE || FunctGroupArray[bin].isDetritus == TRUE)
+//				maxNumStages = numStages;
+//			else
+//				maxNumStages = 1;
+//
+//			for (j = 0; j < maxNumStages; j++) {
+//				if(p[bin][j] > 0.0){
+//					/* Locate subinterval, of length p[bin], that contains the variate
+//					 and increment the number in that bin */
+//					lower[index] = swap;
+//					upper[index] += p[bin][j];
+//					swap = upper[index];
+//
+//					MultiNom_binIndex[index] = bin;
+//					MultiNom_cohortIndex[index] = j;
+//					index++;
+//
+//				}
+//			}
+//		}
+//	}
+//	/* Generate n uniform variates in the interval [0,1] */
+//	for (i = 0; i < n; i++) {
+//
+//		u = drandom(0.0, 1.0);
+//
+//		//lower = upper = 0.0;
+//
+//		//for (sp = 0; sp < m; sp++) {
+//		for(bin = 0 ; bin < index; bin++ ){
+//			if ((lower[bin] <= u) && (u < upper[bin])) {
+//				count[MultiNom_binIndex[bin]][MultiNom_cohortIndex[bin]]++;
+//				break;
+//			}
+//		}
+//	}
+//
+//	return;
+//}
+
+
 static void Multinomial(MSEBoxModel *bm, int n, FPTYPE **p, int **count, int m, int numStages) {
 
 	int i, bin, j;//, sp;
-	//FPTYPE u,/* lower, upper, */swap;
-	int maxNumStages, index;
-	FPTYPE swap, u;
+	FPTYPE u, lower, upper;
 
-	Util_Init_1D_Double(lower, bm->K_num_tot_sp* 2, 0.0);
-	Util_Init_1D_Double(upper, bm->K_num_tot_sp* 2, 0.0);
 
-	index = 0;
-	swap = 0.0;
-	for(bin = m - 1; bin >= 0; bin--){
-		if (FunctGroupArray[bin].isAssessed == TRUE) {
-			if (FunctGroupArray[bin].isVertebrate == TRUE || FunctGroupArray[bin].isDetritus == TRUE)
-				maxNumStages = numStages;
-			else
-				maxNumStages = 1;
-
-			for (j = 0; j < maxNumStages; j++) {
-				if(p[bin][j] > 0.0){
-					/* Locate subinterval, of length p[bin], that contains the variate
-					 and increment the number in that bin */
-					lower[index] = swap;
-					upper[index] += p[bin][j];
-					swap = upper[index];
-
-					MultiNom_binIndex[index] = bin;
-					MultiNom_cohortIndex[index] = j;
-					index++;
-
-				}
-			}
-		}
-	}
 	/* Generate n uniform variates in the interval [0,1] */
 	for (i = 0; i < n; i++) {
 
 		u = drandom(0.0, 1.0);
 
-		//lower = upper = 0.0;
+		lower = upper = 0.0;
 
 		//for (sp = 0; sp < m; sp++) {
-		for(bin = 0 ; bin < index; bin++ ){
-			if ((lower[bin] <= u) && (u < upper[bin])) {
-				count[MultiNom_binIndex[bin]][MultiNom_cohortIndex[bin]]++;
-				break;
+		for(bin = 0 ; bin < m; bin++ ){
+			for (j = 0; j < numStages; j++) {
+
+			/* Locate subinterval, of length p[bin], that contains the variate
+				and increment the number in that bin */
+				lower = upper;
+				upper += p[bin][j];
+
+				if ((lower <= u) && (u < upper)){
+					count[bin][j]++;
+					break;
+				}
 			}
 		}
 	}
 
 	return;
 }
+
+//
 //static void Multinomial(MSEBoxModel *bm, int n, FPTYPE **p, int **count, int m, int numStages) {
 //
 //	int i, bin, j, sp;

@@ -243,8 +243,8 @@ static FPTYPE Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 		fprintf(llogfp, "Calculate_Species_Clearance_Rate input parameters sp = %d, cohort = %d, E1_sp = %e, E2_sp = %e, E3_sp = %e, KDEP_sp = %e\n", sp,
 				cohort, E1_sp, E2_sp, E3_sp, KDEP_sp);
 
-		fprintf(llogfp, "FunctGroupArray[sp].processProps[cohort].SP_C = %.20e\n", C_SP);
-		fprintf(llogfp, "FunctGroupArray[sp].processProps[cohort].mum= %.20e\n", mum_SP);
+		fprintf(llogfp, "SP_C = %.20e\n", C_SP);
+		fprintf(llogfp, "mum= %.20e\n", mum_SP);
 	}
 
 	/* Get details of feeding preferences */
@@ -1357,10 +1357,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 												+ currentden[sp][n][k][ij];
 									}
 								}
-								//								fprintf(
-								//										llogfp,
-								//										"sticky_ddepend: sp:%d:%d box-%d:%d, flagmother = %d, spawnmove = %.20e, vertdistrib = %20e, newden[sp][n][k][ij] = %.20e, k_roc_food = %.20e\n",
-								//										sp, n, ij, k, flagmother, spawnmove, vertdistrib, newden[sp][n][k][ij], k_roc_food);
+
+								fprintf(llogfp, "sticky_ddepend: sp:%d:%d box-%d:%d, flagmother = %d, spawnmove = %.20e, vertdistrib = %.20e, newden[sp][n][k][ij] = %.20e, k_roc_food = %.20e\n", sp, n, ij, k, flagmother, spawnmove, vertdistrib, newden[sp][n][k][ij], k_roc_food);
 
 								break;
 							case sedentary_move:

@@ -72,6 +72,8 @@
 #include <atEcologyLib.h>
 #include "convertXML.h"
 
+/* TODO: Get rid of this constrant */
+#define K_max_num_mig 3
 
 xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP, xmlNodePtr parent, int paramID, char *comment, char *units, int type,
 		char *recommendedValue);
@@ -1553,7 +1555,7 @@ void speciesXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNod
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "FunctionalGroupFlags", "", "", "");
 
 	/* Create the species param nodes */
-	createSpeciesParamXML(bm, fileName, fp, groupingNode, flag_id, "Groups functioning", "", BOOLEAN, "");
+	//createSpeciesParamXML(bm, fileName, fp, groupingNode, flag_id, "Groups functioning", "", BOOLEAN, "");
 	createSpeciesParamXML(
 			bm,
 			fileName,
@@ -1953,7 +1955,6 @@ void createMigrationXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc
 			fp,
 			groupingNode,
 			num_migrate_id,
-
 			"Flags for species migration out of model domain (enter juveniles and adults separately for age structured groups), 0=always remain within the model domain, 1+=migrate in/out of the model",
 			"", INTEGER, "0");
 

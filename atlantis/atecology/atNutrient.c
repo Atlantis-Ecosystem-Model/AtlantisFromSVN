@@ -36,9 +36,9 @@ void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, Box
 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].invert_type == LAB_DET || FunctGroupArray[guild].invert_type == REF_DET || FunctGroupArray[guild].invert_type == PL_BACT) {
-				gain += FunctGroupArray[guild].processProps[0].prodnDR;
+				gain += FunctGroupArray[guild].prodnDR[0] ;
 				loss += FunctGroupArray[guild].remin + FunctGroupArray[guild].solDON + FunctGroupArray[guild].uptakeDR;
-				//fprintf(bm->logFile, "DLprodnDR = %.20e\n", FunctGroupArray[guild].processProps[0].prodnDR);
+				//fprintf(bm->logFile, "DLprodnDR = %.20e\n", FunctGroupArray[guild].prodnDR[0] );
 			}
 		}
 
@@ -61,7 +61,7 @@ void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, Box
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].invert_type == LAB_DET || FunctGroupArray[guild].invert_type == REF_DET || FunctGroupArray[guild].invert_type
 					== SED_BACT) {
-				gain += FunctGroupArray[guild].processProps[0].prodnDR;
+				gain += FunctGroupArray[guild].prodnDR[0] ;
 				loss += FunctGroupArray[guild].remin + FunctGroupArray[guild].solDON + FunctGroupArray[guild].uptakeDR;
 			}
 		}
@@ -83,7 +83,7 @@ void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, Box
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isVertebrate == FALSE) {
 				for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
-					loss += FunctGroupArray[guild].processProps[cohort].transDR;
+					loss += FunctGroupArray[guild].transDR[cohort];
 			}
 		}
 
@@ -194,18 +194,18 @@ void Carrion_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues 
 	switch (processType) {
 	case WC:
 		boxLayerInfo->localWCFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] = boxLayerInfo->DetritusProd[wc_id][DCdet_id]
-				- FunctGroupArray[CarrionIndex].brokenDown - FunctGroupArray[CarrionIndex].processProps[0].preyEaten[WC];
+				- FunctGroupArray[CarrionIndex].brokenDown - FunctGroupArray[CarrionIndex].preyEaten[0][WC];
 
 		boxLayerInfo->DebugFluxInfo[CarrionIndex][WC][gain_id] = boxLayerInfo->DetritusProd[wc_id][DCdet_id];
 		boxLayerInfo->DebugFluxInfo[CarrionIndex][WC][loss_id] = FunctGroupArray[CarrionIndex].brokenDown
-				+ FunctGroupArray[CarrionIndex].processProps[0].preyEaten[WC];
+				+ FunctGroupArray[CarrionIndex].preyEaten[0][WC];
 
 		break;
 	case SED:
 		boxLayerInfo->localSEDFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] = -FunctGroupArray[CarrionIndex].brokenDown
-				- FunctGroupArray[CarrionIndex].processProps[0].preyEaten[SED];
+				- FunctGroupArray[CarrionIndex].preyEaten[0][SED];
 		boxLayerInfo->DebugFluxInfo[CarrionIndex][SED][loss_id] = FunctGroupArray[CarrionIndex].brokenDown
-				+ FunctGroupArray[CarrionIndex].processProps[0].preyEaten[SED];
+				+ FunctGroupArray[CarrionIndex].preyEaten[0][SED];
 
 		break;
 	case EPIFAUNA:
@@ -213,22 +213,22 @@ void Carrion_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues 
 		 Carrion in the water column (settling from above usually)
 		 **/
 
-		boxLayerInfo->localWCFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] += -FunctGroupArray[CarrionIndex].processProps[0].preyEaten[wc_id]
+		boxLayerInfo->localWCFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] += -FunctGroupArray[CarrionIndex].preyEaten[0][wc_id]
 				+ boxLayerInfo->DetritusProd[wc_id][DCdet_id] - boxLayerInfo->DetritusLost[WC][DCdet_id];
 
 		boxLayerInfo->DebugFluxInfo[CarrionIndex][WC][gain_id] = boxLayerInfo->DetritusProd[wc_id][DCdet_id];
-		boxLayerInfo->DebugFluxInfo[CarrionIndex][WC][loss_id] = FunctGroupArray[CarrionIndex].processProps[0].preyEaten[WC]
+		boxLayerInfo->DebugFluxInfo[CarrionIndex][WC][loss_id] = FunctGroupArray[CarrionIndex].preyEaten[0][WC]
 				+ boxLayerInfo->DetritusLost[WC][DCdet_id];
 
 		/**
 		 Carrion in the sediments carcasses of discarded vertebrate and cephalopod bycatch is
 		 deposited here as sink quickly.
 		 **/
-		boxLayerInfo->localSEDFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] += -FunctGroupArray[CarrionIndex].processProps[0].preyEaten[sed_id]
+		boxLayerInfo->localSEDFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] += -FunctGroupArray[CarrionIndex].preyEaten[0][sed_id]
 				+ boxLayerInfo->DetritusProd[sed_id][DCdet_id] - boxLayerInfo->DetritusLost[SED][DCdet_id];
 		boxLayerInfo->DebugFluxInfo[CarrionIndex][SED][gain_id] = boxLayerInfo->DetritusProd[SED][DCdet_id];
 		boxLayerInfo->DebugFluxInfo[CarrionIndex][SED][loss_id] = boxLayerInfo->DetritusLost[SED][DCdet_id]
-				+ FunctGroupArray[CarrionIndex].processProps[0].preyEaten[sed_id];
+				+ FunctGroupArray[CarrionIndex].preyEaten[0][sed_id];
 
 		break;
 	}
@@ -246,7 +246,7 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, Box
 	switch (processType) {
 	case WC:
 		gain = boxLayerInfo->DONremin + FunctGroupArray[LabDetIndex].remin + FunctGroupArray[RefDetIndex].remin
-				+ FunctGroupArray[pelagicBactIndex].processProps[0].releaseNH;
+				+ FunctGroupArray[pelagicBactIndex].releaseNH[0];
 		loss = FunctGroupArray[pelagicBactIndex].nitrif;
 
 		boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] = gain - loss + boxLayerInfo->NutsProd[wc_id][NH_id]
@@ -265,15 +265,15 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, Box
 		 **/
 
 		boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex] = boxLayerInfo->Remin - boxLayerInfo->Nitrification
-				+ FunctGroupArray[SedBactIndex].processProps[0].releaseNH + boxLayerInfo->NutsProd[sed_id][NH_id] -
+				+ FunctGroupArray[SedBactIndex].releaseNH[0] + boxLayerInfo->NutsProd[sed_id][NH_id] -
 				boxLayerInfo->NutsLost[sed_id][NH_id];
 
 		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][sed_id][DiagnostNHsed_id] = boxLayerInfo->Remin - boxLayerInfo->Nitrification
-				+ FunctGroupArray[SedBactIndex].processProps[0].releaseNH;
+				+ FunctGroupArray[SedBactIndex].releaseNH[0];
 		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][sed_id][DiagnostNHsed_id] = boxLayerInfo->localSEDFlux[NH3_i];
 
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][gain_id] = boxLayerInfo->Remin
-				+ FunctGroupArray[SedBactIndex].processProps[0].releaseNH + boxLayerInfo->NutsProd[sed_id][NH_id];
+				+ FunctGroupArray[SedBactIndex].releaseNH[0] + boxLayerInfo->NutsProd[sed_id][NH_id];
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = boxLayerInfo->Nitrification + boxLayerInfo->NutsLost[sed_id][NH_id];
 
 		break;
@@ -316,8 +316,8 @@ void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int ind
 		Si_Flux = 0.0;
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isSiliconDependant) {
-				Si_Flux += (FunctGroupArray[guild].processProps[0].mortality + FunctGroupArray[guild].processProps[0].lysis
-						+ FunctGroupArray[guild].processProps[0].preyEaten[processType]);
+				Si_Flux += (FunctGroupArray[guild].mortality[0] + FunctGroupArray[guild].lysis[0]
+						+ FunctGroupArray[guild].preyEaten[0][processType]);
 			}
 		}
 
@@ -331,8 +331,8 @@ void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int ind
 		Si_Flux = 0;
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isSiliconDependant) {
-				Si_Flux += (FunctGroupArray[guild].processProps[0].mortality + FunctGroupArray[guild].processProps[0].lysis
-						+ FunctGroupArray[guild].processProps[0].preyEaten[processType]);
+				Si_Flux += (FunctGroupArray[guild].mortality[0] + FunctGroupArray[guild].lysis[0]
+						+ FunctGroupArray[guild].preyEaten[0][processType]);
 			}
 		}
 
@@ -345,8 +345,8 @@ void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int ind
 		Si_Flux = 0.0;
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isSiliconDependant) {
-				Si_Flux += (FunctGroupArray[guild].processProps[0].preyEaten[WC] + FunctGroupArray[guild].processProps[0].preyEaten[EPIFAUNA]
-						+ FunctGroupArray[guild].processProps[0].dead);
+				Si_Flux += (FunctGroupArray[guild].preyEaten[0][WC] + FunctGroupArray[guild].preyEaten[0][EPIFAUNA]
+						+ FunctGroupArray[guild].dead[0]);
 			}
 		}
 

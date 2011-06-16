@@ -262,17 +262,9 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 				if (FunctGroupArray[sp].invert_type == MICROPHTYBENTHOS || FunctGroupArray[sp].invert_type == DINOFLAG || FunctGroupArray[sp].invert_type
 						== LG_PHY || FunctGroupArray[sp].invert_type == SM_PHY) {
 					KI_aint = derivative - Y1[FunctGroupArray[sp].Light_Adaptn_TracerID];
-					Y1[FunctGroupArray[sp].Light_Adaptn_TracerID] = KIOP_shift * KI_aint;
+					Y1[FunctGroupArray[sp].Light_Adaptn_TracerID] += KIOP_shift * KI_aint;
 				}
 			}
-			//			KI_MB_aint = derivative - Y1[Light_Adaptn_MB_i];
-			//			KI_PL_aint = derivative - Y1[Light_Adaptn_PL_i];
-			//			KI_PS_aint = derivative - Y1[Light_Adaptn_PS_i];
-			//			KI_DF_aint = derivative - Y1[Light_Adaptn_DF_i];
-			//			Y1[Light_Adaptn_MB_i] += KIOP_shift * KI_MB_aint;
-			//			Y1[Light_Adaptn_PL_i] += KIOP_shift * KI_PL_aint;
-			//			Y1[Light_Adaptn_PS_i] += KIOP_shift * KI_PS_aint;
-			//			Y1[Light_Adaptn_DF_i] += KIOP_shift * KI_DF_aint;
 		}
 
 		lightbot = lighttop * exp(-Kd * dz);

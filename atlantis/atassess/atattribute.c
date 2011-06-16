@@ -697,12 +697,6 @@ void Fisheries_Attributes(MSEBoxModel *bm, FILE *ofp) {
 					raw = biolVERTinfo[bcatchnums_id][sp][chrt][b];
 
 					nraw = (int) (ceil(raw));
-
-					fprintf(bm->logFile, "biolVERTinfo[bstruct_id][sp][chrt][b] = %e\n", biolVERTinfo[bstruct_id][sp][chrt][b]);
-					fprintf(bm->logFile, "biolVERTinfo[bres_id][sp][chrt][b] = %e\n", biolVERTinfo[bres_id][sp][chrt][b]);
-
-					fprintf(bm->logFile, "raw = %e, wgt = %e, lngth = %e, nraw= %d\n", raw, wgt, lngth, nraw );
-
 					Sort_Length_Weight(bm, 1, 1, sizecatchnums_id, z, sp, fishery_id, lngth, nraw, wgt, cmaxsize, attrib_id, &ltc, ofp);
 
 					raw = biolVERTinfo[bdiscards_id][sp][chrt][b] / (wgt + TINY);
@@ -742,11 +736,6 @@ void Fisheries_Attributes(MSEBoxModel *bm, FILE *ofp) {
 							/* Size distribution of catch */
 							individVERTinfo[icatchnums_id][i][sp][z][attrib_id] = sizebins[sizecatchnums_id][sp][z][i][1][attrib_id]
 									/ (totnums[totcatchnums_id][sp][z] + TINY);
-
-
-							fprintf(bm->logFile, "individVERTinfo[icatchnums_id][i][sp][z][attrib_id] = %e\n", individVERTinfo[icatchnums_id][i][sp][z][attrib_id]);
-							fprintf(bm->logFile, "sizebins[sizecatchnums_id][sp][z][i][1][attrib_id] = %e\n",sizebins[sizecatchnums_id][sp][z][i][1][attrib_id]);
-							fprintf(bm->logFile, "totnums[totcatchnums_id][sp][z] = %e\n", totnums[totcatchnums_id][sp][z]);
 
 							/* Size distribution of discards */
 							individVERTinfo[idiscards_id][i][sp][z][attrib_id] = sizebins[sizediscardnums_id][sp][z][i][1][attrib_id]
