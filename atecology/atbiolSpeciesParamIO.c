@@ -204,6 +204,13 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
     // Go to the start of the file.
     fseek(inputFP, 0L, 0);
 
+    if(paramID == flagchannel_id || paramID == flagseperate_id || paramID == q10_id || paramID == q10_method_id ||
+    		paramID == q10_optimal_temp_id || paramID == q10_correction_id || paramID == min_li_mat_id)
+    	must_have = FALSE;
+    else
+    	must_have = TRUE;
+
+
     while (skipToKeyEndNoRewind ( inputFP, tag ) != 0) {
 
     	/* Found the tag in the input file */
@@ -234,7 +241,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             valueStr = strtok ( NULL, seps );
 
             /* Get the speciesName. */
-			must_have = TRUE;
             switch ( paramID ) {
             case flag_id:
             case flagdem_id:
@@ -253,7 +259,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 			case flagchannel_id:
 				speciesStr = varStr + strlen ( paramStrings[paramID] );
 				checkValue = binary_check;
-				must_have = FALSE;	/* never used */
 				break;
 
             case flagmother_id:
@@ -271,7 +276,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             case flagseperate_id:
                 speciesStr = varStr + strlen ( paramStrings[paramID] );
                 checkValue = integer_check;
-				must_have = FALSE;
 				/* Only this param needne't be included for each group as not needed for all groups as its
 				  only needed to show whether age structured biomass pools representing two separate groups or not
 			     */
@@ -452,17 +456,17 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
         }
     }
 
-    /* Check that we at least found the tag in the input file */
+    /* Check that we at least found the tag in the input file - should really find them all. */
     //TODO: Change to fail.
     if(found == FALSE && must_have == TRUE){
     	quit("biosetup failed to load the %s parameters from the biology input file\n", tag);
     }
-    // Check that the data was loaded for this parameter.
-    //if (paramID == flagmother_id)
+
+    /* Check that we have found values for groups where its required  - if not a zero value is assumed.*/
 	if(must_have == TRUE){
 		for (speciesIndex = 0; speciesIndex < bm->K_num_vert_sp; speciesIndex++){
 			if (checkFlags[speciesIndex] == FALSE){
-				if((paramID == KLP_id) || (paramID == KUP_id))
+				if((paramID == KLP_id) || (paramID == KUP_id || paramID == mStarve_id))
 					quit("atbiolsetup failed to load the %s parameter for the %s species\n", tag, bm->spNAME[speciesIndex]);
 				else
 					warn("atbiolsetup failed to load the %s parameter for the %s species\n", tag, bm->spNAME[speciesIndex]);
