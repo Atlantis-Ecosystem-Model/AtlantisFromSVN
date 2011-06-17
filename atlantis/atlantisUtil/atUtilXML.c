@@ -154,7 +154,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 				{ "FLAG_EDR", E4_id, "^EDR_([A-Z]{2,3})$", no_checking, 1, SP_NOT_DET },
 				{ "FLAG_Q10EFF", flagq10eff_id, "^flagq10eff", integer_check, 1, SP_VERTS },
 
-				{ "FLAG_Q10", q10_id, "q10_", no_checking, 1, SP_ALL },
+				{ "FLAG_Q10", q10_id, "^q10_([A-Z]{2,3})$", no_checking, 1, SP_ALL },
 				{ "FLAG_Q10_METHOD", q10_method_id, "^q10_method_", integer_check, 1, SP_ALL },
 				{ "FLAG_Q10_OPTIMAL_TEMP", q10_optimal_temp_id, "^q10_optimal_temp_", no_checking, 1, SP_Q10 },
 				{ "FLAG_Q10_CORRECTION", q10_correction_id, "^q10_correction_", no_checking, 1, SP_Q10 },

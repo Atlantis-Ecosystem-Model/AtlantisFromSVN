@@ -2212,7 +2212,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "poorer when warmer");
 
 	/* These values are not required as the Q10 values will default to the generic Q10 value */
-	parseFileSingleLine(bm, fp, fileName, childGroupingNode, "FLAG_Q10", "^q10_", "Exponent in temperature effect on rate parameters", "", FLOATARRAY, "2",
+	parseFileSingleLine(bm, fp, fileName, childGroupingNode, "FLAG_Q10", "^q10_([A-Z]{2,3})$", "Exponent in temperature effect on rate parameters", "", FLOATARRAY, "2",
 			FALSE, InitSpeciesQ10ValuesXML, SpeciesLastXMLFunction);
 
 	parseFileSingleLine(bm, fp, fileName, childGroupingNode, "FLAG_Q10_METHOD", "^q10_method_",
