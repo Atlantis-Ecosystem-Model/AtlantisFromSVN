@@ -384,9 +384,10 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                     fprintf(llogfp,"\n");
                 }
 
-                if (bm->t >= bm->tsumoutnext && bm->t > 0){
+                if (bm->t >= bm->tsumoutnext && bm->t > 0 && bm->TofY != 0){
                 	 /* Added for 2-03-2011 For Gary Griffith to enable advanced analysis */
 					if (flagstockout != 2){
+						fprintf(stderr, "tsumout t = %e\n", bm->t);
 						Write_VirginBiom(bm);
 					}
                 }
@@ -403,6 +404,7 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 
         /* If annual call write to Biom.txt file */
         if (flagstockout == 2) {
+        	fprintf(stderr, "flagstockout = 2, t = %e\n", bm->t);
             Write_VirginBiom(bm);
             return;
         }
