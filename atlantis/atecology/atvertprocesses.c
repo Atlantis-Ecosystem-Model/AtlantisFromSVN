@@ -331,7 +331,7 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 		do_debug = 0;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].isVertebrate == TRUE) {
+		if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].isVertebrate == TRUE) {
 
 			need_update = (int) (FunctGroupArray[sp].speciesParams[need_matupdate_id]);
 			sp_AgeClassSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
@@ -845,8 +845,6 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, 
 	FPTYPE ratio, eatthis, step1, initval_eaten, initratio, initeatthis;
 	int prey, preyage, boxin, chrtstage, preychrt, /*maxstock_id, */prey_stock_type, preystock, diff, relk;
 	char code[100];
-	//FPTYPE KLP_SN, KUP_SN;
-
 
 	if (FunctGroupArray[guildcase].groupType == AGE_STRUCTURED_BIOMASS && chrt == 0)
 		sprintf(code, "j%s", FunctGroupArray[guildcase].groupCode);
@@ -866,8 +864,6 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, 
 
 	/* Get the cohort value = either adult or juv depending on the maturity age of the group */
 	chrtstage = Get_Cohort_Stage(bm, guildcase, chrt);
-	//KLP_SN = FunctGroupArray[guildcase].speciesParams[KLP_id] * SN;
-	//KUP_SN = FunctGroupArray[guildcase].speciesParams[KUP_id] * SN;
 
 	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 		if (FunctGroupArray[prey].isVertebrate == TRUE && FunctGroupArray[prey].speciesParams[flag_id]) {
@@ -878,8 +874,6 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, 
 					preyage = 1;
 
 				if ((SP[prey][preychrt][DEN_id] > 0.0) && (bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] > 0.0)) {
-//					if (SP[prey][preychrt][SN_id] >= KLP_SN) {
-//						if (SP[prey][preychrt][SN_id] <= KUP_SN) {
 					if (SP[prey][preychrt][SN_id] >= FunctGroupArray[guildcase].speciesParams[KLP_id] * SN) {
 						if (SP[prey][preychrt][SN_id] <= FunctGroupArray[guildcase].speciesParams[KUP_id] * SN) {
 
@@ -987,7 +981,7 @@ void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, FPTYPE SN, FPTYPE *av
 
 	for (preychrt = 0; preychrt < bm->K_num_max_cohort; preychrt++) {
 		for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-			if (FunctGroupArray[prey].isVertebrate == TRUE) {
+			if (FunctGroupArray[prey].speciesParams[flag_id] == TRUE && FunctGroupArray[prey].isVertebrate == TRUE) {
 				if (preychrt < FunctGroupArray[prey].speciesParams[age_mat_id])
 					preyage = 0;
 				else
@@ -1596,17 +1590,19 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 	plankton = 0.0;
 
 	for (species = 0; species < bm->K_num_tot_sp; species++) {
-		if (FunctGroupArray[species].isVertebrate == TRUE) {
-			for (cohort = 0; cohort < FunctGroupArray[species].numCohorts; cohort++) {
-				for (i = 0; i < 3; i++)
-					shiftVERT[species][cohort][i] = 0.0;
+		if(FunctGroupArray[species].speciesParams[flag_id] == TRUE){
+			if (FunctGroupArray[species].isVertebrate == TRUE) {
+				for (cohort = 0; cohort < FunctGroupArray[species].numCohorts; cohort++) {
+					for (i = 0; i < 3; i++)
+						shiftVERT[species][cohort][i] = 0.0;
+				}
+				shiftVERTON[species] = 0;
 			}
-			shiftVERTON[species] = 0;
-		}
 
-		/* Calculate the plankton value */
-		if (FunctGroupArray[species].invert_type == LG_PHY || FunctGroupArray[species].invert_type == LG_ZOO || FunctGroupArray[species].invert_type == SM_ZOO) {
-			plankton += localWCTracers[FunctGroupArray[species].totNTracers[0]];
+			/* Calculate the plankton value */
+			if (FunctGroupArray[species].invert_type == LG_PHY || FunctGroupArray[species].invert_type == LG_ZOO || FunctGroupArray[species].invert_type == SM_ZOO) {
+				plankton += localWCTracers[FunctGroupArray[species].totNTracers[0]];
+			}
 		}
 	}
 
@@ -1615,7 +1611,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 	recruitSPden = 0;
 
 	for (species = 0; species < bm->K_num_tot_sp; species++) {
-		if (FunctGroupArray[species].isVertebrate == TRUE) {
+		if (FunctGroupArray[species].speciesParams[flag_id] == TRUE && FunctGroupArray[species].isVertebrate == TRUE) {
 
 			/* Define num_cohorts = FunctGroupArray[species].numCohorts so that when use it as index to call
 			 value from vector have already corrected for the fact index starts at 0 not 1.

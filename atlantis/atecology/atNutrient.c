@@ -357,6 +357,7 @@ void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int ind
 }
 /**
  *  \brief The Nitrate tracer flux calculation function.
+ *  NO3_i
  *
  */
 void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
@@ -364,14 +365,9 @@ void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxL
 	switch (processType) {
 	case WC:
 
-//		fprintf(bm->logFile, "FunctGroupArray[pelagicBactIndex].nitrif = %.20e\n",FunctGroupArray[pelagicBactIndex].nitrif);
-//
-//		fprintf(bm->logFile, "boxLayerInfo->NutsLost[wc_id][NO_id] = %.20e\n",boxLayerInfo->NutsLost[wc_id][NO_id]);
-
 		boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] = FunctGroupArray[pelagicBactIndex].nitrif
 				- boxLayerInfo->NutsLost[wc_id][NO_id];
 
-		 //fprintf(bm->logFile, "bm->atEcologyModule->tracerFlux[NO3_i] = %.20e\n",boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex]);
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] = FunctGroupArray[pelagicBactIndex].nitrif;
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = boxLayerInfo->NutsLost[wc_id][NO_id];
 		break;

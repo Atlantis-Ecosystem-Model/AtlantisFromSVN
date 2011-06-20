@@ -454,8 +454,6 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		*(strstr(convertedXMLFileName, ".prm")) = '\0';
 		strcat(convertedXMLFileName, ".xml");
 
-		printf("convertedXMLFileName = %s\n", convertedXMLFileName);
-
 		/* Convert the input file to XML */
 		convertBiolToXML(bm, biologyfile, convertedXMLFileName);
 	}else{

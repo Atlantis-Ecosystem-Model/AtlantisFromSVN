@@ -314,9 +314,6 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm) {
 		ncattget(fid, idlist[i], "decay", &value);
 		bm->tinfo[i].decay = (FPTYPE) value;
 
-		if (bm->tinfo[i].decay > 0)
-			printf("bm->tinfo[i].decay = %e\n", bm->tinfo[i].decay);
-
 		/* dissolved flag */
 		if (verbose > 2)
 			fprintf(stderr, "readBMTracerInfo: reading dissol\n");

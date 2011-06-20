@@ -1055,7 +1055,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		}
 	}
 
-	printf("allocating memory\n");
 	/* Initialise remaining BoxModel arrays */
 	AllocateArrayMemory(bm, logfp);
 
@@ -1319,22 +1318,24 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	 */
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
-			for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
-				sn = FunctGroupArray[fgIndex].structNTracers[n];
-				rn = FunctGroupArray[fgIndex].resNTracers[n];
-				den = FunctGroupArray[fgIndex].NumsTracers[n];
-				traceid = FunctGroupArray[fgIndex].totNTracers[0];
+		if(FunctGroupArray[fgIndex].speciesParams[flag_id]){
+			if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
+				for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
+					sn = FunctGroupArray[fgIndex].structNTracers[n];
+					rn = FunctGroupArray[fgIndex].resNTracers[n];
+					den = FunctGroupArray[fgIndex].NumsTracers[n];
+					traceid = FunctGroupArray[fgIndex].totNTracers[0];
 
-				for (ij = 0; ij < bm->nbox; ij++) {
-					for (k = 0; k < bm->boxes[ij].nz; k++) {
-						cellvol = bm->boxes[ij].area * bm->boxes[ij].dz[k];
+					for (ij = 0; ij < bm->nbox; ij++) {
+						for (k = 0; k < bm->boxes[ij].nz; k++) {
+							cellvol = bm->boxes[ij].area * bm->boxes[ij].dz[k];
 
-						if (!n)
-							bm->boxes[ij].tr[k][traceid] = 0;
+							if (!n)
+								bm->boxes[ij].tr[k][traceid] = 0;
 
-						bm->boxes[ij].tr[k][traceid] += (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den] * bm->X_CN * mg_2_tonne
-								/ cellvol;
+							bm->boxes[ij].tr[k][traceid] += (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den] * bm->X_CN * mg_2_tonne
+									/ cellvol;
+						}
 					}
 				}
 			}

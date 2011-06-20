@@ -1102,12 +1102,14 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *ll
 	 squid larvae or feed on by squid larvae */
 	plankton = 0;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].invert_type == LG_ZOO || FunctGroupArray[sp].invert_type == SM_ZOO)
-			plankton += localWCTracers[FunctGroupArray[sp].totNTracers[0]];
+		if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
+			if (FunctGroupArray[sp].invert_type == LG_ZOO || FunctGroupArray[sp].invert_type == SM_ZOO)
+				plankton += localWCTracers[FunctGroupArray[sp].totNTracers[0]];
+		}
 	}
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS) {
+		if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS) {
 
 			juv_sp = localWCTracers[FunctGroupArray[sp].totNTracers[0]];
 			ad_sp = localWCTracers[FunctGroupArray[sp].totNTracers[1]];
@@ -1530,40 +1532,42 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Updating starting biomass for age structured invertebrate pools here */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if ((FunctGroupArray[sp].isVertebrate == FALSE) && (FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS)) {
-			bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
-			bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
-			bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
-			bm->calcNstartPerPred[sp][hist_id] = bm->calcNstartPerPred[sp][expect_id];
-			bm->calcMnum[sp][expect_id] = 0;
-			bm->calcFnum[sp][expect_id] = 0;
-			FunctGroupArray[sp].speciesParams[calcupdate_date_id] = bm->dayt;
+		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
+			if ((FunctGroupArray[sp].isVertebrate == FALSE) && (FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS)) {
+				bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
+				bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
+				bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
+				bm->calcNstartPerPred[sp][hist_id] = bm->calcNstartPerPred[sp][expect_id];
+				bm->calcMnum[sp][expect_id] = 0;
+				bm->calcFnum[sp][expect_id] = 0;
+				FunctGroupArray[sp].speciesParams[calcupdate_date_id] = bm->dayt;
 
-			for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
-				bm->calcMnumPerPred[sp][pred][hist_id] = bm->calcMnumPerPred[sp][pred][expect_id];
-				bm->calcMnumPerPred[sp][pred][expect_id] = 0;
-			}
-
-			/* Calculate total biomass */
-			biomass = 0;
-			for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
-				pid = FunctGroupArray[sp].totNTracers[n];
-				for (ij = 0; ij < bm->nbox; ij++) {
-					// Loop through each pelagic layer
-					for (k = 0; k < bm->boxes[ij].nz; k++) {
-						biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
-					}
-					// Loop through each sediment layer
-					for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
-						biomass += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
-					}
-					// Loop over epibenthic layer
-					if (FunctGroupArray[sp].habitatCoeffs[EPIFAUNA] > 0)
-						biomass += bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+				for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+					bm->calcMnumPerPred[sp][pred][hist_id] = bm->calcMnumPerPred[sp][pred][expect_id];
+					bm->calcMnumPerPred[sp][pred][expect_id] = 0;
 				}
+
+				/* Calculate total biomass */
+				biomass = 0;
+				for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+					pid = FunctGroupArray[sp].totNTracers[n];
+					for (ij = 0; ij < bm->nbox; ij++) {
+						// Loop through each pelagic layer
+						for (k = 0; k < bm->boxes[ij].nz; k++) {
+							biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+						}
+						// Loop through each sediment layer
+						for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
+							biomass += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
+						}
+						// Loop over epibenthic layer
+						if (FunctGroupArray[sp].habitatCoeffs[EPIFAUNA] > 0)
+							biomass += bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+					}
+				}
+				bm->calcNstart[sp][expect_id] = biomass;
+				bm->calcNstartPerPred[sp][expect_id] = biomass;
 			}
-			bm->calcNstart[sp][expect_id] = biomass;
-			bm->calcNstartPerPred[sp][expect_id] = biomass;
 		}
 	}
 

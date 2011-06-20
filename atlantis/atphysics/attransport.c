@@ -140,7 +140,7 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp) {
 					/* More water going out of box than was in it!! */
 					if (verbose > 1){
 						fprintf(stderr, "transport: Exchange %f greater than volume %f at box %d k = %d\n", dv, bp->volume[startk], b, startk);
-						abort();
+						//abort();
 					}
 					/* Scale the exchanges to correct the problem. */
 					for (d = 0; d < bm->hd.dsize; d++) {

@@ -26,8 +26,6 @@ void Implementation_Init(MSEBoxModel *bm, FILE *llogfp){
 
 	strcpy(convertedXMLFileName, "implementation.xml");
 
-	printf("convertedXMLFileName = %s\n",convertedXMLFileName);
-
 	/* Convert the input file to XML */
 	convertImplementationToXML(bm, bm->fishprmIfname, convertedXMLFileName);
 

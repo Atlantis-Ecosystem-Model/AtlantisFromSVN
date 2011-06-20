@@ -192,7 +192,6 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	}
 
 	lightsurf = lighttop;
-
 	/* Calculate thickness and light intensity on surfaces of water column cells */
 	/* Loop for all water column cells */
 	for (ij = numwclayer - 1; ij > -1; ij--) {
@@ -204,9 +203,11 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 
 		phytoBiomass = 0.0;
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == SM_PHY || FunctGroupArray[guild].invert_type == DINOFLAG
-					|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS) {
-				phytoBiomass += Y1[FunctGroupArray[guild].totNTracers[0]];
+			if(FunctGroupArray[guild].speciesParams[flag_id]){
+				if (FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == SM_PHY || FunctGroupArray[guild].invert_type == DINOFLAG
+						|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS) {
+					phytoBiomass += Y1[FunctGroupArray[guild].totNTracers[0]];
+				}
 			}
 		}
 
@@ -225,6 +226,7 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 			fprintf(llogfp, "Calculating light coefficient due to sediment box %d:%d - k_SED = %e, Sed Tracer = %e, sediment light coefficient = %e\n",
 					pBox->n, ij, k_SED, Y1[SED_i], layerSEDValue);
 		}
+
 		/*
 		 Depth related water absorption of light to reflect difference between
 		 coastal k_w and open ocean k_w */
