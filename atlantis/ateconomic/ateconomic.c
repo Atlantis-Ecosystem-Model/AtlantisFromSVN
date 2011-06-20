@@ -196,6 +196,7 @@ void Economics(MSEBoxModel *bm, FILE *llogfp)
 
 		/* Write out monthly catches */
 		Output_TemporalCatches( bm );
+		Output_ExpectedCatchPerMonth( bm );
 
 		/* Reinit the arrays */
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
