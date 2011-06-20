@@ -4733,6 +4733,7 @@ void    Output_Econ_Meas(MSEBoxModel *bm);
 void	Output_EffortSchedule(MSEBoxModel *bm);
 void    Output_Port_Meas(MSEBoxModel *bm);
 void	Output_RealisedSchedule(MSEBoxModel *bm);
+void 	Output_ExpectedCatchPerMonth(MSEBoxModel *bm);
 void	Output_Trades(MSEBoxModel *bm);
 void	Report_Annual_Fisheries_Stats(MSEBoxModel *bm, FILE *llogfp);
 void	Textfile_Dump(MSEBoxModel *bm, FILE *llogfp);
