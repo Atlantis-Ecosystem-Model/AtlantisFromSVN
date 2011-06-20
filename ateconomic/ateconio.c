@@ -892,3 +892,76 @@ void writeTemporalCatches(FILE *fid, MSEBoxModel *bm)
 
 	return;
 }
+
+FILE * initExpectedCatchPerMonthFile(MSEBoxModel *bm)
+{
+    FILE *fid;
+    char fname[BMSLEN];
+	int sp = 0;
+
+	/** Create filename **/
+	sprintf(fname,"%sExpectedCatchPerMonth.txt",bm->startfname);
+	printf("Creating %s\n",fname);
+
+    /** Create file **/
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+	quit("initExpectedCatchPerMonthFile: Can't open %s\n",fname);
+
+    /** Column definitions **/
+    fprintf(fid,"Time Fleet Subfleet Month");
+
+	/* Catches */
+	for(sp=0; sp<bm->K_num_fished_sp; sp++){
+		fprintf(fid," ExpectedCatch-%s", bm->spNAME[sp]);
+	}
+
+	fprintf(fid,"\n");
+
+    /* Return file pointer */
+    return(fid);
+}
+
+
+void writeExpectedCatchPerMonth(FILE *fid, MSEBoxModel *bm)
+{
+    int sp = 0, nf = 0, ns = 0, spp_id = 0;
+	if( verbose > 1)
+		fprintf(stderr,"Write market performance measures\n");
+
+	/* Write catches */
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
+		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+
+
+			/* Write time and fleet info */
+			fprintf(fid,"%e %s %d %d", bm->dayt, bm->fisheryNAME[nf], ns, bm->MofY);
+
+			/* Monthly Catches */
+			for(sp=0; sp<bm->K_num_fished_sp; sp++){
+				spp_id = bm->SPid[sp];
+				fprintf(fid," %e", bm->BlackBook[nf][ns][sp][bm->MofY][expect_id]);
+			}
+
+			fprintf(fid,"\n");
+		}
+	}
+
+	return;
+}
+
+void Output_ExpectedCatchPerMonth(MSEBoxModel *bm)
+{
+
+	if( verbose )
+		fprintf(stderr,"Writing realised monthly expected catchn");
+
+	/* Initialise files if necessary */
+	if( !bm->atEconomicModule->expectedcatchpermonthfp)
+		bm->atEconomicModule->expectedcatchpermonthfp = initExpectedCatchPerMonthFile(bm);
+
+	/* Write output */
+	writeExpectedCatchPerMonth(bm->atEconomicModule->expectedcatchpermonthfp, bm);
+
+	return;
+}
+

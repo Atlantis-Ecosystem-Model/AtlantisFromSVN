@@ -29,6 +29,8 @@ void allocateEconomicStruct(MSEBoxModel *bm){
 	bm->atEconomicModule->tradematrixfp = NULL;
 	bm->atEconomicModule->tempcatchfp = NULL;
 
+	bm->atEconomicModule->expectedcatchpermonthfp = NULL;
+
 }
 
 void closeEconomicFile(FILE *fp)
@@ -50,6 +52,7 @@ void freeEconomicStruct(MSEBoxModel *bm){
 	closeEconomicFile(bm->atEconomicModule->quotaallocfp);
 	closeEconomicFile(bm->atEconomicModule->tradematrixfp);
 	closeEconomicFile(bm->atEconomicModule->tempcatchfp);
+	closeEconomicFile(bm->atEconomicModule->expectedcatchpermonthfp);
 
 	free(bm->atEconomicModule);
 }
