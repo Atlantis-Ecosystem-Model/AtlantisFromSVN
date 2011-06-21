@@ -934,12 +934,12 @@ void writeExpectedCatchPerMonth(FILE *fid, MSEBoxModel *bm)
 
 
 			/* Write time and fleet info */
-			fprintf(fid,"%e %s %d %d", bm->dayt, bm->fisheryNAME[nf], ns, bm->MofY);
+			fprintf(fid,"%e %s %d %d", bm->dayt - 30.0, bm->fisheryNAME[nf], ns, bm->lastMofY);
 
 			/* Monthly Catches */
 			for(sp=0; sp<bm->K_num_fished_sp; sp++){
 				spp_id = bm->SPid[sp];
-				fprintf(fid," %e", bm->BlackBook[nf][ns][sp][bm->MofY][expect_id]);
+				fprintf(fid," %e", bm->BlackBook[nf][ns][sp][bm->lastMofY][expect_id]);
 			}
 
 			fprintf(fid,"\n");
