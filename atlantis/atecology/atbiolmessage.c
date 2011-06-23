@@ -84,7 +84,7 @@ void  Starve_Notice(MSEBoxModel *bm, FILE *llogfp) {
 
     if (!bm->flagstarve)
         return;
-
+        
     /* Identify any starving vertebrate group */
     for (k=0; k<bm->K_num_vert_sp; k++) {
         starve_now = 0;
@@ -224,15 +224,18 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                                         bm->totbiom[sp] += biomass;
                                         tot_SSB[sp] += bm->FSPB[sp][n]*biomass;
                                         bm->reg_prop[sp][nreg] += biomass;
+
                                     }
                                     break;
                                 case AGE_STRUCTURED_BIOMASS:
                                     for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
-                                        pid = FunctGroupArray[sp].totNTracers[n];
-                                        biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+                                    	if(bm->SP_prms[FunctGroupArray[sp].ageGroupGuilds[n]][flag_id]){
+											pid = FunctGroupArray[sp].totNTracers[n];
+											biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
 
-                                        bm->totbiom[sp] += biomass;
-                                        bm->reg_prop[sp][nreg] += biomass;
+											bm->totbiom[sp] += biomass;
+											bm->reg_prop[sp][nreg] += biomass;
+                                    	}
                                     }
                                     break;
                                  case BIOMASS:
@@ -265,54 +268,54 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
             	} else {
                   	/* Only include benthos and epibenthics if not oceanic cell - oceanic cells should not be counted as their sediments are not dynamic */
           				for(k=0; k<bm->boxes[ij].sm.nz; k++){ // Loop through each sediment layer
-						for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+          					for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+          						if(FunctGroupArray[sp].habitatCoeffs[SED] > 0){
+          							switch(FunctGroupArray[sp].groupType){
+										case AGE_STRUCTURED:
+											/* Do nothing  - this is not yet supported.*/
+										   break;
+										case AGE_STRUCTURED_BIOMASS:
+										   /* Do nothing  - this is not yet supported.*/
+											break;
+										case BIOMASS:
+											if(sp != PLguild_id && sp != PSguild_id){
+												pid = FunctGroupArray[sp].totNTracers[0];
+												/* Calculate the biomass of this group in this cell */
+												biomass =  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 
-						 switch(FunctGroupArray[sp].groupType){
-								case AGE_STRUCTURED:
-									/* Do nothing  - this is not yet supported.*/
-								   break;
-								case AGE_STRUCTURED_BIOMASS:
-								   /* Do nothing  - this is not yet supported.*/
-									break;
-								case BIOMASS:
-									if(sp != PLguild_id && sp != PSguild_id){
+												bm->totbiom[sp] += biomass;
+												bm->reg_prop[sp][nreg] += biomass;
+											}
+											break;
+									 }
+          						}
+          					}
+						}
+
+
+
+          				/* The eipbenthic layer */
+          				for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+          					if(FunctGroupArray[sp].habitat_type == EPIFAUNA){
+          						switch(FunctGroupArray[sp].groupType){
+									case AGE_STRUCTURED:
+										/* Do nothing  - this is not yet supported.*/
+									   break;
+									case AGE_STRUCTURED_BIOMASS:
+									   /* Do nothing  - this is not yet supported.*/
+										break;
+									case BIOMASS:
 										pid = FunctGroupArray[sp].totNTracers[0];
-										/* Calculate the biomass of this group in this cell */
-										biomass =  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
+										 /* Calculate the biomass of this group in this cell */
 
+										biomass =  bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
 										bm->totbiom[sp] += biomass;
 										bm->reg_prop[sp][nreg] += biomass;
-									}
-									break;
-							 }
+
+										break;
+								 }
+							}
 						}
-					}
-
-
-				   /* The eipbenthic layer */
-					for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-						 switch(FunctGroupArray[sp].groupType){
-								case AGE_STRUCTURED:
-									/* Do nothing  - this is not yet supported.*/
-								   break;
-								case AGE_STRUCTURED_BIOMASS:
-								   /* Do nothing  - this is not yet supported.*/
-									break;
-								case BIOMASS:
-									pid = FunctGroupArray[sp].totNTracers[0];
-									 /* Calculate the biomass of this group in this cell */
-									if(FunctGroupArray[sp].habitatCoeffs[EPIFAUNA] > 0)
-										biomass =  bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
-									else
-										biomass = 0.0;
-
-									bm->totbiom[sp] += biomass;
-									bm->reg_prop[sp][nreg] += biomass;
-
-									break;
-
-						}
-					}
             	}
 
                 if (call_type) {
@@ -610,7 +613,7 @@ void writeVBioms(FILE *fid, MSEBoxModel *bm)
 
         if ((sp < DLsedguild_id || sp > jPWNguild_id) && flag_sp) {
             if (!bm->totinitpop[sp]) {
-                fprintf(fid," %f", 1.0);
+                fprintf(fid," %f",1.0);
             } else {
                 fprintf(fid," %f", bm->totfishpop[sp] / bm->totinitpop[sp]);
             }
@@ -988,8 +991,10 @@ void writeMort(FILE *fid, MSEBoxModel *bm)
 				mort_scale = 365.0 / (365.0 - update_date);
 			}
 
+
+
 			Mest = mort_scale * (natDead_N / (start_N + small_num));
-            fprintf(fid," %e", Mest);
+			fprintf(fid," %e", Mest);
         }
     }
 	/* Write F values */
@@ -1090,12 +1095,8 @@ void writeMortPerPred(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
         if (flag_sp) {
 			fprintf(fid,"%e ", bm->dayt);
             fprintf(fid, "%s", bm->spNAME[sp]);
-
 			update_date = (int)(bm->SP_prms[sp][calcupdate_date_id]);
 
-			if(sp == CEPguild_id)
-				fprintf(llogfp,"Time: %e, %s update_date: %d, SN1: %e, SN2: %e\n", bm->dayt, bm->spNAME[sp], update_date, bm->calcNstartPerPred[sp][hist_id], bm->calcNstartPerPred[sp][expect_id]);
-			
 			mort_scale = 1.0;
 			if(bm->flagannual_Mest || ((bm->dayt > 367.0) && (update_date > 182))){
 				/* If restarted records within last 6 months use previous
@@ -1104,7 +1105,8 @@ void writeMortPerPred(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 				caseid = hist_id;
 				mort_scale = 1.0;
 			} else {
-				/* If restart records early each year then current records should be sufficent,
+				/*
+				   If restart records early each year then current records should be sufficient,
 				   or if this is the first year then have no choice (!),
 				   or this is actually coming out more frequently than annually (probably during model calibration)
 				*/
@@ -1121,10 +1123,6 @@ void writeMortPerPred(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 				caseid = expect_id;
 				mort_scale = 365.0 / scale_denom;
 			}
-
-			if(sp == CEPguild_id)
-				fprintf(llogfp,"Time: %e, %s flagannual: %d, mort_scale: %e, caseid: %d (calcmL: %e, calcmQ: %e, calcPredMort: %e)\n", 
-					bm->dayt, bm->spNAME[sp], bm->flagannual_Mest, mort_scale, caseid, bm->calcMLinearMort[sp][caseid], bm->calcMQuadMort[sp][caseid], bm->calcMPredMort[sp][caseid]);
 
 			fprintf(fid," %e", start_N);
 			fprintf(fid," %e", mort_scale * bm->calcMLinearMort[sp][caseid] / (start_N + small_num));
@@ -1145,9 +1143,6 @@ void writeMortPerPred(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 
 					total += natDead_N;
 				
-					if(sp == CEPguild_id)
-						fprintf(llogfp, "%s by %s bm->calcMnumPerPred[%d] = %e\n", bm->spNAME[sp], bm->spNAME[pred], caseid, bm->calcMnumPerPred[sp][pred][caseid]);
-
 					Mest = mort_scale * (natDead_N / (start_N + small_num));
 					fprintf(fid," %e", Mest);
 					totalPredMort = totalPredMort + Mest;
