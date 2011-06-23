@@ -505,7 +505,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	}
 	for(b=0; b<bm->K_num_vert_sp; b++){
 		if((bm->SP_prms[b][ddepend_move_id] > 1) && (bm->SP_prms[b][predcase_id] > 0)){
-			fprintf(llogfp, "initBiology: Density- and food-based movement assumes Holling II feeding, but a different pred_case has been selected for %s\n", bm->spNAME[b]);
+			fprintf(llogfp, "Ecology_Init: Density- and food-based movement assumes Holling II feeding, but a different pred_case has been selected for %s\n", bm->spNAME[b]);
 			warn("initBiology: Density- and food-based movement assumes Holling II feeding, but a different pred_case has been selected for %s\n", bm->spNAME[b]);
 		}
 	}
@@ -907,6 +907,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 					Migration[spmig][i][b][RN_id] = KMIGa_i[sp][b][RN_id];
 					Migration[spmig][i][b][DEN_id] = KMIGa_i[sp][b][DEN_id] / done_itA;
 
+
 					if(KMIGa_i[sp][b][DEN_id] > 0)
 						warn("%s-%d added %e to Migration array %d (ok if migrants are supposed to be outside model at run start)\n",
 							bm->spNAME[sp], b, KMIGa_i[sp][b][DEN_id] / done_itA, i);
@@ -940,7 +941,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 				if(FunctGroupArray[fgIndex].sp_geo_move == FALSE)
 					continue;
 
-        b = FunctGroupArray[fgIndex].moveID;
+				b = FunctGroupArray[fgIndex].moveID;
 				for(i=0; i<3; i++){
 					spmigrate = (int)(bm->SP_prms[fgIndex][num_migrate_id]);
 
@@ -1572,8 +1573,8 @@ void setEpibenIndex(MSEBoxModel* bm, FILE *llogfp)
 
 		sprintf(Varname[id+2*numwcvar].name, "%s %s", epinamelist[ij].name, "in epi");
 
-		if(verbose > 1)
-			fprintf(llogfp, "Found %s, %d\n", Varname[id+2*numwcvar].name, id);
+//		if(verbose > 1)
+//			fprintf(llogfp, "Found %s, %d\n", Varname[id+2*numwcvar].name, id);
 
 		Fluxflag[id+2*numwcvar] = epinamelist[ij].Flux;
 		Tolflag[id+2*numwcvar] = epinamelist[ij].Tol;
@@ -1896,7 +1897,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 	double reScaleValue = 0;
 	int fgIndex, cohort, localised_recruit;
     double biomass;
-  int vertebratesActive = FALSE;
+    int vertebratesActive = FALSE;
 
 	/* Initialise size spectra parameters */
 	bm->smallID = -1;
@@ -1958,12 +1959,14 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 
                                 for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
 
-
+										double biomass;
                                         flag_sp = (int)(bm->SP_prms[sp][flag_id]);
 
                                         sn = FunctGroupArray[sp].structNTracers[n];
                                         rn = FunctGroupArray[sp].resNTracers[n];
                                         den = FunctGroupArray[sp].NumsTracers[n];
+
+                                        biomass =(bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
 
                                         bm->totbiom[sp] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
                                         tot_SSB[sp] += (bm->FSPB[sp][n]*(bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den]);
@@ -2045,15 +2048,20 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
                                 break;
                             case AGE_STRUCTURED_BIOMASS:
                                 for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
-                                    pid = FunctGroupArray[sp].totNTracers[n];
 
-                                    /* Calculate the biomass of this group in this cell */
+                                	/* check the group is active */
+                                	if(bm->SP_prms[FunctGroupArray[sp].ageGroupGuilds[n]][flag_id]){
 
-                                    biomass =  bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+										pid = FunctGroupArray[sp].totNTracers[n];
 
-                                    bm->totbiom[sp] += biomass;
-                                    bm->initreg_prop[sp][nreg] += biomass;
-                                    bm->targetspbiom[sp][ij] += biomass;
+										/* Calculate the biomass of this group in this cell */
+										biomass =  bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+
+										bm->totbiom[sp] += biomass;
+
+										bm->initreg_prop[sp][nreg] += biomass;
+										bm->targetspbiom[sp][ij] += biomass;
+                                	}
                                 }
                                 break;
                             case BIOMASS:
@@ -2062,6 +2070,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 
                                 if(sp != DRguild_id && sp != DLguild_id){
                                     biomass =  bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+
 
                                     bm->totbiom[sp] += biomass;
                                     bm->initreg_prop[sp][nreg] += biomass;
@@ -2091,63 +2100,64 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
             for(k=0; k<bm->boxes[ij].sm.nz; k++){ // Loop through each sediment layer
                for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 
-                     switch(FunctGroupArray[sp].groupType){
-                            case AGE_STRUCTURED:
-                                /* Do nothing  - this is not yet supported.*/
-                               break;
-                            case AGE_STRUCTURED_BIOMASS:
-                               /* Do nothing  - this is not yet supported.*/
-                                break;
-                            case BIOMASS:
-								if(sp != PLguild_id && sp != PSguild_id){
-									pid = FunctGroupArray[sp].totNTracers[0];
-									/* Calculate the biomass of this group in this cell */
-									biomass =  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
+            	   if(FunctGroupArray[sp].habitatCoeffs[SED] > 0){
+						 switch(FunctGroupArray[sp].groupType){
+								case AGE_STRUCTURED:
+									/* Do nothing  - this is not yet supported.*/
+								   break;
+								case AGE_STRUCTURED_BIOMASS:
+								   /* Do nothing  - this is not yet supported.*/
+									break;
+								case BIOMASS:
+									if(sp != PLguild_id && sp != PSguild_id){
+										pid = FunctGroupArray[sp].totNTracers[0];
+										/* Calculate the biomass of this group in this cell */
+										biomass =  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
 
-									bm->totbiom[sp] += biomass;
-									bm->initreg_prop[sp][nreg] += biomass;
+										bm->totbiom[sp] += biomass;
+										bm->initreg_prop[sp][nreg] += biomass;
 
-									if(FunctGroupArray[sp].isHarvested == TRUE){
-										cid = bm->SPtoCATid[sp];
-										bm->targetspbiom[cid][ij] += biomass;
+										if(FunctGroupArray[sp].isHarvested == TRUE){
+											cid = bm->SPtoCATid[sp];
+											bm->targetspbiom[cid][ij] += biomass;
+										}
+										//fprintf(llogfp, "sm ij = %d, k = %d, bm->initreg_prop[%d][nreg] = %.20e\n", ij, k, sp, bm->initreg_prop[sp][nreg]);
+
 									}
-									//fprintf(llogfp, "sm ij = %d, k = %d, bm->initreg_prop[%d][nreg] = %.20e\n", ij, k, sp, bm->initreg_prop[sp][nreg]);
 
-								}
+									break;
 
-                                break;
-
-                    }
+						}
+            	   }
                 }
             }
 
             /* The eipbenthic layer */
            for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-                 switch(FunctGroupArray[sp].groupType){
-                        case AGE_STRUCTURED:
-                            /* Do nothing  - this is not yet supported.*/
-                           break;
-                        case AGE_STRUCTURED_BIOMASS:
-                           /* Do nothing  - this is not yet supported.*/
-                            break;
-                        case BIOMASS:
-                            pid = FunctGroupArray[sp].totNTracers[0];
-                             /* Calculate the biomass of this group in this cell */
-                            if(FunctGroupArray[sp].habitatCoeffs[EPIFAUNA] > 0)
-                            	biomass =  bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
-                            else
-                            	biomass = 0;
+        	   if(FunctGroupArray[sp].habitat_type == EPIFAUNA){
+					 switch(FunctGroupArray[sp].groupType){
+							case AGE_STRUCTURED:
+								/* Do nothing  - this is not yet supported.*/
+							   break;
+							case AGE_STRUCTURED_BIOMASS:
+							   /* Do nothing  - this is not yet supported.*/
+								break;
+							case BIOMASS:
+								pid = FunctGroupArray[sp].totNTracers[0];
+								 /* Calculate the biomass of this group in this cell */
+								biomass =  bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
 
-                            bm->totbiom[sp] += biomass;
-                            bm->initreg_prop[sp][nreg] += biomass;
+								bm->totbiom[sp] += biomass;
+								bm->initreg_prop[sp][nreg] += biomass;
 
-                            if(FunctGroupArray[sp].isHarvested == TRUE){
-                                cid = bm->SPtoCATid[sp];
-                                bm->targetspbiom[cid][ij] += biomass;
-                            }
-                            break;
+								if(FunctGroupArray[sp].isHarvested == TRUE){
+									cid = bm->SPtoCATid[sp];
+									bm->targetspbiom[cid][ij] += biomass;
+								}
+								break;
 
-                }
+					}
+        	   }
             }
 		}
 	}
@@ -2169,7 +2179,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 			mid = 1;
 
 		if(flag_sp){
-      vertebratesActive = TRUE;
+			vertebratesActive = TRUE;
 			for(n=0; n<ncohorts; n++){
 
 
@@ -2215,6 +2225,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 						}
 					}
 				}
+
 
 				spmig = sp;
 				for(k=0; k<3; k++){
@@ -4136,7 +4147,6 @@ void preLoadArrayAllocation(MSEBoxModel *bm)
 	DiagActiveflag = (int *)i_alloc1d(totalNumberDiagVars);
 	Ylocal = (double *)d_alloc1d(totalNumberVars);
 	DYlocal = (double *)d_alloc1d(totalNumberVars);
-
 
 	sizevar = (size_t) sizeof(Name)*(totalNumberDynVars);
 	Varname =  (Name*) malloc(sizevar);
