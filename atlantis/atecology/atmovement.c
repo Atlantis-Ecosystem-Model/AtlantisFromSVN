@@ -1676,7 +1676,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 										}
 										**/
 
-										if(((spmigrate - 1) <= i ) && (MigrateIO[sp][pid][i][Period_id] > 0)){
+										if((i < spmigrate) && (MigrateIO[sp][pid][i][Period_id] > 0)){
 
 											/**
 											if(do_debug2){
