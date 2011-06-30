@@ -242,12 +242,19 @@ void Calc_Max_Size(MSEBoxModel *bm, int z, int id) {
 		}
 	}
 
+	fprintf(bm->logFile, "totcatch = %.20e\n", totcatch);
+
 	maxlngth = 0;
 	for (i = 0; i < bm->K_num_tot_sp; i++)
 		if (FunctGroupArray[i].isVertebrate == TRUE){
+			fprintf(bm->logFile, "%s - stockinfo[stotcatch_id][i][z][id] = %.20e, limaxi = %.20e\n",
+					FunctGroupArray[i].groupCode, stockinfo[stotcatch_id][i][z][id], FunctGroupArray[i].speciesParams[max_length_id]);
+
 			maxlngth += (stockinfo[stotcatch_id][i][z][id] / (zonearea[z] + TINY)) * FunctGroupArray[i].speciesParams[max_length_id] / (totcatch + TINY);
 		}
 
+
+	fprintf(bm->logFile, "After Verts maxlngth = %.20e\n", maxlngth);
 	for (i = 0; i < bm->K_num_tot_sp; i++) { // Targeted invertebrates only
 		if (FunctGroupArray[i].isVertebrate == FALSE && FunctGroupArray[i].isFished == TRUE) {
 			//&& FunctGroupArray[i].isEpiFauna == FALSE			&& FunctGroupArray[i].isInfauna == FALSE) {
@@ -255,6 +262,7 @@ void Calc_Max_Size(MSEBoxModel *bm, int z, int id) {
 		}
 	}
 
+	fprintf(bm->logFile, "After inverts maxlngth = %.20e\n", maxlngth);
 	max_lngth[z][0] = maxlngth;
 
 	/* Method 2 and 3 */
@@ -449,10 +457,11 @@ void Calc_Size_Spectra(MSEBoxModel *bm, int z, int id) {
 				pelbin[2][1][z] += samplebiom[sp][z][id] / (FunctGroupArray[sp].speciesParams[avg_inv_size_id] + TINY);
 				break;
 			case LG_ZOO:
+			case MED_ZOO:
 
 				// TODO: ZG should be handled separately - need to talk to Beth about this.
-				if (sp == ZGguild_id) {
-				//if (FunctGroupArray[sp].isFished != TRUE){
+				//if (sp == ZGguild_id) {
+				if (FunctGroupArray[sp].isFished != TRUE){
 					pelbin[4][0][z] += samplebiom[sp][z][id];
 					pelbin[4][1][z] += samplebiom[sp][z][id] / (FunctGroupArray[sp].speciesParams[avg_inv_size_id] + TINY);
 				} else {
@@ -836,6 +845,10 @@ void Calc_ABC(MSEBoxModel *bm, int z, int id) {
 		} else if (FunctGroupArray[sp].isMacroFauna == TRUE || FunctGroupArray[sp].isMicroFauna == TRUE) {
 			nums[sp][0] = samplebiom[sp][z][id] / (FunctGroupArray[sp].speciesParams[avg_inv_size_id] + TINY);
 			nums[sp][1] = samplebiom[sp][z][id];
+
+//			fprintf(bm->logFile, "nums[%s][0] = %e, samplebiom[sp][z][id] = %e, FunctGroupArray[sp].speciesParams[avg_inv_size_id] = %e\n",FunctGroupArray[sp].groupCode, nums[sp][0], samplebiom[sp][z][id], FunctGroupArray[sp].speciesParams[avg_inv_size_id]);
+//			fprintf(bm->logFile, "nums[%s][1] = %e\n",FunctGroupArray[sp].groupCode, nums[sp][1]);
+
 		}
 	}
 

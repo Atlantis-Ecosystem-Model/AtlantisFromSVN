@@ -115,7 +115,6 @@ void Year_Of_Stomach(MSEBoxModel *bm, FILE *ofp) {
 	for (bb = 0; bb < bm->nsbox; bb++) {
 		b = bm->nsboxes[bb];
 		d = phys[wc_depth_id][b];
-		fprintf(bm->logFile, "bb = %d, b = %d, d = %e\n", bb, b, d);
 
 		Util_Init_2D_Int(stomachs, bm->K_num_tot_sp, 2, 0);
 
@@ -127,11 +126,9 @@ void Year_Of_Stomach(MSEBoxModel *bm, FILE *ofp) {
 		Setup_Avail_Food(bm, b, ofp);
 
 		if (d < bm->cdz) {
-			fprintf(bm->logFile, "inshore\n");
 			/* Inshore diets */
 			Sample_Diet(bm, inshorediet);
 		} else {
-			fprintf(bm->logFile, "offshore\n");
 			/* Offshore diets */
 			Sample_Diet(bm, offshorediet);
 		}

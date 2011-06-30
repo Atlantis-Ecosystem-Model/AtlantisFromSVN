@@ -107,6 +107,7 @@ typedef enum {
 	LG_PHY,
     SM_PHY,
     SM_ZOO,
+    MED_ZOO,
     LG_ZOO,
     CEP,
     PWN,
@@ -193,7 +194,7 @@ typedef struct {
 typedef struct {
     char groupCode[20];					/**< The code used to identify this functional group in the input files */
 	char name[200];						/**< The verbose name */
-    char diagName[200];                 /**< The verbose name */
+    //char diagName[200];                 /**< The verbose name */
     char fullName[200];                 /**< The functional groups full name */
     int diagTol;                      	/**< The tolerance of the diagnostic tracer */
     int index;							/**< The index of the functional group in arrays - might be able to get rid of this */

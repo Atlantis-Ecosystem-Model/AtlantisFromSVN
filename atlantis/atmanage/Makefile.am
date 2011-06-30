@@ -10,4 +10,5 @@ libatmanage_a_SOURCES = atManageAnnual.c atManage.c \
     atManageParamIO.c
 
 # overide the -O2 flag
-CFLAGS=
+WARN += -Wno-unused-parameter
+WARN += -Werror

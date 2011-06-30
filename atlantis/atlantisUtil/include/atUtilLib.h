@@ -10,6 +10,7 @@
 #include <atlantisutil.h>
 #include "atFisheryXMLUtil.h"
 #include <atlantisMem.h>
+#include <regex.h>
 
 /*Global variables */
 extern int verbose;
@@ -138,3 +139,7 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 int Util_XML_Get_Param_Index(SpeciesParamStruct array[], int size, int paramID);
 char *Util_Get_Node_Name(xmlNodePtr node);
 FPTYPE Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild, SpeciesParamStruct *paramStruct);
+
+/* Regular Expressions */
+#define elementsof(x)	(sizeof(x)/sizeof(x[0]))
+int at_compileRegExpression(regex_t *regBuffer, char *str);

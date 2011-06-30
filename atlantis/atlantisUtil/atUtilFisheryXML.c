@@ -149,6 +149,7 @@ SpeciesParamStruct FisheryGroupParamsArray[numGroupFisheryParams] =
 		{ "CatchReportingScale", FC_reportscale_id, "^reportscale_", no_checking, 1.0, SP_FISHED },
 		{ "ForcedFishingMortality", mFC_id, "^mFC_", no_checking, 1.0, SP_FISHED },
 		{ "ForcedFishingAgeClass", mFC_start_age_id, "_mFC_startage$", integer_check, 1.0, SP_AGE_STRUCTURED },
+		//{ "GroupSelectivity", sel_id, "^sel_", no_checking, 1.0, SP_FISHED },
 		{ "GroupSelectivity", sel_id, "^sel_[A-Z]{2,3}$", no_checking, 1.0, SP_FISHED },
 
 		{ "EscapeProportion", p_escape_id, "^p_escape_", no_checking, 1.0, SP_FISHED },

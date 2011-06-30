@@ -156,7 +156,7 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 	/* Calculate the TCorr value for each group */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
-		//fprintf(llogfp, "bm->SP_prms[%d][q10_id] = %e, method = %d\n", sp, FunctGroupArray[sp].speciesParams[q10_id], (int)FunctGroupArray[sp].speciesParams[q10_method_id]);
+	//	fprintf(llogfp, "bm->SP_prms[%d][q10_id] = %e, method = %d\n", sp, FunctGroupArray[sp].speciesParams[q10_id], (int)FunctGroupArray[sp].speciesParams[q10_method_id]);
 		if (bm->flagq10) {
 			/* Now check the type of q10 correction that we are doing for this group */
 			if (FunctGroupArray[sp].speciesParams[q10_method_id] > 0) {
@@ -168,7 +168,8 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 
 				FunctGroupArray[sp].Tcorr = step1 * step2;
 
-				//fprintf(llogfp, "ParameterQ10 - opt_temp = %e, current_temp, = %e, FunctGroupArray[%d].Tcorr  = %e, step1 = %e, step2 = %e\n",opt_temp, current_temp, sp, FunctGroupArray[sp].Tcorr, step1, step2);
+//				fprintf(bm->logFile, "FunctGroupArray[sp].speciesParams[q10_correction_id] = %e, opt_temp = %e\n",FunctGroupArray[sp].speciesParams[q10_correction_id], opt_temp);
+//				fprintf(llogfp, "ParameterQ10 - opt_temp = %e, current_temp, = %e, FunctGroupArray[%d].Tcorr  = %e, step1 = %e, step2 = %e\n",opt_temp, current_temp, sp, FunctGroupArray[sp].Tcorr, step1, step2);
 
 			} else {
 				FunctGroupArray[sp].Tcorr = (FPTYPE)pow(FunctGroupArray[sp].speciesParams[q10_id], current_corr);
@@ -176,7 +177,6 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 		} else {
 			FunctGroupArray[sp].Tcorr = 1.0;
 		}
-		//fprintf(llogfp, "FunctGroupArray[%d].Tcorr = %e\n", sp,  FunctGroupArray[sp].Tcorr);
 	}
 
 	/** Parameter corrections **/

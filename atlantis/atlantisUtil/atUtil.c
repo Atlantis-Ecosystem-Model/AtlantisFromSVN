@@ -166,6 +166,7 @@
 #include <atManageLib.h>
 #include <atImplementationLib.h>
 
+
 char **paramStrings;
 char **cohortParamStrings;
 
@@ -248,7 +249,6 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[q10_optimal_temp_id], "%s", "q10_optimal_temp_");
 	sprintf(paramStrings[q10_correction_id], "%s", "q10_correction_");
 	sprintf(paramStrings[flagtempsensitive_id], "%s", "flagtempsensitive");
-	sprintf(paramStrings[flagseperate_id], "%s", "flagseperate");
 	sprintf(paramStrings[flagchannel_id], "%s", "flagchannel");
 
 	sprintf(paramStrings[catcheater_id], "%s", "catcheater");
@@ -328,14 +328,19 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[ht_id], "%s", "ht_");
 	sprintf(paramStrings[KN_id], "%s", "KN_");
 	sprintf(paramStrings[KS_id], "%s", "KS_");
-	sprintf(paramStrings[KF_id], "%s", "KF_");
+	sprintf(paramStrings[KF_id], "%s", "KI_");
+	sprintf(paramStrings[KI_T15_id], "%s", "KI_*_T15");
+
+
 	sprintf(paramStrings[KLYS_id], "%s", "KLYS_");
 	sprintf(paramStrings[mD_id], "%s", "mD_");
 	sprintf(paramStrings[mStarve_id], "%s", "mStarve_");
 	sprintf(paramStrings[mO_id], "%s", "mO_");
 	sprintf(paramStrings[mS_id], "%s", "mS_");
+	sprintf(paramStrings[mS_T15_id], "%s", "mS_*_T15");
 	sprintf(paramStrings[KO2_id], "%s", "KO2_");
 	sprintf(paramStrings[KO2LIM_id], "%s", "KO2LIM_");
+	sprintf(paramStrings[sp_remin_contrib_id], "%s", "_remin_contrib");
 
 	sprintf(paramStrings[max_id], "%s", "max");
 	sprintf(paramStrings[low_id], "%s", "_low");
@@ -661,3 +666,14 @@ FPTYPE Util_Lognorm_Distrib(FPTYPE mu, FPTYPE sigma, FPTYPE x_b) {
 
 }
 
+int at_compileRegExpression(regex_t *regBuffer, char *str) {
+	int returnValue;
+	regBuffer->re_nsub = 1;
+	returnValue = regcomp(regBuffer, str, REG_EXTENDED);
+
+	if (returnValue != 0) {
+		printf("error compiling regular expression");
+		return -1;
+	}
+	return 0;
+}

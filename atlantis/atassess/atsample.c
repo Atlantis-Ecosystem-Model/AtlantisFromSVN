@@ -96,6 +96,7 @@ void Assess_Resources(MSEBoxModel *bm, FILE *llogfp) {
 			bm->annual_assess = 1;
 		}
 
+
 		//		fprintf(llogfp, "Time: %e, annual_sample: %d, numsteps: %d annual_assess: %d, flagcont: %d, sample_now: %d, tassess: %e\n",
 		//			bm->dayt, bm->annual_sample, numsteps, bm->annual_assess, bm->flagcont, bm->sample_now, bm->tassess);
 	}

@@ -514,7 +514,6 @@ void readAssessmentParamsXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 	/* Check data stream fidelity */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if ((FunctGroupArray[sp].invert_type != BIRD && FunctGroupArray[sp].invert_type != MAMMAL)) {
-			//if ((FunctGroupArray[sp].invert_type != BIRD) && (FunctGroupArray[sp].invert_type != MAMMAL)) {
 			dataid = (int) (FunctGroupArray[sp].speciesParams[assessDataStream_id]);
 			if (dataid == survey_id)
 				warn("Data stream for assessment of %s set to survey - how get survey CPUE estimate? Better to reset and use commercial for now\n",

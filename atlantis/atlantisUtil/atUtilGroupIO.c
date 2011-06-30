@@ -83,6 +83,7 @@
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
 #include <atEcologyLib.h>
+static regmatch_t pmatch[32];
 
 #ifdef ORIGINAL_GROUP_ORDER
 int *groupEatOrder;
@@ -109,6 +110,7 @@ invertTypesStruct invertTypes[] =
 		{ LG_PHY, "LG_PHY" },
 		{ SM_PHY, "SM_PHY" },
 		{ SM_ZOO, "SM_ZOO" },
+		{ MED_ZOO, "MED_ZOO" },
 		{ LG_ZOO, "LG_ZOO" },
 		{ CEP, "CEP" },
 		{ PWN, "PWN" },
@@ -139,6 +141,22 @@ void setInvertTypeEatIndex(MSEBoxModel *bm, INVERT_TYPES invert_type, int *index
 	}
 }
 #endif
+
+
+static int Is_Valid_Group_Code(MSEBoxModel *bm, char *groupStr){
+	regex_t regBuffer;
+	char GroupCode[] = "^[A-Z]{2,3}$";
+	// Cannot contain ad or juv
+
+	at_compileRegExpression(&regBuffer, GroupCode);
+	if (regexec(&(regBuffer), groupStr, elementsof ( pmatch ), pmatch, 0) == 0) {
+		regfree(&(regBuffer));
+		return TRUE;
+	}
+	regfree(&(regBuffer));
+	return FALSE;
+
+}
 /*
  * <AttributeGroup AttributeGroupName="AtlantisFunctionalGroups">
  <AttributeSubGroup AttributeGroupName="FunctionalGroup" AttributeDescription="The defintion of a functional group">
@@ -180,6 +198,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	int nlayer = bm->wcnz;
 	int ncells = bm->nbox;
 	int nstock = bm->K_num_stocks_per_sp;
+	int count;
 #ifdef ORIGINAL_GROUP_ORDER
 	int eatIndex = 0;
 	int vertCount = 0;
@@ -212,7 +231,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		numGroups = groupList->nodesetval->nodeNr;
 		if (numGroups != bm->K_num_tot_sp) {
 			quit(
-					"Util_Read_Functional_Group_XML: Number of groups specified (%d) in your group defintion file %s does not match the K_num_tot_sp value in your run file\n",
+					"Util_Read_Functional_Group_XML: Number of groups specified (%d) in your group defintion file %s does not match the K_num_tot_sp value (%d) in your run file\n",
 					numGroups, fileName, bm->K_num_tot_sp);
 		}
 
@@ -228,18 +247,29 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "GroupCode", FunctGroupArray[groupIndex].groupCode);
 			if (verbose > 0)
 				printf("Reading in definition of %s\n", FunctGroupArray[groupIndex].groupCode);
-			Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "Name", FunctGroupArray[groupIndex].name);
+
+			/* Check the group code is a valid code */
+			if(!Is_Valid_Group_Code(bm,  FunctGroupArray[groupIndex].groupCode))
+				quit("The group code must be a 2 or 3 letter code of upper case letters used to identify each functional group in the input files read into Atlantis.\nThe value %s is not valid\n\n",
+						FunctGroupArray[groupIndex].groupCode);
+
 			Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "IsTurnedOn",
 					&FunctGroupArray[groupIndex].speciesParams[flag_id]);
-			Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "DiagName", FunctGroupArray[groupIndex].diagName);
+			Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "Name", FunctGroupArray[groupIndex].name);
+
+			//Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "DiagName", FunctGroupArray[groupIndex].diagName);
+//
+//			if(strcmp(FunctGroupArray[groupIndex].name, FunctGroupArray[groupIndex].diagName) != 0)
+//				quit("names are different %s\n", FunctGroupArray[groupIndex].diagName);
+
 			Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "LongName", FunctGroupArray[groupIndex].fullName);
 			// Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, integer_check, "IndicatorLocation", &bm->atCLAMLinkModule->indicators[indicatorID].indicatorLocation);
 
-			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "DiagTol", &FunctGroupArray[groupIndex].diagTol);
+			//Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "DiagTol", &FunctGroupArray[groupIndex].diagTol);
 			// Set whether only executed once per timestep - for calculating total natural mortality (M) estimates
-			FunctGroupArray[groupIndex].isOncePerDt = TRUE;
-			if (FunctGroupArray[groupIndex].diagTol < 2)
-				FunctGroupArray[groupIndex].isOncePerDt = FALSE;
+//			FunctGroupArray[groupIndex].isOncePerDt = TRUE;
+//			if (FunctGroupArray[groupIndex].diagTol < 2)
+//				FunctGroupArray[groupIndex].isOncePerDt = FALSE;
 
 			//Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsVertebrate", &FunctGroupArray[groupIndex].isVertebrate);
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumCohorts", &FunctGroupArray[groupIndex].numCohorts);
@@ -286,7 +316,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsPredator", &FunctGroupArray[groupIndex].isPredator);
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsCover", &FunctGroupArray[groupIndex].isCover);
-			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsGrazer", &FunctGroupArray[groupIndex].isGrazer);
+			//Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsGrazer", &FunctGroupArray[groupIndex].isGrazer);
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsSiliconDep",
 					&FunctGroupArray[groupIndex].isSiliconDependant);
 			FunctGroupArray[groupIndex].secondNutrientTracerIndex = -1;
@@ -375,8 +405,11 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			}
 
 			/* Set the primary producer flag */
-			if (FunctGroupArray[guild].invert_type == SM_PHY || FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == PHYTOBEN
-					|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS || FunctGroupArray[guild].invert_type == DINOFLAG
+			if (FunctGroupArray[guild].invert_type == SM_PHY ||
+					FunctGroupArray[guild].invert_type == LG_PHY ||
+					FunctGroupArray[guild].invert_type == PHYTOBEN ||
+					FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS ||
+					FunctGroupArray[guild].invert_type == DINOFLAG
 					|| FunctGroupArray[guild].invert_type == SEAGRASS) {
 				FunctGroupArray[guild].isPrimaryProducer = TRUE;
 			}
@@ -386,11 +419,34 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			}
 			/* Set up the macrofauna flags */
 			if (FunctGroupArray[guild].invert_type == SM_PHY || FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == DINOFLAG
-					|| FunctGroupArray[guild].invert_type == LG_ZOO || FunctGroupArray[guild].invert_type == SM_ZOO || FunctGroupArray[guild].invert_type
+					|| FunctGroupArray[guild].invert_type == LG_ZOO || FunctGroupArray[guild].invert_type == MED_ZOO || FunctGroupArray[guild].invert_type == SM_ZOO || FunctGroupArray[guild].invert_type
 					== SM_INF) {
 				FunctGroupArray[guild].isMicroFauna = TRUE;
 			}
 		}
+
+		if(FunctGroupArray[guild].isBacteria == TRUE || FunctGroupArray[guild].isPredator == TRUE )
+			FunctGroupArray[guild].isGrazer = TRUE;
+		else
+			FunctGroupArray[guild].isGrazer = FALSE;
+
+
+
+		if(FunctGroupArray[guild].isVertebrate == TRUE){
+			FunctGroupArray[guild].diagTol = 2;
+		}else{
+			if (FunctGroupArray[guild].invert_type == SED_EP_OTHER || FunctGroupArray[guild].invert_type == MOB_EP_OTHER
+					|| FunctGroupArray[guild].invert_type == PWN || FunctGroupArray[guild].invert_type == CEP ||
+					FunctGroupArray[guild].invert_type == LG_ZOO
+					 || FunctGroupArray[guild].invert_type == LG_INF)
+				FunctGroupArray[guild].diagTol = 2;
+			else
+				FunctGroupArray[guild].diagTol = 1;
+		}
+
+		FunctGroupArray[guild].isOncePerDt = TRUE;
+		if (FunctGroupArray[guild].diagTol < 2)
+			FunctGroupArray[guild].isOncePerDt = FALSE;
 
 	}
 
@@ -411,10 +467,27 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		}
 	}
 
+	/* Check all the counts in the paramIO file are correct */
+	count = 0;
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if(FunctGroupArray[guild].isDetritus)
+			count++;
+	}
+	if(count != bm->K_num_detritus){
+		quit(
+				"Util_Read_Functional_Group_XML: Number of detritus groups specified (%d) in your group defintion file %s does not match the K_num_detritus value (%d) in your run file\n",
+				count, fileName, bm->K_num_detritus);
+	}
+	/* now check they are the last groups in the file */
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if(FunctGroupArray[guild].isDetritus)
+			if(guild < (bm->K_num_tot_sp - bm->K_num_detritus))
+				quit(
+						"\nUtil_Read_Functional_Group_XML: The detritus groups most be defined last in your functional group input file %s\n\n", fileName);
+	}
+
 	// Allocate the tracer array memory for each functional group.
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
-		//FunctGroupArray[i].CoverTracer = -1;
-
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
 			FunctGroupArray[i].structNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);
 			FunctGroupArray[i].resNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, -1);

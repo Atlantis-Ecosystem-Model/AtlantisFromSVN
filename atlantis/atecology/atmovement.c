@@ -259,7 +259,8 @@ static FPTYPE Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 			if (FunctGroupArray[prey].groupType == AGE_STRUCTURED) {
 				step1 = min(1.0, bm->pSPVERTeat[sp][prey][chrtstage][juv_id] / (bm->refuge_status[prey][ij][0] + small_num));
 				VERTfoodAnim += step1 * preyamt[prey][ij][juv_id];
-				//fprintf(bm->logFile, "VERTfoodAnim[ij][n] = %.20e, step1 = %.20e, preyamt[prey][ij][juv_id] = %.20e\n", VERTfoodAnim, step1, preyamt[prey][ij][juv_id]);
+//				fprintf(bm->logFile, "%s - VERTfoodAnim[ij][n] = %.20e, step1 = %.20e, preyamt[prey][ij][juv_id] = %.20e\n",
+//						FunctGroupArray[prey].groupCode, VERTfoodAnim, step1, preyamt[prey][ij][juv_id]);
 			}
 		}
 	}
@@ -269,6 +270,9 @@ static FPTYPE Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 			if (FunctGroupArray[prey].groupType == AGE_STRUCTURED) {
 				step1 = min(1.0, bm->pSPVERTeat[sp][prey][chrtstage][adult_id] / (bm->refuge_status[prey][ij][1] + small_num));
 				VERTfoodAnim += step1 * preyamt[prey][ij][adult_id];
+//				fprintf(bm->logFile, "%s - VERTfoodAnim[ij][n] = %.20e, step1 = %.20e, preyamt[prey][ij][adult_id] = %.20e\n",
+//						FunctGroupArray[prey].groupCode, VERTfoodAnim, step1, preyamt[prey][ij][adult_id]);
+
 			}
 		}
 	}
@@ -300,7 +304,7 @@ static FPTYPE Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 			switch (FunctGroupArray[preyID].groupType) {
 			case AGE_STRUCTURED:
 				/*Do nothing handled above */
-				break;
+				continue;
 			case AGE_STRUCTURED_BIOMASS:
 
 				/* the preyAmt values is a summation of adult and juv values so we don't need to worry about adding the cohort values.*/
@@ -310,6 +314,8 @@ static FPTYPE Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 				break;
 			case BIOMASS:
 
+//				fprintf(bm->logFile, "preyamt[preyID][ij][0] = %e\n", preyamt[preyID][ij][0]);
+//				fprintf(bm->logFile, "FunctGroupArray[sp].pSPEat[0][preyID][wc_id] = %e\n",FunctGroupArray[sp].pSPEat[0][preyID][wc_id]);
 				invertPreyAmount = FunctGroupArray[sp].pSPEat[0][preyID][wc_id] * preyamt[preyID][ij][0];
 				if (FunctGroupArray[preyID].habitat_type == EPIFAUNA) {
 					invertPreyAmount = invertPreyAmount / (KDEP_sp + small_num);
@@ -318,7 +324,7 @@ static FPTYPE Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 				switch (FunctGroupArray[preyID].invert_type) {
 
 				case SM_PHY:
-					break;;	/* TODO: Check with Beth */
+					break;	/* TODO: Check with Beth */
 				case LG_PHY:
 			//	case SM_PHY:
 				case DINOFLAG:
@@ -353,6 +359,7 @@ static FPTYPE Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 				break;
 			}
 
+			//if(strcmp(FunctGroupArray[preyID].groupCode, "PWN") == 0 || strcmp(FunctGroupArray[preyID].groupCode, "JPW") == 0)
 			//fprintf(bm->logFile, "After %s VERTfoodAnim = %.20e, invertPreyAmount = %.20e\n", FunctGroupArray[preyID].groupCode, VERTfoodAnim, invertPreyAmount);
 		}
 	}
@@ -478,6 +485,8 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, FPTYPE ***preyamt, FILE *llog
 												&& (bm->boxes[ij].tr[k][sn] <= FunctGroupArray[nid].speciesParams[KUP_id] * bm->boxes[ij].tr[k][spamax])) {
 											preyamt[sp][ij][adult_id] += (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
 
+//											fprintf(bm->logFile, "sn = %.20e, rn = %.20e, den = %.20e\n", bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]);
+//											fprintf(bm->logFile, "preyamt[sp][ij][adult_id] = %.20e\n",preyamt[sp][ij][adult_id]);
 											counted[sp][n] = 1;
 										}
 									}
@@ -596,6 +605,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 		do_debug = 1;
 	else
 		do_debug = 0;
+
 
 	if (bm->flagtempdepend || bm->flagsaltdepend || bm->flagO2depend)
 		enviro_depend = 1;
@@ -1668,19 +1678,18 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, FPTYPE dt, FILE *llogfp)
 									 }
 									 **/
 									if (MigrateIO[sp][pid][i][Period_id] > 0) {
-										/**
+										/**/
 										 if(do_debug2){
 										 fprintf(llogfp,"Time: %e, TofY: %d, MigAway: %d, MigAwayFin: %e (Period: %e)\n",
-										 bm->dayt, bm->TofY, MigrateAway[i][pid][spmig], MigrateAway[i][pid][spmig]+MigrateIO[sp][pid][i][Period_id], MigrateIO[sp][pid][i][Period_id]);
+										 bm->dayt, bm->TofY, MigrateAway[i][pid][sp], MigrateAway[i][pid][sp]+MigrateIO[sp][pid][i][Period_id], MigrateIO[sp][pid][i][Period_id]);
 										 }
-										 **/
+										/**/
 										if ((bm->TofY >= MigrateAway[i][pid][sp]) && (bm->TofY <= (MigrateAway[i][pid][sp] + MigrateIO[sp][pid][i][Period_id]))
 												&& (bm->t / 86400.0 > 0.0)) {
 											/* Calculate proportion of the tot numbers that will
 											 migrate out of the system this timestep */
 											mignum = MigIOBox[ij][i][pid][sp] * newden[sp][n][k][ij] / (1.0 + k_migslow * (MigrateIO[sp][pid][i][Period_id]
 													* migtemp - 1.0));
-											;
 											newden[sp][n][k][ij] -= mignum;
 
 											/**/

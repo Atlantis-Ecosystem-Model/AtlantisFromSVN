@@ -446,41 +446,41 @@ enum checkTypes {
  2 = numbers
  */
 //
-#define FPL_id 0
-#define FPO_id 1
-#define FPS_id 2
-#define FVD_id 3
-#define FVV_id 4
-#define FVS_id 5
-#define FVB_id 6
-#define FVT_id 7
-#define FVO_id 8
-#define FMM_id 9
-#define FMN_id 10
-#define FBP_id 11
-#define FDD_id 12
-#define FDE_id 13
-#define FDS_id 14
-#define FDM_id 15
-#define FDP_id 16
-#define FDB_id 17
-#define FDC_id 18
-#define FDO_id 19
-#define FDF_id 20
-#define SHB_id 21
-#define SHD_id 22
-#define SHC_id 23
-#define SHP_id 24
-#define SHR_id 25
-#define SSK_id 26
-#define SB_id 27
-#define SP_id 28
-#define PIN_id 29
-#define REP_id 30
-#define WHB_id 31
-#define WHS_id 32
-#define WHT_id 33
-#define WDG_id 34
+//#define FPL_id 0
+//#define FPO_id 1
+//#define FPS_id 2
+//#define FVD_id 3
+//#define FVV_id 4
+//#define FVS_id 5
+//#define FVB_id 6
+//#define FVT_id 7
+//#define FVO_id 8
+//#define FMM_id 9
+//#define FMN_id 10
+//#define FBP_id 11
+//#define FDD_id 12
+//#define FDE_id 13
+//#define FDS_id 14
+//#define FDM_id 15
+//#define FDP_id 16
+//#define FDB_id 17
+//#define FDC_id 18
+//#define FDO_id 19
+//#define FDF_id 20
+//#define SHB_id 21
+//#define SHD_id 22
+//#define SHC_id 23
+//#define SHP_id 24
+//#define SHR_id 25
+//#define SSK_id 26
+//#define SB_id 27
+//#define SP_id 28
+//#define PIN_id 29
+//#define REP_id 30
+//#define WHB_id 31
+//#define WHS_id 32
+//#define WHT_id 33
+//#define WDG_id 34
 
 
 //#define K_num_extra_tac 4
@@ -1684,7 +1684,6 @@ typedef enum {
 	Rbeta_id,
 	FDGDL_id,
 	FDGDR_id,
-	flagseperate_id,
 	min_move_temp_id,
 	max_move_temp_id,
 	min_spawn_temp_id,
@@ -1743,6 +1742,7 @@ typedef enum {
 	flux_damp_id,
 	num_migrate_id,
 	k_trans_id,
+	sp_remin_contrib_id,
 	age_structured_prey_id,
 	p_split_id,
 	KTUR_id,

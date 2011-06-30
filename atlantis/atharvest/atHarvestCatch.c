@@ -464,9 +464,14 @@ FPTYPE Get_Catch_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, FPTYPE 
 
 	// TODO: Check with beth about getting rid of this special condition - getting rid of this changes output in the AMS model!
 	//if (sp == WHB_id || sp == WHT_id || (sp == PIN_id && nf != cullPIN_id)) {
-	if (sp == WHB_id || sp == WHT_id || sp == PIN_id ){//|| sp == WHS_id){
+//	if (sp == WHB_id || sp == WHT_id || sp == PIN_id ){//|| sp == WHS_id){
+//		*sel_curve = 2;
+//	}
+
+	if (FunctGroupArray[sp].invert_type == MAMMAL){
 		*sel_curve = 2;
 	}
+
 
 	sel = Get_Selectivity(bm, sp, stage, nf, li, *sel_curve, addlsm, addsigma);
 

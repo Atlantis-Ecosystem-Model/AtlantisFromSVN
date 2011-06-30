@@ -459,12 +459,12 @@ void sourcesink_init(MSEBoxModel *bm) {
 
 		/* Check that we have a valid time */
 		if (!(_finite(bm->hd.t))) {
-			quit("\nERROR - sourceSink - Invalid value calculated for bm->hd.t.\n", b);
+			quit("ERROR - sourceSink - Invalid value calculated for bm->hd.t.\n", b);
 		}
 		for (b = 0; b < bm->nbox; b++) {
 			bm->boxes[b].swr = tsEvalXY(bm->swr, bm->swr_id, bm->hd.t, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
 			if (!(_finite(bm->boxes[b].swr))) {
-				quit("\nERROR - sourceSink - box: %d, Invalid value calculated for solar radiation.\n", b);
+				quit("ERROR - sourceSink - box: %d, Invalid value calculated for solar radiation.\n", b);
 			}
 		}
 	}

@@ -162,7 +162,7 @@ void Read_Economic_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	bm->flagnewboat = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "flagnewboat");
 	bm->flagsupp_allowed = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "flagsupp_allowed");
 	bm->sp_by_sp = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "sp_by_sp");
-	bm->flagLease = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "flagLease");
+	bm->flagLease = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "flagLease");
 	bm->yr_horizon = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "yr_horizon");
 	bm->interest_rate = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, no_checking, "interest_rate");
 

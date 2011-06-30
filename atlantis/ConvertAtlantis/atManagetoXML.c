@@ -709,6 +709,7 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "max_co_sp", "Maximum number of companions in a companion TAC", "", INTEGER, "2");
 
+
 	parseFile(
 			bm,
 			fp,
@@ -718,6 +719,17 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
 			"^co_sp_[A-Z]{2,3}",
 			"Identity of companions in companion TAC - for all entries must have as many entries as for max_co_sp. \nIf there are not enough (or any) companions then for all extra entries enter companion as -1. For those WITH companions entries to the ID numbers of the companion then enter -1 to fill up the rest of the array. \nFor example if max_co_sp = 2 and the companions for FXX were FPS and FVV \nco_sp_FXX    2\n2 4",
 			"", INTEGERARRAY, -1, TRUE, createFishedSpeciesXMLNodes, Fix_Not_Fished_SpeciesLastXMLFunction);
+
+
+//	parseFile(
+//			bm,
+//			fp,
+//			fileName,
+//			groupingNode,
+//			"CompanionSpecies",
+//			"^co_sp_([^catch]).*",
+//			"Identity of companions in companion TAC - for all entries must have as many entries as for max_co_sp. \nIf there are not enough (or any) companions then for all extra entries enter companion as -1. For those WITH companions entries to the ID numbers of the companion then enter -1 to fill up the rest of the array. \nFor example if max_co_sp = 2 and the companions for FXX were FPS and FVV \nco_sp_FXX    2\n2 4",
+//			"", INTEGERARRAY, -1, TRUE, createFishedSpeciesXMLNodes, Fix_Not_Fished_SpeciesLastXMLFunction);
 
 	createHarvestGroupParamXML(bm, fp, groupingNode, coType_id, "CompanionTACType", "^coType_",
 			"Type of companion TAC (0 = weakest link dictates quota, 1 = strongest link dictates quota)", "", BOOLEAN, "1");

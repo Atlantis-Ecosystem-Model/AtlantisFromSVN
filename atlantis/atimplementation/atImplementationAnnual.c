@@ -56,7 +56,7 @@ void Annual_Mgmt_Implementation(MSEBoxModel *bm, FILE *llogfp) {
 void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 	int fishery_id, flagADJUSTmanage, trigger_tripped, sp, nstock, nreg, ij, diff, k, relk, end_trigger_tripped, flagTACchange, flagseasonal, flagSEASONchange,
 			fishstartday, fishendday, season_length, new_length, high_trigger_tripped, high_end_trigger_tripped, chrt, TAC_num_changes, n, sn, rn, den, pid,
-			pseudo_survey_trip, in_quota;
+			pseudo_survey_trip, in_quota, guild;
 
 	FPTYPE FC_restrict, FC_period, FC_period2, EFF_scale, FC_thresh, startpop, fishnowpop, step1, TACorig, TAC_scale, SEASON_scale, tempendday, newfishendday,
 			FC_high_thresh, regtot;
@@ -351,29 +351,29 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 								diff = bm->wcnz - bm->boxes[ij].nz;
 								for (k = 0; k < bm->boxes[ij].nz; k++) { // loop through each layer in this box.
 									relk = k + diff;
-									for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-										switch (FunctGroupArray[sp].groupType) {
+									for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+										switch (FunctGroupArray[guild].groupType) {
 										case AGE_STRUCTURED:
-											for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
-												sn = FunctGroupArray[sp].structNTracers[n];
-												rn = FunctGroupArray[sp].resNTracers[n];
-												den = FunctGroupArray[sp].NumsTracers[n];
+											for (n = 0; n < FunctGroupArray[guild].numCohorts; n++) {
+												sn = FunctGroupArray[guild].structNTracers[n];
+												rn = FunctGroupArray[guild].resNTracers[n];
+												den = FunctGroupArray[guild].NumsTracers[n];
 												biomass = (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den]
-														* FunctGroupArray[sp].habitatCoeffs[WC];
+														* FunctGroupArray[guild].habitatCoeffs[WC];
 
-												bm->initreg_prop[sp][nreg] += biomass;
+												bm->initreg_prop[guild][nreg] += biomass;
 
 											}
 											break;
 										case AGE_STRUCTURED_BIOMASS:
 										case BIOMASS:
-											if (FunctGroupArray[sp].invert_type != REF_DET && FunctGroupArray[sp].invert_type != LAB_DET) {
-												for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
-													pid = FunctGroupArray[sp].totNTracers[n];
+											if (FunctGroupArray[guild].invert_type != REF_DET && FunctGroupArray[guild].invert_type != LAB_DET) {
+												for (n = 0; n < FunctGroupArray[guild].numCohorts; n++) {
+													pid = FunctGroupArray[guild].totNTracers[n];
 													biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area
-															* FunctGroupArray[sp].habitatCoeffs[WC];
+															* FunctGroupArray[guild].habitatCoeffs[WC];
 
-													bm->initreg_prop[sp][nreg] += biomass;
+													bm->initreg_prop[guild][nreg] += biomass;
 												}
 											}
 											break;
@@ -393,22 +393,22 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 
 								/* Loop through each sediment layer */
 								for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
-									for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-										switch (FunctGroupArray[sp].groupType) {
+									for (guild = 0;  guild < bm->K_num_tot_sp; guild++) {
+										switch (FunctGroupArray[guild].groupType) {
 										case AGE_STRUCTURED:
 										case AGE_STRUCTURED_BIOMASS:
 											/* Do nothing  - this is not yet supported.*/
 											break;
 										case BIOMASS:
 											//TODO: Fix this.
-											if (FunctGroupArray[sp].invert_type != LG_PHY && FunctGroupArray[sp].invert_type != SM_PHY) {
+											if (FunctGroupArray[guild].invert_type != LG_PHY && FunctGroupArray[guild].invert_type != SM_PHY) {
 
-												pid = FunctGroupArray[sp].totNTracers[0];
+												pid = FunctGroupArray[guild].totNTracers[0];
 												/* Calculate the biomass of this group in this cell */
 												biomass = bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area
-														* FunctGroupArray[sp].habitatCoeffs[SED];
+														* FunctGroupArray[guild].habitatCoeffs[SED];
 
-												bm->initreg_prop[sp][nreg] += biomass;
+												bm->initreg_prop[guild][nreg] += biomass;
 											}
 											break;
 										}
@@ -416,21 +416,21 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 								}
 
 								/* The eipbenthic layer */
-								for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-									switch (FunctGroupArray[sp].groupType) {
+								for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+									switch (FunctGroupArray[guild].groupType) {
 									case AGE_STRUCTURED:
 									case AGE_STRUCTURED_BIOMASS:
 										/* Do nothing  - this is not yet supported.*/
 										break;
 									case BIOMASS:
-										pid = FunctGroupArray[sp].totNTracers[0];
+										pid = FunctGroupArray[guild].totNTracers[0];
 										/* Calculate the biomass of this group in this cell */
-										if (FunctGroupArray[sp].habitatCoeffs[EPIFAUNA] > 0)
+										if (FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] > 0)
 											biomass = bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
 										else
 											biomass = 0.0;
 
-										bm->initreg_prop[sp][nreg] += biomass;
+										bm->initreg_prop[guild][nreg] += biomass;
 										break;
 									}
 								}

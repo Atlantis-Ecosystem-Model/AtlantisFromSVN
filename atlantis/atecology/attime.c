@@ -386,6 +386,7 @@ static void Bio_Active(MSEBoxModel *bm, FILE *llogfp)
 			FunctGroupArray[nsp].speciesParams[active_id] = 1;
 		else
 			FunctGroupArray[nsp].speciesParams[active_id] = 0;
+
 	}
 
 	return;

@@ -137,7 +137,7 @@ void createDiscardFateSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 
 	speciesIndex = Util_Get_FG_Index(bm, ptr);
 	if (speciesIndex == -1) {
-		quit("Error. Unrecognised species string %s in parameter %s in input file %s\n", ptr, str, fileName);
+		quit("Error. Unrecognised species string %s in parameter %s in input file %s\n\n", ptr, str, fileName);
 	}
 
 

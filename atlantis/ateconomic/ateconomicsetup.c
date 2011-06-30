@@ -241,7 +241,8 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 
-		for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+		//for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+		for(ns=0; ns<bm->K_max_num_subfleet; ns++){
 			this_catch = 0.0;
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isFished == TRUE) {
@@ -500,7 +501,8 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 
-		fprintf(llogfp, "BycatchDiscount rate for %s-%d = %e\n", FisheryArray[nf].fisheryCode, ns, bm->SUBFLEET_ECONprms[nf][ns][bycatchDiscount_id]);
+		fprintf(llogfp, "BycatchDiscount rate for %s-%d = %e\n", FisheryArray[nf].fisheryCode, ns,
+				bm->SUBFLEET_ECONprms[nf][ns][bycatchDiscount_id]);
 
 	}
 
@@ -912,7 +914,7 @@ void Pre_Load_Array_Alloc(MSEBoxModel *bm) {
 	bm->Trades = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, 12, 0);
 	bm->EffortTrades = Util_Alloc_Init_3D_Int(bm->K_num_fisheries, 12, 2, 0);
 	friendship_netwk = Util_Alloc_Init_4D_Double(bm->K_max_num_subfleet, bm->K_max_num_subfleet, bm->K_num_fisheries, bm->K_num_fisheries, 1.0);
-
+	prop_tow_time = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_max_num_subfleet, bm->K_num_fisheries, 1.0);
 }
 
 /**
@@ -946,7 +948,6 @@ void Post_Load_Array_Alloc(MSEBoxModel *bm) {
 	orig_pi = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
 	pi = Util_Alloc_Init_4D_Double(bm->K_num_tot_sp, maxmonth, bm->K_max_num_subfleet, bm->K_num_fisheries, 0.0);
 	portweight = Util_Alloc_Init_1D_Double(bm->K_num_ports, 0.0);
-	prop_tow_time = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_max_num_subfleet, bm->K_num_fisheries, 1.0);
 	quota_left = Util_Alloc_Init_2D_Double(bm->K_num_reg, bm->K_num_tot_sp, 0.0);
 	quota_check = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
 	raw_pi = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
@@ -1188,7 +1189,7 @@ int Read_FriendShip_Network(MSEBoxModel *bm, char *filePath){
 		/* get the index of the fishery */
 		fisheryIndex = Util_Get_Fishery_Index(bm, varStr);
 		if(fisheryIndex == -1)
-			quit("\n\nERROR: The friendship network input file %s contains an unrecognised fishery name %s\n\n", filePath, varStr);
+			quit("ERROR: The friendship network input file %s contains an unrecognised fishery name %s\n\n", filePath, varStr);
 
 		columnIndexValues[count][0] = fisheryIndex;
 		columnIndexValues[count][1] = index;
@@ -1196,7 +1197,7 @@ int Read_FriendShip_Network(MSEBoxModel *bm, char *filePath){
 	}
 
 	if(count != numExpectedTokens){
-		quit("\n\nERROR: The friendship network input file %s does not have the correct number of columns %d it has %d columns\n\n", filePath, numExpectedTokens, count);
+		quit("ERROR: The friendship network input file %s does not have the correct number of columns %d it has %d columns\n\n", filePath, numExpectedTokens, count);
 	}
 
 
@@ -1215,7 +1216,7 @@ int Read_FriendShip_Network(MSEBoxModel *bm, char *filePath){
 		*(indexStr) = '\0';
 		fisheryIndex = Util_Get_Fishery_Index(bm, varStr);
 		if(fisheryIndex == -1)
-			quit("\n\nERROR: The friendship network input file %s contains an unrecognised fishery name %s\n\n", filePath, varStr);
+			quit("ERROR: The friendship network input file %s contains an unrecognised fishery name %s\n\n", filePath, varStr);
 
 		/* Now parse all of the values */
 		rowIndex = 0;
@@ -1237,7 +1238,7 @@ int Read_FriendShip_Network(MSEBoxModel *bm, char *filePath){
 			rowIndex++;
 		}
 		if(rowIndex != numExpectedTokens){
-			quit("\n\nERROR: The friendship network input file %s does not have the correct number of columns %d it has %d columns\n\n", filePath, numExpectedTokens, rowIndex);
+			quit("ERROR: The friendship network input file %s does not have the correct number of columns %d it has %d columns\n\n", filePath, numExpectedTokens, rowIndex);
 		}
 	}
 	i_free2d(columnIndexValues);

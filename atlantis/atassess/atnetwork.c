@@ -86,12 +86,13 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 
 						eatnetwk[sp + 1][stage][z] = stockinfo[seat_id][sp][z][id] * aprop;
 						prodnetwk[sp + 1][stage][z] = stockinfo[sprod_id][sp][z][id] * aprop;
-
 						u = drandom(1.0, 3.0);
+						u = 1.5;	//TODO: removed.
 						ge = u / 10.0;
 						pcalc = ge * eatnetwk[sp + 1][stage][z];
 						if (pcalc < prodnetwk[sp + 1][stage][z])
 							prodnetwk[sp + 1][stage][z] = pcalc;
+
 
 						biomnetwk[sp + 1][stage][z] = stockinfo[sbiomass_id][sp][z][id] * aprop / (zonearea[z] + TINY);
 						exportnetwk[sp + 1][stage][z] = stockinfo[stotcatch_id][sp][z][id] * afprop / (zonearea[z] + TINY);
@@ -113,10 +114,12 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 
 								break;
 							case SM_ZOO:
+							case MED_ZOO:
 							case LG_ZOO: /* Zooplankton */
 								eatnetwk[sp + 1][stage][z] = sampleeat[sp][z][id];
 								prodnetwk[sp + 1][stage][z] = sampleprod[sp][z][id];
 								u = drandom(1.0, 3.0);
+								u = 1.5;	//TODO: removed.
 								ge = u / 10.0;
 								pcalc = ge * eatnetwk[sp + 1][stage][z];
 								if (pcalc < prodnetwk[sp + 1][stage][z])
@@ -136,7 +139,7 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 								eatnetwk[sp + 1][stage][z] = sampleeat[sp][z][id];
 								prodnetwk[sp + 1][stage][z] = sampleprod[sp][z][id];
 								u = drandom(1.0, 3.0);
-								//u = 1.5;
+								u = 1.5;	//TODO: removed.
 								ge = u / 10.0;
 								pcalc = ge * eatnetwk[sp + 1][stage][z];
 								if (pcalc < prodnetwk[sp + 1][stage][z])
@@ -180,18 +183,12 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 						}
 					}
 
-
 					mortnetwk[sp + 1][stage][z] = prodnetwk[sp + 1][stage][z] / (biomnetwk[sp + 1][stage][z] + TINY);
-
 
 					netwkindx[netwk_cons_id][z] += eatnetwk[sp + 1][stage][z];
 					netwkindx[netwk_prod_id][z] += prodnetwk[sp + 1][stage][z];
-
 					netwkindx[netwk_biom_id][z] += biomnetwk[sp + 1][stage][z];
 					netwkindx[netwk_ex_id][z] += exportnetwk[sp + 1][stage][z];
-
-//					fprintf(bm->logFile, "%s - netwkindx[netwk_ex_id][z] = %e, exportnetwk[j+1][z] = %e\n",
-//							FunctGroupArray[sp].groupCode, netwkindx[netwk_ex_id][z], exportnetwk[sp + 1][stage][z]);
 					netwkindx[netwk_imm_req_id][z] += importnetwk[sp + 1][stage][z];
 				} else {
 					/* For system as a whole */
@@ -243,6 +240,7 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 						}
 					}
 				}
+
 			}
 		}
 	}

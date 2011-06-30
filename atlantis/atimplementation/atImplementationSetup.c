@@ -37,6 +37,10 @@ void Implementation_Init(MSEBoxModel *bm, FILE *llogfp){
  *
  *
  */
-void Implemtation_Free(MSEBoxModel *bm, FILE *llohfp){
+void Implementation_Free(MSEBoxModel *bm){
+
+	if ( !bm->flag_fisheries_on ){
+		return;
+	}
 	free4d(TACchange);
 }

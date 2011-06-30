@@ -354,6 +354,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 							break;
 
 						case LG_ZOO:
+						case MED_ZOO:
 							for (k = 0; k < bm->wcnz; k++) {
 								//if (sp == ZLguild_id)
 								if (FunctGroupArray[sp].isFished == TRUE)

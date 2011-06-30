@@ -2232,6 +2232,12 @@ FILE * Init_PopFract_File(MSEBoxModel *bm, char *fname) {
 			fprintf(fid, "%s_stock ", FunctGroupArray[i].groupCode);
 		}
 	}
+	for (i = 0; i < bm->K_num_tot_sp; i++) {
+		if (FunctGroupArray[i].isVertebrate == TRUE) {
+			fprintf(fid, "%s_catch ", FunctGroupArray[i].groupCode);
+		}
+	}
+
 	fprintf(fid, "#\n");
 
 	/* Return file pointer */

@@ -158,94 +158,54 @@ int not_tracking_flux;
 
 
  */
+
+//static regmatch_t pmatch[32];
 int main(int argc, char *argv[]) {
 	MSEBoxModel bm;
 	FPTYPE dtscale = 0;
 	int b, halt;
-	//int sp;
-	//    int  i, j;
-	//    FPTYPE value, biomass;
-	//    int Soapargc = 2;
-	//    char *Soapargv[] = {
-	//    		"-NHTTPtimeout", "100"
-	//    	};
-
 	FPTYPE execTime;
-	//int  rn, den, n, k;
-
-	//FPTYPE next_logrenew;  Used for case where wanted to continually refresh the log.txt file so didn't get too big to load
 	char keystrname[BMSLEN];
+//	regex_t regBuffer;
+//	//char GroupCode[] = "^FFCDR_[A-Z]{2,3}$";
+//	//char GroupCode[] = "^FFCDR_.*([^chr|pig])";
+//	char GroupCode[] = "q(?!u)";
+//	char testString[] = "Iraq";
+////	char testString[] = "FFCDR_FPLchrt";
+////
+////	char testString2[] = "FFCDR_FPL";
+////	char testString3[] = "FFCDR_FPLpiglet";
+////	char testString4[] = "FFCDR_jFPL";
+//
+//
+//	//((?!avoid|illegal).)
+//	set_keyprm_errfn(quit);
+//
+//	at_compileRegExpression(&regBuffer, GroupCode);
+//	if (regexec(&(regBuffer), testString, elementsof ( pmatch ), pmatch, 0) == 0) {
+//		printf("match string 1\n");
+//	}else
+//		printf("no match string 1\n");
+//
+////	if (regexec(&(regBuffer), testString2, elementsof ( pmatch ), pmatch, 0) == 0) {
+////		printf("match string 2\n");
+////	}else
+////		printf("no match string 2\n");
+////
+////	if (regexec(&(regBuffer), testString3, elementsof ( pmatch ), pmatch, 0) == 0) {
+////		printf("match string 3\n");
+////	}else
+////		printf("no match string 3\n");
+////
+////	if (regexec(&(regBuffer), testString4, elementsof ( pmatch ), pmatch, 0) == 0) {
+////		printf("match string 4\n");
+////	}else
+////		printf("no match string 4\n");
+//	regfree(&(regBuffer));
+//
+//
+//	return 0;
 
-//	FPTYPE x = 0;
-//	FPTYPE y = 0;
-//	x+= 1.05000000000000023870e-02;
-//	x+= 4.99999995000000117124e-03;
-//	x+= 2.16499997835000040913e-02;
-//	x+= 5.55000044449999695162e-03;
-//	x+= 4.80000000000000044686e-03;
-//	x+= 3.32999999999999962697e-02;
-//	x+= 6.00030000000000063309e-01;
-//	x+= 7.92857142857142545289e-03;
-//	x+= 2.49750000000000006717e-02;
-//	x+= 4.16250000000000022760e-02;
-//
-//
-//	y += 7.92857142857142545289e-03;
-//	y += 3.32999999999999962697e-02;
-//	y += 2.49750000000000006717e-02;
-//	y += 4.16250000000000022760e-02;
-//	y += 1.05000000000000023870e-02;
-//	y += 4.80000000000000044686e-03;
-//	y += 6.00030000000000063309e-01;
-//	y += 4.99999995000000117124e-03;
-//	y += 5.55000044449999695162e-03;
-//	y += 2.16499997835000040913e-02;
-//
-//	printf("x = %.20e\n", x);
-//	printf("y = %.20e\n", y);
-//	abort();
-
-
-//	double test = 0.0;
-//
-//	test = 1.0 /(test + small_num);
-//
-//	printf("test = %e\n", test);
-//
-//	test = 0.0;
-//	test = 1.0 /(0.0);
-//	printf("test = %e\n", test);
-//	abort();
-//	FPTYPE value = 0;
-//
-//	value += 4.57204048660723915200e-20;
-//	value += 4.68198757953834704063e-10;
-//	value += 6.12378652958013177465e-21;
-//
-//	value += 1.01314981644476547032e-07;
-//
-//	printf("value = %.20e\n", value);
-//
-//	value = 0;
-//
-//	value += 4.57204048660723915200e-20;
-//	value += 4.68198757953834704063e-10;
-//	value += 1.01314981644476547032e-07;
-//	value += 6.12378652958013177465e-21;
-//	printf("value = %.20e\n", value);
-//	abort();
-//
-//	FPTYPE x = 6.12487056015286981392e+01;
-//	FPTYPE y = 1.62309069844194993948e+02;
-//			FPTYPE z = 2.49999999999999994774e-17;
-//			FPTYPE value = (x + y) * z;
-//
-//printf("sizeof(FPTYPE) = %d\n", sizeof(FPTYPE));
-//			printf("value = %.20e\n",value);
-//
-//			abort();
-
-	set_keyprm_errfn(quit);
 	/* Set up the model */
 	setupMSEBoxModel(argc, argv, &bm);
 
@@ -380,7 +340,6 @@ int main(int argc, char *argv[]) {
 			Ecology_Output_Mort_Per_Pred_Estimates(&bm, logfp);
 
 			if (bm.flag_fisheries_on) {
-				fprintf(bm.logFile, "in here\n");
 				printf("Call annual fisheries, management and economics related things (if appropriate)\n");
 
 				Harvest_Annual_Calculations(&bm, logfp);
@@ -587,7 +546,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	char endname[] = ".nc";
 	char *pdest;
 	char tempStr[100];
-	int guild;
 
 	logfp = NULL;
 	haltfp = NULL;
@@ -829,18 +787,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Read in the functional group parameters */
 	if (Util_Read_Functional_Group_XML(bm, bm->functionGroupIfname, logfp) == FALSE)
 		quit("Failed to find functional group file\n");
-
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == TRUE)
-			FunctGroupArray[guild].groupType = AGE_STRUCTURED;
-		else {
-			if (FunctGroupArray[guild].numCohorts > 1) {
-				FunctGroupArray[guild].groupType = AGE_STRUCTURED_BIOMASS;
-			} else {
-				FunctGroupArray[guild].groupType = BIOMASS;
-			}
-		}
-	}
 
 	/* Allocate memory for variables. Note that the casts (FPTYPE ***)
 	 * are only needed to supress compiler warnings. Note also that the
@@ -1818,6 +1764,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	Harvest_Free(bm);
 	freePhysics(bm);
 	Economic_Free(bm);
+	Implementation_Free(bm);
 	/* If defined free up the CLAM module */
 #ifdef _LINKCLAM
 	if(do_CLAMLinkage) {
@@ -2018,6 +1965,6 @@ void modelshutdown(MSEBoxModel *bm) {
 void Util_Usage() {
 	// Old code quit("Util_Usage: bm -i input.nc dump -o output.nc -s summary.nc -g grow_eat.nc -c fishing.nc -d detailed_fishing.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm\n\n Also check diagnostic_blank.nc appropriate bgm file present\n");
 	quit(
-			"Util_Usage: atlantis -i input.nc dump -o output.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -a assess.prm -e economics.prm -s functionGroupFile.prm -p fisheries.csv\n\n Other output files will be generated automatically. Also check diagnostic_blank.nc appropriate bgm file present\n");
+			"Util_Usage: atlantis -i input.nc dump -o output.nc -r run.prm -f force.prm -p physics.prm -b biology.prm -h harvest.prm -a assess.prm -e economics.prm -s functionGroupFile.prm -p fisheries.csv\n\n Other output files will be generated automatically. Also check diagnostic_blank.nc appropriate bgm file present\n");
 }
 

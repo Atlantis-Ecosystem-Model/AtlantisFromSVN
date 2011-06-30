@@ -125,7 +125,7 @@ void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if(FunctGroupArray[sp].isFished == TRUE){
+		if(FunctGroupArray[sp].isFished == TRUE || FunctGroupArray[sp].isImpacted == TRUE){
 			/* Identify is species is one the public cares about */
 			if (FunctGroupArray[sp].invert_type == BIRD || FunctGroupArray[sp].invert_type == MAMMAL)
 				is_cute = 1;
@@ -152,34 +152,20 @@ void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp) {
 						/* Total landings */
 						harvestindx[nf][tot_land_id] += bm->CumCatch[sp][nf][b][ij] * bm->X_CN * mg_2_tonne;
 
-
-
 						/* Social acceptance contribution */
 						if (is_cute) {
-							fprintf(bm->logFile, "cute - %s - bm->tepcoefft = %e\n", FunctGroupArray[sp].groupCode, bm->tepcoefft);
-							fprintf(bm->logFile, "bm->sharkcoefft = %e\n", bm->sharkcoefft);
-							fprintf(bm->logFile, "bm->CumCatch[sp][nf][b][ij] = %e\n", bm->CumCatch[sp][nf][b][ij]);
-							fprintf(bm->logFile, "bm->CumDiscards[sp][nf][b] = %e\n", bm->CumDiscards[sp][nf][b]);
 							if (FunctGroupArray[sp].isFished == TRUE)
 								harvestindx[nf][tepkill_id] += bm->tepcoefft * bm->CumCatch[sp][nf][b][ij] * bm->X_CN * mg_2_tonne;
 							if (FunctGroupArray[sp].isImpacted == TRUE)
 								harvestindx[nf][tepkill_id] += bm->tepcoefft * bm->CumDiscards[sp][nf][b] * bm->X_CN * mg_2_tonne;
 						}
 						if (is_shark) {
-							fprintf(bm->logFile, "shark - %s - bm->tepcoefft = %e\n", FunctGroupArray[sp].groupCode, bm->tepcoefft);
-							fprintf(bm->logFile, "bm->sharkcoefft = %e\n", bm->sharkcoefft);
-							fprintf(bm->logFile, "bm->CumCatch[sp][nf][b][ij] = %e\n", bm->CumCatch[sp][nf][b][ij]);
-							fprintf(bm->logFile, "bm->CumDiscards[sp][nf][b] = %e\n", bm->CumDiscards[sp][nf][b]);
 							if (FunctGroupArray[sp].isFished == TRUE)
 								harvestindx[nf][tepkill_id] += bm->sharkcoefft * bm->CumCatch[sp][nf][b][ij] * bm->X_CN * mg_2_tonne;
 							if (FunctGroupArray[sp].isImpacted == TRUE)
 								harvestindx[nf][tepkill_id] += bm->sharkcoefft * bm->CumDiscards[sp][nf][b] * bm->X_CN * mg_2_tonne;
 						}
 						if (is_hab) {
-							fprintf(bm->logFile, "hab - %s - bm->tepcoefft = %e\n", FunctGroupArray[sp].groupCode, bm->tepcoefft);
-							fprintf(bm->logFile, "bm->sharkcoefft = %e\n", bm->sharkcoefft);
-							fprintf(bm->logFile, "bm->CumCatch[sp][nf][b][ij] = %e\n", bm->CumCatch[sp][nf][b][ij]);
-							fprintf(bm->logFile, "bm->CumDiscards[sp][nf][b] = %e\n", bm->CumDiscards[sp][nf][b]);
 							if (FunctGroupArray[sp].isFished == TRUE)
 								harvestindx[nf][habkill_id] += bm->CumCatch[sp][nf][b][ij] * bm->X_CN * mg_2_tonne;
 							if (FunctGroupArray[sp].isImpacted == TRUE)
@@ -187,11 +173,11 @@ void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp) {
 						}
 					}
 				}
+				fprintf(bm->logFile, "Species %s bm->harvestindx[nf][tepkill_id] = %e\n", FunctGroupArray[sp].groupCode, harvestindx[nf][tepkill_id]);
+
 			}
 		}
 	}
-	if(bm->t > 0)
-		abort();
 
 	/* Overall gear conflict */
 	totconflict = 0;

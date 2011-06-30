@@ -414,7 +414,7 @@ void readMPAOverFishedXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	/* Read in the data for each functional group.*/
 	for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
 
-		if (FunctGroupArray[speciesIndex].isImpacted == TRUE) {
+		if (FunctGroupArray[speciesIndex].speciesParams[flag_id] && FunctGroupArray[speciesIndex].isImpacted == TRUE) {
 			if(Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeNode, proportion_check, FunctGroupArray[speciesIndex].groupCode, &values,
 					bm->nbox) == FALSE){
 				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[speciesIndex].groupCode, fileName);
@@ -651,7 +651,7 @@ void readPortIndexXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 /* Create the TAC xml ndoes */
 void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
-	int i, guild;
+	int i;
 	xmlNodePtr groupingNode, childGroupingNode;
 
 	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "TAC_Parameters");

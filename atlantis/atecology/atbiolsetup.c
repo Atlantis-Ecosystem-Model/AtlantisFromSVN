@@ -1094,34 +1094,34 @@ void Set_Epiben_Index(MSEBoxModel* bm, FILE *llogfp) {
  */
 void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 
-	int ij, checkdone, sp, chrt, guild, id;
+	int ij, checkdone, sp, chrt, guild, foundchrt, id;
 
 	/* First water column and sediment variables */
 	for (ij = 0; ij < nTrSize; ij++) {
 		id = trIndex(bm->tinfo, bm->ntracer, trnamelist[ij].name);
 
-		//fprintf(llogfp, "trnamelist[ij].name = %s, id = %d\n",trnamelist[ij].name, id);
-
 		guild = 0;
 
 		if (Bioflag[id]) {
 			/* Find out which group is being checked */
-			checkdone = 0;
+			checkdone = -1;
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].habitat_type != EPIFAUNA) {
-					if (!checkdone) {
+					if (checkdone < 0) {
 						for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts; chrt++) {
-							if (!checkdone) {
+							if (checkdone < 0) {
 								if (FunctGroupArray[sp].isVertebrate == TRUE) {
 									if (id == FunctGroupArray[sp].structNTracers[chrt] || id == FunctGroupArray[sp].resNTracers[chrt] || id
 											== FunctGroupArray[sp].NumsTracers[chrt]) {
 										guild = sp;
+										foundchrt = chrt;
 										checkdone++;
 										break;
 									}
 								} else {
 									if (id == FunctGroupArray[sp].totNTracers[chrt]) {
 										guild = sp;
+										foundchrt = chrt;
 										checkdone++;
 										break;
 									}
@@ -1138,27 +1138,35 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 				}
 			}
 
-			if (strcmp(trnamelist[ij].name, "MicroNut") != 0) {
-				/* Check if group NOT active */
-				if (!((int) (FunctGroupArray[guild].speciesParams[flag_id]))) {
-					Activeflag[id] = 0;
-					Activeflag[id + numwcvar] = 0;
-					bm->tinfo[id].flagid = 0;
+			/* If the tracer is not found make it in active */
+			if(checkdone < 0){
+				Activeflag[id] = 0;
+				Activeflag[id + numwcvar] = 0;
+				bm->tinfo[id].flagid = 0;
+			}else{
+				if (strcmp(trnamelist[ij].name, "MicroNut") != 0) {
+					/* Check if group NOT active */
+					if (FunctGroupArray[guild].speciesParams[flag_id] == FALSE || foundchrt >= FunctGroupArray[guild].numCohorts) {
+						Activeflag[id] = 0;
+						Activeflag[id + numwcvar] = 0;
+						bm->tinfo[id].flagid = 0;
+					} else {
+						Activeflag[id] = 1;
+						Activeflag[id + numwcvar] = 1;
+						bm->tinfo[id].flagid = 1;
+					}
+
 				} else {
-					Activeflag[id] = 1;
-					Activeflag[id + numwcvar] = 1;
-					bm->tinfo[id].flagid = 1;
-				}
-			} else {
-				/* Only set micronutrients active if micronutrient limitation being used */
-				if (!bm->flagmicro) {
-					Activeflag[id] = 0;
-					Activeflag[id + numwcvar] = 0;
-					bm->tinfo[id].flagid = 0;
-				} else {
-					Activeflag[id] = 1;
-					Activeflag[id + numwcvar] = 1;
-					bm->tinfo[id].flagid = 1;
+					/* Only set micronutrients active if micronutrient limitation being used */
+					if (!bm->flagmicro) {
+						Activeflag[id] = 0;
+						Activeflag[id + numwcvar] = 0;
+						bm->tinfo[id].flagid = 0;
+					} else {
+						Activeflag[id] = 1;
+						Activeflag[id + numwcvar] = 1;
+						bm->tinfo[id].flagid = 1;
+					}
 				}
 			}
 
@@ -2571,7 +2579,7 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 					//								prey_avail);
 
 					/* get vertebrate age structured prey availability terms */
-					if (sppred_id && (FunctGroupArray[preyGuildID].invert_type == LG_ZOO || FunctGroupArray[preyGuildID].invert_type == LG_INF
+					if (sppred_id && (FunctGroupArray[preyGuildID].invert_type == LG_ZOO || FunctGroupArray[preyGuildID].invert_type == MED_ZOO || FunctGroupArray[preyGuildID].invert_type == LG_INF
 							|| FunctGroupArray[preyGuildID].invert_type == SED_EP_FF || FunctGroupArray[preyGuildID].invert_type == SED_EP_OTHER
 							|| FunctGroupArray[preyGuildID].invert_type == MOB_EP_OTHER)) {
 						/* Only use ontogenetic shift if possible link identified in general array */

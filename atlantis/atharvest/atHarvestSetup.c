@@ -41,13 +41,17 @@ static void Allocate_Harvest_Memory(MSEBoxModel *bm);
  */
 void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 	int i, b, nf, sp;
-	char convertedXMLFileName[50];
+	char convertedXMLFileName[STRLEN];
 
 
 
 	first_data_done = 0;
 	Setup_Fishery_Param_Strings(bm);
 	Allocate_Harvest_Memory(bm);
+
+	/* Read in theFishery parameters */
+	if (Util_Read_Fisheries_XML(bm, bm->fisheryIfname, logfp) == FALSE)
+		quit("Failed to find Fishery definition file %s\n", bm->fisheryIfname);
 
 	if (!bm->flag_fisheries_on) {
 
@@ -61,13 +65,14 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 		return;
 	}
 
-	/* Read in theFishery parameters */
-	if (Util_Read_Fisheries_XML(bm, bm->fisheryIfname, logfp) == FALSE)
-		quit("Failed to find Fishery definition file %s\n", bm->fisheryIfname);
+
 
 	Open_Harvest_Output_Files(bm);
 	Set_Harvest_Index_Names(bm);
 
+	if(strlen(bm->fishprmIfname) == 0){
+		quit("Harvest_Init. Fisheries model is turned on but no input file has been provided\n");
+	}
 	/* Build the converted filename */
 	sprintf(convertedXMLFileName, "%s", bm->fishprmIfname);
 	*(strstr(convertedXMLFileName, ".prm")) = '\0';
@@ -86,7 +91,7 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 		for (b = 0; b < 2; b++) {
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].groupType == BIOMASS && FunctGroupArray[sp].isImpacted == TRUE) {
-					selectivity[sp][i][b] = bm->SP_FISHERYprms[sp][i][sel_id];//sel_BCi[i];
+					selectivity[sp][i][b] = bm->SP_FISHERYprms[sp][i][sel_id];
 				}
 			}
 		}
@@ -95,6 +100,20 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 		bm->FISHERYprms[i][reset_id] = 1;
 	}
 
+	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if(FunctGroupArray[sp].invert_type == MAMMAL){
+				int flagF = (int) (bm->SP_FISHERYprms[sp][nf][flagF_id]);
+				int flagimposecatch = (int) (bm->SP_FISHERYprms[sp][nf][flagimposecatch_id]);
+
+				if(flagimposecatch || flagF)
+					continue;
+
+				if((int) (bm->FISHERYprms[nf][selcurve_id]) != 2)
+					warn("The selectivity curve is tailing off for large animals, but mammals often get tangled even when large fish don't, you may want to modify this curve if you are concerned by mammal bycatch");
+			}
+		}
+	}
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		if (bm->FISHERYprms[nf][flagchangeSEL_id] && !bm->flagchangesel) {
 			warn("As flagchangeSEL > 0 for a fishery then setting general flagchangesel = 1\n");
@@ -191,21 +210,21 @@ void Harvest_Allocate_FStat_Arrays(MSEBoxModel *bm) {
 	 * If there is no chance that a fishery can fish or impact a species then its not included
 	 */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		if (strcmp(FunctGroupArray[fgIndex].diagName, "") != 0) {
-			// add the totNTracers
-			if (FunctGroupArray[fgIndex].isVertebrate) {
-				size += (FunctGroupArray[fgIndex].numCohorts * 2); /* Discards + Catch */
-			}
 
-			if (FunctGroupArray[fgIndex].isFished == TRUE) {
-				size += 1; /* Tot Catch */
-				size += bm->K_num_fisheries; /* Catch per fishery*/
-			}
+		// add the totNTracers
+		if (FunctGroupArray[fgIndex].isVertebrate) {
+			size += (FunctGroupArray[fgIndex].numCohorts * 2); /* Discards + Catch */
+		}
 
-			if (FunctGroupArray[fgIndex].isImpacted == TRUE) {
-				size += 2; /* discards  + total rec catch*/
-				size += bm->K_num_fisheries; /* Discards per fishery*/
-			}
+		if (FunctGroupArray[fgIndex].isFished == TRUE) {
+			size += 1; /* Tot Catch */
+			size += bm->K_num_fisheries; /* Catch per fishery*/
+		}
+
+		if (FunctGroupArray[fgIndex].isImpacted == TRUE) {
+			size += 2; /* discards  + total rec catch*/
+			size += bm->K_num_fisheries; /* Discards per fishery*/
+
 		}
 	}
 	size += (2 * bm->K_num_fisheries); /* Tot Effort and Avg Catch size*/
@@ -248,7 +267,7 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 		if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 
-				sprintf(name, "%s%d_Catch", FunctGroupArray[fgIndex].diagName, cohort + 1);
+				sprintf(name, "%s%d_Catch", FunctGroupArray[fgIndex].name, cohort + 1);
 				sprintf(longName, "Catch of age class %d %s", cohort + 1, FunctGroupArray[fgIndex].fullName);
 
 				Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 3, &FunctGroupArray[fgIndex].CatchTracers[cohort], 0, 2, 0);
@@ -262,7 +281,7 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 		if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 
-				sprintf(name, "%s%d_Discards", FunctGroupArray[fgIndex].diagName, cohort + 1);
+				sprintf(name, "%s%d_Discards", FunctGroupArray[fgIndex].name, cohort + 1);
 				sprintf(longName, "Discards of age class %d %s", cohort + 1, FunctGroupArray[fgIndex].fullName);
 
 				Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 3, &FunctGroupArray[fgIndex].DiscardTracers[cohort], 0, 2, 0);
@@ -450,7 +469,7 @@ void Build_Fishery_Species_Linkage(MSEBoxModel *bm, FILE *llogfp) {
 
 				if (FunctGroupArray[sp].invert_type == PHYTOBEN && nf == 31)
 					FisherySpeciesCatchFlags[sp][nf] = TRUE;
-				if (FunctGroupArray[sp].invert_type == LG_ZOO && nf == 27)
+				if ((FunctGroupArray[sp].invert_type == LG_ZOO  || FunctGroupArray[sp].invert_type == MED_ZOO )&& nf == 27)
 					FisherySpeciesCatchFlags[sp][nf] = TRUE;
 			}
 		}

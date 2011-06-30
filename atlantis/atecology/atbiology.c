@@ -253,7 +253,6 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, FPTYPE dt, FILE *llogfp) {
 	/* Run biological process */
 	Box_Bio_Process(bm, pBox, dt, llogfp);
 
-
 	return;
 }
 
@@ -767,6 +766,7 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, FPTYPE *tracerArray, FPT
 		if (bm->do_availflag && Bioflag[offset + ij]) {
 
 			if (!Activeflag[offset + ij]) {
+				//fprintf(llogfp, "tracer %s set to minPool 0\n",  Varname[offset + ij]);
 				/* Checkif non-zero flux */
 				if (fluxArray[ij] != 0) {
 					quit("Non-zero flux of %s in box %d layer %d on day %e, it_count = %d\n", Varname[ij], bm->current_box, bm->current_layer, bm->dayt,
@@ -797,11 +797,14 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, FPTYPE *tracerArray, FPT
 
 		if (!(_finite(tracerArray[ij]))) {
 			fprintf(llogfp, "day: %e, box: %d, layer: %d %s localpool set to: %e (old_pool: %e, flux: %e, dt: %e)\n", bm->dayt, bm->current_box,
-					bm->current_layer, Varname[ij], tracerArray[ij], old_local_pool, fluxArray[ij], dtstep);
+					bm->current_layer, Varname[offset + ij], tracerArray[ij], old_local_pool, fluxArray[ij], dtstep);
 		}
 
 		/* If pool is less than minimum value then set it to the minimum value */
 		if (tracerArray[ij] < bm->min_pool) {
+
+			//fprintf(llogfp, "tracer %s set to minPool %e\n",  Varname[offset + ij], bm->min_pool);
+
 
 			if (!bm->do_availflag || !Bioflag[offset + ij] || (bm->do_availflag && Bioflag[offset + ij] && Activeflag[offset + ij])) {
 				if ((Tolflag[offset + ij] > 0) && (Tolflag[offset + ij] < 3))
@@ -844,7 +847,6 @@ static void Copy_WC_Tracers(MSEBoxModel *bm, FPTYPE *localWCTracers, FPTYPE *loc
 		}
 
 		//fprintf(bm->logFile, "%s - bm->atEcologyModule->localTracer[i] = %.20e\n",Varname[i], localWCTracers[i]);
-
 
 		if (!(_finite(localWCTracers[i]))) {
 			quit("Copy_WC_Tracers - day: %e, box: %d, layer: %d %s (%d) localpool set to: %e.\n",
@@ -1041,6 +1043,7 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, FPTYPE tsz, BoxLay
 
 			Water_Column_Box(bm, dtsz, boxLayerInfo, llogfp);
 			Get_Time_Change(bm, llogfp, TRUE, FALSE, FALSE, &dtsz, &time_left, boxLayerInfo);
+
 			break;
 		case 2:
 			Sediment_Box(bm, dtsz, boxLayerInfo, llogfp);
@@ -1095,6 +1098,7 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, FPTYPE tsz, BoxLay
 			boxLayerInfo->localFishFlux[i] = 0.0;
 
 	} /* End of while loop */
+
 
 	if (bm->debug_it && (bm->debug != debug_econeffort))
 		fprintf(llogfp, "Time: %e, box:%d-%d it_count: %d\n", bm->dayt, bm->current_box, bm->current_layer, it_count);

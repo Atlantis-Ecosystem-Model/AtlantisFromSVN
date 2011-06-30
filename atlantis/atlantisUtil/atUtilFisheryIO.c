@@ -60,7 +60,7 @@
 //
 //	if (count != numExpectedTokens) {
 //		fprintf(stderr, "%s", buf);
-//		quit("\n\nERROR: The Fishery input file does not have the correct number of columns %d it has %d columns\n\n", numExpectedTokens, count);
+//		quit("ERROR: The Fishery input file does not have the correct number of columns %d it has %d columns\n\n", numExpectedTokens, count);
 //	}
 //
 //	while (fgets(buf, buflen, inputFP) != NULL) {

@@ -702,7 +702,7 @@ void parseProjectionString(MSEBoxModel *bm, FILE *fp)
 	 bm->projection = mpInitialise(count, (char **)str);
 
 	 if( bm->projection == NULL)
-		 quit("\n\nERROR:Projection initialisation failed. Please check the projection string in your bgm file.\n\n\n");
+		 quit("ERROR:Projection initialisation failed. Please check the projection string in your bgm file.\n\n\n");
 }
 
 

@@ -403,7 +403,7 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 //	/* Fisheries output switch, on = 1, off = 0*/
 //	readkeyprm_i(fp, "fishout", &bm->fishout);
 //	if (!bm->flag_fisheries_on && bm->fishout == TRUE)
-//		quit("\n\nYou have set the fishout flag to 1 but the fisheries model is not activated.\n");
+//		quit("You have set the fishout flag to 1 but the fisheries model is not activated.\n");
 //
 //	/* Check if tidal - if (dt < 43200) */
 //	bm->tidal = 0;

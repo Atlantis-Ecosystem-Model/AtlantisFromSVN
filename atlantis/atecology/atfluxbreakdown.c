@@ -228,7 +228,7 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 					break;
 				case AGE_STRUCTURED_BIOMASS:
 					for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
-						if (FunctGroupArray[fgIndex].habitatCoeffs[EPIFAUNA] > 0) {
+						if (FunctGroupArray[fgIndex].habitat_type == EPIFAUNA){
 							if (fabs(localEPIFlux[FunctGroupArray[fgIndex].totNTracers[n]]) > maxflux) {
 								ans = FunctGroupArray[fgIndex].totNTracers[n];
 								maxflux = localEPIFlux[FunctGroupArray[fgIndex].totNTracers[n]];
@@ -254,7 +254,7 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 					}
 					break;
 				case BIOMASS:
-					if (FunctGroupArray[fgIndex].habitatCoeffs[EPIFAUNA] > 0) {
+					if (FunctGroupArray[fgIndex].habitat_type == EPIFAUNA){
 						if (fabs(localEPIFlux[FunctGroupArray[fgIndex].totNTracers[0]]) > maxflux) {
 							ans = FunctGroupArray[fgIndex].totNTracers[0];
 							maxflux = localEPIFlux[FunctGroupArray[fgIndex].totNTracers[0]];
@@ -677,21 +677,18 @@ static void Print_SPEAT_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habi
 		case wc_id:
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++)
 				if (strcmp(FunctGroupArray[prey].name, "") != 0)
-					fprintf(llogfp, "wc %s-%d, %s, spEat[%d][%d] = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode, guild,
-							prey, FunctGroupArray[guild].pSPEat[cohort][prey][wc_id]);
+					fprintf(llogfp, "wc %s-%d, %s, spEat = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode, FunctGroupArray[guild].pSPEat[cohort][prey][wc_id]);
 			break;
 		case sed_id:
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++)
 				if (strcmp(FunctGroupArray[prey].name, "") != 0)
-					fprintf(llogfp, "sed %s-%d, %s, spEat[%d][%d] = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode, guild,
-							prey, FunctGroupArray[guild].pSPEat[cohort][prey][sed_id]);
+					fprintf(llogfp, "sed %s-%d, %s, spEat = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode,  FunctGroupArray[guild].pSPEat[cohort][prey][sed_id]);
 
 			break;
 		case epi_id:
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 				if (strcmp(FunctGroupArray[prey].name, "") != 0)
-					fprintf(llogfp, "epi %s-%d, %s, spEat[%d][%d] = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode, guild,
-							prey, FunctGroupArray[guild].pSPEat[cohort][prey][epi_id]);
+					fprintf(llogfp, "epi %s-%d, %s, spEat = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode, FunctGroupArray[guild].pSPEat[cohort][prey][epi_id]);
 			}
 			break;
 		}
@@ -864,7 +861,7 @@ void Print_Eat_Diagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, int process
 		}
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isVertebrate == FALSE) {
-				if (FunctGroupArray[sp].habitatCoeffs[EPIFAUNA] > 0 && FunctGroupArray[sp].invert_type != MICROPHTYBENTHOS) {
+				if (FunctGroupArray[sp].habitat_type == EPIFAUNA){
 					fp(bm, llogfp, sp, EPIFAUNA, processType);
 				}
 			}

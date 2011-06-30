@@ -539,6 +539,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int
 		if (FunctGroupArray[guild].invert_type == PWN && cohort == adult_id && processType != EPIFAUNA)
 			addGrazeInfo = TRUE;
 	}
+
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) == TRUE && (int) (FunctGroupArray[guild].speciesParams[active_id]) == TRUE) {
 
 		if (FunctGroupArray[guild].speciesParams[flag_lim_id] && processType == SED)
@@ -696,17 +697,18 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int
 			Update_Debug_Info(bm, boxLayerInfo, EPIFAUNA, guild, cohort);
 		}
 
-		if (FunctGroupArray[guild].diagTol == 2 && it_count == 1 && FunctGroupArray[guild].groupType != AGE_STRUCTURED_BIOMASS)
+		if (FunctGroupArray[guild].diagTol == 2 && it_count == 1)// && FunctGroupArray[guild].groupType != AGE_STRUCTURED_BIOMASS)
 			RecycledNHglobal += FunctGroupArray[guild].releaseNH[cohort];
-	}
 
-	if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
-		Print_Eat_Diagnostics(bm, llogfp, guild, processType, 1);
-		/* Print out diagnostic values */
-		Print_Eat_Diagnostics(bm, llogfp, guild, processType, 4);
-		fprintf(llogfp,
-				"Invert_Consumers_Process outcome DetritusProd[sed_id][DLdet_id = %.20e, NutsProd[sed_id][NH_id] = %.20e\n",
-				boxLayerInfo->DetritusProd[sed_id][DLdet_id], boxLayerInfo->NutsProd[sed_id][NH_id]);
+
+		if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+			Print_Eat_Diagnostics(bm, llogfp, guild, processType, 1);
+			/* Print out diagnostic values */
+			Print_Eat_Diagnostics(bm, llogfp, guild, processType, 4);
+			fprintf(llogfp,
+					"Invert_Consumers_Process %s, eatBiomass = %.20e, - outcome DetritusProd[sed_id][DLdet_id = %.20e, NutsProd[sed_id][NH_id] = %.20e\n",
+					FunctGroupArray[guild].groupCode,eatBiomass, boxLayerInfo->DetritusProd[sed_id][DLdet_id], boxLayerInfo->NutsProd[sed_id][NH_id]);
+		}
 	}
 	return TRUE;
 }
@@ -1074,7 +1076,6 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, int processType, in
 		area_hab = Get_Species_Area_Hab(bm, guild, cohort);
 
 		if (FunctGroupArray[guild].diagTol < 2) {
-			//if (!FunctGroupArray[guild].flagLim) {
 			if (!FunctGroupArray[guild].speciesParams[flag_lim_id]) {
 				eatBiomass = max(small_num, biomass * (1.0 - biomass / (FunctGroupArray[guild].speciesParams[max_id] * area_hab + small_num)));
 
@@ -1180,14 +1181,16 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, int processType, in
 		Update_Detritus(bm, boxLayerInfo, EPIFAUNA, guild, guild, cohort);
 		Update_Debug_Info(bm, boxLayerInfo, EPIFAUNA, guild, cohort);
 
+		if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+			Print_Eat_Diagnostics(bm, logfp, guild, processType, 1);
+			fprintf(llogfp, "Epibenthic_Invert_Process outcome DetritusProd[sed_id][DLdet_id = %.20e, NutsProd[sed_id][NH_id] = %.20e\n",
+					boxLayerInfo->DetritusProd[sed_id][DLdet_id], boxLayerInfo->NutsProd[sed_id][NH_id]);
+		}
+
 	} else {
 		FunctGroupArray[guild].transDR[cohort] = 0.0;
 	}
-	if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
-		Print_Eat_Diagnostics(bm, logfp, guild, processType, 1);
-		fprintf(llogfp, "Epibenthic_Invert_Process outcome DetritusProd[sed_id][DLdet_id = %.20e, NutsProd[sed_id][NH_id] = %.20e\n",
-				boxLayerInfo->DetritusProd[sed_id][DLdet_id], boxLayerInfo->NutsProd[sed_id][NH_id]);
-	}
+
 
 	return TRUE;
 }

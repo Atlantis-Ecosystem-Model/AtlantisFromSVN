@@ -30,17 +30,7 @@ static regmatch_t pmatch[32];
 
 extern char *cohortStrings[];
 
-int at_compileRegExpression(regex_t *regBuffer, char *str) {
-	int returnValue;
-	regBuffer->re_nsub = 1;
-	returnValue = regcomp(regBuffer, str, REG_EXTENDED);
 
-	if (returnValue != 0) {
-		printf("error compiling regular expression");
-		return -1;
-	}
-	return 0;
-}
 
 //int Check_Params(MSEBoxModel *bm, char *fileName, char *paramName, int checkType, int **guildCheck) {
 //	int sp;
@@ -240,6 +230,11 @@ void Print_Species_Param_Error(MSEBoxModel *bm, char *fileName, int paramIndex, 
 int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID, int *guildCheck) {
 	int guild;
 
+	/* First check that we have a paramStrings value for this paramID */
+	if(strlen(paramStrings[paramID]) == 0){
+		quit("Check_Species_Param: Please fill in the paramStrings slot for parameter %d:%s (%s).\n",
+				paramID, speciesParamStructArray[index].tag, speciesParamStructArray[index].regEx);
+	}
 	switch (speciesParamStructArray[index].paramType) {
 	case SP_TURNED_ON:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
@@ -263,6 +258,16 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 			}
 		}
 		break;
+	case SP_REMIN_CONTRIB:
+			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE){
+					if (FunctGroupArray[guild].invert_type == SM_INF || FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SED_BACT){
+						if (guildCheck[guild] == FALSE)
+							Print_Species_Param_Error(bm, fileName, paramID, guild);
+					}
+				}
+			}
+			break;
 	case SP_VERTS_HOME_RANGE:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isVertebrate == TRUE
@@ -339,7 +344,6 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 	case SP_INF:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				//if (FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SM_INF)
 				if (FunctGroupArray[guild].isInfauna == TRUE)
 					if (guildCheck[guild] == FALSE)
 						Print_Species_Param_Error(bm, fileName, paramID, guild);
@@ -354,9 +358,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 							Print_Species_Param_Error(bm, fileName, paramID, guild);
 					}
 				}
-
 			}
-
 		break;
 	case SP_PP:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
@@ -373,8 +375,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
-					if (FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == DINOFLAG || FunctGroupArray[guild].invert_type
-							== SM_PHY || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS) {
+					if (FunctGroupArray[guild].isPrimaryProducer == TRUE) {
 						if (guildCheck[guild] == FALSE)
 							Print_Species_Param_Error(bm, fileName, paramID, guild);
 					}
@@ -439,11 +440,9 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == MOB_EP_OTHER || FunctGroupArray[guild].sp_geo_move
 					== TRUE) {
-
 				if (guildCheck[guild] == FALSE)
 					Print_Species_Param_Error(bm, fileName, paramID, guild);
 			}
-
 		}
 		break;
 	case SP_FISHED:
@@ -480,7 +479,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		break;
 	case SP_AGE_DIET:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].invert_type == LG_ZOO || FunctGroupArray[guild].invert_type == SM_ZOO || FunctGroupArray[guild].invert_type == LG_INF
+			if (FunctGroupArray[guild].invert_type == LG_ZOO  || FunctGroupArray[guild].invert_type == MED_ZOO || FunctGroupArray[guild].invert_type == SM_ZOO || FunctGroupArray[guild].invert_type == LG_INF
 					|| FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER
 					|| FunctGroupArray[guild].invert_type == MOB_EP_OTHER)
 				if (guildCheck[guild] == FALSE)
@@ -492,6 +491,9 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 	case SP_TIME:
 	case SP_TIME_AGE:
 		break;
+	default:
+		quit("Check_Species_Param. Does not handle the speciesParamStructArray[index].paramType value %d\n", speciesParamStructArray[index].paramType);
+
 	}
 	return TRUE;
 }
@@ -669,7 +671,6 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP,
 				case predcase_id:
 				case recover_start_id:
 				case Recruit_Period_id:
-				case flagseperate_id:
 				case Kcov_juv_id:
 				case Bcov_juv_id:
 				case Kcov_ad_id:
@@ -730,7 +731,6 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP,
 				case coType_id:
 				case p_split_id:
 	            case mStarve_id:
-					//printf("paramStrings[paramID] = %s\n", paramStrings[paramID]);
 					speciesStr = varStr + strlen(paramStrings[paramID]);
 					break;
 
@@ -750,16 +750,11 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP,
 					speciesStr = strPtr + strlen("KI_");
 					(*strstr(speciesStr, "_")) = '\0';
 					break;
-				case habitat_dependent_id:
+
 					/* Note the different order of the sprintf - this is intentional. These
 					 * parameters have the format "FPS_habdepend"
 					 */
-
-					strcpy(strPtr, varStr);
-					(*strchr(strPtr, '_')) = '\0';
-					speciesStr = strPtr;
-					break;
-
+				case habitat_dependent_id:
 				case ddepend_move_id:
 				case Recruit_Time_id:
 				case spawn_period_id:
@@ -769,6 +764,7 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP,
 				case maxdepth_id:
 				case homerangerad_id:
 				case rangeoverlap_id:
+				case sp_remin_contrib_id:
 					strcpy(strPtr, varStr);
 					(*strchr(strPtr, '_')) = '\0';
 					speciesStr = strPtr;
@@ -827,7 +823,7 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP,
 					break;
 
 				default:
-					quit("createSpeciesParamXML: paramID not found = %d, tag = %s in file %s\n", paramID, speciesParamStructArray[index].tag, fileName);
+					quit("createSpeciesParamXML: paramID not found = %d (%s) in switch statement. \n", paramID, speciesParamStructArray[index].tag, fileName);
 
 				}
 
@@ -960,12 +956,18 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				// Get the speciesIndex;
 				speciesIndex = Util_Get_FG_Index(bm, speciesStr);
 
+				/* if this is a juv value and its not an age structured group ignore the value */
+				if(FunctGroupArray[speciesIndex].groupType == BIOMASS){
+					if(cohort == juv_id){
+						continue;
+					}
+				}
+
+
 				/* Now we know what type of group it is. Check to see if a cohort should have been found */
 				if (FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED) {
 					if (cohort == -1)
 						cohort = adult_id;
-
-					//size = 2;
 
 					if (paramID == Time_Spawn_id) {
 						if (FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS)
@@ -976,6 +978,7 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 						size = 2;
 					}
 				} else {
+
 					cohort = juv_id;
 					size = 1;
 				}

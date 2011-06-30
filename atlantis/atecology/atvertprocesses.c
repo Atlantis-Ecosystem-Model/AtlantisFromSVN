@@ -698,7 +698,6 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, FPTYPE 
 
 					if (sp_like) {
 						cover += cover_info[FunctGroupArray[sp].coverID][boxin];
-
 					}
 				}
 			}
@@ -721,6 +720,7 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, FPTYPE 
 				bm->refuge_status[guildcase][boxin][stage] = exp(-Kcov_ad * cover + Bcov_ad) + 1.0 / Kcov_ad;
 			else
 				bm->refuge_status[guildcase][boxin][stage] = exp(-Kcov_juv * cover + Bcov_juv) + 1.0 / Kcov_juv;
+
 		}
 	} else {
 		bm->refuge_status[guildcase][boxin][0] = 1.0;
@@ -1600,7 +1600,10 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 			}
 
 			/* Calculate the plankton value */
-			if (FunctGroupArray[species].invert_type == LG_PHY || FunctGroupArray[species].invert_type == LG_ZOO || FunctGroupArray[species].invert_type == SM_ZOO) {
+			if (FunctGroupArray[species].invert_type == LG_PHY ||
+					FunctGroupArray[species].invert_type == LG_ZOO ||
+					FunctGroupArray[species].invert_type == MED_ZOO ||
+					FunctGroupArray[species].invert_type == SM_ZOO) {
 				plankton += localWCTracers[FunctGroupArray[species].totNTracers[0]];
 			}
 		}
@@ -1948,11 +1951,6 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 					/* Temperature effects */
 					if (temp_sensitive_sp) {
-						//						if (sp_q10eff == 1) {
-						//							temprec *= bm->temp_influence;
-						//						} else if (sp_q10eff == 2) {
-						//							temprec /= bm->temp_influence;
-						//						}
 
 						if (sp_q10eff == 1) {
 							temprec *= FunctGroupArray[species].Tcorr;

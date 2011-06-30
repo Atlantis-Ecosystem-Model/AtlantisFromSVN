@@ -32,7 +32,7 @@ void readManagementImplementationChangeXML(MSEBoxModel *bm, char *fileName, xmlN
 
 
 	/** Allocate the storage to hold the information on the TAC change */
-	//TACchange = Util_Alloc_Init_4D_Double ( 3, TAC_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0 );
+	TACchange = Util_Alloc_Init_4D_Double ( 3, TAC_max_num_changes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0 );
 
 	/* Now load the data */
 	Util_XML_Read_Change_Fished_Groups(bm, fileName, groupingNode, "TACchange", TAC_num_changes_id, TACchange);

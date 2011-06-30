@@ -1387,6 +1387,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 							matage = bm->maxage;
 						for (chrt = 0; chrt < matage; chrt++) {
 							for (i = 0; i < bm->K_num_size; i++) {
+
 								contrib1 = individVERTinfo[istocknums_id][i][sp][z][sample_id] * agelengthkey[i][chrt][sp][z][sample_id];
 								raw1 += contrib1;
 								contrib2 = individVERTinfo[icatchnums_id][i][sp][z][sample_id] * agelengthkey[i][chrt][sp][z][sample_id];

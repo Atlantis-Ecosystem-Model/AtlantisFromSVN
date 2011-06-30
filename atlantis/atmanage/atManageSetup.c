@@ -1001,6 +1001,7 @@ int Is_Council_Needed(MSEBoxModel *bm, FILE *llogfp) {
 	if (council_needed && bm->K_num_reg > 2) {
 		quit("Current US-like management using cumulative trip limits and spatial closures can only support two management regions\n");
 	}
+
 	return council_needed;
 }
 

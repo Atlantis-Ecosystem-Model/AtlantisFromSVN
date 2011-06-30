@@ -2006,10 +2006,19 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 	FPTYPE regTAC_scale, regC_scale, biom_ratio, FCperiod, other_biTAC_reg, TAC, CumCatch, catch_ratio, regTAC_scale_cosp, regTAC_scale_cosp2, regC_scale_cosp,
 			regC_scale_cosp2, TAC_cosp1, TAC_cosp2, CumCatch_cosp1, CumCatch_cosp2, prop_yr_changed, catch_ratio_cosp, catch_ratio_cosp2;
 
-	/* If no council needed do not enter this routine */
-	if (!bm->Council_needed)
-		return;
+	fprintf(bm->logFile,"Visit_Council\n");
 
+	do_stuff = 0;
+	TAC_cosp1 = 0;
+	TAC_cosp2 = 0;
+	CumCatch_cosp1 = 0;
+	CumCatch_cosp2 = 0;
+	implement_BiM = 0;
+	/* If no council needed do not enter this routine */
+	if (!bm->Council_needed){
+		fprintf(bm->logFile, "return council not needed\n");
+		return;
+	}
 	/** Only continue if relevant and in new bi-month period **/
 	if (bm->newmonth) {
 		switch (bm->MofY) {
@@ -2037,8 +2046,10 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/* Only continue if actually need to visit the council */
-	if (!do_stuff)
+	if (!do_stuff){
+		fprintf(bm->logFile, "not do_stuff\n");
 		return;
+	}
 
 	/* FIX - need to generalise regional TAC so don't need to use this 2 region - north-south - assumption check */
 	if (bm->K_num_active_reg > 2)
@@ -2060,6 +2071,7 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 						tripped = 1;
 				}
 
+				fprintf(bm->logFile, "tripped = %d\n", tripped);
 				/* Check whether regional species is overfished */
 				overfished_sp = 0;
 				if (FunctGroupArray[sp].speciesParams[sp_concern_id]) {
@@ -2218,9 +2230,9 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 									}
 								}
 							}
-
 							/* Check if scaled up CumCatch for companions would exceed TAC */
 							prop_yr_changed = (1.0 - implement_BiM / 6.0);
+
 							CumCatch_cosp1 *= 1.0 + ((1 / (catch_ratio + small_num)) * prop_yr_changed);
 							CumCatch_cosp2 *= 1.0 + ((1 / (catch_ratio + small_num)) * prop_yr_changed);
 							catch_ratio_cosp = CumCatch_cosp1 / (TAC_cosp1 + small_num);

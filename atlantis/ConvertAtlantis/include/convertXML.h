@@ -14,11 +14,9 @@
 
  *********************************************************************/
 
-#include <regex.h>
+//#include <regex.h>
 
-#define elementsof(x)	(sizeof(x)/sizeof(x[0]))
 
-int at_compileRegExpression(regex_t *regBuffer, char *str);
 
 void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void convertHarvestToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);

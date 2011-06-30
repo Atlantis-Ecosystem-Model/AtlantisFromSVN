@@ -411,6 +411,7 @@ void Identify_Target_Species(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 	}
 	/* Update new number of target groups */
 	bm->FISHERYprms[nf][ntargets_id] = ntarg;
+	fprintf(bm->logFile, "ntarg = %d\n", ntarg);
 
 	/** Check for targeting shifts **/
 	for (nt = 0; nt < ntarg; nt++) {
@@ -429,11 +430,14 @@ void Identify_Target_Species(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
 			found_it = 0;
 			for (nt = 0; nt < ntarg; nt++) {
-				if (tempTarget[nt] == sp)
+				if (tempTarget[nt] == sp){
 					found_it = 1;
+					break;
+				}
 			}
 			if (!found_it && (bm->SUBFISHERYtarget[nf][ns][sp] > 0)) {
-				fprintf(llogfp, "Time: %e, %s subfleet %d switching away from %s\n", bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode);
+				fprintf(llogfp, "Time: %e, %s subfleet %d switching away from %s\n",
+						bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode);
 				bm->SUBFISHERYtarget[nf][ns][sp] = 0;
 			}
 			/* Update overall fleet targetting list - for use in harvest model and quota trading model */

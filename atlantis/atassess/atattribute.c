@@ -210,8 +210,8 @@ void Calculate_Attribute_Values(MSEBoxModel *bm, FILE *ofp) {
 	Calculate_True_Values(bm, ofp);
 
 	/* Write output files */
-	//if (bm->annual_assess)
-	Write_Attributes(bm, nt);
+	if (bm->annual_assess)
+		Write_Attributes(bm, nt);
 
 	return;
 }
@@ -288,14 +288,11 @@ void Invertebrate_Attributes(MSEBoxModel *bm) {
 		min = MAXDOUBLE;
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isGrazer == TRUE && FunctGroupArray[sp].invert_type != DINOFLAG) {
-				//fprintf(bm->logFile, "sampleeat[%s][z][attrib_id] = %e\n", FunctGroupArray[i].groupCode, sampleeat[i][z][attrib_id]);
-
 				if ((sampleeat[sp][z][attrib_id] > 0.0) && (sampleeat[sp][z][attrib_id] < min))
 					min = sampleeat[sp][z][attrib_id];
 			}
 		}
 		mineat[z][attrib_id] = min;
-		//fprintf(bm->logFile, "verts - mineat[z][attrib_id] = %e\n", mineat[z][attrib_id]);
 	}
 
 	return;
@@ -875,15 +872,6 @@ void Fish_Attributes(MSEBoxModel *bm, FILE *ofp) {
 	/* Scaling size structure per zone so it sums to one - only do this annually (i.e. once all sampling complete) */
 	if (bm->annual_sample == numsteps) {
 		for (z = 0; z < bm->nfzones; z++) {
-			for (i = 0; i < bm->K_num_size; i++) {
-				totnums[totstocknums_id][sp][z] = 0.0;
-				for (b = 0; b < bm->K_num_tot_sp; b++) {
-					if (FunctGroupArray[b].isVertebrate == TRUE && (FunctGroupArray[b].invert_type != BIRD)
-							&& (FunctGroupArray[b].invert_type != MAMMAL)) {
-						totnums[totstocknums_id][b][z] += sizebins[sizestocknums_id][b][z][i][0][attrib_id];
-					}
-				}
-			}
 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isVertebrate == TRUE && (FunctGroupArray[sp].invert_type != BIRD)
@@ -898,8 +886,7 @@ void Fish_Attributes(MSEBoxModel *bm, FILE *ofp) {
 						individVERTinfo[iq_id][i][sp][z][attrib_id] = sizebins[sizeselectnums_id][sp][z][i][0][attrib_id] / (nsq[sp][z][i][attrib_id] + TINY);
 
 						/* Size distribution of stock */
-						individVERTinfo[istocknums_id][i][sp][z][attrib_id] = sizebins[sizestocknums_id][sp][z][i][0][attrib_id]
-								/ (totnums[totstocknums_id][sp][z] + TINY);
+						individVERTinfo[istocknums_id][i][sp][z][attrib_id] = sizebins[sizestocknums_id][sp][z][i][0][attrib_id];
 
 						/* Average weight of individual in that size bin */
 						step1 = sizebins[sizeweight_id][sp][z][i][0][attrib_id] / (sizebins[sizestocknums_id][sp][z][i][0][attrib_id] + TINY);
@@ -975,8 +962,16 @@ void Fish_Attributes(MSEBoxModel *bm, FILE *ofp) {
 							matage = bm->maxage;
 						for (chrt = 0; chrt < matage; chrt++) {
 							for (i = 0; i < bm->K_num_size; i++) {
+
+								fprintf(bm->logFile, "individVERTinfo[istocknums_id][i][sp][z][attrib_id] = %e\n", individVERTinfo[istocknums_id][i][sp][z][attrib_id]);
+								fprintf(bm->logFile, "agelengthkey[i][chrt][sp][z][attrib_id] = %e\n", agelengthkey[i][chrt][sp][z][attrib_id]);
+
 								contrib1 = individVERTinfo[istocknums_id][i][sp][z][attrib_id] * agelengthkey[i][chrt][sp][z][attrib_id];
 								raw1 += contrib1;
+
+								fprintf(bm->logFile, "individVERTinfo[icatchnums_id][i][sp][z][attrib_id] = %e\n",individVERTinfo[icatchnums_id][i][sp][z][attrib_id]);
+								fprintf(bm->logFile, "agelengthkey[i][chrt][sp][z][attrib_id] = %e\n", agelengthkey[i][chrt][sp][z][attrib_id]);
+
 								contrib2 = individVERTinfo[icatchnums_id][i][sp][z][attrib_id] * agelengthkey[i][chrt][sp][z][attrib_id];
 								raw2 += contrib2;
 							}

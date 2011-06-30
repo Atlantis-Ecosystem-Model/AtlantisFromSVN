@@ -193,7 +193,7 @@ int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, FPTYPE **p, i
 	}
 
 	if (!ans)
-		quit("\n");
+		quit("");
 
 	switch (entry_type) {
 	case no_checking:
@@ -273,7 +273,7 @@ int readkeyprm_iarray_checked(FILE *fp, int entry_type, char *key, int **p, int 
 	}
 
 	if (!ans)
-		quit("\n");
+		quit("");
 
 	switch (entry_type) {
 	case no_checking:

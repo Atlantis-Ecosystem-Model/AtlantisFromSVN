@@ -243,6 +243,7 @@ void check_wc_dz(MSEBoxModel *bm, FILE *llogfp)
 			if( bp->dz[k] > bm->nom_dz[b][k]*(1.0+bm->wc_dz_tol) || bp->dz[k] < bm->nom_dz[b][k]*(1.0-bm->wc_dz_tol) ) {
 				if( verbose > 1 )
 					fprintf(stderr,"check_wc_dz: Resetting dz in box %d, layer %d from %g to %g\n",b,k,bp->dz[k],bm->nom_dz[b][k]);
+				fprintf(bm->logFile,"check_wc_dz: Resetting dz in box %d, layer %d from %g to %g\n",b,k,bp->dz[k],bm->nom_dz[b][k]);
 				bp->dz[k] = bm->nom_dz[b][k];
 			}
 		}
@@ -265,6 +266,8 @@ void check_sed_dz(MSEBoxModel *bm, FILE *llogfp)
 	for(k=sm->topk+1; k<sm->nz; k++) {
 	    if( sm->dz[k] < sm->mindz ) {
 		/* Merge with next layer down or up */
+	    	fprintf(bm->logFile,"check_sed_dz: Merge with next layer down or up\n");
+
 		if( k < sm->nz-1 )
 		    transfer_sed(sm,k,k+1,sm->dz[k]);
 		else
@@ -281,10 +284,12 @@ void check_sed_dz(MSEBoxModel *bm, FILE *llogfp)
 		     * below the current top layer, and then transferring
 		     * sediment into it
 		     */
+			fprintf(bm->logFile,"check_sed_dz: Use up empty layer\n");
 		    insert_sed_layer(sm,sm->topk);
 		    transfer_sed(sm,sm->topk,sm->topk+1,sm->maxdz-sm->mindz);
 		}
 		else {
+			fprintf(bm->logFile,"check_sed_dz: Create extra layer\n");
 		    /* Special case for 2 layers */
 		    if( sm->nz == 2 ) {
 			transfer_sed(sm,sm->topk,sm->topk+1,sm->dz[0]-sm->mindz);
