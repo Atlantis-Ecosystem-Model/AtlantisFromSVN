@@ -1969,7 +1969,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
                                         biomass =(bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
 
                                         bm->totbiom[sp] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
-                                        tot_SSB[sp] += (bm->FSPB[sp][n]*(bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den]);
+                                        tot_SSB[sp] += (bm->scaled_FSPB[sp][n]*(bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den]);
                                         bm->initreg_prop[sp][nreg] += (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
 
                                         /* Need to store target species biomass here so can be used in calculations for Dan Holland's

@@ -845,7 +845,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 					if(bm->SP_prms[sp][spawn_now_id]){
 						/* In the spawning season then adjust q if a reproductively mature adult age class */
 						if(sp < bm->K_num_vert_sp)
-							prop_spawn = bm->FSPB[sp][chrt];
+							prop_spawn = bm->scaled_FSPB[sp][chrt];
 						else if(stage)
 							prop_spawn = 1;
 						else
