@@ -1140,7 +1140,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 	}
 
 	if(sp_spawn_now)
-		sp_mat_pcnt = bm->FSPB[guildcase][chrt];
+		sp_mat_pcnt = bm->scaled_FSPB[guildcase][chrt];
 	else
 		sp_mat_pcnt = 0.0;
 
@@ -1550,15 +1550,15 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 							if(!allowed_to_spawn)  // If not big enough to spawn skip ahead
 								continue;
 
-                            MigIndSpawn = bm->FSPB[species][cohort] * Spawn(species, KSPA_sp, FSP_sp,
+                            MigIndSpawn = bm->scaled_FSPB[species][cohort] * Spawn(species, KSPA_sp, FSP_sp,
                                 Migration[spmig][ij][cohort][SN_id], Migration[spmig][ij][cohort][RN_id],
-                                bm->FSPB[species][cohort], llogfp);
+                                bm->scaled_FSPB[species][cohort], llogfp);
                             TotSpawn += MigIndSpawn * Migration[species][ij][cohort][DEN_id];
                             Migration[species][ij][cohort][RN_id] -= MigIndSpawn;
 
                             /* If semelparous reproduction */
                             if(flagmother < 0)
-                                Migration[species][ij][cohort][DEN_id] *= (1.0 - bm->FSPB[species][cohort]);
+                                Migration[species][ij][cohort][DEN_id] *= (1.0 - bm->scaled_FSPB[species][cohort]);
                         }
 
                         /**/
@@ -1586,23 +1586,23 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 						continue;
 
 					/* Animals in this box spawn */
-                    IndSpawn[cohort] = bm->FSPB[species][cohort] * Spawn(species, KSPA_sp, FSP_sp,
+                    IndSpawn[cohort] = bm->scaled_FSPB[species][cohort] * Spawn(species, KSPA_sp, FSP_sp,
                         VERTinfo[species][cohort][SN_id], VERTinfo[species][cohort][RN_id],
-                        bm->FSPB[species][cohort], llogfp);
+                        bm->scaled_FSPB[species][cohort], llogfp);
                     TotSpawn += IndSpawn[cohort] * VERTinfo[species][cohort][DEN_id];
 
                     if(do_debug && (bm->which_check == species)){
                         fprintf(llogfp,"Time: %e, %s TotSpawn: %e, IndSpawn[%d]: %e, DEN: %e, FSPB: %e, SN: %e, RN: %e, FSP: %e, KSPA: %e\n",
-                            bm->dayt, bm->spNAME[species], TotSpawn, cohort, IndSpawn[cohort], VERTinfo[species][cohort][DEN_id], bm->FSPB[species][cohort], VERTinfo[species][cohort][SN_id], VERTinfo[species][cohort][RN_id], FSP_sp, KSPA_sp);
+                            bm->dayt, bm->spNAME[species], TotSpawn, cohort, IndSpawn[cohort], VERTinfo[species][cohort][DEN_id], bm->scaled_FSPB[species][cohort], VERTinfo[species][cohort][SN_id], VERTinfo[species][cohort][RN_id], FSP_sp, KSPA_sp);
                     }
 
                     /* If semelparous reproduction */
                     if(flagmother < 0){
                         /* In case need to do aging correct adult abundance directly */
-                        VERTinfo[species][cohort][DEN_id] *= (1.0 - bm->FSPB[species][cohort]);
+                        VERTinfo[species][cohort][DEN_id] *= (1.0 - bm->scaled_FSPB[species][cohort]);
 
                         /* If not at same time aging then need to update the shift values */
-                        shiftVERT[species][cohort][DEN_id] = (1.0 - bm->FSPB[species][cohort]) * VERTinfo[species][cohort][DEN_id];
+                        shiftVERT[species][cohort][DEN_id] = (1.0 - bm->scaled_FSPB[species][cohort]) * VERTinfo[species][cohort][DEN_id];
                         shiftVERTON[species]++;
                     }
                 }
@@ -1641,13 +1641,13 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                     break;
                 case fixed_linear_recruit:/* Pupping or calving a fixed number per adult spawning */
                     for(cohort=0; cohort<bm->K_num_cohorts; cohort++){
-                        VERTembryo[species][stock_id] += recSTOCK[species][stock_id] * KDENR_sp * bm->FSPB[species][cohort] * VERTinfo[species][cohort][DEN_id];
+                        VERTembryo[species][stock_id] += recSTOCK[species][stock_id] * KDENR_sp * bm->scaled_FSPB[species][cohort] * VERTinfo[species][cohort][DEN_id];
 
                         /**/
                         if(do_debug && (bm->which_check == species)){
 						//if(species == REP_id){
 							fprintf(llogfp,"Time: %e box%d species %s, case: %d, VERTembryo[%d][%d]: %e, recSTOCK: %e, KDENR_sp: %e, FSPB-%d: %e, den-%d: %e\n",
-                                bm->dayt, bm->current_box, bm->spNAME[species], recruit_sp, species, stock_id, VERTembryo[species][stock_id], recSTOCK[species][stock_id], KDENR_sp, cohort, bm->FSPB[species][cohort], cohort, VERTinfo[species][cohort][DEN_id]);
+                                bm->dayt, bm->current_box, bm->spNAME[species], recruit_sp, species, stock_id, VERTembryo[species][stock_id], recSTOCK[species][stock_id], KDENR_sp, cohort, bm->scaled_FSPB[species][cohort], cohort, VERTinfo[species][cohort][DEN_id]);
                         }
                         /**/
                     }
@@ -3464,7 +3464,7 @@ void Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call
 		if(!who_call)
 			scale = 1.0;
 		else
-			scale = bm->FSPB[sp][n];
+			scale = bm->scaled_FSPB[sp][n];
 
 		for(stock_id=0; stock_id<maxstock_id; stock_id++){
 			stock_prop[sp][stock_id] += bm->stock_struct_prop[sp][n][stock_id] * scale;

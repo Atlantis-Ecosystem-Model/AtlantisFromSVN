@@ -222,7 +222,7 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                                         biomass = (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den] * FunctGroupArray[sp].habitatCoeffs[WC];
 
                                         bm->totbiom[sp] += biomass;
-                                        tot_SSB[sp] += bm->FSPB[sp][n]*biomass;
+                                        tot_SSB[sp] += bm->scaled_FSPB[sp][n]*biomass;
                                         bm->reg_prop[sp][nreg] += biomass;
 
                                     }
