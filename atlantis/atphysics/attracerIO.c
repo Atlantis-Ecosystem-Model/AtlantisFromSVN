@@ -444,17 +444,7 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype) {
 	doubleINPUT value;
 
 	/* set netCDF data type */
-	switch (sizeof(double)) {
-	case sizeof(double):
-	case sizeof(long double):
-		dt = NC_DOUBLE;
-		break;
-	case sizeof(float):
-		dt = NC_FLOAT;
-		break;
-	default:
-		quit("writeBMTracerInfo: unknown double\n");
-	}
+	dt = NC_DOUBLE;
 
 	/* Get dimension ids */
 	dim[0] = ncdimid(fid, "t");

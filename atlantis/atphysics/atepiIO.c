@@ -214,17 +214,7 @@ void writeBMEpiInfo(int fid, MSEBoxModel *bm, int dtype) {
 	int dim[2];
 
 	/* set netCDF data type */
-	switch (sizeof(double)) {
-	case sizeof(double):
-	case sizeof(long double):
-		dt = NC_DOUBLE;
-		break;
-	case sizeof(float):
-		dt = NC_FLOAT;
-		break;
-	default:
-		quit("writeBMEpiInfo: unknown double\n");
-	}
+	dt = NC_DOUBLE;
 
 	/* Get dimension ids */
 	dim[0] = ncdimid(fid, "t");
