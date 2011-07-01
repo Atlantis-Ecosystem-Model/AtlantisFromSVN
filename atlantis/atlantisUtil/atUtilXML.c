@@ -299,8 +299,8 @@ char AtlantisXMLObjectNAMES[NUM_ATLANTIS_NODE_TYPES][3][100] =
 //    FLOAT = 0,
 //    INTEGER = 1,
 //    BOOLEAN = 2,
-//    FLOATARRAY = 3,
-//    INTEGERARRAY = 4
+//    XML_TYPE_FLOATARRAY = 3,
+//    XML_TYPE_INTEGERARRAY = 4
 //} AtlantisXMLATTRIBUTETYPES;
 
 

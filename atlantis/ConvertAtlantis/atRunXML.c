@@ -47,74 +47,74 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "SubModelSetup", "Determine which sub-models are active", "", "");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagecon_on", "Flag showing whether want economics loaded and submodel run (1) or not (0)", "",
-			BOOLEAN, "1");
+			XML_TYPE_BOOLEAN, "1");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_fisheries_on", "Flag showing whether want fisheries loaded and submodel run (1) or not (0)",
-			"", BOOLEAN, "1");
+			"", XML_TYPE_BOOLEAN,"1");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_skip_biol",
-			"Flag showing whether want biological model run (1) or not (0 - only used when debugging fisheries)", "", BOOLEAN, "0");
+			"Flag showing whether want biological model run (1) or not (0 - only used when debugging fisheries)", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_skip_phys",
-			"Flag showing whether want physics loaded and submodel run (1) or not (0). Should only be used for debugging.", "", BOOLEAN, "1");
+			"Flag showing whether want physics loaded and submodel run (1) or not (0). Should only be used for debugging.", "", XML_TYPE_BOOLEAN,"1");
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "ScenarioOptions", "The diagnostic output settings", "", "");
 
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "title", "ScenarioName", "", STRING, "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "dt", "Model Time Step in hours", "Hours", INTEGER, "12");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tstop", "Stop model after the given number of days", "", INTEGER, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "title", "ScenarioName", "", XML_TYPE_STRING, "");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "dt", "Model Time Step in hours", "Hours", XML_TYPE_INTEGER, "12");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tstop", "Stop model after the given number of days", "", XML_TYPE_INTEGER, "0");
 
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagIsEstuary", "Flag indicating model is an estuary.", "", BOOLEAN, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "fishmove", "Set to 0 to turn vertebrate movement off for debugging purposes", "", BOOLEAN, "1");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flaghemisphere", "Flag for hemisphere model is in (0 = southern; 1 = northern).", "", BOOLEAN, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagIsEstuary", "Flag indicating model is an estuary.", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "fishmove", "Set to 0 to turn vertebrate movement off for debugging purposes", "", XML_TYPE_BOOLEAN,"1");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flaghemisphere", "Flag for hemisphere model is in (0 = southern; 1 = northern).", "", XML_TYPE_BOOLEAN,"0");
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "OutputOptions", "Model Output Settings", "", "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "toutstart", "Output start day", "", FLOAT, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "toutinc", "Write output with this periodicity", "", FLOAT, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "toutfinc", "Write fisheries output with this periodicity", "", FLOAT, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tburnday", "Day of run where burn-in conditions relaxed", "", FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "toutstart", "Output start day", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "toutinc", "Write output with this periodicity", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "toutfinc", "Write fisheries output with this periodicity", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tburnday", "Day of run where burn-in conditions relaxed", "", XML_TYPE_FLOAT, "0");
 
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tsumout", "Write stock state summary with this periodicity", "", FLOAT, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "fishout", "Switch to turn fisheries output on = 1, off = 0", "", BOOLEAN, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tsumout", "Write stock state summary with this periodicity", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "fishout", "Switch to turn fisheries output on = 1, off = 0", "", XML_TYPE_BOOLEAN,"0");
 	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagreusefile", "Switch to show want to append output file no = 0, yes = 1, replace = 2", "",
-			LOOKUP, "0");
+			XML_TYPE_LOOKUP, "0");
 
 	lookupNode = Util_XML_Create_Lookup_Node(node);
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "No");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Yes");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Replace");
 
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagannual_Mest", "Write out mortality per predator annually (1) or not (0)", "", BOOLEAN, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagannual_Mest", "Write out mortality per predator annually (1) or not (0)", "", XML_TYPE_BOOLEAN,"0");
 
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "DiagnosticOutput", "The diagnostic output settings", "", "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "verbose", "Detailed logged output", "", INTEGER, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "checkbox", "Give detailed logged output for this box", "", INTEGER, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "checkstart", "Start detailed logged output from this day in the model run", "", INTEGER, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "checkstop", "Stop detailed logged output after this day in the model run", "", INTEGER, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "verbose", "Detailed logged output", "", XML_TYPE_INTEGER, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "checkbox", "Give detailed logged output for this box", "", XML_TYPE_INTEGER, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "checkstart", "Start detailed logged output from this day in the model run", "", XML_TYPE_INTEGER, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "checkstop", "Stop detailed logged output after this day in the model run", "", XML_TYPE_INTEGER, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "fishtest", "Count up total population for each vertebrate after each main subroutine: 0=no, 1=yes",
-			"", BOOLEAN, "0");
+			"", XML_TYPE_BOOLEAN,"0");
 
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flaggape", "Periodically list prey vs gape statistics (tuning diagnostic)", "", BOOLEAN, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagchecksize", "Periodically list relative size (tuning diagnostic)", "", BOOLEAN, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagagecheck", "Periodically list age structure per cohort (tuning diagnostic)", "", BOOLEAN, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagdietcheck", "Periodically list realised diet matchups (tuning diagnostic)", "", BOOLEAN, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "checkNH", "Give detailed logged output for NH in checkbox", "", BOOLEAN, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "checkDL", "Give detailed logged output for DL in checkbox", "", BOOLEAN, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "checkDR", "Give detailed logged output for DR in checkbox", "", BOOLEAN, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "checkbiom", "Give detailed logged output for biomasses in checkbox", "", BOOLEAN, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flaggape", "Periodically list prey vs gape statistics (tuning diagnostic)", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagchecksize", "Periodically list relative size (tuning diagnostic)", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagagecheck", "Periodically list age structure per cohort (tuning diagnostic)", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagdietcheck", "Periodically list realised diet matchups (tuning diagnostic)", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "checkNH", "Give detailed logged output for NH in checkbox", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "checkDL", "Give detailed logged output for DL in checkbox", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "checkDR", "Give detailed logged output for DR in checkbox", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "checkbiom", "Give detailed logged output for biomasses in checkbox", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "which_fleet",
-			"ID number of fleet to track (if don't want to track anything set to a value greater than the number of fleets)", "", INTEGER, "0");
+			"ID number of fleet to track (if don't want to track anything set to a value greater than the number of fleets)", "", XML_TYPE_INTEGER, "0");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "which_check",
-			"ID number of group to track (if don't want to track anything set to a value greater than the number of groups)", "", INTEGER, "0");
-	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "habitat_check", "Which habitat to check the above group in.", "", LOOKUP, "0");
+			"ID number of group to track (if don't want to track anything set to a value greater than the number of groups)", "", XML_TYPE_INTEGER, "0");
+	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "habitat_check", "Which habitat to check the above group in.", "", XML_TYPE_LOOKUP, "0");
 	lookupNode = Util_XML_Create_Lookup_Node(node);
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "Water Column");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Sediment");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Epibenthic Layer");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "move_check",
-				"ID number of group where tracking movement (if don't want to track anything set to a value greater than the number of groups)", "", INTEGER, "0");
+				"ID number of group where tracking movement (if don't want to track anything set to a value greater than the number of groups)", "", XML_TYPE_INTEGER, "0");
 
-	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "debug", "Debugging option", "", BOOLEAN, "0");
+	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "debug", "Debugging option", "", XML_TYPE_BOOLEAN,"0");
 
 	lookupNode = Util_XML_Create_Lookup_Node(node);
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "No Debugging");
@@ -143,33 +143,33 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "23", "Debug Deposition");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "24", "Debug Mortality Scalar Code");
 
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "debug_it", "", "", BOOLEAN, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "debug_it", "", "", XML_TYPE_BOOLEAN,"0");
 
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "GroupOptions", "Parameters defining the numbers of certain types of groups.", "", "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_tot_sp", "Total number of groups in the model", "", INTEGER, "0");
-	//Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_vert_sp", "total number of vertebrate groups in the model", "", INTEGER, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_stocks_per_sp", "Maximum number of stocks per group in the model", "", INTEGER, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_detritus", "Total number of detritus groups in the model (labile and refractory; water column and sediments)", "", INTEGER, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_bed_types", "Maximum number of seabed types (currently only reef, soft and flat)", "", INTEGER, "0");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_cover_types", "Maximum number of habitat types", "", INTEGER, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_tot_sp", "Total number of groups in the model", "", XML_TYPE_INTEGER, "0");
+	//Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_vert_sp", "total number of vertebrate groups in the model", "", XML_TYPE_INTEGER, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_stocks_per_sp", "Maximum number of stocks per group in the model", "", XML_TYPE_INTEGER, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_detritus", "Total number of detritus groups in the model (labile and refractory; water column and sediments)", "", XML_TYPE_INTEGER, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_bed_types", "Maximum number of seabed types (currently only reef, soft and flat)", "", XML_TYPE_INTEGER, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_cover_types", "Maximum number of habitat types", "", XML_TYPE_INTEGER, "0");
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "FishingOptions", "Parameters the number of fleets.", "", "");
 
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_catchqueue", "Length of the catch queue in days for use in running average of recent catch (typically a week or month)", "", INTEGER, "1");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_fisheries", "Maximum number of fisheries", "", INTEGER, "33");
-	//Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_subfleet", "Maximum number of sub fleets (vessel types)", "", INTEGER, "5");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_ports", "Number of ports in the model area", "", INTEGER, "5");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_catchqueue", "Length of the catch queue in days for use in running average of recent catch (typically a week or month)", "", XML_TYPE_INTEGER, "1");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_fisheries", "Maximum number of fisheries", "", XML_TYPE_INTEGER, "33");
+	//Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_subfleet", "Maximum number of sub fleets (vessel types)", "", XML_TYPE_INTEGER, "5");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_ports", "Number of ports in the model area", "", XML_TYPE_INTEGER, "5");
 
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_reg", "Maximum number of management zonings used in the model", "", INTEGER, "5");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_markets", "Maxiumum number of markets in the model area", "", INTEGER, "5");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_reg", "Maximum number of management zonings used in the model", "", XML_TYPE_INTEGER, "5");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_markets", "Maxiumum number of markets in the model area", "", XML_TYPE_INTEGER, "5");
 
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "ScaleGroupDensities", "Scale the vertebrate groups in the model. Only values for the vertebrate groups are used- other groups should just be 1.0", "", "");
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagscaleinit", "Flag to indicate whether scaling initial vertebrate densities (1=yes, 0=no)", "", BOOLEAN, "1");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagscaleinit", "Flag to indicate whether scaling initial vertebrate densities (1=yes, 0=no)", "", XML_TYPE_BOOLEAN,"1");
 
 	Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "init_scalar", "Scale the vertebrate groups in the model. Only values for the vertebrate groups are used- other groups should just be 1.0", "",
-			FLOATARRAY);
+			XML_TYPE_FLOATARRAY);
 
 
 	/* Save to the output file */

@@ -28,7 +28,7 @@ void ManagementImplementationChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName
 	xmlNodePtr groupingNode;
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Catchability_Change", "Changes in catchability through time", "", "");
 
-	createHarvestFisheryGroupParamXML(bm, fp, fileName, groupingNode, TAC_num_changes_id, "Number of changes of fishing catchability.", "", INTEGERARRAY);
+	createHarvestFisheryGroupParamXML(bm, fp, fileName, groupingNode, TAC_num_changes_id, "Number of changes of fishing catchability.", "", XML_TYPE_INTEGERARRAY);
 
 	createFishedGroupsChangeXML(bm, fp, fileName, doc, groupingNode, "TACchange", "catchability");
 }

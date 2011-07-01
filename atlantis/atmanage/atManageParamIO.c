@@ -726,7 +726,7 @@ void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	readBasketTACXML(bm, fileName, groupingNode);
 
 	max_co_sp = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "max_co_sp");
-	//Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "max_co_sp", "Maximum number of companions in a companion TAC", "", INTEGER, "2");
+	//Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "max_co_sp", "Maximum number of companions in a companion TAC", "", XML_TYPE_INTEGER, "2");
 
 	readCompanionSpeciesXML(bm, fileName, groupingNode);
 
@@ -934,7 +934,7 @@ void readSpatialManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 
 	Util_XML_Read_Fishery_Param(bm, fileName, groupingNode, infringe_id);
 
-	//createHarvestParamXML(bm, fp, fileName, groupingNode, infringe_id, "ProportionInfringement", "_infringe", "Infringement (as proportion of uncontrolled effort)", "", FLOAT, "0.0");
+	//createHarvestParamXML(bm, fp, fileName, groupingNode, infringe_id, "ProportionInfringement", "_infringe", "Infringement (as proportion of uncontrolled effort)", "", XML_TYPE_FLOAT, "0.0");
 
 	readCellMPAStatusXML(bm, fileName, groupingNode);
 
