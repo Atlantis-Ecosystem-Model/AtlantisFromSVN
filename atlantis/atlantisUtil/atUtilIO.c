@@ -59,9 +59,9 @@
  *	Output: returned value of the parameter, or 0.0 if it's not found.
  *
  */
-FPTYPE Util_XML_Read_Value(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName) {
+double Util_XML_Read_Value(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName) {
 
-	FPTYPE value;
+	double value;
 	xmlNodePtr attributeNode;
 
 	attributeNode = Util_XML_Get_Node(type, parent, valueName);
@@ -72,7 +72,7 @@ FPTYPE Util_XML_Read_Value(char *fileName, int type, int localecotest, int isReq
 		return 0.0;
 	}
 
-	/* Sucessfully found parameter - convert to FPTYPE, check and return.*/
+	/* Sucessfully found parameter - convert to double, check and return.*/
 	value = Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode);
 
 	if (verbose > 1)
@@ -84,7 +84,7 @@ FPTYPE Util_XML_Read_Value(char *fileName, int type, int localecotest, int isReq
 	return value;
 }
 
-int Util_XML_Get_Value_Time(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, FPTYPE *val) {
+int Util_XML_Get_Value_Time(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, double *val) {
 
 	char value[STRLEN];
 
@@ -112,8 +112,8 @@ int Util_Get_FG_Index(MSEBoxModel *bm, char *speciesName) {
 	return -1;
 }
 
-int Check_Value(char *paramString, FPTYPE value, int checkType) {
-	FPTYPE base, diff;
+int Check_Value(char *paramString, double value, int checkType) {
+	double base, diff;
 
 	switch (checkType) {
 	case no_checking:
@@ -176,9 +176,9 @@ void Textfile_Dump(MSEBoxModel *bm, FILE *llogfp) {
  *	2 = values are [0,1]
  *	3 = values are [0,1] and sum of values is 1.0
  */
-int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, FPTYPE **p, int *size, int verifsize) {
+int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, double **p, int *size, int verifsize) {
 	int i, sized;
-	FPTYPE sum, base, diff;
+	double sum, base, diff;
 	int ans = 1;
 
 	ans = readkeyprm_darray(fp, key, p, size);

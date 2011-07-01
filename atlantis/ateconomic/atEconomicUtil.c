@@ -5,9 +5,9 @@
 #include <sjwlib.h>
 #include <atEconomic.h>
 
-FPTYPE Get_Deemed_Value_Scale(MSEBoxModel *bm, int sp, int nf) {
+double Get_Deemed_Value_Scale(MSEBoxModel *bm, int sp, int nf) {
 	int fdv;
-	FPTYPE DVscale;
+	double DVscale;
 
 	fdv = (int) (bm->FISHERYprms[nf][flagDV_id]);
 	switch (fdv) {
@@ -37,10 +37,10 @@ FPTYPE Get_Deemed_Value_Scale(MSEBoxModel *bm, int sp, int nf) {
 	return DVscale;
 }
 
-FPTYPE Get_Expected_Profit(MSEBoxModel *bm, int nf, int ns, int sp, int month, int ntarg, FPTYPE ExpEffort, char *checkName, int do_debug, FILE *llogfp) {
-	FPTYPE ExpCatch, ExpExposure, ans, calcTax, DVscale, DVprice;
-	FPTYPE TripLength = bm->SUBFLEET_ECONprms[nf][ns][max_trip_length_id];
-	FPTYPE TripCost = bm->SUBFLEET_ECONprms[nf][ns][pereffort_cost_ind_id];;
+double Get_Expected_Profit(MSEBoxModel *bm, int nf, int ns, int sp, int month, int ntarg, double ExpEffort, char *checkName, int do_debug, FILE *llogfp) {
+	double ExpCatch, ExpExposure, ans, calcTax, DVscale, DVprice;
+	double TripLength = bm->SUBFLEET_ECONprms[nf][ns][max_trip_length_id];
+	double TripCost = bm->SUBFLEET_ECONprms[nf][ns][pereffort_cost_ind_id];;
 
 	/* the expected catch is set to the historic catch read in from the input file initially then calculated later */
 	ExpCatch = bm->BlackBook[nf][ns][sp][month][expect_id];

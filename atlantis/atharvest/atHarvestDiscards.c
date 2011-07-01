@@ -18,8 +18,8 @@
 /*
  * Prototypes of static 'private' functions local to this files
  */
-static FPTYPE Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int this_stock, int do_debug, int do_debug_dis, int flagimposecatch,
-		FPTYPE li, FPTYPE vert_scale, FPTYPE Biom, int boxkey_id, FPTYPE loadFC, FPTYPE tsDetFC, FPTYPE loadDetFC, FPTYPE *SPtoFC, FPTYPE mpa_losses,
+static double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int this_stock, int do_debug, int do_debug_dis, int flagimposecatch,
+		double li, double vert_scale, double Biom, int boxkey_id, double loadFC, double tsDetFC, double loadDetFC, double *SPtoFC, double mpa_losses,
 		FILE *llogfp);
 
 
@@ -30,9 +30,9 @@ static FPTYPE Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int
  *
  * This is called by the economics code during quota calculations.
  */
-FPTYPE Harvest_Get_Fixed_Cohort_Discard(int sp, int nf, int chrt, FILE *llogfp)
+double Harvest_Get_Fixed_Cohort_Discard(int sp, int nf, int chrt, FILE *llogfp)
 {
-	FPTYPE loadDetFC;
+	double loadDetFC;
 
 	/* Fixed proportion per cohort discarded */
 	loadDetFC = FFCDR[sp][nf][chrt];
@@ -48,17 +48,17 @@ FPTYPE Harvest_Get_Fixed_Cohort_Discard(int sp, int nf, int chrt, FILE *llogfp)
  *
  *
  */
-FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int do_debug_econ, int do_debug_dis, int flagimposecatch, int boxkey_id, FPTYPE Biom, FPTYPE li,
-		FPTYPE vert_scale, FPTYPE loadFC, FPTYPE *SPtoFC, FPTYPE *quota, FPTYPE mpa_losses, FILE *llogfp) {
+double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int do_debug_econ, int do_debug_dis, int flagimposecatch, int boxkey_id, double Biom, double li,
+		double vert_scale, double loadFC, double *SPtoFC, double *quota, double mpa_losses, FILE *llogfp) {
 
-	FPTYPE tsDetFC, loadDetFCorig;
-	FPTYPE discard_scale1, discard_scale2, discard_scale3, discard_change_scale, thresh_li, FCillegal, FCwaste;
-	FPTYPE loadDetFC, prop_dis_dead;
-	FPTYPE age_scale_catch, active_scale, tsEvaled, distrib_scale;
-	FPTYPE saleprice, maxsaleprice;
+	double tsDetFC, loadDetFCorig;
+	double discard_scale1, discard_scale2, discard_scale3, discard_change_scale, thresh_li, FCillegal, FCwaste;
+	double loadDetFC, prop_dis_dead;
+	double age_scale_catch, active_scale, tsEvaled, distrib_scale;
+	double saleprice, maxsaleprice;
 	int flagchangeDISCRD, DISCRD_num_changes, i, now_change, mustkeep, flagspdiscard;
 	int ts_id;
-	FPTYPE ts_dtscale = 86400.0 / bm->dt; // As timeseries generating code assumes timestep of 86400 timestep
+	double ts_dtscale = 86400.0 / bm->dt; // As timeseries generating code assumes timestep of 86400 timestep
 	int flagmanage = (int) (bm->FISHERYprms[nf][flagmanage_id]);
 	int this_stock, diff, relk, desired_chrt, larger_extant;
 
@@ -378,11 +378,11 @@ FPTYPE Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
  *
  */
 
-FPTYPE Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int this_stock, int do_debug, int do_debug_dis, int flagimposecatch,
-		FPTYPE li, FPTYPE vert_scale, FPTYPE Biom, int boxkey_id, FPTYPE loadFC, FPTYPE tsDetFC, FPTYPE loadDetFC, FPTYPE *SPtoFC, FPTYPE mpa_losses,
+double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int this_stock, int do_debug, int do_debug_dis, int flagimposecatch,
+		double li, double vert_scale, double Biom, int boxkey_id, double loadFC, double tsDetFC, double loadDetFC, double *SPtoFC, double mpa_losses,
 		FILE *llogfp) {
 
-	FPTYPE step1, step2, FCdiff, step3, biomCarryOver, disCarryOver;
+	double step1, step2, FCdiff, step3, biomCarryOver, disCarryOver;
 	int flagspdiscard, adbox, chkbox;
 
 	flagspdiscard = (int) (bm->SP_FISHERYprms[guildcase][nf][flagdiscard_id]);

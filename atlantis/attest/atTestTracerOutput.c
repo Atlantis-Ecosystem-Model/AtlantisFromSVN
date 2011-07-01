@@ -33,11 +33,11 @@ void testTracerOutput
 )
 {
     int TotFile, CohortFile;
-    FPTYPE **totalVals;
-    FPTYPE **cohortVals;
-    FPTYPE **summedCohortVals;
+    double **totalVals;
+    double **cohortVals;
+    double **summedCohortVals;
 
-    FPTYPE *valtime;
+    double *valtime;
     long start[2];
     long count[2];
     int fgIndex;
@@ -49,10 +49,10 @@ void testTracerOutput
    // long startt[1];
    // long countt[1];
     int t;
-    FPTYPE total;
-    FPTYPE cohortTotal;
-    FPTYPE grandTotal;
-    FPTYPE cohortGrandTotal;
+    double total;
+    double cohortTotal;
+    double grandTotal;
+    double cohortGrandTotal;
 
     TotFile = ncopen(totalFileName,NC_NOWRITE);
     CohortFile = ncopen(cohortFileName,NC_NOWRITE);
@@ -68,10 +68,10 @@ void testTracerOutput
     ncopts = NC_VERBOSE | NC_FATAL;
 
     /* Allocate temporary storage for one statistics */
-	totalVals = (FPTYPE **)alloc2d(bm->nbox, dt);
-	cohortVals = (FPTYPE **)alloc2d(bm->nbox, dt);
-	summedCohortVals = (FPTYPE **)alloc2d(bm->nbox, dt);
-	valtime = (FPTYPE *)alloc1d(dt);
+	totalVals = (double **)alloc2d(bm->nbox, dt);
+	cohortVals = (double **)alloc2d(bm->nbox, dt);
+	summedCohortVals = (double **)alloc2d(bm->nbox, dt);
+	valtime = (double *)alloc1d(dt);
 
 
     /* Set indices for writing statistics */
@@ -158,10 +158,10 @@ void testTracerOutput
 
 
     /* Free temporary storage */
-	free2d((FPTYPE**)totalVals);
-	free2d((FPTYPE**)cohortVals);
-	free2d((FPTYPE**)summedCohortVals);
-	free1d((FPTYPE*)valtime);
+	free2d((double**)totalVals);
+	free2d((double**)cohortVals);
+	free2d((double**)summedCohortVals);
+	free1d((double*)valtime);
 
     ncclose(TotFile);
     ncclose(CohortFile);

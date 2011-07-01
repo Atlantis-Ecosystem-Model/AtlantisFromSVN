@@ -27,7 +27,7 @@
 void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo) {
 
 	int guild, cohort;
-	FPTYPE gain, loss;
+	double gain, loss;
 
 	switch (processType) {
 	case WC:
@@ -120,7 +120,7 @@ void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, Box
 void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo) {
 
 	int guild;
-	FPTYPE loss;
+	double loss;
 
 	switch (processType) {
 	case WC:
@@ -241,7 +241,7 @@ void Carrion_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues 
 
 void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
 
-	FPTYPE gain, loss;
+	double gain, loss;
 
 	switch (processType) {
 	case WC:
@@ -307,7 +307,7 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, Box
 void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
 
 	int guild;
-	FPTYPE Si_Flux, DSi;
+	double Si_Flux, DSi;
 
 	switch (processType) {
 	case WC:
@@ -395,7 +395,7 @@ void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxL
  */
 void Micronutrient_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
 
-	FPTYPE gain = 0.0;
+	double gain = 0.0;
 
 	if (bm->flagmicro) {
 		switch (processType) {
@@ -514,7 +514,7 @@ void Oxygen_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLa
  */
 void Dissolved_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
 
-	FPTYPE DSi;
+	double DSi;
 
 	switch (processType) {
 	case WC:

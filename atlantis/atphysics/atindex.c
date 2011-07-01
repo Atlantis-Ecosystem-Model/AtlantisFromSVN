@@ -22,11 +22,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					FPTYPE blahblah;
+					double blahblah;
 
 					to
 
-					void routine_name(int blah, FPTYPE blahblah)
+					void routine_name(int blah, double blahblah)
 *********************************************************************/
 
 #include <stdio.h>
@@ -61,7 +61,7 @@ int ext_trIndex(void *dummy, char *name)
     return( trIndex(this_bm->tinfo, this_bm->ntracer, name) );
 }
 
-int ext_xyztoijk(void *dummy, FPTYPE x, FPTYPE y, FPTYPE z, int *i, int *j, int *k)
+int ext_xyztoijk(void *dummy, double x, double y, double z, int *i, int *j, int *k)
 {
     int b = 0;
     int kk = 0;
@@ -168,7 +168,7 @@ Routine to find box index from point location
     @param x    - x coordinate of point
     @param y    - y coordinate of point
 *********************************************************************/
-int xytobox(FPTYPE x, FPTYPE y, MSEBoxModel *bm)
+int xytobox(double x, double y, MSEBoxModel *bm)
 {
     int i = 0;
     int index = 0;
@@ -192,7 +192,7 @@ and box number.
 
     @param z    - z coordinate of point
 *********************************************************************/
-int wczbtok(FPTYPE z, Box *bp)
+int wczbtok(double z, Box *bp)
 {
     int k = 0;
     int index = -1;
@@ -221,7 +221,7 @@ int wczbtok(FPTYPE z, Box *bp)
  Routine that returns the wc surface for a specified box.
 
 *********************************************************************/
-FPTYPE wcsurface(Box *bp)
+double wcsurface(Box *bp)
 {
     return(bp->gridz[0]);
 }
@@ -231,7 +231,7 @@ FPTYPE wcsurface(Box *bp)
  Routine that returns the wc bottom for a specified box.
 
 *********************************************************************/
-FPTYPE wcbottom(Box *bp)
+double wcbottom(Box *bp)
 {
     return(bp->gridz[bp->nz]);
 }
@@ -243,7 +243,7 @@ and box number.
 
    @param z    - z coordinate of point
 *********************************************************************/
-int sedzbtok(FPTYPE z, Box *bp)
+int sedzbtok(double z, Box *bp)
 {
     int k = 0;
     int index = 0;
@@ -261,7 +261,7 @@ int sedzbtok(FPTYPE z, Box *bp)
  Routine that returns the sediment surface for a specified box.
 
 *********************************************************************/
-FPTYPE sedsurface(Box *bp)
+double sedsurface(Box *bp)
 {
     return(bp->sm.gridz[bp->sm.topk]);
 }
@@ -271,7 +271,7 @@ FPTYPE sedsurface(Box *bp)
  Routine that returns the sediment bottom for a specified box.
 
 *********************************************************************/
-FPTYPE sedbottom(Box *bp)
+double sedbottom(Box *bp)
 {
     return(bp->sm.gridz[bp->sm.nz]);
 }

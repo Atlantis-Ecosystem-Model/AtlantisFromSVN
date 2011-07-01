@@ -44,11 +44,11 @@
 /**
  * static function definitions
  */
-static FPTYPE Amotry(FPTYPE **p, FPTYPE *y, FPTYPE *psum, int ndim, int funkflag, int ihi, int *nfunk, FPTYPE fac, int nchrt, int YrMax, FPTYPE prm_sp, int sp,
+static double Amotry(double **p, double *y, double *psum, int ndim, int funkflag, int ihi, int *nfunk, double fac, int nchrt, int YrMax, double prm_sp, int sp,
 		FILE *ofp);
 
 
-void AmoebaL(FPTYPE **p, FPTYPE *y, int ndim, FPTYPE ftol, int itmax, int funkflag, int nchrt, int YrMax, FPTYPE prm_sp, int sp, int *nfunk, int *ilow,
+void AmoebaL(double **p, double *y, int ndim, double ftol, int itmax, int funkflag, int nchrt, int YrMax, double prm_sp, int sp, int *nfunk, int *ilow,
 		FILE *ofp) {
 	/* Not all calls to Amoeba will have the extra info needed by the Assessment model calls
 	 so reflect this in the two step call */
@@ -60,8 +60,8 @@ void AmoebaL(FPTYPE **p, FPTYPE *y, int ndim, FPTYPE ftol, int itmax, int funkfl
 	return;
 }
 
-void Amoeba(int assessing, int sp, FPTYPE dayt, char* speciesname, FPTYPE **p, FPTYPE *y, int ndim, FPTYPE ftol, int itmax, int funkflag, int nchrt, int YrMax,
-		FPTYPE prm_sp, int *nfunk, int *ilow, FILE *ofp)
+void Amoeba(int assessing, int sp, double dayt, char* speciesname, double **p, double *y, int ndim, double ftol, int itmax, int funkflag, int nchrt, int YrMax,
+		double prm_sp, int *nfunk, int *ilow, FILE *ofp)
 /* Downhill Simplex (amoeba) routine from Numerical Recipes second edition pg 308 */
 {
 	/* Multidimensional minimisation  of the function funk(x) where x is an ndim
@@ -78,8 +78,8 @@ void Amoeba(int assessing, int sp, FPTYPE dayt, char* speciesname, FPTYPE **p, F
 	int i, j, ilo, ihi, inhi;
 	//int mpts=ndim+1;
 	int mpts = ndim;
-	FPTYPE ytry, ysave, sum, rtol;
-	FPTYPE *psum = alloc1d(ndim); /* Temporary storage */
+	double ytry, ysave, sum, rtol;
+	double *psum = alloc1d(ndim); /* Temporary storage */
 
 	*nfunk = 0;
 
@@ -174,12 +174,12 @@ void Amoeba(int assessing, int sp, FPTYPE dayt, char* speciesname, FPTYPE **p, F
  * \brief Extrapolates by a factor fac through the face of the simplex across from the high point,
  * tries it, and replaces the high point if the new point is better
  */
-FPTYPE Amotry(FPTYPE **p, FPTYPE *y, FPTYPE *psum, int ndim, int funkflag, int ihi, int *nfunk, FPTYPE fac, int nchrt, int YrMax, FPTYPE prm_sp, int sp,
+double Amotry(double **p, double *y, double *psum, int ndim, int funkflag, int ihi, int *nfunk, double fac, int nchrt, int YrMax, double prm_sp, int sp,
 		FILE *ofp)
 {
 	int j;
-	FPTYPE fac1, fac2, ytry;
-	FPTYPE *ptry = alloc1d(ndim); /* Temporary storage */
+	double fac1, fac2, ytry;
+	double *ptry = alloc1d(ndim); /* Temporary storage */
 
 	fac1 = (1.0 - fac) / ndim;
 	fac2 = fac1 - fac;

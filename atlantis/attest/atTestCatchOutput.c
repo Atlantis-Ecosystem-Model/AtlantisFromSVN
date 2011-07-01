@@ -21,14 +21,14 @@
 void testCatchOutput(MSEBoxModel *bm)
 {
     int TotCatchFile, CohortCatchFile;
-    FPTYPE **totalCatch;
-    FPTYPE **totalDiscard;
-    FPTYPE **cohortCatch;
-    FPTYPE **cohortDiscard;
-    FPTYPE **summedCohortCatch;
-    FPTYPE **summedCohortDiscard;
+    double **totalCatch;
+    double **totalDiscard;
+    double **cohortCatch;
+    double **cohortDiscard;
+    double **summedCohortCatch;
+    double **summedCohortDiscard;
 
-    FPTYPE *valtime;
+    double *valtime;
     long start[2];
     long count[2];
     int fgIndex;
@@ -40,14 +40,14 @@ void testCatchOutput(MSEBoxModel *bm)
     long startt[1];
     long countt[1];
     int t;
-    FPTYPE catchTotal;
-    FPTYPE catchCohortTotal;
-    FPTYPE catchGrandTotal;
-    FPTYPE catchCohortGrandTotal;
-    FPTYPE discardTotal;
-    FPTYPE discardCohortTotal;
-    FPTYPE discardGrandTotal;
-    FPTYPE discardCohortGrandTotal;
+    double catchTotal;
+    double catchCohortTotal;
+    double catchGrandTotal;
+    double catchCohortGrandTotal;
+    double discardTotal;
+    double discardCohortTotal;
+    double discardGrandTotal;
+    double discardCohortGrandTotal;
 
 
     TotCatchFile = ncopen(bm->ncOFishfname,NC_NOWRITE);
@@ -64,13 +64,13 @@ void testCatchOutput(MSEBoxModel *bm)
     ncopts = NC_VERBOSE | NC_FATAL;
 
     /* Allocate temporary storage for one statistics */
-	totalCatch = (FPTYPE **)alloc2d(bm->nbox, dt);
-	totalDiscard = (FPTYPE **)alloc2d(bm->nbox, dt);
-	cohortCatch = (FPTYPE **)alloc2d(bm->nbox, dt);
-	cohortDiscard = (FPTYPE **)alloc2d(bm->nbox, dt);
-	summedCohortCatch = (FPTYPE **)alloc2d(bm->nbox, dt);
-	summedCohortDiscard = (FPTYPE **)alloc2d(bm->nbox, dt);
-	valtime = (FPTYPE *)alloc1d(dt);
+	totalCatch = (double **)alloc2d(bm->nbox, dt);
+	totalDiscard = (double **)alloc2d(bm->nbox, dt);
+	cohortCatch = (double **)alloc2d(bm->nbox, dt);
+	cohortDiscard = (double **)alloc2d(bm->nbox, dt);
+	summedCohortCatch = (double **)alloc2d(bm->nbox, dt);
+	summedCohortDiscard = (double **)alloc2d(bm->nbox, dt);
+	valtime = (double *)alloc1d(dt);
 
     /* Set indices for writing statistics */
    // start[0] = 0;
@@ -194,13 +194,13 @@ void testCatchOutput(MSEBoxModel *bm)
 
 
     /* Free temporary storage */
-	free2d((FPTYPE**)totalCatch);
-	free2d((FPTYPE**)totalDiscard);
-	free2d((FPTYPE**)cohortCatch);
-	free2d((FPTYPE**)cohortDiscard);
-	free2d((FPTYPE**)summedCohortCatch);
-	free2d((FPTYPE**)summedCohortDiscard);
-	free1d((FPTYPE*)valtime);
+	free2d((double**)totalCatch);
+	free2d((double**)totalDiscard);
+	free2d((double**)cohortCatch);
+	free2d((double**)cohortDiscard);
+	free2d((double**)summedCohortCatch);
+	free2d((double**)summedCohortDiscard);
+	free1d((double*)valtime);
 
     ncclose(TotCatchFile);
     ncclose(CohortCatchFile);

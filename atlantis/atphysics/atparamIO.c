@@ -36,11 +36,11 @@
  void
  routine_name(blah,blahblah)
  int blah;
- FPTYPE blahblah;
+ double blahblah;
 
  to
 
- void routine_name(int blah, FPTYPE blahblah)
+ void routine_name(int blah, double blahblah)
 
 
  29/3/2004 Added bm->DIN_id so can track "stock size" of DIN,
@@ -269,7 +269,7 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 	/* In case of emergencies (such as emocc) have vertebrate density scalar
 	 to bring values in cdf up to actual values intended */
 
-	//bm->init_scalar = (FPTYPE *) alloc1d(bm->K_num_tot_sp);
+	//bm->init_scalar = (double *) alloc1d(bm->K_num_tot_sp);
 
 	if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "ScaleGroupDensities", groupingNode, no_checking, "init_scalar", &bm->init_scalar, bm->K_num_tot_sp) == FALSE) {
 		quit("Error: Unable to read parameter 'ScaleGroupDensities/init_scalar' from input file %s\n", fileName);
@@ -482,8 +482,8 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 //	/* In case of emergencies (such as emocc) have vertebrate density scalar
 //	 to bring values in cdf up to actual values intended */
 //
-//	bm->init_scalar = (FPTYPE *) alloc1d(bm->K_num_tot_sp);
-//	//init_scalari = (FPTYPE *)alloc1d(bm->K_num_tot_sp);
+//	bm->init_scalar = (double *) alloc1d(bm->K_num_tot_sp);
+//	//init_scalari = (double *)alloc1d(bm->K_num_tot_sp);
 //
 //	readkeyprm_i(fp, "flagscaleinit", &bm->flagscaleinit);
 //	if (bm->flagscaleinit) {

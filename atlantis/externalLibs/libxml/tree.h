@@ -67,7 +67,7 @@ typedef xmlEntity *xmlEntityPtr;
  * xmlBufferAllocationScheme:
  *
  * A buffer allocation scheme can be defined to either match exactly the
- * need or FPTYPE it's allocated size each time it is found too small.
+ * need or double it's allocated size each time it is found too small.
  */
 
 typedef enum {

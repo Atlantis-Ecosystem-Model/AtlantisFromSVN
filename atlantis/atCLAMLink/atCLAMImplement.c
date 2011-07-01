@@ -21,9 +21,9 @@
 #include <atlink.h>
 #include <atCLAMLinkPrivate.h>
 
-static void Scale_PointSource(MSEBoxModel *bm, char *name, int location, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp);
-//void Scale_Habitat(MSEBoxModel *bm, char *name, int box, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp);
-//void Scale_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp);
+static void Scale_PointSource(MSEBoxModel *bm, char *name, int location, double start, double period, double mult, FILE *llogfp);
+//void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double period, double mult, FILE *llogfp);
+//void Scale_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, double start, double period, double mult, FILE *llogfp);
 
 void Implement_Strategy(MSEBoxModel *bm, int scenarioIndex, int strategyIndex, FILE *llogfp) {
 	int leverID;
@@ -59,8 +59,8 @@ void Implement_Strategy(MSEBoxModel *bm, int scenarioIndex, int strategyIndex, F
 	}
 }
 
-void SwapDouble(FPTYPE ***x, FPTYPE ***y) {
-	FPTYPE **tempArray;
+void SwapDouble(double ***x, double ***y) {
+	double **tempArray;
 
 	tempArray = *x;
 	*x = *y;
@@ -84,9 +84,9 @@ void SwapInt(int ***x, int ***y) {
  * The point source scaling data is not sorted and more than one scaling can take place at any time.
  *
  */
-void Scale_PointSource(MSEBoxModel *bm, char *varName, int pssIndex, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp) {
+void Scale_PointSource(MSEBoxModel *bm, char *varName, int pssIndex, double start, double period, double mult, FILE *llogfp) {
 
-	FPTYPE **multArray;
+	double **multArray;
 	int **startArray;
 	int **periodArray;
 	int **changeFlagArray;
@@ -153,10 +153,10 @@ void Scale_PointSource(MSEBoxModel *bm, char *varName, int pssIndex, FPTYPE star
 // * MortScale[sp][ageclass][b][index][period_id]
 // * MortScale[sp][ageclass][b][index][end_id]
 // */
-//void Scale_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp) {
+//void Scale_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, double start, double period, double mult, FILE *llogfp) {
 //
-//	FPTYPE *****tempArray;
-//	FPTYPE *****tempArrayPointer;
+//	double *****tempArray;
+//	double *****tempArrayPointer;
 //	int i;
 //
 //	fprintf(llogfp, "Scale_Linear_Mortality: Scaling %s:%d in box %d by mult %e from %e over %e\n", FunctGroupArray[speciesIndex].groupCode, cohort, box, mult,
@@ -194,18 +194,18 @@ void Scale_PointSource(MSEBoxModel *bm, char *varName, int pssIndex, FPTYPE star
 //}
 
 //
-//void Scale_Temperature(MSEBoxModel *bm, FPTYPE start, FPTYPE period, FPTYPE mult) {
+//void Scale_Temperature(MSEBoxModel *bm, double start, double period, double mult) {
 //
-//	FPTYPE **TchangeArray;
+//	double **TchangeArray;
 //	int i, j, arrayIndex;
 //	int beenInserted = FALSE;
 //	int clayer;
 //	Tchange_max_num++;
 //
 //	/* Now increase the array sizes */
-//	TchangeArray = (FPTYPE **) alloc2d(3, Tchange_max_num);
+//	TchangeArray = (double **) alloc2d(3, Tchange_max_num);
 //	/* increase the size of the
-//	VchangeArray = (FPTYPE **) alloc2d(3, Tchange_max_num);
+//	VchangeArray = (double **) alloc2d(3, Tchange_max_num);
 //
 //	/* Now copy the values across inserting the new value in the correct place.*/
 //	arrayIndex = 0;
@@ -251,18 +251,18 @@ void Scale_PointSource(MSEBoxModel *bm, char *varName, int pssIndex, FPTYPE star
 //
 //}
 
-void Scale_Salinity(MSEBoxModel *bm, FPTYPE start, FPTYPE period, FPTYPE mult) {
+void Scale_Salinity(MSEBoxModel *bm, double start, double period, double mult) {
 
 }
 //
 ///**
 // * \brief Scale the specified habitat.
 // */
-//void Scale_Habitat(MSEBoxModel *bm, char *name, int box, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp) {
+//void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double period, double mult, FILE *llogfp) {
 //
 //	int habitatIndex;
-//	FPTYPE ***tempArray;
-//	FPTYPE ***tempArrayPointer;
+//	double ***tempArray;
+//	double ***tempArrayPointer;
 //	int i;
 //
 //	fprintf(llogfp, "Scale_Habitat: Scaling %s\n", name);

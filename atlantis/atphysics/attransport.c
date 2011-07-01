@@ -22,11 +22,11 @@
  void
  routine_name(blah,blahblah)
  int blah;
- FPTYPE blahblah;
+ double blahblah;
 
  to
 
- void routine_name(int blah, FPTYPE blahblah)
+ void routine_name(int blah, double blahblah)
 
  28/3/2005 Added checks using bm->do_availflag (flag indicating
  whether to do the check at all) and bm->tinfo[n].flagid (flag
@@ -48,17 +48,17 @@
 /* Prototypes */
 void get_hydro(MSEBoxModel *bm);
 FILE *initExportFile(MSEBoxModel *bm);
-void writeExports(FILE *fp, MSEBoxModel *bm, FPTYPE ***dtr);
+void writeExports(FILE *fp, MSEBoxModel *bm, double ***dtr);
 
 /*********************************************************************/
-void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp) {
+void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 	int totnz, diffnz;
 	int b;
 	int k, startk;
 	long d;
 	int n;
-	FPTYPE k_transcale, k_transcale_final, exchange_amt, e;
-	FPTYPE tleft = bm->dt;
+	double k_transcale, k_transcale_final, exchange_amt, e;
+	double tleft = bm->dt;
 
 	if (verbose)
 		fprintf(stderr, "Entering transportBM\n");
@@ -69,7 +69,7 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp) {
 
 	/* Loop while more time remains in this transport time step */
 	while (tleft > 0) {
-		FPTYPE dt;
+		double dt;
 
 		/* Get more hydro data if necessary */
 		if (bm->hd.tleft <= 0)
@@ -114,7 +114,7 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp) {
 				totnz = bm->wcnz;
 
 			for (k = 0; k < totnz; k++) {
-				FPTYPE dv = 0.0;
+				double dv = 0.0;
 				/* Loop over destination cells */
 				for (d = 0; d < bm->hd.dsize; d++) {
 					if ((bp->edge_type == 2) && (bm->hd.exch[b][k][d] < 0)) // Reflective
@@ -285,8 +285,8 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp) {
 				bp->current_botz = 0.0;
 			for (k = 0; k < bp->nz; k++) {
 				/* Old and new volume values */
-				FPTYPE oldvol = bp->volume[k];
-				FPTYPE newvol = bp->volume[k] + dvol[b][k];
+				double oldvol = bp->volume[k];
+				double newvol = bp->volume[k] + dvol[b][k];
 
 				//fprintf(bm->logFile, "bp->volume[k] = %.20e, dvol[b][k] = %.20e\n", bp->volume[k], dvol[b][k]);
 				//fprintf(llogfp, "box:%d:%d, oldvol = %e, newvol = %e, volumeChange = %e\n", b, k, oldvol, newvol, dvol[b][k]);
@@ -295,7 +295,7 @@ void transportBM(MSEBoxModel *bm, FPTYPE ***newwc, FILE *llogfp) {
 				for (n = 0; n < bm->ntracer; n++) {
 					if (bm->tinfo[n].inwc) {
 						int can_be_moved = 1;
-						FPTYPE newwat = 0;
+						double newwat = 0;
 
 						/* Check if flag sensitive and then if actually active */
 						if ((bm->do_availflag && !bm->tinfo[n].flagid) || (bm->tinfo[n].partic && !bm->tinfo[n].passive))
@@ -388,7 +388,7 @@ FILE * initExportFile(MSEBoxModel *bm) {
 	return (fp);
 }
 
-void writeExports(FILE *fp, MSEBoxModel *bm, FPTYPE ***dtr) {
+void writeExports(FILE *fp, MSEBoxModel *bm, double ***dtr) {
 	int n = 0;
 
 	/* Write time */

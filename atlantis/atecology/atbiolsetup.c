@@ -419,8 +419,8 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	char biologyfile[120];
 	int nstock = bm->K_num_stocks_per_sp;
 	int cohort;
-	int sp, b, sp_active, i, spage, k, pid, pred, prey, chrtstage, preyage, spmig, spmigrate, age_mat, check_for_ts, checkspot, done_it, done_itA;
-	FPTYPE sum = 0.0;
+	int sp, b, sp_active, i, spage, k, pid, pred, prey, chrtstage, preyage, spmigrate, age_mat, check_for_ts, checkspot, done_it, done_itA;
+	double sum = 0.0;
 	//char convertedFileName[50];
 	char convertedXMLFileName[50];
 
@@ -697,9 +697,9 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/* Print out some diagnostic information */
 	if (bm->debug && ((bm->debug == debug_age) || (bm->debug == debug_migrate))) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if ((sp == bm->move_check) && (FunctGroupArray[sp].isMobile == TRUE)) {
+			if ((sp == bm->move_check) && (FunctGroupArray[sp].sp_geo_move == TRUE)) {
 				for (b = 0; b < bm->nbox; b++) {
-					for (k = 0; k < 3; k++) {
+					for (k = 0; k < FunctGroupArray[sp].speciesParams[num_migrate_id]; k++) {
 						for (i = 0; i < 2; i++) {
 							fprintf(llogfp, "MigIO%s-%d-%d-%d %e\n", FunctGroupArray[sp].groupCode, k, i, b, MigIOBox[b][k][i][sp]);
 						}
@@ -784,7 +784,6 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			done_it = 0;
-			spmig = sp;
 			spmigrate = (int) (FunctGroupArray[sp].speciesParams[num_migrate_id]);
 			age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
 
@@ -808,16 +807,16 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 					}
 				}
 
-				for (i = 0; i < 3; i++) {
+				for (i = 0; i < FunctGroupArray[sp].speciesParams[num_migrate_id]; i++) {
 					if (bm->debug && (bm->which_check == sp)) {
 						fprintf(llogfp, "%s-%d Time: %e, Return: %e\n", FunctGroupArray[sp].groupCode, b, MigrateIO[sp][pid][i][Time_id],
 								MigrateIO[sp][pid][i][Return_id]);
 					}
 
 					if (spmigrate && (MigrateIO[sp][pid][i][Time_id] > MigrateIO[sp][pid][i][Return_id]) && (done_it < done_itA)) {
-						Migration[spmig][i][b][SN_id] = KMIG[sp][b][SN_id];
-						Migration[spmig][i][b][RN_id] = KMIG[sp][b][RN_id];
-						Migration[spmig][i][b][DEN_id] = KMIG[sp][b][DEN_id] / done_itA;
+						Migration[sp][i][b][SN_id] = KMIG[sp][b][SN_id];
+						Migration[sp][i][b][RN_id] = KMIG[sp][b][RN_id];
+						Migration[sp][i][b][DEN_id] = KMIG[sp][b][DEN_id] / done_itA;
 
 						if (KMIG[sp][b][DEN_id] > 0)
 							warn("%s-%d added %e to Migration array %d (ok if migrants are supposed to be outside model at run start)\n",
@@ -1214,12 +1213,12 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
  *	TODO: Check if this can be called from within Ecology_init.
  */
 void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
-	int ij, k, n, sp, age_mat, spmig, flag_sp, sp_stock_type, stock_id, nreg, ns, sn, rn, den, mid, maxij, give_warn, alert_msg, fished_chrt;
+	int ij, k, n, sp, age_mat, flag_sp, sp_stock_type, stock_id, nreg, ns, sn, rn, den, mid, maxij, give_warn, alert_msg, fished_chrt;
 	int ncells = bm->nbox;
 	int totnum = bm->K_num_tot_sp + 1; // The +1 is for DIN
 	int nstock = bm->K_num_stocks_per_sp;
-	FPTYPE sp_abund, diffs, sumstock, regtot;
-	FPTYPE reScaleValue = 0;
+	double sp_abund, diffs, sumstock, regtot;
+	double reScaleValue = 0;
 	int fgIndex, cohort, localised_recruit;
   int vertebratesActive = FALSE;
 
@@ -1339,8 +1338,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 						}
 					}
 
-					spmig = sp;
-					for (k = 0; k < 3; k++) {
+					for (k = 0; k < FunctGroupArray[sp].speciesParams[num_migrate_id]; k++) {
 						bm->totbiom[sp] += MigrateIO[sp][mid][k][FSM_id] * (Migration[sp][k][n][DEN_id] * (Migration[sp][k][n][SN_id]
 								+ Migration[sp][k][n][RN_id]));
 						sp_abund += Migration[sp][k][n][DEN_id];
@@ -1352,31 +1350,31 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 						bm->calcNstartPerPred[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * Migration[sp][k][n][DEN_id];
 
-						if (Migration[spmig][k][n][DEN_id] > bm->min_dens) {
+						if (Migration[sp][k][n][DEN_id] > bm->min_dens) {
 
 							if (bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))) {
-								fprintf(llogfp, "mig %d, MigSN-%d: %e (min: %e, max: %e) MigRN-%d %e MigDEN-%d %e\n", k, n, Migration[spmig][k][n][SN_id],
-										sizeMinMax[min_SN_id], sizeMinMax[max_SN_id], n, Migration[spmig][k][n][RN_id], n, Migration[spmig][k][n][DEN_id]);
+								fprintf(llogfp, "mig %d, MigSN-%d: %e (min: %e, max: %e) MigRN-%d %e MigDEN-%d %e\n", k, n, Migration[sp][k][n][SN_id],
+										sizeMinMax[min_SN_id], sizeMinMax[max_SN_id], n, Migration[sp][k][n][RN_id], n, Migration[sp][k][n][DEN_id]);
 							}
 
 							/* Check minimum SN */
-							if (Migration[spmig][k][n][SN_id] < sizeMinMax[min_SN_id])
-								sizeMinMax[min_SN_id] = Migration[spmig][k][n][SN_id];
+							if (Migration[sp][k][n][SN_id] < sizeMinMax[min_SN_id])
+								sizeMinMax[min_SN_id] = Migration[sp][k][n][SN_id];
 							/* Check maximum SN */
-							if (Migration[spmig][k][n][SN_id] > sizeMinMax[max_SN_id])
-								sizeMinMax[max_SN_id] = Migration[spmig][k][n][SN_id];
+							if (Migration[sp][k][n][SN_id] > sizeMinMax[max_SN_id])
+								sizeMinMax[max_SN_id] = Migration[sp][k][n][SN_id];
 							/* Check minimum RN */
-							if (Migration[spmig][k][n][RN_id] < sizeMinMax[min_RN_id])
-								sizeMinMax[min_RN_id] = Migration[spmig][k][n][RN_id];
+							if (Migration[sp][k][n][RN_id] < sizeMinMax[min_RN_id])
+								sizeMinMax[min_RN_id] = Migration[sp][k][n][RN_id];
 							/* Check maximum RN */
-							if (Migration[spmig][k][n][RN_id] > sizeMinMax[max_RN_id])
-								sizeMinMax[max_RN_id] = Migration[spmig][k][n][RN_id];
+							if (Migration[sp][k][n][RN_id] > sizeMinMax[max_RN_id])
+								sizeMinMax[max_RN_id] = Migration[sp][k][n][RN_id];
 						}
 
 						/**/
 						if (bm->debug && ((bm->debug > debug_stock) && ((sp == bm->which_check) || (sp > bm->K_num_tot_sp)))) {
 							fprintf(llogfp, "%s mig %d, MigSN-%d: %e MigRN-%d %e MigDEN-%d %e (%d, %d, %d, %d)\n", FunctGroupArray[sp].groupCode, k, n,
-									Migration[spmig][k][n][SN_id], n, Migration[spmig][k][n][RN_id], n, Migration[spmig][k][n][DEN_id], bm->debug, debug_stock,
+									Migration[sp][k][n][SN_id], n, Migration[sp][k][n][RN_id], n, Migration[sp][k][n][DEN_id], bm->debug, debug_stock,
 									sp, bm->which_check);
 						}
 						/**/
@@ -1479,11 +1477,10 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 		printf("%s is largest vertebrate (at %e kg)\n", FunctGroupArray[bm->largeID].groupCode, bm->largesize * bm->X_CN * mg_2_kg);
 	}
 
-	spmig = -1;
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		if (FunctGroupArray[fgIndex].isVertebrate == FALSE && FunctGroupArray[fgIndex].isMobile == TRUE && FunctGroupArray[fgIndex].sp_geo_move == TRUE) {
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
-				for (k = 0; k < 3; k++) {
+				for (k = 0; k < FunctGroupArray[fgIndex].speciesParams[num_migrate_id]; k++) {
 					bm->totbiom[fgIndex] += MigrateIO[fgIndex][cohort][k][FSM_id] * Migration[fgIndex][k][cohort][DEN_id];
 				}
 			}
@@ -1575,7 +1572,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 						give_warn = 0;
 						alert_msg = 1;
 					}
-					for (k = 0; k < 3; k++) {
+					for (k = 0; k < FunctGroupArray[sp].speciesParams[num_migrate_id]; k++) {
 						if (Migration[sp][k][0][DEN_id] > 1.0) {
 							give_warn = 0;
 							alert_msg = 1;
@@ -1885,7 +1882,7 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 	totalNumberDiagVars = numdiagvar + numfstatvar;
 
 	/* Build global vectors ******************************************************************
-	 Using sjwlib routines for FPTYPEs and ints but spell it out in standard c for Name case */
+	 Using sjwlib routines for doubles and ints but spell it out in standard c for Name case */
 
 	/* Now those for the eco libraries */
 	Fluxflag = (int *) i_alloc1d(totalNumberDynVars);
@@ -1949,10 +1946,10 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	 */
 
 	/* Arrays - listed in alphabetical order for ease of access */
-	//adults_spawning = (FPTYPE *) alloc1d(nstock);
+	//adults_spawning = (double *) alloc1d(nstock);
 
 	Age_Now = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
-	AGE_stock_struct_prop = (FPTYPE ***) alloc3d(nstock, ncohorts, bm->K_num_tot_sp);
+	AGE_stock_struct_prop = (double ***) alloc3d(nstock, ncohorts, bm->K_num_tot_sp);
 
 	bm->agingMIG = Util_Alloc_Init_2D_Double(ncohorts, bm->K_num_tot_sp, 0.0);
 
@@ -1968,10 +1965,10 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	DIET_check = Util_Alloc_Init_3D_Int(3, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
 	EndDay = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	EndDayOld = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
-	EATINGinfo = (FPTYPE **) alloc2d(3, bm->K_num_tot_sp + 2);
+	EATINGinfo = (double **) alloc2d(3, bm->K_num_tot_sp + 2);
 
-	FEEDinfo = (FPTYPE **) alloc2d(3, bm->K_num_tot_sp + 2);
-	GRAZEinfo = (FPTYPE **) alloc2d(3, bm->K_num_tot_sp + 2);
+	FEEDinfo = (double **) alloc2d(3, bm->K_num_tot_sp + 2);
+	GRAZEinfo = (double **) alloc2d(3, bm->K_num_tot_sp + 2);
 
 	init_stock_struct_prop = Util_Alloc_Init_3D_Double(nstock, ncohorts, bm->K_num_tot_sp, 0.0);
 	initDATES = (int **) i_alloc2d(K_num_agecheck_id, bm->K_num_tot_sp);
@@ -1992,10 +1989,10 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	num_recruits = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->wcnz, bm->nbox, 0.0);
 	num_recruits_old = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->wcnz, bm->nbox, 0.0);
 
-	PREYinfo = (FPTYPE **) alloc2d(3, bm->K_num_tot_sp + 2);
+	PREYinfo = (double **) alloc2d(3, bm->K_num_tot_sp + 2);
 	prop_mig = Util_Alloc_Init_3D_Double(3, ncohorts, bm->K_num_tot_sp, 0.0);
 
-	//ratioA = (FPTYPE *)alloc1d(bm->K_num_fisheries);
+	//ratioA = (double *)alloc1d(bm->K_num_fisheries);
 	readytospawn = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	recover_help = Util_Alloc_Init_2D_Int(2, bm->K_num_tot_sp, 0);
 	recover_help_set = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
@@ -2003,40 +2000,40 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	RecruitPeriod = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	RecruitPeriodOld = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 
-	recVERTpopratio = (FPTYPE ***) alloc3d(bm->maxspage, bm->K_num_tot_sp, nstock);
+	recVERTpopratio = (double ***) alloc3d(bm->maxspage, bm->K_num_tot_sp, nstock);
 	bm->regID = Util_Alloc_Init_1D_Int(bm->nbox, 0);
 	bm->reg_prop = Util_Alloc_Init_2D_Double(bm->K_num_reg, ntotsp + 1, 0.0);
 	roc = Util_Alloc_Init_2D_Double(ncohorts, ncells, 0.0);
 
 	//	if(Schange_max_num > 0)
-	//		Schange = (FPTYPE **)alloc2d(3, Schange_max_num);
+	//		Schange = (double **)alloc2d(3, Schange_max_num);
 	shiftVERT = Util_Alloc_Init_3D_Double(3, ncohorts, bm->K_num_tot_sp, 0.0);
 	shiftVERTON = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	sizeMinMax = Util_Alloc_Init_1D_Double(4, 0.0);
 	//sp_amt = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
 	Spawn_Now = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 
-	spSTOCKprop = (FPTYPE **) alloc2d(ncohorts, nstock);
+	spSTOCKprop = (double **) alloc2d(ncohorts, nstock);
 	StartDay = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	StartDayOld = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	starve_vert = Util_Alloc_Init_2D_Int(ncells, bm->K_num_tot_sp, 0);
-	bm->stock_struct_prop = (FPTYPE ***) alloc3d(nstock, ncohorts, bm->K_num_tot_sp);
-	stock_prop = (FPTYPE **) alloc2d(nstock, bm->K_num_tot_sp);
-	sumSTOCK = (FPTYPE **) alloc2d(bm->maxspage, nstock);
+	bm->stock_struct_prop = (double ***) alloc3d(nstock, ncohorts, bm->K_num_tot_sp);
+	stock_prop = (double **) alloc2d(nstock, bm->K_num_tot_sp);
+	sumSTOCK = (double **) alloc2d(bm->maxspage, nstock);
 
-	tempdistrib = (FPTYPE **) alloc2d(2, bm->wcnz);
-	bm->tempVERTpopratio = (FPTYPE ****) alloc4d(bm->maxspage, ncohorts, bm->K_num_tot_sp, nstock);
+	tempdistrib = (double **) alloc2d(2, bm->wcnz);
+	bm->tempVERTpopratio = (double ****) alloc4d(bm->maxspage, ncohorts, bm->K_num_tot_sp, nstock);
 	bm->totbiom = Util_Alloc_Init_1D_Double(ntotsp + 1, 0.0);
-	tot_SSB = (FPTYPE *) alloc1d(ntotsp + 1); // Use same size as totbiom as can initialise it quickly
+	tot_SSB = (double *) alloc1d(ntotsp + 1); // Use same size as totbiom as can initialise it quickly
 	//totboxden = Util_Alloc_Init_1D_Double(ncohorts, 0.0);
 	totden = Util_Alloc_Init_2D_Double(ncohorts, bm->K_num_tot_sp, 0.0);
-	//tot_new_mat = (FPTYPE *)alloc1d(ncohorts);
+	//tot_new_mat = (double *)alloc1d(ncohorts);
 	//totprop_mig = Util_Alloc_Init_2D_Double(ncohorts,bm->K_num_tot_sp, 0.0);
 	totrecruit = Util_Alloc_Init_2D_Double(nstock, bm->K_num_tot_sp, 0.0);
-	tot_yoy = (FPTYPE **) alloc2d(nstock, bm->K_num_tot_sp);
+	tot_yoy = (double **) alloc2d(nstock, bm->K_num_tot_sp);
 	//totroc = Util_Alloc_Init_1D_Double(ncohorts, 0.0);
 
-	Vchange = (FPTYPE ***) alloc3d(2, bm->wcnz, Vchange_max_num);
+	Vchange = (double ***) alloc3d(2, bm->wcnz, Vchange_max_num);
 
 	Wrap = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	WrapOld = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
@@ -2058,7 +2055,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 void Init_Population_Ratios(MSEBoxModel *bm) {
 	int i, k, ij, b;
 	int sp, update_popratio;
-	FPTYPE totsum;
+	double totsum;
 	int stock_id, diff, relk;
 
 	/* Do the actual initial allocations. If no popratios readin then simply assign numbers
@@ -2156,7 +2153,7 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
  */
 static void Setup_Invade(MSEBoxModel *bm) {
 	int b, chkbox, nb, ndist, k, sp_move;
-	FPTYPE xdiff = 0.0, ydiff = 0.0, avgdist = 0.0, basedt = 0.0, dt = 0.0, dist_step1 = 0.0, maxdist = 0.0, nsteps = 0.0;
+	double xdiff = 0.0, ydiff = 0.0, avgdist = 0.0, basedt = 0.0, dt = 0.0, dist_step1 = 0.0, maxdist = 0.0, nsteps = 0.0;
 
 	/* Don't bother setting things up if never invading or can't spread as have zero speed */
 	if ((bm->invading_sp_model == no_invader) || (!bm->InvaderSpeed))
@@ -2290,7 +2287,7 @@ static void Free_HomeRange_Structures(MSEBoxModel *bm) {
  */
 static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 	int b, sp, sp_ddepend_move, n, den, k, bb, chkbox, idnum, ij, nij, rij, last_checked, new_checked, more_to_do, sides_covered, start_box, surrounded;
-	FPTYPE totarea = 0.0, dist = 0.0;
+	double totarea = 0.0, dist = 0.0;
 	int *connected;
 	connected = Util_Alloc_Init_1D_Int(bm->nbox, 0);
 
@@ -2475,8 +2472,8 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
 
 	for (b = 0; b < bm->nbox; b++) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			bm->boxes[b].HomeRangeInfo[sp].rangewgt = (FPTYPE *) alloc1d(bm->boxes[b].HomeRangeInfo[sp].n);
-			bm->boxes[b].HomeRangeInfo[sp].rangenum = (FPTYPE **) alloc2d(bm->boxes[b].HomeRangeInfo[sp].n, FunctGroupArray[sp].numCohorts);
+			bm->boxes[b].HomeRangeInfo[sp].rangewgt = (double *) alloc1d(bm->boxes[b].HomeRangeInfo[sp].n);
+			bm->boxes[b].HomeRangeInfo[sp].rangenum = (double **) alloc2d(bm->boxes[b].HomeRangeInfo[sp].n, FunctGroupArray[sp].numCohorts);
 
 			if (bm->boxes[b].type != BOUNDARY) {
 				/* Initialise the arrays */
@@ -2548,7 +2545,7 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
  */
 static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 	int sppred_id, predatorGuildID, preyGuildID, habitat, cohort;
-	FPTYPE prey_avail;
+	double prey_avail;
 
 	for (predatorGuildID = 0; predatorGuildID < bm->K_num_tot_sp; predatorGuildID++) {
 

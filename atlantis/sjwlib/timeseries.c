@@ -202,7 +202,7 @@ void tsSetDefaultGeoType(char *type) {
  * @param after index value just after time specified
  * @param frac fraction of time interval
  */
-void tsFindTime(TimeSeries *ts, FPTYPE t, int *before, int *after, FPTYPE *frac) {
+void tsFindTime(TimeSeries *ts, double t, int *before, int *after, double *frac) {
 	dfFindRecord(ts->df, t, before, after, frac);
 }
 
@@ -215,8 +215,8 @@ void tsFindTime(TimeSeries *ts, FPTYPE t, int *before, int *after, FPTYPE *frac)
  *
  * Calls quit() if something goes wrong.
  */
-FPTYPE tsEval(TimeSeries *ts, int id, FPTYPE t) {
-	FPTYPE ans;
+double tsEval(TimeSeries *ts, int id, double t) {
+	double ans;
 
 	/* As no rewinding specified, assume none wanted */
 	ans = tsEvalR(ts, id, t, 0);
@@ -224,16 +224,16 @@ FPTYPE tsEval(TimeSeries *ts, int id, FPTYPE t) {
 	return ans;
 }
 
-FPTYPE tsEvalR(TimeSeries *ts, int id, FPTYPE t, int rwindid) {
+double tsEvalR(TimeSeries *ts, int id, double t, int rwindid) {
 	Variable *v;
-	FPTYPE newt = t;
+	double newt = t;
 
 	if (ts == NULL)
 		quit("tsEval: NULL TimeSeries pointer\n");
 
 	v = dfGetVariable(ts->df, id);
 	if (v == NULL)
-		quit("tsEval: No variable corresponding to id = %d\n", id);
+		quit("tsEval: No variable corresponding to id = %d in file %s\n", id, ts->name);
 
 	if (rwindid && (dfFindTime(ts->df, t, rwindid, &newt) == 1)) {
 		return dfEval(ts->df, v, newt);
@@ -241,7 +241,7 @@ FPTYPE tsEvalR(TimeSeries *ts, int id, FPTYPE t, int rwindid) {
 		return dfEval(ts->df, v, t);
 }
 
-FPTYPE tsEvalEx(TimeSeries *ts, int id, FPTYPE t)
+double tsEvalEx(TimeSeries *ts, int id, double t)
 /* When do not want interpolation */
 {
 	Variable *v;
@@ -267,23 +267,23 @@ FPTYPE tsEvalEx(TimeSeries *ts, int id, FPTYPE t)
  *
  * Calls quit() if something goes wrong.
  */
-FPTYPE tsEvalXY(TimeSeries *ts, int id, FPTYPE t, FPTYPE x, FPTYPE y) {
+double tsEvalXY(TimeSeries *ts, int id, double t, double x, double y) {
 
-	FPTYPE ans;
+	double ans;
 
 	/* As no rewinding specified, assume none wanted */
 	ans = tsEvalXYR(ts, id, t, x, y, 0);
 	return ans;
 }
 
-FPTYPE tsEvalXYR(TimeSeries *ts, int id, FPTYPE t, FPTYPE x, FPTYPE y, int rwindid) {
+double tsEvalXYR(TimeSeries *ts, int id, double t, double x, double y, int rwindid) {
 	Datafile *df = ts->df;
 	Variable *v = dfGetVariable(df, id);
-	FPTYPE coords[MAXNUMCOORDS];
+	double coords[MAXNUMCOORDS];
 	int i;
 	int nc = 0;
 	int *coordtypes = NULL;
-	FPTYPE newt = t;
+	double newt = t;
 
 	if (v == NULL)
 		quit("tsEvalXY: Invalid variable id specified (%d).\n", id);
@@ -418,8 +418,8 @@ FPTYPE tsEvalXYR(TimeSeries *ts, int id, FPTYPE t, FPTYPE x, FPTYPE y, int rwind
  *
  * Calls quit() if something goes wrong.
  */
-FPTYPE tsEvalXYZ(TimeSeries *ts, int id, FPTYPE t, FPTYPE x, FPTYPE y, FPTYPE z) {
-	FPTYPE ans;
+double tsEvalXYZ(TimeSeries *ts, int id, double t, double x, double y, double z) {
+	double ans;
 
 	/* As no rewinding specified, assume none wanted */
 	ans = tsEvalXYZR(ts, id, t, x, y, z, 0);
@@ -428,14 +428,14 @@ FPTYPE tsEvalXYZ(TimeSeries *ts, int id, FPTYPE t, FPTYPE x, FPTYPE y, FPTYPE z)
 
 }
 
-FPTYPE tsEvalXYZR(TimeSeries *ts, int id, FPTYPE t, FPTYPE x, FPTYPE y, FPTYPE z, int rwindid) {
+double tsEvalXYZR(TimeSeries *ts, int id, double t, double x, double y, double z, int rwindid) {
 	Datafile *df = ts->df;
 	Variable *v = dfGetVariable(df, id);
-	FPTYPE coords[MAXNUMCOORDS];
+	double coords[MAXNUMCOORDS];
 	int i;
 	int nc = 0;
 	int *coordtypes = NULL;
-	FPTYPE newt = t;
+	double newt = t;
 
 	if (v == NULL)
 		quit("tsEvalXYZ: Invalid variable id specified (%d).\n", id);
@@ -496,9 +496,9 @@ FPTYPE tsEvalXYZR(TimeSeries *ts, int id, FPTYPE t, FPTYPE x, FPTYPE y, FPTYPE z
  * @param tstop Upper end of range to check.
  * @return non-zero value if successful.
  */
-int tsMultiCheck(int ntsfiles, TimeSeries *tsfiles, char *var, FPTYPE tstart, FPTYPE tstop) {
-	FPTYPE f_tstart = 1e300;
-	FPTYPE f_tstop = -1e300;
+int tsMultiCheck(int ntsfiles, TimeSeries *tsfiles, char *var, double tstart, double tstop) {
+	double f_tstart = 1e300;
+	double f_tstop = -1e300;
 	int found_var = 0;
 
 	if (ntsfiles > 0) {
@@ -543,7 +543,7 @@ int tsMultiCheck(int ntsfiles, TimeSeries *tsfiles, char *var, FPTYPE tstart, FP
  * @param z z value
  * @return non-zero value if successful.
  */
-FPTYPE tsMultiEvalXYZ(int ntsfiles, TimeSeries *tsfiles, char *var, FPTYPE t, FPTYPE x, FPTYPE y, FPTYPE z) {
+double tsMultiEvalXYZ(int ntsfiles, TimeSeries *tsfiles, char *var, double t, double x, double y, double z) {
 	if (ntsfiles > 0) {
 		int i;
 		int lastvalidindex = -1;

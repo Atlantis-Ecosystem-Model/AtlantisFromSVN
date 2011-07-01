@@ -26,8 +26,8 @@
 #include "sjwlib.h"
 
 /* local prototypes */
-FPTYPE df_interp_1d_inv_weight(Datafile *df, Variable *v, int record, FPTYPE coords[]);
-FPTYPE df_interp_linear(Datafile *df, Variable *v, int record, FPTYPE coords[]);
+double df_interp_1d_inv_weight(Datafile *df, Variable *v, int record, double coords[]);
+double df_interp_linear(Datafile *df, Variable *v, int record, double coords[]);
 
 /** Evaluate a zero dimension datafile variable for
  * a particular record value.
@@ -39,11 +39,11 @@ FPTYPE df_interp_linear(Datafile *df, Variable *v, int record, FPTYPE coords[]);
  *
  * @see quit() If anything goes wrong.
  */
-FPTYPE dfEval(Datafile *df, Variable *v, FPTYPE r) {
-	FPTYPE frac;
+double dfEval(Datafile *df, Variable *v, double r) {
+	double frac;
 	int before;
 	int after;
-	FPTYPE val;
+	double val;
 
 	/* Sanity checks */
 	if (df == NULL)
@@ -79,11 +79,11 @@ FPTYPE dfEval(Datafile *df, Variable *v, FPTYPE r) {
 	return (val);
 }
 
-FPTYPE dfEvalEx(Datafile *df, Variable *v, FPTYPE r) {
-	FPTYPE frac;
+double dfEvalEx(Datafile *df, Variable *v, double r) {
+	double frac;
 	int before;
 	int after;
-	FPTYPE val;
+	double val;
 
 	/* Sanity checks */
 	if (df == NULL)
@@ -131,8 +131,8 @@ FPTYPE dfEvalEx(Datafile *df, Variable *v, FPTYPE r) {
  * @see dfGetCoordIds
  * @see quit() If anything goes wrong.
  */
-FPTYPE dfEvalCoords(Datafile *df, Variable *v, FPTYPE r, FPTYPE coords[]) {
-	FPTYPE val = 0.0;
+double dfEvalCoords(Datafile *df, Variable *v, double r, double coords[]) {
+	double val = 0.0;
 
 	/* Sanity checks */
 	if (df == NULL)
@@ -145,8 +145,8 @@ FPTYPE dfEvalCoords(Datafile *df, Variable *v, FPTYPE r, FPTYPE coords[]) {
 	} else {
 		int i;
 		int r0, r1;
-		FPTYPE rfrac;
-		FPTYPE recvals[2];
+		double rfrac;
+		double recvals[2];
 		CoordinateSystem *cs = v->csystem;
 		int nc = 0;
 		int nd = 0;
@@ -215,22 +215,22 @@ FPTYPE dfEvalCoords(Datafile *df, Variable *v, FPTYPE r, FPTYPE coords[]) {
  to evaluate time series repeatedly at a fairly small set of points.
  For now, I haven't time to do this.
  */
-FPTYPE df_interp_1d_inv_weight(Datafile *df, Variable *v, int record, FPTYPE coords[]) {
+double df_interp_1d_inv_weight(Datafile *df, Variable *v, int record, double coords[]) {
 	int i, j;
 	int dsize = df->dimensions[v->dimids[0]].size;
 	int nc = dfGetNumCoordinates(df, v);
 	int *coordids = dfGetCoordIds(df, v);
-	FPTYPE div = 0.0;
-	FPTYPE sum = 0.0;
-	FPTYPE *d = VAR_1D(v)[record - v->start_record];
+	double div = 0.0;
+	double sum = 0.0;
+	double *d = VAR_1D(v)[record - v->start_record];
 	Variable *vars = df->variables;
 
 	/* Calculate weighted sum of all data points */
 	for (i = 0; i < dsize; ++i) {
-		FPTYPE dist = 0.0;
+		double dist = 0.0;
 
 		for (j = 0; j < nc; ++j) {
-			FPTYPE dx = VAR_1D(&vars[coordids[j]])[0][i] - coords[j];
+			double dx = VAR_1D(&vars[coordids[j]])[0][i] - coords[j];
 			dist += dx * dx;
 		}
 
@@ -248,15 +248,15 @@ FPTYPE df_interp_1d_inv_weight(Datafile *df, Variable *v, int record, FPTYPE coo
  Routine to interpolate grid spatial data using a simple bilinear-like
  interpolation scheme.
  */
-FPTYPE df_interp_linear(Datafile *df, Variable *v, int record, FPTYPE coords[]) {
+double df_interp_linear(Datafile *df, Variable *v, int record, double coords[]) {
 	int i, j;
-	FPTYPE val = 0.0;
-	FPTYPE indices[MAXNUMDIMS];
+	double val = 0.0;
+	double indices[MAXNUMDIMS];
 	int nd = dfGetNumDimensions(df, v);
 	int *dimids = dfGetDimIds(df, v);
 
 	if (dfCoordsToIndices(df, v, coords, indices) == nd) {
-		FPTYPE findices[MAXNUMDIMS];
+		double findices[MAXNUMDIMS];
 		int iindices[MAXNUMDIMS];
 		int corner[MAXNUMDIMS];
 		int coffsets[MAXNUMDIMS * MAXNUMDIMS - 1][MAXNUMDIMS];
@@ -283,7 +283,7 @@ FPTYPE df_interp_linear(Datafile *df, Variable *v, int record, FPTYPE coords[]) 
 			if (findices[i] < 0)
 				findices[i] = 0.0;
 			if (findices[i] > dsize[i])
-				findices[i] = (FPTYPE) dsize[i];
+				findices[i] = (double) dsize[i];
 			iindices[i] = (int) floor(findices[i]);
 			findices[i] -= iindices[i];
 		}
@@ -296,7 +296,7 @@ FPTYPE df_interp_linear(Datafile *df, Variable *v, int record, FPTYPE coords[]) 
 		/* Now step though all of the corners and perform
 		 * the linear interpolation */
 		for (j = 0; j < ncorners; ++j) {
-			FPTYPE term = 1.0;
+			double term = 1.0;
 			for (i = 0; i < nd; ++i) {
 				corner[i] = iindices[i] + coffsets[j][i];
 				if (corner[i] > dsize[i])

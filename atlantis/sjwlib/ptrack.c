@@ -40,7 +40,7 @@
   */
 void
 readparticles(char *name, int rec, long int *np, Particle **p,
-	      FPTYPE *t, char *t_units, int *ndump)
+	      double *t, char *t_units, int *ndump)
 {
     int fid;
     int ndims;       /* Number of dimensions */
@@ -59,7 +59,7 @@ readparticles(char *name, int rec, long int *np, Particle **p,
     int y_vid;
     int z_vid;
     int f_vid;
-    FPTYPEINPUT *b;
+    doubleINPUT *b;
     short *f;
     size_t nrec;
 
@@ -151,9 +151,9 @@ readparticles(char *name, int rec, long int *np, Particle **p,
     start[0] = rec;
     count[0] = 1;
     if( t )
-	nc_get_vara_double(fid,t_vid,start,count, (FPTYPEINPUT *)b);
+	nc_get_vara_double(fid,t_vid,start,count, (doubleINPUT *)b);
     for(n = 0; n < rec; n++){
-    	t[n] = (FPTYPE)b[n];
+    	t[n] = (double)b[n];
     }
     if( t_units )
 	nc_get_att_text(fid,t_vid,"units",t_units);
@@ -163,15 +163,15 @@ readparticles(char *name, int rec, long int *np, Particle **p,
     f = s_alloc1d(*np);
     start[0] = rec; start[1] = 0;
     count[0] = 1; count[1] = *np;
-    nc_get_vara_double(fid,x_vid,start,count, (FPTYPEINPUT *)b);
+    nc_get_vara_double(fid,x_vid,start,count, (doubleINPUT *)b);
     for(n=0; n<*np; n++)
-	(*p)[n].e1 = (FPTYPE)b[n];
-    nc_get_vara_double(fid,y_vid,start,count, (FPTYPEINPUT *)b);
+	(*p)[n].e1 = (double)b[n];
+    nc_get_vara_double(fid,y_vid,start,count, (doubleINPUT *)b);
     for(n=0; n<*np; n++)
-	(*p)[n].e2 = (FPTYPE)b[n];
-    nc_get_vara_double(fid,z_vid,start,count,(FPTYPEINPUT *)b);
+	(*p)[n].e2 = (double)b[n];
+    nc_get_vara_double(fid,z_vid,start,count,(doubleINPUT *)b);
     for(n=0; n<*np; n++)
-	(*p)[n].e3 =(FPTYPE) b[n];
+	(*p)[n].e3 =(double) b[n];
     nc_get_vara_short(fid,f_vid,start,count,f);
     for(n=0; n<*np; n++)
 	(*p)[n].flag = f[n];
@@ -236,9 +236,9 @@ int createptfile(char *name, long int np, char *t_units)
   * @param p array of particles to write.
   */
 void
-writeparticles(int fid, int rec, FPTYPE t, long int np, Particle *p)
+writeparticles(int fid, int rec, double t, long int np, Particle *p)
 {
-	FPTYPEINPUT *b;
+	doubleINPUT *b;
     short *f;
     size_t start[2];
     size_t count[2];
@@ -259,15 +259,15 @@ writeparticles(int fid, int rec, FPTYPE t, long int np, Particle *p)
     /* Transfer and write data */
     for(n=0; n<np; n++)
 	b[n] = p[n].e1;
-    nc_put_vara_double(fid,nc_varid(fid,"x"),start,count, (FPTYPEINPUT *)b);
+    nc_put_vara_double(fid,nc_varid(fid,"x"),start,count, (doubleINPUT *)b);
 
     for(n=0; n<np; n++)
 	b[n] = p[n].e2;
-    nc_put_vara_double(fid,nc_varid(fid,"y"),start,count,  (FPTYPEINPUT *)b);
+    nc_put_vara_double(fid,nc_varid(fid,"y"),start,count,  (doubleINPUT *)b);
 
     for(n=0; n<np; n++)
 	b[n] = p[n].e3;
-    nc_put_vara_double(fid,nc_varid(fid,"z"),start,count,  (FPTYPEINPUT *)b);
+    nc_put_vara_double(fid,nc_varid(fid,"z"),start,count,  (doubleINPUT *)b);
 
     for(n=0; n<np; n++)
 	f[n] = p[n].flag;

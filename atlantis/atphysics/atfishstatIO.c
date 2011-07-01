@@ -46,7 +46,7 @@
  variables:
 
  // A typical fisheries statistic entry
- FPTYPE Effort(t,b);                      // Effort values
+ double Effort(t,b);                      // Effort values
  Effort:bmtype = "statistics";          // This is a fisheries statistics variable
  Effort:units = "Hours";                // Units for Effort
  Effort:long_name = "Fisheries effort"; // Long name of Effort
@@ -160,7 +160,7 @@ void readBMFisheriesInfo(int fid, MSEBoxModel *bm) {
 	fprintf(stderr, "Read in %d fisheries statistics\n", bm->nfstat);
 
 	/* Allocate memory for fishstatics */
-	bm->fishstat = (FPTYPE **) alloc2d(bm->nfstat, bm->nbox);
+	bm->fishstat = (double **) alloc2d(bm->nfstat, bm->nbox);
 
 	/* Set up pointers to data from each box */
 	for (b = 0; b < bm->nbox; b++) {
@@ -193,7 +193,7 @@ void writeBMFisheriesInfo(int fid, MSEBoxModel *bm, int dtype) {
 	int dim[2];
 
 	/* set netCDF data type */
-	switch (sizeof(FPTYPE)) {
+	switch (sizeof(double)) {
 	case sizeof(double):
 	case sizeof(long double):
 		dt = NC_DOUBLE;
@@ -202,7 +202,7 @@ void writeBMFisheriesInfo(int fid, MSEBoxModel *bm, int dtype) {
 		dt = NC_FLOAT;
 		break;
 	default:
-		quit("writeBMFisheriesInfo: unknown FPTYPE\n");
+		quit("writeBMFisheriesInfo: unknown double\n");
 	}
 
 	/* Get dimension ids */
@@ -243,7 +243,7 @@ void writeBMFisheriesInfo(int fid, MSEBoxModel *bm, int dtype) {
  *********************************************************************/
 void writeBMFisheriesData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 	int i = 0;
-	FPTYPEINPUT *val;
+	doubleINPUT *val;
 	long start[2];
 	long count[2];
 
@@ -254,7 +254,7 @@ void writeBMFisheriesData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 	ncopts = NC_VERBOSE | NC_FATAL;
 
 	/* Allocate temporary storage for one statistics */
-	val = (FPTYPEINPUT *) alloc1dInput(bm->nbox);
+	val = (doubleINPUT *) alloc1dInput(bm->nbox);
 
 	/* Set indices for writing statistics */
 	start[0] = dump;
@@ -273,13 +273,13 @@ void writeBMFisheriesData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 			/* Get netCDF variable id */
 			vid = ncvarid(fid, bm->finfo[i].name);
 
-			/* Check FPTYPE compatibility */
-			if ((n = ncvarsize(fid, vid)) != sizeof(FPTYPEINPUT))
-				quit("writeBMFisheriesData: %s has %d bytes per value in file, code compiled with %d\n", bm->finfo[i].name, n, sizeof(FPTYPEINPUT));
+			/* Check double compatibility */
+			if ((n = ncvarsize(fid, vid)) != sizeof(doubleINPUT))
+				quit("writeBMFisheriesData: %s has %d bytes per value in file, code compiled with %d\n", bm->finfo[i].name, n, sizeof(doubleINPUT));
 
 			/* Get fisheries statistics from model storage */
 			for (b = 0; b < bm->nbox; b++) {
-				val[b] = (FPTYPEINPUT) bm->fishstat[b][i];
+				val[b] = (doubleINPUT) bm->fishstat[b][i];
 			}
 
 			/* Write data */
@@ -288,6 +288,6 @@ void writeBMFisheriesData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 	}
 
 	/* Free temporary storage */
-	free1dInput((FPTYPEINPUT *) val);
+	free1dInput((doubleINPUT *) val);
 
 }

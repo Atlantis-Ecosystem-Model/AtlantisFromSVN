@@ -42,17 +42,17 @@
   * @param h2 storage for h2 values
   */
 void gridmetric(
-FPTYPE **x,		/* grid x coordinates */
-FPTYPE **y,		/* grid y coordinates */
+double **x,		/* grid x coordinates */
+double **y,		/* grid y coordinates */
 long int nce1,		/* number of cells in e1 direction */
 long int nce2,		/* number of cells in e2 direction */
-FPTYPE **h1,		/* storage for h1 values */
-FPTYPE **h2		/* storage for h2 values */
+double **h1,		/* storage for h1 values */
+double **h2		/* storage for h2 values */
 )
 {
     long i,j;
-    FPTYPE dx;
-    FPTYPE dy;
+    double dx;
+    double dy;
 
     if( h1 != NULL ) {
         /* interior h1 values */
@@ -107,8 +107,8 @@ FPTYPE **h2		/* storage for h2 values */
   * @param h1 storage for h1 values
   * @param h2 storage for h2 values
   */
-void geog_gridmetric(FPTYPE **x, FPTYPE **y, int nce1, int nce2,
-                      FPTYPE **h1, FPTYPE **h2)
+void geog_gridmetric(double **x, double **y, int nce1, int nce2,
+                      double **h1, double **h2)
 {
     int i,j;
 

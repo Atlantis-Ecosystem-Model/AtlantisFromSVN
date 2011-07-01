@@ -161,7 +161,7 @@ extern "C" {
 #endif
 	/* prototype hypot for systems where absent */
 #ifndef _WIN32
-extern FPTYPE hypot(FPTYPE, FPTYPE);
+extern double hypot(double, double);
 #endif
 
 #ifdef _WIN32_WCE
@@ -216,18 +216,18 @@ extern FPTYPE hypot(FPTYPE, FPTYPE);
 
 #define USE_PROJUV 
 
-typedef struct { FPTYPE u, v; } projUV;
-typedef struct { FPTYPE r, i; }	COMPLEX;
+typedef struct { double u, v; } projUV;
+typedef struct { double r, i; }	COMPLEX;
 
 #ifndef PJ_LIB__
 #define XY projUV
 #define LP projUV
 #else
-typedef struct { FPTYPE x, y; }     XY;
-typedef struct { FPTYPE lam, phi; } LP;
+typedef struct { double x, y; }     XY;
+typedef struct { double lam, phi; } LP;
 #endif
 
-typedef union { FPTYPE  f; int  i; char *s; } PVALUE;
+typedef union { double  f; int  i; char *s; } PVALUE;
 struct PJconsts;
     
 struct PJ_LIST {
@@ -260,17 +260,17 @@ struct PJ_PRIME_MERIDIANS {
 };
 
 struct DERIVS {
-    FPTYPE x_l, x_p; /* derivatives of x for lambda-phi */
-    FPTYPE y_l, y_p; /* derivatives of y for lambda-phi */
+    double x_l, x_p; /* derivatives of x for lambda-phi */
+    double y_l, y_p; /* derivatives of y for lambda-phi */
 };
     
 struct FACTORS {
 	struct DERIVS der;
-	FPTYPE h, k;	/* meridinal, parallel scales */
-	FPTYPE omega, thetap;	/* angular distortion, theta prime */
-	FPTYPE conv;	/* convergence */
-	FPTYPE s;		/* areal scale factor */
-	FPTYPE a, b;	/* max-min scale error */
+	double h, k;	/* meridinal, parallel scales */
+	double omega, thetap;	/* angular distortion, theta prime */
+	double conv;	/* convergence */
+	double s;		/* areal scale factor */
+	double a, b;	/* max-min scale error */
 	int code;		/* info as to analytics, see following */
 };
 #define IS_ANAL_XL_YL 01	/* derivatives of lon analytic */
@@ -296,7 +296,7 @@ typedef struct PJconsts {
 	int geoc;   /* geocentric latitude flag */
         int is_latlong; /* proj=latlong ... not really a projection at all */
         int is_geocent; /* proj=geocent ... not really a projection at all */
-	FPTYPE
+	double
 		a,  /* major axis or radius if es==0 */
                 a_orig, /* major axis before any +proj related adjustment */
 		es, /* e ^ 2 */
@@ -311,9 +311,9 @@ typedef struct PJconsts {
 		to_meter, fr_meter; /* cartesian scaling */
     
         int     datum_type; /* PJD_UNKNOWN/3PARAM/7PARAM/GRIDSHIFT/WGS84 */
-        FPTYPE  datum_params[7];
-        FPTYPE  from_greenwich; /* prime meridian offset (in radians) */
-        FPTYPE  long_wrap_center; /* 0.0 for -180 to 180, actually in radians*/
+        double  datum_params[7];
+        double  from_greenwich; /* prime meridian offset (in radians) */
+        double  long_wrap_center; /* 0.0 for -180 to 180, actually in radians*/
         
 #ifdef PROJ_PARMS__
 PROJ_PARMS__
@@ -411,37 +411,37 @@ typedef struct _pj_gi {
 } PJ_GRIDINFO;
 
 /* procedure prototypes */
-FPTYPE dmstor(const char *, char **);
+double dmstor(const char *, char **);
 void set_rtodms(int, int);
-char *rtodms(char *, FPTYPE, int, int);
-FPTYPE adjlon(FPTYPE);
-FPTYPE aacos(FPTYPE), aasin(FPTYPE), asqrt(FPTYPE), aatan2(FPTYPE, FPTYPE);
+char *rtodms(char *, double, int, int);
+double adjlon(double);
+double aacos(double), aasin(double), asqrt(double), aatan2(double, double);
 PVALUE pj_param(paralist *, char *);
 paralist *pj_mkparam(char *);
-int pj_ell_set(paralist *, FPTYPE *, FPTYPE *);
+int pj_ell_set(paralist *, double *, double *);
 int pj_datum_set(paralist *, PJ *);
 int pj_prime_meridian_set(paralist *, PJ *);
 int pj_angular_units_set(paralist *, PJ *);
-FPTYPE *pj_enfn(FPTYPE);
-FPTYPE pj_mlfn(FPTYPE, FPTYPE, FPTYPE, FPTYPE *);
-FPTYPE pj_inv_mlfn(FPTYPE, FPTYPE, FPTYPE *);
-FPTYPE pj_qsfn(FPTYPE, FPTYPE, FPTYPE);
-FPTYPE pj_tsfn(FPTYPE, FPTYPE, FPTYPE);
-FPTYPE pj_msfn(FPTYPE, FPTYPE, FPTYPE);
-FPTYPE pj_phi2(FPTYPE, FPTYPE);
-FPTYPE pj_qsfn_(FPTYPE, PJ *);
-FPTYPE *pj_authset(FPTYPE);
-FPTYPE pj_authlat(FPTYPE, FPTYPE *);
+double *pj_enfn(double);
+double pj_mlfn(double, double, double, double *);
+double pj_inv_mlfn(double, double, double *);
+double pj_qsfn(double, double, double);
+double pj_tsfn(double, double, double);
+double pj_msfn(double, double, double);
+double pj_phi2(double, double);
+double pj_qsfn_(double, PJ *);
+double *pj_authset(double);
+double pj_authlat(double, double *);
 COMPLEX pj_zpoly1(COMPLEX, COMPLEX *, int);
 COMPLEX pj_zpolyd1(COMPLEX, COMPLEX *, int, COMPLEX *);
 FILE *pj_open_lib(char *, char *);
 
-int pj_deriv(LP, FPTYPE, PJ *, struct DERIVS *);
-int pj_factors(LP, PJ *, FPTYPE, struct FACTORS *);
+int pj_deriv(LP, double, PJ *, struct DERIVS *);
+int pj_factors(LP, PJ *, double, struct FACTORS *);
 
 struct PW_COEF {/* row coefficient structure */
     int m;		/* number of c coefficients (=0 for none) */
-    FPTYPE *c;	/* power coefficients */
+    double *c;	/* power coefficients */
 };
  
 /* Approximation structures and procedures */
@@ -452,7 +452,7 @@ typedef struct {	/* Chebyshev or Power series structure */
 	int mu, mv;		/* maximum cu and cv index (+1 for count) */
 	int power;		/* != 0 if power series, else Chebyshev */
 } Tseries;
-Tseries *mk_cheby(projUV, projUV, FPTYPE, projUV *, projUV (*)(projUV), int, int, int);
+Tseries *mk_cheby(projUV, projUV, double, projUV *, projUV (*)(projUV), int, int, int);
 projUV bpseval(projUV, Tseries *);
 projUV bcheval(projUV, Tseries *);
 projUV biveval(projUV, Tseries *);
@@ -478,10 +478,10 @@ PJ_GRIDINFO *pj_gridinfo_init( const char * );
 int pj_gridinfo_load( PJ_GRIDINFO * );
 void pj_gridinfo_free( PJ_GRIDINFO * );
 
-void *proj_mdist_ini(FPTYPE);
-FPTYPE proj_mdist(FPTYPE, FPTYPE, FPTYPE, const void *);
-FPTYPE proj_inv_mdist(FPTYPE, const void *);
-void *pj_gauss_ini(FPTYPE, FPTYPE, FPTYPE *,FPTYPE *);
+void *proj_mdist_ini(double);
+double proj_mdist(double, double, double, const void *);
+double proj_inv_mdist(double, const void *);
+void *pj_gauss_ini(double, double, double *,double *);
 LP pj_gauss(LP, const void *);
 LP pj_inv_gauss(LP, const void *);
 

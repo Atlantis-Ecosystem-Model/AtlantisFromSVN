@@ -193,7 +193,7 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		/* really shouldn't be including impacted species but had to to get vicMPA WDG to work */
-		if (FunctGroupArray[sp].isFished == TRUE) { // || FunctGroupArray[sp].isImpacted == TRUE) {
+		if (FunctGroupArray[sp].isFished == TRUE) {
 			for (n = 0; n < bm->K_num_fisheries; n++) {
 
 				bm->TripCatch[sp][n] += bm->Catch[ij][sp][n][nl];
@@ -233,7 +233,7 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 void Harvest_Update_Temp_Catch_Array(MSEBoxModel *bm, FILE *llogfp) {
 	int sp, n, ij, nl;
 	int d = bm->K_num_catchqueue - 1;
-	FPTYPE list_length = (FPTYPE) (bm->K_num_catchqueue);
+	double list_length = (double) (bm->K_num_catchqueue);
 
 	/* Obviously for the first k_length_catchqueue time steps you
 	 really not taking anything off the queue, just building it up,
@@ -345,9 +345,9 @@ void Harvest_Set_Fishery_Active(MSEBoxModel *bm, FILE *llogfp) {
  *	impacted by fishing and then determines the numbers caught and discarded.
  *	It incorporates fishing induced incidental mortality on fish and invertebrates.
  */
-int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, FPTYPE SC, FPTYPE RC, FPTYPE NUMS, FPTYPE **FishingRes,
-		FPTYPE *numsdead, FPTYPE *waste) {
-	FPTYPE w_on_a, li_a, li_b, wi, li, loadDetFC, FCtoDR, SPtoFC, fishing, age_catch, discards, Wgt, Dens, Biom, deadnums, age_discard, vert_scale,
+int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SC, double RC, double NUMS, double **FishingRes,
+		double *numsdead, double *waste) {
+	double w_on_a, li_a, li_b, wi, li, loadDetFC, FCtoDR, SPtoFC, fishing, age_catch, discards, Wgt, Dens, Biom, deadnums, age_discard, vert_scale,
 			gear_change_scale, discard_change_scale, survivors, quota, prop_dis_dead, flagrecfish, fishery_start, fishery_end, loadFC, mpa_losses;
 	int i, j, nf, sp, stage, age_mat, flagspfish,/* flagmanage, */flagimposecatch, boxkey_id;
 	int do_debug = 0, do_debug_dis = 0, do_debug_orig = 0, do_debug_dis_orig = 0, do_debug_econ = 0, do_debug_econ_orig = 0;
@@ -372,6 +372,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 		} else
 			do_debug_econ_orig = 0;
 	}
+
 	//fprintf(llogfp,"Time: %e, %s, do_debug_orig: %d (debug: %d which_check: %s, checkbox: %d, checkstart: %e, checkstop: %e\n",
 	//	bm->dayt, bm->spNAME[guildcase], do_debug_orig, bm->debug, bm->spNAME[bm->which_check], bm->checkbox, bm->checkstart, bm->checkstop);
 
@@ -631,7 +632,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 
 static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, int check1, int check2, int check3, int check4) {
 
-	FPTYPE newvalue;
+	double newvalue;
 	int sp_likeREEF, sp_likeFLAT, sp_likeSOFT, sp_likeCANYON;
 	int FC_likeREEF, FC_likeFLAT, FC_likeSOFT, FC_likeCANYON;
 
@@ -1378,7 +1379,7 @@ static void Habitat_Overlap(MSEBoxModel *bm, int b, int sp, int stage, int nf, i
 void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp) {
 	int stage, nf, sp_likeREEF, sp_likeFLAT, sp_likeCANYON, FC_likeREEF, FC_likeFLAT, FC_likeCANYON, sp, check1, check2, check3, check4, sp_likeSOFT,
 			FC_likeSOFT;
-	FPTYPE prop_reef, prop_flat, prop_soft, prop_canyon, prop_access;
+	double prop_reef, prop_flat, prop_soft, prop_canyon, prop_access;
 
 	if (verbose > 1)
 		printf("Determine basic habitat overlap\n");
@@ -1473,7 +1474,7 @@ void Basic_Habitat_Overlap(MSEBoxModel *bm, int b, FILE *llogfp) {
  *	Adjust total area effected by fishing to reflect changes in actual area fished.
  */
 void Harvest_Update_Habitat_Overlap(MSEBoxModel *bm, int b) {
-	FPTYPE P_scale, P_orig, newP;
+	double P_scale, P_orig, newP;
 	int stage, nf, sp;
 
 	if (verbose > 1)
@@ -1515,7 +1516,7 @@ void Harvest_Update_Habitat_Overlap(MSEBoxModel *bm, int b) {
  */
 void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 	int ij, sp, pid, n, k, nf, sn, rn, den, age_mat, stage;
-	FPTYPE spbiom, q, spfishing, swept_area, vertdistrib, FCpressure, sel, loadDetFC;
+	double spbiom, q, spfishing, swept_area, vertdistrib, FCpressure, sel, loadDetFC;
 
 	/* Initialise values */
 	for (ij = 0; ij < bm->nbox; ij++) {
@@ -1640,10 +1641,10 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 	return;
 }
 
-FPTYPE Get_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, FPTYPE li, int sel_curve, FPTYPE addlsm, FPTYPE addsigma) {
+double Get_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double li, int sel_curve, double addlsm, double addsigma) {
 
-	FPTYPE sel, sel_b, sel_lsm, step1, step2;
-	FPTYPE sel_sigma, sel1, sel2;
+	double sel, sel_b, sel_lsm, step1, step2;
+	double sel_sigma, sel1, sel2;
 
 	switch (sel_curve) {
 	case q_const_id: /* Group specific constant */
@@ -1798,7 +1799,7 @@ int Harvest_Get_Num_Gear_Changes(MSEBoxModel *bm, int nf, FILE *llogfp) {
  *
  *
  */
-void Harvest_Update_Total_Catch(MSEBoxModel *bm, FPTYPE *FishTracers, int habitat, FILE *llogfp) {
+void Harvest_Update_Total_Catch(MSEBoxModel *bm, double *FishTracers, int habitat, FILE *llogfp) {
 
 	int guild, nf, cohort;
 
@@ -1890,9 +1891,9 @@ void Harvest_Update_Total_Catch(MSEBoxModel *bm, FPTYPE *FishTracers, int habita
  *
  *
  */
-void Harvest_Scale_Q(MSEBoxModel *bm, int species, int fishery, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp) {
-	FPTYPE ****tempArray;
-	FPTYPE ****tempArrayPointer;
+void Harvest_Scale_Q(MSEBoxModel *bm, int species, int fishery, double start, double period, double mult, FILE *llogfp) {
+	double ****tempArray;
+	double ****tempArrayPointer;
 
 	/* Make sure this species and fishery combination is scaled */
 	bm->SP_FISHERYprms[species][fishery][flagQchange_id] = TRUE;
@@ -1931,9 +1932,9 @@ void Harvest_Scale_Q(MSEBoxModel *bm, int species, int fishery, FPTYPE start, FP
  *
  *
  */
-void Harvest_Scale_mFC(MSEBoxModel *bm, int species, int fishery, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp) {
-	FPTYPE ****tempArray;
-	FPTYPE ****tempArrayPointer;
+void Harvest_Scale_mFC(MSEBoxModel *bm, int species, int fishery, double start, double period, double mult, FILE *llogfp) {
+	double ****tempArray;
+	double ****tempArrayPointer;
 
 	/* Make sure this species and fishery combination is scaled */
 	bm->flagchangeF = TRUE;

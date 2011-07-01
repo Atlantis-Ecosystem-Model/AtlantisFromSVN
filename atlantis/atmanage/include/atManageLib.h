@@ -35,12 +35,12 @@ void	Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp);
 
 
 /* Performance measures */
-void Manage_Set_Manage_Index(MSEBoxModel *bm, int nf, int index, FPTYPE value);
-FPTYPE Manage_Get_Manage_Index(MSEBoxModel *bm, int nf, int index);
+void Manage_Set_Manage_Index(MSEBoxModel *bm, int nf, int index, double value);
+double Manage_Get_Manage_Index(MSEBoxModel *bm, int nf, int index);
 
 
 void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp);
 
-extern FPTYPE ***p_fishi, **k_cover, ***Effort_vdistrib, ****p_fish_origi,
+extern double ***p_fishi, **k_cover, ***Effort_vdistrib, ****p_fish_origi,
 	**FC_hdistrib, **MPAendangered, **SEASONAL, **effort_scale,
 	*oldFishEndDay, *scale_effort, *prev_mult, **FC_case, *DistPeak, *FrefAi, *LeverUsei;

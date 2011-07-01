@@ -113,7 +113,7 @@ struct _xmlXPathObject {
     xmlXPathObjectType type;
     xmlNodeSetPtr nodesetval;
     int boolval;
-    FPTYPE floatval;
+    double floatval;
     xmlChar *stringval;
     void *user;
     int index;
@@ -392,9 +392,9 @@ struct _xmlXPathParserContext {
  * Objects and Nodesets handling
  */
 
-XMLPUBVAR FPTYPE xmlXPathNAN;
-XMLPUBVAR FPTYPE xmlXPathPINF;
-XMLPUBVAR FPTYPE xmlXPathNINF;
+XMLPUBVAR double xmlXPathNAN;
+XMLPUBVAR double xmlXPathPINF;
+XMLPUBVAR double xmlXPathNINF;
 
 /* These macros may later turn into functions */
 /**
@@ -450,7 +450,7 @@ XMLPUBFUN int XMLCALL
  * Conversion functions to basic types.
  */
 XMLPUBFUN int XMLCALL		   
-		    xmlXPathCastNumberToBoolean	(FPTYPE val);
+		    xmlXPathCastNumberToBoolean	(double val);
 XMLPUBFUN int XMLCALL		   
 		    xmlXPathCastStringToBoolean	(const xmlChar * val);
 XMLPUBFUN int XMLCALL		   
@@ -458,21 +458,21 @@ XMLPUBFUN int XMLCALL
 XMLPUBFUN int XMLCALL		   
 		    xmlXPathCastToBoolean	(xmlXPathObjectPtr val);
 
-XMLPUBFUN FPTYPE XMLCALL		   
+XMLPUBFUN double XMLCALL		   
 		    xmlXPathCastBooleanToNumber	(int val);
-XMLPUBFUN FPTYPE XMLCALL		   
+XMLPUBFUN double XMLCALL		   
 		    xmlXPathCastStringToNumber	(const xmlChar * val);
-XMLPUBFUN FPTYPE XMLCALL		   
+XMLPUBFUN double XMLCALL		   
 		    xmlXPathCastNodeToNumber	(xmlNodePtr node);
-XMLPUBFUN FPTYPE XMLCALL		   
+XMLPUBFUN double XMLCALL		   
 		    xmlXPathCastNodeSetToNumber	(xmlNodeSetPtr ns);
-XMLPUBFUN FPTYPE XMLCALL		   
+XMLPUBFUN double XMLCALL		   
 		    xmlXPathCastToNumber	(xmlXPathObjectPtr val);
 
 XMLPUBFUN xmlChar * XMLCALL	   
 		    xmlXPathCastBooleanToString	(int val);
 XMLPUBFUN xmlChar * XMLCALL	   
-		    xmlXPathCastNumberToString	(FPTYPE val);
+		    xmlXPathCastNumberToString	(double val);
 XMLPUBFUN xmlChar * XMLCALL	   
 		    xmlXPathCastNodeToString	(xmlNodePtr node);
 XMLPUBFUN xmlChar * XMLCALL	   
@@ -534,9 +534,9 @@ XMLPUBFUN void XMLCALL
 XMLPUBFUN void XMLCALL		   
 		    xmlXPathInit		(void);
 XMLPUBFUN int XMLCALL
-		xmlXPathIsNaN	(FPTYPE val);
+		xmlXPathIsNaN	(double val);
 XMLPUBFUN int XMLCALL
-		xmlXPathIsInf	(FPTYPE val);
+		xmlXPathIsInf	(double val);
 
 #ifdef __cplusplus
 }

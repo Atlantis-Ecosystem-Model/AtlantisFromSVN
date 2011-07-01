@@ -1231,7 +1231,7 @@ void df_ascii_read(FILE *fp, Datafile *df) {
 	for (n = 0; nextline(line, MAXLINELEN, fp); n++) {
 		/* Check for correct number of strings on each line */
 		if (parseline(line, str, MAXLINELEN) != df->nv)
-			quit("df_ascii_read: Wrong number of data values on line %d\n", n);
+			quit("df_ascii_read: Wrong number of data values on line %d in file %s\n", n, df->name);
 		/* Loop over each value */
 		for (i = 0; i < df->nv; i++) {
 			if (sscanf(str[i], "%lf", &df->variables[i].data[n]) != 1)

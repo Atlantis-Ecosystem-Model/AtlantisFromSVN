@@ -42,10 +42,10 @@
 #include <atAssessLib.h>
 
 static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp);
-static FPTYPE Get_Expected_Value(MSEBoxModel *bm, int indicatorIndex, int scenarioIndex, int strategyIndex);
-static FPTYPE Get_Variance(MSEBoxModel *bm, int indicatorIndex, int scenarioIndex, int strategyIndex, FPTYPE E);
-static FPTYPE Get_Indicator_SD(MSEBoxModel *bm, int indicatorID, int b);
-static FPTYPE Get_Box_Indicator_Value(MSEBoxModel *bm, int indicatorIndex, int b);
+static double Get_Expected_Value(MSEBoxModel *bm, int indicatorIndex, int scenarioIndex, int strategyIndex);
+static double Get_Variance(MSEBoxModel *bm, int indicatorIndex, int scenarioIndex, int strategyIndex, double E);
+static double Get_Indicator_SD(MSEBoxModel *bm, int indicatorID, int b);
+static double Get_Box_Indicator_Value(MSEBoxModel *bm, int indicatorIndex, int b);
 static void Determine_Indicator_Weightings(MSEBoxModel *bm);
 
 /**
@@ -61,10 +61,10 @@ static void Determine_Indicator_Weightings(MSEBoxModel *bm);
  */
 void CLAM_Check_Indicators(MSEBoxModel *bm, FILE *llogfp) {
 	int i, b, bb, numOutputStates;
-	FPTYPE indicatorValue, change, requiredChange;
-	FPTYPE tempIndicatorValue, maxScenarioImpact;
+	double indicatorValue, change, requiredChange;
+	double tempIndicatorValue, maxScenarioImpact;
 	int runCLAM = FALSE; /* Assume that all the indicators are within the target range */
-	FPTYPE SD;
+	double SD;
 
 	maxScenarioImpact = -1;
 	for (i = 0; i < numIndicators; i++) {
@@ -190,9 +190,9 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 	int clamOutputIndicatorIndex;
 	int scenarioID, scenarioIndex;
 	int indicatorIndex;
-	FPTYPE targetChange, minDistance, sum, averageDistance;
+	double targetChange, minDistance, sum, averageDistance;
 	int count;
-	FPTYPE varSum;
+	double varSum;
 
 	/* Clear the previous outcome values - just in case we have some strategies locked. */
 	Util_Init_4D_Double(outcomeValueArray, numClamIndicators, numScenarioOptions, maxStrategyOptions, MAXNUMOUTPUTSTATES, 0.0);
@@ -331,7 +331,7 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 						if (CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isLocked == FALSE
 								&& CLAMScenarioOptions[scenarioIndex].strategies[strategyIndex].isEnabled > 0) {
 
-							FPTYPE normaliseVar = variance[scenarioIndex][strategyIndex][indicatorIndex] / varSum;
+							double normaliseVar = variance[scenarioIndex][strategyIndex][indicatorIndex] / varSum;
 
 							fprintf(llogfp, "normaliseVar = %e\n", normaliseVar);
 							/* Calculate the distance to the required value */
@@ -447,8 +447,8 @@ static void Run_CLAM(MSEBoxModel *bm, FILE *llogfp) {
 /**
  * \brief Calculate and return the expect value of this strategy for the given indicator.
  */
-static FPTYPE Get_Expected_Value(MSEBoxModel *bm, int indicatorIndex, int scenarioIndex, int strategyIndex) {
-	FPTYPE sum;
+static double Get_Expected_Value(MSEBoxModel *bm, int indicatorIndex, int scenarioIndex, int strategyIndex) {
+	double sum;
 	int index;
 	sum = 0.0;
 
@@ -472,8 +472,8 @@ static FPTYPE Get_Expected_Value(MSEBoxModel *bm, int indicatorIndex, int scenar
  * Calculate the variance of this strategy for the given indicator.
  *
  */
-static FPTYPE Get_Variance(MSEBoxModel *bm, int indicatorIndex, int scenarioIndex, int strategyIndex, FPTYPE E) {
-	FPTYPE sum;
+static double Get_Variance(MSEBoxModel *bm, int indicatorIndex, int scenarioIndex, int strategyIndex, double E) {
+	double sum;
 	int index;
 	sum = 0.0;
 	for (index = 0; index < MAXNUMOUTPUTSTATES; index++) {
@@ -492,7 +492,7 @@ static FPTYPE Get_Variance(MSEBoxModel *bm, int indicatorIndex, int scenarioInde
  *
  * This code
  */
-static FPTYPE Get_Indicator_SD(MSEBoxModel *bm, int indicatorIndex, int b) {
+static double Get_Indicator_SD(MSEBoxModel *bm, int indicatorIndex, int b) {
 
 	/* Work out how to get the indicator value out of the assessment module. */
 	if (strcmp(indicators[indicatorIndex].CLAMOutputName, "Lake Salinity") == 0) {
@@ -522,7 +522,7 @@ static FPTYPE Get_Indicator_SD(MSEBoxModel *bm, int indicatorIndex, int b) {
  *
  *
  */
-//static FPTYPE Get_Box_Indicator_Value(MSEBoxModel *bm, int indicatorIndex, int b) {
+//static double Get_Box_Indicator_Value(MSEBoxModel *bm, int indicatorIndex, int b) {
 //
 //	/* Work out how to get the indicator value out of the assessment module. */
 //
@@ -560,7 +560,7 @@ static FPTYPE Get_Indicator_SD(MSEBoxModel *bm, int indicatorIndex, int b) {
  *
  *
  */
-static FPTYPE Get_Box_Indicator_Value(MSEBoxModel *bm, int indicatorIndex, int b) {
+static double Get_Box_Indicator_Value(MSEBoxModel *bm, int indicatorIndex, int b) {
 
 	/* Work out how to get the indicator value out of the assessment module. */
 
@@ -599,7 +599,7 @@ static FPTYPE Get_Box_Indicator_Value(MSEBoxModel *bm, int indicatorIndex, int b
 
 static void Determine_Indicator_Weightings(MSEBoxModel *bm) {
 	int indicatorIndex;
-	//FPTYPE weighting;
+	//double weighting;
 
 	//fprintf(bm->logFile, "CLAM: Assigning weighting to indicators\n");
 	/* Assign dummy values for now */
@@ -628,11 +628,11 @@ static void Determine_Indicator_Weightings(MSEBoxModel *bm) {
 // * \brief Calculate and return the standard deviation of the values in the given array.
 // *
 // */
-//static FPTYPE Calculate_Array_SD(FILE *llogfp, FPTYPE *valueArray, int size) {
+//static double Calculate_Array_SD(FILE *llogfp, double *valueArray, int size) {
 //
 //	int i;
-//	FPTYPE mean, sum;
-//	FPTYPE step1, returnValue;
+//	double mean, sum;
+//	double step1, returnValue;
 //
 //	sum = 0;
 //	for (i = 0; i < size; i++) {

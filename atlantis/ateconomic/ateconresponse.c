@@ -76,7 +76,7 @@ void Economic_Response(MSEBoxModel *bm, FILE *llogfp)
  */
 void Port_Growth(MSEBoxModel *bm, FILE *llogfp) {
 	int porti, nf, ns, home_port, flagfishhere, flagchangePOP, POP_num_changes, i, now_change, past_change;
-	FPTYPE POP_active_scale, pop_num, end_date, POPmultA, POPmultB, POPstart, POPperiod, POP_scale;
+	double POP_active_scale, pop_num, end_date, POPmultA, POPmultB, POPstart, POPperiod, POP_scale;
 
 	flagfishhere = 0;
 
@@ -191,7 +191,7 @@ void Port_Growth(MSEBoxModel *bm, FILE *llogfp) {
  *
  */
 void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp) {
-	FPTYPE max_marg_rent, tot_net_return1, avg_net_return1, final_net_return1, resale1, crew_size, final_VNR1, p_decom, switch_cost, p_md, p_switch, rndnum,
+	double max_marg_rent, tot_net_return1, avg_net_return1, final_net_return1, resale1, crew_size, final_VNR1, p_decom, switch_cost, p_md, p_switch, rndnum,
 			totportweight, totmarketwgt, marketwgt, rndnum2, step2, new_cost, p_new, overshot, months_of_debt, bank_vault, prop_buyback, final_VNR,
 			tot_net_return0, avg_net_return0, final_net_return0, final_VNR0, resale0, supp_cost, rent_ratio, max_rent_ratio, p_supp, boats_switching,
 			maxp_flexgear, p_flexgear;
@@ -731,7 +731,7 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp) {
 void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp) {
 
 	int sp, nf, ns, flagrecfish, mth;
-	FPTYPE last_totQuota, last_owned_prop, owned_quota, totTACnew, totTACold, last_owned;
+	double last_totQuota, last_owned_prop, owned_quota, totTACnew, totTACold, last_owned;
 
 	if (verbose > 1)
 		printf("Doing annual quota allocation\n");
@@ -863,7 +863,7 @@ void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp) {
 	int nf, ns, sp, b, ij, do_debug, do_debug_base, nreg, do_debug_quota;
-	FPTYPE cpueval, totcatch, thiscatch, oldcpue, newcpue, target_scale, sp_catchkg, cumCatch, prop_olease, prop_tlease, ownQuota, leaseQuota, sp_avail,
+	double cpueval, totcatch, thiscatch, oldcpue, newcpue, target_scale, sp_catchkg, cumCatch, prop_olease, prop_tlease, ownQuota, leaseQuota, sp_avail,
 			propstop, spareend, tottotcatch, totdiscard, totthisspcatch, thisspcatch, oldspcatch, sp_bycatchkg, oldDISpue, newDISpue, thisspdiscard,
 			totthisspdiscard, newVpue, oldVpue, totval;
 
@@ -935,7 +935,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp) {
 
 										/* Get relative contribution due to this subfleet (the SpatialBlackBook current
 										 entry here is the normalised value so that over the sum of the boxes and
-										 subfleets get total value without FPTYPE counting).
+										 subfleets get total value without double counting).
 
 										 As catch stored at per-box level then bm->SpatialBlackBook is relative
 										 contribution by each subfleet.
@@ -964,7 +964,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp) {
 										/**
 										 if(do_debug)
 										 fprintf(llogfp,"Time: %e, %s-%d month: %d box%d-%d, totthisspcatch: %e (%e), thisspcatch: %e, sp_catchkg: %e SpatialBlackBook[current_id]: %e (%s catch: %e, XCN: %e, mg2kg: %e, target_scale: %e, tottotcatch: %e)\n",
-										 bm->dayt, FisheryArray[nf].fisheryCode, ns, bm->MofY, b, ij, totthisspcatch, oldspcatch, thisspcatch, sp_catchkg, bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id], FunctGroupArray[sp].groupCode, bm->Catch[b][sp][nf][ij], bm->X_CN, (FPTYPE)mg_2_kg, target_scale, tottotcatch);
+										 bm->dayt, FisheryArray[nf].fisheryCode, ns, bm->MofY, b, ij, totthisspcatch, oldspcatch, thisspcatch, sp_catchkg, bm->SpatialBlackBook[nf][ns][bm->MofY][b][current_id], FunctGroupArray[sp].groupCode, bm->Catch[b][sp][nf][ij], bm->X_CN, (double)mg_2_kg, target_scale, tottotcatch);
 										 **/
 									}
 									/**
@@ -1062,7 +1062,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp) {
 									"Time: %e, %s-%d for %s sp_avail: %e, propstop: %e, testprop: %e, within: %e, spareend: %e, sparetest: %e, spare2sell: %e (M/12: %e, ownQuota: %e, leaseQuota:%e, cumCatch: %e)\n",
 									bm->dayt, FisheryArray[nf].fisheryCode, ns, FunctGroupArray[sp].groupCode, sp_avail, propstop, ((1.0 - propstop)
 											* (ownQuota + leaseQuota)), bm->QuotaAlloc[nf][ns][sp][within_id], spareend, (spareend * (ownQuota + leaseQuota)),
-									bm->QuotaAlloc[nf][ns][sp][spare2sell_id], (FPTYPE)(bm->MofY / 12.0), ownQuota, leaseQuota, cumCatch);
+									bm->QuotaAlloc[nf][ns][sp][spare2sell_id], (double)(bm->MofY / 12.0), ownQuota, leaseQuota, cumCatch);
 
 					}
 				}
@@ -1119,7 +1119,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp) {
 
 								/* Also update the spatial allocation of effort - not that any incentives-based
 								 avoidance of bycatch will already be reflected in the current spatial
-								 distribution and need not be explicitly included again here (would be quasi FPTYPE
+								 distribution and need not be explicitly included again here (would be quasi double
 								 counting) */
 								for (b = 0; b < bm->nbox; b++) {
 									bm->SpatialBlackBook[nf][ns][bm->lastMofY][b][updated_id] = bm->SUBFLEET_ECONprms[nf][ns][effortDiscount_id]
@@ -1155,8 +1155,8 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp) {
 	int nf, ns, sp, do_debug, do_debug_base, fdv;
-	FPTYPE totallowedcatch, quotabit, prop_olease, prop_tlease;
-	FPTYPE totCumCatch = 0;
+	double totallowedcatch, quotabit, prop_olease, prop_tlease;
+	double totCumCatch = 0;
 
 	if (verbose > 1)
 		printf("Calculating allowed catches\n");

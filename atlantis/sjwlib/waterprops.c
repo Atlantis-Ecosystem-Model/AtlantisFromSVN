@@ -35,7 +35,7 @@
 /* Table of pressures from 0 to 100 degrees C (inclusive)
  * Units here are Pa
  */
-FPTYPE vp[] = 
+double vp[] = 
 {
 610.4816,
 663.1198,
@@ -149,9 +149,9 @@ FPTYPE vp[] =
   * @param t Temperature at which to evaluate table.
   * @returnwater vapour.
   */
-FPTYPE water_vapourp(FPTYPE t)
+double water_vapourp(double t)
 {
-    FPTYPE f;
+    double f;
     int i;
 
     if( t < 0 || t > 100 )

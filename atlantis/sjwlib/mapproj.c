@@ -63,47 +63,47 @@ static void subst_argument_value(char *arg, char* value,
 
 static void* merc_init(struct MapProjection *mp, int nargs, char *args[]);
 static void merc_free(void *data);
-static void merc_forward(struct MapProjection *mp, FPTYPE lat, FPTYPE lon,
-                                     FPTYPE *east, FPTYPE *north);
-static void merc_inverse(struct MapProjection *mp, FPTYPE east, FPTYPE north,
- 			             FPTYPE *lat, FPTYPE *lon);
+static void merc_forward(struct MapProjection *mp, double lat, double lon,
+                                     double *east, double *north);
+static void merc_inverse(struct MapProjection *mp, double east, double north,
+ 			             double *lat, double *lon);
 
 static void* tcc_init(struct MapProjection *mp, int nargs, char *args[]);
 static void tcc_free(void *data);
-static void tcc_forward(struct MapProjection *mp, FPTYPE lat, FPTYPE lon,
-                                     FPTYPE *east, FPTYPE *north);
-static void tcc_inverse(struct MapProjection *mp, FPTYPE east, FPTYPE north,
- 			             FPTYPE *lat, FPTYPE *lon);
-static FPTYPE tcc_footpoint_latitude(struct MapProjection *mp, FPTYPE M);
+static void tcc_forward(struct MapProjection *mp, double lat, double lon,
+                                     double *east, double *north);
+static void tcc_inverse(struct MapProjection *mp, double east, double north,
+ 			             double *lat, double *lon);
+static double tcc_footpoint_latitude(struct MapProjection *mp, double M);
 
 static void* lcc_init(struct MapProjection *mp, int nargs, char *args[]);
 static void lcc_free(void *data);
-static void lcc_forward(struct MapProjection *mp, FPTYPE lat, FPTYPE lon,
-                                     FPTYPE *east, FPTYPE *north);
-static void lcc_inverse(struct MapProjection *mp, FPTYPE east, FPTYPE north,
- 			             FPTYPE *lat, FPTYPE *lon);
+static void lcc_forward(struct MapProjection *mp, double lat, double lon,
+                                     double *east, double *north);
+static void lcc_inverse(struct MapProjection *mp, double east, double north,
+ 			             double *lat, double *lon);
 
 static void* serov_init(struct MapProjection *mp, int nargs, char *args[]);
 static void serov_free(void *data);
-static void serov_forward(struct MapProjection *mp, FPTYPE lat, FPTYPE lon,
-                                     FPTYPE *east, FPTYPE *north);
-static void serov_inverse(struct MapProjection *mp, FPTYPE east, FPTYPE north,
- 			             FPTYPE *lat, FPTYPE *lon);
+static void serov_forward(struct MapProjection *mp, double lat, double lon,
+                                     double *east, double *north);
+static void serov_inverse(struct MapProjection *mp, double east, double north,
+ 			             double *lat, double *lon);
 
 #if defined(PROJ4)
 static void* proj_init(struct MapProjection *mp, int nargs, char *args[]);
 static void proj_free(void *data);
-static void proj_forward(struct MapProjection *mp, FPTYPE lat, FPTYPE lon,
-                                     FPTYPE *east, FPTYPE *north);
-static void proj_inverse(struct MapProjection *mp, FPTYPE east, FPTYPE north,
-                                     FPTYPE *lat, FPTYPE *lon);
+static void proj_forward(struct MapProjection *mp, double lat, double lon,
+                                     double *east, double *north);
+static void proj_inverse(struct MapProjection *mp, double east, double north,
+                                     double *lat, double *lon);
 #endif
 
 /* Known ellpsoids. */
 struct Ellipsoid {
    char *id;    /* ellipse keyword name */
-   FPTYPE major; /* major axis */
-   FPTYPE flat;   /* flattening */
+   double major; /* major axis */
+   double flat;   /* flattening */
    char *name;  /* comments */
 } ellipsoids[] = {
 {"merit",        6378137.0, 1/298.257, "MERIT 1983"},
@@ -381,7 +381,7 @@ char errorString[4000];
 
 	/* Get minor axis */
 	if (minor != NULL) {
-	   FPTYPE b = atof(minor);
+	   double b = atof(minor);
 	   mp->ellip_flat = 1 - b/mp->ellip_major;
 	}
 
@@ -391,7 +391,7 @@ char errorString[4000];
 
 	/* Get eccentricity */
 	if (es != NULL) {
-	   FPTYPE ecc = atof(es);
+	   double ecc = atof(es);
 	   mp->ellip_flat = 1/(1 - sqrt(1 - ecc*ecc));
 	}
      }
@@ -497,8 +497,8 @@ void mpFree(MapProjection *mp)
   * @param east Pointer to easting value.
   * @param north Pointer to north value.
   */
-void mpForward(MapProjection *mp, FPTYPE  lat, FPTYPE lon,
-                        FPTYPE *east, FPTYPE *north)
+void mpForward(MapProjection *mp, double  lat, double lon,
+                        double *east, double *north)
 {
     mp->forward(mp, lat, lon, east, north);
 }
@@ -513,8 +513,8 @@ void mpForward(MapProjection *mp, FPTYPE  lat, FPTYPE lon,
   * @param lat Pointer to latitude in degrees (-90 to 90).
   * @param long Pointer to longitude in degrees (-180 to 180).
   */
-void mpInverse(MapProjection *mp, FPTYPE east, FPTYPE north,
-                        FPTYPE *lat, FPTYPE *lon)
+void mpInverse(MapProjection *mp, double east, double north,
+                        double *lat, double *lon)
 {
     mp->inverse(mp, east, north, lat, lon);
 }
@@ -599,10 +599,10 @@ int index = find_argument(arg, nargs, args);
  * manual pg. 38-47.
  */
 typedef struct MercData {
-   FPTYPE cm;	/* Centeral meridian in radians. */
-   FPTYPE e2;	/* Eccentricity squared. */
-   FPTYPE e4;	/* Eccentricity ** 4. */
-   FPTYPE e6;	/* Eccentricity ** 6. */
+   double cm;	/* Centeral meridian in radians. */
+   double e2;	/* Eccentricity squared. */
+   double e4;	/* Eccentricity ** 4. */
+   double e6;	/* Eccentricity ** 6. */
 } MercData;
 
 /* Mercator map projection constructor.
@@ -641,16 +641,16 @@ static void merc_free(void *data)
  * @param east  Pointer to Easting in metres
  * @param north Pointer to Northing in metres
  */
-static void merc_forward(struct MapProjection *mp, FPTYPE lat, FPTYPE lon,
-                                     FPTYPE *east, FPTYPE *north)
+static void merc_forward(struct MapProjection *mp, double lat, double lon,
+                                     double *east, double *north)
 {
     MercData *data = (MercData *)mp->private_data;
-    FPTYPE f1 = -(data->e2 + data->e4/4.0 + data->e6/8.0);
-    FPTYPE f2 = data->e4/12.0 + data->e6/16.0;
-    FPTYPE rlat = DEG2RAD(lat);
-    FPTYPE rlon = DEG2RAD(lon);
-    FPTYPE x = mp->ellip_major * (rlon - data->cm);
-    FPTYPE y = log(tan(QUARTER_PI + rlat/2.0));
+    double f1 = -(data->e2 + data->e4/4.0 + data->e6/8.0);
+    double f2 = data->e4/12.0 + data->e6/16.0;
+    double rlat = DEG2RAD(lat);
+    double rlon = DEG2RAD(lon);
+    double x = mp->ellip_major * (rlon - data->cm);
+    double y = log(tan(QUARTER_PI + rlat/2.0));
     y += f1 * sin(rlat) + f2 * sin(3.0*rlat);
     y *= mp->ellip_major;
     *east = x + mp->falsex;
@@ -666,15 +666,15 @@ static void merc_forward(struct MapProjection *mp, FPTYPE lat, FPTYPE lon,
  * @param lat   Pointer to Latitude in degrees.
  * @param lon   Pointer to Longitude in degrees.
  */
-static void merc_inverse(struct MapProjection *mp, FPTYPE east, FPTYPE north,
-             FPTYPE *lat, FPTYPE *lon)
+static void merc_inverse(struct MapProjection *mp, double east, double north,
+             double *lat, double *lon)
 {
     MercData *data = (MercData *)mp->private_data;
-    FPTYPE f1 = data->e2/2.0 + (5.0/24.0)*data->e4 + data->e6/12.0;
-    FPTYPE f2 = (7.0/48.0)*data->e4 + (29.0/240.0)*data->e6;
-    FPTYPE rlon = (east - mp->falsex) / mp->ellip_major + data->cm;
-    FPTYPE phi = HALF_PI - 2.0 * atan(exp(-(north - mp->falsey)/mp->ellip_major));
-    FPTYPE rlat = phi + f1 * sin(2.0*phi) + f2 * sin(4.0*phi);
+    double f1 = data->e2/2.0 + (5.0/24.0)*data->e4 + data->e6/12.0;
+    double f2 = (7.0/48.0)*data->e4 + (29.0/240.0)*data->e6;
+    double rlon = (east - mp->falsex) / mp->ellip_major + data->cm;
+    double phi = HALF_PI - 2.0 * atan(exp(-(north - mp->falsey)/mp->ellip_major));
+    double rlat = phi + f1 * sin(2.0*phi) + f2 * sin(4.0*phi);
 
     *lat = RAD2DEG(rlat);
     *lon = RAD2DEG(rlon);
@@ -684,22 +684,22 @@ static void merc_inverse(struct MapProjection *mp, FPTYPE east, FPTYPE north,
 /* Transverse Mercator grid projection.
  */
 typedef struct TCCData {
-   FPTYPE cm;	/* Centeral meridian in radians. */
-   FPTYPE k0;	/* Central meridian scale factor. */
-   FPTYPE e2;
-   FPTYPE e4;
-   FPTYPE e6;
-   FPTYPE edash2;
-   FPTYPE mdF0;	/* Meridianal distance factors. */
-   FPTYPE mdF1;
-   FPTYPE mdF2;
-   FPTYPE mdF3;
-   FPTYPE mdF4;
-   FPTYPE fpF0;	/* Footpoint latitude factors. */
-   FPTYPE fpF1;
-   FPTYPE fpF2;
-   FPTYPE fpF3;
-   FPTYPE fpF4;
+   double cm;	/* Centeral meridian in radians. */
+   double k0;	/* Central meridian scale factor. */
+   double e2;
+   double e4;
+   double e6;
+   double edash2;
+   double mdF0;	/* Meridianal distance factors. */
+   double mdF1;
+   double mdF2;
+   double mdF3;
+   double mdF4;
+   double fpF0;	/* Footpoint latitude factors. */
+   double fpF1;
+   double fpF2;
+   double fpF3;
+   double fpF4;
 } TCCData;
 
 /* Transverse Mercator map projection constructor.
@@ -715,7 +715,7 @@ typedef struct TCCData {
  */
 static void *tcc_init(struct MapProjection *mp, int nargs, char *args[])
 {
-   FPTYPE e2sq, e1, e1_2, e1_3, e1_4;
+   double e2sq, e1, e1_2, e1_3, e1_4;
    TCCData *data = (TCCData *)malloc(sizeof(TCCData));
 
    data->cm = DEG2RAD(CENTRAL_MERIDIAN(nargs, args));
@@ -769,37 +769,37 @@ static void tcc_free(void *data)
  * @param east  Pointer to Easting in metres
  * @param north Pointer to Northing in metres
  */
-static void tcc_forward(struct MapProjection *mp, FPTYPE lat, FPTYPE lon,
-                                     FPTYPE *east, FPTYPE *north)
+static void tcc_forward(struct MapProjection *mp, double lat, double lon,
+                                     double *east, double *north)
 {
    TCCData *data = (TCCData *)mp->private_data;
-   FPTYPE m, sincoslat, sin2lat, sin4lat, sin6lat, M;
-   FPTYPE x = 0;
-   FPTYPE y = 0;
-   FPTYPE rlat = DEG2RAD(lat);
-   FPTYPE rlon = DEG2RAD(lon);
-   FPTYPE M0 = 0.0;	/* merid dist at lat 0. */
-   FPTYPE coslat = cos(rlat);
-   FPTYPE sinlat = sin(rlat);
-   FPTYPE sinlat2 = sinlat*sinlat;
-   FPTYPE coslat2 = coslat*coslat;
+   double m, sincoslat, sin2lat, sin4lat, sin6lat, M;
+   double x = 0;
+   double y = 0;
+   double rlat = DEG2RAD(lat);
+   double rlon = DEG2RAD(lon);
+   double M0 = 0.0;	/* merid dist at lat 0. */
+   double coslat = cos(rlat);
+   double sinlat = sin(rlat);
+   double sinlat2 = sinlat*sinlat;
+   double coslat2 = coslat*coslat;
 
 /* If not at the poles then do the calculation, elese this
  * is a special case.
  */
    if (rlat != HALF_PI && rlat != -HALF_PI) {
-      FPTYPE tanlat = sinlat/coslat;
-      FPTYPE N = mp->ellip_major / sqrt(1 - data->e2 * sinlat2);
-      FPTYPE T = tanlat * tanlat;
-      FPTYPE T2 = T*T;
-      FPTYPE C = data->edash2 * coslat2;
-      FPTYPE C2 = C*C;
-      FPTYPE A = (rlon - data->cm)*coslat;
-      FPTYPE A2 = A*A;
-      FPTYPE A3 = A2*A;
-      FPTYPE A4 = A3*A;
-      FPTYPE A5 = A4*A;
-      FPTYPE A6 = A5*A;
+      double tanlat = sinlat/coslat;
+      double N = mp->ellip_major / sqrt(1 - data->e2 * sinlat2);
+      double T = tanlat * tanlat;
+      double T2 = T*T;
+      double C = data->edash2 * coslat2;
+      double C2 = C*C;
+      double A = (rlon - data->cm)*coslat;
+      double A2 = A*A;
+      double A3 = A2*A;
+      double A4 = A3*A;
+      double A5 = A4*A;
+      double A6 = A5*A;
 
       x = A + (1.0 - T + C)*A3/6.0
         + (5.0 - 18.0*T + T2 + 72.0 * C - 58.0 * data->edash2)*A5/120.0;
@@ -835,36 +835,36 @@ static void tcc_forward(struct MapProjection *mp, FPTYPE lat, FPTYPE lon,
  * @param lat   Pointer to Latitude in degrees.
  * @param lon   Pointer to Longitude in degrees.
  */
-static void tcc_inverse(struct MapProjection *mp, FPTYPE east, FPTYPE north,
-             FPTYPE *lat, FPTYPE *lon)
+static void tcc_inverse(struct MapProjection *mp, double east, double north,
+             double *lat, double *lon)
 {
    TCCData *data = (TCCData *)mp->private_data;
-   FPTYPE M0 = 0.0;
-   FPTYPE M = M0 + (north - mp->falsey)/data->k0;
-   FPTYPE phi1 = tcc_footpoint_latitude(mp, M);
-   FPTYPE coslat = cos(phi1);
-   FPTYPE sinlat = sin(phi1);
-   FPTYPE sinlat2 = sinlat*sinlat;
-   FPTYPE coslat2 = coslat*coslat;
-   FPTYPE tanlat = sinlat/coslat;
-   FPTYPE N = mp->ellip_major / sqrt(1 - data->e2 * sinlat2);
-   FPTYPE R = mp->ellip_major * (1 - data->e2)
+   double M0 = 0.0;
+   double M = M0 + (north - mp->falsey)/data->k0;
+   double phi1 = tcc_footpoint_latitude(mp, M);
+   double coslat = cos(phi1);
+   double sinlat = sin(phi1);
+   double sinlat2 = sinlat*sinlat;
+   double coslat2 = coslat*coslat;
+   double tanlat = sinlat/coslat;
+   double N = mp->ellip_major / sqrt(1 - data->e2 * sinlat2);
+   double R = mp->ellip_major * (1 - data->e2)
 	    / pow(1 - data->e2 * sinlat2, 3.0/2.0);
-   FPTYPE T = tanlat * tanlat;
-   FPTYPE T2 = T*T;
-   FPTYPE C = data->edash2 * coslat2;
-   FPTYPE C2 = C*C;
-   FPTYPE D = (east - mp->falsex)/(N*data->k0);
-   FPTYPE D2 = D*D;
-   FPTYPE D3 = D2*D;
-   FPTYPE D4 = D3*D;
-   FPTYPE D5 = D4*D;
-   FPTYPE D6 = D5*D;
-   FPTYPE tlat = (N*tanlat/R) * (
+   double T = tanlat * tanlat;
+   double T2 = T*T;
+   double C = data->edash2 * coslat2;
+   double C2 = C*C;
+   double D = (east - mp->falsex)/(N*data->k0);
+   double D2 = D*D;
+   double D3 = D2*D;
+   double D4 = D3*D;
+   double D5 = D4*D;
+   double D6 = D5*D;
+   double tlat = (N*tanlat/R) * (
        ( D2/2.0 - (5.0 + 3*T + 10*C - 4*C2 -9*data->edash2)*D4/24.0
          + (61 + 90*T + 298*C + 45*T2 -252*data->edash2 - 3*C2)*D6/720.0
        ));
-   FPTYPE tlon = (D - (1. + 2*T + C)*D3/6.0
+   double tlon = (D - (1. + 2*T + C)*D3/6.0
 	 + (5 - 2*C +28*T -3*C2 +8*data->edash2 +24*T2)*D5/120.0) / coslat;
 
    *lat = RAD2DEG(phi1 - tlat);
@@ -879,11 +879,11 @@ static void tcc_inverse(struct MapProjection *mp, FPTYPE east, FPTYPE north,
  * @param M	Meridianal distance at known latitude.
  * @return	Footpoint latitude.
  */
-static FPTYPE tcc_footpoint_latitude(struct MapProjection *mp, FPTYPE M)
+static double tcc_footpoint_latitude(struct MapProjection *mp, double M)
 {
    TCCData *data = (TCCData *)mp->private_data;
-   FPTYPE mu = M/data->mdF0;
-   FPTYPE phi = mu;
+   double mu = M/data->mdF0;
+   double phi = mu;
 
    phi += data->fpF0 * sin(2.0*mu);
    phi += data->fpF1 * sin(4.0*mu);
@@ -896,29 +896,29 @@ static FPTYPE tcc_footpoint_latitude(struct MapProjection *mp, FPTYPE M)
 /* Lambert Conformal Conic grid projection.
  */
 typedef struct LCCData {
-   FPTYPE cm;	/* Centeral meridian in radians. */
-   FPTYPE phi0;	/* Origin latitude in radians. */
-   FPTYPE phi1;	/* First standard parallel in radians. */
-   FPTYPE phi2;	/* Second standard parallel in radians. */
-   FPTYPE e;
-   FPTYPE e2;
-   FPTYPE e4;
-   FPTYPE e6;
-   FPTYPE e8;
-   FPTYPE cosphi1;
-   FPTYPE cosphi2;
-   FPTYPE sinphi0;
-   FPTYPE sinphi1;
-   FPTYPE sinphi2;
-   FPTYPE m1;
-   FPTYPE m2;
-   FPTYPE t0;
-   FPTYPE t1;
-   FPTYPE t2;
-   FPTYPE nn;
-   FPTYPE F;
-   FPTYPE rho0;
-   FPTYPE A, B, C, D;
+   double cm;	/* Centeral meridian in radians. */
+   double phi0;	/* Origin latitude in radians. */
+   double phi1;	/* First standard parallel in radians. */
+   double phi2;	/* Second standard parallel in radians. */
+   double e;
+   double e2;
+   double e4;
+   double e6;
+   double e8;
+   double cosphi1;
+   double cosphi2;
+   double sinphi0;
+   double sinphi1;
+   double sinphi2;
+   double m1;
+   double m2;
+   double t0;
+   double t1;
+   double t2;
+   double nn;
+   double F;
+   double rho0;
+   double A, B, C, D;
 } LCCData;
 
 
@@ -932,7 +932,7 @@ typedef struct LCCData {
  */
 static void *lcc_init(struct MapProjection *mp, int nargs, char *args[])
 {
-   FPTYPE oA, oB, oC, oD;
+   double oA, oB, oC, oD;
    LCCData *data = (LCCData *)malloc(sizeof(LCCData));
    data->cm = DEG2RAD(CENTRAL_MERIDIAN(nargs, args));
    data->phi1 = DEG2RAD(FIRST_LATITUDE(nargs, args));
@@ -1002,18 +1002,18 @@ static void lcc_free(void *data)
  * @param east  Pointer to Easting in metres
  * @param north Pointer to Northing in metres
  */
-static void lcc_forward(struct MapProjection *mp, FPTYPE lat, FPTYPE lon,
-                                     FPTYPE *east, FPTYPE *north)
+static void lcc_forward(struct MapProjection *mp, double lat, double lon,
+                                     double *east, double *north)
 {
    LCCData *data = (LCCData *)mp->private_data;
-   FPTYPE rlat = DEG2RAD(lat);
-   FPTYPE rlon = DEG2RAD(lon);
-   FPTYPE theta = data->nn * (rlon - data->cm);
-   FPTYPE sinlat = sin(rlat);
-   FPTYPE esinlat = data->e*sinlat;
-   FPTYPE t = sqrt(((1-sinlat)/(1+sinlat))
+   double rlat = DEG2RAD(lat);
+   double rlon = DEG2RAD(lon);
+   double theta = data->nn * (rlon - data->cm);
+   double sinlat = sin(rlat);
+   double esinlat = data->e*sinlat;
+   double t = sqrt(((1-sinlat)/(1+sinlat))
 	    * pow((1+esinlat)/(1-esinlat), data->e));
-   FPTYPE rho = mp->ellip_major*data->F*pow(t, data->nn);
+   double rho = mp->ellip_major*data->F*pow(t, data->nn);
 
    *east =  rho * sin(theta) + mp->falsex;
    *north =  data->rho0 - rho * cos(theta) + mp->falsey;
@@ -1028,20 +1028,20 @@ static void lcc_forward(struct MapProjection *mp, FPTYPE lat, FPTYPE lon,
  * @param lat   Pointer to Latitude in degrees.
  * @param lon   Pointer to Longitude in degrees.
  */
-static void lcc_inverse(struct MapProjection *mp, FPTYPE east, FPTYPE north,
-             FPTYPE *lat, FPTYPE *lon)
+static void lcc_inverse(struct MapProjection *mp, double east, double north,
+             double *lat, double *lon)
 {
    LCCData *data = (LCCData *)mp->private_data;
-   FPTYPE s = (data->nn >= 0) ? 1 : -1;
-   FPTYPE x = east - mp->falsex;
-   FPTYPE y = data->rho0 - (north - mp->falsey);
-   FPTYPE rho = s*sqrt(x*x + y*y);
-   FPTYPE t = pow(rho/(mp->ellip_major*data->F), 1.0/data->nn);
-   FPTYPE theta = atan2(s*x,s*y);
-   FPTYPE phi = HALF_PI - 2*atan(t);
-   FPTYPE sinphi = sin(2*phi);
-   FPTYPE cosphi = cos(2*phi);
-   FPTYPE rlat = phi + sinphi*(data->A + cosphi*(data->B + cosphi*(data->C
+   double s = (data->nn >= 0) ? 1 : -1;
+   double x = east - mp->falsex;
+   double y = data->rho0 - (north - mp->falsey);
+   double rho = s*sqrt(x*x + y*y);
+   double t = pow(rho/(mp->ellip_major*data->F), 1.0/data->nn);
+   double theta = atan2(s*x,s*y);
+   double phi = HALF_PI - 2*atan(t);
+   double sinphi = sin(2*phi);
+   double cosphi = cos(2*phi);
+   double rlat = phi + sinphi*(data->A + cosphi*(data->B + cosphi*(data->C
 	       + data->D*cosphi)));
 
    *lat = RAD2DEG(rlat);
@@ -1091,8 +1091,8 @@ static void serov_free(void *data)
  * @param east  Pointer to Easting in metres
  * @param north Pointer to Northing in metres
  */
-static void serov_forward(struct MapProjection *mp, FPTYPE lat, FPTYPE lon,
-                                     FPTYPE *east, FPTYPE *north)
+static void serov_forward(struct MapProjection *mp, double lat, double lon,
+                                     double *east, double *north)
 {
    lcc_forward(mp, lat, lon, east, north);
 
@@ -1109,8 +1109,8 @@ static void serov_forward(struct MapProjection *mp, FPTYPE lat, FPTYPE lon,
  * @param lat   Pointer to Latitude in degrees.
  * @param lon   Pointer to Longitude in degrees.
  */
-static void serov_inverse(struct MapProjection *mp, FPTYPE east, FPTYPE north,
-             FPTYPE *lat, FPTYPE *lon)
+static void serov_inverse(struct MapProjection *mp, double east, double north,
+             double *lat, double *lon)
 {
    east = (east + SEROV_X0) * SEROV_SCALE;
    north = (SEROV_Y0 - north) * SEROV_SCALE;
@@ -1154,8 +1154,8 @@ static void proj_free(void *data)
  * @param east  Pointer to Easting in metres
  * @param north Pointer to Northing in metres
  */
-static void proj_forward(struct MapProjection *mp, FPTYPE lat, FPTYPE lon,
-                                     FPTYPE *east, FPTYPE *north)
+static void proj_forward(struct MapProjection *mp, double lat, double lon,
+                                     double *east, double *north)
 {
    LP lp;
    XY xy;
@@ -1175,10 +1175,10 @@ static void proj_forward(struct MapProjection *mp, FPTYPE lat, FPTYPE lon,
  * @param lat   Pointer to Latitude in degrees.
  * @param lon   Pointer to Longitude in degrees.
  */
-static void proj_inverse(struct MapProjection *mp, FPTYPE east, FPTYPE north,
-             FPTYPE *lat, FPTYPE *lon)
+static void proj_inverse(struct MapProjection *mp, double east, double north,
+             double *lat, double *lon)
 {
-   FPTYPE x, y;
+   double x, y;
    int returnValue;
    projPJ pj_latlong;
 

@@ -411,7 +411,7 @@ void writeAnnCatch(FILE *fid, FILE *fid2, FILE *fid3, MSEBoxModel *bm, FILE *llo
 
 void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 	int sp, flag_sp, fishery_id;
-	FPTYPE catch_2_print = 0;
+	double catch_2_print = 0;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write catch per fishery information\n");
@@ -442,7 +442,7 @@ void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 
 void writeAnnDiscardPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 	int sp, flag_sp, fishery_id;
-	FPTYPE discard_2_print = 0;
+	double discard_2_print = 0;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write discards per fishery information\n");
@@ -466,7 +466,7 @@ void writeAnnDiscardPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 }
 void writeAnnEffort(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 	int nf, b;
-	FPTYPE toteffort = 0;
+	double toteffort = 0;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write total effort information\n");

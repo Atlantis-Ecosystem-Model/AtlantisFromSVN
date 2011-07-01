@@ -105,8 +105,8 @@ int Read_FriendShip_Network(MSEBoxModel *bm, char *filePath);
  */
 void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 	char convertedXMLFileName[50];
-	FPTYPE this_catch = 0.0, this_effort, max_month_effort, down_time, tot_quota_owned, tot_TAC, loadDetFC;
-	FPTYPE divnumhr = 1.0 / 24.0;
+	double this_catch = 0.0, this_effort, max_month_effort, down_time, tot_quota_owned, tot_TAC, loadDetFC;
+	double divnumhr = 1.0 / 24.0;
 	int i, b, nf, ns, porti, home_port, mth, sp, quitcheck, in_quota, trade_sp, flagspdiscard, chrt;
 	int maxmonth = 12;
 	int key_id = 0; // As only one economic property time series thus far - FIX make this read from array if get multiple time series
@@ -199,6 +199,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 							bm->inQuota[nf][sp] = 1;
 
 						/* Convert from tonnes to kg */
+						fprintf(bm->logFile, "bm->QuotaAlloc[nf][b][sp][owned_id]  = %e\n",bm->QuotaAlloc[nf][b][sp][owned_id] );
 						bm->QuotaAlloc[nf][b][sp][owned_id] *= 1000.0;
 						tot_quota_owned += bm->QuotaAlloc[nf][b][sp][owned_id];
 					}
@@ -606,7 +607,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Initialise_Subfleets(MSEBoxModel *bm, FILE *llogfp) {
 	int nf, ns, sp, month;
-	FPTYPE rent_scale, tot_cash;
+	double rent_scale, tot_cash;
 
 	for (month = 0; month < 12; month++) {
 		for (nf = 0; nf < bm->K_num_fisheries; nf++) {
@@ -1151,7 +1152,7 @@ int Read_FriendShip_Network(MSEBoxModel *bm, char *filePath){
 	char	buf[2000], seps[] = ",";
 	int index, count, fisheryIndex, rowIndex;
 	char *indexStr, *varStr;
-	FPTYPE value;
+	double value;
 
 	int numExpectedTokens = (bm->K_num_fisheries * bm->K_max_num_subfleet);
 	int **columnIndexValues = Util_Alloc_Init_2D_Int(2, numExpectedTokens, 0);

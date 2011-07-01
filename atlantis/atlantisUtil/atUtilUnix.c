@@ -19,8 +19,8 @@ void _spawnlp( int mode, char *fname, char *arg0 )
 	abort();
 }
 
-int _isnan( FPTYPE v ) { return isnan( v ); }
-inline int _finite( FPTYPE v ) { return isfinite( v ); }
+int _isnan( double v ) { return isnan( v ); }
+inline int _finite( double v ) { return isfinite( v ); }
 
 //#define _finite isfinite
 

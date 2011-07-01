@@ -85,7 +85,7 @@
  */
 
 /* Prototypes for routines used in this file */
-int 	Check_Value(char *paramString, FPTYPE value, int checkType);
+int 	Check_Value(char *paramString, double value, int checkType);
 
 /**************************************************************************
 Functional group ********************************************************/
@@ -139,50 +139,50 @@ typedef struct {
  */
 
 typedef struct {
-	FPTYPE ***DebugInfo; /**< Array to store debug variable term values */
-	FPTYPE ***DebugFluxInfo; /**< Array to store debug flux values */
+	double ***DebugInfo; /**< Array to store debug variable term values */
+	double ***DebugFluxInfo; /**< Array to store debug flux values */
 
-	FPTYPE **NutsProd; /* Array of nutrients produced in current time-step */
-	FPTYPE **NutsLost; /* Array of nutrients lost in current time-step */
-	FPTYPE ***NutsProdGlobal; /* Array of nutrients produced only in it_count == 1
+	double **NutsProd; /* Array of nutrients produced in current time-step */
+	double **NutsLost; /* Array of nutrients lost in current time-step */
+	double ***NutsProdGlobal; /* Array of nutrients produced only in it_count == 1
 
 	 that need to carry through adaptive time-steps */
-	FPTYPE ***NutsLostGlobal; /**< Array of nutrients lost only in it_count == 1
+	double ***NutsLostGlobal; /**< Array of nutrients lost only in it_count == 1
 	 that need to carry through adaptive time-steps */
-	FPTYPE **DetritusProd; /**< Array of detritus produced in latest time-step */
-	FPTYPE **DetritusLost; /**< Array of detritus lost in latest time-step */
-	FPTYPE ***DetritusProdGlobal; /**< Array of detritus produced only in it_count == 1
+	double **DetritusProd; /**< Array of detritus produced in latest time-step */
+	double **DetritusLost; /**< Array of detritus lost in latest time-step */
+	double ***DetritusProdGlobal; /**< Array of detritus produced only in it_count == 1
 	 that need to carry through adaptive time-steps */
-	FPTYPE ***DetritusLostGlobal; /**< Array of detritus lost only in it_count == 1
+	double ***DetritusLostGlobal; /**< Array of detritus lost only in it_count == 1
 	 that need to carry through adaptive time-steps */
 
-	FPTYPE *localWCTracers;
-	FPTYPE *localSEDTracers;
-	FPTYPE *localEPITracers;
-	FPTYPE *localWCFlux;
-	FPTYPE *localSEDFlux;
-	FPTYPE *localEPIFlux;
-	FPTYPE *localDiagTracers;
-	FPTYPE *localDiagFlux;
-	FPTYPE *localFishTracers;
-	FPTYPE *localFishFlux;
+	double *localWCTracers;
+	double *localSEDTracers;
+	double *localEPITracers;
+	double *localWCFlux;
+	double *localSEDFlux;
+	double *localEPIFlux;
+	double *localDiagTracers;
+	double *localDiagFlux;
+	double *localFishTracers;
+	double *localFishFlux;
 
-    FPTYPE PB_DL;
-    FPTYPE PB_DR;
+    double PB_DL;
+    double PB_DR;
 
-	FPTYPE BB_DL;
-	FPTYPE BB_DR;
+	double BB_DL;
+	double BB_DR;
 
-    FPTYPE sDLscale, sDRscale, sDCscale;
-    FPTYPE DLscale, DRscale, DCscale;
+    double sDLscale, sDRscale, sDCscale;
+    double DLscale, DRscale, DCscale;
 
-	FPTYPE DIN;
-	FPTYPE DINs;
+	double DIN;
+	double DINs;
 
-	FPTYPE Remin;
-	FPTYPE Nitrification;
-	FPTYPE DONremin;
-	FPTYPE Denitrification;
+	double Remin;
+	double Nitrification;
+	double DONremin;
+	double Denitrification;
 
 
 } BoxLayerValues;
@@ -194,7 +194,6 @@ typedef struct {
 typedef struct {
     char groupCode[20];					/**< The code used to identify this functional group in the input files */
 	char name[200];						/**< The verbose name */
-    //char diagName[200];                 /**< The verbose name */
     char fullName[200];                 /**< The functional groups full name */
     int diagTol;                      	/**< The tolerance of the diagnostic tracer */
     int index;							/**< The index of the functional group in arrays - might be able to get rid of this */
@@ -202,7 +201,6 @@ typedef struct {
     int isVertebrate;					/**< TRUE if the group are vertebrates, FALSE if they are invertebrates */
     int isMobile;						/**< TRUE if the group can move out of current layer (either horizontally or vertically) using movement and migration code */
     int sp_geo_move;					/**< TODO: Find out what this is about */
-    int migrationID;					/**< */
     int isImpacted;						/**< True if the functional group is impacted by fishing.*/
     int isFished;						/**< True if the functional group is fished.*/
     int isTAC;							/**< True if the functional groups is under a TAC */
@@ -222,7 +220,7 @@ typedef struct {
 	int isDetritus;						/**< true if the group is either DR. DL or DC*/
 	int isDetritusEater;				/**< true if the group eats DR or DL*/
     int isSiliconDependant;            /**< If True then silicon is traced for this group */
-	FPTYPE secondNutrient;
+	double secondNutrient;
     int    secondNutrientTracerIndex;
     int preyID;                         /**< This will be removed when the prey code is rewritten to standardise the group index values */
     GROUP_TYPES groupType;
@@ -230,7 +228,7 @@ typedef struct {
     HABITAT_TYPES habitat_type;	               /**< The functional group habitat type */
     INVERT_TYPES invert_type;		        /**< If this is a group if inverts then what type of invert is it.
 											This might be changed to allow for vert types if necessary */
-    FPTYPE Tcorr;	/** Temperature correction value for this functional group */
+    double Tcorr;	/** Temperature correction value for this functional group */
     int habitatCoeffs[3]; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
 
 
@@ -242,47 +240,47 @@ typedef struct {
     int CoverTracer;
     int coverID; 			/* The index of the group in the coveramt array */
 
-    FPTYPE *C_T15;
-    FPTYPE *C_T15_per_day;
-    FPTYPE *mum_T15;
-    FPTYPE *mum_T15_per_day;
+    double *C_T15;
+    double *C_T15_per_day;
+    double *mum_T15;
+    double *mum_T15_per_day;
 
     /* Additional properties */
-    FPTYPE uptakeDL;
-    FPTYPE uptakeDR;
-    FPTYPE prodnDON;	/* used by bacteria */
-    FPTYPE *releaseNH;
-    FPTYPE *uptakeNH;
-    FPTYPE *prodnDR;
-    FPTYPE *prodnDL;
-    FPTYPE *growth;			/** Non-vertebrate growth value */
-    FPTYPE *mortality;		/* More invert type deaths. */
-    FPTYPE *grazing;			/** Set in Invert_Activities - the sum of the GrazeLive value and the DL and DR grazed */
-    FPTYPE *lysis;
-    FPTYPE *sn;	/* Size of fish eating invertebrates (needed here as required in ecology and assessment libraries */
-    FPTYPE *transDR;
-	FPTYPE maxPhagotrophy;	/* Used for DF */
-	FPTYPE chl;		/* Used by primary producers - then used to update the Chl_a tracer */
-    FPTYPE nitrif;	/* used by pelagic bacteria */
+    double uptakeDL;
+    double uptakeDR;
+    double prodnDON;	/* used by bacteria */
+    double *releaseNH;
+    double *uptakeNH;
+    double *prodnDR;
+    double *prodnDL;
+    double *growth;			/** Non-vertebrate growth value */
+    double *mortality;		/* More invert type deaths. */
+    double *grazing;			/** Set in Invert_Activities - the sum of the GrazeLive value and the DL and DR grazed */
+    double *lysis;
+    double *sn;	/* Size of fish eating invertebrates (needed here as required in ecology and assessment libraries */
+    double *transDR;
+	double maxPhagotrophy;	/* Used for DF */
+	double chl;		/* Used by primary producers - then used to update the Chl_a tracer */
+    double nitrif;	/* used by pelagic bacteria */
 
-    FPTYPE brokenDown;	/* value required for detritus and sed bacteria and DC*/
-    FPTYPE remin;		/* Used by detritus */
-    FPTYPE solDON;		/* Used by detritus */
+    double brokenDown;	/* value required for detritus and sed bacteria and DC*/
+    double remin;		/* Used by detritus */
+    double solDON;		/* Used by detritus */
 
     /**@name
      *          Used for primary producers.
      */
     /*@{*/
 	int Light_Adaptn_TracerID;
-	FPTYPE SP_IRR;
+	double SP_IRR;
 
 	/************************************************************************************************/
 	/* Age structured biomass group values */
 	/* Migration parameters. These are stored per cohort for each of the groups that migrate. */
 	int *SpawnNow;
 	int *AgeNow;
-	FPTYPE **INVpopratio;
-	FPTYPE **tempINVpopratio; /* This might be better as a structure instead of an array */
+	double **INVpopratio;
+	double **tempINVpopratio; /* This might be better as a structure instead of an array */
 
 	/************************************************************************************************/
     /* Values for fished groups */
@@ -306,12 +304,12 @@ typedef struct {
     /** Used in the assessment module - moved here to save memory so we don't allocate huge arrays for groups where
      * there is no fishing.
      */
-    FPTYPE ***SizeDiscard; /**< Sampled discards */
-    FPTYPE ***SizeCaught;
+    double ***SizeDiscard; /**< Sampled discards */
+    double ***SizeCaught;
 
-    FPTYPE *FSPB; /* Spawning ogives for vertebrates */
-    FPTYPE *scaled_FSPB; /* Spawning ogives for vertebrates */
-    FPTYPE **grow;			/** Growth in RN and SN of the vertebrates - set in Do_Vertebrate_Living */
+    double *FSPB; /* Spawning ogives for vertebrates */
+    double *scaled_FSPB; /* Spawning ogives for vertebrates */
+    double **grow;			/** Growth in RN and SN of the vertebrates - set in Do_Vertebrate_Living */
 
     /* For the vertebrate eaters, set bounds on juvenile and adult size (upper and lower
 	bounds on structural weight) so can determine which grey groups can fit through
@@ -319,9 +317,9 @@ typedef struct {
 	int spMinMax[4];
 
 
-    FPTYPE ***AGEnewden;
-    FPTYPE ***agingVERT;
-    FPTYPE ****boxVERTpopratio;
+    double ***AGEnewden;
+    double ***agingVERT;
+    double ****boxVERTpopratio;
 
 	/************************************************************************************************/
     /* Parameters associated with linking to other models */
@@ -336,11 +334,11 @@ typedef struct {
      *  Otherwise (age structured and biomass groups) only one value is stored per group and it is stored in the cohort = 0 position.
      *
      * */
-    FPTYPE *speciesParams;
-    FPTYPE **cohortSpeciesParams;
+    double *speciesParams;
+    double **cohortSpeciesParams;
 
-    FPTYPE **preyEaten;			/** Prey eaten in each habitat type */
-    FPTYPE ***preyEatenGlobal;
+    double **preyEaten;			/** Prey eaten in each habitat type */
+    double ***preyEatenGlobal;
 
     /**
      * The array that is used to store information about which groups eat what and where.
@@ -349,23 +347,23 @@ typedef struct {
      *
      *
      */
-    FPTYPE ***pSPEat;
+    double ***pSPEat;
 
     /* Clearance and max growth rates. */
-    FPTYPE *SP_C;
-    FPTYPE *SP_C_per_day;
-    FPTYPE *mum;			 		/**<Max growth rate */
-    FPTYPE *mum_per_day;			 /**<Primary producer growth */
-    FPTYPE *scaled_mum;
+    double *SP_C;
+    double *SP_C_per_day;
+    double *mum;			 		/**<Max growth rate */
+    double *mum_per_day;			 /**<Primary producer growth */
+    double *scaled_mum;
 
-    FPTYPE *dead; 			/* Death due to fishing. Need to list units*/
-    FPTYPE *deadGlobal;
+    double *dead; 			/* Death due to fishing. Need to list units*/
+    double *deadGlobal;
 
     /* Vertical distribution */
-    FPTYPE ***distrib_VERTICAL;
+    double ***distrib_VERTICAL;
 
-    FPTYPE *CLEAR;			/** Clearance rate */
-    FPTYPE *GrazeLive;		/** Biomass of live prey */
+    double *CLEAR;			/** Clearance rate */
+    double *GrazeLive;		/** Biomass of live prey */
 
 }FunctionalGroupStruct;
 FunctionalGroupStruct *FunctGroupArray;

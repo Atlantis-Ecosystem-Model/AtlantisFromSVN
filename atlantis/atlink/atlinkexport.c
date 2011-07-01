@@ -85,8 +85,8 @@ void LoadCoversionParameters(MSEBoxModel *bm)
 {
 	int b=0, r=0, c=0, nr=0, nc=0;
 	int l;
-	FPTYPE area;
-	FPTYPE xxx = 1.0, yyy = 1.0; //REMOVE
+	double area;
+	double xxx = 1.0, yyy = 1.0; //REMOVE
 
 	initialiseLinkModule(bm);
 
@@ -131,7 +131,7 @@ void LoadCoversionParameters(MSEBoxModel *bm)
 		bm->boxes[b].export->cols = (int *)i_alloc1d(nc);
 
 		/* Create memory allocation for areas */
-		bm->boxes[b].export->bcellarea = (FPTYPE **)alloc2d(nc,nr);
+		bm->boxes[b].export->bcellarea = (double **)alloc2d(nc,nr);
 
 		/** Now load in data **/
 

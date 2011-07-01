@@ -27,11 +27,11 @@ main(void)
     int n;
     int nl;
     int k;
-    FPTYPE d1;
-    FPTYPE a;
-    FPTYPE b;
-    FPTYPE c;
-    FPTYPE z;
+    double d1;
+    double a;
+    double b;
+    double c;
+    double z;
 
 
     fprintf(stderr,"Number of layers > ");

@@ -6,7 +6,7 @@
 // From http://mymathlib.webtrellis.net/matrices/linearsystems/doolittle.html //
 ////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////
-//  int Upper_Triangular_Solve(FPTYPE *U, FPTYPE *B, FPTYPE x[], int n)       //
+//  int Upper_Triangular_Solve(double *U, double *B, double x[], int n)       //
 //                                                                            //
 //  Description:                                                              //
 //     This routine solves the linear equation Ux = B, where U is an n x n    //
@@ -19,10 +19,10 @@
 //     for i = n-2, ..., 0.                                                   //
 //                                                                            //
 //  Arguments:                                                                //
-//     FPTYPE *U   Pointer to the first element of the upper triangular       //
+//     double *U   Pointer to the first element of the upper triangular       //
 //                 matrix.                                                    //
-//     FPTYPE *B   Pointer to the column vector, (n x 1) matrix, B.           //
-//     FPTYPE *x   Pointer to the column vector, (n x 1) matrix, x.           //
+//     double *B   Pointer to the column vector, (n x 1) matrix, B.           //
+//     double *x   Pointer to the column vector, (n x 1) matrix, x.           //
 //     int     n   The number of rows or columns of the matrix U.             //
 //                                                                            //
 //  Return Values:                                                            //
@@ -31,7 +31,7 @@
 //                                                                            //
 //  Example:                                                                  //
 //     #define N                                                              //
-//     FPTYPE A[N][N], B[N], x[N];                                            //
+//     double A[N][N], B[N], x[N];                                            //
 //                                                                            //
 //     (your code to create matrix A and column vector B)                     //
 //     err = Upper_Triangular_Solve(&A[0][0], B, x, n);                       //
@@ -47,7 +47,7 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
-int Upper_Triangular_Solve(FPTYPE *U, FPTYPE B[], FPTYPE x[], int n)
+int Upper_Triangular_Solve(double *U, double B[], double x[], int n)
 {
    int i, k;
 
@@ -66,7 +66,7 @@ int Upper_Triangular_Solve(FPTYPE *U, FPTYPE B[], FPTYPE x[], int n)
 
 
 ////////////////////////////////////////////////////////////////////////////////
-//  int Upper_Triangular_Inverse(FPTYPE *U,  int n)                           //
+//  int Upper_Triangular_Inverse(double *U,  int n)                           //
 //                                                                            //
 //  Description:                                                              //
 //     This routine calculates the inverse of the upper triangular matrix U.  //
@@ -79,7 +79,7 @@ int Upper_Triangular_Solve(FPTYPE *U, FPTYPE B[], FPTYPE x[], int n)
 //                                                                            //
 //                                                                            //
 //  Arguments:                                                                //
-//     FPTYPE *U   On input, the pointer to the first element of the matrix   //
+//     double *U   On input, the pointer to the first element of the matrix   //
 //                 whose upper triangular elements form the matrix which is   //
 //                 to be inverted. On output, the upper triangular part is    //
 //                 replaced by the inverse.  The subdiagonal elements are     //
@@ -92,7 +92,7 @@ int Upper_Triangular_Solve(FPTYPE *U, FPTYPE B[], FPTYPE x[], int n)
 //                                                                            //
 //  Example:                                                                  //
 //     #define N                                                              //
-//     FPTYPE U[N][N];                                                        //
+//     double U[N][N];                                                        //
 //                                                                            //
 //     (your code to create the matrix U)                                     //
 //     err = Upper_Triangular_Inverse(&U[0][0], N);                           //
@@ -103,11 +103,11 @@ int Upper_Triangular_Solve(FPTYPE *U, FPTYPE B[], FPTYPE x[], int n)
 //     }                                                                      //
 ////////////////////////////////////////////////////////////////////////////////
 //                                                                            //
-int Upper_Triangular_Inverse(FPTYPE *U, int n)
+int Upper_Triangular_Inverse(double *U, int n)
 {
    int i, j, k;
-   FPTYPE *p_i,  *p_k; //*p_j,
-   FPTYPE sum;
+   double *p_i,  *p_k; //*p_j,
+   double sum;
 
 //         Invert the diagonal elements of the upper triangular matrix U.
 

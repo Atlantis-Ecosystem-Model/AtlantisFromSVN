@@ -23,11 +23,11 @@
  void
  routine_name(blah,blahblah)
  int blah;
- FPTYPE blahblah;
+ double blahblah;
 
  to
 
- void routine_name(int blah, FPTYPE blahblah)
+ void routine_name(int blah, double blahblah)
 
  8/3/2005 EA Fulton
  Added flagid check added so only output active groups
@@ -62,7 +62,7 @@
  variables:
 
  // A typical tracer entry
- FPTYPE salt(t,b,z);            // Salinity values
+ double salt(t,b,z);            // Salinity values
  salt:bmtype = "tracer";      // This is a tracer variable
  salt:units = "PSU";          // Units for salt
  salt:long_name = "Salinity"; // Long name of salt
@@ -75,7 +75,7 @@
  salt:svel = 0.0;             // Settling velocity
 
  // A typical epibenthos entry
- FPTYPE weed(t,b);                // Weed values
+ double weed(t,b);                // Weed values
  weed:bmtype = "epibenthos";    // This is an epibenthos variable
  weed:units = "Percent";        // Units for weed
  weed:long_name = "Weed Cover"; // Long name of weed
@@ -214,7 +214,7 @@ void writeBMEpiInfo(int fid, MSEBoxModel *bm, int dtype) {
 	int dim[2];
 
 	/* set netCDF data type */
-	switch (sizeof(FPTYPE)) {
+	switch (sizeof(double)) {
 	case sizeof(double):
 	case sizeof(long double):
 		dt = NC_DOUBLE;
@@ -223,7 +223,7 @@ void writeBMEpiInfo(int fid, MSEBoxModel *bm, int dtype) {
 		dt = NC_FLOAT;
 		break;
 	default:
-		quit("writeBMEpiInfo: unknown FPTYPE\n");
+		quit("writeBMEpiInfo: unknown double\n");
 	}
 
 	/* Get dimension ids */
@@ -265,7 +265,7 @@ void writeBMEpiInfo(int fid, MSEBoxModel *bm, int dtype) {
  *********************************************************************/
 void readBMEpiData(int fid, int dump, MSEBoxModel *bm) {
 	int i = 0;
-	FPTYPEINPUT *val;
+	doubleINPUT *val;
 	long start[2];
 	long count[2];
 	long n = 0;
@@ -279,7 +279,7 @@ void readBMEpiData(int fid, int dump, MSEBoxModel *bm) {
 		quit("readBMEpiData: dump %d not in file (%ld records)\n", dump, n);
 
 	/* Allocate temporary storage for one epi variable */
-	val = (FPTYPEINPUT *) alloc1dInput(bm->nbox);
+	val = (doubleINPUT *) alloc1dInput(bm->nbox);
 
 	/* Set indices for reading variables */
 	start[0] = dump;
@@ -292,16 +292,16 @@ void readBMEpiData(int fid, int dump, MSEBoxModel *bm) {
 		int b;
 
 		/* Read data */
-		ncvarread(fid, bm->einfo[i].name, sizeof(FPTYPEINPUT), start, count, (void *) val);
+		ncvarread(fid, bm->einfo[i].name, sizeof(doubleINPUT), start, count, (void *) val);
 
 		/* Move data to model storage */
 		for (b = 0; b < bm->nbox; b++) {
-			bm->epi[b][i] = (FPTYPEINPUT) val[b];
+			bm->epi[b][i] = (doubleINPUT) val[b];
 			// printf("bm->epi[%d][%d] = %e\n", b, i, bm->epi[b][i]);
 		}
 	}
 	/* Free temporary storage */
-	free1dInput((FPTYPEINPUT *) val);
+	free1dInput((doubleINPUT *) val);
 
 }
 
@@ -313,7 +313,7 @@ void readBMEpiData(int fid, int dump, MSEBoxModel *bm) {
  *********************************************************************/
 void writeBMEpiData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 	int i = 0;
-	FPTYPEINPUT *val;
+	doubleINPUT *val;
 	long start[2];
 	long count[2];
 
@@ -324,7 +324,7 @@ void writeBMEpiData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 	ncopts = NC_VERBOSE | NC_FATAL;
 
 	/* Allocate temporary storage for one epi variable */
-	val = (FPTYPEINPUT *) alloc1dInput(bm->nbox);
+	val = (doubleINPUT *) alloc1dInput(bm->nbox);
 
 	/* Set indices for writing epis */
 	start[0] = dump;
@@ -342,13 +342,13 @@ void writeBMEpiData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 			/* Get netCDF variable id */
 			vid = ncvarid(fid, bm->einfo[i].name);
 
-			/* Check FPTYPE compatibility */
-			if ((n = ncvarsize(fid, vid)) != sizeof(FPTYPEINPUT))
-				quit("writeBMEpiData: %s has %d bytes per value in file, code compiled with %d\n", bm->einfo[i].name, n, sizeof(FPTYPEINPUT));
+			/* Check double compatibility */
+			if ((n = ncvarsize(fid, vid)) != sizeof(doubleINPUT))
+				quit("writeBMEpiData: %s has %d bytes per value in file, code compiled with %d\n", bm->einfo[i].name, n, sizeof(doubleINPUT));
 
 			/* Get epi data from model storage */
 			for (b = 0; b < bm->nbox; b++)
-				val[b] = (FPTYPEINPUT) bm->epi[b][i];
+				val[b] = (doubleINPUT) bm->epi[b][i];
 
 			/* Write data */
 			ncvarput(fid, vid, start, count, val);
@@ -356,6 +356,6 @@ void writeBMEpiData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 	}
 
 	/* Free temporary storage */
-	free1dInput((FPTYPEINPUT *) val);
+	free1dInput((doubleINPUT *) val);
 
 }

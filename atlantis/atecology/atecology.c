@@ -352,21 +352,21 @@ static void Call_Group_Process_Function(MSEBoxModel *bm, FILE *llogfp, int habit
  *  All model parameters are global variables of this subroutine.
  *
  */
-void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, FILE *llogfp) {
+void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *llogfp) {
 
 	/** Define local variables and data **/
-	FPTYPE totSp;
+	double totSp;
 	/* Define biomass names */
-	FPTYPE DON, NH, NO, O2, IRR, Si, DSi, Fe, DR, DL, DC;
+	double DON, NH, NO, O2, IRR, Si, DSi, Fe, DR, DL, DC;
 
 	/* Define nutrient and primary producer names */
-	FPTYPE totalBiomass, grazeEaten;
+	double totalBiomass, grazeEaten;
 
 	/* Define ecolofical indicators */
-	FPTYPE PDratio, FVFPratio, DivHere, PDdenom, PDnum, FVFPnum, FVFPdenom;
+	double PDratio, FVFPratio, DivHere, PDdenom, PDnum, FVFPnum, FVFPdenom;
 
 	/* Define pool, flux and flag names */
-	FPTYPE wcFlux, wcFlux1, wcFlux2, wcFlux3, wcFishing;
+	double wcFlux, wcFlux1, wcFlux2, wcFlux3, wcFishing;
 
 	int guild, cohort, kij, flag_sp, nf, present_here, spdem, fished_chrt, flagimposecatch, spplank;
 
@@ -378,7 +378,7 @@ void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo
 	int habitat_type = WC;
 	int index;
 
-	FPTYPE *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
+	double *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 
 	int i;
 
@@ -819,7 +819,7 @@ void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo
 				if (FunctGroupArray[guild].habitatCoeffs[WC] > 0) {
 
 					if (FunctGroupArray[guild].isOncePerDt == FALSE || (it_count == 1 && FunctGroupArray[guild].isOncePerDt == TRUE)) {
-						FPTYPE dead = 0.0;
+						double dead = 0.0;
 
 						cohort = 0;
 
@@ -1209,28 +1209,28 @@ void Water_Column_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo
 
 
  ************/
-void Sediment_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, FILE *llogfp) {
+void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *llogfp) {
 
 	/** Define local variables and data **/
 	int cohort;
 	/* Define biomass names */
-	FPTYPE DON, NH, NO, O2, IRR, Si, DSi, Fe;
+	double DON, NH, NO, O2, IRR, Si, DSi, Fe;
 
 	/* Define nutrient and primary producer names */
-	FPTYPE DIN;
+	double DIN;
 
 	/* Define detritus names */
-	//FPTYPE   DONremin;
+	//double   DONremin;
 
 	/* Define nitrification-denitrification names */
-	FPTYPE /*Remin, */ReminNet, /*Nitrification, */
+	double /*Remin, */ReminNet, /*Nitrification, */
 	Nitrific_eff, Denitrific_eff;
 	//Denitrification;
 
 	/* Define pool, flux and flag names */
-	FPTYPE smFlux;
+	double smFlux;
 
-	FPTYPE flux_correct, DivHere;
+	double flux_correct, DivHere;
 
 	int guild, flag_sp, fished_chrt, index;
 
@@ -1240,7 +1240,7 @@ void Sediment_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, FI
 	int fluxnum = -1;
 	int habitat_type = sed_id;
 	int i, hab;
-	FPTYPE *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
+	double *initialBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 
 	boxLayerInfo->sDLscale = 1.0;
 	boxLayerInfo->sDRscale = 1.0;
@@ -1769,18 +1769,18 @@ void Sediment_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, FI
 
  *********/
 
-void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, FILE *llogfp) {
+void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *llogfp) {
 
-	FPTYPE totSp = 0;
+	double totSp = 0;
 	/* Define biomass names */
-	FPTYPE NH, NHs, NO, NOs, DL, DR, DLsed, DRsed, DCsed;
-	FPTYPE totalBiomass = 0;
+	double NH, NHs, NO, NOs, DL, DR, DLsed, DRsed, DCsed;
+	double totalBiomass = 0;
 
 	/* Define ecological indicators */
-	FPTYPE DivHere = 0, InfEpiRatio = 0;
+	double DivHere = 0, InfEpiRatio = 0;
 
 	/* Define pool, flux and flag names */
-	FPTYPE wcFlux = 0, wcFlux1 = 0, wcFlux2 = 0, wcFlux3 = 0, wcFlux4 = 0, smFlux = 0, smFlux1 = 0, smFlux2 = 0, epiFlux = 0, epiFlux1 = 0, epiFlux2 = 0,
+	double wcFlux = 0, wcFlux1 = 0, wcFlux2 = 0, wcFlux3 = 0, wcFlux4 = 0, smFlux = 0, smFlux1 = 0, smFlux2 = 0, epiFlux = 0, epiFlux1 = 0, epiFlux2 = 0,
 			epiFishing = 0, TotFlux = 0;
 
 	int guild, kij, i, flag_sp, nf;
@@ -1789,11 +1789,11 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 	int flux_sp = -1;
 	int fluxnum = -1;
 	int fgIndex, cohort, habitat_type = epi_id, hab, index;
-	FPTYPE Epifauna = 0, Infauna = 0;
+	double Epifauna = 0, Infauna = 0;
 
-	FPTYPE *initialSedBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
-	FPTYPE *initialEpiBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
-	FPTYPE *initialWaterBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
+	double *initialSedBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
+	double *initialEpiBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
+	double *initialWaterBiomass = Util_Alloc_Init_1D_Double(bm->ntracer, 0.0);
 
 	/* Set pointers to sediment and epibenthic cells */
 
@@ -2160,7 +2160,7 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 							totalBiomass += small_num;
 
 							for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
-								FPTYPE dead, grazeEaten;
+								double dead, grazeEaten;
 
 								/* Get the dead due to fishing - If this is a finer scale group - use the global values else use the values that were calculated in this time step. */
 								if (FunctGroupArray[guild].diagTol < 2)
@@ -2194,7 +2194,7 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 								totalBiomass += small_num;
 
 								for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
-									FPTYPE grazeEaten;
+									double grazeEaten;
 
 									if(FunctGroupArray[guild].numCohorts > 1){
 										grazeEaten = (FunctGroupArray[guild].preyEaten[0][wc_id]
@@ -2226,7 +2226,7 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 								totalBiomass += small_num;
 
 								for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
-									FPTYPE grazeEaten;
+									double grazeEaten;
 									if(FunctGroupArray[guild].numCohorts > 1){
 										grazeEaten = (FunctGroupArray[guild].preyEaten[0][sed_id]
 											* boxLayerInfo->localSEDTracers[FunctGroupArray[guild].totNTracers[cohort]]) / totalBiomass;
@@ -2375,7 +2375,7 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 	 **/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isCover == TRUE) {
-			FPTYPE biomass;
+			double biomass;
 			/* If the habitat type is epifauna use the that biomass - else if its sediment use sediment (covers the MB case) */
 			switch (FunctGroupArray[guild].habitat_type) {
 			case WC:
@@ -2647,7 +2647,7 @@ void Epibenthic_Box(MSEBoxModel *bm, FPTYPE dtsz, BoxLayerValues *boxLayerInfo, 
 static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo) {
 
 	int guild, cohort;//, habitat;
-	//FPTYPE eat;
+	//double eat;
 	/**
 	 Vertebrates - if in lowest watercolumn layer than this will all actually happen
 	 in Epibenthic_Box()

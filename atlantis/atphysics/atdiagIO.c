@@ -46,7 +46,7 @@
  variables:
 
  // A typical diagnostic entry
- FPTYPE DinoProd(t,b);                           // DinoProd values
+ double DinoProd(t,b);                           // DinoProd values
  weed:bmtype = "diagnostic";                   // This is a diagnostic output
  weed:units = "mg N s-1";                      // Units for DinoProd
  weed:long_name = "Dinoflagellate production"; // Long name of DinoProd
@@ -141,12 +141,12 @@
 //		ncattinq(fid,ncvarid(fid,bm->dinfo[i].name),"dtype",&dt,&len);
 //
 //
-//		if( nctypelen(dt) != sizeof(FPTYPE))
+//		if( nctypelen(dt) != sizeof(double))
 //			quit("readBMDiagInfo: dtype attribute wrong type (%s)\n",bm->dinfo[i].name);
 //		ncattget(fid,idlist[i],"dtype",&bm->dinfo[i].dtype);
 //
 //		ncattinq(fid,ncvarid(fid,bm->dinfo[i].name),"sumtype",&dt,&len);
-//		if( nctypelen(dt) != sizeof(FPTYPE))
+//		if( nctypelen(dt) != sizeof(double))
 //			quit("readBMDiagInfo: sumtype attribute wrong type (%s)\n",bm->dinfo[i].name);
 //		ncattget(fid,idlist[i],"sumtype",&bm->dinfo[i].sumtype);
 //
@@ -165,15 +165,15 @@
 ////	fprintf(stderr, "Read in %d diagnostics\n", bm->ndiag);
 ////
 ////	/* Allocate memory for diagnostics */
-////    switch( sizeof(FPTYPE) ) {
+////    switch( sizeof(double) ) {
 ////	case sizeof(float):
-////	    bm->diagnost = (FPTYPE **)f_alloc2d(bm->ndiag,bm->nbox);
+////	    bm->diagnost = (double **)f_alloc2d(bm->ndiag,bm->nbox);
 ////	    break;
-////	case sizeof(FPTYPE):
-////	    bm->diagnost = (FPTYPE **)alloc2d(bm->ndiag,bm->nbox);
+////	case sizeof(double):
+////	    bm->diagnost = (double **)alloc2d(bm->ndiag,bm->nbox);
 ////	    break;
 ////	default:
-////	    quit("setupMSEBoxModel: Unknown size for FPTYPE\n");
+////	    quit("setupMSEBoxModel: Unknown size for double\n");
 ////    }
 ////
 ////    /* Set up pointers to data from each box */
@@ -208,7 +208,7 @@ void writeBMDiagInfo(int fid, MSEBoxModel *bm, int dtype) {
 	int dim[2];
 
 	/* set netCDF data type */
-	switch (sizeof(FPTYPE)) {
+	switch (sizeof(double)) {
 	case sizeof(double):
 	case sizeof(long double):
 		dt = NC_DOUBLE;
@@ -217,7 +217,7 @@ void writeBMDiagInfo(int fid, MSEBoxModel *bm, int dtype) {
 		dt = NC_FLOAT;
 		break;
 	default:
-		quit("writeBMDiagInfo: unknown FPTYPE\n");
+		quit("writeBMDiagInfo: unknown double\n");
 	}
 
 	/* Get dimension ids */
@@ -259,7 +259,7 @@ void writeBMDiagInfo(int fid, MSEBoxModel *bm, int dtype) {
  *********************************************************************/
 void writeBMDiagData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 	int i = 0;
-	FPTYPEINPUT *val;
+	doubleINPUT *val;
 	long start[2];
 	long count[2];
 
@@ -270,7 +270,7 @@ void writeBMDiagData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 	ncopts = NC_VERBOSE | NC_FATAL;
 
 	/* Allocate temporary storage for one diagnostic */
-	val = (FPTYPEINPUT *) alloc1dInput(bm->nbox);
+	val = (doubleINPUT *) alloc1dInput(bm->nbox);
 
 	/* Set indices for writing diagnostics */
 	start[0] = dump;
@@ -288,13 +288,13 @@ void writeBMDiagData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 			/* Get netCDF variable id */
 			vid = ncvarid(fid, bm->dinfo[i].name);
 
-			/* Check FPTYPE compatibility */
-			if ((n = ncvarsize(fid, vid)) != sizeof(FPTYPEINPUT))
-				quit("writeBMDiagData: %s has %d bytes per value in file, code compiled with %d\n", bm->dinfo[i].name, n, sizeof(FPTYPEINPUT));
+			/* Check double compatibility */
+			if ((n = ncvarsize(fid, vid)) != sizeof(doubleINPUT))
+				quit("writeBMDiagData: %s has %d bytes per value in file, code compiled with %d\n", bm->dinfo[i].name, n, sizeof(doubleINPUT));
 
 			/* Get diagnostic from model storage */
 			for (b = 0; b < bm->nbox; b++) {
-				val[b] = (FPTYPEINPUT) bm->diagnost[b][i];
+				val[b] = (doubleINPUT) bm->diagnost[b][i];
 			}
 
 			/* Write data */
@@ -303,6 +303,6 @@ void writeBMDiagData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 	}
 
 	/* Free temporary storage */
-	free1dInput((FPTYPEINPUT *) val);
+	free1dInput((doubleINPUT *) val);
 
 }

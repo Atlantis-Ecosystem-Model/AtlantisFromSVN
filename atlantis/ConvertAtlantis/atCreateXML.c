@@ -83,7 +83,7 @@ extern char *cohortStrings[];
 //				strcat(buf, " ");
 //			sprintf(temp, "%lf", val);
 //			strcat(buf, temp);
-//			lastValue = (FPTYPE)val;
+//			lastValue = (double)val;
 //		}
 //	}
 //	printf("%s '%s'\n", paramName, buf);

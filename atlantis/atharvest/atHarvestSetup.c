@@ -100,20 +100,7 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 		bm->FISHERYprms[i][reset_id] = 1;
 	}
 
-	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if(FunctGroupArray[sp].invert_type == MAMMAL){
-				int flagF = (int) (bm->SP_FISHERYprms[sp][nf][flagF_id]);
-				int flagimposecatch = (int) (bm->SP_FISHERYprms[sp][nf][flagimposecatch_id]);
 
-				if(flagimposecatch || flagF)
-					continue;
-
-				if((int) (bm->FISHERYprms[nf][selcurve_id]) != 2)
-					warn("The selectivity curve is tailing off for large animals, but mammals often get tangled even when large fish don't, you may want to modify this curve if you are concerned by mammal bycatch");
-			}
-		}
-	}
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		if (bm->FISHERYprms[nf][flagchangeSEL_id] && !bm->flagchangesel) {
 			warn("As flagchangeSEL > 0 for a fishery then setting general flagchangesel = 1\n");
@@ -145,6 +132,23 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/* Setup the linkage between the fisheries and the functional groups */
 	Build_Fishery_Species_Linkage(bm, llogfp);
 	Build_Fishery_Tracers(bm);
+
+	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if(FunctGroupArray[sp].invert_type == MAMMAL){
+				int flagF = (int) (bm->SP_FISHERYprms[sp][nf][flagF_id]);
+				int flagimposecatch = (int) (bm->SP_FISHERYprms[sp][nf][flagimposecatch_id]);
+
+				if(flagimposecatch || flagF)
+					continue;
+
+				if(FisherySpeciesCatchFlags[sp][nf] == TRUE && (int) (bm->FISHERYprms[nf][selcurve_id]) != 2){
+					warn("Fishery %s, Species %s, The selectivity curve is tailing off for large animals, but mammals often get tangled even when large fish don't, you may want to modify this curve if you are concerned by mammal bycatch\n",
+							FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode);
+				}
+			}
+		}
+	}
 
 }
 
@@ -232,7 +236,7 @@ void Harvest_Allocate_FStat_Arrays(MSEBoxModel *bm) {
 	bm->nfstat = size;
 
 	/* Allocate memory for diagnostics */
-	//    /bm->diagnost = (FPTYPE **)alloc2d(bm->ndiag,bm->nbox);
+	//    /bm->diagnost = (double **)alloc2d(bm->ndiag,bm->nbox);
 	bm->fishstat = Util_Alloc_Init_2D_Double(bm->nfstat, bm->nbox, 0.0);
 
 	/* Set up pointers to data from each box */
@@ -437,7 +441,7 @@ void Allocate_Harvest_Memory(MSEBoxModel *bm) {
 void Build_Fishery_Species_Linkage(MSEBoxModel *bm, FILE *llogfp) {
 	int sp, nf;
 	int flagimposecatch, flagF;
-	FPTYPE q;
+	double q;
 
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -579,7 +583,7 @@ void Setup_Fishery_Param_Strings(MSEBoxModel *bm) {
  */
 void Calculate_Age_Vulnerability(MSEBoxModel *bm, FILE *llogfp) {
 
-	FPTYPE Wgt, li, wi, w_on_a, li_a, li_b, sel;
+	double Wgt, li, wi, w_on_a, li_a, li_b, sel;
 	int sp, nf, age50, age95, chrt, sn, rn, sel_curve, age_mat, stage;
 
 	/* Calculate age of 50% and 95% capture defaults */

@@ -47,27 +47,27 @@
   */
 void
 polar_coord(
-FPTYPE **x,	/* where to store grid x values */
-FPTYPE **y,	/* where to store grid y values */
-FPTYPE **h1,	/* where to store h1 metric values */
-FPTYPE **h2,	/* where to store h2 metric values */
-FPTYPE **a1,	/* where to store a1 angle values */
-FPTYPE **a2,	/* where to store a2 angle values */
+double **x,	/* where to store grid x values */
+double **y,	/* where to store grid y values */
+double **h1,	/* where to store h1 metric values */
+double **h2,	/* where to store h2 metric values */
+double **a1,	/* where to store a1 angle values */
+double **a2,	/* where to store a2 angle values */
 long int nce1,	/* number of cells in e1 direction */
 long int nce2,	/* number of cells in e2 direction */
-FPTYPE x00,	/* x origin offset */
-FPTYPE y00,	/* y origin offset */
-FPTYPE rotn,	/* angle (degrees) between East and e1=0 radial */
-FPTYPE arc,	/* angular size of grid from origin */
-FPTYPE rmin	/* minimum grid radius */
+double x00,	/* x origin offset */
+double y00,	/* y origin offset */
+double rotn,	/* angle (degrees) between East and e1=0 radial */
+double arc,	/* angular size of grid from origin */
+double rmin	/* minimum grid radius */
 )
 {
     int i,j;
-    FPTYPE fac;
-    FPTYPE r;
-    FPTYPE th0;
-    FPTYPE th;
-    FPTYPE dth;
+    double fac;
+    double r;
+    double th0;
+    double th;
+    double dth;
 
     /* convert rotation to radians from x axis
      * here rotn == 0.0 means the arc starts on -x axis

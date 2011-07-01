@@ -40,10 +40,10 @@
  *	Routine to check for largest flux
  *	- FIX need to update this so it really works
  */
-void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int *fluxpool, int *fluxn, FPTYPE *localWCFlux, FPTYPE *localSEDFlux,
-		FPTYPE *localEPIFlux, FILE *llogfp) {
+void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int *fluxpool, int *fluxn, double *localWCFlux, double *localSEDFlux,
+		double *localEPIFlux, FILE *llogfp) {
 	int ans, fluxnum, fcnum, flux_sp, flagsp;
-	FPTYPE maxflux = -MAXDOUBLE, valcheck;
+	double maxflux = -MAXDOUBLE, valcheck;
 	int fgIndex, n;
 
 	ans = -1;
@@ -414,8 +414,8 @@ void Call_Diagnostics(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int level_i
  * \brief Routine to print out fluxes to log file
  *
  */
-void Print_Flux(MSEBoxModel *bm, int level_id, FPTYPE ***spSPinfo, int qnancheck_id, FPTYPE wcFlux, FPTYPE wcFlux1, FPTYPE wcFlux2, FPTYPE wcFlux3,
-		FPTYPE wcFlux4, FPTYPE smFlux, FPTYPE epiFlux, FPTYPE TotFlux, FPTYPE FishingFlux, FPTYPE *localWCFlux, FPTYPE *localSEDFlux, FPTYPE *localEPIFlux,
+void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_id, double wcFlux, double wcFlux1, double wcFlux2, double wcFlux3,
+		double wcFlux4, double smFlux, double epiFlux, double TotFlux, double FishingFlux, double *localWCFlux, double *localSEDFlux, double *localEPIFlux,
 		FILE *llogfp) {
 	int n = 0;
 	int fgIndex, index;

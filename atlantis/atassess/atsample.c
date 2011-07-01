@@ -180,7 +180,7 @@ void Assess_Resources(MSEBoxModel *bm, FILE *llogfp) {
 /**************************** Annual sampling schedule creation *****************************************/
 void Assess_Annual_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 	int bb, intense_sampling;
-	FPTYPE time_since_last_snapshot;
+	double time_since_last_snapshot;
 
 	/* Is this a case of punctuated snapshots with low level in between (if not skip ahead) */
 	if (bm->flagpatchy < 2) {
@@ -224,7 +224,7 @@ void Assess_Annual_Schedule(MSEBoxModel *bm, FILE *llogfp) {
  * \brief Return the value of the sample in the given zone.
  *
  */
-FPTYPE Assess_Get_Physical_Sampled_Value(MSEBoxModel *bm, int sample, int b) {
+double Assess_Get_Physical_Sampled_Value(MSEBoxModel *bm, int sample, int b) {
 
 	int zone;
 
@@ -242,7 +242,7 @@ FPTYPE Assess_Get_Physical_Sampled_Value(MSEBoxModel *bm, int sample, int b) {
  * \brief Return the Standard Deviation of the sample in the given zone.
  *
  */
-FPTYPE Assess_Get_Physical_Sampled_SD(MSEBoxModel *bm, int sample, int b) {
+double Assess_Get_Physical_Sampled_SD(MSEBoxModel *bm, int sample, int b) {
 	int zone;
 
 	zone = bm->boxes[b].zone - 1;
@@ -251,7 +251,7 @@ FPTYPE Assess_Get_Physical_Sampled_SD(MSEBoxModel *bm, int sample, int b) {
 }
 
 
-FPTYPE Assess_Get_Process_Sampled_Value(MSEBoxModel *bm, int sample, int b){
+double Assess_Get_Process_Sampled_Value(MSEBoxModel *bm, int sample, int b){
 
 	int zone;
 
@@ -266,7 +266,7 @@ FPTYPE Assess_Get_Process_Sampled_Value(MSEBoxModel *bm, int sample, int b){
 }
 
 
-FPTYPE Assess_Get_Biomass_Sampled_Value(MSEBoxModel *bm, int sample, int b){
+double Assess_Get_Biomass_Sampled_Value(MSEBoxModel *bm, int sample, int b){
 
 	int zone;
 

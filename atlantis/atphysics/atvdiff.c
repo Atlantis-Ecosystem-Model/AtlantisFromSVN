@@ -22,11 +22,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					FPTYPE blahblah;
+					double blahblah;
 					
 					to
 
-					void routine_name(int blah, FPTYPE blahblah)
+					void routine_name(int blah, double blahblah)
 *********************************************************************/
 
 #include <stdio.h>
@@ -37,13 +37,13 @@
 #include <atUtilLib.h>
 
 /* Vertical mixing in the water column */
-void vdiffBMwc(MSEBoxModel *bm, FPTYPE ***newval)
+void vdiffBMwc(MSEBoxModel *bm, double ***newval)
 {
     int b = 0;
     int k = 0;
     int n = 0;
-    FPTYPE dt = bm->dt;
-    FPTYPE *c = alloc1d(bm->wcnz);
+    double dt = bm->dt;
+    double *c = alloc1d(bm->wcnz);
 
 	if( verbose )
 		fprintf(stderr,"Entering vdiffBMwc\n");

@@ -38,7 +38,7 @@ FisheryTimeSeries *tsDiscard; /**< List of discard time series (one per box) */
 
 int first_data_done;
 
-static FPTYPE Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage, int boxkey_id, FPTYPE vert_scale, FPTYPE Biom, FPTYPE *mpa_losses,
+static double Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage, int boxkey_id, double vert_scale, double Biom, double *mpa_losses,
 		int do_debug, FILE *llogfp);
 
 /**
@@ -186,10 +186,10 @@ int Load_Imposed_Discards(MSEBoxModel *bm) {
  *
  *
  */
-FPTYPE Get_Imposed_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, FPTYPE vert_scale, FPTYPE Biom, int boxkey_id,
-		FPTYPE *mpa_losses, FILE *llogfp) {
+double Get_Imposed_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, double vert_scale, double Biom, int boxkey_id,
+		double *mpa_losses, FILE *llogfp) {
 
-	FPTYPE q, loadFC;
+	double q, loadFC;
 	/* Assumes one time series per box - FIX generalise so checks for time series to use
 	 so don't have to have dummy fields in unfished boxes */
 
@@ -209,14 +209,14 @@ FPTYPE Get_Imposed_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, in
 	return loadFC;
 }
 
-FPTYPE Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage, int boxkey_id, FPTYPE vert_scale, FPTYPE Biom, FPTYPE *mpa_losses,
+double Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage, int boxkey_id, double vert_scale, double Biom, double *mpa_losses,
 		int do_debug, FILE *llogfp) {
 
 	FisheryTimeSeries *this_tsCatch = &tsCatch[boxkey_id];
 	int ts_id;
-	FPTYPE age_scale_catch, active_scale, distrib_scale, tsEvaled, mgmt_scale, report_scale, mpa_scale;
-	FPTYPE ts_dtscale = 86400.0 / bm->dt; // As timeseries generating code assumes timestep of 86400 timestep
-	FPTYPE loadFC;
+	double age_scale_catch, active_scale, distrib_scale, tsEvaled, mgmt_scale, report_scale, mpa_scale;
+	double ts_dtscale = 86400.0 / bm->dt; // As timeseries generating code assumes timestep of 86400 timestep
+	double loadFC;
 	int flagimposecatch = (int) (bm->SP_FISHERYprms[guildcase][nf][flagimposecatch_id]);
 	int i, flagmanage, flagfcmpa;
 

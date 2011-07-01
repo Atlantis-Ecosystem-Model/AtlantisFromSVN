@@ -26,11 +26,11 @@
  void
  routine_name(blah,blahblah)
  int blah;
- FPTYPE blahblah;
+ double blahblah;
 
  to
 
- void routine_name(int blah, FPTYPE blahblah)
+ void routine_name(int blah, double blahblah)
 
  30-03-2009 Bec Gorton
  Added code to initialise the start and count arrays in writeBMphysData.
@@ -65,7 +65,7 @@
  variables:
 
  // Time value for each record <br>
- FPTYPE t(t);<br>
+ double t(t);<br>
  // Units for time value - usually seconds since some epoch<br>
  // Order is year month day hour minute sec timezone<br>
  // For example:<br>
@@ -223,7 +223,7 @@ void writeBMphysInfo(int fid, MSEBoxModel *bm, int dtype) {
 		fprintf(stderr, "Entering writeBMphysInfo\n");
 
 	/* set netCDF data type */
-	switch (sizeof(FPTYPE)) {
+	switch (sizeof(double)) {
 	case sizeof(double):
 	case sizeof(long double):
 		dt = NC_DOUBLE;
@@ -232,7 +232,7 @@ void writeBMphysInfo(int fid, MSEBoxModel *bm, int dtype) {
 		dt = NC_FLOAT;
 		break;
 	default:
-		quit("writeBMphysInfo: unknown FPTYPE\n");
+		quit("writeBMphysInfo: unknown double\n");
 	}
 
 	/* Get dimension ids */
@@ -407,20 +407,20 @@ void writeBMphysInfo(int fid, MSEBoxModel *bm, int dtype) {
  variables:
 
  // Time value for each record
- FPTYPE t(t);
+ double t(t);
  // Units for time value - usually seconds since some epoch
  // Order is year month day hour minute sec timezone
  // For example:
  t:units = "seconds since 1994-11-24 16:09:00 +10";
 
  // Nominal cell thicknesses
- FPTYPE nominal_dz(b,z);
+ double nominal_dz(b,z);
  nominal_dz:bmtype = "phys";      // This is a physical variable
  nominal_dz:units = "m";          // Units
  nominal_dz:long_name = "Thickness"; // Long name
 
  // Time varying cell thicknesses
- FPTYPE dz(t,b,z);
+ double dz(t,b,z);
  dz:bmtype = "phys";      // This is a physical variable
  dz:units = "m";          // Units
  dz:long_name = "Thickness"; // Long name
@@ -432,19 +432,19 @@ void writeBMphysInfo(int fid, MSEBoxModel *bm, int dtype) {
  topk:long_name = "Top sediment index"; // Long name
 
  // Depth of biological activity in sediment
- FPTYPE sedbiodepth(t, b);
+ double sedbiodepth(t, b);
  sedbiodepth:bmtype = "phys"; // This is a physical variable!
  sedbiodepth:units = "m";     // Units are metres
  sedbiodepth:long_name = "Depth of biological activity";  // Long name
 
  // Amount of biological activity
- FPTYPE sedbiodens(t, b);
+ double sedbiodens(t, b);
  sedbiodens:bmtype = "phys";  // This is a physical variable!
  sedbiodens:units = "Animals per m2";      // Units are animals per m2
  sedbiodens:long_name = "Biological activity";  // Long name
 
  // Erosion rate
- FPTYPE erosion_rate(t, b);
+ double erosion_rate(t, b);
  erosion_rate:bmtype = "phys";  // This is a physical variable!
  erosion_rate:
  units = "m s-1";      // Units are m s-1
@@ -469,16 +469,16 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp) {
 	int id = 0;
 	short *topk;
 	short *numnz;
-	FPTYPEINPUT *fptmp;
-	FPTYPEINPUT **array;
+	doubleINPUT *fptmp;
+	doubleINPUT **array;
 	int i;
 
 	if (verbose > 1)
 		fprintf(stderr, "Entering readBMphysData\n");
 
 	/* Allocate temporary arrays */
-	fptmp = (FPTYPEINPUT *) alloc1dInput(bm->nbox);
-	array = (FPTYPEINPUT **) alloc2dInput(bm->wcnz + bm->sednz, bm->nbox);
+	fptmp = (doubleINPUT *) alloc1dInput(bm->nbox);
+	array = (doubleINPUT **) alloc2dInput(bm->wcnz + bm->sednz, bm->nbox);
 
 	topk = s_alloc1d(bm->nbox);
 	numnz = s_alloc1d(bm->nbox);
@@ -505,7 +505,7 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp) {
 	count[2] = bm->wcnz + bm->sednz;
 
 	/* Read physical variables */
-	ncvarread(fid, "nominal_dz", sizeof(FPTYPEINPUT), &start[1], &count[1], (void *) array[0]);
+	ncvarread(fid, "nominal_dz", sizeof(doubleINPUT), &start[1], &count[1], (void *) array[0]);
 	for (b = 0; b < bm->nbox; b++) {
 		for (i = 0; i < bm->wcnz + bm->sednz; i++) {
 			bm->nom_dz[b][i] = array[b][i];
@@ -517,14 +517,14 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp) {
 	id = ncvarid(fid, "dz");
 	ncopts = NC_VERBOSE | NC_FATAL;
 	if (id >= 0) {
-		ncvarread(fid, "dz", sizeof(FPTYPEINPUT), start, count, (void *) array[0]);
+		ncvarread(fid, "dz", sizeof(doubleINPUT), start, count, (void *) array[0]);
 		for (b = 0; b < bm->nbox; b++)
 			for (i = 0; i < bm->wcnz + bm->sednz; i++) {
 				bm->dz[b][i] = array[b][i];
 				;
 			}
 	} else {
-		ncvarread(fid, "nominal_dz", sizeof(FPTYPEINPUT), &start[1], &count[1], (void *) array[0]);
+		ncvarread(fid, "nominal_dz", sizeof(doubleINPUT), &start[1], &count[1], (void *) array[0]);
 		for (b = 0; b < bm->nbox; b++)
 			for (i = 0; i < bm->wcnz + bm->sednz; i++)
 				bm->dz[b][i] = array[b][i];
@@ -543,109 +543,109 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp) {
 	/* Read in the sediment variables. */
 
 	/* Max depth for biological activity */
-	ncvarread(fid, "sedbiodepth", sizeof(FPTYPEINPUT), start, count, (void *) fptmp);
+	ncvarread(fid, "sedbiodepth", sizeof(doubleINPUT), start, count, (void *) fptmp);
 	for (b = 0; b < bm->nbox; b++)
-		bm->boxes[b].sm.biodepth = (FPTYPE) fptmp[b];
+		bm->boxes[b].sm.biodepth = (double) fptmp[b];
 
 	/* Max depth for detritus (changes with time) */
-	ncvarread(fid, "seddetdepth", sizeof(FPTYPEINPUT), start, count, (void *) fptmp);
+	ncvarread(fid, "seddetdepth", sizeof(doubleINPUT), start, count, (void *) fptmp);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].sm.detdepth = fptmp[b];
 
 	/* Oxygen horizon (changes with time) */
-	ncvarread(fid, "sedoxdepth", sizeof(FPTYPEINPUT), start, count, (void *) fptmp);
+	ncvarread(fid, "sedoxdepth", sizeof(doubleINPUT), start, count, (void *) fptmp);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].sm.oxdepth = fptmp[b];
 
 	/* Measure of biological activity (animals per square metre?)*/
-	ncvarread(fid, "sedbiodens", sizeof(FPTYPEINPUT), start, count, (void *) fptmp);
+	ncvarread(fid, "sedbiodens", sizeof(doubleINPUT), start, count, (void *) fptmp);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].sm.biodens = fptmp[b];
 
 	/* Scalar of biological activity enhancement due to the actions of infaunal species. */
-	ncvarread(fid, "sedirrigenh", sizeof(FPTYPEINPUT), start, count, (void *) fptmp);
+	ncvarread(fid, "sedirrigenh", sizeof(doubleINPUT), start, count, (void *) fptmp);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].sm.irrigenh = fptmp[b];
 
 	/* Scalar of biological activity enhancement due to the actions of infaunal species.  */
-	ncvarread(fid, "sedturbenh", sizeof(FPTYPEINPUT), start, count, (void *) fptmp);
+	ncvarread(fid, "sedturbenh", sizeof(doubleINPUT), start, count, (void *) fptmp);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].sm.turbenh = fptmp[b];
 
 	/* Erosion rate (m s-1) */
-	ncvarread(fid, "erosion_rate", sizeof(FPTYPEINPUT), start, count, (void *) fptmp);
+	ncvarread(fid, "erosion_rate", sizeof(doubleINPUT), start, count, (void *) fptmp);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].erosion_rate = fptmp[b];
 
 	/* Percent rocky bottom */
-	ncvarread(fid, "reef", sizeof(FPTYPEINPUT), start, count, (void *) fptmp);
+	ncvarread(fid, "reef", sizeof(doubleINPUT), start, count, (void *) fptmp);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].reef = fptmp[b];
 
 	/* Percent flat sediment */
-	ncvarread(fid, "flat", sizeof(FPTYPEINPUT), start, count, (void *) fptmp);
+	ncvarread(fid, "flat", sizeof(doubleINPUT), start, count, (void *) fptmp);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].flat = fptmp[b];
 
 	/* Percent soft sediment */
-	ncvarread(fid, "soft", sizeof(FPTYPEINPUT), start, count, (void *) fptmp);
+	ncvarread(fid, "soft", sizeof(doubleINPUT), start, count, (void *) fptmp);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].soft = fptmp[b];
 
 	/* Percent area made up of canyons */
-	ncvarread(fid, "canyon", sizeof(FPTYPEINPUT), start, count, (void *) fptmp);
+	ncvarread(fid, "canyon", sizeof(doubleINPUT), start, count, (void *) fptmp);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].canyon = fptmp[b];
 
 	/* Strenght of eddy in the box */
-	ncvarread(fid, "eddy", sizeof(FPTYPEINPUT), start, count, (void *) fptmp);
+	ncvarread(fid, "eddy", sizeof(doubleINPUT), start, count, (void *) fptmp);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].eddy = fptmp[b];
 
 	/* Read hydrodynamic sources if present */
 	id = ncvarid(fid, "hdsource");
 	if (id >= 0) {
-		ncvarread(fid, "hdsource", sizeof(FPTYPEINPUT), start, count, (void *) array[0]);
+		ncvarread(fid, "hdsource", sizeof(doubleINPUT), start, count, (void *) array[0]);
 		for (b = 0; b < bm->nbox; b++)
 			for (i = 0; i < (bm->wcnz + bm->sednz); i++) {
-				bm->hddrain[b][i] = (FPTYPE)array[b][i];
+				bm->hddrain[b][i] = (double)array[b][i];
 			}
 	}
 
 	/* Read hydrodynamic sinks if present */
 	id = ncvarid(fid, "hdsink");
 	if (id >= 0) {
-		ncvarread(fid, "hdsink", sizeof(FPTYPEINPUT), start, count, (void *) array[0]);
+		ncvarread(fid, "hdsink", sizeof(doubleINPUT), start, count, (void *) array[0]);
 		for (b = 0; b < bm->nbox; b++)
 			for (i = 0; i < bm->wcnz + bm->sednz; i++)
-				bm->hdpool[b][i] = (FPTYPE)array[b][i];
+				bm->hdpool[b][i] = (double)array[b][i];
 	}
 
 	/* Read hydrodynamic exchanges if present */
 	id = ncvarid(fid, "eflux");
 	if (id >= 0) {
-		ncvarread(fid, "eflux", sizeof(FPTYPEINPUT), start, count, (void *) array[0]);
+		ncvarread(fid, "eflux", sizeof(doubleINPUT), start, count, (void *) array[0]);
 		for (b = 0; b < bm->nbox; b++)
 			for (i = 0; i < bm->wcnz + bm->sednz; i++)
-				bm->efluxes[b][i] = (FPTYPE)array[b][i];
+				bm->efluxes[b][i] = (double)array[b][i];
 	}
 
 	/* Read hydrodynamic vertical exchanges if present */
 	id = ncvarid(fid, "vflux");
 	if (id >= 0) {
-		ncvarread(fid, "vflux", sizeof(FPTYPEINPUT), start, count, (void *) array[0]);
+		ncvarread(fid, "vflux", sizeof(doubleINPUT), start, count, (void *) array[0]);
 		for (b = 0; b < bm->nbox; b++)
 			for (i = 0; i < bm->wcnz + bm->sednz; i++)
-				bm->vfluxes[b][i] = (FPTYPE)array[b][i];
+				bm->vfluxes[b][i] = (double)array[b][i];
 	}
 
 	/* Read porosity if it is present */
 	id = ncvarid(fid, "porosity");
 	if (id >= 0) {
-		ncvarread(fid, "porosity", sizeof(FPTYPEINPUT), start, count, (void *) array[0]);
+		ncvarread(fid, "porosity", sizeof(doubleINPUT), start, count, (void *) array[0]);
 		for (b = 0; b < bm->nbox; b++)
 			for (i = 0; i < bm->wcnz + bm->sednz; i++) {
-				bm->por[b][i] = (FPTYPE)array[b][i];
+				bm->por[b][i] = (double)array[b][i];
 
 			}
 	}
@@ -672,27 +672,27 @@ void writeBMphysData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 	long count[3];
 	short *topk;
 	short *numnz;
-	FPTYPEINPUT *fptmp;
-	FPTYPEINPUT **valsrc;
-	FPTYPEINPUT **valsink;
-	FPTYPEINPUT **valeflux;
-	FPTYPEINPUT **valvflux;
-	FPTYPEINPUT **valdz;
-	FPTYPEINPUT **valvol;
+	doubleINPUT *fptmp;
+	doubleINPUT **valsrc;
+	doubleINPUT **valsink;
+	doubleINPUT **valeflux;
+	doubleINPUT **valvflux;
+	doubleINPUT **valdz;
+	doubleINPUT **valvol;
 	int b, k, kdiff;
-	FPTYPEINPUT value;
+	doubleINPUT value;
 
 	if (verbose > 0)
 		fprintf(stderr, "Entering writeBMphysData\n");
 
 	/* Allocate temporary arrays */
-	fptmp = (FPTYPEINPUT *) alloc1dInput(bm->nbox);
-	valsrc = (FPTYPEINPUT **) alloc2dInput(bm->wcnz + bm->sednz, bm->nbox);
-	valsink = (FPTYPEINPUT **) alloc2dInput(bm->wcnz + bm->sednz, bm->nbox);
-	valeflux = (FPTYPEINPUT **) alloc2dInput(bm->wcnz + bm->sednz, bm->nbox);
-	valvflux = (FPTYPEINPUT **) alloc2dInput(bm->wcnz + bm->sednz, bm->nbox);
-	valdz = (FPTYPEINPUT **) alloc2dInput(bm->wcnz + bm->sednz, bm->nbox);
-	valvol = (FPTYPEINPUT **) alloc2dInput(bm->wcnz + bm->sednz, bm->nbox);
+	fptmp = (doubleINPUT *) alloc1dInput(bm->nbox);
+	valsrc = (doubleINPUT **) alloc2dInput(bm->wcnz + bm->sednz, bm->nbox);
+	valsink = (doubleINPUT **) alloc2dInput(bm->wcnz + bm->sednz, bm->nbox);
+	valeflux = (doubleINPUT **) alloc2dInput(bm->wcnz + bm->sednz, bm->nbox);
+	valvflux = (doubleINPUT **) alloc2dInput(bm->wcnz + bm->sednz, bm->nbox);
+	valdz = (doubleINPUT **) alloc2dInput(bm->wcnz + bm->sednz, bm->nbox);
+	valvol = (doubleINPUT **) alloc2dInput(bm->wcnz + bm->sednz, bm->nbox);
 
 	topk = s_alloc1d(bm->nbox);
 	numnz = s_alloc1d(bm->nbox);
@@ -707,7 +707,7 @@ void writeBMphysData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 	count[0] = 1L;
 	count[1] = 1L;
 	count[2] = 1L;
-	value = (FPTYPE) bm->t;
+	value = (double) bm->t;
 	ncvarput(fid, ncvarid(fid, "t"), start, count, &value);
 
 	/* Indices for writing 3D values */
@@ -849,13 +849,13 @@ void writeBMphysData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 
 	}
 
-	free1dInput((FPTYPEINPUT *) fptmp);
-	free2dInput((FPTYPEINPUT **) valsrc);
-	free2dInput((FPTYPEINPUT **) valsink);
-	free2dInput((FPTYPEINPUT **) valeflux);
-	free2dInput((FPTYPEINPUT **) valvflux);
-	free2dInput((FPTYPEINPUT **) valdz);
-	free2dInput((FPTYPEINPUT **) valvol);
+	free1dInput((doubleINPUT *) fptmp);
+	free2dInput((doubleINPUT **) valsrc);
+	free2dInput((doubleINPUT **) valsink);
+	free2dInput((doubleINPUT **) valeflux);
+	free2dInput((doubleINPUT **) valvflux);
+	free2dInput((doubleINPUT **) valdz);
+	free2dInput((doubleINPUT **) valvol);
 
 	s_free1d(topk);
 	s_free1d(numnz);

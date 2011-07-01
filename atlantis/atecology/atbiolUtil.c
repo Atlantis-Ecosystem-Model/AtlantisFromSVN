@@ -88,7 +88,7 @@ void Init_Invert_Properties(MSEBoxModel *bm){
  *
  *
  */
-void Set_VERTinfo(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *llogfp)
+void Set_VERTinfo(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp)
 {
     int fgIndex, cohort;
 
@@ -118,10 +118,10 @@ void Set_VERTinfo(MSEBoxModel *bm, FPTYPE *localWCTracers, FILE *llogfp)
  * MortScale[sp][ageclass][b][index][period_id]
  * MortScale[sp][ageclass][b][index][end_id]
  */
-void Scale_Group_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp) {
+void Scale_Group_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort, int box, double start, double period, double mult, FILE *llogfp) {
 
-	FPTYPE *****tempArray;
-	FPTYPE *****tempArrayPointer;
+	double *****tempArray;
+	double *****tempArrayPointer;
 	int i;
 
 	fprintf(llogfp, "Scale_Linear_Mortality: Scaling %s:%d in box %d by mult %e from %e over %e\n", FunctGroupArray[speciesIndex].groupCode, cohort, box, mult,
@@ -163,11 +163,11 @@ void Scale_Group_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort,
 /**
  * \brief Scale the specified habitat.
  */
-void Scale_Habitat(MSEBoxModel *bm, char *name, int box, FPTYPE start, FPTYPE period, FPTYPE mult, FILE *llogfp) {
+void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double period, double mult, FILE *llogfp) {
 
 	int habitatIndex;
-	FPTYPE ***tempArray;
-	FPTYPE ***tempArrayPointer;
+	double ***tempArray;
+	double ***tempArrayPointer;
 	int i;
 
 	fprintf(llogfp, "Scale_Habitat: Scaling %s in box %d by mult %e from %e over %e\n", name, box, mult, start, period);

@@ -152,11 +152,11 @@ void Harvest_Free_Time_Series(FisheryTimeSeries *fts, int nnts) {
  *	to that of more preferable age class under original distribution
  *	(to reflect changing size preferences).
  **/
-void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, FPTYPE **sptotden, int sp, int decdis, FILE *llogfp) {
+void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, double **sptotden, int sp, int decdis, FILE *llogfp) {
 	int ij, ncum, do_debug;
 	int fishery_id = 0;
 	int flagimposecatch = (int) (FunctGroupArray[sp].speciesParams[flagimpose_id]);
-	FPTYPE cumtot, sumtotc, sumtotd;
+	double cumtot, sumtotc, sumtotd;
 
 	if ((bm->which_check == sp) && (bm->debug == debug_fishing)) {
 		do_debug = 1;

@@ -22,11 +22,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					FPTYPE blahblah;
+					double blahblah;
 
 					to
 
-					void routine_name(int blah, FPTYPE blahblah)
+					void routine_name(int blah, double blahblah)
 *********************************************************************/
 
 #include <stdio.h>
@@ -36,12 +36,12 @@
 #include <atUtilLib.h>
 
 /* Prototypes for local routines */
-void partic_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed);
-void expul(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed);
-void mix_in(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed);
+void partic_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **newsed);
+void expul(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **newsed);
+void mix_in(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **newsed);
 
 /* Overall routine called by physics() */
-void bioturb(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
+void bioturb(MSEBoxModel *bm, double ***newwc, double ***newsed)
 {
     int b = 0;
 
@@ -70,12 +70,12 @@ void bioturb(MSEBoxModel *bm, FPTYPE ***newwc, FPTYPE ***newsed)
 /* This routine implements particulate diffusion within the sediments, for one
 sediment model (1 box) */
 
-void partic_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed)
+void partic_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **newsed)
 {
 	int k = 0;
 	int n = 0;
 	int tk = sm->topk;			        /* Index of top sediment layer */
-	FPTYPE *thick = alloc1d(sm->nz);		/* Temporary storage - thickness (amount) of
+	double *thick = alloc1d(sm->nz);		/* Temporary storage - thickness (amount) of
 											sed to transfer*/
 
 	/* Nothing to do if less than 2 layers */
@@ -123,12 +123,12 @@ void partic_diff(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE 
 
 }
 
-void expul(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed)
+void expul(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **newsed)
 {
 	int k = 0;
 	int n = 0;
 	int tk = sm->topk;			        /* Index of top sediment layer */
-	FPTYPE *thick = alloc1d(sm->nz);		/* Temporary storage - thickness (amount) of
+	double *thick = alloc1d(sm->nz);		/* Temporary storage - thickness (amount) of
 											sed to transfer*/
 
 	/* Nothing to do if less than 2 layers */
@@ -169,13 +169,13 @@ void expul(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **news
 
 }
 
-void mix_in(MSEBoxModel *bm, Box *bp, SedModel *sm, FPTYPE **newwc, FPTYPE **newsed)
+void mix_in(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **newsed)
 {
 
 	int k = 0;
 	int n = 0;
 	int tk = sm->topk;			        /* Index of top sediment layer */
-	FPTYPE *thick = alloc1d(sm->nz);		/* Temporary storage - thickness (amount) of
+	double *thick = alloc1d(sm->nz);		/* Temporary storage - thickness (amount) of
 											sed to transfer*/
 
 	/* Nothing to do if less than 2 layers */

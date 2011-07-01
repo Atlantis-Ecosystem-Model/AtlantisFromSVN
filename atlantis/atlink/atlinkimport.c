@@ -35,9 +35,9 @@ Routine to unpack EwE array to Atlantis state variables
 void UnpackArrays(MSEBoxModel *bm)
 {
 	int fgIndex, layer=0, b=0, nr=0, nc=0, row=0, col=0, k=0;
-	FPTYPE area=0, totval=0, origval;
+	double area=0, totval=0, origval;
 	int cohort, bid;
-	FPTYPE tonnes_2_mg = 1.0; //REMOVE
+	double tonnes_2_mg = 1.0; //REMOVE
 
 
 	/* Update the array */

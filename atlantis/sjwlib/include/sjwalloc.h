@@ -105,8 +105,8 @@ void	c_free4d(char ****ppp);
 //#define _ATLANTIS_LONG_DOUBLE
 
 //#ifdef  _ATLANTIS_LONG_DOUBLE
-//#define FPTYPE  long FPTYPE
-//#define FPTYPE  FPTYPE
+//#define double  long double
+//#define double  double
 //
 //#define alloc1d alloc1longd
 //#define free1d free1longd
@@ -134,7 +134,7 @@ void	c_free4d(char ****ppp);
 //#define alloc4d alloc4d
 //#define free4d free4d
 //
-//#endif  /* defined(FPTYPE) */
+//#endif  /* defined(double) */
 
 
 #define alloc1dInput d_alloc1d

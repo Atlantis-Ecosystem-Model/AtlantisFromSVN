@@ -9,7 +9,7 @@
  *
  *   Revisions: 8/8/2004 Created from the sebiolsetup.h file
  *
- *				16/8/2004 Cut back to include only those integers and FPTYPEs actually
+ *				16/8/2004 Cut back to include only those integers and doubles actually
  *                 used in msemanagesetup.c
  *
  *              21/9/2004 Renamed FSL, FSO, FSF, FST and FSG to generic names so apply to
@@ -54,27 +54,27 @@ Modelling variables for control of processes within the model
 
 int *flagdropeffort = 0, *MPAKeyMap = 0, *checkedbox = 0, need_discard;
 
-FPTYPE ***p_fishi = 0, **k_cover = 0, ***Effort_vdistrib = 0, ****p_fish_origi = 0,
+double ***p_fishi = 0, **k_cover = 0, ***Effort_vdistrib = 0, ****p_fish_origi = 0,
 	***EFFORTchange = 0,
 	**FC_hdistrib = 0, **MPAendangered = 0, **SEASONAL = 0, **effort_scale = 0,
 	 *oldFishEndDay = 0, *scale_effort = 0, *prev_mult = 0,
 	 **FC_case, *DistPeak = 0, *FrefAi = 0, *LeverUsei = 0;
 
 
-FPTYPE **mEff;
-FPTYPE **gear_conflict;
-FPTYPE **origEffort_vdistrib;
-FPTYPE *whichrefi;
-FPTYPE ***CAPchange;
-FPTYPE ***EFFORTchange;
+double **mEff;
+double **gear_conflict;
+double **origEffort_vdistrib;
+double *whichrefi;
+double ***CAPchange;
+double ***EFFORTchange;
 
-FPTYPE ***MPAendangeredlist;        /**< List of potential zoning (spatial management) based on
+double ***MPAendangeredlist;        /**< List of potential zoning (spatial management) based on
 								           PET species needs */
 
-FPTYPE **MPAoverfishedlist;         /* List of potential zoning (spatial management) based on
+double **MPAoverfishedlist;         /* List of potential zoning (spatial management) based on
 								           overfished species (for US-like system) */
 
-FPTYPE ***LeverQueue;				/* MSY-based management queue */
+double ***LeverQueue;				/* MSY-based management queue */
 
 
 

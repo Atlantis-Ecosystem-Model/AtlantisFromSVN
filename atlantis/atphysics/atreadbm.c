@@ -23,11 +23,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					FPTYPE blahblah;
+					double blahblah;
 
 					to
 
-					void routine_name(int blah, FPTYPE blahblah)
+					void routine_name(int blah, double blahblah)
 
 					22-May-2009 Bec Gorton
 					Changed the ncopen calls to use sjw_ncopen. This function checks that the
@@ -78,7 +78,7 @@ void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm, FILE *llogfp)
     readBMTracerInfo(fid,bm);
     readBMEpiInfo(fid,bm);
 
-    /* Allocate memory for variables. Note that the casts (FPTYPE ***)
+    /* Allocate memory for variables. Note that the casts (double ***)
      * are only needed to supress compiler warnings. Note also that the
      * allocation routines used here have parameter ordering opposite
      * to the way that the arrays are accessed. Thus if we want a
@@ -86,12 +86,12 @@ void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm, FILE *llogfp)
      * X = ...alloc3d(ni,nj,nk), where ni is the number of elements
      * in the i dimension etc.
      */
-    bm->nom_dz = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-    bm->dz = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
-    bm->wctr = (FPTYPE ***)alloc3d(bm->ntracer,bm->wcnz,bm->nbox);
-    bm->sedtr = (FPTYPE ***)alloc3d(bm->ntracer,bm->sednz,bm->nbox);
-    bm->epi = (FPTYPE **)alloc2d(bm->nepi,bm->nbox);
-    bm->vol = (FPTYPE **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+    bm->nom_dz = (double **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+    bm->dz = (double **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
+    bm->wctr = (double ***)alloc3d(bm->ntracer,bm->wcnz,bm->nbox);
+    bm->sedtr = (double ***)alloc3d(bm->ntracer,bm->sednz,bm->nbox);
+    bm->epi = (double **)alloc2d(bm->nepi,bm->nbox);
+    bm->vol = (double **)alloc2d(bm->wcnz+bm->sednz,bm->nbox);
 
     /* Set up pointers to data from each box */
     for(b=0; b<bm->nbox; b++) {
@@ -121,12 +121,12 @@ void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm, FILE *llogfp)
  ****/
 void freeMSEBoxModel(MSEBoxModel *bm)
 {
-	free2d((FPTYPE**)bm->nom_dz);
-	free2d((FPTYPE**)bm->dz);
-	free3d((FPTYPE***)bm->wctr);
-	free3d((FPTYPE***)bm->sedtr);
-	free2d((FPTYPE**)bm->epi);
-	free2d((FPTYPE**)bm->vol);
+	free2d((double**)bm->nom_dz);
+	free2d((double**)bm->dz);
+	free3d((double***)bm->wctr);
+	free3d((double***)bm->sedtr);
+	free2d((double**)bm->epi);
+	free2d((double**)bm->vol);
 
     /* Free memory allocated for model variable info */
     freeBMEpiInfo(bm);

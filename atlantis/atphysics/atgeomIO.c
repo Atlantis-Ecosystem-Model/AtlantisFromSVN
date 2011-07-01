@@ -23,11 +23,11 @@
 					void
 					routine_name(blah,blahblah)
 					int blah;
-					FPTYPE blahblah;
+					double blahblah;
 
 					to
 
-					void routine_name(int blah, FPTYPE blahblah)
+					void routine_name(int blah, double blahblah)
 
 					14-04-2009 Bec Gorton
 					Added support for projections in the input bgm file. These projections use the proj4
@@ -78,7 +78,7 @@ and re-read.
 *********************************************************************/
 void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 {
-	FPTYPE maxeast, maxsouth, maxwest, maxnorth, xdist, ydist;
+	double maxeast, maxsouth, maxwest, maxnorth, xdist, ydist;
     dpoint p;
     int i = 0;
     FILE *fp;
@@ -658,12 +658,12 @@ void writeFaceGeom(FILE *fp, Face *f)
 /**
  * \brief Get the projection value from the given string.
  *
- * The string will be of the format lat_0=-36. This is parsed and the FPTYPE value is passed back.
+ * The string will be of the format lat_0=-36. This is parsed and the double value is passed back.
  * If the string format is not correct an error message is printed and Atlantis will quit.
  *
  *
  */
-FPTYPE getProjectionValue(char *str)
+double getProjectionValue(char *str)
 {
 	char *valueStr;
 

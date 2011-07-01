@@ -745,7 +745,7 @@ FILE * Init_QuotaAlloc_File(MSEBoxModel *bm) {
 
 void Write_QuotaAlloc(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 	int sp, fishery_id, ns, flag_sp;
-	FPTYPE value_2_print, prop_olease, prop_tlease;
+	double value_2_print, prop_olease, prop_tlease;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write quotas\n");

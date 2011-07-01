@@ -43,17 +43,17 @@
   * @param a2 storage for angles between x and e2
   */
 void gridangle(
-FPTYPE **x,		/* grid x coordinates */
-FPTYPE **y,		/* grid y coordinates */
+double **x,		/* grid x coordinates */
+double **y,		/* grid y coordinates */
 long int nce1,		/* number of cells in e1 direction */
 long int nce2,		/* number of cells in e2 direction */
-FPTYPE **a1,		/* storage for angles between x and e1 */
-FPTYPE **a2		/* storage for angles between x and e2 */
+double **a1,		/* storage for angles between x and e1 */
+double **a2		/* storage for angles between x and e2 */
 )
 {
     long i,j;
-    FPTYPE dx;
-    FPTYPE dy;
+    double dx;
+    double dy;
 
     if( a1 != NULL ) {
         /* interior a1 values */
@@ -107,8 +107,8 @@ FPTYPE **a2		/* storage for angles between x and e2 */
   * @param a1 storage for angles between x and e1
   * @param a2 storage for angles between x and e2
   */
-void geog_gridangle(FPTYPE **x, FPTYPE **y, int nce1, int nce2,
-                      FPTYPE **a1, FPTYPE **a2)
+void geog_gridangle(double **x, double **y, int nce1, int nce2,
+                      double **a1, double **a2)
 {
     int i,j;
  

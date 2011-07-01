@@ -84,7 +84,7 @@ void Report_TACs(MSEBoxModel *bm, FILE *llogfp){
 void Write_Annual_TAC(FILE *fid, MSEBoxModel *bm, FILE *llogfp)
 {
     int sp, flag_sp, nf, flagrecfish, in_quota;
-	FPTYPE totTAC = 0;
+	double totTAC = 0;
 
 	if( verbose > 1)
 		fprintf(stderr,"Write tac information\n");
@@ -162,7 +162,7 @@ FILE * initAnnBrokenStickFile(MSEBoxModel *bm)
 /**
  * \brief Write out info to the broken stick output file.
  */
-void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, FPTYPE FCurr, FPTYPE FTARG, FPTYPE Bcurr, FPTYPE scaler)
+void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, double FCurr, double FTARG, double Bcurr, double scaler)
 {
 	if(annBrokenfp == NULL){
 		annBrokenfp = initAnnBrokenStickFile(bm);

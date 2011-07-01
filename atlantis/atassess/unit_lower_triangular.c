@@ -5,7 +5,7 @@
 //    Unit_Lower_Triangular_Inverse                                           //
 ////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////
-//  void Unit_Lower_Triangular_Solve(FPTYPE *L, FPTYPE *B, FPTYPE x[], int n) //
+//  void Unit_Lower_Triangular_Solve(double *L, double *B, double x[], int n) //
 //                                                                            //
 //  Description:                                                              //
 //     This routine solves the linear equation Lx = B, where L is an n x n    //
@@ -18,10 +18,10 @@
 //     for i = 1, ..., n-1.                                                   //
 //                                                                            //
 //  Arguments:                                                                //
-//     FPTYPE *L   Pointer to the first element of the unit lower triangular  //
+//     double *L   Pointer to the first element of the unit lower triangular  //
 //                 matrix.                                                    //
-//     FPTYPE *B   Pointer to the column vector, (n x 1) matrix, B.           //
-//     FPTYPE *x   Pointer to the column vector, (n x 1) matrix, x.           //
+//     double *B   Pointer to the column vector, (n x 1) matrix, B.           //
+//     double *x   Pointer to the column vector, (n x 1) matrix, x.           //
 //     int     n   The number of rows or columns of the matrix L.             //
 //                                                                            //
 //  Return Values:                                                            //
@@ -29,7 +29,7 @@
 //                                                                            //
 //  Example:                                                                  //
 //     #define N                                                              //
-//     FPTYPE A[N][N], B[N], x[N];                                            //
+//     double A[N][N], B[N], x[N];                                            //
 //                                                                            //
 //     (your code to create matrix A and column vector B)                     //
 //     Unit_Lower_Triangular_Solve(&A[0][0], B, x, n);                        //
@@ -44,7 +44,7 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
-void Unit_Lower_Triangular_Solve(FPTYPE *L, FPTYPE B[], FPTYPE x[], int n)
+void Unit_Lower_Triangular_Solve(double *L, double B[], double x[], int n)
 {
    int i, k;
 
@@ -58,7 +58,7 @@ void Unit_Lower_Triangular_Solve(FPTYPE *L, FPTYPE B[], FPTYPE x[], int n)
 
 
 ////////////////////////////////////////////////////////////////////////////////
-//  void Unit_Lower_Triangular_Inverse(FPTYPE *L,  int n)                     //
+//  void Unit_Lower_Triangular_Inverse(double *L,  int n)                     //
 //                                                                            //
 //  Description:                                                              //
 //     This routine calculates the inverse of the unit lower triangular       //
@@ -70,7 +70,7 @@ void Unit_Lower_Triangular_Solve(FPTYPE *L, FPTYPE B[], FPTYPE x[], int n)
 //     for i = 1, ..., n-1, j = 0, ..., i - 1.                                //
 //                                                                            //
 //  Arguments:                                                                //
-//     FPTYPE *L   On input, the pointer to the first element of the matrix   //
+//     double *L   On input, the pointer to the first element of the matrix   //
 //                 whose unit lower triangular elements form the matrix which //
 //                 is to be inverted. On output, the lower triangular part is //
 //                 replaced by the inverse.  The diagonal and superdiagonal   //
@@ -82,7 +82,7 @@ void Unit_Lower_Triangular_Solve(FPTYPE *L, FPTYPE B[], FPTYPE x[], int n)
 //                                                                            //
 //  Example:                                                                  //
 //     #define N                                                              //
-//     FPTYPE L[N][N];                                                        //
+//     double L[N][N];                                                        //
 //                                                                            //
 //     (your code to create the matrix L)                                     //
 //     Unit_Lower_Triangular_Inverse(&L[0][0], N);                            //
@@ -90,10 +90,10 @@ void Unit_Lower_Triangular_Solve(FPTYPE *L, FPTYPE B[], FPTYPE x[], int n)
 //           ...                                                              //
 ////////////////////////////////////////////////////////////////////////////////
 //                                                                            //
-void Unit_Lower_Triangular_Inverse(FPTYPE *L, int n)
+void Unit_Lower_Triangular_Inverse(double *L, int n)
 {
    int i, j, k;
-   FPTYPE *p_i, *p_j, *p_k;
+   double *p_i, *p_j, *p_k;
 
 //         Invert the subdiagonal part of the matrix L row by row where
 //         the diagonal elements are assumed to be 1.0.

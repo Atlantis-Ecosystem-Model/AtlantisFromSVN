@@ -26,7 +26,7 @@
 		    k  - decay rate
 		    dt - time step
 
-    Returns:        new concentration (FPTYPE)
+    Returns:        new concentration (double)
     
     Revisions:      none
 
@@ -49,7 +49,7 @@ C(t+dt) = C(t)*(1-k*dt).
   * @param k decay rate
   * @param dt decay interval
   */
-FPTYPE decay_forward(FPTYPE c, FPTYPE k, FPTYPE dt)
+double decay_forward(double c, double k, double dt)
 {
     return( c*(1.0-k*dt) );
 }
@@ -64,7 +64,7 @@ FPTYPE decay_forward(FPTYPE c, FPTYPE k, FPTYPE dt)
 \end{verbatim}
   * 
   */
-FPTYPE decay_centered(FPTYPE c, FPTYPE k, FPTYPE dt)
+double decay_centered(double c, double k, double dt)
 {
     return( c*(2.0-k*dt)/(2.0+k*dt) );
 }
@@ -78,7 +78,7 @@ C(t+dt) = ------ C(t)
 \end{verbatim}
   * 
   */
-FPTYPE decay_backward(FPTYPE c, FPTYPE k, FPTYPE dt)
+double decay_backward(double c, double k, double dt)
 {
     return( c/(1.0+k*dt) );
 }
@@ -90,11 +90,11 @@ C(t+dt) = C(t) exp(-k*dt)
 \end{verbatim}
   * 
   */
-FPTYPE decay_exact(FPTYPE c, FPTYPE k, FPTYPE dt)
+double decay_exact(double c, double k, double dt)
 {
-    static FPTYPE last_kdt = 0.0;
-    static FPTYPE v = 1.0;
-    FPTYPE kdt = -k*dt;
+    static double last_kdt = 0.0;
+    static double v = 1.0;
+    double kdt = -k*dt;
 
     if( kdt != last_kdt ) {
 	v = exp(kdt);

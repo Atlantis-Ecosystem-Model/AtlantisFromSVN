@@ -102,7 +102,7 @@ extern "C" {
 
 XMLPUBFUN int XMLCALL		
 		xmlXPathPopBoolean	(xmlXPathParserContextPtr ctxt);
-XMLPUBFUN FPTYPE XMLCALL		
+XMLPUBFUN double XMLCALL		
     		xmlXPathPopNumber	(xmlXPathParserContextPtr ctxt);
 XMLPUBFUN xmlChar * XMLCALL	
     		xmlXPathPopString	(xmlXPathParserContextPtr ctxt);
@@ -140,9 +140,9 @@ XMLPUBFUN void * XMLCALL
 /**
  * xmlXPathReturnNumber:
  * @ctxt:  an XPath parser context
- * @val:  a FPTYPE
+ * @val:  a double
  *
- * Pushes the FPTYPE @val on the context stack.
+ * Pushes the double @val on the context stack.
  */
 #define xmlXPathReturnNumber(ctxt, val)					\
     valuePush((ctxt), xmlXPathNewFloat(val))
@@ -491,7 +491,7 @@ XMLPUBFUN xmlXPathObjectPtr XMLCALL
 XMLPUBFUN xmlXPathObjectPtr XMLCALL 
 		xmlXPathWrapCString		(char * val);
 XMLPUBFUN xmlXPathObjectPtr XMLCALL 
-		xmlXPathNewFloat		(FPTYPE val);
+		xmlXPathNewFloat		(double val);
 XMLPUBFUN xmlXPathObjectPtr XMLCALL 
 		xmlXPathNewBoolean		(int val);
 XMLPUBFUN xmlXPathObjectPtr XMLCALL 
@@ -523,7 +523,7 @@ XMLPUBFUN xmlChar * XMLCALL
 /*
  * Existing functions.
  */
-XMLPUBFUN FPTYPE XMLCALL 
+XMLPUBFUN double XMLCALL 
 		xmlXPathStringEvalNumber	(const xmlChar *str);
 XMLPUBFUN int XMLCALL 
 		xmlXPathEvaluatePredicateResult (xmlXPathParserContextPtr ctxt, 

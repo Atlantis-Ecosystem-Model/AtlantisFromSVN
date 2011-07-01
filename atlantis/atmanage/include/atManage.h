@@ -7,7 +7,7 @@
  *
  *   Revisions: 8/8/2004 Created from the semanage.h file
  *
- *    16/8/2004 Cut back to include only those integers and FPTYPEs actually
+ *    16/8/2004 Cut back to include only those integers and doubles actually
  *                 used in msemanage.c
  *
  *              21/9/2004 Renamed FSL, FSO, FSF, FST and FSG to generic names so apply to
@@ -67,7 +67,7 @@ extern int /***catchind, */*flagdropeffort, **BoxKeyMap, *MPAKeyMap, *checkedbox
 
 
 /* External parameters */
-extern FPTYPE H2Otemp, tot_model_area;
+extern double H2Otemp, tot_model_area;
 
 extern int it_count, waterboundary;
 
@@ -76,9 +76,9 @@ extern int it_count, waterboundary;
 Model  Parameters
 */
 
-FPTYPE k_proprecfish;
+double k_proprecfish;
 
-extern FPTYPE k_wetdry, X_CN;
+extern double k_wetdry, X_CN;
 
 int POP_max_num_changes,
 	max_co_sp;
@@ -88,22 +88,22 @@ int POP_max_num_changes,
  *
  */
 extern char **manageindxNAME;		   /**< name of management performance measures */
-extern FPTYPE **manageindx;	       /**< management performance measures */
-extern FPTYPE **mEff;
-extern FPTYPE **gear_conflict;
-extern FPTYPE **origEffort_vdistrib;
-extern FPTYPE *whichrefi;
-extern FPTYPE ***CAPchange;
-extern FPTYPE ***EFFORTchange;
+extern double **manageindx;	       /**< management performance measures */
+extern double **mEff;
+extern double **gear_conflict;
+extern double **origEffort_vdistrib;
+extern double *whichrefi;
+extern double ***CAPchange;
+extern double ***EFFORTchange;
 
 
-extern FPTYPE ***MPAendangeredlist;        /**< List of potential zoning (spatial management) based on
+extern double ***MPAendangeredlist;        /**< List of potential zoning (spatial management) based on
 								           PET species needs */
 
-extern FPTYPE **MPAoverfishedlist;         /* List of potential zoning (spatial management) based on
+extern double **MPAoverfishedlist;         /* List of potential zoning (spatial management) based on
 								           overfished species (for US-like system) */
 
-extern FPTYPE ***LeverQueue;				/* MSY-based management queue */
+extern double ***LeverQueue;				/* MSY-based management queue */
 
 
 /**************************************************************************
@@ -136,7 +136,7 @@ void Close_Manage_Output_Files(MSEBoxModel *bm);
 
 /* Record output prototypes */
 void Report_TACs(MSEBoxModel *bm, FILE *llogfp);
-void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, FPTYPE Fcurr, FPTYPE FTARG, FPTYPE Bcurr, FPTYPE scaler);
+void WriteAnnBrokenStickFile(MSEBoxModel *bm,  int species, int nf, double Fcurr, double FTARG, double Bcurr, double scaler);
 
 /* Output files */
 FILE * initAnnTACFile(MSEBoxModel *bm);

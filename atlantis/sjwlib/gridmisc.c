@@ -24,7 +24,7 @@
 #include "sjwlib.h"
 
 void
-CentreToCorner(int nce1, int nce2, FPTYPE **cx, FPTYPE **cy, FPTYPE **gx, FPTYPE **gy)
+CentreToCorner(int nce1, int nce2, double **cx, double **cy, double **gx, double **gy)
 {
     int i, j;
 

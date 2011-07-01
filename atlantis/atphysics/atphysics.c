@@ -20,11 +20,11 @@
  void
  routine_name(blah,blahblah)
  int blah;
- FPTYPE blahblah;
+ double blahblah;
 
  to
 
- void routine_name(int blah, FPTYPE blahblah)
+ void routine_name(int blah, double blahblah)
 
  24/4/2005 EA Fulton
  Added constrain_wc
@@ -67,25 +67,25 @@
 #include <atUtilLib.h>
 
 /* Prototypes for physical routines */
-void bioturb(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
-void bioirrig(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
-void check_neg(MSEBoxModel *bm, FPTYPE ***val, char *msg);
-void decayBM(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
+void bioturb(MSEBoxModel *bm, double ***newwctr, double ***newsedtr);
+void bioirrig(MSEBoxModel *bm, double ***newwctr, double ***newsedtr);
+void check_neg(MSEBoxModel *bm, double ***val, char *msg);
+void decayBM(MSEBoxModel *bm, double ***newwctr, double ***newsedtr);
 void Eddy_Strength_Update(MSEBoxModel *bm);
-void gasExchange(MSEBoxModel *bm, FPTYPE ***newwctr);
-void hdiffBMwc(MSEBoxModel *bm, FPTYPE ***newwctr);
-void resuspendBM(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogfp);
-void Saturation_Check(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr);
-void settleBMwc(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogfp);
-void sourceSink(MSEBoxModel *bm, FPTYPE ***newwctr, FILE *llogfp);
-void salinityBM(MSEBoxModel *bm, FPTYPE ***newwctr);
-void temperatureBM(MSEBoxModel *bm, FPTYPE ***newwctr);
-void transportBM(MSEBoxModel *bm, FPTYPE ***newwctr, FILE *llogfp);
-void vdiffBMwc(MSEBoxModel *bm, FPTYPE ***newwctr);
-void vertical_mixing(MSEBoxModel *bm, FPTYPE ***newwctr);
+void gasExchange(MSEBoxModel *bm, double ***newwctr);
+void hdiffBMwc(MSEBoxModel *bm, double ***newwctr);
+void resuspendBM(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp);
+void Saturation_Check(MSEBoxModel *bm, double ***newwctr, double ***newsedtr);
+void settleBMwc(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp);
+void sourceSink(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
+void salinityBM(MSEBoxModel *bm, double ***newwctr);
+void temperatureBM(MSEBoxModel *bm, double ***newwctr);
+void transportBM(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
+void vdiffBMwc(MSEBoxModel *bm, double ***newwctr);
+void vertical_mixing(MSEBoxModel *bm, double ***newwctr);
 
 /* Pointers to functions for various processes */
-extern FPTYPE (*decay)(FPTYPE c, FPTYPE k, FPTYPE dt);
+extern double (*decay)(double c, double k, double dt);
 
 void freePhysics(MSEBoxModel *bm) {
 	printf("Freeing physics specific arrays\n");
@@ -189,8 +189,8 @@ void initPhysics(MSEBoxModel *bm) {
 	char *eddy_S4 = "eddy_S4";
 
 	/* Create local vectors */
-	FPTYPE *bnd_type = alloc1d(bm->nbox);
-	FPTYPE *eddy_S = alloc1d(bm->nbox);
+	double *bnd_type = alloc1d(bm->nbox);
+	double *eddy_S = alloc1d(bm->nbox);
 
 	/* Create the physics module structure */
 	allocatePhysicsModule(bm);
@@ -380,7 +380,7 @@ void initPhysics(MSEBoxModel *bm) {
 		}
 
 		/* Get seasonal eddy info */
-		bm->eddy_seasonal = (FPTYPE **) alloc2d(4, bm->nbox);
+		bm->eddy_seasonal = (double **) alloc2d(4, bm->nbox);
 		readkeyprm_darray(pfp, eddy_S1, &eddy_S, &counter);
 		for (b = 0; b < bm->nbox; b++) {
 			bm->eddy_seasonal[b][0] = eddy_S[b];
@@ -538,7 +538,7 @@ void initPhysics(MSEBoxModel *bm) {
 /*******************************************************************//**
  Routine to implement physical processes for 1 timestep
  *********************************************************************/
-void physics(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogfp) {
+void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp) {
 	/* Add source/sink terms for this time */
 	if (bm->injection == 1)
 		sourceSink(bm, newwctr, llogfp);
@@ -635,7 +635,7 @@ void physics(MSEBoxModel *bm, FPTYPE ***newwctr, FPTYPE ***newsedtr, FILE *llogf
 
 }
 
-void check_vals(MSEBoxModel *bm, FPTYPE ***val, int nz, char *msg) {
+void check_vals(MSEBoxModel *bm, double ***val, int nz, char *msg) {
 	int b, k, n;
 
 	/*

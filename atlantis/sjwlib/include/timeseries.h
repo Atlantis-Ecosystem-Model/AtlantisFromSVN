@@ -44,7 +44,7 @@ typedef struct {
     long nt;            /* Number of time values */
     int ti;             /* Index of time variable */
     char *t_units;      /* Time units string */
-    FPTYPE *t;          /* time values */
+    double *t;          /* time values */
     int nv;             /* Number of variables */
     char **varname;     /* Variable names */
     char **varunit;     /* Variable units */
@@ -56,20 +56,20 @@ typedef struct {
 void    tsRead(char *name, TimeSeries *ts);
 void    tsSetGeoType(TimeSeries *ts, char *type);
 void    tsSetDefaultGeoType(char *type);
-FPTYPE  tsEval(TimeSeries *ts, int varid, FPTYPE t);
-FPTYPE  tsEvalEx(TimeSeries *ts, int varid, FPTYPE t);
-FPTYPE  tsEvalR(TimeSeries *ts, int varid, FPTYPE t, int rwindid);
-FPTYPE  tsEvalXY(TimeSeries *ts, int varid, FPTYPE t, FPTYPE x, FPTYPE y);
-FPTYPE  tsEvalXYR(TimeSeries *ts, int varid, FPTYPE t, FPTYPE x, FPTYPE y, int rwindid);
-FPTYPE  tsEvalXYZ(TimeSeries *ts, int varid, FPTYPE t, FPTYPE x, FPTYPE y, FPTYPE z);
-FPTYPE  tsEvalXYZR(TimeSeries *ts, int id, FPTYPE t, FPTYPE x, FPTYPE y, FPTYPE z, int rwindid);
+double  tsEval(TimeSeries *ts, int varid, double t);
+double  tsEvalEx(TimeSeries *ts, int varid, double t);
+double  tsEvalR(TimeSeries *ts, int varid, double t, int rwindid);
+double  tsEvalXY(TimeSeries *ts, int varid, double t, double x, double y);
+double  tsEvalXYR(TimeSeries *ts, int varid, double t, double x, double y, int rwindid);
+double  tsEvalXYZ(TimeSeries *ts, int varid, double t, double x, double y, double z);
+double  tsEvalXYZR(TimeSeries *ts, int id, double t, double x, double y, double z, int rwindid);
 int  tsMultiCheck(int ntsfiles, TimeSeries *tsfiles, char *var,
-			FPTYPE tstart, FPTYPE tstop);
-FPTYPE  tsMultiEvalXYZ(int ntsfiles, TimeSeries *tsfiles, char *var,
-			 FPTYPE t, FPTYPE x, FPTYPE y, FPTYPE z);
+			double tstart, double tstop);
+double  tsMultiEvalXYZ(int ntsfiles, TimeSeries *tsfiles, char *var,
+			 double t, double x, double y, double z);
 int     tsIndex(TimeSeries *ts, char *varname);
 void    tsNewTimeUnits(TimeSeries *ts, char *newunits);
-void    tsFindTime(TimeSeries *ts, FPTYPE t, int *before, int *after, FPTYPE *frac);
+void    tsFindTime(TimeSeries *ts, double t, int *before, int *after, double *frac);
 void    tsFree(TimeSeries *ts);
 void    tsCheckTimes(TimeSeries *ts);
 void    tsPrintInfo(TimeSeries *ts, FILE *fp);

@@ -81,11 +81,11 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp);
 void Assess_Free(MSEBoxModel *bm);
 
 /* Sampling error routines */
-FPTYPE Assess_Add_Error(int er_case, FPTYPE true_val, FPTYPE a, FPTYPE v);
-FPTYPE Assess_Get_Physical_Sampled_Value(MSEBoxModel *bm, int sample, int zone);
-FPTYPE Assess_Get_Physical_Sampled_SD(MSEBoxModel *bm, int sample, int zone);
-FPTYPE Assess_Get_Process_Sampled_Value(MSEBoxModel *bm, int sample, int b);
-FPTYPE Assess_Get_Biomass_Sampled_Value(MSEBoxModel *bm, int sample, int b);
+double Assess_Add_Error(int er_case, double true_val, double a, double v);
+double Assess_Get_Physical_Sampled_Value(MSEBoxModel *bm, int sample, int zone);
+double Assess_Get_Physical_Sampled_SD(MSEBoxModel *bm, int sample, int zone);
+double Assess_Get_Process_Sampled_Value(MSEBoxModel *bm, int sample, int b);
+double Assess_Get_Biomass_Sampled_Value(MSEBoxModel *bm, int sample, int b);
 
 /* Assessment model routines */
 void Assess_Resources(MSEBoxModel *bm, FILE *llogfp);

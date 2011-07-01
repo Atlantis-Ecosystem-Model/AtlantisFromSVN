@@ -191,9 +191,9 @@ SpeciesParamStruct FisheryGroupParamsArray[numGroupFisheryParams] =
 
 	};
 
-static FPTYPE Get_Fisheries_Node_Value(char *fileName, xmlNodePtr parent, int paramID, int fisheryIndex, SpeciesParamStruct *paramStruct) {
+static double Get_Fisheries_Node_Value(char *fileName, xmlNodePtr parent, int paramID, int fisheryIndex, SpeciesParamStruct *paramStruct) {
 
-	FPTYPE value;
+	double value;
 	xmlNodePtr attributeNode;
 
 	attributeNode = Util_XML_Get_Node(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[fisheryIndex].fisheryCode);
@@ -201,7 +201,7 @@ static FPTYPE Get_Fisheries_Node_Value(char *fileName, xmlNodePtr parent, int pa
 	if (attributeNode == NULL)
 		quit("Error: Cannot find fishery parameter %s/%s in input file %s.\n", paramStruct[paramID].tag, FisheryArray[fisheryIndex].fisheryCode, fileName);
 
-	/* Sucessfully found parameter - convert to FPTYPE, check and return.*/
+	/* Sucessfully found parameter - convert to double, check and return.*/
 	value = Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode) * paramStruct[paramID].divider;
 
 	if (verbose > 1)
@@ -258,7 +258,7 @@ void Util_XML_Read_Fishery_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 void Util_XML_Read_Fishery_Param_Int(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType, int **targetArray, int size) {
 	int fisheryIndex;
 	xmlNodePtr attributeGroup;
-	FPTYPE *values = 0;
+	double *values = 0;
 	int b;
 	char errorString[STRLEN];
 	char *nodeName =  Util_Get_Node_Name(parent);
@@ -289,10 +289,10 @@ void Util_XML_Read_Fishery_Param_Int(MSEBoxModel *bm, char *fileName, xmlNodePtr
  * Read integer data into the given array.
  *
  */
-void Util_XML_Read_Fishery_Param_Double(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType, FPTYPE **targetArray, int size) {
+void Util_XML_Read_Fishery_Param_Double(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType, double **targetArray, int size) {
 	int fisheryIndex, b;
 	xmlNodePtr attributeGroup;
-	FPTYPE *values = 0;
+	double *values = 0;
 	char errorString[STRLEN];
 	char *nodeName =  Util_Get_Node_Name(parent);
 
@@ -319,10 +319,10 @@ void Util_XML_Read_Fishery_Param_Double(MSEBoxModel *bm, char *fileName, xmlNode
 	free(nodeName);
 }
 
-void Util_XML_Read_Fished_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int check_type, FPTYPE **targetArray, int size) {
+void Util_XML_Read_Fished_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int check_type, double **targetArray, int size) {
 	int guild, b;
 	xmlNodePtr attributeGroup;
-	FPTYPE *values = 0;
+	double *values = 0;
 	char errorString[STRLEN];
 	char *nodeName =  Util_Get_Node_Name(parent);
 
@@ -356,7 +356,7 @@ void Util_XML_Read_Impacted_Group_Param(MSEBoxModel *bm, char *fileName, xmlNode
 	int guild, b;
 	xmlNodePtr attributeGroup;
 	int index;
-	FPTYPE *values = 0;
+	double *values = 0;
 	char errorString[STRLEN];
 	char *nodeName =  Util_Get_Node_Name(parent);
 
@@ -392,7 +392,7 @@ void Util_XML_Read_Fishery_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodeP
 	int guild, b;
 	xmlNodePtr attributeGroup;
 	int index;
-	FPTYPE *values = 0;
+	double *values = 0;
 	char errorString[STRLEN];
 	char *nodeName =  Util_Get_Node_Name(parent);
 
@@ -426,9 +426,9 @@ void Util_XML_Read_Fishery_Group_Param(MSEBoxModel *bm, char *fileName, xmlNodeP
 	free(nodeName);
 }
 
-void Util_XML_Read_Change_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr attributeGroup, char *paramName, int paramID, FPTYPE ***array) {
+void Util_XML_Read_Change_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr attributeGroup, char *paramName, int paramID, double ***array) {
 	xmlNodePtr groupNode;
-	FPTYPE *values = 0;
+	double *values = 0;
 	int fisheryIndex = -1;
 	int counter, b, index;
 	char *paramStr[] =
@@ -464,9 +464,9 @@ void Util_XML_Read_Change_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr att
 	free(nodeName);
 }
 
-void Util_XML_Read_Change_Fished_Groups(MSEBoxModel *bm, char *fileName, xmlNodePtr attributeGroup, char *paramName, int paramID, FPTYPE ****array) {
+void Util_XML_Read_Change_Fished_Groups(MSEBoxModel *bm, char *fileName, xmlNodePtr attributeGroup, char *paramName, int paramID, double ****array) {
 	xmlNodePtr groupNode;
-	FPTYPE *values = 0;
+	double *values = 0;
 	int counter, b, index, speciesIndex, i;
 	int check = no_checking;
 	char *paramStr[] =
@@ -490,19 +490,22 @@ void Util_XML_Read_Change_Fished_Groups(MSEBoxModel *bm, char *fileName, xmlNode
 
 			if (FunctGroupArray[speciesIndex].isImpacted == TRUE) {
 				counter = 1;
+				counter = 0;
 				for (i = 0; i < bm->K_num_fisheries; i++)
 					counter = max ( counter,(int) bm->SP_FISHERYprms[speciesIndex][i][paramID] );
 
-				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, groupNode, no_checking, FunctGroupArray[speciesIndex].groupCode, &values,
-						counter) == FALSE) {
-					quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[speciesIndex].groupCode, fileName);
+				if(counter > 0){
+					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, groupNode, no_checking, FunctGroupArray[speciesIndex].groupCode, &values,
+							counter) == FALSE) {
+						quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[speciesIndex].groupCode, fileName);
+					}
+
+					for (i = 0; i < bm->K_num_fisheries; i++)
+						for (b = 0; b < bm->SP_FISHERYprms[speciesIndex][i][paramID]; b++)
+							array[speciesIndex][i][b][index] = values[b];
+
+					free(values);
 				}
-
-				for (i = 0; i < bm->K_num_fisheries; i++)
-					for (b = 0; b < bm->SP_FISHERYprms[speciesIndex][i][paramID]; b++)
-						array[speciesIndex][i][b][index] = values[b];
-
-				free(values);
 			}
 		}
 	}
@@ -514,7 +517,7 @@ void Util_XML_Read_Vert_Fishery_Param(MSEBoxModel *bm, char *fileName, xmlNodePt
 	int guild, b;
 	xmlNodePtr attributeGroup;
 	int index;
-	FPTYPE *values = 0;
+	double *values = 0;
 	char errorString[STRLEN];
 	char *nodeName =  Util_Get_Node_Name(parent);
 

@@ -35,7 +35,7 @@
  *
  */
 void readZoneXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int paramIndex) {
-	FPTYPE *values = 0;
+	double *values = 0;
 	int b;
 	char *nodeName;
 
@@ -56,7 +56,7 @@ void readAssessFlagXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	int numMacro;
 	int b, nsb;
 	xmlNodePtr groupingNode;
-	FPTYPE *zsi;
+	double *zsi;
 
 	printf("Assessment - Reading in Assess_Run_Params\n");
 	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Assess_Run_Params");
@@ -542,8 +542,8 @@ int readModelAssessmentParameters(MSEBoxModel *bm, char *filename) {
 	/* detritus inputs and flows */
 	printf("Create assessment detritus flow vectors\n");
 
-	detrit_import = (FPTYPE **) alloc2d(bm->nfzones, bm->K_num_detritus * 2);
-	DiscardFate = (FPTYPE **) alloc2d(2, bm->K_num_detritus);
+	detrit_import = (double **) alloc2d(bm->nfzones, bm->K_num_detritus * 2);
+	DiscardFate = (double **) alloc2d(2, bm->K_num_detritus);
 
 	/* Read the rest of the model run parameters */
 	readErrorStructureXML(bm, filename, inputDoc->children);

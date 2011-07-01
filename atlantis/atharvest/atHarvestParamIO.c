@@ -25,7 +25,7 @@
 /**
  * Variables that are global to the atHarvest Lib. See atHarvest.h for the full list.
  */
-FPTYPE KDEP_fishery; /* Depth fishery gear penetrates into sediment */
+double KDEP_fishery; /* Depth fishery gear penetrates into sediment */
 
 /**
  * Private variables.
@@ -42,7 +42,7 @@ void readAgeStructuredBiomassFisheryParamXML(MSEBoxModel *bm, char *fileName, xm
 	int guild, b;
 	xmlNodePtr attributeGroup;
 	int index;
-	FPTYPE *values = 0;
+	double *values = 0;
 	char errorString[STRLEN];
 	char *nodeName;
 
@@ -86,7 +86,7 @@ void readAgeStructuredGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlN
 	int guild, b;
 	xmlNodePtr attributeGroup;
 	int index;
-	FPTYPE *values = 0;
+	double *values = 0;
 	char errorString[STRLEN];
 	char *nodeName =  Util_Get_Node_Name(parent);
 
@@ -102,7 +102,7 @@ void readAgeStructuredGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlN
 		printf("Read fisheries groups parameters %s\n", FisheryGroupParamsArray[index].tag);
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isImpacted == TRUE && (FunctGroupArray[guild].groupType == AGE_STRUCTURED)) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE){
 
 			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, FisheryGroupParamsArray[index].checkType,
 					FunctGroupArray[guild].groupCode, &values, bm->K_num_fisheries) == FALSE) {
@@ -120,10 +120,10 @@ void readAgeStructuredGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlN
 	free(nodeName);
 }
 
-void readFisheryAgeDistrubutionXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType, FPTYPE ***arrayPtr) {
+void readFisheryAgeDistrubutionXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int checkType, double ***arrayPtr) {
 	int guild, fisheryIndex, cohort;
 	xmlNodePtr attributeGroup;
-	FPTYPE *values = 0;
+	double *values = 0;
 	char errorString[STRLEN];
 	char *nodeName;
 
@@ -156,10 +156,10 @@ void readFisheryAgeDistrubutionXML(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 	free(nodeName);
 }
 
-void readGroupAgeGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int checkType, char *paramName, FPTYPE ***targetArray) {
+void readGroupAgeGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int checkType, char *paramName, double ***targetArray) {
 	int guild;
 	xmlNodePtr attributeGroup, speciesNode;
-	FPTYPE *values = 0;
+	double *values = 0;
 	int b, cohort;
 	char errorString[STRLEN];
 	char *nodeName;
@@ -202,7 +202,7 @@ void readGroupAgeGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlNodePt
 void readAgeGroupConstantDiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName) {
 	int guild;
 	xmlNodePtr attributeGroup;
-	FPTYPE *values = 0;
+	double *values = 0;
 	int b, cohort;
 	int isA = strcmp(paramName, "AgeGroupConstantDiscardingA");
 	char errorString[STRLEN];
@@ -260,10 +260,10 @@ void readAgeGroupConstantDiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodeP
 	free(nodeName);
 }
 
-void readImpactedGroupParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int check_type, FPTYPE **targetArray) {
+void readImpactedGroupParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int check_type, double **targetArray) {
 	int guild, b;
 	xmlNodePtr attributeGroup;
-	FPTYPE *values = 0;
+	double *values = 0;
 	char errorString[STRLEN];
 	char *nodeName;
 
@@ -295,10 +295,10 @@ void readImpactedGroupParamXML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 	free(nodeName);
 }
 
-void readMPAXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, FPTYPE **targetArray) {
+void readMPAXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, double **targetArray) {
 	xmlNodePtr attributeGroup;
 	int fisheryIndex, b, flagF, index;
-	FPTYPE *values = 0;
+	double *values = 0;
 	int check_type = proportion_check;
 	int isMPA = FALSE;
 	char errorString[STRLEN];
@@ -357,7 +357,7 @@ void readMPAXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramN
 void readSelChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int paramID) {
 
 	xmlNodePtr attributeGroup;
-	FPTYPE *values = 0;
+	double *values = 0;
 	int fisheryIndex = -1;
 	int counter, b;
 	char errorString[STRLEN];
@@ -389,7 +389,7 @@ void readSelChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *
 void readDiscardChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName, int paramID) {
 
 	xmlNodePtr attributeGroup;
-	FPTYPE *values = 0;
+	double *values = 0;
 	int counter, b;
 	int check = no_checking;
 	int speciesIndex, i;
@@ -410,19 +410,21 @@ void readDiscardChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 
 		if (FunctGroupArray[speciesIndex].isFished == TRUE) {
 			// Get the speciesIndex
-			counter = 1;
+			counter = 0;	/* Changed from 1 */
 			for (i = 0; i < bm->K_num_fisheries; i++) {
 				counter = max ( counter, (int)bm->SP_FISHERYprms[speciesIndex][i][DISCRD_num_changes_id] );
 			}
 
-			if(Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, check, FunctGroupArray[speciesIndex].groupCode, &values, counter) == FALSE){
-				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[speciesIndex].groupCode, fileName);
-			}
+			if(counter > 0){
+				if(Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, check, FunctGroupArray[speciesIndex].groupCode, &values, counter) == FALSE){
+					quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[speciesIndex].groupCode, fileName);
+				}
 
-			for (i = 0; i < bm->K_num_fisheries; i++)
-				for (b = 0; b < bm->SP_FISHERYprms[speciesIndex][i][DISCRD_num_changes_id]; b++)
-					DISCRDchange[speciesIndex][i][b][paramID] = values[b];
-			free(values);
+				for (i = 0; i < bm->K_num_fisheries; i++)
+					for (b = 0; b < bm->SP_FISHERYprms[speciesIndex][i][DISCRD_num_changes_id]; b++)
+						DISCRDchange[speciesIndex][i][b][paramID] = values[b];
+				free(values);
+			}
 		}
 	}
 	free(nodeName);
@@ -524,7 +526,7 @@ void readFisheryScenarioFlags(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
  */
 void readGeneralVesselCharateristics(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	xmlNodePtr attributeGroupNode;
-	 FPTYPE  numsechr = 3600.0;		/* number of seconds in a hour */
+	 double  numsechr = 3600.0;		/* number of seconds in a hour */
 
 	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "General_Vessel_Characteristics");
 	if (attributeGroupNode == NULL)

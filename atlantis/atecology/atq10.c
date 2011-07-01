@@ -59,8 +59,8 @@
 
 static void Scale_Cohort_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int speciesIndex, int ageClass, int boxID) {
 	int mL_scale_index = -1;
-	FPTYPE environScaler, scalingFactor, scaledmL;
-	FPTYPE *mL;
+	double environScaler, scalingFactor, scaledmL;
+	double *mL;
 
 	mL = &FunctGroupArray[speciesIndex].cohortSpeciesParams[ageClass][mL_id];
 	mL_scale_index = FunctGroupArray[speciesIndex].cohortSpeciesParams[ageClass][mL_scale_id];
@@ -124,12 +124,12 @@ static void Scale_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int boxID) {
  * \brief Computing temperature sensitive parameters based on time
  *
  */
-void Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTYPE cdepth, int clayer, FPTYPE midpoint, int flagmodel, FILE *llogfp) {
+void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel, FILE *llogfp) {
 	int sp, sp_q10eff;
-	FPTYPE current_temp, Tcorr, current_corr;
+	double current_temp, Tcorr, current_corr;
 	int cohort;
-	FPTYPE step1, step2;
-	FPTYPE opt_temp;
+	double step1, step2;
+	double opt_temp;
 
 	current_temp = 15.0;
 
@@ -162,7 +162,7 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 			if (FunctGroupArray[sp].speciesParams[q10_method_id] > 0) {
 
 				// Equation from Gary G - Tdep_di=log(2)*0.851*(1.066.^T_i).*exp(-((abs(T_i-T_opt_nitzschia)).^3)./1000);
-				opt_temp = (FPTYPE) FunctGroupArray[sp].speciesParams[q10_optimal_temp_id];
+				opt_temp = (double) FunctGroupArray[sp].speciesParams[q10_optimal_temp_id];
 				step1 = log(2) * 0.851 * pow(1.066, current_temp);
 				step2 = exp(-1.0 * (pow(fabs(current_temp - opt_temp), 3.0)) / FunctGroupArray[sp].speciesParams[q10_correction_id]);
 
@@ -172,7 +172,7 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, FPTYPE dayt, int numwclayer, FPTY
 //				fprintf(llogfp, "ParameterQ10 - opt_temp = %e, current_temp, = %e, FunctGroupArray[%d].Tcorr  = %e, step1 = %e, step2 = %e\n",opt_temp, current_temp, sp, FunctGroupArray[sp].Tcorr, step1, step2);
 
 			} else {
-				FunctGroupArray[sp].Tcorr = (FPTYPE)pow(FunctGroupArray[sp].speciesParams[q10_id], current_corr);
+				FunctGroupArray[sp].Tcorr = (double)pow(FunctGroupArray[sp].speciesParams[q10_id], current_corr);
 			}
 		} else {
 			FunctGroupArray[sp].Tcorr = 1.0;

@@ -58,13 +58,13 @@
 #include <sjwlib.h>
 #include "atsample.h"
 
-int Doolittle_LU_Decomposition(FPTYPE *A, int n);
-int Doolittle_LU_Solve(FPTYPE *LU, FPTYPE B[], FPTYPE x[], int n);
-static void Multinomial(MSEBoxModel *bm, int n, FPTYPE **p, int **count, int m, int numStages);
-//static void Multinomial(MSEBoxModel *bm, int n, FPTYPE *p, int **count, int m, int numStages);
+int Doolittle_LU_Decomposition(double *A, int n);
+int Doolittle_LU_Solve(double *LU, double B[], double x[], int n);
+static void Multinomial(MSEBoxModel *bm, int n, double **p, int **count, int m, int numStages);
+//static void Multinomial(MSEBoxModel *bm, int n, double *p, int **count, int m, int numStages);
 
 
-static void Sample_Diet(MSEBoxModel *bm, FPTYPE ****targetArray) {
+static void Sample_Diet(MSEBoxModel *bm, double ****targetArray) {
 	int pred, predStage, prey, preyStage;
 	int maxPredStage;
 	int K_num_stomaches_small = (int) (ceil(K_num_stomaches / 100.0));
@@ -102,7 +102,7 @@ static void Sample_Diet(MSEBoxModel *bm, FPTYPE ****targetArray) {
  */
 void Year_Of_Stomach(MSEBoxModel *bm, FILE *ofp) {
 	int bb, b;
-	FPTYPE d;
+	double d;
 
 	if (verbose)
 		fprintf(stderr, "Calculating diet matrix\n");
@@ -169,9 +169,9 @@ static void Set_Species_Avail_Food(MSEBoxModel *bm, int b, int pred, int predSta
 /**
  * \brief Normalise the given foodavail array.
  */
-void Normalise_AvailFood(MSEBoxModel *bm, FPTYPE ****availfoodArray) {
+void Normalise_AvailFood(MSEBoxModel *bm, double ****availfoodArray) {
 	int pred, predStage, prey, preyStage;
-	FPTYPE sum, sumCheck;
+	double sum, sumCheck;
 
 	/* Normalise the array so each column sums to one */
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
@@ -229,9 +229,9 @@ void Normalise_AvailFood(MSEBoxModel *bm, FPTYPE ****availfoodArray) {
 void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 	int pred, chrt, prey = 0;
 	int predChrt;
-	FPTYPE contrib, KLP_sp, KUP_sp;
+	double contrib, KLP_sp, KUP_sp;
 	int predStage, preyStage;//, i, j, k, l;
-	FPTYPE thisarea = bm->boxes[b].area;
+	double thisarea = bm->boxes[b].area;
 
 	if (verbose > 2)
 		fprintf(bm->logFile, "Setup_Avail_Food in box %d\n", b);
@@ -285,7 +285,7 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 		if (FunctGroupArray[prey].isVertebrate == TRUE) {
 			for (chrt = 0; chrt < FunctGroupArray[prey].numCohorts; chrt++) {
 
-//				FPTYPE preyBiomass = (biolVERTinfo[bstruct_id][prey][chrt][b] + biolVERTinfo[bres_id][prey][chrt][b])
+//				double preyBiomass = (biolVERTinfo[bstruct_id][prey][chrt][b] + biolVERTinfo[bres_id][prey][chrt][b])
 //										* biolVERTinfo[bstocknums_id][prey][chrt][b];
 				/* Note: Working with operating model-type age classes so use agemat */
 				if (chrt < FunctGroupArray[prey].speciesParams[age_mat_id])
@@ -403,10 +403,10 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 /**
  * \brief generating a sample from a multinomial
  */
-//static void Multinomial(MSEBoxModel *bm, int n, FPTYPE **p, int **count, int m, int numStages) {
+//static void Multinomial(MSEBoxModel *bm, int n, double **p, int **count, int m, int numStages) {
 //
 //	int i, bin, j;//, sp;
-//	FPTYPE u, lower, upper, swap;
+//	double u, lower, upper, swap;
 //	int maxNumStages;
 //	int flag = 0;
 //
@@ -479,12 +479,12 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 //	return;
 //}
 
-//static void Multinomial(MSEBoxModel *bm, int n, FPTYPE **p, int **count, int m, int numStages) {
+//static void Multinomial(MSEBoxModel *bm, int n, double **p, int **count, int m, int numStages) {
 //
 //	int i, bin, j;//, sp;
-//	//FPTYPE u,/* lower, upper, */swap;
+//	//double u,/* lower, upper, */swap;
 //	int maxNumStages, index;
-//	FPTYPE swap, u;
+//	double swap, u;
 //
 //	Util_Init_1D_Double(lower, bm->K_num_tot_sp* 2, 0.0);
 //	Util_Init_1D_Double(upper, bm->K_num_tot_sp* 2, 0.0);
@@ -534,10 +534,10 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 //}
 
 
-static void Multinomial(MSEBoxModel *bm, int n, FPTYPE **p, int **count, int m, int numStages) {
+static void Multinomial(MSEBoxModel *bm, int n, double **p, int **count, int m, int numStages) {
 
 	int i, bin, j;//, sp;
-	FPTYPE u, lower, upper;
+	double u, lower, upper;
 
 
 	/* Generate n uniform variates in the interval [0,1] */
@@ -568,10 +568,10 @@ static void Multinomial(MSEBoxModel *bm, int n, FPTYPE **p, int **count, int m, 
 }
 
 //
-//static void Multinomial(MSEBoxModel *bm, int n, FPTYPE **p, int **count, int m, int numStages) {
+//static void Multinomial(MSEBoxModel *bm, int n, double **p, int **count, int m, int numStages) {
 //
 //	int i, bin, j, sp;
-//	FPTYPE u, lower, upper;
+//	double u, lower, upper;
 //	int maxNumStages;
 //	int flag = 0;
 //
@@ -618,15 +618,15 @@ static void Multinomial(MSEBoxModel *bm, int n, FPTYPE **p, int **count, int m, 
 //	return;
 //}
 
-void Calculate_Location_Trophic_Levels(MSEBoxModel *bm, FPTYPE **tl, FPTYPE ****diet, FILE *llogfp) {
+void Calculate_Location_Trophic_Levels(MSEBoxModel *bm, double **tl, double ****diet, FILE *llogfp) {
 	int pred, predStage, prey, preyStage;
-	//FPTYPE ans = 0;
-	FPTYPE *rhsmat;
-	FPTYPE **sumDiet;
-	FPTYPE **lhsmat;
+	//double ans = 0;
+	double *rhsmat;
+	double **sumDiet;
+	double **lhsmat;
 	int num_to_check;
 	int predMaxStage;
-	FPTYPE *t;
+	double *t;
 
 	/* Allocate and init the local arrays */
 	t = Util_Alloc_Init_1D_Double(2 * bm->K_num_tot_sp, 1.0);
@@ -720,7 +720,7 @@ void Calculate_Location_Trophic_Levels(MSEBoxModel *bm, FPTYPE **tl, FPTYPE ****
  *
  * Assumes coefftmat[pred][prey] and diet[pred][prey]
  */
-void Calculate_Trophic_Levels(MSEBoxModel *bm, FPTYPE ***tl, FPTYPE ****indiet, FPTYPE ****offdiet, FPTYPE ****totdiet, FILE *ofp) {
+void Calculate_Trophic_Levels(MSEBoxModel *bm, double ***tl, double ****indiet, double ****offdiet, double ****totdiet, FILE *ofp) {
 
 	if (verbose)
 		fprintf(stderr, "Calculating inshore trophic levels\n");
@@ -750,7 +750,7 @@ void Calculate_Trophic_Levels(MSEBoxModel *bm, FPTYPE ***tl, FPTYPE ****indiet, 
  * is a diet entry for adults and another for juveniles
  */
 void Set_Preference_Matrix(MSEBoxModel *bm, FILE *ofp) {
-	FPTYPE sum;
+	double sum;
 	int pred, predStage, prey, preyStage;
 	int habitat;
 

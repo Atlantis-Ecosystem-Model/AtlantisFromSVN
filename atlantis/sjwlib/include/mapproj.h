@@ -23,19 +23,19 @@
  * vice versa, for any number of arbitary projections.
  */
 typedef struct MapProjection {
-    FPTYPE ellip_major;		/* Ellipsoidal major axis. */
-    FPTYPE ellip_flat;		/* Ellipsoidal flattening. */
-    FPTYPE falsex;		/* False eastings. */
-    FPTYPE falsey;		/* False northings. */
+    double ellip_major;		/* Ellipsoidal major axis. */
+    double ellip_flat;		/* Ellipsoidal flattening. */
+    double falsex;		/* False eastings. */
+    double falsey;		/* False northings. */
     void *private_data;		/* Data private to the map projection */
     void *(*init)(struct MapProjection *mp, int nargs, char *args[]);
 				/* Projection initialisation */
     void (*free)(void *data);	/* Free the private data */
-    void (*forward)(struct MapProjection *mp, FPTYPE lat, FPTYPE lon,
-			FPTYPE *east, FPTYPE *north);
+    void (*forward)(struct MapProjection *mp, double lat, double lon,
+			double *east, double *north);
 				/* Convert lat/lon to eastings/northings */
-    void (*inverse)(struct MapProjection *mp, FPTYPE east, FPTYPE north,
-			FPTYPE *lat, FPTYPE *lon);
+    void (*inverse)(struct MapProjection *mp, double east, double north,
+			double *lat, double *lon);
 				/* Convert easting/northings to lat/lon */
 } MapProjection;
 
@@ -43,9 +43,9 @@ typedef struct MapProjection {
 /* Prototypes */
 MapProjection *mpInitialise(int nargs, char *args[]);
 void mpFree(MapProjection *mp);
-void mpForward(MapProjection *mp, FPTYPE  lat, FPTYPE lon,
-                        FPTYPE *east, FPTYPE *north);
-void mpInverse(MapProjection *mp, FPTYPE east, FPTYPE north,
-                        FPTYPE *lat, FPTYPE *lon);
+void mpForward(MapProjection *mp, double  lat, double lon,
+                        double *east, double *north);
+void mpInverse(MapProjection *mp, double east, double north,
+                        double *lat, double *lon);
 
 #endif /* MAP_PROJ_H */

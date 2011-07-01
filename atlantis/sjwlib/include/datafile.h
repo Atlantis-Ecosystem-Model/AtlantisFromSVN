@@ -62,52 +62,52 @@ typedef int GeoType;
 
 /* Structure for rectangular grid */
 typedef struct {
-    FPTYPE x0;     /* X origin */
-    FPTYPE y0;     /* Y origin */
-    FPTYPE dx;     /* X increment */
-    FPTYPE dy;     /* Y increment */
-    FPTYPE th;     /* rotation (from X axis, in degrees) */
-    FPTYPE sinth;
-    FPTYPE costh;
+    double x0;     /* X origin */
+    double y0;     /* Y origin */
+    double dx;     /* X increment */
+    double dy;     /* Y increment */
+    double th;     /* rotation (from X axis, in degrees) */
+    double sinth;
+    double costh;
 } RectGrid;
 
 /* Structure for polar grid */
 typedef struct {
-    FPTYPE x0;     /* X origin (m) */
-    FPTYPE y0;     /* Y origin (m) */
-    FPTYPE arc;    /* azimuthal span of grid (in degrees) */
-    FPTYPE rmin;   /* inside radius of polar grid (m). */
-    FPTYPE rotation; /* rotation (from -ve X axis, in degrees) */
+    double x0;     /* X origin (m) */
+    double y0;     /* Y origin (m) */
+    double arc;    /* azimuthal span of grid (in degrees) */
+    double rmin;   /* inside radius of polar grid (m). */
+    double rotation; /* rotation (from -ve X axis, in degrees) */
 } PolarGrid;
 
 typedef struct {
-    FPTYPE ioffset; /* Grid offset in i direction */
-    FPTYPE joffset; /* Grid offset in j direction */
+    double ioffset; /* Grid offset in i direction */
+    double joffset; /* Grid offset in j direction */
     int ni; /* Number grid points in i direction */
     int nj; /* Number grid points in j direction */
-    FPTYPE x0;     /* X origin */
-    FPTYPE y0;     /* Y origin */
-    FPTYPE dx;     /* X increment */
-    FPTYPE dy;     /* Y increment */
-    FPTYPE th;     /* rotation (from X axis, in degrees) */
-    FPTYPE sinth;
-    FPTYPE costh;
+    double x0;     /* X origin */
+    double y0;     /* Y origin */
+    double dx;     /* X increment */
+    double dy;     /* Y increment */
+    double th;     /* rotation (from X axis, in degrees) */
+    double sinth;
+    double costh;
 } RectGridInfo;
 
 
 typedef struct {
-    FPTYPE ioffset; /* Grid offset in i direction */
-    FPTYPE joffset; /* Grid offset in j direction */
+    double ioffset; /* Grid offset in i direction */
+    double joffset; /* Grid offset in j direction */
     int ni; /* Number grid points in i direction */
     int nj; /* Number grid points in j direction */
-    FPTYPE x0;     /* X origin (m) */
-    FPTYPE y0;     /* Y origin (m) */
-    FPTYPE arc;    /* azimuthal span of grid (in degrees) */
-    FPTYPE rmin;   /* inside radius of polar grid (m). */
-    FPTYPE rotation; /* rotation (from +ve X axis, in degrees) */
-    FPTYPE fac;    /* Scale factor */
-    FPTYPE dth;    /* delta theta */
-    FPTYPE logrmin; /* log of rmin */
+    double x0;     /* X origin (m) */
+    double y0;     /* Y origin (m) */
+    double arc;    /* azimuthal span of grid (in degrees) */
+    double rmin;   /* inside radius of polar grid (m). */
+    double rotation; /* rotation (from +ve X axis, in degrees) */
+    double fac;    /* Scale factor */
+    double dth;    /* delta theta */
+    double logrmin; /* log of rmin */
 } PolarGridInfo;
 
 
@@ -127,7 +127,7 @@ typedef struct Datafile Datafile;
 #define ATT_TEXT(a) ((char*)(CHK_TYPE(a, AT_TEXT) ? (a)->value: 0))
 #define ATT_BYTE(a,i) (CHK_TYPE_RANGE(a,AT_BYTE,i) ? ((char*)((a)->value))[(i)] : 0)
 #define ATT_FLOAT(a,i) (CHK_TYPE_RANGE(a,AT_FLOAT,i) ? ((float*)((a)->value))[(i)] : 0.0)
-//#define ATT_DOUBLE(a,i) (CHK_TYPE_RANGE(a,AT_DOUBLE,i) ? ((FPTYPE*)((a)->value))[(i)] : 0.0)
+//#define ATT_DOUBLE(a,i) (CHK_TYPE_RANGE(a,AT_DOUBLE,i) ? ((double*)((a)->value))[(i)] : 0.0)
 #define ATT_DOUBLE(a,i) (CHK_TYPE_RANGE(a,AT_DOUBLE,i) ? ((double*)((a)->value))[(i)] : 0.0)
 #define ATT_INT(a,i) (CHK_TYPE_RANGE(a,AT_INT,i) ? ((int*)((a)->value))[(i)] : 0)
 #define ATT_SHORT(a,i) (CHK_TYPE_RANGE(a,AT_SHORT,i) ? ((short*)((a)->value))[(i)] : 0)
@@ -152,21 +152,21 @@ struct Dimension {
 
 /* A variable can either be a data variable or a coordinate variable.
  */
-//#define VAR_0D(v) ((FPTYPE*)((v)->data))
-//#define VAR_1D(v) ((FPTYPE**)((v)->data))
-//#define VAR_2D(v) ((FPTYPE***)((v)->data))
-//#define VAR_3D(v) ((FPTYPE****)((v)->data))
-//#define VAR_4D(v) ((FPTYPE*****)((v)->data))
+//#define VAR_0D(v) ((double*)((v)->data))
+//#define VAR_1D(v) ((double**)((v)->data))
+//#define VAR_2D(v) ((double***)((v)->data))
+//#define VAR_3D(v) ((double****)((v)->data))
+//#define VAR_4D(v) ((double*****)((v)->data))
 /*
-#define VAR_5D(v) ((FPTYPE******)((v)->data))
-#define VAR_6D(v) ((FPTYPE*******)((v)->data))
+#define VAR_5D(v) ((double******)((v)->data))
+#define VAR_6D(v) ((double*******)((v)->data))
 */
 
-#define VAR_0D(v) ((FPTYPEINPUT*)((v)->data))
-#define VAR_1D(v) ((FPTYPEINPUT**)((v)->data))
-#define VAR_2D(v) ((FPTYPEINPUT***)((v)->data))
-#define VAR_3D(v) ((FPTYPEINPUT****)((v)->data))
-#define VAR_4D(v) ((FPTYPEINPUT*****)((v)->data))
+#define VAR_0D(v) ((doubleINPUT*)((v)->data))
+#define VAR_1D(v) ((doubleINPUT**)((v)->data))
+#define VAR_2D(v) ((doubleINPUT***)((v)->data))
+#define VAR_3D(v) ((doubleINPUT****)((v)->data))
+#define VAR_4D(v) ((doubleINPUT*****)((v)->data))
 
 
 
@@ -178,8 +178,8 @@ struct Variable {
     char *name;			/* Variable name */
     char *longname;		/* Long name */
     char *units;		/* Units */
-    FPTYPE missing;		/* Missing value */
-    FPTYPE fillvalue;		/* Fill value */
+    double missing;		/* Missing value */
+    double fillvalue;		/* Fill value */
     int na;			/* Number of attributes */
     Attribute *attributes;	/* Unsupported attributes */
 
@@ -188,12 +188,12 @@ struct Variable {
     int *dimids;		/* Dimensions */
     int dim_as_record;		/* If non-zero then dims include record dim */
 
-    /* Data buffer - Always FPTYPE but maybe multi-dimensional,
+    /* Data buffer - Always double but maybe multi-dimensional,
      * so casting maybe required. */
     int  start_record;		/* Record number corresponding to start of
 				 * data array.  */
     int  nrecords;		/* Number of records in record buffer */
-    FPTYPE *data;		/* Array of data values (records by
+    double *data;		/* Array of data values (records by
 				 * array dims) */
 
     /* Coordinate specific information */
@@ -218,8 +218,8 @@ struct Variable {
  */
 struct CoordinateTransform {
    void *private_data;	/* Transformation data. */
-   void (*forward)(void *data, int n, FPTYPE from[], FPTYPE to[]);
-   void (*inverse)(void *data, int n, FPTYPE from[], FPTYPE to[]);
+   void (*forward)(void *data, int n, double from[], double to[]);
+   void (*inverse)(void *data, int n, double from[], double to[]);
    void (*free)(void *data);
 };
 
@@ -255,14 +255,14 @@ struct CoordinateMapping {
 		Datafile * df,
 		CoordinateMapping *cm,
 		const int depindicies[],   /* Dependent indices */
-		const FPTYPE coords[],	   /* Coordinate values */
-		FPTYPE indices[]);	   /* Coordinate indicies */
+		const double coords[],	   /* Coordinate values */
+		double indices[]);	   /* Coordinate indicies */
     int (*indices_to_coords)(	/* Function to convert from indices to coords */
 		Datafile * df,
 		CoordinateMapping *cm,
 		const int depindicies[], /* Dependent indices */
-		const FPTYPE indices[],
-		FPTYPE coords[]);	   /* Coordinate values */
+		const double indices[],
+		double coords[]);	   /* Coordinate values */
     void *special_data;		/* Special data which might be used by
 			         * the transformation functions */
     int  nd;			/* Number of dimensions these coords
@@ -325,7 +325,7 @@ struct Datafile {
     char *rec_longname; /* Record long name */
     int geotype;	/* Geographic transform type */
     char *projection;   /* Projection information */
-    FPTYPE *records;    /* record values (if appropriate) */
+    double *records;    /* record values (if appropriate) */
     int ncid;           /* netCDF file id, if appropriate */
     int nv;             /* Number of variables */
     Variable *variables;/* Variables */
@@ -339,9 +339,9 @@ struct Datafile {
 void    dfRead(char *name, Datafile *df);
 void    dfFree(Datafile *df);
 void    dfSetRecord(Datafile *df, int varid);
-FPTYPE  dfEval(Datafile *df, Variable *v, FPTYPE r);
-FPTYPE  dfEvalEx(Datafile *df, Variable *v, FPTYPE r);
-FPTYPE  dfEvalCoords(Datafile *df, Variable *v, FPTYPE r, FPTYPE coords[]);
+double  dfEval(Datafile *df, Variable *v, double r);
+double  dfEvalEx(Datafile *df, Variable *v, double r);
+double  dfEvalCoords(Datafile *df, Variable *v, double r, double coords[]);
 int	dfGetNumVariables(Datafile *df);
 Variable *dfGetVariable(Datafile *df, int varid);
 Variable *dfGetVariableByName(Datafile *df, const char *name);
@@ -353,11 +353,11 @@ void    dfAddTextAttribute(Datafile *df, Variable *v,
 int     dfIndex(Datafile *df, const char *varname);
 void    dfCheckRecords(Datafile *df);
 void    dfPrintInfo(Datafile *df, FILE *fp, int level);
-int     dfFindRecord(Datafile *df, FPTYPE r, int *before, int *after, FPTYPE *frac);
-int     dfFindTime(Datafile *df, FPTYPE r, int rwind, FPTYPE *newt);
+int     dfFindRecord(Datafile *df, double r, int *before, int *after, double *frac);
+int     dfFindTime(Datafile *df, double r, int rwind, double *newt);
 void    dfReadRecords(Datafile *df, Variable *v, int start_rec, int nrecs);
 void    dfReadRecord(Datafile *df, Variable *v, int start_rec);
-FPTYPE dfGetDataValue(Datafile *df, Variable *v, int record, int *is);
+double dfGetDataValue(Datafile *df, Variable *v, int record, int *is);
 
 int	dfSetCoordSystem(Datafile *df, Variable *v,
 		 int ncr, CoordinateMapping *requests);
@@ -370,9 +370,9 @@ int     *dfGetCoordTypes(Datafile *df, Variable *v);
 void    dfSetGeoType(Datafile *df, char *type);
 void    dfSetDefaultGeoType(char *type);
 int     dfCoordsToIndices(Datafile *df, Variable *v,
-                      const FPTYPE coords[], FPTYPE indices[]);
+                      const double coords[], double indices[]);
 int     dfIndicesToCoords(Datafile *df, Variable *v,
-                      const FPTYPE indices[], FPTYPE coords[]);
+                      const double indices[], double coords[]);
 
 
 #endif /* _DATAFILE_H */

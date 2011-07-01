@@ -37,18 +37,18 @@
   */
 void
 dspline(
-FPTYPE *x,		/* input x values */
-FPTYPE *y,		/* input y values */
+double *x,		/* input x values */
+double *y,		/* input y values */
 long int n,		/* number of input points */
 int derivspec,		/* flag true if end derivatives specified */
-FPTYPE start_deriv,	/* first derivative at start */
-FPTYPE end_deriv,	/* first derivative at end */
-FPTYPE *ydd		/* output second derivative values */
+double start_deriv,	/* first derivative at start */
+double end_deriv,	/* first derivative at end */
+double *ydd		/* output second derivative values */
 )
 {
 	long i,k;
-	FPTYPE p,qn,sig,un;
-	FPTYPE *u;
+	double p,qn,sig,un;
+	double *u;
     
 	if( n < 3 )
 	    quit("dspline: not enough points\n");
@@ -56,7 +56,7 @@ FPTYPE *ydd		/* output second derivative values */
 	    if( x[i+1] <= x[i] )
 		quit("dspline: x values not monotonic increasing\n");
 
-	if( (u=(FPTYPE *)malloc((n-1)*sizeof(FPTYPE))) == NULL )
+	if( (u=(double *)malloc((n-1)*sizeof(double))) == NULL )
 	    quit("dspline: Can't allocate memory\n");
 	if( !derivspec )
 		ydd[0]=u[0]=0.0;
@@ -99,16 +99,16 @@ FPTYPE *ydd		/* output second derivative values */
   */
 void
 dsplint(
-FPTYPE *xa,		/* original x values */
-FPTYPE *ya,		/* original y values */
-FPTYPE *ydd,		/* second derivative values calculated from above */
+double *xa,		/* original x values */
+double *ya,		/* original y values */
+double *ydd,		/* second derivative values calculated from above */
 long int n,		/* number of input points */
-FPTYPE x,		/* x value at evaluation point */
-FPTYPE *y		/* pointer to returned y value */
+double x,		/* x value at evaluation point */
+double *y		/* pointer to returned y value */
 )
 {
 	int lo,hi,k;
-	FPTYPE h,b,a;
+	double h,b,a;
     
 	if( n < 3 )
 	    quit("dsplint: not enough points\n");
