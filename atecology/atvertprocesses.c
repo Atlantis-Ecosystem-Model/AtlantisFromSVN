@@ -780,6 +780,8 @@ void Fish_respiration(MSEBoxModel *bm, int guildcase, double SN, double RN, doub
 	restresp = exp(Ktmp * H2Otemp) * KA * pow((SN+RN)*bm->X_CN,KB) / 86400.0;
 	if(relres < Kthresh2 )
 		restresp = KST * restresp;
+
+/* Individual rate now taken to level of the population as doing growth at population level */
 	*respire = restresp * Dens;
 
 	return;

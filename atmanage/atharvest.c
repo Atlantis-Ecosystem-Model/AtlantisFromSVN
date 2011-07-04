@@ -1190,13 +1190,6 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 						bm->dayt, bm->fisheryNAME[nf], bm->spNAME[sp], bm->SP_FISHERYprms[sp][nf][mFC_id] / 86400.0, bm->SP_FISHERYprms[sp][nf][mFC_scale_id], mFC);
 				}
 
-			//	fprintf(llogfp, "sp: %s - mFC = %e\n", bm->spNAME[sp], mFC);
-				if((sp < bm->K_num_vert_sp) || (sp == CEPguild_id) || (sp == PWNguild_id)){
-					if(chrt < mFC_start_age)
-						/* Actually too young to be caught so don't apply the mortality here */
-						mFC = 0;
-				}
-
 				/* Get scenario scalars */
 				mFC_num_changes = (int)(bm->SP_FISHERYprms[sp][nf][mFC_num_changes_id]);
 				if(bm->flagchangeF && mFC_num_changes && (bm->dayt >= mFCchange[spcat][nf][0][start_id]) && (mFCchange[spcat][nf][0][start_id] != 0)){
@@ -1240,8 +1233,91 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 						mpa_scale = mpa_infringe;
 				}
 
+
+				/* In the case where using selectivity to determine which ages suffer the fishing mortality */
+				sel_curve = (int)(bm->FISHERYprms[nf][selcurve_id]);
+				if( bm->flag_sel_with_mFC) {
+					switch(sel_curve)
+					{
+					case q_const_id:	/* Group specific constant */
+						sel = bm->SP_FISHERYprms[sp][nf][sel_id];
+						break;
+					case q_ageconst_id:	/* Constant proportion of maturity stage - also used for stages in cephalopods */
+						sel = selectivity[sp][nf][stage];
+						break;
+					case q_logistic_id:	/* Dynamic so selectivity based on size, logistic */
+						sel_b = bm->FISHERYprms[nf][sel_b_id];
+						sel_lsm = bm->FISHERYprms[nf][sel_lsm_id];
+						sel = 1.0 / ( 1.0 + exp(-sel_b * (li - sel_lsm)));
+						break;
+					case q_norm_id:	/* Dynamic so selectivity based on size, normal */
+						sel_lsm = bm->FISHERYprms[nf][sel_normlsm_id];
+						sel_sigma = bm->FISHERYprms[nf][sel_normsigma_id];
+						step1 = li - sel_lsm;
+						step2 = - (step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
+						sel = exp(step2);
+						break;
+					case q_lognorm_id:	/* Dynamic so selectivity based on size, lognormal */
+						sel_lsm = bm->FISHERYprms[nf][sel_lognormlsm_id];
+						sel_sigma = bm->FISHERYprms[nf][sel_lognormsigma_id];
+						sel = lognorm_distrib(sel_lsm, sel_sigma, li);
+						break;
+					case q_gamma_id:	/* Dynamic so selectivity based on size, gamma */
+						sel_lsm = bm->FISHERYprms[nf][sel_gammalsm_id] + small_num;
+						sel_sigma = bm->FISHERYprms[nf][sel_gammasigma_id];
+						step1 = sel_lsm * sel_lsm + 4.0 * sel_sigma * sel_sigma;
+						step2 = (sqrt(step1) - sel_lsm) / 2.0 + small_num;
+						sel = pow((li / sel_lsm), (sel_lsm / step2)) * exp((sel_lsm - li) / step2);
+						break;
+					case q_knife_id: /* Knife edged */
+						if(sp < CEPguild_id){
+							/* For vertebrates check to see if over minimum length */
+							sel_lsm = selectivity[sp][nf][juv_id];;
+							if(li < sel_lsm)
+								sel = 0.0;
+							else
+								sel = selectivity[sp][nf][adult_id];
+						} else {
+							/* For invertebrates assume all equally available as no size check possible */
+							sel = bm->SP_FISHERYprms[sp][nf][sel_id];
+						}
+						break;
+					case q_bimodal_id:	/* Bimodal "normal" selectivity curve based on size */
+						sel_lsm = bm->FISHERYprms[nf][sel_bilsm1_id];
+						sel_sigma = bm->FISHERYprms[nf][sel_bisigma_id];
+						step1 = li - sel_lsm;
+						step2 = - (step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
+						sel1 = exp(step2);
+						sel_lsm = bm->FISHERYprms[nf][sel_bilsm2_id];
+						step1 = li - sel_lsm;
+						step2 = - (step1 * step1) / (2.0 * sel_sigma * sel_sigma + small_num);
+						sel2 = exp(step2);
+						sel = max(sel1, sel2);
+						break;
+					default:
+						quit("No such selectivity curve defined (%d) - value must be between 0 and 6 currently\n", sel_curve);
+						break;
+					}
+
+					/* Ensure selecitivity is bounded between zero and one */
+					if(sel > 1.0)
+						sel = 1.0;
+					if(sel < 0.0)
+						sel = 0.0;
+				} else {
+					sel = 1.0;
+
+					/* Only put this filter on if not using selectivity as the filter */
+					if((sp < bm->K_num_vert_sp) || (sp == CEPguild_id) || (sp == PWNguild_id)){
+						if(chrt < mFC_start_age)
+							/* Actually too young to be caught so don't apply the mortality here */
+							mFC = 0;
+					}
+
+				}
+
 				/* Apply fishing mortality */
-				SPtoFC = mFC * mpa_scale * mFC_scale * Biom;
+				SPtoFC = mFC * mpa_scale * mFC_scale * Biom * sel;
 
 				if(do_debug){
 					fprintf(llogfp,"Time: %e, %d-%d %s-%d %s SPtoFC orig: %e (with mFC: %e and Biom: %e)\n",
