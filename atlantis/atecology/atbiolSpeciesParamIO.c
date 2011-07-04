@@ -425,7 +425,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
                 checkValue = proportion_check;
                 divider = numsec;	// Data values are divided by the numsec value.
                 break;
-
             case Speed_id:
                 speciesStr = varStr + strlen ("Speed_");
                 checkValue = no_checking;

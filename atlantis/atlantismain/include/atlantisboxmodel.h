@@ -2490,8 +2490,9 @@ discards_id
 #define mL_scale_id 157
 //#define size_scale_id 158
 #define mStarve_id 159
+#define flageat_id 160
 
-#define tot_prms 160 // total params
+#define tot_prms 161 // total params
 
 
 /* Scaling indices */
@@ -3945,6 +3946,7 @@ typedef struct
 	int flagmpa;			/* Flag indicating form of spatial management used */
 	int flagrollingmpa;     /* Flag indicating whether have rolling spatial management or not */
 	int flaginfringe;		/* Flag indicating whether there are management infringements */
+	int flag_sel_with_mFC;	/* Flag indicating whether use selectivity to indicate ages where fishing mortality applied */
 	int flagdisplace;		/* Flag indicating whether effort displaced */
 	int flagbuffereffort;	/* Flag indicating whether to buffer effort changes */
 	int flagchangeeffort;	/* Flag indicating whether using "effort change" scenarios */

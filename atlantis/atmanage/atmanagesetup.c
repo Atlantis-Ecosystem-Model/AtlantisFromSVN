@@ -2460,6 +2460,8 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     bm->flagnewport = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagnewport" ) );
     bm->flagchangepop = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flagchangepop" ) );
 
+    bm->flag_sel_with_mFC = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "flag_sel_with_mFC" ) );
+
     /** Fisheries flags **/
 	bm->DynDAS = ( int ) ( readFCValue ( bm->ecotest, infile, binary_check, "dynDAS" ) );
 

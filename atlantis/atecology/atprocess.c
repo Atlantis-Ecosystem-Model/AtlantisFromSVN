@@ -239,6 +239,17 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 	refdet = 0.0;
 	graze_live = 0.0;
 
+	// Check if this group feeds at all
+	if(!bm->SP_prms[guild][flageat_id]) {
+		for(i=0; i<nprey_id; i++)
+			spGRAZEinfo[i] = 0.0;
+
+        FunctGroupArray[guild].processProps[cohort].CLEAR = 0.0;
+        FunctGroupArray[guild].processProps[cohort].GrazeLive = 0.0;
+		return;
+	}
+
+	// Check if this group feeds during spawning or not
 	if(!sp_feed_while_spawn && sp_spawn_now){
 		if(chrt_mat < 1.0){
 			/* Adjust biomass down according to proportion of the population currently spawning */

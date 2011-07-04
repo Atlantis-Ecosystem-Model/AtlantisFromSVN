@@ -342,7 +342,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		check_for_ts = 0,
 		checkspot = 0, done_it = 0, done_itA;
 	double sum = 0;
-
+	double totavail = 0.0;
 
 	FILE *infile;
 	char convertedFileName[50];
@@ -1107,6 +1107,18 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	// Free up the tag structure array.
 	free(EcologyParamStructArray);
+
+	/** Set up eating check for use in testing of foodwebs **/
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		totavail = 0.0;
+		for(b = 0; b < bm->K_num_tot_sp; b++){
+			totavail += bm->pSPeat[sp][b];
+		}
+		if(!totavail)
+			bm->SP_prms[sp][flageat_id] = 0;
+		else
+			bm->SP_prms[sp][flageat_id] = 1;
+	}
 
 	return;
 }
