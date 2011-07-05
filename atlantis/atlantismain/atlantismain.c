@@ -735,6 +735,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Set up the species parameter strings */
 	Util_Setup_Species_Param_Strings(bm);
 
+	set_keyprm_errfn(quit);
+
 	if(Util_Read_Run_XML(bm, bm->runprmIfname) == FALSE){
 		quit("setupMSEBoxModel: Failed to load the model run parameter file %s\n", bm->runprmIfname);
 	}

@@ -188,7 +188,7 @@ void Ecology_Starve_Notice(MSEBoxModel *bm, FILE *llogfp) {
  * 	are doen to initialise the targetspbiom and other arrays.
  */
 void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int isInitPops) {
-	int sp, sn, rn, den, pid, n, nid;
+	int sp, sn, rn, den, pid, n, nid, cohort;
 	int k, fished_chrt, stock_id;
 	double biomass;
 	int diff, relk;
@@ -326,35 +326,37 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 		for (k = 0; k < bm->boxes[ij].sm.nz; k++) { // Loop through each sediment layer
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				switch (FunctGroupArray[sp].groupType) {
-				case AGE_STRUCTURED:
-					/* Do nothing  - this is not yet supported.*/
-					break;
-				case AGE_STRUCTURED_BIOMASS:
-					/* Do nothing  - this is not yet supported.*/
-					break;
-				case BIOMASS:
-					//TODO: Fix this.
-					if (FunctGroupArray[sp].invert_type != LG_PHY && FunctGroupArray[sp].invert_type != SM_PHY) {
+				if(FunctGroupArray[sp].habitatCoeffs[SED] > 0){
+					switch (FunctGroupArray[sp].groupType) {
+					case AGE_STRUCTURED:
+						/* Do nothing  - this is not yet supported.*/
+						break;
+					case AGE_STRUCTURED_BIOMASS:
+						/* Do nothing  - this is not yet supported.*/
+						break;
+					case BIOMASS:
+						//TODO: Fix this.
+						if (FunctGroupArray[sp].invert_type != LG_PHY && FunctGroupArray[sp].invert_type != SM_PHY) {
 
-						pid = FunctGroupArray[sp].totNTracers[0];
-						/* Calculate the biomass of this group in this cell */
-						biomass = bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
+							pid = FunctGroupArray[sp].totNTracers[0];
+							/* Calculate the biomass of this group in this cell */
+							biomass = bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 
-						bm->totbiom[sp] += biomass;
+							bm->totbiom[sp] += biomass;
 
-						if (isInitPops == TRUE) {
-							if (FunctGroupArray[sp].isImpacted == TRUE)
-								bm->targetspbiom[sp][ij] += biomass;
-							bm->initreg_prop[sp][nreg] += biomass;
-						} else {
-							bm->reg_prop[sp][nreg] += biomass;
+							if (isInitPops == TRUE) {
+								if (FunctGroupArray[sp].isImpacted == TRUE)
+									bm->targetspbiom[sp][ij] += biomass;
+								bm->initreg_prop[sp][nreg] += biomass;
+							} else {
+								bm->reg_prop[sp][nreg] += biomass;
+							}
+							//						fprintf(llogfp, "SED %s in %d-%d contribs %.16f to totbiom: %e\n", FunctGroupArray[sp].groupCode, ij, k, biomass,
+							//									bm->totbiom[sp]);
 						}
-						//						fprintf(llogfp, "SED %s in %d-%d contribs %.16f to totbiom: %e\n", FunctGroupArray[sp].groupCode, ij, k, biomass,
-						//									bm->totbiom[sp]);
-					}
-					break;
+						break;
 
+					}
 				}
 			}
 		}
@@ -367,20 +369,20 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 					/* Do nothing  - this is not yet supported.*/
 					break;
 				case AGE_STRUCTURED_BIOMASS:
-					/* Do nothing  - this is not yet supported.*/
-					break;
 				case BIOMASS:
-					pid = FunctGroupArray[sp].totNTracers[0];
-					/* Calculate the biomass of this group in this cell */
-					biomass = bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
-					bm->totbiom[sp] += biomass;
+					for(cohort = 0; cohort <  FunctGroupArray[sp].numCohorts; cohort++){
+						pid = FunctGroupArray[sp].totNTracers[cohort];
+						/* Calculate the biomass of this group in this cell */
+						biomass = bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+						bm->totbiom[sp] += biomass;
 
-					if (isInitPops == TRUE) {
-						if (FunctGroupArray[sp].isImpacted == TRUE)
-							bm->targetspbiom[sp][ij] += biomass;
-						bm->initreg_prop[sp][nreg] += biomass;
-					} else {
-						bm->reg_prop[sp][nreg] += biomass;
+						if (isInitPops == TRUE) {
+							if (FunctGroupArray[sp].isImpacted == TRUE)
+								bm->targetspbiom[sp][ij] += biomass;
+							bm->initreg_prop[sp][nreg] += biomass;
+						} else {
+							bm->reg_prop[sp][nreg] += biomass;
+						}
 					}
 
 					//				fprintf(llogfp, "EPI %s in %d-%d contribs %.16f to totbiom: %e\n", FunctGroupArray[sp].groupCode, ij, k, biomass,

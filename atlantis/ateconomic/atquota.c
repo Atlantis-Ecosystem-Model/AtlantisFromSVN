@@ -675,7 +675,8 @@ void Total_Catch_Value(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Calculate marginal rent, yields */
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-		for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+		for (ns = 0; ns < bm->K_max_num_subfleet; ns++) {
+			//for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
 			/* If no boats in the subfleet currently skip ahead */
 			if (!bm->SUBFLEET_ECONprms[nf][ns][nboat_id]) {
 				continue;
@@ -684,8 +685,10 @@ void Total_Catch_Value(MSEBoxModel *bm, FILE *llogfp) {
 			catchval = 0;
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isFished == TRUE) {
+					//fprintf(bm->logFile, "%d:%d %s - bm->QuotaAlloc[nf][ns][sp][boatcatch_id] = %e\n", nf, ns, FunctGroupArray[sp].groupCode, bm->QuotaAlloc[nf][ns][sp][boatcatch_id]);
 					catchval += bm->QuotaAlloc[nf][ns][sp][boatcatch_id] * bm->SP_FISHERYprms[sp][nf][saleprice_id];
 					bm->SUBFLEET_ECONprms[nf][ns][yield_ind_id] += bm->QuotaAlloc[nf][ns][sp][boatcatch_id];
+					//fprintf(bm->logFile, "bm->SUBFLEET_ECONprms[nf][ns][yield_ind_id] = %e\n", bm->SUBFLEET_ECONprms[nf][ns][yield_ind_id]);
 				}
 			}
 			/* Get final average value of price of catch per kilo by dividing by total catch */

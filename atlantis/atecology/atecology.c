@@ -515,18 +515,13 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 					case AGE_STRUCTURED:
 						/* Do Nothing - handled below */
 						break;
+					case BIOMASS:	/* intentional follow thur */
 					case AGE_STRUCTURED_BIOMASS:
 						for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 							if (flagimposecatch || initialBiomass[FunctGroupArray[fgIndex].totNTracers[cohort]] > bm->min_pool) {
 								Calculate_Catch(bm, boxLayerInfo, llogfp, fgIndex, cohort, initialBiomass[FunctGroupArray[fgIndex].totNTracers[cohort]], 0.0,
 										1.0, 1.0, 1.0);
 							}
-						}
-						break;
-					case BIOMASS:
-						/* ZG and ZL */
-						if (flagimposecatch || initialBiomass[FunctGroupArray[fgIndex].totNTracers[0]] > bm->min_pool) {
-							Calculate_Catch(bm, boxLayerInfo, llogfp, fgIndex, 0, initialBiomass[FunctGroupArray[fgIndex].totNTracers[0]], 0.0, 1.0, 1.0, 1.0);
 						}
 						break;
 					}
@@ -691,20 +686,6 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 						}
 					}
 					break;
-//				case AGE_STRUCTURED_BIOMASS:
-//					if (bm->current_layer != 0 || waterboundary) {
-//
-//						boxLayerInfo->DebugInfo[guild][habitat_type][DiagnostNH_id] = 0;
-//						boxLayerInfo->DebugInfo[guild][habitat_type][DiagnostDL_id] = 0;
-//						boxLayerInfo->DebugInfo[guild][habitat_type][DiagnostDR_id] = 0;
-//						boxLayerInfo->DebugInfo[guild][habitat_type][DiagnostNHsed_id] = 0;
-//						boxLayerInfo->DebugInfo[guild][habitat_type][DiagnostDLsed_id] = 0;
-//						boxLayerInfo->DebugInfo[guild][habitat_type][DiagnostDRsed_id] = 0;
-//
-//						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
-//							Call_Group_Process_Function(bm, llogfp, WC, guild, cohort, boxLayerInfo);
-//					}
-//					break;
 				case AGE_STRUCTURED:
 
 					/* Done above */
@@ -1296,7 +1277,6 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 				PREYinfo[guild][sed_id] = 0.0;
 				PREYinfo[guild][epi_id] = 0.0;
 				if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
-					//PREYinfo[guild][sed_id] = 0.0;
 					for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
 						PREYinfo[guild][sed_id] += boxLayerInfo->localSEDTracers[FunctGroupArray[guild].totNTracers[cohort]]
 								* FunctGroupArray[guild].habitatCoeffs[sed_id];
@@ -1372,9 +1352,10 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 
 					break;
 				case AGE_STRUCTURED_BIOMASS:
-					/* do nothing */
-					break;
 				case AGE_STRUCTURED:
+					if (FunctGroupArray[guild].habitatCoeffs[SED] > 0) {
+						quit("Age structured sediment groups not yet supported. Contact the Atlantis developers for more information\n");
+					}
 					/* do nothing */
 					break;
 				}
@@ -2038,14 +2019,10 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 				switch (FunctGroupArray[guild].groupType) {
 
 				case BIOMASS:
-					if (FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] > 0) {
-						Call_Group_Process_Function(bm, llogfp, EPIFAUNA, guild, 0, boxLayerInfo);
-					}
-					break;
 				case AGE_STRUCTURED_BIOMASS:
-					if ((int) (FunctGroupArray[guild].speciesParams[active_id])) {
+					if (FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] > 0 || FunctGroupArray[guild].invert_type == CEP || FunctGroupArray[guild].invert_type == PWN) {
 						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
-							Call_Group_Process_Function(bm, llogfp, EPIFAUNA, guild, cohort, boxLayerInfo);
+							Call_Group_Process_Function(bm, llogfp, EPIFAUNA, guild, 0, boxLayerInfo);
 					}
 					break;
 				case AGE_STRUCTURED:
@@ -2101,40 +2078,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 			case AGE_STRUCTURED:
 				/* Do nothing here */
 				break;
-			case AGE_STRUCTURED_BIOMASS:
-//				/* Do nothing here */
-//				flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
-//				if (flag_sp == TRUE && (FunctGroupArray[guild].diagTol < 2 || (it_count == 1 && FunctGroupArray[guild].diagTol == 2))) {
-//					/* Get the total biomss */
-//					totalBiomass = 0.0;
-//					for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
-//						totalBiomass += boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]];
-//					}
-//					totalBiomass += small_num;
-//
-//					boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] = 0.0;
-//					boxLayerInfo->DebugFluxInfo[guild][WC][loss_id] = 0.0;
-//
-//					/* Now divide the prey eaten values between the cohorts based on the initial biomass proportion */
-//					for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
-//						grazeEaten = (FunctGroupArray[guild].preyEaten[0][wc_id]
-//								* boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]]) / totalBiomass;
-//
-//						boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]] += FunctGroupArray[guild].growth[cohort]
-//								- FunctGroupArray[guild].mortality[cohort] - grazeEaten;
-//
-//
-//						//TODO: Check if these should just be WC
-//						boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] += FunctGroupArray[guild].growth[cohort];
-//						boxLayerInfo->DebugFluxInfo[guild][WC][loss_id] += FunctGroupArray[guild].mortality[cohort] + grazeEaten;
-//
-//						boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]] += -linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
-//						boxLayerInfo->DebugFluxInfo[guild][habitat_type][loss_id] += linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
-//
-//					}
-//				}
-//
-//				break;
+			case AGE_STRUCTURED_BIOMASS:	/* Intentional follow thur */
 			case BIOMASS:
 				/*
 				 * tracerFlux = growth - lysis - mortality - dead - preyEaten

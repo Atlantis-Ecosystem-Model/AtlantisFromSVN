@@ -1037,3 +1037,98 @@ void Setup_Cover_Groups(MSEBoxModel *bm, FILE *llogfp) {
 		quit("Setup_Cover_Groups. Incorrect value in your run input file for 'K_num_cover_types'. There are %d cover types defined in your functional group definition file.\n", (coverIndex + 1));
 	}
 }
+
+//
+///**
+// *	\brief Set the function pointers for the biologicalProcessFunction function for each functional group
+// *	type.
+// *
+// *
+// *
+// */
+//static void Set_Group_Habitats(MSEBoxModel *bm) {
+//	int guild;
+//
+//	SedBactIndex = -1;
+//	pelagicBactIndex = -1;
+//	LabDetIndex = -1;
+//	RefDetIndex = -1;
+//	CarrionIndex = -1;
+//
+//	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+//		FunctGroupArray[guild].habitatCoeffs[WC] = 0;
+//		FunctGroupArray[guild].habitatCoeffs[SED] = 0;
+//		FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 0;
+//
+//		switch (FunctGroupArray[guild].invert_type) {
+//		case BIRD:
+//		case MAMMAL:
+//		case SHARK:
+//		case FISH:
+//		case CEP:
+//		case PWN:
+//			FunctGroupArray[guild].habitat_type = WC;
+//			FunctGroupArray[guild].habitatCoeffs[WC] = 1;
+//			break;
+//		case DINOFLAG:
+//		case LG_PHY:
+//			FunctGroupArray[guild].habitat_type = WC;
+//			FunctGroupArray[guild].habitatCoeffs[WC] = 1;
+//			FunctGroupArray[guild].habitatCoeffs[SED] = 1;
+//			break;
+//
+//		case SM_PHY:
+//		case PHYTOBEN:
+//		case SEAGRASS:
+//		case MICROPHTYBENTHOS:
+//			FunctGroupArray[guild].biologicalProcessFunction = Phytoplankton_Process;
+//			break;
+//		case SM_INF:
+//		case LG_INF:
+//		case SM_ZOO:
+//		case MED_ZOO:
+//		case LG_ZOO:
+//			FunctGroupArray[guild].biologicalProcessFunction = Invert_Consumers_Process;
+//			break;
+//
+//
+//			break;
+//		case PL_BACT:
+//			FunctGroupArray[guild].biologicalProcessFunction = Pelagic_Bacteria_Process;
+//			pelagicBactIndex = guild;
+//
+//			break;
+//		case SED_BACT:
+//			FunctGroupArray[guild].biologicalProcessFunction = Sediment_Bacterica_Process;
+//			SedBactIndex = guild;
+//			break;
+//		case SED_EP_FF:
+//		case MOB_EP_OTHER:
+//			FunctGroupArray[guild].biologicalProcessFunction = Epibenthic_Invert_Process;
+//			break;
+//		case SED_EP_OTHER:
+//			FunctGroupArray[guild].biologicalProcessFunction = Sediment_Epi_Other_Process;
+//			break;
+//		case LAB_DET:
+//			LabDetIndex = guild;
+//			FunctGroupArray[guild].biologicalProcessFunction = Labile_Detritus_Process;
+//
+//			break;
+//		case REF_DET:
+//			RefDetIndex = guild;
+//
+//			FunctGroupArray[guild].biologicalProcessFunction = Refractory_Detritus_Process;
+//			break;
+//		case CARRION:
+//			CarrionIndex = guild;
+//			FunctGroupArray[guild].biologicalProcessFunction = Carrion_Process;
+//
+//			break;
+//		default:
+//			quit("%d is not a recognised invertebrate type\n", FunctGroupArray[guild].invert_type);
+//
+//		}
+//	}
+//
+//
+//}

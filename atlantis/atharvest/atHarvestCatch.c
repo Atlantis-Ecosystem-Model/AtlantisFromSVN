@@ -262,8 +262,9 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 
 	/**/
 	if((do_debug) && (bm->newweek)){
-		fprintf(llogfp, "guildcase: %s, nf: %s, Effort[%d][%s]: %.20e, FCpressure: %.20e, vertdistrib: %e, current_layer: %d\n", FunctGroupArray[guildcase].groupCode,
-				FisheryArray[nf].fisheryCode, bm->current_box, FisheryArray[nf].fisheryCode, bm->Effort[bm->current_box][nf], FCpressure, vertdistrib, bm->current_layer);
+	//if(FCpressure > 0)
+		fprintf(llogfp, "guildcase: %s:%d, nf: %s, Effort[%d][%s]: %.20e, FCpressure: %.20e, vertdistrib: %e, current_layer: %d\n", FunctGroupArray[guildcase].groupCode,
+				chrt, FisheryArray[nf].fisheryCode, bm->current_box, FisheryArray[nf].fisheryCode, bm->Effort[bm->current_box][nf], FCpressure, vertdistrib, bm->current_layer);
 	}
 	/**/
 

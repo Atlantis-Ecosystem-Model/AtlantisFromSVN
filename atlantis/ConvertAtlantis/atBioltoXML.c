@@ -523,6 +523,9 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 		else
 			varStr = strtok(NULL, seps);
 
+		if(varStr == NULL){
+			quit("Cannot find a diet value for group %s in paramereter %s in file %s\n", FunctGroupArray[sp].groupCode, str, fileName);
+		}
 		if (sp < bm->K_num_tot_sp) {
 			strcat(finalValues, " ");
 			strcat(finalValues, varStr);

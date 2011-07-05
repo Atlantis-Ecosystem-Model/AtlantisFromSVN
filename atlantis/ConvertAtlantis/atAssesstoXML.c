@@ -39,16 +39,23 @@ void createVertCEPSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 	int speciesIndex;
 	char *varstr;
 	char seps[] = " ";
+	int isFirst = TRUE;
+
+	printf("valueStr = %s\n", valueStr);
 
 	/* Now find the node for each group and use the appropriate value in the list */
 	for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
 
 		if (FunctGroupArray[speciesIndex].isVertebrate || FunctGroupArray[speciesIndex].invert_type == CEP) {
-			if (speciesIndex == 0)
+			if (isFirst == TRUE)
 				varstr = strtok(valueStr, seps);
 			else
 				varstr = strtok(NULL, seps);
+			isFirst = FALSE;
 
+			if(varstr == NULL){
+				quit("createVertCEPSpeciesParam: Cannot find a value for %s\n", FunctGroupArray[speciesIndex].groupCode);
+			}
 			/* get the species node */
 			Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, varstr);
 		} else {

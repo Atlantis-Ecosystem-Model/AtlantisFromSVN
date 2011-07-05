@@ -137,6 +137,8 @@ xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr 
 				//getArrayValues(inputFP, buf, length, varStr, fileName);
 				fgets(buf, STRLEN, inputFP);
 
+				//printf("buf = %s\n", buf);
+
 				fp(bm, fileName, newnode, varStr, buf);
 				found = TRUE;
 			}

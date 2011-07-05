@@ -733,6 +733,9 @@ void Util_XML_Set_Node_Value(int type, xmlNodePtr parent, char *attributeName, c
 	xmlXPathObjectPtr attributeNode;
 	char xpath[1000];
 
+	if(value == NULL){
+		quit("ERROR: Util_XML_Set_Node_Value value is NULL");
+	}
 	/* Make sure there is not \n on the end of the value */
 	if (strchr(value, '\n') != NULL)
 		*strchr(value, '\n') = '\0';

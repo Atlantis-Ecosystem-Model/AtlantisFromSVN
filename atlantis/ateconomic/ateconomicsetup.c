@@ -199,7 +199,6 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 							bm->inQuota[nf][sp] = 1;
 
 						/* Convert from tonnes to kg */
-						fprintf(bm->logFile, "bm->QuotaAlloc[nf][b][sp][owned_id]  = %e\n",bm->QuotaAlloc[nf][b][sp][owned_id] );
 						bm->QuotaAlloc[nf][b][sp][owned_id] *= 1000.0;
 						tot_quota_owned += bm->QuotaAlloc[nf][b][sp][owned_id];
 					}
@@ -405,6 +404,7 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 				this_effort = 0;
 				for (b = 0; b < bm->nbox; b++) {
 					this_effort += bm->SpatialBlackBook[nf][ns][mth][b][hist_id] * (7.0 / 30.0);
+
 				}
 				if (this_effort > max_month_effort) {
 					for (b= 0; b < bm->nbox; b++) {
