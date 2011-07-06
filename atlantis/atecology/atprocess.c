@@ -351,7 +351,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			/* Adjust biomass down according to proportion of the population currently spawning */
 			sp *= (1.0 - chrt_mat);
 		} else if (chrt_mat == 1.0) {
-			for (i = 0; i < bm->K_num_tot_sp; i++) {
+			for (i = 0; i < bm->K_num_tot_sp + 2; i++) {
 				spGRAZEinfo[i][wc_id] = 0.0;
 				spGRAZEinfo[i][sed_id] = 0.0;
 				spGRAZEinfo[i][epi_id] = 0.0;

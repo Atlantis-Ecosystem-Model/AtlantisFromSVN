@@ -1573,6 +1573,8 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 	else
 		do_debug = 0;
 
+	do_debug = 1;
+
 	if (do_debug && (bm->debug != debug_recruit) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox))) {
 		fprintf(llogfp, "day: %e, box: %d, layer %d\n", bm->dayt, bm->current_box, bm->current_layer);
 		for (cohort = 0; cohort < FunctGroupArray[bm->which_check].numCohorts; cohort++) {
@@ -1581,6 +1583,8 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					VERTinfo[bm->which_check][cohort][DEN_id]);
 		}
 	}
+
+
 
 	/* Plankton in this sense represents the plankton groups that are really
 	 fish larvae or feed on by fish larvae */

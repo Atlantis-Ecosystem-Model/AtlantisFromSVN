@@ -449,7 +449,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		if(FunctGroupArray[guild].isVertebrate == TRUE){
 			FunctGroupArray[guild].diagTol = 2;
 		}else{
-			if (FunctGroupArray[guild].invert_type == SED_EP_OTHER || FunctGroupArray[guild].invert_type == MOB_EP_OTHER
+			if (FunctGroupArray[guild].invert_type == CARRION)
+				FunctGroupArray[guild].diagTol = 3;
+			else if (FunctGroupArray[guild].invert_type == SED_EP_OTHER || FunctGroupArray[guild].invert_type == MOB_EP_OTHER
 					|| FunctGroupArray[guild].invert_type == PWN || FunctGroupArray[guild].invert_type == CEP ||
 					FunctGroupArray[guild].invert_type == LG_ZOO
 					 || FunctGroupArray[guild].invert_type == LG_INF)

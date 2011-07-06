@@ -196,6 +196,8 @@ void Carrion_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues 
 		boxLayerInfo->localWCFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] = boxLayerInfo->DetritusProd[wc_id][DCdet_id]
 				- FunctGroupArray[CarrionIndex].brokenDown - FunctGroupArray[CarrionIndex].preyEaten[0][WC];
 
+		fprintf(bm->logFile, "boxLayerInfo->localWCFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] = %e\n",boxLayerInfo->localWCFlux[FunctGroupArray[CarrionIndex].totNTracers[0]]);
+
 		boxLayerInfo->DebugFluxInfo[CarrionIndex][WC][gain_id] = boxLayerInfo->DetritusProd[wc_id][DCdet_id];
 		boxLayerInfo->DebugFluxInfo[CarrionIndex][WC][loss_id] = FunctGroupArray[CarrionIndex].brokenDown
 				+ FunctGroupArray[CarrionIndex].preyEaten[0][WC];

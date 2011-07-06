@@ -133,7 +133,6 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 				bm->CumDiscards[sp][n][ij] += bm->Discards[ij][sp][n];
 				bm->TotCumDiscards[sp][n] += bm->Discards[ij][sp][n];
 				bm->Discards[ij][sp][n] = 0.0;
-				fprintf(bm->logFile, "%s:%d - bm->TotCumDiscards[sp][n]  = %e\n", FunctGroupArray[sp].groupCode, n, bm->TotCumDiscards[sp][n] );
 			}
 			for (b = 0; b < bm->nbox; b++) {
 				for (n = 0; n < bm->K_num_fisheries; n++) {
