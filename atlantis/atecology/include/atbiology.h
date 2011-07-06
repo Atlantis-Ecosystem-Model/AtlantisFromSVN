@@ -148,6 +148,9 @@ names in the parameter file but with an i on the end.*/
 
 extern double *Box_degradedi;
 
+/* For Eat() need following ids in addition to inv_id above */
+int availfish_id, availcatch_id;
+
 
 /****************************************************************************
 Tracking values for one step per day animals that impact on multi-dt per day groups

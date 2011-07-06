@@ -429,6 +429,9 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	first_year = 1;
 	numwcvar = bm->ntracer;
 
+	availfish_id = bm->K_num_tot_sp;
+	availcatch_id = bm->K_num_tot_sp + 1;
+
 	if (numwcvar <= 0)
 		quit("No ecological variables %d ?! \n", numwcvar);
 

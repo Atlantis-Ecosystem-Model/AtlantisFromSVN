@@ -688,12 +688,12 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 
 				if (bm->flagdyn_coupdate) {
 					/* Update catch ratios */
-					if (co_sp != -1 && FunctGroupArray[co_sp].isFished == TRUE) { //co_sp != Not_fished_id){
+					if (co_sp != -1 && FunctGroupArray[co_sp].isFished == TRUE) {
 						co_sp_TotCumCatch = Harvest_Get_TotCumCatch(co_sp, nf);
 						FC_ratio = co_sp_TotCumCatch / (spTotCumCatch + small_num);
 					} else
 						FC_ratio = 1.0;
-					if (co_sp2 != -1 && FunctGroupArray[co_sp2].isFished == TRUE) { //co_sp2 != Not_fished_id){
+					if (co_sp2 != -1 && FunctGroupArray[co_sp2].isFished == TRUE) {
 						co_sp2_TotCumCatch = Harvest_Get_TotCumCatch(co_sp2, nf);
 						FC2_ratio = co_sp2_TotCumCatch / (spTotCumCatch + small_num);
 					} else

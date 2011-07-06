@@ -604,6 +604,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int
 		Avail_Fish(bm, llogfp, guild, cohort, FunctGroupArray[guild].sn[cohort], &avail_fishfood, VERTinfo);
 
 		PREYinfo[availfish_id][wc_id] = avail_fishfood;
+		PREYinfo[availcatch_id][wc_id] = 0;
 
 		Eat(bm, llogfp, (int) FunctGroupArray[guild].speciesParams[predcase_id], guild, cohort, eatBiomass, FunctGroupArray[guild].SP_C[cohort]
 				* hO_SP, FunctGroupArray[guild].mum[cohort], FunctGroupArray[guild].speciesParams[KL_id],

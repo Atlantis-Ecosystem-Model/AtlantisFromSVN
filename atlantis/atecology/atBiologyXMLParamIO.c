@@ -474,8 +474,8 @@ static void Read_Setup_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 
 static void Read_Group_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	//int guild;
-	xmlNodePtr attributeGroupNode;//, attributeNode;
+	int index, guild, value;
+	xmlNodePtr attributeGroupNode, attributeGroup;
 
 	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "FunctionalGroupFlags");
 	if (attributeGroupNode == NULL)
@@ -496,6 +496,26 @@ static void Read_Group_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 //					FunctGroupArray[guild].groupCode);
 //		}
 //	}
+
+	/* Do a check that we have the correct groups active */
+
+	index = Util_XML_Get_Param_Index(speciesParamStructArray, tot_prms, flag_id);
+
+	if (verbose > 1)
+		printf("Read species parameters %s\n", speciesParamStructArray[index].tag);
+
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeGroupNode, speciesParamStructArray[index].tag);
+	if (attributeGroup == NULL)
+		quit("%s/%s attribute group not found in file %s.\n", parent->name, speciesParamStructArray[index].tag, fileName);
+
+
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++){
+		value = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+		if(value != FunctGroupArray[guild].speciesParams[flag_id]){
+			quit("Group %s isTurnedOn should be %d\n", FunctGroupArray[guild].groupCode, value);
+		}
+	}
+
 
 	//Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flag_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flag_lim_id);

@@ -172,6 +172,7 @@ extern double *vertTchange_multi, *vertSchange_multi, *Box_degradedi;
 
 /* Flags and switches */
 extern int flagresp, flagkdrop;
+extern int availfish_id, availcatch_id;
 
 /****************************************************************************
  Tracking values for one step per day animals that impact on multi-dt per day groups

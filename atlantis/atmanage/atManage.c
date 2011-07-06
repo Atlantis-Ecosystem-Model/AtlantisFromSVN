@@ -2187,7 +2187,6 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 						co_TYPE = (int) (FunctGroupArray[sp].speciesParams[coType_id]);
 
 						check_companion = 0;
-						//if((co_sp != Not_fished_id) || (co_sp2 != Not_fished_id)){
 						if ((co_sp != -1 && FunctGroupArray[co_sp].isFished == TRUE) || (co_sp2 != -1 && FunctGroupArray[co_sp2].isFished == TRUE)) {
 							check_companion = 1;
 							companion_ok = 0;

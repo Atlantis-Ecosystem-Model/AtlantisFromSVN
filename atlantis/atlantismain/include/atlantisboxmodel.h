@@ -737,14 +737,10 @@ enum checkTypes {
 //#define CEPspawn_id 0
 //#define PWNspawn_id 1
 
-#define Not_fished_id 51
-//#define K_num_inv_aging 2
-#define K_num_inv_move 9
-//#define K_max_num_mig 3
 
-/* For Eat() need following ids in addition to inv_id above */
-#define availfish_id 31
-#define availcatch_id 32
+///* For Eat() need following ids in addition to inv_id above */
+//#define availfish_id 31
+//#define availcatch_id 32
 
 /* The seafloor types have the following ids */
 #define reef_id 0

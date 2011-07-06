@@ -2022,7 +2022,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 				case AGE_STRUCTURED_BIOMASS:
 					if (FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] > 0 || FunctGroupArray[guild].invert_type == CEP || FunctGroupArray[guild].invert_type == PWN) {
 						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
-							Call_Group_Process_Function(bm, llogfp, EPIFAUNA, guild, 0, boxLayerInfo);
+							Call_Group_Process_Function(bm, llogfp, EPIFAUNA, guild, cohort, boxLayerInfo);
 					}
 					break;
 				case AGE_STRUCTURED:
@@ -2806,6 +2806,11 @@ void Reset_Arrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it_count, Box
 					FunctGroupArray[guild].preyEatenGlobal[0][habitat_type][hab] = 0.0;
 			}
 		}
+	}
+
+	for (hab = 0; hab <= epi_id; hab++) {
+		PREYinfo[availfish_id][hab] = 0.0;
+		PREYinfo[availcatch_id][hab] = 0.0;
 	}
 
 	if (bm->which_check < not_tracking_flux) {

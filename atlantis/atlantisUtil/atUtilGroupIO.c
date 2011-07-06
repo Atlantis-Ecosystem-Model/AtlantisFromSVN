@@ -96,6 +96,7 @@ int *epiOrder;
 #endif
 
 static void Setup_Cover_Groups(MSEBoxModel *bm, FILE *llogfp);
+//static void Set_Group_Habitats(MSEBoxModel *bm);
 
 /**
  * Structure linking the names of the GroupType values in the input XML file and the
@@ -231,7 +232,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		numGroups = groupList->nodesetval->nodeNr;
 		if (numGroups != bm->K_num_tot_sp) {
 			quit(
-					"Util_Read_Functional_Group_XML: Number of groups specified (%d) in your group defintion file %s does not match the K_num_tot_sp value (%d) in your run file\n",
+					"Util_Read_Functional_Group_XML: Number of groups specified (%d) in your group definition file %s does not match the K_num_tot_sp value (%d) in your run file\n",
 					numGroups, fileName, bm->K_num_tot_sp);
 		}
 
@@ -317,10 +318,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsPredator", &FunctGroupArray[groupIndex].isPredator);
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsCover", &FunctGroupArray[groupIndex].isCover);
 
-			/* Cover groups must be in the epibethic layer */
-			if(FunctGroupArray[groupIndex].habitatCoeffs[EPIFAUNA] == FALSE && FunctGroupArray[groupIndex].isCover == TRUE){
-				quit("ERROR: Cover groups must be active in the epibenthic layer. You have specified %s as a Cover group (isCover) but its not found in the epibenthic layer", FunctGroupArray[groupIndex].groupCode);
-			}
+
 
 
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsSiliconDep",
@@ -367,6 +365,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	/* Shutdown libxml */
 	xmlCleanupParser();
 
+	/* Set the habitats of the groups based on the group type */
+	//Set_Group_Habitats(bm);
+
 
 	/* now check that the detritus and bacteria groups have been found */
 	if (SedBactIndex == -1)
@@ -401,6 +402,12 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		FunctGroupArray[guild].isMicroFauna = FALSE;
 
 		if (FunctGroupArray[guild].isVertebrate == FALSE) {
+
+			/* Cover groups must be in the epibethic layer */
+			if(FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] == FALSE && FunctGroupArray[guild].isCover == TRUE){
+				quit("ERROR: Cover groups must be active in the epibenthic layer. You have specified %s as a Cover group (isCover) but its not found in the epibenthic layer", FunctGroupArray[guild].groupCode);
+			}
+
 			if (FunctGroupArray[guild].invert_type == SM_INF || FunctGroupArray[guild].invert_type == LG_INF) {
 				FunctGroupArray[guild].isInfauna = TRUE;
 			}
@@ -482,7 +489,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	}
 	if(count != bm->K_num_detritus){
 		quit(
-				"Util_Read_Functional_Group_XML: Number of detritus groups specified (%d) in your group defintion file %s does not match the K_num_detritus value (%d) in your run file\n",
+				"Util_Read_Functional_Group_XML: Number of detritus groups specified (%d) in your group definition file %s does not match the K_num_detritus value (%d) in your run file\n",
 				count, fileName, bm->K_num_detritus);
 	}
 	/* now check they are the last groups in the file */
@@ -1038,7 +1045,7 @@ void Setup_Cover_Groups(MSEBoxModel *bm, FILE *llogfp) {
 	}
 }
 
-//
+
 ///**
 // *	\brief Set the function pointers for the biologicalProcessFunction function for each functional group
 // *	type.
@@ -1048,12 +1055,6 @@ void Setup_Cover_Groups(MSEBoxModel *bm, FILE *llogfp) {
 // */
 //static void Set_Group_Habitats(MSEBoxModel *bm) {
 //	int guild;
-//
-//	SedBactIndex = -1;
-//	pelagicBactIndex = -1;
-//	LabDetIndex = -1;
-//	RefDetIndex = -1;
-//	CarrionIndex = -1;
 //
 //	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 //		FunctGroupArray[guild].habitatCoeffs[WC] = 0;
@@ -1067,61 +1068,45 @@ void Setup_Cover_Groups(MSEBoxModel *bm, FILE *llogfp) {
 //		case FISH:
 //		case CEP:
 //		case PWN:
+//		case LG_ZOO:
+//		case SM_ZOO:
+//		case MED_ZOO:
+//		case PL_BACT:
 //			FunctGroupArray[guild].habitat_type = WC;
 //			FunctGroupArray[guild].habitatCoeffs[WC] = 1;
 //			break;
 //		case DINOFLAG:
 //		case LG_PHY:
+//		case SM_PHY:
+//		case LAB_DET:
+//		case REF_DET:
+//		case CARRION:
 //			FunctGroupArray[guild].habitat_type = WC;
 //			FunctGroupArray[guild].habitatCoeffs[WC] = 1;
 //			FunctGroupArray[guild].habitatCoeffs[SED] = 1;
 //			break;
 //
-//		case SM_PHY:
-//		case PHYTOBEN:
-//		case SEAGRASS:
-//		case MICROPHTYBENTHOS:
-//			FunctGroupArray[guild].biologicalProcessFunction = Phytoplankton_Process;
-//			break;
-//		case SM_INF:
-//		case LG_INF:
-//		case SM_ZOO:
-//		case MED_ZOO:
-//		case LG_ZOO:
-//			FunctGroupArray[guild].biologicalProcessFunction = Invert_Consumers_Process;
-//			break;
-//
-//
-//			break;
-//		case PL_BACT:
-//			FunctGroupArray[guild].biologicalProcessFunction = Pelagic_Bacteria_Process;
-//			pelagicBactIndex = guild;
-//
-//			break;
-//		case SED_BACT:
-//			FunctGroupArray[guild].biologicalProcessFunction = Sediment_Bacterica_Process;
-//			SedBactIndex = guild;
-//			break;
 //		case SED_EP_FF:
 //		case MOB_EP_OTHER:
-//			FunctGroupArray[guild].biologicalProcessFunction = Epibenthic_Invert_Process;
-//			break;
 //		case SED_EP_OTHER:
-//			FunctGroupArray[guild].biologicalProcessFunction = Sediment_Epi_Other_Process;
+//		case PHYTOBEN:
+//		case SEAGRASS:
+//			FunctGroupArray[guild].habitat_type = EPIFAUNA;
+//			FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 1;
 //			break;
-//		case LAB_DET:
-//			LabDetIndex = guild;
-//			FunctGroupArray[guild].biologicalProcessFunction = Labile_Detritus_Process;
 //
+//		case LG_INF:
+//		case SM_INF:
+//		case SED_BACT:
+//			FunctGroupArray[guild].habitat_type = SED;
+//			FunctGroupArray[guild].habitatCoeffs[SED] = 1;
 //			break;
-//		case REF_DET:
-//			RefDetIndex = guild;
 //
-//			FunctGroupArray[guild].biologicalProcessFunction = Refractory_Detritus_Process;
-//			break;
-//		case CARRION:
-//			CarrionIndex = guild;
-//			FunctGroupArray[guild].biologicalProcessFunction = Carrion_Process;
+//		case MICROPHTYBENTHOS:
+//			FunctGroupArray[guild].habitat_type = SED;
+//			FunctGroupArray[guild].habitatCoeffs[WC] = 1;
+//			FunctGroupArray[guild].habitatCoeffs[SED] = 1;
+//			FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 1;
 //
 //			break;
 //		default:
@@ -1129,6 +1114,4 @@ void Setup_Cover_Groups(MSEBoxModel *bm, FILE *llogfp) {
 //
 //		}
 //	}
-//
-//
 //}

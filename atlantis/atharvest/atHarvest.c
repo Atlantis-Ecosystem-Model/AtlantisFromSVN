@@ -133,6 +133,7 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 				bm->CumDiscards[sp][n][ij] += bm->Discards[ij][sp][n];
 				bm->TotCumDiscards[sp][n] += bm->Discards[ij][sp][n];
 				bm->Discards[ij][sp][n] = 0.0;
+				fprintf(bm->logFile, "%s:%d - bm->TotCumDiscards[sp][n]  = %e\n", FunctGroupArray[sp].groupCode, n, bm->TotCumDiscards[sp][n] );
 			}
 			for (b = 0; b < bm->nbox; b++) {
 				for (n = 0; n < bm->K_num_fisheries; n++) {
@@ -349,7 +350,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 		double *numsdead, double *waste) {
 	double w_on_a, li_a, li_b, wi, li, loadDetFC, FCtoDR, SPtoFC, fishing, age_catch, discards, Wgt, Dens, Biom, deadnums, age_discard, vert_scale,
 			gear_change_scale, discard_change_scale, survivors, quota, prop_dis_dead, flagrecfish, fishery_start, fishery_end, loadFC, mpa_losses;
-	int i, j, nf, sp, stage, age_mat, flagspfish,/* flagmanage, */flagimposecatch, boxkey_id;
+	int i, j, nf, sp, stage, age_mat, flagspfish, flagimposecatch, boxkey_id;
 	int do_debug = 0, do_debug_dis = 0, do_debug_orig = 0, do_debug_dis_orig = 0, do_debug_econ = 0, do_debug_econ_orig = 0;
 	int depend_dis;
 

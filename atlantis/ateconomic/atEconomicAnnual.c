@@ -369,7 +369,7 @@ void Identify_Target_Species(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 	/** Identify species to target - will find the top ntarget species in the list. **/
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
-			tempTarget[sp] = Not_fished_id;
+			tempTarget[sp] = -1;
 			maxTargetCatch[sp] = 0;
 		}
 	}
@@ -417,7 +417,7 @@ void Identify_Target_Species(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 	for (nt = 0; nt < ntarg; nt++) {
 		newtarg = tempTarget[nt];
 		/* New target identified */
-		if (newtarg != Not_fished_id) {
+		if (newtarg != -1) {
 			if (!bm->SUBFISHERYtarget[nf][ns][newtarg]) {
 				fprintf(llogfp, "Time: %e, %s subfleet %d switching to target %s\n", bm->dayt, FisheryArray[nf].fisheryCode, ns,
 						FunctGroupArray[newtarg].groupCode);
@@ -463,7 +463,7 @@ void Identify_Target_Species(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 		 first time by skipping ahead as if happens again will be caught by the last_sp check
 		 If can't catch the group skip ahead
 		 */
-		if (FunctGroupArray[sp].isFished == FALSE || bm->SP_FISHERYprms[sp][nf][q_id] == FALSE)
+		if (sp == -1 || FunctGroupArray[sp].isFished == FALSE || bm->SP_FISHERYprms[sp][nf][q_id] == FALSE)
 			continue;
 
 		fprintf(llogfp, "%s ", FunctGroupArray[sp].groupCode);
@@ -668,7 +668,7 @@ void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bound
 		 first time by skipping ahead as if happens again will be caught by the last_sp check
 		 If can't catch the group skip ahead
 		 */
-		if (FunctGroupArray[sp].isFished == FALSE || bm->SP_FISHERYprms[sp][nf][q_id] == FALSE)
+		if (sp == -1 || FunctGroupArray[sp].isFished == FALSE || bm->SP_FISHERYprms[sp][nf][q_id] == FALSE)
 			continue;
 
 		/* Find pi_bound for use later on */
@@ -844,7 +844,7 @@ void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bound
 		 first time by skipping ahead as if happens again will be caught by the last_sp check
 		 If can't catch the group skip ahead
 		 */
-		if (FunctGroupArray[sp].isFished == FALSE || bm->SP_FISHERYprms[sp][nf][q_id] == FALSE)
+		if (sp == -1 || FunctGroupArray[sp].isFished == FALSE || bm->SP_FISHERYprms[sp][nf][q_id] == FALSE)
 			continue;
 
 		/* Make sure this is making sense */
@@ -905,7 +905,7 @@ void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bound
 					 first time by skipping ahead as if happens again will be caught by the last_sp check
 					 If can't catch the group skip ahead
 					 */
-					if (FunctGroupArray[sp].isFished == FALSE || bm->SP_FISHERYprms[sp][nf][q_id] == FALSE)
+					if (sp == -1 || FunctGroupArray[sp].isFished == FALSE || bm->SP_FISHERYprms[sp][nf][q_id] == FALSE)
 						continue;
 
 					/* Weight based on contribution to total pi */

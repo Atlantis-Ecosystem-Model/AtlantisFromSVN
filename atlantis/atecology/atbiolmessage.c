@@ -298,7 +298,13 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 					break;
 				}
 			}
+//			if(!FunctGroupArray[sp].speciesParams[flag_id]){
+//				if(bm->totbiom[sp] > bm->min_pool){
+//					quit("Non zero biomass for group %s (%s)\n", FunctGroupArray[sp].name, FunctGroupArray[sp].groupCode);
+//				}
+//			}
 		}
+
 
 		pid = NH3_i; /* Water column DIN - use hardwired references as above and
 		 beyond dynamic numbers used for prey elsewhere in the code */
