@@ -2100,7 +2100,7 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                     }
                 }
 
-                if((sp_ddepend_move == 1) && (bm->current_layer = bm->boxes[bm->current_box].nz - 1)){
+                if((sp_ddepend_move == 1) && (bm->current_layer == bm->boxes[bm->current_box].nz - 1)){
                     for(cohort=0; cohort<bm->K_num_cohorts; cohort++){
                         for(nc=0; nc<sp_AgeClassSize; nc++){
                             bm->tempVERTpopratio[stock_id][species][cohort][nc] = 0.0;
