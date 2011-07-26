@@ -46,7 +46,7 @@ void createVertCEPSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 	/* Now find the node for each group and use the appropriate value in the list */
 	for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
 
-		if (FunctGroupArray[speciesIndex].isVertebrate || FunctGroupArray[speciesIndex].invert_type == CEP) {
+		if (FunctGroupArray[speciesIndex].isVertebrate || FunctGroupArray[speciesIndex].groupType == CEP) {
 			if (isFirst == TRUE)
 				varstr = strtok(valueStr, seps);
 			else

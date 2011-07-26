@@ -73,7 +73,7 @@ static void Sample_Diet(MSEBoxModel *bm, double ****targetArray) {
 		if ((int)FunctGroupArray[pred].speciesParams[flag_id] && FunctGroupArray[pred].isAssessed == TRUE && FunctGroupArray[pred].isPredator == TRUE) {
 
 			/* Note: Working with operating model-type age classes so use agemat */
-			if (FunctGroupArray[pred].groupType == AGE_STRUCTURED || FunctGroupArray[pred].groupType == AGE_STRUCTURED_BIOMASS) {
+			if (FunctGroupArray[pred].groupAgeType == AGE_STRUCTURED || FunctGroupArray[pred].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 				maxPredStage = 2;
 			} else {
 				maxPredStage = 1;
@@ -298,7 +298,7 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 					if (FunctGroupArray[pred].isVertebrate == FALSE) {
 
 						if(FunctGroupArray[pred].isPredator == TRUE){
-							if(FunctGroupArray[pred].groupType == AGE_STRUCTURED_BIOMASS)
+							if(FunctGroupArray[pred].groupAgeType == AGE_STRUCTURED_BIOMASS)
 								predStage = adult_id;
 							else
 								predStage = juv_id;
@@ -767,12 +767,12 @@ void Set_Preference_Matrix(MSEBoxModel *bm, FILE *ofp) {
 
 	/* Consumer diets */
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
-		switch (FunctGroupArray[pred].groupType) {
+		switch (FunctGroupArray[pred].groupAgeType) {
 
 		case AGE_STRUCTURED:
 			for (predStage = 0; predStage <= 1; predStage++) {
 				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-					switch (FunctGroupArray[prey].groupType) {
+					switch (FunctGroupArray[prey].groupAgeType) {
 					case AGE_STRUCTURED: /* intentional follow through */
 						//case AGE_STRUCTURED_BIOMASS:
 						for (preyStage = 0; preyStage <= 1; preyStage++) {
@@ -801,7 +801,7 @@ void Set_Preference_Matrix(MSEBoxModel *bm, FILE *ofp) {
 		case AGE_STRUCTURED_BIOMASS:
 
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-				switch (FunctGroupArray[prey].groupType) {
+				switch (FunctGroupArray[prey].groupAgeType) {
 				case AGE_STRUCTURED: /* intentional follow through */
 					for (preyStage = 0; preyStage <= 1; preyStage++) {
 						/* Get the summation of the cohorts for this age structured biomass group */
@@ -847,7 +847,7 @@ void Set_Preference_Matrix(MSEBoxModel *bm, FILE *ofp) {
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 				/* If this is a detritus group then we need to allow for sediment and water column values */
 
-				switch (FunctGroupArray[prey].groupType) {
+				switch (FunctGroupArray[prey].groupAgeType) {
 
 				case AGE_STRUCTURED: /* intentional follow through */
 				case AGE_STRUCTURED_BIOMASS:

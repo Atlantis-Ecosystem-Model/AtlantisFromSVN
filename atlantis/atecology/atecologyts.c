@@ -180,7 +180,7 @@ void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
 	char str[50];
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].groupType == AGE_STRUCTURED || FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS) {
+		if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 
 			FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_scale_id] = -1;
 			FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_scale_id] = -1;
@@ -191,7 +191,7 @@ void Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) {
 	if (bm->tslinearMort != NULL) {
 		/* Set up the indexing on the names in the forcing file */
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if (FunctGroupArray[sp].groupType == AGE_STRUCTURED || FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS) {
+			if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 
 				sprintf(str, "juv_%s", FunctGroupArray[sp].groupCode);
 				for (b = 0; b < bm->tslinearMort->nv; b++) {

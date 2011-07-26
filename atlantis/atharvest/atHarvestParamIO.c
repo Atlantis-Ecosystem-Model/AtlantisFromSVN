@@ -59,7 +59,7 @@ void readAgeStructuredBiomassFisheryParamXML(MSEBoxModel *bm, char *fileName, xm
 		printf("Read fisheries groups parameters %s\n", FisheryGroupParamsArray[index].tag);
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isImpacted == TRUE && (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType
+		if (FunctGroupArray[guild].isImpacted == TRUE && (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType
 				== AGE_STRUCTURED_BIOMASS)) {
 
 			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, FisheryGroupParamsArray[index].checkType,
@@ -138,7 +138,7 @@ void readFisheryAgeDistrubutionXML(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 		printf("Read fisheries groups parameters %s\n", paramName);
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupType == AGE_STRUCTURED) {
+		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED) {
 
 			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, checkType, FunctGroupArray[guild].groupCode, &values,
 					FunctGroupArray[guild].numCohorts) == FALSE) {
@@ -174,7 +174,7 @@ void readGroupAgeGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlNodePt
 		printf("Read fisheries groups parameters %s\n", paramName);
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 
 			sprintf(errorString, "%s/%s", paramName, FunctGroupArray[guild].groupCode);
 
@@ -220,7 +220,7 @@ void readAgeGroupConstantDiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodeP
 		printf("Read fisheries groups parameters %s\n", paramName);
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED) {
+		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED) {
 
 			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, no_checking, FunctGroupArray[guild].groupCode, &values,
 					FunctGroupArray[guild].numCohorts) == FALSE) {
@@ -240,7 +240,7 @@ void readAgeGroupConstantDiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodeP
 			}
 
 			free(values);
-		} else if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+		} else if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 			/* Only bother trying to read in data if this is group A. */
 			if (isA == 0) {
 				if(Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, no_checking, FunctGroupArray[guild].groupCode, &values,

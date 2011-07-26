@@ -1111,7 +1111,7 @@ static void Holland_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp);
 void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 	int nf, ns, month, sp, ij, last_sp, nt, do_debug_base, do_debug, boats_tied_up, boats_semi_active, redo_needed = 0;
 	double max_eff_ratio, max_month_effort, cumcatch, tolerable_debt, ntarg, expectedcatch, eff_ratio, effort_adjust, down_time, choice_buffer,
-			effort_correction, check_time, step1, ans, ExpEffort, oldtotpi, this_profit, totppi, TripCost, potential_totppi, stepE;
+			effort_correction, check_time, step1 = 0, ans, ExpEffort, oldtotpi = 0, this_profit, totppi, TripCost, potential_totppi, stepE;
 
 	nt = 0; /* Checking with Beth about this - think it should use the targetting order calculated in the yearly effort schedule*/
 

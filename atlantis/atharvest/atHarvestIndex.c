@@ -127,12 +127,12 @@ void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp) {
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if(FunctGroupArray[sp].isFished == TRUE || FunctGroupArray[sp].isImpacted == TRUE){
 			/* Identify is species is one the public cares about */
-			if (FunctGroupArray[sp].invert_type == BIRD || FunctGroupArray[sp].invert_type == MAMMAL)
+			if (FunctGroupArray[sp].groupType == BIRD || FunctGroupArray[sp].groupType == MAMMAL)
 				is_cute = 1;
 			else
 				is_cute = 0;
 
-			if (FunctGroupArray[sp].invert_type == SHARK)
+			if (FunctGroupArray[sp].groupType == SHARK)
 				is_shark = 1;
 			else
 				is_shark = 0;

@@ -258,12 +258,12 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 /* Invertebrate proptypes */
 void Init_Invert_Properties(MSEBoxModel *bm);
 void Invertebrate_Reproduction(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp);
-void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int habitat, double SP, double E_SP, double EDL_SP, double EDR_SP, double bact_DL,
+void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double SP, double E_SP, double EDL_SP, double EDR_SP, double bact_DL,
 		double bact_DR, double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR,
 		double DLsed, double DRsed, double **spGRAZEinfo);
 
 void Calculate_PelagicBact_Scale(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo);
-void Calculate_SedBact_Scale(MSEBoxModel *bm, int processType, BoxLayerValues *boxLayerInfo);
+void Calculate_SedBact_Scale(MSEBoxModel *bm, HABITAT_TYPES habitatType, BoxLayerValues *boxLayerInfo);
 double calculateBBScale(MSEBoxModel *bm, FILE *llogfp, int guild, BoxLayerValues *boxLayerInfo);
 
 /* Error checking */
@@ -274,7 +274,7 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck_id, double wcFlux, double wcFlux1, double wcFlux2, double wcFlux3,
 		double wcFlux4, double smFlux, double epiFlux, double TotFlux, double FishingFlux, double *localWCFlux, double *localSEDFlux, double *localEPIFlux,
 		FILE *llogfp);
-void Print_Eat_Diagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, int processType, int diagType);
+void Print_Eat_Diagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, HABITAT_TYPES habitatType, int diagType);
 
 void Output_Diet_Check(MSEBoxModel *bm, FILE *llogfp);
 
@@ -317,34 +317,34 @@ void Build_Diagnostic_NameList(MSEBoxModel *bm);
 void Build_EPI_NameList(MSEBoxModel *bm);
 
 /* The biological process and change of equation function declarations */
-int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
-int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
-int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
 
-int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
 
-int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
-int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
-int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
 
-int Labile_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
-int Refractory_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
-int Carrion_Process(MSEBoxModel *bm, FILE *llogfp, int processType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Labile_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Refractory_Detritus_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
+int Carrion_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo);
 
 /*
  * The nutrient process functions.
  */
-void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo);
-void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo);
-void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo);
-void Carrion_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo);
+void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo);
+void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, BoxLayerValues *boxLayerInfo);
+void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, BoxLayerValues *boxLayerInfo);
+void Carrion_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, BoxLayerValues *boxLayerInfo);
 
-void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo);
-void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo);
-void Micronutrient_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index,  BoxLayerValues *boxLayerInfo);
-void DON_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index,  BoxLayerValues *boxLayerInfo);
-void Oxygen_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index,  BoxLayerValues *boxLayerInfo);
-void Dissolved_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index,  BoxLayerValues *boxLayerInfo);
+void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo);
+void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo);
+void Micronutrient_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index,  BoxLayerValues *boxLayerInfo);
+void DON_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index,  BoxLayerValues *boxLayerInfo);
+void Oxygen_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index,  BoxLayerValues *boxLayerInfo);
+void Dissolved_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index,  BoxLayerValues *boxLayerInfo);
 
 /* Functions related to larval dispersion */
 int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp);
@@ -352,3 +352,4 @@ int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp);
 void 	Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) ;
 void 	Setup_Size_Change_Indicies(MSEBoxModel *bm) ;
 void 	Setup_Change_Indicies(MSEBoxModel *bm, TimeSeries *ts, int index);
+double  Get_Biomass_Correction(MSEBoxModel *bm, int sp, HABITAT_TYPES habitatType);

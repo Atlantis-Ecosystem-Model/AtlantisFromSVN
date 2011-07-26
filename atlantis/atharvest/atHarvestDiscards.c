@@ -160,7 +160,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 			/* Load size of discards to impose - currently assume one dump for all
 			 fisheries,	FIX - will need to allow for this to be fishery specific
 			 (by doing (i*j + i) kind of index allocation) */
-			if (FunctGroupArray[guildcase].groupType == AGE_STRUCTURED || FunctGroupArray[ts_id].groupType == AGE_STRUCTURED_BIOMASS)
+			if (FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED || FunctGroupArray[ts_id].groupAgeType == AGE_STRUCTURED_BIOMASS)
 				age_scale_catch = bm->DiscardTS_agedistrib[nf][guildcase][chrt];
 			else
 				age_scale_catch = 1.0;
@@ -199,7 +199,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 		/* Load size of discards to impose - currently assume one dump for all
 		 fisheries,	FIX - will need to allow for this to be fishery specific
 		 (by doing (i*j + i) kind of index allocation) */
-		if (FunctGroupArray[guildcase].groupType == AGE_STRUCTURED || FunctGroupArray[guildcase].groupType == AGE_STRUCTURED_BIOMASS)
+		if (FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED_BIOMASS)
 			age_scale_catch = bm->DiscardTS_agedistrib[nf][guildcase][chrt];
 		else
 			age_scale_catch = 1.0;

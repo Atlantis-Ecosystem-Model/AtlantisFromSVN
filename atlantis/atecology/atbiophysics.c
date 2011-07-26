@@ -204,8 +204,8 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 		phytoBiomass = 0.0;
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if(FunctGroupArray[guild].speciesParams[flag_id]){
-				if (FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == SM_PHY || FunctGroupArray[guild].invert_type == DINOFLAG
-						|| FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS) {
+				if (FunctGroupArray[guild].groupType == LG_PHY || FunctGroupArray[guild].groupType == SM_PHY || FunctGroupArray[guild].groupType == DINOFLAG
+						|| FunctGroupArray[guild].groupType == MICROPHTYBENTHOS) {
 					phytoBiomass += Y1[FunctGroupArray[guild].totNTracers[0]];
 				}
 			}
@@ -261,8 +261,8 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 			derivative = max(pBox->swr * KI_avail * adfactor,KIOP_min);
 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].invert_type == MICROPHTYBENTHOS || FunctGroupArray[sp].invert_type == DINOFLAG || FunctGroupArray[sp].invert_type
-						== LG_PHY || FunctGroupArray[sp].invert_type == SM_PHY) {
+				if (FunctGroupArray[sp].groupType == MICROPHTYBENTHOS || FunctGroupArray[sp].groupType == DINOFLAG || FunctGroupArray[sp].groupType
+						== LG_PHY || FunctGroupArray[sp].groupType == SM_PHY) {
 					KI_aint = derivative - Y1[FunctGroupArray[sp].Light_Adaptn_TracerID];
 					Y1[FunctGroupArray[sp].Light_Adaptn_TracerID] += KIOP_shift * KI_aint;
 				}

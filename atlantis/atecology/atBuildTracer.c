@@ -146,18 +146,18 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 			size += 1;
 			size += (FunctGroupArray[fgIndex].numCohorts * 3);
 		} else {
-			if (FunctGroupArray[fgIndex].invert_type == SM_PHY || FunctGroupArray[fgIndex].invert_type == LG_PHY || FunctGroupArray[fgIndex].invert_type
+			if (FunctGroupArray[fgIndex].groupType == SM_PHY || FunctGroupArray[fgIndex].groupType == LG_PHY || FunctGroupArray[fgIndex].groupType
 								== MICROPHTYBENTHOS){
 				size++;
 			}
-			if(FunctGroupArray[fgIndex].invert_type == DINOFLAG && FunctGroupArray[fgIndex].speciesParams[flag_id]) {
+			if(FunctGroupArray[fgIndex].groupType == DINOFLAG && FunctGroupArray[fgIndex].speciesParams[flag_id]) {
 				size++;
 			}
-//			if(FunctGroupArray[fgIndex].invert_type == PWN || FunctGroupArray[fgIndex].invert_type == CEP){
+//			if(FunctGroupArray[fgIndex].groupType == PWN || FunctGroupArray[fgIndex].groupType == CEP){
 //				size+= 2;
 //			}
 			//else
-			if (FunctGroupArray[fgIndex].habitat_type != EPIFAUNA) {
+			if (FunctGroupArray[fgIndex].habitatType != EPIFAUNA) {
 				size += FunctGroupArray[fgIndex].numCohorts;
 
 			}
@@ -172,12 +172,12 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 
 	/* Light adaptation tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		if (FunctGroupArray[fgIndex].invert_type == SM_PHY || FunctGroupArray[fgIndex].invert_type == LG_PHY || FunctGroupArray[fgIndex].invert_type
-				== MICROPHTYBENTHOS){// || FunctGroupArray[fgIndex].invert_type == DINOFLAG) {
+		if (FunctGroupArray[fgIndex].groupType == SM_PHY || FunctGroupArray[fgIndex].groupType == LG_PHY || FunctGroupArray[fgIndex].groupType
+				== MICROPHTYBENTHOS){// || FunctGroupArray[fgIndex].groupType == DINOFLAG) {
 			sprintf(str, "Light_Adaptn_%s", FunctGroupArray[fgIndex].groupCode);
 			Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].Light_Adaptn_TracerID, 0, 0, 0);
 		}
-		if(FunctGroupArray[fgIndex].invert_type == DINOFLAG && FunctGroupArray[fgIndex].speciesParams[flag_id]){
+		if(FunctGroupArray[fgIndex].groupType == DINOFLAG && FunctGroupArray[fgIndex].speciesParams[flag_id]){
 			sprintf(str, "Light_Adaptn_%s", FunctGroupArray[fgIndex].groupCode);
 			Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].Light_Adaptn_TracerID, 0, 0, 0);
 
@@ -186,9 +186,9 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 
 	/* Add the totN tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		if (FunctGroupArray[fgIndex].habitat_type != EPIFAUNA) {
+		if (FunctGroupArray[fgIndex].habitatType != EPIFAUNA) {
 
-			switch (FunctGroupArray[fgIndex].groupType) {
+			switch (FunctGroupArray[fgIndex].groupAgeType) {
 			case AGE_STRUCTURED:
 				sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
 
@@ -205,7 +205,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 			case BIOMASS:
 
 				/* Bit of a hack for now so older models will work */
-//				if (FunctGroupArray[fgIndex].invert_type == CEP || FunctGroupArray[fgIndex].invert_type == PWN){
+//				if (FunctGroupArray[fgIndex].groupType == CEP || FunctGroupArray[fgIndex].groupType == PWN){
 //					sprintf(str, "%s_N2", FunctGroupArray[fgIndex].name);
 //					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
 //
@@ -216,10 +216,10 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 					sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
 				//}
 
-				if (FunctGroupArray[fgIndex].invert_type == CARRION) {
+				if (FunctGroupArray[fgIndex].groupType == CARRION) {
 					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, 3, 0);
 
-				} else if (FunctGroupArray[fgIndex].invert_type == LAB_DET || FunctGroupArray[fgIndex].invert_type == REF_DET) {
+				} else if (FunctGroupArray[fgIndex].groupType == LAB_DET || FunctGroupArray[fgIndex].groupType == REF_DET) {
 					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, 1, 0);
 				} else {
 					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
@@ -320,7 +320,7 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		// add the totNTracers
-		if (FunctGroupArray[fgIndex].habitat_type == EPIFAUNA){
+		if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA){
 			size += 1;
 		}
 
@@ -335,7 +335,7 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 
 		FunctGroupArray[fgIndex].CoverTracer = -1;
 		// add the totNTracers
-		if (FunctGroupArray[fgIndex].habitat_type == EPIFAUNA){
+		if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA){
 			sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
 			Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
 

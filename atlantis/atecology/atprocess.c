@@ -256,8 +256,8 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 		prey_active = FunctGroupArray[preyGuildID].speciesParams[flag_id];
 
 		/* Ignore these - this is handled separately*/
-		if (FunctGroupArray[preyGuildID].invert_type == LAB_DET || FunctGroupArray[preyGuildID].invert_type == REF_DET
-				|| FunctGroupArray[preyGuildID].invert_type == CARRION)
+		if (FunctGroupArray[preyGuildID].groupType == LAB_DET || FunctGroupArray[preyGuildID].groupType == REF_DET
+				|| FunctGroupArray[preyGuildID].groupType == CARRION)
 			prey_active = 1;
 
 		/* Get the prey availability for the pre calculated array */
@@ -275,7 +275,7 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 		}
 
 		/* Check on the type of prey to work out if its plant/living etc */
-		switch (FunctGroupArray[preyGuildID].invert_type) {
+		switch (FunctGroupArray[preyGuildID].groupType) {
 		case LG_PHY:
 		case SM_PHY:
 		case DINOFLAG:
@@ -302,8 +302,8 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 
 		//		if(predatorGuildID == PWNguild_id && prey_eat > 0 && preyGuildID != DRguild_id && preyGuildID != DLguild_id)
 		//		//if(preyGuildID != DRguild_id && preyGuildID != DLguild_id)
-		//			fprintf(llogfp, "after %s - living_prey = %e, plant_prey = %e, prey_eat = %e, prey_avail = %e, biomass = %e, habitat = %d\n",
-		//					FunctGroupArray[preyGuildID].groupCode, *living_prey, *plant_prey, prey_eat, prey_avail, spPREYinfo[preyGuildID][habitat], habitat);
+//					fprintf(llogfp, "after %s - living_prey = %e, plant_prey = %e, prey_eat = %e, prey_avail = %e, biomass = %e, habitat = %d\n",
+//							FunctGroupArray[preyGuildID].groupCode, *living_prey, *plant_prey, prey_eat, prey_avail, spPREYinfo[preyGuildID][habitat], habitat);
 	}
 }
 
@@ -324,7 +324,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	double living_prey = 0, tot_prey = 0, living_prey_sq = 0, tot_prey_sq = 0, labdet = 0, refdet = 0, CLEAR = 0, step1 = 0, plant_prey = 0, graze_live = 0;
 	char code[100];
 
-	if (FunctGroupArray[sp_id].groupType == AGE_STRUCTURED_BIOMASS && cohort == 0)
+	/* Added so we can compare old and new log files */
+	if (FunctGroupArray[sp_id].groupAgeType == AGE_STRUCTURED_BIOMASS && cohort == 0)
 		sprintf(code, "j%s", FunctGroupArray[sp_id].groupCode);
 	else
 		sprintf(code, "%s", FunctGroupArray[sp_id].groupCode);
@@ -590,13 +591,13 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		if (FunctGroupArray[i].isVertebrate == FALSE) {
 
 			/* if not epibenthic predator convert epibenthic prey back to m-2 */
-			if (FunctGroupArray[sp_id].habitat_type != EPIFAUNA) {
-				if (FunctGroupArray[i].habitat_type == EPIFAUNA) {
+			if (FunctGroupArray[sp_id].habitatType != EPIFAUNA) {
+				if (FunctGroupArray[i].habitatType == EPIFAUNA) {
 					spGRAZEinfo[i][epi_id] *= smLayerThick;
 					//fprintf(bm->logFile, "Scaling %s by sm\n", FunctGroupArray[i].groupCode);
 				}
 			} else {
-				if (FunctGroupArray[i].invert_type != REF_DET) { /* not 100% sure about this - might be a bug in the original code */
+				if (FunctGroupArray[i].groupType != REF_DET) { /* not 100% sure about this - might be a bug in the original code */
 					/* if epibenthic predator convert watercolumn and sediment prey */
 					spGRAZEinfo[i][wc_id] /= wcLayerThick;
 					spGRAZEinfo[i][sed_id] /= smLayerThick;
@@ -609,11 +610,11 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			/* Update GrazeLive - units in m-3 */
 
 			/* Add the epibenthic prey to graze_live in m-3 */
-			if (FunctGroupArray[i].invert_type != MICROPHTYBENTHOS) {
+			if (FunctGroupArray[i].groupType != MICROPHTYBENTHOS) {
 				graze_live += spGRAZEinfo[i][epi_id] / smLayerThick;
 				//fprintf(bm->logFile, "spGRAZEinfo[i][epi_id] = %e\n",spGRAZEinfo[i][epi_id]);
 			}
-			if ((FunctGroupArray[i].invert_type != LAB_DET && FunctGroupArray[i].invert_type != REF_DET && FunctGroupArray[i].invert_type != CARRION)) {
+			if ((FunctGroupArray[i].groupType != LAB_DET && FunctGroupArray[i].groupType != REF_DET && FunctGroupArray[i].groupType != CARRION)) {
 				/* Add the wc and sed values */
 				graze_live += spGRAZEinfo[i][wc_id];
 				graze_live += spGRAZEinfo[i][sed_id];
@@ -673,7 +674,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
  *	\brief Invertebrate metabolic, consumption and waste processes
  *
  */
-void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int habitat, double SP, double E_SP, double EDL_SP, double EDR_SP, double bact_DL,
+void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double SP, double E_SP, double EDL_SP, double EDR_SP, double bact_DL,
 		double bact_DR, double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR,
 		double DLsed, double DRsed, double **spGRAZEinfo) {
 
@@ -685,8 +686,9 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int
 	double FDGDL_SP = FunctGroupArray[guild].speciesParams[FDGDL_id];
 	double FDGDR_SP = FunctGroupArray[guild].speciesParams[FDGDR_id];
 	char code[100];
+	int habitat;
 
-	if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS && cohort == 0)
+	if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS && cohort == 0)
 		sprintf(code, "j%s", FunctGroupArray[guild].groupCode);
 	else
 		sprintf(code, "%s", FunctGroupArray[guild].groupCode);
@@ -723,10 +725,10 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int
 	FunctGroupArray[guild].mortality[cohort] = SPmort;
 
 	/* If epibenthos need to get in m-3 for the rest of detritus and NH release calculations */
-	if (FunctGroupArray[guild].invert_type == SED_EP_FF) {
+	if (FunctGroupArray[guild].groupType == SED_EP_FF) {
 		SPmortNH = SPmort / wcLayerThick;
 		SPmort /= smLayerThick;
-	} else if (FunctGroupArray[guild].invert_type == SED_EP_OTHER || FunctGroupArray[guild].invert_type == MOB_EP_OTHER) {
+	} else if (FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType == MOB_EP_OTHER) {
 		SPmortNH = SPmort / smLayerThick;
 		SPmort /= smLayerThick;
 	} else {
@@ -771,7 +773,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int
 	FunctGroupArray[guild].prodnDR[cohort] = SPprodnDET * (1.0 - FDL_SP);
 
 	/* If epibenthos need to set back to m-2 */
-	if (FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER || FunctGroupArray[guild].invert_type
+	if (FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType
 			== MOB_EP_OTHER)
 		FunctGroupArray[guild].growth[cohort] *= smLayerThick;
 
@@ -872,7 +874,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	FunctGroupArray[sp_id].lysis[0] = FunctGroupArray[sp_id].speciesParams[KLYS_id] * sp / (hN_sp + 0.1);
 
 	/* For dinoflagellates calculate maximum growth rate possible if nutrients non-limiting */
-	if (FunctGroupArray[sp_id].invert_type == DINOFLAG)
+	if (FunctGroupArray[sp_id].groupType == DINOFLAG)
 		//*sp_maxPhagotrophy = sp * (mum_sp / E_sp) * hI_sp * (1.0 - hN_sp);
 		FunctGroupArray[sp_id].maxPhagotrophy = sp * (FunctGroupArray[sp_id].mum[0] / E_sp) * hI_sp * (1.0 - hN_sp);
 	else
@@ -922,11 +924,11 @@ void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo
 
 	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 
-		if (FunctGroupArray[prey].invert_type == LG_INF || FunctGroupArray[prey].invert_type == SM_INF || FunctGroupArray[prey].invert_type == MICROPHTYBENTHOS
+		if (FunctGroupArray[prey].groupType == LG_INF || FunctGroupArray[prey].groupType == SM_INF || FunctGroupArray[prey].groupType == MICROPHTYBENTHOS
 				||
-				//			FunctGroupArray[prey].invert_type == LG_PHY ||
-				//			FunctGroupArray[prey].invert_type == SM_PHY  ||
-				//			FunctGroupArray[prey].invert_type == DINOFLAG ||
+				//			FunctGroupArray[prey].groupType == LG_PHY ||
+				//			FunctGroupArray[prey].groupType == SM_PHY  ||
+				//			FunctGroupArray[prey].groupType == DINOFLAG ||
 				prey == SedBactIndex || prey == LabDetIndex || prey == RefDetIndex || prey == CarrionIndex) {
 
 			biomass = boxLayerInfo->localSEDTracers[FunctGroupArray[prey].totNTracers[0]];
@@ -935,7 +937,7 @@ void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo
 			/* Find availability */
 			Avail(0, biomass, KDEP_sp, &avail);
 
-			switch (FunctGroupArray[prey].invert_type) {
+			switch (FunctGroupArray[prey].groupType) {
 			case SED_BACT:
 				*avail_BB = depth_scalar;
 				//				if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
@@ -1095,13 +1097,13 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, double *localWCTracers, FILE *ll
 	plankton = 0;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
-			if (FunctGroupArray[sp].invert_type == LG_ZOO || FunctGroupArray[sp].invert_type == MED_ZOO || FunctGroupArray[sp].invert_type == SM_ZOO)
+			if (FunctGroupArray[sp].groupType == LG_ZOO || FunctGroupArray[sp].groupType == MED_ZOO || FunctGroupArray[sp].groupType == SM_ZOO)
 				plankton += localWCTracers[FunctGroupArray[sp].totNTracers[0]];
 		}
 	}
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS) {
+		if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 
 			juv_sp = localWCTracers[FunctGroupArray[sp].totNTracers[0]];
 			ad_sp = localWCTracers[FunctGroupArray[sp].totNTracers[1]];
@@ -1384,7 +1386,7 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
-			if (FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS) {
+			if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 				done_something = 0;
 
 				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
@@ -1525,7 +1527,7 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 	/* Updating starting biomass for age structured invertebrate pools here */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
-			if ((FunctGroupArray[sp].isVertebrate == FALSE) && (FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS)) {
+			if ((FunctGroupArray[sp].isVertebrate == FALSE) && (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS)) {
 				bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
 				bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
 				bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
@@ -1553,7 +1555,7 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 							biomass += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
 						}
 						// Loop over epibenthic layer
-						if (FunctGroupArray[sp].habitat_type == EPIFAUNA)
+						if (FunctGroupArray[sp].habitatType == EPIFAUNA)
 							biomass += bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
 					}
 				}
@@ -1584,7 +1586,7 @@ void Check_For_Spawning(MSEBoxModel *bm, FILE *llogfp) {
 		sp_spawn_period = (int) (FunctGroupArray[sp].speciesParams[spawn_period_id]);
 		sp_spawn_now = 0;
 
-		switch (FunctGroupArray[sp].groupType) {
+		switch (FunctGroupArray[sp].groupAgeType) {
 		case AGE_STRUCTURED:
 			/* Vertebrates */
 
@@ -1708,7 +1710,7 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 		if (FunctGroupArray[guild].isVertebrate == FALSE) {
 			boxLayerInfo->DetritusProdGlobal[wc_id][wc_id][DLdet_id] += biomassToDL / propSediment;
 
-			if (FunctGroupArray[guild].groupType == BIOMASS)
+			if (FunctGroupArray[guild].groupAgeType == BIOMASS)
 				FunctGroupArray[guild].deadGlobal[cohort] = FunctGroupArray[guild].dead[cohort];
 		}
 
@@ -1754,12 +1756,12 @@ void Calculate_PelagicBact_Scale(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo) 
 /**
  *	\brief Sediment Bacteria partitioning
  */
-void Calculate_SedBact_Scale(MSEBoxModel *bm, int processType, BoxLayerValues *boxLayerInfo) {
+void Calculate_SedBact_Scale(MSEBoxModel *bm, HABITAT_TYPES habitatType, BoxLayerValues *boxLayerInfo) {
 	double BB, O2, DLsed, DRsed, hO_BB;
 	int flag_sp = (int) (FunctGroupArray[SedBactIndex].speciesParams[flag_id]);
 
 	BB = boxLayerInfo->localSEDTracers[FunctGroupArray[SedBactIndex].totNTracers[0]];
-	if (processType == SED) {
+	if (habitatType == SED) {
 		O2 = boxLayerInfo->localSEDTracers[Oxygen_i];
 		DLsed = 1.0;
 		DRsed = 1.0;

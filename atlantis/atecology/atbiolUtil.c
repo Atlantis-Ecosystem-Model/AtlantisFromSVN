@@ -219,3 +219,24 @@ void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double pe
 	}
 
 }
+
+/**
+ * \brief Get the biomass correction to add to the biomass of a group eaten when its added to the calcMnumPerPred array.
+ *
+ */
+double Get_Biomass_Correction(MSEBoxModel *bm, int sp, HABITAT_TYPES habitatType){
+	double biomass_correction = 0.0;
+
+	switch(habitatType) {
+		case WC:
+			biomass_correction =  bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[WC];
+			break;
+		case SED:
+			biomass_correction = bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED];
+			break;
+		case EPIFAUNA:
+			biomass_correction = bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+			break;
+	}
+	return biomass_correction;
+}

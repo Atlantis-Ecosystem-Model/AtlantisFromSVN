@@ -263,7 +263,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 	case SP_REMIN_CONTRIB:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE){
-					if (FunctGroupArray[guild].invert_type == SM_INF || FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SED_BACT){
+					if (FunctGroupArray[guild].groupType == SM_INF || FunctGroupArray[guild].groupType == LG_INF || FunctGroupArray[guild].groupType == SED_BACT){
 						if (guildCheck[guild] == FALSE)
 							Print_Species_Param_Error(bm, fileName, paramID, guild);
 					}
@@ -281,8 +281,8 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		break;
 	case SP_NOT_DET:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].invert_type != REF_DET && FunctGroupArray[guild].invert_type
-					!= LAB_DET && FunctGroupArray[guild].invert_type != CARRION) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].groupType != REF_DET && FunctGroupArray[guild].groupType
+					!= LAB_DET && FunctGroupArray[guild].groupType != CARRION) {
 				if (guildCheck[guild] == FALSE)
 					Print_Species_Param_Error(bm, fileName, paramID, guild);
 			}
@@ -290,7 +290,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		break;
 	case SP_SED_BACT:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].invert_type == SED_BACT) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].groupType == SED_BACT) {
 				if (guildCheck[guild] == FALSE)
 					Print_Species_Param_Error(bm, fileName, paramID, guild);
 			}
@@ -299,7 +299,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 	case SP_AGE_STRUCTURED:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS)
+				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS)
 					if (guildCheck[guild] == FALSE)
 						Print_Species_Param_Error(bm, fileName, paramID, guild);
 			}
@@ -337,7 +337,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 	case SP_BIOTURB:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == MOB_EP_OTHER || FunctGroupArray[guild].invert_type
+				if (FunctGroupArray[guild].groupType == LG_INF || FunctGroupArray[guild].groupType == MOB_EP_OTHER || FunctGroupArray[guild].groupType
 						== SED_EP_OTHER)
 					if (guildCheck[guild] == FALSE)
 						Print_Species_Param_Error(bm, fileName, paramID, guild);
@@ -355,7 +355,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
-					if (FunctGroupArray[guild].isPrimaryProducer == TRUE || FunctGroupArray[guild].invert_type == SED_BACT) {
+					if (FunctGroupArray[guild].isPrimaryProducer == TRUE || FunctGroupArray[guild].groupType == SED_BACT) {
 						if (guildCheck[guild] == FALSE)
 							Print_Species_Param_Error(bm, fileName, paramID, guild);
 					}
@@ -387,7 +387,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 	case SP_MACROPHYTE:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == SEAGRASS) {
+				if (FunctGroupArray[guild].groupType == PHYTOBEN || FunctGroupArray[guild].groupType == SEAGRASS) {
 					if (guildCheck[guild] == FALSE)
 						Print_Species_Param_Error(bm, fileName, paramID, guild);
 				}
@@ -399,9 +399,9 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
-					if (FunctGroupArray[guild].invert_type == SED_BACT || FunctGroupArray[guild].invert_type == PL_BACT || FunctGroupArray[guild].invert_type
-							== MOB_EP_OTHER || FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == SM_INF
-							|| FunctGroupArray[guild].invert_type == SED_EP_OTHER || FunctGroupArray[guild].invert_type == SED_EP_FF) {
+					if (FunctGroupArray[guild].groupType == SED_BACT || FunctGroupArray[guild].groupType == PL_BACT || FunctGroupArray[guild].groupType
+							== MOB_EP_OTHER || FunctGroupArray[guild].groupType == LG_INF || FunctGroupArray[guild].groupType == SM_INF
+							|| FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType == SED_EP_FF) {
 						if (guildCheck[guild] == FALSE)
 							Print_Species_Param_Error(bm, fileName, paramID, guild);
 					}
@@ -412,7 +412,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
-					if (FunctGroupArray[guild].invert_type == SED_EP_FF) {
+					if (FunctGroupArray[guild].groupType == SED_EP_FF) {
 						if (guildCheck[guild] == FALSE)
 							Print_Species_Param_Error(bm, fileName, paramID, guild);
 					}
@@ -440,7 +440,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		break;
 	case SP_MOVEMENT:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == MOB_EP_OTHER || FunctGroupArray[guild].sp_geo_move
+			if (FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType == MOB_EP_OTHER || FunctGroupArray[guild].sp_geo_move
 					== TRUE) {
 				if (guildCheck[guild] == FALSE)
 					Print_Species_Param_Error(bm, fileName, paramID, guild);
@@ -473,7 +473,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		break;
 	case SP_POP_LIM:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].isInfauna == TRUE || FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType == SED_EP_FF) {
+			if (FunctGroupArray[guild].isInfauna == TRUE || FunctGroupArray[guild].groupAgeType == SED_EP_OTHER || FunctGroupArray[guild].groupAgeType == SED_EP_FF) {
 				if (guildCheck[guild] == FALSE)
 					Print_Species_Param_Error(bm, fileName, paramID, guild);
 			}
@@ -481,9 +481,9 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		break;
 	case SP_AGE_DIET:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].invert_type == LG_ZOO  || FunctGroupArray[guild].invert_type == MED_ZOO || FunctGroupArray[guild].invert_type == SM_ZOO || FunctGroupArray[guild].invert_type == LG_INF
-					|| FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER
-					|| FunctGroupArray[guild].invert_type == MOB_EP_OTHER)
+			if (FunctGroupArray[guild].groupType == LG_ZOO  || FunctGroupArray[guild].groupType == MED_ZOO || FunctGroupArray[guild].groupType == SM_ZOO || FunctGroupArray[guild].groupType == LG_INF
+					|| FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType == SED_EP_OTHER
+					|| FunctGroupArray[guild].groupType == MOB_EP_OTHER)
 				if (guildCheck[guild] == FALSE)
 					Print_Species_Param_Error(bm, fileName, paramID, guild);
 		}
@@ -517,7 +517,7 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 	case SP_MORT:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isDetritus == FALSE) {
-				if (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 					for (cohort = 0; cohort < 2; cohort++) {
 						if (guildCheck[guild][cohort] == FALSE)
 							Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
@@ -535,7 +535,7 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isDetritus == FALSE && FunctGroupArray[guild].isPrimaryProducer
 					== FALSE && FunctGroupArray[guild].isBacteria == FALSE) {
-				if (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 					for (cohort = 0; cohort < 2; cohort++) {
 						if (guildCheck[guild][cohort] == FALSE)
 							Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
@@ -553,11 +553,11 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (FunctGroupArray[guild].groupType == AGE_STRUCTURED) {
+				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED) {
 					if (guildCheck[guild][adult_id] == FALSE)
 						Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, adult_id);
 
-				} else if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+				} else if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 					for (cohort = 0; cohort < 2; cohort++) {
 						if (guildCheck[guild][cohort] == FALSE) {
 							Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
@@ -572,7 +572,7 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 					for (cohort = 0; cohort < 2; cohort++) {
 						if (guildCheck[guild][cohort] == FALSE)
 							Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
@@ -823,7 +823,6 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP,
 
 					(*strstr(speciesStr, "Migrate")) = '\0';
 					break;
-
 				default:
 					quit("createSpeciesParamXML: paramID not found = %d (%s) in switch statement. \n", paramID, speciesParamStructArray[index].tag, fileName);
 
@@ -959,7 +958,7 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 				speciesIndex = Util_Get_FG_Index(bm, speciesStr);
 
 				/* if this is a juv value and its not an age structured group ignore the value */
-				if(FunctGroupArray[speciesIndex].groupType == BIOMASS){
+				if(FunctGroupArray[speciesIndex].groupAgeType == BIOMASS){
 					if(cohort == juv_id){
 						continue;
 					}
@@ -967,12 +966,12 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 
 
 				/* Now we know what type of group it is. Check to see if a cohort should have been found */
-				if (FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED) {
+				if (FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED) {
 					if (cohort == -1)
 						cohort = adult_id;
 
 					if (paramID == Time_Spawn_id) {
-						if (FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS)
+						if (FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED_BIOMASS)
 							size = 2;
 						else
 							size = 1;

@@ -226,7 +226,7 @@ double Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 	/* Load size of catch to impose - currently assume one dump for all
 	 fisheries,	FIX - will need to allow for this to be fishery specific
 	 (by doing (i*j + i) kind of index allocation) */
-	if (FunctGroupArray[guildcase].groupType == AGE_STRUCTURED || FunctGroupArray[guildcase].groupType == AGE_STRUCTURED_BIOMASS)
+	if (FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED_BIOMASS)
 		age_scale_catch = bm->CatchTS_agedistrib[nf][guildcase][chrt];
 	else
 		age_scale_catch = 1.0;

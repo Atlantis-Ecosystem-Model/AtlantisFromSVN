@@ -535,7 +535,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	for (i = 0; i < nfleets; i++) {
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+			if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 
 				for (b = 0; b < FunctGroupArray[guild].numCohorts; b++) {
 					bm->CatchTS_agedistribOrig[i][guild][b] = bm->CatchTS_agedistrib[i][guild][b];

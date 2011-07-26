@@ -98,11 +98,17 @@ int *epiOrder;
 static void Setup_Cover_Groups(MSEBoxModel *bm, FILE *llogfp);
 //static void Set_Group_Habitats(MSEBoxModel *bm);
 
+typedef struct {
+	GROUP_TYPES group_type;
+    char *str;
+}GroupTypesStruct;
+
+
 /**
  * Structure linking the names of the GroupType values in the input XML file and the
  * definitions in the code.
  */
-invertTypesStruct invertTypes[] =
+GroupTypesStruct groupTypes[] =
 	{
 		{ BIRD, "BIRD" },
 		{ MAMMAL, "MAMMAL" },
@@ -131,11 +137,11 @@ invertTypesStruct invertTypes[] =
 		{ SEAGRASS, "SEAGRASS" } };
 
 #ifdef ORIGINAL_GROUP_ORDER
-void setInvertTypeEatIndex(MSEBoxModel *bm, INVERT_TYPES invert_type, int *index) {
+void setInvertTypeEatIndex(MSEBoxModel *bm, GROUP_TYPES group_type, int *index) {
 	int sp;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].invert_type == invert_type) {
+		if (FunctGroupArray[sp].groupType == group_type) {
 			groupEatOrder[*index] = sp;
 			(*index)++;
 		}
@@ -238,6 +244,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 		FunctGroupArray = (FunctionalGroupStruct *) malloc(sizeof(FunctionalGroupStruct) * (bm->K_num_tot_sp + 1));
 
+#ifdef ORIGINAL_GROUP_ORDER
+		if(numGroups > 62)
+			quit("Cannot use original order if you have extra groups\n");
+#endif
 		/* Now read in the groups. */
 		for (groupIndex = 0; groupIndex < numGroups; groupIndex++) {
 
@@ -283,7 +293,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "HorizontallyMigrates",
 					&FunctGroupArray[groupIndex].sp_geo_move);
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "HabitatPreference",
-					(int *) &FunctGroupArray[groupIndex].habitat_type);
+					(int *) &FunctGroupArray[groupIndex].habitatType);
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "FoundInWC",
 					&FunctGroupArray[groupIndex].habitatCoeffs[WC]);
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "FoundInSED",
@@ -296,21 +306,21 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "GroupType", varStr);
 
 			/* Find the correct invert type */
-			FunctGroupArray[groupIndex].invert_type = UNDEFINED;
-			for (j = 0; j < (int) (sizeof(invertTypes) / sizeof(invertTypesStruct)); j++) {
-				if (strcmp(varStr, invertTypes[j].str) == 0) {
-					FunctGroupArray[groupIndex].invert_type = invertTypes[j].invert_type;
+			FunctGroupArray[groupIndex].groupType = UNDEFINED;
+			for (j = 0; j < (int) (sizeof(groupTypes) / sizeof(GroupTypesStruct)); j++) {
+				if (strcmp(varStr, groupTypes[j].str) == 0) {
+					FunctGroupArray[groupIndex].groupType = groupTypes[j].group_type;
 					break;
 				}
 			}
 
-			if (FunctGroupArray[groupIndex].invert_type == UNDEFINED) {
+			if (FunctGroupArray[groupIndex].groupType == UNDEFINED) {
 				quit("Util_Read_Functional_Group_XML: The 'GroupType' parameter value %s is not defined \n", varStr);
 			}
 
 			/* If we haven't found any invert type then it must be a vertebrate */
-			if (FunctGroupArray[groupIndex].invert_type == BIRD || FunctGroupArray[groupIndex].invert_type == FISH || FunctGroupArray[groupIndex].invert_type
-					== MAMMAL || FunctGroupArray[groupIndex].invert_type == SHARK)
+			if (FunctGroupArray[groupIndex].groupType == BIRD || FunctGroupArray[groupIndex].groupType == FISH || FunctGroupArray[groupIndex].groupType
+					== MAMMAL || FunctGroupArray[groupIndex].groupType == SHARK)
 				FunctGroupArray[groupIndex].isVertebrate = TRUE;
 			else
 				FunctGroupArray[groupIndex].isVertebrate = FALSE;
@@ -332,28 +342,28 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[groupIndex].isProducer = FALSE;
 			if (FunctGroupArray[groupIndex].isVertebrate == FALSE) {
 
-				if (FunctGroupArray[groupIndex].invert_type != LAB_DET && FunctGroupArray[groupIndex].invert_type != REF_DET
-						&& FunctGroupArray[groupIndex].invert_type != CARRION)
+				if (FunctGroupArray[groupIndex].groupType != LAB_DET && FunctGroupArray[groupIndex].groupType != REF_DET
+						&& FunctGroupArray[groupIndex].groupType != CARRION)
 					FunctGroupArray[groupIndex].isProducer = TRUE;
 
 			}
 
 			/* Check to see if phytoplankton - */
 			FunctGroupArray[groupIndex].isWCActiveOnly = FALSE;
-			if (FunctGroupArray[groupIndex].habitat_type == WC && (FunctGroupArray[groupIndex].invert_type == LG_PHY || FunctGroupArray[groupIndex].invert_type
+			if (FunctGroupArray[groupIndex].habitatType == WC && (FunctGroupArray[groupIndex].groupType == LG_PHY || FunctGroupArray[groupIndex].groupType
 					== SM_PHY)) {
 				FunctGroupArray[groupIndex].isWCActiveOnly = TRUE;
 			}
 
-			if(FunctGroupArray[groupIndex].invert_type == REF_DET){
+			if(FunctGroupArray[groupIndex].groupType == REF_DET){
 				RefDetIndex = groupIndex;
-			}else if(FunctGroupArray[groupIndex].invert_type == LAB_DET){
+			}else if(FunctGroupArray[groupIndex].groupType == LAB_DET){
 				LabDetIndex = groupIndex;
-			}else if(FunctGroupArray[groupIndex].invert_type == SED_BACT){
+			}else if(FunctGroupArray[groupIndex].groupType == SED_BACT){
 				SedBactIndex = groupIndex;
-			}else if(FunctGroupArray[groupIndex].invert_type == PL_BACT){
+			}else if(FunctGroupArray[groupIndex].groupType == PL_BACT){
 				pelagicBactIndex = groupIndex;
-			}else if(FunctGroupArray[groupIndex].invert_type == CARRION){
+			}else if(FunctGroupArray[groupIndex].groupType == CARRION){
 				CarrionIndex = groupIndex;
 			}
 
@@ -381,14 +391,19 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	if (CarrionIndex == -1)
 		quit("ERROR: There must be one Carrion group in your functional group input file.");
 
+
+	/* Work out the groupAgeType based on number of cohorts */
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == TRUE)
-			FunctGroupArray[guild].groupType = AGE_STRUCTURED;
+			FunctGroupArray[guild].groupAgeType = AGE_STRUCTURED;
 		else {
 			if (FunctGroupArray[guild].numCohorts > 1) {
-				FunctGroupArray[guild].groupType = AGE_STRUCTURED_BIOMASS;
+				if(FunctGroupArray[guild].numCohorts > 2){
+					quit("ERROR: Invertebrates cannot have more than 2 cohorts adult and juv\n");
+				}
+				FunctGroupArray[guild].groupAgeType = AGE_STRUCTURED_BIOMASS;
 			} else {
-				FunctGroupArray[guild].groupType = BIOMASS;
+				FunctGroupArray[guild].groupAgeType = BIOMASS;
 			}
 		}
 	}
@@ -408,33 +423,40 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 				quit("ERROR: Cover groups must be active in the epibenthic layer. You have specified %s as a Cover group (isCover) but its not found in the epibenthic layer", FunctGroupArray[guild].groupCode);
 			}
 
-			if (FunctGroupArray[guild].invert_type == SM_INF || FunctGroupArray[guild].invert_type == LG_INF) {
+			if (FunctGroupArray[guild].groupType == SM_INF || FunctGroupArray[guild].groupType == LG_INF) {
 				FunctGroupArray[guild].isInfauna = TRUE;
 			}
 
-			if (FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER || FunctGroupArray[guild].invert_type
-					== MOB_EP_OTHER || FunctGroupArray[guild].invert_type == PHYTOBEN || FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS
-					|| FunctGroupArray[guild].invert_type == SEAGRASS) {
+			if (FunctGroupArray[guild].groupType == SED_EP_FF ||
+					FunctGroupArray[guild].groupType == SED_EP_OTHER ||
+					FunctGroupArray[guild].groupType	== MOB_EP_OTHER ||
+					FunctGroupArray[guild].groupType == PHYTOBEN ||
+					FunctGroupArray[guild].groupType == MICROPHTYBENTHOS ||
+					FunctGroupArray[guild].groupType == SEAGRASS) {
 				FunctGroupArray[guild].isEpiFauna = TRUE;
 			}
 
 			/* Set the primary producer flag */
-			if (FunctGroupArray[guild].invert_type == SM_PHY ||
-					FunctGroupArray[guild].invert_type == LG_PHY ||
-					FunctGroupArray[guild].invert_type == PHYTOBEN ||
-					FunctGroupArray[guild].invert_type == MICROPHTYBENTHOS ||
-					FunctGroupArray[guild].invert_type == DINOFLAG
-					|| FunctGroupArray[guild].invert_type == SEAGRASS) {
+			if (FunctGroupArray[guild].groupType == SM_PHY ||
+					FunctGroupArray[guild].groupType == LG_PHY ||
+					FunctGroupArray[guild].groupType == PHYTOBEN ||
+					FunctGroupArray[guild].groupType == MICROPHTYBENTHOS ||
+					FunctGroupArray[guild].groupType == DINOFLAG
+					|| FunctGroupArray[guild].groupType == SEAGRASS) {
 				FunctGroupArray[guild].isPrimaryProducer = TRUE;
 			}
 
-			if (FunctGroupArray[guild].invert_type == PL_BACT || FunctGroupArray[guild].invert_type == SED_BACT) {
+			if (FunctGroupArray[guild].groupType == PL_BACT || FunctGroupArray[guild].groupType == SED_BACT) {
 				FunctGroupArray[guild].isBacteria = TRUE;
 			}
 			/* Set up the macrofauna flags */
-			if (FunctGroupArray[guild].invert_type == SM_PHY || FunctGroupArray[guild].invert_type == LG_PHY || FunctGroupArray[guild].invert_type == DINOFLAG
-					|| FunctGroupArray[guild].invert_type == LG_ZOO || FunctGroupArray[guild].invert_type == MED_ZOO || FunctGroupArray[guild].invert_type == SM_ZOO || FunctGroupArray[guild].invert_type
-					== SM_INF) {
+			if (FunctGroupArray[guild].groupType == SM_PHY ||
+					FunctGroupArray[guild].groupType == LG_PHY ||
+					FunctGroupArray[guild].groupType == DINOFLAG ||
+					FunctGroupArray[guild].groupType == LG_ZOO ||
+					FunctGroupArray[guild].groupType == MED_ZOO ||
+					FunctGroupArray[guild].groupType == SM_ZOO ||
+					FunctGroupArray[guild].groupType == SM_INF) {
 				FunctGroupArray[guild].isMicroFauna = TRUE;
 			}
 		}
@@ -449,12 +471,14 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		if(FunctGroupArray[guild].isVertebrate == TRUE){
 			FunctGroupArray[guild].diagTol = 2;
 		}else{
-			if (FunctGroupArray[guild].invert_type == CARRION)
+			if (FunctGroupArray[guild].groupType == CARRION)
 				FunctGroupArray[guild].diagTol = 3;
-			else if (FunctGroupArray[guild].invert_type == SED_EP_OTHER || FunctGroupArray[guild].invert_type == MOB_EP_OTHER
-					|| FunctGroupArray[guild].invert_type == PWN || FunctGroupArray[guild].invert_type == CEP ||
-					FunctGroupArray[guild].invert_type == LG_ZOO
-					 || FunctGroupArray[guild].invert_type == LG_INF)
+			else if (FunctGroupArray[guild].groupType == SED_EP_OTHER ||
+					FunctGroupArray[guild].groupType == MOB_EP_OTHER	||
+					FunctGroupArray[guild].groupType == PWN ||
+					FunctGroupArray[guild].groupType == CEP ||
+					FunctGroupArray[guild].groupType == LG_ZOO ||
+					FunctGroupArray[guild].groupType == LG_INF)
 				FunctGroupArray[guild].diagTol = 2;
 			else
 				FunctGroupArray[guild].diagTol = 1;
@@ -468,9 +492,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		FunctGroupArray[guild].isMacroFauna = FALSE;
-		if (FunctGroupArray[guild].isVertebrate == TRUE || FunctGroupArray[guild].invert_type == LG_INF || FunctGroupArray[guild].invert_type == CEP
-				|| FunctGroupArray[guild].invert_type == PWN || FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type
-				== SED_EP_OTHER || FunctGroupArray[guild].invert_type == MOB_EP_OTHER) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE || FunctGroupArray[guild].groupType == LG_INF || FunctGroupArray[guild].groupType == CEP
+				|| FunctGroupArray[guild].groupType == PWN || FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType
+				== SED_EP_OTHER || FunctGroupArray[guild].groupType == MOB_EP_OTHER) {
 			FunctGroupArray[guild].isMacroFauna = TRUE;
 		}
 	}
@@ -478,7 +502,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	/* Set the isDetritus flag */
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		FunctGroupArray[guild].isDetritus = FALSE;
-		if (FunctGroupArray[guild].invert_type == LAB_DET || FunctGroupArray[guild].invert_type == REF_DET || FunctGroupArray[guild].invert_type == CARRION) {
+		if (FunctGroupArray[guild].groupType == LAB_DET || FunctGroupArray[guild].groupType == REF_DET || FunctGroupArray[guild].groupType == CARRION) {
 			FunctGroupArray[guild].isDetritus = TRUE;
 		}
 	}
@@ -566,7 +590,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		FunctGroupArray[i].preyEatenGlobal = Util_Alloc_Init_3D_Double(3, 3, FunctGroupArray[i].numCohorts, 0.0);
 
 
-		switch (FunctGroupArray[i].groupType) {
+		switch (FunctGroupArray[i].groupAgeType) {
 		case AGE_STRUCTURED:
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, 2, 0.0);
 			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(3, bm->K_num_tot_sp, 1, 0.0);
@@ -687,7 +711,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	wcOrder[eatIndex++] = DRguild_id;
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++)
-		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED)
+		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED)
 			wcOrder[eatIndex++] = guild;
 	wcOrder[eatIndex++] = PBguild_id;
 	wcOrder[eatIndex++] = DCguild_id;
@@ -724,11 +748,18 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	epiOrder[eatIndex++] = CEPguild_id;
 	epiOrder[eatIndex++] = PWNguild_id;
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++)
-		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED)
+		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED)
 			epiOrder[eatIndex++] = guild;
 
 	for (i = eatIndex; i < bm->K_num_tot_sp; i++)
 		epiOrder[eatIndex++] = -1;
+
+
+//	for(i = 0; i < bm->K_num_tot_sp; i++){
+//		wcOrder[i] = i;
+//		//sedOrder[i] = i;
+//		//epiOrder[i] = i;
+//	}
 
 	/*
 	 * #define PLinv_id 0
@@ -929,7 +960,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		}
 
 		/* Free the group type dependant arrays */
-		switch (FunctGroupArray[i].groupType) {
+		switch (FunctGroupArray[i].groupAgeType) {
 		case AGE_STRUCTURED:
 			free2d(FunctGroupArray[i].cohortSpeciesParams);
 			free3d(FunctGroupArray[i].pSPEat);
@@ -1063,7 +1094,7 @@ void Setup_Cover_Groups(MSEBoxModel *bm, FILE *llogfp) {
 //		FunctGroupArray[guild].habitatCoeffs[SED] = 0;
 //		FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 0;
 //
-//		switch (FunctGroupArray[guild].invert_type) {
+//		switch (FunctGroupArray[guild].groupType) {
 //		case BIRD:
 //		case MAMMAL:
 //		case SHARK:
@@ -1074,7 +1105,7 @@ void Setup_Cover_Groups(MSEBoxModel *bm, FILE *llogfp) {
 //		case SM_ZOO:
 //		case MED_ZOO:
 //		case PL_BACT:
-//			FunctGroupArray[guild].habitat_type = WC;
+//			FunctGroupArray[guild].habitatType = WC;
 //			FunctGroupArray[guild].habitatCoeffs[WC] = 1;
 //			break;
 //		case DINOFLAG:
@@ -1083,7 +1114,7 @@ void Setup_Cover_Groups(MSEBoxModel *bm, FILE *llogfp) {
 //		case LAB_DET:
 //		case REF_DET:
 //		case CARRION:
-//			FunctGroupArray[guild].habitat_type = WC;
+//			FunctGroupArray[guild].habitatType = WC;
 //			FunctGroupArray[guild].habitatCoeffs[WC] = 1;
 //			FunctGroupArray[guild].habitatCoeffs[SED] = 1;
 //			break;
@@ -1093,26 +1124,26 @@ void Setup_Cover_Groups(MSEBoxModel *bm, FILE *llogfp) {
 //		case SED_EP_OTHER:
 //		case PHYTOBEN:
 //		case SEAGRASS:
-//			FunctGroupArray[guild].habitat_type = EPIFAUNA;
+//			FunctGroupArray[guild].habitatType = EPIFAUNA;
 //			FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 1;
 //			break;
 //
 //		case LG_INF:
 //		case SM_INF:
 //		case SED_BACT:
-//			FunctGroupArray[guild].habitat_type = SED;
+//			FunctGroupArray[guild].habitatType = SED;
 //			FunctGroupArray[guild].habitatCoeffs[SED] = 1;
 //			break;
 //
 //		case MICROPHTYBENTHOS:
-//			FunctGroupArray[guild].habitat_type = SED;
+//			FunctGroupArray[guild].habitatType = SED;
 //			FunctGroupArray[guild].habitatCoeffs[WC] = 1;
 //			FunctGroupArray[guild].habitatCoeffs[SED] = 1;
 //			FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 1;
 //
 //			break;
 //		default:
-//			quit("%d is not a recognised invertebrate type\n", FunctGroupArray[guild].invert_type);
+//			quit("%d is not a recognised invertebrate type\n", FunctGroupArray[guild].groupType);
 //
 //		}
 //	}

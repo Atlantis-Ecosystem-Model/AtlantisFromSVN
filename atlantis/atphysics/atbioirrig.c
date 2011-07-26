@@ -66,6 +66,7 @@ void bioirrig(MSEBoxModel *bm, double ***newwc, double ***newsed)
 
 			/* Injection */
 			injection(bm,bp,sm,newwc[b],newsed[b]);
+
         }
     }
 }
@@ -131,6 +132,7 @@ void exchange(MSEBoxModel *bm, Box *bp, SedModel *sm, double **newwc, double **n
     int tk = sm->topk;                /* Index of top sediment layer */
     double wvol = bp->volume[0];      /* Volume of bottom water column layer */
     double *rate = alloc1d(sm->nz); /* Temporary storage */
+
 
 	/* Total exchange rate (m3 s-1)
      * for bottom water column layer

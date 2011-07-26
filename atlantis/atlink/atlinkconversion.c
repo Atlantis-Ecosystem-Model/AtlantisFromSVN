@@ -117,7 +117,7 @@ void WeightedAvg(MSEBoxModel *bm)
 			   need to know about stanzas etc in EwE
 			*/
 				if(FunctGroupArray[fgIndex].isExported == TRUE){
-					if(FunctGroupArray[fgIndex].groupType == BIOMASS){
+					if(FunctGroupArray[fgIndex].groupAgeType == BIOMASS){
 						switch(FunctGroupArray[fgIndex].exportType){
 							case TYPE_BIOMASS:  /* Create biomass array */
 								for(cohort=0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
@@ -132,17 +132,17 @@ void WeightedAvg(MSEBoxModel *bm)
 												/* Multiply by area in this case as want to have amounts in tonnes
 												   and then divide by area of EwE grid cell later on to get t/km2
 											     */
-												if(FunctGroupArray[fgIndex].habitat_type == EPIFAUNA){
+												if(FunctGroupArray[fgIndex].habitatType == EPIFAUNA){
 													bm->eweLinkModule->ExportArray[layer].values[row][col] += bm->boxes[b].epi[bid] * area * mg_2_tonne;
 													bm->eweLinkModule->ExportArray[layer].dataType = TYPE_BIOMASS;
 												} else {
-													if(FunctGroupArray[fgIndex].habitat_type == WC){
+													if(FunctGroupArray[fgIndex].habitatType == WC){
 														for(k=0; k<bm->boxes[b].nz; k++){
 															bm->eweLinkModule->ExportArray[layer].values[row][col] += bm->boxes[b].tr[k][bid] * area * mg_2_tonne * bm->boxes[b].dz[k];
 															bm->eweLinkModule->ExportArray[layer].dataType = TYPE_BIOMASS;
 														}
 													}
-													if(FunctGroupArray[fgIndex].habitat_type == SED){
+													if(FunctGroupArray[fgIndex].habitatType == SED){
 														for(k=0; k<bm->boxes[b].sm.nz; k++){
 															bm->eweLinkModule->ExportArray[layer].values[row][col] += bm->boxes[b].sm.tr[k][bid] * area * mg_2_tonne * bm->boxes[b].sm.dz[k];
 															bm->eweLinkModule->ExportArray[layer].dataType = TYPE_BIOMASS;
@@ -170,17 +170,17 @@ void WeightedAvg(MSEBoxModel *bm)
 												   from Atlantis cell to EwE cell based on relative overlap
 												   of the cells
 											     */
-												if(FunctGroupArray[fgIndex].habitat_type == EPIFAUNA){
+												if(FunctGroupArray[fgIndex].habitatType == EPIFAUNA){
 													bm->eweLinkModule->ExportArray[layer].values[row][col] += area * s_2_yr * (bm->boxes[b].epi[pid] / (bm->boxes[b].epi[bid] + small_num));
 													bm->eweLinkModule->ExportArray[layer].dataType = TYPE_PRODUCTION;
 												} else {
-													if(FunctGroupArray[fgIndex].habitat_type == WC){
+													if(FunctGroupArray[fgIndex].habitatType == WC){
 														for(k=0; k<bm->boxes[b].nz; k++){
 															bm->eweLinkModule->ExportArray[layer].values[row][col] += area * s_2_yr * (bm->boxes[b].tr[k][pid] / (bm->boxes[b].tr[k][bid] + small_num));
 															bm->eweLinkModule->ExportArray[layer].dataType = TYPE_PRODUCTION;
 														}
 													}
-													if(FunctGroupArray[fgIndex].habitat_type == SED){
+													if(FunctGroupArray[fgIndex].habitatType == SED){
 														for(k=0; k<bm->boxes[b].sm.nz; k++){
 															bm->eweLinkModule->ExportArray[layer].values[row][col] += area * s_2_yr * (bm->boxes[b].sm.tr[k][pid] / (bm->boxes[b].tr[k][bid] + small_num));
 															bm->eweLinkModule->ExportArray[layer].dataType = TYPE_PRODUCTION;
@@ -218,13 +218,13 @@ void WeightedAvg(MSEBoxModel *bm)
 										row = bm->boxes[b].export->rows[nr];
 										col	= bm->boxes[b].export->cols[nc];
 										area = bm->boxes[b].export->bcellarea[nr][nc];  // area of box that contributes to cell [nr][nc] - calculated on startup
-										if(PhysioChemArray[fgIndex].habitat_type == WC){
+										if(PhysioChemArray[fgIndex].habitatType == WC){
 											for(k=0; k<bm->boxes[b].nz; k++){
 												bm->eweLinkModule->ExportArray[layer].values[row][col] += bm->boxes[b].tr[k][bid] * area * mg_2_tonne * dz;
 												bm->eweLinkModule->ExportArray[layer].dataType = TYPE_NUTRIENTS;
 											}
 										}
-										if(PhysioChemArray[fgIndex].habitat_type == SED){
+										if(PhysioChemArray[fgIndex].habitatType == SED){
 											for(k=0; k<bm->boxes[b].sm.nz; k++){
 												bm->eweLinkModule->ExportArray[layer].values[row][col] += bm->boxes[b].sm.tr[k][bid] * area * mg_2_tonne * dz;
 												bm->eweLinkModule->ExportArray[layer].dataType = TYPE_NUTRIENTS;

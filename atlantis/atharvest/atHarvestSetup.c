@@ -90,7 +90,7 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 	for (i = 0; i < bm->K_num_fisheries; i++) {
 		for (b = 0; b < 2; b++) {
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].groupType == BIOMASS && FunctGroupArray[sp].isImpacted == TRUE) {
+				if (FunctGroupArray[sp].groupAgeType == BIOMASS && FunctGroupArray[sp].isImpacted == TRUE) {
 					selectivity[sp][i][b] = bm->SP_FISHERYprms[sp][i][sel_id];
 				}
 			}
@@ -135,7 +135,7 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if(FunctGroupArray[sp].invert_type == MAMMAL){
+			if(FunctGroupArray[sp].groupType == MAMMAL){
 				int flagF = (int) (bm->SP_FISHERYprms[sp][nf][flagF_id]);
 				int flagimposecatch = (int) (bm->SP_FISHERYprms[sp][nf][flagimposecatch_id]);
 
@@ -468,12 +468,12 @@ void Build_Fishery_Species_Linkage(MSEBoxModel *bm, FILE *llogfp) {
 				}
 
 				/* Nasty special case - leave in for now untill i talk to Beth */
-				if (FunctGroupArray[sp].habitat_type == EPIFAUNA && nf == 21)
+				if (FunctGroupArray[sp].habitatType == EPIFAUNA && nf == 21)
 					FisherySpeciesCatchFlags[sp][nf] = TRUE;
 
-				if (FunctGroupArray[sp].invert_type == PHYTOBEN && nf == 31)
+				if (FunctGroupArray[sp].groupType == PHYTOBEN && nf == 31)
 					FisherySpeciesCatchFlags[sp][nf] = TRUE;
-				if ((FunctGroupArray[sp].invert_type == LG_ZOO  || FunctGroupArray[sp].invert_type == MED_ZOO )&& nf == 27)
+				if ((FunctGroupArray[sp].groupType == LG_ZOO  || FunctGroupArray[sp].groupType == MED_ZOO )&& nf == 27)
 					FisherySpeciesCatchFlags[sp][nf] = TRUE;
 			}
 		}
@@ -588,7 +588,7 @@ void Calculate_Age_Vulnerability(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Calculate age of 50% and 95% capture defaults */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].groupType == AGE_STRUCTURED) {
+		if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED) {
 			li_a = FunctGroupArray[sp].speciesParams[li_a_id];
 			li_b = 1.0 / (FunctGroupArray[sp].speciesParams[li_b_id] + small_num);
 			age50 = FunctGroupArray[sp].numCohorts - 1;

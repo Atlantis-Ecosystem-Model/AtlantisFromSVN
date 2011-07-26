@@ -616,7 +616,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		if (FunctGroupArray[pred].isVertebrate == FALSE) {
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 				/* Don't do anything with the detritus values */
-				if (FunctGroupArray[pred].groupType == AGE_STRUCTURED_BIOMASS) {
+				if (FunctGroupArray[pred].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 					for (cohort = 0; cohort < FunctGroupArray[pred].numCohorts; cohort++) {
 						if (FunctGroupArray[prey].isDetritus == FALSE) {
 							FunctGroupArray[pred].pSPEat[cohort][prey][sed_id] = FunctGroupArray[pred].pSPEat[cohort][prey][wc_id];
@@ -1108,7 +1108,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 			/* Find out which group is being checked */
 			checkdone = -1;
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].habitat_type != EPIFAUNA) {
+				if (FunctGroupArray[sp].habitatType != EPIFAUNA) {
 					if (checkdone < 0) {
 						for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts; chrt++) {
 							if (checkdone < 0) {
@@ -1185,7 +1185,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 			/* Find out which group is being checked */
 			guild = -1;
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].habitat_type == EPIFAUNA) {
+				if (FunctGroupArray[sp].habitatType == EPIFAUNA) {
 					if (id == FunctGroupArray[sp].totNTracers[0]) {
 						guild = sp;
 						break;
@@ -2565,13 +2565,13 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 					prey_avail = 0.0;
 
 					/* get general prey availability term */
-					if (FunctGroupArray[predatorGuildID].groupType == AGE_STRUCTURED_BIOMASS)
+					if (FunctGroupArray[predatorGuildID].groupAgeType == AGE_STRUCTURED_BIOMASS)
 						prey_avail = FunctGroupArray[predatorGuildID].pSPEat[cohort][preyGuildID][habitat];
 					else
 						prey_avail = FunctGroupArray[predatorGuildID].pSPEat[0][preyGuildID][habitat];
 
 					/* don't do bacteria here as handled elsewhere */
-					if (FunctGroupArray[preyGuildID].invert_type == PL_BACT || FunctGroupArray[preyGuildID].invert_type == SED_BACT) {
+					if (FunctGroupArray[preyGuildID].groupType == PL_BACT || FunctGroupArray[preyGuildID].groupType == SED_BACT) {
 						prey_avail = 0.0;
 					}
 					//					if(predatorGuildID == BGguild_id  && cohort == 0 && preyGuildID == PSguild_id)
@@ -2579,9 +2579,9 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 					//								prey_avail);
 
 					/* get vertebrate age structured prey availability terms */
-					if (sppred_id && (FunctGroupArray[preyGuildID].invert_type == LG_ZOO || FunctGroupArray[preyGuildID].invert_type == MED_ZOO || FunctGroupArray[preyGuildID].invert_type == LG_INF
-							|| FunctGroupArray[preyGuildID].invert_type == SED_EP_FF || FunctGroupArray[preyGuildID].invert_type == SED_EP_OTHER
-							|| FunctGroupArray[preyGuildID].invert_type == MOB_EP_OTHER)) {
+					if (sppred_id && (FunctGroupArray[preyGuildID].groupType == LG_ZOO || FunctGroupArray[preyGuildID].groupType == MED_ZOO || FunctGroupArray[preyGuildID].groupType == LG_INF
+							|| FunctGroupArray[preyGuildID].groupType == SED_EP_FF || FunctGroupArray[preyGuildID].groupType == SED_EP_OTHER
+							|| FunctGroupArray[preyGuildID].groupType == MOB_EP_OTHER)) {
 						/* Only use ontogenetic shift if possible link identified in general array */
 						if (prey_avail > 0 && FunctGroupArray[preyGuildID].speciesParams[p_split_id] == 0)
 							prey_avail = bm->pSPageeat[predatorGuildID][cohort][preyGuildID];
@@ -2594,7 +2594,7 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 //							spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat], prey_avail);
 
 					/* If the group eats detritus then set the isDetritusEater flag to true */
-					if (prey_avail > 0.0 && (FunctGroupArray[preyGuildID].invert_type == LAB_DET || FunctGroupArray[preyGuildID].invert_type == REF_DET)) {
+					if (prey_avail > 0.0 && (FunctGroupArray[preyGuildID].groupType == LAB_DET || FunctGroupArray[preyGuildID].groupType == REF_DET)) {
 						FunctGroupArray[predatorGuildID].isDetritusEater = TRUE;
 					}
 				}
@@ -2658,7 +2658,7 @@ static void Set_spMinMax_Values(MSEBoxModel *bm) {
 //
 //	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 //		if (FunctGroupArray[guild].isVertebrate == FALSE) {
-//			switch (FunctGroupArray[guild].invert_type) {
+//			switch (FunctGroupArray[guild].groupType) {
 //			case -1:
 //				break;
 //			case DINOFLAG:
@@ -2720,7 +2720,7 @@ static void Set_spMinMax_Values(MSEBoxModel *bm) {
 //
 //				break;
 //			default:
-//				quit("%d is not a recognised invertebrate type\n", FunctGroupArray[guild].invert_type);
+//				quit("%d is not a recognised invertebrate type\n", FunctGroupArray[guild].groupType);
 //			}
 //		}
 //	}
@@ -2750,7 +2750,7 @@ static void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int param, i
 	counter = (int) (FunctGroupArray[speciesIndex].speciesParams[num_migrate_id]);
 
 	//
-	//    if(FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS)
+	//    if(FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED_BIOMASS)
 	//        counter = (int)(FunctGroupArray[speciesIndex].cohortSpeciesParams[adultIndex][num_migrate_id]);
 	//    else
 

@@ -49,7 +49,7 @@ void UnpackArrays(MSEBoxModel *bm)
 			   need to know about stanzas etc in EwE
 			*/
 				if(FunctGroupArray[fgIndex].isImported == TRUE){
-					if(FunctGroupArray[fgIndex].groupType == BIOMASS){
+					if(FunctGroupArray[fgIndex].groupAgeType == BIOMASS){
 						switch(bm->eweLinkModule->ImportArray[layer].dataType){
 							case TYPE_BIOMASS:  /* Create biomass array */
 								for(cohort=0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
@@ -60,10 +60,10 @@ void UnpackArrays(MSEBoxModel *bm)
 												row = bm->boxes[b].export->rows[nr];
 												col	= bm->boxes[b].export->cols[nc];
 												area = bm->boxes[b].export->bcellarea[nr][nc];  // area of box that contributes to cell [nr][nc] - calculated on startup
-												if(FunctGroupArray[fgIndex].habitat_type == EPIFAUNA){
+												if(FunctGroupArray[fgIndex].habitatType == EPIFAUNA){
 													bm->boxes[b].epi[bid] = bm->eweLinkModule->ImportArray[layer].values[row][col] * tonnes_2_mg * (area /  bm->eweLinkModule->ExportArray[layer].area[nr][nc]) * per_m2_from_per_km2;
 												} else {
-													if(FunctGroupArray[fgIndex].habitat_type == WC){
+													if(FunctGroupArray[fgIndex].habitatType == WC){
 														totval = 0;
 														for(k=0; k<bm->boxes[b].nz; k++){
 															totval += bm->boxes[b].tr[k][bid] * bm->boxes[b].dz[k];
@@ -73,7 +73,7 @@ void UnpackArrays(MSEBoxModel *bm)
 															bm->boxes[b].tr[k][bid] = bm->eweLinkModule->ImportArray[layer].values[row][col] * tonnes_2_mg * (area / bm->eweLinkModule->ExportArray[layer].area[nr][nc]) * per_m2_from_per_km2 * (origval / totval) / bm->boxes[b].dz[k];
 														}
 													}
-													if(FunctGroupArray[fgIndex].habitat_type == SED){
+													if(FunctGroupArray[fgIndex].habitatType == SED){
 														totval = 0;
 														for(k=0; k<bm->boxes[b].sm.nz; k++){
 															totval += bm->boxes[b].sm.tr[k][bid] * bm->boxes[b].sm.dz[k];

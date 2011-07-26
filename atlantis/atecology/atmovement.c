@@ -256,7 +256,7 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 	/* Vertebrate prey - juvenile */
 	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 		if (FunctGroupArray[prey].speciesParams[flag_id] == TRUE) {
-			if (FunctGroupArray[prey].groupType == AGE_STRUCTURED) {
+			if (FunctGroupArray[prey].isVertebrate == TRUE) {
 				step1 = min(1.0, bm->pSPVERTeat[sp][prey][chrtstage][juv_id] / (bm->refuge_status[prey][ij][0] + small_num));
 				VERTfoodAnim += step1 * preyamt[prey][ij][juv_id];
 //				fprintf(bm->logFile, "%s - VERTfoodAnim[ij][n] = %.20e, step1 = %.20e, preyamt[prey][ij][juv_id] = %.20e\n",
@@ -267,7 +267,7 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 	/* Vertebrate prey - adult */
 	for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 		if (FunctGroupArray[prey].speciesParams[flag_id] == TRUE) {
-			if (FunctGroupArray[prey].groupType == AGE_STRUCTURED) {
+			if (FunctGroupArray[prey].isVertebrate == TRUE) {
 				step1 = min(1.0, bm->pSPVERTeat[sp][prey][chrtstage][adult_id] / (bm->refuge_status[prey][ij][1] + small_num));
 				VERTfoodAnim += step1 * preyamt[prey][ij][adult_id];
 //				fprintf(bm->logFile, "%s - VERTfoodAnim[ij][n] = %.20e, step1 = %.20e, preyamt[prey][ij][adult_id] = %.20e\n",
@@ -301,7 +301,7 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 		//fprintf(bm->logFile, "group - %s\n", FunctGroupArray[preyID].groupCode);
 		if (FunctGroupArray[preyID].speciesParams[flag_id] == TRUE) {
 			//fprintf(bm->logFile, "%s\n", FunctGroupArray[preyID].groupCode);
-			switch (FunctGroupArray[preyID].groupType) {
+			switch (FunctGroupArray[preyID].groupAgeType) {
 			case AGE_STRUCTURED:
 				/*Do nothing handled above */
 				continue;
@@ -317,11 +317,11 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 //				fprintf(bm->logFile, "preyamt[preyID][ij][0] = %e\n", preyamt[preyID][ij][0]);
 //				fprintf(bm->logFile, "FunctGroupArray[sp].pSPEat[0][preyID][wc_id] = %e\n",FunctGroupArray[sp].pSPEat[0][preyID][wc_id]);
 				invertPreyAmount = FunctGroupArray[sp].pSPEat[0][preyID][wc_id] * preyamt[preyID][ij][0];
-				if (FunctGroupArray[preyID].habitat_type == EPIFAUNA) {
+				if (FunctGroupArray[preyID].habitatType == EPIFAUNA) {
 					invertPreyAmount = invertPreyAmount / (KDEP_sp + small_num);
 				}
 
-				switch (FunctGroupArray[preyID].invert_type) {
+				switch (FunctGroupArray[preyID].groupType) {
 
 				case SM_PHY:
 					break;	/* TODO: Check with Beth */
@@ -339,12 +339,12 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 
 					break;
 				case LAB_DET:
-
 					VERTfoodDead += (1.0 * invertPreyAmount);
 					break;
 				case CARRION:
 					VERTfoodAnim += (1.0 * invertPreyAmount);
-					//fprintf(bm->logFile, "After %s VERTfoodAnim = %.20e, invertPreyAmount = %.20e\n", FunctGroupArray[preyID].groupCode, VERTfoodAnim, invertPreyAmount);
+//					fprintf(bm->logFile, "After %s VERTfoodAnim = %.20e, invertPreyAmount = %.20e, spEat = %.20e, preyamt = %.20e\n",
+//							FunctGroupArray[preyID].groupCode, VERTfoodAnim, invertPreyAmount, FunctGroupArray[sp].pSPEat[0][preyID][wc_id], preyamt[preyID][ij][0]);
 					break;
 					/* original code does not include this! */
 				case REF_DET:
@@ -352,8 +352,8 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 					break;
 				default: /* All the rest */
 					VERTfoodAnim += invertPreyAmount;
-					//fprintf(bm->logFile, "After %s VERTfoodAnim = %.20e, invertPreyAmount = %.20e\n", FunctGroupArray[preyID].groupCode, VERTfoodAnim, invertPreyAmount);
-					break;
+//					fprintf(bm->logFile, "After %s VERTfoodAnim = %.20e, invertPreyAmount = %.20e, spEat = %.20e, preyamt = %.20e\n",
+//						FunctGroupArray[preyID].groupCode, VERTfoodAnim, invertPreyAmount, FunctGroupArray[sp].pSPEat[0][preyID][wc_id], preyamt[preyID][ij][0]);					break;
 				}
 
 				break;
@@ -415,7 +415,7 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 					if (!(int) (FunctGroupArray[sp].speciesParams[flag_id]))
 						continue;
 
-					switch (FunctGroupArray[sp].groupType) {
+					switch (FunctGroupArray[sp].groupAgeType) {
 					case AGE_STRUCTURED:
 						/* Identify the stock under consideration */
 						stock_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
@@ -507,13 +507,11 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 			}
 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].habitat_type == SED || FunctGroupArray[sp].invert_type == CARRION) {
-					if(FunctGroupArray[sp].groupType == BIOMASS){
-						//if (FunctGroupArray[sp].isVertebrate == FALSE) {
-							for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
-								preyamt[sp][ij][0] += bm->boxes[ij].sm.tr[k][FunctGroupArray[sp].totNTracers[0]];
-							}
-						//}
+				if (FunctGroupArray[sp].habitatType == SED || FunctGroupArray[sp].groupType == CARRION) {
+					if(FunctGroupArray[sp].groupAgeType == BIOMASS){
+						for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
+							preyamt[sp][ij][0] += bm->boxes[ij].sm.tr[k][FunctGroupArray[sp].totNTracers[0]];
+						}
 					}
 				}
 			}
@@ -524,17 +522,15 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 			 */
 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].habitat_type == EPIFAUNA) {
-					switch (FunctGroupArray[sp].groupType) {
+				if (FunctGroupArray[sp].habitatType == EPIFAUNA) {
+					switch (FunctGroupArray[sp].groupAgeType) {
 					case AGE_STRUCTURED:
 						/* Do nothing */
 						break;
-					case AGE_STRUCTURED_BIOMASS:
-						/* Do nothing */
-						break;
+					case AGE_STRUCTURED_BIOMASS: /* Intentional follow through */
 					case BIOMASS:
-						if (FunctGroupArray[sp].isVertebrate == FALSE) {
-							preyamt[sp][ij][0] += bm->boxes[ij].epi[FunctGroupArray[sp].totNTracers[0]];
+						for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+							preyamt[sp][ij][0] += bm->boxes[ij].epi[FunctGroupArray[sp].totNTracers[n]];
 						}
 						break;
 
@@ -2050,7 +2046,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 					for (ij = 0; ij < bm->nbox; ij++) {
 						if (bm->boxes[ij].type != BOUNDARY) {
 							amt = 0;
-							if (FunctGroupArray[fgIndex].habitat_type != EPIFAUNA) {
+							if (FunctGroupArray[fgIndex].habitatType != EPIFAUNA) {
 								for (k = 0; k < bm->boxes[ij].nz; k++) {
 									amt += bm->boxes[ij].tr[k][pid];
 									totamt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
@@ -2239,7 +2235,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 						}
 
 						/* Allocate to new locations */
-						if (FunctGroupArray[fgIndex].habitat_type != EPIFAUNA) {
+						if (FunctGroupArray[fgIndex].habitatType != EPIFAUNA) {
 							/* Animals allowed in the water column - including prawns */
 							for (ij = 0; ij < bm->nbox; ij++) {
 								if (bm->boxes[ij].type != BOUNDARY) {
@@ -2290,7 +2286,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 					/**/
 
 					/** For animals in the water column do any vertical movement necessary **/
-					if (FunctGroupArray[fgIndex].habitat_type != EPIFAUNA) {
+					if (FunctGroupArray[fgIndex].habitatType != EPIFAUNA) {
 						for (ij = 0; ij < bm->nbox; ij++) {
 							if (bm->boxes[ij].type != BOUNDARY) {
 
@@ -2396,7 +2392,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 						for (ij = 0; ij < bm->nbox; ij++) {
 							if (bm->boxes[ij].type != BOUNDARY) {
 								amt = 0;
-								if (FunctGroupArray[fgIndex].habitat_type != EPIFAUNA) {
+								if (FunctGroupArray[fgIndex].habitatType != EPIFAUNA) {
 									for (k = 0; k < bm->boxes[ij].nz; k++) {
 										amt += bm->boxes[ij].tr[k][pid];
 										totamt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;

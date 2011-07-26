@@ -1075,9 +1075,10 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 			Integrate_Tracer_Variables(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, bm->ntracer, 0, tsz, dtsz, llogfp);
 			Integrate_Tracer_Variables(bm, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, bm->ntracer, bm->ntracer, tsz, dtsz, llogfp);
 			Integrate_Tracer_Variables(bm, boxLayerInfo->localEPITracers, boxLayerInfo->localEPIFlux, bm->nepi, 2 * bm->ntracer, tsz, dtsz, llogfp);
-
 			break;
 		}
+
+
 
 		/** Diagnostic integration **/
 		Integrate_Diag_Variables(bm, boxLayerInfo->localDiagTracers, boxLayerInfo->localDiagFlux, numdiagvar, 0, tsz, dtsz);

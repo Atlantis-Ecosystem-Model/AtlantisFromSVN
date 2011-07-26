@@ -635,16 +635,29 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
 			"Virgin biomasses for use with pseudo assessment (typically dynamically calculated in model instead)", "", XML_TYPE_FLOAT);
 	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "Fref", "Fishing rate (F) that equates with BrefA (i.e.F to apply if B > Bref)", "", XML_TYPE_FLOAT);
 
+
+
+
 	node
-			= createHarvestGroupParamXML(
+			= createSpeciesParamXML(
 					bm,
+					fileName,
 					fp,
 					groupingNode,
 					tier_id,
-					"GroupHarvestStrategyTier",
-					"^tier",
 					"Harvest strategy tier for RBC setting (only >0 if dynamically setting TACs). \n0 = whinging harvest strategy, 1-4 = tier 1-4, tier 5 = ecological indicator based",
 					"", XML_TYPE_LOOKUP, "0");
+//	node
+//			= createHarvestGroupParamXML(
+//					bm,
+//					fileName,
+//					fp,
+//					groupingNode,
+//					tier_id,
+//					"GroupHarvestStrategyTier",
+//					"^tier",
+//					"Harvest strategy tier for RBC setting (only >0 if dynamically setting TACs). \n0 = whinging harvest strategy, 1-4 = tier 1-4, tier 5 = ecological indicator based",
+//					"", XML_TYPE_LOOKUP, "0");
 	lookupNode = Util_XML_Create_Lookup_Node(node);
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "Whinging harvest strategy");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Tier 1");
@@ -679,8 +692,10 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
 	createHarvestParamXML(bm, fp, fileName, groupingNode, max_num_sp_id,
 			"Maximum number of groups for which the fishery can exceed its TAC before being closed", "", XML_TYPE_INTEGER, "4");
 
-	createHarvestGroupParamXML(bm, fp, groupingNode, regionalSP_id, "RegionalQuotaFlag", "^regionalSP",
-			"True if the group is part of the regional quoa member", "", XML_TYPE_BOOLEAN,"0");
+	createSpeciesParamXML(bm, fileName, fp, groupingNode, regionalSP_id, "True if the group is part of the regional quoa member", "", XML_TYPE_BOOLEAN,"0");
+
+//	createHarvestGroupParamXML(bm, fileName, fp, groupingNode, regionalSP_id, "RegionalQuotaFlag", "^regionalSP",
+//			"True if the group is part of the regional quoa member", "", XML_TYPE_BOOLEAN,"0");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "manage_reg", "Whether TACs use stock based regional TAC (0) or management area regional TAC (1)", "", XML_TYPE_BOOLEAN,"0");
 
@@ -694,8 +709,11 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
 			"Proportional distribution of overall TACs across management regions - this read in is currently only used by the Dan Holland model (the standard regional management model has the management zones mapped to the reproductive stocks of the individual groups and so calculates the distribution directly rather than using this read-in value",
 			"", XML_TYPE_FLOATARRAY, bm->K_num_reg, TRUE, createFishedSpeciesXMLNodes, RegionalTACXML);
 
-	createHarvestGroupParamXML(bm, fp, groupingNode, basketSP_id, "BasketQuotaFlag", "^basketSP", "Basket quotas flag", "", XML_TYPE_BOOLEAN,"0");
-	createHarvestGroupParamXML(bm, fp, groupingNode, basket_size_id, "BasketSize", "^basket_size", "Number of each groups in the quota", "", XML_TYPE_INTEGER, "1");
+	createSpeciesParamXML(bm, fileName, fp, groupingNode, basketSP_id, "Basket quotas flag", "", XML_TYPE_BOOLEAN,"0");
+	createSpeciesParamXML(bm, fileName, fp, groupingNode, basket_size_id, "Number of each groups in the quota", "", XML_TYPE_INTEGER, "1");
+
+//	createHarvestGroupParamXML(bm, fileName, fp, groupingNode, basketSP_id, "BasketQuotaFlag", "^basketSP", "Basket quotas flag", "", XML_TYPE_BOOLEAN,"0");
+//		createHarvestGroupParamXML(bm, fileName, fp, groupingNode, basket_size_id, "BasketSize", "^basket_size", "Number of each groups in the quota", "", XML_TYPE_INTEGER, "1");
 
 	parseFile(
 			bm,
@@ -721,18 +739,10 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
 			"", XML_TYPE_INTEGERARRAY, -1, TRUE, createFishedSpeciesXMLNodes, Fix_Not_Fished_SpeciesLastXMLFunction);
 
 
-//	parseFile(
-//			bm,
-//			fp,
-//			fileName,
-//			groupingNode,
-//			"CompanionSpecies",
-//			"^co_sp_([^catch]).*",
-//			"Identity of companions in companion TAC - for all entries must have as many entries as for max_co_sp. \nIf there are not enough (or any) companions then for all extra entries enter companion as -1. For those WITH companions entries to the ID numbers of the companion then enter -1 to fill up the rest of the array. \nFor example if max_co_sp = 2 and the companions for FXX were FPS and FVV \nco_sp_FXX    2\n2 4",
-//			"", XML_TYPE_INTEGERARRAY, -1, TRUE, createFishedSpeciesXMLNodes, Fix_Not_Fished_SpeciesLastXMLFunction);
+	createSpeciesParamXML(bm, fileName, fp, groupingNode, coType_id, "Type of companion TAC (0 = weakest link dictates quota, 1 = strongest link dictates quota)", "", XML_TYPE_BOOLEAN,"1");
 
-	createHarvestGroupParamXML(bm, fp, groupingNode, coType_id, "CompanionTACType", "^coType_",
-			"Type of companion TAC (0 = weakest link dictates quota, 1 = strongest link dictates quota)", "", XML_TYPE_BOOLEAN,"1");
+//	createHarvestGroupParamXML(bm, fileName, fp, groupingNode, coType_id, "CompanionTACType", "^coType_",
+//			"Type of companion TAC (0 = weakest link dictates quota, 1 = strongest link dictates quota)", "", XML_TYPE_BOOLEAN,"1");
 
 	createHarvestFisheryGroupParamXML(bm, fp, fileName, groupingNode, co_sp_catch_id,
 			"Vectors indicating ratio of catch of companion group identified above with each group in each fishery", "", XML_TYPE_FLOATARRAY);

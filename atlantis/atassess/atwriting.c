@@ -1183,7 +1183,7 @@ FILE * Init_Eat_File(MSEBoxModel *bm, char *fname) {
 	/* Column definitions */
 	fprintf(fid, "#Time Zone ");
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isGrazer == TRUE && FunctGroupArray[sp].invert_type != DINOFLAG) {
+		if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isGrazer == TRUE && FunctGroupArray[sp].groupType != DINOFLAG) {
 			fprintf(fid, "%s ", FunctGroupArray[sp].groupCode);
 		}
 	}
@@ -1216,7 +1216,7 @@ void Write_Eats(FILE *fid, MSEBoxModel *bm, int ij, int id) {
 
 		// TODO : We should be including DF in this - check with Beth.
 		for (j = 0; j < bm->K_num_tot_sp; j++) {
-			if (FunctGroupArray[j].isVertebrate == FALSE && FunctGroupArray[j].isGrazer == TRUE && FunctGroupArray[j].invert_type != DINOFLAG) {
+			if (FunctGroupArray[j].isVertebrate == FALSE && FunctGroupArray[j].isGrazer == TRUE && FunctGroupArray[j].groupType != DINOFLAG) {
 				fprintf(fid, "%.8g ", sampleeat[j][z][id]);
 			}
 		}
@@ -1476,7 +1476,7 @@ FILE * Init_Pbr_File(MSEBoxModel *bm) {
 	fprintf(fid, "#Time Zone ");
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].isVertebrate == TRUE || FunctGroupArray[sp].invert_type == CEP) {
+		if (FunctGroupArray[sp].isVertebrate == TRUE || FunctGroupArray[sp].groupType == CEP) {
 			fprintf(fid, "PBR_%s ", FunctGroupArray[sp].groupCode);
 		}
 	}
@@ -1509,7 +1509,7 @@ void Write_Pbrs(FILE *fid, MSEBoxModel *bm, int ij) {
 
 		/* Write Info */
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if (FunctGroupArray[sp].isVertebrate == TRUE || FunctGroupArray[sp].invert_type == CEP) {
+			if (FunctGroupArray[sp].isVertebrate == TRUE || FunctGroupArray[sp].groupType == CEP) {
 				fprintf(fid, "%.8g ", PBRcat[sp][z]);
 			}
 		}
@@ -1897,14 +1897,14 @@ FILE * Init_Fledge_File(MSEBoxModel *bm) {
 	fprintf(fid, "#Time Zone ");
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
-			if ((FunctGroupArray[i].invert_type == BIRD) || (FunctGroupArray[i].invert_type == MAMMAL)) {
+			if ((FunctGroupArray[i].groupType == BIRD) || (FunctGroupArray[i].groupType == MAMMAL)) {
 				fprintf(fid, "%smat ", FunctGroupArray[i].groupCode);
 			}
 		}
 	}
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
-			if ((FunctGroupArray[i].invert_type == BIRD) || (FunctGroupArray[i].invert_type == MAMMAL)) {
+			if ((FunctGroupArray[i].groupType == BIRD) || (FunctGroupArray[i].groupType == MAMMAL)) {
 				fprintf(fid, "%swean ", FunctGroupArray[i].groupCode);
 			}
 		}
@@ -1936,12 +1936,12 @@ void Write_Fledges(FILE *fid, MSEBoxModel *bm, int ij) {
 
 		/* Write Fledge Info */
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if(FunctGroupArray[sp].invert_type == BIRD || FunctGroupArray[sp].invert_type == MAMMAL){
+			if(FunctGroupArray[sp].groupType == BIRD || FunctGroupArray[sp].groupType == MAMMAL){
 				fprintf(fid, "%.8g ", fledge[sp][z]);
 			}
 		}
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if(FunctGroupArray[sp].invert_type == BIRD || FunctGroupArray[sp].invert_type == MAMMAL){
+			if(FunctGroupArray[sp].groupType == BIRD || FunctGroupArray[sp].groupType == MAMMAL){
 				fprintf(fid, "%.8g ", fledge[sp + bm->K_num_tot_sp][z]);
 			}
 		}

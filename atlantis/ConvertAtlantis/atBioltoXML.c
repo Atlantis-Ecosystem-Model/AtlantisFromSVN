@@ -105,7 +105,7 @@ void InitAgeStructuredSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 			Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
 		}
 	}
@@ -120,7 +120,7 @@ void InitAGESTRUCTUREDBIOMASSSpeciesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 			Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
 		}
 	}
@@ -227,7 +227,7 @@ void InitBiomassSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].groupType == BIOMASS) {
+		if (FunctGroupArray[guild].groupAgeType == BIOMASS) {
 			Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "0.0");
 		}
 	}
@@ -245,7 +245,7 @@ void InitPrimaryProducerSpeciesZeroValuesXML(MSEBoxModel *bm, xmlNodePtr parent,
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].groupType == BIOMASS && FunctGroupArray[guild].isPrimaryProducer == TRUE){
+		if (FunctGroupArray[guild].groupAgeType == BIOMASS && FunctGroupArray[guild].isPrimaryProducer == TRUE){
 			Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, "", "", "0.0");
 		}
 	}
@@ -365,7 +365,7 @@ void InitKTransXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].invert_type == SED_EP_FF) {
+		if (FunctGroupArray[guild].groupType == SED_EP_FF) {
 			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
 
 		}
@@ -386,7 +386,7 @@ void InitspInvertEatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
 
-			if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+			if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 				Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "adult", "", "", "");
 				Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "juv", "", "", "");
 			}
@@ -583,7 +583,7 @@ void InitSedimentFoodAvailXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, cha
 
 			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, "", "", "");
 
-			if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupType == AGE_STRUCTURED) {
+			if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED) {
 				Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "adult", "", "", zeroString);
 				Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "juv", "", "", zeroString);
 			}
@@ -699,7 +699,7 @@ void InitVertDistributionXML(MSEBoxModel *bm, xmlNodePtr parent) {
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 
-		if (FunctGroupArray[guild].isMobile == TRUE && FunctGroupArray[guild].habitat_type != EPIFAUNA){
+		if (FunctGroupArray[guild].isMobile == TRUE && FunctGroupArray[guild].habitatType != EPIFAUNA){
 
 			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
 
@@ -734,7 +734,7 @@ void InitVertSeasonalDistXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
 
 			for (cohort = 0; cohort <= 1; cohort++) {
@@ -822,9 +822,9 @@ void InitDietAvailXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 
-				if (FunctGroupArray[guild].invert_type == LG_ZOO || FunctGroupArray[guild].invert_type == MED_ZOO || FunctGroupArray[guild].invert_type == SM_ZOO || FunctGroupArray[guild].invert_type
-						== LG_INF || FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER
-						|| FunctGroupArray[guild].invert_type == MOB_EP_OTHER) {
+				if (FunctGroupArray[guild].groupType == LG_ZOO || FunctGroupArray[guild].groupType == MED_ZOO || FunctGroupArray[guild].groupType == SM_ZOO || FunctGroupArray[guild].groupType
+						== LG_INF || FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType == SED_EP_OTHER
+						|| FunctGroupArray[guild].groupType == MOB_EP_OTHER) {
 
 					newNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, groupNode, FunctGroupArray[guild].groupCode, "", "", zeroString);
 				}
@@ -896,7 +896,7 @@ void InvertebrateClearanceRateXMLFunction(MSEBoxModel *bm, char *fileName, xmlNo
 		quit("Unrecognised species string %s in tag %s\n", speciesStr, str);
 
 	/** if this group is an age structured biomass group then we want to either replace the juv or adult value with the new value */
-	if (FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS)
+	if (FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED_BIOMASS)
 		Util_XML_Replace_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr, 2, cohort);
 	else{
 		if(cohort != juv_id)
@@ -949,7 +949,7 @@ void InitMigrateIOBoxXML(MSEBoxModel *bm, xmlNodePtr parent) {
 		if (FunctGroupArray[guild].sp_geo_move == TRUE) {
 			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
 
-			switch (FunctGroupArray[guild].groupType) {
+			switch (FunctGroupArray[guild].groupAgeType) {
 			case AGE_STRUCTURED_BIOMASS:
 			case AGE_STRUCTURED:
 				for (cohort = 0; cohort < 2; cohort++) {
@@ -1041,7 +1041,7 @@ void MigrateReturnXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 	/* If this is a biomass group just create a species attribute node - else create a species node and then add a child age class
 	 * attribute node with the value.
 	 */
-	if (FunctGroupArray[speciesIndex].groupType == BIOMASS) {
+	if (FunctGroupArray[speciesIndex].groupAgeType == BIOMASS) {
 		Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, paramNode, FunctGroupArray[speciesIndex].groupCode, valueStr);
 	} else {
 		speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, paramNode, FunctGroupArray[speciesIndex].groupCode);
@@ -1064,7 +1064,7 @@ void InitMigrateXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
 
-			switch (FunctGroupArray[guild].groupType) {
+			switch (FunctGroupArray[guild].groupAgeType) {
 			case AGE_STRUCTURED_BIOMASS:
 			case AGE_STRUCTURED:
 				Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "adult", "", "", "");
@@ -1118,7 +1118,7 @@ void InitStockMigrateXML(MSEBoxModel *bm, xmlNodePtr parent) {
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].sp_geo_move == TRUE) {
 			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
-			switch (FunctGroupArray[guild].groupType) {
+			switch (FunctGroupArray[guild].groupAgeType) {
 			case AGE_STRUCTURED:
 				Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "adult", "", "", "");
 				Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "juv", "", "", "");
@@ -1216,7 +1216,7 @@ void InitHabitatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 //
 //	/* Create a node for each functional group*/
 //	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-//		switch (FunctGroupArray[guild].groupType) {
+//		switch (FunctGroupArray[guild].groupAgeType) {
 //		case BIOMASS: /* Do nothing */
 //			if(FunctGroupArray[guild].isImpacted == TRUE){
 //				Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", zeroString);
@@ -1414,7 +1414,7 @@ void InvertebrateSNXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 	speciesIndex = Util_Get_FG_Index(bm, strPtr);
 
 	speciesIndex = Util_Get_FG_Index(bm, strPtr);
-	if (FunctGroupArray[speciesIndex].groupType == AGE_STRUCTURED_BIOMASS)
+	if (FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED_BIOMASS)
 		Util_XML_Replace_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr, 2, cohort);
 	else{
 		if(cohort != juv_id)

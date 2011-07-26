@@ -608,6 +608,7 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogf
 	if (bm->vert_mix == 1)
 		vertical_mixing(bm, newwctr);
 
+
 	/* Transport, water column.
 	 * This should be the last of the explicit physics processes
 	 * to be done.

@@ -110,7 +110,7 @@ static void Scale_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int boxID) {
 	 */
 	for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
 
-		if (FunctGroupArray[speciesIndex].groupType == BIOMASS) {
+		if (FunctGroupArray[speciesIndex].groupAgeType == BIOMASS) {
 			Scale_Cohort_Linear_Mortality(bm, llogfp, speciesIndex, 0, boxID);
 		} else {
 			Scale_Cohort_Linear_Mortality(bm, llogfp, speciesIndex, juv_id, boxID);
@@ -201,20 +201,18 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 
 	/* Mortality */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		switch (FunctGroupArray[sp].groupType) {
+		switch (FunctGroupArray[sp].groupAgeType) {
 		case BIOMASS:
 
 			FunctGroupArray[sp].cohortSpeciesParams[0][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[0][mL_T15_id] * FunctGroupArray[sp].Tcorr;
 			FunctGroupArray[sp].cohortSpeciesParams[0][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[0][mQ_T15_id] * FunctGroupArray[sp].Tcorr;
 			break;
-		case AGE_STRUCTURED: /* Follow though */
+		case AGE_STRUCTURED: /* Intentional follow though */
 		case AGE_STRUCTURED_BIOMASS:
-
 			FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_T15_id] * FunctGroupArray[sp].Tcorr;
 			FunctGroupArray[sp].cohortSpeciesParams[adult_id][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[adult_id][mQ_T15_id] * FunctGroupArray[sp].Tcorr;
 			FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_T15_id] * FunctGroupArray[sp].Tcorr;
 			FunctGroupArray[sp].cohortSpeciesParams[juv_id][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[juv_id][mQ_T15_id] * FunctGroupArray[sp].Tcorr;
-
 			break;
 		}
 	}

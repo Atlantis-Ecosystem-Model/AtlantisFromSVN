@@ -144,7 +144,7 @@ void readCohortSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				switch (FunctGroupArray[guild].groupType) {
+				switch (FunctGroupArray[guild].groupAgeType) {
 				case AGE_STRUCTURED:
 					/* We need to read in the adult and juv values and then store then in the cohort slots*/
 					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
@@ -184,10 +184,10 @@ void readCohortSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 	case Time_Spawn_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (FunctGroupArray[guild].groupType == AGE_STRUCTURED) {
+				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED) {
 					FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
 							cohortSpeciesParamStructArray);
-				} else if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+				} else if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 					/* We need to read in the array of values and then store then in the cohort slots*/
 					values = getSpeciesCohortNodeValue(attributeGroup, fileName, index, guild, FunctGroupArray[guild].numCohorts,
 							cohortSpeciesParamStructArray);
@@ -203,10 +203,10 @@ void readCohortSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 				if (FunctGroupArray[guild].sp_geo_move == TRUE) {
-					if (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType == BIOMASS) {
+					if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == BIOMASS) {
 						FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
 								cohortSpeciesParamStructArray);
-					} else if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+					} else if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 						/* We need to read in the array of values and then store then in the cohort slots*/
 
 						if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
@@ -230,7 +230,7 @@ void readCohortSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 	case Time_Age_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS) {
+				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 					/* We need to read in the array of values and then store then in the cohort slots*/
 
 					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
@@ -796,7 +796,7 @@ static void Read_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		switch (FunctGroupArray[guild].groupType) {
+		switch (FunctGroupArray[guild].groupAgeType) {
 		case BIOMASS:
 			if(FunctGroupArray[guild].isImpacted == TRUE){
 
@@ -929,7 +929,7 @@ static void Read_VERT_Function(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 
-		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED) {
+		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED) {
 			specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
 			if (specieNode == NULL)
 				quit("Movement/VerticalDistribution/%s species attribute group not found.\n", FunctGroupArray[guild].groupCode);
@@ -951,7 +951,7 @@ static void Read_VERT_Function(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 					free(values);
 				}
 			}
-		}else if(FunctGroupArray[guild].isMobile == TRUE && FunctGroupArray[guild].habitat_type != EPIFAUNA){
+		}else if(FunctGroupArray[guild].isMobile == TRUE && FunctGroupArray[guild].habitatType != EPIFAUNA){
 
 			sprintf(errorString , "Movement/VerticalDistribution/%s", FunctGroupArray[guild].groupCode);
 
@@ -1004,7 +1004,7 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 			if (specieNode == NULL)
 				quit("Movement/SeasonalDistribution/%s species attribute group not found.\n", FunctGroupArray[guild].groupCode);
 
-			switch (FunctGroupArray[guild].groupType) {
+			switch (FunctGroupArray[guild].groupAgeType) {
 			case AGE_STRUCTURED: /* Follow through */
 			case AGE_STRUCTURED_BIOMASS:
 
@@ -1119,7 +1119,7 @@ static void Read_MigrateIO_Box_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 			if (specieNode == NULL)
 				quit("Migration/MigrateIOBox/%s species attribute group not found.\n", FunctGroupArray[guild].groupCode);
 
-			switch (FunctGroupArray[guild].groupType) {
+			switch (FunctGroupArray[guild].groupAgeType) {
 			case AGE_STRUCTURED_BIOMASS:
 			case AGE_STRUCTURED:
 				for (cohort = 0; cohort < 2; cohort++) {
@@ -1181,7 +1181,7 @@ static void Read_MigrateIO_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].sp_geo_move == TRUE) {
-			switch (FunctGroupArray[guild].groupType) {
+			switch (FunctGroupArray[guild].groupAgeType) {
 			case AGE_STRUCTURED_BIOMASS:
 				if (parameterIndex != returnstock_id) {
 					sprintf(errorString, "Migration/%s/%s", parameterName, FunctGroupArray[guild].groupCode);
@@ -1397,7 +1397,7 @@ static void Read_Detritus_Sediment_Food_Avail(MSEBoxModel *bm, char *fileName, x
 
 		if (FunctGroupArray[guild].isPredator == TRUE) {
 
-			switch (FunctGroupArray[guild].groupType) {
+			switch (FunctGroupArray[guild].groupAgeType) {
 			case AGE_STRUCTURED:
 				sprintf(errorString, "Diet/DetritusSedimentFoodAvail/%s", FunctGroupArray[guild].groupCode);
 				specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
@@ -1531,7 +1531,7 @@ static void Read_Invertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNod
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].isPredator == TRUE) {
 
-			switch (FunctGroupArray[guild].groupType) {
+			switch (FunctGroupArray[guild].groupAgeType) {
 			case AGE_STRUCTURED_BIOMASS:
 
 				sprintf(errorString, "Diet/InvertebrateFoodAvail/%s", FunctGroupArray[guild].groupCode);
@@ -1615,9 +1615,9 @@ static void Read_Age_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 
 				//TODO: Can this be simplified?
-				if (FunctGroupArray[guild].invert_type == LG_ZOO || FunctGroupArray[guild].invert_type == MED_ZOO || FunctGroupArray[guild].invert_type == SM_ZOO || FunctGroupArray[guild].invert_type
-						== LG_INF || FunctGroupArray[guild].invert_type == SED_EP_FF || FunctGroupArray[guild].invert_type == SED_EP_OTHER
-						|| FunctGroupArray[guild].invert_type == MOB_EP_OTHER) {
+				if (FunctGroupArray[guild].groupType == LG_ZOO || FunctGroupArray[guild].groupType == MED_ZOO || FunctGroupArray[guild].groupType == SM_ZOO || FunctGroupArray[guild].groupType
+						== LG_INF || FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType == SED_EP_OTHER
+						|| FunctGroupArray[guild].groupType == MOB_EP_OTHER) {
 
 					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, specieNode, proportion_check, FunctGroupArray[guild].groupCode,
 							&values, FunctGroupArray[vertGuild].numCohorts) == FALSE) {
@@ -1698,8 +1698,7 @@ static void Read_Invertebrate_SN_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 
 	/* Clearance rates for invertebrate consumers */
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupType == BIOMASS) {
-			//if (FunctGroupArray[guild].isGrazer == TRUE || FunctGroupArray[guild].isPrimaryProducer == TRUE) {
+		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupAgeType == BIOMASS) {
 			if (FunctGroupArray[guild].isPredator == TRUE){
 
 				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/InvertebrateSN", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
@@ -1811,7 +1810,6 @@ static void Read_Invert_Growth_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNod
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE){
 
-			//if(FunctGroupArray[guild].isGrazer == TRUE|| FunctGroupArray[guild].isPrimaryProducer == TRUE) {
 			if(FunctGroupArray[guild].isPredator == TRUE|| FunctGroupArray[guild].isBacteria == TRUE || FunctGroupArray[guild].isPrimaryProducer == TRUE) {
 				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/InvertebrateGrowthRate", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
 						FunctGroupArray[guild].numCohorts) == FALSE) {
@@ -2070,11 +2068,11 @@ static void Read_Fish_Respiration_Values(MSEBoxModel *bm, char *fileName, xmlNod
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			if (FunctGroupArray[sp].invert_type == FISH)
+			if (FunctGroupArray[sp].groupType == FISH)
 				FunctGroupArray[sp].speciesParams[KST_id] = KST_fish;
-			else if (FunctGroupArray[sp].invert_type == SHARK)
+			else if (FunctGroupArray[sp].groupType == SHARK)
 				FunctGroupArray[sp].speciesParams[KST_id] = KST_shark;
-			else if (FunctGroupArray[sp].invert_type == BIRD)
+			else if (FunctGroupArray[sp].groupType == BIRD)
 				FunctGroupArray[sp].speciesParams[KST_id] = KST_bird;
 			else
 				FunctGroupArray[sp].speciesParams[KST_id] = KST_mammal;
@@ -2203,17 +2201,17 @@ static void Read_Detritus_Conversion_Values(MSEBoxModel *bm, char *fileName, xml
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			if ((FunctGroupArray[sp].invert_type == FISH) || (FunctGroupArray[sp].invert_type == SHARK))
+			if ((FunctGroupArray[sp].groupType == FISH) || (FunctGroupArray[sp].groupType == SHARK))
 				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_fish;
 			else
 				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_top;
 		}else{
 			/* Now set up the invert FDL_id values */
-			if(FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS){
+			if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
 				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_benth;
 			}else{
-				if(FunctGroupArray[sp].invert_type == CEP || FunctGroupArray[sp].invert_type == PWN
-						|| FunctGroupArray[sp].habitat_type == SED || FunctGroupArray[sp].habitat_type == EPIFAUNA){
+				if(FunctGroupArray[sp].groupType == CEP || FunctGroupArray[sp].groupType == PWN
+						|| FunctGroupArray[sp].habitatType == SED || FunctGroupArray[sp].habitatType == EPIFAUNA){
 					FunctGroupArray[sp].speciesParams[FDL_id] = FDL_benth;
 				}else{
 					FunctGroupArray[sp].speciesParams[FDL_id] = FDL_wc;
@@ -2260,7 +2258,7 @@ static void Read_KDENR_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		switch (FunctGroupArray[guild].groupType) {
+		switch (FunctGroupArray[guild].groupAgeType) {
 		case AGE_STRUCTURED:
 			counter = (int) FunctGroupArray[guild].speciesParams[numstock_id];
 
@@ -2619,8 +2617,8 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename) {
 	/* Check for fish based on ismammal, isbird and isshark - assume if not one of these then isfish */
 //	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 //		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-//			if ((FunctGroupArray[sp].invert_type != MAMMAL) && (FunctGroupArray[sp].invert_type != SHARK)
-//					&& (FunctGroupArray[sp].invert_type != BIRD))
+//			if ((FunctGroupArray[sp].groupType != MAMMAL) && (FunctGroupArray[sp].groupType != SHARK)
+//					&& (FunctGroupArray[sp].groupType != BIRD))
 //				FunctGroupArray[sp].speciesParams[isfish_id] = 1;
 //			else
 //				FunctGroupArray[sp].speciesParams[isfish_id] = 0;
@@ -2665,25 +2663,25 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename) {
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			if (FunctGroupArray[sp].invert_type == FISH)
+			if (FunctGroupArray[sp].groupType == FISH)
 				FunctGroupArray[sp].speciesParams[KST_id] = KST_fish;
-			else if (FunctGroupArray[sp].invert_type == SHARK)
+			else if (FunctGroupArray[sp].groupType == SHARK)
 				FunctGroupArray[sp].speciesParams[KST_id] = KST_shark;
-			else if (FunctGroupArray[sp].invert_type == BIRD)
+			else if (FunctGroupArray[sp].groupType == BIRD)
 				FunctGroupArray[sp].speciesParams[KST_id] = KST_bird;
 			else
 				FunctGroupArray[sp].speciesParams[KST_id] = KST_mammal;
 
-			if (FunctGroupArray[sp].invert_type == FISH)
+			if (FunctGroupArray[sp].groupType == FISH)
 				FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_fish;
-			else if (FunctGroupArray[sp].invert_type == SHARK)
+			else if (FunctGroupArray[sp].groupType == SHARK)
 				FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_shark;
-			else if (FunctGroupArray[sp].invert_type == BIRD)
+			else if (FunctGroupArray[sp].groupType == BIRD)
 				FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_bird;
 			else
 				FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_mammal;
 
-			if ((FunctGroupArray[sp].invert_type == FISH) || (FunctGroupArray[sp].invert_type == SHARK))
+			if ((FunctGroupArray[sp].groupType == FISH) || (FunctGroupArray[sp].groupType == SHARK))
 				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_fish;
 			else
 				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_top;

@@ -301,7 +301,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 				if (FunctGroupArray[sp].isVertebrate == FALSE) {
 					double sum = 0;
 
-					switch (FunctGroupArray[sp].invert_type) {
+					switch (FunctGroupArray[sp].groupType) {
 					case SED_BACT:
 					case SM_INF:
 					case LG_INF:
@@ -315,7 +315,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 					case PHYTOBEN:
 					case SEAGRASS:
 						if (bm->flagecosysassess) {
-							if (FunctGroupArray[sp].habitat_type == SED)
+							if (FunctGroupArray[sp].habitatType == SED)
 								/* Sediment biomass data */
 								for (k = 0; k < bm->sednz; k++)
 									biolbiom[sp][b][WC] += bm->sedtr[b][k][FunctGroupArray[sp].totNTracers[0]] * bm->boxes[b].sm.dz[k];
@@ -382,7 +382,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 						break;
 					default:
 						/* Do nothing */
-						quit("%d not handled\n", FunctGroupArray[sp].invert_type);
+						quit("%d not handled\n", FunctGroupArray[sp].groupType);
 						break;
 					}
 
@@ -451,7 +451,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 					if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isDetritus == FALSE) {
 
-						switch (FunctGroupArray[sp].habitat_type) {
+						switch (FunctGroupArray[sp].habitatType) {
 						case WC:
 							biolprod[sp][b] += bm->diagnost[b][FunctGroupArray[sp].prodnTracers[0]] * (-1.0 * bm->boxes[b].botz);
 							break;
@@ -468,7 +468,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 					if (FunctGroupArray[sp].isVertebrate == FALSE && (FunctGroupArray[sp].isPredator == TRUE || FunctGroupArray[sp].isBacteria == TRUE)) {
 
-						switch (FunctGroupArray[sp].habitat_type) {
+						switch (FunctGroupArray[sp].habitatType) {
 						case WC:
 							bioleat[sp][b] += bm->diagnost[b][FunctGroupArray[sp].GrazingTracers[0]] * (-1.0 * bm->boxes[b].botz);
 							break;

@@ -481,7 +481,7 @@ void readAssessmentParamsXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 		if (FunctGroupArray[sp].isFished == TRUE) {
 
 			check_assess += (int)(FunctGroupArray[sp].speciesParams[assess_flag_id]);
-			switch (FunctGroupArray[sp].groupType) {
+			switch (FunctGroupArray[sp].groupAgeType) {
 			case AGE_STRUCTURED_BIOMASS: /* intentional fall though */
 			case BIOMASS:
 				/* So far only doing estimates for vertebrate species */
@@ -513,7 +513,7 @@ void readAssessmentParamsXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 
 	/* Check data stream fidelity */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if ((FunctGroupArray[sp].invert_type != BIRD && FunctGroupArray[sp].invert_type != MAMMAL)) {
+		if ((FunctGroupArray[sp].groupType != BIRD && FunctGroupArray[sp].groupType != MAMMAL)) {
 			dataid = (int) (FunctGroupArray[sp].speciesParams[assessDataStream_id]);
 			if (dataid == survey_id)
 				warn("Data stream for assessment of %s set to survey - how get survey CPUE estimate? Better to reset and use commercial for now\n",

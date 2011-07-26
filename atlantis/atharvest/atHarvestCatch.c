@@ -185,7 +185,7 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int nf, double B
 			bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, bm->SP_FISHERYprms[sp][nf][mFC_id] / 86400.0, bm->SP_FISHERYprms[sp][nf][mFC_scale_id], mFC);
 	}
 
-	if (FunctGroupArray[sp].groupType == AGE_STRUCTURED || FunctGroupArray[sp].groupType == AGE_STRUCTURED_BIOMASS) {
+	if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 		if (chrt < mFC_start_age)
 			/* Actually too young to be caught so don't apply the mortality here */
 			mFC = 0;
@@ -459,7 +459,7 @@ double Get_Catch_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double 
 	addlsm = Get_addlsm_Scale(bm, sp, nf, addlsm, addsigma, *sel_curve, li);
 
 	/* Make sure use logistic curve for nets interacting with large mammals */
-//	if(FunctGroupArray[sp].groupType == MAMMAL){
+//	if(FunctGroupArray[sp].groupAgeType == MAMMAL){
 //		*sel_curve = 2;
 //	}
 
@@ -469,7 +469,7 @@ double Get_Catch_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double 
 //		*sel_curve = 2;
 //	}
 
-	if (FunctGroupArray[sp].invert_type == MAMMAL){
+	if (FunctGroupArray[sp].groupType == MAMMAL){
 		*sel_curve = 2;
 	}
 

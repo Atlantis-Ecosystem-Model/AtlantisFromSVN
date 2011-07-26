@@ -741,7 +741,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 
 
 	if (bm->debug == debug_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
-		if (FunctGroupArray[guildcase].groupType == AGE_STRUCTURED_BIOMASS && chrt == 0)
+		if (FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED_BIOMASS && chrt == 0)
 			sprintf(code, "j%s", FunctGroupArray[guildcase].groupCode);
 		else
 			sprintf(code, "%s", FunctGroupArray[guildcase].groupCode);
@@ -846,7 +846,7 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, double SN, 
 	int prey, preyage, boxin, chrtstage, preychrt, /*maxstock_id, */prey_stock_type, preystock, diff, relk;
 	char code[100];
 
-	if (FunctGroupArray[guildcase].groupType == AGE_STRUCTURED_BIOMASS && chrt == 0)
+	if (FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED_BIOMASS && chrt == 0)
 		sprintf(code, "j%s", FunctGroupArray[guildcase].groupCode);
 	else
 		sprintf(code, "%s", FunctGroupArray[guildcase].groupCode);
@@ -1235,18 +1235,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 							FunctGroupArray[sp].preyEaten[0][habitat] += GRAZEinfo[sp][habitat];
 							FunctGroupArray[sp].preyEatenGlobal[0][level_id][habitat] += GRAZEinfo[sp][habitat];
 						}
-						switch(level_id) {
-							case WC:
-								biomass_correction =  bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[WC];
-								break;
-							case SED:
-								biomass_correction = bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED];
-								break;
-							case EPIFAUNA:
-								biomass_correction = bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
-								break;
-						}
-
+						biomass_correction = Get_Biomass_Correction(bm, sp, level_id);
 						bm->calcMnumPerPred[sp][guildcase][current_id] += (GRAZEinfo[sp][habitat] * biomass_correction);
 
 						/*
@@ -1434,7 +1423,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
 			if (FunctGroupArray[i].isPrimaryProducer == TRUE) {
 				/* if this prey is epibenthic scale to get units in m^2 not m^3*/
-				if (FunctGroupArray[i].habitat_type == EPIFAUNA)
+				if (FunctGroupArray[i].habitatType == EPIFAUNA)
 					sp_GrazePlant += spGRAZEinfo[i][habitat] / smLayerThick;
 				else
 					sp_GrazePlant += spGRAZEinfo[i][habitat];
@@ -1573,7 +1562,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 	else
 		do_debug = 0;
 
-	do_debug = 1;
+	//do_debug = 1;
 
 	if (do_debug && (bm->debug != debug_recruit) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox))) {
 		fprintf(llogfp, "day: %e, box: %d, layer %d\n", bm->dayt, bm->current_box, bm->current_layer);
@@ -1604,10 +1593,10 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 			}
 
 			/* Calculate the plankton value */
-			if (FunctGroupArray[species].invert_type == LG_PHY ||
-					FunctGroupArray[species].invert_type == LG_ZOO ||
-					FunctGroupArray[species].invert_type == MED_ZOO ||
-					FunctGroupArray[species].invert_type == SM_ZOO) {
+			if (FunctGroupArray[species].groupType == LG_PHY ||
+					FunctGroupArray[species].groupType == LG_ZOO ||
+					FunctGroupArray[species].groupType == MED_ZOO ||
+					FunctGroupArray[species].groupType == SM_ZOO) {
 				plankton += localWCTracers[FunctGroupArray[species].totNTracers[0]];
 			}
 		}

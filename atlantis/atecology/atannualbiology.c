@@ -110,7 +110,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
 		/* Check that the group is on */
 		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
-			switch (FunctGroupArray[sp].groupType) {
+			switch (FunctGroupArray[sp].groupAgeType) {
 			case AGE_STRUCTURED:
 
 				/* Initialise the vertebrate spawning dates */
@@ -186,7 +186,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
 		/* Check that the group is on */
 		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
-			switch (FunctGroupArray[sp].groupType) {
+			switch (FunctGroupArray[sp].groupAgeType) {
 			case AGE_STRUCTURED:
 				/* Do nothing handled above */
 				break;
@@ -239,7 +239,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
 		/* Check that the group is on */
 		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
-			switch (FunctGroupArray[sp].groupType) {
+			switch (FunctGroupArray[sp].groupAgeType) {
 			case AGE_STRUCTURED:
 				/* Do nothing handled above*/
 				break;
@@ -285,7 +285,7 @@ static void Init_Mortality_Estimates(MSEBoxModel *bm) {
 	/* Re-initialise mortality array for biomass pool invertebrates */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		/* For biomass pool invertebrates store starting biomass */
-		if ((FunctGroupArray[sp].isVertebrate == FALSE) && (FunctGroupArray[sp].groupType == BIOMASS)) {
+		if ((FunctGroupArray[sp].isVertebrate == FALSE) && (FunctGroupArray[sp].groupAgeType == BIOMASS)) {
 			bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
 			bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
 			bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];

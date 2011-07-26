@@ -201,6 +201,8 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 				bm->TotCumBiCatch[sp][n] += bm->Catch[ij][sp][n][nl];
 				bm->CumCatch[sp][n][ij][nl] += bm->Catch[ij][sp][n][nl];
 
+//				if(bm->CumCatch[sp][n][ij][nl] > 0)
+//					fprintf(bm->logFile, "bm->CumCatch[%s][%s][ij][nl] = %e\n", FunctGroupArray[sp].groupCode,  FisheryArray[n].fisheryCode, bm->CumCatch[sp][n][ij][nl]);
 				//fprintf(bm->logFile, "bm->TripCatch[%s][%d] = %e\n", FunctGroupArray[sp].groupCode, n, bm->TripCatch[sp][n]);
 
 				/**
@@ -392,7 +394,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 			 still be zero as NUMS will be zero in this instance too	*/
 		Dens = NUMS / (bm->cell_vol + small_num);
 		Biom = Wgt * Dens;
-	} else if (FunctGroupArray[guildcase].habitat_type == EPIFAUNA) {
+	} else if (FunctGroupArray[guildcase].habitatType == EPIFAUNA) {
 		Biom = SC / wcLayerThick;
 		Wgt = 1;
 	} else {
@@ -1546,7 +1548,7 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 
 					/** Do vertebrate catches first **/
 					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-						switch (FunctGroupArray[sp].groupType) {
+						switch (FunctGroupArray[sp].groupAgeType) {
 						case AGE_STRUCTURED:
 							for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
 
@@ -1603,7 +1605,7 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 				FCpressure = bm->Effort[ij][nf] * vertdistrib / 86400.0;
 
 				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-					if (FunctGroupArray[n].habitat_type == EPIFAUNA) {
+					if (FunctGroupArray[n].habitatType == EPIFAUNA) {
 						pid = FunctGroupArray[sp].totNTracers[0];
 						spbiom = bm->boxes[ij].epi[pid];
 						/* Get catch per fishery */
@@ -1806,7 +1808,7 @@ void Harvest_Update_Total_Catch(MSEBoxModel *bm, double *FishTracers, int habita
 	/*** Update total catch and discards ***/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 
-		if (habitat == WC || (habitat == EPIFAUNA && (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].habitat_type != WC))) {
+		if (habitat == WC || (habitat == EPIFAUNA && (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].habitatType != WC))) {
 			if (FunctGroupArray[guild].isImpacted == TRUE) {
 				bm->totdiscards[guild] = 0;
 				for (nf = 0; nf < bm->K_num_fisheries; nf++) {
@@ -1835,7 +1837,7 @@ void Harvest_Update_Total_Catch(MSEBoxModel *bm, double *FishTracers, int habita
 	 */
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (habitat == WC || (habitat == EPIFAUNA && (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].habitat_type != WC))) {
+		if (habitat == WC || (habitat == EPIFAUNA && (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].habitatType != WC))) {
 			if (FunctGroupArray[guild].isFished == TRUE) {
 				for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 					/* Catch by fishery tracers */

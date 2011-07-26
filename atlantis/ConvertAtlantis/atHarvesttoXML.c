@@ -432,95 +432,100 @@ xmlNodePtr createHarvestParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileName,
 	free(fisheryCheck);
 	return newNode;
 }
-
-/**
- */
-xmlNodePtr createHarvestGroupParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent, int paramID, char *tag, char *regEx, char *comment, char *units,
-		int type, char *recommendedValue) {
-	char *speciesStr = NULL;
-	int buflen = STRLEN;
-	char ch, buf[STRLEN], seps[] = " ,\t\n";
-	char *varStr, *valuestr;
-	char tempBuf[STRLEN];
-	xmlNodePtr newNode;
-	regex_t regBuffer;
-	int guild;
-
-	at_compileRegExpression(&regBuffer, regEx);
-	if (verbose > 0)
-		printf("Reading in %s values\n", tag);
-
-	fseek(inputFP, 0L, 0);
-
-	/* Check to see if the parent node already exists
-	 * If not create the new node.
-	 * This allows for cases when we want to pre fill have values in the tree.
-	 * */
-
-	newNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, tag);
-	if (newNode == NULL)
-		newNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, parent, tag, comment, units, "");
-
-	while (fgets(buf, buflen, inputFP) != NULL) {
-
-		strcpy(tempBuf, buf);
-		ch = tempBuf[0];
-
-		if (ch == '#') {
-			continue;
-		}
-
-		if (!isalpha(ch)) {
-			continue;
-		}
-
-		if ((ch != '#') && (ch != ' ') && (ch != '\n') && (ch != '\t')) {
-			/* it's a parameter line */
-
-			//printf("buf = %s\n", tempBuf);
-			// Get the first token in the line.
-			varStr = strtok(tempBuf, seps);
-
-			//printf("varStr  = %s\n", varStr);
-			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
-
-				/* Get the speciesName. */
-				switch (paramID) {
-				case flagfish_id:
-				case access_thru_wc_id:
-				case tier_id:
-				case regionalSP_id:
-				case basketSP_id:
-				case basket_size_id:
-				case coType_id:
-					speciesStr = varStr + strlen(paramStrings[paramID]);
-					break;
-
-				default:
-					quit("createHarvestGroupParamXML: paramID not found = %d\n", paramID);
-
-				}
-
-				/* Get the groupCode */
-				guild = Util_Get_FG_Index(bm, speciesStr);
-				if (guild != -1) {
-
-					/* Get the next token. */
-					valuestr = strtok(NULL, seps);
-					/* Set the group attribute - if the node does not already exist it will be created */
-					Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, valuestr);
-				} else {
-					printf("paramStrings[%d] = %s\n", paramID, paramStrings[paramID]);
-					quit("createHarvestGroupParamXML: SpeciesString not recognised '%s'.\n varStr = %s\n", speciesStr, varStr);
-				}
-			}
-		}
-	}
-	regfree(&(regBuffer));
-	Util_XML_Add_Node_Property(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
-	Util_XML_Add_Node_Property(newNode, "AttributeRecommendedValue", recommendedValue);
-	return newNode;
-}
+//
+///**
+// */
+//xmlNodePtr createHarvestGroupParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP, xmlNodePtr parent, int paramID, char *tag, char *regEx, char *comment, char *units,
+//		int type, char *recommendedValue) {
+//	char *speciesStr = NULL;
+//	int buflen = STRLEN;
+//	char ch, buf[STRLEN], seps[] = " ,\t\n";
+//	char *varStr, *valuestr;
+//	char tempBuf[STRLEN];
+//	xmlNodePtr newNode;
+//	regex_t regBuffer;
+//	int guild;
+//	int *guildCheck = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, FALSE);
+//	int index = Util_XML_Get_Param_Index(speciesParamStructArray, tot_prms, paramID);
+//
+//	at_compileRegExpression(&regBuffer, regEx);
+//	if (verbose > 0)
+//		printf("Reading in %s values\n", tag);
+//
+//	fseek(inputFP, 0L, 0);
+//
+//	/* Check to see if the parent node already exists
+//	 * If not create the new node.
+//	 * This allows for cases when we want to pre fill have values in the tree.
+//	 * */
+//
+//	newNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, tag);
+//	if (newNode == NULL)
+//		newNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, parent, tag, comment, units, "");
+//
+//	while (fgets(buf, buflen, inputFP) != NULL) {
+//
+//		strcpy(tempBuf, buf);
+//		ch = tempBuf[0];
+//
+//		if (ch == '#') {
+//			continue;
+//		}
+//
+//		if (!isalpha(ch)) {
+//			continue;
+//		}
+//
+//		if ((ch != '#') && (ch != ' ') && (ch != '\n') && (ch != '\t')) {
+//			/* it's a parameter line */
+//
+//			//printf("buf = %s\n", tempBuf);
+//			// Get the first token in the line.
+//			varStr = strtok(tempBuf, seps);
+//
+//			//printf("varStr  = %s\n", varStr);
+//			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
+//
+//				/* Get the speciesName. */
+//				switch (paramID) {
+//				case flagfish_id:
+//				case access_thru_wc_id:
+//				case tier_id:
+//				case regionalSP_id:
+//				case basketSP_id:
+//				case basket_size_id:
+//				case coType_id:
+//					speciesStr = varStr + strlen(paramStrings[paramID]);
+//					break;
+//
+//				default:
+//					quit("createHarvestGroupParamXML: paramID not found = %d\n", paramID);
+//
+//				}
+//
+//				/* Get the groupCode */
+//				guild = Util_Get_FG_Index(bm, speciesStr);
+//				if (guild != -1) {
+//					guildCheck[guild] = TRUE;
+//					/* Get the next token. */
+//					valuestr = strtok(NULL, seps);
+//					/* Set the group attribute - if the node does not already exist it will be created */
+//					Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, valuestr);
+//				} else {
+//					printf("paramStrings[%d] = %s\n", paramID, paramStrings[paramID]);
+//					quit("createHarvestGroupParamXML: SpeciesString not recognised '%s'.\n varStr = %s\n", speciesStr, varStr);
+//				}
+//			}
+//		}
+//	}
+//	regfree(&(regBuffer));
+//
+//	/* Check that we read in all of the required values */
+//	Check_Species_Param(bm, fileName, index, paramID, guildCheck);
+//	Util_XML_Add_Node_Property(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+//	Util_XML_Add_Node_Property(newNode, "AttributeRecommendedValue", recommendedValue);
+//	return newNode;
+//}
 
 void Print_Fishery_Species_Param_Error(MSEBoxModel *bm, char *fileName, int paramID, int guild) {
 	fprintf(stderr, "\n\nERROR: Failed to find fishery species parameter %s in file %s for guild %s\n\n", bm->SP_FISHERYprmsName[paramID], fileName,
@@ -537,7 +542,7 @@ int Check_Fishery_Species_Param(MSEBoxModel *bm, char *fileName, int index, int 
 	switch (FisheryGroupParamsArray[index].paramType) {
 	case SP_AGE_STRUCTURED:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].isFished == TRUE && (FunctGroupArray[guild].groupType == AGE_STRUCTURED || FunctGroupArray[guild].groupType
+			if (FunctGroupArray[guild].isFished == TRUE && (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType
 					== AGE_STRUCTURED_BIOMASS))
 				if (guildCheck[guild] == FALSE)
 					Print_Fishery_Species_Param_Error(bm, fileName, paramID, guild);
@@ -887,15 +892,24 @@ void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Fixed proportion escape");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "size based");
 
-	createHarvestGroupParamXML(
+	createSpeciesParamXML(
 			bm,
+			fileName,
 			fp,
 			groupingNode,
 			access_thru_wc_id,
-			"GroupWCAccess",
-			"^flag_access_thru_wc_",
 			"Access identifier - whether a species can be accessed throughout the water column regardless of respective vertical distributions of fishery and group (1=yes, 0=no) ",
 			"", XML_TYPE_BOOLEAN,"0");
+
+//	createHarvestGroupParamXML(
+//				bm,
+//				fp,
+//				groupingNode,
+//				access_thru_wc_id,
+//				"GroupWCAccess",
+//				"^flag_access_thru_wc_",
+//				"Access identifier - whether a species can be accessed throughout the water column regardless of respective vertical distributions of fishery and group (1=yes, 0=no) ",
+//				"", XML_TYPE_BOOLEAN,"0");
 
 }
 

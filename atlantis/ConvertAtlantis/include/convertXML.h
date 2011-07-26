@@ -57,7 +57,7 @@ void createImpactedSpeciesXMLNodes(MSEBoxModel *bm,  xmlNodePtr parent);
 void FisheryLastXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr);
 void FisheriesNodeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr, char *paramStr);
 void createFisheryXMLNodes(MSEBoxModel *bm, xmlNodePtr parent);
-xmlNodePtr createHarvestGroupParamXML(MSEBoxModel *bm, FILE *inputFP, xmlNodePtr parent, int paramID, char *tag, char *regEx, char *comment, char *units,
+xmlNodePtr createHarvestGroupParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP, xmlNodePtr parent, int paramID, char *tag, char *regEx, char *comment, char *units,
 		int type, char *recommendedValue);
 xmlNodePtr createHarvestFisheryGroupParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr parent, int paramID, char *comment,
 		char *units, int type);

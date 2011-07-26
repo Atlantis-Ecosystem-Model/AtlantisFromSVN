@@ -100,7 +100,7 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 
 					} else {
 						if (FunctGroupArray[sp].isBacteria == FALSE) {
-							switch (FunctGroupArray[sp].invert_type) {
+							switch (FunctGroupArray[sp].groupType) {
 							case LG_PHY:
 							case SM_PHY:
 							case MICROPHTYBENTHOS:
@@ -260,7 +260,7 @@ void Calc_Total_PP(MSEBoxModel *bm, int z) {
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isAssessed == TRUE && FunctGroupArray[sp].isDetritus == FALSE) {
-			if (FunctGroupArray[sp].isPredator == FALSE || FunctGroupArray[sp].invert_type == DINOFLAG) {
+			if (FunctGroupArray[sp].isPredator == FALSE || FunctGroupArray[sp].groupType == DINOFLAG) {
 				totPP += prodnetwk[sp + 1][0][z];
 			}
 		}

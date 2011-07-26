@@ -19,26 +19,29 @@
 #include <sjwlib.h>
 #include "atecology.h"
 
+
+
+
+
 /**
  * \brief Calculate the Refractory Detritus flux.
  *
  *
  */
-void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo) {
+void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, BoxLayerValues *boxLayerInfo) {
 
 	int guild, cohort;
 	double gain, loss;
 
-	switch (processType) {
+	switch (habitatType) {
 	case WC:
 		gain = 0.0;
 		loss = 0.0;
 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].invert_type == LAB_DET || FunctGroupArray[guild].invert_type == REF_DET || FunctGroupArray[guild].invert_type == PL_BACT) {
+			if (FunctGroupArray[guild].groupType == LAB_DET || FunctGroupArray[guild].groupType == REF_DET || FunctGroupArray[guild].groupType == PL_BACT) {
 				gain += FunctGroupArray[guild].prodnDR[0] ;
 				loss += FunctGroupArray[guild].remin + FunctGroupArray[guild].solDON + FunctGroupArray[guild].uptakeDR;
-				//fprintf(bm->logFile, "DLprodnDR = %.20e\n", FunctGroupArray[guild].prodnDR[0] );
 			}
 		}
 
@@ -51,15 +54,13 @@ void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, Box
 
 		boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][gain_id] = gain + boxLayerInfo->DetritusProd[wc_id][DRdet_id];
 		boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][loss_id] = loss + boxLayerInfo->DetritusLost[wc_id][DRdet_id];
-//		fprintf(bm->logFile, "boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][gain_id] = %.20e\n", boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][gain_id]);
-//		fprintf(bm->logFile, "boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][loss_id] = %.20e\n", boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][loss_id]);
 
 		break;
 	case SED:
 		gain = 0.0;
 		loss = 0.0;
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].invert_type == LAB_DET || FunctGroupArray[guild].invert_type == REF_DET || FunctGroupArray[guild].invert_type
+			if (FunctGroupArray[guild].groupType == LAB_DET || FunctGroupArray[guild].groupType == REF_DET || FunctGroupArray[guild].groupType
 					== SED_BACT) {
 				gain += FunctGroupArray[guild].prodnDR[0] ;
 				loss += FunctGroupArray[guild].remin + FunctGroupArray[guild].solDON + FunctGroupArray[guild].uptakeDR;
@@ -117,12 +118,12 @@ void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, Box
  *
  *
  */
-void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo) {
+void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, BoxLayerValues *boxLayerInfo) {
 
 	int guild;
 	double loss;
 
-	switch (processType) {
+	switch (habitatType) {
 	case WC:
 		loss = FunctGroupArray[LabDetIndex].brokenDown + FunctGroupArray[pelagicBactIndex].uptakeDL;
 
@@ -142,7 +143,7 @@ void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLaye
 	case SED:
 		loss = 0.0;
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].invert_type == LAB_DET || FunctGroupArray[guild].invert_type == SED_BACT) {
+			if (FunctGroupArray[guild].groupType == LAB_DET || FunctGroupArray[guild].groupType == SED_BACT) {
 				loss += FunctGroupArray[guild].brokenDown + FunctGroupArray[guild].uptakeDL;
 			}
 		}
@@ -189,14 +190,14 @@ void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLaye
  *
  *
  */
-void Carrion_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues *boxLayerInfo) {
+void Carrion_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, BoxLayerValues *boxLayerInfo) {
 
-	switch (processType) {
+	switch (habitatType) {
 	case WC:
 		boxLayerInfo->localWCFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] = boxLayerInfo->DetritusProd[wc_id][DCdet_id]
 				- FunctGroupArray[CarrionIndex].brokenDown - FunctGroupArray[CarrionIndex].preyEaten[0][WC];
 
-		fprintf(bm->logFile, "boxLayerInfo->localWCFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] = %e\n",boxLayerInfo->localWCFlux[FunctGroupArray[CarrionIndex].totNTracers[0]]);
+		//fprintf(bm->logFile, "boxLayerInfo->localWCFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] = %e\n",boxLayerInfo->localWCFlux[FunctGroupArray[CarrionIndex].totNTracers[0]]);
 
 		boxLayerInfo->DebugFluxInfo[CarrionIndex][WC][gain_id] = boxLayerInfo->DetritusProd[wc_id][DCdet_id];
 		boxLayerInfo->DebugFluxInfo[CarrionIndex][WC][loss_id] = FunctGroupArray[CarrionIndex].brokenDown
@@ -241,11 +242,11 @@ void Carrion_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, BoxLayerValues 
  *
  */
 
-void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
+void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) {
 
 	double gain, loss;
 
-	switch (processType) {
+	switch (habitatType) {
 	case WC:
 		gain = boxLayerInfo->DONremin + FunctGroupArray[LabDetIndex].remin + FunctGroupArray[RefDetIndex].remin
 				+ FunctGroupArray[pelagicBactIndex].releaseNH[0];
@@ -306,12 +307,12 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, Box
  *  \brief The Detrital Silica tracer flux calculation function.
  *
  */
-void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
+void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) {
 
 	int guild;
 	double Si_Flux, DSi;
 
-	switch (processType) {
+	switch (habitatType) {
 	case WC:
 		DSi = boxLayerInfo->localWCTracers[Det_Si_i];
 
@@ -319,7 +320,7 @@ void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int ind
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isSiliconDependant) {
 				Si_Flux += (FunctGroupArray[guild].mortality[0] + FunctGroupArray[guild].lysis[0]
-						+ FunctGroupArray[guild].preyEaten[0][processType]);
+						+ FunctGroupArray[guild].preyEaten[0][habitatType]);
 			}
 		}
 
@@ -334,7 +335,7 @@ void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int ind
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isSiliconDependant) {
 				Si_Flux += (FunctGroupArray[guild].mortality[0] + FunctGroupArray[guild].lysis[0]
-						+ FunctGroupArray[guild].preyEaten[0][processType]);
+						+ FunctGroupArray[guild].preyEaten[0][habitatType]);
 			}
 		}
 
@@ -362,9 +363,9 @@ void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int ind
  *  NO3_i
  *
  */
-void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
+void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) {
 
-	switch (processType) {
+	switch (habitatType) {
 	case WC:
 
 		boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] = FunctGroupArray[pelagicBactIndex].nitrif
@@ -395,12 +396,12 @@ void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxL
  *  Micronutrient flux is dependant on N flux minus uptake due to primary producers.
  *
  */
-void Micronutrient_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
+void Micronutrient_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) {
 
 	double gain = 0.0;
 
 	if (bm->flagmicro) {
-		switch (processType) {
+		switch (habitatType) {
 		case WC:
 			gain = (boxLayerInfo->localWCFlux[NH3_i] + FunctGroupArray[pelagicBactIndex].nitrif + boxLayerInfo->NutsLost[wc_id][NH_id]) * X_FeN;
 
@@ -451,9 +452,9 @@ void Micronutrient_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index
  *  \brief The DON tracer flux calculation function.
  *
  */
-void DON_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
+void DON_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) {
 
-	switch (processType) {
+	switch (habitatType) {
 	case WC:
 		boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] = FunctGroupArray[LabDetIndex].solDON
 				+ FunctGroupArray[RefDetIndex].solDON - boxLayerInfo->DONremin + FunctGroupArray[pelagicBactIndex].prodnDON;
@@ -481,13 +482,17 @@ void DON_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayer
  *  \brief The Oxygen tracer flux calculation function.
  *
  */
-void Oxygen_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
+void Oxygen_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) {
 
-	switch (processType) {
+	switch (habitatType) {
 	case WC:
 		boxLayerInfo->localWCFlux[Oxygen_i] = -X_ON * (boxLayerInfo->localWCFlux[NH3_i] + boxLayerInfo->localWCFlux[NO3_i]);
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = X_ON * (boxLayerInfo->localWCFlux[NH3_i]
 				+ boxLayerInfo->localWCFlux[NO3_i]);
+
+//		fprintf(bm->logFile, "boxLayerInfo->localWCFlux[NH3_i] = %.20e\n",boxLayerInfo->localWCFlux[NH3_i]);
+//		fprintf(bm->logFile, "boxLayerInfo->localWCFlux[NO3_i] = %.20e\n", boxLayerInfo->localWCFlux[NO3_i]);
+//		 fprintf(bm->logFile, "bm->atEcologyModule->tracerFlux[Oxygen_i] = %.20e\n", boxLayerInfo->localWCFlux[Oxygen_i]);
 
 		break;
 	case SED:
@@ -502,9 +507,15 @@ void Oxygen_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLa
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = X_ON * (boxLayerInfo->localWCFlux[NH3_i]
 				+ boxLayerInfo->localWCFlux[NO3_i]);
 
+//		fprintf(bm->logFile, "bm->atEcologyModule->tracerFlux[Oxygen_i] = %e\n", boxLayerInfo->localWCFlux[Oxygen_i]);
+
+
 		boxLayerInfo->localSEDFlux[Oxygen_i] += -X_ON * (boxLayerInfo->localSEDFlux[NH3_i] + boxLayerInfo->localSEDFlux[NO3_i]);
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = X_ON * (boxLayerInfo->localSEDFlux[NH3_i]
 				+ boxLayerInfo->localSEDFlux[NO3_i]);
+
+	//	fprintf(bm->logFile, "bm->atEcologyModule->sedFlux[Oxygen_i] = %e\n", boxLayerInfo->localSEDFlux[Oxygen_i]);
+
 
 		break;
 	}
@@ -514,11 +525,11 @@ void Oxygen_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLa
  *  \brief The Dissolved Silica tracer flux calculation function.
  *
  */
-void Dissolved_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo) {
+void Dissolved_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) {
 
 	double DSi;
 
-	switch (processType) {
+	switch (habitatType) {
 	case WC:
 		DSi = boxLayerInfo->localWCTracers[Det_Si_i];
 		boxLayerInfo->localWCFlux[Si_i] = r_DSi * DSi - boxLayerInfo->NutsLost[wc_id][Si_id];

@@ -399,6 +399,7 @@ int main(int argc, char *argv[]) {
 			Ecology_Update_Invert_Cohorts(&bm, logfp);
 			Ecology_Update_Vertebrate_Cohorts(&bm, logfp);
 
+
 			/* Update any scaled values such as growth rates */
 			Ecology_Update_Scaled_Values(&bm);
 
@@ -416,6 +417,7 @@ int main(int argc, char *argv[]) {
 
 			if (verbose > 1)
 				printf("Call migration of invertebrates\n");
+
 
 			/* Perform invertebrate migrations */
 			Ecology_Invert_Migration(&bm, bm.dt, logfp);
@@ -455,6 +457,7 @@ int main(int argc, char *argv[]) {
 		if (do_physics)
 			physics(&bm, newwctr, newsedtr, logfp);
 
+
 #ifdef _LINKCLAM
 		//if(do_CLAMLinkage){
 		//    CLAM_Check_Indicators(&bm);
@@ -474,6 +477,7 @@ int main(int argc, char *argv[]) {
 		/* Copy new values to MSEBoxModel */
 		memcpy(bm.wctr[0][0], newwctr[0][0], sizeof(double) * bm.nbox * bm.wcnz * bm.ntracer);
 		memcpy(bm.sedtr[0][0], newsedtr[0][0], sizeof(double) * bm.nbox * bm.sednz * bm.ntracer);
+
 
 		/* Perform any necessary vertical geometry adjustments */
 		vertgeom(&bm, logfp);
@@ -741,29 +745,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		quit("setupMSEBoxModel: Failed to load the model run parameter file %s\n", bm->runprmIfname);
 	}
 
-	/* Read the model run parameters */
-	//readRunParams(bm->runprmIfname, bm);
-
-//	/* Read in the functional group parameters */
-//	if (Util_Read_Functional_Group_XML(bm, bm->functionGroupIfname, logfp) == FALSE)
-//		quit("Failed to find functional group file\n");
-//
-//	/* Read in theFishery parameters */
-//	if (Util_Read_Fishery_Defs(bm, bm->fisheryIfname, logfp) == FALSE)
-//		quit("Failed to find Fishery definition file %s\n", bm->fisheryIfname);
-//
-//	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-//		if (FunctGroupArray[guild].isVertebrate == TRUE)
-//			FunctGroupArray[guild].groupType = AGE_STRUCTURED;
-//		else {
-//			if (FunctGroupArray[guild].numCohorts > 1) {
-//				FunctGroupArray[guild].groupType = AGE_STRUCTURED_BIOMASS;
-//			} else {
-//				FunctGroupArray[guild].groupType = BIOMASS;
-//			}
-//		}
-//	}
-//
 	/* Get Physiochemical properties */
 	Ecology_Assign_Physio_Chem(bm, logfp);
 

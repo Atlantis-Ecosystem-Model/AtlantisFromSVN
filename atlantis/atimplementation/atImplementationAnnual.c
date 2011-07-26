@@ -352,7 +352,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 								for (k = 0; k < bm->boxes[ij].nz; k++) { // loop through each layer in this box.
 									relk = k + diff;
 									for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-										switch (FunctGroupArray[guild].groupType) {
+										switch (FunctGroupArray[guild].groupAgeType) {
 										case AGE_STRUCTURED:
 											for (n = 0; n < FunctGroupArray[guild].numCohorts; n++) {
 												sn = FunctGroupArray[guild].structNTracers[n];
@@ -367,7 +367,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 											break;
 										case AGE_STRUCTURED_BIOMASS:
 										case BIOMASS:
-											if (FunctGroupArray[guild].invert_type != REF_DET && FunctGroupArray[guild].invert_type != LAB_DET) {
+											if (FunctGroupArray[guild].groupType != REF_DET && FunctGroupArray[guild].groupType != LAB_DET) {
 												for (n = 0; n < FunctGroupArray[guild].numCohorts; n++) {
 													pid = FunctGroupArray[guild].totNTracers[n];
 													biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area
@@ -394,14 +394,14 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 								/* Loop through each sediment layer */
 								for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
 									for (guild = 0;  guild < bm->K_num_tot_sp; guild++) {
-										switch (FunctGroupArray[guild].groupType) {
+										switch (FunctGroupArray[guild].groupAgeType) {
 										case AGE_STRUCTURED:
 										case AGE_STRUCTURED_BIOMASS:
 											/* Do nothing  - this is not yet supported.*/
 											break;
 										case BIOMASS:
 											//TODO: Fix this.
-											if (FunctGroupArray[guild].invert_type != LG_PHY && FunctGroupArray[guild].invert_type != SM_PHY) {
+											if (FunctGroupArray[guild].groupType != LG_PHY && FunctGroupArray[guild].groupType != SM_PHY) {
 
 												pid = FunctGroupArray[guild].totNTracers[0];
 												/* Calculate the biomass of this group in this cell */
@@ -417,7 +417,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 
 								/* The eipbenthic layer */
 								for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-									switch (FunctGroupArray[guild].groupType) {
+									switch (FunctGroupArray[guild].groupAgeType) {
 									case AGE_STRUCTURED:
 									case AGE_STRUCTURED_BIOMASS:
 										/* Do nothing  - this is not yet supported.*/

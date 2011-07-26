@@ -96,7 +96,7 @@ typedef enum
 	AGE_STRUCTURED,
 	AGE_STRUCTURED_BIOMASS,
 	BIOMASS
-}GROUP_TYPES;
+}GROUP_AGE_TYPES;
 
 typedef enum {
 	UNDEFINED = -1,
@@ -125,13 +125,8 @@ typedef enum {
     MICROPHTYBENTHOS,
     DINOFLAG,
     SEAGRASS,
-    NUM_INVERT_TYPES
-}INVERT_TYPES;
-
-typedef struct {
-    INVERT_TYPES invert_type;
-    char *str;
-}invertTypesStruct;
+    NUM_GROUP_TYPES
+}GROUP_TYPES;
 
 
 
@@ -200,7 +195,7 @@ typedef struct {
     int numCohorts;						/**< The number of age classes */
     int isVertebrate;					/**< TRUE if the group are vertebrates, FALSE if they are invertebrates */
     int isMobile;						/**< TRUE if the group can move out of current layer (either horizontally or vertically) using movement and migration code */
-    int sp_geo_move;					/**< TODO: Find out what this is about */
+    int sp_geo_move;					/**< True if the group can move horizontially */
     int isImpacted;						/**< True if the functional group is impacted by fishing.*/
     int isFished;						/**< True if the functional group is fished.*/
     int isTAC;							/**< True if the functional groups is under a TAC */
@@ -212,21 +207,21 @@ typedef struct {
 	int isBacteria;
 	int isInfauna;
 	int isEpiFauna;
-	int isPrimaryProducer;
-	int isMicroFauna;
-	int isMacroFauna;		/**< True if the group thieves catch */
-	int isOncePerDt;					/**< True if this functional group is only executed once per time step */
+	int isPrimaryProducer;				/**< True if the group is a primary producer. (SM_PHY, LG_PHY, PHYTOBEN, MICROPHTYBENTHOS, DINOFLAG, SEAGRASS) */
+	int isMicroFauna;					/**< True if the group is a micro fauna. This is used in the assessment code when calculating indicies. (SM_PHY, LG_PHY, DINOFLAG, LG_ZOO, MED_ZOO, SM_ZOO, SM_INF) */
+	int isMacroFauna;					/**< True if the group is a macro fauna. Also used ine assessment code. (vertebrate, LG_INF, CEP, PWN, SED_EP_FF, SED_EP_OTHER, MOB_EP_OTHER) */
+	int isOncePerDt;					/**< True if this functional group is only executed once per time step, This is determined by the groupType. Larger groups are just done once per timestep, small groups more than once. */
 	int isWCActiveOnly;					/**< True if a phytoplankton group - so mortality in watercolumn not stored in diagnostics (as typically annoyed) */
-	int isDetritus;						/**< true if the group is either DR. DL or DC*/
-	int isDetritusEater;				/**< true if the group eats DR or DL*/
-    int isSiliconDependant;            /**< If True then silicon is traced for this group */
+	int isDetritus;						/**< true if the group is either DR. DL or DC */
+	int isDetritusEater;				/**< true if the group eats DR or DL */
+    int isSiliconDependant;             /**< If True then silicon is traced for this group */
 	double secondNutrient;
     int    secondNutrientTracerIndex;
     int preyID;                         /**< This will be removed when the prey code is rewritten to standardise the group index values */
-    GROUP_TYPES groupType;
+    GROUP_AGE_TYPES groupAgeType;
 
-    HABITAT_TYPES habitat_type;	               /**< The functional group habitat type */
-    INVERT_TYPES invert_type;		        /**< If this is a group if inverts then what type of invert is it.
+    HABITAT_TYPES habitatType;	               /**< The functional group habitat type */
+    GROUP_TYPES groupType;		        /**< If this is a group if inverts then what type of invert is it.
 											This might be changed to allow for vert types if necessary */
     double Tcorr;	/** Temperature correction value for this functional group */
     int habitatCoeffs[3]; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
@@ -392,7 +387,7 @@ typedef struct {
     HABITAT_TYPES habitat_type;
 
     /** The rate of change function - this is used to calculate the flux of the tracer */
-    void (*ROCFunction)(MSEBoxModel *bm, FILE *llogfp, int processType, int index, BoxLayerValues *boxLayerInfo);
+    void (*ROCFunction)(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo);
 
 }PhysioChemStruct;
 PhysioChemStruct *PhysioChemArray;

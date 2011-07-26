@@ -198,7 +198,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 		relk = k + diff;
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if(FunctGroupArray[sp].speciesParams[flag_id]){
-				switch (FunctGroupArray[sp].groupType) {
+				switch (FunctGroupArray[sp].groupAgeType) {
 				case AGE_STRUCTURED:
 					fished_chrt = (int) (FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
 					if (fished_chrt < (FunctGroupArray[sp].numCohorts / 2))
@@ -276,7 +276,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 					break;
 				case BIOMASS:
 
-					if (FunctGroupArray[sp].invert_type != REF_DET && FunctGroupArray[sp].invert_type != LAB_DET) {
+					if (FunctGroupArray[sp].groupType != REF_DET && FunctGroupArray[sp].groupType != LAB_DET) {
 						pid = FunctGroupArray[sp].totNTracers[0];
 						biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
 
@@ -298,11 +298,11 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 					break;
 				}
 			}
-//			if(!FunctGroupArray[sp].speciesParams[flag_id]){
-//				if(bm->totbiom[sp] > bm->min_pool){
-//					quit("Non zero biomass for group %s (%s)\n", FunctGroupArray[sp].name, FunctGroupArray[sp].groupCode);
-//				}
-//			}
+			if(!FunctGroupArray[sp].speciesParams[flag_id]){
+				if(bm->totbiom[sp] > bm->min_pool){
+					quit("Non zero biomass for group %s (%s)\n", FunctGroupArray[sp].name, FunctGroupArray[sp].groupCode);
+				}
+			}
 		}
 
 
@@ -333,7 +333,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 		for (k = 0; k < bm->boxes[ij].sm.nz; k++) { // Loop through each sediment layer
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if(FunctGroupArray[sp].habitatCoeffs[SED] > 0){
-					switch (FunctGroupArray[sp].groupType) {
+					switch (FunctGroupArray[sp].groupAgeType) {
 					case AGE_STRUCTURED:
 						/* Do nothing  - this is not yet supported.*/
 						break;
@@ -342,7 +342,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 						break;
 					case BIOMASS:
 						//TODO: Fix this.
-						if (FunctGroupArray[sp].invert_type != LG_PHY && FunctGroupArray[sp].invert_type != SM_PHY) {
+						if (FunctGroupArray[sp].groupType != LG_PHY && FunctGroupArray[sp].groupType != SM_PHY) {
 
 							pid = FunctGroupArray[sp].totNTracers[0];
 							/* Calculate the biomass of this group in this cell */
@@ -369,8 +369,8 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 		/* The eipbenthic layer */
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if (FunctGroupArray[sp].habitat_type == EPIFAUNA){
-				switch (FunctGroupArray[sp].groupType) {
+			if (FunctGroupArray[sp].habitatType == EPIFAUNA){
+				switch (FunctGroupArray[sp].groupAgeType) {
 				case AGE_STRUCTURED:
 					/* Do nothing  - this is not yet supported.*/
 					break;

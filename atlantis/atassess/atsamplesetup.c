@@ -695,7 +695,7 @@ void Assess_Free(MSEBoxModel *bm) {
 /**
  * \brief Populate the ErrorStructure for the given invert_type with the given values.
  */
-static void Set_Species_Biased_Value(ErrorStructure *spErrorStructure, INVERT_TYPES type, int flag, double WC_k_avg_bb, double WC_k_var_bb,
+static void Set_Species_Biased_Value(ErrorStructure *spErrorStructure, GROUP_TYPES type, int flag, double WC_k_avg_bb, double WC_k_var_bb,
 		double SED_k_avg_bb, double SED_k_var_bb, double k_avg_pp, double k_var_pp, double k_avg_eat, double k_var_eat) {
 
 	spErrorStructure[type].spErrorStructureFlag = flag;
@@ -714,7 +714,7 @@ static void Set_Species_Biased_Value(ErrorStructure *spErrorStructure, INVERT_TY
  */
 static void Setup_Biased_Sample_Values(MSEBoxModel *bm, FILE *llogfp) {
 
-	spErrorStructure = (ErrorStructure *) malloc(sizeof(ErrorStructure) * NUM_INVERT_TYPES);
+	spErrorStructure = (ErrorStructure *) malloc(sizeof(ErrorStructure) * NUM_GROUP_TYPES);
 
 	Set_Species_Biased_Value(spErrorStructure, LG_PHY, flaginvpbiom, k_avgphytl, k_varphytl, 0, 0, k_avgpelpp, k_varpelpp, 0, 0);
 	Set_Species_Biased_Value(spErrorStructure, SM_PHY, flaginvpbiom, k_avgphyts, k_varphyts, 0, 0, k_avgpelpp, k_varpelpp, 0, 0);
