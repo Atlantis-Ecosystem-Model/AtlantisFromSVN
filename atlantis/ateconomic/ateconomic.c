@@ -32,6 +32,7 @@
 #include <atEconomic.h>
 
 void Economic_Output_Temporal_Catches(MSEBoxModel *bm);
+void Economic_Output_ExpectedCatchPerMonth(MSEBoxModel *bm);
 
 /**
  *
@@ -208,6 +209,7 @@ void Economics(MSEBoxModel *bm, FILE *llogfp) {
 
 		/* Write out monthly catches */
 		Economic_Output_Temporal_Catches(bm);
+		Economic_Output_ExpectedCatchPerMonth( bm );
 
 		/* Reinit the arrays */
 		for (nf = 0; nf < bm->K_num_fisheries; nf++) {

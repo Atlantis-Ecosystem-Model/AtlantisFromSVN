@@ -70,6 +70,9 @@ static FILE *tradematrixfp;
 /* Monthly catch reporting output file*/
 static FILE *tempcatchfp;
 
+/* Expected catch per month output file */
+static FILE *expectedcatchpermonthfp;
+
 /* Static function declarations */
 static FILE * Init_Econ_Ind_File(MSEBoxModel *bm);
 static FILE * Init_Price_File(MSEBoxModel *bm);
@@ -82,6 +85,7 @@ static FILE * Init_Trades_File(MSEBoxModel *bm);
 static FILE * Init_Econ_Meas_File(MSEBoxModel *bm);
 static FILE * Init_Port_Meas_File(MSEBoxModel *bm);
 static FILE * Init_Temporal_Catch_File(MSEBoxModel *bm);
+static FILE * Init_Expected_CatchPerMonth_File(MSEBoxModel *bm);
 
 /* write out functions */
 static void Write_Econ_Ind(FILE *fid, MSEBoxModel *bm);
@@ -109,6 +113,7 @@ void Open_Econ_Indx_Files(MSEBoxModel *bm) {
 	anneconfp = Init_Econ_Meas_File(bm);
 	annportfp = Init_Port_Meas_File(bm);
 	tempcatchfp = Init_Temporal_Catch_File(bm);
+	expectedcatchpermonthfp = Init_Expected_CatchPerMonth_File(bm);
 }
 
 void Close_Econ_Indx_Files(MSEBoxModel *bm) {
@@ -123,6 +128,7 @@ void Close_Econ_Indx_Files(MSEBoxModel *bm) {
 	Util_Close_Output_File(quotaallocfp);
 	Util_Close_Output_File(tradematrixfp);
 	Util_Close_Output_File(tempcatchfp);
+	Util_Close_Output_File(expectedcatchpermonthfp);
 }
 
 /**
@@ -957,3 +963,79 @@ void Write_Temporal_Catches(FILE *fid, MSEBoxModel *bm) {
 
 	return;
 }
+
+FILE * Init_Expected_CatchPerMonth_File(MSEBoxModel *bm)
+{
+    FILE *fid;
+    char fname[BMSLEN];
+	int sp = 0;
+
+	/** Create filename **/
+	sprintf(fname,"%sExpectedCatchPerMonth.txt",bm->startfname);
+	printf("Creating %s\n",fname);
+
+    /** Create file **/
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+	quit("initExpectedCatchPerMonthFile: Can't open %s\n",fname);
+
+    /** Column definitions **/
+    fprintf(fid,"Time Fleet Subfleet Month");
+
+	/* Catches */
+    for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if (FunctGroupArray[sp].isFished == TRUE) {
+			fprintf(fid," ExpectedCatch-%s", FunctGroupArray[sp].groupCode);
+		}
+	}
+
+	fprintf(fid,"\n");
+
+    /* Return file pointer */
+    return(fid);
+}
+
+
+void Write_Expected_CatchPerMonth(FILE *fid, MSEBoxModel *bm)
+{
+    int sp = 0, nf = 0, ns = 0;
+	if( verbose > 1)
+		fprintf(stderr,"Write market performance measures\n");
+
+	/* Write catches */
+	for(nf=0; nf<bm->K_num_fisheries; nf++){
+		for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
+
+
+			/* Write time and fleet info */
+			fprintf(fid,"%e %s %d %d", bm->dayt, FisheryArray[nf].fisheryCode, ns, bm->MofY);
+
+			/* Monthly Catches */
+			for(sp=0; sp<bm->K_num_tot_sp; sp++){
+				if (FunctGroupArray[sp].isFished == TRUE) {
+					fprintf(fid," %e", bm->BlackBook[nf][ns][sp][bm->MofY][expect_id]);
+				}
+			}
+
+			fprintf(fid,"\n");
+		}
+	}
+
+	return;
+}
+
+void Economic_Output_ExpectedCatchPerMonth(MSEBoxModel *bm)
+{
+
+	if( verbose )
+		fprintf(stderr,"Writing realised monthly expected catchn");
+
+	/* Initialise files if necessary */
+	if( !expectedcatchpermonthfp)
+		expectedcatchpermonthfp = Init_Expected_CatchPerMonth_File(bm);
+
+	/* Write output */
+	Write_Expected_CatchPerMonth(expectedcatchpermonthfp, bm);
+
+	return;
+}
+
