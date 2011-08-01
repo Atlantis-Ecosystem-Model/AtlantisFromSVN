@@ -12,6 +12,20 @@
 #include <atlantisMem.h>
 #include <regex.h>
 
+#ifdef _WIN32
+	#ifdef ATLANTIS_SVN
+		#include "atlantisSVN.h"
+	#else
+		#define ATLANTIS_REVISION "Unknown"
+	#endif
+	#define FOLDER_SEP "\\"
+#else
+	#ifndef ATLANTIS_REVISION
+		#define ATLANTIS_REVISION "Unknown"
+	#endif
+	#define FOLDER_SEP "/"
+#endif
+
 /*Global variables */
 extern int verbose;
 extern int fishtest;
@@ -60,6 +74,8 @@ void Util_Copy_Change_Values(MSEBoxModel *bm, double **originalArray, double **n
 
 void Util_Usage(void);
 void Util_Free(MSEBoxModel *bm);
+FILE *Util_fopen(MSEBoxModel *bm, const char *name, const char *mode);
+int Util_ncopen(const char *destFolder, const char* name ,int mode);
 
 /* General useage subroutine prototypes */
 double Util_Lognorm_Distrib(double mu, double sigma, double x_b);

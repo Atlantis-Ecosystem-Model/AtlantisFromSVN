@@ -356,7 +356,7 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names) {
 		/* Nothing to do */
 	} else if (bm->use_tempfiles) {
 
-		if ((bm->tsinput.tempfid = sjw_ncopen(namet, NC_NOWRITE)) < 0)
+		if ((bm->tsinput.tempfid =  Util_ncopen("", namet, NC_NOWRITE)) < 0)
 			quit("open_tempsalt: Can't open temperature input data file %s\n", namet);
 
 		/* Inquire about this file */
@@ -449,7 +449,7 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names) {
 		/* Nothing to do */
 	} else if (bm->use_saltfiles) {
 
-		if ((bm->tsinput.saltfid = sjw_ncopen(names, NC_NOWRITE)) < 0)
+		if ((bm->tsinput.saltfid =  Util_ncopen("", names, NC_NOWRITE)) < 0)
 			quit("open_tempsalt: Can't open salinity input data file %s\n", namet);
 
 		/* Inquire about this file */

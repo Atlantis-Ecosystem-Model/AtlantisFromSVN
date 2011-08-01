@@ -588,9 +588,9 @@ FILE * initInputsFile(MSEBoxModel *bm) {
 	char *fname = "inputs.ts";
 	int n;
 
-	/* Create file */
-	if ((fp = fopen(fname, "w")) == NULL)
-		quit("initInputsFile: Can't open %s\n", fname);
+    /* Create file */
+    if( (fp=Util_fopen(bm, fname, "w")) == NULL )
+		quit("initInputsFile: Can't open %s\n",fname);
 
 	/* File title */
 	fprintf(fp, "# Total tracer inputs\n#\n");

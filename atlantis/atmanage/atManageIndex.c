@@ -147,8 +147,8 @@ FILE * Init_Performance_Measures_File(MSEBoxModel *bm) {
 	printf("Creating %s\n", fname);
 
 	/** Create file **/
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("initPMeasureFile: Can't open %s\n", fname);
+	if ((fid = Util_fopen(bm, fname, "w")) == NULL)
+		quit("Init_Performance_Measures_File: Can't open %s\n", fname);
 
 	/** Column definitions **/
 	fprintf(fid, "Time Fishery");

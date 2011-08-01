@@ -677,3 +677,67 @@ int at_compileRegExpression(regex_t *regBuffer, char *str) {
 	}
 	return 0;
 }
+
+
+/**
+ *	Open an Atlantis output file in the given destination folder.
+ *
+ */
+FILE	*Util_fopen(MSEBoxModel *bm, const char *name, const char *mode){
+	char fileName[BMSLEN];
+
+
+	sprintf(fileName, "%s%s", bm->destFolder, name);
+	return fopen(fileName,mode);
+}
+
+
+/**
+ *	\brief - Wrapper around the ncopen function to check that a file with the given filename
+ *	exists before ncopen is call.
+ *
+ *	@returns The FILE * pointer to the opened file.
+ *
+ *	@param name The name of the file to open
+ *	@param mode The netcdf mode to use when opening the file. See the ncopen documentation
+ *	for more information.
+ *
+ *
+ */
+int Util_ncopen(const char *destFolder, const char* name ,int mode){
+	int fp;
+	FILE *fileFp;
+	char fileName[BMSLEN];
+
+	sprintf(fileName, "%s%s", destFolder, name);
+	//sprintf(fileName, "%s",  name);
+
+	printf("fileName = %s\n",fileName);
+
+	/**
+	 *	Open the file to check that it exists if the mode is NC_NOWRITE.
+	 *	The netcdf library should return an error if the file
+	 *	does not exits but its spitting the dummy.
+	 *
+	 */
+	if(mode == NC_NOWRITE){
+		if((fileFp = fopen(fileName, "r")) == NULL)
+			quit("fopen: Can't open netcdf model input data file %s\n",fileName);
+		fclose(fileFp);
+		/* Open the file */
+		if( (fp=ncopen(fileName,mode)) < 0 )
+		   quit("Util_ncopen: Can't open netcdf model input data file %s\n",fileName);
+	}
+	else{
+		if( (fp=ncopen(fileName,mode)) < 0 ){
+			return -1;
+		}
+			//quit("Util_ncopen: Can't create netcdf model input data file %s\n",fileName);
+
+	}
+
+
+
+	return fp;
+}
+

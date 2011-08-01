@@ -2819,7 +2819,7 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm) {
 		readkeyprm_s(fp, "Larval0.name", netcdfFileName);
 
 		/* Open input netCDF file */
-		fid = sjw_ncopen(netcdfFileName, NC_NOWRITE);
+		fid = Util_ncopen("", netcdfFileName, NC_NOWRITE);
 
 		/* Inquire about this file */
 		ncinquire(fid, &ndims, &nvars, &ngatts, &recdim);

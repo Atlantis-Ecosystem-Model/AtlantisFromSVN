@@ -361,9 +361,9 @@ FILE * initExportFile(MSEBoxModel *bm) {
 	char *fname = "export.ts";
 	int n = 0;
 
-	/* Create file */
-	if ((fp = fopen(fname, "w")) == NULL)
-		quit("initExportFile: Can't open %s\n", fname);
+    /* Create file */
+    if( (fp=Util_fopen(bm, fname, "w")) == NULL )
+	quit("initExportFile: Can't open %s\n",fname);
 
 	/* File title */
 	fprintf(fp, "# Net mass changes for box 0, level 0 due to exchange\n#\n");

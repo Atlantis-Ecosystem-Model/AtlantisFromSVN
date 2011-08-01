@@ -728,9 +728,9 @@ static FILE * Init_VirginBiom_File(MSEBoxModel *bm) {
 	sprintf(fname, "%sBiomIndx.txt", bm->startfname);
 	printf("Creating %s\n", fname);
 
-	/** Create file **/
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("initBiolVBiomFile: Can't open %s\n", fname);
+    /** Create file **/
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+        quit("Init_VirginBiom_File: Can't open %s\n",fname);
 
 	/** Column definitions **/
 	fprintf(fid, "Time ");
@@ -823,9 +823,9 @@ static FILE * Init_Regional_Biomass_File(MSEBoxModel *bm) {
 	sprintf(fname, "%sBiomReg.txt", bm->startfname);
 	printf("Creating %s\n", fname);
 
-	/** Create file **/
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("initBiolVBiomFile: Can't open %s\n", fname);
+    /** Create file **/
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+        quit("Init_Regional_Biomass_File: Can't open %s\n",fname);
 
 	/** Column definitions **/
 	fprintf(fid, "Time Reg ");
@@ -924,11 +924,11 @@ static FILE * Init_YOY_File(MSEBoxModel *bm) {
 	sprintf(fname, "%sYOY.txt", bm->startfname);
 	printf("Creating %s\n", fname);
 
-	/** Create file **/
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("initYOYFile: Can't open %s\n", fname);
+    /** Create file **/
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+        quit("Init_YOY_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time");
 
 	/* Active group names */
@@ -994,9 +994,9 @@ static FILE * Init_SSB_File(MSEBoxModel *bm) {
 	sprintf(fname, "%sSSB.txt", bm->startfname);
 	printf("Creating %s\n", fname);
 
-	/** Create file **/
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("initSSBFile: Can't open %s\n", fname);
+    /** Create file **/
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+        quit("Init_SSB_File: Can't open %s\n",fname);
 
 	/** Column definitions **/
 	fprintf(fid, "Time ");
@@ -1082,9 +1082,9 @@ static FILE * Init_MortEst_File(MSEBoxModel *bm) {
 	sprintf(fname, "%sMort.txt", bm->startfname);
 	printf("Creating %s\n", fname);
 
-	/** Create file **/
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Mort_File: Can't open %s\n", fname);
+    /** Create file **/
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+        quit("Init_MortEst_File: Can't open %s\n",fname);
 
 	/** Column definitions **/
 	fprintf(fid, "Time");
@@ -1190,9 +1190,9 @@ static FILE * Init_MortPerPredEst_File(MSEBoxModel *bm) {
 	sprintf(fname, "%sMortPerPred.txt", bm->startfname);
 	printf("Creating %s\n", fname);
 
-	/** Create file **/
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Mort_File: Can't open %s\n", fname);
+    /** Create file **/
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+        quit("Init_MortPerPredEst_File: Can't open %s\n",fname);
 
 	/** Column definitions **/
 	fprintf(fid, "Note rows are prey, columns are predators - all groups printed out as predator and prey for convenience (if not a consumer)\n");
@@ -1340,8 +1340,8 @@ static FILE * Init_DietCheck_File(MSEBoxModel *bm) {
 	printf("Creating %s\n", fname);
 
 	/** Create file **/
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("initDietCheckFile: Can't open %s\n", fname);
+	if ((fid = Util_fopen(bm, fname, "w")) == NULL)
+		quit("Init_DietCheck_File: Can't open %s\n", fname);
 
 	/** Column definitions **/
 	fprintf(fid, "Time Predator Habitat");

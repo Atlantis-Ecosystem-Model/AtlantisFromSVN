@@ -414,3 +414,4 @@ extern char *cohortStrings[];
 void Free_Functional_Group_Memory(MSEBoxModel *bm);
 void Free_Fishery_Def_Memory(MSEBoxModel *bm);
 void Output_Tracer_Arrays(MSEBoxModel *bm, FILE *llogfp);
+

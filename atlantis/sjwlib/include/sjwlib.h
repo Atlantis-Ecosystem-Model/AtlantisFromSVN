@@ -100,7 +100,6 @@ int	    nc_varid(int cdfid, const char* name);
 int     ncvarfind(int fid, int nvdims, int *vdims, char *attr, char *attval, int *list);
 int     ncvarsize(int fid, int vid);
 void    ncvarread(int fid, char *name, int size, long *start, long *count, void *buf);
-int		sjw_ncopen(const char* name ,int mode);
 double  decay_forward(double c,double k,double dt);
 double  decay_centered(double c,double k,double dt);
 double  decay_backward(double c,double k,double dt);

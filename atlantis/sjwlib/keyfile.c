@@ -394,6 +394,7 @@ int time_sec_param(FILE *fp, char *key, double *val)
     return(1);
 }
 
+
 #if 0
 /* scanf-like routine which matches a key at the start of
   * the line * before doing the read.

@@ -63,7 +63,7 @@ void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm, FILE *llogfp)
     bm->ncIfdump = dump;
 
     /* Open input netCDF file */
-    fid = sjw_ncopen(name,NC_NOWRITE);
+    fid =  Util_ncopen("", name,NC_NOWRITE);
 
     /* Get global attribute strings */
     ncattget(fid,NC_GLOBAL,"title",bm->title);

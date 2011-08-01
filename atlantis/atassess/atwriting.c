@@ -552,8 +552,8 @@ FILE *Init_Stock_File(MSEBoxModel *bm, char *fileName) {
 	FILE *fid;
 
 	/* Create file */
-	if ((fid = fopen(fileName, "w")) == NULL)
-		quit("initStNumsFile: Can't open %s\n", fileName);
+	if ((fid = Util_fopen(bm,fileName, "w")) == NULL)
+		quit("Init_Stock_File: Can't open %s\n", fileName);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone ");
@@ -617,9 +617,9 @@ void Write_StockNums(FILE *fid, MSEBoxModel *bm, int ij, int id) {
 FILE * Init_EP_File(MSEBoxModel *bm, char *fname) {
 	FILE *fid;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_EP_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_EP_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone ");
@@ -670,9 +670,9 @@ void Write_StockEP(FILE *fid, MSEBoxModel *bm, int ij, int id) {
 FILE *Init_StockSize_File(MSEBoxModel *bm, char *fname) {
 	FILE *fid;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_StockSize_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_StockSize_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone ");
@@ -723,9 +723,9 @@ void Write_StockSize(FILE *fid, MSEBoxModel *bm, int ij, int id) {
 FILE *Init_StockCatch_File(MSEBoxModel *bm, char *fname) {
 	FILE *fid;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_StockCatch_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_StockCatch_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone ");
@@ -784,9 +784,9 @@ void Write_StockF(FILE *fid, MSEBoxModel *bm, int ij, int id) {
 FILE *Init_Individ_File(MSEBoxModel *bm, char *fname) {
 	FILE *fid;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("initIndividFile: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Individ_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone Species Bin Weight NumStock NumCatch Biom Discards q condn #\n");
@@ -845,9 +845,9 @@ void Write_Individs(FILE *fid, MSEBoxModel *bm, int ij, int id) {
 FILE * Init_Age_File(MSEBoxModel *bm, char *fname) {
 	FILE *fid;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Age_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Age_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone Species Age Bin0 Bin1 Bin2 Bin3 Bin4 Bin5 Bin6 Bin7 Bin8 Bin9 Bin10 #\n");
@@ -905,9 +905,9 @@ void Write_Ages(FILE *fid, MSEBoxModel *bm, int ij, int id) {
 FILE * Init_Phys_File(MSEBoxModel *bm, char *fname) {
 	FILE *fid;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("initPhysFile: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Phys_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone Salt LightWc LightSed O2 DON DIN Chla nitrif denitrif #\n");
@@ -957,9 +957,9 @@ FILE * Init_Biom_File(MSEBoxModel *bm, char *fname) {
 	int sp;
 	FILE *fid;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Biom_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Biom_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone ");
@@ -1036,9 +1036,9 @@ FILE *Init_Catch_File(MSEBoxModel *bm, char *fname) {
 	int sp;
 	FILE *fid;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Catch_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Catch_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone ");
@@ -1115,9 +1115,9 @@ FILE *Init_Prod_File(MSEBoxModel *bm, char *fname) {
 	int sp;
 	FILE *fid;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Prod_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Prod_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone ");
@@ -1176,9 +1176,9 @@ FILE * Init_Eat_File(MSEBoxModel *bm, char *fname) {
 	int sp;
 	FILE *fid;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Eat_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Eat_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone ");
@@ -1278,7 +1278,7 @@ FILE * Init_InDiet_File(MSEBoxModel *bm, char *fname) {
 	FILE *fid;
 
 	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
+	if ((fid = Util_fopen(bm, fname, "w")) == NULL)
 		quit("Init_InDiet_File: Can't open %s\n", fname);
 
 	/* Column definitions */
@@ -1314,9 +1314,9 @@ void Write_InDiets(FILE *fid, MSEBoxModel *bm, int ij, double ****indiet) {
 FILE * Init_OffDiet_File(MSEBoxModel *bm, char *fname) {
 	FILE *fid;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_OffDiet_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_OffDiet_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Location ");
@@ -1352,9 +1352,9 @@ void Write_OffDiets(FILE *fid, MSEBoxModel *bm, int ij, double ****offdiet) {
 FILE * Init_TL_File(MSEBoxModel *bm, char *fname) {
 	FILE *fid;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_TL_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_TL_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Location ");
@@ -1420,9 +1420,9 @@ void Write_TLs(FILE *fid, MSEBoxModel *bm, int ij, double ***tl) {
 FILE * Init_Discard_File(MSEBoxModel *bm, char *fname) {
 	FILE *fid;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Discard_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Discard_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone DiscardRate#\n");
@@ -1468,9 +1468,9 @@ FILE * Init_Pbr_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char *fname = "pbrindex.txt";
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Pbr_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Pbr_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone ");
@@ -1530,9 +1530,9 @@ void Write_Pbrs(FILE *fid, MSEBoxModel *bm, int ij) {
 FILE *Init_Binbiom_File(MSEBoxModel *bm, char *fname) {
 	FILE *fid;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Binbiom_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Binbiom_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid,
@@ -1583,9 +1583,9 @@ void Write_Binbioms(FILE *fid, MSEBoxModel *bm, int ij) {
 FILE * Init_Binabund_File(MSEBoxModel *bm, char *fname) {
 	FILE *fid;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Binabund_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Binabund_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid,
@@ -1637,9 +1637,9 @@ FILE * Init_Abc_File(MSEBoxModel *bm) {
 	int j = 0;
 	int index;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Abc_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Abc_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone");
@@ -1737,9 +1737,9 @@ FILE * Init_Cvt_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char *fname = "cvtindex.txt";
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Cvt_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Cvt_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone CVt #\n");
@@ -1786,9 +1786,9 @@ void Write_Cvts(FILE *fid, MSEBoxModel *bm, int ij) {
 FILE * Init_Div_File(MSEBoxModel *bm, char *fname) {
 	FILE *fid;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Div_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Div_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone GroupDiv FnDiv #\n");
@@ -1837,9 +1837,9 @@ FILE * Init_Hab_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char *fname = "habindex.txt";
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Hab_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Hab_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone inf/epi totepi #\n");
@@ -1889,9 +1889,9 @@ FILE * Init_Fledge_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char *fname = "fledgeindex.txt";
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Fledge_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Fledge_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone ");
@@ -1963,9 +1963,9 @@ FILE * Init_Monbet_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char *fname = "monbetindex.txt";
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Monbet_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Monbet_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone Chl DIN #\n");
@@ -2014,9 +2014,9 @@ FILE * Init_Pd_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char *fname = "pdindex.txt";
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Pd_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Pd_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone pd fpfv fpfvfd pdcat fpfvcat fpfvfdcat #\n");
@@ -2067,9 +2067,9 @@ FILE * Init_Nppb_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char *fname = "nppbindex.txt";
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Nppb_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Nppb_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone NppB #\n");
@@ -2116,9 +2116,9 @@ void Write_Nppbs(FILE *fid, MSEBoxModel *bm, int ij) {
 FILE * Init_Avgtl_File(MSEBoxModel *bm, char *fname) {
 	FILE *fid;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Avgtl_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Avgtl_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone avgtlcat avgtl avgtlcatstat avgtlstat avgtlcatvert avgtlcatvertstat avgtlvert avgtlvertstat #\n");
@@ -2166,9 +2166,9 @@ void Write_Avgtls(FILE *fid, MSEBoxModel *bm, int ij) {
 FILE * Init_TrophSpectra_File(MSEBoxModel *bm, char *fname) {
 	FILE *fid;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_TrophSpectra_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_TrophSpectra_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone StaticTL bin1 bin15 bin2 bin25 bin3 bin35 bin4 bin45 bin5 bin55 bin6 bin65 bin7 bin75 bin8 bin85 bin9 bin95 bin10 #\n");
@@ -2221,9 +2221,9 @@ FILE * Init_PopFract_File(MSEBoxModel *bm, char *fname) {
 	int i;
 	FILE *fid;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_PopFract_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_PopFract_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone ");
@@ -2287,9 +2287,9 @@ void Write_PopFracts(FILE *fid, MSEBoxModel *bm, int ij) {
 FILE * Init_Netwk_File(MSEBoxModel *bm, char *fname) {
 	FILE *fid;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Netwk_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Netwk_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone totcons totprod totbiom totex totresp totflowdet totpp totim #\n");
@@ -2337,9 +2337,9 @@ void Write_NetwkInfos(FILE *fid, MSEBoxModel *bm, int ij) {
 FILE * Init_Soi_File(MSEBoxModel *bm, char *fname) {
 	FILE *fid;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Soi_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Soi_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone soi #\n");
@@ -2387,9 +2387,9 @@ FILE * Init_Oi_File(MSEBoxModel *bm, char *fname) {
 	FILE *fid;
 	int pred;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Oi_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Oi_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Location ");
@@ -2461,7 +2461,7 @@ FILE * Init_Mort_File(MSEBoxModel *bm) {
 	int pred;
 
 	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
+	 if( (fid=Util_fopen(bm, fname, "w")) == NULL )
 		quit("initmortFile: Can't open %s\n", fname);
 
 	/* Column definitions */
@@ -2540,9 +2540,9 @@ FILE * Init_Tot_Biom_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char *fname = "totbiomindex.txt";
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Tot_Biom_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Tot_Biom_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone inv_totbiom vert_totbiom tot_totbiom_nodetrit #\n");
@@ -2591,9 +2591,9 @@ FILE * Init_MaxL_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char *fname = "maxlinfo.txt";
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_MaxL_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_MaxL_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Time Zone fixed var avg #\n");
@@ -2689,9 +2689,9 @@ FILE * initAssessFile(MSEBoxModel *bm) {
 	char *fname = "assessinfo.txt";
 	int i;
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("initAssessFile: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("initAssessFile: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Prm2 stands for different things in different models\n");
@@ -2769,9 +2769,9 @@ FILE * Init_Rand_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char *fname = "rand_num_log.txt";
 
-	/* Create file */
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Rand_File: Can't open %s\n", fname);
+    /* Create file */
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Rand_File: Can't open %s\n",fname);
 
 	/* Column definitions */
 	fprintf(fid, "#Random numbers used in run of Atlantis");

@@ -137,7 +137,7 @@ FILE * initAnnBrokenStickFile(MSEBoxModel *bm)
 	printf("Creating %s\n",fname);
 
     /** Create file **/
-    if( (fid=fopen(fname,"w")) == NULL )
+    if( (fid=Util_fopen(bm, fname,"w")) == NULL )
     	quit("initAnnBrokenStickFile: Can't open %s\n",fname);
 
     /** Column definitions **/

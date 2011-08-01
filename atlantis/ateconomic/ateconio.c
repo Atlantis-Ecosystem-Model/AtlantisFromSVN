@@ -159,9 +159,9 @@ FILE * Init_Econ_Ind_File(MSEBoxModel *bm) {
 	sprintf(fname, "%sEconSubIndx.txt", bm->startfname);
 	printf("Creating %s\n", fname);
 
-	/** Create file **/
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Econ_Meas_File: Can't open %s\n", fname);
+    /** Create file **/
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Econ_Meas_File: Can't open %s\n",fname);
 
 	/** Column definitions **/
 	fprintf(fid, "Time Fishery Subfleet");
@@ -238,9 +238,9 @@ FILE * Init_Effort_Schedule_File(MSEBoxModel *bm) {
 	sprintf(fname, "%sEffortSchedIndx.txt", bm->startfname);
 	printf("Creating %s\n", fname);
 
-	/** Create file **/
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Effort_Schedule_File: Can't open %s\n", fname);
+    /** Create file **/
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+	quit("Init_Effort_Schedule_File: Can't open %s\n",fname);
 
 	/** Column definitions **/
 	fprintf(fid, "Time Fishery Subfleet Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\n");
@@ -262,9 +262,9 @@ FILE * Init_Real_Effort_Schedule_File(MSEBoxModel *bm) {
 	sprintf(fname, "%sRealEffortSchedIndx.txt", bm->startfname);
 	printf("Creating %s\n", fname);
 
-	/** Create file **/
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Real_Effort_Schedule_File: Can't open %s\n", fname);
+    /** Create file **/
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+	quit("Init_Real_Effort_Schedule_File: Can't open %s\n",fname);
 
 	/** Column definitions **/
 	fprintf(fid, "Time Fishery Subfleet Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\n");
@@ -365,9 +365,9 @@ FILE * Init_Trades_File(MSEBoxModel *bm) {
 	sprintf(fname, "%sTradeIndx.txt", bm->startfname);
 	printf("Creating %s\n", fname);
 
-	/** Create file **/
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("initTradeFile: Can't open %s\n", fname);
+    /** Create file **/
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Trades_File: Can't open %s\n",fname);
 
 	/** Column definitions **/
 	fprintf(fid, "Time Group Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\n");
@@ -428,11 +428,11 @@ FILE * Init_Econ_Meas_File(MSEBoxModel *bm) {
 	sprintf(fname, "%sEconIndx.txt", bm->startfname);
 	printf("Creating %s\n", fname);
 
-	/** Create file **/
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Econ_Meas_File: Can't open %s\n", fname);
+    /** Create file **/
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Econ_Meas_File: Can't open %s\n",fname);
 
-	/** Column definitions **/
+    /** Column definitions **/
 	fprintf(fid, "Time Fishery");
 
 	/* Economic performance measures */
@@ -506,9 +506,9 @@ FILE * Init_Port_Meas_File(MSEBoxModel *bm) {
 	sprintf(fname, "%sPortIndx.txt", bm->startfname);
 	printf("Creating %s\n", fname);
 
-	/** Create file **/
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Port_Meas_File: Can't open %s\n", fname);
+    /** Create file **/
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Port_Meas_File: Can't open %s\n",fname);
 
 	/** Column definitions **/
 	fprintf(fid, "Time Port");
@@ -560,9 +560,9 @@ FILE * Init_Price_File(MSEBoxModel *bm) {
 	sprintf(fname, "%sPrices.txt", bm->startfname);
 	printf("Creating %s\n", fname);
 
-	/** Create file **/
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Price_File: Can't open %s\n", fname);
+    /** Create file **/
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Price_File: Can't open %s\n",fname);
 
 	/** Column definitions **/
 	fprintf(fid, "Time Fleet Subfleet");
@@ -648,9 +648,9 @@ FILE * Init_Deemed_Value_File(MSEBoxModel *bm) {
 	sprintf(fname, "%sDeemedValue.txt", bm->startfname);
 	printf("Creating %s\n", fname);
 
-	/** Create file **/
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Deemed_Value_File: Can't open %s\n", fname);
+    /** Create file **/
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Deemed_Value_File: Can't open %s\n",fname);
 
 	/** Column definitions **/
 	fprintf(fid, "Time Fleet Subfleet");
@@ -709,9 +709,9 @@ FILE * Init_QuotaAlloc_File(MSEBoxModel *bm) {
 	sprintf(fname, "%sQuotaAlloc.txt", bm->startfname);
 	printf("Creating %s\n", fname);
 
-	/** Create file **/
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_QuotaAlloc_File: Can't open %s\n", fname);
+    /** Create file **/
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_QuotaAlloc_File: Can't open %s\n",fname);
 
 	/** Write column headers **/
 	fprintf(fid, "Time Fishery ");
@@ -816,9 +816,9 @@ FILE * Init_Trade_Matrix_File(MSEBoxModel *bm) {
 	sprintf(fname, "%sTradeMatrix.txt", bm->startfname);
 	printf("Creating %s\n", fname);
 
-	/** Create file **/
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Trade_Matrix_File: Can't open %s\n", fname);
+    /** Create file **/
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Trade_Matrix_File: Can't open %s\n",fname);
 
 	/** Write column headers **/
 	fprintf(fid, "Time Seller Species ");
@@ -911,9 +911,9 @@ FILE * Init_Temporal_Catch_File(MSEBoxModel *bm) {
 	sprintf(fname, "%sCatchPerMonth.txt", bm->startfname);
 	printf("Creating %s\n", fname);
 
-	/** Create file **/
-	if ((fid = fopen(fname, "w")) == NULL)
-		quit("Init_Temporal_Catch_File: Can't open %s\n", fname);
+    /** Create file **/
+    if( (fid=Util_fopen(bm, fname, "w")) == NULL )
+    	quit("Init_Temporal_Catch_File: Can't open %s\n",fname);
 
 	/** Column definitions **/
 	fprintf(fid, "Time Fleet Subfleet Month");
