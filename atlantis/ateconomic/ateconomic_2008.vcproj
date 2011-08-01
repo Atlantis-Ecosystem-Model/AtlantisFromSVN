@@ -41,7 +41,7 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="0"
-				AdditionalIncludeDirectories="&quot;$(SolutionDir)\atCLAMLink\include&quot;;&quot;$(SolutionDir)\atFileConvert\include&quot;;&quot;$(SolutionDir)\externalLibs\tre\include&quot;;&quot;$(SolutionDir)\atlantismain\include&quot;;&quot;$(SolutionDir)\atlantisUtil\include&quot;;&quot;$(SolutionDir)\ateconomic\include&quot;;&quot;$(SolutionDir)\atphysics\include&quot;;&quot;$(SolutionDir)\atecology\include&quot;;&quot;$(SolutionDir)\netcdf\include&quot;;&quot;$(SolutionDir)\atlink\include&quot;;&quot;$(SolutionDir)\atmanage\include&quot;;&quot;$(SolutionDir)\atassess\include&quot;;&quot;$(SolutionDir)\sjwlib\include&quot;"
+				AdditionalIncludeDirectories="&quot;$(SolutionDir)\atCLAMLink\include&quot;;&quot;$(SolutionDir)\ConvertAtlantis\include&quot;;&quot;$(SolutionDir)\externalLibs\&quot;;&quot;$(SolutionDir)\externalLibs\libiconv\include&quot;;&quot;$(SolutionDir)\externalLibs\include&quot;;&quot;$(SolutionDir)\externalLibs\tre\include&quot;;&quot;$(SolutionDir)\atlantismain\include&quot;;&quot;$(SolutionDir)\atlantisUtil\include&quot;;&quot;$(SolutionDir)\ateconomic\include&quot;;&quot;$(SolutionDir)\atecology\include&quot;;&quot;$(SolutionDir)\netcdf\include&quot;;&quot;$(SolutionDir)\atlink\include&quot;;&quot;$(SolutionDir)\atimplementation\include&quot;;&quot;$(SolutionDir)\atharvest\include&quot;;&quot;$(SolutionDir)\atmanage\include&quot;;&quot;$(SolutionDir)\atassess\include&quot;;&quot;$(SolutionDir)\sjwlib\include&quot;;&quot;$(SolutionDir)\atphysics\include&quot;"
 				PreprocessorDefinitions="WIN32;_DEBUG;_LIB;DLL_NETCDF"
 				MinimalRebuild="true"
 				BasicRuntimeChecks="3"
@@ -167,19 +167,19 @@
 				>
 			</File>
 			<File
-				RelativePath=".\ateconIOCheck.c"
-				>
-			</File>
-			<File
 				RelativePath=".\ateconomic.c"
 				>
 			</File>
 			<File
-				RelativePath=".\atEconomicModule.c"
+				RelativePath=".\atEconomicAnnual.c"
 				>
 			</File>
 			<File
 				RelativePath=".\ateconomicsetup.c"
+				>
+			</File>
+			<File
+				RelativePath=".\atEconomicUtil.c"
 				>
 			</File>
 			<File
@@ -202,10 +202,6 @@
 				RelativePath=".\atquota.c"
 				>
 			</File>
-			<File
-				RelativePath=".\outputEconomicArrays.c"
-				>
-			</File>
 		</Filter>
 		<Filter
 			Name="Header Files"
@@ -213,19 +209,15 @@
 			UniqueIdentifier="{93995380-89BD-4b04-88EB-625FBE52EBFB}"
 			>
 			<File
-				RelativePath=".\include\ateconomic.h"
+				RelativePath=".\include\atEconomic.h"
 				>
 			</File>
 			<File
-				RelativePath=".\include\atEconomicModule.h"
+				RelativePath=".\include\atEconomicLib.h"
 				>
 			</File>
 			<File
-				RelativePath=".\include\ateconomicsetup.h"
-				>
-			</File>
-			<File
-				RelativePath=".\include\ateconParamIO.h"
+				RelativePath=".\include\atEconomicSetup.h"
 				>
 			</File>
 		</Filter>

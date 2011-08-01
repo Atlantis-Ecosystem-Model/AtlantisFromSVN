@@ -41,7 +41,7 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="0"
-				AdditionalIncludeDirectories="&quot;$(SolutionDir)\atCLAMLink\include&quot;;&quot;$(SolutionDir)\atmanage\include&quot;;&quot;$(SolutionDir)\atFileConvert\include&quot;;&quot;$(SolutionDir)\externalLibs\tre\include&quot;;&quot;$(SolutionDir)\atlantismain\include&quot;;&quot;$(SolutionDir)\atlantisUtil\include&quot;;&quot;$(SolutionDir)\ateconomic\include&quot;;&quot;$(SolutionDir)\atecology\include&quot;;&quot;$(SolutionDir)\atphysics\include&quot;;&quot;$(SolutionDir)\netcdf\include&quot;;&quot;$(SolutionDir)\atlink\include&quot;;&quot;$(SolutionDir)\atassess\include&quot;;&quot;$(SolutionDir)\AtlaniisConvert\include&quot;;&quot;$(SolutionDir)\sjwlib\include&quot;;&quot;$(SolutionDir)\externalLibs&quot;;&quot;$(SolutionDir)\externalLibs\include&quot;;&quot;$(SolutionDir)\ConvertAtlantis\include&quot;"
+				AdditionalIncludeDirectories="&quot;$(SolutionDir)\atCLAMLink\include&quot;;&quot;$(SolutionDir)\ConvertAtlantis\include&quot;;&quot;$(SolutionDir)\externalLibs\&quot;;&quot;$(SolutionDir)\externalLibs\libiconv\include&quot;;&quot;$(SolutionDir)\externalLibs\include&quot;;&quot;$(SolutionDir)\externalLibs\tre\include&quot;;&quot;$(SolutionDir)\atlantismain\include&quot;;&quot;$(SolutionDir)\atlantisUtil\include&quot;;&quot;$(SolutionDir)\ateconomic\include&quot;;&quot;$(SolutionDir)\atecology\include&quot;;&quot;$(SolutionDir)\netcdf\include&quot;;&quot;$(SolutionDir)\atlink\include&quot;;&quot;$(SolutionDir)\atimplementation\include&quot;;&quot;$(SolutionDir)\atharvest\include&quot;;&quot;$(SolutionDir)\atmanage\include&quot;;&quot;$(SolutionDir)\atassess\include&quot;;&quot;$(SolutionDir)\sjwlib\include&quot;;&quot;$(SolutionDir)\atphysics\include&quot;"
 				PreprocessorDefinitions="WIN32;_DEBUG;_LIB;DLL_NETCDF"
 				MinimalRebuild="true"
 				BasicRuntimeChecks="3"
@@ -155,10 +155,6 @@
 				>
 			</File>
 			<File
-				RelativePath=".\atbiolIOCheck.c"
-				>
-			</File>
-			<File
 				RelativePath=".\atbiolmessage.c"
 				>
 			</File>
@@ -167,15 +163,11 @@
 				>
 			</File>
 			<File
-				RelativePath=".\atbiolParamIO.c"
+				RelativePath=".\atBiologyXMLParamIO.c"
 				>
 			</File>
 			<File
 				RelativePath=".\atbiolsetup.c"
-				>
-			</File>
-			<File
-				RelativePath=".\atbiolSpeciesParamIO.c"
 				>
 			</File>
 			<File
@@ -199,10 +191,6 @@
 				>
 			</File>
 			<File
-				RelativePath=".\atEcologyModule.c"
-				>
-			</File>
-			<File
 				RelativePath=".\atecologyts.c"
 				>
 			</File>
@@ -216,6 +204,14 @@
 			</File>
 			<File
 				RelativePath=".\atmovement.c"
+				>
+			</File>
+			<File
+				RelativePath=".\atNutrient.c"
+				>
+			</File>
+			<File
+				RelativePath=".\atPhysChemIO.c"
 				>
 			</File>
 			<File
@@ -234,10 +230,6 @@
 				RelativePath=".\atvertprocesses.c"
 				>
 			</File>
-			<File
-				RelativePath=".\saveEcologyModule.c"
-				>
-			</File>
 		</Filter>
 		<Filter
 			Name="Header Files"
@@ -249,19 +241,11 @@
 				>
 			</File>
 			<File
-				RelativePath=".\include\atbiolParamIO.h"
-				>
-			</File>
-			<File
-				RelativePath=".\include\atbiolsetup.h"
-				>
-			</File>
-			<File
-				RelativePath=".\include\atbiolUtil.h"
-				>
-			</File>
-			<File
 				RelativePath=".\include\atecology.h"
+				>
+			</File>
+			<File
+				RelativePath=".\include\atEcologyLib.h"
 				>
 			</File>
 			<File
@@ -269,15 +253,7 @@
 				>
 			</File>
 			<File
-				RelativePath=".\include\atlog.h"
-				>
-			</File>
-			<File
 				RelativePath=".\include\atnamelist.h"
-				>
-			</File>
-			<File
-				RelativePath=".\include\attime.h"
 				>
 			</File>
 		</Filter>
@@ -287,14 +263,6 @@
 			UniqueIdentifier="{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}"
 			>
 		</Filter>
-		<File
-			RelativePath=".\ReadMe.txt"
-			>
-		</File>
-		<File
-			RelativePath="..\atassess\ReadMe.txt"
-			>
-		</File>
 	</Files>
 	<Globals>
 	</Globals>
