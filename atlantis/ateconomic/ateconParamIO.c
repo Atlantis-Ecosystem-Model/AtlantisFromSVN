@@ -201,7 +201,7 @@ void Read_Vessel_Characteristics_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 		quit("Read_Vessel_Characteristics_XML: Vessel_characteristics attribute group not found in input file %s.\n", fileName);
 
 	/* Vessel characteristics */
-	Util_XML_Read_Fishery_Param(bm, fileName, groupingNode, nsubfleets_id);
+	//Util_XML_Read_Fishery_Param(bm, fileName, groupingNode, nsubfleets_id);
 
 	/* Maximum number of licences the fishery can hold */
 	Util_XML_Read_Fishery_Param(bm, fileName, groupingNode, nlicence_id);

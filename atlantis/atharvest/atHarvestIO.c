@@ -426,10 +426,10 @@ void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 				if (flag_sp) {
 					if(!FisheryArray[fishery_id].isRec){
 						catch_2_print = TotCumCatch[sp][fishery_id] * bm->X_CN * mg_2_tonne;
-						fprintf(fid, " %e", catch_2_print);
+						fprintf(fid, " %f", catch_2_print);
 					} else {
 						catch_2_print = bm->TotCumRecCatch[sp] * bm->X_CN * mg_2_tonne;
-						fprintf(fid, " %e", catch_2_print);
+						fprintf(fid, " %f", catch_2_print);
 					}
 				}
 			}

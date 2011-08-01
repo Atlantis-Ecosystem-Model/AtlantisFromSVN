@@ -96,7 +96,7 @@ int *epiOrder;
 #endif
 
 static void Setup_Cover_Groups(MSEBoxModel *bm, FILE *llogfp);
-//static void Set_Group_Habitats(MSEBoxModel *bm);
+static void Set_Group_Habitats(MSEBoxModel *bm);
 
 typedef struct {
 	GROUP_TYPES group_type;
@@ -169,7 +169,6 @@ static int Is_Valid_Group_Code(MSEBoxModel *bm, char *groupStr){
  <AttributeSubGroup AttributeGroupName="FunctionalGroup" AttributeDescription="The defintion of a functional group">
  <Attribute AttributeName = "GroupCode" AttributeValue = "FPL"/>
  <Attribute AttributeName = "Name" AttributeValue = "Planktiv_L_Fish"/>
- <Attribute AttributeName = "Diag Name" AttributeValue = "Planktiv_L_Fish"/>
  <Attribute AttributeName = "Long Name" AttributeValue = "Large planktivorous fish"/>
  <Attribute AttributeName = "DiagTol" AttributeValue = "2"/>
  <Attribute AttributeName = "isVertebrate" AttributeValue = "1"/>
@@ -210,6 +209,13 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	int eatIndex = 0;
 	int vertCount = 0;
 #endif
+
+
+	RefDetIndex = -1;
+	LabDetIndex = -1;
+	SedBactIndex = -1;
+	pelagicBactIndex = -1;
+	CarrionIndex = -1;
 
 	if (strstr(fileName, ".csv") != NULL) {
 		fprintf(
@@ -267,22 +273,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "IsTurnedOn",
 					&FunctGroupArray[groupIndex].speciesParams[flag_id]);
 			Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "Name", FunctGroupArray[groupIndex].name);
-
-			//Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "DiagName", FunctGroupArray[groupIndex].diagName);
-//
-//			if(strcmp(FunctGroupArray[groupIndex].name, FunctGroupArray[groupIndex].diagName) != 0)
-//				quit("names are different %s\n", FunctGroupArray[groupIndex].diagName);
-
 			Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "LongName", FunctGroupArray[groupIndex].fullName);
-			// Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, indicatorNode, integer_check, "IndicatorLocation", &bm->atCLAMLinkModule->indicators[indicatorID].indicatorLocation);
-
-			//Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "DiagTol", &FunctGroupArray[groupIndex].diagTol);
-			// Set whether only executed once per timestep - for calculating total natural mortality (M) estimates
-//			FunctGroupArray[groupIndex].isOncePerDt = TRUE;
-//			if (FunctGroupArray[groupIndex].diagTol < 2)
-//				FunctGroupArray[groupIndex].isOncePerDt = FALSE;
-
-			//Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsVertebrate", &FunctGroupArray[groupIndex].isVertebrate);
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumCohorts", &FunctGroupArray[groupIndex].numCohorts);
 
 			/* See if this is the max number of cohorts so far */
@@ -292,14 +283,14 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					&FunctGroupArray[groupIndex].isMobile);
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "HorizontallyMigrates",
 					&FunctGroupArray[groupIndex].sp_geo_move);
-			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "HabitatPreference",
-					(int *) &FunctGroupArray[groupIndex].habitatType);
-			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "FoundInWC",
-					&FunctGroupArray[groupIndex].habitatCoeffs[WC]);
-			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "FoundInSED",
-					&FunctGroupArray[groupIndex].habitatCoeffs[SED]);
-			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "FoundInEPI",
-					&FunctGroupArray[groupIndex].habitatCoeffs[EPIFAUNA]);
+//			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "HabitatPreference",
+//					(int *) &FunctGroupArray[groupIndex].habitatType);
+//			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "FoundInWC",
+//					&FunctGroupArray[groupIndex].habitatCoeffs[WC]);
+//			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "FoundInSED",
+//					&FunctGroupArray[groupIndex].habitatCoeffs[SED]);
+//			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "FoundInEPI",
+//					&FunctGroupArray[groupIndex].habitatCoeffs[EPIFAUNA]);
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsFished", &FunctGroupArray[groupIndex].isFished);
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsImpacted", &FunctGroupArray[groupIndex].isImpacted);
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsTAC", &FunctGroupArray[groupIndex].isTAC);
@@ -356,14 +347,24 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			}
 
 			if(FunctGroupArray[groupIndex].groupType == REF_DET){
+				if(RefDetIndex != -1)
+					quit("ERROR: There can only be a single refractory retritus (REF_DET) group\n");
 				RefDetIndex = groupIndex;
 			}else if(FunctGroupArray[groupIndex].groupType == LAB_DET){
+				if(LabDetIndex != -1)
+					quit("ERROR: There can only be a single labile detritus (LAB_DET) group\n");
 				LabDetIndex = groupIndex;
 			}else if(FunctGroupArray[groupIndex].groupType == SED_BACT){
+				if(SedBactIndex != -1)
+					quit("ERROR: There can only be a single sediment bacteria (SED_BACT) group\n");
 				SedBactIndex = groupIndex;
 			}else if(FunctGroupArray[groupIndex].groupType == PL_BACT){
+				if(RefDetIndex != -1)
+					quit("ERROR: There can only be a single pelagic bacteria (PL_BACT) group\n");
 				pelagicBactIndex = groupIndex;
 			}else if(FunctGroupArray[groupIndex].groupType == CARRION){
+				if(CarrionIndex != -1)
+					quit("ERROR: There can only be a single carrion (CARRION) group\n");
 				CarrionIndex = groupIndex;
 			}
 
@@ -376,7 +377,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	xmlCleanupParser();
 
 	/* Set the habitats of the groups based on the group type */
-	//Set_Group_Habitats(bm);
+	Set_Group_Habitats(bm);
 
 
 	/* now check that the detritus and bacteria groups have been found */
@@ -1079,72 +1080,72 @@ void Setup_Cover_Groups(MSEBoxModel *bm, FILE *llogfp) {
 }
 
 
-///**
-// *	\brief Set the function pointers for the biologicalProcessFunction function for each functional group
-// *	type.
-// *
-// *
-// *
-// */
-//static void Set_Group_Habitats(MSEBoxModel *bm) {
-//	int guild;
-//
-//	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-//		FunctGroupArray[guild].habitatCoeffs[WC] = 0;
-//		FunctGroupArray[guild].habitatCoeffs[SED] = 0;
-//		FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 0;
-//
-//		switch (FunctGroupArray[guild].groupType) {
-//		case BIRD:
-//		case MAMMAL:
-//		case SHARK:
-//		case FISH:
-//		case CEP:
-//		case PWN:
-//		case LG_ZOO:
-//		case SM_ZOO:
-//		case MED_ZOO:
-//		case PL_BACT:
-//			FunctGroupArray[guild].habitatType = WC;
-//			FunctGroupArray[guild].habitatCoeffs[WC] = 1;
-//			break;
-//		case DINOFLAG:
-//		case LG_PHY:
-//		case SM_PHY:
-//		case LAB_DET:
-//		case REF_DET:
-//		case CARRION:
-//			FunctGroupArray[guild].habitatType = WC;
-//			FunctGroupArray[guild].habitatCoeffs[WC] = 1;
-//			FunctGroupArray[guild].habitatCoeffs[SED] = 1;
-//			break;
-//
-//		case SED_EP_FF:
-//		case MOB_EP_OTHER:
-//		case SED_EP_OTHER:
-//		case PHYTOBEN:
-//		case SEAGRASS:
-//			FunctGroupArray[guild].habitatType = EPIFAUNA;
-//			FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 1;
-//			break;
-//
-//		case LG_INF:
-//		case SM_INF:
-//		case SED_BACT:
-//			FunctGroupArray[guild].habitatType = SED;
-//			FunctGroupArray[guild].habitatCoeffs[SED] = 1;
-//			break;
-//
-//		case MICROPHTYBENTHOS:
-//			FunctGroupArray[guild].habitatType = SED;
-//			FunctGroupArray[guild].habitatCoeffs[WC] = 1;
-//			FunctGroupArray[guild].habitatCoeffs[SED] = 1;
-//			FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 1;
-//
-//			break;
-//		default:
-//			quit("%d is not a recognised invertebrate type\n", FunctGroupArray[guild].groupType);
-//
-//		}
-//	}
-//}
+/**
+ *	\brief Set the function pointers for the biologicalProcessFunction function for each functional group
+ *	type.
+ *
+ *
+ *
+ */
+static void Set_Group_Habitats(MSEBoxModel *bm) {
+	int guild;
+
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		FunctGroupArray[guild].habitatCoeffs[WC] = 0;
+		FunctGroupArray[guild].habitatCoeffs[SED] = 0;
+		FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 0;
+
+		switch (FunctGroupArray[guild].groupType) {
+		case BIRD:
+		case MAMMAL:
+		case SHARK:
+		case FISH:
+		case CEP:
+		case PWN:
+		case LG_ZOO:
+		case SM_ZOO:
+		case MED_ZOO:
+		case PL_BACT:
+			FunctGroupArray[guild].habitatType = WC;
+			FunctGroupArray[guild].habitatCoeffs[WC] = 1;
+			break;
+		case DINOFLAG:
+		case LG_PHY:
+		case SM_PHY:
+		case LAB_DET:
+		case REF_DET:
+		case CARRION:
+			FunctGroupArray[guild].habitatType = WC;
+			FunctGroupArray[guild].habitatCoeffs[WC] = 1;
+			FunctGroupArray[guild].habitatCoeffs[SED] = 1;
+			break;
+
+		case SED_EP_FF:
+		case MOB_EP_OTHER:
+		case SED_EP_OTHER:
+		case PHYTOBEN:
+		case SEAGRASS:
+			FunctGroupArray[guild].habitatType = EPIFAUNA;
+			FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 1;
+			break;
+
+		case LG_INF:
+		case SM_INF:
+		case SED_BACT:
+			FunctGroupArray[guild].habitatType = SED;
+			FunctGroupArray[guild].habitatCoeffs[SED] = 1;
+			break;
+
+		case MICROPHTYBENTHOS:
+			FunctGroupArray[guild].habitatType = SED;
+			FunctGroupArray[guild].habitatCoeffs[WC] = 1;
+			FunctGroupArray[guild].habitatCoeffs[SED] = 1;
+			FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 1;
+
+			break;
+		default:
+			quit("%d is not a recognised invertebrate type\n", FunctGroupArray[guild].groupType);
+
+		}
+	}
+}

@@ -43,8 +43,6 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 	int i, b, nf, sp;
 	char convertedXMLFileName[STRLEN];
 
-
-
 	first_data_done = 0;
 	Setup_Fishery_Param_Strings(bm);
 	Allocate_Harvest_Memory(bm);
@@ -54,18 +52,8 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 		quit("Failed to find Fishery definition file %s\n", bm->fisheryIfname);
 
 	if (!bm->flag_fisheries_on) {
-
-//		/* We still need to build the tracer array */
-//		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-//			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-//				FisherySpeciesCatchFlags[sp][nf] = TRUE;
-//			}
-//		}
-//		Build_Fishery_Tracers(bm);
 		return;
 	}
-
-
 
 	Open_Harvest_Output_Files(bm);
 	Set_Harvest_Index_Names(bm);
@@ -159,12 +147,6 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Harvest_Free(MSEBoxModel *bm) {
 
-//	i_free2d(FisherySpeciesCatchFlags);
-//	/* Harvest Index arrays */
-//	c_free2d(harvestindxNAME);
-//	free2d(harvestindx);
-//	free2d(TotCumCatch);
-
 	if (!bm->flag_fisheries_on) {
 		return;
 	}
@@ -215,7 +197,6 @@ void Harvest_Allocate_FStat_Arrays(MSEBoxModel *bm) {
 	 */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 
-		// add the totNTracers
 		if (FunctGroupArray[fgIndex].isVertebrate) {
 			size += (FunctGroupArray[fgIndex].numCohorts * 2); /* Discards + Catch */
 		}
@@ -236,7 +217,6 @@ void Harvest_Allocate_FStat_Arrays(MSEBoxModel *bm) {
 	bm->nfstat = size;
 
 	/* Allocate memory for diagnostics */
-	//    /bm->diagnost = (double **)alloc2d(bm->ndiag,bm->nbox);
 	bm->fishstat = Util_Alloc_Init_2D_Double(bm->nfstat, bm->nbox, 0.0);
 
 	/* Set up pointers to data from each box */
@@ -250,6 +230,9 @@ void Harvest_Allocate_FStat_Arrays(MSEBoxModel *bm) {
 	}
 }
 
+/**
+ * \brief Build the structure of the fishery tracers based on the names provided in the input fishery definition file.
+ */
 void Build_Fishery_Tracers(MSEBoxModel *bm) {
 	int fgIndex, cohort, nf;
 	int diagIndex = 0;
@@ -263,11 +246,9 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 
 	/* Clear tracer info */
 	memset(bm->finfo, 0, bm->nfstat * sizeof(FstatInfo));
-	printf("bm->nfstat = %d\n", bm->nfstat);
 
 	/* Catch tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		// add the production Tracers
 		if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 
@@ -281,7 +262,6 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 
 	/* Discard tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		// add the production Tracers
 		if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 
@@ -296,8 +276,6 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 
 	/* Species caught by fishery tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-
-		// add the totNTracers
 		if (FunctGroupArray[fgIndex].isFished == TRUE) {
 
 			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
@@ -314,9 +292,7 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 	}
 	/* Species discarded by fishery tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		// add the totNTracers
 		if (FunctGroupArray[fgIndex].isImpacted == TRUE) {
-
 			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 
 				if (FisherySpeciesCatchFlags[fgIndex][nf] == TRUE) {
@@ -400,21 +376,16 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
  */
 void Allocate_Harvest_Memory(MSEBoxModel *bm) {
 
-//	FisherySpeciesCatchFlags = Util_Alloc_Init_2D_Int(bm->K_num_fisheries, bm->K_num_tot_sp, 0);
-//	/* Harvest Index*/
-//	harvestindxNAME = (char **) c_alloc2d(20, K_num_harvest_indx);
-//	harvestindx = Util_Alloc_Init_2D_Double(K_num_harvest_indx, bm->K_num_fisheries, 0.0);
-//	TotCumCatch = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
-
+	/* If fisheries isn't on don't allocate memory that we won't use */
 	if (!bm->flag_fisheries_on) {
 		return;
 	}
 
 	FisherySpeciesCatchFlags = Util_Alloc_Init_2D_Int(bm->K_num_fisheries, bm->K_num_tot_sp, 0);
-		/* Harvest Index*/
-		harvestindxNAME = (char **) c_alloc2d(20, K_num_harvest_indx);
-		harvestindx = Util_Alloc_Init_2D_Double(K_num_harvest_indx, bm->K_num_fisheries, 0.0);
-		TotCumCatch = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
+	/* Harvest Index*/
+	harvestindxNAME = (char **) c_alloc2d(20, K_num_harvest_indx);
+	harvestindx = Util_Alloc_Init_2D_Double(K_num_harvest_indx, bm->K_num_fisheries, 0.0);
+	TotCumCatch = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	/* Allocate the arrays*/
 	k_cover = Util_Alloc_Init_2D_Double(bm->nbox, bm->K_num_fisheries, 0.0);
@@ -612,8 +583,6 @@ void Calculate_Age_Vulnerability(MSEBoxModel *bm, FILE *llogfp) {
 					sel_curve = (int) (bm->FISHERYprms[nf][selcurve_id]);
 
 					sel = Get_Selectivity(bm, sp, stage, nf, li, sel_curve, 0.0, 0.0);
-
-					//fprintf(llogfp, "For %s-%d in %s get sel = %e\n", FunctGroupArray[sp].groupCode, chrt, FisheryArray[nf].fisheryCode, sel);
 
 					/* 50% vulnerability to the fisheries */
 					if ((sel > 0.50) && (chrt < age50)) {

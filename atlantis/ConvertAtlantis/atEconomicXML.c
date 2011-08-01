@@ -312,7 +312,7 @@ void Vessel_Characteristics_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDo
 			"Deemed value rates used per fleet - as disincentive on bycatch - one entry per fishery (needn't be identical, but is in AMS case).", "",
 			XML_TYPE_FLOATARRAY);
 
-	createHarvestParamXML(bm, fp, fileName, groupingNode, nsubfleets_id,  "Number of subfleets per fishery", "", XML_TYPE_INTEGER, "0");
+	//createHarvestParamXML(bm, fp, fileName, groupingNode, nsubfleets_id,  "Number of subfleets per fishery", "", XML_TYPE_INTEGER, "0");
 
 	createHarvestParamXML(bm, fp, fileName, groupingNode, nlicence_id,  "Maximum number of licences the fishery can hold", "", XML_TYPE_INTEGER, "0");
 

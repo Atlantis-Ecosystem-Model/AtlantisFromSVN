@@ -502,8 +502,8 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		}
 
-		fprintf(llogfp, "BycatchDiscount rate for %s-%d = %e\n", FisheryArray[nf].fisheryCode, ns,
-				bm->SUBFLEET_ECONprms[nf][ns][bycatchDiscount_id]);
+//		fprintf(llogfp, "BycatchDiscount rate for %s-%d = %e\n", FisheryArray[nf].fisheryCode, ns,
+//				bm->SUBFLEET_ECONprms[nf][ns][bycatchDiscount_id]);
 
 	}
 
