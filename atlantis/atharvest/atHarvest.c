@@ -1904,7 +1904,7 @@ void Harvest_Scale_Q(MSEBoxModel *bm, int species, int fishery, double start, do
 	bm->SP_FISHERYprms[species][fishery][Q_num_changes_id]++;
 
 	if (((int) bm->SP_FISHERYprms[species][fishery][Q_num_changes_id]) > Q_max_num_changes) {
-		Q_max_num_changes = bm->SP_FISHERYprms[species][fishery][Q_num_changes_id];
+		Q_max_num_changes = (int)bm->SP_FISHERYprms[species][fishery][Q_num_changes_id];
 	}
 
 	/* Check to see if there is just a single dummy value in the array - if so just overwrite it */
@@ -1945,7 +1945,7 @@ void Harvest_Scale_mFC(MSEBoxModel *bm, int species, int fishery, double start, 
 	bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id]++;
 
 	if (((int) bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id]) > mFC_max_num_changes) {
-		mFC_max_num_changes = bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id];
+		mFC_max_num_changes = (int)bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id];
 	}
 
 	/* Check to see if there is just a single dummy value in the array - if so just overwrite it */

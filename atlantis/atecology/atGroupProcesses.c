@@ -475,7 +475,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
  */
 int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	double DL = 0.0, DR = 0.0, mat_pcnt = 0.0, avail_fishfood = 0.0;
-	double initialBiomass;
+	double initialBiomass = 0;
 	int feed_while_spawn = 1, preyID, sp, hab;
 	int addGrazeInfo = FALSE;
 	int spawn_now = (int) (FunctGroupArray[guild].speciesParams[spawn_now_id]);
@@ -1176,7 +1176,7 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
  */
 int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	int preyID, flag_sp, active_sp, predcase_sp, sp, hab, prey;
-	double biomass, eatBiomass, BB_scale, hO_SP, depth_scalar, prey_avail = 0.0;
+	double biomass, eatBiomass, BB_scale, hO_SP, depth_scalar = 1.0, prey_avail = 0.0;
 	int inv_feed_while_spawn = 1;
 	int inv_spawn_now = 0;
 	double inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools

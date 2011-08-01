@@ -149,7 +149,7 @@ void Classical_Assessment(MSEBoxModel *bm, FILE *ofp) {
  */
 void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp, double top_pcnt, double bot_pcnt, FILE *ofp) {
 
-	int i, j, nbs, icnt, ipnt, Yr, age, nfunk, Ilow, Ndim, low_p, high_p, med_p, indxm, indxt, indxb;
+	int i, j, nbs, icnt, ipnt, Yr, age, nfunk, Ilow, Ndim, low_p, high_p, med_p, indxm = 0, indxt = 0, indxb = 0;
 	double yr_effort, r_est, K_est, B_est, q_est, MSY_med, BMSY, FMSY, Effort_MSY, Fmax, Effort_max;
 
 	int dataid = (int) (FunctGroupArray[sp].speciesParams[assessDataStream_id]);
@@ -387,7 +387,7 @@ void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bo
  * \brief Calculate all aspects of production model, estimate biomass and cpue so can calculate SS
  */
 void Prod_Calc(int ndim, int sp, int nchrt, int YrMax, double prm_sp, FILE *ofp) {
-	int Yr, model_state, p_dynamic, q_dynamic;
+	int Yr, model_state, p_dynamic = 0, q_dynamic = 0;
 	double r, K, B0, step1, step2, step3, Biom_estimate, p, avgq, q, qinc;
 
 	/* Determine production model assumptions being used
@@ -535,7 +535,7 @@ void Prod_Funk_Val(int ndim, int sp, int nchrt, int YrMax, double *SS) {
  * prm_sp in this case is natural mortality (M) for use in VPA calculations
  */
 void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp, double top_pcnt, double bot_pcnt, FILE *ofp) {
-	int chrt, i, j, nbs, icnt, ipnt, Yr, age, nfunk, Ilow, low_p, high_p, med_p, indxm, indxt, indxb, pchrt, assess_failed;
+	int chrt, i, j, nbs, icnt, ipnt, Yr, age, nfunk, Ilow, low_p, high_p, med_p, indxm = 0, indxt = 0, indxb = 0, pchrt, assess_failed;
 	double yr_effort, top_biom, bot_biom, med_biom;
 
 	int dataid = (int) (FunctGroupArray[sp].speciesParams[assessDataStream_id]);
@@ -972,7 +972,7 @@ void Assessment_mimic(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, doub
  */
 void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 	double tempF, calcM, calcF, calcZ, spawn_biom1, spawn_biom2, tempF2, BrefC, sp_SN, weight, V, M, num_rec1, num_rec2, calcB1, calcB2, minend_N, maxend_N,
-			clear, Fcurr, BrefA, reldiff, ratiodiff, diff, currentcatch, currenteffort, this_N, this_CPUE, current_slope, E1_sp, start_N, end_N, catch_N,
+			clear, Fcurr, BrefA, reldiff, ratiodiff, diff, currentcatch, currenteffort, this_N, this_CPUE, current_slope, E1_sp = 0, start_N, end_N, catch_N,
 			popratio, totDead_N, calcE, calcB, calcC, step1, step2, sp_RN, tbiom1, tbiom2, lngth, lngth_end, max_yrs_included, wgt, wgt_end;
 	int chrt, z, ai, na, nc, nyr, not_done, nf, ij, ny, reset_yes, do_debug, nc_remain, yrs_included, minnc, min_remain, maxnc, max_remain, thisai, oldest_age,
 			b, youngest_age, testai, all_done, pred, counter, nc_end, chrt_size, end_nc, nc_remain_end, size_nc, size_nc_end, size_nc_start, stage;
@@ -994,6 +994,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 	int sp_AgeClassSize = (int) (FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
 	int cmaxsize = bm->K_num_size - 1;
 
+	diff = 0;
 	if (bm->debug && (bm->debug == debug_assess))
 		do_debug = 1;
 	else
@@ -1216,6 +1217,9 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 
 				calcE += (mL + mQ * calcB) * calcB;
 				for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+					E1_sp= 0;
+					step1 = 0;
+					clear = 0;
 					if (FunctGroupArray[pred].isVertebrate == TRUE) {
 						/* Predation mortality */
 						E1_sp = FunctGroupArray[pred].speciesParams[E1_id];

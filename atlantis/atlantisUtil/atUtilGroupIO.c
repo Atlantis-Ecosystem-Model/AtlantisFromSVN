@@ -603,8 +603,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].INVpopratio = Util_Alloc_Init_2D_Double(FunctGroupArray[i].numCohorts, FunctGroupArray[i].numCohorts, 1.0
 					/ (FunctGroupArray[i].numCohorts + small_num));
 			FunctGroupArray[i].tempINVpopratio = Util_Alloc_Init_2D_Double(invert_reprod_prm, FunctGroupArray[i].numCohorts, 0.0);
-			FunctGroupArray[i].SpawnNow = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0.0);
-			FunctGroupArray[i].AgeNow = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].SpawnNow = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].AgeNow = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0);
 
 			break;
 		case BIOMASS:

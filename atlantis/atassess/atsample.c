@@ -54,7 +54,7 @@
 
 /******************** Assessment models main call routined ***************************/
 void Assess_Resources(MSEBoxModel *bm, FILE *llogfp) {
-	int datain, nt;
+	int datain = 0, nt;
 
 	nt = (int) floor(ROUNDGUARD + (bm->dayt / 365.0));
 

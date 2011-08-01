@@ -42,7 +42,7 @@
  */
 void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int *fluxpool, int *fluxn, double *localWCFlux, double *localSEDFlux,
 		double *localEPIFlux, FILE *llogfp) {
-	int ans, fluxnum, fcnum, flux_sp, flagsp;
+	int ans, fluxnum, fcnum, flux_sp = 0, flagsp;
 	double maxflux = -MAXDOUBLE, valcheck;
 	int fgIndex, n;
 
@@ -799,8 +799,8 @@ static void Print_EATINGinfo_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int
  */
 void Print_Eat_Diagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, HABITAT_TYPES habitatType, int diagType) {
 	int sp;
-	void (*fp)(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, HABITAT_TYPES habitatType); // Function pointer
-	void (*vertfp)(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, HABITAT_TYPES habitatType); // Function pointer
+	void (*fp)(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, HABITAT_TYPES habitatType) = NULL; // Function pointer
+	void (*vertfp)(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, HABITAT_TYPES habitatType) = NULL; // Function pointer
 	vertfp = NULL;
 
 	switch (diagType) {

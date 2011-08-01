@@ -469,7 +469,7 @@ void Marginal_Rent_Calc(MSEBoxModel *bm, FILE *llogfp) {
 void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp) {
 	int nf, ns, sp, mth, in_quota;
 	double totLeasePrice, current_GDP, price_coefft, price_coefftsq, cost_coefft, prev_fill_coefft, prev_fill_coefftsq, part_fill_coefft, part_fill_coefftsq,
-			bind_coefft, tac_trend_coefft, const_coefft, past_cum_catch, this_cum_catch, price, cost, last_catch, last_quota, this_quota, cumCatch,
+			bind_coefft, tac_trend_coefft, const_coefft, past_cum_catch, this_cum_catch, price = 0, cost, last_catch, last_quota, this_quota, cumCatch,
 			last_totQuota, this_totQuota, gdp_coefft, prop_olease, prop_tlease;
 
 	int key_id = 0; // As only one economic property time series thus far - FIX make this read from array if get multiple time series

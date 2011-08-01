@@ -144,7 +144,7 @@
  */
 static double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_din, double amt_si, double amt_fe, double KN_sp, double KS_sp,
 		double KF_sp) {
-	double hN, xx;
+	double hN =0, xx;
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 		fprintf(bm->logFile, "nut_case = %d, micro_case = %d, amt_din = %.20e, amt_si = %.20e, amt_fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e\n",
@@ -524,7 +524,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		FEEDinfo[availfish_id][wc_id] = EATINGinfo[availfish_id][wc_id] * Util_Mich_Ment(EATINGinfo[availfish_id][wc_id], KL_sp);
 		step1 += FEEDinfo[availfish_id][wc_id];
 
-		FEEDinfo[availcatch_id][habitat] = EATINGinfo[availcatch_id][wc_id] * Util_Mich_Ment(EATINGinfo[availcatch_id][wc_id], KL_sp);
+		FEEDinfo[availcatch_id][wc_id] = EATINGinfo[availcatch_id][wc_id] * Util_Mich_Ment(EATINGinfo[availcatch_id][wc_id], KL_sp);
 		step1 += FEEDinfo[availcatch_id][wc_id];
 
 		CLEAR = sp * C_sp / (step1 + KU_sp);
@@ -1033,7 +1033,7 @@ void Avail(int aerob_case, double sp, double Depth, double *avail_sp) {
  *
  */
 double Oxygen(int O2_case, double oxy, double lethal, double lim, double mD_sp) {
-	double hO, xx, mm, effect, hO1, hO2;
+	double hO = 0, xx, mm, effect, hO1, hO2;
 
 	switch (O2_case) {
 	case O2_ambient_id:

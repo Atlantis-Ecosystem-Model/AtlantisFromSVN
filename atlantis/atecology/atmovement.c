@@ -569,13 +569,13 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	int ij, k, n, qrt, sp, nid, flagmother, layerk, diff, relk, flagsp, /*spjmin, spjmax, spamin =
 	 0, spamax,*/age_mat, sp_ddepend_move, day_part, localised_recruit, sn, rn, den, pid, diffdeep, totaldeep, mig_done, spmigrate, bearlive, stage,
-			flagimposecatch, chrtstage, flagdem, stock_id, spupdatemig, i, do_debug, recalc_needed, decdis, do_debug2, sp_feed_while_spawn, sp_spawn_now,
+			flagimposecatch, chrtstage, flagdem, stock_id = -1, spupdatemig, i, do_debug, recalc_needed, decdis, do_debug2, sp_feed_while_spawn, sp_spawn_now,
 			flagchannel, desired_chrt, nf;
 	double ldayt = bm->t / 86400.0;
 	double migtemp = 86400.0 / dt;
 	int maxdeep = bm->wcnz;
 	int maxij = bm->K_num_stocks_per_sp;
-	double clear, E1_sp, E2_sp, E3_sp, spSpeed, vertdistrib, KDEP_sp, mignum, mignum_actual, spawnmove, totmig, totad, midpoint, sumnzj1, sumnza1, sumnzj2,
+	double clear, E1_sp, E2_sp, E3_sp, spSpeed, vertdistrib, KDEP_sp, mignum, mignum_actual, spawnmove = 1.0, totmig, totad, midpoint, sumnzj1, sumnza1, sumnzj2,
 			sumnza2, FSMG_grow, migtime, oldden, totdenom, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig,
 			avgsn, avgrn, sumdiff, dynsn, dynrn, min_salt_sp, max_salt_sp, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect,
 			o2_effect;
@@ -1476,6 +1476,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									}
 									/* Move out into the channel - based on size of channel boxes */
 									if (nbox_spread > 0.0) {
+										chkbox = 0;
 										for (adbox = 0; adbox < bm->boxes[ij].nconn; adbox++) {
 											chkbox = bm->boxes[ij].ibox[adbox];
 											for (k = 0; k < bm->boxes[chkbox].nz; k++) {
@@ -2489,7 +2490,7 @@ int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp) {
 
 	int ij;
 	int year = (bm->t / 86400.0) / 365.0;
-	double totlarvae;
+	double totlarvae = 0;
 	int recipientbox, donorbox;
 	ij = 0;
 

@@ -1807,6 +1807,7 @@ void Check_CAP(MSEBoxModel *bm, FILE *llogfp) {
 
 		/* Total shots to date */
 		toteffort = 0;
+		totghosteffort = 0;
 		for (b = 0; b < bm->nbox; b++) {
 			toteffort += bm->CumEffort[fishery_id][b];
 			totghosteffort += bm->GhostEffort[b][fishery_id];

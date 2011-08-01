@@ -70,10 +70,11 @@
  Removed the K_num_invcohorts value.
 
  *********************************************************************/
-
+#include <stdlib.h>
 #include <stdio.h>
 #include <ctype.h>
 #include <math.h>
+#include <string.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>

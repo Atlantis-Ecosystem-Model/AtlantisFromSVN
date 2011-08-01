@@ -260,7 +260,7 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp) {
 
 			/* Leave this as a seperate loop so the calls to random number generators are in the same order as the original code */
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[i].isGrazer == TRUE) {
+				if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isGrazer == TRUE) {
 					raw = bioleat[sp][b];
 					sample = Assess_Add_Error(flageat, raw, spErrorStructure[FunctGroupArray[sp].groupType].k_avg_eat,
 							spErrorStructure[FunctGroupArray[sp].groupType].k_var_eat);
@@ -386,7 +386,7 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp) {
 void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp) {
 
 	int chrt, b, z, i, j, k, bb, nsample, samplen1, samplen2, sp, ltc, cage, fishery_id;
-	double wgt, lngth, raw, sample, sampleN, sampleW, rawn, sum, vol;
+	double wgt, lngth, raw = 0, sample, sampleN, sampleW, rawn, sum, vol;
 	int lbin;
 	/* double correct_size = 0; Not used here as all vertebrates corrected at the end of FishEstimates() */
 
@@ -1631,7 +1631,7 @@ double Get_Weight(double l, int sp) {
 double Selectivity(MSEBoxModel *bm, double li, int i, double av, int err, FILE *ofp) {
 
 	int q_curve;
-	double ans, q_lsm, q_sigma, step1, step2, step3, raw, sample, bpow, apow;
+	double ans = 0, q_lsm, q_sigma, step1, step2, step3, raw, sample, bpow, apow;
 
 	q_curve = (int) (bm->FISHERYprms[i][assess_selcurve_id]);
 	q_lsm = bm->FISHERYprms[i][q_lsm_id];

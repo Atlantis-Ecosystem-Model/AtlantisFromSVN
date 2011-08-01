@@ -419,6 +419,8 @@ void Calc_Size_Spectra(MSEBoxModel *bm, int z, int id) {
 	int pelbinbird = bm->K_num_pelbin - 4;
 	int pelbinbig = bm->K_num_pelbin - 11;
 
+	bincount = 0;
+	startbinbig = 0;
 	/* TODO: Check with Beth about  this */
 	nbinleft = 0;
 
@@ -1695,6 +1697,7 @@ void Calc_SOI(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 	int pred, predStage, zz;
 	double tot, step3, step4, step5, sigma, d, oij, sysom, sysdenom, min;
 
+	d = 0;
 	if (z == bm->nfzones) {
 		/* Determine overall minimum consumption */
 		min = MAXDOUBLE;

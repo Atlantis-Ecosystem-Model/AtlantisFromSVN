@@ -3,7 +3,7 @@
 	ProjectType="Visual C++"
 	Version="7.10"
 	Name="ConvertAtlantis"
-	ProjectGUID="{54646FFF-3F2A-44DA-91B3-09417978EAE1}"
+	ProjectGUID="{1A514902-028B-45DC-87E0-853551E7D030}"
 	Keyword="Win32Proj">
 	<Platforms>
 		<Platform
@@ -19,7 +19,7 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="0"
-				AdditionalIncludeDirectories="&quot;$(SolutionDir)\atmanage\include&quot;;&quot;$(SolutionDir)\atFileConvert\include&quot;;&quot;$(SolutionDir)\externalLibs\tre\include&quot;;&quot;$(SolutionDir)\atlantismain\include&quot;;&quot;$(SolutionDir)\atlantisUtil\include&quot;;&quot;$(SolutionDir)\ateconomic\include&quot;;&quot;$(SolutionDir)\atecology\include&quot;;&quot;$(SolutionDir)\netcdf\include&quot;;&quot;$(SolutionDir)\atlink\include\&quot;;&quot;$(SolutionDir)\atassess\include&quot;;&quot;$(SolutionDir)\sjwlib\include&quot;;&quot;$(SolutionDir)\externalLibs\include&quot;;&quot;$(SolutionDir)\ConvertAtlantis\include&quot;;&quot;$(SolutionDir)\externalLibs&quot;"
+				AdditionalIncludeDirectories="&quot;$(SolutionDir)\atharvest\include&quot;;&quot;$(SolutionDir)\externalLibs\include&quot;;&quot;$(SolutionDir)\externalLibs\&quot;;&quot;$(SolutionDir)\externalLibs\libiconv\include&quot;;&quot;$(SolutionDir)\externalLibs\tre\include&quot;;&quot;$(SolutionDir)\atimplementation\include&quot;;&quot;$(SolutionDir)\atlantismain\include&quot;;&quot;$(SolutionDir)\atlantisUtil\include&quot;;&quot;$(SolutionDir)\atmanage\include&quot;;&quot;$(SolutionDir)\ateconomic\include&quot;;&quot;$(SolutionDir)\atecology\include&quot;;&quot;$(SolutionDir)\netcdf\include&quot;;&quot;$(SolutionDir)\atphysics\include&quot;;&quot;$(SolutionDir)\ConvertAtlantis\include&quot;;&quot;$(SolutionDir)\atassess\include&quot;;&quot;$(SolutionDir)\sjwlib\include&quot;;&quot;$(SolutionDir)\atlink\include&quot;;&quot;$(SolutionDir)\externalLibs\proj4&quot;"
 				PreprocessorDefinitions="WIN32;_DEBUG;_LIB"
 				MinimalRebuild="TRUE"
 				BasicRuntimeChecks="3"
@@ -99,10 +99,28 @@
 			Filter="cpp;c;cxx;def;odl;idl;hpj;bat;asm;asmx"
 			UniqueIdentifier="{4FC737F1-C7A5-4376-A066-2A32D752A2FF}">
 			<File
+				RelativePath=".\atAssesstoXML.c">
+			</File>
+			<File
 				RelativePath=".\atBioltoXML.c">
 			</File>
 			<File
 				RelativePath=".\atCreateXML.c">
+			</File>
+			<File
+				RelativePath=".\atEconomicXML.c">
+			</File>
+			<File
+				RelativePath=".\atHarvesttoXML.c">
+			</File>
+			<File
+				RelativePath=".\atImplementationtoXML.c">
+			</File>
+			<File
+				RelativePath=".\atManagetoXML.c">
+			</File>
+			<File
+				RelativePath=".\atRunXML.c">
 			</File>
 		</Filter>
 		<Filter

@@ -28,7 +28,7 @@
   * @param max maximum of number range
   * @return Random number in the range min to max
   */
-inline double drandom(double min, double max)
+double drandom(double min, double max)
 {
 	int initValue;
 	float ran3(int *idum);

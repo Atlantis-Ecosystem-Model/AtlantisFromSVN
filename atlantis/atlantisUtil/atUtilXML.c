@@ -886,7 +886,7 @@ int Util_XML_Get_Value_Integer(char *fileName, int type, int localecotest, int i
 	if (attributeNode == NULL) {
 		if (isRequired == TRUE)
 			quit("Error: Cannot find atlantis parameter '%s' in input file %s.\n", valueName, fileName);
-		*returnValue = 0.0;
+		*returnValue = 0;
 		return FALSE;
 	}
 

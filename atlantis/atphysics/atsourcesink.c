@@ -459,7 +459,7 @@ void sourcesink_init(MSEBoxModel *bm) {
 
 		/* Check that we have a valid time */
 		if (!(_finite(bm->hd.t))) {
-			quit("ERROR - sourceSink - Invalid value calculated for bm->hd.t.\n", b);
+			quit("ERROR - sourceSink - Invalid value calculated for bm->hd.t.\n");
 		}
 		for (b = 0; b < bm->nbox; b++) {
 			bm->boxes[b].swr = tsEvalXY(bm->swr, bm->swr_id, bm->hd.t, bm->boxes[b].inside.x, bm->boxes[b].inside.y);

@@ -165,7 +165,7 @@ void Scale_Group_Linear_Mortality(MSEBoxModel *bm, int speciesIndex, int cohort,
  */
 void Scale_Habitat(MSEBoxModel *bm, char *name, int box, double start, double period, double mult, FILE *llogfp) {
 
-	int habitatIndex;
+	int habitatIndex = -1;
 	double ***tempArray;
 	double ***tempArrayPointer;
 	int i;

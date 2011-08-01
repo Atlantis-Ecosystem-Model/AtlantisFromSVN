@@ -1096,7 +1096,7 @@ void Set_Epiben_Index(MSEBoxModel* bm, FILE *llogfp) {
  */
 void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 
-	int ij, checkdone, sp, chrt, guild, foundchrt, id;
+	int ij, checkdone, sp, chrt, guild, foundchrt = -1, id;
 
 	/* First water column and sediment variables */
 	for (ij = 0; ij < nTrSize; ij++) {
@@ -1290,14 +1290,14 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 			/* Include any migration into the model after the model starts */
 			age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
 
-			if (n < age_mat)
-				mid = 0;
-			else
-				mid = 1;
-
 			if (flag_sp) {
 				vertebratesActive = TRUE;
 				for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+
+					if (n < age_mat)
+						mid = 0;
+					else
+						mid = 1;
 
 					sn = FunctGroupArray[sp].structNTracers[n];
 					rn = FunctGroupArray[sp].resNTracers[n];
@@ -2155,7 +2155,7 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
  *
  */
 static void Setup_Invade(MSEBoxModel *bm) {
-	int b, chkbox, nb, ndist, k, sp_move;
+	int b, chkbox, nb = -1, ndist, k, sp_move;
 	double xdiff = 0.0, ydiff = 0.0, avgdist = 0.0, basedt = 0.0, dt = 0.0, dist_step1 = 0.0, maxdist = 0.0, nsteps = 0.0;
 
 	/* Don't bother setting things up if never invading or can't spread as have zero speed */

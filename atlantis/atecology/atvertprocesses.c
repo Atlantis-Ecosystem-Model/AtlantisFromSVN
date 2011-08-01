@@ -880,6 +880,7 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, double SN, 
 							prey_stock_type = (int) (FunctGroupArray[prey].speciesParams[stockstruct_type_id]);
 							diff = bm->wcnz - bm->boxes[bm->current_box].nz;
 							relk = bm->current_layer + diff;
+							preystock = 0;
 
 							switch (prey_stock_type) {
 							case horiz_only:
@@ -1293,7 +1294,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 		int chrt, double E1_sp, double E2_sp, double E3_sp, double E4_sp, double PB_scale, double BB_scale, double **spPREYinfo, double **spGRAZEinfo,
 		double ***spSPinfo, double *Growth, double *GrazeLive, double *FRCsp, double *Tot_sp, double *Mort, double *ReleaseNH, double *ProdnDL, double *ProdnDR) {
 	int fisheater, catcheater, flagdem, i, sp_feed_while_spawn, sp_spawn_now;
-	double C_sp, mum_sp, KL_sp, KU_sp, pR_sp, FDM_sp, FDG_sp, FDL_sp, Weight, FDGDL_sp, Density, Biomass, vl_sp, ht_sp, preyfish, eatfish, FDGDR_sp, eatBact,
+	double C_sp, mum_sp, KL_sp, KU_sp, pR_sp, FDM_sp, FDG_sp, FDL_sp, Weight, FDGDL_sp, Density, Biomass, vl_sp = 1.0, ht_sp = 1.0, preyfish, eatfish, FDGDR_sp, eatBact,
 			sp_Growth, Resp, FRC_sp, sp_Mortality, sp_Wastes, Mort_biomass, preycatch, eatcatch, sp_GrazePlant, SPgrazeDR, SPgrazeDL, eatBactBB, eatBactPB,
 			sp_mat_pcnt;
 	int habitat;
@@ -1537,9 +1538,9 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 			flagdem, localised_recruit, flagmother, stock_id, maxstock_id, do_debug, nc, this_none_left, last_none_left, diff, relk, pid, recruit_outside,
 			envforceid, tsrecruitid, vids, vidr, vidd, age_mat, need_recupdate, sp_ddepend_move, senesce_on, recruiting_now, need_matupdate, spmigrate,
 			ok_to_go_on, sp_q10eff, juv_mig_status, adult_mig_status, update_as_normal, migstock_id, mxk, allowed_to_spawn;
-	double TotSpawn, lostden, dennow, CHLa, KSPA_sp, FSP_sp, enviro_force, coming_SPden, BHalpha_sp, temprec, BHbeta_sp, KWSR_sp, KWRR_sp, recover_mult_sp,
-			recover_start_sp, PP_sp, sp_log_mult, p_ageup, recruitSPden, recruitSPsn, recruitSPrn, plankton, step1, step2, KDENR_sp, sumnzj1, sumnzj2,
-			vertdistrib, temp_sensitive_sp, yoysum, Ralpha_sp, Rbeta_sp, starting_num, new_num, sp_AgeSize, mignum, MigIndSpawn, amt, mignum_actual,
+	double TotSpawn, lostden, dennow, CHLa, KSPA_sp, FSP_sp, enviro_force, coming_SPden, BHalpha_sp, temprec = 0, BHbeta_sp, KWSR_sp, KWRR_sp, recover_mult_sp,
+			recover_start_sp, PP_sp, sp_log_mult, p_ageup = 0, recruitSPden, recruitSPsn, recruitSPrn, plankton, step1, step2, KDENR_sp, sumnzj1, sumnzj2,
+			vertdistrib, temp_sensitive_sp, yoysum = 0, Ralpha_sp, Rbeta_sp, starting_num, new_num, sp_AgeSize, mignum, MigIndSpawn, amt, mignum_actual,
 			sp_AgeClassSize, min_spawntemp_sp, max_spawntemp_sp, li_a, li_b, wi, w_on_a, li, Wgt;
 
 	double *IndSpawn = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort, 0.0);
@@ -2301,7 +2302,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						}
 					}
 
-					if ((sp_ddepend_move == 1) && (bm->current_layer = bm->boxes[bm->current_box].nz - 1)) {
+					if ((sp_ddepend_move == 1) && (bm->current_layer == bm->boxes[bm->current_box].nz - 1)) {
 						for (cohort = 0; cohort < FunctGroupArray[species].numCohorts; cohort++) {
 							for (nc = 0; nc < sp_AgeClassSize; nc++) {
 								bm->tempVERTpopratio[stock_id][species][cohort][nc] = 0.0;
@@ -2587,7 +2588,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						for (migi = 0; migi < FunctGroupArray[species].speciesParams[num_migrate_id]; migi++) {
 							if (MIGrecruit[species][migi] > 0) {
 								/* Split across stocks */
-								migstock_id = (int) (MigrateIO[species][pid][ij][returnstock_id]) - 1;
+								migstock_id = (int) (MigrateIO[species][cohort][migi][returnstock_id]) - 1;
 								if (migstock_id < 0) {
 									/* Homogeneously spread across stocks */
 									for (mxk = 0; mxk < maxstock_id; mxk++) {

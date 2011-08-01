@@ -368,7 +368,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	double totalBiomass, grazeEaten;
 
 	/* Define ecolofical indicators */
-	double PDratio, FVFPratio, DivHere, PDdenom, PDnum, FVFPnum, FVFPdenom;
+	double PDratio = 0, FVFPratio = 0, DivHere = 0, PDdenom = 0, PDnum = 0, FVFPnum = 0, FVFPdenom = 0;
 
 	/* Define pool, flux and flag names */
 	double wcFlux, wcFlux1, wcFlux2, wcFlux3, wcFishing;
@@ -1229,9 +1229,9 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 	//Denitrification;
 
 	/* Define pool, flux and flag names */
-	double smFlux;
+	double smFlux = 0;
 
-	double flux_correct, DivHere;
+	double flux_correct, DivHere = 0;
 
 	int guild, flag_sp, fished_chrt, index;
 
@@ -1535,9 +1535,9 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 
 						if (FunctGroupArray[guild].isDetritus == FALSE) {
 							boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[0]]
-									+= -linkageSEDMortality[bm->current_box][bm->current_layer][guild][cohort];
+									+= -linkageSEDMortality[bm->current_box][bm->current_layer][guild][0];
 
-							boxLayerInfo->DebugFluxInfo[guild][habitat_type][loss_id] += linkageSEDMortality[bm->current_box][bm->current_layer][guild][cohort];
+							boxLayerInfo->DebugFluxInfo[guild][habitat_type][loss_id] += linkageSEDMortality[bm->current_box][bm->current_layer][guild][0];
 
 						} else {
 
@@ -2339,7 +2339,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	 **/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].isCover == TRUE) {
-			double biomass;
+			double biomass = 0;
 			/* If the habitat type is epifauna use the that biomass - else if its sediment use sediment (covers the MB case) */
 			switch (FunctGroupArray[guild].habitatType) {
 			case WC:

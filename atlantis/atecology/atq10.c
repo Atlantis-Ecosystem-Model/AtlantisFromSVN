@@ -126,7 +126,7 @@ static void Scale_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int boxID) {
  */
 void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel, FILE *llogfp) {
 	int sp, sp_q10eff;
-	double current_temp, Tcorr, current_corr;
+	double current_temp, Tcorr, current_corr =0;
 	int cohort;
 	double step1, step2;
 	double opt_temp;

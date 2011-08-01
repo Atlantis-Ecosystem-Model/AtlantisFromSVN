@@ -1559,7 +1559,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp) {
 void Multi_Plan_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp) {
 
 	int ij, nf, ns, sp, end_run, days_left, do_debug_base, do_debug, any_quota, all_done, porti, flagfishhere;
-	double down_time, max_month_effort, cumcatch, prop_olease, prop_tlease, totCPUE, totDIS, totVPUE, toteffort, step1, CPUEbased, FCweight, Costscale,
+	double down_time, max_month_effort, cumcatch, prop_olease, prop_tlease, totCPUE, totDIS = 0, totVPUE = 0, toteffort, step1, CPUEbased, FCweight, Costscale,
 			tempEffort, FCpressure, this_effort, old_realised, permisible_left;
 
 	if (((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && (bm->dayt > bm->checkstart)) {

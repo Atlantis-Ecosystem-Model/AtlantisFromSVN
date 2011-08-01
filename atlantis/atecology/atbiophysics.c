@@ -151,7 +151,7 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	double Kd = 0; /* Light Attenuation */
 	double Io = 0; /* Defult light depth - not used yet so set to zero */
 	double dz = 0; /* depth of a cell */
-	double lighttop, lightbot, lightsurf, midwater_dz;
+	double lighttop = 0, lightbot = 0, lightsurf = 0, midwater_dz = 0;
 	double DON, DL, DR;
 	double totdepth = pBox->botz;
 	double phytoBiomass = 0.0;
@@ -335,8 +335,6 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	default:
 		quit("No such flaglightopt setting\n");
 		break;
-
-		assert((_finite(Y1[Light_i])));
 	}
 
 	if (!(_finite(Y1[Light_i]))) {
@@ -418,7 +416,7 @@ void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox) {
  */
 void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel,
 		double *ansH2Otemp, FILE *llogfp) {
-	int i, now_change, past_change, checked_already;
+	int i, now_change = 0, past_change, checked_already;
 	double surfH2Otemp, deepH2Otemp, basetemp, end_date, TmultA, TmultB, Tstart, Tperiod, T_scale, base_salt, SmultA, SmultB, Sstart, Speriod, S_scale,
 			ansSalt, Vmult;
 	double *Y1; /* Pointer to initial variables of a WC cell */

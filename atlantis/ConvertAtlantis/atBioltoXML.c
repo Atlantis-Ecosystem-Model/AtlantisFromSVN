@@ -1084,7 +1084,6 @@ void InitMigrateXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
 void InitKMIGInvertXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupNode;
 	int guild;
 	char *zeroString;
 
@@ -1210,7 +1209,7 @@ void KMIGXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *s
  */
 void InitHabitatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupNode;
+	//xmlNodePtr groupNode;
 //	int guild;
 //	char *zeroString =  CreateZeroString(bm->K_num_cover_types);
 //
@@ -1251,7 +1250,7 @@ void HabitatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char
 
 	char *speciesStr, *temp;
 	int adultIndex = -1;
-	int speciesIndex, sp;
+	int speciesIndex;
 	xmlNodePtr speciesNode;
 
 	if (strstr(str, "juv") != NULL) {
@@ -1424,7 +1423,7 @@ void InvertebrateSNXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 
 void InitCatchGrazersXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	int guild, i;
+	int guild;
 	char *str = CreateZeroString(bm->K_num_tot_sp);
 
 	/* Create a node for each functional group*/
@@ -1449,7 +1448,7 @@ void catchGrazersXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *s
 
 void InitCatchPropGrazersXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	int guild, i;
+	int guild;
 	char *str = CreateZeroString(bm->K_num_fisheries);
 
 	/* Create a node for each functional group*/

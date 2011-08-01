@@ -52,6 +52,10 @@
 #define min(x,y) ((x)<(y) ? (x) : (y) )
 #endif
 
+#if !defined(round)
+#define	round(x)	((x-floor(x))>0.5 ? ceil(x) : floor(x))
+#endif
+
 /* Maximum length of an input line */
 #define MAXLINELEN (4000)
 

@@ -210,7 +210,7 @@ void readBasketTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 			}
 
 			for (i = 0; i < counter; i++)
-				bm->sp_basket[guild][i] = values[i];
+				bm->sp_basket[guild][i] = (int)values[i];
 			free(values);
 
 		}
@@ -280,7 +280,7 @@ void readEffortChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, cha
 	/* Read in the data for each functional group.*/
 	for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++) {
 
-		numChanges = bm->FISHERYprms[fisheryIndex][EFF_num_changes_id];
+		numChanges = (int)bm->FISHERYprms[fisheryIndex][EFF_num_changes_id];
 		if (numChanges > 0) {
 			if (Util_XML_Read_Array_Double(ATLANTIS_FISHERY_ATTRIBUTE, fileName, errorString, attributeNode, no_checking, FisheryArray[fisheryIndex].fisheryCode, &values,
 					numChanges) == FALSE) {
@@ -705,7 +705,7 @@ void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	Util_XML_Read_Fishery_Param(bm, fileName, groupingNode, max_num_sp_id);
 
 	Util_XML_Read_Species_Param(bm, fileName, groupingNode, regionalSP_id);
-	bm->manage_reg = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "manage_reg");
+	bm->manage_reg = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "manage_reg");
 
 	readRegionalTACXML(bm, fileName, groupingNode);
 
@@ -725,7 +725,7 @@ void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
 	readBasketTACXML(bm, fileName, groupingNode);
 
-	max_co_sp = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "max_co_sp");
+	max_co_sp = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "max_co_sp");
 	//Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "max_co_sp", "Maximum number of companions in a companion TAC", "", XML_TYPE_INTEGER, "2");
 
 	readCompanionSpeciesXML(bm, fileName, groupingNode);

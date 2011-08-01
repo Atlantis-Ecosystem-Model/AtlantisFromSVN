@@ -218,13 +218,13 @@ void WeightedAvg(MSEBoxModel *bm)
 										row = bm->boxes[b].export->rows[nr];
 										col	= bm->boxes[b].export->cols[nc];
 										area = bm->boxes[b].export->bcellarea[nr][nc];  // area of box that contributes to cell [nr][nc] - calculated on startup
-										if(PhysioChemArray[fgIndex].habitatType == WC){
+										if(PhysioChemArray[fgIndex].habitat_type == WC){
 											for(k=0; k<bm->boxes[b].nz; k++){
 												bm->eweLinkModule->ExportArray[layer].values[row][col] += bm->boxes[b].tr[k][bid] * area * mg_2_tonne * dz;
 												bm->eweLinkModule->ExportArray[layer].dataType = TYPE_NUTRIENTS;
 											}
 										}
-										if(PhysioChemArray[fgIndex].habitatType == SED){
+										if(PhysioChemArray[fgIndex].habitat_type == SED){
 											for(k=0; k<bm->boxes[b].sm.nz; k++){
 												bm->eweLinkModule->ExportArray[layer].values[row][col] += bm->boxes[b].sm.tr[k][bid] * area * mg_2_tonne * dz;
 												bm->eweLinkModule->ExportArray[layer].dataType = TYPE_NUTRIENTS;

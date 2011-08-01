@@ -652,9 +652,9 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 	double fluxValue = 0.0, tracerValue = 0.0;
 	double del, max_del;
 	double old_time_left;
-	int ind_unstable_var;
+	int ind_unstable_var = -1;
 	int offset_int;
-	int unstable_offset;
+	int unstable_offset = -1;
 
 	/* Check integration results */
 	del = RelTol / *dtsz;
@@ -756,7 +756,7 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, dou
 		FILE *llogfp) {
 	int ij;
 	double old_local_pool;
-	double dtstep;
+	double dtstep = 0;
 
 	/** Dynamic integration **/
 	/* Use one-step method to integrate all dynamic variables */
