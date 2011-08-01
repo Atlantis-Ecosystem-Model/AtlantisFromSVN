@@ -1007,7 +1007,7 @@ void Write_Expected_CatchPerMonth(FILE *fid, MSEBoxModel *bm)
 
 
 			/* Write time and fleet info */
-			fprintf(fid,"%e %s %d %d", bm->dayt, FisheryArray[nf].fisheryCode, ns, bm->MofY);
+			fprintf(fid,"%e %s %d %d", bm->dayt - 30.0, FisheryArray[nf].fisheryCode, ns, bm->lastMofY);
 
 			/* Monthly Catches */
 			for(sp=0; sp<bm->K_num_tot_sp; sp++){
