@@ -1310,8 +1310,8 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 				weight = sp_SN + sp_RN;
 
 				if (na > nagemat - 1) {
-					spawn_biom1 += num_nyr[na][est1_id] * FunctGroupArray[sp].FSPB[nc] * Ecology_Spawn(sp, KSPA_sp, FSP_sp, sp_SN, sp_RN, FunctGroupArray[sp].FSPB[nc], ofp);
-					spawn_biom2 += num_nyr[na][est2_id] * FunctGroupArray[sp].FSPB[nc] * Ecology_Spawn(sp, KSPA_sp, FSP_sp, sp_SN, sp_RN, FunctGroupArray[sp].FSPB[nc], ofp);
+					spawn_biom1 += num_nyr[na][est1_id] * FunctGroupArray[sp].scaled_FSPB[nc] * Ecology_Spawn(sp, KSPA_sp, FSP_sp, sp_SN, sp_RN, FunctGroupArray[sp].scaled_FSPB[nc], ofp);
+					spawn_biom2 += num_nyr[na][est2_id] * FunctGroupArray[sp].scaled_FSPB[nc] * Ecology_Spawn(sp, KSPA_sp, FSP_sp, sp_SN, sp_RN, FunctGroupArray[sp].scaled_FSPB[nc], ofp);
 				}
 				tbiom1 += num_nyr[na][est1_id] * weight;
 				tbiom2 += num_nyr[na][est2_id] * weight;
@@ -1810,8 +1810,8 @@ void Assess_Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp) {
 					weight = sp_SN + sp_RN;
 
 					if (na > nagemat - 1) {
-						spawn_biom1 += num_nyr[na][est1_id] * FunctGroupArray[sp].FSPB[nc] * Ecology_Spawn(sp, KSPA_sp, FSP_sp, sp_SN, sp_RN, FunctGroupArray[sp].FSPB[nc], ofp);
-						spawn_biom2 += num_nyr[na][est2_id] * FunctGroupArray[sp].FSPB[nc] * Ecology_Spawn(sp, KSPA_sp, FSP_sp, sp_SN, sp_RN, FunctGroupArray[sp].FSPB[nc], ofp);
+						spawn_biom1 += num_nyr[na][est1_id] * FunctGroupArray[sp].scaled_FSPB[nc] * Ecology_Spawn(sp, KSPA_sp, FSP_sp, sp_SN, sp_RN, FunctGroupArray[sp].scaled_FSPB[nc], ofp);
+						spawn_biom2 += num_nyr[na][est2_id] * FunctGroupArray[sp].scaled_FSPB[nc] * Ecology_Spawn(sp, KSPA_sp, FSP_sp, sp_SN, sp_RN, FunctGroupArray[sp].scaled_FSPB[nc], ofp);
 					}
 					tbiom1 += num_nyr[na][est1_id] * weight;
 					tbiom2 += num_nyr[na][est2_id] * weight;

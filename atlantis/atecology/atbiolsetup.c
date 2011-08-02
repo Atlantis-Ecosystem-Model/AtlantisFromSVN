@@ -1275,6 +1275,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 		if (bm->boxes[ij].type != BOUNDARY) {
 			Calculate_Box_Biomass(bm, llogfp, ij, nreg, TRUE);
+
 		}
 	}
 

@@ -405,7 +405,7 @@ double Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf) {
 		if (FunctGroupArray[sp].speciesParams[spawn_now_id]) {
 			/* In the spawning season then adjust q if a reproductively mature adult age class */
 			if (FunctGroupArray[sp].isVertebrate == TRUE)
-				prop_spawn = FunctGroupArray[sp].FSPB[chrt];
+				prop_spawn = FunctGroupArray[sp].scaled_FSPB[chrt];
 			else if (stage)
 				prop_spawn = 1;
 			else

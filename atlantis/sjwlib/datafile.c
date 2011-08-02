@@ -719,7 +719,7 @@ void dfCheckRecords(Datafile *df) {
 }
 
 /**
- * Print summary information aboout a data file.
+ * Print summary information about a data file.
  *
  * @param df pointer to data file structure.
  * @param fp output FILE pointer.
@@ -729,6 +729,7 @@ void dfCheckRecords(Datafile *df) {
 void dfPrintInfo(Datafile *df, FILE *fp, int level) {
 	int last = df->nrecords - 1;
 	int i, j, n;
+
 
 	fprintf(fp, "Data file: %s\n", df->name);
 	if ((df->nrecords > 0) && (df->records != NULL)) {

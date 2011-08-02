@@ -212,7 +212,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 						bm->totbiom[sp] += biomass;
 
-						tot_SSB[sp] += FunctGroupArray[sp].FSPB[n] * biomass;
+						tot_SSB[sp] += FunctGroupArray[sp].scaled_FSPB[n] * biomass;
 
 						/* If this is the initPopulations call then do the extra steps */
 						if (isInitPops == FALSE) {
@@ -304,7 +304,6 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 				}
 			}
 		}
-
 
 		pid = NH3_i; /* Water column DIN - use hardwired references as above and
 		 beyond dynamic numbers used for prey elsewhere in the code */

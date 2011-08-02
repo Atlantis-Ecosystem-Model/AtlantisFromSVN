@@ -175,52 +175,11 @@ int not_tracking_flux;
 
  */
 
-//static regmatch_t pmatch[32];
 int main(int argc, char *argv[]) {
 	MSEBoxModel bm;
 	double dtscale = 0;
 	int b, halt;
-	double execTime;
 	char keystrname[BMSLEN];
-//	regex_t regBuffer;
-//	//char GroupCode[] = "^FFCDR_[A-Z]{2,3}$";
-//	//char GroupCode[] = "^FFCDR_.*([^chr|pig])";
-//	char GroupCode[] = "q(?!u)";
-//	char testString[] = "Iraq";
-////	char testString[] = "FFCDR_FPLchrt";
-////
-////	char testString2[] = "FFCDR_FPL";
-////	char testString3[] = "FFCDR_FPLpiglet";
-////	char testString4[] = "FFCDR_jFPL";
-//
-//
-//	//((?!avoid|illegal).)
-//	set_keyprm_errfn(quit);
-//
-//	at_compileRegExpression(&regBuffer, GroupCode);
-//	if (regexec(&(regBuffer), testString, elementsof ( pmatch ), pmatch, 0) == 0) {
-//		printf("match string 1\n");
-//	}else
-//		printf("no match string 1\n");
-//
-////	if (regexec(&(regBuffer), testString2, elementsof ( pmatch ), pmatch, 0) == 0) {
-////		printf("match string 2\n");
-////	}else
-////		printf("no match string 2\n");
-////
-////	if (regexec(&(regBuffer), testString3, elementsof ( pmatch ), pmatch, 0) == 0) {
-////		printf("match string 3\n");
-////	}else
-////		printf("no match string 3\n");
-////
-////	if (regexec(&(regBuffer), testString4, elementsof ( pmatch ), pmatch, 0) == 0) {
-////		printf("match string 4\n");
-////	}else
-////		printf("no match string 4\n");
-//	regfree(&(regBuffer));
-//
-//
-//	return 0;
 
 	/* Set up the model */
 	setupMSEBoxModel(argc, argv, &bm);
@@ -228,7 +187,6 @@ int main(int argc, char *argv[]) {
 	if (logfp == NULL) {
 		quit("logfp is null\n");
 	}
-
 
 #if 0
 	/* Set signal to allow clean up on SIGTERM */
@@ -547,10 +505,6 @@ int main(int argc, char *argv[]) {
 
 	/* Shutdown model */
 	modelshutdown(&bm);
-
-	execTime = clock() / (double) CLOCKS_PER_SEC;
-	printf("execTime = %e\n", execTime);
-
 	exit(0);
 }
 
