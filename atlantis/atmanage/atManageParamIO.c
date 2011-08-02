@@ -515,6 +515,7 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 	bm->flagchangeswept = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagchangeswept"));
 	bm->flagnewport = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagnewport"));
 	bm->flagchangepop = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flagchangepop"));
+	bm->flag_sel_with_mFC =  (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "flag_sel_with_mFC"));
 
 	/** Fisheries flags **/
 	bm->DynDAS = (int) (Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, attributeGroupNode, binary_check, "dynDAS"));

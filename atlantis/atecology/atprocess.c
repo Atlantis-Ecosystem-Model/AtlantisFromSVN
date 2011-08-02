@@ -345,6 +345,18 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	refdet = 0.0;
 	graze_live = 0.0;
 
+	// Check if this group feeds at all
+	if(FunctGroupArray[sp_id].speciesParams[flageat_id] <= 0) {
+		for (i = 0; i < bm->K_num_tot_sp + 2; i++) {
+			spGRAZEinfo[i][wc_id] = 0.0;
+			spGRAZEinfo[i][sed_id] = 0.0;
+			spGRAZEinfo[i][epi_id] = 0.0;
+		}
+		FunctGroupArray[sp_id].CLEAR[cohort] = 0.0;
+		FunctGroupArray[sp_id].GrazeLive[cohort] = 0.0;
+		return;
+	}
+
 	//Print_Eat_Diagnostics(bm, logfp, sp_id, wc_id, 0);
 
 	if (!sp_feed_while_spawn && sp_spawn_now) {

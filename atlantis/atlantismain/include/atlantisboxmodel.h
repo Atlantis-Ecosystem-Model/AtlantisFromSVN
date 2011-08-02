@@ -1787,6 +1787,7 @@ typedef enum {
 	assessDataStream_id,
 	flag_lim_id,
 	mStarve_id,
+	flageat_id,
 	tot_prms
 
 } SPECIES_PARAMS;
@@ -3180,6 +3181,7 @@ typedef struct {
 	int flagmpa; /* Flag indicating form of spatial management used */
 	int flagrollingmpa; /* Flag indicating whether have rolling spatial management or not */
 	int flaginfringe; /* Flag indicating whether there are management infringements */
+	int flag_sel_with_mFC;	/* Flag indicating whether use selectivity to indicate ages where fishing mortality applied */
 	int flagdisplace; /* Flag indicating whether effort displaced */
 	int flagbuffereffort; /* Flag indicating whether to buffer effort changes */
 	int flagchangeeffort; /* Flag indicating whether using "effort change" scenarios */

@@ -31,7 +31,7 @@
 /* Static private function protypes */
 static int 		Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int depend_dis, double li, double vert_scale, double Biom,
 double *gear_change_scale, int boxkey_id, double *SPtoFC, FILE *llogfp);
-static double 	Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int nf, double Biom,int do_debug, FILE *llogfp);
+static double 	Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, double Biom, double li, int do_debug, FILE *llogfp);
 static double 	Get_Catchability(MSEBoxModel *bm, int sp, int chrt, int stage, int nf);
 static double 	Get_Catch_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double li, double *gear_change_scale, int *sel_curve);
 static double 	Get_Positional_Availability(MSEBoxModel *bm, int sp, int nf, int do_debug, FILE *llogfp);
@@ -102,7 +102,7 @@ int Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug
 	} else if (flagF) {
 
 		/* Apply fishing mortality */
-		*SPtoFC = Get_Fishing_Mortality(bm, sp, chrt, nf, Biom, do_debug, llogfp);
+		*SPtoFC = Get_Fishing_Mortality(bm, sp, chrt, stage, nf, Biom, li, do_debug, llogfp);
 
 	} else {
 		/* Dynamic catch */
@@ -166,10 +166,10 @@ double Get_Fishery_Change_Scale(MSEBoxModel *bm, int nf, int paramID, int numCha
  * llogfp: Pointer to the current log file.
  *
  */
-double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int nf, double Biom, int do_debug, FILE *llogfp) {
+double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, double Biom, double li, int do_debug, FILE *llogfp) {
 
-	double q, mFC, mFC_scale, mpa_scale, mpa_infringe, SPtoFC;
-	int mFC_start_age, flagfcmpa;
+	double q, mFC, mFC_scale, mpa_scale, mpa_infringe, SPtoFC, sel;
+	int mFC_start_age, flagfcmpa, sel_curve;
 
 	mpa_infringe = 1.0;
 
@@ -185,21 +185,9 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int nf, double B
 			bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, bm->SP_FISHERYprms[sp][nf][mFC_id] / 86400.0, bm->SP_FISHERYprms[sp][nf][mFC_scale_id], mFC);
 	}
 
-	if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) {
-		if (chrt < mFC_start_age)
-			/* Actually too young to be caught so don't apply the mortality here */
-			mFC = 0;
-	}
-
 	/* Get scenario scalars */
 	if (bm->flagchangeF){
 		mFC_scale = Get_Fishery_Group_Change_Scale(bm, nf,sp, mFC_num_changes_id, mFC_num_changes_id, mFCchange[sp]);
-//		mFC_scale = 1.0;
-//
-//		if ((int) (bm->SP_FISHERYprms[sp][nf][mFC_num_changes_id])){
-//			mFC_scale = Util_Get_Change_Scale(bm, (int) (bm->SP_FISHERYprms[sp][nf][mFC_num_changes_id]), mFCchange[sp]);
-//		}
-
 	}else{
 		mFC_scale = 1.0;
 	}
@@ -218,8 +206,29 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int nf, double B
 			mpa_scale = mpa_infringe;
 	}
 
+
+	/* In the case where using selectivity to determine which ages suffer the fishing mortality */
+
+	sel_curve = (int) (bm->FISHERYprms[nf][selcurve_id]);
+
+	if( bm->flag_sel_with_mFC) {
+
+		sel = Get_Selectivity(bm, sp, stage, nf, li, sel_curve, 0.0, 0.0);
+
+	} else {
+		sel = 1.0;
+
+		/* Only put this filter on if not using selectivity as the filter */
+		if(FunctGroupArray[sp].isVertebrate == TRUE || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+			if(chrt < mFC_start_age)
+				/* Actually too young to be caught so don't apply the mortality here */
+				mFC = 0;
+		}
+	}
+
+
 	/* Apply fishing mortality */
-	SPtoFC = mFC * mpa_scale * mFC_scale * Biom;
+	SPtoFC = mFC * mpa_scale * mFC_scale * Biom * sel;
 
 
 	if(do_debug){

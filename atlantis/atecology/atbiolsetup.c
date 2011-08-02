@@ -419,10 +419,11 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	char biologyfile[120];
 	int nstock = bm->K_num_stocks_per_sp;
 	int cohort;
-	int sp, b, sp_active, i, spage, k, pid, pred, prey, chrtstage, preyage, spmigrate, age_mat, check_for_ts, checkspot, done_it, done_itA;
+	int sp, b, sp_active, i, spage, k, pid, pred, prey, chrtstage, preyage,
+	spmigrate, age_mat, check_for_ts, checkspot, done_it, done_itA, hab;
 	double sum = 0.0;
-	//char convertedFileName[50];
 	char convertedXMLFileName[50];
+	double totavail = 0.0;
 
 	/* Get and test number of tracers */
 	idum = -1;
@@ -955,7 +956,6 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	Setup_Linear_Mortality_Indicies(bm);
 
 	/* Do the same for the changes in size */
-	//Setup_Size_Change_Indicies(bm);
 	Setup_Change_Indicies(bm, bm->tsSizeChange, size_scale_id);
 	Setup_Change_Indicies(bm, bm->tsGrowthRateChange, mum_scale_id);
 	Setup_Change_Indicies(bm, bm->tsFSPBChange, FSPB_scale_id);
@@ -985,6 +985,22 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Read in the larval dispersion matrix */
 	Ecology_Read_Larval_Matrix(bm);
+
+	/** Set up eating check for use in testing of foodwebs **/
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		totavail = 0.0;
+		for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+			for(b = 0; b < bm->K_num_tot_sp; b++){
+				for(hab = WC; hab <= SED; hab++){
+					totavail += FunctGroupArray[sp].pSPEat[cohort][b][hab];
+				}
+			}
+		}
+		if(totavail > 0)
+			FunctGroupArray[sp].speciesParams[flageat_id] = 1;
+		else
+			FunctGroupArray[sp].speciesParams[flageat_id] = 0;
+	}
 
 	return;
 }
