@@ -365,6 +365,9 @@ void Subfleet_Characteristics_XML(MSEBoxModel *bm, FILE *fp, char *fileName, xml
 	parseFile(bm, fp, fileName, subGroupingNode, "EffortDiscount", "_EffortDiscount", "Effort discounting per subfleet", "", XML_TYPE_FLOATARRAY, bm->K_max_num_subfleet, TRUE,
 			createFisheryXMLNodes, FisheryFirstXMLFunction);
 
+	parseFile(bm, fp, fileName, subGroupingNode, "BycatchDiscount", "_BycatchDiscount", "Discounting on update of bycatch blackbook per subfleet", "", XML_TYPE_FLOATARRAY, bm->K_max_num_subfleet, TRUE,
+			createFisheryXMLNodes, FisheryFirstXMLFunction);
+
 	subGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "SubfleetCosts", "Subfleet costs", "", "");
 
 	Util_XML_Parse_Create_Node(fp, fileName, subGroupingNode, "shore_costs", "Annual cost of running shore-based household", "", XML_TYPE_FLOAT, "100000");
