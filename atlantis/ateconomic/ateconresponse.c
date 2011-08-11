@@ -1031,7 +1031,6 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp) {
 						prop_olease = bm->QuotaAlloc[nf][ns][sp][permolease_id];
 						prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
 						ownQuota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id];
-						;
 						leaseQuota = bm->QuotaAlloc[nf][ns][sp][leased_id];
 						sp_avail = ownQuota + leaseQuota - cumCatch;
 

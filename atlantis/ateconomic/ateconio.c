@@ -1012,7 +1012,7 @@ void Write_Expected_CatchPerMonth(FILE *fid, MSEBoxModel *bm)
 			/* Monthly Catches */
 			for(sp=0; sp<bm->K_num_tot_sp; sp++){
 				if (FunctGroupArray[sp].isFished == TRUE) {
-					fprintf(fid," %e", bm->BlackBook[nf][ns][sp][bm->MofY][expect_id]);
+					fprintf(fid," %e", bm->BlackBook[nf][ns][sp][bm->lastMofY][expect_id]);
 				}
 			}
 

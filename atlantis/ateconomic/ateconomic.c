@@ -129,7 +129,6 @@ void Economics(MSEBoxModel *bm, FILE *llogfp) {
 	else
 		fprintf(bm->logFile, "catch not allocated yet \n");
 
-
 	/** Coarse scale economic decisions
 	 Roughly monthly level calculations, some part of quota calulations, but
 	 also seasonal-level effort allocation decisions

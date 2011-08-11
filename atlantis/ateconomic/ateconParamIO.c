@@ -28,7 +28,7 @@
 #include <atEconomic.h>
 
 
-#define numEconIndicators 31
+#define numEconIndicators 32
 SpeciesParamStruct econIndicatorInputs[numEconIndicators] =
 	{
 		{ "NumBoats", nboat_id, "_nboat", integer_check, 1.0, -1 },
@@ -42,6 +42,7 @@ SpeciesParamStruct econIndicatorInputs[numEconIndicators] =
 		{ "MinDownTime", down_time_id, "_minDownTime", no_checking, 1.0, -1 },
 		{ "ChoiceBuffer", choicebuffer_id, "_choicebuffer", no_checking, 1.0, -1 },
 		{ "EffortDiscount", effortDiscount_id, "_EffortDiscount", no_checking, 1.0, -1 },
+		{ "BycatchDiscount", bycatchDiscount_id, "_BycatchDiscount", no_checking, 1.0, -1 },
 		{ "VariableCosts", var_cost_id, "_varcost", no_checking, 1.0, -1 },
 		{ "FuelPerDay", fuel_cost_id, "_fuelcost", no_checking, 1.0, -1 },
 		{ "GearCosts", gear_cost_id, "_gearcost", no_checking, 1.0, -1 },
@@ -472,6 +473,7 @@ void Read_Subfleet_Characteristics_XML(MSEBoxModel *bm, char *fileName, xmlNodeP
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, down_time_id);
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, choicebuffer_id);
 	readEconIndicatorParamXML(bm, fileName, subGroupingNode, effortDiscount_id);
+	readEconIndicatorParamXML(bm, fileName, subGroupingNode, bycatchDiscount_id);
 
 	subGroupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "SubfleetCosts");
 	if (subGroupingNode == NULL)
