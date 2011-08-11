@@ -122,7 +122,7 @@ int main(int argc, char *argv[]) {
 	double execTime;
 	clock_t startTime = clock();
 
-	printf("startTime = %e\n", (double)startTime);
+	//printf("startTime = %e\n", (double)startTime);
 	//double next_logrenew;  Used for case where wanted to continually refresh the log.txt file so didn't get too big to load
 	char keystrname[BMSLEN];
 	int nummigsp;// = bm->K_num_vert_sp + K_num_migrating_inverts;
