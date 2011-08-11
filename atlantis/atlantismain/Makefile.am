@@ -40,6 +40,9 @@ library_includedir=$(includedir)/$(PACKAGE_NAME)-$(PACKAGE_VERSION)/$(PACKAGE_NA
 #library_includedir=$(includedir)/
 library_include_HEADERS = include/atlantisboxmodel.h
 
+pkgconfigdir = $(libdir)/pkgconfig
+pkgconfig_DATA = atlantisNew.pc
+
 # overide the -O2 flag
 CFLAGS=
 

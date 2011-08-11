@@ -83,6 +83,7 @@
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
 #include <atEcologyLib.h>
+#include <atGroupTypes.h>
 static regmatch_t pmatch[32];
 
 #ifdef ORIGINAL_GROUP_ORDER
@@ -97,44 +98,44 @@ int *epiOrder;
 
 static void Setup_Cover_Groups(MSEBoxModel *bm, FILE *llogfp);
 static void Set_Group_Habitats(MSEBoxModel *bm);
-
-typedef struct {
-	GROUP_TYPES group_type;
-    char *str;
-}GroupTypesStruct;
-
-
-/**
- * Structure linking the names of the GroupType values in the input XML file and the
- * definitions in the code.
- */
-GroupTypesStruct groupTypes[] =
-	{
-		{ BIRD, "BIRD" },
-		{ MAMMAL, "MAMMAL" },
-		{ SHARK, "SHARK" },
-		{ FISH, "FISH" },
-		{ LG_PHY, "LG_PHY" },
-		{ SM_PHY, "SM_PHY" },
-		{ SM_ZOO, "SM_ZOO" },
-		{ MED_ZOO, "MED_ZOO" },
-		{ LG_ZOO, "LG_ZOO" },
-		{ CEP, "CEP" },
-		{ PWN, "PWN" },
-		{ PL_BACT, "PL_BACT" },
-		{ SED_BACT, "SED_BACT" },
-		{ SM_INF, "SM_INF" },
-		{ LG_INF, "LG_INF" },
-		{ SED_EP_FF, "SED_EP_FF" },
-		{ SED_EP_OTHER, "SED_EP_OTHER" },
-		{ MOB_EP_OTHER, "MOB_EP_OTHER" },
-		{ MICROPHTYBENTHOS, "MICROPHTYBENTHOS" },
-		{ PHYTOBEN, "PHYTOBEN" },
-		{ LAB_DET, "LAB_DET" },
-		{ REF_DET, "REF_DET" },
-		{ CARRION, "CARRION" },
-		{ DINOFLAG, "DINOFLAG" },
-		{ SEAGRASS, "SEAGRASS" } };
+//
+//typedef struct {
+//	GROUP_TYPES group_type;
+//    char *str;
+//}GroupTypesStruct;
+//
+//
+///**
+// * Structure linking the names of the GroupType values in the input XML file and the
+// * definitions in the code.
+// */
+//GroupTypesStruct groupTypes[] =
+//	{
+//		{ BIRD, "BIRD" },
+//		{ MAMMAL, "MAMMAL" },
+//		{ SHARK, "SHARK" },
+//		{ FISH, "FISH" },
+//		{ LG_PHY, "LG_PHY" },
+//		{ SM_PHY, "SM_PHY" },
+//		{ SM_ZOO, "SM_ZOO" },
+//		{ MED_ZOO, "MED_ZOO" },
+//		{ LG_ZOO, "LG_ZOO" },
+//		{ CEP, "CEP" },
+//		{ PWN, "PWN" },
+//		{ PL_BACT, "PL_BACT" },
+//		{ SED_BACT, "SED_BACT" },
+//		{ SM_INF, "SM_INF" },
+//		{ LG_INF, "LG_INF" },
+//		{ SED_EP_FF, "SED_EP_FF" },
+//		{ SED_EP_OTHER, "SED_EP_OTHER" },
+//		{ MOB_EP_OTHER, "MOB_EP_OTHER" },
+//		{ MICROPHTYBENTHOS, "MICROPHTYBENTHOS" },
+//		{ PHYTOBEN, "PHYTOBEN" },
+//		{ LAB_DET, "LAB_DET" },
+//		{ REF_DET, "REF_DET" },
+//		{ CARRION, "CARRION" },
+//		{ DINOFLAG, "DINOFLAG" },
+//		{ SEAGRASS, "SEAGRASS" } };
 
 #ifdef ORIGINAL_GROUP_ORDER
 void setInvertTypeEatIndex(MSEBoxModel *bm, GROUP_TYPES group_type, int *index) {
@@ -311,9 +312,6 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsPredator", &FunctGroupArray[groupIndex].isPredator);
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsCover", &FunctGroupArray[groupIndex].isCover);
 
-
-
-
 			Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsSiliconDep",
 					&FunctGroupArray[groupIndex].isSiliconDependant);
 			FunctGroupArray[groupIndex].secondNutrientTracerIndex = -1;
@@ -329,13 +327,6 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 						&& FunctGroupArray[groupIndex].groupType != CARRION)
 					FunctGroupArray[groupIndex].isProducer = TRUE;
 
-			}
-
-			/* Check to see if phytoplankton - */
-			FunctGroupArray[groupIndex].isWCActiveOnly = FALSE;
-			if (FunctGroupArray[groupIndex].habitatType == WC && (FunctGroupArray[groupIndex].groupType == LG_PHY || FunctGroupArray[groupIndex].groupType
-					== SM_PHY)) {
-				FunctGroupArray[groupIndex].isWCActiveOnly = TRUE;
 			}
 
 			if(FunctGroupArray[groupIndex].groupType == REF_DET){
@@ -1138,6 +1129,13 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
 		default:
 			quit("%d is not a recognised invertebrate type\n", FunctGroupArray[guild].groupType);
 
+		}
+
+		/* Check to see if phytoplankton - */
+		FunctGroupArray[guild].isWCActiveOnly = FALSE;
+		if (FunctGroupArray[guild].habitatType == WC && (FunctGroupArray[guild].groupType == LG_PHY || FunctGroupArray[guild].groupType
+				== SM_PHY)) {
+			FunctGroupArray[guild].isWCActiveOnly = TRUE;
 		}
 	}
 }

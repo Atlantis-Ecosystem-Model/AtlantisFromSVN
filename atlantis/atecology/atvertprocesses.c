@@ -393,12 +393,12 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 						FunctGroupArray[sp].agingVERT[cohort][k][SN_id] /= (FunctGroupArray[sp].agingVERT[cohort][k][DEN_id] + small_num);
 						FunctGroupArray[sp].agingVERT[cohort][k][RN_id] /= (FunctGroupArray[sp].agingVERT[cohort][k][DEN_id] + small_num);
 
-						/*
-						 if(do_debug && (bm->which_check == species)){
-						 fprintf(llogfp,"Time: %e, %s-chrt_aged_into%d stock: %d, agingDEN: %e, agingSN: %e, agingRN: %e\n",
-						 bm->dayt, FunctGroupArray[sp].groupCode, cohort, k, FunctGroupArray[sp].agingVERT[cohort][k][DEN_id], FunctGroupArray[sp].agingVERT[cohort][k][SN_id], FunctGroupArray[sp].agingVERT[cohort][k][RN_id]);
+						/**/
+						 if(do_debug && (bm->which_check == sp)){
+							 fprintf(llogfp,"Time: %e, %s-chrt_aged_into%d stock: %d, agingDEN: %e, agingSN: %e, agingRN: %e\n",
+									 bm->dayt, FunctGroupArray[sp].groupCode, cohort, k, FunctGroupArray[sp].agingVERT[cohort][k][DEN_id], FunctGroupArray[sp].agingVERT[cohort][k][SN_id], FunctGroupArray[sp].agingVERT[cohort][k][RN_id]);
 						 }
-						 */
+						/* */
 					}
 
 					if (!tot_new_mat[cohort])
@@ -1563,8 +1563,6 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 	else
 		do_debug = 0;
 
-	//do_debug = 1;
-
 	if (do_debug && (bm->debug != debug_recruit) && ((bm->current_box == bm->checkbox) || (bm->checkbox > bm->nbox))) {
 		fprintf(llogfp, "day: %e, box: %d, layer %d\n", bm->dayt, bm->current_box, bm->current_layer);
 		for (cohort = 0; cohort < FunctGroupArray[bm->which_check].numCohorts; cohort++) {
@@ -1838,9 +1836,15 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 							/**/
 							if (do_debug && (bm->which_check == species)) {
-								fprintf(llogfp, "species %s, case: %d, VERTembryo[%d][%d]: %e, KDENR_sp: %e, FSPB-%d: %e, den-%d: %e\n",
-										FunctGroupArray[species].groupCode, recruit_sp, species, stock_id, VERTembryo[species][stock_id], KDENR_sp, cohort,
-										FunctGroupArray[species].scaled_FSPB[cohort], cohort, VERTinfo[species][cohort][DEN_id]);
+
+								fprintf(llogfp,"Time: %e box%d species %s, case: %d, VERTembryo[%d][%d]: %e, recSTOCK: %e, KDENR_sp: %e, FSPB-%d: %e, den-%d: %e\n",
+									 bm->dayt, bm->current_box, FunctGroupArray[species].groupCode, recruit_sp, species, stock_id, VERTembryo[species][stock_id], recSTOCK[species][stock_id],
+									 KDENR_sp, cohort, FunctGroupArray[species].scaled_FSPB[cohort], cohort, VERTinfo[species][cohort][DEN_id]);
+
+//								fprintf(llogfp, "species %s, case: %d, VERTembryo[%d][%d]: %e, recSTOCK: %e, KDENR_sp: %e, FSPB-%d: %e, den-%d: %e\n",
+//										FunctGroupArray[species].groupCode, recruit_sp, species, stock_id, VERTembryo[species][stock_id],
+//										recSTOCK[species][stock_id], KDENR_sp, cohort,
+//										FunctGroupArray[species].scaled_FSPB[cohort], cohort, VERTinfo[species][cohort][DEN_id]);
 							}
 							/* */
 						}
@@ -2628,7 +2632,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 				/**/
 				if ((recruitSPden > 0) && do_debug && (bm->which_check == species)) {
-					fprintf(bm->logFile, "VERTinfo[species][cohort][DEN_id] = %e\n", VERTinfo[species][cohort][DEN_id]);
+					//fprintf(bm->logFile, "VERTinfo[species][cohort][DEN_id] = %e\n", VERTinfo[species][cohort][DEN_id]);
 
 					fprintf(
 							llogfp,

@@ -29,6 +29,7 @@ extern int
     Det_Si_i,
     Light_i,
     Temp_i,
+    pH_i,
     Denitrification_i,
     Nitrification_i,
     PercentDenitri_i,

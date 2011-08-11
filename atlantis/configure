@@ -5822,7 +5822,7 @@ fi
 done
 
 
-ac_config_files="$ac_config_files Makefile ConvertAtlantis/Makefile atassess/Makefile atecology/Makefile ateconomic/Makefile atlantisUtil/Makefile atlantismain/Makefile atlink/Makefile atCLAMLink/Makefile atmanage/Makefile atharvest/Makefile atimplementation/Makefile atphysics/Makefile sjwlib/Makefile"
+ac_config_files="$ac_config_files Makefile ConvertAtlantis/Makefile atassess/Makefile atecology/Makefile ateconomic/Makefile atlantisUtil/Makefile atlantismain/Makefile atlantismain/atlantisNew.pc atlink/Makefile atCLAMLink/Makefile atmanage/Makefile atharvest/Makefile atimplementation/Makefile atphysics/Makefile sjwlib/Makefile"
 
 cat >confcache <<\_ACEOF
 # This file is a shell script that caches the results of configure
@@ -6551,6 +6551,7 @@ do
     "ateconomic/Makefile") CONFIG_FILES="$CONFIG_FILES ateconomic/Makefile" ;;
     "atlantisUtil/Makefile") CONFIG_FILES="$CONFIG_FILES atlantisUtil/Makefile" ;;
     "atlantismain/Makefile") CONFIG_FILES="$CONFIG_FILES atlantismain/Makefile" ;;
+    "atlantismain/atlantisNew.pc") CONFIG_FILES="$CONFIG_FILES atlantismain/atlantisNew.pc" ;;
     "atlink/Makefile") CONFIG_FILES="$CONFIG_FILES atlink/Makefile" ;;
     "atCLAMLink/Makefile") CONFIG_FILES="$CONFIG_FILES atCLAMLink/Makefile" ;;
     "atmanage/Makefile") CONFIG_FILES="$CONFIG_FILES atmanage/Makefile" ;;

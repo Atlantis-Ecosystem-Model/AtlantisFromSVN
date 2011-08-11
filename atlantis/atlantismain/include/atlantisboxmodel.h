@@ -324,10 +324,10 @@ int _finite(double v);
 typedef enum {
 	ALBERS
 } PROJECTION;
-
 typedef enum {
 	WC, SED, EPIFAUNA
 } HABITAT_TYPES;
+
 
 /* Useful macros */
 #if !defined(min)
@@ -2489,6 +2489,75 @@ typedef struct {
 
 } HydroData;
 
+
+/*******************************************************************//**
+ The temperature and salinity data input structure
+ *********************************************************************/
+typedef struct {
+	/**@name
+	 * Input file management
+	 */
+	/*@{*/
+	int nFiles;
+	char **fname; /**< File names */
+	int curFile; /**< Index of currently used file */
+	char *variableName;
+	/*@}*/
+
+	/**@name
+	 * Time variables
+	 */
+	/*@{*/
+	double t; /**< Time */
+	char t_units[BMSLEN]; /**< Time units */
+	double dt; /**< Time step */
+	double tleft; /**< Time left in this time step.*/
+	/*@}*/
+
+	/**@name
+	 * Data buffers - these hold data for possibly several time steps
+	 */
+	/*@{*/
+	double *tbuf; /**< Buffer for time values */
+	double ***valuebuf; /**< Buffer for cell exchange data */
+
+	/*@}*/
+
+	/**@name
+	 * Info used for accessing buffers
+	 */
+	/*@{*/
+	long nbuf; /**< Number of time steps in buffers */
+	long bufstart; /**< First time step in buffers */
+	long bufend; /**< Last time step in buffers */
+	long nextrec; /**< Next record to be used */
+	/*@}*/
+
+	/**@name
+	 * Info about input file
+	 */
+	/*@{*/
+	int fid; /**< netCDF id for temperature input file */
+	int t_did; /**< t dimension id for salinity input file */
+	int b_did; /**< b dimension id for salinity input file */
+	int z_did; /**< z dimension id for salinity input file */
+
+	int prop_vid; /**< temperature time variable id */
+	int t_vid; /**< salt time variable id */
+	long nstep; /**< Number of time steps in file */
+	/*@}*/
+
+	/**@name
+	 * Pointers to input data for 1 time step - these
+	 * will be set to point to data for one time step
+	 * contained in the input buffers above
+	 */
+	/*@{*/
+	double **dataBuffer; /**< Buffer for data */
+/*@}*/
+
+} PhyPropertyData;
+
 /*******************************************************************//**
  The temperature and salinity data input structure
  *********************************************************************/
@@ -2921,9 +2990,14 @@ typedef struct {
 	/*@{*/
 	int use_tempfiles; /**< Flag to indicate whether using temperature forcing files */
 	int use_saltfiles; /**< Flag to indicate whether using salinity forcing files */
-	TempSaltData tsinput;
+	int use_pHfiles; /**< Flag to indicate whether using salinity forcing files */
+	//TempSaltData tsinput;
+	PhyPropertyData tempinput;
+	PhyPropertyData saltinput;
+	PhyPropertyData pHinput;
 	int tempid; /**< Tracer id for temperature */
 	int saltid; /**< Tracer id for salinity */
+	int pHid; /**< Tracer id for salinity */
 	int **checkedalready; /**< Array of flags to indicate whether local temperature
 	 and salinity modifications have been made */
 
@@ -2995,6 +3069,8 @@ typedef struct {
 	int flaglight; /**< Flag indicating whether using light adaption formulations */
 	int flagIsEstuary; /**< Flag indicating model is estuary. If this is true then the sediment tracer will be read in from the
 	 initial conditions file and used in the light model */
+	int flagIncludepH; /**< Flag indicating model is including pH. If this is true then the sediment tracer will be read in from the
+		 initial conditions file and used in the light model */
 	int flaglightopt; /**< Flag indicating which light model to use */
 	int lim_sun_hours; /**< whether to worry about finely resolved daylight hours */
 	int flagmodeltemp; /**< Flag indicating which seasonal temperature variation
@@ -3771,8 +3847,8 @@ void tempsalt_init(MSEBoxModel *bm);
 void initPhysics(MSEBoxModel *bm);
 void freePhysics(MSEBoxModel *bm);
 void closeHydroFinal(MSEBoxModel *bm);
-void close_tempsalt(MSEBoxModel *bm, int index);
-void closeTempSaltFinal(MSEBoxModel *bm, int index);
+//void close_tempsalt(MSEBoxModel *bm, int index);
+//void closeTempSaltFinal(MSEBoxModel *bm, int index);
 
 
 void setfisheryNameID(MSEBoxModel *bm);

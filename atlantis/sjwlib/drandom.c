@@ -41,8 +41,8 @@ double drandom(double min, double max)
     initValue = 0;
     ret = (min + (max-min)*ran3(&initValue));
 
-    return 0.6;
-   // return ret;
+   // return 0.6;
+    return ret;
 }
 
 

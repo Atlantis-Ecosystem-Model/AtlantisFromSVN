@@ -1571,7 +1571,7 @@ double Assess_Add_Error(int er_case, double true_val, double a, double v) {
 	double rndnum, ans, step1, step2, step3;
 	int idum;
 
-	return true_val;
+	//return true_val;
 	idum = -1;
 	rndnum = drandom(0.0, 1.0);
 

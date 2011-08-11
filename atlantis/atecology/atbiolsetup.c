@@ -989,10 +989,13 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/** Set up eating check for use in testing of foodwebs **/
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		totavail = 0.0;
-		for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
-			for(b = 0; b < bm->K_num_tot_sp; b++){
-				for(hab = WC; hab <= SED; hab++){
-					totavail += FunctGroupArray[sp].pSPEat[cohort][b][hab];
+		for(b = 0; b < bm->K_num_tot_sp; b++){
+			for(hab = WC; hab <= SED; hab++){
+				if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+					totavail += FunctGroupArray[sp].pSPEat[0][b][hab];
+					totavail += FunctGroupArray[sp].pSPEat[1][b][hab];
+				}else{
+					totavail += FunctGroupArray[sp].pSPEat[0][b][hab];
 				}
 			}
 		}

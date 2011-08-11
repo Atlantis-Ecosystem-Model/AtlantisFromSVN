@@ -33,6 +33,9 @@
  Trunk Merge 1195 - Added a new function freeTempSalt to free up the new arrays bm->tsinput.tempfname
  and bm->tsinput.saltfname. This is called by freePhysics().
 
+ 02-08-2011 Bec Gorton
+ Split the TempSaltData structure into a structure per property so we can add pH.
+
  *********************************************************************/
 
 #include <stdio.h>
@@ -44,10 +47,9 @@
 #include <atUtilLib.h>
 
 /* Prototypes */
-void get_temp(MSEBoxModel *bm);
-void get_salt(MSEBoxModel *bm);
-void open_tempsalt(MSEBoxModel *bm, char *namet, char *names);
-void close_tempsalt(MSEBoxModel *bm, int index);
+void get_property(MSEBoxModel *bm, PhyPropertyData *propInput);
+void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput);
+void close_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput);
 
 /* Routine to initialisation temperature and salinity forcing files */
 void tempsalt_init(MSEBoxModel *bm) {
@@ -55,18 +57,22 @@ void tempsalt_init(MSEBoxModel *bm) {
 	int i = 0;
 	bm->tempid = -1;
 	bm->saltid = -1;
+	bm->pHid = -1;
 
 	for (i = 0; i < bm->ntracer; i++) {
 		if (strcmp(bm->tinfo[i].name, "Temp") == 0)
 			bm->tempid = bm->tinfo[i].n;
 		if (strcmp(bm->tinfo[i].name, "salt") == 0)
 			bm->saltid = bm->tinfo[i].n;
+		if(strcmp(bm->tinfo[i].name, "pH") == 0)
+			bm->pHid = bm->tinfo[i].n;
 	}
 
 	if (bm->tempid == -1)
 		quit("tempsalt_init: no tempid set\n");
 	if (bm->saltid == -1)
 		quit("tempsalt_init: no saltid set\n");
+
 
 	/* Open the file containing the list of hydro input files */
 	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
@@ -81,42 +87,69 @@ void tempsalt_init(MSEBoxModel *bm) {
 		//printf("use_tempfiles: %d\n", bm->use_tempfiles);
 
 		/* Read the number of files */
-		readkeyprm_i(fp, "ntempfiles", &bm->tsinput.ntempFiles);
-		if (bm->tsinput.ntempFiles < 1)
-			quit("tempsalt_init: Must be at least 1 temperature input file (%d in %s)\n", bm->tsinput.ntempFiles, bm->forceIfname);
+		readkeyprm_i(fp, "ntempfiles", &bm->tempinput.nFiles);
+		if (bm->tempinput.nFiles < 1)
+			quit("tempsalt_init: Must be at least 1 temperature input file (%d in %s)\n", bm->tempinput.nFiles, bm->forceIfname);
 
-		//printf("bm->tsinput.ntempFiles  = %d\n", bm->tsinput.ntempFiles);
+		//printf("bm->tempinput.nFiles  = %d\n", bm->tempinput.nFiles);
 		/* Allocate memory for file names if necessary */
-		bm->tsinput.tempfname = c_alloc2d(BMSLEN, bm->tsinput.ntempFiles);
+		bm->tempinput.fname = c_alloc2d(BMSLEN, bm->tempinput.nFiles);
+		bm->tempinput.variableName = c_alloc1d(BMSLEN);
+		sprintf(bm->tempinput.variableName, "temperature");
 
 		// readkeyprm_s(fp,"Temperature",bm->tsinput.tempfname);
 
 		/* Read the list of files */
-		for (i = 0; i < bm->tsinput.ntempFiles; i++) {
+		for (i = 0; i < bm->tempinput.nFiles; i++) {
 			char key[BMSLEN];
 			sprintf(key, "Temperature%d.name", i);
 			//printf("key = %s\n", key);
-			readkeyprm_s(fp, key, bm->tsinput.tempfname[i]);
+			readkeyprm_s(fp, key, bm->tempinput.fname[i]);
 		}
 	}
 
 	readkeyprm_i(fp, "use_saltfiles", &bm->use_saltfiles);
 	if (bm->use_saltfiles) {
 		/* Read the number of files */
-		readkeyprm_i(fp, "nsaltfiles", &bm->tsinput.nsaltFiles);
-		if (bm->tsinput.nsaltFiles < 1)
-			quit("tempsalt_init: Must be at least 1 salinity input file (%d in %s)\n", bm->tsinput.nsaltFiles, bm->forceIfname);
+		readkeyprm_i(fp, "nsaltfiles", &bm->saltinput.nFiles);
+		if (bm->saltinput.nFiles < 1)
+			quit("tempsalt_init: Must be at least 1 salinity input file (%d in %s)\n", bm->saltinput.nFiles, bm->forceIfname);
 
 		/* Allocate memory for file names if necessary */
-		bm->tsinput.saltfname = c_alloc2d(BMSLEN, bm->tsinput.nsaltFiles);
+		bm->saltinput.fname = c_alloc2d(BMSLEN, bm->saltinput.nFiles);
+		bm->saltinput.variableName = c_alloc1d(BMSLEN);
+		sprintf(bm->saltinput.variableName, "salinity");
 
 		// readkeyprm_s(fp,"Temperature",bm->tsinput.tempfname);
 
 		/* Read the list of files */
-		for (i = 0; i < bm->tsinput.nsaltFiles; i++) {
+		for (i = 0; i < bm->saltinput.nFiles; i++) {
 			char key[BMSLEN];
 			sprintf(key, "Salinity%d.name", i);
-			readkeyprm_s(fp, key, bm->tsinput.saltfname[i]);
+			readkeyprm_s(fp, key, bm->saltinput.fname[i]);
+		}
+	}
+
+	readkeyprm_i(fp, "use_phFiles", &bm->use_pHfiles);
+	if (bm->use_pHfiles) {
+		if (bm->pHid == -1)
+			quit("tempsalt_init: no pHid set\n");
+
+		/* Read the number of files */
+		readkeyprm_i(fp, "npHfiles", &bm->pHinput.nFiles);
+		if (bm->pHinput.nFiles < 1)
+			quit("tempsalt_init: Must be at least 1 pH input file (%d in %s)\n", bm->pHinput.nFiles, bm->forceIfname);
+
+		/* Allocate memory for file names if necessary */
+		bm->pHinput.fname = c_alloc2d(BMSLEN, bm->pHinput.nFiles);
+		bm->pHinput.variableName = c_alloc1d(BMSLEN);
+		sprintf(bm->pHinput.variableName, "pH");
+
+		/* Read the list of files */
+		for (i = 0; i < bm->pHinput.nFiles; i++) {
+			char key[BMSLEN];
+			sprintf(key, "pH%d.name", i);
+			readkeyprm_s(fp, key, bm->pHinput.fname[i]);
 		}
 	}
 
@@ -126,18 +159,21 @@ void tempsalt_init(MSEBoxModel *bm) {
 	warn("tempsalt_init: Starting from beginning of salt and temp inputs\n"
 		"This will probably be incorrect for a 'hot' start of the model\n\n");
 
-	bm->tsinput.curTempFile = 0;
-	bm->tsinput.curSaltFile = 0;
+	bm->tempinput.curFile = 0;
+	bm->saltinput.curFile = 0;
 
 	if (bm->use_tempfiles) {
-		open_tempsalt(bm, bm->tsinput.tempfname[0], 0);
+		open_phyprop(bm, &(bm->tempinput));
 	}
 	if (bm->use_saltfiles) {
-		open_tempsalt(bm, 0, bm->tsinput.saltfname[0]);
+		open_phyprop(bm, &(bm->saltinput));
 	}
 
 	/* Read first set of data */
-	get_temp(bm);
+	if (bm->use_tempfiles) {
+		printf("init - filename = %s, fid = %d\n", bm->tempinput.fname[bm->tempinput.curFile], bm->tempinput.fid);
+		get_property(bm, &(bm->tempinput));
+	}
 }
 
 /**
@@ -146,49 +182,48 @@ void tempsalt_init(MSEBoxModel *bm) {
  *
  */
 void freeTempSalt(MSEBoxModel *bm) {
-	close_tempsalt(bm, 0);
-	close_tempsalt(bm, 1);
+	close_phyprop(bm, &(bm->saltinput));
+	close_phyprop(bm, &(bm->tempinput));
+
 	if (bm->use_saltfiles)
-		c_free2d(bm->tsinput.saltfname);
+		c_free2d(bm->saltinput.fname);
 	if (bm->use_tempfiles)
-		c_free2d(bm->tsinput.tempfname);
+		c_free2d(bm->tempinput.fname);
 
 }
 
-/* Routine to get the temperature data for this time step.
+/* Routine to get the property data for this time step.
  * This may involve reading the netCDF input file if the
  * data is not already in the memory buffers
  */
-void get_temp(MSEBoxModel *bm) {
+void get_property(MSEBoxModel *bm, PhyPropertyData *propInput){
+
 	long offset = 0;
-	long tstepnum = bm->tsinput.tnextrec;
+	long tstepnum = propInput->nextrec;
 	int i, j, k;
 	int totnz = bm->wcnz + bm->sednz;
 	doubleINPUT *value;
 	doubleINPUT ***array;
 
 	ncopts = NC_VERBOSE | NC_FATAL;
-
-	if (!bm->use_tempfiles)
-		return;
-
 	/* Have we finished this temperature file? */
-	if (tstepnum >= bm->tsinput.tnstep) {
+	if (tstepnum >= propInput->nstep) {
 		/* Yes - close it and open the next one */
-		close_tempsalt(bm, 0);
-		bm->tsinput.curTempFile = (bm->tsinput.curTempFile + 1) % bm->tsinput.ntempFiles;
-		open_tempsalt(bm, bm->tsinput.tempfname[bm->tsinput.curTempFile], 0);
-		tstepnum = bm->tsinput.tnextrec;
+		close_phyprop(bm, propInput);
+
+		propInput->curFile = (propInput->curFile + 1) % propInput->nFiles;
+		open_phyprop(bm, propInput);
+		tstepnum = propInput->nextrec;
 	}
 
-	array = alloc3dInput(bm->wcnz, bm->nbox, min(bm->tsinput.tnbuf, bm->tsinput.tnstep-tstepnum));
-	value = alloc1dInput(bm->tsinput.tnbuf);
+	array = alloc3dInput(bm->wcnz, bm->nbox, min(propInput->nbuf, propInput->nstep-tstepnum));
+	value = alloc1dInput(propInput->nbuf);
 
 	/* Is the requested data already in the memory buffers? */
-	if (tstepnum < bm->tsinput.tbufstart || tstepnum > bm->tsinput.tbufend) {
+	if (tstepnum < propInput->bufstart || tstepnum > propInput->bufend) {
 
 		/* Data must be read from file, so we might as well
-		 * read bm->tsinput.tnstep records, starting at the requested
+		 * read propInput->nstep records, starting at the requested
 		 * record number (ensuring, of course, that we don't try
 		 * to read past the last record in the file).
 		 */
@@ -198,36 +233,36 @@ void get_temp(MSEBoxModel *bm) {
 		start[0] = tstepnum;
 		start[1] = 0;
 		start[2] = 0;
-		count[0] = min(bm->tsinput.tnbuf, bm->tsinput.tnstep-tstepnum);
+		count[0] = min(propInput->nbuf, propInput->nstep-tstepnum);
 		count[1] = bm->nbox;
 		count[2] = bm->wcnz;
 
-		ncvarget(bm->tsinput.tempfid, bm->tsinput.tt_vid, start, count, value);
-		for (i = 0; i < bm->tsinput.tnbuf; i++)
-			bm->tsinput.ttbuf[i] = (double)value[i];
+		ncvarget(propInput->fid, propInput->t_vid, start, count, value);
+		for (i = 0; i < propInput->nbuf; i++)
+			propInput->tbuf[i] = (double)value[i];
 
-		ncvarget(bm->tsinput.tempfid, bm->tsinput.temp_vid, start, count, array[0][0]);
+		ncvarget(propInput->fid, propInput->prop_vid, start, count, array[0][0]);
 		for (i = 0; i < count[0]; i++)
 			for (j = 0; j < count[1]; j++)
 				for (k = 0; k < count[2]; k++)
-					bm->tsinput.tempbuf[i][j][k] = (double)array[i][j][k];
+					propInput->valuebuf[i][j][k] = (double)array[i][j][k];
 
-		bm->tsinput.tbufstart = tstepnum;
-		bm->tsinput.tbufend = tstepnum + count[0] - 1;
+		propInput->bufstart = tstepnum;
+		propInput->bufend = tstepnum + count[0] - 1;
 	}
 
 	/* Data must now be in buffers, so adjust pointers */
-	offset = tstepnum - bm->tsinput.tbufstart;
-	bm->tsinput.degC = bm->tsinput.tempbuf[offset];
+	offset = tstepnum - propInput->bufstart;
+	propInput->dataBuffer = propInput->valuebuf[offset];
 
 	/* Store hydrodynamic time value */
-	bm->tsinput.tt = bm->tsinput.ttbuf[offset] + bm->tsinput.tdt / 2.0;
+	propInput->t = propInput->tbuf[offset] + propInput->dt / 2.0;
 
 	/* Reset time left for this hydrodynamic step */
-	bm->tsinput.ttleft = bm->tsinput.tdt;
+	propInput->tleft = propInput->dt;
 
 	/* Increment next record number */
-	bm->tsinput.tnextrec++;
+	propInput->nextrec++;
 
 	/* Reset the checked array */
 	for (i = 0; i < bm->nbox; i++) {
@@ -238,93 +273,6 @@ void get_temp(MSEBoxModel *bm) {
 
 	free3dInput(array);
 	free1dInput(value);
-
-}
-
-/* Routine to get the salinity data for this time step.
- * This may involve reading the netCDF input file if the
- * data is not already in the memory buffers
- */
-void get_salt(MSEBoxModel *bm) {
-	long offset = 0;
-	long sstepnum = bm->tsinput.snextrec;
-	int i, j, k;
-	int totnz = bm->wcnz + bm->sednz;
-	doubleINPUT *value;
-	doubleINPUT ***array;
-
-	ncopts = NC_VERBOSE | NC_FATAL;
-
-	if (!bm->use_saltfiles)
-		return;
-
-	/* Have we finished this salinity file? */
-	if (sstepnum >= bm->tsinput.snstep) {
-		/* Yes - close it and open the next one */
-		close_tempsalt(bm, 1);
-		bm->tsinput.curSaltFile = (bm->tsinput.curSaltFile + 1) % bm->tsinput.nsaltFiles;
-		open_tempsalt(bm, 0, bm->tsinput.saltfname[bm->tsinput.curSaltFile]);
-
-		sstepnum = bm->tsinput.snextrec;
-	}
-
-	array = alloc3dInput(bm->wcnz, bm->nbox, min(bm->tsinput.snbuf, bm->tsinput.snstep-sstepnum));
-	value = alloc1dInput(bm->tsinput.snbuf);
-
-	/* Is the requested data already in the memory buffers? */
-	if (sstepnum < bm->tsinput.sbufstart || sstepnum > bm->tsinput.sbufend) {
-		/* Data must be read from file, so we might as well
-		 * read bm->tsinput.snstep records, starting at the requested
-		 * record number (ensuring, of course, that we don't try
-		 * to read past the last record in the file).
-		 */
-		long start[3];
-		long count[3];
-
-		start[0] = sstepnum;
-		start[1] = 0;
-		start[2] = 0;
-		count[0] = min(bm->tsinput.snbuf, bm->tsinput.snstep-sstepnum);
-		count[1] = bm->nbox;
-		count[2] = bm->wcnz;
-
-		ncvarget(bm->tsinput.saltfid, bm->tsinput.st_vid, start, count, value);
-		for (i = 0; i < bm->tsinput.tnbuf; i++)
-			bm->tsinput.stbuf[i] = (double)value[i];
-
-		ncvarget(bm->tsinput.saltfid, bm->tsinput.salt_vid, start, count, array[0][0]);
-		for (i = 0; i < count[0]; i++)
-			for (j = 0; j < count[1]; j++)
-				for (k = 0; k < count[2]; k++)
-					bm->tsinput.saltbuf[i][j][k] = (double)array[i][j][k];
-
-		bm->tsinput.sbufstart = sstepnum;
-		bm->tsinput.sbufend = sstepnum + count[0] - 1;
-	}
-
-	/* Data must now be in buffers, so adjust pointers */
-	offset = sstepnum - bm->tsinput.sbufstart;
-	bm->tsinput.ppt = bm->tsinput.saltbuf[offset];
-
-	/* Store hydrodynamic time value */
-	bm->tsinput.st = bm->tsinput.stbuf[offset] + bm->tsinput.sdt / 2.0;
-
-	/* Reset time left for this hydrodynamic step */
-	bm->tsinput.stleft = bm->tsinput.sdt;
-
-	/* Increment next record number */
-	bm->tsinput.snextrec++;
-
-	/* Reset the checked array */
-	for (i = 0; i < bm->nbox; i++) {
-		for (j = 0; j < totnz; j++) {
-			bm->checkedalready[i][j] = 0;
-		}
-	}
-
-	free3dInput(array);
-	free1dInput(value);
-
 }
 
 /* Routine to open a hydrodynamic input file and check
@@ -334,7 +282,7 @@ void get_salt(MSEBoxModel *bm) {
 /* Maximum amount of memory to allocate for exchange values */
 #define MAXBUFMEM (2L*1024L*1024L)
 
-void open_tempsalt(MSEBoxModel *bm, char *namet, char *names) {
+void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 	int ndims = 0;
 	int nvars = 0;
 	int natts = 0;
@@ -352,284 +300,163 @@ void open_tempsalt(MSEBoxModel *bm, char *namet, char *names) {
 	ncopts = NC_VERBOSE;
 
 	/* Open the temperature file */
-	if (!namet) {
-		/* Nothing to do */
-	} else if (bm->use_tempfiles) {
 
-		if ((bm->tsinput.tempfid =  Util_ncopen("", namet, NC_NOWRITE)) < 0)
-			quit("open_tempsalt: Can't open temperature input data file %s\n", namet);
+	if ((propInput->fid =  Util_ncopen("", propInput->fname[propInput->curFile], NC_NOWRITE)) < 0)
+		quit("open_phyprop: Can't open temperature input data file %s\n", propInput->fname[propInput->curFile]);
 
-		/* Inquire about this file */
-		ncopts = NC_VERBOSE | NC_FATAL;
-		ncinquire(bm->tsinput.tempfid, &ndims, &nvars, &natts, &recdim);
-		if (ndims < 3)
-			quit("open_tempsalt: not enough dimensions in %s\n", namet);
-		if (nvars < 2)
-			quit("open_tempsalt: not enough variables in %s\n", namet);
+	printf("filename = %s, fid = %d\n", propInput->fname[propInput->curFile], propInput->fid);
 
-		/* Check dimensions are as expected */
-		if ((bm->tsinput.tt_did = ncdimid(bm->tsinput.tempfid, "t")) == -1)
-			quit("open_tempsalt: no t dimension in %s\n", namet);
-		if (bm->tsinput.tt_did != recdim)
-			quit("open_tempsalt: t dimension not unlimited in %s\n", namet);
-		if ((bm->tsinput.tb_did = ncdimid(bm->tsinput.tempfid, "b")) == -1)
-			quit("open_tempsalt: no b dimension in %s\n", namet);
-		if ((bm->tsinput.tz_did = ncdimid(bm->tsinput.tempfid, "z")) == -1)
-			quit("open_tempsalt: no z dimension in %s\n", namet);
 
-		/* Get dimension sizes and check against geometry */
-		ncdiminq(bm->tsinput.tempfid, bm->tsinput.tb_did, NULL, &n);
-		if (n != bm->nbox)
-			quit("open_tempsalt: Number of boxes (%ld) in %s doesn't match geometry (%d)\n", n, namet, bm->nbox);
+	/* Inquire about this file */
+	ncopts = NC_VERBOSE;// | NC_FATAL;
+	ncinquire(propInput->fid, &ndims, &nvars, &natts, &recdim);
+	if (ndims < 3)
+		quit("open_phyprop: not enough dimensions in %s\n", propInput->fname[propInput->curFile]);
+	if (nvars < 2)
+		quit("open_phyprop: not enough variables in %s\n", propInput->fname[propInput->curFile]);
 
-		ncdiminq(bm->tsinput.tempfid, bm->tsinput.tz_did, NULL, &n);
-		if (n != bm->wcnz + bm->sednz)
-			quit("open_tempsalt: Number of layers (%ld) in %s doesn't match geometry (%d)\n", n, namet, bm->wcnz);
+	/* Check dimensions are as expected */
+	if ((propInput->t_did = ncdimid(propInput->fid, "t")) == -1)
+		quit("open_phyprop: no t dimension in %s\n", propInput->fname[propInput->curFile]);
+	if (propInput->t_did != recdim)
+		quit("open_phyprop: t dimension not unlimited in %s\n", propInput->fname[propInput->curFile]);
+	if ((propInput->b_did = ncdimid(propInput->fid, "b")) == -1)
+		quit("open_phyprop: no b dimension in %s\n", propInput->fname[propInput->curFile]);
+	if ((propInput->z_did = ncdimid(propInput->fid, "z")) == -1)
+		quit("open_phyprop: no z dimension in %s\n", propInput->fname[propInput->curFile]);
 
-		/* Check that time units and steps match this model */
-		bm->tsinput.tt_vid = ncvarid(bm->tsinput.tempfid, "t");
-		if (bm->tsinput.tt_vid < 0)
-			quit("open_tempsalt: no t variable in %s\n", namet);
+	/* Get dimension sizes and check against geometry */
+	ncdiminq(propInput->fid, propInput->b_did, NULL, &n);
+	if (n != bm->nbox)
+		quit("open_phyprop: Number of boxes (%ld) in %s doesn't match geometry (%d)\n", n, propInput->fname[propInput->curFile], bm->nbox);
 
-		memset(bm->tsinput.tt_units, 0, BMSLEN);
-		ncattget(bm->tsinput.tempfid, bm->tsinput.tt_vid, "units", bm->tsinput.tt_units);
-		sscanf(bm->tsinput.tt_units, "%s", hdu);
-		sscanf(bm->t_units, "%s", bmu);
-		if (strcmp(hdu, bmu) != 0)
-			quit("open_tempsalt: Time units (%s) don't match model time units (%s)\n", hdu, bmu);
+	ncdiminq(propInput->fid, propInput->z_did, NULL, &n);
+	if (n != bm->wcnz + bm->sednz)
+		quit("open_phyprop: Number of layers (%ld) in %s doesn't match geometry (%d)\n", n, propInput->fname[propInput->curFile], bm->wcnz);
 
-		ncattinq(bm->tsinput.tempfid, bm->tsinput.tt_vid, "dt", &daty, &len);
-		if (nctypelen(daty) != sizeof(doubleINPUT))
-			quit("open_tempsalt: temperature dt attribute wrong type\n");
+	/* Check that time units and steps match this model */
+	propInput->t_vid = ncvarid(propInput->fid, "t");
+	if (propInput->t_vid < 0)
+		quit("open_tempsalt: no t variable in %s\n", propInput->fname[propInput->curFile]);
 
-		ncattget(bm->tsinput.tempfid, bm->tsinput.tt_vid, "dt", &value);
-		bm->tsinput.tdt = (double) value;
-		if (bm->tsinput.tdt <= 0.0)
-			quit("open_tempsalt: temperature dt attribute must have positive value\n");
+	memset(propInput->t_units, 0, BMSLEN);
+	ncattget(propInput->fid, propInput->t_vid, "units", propInput->t_units);
+	sscanf(propInput->t_units, "%s", hdu);
+	sscanf(bm->t_units, "%s", bmu);
+	if (strcmp(hdu, bmu) != 0)
+		quit("open_phyprop: Time units (%s) don't match model time units (%s)\n", hdu, bmu);
 
-		/* Find out how many time steps are in the file */
-		ncdiminq(bm->tsinput.tempfid, bm->tsinput.tt_did, NULL, &bm->tsinput.tnstep);
+	ncattinq(propInput->fid, propInput->t_vid, "dt", &daty, &len);
+	if (nctypelen(daty) != sizeof(doubleINPUT))
+		quit("open_phyprop: temperature dt attribute wrong type\n");
 
-		/* Get other variable ids */
-		bm->tsinput.temp_vid = ncvarid(bm->tsinput.tempfid, "temperature");
-		if (bm->tsinput.temp_vid < 0)
-			quit("open_tempsalt: no temperature variable in %s\n", namet);
+	ncattget(propInput->fid, propInput->t_vid, "dt", &value);
+	propInput->dt = (double) value;
+	if (propInput->dt <= 0.0)
+		quit("open_phyprop: %s dt attribute must have positive value\n", propInput->variableName);
 
-		/* Check variable types and dimensions */
-		ncvarinq(bm->tsinput.tempfid, bm->tsinput.temp_vid, NULL, &daty, &ndims, dims, &natts);
-		if (nctypelen(daty) != sizeof(doubleINPUT))
-			quit("open_tempsalt: Type of temperature variable doesn't match model\n");
-		if (ndims != 3 || dims[0] != bm->tsinput.tt_did || dims[1] != bm->tsinput.tb_did || dims[2] != bm->tsinput.tz_did)
-			quit("open_tempsalt: temperature variable has incorrect dimensions\n");
+	/* Find out how many time steps are in the file */
+	ncdiminq(propInput->fid, propInput->t_did, NULL, &propInput->nstep);
 
-		/* Calculate a reasonable number of time steps
-		 * to store in buffers in memory
-		 */
-		bytes = sizeof(double) * bm->nbox * bm->wcnz;
-		bm->tsinput.tnbuf = min(MAXBUFMEM/bytes, bm->tsinput.tnstep);
-		if (bm->tsinput.tnbuf < 1)
-			bm->tsinput.tnbuf = 1;
+	/* Get other variable ids */
+	propInput->prop_vid = ncvarid(propInput->fid, propInput->variableName);
+	if (propInput->prop_vid < 0)
+		quit("open_tempsalt: no %s variable in %s\n", propInput->variableName, propInput->fname[propInput->curFile]);
 
-		/* Allocate memory for data buffers */
-		bm->tsinput.ttbuf = alloc1d(bm->tsinput.tnbuf);
-		bm->tsinput.tempbuf = (double ***) alloc3d(bm->wcnz, bm->nbox, bm->tsinput.tnbuf);
+	/* Check variable types and dimensions */
+	ncvarinq(propInput->fid, propInput->prop_vid, NULL, &daty, &ndims, dims, &natts);
+	if (nctypelen(daty) != sizeof(doubleINPUT))
+		quit("open_phyprop: Type of temperature variable doesn't match model\n");
+	if (ndims != 3 || dims[0] != propInput->t_did || dims[1] != propInput->b_did || dims[2] != propInput->z_did)
+		quit("open_phyprop: %s variable has incorrect dimensions\n", propInput->variableName);
 
-		/* Signify that buffers are empty */
-		bm->tsinput.tbufstart = -1;
-		bm->tsinput.tbufend = -1;
-		bm->tsinput.tnextrec = 0;
+	/* Calculate a reasonable number of time steps
+	 * to store in buffers in memory
+	 */
+	bytes = sizeof(double) * bm->nbox * bm->wcnz;
+	propInput->nbuf = min(MAXBUFMEM/bytes, propInput->nstep);
+	if (propInput->nbuf < 1)
+		propInput->nbuf = 1;
 
-	}
+	/* Allocate memory for data buffers */
+	propInput->tbuf = alloc1d(propInput->nbuf);
+	propInput->valuebuf = (double ***) alloc3d(bm->wcnz, bm->nbox, propInput->nbuf);
 
-	/* Reset netCDF library error handling */
-	ncopts = NC_VERBOSE;
-
-	/* Open the salinity file */
-	if (!names) {
-		/* Nothing to do */
-	} else if (bm->use_saltfiles) {
-
-		if ((bm->tsinput.saltfid =  Util_ncopen("", names, NC_NOWRITE)) < 0)
-			quit("open_tempsalt: Can't open salinity input data file %s\n", namet);
-
-		/* Inquire about this file */
-		ncopts = NC_VERBOSE | NC_FATAL;
-		ncinquire(bm->tsinput.saltfid, &ndims, &nvars, &natts, &recdim);
-		if (ndims < 3)
-			quit("open_tempsalt: not enough dimensions in %s\n", names);
-		if (nvars < 2)
-			quit("open_tempsalt: not enough variables in %s\n", names);
-
-		/* Check dimensions are as expected */
-		if ((bm->tsinput.st_did = ncdimid(bm->tsinput.saltfid, "t")) == -1)
-			quit("open_tempsalt: no t dimension in %s\n", names);
-		if (bm->tsinput.st_did != recdim)
-			quit("open_tempsalt: t dimension not unlimited in %s\n", names);
-		if ((bm->tsinput.sb_did = ncdimid(bm->tsinput.saltfid, "b")) == -1)
-			quit("open_tempsalt: no b dimension in %s\n", names);
-		if ((bm->tsinput.sz_did = ncdimid(bm->tsinput.saltfid, "z")) == -1)
-			quit("open_tempsalt: no z dimension in %s\n", names);
-
-		/* Get dimension sizes and check against geometry */
-		ncdiminq(bm->tsinput.saltfid, bm->tsinput.sb_did, NULL, &n);
-		if (n != bm->nbox)
-			quit("open_tempsalt: Number of boxes (%ld) in %s doesn't match geometry (%d)\n", n, names, bm->nbox);
-		ncdiminq(bm->tsinput.saltfid, bm->tsinput.sz_did, NULL, &n);
-		if (n != bm->wcnz + bm->sednz)
-			quit("open_tempsalt: Number of layers (%ld) in %s doesn't match geometry (%d)\n", n, names, bm->wcnz);
-
-		/* Check that time units and steps match this model */
-		bm->tsinput.st_vid = ncvarid(bm->tsinput.saltfid, "t");
-		if (bm->tsinput.st_vid < 0)
-			quit("open_tempsalt: no t variable in %s\n", names);
-		memset(bm->tsinput.st_units, 0, BMSLEN);
-		ncattget(bm->tsinput.saltfid, bm->tsinput.st_vid, "units", bm->tsinput.st_units);
-		sscanf(bm->tsinput.st_units, "%s", hdu);
-		sscanf(bm->t_units, "%s", bmu);
-		if (strcmp(hdu, bmu) != 0)
-			quit("open_tempsalt: Time units (%s) don't match model time units (%s)\n", hdu, bmu);
-
-		ncattinq(bm->tsinput.saltfid, bm->tsinput.st_vid, "dt", &daty, &len);
-		if (nctypelen(daty) != sizeof(doubleINPUT))
-			quit("open_tempsalt: salinity dt attribute wrong type\n");
-
-		ncattget(bm->tsinput.saltfid, bm->tsinput.st_vid, "dt", &value);
-		bm->tsinput.sdt = value;
-		if (bm->tsinput.sdt <= 0.0)
-			quit("open_tempsalt: salinity dt attribute must have positive value\n");
-
-		/* Find out how many time steps are in the file */
-		ncdiminq(bm->tsinput.saltfid, bm->tsinput.st_did, NULL, &bm->tsinput.snstep);
-
-		/* Get other variable ids */
-		bm->tsinput.salt_vid = ncvarid(bm->tsinput.saltfid, "salinity");
-		if (bm->tsinput.salt_vid < 0)
-			quit("open_tempsalt: no salinity variable in %s\n", names);
-
-		/* Check variable types and dimensions */
-		ncvarinq(bm->tsinput.saltfid, bm->tsinput.salt_vid, NULL, &daty, &ndims, dims, &natts);
-		if (nctypelen(daty) != sizeof(doubleINPUT))
-			quit("open_tempsalt: Type of salinity variable doesn't match model\n");
-		if (ndims != 3 || dims[0] != bm->tsinput.st_did || dims[1] != bm->tsinput.sb_did || dims[2] != bm->tsinput.sz_did)
-			quit("open_tempsalt: salinity variable has incorrect dimensions\n");
-
-		/* Calculate a reasonable number of time steps
-		 * to store in buffers in memory
-		 */
-		bytes = sizeof(double) * bm->nbox * bm->wcnz;
-		bm->tsinput.snbuf = min(MAXBUFMEM/bytes, bm->tsinput.snstep);
-		if (bm->tsinput.snbuf < 1)
-			bm->tsinput.snbuf = 1;
-
-		/* Allocate memory for data buffers */
-		bm->tsinput.stbuf = alloc1d(bm->tsinput.snbuf);
-		bm->tsinput.saltbuf = (double ***) alloc3d(bm->wcnz, bm->nbox, bm->tsinput.snbuf);
-
-		/* Signify that buffers are empty */
-		bm->tsinput.sbufstart = -1;
-		bm->tsinput.sbufend = -1;
-		bm->tsinput.snextrec = 0;
-
-	}
+	/* Signify that buffers are empty */
+	propInput->bufstart = -1;
+	propInput->bufend = -1;
+	propInput->nextrec = 0;
 
 	/* Reset netCDF error handling */
 	ncopts = NC_VERBOSE | NC_FATAL;
 }
 
-/**
- * This function is called at the end of the model run to close the hydro files and
- * free the bm->hd.fname array.
- *
- */
-void closeTempSaltFinal(MSEBoxModel *bm, int index) {
-	if (!index && bm->use_tempfiles) {
-		c_free2d(bm->tsinput.tempfname);
-	} else if (bm->use_saltfiles) {
-		c_free2d(bm->tsinput.saltfname);
-	}
-	close_tempsalt(bm, index);
-
-}
 
 /* Routine to close an already open hydrodynamic input file */
-void close_tempsalt(MSEBoxModel *bm, int index) {
-	if (!index && bm->use_tempfiles) {
-		/* Close temperature file */
-		if (bm->tsinput.tempfid >= 0)
-			ncclose(bm->tsinput.tempfid);
-		bm->tsinput.tempfid = -1;
+void close_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput){
 
-		/* Free buffers */
-		free1d(bm->tsinput.ttbuf);
-		free3d((double ***) bm->tsinput.tempbuf);
+	/* Close salinity file */
+	if (propInput->fid >= 0)
+		ncclose(propInput->fid);
+	propInput->fid = -1;
 
-		bm->tsinput.ttbuf = NULL;
-		bm->tsinput.tempbuf = NULL;
-	} else if (bm->use_saltfiles) {
-		/* Close salinity file */
-		if (bm->tsinput.saltfid >= 0)
-			ncclose(bm->tsinput.saltfid);
-		bm->tsinput.saltfid = -1;
+	/* Free buffers */
+	free1d(propInput->tbuf);
+	free3d((double ***) propInput->valuebuf);
 
-		/* Free buffers */
-		free1d(bm->tsinput.stbuf);
-		free3d((double ***) bm->tsinput.saltbuf);
-
-		bm->tsinput.stbuf = NULL;
-		bm->tsinput.saltbuf = NULL;
-	}
+	propInput->tbuf = NULL;
+	propInput->valuebuf = NULL;
 }
+
 
 /*********************************************************************/
 void temperatureBM(MSEBoxModel *bm, double ***newwc) {
 	int b = 0;
 	int k = 0;
 	double tleft = bm->dt;
+	double dt;
 
 	if (verbose)
 		fprintf(stderr, "Entering temperatureBM\n");
 
 	/* Loop while more time remains in this transport time step */
 	while (tleft > 0) {
-		double dt;
 
 		/* Get more temperature data if necessary */
-		if (bm->tsinput.ttleft <= 0)
-			get_temp(bm);
+		if (bm->tempinput.tleft <= 0)
+			get_property(bm, &(bm->tempinput));
 
 		/* Calculate time step allowed */
-		dt = min(tleft, bm->tsinput.ttleft);
+		dt = min(tleft, bm->tempinput.tleft);
 
 		/* Loop over each box to check temperatures */
 		for(b=0; b<bm->nbox; b++) {
 			Box *bp = &bm->boxes[b];
 			/* Loop through water column */
 			for(k=0; k<bp->nz; k++) {
-				newwc[b][k][bm->tempid] = bm->tsinput.degC[b][k];
+				newwc[b][k][bm->tempid] = bm->tempinput.dataBuffer[b][k];
 				if(!_finite(newwc[b][k][bm->tempid])){
 					quit("Temperature in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, newwc[b][k][bm->tempid]);
 				}
 			}
 		}
 
-		bm->tsinput.ttleft -= dt;
+		bm->tempinput.tleft -= dt;
 		tleft -= dt;
-
 	}
 
-	//abort();
 	/* Get more temperature data if necessary, so that temperature time
 	 * is updated appropriately
 	 */
-	if (bm->tsinput.ttleft <= 0)
-		get_temp(bm);
-
+	if (bm->tempinput.tleft <= 0)
+		get_property(bm, &(bm->tempinput));
 }
 
 /*********************************************************************/
 void salinityBM(MSEBoxModel *bm, double ***newwc) {
 	int b = 0;
 	int k = 0;
+	double dt;
 	double tleft = bm->dt;
 
 	if (verbose)
@@ -637,28 +464,27 @@ void salinityBM(MSEBoxModel *bm, double ***newwc) {
 
 	/* Loop while more time remains in this transport time step */
 	while (tleft > 0) {
-		double dt;
 
 		/* Get more temperature data if necessary */
-		if (bm->tsinput.stleft <= 0)
-			get_salt(bm);
+		if (bm->saltinput.tleft <= 0)
+			get_property(bm, &(bm->saltinput));
 
 		/* Calculate time step allowed */
-		dt = min(tleft, bm->tsinput.stleft);
+		dt = min(tleft, bm->saltinput.tleft);
 
 		/* Loop over each box to check temperatures */
 		for(b=0; b<bm->nbox; b++) {
 			Box *bp = &bm->boxes[b];
 			/* Loop through water column */
 			for(k=0; k<bp->nz; k++) {
-				newwc[b][k][bm->saltid] = bm->tsinput.ppt[b][k];
+				newwc[b][k][bm->saltid] = bm->saltinput.dataBuffer[b][k];
 				if(!_finite(newwc[b][k][bm->saltid])){
 					quit("Salinity in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, newwc[b][k][bm->saltid]);
 				}
 			}
 		}
 
-		bm->tsinput.stleft -= dt;
+		bm->saltinput.tleft -= dt;
 		tleft -= dt;
 
 	}
@@ -666,7 +492,7 @@ void salinityBM(MSEBoxModel *bm, double ***newwc) {
 	/* Get more temperature data if necessary, so that salinity time
 	 * is updated appropriately
 	 */
-	if (bm->tsinput.stleft <= 0)
-		get_salt(bm);
+	if (bm->saltinput.tleft <= 0)
+		get_property(bm, &(bm->saltinput));
 
 }

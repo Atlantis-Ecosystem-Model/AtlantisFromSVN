@@ -282,18 +282,11 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 						bm->totbiom[sp] += biomass;
 
-	//					fprintf(bm->logFile, "%s %d, biomass = %e, biomassSum = %e, WC = %d, tr = %e\n",
-	//							FunctGroupArray[sp].groupCode, pid, biomass, bm->totbiom[sp], FunctGroupArray[sp].habitatCoeffs[WC], bm->boxes[ij].tr[k][pid]);
-
 						if (isInitPops == TRUE) {
 							bm->initreg_prop[sp][nreg] += biomass;
 						} else {
 							bm->reg_prop[sp][nreg] += biomass;
 						}
-						//
-						//					fprintf(llogfp, "WC %s in %d-%d contribs %.16f to totbiom: %e\n", FunctGroupArray[sp].groupCode, ij, k, biomass,
-						//														                                    							bm->totbiom[sp]);
-
 					}
 					break;
 				}
