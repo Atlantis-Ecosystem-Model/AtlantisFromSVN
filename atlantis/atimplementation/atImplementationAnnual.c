@@ -483,7 +483,6 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 
 			if (SEASON_scale != 1.0) {
 				Manage_Set_Manage_Index(bm, fishery_id, mgmtstability_id, 0);
-				//manageindx[fishery_id][mgmtstability_id] = 0;
 			}
 
 			new_length = (int) floor(ROUNDGUARD + (season_length * SEASON_scale));
