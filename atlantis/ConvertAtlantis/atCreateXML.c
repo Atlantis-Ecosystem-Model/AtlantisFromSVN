@@ -9,7 +9,7 @@
  Changes:
 
  06-01-2010 Bec Gorton
- Added the homerangerad_id and rangeoverlap_id parameters to the createSpeciesParamXML function.
+ Added the homerangerad_id and rangeoverlap_id parameters to the Create_Species_ParamXML function.
 
  */
 #include <stdio.h>
@@ -593,8 +593,23 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 }
 
 /**
+ *
+ * \brief Create a species parameter in the XML document for the given paramID.
+ *
+ *
+ * @param bm The pointer to the BoxModel
+ * @param fileName The name of the current prm input file. This is used to create useful error messages.
+ * @param inputFP The pointer to the input prm file.
+ * @param paramID The species parameter defined in the SPECIES_PARAMS enum
+ * @param comment The comment string to be written to the XML file.
+ * @param units: The units value written to the XML file.
+ * @param type: The type of XML node to create.
+ * @recommendedValue: A recommended value if one is suitable.*
+ *
+ *
  */
-xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP, xmlNodePtr parent, int paramID, char *comment, char *units, int type,
+xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP, xmlNodePtr parent,
+		int paramID, char *comment, char *units, ATL_XML_ATTRIBUTE_TYPES type,
 		char *recommendedValue) {
 	char *speciesStr = NULL;
 	int buflen = 5000;
@@ -824,7 +839,7 @@ xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP,
 					(*strstr(speciesStr, "Migrate")) = '\0';
 					break;
 				default:
-					quit("createSpeciesParamXML: paramID not found = %d (%s) in switch statement. \n", paramID, speciesParamStructArray[index].tag, fileName);
+					quit("Create_Species_ParamXML: paramID not found = %d (%s) in switch statement. \n", paramID, speciesParamStructArray[index].tag, fileName);
 
 				}
 

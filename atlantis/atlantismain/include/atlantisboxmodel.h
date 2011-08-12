@@ -388,9 +388,9 @@ typedef enum {
 #define other_dt 2
 
 /* read-in param type */
-enum checkTypes {
+typedef enum  {
 	no_checking, binary_check, proportion_check, probability_check, integer_check
-};
+} ATLANTIS_CHECK_TYPES;
 
 
 /*********************************************************************

@@ -35,7 +35,7 @@
 
 static regmatch_t pmatch[32];
 
-xmlNodePtr createSpeciesParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP, xmlNodePtr parent, int paramID, char *comment, char *units, int type,
+xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP, xmlNodePtr parent, int paramID, char *comment, char *units, int type,
 		char *recommendedValue);
 
 
@@ -799,7 +799,7 @@ void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 	createHarvestParamXML(bm, fp, fileName, groupingNode, end_manage_id, "This sets the end date for fishery management in days after the start of the run",
 			"d", XML_TYPE_INTEGER, "1000000000");
 
-	createSpeciesParamXML(bm, fileName, fp,  groupingNode, flagfish_id,
+	Create_Species_ParamXML(bm, fileName, fp,  groupingNode, flagfish_id,
 			"Fisheries targeting options - If true then the group is fished.", "", XML_TYPE_BOOLEAN,"");
 
 	node
@@ -892,7 +892,7 @@ void FisheryFlagXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Fixed proportion escape");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "size based");
 
-	createSpeciesParamXML(
+	Create_Species_ParamXML(
 			bm,
 			fileName,
 			fp,

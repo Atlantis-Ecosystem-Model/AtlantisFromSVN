@@ -6,7 +6,7 @@
  *
  *
  *  09-07-2009 Bec Gorton
- *  Added the AtlantisXMLATTRIBUTETYPES enum to define the possible attribute types.
+ *  Added the ATL_XML_ATTRIBUTE_TYPES enum to define the possible attribute types.
  *
  *  29-01-2010 Bec Gorton
  *  Moved the SpeciesParamStruct into this header file.
@@ -39,7 +39,7 @@ typedef enum {
 
 typedef enum {
 	XML_TYPE_FLOAT = 0, XML_TYPE_INTEGER = 1, XML_TYPE_BOOLEAN = 2, XML_TYPE_FLOATARRAY = 3, XML_TYPE_INTEGERARRAY = 4, XML_TYPE_LOOKUP = 5, BOOLEANARRAY = 6, XML_TYPE_LOOKUPARRAY = 7, XML_TYPE_STRING = 8
-} AtlantisXMLATTRIBUTETYPES;
+} ATL_XML_ATTRIBUTE_TYPES;
 
 typedef enum {
 	SP_TURNED_ON = 0,
@@ -73,15 +73,20 @@ typedef enum {
 	SP_POP_LIM = 28,	/* infauna and filter feeders */
 	SP_AGE_DIET = 29,
 	SP_VERTS_HOME_RANGE = 30
-} AtlantisSPECIESPARAMTYPES;
+} ATL_SPECIES_PARAM_TYPES;
 
+
+/**
+ * The structure setting up the species parameters.
+ *
+ */
 typedef struct {
-	char tag[100]; // The tag to insert
-	int paramID;
-	char regEx[500];
-	int checkType;
-	double divider;
-	AtlantisSPECIESPARAMTYPES paramType;
+	char tag[100]; 						/* The tag to use for this parameter. */
+	int paramID;						/* The ID of this value in the SPECIES_PARAMS enum in atlantisboxmodel.h */
+	char regEx[500];					/* The regular expression to use for this parameter. This helps us match the line in the input file to the parameter */
+	ATLANTIS_CHECK_TYPES checkType;		/* The type of check to use for this parameter */
+	double divider;						/* A dividier if required else just use 1.0 */
+	ATL_SPECIES_PARAM_TYPES paramType;	/* The ATL_SPECIES_PARAM_TYPES for this parameter. This is used to define which groups a value should be read in for */
 } SpeciesParamStruct;
 
 #define NUM_ATLANTIS_NODE_TYPES 9

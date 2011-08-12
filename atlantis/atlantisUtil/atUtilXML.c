@@ -69,178 +69,178 @@ static char *Replace_String_Entry(char *valueStr, char *replaceStr, int size, in
 SpeciesParamStruct speciesParamStructArray[tot_prms] =
 	{
 
-	/** Functional Group Flags */
-		{ "Group_Functioning_Flag", flag_id, "^flag(j[A-Z]{3}|[A-Z]{2,3})$", binary_check, 1, SP_TURNED_ON },
-		{ "Preferred_Location_Trend_Flag", flagdem_id, "^flagdem", binary_check, 1, SP_NOT_DET },
-		{"Flag_Planktivore", flagplankfish_id, "^flagplankfish", binary_check, 1, SP_VERTS },
-		{ "Flux_Threshhold", flux_thresh_id, "BBthresh$", no_checking, 1, SP_SED_BACT },
-		{ "Flux_Damp", flux_damp_id, "BBdamp$", no_checking, 1, SP_SED_BACT },
+			/** Functional Group Flags */
+		{ "Group_Functioning_Flag", flag_id, "^flag(j[A-Z]{3}|[A-Z]{2,3})$", binary_check, 1.0, SP_TURNED_ON },
+		{ "Preferred_Location_Trend_Flag", flagdem_id, "^flagdem", binary_check, 1.0, SP_NOT_DET },
+		{"Flag_Planktivore", flagplankfish_id, "^flagplankfish", binary_check, 1.0, SP_VERTS },
+		{ "Flux_Threshhold", flux_thresh_id, "BBthresh$", no_checking, 1.0, SP_SED_BACT },
+		{ "Flux_Damp", flux_damp_id, "BBdamp$", no_checking, 1.0, SP_SED_BACT },
 
-	/** Reproduction parameters */
-		{ "Bearlive_Flag", flagbearlive_id, "^flagbearlive", binary_check, 1, SP_VERTS },
-		{ "Feed_While_Spawn_Flag", feed_while_spawn_id, "^feed_while_spawn", binary_check, 1, SP_AGE_STRUCTURED },
-		{ "Temp_Sensitive_Flag", flagtempsensitive_id, "^flagtempsensitive", binary_check, 1, SP_AGE_STRUCTURED },
-		{ "Provided_Parental_Care", flagmother_id, "^flagmother", integer_check, 1, SP_VERTS },
-		{ "Recruitment_Function", flagrecruit_id, "^flagrecruit", integer_check, 1, SP_AGE_STRUCTURED },
-		{ "FLAG_RECPEAK", flagrecpeak_id, "^flagrecpeak", integer_check, 1, SP_VERTS },
-		{ "FLAG_LOCALRECRUIT", flaglocalrecruit_id, "^flaglocalrecruit", integer_check, 1, SP_VERTS },
-		{ "Recruitment_Function_PERIOD", Recruit_Period_id, "^Recruit_Period", integer_check, 1, SP_VERTS },
-		{ "Recruitment_Function_TIME", Recruit_Time_id, "_Recruit_Time$", integer_check, 1, SP_VERTS },
-		{ "FLAG_SPAWN_PERIOD", spawn_period_id, "_spawn_period$", integer_check, 1, SP_AGE_STRUCTURED },
-		{ "FLAG_KSPA", KSPA_id, "^KSPA_", no_checking, 1, SP_VERTS },
-		{ "FLAG_FSP", FSP_id, "^FSP_[A-Z]{2,3}$", no_checking, 1, SP_VERTS },
+		/** Reproduction parameters */
+		{ "Bearlive_Flag", flagbearlive_id, "^flagbearlive", binary_check, 1.0, SP_VERTS },
+		{ "Feed_While_Spawn_Flag", feed_while_spawn_id, "^feed_while_spawn", binary_check, 1.0, SP_AGE_STRUCTURED },
+		{ "Temp_Sensitive_Flag", flagtempsensitive_id, "^flagtempsensitive", binary_check, 1.0, SP_AGE_STRUCTURED },
+		{ "Provided_Parental_Care", flagmother_id, "^flagmother", integer_check, 1.0, SP_VERTS },
+		{ "Recruitment_Function", flagrecruit_id, "^flagrecruit", integer_check, 1.0, SP_AGE_STRUCTURED },
+		{ "FLAG_RECPEAK", flagrecpeak_id, "^flagrecpeak", integer_check, 1.0, SP_VERTS },
+		{ "FLAG_LOCALRECRUIT", flaglocalrecruit_id, "^flaglocalrecruit", integer_check, 1.0, SP_VERTS },
+		{ "Recruitment_Function_PERIOD", Recruit_Period_id, "^Recruit_Period", integer_check, 1.0, SP_VERTS },
+		{ "Recruitment_Function_TIME", Recruit_Time_id, "_Recruit_Time$", integer_check, 1.0, SP_VERTS },
+		{ "FLAG_SPAWN_PERIOD", spawn_period_id, "_spawn_period$", integer_check, 1.0, SP_AGE_STRUCTURED },
+		{ "FLAG_KSPA", KSPA_id, "^KSPA_", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_FSP", FSP_id, "^FSP_[A-Z]{2,3}$", no_checking, 1.0, SP_VERTS },
 
-	/** Habitat parameters */
-		{ "IsHabitat_Dependent_Flag", habitat_dependent_id, "_habdepend$", binary_check, 1, SP_VERTS },
-		{ "FLAG_KCOV_JUV", Kcov_juv_id, "^Kcov_juv_", no_checking, 1, SP_VERTS },
-		{ "FLAG_BCOV_JUV", Bcov_juv_id, "^Bcov_juv_", no_checking, 1, SP_VERTS },
-		{ "FLAG_KCOV_AD", Kcov_ad_id, "^Kcov_ad_", no_checking, 1, SP_VERTS },
-		{ "FLAG_BCOV_AD", Bcov_ad_id, "^Bcov_ad_", no_checking, 1, SP_VERTS },
+		/** Habitat parameters */
+		{ "IsHabitat_Dependent_Flag", habitat_dependent_id, "_habdepend$", binary_check, 1.0, SP_VERTS },
+		{ "FLAG_KCOV_JUV", Kcov_juv_id, "^Kcov_juv_", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_BCOV_JUV", Bcov_juv_id, "^Bcov_juv_", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_KCOV_AD", Kcov_ad_id, "^Kcov_ad_", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_BCOV_AD", Bcov_ad_id, "^Bcov_ad_", no_checking, 1.0, SP_VERTS },
 
-	/** Recruitment paramters */
-		{ "FLAG_AGE_MAT", age_mat_id, "_age_mat$", integer_check, 1, SP_VERTS },
-		{ "FLAG_RECOVERSTART", recover_start_id, "^recover_start", integer_check, 1, SP_VERTS },
-		{ "FLAG_KWSR", KWSR_id, "^KWSR_", no_checking, 1, SP_VERTS },
-		{ "FLAG_KWRR", KWRR_id, "^KWRR_", no_checking, 1, SP_VERTS },
-		{ "FLAG_RECOVER_MULT", recover_mult_id, "^recover_mult_", no_checking, 1, SP_VERTS },
-		{ "FLAG_BHBETA", BHbeta_id, "^BHbeta_", no_checking, 1, SP_AGE_STRUCTURED },
-		{ "FLAG_BHALPHA", BHalpha_id, "^BHalpha_", no_checking, 1, SP_AGE_STRUCTURED },
-		{ "FLAG_RBETA", Rbeta_id, "^Rbeta_", no_checking, 1, SP_AGE_STRUCTURED },
-		{ "FLAG_RALPHA", Ralpha_id, "^Ralpha_", no_checking, 1, SP_AGE_STRUCTURED },
-		{ "FLAG_PP", PP_id, "^PP_", no_checking, 1, SP_AGE_STRUCTURED },
-		{ "FLAG_LOG_MULT", log_mult_id, "_log_mult$", no_checking, 1, SP_AGE_STRUCTURED },
-		{ "FLAG_MIN_SPAWN_TEMP", min_spawn_temp_id, "_min_spawn_temp$", no_checking, 1, SP_VERTS },
-		{ "FLAG_MAX_SPAWN_TEMP", max_spawn_temp_id, "_max_spawn_temp$", no_checking, 1, SP_VERTS },
-		{ "FLAG_MIN_SPAWN_SALT", min_spawn_salt_id, "_min_spawn_salt$", no_checking, 1, SP_VERTS },
-		{ "FLAG_MAX_SPAWN_SALT", max_spawn_salt_id, "_max_spawn_salt$", no_checking, 1, SP_VERTS },
-		{ "FLAG_AGECLASSSIZE", AgeClassSize_id, "_AgeClassSize$", no_checking, 1, SP_VERTS },
+		/** Recruitment paramters */
+		{ "FLAG_AGE_MAT", age_mat_id, "_age_mat$", integer_check, 1.0, SP_VERTS },
+		{ "FLAG_RECOVERSTART", recover_start_id, "^recover_start", integer_check, 1.0, SP_VERTS },
+		{ "FLAG_KWSR", KWSR_id, "^KWSR_", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_KWRR", KWRR_id, "^KWRR_", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_RECOVER_MULT", recover_mult_id, "^recover_mult_", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_BHBETA", BHbeta_id, "^BHbeta_", no_checking, 1.0, SP_AGE_STRUCTURED },
+		{ "FLAG_BHALPHA", BHalpha_id, "^BHalpha_", no_checking, 1.0, SP_AGE_STRUCTURED },
+		{ "FLAG_RBETA", Rbeta_id, "^Rbeta_", no_checking, 1.0, SP_AGE_STRUCTURED },
+		{ "FLAG_RALPHA", Ralpha_id, "^Ralpha_", no_checking, 1.0, SP_AGE_STRUCTURED },
+		{ "FLAG_PP", PP_id, "^PP_", no_checking, 1.0, SP_AGE_STRUCTURED },
+		{ "FLAG_LOG_MULT", log_mult_id, "_log_mult$", no_checking, 1.0, SP_AGE_STRUCTURED },
+		{ "FLAG_MIN_SPAWN_TEMP", min_spawn_temp_id, "_min_spawn_temp$", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_MAX_SPAWN_TEMP", max_spawn_temp_id, "_max_spawn_temp$", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_MIN_SPAWN_SALT", min_spawn_salt_id, "_min_spawn_salt$", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_MAX_SPAWN_SALT", max_spawn_salt_id, "_max_spawn_salt$", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_AGECLASSSIZE", AgeClassSize_id, "_AgeClassSize$", no_checking, 1.0, SP_VERTS },
 
-		{ "FLAG_KA", KA_id, "^KA_", no_checking, 1, SP_VERTS },
-		{ "FLAG_KB", KB_id, "^KB_", no_checking, 1, SP_VERTS },
+		{ "FLAG_KA", KA_id, "^KA_", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_KB", KB_id, "^KB_", no_checking, 1.0, SP_VERTS },
 
-	/** Detritus_Conversion parameters */
-		{ "FLAG_FDM", FDMort_id, "^FDM_([A-Z]{2,3}$)", no_checking, 1, SP_NOT_PP },
-		{ "FLAG_FDG", FDG_id, "^FDG_([A-Z]{2,3})$", no_checking, 1, SP_PREDATOR },
-		{ "FLAG_FDGDL", FDGDL_id, "^FDGDL_", no_checking, 1, SP_PREDATOR },
-		{ "FLAG_FDGDR", FDGDR_id, "^FDGDR_", no_checking, 1, SP_INVERT_PREDATORS },
+		/** Detritus_Conversion parameters */
+		{ "FLAG_FDM", FDMort_id, "^FDM_([A-Z]{2,3}$)", no_checking, 1.0, SP_NOT_PP },
+		{ "FLAG_FDG", FDG_id, "^FDG_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
+		{ "FLAG_FDGDL", FDGDL_id, "^FDGDL_", no_checking, 1.0, SP_PREDATOR },
+		{ "FLAG_FDGDR", FDGDR_id, "^FDGDR_", no_checking, 1.0, SP_INVERT_PREDATORS },
 
-	/**Diet parameters */
-		{ "FLAG_CATCHEATE", catcheater_id, "_catcheater$", integer_check, 1, SP_VERTS },
-		{ "FLAG_ACTIVE", flagactive_id, "day$", integer_check, 1, SP_PREDATOR },
-		{ "FLAG_VLA_T15", vla_T15_id, "vla_[A-Z]{2,3}_T15$", no_checking, 1, SP_VERTS },
-		{ "FLAG_KL", KL_id, "^KL_([A-Z]{2,3})$", no_checking, 1, SP_PREDATOR },
-		{ "FLAG_KU", KU_id, "^KU_([A-Z]{2,3})$", no_checking, 1, SP_PREDATOR },
-		{ "FLAG_KUP", KUP_id, "^KUP_([A-Z]{2,3})$", no_checking, 1, SP_PREDATOR },
-		{ "FLAG_KLP", KLP_id, "^KLP_([A-Z]{2,3})$", no_checking, 1, SP_PREDATOR },
-		{ "FLAG_KDEP", KDEP_id, "^KDEP_([A-Z]{2,3})$", no_checking, 1, SP_PREDATOR }, //Sediment penetration depth
-			{ "FLAG_VLB", vlb_id, "^vlb_", no_checking, 1, SP_VERTS },
-			{ "FLAG_HTA", hta_id, "^hta_", no_checking, 1, SP_VERTS },
-			{ "FLAG_HTB", htb_id, "^htb_", no_checking, 1, SP_VERTS },
-			{ "FLAG_PR", pR_id, "^pR_", no_checking, 1, SP_VERTS },
-			{ "FLAG_LI_A", li_a_id, "^li_a_", no_checking, 1, SP_VERTS },
-			{ "FLAG_LI_B", li_b_id, "^li_b_", no_checking, 1, SP_VERTS },
-			{ "FLAG_MIN_LI_MAT", min_li_mat_id, "^min_li_mat_", no_checking, 1, SP_VERTS },
-			{ "FLAG_PREDCASE", predcase_id, "^predcase", integer_check, 1, SP_PREDATOR },
-			{ "Cohort_Prey_Avail_Flag", age_structured_prey_id, "^age_structured_prey_", binary_check, 1, SP_VERTS },
-			{ "P_Split_Flag", p_split_id, "^p_split_", binary_check, 1, SP_AGE_DIET },
+		/**Diet parameters */
+		{ "FLAG_CATCHEATE", catcheater_id, "_catcheater$", integer_check, 1.0, SP_VERTS },
+		{ "FLAG_ACTIVE", flagactive_id, "day$", integer_check, 1.0, SP_PREDATOR },
+		{ "FLAG_VLA_T15", vla_T15_id, "vla_[A-Z]{2,3}_T15$", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_KL", KL_id, "^KL_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
+		{ "FLAG_KU", KU_id, "^KU_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
+		{ "FLAG_KUP", KUP_id, "^KUP_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
+		{ "FLAG_KLP", KLP_id, "^KLP_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
+		{ "FLAG_KDEP", KDEP_id, "^KDEP_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR }, //Sediment penetration depth
+		{ "FLAG_VLB", vlb_id, "^vlb_", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_HTA", hta_id, "^hta_", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_HTB", htb_id, "^htb_", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_PR", pR_id, "^pR_", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_LI_A", li_a_id, "^li_a_", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_LI_B", li_b_id, "^li_b_", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_MIN_LI_MAT", min_li_mat_id, "^min_li_mat_", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_PREDCASE", predcase_id, "^predcase", integer_check, 1.0, SP_PREDATOR },
+		{ "Cohort_Prey_Avail_Flag", age_structured_prey_id, "^age_structured_prey_", binary_check, 1.0, SP_VERTS },
+		{ "P_Split_Flag", p_split_id, "^p_split_", binary_check, 1.0, SP_AGE_DIET },
 
-			{ "FLAG_SEARCH_VOLUME", vl_id, "^vl_", no_checking, 86400.0, SP_INVERT_PREDATORS },
-			{ "FLAG_HANDOVER_TIME", ht_id, "^ht_", no_checking, 1.0, SP_INVERT_PREDATORS },
+		{ "FLAG_SEARCH_VOLUME", vl_id, "^vl_", no_checking, 86400.0, SP_INVERT_PREDATORS },
+		{ "FLAG_HANDOVER_TIME", ht_id, "^ht_", no_checking, 1.0, SP_INVERT_PREDATORS },
 
 		/* Assimilation_Efficiency Diet parameters */
-			{ "FLAG_E", E1_id, "^E_([A-Z]{2,3})$", no_checking, 1, SP_PREDATOR },
-			{ "FLAG_EPLANT", E2_id, "^EPlant_", no_checking, 1, SP_PREDATOR },
-			{ "FLAG_EDL", E3_id, "^EDL_([A-Z]{2,3})$", no_checking, 1, SP_NOT_DET },
-			{ "FLAG_EDR", E4_id, "^EDR_([A-Z]{2,3})$", no_checking, 1, SP_NOT_DET },
-			{ "FLAG_Q10EFF", flagq10eff_id, "^flagq10eff", integer_check, 1, SP_VERTS },
+		{ "FLAG_E", E1_id, "^E_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
+		{ "FLAG_EPLANT", E2_id, "^EPlant_", no_checking, 1.0, SP_PREDATOR },
+		{ "FLAG_EDL", E3_id, "^EDL_([A-Z]{2,3})$", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_EDR", E4_id, "^EDR_([A-Z]{2,3})$", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_Q10EFF", flagq10eff_id, "^flagq10eff", integer_check, 1.0, SP_VERTS },
 
-			{ "FLAG_Q10", q10_id, "^q10_([A-Z]{2,3})$", no_checking, 1, SP_ALL },
-			{ "FLAG_Q10_METHOD", q10_method_id, "^q10_method_", integer_check, 1, SP_ALL },
-			{ "FLAG_Q10_OPTIMAL_TEMP", q10_optimal_temp_id, "^q10_optimal_temp_", no_checking, 1, SP_Q10 },
-			{ "FLAG_Q10_CORRECTION", q10_correction_id, "^q10_correction_", no_checking, 1, SP_Q10 },
+		{ "FLAG_Q10", q10_id, "^q10_([A-Z]{2,3})$", no_checking, 1.0, SP_ALL },
+		{ "FLAG_Q10_METHOD", q10_method_id, "^q10_method_", integer_check, 1.0, SP_ALL },
+		{ "FLAG_Q10_OPTIMAL_TEMP", q10_optimal_temp_id, "^q10_optimal_temp_", no_checking, 1.0, SP_Q10 },
+		{ "FLAG_Q10_CORRECTION", q10_correction_id, "^q10_correction_", no_checking, 1.0, SP_Q10 },
 
 		/* Primary producer values */
-			{ "FLAG_KTUR", KTUR_id, "^KTUR_", no_checking, 1, SP_BIOTURB },
-			{ "FLAG_KIRR", KIRR_id, "^KIRR_", no_checking, 1, SP_INF },
-			{ "FLAG_DIN_HALF_SAT", KN_id, "^KN_", no_checking, 1.0, SP_KN },
-			{ "FLAG_SI_HALF_SAT", KS_id, "^KS_", no_checking, 1.0, SP_PP },
-			{ "FLAG_MICRONUTRIENT_HALF_SAT", KF_id, "^KF_", no_checking, 1.0, SP_PP },
-			{ "FLAG_KI_T15", KI_T15_id, "^KI_.*_T15$", no_checking, 1.0, SP_PP },
-			{ "FLAG_LIM", flag_lim_id, "^flag.*lim$", no_checking, 1.0, SP_POP_LIM },
+		{ "FLAG_KTUR", KTUR_id, "^KTUR_", no_checking, 1.0, SP_BIOTURB },
+		{ "FLAG_KIRR", KIRR_id, "^KIRR_", no_checking, 1.0, SP_INF },
+		{ "FLAG_DIN_HALF_SAT", KN_id, "^KN_", no_checking, 1.0, SP_KN },
+		{ "FLAG_SI_HALF_SAT", KS_id, "^KS_", no_checking, 1.0, SP_PP },
+		{ "FLAG_MICRONUTRIENT_HALF_SAT", KF_id, "^KF_", no_checking, 1.0, SP_PP },
+		{ "FLAG_KI_T15", KI_T15_id, "^KI_.*_T15$", no_checking, 1.0, SP_PP },
+		{ "FLAG_LIM", flag_lim_id, "^flag.*lim$", no_checking, 1.0, SP_POP_LIM },
 
 		/** Mortality parameters */
-			{ "FLAG_LYSIS_RATE", KLYS_id, "^KLYS_", proportion_check, 86400.0, SP_MICROALGAE },
-			{ "FLAG_FSBDR", FSBDR_id, "^FSBDR_", no_checking, 1.0, SP_VERTS },
-			{ "FLAG_mS_T15", mS_T15_id, "^mS_.*_T15$", proportion_check, 86400.0, SP_MACROPHYTE },
-			{ "FLAG_MSTARVE", mStarve_id, "^mStarve_", no_checking, 86400.0, SP_VERTS },
+		{ "FLAG_LYSIS_RATE", KLYS_id, "^KLYS_", proportion_check, 86400.0, SP_MICROALGAE },
+		{ "FLAG_FSBDR", FSBDR_id, "^FSBDR_", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_mS_T15", mS_T15_id, "^mS_.*_T15$", proportion_check, 86400.0, SP_MACROPHYTE },
+		{ "FLAG_MSTARVE", mStarve_id, "^mStarve_", no_checking, 86400.0, SP_VERTS },
 
 		/** Oxygen_Mortality parameters */
-			{ "FLAG_DEPTH_OXYGEN_MORTALITY", mD_id, "^mD_", proportion_check, 86400.0, SP_OXYGEN },
-			{ "FLAG_OXYGEN_DEP_MORTALITY", mO_id, "^mO_", proportion_check, 86400.0, SP_OXYGEN },
-			{ "FLAG_LETHAL_OXYGEN", KO2_id, "^KO2_", no_checking, 1.0, SP_OXYGEN },
-			{ "FLAG_LIMITING_OXYGEN", KO2LIM_id, "^KO2LIM_", no_checking, 1.0, SP_OXYGEN },
+		{ "FLAG_DEPTH_OXYGEN_MORTALITY", mD_id, "^mD_", proportion_check, 86400.0, SP_OXYGEN },
+		{ "FLAG_OXYGEN_DEP_MORTALITY", mO_id, "^mO_", proportion_check, 86400.0, SP_OXYGEN },
+		{ "FLAG_LETHAL_OXYGEN", KO2_id, "^KO2_", no_checking, 1.0, SP_OXYGEN },
+		{ "FLAG_LIMITING_OXYGEN", KO2LIM_id, "^KO2LIM_", no_checking, 1.0, SP_OXYGEN },
 
 		/** Spatial_Threshold values */
-			{ "FLAG_LOW", low_id, "_low$", no_checking, 1.0, SP_SED_EP_FF },
-			{ "FLAG_MAX", max_id, "[A-Z]{2,3}max$", no_checking, 1.0, SP_BASAL },
-			{ "FLAG_SAT", sat_id, "_sat$", no_checking, 1.0, SP_SED_EP_FF },
-			{ "FLAG_THRESH", thresh_id, "[A-Z]{3}thresh$", no_checking, 1.0, SP_SED_EP_FF },
+		{ "FLAG_LOW", low_id, "_low$", no_checking, 1.0, SP_SED_EP_FF },
+		{ "FLAG_MAX", max_id, "[A-Z]{2,3}max$", no_checking, 1.0, SP_BASAL },
+		{ "FLAG_SAT", sat_id, "_sat$", no_checking, 1.0, SP_SED_EP_FF },
+		{ "FLAG_THRESH", thresh_id, "[A-Z]{3}thresh$", no_checking, 1.0, SP_SED_EP_FF },
 
 		/** Movement values */
-			{ "FLAG_DEPEND_MOVE", ddepend_move_id, "_ddepend_move$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
-			{ "FLAG_MAX_MOVE_TEMP", max_move_temp_id, "_max_move_temp$", no_checking, 1.0, SP_VERTS },
-			{ "FLAG_MIN_MOVE_TEMP", min_move_temp_id, "_min_move_temp$", no_checking, 1.0, SP_VERTS },
-			{ "FLAG_MAX_MOVE_SALT", max_move_salt_id, "_max_move_salt$", no_checking, 1.0, SP_VERTS },
-			{ "FLAG_MIN_MOVE_SALT", min_move_salt_id, "_min_move_salt$", no_checking, 1.0, SP_VERTS },
-			{ "FLAG_SPEED", Speed_id, "^Speed_", no_checking, 3600, SP_VERTS },
-			{ "MIN_DEPTH", mindepth_id, "_mindepth$", no_checking, 1.0, SP_MOVEMENT },
-			{ "MAX_DEPTH", maxdepth_id, "_maxdepth$", no_checking, 1.0, SP_MOVEMENT },
-			{ "MIN_O2", min_O2_id, "_min_O2$", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_DEPEND_MOVE", ddepend_move_id, "_ddepend_move$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
+		{ "FLAG_MAX_MOVE_TEMP", max_move_temp_id, "_max_move_temp$", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_MIN_MOVE_TEMP", min_move_temp_id, "_min_move_temp$", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_MAX_MOVE_SALT", max_move_salt_id, "_max_move_salt$", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_MIN_MOVE_SALT", min_move_salt_id, "_min_move_salt$", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_SPEED", Speed_id, "^Speed_", no_checking, 3600.0, SP_VERTS },
+		{ "MIN_DEPTH", mindepth_id, "_mindepth$", no_checking, 1.0, SP_MOVEMENT },
+		{ "MAX_DEPTH", maxdepth_id, "_maxdepth$", no_checking, 1.0, SP_MOVEMENT },
+		{ "MIN_O2", min_O2_id, "_min_O2$", no_checking, 1.0, SP_VERTS },
 
 		/** Migration parameters */
-			{ "NUM_MIGRATIONS", num_migrate_id, "Migrate$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
+		{ "NUM_MIGRATIONS", num_migrate_id, "Migrate$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
 
 		/** Home range values */
-			{ "FLAG_CHANNEL", flagchannel_id, "", binary_check, 1.0, SP_VERTS }, //TODO This is never used in this code. fix.
-			{ "HOME_RANGE_RADIUS", homerangerad_id, "_homerangerad$", no_checking, 1.0, SP_VERTS_HOME_RANGE },
-			{ "HOME_RANGE_OVERLAP", rangeoverlap_id, "_overlap$", binary_check, 1.0, SP_VERTS_HOME_RANGE },
+		{ "FLAG_CHANNEL", flagchannel_id, "", binary_check, 1.0, SP_VERTS }, //TODO This is never used in this code. fix.
+		{ "HOME_RANGE_RADIUS", homerangerad_id, "_homerangerad$", no_checking, 1.0, SP_VERTS_HOME_RANGE },
+		{ "HOME_RANGE_OVERLAP", rangeoverlap_id, "_overlap$", binary_check, 1.0, SP_VERTS_HOME_RANGE },
 
 		/** Detritus_Handover parameters */
-			{ "K_TRANS", k_trans_id, "k_trans", no_checking, 1.0, SP_SED_EP_FF },
+		{ "K_TRANS", k_trans_id, "k_trans", no_checking, 1.0, SP_SED_EP_FF },
 
 		/** sp_remin_contrib value */
-			{"REMIN_CONTRIB", sp_remin_contrib_id, "_remin_contrib$", binary_check, 1.0, SP_INF},
+		{"REMIN_CONTRIB", sp_remin_contrib_id, "_remin_contrib$", binary_check, 1.0, SP_INF},
 
 		/** Fishery parameters - these are read in from harvest.xml file */
-			{ "GroupTargettingOptions", flagfish_id, "^flagfish", binary_check, 1.0, SP_FISHED },
-			{ "GroupWCAccess", access_thru_wc_id, "^flag_access_thru_wc_", binary_check, 1.0, SP_FISHED },
+		{ "GroupTargettingOptions", flagfish_id, "^flagfish", binary_check, 1.0, SP_FISHED },
+		{ "GroupWCAccess", access_thru_wc_id, "^flag_access_thru_wc_", binary_check, 1.0, SP_FISHED },
 
 		/** Mangement parameters - these are read in from the management input file */
-			{ "GroupHarvestStrategyTier", tier_id, "^tier", integer_check, 1.0, SP_FISHED },
-			{ "RegionalQuotaFlag", regionalSP_id, "^regionalSP", binary_check, 1.0, SP_FISHED },
-			{ "SP_Concern", sp_concern_id, "", binary_check, 1.0, SP_FISHED },
-			{ "BasketQuotaFlag", basketSP_id, "^basketSP", binary_check, 1.0, SP_FISHED },
-			{ "BasketSize", basket_size_id, "^basket_size", integer_check, 1.0, SP_FISHED },
-			{ "CompanionTACType", coType_id, "^coType_", integer_check, 1.0, SP_FISHED },
+		{ "GroupHarvestStrategyTier", tier_id, "^tier", integer_check, 1.0, SP_FISHED },
+		{ "RegionalQuotaFlag", regionalSP_id, "^regionalSP", binary_check, 1.0, SP_FISHED },
+		{ "SP_Concern", sp_concern_id, "", binary_check, 1.0, SP_FISHED },
+		{ "BasketQuotaFlag", basketSP_id, "^basketSP", binary_check, 1.0, SP_FISHED },
+		{ "BasketSize", basket_size_id, "^basket_size", integer_check, 1.0, SP_FISHED },
+		{ "CompanionTACType", coType_id, "^coType_", integer_check, 1.0, SP_FISHED },
 
 		/* Assessment parameters */
-			{ "SampleSize", samplesize_id, "samplesize", integer_check, 1.0, SP_VERTS },
-			{ "Allometic_Coefficient", allometic_li_a_id, "li_a", no_checking, 1.0, SP_VERTS },
-			{ "Allometic_Exponent", allometic_li_b_id, "li_b$", no_checking, 1.0, SP_VERTS },
-			{ "Allometic_Bin_Size", allometic_bin_size_id, "li_bin", no_checking, 1.0, SP_VERTS },
-			{ "Allometic_Bin_Start", allometic_bin_start_id, "li_start", no_checking, 1.0, SP_VERTS },
-			{ "Max_Length", max_length_id, "li_max", no_checking, 1.0, SP_IMPACTED },
+		{ "SampleSize", samplesize_id, "samplesize", integer_check, 1.0, SP_VERTS },
+		{ "Allometic_Coefficient", allometic_li_a_id, "li_a", no_checking, 1.0, SP_VERTS },
+		{ "Allometic_Exponent", allometic_li_b_id, "li_b$", no_checking, 1.0, SP_VERTS },
+		{ "Allometic_Bin_Size", allometic_bin_size_id, "li_bin", no_checking, 1.0, SP_VERTS },
+		{ "Allometic_Bin_Start", allometic_bin_start_id, "li_start", no_checking, 1.0, SP_VERTS },
+		{ "Max_Length", max_length_id, "li_max", no_checking, 1.0, SP_IMPACTED },
 
-			{ "R_max", r_max_id, "R_max", no_checking, 1.0, SP_ALL },
-			{ "avg_inv_size", avg_inv_size_id, "avg_inv_size", no_checking, 1.0, SP_ALL },
+		{ "R_max", r_max_id, "R_max", no_checking, 1.0, SP_ALL },
+		{ "avg_inv_size", avg_inv_size_id, "avg_inv_size", no_checking, 1.0, SP_ALL },
 
-			{ "flag_assess", assess_flag_id, "flag_assess", integer_check, 1.0, SP_FISHED },
-			{ "assess_bootstrap", assess_bootstrap_id, "assess_bootstrap", no_checking, 1.0, SP_FISHED },
-			{ "assess_nat_mort", assess_nat_mort_id, "assess_nat_mort", no_checking, 1.0, SP_FISHED },
-			{ "flag_prod_model", flag_prod_model_id, "flag_prod_model", no_checking, 1.0, SP_FISHED },
-			{ "top_pcnt", top_pcnt_id, "top_pcnt", no_checking, 1.0, SP_FISHED },
-			{ "bot_pcnt", bot_pcnt_id, "bot_pcnt", no_checking, 1.0, SP_FISHED },
-			{ "assess_datastream", assessDataStream_id, "assess_datastream", no_checking, 1.0, SP_FISHED }
+		{ "flag_assess", assess_flag_id, "flag_assess", integer_check, 1.0, SP_FISHED },
+		{ "assess_bootstrap", assess_bootstrap_id, "assess_bootstrap", no_checking, 1.0, SP_FISHED },
+		{ "assess_nat_mort", assess_nat_mort_id, "assess_nat_mort", no_checking, 1.0, SP_FISHED },
+		{ "flag_prod_model", flag_prod_model_id, "flag_prod_model", no_checking, 1.0, SP_FISHED },
+		{ "top_pcnt", top_pcnt_id, "top_pcnt", no_checking, 1.0, SP_FISHED },
+		{ "bot_pcnt", bot_pcnt_id, "bot_pcnt", no_checking, 1.0, SP_FISHED },
+		{ "assess_datastream", assessDataStream_id, "assess_datastream", no_checking, 1.0, SP_FISHED }
 
 	};
 
@@ -294,14 +294,6 @@ char AtlantisXMLObjectNAMES[NUM_ATLANTIS_NODE_TYPES][3][100] =
 		{ "CohortValue", "CohortName", "AttributeValue" },
 		{ "FisheryValue", "FisheryName", "AttributeValue" },
 		{ "FisheyGroupValue", "GroupName", "AttributeValue" } };
-
-//typedef enum {
-//    FLOAT = 0,
-//    INTEGER = 1,
-//    BOOLEAN = 2,
-//    XML_TYPE_FLOATARRAY = 3,
-//    XML_TYPE_INTEGERARRAY = 4
-//} AtlantisXMLATTRIBUTETYPES;
 
 
 char AtlantisXMLAttributeTypeStrings[9][100] =
