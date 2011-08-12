@@ -211,7 +211,10 @@ xmlNodePtr parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, char *fileName, x
 	return newnode;
 }
 
-void Print_Species_Param_Error(MSEBoxModel *bm, char *fileName, int paramIndex, int guild) {
+/**
+ *	\brief print out an error message about a missing species parameter and quit.
+ */
+static void Print_Species_Param_Error(MSEBoxModel *bm, char *fileName, int paramIndex, int guild) {
 	fprintf(stderr, "\n\nERROR: Failed to find species parameter %s in file %s for group %s\n\n", paramStrings[paramIndex], fileName,
 			FunctGroupArray[guild].groupCode);
 	fflush(stderr);
@@ -220,15 +223,13 @@ void Print_Species_Param_Error(MSEBoxModel *bm, char *fileName, int paramIndex, 
 	quit("");
 }
 
-//void Check_Or_Read(MSEBoxModel *bm, char *fileName, int paramID, int paramIndex, int opType, xmlNodePtr attributeGroup, int *checkGuild) {
-//	if (opType == 0) {
-//		/* read in the data */
-//		FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, paramIndex, guild, speciesParamStructArray);
-//	} else {
-//		if (guildCheck[guild] == FALSE)
-//			Print_Species_Param_Error(bm, fileName, paramID, guild);
-//	}
-//}
+/**
+ * \brief Check the species param has been read in for all groups that it should be. If not Atlantis will
+ * generate an error message and quit.
+ *
+ *
+ *
+ */
 int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID, int *guildCheck) {
 	int guild;
 

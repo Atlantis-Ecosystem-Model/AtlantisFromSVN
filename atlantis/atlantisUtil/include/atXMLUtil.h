@@ -22,10 +22,10 @@
 #include <libxml/xpath.h>
 
 typedef enum {
-	ATLANTIS_ATTRIBUTE_GROUP,
-	ATLANTIS_ATTRIBUTE_SUB_GROUP,
-	ATLANTIS_ATTRIBUTE,
-	ATLANTIS_GROUP_ATTRIBUTE,
+	ATLANTIS_ATTRIBUTE_GROUP,			/* The parent node in each document */
+	ATLANTIS_ATTRIBUTE_SUB_GROUP,		/* Attribute grouping ndoe */
+	ATLANTIS_ATTRIBUTE,					/* Attribute value nodes that aren't specifically related to a group */
+	ATLANTIS_GROUP_ATTRIBUTE,			/* Attribute nodes that are linked to a group */
 	ATLANTIS_AGE_CLASS_ATTRIBUTE,
 	ATLANTIS_TEMPORAL_ATTRIBUTE,
 	ATLANTIS_COHORT_ATTRIBUTE,
@@ -41,6 +41,20 @@ typedef enum {
 	XML_TYPE_FLOAT = 0, XML_TYPE_INTEGER = 1, XML_TYPE_BOOLEAN = 2, XML_TYPE_FLOATARRAY = 3, XML_TYPE_INTEGERARRAY = 4, XML_TYPE_LOOKUP = 5, BOOLEANARRAY = 6, XML_TYPE_LOOKUPARRAY = 7, XML_TYPE_STRING = 8
 } ATL_XML_ATTRIBUTE_TYPES;
 
+
+/**
+ * The different type of species parameters we have defined. These values indicate which species the values are read in for.
+ *
+ * If you need to add another value in this list make sure you define which groups are applicable in both
+ *
+ * Util_XML_Read_Species_Param() and Check_Species_Param().
+ *
+ * The first function is used to actually read in the values from the XML file and the first is used to print out
+ * error messages to the user in the conversion from prm to XML. Its better to have the check at the first stage rather than
+ * just when we parse the XML file as you get XML looking errors that will confuse people editing prm files.
+ *
+ *
+ */
 typedef enum {
 	SP_TURNED_ON = 0,
 	SP_ALL = 1,
