@@ -835,9 +835,7 @@ int Util_XML_Get_Node_Value_Int(char *fileName, int type, xmlNodePtr node) {
  */
 int Util_XML_Get_Value_Double(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName,
 		double *returnValue) {
-	// char *valueStr;
 	double value;
-	//xmlXPathObjectPtr node;
 	xmlNodePtr attributeNode;
 
 	attributeNode = Util_XML_Get_Node(type, parent, valueName);
@@ -849,7 +847,7 @@ int Util_XML_Get_Value_Double(char *fileName, int type, int localecotest, int is
 		return FALSE;
 	}
 
-	/* Sucessfully found parameter - convert to double, check and return.*/
+	/* Successfully found parameter - convert to double, check and return.*/
 	value = Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode);
 
 	if (verbose > 1)
@@ -858,8 +856,6 @@ int Util_XML_Get_Value_Double(char *fileName, int type, int localecotest, int is
 	if (localecotest > 2)
 		printf("Ecosystem parameter: %s = %f\n", valueName, value);
 
-	//free(valueStr);
-	//xmlXPathFreeObject(node);
 	*returnValue = value;
 	return TRUE;
 }
@@ -876,9 +872,7 @@ int Util_XML_Get_Value_Double(char *fileName, int type, int localecotest, int is
  *
  */
 int Util_XML_Get_Value_Integer(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, int *returnValue) {
-	// char *valueStr;
 	int value;
-	//xmlXPathObjectPtr node;
 	xmlNodePtr attributeNode;
 
 	attributeNode = Util_XML_Get_Node(type, parent, valueName);
@@ -895,12 +889,12 @@ int Util_XML_Get_Value_Integer(char *fileName, int type, int localecotest, int i
 
 	if (verbose > 1)
 		printf("value = %d\n", value);
+
+	/* Check the values */
 	Check_Value(valueName, value, entry_type);
 	if (localecotest > 2)
 		printf("Ecosystem parameter: %s = %d\n", valueName, value);
 
-	//free(valueStr);
-	//xmlXPathFreeObject(node);
 	*returnValue = value;
 	return TRUE;
 }
@@ -966,16 +960,15 @@ char *Util_XML_Get_Node_Value_String(int type, xmlNodePtr node) {
  */
 xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr cur, char *valueName, char *comment, char *units, int type,
 		char *recommendedValue) {
-	//double value = 0;
 	char ch, buf[STRLEN], seps[] = " ,\t\n";
 	char *varstr, *valuestr, *unitstr;
 	int buflen = STRLEN;
 	xmlNodePtr returnNode;
-	//char valueBuf[STRLEN], tempBuf[STRLEN];
 	char tempBuf[STRLEN];
 	char *unitTypes[] =  { "us", "usec",  "ms",  "msec",  "s",  "sec",  "second",  "min", "minute",  "h",  "hr", "hour",  "d",  "day",  "week"};
 	int numUnits = 15;
 	int i;
+
 	/* Loop for all lines */
 	fseek(infile, 0L, 0);
 	while (fgets(buf, buflen, infile) != NULL) {
@@ -986,7 +979,6 @@ xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr c
 
 			if (strcmp(varstr, valueName) == 0) {
 
-				//strcpy(valueBuf, "");
 				valuestr = strtok(NULL, seps);
 
 				/* grab the next token in case its a unit */
@@ -1008,10 +1000,6 @@ xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr c
 					keyprm_errfn("\nUtil_XML_Create_Node: %s parameter not found. Please ensure the format for this parameter is: \n%s value \n", valueName, valueName);
 				}
 
-				//value = (double) atof(valuestr);
-				//printf("valuestr = %s\n",valuestr);
-
-
 				/* Create the new node */
 				returnNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, cur, valueName, comment, units, valuestr);
 
@@ -1019,7 +1007,6 @@ xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr c
 				Util_XML_Add_Node_Property(returnNode, "AttributeRecommendedValue", recommendedValue);
 
 				return returnNode;
-
 			}
 		}
 	}
@@ -1027,6 +1014,19 @@ xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr c
 	return NULL;
 }
 
+
+/**
+ * \brief Add a node to the XML document with the valueName given where the length is on the same line as the valueName but the values
+ * are on the next line.
+ *
+ * This is useful for entries in the prm file like:
+ *
+ * 	Tchange_start    1
+ *	0
+ *
+ *
+ *
+ */
 xmlNodePtr Util_XML_Create_Node_Next_Line(FILE *infile, char *fileName, xmlNodePtr cur, char *valueName, char *comment, char *units, int type) {
 	char ch, buf[2000], seps[] = " ,\t\n";
 	char *varstr, *valuestr;
@@ -1062,7 +1062,6 @@ xmlNodePtr Util_XML_Create_Node_Next_Line(FILE *infile, char *fileName, xmlNodeP
 
 				Util_XML_Add_Node_Property(returnNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
 				Util_XML_Add_Node_Property(returnNode, "ArrayLength", lengthStr);
-				//Util_XML_Add_Node_Property(returnNode, "AttributeRecommendedValue", recommendedValue);
 
 				return returnNode;
 
@@ -1073,32 +1072,33 @@ xmlNodePtr Util_XML_Create_Node_Next_Line(FILE *infile, char *fileName, xmlNodeP
 	return NULL;
 }
 
+
+/**
+ * \brief Replace the value in the replaceIndex'th position of the string valueStr with the given replaceStr.
+ *
+ *
+ *
+ */
 static char *Replace_String_Entry(char *valueStr, char *replaceStr, int size, int replaceIndex) {
 	char *varStr;
 	char seps[] = " ";
-	char *returnString = (char *) malloc(sizeof(char) * size * 10);
-
 	int i;
 	char tempStr[100];
 	char dummyString[100] = "0.0";
+	char *returnString = (char *) malloc(sizeof(char) * size * 10);
 
-	// Read in value until size is reached.
+	/* Read in value until size is reached. */
 	for (i = 0; i < size; ++i) {
 
 		if (i == 0)
-			// Get the first token in the line.
 			varStr = strtok(valueStr, seps);
 		else
-			// Get the first token in the line.
 			varStr = strtok(NULL, seps);
 
 		if (varStr == NULL)
 			varStr = dummyString;
 
 		if (i == replaceIndex) {
-
-			//returnString = strcat(returnString, " ");
-			//returnString = strcat(returnString, replaceStr);
 			if (i == 0)
 				strcpy(tempStr, replaceStr);
 			else
@@ -1110,13 +1110,19 @@ static char *Replace_String_Entry(char *valueStr, char *replaceStr, int size, in
 			else
 				sprintf(tempStr, "%s %s", returnString, varStr);
 			strcpy(returnString, tempStr);
-			//returnString = strcat(returnString, varStr);
-			//sprintf(returnString, "%s %s", returnString, varStr);
 		}
 	}
 	return returnString;
 }
 
+/**
+ * 	\brief Parse the values in the valueStr and return a newly allocated integer array.
+ *
+ * Note this function allocates memory and the caller is responsible for freeing this memory.
+ *
+ *
+ *
+ */
 static int *Parse_Into_Int_Array(char *fileName, char *paramName, char *valueStr, int size, int entry_type) {
 	int i;
 	int *values = (int *) malloc(size * sizeof(int));
@@ -1126,22 +1132,19 @@ static int *Parse_Into_Int_Array(char *fileName, char *paramName, char *valueStr
 	int lastval = 0;
 	double diff, base;
 
-	//printf("valueStr  = %s\n", valueStr);
-	// Read in value until size is reached.
+	/* Read in value until size is reached. */
 	for (i = 0; i < size; ++i) {
 
 		if (i == 0)
-			// Get the first token in the line.
 			varStr = strtok(valueStr, seps);
 		else
-			// Get the first token in the line.
 			varStr = strtok(NULL, seps);
 
 		if (varStr == NULL) {
 			if (i == 0) {
 				quit("Parse_Into_Int_Array: Can't read any array values for %s in input file %s\n", paramName, fileName);
 			} else {
-				// not enough values - fill remainder with last value */
+				/* not enough values - fill remainder with last value */
 				printf("Parse_Into_Int_Array: Filling to end of array %s with last value, %d\n", paramName, lastval);
 				for (; i < size; ++i)
 					values[i] = lastval;
@@ -1149,7 +1152,7 @@ static int *Parse_Into_Int_Array(char *fileName, char *paramName, char *valueStr
 			}
 		} else {
 			val = atoi(varStr);
-			// A single value was located, so populate the array */
+			/* A single value was located, so populate the array */
 			values[i] = val;
 			lastval = val;
 		}
@@ -1163,18 +1166,15 @@ static int *Parse_Into_Int_Array(char *fileName, char *paramName, char *valueStr
 			break;
 		case integer_check:
 			/* Check that integer values are integer */
-
 			base = floor(values[i]);
 			diff = fabs(values[i] - base);
 			if (diff > 0)
 				quit("Error: In input file %s, entries in %s are supposed to be integer values, but %d entry is %e\n", fileName, paramName, i, values[i]);
-
 			break;
 		default:
 			quit("Parse_Into_Int_Array - Check id for array check must be integer or binary check when reading in integer arrays\n");
 			break;
 		}
-
 	}
 
 	free(valueStr);
@@ -1211,10 +1211,8 @@ static double *Parse_Into_Array(char *fileName, char *paramName, char *valueStr,
 	int i;
 	double *values = (double *) malloc(size * sizeof(double));
 	char *varStr;
-	//char *endPtr;
 	char seps[] = " ,\t";
-	double val;
-	double lastval;
+	double val, lastval;
 
 
 	// Read in value until size is reached.
@@ -1240,11 +1238,6 @@ static double *Parse_Into_Array(char *fileName, char *paramName, char *valueStr,
 		} else {
 
 			if (sscanf(varStr, "%lf", &val) != 1) {
-
-				//					}
-				//			val = strtod(varStr, &endPtr);
-
-				//			if (strlen(varStr) == strlen(endPtr)) {
 				quit("Error: Reading parameter %s - No numeric values in string %s\n", paramName, varStr);
 			}
 			// A single value was located, so populate the array */
@@ -1254,7 +1247,7 @@ static double *Parse_Into_Array(char *fileName, char *paramName, char *valueStr,
 	}
 
 	free(valueStr);
-	// Check the data is of the correct type.
+	/* Check the data is of the correct type */
 	if (Check_Input_Array(&values, size, entry_type, paramName))
 		return values;
 
@@ -1286,7 +1279,6 @@ int Util_XML_Read_Array_Double(int type, char *fileName, char *errorPath, xmlNod
 		return FALSE;
 	}
 	// Read the data into a temp array.
-	//*p = Parse_Into_Array(fileName, key, values, size, entry_type);
 	*p = Parse_Into_Array(fileName, xpath, values, size, entry_type);
 	return TRUE;
 }
@@ -1326,7 +1318,7 @@ double Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild
 
 
 /**
- * Might need to pass the node type to this function.
+ * \brief Read in the species parameters from the given file.
  *
  */
 void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID) {
@@ -1475,7 +1467,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 		case SP_INF:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-					//if (FunctGroupArray[guild].groupType == LG_INF || FunctGroupArray[guild].groupType == SM_INF)
 					if (FunctGroupArray[guild].isInfauna == TRUE)
 						FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
@@ -1619,29 +1610,15 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 }
 
 /*
- * char AtlantisXMLObjectNAMES[9][3][100] =
-	{
-		{ "AttributeGroup", "AttributeGroupName", "" },
-		{ "AttributeSubGroup", "AttributeGroupName", "" },
-		{ "Attribute", "AttributeName", "AttributeValue" },
-		{ "GroupValue", "GroupName", "AttributeValue" },
-		{ "AgeClassValue", "AgeClassName", "AttributeValue" },
-		{ "TemporalValue", "AttributeName", "AttributeValue" },
-		{ "CohortValue", "CohortName", "AttributeValue" },
-		{ "FisheryValue", "FisheryName", "AttributeValue" },
-		{ "FisheyGroupValue", "GroupName", "AttributeValue" } };
- *
+ * \brief Grab the name of the given node. Used to print out useful error messages to users if nodes are missing.
  *
  */
 char *Util_Get_Node_Name(xmlNodePtr node){
 	int i;
-//
+
 	for(i = 0; i < NUM_ATLANTIS_NODE_TYPES; i++){
 		if(strcmp((char *)node->name, AtlantisXMLObjectNAMES[i][0]))
 			return Get_Node_Property(node, AtlantisXMLObjectNAMES[i][ATTRIBUTE_NAME]);
 	}
 	return (char *)node->name;
-//	if(node->name)
-	//return (char *)Get_Node_Property(node, (char *)node->name);
-
 }

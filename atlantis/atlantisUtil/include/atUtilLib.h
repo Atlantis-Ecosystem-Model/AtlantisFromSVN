@@ -110,51 +110,7 @@ int ****Util_Alloc_Init_4D_Int(int dim1, int dim2, int dim3, int dim4, int value
 int *****Util_Alloc_Init_5D_Int(int dim1, int dim2, int dim3, int dim4, int dim5, int value);
 
 /* Read in the fisheries definition input file */
-//int Util_Read_Fishery_Defs(MSEBoxModel *bm, char *fileName, FILE *llogfp);
 int Util_Read_Fisheries_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp);
-
-///**
-// * XML util functions
-// */
-//double Util_XML_Read_Value(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr doc, int entry_type, char *valueName);
-//int Util_XML_Get_Value_Time(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName, double *val);
-//
-///* General purpose functions */
-//xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr cur, char *valueName, char *comment, char *units, int type,
-//		char *recommendedValue);
-//xmlNodePtr Util_XML_Create_Node_Next_Line(FILE *infile, char *fileName, xmlNodePtr cur, char *valueName, char *comment, char *units, int type);
-//
-//int Util_XML_Read_Array_Integer(int type, char *fileName, xmlNodePtr parent, int entry_type, char *key, int **p, int size);
-//int Util_XML_Read_Array_Double(int type, char *fileName, char *errorPath, xmlNodePtr parent, int entry_type, char *key, double **p, int size);
-//
-//void Util_XML_Set_Node_Property(xmlNodePtr attributeNode, char *attributeName, char *attributeValue);
-//void Util_XML_Add_Node_Property(xmlNodePtr attributeNode, char *attributeName, char *attributeValue);
-//
-//xmlNodePtr Util_XML_Create_Lookup_Node(xmlNodePtr parent);
-//xmlNodePtr Util_XML_Create_Lookup_Value_Node(xmlNodePtr parent, char *value, char *description);
-//
-//xmlNodePtr Util_XML_Create_Node(int type, xmlNodePtr parent, char *attributeName, char *commentString, char *units, char *value);
-//xmlNodePtr Util_XML_Get_Node(int type, xmlNodePtr parent, char *attributeName);
-//xmlXPathObjectPtr Util_XML_Get_Node_List(int type, xmlNodePtr parent, char *attributeName);
-//xmlNodePtr Util_XML_Get_Or_Create_Node(int type, xmlNodePtr parent, char *attributeName);
-//void Util_XML_Set_Node_Value(int type, xmlNodePtr parent, char *attributeName, char *value);
-//void Util_XML_Replace_Node_Value(int type, xmlNodePtr parent, char *attributeName, char *value, int size, int replaceIndex);
-//
-//double Util_XML_Get_Node_Value_Double(int type, xmlNodePtr node);
-//int Util_XML_Get_Node_Value_Int(char *fileName, int type, xmlNodePtr node);
-//char *Util_XML_Get_Node_Value_String(int type, xmlNodePtr node);
-//
-//int Util_XML_Get_Value_String(char *fileName, int type, int isRequired, xmlNodePtr parent, char *valueName, char *returnValue);
-//int Util_XML_Get_Value_Double(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName,
-//		double *returnValue);
-//int
-//		Util_XML_Get_Value_Integer(char *fileName, int type, int localecotest, int isRequired, xmlNodePtr parent, int entry_type, char *valueName,
-//				int *returnValue);
-//
-//void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
-//int Util_XML_Get_Param_Index(SpeciesParamStruct array[], int size, int paramID);
-//char *Util_Get_Node_Name(xmlNodePtr node);
-//double Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild, SpeciesParamStruct *paramStruct);
 
 /* Regular Expressions */
 #define elementsof(x)	(sizeof(x)/sizeof(x[0]))

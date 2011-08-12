@@ -1317,8 +1317,6 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->pFLEET = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	bm->distrib = Util_Alloc_Init_4D_Double(bm->K_num_tot_sp, 2, 4, bm->nbox, 0.0);
-	//bm->VERT_PREYeaten = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
-	//bm->FSPB = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 	bm->mS = Util_Alloc_Init_3D_Double(2, 4, bm->K_num_tot_sp, 0.0);
 	bm->recruit_hdistrib = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, bm->nbox, 0.0);
 	bm->refuge_status = Util_Alloc_Init_3D_Double(2, bm->nbox, bm->K_num_tot_sp, 1.0);
@@ -1500,6 +1498,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 FILE * initLogFile(MSEBoxModel *bm) {
 	FILE *fp;
 	char *fname = "log.txt";
+	int index;
 
 	strcpy(bm->logFileName, "log.txt");
 	bm->logFileIndex = 1;
@@ -1515,107 +1514,17 @@ FILE * initLogFile(MSEBoxModel *bm) {
 	/* File title */
 	fprintf(fp, "# Log file for run of Atlantis - only ecological errors and important events are recorded here #\n");
 	fprintf(fp, "# Key to indices used in Atlantis, which may appear in logged errors here:\n");
-	fprintf(fp, "# For vertebrates:\n");
+
+	/* Write out the group code and name. */
 	fprintf(fp, "# group   name\n");
-	fprintf(fp, "# FPL     Large planktivorous fish\n");
-	fprintf(fp, "# FPO     Other planktivorous fish\n");
-	fprintf(fp, "# FPS     Small planktivorous fish\n");
-	fprintf(fp, "# FVD     Deep piscivorous fish\n");
-	fprintf(fp, "# FVV     Vulnerable piscivorous fish\n");
-	fprintf(fp, "# FVS     Shallow piscivorous fish\n");
-	fprintf(fp, "# FVB     Other piscivorous fish\n");
-	fprintf(fp, "# FVT     Large piscivorous fish (tuna)\n");
-	fprintf(fp, "# FVO     Other tuna\n");
-	fprintf(fp, "# FMM     Migratory mesopelagics fish \n");
-	fprintf(fp, "# FMN     Non-migratory mesopelagics fish\n");
-	fprintf(fp, "# FBP     Benthopelagics\n");
-	fprintf(fp, "# FDD     Deep demersal fish\n");
-	fprintf(fp, "# FDS     Shallow demersal fish\n");
-	fprintf(fp, "# FDB     Other shallow demersal fish\n");
-	fprintf(fp, "# FDC     Other deep demersal fish\n");
-	fprintf(fp, "# FDE     Herbivorous demersal fish\n");
-	fprintf(fp, "# FDF     Flat deep demersal fish\n");
-	fprintf(fp, "# FDM     Miscellaneous demersal fish\n");
-	fprintf(fp, "# FDP     Protected demersal fish\n");
-	fprintf(fp, "# FDO     Longlived deep demersal fish\n");
-	fprintf(fp, "# SHD     Demersal sharks \n");
-	fprintf(fp, "# SHB     Other demersal sharks\n");
-	fprintf(fp, "# SHC     Dogfish\n");
-	fprintf(fp, "# SHP     Pelagic sharks\n");
-	fprintf(fp, "# SHR     Reef sharks\n");
-	fprintf(fp, "# SSK     Skates and rays\n");
-	fprintf(fp, "# SB      Seabirds\n");
-	fprintf(fp, "# SP      Penguins\n");
-	fprintf(fp, "# PIN     Pinnipeds\n");
-	fprintf(fp, "# REP     Reptiles\n");
-	fprintf(fp, "# WHB     Baleen whales\n");
-	fprintf(fp, "# WHS     Small toothed whales\n");
-	fprintf(fp, "# WHT     Toothed whales \n");
-	fprintf(fp, "# WDG     Dugongs\n");
-	fprintf(fp, "# BFS     Benthic filter feeders shallow\n");
-	fprintf(fp, "# BFF     Other benthic filter feeders\n");
-	fprintf(fp, "# BFD     Benthic filter feeders deep\n");
-	fprintf(fp, "# BG      Benthic grazers\n");
-	fprintf(fp, "# BMD     Macrozoobenthos deep\n");
-	fprintf(fp, "# BML     Megazoobenthos\n");
-	fprintf(fp, "# BMS     Macrozoobenthos shallow\n");
-	fprintf(fp, "# PWN     Prawns\n");
-	fprintf(fp, "# BO      Meiobenthos\n");
-	fprintf(fp, "# BD      Deposit feeders\n");
-	fprintf(fp, "# BC      Benthic infaunal carnivores\n");
-	fprintf(fp, "# MA      Macroalgae\n");
-	fprintf(fp, "# MB      Microphytobenthos\n");
-	fprintf(fp, "# SG      Seagrass\n");
-	fprintf(fp, "# CEP     Cephalopods\n");
-	fprintf(fp, "# ZG      Gelatinous zooplankton\n");
-	fprintf(fp, "# ZL      Large carnivorous zooplankton\n");
-	fprintf(fp, "# ZM      Mesozooplankton\n");
-	fprintf(fp, "# ZS      Small zooplankton\n");
-	fprintf(fp, "# PL      Large phytoplankton\n");
-	fprintf(fp, "# DF      Dinoflagellates\n");
-	fprintf(fp, "# PS      Small phytoplankton (pico)\n");
-	fprintf(fp, "# PB      Pelagic associated bacteria\n");
-	fprintf(fp, "# BB      Sedimentary bacteria\n");
-	fprintf(fp, "# DL      Labile detritus\n");
-	fprintf(fp, "# DR      Refractory detritus\n");
-	fprintf(fp, "# DC      Carrion\n");
-	fprintf(fp, "# DIN     Dissolved inorganic nitrogen\n");
-	fprintf(fp, "# DON     Dissolved organic nitrogen\n");
-	fprintf(fp, "#\n# For Fisheries: \n");
-	fprintf(fp, "# fishery      description\n");
-	fprintf(fp, "# midwcCEP     midwater trawl on cephalopods\n");
-	fprintf(fp, "# jigCEP       jig on cephalopods\n");
-	fprintf(fp, "# midwcFP      midwater trawl on planktivores\n");
-	fprintf(fp, "# dredgeBFS    dredge on filter feeders\n");
-	fprintf(fp, "# netFD        gillnet on demersal fish\n");
-	fprintf(fp, "# netSH        gillnet on demersal sharks\n");
-	fprintf(fp, "# plineFVO     pelagic line on large pelagics\n");
-	fprintf(fp, "# pseineFVO    purse seine on large pelagics\n");
-	fprintf(fp, "# pseineFP     purse seine on planktivores\n");
-	fprintf(fp, "# trapBMS      trap on macro- and megazoobenthos\n");
-	fprintf(fp, "# trapFD       trap on demersal fish\n");
-	fprintf(fp, "# dtrawlBMS    demersal trawl on macrozoobenthos\n");
-	fprintf(fp, "# dtrawlCEP    demersal trawl on cephalopds\n");
-	fprintf(fp, "# dtrawlFD     demersal trawl on demersal fish\n");
-	fprintf(fp, "# dtrawlFDB    demersal trawl on shallow demersal fish\n");
-	fprintf(fp, "# dtrawlFDO    demersal trawl on longlived deep demersal fish\n");
-	fprintf(fp, "# midwcFD      midwater trawl on demersal fish\n");
-	fprintf(fp, "# dseineFDB    danish seine on shallow demersal fish\n");
-	fprintf(fp, "# dlineFD      demersal line on demersal fish\n");
-	fprintf(fp, "# dlineFVS     demersal line on piscivorous fish\n");
-	fprintf(fp, "# dlineSH      demersal line on demersal sharks\n");
-	fprintf(fp, "# diveBG       dive on benthic invertebrates\n");
-	fprintf(fp, "# pseineFVS    purse seine on piscivores\n");
-	fprintf(fp, "# cullPIN      cull of pinnipeds\n");
-	fprintf(fp, "# recfish      recreational fishing\n");
-	fprintf(fp, "# ptrawlPWN    prawn trawl on prawns\n");
-	fprintf(fp, "# dtrawlFBP    demersal trawl on benthopelagics\n");
-	fprintf(fp, "# midwcZL      midwater trawl on large zooplankton (e.g. krill)\n");
-	fprintf(fp, "# trapFDE      trap on shallow demersals\n");
-	fprintf(fp, "# dlineFDE     line on shallow demersals\n");
-	fprintf(fp, "# netFDE       net on shallow demersals\n");
-	fprintf(fp, "# midwcPWN     midwater trawl on prawns\n");
-	fprintf(fp, "# mowMA        mowing macroalgae\n");
+	for(index = 0; index < bm->K_num_tot_sp; index++){
+		fprintf(fp, "# %s     %s\n", FunctGroupArray[index].groupCode, FunctGroupArray[index].fullName);
+	}
+
+	/* Write out the fishery code and name. */
+	for(index = 0; index < bm->K_num_fisheries; index++){
+		fprintf(fp, "# %s     %s\n", FisheryArray[index].fisheryCode, FisheryArray[index].name);
+	}
 
 	/* Return file pointer */
 	return (fp);
@@ -1774,7 +1683,6 @@ void modelshutdown(MSEBoxModel *bm) {
 	free4d(bm->tempVERTpopratio);
 	free1d(bm->totinitpop);
 	free1d(bm->totfishpop);
-	//free4d(bm->agingVERT);
 	free2d(bm->agingMIG);
 	free1d(bm->totbiom);
 	i_free1d(bm->regID);
@@ -1809,7 +1717,6 @@ void modelshutdown(MSEBoxModel *bm) {
 	free2d(bm->FishingResults);
 	free2d(bm->FCcaught);
 	free2d(bm->FCdiscard);
-	;
 
 	free3d(bm->FCcaughttemp);
 	free2d(bm->FCcocatch);

@@ -302,6 +302,15 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 					double sum = 0;
 
 					switch (FunctGroupArray[sp].groupType) {
+					case NUM_GROUP_TYPES:
+						/* Ignore - added to make sure we cover all groups */
+						break;
+					case BIRD:
+					case MAMMAL:
+					case SHARK:
+					case FISH:
+						/* ignore the vertebrates */
+						break;
 					case SED_BACT:
 					case SM_INF:
 					case LG_INF:
@@ -380,12 +389,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 							biolbiom[sp][b][WC] += sum * bm->boxes[b].dz[k];
 						}
 						break;
-					default:
-						/* Do nothing */
-						quit("%d not handled\n", FunctGroupArray[sp].groupType);
-						break;
 					}
-
 				}
 			}
 

@@ -536,7 +536,7 @@ void Setup_Avail_Food(MSEBoxModel *bm, int b, FILE *ofp) {
 
 static void Multinomial(MSEBoxModel *bm, int n, double **p, int **count, int m, int numStages) {
 
-	int i, bin, j;//, sp;
+	int i, bin, j;
 	double u, lower, upper;
 
 
@@ -547,7 +547,6 @@ static void Multinomial(MSEBoxModel *bm, int n, double **p, int **count, int m, 
 
 		lower = upper = 0.0;
 
-		//for (sp = 0; sp < m; sp++) {
 		for(bin = 0 ; bin < m; bin++ ){
 			for (j = 0; j < numStages; j++) {
 

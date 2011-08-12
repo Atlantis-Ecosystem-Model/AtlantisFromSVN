@@ -85,6 +85,7 @@
  */
 
 #include "atFunctGroup.h"
+#include "atFisheryStruct.h"
 
 /* Prototypes for routines used in this file */
 int 	Check_Value(char *paramString, double value, int checkType);
@@ -175,22 +176,6 @@ typedef struct {
 }PhysioChemStruct;
 PhysioChemStruct *PhysioChemArray;
 
-
-/**
- *	The structure that is used to store information about each functional group
- *	in the model.
- */
-typedef struct {
-    char fisheryCode[20];					/**< The code used to identify this fishery in the input files */
-	char name[200];						/**< The verbose name */
-	int index;
-
-	int totalEffortTracer;
-	int averageCatchSizeTracer;
-	int isRec;
-
-}FisheryStruct;
-FisheryStruct *FisheryArray;
 
 extern char *cohortStrings[];
 

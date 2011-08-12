@@ -17,7 +17,6 @@ typedef enum
 }GROUP_AGE_TYPES;
 
 typedef enum {
-	UNDEFINED = -1,
 	BIRD,
 	MAMMAL,
 	SHARK,
@@ -45,6 +44,7 @@ typedef enum {
     SEAGRASS,
     NUM_GROUP_TYPES
 }GROUP_TYPES;
+
 
 /**
  *	The structure that is used to store information about each functional group

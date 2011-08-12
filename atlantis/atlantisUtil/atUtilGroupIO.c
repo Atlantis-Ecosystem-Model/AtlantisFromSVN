@@ -98,44 +98,6 @@ int *epiOrder;
 
 static void Setup_Cover_Groups(MSEBoxModel *bm, FILE *llogfp);
 static void Set_Group_Habitats(MSEBoxModel *bm);
-//
-//typedef struct {
-//	GROUP_TYPES group_type;
-//    char *str;
-//}GroupTypesStruct;
-//
-//
-///**
-// * Structure linking the names of the GroupType values in the input XML file and the
-// * definitions in the code.
-// */
-//GroupTypesStruct groupTypes[] =
-//	{
-//		{ BIRD, "BIRD" },
-//		{ MAMMAL, "MAMMAL" },
-//		{ SHARK, "SHARK" },
-//		{ FISH, "FISH" },
-//		{ LG_PHY, "LG_PHY" },
-//		{ SM_PHY, "SM_PHY" },
-//		{ SM_ZOO, "SM_ZOO" },
-//		{ MED_ZOO, "MED_ZOO" },
-//		{ LG_ZOO, "LG_ZOO" },
-//		{ CEP, "CEP" },
-//		{ PWN, "PWN" },
-//		{ PL_BACT, "PL_BACT" },
-//		{ SED_BACT, "SED_BACT" },
-//		{ SM_INF, "SM_INF" },
-//		{ LG_INF, "LG_INF" },
-//		{ SED_EP_FF, "SED_EP_FF" },
-//		{ SED_EP_OTHER, "SED_EP_OTHER" },
-//		{ MOB_EP_OTHER, "MOB_EP_OTHER" },
-//		{ MICROPHTYBENTHOS, "MICROPHTYBENTHOS" },
-//		{ PHYTOBEN, "PHYTOBEN" },
-//		{ LAB_DET, "LAB_DET" },
-//		{ REF_DET, "REF_DET" },
-//		{ CARRION, "CARRION" },
-//		{ DINOFLAG, "DINOFLAG" },
-//		{ SEAGRASS, "SEAGRASS" } };
 
 #ifdef ORIGINAL_GROUP_ORDER
 void setInvertTypeEatIndex(MSEBoxModel *bm, GROUP_TYPES group_type, int *index) {
@@ -176,14 +138,10 @@ static int Is_Valid_Group_Code(MSEBoxModel *bm, char *groupStr){
  <Attribute AttributeName = "NumCohorts" AttributeValue = "10"/>
  <Attribute AttributeName = "VerticallyMigrates" AttributeValue = "1"/>
  <Attribute AttributeName = "MigratesOutOfModel" AttributeValue = "1"/>
- <Attribute AttributeName = "HabitatPreference" AttributeValue = "0"/>
- <Attribute AttributeName = "FoundInWC" AttributeValue = "1"/>
- <Attribute AttributeName = "FoundInSED" AttributeValue = "0"/>
- <Attribute AttributeName = "FoundInEPI" AttributeValue = "0"/>
  <Attribute AttributeName = "isFished" AttributeValue = "1"/>
  <Attribute AttributeName = "isImpacted" AttributeValue = "1"/>
  <Attribute AttributeName = "isTAC" AttributeValue = "1"/>
- <Attribute AttributeName = "InvertType" AttributeValue = "-1"/>
+ <Attribute AttributeName = "groupType" AttributeValue = "-1"/>
  <Attribute AttributeName = "isPredator" AttributeValue = "1"/>
  <Attribute AttributeName = "isCover" AttributeValue = "0"/>
  <Attribute AttributeName = "isGrazer" AttributeValue = "1"/>
@@ -201,7 +159,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	xmlNodePtr groupNode;
 	char varStr[STRLEN];
 	int j, i;
-	int guild;
+	int guild, found;
 	int nlayer = bm->wcnz;
 	int ncells = bm->nbox;
 	int nstock = bm->K_num_stocks_per_sp;
@@ -290,15 +248,16 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_String(fileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "GroupType", varStr);
 
 			/* Find the correct invert type */
-			FunctGroupArray[groupIndex].groupType = UNDEFINED;
+			found = FALSE;
 			for (j = 0; j < (int) (sizeof(groupTypes) / sizeof(GroupTypesStruct)); j++) {
 				if (strcmp(varStr, groupTypes[j].str) == 0) {
 					FunctGroupArray[groupIndex].groupType = groupTypes[j].group_type;
+					found = TRUE;
 					break;
 				}
 			}
 
-			if (FunctGroupArray[groupIndex].groupType == UNDEFINED) {
+			if (found == FALSE){
 				quit("Util_Read_Functional_Group_XML: The 'GroupType' parameter value %s is not defined \n", varStr);
 			}
 
@@ -413,7 +372,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 			if (FunctGroupArray[guild].groupType == SED_EP_FF ||
 					FunctGroupArray[guild].groupType == SED_EP_OTHER ||
-					FunctGroupArray[guild].groupType	== MOB_EP_OTHER ||
+					FunctGroupArray[guild].groupType == MOB_EP_OTHER ||
 					FunctGroupArray[guild].groupType == PHYTOBEN ||
 					FunctGroupArray[guild].groupType == MICROPHTYBENTHOS ||
 					FunctGroupArray[guild].groupType == SEAGRASS) {
@@ -608,6 +567,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	/* Add the DIN groupCode */
 	strcpy(FunctGroupArray[bm->K_num_tot_sp].groupCode, "DIN");
 
+
+/* Ignore this code - left in to aid testing of old models */
 #ifdef ORIGINAL_GROUP_ORDER
 
 	groupEatOrder = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, -1);
@@ -738,91 +699,6 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	for (i = eatIndex; i < bm->K_num_tot_sp; i++)
 		epiOrder[eatIndex++] = -1;
 
-
-//	for(i = 0; i < bm->K_num_tot_sp; i++){
-//		wcOrder[i] = i;
-//		//sedOrder[i] = i;
-//		//epiOrder[i] = i;
-//	}
-
-	/*
-	 * #define PLinv_id 0
-	 #define DFinv_id 1
-	 #define PSinv_id 2
-	 #define ZSinv_id 3
-	 #define ZMinv_id 4
-	 #define ZLinv_id 5
-	 #define ZGinv_id 6
-	 #define CEPinv_id 7
-	 #define PWNinv_id 8
-	 #define PBinv_id 9
-	 #define BBinv_id 10
-	 #define BOinv_id 11
-	 #define BDinv_id 12
-	 #define BCinv_id 13
-	 #define BFSinv_id 14
-	 #define BFFinv_id 15
-	 #define BFDinv_id 16
-	 #define BGinv_id 17
-	 #define BMSinv_id 18
-	 #define BMLinv_id 19
-	 #define BMDinv_id 20
-
-	 #define PLpred_id 0
-	 #define DFpred_id 1
-	 #define PSpred_id 2
-	 #define ZSpred_id 3
-	 #define ZMpred_id 4
-	 #define ZLpred_id 5
-	 #define ZGpred_id 6
-	 #define CEPpred_id 7
-	 #define PWNpred_id 8
-	 #define BDpred_id 9
-	 #define BCpred_id 10
-	 #define BFSpred_id 11
-	 #define BFFpred_id 12
-	 #define BFDpred_id 13
-	 #define BGpred_id 14
-	 #define BMSpred_id 15
-	 #define BMLpred_id 16
-	 #define BMDpred_id 17
-	 #define MApred_id 18
-	 #define MBpred_id 19
-	 #define SGpred_id 20
-
-	 */
-	eatIndex = 0;
-
-	//	TLorder[PLguild_id] = eatIndex++;
-	//	TLorder[DFguild_id] = eatIndex++;
-	//	TLorder[PSguild_id] = eatIndex++;
-	//	TLorder[ZSguild_id] = eatIndex++;
-	//	TLorder[ZMguild_id] = eatIndex++;
-	//	TLorder[ZLguild_id] = eatIndex++;
-	//	TLorder[ZGguild_id] = eatIndex++;
-	//	TLorder[CEPguild_id] = eatIndex++;
-	//	TLorder[PWNguild_id] = eatIndex++;
-	//	TLorder[BDguild_id] = eatIndex++;
-	//	TLorder[BCguild_id] = eatIndex++;
-	//	TLorder[BFSguild_id] = eatIndex++;
-	//	TLorder[BFFguild_id] = eatIndex++;
-	//	TLorder[BFDguild_id] = eatIndex++;
-	//	TLorder[BGguild_id] = eatIndex++;
-	//	TLorder[BMSguild_id] = eatIndex++;
-	//	TLorder[BMLguild_id] = eatIndex++;
-	//	TLorder[BMDguild_id] = eatIndex++;
-	//	TLorder[MAguild_id] = eatIndex++;
-	//	TLorder[MBguild_id] = eatIndex++;
-	//	TLorder[SGguild_id] = eatIndex++;
-	//
-	//	for (i = 0; i < bm->K_num_vert_sp; i++) {
-	//		TLorder[i] = eatIndex++;
-	//	}
-	//
-	//	TLorder[DLguild_id] = eatIndex++;
-	//	TLorder[DRguild_id] = eatIndex++;
-	//	TLorder[DCguild_id] = eatIndex++;
-
 	eatIndex = 0;
 	TLorder2[eatIndex++] = PLguild_id;
 	TLorder2[eatIndex++] = DFguild_id;
@@ -877,7 +753,6 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	/* Setup the cover indices */
 	Setup_Cover_Groups(bm, llogfp);
 
-	//quit("");
 	return TRUE;
 }
 
@@ -989,6 +864,11 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 #endif
 }
 
+/**
+ * \brief Output the tracer array values to the given file. Can be a useful testing tool.
+ *
+ *
+ */
 void Output_Tracer_Arrays(MSEBoxModel *bm, FILE *fp) {
 	int i, cohort;
 
@@ -1064,8 +944,7 @@ void Setup_Cover_Groups(MSEBoxModel *bm, FILE *llogfp) {
 
 
 /**
- *	\brief Set the function pointers for the biologicalProcessFunction function for each functional group
- *	type.
+ *	\brief Setup the habitat preferences for each group based on its groupType.
  *
  *
  *
@@ -1079,6 +958,9 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
 		FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 0;
 
 		switch (FunctGroupArray[guild].groupType) {
+		case NUM_GROUP_TYPES:
+			/* Ignore - added to make sure we cover all groups */
+			break;
 		case BIRD:
 		case MAMMAL:
 		case SHARK:
@@ -1124,10 +1006,7 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
 			FunctGroupArray[guild].habitatCoeffs[WC] = 1;
 			FunctGroupArray[guild].habitatCoeffs[SED] = 1;
 			FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 1;
-
 			break;
-		default:
-			quit("%d is not a recognised invertebrate type\n", FunctGroupArray[guild].groupType);
 
 		}
 

@@ -413,9 +413,6 @@ void assessFishingSelectivityXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlD
 	node = parseFile(bm, fp, fileName, groupingNode, "Selectivity_Option", "selcurve", "flag for selectivity curve", "", XML_TYPE_FLOAT, 1, TRUE, createFisheryXMLNodes,
 			createFisheriesParam);
 
-	//	Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "q_lsm", "", "", FLOAT);
-	//	Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "q_sigma", "", "", FLOAT);
-	//	node = Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "selcurve", "", "", FLOAT);
 	lookupNode = Util_XML_Create_Lookup_Node(node);
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "Use constant selectivity");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "use logistic selectivity");
@@ -428,16 +425,6 @@ void assessFishingSelectivityXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlD
 
 }
 
-//void dietInformationXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
-//
-//	xmlNodePtr groupingNode;
-//	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Diet_Information", "Information about a groups diet", "", "");
-//
-//
-//	Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "CONid", "Vector identifying each group as a consumer (1) or non-consumer (0)", "", BOOLEAN);
-//}
-
-
 void detritusXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode;
@@ -447,7 +434,6 @@ void detritusXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNo
 	Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "input_DRwc", "Water colume DR input into each zone.", "", XML_TYPE_FLOAT);
 	Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "input_DLsed", "Sediment DL input into each zone.", "", XML_TYPE_FLOAT);
 	Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "input_DRsed", "Sediment DR input into each zone.", "", XML_TYPE_FLOAT);
-	//	Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "Discard_Fate", "Proportion of discards flowing to each of the detritus pools", "", FLOAT);
 
 	parseFile(bm, fp, fileName, groupingNode, "Discard_Fate", "Discard_Fate", "Proportion of discards flowing to each of the detritus pools", "", XML_TYPE_FLOAT, -1, TRUE,
 			InitDiscardEffortXML, createDiscardFateSpeciesParam);

@@ -49,14 +49,14 @@
  rangeoverlap_id species parameters.
 
  16-02-2010 Bec Gorton
- Added the ReadChangeDataXML function to streamline reading in values that change over a period of time.
+ Added the Read_Change_DataXML function to streamline reading in values that change over a period of time.
  This function is used to read in the T_change and S_change data. The Schange_max_num and Tchange_max_num
  values are now calculated as the input file is parsed allowing for allocation of arrays to store
  the change information. This removes the need to have a second pass of the input file.
  This function is very similar to the one used to read in fisheries data.
 
  22-02-2010 Bec Gorton
- Added the getSpeciesCohortNodeValue and readCohortSpeciesParamValues functions to this file.
+ Added the getSpeciesCohortNodeValue and Read_Cohort_Species_Param_Values functions to this file.
  These were previously in the atbiolSpeciesParamIO.c file.
 
  23-11-2010 Bec Gorton
@@ -94,22 +94,20 @@ char *cohortString[] =
 	{ "juv", "adult" };
 
 void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
-void readCohortSpeciesParams(MSEBoxModel *bm, xmlDocPtr doc);
-void ReadVertSpeciesXMLSecondIndex(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, double **array, int size, int checkType);
-
-static double *getSpeciesCohortNodeValue(xmlNodePtr parent, char *fileName, int paramID, int guild, int numCohorts, SpeciesParamStruct *paramStruct) {
-
-	double *values;
-	char *nodeName;
-
-	nodeName =  Util_Get_Node_Name(parent);
-
-	Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, nodeName, parent, paramStruct[paramID].checkType, FunctGroupArray[guild].groupCode, &values,
-			numCohorts);
-
-	free(nodeName);
-	return values;
-}
+//
+//static double *getSpeciesCohortNodeValue(xmlNodePtr parent, char *fileName, int paramID, int guild, int numCohorts, SpeciesParamStruct *paramStruct) {
+//
+//	double *values;
+//	char *nodeName;
+//
+//	nodeName =  Util_Get_Node_Name(parent);
+//
+//	Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, nodeName, parent, paramStruct[paramID].checkType, FunctGroupArray[guild].groupCode, &values,
+//			numCohorts);
+//
+//	free(nodeName);
+//	return values;
+//}
 
 /**
  * \brief Read in the cohort species parameters.
@@ -117,7 +115,7 @@ static double *getSpeciesCohortNodeValue(xmlNodePtr parent, char *fileName, int 
  *
  *
  */
-void readCohortSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID) {
+static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID) {
 	int guild;
 	int index;
 	int cohort;
@@ -153,7 +151,6 @@ void readCohortSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 								FunctGroupArray[guild].groupCode, fileName);
 					}
 
-					//values = getSpeciesCohortNodeValue(attributeGroup, fileName, index, guild, 2, cohortSpeciesParamStructArray);
 					for (cohort = 0; cohort < 2; cohort++) {
 						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[paramID].divider;
 					}
@@ -189,8 +186,16 @@ void readCohortSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 							cohortSpeciesParamStructArray);
 				} else if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 					/* We need to read in the array of values and then store then in the cohort slots*/
-					values = getSpeciesCohortNodeValue(attributeGroup, fileName, index, guild, FunctGroupArray[guild].numCohorts,
-							cohortSpeciesParamStructArray);
+					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
+							FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
+						quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
+								FunctGroupArray[guild].groupCode, fileName);
+					}
+
+
+					/* We need to read in the array of values and then store then in the cohort slots*/
+//					values = getSpeciesCohortNodeValue(attributeGroup, fileName, index, guild, FunctGroupArray[guild].numCohorts,
+//							cohortSpeciesParamStructArray);
 					for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
 						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort];
 					}
@@ -208,15 +213,11 @@ void readCohortSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 								cohortSpeciesParamStructArray);
 					} else if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 						/* We need to read in the array of values and then store then in the cohort slots*/
-
 						if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
 								FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
 							quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
 									FunctGroupArray[guild].groupCode, fileName);
 						}
-
-						//						values = getSpeciesCohortNodeValue(attributeGroup, fileName, index, guild, FunctGroupArray[guild].numCohorts,
-						//								cohortSpeciesParamStructArray);
 						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
 							FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort];
 						}
@@ -238,10 +239,6 @@ void readCohortSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 						quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
 								FunctGroupArray[guild].groupCode, fileName);
 					}
-
-					//					values
-					//							= getSpeciesCohortNodeValue(attributeGroup, fileName, index, guild, FunctGroupArray[guild].numCohorts,
-					//									cohortSpeciesParamStructArray);
 					for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
 						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort];
 					}
@@ -256,7 +253,7 @@ void readCohortSpeciesParamValues(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 	}
 }
 
-void ReadChangeDataXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, double **array, int size, int checkType) {
+void Read_Change_DataXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, double **array, int size, int checkType) {
 	double *values = 0;
 	int b, i;
 	char *names[] =
@@ -293,7 +290,7 @@ void ReadChangeDataXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char 
 /**
  *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
  */
-void ReadVertSpeciesIntegerXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, int **array, int size, int checkType) {
+void Read_Vert_Species_IntegerXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, int **array, int size, int checkType) {
 
 	double *values = 0;
 	int guild, b;
@@ -331,7 +328,7 @@ void ReadVertSpeciesIntegerXML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 /**
  *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
  */
-void ReadVertSpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, double **array, int size, int checkType) {
+static void Read_Vert_SpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, double **array, int size, int checkType) {
 
 	double *values = 0;
 	int guild, b;
@@ -374,49 +371,7 @@ void ReadVertSpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char
  *
  *
  */
-void ReadVertSpeciesXMLSecondIndex(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, double **array, int size, int checkType) {
-
-	double *values = 0;
-	int guild, b;
-	xmlNodePtr attributeNode;
-	char errorString[STRLEN];
-	char *nodeName;
-
-	nodeName =  Util_Get_Node_Name(parent);
-	sprintf(errorString, "%s/%s",nodeName, parameterName);
-
-	if (verbose)
-		printf("Reading %s values\n", parameterName);
-
-	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, parameterName);
-	if (attributeNode == NULL)
-		quit("%s attribute group not found.\n", errorString);
-
-	/* Create a node for each functional group*/
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == TRUE) {
-
-			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeNode, checkType, FunctGroupArray[guild].groupCode, &values, size)
-					== FALSE) {
-				quit("Error: Unable to find parameter %s/%s in input file %s\n", parameterName, FunctGroupArray[guild].groupCode, fileName);
-			}
-
-			for (b = 0; b < size; b++)
-				array[guild][b] = values[b];
-			free(values);
-		}
-	}
-	free(nodeName);
-}
-
-/**
- *	\brief Read in data
- *
- *	The data is stored in the second dimension of the given array.
- *
- *
- */
-void ReadVertFSPB(MSEBoxModel *bm, char *fileName, xmlNodePtr parent){
+static void Read_Vert_FSPBXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent){
 
 	double *values = 0;
 	int guild, b;
@@ -670,7 +625,7 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 
 	/* We can now allocate the Tchange array */
 	Tchange = (double **) alloc2d(3, Tchange_max_num);
-	ReadChangeDataXML(bm, fileName, attributeGroup, "Tchange", Tchange, Tchange_max_num, no_checking);
+	Read_Change_DataXML(bm, fileName, attributeGroup, "Tchange", Tchange, Tchange_max_num, no_checking);
 
 	/* Salinity effects */
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Salinity_Effects");
@@ -680,7 +635,7 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 	Schange_max_num = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "Schange_max_num");
 
 	Schange = (double **) alloc2d(3, Schange_max_num);
-	ReadChangeDataXML(bm, fileName, attributeGroup, "Schange", Schange, Schange_max_num, no_checking);
+	Read_Change_DataXML(bm, fileName, attributeGroup, "Schange", Schange, Schange_max_num, no_checking);
 
 	/* Vertical differential in temperature and salinity scaling */
 
@@ -873,9 +828,9 @@ static void Read_Habitat_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pare
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Habitat_Change");
 	if (attributeGroup == NULL)
 		quit("Habitat_Change attribute group not found in input file %s.\n", fileName);
-	ReadChangeDataXML(bm, fileName, attributeGroup, "REEFchange", BEDchange[reef_id], REEFchange_max_num, no_checking);
-	ReadChangeDataXML(bm, fileName, attributeGroup, "FLATchange", BEDchange[flat_id], REEFchange_max_num, no_checking);
-	ReadChangeDataXML(bm, fileName, attributeGroup, "SOFTchange", BEDchange[soft_id], SOFTchange_max_num, no_checking);
+	Read_Change_DataXML(bm, fileName, attributeGroup, "REEFchange", BEDchange[reef_id], REEFchange_max_num, no_checking);
+	Read_Change_DataXML(bm, fileName, attributeGroup, "FLATchange", BEDchange[flat_id], REEFchange_max_num, no_checking);
+	Read_Change_DataXML(bm, fileName, attributeGroup, "SOFTchange", BEDchange[soft_id], SOFTchange_max_num, no_checking);
 
 	if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "Habitat/Habitat_Change", attributeGroupNode, binary_check, "Box_degraded", &Box_degradedi, bm->nbox) == FALSE) {
 		quit("Error: Unable to find parameters 'Habitat/Habitat_Change/Box_degraded' in input file %s\n", fileName);
@@ -2153,8 +2108,8 @@ static void Read_Mortality_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KLYS_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, mS_T15_id);
-	readCohortSpeciesParamValues(bm, fileName, attributeGroupNode, mL_T15_id);
-	readCohortSpeciesParamValues(bm, fileName, attributeGroupNode, mQ_T15_id);
+	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, mL_T15_id);
+	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, mQ_T15_id);
 
 	Read_Implicit_Mortality_Rate_XML(bm, fileName, attributeGroupNode);
 
@@ -2452,7 +2407,7 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_spawn_temp_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, AgeClassSize_id);
 
-	readCohortSpeciesParamValues(bm, fileName, attributeGroupNode, Time_Age_id);
+	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, Time_Age_id);
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, age_mat_id);
 
@@ -2482,16 +2437,15 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, feed_while_spawn_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagtempsensitive_id);
 
-	readCohortSpeciesParamValues(bm, fileName, attributeGroupNode, Time_Spawn_id);
+	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, Time_Spawn_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, spawn_period_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Recruit_Time_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Recruit_Period_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KSPA_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, FSP_id);
 
-	//ReadVertSpeciesXMLSecondIndex(bm, fileName, attributeGroupNode, "SpawningProportion", bm->FSPB, bm->K_num_max_cohort, proportion_check);
-	ReadVertFSPB(bm, fileName, attributeGroupNode);
-	ReadVertSpeciesXML(bm, fileName, attributeGroupNode, "RecruitDistribution", bm->recruit_hdistrib, bm->nbox, proportion_check);
+	Read_Vert_FSPBXML(bm, fileName, attributeGroupNode);
+	Read_Vert_SpeciesXML(bm, fileName, attributeGroupNode, "RecruitDistribution", bm->recruit_hdistrib, bm->nbox, proportion_check);
 
 	/* Distribution of recruits within recruitment period */
 	rec_m = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "rec_m");
@@ -2514,8 +2468,8 @@ void Read_Stock_Structure_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 	if (attributeGroupNode == NULL)
 		quit("Stock_Structure attribute group not found in input file %s.\n", fileName);
 
-	ReadVertSpeciesIntegerXML(bm, fileName, attributeGroupNode, "StockStructure", bm->stock_struct, bm->nbox, integer_check);
-	ReadVertSpeciesIntegerXML(bm, fileName, attributeGroupNode, "VerticalStockStructure", bm->v_stock_struct, bm->wcnz, integer_check);
+	Read_Vert_Species_IntegerXML(bm, fileName, attributeGroupNode, "StockStructure", bm->stock_struct, bm->nbox, integer_check);
+	Read_Vert_Species_IntegerXML(bm, fileName, attributeGroupNode, "VerticalStockStructure", bm->v_stock_struct, bm->wcnz, integer_check);
 
 	if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "Stock_Structure", attributeGroupNode, integer_check, regids, &regIDi, bm->nbox) == FALSE) {
 		quit("Error: Unable to find parameter 'Stock_Structure/%s' in input file %s\n", regids, fileName);
@@ -2600,7 +2554,6 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename) {
 	Read_Stock_Structure_Values(bm, filename, inputDoc->children);
 	//Read_Reproduction_Values(bm, filename, inputDoc->children);
 
-	//output1DArray(bm->logFile, regIDi, bm->nbox, "regids");
 	Read_Invading_Species_Values(bm, filename, inputDoc->children);
 
 	printf("Checking the loaded biology data\n");
@@ -2613,17 +2566,6 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename) {
 				bm->num_active_funcGroups++;
 		}
 	}
-
-	/* Check for fish based on ismammal, isbird and isshark - assume if not one of these then isfish */
-//	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-//		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-//			if ((FunctGroupArray[sp].groupType != MAMMAL) && (FunctGroupArray[sp].groupType != SHARK)
-//					&& (FunctGroupArray[sp].groupType != BIRD))
-//				FunctGroupArray[sp].speciesParams[isfish_id] = 1;
-//			else
-//				FunctGroupArray[sp].speciesParams[isfish_id] = 0;
-//		}
-//	}
 
 	/* Record habitat defining groups */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -2661,6 +2603,8 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename) {
 		}
 	}
 
+
+	/* TODO: Change these to species values - read in a value per group. */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			if (FunctGroupArray[sp].groupType == FISH)

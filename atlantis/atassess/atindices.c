@@ -435,6 +435,16 @@ void Calc_Size_Spectra(MSEBoxModel *bm, int z, int id) {
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == FALSE) {
 			switch (FunctGroupArray[sp].groupType) {
+			case NUM_GROUP_TYPES:
+				/* Ignore - added to make sure we cover all groups */
+				break;
+			case BIRD:
+			case MAMMAL:
+			case SHARK:
+			case FISH:
+				/* ignore the vertebrates */
+				break;
+
 			case PL_BACT:
 				pelbin[0][0][z] += samplebiom[sp][z][id];
 				pelbin[0][1][z] += samplebiom[sp][z][id] / (FunctGroupArray[sp].speciesParams[avg_inv_size_id] + TINY);
@@ -492,8 +502,10 @@ void Calc_Size_Spectra(MSEBoxModel *bm, int z, int id) {
 			case SEAGRASS:
 				sedbin[3][z] += samplebiom[sp][z][id];
 				break;
-			default:
-				/* Do nothing for the other cases */
+			case CARRION:
+			case REF_DET:
+			case LAB_DET:
+				/* do nothing */
 				break;
 			}
 		} else {

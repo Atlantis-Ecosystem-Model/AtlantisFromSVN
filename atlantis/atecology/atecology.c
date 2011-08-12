@@ -293,7 +293,14 @@ static void Reset_Arrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it_cou
  */
 static void Call_Group_Process_Function(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitat, int guild, int cohort, BoxLayerValues *boxLayerInfo){
 	switch (FunctGroupArray[guild].groupType) {
-	case -1:
+
+	case NUM_GROUP_TYPES:
+		/* Ignore - added to make sure we cover all groups */
+		break;
+	case BIRD:
+	case MAMMAL:
+	case SHARK:
+	case FISH:
 		/* ignore the vertebrates */
 		break;
 	case DINOFLAG:
@@ -337,8 +344,6 @@ static void Call_Group_Process_Function(MSEBoxModel *bm, FILE *llogfp, HABITAT_T
 	case CARRION:
 		Carrion_Process(bm, llogfp, habitat, guild, cohort, boxLayerInfo);
 		break;
-	default:
-		quit("%d is not a recognised invertebrate type\n", FunctGroupArray[guild].groupType);
 	}
 }
 

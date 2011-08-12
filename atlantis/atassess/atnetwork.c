@@ -87,7 +87,6 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 						eatnetwk[sp + 1][stage][z] = stockinfo[seat_id][sp][z][id] * aprop;
 						prodnetwk[sp + 1][stage][z] = stockinfo[sprod_id][sp][z][id] * aprop;
 						u = drandom(1.0, 3.0);
-						u = 1.5;	//TODO: removed.
 						ge = u / 10.0;
 						pcalc = ge * eatnetwk[sp + 1][stage][z];
 						if (pcalc < prodnetwk[sp + 1][stage][z])
@@ -101,6 +100,17 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 					} else {
 						if (FunctGroupArray[sp].isBacteria == FALSE) {
 							switch (FunctGroupArray[sp].groupType) {
+
+							case NUM_GROUP_TYPES:
+								/* Ignore - added to make sure we cover all groups */
+								break;
+							case BIRD:
+							case MAMMAL:
+							case SHARK:
+							case FISH:
+								/* ignore the vertebrates */
+								break;
+
 							case LG_PHY:
 							case SM_PHY:
 							case MICROPHTYBENTHOS:
@@ -119,7 +129,6 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 								eatnetwk[sp + 1][stage][z] = sampleeat[sp][z][id];
 								prodnetwk[sp + 1][stage][z] = sampleprod[sp][z][id];
 								u = drandom(1.0, 3.0);
-								u = 1.5;	//TODO: removed.
 								ge = u / 10.0;
 								pcalc = ge * eatnetwk[sp + 1][stage][z];
 								if (pcalc < prodnetwk[sp + 1][stage][z])
@@ -139,7 +148,6 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 								eatnetwk[sp + 1][stage][z] = sampleeat[sp][z][id];
 								prodnetwk[sp + 1][stage][z] = sampleprod[sp][z][id];
 								u = drandom(1.0, 3.0);
-								u = 1.5;	//TODO: removed.
 								ge = u / 10.0;
 								pcalc = ge * eatnetwk[sp + 1][stage][z];
 								if (pcalc < prodnetwk[sp + 1][stage][z])
@@ -172,13 +180,11 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 								break;
 
 							case CARRION:
+							case SM_INF:
+							case SED_BACT:
+							case PL_BACT:
 								/*Do nothing */
 								break;
-							default:
-								/* All groups should be covered - means we have new groups! */
-								quit("Group not found in switch statement CalcNetworkInfo\n");
-								break;
-
 							}
 						}
 					}

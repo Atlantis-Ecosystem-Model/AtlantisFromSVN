@@ -296,11 +296,8 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 		preyID = prey;
 #endif
 		invertPreyAmount = 0;
-		//preyID = prey;
 		preyFlag = FunctGroupArray[preyID].speciesParams[flag_id];
-		//fprintf(bm->logFile, "group - %s\n", FunctGroupArray[preyID].groupCode);
 		if (FunctGroupArray[preyID].speciesParams[flag_id] == TRUE) {
-			//fprintf(bm->logFile, "%s\n", FunctGroupArray[preyID].groupCode);
 			switch (FunctGroupArray[preyID].groupAgeType) {
 			case AGE_STRUCTURED:
 				/*Do nothing handled above */
