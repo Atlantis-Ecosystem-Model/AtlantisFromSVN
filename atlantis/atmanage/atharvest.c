@@ -1442,19 +1442,25 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 				break;
 			case depend_discard: /* Dependent on catch of other groups - typically used
 						in conjunction with forced catch time series */
-				impose_catch_depend_discard = 1;
-				break;
+				if(flagimposecatch){  // Getting discards of current species due to the catch of other species - used when imposing catch time series
+					impose_catch_depend_discard = 1;
+					loadDetFC = 1.0;
+				} else
+					impose_catch_depend_discard = 0; // Getting discard of other species due to the catch of the current species - used for any fishing case
 
+				catch_step = 0.0;
+				Do_Dependent_Discards(bm, impose_catch_depend_discard, sp, spcat, boxkey_id, nf, chrt, vert_scale, SPtoFC, &loadDetFC, &catch_step, llogfp);
+				SPtoFC += catch_step;  // In case any extra catch occurs as a result - due to catch of other species
+
+				if((do_debug || do_debug_dis) && bm->newweek){
+					fprintf(llogfp,"Time: %e, %d-%d %s-%d %s loatDetFC initial: %e (with SPtoFC = %e)\n",
+						bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp], chrt, bm->fisheryNAME[nf], loadDetFC, SPtoFC);
+				}
+
+				break;
 			default:
 				quit("No such discard option defined (%d) - value must be between 0 and 2 currently\n", flagspdiscard);
 				break;
-			}
-
-			catch_step = 0.0;
-			if(depend_dis){
-				Do_Dependent_Discards(bm, impose_catch_depend_discard, sp, spcat, boxkey_id, nf, chrt, vert_scale, SPtoFC,
-						&loadDetFC, &catch_step, llogfp);
-				SPtoFC += catch_step;
 			}
 
 			loadDetFCorig = loadDetFC;
