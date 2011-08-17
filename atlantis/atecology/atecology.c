@@ -158,6 +158,10 @@
 				to calculate the level of scaling on a habitat. This will also change the way that the scaling is done -
 				its now accummulative so more than one scaling event can take place at any given timestep.
 
+				16-08-2011 Beth Fulton
+				Added DependDiscardsTot so that discards dependent on catch could be represented without the
+				full harvest model being used
+
 **************************************************************************************
 
   General Notes:
@@ -400,6 +404,7 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double 
   int      guild = 0, guildcat = 0, cohort = 0, kij = 0,  predcase_sp = 0, active_sp = 0, flag_sp = 0,
       flagjuv_sp = 0, nf = 0, present_here = 0, spdem = 0, spplank = 0, spfish = 0, fished_chrt = 0,
       flagimposecatch = 0;
+  double sp_scalar = 0.0, Wgt = 1.0;
 
   int      max_flux_id = -1;
   int      flux_model_id = -1;
@@ -550,6 +555,15 @@ Pelagic invertebrate fisheries and bycatch (other invertebrates are dealt with i
 EpibenthicBox().
 **/
 		for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
+
+			// Zero bm->DependDiscardsTot array - for density dependent discard calculation
+            for(nf=0; nf<bm->K_num_fisheries; nf++){
+				for(cohort=0; cohort<ncohorts; cohort++){
+					bm->DependDiscardsTot[nf][fgIndex][cohort] = 0.0;
+				}
+            }
+
+            // Do invertebrate fishing
 			if(FunctGroupArray[fgIndex].isVertebrate == FALSE){
 				if(FunctGroupArray[fgIndex].isHarvested == TRUE && FunctGroupArray[fgIndex].habitat_type == WC ){
 
@@ -614,6 +628,35 @@ EpibenthicBox().
                     }
                 }
             }
+        }
+
+        // Update dead and discards
+        if(bm->flagdepend_dis){
+			for(guild=0; guild<bm->K_num_tot_sp; guild++){
+				flag_sp = (int)(bm->SP_prms[guild][flag_id]);
+				if(flag_sp){
+					Wgt = 1.0;
+					for(cohort=0; cohort<ncohorts; cohort++){
+						/* Determine local biomass for vertebrates (invertebrates assume SC entry = Biomass */
+						if(guild < bm->K_num_vert_sp){
+							Wgt = VERTinfo[guild][cohort][SN_id] + VERTinfo[guild][cohort][RN_id];
+							if(Wgt < small_num)
+								Wgt = small_num;     /* To avoid divide by zero problems */
+						}
+
+						sp_scalar = 1 / (bm->dt * Wgt);
+						for(nf=0; nf<bm->K_num_fisheries; nf++){
+							bm->SizeDiscard[guild][cohort][nf][bm->current_box] += bm->DependDiscardsTot[nf][guild][cohort];
+							bm->Discards[bm->current_box][guild][nf] += bm->DependDiscardsTot[nf][guild][cohort];
+							bm->FCdiscard[guild][cohort] += bm->DependDiscardsTot[nf][guild][cohort];
+							bm->DetritusProd[WC][DCdet_id] += bm->DependDiscardsTot[nf][guild][cohort];
+
+							FunctGroupArray[guild].processProps[cohort].dead += bm->DependDiscardsTot[nf][guild][cohort] * sp_scalar;
+
+						}
+					}
+				}
+			}
         }
     }
 
@@ -3238,6 +3281,7 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
   double   wcFlux = 0, wcFlux1 = 0, wcFlux2 = 0, wcFlux3 = 0, wcFlux4 = 0,
 	  smFlux = 0, smFlux1 = 0, smFlux2 = 0, epiFlux = 0, epiFlux1 = 0,
 	  epiFlux2 = 0, epiFishing = 0, TotFlux = 0;
+  double sp_scalar = 0.0, Wgt = 1.0;
 
   //int now_change = 0, past_change = 0;
 
@@ -3444,6 +3488,15 @@ with in WaterColumn().
 		Pelagic invertebrate fisheries and bycatch
 		**/
 		for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
+
+			// Zero bm->DependDiscardsTot array - for density dependent discard calculation
+            for(nf=0; nf<bm->K_num_fisheries; nf++){
+				for(cohort=0; cohort<ncohorts; cohort++){
+					bm->DependDiscardsTot[nf][fgIndex][cohort] = 0.0;
+				}
+            }
+
+            // Do invertebrate fishing
 			if(FunctGroupArray[fgIndex].isVertebrate == FALSE){
 				if(FunctGroupArray[fgIndex].isHarvested == TRUE){
 
@@ -3464,6 +3517,35 @@ with in WaterColumn().
 				}
 			}
 		}
+
+		// Update dead and discards
+        if(bm->flagdepend_dis){
+			for(guild=0; guild<bm->K_num_tot_sp; guild++){
+				flag_sp = (int)(bm->SP_prms[guild][flag_id]);
+				if(flag_sp){
+					Wgt = 1.0;
+					for(cohort=0; cohort<ncohorts; cohort++){
+						/* Determine local biomass for vertebrates (invertebrates assume SC entry = Biomass */
+						if(guild < bm->K_num_vert_sp){
+							Wgt = VERTinfo[guild][cohort][SN_id] + VERTinfo[guild][cohort][RN_id];
+							if(Wgt < small_num)
+								Wgt = small_num;     /* To avoid divide by zero problems */
+						}
+
+						sp_scalar = 1 / (bm->dt * Wgt);
+						for(nf=0; nf<bm->K_num_fisheries; nf++){
+							bm->SizeDiscard[guild][cohort][nf][bm->current_box] += bm->DependDiscardsTot[nf][guild][cohort];
+							bm->Discards[bm->current_box][guild][nf] += bm->DependDiscardsTot[nf][guild][cohort];
+							bm->FCdiscard[guild][cohort] += bm->DependDiscardsTot[nf][guild][cohort];
+							bm->DetritusProd[SED][DCdet_id] += bm->DependDiscardsTot[nf][guild][cohort];
+
+							FunctGroupArray[guild].processProps[cohort].dead += bm->DependDiscardsTot[nf][guild][cohort] * sp_scalar;
+
+						}
+					}
+				}
+			}
+        }
     }
 
 /****************************** ECOLOGICAL INDICATORS *******************************/

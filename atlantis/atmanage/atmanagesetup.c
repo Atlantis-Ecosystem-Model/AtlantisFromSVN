@@ -853,6 +853,9 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
             }
         }
     }
+    bm->flagdepend_dis = 0;
+    if(need_discard)
+    	bm->flagdepend_dis = 1;
 
     /*
 		Read in the second batchs of parameters.
@@ -1036,8 +1039,15 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         else
             quit ( "Expecting catch time series but didn't find any\n" );
     }
-    else
+    else {
         bm->tsCatch = NULL;
+
+        /* Set to -1 all round so that don't accidently try and use it even if no catch imposed */
+         for ( b=0; b<bm->nbox; b++ )
+         {
+             BoxKeyMap[b][catchkey_id] = -1;
+         }
+    }
 
     /* Load discard time series */
     if ( flagimposediscard )
@@ -1090,8 +1100,16 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         else
             quit ( "Expecting discard time series but didn't find any\n" );
     }
-    else
+    else {
         bm->tsDiscard = NULL;
+
+        /* Set to -1 all round so that don't accidently try and use it even if no catch imposed */
+         for ( b=0; b<bm->nbox; b++ )
+         {
+             BoxKeyMap[b][discardkey_id] = 0;
+         }
+
+    }
 
     /* Initialise effort timeseries */
     if ( flagimposeeffort )
