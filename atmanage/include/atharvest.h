@@ -74,3 +74,11 @@ extern int
 	Tot_Effort_FC31_i,
 	Tot_Effort_FC32_i,
 	Tot_Effort_Recfish_i;
+
+/**** Routines only called from harvest.c ***************/
+void Do_Dependent_Discards(MSEBoxModel *bm, int impose_catch_depend_discard, int sp, int spcat, int boxkey_id, int nf, int chrt, double vert_scale,
+		double base_catch_sp, double *loadDetFC, double *SPtoFC, FILE *llogfp);
+double Calc_Dependent_Discards_For_Species(MSEBoxModel *bm, int sp, int spcat, int boxkey_id, int nf, int chrt,
+		double vert_scale, FILE *llogfp);
+double Calc_Dependent_Discards_For_Other_Species(MSEBoxModel *bm, int i, int ichrt, int sp, int chrt, int nf, double vert_scale,
+		double base_catch_sp, FILE *llogfp);

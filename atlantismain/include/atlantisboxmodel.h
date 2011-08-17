@@ -151,6 +151,10 @@
 					26-03-2011 Beth Fulton
 					Added mStarve so have species specific starvation coefficients
 
+					16-08-2011 Beth Fulton
+					Added DependDiscardsTot so that discards dependent on catch could be represented without the
+					full harvest model being used
+
 
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
@@ -3961,8 +3965,8 @@ typedef struct
 	int flagchangepop;		/* Flag indicating whether using "human poopulation change" scenarios */
 	int forcedTACchange;    /* FLag indicating whether using "forced TAC changes" scenarios */
 	int flagreinitpop;		/* Flag indicating whether use alternative (non zero)
-
 							   date for specifiying virgin biomasses */
+	int flagdepend_dis;		/**< Flag at least one fishery uses density dependent discards */
 	int flagimposeglobal;   /**< Flag indicating whether single global or individually spatially explicit
 							   historical catch time series are in use */
 	int flaghighgrading;    /**< Flag indicating whether high grading */
@@ -4052,6 +4056,7 @@ typedef struct
 	double ***FFCDR;		  /**< Array of discard rates */
 	double ***Discards;		  /**< Current time-step fine scale discard statistics */
 	double ***CumDiscards;	  /**< Cumulative fine scale discard statistics */
+	double ***DependDiscardsTot;	/**< Discards dependent on catch of other species - outside own fishery interaction */
 	double ***CatchTS_agedistrib;       /**< Proportion of time series catch due to each age group */
 	double ***CatchTS_agedistribOrig;   /**< Proportion of time series catch due to each age group */
 	double ***DiscardTS_agedistrib;     /**< Proportion of time series discard due to each age group */

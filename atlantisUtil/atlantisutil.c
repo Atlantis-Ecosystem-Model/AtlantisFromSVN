@@ -78,6 +78,11 @@
 
 					04-05-2010 Bec Gorton
 					Added new functions to get calculate the scaling factor from the given change parameter arrays.
+
+					16-08-2011 Beth Fulton
+					Added DependDiscardsTot so that discards dependent on catch could be represented without the
+					full harvest model being used
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -1087,6 +1092,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->DiscardTS_agedistrib = AllocInit3DArrayDouble(bm->K_num_cohorts,bm->K_num_fished_sp,bm->K_num_fisheries, 0.0);
 	bm->DiscardTS_agedistribOrig = AllocInit3DArrayDouble(bm->K_num_cohorts,bm->K_num_fished_sp,bm->K_num_fisheries, 0.0);
 	bm->Discards = AllocInit3DArrayDouble(bm->K_num_fisheries, bm->K_num_impacted_sp, bm->nbox, 0.0);
+	bm->DependDiscardsTot = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_impacted_sp, bm->K_num_fisheries, 0.0);
 	bm->Effort = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
 	bm->Effort_hdistrib = AllocInit3DArrayDouble(K_num_effort_entries, bm->K_num_fisheries, bm->nbox, 0.0);		// 12 months + one entry for today_effort and one entry for calc_effort
 	bm->EffortPenalty = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
