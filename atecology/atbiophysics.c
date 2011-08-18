@@ -215,13 +215,13 @@ void LightProcess(MSEBoxModel *bm, Box *pBox, FILE *llogfp)
 	    /* Calculate the light attenuation due to sediments in the water column
 	     * If flagIsEstuary is false this value will just be 0.0
 	     * */
-	    if(bm->flagIsEstuary)
+	    if(bm->flagIsEstuary){
 	    	layerSEDValue = Y1[SED_i] * k_SED;
 
-	    if(verbose > 1){
-	    	fprintf(llogfp, "Calculating light coefficient due to sediment box %d:%d - k_SED = %e, Sed Tracer = %e, sediment light coefficient = %e\n", pBox->n, ij, k_SED, Y1[SED_i], layerSEDValue);
+			if(verbose > 1){
+				fprintf(llogfp, "Calculating light coefficient due to sediment box %d:%d - k_SED = %e, Sed Tracer = %e, sediment light coefficient = %e\n", pBox->n, ij, k_SED, Y1[SED_i], layerSEDValue);
+			}
 	    }
-
 /* Depth related water absorption of light to reflect difference between
 coastal k_w and open ocean k_w */
 		if(totdepth < k_w_depth)
@@ -230,7 +230,9 @@ coastal k_w and open ocean k_w */
 			Kd = k_w_shallow + k_PN*(MB + PL + DF + PS)+ k_DON*DON + k_DL*(DL+DR) + k_IS + layerSEDValue;
 
 		if( bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
-			fprintf(llogfp, "phytoBiomass = %.20e, Kd = %.20e\n", (MB + PL + DF + PS), Kd);
+			//fprintf(llogfp, "phytoBiomass = %.20e, Kd = %.20e\n", (MB + PL + DF + PS), Kd);
+			fprintf(llogfp, "phytoBiomass = %.20e, Kd = %.20e, k_PN = %.20e, k_DON = %.20e, DON = %.20e, k_DL = %.20e\n", (MB + PL + DF + PS), Kd, k_PN, k_DON, DON, k_DL);
+			fprintf(bm->logFile, "DL = %.20e, DR = %.20e, k_IS = %.20e, layerSEDValue = %.20e\n", DL, DR, k_IS, layerSEDValue);
 		}
 /* Water-column overloading of unused diagnostic  */
 	    Y1[PercentDenitri_i] = Kd;
@@ -430,14 +432,15 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 			basetemp = 0.000006 * midpoint + 38.365;
 		}
 
+		printf("in here, midpoint= %e\n", midpoint);
 	} else if(bm->flagmodeltemp == 2){
 		basetemp = bm->baseline_temp;
 	} else {
 		basetemp = Y1[Temp_i];
 	}
 
-	//fprintf(llogfp,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, flaghemisphere: %d (Y1: %e)\n",
-	//	bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flaghemisphere, Y1[Temp_i]);
+//	fprintf(llogfp,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, flaghemisphere: %d (Y1: %e)\n",
+//		bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flaghemisphere, Y1[Temp_i]);
 
 	if(!checked_already){		/* Only do calculations if haven't already */
 		/* If general change in average base temperature through time (gradual change) calculate
@@ -487,14 +490,14 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 		if (bm->flagseason && bm->flagmodeltemp > 0){
 			if(!bm->flaghemisphere) // Southern hemisphere
 				surfH2Otemp = (bm->temp_amplitude*cos(2.0*3.1415926*(dayt-31.0)/365.0) + basetemp) * T_scale;
-			else					// Northern hemisphere
+			else					// Northern hemisphere - allow for variation in season.
 				surfH2Otemp = (bm->temp_amplitude*sin(2.0*3.1415926*(dayt-124.0)/365.0) + basetemp) * T_scale;
 		} else{ // From data
 			surfH2Otemp = basetemp * T_scale;
 		}
 
-		//fprintf(llogfp,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, bm->flagseason: %d, surfH2Otemp: %e, T_scale: %e\n",
-		//	bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flagseason, surfH2Otemp, T_scale);
+//		fprintf(llogfp,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, bm->flagseason: %d, surfH2Otemp: %e, T_scale: %e\n",
+//			bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flagseason, surfH2Otemp, T_scale);
 
 		H2Otemp = surfH2Otemp;
 
@@ -510,6 +513,13 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 
 		/* Save water temperature */
 		Y1[Temp_i] = H2Otemp;
+
+		if(Y1[Temp_i] > 40){
+			fprintf(stderr,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, bm->flagseason: %d, surfH2Otemp: %e, T_scale: %e\n",
+			bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flagseason, surfH2Otemp, T_scale);
+
+			warn("Your ocean is a bit warm. Time %e, box %d, Temperature is %e\n", bm->dayt, pBox->n, H2Otemp);
+		}
 
 		/* Scale salinity to represent environmental change through time (gradual change).
 		Note don't need to correct end_date to seconds here as bm->dayt
