@@ -1907,14 +1907,15 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 void Do_Dependent_Discards(MSEBoxModel *bm, int impose_catch_depend_discard, int sp, int spcat, int boxkey_id, int nf, int chrt, double vert_scale,
 		double base_catch_sp, double *loadDetFC, double *SPtoFC, FILE *llogfp)
 {
+	int i, icohort;
 	*SPtoFC = 0.0;  // Just in case...
 
 	if(impose_catch_depend_discard){
 		*SPtoFC = Calc_Dependent_Discards_For_Species(bm, sp, spcat, boxkey_id, nf, chrt, vert_scale, llogfp);
 		*loadDetFC = 1.0;
 	} else {
-		for(int i=0; i<bm->K_num_impacted_sp; i++){
-			for(int icohort=0; icohort<bm->K_num_cohorts; icohort++){
+		for(i=0; i<bm->K_num_impacted_sp; i++){
+			for(icohort=0; icohort<bm->K_num_cohorts; icohort++){
 				bm->DependDiscardsTot[nf][i][icohort] += Calc_Dependent_Discards_For_Other_Species(bm, i, icohort, sp, chrt, nf, vert_scale, base_catch_sp, llogfp);
 			}
 		}
@@ -1935,6 +1936,7 @@ double Calc_Dependent_Discards_For_Species(MSEBoxModel *bm, int sp, int spcat, i
 	double distrib_scale = 1.0;
 	double tsEvaled = 0.0;
 	double SPtoFC = 0.0;
+	int i;
 
 	/* Load size of discards to impose - currently assume one dump for all
 	fisheries,	FIX - will need to allow for this to be fishery specific
@@ -1955,7 +1957,7 @@ double Calc_Dependent_Discards_For_Species(MSEBoxModel *bm, int sp, int spcat, i
 	else
 		active_scale = 1.0;
 
-	for(int i=0; i<bm->K_num_fished_sp; i++){
+	for(i=0; i<bm->K_num_fished_sp; i++){
 		if(bm->FCcocatch[spcat][i] > 0){
 			if(boxkey_id > -1){
 				FisheryTimeSeries *this_tsCatch = &bm->tsCatch[boxkey_id];
@@ -3122,7 +3124,7 @@ void Harvest_Scale_Q(MSEBoxModel *bm, int species, int fishery, double start, do
 	bm->SP_FISHERYprms[species][fishery][Q_num_changes_id]++;
 
 	if (((int)bm->SP_FISHERYprms[species][fishery][Q_num_changes_id]) > Q_max_num_changes) {
-		Q_max_num_changes = bm->SP_FISHERYprms[species][fishery][Q_num_changes_id];
+		Q_max_num_changes = (int)bm->SP_FISHERYprms[species][fishery][Q_num_changes_id];
 	}
 
 	/* Check to see if there is just a single dummy value in the array - if so just overwrite it */
@@ -3166,7 +3168,7 @@ void Harvest_Scale_mFC(MSEBoxModel *bm, int species, int fishery, double start, 
 	bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id]++;
 
 	if (((int)bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id]) > mFC_num_changes_id) {
-		mFC_max_num_changes = bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id];
+		mFC_max_num_changes = (int)bm->SP_FISHERYprms[species][fishery][mFC_num_changes_id];
 	}
 
 	/* Check to see if there is just a single dummy value in the array - if so just overwrite it */
