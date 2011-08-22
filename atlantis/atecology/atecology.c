@@ -554,14 +554,15 @@ This is done first so that animals can steal from the catch (if appropriate).
 Pelagic invertebrate fisheries and bycatch (other invertebrates are dealt with in
 EpibenthicBox().
 **/
-		for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
-
-			// Zero bm->DependDiscardsTot array - for density dependent discard calculation
-            for(nf=0; nf<bm->K_num_fisheries; nf++){
+    	for(fgIndex = 0; fgIndex < bm->K_num_impacted_sp; fgIndex++){
+    		// Zero bm->DependDiscardsTot array - for density dependent discard calculation
+			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				for(cohort=0; cohort<ncohorts; cohort++){
 					bm->DependDiscardsTot[nf][fgIndex][cohort] = 0.0;
 				}
-            }
+			}
+    	}
+		for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
 
             // Do invertebrate fishing
 			if(FunctGroupArray[fgIndex].isVertebrate == FALSE){
@@ -632,7 +633,7 @@ EpibenthicBox().
 
         // Update dead and discards
         if(bm->flagdepend_dis){
-			for(guild=0; guild<bm->K_num_tot_sp; guild++){
+			for(guild=0; guild<bm->K_num_impacted_sp; guild++){
 				flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 				if(flag_sp){
 					Wgt = 1.0;
@@ -646,9 +647,12 @@ EpibenthicBox().
 
 						sp_scalar = 1 / (bm->dt * Wgt);
 						for(nf=0; nf<bm->K_num_fisheries; nf++){
-							bm->SizeDiscard[guild][cohort][nf][bm->current_box] += bm->DependDiscardsTot[nf][guild][cohort];
+
 							bm->Discards[bm->current_box][guild][nf] += bm->DependDiscardsTot[nf][guild][cohort];
-							bm->FCdiscard[guild][cohort] += bm->DependDiscardsTot[nf][guild][cohort];
+							if(guild < bm->K_num_vert_sp){
+								bm->SizeDiscard[guild][cohort][nf][bm->current_box] += bm->DependDiscardsTot[nf][guild][cohort];
+								bm->FCdiscard[guild][cohort] += bm->DependDiscardsTot[nf][guild][cohort];
+							}
 							bm->DetritusProd[WC][DCdet_id] += bm->DependDiscardsTot[nf][guild][cohort];
 
 							FunctGroupArray[guild].processProps[cohort].dead += bm->DependDiscardsTot[nf][guild][cohort] * sp_scalar;
@@ -2739,7 +2743,7 @@ Bioturbation and Bioiirigation effects of feeding
         Irrig_contribs = KIRR_BD * FunctGroupArray[BDguild_id].processProps[0].grazing + KIRR_BC * FunctGroupArray[BCguild_id].processProps[0].grazing + KIRR_BO * FunctGroupArray[BOguild_id].processProps[0].grazing;
 
         if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
-        	fprintf(llogfp, "Turbatn_contribs = %.20e\n", Turbatn_contribs);
+        	fprintf(llogfp, "WC - Turbatn_contribs = %.20e\n", Turbatn_contribs);
 		}
 	}
 /**
@@ -3487,15 +3491,16 @@ with in WaterColumn().
 		/**
 		Pelagic invertebrate fisheries and bycatch
 		**/
-		for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
+		for(fgIndex = 0; fgIndex < bm->K_num_impacted_sp; fgIndex++){
 
 			// Zero bm->DependDiscardsTot array - for density dependent discard calculation
-            for(nf=0; nf<bm->K_num_fisheries; nf++){
+			for(nf=0; nf<bm->K_num_fisheries; nf++){
 				for(cohort=0; cohort<ncohorts; cohort++){
 					bm->DependDiscardsTot[nf][fgIndex][cohort] = 0.0;
 				}
-            }
-
+			}
+		}
+		for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
             // Do invertebrate fishing
 			if(FunctGroupArray[fgIndex].isVertebrate == FALSE){
 				if(FunctGroupArray[fgIndex].isHarvested == TRUE){
@@ -3520,7 +3525,7 @@ with in WaterColumn().
 
 		// Update dead and discards
         if(bm->flagdepend_dis){
-			for(guild=0; guild<bm->K_num_tot_sp; guild++){
+			for(guild=0; guild<bm->K_num_impacted_sp; guild++){
 				flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 				if(flag_sp){
 					Wgt = 1.0;
@@ -3534,10 +3539,14 @@ with in WaterColumn().
 
 						sp_scalar = 1 / (bm->dt * Wgt);
 						for(nf=0; nf<bm->K_num_fisheries; nf++){
-							bm->SizeDiscard[guild][cohort][nf][bm->current_box] += bm->DependDiscardsTot[nf][guild][cohort];
+
 							bm->Discards[bm->current_box][guild][nf] += bm->DependDiscardsTot[nf][guild][cohort];
-							bm->FCdiscard[guild][cohort] += bm->DependDiscardsTot[nf][guild][cohort];
 							bm->DetritusProd[SED][DCdet_id] += bm->DependDiscardsTot[nf][guild][cohort];
+
+							if(guild < bm->K_num_vert_sp){
+								bm->SizeDiscard[guild][cohort][nf][bm->current_box] += bm->DependDiscardsTot[nf][guild][cohort];
+								bm->FCdiscard[guild][cohort] += bm->DependDiscardsTot[nf][guild][cohort];
+							}
 
 							FunctGroupArray[guild].processProps[cohort].dead += bm->DependDiscardsTot[nf][guild][cohort] * sp_scalar;
 
@@ -3827,7 +3836,7 @@ cohorts calling Vertebrate_Activities()
             + KTUR_BMS * FunctGroupArray[BMSguild_id].processProps[0].grazing;
 
          if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
-        	 fprintf(llogfp, "Turbatn_contribs = %.20e\n", Turbatn_contribs);
+        	 fprintf(llogfp, "SED - Turbatn_contribs = %.20e\n", Turbatn_contribs);
          }
 	}
 
