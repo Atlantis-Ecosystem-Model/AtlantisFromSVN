@@ -258,7 +258,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 	double Wgt = 0, li = 0, wi = 0, w_on_a = 0, li_a = 0, li_b = 0, sel = 0, sel_b = 0, sel_lsm = 0, sel_sigma = 0,
 		step1 = 0, step2 = 0, sel1 = 0, sel2 = 0, totTAC = 0, sumnz1 = 0, sumnz2 = 0, vertdistrib = 0, sumBiTAC = 0;
 	int fishery_id = 0, guild = 0, nreg = 0, flagimposecatch = 0, flagimposeeffort = 0, nid = 0, flagF = 0,
-		nummigsp = 0, sp = 0, b = 0, i = 0, flagrecruit_sp = 0, flagimposediscard = 0, need_discard = 0, nf = 0,
+		nummigsp = 0, sp = 0, b = 0, i = 0, flagrecruit_sp = 0, flagimposediscard = 0, nf = 0,
 		nbasket = 0, count_it = 0, ij = 0, age50 = 0, age95 = 0, chrt = 0, sn = 0, rn = 0, sel_curve = 0, age_mat = 0,
 		stage = 0, spid = 0, flag_sp = 0, flagspeffortmodel = 0, nimp = 0, maximp = 0, bim = 0, maxdeep = 0, flagfcmpa = 0,
 		totaldeep = 0, diffdeep = 0, layerk = 0, k = 0, in_quota = 0, Kreg = 0, no_mEff = 0, has_effort = 0, has_F = 0,
@@ -639,9 +639,9 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
             }
 
             /* Convert catch_allowed from tonnes to mg */
-			if(guild == FVD_id){
-				fprintf(llogfp, "%s by %s catch_allowed %e (vs %e)\n", bm->spNAME[guild], bm->fisheryNAME[i], bm->SP_FISHERYprms[guild][i][catch_allowed], no_quota);
-			}
+//			if(guild == FVD_id){
+//				fprintf(llogfp, "%s by %s catch_allowed %e (vs %e)\n", bm->spNAME[guild], bm->fisheryNAME[i], bm->SP_FISHERYprms[guild][i][catch_allowed], no_quota);
+//			}
 
             if ( bm->SP_FISHERYprms[guild][i][catch_allowed] < no_quota )
             {
@@ -798,7 +798,7 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 			if ( bm->FISHERYtarget[i][sp] ){
                 count_it++;
 
-				fprintf(llogfp, "%s is target of %s\n", bm->spNAME[sp], bm->fisheryNAME[i]);
+				//fprintf(llogfp, "%s is target of %s\n", bm->spNAME[sp], bm->fisheryNAME[i]);
 			}
         }
         bm->FISHERYprms[i][ntargets_id] = count_it;
@@ -882,7 +882,6 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
 
 
     fclose ( infile );
-
     /*
     	Check the change effort values are valid
     */
@@ -2442,6 +2441,7 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
 	{
 		manage_readGroupParams(bm, infile, index);
 	}
+
 
     /* Flags and switches */
     /* Those determining set-up and recording */
