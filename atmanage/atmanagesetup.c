@@ -2053,7 +2053,7 @@ int checkStringIsZero(char *str){
 	int n = strlen(str);
 
 	for(i = 0; i < n; i++){
-		if(!isdigit(str[i]))
+		if(str[i] != '.' && !isdigit(str[i]))
 			return -1;
 
 	}
