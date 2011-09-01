@@ -216,6 +216,7 @@ Light							IRR	W m-2
 #include <math.h>
 #include <sjwlib.h>
 #include <attime.h>
+#include <ctype.h>
 #include <atlog.h>
 #include "atmanage.h"
 #include "atmanagesetup.h"
@@ -2041,6 +2042,23 @@ to species/time/cohort specific entries of larger arrays in the main setup code)
     return;
 }
 
+
+/**
+ * \brief Check the string is all numbers.
+ *
+ */
+int checkStringIsZero(char *str){
+
+	int i;
+	int n = strlen(str);
+
+	for(i = 0; i < n; i++){
+		if(!isdigit(str[i]))
+			return -1;
+
+	}
+	return 0;
+}
 /* Parameter reading **********************************************************************/
 
 double  readFCValue ( int localecotest, FILE *infile, int entry_type, char *valueName )
@@ -2076,6 +2094,13 @@ double  readFCValue ( int localecotest, FILE *infile, int entry_type, char *valu
                 if ( localecotest > 2 )
                     printf ( "Fisheries parameter: %s = %s\n", varstr, valuestr );
                 value = ( double ) atof ( valuestr );
+
+                /* Add in check to see if we have got the right values */
+                if(value == 0){
+					if(checkStringIsZero(valuestr) < 0){
+                		quit ( "Error: Parameter %s with an invalid value: %s\n",varstr, valuestr );
+                	}
+                }
                 if ( value < 0.0 )
                     quit ( "Error: Parameter %s with an invalid value: %e\n",varstr, value );
                 switch ( entry_type )
