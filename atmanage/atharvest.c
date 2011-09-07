@@ -378,8 +378,8 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 	if(verbose > 1)
 		printf("Fishing and Bycatch\n");
 
-	//if(do_debug_orig || do_debug_dis_orig)
-	//	fprintf(llogfp, "Fishing and bycatch %d:%d, SC = %.20e, RC = %.20e, NUMS = %.20e\n", guildcase, chrt, SC, RC, NUMS);
+	if(do_debug_orig || do_debug_dis_orig)
+		fprintf(llogfp, "Fishing and bycatch %d:%d, SC = %.20e, RC = %.20e, NUMS = %.20e\n", guildcase, chrt, SC, RC, NUMS);
 
 	loadFFC = 0.0;
 
@@ -529,6 +529,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 
 			/* Check for imposed catch and dependent discards */
 			flagspdiscard = (int)(bm->SP_FISHERYprms[sp][nf][flagdiscard_id]);
+
 			if(flagspdiscard == depend_discard)
 				depend_dis = 1;
 			else
@@ -584,8 +585,8 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 
 				/**/
 				if((do_debug) && (bm->newweek)){
-					fprintf(llogfp,"guildcase: %s, nf: %s, Effort[%d][%s]: %e, FCpressure: %e, vertdistrib: %e, current_layer: %d\n",
-						bm->spNAME[guildcase], bm->fisheryNAME[nf], bm->current_box, bm->fisheryNAME[nf], bm->Effort[bm->current_box][nf], FCpressure, vertdistrib, bm->current_layer);
+					fprintf(llogfp,"guildcase: %s:%d, nf: %s, Effort[%d][%s]: %.20e, FCpressure: %.20e, vertdistrib: %.20e, current_layer: %d\n",
+						bm->spNAME[guildcase], chrt, bm->fisheryNAME[nf], bm->current_box, bm->fisheryNAME[nf], bm->Effort[bm->current_box][nf], FCpressure, vertdistrib, bm->current_layer);
 				}
 				/**/
 
@@ -1915,7 +1916,7 @@ void Do_Dependent_Discards(MSEBoxModel *bm, int impose_catch_depend_discard, int
 		*loadDetFC = 1.0;
 	} else {
 		for(i=0; i<bm->K_num_impacted_sp; i++){
-			for(icohort=0; icohort<bm->K_num_cohorts; icohort++){
+			for(icohort=0; icohort<FunctGroupArray[i].numCohorts; icohort++){
 				bm->DependDiscardsTot[nf][i][icohort] += Calc_Dependent_Discards_For_Other_Species(bm, i, icohort, sp, chrt, nf, vert_scale, base_catch_sp, llogfp);
 			}
 		}
@@ -2013,8 +2014,9 @@ double Calc_Dependent_Discards_For_Other_Species(MSEBoxModel *bm, int i, int ich
 	/* Load size of discards to impose - currently assume one dump for all
 	fisheries,	FIX - will need to allow for this to be fishery specific
 	(by doing (i*j + i) kind of index allocation) */
-	if((i < bm->K_num_vert_sp) || (i == CEPguild_id) || (i == PWNguild_id))
+	if((i < bm->K_num_vert_sp) || (i == CEPguild_id) || (i == PWNguild_id)){
 		age_scale_catch = bm->DiscardTS_agedistrib[nf][i][ichrt];
+	}
 	else
 		age_scale_catch = 1.0;
 
@@ -2033,10 +2035,44 @@ double Calc_Dependent_Discards_For_Other_Species(MSEBoxModel *bm, int i, int ich
 	// bm->FCcocatch[sp][spcat] used here as worried about catch of spcat due to catch of species sp and
 	// assuming under this parameter selection that the sp row defines the catches of all the other species (spcat)
 	// due to the catch of sp
-	SPtoFC = bm->FCcocatch[sp][spcat] * active_scale * vert_scale * base_catch_sp * age_scale_catch * bm->dt * bm->cell_vol;
+
+	/* Need to talk to Beth about it we should be including all the other calculation values */
+	SPtoFC = bm->FCcocatch[sp][spcat] * base_catch_sp * age_scale_catch;
+
+//	if(SPtoFC > 0){
+//		fprintf(bm->logFile, "Primary species%s:%d discard species%s:%d - SPtoFC = %e, base_catch_sp = %e, age_scale_catch = %e, bm->FCcocatch[%d][%d] = %e\n",
+//				FunctGroupArray[sp].groupCode, chrt, FunctGroupArray[i].groupCode, ichrt, SPtoFC, base_catch_sp, age_scale_catch, sp, spcat, bm->FCcocatch[sp][spcat]);
+//
+//	}
 
 	return SPtoFC;
 
+}
+
+/**
+ * \brief Add the discarding due to the catch of a companion species to the CatchSum array values.
+ * 
+ * 
+ */
+int Harvest_Update_CatchSum(MSEBoxModel *bm){
+
+	int guild, cohort, flag_sp, nf;
+
+	for(guild=0; guild<bm->K_num_impacted_sp; guild++){
+		flag_sp = (int)(bm->SP_prms[guild][flag_id]);
+		if(flag_sp){
+			for(cohort=0; cohort<FunctGroupArray[guild].numCohorts; cohort++){
+
+				for(nf=0; nf<bm->K_num_fisheries; nf++){
+					/* Also add in discards to other species due to catch of this species  - not sure if we should do this here or in another location */
+					CatchSum[guild][tscodiscard_id] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->cell_vol * bm->dt);
+//					if(bm->DependDiscardsTot[nf][guild][cohort] > 0)
+//						fprintf(bm->logFile, "CatchSum[%s][tscodiscard_id] = %e\n", FunctGroupArray[guild].groupCode, CatchSum[guild][tscodiscard_id]);
+				}
+			}
+		}
+	}
+	return 0;
 }
 
 /**
@@ -3056,7 +3092,7 @@ void Catch_Skip_Biology(MSEBoxModel *bm, FILE *llogfp)
 				for(spcat=0; spcat<bm->K_num_fishedtac_sp; spcat++){
 					for(nf=0; nf<bm->K_num_fisheries; nf++){
 						bm->TotCumCatch[spcat][nf] += bm->Catch[ij][spcat][nf][k];
-						//fprintf(llogfp, "bm->TotCumCatch[%d][%d] = %e\n", spcat, nf, bm->TotCumCatch[spcat][nf]);
+						//fprintf(llogfp, "bm->TotCumCatch[%d][%d] = %.20e\n", spcat, nf, bm->TotCumCatch[spcat][nf]);
 					}
 				}
 			}

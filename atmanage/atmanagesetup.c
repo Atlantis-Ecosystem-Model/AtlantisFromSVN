@@ -2098,7 +2098,7 @@ double  readFCValue ( int localecotest, FILE *infile, int entry_type, char *valu
                 /* Add in check to see if we have got the right values */
                 if(value == 0){
 					if(checkStringIsZero(valuestr) < 0){
-                		quit ( "Error: Parameter %s with an invalid value: %s\n",varstr, valuestr );
+                		warn ( "Error: Parameter %s with an invalid value: %s. A zero value will be used.\n",varstr, valuestr );
                 	}
                 }
                 if ( value < 0.0 )

@@ -261,7 +261,7 @@ void manage_readGroupParams ( MSEBoxModel *bm, FILE *inputFP, int index)
 
 	// Go to the start of the file.
     fseek(inputFP, 0L, 0);
-
+    
 	while(skipToKeyEndNoRewind ( inputFP, manageTags[index].tag) != 0)
 	{
 		found = TRUE;
@@ -1868,8 +1868,8 @@ void FCcocatchFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
     int speciesIndex, i;
     double *values = 0;
 
-    if ( need_discard )
-    {
+    if ( need_discard )   {
+
         strcpy ( tempStr, str );
 
         // Get the fisheryIndex
@@ -1884,8 +1884,9 @@ void FCcocatchFunction ( MSEBoxModel *bm, char *str, char *valueStr, FILE *fp )
         }
 
         readArray ( &values, bm->K_num_impacted_sp, valueStr, fp, no_checking, str );
-        for ( i=0; i < bm->K_num_impacted_sp; i++ )
+        for ( i=0; i < bm->K_num_impacted_sp; i++ ){
             bm->FCcocatch[speciesIndex][i] = values[i];
+        }
 
         // Free allocated memory
         free ( values );
