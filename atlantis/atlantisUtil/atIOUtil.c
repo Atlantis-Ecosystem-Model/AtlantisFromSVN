@@ -135,7 +135,7 @@ void at_readParams
     for (i = startIndex; i < endIndex; i++) {
 
 //    	if(verbose > 1)
-//    		fprintf(bm->logFile, "reading %s\n", paramStructArray[i].tag);
+    		printf("reading %s\n", paramStructArray[i].tag);
 
         // Set up the hash table.
         hash_pt = paramStructArray[i].checkSetupFP(bm);

@@ -1093,6 +1093,10 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->DiscardTS_agedistribOrig = AllocInit3DArrayDouble(bm->K_num_cohorts,bm->K_num_fished_sp,bm->K_num_fisheries, 0.0);
 	bm->Discards = AllocInit3DArrayDouble(bm->K_num_fisheries, bm->K_num_impacted_sp, bm->nbox, 0.0);
 	bm->DependDiscardsTot = AllocInit3DArrayDouble(bm->K_num_cohorts, bm->K_num_impacted_sp, bm->K_num_fisheries, 0.0);
+
+
+	//K_num_tot_sp
+
 	bm->Effort = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
 	bm->Effort_hdistrib = AllocInit3DArrayDouble(K_num_effort_entries, bm->K_num_fisheries, bm->nbox, 0.0);		// 12 months + one entry for today_effort and one entry for calc_effort
 	bm->EffortPenalty = AllocInit2DArrayDouble(bm->K_num_fisheries, bm->nbox, 0.0);
@@ -1619,6 +1623,7 @@ void Textfile_Dump(MSEBoxModel *bm, FILE *llogfp)
 			Output_Econ_Meas(bm);
 			Output_Port_Meas(bm);
 			Output_Trades(bm);
+			Output_Indices(bm);
 		}
 	}
 

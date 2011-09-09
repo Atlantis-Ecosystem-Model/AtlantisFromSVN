@@ -4046,7 +4046,7 @@ typedef struct
 	double ***FCtsCarryOver;  /**< Carry over uncaught hisorical timeseries catch per box */
 
 	double ****Catch;		  /**< Current time-step fine scale (per box and age group)
-							     catch statistics for storage and model output */
+							     catch statistics for storage and model output - seems to be in tonnes - already multiplied by box volume and dt.*/
 	double ****CumCatch;	  /**< Cumulative fine scale catch statistics */
 	double ***LastCatch;	  /**< Running average of the recent catch - for calculating recent
 							     CPUE for some effort models */
@@ -4699,6 +4699,7 @@ void	Assess_resources(MSEBoxModel *bm, FILE *llogfp);
 void    FisheryActive(MSEBoxModel *bm, FILE *llogfp);
 void    Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SC, double RC, double NUMS,
 		 double **FishingRes, double *numsdead, double *waste, int maxdeep, int totaldeep, int nz);
+int 	Harvest_Update_CatchSum(MSEBoxModel *bm);
 void    Init_Fisheries_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp);
 void	Init_Fisheries_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp);
 void	Recalc_TsDistrib(MSEBoxModel *bm, double **sptotden, int sp, int decdis, FILE *llogfp);
@@ -4738,6 +4739,7 @@ void	initHaltFile(MSEBoxModel *bm);
 void	Output_Econ_Indx(MSEBoxModel *bm, FILE *llogfp);
 void    Output_Econ_Meas(MSEBoxModel *bm);
 void	Output_EffortSchedule(MSEBoxModel *bm);
+void 	Output_Indices(MSEBoxModel *bm);
 void    Output_Port_Meas(MSEBoxModel *bm);
 void	Output_RealisedSchedule(MSEBoxModel *bm);
 void 	Output_ExpectedCatchPerMonth(MSEBoxModel *bm);

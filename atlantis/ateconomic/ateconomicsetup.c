@@ -282,9 +282,9 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 				tot_quota_owned = 0;
 				for(b=0; b<bm->FISHERYprms[i][nsubfleets_id]; b++){
 
-					if(sp == FVD_id){
-						fprintf(llogfp, "%s by %s-%d catch_allowed %e (vs %e)\n", bm->spNAME[sp], bm->fisheryNAME[i], b, bm->QuotaAlloc[i][b][sp][owned_id], no_quota);
-					}
+//					if(sp == FVD_id){
+//						fprintf(llogfp, "%s by %s-%d catch_allowed %e (vs %e)\n", bm->spNAME[sp], bm->fisheryNAME[i], b, bm->QuotaAlloc[i][b][sp][owned_id], no_quota);
+//					}
 
 					if(bm->QuotaAlloc[i][b][sp][owned_id] < no_quota)
 						bm->inQuota[i][sp] = 1;

@@ -128,7 +128,7 @@ void tsFisheryTSFree(FisheryTimeSeries *fts, int nnts);
 /* Index routines */
 void Update_Harvest_Indx(MSEBoxModel *bm, FILE *llogfp);
 void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp);
-void Output_Indices(MSEBoxModel *bm);
+
 
 /* Record output prototypes */
 void Report_TACs(MSEBoxModel *bm, FILE *llogfp);

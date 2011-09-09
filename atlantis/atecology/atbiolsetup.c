@@ -2038,7 +2038,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
                                             fprintf
                                                 (
                                                     llogfp,
-                                                    "sp: %s, adding: %e, stock-%d: %e, totden: %e\n",
+                                                    "sp: %s, adding: %e, stock-%d: %.12f, totden: %e\n",
                                                     bm->spNAME[sp],
                                                     bm->boxes[ij].tr[k][den],
                                                     stock_id,

@@ -623,6 +623,7 @@ EpibenthicBox().
                             bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id];
                             bm->FCdiscard[guild][cohort] += bm->FishingResults[nf][DiscardsAtAge_result_id];
 
+                            // Possible bug - will be done bm->K_num_fisheries times. - done in original code.
                             FunctGroupArray[guild].processProps[cohort].dead = Vmortality;
                             bm->DetritusProd[WC][DCdet_id] += ProdDCchrt;
                         }
@@ -631,8 +632,12 @@ EpibenthicBox().
             }
         }
 
+
         // Update dead and discards
         if(bm->flagdepend_dis){
+
+        	Harvest_Update_CatchSum(bm);
+
 			for(guild=0; guild<bm->K_num_impacted_sp; guild++){
 				flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 				if(flag_sp){
@@ -648,14 +653,14 @@ EpibenthicBox().
 						sp_scalar = 1 / (bm->dt * Wgt);
 						for(nf=0; nf<bm->K_num_fisheries; nf++){
 
-							bm->Discards[bm->current_box][guild][nf] += bm->DependDiscardsTot[nf][guild][cohort];
+
+							bm->Discards[bm->current_box][guild][nf] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->dt * bm->cell_vol);
 							if(guild < bm->K_num_vert_sp){
-								bm->SizeDiscard[guild][cohort][nf][bm->current_box] += bm->DependDiscardsTot[nf][guild][cohort];
-								bm->FCdiscard[guild][cohort] += bm->DependDiscardsTot[nf][guild][cohort];
+								bm->SizeDiscard[guild][cohort][nf][bm->current_box] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->dt * bm->cell_vol);
+								bm->FCdiscard[guild][cohort] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->dt * bm->cell_vol);
 							}
 							bm->DetritusProd[WC][DCdet_id] += bm->DependDiscardsTot[nf][guild][cohort];
-
-							FunctGroupArray[guild].processProps[cohort].dead += bm->DependDiscardsTot[nf][guild][cohort] * sp_scalar;
+							FunctGroupArray[guild].processProps[cohort].dead += (bm->DependDiscardsTot[nf][guild][cohort] * sp_scalar);
 
 						}
 					}
@@ -663,6 +668,7 @@ EpibenthicBox().
 			}
         }
     }
+
 
 
 /********************** ECOLOGICAL INDICATORS *******************************/
@@ -1019,6 +1025,7 @@ detritus, DR, with the remainder released as ammonia, NH. Thus:
 
         bm->DetritusProd[WC][DRdet_id] += DCprodnDR;
         bm->DetritusProd[WC][DLdet_id] += DCprodnDL;
+
 
         /* Update global fluxes */
         bm->DetritusProdGlobal[WC][WC][DRdet_id] += DCprodnDR;
@@ -2382,7 +2389,6 @@ Diagnostic variables and ecological indicators
     	   bm->atEcologyModule->tracerFlux[FunctGroupArray[DRguild_id].totNTracers[0]] +
     	   bm->atEcologyModule->tracerFlux[FunctGroupArray[DCguild_id].totNTracers[0]];
 
-
        if( it_count == 1 ){
            wcFlux2global = 0.0;
            wcFlux2 = 0.0;
@@ -2475,7 +2481,7 @@ Diagnostic variables and ecological indicators
                 bm->dayt, bm->current_box, bm->current_layer, wcFlux);
 
        }
-       if ( ((verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop))){
+      if ( ((verbose && (bm->current_box == bm->checkbox) && (bm->dayt >= bm->checkstart)) || (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop))){
             /* List all figures */
 		   fprintf(llogfp, "debug Water_Column_Box, bm->current_box = %d, currentLayer = %d, it_count = %d\n", bm->current_box, bm->current_layer, it_count);
            PrintFlux(bm, WC, VERTinfo, noqnanverbose, wcFlux, wcFlux1, wcFlux2, wcFlux3, 0, 0, 0, wcFlux, wcFishing, llogfp);
@@ -2484,7 +2490,7 @@ Diagnostic variables and ecological indicators
                 fprintf(llogfp, "Prey eaten values at end of water column box \n");
                 printEatDiagnostics(bm, llogfp, 0, WC, 1);
             }
-       }
+      }
     }
 
    if(!(_finite( bm->atEcologyModule->tracerFlux[NH3_i] ))){
@@ -3525,6 +3531,7 @@ with in WaterColumn().
 
 		// Update dead and discards
         if(bm->flagdepend_dis){
+        	Harvest_Update_CatchSum(bm);
 			for(guild=0; guild<bm->K_num_impacted_sp; guild++){
 				flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 				if(flag_sp){

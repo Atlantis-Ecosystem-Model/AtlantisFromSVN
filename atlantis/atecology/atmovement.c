@@ -1892,8 +1892,10 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					for(ij=0; ij<bm->nbox; ij++){
 						if(bm->boxes[ij].type != BOUNDARY){
 							for(k=0; k<bm->boxes[ij].nz; k++){
-								fprintf(llogfp,"END Time: %e, %s-%d box%d-%d totden: %e, den: %e (newden: %e)\n",
-									bm->dayt, bm->spNAME[sp], n, ij, k, totden[sp][n], bm->boxes[ij].tr[k][den], newden[sp][n][k][ij]);
+								for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+									fprintf(llogfp,"END Time: %e, %s-%d box%d-%d totden: %e, den: %e (newden: %e)\n",
+										bm->dayt, bm->spNAME[sp], n, ij, k, totden[sp][n], bm->boxes[ij].tr[k][den], newden[sp][n][k][ij]);
+								}
 							}
 						}
 					}
