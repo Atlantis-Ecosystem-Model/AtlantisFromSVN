@@ -707,9 +707,9 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		/* Print out diagnostic values */
 		printEatDiagnostics(bm, llogfp, guild, processType, 4);
 		fprintf(
-				llogfp,
-				"ZooPlanktonProcess outcome DetritusProd[sed_id][DLdet_id = %.10e, NutsProd[sed_id][NH_id] = %.10e\n",
-				bm->DetritusProd[sed_id][DLdet_id], bm->NutsProd[sed_id][NH_id]);
+						llogfp,
+						"Invert_Consumers_Process %s, eatBiomass = %.20e, - outcome DetritusProd[sed_id][DLdet_id = %.20e, NutsProd[sed_id][NH_id] = %.20e\n",
+						FunctGroupArray[guild].groupCode,eatBiomass, bm->DetritusProd[sed_id][DLdet_id], bm->NutsProd[sed_id][NH_id]);
 	}
 	return TRUE;
 }
@@ -1046,7 +1046,7 @@ int PelagicBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		PB = tracerArray[FunctGroupArray[guild].totNTracers[0]];
 
 		if(bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-			fprintf(llogfp, "PelagicBactProcess parameters: mL_sp = %e, FunctGroupArray[guild].speciesParams[mO_id] = %e, FunctGroupArray[PBguild_id].speciesParams[E3_id] = %e, FunctGroupArray[PBguild_id].speciesParams[FDMort_id] = %e\n",
+			fprintf(llogfp, "Pelagic_Bacteria_Process parameters: mL_sp = %e, FunctGroupArray[guild].speciesParams[mO_id] = %e, FunctGroupArray[PBguild_id].speciesParams[E3_id] = %e, FunctGroupArray[PBguild_id].speciesParams[FDMort_id] = %e\n",
 				mL_sp,
 				FunctGroupArray[guild].invertProps->mO,
 				bm->SP_prms[PBguild_id][E3_id],
@@ -1133,7 +1133,7 @@ int PelagicBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 				+ bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
 
 		if(bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
-			fprintf(llogfp, "PelagicBactProcess outcomes: growth = %e, uptakeDL = %e, uptakeDR = %e, mortality = %e, prodnDR = %e, prodnDON = %e, releaseNH = %e, nitrif = %e \n",
+			fprintf(llogfp, "Pelagic_Bacteria_Process outcomes: growth = %e, uptakeDL = %e, uptakeDR = %e, mortality = %e, prodnDR = %e, prodnDON = %e, releaseNH = %e, nitrif = %e \n",
 					FunctGroupArray[guild].processProps[cohort].growth,
 					FunctGroupArray[guild].invertProps->uptakeDL,
 					FunctGroupArray[guild].invertProps->uptakeDR,
@@ -1542,19 +1542,19 @@ int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 									/ wcLayerThick;
 		}
 
-
+		if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart
+				&& bm->dayt < bm->checkstop) {
+			printEatDiagnostics(bm, logfp, guild, processType, 1);
+			fprintf(
+					llogfp,
+					"Epibenthic_Invert_Process outcome DetritusProd[sed_id][DLdet_id = %.20e, NutsProd[sed_id][NH_id] = %.20e\n",
+					bm->DetritusProd[sed_id][DLdet_id], bm->NutsProd[sed_id][NH_id]);
+		}
 	} else {
 
 		FunctGroupArray[guild].invertProps->transDR = 0.0;
 	}
-	if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart
-			&& bm->dayt < bm->checkstop) {
-		printEatDiagnostics(bm, logfp, guild, processType, 1);
-		fprintf(
-				llogfp,
-				"EpibenthicInvertProcess outcome DetritusProd[sed_id][DLdet_id = %.10e, NutsProd[sed_id][NH_id] = %.10e\n",
-				bm->DetritusProd[sed_id][DLdet_id], bm->NutsProd[sed_id][NH_id]);
-	}
+
 
 	return TRUE;
 }
@@ -1750,7 +1750,7 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		printEatDiagnostics(bm, logfp, guild, processType, 1);
 		fprintf(
 				llogfp,
-				"SedEpOtherProcess outcome DetritusProd[sed_id][DLdet_id = %.10e, NutsProd[sed_id][NH_id] = %.10e\n",
+				"Sediment_Epi_Other_Process outcome DetritusProd[sed_id][DLdet_id = %.20e, NutsProd[sed_id][NH_id] = %.20e\n",
 				bm->DetritusProd[sed_id][DLdet_id], bm->NutsProd[sed_id][NH_id]);
 	}
 	return TRUE;

@@ -1530,7 +1530,7 @@ value from vector have already corrected for the fact index starts at 0 not 1.
             }
 
             if(do_debug && (bm->which_check == species)){
-            	fprintf(llogfp, "Spawn_Now[%d] = %d, Wrap[%d] = %d\n", species, Spawn_Now[species], species, Wrap[species]);
+            	fprintf(llogfp, "Spawn_Now[%s] = %d, Wrap[%d] = %d\n", FunctGroupArray[species].groupCode, Spawn_Now[species], species, Wrap[species]);
             }
 
             if( bm->TofY == Spawn_Now[species]) {
@@ -1765,10 +1765,16 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                     }
 
 
-                    if(H2Otemp < min_spawntemp_sp)
+                    if(H2Otemp < min_spawntemp_sp){
                         temprec *= 0.0;
-                    else if(H2Otemp > max_spawntemp_sp)
+                        //fprintf(llogfp,"Time: %e, box%d-%d, species %s, case: %d, temprec set to 0.0 H2Otemp = %e, min_spawntemp_sp = %e\n",
+                        //		bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[species], recruit_sp, H2Otemp, min_spawntemp_sp);
+
+                    }else if(H2Otemp > max_spawntemp_sp){
                         temprec *= 0.0;
+                       // fprintf(llogfp,"Time: %e, box%d-%d, species %s, case: %d, temprec set to 0.0 H2Otemp = %e, max_spawntemp_sp = %e\n",
+                       // 	bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[species], recruit_sp, H2Otemp, max_spawntemp_sp);
+                    }
                 }
 
                 /* Environmental forcing */
@@ -1781,6 +1787,11 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                             bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[species], temprec, enviro_force);
                     }
 
+                }
+
+                if(do_debug && (bm->which_check == species)){
+                    fprintf(llogfp,"Time: %e, box%d-%d, species %s, case: %d, after temp correction - temprec: %e\n",
+                        bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[species], recruit_sp, temprec);
                 }
 
                 /* If considering a vertebrate group in an area that is too shallow to have
@@ -1872,8 +1883,7 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 
                     totrecruit[species][stock_id] += num_recruits[bm->current_box][wclayer][species];
 
-                    fprintf(llogfp,"species %s: totrecruit[%d][%d]: %e\n",
-                                            bm->spNAME[species], species, stock_id, totrecruit[species][stock_id]);
+
                     //quit("No code for this yet\n");
 
                     /* Takes larvae and distributes based on read in time series of distributions (updated in physical library)
@@ -2416,8 +2426,9 @@ value from vector have already corrected for the fact index starts at 0 not 1.
             /**/
             if((recruitSPden > 0) && do_debug && (bm->which_check == species)){
 			//if((recruitSPden > 0) && (species == REP_id)){
-                fprintf(llogfp,"Time: %e, box%d %s shiftVERT-SN: %e, KWSR_sp: %e, recruitSPden: %e, VERTinfo-SN: %e, starting_num: %e, new_num: %e\n",
-                    bm->dayt, bm->current_box, bm->spNAME[species], shiftVERT[species][cohort][SN_id], KWSR_sp, recruitSPden, VERTinfo[species][cohort][SN_id], starting_num, new_num);
+                fprintf(llogfp,"Time: %e, box%d %s shiftVERT-SN: %e, KWSR_sp: %e, recruitSPden: %e, VERTinfo-SN: %e, starting_num: %e, new_num: %e, lostden: %e\n",
+                    bm->dayt, bm->current_box, bm->spNAME[species], shiftVERT[species][cohort][SN_id], KWSR_sp, recruitSPden,
+                    VERTinfo[species][cohort][SN_id], starting_num, new_num, lostden);
             }
             /**/
 

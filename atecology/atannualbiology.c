@@ -375,8 +375,8 @@ void  Annual_biology(MSEBoxModel *bm, double t, double dt, FILE *llogfp)
 
 			/* Calibration helper messages */
 			if(do_debug && (bm->which_check == sp)){
-				fprintf(llogfp,"%s StartDay: %d, StartDayOld: %d, RecruitPeriod: %d, RecruitPeriodOld: %d, EndDay: %d, EndDayOld: %d, Wrap: %d, WrapOld: %d\n",
-					bm->spNAME[sp], StartDay[sp], StartDayOld[sp], RecruitPeriod[sp], RecruitPeriodOld[sp], EndDay[sp], EndDayOld[sp], Wrap[sp], WrapOld[sp]);
+				fprintf(llogfp,"%s StartDay: %d, StartDayOld: %d, RecruitPeriod: %d, RecruitPeriodOld: %d, EndDay: %d, EndDayOld: %d, Wrap: %d, WrapOld: %d, Age_now: %d\n",
+					bm->spNAME[sp], StartDay[sp], StartDayOld[sp], RecruitPeriod[sp], RecruitPeriodOld[sp], EndDay[sp], EndDayOld[sp], Wrap[sp], WrapOld[sp], Age_Now[sp]);
 				for(stock_id=0; stock_id<bm->K_num_stocks_per_sp; stock_id++){
 					fprintf(llogfp,"%s stock: %d VERTembryo: %e VERTembryoOld: %e\n",
 						bm->spNAME[sp], stock_id, VERTembryo[sp][stock_id], VERTembryoOld[sp][stock_id]);
