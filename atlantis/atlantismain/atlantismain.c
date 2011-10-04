@@ -127,6 +127,22 @@ int main(int argc, char *argv[]) {
 	char keystrname[BMSLEN];
 	int nummigsp;// = bm->K_num_vert_sp + K_num_migrating_inverts;
 
+	/****** Test on small_num check *
+	double test = 0.0;
+	test = 1.0 /(test + small_num);
+
+	printf("test = %e\n", test);
+	//printf("test = %e as small_num is %e\n", test, small_num);
+
+	test = 0.0;
+	test = 1.0 /(0.0);
+	printf("test = %e\n", test);
+	printf("Note small_num is %e\n", small_num);
+	quit("End of small_num test\n");
+	******/
+
+
+
     /* Set up the model */
     setupMSEBoxModel(argc,argv,&bm);
 

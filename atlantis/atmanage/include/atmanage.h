@@ -57,7 +57,7 @@ extern double ***p_fishi, **k_cover, ***Effort_vdistrib, ****TACchange,
 	***EFFORTchange, ***Pchange, ***SWEPTchange, ***selectivity, ***Effort_hdistrib,
 	**mEff, **FC_hdistrib, **MPAendangered, **SEASONAL, **effort_scale, ***CAPchange,
 	**CatchSum, **gear_conflict, *oldFishEndDay, *scale_effort, *prev_mult,**origEffort_vdistrib,
-	**FC_case, *DistPeak;
+	**OldCatchSum, **FC_case, *DistPeak;
 
 /* External parameters */
 

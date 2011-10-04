@@ -153,7 +153,6 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 	{"FLAG_Q10_OPTIMAL_TEMP",		q10_optimal_temp_id},
 	{"FLAG_Q10_CORRECTION",			q10_correction_id}  //90
     
-
 };
 
 void initialiseSpeciesParams(MSEBoxModel *bm, FILE *llogfp)

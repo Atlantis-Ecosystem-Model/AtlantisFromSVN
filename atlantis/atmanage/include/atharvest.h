@@ -16,7 +16,7 @@ Modelling variables for control of processes within the model
 
 extern int **catchind, **BoxKeyMap, *MPAKeyMap, *checkedbox;
 
-extern double ***p_fishi, **k_cover, ***Effort_vdistrib, **CatchSum, ****TACchange,
+extern double ***p_fishi, **k_cover, ***Effort_vdistrib, **CatchSum, **OldCatchSum, ****TACchange,
 	****Qchange, ****DISCRDchange, ****p_fish_origi, ****mFCchange, ***SELchange,
 	***EFFORTchange, ***Pchange, ***MPAchange, ***SWEPTchange, **FC_hdistrib, **effort_scale,
 	***selectivity, ***Effort_hdistrib,***CAPchange,**origEffort_vdistrib;

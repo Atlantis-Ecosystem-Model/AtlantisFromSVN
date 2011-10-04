@@ -729,6 +729,9 @@ void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp)
 	for(sp=0; sp<bm->K_num_fished_sp; sp++){
 		spp_id = bm->SPid[sp];
 
+		if(!bm->SP_prms[sp][tac_resetnow_id])
+			continue;
+
 		/* Set some checks */
 		tradeable_quota[sp] = 0;
 		owned_quota = 0;
@@ -1162,7 +1165,7 @@ void  Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp)
 					quotabit = totallowedcatch;
 
 					/* Accounting for catch already taken */
-					totallowedcatch -= bm->TotCumCatch[sp][nf];
+					totallowedcatch -= (bm->TotCumCatch[sp][nf] + bm->TotOldCumCatch[sp][nf]);
 					if(totallowedcatch < 0.0)
 						totallowedcatch = 0.0;
 				}

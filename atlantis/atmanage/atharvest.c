@@ -55,22 +55,25 @@
 			  02-02-2009 Bec Gorton
 			  Fixed a fprintf statement in Fishing_and_Bycatch that was generating a warning.
 
-                13-01-2010 Bec Gorton
-                Updated log messages to match the new code.
+              13-01-2010 Bec Gorton
+              Updated log messages to match the new code.
 
               03-05-2010 Bec Gorton
               Changed the code that calculates the SWEPT_scale value to use the start and period of the current change
               not the previous change. Also added code to insert a new change into the Qchange and mFCChange arrays.
 
-				05-05-2010 Bec Gorton
-				Changed the code that used the mFC value to apply the mFC_scale value before its used. This mFC_scale
-				slot is used to store any scaling that should be applied to implement the broken-stick management strategy.
+			  05-05-2010 Bec Gorton
+			  Changed the code that used the mFC value to apply the mFC_scale value before its used. This mFC_scale
+			  slot is used to store any scaling that should be applied to implement the broken-stick management strategy.
 
-				16-08-2011 Beth Fulton
-				Added DependDiscardsTot so that discards dependent on catch could be represented without the
-				full harvest model being used. ALso added the routines Do_Dependent_Discards(),
-				Calc_Dependent_Discards_For_Species() and Calc_Dependent_Discards_For_Other_Species()
-				to do the calculations
+			  16-08-2011 Beth Fulton
+			  Added DependDiscardsTot so that discards dependent on catch could be represented without the
+			  full harvest model being used. ALso added the routines Do_Dependent_Discards(),
+			  Calc_Dependent_Discards_For_Species() and Calc_Dependent_Discards_For_Other_Species()
+			  to do the calculations
+
+			  03-10-2011 Beth Fulton
+			  Added TotOldCumCatch[sp][n] to deal with multi-year quota contributions
 
 ***************************************************************************************/
 
@@ -229,7 +232,7 @@ void    UpdateTempCatchArray(MSEBoxModel *bm, FILE *llogfp)
 
 	   Also setting up first value of LastCatch to work from.
      */
-	if(bm->dayt < (2.0 * bm->dt)){
+	if(bm->t < (2.0 * bm->dt)){
 		for(k=0; k<bm->K_num_fished_sp; k++){
 			for(n=0; n<bm->K_num_fisheries; n++){
 				for(ij=0; ij<bm->nbox; ij++){
@@ -1788,7 +1791,7 @@ void Fishing_And_Bycatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt,
 			quota = bm->TACamt[spcat][nf][now_id] * kg_2_mg / bm->X_CN;
 			desired_chrt = (int)(bm->SP_FISHERYprms[guildcase][nf][desired_chrt_id]);
 			larger_extant = (int)(bm->SP_FISHERYprms[guildcase][nf][larger_extant_id]);
-			if(bm->flaghighgrading && !mustkeep && (bm->TotCumCatch[sp][nf] > bm->prop_within * quota) && ((chrt < desired_chrt) && (larger_extant)) && (!flagimposecatch))
+			if(bm->flaghighgrading && !mustkeep && ((bm->TotCumCatch[sp][nf] + bm->TotOldCumCatch[sp][nf]) > bm->prop_within * quota) && ((chrt < desired_chrt) && (larger_extant)) && (!flagimposecatch))
 				loadDetFC = 1.0;
 
 			if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){

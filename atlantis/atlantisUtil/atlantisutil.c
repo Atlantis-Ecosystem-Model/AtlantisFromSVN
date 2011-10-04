@@ -83,6 +83,9 @@
 					Added DependDiscardsTot so that discards dependent on catch could be represented without the
 					full harvest model being used
 
+					03-10-2011 Beth Fulton
+					Added TotOldCumCatch and TotOldCumDiscards so that can handle multi-year TAC
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -1876,8 +1879,10 @@ void modelshutdown(MSEBoxModel *bm)
 	i_free3d(bm->TAC_over);
 	d_free1d(bm->TotCumRecCatch);
 	d_free2d(bm->TotCumCatch);
+	d_free2d(bm->TotOldCumCatch);
 	d_free2d(bm->TotCumBiCatch);
 	d_free2d(bm->TotCumDiscards);
+	d_free2d(bm->TotOldCumDiscards);
 	i_free2d(bm->inQuota);
 	if(bm->LeverQueue)
 		d_free3d(bm->LeverQueue);

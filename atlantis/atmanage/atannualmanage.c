@@ -49,6 +49,11 @@
 			 Changed the broken-stick management strategy to store the current mFC scalar (in the new mFC_scale_id slot) instead of directly
 			 applying it to the actual mFC value. Directly applying it mean't that when the stock recovered fishing
 			 never resumed as it was trying to scale up the mFC value which was 0.
+
+			 03-10-2011 Beth Fulton
+			 Added OldCatchSum[sp], TotOldCumCatch[sp][n], TotOldCumDiscards[sp][n],
+			 tac_resetcount_id and tac_resetperiod_id to handle multi-year TAC setting
+
 ******************************************************************************************/
 
 /*  Open library routines */
@@ -117,7 +122,17 @@ void Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp)
 	Report_Annual_Fisheries_Stats(bm,llogfp);
 
 	/* Reset annual catch statistics */
+	bm->OldCatchReset = 0;
 	for(sp=0; sp<bm->K_num_impacted_sp; sp++){
+		if(!bm->bulkTAC || (bm->SP_prms[sp][tac_resetcount_id] >= bm->SP_prms[sp][tac_resetperiod_id])){
+			OldCatchSum[sp][tscocatch_id] = 0;
+			OldCatchSum[sp][tscodiscard_id] = 0;
+			OldCatchSum[sp][tsactcatch_id] = 0;
+			bm->OldCatchReset = 1;
+		}
+		OldCatchSum[sp][tscocatch_id] += CatchSum[sp][tscocatch_id];
+		OldCatchSum[sp][tscodiscard_id] += CatchSum[sp][tscodiscard_id];
+		OldCatchSum[sp][tsactcatch_id] += CatchSum[sp][tsactcatch_id];
 		CatchSum[sp][tscocatch_id] = 0;
 		CatchSum[sp][tscodiscard_id] = 0;
 		CatchSum[sp][tsactcatch_id] = 0;
@@ -244,6 +259,13 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 	/* If only resetting Fs skip ahead now */
 		if(bm->SP_prms[nid][flagFonly_id])
 			continue;
+
+	/* If multiyear TAC and not the correct year continue on */
+		bm->SP_prms[nid][tac_resetnow_id] = 0;
+		if(bm->SP_prms[nid][tac_resetcount_id] < bm->SP_prms[nid][tac_resetperiod_id])
+			continue;
+		bm->SP_prms[nid][tac_resetcount_id] = 0; // Reinitialise the counter if going to reset TAC
+		bm->SP_prms[nid][tac_resetnow_id] = 1;
 
 	/** Make decisions on effort and total quota **/
 	/* Use assessment model output to determine changes needed.
@@ -441,7 +463,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 				if(bm->SP_prms[nid][spconcern_id]){
 					totcatch += bm->TotCumCatch[sp][nf];
 					if(bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (sp < bm->K_num_fished_sp))){
-						totcatch += bm->TotCumDiscards[sp][nf];
+						totcatch += (bm->TotCumDiscards[sp][nf] + bm->TotOldCumDiscards[sp][nf]);
 					}
 				}
 			}
@@ -488,7 +510,14 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 					fprintf(llogfp,"Time: %e, %s RBC: %e, TACbound: %e, TACorig: %e\n", bm->dayt, bm->spNAME[nid], RBC, bm->TACbound, TACorig);
 				}
 			}
+		}
 
+	/* Handle multi-year TAC by multiplying annual allocation by the period of time it is to apply - if bulkTAC (i.e. one TAC to cover tac_reset number of years)
+	 * If instead its a case where its an annual TAC, but only reset the TAC every tac_reset years then don't need the multiplier here
+	 */
+		if(bm->bulkTAC){
+			RBC_scale = (double)(bm->SP_prms[nid][tac_resetperiod_id]);
+			RBC *= RBC_scale;
 		}
 
 	/* When calculating days-at-sea cap resets only include species of concern and species where catch is actually taken */
@@ -501,9 +530,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 			continue;
 		}
 
-	/* FIX - add multi-year quotas */
-
-	/* FIX - dynamic phase out rules needed */
+	/* TODO: dynamic phase out rules needed */
 		for(nf=0; nf<bm->K_num_fisheries; nf++){
 
 		/* Only change management in fisheries where management active */
@@ -598,6 +625,9 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 				bm->SP_FISHERYprms[nid][nf][TACvsMPA_id] = 0;
 			}
 		}
+
+		// Iterate TAC counter (so for multiple years know if next year want to reset TAC (potentially depending on assessments)
+		bm->SP_prms[sp][tac_resetcount_id] += 1.0;
 	}
 
 	/* Set Companion TACs */
@@ -734,6 +764,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 				fprintf(llogfp,"Time: %e, sp %s in %s coTAC = %e (%s-TAC: %e, %s-TAC: %e)\n",
 				bm->dayt, bm->spNAME[nid], bm->fisheryNAME[nf], bm->TACamt[sp][nf][now_id], bm->spNAME[co_sp], bm->TACamt[co_sp][nf][now_id], bm->spNAME[co_sp2], bm->TACamt[co_sp2][nf][now_id]);
 		}
+
 	}
 
 	/* Set for Dan Holland-like Bimonthly trip limits */
@@ -770,10 +801,10 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp)
 	   by scaling the season by the same scalar as stored
 	   in effort_scale.
 
-	   FIX - In Future may want direct seasonal decisions made here.
+	   TODO: In Future may want direct seasonal decisions made here.
 	*/
 
-	/* FIX - Put in decision model for more dynamic alternative management changes */
+	/* TODO: Put in decision model for more dynamic alternative management changes */
 	/** Discards changed **/
 	/** Gear changed - selectivity and swept area **/
 	/** Spatial management changes **/
@@ -1734,6 +1765,12 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 
 	for(k=0; k<bm->K_num_fishedtac_sp; k++){
 		for(n=0; n<bm->K_num_fisheries; n++){
+			if(bm->OldCatchReset){
+				bm->TotOldCumCatch[k][n] = 0; // If just do test above then will fail as will have new TAC setting in between which resets the counters
+			}
+			bm->TotOldCumCatch[k][n] += bm->TotCumCatch[k][n];
+			if(!bm->bulkTAC)
+				bm->TotOldCumCatch[k][n] = 0.0; // As not summing over years, so don't count previous years in cumulative sums
 			bm->TotCumCatch[k][n] = 0.0;
 			bm->TripCatch[k][n] = 0.0;			// Reset here incase economic module not on, but still want the behaviour
 		}
@@ -1756,6 +1793,12 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 			for(b=0; b<bm->nbox; b++){
 				bm->CumDiscards[k][n][b] = 0;
 			}
+			if(bm->OldCatchReset){
+				bm->TotOldCumDiscards[k][n] = 0.0;
+			}
+			bm->TotOldCumDiscards[k][n] += bm->TotCumDiscards[k][n];
+			if(!bm->bulkTAC)
+				bm->TotOldCumDiscards[k][n] = 0.0; // As not summing over years, so don't count previous years in cumulative sums
 			bm->TotCumDiscards[k][n] = 0.0;
 		}
 	}

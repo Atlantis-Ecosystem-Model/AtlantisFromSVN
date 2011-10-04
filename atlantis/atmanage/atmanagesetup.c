@@ -127,6 +127,9 @@
 			Put in warning if no residuals for market (it used to cause a fail in econ code, but now just assumes
 			zero residuals so warning needed here)
 
+			03-10-2011 Beth Fulton
+			Added tac_resetperiod_id read-in and initialised, plus added TotOldCumCatch[sp][nf] and TotOldCumDiscards[sp][nf] to deal with multiyear TAC
+
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -298,9 +301,11 @@ void initManage ( MSEBoxModel *bm, FILE *llogfp )
         bm->TripCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
         bm->TotCumRecCatch = AllocInit1DArrayDouble( bm->K_num_fishedtac_sp, 0.0 );
         bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
+        bm->TotOldCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
         bm->TotCumBiCatch = AllocInit2DArrayDouble(nfleets, bm->K_num_fishedtac_sp, 0.0 );
 		bm->inQuota = AllocInit2DArrayInt(bm->K_num_impacted_sp, nfleets, 0);
 		bm->TotCumDiscards = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
+		bm->TotOldCumDiscards = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
 		return;
     }
 
@@ -1965,8 +1970,10 @@ void managePostLoadArrayAllocation ( MSEBoxModel *bm )
     bm->TripCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
     bm->TotCumRecCatch = AllocInit1DArrayDouble( bm->K_num_fishedtac_sp, 0.0 );
     bm->TotCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
+    bm->TotOldCumCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
     bm->TotCumBiCatch = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
 	bm->TotCumDiscards = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
+	bm->TotOldCumDiscards = AllocInit2DArrayDouble( nfleets, bm->K_num_fishedtac_sp, 0.0 );
 
 	BoxKeyMap = ( int ** ) i_alloc2d ( 2, ncells );
 
@@ -1989,6 +1996,7 @@ void managePostLoadArrayAllocation ( MSEBoxModel *bm )
 
     mFCchange =  AllocInit4DArrayDouble ( 3, mFC_max_num_changes, nfleets, nimpactsp, 0.0 );
 	oldFishEndDay = AllocInit1DArrayDouble( nfleets, 0.0);
+    OldCatchSum = AllocInit2DArrayDouble ( 3, nimpactsp , 0.0);
 
 	bm->POPchange = ( double *** ) d_alloc3d ( 3, POP_max_num_changes, nports );
 	Pchange = AllocInit3DArrayDouble ( 4, P_max_num_changes, nfleets, 0.0 );
@@ -3000,6 +3008,67 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     bm->SP_prms[BDguild_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_BD" );
     bm->SP_prms[MAguild_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_MA" );
 
+    /* Multi-year TAC - time (in years between resets) */
+    bm->SP_prms[FPL_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFPL" );
+    bm->SP_prms[FPS_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFPS" );
+    bm->SP_prms[FPO_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFPO" );
+    bm->SP_prms[FVV_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFVV" );
+    bm->SP_prms[FVS_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFVS" );
+    bm->SP_prms[FVT_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFVT" );
+    bm->SP_prms[FVO_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFVO" );
+    bm->SP_prms[FVB_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFVB" );
+    bm->SP_prms[FMM_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFMM" );
+    bm->SP_prms[FMN_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFMN" );
+    bm->SP_prms[FBP_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFBP" );
+    bm->SP_prms[FDD_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFDD" );
+    bm->SP_prms[FDS_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFDS" );
+    bm->SP_prms[FDB_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFDB" );
+    bm->SP_prms[FDC_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFDC" );
+    bm->SP_prms[FDO_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFDO" );
+    bm->SP_prms[FDE_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFDE" );
+    bm->SP_prms[FDF_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFDF" );
+    bm->SP_prms[FDP_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFDP" );
+    bm->SP_prms[FDM_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFDM" );
+    bm->SP_prms[SHD_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodSHD" );
+    bm->SP_prms[SHC_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodSHC" );
+    bm->SP_prms[SHB_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodSHB" );
+    bm->SP_prms[SHP_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodSHP" );
+    bm->SP_prms[SHR_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodSHR" );
+    bm->SP_prms[SSK_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodSSK" );
+    bm->SP_prms[SB_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodSB" );
+    bm->SP_prms[SP_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodSP" );
+    bm->SP_prms[REP_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodREP" );
+    bm->SP_prms[WDG_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodWDG" );
+    bm->SP_prms[PIN_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodPIN" );
+    bm->SP_prms[WHB_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodWHB" );
+    bm->SP_prms[WHS_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodWHS" );
+    bm->SP_prms[WHT_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodWHT" );
+    bm->SP_prms[ZLguild_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodZL" );
+    bm->SP_prms[BFSguild_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodBFS" );
+    bm->SP_prms[BFDguild_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodBFD" );
+    bm->SP_prms[BFFguild_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodBFF" );
+    bm->SP_prms[BGguild_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodBG" );
+    bm->SP_prms[BMSguild_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodBMS" );
+    bm->SP_prms[BMDguild_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodBMD" );
+    bm->SP_prms[BMLguild_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodBML" );
+    bm->SP_prms[CEPguild_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodCEP" );
+    bm->SP_prms[PWNguild_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodPWN" );
+    bm->SP_prms[BDguild_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodBD" );
+    bm->SP_prms[MAguild_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodMA" );
+
+    int bulk_possible = 0;
+    for(int sp = 0; sp<bm->K_num_impacted_sp; sp++){
+    	// So have a minimum of 1.0 year so when do rescaling for
+    	// quota period in Make_Mgmt_Decisions() don't accidently reset to zero;
+    	if(bm->SP_prms[sp][tac_resetperiod_id] < 1.0)
+    		bm->SP_prms[sp][tac_resetperiod_id] = 1.0;
+    	bm->SP_prms[sp][tac_resetcount_id] = 1.0; // So will go off in the first year if annual quotas
+    	if(bm->SP_prms[sp][tac_resetperiod_id] > 1.0){
+    		bulk_possible = 1;
+    	}
+    }
+    if(!bulk_possible)
+    	bm->bulkTAC = 0;
 
     /* Identification of species of concern */
     counter = bm->K_num_impacted_sp;
@@ -3145,6 +3214,7 @@ void freeFishery ( MSEBoxModel *bm )
     d_free2d ( k_cover );
     d_free2d ( mEff );
     d_free1d ( oldFishEndDay );
+    d_free2d ( OldCatchSum );
     d_free3d ( p_fishi );
     d_free4d ( p_fish_origi );
     d_free3d ( Pchange );
