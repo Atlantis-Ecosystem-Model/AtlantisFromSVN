@@ -155,6 +155,9 @@
 					Added DependDiscardsTot so that discards dependent on catch could be represented without the
 					full harvest model being used
 
+					03-10-2011 Beth Fulton
+					Added bulkTAC, OldCatchSum, TotOldCumCatch, TotOldCumDiscards, tac_resetperiod_id, tac_resetcount_id to deal with multi-year TAC
+
 
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
@@ -2495,8 +2498,11 @@ discards_id
 //#define size_scale_id 158
 #define mStarve_id 159
 #define flageat_id 160
+#define tac_resetcount_id 161
+#define tac_resetperiod_id 162
+#define tac_resetnow_id 163
 
-#define tot_prms 161 // total params
+#define tot_prms 164 // total params
 
 
 /* Scaling indices */
@@ -4096,7 +4102,8 @@ typedef struct
 
 							     and targeting of trips */
 	double *TotCumRecCatch;	  /**< Total cumulative recreational catch over the entire region (or stock) */
-	double **TotCumCatch;	  /**< Total cumulative catch over the entire region (or stock) */
+	double **TotOldCumCatch;  /**< Total cumulative catch over the entire region (or stock) for previous year(s) */
+	double **TotCumCatch;	  /**< Total cumulative catch over the entire region (or stock) for current year */
 	double **TotCumBiCatch;	  /**< Total cumulative bimonthly catch over the entire region (or stock) - per fishery */
 	double **TripCatch;       /**< Total catch taken in this trip - mainly for economically driven effort model */
 	double *totcatch;		  /**< Total catch per species in local box - for output storage */
@@ -4104,6 +4111,7 @@ typedef struct
 							     conditioning fisheries effort allocation and targeting of trips */
 	double *totdiscards;	  /**< Total discards per species in local box - for output storage */
 	double **TotCumDiscards;	  /**< Total cumulative discards over the entire region (or stock) - per fishery */
+	double **TotOldCumDiscards;	  /**< Total cumulative discards over the entire region (or stock) - per fishery for the previous year(s)*/
 	double *totinitpop;		  /**< Array of overall (per species) virgin biomasses */
 	double *totfishpop;		  /**< Current per species biomasses */
 	double *totOldEffort;	  /**< Array of previous effort levels (for use when
@@ -4145,6 +4153,9 @@ typedef struct
 	double  RBCalpha;		  /* Controlling coefficient in tier 4 harvest rule */
 	double  TAC_crit_change;  /* Proportional change before worth making TAC shift */
 	int do_MSY;				  /* Whether doing MSY related management for any species or not */
+	int bulkTAC;			  /* Whether multi-year TACs are one total for the entire period or if
+								 it is annual quota to track just not doing an assessment for x years */
+	int OldCatchReset;		  /* Whether need to reset the OldCatchSum and TotOldCumCatch arrays */
 
 	double  highgrade_thresh; /**< High grading catch composition threshold (if age class typically
 							     makes up less than this proportion of the catch then discard it

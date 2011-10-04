@@ -87,6 +87,7 @@ void outputManageData(MSEBoxModel *bm, FILE *fp)
 
 		//CatchSum = AllocInit2DArrayDouble ( 3, nimpactsp , 0.0);
 		output2DArray(fp, CatchSum, 3, nimpactsp, "CatchSum");
+		output2DArray(fp, OldCatchSum, 3, nimpactsp, "OldCatchSum");
 
 		//oldFishEndDay = AllocInit1DArrayDouble( nfleets, 0.0);
 		output1DArray(fp, oldFishEndDay, nfleets, "oldFishEndDay");
