@@ -3009,6 +3009,8 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     bm->SP_prms[MAguild_id][coType_id] = readFCValue ( bm->ecotest, infile, integer_check, "coType_MA" );
 
     /* Multi-year TAC - time (in years between resets) */
+    bm->bulkTAC = readFCValue ( bm->ecotest, infile, integer_check, "bulkTAC" );
+
     bm->SP_prms[FPL_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFPL" );
     bm->SP_prms[FPS_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFPS" );
     bm->SP_prms[FPO_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodFPO" );
