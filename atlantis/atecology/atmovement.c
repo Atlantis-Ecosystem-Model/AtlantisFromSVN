@@ -1310,10 +1310,11 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								 For animals (e.g. dolphins) where stay with mother
 								 until mature have the juveniles stay with mother via
 								 basing their allocation on that of the older age group(s) */
-								if ((flagmother > 0) && (n < age_mat))
+								if ((flagmother > 0) && (n < age_mat)){
 									newden[sp][n][k][ij] = spawnmove * vertdistrib * roc[ij][age_mat] / (totroc[age_mat] + small_num);
-								else
+								}else{
 									newden[sp][n][k][ij] = spawnmove * vertdistrib * roc[ij][n] / (totroc[n] + small_num);
+								}
 								newden[sp][n][k][ij] = max(1.0, (spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
 										+ currentden[sp][n][k][ij];
 
@@ -1361,7 +1362,6 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									}
 								}
 
-								fprintf(llogfp, "sticky_ddepend: sp:%d:%d box-%d:%d, flagmother = %d, spawnmove = %.20e, vertdistrib = %.20e, newden[sp][n][k][ij] = %.20e, k_roc_food = %.20e\n", sp, n, ij, k, flagmother, spawnmove, vertdistrib, newden[sp][n][k][ij], k_roc_food);
 
 								break;
 							case sedentary_move:
@@ -1401,6 +1401,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								break;
 							default:
 								quit("No such ddepend flag value (%d) for %s\n", sp_ddepend_move, FunctGroupArray[sp].groupCode);
+							}
+
+							/* Do a check to see how we are travelling so far */
+							if(newden[sp][n][k][ij]  < 0){
+								quit("Vertebrate movement. Density is less than 0 for group %s, cohort %d in box %d:%d, sp_ddepend_move = %d\n",
+										FunctGroupArray[sp].groupCode, n, ij, k, sp_ddepend_move);
 							}
 
 							if (enviro_depend) {
@@ -1529,8 +1535,18 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								newden[sp][n][k][ij] = newden[sp][n][k][ij] * bm->stock_struct_prop[sp][n][stock_id] / (init_stock_struct_prop[sp][n][stock_id]
 										+ small_num);
 
+
+								if(newden[sp][n][k][ij]  < 0){
+									printf("newDen - %e, stock structure = %e, init stock sturcture = %e\n", newden[sp][n][k][ij], bm->stock_struct_prop[sp][n][stock_id], init_stock_struct_prop[sp][n][stock_id]);
+									quit("Vertebrate movement. Density is less than 0 for group %s, cohort %d in box %d:%d\n", FunctGroupArray[sp].groupCode, n, ij, k);
+								}
+
 								totboxden[n] += newden[sp][n][k][ij];
 
+								if(totboxden[n] < 0)
+								{
+									quit("Total box density is less than 0\n");
+								}
 							}
 						}
 					}
@@ -1547,6 +1563,18 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 //								fprintf(llogfp,"Time: %e %d-%d %s-%d newden: %e, totden: %e\n",
 //									bm->dayt, ij, k, FunctGroupArray[sp].groupCode, n, newden[sp][n][k][ij], totboxden[n]);
 
+							}
+						}
+					}
+				}
+
+				/* Add some checks to make sure our new density is positive */
+				for (ij = 0; ij < bm->nbox; ij++) {
+					if (bm->boxes[ij].type != BOUNDARY) {
+						for (k = 0; k < bm->boxes[ij].nz; k++) {
+
+							if(newden[sp][n][k][ij]  < 0){
+								quit("Vertebrate movement. Density is less than 0 for group %s, cohort %d in box %d:%d\n", FunctGroupArray[sp].groupCode, n, ij, k);
 							}
 						}
 					}
@@ -1763,6 +1791,11 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 							bm->boxes[ij].tr[k][den] = totden[sp][n] * newden[sp][n][k][ij];
 
+							if(bm->boxes[ij].tr[k][den] < 0){
+								printf("%e %s-%d box%d-%d den: %.20e, totden: %.20e, newden: %.20e\n", bm->dayt,
+									FunctGroupArray[sp].groupCode, n, ij, k, bm->boxes[ij].tr[k][den], totden[sp][n], newden[sp][n][k][ij]);
+								quit("Numbers of %s%d in box %d:%d are less than 0 after movement.\n", FunctGroupArray[sp].groupCode, n, ij, k);
+							}
 							/**/
 							if ((bm->newmonth) && (bm->which_check == sp)) {
 								fprintf(llogfp, "END Time: %e %s-%d box%d-%d den: %.20e, totden: %.20e, newden: %.20e\n", bm->dayt,
@@ -1990,7 +2023,6 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	}
 
 	/* Determine the new distribution for the diel vertical migrating invertebrates */
-
 	n = -1;
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE && FunctGroupArray[fgIndex].isVertebrate == FALSE && FunctGroupArray[fgIndex].isMobile == TRUE) {

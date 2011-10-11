@@ -16,6 +16,11 @@ typedef enum
 	BIOMASS
 }GROUP_AGE_TYPES;
 
+
+/**
+ * The different group types that are supported.
+ *
+ */
 typedef enum {
 	BIRD,
 	MAMMAL,
@@ -81,9 +86,7 @@ typedef struct {
     int isSiliconDependant;             /**< If True then silicon is traced for this group */
 	double secondNutrient;
     int    secondNutrientTracerIndex;
-    int preyID;                         /**< This will be removed when the prey code is rewritten to standardise the group index values */
     GROUP_AGE_TYPES groupAgeType;
-
     HABITAT_TYPES habitatType;	               /**< The functional group habitat type */
     GROUP_TYPES groupType;		        /**< If this is a group if inverts then what type of invert is it.
 											This might be changed to allow for vert types if necessary */
@@ -166,15 +169,14 @@ typedef struct {
     double ***SizeDiscard; /**< Sampled discards */
     double ***SizeCaught;
 
-    double *FSPB; /* Spawning ogives for vertebrates */
-    double *scaled_FSPB; /* Spawning ogives for vertebrates */
+    double *FSPB; /* Spawning ogives for vertebrates. This is the original value read in. This is then scaled and then the scaled array is the one that is used. */
+    double *scaled_FSPB; /* Scaled spawning ogives for vertebrates */
     double **grow;			/** Growth in RN and SN of the vertebrates - set in Do_Vertebrate_Living */
 
     /* For the vertebrate eaters, set bounds on juvenile and adult size (upper and lower
 	bounds on structural weight) so can determine which grey groups can fit through
 	their gapes. */
 	int spMinMax[4];
-
 
     double ***AGEnewden;
     double ***agingVERT;
@@ -188,16 +190,16 @@ typedef struct {
 
     /**
      *  The species parameters
-     *  There are two separate arrays here. The majority of parameters are cohort independent. These are stored in speciesParams.
-     *  The params that are defendant are stored in cohortSpeciesParams.  If the group is a age structured biomass group then there are values for adult and juv.
+     *  There are two separate arrays here. The majority of parameters are NOT cohort independent. These are stored in speciesParams.
+     *  The params that are cohort dependant are stored in cohortSpeciesParams.  If the group is a age structured biomass group then there are values for adult and juv.
      *  Otherwise (age structured and biomass groups) only one value is stored per group and it is stored in the cohort = 0 position.
      *
      * */
     double *speciesParams;
     double **cohortSpeciesParams;
 
-    double **preyEaten;			/** Prey eaten in each habitat type */
-    double ***preyEatenGlobal;
+    long double **preyEaten;			/** Prey eaten in each habitat type */
+    long double ***preyEatenGlobal;
 
     /**
      * The array that is used to store information about which groups eat what and where.
@@ -211,8 +213,8 @@ typedef struct {
     /* Clearance and max growth rates. */
     double *SP_C;
     double *SP_C_per_day;
-    double *mum;			 		/**<Max growth rate */
-    double *mum_per_day;			 /**<Primary producer growth */
+    double *mum;			 		 /** Max growth rate */
+    double *mum_per_day;			 /** Primary producer growth */
     double *scaled_mum;
 
     double *dead; 			/* Death due to fishing. Need to list units*/
@@ -222,7 +224,7 @@ typedef struct {
     double ***distrib_VERTICAL;
 
     double *CLEAR;			/** Clearance rate */
-    double *GrazeLive;		/** Biomass of live prey */
+    long double *GrazeLive;		/** Biomass of live prey */
 
 }FunctionalGroupStruct;
 FunctionalGroupStruct *FunctGroupArray;

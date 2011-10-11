@@ -751,44 +751,46 @@ static void Read_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		switch (FunctGroupArray[guild].groupAgeType) {
-		case BIOMASS:
-			if(FunctGroupArray[guild].isImpacted == TRUE){
+		if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+			switch (FunctGroupArray[guild].groupAgeType) {
+			case BIOMASS:
+				if(FunctGroupArray[guild].isImpacted == TRUE){
 
-				// Read the data into a temp array.
-				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Group_Habitat_Preference", attributeGroup, no_checking, FunctGroupArray[guild].groupCode, &values,
-						bm->K_num_cover_types) == FALSE) {
-					quit("Error: Unable to find parameter Group_Habitat_Preference/%s in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
-				}
+					// Read the data into a temp array.
+					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Group_Habitat_Preference", attributeGroup, no_checking, FunctGroupArray[guild].groupCode, &values,
+							bm->K_num_cover_types) == FALSE) {
+						quit("Error: Unable to find parameter Group_Habitat_Preference/%s in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+					}
 
-				for (b = 0; b < bm->K_num_cover_types; b++) {
-					bm->HABITATlike[guild][0][b] = values[b];
-					bm->HABITATlike[guild][1][b] = values[b];
+					for (b = 0; b < bm->K_num_cover_types; b++) {
+						bm->HABITATlike[guild][0][b] = values[b];
+						bm->HABITATlike[guild][1][b] = values[b];
+					}
+					free(values);
 				}
-				free(values);
+				break;
+			case AGE_STRUCTURED_BIOMASS: /* Intentional follow through */
+			case AGE_STRUCTURED:
+				/* get the species node */
+				sprintf(errorString, "%s/Group_Habitat_Preference/%s", nodeName, FunctGroupArray[guild].groupCode);
+
+				speciesNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeGroup, FunctGroupArray[guild].groupCode);
+				if (speciesNode == NULL)
+					quit("%s attribute group not found.\n", errorString);
+
+				for (cohort = 0; cohort < 2; cohort++) {
+					if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, speciesNode, no_checking, cohortString[cohort], &values,
+							bm->K_num_cover_types) == FALSE) {
+						quit("Error: Unable to find parameter Group_Habitat_Preference/%s/%s in input file %s\n", FunctGroupArray[guild].groupCode,
+								cohortString[cohort], fileName);
+					}
+					for (b = 0; b < bm->K_num_cover_types; b++) {
+						bm->HABITATlike[guild][cohort][b] = values[b];
+					}
+					free(values);
+				}
+				break;
 			}
-			break;
-		case AGE_STRUCTURED_BIOMASS: /* Intentional follow through */
-		case AGE_STRUCTURED:
-			/* get the species node */
-			sprintf(errorString, "%s/Group_Habitat_Preference/%s", nodeName, FunctGroupArray[guild].groupCode);
-
-			speciesNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeGroup, FunctGroupArray[guild].groupCode);
-			if (speciesNode == NULL)
-				quit("%s attribute group not found.\n", errorString);
-
-			for (cohort = 0; cohort < 2; cohort++) {
-				if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, speciesNode, no_checking, cohortString[cohort], &values,
-						bm->K_num_cover_types) == FALSE) {
-					quit("Error: Unable to find parameter Group_Habitat_Preference/%s/%s in input file %s\n", FunctGroupArray[guild].groupCode,
-							cohortString[cohort], fileName);
-				}
-				for (b = 0; b < bm->K_num_cover_types; b++) {
-					bm->HABITATlike[guild][cohort][b] = values[b];
-				}
-				free(values);
-			}
-			break;
 		}
 	}
 	free(nodeName);

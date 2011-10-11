@@ -28,12 +28,12 @@ void ManagementImplementationChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName
 	xmlNodePtr groupingNode;
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Catchability_Change", "Changes in catchability through time", "", "");
 
-	createHarvestFisheryGroupParamXML(bm, fp, fileName, groupingNode, TAC_num_changes_id, "Number of changes of fishing catchability.", "", XML_TYPE_INTEGERARRAY);
+	Create_Harvest_Fishery_Group_ParamXML(bm, fp, fileName, groupingNode, TAC_num_changes_id, "Number of changes of fishing catchability.", "", XML_TYPE_INTEGERARRAY);
 
-	createFishedGroupsChangeXML(bm, fp, fileName, doc, groupingNode, "TACchange", "catchability");
+	Create_Fished_Groups_ChangeXML(bm, fp, fileName, doc, groupingNode, "TACchange", "catchability");
 }
 
-void convertImplementationToXML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
+void Convert_Implementation_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	xmlDocPtr doc;
 	xmlNodePtr rootnode;
 	FILE *fp;
@@ -59,7 +59,7 @@ void convertImplementationToXML(MSEBoxModel *bm, char *fileName, char *outputFil
 	ManagementImplementationChangeXML(bm, fp, fileName, doc, rootnode);
 
 	/* Save to the output file */
-	xmlSaveFile(outputFileName, doc);
+	xmlSaveFormatFile(outputFileName, doc, 1);
 	xmlFreeDoc(doc);
 	fclose(fp);
 

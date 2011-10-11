@@ -315,6 +315,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 					for (k = 0; k < bm->K_num_stocks_per_sp; k++) {
 						totrec += VERTembryo[sp][k];
 						totrecold += VERTembryoOld[sp][k];
+
 					}
 					if (totrec || totrecold) {
 						fprintf(llogfp, "%s has %e (%e + %e old) larvae in watercolumn - spawndate: %d, settledate: %d (wrap: %d)\n",

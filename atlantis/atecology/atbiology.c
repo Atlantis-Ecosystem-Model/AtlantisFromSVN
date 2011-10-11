@@ -274,14 +274,14 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	int totfluxout = bm->K_num_tot_sp + num_nut_flux_id; // Extra entries for nutrient fluxes
 
 	/** Allocate memory to store all of the box layer information */
-	boxLayerInfo->NutsProd = Util_Alloc_Init_2D_Double(K_num_global_nonliving, epi_id, 0.0);
-	boxLayerInfo->NutsProdGlobal = Util_Alloc_Init_3D_Double(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
-	boxLayerInfo->NutsLost = Util_Alloc_Init_2D_Double(K_num_global_nonliving, epi_id, 0.0);
-	boxLayerInfo->NutsLostGlobal = Util_Alloc_Init_3D_Double(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
-	boxLayerInfo->DetritusProd = Util_Alloc_Init_2D_Double(K_num_global_nonliving, epi_id, 0.0);
-	boxLayerInfo->DetritusProdGlobal = Util_Alloc_Init_3D_Double(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
-	boxLayerInfo->DetritusLost = Util_Alloc_Init_2D_Double(K_num_global_nonliving, epi_id, 0.0);
-	boxLayerInfo->DetritusLostGlobal = Util_Alloc_Init_3D_Double(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
+	boxLayerInfo->NutsProd = Util_Alloc_Init_2D_Long_Double(K_num_global_nonliving, epi_id, 0.0);
+	boxLayerInfo->NutsProdGlobal = Util_Alloc_Init_3D_Long_Double(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
+	boxLayerInfo->NutsLost = Util_Alloc_Init_2D_Long_Double(K_num_global_nonliving, epi_id, 0.0);
+	boxLayerInfo->NutsLostGlobal = Util_Alloc_Init_3D_Long_Double(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
+	boxLayerInfo->DetritusProd = Util_Alloc_Init_2D_Long_Double(K_num_global_nonliving, epi_id, 0.0);
+	boxLayerInfo->DetritusProdGlobal = Util_Alloc_Init_3D_Long_Double(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
+	boxLayerInfo->DetritusLost = Util_Alloc_Init_2D_Long_Double(K_num_global_nonliving, epi_id, 0.0);
+	boxLayerInfo->DetritusLostGlobal = Util_Alloc_Init_3D_Long_Double(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
 
 	/** Allocate storage for the local copies of the tracers and flux values */
 	boxLayerInfo->localWCTracers = Util_Alloc_Init_1D_Double(2 * numwcvar + numepivar, 0.0);
@@ -588,14 +588,14 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	free3d(boxLayerInfo->DebugInfo);
 	free3d(boxLayerInfo->DebugFluxInfo);
 
-	free2d(boxLayerInfo->NutsProd);
-	free3d(boxLayerInfo->NutsProdGlobal);
-	free2d(boxLayerInfo->NutsLost);
-	free3d(boxLayerInfo->NutsLostGlobal);
-	free2d(boxLayerInfo->DetritusProd);
-	free3d(boxLayerInfo->DetritusProdGlobal);
-	free2d(boxLayerInfo->DetritusLost);
-	free3d(boxLayerInfo->DetritusLostGlobal);
+	d_free2longd(boxLayerInfo->NutsProd);
+	d_free3longd(boxLayerInfo->NutsProdGlobal);
+	d_free2longd(boxLayerInfo->NutsLost);
+	d_free3longd(boxLayerInfo->NutsLostGlobal);
+	d_free2longd(boxLayerInfo->DetritusProd);
+	d_free3longd(boxLayerInfo->DetritusProdGlobal);
+	d_free2longd(boxLayerInfo->DetritusLost);
+	d_free3longd(boxLayerInfo->DetritusLostGlobal);
 
 	free(boxLayerInfo);
 
@@ -702,12 +702,9 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 			unstable_offset = offset_int;
 		}
 	}
-	//
-	//	fprintf(llogfp, "tracerValue = %e, fluxValue = %e\n", tracerValue, fluxValue);
-	//	printf("tracerValue = %e, fluxValue = %e\n", tracerValue, fluxValue);
 
-//	fprintf(bm->logFile, "max_del = %e, ind_unstable_var = %d, tracerValue = %e, fluxValue = %e\n",
-//			max_del, ind_unstable_var, tracerValue, fluxValue);
+	fprintf(bm->logFile, "max_del = %e, ind_unstable_var = %d, tracerValue = %e, fluxValue = %e\n",
+			max_del, ind_unstable_var, tracerValue, fluxValue);
 	/* Set a new time step size */
 	*dtsz = RelTol / max_del;
 
@@ -724,6 +721,7 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 				ind_unstable_var, Varname[ind_unstable_var + unstable_offset], unstable_offset, Varname[ind_unstable_var], tracerValue, fluxValue, bm->dayt,
 				bm->current_box, bm->current_layer);
 
+		printf("Try setting ecotest to '4' in your biology input file. Redo your run and look at the bottom of your log.txt output file\n");
 		fflush(llogfp);
 		Textfile_Dump(bm, llogfp);
 
@@ -846,7 +844,7 @@ static void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *loc
 			localWCTracers[i] = bm->boxes[bm->current_box].tr[bm->current_layer][i];
 		}
 
-		//fprintf(bm->logFile, "%s - bm->atEcologyModule->localTracer[i] = %.20e\n",Varname[i], localWCTracers[i]);
+//		fprintf(bm->logFile, "%s - bm->atEcologyModule->localTracer[i] = %.20e\n",Varname[i], localWCTracers[i]);
 
 		if (!(_finite(localWCTracers[i]))) {
 			quit("Copy_WC_Tracers - day: %e, box: %d, layer: %d %s (%d) localpool set to: %e.\n",
@@ -1058,7 +1056,7 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 		}
 
 		if (verbose > 1)
-			fprintf(llogfp, "dtsz: %.20e, time_left: %e\n", dtsz, time_left);
+			fprintf(llogfp, "dtsz: %e, time_left: %e\n", dtsz, time_left);
 
 		/** Update mortality estimates */
 		Accumulate_Mortality_Estimates(bm, dtsz, llogfp);

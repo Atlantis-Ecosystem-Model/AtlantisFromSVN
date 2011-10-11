@@ -716,25 +716,6 @@ void readFishingGearXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 //	readMPAXML(bm, groupingNode, "MPAEndangered", MPAendangered);
 //	readMPAXML(bm, groupingNode, "MPAOverFished", bm->MPAoverfishedlist);
 //
-////	parseFile(
-////		bm,	fp,
-////		groupingNode,
-////		"MPAEndangered",
-////		"^MPAendangered",
-////		"MPA's imposed when threatened groups trigger spatial management for the fishery. 1.0=fishing allowed, 0.0=no fishing allowed, fractions represent some fishing allowed.",
-////		"",
-////		XML_TYPE_FLOATARRAY, bm->nbox,
-////		createFisheryXMLNodes,	MPAEndangeredXML);
-////
-////	parseFile(
-////		bm,	fp,
-////		groupingNode,
-////		"MPAOverFished",
-////		"^MPAoverfished",
-////		"MPA imposed if a fished judged as overfished has TAC exceeded (like in US style management)",
-////		"",
-////		XML_TYPE_FLOATARRAY, bm->nbox,
-////		createFishedSpeciesXMLNodes, MPAoverfishedXML);
 //
 //}
 

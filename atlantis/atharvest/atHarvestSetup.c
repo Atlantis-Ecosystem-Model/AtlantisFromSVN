@@ -43,6 +43,15 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 	int i, b, nf, sp;
 	char convertedXMLFileName[STRLEN];
 
+	if (!bm->flag_fisheries_on) {
+
+		/* If assessment is on then we do need to read in the fishery definition file */
+		if(do_assess)
+			if (Util_Read_Fisheries_XML(bm, bm->fisheryIfname, logfp) == FALSE)
+				quit("Failed to find Fishery definition file %s\n", bm->fisheryIfname);
+		return;
+	}
+
 	first_data_done = 0;
 	Setup_Fishery_Param_Strings(bm);
 	Allocate_Harvest_Memory(bm);
@@ -51,9 +60,9 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 	if (Util_Read_Fisheries_XML(bm, bm->fisheryIfname, logfp) == FALSE)
 		quit("Failed to find Fishery definition file %s\n", bm->fisheryIfname);
 
-	if (!bm->flag_fisheries_on) {
-		return;
-	}
+//	if (!bm->flag_fisheries_on) {
+//		return;
+//	}
 
 	Open_Harvest_Output_Files(bm);
 	Set_Harvest_Index_Names(bm);
@@ -67,7 +76,7 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 	strcat(convertedXMLFileName, ".xml");
 
 	/* Convert the input file to XML */
-	convertHarvestToXML(bm, bm->fishprmIfname, convertedXMLFileName);
+	Convert_Harvest_To_XML(bm, bm->fishprmIfname, convertedXMLFileName);
 
 	printf("Start reading fisheries parameters from %s.\n", convertedXMLFileName);
 
@@ -255,7 +264,7 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 				sprintf(name, "%s%d_Catch", FunctGroupArray[fgIndex].name, cohort + 1);
 				sprintf(longName, "Catch of age class %d %s", cohort + 1, FunctGroupArray[fgIndex].fullName);
 
-				Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 3, &FunctGroupArray[fgIndex].CatchTracers[cohort], 0, 2, 0);
+				Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "Tonnes", 0, 3, &FunctGroupArray[fgIndex].CatchTracers[cohort], 0, 2, 0);
 			}
 		}
 	}
@@ -268,7 +277,7 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 				sprintf(name, "%s%d_Discards", FunctGroupArray[fgIndex].name, cohort + 1);
 				sprintf(longName, "Discards of age class %d %s", cohort + 1, FunctGroupArray[fgIndex].fullName);
 
-				Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 3, &FunctGroupArray[fgIndex].DiscardTracers[cohort], 0, 2, 0);
+				Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "Tonnes", 0, 3, &FunctGroupArray[fgIndex].DiscardTracers[cohort], 0, 2, 0);
 
 			}
 		}
@@ -285,7 +294,7 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 					sprintf(name, "%s_Catch_FC%d", FunctGroupArray[fgIndex].groupCode, nf + 1);
 					sprintf(longName, "Total catch of %s by fishery %d (%s)", FunctGroupArray[fgIndex].groupCode, nf + 1, FisheryArray[nf].fisheryCode);
 
-					Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 3, &FunctGroupArray[fgIndex].CaughtByFisheryTracers[nf], 0, 2, 0);
+					Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "Tonnes", 0, 3, &FunctGroupArray[fgIndex].CaughtByFisheryTracers[nf], 0, 2, 0);
 				}
 			}
 		}
@@ -300,7 +309,7 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 					sprintf(name, "%s_Discard_FC%d", FunctGroupArray[fgIndex].groupCode, nf + 1);
 					sprintf(longName, "Total discards of %s by fishery %d (%s)", FunctGroupArray[fgIndex].groupCode, nf + 1, FisheryArray[nf].fisheryCode);
 
-					Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 3, &FunctGroupArray[fgIndex].DiscardedByFisheryTracers[nf], 0, 2, 0);
+					Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "Tonnes", 0, 3, &FunctGroupArray[fgIndex].DiscardedByFisheryTracers[nf], 0, 2, 0);
 				}
 			}
 		}
@@ -311,7 +320,7 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 			sprintf(name, "Tot_%s_Catch", FunctGroupArray[fgIndex].groupCode);
 			sprintf(longName, "Total catch of %s", FunctGroupArray[fgIndex].fullName);
 
-			Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 1, &FunctGroupArray[fgIndex].totCatchTracer, 0, 2, 0);
+			Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "Tonnes", 0, 1, &FunctGroupArray[fgIndex].totCatchTracer, 0, 2, 0);
 		}
 	}
 	/* The total REC catch tracer */
@@ -320,7 +329,7 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 			sprintf(name, "Tot_%s_RecCatch", FunctGroupArray[fgIndex].groupCode);
 			sprintf(longName, "Total recreational catch of %s", FunctGroupArray[fgIndex].fullName);
 
-			Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 1, &FunctGroupArray[fgIndex].totRecCatchTracer, 0, 2, 0);
+			Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "Tonnes", 0, 1, &FunctGroupArray[fgIndex].totRecCatchTracer, 0, 2, 0);
 		}
 	}
 	/* The total Discards catch tracer */
@@ -329,7 +338,7 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 			sprintf(name, "Tot_%s_Discards", FunctGroupArray[fgIndex].groupCode);
 			sprintf(longName, "Total discards of %s", FunctGroupArray[fgIndex].fullName);
 
-			Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 1, &FunctGroupArray[fgIndex].totDiscardsTracer, 0, 2, 0);
+			Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "Tonnes", 0, 1, &FunctGroupArray[fgIndex].totDiscardsTracer, 0, 2, 0);
 		}
 	}
 
@@ -344,7 +353,7 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 			sprintf(longName, "Total effort of fishery %d (%s)", FCindex + 1, FisheryArray[nf].fisheryCode);
 			FCindex++;
 		}
-		Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 1, &FisheryArray[nf].totalEffortTracer, 0, 2, 0);
+		Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "Days", 0, 1, &FisheryArray[nf].totalEffortTracer, 0, 2, 0);
 	}
 	/* The average catch tracer */
 	FCindex = 0;

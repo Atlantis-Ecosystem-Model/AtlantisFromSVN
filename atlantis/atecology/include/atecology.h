@@ -227,7 +227,7 @@ extern double ***linkageSEDDetritusFlux;
  */
 
 /* For setup */
-void convertBiolToXML(MSEBoxModel *bm, char *fileName, char *outputFileName);
+void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 int Read_Biology_Parameters(MSEBoxModel *bm, char *filename);
 int Read_Biology_Stock_Parameters(MSEBoxModel *bm, char *filename);
 

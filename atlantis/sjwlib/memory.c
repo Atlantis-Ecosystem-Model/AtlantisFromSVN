@@ -29,7 +29,7 @@
 #include "sjwlib.h"
 #include <string.h>
 
-int checkMemory = 0;
+int checkMemory = 1;
 
 /** Allocate and clear a 1d array of double values.
  *

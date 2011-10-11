@@ -36,6 +36,13 @@ int Util_Read_Fisheries_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 	int fisheryIndex, numFisheries;
 	xmlNodePtr fisheryNode;
 
+	if(strlen(fileName) == 0){
+		fprintf(
+					stderr,
+					"\n\nERROR. Util_Read_Fisheries_XML: Trying to read in the fishery information, but no file was provided.\n\n");
+			Util_Usage();
+			exit(-1);
+	}
 	if (strstr(fileName, ".csv") != NULL) {
 		fprintf(
 				stderr,

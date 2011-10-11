@@ -459,7 +459,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		strcat(convertedXMLFileName, ".xml");
 
 		/* Convert the input file to XML */
-		convertBiolToXML(bm, biologyfile, convertedXMLFileName);
+		Convert_Biol_To_XML(bm, biologyfile, convertedXMLFileName);
 	}else{
 		sprintf(convertedXMLFileName, "%s", biologyfile);
 	}
@@ -703,7 +703,8 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if ((sp == bm->move_check) && (FunctGroupArray[sp].sp_geo_move == TRUE)) {
 				for (b = 0; b < bm->nbox; b++) {
-					for (k = 0; k < FunctGroupArray[sp].speciesParams[num_migrate_id]; k++) {
+					//for (k = 0; k < FunctGroupArray[sp].speciesParams[num_migrate_id]; k++) {
+						for(k=0; k<3; k++){
 						for (i = 0; i < 2; i++) {
 							fprintf(llogfp, "MigIO%s-%d-%d-%d %e\n", FunctGroupArray[sp].groupCode, k, i, b, MigIOBox[b][k][i][sp]);
 						}
@@ -1351,6 +1352,9 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 									if (bm->boxes[ij].tr[k][rn] > sizeMinMax[max_RN_id])
 										sizeMinMax[max_RN_id] = bm->boxes[ij].tr[k][rn];
 								}
+
+
+
 								/**/
 								if (bm->debug && ((bm->debug > debug_stock) && ((sp == bm->which_check) || (sp > bm->K_num_tot_sp)))) {
 									fprintf(llogfp, "%s box%d-%d, SN-%d: %e RN-%d %e DEN-%d %e\n", FunctGroupArray[sp].groupCode, ij, k, n,
@@ -1360,6 +1364,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 							}
 						}
 					}
+
 
 					for (k = 0; k < FunctGroupArray[sp].speciesParams[num_migrate_id]; k++) {
 						bm->totbiom[sp] += MigrateIO[sp][mid][k][FSM_id] * (Migration[sp][k][n][DEN_id] * (Migration[sp][k][n][SN_id]
@@ -1406,23 +1411,23 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 					/* Check here to see if numbers are very small */
 					if (flag_sp && sizeMinMax[min_SN_id] < buffer_rounding) {
-						warn("inital size of %s-SN is VERY small: %e;\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_SN_id], n);
-						fprintf(llogfp, "inital size of %s-SN is VERY small: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_SN_id], n);
+						warn("inital size of %s:%d-SN is VERY small: %e;\n", FunctGroupArray[sp].groupCode, n, sizeMinMax[min_SN_id], n);
+						fprintf(llogfp, "inital size of %s:%d-SN is VERY small: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode, n, sizeMinMax[min_SN_id], n);
 					}
 					if (flag_sp && sizeMinMax[min_RN_id] < buffer_rounding) {
-						warn("inital size of %s-RN is VERY small: %e;\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_RN_id], n);
-						fprintf(llogfp, "inital size of %s-RN is VERY small: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_RN_id], n);
+						warn("inital size of %s:%d-RN is VERY small: %e;\n", FunctGroupArray[sp].groupCode, n, sizeMinMax[min_RN_id], n);
+						fprintf(llogfp, "inital size of %s:%d-RN is VERY small: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode, n, sizeMinMax[min_RN_id], n);
 					}
 
 					/* Use 10000 to arbitrate the check here as numbers involved
 					 are huge when dealing with MAXDOUBLE */
 					if (flag_sp && sizeMinMax[min_SN_id] > MAXDOUBLE / 3.0) {
-						warn("inital size of %s-SN is VERY large: %e (cohort %d)\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_SN_id], n);
-						fprintf(llogfp, "inital size of %s-SN is VERY large: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_SN_id], n);
+						warn("inital size of %s:%d-SN is VERY large: %e (cohort %d)\n", FunctGroupArray[sp].groupCode,  n, sizeMinMax[min_SN_id], n);
+						fprintf(llogfp, "inital size of %s:%d-SN is VERY large: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode,  n,  sizeMinMax[min_SN_id], n);
 					}
 					if (flag_sp && sizeMinMax[min_RN_id] > MAXDOUBLE / 3.0) {
-						warn("inital size of %s-RN is VERY large: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_RN_id], n);
-						fprintf(llogfp, "inital size of %s-RN is VERY large: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode, sizeMinMax[min_RN_id], n);
+						warn("inital size of %s:%d-RN is VERY large: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode,  n, sizeMinMax[min_RN_id], n);
+						fprintf(llogfp, "inital size of %s:%d-RN is VERY large: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode,  n, sizeMinMax[min_RN_id], n);
 					}
 
 					/* Store final results - including average size for each cohort of species */
@@ -1730,7 +1735,7 @@ void Ecology_Boundary_Check(MSEBoxModel *bm, FILE *llogfp) {
 				for (n = 0; n < bm->ntracer; n++) {
 					if (bm->boxes[b].tr[k][n] > 0) {
 						if (strstr(bm->tinfo[n].name, numstr) != NULL) {
-							warn("%s has non zero members in box-%d layer-%d %e\n", bm->tinfo[n].name, b, k, bm->boxes[b].tr[k][n]);
+							//warn("%s has non zero members in box-%d layer-%d %e\n", bm->tinfo[n].name, b, k, bm->boxes[b].tr[k][n]);
 							fprintf(llogfp, "%s has non zero members in box-%d layer-%d %e\n", bm->tinfo[n].name, b, k, bm->boxes[b].tr[k][n]);
 						}
 					}
@@ -1981,7 +1986,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if (FunctGroupArray[i].isVertebrate){
-			FunctGroupArray[i].boxVERTpopratio = Util_Alloc_Init_4D_Double(FunctGroupArray[i].speciesParams[AgeClassSize_id], FunctGroupArray[i].numCohorts, nlayer, ncells, 0.0);
+			FunctGroupArray[i].boxVERTpopratio = Util_Alloc_Init_4D_Double((int)FunctGroupArray[i].speciesParams[AgeClassSize_id], FunctGroupArray[i].numCohorts, nlayer, ncells, 0.0);
 		}
 	}
 
@@ -2113,6 +2118,7 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 						if (totsum != 1.0) {
 							for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
 								bm->tempVERTpopratio[ij][sp][b][i] /= totsum;
+
 							}
 							update_popratio++;
 						}
@@ -2154,6 +2160,7 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 					for (b = 0; b < FunctGroupArray[sp].numCohorts; b++) {
 						for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
 							bm->tempVERTpopratio[stock_id][sp][b][i] = readinpopratio[stock_id][sp][b][i];
+
 							//							if((int)(FunctGroupArray[sp].speciesParams[flag_id])){
 							//								fprintf(bm->logFile, "bm->tempVERTpopratio[%d][%d][%d][%d] = %e\n",stock_id,  sp, b, i, bm->tempVERTpopratio[stock_id][sp][b][i]);
 							//								fprintf(bm->logFile, "readinpopratio[%d][%d][%d][%d] = %e\n", stock_id, sp, b, i, readinpopratio[stock_id][sp][b][i]);

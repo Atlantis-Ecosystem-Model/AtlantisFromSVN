@@ -26,11 +26,11 @@ typedef enum {
 	ATLANTIS_ATTRIBUTE_SUB_GROUP,		/* Attribute grouping ndoe */
 	ATLANTIS_ATTRIBUTE,					/* Attribute value nodes that aren't specifically related to a group */
 	ATLANTIS_GROUP_ATTRIBUTE,			/* Attribute nodes that are linked to a group */
-	ATLANTIS_AGE_CLASS_ATTRIBUTE,
-	ATLANTIS_TEMPORAL_ATTRIBUTE,
-	ATLANTIS_COHORT_ATTRIBUTE,
-	ATLANTIS_FISHERY_ATTRIBUTE,
-	ATLANTIS_FISHERY_GROUP_ATTRIBUTE
+	ATLANTIS_AGE_CLASS_ATTRIBUTE,		/* Attribute associated with an age class */
+	ATLANTIS_TEMPORAL_ATTRIBUTE,		/* Attribute that is related to time, eg season or month */
+	ATLANTIS_COHORT_ATTRIBUTE,			/* Attribute where there is a value per cohort */
+	ATLANTIS_FISHERY_ATTRIBUTE,			/* Attribute associated with a fishery */
+	ATLANTIS_FISHERY_GROUP_ATTRIBUTE	/* Attribute where there is a value per fishery and per group */
 } AtlantisXMLObjectType;
 
 typedef enum {
@@ -38,7 +38,15 @@ typedef enum {
 } AtlantisXMLATTRIBUTES;
 
 typedef enum {
-	XML_TYPE_FLOAT = 0, XML_TYPE_INTEGER = 1, XML_TYPE_BOOLEAN = 2, XML_TYPE_FLOATARRAY = 3, XML_TYPE_INTEGERARRAY = 4, XML_TYPE_LOOKUP = 5, BOOLEANARRAY = 6, XML_TYPE_LOOKUPARRAY = 7, XML_TYPE_STRING = 8
+	XML_TYPE_FLOAT = 0,
+	XML_TYPE_INTEGER = 1,
+	XML_TYPE_BOOLEAN = 2,
+	XML_TYPE_FLOATARRAY = 3,
+	XML_TYPE_INTEGERARRAY = 4,
+	XML_TYPE_LOOKUP = 5,
+	XML_TYPE_BOOLEANARRAY = 6,
+	XML_TYPE_LOOKUPARRAY = 7,
+	XML_TYPE_STRING = 8
 } ATL_XML_ATTRIBUTE_TYPES;
 
 

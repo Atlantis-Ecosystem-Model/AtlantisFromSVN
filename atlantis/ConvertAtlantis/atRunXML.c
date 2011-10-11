@@ -25,6 +25,7 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 	FILE *fp;
 	xmlNodePtr node, lookupNode;
 
+
 	/* Init libxml */
 	xmlInitParser();
 	LIBXML_TEST_VERSION
@@ -173,7 +174,7 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 
 
 	/* Save to the output file */
-	xmlSaveFile(outputFileName, doc);
+	xmlSaveFormatFile(outputFileName, doc, 1);
 	xmlFreeDoc(doc);
 	fclose(fp);
 

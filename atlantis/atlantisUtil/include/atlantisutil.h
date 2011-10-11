@@ -101,18 +101,18 @@ typedef struct {
 	double ***DebugInfo; /**< Array to store debug variable term values */
 	double ***DebugFluxInfo; /**< Array to store debug flux values */
 
-	double **NutsProd; /* Array of nutrients produced in current time-step */
-	double **NutsLost; /* Array of nutrients lost in current time-step */
-	double ***NutsProdGlobal; /* Array of nutrients produced only in it_count == 1
+	long double **NutsProd; /* Array of nutrients produced in current time-step */
+	long double **NutsLost; /* Array of nutrients lost in current time-step */
+	long double ***NutsProdGlobal; /* Array of nutrients produced only in it_count == 1
 
 	 that need to carry through adaptive time-steps */
-	double ***NutsLostGlobal; /**< Array of nutrients lost only in it_count == 1
+	long double ***NutsLostGlobal; /**< Array of nutrients lost only in it_count == 1
 	 that need to carry through adaptive time-steps */
-	double **DetritusProd; /**< Array of detritus produced in latest time-step */
-	double **DetritusLost; /**< Array of detritus lost in latest time-step */
-	double ***DetritusProdGlobal; /**< Array of detritus produced only in it_count == 1
+	long double **DetritusProd; /**< Array of detritus produced in latest time-step */
+	long double **DetritusLost; /**< Array of detritus lost in latest time-step */
+	long double ***DetritusProdGlobal; /**< Array of detritus produced only in it_count == 1
 	 that need to carry through adaptive time-steps */
-	double ***DetritusLostGlobal; /**< Array of detritus lost only in it_count == 1
+	long double ***DetritusLostGlobal; /**< Array of detritus lost only in it_count == 1
 	 that need to carry through adaptive time-steps */
 
 	double *localWCTracers;

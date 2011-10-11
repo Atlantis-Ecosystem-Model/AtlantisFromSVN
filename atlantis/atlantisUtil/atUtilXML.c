@@ -113,7 +113,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_MAX_SPAWN_TEMP", max_spawn_temp_id, "_max_spawn_temp$", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_MIN_SPAWN_SALT", min_spawn_salt_id, "_min_spawn_salt$", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_MAX_SPAWN_SALT", max_spawn_salt_id, "_max_spawn_salt$", no_checking, 1.0, SP_VERTS },
-		{ "FLAG_AGECLASSSIZE", AgeClassSize_id, "_AgeClassSize$", no_checking, 1.0, SP_VERTS },
+		//TODO Change to allow for non integer age sizes.
+		{ "FLAG_AGECLASSSIZE", AgeClassSize_id, "_AgeClassSize$", integer_check, 1.0, SP_VERTS },
 
 		{ "FLAG_KA", KA_id, "^KA_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_KB", KB_id, "^KB_", no_checking, 1.0, SP_VERTS },
@@ -1205,6 +1206,9 @@ static double *Parse_Into_Array(char *fileName, char *paramName, char *valueStr,
 	char *varStr;
 	char seps[] = " ,\t";
 	double val, lastval;
+	char *valueCopy = (char *)malloc(sizeof(char) *STRLEN);
+
+	valueCopy  = strcpy(valueCopy, valueStr);
 
 
 	// Read in value until size is reached.
@@ -1230,7 +1234,8 @@ static double *Parse_Into_Array(char *fileName, char *paramName, char *valueStr,
 		} else {
 
 			if (sscanf(varStr, "%lf", &val) != 1) {
-				quit("Error: Reading parameter %s - No numeric values in string %s\n", paramName, varStr);
+
+				quit("Error: Reading parameter %s - \nNo numeric values in string %s, value index %d\n", paramName, valueCopy, i);
 			}
 			// A single value was located, so populate the array */
 			values[i] = val;
@@ -1239,6 +1244,7 @@ static double *Parse_Into_Array(char *fileName, char *paramName, char *valueStr,
 	}
 
 	free(valueStr);
+	free(valueCopy);
 	/* Check the data is of the correct type */
 	if (Check_Input_Array(&values, size, entry_type, paramName))
 		return values;

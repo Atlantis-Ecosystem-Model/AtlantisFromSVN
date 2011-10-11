@@ -697,7 +697,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 			/* Print out diagnostic values */
 			Print_Eat_Diagnostics(bm, llogfp, guild, habitatType, 4);
 			fprintf(llogfp,
-					"Invert_Consumers_Process %s, eatBiomass = %.20e, - outcome DetritusProd[sed_id][DLdet_id = %.20e, NutsProd[sed_id][NH_id] = %.20e\n",
+					"Invert_Consumers_Process %s, eatBiomass = %.20e, - outcome DetritusProd[sed_id][DLdet_id = %.20Le, NutsProd[sed_id][NH_id] = %.20Le\n",
 					FunctGroupArray[guild].groupCode,eatBiomass, boxLayerInfo->DetritusProd[sed_id][DLdet_id], boxLayerInfo->NutsProd[sed_id][NH_id]);
 		}
 	}
@@ -834,7 +834,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 
 	}
 	if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
-		fprintf(llogfp, "Dinoflag_Process outcome DetritusProd[sed_id][DLdet_id = %.20e\n", boxLayerInfo->DetritusProd[sed_id][DLdet_id]);
+		fprintf(llogfp, "Dinoflag_Process outcome DetritusProd[sed_id][DLdet_id = %.20Le\n", boxLayerInfo->DetritusProd[sed_id][DLdet_id]);
 		Print_Eat_Diagnostics(bm, logfp, guild, habitatType, 1);
 	}
 	return TRUE;
@@ -1155,7 +1155,7 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 
 		if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
 			Print_Eat_Diagnostics(bm, logfp, guild, habitatType, 1);
-			fprintf(llogfp, "Epibenthic_Invert_Process outcome DetritusProd[sed_id][DLdet_id = %.20e, NutsProd[sed_id][NH_id] = %.20e\n",
+			fprintf(llogfp, "Epibenthic_Invert_Process outcome DetritusProd[sed_id][DLdet_id = %.20Le, NutsProd[sed_id][NH_id] = %.20Le\n",
 					boxLayerInfo->DetritusProd[sed_id][DLdet_id], boxLayerInfo->NutsProd[sed_id][NH_id]);
 		}
 
@@ -1213,14 +1213,17 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 		}
 
 		for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-			if (FunctGroupArray[prey].groupType == LG_PHY || FunctGroupArray[prey].groupType == SM_PHY || FunctGroupArray[prey].groupType == DINOFLAG) {
-				Avail(0, boxLayerInfo->localSEDTracers[FunctGroupArray[prey].totNTracers[0]], FunctGroupArray[guild].speciesParams[KDEP_id], &prey_avail);
+			if(FunctGroupArray[prey].speciesParams[flag_id] == TRUE){
 
-				prey_avail = prey_avail * depth_scalar;
+				if (FunctGroupArray[prey].groupType == LG_PHY || FunctGroupArray[prey].groupType == SM_PHY || FunctGroupArray[prey].groupType == DINOFLAG) {
+					Avail(0, boxLayerInfo->localSEDTracers[FunctGroupArray[prey].totNTracers[0]], FunctGroupArray[guild].speciesParams[KDEP_id], &prey_avail);
 
-				/* Update prey availability */
-				PREYinfo[prey][wc_id] = prey_avail;
-				PREYinfo[prey][sed_id] = 0;
+					prey_avail = prey_avail * depth_scalar;
+
+					/* Update prey availability */
+					PREYinfo[prey][wc_id] = prey_avail;
+					PREYinfo[prey][sed_id] = 0;
+				}
 			}
 		}
 
@@ -1276,14 +1279,16 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 	}
 	if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
 		Print_Eat_Diagnostics(bm, logfp, guild, habitatType, 1);
-		fprintf(llogfp, "Sediment_Epi_Other_Process outcome DetritusProd[sed_id][DLdet_id = %.20e, NutsProd[sed_id][NH_id] = %.20e\n",
+		fprintf(llogfp, "Sediment_Epi_Other_Process outcome DetritusProd[sed_id][DLdet_id = %.20Le, NutsProd[sed_id][NH_id] = %.20Le\n",
 				boxLayerInfo->DetritusProd[sed_id][DLdet_id], boxLayerInfo->NutsProd[sed_id][NH_id]);
 	}
 
 	/* reset planktonic groups */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].groupType == LG_PHY || FunctGroupArray[sp].groupType == DINOFLAG || FunctGroupArray[sp].groupType == SM_PHY) {
-			PREYinfo[sp][wc_id] = boxLayerInfo->localWCTracers[FunctGroupArray[sp].totNTracers[0]];
+		if(FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
+			if (FunctGroupArray[sp].groupType == LG_PHY || FunctGroupArray[sp].groupType == DINOFLAG || FunctGroupArray[sp].groupType == SM_PHY) {
+				PREYinfo[sp][wc_id] = boxLayerInfo->localWCTracers[FunctGroupArray[sp].totNTracers[0]];
+			}
 		}
 	}
 

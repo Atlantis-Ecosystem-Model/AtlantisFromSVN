@@ -193,8 +193,10 @@ char *Util_Get_Fishery_Name(MSEBoxModel *bm, int fisheryIndex) {
  * \brief Close the given output file if the given pointer is not null.
  */
 void Util_Close_Output_File(FILE *fp) {
-	if (fp != NULL)
+	if (fp != NULL){
+		fflush(fp);
 		fclose(fp);
+	}
 }
 
 /**

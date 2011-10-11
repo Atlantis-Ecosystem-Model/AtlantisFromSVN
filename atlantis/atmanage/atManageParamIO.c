@@ -903,13 +903,6 @@ void readManagementPerformanceIndicatorsXML(MSEBoxModel *bm, char *fileName, xml
 	bm->sharkcoefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, no_checking, "sharkcoefft");
 
 }
-
-//void FisheriesgearConflictXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
-//
-//	FisheriesNodeXML(bm, parent, str, valueStr,"gear_conflict_");
-//}
-
-
 /*
  * Fishing gear
  */
@@ -934,8 +927,6 @@ void readSpatialManagementXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 		quit("readSpatialManagementXML: Spatial_Management attribute group not found in input file %s.\n", fileName);
 
 	Util_XML_Read_Fishery_Param(bm, fileName, groupingNode, infringe_id);
-
-	//createHarvestParamXML(bm, fp, fileName, groupingNode, infringe_id, "ProportionInfringement", "_infringe", "Infringement (as proportion of uncontrolled effort)", "", XML_TYPE_FLOAT, "0.0");
 
 	readCellMPAStatusXML(bm, fileName, groupingNode);
 

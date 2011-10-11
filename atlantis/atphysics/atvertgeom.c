@@ -216,15 +216,14 @@ void layer_coords(MSEBoxModel *bm, FILE *llogfp)
 void sed_layer_coords(SedModel *sm)
 {
     int k = 0;
-
     for(k=0; k<sm->topk; k++) {
-	sm->gridz[k] = 0.0;
-	sm->dz[k] = 0.0;
+    	sm->gridz[k] = 0.0;
+    	sm->dz[k] = 0.0;
     }
     sm->gridz[sm->topk] = 0.0;
     for(k=sm->topk; k<sm->nz; k++) {
-	sm->gridz[k+1] = sm->gridz[k] - sm->dz[k];
-	sm->cellz[k] = (sm->gridz[k] + sm->gridz[k+1])/2.0;
+    	sm->gridz[k+1] = sm->gridz[k] - sm->dz[k];
+    	sm->cellz[k] = (sm->gridz[k] + sm->gridz[k+1])/2.0;
     }
 }
 

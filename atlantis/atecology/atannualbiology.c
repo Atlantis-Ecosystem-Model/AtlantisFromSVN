@@ -105,7 +105,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 		//fprintf(llogfp, "Spawning and migration dates are sorted out for vertebrates\n");
 	}
 
-	/* Done like this to get the drandom calls in the same order as the orginal code so that i get consistant results */
+	/* Done like this to get the drandom calls in the same order as the orginal code so that we get consistent results */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
 		/* Check that the group is on */

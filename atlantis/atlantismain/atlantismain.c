@@ -144,7 +144,6 @@
 #endif
 
 
-//static void setkill(void);
 static void set_up_vvdistrib(MSEBoxModel *bm);
 static void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm);
 
@@ -372,7 +371,6 @@ int main(int argc, char *argv[]) {
 			/* Do any maturity updating */
 			Ecology_Update_Invert_Cohorts(&bm, logfp);
 			Ecology_Update_Vertebrate_Cohorts(&bm, logfp);
-
 
 			/* Update any scaled values such as growth rates */
 			Ecology_Update_Scaled_Values(&bm);
@@ -1608,9 +1606,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	i_free2d(bm->checkedalready);
 	free2d(dvol);
 	free3d(dtr);
-	i_free1d(bm->nsboxes);
-	i_free1d(bm->nsboxes_other);
-	i_free1d(bm->nsboxes_intense);
+
 
 	free1d(bm->init_scalar);
 	if(bm->estBo)
@@ -1756,7 +1752,6 @@ void modelshutdown(MSEBoxModel *bm) {
 	free2d(bm->Port_distance);
 	free3d(bm->PortContrib);
 	free2d(bm->totPortContrib);
-	i_free1d(bm->reg_season);
 
 	free2d(bm->RecCatch);
 	free3d(bm->RegionalData);
@@ -1776,7 +1771,6 @@ void modelshutdown(MSEBoxModel *bm) {
 	i_free2d(bm->sp_basket);
 
 	i_free3d(bm->TAC_over);
-	free1d(bm->TotCumRecCatch);
 
 	/* Free market arrays */
 	printf("Freeing market arrays\n");

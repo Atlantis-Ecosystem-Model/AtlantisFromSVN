@@ -235,9 +235,9 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 
 	if (bm->K_num_bed_types != 3)
 		quit("Model code currently assumes three types of seabed, rough (reef), flat and soft. Reset K_num_bed_types to 3.\n");
-	if (bm->K_num_cover_types != 10)
-		quit(
-				"Model code currently assumes ten types of benthic habitat (cover): BFS, BFF, BFD, MA, SG, MB, reef, flat, soft, canyon. Reset K_num_cover_types to 10.\n");
+//	if (bm->K_num_cover_types != 10)
+//		quit(
+//				"Model code currently assumes ten types of benthic habitat (cover): BFS, BFF, BFD, MA, SG, MB, reef, flat, soft, canyon. Reset K_num_cover_types to 10.\n");
 
 	bm->DIN_id = bm->K_num_tot_sp;
 

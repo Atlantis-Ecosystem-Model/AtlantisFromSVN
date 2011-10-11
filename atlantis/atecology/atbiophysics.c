@@ -370,6 +370,8 @@ void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox) {
 	if (verbose > 1)
 		printf("Oxygen levels are assessed\n");
 
+	/* Check the oxygen levels are valid at each point */
+
 	/* Identify the current box */
 	bm->current_box = pBox->n;
 
@@ -379,10 +381,15 @@ void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox) {
 
 	O2_bottomH2O = Y1[Oxygen_i];
 
+	if(O2_bottomH2O == 0)
+		quit("Oxygen is zero in bottom layer of box %d\n", pBox->n);
+
 	/* Get value of oxygen in the sediment */
 	ij = pBox->sm.topk;
 	Y2 = (double*) pBox->sm.tr[ij];
 	smLayerThick = -pBox->sm.gridz[ij + 1];
+	if(smLayerThick <= 0)
+		quit("Sediment layer thickness is zero in box %d\n", pBox->n);
 
 	O2_sed = Y2[Oxygen_i];
 
@@ -395,8 +402,10 @@ void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox) {
 
 	O2depth = 2.0 * O2_sed * smLayerThick / (O2_bottomH2O + small_num);
 
-	if (O2depth < 0.0)
+	if (O2depth < 0.0){
 		O2depth = 0.0;
+		warn("Setting oxygen to 0 in box %d\n", pBox->n);
+	}
 
 	if (O2depth > 10.0)
 		O2depth = 10.0;

@@ -132,7 +132,7 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 		strcat(convertedXMLFileName, ".xml");
 
 		/* Convert the input file to XML */
-		convertAssessToXML(bm, bm->assessprmIfname, convertedXMLFileName);
+		Convert_Assess_To_XML(bm, bm->assessprmIfname, convertedXMLFileName);
 	}
 
 	readModelAssessmentParameters(bm, convertedXMLFileName);
@@ -555,6 +555,9 @@ void Assess_Set_Name_ID(MSEBoxModel *bm) {
 /******************** Free assessment arrays ***************************/
 void Assess_Free(MSEBoxModel *bm) {
 
+	i_free1d(bm->nsboxes);
+	i_free1d(bm->nsboxes_other);
+	i_free1d(bm->nsboxes_intense);
 	free2d(detrit_import);
 	free2d(DiscardFate);
 

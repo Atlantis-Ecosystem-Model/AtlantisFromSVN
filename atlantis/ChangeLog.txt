@@ -128,3 +128,8 @@ need for global variables and means that properties can be stored within the fun
 
 19/08/08 Bec Gorton
 Added preyID to the FunctGroup array. 
+
+
+Changes to make:
+
+1. Check to see if all of the tracers in the input netcdf file are required. 

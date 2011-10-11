@@ -339,7 +339,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	/* Convert the input file to XML */
 	/* Read fisheries parameters ***************************************************/
 	printf("Start reading fisheries parameters from %s.\n", convertedXMLFileName);
-	convertManagementToXML(bm, bm->fishprmIfname, convertedXMLFileName);
+	Convert_Management_To_XML(bm, bm->fishprmIfname, convertedXMLFileName);
 
 	Read_Manage_Paramaters(bm, convertedXMLFileName);
 
@@ -1240,6 +1240,9 @@ void Manage_Free(MSEBoxModel *bm) {
 
 		return;
 	}
+
+	i_free1d(bm->reg_season);
+	free1d(bm->TotCumRecCatch);
 
 	free2d(bm->phased_out);
 	free3d(bm->TACamt);

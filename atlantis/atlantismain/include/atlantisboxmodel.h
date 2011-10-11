@@ -161,7 +161,7 @@
 
  15-06-2009 Bec Gorton
  Changed the k_trans value to be a species parameter. The k_trans value is now used for the
- BFS, BFF and BFD values. For the rest of the groups 1.0 is used. parseFileSingleLine is used in convertAtlantis
+ BFS, BFF and BFD values. For the rest of the groups 1.0 is used. Parse_File_Single_Line is used in convertAtlantis
  to create the new XML.
 
  02-07-2009 Bec Gorton
@@ -2040,7 +2040,7 @@ typedef enum {
 #define K_num_manage_indx 4
 
 #define avg_sze_id 0
-#define tot_land_id 1
+#define tot_land_id 1			/* Total fish caught that is being taken to port */
 #define tot_num_caught_id 2
 #define tot_trash_id 3
 #define	gearchange_id 4
@@ -2048,7 +2048,7 @@ typedef enum {
 #define tepkill_id 6
 #define habkill_id 7
 #define tot_dayfishing_id 8
-#define overallcpue_id 9
+#define overallcpue_id 9		/* Total landings / tot_day fishing */
 #define sociallike_id 10
 #define realconflict_id 11
 #define sp_comp_id 12

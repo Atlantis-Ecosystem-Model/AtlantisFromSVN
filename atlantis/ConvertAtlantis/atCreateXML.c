@@ -27,70 +27,61 @@
 #include "convertXML.h"
 
 static regmatch_t pmatch[32];
-
 extern char *cohortStrings[];
 
-
-
-//int Check_Params(MSEBoxModel *bm, char *fileName, char *paramName, int checkType, int **guildCheck) {
-//	int sp;
-//
-//	switch (checkType) {
-//	case GENERAL_VERT_MOVEMENT:
-//		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-//			if(FunctGroupArray[sp].)
-//		}
-//		break;
-//	default:
-//		quit("Check_Params - paramType %d not found\n", checkType);
-//		/* Do nothing */
-//		break;
-//
-//	}
-//}
-
-//static int getArrayValues(FILE *fp, char *buf, int length, char *paramName, char *fileName){
-//
-//	int i;
-//	double lastValue, val;
-//	char temp[100];
-//
-//	/* Clear the buffer */
-//	strcpy(buf, "");
-//
-//	// Read in value until size is reached.
-//	for (i=0; i<length; ++i)	{
-//		if(fscanf(fp,"%lf",&val) != 1 )		{
-//			if ( i == 0 ) {
-//				printf("Error: Can't read any array values for %s in file %s\n", paramName, fileName);
-//				return -1;
-//			}
-//			else {
-//				// not enough values - fill remainder with last value */
-//				printf("getArrayValues: Filling to end of array %s with last value, %f (thought the array should be %d long)\n",
-//						paramName, lastValue, length);
-//				for(; i<length; ++i){
-//					strcat(buf, " ");
-//					sprintf(temp, "%lf", lastValue);
-//					strcat(buf, temp);
-//				}
-//				 break;
-//			}
-//		}
-//		else {
-//			// A single value was located, so populate the array */
-//			if(i > 0)
-//				strcat(buf, " ");
-//			sprintf(temp, "%lf", val);
-//			strcat(buf, temp);
-//			lastValue = (double)val;
-//		}
-//	}
-//	printf("%s '%s'\n", paramName, buf);
-//	return TRUE;
-//}
-
-xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr cur, char *tag, char *regEx, char *comment, char *units, int type, int length,
+static void Get_Next_Line(MSEBoxModel *bm, FILE *inputFP, char *buf){
+	while(1){
+		if(fgets(buf, STRLEN, inputFP) != NULL){
+			trim(buf);
+			if(buf[0] == '\n')
+				continue;
+			if(strlen(buf) > 0)
+				return;
+		}
+	}
+}
+/**
+ *
+ * 	If the initFP is not null then this function will call the initFP function to create a new attribute node. If the initFP is null
+ * 	then it is assumed the parent node for all the children nodes that will be created is the given cur node.
+ *
+ * 	This function will then read through the input file and search for all parameter lines (not starting with a comment or space) that
+ * 	match the given regular expression. The next line is then read in, this is the line that contains the data values, and then the
+ * 	newNode, the variable name and the data buffer are passed to the given funtion for processing.
+ *
+ * 	This is generally used to parse input parameters that look like:
+ *
+ * 	VERTday_CEP      5
+ *	0.3 0.3 0.2 0.1 0.1
+ *
+ *	VERTnight_CEP    5
+ *	0.1 0.1 0.2 0.4 0.2
+ *
+ *	VERTday_PWN      5
+ *	0.5 0.5 0.0 0.0 0.0
+ *
+ * 	VERTnight_PWN    5
+ *	0.5 0.5 0.0 0.0 0.0
+ *
+ * And turn them into XML that looks like:
+ *
+ * 	<Attribute AttributeName="VerticalDistribution" AttributeDescription="Vertical Distribution" AttributeType="FloatArray" ArrayLength="5">
+ * 		<GroupValue GroupName="CEP">
+ *			<TemporalValue AttributeName="day" AttributeValue="0.3 0.3 0.2 0.1 0.1 "/>
+ *			<TemporalValue AttributeName="night" AttributeValue="0.1 0.1 0.2 0.4 0.2 "/>
+ *		</GroupValue>
+ *		<GroupValue GroupName="PWN">
+ *			<TemporalValue AttributeName="day" AttributeValue="0.5 0.5 0.0 0.0 0.0"/>
+ *			<TemporalValue AttributeName="night" AttributeValue="0.5 0.5 0.0 0.0 0.0"/>
+ *		</GroupValue>
+ * 	</Attribute>
+ *
+ * 	The call for this would be :
+ * 	Parse_File(bm, fp, fileName, groupingNode, "VerticalDistribution", "^VERTday|^VERTnight", "Vertical Distribution", "", XML_TYPE_FLOATARRAY,
+ * 		bm->wcnz, TRUE, InitVertDistributionXML, VERTXMLFunction);
+ *
+ */
+xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr cur, char *tag, char *regEx, char *comment, char *units, int type, int length,
 		int required, void(*initFP)(MSEBoxModel *bm, xmlNodePtr parent), void(*fp)(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str,
 				char *valueStr)) {
 
@@ -104,13 +95,17 @@ xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr 
 	regex_t regBuffer;
 
 	at_compileRegExpression(&regBuffer, regEx);
+
+	/* Set up the length string */
 	if (length > 0)
 		sprintf(lengthStr, "%d", length);
 	else
 		strcpy(lengthStr, "");
 
+	/* Set the file back to the start */
 	fseek(inputFP, 0L, 0);
 
+	/* if we have an initFP call that to set up the parent XMl node else use the 'cur' one given */
 	if (initFP != NULL) {
 		newnode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, cur, tag, comment, units, "");
 		initFP(bm, newnode);
@@ -118,6 +113,7 @@ xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr 
 		newnode = cur;
 	}
 
+	/* Now loop through the file and find all matches to the given regular expression */
 	while (fgets(buf, STRLEN, inputFP) != NULL) {
 		strcpy(tempBuf, buf);
 		ch = tempBuf[0];
@@ -128,17 +124,19 @@ xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr 
 		if ((ch != '#') && (ch != ' ') && (ch != '\n') && (ch != '\t')) {
 			/* it's a parameter line */
 
-			//printf("buf = %s", tempBuf);
-			// Get the first token in the line.
+			/* Get the first token in the line. */
 			varStr = strtok(tempBuf, seps);
 
+			/* Does it match the regular expression given */
 			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
-				// Get the next line.
-				//getArrayValues(inputFP, buf, length, varStr, fileName);
-				fgets(buf, STRLEN, inputFP);
-
-				//printf("buf = %s\n", buf);
-
+				/* Get the next line - this contains the values array */
+				//fgets(buf, STRLEN, inputFP);
+				//printf("varStr = %s\n",varStr);
+				Get_Next_Line(bm, inputFP, buf);
+				trim(buf);
+				if(strlen(buf) == 0){
+					quit("ERROR: No value found in input file %s for parameter %s\n", fileName, tag);
+				}
 				fp(bm, fileName, newnode, varStr, buf);
 				found = TRUE;
 			}
@@ -146,16 +144,40 @@ xmlNodePtr parseFile(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr 
 	}
 	regfree(&(regBuffer));
 
+	/* Check to see if we found what we were looking for, if not and it was required spit the dummy and quit */
 	if (!found && required)
 		quit("ParseFile %s not found in file %s. Regex = %s\n", tag, fileName, regEx);
 
+	/* Set some properties of the XML node */
 	Util_XML_Set_Node_Property(newnode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
 	Util_XML_Set_Node_Property(newnode, "ArrayLength", lengthStr);
 
 	return newnode;
 }
 
-xmlNodePtr parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr parent, char *tag, char *regEx, char *comment, char *units, int type,
+/**
+ * The function is very similar to Parse_Line but it assumes the data values are on the same line as the variable name.
+ *
+ * Its useful for instances where we are turning prm parameters like the following:
+ *
+ * 	# Detritus handother deep demersal parameters
+ *	k_trans_BFS 0.001
+ * 	k_trans_BFF 1.0
+ *	k_trans_BFD 1.0
+ *
+ *
+ * 	Into XML like the following:
+ *
+ * 	<Attribute AttributeName="K_TRANS" AttributeDescription="Damping coefficient on rate of detritus transferral by benthic filter feeders" AttributeType="Float" AttributeRecommendedValue="">
+ *		<GroupValue GroupName="BFS" AttributeValue="0.001"/>
+ *		<GroupValue GroupName="BFF" AttributeValue="1.0"/>
+ *		<GroupValue GroupName="BFD" AttributeValue="1.0"/>
+ *	</Attribute>
+ *
+ *	This data can then be read in as a species param using Util_XML_Read_Species_Param().
+ *
+ */
+xmlNodePtr Parse_File_Single_Line(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr parent, char *tag, char *regEx, char *comment, char *units, int type,
 		char *recommendedValue, int required, void(*initFP)(MSEBoxModel *bm, xmlNodePtr parent), void(*fp)(MSEBoxModel *bm, char *fileName, xmlNodePtr parent,
 				char *str, char *valueStr)) {
 
@@ -178,6 +200,7 @@ xmlNodePtr parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, char *fileName, x
 		newnode = parent;
 	}
 
+	/* Reset the file pointer back to 0 */
 	fseek(inputFP, 0L, 0);
 
 	while (fgets(buf, buflen, inputFP) != NULL) {
@@ -190,24 +213,31 @@ xmlNodePtr parseFileSingleLine(MSEBoxModel *bm, FILE *inputFP, char *fileName, x
 		if ((ch != '#') && (ch != ' ') && (ch != '\n') && (ch != '\t')) {
 			/* it's a parameter line */
 
-			//printf("buf = %s\n", tempBuf);
-			// Get the first token in the line.
+			/* Get the first token in the line - this is the parameter name */
 			varStr = strtok(tempBuf, seps);
+			/* Get the value token - must get this before we pass to the regular expression as it stuffs up the bufder */
 			valueStr = strtok(NULL, seps);
 
+			/* Check to see if our varStr matches our expression */
 			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
+
+				/* Call the given function pointer to parse the data and add it to the XML DOM */
 				fp(bm, fileName, newnode, varStr, valueStr);
 				found = TRUE;
 			}
 		}
 	}
+
+	/* Quit if we needed to find a match and we didn't */
 	if (found == FALSE && required == TRUE)
 		quit("Could not find any lines to match tag %s, regEx = %s in file %s\n", tag, regEx, fileName);
 
-	regfree(&(regBuffer));
+	/* Set the rest of the node properties */
 	Util_XML_Set_Node_Property(newnode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
 	Util_XML_Set_Node_Property(newnode, "AttributeRecommendedValue", recommendedValue);
 
+	/* Free up the buffer and return the parent node */
+	regfree(&(regBuffer));
 	return newnode;
 }
 
@@ -474,7 +504,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		break;
 	case SP_POP_LIM:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].isInfauna == TRUE || FunctGroupArray[guild].groupAgeType == SED_EP_OTHER || FunctGroupArray[guild].groupAgeType == SED_EP_FF) {
+			if (FunctGroupArray[guild].isInfauna == TRUE || FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType == SED_EP_FF) {
 				if (guildCheck[guild] == FALSE)
 					Print_Species_Param_Error(bm, fileName, paramID, guild);
 			}
@@ -869,8 +899,12 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 }
 
 /**
+ * \bief Create cohort species param XML.
+ *
+ * This function is very similar to the Create_Species_ParamXML function expect that it expects an adult and juv value for each species parameter.
+ *
  */
-xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP, xmlDocPtr doc, xmlNodePtr parent, int paramID, char *comment,
+xmlNodePtr Create_Species_Cohort_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP, xmlDocPtr doc, xmlNodePtr parent, int paramID, char *comment,
 		char *units, int type, char *recommendedValue) {
 	char *speciesStr = NULL;
 	int buflen = STRLEN;
@@ -923,10 +957,8 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 			// Get the first token in the line.
 			varStr = strtok(tempBuf, seps);
 
-			//printf("varStr  = %s\n", varStr);
+			/* Does this match the regular expresion given? */
 			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
-
-				//printf("varStr = %s\n", varStr);
 
 				/* Assume all the values are adult unless a 'j' is found*/
 				cohort = -1;
@@ -970,7 +1002,7 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 
 				}
 
-				// Get the speciesIndex;
+				/* Get the speciesIndex; */
 				speciesIndex = Util_Get_FG_Index(bm, speciesStr);
 
 				/* if this is a juv value and its not an age structured group ignore the value */
@@ -1024,4 +1056,502 @@ xmlNodePtr createSpeciesCohortParamXML(MSEBoxModel *bm, char *fileName, FILE *in
 	Util_XML_Add_Node_Property(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
 	Util_XML_Add_Node_Property(newNode, "AttributeRecommendedValue", recommendedValue);
 	return newNode;
+}
+
+
+
+int Check_Fishery_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID, int *guildCheck) {
+	int guild;
+
+	switch (FisheryGroupParamsArray[index].paramType) {
+	case SP_AGE_STRUCTURED:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].isFished == TRUE && (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType
+					== AGE_STRUCTURED_BIOMASS))
+				if (guildCheck[guild] == FALSE)
+					Print_Fishery_Species_Param_Error(bm, fileName, paramID, guild);
+		}
+		break;
+	case SP_VERTS:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].isVertebrate == TRUE)
+				if (guildCheck[guild] == FALSE)
+					Print_Fishery_Species_Param_Error(bm, fileName, paramID, guild);
+		}
+		break;
+	case SP_FISHED:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].isFished == TRUE)
+				if (guildCheck[guild] == FALSE)
+					Print_Fishery_Species_Param_Error(bm, fileName, paramID, guild);
+		}
+		break;
+
+	default:
+
+		quit("Check_Fishery_Species_Param - no type specified for param %s\n", bm->SP_FISHERYprmsName[paramID]);
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].isFished == TRUE)
+				if (guildCheck[guild] == FALSE)
+					Print_Fishery_Species_Param_Error(bm, fileName, paramID, guild);
+		}
+	}
+	return 0;
+}
+
+/**
+ *
+ * 	\brief Parse the input values for a fishery species parameter and write to the given XML document.
+ *
+ *
+ * 	This is used to parse parameters where there is an array of size K_num_fisheries for each fished species
+ * 	in the model.
+ *
+ *
+ *
+ */
+xmlNodePtr Create_Harvest_Fishery_Group_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr parent, int paramID, char *comment, char *units,
+		int type) {
+	char *speciesStr = NULL;
+	int buflen = STRLEN, guild, index;
+	char ch, buf[STRLEN], seps[] = " ,\t\n";
+	char *varStr;
+	char strPtr[50];
+	char tempBuf[STRLEN];
+	xmlNodePtr newNode;
+	regex_t regBuffer;
+	char lengthStr[200];
+	int *guildCheck = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, FALSE);
+
+	index = Util_XML_Get_Param_Index(FisheryGroupParamsArray, numGroupFisheryParams, paramID);
+
+	if(index == -1){
+		quit("Create_Harvest_Fishery_Group_ParamXML param (%d) not found in the FisheryGroupParamsArray array.\n", paramID);
+	}
+	sprintf(lengthStr, "%d", bm->K_num_fisheries);
+
+	at_compileRegExpression(&regBuffer, FisheryGroupParamsArray[index].regEx);
+	if (verbose > 0)
+		printf("Reading in %s values\n", FisheryGroupParamsArray[index].tag);
+
+	fseek(inputFP, 0L, 0);
+
+	/* Check to see if the parent node already exists
+	 * If not create the new node.
+	 * This allows for cases when we want to pre fill have values in the tree.
+	 * */
+
+	newNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, FisheryGroupParamsArray[index].tag);
+	if (newNode == NULL)
+		newNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, parent, FisheryGroupParamsArray[index].tag, comment, units, "");
+
+	while (fgets(buf, buflen, inputFP) != NULL) {
+
+		strcpy(tempBuf, buf);
+		ch = tempBuf[0];
+
+		if (ch == '#' || !isalpha(ch)) {
+			continue;
+		}
+
+		if ((ch != '#') && (ch != ' ') && (ch != '\n') && (ch != '\t')) {
+			/* it's a parameter line */
+
+			// Get the first token in the line.
+			varStr = strtok(tempBuf, seps);
+
+			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
+				switch (paramID) {
+
+				case sel_id:
+				case flagQchange_id:
+				case q_id:
+				case mFC_id:
+				case flagFchange_id:
+				case flaghabitat_id:
+				case flagescapement_id:
+				case flagF_id:
+				case Ka_escape_id:
+				case Kb_escape_id:
+				case flagdiscard_id:
+				case flagchangeDISCRD_id:
+				case FFCDR_id:
+				case FC_thresh_id:
+				case FC_high_thresh_id:
+				case FCthreshli_id:
+				case k_retain_id:
+				case incidmort_id:
+				case k_waste_id:
+				case p_escape_id:
+				case flagimposecatch_id:
+				case imposecatchstart_id:
+				case imposecatchend_id:
+				case FC_reportscale_id:
+				case trip_lim_id:
+				case co_sp_catch_id:
+				case co_sp_catch2_id:
+				case prop_spawn_close_id:
+				case TAC_id:
+				case FC_case_id:
+				case avail_id:
+					strcpy(strPtr, varStr);
+					speciesStr = strPtr + strlen(bm->SP_FISHERYprmsName[paramID]);
+					break;
+
+				case Q_num_changes_id:
+				case mFC_start_age_id:
+				case mFC_num_changes_id:
+				case DISCRD_num_changes_id:
+				case TAC_num_changes_id:
+				case saleprice_id:
+				case tax_id:
+				case deemedvalue_id:
+					strcpy(strPtr, varStr);
+					(*strstr(strPtr, bm->SP_FISHERYprmsName[paramID])) = '\0';
+					speciesStr = strPtr;
+					break;
+				default:
+					quit("Create_Harvest_Fishery_Group_ParamXML: paramID not found = %d\n", paramID);
+				}
+
+				/* Get the groupCode */
+				guild = Util_Get_FG_Index(bm, speciesStr);
+				if (guild != -1) {
+
+					guildCheck[guild] = TRUE;
+					// Get the next line.
+					fgets(buf, buflen, inputFP);
+					/* Set the group attribute - if the node does not already exist it will be created */
+					Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[guild].groupCode, buf);
+				} else {
+					quit("Create_Harvest_Fishery_Group_ParamXML: SpeciesString not recognised '%s'.\n varStr = %s, bm->SP_FISHERYprmsName[%d] = %s\n", speciesStr,
+							varStr, paramID, bm->SP_FISHERYprmsName[paramID]);
+				}
+			}
+		}
+	}
+
+	/* Check that we found values for all the groups that we should have */
+	Check_Fishery_Species_Param(bm, fileName, index, paramID, guildCheck);
+
+	Util_XML_Set_Node_Property(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+	Util_XML_Set_Node_Property(newNode, "ArrayLength", lengthStr);
+
+	i_free1d(guildCheck);
+	regfree(&(regBuffer));
+
+	return newNode;
+}
+
+
+
+void Print_Fishery_Param_Error(MSEBoxModel *bm, char *fileName, int paramID, int fisheryIndex) {
+	fprintf(stderr, "\n\nERROR: Failed to find fishery parameter %s in file %s for fishery %s\n\n", bm->fisheryParamNAME[paramID], fileName,
+			FisheryArray[fisheryIndex].fisheryCode);
+	fflush(stderr);
+
+	quit("");
+}
+
+int Check_Fishery_Param(MSEBoxModel *bm, char *fileName, int index, int paramID, int *fisheryCheck) {
+	int fishery;
+
+	for (fishery = 0; fishery < bm->K_num_fisheries; fishery++) {
+		if (fisheryCheck[fishery] == FALSE)
+			Print_Fishery_Param_Error(bm, fileName, paramID, fishery);
+	}
+	return 0;
+}
+
+void Print_Fishery_Species_Param_Error(MSEBoxModel *bm, char *fileName, int paramID, int guild) {
+	fprintf(stderr, "\n\nERROR: Failed to find fishery species parameter %s in file %s for guild %s\n\n", bm->SP_FISHERYprmsName[paramID], fileName,
+			FunctGroupArray[guild].groupCode);
+	fflush(stderr);
+	fflush(stdout);
+
+	quit("");
+}
+
+
+/**
+ */
+xmlNodePtr Create_Fishery_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr parent, int paramID, char *comment, char *units, int type,
+		char *recommendedValue) {
+
+	char *fisheryStr = NULL;
+	int buflen = STRLEN;
+	char ch, buf[STRLEN], seps[] = " ,\t\n";
+	char *varStr, *valuestr;
+	char strPtr[50];
+	char tempBuf[STRLEN];
+	xmlNodePtr newNode;
+	regex_t regBuffer;
+	int index;
+	int paramIndex;
+	int *fisheryCheck = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, FALSE);
+
+	paramIndex = Util_XML_Get_Param_Index(FisheryParamsArray, numFisheryParams, paramID);
+
+	at_compileRegExpression(&regBuffer, FisheryParamsArray[paramIndex].regEx);
+
+	if (verbose > 0)
+		printf("Reading in %s values\n", FisheryParamsArray[paramIndex].tag);
+
+	fseek(inputFP, 0L, 0);
+
+	/* Check to see if the parent node already exists
+	 * If not create the new node.
+	 * This allows for cases when we want to pre fill have values in the tree.
+	 * */
+
+	newNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, FisheryParamsArray[paramIndex].tag);
+	if (newNode == NULL)
+		newNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, parent, FisheryParamsArray[paramIndex].tag, comment, units, "");
+
+	while (fgets(buf, buflen, inputFP) != NULL) {
+
+		strcpy(tempBuf, buf);
+		ch = tempBuf[0];
+
+		if (ch == '#') {
+			continue;
+		}
+
+		if (!isalpha(ch)) {
+			continue;
+		}
+
+		if ((ch != '#') && (ch != ' ') && (ch != '\n') && (ch != '\t')) {
+			/* it's a parameter line */
+
+			// Get the first token in the line.
+			varStr = strtok(tempBuf, seps);
+
+			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
+
+				/* Get the speciesName. */
+				switch (paramID) {
+
+				case fisheriesflagactive_id: //Period of activity for fisheries
+					strcpy(strPtr, varStr);
+					fisheryStr = strPtr + strlen(bm->fisheryParamNAME[paramID]);
+					(*strstr(fisheryStr, "day")) = '\0';
+					break;
+				case flagTACpartipcate_id:
+
+					strcpy(strPtr, varStr);
+					fisheryStr = strPtr + strlen(bm->fisheryParamNAME[paramID]);
+					break;
+				case tStart_id: //Start of fishery (e.g. if reproducing history and sequential start of some fisheries)
+				case tEnd_id: //End of fishery (e.g. if closing an international fishery)
+				case start_manage_id: //Start of fishery management (so things won't necessarily change immediately)
+				case end_manage_id: //End of fishery management (so have complete control)
+				case FC_restrict_id:
+				case FC_restrict_endangered_id:
+				case seasonopen_id: //Seasonal fishery parameter
+				case seasonclose_id:
+				case infringe_id: //Spatial management
+				case cap_id: //Effort caps
+				case CPUE_effort_thresh_id: //CPUE threshold for effort shifts
+				case CPUE_effort_scale_id: //CPUE scalar for effort shifts
+				case flagdempelfishery_id:
+				case flageffortmodel_id:
+				case flagexplore_id:
+				case flagdropEFF_id:
+				case selcurve_id:
+				case flagmanage_id:
+				case flagcap_id:
+				case flagcap_peak_id:
+				case flaguseall_id:
+				case flagseasonal_id:
+				case flagmpa_id:
+				case flagchangeSEL_id: //Scenario specification flags
+				case flagchangeP_id:
+				case flagchangeSWEPT_id:
+				case flagchangeEFF_id:
+				case flagchangeseason_id:
+				case TACchange_id:
+				case maxFCdepth_id: //Depth restrictions
+				case minFCdepth_id: //Depth restrictions
+				case landallTAC_sp_id:
+				case max_num_sp_id:
+				case FC_period_id:
+				case FC_period2_id:
+				case FC_endanger_period_id:
+				case EFF_num_changes_id: //Changes in fishing pressure
+				case CAP_num_changes_id: //Fishing effort cap changes
+				case SEL_num_changes_id: //Selectivity curve changes
+				case P_num_changes_id: //Fishing coverage changes
+				case swept_area_id: //Swept area parameters
+				case SWEPT_num_changes_id:
+				case sel_b_id: //Selectivity curve parameters
+				case sel_lsm_id:
+				case sel_normsigma_id:
+				case sel_normlsm_id:
+				case sel_lognormsigma_id:
+				case sel_lognormlsm_id:
+				case sel_gammasigma_id:
+				case sel_gammalsm_id:
+				case sel_bisigma_id:
+				case sel_bilsm1_id:
+				case sel_bilsm2_id:
+				case maxsaleprice_id: //Initialising max prices per fishery
+				case mEff_max_id: //Simple effort model
+				case mEff_a_id:
+				case mEff_offset_id:
+				case mEff_testfish_id: //Exploratory fishing effort
+				case mEff_thresh_id: //Effort threshold for reducing effort
+				case mEff_thresh_top_id: //Effort threshold for increasing effort
+				case mEff_shift_id: //Effort shift once outside CPUE band
+				case mFCscale_id: //Fuel cost penalty
+				case EffortLevel_id: //Starting effort levels to go with effort spatial vectors
+				case use_min_lever_id:
+				case flagDV_id:
+				case nsubfleets_id:
+				case nlicence_id:
+				case flagMultiSpEffort_id:
+				case buybackdate_id:
+				case mFCpeak_id:
+					strcpy(strPtr, varStr);
+					//printf("strPtr = %s\n", strPtr);
+					(*strstr(strPtr, bm->fisheryParamNAME[paramID])) = '\0';
+					fisheryStr = strPtr;
+					break;
+				default:
+					quit("Create_Fishery_ParamXML fishery param %d not recognised. Tag = %s in file %s.\n", paramID, FisheryParamsArray[paramIndex].tag, fileName);
+
+				}
+
+				if (fisheryStr == NULL) {
+					quit("Create_Fishery_ParamXML - fisheryStr = NULL");
+				}
+				/* Get the fisheryCode */
+				index = Util_Get_Fishery_Index(bm, fisheryStr);
+				if (index != -1) {
+
+					fisheryCheck[index] = TRUE;
+					/* Get the next token. */
+					valuestr = strtok(NULL, seps);
+					/* Set the group attribute - if the node does not already exist it will be created */
+					Util_XML_Set_Node_Value(ATLANTIS_FISHERY_ATTRIBUTE, newNode, FisheryArray[index].fisheryCode, valuestr);
+				} else {
+					//					printf("varStr = %s\n", varStr);
+					//					printf("bm->fisheryParamNAME[paramID] = %s\n", bm->fisheryParamNAME[paramID]);
+					quit("Fishery string not recognised %s\n", fisheryStr);
+				}
+			}
+		}
+	}
+
+	/* Check that we read in all of the required values */
+	Check_Fishery_Param(bm, fileName, paramIndex, paramID, fisheryCheck);
+	regfree(&(regBuffer));
+	Util_XML_Add_Node_Property(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+	Util_XML_Add_Node_Property(newNode, "AttributeRecommendedValue", recommendedValue);
+	free(fisheryCheck);
+	return newNode;
+}
+
+
+/**
+ * \brief Strip off the param string from the start of the str given and find the fisheryIndex. Then set the
+ * node under the given parent where the name is the fishery with the given value.
+ *
+ */
+void Fisheries_NodeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr, char *paramStr) {
+
+	int fisheryIndex;
+	char *fisheryStr;
+
+	/* Get the fishery index based on the str value */
+	fisheryStr = str + strlen(paramStr);
+
+	if (fisheryStr == NULL) {
+		quit("Fisheries_NodeXML - str not of the correct format %s in file %s", str, fileName);
+	}
+	fisheryIndex = Util_Get_Fishery_Index(bm, fisheryStr);
+
+	Util_XML_Set_Node_Value(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[fisheryIndex].fisheryCode, valueStr);
+}
+/**
+ * \brief Strip off the param string from the start of the str given and find the speciesIndex. Then set the
+ * node under the given parent where the name is the group with the given value.
+ *
+ */
+
+void Species_NodeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr, char *paramStr) {
+
+	int speciesIndex;
+	char *speciesStr;
+
+	/* Get the species index based on the str value */
+	speciesStr = str + strlen(paramStr);
+
+	if (speciesStr == NULL) {
+		quit("Species_NodeXML - str not of the correct format %s", str);
+	}
+	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
+
+	Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
+}
+
+
+
+void Create_Fished_Groups_ChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr parent, char *paramName, char *comment) {
+
+	char commentStr[MAX_XML_COMMENT_LENGTH];
+	char parameterName[200];
+
+	sprintf(parameterName, "^%s_start", paramName);
+	sprintf(
+			commentStr,
+			"Arrays to indicate when each change in %s begins (days from run start).\nThere must be as many entries in this array as the MAXIMUM number of changes in %s across all groups (e.g. if the highest number of changes for a single fishery by a single group is 6 then there must be 6 entries etc).",
+			comment, comment);
+
+	Parse_File(bm, fp, fileName, parent, "ChangeStart", parameterName, commentStr, "d", XML_TYPE_INTEGERARRAY, -1, TRUE, Create_Impacted_Species_XMLNodes, Species_Last_XMLFunction);
+
+	sprintf(parameterName, "^%s_period", paramName);
+	sprintf(
+			commentStr,
+			"Arrays to indicate period over which change in %s occurs (days). \nThere must be as many entries in this array as the MAXIMUM number of changes in %s across all groups.",
+			comment, comment);
+
+	Parse_File(bm, fp, fileName, parent, "ChangePeriod", parameterName, commentStr, "d", XML_TYPE_INTEGERARRAY, -1, TRUE, Create_Impacted_Species_XMLNodes, Species_Last_XMLFunction);
+
+	sprintf(parameterName, "^%s_mult", paramName);
+	sprintf(
+			commentStr,
+			"Arrays to indicate new level of %s for that group. \nIt a a multiplication factor relative to the original level of %s. There must be as many entries in this array as the MAXIMUM number of changes in %s across all groups.",
+			comment, comment, comment);
+	Parse_File(bm, fp, fileName, parent, "ChangeMult", parameterName, commentStr, "", XML_TYPE_FLOATARRAY, -1, TRUE, Create_Impacted_Species_XMLNodes, Species_Last_XMLFunction);
+
+}
+
+void Create_Fishery_ChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr parent, char *paramName, char *comment, char *multParam) {
+
+	char commentStr[MAX_XML_COMMENT_LENGTH];
+	char parameterName[200];
+
+	sprintf(parameterName, "^%s_start", paramName);
+	sprintf(
+			commentStr,
+			"Arrays to indicate when each change in %s begins (days from run start).\n There must be as many entries in this array as there are number of changes in %s for that fishery.",
+			comment, comment);
+
+	Parse_File(bm, fp, fileName, parent, "ChangeStart", parameterName, commentStr, "d", XML_TYPE_INTEGERARRAY, -1, TRUE, Create_Fishery_XMLNodes, Fishery_Last_XMLFunction);
+
+	sprintf(parameterName, "^%s_period", paramName);
+	sprintf(
+			commentStr,
+			"Arrays to indicate time period over which change in %s occurs (days). \nThere must be as many entries in this array as there are number of changes in %s for that fishery.",
+			comment, comment);
+	Parse_File(bm, fp, fileName, parent, "ChangePeriod", parameterName, commentStr, "d", XML_TYPE_INTEGERARRAY, -1, TRUE, Create_Fishery_XMLNodes, Fishery_Last_XMLFunction);
+
+	sprintf(parameterName, "^%s_mult", paramName);
+	sprintf(
+			commentStr,
+			"Arrays to indicate proportional change in %s (relative to %s entered above). \nThere must be as many entries in this array as there are number of changes in %s for that fishery.",
+			comment, multParam, comment);
+	Parse_File(bm, fp, fileName, parent, "ChangeMult", parameterName, commentStr, "", XML_TYPE_FLOATARRAY, -1, TRUE, Create_Fishery_XMLNodes, Fishery_Last_XMLFunction);
+
 }

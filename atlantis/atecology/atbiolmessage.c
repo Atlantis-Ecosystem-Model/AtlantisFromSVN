@@ -212,6 +212,11 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 						bm->totbiom[sp] += biomass;
 
+						if(bm->totbiom[sp] < 0){
+							printf("sn = %e, rn = %e, den = %e\n", bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]);
+							quit("Biomass of %s:%d is less than zero after adding biomass from box%d:%d\n", FunctGroupArray[sp].groupCode, n, ij, k);
+						}
+
 						tot_SSB[sp] += FunctGroupArray[sp].scaled_FSPB[n] * biomass;
 
 						/* If this is the initPopulations call then do the extra steps */
@@ -453,6 +458,11 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 							bm->totbiom[sp] += (Migration[sp][ij][n][SN_id] + Migration[sp][ij][n][RN_id]) * Migration[sp][ij][n][DEN_id];
 
 							/* No regional contributions considered */
+							if(bm->totbiom[sp] < 0){
+								printf("migration SN = %e, RN = %e, DEN = %e\n", Migration[sp][ij][n][SN_id], Migration[sp][ij][n][RN_id], Migration[sp][ij][cohort][DEN_id]);
+								quit("Biomass of %s:%d is less than zero after adding migration\n", FunctGroupArray[sp].groupCode, n);
+							}
+
 
 						}
 					}
@@ -462,7 +472,13 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 							for (ij = 0; ij < FunctGroupArray[sp].speciesParams[num_migrate_id]; ij++) {
 								bm->totbiom[sp] += Migration[sp][ij][cohort][DEN_id];
 
-													/* No regional contributions - considered */
+								/* No regional contributions - considered */
+
+								if(bm->totbiom[sp] < 0){
+									printf("migration DEN = %e\n", Migration[sp][ij][cohort][DEN_id]);
+									quit("Biomass of %s:%d is less than zero after adding migration\n", FunctGroupArray[sp].groupCode, n);
+								}
+
 							}
 						}
 					}
@@ -1388,6 +1404,13 @@ static void Write_DietCheck(FILE *fid, MSEBoxModel *bm) {
  * \brief Print out a species biomass value to the given log file.
  */
 static void Print_Biomass_Value(MSEBoxModel *bm, int call_type, FILE *llogfp, int sp) {
+
+	/* Add a check to make sure the biomass is not less than 0 */
+	if(FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
+		if(bm->totfishpop[sp] < 0){
+			quit("Total Biomass of group %s is less than 0\n", FunctGroupArray[sp].groupCode);
+		}
+	}
 	if (!call_type) {
 		/* Final biomass results */
 		if (!bm->totinitpop[sp]) {

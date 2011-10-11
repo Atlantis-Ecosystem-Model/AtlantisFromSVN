@@ -65,7 +65,32 @@ void Util_Init_3D_Double(double ***array, int dim1, int dim2, int dim3,  double 
 	}
 }
 
+
+void Util_Init_3D_Long_Double(long double ***array, int dim1, int dim2, int dim3,  long double value)
+{
+	int i,j, k;
+
+	for(i = 0; i < dim1; i++){
+		for(j = 0; j < dim2; j++){
+			for(k = 0; k < dim3; k++){
+				array[i][j][k] = value;
+			}
+		}
+	}
+}
+
 void Util_Init_2D_Double(double **array, int dim1, int dim2,  double value)
+{
+	int i, j;
+
+	for(i = 0; i < dim1; i++){
+		for(j = 0; j < dim2; j++){
+			array[i][j]= value;
+		}
+	}
+}
+
+void Util_Init_2D_Long_Double(long double **array, int dim1, int dim2, long double value)
 {
 	int i, j;
 
@@ -95,12 +120,32 @@ double ***Util_Alloc_Init_3D_Double(int dim1, int dim2, int dim3, double value)
 	return array;
 }
 
+long double ***Util_Alloc_Init_3D_Long_Double(int dim1, int dim2, int dim3, double value)
+{
+	long double ***array;
+
+	array = (long double ***)d_alloc3longd(dim1, dim2, dim3);
+	Util_Init_3D_Long_Double(array, dim3, dim2, dim1, value);
+
+	return array;
+}
+
 double **Util_Alloc_Init_2D_Double(int dim1, int dim2,  double value)
 {
 	double **array;
 
 	array = (double **)alloc2d(dim1, dim2);
 	Util_Init_2D_Double(array, dim2, dim1, value);
+
+	return array;
+}
+
+long double **Util_Alloc_Init_2D_Long_Double(int dim1, int dim2,  double value)
+{
+	long double **array;
+
+	array = (long double **)d_alloc2longd(dim1, dim2);
+	Util_Init_2D_Long_Double(array, dim2, dim1, value);
 
 	return array;
 }
@@ -130,6 +175,22 @@ double *Util_Alloc_Init_1D_Double(int dim1, double value)
 
 	return array;
 }
+
+
+long double *Util_Alloc_Init_1D_Long_Double(int dim1, long double value)
+{
+	long double *array;
+	int i;
+
+	array = (long double *)d_alloc1longd(dim1);
+
+	for(i = 0; i < dim1; i++){
+		array[i]= value;
+	}
+
+	return array;
+}
+
 
 
 void Util_Init_5D_Int(int *****array, int dim1, int dim2, int dim3, int dim4, int dim5, int value)

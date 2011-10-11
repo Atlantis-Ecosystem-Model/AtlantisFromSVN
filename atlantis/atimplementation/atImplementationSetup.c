@@ -27,7 +27,7 @@ void Implementation_Init(MSEBoxModel *bm, FILE *llogfp){
 	strcpy(convertedXMLFileName, "implementation.xml");
 
 	/* Convert the input file to XML */
-	convertImplementationToXML(bm, bm->fishprmIfname, convertedXMLFileName);
+	Convert_Implementation_To_XML(bm, bm->fishprmIfname, convertedXMLFileName);
 
 	readModelManageImplParameters(bm, convertedXMLFileName);
 }

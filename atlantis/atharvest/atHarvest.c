@@ -243,7 +243,8 @@ void Harvest_Update_Temp_Catch_Array(MSEBoxModel *bm, FILE *llogfp) {
 
 	 Also setting up first value of LastCatch to work from.
 	 */
-	if (bm->dayt < (2.0 * bm->dt)) {
+
+	if (bm->t < (2.0 * bm->dt)) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isFished == TRUE) {
 				for (n = 0; n < bm->K_num_fisheries; n++) {
@@ -269,6 +270,7 @@ void Harvest_Update_Temp_Catch_Array(MSEBoxModel *bm, FILE *llogfp) {
 					}
 				}
 			}
+
 		}
 
 	} else {

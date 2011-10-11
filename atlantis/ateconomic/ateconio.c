@@ -300,6 +300,7 @@ void Write_Effort_Schedule(FILE *fid, MSEBoxModel *bm) {
 		}
 	}
 
+	fflush(fid);
 	return;
 }
 
@@ -338,6 +339,7 @@ void Write_Real_Effort_Schedule(FILE *fid, MSEBoxModel *bm) {
 			fprintf(fid, "\n");
 		}
 	}
+	fflush(fid);
 
 	return;
 }
@@ -401,7 +403,7 @@ void Write_Trades(FILE *fid, MSEBoxModel *bm) {
 			fprintf(fid, "\n");
 		}
 	}
-
+	fflush(fid);
 	return;
 }
 
@@ -469,6 +471,7 @@ void Write_Econ_Meas(FILE *fid, MSEBoxModel *bm) {
 		}
 		fprintf(fid, "\n");
 	}
+	fflush(fid);
 
 	return;
 }
@@ -548,6 +551,7 @@ void Write_Port_Meas(FILE *fid, MSEBoxModel *bm) {
 		}
 		fprintf(fid, "\n");
 	}
+	fflush(fid);
 
 	return;
 }
@@ -637,6 +641,7 @@ void Write_Prices(FILE *fid, MSEBoxModel *bm) {
 		}
 	}
 
+	fflush(fid);
 	return;
 }
 
@@ -698,6 +703,7 @@ void Write_Deemed_Values(FILE *fid, MSEBoxModel *bm) {
 		}
 	}
 
+	fflush(fid);
 	return;
 }
 
@@ -806,6 +812,7 @@ void Write_QuotaAlloc(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 		fprintf(fid, "\n");
 	}
 
+	fflush(fid);
 	return;
 }
 /**************************************************************************//**
@@ -886,6 +893,7 @@ void Write_Trade_Matrix(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 		}
 		bm->renewTrade = 0;
 	}
+	fflush(fid);
 	return;
 }
 
@@ -961,6 +969,7 @@ void Write_Temporal_Catches(FILE *fid, MSEBoxModel *bm) {
 		}
 	}
 
+	fflush(fid);
 	return;
 }
 
@@ -1020,6 +1029,7 @@ void Write_Expected_CatchPerMonth(FILE *fid, MSEBoxModel *bm)
 		}
 	}
 
+	fflush(fid);
 	return;
 }
 

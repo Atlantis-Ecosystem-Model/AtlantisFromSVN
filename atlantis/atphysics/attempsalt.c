@@ -130,28 +130,28 @@ void tempsalt_init(MSEBoxModel *bm) {
 		}
 	}
 
-	readkeyprm_i(fp, "use_phFiles", &bm->use_pHfiles);
-	if (bm->use_pHfiles) {
-		if (bm->pHid == -1)
-			quit("tempsalt_init: no pHid set\n");
-
-		/* Read the number of files */
-		readkeyprm_i(fp, "npHfiles", &bm->pHinput.nFiles);
-		if (bm->pHinput.nFiles < 1)
-			quit("tempsalt_init: Must be at least 1 pH input file (%d in %s)\n", bm->pHinput.nFiles, bm->forceIfname);
-
-		/* Allocate memory for file names if necessary */
-		bm->pHinput.fname = c_alloc2d(BMSLEN, bm->pHinput.nFiles);
-		bm->pHinput.variableName = c_alloc1d(BMSLEN);
-		sprintf(bm->pHinput.variableName, "pH");
-
-		/* Read the list of files */
-		for (i = 0; i < bm->pHinput.nFiles; i++) {
-			char key[BMSLEN];
-			sprintf(key, "pH%d.name", i);
-			readkeyprm_s(fp, key, bm->pHinput.fname[i]);
-		}
-	}
+//	readkeyprm_i(fp, "use_phFiles", &bm->use_pHfiles);
+//	if (bm->use_pHfiles) {
+//		if (bm->pHid == -1)
+//			quit("tempsalt_init: no pHid set\n");
+//
+//		/* Read the number of files */
+//		readkeyprm_i(fp, "npHfiles", &bm->pHinput.nFiles);
+//		if (bm->pHinput.nFiles < 1)
+//			quit("tempsalt_init: Must be at least 1 pH input file (%d in %s)\n", bm->pHinput.nFiles, bm->forceIfname);
+//
+//		/* Allocate memory for file names if necessary */
+//		bm->pHinput.fname = c_alloc2d(BMSLEN, bm->pHinput.nFiles);
+//		bm->pHinput.variableName = c_alloc1d(BMSLEN);
+//		sprintf(bm->pHinput.variableName, "pH");
+//
+//		/* Read the list of files */
+//		for (i = 0; i < bm->pHinput.nFiles; i++) {
+//			char key[BMSLEN];
+//			sprintf(key, "pH%d.name", i);
+//			readkeyprm_s(fp, key, bm->pHinput.fname[i]);
+//		}
+//	}
 
 	/* Close the parameter file */
 	fclose(fp);
@@ -182,13 +182,20 @@ void tempsalt_init(MSEBoxModel *bm) {
  *
  */
 void freeTempSalt(MSEBoxModel *bm) {
+
+	if (bm->use_saltfiles){
+		c_free2d(bm->saltinput.fname);
+		c_free1d(bm->saltinput.variableName);
+	}
+	if (bm->use_tempfiles){
+		c_free2d(bm->tempinput.fname);
+		c_free1d(bm->tempinput.variableName);
+	}
+
 	close_phyprop(bm, &(bm->saltinput));
 	close_phyprop(bm, &(bm->tempinput));
 
-	if (bm->use_saltfiles)
-		c_free2d(bm->saltinput.fname);
-	if (bm->use_tempfiles)
-		c_free2d(bm->tempinput.fname);
+
 
 }
 
@@ -332,7 +339,7 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 
 	ncdiminq(propInput->fid, propInput->z_did, NULL, &n);
 	if (n != bm->wcnz + bm->sednz)
-		quit("open_phyprop: Number of layers (%ld) in %s doesn't match geometry (%d)\n", n, propInput->fname[propInput->curFile], bm->wcnz);
+		quit("open_phyprop: Number of layers (%ld) in %s doesn't match geometry (%d)\n", n, propInput->fname[propInput->curFile], (bm->wcnz + bm->sednz));
 
 	/* Check that time units and steps match this model */
 	propInput->t_vid = ncvarid(propInput->fid, "t");

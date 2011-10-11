@@ -1109,16 +1109,17 @@ void trim(char *s)
 		for(j=0;j<strlen(s);j++) {
 			s[j]=s[j+i];
 		}
-	s[j]='\0';
+		s[j]='\0';
 	}
 
 	// Trim spaces and tabs from end:
 	i=strlen(s)-1;
-	while((s[i]==' ')||(s[i]=='\t')) {
+
+	while((s[i]==' ')||(s[i]=='\t') || (s[i]=='\n')) {
 		i--;
 	}
 	if(i<(strlen(s)-1)) {
-		s[i+1]='\0';
+		s[i + 1]='\0';
 	}
 }
 
