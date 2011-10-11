@@ -49,6 +49,11 @@
 				Added code to read in the friendship network values from a csv file. Could probably
 				be done in a more generic manner but this will do for now.
 
+				11-10-2011 Beth Fulton
+				Added a check whether bulkTAC and if it is (i.e. multiyear spanning TAC) then apply a multiplication of
+				Allocation * tac_resetperiod_id length so that annual size allocation read-in converted to multi-year TAC
+
+
 ******************************************************************************/
 
 
@@ -291,7 +296,14 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 
 					/* Convert from tonnes to kg */
 					bm->QuotaAlloc[i][b][sp][owned_id] *= 1000.0;
-					tot_quota_owned += bm->QuotaAlloc[i][b][sp][owned_id];
+
+			       /* If using Bulk TAC then scale up allocation accordingly - so goes from annual to the multi-year period length */
+			       if( bm->bulkTAC && (bm->SP_prms[sp][tac_resetperiod_id] > 1.0)) {
+			    	   bm->QuotaAlloc[i][b][sp][owned_id] *= bm->SP_prms[sp][tac_resetperiod_id];
+			       }
+
+			       // Get final sum
+			       tot_quota_owned += bm->QuotaAlloc[i][b][sp][owned_id];
 				}
 				tot_TAC = 0;
 				for(b=0; b<bm->FISHERYprms[i][nsubfleets_id]; b++){
