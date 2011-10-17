@@ -2454,6 +2454,8 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
 	int paramID;
 	int fisheryIndex;
 	char str[50];
+	int bulk_possible = 0;
+	int sp;
 
     if ( ( infile = fopen ( filename, "rt" ) ) == NULL ){
         fprintf ( stderr, "Cannot open fisheries input file. \n" );
@@ -3069,8 +3071,8 @@ int readModelFCParameter ( MSEBoxModel *bm, char *filename, FILE *llogfp )
     bm->SP_prms[BDguild_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodBD" );
     bm->SP_prms[MAguild_id][tac_resetperiod_id] = readFCValue ( bm->ecotest, infile, integer_check, "tac_resetperiodMA" );
 
-    int bulk_possible = 0;
-    for(int sp = 0; sp<bm->K_num_impacted_sp; sp++){
+    
+    for(sp = 0; sp<bm->K_num_impacted_sp; sp++){
     	// So have a minimum of 1.0 year so when do rescaling for
     	// quota period in Make_Mgmt_Decisions() don't accidently reset to zero;
     	if(bm->SP_prms[sp][tac_resetperiod_id] < 1.0)
