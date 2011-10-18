@@ -1406,11 +1406,6 @@ static void Write_DietCheck(FILE *fid, MSEBoxModel *bm) {
 static void Print_Biomass_Value(MSEBoxModel *bm, int call_type, FILE *llogfp, int sp) {
 
 	/* Add a check to make sure the biomass is not less than 0 */
-	if(FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
-		if(bm->totfishpop[sp] < 0){
-			quit("Total Biomass of group %s is less than 0\n", FunctGroupArray[sp].groupCode);
-		}
-	}
 	if (!call_type) {
 		/* Final biomass results */
 		if (!bm->totinitpop[sp]) {
