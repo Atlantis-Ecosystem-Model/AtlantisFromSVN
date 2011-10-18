@@ -1544,9 +1544,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 					}
 				//}
 			break;
-		case flagchannel_id:
-			/* Do nothing for now */
-			break;
 
 		case SP_MACROPHYTE:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
