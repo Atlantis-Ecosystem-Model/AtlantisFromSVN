@@ -642,7 +642,7 @@ EpibenthicBox().
 				flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 				if(flag_sp){
 					Wgt = 1.0;
-					for(cohort=0; cohort<ncohorts; cohort++){
+					for(cohort=0; cohort<FunctGroupArray[guild].numCohorts; cohort++){
 						/* Determine local biomass for vertebrates (invertebrates assume SC entry = Biomass */
 						if(guild < bm->K_num_vert_sp){
 							Wgt = VERTinfo[guild][cohort][SN_id] + VERTinfo[guild][cohort][RN_id];
@@ -3536,7 +3536,7 @@ with in WaterColumn().
 				flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 				if(flag_sp){
 					Wgt = 1.0;
-					for(cohort=0; cohort<ncohorts; cohort++){
+					for(cohort=0; cohort<FunctGroupArray[guild].numCohorts; cohort++){
 						/* Determine local biomass for vertebrates (invertebrates assume SC entry = Biomass */
 						if(guild < bm->K_num_vert_sp){
 							Wgt = VERTinfo[guild][cohort][SN_id] + VERTinfo[guild][cohort][RN_id];

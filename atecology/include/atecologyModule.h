@@ -59,6 +59,9 @@ typedef struct
 	/* The mortality per predator array file*/
 	FILE *mortppfp;
 
+	FILE *migrationfp;
+	FILE *sizeDataFP;
+
 
 	/*
 	 * The additional mortality values that are used when atlantis links to other models such as EwE
