@@ -1650,16 +1650,6 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								rn = FunctGroupArray[sp].resNTracers[n];
 								den = FunctGroupArray[sp].NumsTracers[n];
 
-								if(sn != FunctGroupArray[sp].structNTracers[n])
-									quit("sn not the same sp = %d\n", sp);
-
-								if(rn != FunctGroupArray[sp].resNTracers[n])
-									quit("sn not the same sp = %d\n", sp);
-
-								if(den != FunctGroupArray[sp].NumsTracers[n])
-									quit("denn not the same sp = %d\n", sp);
-
-
 								if(spmigrate){
 									if( n < age_mat )
 										pid = 0;
@@ -1697,7 +1687,10 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 												}
 												**/
 
+												/* newden = proportion of total numbers in this box/layer for this group */
+												/* mignum = proportion of this box that are migrating in this time step */
 												mignum = MigIOBox[ij][i][pid][spmig] * newden[sp][n][k][ij] / ( 1.0 + k_migslow * (MigrateIO[sp][pid][i][Period_id] * migtemp - 1.0));
+
 
 
 												/* Subtract the proportion migrating from the proportion of the total biomass in this box */
@@ -1712,7 +1705,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 												/* Update the Migration array to take account of the new
 												immigrants */
-												totmig = Migration[spmig][i][n][DEN_id] + mignum * totden[sp][n];
+												totmig = Migration[spmig][i][n][DEN_id] + (mignum * totden[sp][n]);
 
 												Migration[spmig][i][n][SN_id] = (Migration[spmig][i][n][SN_id] * Migration[spmig][i][n][DEN_id] + bm->boxes[ij].tr[k][sn] * (mignum * totden[sp][n])) / (totmig + small_num);
 												Migration[spmig][i][n][RN_id] = (Migration[spmig][i][n][RN_id] * Migration[spmig][i][n][DEN_id] + bm->boxes[ij].tr[k][rn] * (mignum * totden[sp][n])) / (totmig + small_num);
@@ -1722,7 +1715,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 												avgsn = (avgsn * (finalmig - totmig) + Migration[spmig][i][n][SN_id] * totmig) / (finalmig + small_num);
 												avgrn = (avgrn * (finalmig - totmig) + Migration[spmig][i][n][RN_id] * totmig) / (finalmig + small_num);
 
-												/*
+												/**/
 												if(do_debug2){
 													fprintf(llogfp, "Time: %e, sp %s (cohort %d), num leaving: %e (%e of %e) - migration: %e (avgsn: %e, avgrn: %e, finalmig: %e)\n",
 														bm->dayt, bm->spNAME[sp], n,
@@ -1730,7 +1723,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 														Migration[spmig][i][n][DEN_id], Migration[spmig][i][n][SN_id],
 														Migration[spmig][i][n][RN_id], finalmig);
 												}
-												*/
+												/**/
 												mig_done++;
 											} else if(bm->TofY == (MigrateAway[i][pid][spmig]+MigrateIO[sp][pid][i][Period_id]+1)){
 												spupdatemig++;
@@ -1842,10 +1835,10 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						if(!bm->flagavgmig && spupdatemig){
 							avgsn = 0;
 							avgrn = 0;
-							for(i=0; i<3; i++){
-								Migration[sp][i][n][SN_id] = KMIGa_i[sp][n][SN_id];
-								Migration[sp][i][n][RN_id] = KMIGa_i[sp][n][RN_id];
-							}
+//							for(i=0; i<3; i++){
+//								Migration[sp][i][n][SN_id] = KMIGa_i[sp][n][SN_id];
+//								Migration[sp][i][n][RN_id] = KMIGa_i[sp][n][RN_id];
+//							}
 							for(i=0; i<3; i++){
 								if(Migration[sp][i][n][DEN_id] > 0){
 									avgsn = Migration[spmig][0][n][SN_id];
@@ -1931,6 +1924,21 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	}
 
 	*/
+
+/*
+	for(n=0; n<ncohorts; n++){
+		for(i=0; i<1; i++){
+			//if(do_debug2){
+			if(Migration[bm->which_check][i][n][DEN_id] > 0){
+				fprintf(llogfp, "Time: %e, sp %s (cohort %d), DEN = %e, RN = %e, SN = %e\n",
+					bm->dayt, bm->spNAME[bm->which_check], n,
+					Migration[bm->which_check][i][n][DEN_id], Migration[bm->which_check][i][n][SN_id],
+					Migration[bm->which_check][i][n][RN_id]);
+			}
+			//}
+		}
+	}
+*/
 	i_free2d(counted);
 
 	if(bm->debug && (mig_done && ((bm->debug == debug_migrate) || (bm->debug == debug_general)) && (bm->dayt > bm->checkstart)))

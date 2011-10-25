@@ -1825,6 +1825,7 @@ void modelshutdown(MSEBoxModel *bm)
 	d_free3d(bm->DiscardTS_agedistrib);
 	d_free3d(bm->DiscardTS_agedistribOrig);
 	d_free3d(bm->Discards);
+	d_free3d(bm->DependDiscardsTot);
 	d_free2d(bm->Effort);
 	d_free3d(bm->Effort_hdistrib);
 	d_free2d(bm->EffortPenalty);

@@ -4656,6 +4656,9 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 
 void	OutputMortEst(MSEBoxModel *bm, FILE *llogfp);
 void	OutputMortPerPredEst(MSEBoxModel *bm, FILE *llogfp);
+void 	OutputMigrationData(MSEBoxModel *bm, FILE *llogfp);
+void 	OutputSizeData(MSEBoxModel *bm);
+
 
 void	ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth,
 				   int clayer, double midpoint, int flagmodel, FILE *llogfp);
