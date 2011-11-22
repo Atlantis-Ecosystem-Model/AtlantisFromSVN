@@ -1667,18 +1667,19 @@ void getVertIndex(MSEBoxModel *bm)
 
 	/* Get indices to use in movement allocation routines */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		/* Remember the indices for smallest and largest sizes of the current fish eaters */
+		if(bm->SP_prms[sp][flag_id]){
+			/* Remember the indices for smallest and largest sizes of the current fish eaters */
 
-		nage = (int)(bm->SP_prms[sp][age_mat_id] - 1);
-		nmat = (int)(bm->SP_prms[sp][age_mat_id]);
-		/* For the vertebrate eaters, set bounds on juvenile and adult size (upper and lower
-		bounds on structural weight) so can determine which grey groups can fit through
-		their gapes. */
-
-		spMinMax[sp][0] = FunctGroupArray[sp].structNTracers[0];
-		spMinMax[sp][1] = FunctGroupArray[sp].structNTracers[nage];
-		spMinMax[sp][2] = FunctGroupArray[sp].structNTracers[nmat];
-		spMinMax[sp][3] = FunctGroupArray[sp].structNTracers[ncohorts-1];
+			nage = (int)(bm->SP_prms[sp][age_mat_id] - 1);
+			nmat = (int)(bm->SP_prms[sp][age_mat_id]);
+			/* For the vertebrate eaters, set bounds on juvenile and adult size (upper and lower
+			bounds on structural weight) so can determine which grey groups can fit through
+			their gapes. */
+			spMinMax[sp][0] = FunctGroupArray[sp].structNTracers[0];
+			spMinMax[sp][1] = FunctGroupArray[sp].structNTracers[nage];
+			spMinMax[sp][2] = FunctGroupArray[sp].structNTracers[nmat];
+			spMinMax[sp][3] = FunctGroupArray[sp].structNTracers[ncohorts-1];
+		}
 
 	}
 
