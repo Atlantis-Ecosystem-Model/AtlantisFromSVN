@@ -28,6 +28,7 @@
 
 static regmatch_t pmatch[32];
 extern char *cohortStrings[];
+static void Print_Fishery_Species_Param_Error(MSEBoxModel *bm, char *fileName, int paramID, int guild);
 
 static void Get_Next_Line(MSEBoxModel *bm, FILE *inputFP, char *buf){
 	while(1){
