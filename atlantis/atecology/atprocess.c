@@ -240,7 +240,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 	graze_live = 0.0;
 
 	// Check if this group feeds at all
-	if(!bm->SP_prms[guild][flageat_id]) {
+	if(!bm->SP_prms[sp_id][flageat_id]) {
 		for(i=0; i<nprey_id; i++)
 			spGRAZEinfo[i] = 0.0;
 
