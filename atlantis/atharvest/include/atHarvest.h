@@ -125,7 +125,7 @@ int Read_Harvest_Parameters(MSEBoxModel *bm, char *filename);
  */
 double 	Get_Selectivity(MSEBoxModel *bm, int sp, int stage, int nf, double li, int sel_curve, double addlsm, double addsigma);
 double 	Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int do_debug_econ, int do_debug_dis, int flagimposecatch, int boxkey_id, double Biom, double li,
-		double vert_scale, double loadFC, double *SPtoFC, double *quota, double mpa_losses, FILE *llogfp);
+		double vert_scale, double loadFC, double *SPtoFC, double *quota, double mpa_losses,int depend_dis, FILE *llogfp);
 int 	Get_Catch(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, int do_debug, int flagimposecatch, int depend_dis, int boxkey_id, double Biom, double li,
 		double vert_scale, double *gear_change_scale, double *loadFC, double *SPtoFC, double *mpa_losses, FILE *llogfp);
 double 	Get_Fishery_Change_Scale(MSEBoxModel *bm, int nf, int paramID, int numChangeParamID, double ***changeArray);

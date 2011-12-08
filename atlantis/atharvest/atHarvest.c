@@ -70,6 +70,13 @@
 
  04-11-2009 Bec Gorton
  Finished rewriting the getSpeicesFished function.
+
+ 16-08-2011 Beth Fulton
+ Added DependDiscardsTot so that discards dependent on catch could be represented without the
+ full harvest model being used. ALso added the routines Do_Dependent_Discards(),
+ Calc_Dependent_Discards_For_Species() and Calc_Dependent_Discards_For_Other_Species()
+ to do the calculations
+
  ***********/
 
 /*  Open library routines */
@@ -398,10 +405,10 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 		Biom = Wgt * Dens;
 	} else if (FunctGroupArray[guildcase].habitatType == EPIFAUNA) {
 		Biom = SC / wcLayerThick;
-		Wgt = 1;
+		Wgt = 1.0;
 	} else {
 		Biom = SC;
-		Wgt = 1;
+		Wgt = 1.0;
 	}
 
 	/* Initilise returns */
@@ -545,7 +552,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 		 * This is the proportion caught that is discarded
 		 */
 		loadDetFC = Get_Discards(bm, guildcase, chrt, stage, nf, do_debug, do_debug_econ, do_debug_dis, flagimposecatch, boxkey_id, Biom, li, vert_scale, loadFC, &SPtoFC,
-				&quota, mpa_losses, llogfp);
+				&quota, mpa_losses, depend_dis, llogfp);
 
 		/* Calculate total discards - minus any that are discarded and survive the experience */
 		FCtoDR = loadDetFC * SPtoFC * prop_dis_dead;

@@ -1386,6 +1386,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->DiscardTS_agedistrib = Util_Alloc_Init_3D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->K_num_fisheries, 0.0);
 	bm->DiscardTS_agedistribOrig = Util_Alloc_Init_3D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->K_num_fisheries, 0.0);
 	bm->Discards = Util_Alloc_Init_3D_Double(bm->K_num_fisheries, bm->K_num_tot_sp, bm->nbox, 0.0);
+	bm->DependDiscardsTot = Util_Alloc_Init_3D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->K_num_fisheries, 0.0);
+
 	bm->Effort = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->nbox, 0.0);
 	bm->Effort_hdistrib = Util_Alloc_Init_3D_Double(K_num_effort_entries, bm->K_num_fisheries, bm->nbox, 0.0); // 12 months + one entry for today_effort and one entry for calc_effort
 	bm->EffortPenalty = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->nbox, 0.0);

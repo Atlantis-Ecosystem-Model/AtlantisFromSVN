@@ -171,6 +171,11 @@
  26-03-2011 Beth Fulton
  Added species specific starvation coefficients - mStarve
 
+ 13-07-2011 Beth Fulton
+ Fixed a bug where there was an assignment of a value to current_layer rather than a test against the value of
+ current_layer (i.e. used = instead of == on line 2098 in the vertebrate aging stuff)
+
+
  ***************************************************************************************
 
  Table 1. Summary of Model State Variables.

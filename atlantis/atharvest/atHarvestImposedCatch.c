@@ -114,8 +114,16 @@ int Load_Imposed_Catch(MSEBoxModel *bm, FILE *llogfp) {
 			}
 		} else
 			quit("Expecting catch time series but didn't find any\n");
-	} else
+	} else {
 		tsCatch = NULL;
+
+		/* Set to -1 all round so that don't accidently try and use it even if no catch imposed */
+		 for ( b=0; b<bm->nbox; b++ ){
+			 BoxKeyMap[b][catchkey_id] = -1;
+		 }
+	}
+
+
 
 	return 0;
 }

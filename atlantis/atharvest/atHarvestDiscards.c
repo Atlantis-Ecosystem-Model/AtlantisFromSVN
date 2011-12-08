@@ -15,6 +15,14 @@
 #include <atHarvest.h>
 #include <atEcologyLib.h>
 
+/**** Routines only called from harvest.c ***************/
+static void Do_Dependent_Discards(MSEBoxModel *bm, int impose_catch_depend_discard, int sp, int boxkey_id, int nf, int chrt, double vert_scale,
+		double base_catch_sp, double *loadDetFC, double *SPtoFC, FILE *llogfp);
+static double Calc_Dependent_Discards_For_Species(MSEBoxModel *bm, int sp, int boxkey_id, int nf, int chrt,
+		double vert_scale, FILE *llogfp);
+static double Calc_Dependent_Discards_For_Other_Species(MSEBoxModel *bm, int i, int ichrt, int sp, int chrt, int nf, double vert_scale,
+		double base_catch_sp, FILE *llogfp);
+
 /*
  * Prototypes of static 'private' functions local to this files
  */
@@ -49,18 +57,20 @@ double Harvest_Get_Fixed_Cohort_Discard(int sp, int nf, int chrt, FILE *llogfp)
  *
  */
 double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int do_debug_econ, int do_debug_dis, int flagimposecatch, int boxkey_id, double Biom, double li,
-		double vert_scale, double loadFC, double *SPtoFC, double *quota, double mpa_losses, FILE *llogfp) {
+		double vert_scale, double loadFC, double *SPtoFC, double *quota, double mpa_losses, int depend_dis, FILE *llogfp) {
 
 	double tsDetFC, loadDetFCorig;
 	double discard_scale1, discard_scale2, discard_scale3, discard_change_scale, thresh_li, FCillegal, FCwaste;
 	double loadDetFC, prop_dis_dead;
-	double age_scale_catch, active_scale, tsEvaled, distrib_scale;
+	double age_scale_catch, active_scale, tsEvaled;
 	double saleprice, maxsaleprice;
+	double catch_step = 0.0;
 	int flagchangeDISCRD, DISCRD_num_changes, i, now_change, mustkeep, flagspdiscard;
 	int ts_id;
 	double ts_dtscale = 86400.0 / bm->dt; // As timeseries generating code assumes timestep of 86400 timestep
 	int flagmanage = (int) (bm->FISHERYprms[nf][flagmanage_id]);
 	int this_stock, diff, relk, desired_chrt, larger_extant;
+	int impose_catch_depend_discard = 0;
 
 	*quota = 0.0;
 //	if ((bm->debug == debug_discard) && ((guildcase == bm->which_check) || (bm->which_check >= not_tracking_flux)) && ((bm->current_box == bm->checkbox)
@@ -119,6 +129,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	thresh_li = 0;
 	FCillegal = 0;
 	FCwaste = 0;
+	impose_catch_depend_discard = 0;
 
 	/*
 	 *  What proportion of the catch is thrown over board
@@ -194,96 +205,30 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 		/* Dependent on catch of other groups - typically used
 		 in conjunction with forced catch time series */
 
-			/* Like high grading but across multiple species */
+		if(flagimposecatch){  // Getting discards of current species due to the catch of other species - used when imposing catch time series
+			impose_catch_depend_discard = 1;
+			loadDetFC = 1.0;
+		} else
+			impose_catch_depend_discard = 0; // Getting discard of other species due to the catch of the current species - used for any fishing case
 
-		/* Load size of discards to impose - currently assume one dump for all
-		 fisheries,	FIX - will need to allow for this to be fishery specific
-		 (by doing (i*j + i) kind of index allocation) */
-		if (FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED_BIOMASS)
-			age_scale_catch = bm->DiscardTS_agedistrib[nf][guildcase][chrt];
-		else
-			age_scale_catch = 1.0;
+		catch_step = 0.0;
+		Do_Dependent_Discards(bm, impose_catch_depend_discard, guildcase, boxkey_id, nf, chrt, vert_scale, *SPtoFC, &loadDetFC, &catch_step, llogfp);
+		*SPtoFC += catch_step;  // In case any extra catch occurs as a result - due to catch of other species
 
-		/* If always active (vs only diurnally active) then adjust accordingly
-		 - should really be whether active fisheries (i.e. target species to be
-		 checked has fishery that is dirunal or not, but for now this will do
-		 as all catch in time series grouped per species so aggregate answers
-		 are fine so long as take account of activity of "bycatch species fishery"
-		 doing the calling here - i.e. if it calls twice then must halve the result */
-		if (bm->FISHERYprms[nf][fisheriesflagactive_id] == 2)
-			active_scale = 0.5;
-		else
-			active_scale = 1.0;
-
-		for (i = 0; i < bm->K_num_tot_sp; i++) {
-			if (FunctGroupArray[i].isFished == TRUE) {
-				/*
-				 if(do_debug_dis){
-				 fprintf(llogfp,"Time: %e %s FCcocatch-%s %e, boxkey: %d\n",
-				 bm->dayt, FunctGroupArray[guildcase].groupCode, FunctGroupArray[i].groupCode, bm->FCcocatch[guildcase][i], boxkey_id);
-				 }
-				 */
-
-				if (bm->FCcocatch[guildcase][i] > 0) {
-					if (boxkey_id > -1) {
-						FisheryTimeSeries *this_tsCatch = &tsCatch[boxkey_id];
-						ts_id = tscatchid[i];
-
-						/* Load catch of target species - assumed to be in mgs-1 */
-						if (tsCatchtype == interpolate_id)
-							tsEvaled = tsEval(&this_tsCatch->ts, ts_id, bm->t);
-						else
-							tsEvaled = tsEvalEx(&this_tsCatch->ts, ts_id, bm->t);
-
-						switch (bm->flagimposeglobal) {
-						case no_impose:
-							distrib_scale = 0.0;
-							break;
-						case spatial_impose:
-						case stock_impose:
-						case adjacent_impose:
-							/* Spatially explicit time series loaded so nothing to do here */
-							distrib_scale = 1.0;
-							break;
-						case global_impose:
-							/* Global time series loaded and then corrected by current spatial distribution */
-							distrib_scale = bm->targetspbiom[i][bm->current_box] / (bm->totbiom[i] + small_num);
-							break;
-						default:
-							quit("Fishing for %s, no such case (%d) for flagimposeglobal - reset to 0 to 4\n", FunctGroupArray[i].groupCode, bm->flagimposeglobal);
-						}
-						*SPtoFC += bm->FCcocatch[guildcase][i] * distrib_scale * active_scale * age_scale_catch * vert_scale * tsEvaled / (bm->cell_vol
-								+ small_num);
-
-						/**/
-						if (!(_finite(*SPtoFC))) {
-							fprintf(
-									llogfp,
-									"Time: %e %s SPtoFC %e (FCcocatch-%s %e, distrib_scale: %e, active_scale: %e, age_scale_catch: %e, vert_scale: %e, tsEvaled: %e\n",
-									bm->dayt, FunctGroupArray[guildcase].groupCode, *SPtoFC, FunctGroupArray[i].groupCode, bm->FCcocatch[guildcase][i], distrib_scale, active_scale,
-									age_scale_catch, vert_scale, tsEvaled / (bm->cell_vol + small_num));
-						}
-						/**/
-
-					}
-				}
-			}
-		}
-		loadDetFC = 1.0;
-
-		/**/
 		if((do_debug || do_debug_dis) && bm->newweek){
-			fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC initial: %e (with SPtoFC = %e)\n", bm->dayt, bm->current_box, bm->current_layer,
-					FunctGroupArray[guildcase].groupCode, chrt, FisheryArray[nf].fisheryCode, loadDetFC, *SPtoFC);
+			fprintf(llogfp,"Time: %e, %d-%d %s-%d %s loatDetFC initial: %e (with SPtoFC = %e)\n",
+				bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode,
+				chrt, FisheryArray[nf].fisheryCode, loadDetFC, *SPtoFC);
 		}
-		/**/
 
+		impose_catch_depend_discard = 1;
 		break;
 
 	default:
 		quit("No such discard option defined (%d) - value must be between 0 and 2 currently\n", flagspdiscard);
 		break;
 	}
+
 	loadDetFCorig = loadDetFC;
 
 	/* Reset if not allowed to discard this group */
@@ -373,6 +318,151 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 
 	return loadDetFC;
 }
+
+
+
+/**
+ * Routines to handle catch dependent discarding
+ */
+
+void Do_Dependent_Discards(MSEBoxModel *bm, int impose_catch_depend_discard, int guildcase, int boxkey_id, int nf, int chrt, double vert_scale,
+		double base_catch_sp, double *loadDetFC, double *SPtoFC, FILE *llogfp)
+{
+	*SPtoFC = 0.0;  // Just in case...
+
+	if(impose_catch_depend_discard){
+		*SPtoFC = Calc_Dependent_Discards_For_Species(bm, guildcase, boxkey_id, nf, chrt, vert_scale, llogfp);
+		*loadDetFC = 1.0;
+	} else {
+		for(int i=0; i<bm->K_num_tot_sp; i++){
+			for(int icohort=0; icohort<FunctGroupArray[i].numCohorts; icohort++){
+				bm->DependDiscardsTot[nf][i][icohort] += Calc_Dependent_Discards_For_Other_Species(bm, i, icohort, guildcase, chrt, nf, vert_scale, base_catch_sp, llogfp);
+			}
+		}
+	}
+
+}
+
+/**
+ *  Routine to calculate discards of the current species due to catch of other species - when imposing catch time series
+ */
+
+double Calc_Dependent_Discards_For_Species(MSEBoxModel *bm, int sp, int boxkey_id, int nf, int chrt, double vert_scale, FILE *llogfp)
+{
+	int guildcase = sp;
+	int ts_id = 0;
+	double age_scale_catch = 1.0;
+	double active_scale = 1.0;
+	double distrib_scale = 1.0;
+	double tsEvaled = 0.0;
+	double SPtoFC = 0.0;
+
+	/* Load size of discards to impose - currently assume one dump for all
+	fisheries,	FIX - will need to allow for this to be fishery specific
+	(by doing (i*j + i) kind of index allocation) */
+	if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS)
+	//if((sp < bm->K_num_vert_sp) || (sp == CEPguild_id) || (sp == PWNguild_id))
+		age_scale_catch = bm->DiscardTS_agedistrib[nf][guildcase][chrt];
+	else
+		age_scale_catch = 1.0;
+
+	/* If always active (vs only diurnally active) then adjust accordingly
+	- should really be whether active fisheries (i.e. target species to be
+	checked has fishery that is dirunal or not, but for now this will do
+	as all catch in time series grouped per species so aggregate answers
+	are fine so long as take account of activity of "bycatch species fishery"
+	doing the calling here - i.e. if it calls twice then must halve the result */
+	if(bm->FISHERYprms[nf][fisheriesflagactive_id] == 2)
+		active_scale = 0.5;
+	else
+		active_scale = 1.0;
+
+	for(int i=0; i<bm->K_num_tot_sp; i++){
+			if(FunctGroupArray[i].isFished == TRUE){
+			if(bm->FCcocatch[i][i] > 0){
+				if(boxkey_id > -1){
+					FisheryTimeSeries *this_tsCatch = &tsCatch[boxkey_id];
+					ts_id = tscatchid[i];
+
+					/* Load catch of target species - assumed to be in mgs-1 */
+					if(tsCatchtype == interpolate_id)
+						tsEvaled = tsEval(&this_tsCatch->ts, ts_id, bm->t);
+					else
+						tsEvaled = tsEvalEx(&this_tsCatch->ts, ts_id, bm->t);
+
+					switch(bm->flagimposeglobal){
+					case no_impose:
+						distrib_scale = 0.0;
+						break;
+					case spatial_impose:
+					case stock_impose:
+					case adjacent_impose:
+						/* Spatially explicit time series loaded so nothing to do here */
+						distrib_scale = 1.0;
+						break;
+					case global_impose:
+						/* Global time series loaded and then corrected by current spatial distribution */
+						distrib_scale = bm->targetspbiom[i][bm->current_box] / (bm->totbiom[i] + small_num);
+						break;
+					default:
+						quit("Fishing for %s, no such case (%d) for flagimposeglobal - reset to 0 to 4\n", FunctGroupArray[i].groupCode, bm->flagimposeglobal);
+						break;
+					}
+
+					// bm->FCcocatch[spcat][i] used here as worried about catch of sp (spcat) due to catch of the other i species
+					// Assuming under this parameter selection that the spcat column of the array covers the dependent catch, with the row
+					// being defined for the ith species
+					SPtoFC += bm->FCcocatch[sp][i] * distrib_scale * active_scale * age_scale_catch * vert_scale * tsEvaled / (bm->cell_vol + small_num);
+
+				}
+			}
+		}
+	}
+
+	return SPtoFC;
+}
+
+/**
+ *  When getting dicards of other species dependent on catch of current species
+ */
+double Calc_Dependent_Discards_For_Other_Species(MSEBoxModel *bm, int i, int ichrt, int sp, int chrt, int nf, double vert_scale,
+		double base_catch_sp, FILE *llogfp)
+{
+	double SPtoFC = 0.0;
+	double active_scale = 0.0;
+	double age_scale_catch = 1.0;
+	//int spcat = bm->SPtoCATid[i];
+
+	/* Load size of discards to impose - currently assume one dump for all
+	fisheries,	FIX - will need to allow for this to be fishery specific
+	(by doing (i*j + i) kind of index allocation) */
+	if(FunctGroupArray[i].groupAgeType == AGE_STRUCTURED || FunctGroupArray[i].groupAgeType == AGE_STRUCTURED_BIOMASS)
+	//if((i < bm->K_num_vert_sp) || (i == CEPguild_id) || (i == PWNguild_id))
+		age_scale_catch = bm->DiscardTS_agedistrib[nf][i][ichrt];
+	else
+		age_scale_catch = 1.0;
+
+	/* If always active (vs only diurnally active) then adjust accordingly
+	- should really be whether active fisheries (i.e. target species to be
+	checked has fishery that is dirunal or not, but for now this will do
+	as all catch in time series grouped per species so aggregate answers
+	are fine so long as take account of activity of "bycatch species fishery"
+	doing the calling here - i.e. if it calls twice then must halve the result */
+	if(bm->FISHERYprms[nf][fisheriesflagactive_id] == 2)
+		active_scale = 0.5;
+	else
+		active_scale = 1.0;
+
+	/* Get amount of discards of the bycatch species i due to the catch of species sp */
+	// bm->FCcocatch[sp][spcat] used here as worried about catch of spcat due to catch of species sp and
+	// assuming under this parameter selection that the sp row defines the catches of all the other species (spcat)
+	// due to the catch of sp
+	SPtoFC = bm->FCcocatch[sp][i] * active_scale * vert_scale * base_catch_sp * age_scale_catch * bm->dt * bm->cell_vol;
+
+	return SPtoFC;
+
+}
+
 /**
  * \brief Get the imposed discards for the given chrt of the functional groups sp by the fishery nf.
  *

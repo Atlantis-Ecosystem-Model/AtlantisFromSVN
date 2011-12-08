@@ -130,7 +130,7 @@
  The new lim_sun_hours has also be added. This is read in from the biology input file.
 
 
- 22-04-3009 Bec Gorton
+ 22-04-2009 Bec Gorton
  Added each of the module header files to this file.
  Added the definitions:
  #define MAXSEDIMENTDEPTHSTR "100000"
@@ -143,7 +143,6 @@
  KI_id, KLYS_id, mD_id, mO_id, mS_id, mS_T15_id, KO2_id, KO2LIM_id,
  max_id, low_id, thresh_id, sat_id, min_depth_id, max_depth_id, flagchannel_id
 
-<<<<<<< .working
  Added references to each of the module data structures in the BoxModel structure.
  Moved the definitions to the ecology functions that don't need to be globally defined such as Eat
  inte the atEcology module.
@@ -265,6 +264,10 @@
 
  26-03-2011 Beth Fulton
  Added species specific starvation coefficients - mStarve
+
+ 16-08-2011 Beth Fulton
+ Added DependDiscardsTot so that discards dependent on catch could be represented without the
+ full harvest model being used
 
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
@@ -3274,6 +3277,7 @@ typedef struct {
 	int flagreinitpop; /* Flag indicating whether use alternative (non zero)
 
 	 date for specifiying virgin biomasses */
+	int flagdepend_dis;		/**< Flag at least one fishery uses density dependent discards */
 	int flagimposeglobal; /**< Flag indicating whether single global or individually spatially explicit
 	 historical catch time series are in use */
 	int flaghighgrading; /**< Flag indicating whether high grading */
@@ -3365,6 +3369,7 @@ typedef struct {
 	double ***FFCDR; /**< Array of discard rates */
 	double ***Discards; /**< Current time-step fine scale discard statistics */
 	double ***CumDiscards; /**< Cumulative fine scale discard statistics */
+	double ***DependDiscardsTot;	/**< Discards dependent on catch of other species - outside own fishery interaction */
 	double ***CatchTS_agedistrib; /**< Proportion of time series catch due to each age group */
 	double ***CatchTS_agedistribOrig; /**< Proportion of time series catch due to each age group */
 	double ***DiscardTS_agedistrib; /**< Proportion of time series discard due to each age group */
