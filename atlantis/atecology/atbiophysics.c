@@ -219,12 +219,13 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 		 *
 		 * Means we shouldn't really be using remote sensed chla data.
 		 */
-		if (bm->flagIsEstuary)
+		if (bm->flagIsEstuary){
 			layerSEDValue = Y1[SED_i] * k_SED;
 
-		if (verbose > 2) {
-			fprintf(llogfp, "Calculating light coefficient due to sediment box %d:%d - k_SED = %e, Sed Tracer = %e, sediment light coefficient = %e\n",
+			if (verbose > 2) {
+				fprintf(llogfp, "Calculating light coefficient due to sediment box %d:%d - k_SED = %e, Sed Tracer = %e, sediment light coefficient = %e\n",
 					pBox->n, ij, k_SED, Y1[SED_i], layerSEDValue);
+			}
 		}
 
 		/*
@@ -512,7 +513,7 @@ void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclaye
 			if (!bm->flaghemisphere) // Southern hemisphere
 				surfH2Otemp = (bm->temp_amplitude * cos(2.0 * 3.1415926 * (dayt - 31.0) / 365.0) + basetemp) * T_scale;
 			else
-				// Northern hemisphere
+				// Northern hemisphere - allow for variation in season.
 				surfH2Otemp = (bm->temp_amplitude * sin(2.0 * 3.1415926 * (dayt - 124.0) / 365.0) + basetemp) * T_scale;
 		} else { // From data
 			surfH2Otemp = basetemp * T_scale;
@@ -536,6 +537,13 @@ void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclaye
 
 		/* Save water temperature */
 		Y1[Temp_i] = H2Otemp;
+
+		if(Y1[Temp_i] > 40){
+			fprintf(stderr,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, bm->flagseason: %d, surfH2Otemp: %e, T_scale: %e\n",
+			bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flagseason, surfH2Otemp, T_scale);
+
+			warn("Your ocean is a bit warm. Time %e, box %d, Temperature is %e\n", bm->dayt, pBox->n, H2Otemp);
+		}
 
 		/* Scale salinity to represent environmental change through time (gradual change).
 		 Note don't need to correct end_date to seconds here as bm->dayt
