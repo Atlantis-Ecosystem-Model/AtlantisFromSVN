@@ -459,7 +459,10 @@ double Calc_Dependent_Discards_For_Other_Species(MSEBoxModel *bm, int i, int ich
 	// bm->FCcocatch[sp][spcat] used here as worried about catch of spcat due to catch of species sp and
 	// assuming under this parameter selection that the sp row defines the catches of all the other species (spcat)
 	// due to the catch of sp
-	SPtoFC = bm->FCcocatch[sp][i] * active_scale * vert_scale * base_catch_sp * age_scale_catch * bm->dt * bm->cell_vol;
+	SPtoFC = bm->FCcocatch[sp][i] * base_catch_sp * age_scale_catch;
+
+
+	//SPtoFC = bm->FCcocatch[sp][i] * active_scale * vert_scale * base_catch_sp * age_scale_catch * bm->dt * bm->cell_vol;
 
 	return SPtoFC;
 
