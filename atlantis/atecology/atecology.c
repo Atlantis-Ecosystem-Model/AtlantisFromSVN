@@ -600,8 +600,6 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 
 							FunctGroupArray[guild].dead[cohort] += bm->DependDiscardsTot[nf][guild][cohort] * sp_scalar;
 
-							//FunctGroupArray[guild].processProps[cohort].dead += bm->DependDiscardsTot[nf][guild][cohort] * sp_scalar;
-
 						}
 					}
 				}

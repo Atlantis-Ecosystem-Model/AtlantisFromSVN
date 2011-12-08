@@ -328,14 +328,15 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 void Do_Dependent_Discards(MSEBoxModel *bm, int impose_catch_depend_discard, int guildcase, int boxkey_id, int nf, int chrt, double vert_scale,
 		double base_catch_sp, double *loadDetFC, double *SPtoFC, FILE *llogfp)
 {
+	int i, icohort;
 	*SPtoFC = 0.0;  // Just in case...
 
 	if(impose_catch_depend_discard){
 		*SPtoFC = Calc_Dependent_Discards_For_Species(bm, guildcase, boxkey_id, nf, chrt, vert_scale, llogfp);
 		*loadDetFC = 1.0;
 	} else {
-		for(int i=0; i<bm->K_num_tot_sp; i++){
-			for(int icohort=0; icohort<FunctGroupArray[i].numCohorts; icohort++){
+		for(i=0; i<bm->K_num_tot_sp; i++){
+			for(icohort=0; icohort<FunctGroupArray[i].numCohorts; icohort++){
 				bm->DependDiscardsTot[nf][i][icohort] += Calc_Dependent_Discards_For_Other_Species(bm, i, icohort, guildcase, chrt, nf, vert_scale, base_catch_sp, llogfp);
 			}
 		}
@@ -356,6 +357,7 @@ double Calc_Dependent_Discards_For_Species(MSEBoxModel *bm, int sp, int boxkey_i
 	double distrib_scale = 1.0;
 	double tsEvaled = 0.0;
 	double SPtoFC = 0.0;
+	int i;
 
 	/* Load size of discards to impose - currently assume one dump for all
 	fisheries,	FIX - will need to allow for this to be fishery specific
@@ -377,8 +379,8 @@ double Calc_Dependent_Discards_For_Species(MSEBoxModel *bm, int sp, int boxkey_i
 	else
 		active_scale = 1.0;
 
-	for(int i=0; i<bm->K_num_tot_sp; i++){
-			if(FunctGroupArray[i].isFished == TRUE){
+	for(i=0; i<bm->K_num_tot_sp; i++){
+		if(FunctGroupArray[i].isFished == TRUE){
 			if(bm->FCcocatch[i][i] > 0){
 				if(boxkey_id > -1){
 					FisheryTimeSeries *this_tsCatch = &tsCatch[boxkey_id];
