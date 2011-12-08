@@ -3358,7 +3358,7 @@ typedef struct {
 	double ***FCtsCarryOver; /**< Carry over uncaught hisorical timeseries catch per box */
 
 	double ****Catch; /**< Current time-step fine scale (per box and age group)
-	 catch statistics for storage and model output */
+	 catch statistics for storage and model output - seems to be in tonnes - already multiplied by box volume and dt.*/
 
 	double ****CumCatch; /**< Cumulative fine scale catch statistics */
 	double ***LastCatch; /**< Running average of the recent catch - for calculating recent

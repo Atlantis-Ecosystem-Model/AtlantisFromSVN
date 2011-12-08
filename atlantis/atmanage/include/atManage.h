@@ -126,7 +126,6 @@ void Setup_MPA_Lists(MSEBoxModel *bm, FILE *llogfp);
 void	Distance_to_Port(MSEBoxModel *bm);
 /* Index routines */
 void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp);
-void Output_Management_Indices(MSEBoxModel *bm);
 void Set_Manage_Index_Names(MSEBoxModel *bm);
 void Open_Management_Index_File(MSEBoxModel *bm);
 void Close_Management_Index_File(MSEBoxModel *bm);

@@ -161,6 +161,7 @@ void Textfile_Dump(MSEBoxModel *bm, FILE *llogfp) {
 			Economic_Output_Meas(bm);
 			Economic_Output_Port_Meas(bm);
 			Economic_Output_Trades(bm);
+			Manage_Output_Indices(bm);
 		}
 	}
 

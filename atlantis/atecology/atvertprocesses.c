@@ -1717,7 +1717,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 				}
 
 				if (do_debug && (bm->which_check == species)) {
-					fprintf(llogfp, "Spawn_Now[%d] = %d, Wrap[%d] = %d\n", species, Spawn_Now[species], species, Wrap[species]);
+					fprintf(llogfp, "Spawn_Now[%s] = %d, Wrap[%d] = %d\n", FunctGroupArray[species].groupCode, Spawn_Now[species], species, Wrap[species]);
 				}
 
 				if (bm->TofY == Spawn_Now[species]) {
@@ -1962,10 +1962,16 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 							temprec /= FunctGroupArray[species].Tcorr;
 						}
 
-						if (H2Otemp < min_spawntemp_sp)
-							temprec *= 0.0;
-						else if (H2Otemp > max_spawntemp_sp)
-							temprec *= 0.0;
+	                    if(H2Otemp < min_spawntemp_sp){
+	                        temprec *= 0.0;
+	                        //fprintf(llogfp,"Time: %e, box%d-%d, species %s, case: %d, temprec set to 0.0 H2Otemp = %e, min_spawntemp_sp = %e\n",
+	                        //		bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[species], recruit_sp, H2Otemp, min_spawntemp_sp);
+
+	                    }else if(H2Otemp > max_spawntemp_sp){
+	                        temprec *= 0.0;
+	                       // fprintf(llogfp,"Time: %e, box%d-%d, species %s, case: %d, temprec set to 0.0 H2Otemp = %e, max_spawntemp_sp = %e\n",
+	                       // 	bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[species], recruit_sp, H2Otemp, max_spawntemp_sp);
+	                    }
 					}
 
 					/* Environmental forcing */
@@ -1979,6 +1985,11 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						}
 
 					}
+
+	                if(do_debug && (bm->which_check == species)){
+	                    fprintf(llogfp,"Time: %e, box%d-%d, species %s, case: %d, after temp correction - temprec: %e\n",
+	                        bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, recruit_sp, temprec);
+	                }
 
 					/* If considering a vertebrate group in an area that is too shallow to have
 					 all the water column layers present rescale */
@@ -2074,10 +2085,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 						totrecruit[species][stock_id] += num_recruits[bm->current_box][wclayer][species];
 
-						fprintf(llogfp, "species %s: totrecruit[%d][%d]: %e\n", FunctGroupArray[species].groupCode, species, stock_id,
-								totrecruit[species][stock_id]);
-
-						quit("No code for this yet\n");
+						//quit("No code for this yet\n");
 
 						/* Takes larvae and distributes based on read in time series of distributions (updated in physical library)
 						 num_recruits[bm->current_box][wclayer][species] = temprec * bm->larvaldistrib[bm->current_box][wclayer][d]

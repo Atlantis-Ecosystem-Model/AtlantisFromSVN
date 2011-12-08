@@ -91,7 +91,7 @@ void Manage_Update_Indices(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Update and output management peformance measures */
 	Update_Management_Indx(bm, llogfp);
-	Output_Management_Indices(bm);
+	Manage_Output_Indices(bm);
 	Annual_Effort_Scale(bm, llogfp);
 	return;
 }

@@ -121,7 +121,7 @@ void Update_Management_Indx(MSEBoxModel *bm, FILE *llogfp) {
 /**
  * \brief Routines to report the management and fisheries performance measures.
  */
-void Output_Management_Indices(MSEBoxModel *bm) {
+void Manage_Output_Indices(MSEBoxModel *bm) {
 	if (verbose)
 		fprintf(stderr, "Writing annual catch output (instead of puting it in a logfile)\n");
 

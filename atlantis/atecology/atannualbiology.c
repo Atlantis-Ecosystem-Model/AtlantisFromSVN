@@ -569,9 +569,9 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 
 	/* Calibration helper messages */
 	if (do_debug && (bm->which_check == sp)) {
-		fprintf(llogfp, "%s StartDay: %d, StartDayOld: %d, RecruitPeriod: %d, RecruitPeriodOld: %d, EndDay: %d, EndDayOld: %d, Wrap: %d, WrapOld: %d\n",
+		fprintf(llogfp, "%s StartDay: %d, StartDayOld: %d, RecruitPeriod: %d, RecruitPeriodOld: %d, EndDay: %d, EndDayOld: %d, Wrap: %d, WrapOld: %d, Age_now: %d\n",
 				FunctGroupArray[sp].groupCode, StartDay[sp], StartDayOld[sp], RecruitPeriod[sp], RecruitPeriodOld[sp], EndDay[sp], EndDayOld[sp], Wrap[sp],
-				WrapOld[sp]);
+				WrapOld[sp], Age_Now[sp]);
 		for (stock_id = 0; stock_id < bm->K_num_stocks_per_sp; stock_id++) {
 			fprintf(llogfp, "%s stock: %d VERTembryo: %e VERTembryoOld: %e\n", FunctGroupArray[sp].groupCode, stock_id, VERTembryo[sp][stock_id],
 					VERTembryoOld[sp][stock_id]);

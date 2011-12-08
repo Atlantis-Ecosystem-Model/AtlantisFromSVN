@@ -579,6 +579,9 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 
         // Update dead and discards
         if(bm->flagdepend_dis){
+
+        	Harvest_Update_CatchSum(bm);
+
 			for(guild=0; guild<bm->K_num_tot_sp; guild++){
 				flag_sp = (int)(FunctGroupArray[guild].speciesParams[flag_id]);
 				if(flag_sp){
@@ -594,14 +597,15 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 						sp_scalar = 1 / (bm->dt * Wgt);
 						for(nf=0; nf<bm->K_num_fisheries; nf++){
 
-							bm->Discards[bm->current_box][guild][nf] += bm->DependDiscardsTot[nf][guild][cohort];
+							bm->Discards[bm->current_box][guild][nf] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->dt * bm->cell_vol);
 							if(FunctGroupArray[i].groupAgeType == AGE_STRUCTURED){
-								FunctGroupArray[guild].SizeDiscard[cohort][nf][bm->current_box] += bm->DependDiscardsTot[nf][guild][cohort];
-								bm->FCdiscard[guild][cohort] += bm->DependDiscardsTot[nf][guild][cohort];
+								FunctGroupArray[guild].SizeDiscard[cohort][nf][bm->current_box] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->dt * bm->cell_vol);
+								bm->FCdiscard[guild][cohort] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->dt * bm->cell_vol);
 							}
 							boxLayerInfo->DetritusProd[WC][DCdet_id] += bm->DependDiscardsTot[nf][guild][cohort];
 
-							FunctGroupArray[guild].dead[cohort] += bm->DependDiscardsTot[nf][guild][cohort] * sp_scalar;
+                            // Possible bug - will be done bm->K_num_fisheries times. - done in original code.
+							FunctGroupArray[guild].dead[cohort] += (bm->DependDiscardsTot[nf][guild][cohort] * sp_scalar);
 
 						}
 					}
@@ -2047,6 +2051,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 
 		// Update dead and discards
         if(bm->flagdepend_dis){
+        	Harvest_Update_CatchSum(bm);
 			for(guild=0; guild<bm->K_num_tot_sp; guild++){
 				flag_sp = (int)FunctGroupArray[fgIndex].speciesParams[flag_id];
 				if(flag_sp){

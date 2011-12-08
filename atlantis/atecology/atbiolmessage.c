@@ -253,7 +253,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 
 							if (bm->debug && ((bm->debug == debug_stock) && ((sp == bm->which_check) || (sp == bm->move_check)))) {
-								fprintf(llogfp, "sp: %s, adding: %e, stock-%d: %e, totden: %e\n", FunctGroupArray[sp].groupCode, bm->boxes[ij].tr[k][den],
+								fprintf(llogfp, "sp: %s, adding: %e, stock-%d: %.12f, totden: %e\n", FunctGroupArray[sp].groupCode, bm->boxes[ij].tr[k][den],
 										stock_id, bm->stock_struct_prop[sp][n][stock_id], totden[sp][n]);
 							}
 
