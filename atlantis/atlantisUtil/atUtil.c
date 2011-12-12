@@ -373,6 +373,8 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[basketSP_id], "%s", "basketSP");
 	sprintf(paramStrings[basket_size_id], "%s", "basket_size");
 	sprintf(paramStrings[coType_id], "%s", "coType_");
+	sprintf(paramStrings[tac_resetperiod_id], "%s", "tac_resetperiod");
+
 
 	bm->SP_FISHERYprmsName = (char **) c_alloc2d(50, tot_sp_specif_fishing_prms);
 	sprintf(bm->SP_FISHERYprmsName[sel_id], "%s", "sel_");

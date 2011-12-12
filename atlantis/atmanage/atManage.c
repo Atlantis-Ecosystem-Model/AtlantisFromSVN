@@ -42,6 +42,9 @@
  *	Additional doxygen comments. Renamed functions to fit code style.
  *	Removed all the initialisation of variables when they are declared.
  *
+ *  3/10/2011 Beth Fulton
+ *  Added TotOldCumCatch[sp][nf] so could deal with multi-year quotas
+ *
  */
 
 /*  Open library routines */
@@ -459,13 +462,15 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 		if (flagspeffortmodel == alt_cpue_effort && bm->dayt > 0) {
 			for (ij = 0; ij < ncells; ij++) {
 
-				if (!bm->TofY && !bm->totOldEffort[fishery_id])
+				if (!bm->TofY && !bm->totOldEffort[fishery_id]){
 					/* If no previous effort leave as is so that can get exploratory fishing */
-					bm->Effort[ij][fishery_id] = bm->Effort[ij][fishery_id];
-				else
+					//bm->Effort[ij][fishery_id] = bm->Effort[ij][fishery_id];
+					;
+				}else{
 					/* If there was previous effort then redistribute it based on above
 					 bm->TempCPUE calcs */
 					bm->Effort[ij][fishery_id] *= scale_effort[fishery_id] * bm->totOldEffort[fishery_id] / (bm->totNewEffort[fishery_id] + small_num);
+				}
 			}
 		}
 
@@ -649,12 +654,13 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 					/* Convert from kg wet weight to mg N */
 					TAC = (bm->TACamt[sp][fishery_id][now_id] * kg_2_mg) / bm->X_CN;
 					totCumCatch = Harvest_Get_TotCumCatch(sp, fishery_id); //bm->TotCumCatch[sp][fishery_id];
+					CumCatch = totCumCatch + bm->TotOldCumCatch[sp][fishery_id];
 
-					CumCatch = totCumCatch;
 					/* Bycatch quota sensitivity for species of concern */
 					if (bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (FunctGroupArray[sp].isFished == TRUE))) {
 						/* Include discards in the count if they are a aspecies of concern and they aren't already counted (don't want to double dip) */
-						CumCatch += FunctGroupArray[sp].speciesParams[sp_concern_id] * bm->TotCumDiscards[sp][fishery_id];
+						CumCatch += FunctGroupArray[sp].speciesParams[sp_concern_id] * (bm->TotCumDiscards[sp][fishery_id] + bm->TotOldCumDiscards[sp][fishery_id]);
+
 					}
 
 					if (do_debug) {
@@ -707,7 +713,8 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 
 					/* Get total catch of the basket */
 					/* Leading group */
-					basketCatch = Harvest_Get_TotCumCatch(sp, fishery_id); //bm->TotCumCatch[sp][fishery_id];
+					basketCatch = Harvest_Get_TotCumCatch(sp, fishery_id) + bm->TotOldCumCatch[sp][fishery_id];
+
 					/* All other groups */
 					nstock = (int) (FunctGroupArray[sp].speciesParams[basket_size_id]);
 
@@ -718,7 +725,7 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 						if (co_basket_sp == -1 || FunctGroupArray[co_basket_sp].isFished == FALSE)
 							continue;
 						//basketCatch += bm->TotCumCatch[co_basket_sp][fishery_id];
-						basketCatch += Harvest_Get_TotCumCatch(co_basket_sp, fishery_id);
+						basketCatch += (Harvest_Get_TotCumCatch(co_basket_sp, fishery_id) + bm->TotOldCumCatch[co_basket_sp][fishery_id]);
 						TAC += (bm->TACamt[co_basket_sp][fishery_id][now_id] * kg_2_mg) / bm->X_CN;
 					}
 
@@ -790,12 +797,13 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 
 						/* Convert from tonnes wet weight to mg N */
 						TAC = (regTAC_scale * bm->TACamt[sp][fishery_id][now_id] * kg_2_mg) / bm->X_CN;
-						if ((totCumCatch * regC_scale) > TAC) {
+						if(((totCumCatch + bm->TotOldCumCatch[sp][fishery_id]) * regC_scale) > TAC){
 							bm->TAC_over[sp][fishery_id][nreg] = 1;
 
 							if (do_debug) {
 								fprintf(llogfp, "time: %e, Cumulative regional catch of %s (%e) is over TAC (%e) for fishery %s in region %d\n", bm->dayt,
-										FunctGroupArray[sp].groupCode, (totCumCatch * regC_scale), TAC, FisheryArray[fishery_id].fisheryCode, nreg);
+										FunctGroupArray[sp].groupCode, ((totCumCatch + bm->TotOldCumCatch[sp][fishery_id]) * regC_scale), TAC, FisheryArray[fishery_id].fisheryCode, nreg);
+
 							}
 						}
 					}
@@ -850,12 +858,13 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 						if (flagTACparticipate) {
 							/* Convert from kg wet weight to mg N */
 							TAC += (bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
-							CumCatch += Harvest_Get_TotCumCatch(sp, nf);
+							CumCatch += (Harvest_Get_TotCumCatch(sp, nf) + bm->TotOldCumCatch[sp][nf]);
+
 
 							/* Bycatch quota sensitivity for species of concern */
 							if (bm->BycatchCountDiscards && Right_To_Count) {
 								/* Include discards in the count if they are a aspecies of concern and they aren't already counted (don't want to double dip) */
-								CumCatch += FunctGroupArray[sp].speciesParams[sp_concern_id] * bm->TotCumDiscards[sp][nf];
+								CumCatch += FunctGroupArray[sp].speciesParams[sp_concern_id] * (bm->TotCumDiscards[sp][nf] + bm->TotOldCumDiscards[sp][nf]);
 							}
 						}
 					}
@@ -919,10 +928,7 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 							if (flagTACparticipate) {
 								/* Convert from tonnes wet weight to mg N */
 								TAC += (regTAC_scale * bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
-
-								//CumCatch += bm->TotCumCatch[sp][fishery_id] * regC_scale;
-								CumCatch += Harvest_Get_TotCumCatch(sp, nf) * regC_scale;
-
+								CumCatch += (Harvest_Get_TotCumCatch(sp, nf) + bm->TotOldCumCatch[sp][nf]) * regC_scale;
 							}
 						}
 						if (CumCatch > TAC) {
@@ -935,8 +941,9 @@ double TAC_Check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp) 
 									if (do_debug) {
 										double totCumCatch = Harvest_Get_TotCumCatch(sp, nf);
 										fprintf(llogfp, "time: %e, Cumulative regional catch of %s (%e) is over TAC (%e) for fishery %s in region %d\n",
-												bm->dayt, FunctGroupArray[sp].groupCode, (totCumCatch * regC_scale), TAC, FisheryArray[fishery_id].fisheryCode,
+												bm->dayt, FunctGroupArray[sp].groupCode, ((totCumCatch + bm->TotOldCumCatch[sp][fishery_id])* regC_scale), TAC, FisheryArray[fishery_id].fisheryCode,
 												nreg);
+
 									}
 								}
 							}
@@ -2177,7 +2184,7 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 						if (flagTACparticipate) {
 							/* Convert from tonnes wet weight to mg N */
 							TAC += (regTAC_scale * bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
-							CumCatch += Harvest_Get_TotCumCatch(sp, nf) * regC_scale; //bm->TotCumCatch[sp][nf] * regC_scale;
+							CumCatch += (Harvest_Get_TotCumCatch(sp, nf) + bm->TotOldCumCatch[sp][nf]) * regC_scale; //bm->TotCumCatch[sp][nf] * regC_scale;
 						}
 					}
 					catch_ratio = CumCatch / (TAC + small_num);
@@ -2219,14 +2226,11 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 									/* Convert from tonnes wet weight to mg N */
 									if (do_sp1) {
 										TAC_cosp1 += (regTAC_scale_cosp * bm->TACamt[co_sp][nf][now_id] * kg_2_mg) / bm->X_CN;
-										//	CumCatch_cosp1 += bm->TotCumCatch[co_sp][nf] * regC_scale_cosp;
-										CumCatch_cosp1 += Harvest_Get_TotCumCatch(co_sp, nf) * regC_scale_cosp;
-
+										CumCatch_cosp1 += (Harvest_Get_TotCumCatch(co_sp, nf) + bm->TotOldCumCatch[co_sp][nf]) * regC_scale_cosp;
 									}
 									if (do_sp2) {
 										TAC_cosp2 += (regTAC_scale_cosp2 * bm->TACamt[co_sp2][nf][now_id] * kg_2_mg) / bm->X_CN;
-										//CumCatch_cosp2 += bm->TotCumCatch[co_sp2][nf] * regC_scale_cosp2;
-										CumCatch_cosp2 += Harvest_Get_TotCumCatch(co_sp2, nf) * regC_scale_cosp2;
+										CumCatch_cosp2 += (Harvest_Get_TotCumCatch(co_sp2, nf)  + bm->TotOldCumCatch[co_sp2][nf]) * regC_scale_cosp2;
 									}
 								}
 							}

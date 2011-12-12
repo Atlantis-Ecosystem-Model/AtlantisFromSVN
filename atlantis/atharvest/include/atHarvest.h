@@ -87,6 +87,7 @@ extern double ****mFCchange;
 
 extern double ****DISCRDchange;
 extern double **CatchSum;
+extern double **OldCatchSum;
 extern int *checkedBox;
 
 extern int **FisherySpeciesCatchFlags; /* Array to hold a flag for each fishery/species combinations to indicate which species are fished by which fisheries */

@@ -282,7 +282,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	*quota = bm->TACamt[guildcase][nf][now_id] * kg_2_mg / bm->X_CN;
 	desired_chrt = (int) (bm->SP_FISHERYprms[guildcase][nf][desired_chrt_id]);
 	larger_extant = (int)(bm->SP_FISHERYprms[guildcase][nf][larger_extant_id]);
-	if(bm->flaghighgrading && !mustkeep && (TotCumCatch[guildcase][nf] > (bm->prop_within * (*quota))) && ((chrt < desired_chrt) && (larger_extant)) && (!flagimposecatch))
+	if(bm->flaghighgrading && !mustkeep && ((TotCumCatch[guildcase][nf] + bm->TotOldCumCatch[guildcase][nf]) > bm->prop_within * *quota) && ((chrt < desired_chrt) && (larger_extant)) && (!flagimposecatch))
 		loadDetFC = 1.0;
 
 	if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){

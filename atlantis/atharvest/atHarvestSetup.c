@@ -173,6 +173,7 @@ void Harvest_Free(MSEBoxModel *bm) {
 	free2d(k_cover);
 	free3d(FFCDR);
 	free2d(CatchSum);
+    free2d(OldCatchSum);
 	i_free1d(checkedBox);
 
 	free3d(SELchange);
@@ -404,6 +405,8 @@ void Allocate_Harvest_Memory(MSEBoxModel *bm) {
 
 	CatchSum = Util_Alloc_Init_2D_Double(3, bm->K_num_tot_sp, 0.0);
 	checkedBox = (int *) i_alloc1d(bm->nbox);
+
+    OldCatchSum = Util_Alloc_Init_2D_Double ( 3, bm->K_num_tot_sp , 0.0);
 
 	/* Time series catch and discard data */
 	tscatchid = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);

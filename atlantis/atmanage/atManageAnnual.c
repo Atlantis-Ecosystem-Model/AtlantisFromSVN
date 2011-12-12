@@ -53,6 +53,11 @@
  applying it to the actual mFC value. Directly applying it mean't that when the stock recovered fishing
  never resumed as it was trying to scale up the mFC value which was 0.
 
+ 03-10-2011 Beth Fulton
+ Added OldCatchSum[sp], TotOldCumCatch[sp][n], TotOldCumDiscards[sp][n],
+ tac_resetcount_id and tac_resetperiod_id to handle multi-year TAC setting
+
+
  */
 
 /*  Open library routines */
@@ -283,6 +288,14 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 			if (FunctGroupArray[sp].speciesParams[flagFonly_id])
 				continue;
 
+			/* If multiyear TAC and not the correct year continue on */
+			FunctGroupArray[sp].speciesParams[tac_resetnow_id] = 0;
+			if(FunctGroupArray[sp].speciesParams[tac_resetcount_id] < FunctGroupArray[sp].speciesParams[tac_resetperiod_id])
+				continue;
+			FunctGroupArray[sp].speciesParams[tac_resetcount_id] = 0; // Reinitialise the counter if going to reset TAC
+			FunctGroupArray[sp].speciesParams[tac_resetnow_id] = 1;
+
+
 			/** Make decisions on effort and total quota **/
 			/* Use assessment model output to determine changes needed.
 			 Target reference point RefA is typically 40% and
@@ -480,7 +493,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 					if (FunctGroupArray[sp].speciesParams[sp_concern_id]) {
 						totcatch += Harvest_Get_TotCumCatch(sp, nf);//bm->TotCumCatch[sp][nf];
 						if (bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (FunctGroupArray[sp].isFished == TRUE))) {
-							totcatch += bm->TotCumDiscards[sp][nf];
+							totcatch += (bm->TotCumDiscards[sp][nf] + bm->TotOldCumDiscards[sp][nf]);
 						}
 					}
 				}
@@ -533,6 +546,14 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 				}
 			}
 
+			/* Handle multi-year TAC by multiplying annual allocation by the period of time it is to apply - if bulkTAC (i.e. one TAC to cover tac_reset number of years)
+			 * If instead its a case where its an annual TAC, but only reset the TAC every tac_reset years then don't need the multiplier here
+			 */
+			if(bm->bulkTAC){
+				RBC_scale = (double)(FunctGroupArray[sp].speciesParams[tac_resetperiod_id]);
+				RBC *= RBC_scale;
+			}
+
 			/* When calculating days-at-sea cap resets only include species of concern and species where catch is actually taken */
 			if (FunctGroupArray[sp].speciesParams[sp_concern_id] && (totcatch > 0)) {
 				bm->DAScalc[sp] = RBC / (totcatch + small_num);
@@ -543,9 +564,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 				continue;
 			}
 
-			/* FIX - add multi-year quotas */
-
-			/* FIX - dynamic phase out rules needed */
+			/* TODO - dynamic phase out rules needed */
 			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 
 				/* Only change management in fisheries where management active */
@@ -642,6 +661,9 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 					bm->SP_FISHERYprms[sp][nf][TACvsMPA_id] = 0;
 				}
 			}
+
+			// Iterate TAC counter (so for multiple years know if next year want to reset TAC (potentially depending on assessments)
+			FunctGroupArray[sp].speciesParams[tac_resetcount_id] += 1.0;
 		}
 	}
 
@@ -838,10 +860,11 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 	 by scaling the season by the same scalar as stored
 	 in effort_scale.
 
-	 FIX - In Future may want direct seasonal decisions made here.
+	 TODO - In Future may want direct seasonal decisions made here.
 	 */
 
-	/* FIX - Put in decision model for more dynamic alternative management changes */
+
+	/* TODO - Put in decision model for more dynamic alternative management changes */
 	/** Discards changed **/
 	/** Gear changed - selectivity and swept area **/
 	/** Spatial management changes **/

@@ -77,6 +77,10 @@
  Calc_Dependent_Discards_For_Species() and Calc_Dependent_Discards_For_Other_Species()
  to do the calculations
 
+ 03-10-2011 Beth Fulton
+ Added TotOldCumCatch and TotOldCumDiscards so that can handle multi-year TAC
+
+
  ***********/
 
 /*  Open library routines */

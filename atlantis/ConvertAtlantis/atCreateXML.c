@@ -780,6 +780,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case coType_id:
 				case p_split_id:
 	            case mStarve_id:
+	            case tac_resetperiod_id:
 					speciesStr = varStr + strlen(paramStrings[paramID]);
 					break;
 

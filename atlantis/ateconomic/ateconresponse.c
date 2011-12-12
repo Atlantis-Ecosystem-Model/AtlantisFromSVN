@@ -750,6 +750,9 @@ void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp) {
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == TRUE) {
 
+			if(!FunctGroupArray[sp].speciesParams[tac_resetnow_id])
+				continue;
+
 			/* Set some checks */
 			tradeable_quota[sp] = 0;
 			owned_quota = 0;
@@ -1203,7 +1206,8 @@ void Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp) {
 
 						/* Accounting for catch already taken */
 						//totallowedcatch -= bm->TotCumCatch[sp][nf];
-						totCumCatch = Harvest_Get_TotCumCatch(sp, nf);
+						totallowedcatch -= (Harvest_Get_TotCumCatch(sp, nf) + bm->TotOldCumCatch[sp][nf]);
+
 						totallowedcatch -= totCumCatch;
 						if (totallowedcatch < 0.0)
 							totallowedcatch = 0.0;

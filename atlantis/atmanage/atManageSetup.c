@@ -167,6 +167,10 @@
  01-02-2011 Beth Fulton
  Put in warning if no residuals for market (it used to cause a fail in econ code, but now just assumes
  zero residuals so warning needed here)
+
+ 03-10-2011 Beth Fulton
+ Added tac_resetperiod_id read-in and initialised, plus added TotOldCumCatch[sp][nf] and TotOldCumDiscards[sp][nf] to deal with multiyear TAC
+
  ************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -1079,9 +1083,12 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 	bm->TripCatch = Util_Alloc_Init_2D_Double(nfleets, bm->K_num_tot_sp, 0.0);
 	bm->TotCumRecCatch = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
 	// bm->TotCumCatch = Util_Alloc_Init_2D_Double( nfleets, bm->K_num_tot_sp, 0.0 );
+    bm->TotOldCumCatch = Util_Alloc_Init_2D_Double( nfleets, bm->K_num_tot_sp, 0.0 );
 	bm->TotCumBiCatch = Util_Alloc_Init_2D_Double(nfleets, bm->K_num_tot_sp, 0.0);
 	bm->inQuota = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, nfleets, 0);
 	bm->TotCumDiscards = Util_Alloc_Init_2D_Double(nfleets, bm->K_num_tot_sp, 0.0);
+	bm->TotOldCumDiscards = Util_Alloc_Init_2D_Double( nfleets, bm->K_num_tot_sp, 0.0 );
+
 
 	/* Performance indicators */
 	manageindxNAME = (char **) c_alloc2d(20, K_num_manage_indx);
@@ -1251,8 +1258,10 @@ void Manage_Free(MSEBoxModel *bm) {
 	free3d(bm->TACamt);
 	free4d(bm->BiTACamt);
 	free4d(bm->BiTAC_sp);
+	free2d(bm->TotOldCumCatch);
 	free2d(bm->TotCumBiCatch);
 	free2d(bm->TotCumDiscards);
+	free2d(bm->TotOldCumDiscards);
 	i_free2d(bm->inQuota);
 
 
@@ -1278,6 +1287,7 @@ void Manage_Free(MSEBoxModel *bm) {
 	free2d(FC_hdistrib);
 
 	free1d(oldFishEndDay);
+
 	free3d(p_fishi);
 	free4d(p_fish_origi);
 	free1d(prev_mult);

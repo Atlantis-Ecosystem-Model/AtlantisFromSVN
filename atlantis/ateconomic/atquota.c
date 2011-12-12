@@ -42,6 +42,10 @@
  Removed the quit if no residuals, but put a warning in load up that residuals
  will be treated as a zero if not provided
 
+ 04-10-2011 Beth Fulton
+ Added TotOldCumCatch[sp][nf] and TotCumDiscards[sp][nf] to allow for multiyear quotas
+
+
  **/
 
 /*  Open library routines */
@@ -147,12 +151,13 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp) {
 					/* If using deemed values implement them here */
 					FinalDV = 0;
 					quota = (bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
-					catch_count = Harvest_Get_TotCumCatch(sp, nf);
-					discard_count = bm->TotCumDiscards[sp][nf];
+					catch_count = (Harvest_Get_TotCumCatch(sp, nf) + bm->TotOldCumCatch[sp][nf]);
+					discard_count = (bm->TotCumDiscards[sp][nf] + bm->TotOldCumDiscards[sp][nf]);
 
 					if (bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (FunctGroupArray[sp].isFished == TRUE))) {
 						/* Include discards in the count if they are a species of concern and they aren't already counted (don't want to double dip) */
-						catch_count += FunctGroupArray[sp].speciesParams[sp_concern_id] * bm->TotCumDiscards[sp][nf];
+						catch_count += FunctGroupArray[sp].speciesParams[sp_concern_id] * (bm->TotCumDiscards[sp][nf] + bm->TotOldCumDiscards[sp][nf]);
+
 					}
 
 					quota_trip = 0;
@@ -355,7 +360,8 @@ void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp) {
 					/** Rent - first find the temporal variation due to time of year
 					 and then determine the final realised value (converting kg to mg) **/
 					TAC = (bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
-					TACdenom = TAC - Harvest_Get_TotCumCatch(sp, nf); //bm->TotCumCatch[sp][nf];
+					TACdenom = TAC - (Harvest_Get_TotCumCatch(sp, nf) + bm->TotOldCumCatch[sp][nf]);
+
 					if (!TACdenom)
 						TACdenom = small_num;
 					temp_correct = (TAC / TACdenom) * ((364.0 - bm->TofY) / 365.0);

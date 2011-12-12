@@ -123,8 +123,18 @@ void Report_Annual_Harvest(MSEBoxModel *bm, FILE *llogfp) {
 	Harvest_Report_Annual_Stats(bm, llogfp);
 
 	/* Reset annual catch statistics */
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].isImpacted == TRUE) {
+	bm->OldCatchReset = 0;
+	for(sp=0; sp<bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isImpacted == TRUE){
+			if(!bm->bulkTAC || (FunctGroupArray[sp].speciesParams[tac_resetcount_id] >= FunctGroupArray[sp].speciesParams[tac_resetperiod_id])){
+				OldCatchSum[sp][tscocatch_id] = 0;
+				OldCatchSum[sp][tscodiscard_id] = 0;
+				OldCatchSum[sp][tsactcatch_id] = 0;
+				bm->OldCatchReset = 1;
+			}
+			OldCatchSum[sp][tscocatch_id] += CatchSum[sp][tscocatch_id];
+			OldCatchSum[sp][tscodiscard_id] += CatchSum[sp][tscodiscard_id];
+			OldCatchSum[sp][tsactcatch_id] += CatchSum[sp][tsactcatch_id];
 			CatchSum[sp][tscocatch_id] = 0;
 			CatchSum[sp][tscodiscard_id] = 0;
 			CatchSum[sp][tsactcatch_id] = 0;
@@ -161,9 +171,16 @@ void Harvest_Annual_Reset(MSEBoxModel *bm, FILE *llogfp) {
 					}
 				}
 				bm->TotCumDiscards[k][n] = 0.0;
+				if(bm->OldCatchReset){
+					bm->TotOldCumCatch[k][n] = 0; // If just do test above then will fail as will have new TAC setting in between which resets the counters
+				}
+				bm->TotOldCumCatch[k][n] += TotCumCatch[k][n];
+				if(!bm->bulkTAC)
+					bm->TotOldCumCatch[k][n] = 0.0; // As not summing over years, so don't count previous years in cumulative sums
 			}
 
 			if (FunctGroupArray[k].isTAC == TRUE) {
+
 				TotCumCatch[k][n] = 0.0;
 				bm->TripCatch[k][n] = 0.0; // Reset here incase economic module not on, but still want the behaviour
 				bm->TotCumRecCatch[k] = 0.0;

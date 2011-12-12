@@ -912,7 +912,7 @@ void Holland_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp) {
 								FisheryArray[nf].fisheryCode, bm->TACamt[sp][nf][now_id]);
 					}
 					//TotCC += bm->TotCumCatch[sp][nf];
-					TotCC += Harvest_Get_TotCumCatch(sp, nf);
+					TotCC += (Harvest_Get_TotCumCatch(sp, nf) + bm->TotOldCumCatch[sp][nf]);
 				}
 				quota_left[sp][regid] = totTAC - tot_cumcatch[sp][regid];
 				if (quota_left[sp][regid] < 0)
