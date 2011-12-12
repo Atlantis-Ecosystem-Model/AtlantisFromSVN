@@ -1677,15 +1677,6 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							rn = FunctGroupArray[sp].resNTracers[n];
 							den = FunctGroupArray[sp].NumsTracers[n];
 
-							if (sn != FunctGroupArray[sp].structNTracers[n])
-								quit("sn not the same sp = %d\n", sp);
-
-							if (rn != FunctGroupArray[sp].resNTracers[n])
-								quit("sn not the same sp = %d\n", sp);
-
-							if (den != FunctGroupArray[sp].NumsTracers[n])
-								quit("denn not the same sp = %d\n", sp);
-
 							if (spmigrate > 0) {
 								if (n < age_mat)
 									pid = 0;
@@ -1710,6 +1701,9 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 												&& (bm->t / 86400.0 > 0.0)) {
 											/* Calculate proportion of the tot numbers that will
 											 migrate out of the system this timestep */
+
+											/* newden = proportion of total numbers in this box/layer for this group */
+											/* mignum = proportion of this box that are migrating in this time step */
 											mignum = MigIOBox[ij][i][pid][sp] * newden[sp][n][k][ij] / (1.0 + k_migslow * (MigrateIO[sp][pid][i][Period_id]
 													* migtemp - 1.0));
 											newden[sp][n][k][ij] -= mignum;
@@ -1724,7 +1718,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 											/* Update the Migration array to take account of the new
 											 immigrants */
-											totmig = Migration[sp][i][n][DEN_id] + mignum * totden[sp][n];
+											totmig = Migration[sp][i][n][DEN_id] + (mignum * totden[sp][n]);
 
 											Migration[sp][i][n][SN_id] = (Migration[sp][i][n][SN_id] * Migration[sp][i][n][DEN_id] + bm->boxes[ij].tr[k][sn]
 													* (mignum * totden[sp][n])) / (totmig + small_num);
@@ -1858,10 +1852,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					if (!bm->flagavgmig && spupdatemig) {
 						avgsn = 0;
 						avgrn = 0;
+						/*
 						for (i = 0; i < spmigrate; i++) {
 							Migration[sp][i][n][SN_id] = KMIG[sp][n][SN_id];
 							Migration[sp][i][n][RN_id] = KMIG[sp][n][RN_id];
 						}
+						*/
 						for (i = 0; i < spmigrate; i++) {
 							if (Migration[sp][i][n][DEN_id] > 0) {
 								avgsn = Migration[sp][0][n][SN_id];

@@ -100,6 +100,8 @@ static FILE *mortppfp;
 /* The diet check output file */
 static FILE *dietCheckfp;
 
+static FILE *migrationfp;
+static FILE *sizeDataFP;
 /**
  * Function prototypes for functions that are 'private' to this file.
  */
@@ -121,6 +123,9 @@ static void Write_DietCheck(FILE *fid, MSEBoxModel *bm);
 
 static void Write_Biomass(MSEBoxModel *bm);
 static void Print_Biomass_Value(MSEBoxModel *bm, int call_type, FILE *llogfp, int sp);
+
+static void Output_Size_Data(MSEBoxModel *bm);
+static void Output_Migration_Data(MSEBoxModel *bm);
 
 /**
  *	\brief Starvation Notice
@@ -690,6 +695,8 @@ void Close_Ecology_Output_Files(MSEBoxModel *bm) {
 	Util_Close_Output_File(mortfp);
 	Util_Close_Output_File(mortppfp);
 	Util_Close_Output_File(dietCheckfp);
+	Util_Close_Output_File(migrationfp);
+	Util_Close_Output_File(sizeDataFP);
 }
 /**
  *	\brief This writes out all the perfect knowledge overall biomass
@@ -719,6 +726,9 @@ static void Write_Biomass(MSEBoxModel *bm) {
 
 	/* Recruits for vertebrate stocks */
 	Write_YOY(yoyfp, bm);
+
+	Output_Size_Data(bm);
+	Output_Migration_Data(bm);
 
 	return;
 }
@@ -1419,4 +1429,233 @@ static void Print_Biomass_Value(MSEBoxModel *bm, int call_type, FILE *llogfp, in
 		fprintf(llogfp, "Time: %e, box%d-%d, species %s is %f\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, bm->totbiom[sp]
 				* bm->X_CN * mg_2_tonne);
 	}
+}
+
+
+
+/**************************************************************************//**
+ *	\brief Routines to initialise the v Biomass information file
+ *
+ *****************************************************************************/
+FILE * Init_Migration_File(MSEBoxModel *bm)
+{
+    FILE *fid;
+    int spmigrate, sp, i;
+    char fname[BMSLEN];
+
+    /** Create filename **/
+    sprintf(fname,"%sMigration.txt",bm->startfname);
+    printf("Creating %s\n",fname);
+
+    /** Create file **/
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+        quit("Init_Migration_File: Can't open %s\n",fname);
+
+    /** Column definitions **/
+    fprintf(fid,"Time");
+
+    /* Absolute values */
+    for (sp=0; sp<bm->K_num_tot_sp; sp++) {
+
+        if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
+        	 spmigrate = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
+        	 for(i = 0; i < spmigrate; i++){
+        		 fprintf(fid, " %s_%d_Biomass", FunctGroupArray[sp].groupCode, i);
+        		 fprintf(fid, " %s_%d_Nums", FunctGroupArray[sp].groupCode, i);
+        		 fprintf(fid, " %s_%d_SN", FunctGroupArray[sp].groupCode, i);
+        		 fprintf(fid, " %s_%d_RN", FunctGroupArray[sp].groupCode, i);
+        		 fprintf(fid, " %s_%d_Prop", FunctGroupArray[sp].groupCode, i);
+        		 fprintf(fid, " %s_%d_Tot", FunctGroupArray[sp].groupCode, i);
+        	 }
+        }
+    }
+    fprintf(fid,"\n");
+
+    /* Return file pointer */
+    return(fid);
+}
+
+
+/**************************************************************************//**
+ *	\brief Routines to write data to the V Biomass information file
+ *
+ *****************************************************************************/
+void Write_Migration_File(FILE *fid, MSEBoxModel *bm)
+{
+	double sum, dynsn, dynrn, numsSum, rnSum, snSum;
+    int sp, n, i, pid, spmigrate, age_mat;
+
+    /* Write time */
+    fprintf(fid,"%e", bm->dayt);
+
+    for (sp=0; sp<bm->K_num_tot_sp; sp++) {
+
+           if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
+           	 spmigrate = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
+
+           	 for(i = 0; i < spmigrate; i++){
+           		sum = 0;
+           		numsSum = 0;
+           		rnSum = 0;
+           		snSum = 0;
+           		if(FunctGroupArray[sp].isVertebrate == TRUE){
+           			age_mat = (int)(FunctGroupArray[sp].speciesParams[age_mat_id]);
+					for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+						if( n < age_mat )
+							pid = 0;
+						else
+							pid = 1;
+
+						dynsn = Migration[sp][i][n][SN_id];
+						dynrn = Migration[sp][i][n][RN_id];
+
+						//sum = sum + (MigrateIO[sp][pid][i][FSM_id] * (Migration[sp][i][n][DEN_id] * (dynsn + dynrn)));
+						sum = sum + (Migration[sp][i][n][DEN_id] * (dynsn + dynrn));
+						numsSum += Migration[sp][i][n][DEN_id];
+						rnSum += (Migration[sp][i][n][RN_id] * dynrn);
+						snSum += (Migration[sp][i][n][SN_id] * dynsn);
+
+					}
+					if(numsSum > 0){
+						rnSum = rnSum / numsSum;
+						snSum = snSum / numsSum;
+					}else{
+						rnSum = 0;
+						snSum = 0;
+					}
+
+					fprintf(fid, " %e", sum * bm->X_CN * mg_2_tonne);
+					fprintf(fid, " %e", numsSum);
+					fprintf(fid, " %e", snSum);
+					fprintf(fid, " %e", rnSum);
+					fprintf(fid, " %e", sum / bm->totfishpop[sp]);
+					fprintf(fid, " %e", bm->totfishpop[sp]);
+           		}else{
+           			for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+           				//sum = sum + MigrateIO[sp][n][i][FSM_id] * Migration[sp][i][n][DEN_id];
+           				sum = sum + Migration[sp][i][n][DEN_id];
+           			}
+           		}
+           	 }
+
+        }
+    }
+    fprintf(fid,"\n");
+
+    return;
+}
+
+/**************************************************************************//**
+ *
+ *	\brief This routine calls routines to output mortality per predator arrays
+ *
+ *****************************************************************************/
+void Output_Migration_Data(MSEBoxModel *bm)
+{
+   /* migration data */
+    if ( !migrationfp )
+    	migrationfp = Init_Migration_File(bm);
+
+    Write_Migration_File(migrationfp, bm);
+
+	return;
+
+}
+
+
+FILE *Init_Size_Data_File(MSEBoxModel *bm){
+	 FILE *fid;
+	int sp;
+	char fname[BMSLEN];
+
+	/** Create filename **/
+	sprintf(fname,"%sVertSize.txt",bm->startfname);
+	printf("Creating %s\n",fname);
+
+	/** Create file **/
+	if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+		quit("Init_Size_Data_File: Can't open %s\n",fname);
+
+	/** Column definitions **/
+	fprintf(fid,"Time");
+
+
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
+			if((int)(FunctGroupArray[sp].speciesParams[num_migrate_id])){
+				if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED){
+					fprintf(fid, " %s_DEN", FunctGroupArray[sp].groupCode);
+					fprintf(fid, " %s_SN", FunctGroupArray[sp].groupCode);
+					fprintf(fid, " %s_RN", FunctGroupArray[sp].groupCode);
+
+				}
+			}
+		}
+	}
+	fprintf(fid,"\n");
+	return fid;
+
+}
+void Write_Size_Data_File(FILE *fid, MSEBoxModel *bm){
+
+	int b, k, sp, n;
+	double DENsum, RNsum, SNsum;
+	int den, sn, rn;
+
+	/* Write time */
+	fprintf(fid,"%e", bm->dayt);
+
+
+
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
+
+			if((int)(FunctGroupArray[sp].speciesParams[num_migrate_id])){
+
+				if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED){
+					DENsum = 0;
+					RNsum = 0;
+					SNsum = 0;
+
+					for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+						sn = FunctGroupArray[sp].structNTracers[n];
+						rn = FunctGroupArray[sp].resNTracers[n];
+						den = FunctGroupArray[sp].NumsTracers[n];
+						for (b=0; b<bm->nbox; b++) {
+							if (bm->boxes[b].type != BOUNDARY) {
+								for (k=0; k<bm->boxes[b].nz; k++) {
+
+									DENsum += bm->boxes[b].tr[k][den];
+									SNsum = SNsum + (bm->boxes[b].tr[k][sn] * bm->boxes[b].tr[k][den]);
+									RNsum = RNsum + (bm->boxes[b].tr[k][rn] * bm->boxes[b].tr[k][den]);
+								}
+							}
+						}
+					}
+					if(DENsum > 0){
+						/* Normalise the Sn and Rn values*/
+						SNsum = SNsum / DENsum;
+						RNsum = RNsum / DENsum;
+					}else{
+						SNsum = 0;
+						RNsum= 0;
+					}
+					fprintf(fid, " %e", DENsum);
+					fprintf(fid, " %e", SNsum);
+					fprintf(fid, " %e", RNsum);
+				}
+			}
+		}
+	}
+	fprintf(fid,"\n");
+}
+void Output_Size_Data(MSEBoxModel *bm)
+{
+	/* migration data */
+	if ( !sizeDataFP )
+		sizeDataFP = Init_Size_Data_File(bm);
+
+	Write_Size_Data_File(sizeDataFP, bm);
+
+	return;
 }
