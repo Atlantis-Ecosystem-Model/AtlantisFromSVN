@@ -88,8 +88,9 @@ int parseline(char *line, char **str, int max)
     int n = -1;
     
     /* Skip whitespace */
-    while( *line && isspace(*line) ) line++;
-    
+    while((*line && isspace(*line)) || (*line && *line == '+'))
+    	line++;
+
     /* Loop to find string separators */
     for(n=0; *line && n < max; n++) {
         /* Check for start of quote */
@@ -100,9 +101,11 @@ int parseline(char *line, char **str, int max)
     	/* Store string start */
     	str[n] = line;
     	/* Loop to end of string */
-    	while( *line && ((quote&&(*line!=quote)) || (!quote && !isspace(*line) )) ) line++;
-	if (*line) *line++ = 0;
-	while(*line && isspace(*line)) line++;
+    	while( *line && ((quote&&(*line!=quote)) || (!quote && !isspace(*line) )) )
+    		line++;
+    	if (*line) *line++ = 0;
+    	while((*line && isspace(*line)) || (*line && *line == '+'))
+    		line++;
     }
     return( *line ? n+1 : n ); 	
 }
