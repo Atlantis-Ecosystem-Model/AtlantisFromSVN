@@ -805,6 +805,15 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 					fprintf(llogfp, "%s cohort %d (pid: %d, age_mat: %d, spmigrate: %d)\n", FunctGroupArray[sp].groupCode, b, pid, age_mat, spmigrate);
 				}
 
+				/* Check to make sure that the period is 1 if kmigslow is 0 */
+				if(k_migslow == 0){
+					for(i=0; i<3; i++){
+						if( MigrateIO[sp][pid][i][Period_id] > 1){
+							quit("Error: You have set the k_migslow to 0 indicating you want all your groups to migrate in a single day but the migration period for %s is greater than 1 day\n", FunctGroupArray[sp].groupCode);
+						}
+					}
+				}
+
 				/* Determine number of migrations spanning years end */
 				for (i = 0; i < 3; i++) {
 					if (spmigrate && (MigrateIO[sp][pid][i][Time_id] > MigrateIO[sp][pid][i][Return_id])) {

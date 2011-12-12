@@ -457,6 +457,7 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 							if (bm->boxes[ij].tr[k][den] > 0.0) {
 								VERTinfo[sp][n][SN_id] += bm->boxes[ij].tr[k][sn] * bm->boxes[ij].tr[k][den];
 								VERTinfo[sp][n][RN_id] += bm->boxes[ij].tr[k][rn] * bm->boxes[ij].tr[k][den];
+								VERTinfo[sp][n][DEN_id] +=  bm->boxes[ij].tr[k][den];
 							}
 
 							/** Prey and refuges available **/
@@ -590,6 +591,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	double sp_amt;
 	double *totboxden;
 	double *totroc;
+	double migProp;
 
 	nid = -100;
 	counted = Util_Alloc_Init_2D_Int(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
@@ -1704,17 +1706,18 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 											/* newden = proportion of total numbers in this box/layer for this group */
 											/* mignum = proportion of this box that are migrating in this time step */
-											mignum = MigIOBox[ij][i][pid][sp] * newden[sp][n][k][ij] / (1.0 + k_migslow * (MigrateIO[sp][pid][i][Period_id]
-													* migtemp - 1.0));
-											newden[sp][n][k][ij] -= mignum;
+											migProp = MigIOBox[ij][i][pid][sp] / ( 1.0 + k_migslow * (MigrateIO[sp][pid][i][Period_id] * migtemp - 1.0));
+											mignum = migProp * newden[sp][n][k][ij];
 
-											/**/
-											if (do_debug2) {
-												fprintf(llogfp, "%s MigIOBox-%d-%d-%d: %e, updated newden: %e, scale: %e (mignum: %e)\n",
-														FunctGroupArray[sp].groupCode, ij, i, pid, MigIOBox[ij][i][pid][sp], newden[sp][n][k][ij], 1 / (1
-																+ k_migslow * (MigrateIO[sp][pid][i][Period_id] * migtemp - 1)), mignum);
+											/*
+											if(do_debug2){
+												fprintf(llogfp,"%s MigIOBox-%d-%d-%d: %e, updated newden: %e, scale: %e (mignum: %e), migProp = %e\n",
+													bm->spNAME[spmig], ij, i, pid, MigIOBox[ij][i][pid][spmig], newden[sp][n][k][ij],
+													1 / ( 1 + k_migslow * (MigrateIO[sp][pid][i][Period_id] * migtemp - 1)), mignum, migProp);
 											}
-											/**/
+											*/
+
+											newden[sp][n][k][ij] -= mignum;
 
 											/* Update the Migration array to take account of the new
 											 immigrants */
