@@ -652,7 +652,7 @@ void readPortIndexXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 /* Create the TAC xml ndoes */
 void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
-	int i;
+	int i, sp, bulk_possible = 0;
 	xmlNodePtr groupingNode, childGroupingNode;
 
 	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "TAC_Parameters");
@@ -733,8 +733,24 @@ void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
 	Util_XML_Read_Species_Param(bm, fileName, groupingNode, coType_id);
 	Util_XML_Read_Species_Param(bm, fileName, groupingNode, tac_resetperiod_id);
-
 	bm->bulkTAC = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "bulkTAC");
+
+
+    for(sp = 0; sp<bm->K_num_tot_sp; sp++){
+    	if(FunctGroupArray[sp].isImpacted == TRUE){
+			// So have a minimum of 1.0 year so when do rescaling for
+			// quota period in Make_Mgmt_Decisions() don't accidently reset to zero;
+			if(FunctGroupArray[sp].speciesParams[tac_resetperiod_id] < 1.0)
+				FunctGroupArray[sp].speciesParams[tac_resetperiod_id] = 1.0;
+			FunctGroupArray[sp].speciesParams[tac_resetcount_id] = 1.0; // So will go off in the first year if annual quotas
+			if(FunctGroupArray[sp].speciesParams[tac_resetperiod_id] > 1.0){
+				bulk_possible = 1;
+			}
+    	}
+    }
+    if(!bulk_possible)
+    	bm->bulkTAC = 0;
+
 
 	Util_XML_Read_Impacted_Group_Param(bm, fileName, groupingNode, co_sp_catch_id);
 	Util_XML_Read_Impacted_Group_Param(bm, fileName, groupingNode, co_sp_catch2_id);
