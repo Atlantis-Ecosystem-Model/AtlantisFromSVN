@@ -1464,8 +1464,8 @@ FILE * Init_Migration_File(MSEBoxModel *bm)
         		 fprintf(fid, " %s_%d_Nums", FunctGroupArray[sp].groupCode, i);
         		 fprintf(fid, " %s_%d_SN", FunctGroupArray[sp].groupCode, i);
         		 fprintf(fid, " %s_%d_RN", FunctGroupArray[sp].groupCode, i);
-        		 fprintf(fid, " %s_%d_Prop", FunctGroupArray[sp].groupCode, i);
-        		 fprintf(fid, " %s_%d_Tot", FunctGroupArray[sp].groupCode, i);
+        		 fprintf(fid, " %s_%d_Migrating_Biomass", FunctGroupArray[sp].groupCode, i);
+        		 fprintf(fid, " %s_%d_non_migrating_biomass", FunctGroupArray[sp].groupCode, i);
         	 }
         }
     }
@@ -1509,12 +1509,10 @@ void Write_Migration_File(FILE *fid, MSEBoxModel *bm)
 						dynsn = Migration[sp][i][n][SN_id];
 						dynrn = Migration[sp][i][n][RN_id];
 
-						//sum = sum + (MigrateIO[sp][pid][i][FSM_id] * (Migration[sp][i][n][DEN_id] * (dynsn + dynrn)));
-						sum = sum + (Migration[sp][i][n][DEN_id] * (dynsn + dynrn));
+						sum += (Migration[sp][i][n][DEN_id] * (dynsn + dynrn));
 						numsSum += Migration[sp][i][n][DEN_id];
-						rnSum += (Migration[sp][i][n][RN_id] * dynrn);
-						snSum += (Migration[sp][i][n][SN_id] * dynsn);
-
+						rnSum += (Migration[sp][i][n][DEN_id] * dynrn);
+						snSum += (Migration[sp][i][n][DEN_id] * dynsn);
 					}
 					if(numsSum > 0){
 						rnSum = rnSum / numsSum;
@@ -1528,8 +1526,8 @@ void Write_Migration_File(FILE *fid, MSEBoxModel *bm)
 					fprintf(fid, " %e", numsSum);
 					fprintf(fid, " %e", snSum);
 					fprintf(fid, " %e", rnSum);
-					fprintf(fid, " %e", sum / bm->totfishpop[sp]);
-					fprintf(fid, " %e", bm->totfishpop[sp]);
+					fprintf(fid, " %e", sum * bm->X_CN * mg_2_tonne);
+					fprintf(fid, " %e", bm->totfishpop[sp] * bm->X_CN * mg_2_tonne);
            		}else{
            			for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
            				//sum = sum + MigrateIO[sp][n][i][FSM_id] * Migration[sp][i][n][DEN_id];
@@ -1587,6 +1585,7 @@ FILE *Init_Size_Data_File(MSEBoxModel *bm){
 					fprintf(fid, " %s_DEN", FunctGroupArray[sp].groupCode);
 					fprintf(fid, " %s_SN", FunctGroupArray[sp].groupCode);
 					fprintf(fid, " %s_RN", FunctGroupArray[sp].groupCode);
+					fprintf(fid, " %s_Biomass", FunctGroupArray[sp].groupCode);
 
 				}
 			}
@@ -1599,7 +1598,7 @@ FILE *Init_Size_Data_File(MSEBoxModel *bm){
 void Write_Size_Data_File(FILE *fid, MSEBoxModel *bm){
 
 	int b, k, sp, n;
-	double DENsum, RNsum, SNsum;
+	double DENsum, RNsum, SNsum, biomassSum;
 	int den, sn, rn;
 
 	/* Write time */
@@ -1621,6 +1620,7 @@ void Write_Size_Data_File(FILE *fid, MSEBoxModel *bm){
 						sn = FunctGroupArray[sp].structNTracers[n];
 						rn = FunctGroupArray[sp].resNTracers[n];
 						den = FunctGroupArray[sp].NumsTracers[n];
+						biomassSum = 0;
 						for (b=0; b<bm->nbox; b++) {
 							if (bm->boxes[b].type != BOUNDARY) {
 								for (k=0; k<bm->boxes[b].nz; k++) {
@@ -1643,6 +1643,7 @@ void Write_Size_Data_File(FILE *fid, MSEBoxModel *bm){
 					fprintf(fid, " %e", DENsum);
 					fprintf(fid, " %e", SNsum);
 					fprintf(fid, " %e", RNsum);
+					fprintf(fid, " %e", biomassSum);
 				}
 			}
 		}
