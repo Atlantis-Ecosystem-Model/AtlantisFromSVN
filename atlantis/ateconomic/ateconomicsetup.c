@@ -62,10 +62,15 @@
  26-11-2010 Beth Fulton
  Put in a more accurate (algebraically speaking) way of initialising discards
 
-
  11-02-2011 Bec Gorton
  Added code to read in the friendship network values from a csv file. Could probably
  be done in a more generic manner but this will do for now.
+
+ 11-10-2011 Beth Fulton
+ Added a check whether bulkTAC and if it is (i.e. multiyear spanning TAC) then apply a multiplication of
+ Allocation * tac_resetperiod_id length so that annual size allocation read-in converted to multi-year TAC
+
+
  *
  **/
 
@@ -200,6 +205,14 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 						/* Convert from tonnes to kg */
 						bm->QuotaAlloc[nf][b][sp][owned_id] *= 1000.0;
+
+
+					   /* If using Bulk TAC then scale up allocation accordingly - so goes from annual to the multi-year period length */
+					   if( bm->bulkTAC && (FunctGroupArray[sp].speciesParams[tac_resetperiod_id] > 1.0)) {
+						   bm->QuotaAlloc[i][b][sp][owned_id] *= FunctGroupArray[sp].speciesParams[tac_resetperiod_id];
+					   }
+
+					   // Get final sum
 						tot_quota_owned += bm->QuotaAlloc[nf][b][sp][owned_id];
 					}
 					tot_TAC = 0;
@@ -230,7 +243,6 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 					 */
 
 					bm->SP_FISHERYprms[sp][nf][catch_allowed] = bm->TACamt[sp][nf][now_id] * kg_2_mg / bm->X_CN;
-					;
 					if (bm->SP_FISHERYprms[sp][nf][catch_allowed] > bm->SP_FISHERYprms[sp][nf][trip_lim_id])
 						bm->SP_FISHERYprms[sp][nf][catch_allowed] = bm->SP_FISHERYprms[sp][nf][trip_lim_id];
 				}

@@ -171,6 +171,12 @@
  03-10-2011 Beth Fulton
  Added tac_resetperiod_id read-in and initialised, plus added TotOldCumCatch[sp][nf] and TotOldCumDiscards[sp][nf] to deal with multiyear TAC
 
+ 11-10-2011 Beth Fulton
+ Added a check whether bulkTAC and if it is (i.e. multiyear spanning TAC) then apply a multiplication of
+ TACamt * tac_resetperiod_id length so that annual size TAC read-in converted to multi-year TAC
+
+
+
  ************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -1329,6 +1335,13 @@ void Calculate_Flag_Impose(MSEBoxModel *bm) {
 					if (bm->SP_FISHERYprms[sp][fleet][flagimposecatch_id] > 0)
 						impose_classes[nimp] += 1;
 				}
+
+	            /* If using Bulk TAC then scale up TACamt accordingly */
+	            if( bm->bulkTAC && (FunctGroupArray[sp].speciesParams[tac_resetperiod_id] > 1.0)) {
+	            	bm->TACamt[sp][fleet][now_id] *= FunctGroupArray[sp].speciesParams[tac_resetperiod_id];
+	            }
+
+
 			}
 		}
 	}
