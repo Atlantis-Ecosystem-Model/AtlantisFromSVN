@@ -649,17 +649,7 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
 					tier_id,
 					"Harvest strategy tier for RBC setting (only >0 if dynamically setting TACs). \n0 = whinging harvest strategy, 1-4 = tier 1-4, tier 5 = ecological indicator based",
 					"", XML_TYPE_LOOKUP, "0");
-//	node
-//			= createHarvestGroupParamXML(
-//					bm,
-//					fileName,
-//					fp,
-//					groupingNode,
-//					tier_id,
-//					"GroupHarvestStrategyTier",
-//					"^tier",
-//					"Harvest strategy tier for RBC setting (only >0 if dynamically setting TACs). \n0 = whinging harvest strategy, 1-4 = tier 1-4, tier 5 = ecological indicator based",
-//					"", XML_TYPE_LOOKUP, "0");
+
 	lookupNode = Util_XML_Create_Lookup_Node(node);
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "Whinging harvest strategy");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Tier 1");
@@ -696,9 +686,6 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, regionalSP_id, "True if the group is part of the regional quoa member", "", XML_TYPE_BOOLEAN,"0");
 
-//	createHarvestGroupParamXML(bm, fileName, fp, groupingNode, regionalSP_id, "RegionalQuotaFlag", "^regionalSP",
-//			"True if the group is part of the regional quoa member", "", XML_TYPE_BOOLEAN,"0");
-
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "manage_reg", "Whether TACs use stock based regional TAC (0) or management area regional TAC (1)", "", XML_TYPE_BOOLEAN,"0");
 
 	Parse_File(
@@ -713,9 +700,6 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, basketSP_id, "Basket quotas flag", "", XML_TYPE_BOOLEAN,"0");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, basket_size_id, "Number of each groups in the quota", "", XML_TYPE_INTEGER, "1");
-
-//	createHarvestGroupParamXML(bm, fileName, fp, groupingNode, basketSP_id, "BasketQuotaFlag", "^basketSP", "Basket quotas flag", "", XML_TYPE_BOOLEAN,"0");
-//		createHarvestGroupParamXML(bm, fileName, fp, groupingNode, basket_size_id, "BasketSize", "^basket_size", "Number of each groups in the quota", "", XML_TYPE_INTEGER, "1");
 
 	Parse_File(
 			bm,
@@ -742,6 +726,8 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
 
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, coType_id, "Type of companion TAC (0 = weakest link dictates quota, 1 = strongest link dictates quota)", "", XML_TYPE_BOOLEAN,"1");
+
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "bulkTAC", "Whether multi-year TACs are one total for the entire period or if it is annual quota to track just not doing an assessment for x years", "", XML_TYPE_BOOLEAN, "");
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, tac_resetperiod_id, "Multi-year TAC - time (in years between resets)", "", XML_TYPE_FLOAT,"1");
 

@@ -734,6 +734,8 @@ void readTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	Util_XML_Read_Species_Param(bm, fileName, groupingNode, coType_id);
 	Util_XML_Read_Species_Param(bm, fileName, groupingNode, tac_resetperiod_id);
 
+	bm->bulkTAC = (int)Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, binary_check, "bulkTAC");
+
 	Util_XML_Read_Impacted_Group_Param(bm, fileName, groupingNode, co_sp_catch_id);
 	Util_XML_Read_Impacted_Group_Param(bm, fileName, groupingNode, co_sp_catch2_id);
 	Util_XML_Read_Fishery_Group_Param(bm, fileName, groupingNode, prop_spawn_close_id);
