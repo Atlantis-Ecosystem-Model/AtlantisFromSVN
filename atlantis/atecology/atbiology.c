@@ -124,6 +124,7 @@
 
  26-04-2010 Bec Gorton
  Fixed a memory bug in getTimeChange.
+
  **************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -402,7 +403,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 
 		/* Spawning */
 		Vertebrate_Reproduction(bm, ij, maxdeep, totaldeep, numwclayer, boxLayerInfo->localWCTracers, llogfp);
-		Invertebrate_Reproduction(bm, boxLayerInfo->localWCTracers, llogfp);
+		Invertebrate_Reproduction(bm, ij, maxdeep, totaldeep, boxLayerInfo->localWCTracers, llogfp);
 
 		/* Transfer all the temporary values back to their final locations */
 		for (k = 0; k < numwcvar; k++)
@@ -543,7 +544,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 
 		/* Spawning */
 		Vertebrate_Reproduction(bm, 0, maxdeep, totaldeep, numwclayer, boxLayerInfo->localWCTracers, llogfp);
-		Invertebrate_Reproduction(bm, boxLayerInfo->localWCTracers, llogfp);
+		Invertebrate_Reproduction(bm, 0, maxdeep, totaldeep, boxLayerInfo->localWCTracers, llogfp);
 
 		/* Transfer all values in localWCTracers and localSed to the appropriate variables and
 		 reset pointers Y1 and Y2 to newwctr and newsed tr pointing to returned value space
@@ -1038,7 +1039,6 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 		/* Run the box and get the next time step */
 		switch (flagModel) {
 		case 1:
-
 			Water_Column_Box(bm, dtsz, boxLayerInfo, llogfp);
 			Get_Time_Change(bm, llogfp, TRUE, FALSE, FALSE, &dtsz, &time_left, boxLayerInfo);
 
@@ -1166,6 +1166,69 @@ static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, double dtsz, FILE *l
 			}
 		}
 	}
+
+	return;
+}
+
+/********************************************************************************************************
+ * Routine dealing with stepping through major ecological events - if not starting the model on January 1
+ */
+
+void Ecology_Skip_Thru(MSEBoxModel *bm, FILE *llogfp) {
+	int stopij = 0, ij = 0;
+	int totaldeep = 0;
+	int numwclayer = 0;
+	int maxdeep = bm->wcnz;
+	BoxLayerValues *boxLayerInfo = (BoxLayerValues *) malloc(sizeof(BoxLayerValues));
+
+	boxLayerInfo->localWCTracers = Util_Alloc_Init_1D_Double(2 * numwcvar + numepivar, 0.0);
+	boxLayerInfo->localWCFlux = Util_Alloc_Init_1D_Double(2 * numwcvar + numepivar, 0.0);
+
+	for (int b = 0; b < bm->nbox; b++) {
+		if (bm->boxes[b].type != BOUNDARY) {
+			totaldeep = bm->boxes[b].nz;
+			numwclayer = bm->boxes[b].nz;
+
+			/* Identify current bottom depth */
+			current_depth = bm->boxes[b].botz;
+
+			/* If in open ocean pelagic only */
+			if (current_depth < bm->max_depth) {
+				// As oceanic_only
+				stopij = -1;
+			} else {
+				// As not oceanic_only
+				stopij = 0;
+			}
+
+			/* Identify the current box - for short cuts in the calculation */
+			bm->current_box = bm->boxes[b].n;
+
+			for (ij = numwclayer - 1; ij > stopij; ij--) {
+				bm->current_layer = ij;
+
+				/* Fill tracer array */
+				Copy_WC_Tracers(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux);
+
+				/* Do any reproduction */
+				Vertebrate_Reproduction(bm, ij, maxdeep, totaldeep, numwclayer, boxLayerInfo->localWCTracers, llogfp);
+				Invertebrate_Reproduction(bm, ij, maxdeep, totaldeep, boxLayerInfo->localWCTracers, llogfp);
+
+			}
+		}
+	}
+
+	/* Do any maturity updating - based on event in Skip Thru*/
+	Ecology_Update_Invert_Cohorts(bm, llogfp);
+	Ecology_Update_Vertebrate_Cohorts(bm, llogfp);
+
+	/* Calculate total vertebrates for the area and perform migrations */
+	if (bm->fishmove)
+		Ecology_Migration_Update(bm, llogfp);
+
+	/* Free up the allocated memory */
+	free1d(boxLayerInfo->localWCTracers);
+	free1d(boxLayerInfo->localWCFlux);
 
 	return;
 }

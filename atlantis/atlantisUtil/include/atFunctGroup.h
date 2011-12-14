@@ -91,6 +91,9 @@ typedef struct {
     GROUP_TYPES groupType;		        /**< If this is a group if inverts then what type of invert is it.
 											This might be changed to allow for vert types if necessary */
     double Tcorr;	/** Temperature correction value for this functional group */
+    double Scorr;	/** Salinity correction value for this functional group */
+    double pHcorr;	/** pH correction value for this functional group */
+
     int habitatCoeffs[3]; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
 
 
@@ -137,12 +140,15 @@ typedef struct {
 	double SP_IRR;
 
 	/************************************************************************************************/
-	/* Age structured biomass group values */
+	/* Age structured (need for "vertebrate style" and "stanza" type biomass pool group values */
 	/* Migration parameters. These are stored per cohort for each of the groups that migrate. */
-	int *SpawnNow;
+	int *SpawningNow;
+	double *SpawnNow;
 	int *AgeNow;
-	double **INVpopratio;
-	double **tempINVpopratio; /* This might be better as a structure instead of an array */
+
+	// Following two now absorbed into general tempPopRatio and boxPopRatio
+	//double **INVpopratio;
+	//double **tempINVpopratio; /* This might be better as a structure instead of an array */
 
 	/************************************************************************************************/
     /* Values for fished groups */
@@ -180,7 +186,7 @@ typedef struct {
 
     double ***AGEnewden;
     double ***agingVERT;
-    double ****boxVERTpopratio;
+    double ****boxPopRatio;
 
 	/************************************************************************************************/
     /* Parameters associated with linking to other models */

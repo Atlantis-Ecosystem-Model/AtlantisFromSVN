@@ -146,6 +146,7 @@
 
 static void set_up_vvdistrib(MSEBoxModel *bm);
 static void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm);
+static void PrepWorld(MSEBoxModel *bm, FILE *llogfp);
 
 FILE *logfp;
 FILE *haltfp;
@@ -179,6 +180,7 @@ int main(int argc, char *argv[]) {
 	double dtscale = 0;
 	int b, halt;
 	char keystrname[BMSLEN];
+	int firstcheck = 1;
 
 	/* Set up the model */
 	setupMSEBoxModel(argc, argv, &bm);
@@ -219,6 +221,14 @@ int main(int argc, char *argv[]) {
 
 		/* Check the time */
 		Ecology_Time_Check(&bm, bm.t, bm.dt, logfp);
+		if(firstcheck){
+			// See if starting on January 1 or not
+			if(bm.TofY > 0)
+				bm.PrepWorldNeeded = 1;
+			else
+				bm.PrepWorldNeeded = 0;
+			firstcheck = 0;
+		}
 
 		/* Print current time */
 		printf("t = %.10g, hd.t = %.10g, TofY: %d\n", bm.t / 86400.0, bm.hd.t / 86400.0, bm.TofY);
@@ -300,6 +310,13 @@ int main(int argc, char *argv[]) {
 		 when using perfect knowledge managers */
 		if (verbose > 1)
 			printf("Annual management and economics \n");
+
+		/* If you are starting model post TofY == 0 then do Annual events and then
+		 * step through critical "events" and calendar until reach first active day
+		 */
+		if(bm.PrepWorldNeeded) {
+			PrepWorld(&bm, logfp);
+		}
 
 		if ((bm.TofY == 0) && bm.flagday) {
 
@@ -389,7 +406,6 @@ int main(int argc, char *argv[]) {
 
 			if (verbose > 1)
 				printf("Call migration of invertebrates\n");
-
 
 			/* Perform invertebrate migrations */
 			Ecology_Invert_Migration(&bm, bm.dt, logfp);
@@ -1678,7 +1694,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	free3d(bm->stock_struct_prop);
 	i_free2d(bm->v_stock_struct);
 	free2d(bm->coveramt);
-	free4d(bm->tempVERTpopratio);
+	free4d(bm->tempPopRatio);
 	free1d(bm->totinitpop);
 	free1d(bm->totfishpop);
 	free2d(bm->agingMIG);
@@ -1844,3 +1860,82 @@ void Util_Usage() {
 	exit(0);
 }
 
+/****************************************************************************************************************************
+ * Routine to cover setting up model and stepping through "dates before day 1" so if don't satrt on Julian day 1 still do scheduled
+ * events so don't lose information, recruitment etc occuring before dynamic day 1
+ */
+void PrepWorld(MSEBoxModel *bm, FILE *llogfp) {
+	int not_done = 1;
+	int DayofWeek = 0;
+	int LastMonth = -1;
+	int Month = 0;
+	double thisday = 0.0;
+	double testday = bm->t / 86400.0;
+
+	bm->newweek = 1;
+	bm->newmonth = 1;
+
+	/** Annual first **/
+	if (bm->flag_fisheries_on) {
+		Harvest_Annual_Calculations(bm, logfp);
+		Manage_Annual_Calculations(bm, logfp);
+		Annual_Mgmt_Implementation(bm, logfp);
+
+		Update_Harvest_Index_Values(bm, logfp);
+		Manage_Update_Indices(bm, logfp);
+
+		//Annual_Fisheries_Mgmt(&bm, logfp);
+		if (bm->flagecon_on) {
+			Economic_Annual(bm, logfp);
+		}
+		Harvest_Annual_Reset(bm, logfp);
+	}
+
+	/* Do Ecological related */
+	Ecology_Annual(bm, logfp);
+
+	/** Step through calendar until up to date **/
+	while(not_done){
+
+		printf("Doing prep of calendar t = %.10g\n", thisday / 86400.0);
+
+		/* Harvest related bits instantiated and handled */
+		if (bm->flag_fisheries_on) {
+			Harvest_Skip_Thru(bm, logfp);
+			if (bm->flagecon_on) {
+				Economic_Skip_Thru(bm, Month, logfp); // Covers any decision or other major event occurring between TofY == 0 and actual start day
+				// Also assumes on "skip through day" that catch = historical avaerge for that TofY
+			}
+		}
+
+		/* Do Ecological related */
+		Ecology_Skip_Thru(bm, logfp); // Covers any reproduction or migration that occurs between TofY == 0 and actual start day
+
+		/** Handle passing of time **/
+		// Find new day
+		bm->TofY = (int) (floor(thisday + 0.5));
+		thisday += bm->dt / 86400.0;
+		if(thisday < testday)
+			not_done = 1;
+		else
+			not_done = 0;
+
+		// Check Day of Week
+		DayofWeek++;
+		if (DayofWeek > 6) {
+			DayofWeek = 0;
+			bm->newweek = 1;
+		} else
+			bm->newweek = 0;
+
+		// Check Month - note it runs 0 - 11 (NOT 1 - 12)
+		LastMonth = Month;
+		Month = (int) (floor(bm->TofY / 30.0));
+		if (Month > 11)
+			Month = 11;
+		if(LastMonth < Month)
+			bm->newmonth = 1;
+
+	}
+
+}

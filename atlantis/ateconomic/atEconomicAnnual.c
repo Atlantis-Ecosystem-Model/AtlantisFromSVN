@@ -1017,3 +1017,66 @@ void Calculate_Box_Allocation(MSEBoxModel *bm, int nf, int ns, int do_debug, FIL
 	bm->SUBFLEET_ECONprms[nf][ns][totPlanEffort_id] = expectedEffort;
 	bm->SUBFLEET_ECONprms[nf][ns][totPlanCatch_id] = expectedCatch;
 }
+
+
+/**
+ * \brief Calculate the calendared events - like monthly
+ * updates of catch and effort (set equal to historical values)
+ */
+void Economic_Skip_Thru(MSEBoxModel *bm, int month, FILE *llogfp){
+	int nf, ns, ij, sp;
+	int do_debug_base = 0;
+	int do_debug = 0;
+	int nreg = 0;
+	double catch  = 0.0;
+
+	if (((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && (bm->dayt > bm->checkstart)) {
+		do_debug_base = 1;
+	} else
+		do_debug_base = 0;
+
+	/* Update records */
+	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+		if (bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model) {
+			if (do_debug_base && ((bm->which_fleet == nf) || (bm->which_fleet >= bm->K_num_fisheries))) {
+				do_debug = 1;
+			} else
+				do_debug = 0;
+
+			for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
+				/* Set effort */
+				bm->EffortSchedule[nf][ns][month][expect_id] += bm->EffortSchedule[nf][ns][month][hist_id] / 30.0;
+				bm->EffortSchedule[nf][ns][month][current_id] += bm->EffortSchedule[nf][ns][month][hist_id] / 30.0;
+
+				/* Set spatial information */
+				for (ij = 0; ij < bm->nbox; ij++) {
+					nreg = bm->regID[ij];
+					if (bm->boxes[ij].type != BOUNDARY) {
+						bm->SpatialBlackBook[nf][ns][month][ij][expect_id] += bm->SpatialBlackBook[nf][ns][month][ij][hist_id] / 30.0;
+						bm->SpatialBlackBook[nf][ns][month][ij][current_id] += bm->SpatialBlackBook[nf][ns][month][ij][hist_id] / 30.0;
+					}
+
+					/* Set prices */
+					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+						if (FunctGroupArray[sp].isFished == TRUE) {
+							bm->ECONexprice[nf][ns][sp][ij][expect_id] = bm->ECONexprice[nf][ns][sp][ij][hist_id];
+						}
+
+						/* Set catch */
+						catch = bm->SpatialBlackBook[nf][ns][month][ij][hist_id] * bm->BlackBook[nf][ns][sp][month][hist_id];
+						Harvest_Set_TotCumCatch(sp, nf, catch);
+						RegCatch[nf][ns][nreg][sp] += (catch * bm->X_CN * mg_2_kg);
+						bm->SUBFLEET_ECONprms[nf][ns][CurrentCatch_id] += (catch * bm->X_CN * mg_2_kg);
+						bm->QuotaAlloc[nf][ns][sp][boatcatch_id] += (catch * bm->X_CN * mg_2_kg);
+						bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id] += (catch * bm->X_CN * mg_2_kg);
+						bm->QuotaAlloc[nf][ns][sp][cummonthcatch_id] += (catch * bm->X_CN * mg_2_kg);
+
+						bm->SUBFLEET_ECONprms[nf][ns][CurrentEffort_id] += bm->Effort_hdistrib[ij][nf][today_effort];
+					}
+				}
+			}
+		}
+	}
+
+	return;
+}

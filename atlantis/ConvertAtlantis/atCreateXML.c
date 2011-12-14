@@ -11,6 +11,9 @@
  06-01-2010 Bec Gorton
  Added the homerangerad_id and rangeoverlap_id parameters to the Create_Species_ParamXML function.
 
+ 18-11-2011 Beth FUlton
+ Added prototype for Print_Fishery_Species_Param_Error() to get rid of a compile warning
+
  */
 #include <stdio.h>
 #include <string.h>
@@ -26,6 +29,7 @@
 #include <atEcologyLib.h>
 #include "convertXML.h"
 
+// Prototypes
 static regmatch_t pmatch[32];
 extern char *cohortStrings[];
 static void Print_Fishery_Species_Param_Error(MSEBoxModel *bm, char *fileName, int paramID, int guild);
@@ -707,7 +711,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case flagplankfish_id:
 				case flagbearlive_id:
 				case feed_while_spawn_id:
-				case flagtempsensitive_id:
+				case flagsensitive_id:
 				case flagmother_id:
 				case flagrecruit_id:
 				case flagrecpeak_id:
@@ -717,6 +721,8 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case q10_method_id:
 				case q10_optimal_temp_id:
 				case q10_correction_id:
+				case optimal_pH_id:
+				case pH_correction_id:
 				case predcase_id:
 				case recover_start_id:
 				case Recruit_Period_id:
@@ -761,6 +767,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case vl_id:
 				case ht_id:
 				case KN_id:
+				case KpH_id:
 				case KS_id:
 				case KF_id:
 				case KLYS_id:
@@ -842,11 +849,17 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case max_move_temp_id:
 				case min_move_salt_id:
 				case max_move_salt_id:
+				case min_move_pH_id:
+				case max_move_pH_id:
 				case log_mult_id:
 				case min_spawn_temp_id:
 				case max_spawn_temp_id:
+				case min_spawn_salt_id:
+				case max_spawn_salt_id:
+				case min_spawn_pH_id:
+				case max_spawn_pH_id:
 				case AgeClassSize_id:
-
+				case prop_matter_spawned_id:
 					strcpy(strPtr, varStr);
 					(*strchr(strPtr, '_')) = '\0';
 					speciesStr = strPtr;

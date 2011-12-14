@@ -79,7 +79,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		/** Reproduction parameters */
 		{ "Bearlive_Flag", flagbearlive_id, "^flagbearlive", binary_check, 1.0, SP_VERTS },
 		{ "Feed_While_Spawn_Flag", feed_while_spawn_id, "^feed_while_spawn", binary_check, 1.0, SP_AGE_STRUCTURED },
-		{ "Temp_Sensitive_Flag", flagtempsensitive_id, "^flagtempsensitive", binary_check, 1.0, SP_AGE_STRUCTURED },
+		{ "Enviro_Sensitive_Flag", flagsensitive_id, "^flagsensitive", binary_check, 1.0, SP_AGE_STRUCTURED },
 		{ "Provided_Parental_Care", flagmother_id, "^flagmother", integer_check, 1.0, SP_VERTS },
 		{ "Recruitment_Function", flagrecruit_id, "^flagrecruit", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_RECPEAK", flagrecpeak_id, "^flagrecpeak", integer_check, 1.0, SP_VERTS },
@@ -102,6 +102,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_RECOVERSTART", recover_start_id, "^recover_start", integer_check, 1.0, SP_VERTS },
 		{ "FLAG_KWSR", KWSR_id, "^KWSR_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_KWRR", KWRR_id, "^KWRR_", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_PROP_MATTER_SPAWNED", prop_matter_spawned_id, "_prop_matter_spawned$", proportion_check, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_RECOVER_MULT", recover_mult_id, "^recover_mult_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_BHBETA", BHbeta_id, "^BHbeta_", no_checking, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_BHALPHA", BHalpha_id, "^BHalpha_", no_checking, 1.0, SP_AGE_STRUCTURED },
@@ -113,6 +114,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_MAX_SPAWN_TEMP", max_spawn_temp_id, "_max_spawn_temp$", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_MIN_SPAWN_SALT", min_spawn_salt_id, "_min_spawn_salt$", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_MAX_SPAWN_SALT", max_spawn_salt_id, "_max_spawn_salt$", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_MIN_SPAWN_pH", min_spawn_pH_id, "_min_spawn_pH$", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_MAX_SPAWN_pH", max_spawn_pH_id, "_max_spawn_pH$", no_checking, 1.0, SP_VERTS },
 		//TODO Change to allow for non integer age sizes.
 		{ "FLAG_AGECLASSSIZE", AgeClassSize_id, "_AgeClassSize$", integer_check, 1.0, SP_VERTS },
 
@@ -159,11 +162,14 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_Q10_METHOD", q10_method_id, "^q10_method_", integer_check, 1.0, SP_ALL },
 		{ "FLAG_Q10_OPTIMAL_TEMP", q10_optimal_temp_id, "^q10_optimal_temp_", no_checking, 1.0, SP_Q10 },
 		{ "FLAG_Q10_CORRECTION", q10_correction_id, "^q10_correction_", no_checking, 1.0, SP_Q10 },
+		{ "FLAG_OPTIMAL_PH", optimal_pH_id, "^optimal_pH_", no_checking, 1.0, SP_Q10 },
+		{ "FLAG_PH_CORRECTION", pH_correction_id, "^pH_correction_", no_checking, 1.0, SP_Q10 },
 
 		/* Primary producer values */
 		{ "FLAG_KTUR", KTUR_id, "^KTUR_", no_checking, 1.0, SP_BIOTURB },
 		{ "FLAG_KIRR", KIRR_id, "^KIRR_", no_checking, 1.0, SP_INF },
 		{ "FLAG_DIN_HALF_SAT", KN_id, "^KN_", no_checking, 1.0, SP_KN },
+		{ "FLAG_pH_HALF_SAT", KpH_id, "^KpH_", no_checking, 1.0, SP_PP },
 		{ "FLAG_SI_HALF_SAT", KS_id, "^KS_", no_checking, 1.0, SP_PP },
 		{ "FLAG_MICRONUTRIENT_HALF_SAT", KF_id, "^KF_", no_checking, 1.0, SP_PP },
 		{ "FLAG_KI_T15", KI_T15_id, "^KI_.*_T15$", no_checking, 1.0, SP_PP },
@@ -193,6 +199,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_MIN_MOVE_TEMP", min_move_temp_id, "_min_move_temp$", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_MAX_MOVE_SALT", max_move_salt_id, "_max_move_salt$", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_MIN_MOVE_SALT", min_move_salt_id, "_min_move_salt$", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_MAX_MOVE_pH", max_move_pH_id, "_max_move_pH$", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_MIN_MOVE_pH", min_move_pH_id, "_min_move_pH$", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_SPEED", Speed_id, "^Speed_", no_checking, 3600.0, SP_VERTS },
 		{ "MIN_DEPTH", mindepth_id, "_mindepth$", no_checking, 1.0, SP_MOVEMENT },
 		{ "MAX_DEPTH", maxdepth_id, "_maxdepth$", no_checking, 1.0, SP_MOVEMENT },
@@ -1546,7 +1554,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 					}
 				//}
 			break;
-
 		case SP_MACROPHYTE:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {

@@ -32,6 +32,9 @@
  Uncommented out the new light attenuation due to sediment in the water column coefficient in
  the light process function.
 
+ 14-12-2011 Beth Fulton
+ Added salinity and pH parameter corrections like q10
+
  **************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -424,17 +427,19 @@ void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox) {
  *	\brief Calculate current temperature at current depth at current time
  *
  */
-void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel,
-		double *ansH2Otemp, FILE *llogfp) {
-	int i, now_change = 0, past_change, checked_already;
-	double surfH2Otemp, deepH2Otemp, basetemp, end_date, TmultA, TmultB, Tstart, Tperiod, T_scale, base_salt, SmultA, SmultB, Sstart, Speriod, S_scale,
-			ansSalt, Vmult;
+void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel, FILE *llogfp) {
+	int checked_already;
+	double surfH2Otemp, deepH2Otemp, basetemp, T_scale, base_salt, S_scale, ansSalt, base_pH, pH_scale, ans_pH;
 	double *Y1; /* Pointer to initial variables of a WC cell */
 
 	Y1 = (double*) pBox->tr[clayer];
 
 	checked_already = bm->checkedalready[pBox->n][clayer + flagmodel * bm->wcnz];
-	*ansH2Otemp = 15.0;
+	if(checked_already) // As already have the values
+		return;
+
+	/* Otherwise start afresh - i.e. Only do calculations if haven't already */
+	H2Otemp = 15.0;
 
 	//fprintf(llogfp,"Time: %e, box: %d, basetemp: %e\n", bm->dayt, pBox->n, basetemp);
 
@@ -458,141 +463,149 @@ void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclaye
 	//	bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flaghemisphere, Y1[Temp_i]);
 
 
-	if (!checked_already) { /* Only do calculations if haven't already */
-		/* If general change in average base temperature through time (gradual change) calculate
-		 new levels here. Note don't need to correct end_date to seconds here as bm->dayt
-		 is in days too */
-		if (bm->flagtempchange && (bm->dayt >= Tchange[0][start_id]) && (Tchange[0][start_id] != 0)) {
-			for (i = 0; i < Tchange_max_num; i++) {
-				if (bm->dayt >= Tchange[i][start_id])
-					now_change = i;
-			}
-			end_date = (Tchange[now_change][start_id] + Tchange[now_change][period_id]);
-			past_change = now_change - 1;
-			TmultA = Tchange[now_change][mult_id];
-			Vmult = Vchange[now_change][clayer][tempscale_id];
-			if (now_change > 0)
-				TmultB = Tchange[past_change][mult_id];
-			else
-				TmultB = 1;
-			Tstart = Tchange[now_change][start_id];
-			Tperiod = Tchange[now_change][period_id] + small_num;
+	//if (!checked_already) {
+	/* If general change in average base temperature through time (gradual change) calculate
+	 new levels here. Note don't need to correct end_date to seconds here as bm->dayt
+	 is in days too */
 
-			if (end_date < bm->dayt) {
-				/* Change over */
-				T_scale = TmultA;
-			} else {
-				/* Change still underway - calculate scaling based on time elapsed
-				 since change started */
-				if (TmultA >= TmultB) {
-					T_scale = TmultB + (TmultA - TmultB) * (bm->dayt - Tstart) / Tperiod;
-				} else {
-					T_scale = TmultB - (TmultB - TmultA) * (bm->dayt - Tstart) / Tperiod;
-				}
-			}
+	T_scale = Get_Enviro_Scalar(bm, Tchange, Tchange_max_num, bm->flagtempchange, tempscale_id, clayer);
 
-			fprintf(llogfp, "TmultA = %e\n", TmultA);
-			fprintf(llogfp, "TmultB = %e\n", TmultB);
-			fprintf(llogfp, "Tstart = %e\n", Tstart);
-			fprintf(llogfp, "Tperiod = %e\n", Tperiod);
-
-			/* Correct for differential effects with depth */
-			T_scale *= Vmult;
-			fprintf(llogfp, "T_scale = %.20e\n", T_scale);
-		} else {
-			T_scale = 1.0;
-		}
-
-		/* If appropriate use a regression to define the seasonal signal
-		 Note that would normally convert degrees to radians as 2pi/360, but as got 365 days
-		 in a revolution (one turn through the calendar) then divide by 365 instead. Also offset
-		 the peak value by 31 days as don't peak summer heat in the water column until after mid summer
-		 (so in February not January).
-		 */
-		if (bm->flagseason && bm->flagmodeltemp > 0) {
-			if (!bm->flaghemisphere) // Southern hemisphere
-				surfH2Otemp = (bm->temp_amplitude * cos(2.0 * 3.1415926 * (dayt - 31.0) / 365.0) + basetemp) * T_scale;
-			else
-				// Northern hemisphere - allow for variation in season.
-				surfH2Otemp = (bm->temp_amplitude * sin(2.0 * 3.1415926 * (dayt - 124.0) / 365.0) + basetemp) * T_scale;
-		} else { // From data
-			surfH2Otemp = basetemp * T_scale;
-		}
-
-		//fprintf(llogfp,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, bm->flagseason: %d, surfH2Otemp: %e, T_scale: %e\n",
-		//	bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flagseason, surfH2Otemp, T_scale);
-
-
-		H2Otemp = surfH2Otemp;
-
-		/* If need be determine correction for depth */
-		if (numwclayer > 1) {
-			/* Shape of this depth temperature relationship is due to fitting trendline
-			 to data from Bax and Williams 2000 SE ecosystem report and Parlsow et al 1996
-			 Tasmanian slope trophodynamics temperature-at-depth data (r-squared = 0.98) */
-			deepH2Otemp = surfH2Otemp * exp(0.0011 * cell_depth);
-
-			H2Otemp = deepH2Otemp;
-		}
-
-		/* Save water temperature */
-		Y1[Temp_i] = H2Otemp;
-
-		if(Y1[Temp_i] > 40){
-			fprintf(stderr,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, bm->flagseason: %d, surfH2Otemp: %e, T_scale: %e\n",
-			bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flagseason, surfH2Otemp, T_scale);
-
-			warn("Your ocean is a bit warm. Time %e, box %d, Temperature is %e\n", bm->dayt, pBox->n, H2Otemp);
-		}
-
-		/* Scale salinity to represent environmental change through time (gradual change).
-		 Note don't need to correct end_date to seconds here as bm->dayt
-		 is in days too */
-
-		base_salt = Y1[Salinity_i];
-
-		if (bm->flagsaltchange && (bm->dayt >= Schange[0][start_id]) && (Schange[0][start_id] != 0)) {
-			for (i = 0; i < Schange_max_num; i++) {
-				if (bm->dayt >= Schange[i][start_id])
-					now_change = i;
-			}
-			end_date = (Schange[now_change][start_id] + Schange[now_change][period_id]);
-			past_change = now_change - 1;
-			SmultA = Schange[now_change][mult_id];
-			Vmult = Vchange[now_change][clayer][saltscale_id];
-			if (now_change > 0)
-				SmultB = Schange[past_change][mult_id];
-			else
-				SmultB = 1;
-			Sstart = Schange[now_change][start_id];
-			Speriod = Schange[now_change][period_id] + small_num;
-
-			if (end_date < bm->dayt) {
-				/* Change over */
-				S_scale = SmultA;
-			} else {
-				/* Change still underway - calculate scaling based on time elapsed
-				 since change started */
-				if (SmultA >= SmultB) {
-					S_scale = SmultB + (SmultA - SmultB) * (bm->dayt - Sstart) / Speriod;
-				} else {
-					S_scale = SmultB - (SmultB - SmultA) * (bm->dayt - Sstart) / Speriod;
-				}
-			}
-
-			/* Correct for differential effects with depth */
-			S_scale *= Vmult;
-		} else {
-			S_scale = 1.0;
-		}
-
-		ansSalt = base_salt * S_scale;
-		Y1[Salinity_i] = ansSalt;
-
-		/* Update checked counter */
-		bm->checkedalready[pBox->n][clayer + flagmodel * bm->wcnz]++;
+	/* If appropriate use a regression to define the seasonal signal
+	 Note that would normally convert degrees to radians as 2pi/360, but as got 365 days
+	 in a revolution (one turn through the calendar) then divide by 365 instead. Also offset
+	 the peak value by 31 days as don't peak summer heat in the water column until after mid summer
+	 (so in February not January).
+	 */
+	if (bm->flagseason && (bm->flagmodeltemp > 0)) {
+		if (!bm->flaghemisphere) // Southern hemisphere
+			surfH2Otemp = (bm->temp_amplitude * cos(2.0 * 3.1415926 * (dayt - 31.0) / 365.0) + basetemp) * T_scale;
+		else
+			// Northern hemisphere
+			surfH2Otemp = (bm->temp_amplitude * sin(2.0 * 3.1415926 * (dayt - 124.0) / 365.0) + basetemp) * T_scale;
+	} else { // From data
+		surfH2Otemp = basetemp * T_scale;
 	}
 
-	*ansH2Otemp = H2Otemp;
+	//fprintf(llogfp,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, bm->flagseason: %d, surfH2Otemp: %e, T_scale: %e\n",
+	//	bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flagseason, surfH2Otemp, T_scale);
+
+	H2Otemp = surfH2Otemp;
+
+	/* If need be determine correction for depth - only if not using data as stated (i.e. if (bm->flagmodeltemp > 0)) */
+	if ((numwclayer > 1)  && (bm->flagmodeltemp > 0)){
+		/* Shape of this depth temperature relationship is due to fitting trendline
+		 to data from Bax and Williams 2000 SE ecosystem report and Parlsow et al 1996
+		 Tasmanian slope trophodynamics temperature-at-depth data (r-squared = 0.98) */
+		deepH2Otemp = surfH2Otemp * exp(0.0011 * cell_depth);
+
+		H2Otemp = deepH2Otemp;
+	}
+
+	/* Save water temperature */
+	Y1[Temp_i] = H2Otemp;
+
+	if(Y1[Temp_i] > 40){
+		fprintf(stderr,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, bm->flagseason: %d, surfH2Otemp: %e, T_scale: %e\n",
+		bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flagseason, surfH2Otemp, T_scale);
+
+		warn("Your ocean is a bit warm. Time %e, box %d, Temperature is %e\n", bm->dayt, pBox->n, H2Otemp);
+	}
+
+	/* Scale salinity to represent environmental change through time (gradual change).
+	 Note don't need to correct end_date to seconds here as bm->dayt
+	 is in days too */
+
+	base_salt = Y1[Salinity_i];
+
+	S_scale = Get_Enviro_Scalar(bm, Schange, Schange_max_num, bm->flagsaltchange, saltscale_id, clayer);
+
+	/* Scale salinity to represent environmental change through time (gradual change).
+	 Note don't need to correct end_date to seconds here as bm->dayt
+	 is in days too */
+	ansSalt = base_salt * S_scale;
+	Y1[Salinity_i] = ansSalt;
+	current_SALT = ansSalt;
+
+	/* Scale pH to represent environmental change through time (gradual change).
+	 Note don't need to correct end_date to seconds here as bm->dayt
+	 is in days too */
+
+	if(bm->flagmodelpH){
+		/* Calculated using an empirical relationship */
+		base_pH = 1.0;
+	} else {
+		/* Read from file with salinity and temperature */
+		base_pH = Y1[pH_i];
+	}
+
+	pH_scale = Get_Enviro_Scalar(bm, PHchange, PHchange_max_num, bm->flagpHchange, pHscale_id, clayer);
+
+	ans_pH = base_pH * pH_scale;
+	Y1[pH_i] = ans_pH;
+	current_PH = ans_pH;
+
+	/* Update checked counter */
+	bm->checkedalready[pBox->n][clayer + flagmodel * bm->wcnz]++;
+	//}
+
 	return;
 }
+
+/*****************************************************************************************************************
+ *
+ * \brief Get environment scalar
+ *
+ */
+double Get_Enviro_Scalar(MSEBoxModel *bm, double **Xchange, int Xchange_max_num, int X_may_change, int scale_id, int clayer){
+	double X_scale = 1.0;
+	int i, past_change;
+	int now_change = 0;
+	double end_date, XmultA, XmultB, Vmult, Xstart, Xperiod;
+
+	if (X_may_change && (bm->dayt >= Xchange[0][start_id]) && (Xchange[0][start_id] != 0)) {
+		for (i = 0; i < Xchange_max_num; i++) {
+			if (bm->dayt >= Xchange[i][start_id])
+				now_change = i;
+		}
+		end_date = (Xchange[now_change][start_id] + Xchange[now_change][period_id]);
+		past_change = now_change - 1;
+		XmultA = Xchange[now_change][mult_id];
+		Vmult = Vchange[now_change][clayer][scale_id];
+		if (now_change > 0)
+			XmultB = Xchange[past_change][mult_id];
+		else
+			XmultB = 1;
+		Xstart = Xchange[now_change][start_id];
+		Xperiod = Xchange[now_change][period_id] + small_num;
+
+		if (end_date < bm->dayt) {
+			/* Change over */
+			X_scale = XmultA;
+		} else {
+			/* Change still underway - calculate scaling based on time elapsed
+			 since change started */
+			if (XmultA >= XmultB) {
+				X_scale = XmultB + (XmultA - XmultB) * (bm->dayt - Xstart) / Xperiod;
+			} else {
+				X_scale = XmultB - (XmultB - XmultA) * (bm->dayt - Xstart) / Xperiod;
+			}
+		}
+
+		/* Correct for differential effects with depth */
+		X_scale *= Vmult;
+		//fprintf(llogfp, "T_scale = %.20e\n", T_scale);
+	} else {
+		X_scale = 1.0;
+	}
+
+	return X_scale;
+
+}
+
+
+/******************************************** Ice related biophysical processes **********************************/
+/**
+ *
+ *	\brief Calculate current bio relevant ice state attributes
+ *
+ */

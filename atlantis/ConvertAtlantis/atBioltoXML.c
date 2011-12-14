@@ -1546,6 +1546,11 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Regression");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Fixed Baseline");
 
+	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagmodelpH", "The pH model used.", "", XML_TYPE_LOOKUP, "1'");
+	lookupNode = Util_XML_Create_Lookup_Node(node);
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "From Data");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Regression");
+
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagq10", "Switch to turn on Q10 corrections in the model", "", XML_TYPE_BOOLEAN,"1'");
 	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "O2case", "Oxygen limitation equation used", "", XML_TYPE_LOOKUP, "3");
 	lookupNode = Util_XML_Create_Lookup_Node(node);
@@ -1562,6 +1567,7 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagtempchange", "Flag to indicate that the mean temperature can change", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagmicro", "Nutrient lim by micronutrient.", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagpHchange", "Flag to indicate that the mean pH can change", "", XML_TYPE_BOOLEAN,"0");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagsaltchange", "Flag to indicate that the mean salinity can change", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagstarve", "Flag to turn on starvation notices being printed to the log file", "", XML_TYPE_BOOLEAN,"0");
@@ -1581,6 +1587,12 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagsenesce", "Flag to indicate if oldest sub-part of final age group senesces", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagtsforcerecruit",
 			"Flag to indicate forcing of recruitment of 1+ groups with environmental forcing", "", XML_TYPE_BOOLEAN,"0");
+
+	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagSGsedStore", "The seagrass nutrient model used.", "", XML_TYPE_LOOKUP, "1'");
+		lookupNode = Util_XML_Create_Lookup_Node(node);
+		Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "Through the water column");
+		Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Through the sediments");
+
 }
 
 void speciesXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
@@ -1707,6 +1719,17 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDoc
 	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "vertSchange_mult",
 			"Differential scaling with depth (must be as many entries as number of water column layers * number of changes)", "", XML_TYPE_FLOATARRAY);
 
+	childGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "pH_Effects", "pH effects", "", "");
+	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "PHchange_max_num", "Number of changes in average base pH", "", XML_TYPE_INTEGER, "1");
+	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "PHchange_start",
+			"Day changes in base pH begins (must have same number of entries as given by PHchange_max_num)", "", XML_TYPE_FLOATARRAY);
+	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "PHchange_period",
+			"Period of time changes in base pH take (must have same number of entries as given by PHchange_max_num)", "", XML_TYPE_FLOATARRAY);
+	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "PHchange_mult",
+			"Scale of change in base pH (must have same number of entries as given by PHchange_max_num)", "", XML_TYPE_FLOATARRAY);
+	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "vertPHchange_mult",
+			"Differential scaling with depth (must be as many entries as number of water column layers * number of changes)", "", XML_TYPE_FLOATARRAY);
+
 }
 
 void createMovementXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
@@ -1729,6 +1752,7 @@ void createMovementXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagtempdepend", "Switch to turn on group temperature preferences", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagsaltdepend", "Switch to turn on group salinity preferences", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagO2depend", "Switch to turn on group O2 preferences", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagpHdepend", "Switch to turn on group pH preferences", "", XML_TYPE_BOOLEAN,"0");
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, max_move_temp_id, "Min tolerated temperatures", "deg C", XML_TYPE_FLOAT, "");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_move_temp_id, "Maximum tolerated temperatures", "deg C", XML_TYPE_FLOAT, "");
@@ -1742,6 +1766,12 @@ void createMovementXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	if (flagdepend) {
 		Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_O2_id, "Maximum tolerated O2", "", XML_TYPE_FLOAT, "");
 	}
+	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "flagpHdepend", &bm->flagpHdepend);
+	if (bm->flagpHdepend) {
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, max_move_pH_id, "Min tolerated pH", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_move_pH_id, "Maximum tolerated pH", "", XML_TYPE_FLOAT, "");
+	}
+
 	node = Create_Species_ParamXML(bm, fileName, fp, groupingNode, ddepend_move_id, "Vertebrate density dependent movement related flags.", "", XML_TYPE_LOOKUP, "0");
 	lookupNode = Util_XML_Create_Lookup_Node(node);
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "Off");
@@ -1858,6 +1888,7 @@ void createPrimaryProduceXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPt
 	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KTUR_id, "Bioturbation contribution by the group.", "", XML_TYPE_FLOAT, "0.5 - 1.0");
 	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KIRR_id, "Bioirrigation contribution by the group", "", XML_TYPE_FLOAT, "0.2 - 1.0");
 	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KN_id, "Half-sat const for group growth on DIN", "", XML_TYPE_FLOAT, "4.0 - 200.0");
+	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KpH_id, "Half-sat const for group growth on pH", "", XML_TYPE_FLOAT, "1.0 - 10.0");
 	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KS_id, "Half-sat const for group growth on Si", "", XML_TYPE_FLOAT, "0 - 100");
 	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KF_id, "Half-sat const for group growth on Micro-nutrient ", "", XML_TYPE_FLOAT, "0 - 100");
 	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KI_T15_id, "Primary producer light requirements ", "W m-2", XML_TYPE_FLOAT, "3 - 65");
@@ -2263,6 +2294,9 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, q10_optimal_temp_id, "Optimal temperature if use method 1.", "", XML_TYPE_FLOAT, "");
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, q10_correction_id, "Correction factor if using q10 method 1", "", XML_TYPE_FLOAT, "");
 
+	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, optimal_pH_id, "Optimal pH if using pH sensitivity", "", XML_TYPE_FLOAT, "");
+	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, pH_correction_id, "Correction factor if using pH sensitivity", "", XML_TYPE_FLOAT, "");
+
 }
 
 void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
@@ -2321,6 +2355,8 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, KWSR_id, "Structural weight of group recruits", "mg N m-3", XML_TYPE_FLOAT, "0.01 - 117362680.0");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, KWRR_id, "Reserve weight of group recruits", "mg N m-3", XML_TYPE_FLOAT, "0.038 -  311011104.0");
 
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, prop_matter_spawned_id, "Proportion of biomass pool used in spawning", "", XML_TYPE_FLOAT, "0.01 - 0.99");
+
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_spawn_temp_id, "Minimum spawning temperature", "deg C", XML_TYPE_FLOAT, "4.0 - 22.0");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, max_spawn_temp_id, "Maximum spawning temperature", "deg C", XML_TYPE_FLOAT, "21.0 - 25.0");
 
@@ -2328,6 +2364,11 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 		Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_spawn_salt_id, "Minimum spawning salinity", "", XML_TYPE_FLOAT, "");
 		Create_Species_ParamXML(bm, fileName, fp, groupingNode, max_spawn_salt_id, "Maximum spawning salinity", "", XML_TYPE_FLOAT, "");
 	}
+	if (bm->flagpHdepend) {
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_spawn_pH_id, "Minimum spawning pH", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, max_spawn_pH_id, "Maximum spawning pH", "", XML_TYPE_FLOAT, "");
+	}
+
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, AgeClassSize_id, "Number of years represented in each age class", "years", XML_TYPE_INTEGER, "1 - 10");
 
 	groupAttribute = Parse_File(bm, fp, fileName, groupingNode, "FLAG_TIME_AGE", "^Time_Age_", "Day of year that the group ages.", "day", XML_TYPE_FLOAT,
@@ -2409,7 +2450,7 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, flagbearlive_id, "Flag indicating whether the vertebrate group bears live young", "", XML_TYPE_BOOLEAN,"");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, feed_while_spawn_id, "Flag indicating whether feed during the spawning period", "", XML_TYPE_BOOLEAN,"0");
-	Create_Species_ParamXML(bm, fileName, fp, groupingNode, flagtempsensitive_id, "Temperature sensitivity of vertebrates and age structured biomass groups", "",
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, flagsensitive_id, "Environmental sensitivity of vertebrates and age structured biomass groups", "",
 			XML_TYPE_BOOLEAN, "0");
 
 	parentNode = Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, groupingNode, Time_Spawn_id, "Day of year the group spawns", "day", XML_TYPE_INTEGER, "0 - 360");

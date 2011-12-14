@@ -72,6 +72,13 @@
  *				Got rid of the atEcologyModule structure. All variables that were references in that structure
  *				are now in the BoxLayerValues structure which is used to store information relevant to the current layer.
  *				The only excecption are the linkage arrays and these are now defined in this file.
+ *
+ *				20-10-2011 Beth Fulton
+ *				Changed VERTembryo to EMBRYO (and brought all into one array rather than
+ *				Changed having one for current year and one for previous year).
+ *
+ *				18-11-2011 Beth Fulton
+ *				Moved IndSpawn to global as used in multiple routines now
  */
 
 #include <sjwlib.h>
@@ -94,26 +101,25 @@ extern int verbose; /** \var If true then detailed debugging information is writ
 extern int ***MigrateAway, ***MigrateBack;
 extern double ****Migration, ****MigIOBox, ****MigrateIO, **MIGrecruit;
 
-/* Recruitment Arrays */
-extern int **initDATES, *Spawn_Now, *Age_Now, *StartDay, *StartDayOld, *EndDay, *EndDayOld, *Wrap, *WrapOld, *readytospawn, *RecruitPeriod, *RecruitPeriodOld,
-		*shiftVERTON;
-
+/* Recruitment Arrays and data structures */
+extern int *shiftVERTON;
 extern int **recover_help, **starve_vert, **nSTOCK;
 
 /* Population arrays */
 extern double /******boxVERTpopratio,*/ ****readinpopratio,
 	//****AGEnewden,
 	****newden, ***init_stock_struct_prop, ***AGE_stock_struct_prop, ***recVERTpopratio,
-		***initVERTinfo, ***prop_mig, ***num_recruits, ***num_recruits_old, ***KMIG, ***BEDchange, ***Vchange, ***pSTOCK, **sumSTOCK, **Tchange, **roc,
-		**spSTOCKprop, *sizeMinMax, **stock_prop, **recSTOCK, **totden, **recruit_vdistrib, **tempdistrib, **totrecruit, **VERTembryo, **VERTembryoOld,
-		**KDENR, **VERTabund_check, **Schange, **tot_yoy, *adults_spawning, *tot_SSB, *recover_help_set, *BED_scale, **PREYinfo, **GRAZEinfo, **EATINGinfo,
-		**FEEDinfo;
-
+		***initVERTinfo, ***prop_mig, ***KMIG, ***BEDchange, ***Vchange, ***pSTOCK,
+		**sumSTOCK, **Tchange, **roc, **spSTOCKprop, *sizeMinMax, **stock_prop, **recSTOCK, **totden,
+		**recruit_vdistrib, **tempdistrib, **totrecruit, **KDENR, **VERTabund_check, **Schange, **tot_yoy, **PHchange,
+		*adults_spawning, *tot_SSB, *recover_help_set, *BED_scale,
+		**PREYinfo, **GRAZEinfo, **EATINGinfo, **FEEDinfo;
 
 extern int   maxMortChange;
 extern int ***numMortChanges;
 extern int **counted;
 
+extern double *IndSpawn;
 extern double *****LinearMortChange;
 
 //extern double ****distrib_VERTICAL;
@@ -141,7 +147,8 @@ extern double *regIDi;
 
 extern char *pFCPIN, *pFCWHT, *pFCWHS, *Box_degraded, *regids;
 
-extern double Susp_Sed, cell_depth, DRdepth, O2depth, newO2depth, current_layer_sed, Turbatn_contribs, Irrig_contribs, H2Otemp, Bact_stim, current_depth,
+extern double Susp_Sed, cell_depth, DRdepth, O2depth, newO2depth, current_layer_sed, Turbatn_contribs, Irrig_contribs,
+		H2Otemp, Bact_stim, current_depth, current_SALT, current_PH,
 		area_reef, area_flat, area_canyon, area_box, area_soft, eddy_strength;
 
 extern double tot_model_area, Enviro_turb, BioirrigEnh, BioturbEnh;
@@ -156,7 +163,7 @@ extern int flagtrecruitdistrib, flagresp, flagkdrop, flagbactstim, flagchangepop
  */
 
 extern double *FDM;
-extern int Tchange_max_num, Schange_max_num, BEDchange_max_num, Vchange_max_num;
+extern int Tchange_max_num, Schange_max_num, PHchange_max_num, BEDchange_max_num, Vchange_max_num;
 
 double Fben_den, FDL_wc, MB_wc, FDL_benth, FDL_fish, FDL_top, p_linePIN, p_netPIN, p_trawlPIN, p_mtrawlPIN, p_lineWHT, p_BBfish, p_BBben, p_PBwc, p_PBben,
 		recover_span, recover_trigger, recover_subseq, lognorm_mu, p_lineWHS, lognorm_sigma, roc_wgt, ref_chl, Kthresh1, Kthresh2, KHTD, KHTI,
@@ -168,7 +175,7 @@ double Fben_den, FDL_wc, MB_wc, FDL_benth, FDL_fish, FDL_top, p_linePIN, p_netPI
 
 extern double r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D;
 
-extern double *vertTchange_multi, *vertSchange_multi, *Box_degradedi;
+extern double *vertTchange_multi, *vertSchange_multi, *vertPHchange_multi, *Box_degradedi;
 
 /* Flags and switches */
 extern int flagresp, flagkdrop;
@@ -241,23 +248,20 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *llogfp);
 
 void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double SN, double RN, double NUMS, double propSediment, double propWater);
+void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, int enviro_depend, int day_part, int cohort);
 
 double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohot);
 
 /* Vertebrate prototypes */
 void Set_VERTinfo(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp);
-void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, int nz, double *localWCTracers, FILE *llogfp);
 void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double **cover_info, double cdepth, FILE *llogfp);
 
 double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int level_id, BoxLayerValues *boxLayerInfo,
 		double DLsed, double DRsed, double DCsed, double **spPREYinfo, double **spGRAZEinfo,
 		double ***spSPinfo);
 
-
-
-/* Invertebrate proptypes */
+/* Invertebrate prototypes */
 void Init_Invert_Properties(MSEBoxModel *bm);
-void Invertebrate_Reproduction(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp);
 void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double SP, double E_SP, double EDL_SP, double EDR_SP, double bact_DL,
 		double bact_DR, double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR,
 		double DLsed, double DRsed, double **spGRAZEinfo);
@@ -284,14 +288,21 @@ void Close_Ecology_Output_Files(MSEBoxModel *bm);
 
 /* Biophysics */
 double Oxygen(int O2_case, double oxy, double lethal, double lim, double mD_sp);
+double Get_Enviro_Scalar(MSEBoxModel *bm, double **Xchange, int Xchange_max_num, int X_may_change, int scale_id, int clayer);
+
 void Avail(int aerob_case, double sp, double Depth, double *avail_sp);
-void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel,
-		double *ansH2Otemp, FILE *llogfp);
+void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint,
+		int flagmodel, FILE *llogfp);
 void Irrig_and_Turb(MSEBoxModel *bm, double *Irrig, double *Turb);
 void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox);
 
 /* General ecological subroutine prototypes */
+double Get_pHcorr(MSEBoxModel *bm, int sp, int sensitive_sp, double current_pH);
+double Get_Scorr(MSEBoxModel *bm, int sp, int sensitive_sp, double current_salt);
+double Get_Tcorr(MSEBoxModel *bm, int sp, double current_temp, double current_corr);
+
+void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr);
 void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int isInitPops);
 void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel, FILE *llogfp);
 void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, double SC, double availfish, double grazedfish, double ***SP, FILE *llogfp);
@@ -300,7 +311,7 @@ void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo
 		double **spPREYinfo, double *avail_BB);
 
 void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, int macro_producer, double sp, double DIN, double NH,
-		double NO, double Si, double Fe, double IRR, double E_sp, double mL_other, double SPmax, double area_hab,
+		double NO, double Si, double Fe, double IRR, double pH, double E_sp, double mL_other, double SPmax, double area_hab,
 		double *spUptakeNO, double *spUptakeSi, double *spUptakeFe, double *sphN);
 
 void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SC, double *availfish, double ***SP);
@@ -353,3 +364,78 @@ void 	Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) ;
 void 	Setup_Size_Change_Indicies(MSEBoxModel *bm) ;
 void 	Setup_Change_Indicies(MSEBoxModel *bm, TimeSeries *ts, int index);
 double  Get_Biomass_Correction(MSEBoxModel *bm, int sp, HABITAT_TYPES habitatType);
+
+
+/**
+ *   \brief all prototypes associated with reproduction
+ *
+ */
+
+typedef struct {
+	// Queue size
+	int num_in_queue;
+	int num_in_yr;
+	int latest_in_queue; // ID of most recent queue entry
+
+	// Current readiness to spawn
+	int readytospawn;
+	int recruiting_now;
+
+	// Entries per set of recruits in the water column - so can have a queue like structure
+	double *Spawn_Now;
+	double *StartDay;
+	double *EndDay;
+	double *RecruitPeriod; // This used to be an int so this may well cause a difference in results
+	double **Larvae; // Numbers of recruits per stock - replaces VERTembryo
+	double ***num_recruits;
+
+	double *Age_Now; // So that can have continuous cohorts
+
+} SettlerInfo;
+
+SettlerInfo *EMBRYO;
+
+/**************************************************************************
+ Function prototypes
+ */
+
+void Check_For_Spawning(MSEBoxModel *bm, FILE *llogfp);
+void Init_Aging_Arrays(MSEBoxModel *bm, int species, int stock_id, int maxstock_id, FILE *llogfp);
+void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggregate, FILE *llogfp);
+
+double Get_Proportion_Aging(MSEBoxModel *bm, int species, int cohort, int do_debug, FILE *llogfp);
+
+/* Vertebrate routines */
+void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double plankton, double CHLa, double TotSpawn, int do_debug, FILE *llogfp);
+void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, int wclayer, FILE *llogfp);
+void Find_Final_Recruit_Distribtuion(MSEBoxModel *bm, int species, double temprec, double vertdistrib, int wclayer, int stock_id, int do_debug, FILE *llogfp);
+void Get_Latest_Additions(MSEBoxModel *bm, int wclayer, int species, int maxstock_id, int stock_id, double lostden_zero, int need_update, int do_debug, FILE *llogfp);
+void Update_Aging_Numbers(MSEBoxModel *bm, int species, int cohort, int stock_id, double dennow, double Spawned_Matter, int do_debug, FILE *llogfp);
+void Update_Local_dPool(MSEBoxModel *bm, int species, int cohort, double Spawned_Matter, double recruitSPden, double *localWCTracers, int do_debug, FILE *llogfp);
+void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxstock_id, double p_ageup, int do_debug, FILE *llogfp) ;
+void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, int nz, double *localWCTracers, FILE *llogfp);
+
+double Ecology_Age_Structured_Spawn(int species, double KSPA_SP, double FSP_SP, double SN, double RN, double FSPB_SP, FILE *llogfp);
+double Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, int flagmother, int do_debug, FILE *llogfp);
+double Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, int flagmother, int do_debug, FILE *llogfp);
+double Ecology_Get_PLankton(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp);
+double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FILE *llogfp);
+double Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, double TotSpawn, FILE *llogfp);
+double Get_Settlers(MSEBoxModel *bm, int species, int wclayer, int stock_id, int do_debug, FILE *llogfp);
+double Get_Vertical_Recruit_Position(int species, int wclayer, int maxdeep, int totaldeep);
+
+int Ecology_Sp_Active(MSEBoxModel *bm, int species, FILE *llogfp);
+int Get_Cohort_Stage(MSEBoxModel *bm, int guildcase, int cohort);
+
+/* INvertebrate routines */
+void Ecology_Find_Invert_Spawn(MSEBoxModel *bm, int species, int spawning_biomass, int stock_id, double plankton, double CHLa, FILE *llogfp);
+void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp);
+void Find_Final_Invert_Recruit_Distribtuion(MSEBoxModel *bm, int species, double spawned_biomass, int stock_id, int wclayer, FILE *llogfp);
+void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, double *localWCTracers, FILE *llogfp);
+void Update_Invert_Aging_Numbers(MSEBoxModel *bm, double *localWCTracers, int species, int cohort, int spawnchrt, int agechrt, int stock_id,
+		double new_settled_biomass, double biomass_newly_mature, double spawning_biomass, int ij, int wclayer, int do_debug, FILE *llogfp);
+void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxstock_id, FILE *llogfp);
+
+double Ecology_Do_External_InVert_Spawning(MSEBoxModel *bm, int species, int cohort, int do_debug, FILE *llogfp);
+double Ecology_Find_Invert_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, FILE *llogfp);
+

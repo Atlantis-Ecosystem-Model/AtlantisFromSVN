@@ -74,6 +74,7 @@ void decayBM(MSEBoxModel *bm, double ***newwctr, double ***newsedtr);
 void Eddy_Strength_Update(MSEBoxModel *bm);
 void gasExchange(MSEBoxModel *bm, double ***newwctr);
 void hdiffBMwc(MSEBoxModel *bm, double ***newwctr);
+void pHBM(MSEBoxModel *bm, double ***newwc);
 void resuspendBM(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp);
 void Saturation_Check(MSEBoxModel *bm, double ***newwctr, double ***newsedtr);
 void settleBMwc(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp);
@@ -626,6 +627,10 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogf
 	 */
 	if (bm->use_saltfiles)
 		salinityBM(bm, newwctr);
+
+	/* PH forcing data */
+	if ((!bm->flagmodelpH) && (bm->use_pHfiles))
+		pHBM(bm, newwctr);
 
 	/* Update eddy values */
 	Eddy_Strength_Update(bm);

@@ -48,6 +48,14 @@
  *
  * 16-02-2010 Bec Gorton
  * Renamed the KMIGa array to KMIG.
+ *
+ * 20-10-2011 Beth Fulton
+ * Changed VERTembryo to EMBRYO (and brought all into one array rather than
+ * having one for current year and one for previous year)
+ *
+ * 22-10-2011 Beth Fulton
+ * Fixed it up so can better treat reproduction (using EMBRYO).
+ * No longer need for initDATES
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -225,7 +233,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 						Calculate_Migration_Dates(bm, llogfp, sp, cohort, migrationID, do_debug);
 
 					if (do_debug && (sp == bm->which_check)) {
-						fprintf(llogfp, "%s-%d SpawnNow = %d, AgeNow = %d\n", FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].SpawnNow[cohort],
+						fprintf(llogfp, "%s-%d SpawnNow = %f, AgeNow = %d\n", FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].SpawnNow[cohort],
 								FunctGroupArray[sp].AgeNow[cohort]);
 					}
 
@@ -312,11 +320,11 @@ static void Init_Mortality_Estimates(MSEBoxModel *bm) {
  *
  */
 static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int sp) {
-	double temp1, temp2, sumnzj1, sumnzj2, vertdistrib, maxstock, AgeClassSize_sp;
+	double temp1, temp2, vertdistrib, maxstock, AgeClassSize_sp;
 	int nboxes = bm->nbox;
-	int nlayers = bm->wcnz;
-	int i, j, k, b, layerk, Time_Spawn_sp, Recruit_Period_sp, Recruit_Time_sp, den, VarTime1, VarTime2, stock_id = 0, diffdeep, cohort, flagdem, recruit_sp,
-			age_mat, diff, relk;
+	int nq, i, j, b, Time_Spawn_sp, Recruit_Period_sp, Recruit_Time_sp, den,
+		VarTime1, VarTime2, stock_id = 0, cohort, flagdem, recruit_sp, age_mat,
+		diff, relk, qid, nc, wrap_check;
 	double *adults_spawning = (double *) alloc1d(bm->K_num_stocks_per_sp);
 
 	Time_Spawn_sp = (int) (FunctGroupArray[sp].cohortSpeciesParams[0][Time_Spawn_id]);
@@ -328,287 +336,177 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	recruit_sp = (int) (FunctGroupArray[sp].speciesParams[flagrecruit_id]);
 	age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
 
-	if (bm->flagrandom) {
-		temp1 = drandom(-14.0, 14.0);
-		if (temp1 < 0.0)
-			VarTime1 = (int) (ceil(temp1 - 0.5));
-		else
-			VarTime1 = (int) (floor(temp1 + 0.5));
-		temp2 = drandom(-7.0, 7.0);
-		if (temp2 < 0.0)
-			VarTime2 = (int) (ceil(temp2 - 0.5));
-		else
-			VarTime2 = (int) (floor(temp2 + 0.5));
-	} else {
-		VarTime1 = 0;
-		VarTime2 = 0;
-	}
-	/* Find spawning date */
-	Spawn_Now[sp] = Time_Spawn_sp + VarTime1;
-	if (Spawn_Now[sp] <= 2)
-		Spawn_Now[sp] = 2;
-	else if (Spawn_Now[sp] >= 364)
-		Spawn_Now[sp] = 363;
+	/* Reset latest_in_queue - a year's worth of arrivals should have occurred
+	 * so bring it back by that many entries
+	 */
+	EMBRYO[sp].latest_in_queue -= EMBRYO[sp].num_in_yr;
+
+	for( nq = 0; nq < EMBRYO[sp].num_in_yr; nq++ ){
+		qid = 0 + EMBRYO[sp].latest_in_queue;
+		if (bm->flagrandom) {
+			temp1 = drandom(-14.0, 14.0);
+			if (temp1 < 0.0)
+				VarTime1 = ceil(temp1 - 0.5);
+			else
+				VarTime1 = floor(temp1 + 0.5);
+			temp2 = drandom(-7.0, 7.0);
+			if (temp2 < 0.0)
+				VarTime2 = ceil(temp2 - 0.5);
+			else
+				VarTime2 = floor(temp2 + 0.5);
+		} else {
+			VarTime1 = 0;
+			VarTime2 = 0;
+		}
+		/* Find spawning date */
+		EMBRYO[sp].Spawn_Now[nq] = Time_Spawn_sp + VarTime1;
+		if (EMBRYO[sp].Spawn_Now[nq] <= 2.0)
+			EMBRYO[sp].Spawn_Now[nq] = 2.0;
+		else if (EMBRYO[sp].Spawn_Now[nq] >= 364.0)
+			EMBRYO[sp].Spawn_Now[nq] = 363.0;
+		wrap_check = (int)(EMBRYO[sp].Spawn_Now[nq]);
+		EMBRYO[sp].Spawn_Now[nq] += bm->dayt; // As no longer based on Julian calendar but a queue
 
 	/* Find dates of recruitment (beginning and end) */
-	if (!first_year) // If not the first year of the run then take on previous values
-		StartDayOld[sp] = StartDay[sp];
-	StartDay[sp] = Spawn_Now[sp] + Recruit_Time_sp + VarTime2;
+		EMBRYO[sp].StartDay[qid] = EMBRYO[sp].Spawn_Now[nq] + Recruit_Time_sp + VarTime2;
+		wrap_check += Recruit_Time_sp + VarTime2;
 
-	if (bm->debug == debug_recruit) {
-		fprintf(llogfp, "%s StartDay: %d, SpawnNow: %d, RecTime: %d, VarTime: %d\n", FunctGroupArray[sp].groupCode, StartDay[sp], Spawn_Now[sp],
-				Recruit_Time_sp, VarTime2);
-	}
-
-	if (StartDay[sp] < Spawn_Now[sp])
-		StartDay[sp] = Spawn_Now[sp];
-
-	if (!first_year) { // If not the first year of the run then take on previous values
-		EndDayOld[sp] = EndDay[sp];
-		WrapOld[sp] = Wrap[sp];
-		for (stock_id = 0; stock_id < bm->K_num_stocks_per_sp; stock_id++) {
-			VERTembryoOld[sp][stock_id] = VERTembryo[sp][stock_id];
-		}
-		for (i = 0; i < nboxes; i++) {
-			for (j = 0; j < nlayers; j++) {
-				num_recruits_old[i][j][sp] = num_recruits[i][j][sp];
-			}
-		}
-	}
-	EndDay[sp] = StartDay[sp] + Recruit_Period_sp;
-
-	if (bm->debug == debug_recruit) {
-		fprintf(llogfp, "%s EndDay: %d, StartDay: %d, RecPeriod: %d\n", FunctGroupArray[sp].groupCode, EndDay[sp], StartDay[sp], Recruit_Period_sp);
-	}
-
-	if (EndDay[sp] > 364) {
-		if ((StartDay[sp] < 362) && (EndDay[sp] - 364 < 30)) {
-			EndDay[sp] = 363;
-			Wrap[sp] = 0;
-		} else {
-			Wrap[sp] = 1;
-			EndDay[sp] -= 364;
+		if (bm->debug == debug_recruit) {
+			fprintf(llogfp, "%s StartDay: %f, SpawnNow: %f, RecTime: %d, VarTime: %d\n", FunctGroupArray[sp].groupCode,
+					EMBRYO[sp].StartDay[qid], EMBRYO[sp].Spawn_Now[nq], Recruit_Time_sp, VarTime2);
 		}
 
-		if (EndDay[sp] > 364)
-			EndDay[sp] = 363;
-	} else
-		Wrap[sp] = 0;
+		if (EMBRYO[sp].StartDay[qid] < EMBRYO[sp].Spawn_Now[nq])
+			EMBRYO[sp].StartDay[qid] = EMBRYO[sp].Spawn_Now[nq];
 
-	if (StartDay[sp] > 364)
-		StartDay[sp] -= 364;
+		EMBRYO[sp].EndDay[qid] = EMBRYO[sp].StartDay[qid] + Recruit_Period_sp;
+		EMBRYO[sp].RecruitPeriod[qid] = Recruit_Period_sp; // Also store the recruit period
 
-	if (StartDay[sp] < 0)
-		StartDay[sp] = 0;
-
-	if (first_year) // If the first year of the run set to current values
-		StartDayOld[sp] = StartDay[sp];
-
-	/* Get initial first year number of recruits */
-	if (first_year) { // If the first year of the run set to current values
-		EndDayOld[sp] = EndDay[sp];
-		WrapOld[sp] = Wrap[sp];
-
-		if (WrapOld[sp]) {
-			/* If a vertebrate using fixed_linear_recruit need to get entire adult
-			 population to see total recruits produced - can't base it on local
-			 population as adults and juveniles spatial disjunct */
-			if (recruit_sp != fixed_linear_recruit) {
-				for (stock_id = 0; stock_id < bm->K_num_stocks_per_sp; stock_id++) {
-					adults_spawning[stock_id] = 1.0;
-				}
-			} else {
-				for (stock_id = 0; stock_id < bm->K_num_stocks_per_sp; stock_id++) {
-					adults_spawning[stock_id] = 0.0;
-				}
-				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
-
-					/* Start with Migrants */
-					if (cohort < age_mat)
-						i = 0;
-					else
-						i = 1;
-
-					/* Assume from first migrant group only */
-					stock_id = (int) (MigrateIO[sp][i][0][returnstock_id]) - 1;
-					if (stock_id < 0) {
-						/* Homogeneously spread across stocks */
-						maxstock = FunctGroupArray[sp].speciesParams[numstock_id];
-						for (j = 0; j < maxstock; j++)
-							adults_spawning[j] += FunctGroupArray[sp].scaled_FSPB[cohort] * (KMIG[sp][cohort][DEN_id] / maxstock);
-					} else
-						/* Directed to a specific stock */
-						adults_spawning[stock_id] += FunctGroupArray[sp].scaled_FSPB[cohort] * KMIG[sp][cohort][DEN_id];
-
-					/* Now do those inside the model domain */
-					den = FunctGroupArray[sp].NumsTracers[cohort];
-
-					for (i = 0; i < nboxes; i++) {
-						diff = bm->wcnz - bm->boxes[i].nz;
-						for (j = 0; j < bm->boxes[i].nz; j++) {
-							relk = j + diff;
-							stock_id = Util_Get_Current_Stock_Index(bm, sp, i, relk);
-
-							adults_spawning[stock_id] += FunctGroupArray[sp].scaled_FSPB[cohort] * bm->boxes[i].tr[j][den];
-						}
-					}
-				}
-
-				/* Initialuse VERTembryoOld for use below */
-				for (stock_id = 0; stock_id < bm->K_num_stocks_per_sp; stock_id++) {
-					VERTembryoOld[sp][stock_id] = 0;
-				}
-			}
-
-			/* Get actual number of recruits arriving and their settlement sites */
-			for (i = 0; i < nboxes; i++) {
-				diff = bm->wcnz - bm->boxes[i].nz;
-				for (j = 0; j < bm->boxes[i].nz; j++) {
-					if (bm->boxes[i].nz < nlayers) {
-						diffdeep = nlayers - bm->boxes[i].nz;
-						sumnzj1 = 0.0;
-						sumnzj2 = 0.0;
-						for (k = 0; k < bm->boxes[i].nz; k++) {
-							layerk = k + diffdeep - 1;
-							sumnzj1 += recruit_vdistrib[layerk][sp];
-							sumnzj2 += recruit_vdistrib[k][sp];
-						}
-						if (sumnzj1 < sumnzj2) {
-							vertdistrib = recruit_vdistrib[j][sp] / sumnzj2;
-						} else if (!sumnzj1) {
-							/* If demersal and on the bottom */
-							if (flagdem && (j == 0)) {
-								vertdistrib = 1;
-								/* If pelagic and at the surface */
-							} else if (!flagdem && (j == bm->boxes[i].nz - 1)) {
-								vertdistrib = 1;
-							} else
-								vertdistrib = 0;
-						} else {
-							layerk = j + diffdeep - 1;
-							vertdistrib = recruit_vdistrib[layerk][sp] / sumnzj1;
-						}
-					} else
-						vertdistrib = recruit_vdistrib[j][sp];
-
-					relk = j + diff;
-					stock_id = Util_Get_Current_Stock_Index(bm, sp, i, relk);
-
-					/* If not fixed_linear_recruit then adults_spawning = 1.0
-					 so effectively just spreading recruits read-in voa KDENR
-					 across the model domain (boxes and layers). If
-					 fixed_linear_recruit is in use then adults_spawning
-					 is the number spawning so scaling pups)per_adult by number
-					 of adults to get the final numbers produced */
-					num_recruits_old[i][j][sp] = KDENR[sp][stock_id] * adults_spawning[stock_id] * vertdistrib * bm->recruit_hdistrib[i][sp];
-
-					/* Update total number of potential recruits
-					 that were spawned last year (before model began)
-					 and arriving this year (first year of model run).
-					 All potential recruits spawned year one will
-					 happen explicitly in the run so no calculations
-					 needed here - or will end up with too many of them!!!! */
-					VERTembryoOld[sp][stock_id] += num_recruits_old[i][j][sp];
-
-					if (do_debug && (sp == bm->which_check)) {
-						fprintf(
-								llogfp,
-								"%s, num_recruits_old_start-%d-%d: %e, VERTembryo%s-%d: %e (old: %e), KDENR: %e, adults_spawning: %e, vertdistrib: %e, bm->recruit_hdistrib%d-%s: %e\n",
-								FunctGroupArray[sp].groupCode, i, j, num_recruits_old[i][j][sp], FunctGroupArray[sp].groupCode, stock_id,
-								VERTembryo[sp][stock_id], VERTembryoOld[sp][stock_id], KDENR[sp][stock_id], adults_spawning[stock_id], vertdistrib, i,
-								FunctGroupArray[sp].groupCode, bm->recruit_hdistrib[i][sp]);
-					}
-
-				}
-			}
-		}
-
-		/* Reset all VERTembryo - if wrapped then covered by VERTembryoOld
-		 and if not wrapped then need to be calculated a fresh anyway
-		 */
-		for (b = 0; b < bm->K_num_stocks_per_sp; b++) {
-			VERTembryo[sp][b] = 0;
-		}
-	}
-
-	/* Find the recruit period */
-	if (!first_year) // If not the first year of the run then take on previous values
-		RecruitPeriodOld[sp] = RecruitPeriod[sp];
-
-	if (StartDay[sp] > EndDay[sp])
-		RecruitPeriod[sp] = EndDay[sp] + 364 - StartDay[sp];
-	else
-		RecruitPeriod[sp] = EndDay[sp] - StartDay[sp];
-
-	if (RecruitPeriod[sp] < 1)
-		RecruitPeriod[sp] = 1;
-
-	if (first_year) // If the first year of the run set to current values
-		RecruitPeriodOld[sp] = RecruitPeriod[sp];
-
-	/* Find date of aging */
-	if (AgeClassSize_sp >= 1) {
-		if (WrapOld[sp])
-			Age_Now[sp] = StartDayOld[sp] - 1;
+		// Check to see if wrap over the end of the calendar year - important in the first year
+		wrap_check += Recruit_Period_sp;
+		if(wrap_check > 364)
+			wrap_check = 1; // Will flow over the end of a calendar year
 		else
-			Age_Now[sp] = StartDay[sp] - 1;
-	} else
-		Age_Now[sp] = (int) floor(ROUNDGUARD + (364.0 * AgeClassSize_sp));
+			wrap_check = 0; // All within the calendar year
 
-	if (Age_Now[sp] < 1)
-		Age_Now[sp] = 1;
-
-	/* Check dates sensible */
-	if ((Age_Now[sp] > 364) || (StartDay[sp] > 364) || (StartDayOld[sp] > 364) || (EndDay[sp] > 364) || (EndDayOld[sp] > 364)) {
-		fprintf(llogfp,
-				"%s Spawn_Now: %d, StartDay: %d, StartDayOld: %d, RecruitPeriod: %d, RecruitPeriodOld: %d, EndDay: %d, EndDayOld: %d, Wrap: %d, WrapOld: %d\n",
-				FunctGroupArray[sp].groupCode, Spawn_Now[sp], StartDay[sp], StartDayOld[sp], RecruitPeriod[sp], RecruitPeriodOld[sp], EndDay[sp],
-				EndDayOld[sp], Wrap[sp], WrapOld[sp]);
-		quit("There was a spawning/aging date foul up in Annual_biology for %s see log file for details\n", FunctGroupArray[sp].groupCode);
-	}
-
-	/* Calibration helper messages */
-	if (do_debug && (bm->which_check == sp)) {
-		fprintf(llogfp, "%s StartDay: %d, StartDayOld: %d, RecruitPeriod: %d, RecruitPeriodOld: %d, EndDay: %d, EndDayOld: %d, Wrap: %d, WrapOld: %d, Age_now: %d\n",
-				FunctGroupArray[sp].groupCode, StartDay[sp], StartDayOld[sp], RecruitPeriod[sp], RecruitPeriodOld[sp], EndDay[sp], EndDayOld[sp], Wrap[sp],
-				WrapOld[sp], Age_Now[sp]);
-		for (stock_id = 0; stock_id < bm->K_num_stocks_per_sp; stock_id++) {
-			fprintf(llogfp, "%s stock: %d VERTembryo: %e VERTembryoOld: %e\n", FunctGroupArray[sp].groupCode, stock_id, VERTembryo[sp][stock_id],
-					VERTembryoOld[sp][stock_id]);
+		if (bm->debug == debug_recruit) {
+			fprintf(llogfp, "%s EndDay: %f, StartDay: %f, RecPeriod: %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].EndDay[qid], EMBRYO[sp].StartDay[qid], Recruit_Period_sp);
 		}
-	}
 
-	/* Store first year info and correct subsequent years if necessary */
-	if (first_year) {
-		initDATES[sp][startday_id] = StartDay[sp];
-		initDATES[sp][endday_id] = EndDay[sp];
-		initDATES[sp][ageday_id] = Age_Now[sp];
-		initDATES[sp][recdays_id] = RecruitPeriod[sp];
-		initDATES[sp][wrapon_id] = Wrap[sp];
-	} else {
-		/* Getting wrapping mis-match so reset to initial state
-		 (if aging about day 1 of the year then sometimes will wrap,
-		 sometimes won't. Unfortunately causes problems within
-		 aging model if have a calendar year where no recruits arrive,
-		 so safer with this reset( */
-		if (Wrap[sp] != initDATES[sp][wrapon_id]) {
-			StartDay[sp] = initDATES[sp][startday_id];
-			EndDay[sp] = initDATES[sp][endday_id];
-			Age_Now[sp] = initDATES[sp][ageday_id];
-			RecruitPeriod[sp] = initDATES[sp][recdays_id];
-			Wrap[sp] = initDATES[sp][wrapon_id];
+		/* If the first year of the run set to current values for coming year take 365 days off */
+		if (first_year){
+			nc = EMBRYO[sp].num_in_yr;
+			EMBRYO[sp].StartDay[qid-nc] = EMBRYO[sp].StartDay[qid] - 365.0;
+			EMBRYO[sp].EndDay[qid-nc] = EMBRYO[sp].EndDay[qid] - 365.0;
+			EMBRYO[sp].RecruitPeriod[qid-nc] = EMBRYO[sp].RecruitPeriod[qid];
 
-			fprintf(llogfp, "Time: %e, %s had recruitdate etc reset as had wrapping mismatch (not a problem just for info sake)\n", bm->dayt,
-					FunctGroupArray[sp].groupCode);
-			fprintf(llogfp, "Now AgeDate: %d, SpawnDate: %d, RecruitDate:%d, EndDate: %d, (Wrap: %d, WrapOld: %d) RecruitPeriod: %d\n", Age_Now[sp],
-					Spawn_Now[sp], StartDay[sp], EndDay[sp], Wrap[sp], WrapOld[sp], RecruitPeriod[sp]);
+			if (wrap_check) {
+				/* If a vertebrate using fixed_linear_recruit need to get entire adult
+				 population to see total recruits produced - can't base it on local
+				 population as adults and juveniles spatially disjunct */
+				if (recruit_sp != fixed_linear_recruit) {
+					for (stock_id = 0; stock_id < bm->K_num_stocks_per_sp; stock_id++) {
+						adults_spawning[stock_id] = 1.0;
+					}
+				} else {
+					for (stock_id = 0; stock_id < bm->K_num_stocks_per_sp; stock_id++) {
+						adults_spawning[stock_id] = 0.0;
+					}
+					for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+						/* Start with Migrants */
+						if (cohort < age_mat)
+							i = 0;
+						else
+							i = 1;
+
+						/* Assume from first migrant group only */
+						stock_id = (int) (MigrateIO[sp][i][0][returnstock_id]) - 1;
+						if (stock_id < 0) {
+							/* Homogeneously spread across stocks */
+							maxstock = FunctGroupArray[sp].speciesParams[numstock_id];
+							for (j = 0; j < maxstock; j++)
+								adults_spawning[j] += FunctGroupArray[sp].scaled_FSPB[cohort] * (KMIG[sp][cohort][DEN_id] / maxstock);
+						} else
+							/* Directed to a specific stock */
+							adults_spawning[stock_id] += FunctGroupArray[sp].scaled_FSPB[cohort] * KMIG[sp][cohort][DEN_id];
+
+						/* Now do those inside the model domain */
+						den = FunctGroupArray[sp].NumsTracers[cohort];
+
+						for (i = 0; i < nboxes; i++) {
+							diff = bm->wcnz - bm->boxes[i].nz;
+							for (j = 0; j < bm->boxes[i].nz; j++) {
+								relk = j + diff;
+								stock_id = Util_Get_Current_Stock_Index(bm, sp, i, relk);
+
+								adults_spawning[stock_id] += FunctGroupArray[sp].scaled_FSPB[cohort] * bm->boxes[i].tr[j][den];
+							}
+						}
+					}
+
+					/* Initialise oldest larvae for use below */
+					for (stock_id = 0; stock_id < bm->K_num_stocks_per_sp; stock_id++) {
+						EMBRYO[sp].Larvae[stock_id][qid-nc] = 0;
+					}
+				}
+
+				/* Get actual number of recruits arriving and their settlement sites */
+				for (i = 0; i < nboxes; i++) {
+					diff = bm->wcnz - bm->boxes[i].nz;
+					for (j = 0; j < bm->boxes[i].nz; j++) {
+						vertdistrib = Get_Vertical_Recruit_Position(sp, j, bm->wcnz, bm->boxes[i].nz);
+
+						relk = j + diff;
+						stock_id = Util_Get_Current_Stock_Index(bm, sp, i, relk);
+
+						/* If not fixed_linear_recruit then adults_spawning = 1.0
+						 so effectively just spreading recruits read-in voa KDENR
+						 across the model domain (boxes and layers). If
+						 fixed_linear_recruit is in use then adults_spawning
+						 is the number spawning so scaling pups)per_adult by number
+						 of adults to get the final numbers produced */
+						EMBRYO[sp].num_recruits[i][j][qid-nc] = KDENR[sp][stock_id] * adults_spawning[stock_id] * vertdistrib * bm->recruit_hdistrib[i][sp];
+
+						/* Update total number of potential recruits
+						 that were spawned last year (before model began)
+						 and arriving this year (first year of model run).
+						 All potential recruits spawned year one will
+						 happen explicitly in the run so no calculations
+						 needed here - or will end up with too many of them!!!! */
+						EMBRYO[sp].Larvae[stock_id][qid-nc] += EMBRYO[sp].num_recruits[i][j][qid-nc];
+
+						if (do_debug && (sp == bm->which_check)) {
+							fprintf(llogfp, "%s, num_recruits_old_start-%d-%d: %e, EMBRYO%s-%d: %e (old: %e), KDENR: %e, adults_spawning: %e, vertdistrib: %e, bm->recruit_hdistrib%d-%s: %e\n",
+									FunctGroupArray[sp].groupCode, i, j, EMBRYO[sp].num_recruits[i][j][qid-nc], FunctGroupArray[sp].groupCode, stock_id,
+									EMBRYO[sp].Larvae[stock_id][qid], EMBRYO[sp].Larvae[stock_id][qid-nc], KDENR[sp][stock_id], adults_spawning[stock_id],
+									vertdistrib, i, FunctGroupArray[sp].groupCode, bm->recruit_hdistrib[i][sp]);
+						}
+					}
+				}
+			}
+
+			/* Reset all EMBRYO - if wrapped then covered by the lines just above
+			 and if not wrapped then need to be calculated a fresh anyway
+			 */
+			for (b = 0; b < bm->K_num_stocks_per_sp; b++) {
+				EMBRYO[sp].Larvae[stock_id][b] = 0.0;
+			}
+		}
+
+		/* Find date of aging - do just before arrival of recruits */
+		EMBRYO[sp].Age_Now[qid] = EMBRYO[sp].StartDay[qid] - 1;
+
+		/* Calibration helper messages */
+		if (do_debug && (bm->which_check == sp)) {
+			fprintf(llogfp, "%s StartDay: %f, RecruitPeriod: %f, EndDay: %f\n",
+					FunctGroupArray[sp].groupCode, EMBRYO[sp].StartDay[qid], EMBRYO[sp].RecruitPeriod[qid], EMBRYO[sp].EndDay[qid]);
+			for (stock_id = 0; stock_id < bm->K_num_stocks_per_sp; stock_id++) {
+				fprintf(llogfp, "%s stock: %d EMBRYO: %e\n", FunctGroupArray[sp].groupCode, stock_id, EMBRYO[sp].Larvae[stock_id][qid]);
+			}
 		}
 	}
 
 	free1d(adults_spawning);
-	/* Final check on consistency */
-	if (Wrap[sp] != WrapOld[sp])
-		quit("Time: %e, %s had wrap mismatch even after reallocation\n", bm->dayt, FunctGroupArray[sp].groupCode);
 }
 
 /**

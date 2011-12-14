@@ -274,6 +274,17 @@
  14-07-2010 Beth Fulton
  Put in a trap in SetupInvade() so don't initialise these arrays unless needed
 
+ 20-10-2011 Beth Fulton
+ Changed VERTembryo to EMBRYO (and brought all into one array rather than
+ having one for current year and one for previous year)
+
+ 7-11-2011 Beth Fulton
+ Changed nstock to nstock+1 in tot_yoy to store local recruit driven biomasses for biomass pool groups
+
+ 17-11-2011 Beth Fulton
+Changed boxVERTpopratio to boxPopRatio and tempVERTpopratio
+to tempPopRatio (so deals with vertebrates and invertebrates together)
+
  ************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -611,6 +622,17 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			Vchange[b][k][saltscale_id] = 1.0;
 		}
 	}
+	for (b = 0; b < PHchange_max_num; b++) {
+		for (k = 0; k < bm->wcnz; k++) {
+			checkspot = b * bm->wcnz + k;
+			Vchange[b][k][pHscale_id] = vertPHchange_multi[checkspot];
+		}
+	}
+	for (b = PHchange_max_num; b < PHchange_max_num; b++) {
+		for (k = 0; k < bm->wcnz; k++) {
+			Vchange[b][k][pHscale_id] = 1.0;
+		}
+	}
 
 	/* Set up the diet matrix */
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
@@ -897,7 +919,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 			/* Handling of number of initial recruits in water column done
 			 in AnnualBiology() */
-			readytospawn[sp] = 1;
+			EMBRYO[sp].readytospawn = 1;
 		}
 	}
 
@@ -1274,7 +1296,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 		if (sp < bm->K_num_tot_sp) {
 			if (FunctGroupArray[sp].isVertebrate == TRUE)
-				for (stock_id = 0; stock_id < nstock; stock_id++)
+				for (stock_id = 0; stock_id < nstock+1; stock_id++)
 					tot_yoy[sp][stock_id] = 0.0;
 		}
 	}
@@ -1787,12 +1809,21 @@ void Ecology_Free(MSEBoxModel *bm) {
 		printf("freeing VERT arrays\n");
 
 	free2d(VERTabund_check);
-	free2d(VERTembryo);
-	free2d(VERTembryoOld);
+
+	for(int sp = 0; sp < bm->K_num_tot_sp; sp++){
+		if(EMBRYO[sp].Age_Now) free1d(EMBRYO[sp].Age_Now);
+		if(EMBRYO[sp].Spawn_Now) free1d(EMBRYO[sp].Spawn_Now);
+		if(EMBRYO[sp].StartDay) free1d(EMBRYO[sp].StartDay);
+		if(EMBRYO[sp].EndDay) free1d(EMBRYO[sp].EndDay);
+		if(EMBRYO[sp].RecruitPeriod) free1d(EMBRYO[sp].RecruitPeriod);
+		if(EMBRYO[sp].Larvae) free2d(EMBRYO[sp].Larvae);
+		if(EMBRYO[sp].num_recruits) free3d(EMBRYO[sp].num_recruits);
+	}
+	if(EMBRYO) free(EMBRYO);
 
 	free3d(VERTinfo);
 	//free1d(adults_spawning);
-	i_free1d(Age_Now);
+	//i_free1d(Age_Now);
 	//free4d(AGEnewden);
 	free3d(AGE_stock_struct_prop);
 	free3d(BEDchange);
@@ -1804,13 +1835,12 @@ void Ecology_Free(MSEBoxModel *bm) {
 
 	//free4d(distrib_VERTICAL);
 	i_free2d(counted);
-	i_free1d(EndDay);
-	i_free1d(EndDayOld);
 	free2d(EATINGinfo);
 	free2d(FEEDinfo);
 	free2d(GRAZEinfo);
 	free3d(init_stock_struct_prop);
-	i_free2d(initDATES);
+	free1d(IndSpawn);
+	//i_free2d(initDATES);
 	free3d(initVERTinfo);
 	free2d(KDENR);
 	free3d(KMIG);
@@ -1826,19 +1856,14 @@ void Ecology_Free(MSEBoxModel *bm) {
 	if (verbose > 0)
 		printf("freeing recruitment arrays\n");
 
-	free3d(num_recruits);
-	free3d(num_recruits_old);
 	free2d(PREYinfo);
 	free3d(prop_mig);
 	free3d(pSTOCK);
 	free2d(recSTOCK);
 	//free1d(ratioA);
-	i_free1d(readytospawn);
 	i_free2d(recover_help);
 	free1d(recover_help_set);
 	free2d(recruit_vdistrib);
-	i_free1d(RecruitPeriod);
-	i_free1d(RecruitPeriodOld);
 	free3d(recVERTpopratio);
 	free2d(roc);
 	free3d(shiftVERT);
@@ -1847,10 +1872,7 @@ void Ecology_Free(MSEBoxModel *bm) {
 		free2d(Schange);
 	i_free1d(shiftVERTON);
 	free1d(sizeMinMax);
-	i_free1d(Spawn_Now);
 	free2d(spSTOCKprop);
-	i_free1d(StartDay);
-	i_free1d(StartDayOld);
 	i_free2d(starve_vert);
 	free2d(stock_prop);
 	free2d(sumSTOCK);
@@ -1862,8 +1884,6 @@ void Ecology_Free(MSEBoxModel *bm) {
 	free1d(tot_SSB);
 	free2d(tot_yoy);
 	free3d(Vchange);
-	i_free1d(Wrap);
-	i_free1d(WrapOld);
 
 	c_free2d(Varname);
 	c_free2d(DiagVarname);
@@ -1969,13 +1989,51 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	int ntotsp = bm->K_num_tot_sp;
 	int ncohorts = bm->K_num_max_cohort;
 	int nstock = bm->K_num_stocks_per_sp;
+	int in_queue = 1;
+	int in_year = 1;
+
+
+	/* Allocate memory for EMBRYO data structure
+	 *
+	 * This data structure replaces the VERTembryo, VERTembryoOld, num_recruits, num_recruits_old
+	 * Wrap, WrapOld, RecruitPeriod, RecruitPeriodOld, EndDay, EndDayOld, StartDay, StartDayOld
+	 * readytospawn and Spawn_Now arrays (these later two are now just int inside the data structure
+	 * so no array initialisation required; rest of 1D arrays still arrays here as got ride of
+	 * wrapping and made a queue
+	 */
+	if(EMBRYO) free(EMBRYO);
+	EMBRYO = (SettlerInfo *)calloc(bm->K_num_tot_sp,sizeof(SettlerInfo));
+	for(i = 0; i < bm->K_num_tot_sp; i++){
+
+		/* Get the number of spawnings per year - based on length of an age class */
+		if(FunctGroupArray[i].speciesParams[AgeClassSize_id] >= 1.0)
+			in_year = 1;
+		else {
+			in_year = (int)(ceil(1.0 / FunctGroupArray[i].speciesParams[AgeClassSize_id]));
+		}
+
+		if(FunctGroupArray[i].speciesParams[Recruit_Time_id] < 365.0){
+			in_queue = 1;
+		} else {
+			in_queue = (int)(ceil(1.0 / FunctGroupArray[i].speciesParams[Recruit_Time_id]));
+		}
+		in_queue *= in_year;
+
+		EMBRYO[i].num_in_queue = in_queue;
+		EMBRYO[i].num_in_yr = in_year;
+		EMBRYO[i].Larvae = Util_Alloc_Init_2D_Double(in_queue, nstock, 0.0);
+		EMBRYO[i].num_recruits = Util_Alloc_Init_3D_Double(in_queue, bm->wcnz, bm->nbox, 0.0);
+		EMBRYO[i].RecruitPeriod = Util_Alloc_Init_1D_Double(in_queue, 0);
+		EMBRYO[i].EndDay = Util_Alloc_Init_1D_Double(in_queue, 0.0);
+		EMBRYO[i].StartDay = Util_Alloc_Init_1D_Double(in_queue, 0.0);
+		EMBRYO[i].Spawn_Now = Util_Alloc_Init_1D_Double(in_year, 0.0);
+		EMBRYO[i].Age_Now = Util_Alloc_Init_1D_Double(in_queue, 0.0);
+		EMBRYO[i].latest_in_queue = EMBRYO[i].num_in_queue - 1;
+	}
 
 	/* Allocate memory for vertebrate parameter arrays */
 	/* Setup all arrays for vertebrate processes */
 	VERTabund_check = Util_Alloc_Init_2D_Double(ncohorts, bm->K_num_tot_sp, 0.0);
-
-	VERTembryo = Util_Alloc_Init_2D_Double(nstock, bm->K_num_tot_sp, 0.0);
-	VERTembryoOld = Util_Alloc_Init_2D_Double(nstock, bm->K_num_tot_sp, 0.0);
 	VERTinfo = Util_Alloc_Init_3D_Double(3, ncohorts, bm->K_num_tot_sp, 0.0);
 
 	/* Set up arrays for migration out of model domain; total system state;
@@ -1985,7 +2043,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	/* Arrays - listed in alphabetical order for ease of access */
 	//adults_spawning = (double *) alloc1d(nstock);
 
-	Age_Now = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
+	//Age_Now = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	AGE_stock_struct_prop = (double ***) alloc3d(nstock, ncohorts, bm->K_num_tot_sp);
 
 	bm->agingMIG = Util_Alloc_Init_2D_Double(ncohorts, bm->K_num_tot_sp, 0.0);
@@ -1995,20 +2053,20 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if (FunctGroupArray[i].isVertebrate){
-			FunctGroupArray[i].boxVERTpopratio = Util_Alloc_Init_4D_Double((int)FunctGroupArray[i].speciesParams[AgeClassSize_id], FunctGroupArray[i].numCohorts, nlayer, ncells, 0.0);
+			FunctGroupArray[i].boxPopRatio = Util_Alloc_Init_4D_Double((int)FunctGroupArray[i].speciesParams[AgeClassSize_id], FunctGroupArray[i].numCohorts, nlayer, ncells, 0.0);
 		}
 	}
 
 	DIET_check = Util_Alloc_Init_3D_Int(3, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
-	EndDay = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
-	EndDayOld = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	EATINGinfo = (double **) alloc2d(3, bm->K_num_tot_sp + 2);
 
 	FEEDinfo = (double **) alloc2d(3, bm->K_num_tot_sp + 2);
 	GRAZEinfo = (double **) alloc2d(3, bm->K_num_tot_sp + 2);
 
 	init_stock_struct_prop = Util_Alloc_Init_3D_Double(nstock, ncohorts, bm->K_num_tot_sp, 0.0);
-	initDATES = (int **) i_alloc2d(K_num_agecheck_id, bm->K_num_tot_sp);
+	IndSpawn = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort, 0.0);
+
+	//initDATES = (int **) i_alloc2d(K_num_agecheck_id, bm->K_num_tot_sp);
 
 	bm->initreg_prop = Util_Alloc_Init_2D_Double(bm->K_num_reg, ntotsp + 1, 0.0);
 	initVERTinfo = Util_Alloc_Init_3D_Double(3, ncohorts, bm->K_num_tot_sp, 0.0);
@@ -2018,24 +2076,18 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 
 	MigrateAway = Util_Alloc_Init_3D_Int(bm->K_num_tot_sp, 2, bm->K_max_num_migration, 0);
 	MigrateBack = Util_Alloc_Init_3D_Int(bm->K_num_tot_sp, 2, bm->K_max_num_migration, 0);
-
 	MIGrecruit = Util_Alloc_Init_2D_Double(3, bm->K_num_tot_sp, 0.0);
 
 	newden = Util_Alloc_Init_4D_Double(ncells, nlayer, ncohorts, bm->K_num_tot_sp, 0.0);
 	nSTOCK = (int **) i_alloc2d(bm->maxspage, nstock);
-	num_recruits = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->wcnz, bm->nbox, 0.0);
-	num_recruits_old = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->wcnz, bm->nbox, 0.0);
 
 	PREYinfo = (double **) alloc2d(3, bm->K_num_tot_sp + 2);
 	prop_mig = Util_Alloc_Init_3D_Double(3, ncohorts, bm->K_num_tot_sp, 0.0);
 
 	//ratioA = (double *)alloc1d(bm->K_num_fisheries);
-	readytospawn = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
+	//readytospawn = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	recover_help = Util_Alloc_Init_2D_Int(2, bm->K_num_tot_sp, 0);
 	recover_help_set = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
-
-	RecruitPeriod = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
-	RecruitPeriodOld = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 
 	recVERTpopratio = (double ***) alloc3d(bm->maxspage, bm->K_num_tot_sp, nstock);
 	bm->regID = Util_Alloc_Init_1D_Int(bm->nbox, 0);
@@ -2048,18 +2100,16 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	shiftVERTON = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	sizeMinMax = Util_Alloc_Init_1D_Double(4, 0.0);
 	//sp_amt = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
-	Spawn_Now = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
+	//Spawn_Now = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0); Now in the FunctGroupArray and EMBRYO
 
 	spSTOCKprop = (double **) alloc2d(ncohorts, nstock);
-	StartDay = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
-	StartDayOld = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	starve_vert = Util_Alloc_Init_2D_Int(ncells, bm->K_num_tot_sp, 0);
 	bm->stock_struct_prop = (double ***) alloc3d(nstock, ncohorts, bm->K_num_tot_sp);
 	stock_prop = (double **) alloc2d(nstock, bm->K_num_tot_sp);
 	sumSTOCK = (double **) alloc2d(bm->maxspage, nstock);
 
 	tempdistrib = (double **) alloc2d(2, bm->wcnz);
-	bm->tempVERTpopratio = (double ****) alloc4d(bm->maxspage, ncohorts, bm->K_num_tot_sp, nstock);
+	bm->tempPopRatio = (double ****) alloc4d(bm->maxspage, ncohorts, bm->K_num_tot_sp, nstock);
 	bm->totbiom = Util_Alloc_Init_1D_Double(ntotsp + 1, 0.0);
 	tot_SSB = (double *) alloc1d(ntotsp + 1); // Use same size as totbiom as can initialise it quickly
 	//totboxden = Util_Alloc_Init_1D_Double(ncohorts, 0.0);
@@ -2067,13 +2117,10 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	//tot_new_mat = (double *)alloc1d(ncohorts);
 	//totprop_mig = Util_Alloc_Init_2D_Double(ncohorts,bm->K_num_tot_sp, 0.0);
 	totrecruit = Util_Alloc_Init_2D_Double(nstock, bm->K_num_tot_sp, 0.0);
-	tot_yoy = (double **) alloc2d(nstock, bm->K_num_tot_sp);
+	tot_yoy = (double **) alloc2d(nstock+1, bm->K_num_tot_sp); // nstock+1 so have somewhere to store local recruitment numbers for invertebrate groups
 	//totroc = Util_Alloc_Init_1D_Double(ncohorts, 0.0);
 
-	Vchange = (double ***) alloc3d(2, bm->wcnz, Vchange_max_num);
-
-	Wrap = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
-	WrapOld = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
+	Vchange = (double ***) alloc3d(K_num_enviroscalar, bm->wcnz, Vchange_max_num);
 
 	spPreyAvail = Util_Alloc_Init_4D_Double(3, bm->K_num_tot_sp, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 
@@ -2106,13 +2153,13 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 						/* Population age distributions */
 						for (ij = 0; ij < bm->nbox; ij++) {
 							for (k = 0; k < bm->wcnz; k++) {
-								FunctGroupArray[sp].boxVERTpopratio[ij][k][b][i] = min(1.0, 1.0 / FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
+								FunctGroupArray[sp].boxPopRatio[ij][k][b][i] = min(1.0, 1.0 / FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
 							}
 						}
 
 						/* Initialise stock summaries of age distributions */
 						for (ij = 0; ij < FunctGroupArray[sp].speciesParams[numstock_id]; ij++) {
-							bm->tempVERTpopratio[ij][sp][b][i] = min(1.0, 1.0 / FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
+							bm->tempPopRatio[ij][sp][b][i] = min(1.0, 1.0 / FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
 						}
 					}
 
@@ -2122,11 +2169,11 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 					for (ij = 0; ij < FunctGroupArray[sp].speciesParams[numstock_id]; ij++) {
 						totsum = 0;
 						for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
-							totsum += bm->tempVERTpopratio[ij][sp][b][i];
+							totsum += bm->tempPopRatio[ij][sp][b][i];
 						}
 						if (totsum != 1.0) {
 							for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
-								bm->tempVERTpopratio[ij][sp][b][i] /= totsum;
+								bm->tempPopRatio[ij][sp][b][i] /= totsum;
 
 							}
 							update_popratio++;
@@ -2137,7 +2184,7 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 						for (ij = 0; ij < bm->nbox; ij++) {
 							for (k = 0; k < bm->wcnz; k++) {
 								for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
-									FunctGroupArray[sp].boxVERTpopratio[ij][k][b][i] = bm->tempVERTpopratio[0][sp][b][i];
+									FunctGroupArray[sp].boxPopRatio[ij][k][b][i] = bm->tempPopRatio[0][sp][b][i];
 								}
 							}
 						}
@@ -2158,7 +2205,7 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 						/* Local population age distributions */
 						for (b = 0; b < FunctGroupArray[sp].numCohorts; b++) {
 							for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
-								FunctGroupArray[sp].boxVERTpopratio[ij][k][b][i] = readinpopratio[stock_id][sp][b][i];
+								FunctGroupArray[sp].boxPopRatio[ij][k][b][i] = readinpopratio[stock_id][sp][b][i];
 							}
 						}
 					}
@@ -2168,10 +2215,10 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 				for (stock_id = 0; stock_id < FunctGroupArray[sp].speciesParams[numstock_id]; stock_id++) {
 					for (b = 0; b < FunctGroupArray[sp].numCohorts; b++) {
 						for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
-							bm->tempVERTpopratio[stock_id][sp][b][i] = readinpopratio[stock_id][sp][b][i];
+							bm->tempPopRatio[stock_id][sp][b][i] = readinpopratio[stock_id][sp][b][i];
 
 							//							if((int)(FunctGroupArray[sp].speciesParams[flag_id])){
-							//								fprintf(bm->logFile, "bm->tempVERTpopratio[%d][%d][%d][%d] = %e\n",stock_id,  sp, b, i, bm->tempVERTpopratio[stock_id][sp][b][i]);
+							//								fprintf(bm->logFile, "bm->tempPopRatio[%d][%d][%d][%d] = %e\n",stock_id,  sp, b, i, bm->tempPopRatio[stock_id][sp][b][i]);
 							//								fprintf(bm->logFile, "readinpopratio[%d][%d][%d][%d] = %e\n", stock_id, sp, b, i, readinpopratio[stock_id][sp][b][i]);
 							//							}
 

@@ -18,8 +18,6 @@
  *
  *	04-05-2010 Bec Gorton
  *	Added the new Ecology_Get_Species_LMort function that will return a species scaled linear mortality value.
- *
- *
  */
 #include <stdio.h>
 #include <string.h>

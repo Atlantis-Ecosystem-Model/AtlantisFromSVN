@@ -72,6 +72,13 @@
  *
  *				01-03-2010 Bec Gorton
  *				Added function prototypes for the larval dispersion code.
+ *
+ *				20-10-2011 Beth Fulton
+ *				Changed VERTembryo to EMBRYO (and brought all into one array rather than
+ *				having one for current year and one for previous year).
+ *
+ *				18-11-2011 Beth Fulton
+ *				Moved IndSpawn to global as used in multiple routines now
  */
 
 #define TRUE		1
@@ -102,13 +109,13 @@ double   wcLayerThick, smLayerThick;  /* depth of wc and sm layer */
 double Susp_Sed, tot_model_area,
 	DRdepth, O2depth, newO2depth, Enviro_turb, current_layer_sed, eddy_strength,
 	BioirrigEnh, BioturbEnh, Turbatn_contribs, Irrig_contribs, cell_depth,
-	H2Otemp, Bact_stim,	current_depth, area_reef, area_flat,
+	H2Otemp, current_SALT, current_PH, Bact_stim, current_depth, area_reef, area_flat,
 	area_canyon, area_box, area_soft;
 
 int numwcvar, numepivar, numdiagvar, numfstatvar, first_year, idum;
 
 /* defining sizes for arrays for preference and fish distribution parameters*/
-int BEDchange_max_num, Tchange_max_num, Schange_max_num, Vchange_max_num;
+int BEDchange_max_num, Tchange_max_num, Schange_max_num, PHchange_max_num, Vchange_max_num;
 /**************************************************************************
 Model  Parameters
 */
@@ -162,13 +169,8 @@ double RecycledNHglobal, wcFlux2global, wcFlux3global, wcFlux2aglobal, wcFlux3ag
 /**************************************************************************************
 Local Modelling variables
 */
-
-
-int **recover_help = 0, **starve_vert = 0,
-	***MigrateAway = 0, ***MigrateBack = 0, **nSTOCK = 0, **initDATES = 0,
-	*shiftVERTON = 0, *Spawn_Now = 0,
-	*Age_Now = 0, *StartDay = 0, *StartDayOld = 0, *EndDay = 0, *EndDayOld = 0, *Wrap = 0, *WrapOld = 0,
-	*readytospawn = 0, *RecruitPeriod = 0, *RecruitPeriodOld = 0, **counted;
+int **recover_help = 0, **starve_vert = 0, **counted = 0, **nSTOCK = 0,
+	***MigrateAway = 0, ***MigrateBack = 0, *shiftVERTON = 0;
 
 //double ****distrib_VERTICAL;
 
@@ -180,15 +182,12 @@ double	/******boxVERTpopratio = 0 , */
 	****newden = 0,
 	***init_stock_struct_prop = 0,
 	***recVERTpopratio = 0,  ***VERTinfo = 0, ***shiftVERT = 0,
-	***initVERTinfo = 0, ***prop_mig = 0,***num_recruits = 0, ***num_recruits_old = 0, ***KMIG = 0,
-	***BEDchange = 0, ***Vchange = 0, ***pSTOCK = 0,
+	***initVERTinfo = 0, ***prop_mig = 0, ***KMIG = 0, ***BEDchange = 0, ***Vchange = 0, ***pSTOCK = 0,
 	**sumSTOCK = 0, **Tchange = 0, **roc = 0, **spSTOCKprop = 0, **recSTOCK = 0, **tot_yoy = 0,
-	*sizeMinMax = 0,  **stock_prop = 0,
-	**totden = 0, **recruit_vdistrib = 0, **tempdistrib = 0,
-	**totrecruit = 0, **VERTembryo = 0, **VERTembryoOld = 0, **KDENR = 0, **VERTabund_check = 0, **Schange = 0,
-	**MIGrecruit = 0, *adults_spawning = 0, *tot_SSB = 0,
-	*recover_help_set = 0, *BED_scale = 0,
-	**PREYinfo = 0, **GRAZEinfo = 0, **EATINGinfo = 0, **FEEDinfo = 0;
+	*sizeMinMax = 0,  **stock_prop = 0,	**totden = 0, **recruit_vdistrib = 0, **tempdistrib = 0,
+	**totrecruit = 0, **KDENR = 0, **VERTabund_check = 0, **Schange = 0, **MIGrecruit = 0, **PHchange = 0,
+	*adults_spawning = 0, *tot_SSB = 0, *recover_help_set = 0, *BED_scale = 0,
+	**PREYinfo = 0, **GRAZEinfo = 0, **EATINGinfo = 0, **FEEDinfo = 0, *IndSpawn = 0;
 
 double ****readinpopratio = 0;
 
@@ -205,6 +204,7 @@ names in the parameter file but with an i on the end.
 double
 	*vertTchange_multi,
 	*vertSchange_multi,
+	*vertPHchange_multi,
 	*Box_degradedi, *regIDi;
 
 int     *Fluxflag;  /* Flag vector for diagonostic tracers, 1=yes, 0=no */

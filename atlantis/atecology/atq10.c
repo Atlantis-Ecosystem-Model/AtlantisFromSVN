@@ -48,6 +48,9 @@
  10-05-2010 Bec Gorton
  Added the Scale_Linear_Mortality function to scale the linear mortality values.
 
+ 14-12-2011 Beth Fulton
+ Added salinity and pH parameter corrections like q10
+
  **/
 
 /*  Open library routines */
@@ -125,16 +128,14 @@ static void Scale_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int boxID) {
  *
  */
 void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel, FILE *llogfp) {
-	int sp, sp_q10eff;
-	double current_temp, Tcorr, current_corr =0;
-	int cohort;
-	double step1, step2;
-	double opt_temp;
+	int sp, sensitive_sp;
+	double current_temp, current_salt, current_pH;
+	double Tcorr, current_corr = 0;
 
 	current_temp = 15.0;
 
 	/* get the temperature at this depth */
-	Temperature_At_Depth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, &current_temp, llogfp);
+	Properties_At_Depth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, llogfp);
 
 	/* Calculate the default Tcorr value and current temperature for the species Tcorr calculations*/
 	if (bm->flagq10) {
@@ -155,35 +156,120 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 
 	/* Calculate the TCorr value for each group */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		FunctGroupArray[sp].Tcorr = Get_Tcorr(bm, sp, current_temp, current_corr);
 
-	//	fprintf(llogfp, "bm->SP_prms[%d][q10_id] = %e, method = %d\n", sp, FunctGroupArray[sp].speciesParams[q10_id], (int)FunctGroupArray[sp].speciesParams[q10_method_id]);
-		if (bm->flagq10) {
-			/* Now check the type of q10 correction that we are doing for this group */
-			if (FunctGroupArray[sp].speciesParams[q10_method_id] > 0) {
+		/** Include pH and salinity modifiers if desired **/
+		sensitive_sp = (int) (FunctGroupArray[sp].speciesParams[flagsensitive_id]);
+		FunctGroupArray[sp].Scorr = Get_Scorr(bm, sp, sensitive_sp, current_salt);
+		FunctGroupArray[sp].pHcorr = Get_pHcorr(bm, sp, sensitive_sp, current_pH);
+	}
 
-				// Equation from Gary G - Tdep_di=log(2)*0.851*(1.066.^T_i).*exp(-((abs(T_i-T_opt_nitzschia)).^3)./1000);
-				opt_temp = (double) FunctGroupArray[sp].speciesParams[q10_optimal_temp_id];
-				step1 = log(2) * 0.851 * pow(1.066, current_temp);
-				step2 = exp(-1.0 * (pow(fabs(current_temp - opt_temp), 3.0)) / FunctGroupArray[sp].speciesParams[q10_correction_id]);
+	/** Apply parameter corrections **/
+	Apply_Q10_Corrections(bm, Tcorr);
 
-				FunctGroupArray[sp].Tcorr = step1 * step2;
+	/* Now also allow for other factors that effect mortality such as changes due to environmental forcing
+	 * and any changes specified in the change array
+	 */
+	Scale_Linear_Mortality(bm, llogfp, pBox->n);
+
+	return;
+}
+
+/*
+ * \brief Get the temperature corrections to apply to ecophysiology given current water temperature
+ *
+ */
+double Get_Tcorr(MSEBoxModel *bm, int sp, double current_temp, double current_corr) {
+	double ans = 1.0;
+	double step1, step2;
+	double opt_temp;
+
+//	fprintf(llogfp, "bm->SP_prms[%d][q10_id] = %e, method = %d\n", sp, FunctGroupArray[sp].speciesParams[q10_id], (int)FunctGroupArray[sp].speciesParams[q10_method_id]);
+
+	if (bm->flagq10) {
+		/* Now check the type of q10 correction that we are doing for this group */
+		if (FunctGroupArray[sp].speciesParams[q10_method_id] > 0) {
+
+			// Equation from Gary G - Tdep_di=log(2)*0.851*(1.066.^T_i).*exp(-((abs(T_i-T_opt_nitzschia)).^3)./1000);
+			opt_temp = (double) FunctGroupArray[sp].speciesParams[q10_optimal_temp_id];
+			step1 = log(2) * 0.851 * pow(1.066, current_temp);
+			step2 = exp(-1.0 * (pow(fabs(current_temp - opt_temp), 3.0)) / FunctGroupArray[sp].speciesParams[q10_correction_id]);
+
+			ans = step1 * step2;
 
 //				fprintf(bm->logFile, "FunctGroupArray[sp].speciesParams[q10_correction_id] = %e, opt_temp = %e\n",FunctGroupArray[sp].speciesParams[q10_correction_id], opt_temp);
 //				fprintf(llogfp, "ParameterQ10 - opt_temp = %e, current_temp, = %e, FunctGroupArray[%d].Tcorr  = %e, step1 = %e, step2 = %e\n",opt_temp, current_temp, sp, FunctGroupArray[sp].Tcorr, step1, step2);
 
-			} else {
-				FunctGroupArray[sp].Tcorr = (double)pow(FunctGroupArray[sp].speciesParams[q10_id], current_corr);
-			}
 		} else {
-			FunctGroupArray[sp].Tcorr = 1.0;
+			ans = (double)pow(FunctGroupArray[sp].speciesParams[q10_id], current_corr);
 		}
+	} else {
+		ans = 1.0;
 	}
 
-	/** Parameter corrections **/
+	return ans;
+}
+
+
+/*
+ * \brief Get the temperature corrections to apply to ecophysiology given current water temperature
+ *
+ */
+double Get_Scorr(MSEBoxModel *bm, int sp, int sensitive_sp, double current_salt) {
+	double ans = 1.0;
+	double min_salt = FunctGroupArray[sp].speciesParams[min_move_salt_id];
+	double max_salt = FunctGroupArray[sp].speciesParams[max_move_salt_id];
+
+	if(sensitive_sp){
+		// TODO: Find out if knife edge vs humped optimum form
+		// For now assume knife edge
+
+		if((current_salt < min_salt) || (current_salt > max_salt)) {
+			ans = FunctGroupArray[sp].speciesParams[salt_correction_id];
+		} else
+			ans = 1.0;
+	} else {
+		ans = 1.0;
+	}
+
+	return ans;
+}
+
+/*
+ * \brief Get the temperature corrections to apply to ecophysiology given current water temperature
+ *
+ */
+double Get_pHcorr(MSEBoxModel *bm, int sp, int sensitive_sp, double current_pH) {
+	double ans = 1.0;
+	double step1, step2;
+	double opt_pH;
+
+	if(sensitive_sp){
+		// Equation from Gary G - Tdep_di=log(2)*0.851*(1.066.^T_i).*exp(-((abs(T_i-T_opt_nitzschia)).^3)./1000);
+		opt_pH = (double) FunctGroupArray[sp].speciesParams[optimal_pH_id];
+		step1 = log(2) * 0.851 * pow(1.066, current_pH);  // Replace this coefficients too - get parameters off literature
+		step2 = exp(-1.0 * (pow(fabs(current_pH - opt_pH), 3.0)) / FunctGroupArray[sp].speciesParams[pH_correction_id]);
+
+		ans = step1 * step2;
+
+	} else {
+		ans = 1.0;
+	}
+
+	return ans;
+}
+
+/*
+ * \brief update parameters given the combined environmental scalars
+ *
+ */
+void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr) {
+	int sp, cohort, sp_q10eff;
+
 	/* Invertebrate parameters */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isPrimaryProducer == TRUE){
-			FunctGroupArray[sp].speciesParams[KI_id] = FunctGroupArray[sp].speciesParams[KI_T15_id] * FunctGroupArray[sp].Tcorr;
+			FunctGroupArray[sp].speciesParams[KI_id] = FunctGroupArray[sp].speciesParams[KI_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
 		}
 	}
 
@@ -192,8 +278,8 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 		if (FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].speciesParams[flag_id] == TRUE) {
 			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 
-				FunctGroupArray[sp].SP_C[cohort] = FunctGroupArray[sp].C_T15[cohort] * FunctGroupArray[sp].Tcorr;
-				FunctGroupArray[sp].mum[cohort] = FunctGroupArray[sp].mum_T15[cohort] * FunctGroupArray[sp].Tcorr;
+				FunctGroupArray[sp].SP_C[cohort] = FunctGroupArray[sp].C_T15[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
+				FunctGroupArray[sp].mum[cohort] = FunctGroupArray[sp].mum_T15[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
 
 				if(!(_finite(FunctGroupArray[sp].SP_C[cohort]))){
 					quit("SP_C is not finite for species %s cohort %d\n", FunctGroupArray[sp].groupCode, cohort);
@@ -202,7 +288,7 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 					quit("SP_C is NaN for species %s cohort %d\n", FunctGroupArray[sp].groupCode, cohort);
 				}
 			}
-			FunctGroupArray[sp].speciesParams[mS_id] = FunctGroupArray[sp].speciesParams[mS_T15_id] * FunctGroupArray[sp].Tcorr;
+			FunctGroupArray[sp].speciesParams[mS_id] = FunctGroupArray[sp].speciesParams[mS_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
 		}
 	}
 
@@ -211,15 +297,15 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 		switch (FunctGroupArray[sp].groupAgeType) {
 		case BIOMASS:
 
-			FunctGroupArray[sp].cohortSpeciesParams[0][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[0][mL_T15_id] * FunctGroupArray[sp].Tcorr;
-			FunctGroupArray[sp].cohortSpeciesParams[0][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[0][mQ_T15_id] * FunctGroupArray[sp].Tcorr;
+			FunctGroupArray[sp].cohortSpeciesParams[0][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[0][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
+			FunctGroupArray[sp].cohortSpeciesParams[0][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[0][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
 			break;
 		case AGE_STRUCTURED: /* Intentional follow though */
 		case AGE_STRUCTURED_BIOMASS:
-			FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_T15_id] * FunctGroupArray[sp].Tcorr;
-			FunctGroupArray[sp].cohortSpeciesParams[adult_id][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[adult_id][mQ_T15_id] * FunctGroupArray[sp].Tcorr;
-			FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_T15_id] * FunctGroupArray[sp].Tcorr;
-			FunctGroupArray[sp].cohortSpeciesParams[juv_id][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[juv_id][mQ_T15_id] * FunctGroupArray[sp].Tcorr;
+			FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
+			FunctGroupArray[sp].cohortSpeciesParams[adult_id][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[adult_id][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
+			FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
+			FunctGroupArray[sp].cohortSpeciesParams[juv_id][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[juv_id][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
 			break;
 		}
 	}
@@ -227,20 +313,20 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 
-			FunctGroupArray[sp].speciesParams[vla_id] = FunctGroupArray[sp].speciesParams[vla_T15_id] * FunctGroupArray[sp].Tcorr;
+			FunctGroupArray[sp].speciesParams[vla_id] = FunctGroupArray[sp].speciesParams[vla_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
 
 			sp_q10eff = (int) FunctGroupArray[sp].speciesParams[flagq10eff_id];
 
 			if (sp_q10eff == 1) {
-				FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] * FunctGroupArray[sp].Tcorr;
-				FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] * FunctGroupArray[sp].Tcorr;
-				FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] * FunctGroupArray[sp].Tcorr;
-				FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] * FunctGroupArray[sp].Tcorr;
+				FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
+				FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
+				FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
+				FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr;
 			} else if (sp_q10eff == 2) {
-				FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] / FunctGroupArray[sp].Tcorr;
-				FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] / FunctGroupArray[sp].Tcorr;
-				FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] / FunctGroupArray[sp].Tcorr;
-				FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] / FunctGroupArray[sp].Tcorr;
+				FunctGroupArray[sp].speciesParams[E1_id] = FunctGroupArray[sp].speciesParams[E1orig_id] / (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr);
+				FunctGroupArray[sp].speciesParams[E2_id] = FunctGroupArray[sp].speciesParams[E2orig_id] / (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr);
+				FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] / (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr);
+				FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] / (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * FunctGroupArray[sp].pHcorr);
 			}
 		}
 	}
@@ -257,10 +343,4 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	R_0 = R_0_T15;
 	R_D = R_D_T15;
 
-	/* Now also allow for other factors that effect mortality such as changes due to environmental forcing
-	 * and any changes specified in the change array
-	 */
-	Scale_Linear_Mortality(bm, llogfp, pBox->n);
-
-	return;
 }

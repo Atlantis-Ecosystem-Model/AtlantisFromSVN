@@ -758,7 +758,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 								for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
 									Call_Group_Process_Function(bm, llogfp, WC, guild, cohort, boxLayerInfo);
 							}
-						}else{
+						} else{
 							for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
 								Call_Group_Process_Function(bm, llogfp, WC, guild, cohort, boxLayerInfo);
 						}
@@ -1071,7 +1071,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	/* Temperature */
 	boxLayerInfo->localWCTracers[Temp_i] = H2Otemp;
 
-	/*Update the nutrient tracers Chl_a, Recyc_N and MPB_PProd*/
+	/*Update the nutrient tracers Chl_a, Recyc_N and MPB_PProd */
 	boxLayerInfo->localWCTracers[Chl_a_i] = 0.0;
 	boxLayerInfo->localDiagFlux[Recyc_N_i] += RecycledNHglobal + boxLayerInfo->DONremin;
 

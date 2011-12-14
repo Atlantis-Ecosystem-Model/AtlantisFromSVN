@@ -72,6 +72,10 @@
  Put a check vs maxwcbotz in the totbiom calculations so that the benthos
  of oceanic only cells are not included in the total biomass estimates (as
  they are not dynamic)
+
+ 17-11-2011 Beth Fulton
+ Changed boxVERTpopratio to boxPopRatio
+
  */
 
 /*  Open library routines */
@@ -264,7 +268,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 							/* Starting YOY */
 							if (n == 0)
-								tot_yoy[sp][stock_id] += (FunctGroupArray[sp].boxVERTpopratio[ij][k][0][0] * (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn])
+								tot_yoy[sp][stock_id] += (FunctGroupArray[sp].boxPopRatio[ij][k][0][0] * (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn])
 										* bm->boxes[ij].tr[k][den]);
 
 						}
