@@ -129,17 +129,14 @@ static void Scale_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int boxID) {
  */
 void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel, FILE *llogfp) {
 	int sp, sensitive_sp;
-	double current_temp, current_salt, current_pH;
 	double Tcorr, current_corr = 0;
-
-	current_temp = 15.0;
 
 	/* get the temperature at this depth */
 	Properties_At_Depth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, llogfp);
 
 	/* Calculate the default Tcorr value and current temperature for the species Tcorr calculations*/
 	if (bm->flagq10) {
-		current_corr = (current_temp - 15.0) / 10.0;
+		current_corr = (H2Otemp - 15.0) / 10.0;
 		Tcorr = pow(Q10, current_corr);
 	} else
 		Tcorr = 1.0;
@@ -148,7 +145,7 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	/**
 	 if(verbose)
 	 fprintf(llogfp,"Checking for temperature corrections in box: %d, (day: %e) with temp %e\n",
-	 bm->current_box, bm->dayt, current_temp);
+	 bm->current_box, bm->dayt, H2Otemp);
 
 	 **/
 	/* Temperature influence on recruitment */
@@ -156,12 +153,12 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 
 	/* Calculate the TCorr value for each group */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		FunctGroupArray[sp].Tcorr = Get_Tcorr(bm, sp, current_temp, current_corr);
+		FunctGroupArray[sp].Tcorr = Get_Tcorr(bm, sp, H2Otemp, current_corr);
 
 		/** Include pH and salinity modifiers if desired **/
 		sensitive_sp = (int) (FunctGroupArray[sp].speciesParams[flagsensitive_id]);
-		FunctGroupArray[sp].Scorr = Get_Scorr(bm, sp, sensitive_sp, current_salt);
-		FunctGroupArray[sp].pHcorr = Get_pHcorr(bm, sp, sensitive_sp, current_pH);
+		FunctGroupArray[sp].Scorr = Get_Scorr(bm, sp, sensitive_sp, current_SALT);
+		FunctGroupArray[sp].pHcorr = Get_pHcorr(bm, sp, sensitive_sp, current_PH);
 	}
 
 	/** Apply parameter corrections **/
