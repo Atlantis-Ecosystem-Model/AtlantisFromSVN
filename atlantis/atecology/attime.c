@@ -343,7 +343,10 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
 		} else if (prop_done >= min_prop_day) {
 			/* Starting within daylight hours */
 			diff_to_max = max_prop_day - prop_done;
-			bm->boxes[b].prop_light_time = min(1.0,(modeldt / 86400.0));
+			if(diff_to_max < 0)
+				bm->boxes[b].prop_light_time = 0.0;
+			else
+				bm->boxes[b].prop_light_time = min(1.0,(modeldt / 86400.0));
 		} else {
 			/* Starting before daybreak - add on one timstep and then see
 			 how much of that is happening after daybreak
