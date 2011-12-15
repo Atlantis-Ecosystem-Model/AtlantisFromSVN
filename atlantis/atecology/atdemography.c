@@ -837,7 +837,7 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 		else if (H2Otemp > max_spawntemp_sp)
 			enviro_scalar *= 0.0;
 
-	/* Salinity effects */
+		/* Salinity effects */
 		enviro_scalar *= FunctGroupArray[species].Scorr;
 
 		if ( current_SALT < min_spawnsalt_sp)
@@ -845,7 +845,7 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 		else if ( current_SALT > max_spawnsalt_sp)
 			enviro_scalar *= 0.0;
 
-	/* pH effects */
+		/* pH effects */
 		enviro_scalar *= FunctGroupArray[species].pHcorr;
 
 		if ( current_PH < min_spawnpH_sp)
@@ -2472,7 +2472,7 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, double *localWCTracers, FILE *llogfp) {
 	double biomass_terminal_class, biomass_newly_mature, age_mature_adjustment, spawned_biomass, spawn_active, exist_active, ad_active,
 			juv_active, spawning_biomass, biomass_existing_juv, newjuvbiomass, maturebiomass, KSPAWN_sp, PP_sp, BHalpha_sp, BHbeta_sp,
-			sp_log_mult, Ralpha_sp, Rbeta_sp, plankton, CHLa, yoysum, vertdistrib, new_settled_biomass, p_ageup, this_biom, amt;
+			sp_log_mult, Ralpha_sp, Rbeta_sp, plankton, CHLa, vertdistrib, new_settled_biomass, p_ageup, this_biom, amt;
 	double enviro_scalar = 1.0;
 	int species, sp_Spawn_Now, sp_Age_Now, spawnchrt, agechrt, recruit_sp, sp_active, flagSP, do_debug, localised_recruit, additional_day,
 			maxstock_id, did_something, num_cohorts, diff, relk, stock_id, sp_checkday, flagmother;
@@ -2513,6 +2513,8 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 			localised_recruit = (int) (FunctGroupArray[species].speciesParams[flaglocalrecruit_id]);
 			maxstock_id = (int) (FunctGroupArray[species].speciesParams[numstock_id]);
 			flagmother = (int) (FunctGroupArray[species].speciesParams[flagmother_id]);
+	        recruit_sp = (int)(FunctGroupArray[species].speciesParams[flagrecruit_id]);
+
 
 			sp_active = Ecology_Sp_Active(bm, species, llogfp);
 
@@ -2640,7 +2642,10 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 					if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
 						Store_Recruitment_Diagnostics(bm, species, localised_recruit, llogfp);
 
-						fprintf(llogfp, "At %e species %s has %e YOY (avgbiom = %e)\n", bm->dayt, FunctGroupArray[species].groupCode, yoysum, yoysum / bm->nbox);
+						/*
+						fprintf(llogfp, "At %e species %s has %e YOY (avgbiom = %e)\n", bm->dayt,
+								FunctGroupArray[species].groupCode, yoysum, yoysum / bm->nbox);
+								*/
 
 						/* Shuffle Spawning Queue */
 						for (int nq = 1; nq < EMBRYO[species].num_in_yr; nq++) {
@@ -2885,41 +2890,46 @@ double Ecology_Find_Invert_Recruits(MSEBoxModel *bm, int species, int stock_id, 
  *
  */
 void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
-	int spawnupdate, ageupdate, cohort, sp, done_something, ij, k, n, pid;
+	//int spawnupdate, ageupdate, done_something, cohort
+	int sp, ij, k, n, pid;
 	double biomass;
 	int pred;
 
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
-			if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) {
-				done_something = 0;
 
-				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
-					/* Update cohort biomass ratios - ignoring delays due to larval periods */
-
-					/* First if age and spawn simultaneously - juvenile and adult stages need updating */
-					if (spawnupdate && ageupdate) {
-
-						done_something++;
-
-					} else if (spawnupdate) {
-						/* Spawning only - juvenile only needs updating (adult ratio remains unchanged
-						 as added spawn to youngest class but aging flag shows not also aging here
-						 so unchanged) */
-
-						done_something++;
-
-					} else if (ageupdate) {
-						/* Aging only - juvenile and adult stages need updating (as no spawning flag then
-						 no new spawn yet so juvenile class is emptied) */
-
-						done_something++;
-
-					}
-				}
-			}
-		}
-	}
+//	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+//		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
+//			if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) {
+//				done_something = 0;
+//
+//				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+//					/* Update cohort biomass ratios - ignoring delays due to larval periods */
+//
+//					spawnupdate = (int)(tempINVpopratio[sp][cohort][updatespawn_id]);
+//					ageupdate = (int)(tempINVpopratio[sp][cohort][updateage_id]);
+//
+//					/* First if age and spawn simultaneously - juvenile and adult stages need updating */
+//					if (spawnupdate && ageupdate) {
+//
+//						done_something++;
+//
+//					} else if (spawnupdate) {
+//						/* Spawning only - juvenile only needs updating (adult ratio remains unchanged
+//						 as added spawn to youngest class but aging flag shows not also aging here
+//						 so unchanged) */
+//
+//						done_something++;
+//
+//					} else if (ageupdate) {
+//						/* Aging only - juvenile and adult stages need updating (as no spawning flag then
+//						 no new spawn yet so juvenile class is emptied) */
+//
+//						done_something++;
+//
+//					}
+//				}
+//			}
+//		}
+//	}
 
 	/* Updating starting biomass for age structured invertebrate pools here */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -3182,7 +3192,7 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxst
 	}
 
 	/* Updating starting biomass for age structured invertebrate pools here */
-	if ((FunctGroupArray[species].isVertebrate == FALSE) && (FunctGroupArray[species].groupType == AGE_STRUCTURED_BIOMASS)) {
+	if ((FunctGroupArray[species].isVertebrate == FALSE) && (FunctGroupArray[species].groupAgeType == AGE_STRUCTURED_BIOMASS)) {
 		bm->calcMnum[species][hist_id] = bm->calcMnum[species][expect_id];
 		bm->calcFnum[species][hist_id] = bm->calcFnum[species][expect_id];
 		bm->calcNstart[species][hist_id] = bm->calcNstart[species][expect_id];
