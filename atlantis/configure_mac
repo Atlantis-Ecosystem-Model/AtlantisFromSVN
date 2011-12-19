@@ -1,4 +1,5 @@
 ./configure \
+CC='gcc-mp-4.6' \
 CFLAGS='-I/usr/local/x64/include' \
 CXXFLAGS='-I/usr/local/x64/include' \
 CPPFLAGS='-I/usr/local/x64/include' \

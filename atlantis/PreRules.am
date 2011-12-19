@@ -9,7 +9,7 @@ INCLUDES = $(shell pkg-config --cflags libcsoap) \
 
 OPT = -msse2 -mfpmath=sse
 
-CC = gcc
+#CC = gcc
 DBG = -g 
 #-pg
 # if you don't want small log files get rid of the definition of SMALL_LOG_FILE_SIZE
@@ -21,7 +21,8 @@ WARN =
 WARN += -Wall -Wextra -pedantic -std=c99
 WARN += -Wno-pointer-arith
 WARN += -Wstrict-prototypes
-WARN += -Wno-unused-parameter -Wuninitialized -Wformat 
+WARN += -Wno-unused-parameter  -Wformat 
+WARN += -Wuninitialized
 WARN += -Wno-unused-but-set-variable
 #-Wswitch-default
 #WARN += -Werror
