@@ -312,7 +312,7 @@ double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord) {
  *  for the purposes of correcting any primary production if people
  *  want to resolve daylight hours more than 12 hours light, 12 hours dark.
  *
- * Equations used to get P and D are off internet site on calculating daylength given latitude
+ * Equations used to get P and D are off internet site on calculating daylength given latitude - http://mathforum.org/library/drmath/view/56478.html
  *
  **/
 void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt) {
@@ -320,17 +320,31 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
 	double prop_done = 1 - timeleft;
 	double latitude, calendar_day, P, D, D_in_sec, prop_day_light, min_prop_day, max_prop_day, diff_to_max, diff_to_min;
 	int b;
+	double x;
 
 	/* First calculate P */
 	calendar_day = (double) (bm->TofY);
-	P = asin(0.39795 * cos(0.2163108 + 2 * atan(0.9671396 * tan(0.00680 * (calendar_day - 186.0)))));
+	P = asin(0.39795 * cos(0.2163108 + 2 * atan(0.9671396 * tan(0.00860 * (calendar_day - 186.0)))));
 
 	/* Now use that and current latitude to calculate day length */
 	for (b = 0; b < bm->nbox; b++) {
 		latitude = Projection_GetLatitude(bm, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
-		//fprintf(bm->logFile, "latitude = %e\n", latitude);
 
-		D = 24.0 - (24.0 / PI) * acos((sin(0.8333 * PI / 180.0) + sin(latitude * PI / 180.0) * sin(P)) / cos(latitude * PI / 180.0) * cos(P));
+
+		D = 24.0 - (24.0 / PI) * acos((sin(0.8333 * PI / 180.0) + (sin(latitude * PI / 180.0) * sin(P))) / (cos(latitude * PI / 180.0) * cos(P)));
+		x = (sin(0.8333 * PI / 180.0) + (sin(latitude * PI / 180.0) * sin(P))) / (cos(latitude * PI / 180.0) * cos(P));
+
+		/* Check to see if we have complete or no daylight */
+		if(fabs(x) > 1.0){
+			if(x > 1.0){
+				D = 24.0;
+				warn("24 hours of daylight box %d in day %d, latitude = %e\n", b, bm->TofY, latitude);
+			}else{
+				D = 0.0;
+				warn("No daylight in box %d in day %d, latitude = %e\n", b, bm->TofY, latitude);
+			}
+		}
+
 		D_in_sec = D * 3600.0;
 
 		prop_day_light = D_in_sec / 86400.0;
