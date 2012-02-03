@@ -391,9 +391,12 @@ void open_hydro(MSEBoxModel *bm, char *name)
 /** Routine to close an already open hydrodynamic input file */
 void close_hydro(MSEBoxModel *bm)
 {
+	ncopts = NC_VERBOSE | NC_FATAL;
     /* Close file */
-    if( bm->hd.fid >= 0 )
+    if( bm->hd.fid >= 0 ){
     	ncclose(bm->hd.fid);
+    }
+
     bm->hd.fid = -1;
 
     /* Free buffers */
