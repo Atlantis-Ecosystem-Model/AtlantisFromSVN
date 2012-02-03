@@ -94,7 +94,8 @@ typedef enum {
 	SP_NOT_PP = 27,/* All groups except primary producers and detritus */
 	SP_POP_LIM = 28,	/* infauna and filter feeders */
 	SP_AGE_DIET = 29,
-	SP_VERTS_HOME_RANGE = 30
+	SP_VERTS_HOME_RANGE = 30,
+	SP_AGE_STRUCTURED_BIOMASS = 31
 } ATL_SPECIES_PARAM_TYPES;
 
 
