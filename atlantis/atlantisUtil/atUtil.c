@@ -272,7 +272,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KDEP_id], "%s", "KDEP_");
 	sprintf(paramStrings[KWSR_id], "%s", "KWSR_");
 	sprintf(paramStrings[KWRR_id], "%s", "KWRR_");
-	sprintf(paramStrings[KWRR_id], "%s", "_prop_matter_spawned");
+	sprintf(paramStrings[prop_matter_spawned_id], "%s", "_prop_matter_spawned");
 	sprintf(paramStrings[recover_start_id], "%s", "recover_start_");
 	sprintf(paramStrings[recover_mult_id], "%s", "recover_mult_");
 	sprintf(paramStrings[BHbeta_id], "%s", "BHbeta_");
@@ -619,6 +619,9 @@ int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int rel
 		break;
 	}
 
+	if(stock_id < 0)
+					quit("Stock_id is not a valid value");
+
 	return stock_id;
 }
 
@@ -746,11 +749,9 @@ int Util_ncopen(const char *destFolder, const char* name ,int mode){
 			return -1;
 		}
 			//quit("Util_ncopen: Can't create netcdf model input data file %s\n",fileName);
-
 	}
 
-
-
+	printf("fp = %d\n",fp);
 	return fp;
 }
 
