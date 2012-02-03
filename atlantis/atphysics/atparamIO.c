@@ -83,7 +83,7 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *filename);
 
 int Util_Read_Run_XML(MSEBoxModel *bm, char *fileName) {
 
-	char convertedXMLFileName[STRLEN];
+	char *convertedXMLFileName = (char *)malloc(STRLEN * sizeof(char));
 
 	/* Check to see if we are reading in an XML file or a prm file */
 	if (strstr(fileName, ".xml") == NULL) {
@@ -102,6 +102,7 @@ int Util_Read_Run_XML(MSEBoxModel *bm, char *fileName) {
 
 	Read_Run_Parameters(bm, convertedXMLFileName);
 
+	free(convertedXMLFileName);
 	return TRUE;
 }
 
