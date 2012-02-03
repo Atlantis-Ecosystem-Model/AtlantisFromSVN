@@ -102,7 +102,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_RECOVERSTART", recover_start_id, "^recover_start", integer_check, 1.0, SP_VERTS },
 		{ "FLAG_KWSR", KWSR_id, "^KWSR_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_KWRR", KWRR_id, "^KWRR_", no_checking, 1.0, SP_VERTS },
-		{ "FLAG_PROP_MATTER_SPAWNED", prop_matter_spawned_id, "_prop_matter_spawned$", proportion_check, 1.0, SP_AGE_STRUCTURED },
+		{ "FLAG_PROP_MATTER_SPAWNED", prop_matter_spawned_id, "_prop_matter_spawned$", proportion_check, 1.0, SP_AGE_STRUCTURED_BIOMASS },
 		{ "FLAG_RECOVER_MULT", recover_mult_id, "^recover_mult_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_BHBETA", BHbeta_id, "^BHbeta_", no_checking, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_BHALPHA", BHalpha_id, "^BHalpha_", no_checking, 1.0, SP_AGE_STRUCTURED },
@@ -1405,6 +1405,16 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 						FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			break;
+
+			/* Age structured biomass groups */
+		case SP_AGE_STRUCTURED_BIOMASS:
+			for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+					if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS)
+						FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+				}
+			break;
+
 
 			/* Predators paramaters*/
 		case SP_PREDATOR:
