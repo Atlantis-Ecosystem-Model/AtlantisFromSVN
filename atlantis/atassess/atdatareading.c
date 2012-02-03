@@ -203,13 +203,13 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
  values are read in and averaged or totalled ignoring depth structure.
  */
 {
-	int b, k, z, smtopk, ij, nf;
+	int b, k, z, ij, nf;
 	double sed_dz;
 	int sp, cohort;
 
 	for (b = 0; b < bm->nbox; b++) {
 		if (bm->boxes[b].type != BOUNDARY) {
-			smtopk = bm->boxes[b].sm.topk;
+			//smtopk = bm->boxes[b].sm.topk;
 
 			/* Get areas and depths */
 			sed_dz = 0;

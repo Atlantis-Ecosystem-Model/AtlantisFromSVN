@@ -1236,10 +1236,9 @@ void Calc_Nppb(MSEBoxModel *bm, int z, int id) {
  */
 void Calculate_Phys_SD(MSEBoxModel *bm, int z) {
 	int i;
-	double mean, step1, step2;
+	double step1, step2;
 
 	for (i = 0; i < num_sampled_phy_id; i++) {
-		mean = cvphys[0][i][z] / (cvphys[2][i][z] + TINY);
 		step1 = cvphys[1][i][z] - ((cvphys[0][i][z] * cvphys[0][i][z]) / cvphys[2][i][z]);
 		step2 = step1 / (cvphys[2][i][z] - 1.0 + TINY);
 		physicalSigma[i][z] = sqrt(step2);
@@ -1707,7 +1706,7 @@ void Calc_OI(MSEBoxModel *bm, double ***tl, double ****indiet, double ****offdie
  */
 void Calc_SOI(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 	int pred, predStage, zz;
-	double tot, step3, step4, step5, sigma, d, oij, sysom, sysdenom, min;
+	double step3, step4, step5, sigma, d, oij, sysom, sysdenom, min;
 
 	d = 0;
 	if (z == bm->nfzones) {
@@ -1728,7 +1727,6 @@ void Calc_SOI(MSEBoxModel *bm, int z, int id, FILE *ofp) {
 			d = bm->cdz + 1;
 	}
 	/* In contribution */
-	tot = 0.0;
 	sysom = 0.0;
 	sysdenom = 0.0;
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {

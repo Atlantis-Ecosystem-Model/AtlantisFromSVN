@@ -153,7 +153,8 @@ void Classical_Assessment(MSEBoxModel *bm, FILE *ofp) {
 void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double prm_sp, double top_pcnt, double bot_pcnt, FILE *ofp) {
 
 	int i, j, nbs, icnt, ipnt, Yr, age, nfunk, Ilow, Ndim, low_p, high_p, med_p, indxm = 0, indxt = 0, indxb = 0;
-	double yr_effort, r_est, K_est, B_est, q_est, MSY_med, BMSY, FMSY, Effort_MSY, Fmax, Effort_max;
+	double yr_effort;
+	//, r_est, K_est, B_est, q_est, MSY_med, BMSY, FMSY, Effort_MSY, Fmax, Effort_max;
 
 	int dataid = (int) (FunctGroupArray[sp].speciesParams[assessDataStream_id]);
 
@@ -370,6 +371,7 @@ void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bo
 	bm->NAssess[sp][est_SS_id] = SSmin;
 
 	/* Assessment indices of interest */
+	/*
 	r_est = bm->NAssess[sp][est_med_recruit_id];
 	K_est = bm->NAssess[sp][est_med_prm2_id];
 	B_est = bm->NAssess[sp][est_med_stock_id];
@@ -380,6 +382,7 @@ void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bo
 	Effort_MSY = r_est / (2.0 * q_est + small_num);
 	Fmax = r_est;
 	Effort_max = r_est / (q_est + small_num);
+	*/
 
 	/* FIX - Repeat for bot and top estimates */
 	return;
@@ -1531,7 +1534,7 @@ double Funk(int funkflag, int sp, int nchrt, int ndim, int YrMax, double prm_sp,
  */
 void Linear_Regression(int funkflag, int sp, double *X, int ndim, double **P, double *Y, int YrMax, int ESTQ, FILE *ofp) {
 	int i, j, nfunk, Ilow;
-	double SS;
+	//double SS;
 	double GRD = 1.2;
 
 	/* Assumes X already initialised so set up tolerances and gridding */
@@ -1556,9 +1559,9 @@ void Linear_Regression(int funkflag, int sp, double *X, int ndim, double **P, do
 		for (j = 0; j < ndim; j++) {
 			X[j] = P[Ilow][j];
 		}
-		SS = Funk(funkflag, sp, ndim, ndim, YrMax, 1.0, X, ofp);
+		//SS = Funk(funkflag, sp, ndim, ndim, YrMax, 1.0, X, ofp);
 	} else if (ESTQ) {
-		SS = MAXDOUBLE;
+		//SS = MAXDOUBLE;
 
 		for (j = 0; j < ndim; j++) {
 			X[j] = P[Ilow][j];

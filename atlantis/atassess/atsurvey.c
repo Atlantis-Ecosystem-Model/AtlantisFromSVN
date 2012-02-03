@@ -1568,12 +1568,10 @@ void Length_Age_Key(MSEBoxModel *bm, int z, int i, int ni, double l, int c, int 
 }
 
 double Assess_Add_Error(int er_case, double true_val, double a, double v) {
-	double rndnum, ans, step1, step2, step3;
-	int idum;
+	double ans, step1, step2, step3;
 
 	//return true_val;
-	idum = -1;
-	rndnum = drandom(0.0, 1.0);
+	//double rndnum = drandom(0.0, 1.0);
 
 	switch (er_case) {
 	case uniform_err: /* Uniform */

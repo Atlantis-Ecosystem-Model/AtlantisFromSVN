@@ -1078,7 +1078,7 @@ void Calculate_Overall_Diet_Composition(MSEBoxModel *bm, double ****totDiet, dou
  * \brief  This routine calculates the diet matrices
  */
 void Calculate_Real_Stomachs(MSEBoxModel *bm, FILE *ofp) {
-	int bb, b, z;
+	int bb, b;
 	double d;
 
 	if (verbose)
@@ -1092,7 +1092,7 @@ void Calculate_Real_Stomachs(MSEBoxModel *bm, FILE *ofp) {
 	for (bb = 0; bb < bm->nsbox; bb++) {
 		b = bm->nsboxes[bb];
 		d = phys[wc_depth_id][b];
-		z = bm->boxes[b].zone - 1;
+		//z = bm->boxes[b].zone - 1;
 
 		Setup_Avail_Food(bm, b, ofp);
 
