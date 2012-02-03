@@ -595,6 +595,12 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 	bm->renewTrade = 0;
 	bm->TaxDone = 0;
 
+	/* Initialise the tac reset values */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		FunctGroupArray[sp].speciesParams[tac_resetnow_id] = 1;
+	}
+
+
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isImpacted == TRUE) {
 			fprintf(llogfp, "%s spconcern: %e\n", FunctGroupArray[sp].groupCode, FunctGroupArray[sp].speciesParams[sp_concern_id]);
