@@ -196,19 +196,18 @@ void freeTempSalt(MSEBoxModel *bm) {
 	if (bm->use_pHfiles){
 		c_free2d(bm->pHinput.fname);
 		c_free1d(bm->pHinput.variableName);
+		close_phyprop(bm, &(bm->pHinput));
 	}
 	if (bm->use_saltfiles){
 		c_free2d(bm->saltinput.fname);
 		c_free1d(bm->saltinput.variableName);
+		close_phyprop(bm, &(bm->saltinput));
 	}
 	if (bm->use_tempfiles){
 		c_free2d(bm->tempinput.fname);
 		c_free1d(bm->tempinput.variableName);
+		close_phyprop(bm, &(bm->tempinput));
 	}
-
-	close_phyprop(bm, &(bm->saltinput));
-	close_phyprop(bm, &(bm->tempinput));
-	close_phyprop(bm, &(bm->pHinput));
 
 }
 
