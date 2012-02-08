@@ -639,32 +639,21 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 						if (spdem) {
 							/* Demersal fish */
 							PDdenom += (VERTinfo[guild][cohort][SN_id] + VERTinfo[guild][cohort][RN_id]) * (VERTinfo[guild][cohort][DEN_id]);
-
-                           // fprintf(bm->logFile, "Demersal - guild = %s\n", FunctGroupArray[guild].groupCode);
-
 						} else {
 							/* Pelagic fish */
 							PDnum += (VERTinfo[guild][cohort][SN_id] + VERTinfo[guild][cohort][RN_id]) * (VERTinfo[guild][cohort][DEN_id]);
-
-                            //fprintf(bm->logFile, "Pelagic - guild = %s\n", FunctGroupArray[guild].groupCode);
-
 
 							/* Piscivore / Planktivore ratio */
 							if (spplank){
 								/* Planktivorous fish biomass */
 								FVFPnum += (VERTinfo[guild][cohort][SN_id] + VERTinfo[guild][cohort][RN_id]) * (VERTinfo[guild][cohort][DEN_id]);
 
-	                            //fprintf(bm->logFile, "Planktivorous - guild = %s\n", FunctGroupArray[guild].groupCode);
-
 							} else if (FunctGroupArray[guild].groupType == FISH) {
 								/* Piscivorous fish biomass */
 								FVFPdenom += (VERTinfo[guild][cohort][SN_id] + VERTinfo[guild][cohort][RN_id]) * (VERTinfo[guild][cohort][DEN_id]);
-								//fprintf(bm->logFile, "fish - guild = %s\n", FunctGroupArray[guild].groupCode);
 							}
 						}
-
 						present_here = 1;
-
 					}
 				}
 				DivHere += present_here;
@@ -674,7 +663,6 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 		PDratio = PDnum / (PDdenom + small_num);
 
 		FVFPratio = FVFPnum / (FVFPdenom + small_num);
-       // fprintf(bm->logFile, "FVFPnum = %e, FVFPdenom= %e\n", FVFPnum, FVFPdenom);
 
 
 		/* Local diversity proxy */
@@ -744,8 +732,6 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 				case AGE_STRUCTURED_BIOMASS:
 					if (FunctGroupArray[guild].habitatCoeffs[WC] > 0 ){
 
-						//fprintf(bm->logFile, "guild = %d\n", guild);
-
 						boxLayerInfo->DebugInfo[guild][habitat_type][DiagnostNH_id] = 0;
 						boxLayerInfo->DebugInfo[guild][habitat_type][DiagnostDL_id] = 0;
 						boxLayerInfo->DebugInfo[guild][habitat_type][DiagnostDR_id] = 0;
@@ -762,42 +748,21 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 							for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
 								Call_Group_Process_Function(bm, llogfp, WC, guild, cohort, boxLayerInfo);
 						}
-
-//						fprintf(bm->logFile, "after %s boxLayerInfo->DetritusProd[wc_id][DLdet_id] = %.20Le\n" ,
-//								FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[wc_id][DLdet_id]);
-
 					}
 					break;
 				case AGE_STRUCTURED:
-					/** Vertebrates
-
-					 Note that for those groups that can be up in the water column or down in the demersal layer
-					 they will get called here if in water column layers, but down in the Epibenthic_Box() when in
-					 the demersal layer.
-
-					 Pelagic fish - planktivores are assumed to avoid anoxic waters, piscivores less so
-					 (as may follow food down there).
-
-					 All vertbrate activities now handled via Do_Vertebrate_Living() which loops over the
-					 cohorts calling Vertebrate_Activities()
-					 **/
-
-//					totSp = Do_Vertebrate_Living(bm, llogfp, guild, wc_id, boxLayerInfo, 0.0, 0.0, 0.0, PREYinfo, GRAZEinfo, VERTinfo);
-//					boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[0]] = totSp;
+					/* Vertbrates - Handled below */
 					break;
 				}
 			}
 		}
 	}
 
-	//fprintf(bm->logFile, "Before verts boxLayerInfo->DetritusProd[wc_id][DLdet_id] = %.20Le\n" ,boxLayerInfo->DetritusProd[wc_id][DLdet_id]);
-
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
 
 			if (flag_sp && (FunctGroupArray[guild].isOncePerDt == FALSE || (it_count == 1 && FunctGroupArray[guild].isOncePerDt == TRUE))) {
 				if(FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED){
-					/* Done above */
 					/** Vertebrates
 
 					 Note that for those groups that can be up in the water column or down in the demersal layer
@@ -983,6 +948,12 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	for (index = 0; index < bm->K_num_physiochem; index++) {
 		if (PhysioChemArray[index].ROCFunction != NULL) {
 			PhysioChemArray[index].ROCFunction(bm, llogfp, WC, index, boxLayerInfo);
+			if(bm->ecotest > 1){
+				/* Check the tracer values */
+				if(!_finite(boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex])){
+					quit("Nutrient %s is infinite in box %d:%d\n", PhysioChemArray[index].name, bm->current_box, bm->current_layer);
+				}
+			}
 		}
 	}
 
@@ -1131,8 +1102,6 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	wcFlux3 = 0;
 	wcFishing = 0; /* Amount removed from the system by fishing */
 	if (bm->ecotest > 1) {
-
-
 
 		wcFlux1 = boxLayerInfo->localWCFlux[NH3_i] + boxLayerInfo->localWCFlux[NO3_i] + boxLayerInfo->localWCFlux[DON_i];
 
@@ -1667,6 +1636,13 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 	for (index = 0; index < bm->K_num_physiochem; index++) {
 		if (PhysioChemArray[index].ROCFunction != NULL) {
 			PhysioChemArray[index].ROCFunction(bm, llogfp, SED, index, boxLayerInfo);
+			if(bm->ecotest > 1){
+				/* Check the tracer values */
+				if(!_finite(boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex])){
+					quit("Nutrient %s is infinite in box %d:%d\n", PhysioChemArray[index].name, bm->current_box, bm->current_layer);
+				}
+			}
+
 		}
 	}
 
@@ -2385,6 +2361,17 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	for (index = 0; index < bm->K_num_physiochem; index++) {
 		if (PhysioChemArray[index].ROCFunction != NULL) {
 			PhysioChemArray[index].ROCFunction(bm, llogfp, EPIFAUNA, index, boxLayerInfo);
+			if(bm->ecotest > 1){
+				/* Check the tracer values */
+				if(!_finite(boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex])){
+					quit("Nutrient %s is infinite in watercolumn box %d:%d\n", PhysioChemArray[index].name, bm->current_box, bm->current_layer);
+				}
+				/* Check the tracer values */
+				if(!_finite(boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex])){
+					quit("Nutrient %s is infinite in sediment box %d:%d\n", PhysioChemArray[index].name, bm->current_box, bm->current_layer);
+				}
+			}
+
 		}
 	}
 
@@ -2809,6 +2796,12 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 									+ linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort] + FunctGroupArray[guild].preyEaten[cohort][wc_id]);
 						}
 
+						if(!_finite(boxLayerInfo->localWCFlux[FunctGroupArray[guild].NumsTracers[cohort]])){
+							printf("Group %s:%d is an nan value for its numbers. Number dead are %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].dead[cohort]);
+							printf("Eaten = %Le\n", FunctGroupArray[guild].preyEaten[cohort][wc_id]);
+							quit("");
+						}
+
 	//					fprintf(bm->logFile, "%s:%d - SN: %e, RN: %e, NUMS: %e\n",
 	//							FunctGroupArray[guild].groupCode, cohort,
 	//							boxLayerInfo->localWCFlux[FunctGroupArray[guild].structNTracers[cohort]],
@@ -2855,6 +2848,12 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 						/* Set the TracerFlux values */
 						boxLayerInfo->localWCFlux[FunctGroupArray[guild].NumsTracers[cohort]] = -(FunctGroupArray[guild].dead[cohort]
 								+ linkageSEDMortality[bm->current_box][bm->current_layer][guild][cohort] + FunctGroupArray[guild].preyEaten[cohort][wc_id]);
+
+						if(!_finite(boxLayerInfo->localWCFlux[FunctGroupArray[guild].NumsTracers[cohort]])){
+							printf("Group %s:%d is an nan value for its numbers. Number dead are %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].dead[cohort]);
+							printf("Eaten = %Le\n", FunctGroupArray[guild].preyEaten[cohort][wc_id]);
+							quit("");
+						}
 
 						/**
 						 if(bm->newmonth && (bm->which_check == guild)){
