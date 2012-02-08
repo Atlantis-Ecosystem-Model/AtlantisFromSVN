@@ -1053,7 +1053,7 @@ void Set_Tracer_Index(MSEBoxModel* bm, FILE *llogfp) {
 		printf("Set tracer ids\n");
 
 	for (id = 0; id < numLayers; id++) {
-		Fluxflag[id] = 0;
+		Fluxflag[id] = 1;
 		Tolflag[id] = 0;
 		Bioflag[id] = 0;
 		Activeflag[id] = 0;
