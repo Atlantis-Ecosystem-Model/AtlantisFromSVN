@@ -494,6 +494,11 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 										avgsn = (avgsn * (finalmig - totmig) + Migration[sp][ij][cohort + 1][SN_id] * totmig) / (finalmig + small_num);
 										avgrn = (avgrn * (finalmig - totmig) + Migration[sp][ij][cohort + 1][RN_id] * totmig) / (finalmig + small_num);
 
+										if(bm->ecotest > 1){
+											if(!_finite(finalmig)){
+												quit("Final migration numbers are infinite");
+											}
+										}
 										/*
 										 if(do_debug && (bm->which_check == species)){
 										 fprintf(llogfp,"Time: %e, %s-%d aged up: %e (prop: %e, agingVERT[%s][%d][%d]: %e)\n",
@@ -582,6 +587,20 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 									bm->boxes[ij].tr[k][rn] = (dennow * rnnow + FunctGroupArray[sp].agingVERT[cohort][stock_id][RN_id] * denup) / nextden;
 								}
 								bm->boxes[ij].tr[k][den] = nextden;
+
+								if(bm->ecotest > 1){
+									if(!_finite(nextden)){
+										printf("denup = %e\n", denup);
+										printf("totprop_mig[cohort] = %e\n", totprop_mig[cohort]);
+										printf("FunctGroupArray[sp].agingVERT[cohort][stock_id][DEN_id] %e\n", FunctGroupArray[sp].agingVERT[cohort][stock_id][DEN_id]);
+										printf("FunctGroupArray[sp].AGEnewden[cohort][k][ij] = %e\n",  FunctGroupArray[sp].AGEnewden[cohort][k][ij]);
+										printf("AGE_stock_struct_prop[%d][%d][%d] = %e\n", sp, cohort, stock_id, AGE_stock_struct_prop[sp][cohort][stock_id]);
+										printf("spSTOCKprop[stock_id][cohort] = %e\n", spSTOCKprop[stock_id][cohort]);
+										warn("Ecology_Update_Vertebrate_Cohorts - Final nextden numbers are infinite for group %s:%d", FunctGroupArray[sp].groupCode, cohort);
+										abort();
+									}
+								}
+
 
 								if (do_debug && (bm->which_check == sp)) {
 									fprintf(llogfp, "Time: %e, box%d-%d %s-chrt%d, dennow: %e, snnow: %e, aging-stock%d-SN: %e, denup: %e, nextden: %e\n",
@@ -2699,6 +2718,13 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						localWCTracers[vidr] = shiftVERT[species][i][RN_id];
 						localWCTracers[vidd] += recruitSPden;
 
+						if(bm->ecotest > 1){
+							if(!_finite(localWCTracers[vidd])){
+								warn("Final localWCTracers[vidd] numbers are infinite");
+								abort();
+							}
+						}
+
 						/* */
 						if ((recruitSPden > 0) && do_debug && (species == bm->which_check)) {
 
@@ -3237,6 +3263,15 @@ static void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp) {
 
 					/* Begin constructing spatial distribution */
 					FunctGroupArray[sp].AGEnewden[cohort][k][ij] = bm->boxes[ij].tr[k][den];
+					/* Check the vakues */
+					if(bm->ecotest > 1){
+						if(!_finite(AGE_stock_struct_prop[sp][cohort][k])){
+							fprintf(stderr, "AGE_stock_struct_prop[%s][%d][%d] is nan\n", FunctGroupArray[sp].groupCode, cohort, k);
+							fprintf(stderr, "bm->boxes[%d].tr[%d][%d] = %e\n", ij, k, den, bm->boxes[ij].tr[k][den]);
+							quit("");
+						}
+					}
+
 				}
 			}
 		}
@@ -3246,7 +3281,11 @@ static void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp) {
 	for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 		for (ij = 0; ij < bm->nbox; ij++) {
 			for (k = 0; k < bm->boxes[ij].nz; k++) {
-				FunctGroupArray[sp].AGEnewden[cohort][k][ij] /= totden[sp][cohort];
+				if(totden[sp][cohort] == 0){
+					FunctGroupArray[sp].AGEnewden[cohort][k][ij] = small_num;
+				}else{
+					FunctGroupArray[sp].AGEnewden[cohort][k][ij] /= totden[sp][cohort];
+				}
 			}
 		}
 	}
@@ -3254,9 +3293,21 @@ static void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp) {
 	/* Get stock structure */
 	for (k = 0; k < maxstock; k++) {
 		for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
-			AGE_stock_struct_prop[sp][cohort][k] /= totden[sp][cohort];
-			if (!AGE_stock_struct_prop[sp][cohort][k])
+			if(totden[sp][cohort] == 0){
 				AGE_stock_struct_prop[sp][cohort][k] = small_num;
+			}else{
+				AGE_stock_struct_prop[sp][cohort][k] /= totden[sp][cohort];
+				if (!AGE_stock_struct_prop[sp][cohort][k])
+					AGE_stock_struct_prop[sp][cohort][k] = small_num;
+			}
+			/* Check the vakues */
+			if(bm->ecotest > 1){
+				if(!_finite(AGE_stock_struct_prop[sp][cohort][k])){
+					fprintf(stderr, "totden[%d][%d] = %e\n", sp, cohort, totden[sp][cohort]);
+					fprintf(stderr, "AGE_stock_struct_prop[%s][%d][%d] is nan\n", FunctGroupArray[sp].groupCode, cohort, k);
+					quit("");
+				}
+			}
 		}
 	}
 
