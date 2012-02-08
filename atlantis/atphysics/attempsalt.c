@@ -106,6 +106,11 @@ void tempsalt_init(MSEBoxModel *bm) {
 			//printf("key = %s\n", key);
 			readkeyprm_s(fp, key, bm->tempinput.fname[i]);
 		}
+
+		/* Set the min and max values */
+		bm->tempinput.min_value = -40;
+		bm->tempinput.max_value = 40;
+
 	}
 
 	readkeyprm_i(fp, "use_saltfiles", &bm->use_saltfiles);
@@ -128,6 +133,9 @@ void tempsalt_init(MSEBoxModel *bm) {
 			sprintf(key, "Salinity%d.name", i);
 			readkeyprm_s(fp, key, bm->saltinput.fname[i]);
 		}
+		/* Set the min and max values */
+		bm->saltinput.min_value = -10;
+		bm->saltinput.max_value = 50;
 	}
 
 //	readkeyprm_i(fp, "use_phFiles", &bm->use_pHfiles);
@@ -250,10 +258,18 @@ void get_property(MSEBoxModel *bm, PhyPropertyData *propInput){
 			propInput->tbuf[i] = (double)value[i];
 
 		ncvarget(propInput->fid, propInput->prop_vid, start, count, array[0][0]);
-		for (i = 0; i < count[0]; i++)
-			for (j = 0; j < count[1]; j++)
-				for (k = 0; k < count[2]; k++)
+		for (i = 0; i < count[0]; i++){
+			for (j = 0; j < count[1]; j++){
+				for (k = 0; k < count[2]; k++){
 					propInput->valuebuf[i][j][k] = (double)array[i][j][k];
+					/* Check the value */
+					if(propInput->valuebuf[i][j][k] > propInput->max_value || propInput->valuebuf[i][j][k] < propInput->min_value){
+						quit("Hydro property %s value %f, is outside the allowed bounds of %f - %f in box %d, layer %d, t %d. \n",
+								propInput->variableName, propInput->valuebuf[i][j][k], propInput->min_value, propInput->max_value, j, k, i);
+					}
+				}
+			}
+		}
 
 		propInput->bufstart = tstepnum;
 		propInput->bufend = tstepnum + count[0] - 1;
