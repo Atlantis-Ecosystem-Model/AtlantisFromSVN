@@ -432,6 +432,15 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 				boxLayerInfo->NutsLost[wc_id][NH_id] += FunctGroupArray[guild].uptakeNH[cohort] / wcLayerThick;
 				boxLayerInfo->NutsLost[wc_id][NO_id] += uptakeNO / wcLayerThick;
 
+				if(bm->ecotest > 1){
+					if(!_finite(boxLayerInfo->NutsLost[wc_id][NH_id])){
+						printf("wcLayerThick = %e\n", wcLayerThick);
+						printf("FunctGroupArray[guild].uptakeNH[cohort] = %e\n", FunctGroupArray[guild].uptakeNH[cohort]);
+						quit("");
+
+					}
+				}
+
 				boxLayerInfo->DetritusProd[wc_id][DLdet_id] += FunctGroupArray[guild].mortality[cohort] / wcLayerThick;
 
 				/* Diagnostic information storage */
@@ -802,6 +811,15 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			 phagotrophy. */
 
 			boxLayerInfo->NutsLost[wc_id][NH_id] += FunctGroupArray[guild].uptakeNH[cohort];
+
+			if(bm->ecotest > 1){
+				if(!_finite(boxLayerInfo->NutsLost[wc_id][NH_id])){
+					printf("FunctGroupArray[guild].uptakeNH[cohort] = %e\n", FunctGroupArray[guild].uptakeNH[cohort]);
+					quit("");
+
+				}
+			}
+
 			boxLayerInfo->NutsLost[wc_id][NO_id] += uptakeNO;
 
 			boxLayerInfo->NutsLost[wc_id][Si_id] += uptakeSi;
