@@ -23,6 +23,4 @@ void Economic_Output_Port_Meas(MSEBoxModel *bm);
 void Economic_Output_Realised_Schedule(MSEBoxModel *bm);
 void Economic_Output_Trades(MSEBoxModel *bm);
 
-void Economic_Skip_Thru(MSEBoxModel *bm, int month, FILE *llogfp);
-
 #endif /*ATECOLOGYLIB_H_*/

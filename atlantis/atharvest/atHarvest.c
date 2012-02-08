@@ -80,8 +80,6 @@
  03-10-2011 Beth Fulton
  Added TotOldCumCatch and TotOldCumDiscards so that can handle multi-year TAC
 
- 20-10-2011 Beth Fulton
- Replaced calculation of size with call to Ecology_Get_Size()
 
  ***********/
 
@@ -92,7 +90,6 @@
 #include <math.h>
 #include <atHarvest.h>
 #include <atHarvestPrivate.h>
-#include <atEcologyLib.h>
 
 /**
  *	These routines are called from Box_Bio_Process() and initialise the fisheries arrays for use in
@@ -365,7 +362,7 @@ void Harvest_Set_Fishery_Active(MSEBoxModel *bm, FILE *llogfp) {
  */
 int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SC, double RC, double NUMS, double **FishingRes,
 		double *numsdead, double *waste) {
-	double li, loadDetFC, FCtoDR, SPtoFC, fishing, age_catch, discards, Wgt, Dens, Biom, deadnums, age_discard, vert_scale,
+	double w_on_a, li_a, li_b, wi, li, loadDetFC, FCtoDR, SPtoFC, fishing, age_catch, discards, Wgt, Dens, Biom, deadnums, age_discard, vert_scale,
 			gear_change_scale, discard_change_scale, survivors, quota, prop_dis_dead, flagrecfish, fishery_start, fishery_end, loadFC, mpa_losses;
 	int i, j, nf, sp, stage, age_mat, flagspfish, flagimposecatch, boxkey_id;
 	int do_debug = 0, do_debug_dis = 0, do_debug_orig = 0, do_debug_dis_orig = 0, do_debug_econ = 0, do_debug_econ_orig = 0;
@@ -438,10 +435,17 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 
 	/* Convert model weight (mg AFDSW) into g wet weight and then length in cm */
 	if (FunctGroupArray[guildcase].isVertebrate == TRUE) {
-		li = Ecology_Get_Size(bm, guildcase, Wgt);
+		li_a = FunctGroupArray[guildcase].speciesParams[li_a_id];
+		li_b = 1.0 / (FunctGroupArray[guildcase].speciesParams[li_b_id] + small_num);
+		wi = (Wgt * k_wetdry * bm->X_CN) / 1000.0;
+		w_on_a = wi / (li_a + small_num);
+		li = pow(w_on_a, li_b);
+
 		vert_scale = bm->boxes[bm->current_box].vert_vdistrib[guildcase][stage][bm->current_layer];
+
 	} else {
 		li = 1.0;
+
 		if (FunctGroupArray[guildcase].isImpacted == TRUE)
 			vert_scale = bm->boxes[bm->current_box].vert_vdistrib[guildcase][stage][bm->current_layer];
 		else
@@ -2004,17 +2008,4 @@ void Harvest_Scale_mFC(MSEBoxModel *bm, int species, int fishery, double start, 
 	tempArrayPointer = mFCchange;
 	mFCchange = tempArray;
 	free4d(tempArrayPointer);
-}
-
-/**
- *
- * \brief Routine to handle any fishing related calendared events.
- * None as yet, but as a place holder.
- *
- */
-void Harvest_Skip_Thru(MSEBoxModel *bm, FILE *llogfp){
-
-	/* Nothing to do as yet - place holder routine for now */
-	return;
-
 }

@@ -66,9 +66,6 @@
  26-03-2011 Beth Fulton
  Added species specific starvation coefficients - mStarve
 
- 27-11-2011 Beth Fulton
- Added infrastructure for pH to be treated like salinity (with respect to change through time)
-
  *********************************************************************/
 
 /*  Open library routines */
@@ -504,14 +501,12 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->flaglightopt = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flaglightopt");
 	bm->lim_sun_hours = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "lim_sun_hours");
 	bm->flagmodeltemp = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagmodeltemp");
-	bm->flagmodelpH = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagmodelpH");
 	bm->flagq10 = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagq10");
 	bm->O2case = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "O2case");
 	bm->flagnut = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagnut");
 	bm->flagmicro = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagmicro");
 	bm->flagtempchange = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagtempchange");
 	bm->flagsaltchange = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagsaltchange");
-	bm->flagpHchange = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagpHchange");
 	bm->flagstarve = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagstarve");
 	bm->flagdegrade = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagdegrade");
 	bm->flagroc = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagroc");
@@ -519,8 +514,6 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->flagagestruct = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagagestruct");
 	bm->flagsenesce = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagsenesce");
 	bm->flagtsforcerecruit = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagtsforcerecruit");
-
-	bm->flagSGsedStore = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagSGsedStore");
 
 	if ((bm->flagmodeltemp == 1) && (bm->flaghemisphere == 1))
 		warn("Regression temperature model only works in southern hemisphere.  You have set flagmodeltemp = 1.\n");
@@ -644,19 +637,9 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 	Schange = (double **) alloc2d(3, Schange_max_num);
 	Read_Change_DataXML(bm, fileName, attributeGroup, "Schange", Schange, Schange_max_num, no_checking);
 
-	/* pH effects */
-	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "pH_Effects");
-	if (attributeGroup == NULL)
-		quit("pH_Effects attribute group not found in input file %s.\n", fileName);
+	/* Vertical differential in temperature and salinity scaling */
 
-	PHchange_max_num = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "PHchange_max_num");
-
-	PHchange = (double **) alloc2d(3, PHchange_max_num);
-	Read_Change_DataXML(bm, fileName, attributeGroup, "PHchange", PHchange, PHchange_max_num, no_checking);
-
-	/* Vertical differential in environmental (temperature, salinity, pH) scaling */
-
-	Vchange_max_num = max((max(Tchange_max_num, Schange_max_num)), PHchange_max_num);
+	Vchange_max_num = max(Schange_max_num, Schange_max_num);
 
 	/* Temperature effects */
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Temperature_Effects");
@@ -693,23 +676,6 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 		quit("Incomplete set of entries for vertSchange_mult (says there are %e entries instead of %d = %d * %d (Vchange_num * wcnz)\n", nset, Vchange_max_num
 				* bm->wcnz, Vchange_max_num, bm->wcnz);
 	}
-
-	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "pH_Effects");
-	if (attributeGroup == NULL)
-		quit("pH_Effects attribute group not found in input file %s.\n", fileName);
-
-	if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "pH_Effects", attributeGroup, no_checking, "vertPHchange_mult", &vertPHchange_multi, Vchange_max_num
-			* bm->wcnz) == FALSE) {
-		quit("Error: Unable to find parameter 'PhysicalChemical/pH_Effects/vertPHchange_mult' in input file %s\n", fileName);
-	}
-	nset = counter / bm->wcnz;
-	base = floor(nset);
-	diff = fabs(base - nset);
-	if (diff > 0) {
-		quit("Incomplete set of entries for vertPHchange_mult (says there are %e entries instead of %d = %d * %d (Vchange_num * wcnz)\n", nset, Vchange_max_num
-				* bm->wcnz, Vchange_max_num, bm->wcnz);
-	}
-
 }
 
 static void Read_Tolerance_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
@@ -741,7 +707,6 @@ static void Read_Primary_Producer_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KTUR_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KIRR_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KN_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KpH_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KS_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KF_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KI_T15_id);
@@ -1063,7 +1028,6 @@ static void Read_Movement_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 
 	bm->flagtempdepend = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagtempdepend");
 	bm->flagsaltdepend = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagsaltdepend");
-	bm->flagpHdepend = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagpHdepend");
 	bm->flagO2depend = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagO2depend");
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, ddepend_move_id);
@@ -1074,10 +1038,6 @@ static void Read_Movement_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 	if (bm->flagsaltdepend) {
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_move_salt_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_move_salt_id);
-	}
-	if (bm->flagpHdepend) {
-		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_move_pH_id);
-		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_move_pH_id);
 	}
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Speed_id);
 
@@ -2036,9 +1996,6 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, q10_optimal_temp_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, q10_correction_id);
 
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, optimal_pH_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, pH_correction_id);
-
 	/* In case need temperature dependent efficiencies store original values */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
@@ -2447,15 +2404,9 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, log_mult_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KWSR_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KWRR_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, prop_matter_spawned_id);
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_spawn_temp_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_spawn_temp_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_spawn_salt_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_spawn_salt_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_spawn_pH_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_spawn_pH_id);
-
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, AgeClassSize_id);
 
 	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, Time_Age_id);
@@ -2486,7 +2437,7 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagbearlive_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, feed_while_spawn_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagsensitive_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagtempsensitive_id);
 
 	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, Time_Spawn_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, spawn_period_id);

@@ -36,9 +36,6 @@
  02-08-2011 Bec Gorton
  Split the TempSaltData structure into a structure per property so we can add pH.
 
- 27-11-2011 Beth Fulton
-Added some routines for pH
-
  *********************************************************************/
 
 #include <stdio.h>
@@ -133,31 +130,28 @@ void tempsalt_init(MSEBoxModel *bm) {
 		}
 	}
 
-	if(bm->flagmodelpH)
-		bm->use_pHfiles = 0;
-	else
-		readkeyprm_i(fp, "use_phFiles", &bm->use_pHfiles);
-	if (bm->use_pHfiles) {
-		if (bm->pHid == -1)
-			quit("tempsalt_init: no pHid set\n");
-
-		/* Read the number of files */
-		readkeyprm_i(fp, "npHfiles", &bm->pHinput.nFiles);
-		if (bm->pHinput.nFiles < 1)
-			quit("tempsalt_init: Must be at least 1 pH input file (%d in %s)\n", bm->pHinput.nFiles, bm->forceIfname);
-
-		/* Allocate memory for file names if necessary */
-		bm->pHinput.fname = c_alloc2d(BMSLEN, bm->pHinput.nFiles);
-		bm->pHinput.variableName = c_alloc1d(BMSLEN);
-		sprintf(bm->pHinput.variableName, "pH");
-
-		/* Read the list of files */
-		for (i = 0; i < bm->pHinput.nFiles; i++) {
-			char key[BMSLEN];
-			sprintf(key, "pH%d.name", i);
-			readkeyprm_s(fp, key, bm->pHinput.fname[i]);
-		}
-	}
+//	readkeyprm_i(fp, "use_phFiles", &bm->use_pHfiles);
+//	if (bm->use_pHfiles) {
+//		if (bm->pHid == -1)
+//			quit("tempsalt_init: no pHid set\n");
+//
+//		/* Read the number of files */
+//		readkeyprm_i(fp, "npHfiles", &bm->pHinput.nFiles);
+//		if (bm->pHinput.nFiles < 1)
+//			quit("tempsalt_init: Must be at least 1 pH input file (%d in %s)\n", bm->pHinput.nFiles, bm->forceIfname);
+//
+//		/* Allocate memory for file names if necessary */
+//		bm->pHinput.fname = c_alloc2d(BMSLEN, bm->pHinput.nFiles);
+//		bm->pHinput.variableName = c_alloc1d(BMSLEN);
+//		sprintf(bm->pHinput.variableName, "pH");
+//
+//		/* Read the list of files */
+//		for (i = 0; i < bm->pHinput.nFiles; i++) {
+//			char key[BMSLEN];
+//			sprintf(key, "pH%d.name", i);
+//			readkeyprm_s(fp, key, bm->pHinput.fname[i]);
+//		}
+//	}
 
 	/* Close the parameter file */
 	fclose(fp);
@@ -167,16 +161,12 @@ void tempsalt_init(MSEBoxModel *bm) {
 
 	bm->tempinput.curFile = 0;
 	bm->saltinput.curFile = 0;
-	bm->pHinput.curFile = 0;
 
 	if (bm->use_tempfiles) {
 		open_phyprop(bm, &(bm->tempinput));
 	}
 	if (bm->use_saltfiles) {
 		open_phyprop(bm, &(bm->saltinput));
-	}
-	if (bm->use_pHfiles) {
-		open_phyprop(bm, &(bm->pHinput));
 	}
 
 	/* Read first set of data */
@@ -208,7 +198,6 @@ void freeTempSalt(MSEBoxModel *bm) {
 		c_free1d(bm->tempinput.variableName);
 		close_phyprop(bm, &(bm->tempinput));
 	}
-
 }
 
 /* Routine to get the property data for this time step.
@@ -508,55 +497,10 @@ void salinityBM(MSEBoxModel *bm, double ***newwc) {
 
 	}
 
-	/* Get more salinity data if necessary, so that salinity time
+	/* Get more temperature data if necessary, so that salinity time
 	 * is updated appropriately
 	 */
 	if (bm->saltinput.tleft <= 0)
 		get_property(bm, &(bm->saltinput));
-
-}
-
-/*********************************************************************/
-void pHBM(MSEBoxModel *bm, double ***newwc) {
-	int b = 0;
-	int k = 0;
-	double dt;
-	double tleft = bm->dt;
-
-	if (verbose)
-		fprintf(stderr, "Entering salinityBM\n");
-
-	/* Loop while more time remains in this transport time step */
-	while (tleft > 0) {
-
-		/* Get more temperature data if necessary */
-		if (bm->pHinput.tleft <= 0)
-			get_property(bm, &(bm->pHinput));
-
-		/* Calculate time step allowed */
-		dt = min(tleft, bm->pHinput.tleft);
-
-		/* Loop over each box to check temperatures */
-		for(b=0; b<bm->nbox; b++) {
-			Box *bp = &bm->boxes[b];
-			/* Loop through water column */
-			for(k=0; k<bp->nz; k++) {
-				newwc[b][k][bm->pHid] = bm->pHinput.dataBuffer[b][k];
-				if(!_finite(newwc[b][k][bm->pHid])){
-					quit("pH in %d:%d at time %e is not finite %e\n", b, k, bm->dayt, newwc[b][k][bm->pHid]);
-				}
-			}
-		}
-
-		bm->pHinput.tleft -= dt;
-		tleft -= dt;
-
-	}
-
-	/* Get more pH data if necessary, so that salinity time
-	 * is updated appropriately
-	 */
-	if (bm->pHinput.tleft <= 0)
-		get_property(bm, &(bm->pHinput));
 
 }

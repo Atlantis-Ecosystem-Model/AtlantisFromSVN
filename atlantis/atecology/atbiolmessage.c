@@ -72,10 +72,6 @@
  Put a check vs maxwcbotz in the totbiom calculations so that the benthos
  of oceanic only cells are not included in the total biomass estimates (as
  they are not dynamic)
-
- 17-11-2011 Beth Fulton
- Changed boxVERTpopratio to boxPopRatio
-
  */
 
 /*  Open library routines */
@@ -268,7 +264,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 							/* Starting YOY */
 							if (n == 0)
-								tot_yoy[sp][stock_id] += (FunctGroupArray[sp].boxPopRatio[ij][k][0][0] * (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn])
+								tot_yoy[sp][stock_id] += (FunctGroupArray[sp].boxVERTpopratio[ij][k][0][0] * (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn])
 										* bm->boxes[ij].tr[k][den]);
 
 						}
@@ -1464,7 +1460,6 @@ FILE * Init_Migration_File(MSEBoxModel *bm)
         if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
         	 spmigrate = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
         	 for(i = 0; i < spmigrate; i++){
-        		 fprintf(fid, " %s_%d_Biomass", FunctGroupArray[sp].groupCode, i);
         		 fprintf(fid, " %s_%d_Nums", FunctGroupArray[sp].groupCode, i);
         		 fprintf(fid, " %s_%d_SN", FunctGroupArray[sp].groupCode, i);
         		 fprintf(fid, " %s_%d_RN", FunctGroupArray[sp].groupCode, i);
@@ -1526,7 +1521,6 @@ void Write_Migration_File(FILE *fid, MSEBoxModel *bm)
 						snSum = 0;
 					}
 
-					fprintf(fid, " %e", sum * bm->X_CN * mg_2_tonne);
 					fprintf(fid, " %e", numsSum);
 					fprintf(fid, " %e", snSum);
 					fprintf(fid, " %e", rnSum);

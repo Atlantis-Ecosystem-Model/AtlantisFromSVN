@@ -29,7 +29,6 @@
 void Harvest_Annual_Calculations(MSEBoxModel *bm, FILE *llogfp);
 void Harvest_Annual_Reset(MSEBoxModel *bm, FILE *llogfp);
 
-void Harvest_Skip_Thru(MSEBoxModel *bm, FILE *llogfp);
 
 /* Setup and IO functions */
 void Harvest_Init(MSEBoxModel *bm, FILE *llogfp);
@@ -57,7 +56,7 @@ void Harvest_Update_Total_Catch(MSEBoxModel *bm, double *FishTracers, int habita
 void Harvest_Allocate_FStat_Arrays(MSEBoxModel *bm);
 void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp); /* Dummy routine to use when biology turned off so can quickly test fisheries */
 void Harvest_Update_Habitat_Overlap(MSEBoxModel *bm, int b);
-void Harvest_Scale_Q(MSEBoxModel *bm, int species, int fishery, double start, double period, double mult ,FILE *llogfp);
+void 	Harvest_Scale_Q(MSEBoxModel *bm, int species, int fishery, double start, double period, double mult ,FILE *llogfp);
 
 
 /* Discards information */
@@ -65,7 +64,6 @@ double Harvest_Get_Fixed_Cohort_Discard(int sp, int nf, int chrt, FILE *llogfp);
 
 /* Catch information */
 double Harvest_Get_TotCumCatch(int sp, int nf);
-void Harvest_Set_TotCumCatch(int sp, int nf, double catch);
 
 /* Reading in and recalculating time series data */
 void Harvest_Read_Time_Series(char *name, char *tsname, char *t_units, FisheryTimeSeries **ts, int *nts, int *typets);

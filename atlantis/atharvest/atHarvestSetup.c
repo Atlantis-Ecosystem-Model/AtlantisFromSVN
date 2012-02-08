@@ -15,9 +15,6 @@
  *	Added some function comments, changed where the allocateHarvestStruct function is called to ensure
  *	things are not allocated if the fisheries module is not 'on'.
  *
- *	20-10-2011 Beth Fulton
- *	Replaced calculation of size with call to Ecology_Get_Size()
- *
  */
 
 /*  Open library routines */
@@ -569,46 +566,53 @@ void Setup_Fishery_Param_Strings(MSEBoxModel *bm) {
  */
 void Calculate_Age_Vulnerability(MSEBoxModel *bm, FILE *llogfp) {
 
-	double Wgt, li, sel;
+	double Wgt, li, wi, w_on_a, li_a, li_b, sel;
 	int sp, nf, age50, age95, chrt, sn, rn, sel_curve, age_mat, stage;
 
 	/* Calculate age of 50% and 95% capture defaults */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED) {
-			age50 = FunctGroupArray[sp].numCohorts - 1;
-			age95 = FunctGroupArray[sp].numCohorts - 1;
-			age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
-			for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts; chrt++) {
-				if (chrt < age_mat)
-					stage = 0;
-				else
-					stage = 1;
+			if(FunctGroupArray[sp].speciesParams[flag_id]){
+				li_a = FunctGroupArray[sp].speciesParams[li_a_id];
+				li_b = 1.0 / (FunctGroupArray[sp].speciesParams[li_b_id] + small_num);
+				age50 = FunctGroupArray[sp].numCohorts - 1;
+				age95 = FunctGroupArray[sp].numCohorts - 1;
+				age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
+				for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts; chrt++) {
+					if (chrt < age_mat)
+						stage = 0;
+					else
+						stage = 1;
 
-				sn = FunctGroupArray[sp].structNTracers[chrt];
-				rn = FunctGroupArray[sp].resNTracers[chrt];
+					sn = FunctGroupArray[sp].structNTracers[chrt];
+					rn = FunctGroupArray[sp].resNTracers[chrt];
 
-				Wgt = bm->boxes[0].tr[0][sn] + bm->boxes[0].tr[0][rn];
-				li = Ecology_Get_Size(bm, sp, Wgt);
-				for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-					sel_curve = (int) (bm->FISHERYprms[nf][selcurve_id]);
+					Wgt = bm->boxes[0].tr[0][sn] + bm->boxes[0].tr[0][rn];
+					wi = (Wgt * k_wetdry * bm->X_CN) / 1000.0;
+					w_on_a = wi / (li_a + small_num);
+					li = pow(w_on_a, li_b);
+					for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 
-					sel = Get_Selectivity(bm, sp, stage, nf, li, sel_curve, 0.0, 0.0);
+						sel_curve = (int) (bm->FISHERYprms[nf][selcurve_id]);
 
-					/* 50% vulnerability to the fisheries */
-					if ((sel > 0.50) && (chrt < age50)) {
-						FunctGroupArray[sp].speciesParams[Age50pcntV_id] = chrt;
-						age50 = chrt;
-					}
-					/* 95% vulnerability to the fisheries */
-					if ((sel > 0.95) && (chrt < age95)) {
-						FunctGroupArray[sp].speciesParams[Age95pcntV_id] = chrt;
-						age95 = chrt;
+						sel = Get_Selectivity(bm, sp, stage, nf, li, sel_curve, 0.0, 0.0);
+
+						/* 50% vulnerability to the fisheries */
+						if ((sel > 0.50) && (chrt < age50)) {
+							FunctGroupArray[sp].speciesParams[Age50pcntV_id] = chrt;
+							age50 = chrt;
+						}
+						/* 95% vulnerability to the fisheries */
+						if ((sel > 0.95) && (chrt < age95)) {
+							FunctGroupArray[sp].speciesParams[Age95pcntV_id] = chrt;
+							age95 = chrt;
+						}
 					}
 				}
-			}
-			if (verbose) {
-				fprintf(llogfp, "For %s setting Vage50 = %e, Vage95 = %e\n", FunctGroupArray[sp].groupCode, FunctGroupArray[sp].speciesParams[Age50pcntV_id],
-						FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
+				if (verbose) {
+					fprintf(llogfp, "For %s setting Vage50 = %e, Vage95 = %e\n", FunctGroupArray[sp].groupCode, FunctGroupArray[sp].speciesParams[Age50pcntV_id],
+							FunctGroupArray[sp].speciesParams[Age95pcntV_id]);
+				}
 			}
 		}
 	}

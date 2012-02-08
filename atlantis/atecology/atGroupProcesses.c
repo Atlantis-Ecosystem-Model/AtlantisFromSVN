@@ -45,14 +45,7 @@
  * 	10-05-2010 Bec Gorton
  * 	Got rid of the Ecology_Get_Species_LMort function. These calculation are now done in ParameterQ10.
  *
- *	07-11-2011 Beth Fulton
- *	Removed INVpopratio array - each cohort now treated separately
  *
- *	27-11-2011 Beth Fulton
- *	Added pH to Primary_Production()
- *
- *	28-11-2011 Beth Fulton
- *	Modified macrophytes so seagrass can deliver to sediments or water column
  */
 
 /*  Open library routines */
@@ -312,11 +305,10 @@ static double *getTracerArray(BoxLayerValues *boxLayerInfo, int habitatType) {
  *
  */
 int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	double NH, NO, Si, Fe, IRR, pH, initialBiomass, mL_sp, area_hab;
+	double NH, NO, Si, Fe, IRR, initialBiomass, mL_sp, area_hab;
 	double *tracerArray;
-	int flag_sp, store_id, DiagNH, DiagDL;
-	int lim_case = one_nut_lim;
-	double uptakeNO, uptakeSi, uptakeFe, hN, DIN_source, denominator, LayerThick, special_mort;
+	int flag_sp, lim_case = one_nut_lim;
+	double uptakeNO, uptakeSi, uptakeFe, hN;
 
 	flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
 	if (flag_sp) {
@@ -326,7 +318,6 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 		NH = tracerArray[NH3_i];
 		NO = tracerArray[NO3_i];
 		IRR = tracerArray[Light_i];
-		pH = tracerArray[pH_i];
 		Si = tracerArray[Si_i];
 		Fe = tracerArray[MicroNut_i];
 		initialBiomass = tracerArray[FunctGroupArray[guild].totNTracers[0]];
@@ -336,7 +327,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 			if (FunctGroupArray[guild].groupType == LG_PHY || FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)
 				lim_case = bm->flagnut;
 
-			Primary_Production(bm, llogfp, guild, bm->flagmicro, lim_case, 0, initialBiomass, boxLayerInfo->DIN, NH, NO, Si, Fe, IRR, pH, 1.0, 0, 0, 0, &uptakeNO,
+			Primary_Production(bm, llogfp, guild, bm->flagmicro, lim_case, 0, initialBiomass, boxLayerInfo->DIN, NH, NO, Si, Fe, IRR, 1.0, 0, 0, 0, &uptakeNO,
 					&uptakeSi, &uptakeFe, &hN);
 
 			/* Zero out the mortality value so we can use generic rate of change equations later */
@@ -370,7 +361,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 					 */
 					/* Nutrient limitation allows for N or Si limitation and calculate uptake of NO3, NH4
 					 */
-					Primary_Production(bm, llogfp, guild, bm->flagmicro, bm->flagnut, 0, initialBiomass, boxLayerInfo->DIN, NH, NO, Si, Fe, IRR, pH, 1.0, 0, 0, 0,
+					Primary_Production(bm, llogfp, guild, bm->flagmicro, bm->flagnut, 0, initialBiomass, boxLayerInfo->DIN, NH, NO, Si, Fe, IRR, 1.0, 0, 0, 0,
 							&uptakeNO, &uptakeSi, &uptakeFe, &hN);
 
 					boxLayerInfo->NutsLost[habitatType][NH_id] += FunctGroupArray[guild].uptakeNH[cohort];
@@ -409,49 +400,44 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 		case EPIFAUNA:
 			IRR = boxLayerInfo->localSEDTracers[Light_i];
 
-			/* Allowing for macrophytes to deliver to sediments or water column */
+			//TODO: Need to find out why this is so different/.
 			if (FunctGroupArray[guild].groupType == SEAGRASS) {
-				special_mort = FunctGroupArray[guild].speciesParams[mS_id] * boxLayerInfo->DIN;
-				if(bm->flagSGsedStore){
-					store_id = sed_id;
-					DiagNH = DiagnostNHsed_id;
-					DiagDL = DiagnostDLsed_id;
-					denominator = (smLayerThick * sporosity);
-					LayerThick = smLayerThick;
-				} else {
-					store_id = wc_id;
-					DiagNH = DiagnostNH_id;
-					DiagDL = DiagnostDL_id;
-					denominator = wcLayerThick;
-					LayerThick = wcLayerThick;
-				}
-				DIN_source = boxLayerInfo->DINs;
+
+				NH = boxLayerInfo->localSEDTracers[NH3_i];
+				NO = boxLayerInfo->localSEDTracers[NO3_i];
+
+				area_hab = Get_Species_Area_Hab(bm, guild, 0);
+
+				Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, initialBiomass, boxLayerInfo->DINs, NH, NO, 0, 0, IRR, 1.0,
+						FunctGroupArray[guild].speciesParams[mS_id] * boxLayerInfo->DIN, FunctGroupArray[guild].speciesParams[max_id], area_hab, &uptakeNO,
+						&uptakeSi, &uptakeFe, &hN);
+
+				boxLayerInfo->NutsLost[sed_id][NH_id] += FunctGroupArray[guild].uptakeNH[cohort] / (smLayerThick * sporosity);
+				boxLayerInfo->NutsLost[sed_id][NO_id] += uptakeNO / (smLayerThick * sporosity);
+
+				boxLayerInfo->DetritusProd[sed_id][DLdet_id] += FunctGroupArray[guild].mortality[cohort] / smLayerThick;
+
+				/* Diagnostic information storage */
+				boxLayerInfo->DebugInfo[guild][epi_id][DiagnostNHsed_id] = -FunctGroupArray[guild].uptakeNH[cohort] / (smLayerThick * sporosity);
+				boxLayerInfo->DebugInfo[guild][epi_id][DiagnostDLsed_id] = FunctGroupArray[guild].mortality[cohort] / smLayerThick;
 			} else {
-				special_mort = FunctGroupArray[guild].speciesParams[mS_id] * surf_stress;
-				store_id = wc_id;
-				DIN_source = boxLayerInfo->DIN;
-				denominator = wcLayerThick;
-				LayerThick = wcLayerThick;
-				DiagNH = DiagnostNH_id;
-				DiagDL = DiagnostDL_id;
+				NH = boxLayerInfo->localWCTracers[NH3_i];
+				NO = boxLayerInfo->localWCTracers[NO3_i];
+				area_hab = Get_Species_Area_Hab(bm, guild, 0);
+
+				Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, initialBiomass, boxLayerInfo->DIN, NH, NO, 0, 0, IRR, 1.0,
+						FunctGroupArray[guild].speciesParams[mS_id] * surf_stress, FunctGroupArray[guild].speciesParams[max_id], area_hab, &uptakeNO,
+						&uptakeSi, &uptakeFe, &hN);
+
+				boxLayerInfo->NutsLost[wc_id][NH_id] += FunctGroupArray[guild].uptakeNH[cohort] / wcLayerThick;
+				boxLayerInfo->NutsLost[wc_id][NO_id] += uptakeNO / wcLayerThick;
+
+				boxLayerInfo->DetritusProd[wc_id][DLdet_id] += FunctGroupArray[guild].mortality[cohort] / wcLayerThick;
+
+				/* Diagnostic information storage */
+				boxLayerInfo->DebugInfo[guild][epi_id][DiagnostNH_id] = -FunctGroupArray[guild].uptakeNH[cohort] / wcLayerThick;
+				boxLayerInfo->DebugInfo[guild][epi_id][DiagnostDL_id] = FunctGroupArray[guild].mortality[cohort] / wcLayerThick;
 			}
-			NH = boxLayerInfo->localSEDTracers[NH3_i];
-			NO = boxLayerInfo->localSEDTracers[NO3_i];
-
-			area_hab = Get_Species_Area_Hab(bm, guild, 0);
-
-			Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, initialBiomass, DIN_source, NH, NO, 0, 0, IRR, pH, 1.0,
-					special_mort, FunctGroupArray[guild].speciesParams[max_id], area_hab, &uptakeNO,
-					&uptakeSi, &uptakeFe, &hN);
-
-			boxLayerInfo->NutsLost[store_id][NH_id] += FunctGroupArray[guild].uptakeNH[cohort] / denominator;
-			boxLayerInfo->NutsLost[store_id][NO_id] += uptakeNO / denominator;
-
-			boxLayerInfo->DetritusProd[store_id][DLdet_id] += FunctGroupArray[guild].mortality[cohort] / LayerThick;
-
-			/* Diagnostic information storage */
-			boxLayerInfo->DebugInfo[guild][epi_id][DiagNH] = -FunctGroupArray[guild].uptakeNH[cohort] / denominator;
-			boxLayerInfo->DebugInfo[guild][epi_id][DiagDL] = FunctGroupArray[guild].mortality[cohort] / LayerThick;
 
 			break;
 		default:
@@ -492,8 +478,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 	double initialBiomass = 0;
 	int feed_while_spawn = 1, preyID, sp, hab;
 	int addGrazeInfo = FALSE;
-	//int spawn_now = (int) (FunctGroupArray[guild].speciesParams[spawn_now_id]);
-	int spawn_now = FunctGroupArray[guild].SpawningNow[cohort];
+	int spawn_now = (int) (FunctGroupArray[guild].speciesParams[spawn_now_id]);
 	double PB_scale = p_PBwc;
 	double BB_scale = 0.0, mL_other = 0.0, DLsed = 0.0, DRsed = 0.0;
 	double *tracerArray = getTracerArray(boxLayerInfo, habitatType);
@@ -611,14 +596,9 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 			break;
 		}
 
-		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS && cohort == adult_id) {  // TODO: Make this not == but > age_mature
-			//if ((int) (FunctGroupArray[guild].speciesParams[spawn_now_id] == TRUE))
-			if ( FunctGroupArray[guild].SpawningNow[cohort] == TRUE ){
-				//mat_pcnt = FunctGroupArray[guild].INVpopratio[juv_id][adult_id];  // Removed INVpopratio array
-				mat_pcnt = FunctGroupArray[guild].scaled_FSPB[cohort];
-			} else
-				mat_pcnt = 0.0;
-
+		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS && cohort == adult_id) {
+			if ((int) (FunctGroupArray[guild].speciesParams[spawn_now_id] == TRUE))
+				mat_pcnt = FunctGroupArray[guild].INVpopratio[juv_id][adult_id];
 		}
 
 		Avail_Fish(bm, llogfp, guild, cohort, FunctGroupArray[guild].sn[cohort], &avail_fishfood, VERTinfo);
@@ -729,7 +709,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
  */
 
 int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	double NH, NO, Si, Fe, IRR, pH, initialBiomass, DL, DR, DFscale, DFphagotroph, DFgrazeTot;
+	double NH, NO, Si, Fe, IRR, initialBiomass, DL, DR, DFscale, DFphagotroph, DFgrazeTot;
 	double *tracerArray;
 	int sp, predcase_sp, inv_feed_while_spawn = 1, inv_spawn_now = 0, hab;
 	double inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools
@@ -749,7 +729,6 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			NH = tracerArray[NH3_i];
 			NO = tracerArray[NO3_i];
 			IRR = tracerArray[Light_i];
-			pH = tracerArray[pH_i];
 			Si = tracerArray[Si_i];
 			Fe = tracerArray[MicroNut_i];
 			DL = tracerArray[FunctGroupArray[LabDetIndex].totNTracers[0]];
@@ -766,7 +745,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			}
 
 			Primary_Production(bm, llogfp, guild, bm->flagmicro, one_nut_lim, 0, initialBiomass, boxLayerInfo->DIN, NH, NO, Si, Fe,
-					FunctGroupArray[guild].SP_IRR, pH, FunctGroupArray[guild].speciesParams[E1_id], 0, 0, 0, &uptakeNO, &uptakeSi, &uptakeFe, &hN);
+					FunctGroupArray[guild].SP_IRR, FunctGroupArray[guild].speciesParams[E1_id], 0, 0, 0, &uptakeNO, &uptakeSi, &uptakeFe, &hN);
 
 			/* Mixotrophic growth - modified from Stickney, Hood and Stoecker, 2000.
 			 The impact of mixotrophy on planktonic marine ecosystems. Ecol. Model. 125: 203-230.

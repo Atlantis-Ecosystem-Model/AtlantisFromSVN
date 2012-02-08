@@ -63,18 +63,15 @@
  *			21-10-2009 Bec Gorton
  *			Added the isTAC parameter so i can get rid of the K_num_fishedTac value.
  *
- *			29-01-2010 Bec Gorton
- *			Added the CaughtByFisheryTracers and DiscardedByFisheryTracers arrays to
- *			store the harvest tracers. This means that old tracer variables are no longer required.
+ * 	29-01-2010 Bec Gorton
+ * 	Added the CaughtByFisheryTracers and DiscardedByFisheryTracers arrays to
+ * 	store the harvest tracers. This means that old tracer variables are no longer required.
  *
- *			07-04-2010 Bec Gorton
- *			Add a couple of new flags to the FunctGroup structure:
- *			isInfauna - true if invert_type is SM_INF or LG_INF
- *			isEpifauna - true if invert_type is one of the filter feeder groups, phytoben, seagrass or MB.
- *			 The values for these flags are set here.
- *
- *			24-11-2011 Beth Fulton
- *			INVpopratio removed as consolidated with boxPopRatio etc
+ *	07-04-2010 Bec Gorton
+ *		Add a couple of new flags to the FunctGroup structure:
+ *		isInfauna - true if invert_type is SM_INF or LG_INF
+ *		isEpifauna - true if invert_type is one of the filter feeder groups, phytoben, seagrass or MB.
+ *		 The values for these flags are set here.
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -559,24 +556,16 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].agingVERT = Util_Alloc_Init_3D_Double(3, nstock, FunctGroupArray[i].numCohorts, 0.0);
 			FunctGroupArray[i].SizeDiscard = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_fisheries, FunctGroupArray[i].numCohorts, 0.0);
 			FunctGroupArray[i].SizeCaught = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_fisheries, FunctGroupArray[i].numCohorts, 0.0);
-
-			FunctGroupArray[i].SpawningNow = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0);
-			FunctGroupArray[i].SpawnNow = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
-			FunctGroupArray[i].AgeNow = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0);
-
 			break;
 		case AGE_STRUCTURED_BIOMASS:
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numCohorts, 0.0);
 			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(3, bm->K_num_tot_sp, FunctGroupArray[i].numCohorts, 0.0);
 
-			/* Initialise invertebrate cohort sizes - removed as age structured biomass
-			 * pools now use the same structure as "vertebrate style" age structured ones
+			/* Initialise invertebrate cohort sizes */
 			FunctGroupArray[i].INVpopratio = Util_Alloc_Init_2D_Double(FunctGroupArray[i].numCohorts, FunctGroupArray[i].numCohorts, 1.0
 					/ (FunctGroupArray[i].numCohorts + small_num));
 			FunctGroupArray[i].tempINVpopratio = Util_Alloc_Init_2D_Double(invert_reprod_prm, FunctGroupArray[i].numCohorts, 0.0);
-			*/
-			FunctGroupArray[i].SpawningNow = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0);
-			FunctGroupArray[i].SpawnNow = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].SpawnNow = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0);
 			FunctGroupArray[i].AgeNow = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0);
 
 			break;
@@ -925,21 +914,16 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			free3d(FunctGroupArray[i].agingVERT);
 			free3d(FunctGroupArray[i].SizeDiscard);
 			free3d(FunctGroupArray[i].SizeCaught);
-			free4d(FunctGroupArray[i].boxPopRatio);
-
-			i_free1d(FunctGroupArray[i].SpawningNow);
-			free1d(FunctGroupArray[i].SpawnNow);
-			i_free1d(FunctGroupArray[i].AgeNow);
+			free4d(FunctGroupArray[i].boxVERTpopratio);
 
 			break;
 		case AGE_STRUCTURED_BIOMASS:
 			free2d(FunctGroupArray[i].cohortSpeciesParams);
 			free3d(FunctGroupArray[i].pSPEat);
-			//free2d(FunctGroupArray[i].INVpopratio);
-			//free2d(FunctGroupArray[i].tempINVpopratio);
+			free2d(FunctGroupArray[i].INVpopratio);
+			free2d(FunctGroupArray[i].tempINVpopratio);
 
-			i_free1d(FunctGroupArray[i].SpawningNow);
-			free1d(FunctGroupArray[i].SpawnNow);
+			i_free1d(FunctGroupArray[i].SpawnNow);
 			i_free1d(FunctGroupArray[i].AgeNow);
 
 			break;

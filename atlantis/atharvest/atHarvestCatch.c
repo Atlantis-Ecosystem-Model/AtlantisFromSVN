@@ -50,13 +50,11 @@ double Harvest_Get_TotCumCatch(int sp, int nf)
 	return TotCumCatch[sp][nf];
 }
 
-void Harvest_Set_TotCumCatch(int sp, int nf, double catch)
-{
-	TotCumCatch[sp][nf] += catch;
-}
 
 /**
  * \brief Get the percentage of sp species biomass caught in the current box.
+ *
+ *
  *
  *
  */

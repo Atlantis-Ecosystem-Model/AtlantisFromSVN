@@ -250,10 +250,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[q10_method_id], "%s", "q10_method_");
 	sprintf(paramStrings[q10_optimal_temp_id], "%s", "q10_optimal_temp_");
 	sprintf(paramStrings[q10_correction_id], "%s", "q10_correction_");
-	sprintf(paramStrings[optimal_pH_id], "%s", "optimal_pH_");
-	sprintf(paramStrings[pH_correction_id], "%s", "pH_correction_");
-
-	sprintf(paramStrings[flagsensitive_id], "%s", "flagsensitive");
+	sprintf(paramStrings[flagtempsensitive_id], "%s", "flagtempsensitive");
 	sprintf(paramStrings[flagchannel_id], "%s", "flagchannel");
 
 	sprintf(paramStrings[catcheater_id], "%s", "catcheater");
@@ -272,7 +269,6 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KDEP_id], "%s", "KDEP_");
 	sprintf(paramStrings[KWSR_id], "%s", "KWSR_");
 	sprintf(paramStrings[KWRR_id], "%s", "KWRR_");
-	sprintf(paramStrings[prop_matter_spawned_id], "%s", "_prop_matter_spawned");
 	sprintf(paramStrings[recover_start_id], "%s", "recover_start_");
 	sprintf(paramStrings[recover_mult_id], "%s", "recover_mult_");
 	sprintf(paramStrings[BHbeta_id], "%s", "BHbeta_");
@@ -312,14 +308,10 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[max_spawn_temp_id], "%s", "_max_spawn_temp");
 	sprintf(paramStrings[min_spawn_salt_id], "%s", "_min_spawn_salt");
 	sprintf(paramStrings[max_spawn_salt_id], "%s", "_max_spawn_salt");
-	sprintf(paramStrings[min_spawn_pH_id], "%s", "_min_spawn_pH");
-	sprintf(paramStrings[max_spawn_pH_id], "%s", "_max_spawn_pH");
 	sprintf(paramStrings[min_move_temp_id], "%s", "_min_move_temp");
 	sprintf(paramStrings[max_move_temp_id], "%s", "_max_move_temp");
 	sprintf(paramStrings[min_move_salt_id], "%s", "_min_move_salt");
 	sprintf(paramStrings[max_move_salt_id], "%s", "_max_move_salt");
-	sprintf(paramStrings[min_move_pH_id], "%s", "_min_move_pH");
-	sprintf(paramStrings[max_move_pH_id], "%s", "_max_move_pH");
 	sprintf(paramStrings[min_O2_id], "%s", "_min_O2");
 	sprintf(paramStrings[predcase_id], "%s", "predcase_");
 
@@ -337,7 +329,6 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[vl_id], "%s", "vl_");
 	sprintf(paramStrings[ht_id], "%s", "ht_");
 	sprintf(paramStrings[KN_id], "%s", "KN_");
-	sprintf(paramStrings[KpH_id], "%s", "KpH_");
 	sprintf(paramStrings[KS_id], "%s", "KS_");
 	sprintf(paramStrings[KF_id], "%s", "KI_");
 	sprintf(paramStrings[KI_T15_id], "%s", "KI_*_T15");

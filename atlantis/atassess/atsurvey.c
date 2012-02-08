@@ -1175,7 +1175,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 
 							for (chrt = 0; chrt < bm->K_num_max_cohort; chrt++) {
 								for (ai = 0; ai < sp_AgeClassSize; ai++) {
-									zoneVERTpopratio[sp][chrt][ai][z] = bm->tempPopRatio[stock_id][sp][chrt][ai];
+									zoneVERTpopratio[sp][chrt][ai][z] = bm->tempVERTpopratio[stock_id][sp][chrt][ai];
 								}
 							}
 							checkedz[z] = 1;

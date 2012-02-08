@@ -147,6 +147,7 @@
  Moved the definitions to the ecology functions that don't need to be globally defined such as Eat
  inte the atEcology module.
 
+
  02-06-2009 Bec Gorton
  Added support for log files to be rolled over when they get to a default size.
  By default the max size is MAX_LOG_FILE_SIZE 1.024e9. If the code is compiled
@@ -333,6 +334,7 @@ typedef enum {
 typedef enum {
 	WC, SED, EPIFAUNA
 } HABITAT_TYPES;
+
 
 /* Useful macros */
 #if !defined(min)
@@ -760,8 +762,6 @@ typedef enum  {
 
 #define tempscale_id 0
 #define saltscale_id 1
-#define pHscale_id 2
-#define K_num_enviroscalar 3
 
 #define light_orig 0
 #define light_bott 1
@@ -1681,7 +1681,7 @@ typedef enum {
 	flag_prod_model_id,
 	top_pcnt_id,
 	bot_pcnt_id,
-	flagsensitive_id,
+	flagtempsensitive_id,
 	temp_influence_id,
 	Ralpha_id,
 	Rbeta_id,
@@ -1695,10 +1695,6 @@ typedef enum {
 	max_move_salt_id,
 	min_spawn_salt_id,
 	max_spawn_salt_id,
-	min_move_pH_id,
-	max_move_pH_id,
-	min_spawn_pH_id,
-	max_spawn_pH_id,
 	min_O2_id,
 	need_update_id,
 	E4_id,
@@ -1757,7 +1753,6 @@ typedef enum {
 	vl_id,
 	ht_id,
 	KN_id,
-	KpH_id,
 	KS_id,
 	KF_id,
 	KI_T15_id,
@@ -1800,13 +1795,9 @@ typedef enum {
 	flag_lim_id,
 	mStarve_id,
 	flageat_id,
-	prop_matter_spawned_id,
 	tac_resetcount_id,
 	tac_resetperiod_id,
 	tac_resetnow_id,
-	optimal_pH_id,
-	pH_correction_id,
-	salt_correction_id,
 	tot_prms
 
 } SPECIES_PARAMS;
@@ -2878,11 +2869,6 @@ typedef struct {
 	int flagday; /**< flag identifying whether day or night: 0 = night, 1 = day */
 	int thisyear; /**< year in model time */
 
-	/**@name
-	 * Model prep check - starting on January 1 or not (if not must update calendar events accordingly
-	 */
-	int PrepWorldNeeded;
-
 	/*@}*/
 
 	/**@name
@@ -3099,7 +3085,6 @@ typedef struct {
 	int lim_sun_hours; /**< whether to worry about finely resolved daylight hours */
 	int flagmodeltemp; /**< Flag indicating which seasonal temperature variation
 	 formulation to use */
-	int flagmodelpH; /**< Flag indicating whether to use empiral pH variation formulation or forcing files */
 	int flagq10; /**< Flag indicating whether q10 considerations on */
 	int flaghemisphere; /**< Flag indicating hemisphere model is in (so get
 	 seasonal temperature sequence correct */
@@ -3107,7 +3092,6 @@ typedef struct {
 	int flagmicro; /**< Flag indicating whether to use micro-nutrient limitation or not */
 	int flagtempchange; /**< Flag indicating whether baseline temperature is changing */
 	int flagsaltchange; /**< Flag indicating whether baseline salinity is changing */
-	int flagpHchange; /**< Flag indicating whether baseline pH is changing */
 	int flagstarve; /**< Flag indicating whether reporting starvation */
 	int flaggape; /**< Flag indicating whether reporting gape limitation */
 	int flagchecksize; /**< Flag indicating whether reporting current size vs
@@ -3126,8 +3110,6 @@ typedef struct {
 	 (e.g. movement and spawning) temperature dependent */
 	int flagsaltdepend; /**< Flag indicating whether ecological activities
 	 (e.g. movement and spawning) salinity dependent */
-	int flagpHdepend; /**< Flag indicating whether ecological activities
-	 (e.g. movement and spawning) pH dependent */
 	int flagO2depend; /**< Flag indicating whether ecological activities
 	 (e.g. movement and spawning) oxygen dependent */
 	int flagsenesce; /**< Flag indicating whether oldest individuals senesce */
@@ -3137,7 +3119,6 @@ typedef struct {
 	 clearance and growth rates entered */
 	int flagavgmig; /**< Flag indicating whether to average size for migrants
 	 or simply pass individuals */
-	int flagSGsedStore; /**< Flag indicating which form of seagrass nutrient cycling is being used */
 
 	double X_CN; /**< C:N ratio for use in Redfield or conversion AFDW to wet weight (typically 5.7) */
 
@@ -3167,7 +3148,7 @@ typedef struct {
 	double ****pSPFCeat; /**< Array of availability of catch as prey */
 	double ****pSPVERTeat; /**< Array of diet availability to vertebrates and invertebrates that eat fish. */
 	double ****distrib; /* Array of vertebrate distributions in each quarter */
-	double ****tempPopRatio; /**< Ratio of age classes within age phases (store it here so
+	double ****tempVERTpopratio; /**< Ratio of age classes within age phases (store it here so
 	 can use it in assessment library) */
 
 	//double ****agingVERT; /* Storage for newly aged vertebrates */

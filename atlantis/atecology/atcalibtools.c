@@ -31,15 +31,6 @@
  11-05-2009 Bec Gorton
  Moved the num_migrate_id parameter from the cohort species parameters to the normal species
  parameters.
-
- 20-10-2011 Beth Fulton
- Changed VERTembryo to EMBRYO (and brought all into one array rather than
- having one for current year and one for previous year)
-
- 17-11-2011 Beth Fulton
-Changed boxVERTpopratio to boxPopRatio and tempVERTpopratio
-to tempPopRatio (so deals with vertebrates and invertebrates together)
-
  */
 
 /*  Open library routines */
@@ -175,8 +166,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 	char keyless[BMSLEN];
 	char keymore[BMSLEN];
 	char key[BMSLEN];
-	int ij, k, n, sn, rn, den, sp, prey, preyage, chrtstage, preychrt, flag_sp, maxstock_id, i, spmigrate, age_mat, pid;
-	double sp_abund, sum_prop, totrec, totrec2, sp_AgeClassSize;
+	int ij, k, n, sn, rn, den, sp, prey, preyage, chrtstage, preychrt, flag_sp, maxstock_id, i, recdate, spmigrate, age_mat, pid;
+	double sp_abund, sum_prop, totrec, totrecold, sp_AgeClassSize;
 
 	if (!bm->flaggape && !bm->flagchecksize && !bm->flagdietcheck && !bm->fishout && !bm->coming_to_end)
 		return;
@@ -320,15 +311,15 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 				if (flag_sp) {
 					/* Recruitment check */
 					totrec = 0;
-					totrec2 = 0;
+					totrecold = 0;
 					for (k = 0; k < bm->K_num_stocks_per_sp; k++) {
-						totrec += EMBRYO[sp].Larvae[k][expect_id];
-						for(int jj=hist_id; jj<EMBRYO[sp].num_in_queue; jj++)
-							totrec2 += EMBRYO[sp].Larvae[k][jj];
+						totrec += VERTembryo[sp][k];
+						totrecold += VERTembryoOld[sp][k];
+
 					}
-					if (totrec || totrec2) {
-						fprintf(llogfp, "%s has %e (%e + %e prev spawned) larvae in watercolumn - spawndate: %f, settledate: %f (num_in_queue: %d)\n",
-								FunctGroupArray[sp].groupCode, totrec + totrec2, totrec2, totrec, FunctGroupArray[sp].SpawnNow[age_mat], EMBRYO[sp].StartDay[expect_id], EMBRYO[sp].num_in_queue);
+					if (totrec || totrecold) {
+						fprintf(llogfp, "%s has %e (%e + %e old) larvae in watercolumn - spawndate: %d, settledate: %d (wrap: %d)\n",
+								FunctGroupArray[sp].groupCode, totrec + totrecold, totrec, totrecold, Spawn_Now[sp], StartDay[sp], Wrap[sp]);
 					}
 
 					for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
@@ -355,15 +346,23 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 
 					/* Age distribution summary */
 					if (bm->flagagecheck || bm->coming_to_end) {
-						fprintf(llogfp, "Current TofY: %d, AgeDate: %f, SpawnDate: %f, RecruitDate:%f, ageclass_size: %e\n", bm->TofY,
-								EMBRYO[sp].Age_Now[expect_id], FunctGroupArray[sp].SpawnNow[age_mat], EMBRYO[sp].StartDay[current_id], sp_AgeClassSize);
+						recdate = -1;
+						if (!Wrap[sp]) {
+							recdate = StartDay[sp];
+						}
+						if (WrapOld[sp]) {
+							recdate = StartDayOld[sp];
+						}
+
+						fprintf(llogfp, "Current TofY: %d, AgeDate: %d, SpawnDate: %d, RecruitDate:%d (Wrap: %d, WrapOld: %d) ageclass_size: %e\n", bm->TofY,
+								Age_Now[sp], Spawn_Now[sp], recdate, Wrap[sp], WrapOld[sp], sp_AgeClassSize);
 						for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
 							for (i = 0; i < maxstock_id; i++) {
 								sum_prop = 0;
 								fprintf(llogfp, "%s-%d stock: %d", FunctGroupArray[sp].groupCode, n, i);
 								for (k = 0; k < sp_AgeClassSize; k++) {
-									sum_prop += bm->tempPopRatio[i][sp][n][k];
-									fprintf(llogfp, " nc-%d: %e", k, bm->tempPopRatio[i][sp][n][k]);
+									sum_prop += bm->tempVERTpopratio[i][sp][n][k];
+									fprintf(llogfp, " nc-%d: %e", k, bm->tempVERTpopratio[i][sp][n][k]);
 								}
 								fprintf(llogfp, " sumprop: %e\n", sum_prop);
 							}
