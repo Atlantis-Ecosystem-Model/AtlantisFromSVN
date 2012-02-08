@@ -147,7 +147,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 	size = bm->K_num_physiochem + 2 + 1;
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		//if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
+		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
 			// add the totNTracers
 			if (FunctGroupArray[fgIndex].isVertebrate) {
 				size += 1;
@@ -168,7 +168,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 					size++;
 				}
 			}
-		//}
+		}
 	}
 
 	trnamelist = (Namelist *) malloc(size * sizeof(Namelist));
@@ -179,7 +179,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 
 	/* Light adaptation tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		//if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
+		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
 			if (FunctGroupArray[fgIndex].groupType == SM_PHY || FunctGroupArray[fgIndex].groupType == LG_PHY || FunctGroupArray[fgIndex].groupType
 					== MICROPHTYBENTHOS){// || FunctGroupArray[fgIndex].groupType == DINOFLAG) {
 				sprintf(str, "Light_Adaptn_%s", FunctGroupArray[fgIndex].groupCode);
@@ -190,12 +190,12 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].Light_Adaptn_TracerID, 0, 0, 0);
 
 			}
-		//}
+		}
 	}
 
 	/* Add the totN tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		//if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
+		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
 			if (FunctGroupArray[fgIndex].habitatType != EPIFAUNA) {
 
 				switch (FunctGroupArray[fgIndex].groupAgeType) {
@@ -239,25 +239,25 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 
 				}
 			}
-		//}
+		}
 	}
 
 	/* Add the silicon tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		//if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
+		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
 			if (FunctGroupArray[fgIndex].isSiliconDependant) {
 				sprintf(str, "%s_S", FunctGroupArray[fgIndex].name);
 				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].secondNutrientTracerIndex, 0, 1, 1);
 				FunctGroupArray[fgIndex].secondNutrient = X_SiN;
 			}
-		//}
+		}
 	}
 
 	/* The rest of the vertebrate tracers
 	 * Do in this order to the file structure is similar to the original format
 	 */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		//if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
+		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
 			// add the totNTracers
 			if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
 				for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
@@ -266,10 +266,10 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].structNTracers[cohort], 0, 2, 1);
 				}
 			}
-		//}
+		}
 	}
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		//if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
+		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
 			// add the totNTracers
 			if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
 				for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
@@ -278,10 +278,10 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].resNTracers[cohort], 0, 2, 1);
 				}
 			}
-		//}
+		}
 	}
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		//if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
+		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
 			// add the totNTracers
 			if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
 				for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
@@ -290,7 +290,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].NumsTracers[cohort], 0, 3, 1);
 				}
 			}
-		//}
+		}
 	}
 
 	/* add physical and nutrient tracers */
