@@ -2547,13 +2547,13 @@ typedef struct {
 	 * Info about input file
 	 */
 	/*@{*/
-	int fid; /**< netCDF id for temperature input file */
-	int t_did; /**< t dimension id for salinity input file */
-	int b_did; /**< b dimension id for salinity input file */
-	int z_did; /**< z dimension id for salinity input file */
+	int fid; /**< netCDF id for input file */
+	int t_did; /**< t dimension id for input file */
+	int b_did; /**< b dimension id for input file */
+	int z_did; /**< z dimension id for input file */
 
-	int prop_vid; /**< temperature time variable id */
-	int t_vid; /**< salt time variable id */
+	int prop_vid; /**< property variable id */
+	int t_vid; /**< time variable id */
 	long nstep; /**< Number of time steps in file */
 	/*@}*/
 
@@ -2564,6 +2564,10 @@ typedef struct {
 	 */
 	/*@{*/
 	double **dataBuffer; /**< Buffer for data */
+
+	/* Min and max values allowed */
+	double min_value;
+	double max_value;
 /*@}*/
 
 } PhyPropertyData;
