@@ -883,6 +883,14 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 
 	/* Assign uptake */
 	FunctGroupArray[sp_id].uptakeNH[0] = uptakeNH * scale_uptake;
+
+	if(bm->ecotest > 1){
+		if(!_finite(FunctGroupArray[sp_id].uptakeNH[0])){
+			printf("group %s - uptakeNH = %e, scale_uptake = %e, DIN = %e, NH= %e, sp_grow= %e\n",
+					FunctGroupArray[sp_id].groupCode, uptakeNH, scale_uptake, DIN, NH, sp_grow);
+			quit("");
+		}
+	}
 	*spUptakeNO = uptakeNO * scale_uptake;
 	*spUptakeSi = uptakeSi * scale_uptake;
 	*spUptakeFe = uptakeFe * scale_uptake;
