@@ -257,6 +257,17 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 		boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] = gain - loss + boxLayerInfo->NutsProd[wc_id][NH_id]
 				- boxLayerInfo->NutsLost[wc_id][NH_id];
 
+		/* Check the values are finite */
+		if(!_finite(boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex])){
+			printf("boxLayerInfo->DONremin = %e\n", boxLayerInfo->DONremin);
+			printf("FunctGroupArray[LabDetIndex].reminc = %e\n", FunctGroupArray[LabDetIndex].remin);
+			printf("FunctGroupArray[RefDetIndex].remin = %e\n", FunctGroupArray[RefDetIndex].remin);
+			printf("FunctGroupArray[pelagicBactIndex].releaseNH[0] = %e\n", FunctGroupArray[pelagicBactIndex].releaseNH[0]);
+			printf("boxLayerInfo->NutsProd[wc_id][NH_id] = %Le\n",boxLayerInfo->NutsProd[wc_id][NH_id]);
+			printf("boxLayerInfo->NutsLost[wc_id][NH_id] = %Le\n", boxLayerInfo->NutsLost[wc_id][NH_id]);
+			quit("");
+
+		}
 		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][wc_id][DiagnostNH_id] = gain - loss;
 		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][wc_id][DiagnostNH_id] = boxLayerInfo->localWCFlux[NH3_i];
 
@@ -498,10 +509,6 @@ void Oxygen_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int in
 		boxLayerInfo->localWCFlux[Oxygen_i] = -X_ON * (boxLayerInfo->localWCFlux[NH3_i] + boxLayerInfo->localWCFlux[NO3_i]);
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = X_ON * (boxLayerInfo->localWCFlux[NH3_i]
 				+ boxLayerInfo->localWCFlux[NO3_i]);
-
-//		fprintf(bm->logFile, "boxLayerInfo->localWCFlux[NH3_i] = %.20e\n",boxLayerInfo->localWCFlux[NH3_i]);
-//		fprintf(bm->logFile, "boxLayerInfo->localWCFlux[NO3_i] = %.20e\n", boxLayerInfo->localWCFlux[NO3_i]);
-//		 fprintf(bm->logFile, "bm->atEcologyModule->tracerFlux[Oxygen_i] = %.20e\n", boxLayerInfo->localWCFlux[Oxygen_i]);
 
 		break;
 	case SED:
