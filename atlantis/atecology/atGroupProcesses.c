@@ -718,7 +718,8 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
  */
 
 int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	double NH, NO, Si, Fe, IRR, initialBiomass, DL, DR, DFscale, DFphagotroph, DFgrazeTot;
+	double NH, NO, Si, Fe, IRR, initialBiomass, DL, DR, DFscale, DFphagotroph;
+	//double DFgrazeTot; Set but never used.
 	double *tracerArray;
 	int sp, predcase_sp, inv_feed_while_spawn = 1, inv_spawn_now = 0, hab;
 	double inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools
@@ -796,7 +797,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 				}
 			}
 
-			DFgrazeTot = FunctGroupArray[guild].GrazeLive[cohort] * DFscale;
+			//DFgrazeTot = FunctGroupArray[guild].GrazeLive[cohort] * DFscale;
 
 			/* Must modify nutrient stress related lysis of dinoflagellates to take
 			 into account mitigating effects of phagotrophy) - if grazing more than
@@ -884,7 +885,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
  */
 int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	double *tracerArray;
-	double NH, NO, Si, Fe, IRR, PB, DL, DR, O2, hO_SP, potential_PB;
+	double NH, PB, DL, DR, O2, hO_SP, potential_PB;// IRR;
 	double mL_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mL_id];
 
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id])) {
@@ -893,10 +894,7 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 
 		O2 = tracerArray[Oxygen_i];
 		NH = tracerArray[NH3_i];
-		NO = tracerArray[NO3_i];
-		IRR = tracerArray[Light_i];
-		Si = tracerArray[Si_i];
-		Fe = tracerArray[MicroNut_i];
+		//IRR = tracerArray[Light_i];
 		DL = tracerArray[FunctGroupArray[LabDetIndex].totNTracers[0]];
 		DR = tracerArray[FunctGroupArray[RefDetIndex].totNTracers[0]];
 		PB = tracerArray[FunctGroupArray[guild].totNTracers[0]];

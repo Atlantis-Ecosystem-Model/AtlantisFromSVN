@@ -371,7 +371,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	/** Define local variables and data **/
 	double totSp;
 	/* Define biomass names */
-	double DON, NH, NO, O2, IRR, Si, DSi, Fe, DR, DL, DC;
+	double DON, NH, NO, DR, DL;
 
 	/* Define nutrient and primary producer names */
 	double totalBiomass;
@@ -446,18 +446,12 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	for (i = 0; i < bm->ntracer; i++)
 		initialBiomass[i] = boxLayerInfo->localWCTracers[i];
 
-	DC = boxLayerInfo->localWCTracers[FunctGroupArray[CarrionIndex].totNTracers[0]];
 	DL = boxLayerInfo->localWCTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
 	DR = boxLayerInfo->localWCTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
 
 	DON = boxLayerInfo->localWCTracers[DON_i];
 	NH = boxLayerInfo->localWCTracers[NH3_i];
 	NO = boxLayerInfo->localWCTracers[NO3_i];
-	O2 = boxLayerInfo->localWCTracers[Oxygen_i];
-	IRR = boxLayerInfo->localWCTracers[Light_i];
-	Si = boxLayerInfo->localWCTracers[Si_i];
-	DSi = boxLayerInfo->localWCTracers[Det_Si_i];
-	Fe = boxLayerInfo->localWCTracers[MicroNut_i];
 
 	/* Initialise the invert properties */
 	Init_Invert_Properties(bm);
@@ -1273,7 +1267,7 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 	/** Define local variables and data **/
 	int cohort;
 	/* Define biomass names */
-	double DON, NH, NO, O2, IRR, Si, DSi, Fe;
+	double DON, NH, NO;
 
 	/* Define nutrient and primary producer names */
 	double DIN;
@@ -1329,11 +1323,6 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 	DON = boxLayerInfo->localSEDTracers[DON_i];
 	NH = boxLayerInfo->localSEDTracers[NH3_i];
 	NO = boxLayerInfo->localSEDTracers[NO3_i];
-	O2 = boxLayerInfo->localSEDTracers[Oxygen_i];
-	IRR = boxLayerInfo->localSEDTracers[Light_i];
-	Si = boxLayerInfo->localSEDTracers[Si_i];
-	DSi = boxLayerInfo->localSEDTracers[Det_Si_i];
-	Fe = boxLayerInfo->localSEDTracers[MicroNut_i];
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].habitatType == SED && (FunctGroupArray[guild].groupType

@@ -1981,8 +1981,9 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	int fgIndex;
 	int ij, k, day_part, pid, layerk, diffdeep, totaldeep, sp, flagsp, migij, sp_ddepend_move, sp_geo_move, spmigrate, cohort, do_debug;
-	double amt, sumnz1, sumnz2, current_enviro, min_temp_sp, max_temp_sp, min_spawntemp_sp, max_spawntemp_sp, migperiod, FSM_sp, FSMG_sp, migtime,
-			oldden, migbiom, migbiom_basic, FSMG_grow, origamt, totamt, min_O2_sp, min_salt_sp, max_salt_sp, min_spawnsalt_sp, max_spawnsalt_sp;
+	double amt, sumnz1, sumnz2, current_enviro, min_temp_sp, max_temp_sp, migperiod, FSM_sp, FSMG_sp, migtime,
+			migbiom, migbiom_basic, FSMG_grow, origamt, totamt, min_O2_sp, min_salt_sp, max_salt_sp;
+	//double min_spawnsalt_sp, max_spawnsalt_sp, min_spawntemp_sp, max_spawntemp_sp; - TODO: Shouldn't these be used?
 	double migtemp = 86400.0 / dt;
 	int maxdeep = bm->wcnz;
 	int qrt = bm->QofY;
@@ -2048,12 +2049,12 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 				sp_ddepend_move = (int) (FunctGroupArray[sp].speciesParams[ddepend_move_id]);
 				min_temp_sp = FunctGroupArray[sp].speciesParams[min_move_temp_id];
 				max_temp_sp = FunctGroupArray[sp].speciesParams[max_move_temp_id];
-				min_spawntemp_sp = FunctGroupArray[sp].speciesParams[min_spawn_temp_id];
-				max_spawntemp_sp = FunctGroupArray[sp].speciesParams[max_spawn_temp_id];
+				//min_spawntemp_sp = FunctGroupArray[sp].speciesParams[min_spawn_temp_id];
+				//max_spawntemp_sp = FunctGroupArray[sp].speciesParams[max_spawn_temp_id];
 				min_salt_sp = FunctGroupArray[sp].speciesParams[min_move_salt_id];
 				max_salt_sp = FunctGroupArray[sp].speciesParams[max_move_salt_id];
-				min_spawnsalt_sp = FunctGroupArray[sp].speciesParams[min_spawn_salt_id];
-				max_spawnsalt_sp = FunctGroupArray[sp].speciesParams[max_spawn_salt_id];
+				//min_spawnsalt_sp = FunctGroupArray[sp].speciesParams[min_spawn_salt_id];
+				//max_spawnsalt_sp = FunctGroupArray[sp].speciesParams[max_spawn_salt_id];
 				min_O2_sp = FunctGroupArray[sp].speciesParams[min_O2_id];
 
 				spmigrate = (int) (FunctGroupArray[fgIndex].speciesParams[num_migrate_id]);
@@ -2145,7 +2146,6 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 								/* Migrants coming in all years after the first year are
 								 based on populations that migrated out of the model domain previously,
 								 otherwise use in KMIGa (set up in biolsetup) */
-								oldden = totboxden[invert_biosum];
 								migbiom_basic = Migration[sp][migij][cohort][DEN_id] / (1.0 + k_migslow * (migperiod * migtemp - 1.0));
 								Migration[sp][migij][cohort][DEN_id] -= migbiom_basic;
 

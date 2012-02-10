@@ -1250,9 +1250,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	int totnum = bm->K_num_tot_sp + 1; // The +1 is for DIN
 	int nstock = bm->K_num_stocks_per_sp;
 	double sp_abund, diffs, sumstock, regtot;
-	double reScaleValue = 0;
 	int fgIndex, cohort, localised_recruit;
-  int vertebratesActive = FALSE;
+	int vertebratesActive = FALSE;
 
 	/* Initialise size spectra parameters */
 	bm->smallID = -1;
@@ -1658,7 +1657,6 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 						 */
 						diffs = fabs(sumstock - 1);
 						if (diffs > buffer_rounding) {
-							reScaleValue = 1.0 / (sumstock + small_num);
 							for (ij = 0; ij < bm->nbox; ij++) {
 								if (bm->boxes[ij].type != BOUNDARY) {
 									stock_id = bm->stock_struct[ij][sp] - 1;
@@ -1915,9 +1913,9 @@ void Check_Input_Data(MSEBoxModel *bm) {
  *
  */
 void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
-	int totalNumberVars, totalNumberDiagVars, totalNumberDynVars;
+	int totalNumberDiagVars, totalNumberDynVars;
 
-	totalNumberVars = 2 * numwcvar + numepivar + numdiagvar + numfstatvar;
+	//totalNumberVars = 2 * numwcvar + numepivar + numdiagvar + numfstatvar;
 	totalNumberDynVars = 2 * numwcvar + numepivar;
 	totalNumberDiagVars = numdiagvar + numfstatvar;
 
@@ -2732,7 +2730,6 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm) {
 	FILE *fp;
 	char netcdfFileName[BMSLEN];
 	int localised_recruit;
-	int expectedSize;
 	long n;
 	int numRunYears = ceil(bm->tstop / 86400) / 365.0 + 1;
 
@@ -2785,8 +2782,6 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm) {
 		ncdiminq(fid, t_id, NULL, &n);
 		bm->larvalYears = n;
 		printf("bm->larvalYears = %d\n", bm->larvalYears);
-
-		expectedSize = bm->larvalYears * bm->nbox * bm->nbox;
 
 		start[0] = 0;
 		start[1] = 0;

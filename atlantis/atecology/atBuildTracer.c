@@ -421,7 +421,6 @@ void Ecology_Allocate_Diag_Arrays(MSEBoxModel *bm) {
 	int b, i;
 	int fgIndex;
 	int size = 9; // Invertebrates.
-	int totalNumberDiagVars;
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		// add the totNTracers
@@ -437,7 +436,6 @@ void Ecology_Allocate_Diag_Arrays(MSEBoxModel *bm) {
 	}
 
 	bm->ndiag = size;
-	totalNumberDiagVars = bm->ndiag + bm->nfstat;
 
 	/* Allocate memory for diagnostics */
 	//    /bm->diagnost = (double **)alloc2d(bm->ndiag,bm->nbox);

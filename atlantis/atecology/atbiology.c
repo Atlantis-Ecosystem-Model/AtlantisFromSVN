@@ -263,7 +263,7 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
 static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
 	int ij, FlagModel, k, oceanic_only, stopij;
 	double midpoint = pBox->inside.y;
-	double sedC, ratioC, next_cell_depth;
+	double sedC, ratioC;
 	int maxdeep = bm->wcnz;
 	int totaldeep = pBox->nz;
 	int numwclayer = pBox->nz; /* Number of cells in WC */
@@ -357,7 +357,6 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	/** Process layers **/
 	Susp_Sed = 1.0;
 	cell_depth = 0.0;
-	next_cell_depth = cell_depth - pBox->dz[numwclayer - 1];
 
 	/** First, process water column layers not in contact with sediment: **/
 	/* From top cell to the second last cell in WC */
@@ -398,7 +397,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 			Susp_Sed = pBox->stress * pBox->area / bm->cell_vol;
 
 		/* Run Adaptive Difference Method */
-		Adapt_Diff_Method(bm, 1, dt, boxLayerInfo, llogfp);
+		Adapt_Diff_Method(bm, FlagModel, dt, boxLayerInfo, llogfp);
 
 		/* Spawning */
 		Vertebrate_Reproduction(bm, ij, maxdeep, totaldeep, numwclayer, boxLayerInfo->localWCTracers, llogfp);
@@ -449,7 +448,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 			current_layer_sed = ij;
 
 			/* Run Adaptive Difference Method */
-			Adapt_Diff_Method(bm, 2, dt, boxLayerInfo, llogfp);
+			Adapt_Diff_Method(bm, FlagModel, dt, boxLayerInfo, llogfp);
 
 			/* Transfer all of the values back to the final locations */
 			for (k = 0; k < numwcvar; k++)
@@ -539,7 +538,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 		}
 
 		/* Run Adaptive Difference Method */
-		Adapt_Diff_Method(bm, 3, dt, boxLayerInfo, llogfp);
+		Adapt_Diff_Method(bm, FlagModel, dt, boxLayerInfo, llogfp);
 
 		/* Spawning */
 		Vertebrate_Reproduction(bm, 0, maxdeep, totaldeep, numwclayer, boxLayerInfo->localWCTracers, llogfp);
@@ -982,8 +981,8 @@ static void Integrate_Diag_Variables(MSEBoxModel *bm, double *tracerArray, doubl
  *
  */
 static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLayerValues *boxLayerInfo, FILE *llogfp) {
-	double dtsz = 0, time_left = 0, old_time_left = 0;
-	double dzz = 0, numsec = 86400.0;
+	double dtsz, time_left;
+	double dzz, numsec = 86400.0;
 	int i;
 
 	if (verbose > 1) {
@@ -994,7 +993,6 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 	/* Initialize adaptive time step dtsz, time_left*/
 	dtsz = tsz;
 	time_left = dtsz;
-	old_time_left = time_left;
 
 	/* Assign initial values to local vectors in EcologyModule and check the tracer values.
 	 * This set the bm->atEcologyModule tracer array to the tracer values stored in the
@@ -1074,8 +1072,6 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 			Integrate_Tracer_Variables(bm, boxLayerInfo->localEPITracers, boxLayerInfo->localEPIFlux, bm->nepi, 2 * bm->ntracer, tsz, dtsz, llogfp);
 			break;
 		}
-
-
 
 		/** Diagnostic integration **/
 		Integrate_Diag_Variables(bm, boxLayerInfo->localDiagTracers, boxLayerInfo->localDiagFlux, numdiagvar, 0, tsz, dtsz);

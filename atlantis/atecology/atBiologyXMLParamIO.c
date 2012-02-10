@@ -2511,12 +2511,10 @@ void Read_Invading_Species_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
  *
  */
 int Read_Biology_Parameters(MSEBoxModel *bm, char *filename) {
-	FILE *infile;
 	xmlDocPtr inputDoc;
 	int guild, sp;
 
 	inputDoc = xmlReadFile(filename, NULL, 0);
-	infile = NULL;
 	/** Flags and switches ******************/
 
 	/* Flags and switches determining set-up and recording */

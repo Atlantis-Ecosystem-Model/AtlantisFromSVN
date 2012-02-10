@@ -800,13 +800,10 @@ static void Print_EATINGinfo_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int
 void Print_Eat_Diagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, HABITAT_TYPES habitatType, int diagType) {
 	int sp;
 	void (*fp)(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, HABITAT_TYPES habitatType) = NULL; // Function pointer
-	void (*vertfp)(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, HABITAT_TYPES habitatType) = NULL; // Function pointer
-	vertfp = NULL;
 
 	switch (diagType) {
 	case 0:
 		fp = Print_PreyInfo_Value;
-		vertfp = Print_VertPreyInfo_Value;
 		fprintf(logfp, "Prey info values\n");
 		break;
 	case 1:

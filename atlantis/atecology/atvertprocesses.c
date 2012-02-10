@@ -322,7 +322,7 @@ double Ecology_Spawn(int species, double KSPA_SP, double FSP_SP, double SN, doub
 void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 	int ij, k, stock_id, diff, relk, sp, cohort, age_mat, sn, rn, den, maxstock, need_update, sp_mignum, fished_chrt, juv_mig_status, adult_mig_status, wk,
 			do_debug, pred;
-	double dennow, denup, snnow, rnnow, totsum, nextden, sp_AgeSize, sp_AgeClassSize, oldden, oldSN, oldRN, finalmig, avgsn, avgrn, totmig;
+	double dennow, denup, snnow, rnnow, nextden, sp_AgeSize, oldden, oldSN, oldRN, finalmig, avgsn, avgrn, totmig;
 	double *tot_new_mat;
 	double *totprop_mig;
 	double totalDen = 0.0;
@@ -339,7 +339,6 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 		if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].isVertebrate == TRUE) {
 
 			need_update = (int) (FunctGroupArray[sp].speciesParams[need_matupdate_id]);
-			sp_AgeClassSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
 			sp_AgeSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
 			maxstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
 			sp_mignum = (int) (FunctGroupArray[sp].speciesParams[num_migrate_id]);
@@ -537,7 +536,6 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 				}
 
 				/* Apply newly mature individuals accordingly */
-				totsum = 0;
 				for (cohort = 1; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 
 					sn = FunctGroupArray[sp].structNTracers[cohort];
@@ -992,14 +990,11 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, double SN, 
  */
 void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *availcatch, double ***SP, FILE *llogfp) {
 	double eatthis, step1, catch_available;
-	int prey, preyage, boxin, chrtstage, preychrt, fleet;
+	int prey, preyage, chrtstage, preychrt, fleet;
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 		fprintf(llogfp, "Avail_Catch parameters: guildcase = %d, chrt = %d, SN = %.20e\n", guildcase, chrt, SN);
 	}
-
-	boxin = bm->current_box;
-
 	catch_available = 0.0;
 
 	/* Get the cohort value = either adult or juv depending on the maturity age of the group */
@@ -1559,12 +1554,12 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
  */
 void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, int nz, double *localWCTracers, FILE *llogfp) {
 
-	int Dayj, cohort, num_cohorts, species, flagSP, recruit_sp, spmig, ij, migi, sp_active, layerk, diffdeep, k, i, sp_need_update, need_update, fished_chrt,
+	int Dayj, cohort, num_cohorts, species, flagSP, recruit_sp, spmig, ij, migi, sp_active, layerk, diffdeep, k, i, need_update, fished_chrt,
 			flagdem, localised_recruit, flagmother, stock_id, maxstock_id, do_debug, nc, this_none_left, last_none_left, diff, relk, pid, recruit_outside,
 			envforceid, tsrecruitid, vids, vidr, vidd, age_mat, need_recupdate, sp_ddepend_move, senesce_on, recruiting_now, need_matupdate, spmigrate,
 			ok_to_go_on, sp_q10eff, juv_mig_status, adult_mig_status, update_as_normal, migstock_id, mxk, allowed_to_spawn;
 	double TotSpawn, lostden, dennow, CHLa, KSPA_sp, FSP_sp, enviro_force, coming_SPden, BHalpha_sp, temprec = 0, BHbeta_sp, KWSR_sp, KWRR_sp, recover_mult_sp,
-			recover_start_sp, PP_sp, sp_log_mult, p_ageup = 0, recruitSPden, recruitSPsn, recruitSPrn, plankton, step1, step2, KDENR_sp, sumnzj1, sumnzj2,
+			recover_start_sp, PP_sp, sp_log_mult, p_ageup = 0, recruitSPden, plankton, step1, step2, KDENR_sp, sumnzj1, sumnzj2,
 			vertdistrib, temp_sensitive_sp, yoysum = 0, Ralpha_sp, Rbeta_sp, starting_num, new_num, sp_AgeSize, mignum, MigIndSpawn, amt, mignum_actual,
 			sp_AgeClassSize, min_spawntemp_sp, max_spawntemp_sp, li_a, li_b, wi, w_on_a, li, Wgt;
 
@@ -1626,8 +1621,6 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 		}
 	}
 
-	recruitSPsn = 0;
-	recruitSPrn = 0;
 	recruitSPden = 0;
 
 	for (species = 0; species < bm->K_num_tot_sp; species++) {
@@ -1663,7 +1656,6 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 			Rbeta_sp = FunctGroupArray[species].speciesParams[Rbeta_id];
 			sp_AgeClassSize = FunctGroupArray[species].speciesParams[AgeClassSize_id];
 			sp_AgeSize = FunctGroupArray[species].speciesParams[AgeClassSize_id];
-			sp_need_update = (int) (FunctGroupArray[species].speciesParams[need_update_id]);
 			flagdem = (int) (FunctGroupArray[species].speciesParams[flagdem_id]);
 			localised_recruit = (int) (FunctGroupArray[species].speciesParams[flaglocalrecruit_id]);
 			flagmother = (int) (FunctGroupArray[species].speciesParams[flagmother_id]);
@@ -1700,8 +1692,6 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 				recruiting_now = 0;
 				shiftVERTON[species] = 0;
-				recruitSPsn = 0.0;
-				recruitSPrn = 0.0;
 				recruitSPden = 0.0;
 
 				/** Spawning **/
@@ -3220,14 +3210,9 @@ static void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_
  *
  */
 static void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp) {
-	int ij, k, stock_id, diff, relk, cohort, age_mat, den, maxstock, sp_mignum;
-	double sp_AgeSize, sp_AgeClassSize;
+	int ij, k, stock_id, diff, relk, cohort, den, maxstock;
 
-	sp_AgeClassSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
-	sp_AgeSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
 	maxstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
-	sp_mignum = (int) (FunctGroupArray[sp].speciesParams[num_migrate_id]);
-	age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
 
 	/* Initialise */
 	for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
@@ -3414,13 +3399,11 @@ static void Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double S
  */
 static void Partition_Grazed_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double availcatch, double grazedcatch, double ***SP, FILE *llogfp) {
 	double ratio, eatthis, step1;
-	int prey, preyage, boxin, chrtstage, preychrt, fleet;
+	int prey, preyage, chrtstage, preychrt, fleet;
 	double ratioA;
 	// If something has gone wrong with the grazing term don't go any further here
 	if (grazedcatch < 0)
 		return;
-
-	boxin = bm->current_box;
 
 	/* Get the cohort value = either adult or juv depending on the maturity age of the group */
 	chrtstage = Get_Cohort_Stage(bm, guildcase, chrt);

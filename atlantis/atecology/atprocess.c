@@ -322,7 +322,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	int preyID;
 	int i = 0;
 	int habitat;
-	long double living_prey = 0, tot_prey = 0, living_prey_sq = 0, tot_prey_sq = 0, labdet = 0, refdet = 0, CLEAR = 0, step1 = 0, plant_prey = 0, graze_live = 0;
+	long double living_prey, tot_prey, living_prey_sq,  labdet, refdet, CLEAR, step1, plant_prey, graze_live;
+	//long double tot_prey_sq;
 	char code[100];
 
 	/* Added so we can compare old and new log files */
@@ -417,14 +418,14 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	// fprintf(llogfp, "living_prey = %e\n", living_prey);
 	//	if(sp_id == 3 && cohort == 3)
 	//		quit("");
-	//    printf("living_prey = %.14e\n", living_prey);
+	//    printf("living	_prey = %.14e\n", living_prey);
 	//    printf("plant_prey = %.14e\n", plant_prey);
 	//    printf("labdet = %.14e\n", labdet);
 	//    printf("refdet = %.14e\n", refdet);
 	//    printf("tot_prey = %.14e\n", tot_prey);
 
 	tot_prey = living_prey + plant_prey + labdet + refdet + small_num;
-	tot_prey_sq = living_prey_sq + (plant_prey * plant_prey) + (labdet * labdet) + (refdet * refdet);
+	//tot_prey_sq = living_prey_sq + (plant_prey * plant_prey) + (labdet * labdet) + (refdet * refdet);
 
 	switch (flagcase) {
 	case eat_holling2:

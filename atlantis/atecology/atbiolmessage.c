@@ -1482,7 +1482,7 @@ FILE * Init_Migration_File(MSEBoxModel *bm)
 void Write_Migration_File(FILE *fid, MSEBoxModel *bm)
 {
 	double sum, dynsn, dynrn, numsSum, rnSum, snSum;
-    int sp, n, i, pid, spmigrate, age_mat;
+    int sp, n, i, spmigrate;
 
     /* Write time */
     fprintf(fid,"%e", bm->dayt);
@@ -1498,12 +1498,7 @@ void Write_Migration_File(FILE *fid, MSEBoxModel *bm)
            		rnSum = 0;
            		snSum = 0;
            		if(FunctGroupArray[sp].isVertebrate == TRUE){
-           			age_mat = (int)(FunctGroupArray[sp].speciesParams[age_mat_id]);
 					for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
-						if( n < age_mat )
-							pid = 0;
-						else
-							pid = 1;
 
 						dynsn = Migration[sp][i][n][SN_id];
 						dynrn = Migration[sp][i][n][RN_id];
