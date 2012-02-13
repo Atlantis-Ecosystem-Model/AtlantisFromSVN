@@ -316,9 +316,10 @@ double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord) {
  *
  **/
 void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt) {
-	double prop_light = 1;
+	//double prop_light = 1;
 	double prop_done = 1 - timeleft;
-	double latitude, calendar_day, P, D, D_in_sec, prop_day_light, min_prop_day, max_prop_day, diff_to_max, diff_to_min;
+	double step_prop = modeldt/86400.0;
+	double latitude, calendar_day, P, D, D_in_sec, prop_day_light, min_prop_day, max_prop_day;//, diff_to_max, diff_to_min;
 	int b;
 	double x;
 
@@ -351,30 +352,64 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
 		min_prop_day = 0.5 - 0.5 * prop_day_light; // Sunrise
 		max_prop_day = 0.5 + 0.5 * prop_day_light; // Sunset
 
-		if (prop_done > max_prop_day) {
-			/* Daylight already expired for this 24 hr period */
-			bm->boxes[b].prop_light_time = 0.0;
-		} else if (prop_done >= min_prop_day) {
-			/* Starting within daylight hours */
-			diff_to_max = max_prop_day - prop_done;
-			if(diff_to_max < 0)
-				bm->boxes[b].prop_light_time = 0.0;
-			else
-				bm->boxes[b].prop_light_time = min(1.0,(modeldt / 86400.0));
-		} else {
-			/* Starting before daybreak - add on one timstep and then see
-			 how much of that is happening after daybreak
-			 */
-			diff_to_min = prop_done + (modeldt / 86400.0) - min_prop_day;
-			if (min_prop_day < 0)
-				bm->boxes[b].prop_light_time = 0.0;
-			else {
-				prop_light = diff_to_min / (modeldt / 86400.0);
-				bm->boxes[b].prop_light_time = prop_light;
-			}
+		if(prop_done < min_prop_day){
+			bm->boxes[b].prop_light_time  = prop_done + step_prop - min_prop_day;
+		}else{
+			bm->boxes[b].prop_light_time  = max_prop_day - prop_done;
 		}
-		//fprintf(bm->logFile, "bm->boxes[b].prop_light_time = %.20e\n", bm->boxes[b].prop_light_time);
+
+		/* Check we haven't exceeded any of our bounds */
+		if(bm->boxes[b].prop_light_time > step_prop)
+			bm->boxes[b].prop_light_time = step_prop;
+		if(bm->boxes[b].prop_light_time < 0)
+			bm->boxes[b].prop_light_time = 0;
+		if(bm->boxes[b].prop_light_time > prop_day_light)
+			bm->boxes[b].prop_light_time = prop_day_light;
+
+
+//			if(prop_done > max_prop_day){
+//				bm->boxes[b].prop_light_time = 0.0;
+//			}
+//			else if(prop_done < min_prop_day){
+//				/* day starts in the dark. Work out how much will include light */
+//				step_end = prop_done + (modeldt / 86400.0);
+//				if(step_end > max_prop_day){
+//					/* If this timestep ends after sunset*/
+//					bm->boxes[b].prop_light_time = step_end - min_prop_day;
+//				}else{
+//
+//				}
+//			}
+//			if (prop_day_light == 0 || prop_done > max_prop_day) {
+//				/* Daylight already expired for this 24 hr period */
+//				bm->boxes[b].prop_light_time = 0.0;
+//			} else if (prop_done >= min_prop_day) {
+//				/* Starting within daylight hours */
+//				diff_to_max = max_prop_day - prop_done;
+//				if(diff_to_max < 0)
+//					diff_to_max = 0;
+//				bm->boxes[b].prop_light_time = diff_to_max;
+////				if(diff_to_max < 0)
+////					bm->boxes[b].prop_light_time = 0.0;
+////				else
+////					bm->boxes[b].prop_light_time = min(1.0,(modeldt / 86400.0));
+//			} else {
+//				/* Starting before daybreak - add on one time step and then see
+//				 how much of that is happening after daybreak
+//				 */
+//				fprintf(bm->logFile, "lalal\n");
+//				diff_to_min = prop_done + (modeldt / 86400.0) - min_prop_day;
+//				if (min_prop_day < 0)
+//					bm->boxes[b].prop_light_time = 0.0;
+//				else {
+//					prop_light = diff_to_min / (modeldt / 86400.0);
+//					bm->boxes[b].prop_light_time = prop_light;
+//				}
+//			}
+		//fprintf(bm->logFile, "D = %e, bm->boxes[%d].prop_light_time = %.20e\n", D, b, bm->boxes[b].prop_light_time);
+
 	}
+	//abort();
 	return;
 }
 
