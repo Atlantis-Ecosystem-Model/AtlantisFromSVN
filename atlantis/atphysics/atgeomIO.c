@@ -697,6 +697,11 @@ void parseProjectionString(MSEBoxModel *bm, FILE *fp)
 	 if(buf == NULL )
 		 quit("Box Model Projection format is incorrect.\n The format must be like: \nprojection proj=aec lon_0=134. lat_1=-36. lat_2=-18. x_0=3000000. y_0=6000000\n");
 
+	 /* Make sure the projction isn't longlat*/
+
+	 if(strstr(buf, "longlat") != NULL){
+		 quit("Box Model Projection contains co-ordinates that are geographic. Your bgm file should contain projected values that are in meters.");
+	 }
 	 count = parseline(buf, (char **)str, 20);
 
 	 bm->projection = mpInitialise(count, (char **)str);
