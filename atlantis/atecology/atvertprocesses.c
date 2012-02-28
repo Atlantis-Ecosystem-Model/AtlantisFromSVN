@@ -3253,7 +3253,7 @@ static void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp) {
 						if(!_finite(AGE_stock_struct_prop[sp][cohort][k])){
 							fprintf(stderr, "AGE_stock_struct_prop[%s][%d][%d] is nan\n", FunctGroupArray[sp].groupCode, cohort, k);
 							fprintf(stderr, "bm->boxes[%d].tr[%d][%d] = %e\n", ij, k, den, bm->boxes[ij].tr[k][den]);
-							quit("");
+							quit("ERROR\n");
 						}
 					}
 
@@ -3290,7 +3290,7 @@ static void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp) {
 				if(!_finite(AGE_stock_struct_prop[sp][cohort][k])){
 					fprintf(stderr, "totden[%d][%d] = %e\n", sp, cohort, totden[sp][cohort]);
 					fprintf(stderr, "AGE_stock_struct_prop[%s][%d][%d] is nan\n", FunctGroupArray[sp].groupCode, cohort, k);
-					quit("");
+					quit("ERROR\n");
 				}
 			}
 		}

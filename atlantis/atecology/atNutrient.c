@@ -265,7 +265,7 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 			printf("FunctGroupArray[pelagicBactIndex].releaseNH[0] = %e\n", FunctGroupArray[pelagicBactIndex].releaseNH[0]);
 			printf("boxLayerInfo->NutsProd[wc_id][NH_id] = %Le\n",boxLayerInfo->NutsProd[wc_id][NH_id]);
 			printf("boxLayerInfo->NutsLost[wc_id][NH_id] = %Le\n", boxLayerInfo->NutsLost[wc_id][NH_id]);
-			quit("");
+			quit("ERROR: NH3 flux is infinite\n");
 
 		}
 		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][wc_id][DiagnostNH_id] = gain - loss;

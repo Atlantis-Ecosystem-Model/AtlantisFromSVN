@@ -285,7 +285,6 @@ int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday) {
 	if (bm->lim_sun_hours)
 		Calculate_Prop_Light_Time(bm, timeleft, modeldt);
 
-	// quit("");
 	return daytime;
 }
 
@@ -409,7 +408,6 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
 		//fprintf(bm->logFile, "D = %e, bm->boxes[%d].prop_light_time = %.20e\n", D, b, bm->boxes[b].prop_light_time);
 
 	}
-	//abort();
 	return;
 }
 

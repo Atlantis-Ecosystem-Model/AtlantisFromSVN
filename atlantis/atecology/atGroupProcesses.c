@@ -436,7 +436,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 					if(!_finite(boxLayerInfo->NutsLost[wc_id][NH_id])){
 						printf("wcLayerThick = %e\n", wcLayerThick);
 						printf("FunctGroupArray[guild].uptakeNH[cohort] = %e\n", FunctGroupArray[guild].uptakeNH[cohort]);
-						quit("");
+						quit("ERROR: uptakeNH is finite\n");
 
 					}
 				}
@@ -816,7 +816,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			if(bm->ecotest > 1){
 				if(!_finite(boxLayerInfo->NutsLost[wc_id][NH_id])){
 					printf("FunctGroupArray[guild].uptakeNH[cohort] = %e\n", FunctGroupArray[guild].uptakeNH[cohort]);
-					quit("");
+					quit("ERROR - updateNH is infinite\n");
 
 				}
 			}
@@ -885,7 +885,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
  */
 int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	double *tracerArray;
-	double NH, PB, DL, DR, O2, hO_SP, potential_PB;// IRR;
+	double NH, PB, DL, DR, O2, hO_SP, potential_PB;
 	double mL_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mL_id];
 
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id])) {
@@ -894,7 +894,6 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 
 		O2 = tracerArray[Oxygen_i];
 		NH = tracerArray[NH3_i];
-		//IRR = tracerArray[Light_i];
 		DL = tracerArray[FunctGroupArray[LabDetIndex].totNTracers[0]];
 		DR = tracerArray[FunctGroupArray[RefDetIndex].totNTracers[0]];
 		PB = tracerArray[FunctGroupArray[guild].totNTracers[0]];
@@ -1094,7 +1093,8 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 				FunctGroupArray[guild].speciesParams[mD_id]);
 
 		if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
-			fprintf(llogfp, "EpibenthicInvert process: hO_SP = %e, Crwd_Effect = %e, low = %e, area_hab = %e, sat = %e, thresh = %e\n", hO_SP, Crwd_Effect,
+			fprintf(llogfp, "EpibenthicInvert process: %s - hO_SP = %e, Crwd_Effect = %e, low = %e, area_hab = %e, sat = %e, thresh = %e\n",
+					FunctGroupArray[guild].groupCode, hO_SP, Crwd_Effect,
 					FunctGroupArray[guild].speciesParams[low_id], area_hab, FunctGroupArray[guild].speciesParams[sat_id],
 					FunctGroupArray[guild].speciesParams[thresh_id]);
 
@@ -1171,8 +1171,8 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 
 		if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
 			Print_Eat_Diagnostics(bm, logfp, guild, habitatType, 1);
-			fprintf(llogfp, "Epibenthic_Invert_Process outcome DetritusProd[sed_id][DLdet_id = %.20Le, NutsProd[sed_id][NH_id] = %.20Le\n",
-					boxLayerInfo->DetritusProd[sed_id][DLdet_id], boxLayerInfo->NutsProd[sed_id][NH_id]);
+			fprintf(llogfp, "Epibenthic_Invert_Process outcome %s DetritusProd[sed_id][DLdet_id = %.20Le, NutsProd[sed_id][NH_id] = %.20Le\n",
+					FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[sed_id][DLdet_id], boxLayerInfo->NutsProd[sed_id][NH_id]);
 		}
 
 	} else {
@@ -1292,11 +1292,12 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 		Update_Detritus(bm, boxLayerInfo, EPIFAUNA, guild, guild, cohort);
 		/* Diagnostic information storage */
 		Update_Debug_Info(bm, boxLayerInfo, EPIFAUNA, guild, cohort);
-	}
-	if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
-		Print_Eat_Diagnostics(bm, logfp, guild, habitatType, 1);
-		fprintf(llogfp, "Sediment_Epi_Other_Process outcome DetritusProd[sed_id][DLdet_id = %.20Le, NutsProd[sed_id][NH_id] = %.20Le\n",
-				boxLayerInfo->DetritusProd[sed_id][DLdet_id], boxLayerInfo->NutsProd[sed_id][NH_id]);
+
+		if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
+			Print_Eat_Diagnostics(bm, logfp, guild, habitatType, 1);
+			fprintf(llogfp, "Sediment_Epi_Other_Process outcome %s DetritusProd[sed_id][DLdet_id = %.20Le, NutsProd[sed_id][NH_id] = %.20Le\n",
+					FunctGroupArray[guild].groupCode, boxLayerInfo->DetritusProd[sed_id][DLdet_id], boxLayerInfo->NutsProd[sed_id][NH_id]);
+		}
 	}
 
 	/* reset planktonic groups */

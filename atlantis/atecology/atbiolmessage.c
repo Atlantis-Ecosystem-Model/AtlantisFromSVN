@@ -359,8 +359,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 							} else {
 								bm->reg_prop[sp][nreg] += biomass;
 							}
-							//						fprintf(llogfp, "SED %s in %d-%d contribs %.16f to totbiom: %e\n", FunctGroupArray[sp].groupCode, ij, k, biomass,
-							//									bm->totbiom[sp]);
+							//fprintf(llogfp, "SED %s in %d-%d contribs %.16f to totbiom: %e\n", FunctGroupArray[sp].groupCode, ij, k, biomass, bm->totbiom[sp]);
 						}
 						break;
 
@@ -393,8 +392,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 						}
 					}
 
-					//				fprintf(llogfp, "EPI %s in %d-%d contribs %.16f to totbiom: %e\n", FunctGroupArray[sp].groupCode, ij, k, biomass,
-					//																																		bm->totbiom[sp]);
+					//fprintf(llogfp, "EPI %s in %d-%d contribs %.16f to totbiom: %e\n", FunctGroupArray[sp].groupCode, ij, k, biomass, bm->totbiom[sp]);
 					break;
 
 				}
@@ -539,7 +537,6 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 
 		// output1DArray(llogfp, bm->totbiom, bm->K_num_tot_sp+1, "- after tracers added bm->totbiom");
 		//        output2DArray(llogfp, bm->reg_prop, bm->K_num_reg, bm->K_num_tot_sp+1, "bm->reg_prop");
-		//        quit("");
 
 
 		//output1DArray(llogfp, bm->totbiom, bm->K_num_tot_sp+1, "- after tracers added bm->totbiom");
@@ -595,7 +592,6 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 			    if (bm->t >= bm->tsumoutnext && bm->t > 0 && bm->TofY != 0){
 					 /* Added for 2-03-2011 For Gary Griffith to enable advanced analysis */
 					if (flagstockout != 2){
-						fprintf(stderr, "tsumout t = %e\n", bm->t);
 						Write_Biomass(bm);
 					}
 				}

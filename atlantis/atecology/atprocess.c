@@ -300,9 +300,13 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 			*living_prey_sq += (EATINGinfo[preyGuildID][habitat] * EATINGinfo[preyGuildID][habitat]);
 
 		}
+//
+//		if((strcmp(FunctGroupArray[predatorGuildID].groupCode, "FDB") == 0)  && prey_eat > 0)// && preyGuildID != DRguild_id && preyGuildID != DLguild_id))
+//			fprintf(llogfp, "%d after %s - living_prey = %.20Le, plant_prey = %.20Le, prey_eat = %Le, prey_avail = %Le, biomass = %e, eatingInfo = %.20e\n",
+//					habitat, FunctGroupArray[preyGuildID].groupCode, *living_prey, *plant_prey, prey_eat, prey_avail, spPREYinfo[preyGuildID][habitat], EATINGinfo[preyGuildID][habitat]);
 
-		//		if(predatorGuildID == PWNguild_id && prey_eat > 0 && preyGuildID != DRguild_id && preyGuildID != DLguild_id)
-		//		//if(preyGuildID != DRguild_id && preyGuildID != DLguild_id)
+
+				//if(preyGuildID != DRguild_id && preyGuildID != DLguild_id)
 //					fprintf(llogfp, "after %s - living_prey = %e, plant_prey = %e, prey_eat = %e, prey_avail = %e, biomass = %e, habitat = %d\n",
 //							FunctGroupArray[preyGuildID].groupCode, *living_prey, *plant_prey, prey_eat, prey_avail, spPREYinfo[preyGuildID][habitat], habitat);
 	}
@@ -338,7 +342,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 				"EAT parameters: flagcase = %d, sp_id = %s, cohort = %d, sp = %.20e, C_sp = %.20e, mum_sp = %.20e, KL_sp = %.20e, KU_sp = %.20e, vl_sp = %.20e, ht_sp = %.20e, E1_sp = %.20e, E2_sp = %.20e, EDL_sp = %.20e, EDR_sp = %.20e, sp_feed_while_spawn = %d,  sp_spawn_now = %d, chrt_mat = %.20e\n",
 				flagcase, code, cohort, sp, C_sp, mum_sp, KL_sp, KU_sp, vl_sp, ht_sp, E1_sp, E2_sp, EDL_sp, EDR_sp, sp_feed_while_spawn, sp_spawn_now, chrt_mat);
 	}
-
 	/* Initialise grazing terms and determine available biomass of each prey item */
 	living_prey = 0.0;
 	living_prey_sq = 0.0;
@@ -358,7 +361,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		FunctGroupArray[sp_id].GrazeLive[cohort] = 0.0;
 		return;
 	}
-
 	//Print_Eat_Diagnostics(bm, logfp, sp_id, wc_id, 0);
 
 	if (!sp_feed_while_spawn && sp_spawn_now) {
@@ -889,7 +891,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 		if(!_finite(FunctGroupArray[sp_id].uptakeNH[0])){
 			printf("group %s - uptakeNH = %e, scale_uptake = %e, DIN = %e, NH= %e, sp_grow= %e\n",
 					FunctGroupArray[sp_id].groupCode, uptakeNH, scale_uptake, DIN, NH, sp_grow);
-			quit("");
+			quit("ERROR: uptakeNH is infinite.\n");
 		}
 	}
 	*spUptakeNO = uptakeNO * scale_uptake;
@@ -988,6 +990,7 @@ void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo
 
 					/* Update prey availability */
 					spPREYinfo[prey][sed_id] = corrected_avail;
+
 					break;
 				}
 
@@ -1369,10 +1372,10 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, double *localWCTracers, FILE *ll
 			}
 
 			/**/
-			//if (bm->debug && (((bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->which_check == sp))) {
+			if (bm->debug && (((bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->which_check == sp))) {
 				fprintf(llogfp, "Time: %e %s box%d-%d jSPstart: %e, aSPstart: %e, jSPend: %e, aSPend: %e\n", bm->dayt, FunctGroupArray[sp].groupCode,
 						bm->current_box, bm->current_layer, juv_sp, ad_sp, juv_sp + spawned_biomass - biomass_newly_mature, ad_sp + age_mature_adjustment);
-			//}
+			}
 			/**/
 
 			/* Update Pools  */
@@ -1748,9 +1751,11 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 
 			/**/
 			if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-				fprintf(llogfp, "Group %s:%d - bm->FishingResults[%s][Catch_result_id] = %e\n", FunctGroupArray[guild].groupCode, cohort, FisheryArray[nf].fisheryCode,
-						bm->FishingResults[nf][Catch_result_id]);
-				fprintf(llogfp, "bm->FishingResults[%s][Discards_result_id] = %e\n", FisheryArray[nf].fisheryCode, bm->FishingResults[nf][Discards_result_id]);
+				if(bm->FishingResults[nf][Catch_result_id] > 0){
+					fprintf(llogfp, "Group %s:%d - bm->FishingResults[%s][Catch_result_id] = %e\n", FunctGroupArray[guild].groupCode, cohort, FisheryArray[nf].fisheryCode,
+							bm->FishingResults[nf][Catch_result_id]);
+					fprintf(llogfp, "bm->FishingResults[%s][Discards_result_id] = %e\n", FisheryArray[nf].fisheryCode, bm->FishingResults[nf][Discards_result_id]);
+				}
 			}
 			/**/
 		}
