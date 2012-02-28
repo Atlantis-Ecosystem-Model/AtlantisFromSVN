@@ -372,6 +372,8 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 		cell_depth = cell_depth - pBox->dz[ij];
 		wcLayerThick = pBox->dz[ij];
 		bm->cell_vol = pBox->area * pBox->dz[ij];
+		if(bm->cell_vol <= 0)
+			quit("ERROR: Volume of cell %d:%d is zero. Area = %e, depth = %e\n",bm->current_box, bm->current_layer, pBox->area, pBox->dz[ij]);
 
 		assert((_finite(bm->cell_vol)));
 
@@ -841,7 +843,7 @@ static void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *loc
 			localWCTracers[i] = bm->boxes[bm->current_box].tr[bm->current_layer][i];
 		}
 
-//		fprintf(bm->logFile, "%d - Box %d, layer %d - %s - bm->atEcologyModule->localTracer[i] = %.20e\n",
+//		fprintf(bm->logFile, "WC - %d - Box %d, layer %d - %s - bm->atEcologyModule->localTracer[i] = %.20e\n",
 //				i, bm->current_box, bm->current_layer, Varname[i], localWCTracers[i]);
 
 		if (!(_finite(localWCTracers[i]))) {
@@ -866,6 +868,9 @@ static void Copy_SED_Tracers(MSEBoxModel *bm, double *localTracers, double *loca
 			localTracers[i] = bm->boxes[bm->current_box].sm.tr[bm->current_layer][i];
 		localFlux[i] = 0;
 
+		//fprintf(bm->logFile, "SED - %s - bm->atEcologyModule->localSed[i] = %.20e\n",Varname[i], localTracers[i]);
+
+
 		if (!(_finite(localTracers[i]))) {
 			quit("Copy_SED_Tracers - day: %e, box: %d, layer: %d %s localpool set to: %e.\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i],
 					localTracers[i]);
@@ -886,7 +891,7 @@ static void Copy_EPI_Tracers(MSEBoxModel *bm, double *localTracers, double *loca
 			localTracers[i] = bm->boxes[bm->current_box].epi[i];
 		localFlux[i] = 0;
 
-		//fprintf(bm->logFile, "%s - bm->atEcologyModule->localEpi[i] = %.20e\n",Varname[i], localTracers[i]);
+		//fprintf(bm->logFile, "EPI - %s - bm->atEcologyModule->localEpi[i] = %.20e\n",Varname[i], localTracers[i]);
 
 
 		if (!(_finite(localTracers[i]))) {
