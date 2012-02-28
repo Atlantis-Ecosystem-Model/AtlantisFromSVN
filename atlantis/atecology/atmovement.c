@@ -307,7 +307,8 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 				/* the preyAmt values is a summation of adult and juv values so we don't need to worry about adding the cohort values.*/
 				invertPreyAmount = FunctGroupArray[sp].pSPEat[0][preyID][wc_id] * preyamt[preyID][ij][0];
 				VERTfoodAnim += (preyFlag * FunctGroupArray[sp].pSPEat[0][preyID][wc_id] * preyamt[preyID][ij][0]);
-				//fprintf(bm->logFile, "After %s VERTfoodAnim = %.20e, invertPreyAmount = %.20e\n", FunctGroupArray[preyID].groupCode, VERTfoodAnim, invertPreyAmount);
+//				fprintf(bm->logFile, "After %s VERTfoodAnim = %.20e, invertPreyAmount = %.20e, spEat = %.20e, preyamt = %.20e\n",
+//						FunctGroupArray[preyID].groupCode, VERTfoodAnim, invertPreyAmount, FunctGroupArray[sp].pSPEat[0][preyID][wc_id], preyamt[preyID][ij][0]);
 				break;
 			case BIOMASS:
 
@@ -408,97 +409,99 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 				relk = k + diff;
 				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
-					/* Skip over groups not in the model */
-					if (!(int) (FunctGroupArray[sp].speciesParams[flag_id]))
-						continue;
+					if (FunctGroupArray[sp].habitatType == WC){
+						/* Skip over groups not in the model */
+						if (!(int) (FunctGroupArray[sp].speciesParams[flag_id]))
+							continue;
 
-					switch (FunctGroupArray[sp].groupAgeType) {
-					case AGE_STRUCTURED:
-						/* Identify the stock under consideration */
-						stock_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
+						switch (FunctGroupArray[sp].groupAgeType) {
+						case AGE_STRUCTURED:
+							/* Identify the stock under consideration */
+							stock_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
 
-						/* For each cohort */
-						for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+							/* For each cohort */
+							for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
 
-							counted[sp][n] = 0;
-							/* Vertebrate numbers */
-							sn = FunctGroupArray[sp].structNTracers[n];
-							rn = FunctGroupArray[sp].resNTracers[n];
-							den = FunctGroupArray[sp].NumsTracers[n];
+								counted[sp][n] = 0;
+								/* Vertebrate numbers */
+								sn = FunctGroupArray[sp].structNTracers[n];
+								rn = FunctGroupArray[sp].resNTracers[n];
+								den = FunctGroupArray[sp].NumsTracers[n];
 
-							totden[sp][n] += bm->boxes[ij].tr[k][den];
+								totden[sp][n] += bm->boxes[ij].tr[k][den];
 
-							/**
-							if ((bm->which_check == sp) && (bm->newmonth)) {
-								fprintf(llogfp, "START Time: %e, %s-%d box%d-%d totden: %e, den: %.20e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k,
-										totden[sp][n], bm->boxes[ij].tr[k][den]);
-							}
-							**/
-
-							/* Update home range information for those species using home ranges
-							 Find proportion of population in home range x
-							 As this is a 2D distribution then only do once for each box
-							 (DO NOT do it for every layer)
-							 */
-							if (((int) (FunctGroupArray[sp].speciesParams[ddepend_move_id]) == homerange_move) && (k == 0)) {
-								for (rij = 0; rij < bm->boxes[ij].HomeRangeInfo[sp].n; rij++) {
-									rangeid = bm->boxes[ij].HomeRangeInfo[sp].ids[rij];
-									bm->HomeRangeTotal[sp][n][rangeid] += bm->boxes[ij].HomeRangeInfo[sp].rangenum[n][rij];
-
-									//fprintf(llogfp,"Time: %e, box%d-%d %s-%d HR-%d (id: %d) num: %e, tot: %e\n",
-									//	bm->dayt, ij, k, FunctGroupArray[sp].groupCode, n, rij, rangeid, bm->boxes[ij].HomeRangeInfo[sp].rangenum[n][rij], bm->HomeRangeTotal[sp][n][rangeid]);
+								/**
+								if ((bm->which_check == sp) && (bm->newmonth)) {
+									fprintf(llogfp, "START Time: %e, %s-%d box%d-%d totden: %e, den: %.20e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k,
+											totden[sp][n], bm->boxes[ij].tr[k][den]);
 								}
-							}
+								**/
 
-							/* Split across stocks */
-							init_stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
+								/* Update home range information for those species using home ranges
+								 Find proportion of population in home range x
+								 As this is a 2D distribution then only do once for each box
+								 (DO NOT do it for every layer)
+								 */
+								if (((int) (FunctGroupArray[sp].speciesParams[ddepend_move_id]) == homerange_move) && (k == 0)) {
+									for (rij = 0; rij < bm->boxes[ij].HomeRangeInfo[sp].n; rij++) {
+										rangeid = bm->boxes[ij].HomeRangeInfo[sp].ids[rij];
+										bm->HomeRangeTotal[sp][n][rangeid] += bm->boxes[ij].HomeRangeInfo[sp].rangenum[n][rij];
 
-							/* Determine size of vertebrates - divide by totden below to get final values (averages) */
-							if (bm->boxes[ij].tr[k][den] > 0.0) {
-								VERTinfo[sp][n][SN_id] += bm->boxes[ij].tr[k][sn] * bm->boxes[ij].tr[k][den];
-								VERTinfo[sp][n][RN_id] += bm->boxes[ij].tr[k][rn] * bm->boxes[ij].tr[k][den];
-								VERTinfo[sp][n][DEN_id] +=  bm->boxes[ij].tr[k][den];
-							}
+										//fprintf(llogfp,"Time: %e, box%d-%d %s-%d HR-%d (id: %d) num: %e, tot: %e\n",
+										//	bm->dayt, ij, k, FunctGroupArray[sp].groupCode, n, rij, rangeid, bm->boxes[ij].HomeRangeInfo[sp].rangenum[n][rij], bm->HomeRangeTotal[sp][n][rangeid]);
+									}
+								}
 
-							/** Prey and refuges available **/
-							/* Vertebrate prey */
-							for (nid = 0; nid < bm->K_num_tot_sp; nid++) {
-								if (FunctGroupArray[nid].speciesParams[flag_id] == TRUE && FunctGroupArray[nid].isVertebrate == TRUE) {
-									if (!counted[sp][n] && FunctGroupArray[nid].pSPEat[0][sp][wc_id]) {
+								/* Split across stocks */
+								init_stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
 
-										spjmin = FunctGroupArray[nid].spMinMax[0];
-										spjmax = FunctGroupArray[nid].spMinMax[1];
-										spamin = FunctGroupArray[nid].spMinMax[2];
-										spamax = FunctGroupArray[nid].spMinMax[3];
+								/* Determine size of vertebrates - divide by totden below to get final values (averages) */
+								if (bm->boxes[ij].tr[k][den] > 0.0) {
+									VERTinfo[sp][n][SN_id] += bm->boxes[ij].tr[k][sn] * bm->boxes[ij].tr[k][den];
+									VERTinfo[sp][n][RN_id] += bm->boxes[ij].tr[k][rn] * bm->boxes[ij].tr[k][den];
+									VERTinfo[sp][n][DEN_id] +=  bm->boxes[ij].tr[k][den];
+								}
 
-										/* The juv groups */
-										if ((bm->boxes[ij].tr[k][sn] >= FunctGroupArray[nid].speciesParams[KLP_id] * bm->boxes[ij].tr[k][spjmin])
-												&& (bm->boxes[ij].tr[k][sn] <= FunctGroupArray[nid].speciesParams[KUP_id] * bm->boxes[ij].tr[k][spjmax])) {
+								/** Prey and refuges available **/
+								/* Vertebrate prey */
+								for (nid = 0; nid < bm->K_num_tot_sp; nid++) {
+									if (FunctGroupArray[nid].speciesParams[flag_id] == TRUE && FunctGroupArray[nid].isVertebrate == TRUE) {
+										if (!counted[sp][n] && FunctGroupArray[nid].pSPEat[0][sp][wc_id]) {
 
-											preyamt[sp][ij][juv_id] += (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
-											counted[sp][n] = 1;
-										}
-										/* The adults */
-										if ((bm->boxes[ij].tr[k][sn] >= FunctGroupArray[nid].speciesParams[KLP_id] * bm->boxes[ij].tr[k][spamin])
-												&& (bm->boxes[ij].tr[k][sn] <= FunctGroupArray[nid].speciesParams[KUP_id] * bm->boxes[ij].tr[k][spamax])) {
-											preyamt[sp][ij][adult_id] += (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
+											spjmin = FunctGroupArray[nid].spMinMax[0];
+											spjmax = FunctGroupArray[nid].spMinMax[1];
+											spamin = FunctGroupArray[nid].spMinMax[2];
+											spamax = FunctGroupArray[nid].spMinMax[3];
 
-//											fprintf(bm->logFile, "sn = %.20e, rn = %.20e, den = %.20e\n", bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]);
-//											fprintf(bm->logFile, "preyamt[sp][ij][adult_id] = %.20e\n",preyamt[sp][ij][adult_id]);
-											counted[sp][n] = 1;
+											/* The juv groups */
+											if ((bm->boxes[ij].tr[k][sn] >= FunctGroupArray[nid].speciesParams[KLP_id] * bm->boxes[ij].tr[k][spjmin])
+													&& (bm->boxes[ij].tr[k][sn] <= FunctGroupArray[nid].speciesParams[KUP_id] * bm->boxes[ij].tr[k][spjmax])) {
+
+												preyamt[sp][ij][juv_id] += (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
+												counted[sp][n] = 1;
+											}
+											/* The adults */
+											if ((bm->boxes[ij].tr[k][sn] >= FunctGroupArray[nid].speciesParams[KLP_id] * bm->boxes[ij].tr[k][spamin])
+													&& (bm->boxes[ij].tr[k][sn] <= FunctGroupArray[nid].speciesParams[KUP_id] * bm->boxes[ij].tr[k][spamax])) {
+												preyamt[sp][ij][adult_id] += (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
+
+	//											fprintf(bm->logFile, "sn = %.20e, rn = %.20e, den = %.20e\n", bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]);
+	//											fprintf(bm->logFile, "preyamt[sp][ij][adult_id] = %.20e\n",preyamt[sp][ij][adult_id]);
+												counted[sp][n] = 1;
+											}
 										}
 									}
 								}
 							}
-						}
 
-						break;
-					case AGE_STRUCTURED_BIOMASS:	/* Intentional follow through */
-					case BIOMASS:
-						for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
-							preyamt[sp][ij][0] += bm->boxes[ij].tr[k][FunctGroupArray[sp].totNTracers[n]];
+							break;
+						case AGE_STRUCTURED_BIOMASS:	/* Intentional follow through */
+						case BIOMASS:
+							for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+								preyamt[sp][ij][0] += bm->boxes[ij].tr[k][FunctGroupArray[sp].totNTracers[n]];
+							}
+							break;
 						}
-						break;
 					}
 				}
 
