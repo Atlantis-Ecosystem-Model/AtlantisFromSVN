@@ -454,8 +454,8 @@ void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclaye
 		basetemp = Y1[Temp_i];
 	}
 
-	//fprintf(llogfp,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, flaghemisphere: %d (Y1: %e)\n",
-	//	bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flaghemisphere, Y1[Temp_i]);
+//	fprintf(llogfp,"Time: %e, box: %d:%d, basetemp: %e, flagmodeltemp: %d, flaghemisphere: %d (Y1: %e), checked_already = %d\n",
+//		bm->dayt, pBox->n, clayer, basetemp, bm->flagmodeltemp, bm->flaghemisphere, Y1[Temp_i], checked_already);
 
 
 	if (!checked_already) { /* Only do calculations if haven't already */
@@ -521,7 +521,7 @@ void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclaye
 		H2Otemp = surfH2Otemp;
 
 		/* If need be determine correction for depth */
-		if (numwclayer > 1) {
+		if ((numwclayer > 1)  && (bm->flagmodeltemp > 0)){
 			/* Shape of this depth temperature relationship is due to fitting trendline
 			 to data from Bax and Williams 2000 SE ecosystem report and Parlsow et al 1996
 			 Tasmanian slope trophodynamics temperature-at-depth data (r-squared = 0.98) */
