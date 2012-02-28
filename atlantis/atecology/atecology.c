@@ -746,19 +746,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 					break;
 				case AGE_STRUCTURED:
 					/* Vertbrates - Handled below */
-					break;
-				}
-			}
-		}
-	}
-
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
-
-			if (flag_sp && (FunctGroupArray[guild].isOncePerDt == FALSE || (it_count == 1 && FunctGroupArray[guild].isOncePerDt == TRUE))) {
-				if(FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED){
-					/** Vertebrates
-
+					/*
 					 Note that for those groups that can be up in the water column or down in the demersal layer
 					 they will get called here if in water column layers, but down in the Epibenthic_Box() when in
 					 the demersal layer.
@@ -772,9 +760,36 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 
 					totSp = Do_Vertebrate_Living(bm, llogfp, guild, wc_id, boxLayerInfo, 0.0, 0.0, 0.0, PREYinfo, GRAZEinfo, VERTinfo);
 					boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[0]] = totSp;
+
+					break;
 				}
 			}
 		}
+	}
+
+//	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+//			flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
+//
+//			if (flag_sp && (FunctGroupArray[guild].isOncePerDt == FALSE || (it_count == 1 && FunctGroupArray[guild].isOncePerDt == TRUE))) {
+//				if(FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED){
+//					/** Vertebrates
+//
+//					 Note that for those groups that can be up in the water column or down in the demersal layer
+//					 they will get called here if in water column layers, but down in the Epibenthic_Box() when in
+//					 the demersal layer.
+//
+//					 Pelagic fish - planktivores are assumed to avoid anoxic waters, piscivores less so
+//					 (as may follow food down there).
+//
+//					 All vertbrate activities now handled via Do_Vertebrate_Living() which loops over the
+//					 cohorts calling Vertebrate_Activities()
+//					 **/
+//
+//					totSp = Do_Vertebrate_Living(bm, llogfp, guild, wc_id, boxLayerInfo, 0.0, 0.0, 0.0, PREYinfo, GRAZEinfo, VERTinfo);
+//					boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[0]] = totSp;
+//				}
+//			}
+//		}
 	/**
 	 DON breaks down at a fixed rate r_DON, so
 	 **/
@@ -1246,9 +1261,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	}
 	/* Free up the arrays used in this function */
 	free1d(initialBiomass);
-	//quit("");
 
-	//abort();
 	return;
 }
 
@@ -1942,13 +1955,17 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 								* FunctGroupArray[guild].habitatCoeffs[epi_id];
 					}
 				} else {
-					PREYinfo[guild][wc_id] += boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[0]] * FunctGroupArray[guild].habitatCoeffs[wc_id];
+					if(FunctGroupArray[guild].habitatType == EPIFAUNA){
+						PREYinfo[guild][epi_id] += boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[0]] * FunctGroupArray[guild].habitatCoeffs[epi_id];
+					}else{
+						PREYinfo[guild][wc_id] += boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[0]] * FunctGroupArray[guild].habitatCoeffs[wc_id];
 
-					if (FunctGroupArray[guild].groupType != LG_PHY && FunctGroupArray[guild].groupType != SM_PHY && FunctGroupArray[guild].groupType
-							!= DINOFLAG && FunctGroupArray[guild].groupType != SM_INF)
-						PREYinfo[guild][sed_id] += boxLayerInfo->localSEDTracers[FunctGroupArray[guild].totNTracers[0]]
-								* FunctGroupArray[guild].habitatCoeffs[sed_id];
-					PREYinfo[guild][epi_id] += boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[0]] * FunctGroupArray[guild].habitatCoeffs[epi_id];
+						if (FunctGroupArray[guild].groupType != LG_PHY && FunctGroupArray[guild].groupType != SM_PHY && FunctGroupArray[guild].groupType
+								!= DINOFLAG && FunctGroupArray[guild].groupType != SM_INF)
+							PREYinfo[guild][sed_id] += boxLayerInfo->localSEDTracers[FunctGroupArray[guild].totNTracers[0]]
+									* FunctGroupArray[guild].habitatCoeffs[sed_id];
+
+					}
 				}
 			}
 		}
@@ -2788,7 +2805,7 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 						if(!_finite(boxLayerInfo->localWCFlux[FunctGroupArray[guild].NumsTracers[cohort]])){
 							printf("Group %s:%d is an nan value for its numbers. Number dead are %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].dead[cohort]);
 							printf("Eaten = %Le\n", FunctGroupArray[guild].preyEaten[cohort][wc_id]);
-							quit("");
+							quit("ERROR: Num dead is infinite\n");
 						}
 
 	//					fprintf(bm->logFile, "%s:%d - SN: %e, RN: %e, NUMS: %e\n",
@@ -2841,7 +2858,7 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 						if(!_finite(boxLayerInfo->localWCFlux[FunctGroupArray[guild].NumsTracers[cohort]])){
 							printf("Group %s:%d is an nan value for its numbers. Number dead are %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].dead[cohort]);
 							printf("Eaten = %Le\n", FunctGroupArray[guild].preyEaten[cohort][wc_id]);
-							quit("");
+							quit("ERROR: Number dead is infinite.\n");
 						}
 
 						/**
