@@ -116,7 +116,6 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
     }
 
     set_keyprm_errfn(quit);
-    //quit("");
 
     /* allocate space for boundary polyline */
     bm->bnd = createpolyline();
