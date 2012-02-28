@@ -430,6 +430,7 @@ static void Read_Setup_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 static void Read_Group_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
 	int index, guild, value;
+	int shouldQuit = 0;
 	xmlNodePtr attributeGroupNode, attributeGroup;
 
 	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "FunctionalGroupFlags");
@@ -467,10 +468,13 @@ static void Read_Group_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++){
 		value = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 		if(value != FunctGroupArray[guild].speciesParams[flag_id]){
-			quit("Group %s isTurnedOn should be %d\n", FunctGroupArray[guild].groupCode, value);
+			warn("Group %s isTurnedOn should be %d\n", FunctGroupArray[guild].groupCode, value);
+			shouldQuit = 1;
 		}
 	}
 
+	if(shouldQuit)
+		quit("Groups are on/off when they shouldn't be.");
 
 	//Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flag_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flag_lim_id);
@@ -1464,7 +1468,6 @@ static void Read_Vertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNodeP
 			}
 		}
 	}
-	//abort();
 }
 
 /**
