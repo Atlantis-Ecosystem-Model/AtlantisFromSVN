@@ -194,7 +194,7 @@ int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, double **p, i
 	}
 
 	if (!ans)
-		quit("");
+		quit("readkeyprm_darray_checked: Answer is false.");
 
 	switch (entry_type) {
 	case no_checking:
@@ -274,7 +274,7 @@ int readkeyprm_iarray_checked(FILE *fp, int entry_type, char *key, int **p, int 
 	}
 
 	if (!ans)
-		quit("");
+		quit("readkeyprm_iarray_checked: Answer is false.");
 
 	switch (entry_type) {
 	case no_checking:
