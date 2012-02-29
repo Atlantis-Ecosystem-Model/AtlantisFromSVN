@@ -108,8 +108,10 @@ void nz_from_nomdz(MSEBoxModel *bm)
 		double totnomdz = 0.0;
 
 		/* Check if bottom depth greater than allowed */
-		if(z < bm->maxwcbotz)
+		if(z < bm->maxwcbotz){
+			warn("Box %d has a depth %e greater than the maxwcbotz. Please adjust your bgm file and try again\n", b, z);
 			z = bm->maxwcbotz;
+		}
 
 		/* Loop over the nominal_dz values until we reach the surface */
 		while( z < -0.001 && k < bm->wcnz ) {
