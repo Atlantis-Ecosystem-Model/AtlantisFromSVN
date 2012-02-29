@@ -810,6 +810,5 @@ void Convert_Economic_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileNa
 
 	/* Shutdown libxml */
 	xmlCleanupParser();
-	//abort();
 	return;
 }

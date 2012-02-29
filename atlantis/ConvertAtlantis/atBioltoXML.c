@@ -2432,7 +2432,6 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 
 	parentNode = Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, groupingNode, Time_Spawn_id, "Day of year the group spawns", "day", XML_TYPE_INTEGER, "0 - 360");
 
-	//abort();
 	/* Add the age structured biomass values*/
 	//InitAGESTRUCTUREDBIOMASSSpeciesXML(bm, parentNode);
 	//Parse_File(bm, fp, fileName, parentNode, "FLAG_TIME_SPAWN", "^Time_Spawn_", "day", NULL, XML_TYPE_INTEGER, -1, TRUE, NULL, TimeSpawnFunction);

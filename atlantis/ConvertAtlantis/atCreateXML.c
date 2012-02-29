@@ -251,7 +251,7 @@ static void Print_Species_Param_Error(MSEBoxModel *bm, char *fileName, int param
 	fflush(stderr);
 	fflush(stdout);
 
-	quit("");
+	quit("ERROR\n");
 }
 
 /**
@@ -549,7 +549,7 @@ void Print_Species_Cohort_Param_Error(MSEBoxModel *bm, char *fileName, int param
 	fflush(stderr);
 	fflush(stdout);
 
-	quit("");
+	quit("ERROR\n");
 }
 
 int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int paramID, int **guildCheck) {
@@ -631,7 +631,6 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 		break;
 	}
 
-	//abort();
 	return TRUE;
 }
 
@@ -1263,7 +1262,7 @@ void Print_Fishery_Param_Error(MSEBoxModel *bm, char *fileName, int paramID, int
 			FisheryArray[fisheryIndex].fisheryCode);
 	fflush(stderr);
 
-	quit("");
+	quit("ERROR\n");
 }
 
 int Check_Fishery_Param(MSEBoxModel *bm, char *fileName, int index, int paramID, int *fisheryCheck) {
@@ -1282,7 +1281,7 @@ void Print_Fishery_Species_Param_Error(MSEBoxModel *bm, char *fileName, int para
 	fflush(stderr);
 	fflush(stdout);
 
-	quit("");
+	quit("ERROR\n");
 }
 
 

@@ -65,7 +65,6 @@ void Convert_Implementation_To_XML(MSEBoxModel *bm, char *fileName, char *output
 
 	/* Shutdown libxml */
 	xmlCleanupParser();
-	// quit("");
 
 	return;
 }

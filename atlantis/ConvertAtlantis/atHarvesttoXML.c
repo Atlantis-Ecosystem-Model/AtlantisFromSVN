@@ -849,7 +849,6 @@ void Convert_Harvest_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileNam
 
 	/* Shutdown libxml */
 	xmlCleanupParser();
-	// quit("");
 
 	return;
 }
