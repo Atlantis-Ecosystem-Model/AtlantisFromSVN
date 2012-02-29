@@ -458,7 +458,7 @@ char errorString[4000];
 		  }
 		  fprintf(stderr, "\n\nERROR: There is a problem with the projection string in your bgm file.\n\n'%s' \n\nPlease look on the wiki for projection string information.\n", errorString);
 		  fprintf(stderr, "The projection string should be a set of space seperated values.\n\n");
-		  quit("");
+		  quit("ERROR\n");
 		}
 
    }
