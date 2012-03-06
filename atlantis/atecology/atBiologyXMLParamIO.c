@@ -462,19 +462,20 @@ static void Read_Group_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeGroupNode, speciesParamStructArray[index].tag);
 	if (attributeGroup == NULL)
-		quit("%s/%s attribute group not found in file %s.\n", parent->name, speciesParamStructArray[index].tag, fileName);
+		warn("%s/%s attribute group not found in file %s.\n", parent->name, speciesParamStructArray[index].tag, fileName);
+	else{
 
-
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++){
-		value = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
-		if(value != FunctGroupArray[guild].speciesParams[flag_id]){
-			warn("Group %s isTurnedOn should be %d\n", FunctGroupArray[guild].groupCode, value);
-			shouldQuit = 1;
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++){
+			value = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+			if(value != FunctGroupArray[guild].speciesParams[flag_id]){
+				warn("Group %s isTurnedOn should be %d\n", FunctGroupArray[guild].groupCode, value);
+				shouldQuit = 1;
+			}
 		}
-	}
 
-	if(shouldQuit)
-		quit("Groups are on/off when they shouldn't be.");
+		if(shouldQuit)
+			quit("Groups are on/off when they shouldn't be.");
+	}
 
 	//Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flag_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flag_lim_id);
