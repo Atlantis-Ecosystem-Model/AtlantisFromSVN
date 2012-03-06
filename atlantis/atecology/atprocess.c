@@ -1452,10 +1452,11 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 					/*
 					 if(do_debug && spawnupdate){
 
-					 for(chrt=0; chrt<bm->FunctGroupArray[species].numCohorts; chrt++){
+					 for(chrt=0; chrt< FunctGroupArray[sp].numCohorts; chrt++){
 						 fprintf(llogfp,"Time: %e, %s doing %d with chrt: %d, startjpopratio: %e (jsp: %e), apopratio: %e (asp: %e)\n",
-								 bm->dayt, FunctGroupArray[species].groupCode, i, chrt, INVpopratio[sp][chrt][juv_id], j_sp, INVpopratio[sp][chrt][adult_id], a_sp);
-					 }
+								 bm->dayt, FunctGroupArray[sp].groupCode, cohort, chrt, FunctGroupArray[sp].INVpopratio[chrt][juv_id],
+								 j_sp, FunctGroupArray[sp].INVpopratio[chrt][adult_id], a_sp);
+					 //}
 					 }
 					 */
 
@@ -1545,7 +1546,7 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 
 					}
 					fprintf(bm->logFile, "jtotsum = %.20e\n", jtotsum);
-								fprintf(bm->logFile, "atotsum = %.20e\n", atotsum);
+					fprintf(bm->logFile, "atotsum = %.20e\n", atotsum);
 
 					if (jtotsum != 1.0) {
 						for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
