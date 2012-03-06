@@ -426,7 +426,7 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 						avgsn = 0;
 						avgrn = 0;
 						// For each migration group?
-						for (ij = 0; ij < 3; ij++) {
+						for (ij = 0; ij < sp_mignum; ij++) {
 							prop_mig[sp][cohort][ij] = Migration[sp][ij][cohort + 1][DEN_id] / (totden[sp][cohort] + Migration[sp][ij][cohort + 1][DEN_id]
 									+ small_num);
 							totprop_mig[cohort] += prop_mig[sp][cohort][ij];
@@ -1512,17 +1512,17 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 	assert((_finite(*ReleaseNH)));
 	//if(!(_finite(*ReleaseNH)) || !(_finite(*Mort))){
 	if ((bm->dayt > bm->checkstart) && (bm->debug == debug_deposit) && ((strcmp(FunctGroupArray[guildcase].groupCode, "FMM") == 0) || (strcmp(
-			FunctGroupArray[guildcase].groupCode, "FMN") == 0))) {
-		fprintf(llogfp, "Time: %e Box%d-%d %s, Growth: %e, GrazeLive: %e, FRCsp: %e, Tot_sp: %e, Mort: %e (%e), ReleaseNH: %e, ProdnDL: %e, ProdnDR: %e\n",
+		FunctGroupArray[guildcase].groupCode, "FMN") == 0))) {
+		fprintf(llogfp, "Time: %e Box%d-%d %s, Growth: %.20e, GrazeLive: %.20e, FRCsp: %.20e, Tot_sp: %.20e, Mort: %.20e (%.20e), ReleaseNH: %.20e, ProdnDL: %.20e, ProdnDR: %.20e\n",
 				bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, *Growth, *GrazeLive, *FRCsp, *Tot_sp, *Mort, Mort_biomass,
 				*ReleaseNH, *ProdnDL, *ProdnDR);
 		fprintf(
 				llogfp,
-				"%s Density: %e, sp_Growth: %e, E1_sp: %e, sp_GrazeLive: %Le, E2_sp: %e, sp_GrazePlant: %e, E3_sp: %e, eatlabdet: %e, E4_sp: %e, eatrefdet: %e, Resp: %e\n",
+				"%s Density: %.20e, sp_Growth: %.20e, E1_sp: %.20e, sp_GrazeLive: %Le, E2_sp: %.20e, sp_GrazePlant: %.20e, E3_sp: %.20e, eatlabdet: %.20e, E4_sp: %.20e, eatrefdet: %.20e, Resp: %.20e\n",
 				FunctGroupArray[guildcase].groupCode, Density, sp_Growth, E1_sp, FunctGroupArray[guildcase].GrazeLive[chrt], E2_sp, sp_GrazePlant,
 				E3_sp, SPgrazeDL, E4_sp, SPgrazeDR, Resp);
 		/* Print the diagnostic grazing information to the log file */
-		Print_Diagnostic_Grazing(bm, llogfp, guildcase, spGRAZEinfo);
+		//Print_Diagnostic_Grazing(bm, llogfp, guildcase, spGRAZEinfo);
 
 	}
 	/**/
@@ -2719,13 +2719,13 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						if ((recruitSPden > 0) && do_debug && (species == bm->which_check)) {
 
 							fprintf(llogfp, "Time: %e, box%d %s-%d newden: %e, recruitSPden: %e\n", bm->dayt, bm->current_box,
-									FunctGroupArray[species].groupCode, cohort, localWCTracers[vidd], recruitSPden);
+									FunctGroupArray[species].groupCode, i, localWCTracers[vidd], recruitSPden);
 
 						}
 						/**/
 					}
 					if (do_debug && (bm->which_check == species)) {
-						fprintf(llogfp, "Time: %e, %s-%d newPool: %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, localWCTracers[vidd]);
+						fprintf(llogfp, "Time: %e, %s-%d newPool: %e\n", bm->dayt, FunctGroupArray[species].groupCode, i, localWCTracers[vidd]);
 					}
 				}
 
