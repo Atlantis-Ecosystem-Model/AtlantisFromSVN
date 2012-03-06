@@ -1457,10 +1457,10 @@ FILE * Init_Migration_File(MSEBoxModel *bm)
         	 spmigrate = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
         	 for(i = 0; i < spmigrate; i++){
         		 fprintf(fid, " %s_%d_Nums", FunctGroupArray[sp].groupCode, i);
-        		 fprintf(fid, " %s_%d_SN", FunctGroupArray[sp].groupCode, i);
-        		 fprintf(fid, " %s_%d_RN", FunctGroupArray[sp].groupCode, i);
-        		 fprintf(fid, " %s_%d_Migrating_Biomass", FunctGroupArray[sp].groupCode, i);
-        		 fprintf(fid, " %s_%d_Total_biomass", FunctGroupArray[sp].groupCode, i);
+        		 fprintf(fid, " %s_%d_SN (mg)", FunctGroupArray[sp].groupCode, i);
+        		 fprintf(fid, " %s_%d_RN (mg)", FunctGroupArray[sp].groupCode, i);
+        		 fprintf(fid, " %s_%d_Migrating_Biomass (tonnes)", FunctGroupArray[sp].groupCode, i);
+        		 fprintf(fid, " %s_%d_Total_biomass (tonnes)", FunctGroupArray[sp].groupCode, i);
         		 fprintf(fid, " %s_%d_Prop_Migrating", FunctGroupArray[sp].groupCode, i);
         	 }
         }
