@@ -383,7 +383,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	/* Define pool, flux and flag names */
 	double wcFlux, wcFlux1, wcFlux2, wcFlux3, wcFishing;
 
-	int guild, cohort, kij, flag_sp, nf, present_here, spdem, fished_chrt, flagimposecatch, spplank;
+	int guild, cohort, kij, flag_sp, nf, present_here, spdem, fished_chrt, flagimposecatch, spplank, hab;
 
     double sp_scalar = 0.0, Wgt = 1.0;
 
@@ -1041,9 +1041,11 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 				bm->calcFnum[guild][current_id] += FunctGroupArray[guild].dead[0];
 
 				/* For use in pseudo M estimate */
-				bm->calcMnum[guild][current_id] += (FunctGroupArray[guild].preyEaten[0][wc_id]
-						+ FunctGroupArray[guild].mortality[fished_chrt] + linkageWCMortality[bm->current_box][bm->current_layer][guild][0]);
+				bm->calcMnum[guild][current_id] += (FunctGroupArray[guild].mortality[fished_chrt] + linkageWCMortality[bm->current_box][bm->current_layer][guild][0]);
 
+				for(hab = wc_id; hab <= epi_id; hab++){
+					bm->calcMnum[guild][current_id] += (FunctGroupArray[guild].preyEaten[0][hab]);
+				}
 			}
 		}
 	}
