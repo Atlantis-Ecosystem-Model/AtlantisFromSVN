@@ -395,6 +395,9 @@ void readBoxGeom(FILE *fp, Box *b)
     if( fscanf(fp,"%d",&b->nconn) != 1 || b->nconn < 0 )
 		quit("readBoxGeom: Can't read %s\n",key);
 
+    if(b->nconn == 0)
+    	warn("Box %d has 0 connections with other boxes. Please check this is correct.", b->n);
+
     /* Allocate memory for face and neighbour box lists */
     b->iface = (int *)malloc(b->nconn*sizeof(int));
     b->ibox = (int *)malloc(b->nconn*sizeof(int));
