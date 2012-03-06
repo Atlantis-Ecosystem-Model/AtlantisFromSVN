@@ -1460,7 +1460,8 @@ FILE * Init_Migration_File(MSEBoxModel *bm)
         		 fprintf(fid, " %s_%d_SN", FunctGroupArray[sp].groupCode, i);
         		 fprintf(fid, " %s_%d_RN", FunctGroupArray[sp].groupCode, i);
         		 fprintf(fid, " %s_%d_Migrating_Biomass", FunctGroupArray[sp].groupCode, i);
-        		 fprintf(fid, " %s_%d_non_migrating_biomass", FunctGroupArray[sp].groupCode, i);
+        		 fprintf(fid, " %s_%d_Total_biomass", FunctGroupArray[sp].groupCode, i);
+        		 fprintf(fid, " %s_%d_Prop_Migrating", FunctGroupArray[sp].groupCode, i);
         	 }
         }
     }
@@ -1517,6 +1518,7 @@ void Write_Migration_File(FILE *fid, MSEBoxModel *bm)
 					fprintf(fid, " %e", rnSum);
 					fprintf(fid, " %e", sum * bm->X_CN * mg_2_tonne);
 					fprintf(fid, " %e", bm->totfishpop[sp] * bm->X_CN * mg_2_tonne);
+					fprintf(fid, " %e",( sum * bm->X_CN * mg_2_tonne) / (bm->totfishpop[sp] * bm->X_CN * mg_2_tonne));
            		}else{
            			for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
            				//sum = sum + MigrateIO[sp][n][i][FSM_id] * Migration[sp][i][n][DEN_id];
