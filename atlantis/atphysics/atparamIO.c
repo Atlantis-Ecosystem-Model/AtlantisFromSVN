@@ -78,6 +78,7 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
+#include <convertXML.h>
 
 static int Read_Run_Parameters(MSEBoxModel *bm, char *filename);
 
