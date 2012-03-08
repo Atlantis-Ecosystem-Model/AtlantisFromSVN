@@ -44,6 +44,7 @@
 #include <math.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
+#include <atUtilLib.h>
 
 /* Prototypes */
 void get_hydro(MSEBoxModel *bm);
