@@ -171,6 +171,10 @@
 				>
 			</File>
 			<File
+				RelativePath=".\atGroupsXML.c"
+				>
+			</File>
+			<File
 				RelativePath=".\atHarvesttoXML.c"
 				>
 			</File>
