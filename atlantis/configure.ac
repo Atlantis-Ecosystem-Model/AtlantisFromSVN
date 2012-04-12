@@ -92,7 +92,7 @@ AC_CHECK_LIB([xml2], [xmlXPathFreeObject], [], [
 
 # FIXME: Replace `main' with a function in `-lnetcdf':
 AC_CHECK_LIB([netcdf], [ncopen], [],[
-           echo "NetCDF library is required for Atlantis. Install package netcdfg-dev"
+           echo "NetCDF library is required for Atlantis. Install package libnetcdf-dev"
            exit -1])
 
 # FIXME: Replace `main' with a function in `-lproj':
