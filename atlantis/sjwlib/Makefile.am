@@ -36,3 +36,6 @@ library_include_HEADERS = $(h_sources)
 CFLAGS=
 
 WARN += -Wno-error
+
+pkgconfigdir = $(libdir)/pkgconfig
+pkgconfig_DATA = libsjwlib.pc
