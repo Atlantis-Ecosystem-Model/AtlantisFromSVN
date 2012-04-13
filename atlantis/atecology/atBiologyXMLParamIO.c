@@ -639,12 +639,13 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 
 	Schange_max_num = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "Schange_max_num");
 
-	Schange = (double **) alloc2d(3, Schange_max_num);
+	if(Schange_max_num > 0)
+		Schange = (double **) alloc2d(3, Schange_max_num);
 	Read_Change_DataXML(bm, fileName, attributeGroup, "Schange", Schange, Schange_max_num, no_checking);
 
 	/* Vertical differential in temperature and salinity scaling */
 
-	Vchange_max_num = max(Schange_max_num, Schange_max_num);
+	Vchange_max_num = max(Tchange_max_num, Schange_max_num);
 
 	/* Temperature effects */
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Temperature_Effects");
@@ -759,7 +760,7 @@ static void Read_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 		if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 			switch (FunctGroupArray[guild].groupAgeType) {
 			case BIOMASS:
-				if(FunctGroupArray[guild].isImpacted == TRUE){
+				//if(FunctGroupArray[guild].isImpacted == TRUE){
 
 					// Read the data into a temp array.
 					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Group_Habitat_Preference", attributeGroup, no_checking, FunctGroupArray[guild].groupCode, &values,
@@ -772,7 +773,7 @@ static void Read_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 						bm->HABITATlike[guild][1][b] = values[b];
 					}
 					free(values);
-				}
+				//}
 				break;
 			case AGE_STRUCTURED_BIOMASS: /* Intentional follow through */
 			case AGE_STRUCTURED:
@@ -960,57 +961,59 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 
 	/* Read in the data for each functional group.*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if ((int)FunctGroupArray[guild].speciesParams[flag_id] == TRUE){
 
-		if (FunctGroupArray[guild].sp_geo_move) {
-			specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
-			if (specieNode == NULL)
-				quit("Movement/SeasonalDistribution/%s species attribute group not found.\n", FunctGroupArray[guild].groupCode);
+			if (FunctGroupArray[guild].sp_geo_move) {
+				specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
+				if (specieNode == NULL)
+					quit("Movement/SeasonalDistribution/%s species attribute group not found.\n", FunctGroupArray[guild].groupCode);
 
-			switch (FunctGroupArray[guild].groupAgeType) {
-			case AGE_STRUCTURED: /* Follow through */
-			case AGE_STRUCTURED_BIOMASS:
+				switch (FunctGroupArray[guild].groupAgeType) {
+				case AGE_STRUCTURED: /* Follow through */
+				case AGE_STRUCTURED_BIOMASS:
 
-				for (cohort = 0; cohort <= 1; cohort++) {
-					sprintf(errorString, "Movement/SeasonalDistribution/%s/%s", FunctGroupArray[guild].groupCode, cohortString[cohort]);
-					cohortNode = Util_XML_Get_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, specieNode, cohortString[cohort]);
+					for (cohort = 0; cohort <= 1; cohort++) {
+						sprintf(errorString, "Movement/SeasonalDistribution/%s/%s", FunctGroupArray[guild].groupCode, cohortString[cohort]);
+						cohortNode = Util_XML_Get_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, specieNode, cohortString[cohort]);
+						if (cohortNode == NULL)
+							quit("%s cohort attribute group not found.\n", errorString);
+
+
+						for (season = 1; season <= 4; season++) {
+							sprintf(str, "season%d", season);
+							if (Util_XML_Read_Array_Double(ATLANTIS_TEMPORAL_ATTRIBUTE, fileName, errorString, cohortNode, probability_check, str, &values, bm->nbox) == FALSE) {
+								quit("Error: Unable to find parameter '/%s/%s' in input file %s\n",
+										errorString, str, fileName);
+							}
+
+							for (b = 0; b < bm->nbox; b++){
+								bm->distrib[b][season - 1][cohort][guild] = values[b];
+							}
+
+							free(values);
+						}
+					}
+					break;
+				case BIOMASS:
+
+					sprintf(errorString, "Movement/SeasonalDistribution/%s/adult", FunctGroupArray[guild].groupCode);
+					cohort = adult_id;
+					cohortNode = Util_XML_Get_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, specieNode, "adult");
 					if (cohortNode == NULL)
 						quit("%s cohort attribute group not found.\n", errorString);
-
 
 					for (season = 1; season <= 4; season++) {
 						sprintf(str, "season%d", season);
 						if (Util_XML_Read_Array_Double(ATLANTIS_TEMPORAL_ATTRIBUTE, fileName, errorString, cohortNode, probability_check, str, &values, bm->nbox) == FALSE) {
-							quit("Error: Unable to find parameter '/%s/%s' in input file %s\n",
-									errorString, str, fileName);
+							quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str, fileName);
+
 						}
 
-						for (b = 0; b < bm->nbox; b++){
-							bm->distrib[b][season - 1][cohort][guild] = values[b];
-						}
+						for (b = 0; b < bm->nbox; b++)
+							bm->distrib[b][season - 1][adult_id][guild] = values[b];
 
 						free(values);
 					}
-				}
-				break;
-			case BIOMASS:
-
-				sprintf(errorString, "Movement/SeasonalDistribution/%s/adult", FunctGroupArray[guild].groupCode);
-				cohort = adult_id;
-				cohortNode = Util_XML_Get_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, specieNode, "adult");
-				if (cohortNode == NULL)
-					quit("%s cohort attribute group not found.\n", errorString);
-
-				for (season = 1; season <= 4; season++) {
-					sprintf(str, "season%d", season);
-					if (Util_XML_Read_Array_Double(ATLANTIS_TEMPORAL_ATTRIBUTE, fileName, errorString, cohortNode, probability_check, str, &values, bm->nbox) == FALSE) {
-						quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str, fileName);
-
-					}
-
-					for (b = 0; b < bm->nbox; b++)
-						bm->distrib[b][season - 1][adult_id][guild] = values[b];
-
-					free(values);
 				}
 			}
 		}
@@ -1356,65 +1359,67 @@ static void Read_Detritus_Sediment_Food_Avail(MSEBoxModel *bm, char *fileName, x
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if ((int)FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 
-		if (FunctGroupArray[guild].isPredator == TRUE) {
+			if (FunctGroupArray[guild].isPredator == TRUE) {
 
-			switch (FunctGroupArray[guild].groupAgeType) {
-			case AGE_STRUCTURED:
-				sprintf(errorString, "Diet/DetritusSedimentFoodAvail/%s", FunctGroupArray[guild].groupCode);
-				specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
-				if (specieNode == NULL)
-					quit("%s species attribute group not found.\n", errorString);
+				switch (FunctGroupArray[guild].groupAgeType) {
+				case AGE_STRUCTURED:
+					sprintf(errorString, "Diet/DetritusSedimentFoodAvail/%s", FunctGroupArray[guild].groupCode);
+					specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
+					if (specieNode == NULL)
+						quit("%s species attribute group not found.\n", errorString);
 
-				for (cohort = 0; cohort < 2; cohort++) {
-					if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, no_checking, cohortString[cohort], &values,
+					for (cohort = 0; cohort < 2; cohort++) {
+						if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, no_checking, cohortString[cohort], &values,
+								bm->K_num_detritus) == FALSE) {
+							quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,
+									cohortString[cohort], fileName);
+						}
+
+						for (b = 0; b < bm->K_num_detritus; b++) {
+							prey = b + (bm->K_num_tot_sp - bm->K_num_detritus);
+							if (FunctGroupArray[guild].pSPEat[0][prey][SED] == 0 && values[b] > 0)
+								FunctGroupArray[guild].pSPEat[0][prey][SED] = values[b];
+						}
+						free(values);
+					}
+					break;
+				case AGE_STRUCTURED_BIOMASS:
+					sprintf(errorString, "Diet/DetritusSedimentFoodAvail/%s", FunctGroupArray[guild].groupCode);
+
+					specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
+					if (specieNode == NULL)
+						quit("%s species attribute group not found.\n", errorString);
+
+					for (cohort = 0; cohort < 2; cohort++) {
+
+						if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, no_checking, cohortString[cohort], &values,
+								bm->K_num_detritus) == FALSE) {
+							quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,
+									cohortString[cohort], fileName);
+						}
+
+						for (b = 0; b < bm->K_num_detritus; b++) {
+							prey = b + (bm->K_num_tot_sp - bm->K_num_detritus);
+							FunctGroupArray[guild].pSPEat[cohort][prey][SED] = values[b];
+						}
+						free(values);
+					}
+					break;
+				case BIOMASS:
+					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/DetritusSedimentFoodAvail", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
 							bm->K_num_detritus) == FALSE) {
-						quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,
-								cohortString[cohort], fileName);
+						quit("Error: Unable to find parameter 'Diet/DetritusSedimentFoodAvail/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
 					}
 
 					for (b = 0; b < bm->K_num_detritus; b++) {
 						prey = b + (bm->K_num_tot_sp - bm->K_num_detritus);
-						if (FunctGroupArray[guild].pSPEat[0][prey][SED] == 0 && values[b] > 0)
-							FunctGroupArray[guild].pSPEat[0][prey][SED] = values[b];
+						FunctGroupArray[guild].pSPEat[0][prey][SED] = values[b];
 					}
 					free(values);
+					break;
 				}
-				break;
-			case AGE_STRUCTURED_BIOMASS:
-				sprintf(errorString, "Diet/DetritusSedimentFoodAvail/%s", FunctGroupArray[guild].groupCode);
-
-				specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
-				if (specieNode == NULL)
-					quit("%s species attribute group not found.\n", errorString);
-
-				for (cohort = 0; cohort < 2; cohort++) {
-
-					if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, no_checking, cohortString[cohort], &values,
-							bm->K_num_detritus) == FALSE) {
-						quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,
-								cohortString[cohort], fileName);
-					}
-
-					for (b = 0; b < bm->K_num_detritus; b++) {
-						prey = b + (bm->K_num_tot_sp - bm->K_num_detritus);
-						FunctGroupArray[guild].pSPEat[cohort][prey][SED] = values[b];
-					}
-					free(values);
-				}
-				break;
-			case BIOMASS:
-				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/DetritusSedimentFoodAvail", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
-						bm->K_num_detritus) == FALSE) {
-					quit("Error: Unable to find parameter 'Diet/DetritusSedimentFoodAvail/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
-				}
-
-				for (b = 0; b < bm->K_num_detritus; b++) {
-					prey = b + (bm->K_num_tot_sp - bm->K_num_detritus);
-					FunctGroupArray[guild].pSPEat[0][prey][SED] = values[b];
-				}
-				free(values);
-				break;
 			}
 		}
 	}
@@ -1490,57 +1495,59 @@ static void Read_Invertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNod
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].isPredator == TRUE) {
+		if ((int)FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+			if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].isPredator == TRUE) {
 
-			switch (FunctGroupArray[guild].groupAgeType) {
-			case AGE_STRUCTURED_BIOMASS:
+				switch (FunctGroupArray[guild].groupAgeType) {
+				case AGE_STRUCTURED_BIOMASS:
 
-				sprintf(errorString, "Diet/InvertebrateFoodAvail/%s", FunctGroupArray[guild].groupCode);
-				specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
-				if (specieNode == NULL)
-					quit("%s species attribute group not found.\n", errorString);
+					sprintf(errorString, "Diet/InvertebrateFoodAvail/%s", FunctGroupArray[guild].groupCode);
+					specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
+					if (specieNode == NULL)
+						quit("%s species attribute group not found.\n", errorString);
 
-				/* Predator cohort */
-				for (cohort = 0; cohort < 2; cohort++) {
+					/* Predator cohort */
+					for (cohort = 0; cohort < 2; cohort++) {
 
-					if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, proportion_check, cohortString[cohort], &values,
-							bm->K_num_tot_sp) == FALSE) {
-						quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,
-								cohortString[cohort], fileName);
+						if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, proportion_check, cohortString[cohort], &values,
+								bm->K_num_tot_sp) == FALSE) {
+							quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,
+									cohortString[cohort], fileName);
 
+						}
+						for (b = 0; b < bm->K_num_tot_sp; b++) {
+							bm->pSPVERTeat[guild][b][cohort][juv_id] = values[b];
+							bm->pSPVERTeat[guild][b][cohort][adult_id] = values[b];
+							FunctGroupArray[guild].pSPEat[cohort][b][wc_id] = values[b];
+						}
+						free(values);
 					}
+					break;
+				case BIOMASS:
+
+					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/InvertebrateFoodAvail", attributeNode, proportion_check, FunctGroupArray[guild].groupCode, &values,
+							bm->K_num_tot_sp) == FALSE) {
+						quit("Error: Unable to find parameter 'Diet/InvertebrateFoodAvail/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+					}
+
 					for (b = 0; b < bm->K_num_tot_sp; b++) {
-						bm->pSPVERTeat[guild][b][cohort][juv_id] = values[b];
-						bm->pSPVERTeat[guild][b][cohort][adult_id] = values[b];
-						FunctGroupArray[guild].pSPEat[cohort][b][wc_id] = values[b];
+						bm->pSPVERTeat[guild][b][juv_id][juv_id] = values[b];
+						bm->pSPVERTeat[guild][b][juv_id][adult_id] = values[b];
+
+						bm->pSPVERTeat[guild][b][adult_id][juv_id] = values[b];
+						bm->pSPVERTeat[guild][b][adult_id][adult_id] = values[b];
+
+						FunctGroupArray[guild].pSPEat[0][b][wc_id] = values[b];
+						//if(b == PBguild_id || b == BBguild_id)
+							//fprintf(bm->logFile, "FunctGroupArray[%s].pSPEat[0][%d - %s][wc_id] = %e\n", FunctGroupArray[guild].groupCode, b, FunctGroupArray[b].groupCode, FunctGroupArray[guild].pSPEat[0][b][wc_id]);
+
 					}
 					free(values);
+					break;
+				case AGE_STRUCTURED:
+					/* Do nothing */
+					break;
 				}
-				break;
-			case BIOMASS:
-
-				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/InvertebrateFoodAvail", attributeNode, proportion_check, FunctGroupArray[guild].groupCode, &values,
-						bm->K_num_tot_sp) == FALSE) {
-					quit("Error: Unable to find parameter 'Diet/InvertebrateFoodAvail/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
-				}
-
-				for (b = 0; b < bm->K_num_tot_sp; b++) {
-					bm->pSPVERTeat[guild][b][juv_id][juv_id] = values[b];
-					bm->pSPVERTeat[guild][b][juv_id][adult_id] = values[b];
-
-					bm->pSPVERTeat[guild][b][adult_id][juv_id] = values[b];
-					bm->pSPVERTeat[guild][b][adult_id][adult_id] = values[b];
-
-					FunctGroupArray[guild].pSPEat[0][b][wc_id] = values[b];
-					//if(b == PBguild_id || b == BBguild_id)
-						//fprintf(bm->logFile, "FunctGroupArray[%s].pSPEat[0][%d - %s][wc_id] = %e\n", FunctGroupArray[guild].groupCode, b, FunctGroupArray[b].groupCode, FunctGroupArray[guild].pSPEat[0][b][wc_id]);
-
-				}
-				free(values);
-				break;
-			case AGE_STRUCTURED:
-				/* Do nothing */
-				break;
 			}
 		}
 	}
