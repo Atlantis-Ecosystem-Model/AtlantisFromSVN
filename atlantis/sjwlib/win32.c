@@ -39,8 +39,6 @@ int strcasecmp(const char *s1, const char *s2) {
 		}
 	}
 
-
-
 	return(0);
 }
 
@@ -58,9 +56,6 @@ int strncasecmp(const char *s1, const char *s2, int n) {
 			return(-1);
 		}
 	}
-
-
-
 	return(0);
 }
 
