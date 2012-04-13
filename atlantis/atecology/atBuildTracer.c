@@ -150,22 +150,21 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
 			// add the totNTracers
 			if (FunctGroupArray[fgIndex].isVertebrate) {
-				size += 1;
-				size += (FunctGroupArray[fgIndex].numCohorts * 3);
+				size += 1;	/* _N */
+				size += (FunctGroupArray[fgIndex].numCohorts * 3); /* StructN, ResN, Nums */
 			} else {
-				if (FunctGroupArray[fgIndex].groupType == SM_PHY || FunctGroupArray[fgIndex].groupType == LG_PHY || FunctGroupArray[fgIndex].groupType
-									== MICROPHTYBENTHOS){
-					size++;
+				if (FunctGroupArray[fgIndex].groupType == SM_PHY || FunctGroupArray[fgIndex].groupType == LG_PHY
+						|| FunctGroupArray[fgIndex].groupType == MICROPHTYBENTHOS){
+					size++;	/* Light adaptation */
 				}
 				if(FunctGroupArray[fgIndex].groupType == DINOFLAG && FunctGroupArray[fgIndex].speciesParams[flag_id]) {
-					size++;
+					size++;	/* Light adaptation */
 				}
 				if (FunctGroupArray[fgIndex].habitatType != EPIFAUNA) {
-					size += FunctGroupArray[fgIndex].numCohorts;
-
+					size += FunctGroupArray[fgIndex].numCohorts;	/* _N */
 				}
 				if (FunctGroupArray[fgIndex].isSiliconDependant) {
-					size++;
+					size++;	/* Silicon tracers */
 				}
 			}
 		}
@@ -304,7 +303,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 
 	Add_Tracer(&trnamelist, index++, NULL, NULL, 0, 0, 0);
 
-	if((index -1) != nTrSize){
+	if((index - 1) != nTrSize){
 		quit("ERROR: Build_TrName_NameList - Mismatch in the number of tracers we are expected and the number we have built. ");
 	}
 
