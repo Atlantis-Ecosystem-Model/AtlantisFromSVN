@@ -256,7 +256,6 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 
 		boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] = gain - loss + boxLayerInfo->NutsProd[wc_id][NH_id]
 				- boxLayerInfo->NutsLost[wc_id][NH_id];
-
 		/* Check the values are finite */
 		if(!_finite(boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex])){
 			printf("boxLayerInfo->DONremin = %e\n", boxLayerInfo->DONremin);
@@ -334,11 +333,13 @@ void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 		Si_Flux = 0.0;
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isSiliconDependant) {
-				Si_Flux += (FunctGroupArray[guild].mortality[0] + FunctGroupArray[guild].lysis[0]
-						+ FunctGroupArray[guild].preyEaten[0][habitatType]);
+//				Si_Flux += (FunctGroupArray[guild].mortality[0] + FunctGroupArray[guild].lysis[0]
+//						+ FunctGroupArray[guild].preyEaten[0][habitatType]);
+
+				Si_Flux += (FunctGroupArray[guild].lysis[0]
+										+ FunctGroupArray[guild].preyEaten[0][habitatType]);
 			}
 		}
-
 		boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] = Si_Flux * X_SiN - r_DSi * DSi;
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][gain_id] = Si_Flux;
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = r_DSi * DSi;
@@ -364,14 +365,15 @@ void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isSiliconDependant) {
 
-				if(FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)
+				if(FunctGroupArray[guild].groupType == MICROPHTYBENTHOS){
 					Si_Flux += FunctGroupArray[guild].dead[0];
-				Si_Flux += (FunctGroupArray[guild].preyEaten[0][WC] + FunctGroupArray[guild].preyEaten[0][EPIFAUNA]);
+					Si_Flux += (FunctGroupArray[guild].preyEaten[0][WC] + FunctGroupArray[guild].preyEaten[0][SED]);
+
+				}else{
+					Si_Flux += (FunctGroupArray[guild].preyEaten[0][WC]);
+				}
 			}
 		}
-
-	   // fprintf(bm->logFile, "Si_Flux = %.20e\n",Si_Flux);
-
 
 		boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex] += (Si_Flux * X_SiN);
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][gain_id] = (Si_Flux * X_SiN);
@@ -403,6 +405,7 @@ void Nitrate_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int i
 		break;
 	case EPIFAUNA:
 		boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] += -boxLayerInfo->NutsLost[wc_id][NO_id];
+
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][WC][loss_id] = boxLayerInfo->NutsLost[wc_id][NO_id];
 
 		boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex] += -boxLayerInfo->NutsLost[sed_id][NO_id];
@@ -548,9 +551,7 @@ void Dissolved_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 		break;
 	case SED:
 		DSi = boxLayerInfo->localSEDTracers[Det_Si_i];
-
 		boxLayerInfo->localSEDFlux[Si_i] = r_DSi * DSi - boxLayerInfo->NutsLost[sed_id][Si_id];
-
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][gain_id] = r_DSi * DSi;
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = boxLayerInfo->NutsLost[sed_id][Si_id];
 		break;
