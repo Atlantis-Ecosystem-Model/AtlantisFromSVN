@@ -138,19 +138,21 @@ void readFisheryAgeDistrubutionXML(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 		printf("Read fisheries groups parameters %s\n", paramName);
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED) {
+		if((int)FunctGroupArray[guild].speciesParams[flag_id] == TRUE){
+			if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED) {
 
-			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, checkType, FunctGroupArray[guild].groupCode, &values,
-					FunctGroupArray[guild].numCohorts) == FALSE) {
-				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode,
-						fileName);
+				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, checkType, FunctGroupArray[guild].groupCode, &values,
+						FunctGroupArray[guild].numCohorts) == FALSE) {
+					quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode,
+							fileName);
+				}
+
+				for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++)
+					for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
+						arrayPtr[fisheryIndex][guild][cohort] = values[cohort];
+
+				free(values);
 			}
-
-			for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++)
-				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
-					arrayPtr[fisheryIndex][guild][cohort] = values[cohort];
-
-			free(values);
 		}
 	}
 	free(nodeName);
@@ -669,6 +671,7 @@ void readFishingDiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 
 	readFisheryAgeDistrubutionXML(bm, fileName, groupingNode, "DiscardAgeDistributions", proportion_check, bm->DiscardTS_agedistrib);
 	readImpactedGroupParamXML(bm, fileName, groupingNode, "ProportionDiscarding", proportion_check, bm->FCcocatch);
+
 
 	Util_XML_Read_Impacted_Group_Param(bm, fileName, groupingNode, FFCDR_id);
 	Util_XML_Read_Impacted_Group_Param(bm, fileName, groupingNode, FC_case_id);
