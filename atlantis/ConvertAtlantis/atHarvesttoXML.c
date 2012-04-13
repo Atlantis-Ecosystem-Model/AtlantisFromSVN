@@ -33,7 +33,6 @@
 #include <atHarvestLib.h>
 #include "convertXML.h"
 
-static regmatch_t pmatch[32];
 
 /**
  * \brief Grab the fishery name off the end of the given string and the set the node under the given parent
