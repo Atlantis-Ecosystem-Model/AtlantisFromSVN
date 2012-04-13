@@ -37,3 +37,9 @@ void warn(char *format, ...)
     vfprintf(stderr,format,args);
     va_end(args);
 }
+
+
+void quiet(char *format, ...)
+{
+
+}
