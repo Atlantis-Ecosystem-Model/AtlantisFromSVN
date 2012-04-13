@@ -2055,7 +2055,6 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Only continue if actually need to visit the council */
 	if (!do_stuff){
-		fprintf(bm->logFile, "not do_stuff\n");
 		return;
 	}
 
@@ -2079,7 +2078,6 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 						tripped = 1;
 				}
 
-				fprintf(bm->logFile, "tripped = %d\n", tripped);
 				/* Check whether regional species is overfished */
 				overfished_sp = 0;
 				if (FunctGroupArray[sp].speciesParams[sp_concern_id]) {
