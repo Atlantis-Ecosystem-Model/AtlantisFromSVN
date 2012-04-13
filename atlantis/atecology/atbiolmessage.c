@@ -223,7 +223,6 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 						}
 
 						tot_SSB[sp] += FunctGroupArray[sp].scaled_FSPB[n] * biomass;
-
 						/* If this is the initPopulations call then do the extra steps */
 						if (isInitPops == FALSE) {
 							bm->reg_prop[sp][nreg] += biomass;
@@ -351,7 +350,6 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 							biomass = bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 
 							bm->totbiom[sp] += biomass;
-
 							if (isInitPops == TRUE) {
 								if (FunctGroupArray[sp].isImpacted == TRUE)
 									bm->targetspbiom[sp][ij] += biomass;
@@ -1129,7 +1127,6 @@ static FILE * Init_MortEst_File(MSEBoxModel *bm) {
  */
 static void Write_Mort(FILE *fid, MSEBoxModel *bm) {
 	int sp, flag_sp, update_date;
-	int totnum = bm->K_num_tot_sp;
 	double catch_N = 0.0, start_N = 0.0, natDead_N = 0.0, mort_scale = 0.0, Fest = 0.0, Mest = 0.0;
 
 	if (verbose > 1)
@@ -1139,7 +1136,7 @@ static void Write_Mort(FILE *fid, MSEBoxModel *bm) {
 	fprintf(fid, "%e", bm->dayt);
 
 	/* Write natural mortality values */
-	for (sp = 0; sp < totnum; sp++) {
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 		if (flag_sp) {
 			update_date = (int) (FunctGroupArray[sp].speciesParams[calcupdate_date_id]);
@@ -1162,7 +1159,7 @@ static void Write_Mort(FILE *fid, MSEBoxModel *bm) {
 		}
 	}
 	/* Write F values */
-	for (sp = 0; sp < totnum; sp++) {
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 		if (flag_sp) {
 			update_date = (int) (FunctGroupArray[sp].speciesParams[calcupdate_date_id]);
@@ -1179,7 +1176,6 @@ static void Write_Mort(FILE *fid, MSEBoxModel *bm) {
 				catch_N = bm->calcFnum[sp][expect_id];
 				mort_scale = 365.0 / (365.0 - update_date);
 			}
-
 			Fest = mort_scale * (catch_N / (start_N + small_num));
 			fprintf(fid, " %e", Fest);
 		}
@@ -1455,13 +1451,15 @@ FILE * Init_Migration_File(MSEBoxModel *bm)
 
         if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
         	 spmigrate = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
-        	 for(i = 0; i < spmigrate; i++){
-        		 fprintf(fid, " %s_%d_Nums", FunctGroupArray[sp].groupCode, i);
-        		 fprintf(fid, " %s_%d_SN (mg)", FunctGroupArray[sp].groupCode, i);
-        		 fprintf(fid, " %s_%d_RN (mg)", FunctGroupArray[sp].groupCode, i);
-        		 fprintf(fid, " %s_%d_Migrating_Biomass (tonnes)", FunctGroupArray[sp].groupCode, i);
-        		 fprintf(fid, " %s_%d_Total_biomass (tonnes)", FunctGroupArray[sp].groupCode, i);
-        		 fprintf(fid, " %s_%d_Prop_Migrating", FunctGroupArray[sp].groupCode, i);
+        	 if(FunctGroupArray[sp].isVertebrate == TRUE){
+				 for(i = 0; i < spmigrate; i++){
+					 fprintf(fid, " %s_%d_Nums", FunctGroupArray[sp].groupCode, i);
+					 fprintf(fid, " %s_%d_SN(mg)", FunctGroupArray[sp].groupCode, i);
+					 fprintf(fid, " %s_%d_RN(mg)", FunctGroupArray[sp].groupCode, i);
+					 fprintf(fid, " %s_%d_Migrating_Biomass(tonnes)", FunctGroupArray[sp].groupCode, i);
+					 fprintf(fid, " %s_%d_Total_biomass(tonnes)", FunctGroupArray[sp].groupCode, i);
+					 fprintf(fid, " %s_%d_Prop_Migrating", FunctGroupArray[sp].groupCode, i);
+				 }
         	 }
         }
     }
