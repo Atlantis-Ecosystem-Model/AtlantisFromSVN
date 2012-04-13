@@ -332,7 +332,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 						for (k = 0; k < bm->K_num_migout; k++) {
 							if (spmigrate && (((MigrateIO[sp][pid][k][Time_id] > MigrateIO[sp][pid][k][Return_id]) && (bm->TofY < MigrateBack[k][pid][sp]))
 									|| ((MigrateIO[sp][pid][k][Time_id] > MigrateIO[sp][pid][k][Return_id]) && (bm->TofY > MigrateAway[k][pid][sp])))) {
-								fprintf(llogfp, "%s - migration %d underway (return %d)\n", FunctGroupArray[sp].groupCode, k, MigrateBack[k][pid][sp]);
+								fprintf(llogfp, "%s, cohort %d - migration %d underway (return %d)\n", FunctGroupArray[sp].groupCode, n, k, MigrateBack[k][pid][sp]);
 							}
 						}
 
