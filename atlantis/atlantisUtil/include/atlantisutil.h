@@ -88,7 +88,7 @@
 #include "atFisheryStruct.h"
 
 /* Prototypes for routines used in this file */
-int 	Check_Value(char *paramString, double value, int checkType);
+int 	Check_Value(char *paramString, double value, int checkType, char *typeName);
 
 /**************************************************************************
 Functional group ********************************************************/
