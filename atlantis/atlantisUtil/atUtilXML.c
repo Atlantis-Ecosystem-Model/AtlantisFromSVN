@@ -123,7 +123,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_FDM", FDMort_id, "^FDM_([A-Z]{2,3}$)", no_checking, 1.0, SP_NOT_PP },
 		{ "FLAG_FDG", FDG_id, "^FDG_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
 		{ "FLAG_FDGDL", FDGDL_id, "^FDGDL_", no_checking, 1.0, SP_PREDATOR },
-		{ "FLAG_FDGDR", FDGDR_id, "^FDGDR_", no_checking, 1.0, SP_INVERT_PREDATORS },
+		{ "FLAG_FDGDR", FDGDR_id, "^FDGDR_", no_checking, 1.0, SP_PREDATOR },
 
 		/**Diet parameters */
 		{ "FLAG_CATCHEATE", catcheater_id, "_catcheater$", integer_check, 1.0, SP_VERTS },
@@ -847,7 +847,7 @@ int Util_XML_Get_Value_Double(char *fileName, int type, int localecotest, int is
 
 	if (verbose > 1)
 		printf("value = %e\n", value);
-	Check_Value(valueName, value, entry_type);
+	Check_Value(valueName, value, entry_type, valueName);
 	if (localecotest > 2)
 		printf("Ecosystem parameter: %s = %f\n", valueName, value);
 
@@ -886,7 +886,7 @@ int Util_XML_Get_Value_Integer(char *fileName, int type, int localecotest, int i
 		printf("value = %d\n", value);
 
 	/* Check the values */
-	Check_Value(valueName, value, entry_type);
+	Check_Value(valueName, value, entry_type, valueName);
 	if (localecotest > 2)
 		printf("Ecosystem parameter: %s = %d\n", valueName, value);
 
@@ -974,6 +974,13 @@ xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr c
 
 			if (strcmp(varstr, valueName) == 0) {
 
+
+				/* Check there isn't a duplicate value */
+				set_keyprm_errfn(quiet);
+				if(skipToKeyEndNoRewind(infile,varstr) < 0){
+					quit("Duplicate key found %s\n", varstr);
+				}
+
 				valuestr = strtok(NULL, seps);
 
 				/* grab the next token in case its a unit */
@@ -1000,6 +1007,8 @@ xmlNodePtr Util_XML_Parse_Create_Node(FILE *infile, char *fileName, xmlNodePtr c
 
 				Util_XML_Add_Node_Property(returnNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
 				Util_XML_Add_Node_Property(returnNode, "AttributeRecommendedValue", recommendedValue);
+
+				set_keyprm_errfn(quit);
 
 				return returnNode;
 			}
@@ -1310,7 +1319,7 @@ double Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild
 
 	if (verbose > 1)
 		printf("Ecosystem parameter: %s = %e\n", FunctGroupArray[guild].groupCode, value);
-	Check_Value(FunctGroupArray[guild].groupCode, value, paramStruct[paramID].checkType);
+	Check_Value(FunctGroupArray[guild].groupCode, value, paramStruct[paramID].checkType, paramStruct[paramID].tag);
 
 	return value;
 }
@@ -1613,6 +1622,7 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 		default:
 			quit("Util_XML_Read_Species_Param: paramID %s is not found. Add to the switch statement in Util_XML_Read_Species_Param.\n",
 					speciesParamStructArray[index].tag);
+			break;
 	}
 }
 
@@ -1629,3 +1639,57 @@ char *Util_Get_Node_Name(xmlNodePtr node){
 	}
 	return (char *)node->name;
 }
+
+
+/** Skip forward from the current file position to
+  * the next line beginning with key, positioned at the character
+  * immediately after the key.
+  *
+  * @param fp pointer to stdio FILE structure.
+  * @param key keyname to locate in file.
+  * @return non-zero if successful.
+  */
+int skipToKeyEndNoRewind(FILE *fp, char *key)
+{
+    int i;
+    int len = (int)strlen(key);
+    long fpos;
+    char *s;
+    char buf[MAXLINELEN];
+
+    do {
+		fpos = ftell(fp);
+		s = fgets(buf,MAXLINELEN,fp);
+
+		// If we have got to the end of the file return no find.
+		if( s==NULL)
+			return 0;
+
+		/* Truncate the string at the first space after the key length.
+		*/
+		for (i=len; s && i<((int)strlen(buf)); ++i)
+			if (isspace(buf[i])) {
+				buf[i]='\000';
+				break;
+		}
+	}
+    while( s && strcmp(key,buf) != 0 );
+
+//
+//    if( s == NULL ) {
+//		quit("skipToKeyEnd: key %s not found\n",key);
+//		return(1);
+//    }
+//
+    /* seek to character after key */
+    if( fseek(fp,fpos+len,0) < 0 )
+		return(0);
+
+
+    quit("Duplicate key found %s\n", key);
+
+
+    return(1);
+}
+
+
