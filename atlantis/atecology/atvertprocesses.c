@@ -812,6 +812,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 							initstep1 = step1;
 							/**
 							 if(_isnan(step1)){
+
 							 fprintf(llogfp, "pred: %s, availfish: %e, chrtstage: %d, prey: %s, preychrt: %d, step1: %e, p_SP: %e, pSTOCK[%s][%d][%d]: %e, refuge_status: %e, KLP: %e, KUP: %e\n",
 							 FunctGroupArray[guildcase].groupCode, fish_available, chrtstage, FunctGroupArray[prey].groupCode, preychrt, step1, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage], FunctGroupArray[prey].groupCode, preystock, preyage, pSTOCK[prey][preystock][preyage], bm->refuge_status[prey][boxin][preyage], FunctGroupArray[guildcase].speciesParams[KLP_id], FunctGroupArray[guildcase].speciesParams[KUP_id]);
 							 fprintf(llogfp,"preySN: %e, predSN: %e, KLPpredSC: %e, KUPpredSN: %e\n",
@@ -1124,9 +1125,13 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 
 	/* Natural mortality (disease, starvation, implicit predation) */
 	opt_cond = (1.0 + X_RS) * SN;
-	starving = mStarve * (Kthreshm * opt_cond - Wgt) / opt_cond;
+	if(mStarve > 0){
+		starving = mStarve * (Kthreshm * opt_cond - Wgt) / opt_cond;
+	}else{
+		starving = 0;
+	}
 
-	if (starving < 0.0)
+	if (starving <= 0.0)
 		starving = 0.0;
 	else {
 		starve_vert[guildcase][bm->current_box] = 1;
@@ -1317,7 +1322,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 	double C_sp, mum_sp, KL_sp, KU_sp, pR_sp, FDM_sp, FDG_sp, FDL_sp, Weight, FDGDL_sp, Density, Biomass, vl_sp = 1.0, ht_sp = 1.0, preyfish, eatfish, FDGDR_sp, eatBact,
 			sp_Growth, Resp, FRC_sp, sp_Mortality, sp_Wastes, Mort_biomass, preycatch, eatcatch, sp_GrazePlant, SPgrazeDR, SPgrazeDL, eatBactBB, eatBactPB,
 			sp_mat_pcnt;
-	int habitat;
+	int habitat, preyID;
 
 	*Growth = 0;
 	*GrazeLive = 0;
@@ -1352,8 +1357,8 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 	sp_spawn_now = (int) (FunctGroupArray[guildcase].speciesParams[spawn_now_id]);
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-		fprintf(llogfp, "Vertebrate_Activities: guildcase = %d, chrt = %d, C_sp = %e, mum_sp = %e, sp_spawn_now = %d\n", guildcase, chrt, C_sp, mum_sp,
-				sp_spawn_now);
+		fprintf(llogfp, "Vertebrate_Activities: guildcase = %d, chrt = %d, C_sp = %e, mum_sp = %e, sp_spawn_now = %d, E1_sp = %e, E2_sp = %e, E3_sp = %e, E4_sp = %e, FDG_sp = %e\n",
+				guildcase, chrt, C_sp, mum_sp, sp_spawn_now, E1_sp, E2_sp, E3_sp, E4_sp, FDG_sp );
 	}
 
 	if (sp_spawn_now)
@@ -1442,12 +1447,19 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 	sp_GrazePlant = 0.0;
 	for (habitat = wc_id; habitat <= epi_id; habitat++) {
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
-			if (FunctGroupArray[i].isPrimaryProducer == TRUE) {
+#ifdef ORIGINAL_GROUP_ORDER
+		preyID = groupEatOrder[i];
+		if(preyID == -1)
+		continue;
+#else
+		preyID = i;
+#endif
+			if (FunctGroupArray[preyID].isPrimaryProducer == TRUE) {
 				/* if this prey is epibenthic scale to get units in m^2 not m^3*/
-				if (FunctGroupArray[i].habitatType == EPIFAUNA)
-					sp_GrazePlant += spGRAZEinfo[i][habitat] / smLayerThick;
+				if (FunctGroupArray[preyID].habitatType == EPIFAUNA)
+					sp_GrazePlant += spGRAZEinfo[preyID][habitat] / smLayerThick;
 				else
-					sp_GrazePlant += spGRAZEinfo[i][habitat];
+					sp_GrazePlant += spGRAZEinfo[preyID][habitat];
 			}
 		}
 	}
@@ -1469,6 +1481,10 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 	sp_Growth = E1_sp * (FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp
 			* SPgrazeDR;
 
+	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+		fprintf(bm->logFile, "%s:%d Vert Activities. GrazeLive = %.20Le, grazePlant = %.20e, grazeDL = %.20e, grazeDR = %.20e\n", FunctGroupArray[guildcase].groupCode,
+				chrt, FunctGroupArray[guildcase].GrazeLive[chrt], sp_GrazePlant, SPgrazeDL, SPgrazeDR);
+	}
 	if (flagresp) {
 		Fish_Respiration(bm, guildcase, SN, RN, Density, &Resp);
 	} else {
