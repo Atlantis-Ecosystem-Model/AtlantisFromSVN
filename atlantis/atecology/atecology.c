@@ -1037,14 +1037,18 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 				bm->calcMnum[guild][current_id] += FunctGroupArray[guild].preyEaten[fished_chrt][wc_id];
 
 			} else {
-				fished_chrt = 0;
-				bm->calcFnum[guild][current_id] += FunctGroupArray[guild].dead[0];
+				for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+					//fished_chrt = 0;
+					bm->calcFnum[guild][current_id] += FunctGroupArray[guild].dead[cohort];
 
-				/* For use in pseudo M estimate */
-				bm->calcMnum[guild][current_id] += (FunctGroupArray[guild].mortality[fished_chrt] + linkageWCMortality[bm->current_box][bm->current_layer][guild][0]);
 
-				for(hab = wc_id; hab <= epi_id; hab++){
-					bm->calcMnum[guild][current_id] += (FunctGroupArray[guild].preyEaten[0][hab]);
+					/* For use in pseudo M estimate */
+					bm->calcMnum[guild][current_id] += (FunctGroupArray[guild].mortality[cohort]
+					+ linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort]);
+
+					for(hab = wc_id; hab <= epi_id; hab++){
+						bm->calcMnum[guild][current_id] += (FunctGroupArray[guild].preyEaten[cohort][hab]);
+					}
 				}
 			}
 		}
@@ -1966,7 +1970,6 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 								!= DINOFLAG && FunctGroupArray[guild].groupType != SM_INF)
 							PREYinfo[guild][sed_id] += boxLayerInfo->localSEDTracers[FunctGroupArray[guild].totNTracers[0]]
 									* FunctGroupArray[guild].habitatCoeffs[sed_id];
-
 					}
 				}
 			}
@@ -2312,6 +2315,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 											FunctGroupArray[guild].growth[cohort] - FunctGroupArray[guild].mortality[cohort]
 											- grazeEaten -linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
 
+
 									boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] += FunctGroupArray[guild].growth[cohort];
 									boxLayerInfo->DebugFluxInfo[guild][WC][loss_id] += FunctGroupArray[guild].mortality[cohort] + grazeEaten;
 								}
@@ -2333,13 +2337,20 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 
 								for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
 									long double grazeEaten;
+									double dead;
+
+									if (FunctGroupArray[guild].diagTol < 2)
+										dead = FunctGroupArray[guild].deadGlobal[cohort];
+									else
+										dead = FunctGroupArray[guild].dead[cohort];
+
 									if(FunctGroupArray[guild].numCohorts > 1){
 										grazeEaten = (FunctGroupArray[guild].preyEaten[0][sed_id]
 											* boxLayerInfo->localSEDTracers[FunctGroupArray[guild].totNTracers[cohort]]) / totalBiomass;
 									}else{
 										grazeEaten = FunctGroupArray[guild].preyEaten[cohort][sed_id];
 									}
-									boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[cohort]] += -grazeEaten;
+									boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[cohort]] += -dead -grazeEaten;
 								}
 
 								if (FunctGroupArray[guild].secondNutrientTracerIndex > 0) {
