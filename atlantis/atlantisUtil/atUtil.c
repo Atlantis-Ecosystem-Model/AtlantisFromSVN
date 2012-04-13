@@ -719,8 +719,6 @@ int Util_ncopen(const char *destFolder, const char* name ,int mode){
 	sprintf(fileName, "%s%s", destFolder, name);
 	//sprintf(fileName, "%s",  name);
 
-	printf("fileName = %s\n",fileName);
-
 	/**
 	 *	Open the file to check that it exists if the mode is NC_NOWRITE.
 	 *	The netcdf library should return an error if the file
@@ -741,8 +739,6 @@ int Util_ncopen(const char *destFolder, const char* name ,int mode){
 		}
 			//quit("Util_ncopen: Can't create netcdf model input data file %s\n",fileName);
 	}
-
-	printf("fp = %d\n",fp);
 	return fp;
 }
 
