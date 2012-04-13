@@ -51,6 +51,7 @@
 /*  Open library routines */
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <math.h>
 #include <sjwlib.h>
 #include <atecology.h>
@@ -789,7 +790,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
 					for (hab = wc_id; hab <= epi_id; hab++) {
-						FunctGroupArray[guild].preyEaten[0][hab] += GRAZEinfo[sp][hab] * DFscale;
+						FunctGroupArray[sp].preyEaten[0][hab] += GRAZEinfo[sp][hab] * DFscale;
 
 						biomass_correction = Get_Biomass_Correction(bm, sp, habitatType);
 						bm->calcMnumPerPred[sp][guild][current_id] += (GRAZEinfo[sp][hab] * DFscale * biomass_correction);
