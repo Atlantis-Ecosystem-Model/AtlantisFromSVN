@@ -1217,27 +1217,27 @@ void KMIGXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *s
  */
 void InitHabitatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	//xmlNodePtr groupNode;
-//	int guild;
-//	char *zeroString =  CreateZeroString(bm->K_num_cover_types);
-//
-//	/* Create a node for each functional group*/
-//	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-//		switch (FunctGroupArray[guild].groupAgeType) {
-//		case BIOMASS: /* Do nothing */
-//			if(FunctGroupArray[guild].isImpacted == TRUE){
-//				Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", zeroString);
-//			}
-//			break;
-//		case AGE_STRUCTURED_BIOMASS: /* Intentional follow through */
-//		case AGE_STRUCTURED:
-//			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
-//			Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "adult", "", "", zeroString);
-//			Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "juv", "", "", zeroString);
-//			break;
-//		}
-//	}
-//	free(zeroString);
+	xmlNodePtr groupNode;
+	int guild;
+	char *zeroString =  CreateZeroString(bm->K_num_cover_types);
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		switch (FunctGroupArray[guild].groupAgeType) {
+		case BIOMASS: /* Do nothing */
+			//if(FunctGroupArray[guild].isImpacted == TRUE){
+				Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", zeroString);
+			//}
+			break;
+		case AGE_STRUCTURED_BIOMASS: /* Intentional follow through */
+		case AGE_STRUCTURED:
+			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
+			Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "adult", "", "", zeroString);
+			Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, "juv", "", "", zeroString);
+			break;
+		}
+	}
+	free(zeroString);
 }
 
 /**
@@ -1278,13 +1278,13 @@ void HabitatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char
 	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
 
 	if (adultIndex == -1) {
-		Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, "", "", valueStr);
+		//Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, "", "", valueStr);
 
-		//Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
+		Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
 	} else {
 		speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode);
-		//Util_XML_Set_Node_Value(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[adultIndex], valueStr);
-		Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[adultIndex], "", "", valueStr);
+		Util_XML_Set_Node_Value(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[adultIndex], valueStr);
+		//Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[adultIndex], "", "", valueStr);
 	}
 
 }
@@ -1976,7 +1976,7 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 			"Group_Habitat_Preference",
 			"habitat",
 			"Vectors indicating which habitats each group prefers. 1=group lives on the habitat, 0=not present. The list of habitats are BFS, BFF, BFD, MA, SG, MB, reef, flat, soft, canyon",
-			"", XML_TYPE_BOOLEANARRAY, 10, TRUE, InitHabitatXML, HabitatXMLFunction);
+			"", XML_TYPE_BOOLEANARRAY, bm->K_num_cover_types, TRUE, InitHabitatXML, HabitatXMLFunction);
 
 }
 
@@ -2122,7 +2122,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, age_structured_prey_id, "Flag to indicate that the group uses age structured prey.", "", XML_TYPE_BOOLEAN,"1");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, p_split_id, "1=use explicit interactions above, 0=use ontogenetic values below", "", XML_TYPE_BOOLEAN,"1");
 
-	Parse_File(bm, fp, fileName, groupingNode, "AgeDietAvail", "^p_.*[^a-z]$", "Age Diet Avail", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort,
+	Parse_File(bm, fp, fileName, groupingNode, "AgeDietAvail", "^p_[A-Z].*[^a-z]$", "Age Diet Avail", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort,
 			TRUE, InitDietAvailXML, AgeDietXMLFunction);
 
 	Parse_File(bm, fp, fileName, groupingNode, "pStock", "^pSTOCK_", "Variable availability per stock. Array length of each group is the number of stocks.", "",
@@ -2551,6 +2551,8 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 		return;
 	}
 
+	set_keyprm_errfn(quit);
+
 	rootnode = xmlNewDocNode(doc, NULL, (const xmlChar*) AtlantisXMLObjectNAMES[ATLANTIS_ATTRIBUTE_GROUP], NULL);
 	Util_XML_Add_Node_Property(rootnode, AtlantisXMLObjectNAMES[ATLANTIS_ATTRIBUTE_GROUP][ATTRIBUTE_NAME], "AtlantisBiology");
 
@@ -2608,6 +2610,8 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 
 	/* Shutdown libxml */
 	xmlCleanupParser();
+
+	//set_keyprm_errfn(fn);
 
 	return;
 }
