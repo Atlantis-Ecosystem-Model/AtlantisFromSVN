@@ -77,7 +77,7 @@ double Util_XML_Read_Value(char *fileName, int type, int localecotest, int isReq
 
 	if (verbose > 1)
 		printf("value = %e\n", value);
-	Check_Value(valueName, value, entry_type);
+	Check_Value(valueName, value, entry_type, valueName);
 	if (localecotest > 2)
 		printf("Ecosystem parameter: %s = %f\n", valueName, value);
 
@@ -112,7 +112,7 @@ int Util_Get_FG_Index(MSEBoxModel *bm, char *speciesName) {
 	return -1;
 }
 
-int Check_Value(char *paramString, double value, int checkType) {
+int Check_Value(char *paramString, double value, int checkType, char *typeName) {
 	double base, diff;
 
 	switch (checkType) {
@@ -122,19 +122,19 @@ int Check_Value(char *paramString, double value, int checkType) {
 	case binary_check:
 		/* flag value so either 1 or 0 */
 		if (value != 0.0 && value != 1.0)
-			quit("Error: flag %s must be either 1 or 0. Value is %f\n", paramString, value);
+			quit("Error: flag %s - %s must be either 1 or 0. Value is %f\n", typeName, paramString, value);
 		break;
 	case proportion_check:
 		/* value must be between 0 and 1 */
 		if (value < 0.0 && value > 1.0)
-			quit("Error: flag %s must be between 0 and 1 (currently %e)\n", paramString, value);
+			quit("Error: flag %s - %s must be between 0 and 1 (currently %e)\n", typeName, paramString, value);
 		break;
 	case integer_check:
 		/* value must be integer */
 		base = floor(value);
 		diff = fabs(base - value);
 		if (diff > 0)
-			quit("Error: value of %s must be an integer (currently %e)\n", paramString, value);
+			quit("Error: value of %s - %s must be an integer (currently %e)\n", typeName, paramString, value);
 		break;
 	default:
 		quit(
