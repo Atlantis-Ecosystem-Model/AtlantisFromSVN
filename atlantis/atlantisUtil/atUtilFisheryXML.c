@@ -207,7 +207,7 @@ static double Get_Fisheries_Node_Value(char *fileName, xmlNodePtr parent, int pa
 	if (verbose > 1)
 		printf("Fishery parameter: %s = %e\n", FisheryArray[fisheryIndex].fisheryCode, value);
 
-	Check_Value(FisheryArray[fisheryIndex].fisheryCode, value, paramStruct[paramID].checkType);
+	Check_Value(FisheryArray[fisheryIndex].fisheryCode, value, paramStruct[paramID].checkType, paramStruct[paramID].tag);
 
 	return value;
 }
