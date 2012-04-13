@@ -36,6 +36,8 @@ static void Get_Next_Line(MSEBoxModel *bm, FILE *inputFP, char *buf){
 			trim(buf);
 			if(buf[0] == '\n')
 				continue;
+			if(buf[0] == '#')
+				continue;
 			if(strlen(buf) > 0)
 				return;
 		}
@@ -91,6 +93,7 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 	char tempBuf[STRLEN];
 	int found = FALSE;
 	char lengthStr[100];
+	long filePosition;
 
 	xmlNodePtr newnode;
 	regex_t regBuffer;
@@ -130,6 +133,8 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 
 			/* Does it match the regular expression given */
 			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
+
+
 				/* Get the next line - this contains the values array */
 				//fgets(buf, STRLEN, inputFP);
 				//printf("varStr = %s\n",varStr);
@@ -140,6 +145,16 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 				}
 				fp(bm, fileName, newnode, varStr, buf);
 				found = TRUE;
+
+				/* Store the current file pointer */
+				filePosition = ftell(inputFP);
+				/* Check we don't have any duplicate entries */
+				set_keyprm_errfn(quiet);
+				if(skipToKeyEndNoRewind(inputFP,varStr) > 0){
+					quit("Duplicate key found %s\n", varStr);
+					abort();
+				}
+				fseek(inputFP, filePosition, SEEK_SET);
 			}
 		}
 	}
@@ -538,7 +553,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 		break;
 	default:
 		quit("Check_Species_Param. Does not handle the speciesParamStructArray[index].paramType value %d\n", speciesParamStructArray[index].paramType);
-
+		break;
 	}
 	return TRUE;
 }
@@ -591,7 +606,7 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 				}
 			}
 		}
-
+		break;
 	case SP_TIME:
 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
@@ -883,7 +898,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 					break;
 				default:
 					quit("Create_Species_ParamXML: paramID not found = %d (%s) in switch statement. \n", paramID, speciesParamStructArray[index].tag, fileName);
-
+					break;
 				}
 
 				//printf("speciesStr = %s\n", speciesStr);
@@ -1011,6 +1026,7 @@ xmlNodePtr Create_Species_Cohort_ParamXML(MSEBoxModel *bm, char *fileName, FILE 
 
 				default:
 					quit("paramID not found = %d\n", paramID);
+					break;
 
 				}
 
@@ -1107,6 +1123,7 @@ int Check_Fishery_Species_Param(MSEBoxModel *bm, char *fileName, int index, int 
 				if (guildCheck[guild] == FALSE)
 					Print_Fishery_Species_Param_Error(bm, fileName, paramID, guild);
 		}
+		break;
 	}
 	return 0;
 }
@@ -1224,6 +1241,7 @@ xmlNodePtr Create_Harvest_Fishery_Group_ParamXML(MSEBoxModel *bm, FILE *inputFP,
 					break;
 				default:
 					quit("Create_Harvest_Fishery_Group_ParamXML: paramID not found = %d\n", paramID);
+					break;
 				}
 
 				/* Get the groupCode */
@@ -1431,6 +1449,7 @@ xmlNodePtr Create_Fishery_ParamXML(MSEBoxModel *bm, FILE *inputFP, char *fileNam
 					break;
 				default:
 					quit("Create_Fishery_ParamXML fishery param %d not recognised. Tag = %s in file %s.\n", paramID, FisheryParamsArray[paramIndex].tag, fileName);
+					break;
 
 				}
 
