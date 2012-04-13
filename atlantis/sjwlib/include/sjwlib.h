@@ -77,6 +77,7 @@
 
 void	quit(char *format, ...);
 void	warn(char *format, ...);
+void 	quiet(char *format, ...);
 void (*keyprm_errfn)(char *format, ...);// = quit;
 void	dspline(double *x, double *y, long n, int derivspec,
 		double start_deriv, double end_deriv, double *ydd);
