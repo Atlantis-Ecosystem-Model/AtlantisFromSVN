@@ -299,15 +299,24 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, double SC, 
 void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, double KDEP_sp,
 		double **spPREYinfo, double *avail_BB);
 
-void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, int macro_producer, double sp, double DIN, double NH,
-		double NO, double Si, double Fe, double IRR, double E_sp, double mL_other, double SPmax, double area_hab,
+void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, int macro_producer, double sp_biom,
+		double DIN, double NH, double NO, double Si, double Fe, double IRR, double E_sp, double mL_other, double SPmax, double area_hab,
 		double *spUptakeNO, double *spUptakeSi, double *spUptakeFe, double *sphN);
+void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int micro_case, int lim_case, int macro_producer,
+		double sp_biom, double sp_biom_sed, double sp_biom_epi,
+		double DINs, double NHs, double NOs, double DIN, double NH, double NO, double Si, double Fe, double IRR,
+		double E_sp, double mL_other, double SPmax, double area_hab,
+		double *spUptakeNO, double *sphN);
 
 void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SC, double *availfish, double ***SP);
 
 void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, double sp, double C_sp, double mum_sp, double KL_sp, double KU_sp, double vl_sp,
 		double ht_sp, double E1_sp, double E2_sp, double EDL_sp, double EDR_sp, int sp_feed_while_spawn, int sp_spawn_now, double chrt_mat,
 		double **spPREYinfo, double **spGRAZEinfo);
+
+double Light_Lim(int light_case, double amt_irr, double KI_sp, double opt_irr, double prop_daylight);
+double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_din, double amt_si, double amt_fe,
+		double KN_sp, double KS_sp, double KF_sp);
 
 /* Functions associated with building and freeing the tracer arrays */
 void Tracer_Array_Free(MSEBoxModel *bm);

@@ -1276,6 +1276,10 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 				for (stock_id = 0; stock_id < nstock; stock_id++)
 					tot_yoy[sp][stock_id] = 0.0;
 		}
+
+		for (ij = 0; ij < bm->K_num_max_cohort; ij++)
+			bm->totagepop[sp][ij] = 0.0;
+
 	}
 
 	/* Initialise VERTinfo array */
@@ -1377,6 +1381,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 					for (k = 0; k < FunctGroupArray[sp].speciesParams[num_migrate_id]; k++) {
 						bm->totbiom[sp] += MigrateIO[sp][mid][k][FSM_id] * (Migration[sp][k][n][DEN_id] * (Migration[sp][k][n][SN_id]
 								+ Migration[sp][k][n][RN_id]));
+						bm->totagepop[sp][n] += MigrateIO[sp][mid][k][FSM_id] * (Migration[sp][k][n][DEN_id] * (Migration[sp][k][n][SN_id]
+						        + Migration[sp][k][n][RN_id]));
 
 						sp_abund += Migration[sp][k][n][DEN_id];
 
@@ -1521,6 +1527,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 				for (k = 0; k < FunctGroupArray[fgIndex].speciesParams[num_migrate_id]; k++) {
 					bm->totbiom[fgIndex] += MigrateIO[fgIndex][cohort][k][FSM_id] * Migration[fgIndex][k][cohort][DEN_id];
+					bm->totagepop[fgIndex][cohort] += MigrateIO[fgIndex][cohort][k][FSM_id] * Migration[fgIndex][k][cohort][DEN_id];
 				}
 			}
 		}

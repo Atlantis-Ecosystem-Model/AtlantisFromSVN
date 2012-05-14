@@ -1638,7 +1638,7 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 					}
 				}
 			}
-			/* Epibenthos */
+			/* Epibenthos - Get catch per fishery */
 			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 				bm->cell_vol = bm->boxes[ij].area * bm->boxes[ij].dz[0];
 				swept_area = bm->FISHERYprms[nf][swept_area_id] / (bm->cell_vol * FC_hdistrib[ij][nf] + small_num);
@@ -1647,17 +1647,19 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 
 				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 					if (FunctGroupArray[n].habitatType == EPIFAUNA) {
-						pid = FunctGroupArray[sp].totNTracers[0];
-						spbiom = bm->boxes[ij].epi[pid];
-						/* Get catch per fishery */
-						for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-							sel = selectivity[sp][nf][stage];
+						for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+							pid = FunctGroupArray[sp].totNTracers[n];
+							spbiom = bm->boxes[ij].epi[pid];
+
+							/* Get catch per fishery */
+							sel = selectivity[sp][nf][n];
 							q = bm->SP_FISHERYprms[sp][nf][q_id];
 							loadDetFC = bm->SP_FISHERYprms[sp][nf][FFCDR_id];
 							spfishing = FCpressure * sel * q * spbiom * (1.0 - loadDetFC) * swept_area;
 
-							bm->Catch[ij][sp][nf][0] = spfishing * bm->cell_vol * bm->dt;
+							bm->Catch[ij][sp][nf][k] += spfishing * bm->cell_vol * bm->dt;
 							CatchSum[sp][tscocatch_id] += spfishing * bm->cell_vol * bm->dt;
+
 						}
 					}
 				}

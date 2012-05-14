@@ -166,8 +166,13 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_DIN_HALF_SAT", KN_id, "^KN_", no_checking, 1.0, SP_KN },
 		{ "FLAG_SI_HALF_SAT", KS_id, "^KS_", no_checking, 1.0, SP_PP },
 		{ "FLAG_MICRONUTRIENT_HALF_SAT", KF_id, "^KF_", no_checking, 1.0, SP_PP },
-		{ "FLAG_KI_T15", KI_T15_id, "^KI_.*_T15$", no_checking, 1.0, SP_PP },
 		{ "FLAG_LIM", flag_lim_id, "^flag.*lim$", no_checking, 1.0, SP_POP_LIM },
+		{ "FLAG_KI_T15", KI_T15_id, "^KI_.*_T15$", no_checking, 1.0, SP_PP },
+		{ "FLAG_KIepi_T15", KIepi_T15_id, "^KIepi_.*_T15$", no_checking, 1.0, SP_PP },
+		{ "FLAG_Kext_SG", Kext_id, "^Kext_", no_checking, 1.0, SP_PP },
+		{ "FLAG_Ksub_SG", Ksub_id, "^Ksub_", no_checking, 1.0, SP_PP },
+		{ "FLAG_KsubEPI_SG", KsubEpi_id, "^KsubEpi_", no_checking, 1.0, SP_PP },
+		{ "FLAG_Ktrans_SG", Ktrans_id, "^Ktrans_", no_checking, 1.0, SP_PP },
 
 		/** Mortality parameters */
 		{ "FLAG_LYSIS_RATE", KLYS_id, "^KLYS_", proportion_check, 86400.0, SP_MICROALGAE },

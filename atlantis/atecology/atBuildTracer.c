@@ -339,6 +339,7 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 	int size = 1;
 	int fgIndex;
 	int index = 0;
+	int cohort;
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		// add the totNTracers
@@ -359,7 +360,16 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 		// add the totNTracers
 		if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA){
 			sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
-			Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
+
+			//Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
+
+			// Allow for multiple cohorts so can have age structure reefs and multiple macrophyte pools
+			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
+				sprintf(str, "%s_N%d", FunctGroupArray[fgIndex].name, cohort + 1);
+
+				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[cohort], 0, FunctGroupArray[fgIndex].diagTol, 1);
+			}
+
 
 		}
 

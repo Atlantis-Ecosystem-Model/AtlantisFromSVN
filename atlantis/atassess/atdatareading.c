@@ -328,9 +328,12 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 								/* Sediment biomass data */
 								for (k = 0; k < bm->sednz; k++)
 									biolbiom[sp][b][WC] += bm->sedtr[b][k][FunctGroupArray[sp].totNTracers[0]] * bm->boxes[b].sm.dz[k];
-							else
+							else {
 								/* Epibenthic biomass data */
-								biolbiom[sp][b][WC] += bm->epi[b][FunctGroupArray[sp].totNTracers[0]];
+								biolbiom[sp][b][WC] += bm->epi[b][FunctGroupArray[sp].totNTracers[main_biomass_id]];
+								biolbiom[sp][b][WC] += bm->epi[b][FunctGroupArray[sp].totNTracers[below_ground_biomass_id]];
+								biolbiom[sp][b][WC] += bm->epi[b][FunctGroupArray[sp].totNTracers[epiphyte_biomass_id]];
+							}
 						}
 						break;
 					case REF_DET:

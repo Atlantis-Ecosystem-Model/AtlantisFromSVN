@@ -143,7 +143,7 @@
  *
  *
  */
-static double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_din, double amt_si, double amt_fe, double KN_sp, double KS_sp,
+double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_din, double amt_si, double amt_fe, double KN_sp, double KS_sp,
 		double KF_sp) {
 	double hN =0, xx;
 
@@ -216,7 +216,7 @@ static double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double
  *
  */
 
-static double Light_Lim(int light_case, double amt_irr, double KI_sp, double opt_irr, double prop_daylight) {
+double Light_Lim(int light_case, double amt_irr, double KI_sp, double opt_irr, double prop_daylight) {
 	double hI = 0;
 
 
@@ -795,9 +795,9 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, dou
  *	\brief Primary productivity
  *
  */
-void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, int macro_producer, double sp, double DIN, double NH,
-		double NO, double Si, double Fe, double IRR, double E_sp, double mL_other, double SPmax, double area_hab, double *spUptakeNO, double *spUptakeSi,
-		double *spUptakeFe, double *sphN) {
+void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, int macro_producer, double sp_biom,
+		double DIN, double NH, double NO, double Si, double Fe, double IRR, double E_sp, double mL_other, double SPmax, double area_hab, double *spUptakeNO,
+		double *spUptakeSi, double *spUptakeFe, double *sphN) {
 
 	double hN_sp, hI_sp, sp_grow, scale_uptake, uptakeNH, uptakeNO, uptakeSi, uptakeFe;
 	double mL_sp = FunctGroupArray[sp_id].cohortSpeciesParams[0][mL_id] + mL_other;
@@ -808,7 +808,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 		fprintf(
 			llogfp,
 			"Primary_Production parameters: sp_id = %d, micro_case = %d, lim_case = %d, macro_producer = %d, sp = %.20e, DIN = %.20e, NH = %.20e, NO = %.20e, Si = %.20e, Fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e, KI_sp = %.20e, IRR = %.20e, OPT_IRR_sp = %.20e, mum_sp = %.20e, E_sp = %.20e, KLYS_sp = %.20e, mL_other = %.20e, SPmax = %.20e, area_hab = %.20e, mL_sp = %.20e\n",
-			sp_id, micro_case, lim_case, macro_producer, sp, DIN, NH, NO, Si, Fe, FunctGroupArray[sp_id].speciesParams[KN_id],
+			sp_id, micro_case, lim_case, macro_producer, sp_biom, DIN, NH, NO, Si, Fe, FunctGroupArray[sp_id].speciesParams[KN_id],
 			FunctGroupArray[sp_id].speciesParams[KS_id], FunctGroupArray[sp_id].speciesParams[KF_id], FunctGroupArray[sp_id].speciesParams[KI_id], IRR,
 			FunctGroupArray[sp_id].SP_IRR, FunctGroupArray[sp_id].mum[0], E_sp, FunctGroupArray[sp_id].speciesParams[KLYS_id],
 			mL_other, SPmax, area_hab, mL_sp);
@@ -830,10 +830,10 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	 */
 	/* Calculate resulting growth */
 	if (!macro_producer)
-		sp_grow = sp * FunctGroupArray[sp_id].mum[0] * hN_sp * hI_sp * eddy_strength * bm->eddy_scale;
+		sp_grow = sp_biom * FunctGroupArray[sp_id].mum[0] * hN_sp * hI_sp * eddy_strength * bm->eddy_scale;
 	else
-		sp_grow = sp * FunctGroupArray[sp_id].mum[0] * hN_sp * hI_sp * eddy_strength * bm->eddy_scale
-				* min(1.0,max(0.0,(1.0 - sp / (SPmax * area_hab + small_num))));
+		sp_grow = sp_biom * FunctGroupArray[sp_id].mum[0] * hN_sp * hI_sp * eddy_strength * bm->eddy_scale
+				* min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num))));
 
 	//*sp_growth = sp_grow;
 	FunctGroupArray[sp_id].growth[0] = sp_grow;
@@ -879,13 +879,13 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	*spUptakeFe = uptakeFe * scale_uptake;
 
 	/* Calculate mortality and lysis */
-	FunctGroupArray[sp_id].mortality[0] = mL_sp * sp;
-	FunctGroupArray[sp_id].lysis[0] = FunctGroupArray[sp_id].speciesParams[KLYS_id] * sp / (hN_sp + 0.1);
+	FunctGroupArray[sp_id].mortality[0] = mL_sp * sp_biom;
+	FunctGroupArray[sp_id].lysis[0] = FunctGroupArray[sp_id].speciesParams[KLYS_id] * sp_biom / (hN_sp + 0.1);
 
 	/* For dinoflagellates calculate maximum growth rate possible if nutrients non-limiting */
 	if (FunctGroupArray[sp_id].groupType == DINOFLAG)
 		//*sp_maxPhagotrophy = sp * (mum_sp / E_sp) * hI_sp * (1.0 - hN_sp);
-		FunctGroupArray[sp_id].maxPhagotrophy = sp * (FunctGroupArray[sp_id].mum[0] / E_sp) * hI_sp * (1.0 - hN_sp);
+		FunctGroupArray[sp_id].maxPhagotrophy = sp_biom * (FunctGroupArray[sp_id].mum[0] / E_sp) * hI_sp * (1.0 - hN_sp);
 	else
 		FunctGroupArray[sp_id].maxPhagotrophy = 0.0;
 

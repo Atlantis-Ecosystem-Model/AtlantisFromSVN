@@ -1798,6 +1798,12 @@ typedef enum {
 	tac_resetcount_id,
 	tac_resetperiod_id,
 	tac_resetnow_id,
+	KIepi_id,		// Extra params to do with epiphytes on seagrass - Savina model
+	KIepi_T15_id,
+	Kext_id,
+	Ksub_id,
+	KsubEpi_id,
+	Ktrans_id,
 	tot_prms
 
 } SPECIES_PARAMS;
@@ -1821,6 +1827,14 @@ typedef enum {
 	//E_scale_id,	/* not yet implemented */
 	num_scaling_indicies
 } SCALING_INDICES;
+
+/* Macrophyte indices */
+typedef enum {
+	main_biomass_id = 0,
+	below_ground_biomass_id,
+	epiphyte_biomass_id,
+	num_macrophyte_indices
+} MACROPHYTE_INDICES;
 
 /******* Management model indices *******/
 
@@ -3066,10 +3080,11 @@ typedef struct {
 
 	int K_num_reg; /* Number of biomass reporting regions */
 	int K_num_active_reg; /* Number of active managment or biomass reporting regions (rather than max number needed for read-in */
-	int DIN_id; /* ID of entry in totbiom and totfishpop arrays for DIN
+	int DIN_id; /* ID of entry in totbiom and totfishpop arrays for DIN */
 
+	int flag_age_output;  /* If want age structured output */
 
-	 - for overall total "stock size" output record keeping purposes */
+	/* - for overall total "stock size" output record keeping purposes */
 	/*@}*/
 
 	/**@name
@@ -3123,6 +3138,8 @@ typedef struct {
 	 clearance and growth rates entered */
 	int flagavgmig; /**< Flag indicating whether to average size for migrants
 	 or simply pass individuals */
+
+	int flag_macro_model; /**< FLag indicates which macrophyte model to use */
 
 	double X_CN; /**< C:N ratio for use in Redfield or conversion AFDW to wet weight (typically 5.7) */
 
@@ -3432,6 +3449,8 @@ typedef struct {
 
 	double *totinitpop; /**< Array of overall (per species) virgin biomasses */
 	double *totfishpop; /**< Current per species biomasses */
+	double **totagepop; /**< Current per age group per species biomasses */
+
 	double *totOldEffort; /**< Array of previous effort levels (for use when
 	 buffering effort changes) */
 	double *totNewEffort; /**< Array of near future effort levels (for use

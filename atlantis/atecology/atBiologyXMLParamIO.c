@@ -716,6 +716,14 @@ static void Read_Primary_Producer_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KS_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KF_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KI_T15_id);
+
+	if(bm->flag_macro_model) {
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KIepi_T15_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Kext_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Ksub_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KsubEpi_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Ktrans_id);
+	}
 }
 
 static void Read_Bacteria_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
@@ -866,6 +874,7 @@ static void Read_Spatial_Threshold_Values(MSEBoxModel *bm, char *fileName, xmlNo
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, sat_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, thresh_id);
+
 }
 
 /**

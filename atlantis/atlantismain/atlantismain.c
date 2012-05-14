@@ -1332,6 +1332,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 
 	bm->totinitpop = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp + 1, 0.0); // The +1 is for DIN
 	bm->totfishpop = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp + 1, 0.0); // The +1 is for DIN
+	bm->totagepop = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, bm->K_num_max_cohort, 0.0);
 
 	/* Set up group and fisheries name arrays - the 15 is the length of the string and would
 	 need to be increased if the fisheries or group code ids increased in size */
@@ -1681,6 +1682,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	free4d(bm->tempVERTpopratio);
 	free1d(bm->totinitpop);
 	free1d(bm->totfishpop);
+	free2d(bm->totagepop);
 	free2d(bm->agingMIG);
 	free1d(bm->totbiom);
 	i_free1d(bm->regID);
