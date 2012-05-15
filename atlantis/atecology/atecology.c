@@ -162,6 +162,10 @@
 				Added DependDiscardsTot so that discards dependent on catch could be represented without the
 				full harvest model being used
 
+				14-05-2012 Beth Fulton
+				Added stuff for Savina seagrass model - including totagepop so can get age structured overall output
+
+
 **************************************************************************************
 
   General Notes:
@@ -577,7 +581,8 @@ EpibenthicBox().
                         	for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
                         		dead[fgIndex][cohort] = 0.0;
                         		if((int)bm->SP_prms[FunctGroupArray[fgIndex].ageGroupGuilds[cohort]][flag_id] == TRUE){
-									updateCatch(bm, llogfp, fgIndex, cohort, maxdeep, totaldeep, nz, initialBiomass[FunctGroupArray[fgIndex].totNTracers[cohort]], &dead[fgIndex][cohort], NULL, 1.0, 1.0);
+									updateCatch(bm, llogfp, fgIndex, cohort, maxdeep, totaldeep, nz, initialBiomass[FunctGroupArray[fgIndex].totNTracers[cohort]],
+											&dead[fgIndex][cohort], NULL, 1.0, 1.0);
                             	}
                     		}
                             break;
@@ -3261,7 +3266,10 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
 	  BB = 0, BD = 0, BC = 0, BG = 0, BMS = 0, BMD = 0, O2 = 0, ZM = 0, ZL = 0, ZG = 0,
 	  PB = 0, CEP = 0, jCEP = 0, aCEP = 0, DC = 0, BML = 0, NHs = 0, NOs = 0, DLsed = 0,
 	  DRsed = 0, DCsed = 0, BFS = 0, BFD = 0, jPWN = 0, aPWN = 0, PWN = 0, BO = 0,
-	  MBsed = 0, PLsed = 0, PSsed = 0, DF = 0, DFsed = 0, Fe = 0, BFF = 0;
+	  MBsed = 0, PLsed = 0, PSsed = 0, DF = 0, DFsed = 0, Fe = 0, BFF = 0, SGe = 0, SGr = 0;
+
+  double thisBiomass = 0, thistotBiomass = 0, ratio = 0;  // For when have multiple seagrass biomass pools
+
 
   /* Define nutrient and primary producer names */
   double p_MAcover = 0, p_SGcover = 0, p_MBcover = 0;
@@ -3377,7 +3385,9 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
 	DFsed = bm->atEcologyModule->localSed[FunctGroupArray[DFguild_id].totNTracers[0]];
 
 
-	SG = bm->atEcologyModule->localEpi[FunctGroupArray[SGguild_id].totNTracers[0]];
+	SG = bm->atEcologyModule->localEpi[FunctGroupArray[SGguild_id].totNTracers[main_biomass_id]];
+	SG += bm->atEcologyModule->localEpi[FunctGroupArray[SGguild_id].totNTracers[epiphyte_biomass_id]];
+	SG += bm->atEcologyModule->localEpi[FunctGroupArray[SGguild_id].totNTracers[below_ground_biomass_id]];
 	MA = bm->atEcologyModule->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]];
 	BFS = bm->atEcologyModule->localEpi[FunctGroupArray[BFSguild_id].totNTracers[0]];
 	BFF = bm->atEcologyModule->localEpi[FunctGroupArray[BFFguild_id].totNTracers[0]];
@@ -3448,7 +3458,7 @@ Construct PREYinfo vector (for use in Eat()
 	PREYinfo[BBinv_id] = BB;
 	PREYinfo[BDinv_id] = BD;
 	PREYinfo[BCinv_id] = BC;
-	PREYinfo[SGinv_id] = SG;
+	PREYinfo[SGinv_id] = SG + SGe + SGr;
 	PREYinfo[MAinv_id] = MA;
 	PREYinfo[BFSinv_id] = BFS;
 	PREYinfo[BFFinv_id] = BFF;
@@ -3517,8 +3527,16 @@ with in WaterColumn().
 								&dead[fgIndex][adult_id], &bm->atEcologyModule->deadGlobal[fgIndex][adult_id],  1.0, 1.0);
 							break;
 						case EPIFAUNA:
-							updateCatch(bm, llogfp, fgIndex, 0, maxdeep, totaldeep, nz, initialEpiBiomass[FunctGroupArray[fgIndex].totNTracers[0]],
-								&dead[fgIndex][adult_id], &bm->atEcologyModule->deadGlobal[fgIndex][adult_id], smLayerThick, wcLayerThick);
+							if ((bm->flag_macro_model) && (fgIndex == SGguild_id)) {
+								for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
+									dead[fgIndex][cohort] = 0.0;
+									updateCatch(bm, llogfp, fgIndex, cohort, maxdeep, totaldeep, nz, initialEpiBiomass[FunctGroupArray[fgIndex].totNTracers[cohort]],
+										&dead[fgIndex][cohort], &bm->atEcologyModule->deadGlobal[fgIndex][cohort], smLayerThick, wcLayerThick);
+								}
+							} else {
+								updateCatch(bm, llogfp, fgIndex, 0, maxdeep, totaldeep, nz, initialEpiBiomass[FunctGroupArray[fgIndex].totNTracers[0]],
+									&dead[fgIndex][adult_id], &bm->atEcologyModule->deadGlobal[fgIndex][adult_id], smLayerThick, wcLayerThick);
+							}
 							break;
 
 						case WC:
@@ -3976,19 +3994,40 @@ Macroalgae
 Seagrass
 **/
 
+	if ((bm->flag_macro_model) && (guild == SGguild_id)) {
+		thisBiomass = SG;
+		thistotBiomass = SG + SGr + SGe;
+		if(!thistotBiomass) thistotBiomass = small_num;
+		ratio = thisBiomass / thistotBiomass;
 
-    bm->atEcologyModule->epiFlux[FunctGroupArray[SGguild_id].totNTracers[0]] =
-    	FunctGroupArray[SGguild_id].processProps[0].growth
-    	- FunctGroupArray[SGguild_id].processProps[0].mortality
-    	- bm->atEcologyModule->linkageEPIMortality[bm->current_box][SGguild_id][0]
-    	- bm->atEcologyModule->deadGlobal[SGguild_id][adult_id]
-        - bm->INVERT_PREYeaten[SGinv_id];
+		for (cohort = 0; cohort < FunctGroupArray[SGguild_id].numCohorts; cohort++) {
+			bm->atEcologyModule->epiFlux[FunctGroupArray[SGguild_id].totNTracers[cohort]] =
+				FunctGroupArray[SGguild_id].processProps[cohort].growth
+				- FunctGroupArray[SGguild_id].processProps[cohort].mortality
+				- bm->atEcologyModule->linkageEPIMortality[bm->current_box][SGguild_id][cohort]
+				- bm->atEcologyModule->deadGlobal[SGguild_id][cohort]
+				- bm->INVERT_PREYeaten[SGinv_id] * ratio;
 
-	bm->DebugFluxInfo[SGguild_id][gain_id] = FunctGroupArray[SGguild_id].processProps[0].growth;
-	bm->DebugFluxInfo[SGguild_id][loss_id] = FunctGroupArray[SGguild_id].processProps[0].mortality
-	    + bm->atEcologyModule->linkageEPIMortality[bm->current_box][SGguild_id][0]
-		+ bm->atEcologyModule->deadGlobal[SGguild_id][adult_id]
-		+ bm->INVERT_PREYeaten[SGinv_id];
+			bm->DebugFluxInfo[SGguild_id][gain_id] = FunctGroupArray[SGguild_id].processProps[cohort].growth;
+			bm->DebugFluxInfo[SGguild_id][loss_id] = FunctGroupArray[SGguild_id].processProps[cohort].mortality
+				+ bm->atEcologyModule->linkageEPIMortality[bm->current_box][SGguild_id][cohort]
+				+ bm->atEcologyModule->deadGlobal[SGguild_id][cohort]
+				+ bm->INVERT_PREYeaten[SGinv_id] * ratio;
+		}
+	} else {
+		bm->atEcologyModule->epiFlux[FunctGroupArray[SGguild_id].totNTracers[0]] =
+			FunctGroupArray[SGguild_id].processProps[0].growth
+			- FunctGroupArray[SGguild_id].processProps[0].mortality
+			- bm->atEcologyModule->linkageEPIMortality[bm->current_box][SGguild_id][0]
+			- bm->atEcologyModule->deadGlobal[SGguild_id][adult_id]
+			- bm->INVERT_PREYeaten[SGinv_id];
+
+		bm->DebugFluxInfo[SGguild_id][gain_id] = FunctGroupArray[SGguild_id].processProps[0].growth;
+		bm->DebugFluxInfo[SGguild_id][loss_id] = FunctGroupArray[SGguild_id].processProps[0].mortality
+			+ bm->atEcologyModule->linkageEPIMortality[bm->current_box][SGguild_id][0]
+			+ bm->atEcologyModule->deadGlobal[SGguild_id][0]
+			+ bm->INVERT_PREYeaten[SGinv_id];
+	}
 
 /**
 Microphytobenthos in the sediment

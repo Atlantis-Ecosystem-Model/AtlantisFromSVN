@@ -106,6 +106,7 @@ double TAC_check(MSEBoxModel *bm, int fishery_id, int flagmanage, FILE *llogfp);
 /* Management routines */
 void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp);
 void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp);
+void Check_Ecosystem_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp);
 void Do_MSY_Management(MSEBoxModel *bm, FILE *llogfp);
 void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp);
 

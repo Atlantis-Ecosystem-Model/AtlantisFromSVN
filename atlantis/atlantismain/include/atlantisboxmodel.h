@@ -158,6 +158,9 @@
 					03-10-2011 Beth Fulton
 					Added bulkTAC, OldCatchSum, TotOldCumCatch, TotOldCumDiscards, tac_resetperiod_id, tac_resetcount_id to deal with multi-year TAC
 
+					14-05-2012 Beth Fulton
+					Added stuff for Savina seagrass model - including totagepop so can get age structured overall output
+
 
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
@@ -192,7 +195,7 @@
  * add the line in the conversion code (in ecol_convertSetup()) to
  * tag the parameters.
  */
-#define numSpeciesParams 90
+#define numSpeciesParams 91
 #define numEcologyParams 25
 #define numEcologyStockParams 4
 
@@ -822,6 +825,13 @@ find and replace everywhere
 #define wrapon_id 4
 
 #define K_num_agecheck_id 5
+
+/* Ags structured biomass age stricture checks - for Savina seagrass model */
+#define main_biomass_id 0
+#define below_ground_biomass_id 1
+#define epiphyte_biomass_id 2
+#define num_macrophyte_indices 3
+
 
 /* Stock structure type ids */
 #define horiz_only 0
@@ -1850,6 +1860,7 @@ Parameter IDS for parameter arrays
 #define FixedMinTax_id 49           /**< Fixed tax value */
 #define larger_extant_id 50
 #define mFC_scale_id 51
+
 #define tot_sp_specif_fishing_prms 52
 
 /* id numbers for fisheries parameters */
@@ -2099,6 +2110,7 @@ Parameter IDS for parameter arrays
 #define tier4 4
 #define tier5 5
 #define tier6 6
+#define tier7 7
 
 /* Companion TAC ids */
 #define Weakest_Link 0
@@ -2501,8 +2513,9 @@ discards_id
 #define tac_resetcount_id 161
 #define tac_resetperiod_id 162
 #define tac_resetnow_id 163
-
-#define tot_prms 164 // total params
+#define mL3_T15_id 164
+#define mL3_id 165
+#define tot_prms 166 // total params
 
 
 /* Scaling indices */
@@ -3719,6 +3732,9 @@ typedef struct
 	int DIN_id;				/* ID of entry in totbiom and totfishpop arrays for DIN
 
 							- for overall total "stock size" output record keeping purposes */
+
+	int flag_age_output;  /* If want age structured output */
+
 	/*@}*/
 
 
@@ -3772,6 +3788,9 @@ typedef struct
 							   clearance and growth rates entered */
 	int flagavgmig;		    /**< Flag indicating whether to average size for migrants
 							   or simply pass individuals */
+
+	int flag_macro_model; 	/**< FLag indicates which macrophyte model to use */
+
 
 	double X_CN;			/**< C:N ratio for use in Redfield or conversion AFDW to wet weight (typically 5.7) */
 
@@ -3830,6 +3849,7 @@ typedef struct
 
 	double **coveramt;		    /* Proportional cover by each substrate type per box */
 	double *totbiom;		    /* Total biomass for each group */
+	double **totagepop;			/* Total biomass per age group per functional group */
 
 	double **reg_prop;		    /* Biomass split between reporting regions for reporting of biomass output */
 	double **initreg_prop;	    /* Inital split of biomasses between reporting regions for biomass output */
@@ -4673,6 +4693,11 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
                         int macro_producer, double sp, double DIN, double NH, double NO,
                         double Si, double Fe, double IRR, double E_sp,
                         double mL_other, double SPmax, double area_hab);
+void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int micro_case, int lim_case, int macro_producer,
+		double sp_biom, double sp_biom_sed, double sp_biom_epi,
+		double DINs, double NHs, double NOs, double DIN, double NH, double NO, double Si, double Fe, double IRR,
+		double E_sp, double mL_other, double SPmax, double area_hab );
+
 
 void    TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth,
 			int clayer, double midpoint, int flagmodel, double *ansH2Otemp, FILE *llogfp);
@@ -4779,12 +4804,12 @@ void    modelshutdown(MSEBoxModel *bm);
 
 
 
-   void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, int guild, int cohort, double SP, double E_SP,
-                       double EDL_SP, double EDR_SP, double bact_DL, double bact_DR,
-                       double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale,
-                       double mL_other, double FDL_SP,
-                       double DL, double DR, double DLsed, double DRsed, double *spPREYinfo,
-                       double *spGRAZEinfo, double KDEP_sp);
+void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, int guild, int cohort, double SP, double E_SP,
+				   double EDL_SP, double EDR_SP, double bact_DL, double bact_DR,
+				   double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale,
+				   double mL_other, double FDL_SP,
+				   double DL, double DR, double DLsed, double DRsed, double *spPREYinfo,
+				   double *spGRAZEinfo, double KDEP_sp);
 
 
 

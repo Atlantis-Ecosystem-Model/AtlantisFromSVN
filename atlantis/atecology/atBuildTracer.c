@@ -26,6 +26,10 @@ initial values are read in.
 				14-04-2009 Bec Gorton
 				Changed the order that they silicon tracers are set so they are in the same order as the new code.
 
+				14-05-2012 Beth Fulton
+				Added stuff for Savina seagrass model
+
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -394,7 +398,7 @@ void buildEPInameList(MSEBoxModel *bm)
 {
     char str[100];
     int size= 1;
-    int fgIndex;
+    int fgIndex, cohort;
     int index = 0;
 
     for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
@@ -415,23 +419,39 @@ void buildEPInameList(MSEBoxModel *bm)
             // add the totNTracers
             if(FunctGroupArray[fgIndex].habitatCoeffs[EPIFAUNA] > 0){
 
+            	if((bm->flag_macro_model) && (fgIndex == SGguild_id)){
+					for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
 
-                if(fgIndex != MBguild_id){
-                    sprintf(str, "%s_N", FunctGroupArray[fgIndex].diagName);
+						sprintf(str, "%s%d_N", FunctGroupArray[fgIndex].diagName, cohort+1);
 
-                    addTracerToArray(&epinamelist,
-                        index++,
-                        str,
-                        &FunctGroupArray[fgIndex].totNTracers[0],
-                        0,
-                        FunctGroupArray[fgIndex].diagTol,
-                        1
-                        );
-                }
+						addTracerToArray(&epinamelist,
+							index++,
+							str,
+							&FunctGroupArray[fgIndex].totNTracers[cohort],
+							0,
+							FunctGroupArray[fgIndex].diagTol,
+							1
+							);
+            		}
+
+            	} else {
+					if(fgIndex != MBguild_id){
+						sprintf(str, "%s_N", FunctGroupArray[fgIndex].diagName);
+
+						addTracerToArray(&epinamelist,
+							index++,
+							str,
+							&FunctGroupArray[fgIndex].totNTracers[0],
+							0,
+							FunctGroupArray[fgIndex].diagTol,
+							1
+							);
+					}
+            	}
             }
 
 
-                if(FunctGroupArray[fgIndex].isCover == TRUE){
+            if(FunctGroupArray[fgIndex].isCover == TRUE){
                     sprintf(str, "%s_Cover", FunctGroupArray[fgIndex].diagName);
 
                     addTracerToArray(&epinamelist,

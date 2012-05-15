@@ -181,6 +181,8 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	if(!bm->flag_fisheries_on && bm->fishout== TRUE )
 		quit("\n\nYou have set the fishout flag to 1 but the fisheries model is not activated.\n");
 
+	/* Flag indicating whether want age structured output or not */
+	readkeyprm_i(fp,"flag_age_output",&bm->flag_age_output);
 
 	/* Check if tidal - if (dt < 43200) */
 	bm->tidal = 0;

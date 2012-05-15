@@ -36,6 +36,10 @@
 					07-06-2011 Bec Gorton
 					Updated the ecol_readSpeciesParam function to quit if a required species parameter is not found.
 
+					14-05-2012 Beth Fulton
+					Added stuff for Savina seagrass model - including totagepop so can get age structured overall output
+
+
 *********************************************************************/
 
 /*  Open library routines */
@@ -128,30 +132,31 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 
     {"FLAG_ML_T15",					mL_T15_id},
     {"FLAG_JML_T15",				jmL_T15_id},
+    {"FLAG_ML3_T15",				mL3_T15_id},
     {"FLAG_MQ_T15",					mQ_T15_id},
-    {"FLAG_JMQ_T15",				jmQ_T15_id}, //72
+    {"FLAG_JMQ_T15",				jmQ_T15_id}, //73
     {"FLAG_MSTARVE",				mStarve_id},
 
-    {"FLAG_SPEED",					Speed_id}, //74
+    {"FLAG_SPEED",					Speed_id}, //75
 	{"FLAG_FDGDL",					FDGDL_id},
 	{"FLAG_FDGDR",					FDGDR_id},
 
-	{"FLAG_CHANNEL",				flagchannel_id}, //77
+	{"FLAG_CHANNEL",				flagchannel_id}, //78
 	{"FLAG_MINDEPTH",				mindepth_id},
 	{"FLAG_MAXDEPTH",				maxdepth_id},
 	{"FLAG_HOMERANGE",				homerangerad_id},
 	{"FLAG_OVERLAP",				rangeoverlap_id},
-	{"FLAG_Q10",					q10_id},  //82
+	{"FLAG_Q10",					q10_id},  //83
 
 	{"FLAG_MAX_MOVE_SALT",			max_move_salt_id},
     {"FLAG_MIN_MOVE_SALT",			min_move_salt_id},
     {"FLAG_MIN_SPAWN_SALT",			min_spawn_salt_id},
     {"FLAG_MAX_SPAWN_SALT",			max_spawn_salt_id},
-    {"FLAG_MIN_O2",					min_O2_id},  //87
+    {"FLAG_MIN_O2",					min_O2_id},  //88
 
 	{"FLAG_Q10_METHOD",				q10_method_id},
 	{"FLAG_Q10_OPTIMAL_TEMP",		q10_optimal_temp_id},
-	{"FLAG_Q10_CORRECTION",			q10_correction_id}  //90
+	{"FLAG_Q10_CORRECTION",			q10_correction_id}  //91
     
 };
 
@@ -410,6 +415,15 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             case jmL_T15_id:
             case jmQ_T15_id:
                 speciesStr = varStr +  strlen("jmL_");
+                strcpy(strPtr, speciesStr);
+                (*strstr(strPtr, "_T15")) = '\0';
+                speciesStr = strPtr;
+                checkValue = proportion_check;
+                divider = numsec;	// Data values are divided by the numsec value.
+                break;
+
+            case mL3_T15_id:
+                speciesStr = varStr +  strlen("mL3_");
                 strcpy(strPtr, speciesStr);
                 (*strstr(strPtr, "_T15")) = '\0';
                 speciesStr = strPtr;

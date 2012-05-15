@@ -284,6 +284,8 @@ void  Write_VirginBiom(MSEBoxModel *bm);
 void  writeVBioms(FILE *fid, MSEBoxModel *bm);
 void  writeVBiomsReg(FILE *fid, MSEBoxModel *bm);
 void  writeYOY(FILE *fid, MSEBoxModel *bm);
+void  Write_AgeBiomass(FILE *fid, MSEBoxModel *bm);
+void  Write_MacrophyteBiomass(FILE *fid, MSEBoxModel *bm);
 
 /* Output files */
 FILE * initMortEstFile(MSEBoxModel *bm);
@@ -292,6 +294,8 @@ FILE * initVBiomFile(MSEBoxModel *bm);
 FILE * initVBiomFileReg(MSEBoxModel *bm);
 FILE * initYOYFile(MSEBoxModel *bm);
 FILE * initSSBFile(MSEBoxModel *bm);
+FILE * Init_MacrophyteBiom_File(MSEBoxModel *bm);
+FILE * Init_AgeBiom_File(MSEBoxModel *bm);
 
 
 void allocateEcologyStruct(MSEBoxModel *bm);

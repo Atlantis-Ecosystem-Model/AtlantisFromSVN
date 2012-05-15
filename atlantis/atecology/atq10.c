@@ -44,6 +44,10 @@
 
  10-05-2010 Bec Gorton
  Added the Scale_Linear_Mortality function to scale the linear mortality values.
+
+14-05-2012 Beth Fulton
+Added stuff for Savina seagrass model - including totagepop so can get age structured overall output
+
  ******************************************************************************/
 
 /*  Open library routines */
@@ -202,6 +206,10 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 			FunctGroupArray[guild].invertProps->KI
 					= FunctGroupArray[guild].invertProps->KI_T15
 							* FunctGroupArray[guild].Tcorr;
+			FunctGroupArray[guild].invertProps->KIepi
+					= FunctGroupArray[guild].invertProps->KIepi_T15
+							* FunctGroupArray[guild].Tcorr;
+
 		}
 	}
 
@@ -216,6 +224,12 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 							* FunctGroupArray[guild].Tcorr;
 			FunctGroupArray[guild].invertProps->mum
 					= FunctGroupArray[guild].invertProps->mum_T15
+							* FunctGroupArray[guild].Tcorr;
+			FunctGroupArray[guild].invertProps->mumEpi
+					= FunctGroupArray[guild].invertProps->mumEpi_T15
+							* FunctGroupArray[guild].Tcorr;
+			FunctGroupArray[guild].invertProps->mumRoot
+					= FunctGroupArray[guild].invertProps->mumRoot_T15
 							* FunctGroupArray[guild].Tcorr;
 		}
 	}
@@ -235,6 +249,9 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 		bm->SP_prms[sp][jmL_id] = bm->SP_prms[sp][jmL_T15_id]
 				* FunctGroupArray[sp].Tcorr;
 		bm->SP_prms[sp][jmQ_id] = bm->SP_prms[sp][jmQ_T15_id]
+				* FunctGroupArray[sp].Tcorr;
+
+		bm->SP_prms[sp][mL3_id] = bm->SP_prms[sp][mL3_T15_id]
 				* FunctGroupArray[sp].Tcorr;
 
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {

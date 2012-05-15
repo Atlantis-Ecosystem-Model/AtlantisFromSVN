@@ -156,6 +156,3 @@ double Light_Lim(int light_case, double amt_irr, double KI_sp, double opt_irr, d
 double Oxygen(int O2_case, double oxy, double lethal, double lim, double mD_sp);
 
 void Avail(int aerob_case, double sp, double Depth, double *avail_sp);
-
-
-
