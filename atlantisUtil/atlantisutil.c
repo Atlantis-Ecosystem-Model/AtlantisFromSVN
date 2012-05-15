@@ -86,6 +86,10 @@
 					03-10-2011 Beth Fulton
 					Added TotOldCumCatch and TotOldCumDiscards so that can handle multi-year TAC
 
+					14-05-2012 Beth Fulton
+					Added stuff for Savina seagrass model - including totagepop so can get age structured overall output
+
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -1775,6 +1779,7 @@ void modelshutdown(MSEBoxModel *bm)
 	d_free4d(bm->agingVERT);
 	d_free2d(bm->agingMIG);
 	d_free1d(bm->totbiom);
+	d_free2d(bm->totagepop);
 	i_free1d(bm->regID);
 	d_free2d(bm->reg_prop);
 	d_free2d(bm->initreg_prop);

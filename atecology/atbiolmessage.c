@@ -56,6 +56,11 @@
                 of oceanic only cells are not included in the total biomass estimates (as
                 they are not dynamic)
 
+              14-05-2012 Beth Fulton
+				Added stuff for Savina seagrass model - including totagepop so can
+				get age structured overall output
+
+
 
 **************************************************************************/
 
@@ -155,6 +160,11 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 
             for (nreg=0; nreg<bm->K_num_active_reg; nreg++)
                 bm->reg_prop[sp][nreg] = 0.0;
+
+            for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+            	bm->totagepop[sp][n] = 0.0;
+
+            }
         }
 
         /* Add in migrators if they exist */
@@ -170,6 +180,7 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                     for (ij=0; ij<3; ij++) {
                         if (spmigin) {
                             bm->totbiom[sp] += (Migration[sp][ij][n][SN_id] + Migration[sp][ij][n][RN_id]) * Migration[sp][ij][n][DEN_id];
+                            bm->totagepop[sp][n] += (Migration[sp][ij][n][SN_id] + Migration[sp][ij][n][RN_id]) * Migration[sp][ij][n][DEN_id];
 
                             /* No regional contributions considered */
                         }
@@ -185,6 +196,7 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 
                         for (k=0; k<3; k++) {
                             bm->totbiom[fgIndex] += Migration[fgIndex][k][cohort][DEN_id];
+                            bm->totagepop[sp][n] += Migration[fgIndex][k][cohort][DEN_id];
 
                             /* No regional contributions - considered */
                         }
@@ -222,6 +234,8 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                                         biomass = (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den] * FunctGroupArray[sp].habitatCoeffs[WC];
 
                                         bm->totbiom[sp] += biomass;
+                                        bm->totagepop[sp][n] += biomass;
+
                                         tot_SSB[sp] += bm->scaled_FSPB[sp][n]*biomass;
                                         bm->reg_prop[sp][nreg] += biomass;
 
@@ -234,6 +248,8 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 											biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
 
 											bm->totbiom[sp] += biomass;
+											bm->totagepop[sp][n] += biomass;
+
 											bm->reg_prop[sp][nreg] += biomass;
                                     	}
                                     }
@@ -244,6 +260,8 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                                         biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
 
                                         bm->totbiom[sp] += biomass;
+                                        bm->totagepop[sp][0] += biomass;
+
                                         bm->reg_prop[sp][nreg] += biomass;
                                     }
                                     break;
@@ -284,6 +302,7 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 												biomass =  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 
 												bm->totbiom[sp] += biomass;
+												bm->totagepop[sp][n] += biomass;
 												bm->reg_prop[sp][nreg] += biomass;
 											}
 											break;
@@ -302,7 +321,16 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 										/* Do nothing  - this is not yet supported.*/
 									   break;
 									case AGE_STRUCTURED_BIOMASS:
-									   /* Do nothing  - this is not yet supported.*/
+									   for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+											if(bm->SP_prms[FunctGroupArray[sp].ageGroupGuilds[n]][flag_id]){
+												pid = FunctGroupArray[sp].totNTracers[n];
+												biomass = bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+												bm->totbiom[sp] += biomass;
+												bm->totagepop[sp][n] += biomass;
+												bm->reg_prop[sp][nreg] += biomass;
+											}
+										}
+
 										break;
 									case BIOMASS:
 										pid = FunctGroupArray[sp].totNTracers[0];
@@ -310,6 +338,7 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 
 										biomass =  bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
 										bm->totbiom[sp] += biomass;
+										bm->totagepop[sp][0] += biomass;
 										bm->reg_prop[sp][nreg] += biomass;
 
 										break;
@@ -501,6 +530,13 @@ void Write_VirginBiom(MSEBoxModel *bm)
     if ( !bm->atEcologyModule->yoyfp )
     	bm->atEcologyModule->yoyfp = initYOYFile(bm);
 
+	if (bm->flag_macro_model)
+		bm->atEcologyModule->vbiomSfp = Init_MacrophyteBiom_File(bm);
+
+	if (bm->flag_age_output)
+		bm->atEcologyModule->vbiomAgefp = Init_AgeBiom_File(bm);
+
+
     /** Write output **/
     /* Overall file */
     writeVBioms(bm->atEcologyModule->vbiomfp,bm);
@@ -515,6 +551,17 @@ void Write_VirginBiom(MSEBoxModel *bm)
 
     /* Recruits for vertebrate stocks */
     writeYOY(bm->atEcologyModule->yoyfp,bm);
+
+	/* Write age structured files */
+	if(bm->flag_age_output){
+		Write_AgeBiomass(bm->atEcologyModule->vbiomAgefp, bm);
+	}
+
+	/* Write macrophyte files */
+	if(bm->flag_macro_model){
+		Write_MacrophyteBiomass(bm->atEcologyModule->vbiomSfp, bm);
+	}
+
 
     OutputMigrationData(bm, bm->logFile);
     OutputSizeData(bm);
@@ -1387,3 +1434,119 @@ void OutputSizeData(MSEBoxModel *bm)
 	return;
 }
 
+/****************************************************************************************************************
+ *	\brief Routines to initialise the seagrass biomass information file - from Savina model
+ */
+FILE * Init_MacrophyteBiom_File(MSEBoxModel *bm) {
+	FILE *fid;
+	char fname[BMSLEN];
+	int sp, cohort;
+
+	/** Create filename **/
+	sprintf(fname, "%sSeagrassBiomIndx.txt", bm->startfname);
+	printf("Creating %s\n", fname);
+
+    /** Create file **/
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+        quit("Init_MacrophyteBiom_File: Can't open %s\n",fname);
+
+	/** Column definitions **/
+	fprintf(fid, "Time ");
+
+	/* Absolute values */
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		if(sp == SGguild_id){
+			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+				fprintf(fid, " %s-%d", FunctGroupArray[sp].groupCode, cohort);
+			}
+		}
+	}
+	fprintf(fid, "\n");
+
+	/* Return file pointer */
+	return (fid);
+}
+
+/**
+ *	\brief Routines to write data to the seagrass biomass information file
+ *
+ */
+void Write_MacrophyteBiomass(FILE *fid, MSEBoxModel *bm) {
+	int sp, cohort;
+
+	if (verbose > 1)
+		fprintf(stderr, "Write total age structured biomass information\n");
+
+	/* Write time */
+	fprintf(fid, "%e", bm->dayt);
+
+	/* Write absolute values */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if(sp == SGguild_id){
+			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+				fprintf(fid, " %e", bm->totagepop[sp][cohort]);
+			}
+		}
+	}
+
+	fprintf(fid, "\n");
+
+	return;
+}
+
+
+/****************************************************************************************************************
+ *	\brief Routines to initialise the age strctured biomass information file - from Savina model
+ */
+FILE * Init_AgeBiom_File(MSEBoxModel *bm) {
+	FILE *fid;
+	char fname[BMSLEN];
+	int sp, cohort;
+
+	/** Create filename **/
+	sprintf(fname, "%sAgeBiomIndx.txt", bm->startfname);
+	printf("Creating %s\n", fname);
+
+    /** Create file **/
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+        quit("Init_AgeBiom_File: Can't open %s\n",fname);
+
+	/** Column definitions **/
+	fprintf(fid, "Time ");
+
+	/* Absolute values */
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+			fprintf(fid, " %s-%d", FunctGroupArray[sp].groupCode, cohort);
+		}
+	}
+	fprintf(fid, "\n");
+
+	/* Return file pointer */
+	return (fid);
+}
+
+/**
+ *	\brief Routines to write data to the Age structrured Biomass information file
+ *
+ */
+void Write_AgeBiomass(FILE *fid, MSEBoxModel *bm) {
+	int sp, cohort;
+
+	if (verbose > 1)
+		fprintf(stderr, "Write total age structured biomass information\n");
+
+	/* Write time */
+	fprintf(fid, "%e", bm->dayt);
+
+	/* Write absolute values */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+			fprintf(fid, " %e", bm->totagepop[sp][cohort]);
+		}
+	}
+
+	fprintf(fid, "\n");
+
+	return;
+}

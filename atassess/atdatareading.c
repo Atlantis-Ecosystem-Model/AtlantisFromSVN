@@ -48,6 +48,10 @@
 					 biolprod[MBinv_id][b] += bm->diagnost[b][FunctGroupArray[MBguild_id].ProdnTracers[0]] * sed_dz;
 					 was using non guild values.
 
+					14-05-2012 Beth Fulton
+					Added stuff for handling Savina style seagrass model
+
+
 *********************************************************************/
 
 #include <stdio.h>
@@ -411,7 +415,9 @@ values are read in and averaged or totalled ignoring depth structure.
 
             if(bm->flagecosysassess){
             	biolbiom[MAinv_id][b] += bm->epi[b][FunctGroupArray[MAguild_id].totNTracers[0]];
-            	biolbiom[SGinv_id][b] += bm->epi[b][FunctGroupArray[SGguild_id].totNTracers[0]];
+            	for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+            		biolbiom[SGinv_id][b] += bm->epi[b][FunctGroupArray[SGguild_id].totNTracers[cohort]];
+            	}
             }
 
             biolbiom[BFSinv_id][b] += bm->epi[b][FunctGroupArray[BFSguild_id].totNTracers[0]];

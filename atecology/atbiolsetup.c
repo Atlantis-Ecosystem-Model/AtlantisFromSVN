@@ -183,6 +183,10 @@
                 14-07-2010 Beth Fulton
                 Put in a trap in SetupInvade() so don't initialise these arrays unless needed
 
+                14-05-2012 Beth Fulton
+				Added stuff for Savina seagrass model - including totagepop so can get age structured overall output
+
+
 ************************************************************************************
 
   Table 1. Summary of Model State Variables.
@@ -2161,7 +2165,22 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 								/* Do nothing  - this is not yet supported.*/
 							   break;
 							case AGE_STRUCTURED_BIOMASS:
-							   /* Do nothing  - this is not yet supported.*/
+							   for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+									if(bm->SP_prms[FunctGroupArray[sp].ageGroupGuilds[n]][flag_id]){
+										pid = FunctGroupArray[sp].totNTracers[n];
+										 /* Calculate the biomass of this group in this cell */
+										biomass =  bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+										bm->totbiom[sp] += biomass;
+										bm->totagepop[sp][n] += biomass;
+										bm->reg_prop[sp][nreg] += biomass;
+									}
+								}
+
+
+								if(FunctGroupArray[sp].isHarvested == TRUE){
+									cid = bm->SPtoCATid[sp];
+									bm->targetspbiom[cid][ij] += biomass;
+								}
 								break;
 							case BIOMASS:
 								pid = FunctGroupArray[sp].totNTracers[0];
@@ -2858,6 +2877,8 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->flagsenesce = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagsenesce");
 	bm->flagtsforcerecruit = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagtsforcerecruit");
 
+	bm->flag_macro_model = (int) readValue(bm->ecotest, 1, infile, binary_check, "flag_macro_model");
+
 	if((bm->flagmodeltemp == 1) && (bm->flaghemisphere == 1))
 		warn("Regression temperature model only works in southern hemisphere.  You have set flagmodeltemp = 1.\n");
 	//	quit("Regression temperature model only works in southern hemisphere.  You have set flagmodeltemp = 1.\n");
@@ -3213,6 +3234,25 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 					sprintf(str, "%smax", FunctGroupArray[guild].groupCode);
                     FunctGroupArray[guild].invertProps->max = readValue(bm->ecotest, 0, infile, no_checking, str);
 
+                    if (bm->flag_macro_model) {
+                        sprintf(str, "KIepi_%s_T15", FunctGroupArray[guild].groupCode);
+                        FunctGroupArray[guild].invertProps->KIepi_T15 = readValue(bm->ecotest, 0, infile, no_checking, str);
+
+                        sprintf(str, "Kext_%s", FunctGroupArray[guild].groupCode);
+                        FunctGroupArray[guild].invertProps->Kext = readValue(bm->ecotest, 0, infile, no_checking, str);
+
+                        sprintf(str, "Ksub_%s", FunctGroupArray[guild].groupCode);
+                        FunctGroupArray[guild].invertProps->Ksub = readValue(bm->ecotest, 0, infile, no_checking, str);
+
+                        sprintf(str, "KsubEpi_%s", FunctGroupArray[guild].groupCode);
+                        FunctGroupArray[guild].invertProps->KsubEpi = readValue(bm->ecotest, 0, infile, no_checking, str);
+
+                        sprintf(str, "Ktrans_%s", FunctGroupArray[guild].groupCode);
+                        FunctGroupArray[guild].invertProps->Ktrans = readValue(bm->ecotest, 0, infile, no_checking, str);
+
+                    }
+
+
 					break;
 
 				case SED_EP_FF:
@@ -3465,9 +3505,16 @@ and reference levels for omnivores supplementing on detritus) */
 				FunctGroupArray[guild].invert_type == LG_PHY ||
 				FunctGroupArray[guild].invert_type == SM_PHY
 				){
-					/* Consumer growth */
+					/* Primary producer growth growth */
 					sprintf(str, "mum_%s_T15", FunctGroupArray[guild].groupCode);
 					FunctGroupArray[guild].invertProps->mum_T15 = readValue(bm->ecotest, 1, infile, no_checking, str)/numsec;
+
+					if((bm->flag_macro_model) && (guild == SGguild_id)) {
+						sprintf(str, "mumEpi_%s_T15", FunctGroupArray[guild].groupCode);
+						FunctGroupArray[guild].invertProps->mumEpi_T15 = readValue(bm->ecotest, 1, infile, no_checking, str)/numsec;
+						sprintf(str, "mumRoot_%s_T15", FunctGroupArray[guild].groupCode);
+						FunctGroupArray[guild].invertProps->mumRoot_T15 = readValue(bm->ecotest, 1, infile, no_checking, str)/numsec;
+					}
 				}
 
 		}
@@ -4041,6 +4088,7 @@ void setupParamStrings()
 
 	sprintf(paramStrings[mL_T15_id], "%s", "mL_");
 	sprintf(paramStrings[jmL_T15_id], "%s", "jmL_");
+	sprintf(paramStrings[mL3_T15_id], "%s", "mL3_");
 	sprintf(paramStrings[mQ_T15_id], "%s", "mQ_");
 	sprintf(paramStrings[jmQ_T15_id], "%s", "jmQ_");
 
@@ -4324,6 +4372,7 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	tempINVpopratio = AllocInit3DArrayDouble(invert_reprod_prm,ninvcohort,K_num_inv_aging, 0.0);
 	bm->tempVERTpopratio = (double ****)d_alloc4d(maxspage,ncohorts,nvertsp,nstock);
 	bm->totbiom = AllocInit1DArrayDouble(ntotsp+1, 0.0);
+	bm->totagepop = AllocInit2DArrayDouble(ntotsp,ncohorts, 0.0);
 	//bm->totbiom = (double *)d_alloc1d(ntotsp+1);	// The +1 is for DIN
 	tot_SSB = (double *)d_alloc1d(ntotsp+1);	// Use same size as totbiom as can initialise it quickly
 	totboxden = AllocInit1DArrayDouble(ncohorts, 0.0);

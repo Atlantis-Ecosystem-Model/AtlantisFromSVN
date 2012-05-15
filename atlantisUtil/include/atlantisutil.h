@@ -296,6 +296,17 @@ typedef struct {
 	double KO2LIM;
 	int flagLim;
 
+	// Extra params to do with epiphytes on seagrass - Savina model
+	double KIepi;
+	double KIepi_T15;
+	double Kext;
+	double Ksub;
+	double KsubEpi;
+	double Ktrans;
+	double mumEpi;
+	double mumEpi_T15;
+	double mumRoot;
+	double mumRoot_T15;
 
 	/* Space restrictions for sedentary (epibenthic) groups and deposit feeders */
 	double max;

@@ -30,6 +30,10 @@
 		10-05-2010 Bec Gorton
 		Got rid of the Ecology_Get_Species_LMort function. These calculation are now done in ParameterQ10.
 
+		14-05-2012 Beth Fulton
+		Added stuff for Savina seagrass model
+
+
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -105,8 +109,8 @@ double *getFluxArray(MSEBoxModel *bm, int processType) {
  *****************************************************************************/
 int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		int guild, int cohort) {
-	double NH, NO, Si, Fe, IRR;
-	double initialBiomass;
+	double NH, NO, Si, Fe, IRR, NHs, NOs;
+	double initialBiomass, initialSedBiomass, initialEpiPhyteBiomass;
 	double *tracerArray;
 	int flag_sp;
 	int lim_case = one_nut_lim;
@@ -124,7 +128,17 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 		Si = tracerArray[Si_i];
 		Fe = tracerArray[MicroNut_i];
-		initialBiomass = tracerArray[FunctGroupArray[guild].totNTracers[0]];
+
+		if (guild == SGguild_id) {
+			initialBiomass = tracerArray[FunctGroupArray[guild].totNTracers[main_biomass_id]];
+			initialSedBiomass = tracerArray[FunctGroupArray[guild].totNTracers[below_ground_biomass_id]];
+			initialEpiPhyteBiomass = tracerArray[FunctGroupArray[guild].totNTracers[epiphyte_biomass_id]];
+		} else {
+			initialBiomass = tracerArray[FunctGroupArray[guild].totNTracers[0]];
+			initialSedBiomass = 0.0;
+			initialEpiPhyteBiomass = 0.0;
+		}
+
 
 		switch (processType) {
 		case WC:
@@ -205,15 +219,25 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 			if (guild == SGguild_id) {
 
-				NH = bm->atEcologyModule->localSed[NH3_i];
-				NO = bm->atEcologyModule->localSed[NO3_i];
+				NHs = bm->atEcologyModule->localSed[NH3_i];
+				NOs = bm->atEcologyModule->localSed[NO3_i];
+				NH = bm->atEcologyModule->localTracer[NH3_i];
+				NO = bm->atEcologyModule->localTracer[NO3_i];
 
 				area_hab = getAreaHab(bm, guild, 0);
-				Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1,
-						initialBiomass, bm->atEcologyModule->DINs, NH, NO, 0, 0, IRR, 1.0,
-						FunctGroupArray[guild].invertProps->mS * bm->atEcologyModule->DIN,
-						FunctGroupArray[guild].invertProps->max, area_hab);
 
+				if (bm->flag_macro_model) {
+					Grow_Macrophytes(bm, llogfp, guild, cohort, 0, one_nut_lim, 1,
+							initialBiomass, initialSedBiomass, initialEpiPhyteBiomass,
+							bm->atEcologyModule->DINs, NHs, NOs, bm->atEcologyModule->DIN, NH, NO, Si, Fe, IRR, 1.0,
+							FunctGroupArray[guild].invertProps->mS * bm->atEcologyModule->DIN,
+							FunctGroupArray[guild].invertProps->max, area_hab);
+				} else {
+					Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1,
+							initialBiomass, bm->atEcologyModule->DINs, NH, NO, 0, 0, IRR, 1.0,
+							FunctGroupArray[guild].invertProps->mS * bm->atEcologyModule->DIN,
+							FunctGroupArray[guild].invertProps->max, area_hab);
+				}
 				bm->NutsLost[sed_id][NH_id]
 						+= FunctGroupArray[guild].invertProps->uptakeNH
 								/ (smLayerThick * sporosity);
@@ -278,8 +302,12 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
  *****************************************************************************/
 int PhytoPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 		int guild, int cohort) {
+	int n;
+	double thisBiomass = 0.0, thistotBiomass = 0.0, ratio = 0.0;
 	double *fluxTracer;
+	double *tracerArray;
 	fluxTracer = getFluxArray(bm, processType);
+	tracerArray = getTracerArray(bm, processType);
 
 	switch (processType) {
 	case WC:
@@ -320,19 +348,42 @@ int PhytoPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 		break;
 	case EPIFAUNA:
 
-		bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[0]]
-				+= -bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID]
-				   - bm->atEcologyModule->linkageEPIMortality[bm->current_box][guild][cohort];
+		if ((bm->flag_macro_model) && (guild == SGguild_id)) {
+			thisBiomass = tracerArray[FunctGroupArray[guild].totNTracers[cohort]];
+			thistotBiomass = 0.0;
+			for (n = 0; n < FunctGroupArray[guild].numCohorts; n++) {
+				thistotBiomass += tracerArray[FunctGroupArray[guild].totNTracers[n]];
+			}
+			if(!thistotBiomass) thistotBiomass = small_num;
+			ratio = thisBiomass / thistotBiomass;
 
-		bm->DebugFluxInfo[guild][loss_id]
-				= bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID]
-				  + bm->atEcologyModule->linkageEPIMortality[bm->current_box][guild][cohort];;
+			bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[cohort]]
+					+= -bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID]
+					   - bm->atEcologyModule->linkageEPIMortality[bm->current_box][guild][cohort];
 
-		bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]]
-				+= -FunctGroupArray[guild].invertProps->BGgrazeSed;
-		bm->DebugFluxInfo[guild][loss_id]
-				+= FunctGroupArray[guild].invertProps->BGgrazeSed;
+			bm->DebugFluxInfo[guild][loss_id]
+					= bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID]
+					  + bm->atEcologyModule->linkageEPIMortality[bm->current_box][guild][cohort];;
 
+			bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[cohort]]
+					+= -FunctGroupArray[guild].invertProps->BGgrazeSed * ratio;
+			bm->DebugFluxInfo[guild][loss_id]
+					+= FunctGroupArray[guild].invertProps->BGgrazeSed * ratio;
+		} else {
+			bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[0]]
+					+= -bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID]
+					   - bm->atEcologyModule->linkageEPIMortality[bm->current_box][guild][cohort];
+
+			bm->DebugFluxInfo[guild][loss_id]
+					= bm->INVERT_PREYeaten[FunctGroupArray[guild].preyID]
+					  + bm->atEcologyModule->linkageEPIMortality[bm->current_box][guild][cohort];;
+
+			bm->atEcologyModule->sedFlux[FunctGroupArray[guild].totNTracers[0]]
+					+= -FunctGroupArray[guild].invertProps->BGgrazeSed;
+			bm->DebugFluxInfo[guild][loss_id]
+					+= FunctGroupArray[guild].invertProps->BGgrazeSed;
+
+		}
 		break;
 	}
 	return 0;

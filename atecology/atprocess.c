@@ -84,6 +84,10 @@ ingroup atecology
 
 				10-05-2010 Bec Gorton
 				Got rid of the Ecology_Get_Species_LMort function. These calculation are now done in ParameterQ10.
+
+				14-05-2012 Beth Fulton
+				Added stuff for Savina seagrass model - including totagepop so can get age structured overall output
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -1899,4 +1903,117 @@ double getAreaHab(MSEBoxModel *bm, int guild, int cohort)
         sp_likeSOFT * area_soft * BED_scale[soft_id];
 
     return area_hab;
+}
+
+
+/**************************************************************************//**
+ *	\brief Seagrass model developed by Marie Savina-Rolland 2012
+ *
+ *****************************************************************************/
+void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int micro_case, int lim_case, int macro_producer,
+		double sp_biom, double sp_biom_sed, double sp_biom_epi,
+		double DINs, double NHs, double NOs, double DIN, double NH, double NO, double Si, double Fe, double IRR,
+		double E_sp, double mL_other, double SPmax, double area_hab ) {
+
+	double mL_sp = 0.0, this_biom = 0.0, step1 = 0.0, step2 = 0.0, hI_sp = 0.0, hN_sp = 0.0, hSPACE_sp = 0.0,
+			sp_grow = 0.0, uptakeNH = 0.0, uptakeNO = 0.0, this_mum = 0.0;
+	double ratio = 1.0;
+	double prop_daylight = 1.0;
+	double scale_uptake = 1.0;
+	double trans = FunctGroupArray[sp_id].invertProps->Ktrans;
+
+	prop_daylight = bm->boxes[bm->current_box].prop_light_time;
+	IRR *= IRR * prop_daylight;
+
+	switch (cohort ) {
+	case main_biomass_id:  /** Above-ground biomass - i.e. Leaves **/
+		this_biom = sp_biom;
+		mL_sp = bm->SP_prms[sp_id][jmL_id];
+		this_mum = FunctGroupArray[sp_id].invertProps->mum;
+
+		// Light limitation (epiphyte shading formulation: Fong and Harwell 94)
+		ratio = sp_biom_epi / sp_biom;
+		step1 = exp(-FunctGroupArray[sp_id].invertProps->Kext * ratio) * IRR;
+		step2 = step1 / FunctGroupArray[sp_id].invertProps->KIepi;
+		hI_sp = min(step2,1.0);
+
+		// Nutrient limitation
+		hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DINs, Si, Fe, FunctGroupArray[sp_id].invertProps->KN, FunctGroupArray[sp_id].invertProps->KS,
+				FunctGroupArray[sp_id].invertProps->KF);
+
+		// Space limitation
+		ratio = sp_biom_sed / sp_biom;
+		hSPACE_sp = (1.0 - exp(-FunctGroupArray[sp_id].invertProps->Ksub * ratio)) * (1.0 - trans);
+		break;
+	case epiphyte_biomass_id:  /** Epiphytes **/
+		ratio = sp_biom / sp_biom_epi;
+		this_biom = sp_biom_epi;
+		mL_sp = ( bm->SP_prms[sp_id][mL3_id] + bm->SP_prms[sp_id][mL_id] );
+		this_mum = FunctGroupArray[sp_id].invertProps->mumEpi;
+
+		hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].invertProps->KI, FunctGroupArray[sp_id].invertProps->SP_IRR, prop_daylight);
+
+		// Nutrient limitation
+		hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DIN, Si, Fe, FunctGroupArray[sp_id].invertProps->KN, FunctGroupArray[sp_id].invertProps->KS,
+				FunctGroupArray[sp_id].invertProps->KF);
+
+		// Space limitation (from Bartleson et al)
+		// Alternatively (from Plus et al)
+		// hSPACE_sp = 1.0 - (FunctGroupArray[sp_id].growth[main_biomass_id]/(FunctGroupArray[sp_id].growth[main_biomass_id]+Ksub));
+		hSPACE_sp = 1.0 - exp(-FunctGroupArray[sp_id].invertProps->KsubEpi * ratio);
+		break;
+	case below_ground_biomass_id:  /** Below ground biomass - i.e. Roots **/
+		this_biom = sp_biom_sed;
+		mL_sp = bm->SP_prms[sp_id][jmL_id];
+		this_mum = FunctGroupArray[sp_id].invertProps->mumRoot;
+		hI_sp = 1.0;  // As not relevant
+		hN_sp = 1.0;  // As not relevant
+
+		// Space limitation - the main relevant process other than mortality
+		hSPACE_sp = (fabs(1.0 - sp_biom_sed / FunctGroupArray[sp_id].invertProps->max)) * trans;
+
+		break;
+	}
+	// Growth
+	FunctGroupArray[sp_id].processProps[cohort].growth = this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp;
+	sp_grow = FunctGroupArray[sp_id].processProps[cohort].growth;
+
+	// Mortality
+	FunctGroupArray[sp_id].processProps[cohort].mortality = mL_sp * this_biom;
+
+
+	/** Handle total nutrient uptake **/
+	if (cohort != epiphyte_biomass_id) {
+		/* Calculate sediment nutrient uptake - sediment nutrients */
+		uptakeNH = sp_grow * (NHs / (FunctGroupArray[sp_id].invertProps->KN + NHs)) * ((FunctGroupArray[sp_id].invertProps->KN + DINs) / DINs);
+		uptakeNO = sp_grow * (NOs / (FunctGroupArray[sp_id].invertProps->KN + DINs)) * (FunctGroupArray[sp_id].invertProps->KN
+				/ (FunctGroupArray[sp_id].invertProps->KN + NHs)) * (1.0 + FunctGroupArray[sp_id].invertProps->KN / DINs);
+
+		/* Cap nutrient uptake to what is available */
+		scale_uptake = 1.0;
+		if (uptakeNH > NHs)
+			scale_uptake = NHs / uptakeNH;
+		if (uptakeNO > NOs)
+			scale_uptake = max(scale_uptake, NOs / uptakeNO);
+
+	} else {
+		/* Calculate nutrient uptake - water column nutrients */
+		uptakeNH = sp_grow * (NH / (FunctGroupArray[sp_id].invertProps->KN + NH)) * ((FunctGroupArray[sp_id].invertProps->KN + DIN) / DIN);
+		uptakeNO = sp_grow * (NO / (FunctGroupArray[sp_id].invertProps->KN + DIN)) * (FunctGroupArray[sp_id].invertProps->KN
+				/ (FunctGroupArray[sp_id].invertProps->KN + NH)) * (1.0 + FunctGroupArray[sp_id].invertProps->KN / DIN);
+
+		/* Cap nutrient uptake to what is available */
+		scale_uptake = 1.0;
+		if (uptakeNH > NH)
+			scale_uptake = NH / uptakeNH;
+		if (uptakeNO > NO)
+			scale_uptake = max(scale_uptake, NO / uptakeNO);
+
+	}
+	/* Assign uptake */
+	FunctGroupArray[sp_id].invertProps->uptakeNH = uptakeNH * scale_uptake;
+	FunctGroupArray[sp_id].invertProps->uptakeNO = uptakeNO * scale_uptake;
+
+
+	return;
 }
