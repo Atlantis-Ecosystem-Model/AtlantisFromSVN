@@ -227,7 +227,6 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             if ( strstr ( buf, "TAG_END" ) != NULL )
                 break;
 
-			//printf("buf = '%s'\n", buf);
             ch = buf[0];
 
             if ( (
