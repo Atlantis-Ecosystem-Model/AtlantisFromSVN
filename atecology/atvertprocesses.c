@@ -2479,7 +2479,7 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 
                 if(do_debug && (bm->which_check == species)){
                     fprintf(llogfp, "Time: %e, %s-%d newPool: %e\n",
-                        bm->dayt, bm->spNAME[species], cohort, bm->atEcologyModule->localTracer[vidd]);
+                        bm->dayt, bm->spNAME[species], i, bm->atEcologyModule->localTracer[vidd]);
                 }
             }
 
