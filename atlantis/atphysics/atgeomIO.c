@@ -368,6 +368,7 @@ void readBoxGeom(FILE *fp, Box *b)
     dpoint p;
     int i = 0;
 
+
     /* Sanity checks */
     if( b == NULL )
 		quit("readBoxGeom: NULL box pointer!\n");
@@ -388,6 +389,12 @@ void readBoxGeom(FILE *fp, Box *b)
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf %lf",&b->inside.x,&b->inside.y) != 2 )
 		quit("readBoxGeom: Can't read %s\n",key);
+
+    /* Check the points are not negative */
+  	if(b->inside.x < 0)
+  		quit("readBoxGeom: Box %d has negative inside x points %e.\n", b->n, b->inside.x);
+  	if(b->inside.y < 0)
+  		quit("readBoxGeom: Box %d has negative inside y points %e.\n", b->n, b->inside.y);
 
     /* Read number of connections */
     sprintf(key,"box%d.nconn",b->n);
@@ -450,8 +457,15 @@ void readBoxGeom(FILE *fp, Box *b)
 
     sprintf(key,"box%d.vert %%lf %%lf ",b->n);
 
-	while( fscanf(fp,key,&p.x,&p.y) == 2 )
+	while( fscanf(fp,key,&p.x,&p.y) == 2 ){
+		/* Check the points are not negative */
+		if(p.x < 0)
+			quit("readBoxGeom: Box vert has negative x points %e.\n", p.x);
+		if(p.y < 0)
+			quit("readBoxGeom: Box vert has negative y points %e.\n", p.y);
+
 		addtoend(b->bnd, p);
+	}
 
     if( b->bnd->np < 3 )
 		quit("readBoxGeom: less than 3 points in boundary!\n");
@@ -579,10 +593,23 @@ void readFaceGeom(FILE *fp, Face *f)
     if( fscanf(fp,"%lf %lf",&f->p1.x,&f->p1.y) != 2 )
 		quit("readFaceGeom: Can't read %s\n",key);
 
+    /* Check the points are not negative */
+    if(f->p1.x < 0)
+    	quit("readFaceGeom: Face %d has negative points %e.\n", f->n, f->p1.x);
+    if(f->p1.y < 0)
+        quit("readFaceGeom: Face %d has negative points %e.\n", f->n, f->p1.y);
+
     sprintf(key,"face%d.p2",f->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf %lf",&f->p2.x,&f->p2.y) != 2 )
 		quit("readFaceGeom: Can't read %s\n",key);
+
+    /* Check the points are not negative */
+	if(f->p2.x < 0)
+		quit("readFaceGeom: Face %d has negative points %e.\n", f->n, f->p2.x);
+	if(f->p2.y < 0)
+		quit("readFaceGeom: Face %d has negative points %e.\n", f->n, f->p2.y);
+
 
     /* Read face length */
     sprintf(key,"face%d.length",f->n);
