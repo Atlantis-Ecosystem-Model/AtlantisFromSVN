@@ -117,6 +117,7 @@ extern double
 	recover_span, recover_trigger, recover_subseq,
 	Kthresh1, Kthresh2, KHTD, KHTI, Kthreshm,
 	KDEP_Pelfish, KDEP_Demfish, KDEP_fishery,
+	FDL_SG_roots, FDL_SG_leaves,
 	r_DL_T15, r_DR_T15, r_DON_T15, r_DSi_T15, r_DC_T15,
 	FFDDR, FDR_DL, FDON_D, FDR_DC, EDR_BC,
 	R_0_T15, R_D_T15, X_RS, Q10, RelTol, Dmax, Enviro_turb, Flux_tol,
