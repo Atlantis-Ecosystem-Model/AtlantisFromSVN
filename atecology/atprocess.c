@@ -1925,6 +1925,8 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	prop_daylight = bm->boxes[bm->current_box].prop_light_time;
 	IRR *= IRR * prop_daylight;
 
+	/* do some checks of the values we have got */
+
 	switch (cohort ) {
 	case main_biomass_id:  /** Above-ground biomass - i.e. Leaves **/
 		this_biom = sp_biom;
@@ -1932,9 +1934,9 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		this_mum = FunctGroupArray[sp_id].invertProps->mum;
 
 		// Light limitation (epiphyte shading formulation: Fong and Harwell 94)
-		ratio = sp_biom_epi / sp_biom;
+		ratio = sp_biom_epi / (sp_biom + small_num);
 		step1 = exp(-FunctGroupArray[sp_id].invertProps->Kext * ratio) * IRR;
-		step2 = step1 / FunctGroupArray[sp_id].invertProps->KIepi;
+		step2 = step1 / FunctGroupArray[sp_id].invertProps->KI_L;
 		hI_sp = min(step2,1.0);
 
 		// Nutrient limitation
@@ -1942,11 +1944,21 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 				FunctGroupArray[sp_id].invertProps->KF);
 
 		// Space limitation
-		ratio = sp_biom_sed / sp_biom;
-		hSPACE_sp = (1.0 - exp(-FunctGroupArray[sp_id].invertProps->Ksub * ratio)) * (1.0 - trans);
+		//ratio = sp_biom_sed / sp_biom;
+		ratio = sp_biom_sed / (sp_biom + small_num);
+		hSPACE_sp = (1.0 - exp(-FunctGroupArray[sp_id].invertProps->Ksub * ratio)); //changed (1.0-trans) deleted
+
+		// Growth
+		FunctGroupArray[sp_id].processProps[cohort].growth = this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp*(1.0-trans); // changed (1-trans) added
+
+		if(!isfinite(hSPACE_sp) || isnan(hSPACE_sp)){
+			fprintf(bm->logFile, "sp_biom = %e\n", sp_biom);
+			fprintf(bm->logFile, "FunctGroupArray[sp_id].invertProps->Ksub = %e, ratio = %e, trans = %e\n", FunctGroupArray[sp_id].invertProps->Ksub, ratio, trans);
+			quit("");
+		}
 		break;
 	case epiphyte_biomass_id:  /** Epiphytes **/
-		ratio = sp_biom / sp_biom_epi;
+		ratio = sp_biom / (sp_biom_epi + small_num);
 		this_biom = sp_biom_epi;
 		mL_sp = ( bm->SP_prms[sp_id][mL3_id] + bm->SP_prms[sp_id][mL_id] );
 		this_mum = FunctGroupArray[sp_id].invertProps->mumEpi;
@@ -1954,33 +1966,49 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].invertProps->KI, FunctGroupArray[sp_id].invertProps->SP_IRR, prop_daylight);
 
 		// Nutrient limitation
-		hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DIN, Si, Fe, FunctGroupArray[sp_id].invertProps->KN, FunctGroupArray[sp_id].invertProps->KS,
+		hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DIN, Si, Fe, FunctGroupArray[sp_id].invertProps->KNepi, FunctGroupArray[sp_id].invertProps->KS,
 				FunctGroupArray[sp_id].invertProps->KF);
 
 		// Space limitation (from Bartleson et al)
 		// Alternatively (from Plus et al)
 		// hSPACE_sp = 1.0 - (FunctGroupArray[sp_id].growth[main_biomass_id]/(FunctGroupArray[sp_id].growth[main_biomass_id]+Ksub));
 		hSPACE_sp = 1.0 - exp(-FunctGroupArray[sp_id].invertProps->KsubEpi * ratio);
+
+		// Growth
+		FunctGroupArray[sp_id].processProps[cohort].growth = this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp;
 		break;
 	case below_ground_biomass_id:  /** Below ground biomass - i.e. Roots **/
 		this_biom = sp_biom_sed;
 		mL_sp = bm->SP_prms[sp_id][jmL_id];
-		this_mum = FunctGroupArray[sp_id].invertProps->mumRoot;
+//		this_mum = FunctGroupArray[sp_id].invertProps->mumRoot;  not useful anymore - we should get rid of the parameter root growth as well
 		hI_sp = 1.0;  // As not relevant
 		hN_sp = 1.0;  // As not relevant
 
 		// Space limitation - the main relevant process other than mortality
-		hSPACE_sp = (fabs(1.0 - sp_biom_sed / FunctGroupArray[sp_id].invertProps->max)) * trans;
+		hSPACE_sp = (fabs(1.0 - sp_biom_sed / FunctGroupArray[sp_id].invertProps->max)); //changed trans deleted
 
+		/* Growth in the roots is related to growth of leaves - no max growth rate for roots */
+		FunctGroupArray[sp_id].processProps[cohort].growth = this_biom * FunctGroupArray[sp_id].processProps[main_biomass_id].growth * hI_sp * hN_sp * hSPACE_sp*trans/(1-trans);
+//changed trans added and also divided by (1-trans) because FunctGroupArray[sp_id].processProps[main_biomass_id].growth has this *(1-trans) component that we want to get rid of to calculate the root growth
 		break;
 	}
+
 	// Growth
-	FunctGroupArray[sp_id].processProps[cohort].growth = this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp;
+	//FunctGroupArray[sp_id].processProps[cohort].growth = this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp;
 	sp_grow = FunctGroupArray[sp_id].processProps[cohort].growth;
+
+	if(!isfinite(FunctGroupArray[sp_id].processProps[cohort].growth) || isnan(FunctGroupArray[sp_id].processProps[cohort].growth)){
+		fprintf(bm->logFile, "cohort = %d, this_biom = %e, this_mum = %e, hI_sp = %e, hN_sp = %e, hSPACE_s p= %e\n", cohort, this_biom, this_mum, hI_sp, hN_sp, hSPACE_sp);
+
+		fprintf(bm->logFile, "FunctGroupArray[sp_id].processProps[cohort].growth = %e\n", FunctGroupArray[sp_id].processProps[cohort].growth);
+
+		quit("Seagrass growth is out of control!.");
+
+	}
+
 
 	// Mortality
 	FunctGroupArray[sp_id].processProps[cohort].mortality = mL_sp * this_biom;
-
 
 	/** Handle total nutrient uptake **/
 	if (cohort != epiphyte_biomass_id) {
