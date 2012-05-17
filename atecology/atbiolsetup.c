@@ -3694,6 +3694,13 @@ and reference levels for omnivores supplementing on detritus) */
 	FDL_benth = readValue(bm->ecotest, 1, infile, proportion_check, "FDL_benth");
 	FDL_top = readValue(bm->ecotest, 1, infile, proportion_check, "FDL_top");
 	FDL_wc = readValue(bm->ecotest, 1, infile, proportion_check, "FDL_wc");
+	if(bm->flag_macro_model){
+		FDL_SG_roots = readValue(bm->ecotest, 1, infile, proportion_check, "FDL_SG_roots");
+		FDL_SG_leaves = readValue(bm->ecotest, 1, infile, proportion_check, "FDL_SG_leaves");
+	}else{
+		FDL_SG_roots = 1.0;
+		FDL_SG_leaves = 1.0;
+	}
 
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
 		if((bm->SP_prms[sp][isfish_id] > 0) || (bm->SP_prms[sp][isshark_id] > 0))
