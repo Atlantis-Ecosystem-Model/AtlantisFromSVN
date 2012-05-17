@@ -206,8 +206,8 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 			FunctGroupArray[guild].invertProps->KI
 					= FunctGroupArray[guild].invertProps->KI_T15
 							* FunctGroupArray[guild].Tcorr;
-			FunctGroupArray[guild].invertProps->KIepi
-					= FunctGroupArray[guild].invertProps->KIepi_T15
+			FunctGroupArray[guild].invertProps->KI_L
+					= FunctGroupArray[guild].invertProps->KI_L_T15
 							* FunctGroupArray[guild].Tcorr;
 
 		}
