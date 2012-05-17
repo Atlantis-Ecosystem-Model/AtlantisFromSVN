@@ -1792,6 +1792,7 @@ void setActiveFlag(MSEBoxModel *bm, FILE *llogfp)
 
 	int ij = 0, checkdone = 0, sp = 0, chrt = 0, pij = 0, guild = 0, id = 0;
 	int nvertsp = bm->K_num_vert_sp;
+	int cohort;
 
 	/* First water column and sediment variables */
 	for(ij=0; trnamelist[ij].name != NULL; ij++) {
@@ -1874,12 +1875,24 @@ void setActiveFlag(MSEBoxModel *bm, FILE *llogfp)
 		if(Bioflag[id+2*numwcvar]){
 			/* Find out which groupis being checked */
 			guild = -1;
-			for(sp=0; sp<K_num_epi_prey; sp++){
-				if(id == epiPREYid[sp]){
-					guild = epiSPnid2guild[sp];
-					break;
+
+			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+				if (FunctGroupArray[sp].habitat_type == EPIFAUNA) {
+					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
+						if (id == FunctGroupArray[sp].totNTracers[cohort]) {
+							guild = sp;
+							break;
+						}
+					}
 				}
 			}
+
+//			for(sp=0; sp<K_num_epi_prey; sp++){
+//				if(id == epiPREYid[sp]){
+//					guild = epiSPnid2guild[sp];
+//					break;
+//				}
+//			}
 
 			if(guild == -1)
 			{
@@ -2876,6 +2889,8 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->flagagestruct = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagagestruct");
 	bm->flagsenesce = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagsenesce");
 	bm->flagtsforcerecruit = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagtsforcerecruit");
+	bm->flag_macro_model = (int) readValue(bm->ecotest, 1, infile, binary_check, "flag_macro_model");
+
 
 	bm->flag_macro_model = (int) readValue(bm->ecotest, 1, infile, binary_check, "flag_macro_model");
 
@@ -3234,21 +3249,24 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 					sprintf(str, "%smax", FunctGroupArray[guild].groupCode);
                     FunctGroupArray[guild].invertProps->max = readValue(bm->ecotest, 0, infile, no_checking, str);
 
-                    if (bm->flag_macro_model) {
-                        sprintf(str, "KIepi_%s_T15", FunctGroupArray[guild].groupCode);
-                        FunctGroupArray[guild].invertProps->KIepi_T15 = readValue(bm->ecotest, 0, infile, no_checking, str);
+                    if (bm->flag_macro_model && guild == SGguild_id) {
+                        sprintf(str, "KI_L_%s_T15", FunctGroupArray[guild].groupCode);
+                        FunctGroupArray[guild].invertProps->KI_L_T15 = readValue(bm->ecotest, 1, infile, no_checking, str);
+
+                        sprintf(str, "KN_epi_%s", FunctGroupArray[guild].groupCode);
+                        FunctGroupArray[guild].invertProps->KNepi = readValue(bm->ecotest, 0, infile, no_checking, str);
 
                         sprintf(str, "Kext_%s", FunctGroupArray[guild].groupCode);
-                        FunctGroupArray[guild].invertProps->Kext = readValue(bm->ecotest, 0, infile, no_checking, str);
+                        FunctGroupArray[guild].invertProps->Kext = readValue(bm->ecotest, 1, infile, no_checking, str);
 
                         sprintf(str, "Ksub_%s", FunctGroupArray[guild].groupCode);
-                        FunctGroupArray[guild].invertProps->Ksub = readValue(bm->ecotest, 0, infile, no_checking, str);
+                        FunctGroupArray[guild].invertProps->Ksub = readValue(bm->ecotest, 1, infile, no_checking, str);
 
                         sprintf(str, "KsubEpi_%s", FunctGroupArray[guild].groupCode);
-                        FunctGroupArray[guild].invertProps->KsubEpi = readValue(bm->ecotest, 0, infile, no_checking, str);
+                        FunctGroupArray[guild].invertProps->KsubEpi = readValue(bm->ecotest, 1, infile, no_checking, str);
 
                         sprintf(str, "Ktrans_%s", FunctGroupArray[guild].groupCode);
-                        FunctGroupArray[guild].invertProps->Ktrans = readValue(bm->ecotest, 0, infile, no_checking, str);
+                        FunctGroupArray[guild].invertProps->Ktrans = readValue(bm->ecotest, 1, infile, no_checking, str);
 
                     }
 
@@ -4372,7 +4390,7 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	tempINVpopratio = AllocInit3DArrayDouble(invert_reprod_prm,ninvcohort,K_num_inv_aging, 0.0);
 	bm->tempVERTpopratio = (double ****)d_alloc4d(maxspage,ncohorts,nvertsp,nstock);
 	bm->totbiom = AllocInit1DArrayDouble(ntotsp+1, 0.0);
-	bm->totagepop = AllocInit2DArrayDouble(ntotsp,ncohorts, 0.0);
+	bm->totagepop = AllocInit2DArrayDouble(ncohorts,ntotsp + 1, 0.0);
 	//bm->totbiom = (double *)d_alloc1d(ntotsp+1);	// The +1 is for DIN
 	tot_SSB = (double *)d_alloc1d(ntotsp+1);	// Use same size as totbiom as can initialise it quickly
 	totboxden = AllocInit1DArrayDouble(ncohorts, 0.0);
