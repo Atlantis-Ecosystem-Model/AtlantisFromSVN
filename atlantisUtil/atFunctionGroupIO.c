@@ -329,11 +329,17 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
         if(FunctGroupArray[guild].isVertebrate == TRUE)
             FunctGroupArray[guild].groupType = AGE_STRUCTURED;
-        else
-            FunctGroupArray[guild].groupType = BIOMASS;
+        else{
+        	if(FunctGroupArray[guild].numCohorts > 1){
+        		FunctGroupArray[guild].groupType = AGE_STRUCTURED_BIOMASS;
+        	}else{
+        		FunctGroupArray[guild].groupType = BIOMASS;
+        	}
+        }
     }
-	FunctGroupArray[PWNguild_id].groupType = AGE_STRUCTURED_BIOMASS;
-	FunctGroupArray[CEPguild_id].groupType = AGE_STRUCTURED_BIOMASS;
+
+//	FunctGroupArray[PWNguild_id].groupType = AGE_STRUCTURED_BIOMASS;
+//	FunctGroupArray[CEPguild_id].groupType = AGE_STRUCTURED_BIOMASS;
 
 
 	// Allocate the tracer array memory for each functional group.
