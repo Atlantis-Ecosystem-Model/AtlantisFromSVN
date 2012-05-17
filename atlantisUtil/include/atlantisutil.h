@@ -297,8 +297,9 @@ typedef struct {
 	int flagLim;
 
 	// Extra params to do with epiphytes on seagrass - Savina model
-	double KIepi;
-	double KIepi_T15;
+	double KNepi;
+	double KI_L_T15;	/* KI for the leaves at 15 degress C */
+	double KI_L;		/* KI for the leaves at after correction for temperature at current location */
 	double Kext;
 	double Ksub;
 	double KsubEpi;
