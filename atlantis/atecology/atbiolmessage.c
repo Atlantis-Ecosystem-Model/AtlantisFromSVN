@@ -161,7 +161,7 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
             for (nreg=0; nreg<bm->K_num_active_reg; nreg++)
                 bm->reg_prop[sp][nreg] = 0.0;
 
-            for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+            for(n = 0; n < bm->K_num_cohorts; n++){
             	bm->totagepop[sp][n] = 0.0;
 
             }
@@ -530,11 +530,15 @@ void Write_VirginBiom(MSEBoxModel *bm)
     if ( !bm->atEcologyModule->yoyfp )
     	bm->atEcologyModule->yoyfp = initYOYFile(bm);
 
-	if (bm->flag_macro_model)
-		bm->atEcologyModule->vbiomSfp = Init_MacrophyteBiom_File(bm);
+	if (bm->flag_macro_model){
+		if(!bm->atEcologyModule->vbiomSfp)
+			bm->atEcologyModule->vbiomSfp = Init_MacrophyteBiom_File(bm);
+	}
 
-	if (bm->flag_age_output)
-		bm->atEcologyModule->vbiomAgefp = Init_AgeBiom_File(bm);
+	if (bm->flag_age_output){
+		if(!bm->atEcologyModule->vbiomAgefp)
+			bm->atEcologyModule->vbiomAgefp = Init_AgeBiom_File(bm);
+	}
 
 
     /** Write output **/
@@ -1089,7 +1093,6 @@ FILE * initMortPerPredEstFile(MSEBoxModel *bm)
 
     /** Create filename **/
     sprintf(fname,"%sMortPerPred.txt",bm->startfname);
-    printf("Creating %s\n",fname);
 
     /** Create file **/
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
@@ -1220,7 +1223,6 @@ FILE * Init_Migration_File(MSEBoxModel *bm)
 
     /** Create filename **/
     sprintf(fname,"%sMigration.txt",bm->startfname);
-    printf("Creating %s\n",fname);
 
     /** Create file **/
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
@@ -1339,7 +1341,6 @@ FILE *Init_Size_Data_File(MSEBoxModel *bm){
 
 	/** Create filename **/
 	sprintf(fname,"%sVertSize.txt",bm->startfname);
-	printf("Creating %s\n",fname);
 
 	/** Create file **/
 	if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
@@ -1444,7 +1445,6 @@ FILE * Init_MacrophyteBiom_File(MSEBoxModel *bm) {
 
 	/** Create filename **/
 	sprintf(fname, "%sSeagrassBiomIndx.txt", bm->startfname);
-	printf("Creating %s\n", fname);
 
     /** Create file **/
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
@@ -1505,7 +1505,6 @@ FILE * Init_AgeBiom_File(MSEBoxModel *bm) {
 
 	/** Create filename **/
 	sprintf(fname, "%sAgeBiomIndx.txt", bm->startfname);
-	printf("Creating %s\n", fname);
 
     /** Create file **/
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
