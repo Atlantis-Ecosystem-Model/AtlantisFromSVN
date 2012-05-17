@@ -3711,7 +3711,9 @@ here by including a mortality term proportional to water column DIN.
 **/
 
 	guild = SGguild_id;
-	PhytoPlanktonProcess(bm, llogfp, EPIFAUNA, guild, 0);
+	for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+		PhytoPlanktonProcess(bm, llogfp, EPIFAUNA, guild, cohort);
+	}
 
 
 /**
@@ -3994,6 +3996,7 @@ Macroalgae
 Seagrass
 **/
 
+	guild = SGguild_id;
 	if ((bm->flag_macro_model) && (guild == SGguild_id)) {
 		thisBiomass = SG;
 		thistotBiomass = SG + SGr + SGe;
@@ -4013,6 +4016,7 @@ Seagrass
 				+ bm->atEcologyModule->linkageEPIMortality[bm->current_box][SGguild_id][cohort]
 				+ bm->atEcologyModule->deadGlobal[SGguild_id][cohort]
 				+ bm->INVERT_PREYeaten[SGinv_id] * ratio;
+
 		}
 	} else {
 		bm->atEcologyModule->epiFlux[FunctGroupArray[SGguild_id].totNTracers[0]] =
