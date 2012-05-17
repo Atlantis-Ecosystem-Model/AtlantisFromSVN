@@ -167,8 +167,6 @@ void buildTracerArray(MSEBoxModel *bm)
 			else{
 				if( FunctGroupArray[fgIndex].habitat_type != EPIFAUNA){
 					size += FunctGroupArray[fgIndex].numCohorts;
-
-
 				}
 			}
 		}
@@ -405,7 +403,7 @@ void buildEPInameList(MSEBoxModel *bm)
         if(strcmp(FunctGroupArray[fgIndex].name, "")!=0){
             // add the totNTracers
             if(FunctGroupArray[fgIndex].habitatCoeffs[EPIFAUNA] > 0){
-                size += 1;
+                size += FunctGroupArray[fgIndex].numCohorts;
 
                 if(FunctGroupArray[fgIndex].isCover == TRUE)
                     size += 1;
@@ -422,7 +420,7 @@ void buildEPInameList(MSEBoxModel *bm)
             	if((bm->flag_macro_model) && (fgIndex == SGguild_id)){
 					for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
 
-						sprintf(str, "%s%d_N", FunctGroupArray[fgIndex].diagName, cohort+1);
+						sprintf(str, "%s_N%d", FunctGroupArray[fgIndex].diagName, cohort+1);
 
 						addTracerToArray(&epinamelist,
 							index++,
