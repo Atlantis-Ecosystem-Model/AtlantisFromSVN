@@ -116,6 +116,7 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 	int lim_case = one_nut_lim;
 	double mL_sp;
 	double area_hab;
+	double FDL = 1.0;
 
 	flag_sp = (int) (bm->SP_prms[guild][flag_id]);
 	if (flag_sp) {
@@ -232,6 +233,18 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 							bm->atEcologyModule->DINs, NHs, NOs, bm->atEcologyModule->DIN, NH, NO, Si, Fe, IRR, 1.0,
 							FunctGroupArray[guild].invertProps->mS * bm->atEcologyModule->DIN,
 							FunctGroupArray[guild].invertProps->max, area_hab);
+
+					switch(cohort){
+						case main_biomass_id:
+							FDL = FDL_SG_leaves;
+							break;
+						case epiphyte_biomass_id:
+							FDL = 1.0;
+							break;
+						case below_ground_biomass_id:
+							FDL = FDL_SG_roots;
+							break;
+					}
 				} else {
 					Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1,
 							initialBiomass, bm->atEcologyModule->DINs, NH, NO, 0, 0, IRR, 1.0,
@@ -244,9 +257,14 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 				bm->NutsLost[sed_id][NO_id]
 						+= FunctGroupArray[guild].invertProps->uptakeNO
 								/ (smLayerThick * sporosity);
+
 				bm->DetritusProd[sed_id][DLdet_id]
-						+= FunctGroupArray[guild].processProps[cohort].mortality
-								/ smLayerThick;
+						+= (FDL * FunctGroupArray[guild].processProps[cohort].mortality
+								/ smLayerThick);
+
+				bm->DetritusProd[sed_id][DRdet_id]
+										+= ((1 - FDL) * FunctGroupArray[guild].processProps[cohort].mortality
+												/ smLayerThick);
 
 				/* Diagnostic information storage */
 				bm->DebugInfo[guild][epi_id][DiagnostNHsed_id]
