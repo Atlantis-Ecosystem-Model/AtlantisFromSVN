@@ -993,6 +993,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->pSPFCeat = AllocInit4DArrayDouble(2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
 	bm->pSPVERTeat = AllocInit4DArrayDouble(2,2,bm->K_num_tot_sp,bm->K_num_tot_sp, 0.0);
 	bm->pFLEET = AllocInit2DArrayDouble(bm->K_num_fisheries,bm->K_num_tot_sp, 0.0);
+	bm->pSP_SG_eat = AllocInit2DArrayDouble(3,bm->K_num_tot_sp, 0.0);
 
 	//bm->distribVERT = AllocInit4DArrayDouble(bm->K_num_vert_sp, 2, 4, bm->nbox, 0.0);
 	bm->distrib = AllocInit4DArrayDouble(bm->K_num_tot_sp, 2, 4, bm->nbox, 0.0);
@@ -1739,6 +1740,8 @@ void modelshutdown(MSEBoxModel *bm)
 
 	d_free2d(bm->SP_prms);
 	d_free2d(bm->pSPeat);
+	d_free2d(bm->pSP_SG_eat);
+
 	d_free3d(bm->pSPageeat);
 	d_free4d(bm->pSPFCeat);
 	d_free4d(bm->pSPVERTeat);
