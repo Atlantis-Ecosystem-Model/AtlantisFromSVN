@@ -228,9 +228,6 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 			FunctGroupArray[guild].invertProps->mumEpi
 					= FunctGroupArray[guild].invertProps->mumEpi_T15
 							* FunctGroupArray[guild].Tcorr;
-			FunctGroupArray[guild].invertProps->mumRoot
-					= FunctGroupArray[guild].invertProps->mumRoot_T15
-							* FunctGroupArray[guild].Tcorr;
 		}
 	}
 

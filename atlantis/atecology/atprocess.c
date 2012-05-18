@@ -365,6 +365,25 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 				}
 			}
 
+			/* If the prey is seagrass and the macro model is on get the prey availbility term for this cohort */
+			/* We could do this in many more cleve ways but leave it simple for now */
+			if(bm->flag_macro_model && nid == SGguild_id){
+				if(prey_avail > 0){
+					switch(i){
+					case SGinv_id:	/* Leaves */
+						prey_avail = bm->pSP_SG_eat[sp_id][main_biomass_id];
+						break;
+					case SGepi_id:	/* Epiphytes */
+						prey_avail = bm->pSP_SG_eat[sp_id][epiphyte_biomass_id];
+						break;
+					case SGroots_id:	/* The roots */
+						prey_avail = bm->pSP_SG_eat[sp_id][below_ground_biomass_id];
+						break;
+
+					}
+				}
+			}
+
 			/* determine biomass available */
 			prey_eat = spPREYinfo[i] * prey_avail * prey_active;
 			EATINGinfo[i] = prey_eat;
@@ -383,7 +402,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 			} else if(i < MAinv_id){
 				living_prey += EATINGinfo[i];
 				living_prey_sq += (EATINGinfo[i] * EATINGinfo[i]);
-			} else if(i<DLinv_id || i == MBinv_id || i == MBwcinv_id){
+			} else if(i<DLinv_id || i == MBinv_id || i == MBwcinv_id || i == SGepi_id || i == SGroots_id){
 				plant_prey += EATINGinfo[i];
 			} else if(i == DLinv_id || i == DLsedinv_id){
 				labdet += EATINGinfo[i];
@@ -557,7 +576,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 	for(i=0; i<nprey_id; i++){
 
   		/* if not epibenthic predator convert epibenthic prey back to m-2 */
-		if((sp_id<=CEPguild_id || sp_id>=PWNguild_id) && (i>=BFSinv_id && i<=SGinv_id)){
+		if((sp_id<=CEPguild_id || sp_id>=PWNguild_id) && ((i>=BFSinv_id && i<=SGinv_id) || i == SGepi_id || i == SGroots_id)){
 			spGRAZEinfo[i] *= smLayerThick;
 			//printf("scaling epi prey \n");
 		}
@@ -1980,7 +1999,6 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	case below_ground_biomass_id:  /** Below ground biomass - i.e. Roots **/
 		this_biom = sp_biom_sed;
 		mL_sp = bm->SP_prms[sp_id][jmL_id];
-//		this_mum = FunctGroupArray[sp_id].invertProps->mumRoot;  not useful anymore - we should get rid of the parameter root growth as well
 		hI_sp = 1.0;  // As not relevant
 		hN_sp = 1.0;  // As not relevant
 

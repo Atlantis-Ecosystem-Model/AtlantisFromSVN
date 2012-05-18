@@ -84,7 +84,7 @@ extern double ***VERTinfo, ***shiftVERT, ***BEDchange, ***tempINVpopratio,
 extern int **recover_help, **starve_vert, **Inv_Spawn_Now, **Inv_Age_Now,
 	*shiftVERTON, *Spawn_Now, *Age_Now, *StartDay, *StartDayOld, *RecruitPeriodOld,
 	*EndDay, *EndDayOld, *Wrap, *WrapOld, *readytospawn, *RecruitPeriod, *spPREYid,
-	*spAGE_PREYid,  **DIET_check;
+	*spAGE_PREYid,  **DIET_check, *SGcohortid;
 
 extern double Susp_Sed, FPSlarvae, FVSlarvae, FDSlarvae, cell_depth,
 	DRdepth, O2depth, newO2depth, current_layer_sed, Turbatn_contribs, Irrig_contribs,
