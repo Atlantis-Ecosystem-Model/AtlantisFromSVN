@@ -2901,8 +2901,6 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->flag_macro_model = (int) readValue(bm->ecotest, 1, infile, binary_check, "flag_macro_model");
 
 
-	bm->flag_macro_model = (int) readValue(bm->ecotest, 1, infile, binary_check, "flag_macro_model");
-
 	if((bm->flagmodeltemp == 1) && (bm->flaghemisphere == 1))
 		warn("Regression temperature model only works in southern hemisphere.  You have set flagmodeltemp = 1.\n");
 	//	quit("Regression temperature model only works in southern hemisphere.  You have set flagmodeltemp = 1.\n");
@@ -3464,10 +3462,12 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, pPREYPWN2, &pPREYPWN2i, &counter, bm->K_num_tot_sp);
 
 	/* Read in the avilability of seargass cohots for each predator */
-	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-		if(FunctGroupArray[sp].isGrazer){
-			sprintf(str, "SG_pprey_%s", FunctGroupArray[sp].groupCode);
-			readkeyprm_darray_checked(infile, no_checking, str, &bm->pSP_SG_eat[sp], &counter, 3);
+	if(bm->flag_macro_model){
+		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+			if(FunctGroupArray[sp].isGrazer){
+				sprintf(str, "SG_pprey_%s", FunctGroupArray[sp].groupCode);
+				readkeyprm_darray_checked(infile, no_checking, str, &bm->pSP_SG_eat[sp], &counter, 3);
+			}
 		}
 	}
 
