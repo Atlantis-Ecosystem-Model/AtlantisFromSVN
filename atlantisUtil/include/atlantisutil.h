@@ -306,8 +306,7 @@ typedef struct {
 	double Ktrans;
 	double mumEpi;
 	double mumEpi_T15;
-	double mumRoot;
-	double mumRoot_T15;
+
 
 	/* Space restrictions for sedentary (epibenthic) groups and deposit feeders */
 	double max;
