@@ -1492,6 +1492,15 @@ void setBiologyIDMatches(MSEBoxModel *bm)
 	spPREYid[DRsedinv_id] = DRsedguild_id;
 	spPREYid[DCsedinv_id] = DCsedguild_id;
 	spPREYid[MBwcinv_id] = MBguild_id;
+
+	spPREYid[SGepi_id] = SGguild_id;
+	spPREYid[SGroots_id] = SGguild_id;
+
+	/* Not nice - but will work for now */
+	SGcohortid[main_biomass_id] = SGinv_id;
+	SGcohortid[below_ground_biomass_id] = SGroots_id;
+	SGcohortid[epiphyte_biomass_id] = SGepi_id;
+
 	/* MB in the water column are treated as identical to PL */
 
 	/* Set up conversion guilds to pids for age specific feeding
@@ -3454,6 +3463,14 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, proportion_check, pPREYPWN1, &pPREYPWN1i, &counter, bm->K_num_tot_sp);
 	readkeyprm_darray_checked(infile, proportion_check, pPREYPWN2, &pPREYPWN2i, &counter, bm->K_num_tot_sp);
 
+	/* Read in the avilability of seargass cohots for each predator */
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isGrazer){
+			sprintf(str, "SG_pprey_%s", FunctGroupArray[sp].groupCode);
+			readkeyprm_darray_checked(infile, no_checking, str, &bm->pSP_SG_eat[sp], &counter, 3);
+		}
+	}
+
 	bm->p_BFDsplit = (int) readValue(bm->ecotest, 1, infile, no_checking, "p_BFDsplit");
 	bm->p_BMDsplit = (int) readValue(bm->ecotest, 1, infile, no_checking, "p_BMDsplit");
 
@@ -3530,8 +3547,7 @@ and reference levels for omnivores supplementing on detritus) */
 					if((bm->flag_macro_model) && (guild == SGguild_id)) {
 						sprintf(str, "mumEpi_%s_T15", FunctGroupArray[guild].groupCode);
 						FunctGroupArray[guild].invertProps->mumEpi_T15 = readValue(bm->ecotest, 1, infile, no_checking, str)/numsec;
-						sprintf(str, "mumRoot_%s_T15", FunctGroupArray[guild].groupCode);
-						FunctGroupArray[guild].invertProps->mumRoot_T15 = readValue(bm->ecotest, 1, infile, no_checking, str)/numsec;
+
 					}
 				}
 
@@ -3981,6 +3997,7 @@ void freeEcology(MSEBoxModel *bm)
 	i_free2d(spMinMax);
 	i_free1d(spAGE_PREYid);
 	i_free1d(spPREYid);
+	i_free1d(SGcohortid);
 
 	d_free2d(spSTOCKprop);
 	i_free1d(StartDay);
@@ -4384,6 +4401,7 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	spMinMax = AllocInit2DArrayInt(4, nvertsp, 0);
 	spAGE_PREYid = (int *)i_alloc1d(nprey);
 	spPREYid = (int *)i_alloc1d(nprey);
+	SGcohortid = (int *)i_alloc1d(3);
 	spSTOCKprop = (double **)d_alloc2d(ncohorts, nstock);
 	StartDay = AllocInit1DArrayInt(nvertsp, 0);
 	StartDayOld = AllocInit1DArrayInt(nvertsp, 0);

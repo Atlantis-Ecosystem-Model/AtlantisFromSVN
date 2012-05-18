@@ -97,7 +97,7 @@ extern int **spMinMax, **recover_help, **starve_vert, **Inv_Spawn_Now, **Inv_Age
 	*COVERid, *MIGRATEid, *shiftVERTON, *Spawn_Now,
 	*Age_Now, *StartDay, *StartDayOld, *EndDay, *EndDayOld, *Wrap, *WrapOld, *epiPREYid,
 	*readytospawn, *RecruitPeriod, *RecruitPeriodOld, *spPREYid, *MOVEid, *spAGE_PREYid,
-	*epiSPnid2guild, *cover2guild;
+	*epiSPnid2guild, *cover2guild, *SGcohortid;
 
 extern int **InvertMOVEID;
 

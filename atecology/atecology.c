@@ -3268,7 +3268,7 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
 	  DRsed = 0, DCsed = 0, BFS = 0, BFD = 0, jPWN = 0, aPWN = 0, PWN = 0, BO = 0,
 	  MBsed = 0, PLsed = 0, PSsed = 0, DF = 0, DFsed = 0, Fe = 0, BFF = 0, SGe = 0, SGr = 0;
 
-  double thisBiomass = 0, thistotBiomass = 0, ratio = 0;  // For when have multiple seagrass biomass pools
+  double thisBiomass = 0, thistotBiomass = 0;
 
 
   /* Define nutrient and primary producer names */
@@ -3386,8 +3386,10 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
 
 
 	SG = bm->atEcologyModule->localEpi[FunctGroupArray[SGguild_id].totNTracers[main_biomass_id]];
-	SG += bm->atEcologyModule->localEpi[FunctGroupArray[SGguild_id].totNTracers[epiphyte_biomass_id]];
-	SG += bm->atEcologyModule->localEpi[FunctGroupArray[SGguild_id].totNTracers[below_ground_biomass_id]];
+	//SG += bm->atEcologyModule->localEpi[FunctGroupArray[SGguild_id].totNTracers[epiphyte_biomass_id]];
+	SGe = bm->atEcologyModule->localEpi[FunctGroupArray[SGguild_id].totNTracers[epiphyte_biomass_id]];	/* epi */
+	SGr = bm->atEcologyModule->localEpi[FunctGroupArray[SGguild_id].totNTracers[below_ground_biomass_id]];	/* roots */
+
 	MA = bm->atEcologyModule->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]];
 	BFS = bm->atEcologyModule->localEpi[FunctGroupArray[BFSguild_id].totNTracers[0]];
 	BFF = bm->atEcologyModule->localEpi[FunctGroupArray[BFFguild_id].totNTracers[0]];
@@ -3458,7 +3460,10 @@ Construct PREYinfo vector (for use in Eat()
 	PREYinfo[BBinv_id] = BB;
 	PREYinfo[BDinv_id] = BD;
 	PREYinfo[BCinv_id] = BC;
-	PREYinfo[SGinv_id] = SG + SGe + SGr;
+	//PREYinfo[SGinv_id] = SG + SGe + SGr;
+	PREYinfo[SGinv_id] = SG;
+	PREYinfo[SGepi_id] = SGe;
+	PREYinfo[SGroots_id] = SGr;
 	PREYinfo[MAinv_id] = MA;
 	PREYinfo[BFSinv_id] = BFS;
 	PREYinfo[BFFinv_id] = BFF;
@@ -4001,21 +4006,22 @@ Seagrass
 		thisBiomass = SG;
 		thistotBiomass = SG + SGr + SGe;
 		if(!thistotBiomass) thistotBiomass = small_num;
-		ratio = thisBiomass / thistotBiomass;
+		//ratio = thisBiomass / thistotBiomass;
 
 		for (cohort = 0; cohort < FunctGroupArray[SGguild_id].numCohorts; cohort++) {
+
 			bm->atEcologyModule->epiFlux[FunctGroupArray[SGguild_id].totNTracers[cohort]] =
 				FunctGroupArray[SGguild_id].processProps[cohort].growth
 				- FunctGroupArray[SGguild_id].processProps[cohort].mortality
 				- bm->atEcologyModule->linkageEPIMortality[bm->current_box][SGguild_id][cohort]
 				- bm->atEcologyModule->deadGlobal[SGguild_id][cohort]
-				- bm->INVERT_PREYeaten[SGinv_id] * ratio;
+				- bm->INVERT_PREYeaten[SGcohortid[cohort]];
 
 			bm->DebugFluxInfo[SGguild_id][gain_id] = FunctGroupArray[SGguild_id].processProps[cohort].growth;
 			bm->DebugFluxInfo[SGguild_id][loss_id] = FunctGroupArray[SGguild_id].processProps[cohort].mortality
 				+ bm->atEcologyModule->linkageEPIMortality[bm->current_box][SGguild_id][cohort]
 				+ bm->atEcologyModule->deadGlobal[SGguild_id][cohort]
-				+ bm->INVERT_PREYeaten[SGinv_id] * ratio;
+				+ bm->INVERT_PREYeaten[SGcohortid[cohort]];
 
 		}
 	} else {
@@ -4803,6 +4809,7 @@ Diagnostic variables and ecological indicators
 		bm->atEcologyModule->localDiag[InfEpi_ratio_i] += InfEpiRatio;
 	}
 
+   	//TODO - update these with the new seagrass cohorts.
 
     bm->atEcologyModule->diagFlux[FunctGroupArray[BFSguild_id].GrazingTracers[0]] += FunctGroupArray[BFSguild_id].processProps[0].grazing;
     bm->atEcologyModule->diagFlux[FunctGroupArray[BFSguild_id].prodnTracers[0]] += FunctGroupArray[BFSguild_id].processProps[0].growth;
@@ -4872,8 +4879,16 @@ Diagnostic variables and ecological indicators
         epiFlux1 = bm->atEcologyModule->epiFlux[FunctGroupArray[BFSguild_id].totNTracers[0]]
                  + bm->atEcologyModule->epiFlux[FunctGroupArray[BFFguild_id].totNTracers[0]]
                  + bm->atEcologyModule->epiFlux[FunctGroupArray[BFDguild_id].totNTracers[0]]
-                 + bm->atEcologyModule->epiFlux[FunctGroupArray[MAguild_id].totNTracers[0]]
-                 + bm->atEcologyModule->epiFlux[FunctGroupArray[SGguild_id].totNTracers[0]];
+                 + bm->atEcologyModule->epiFlux[FunctGroupArray[MAguild_id].totNTracers[0]];
+
+        if(bm->flag_macro_model){
+        	for(cohort = 0; cohort < FunctGroupArray[SGguild_id].numCohorts; cohort++){
+        		epiFlux1+= bm->atEcologyModule->epiFlux[FunctGroupArray[SGguild_id].totNTracers[cohort]];
+        	}
+
+        }else{
+        	 epiFlux1 += bm->atEcologyModule->epiFlux[FunctGroupArray[SGguild_id].totNTracers[0]];
+        }
 
 
 		epiFlux1 = epiFlux1 / smLayerThick;

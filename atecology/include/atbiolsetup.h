@@ -58,7 +58,7 @@ int **spMinMax = 0, **recover_help = 0, **starve_vert = 0, **Inv_Spawn_Now = 0, 
 	*COVERid = 0, *MIGRATEid = 0, *shiftVERTON = 0, *Spawn_Now = 0,
 	*Age_Now = 0, *StartDay = 0, *StartDayOld = 0, *EndDay = 0, *EndDayOld = 0, *Wrap = 0, *WrapOld = 0, *epiPREYid = 0,
 	*readytospawn = 0, *RecruitPeriod = 0, *RecruitPeriodOld = 0, *spPREYid = 0, *MOVEid = 0, *spAGE_PREYid = 0,
-	*epiSPnid2guild = 0, *cover2guild = 0;
+	*epiSPnid2guild = 0, *cover2guild = 0, *SGcohortid;
 
 double ****distrib_VERTICAL;
 int **InvertMOVEID;
