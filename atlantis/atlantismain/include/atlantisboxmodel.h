@@ -657,6 +657,8 @@ int _isnan(double);
 #define DCsedinv_id 28
 #define DRsedinv_id 29
 #define MBwcinv_id 30
+#define SGepi_id 31
+#define SGroots_id 32
 
 #define ZLmigrateout_id 0
 #define BMLmigrateout_id 1
@@ -774,9 +776,13 @@ find and replace everywhere
 #define K_num_migrating_inverts 4
 
 /* For Eat() need following ids in addition to inv_id above */
-#define availfish_id 31
-#define availcatch_id 32
-#define nprey_id 33
+#define availfish_id 33
+#define availcatch_id 34
+#define nprey_id 35
+
+//#define availfish_id 31
+//#define availcatch_id 32
+//#define nprey_id 33
 
 /* The seafloor types have the following ids */
 #define reef_id 0
@@ -3808,6 +3814,10 @@ typedef struct
 	double **pSPeat;		/**< Array of diet item availability */
 	double ***pSPageeat;	/**< Array of age specific diet availability
 							   (for finer scale ontogentic shifts in prey availability) */
+
+
+	double **pSP_SG_eat;		/**< Array of diet available for each cohort of seagrass for each predator  - this is only allocated and used if the flag_macro_model value is set to true.*/
+
 	double ****pSPFCeat;	/**< Array of availability of catch as prey */
 	double ****pSPVERTeat;	/**< Array of diet availabilty to vertebrates */
 	double *INVERT_PREYeaten; /**< Array of consumed invertebrates in latest time-step */
