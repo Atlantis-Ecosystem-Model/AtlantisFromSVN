@@ -1979,7 +1979,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	case epiphyte_biomass_id:  /** Epiphytes **/
 		ratio = sp_biom / (sp_biom_epi + small_num);
 		this_biom = sp_biom_epi;
-		mL_sp = ( bm->SP_prms[sp_id][mL3_id] + bm->SP_prms[sp_id][mL_id] );
+		mL_sp = ( bm->SP_prms[sp_id][mL3_id] + bm->SP_prms[sp_id][jmL_id] );
 		this_mum = FunctGroupArray[sp_id].invertProps->mumEpi;
 
 		hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].invertProps->KI, FunctGroupArray[sp_id].invertProps->SP_IRR, prop_daylight);
@@ -1998,7 +1998,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		break;
 	case below_ground_biomass_id:  /** Below ground biomass - i.e. Roots **/
 		this_biom = sp_biom_sed;
-		mL_sp = bm->SP_prms[sp_id][jmL_id];
+		mL_sp = bm->SP_prms[sp_id][mL_id];
 		hI_sp = 1.0;  // As not relevant
 		hN_sp = 1.0;  // As not relevant
 
