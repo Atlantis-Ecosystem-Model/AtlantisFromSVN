@@ -1970,7 +1970,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		// Growth
 		FunctGroupArray[sp_id].processProps[cohort].growth = this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp*(1.0-trans); // changed (1-trans) added
 
-		if(!isfinite(hSPACE_sp) || isnan(hSPACE_sp)){
+		if(!_finite(hSPACE_sp) || isnan(hSPACE_sp)){
 			fprintf(bm->logFile, "sp_biom = %e\n", sp_biom);
 			fprintf(bm->logFile, "FunctGroupArray[sp_id].invertProps->Ksub = %e, ratio = %e, trans = %e\n", FunctGroupArray[sp_id].invertProps->Ksub, ratio, trans);
 			quit("");
@@ -2015,7 +2015,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	//FunctGroupArray[sp_id].processProps[cohort].growth = this_biom * this_mum * hI_sp * hN_sp * hSPACE_sp;
 	sp_grow = FunctGroupArray[sp_id].processProps[cohort].growth;
 
-	if(!isfinite(FunctGroupArray[sp_id].processProps[cohort].growth) || isnan(FunctGroupArray[sp_id].processProps[cohort].growth)){
+	if(!_finite(FunctGroupArray[sp_id].processProps[cohort].growth) || isnan(FunctGroupArray[sp_id].processProps[cohort].growth)){
 		fprintf(bm->logFile, "cohort = %d, this_biom = %e, this_mum = %e, hI_sp = %e, hN_sp = %e, hSPACE_s p= %e\n", cohort, this_biom, this_mum, hI_sp, hN_sp, hSPACE_sp);
 
 		fprintf(bm->logFile, "FunctGroupArray[sp_id].processProps[cohort].growth = %e\n", FunctGroupArray[sp_id].processProps[cohort].growth);
