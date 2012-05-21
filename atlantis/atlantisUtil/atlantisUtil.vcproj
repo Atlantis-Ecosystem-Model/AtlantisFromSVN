@@ -40,7 +40,7 @@
 				Name="VCPostBuildEventTool"/>
 			<Tool
 				Name="VCPreBuildEventTool"
-				CommandLine="subwcrev $(SolutionDir) include/SVNAtlantisTemplate.h include/atlantisSVN.h"/>
+				CommandLine="buildSVNHeader.bat"/>
 			<Tool
 				Name="VCPreLinkEventTool"/>
 			<Tool
