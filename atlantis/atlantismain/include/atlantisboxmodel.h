@@ -2520,7 +2520,7 @@ discards_id
 #define tac_resetperiod_id 162
 #define tac_resetnow_id 163
 #define mL3_T15_id 164
-#define mL3_id 165
+#define mL3_id 165			//epiphyte biomass mortality rate
 #define tot_prms 166 // total params
 
 
