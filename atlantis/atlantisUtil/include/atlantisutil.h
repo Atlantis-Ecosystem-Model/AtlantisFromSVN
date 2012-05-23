@@ -381,7 +381,7 @@ typedef struct {
 	int isOncePerDt;					/**< True if this functional group is only executed once per time step */
 	int isWCActiveOnly;					/**< True if a phytoplankton group - so mortality in watercolumn not stored in diagnostics (as typically annoyed) */
     int isNitrogenDependant;    		/**< If True then nitrogen is traced for this group */
-	int ageGroupGuilds[2];				/**< This will be removed eventually. Will store the adult and juv guilds for the age structured biomass groups */
+	int *ageGroupGuilds;				/**< This will be removed eventually. Will store the adult and juv guilds for the age structured biomass groups */
     int preyID;                         /**< This will be removed when the prey code is rewritten to standardise the group index values */
     int spawnID;
     GROUP_TYPES groupType;
