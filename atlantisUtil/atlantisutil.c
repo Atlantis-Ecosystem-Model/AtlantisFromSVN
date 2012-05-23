@@ -145,7 +145,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	char endname[] = ".nc";
 	char *pdest;
 	char tempStr[100];
-    int guild;
 
 	logfp = NULL;
 	haltfp = NULL;
@@ -345,21 +344,6 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm)
 	if(readFunctionalGroupInput(bm, bm->functionGroupIfname, logfp) == FALSE)
 		quit("Failed to find functional group file\n");
 
-	/*TODO: Fix so this isn't needed */
-	FunctGroupArray[PWNguild_id].ageGroupGuilds[adult_id] = PWNguild_id;
-	FunctGroupArray[PWNguild_id].ageGroupGuilds[juv_id] = jPWNguild_id;
-
-	FunctGroupArray[CEPguild_id].ageGroupGuilds[adult_id] = CEPguild_id;
-	FunctGroupArray[CEPguild_id].ageGroupGuilds[juv_id] = jCEPguild_id;
-
-    for(guild = 0; guild < bm->K_num_tot_sp; guild++){
-        if(FunctGroupArray[guild].isVertebrate == TRUE)
-            FunctGroupArray[guild].groupType = AGE_STRUCTURED;
-        else
-            FunctGroupArray[guild].groupType = BIOMASS;
-    }
-	FunctGroupArray[PWNguild_id].groupType = AGE_STRUCTURED_BIOMASS;
-	FunctGroupArray[CEPguild_id].groupType = AGE_STRUCTURED_BIOMASS;
 
 	/* Get Physiochemical properties */
 	assignPhysioChem(bm, logfp);

@@ -325,21 +325,9 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 		}
 	}
 
-    /** This needs to come out */
-	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
-        if(FunctGroupArray[guild].isVertebrate == TRUE)
-            FunctGroupArray[guild].groupType = AGE_STRUCTURED;
-        else{
-        	if(FunctGroupArray[guild].numCohorts > 1){
-        		FunctGroupArray[guild].groupType = AGE_STRUCTURED_BIOMASS;
-        	}else{
-        		FunctGroupArray[guild].groupType = BIOMASS;
-        	}
-        }
-    }
 
-//	FunctGroupArray[PWNguild_id].groupType = AGE_STRUCTURED_BIOMASS;
-//	FunctGroupArray[CEPguild_id].groupType = AGE_STRUCTURED_BIOMASS;
+
+
 
 
 	// Allocate the tracer array memory for each functional group.
@@ -362,6 +350,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 			FunctGroupArray[i].prodnTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
 			FunctGroupArray[i].GrazingTracers = AllocInit1DArrayInt(bm->K_num_cohorts, 0);
 			FunctGroupArray[i].invertProps = (InvertProps *)malloc(sizeof(InvertProps));
+			FunctGroupArray[i].ageGroupGuilds = AllocInit1DArrayInt(FunctGroupArray[i].numCohorts, 0);
 
 			/* Initalise the values in case functional groups are not active */
 			FunctGroupArray[i].invertProps->uptakeDL = 0.0;
@@ -393,6 +382,32 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 //       }
 	}
 	fclose(inputFP);
+
+	 /** This needs to come out */
+	for(guild = 0; guild < bm->K_num_tot_sp; guild++){
+		if(FunctGroupArray[guild].isVertebrate == TRUE)
+			FunctGroupArray[guild].groupType = AGE_STRUCTURED;
+		else{
+			if(FunctGroupArray[guild].numCohorts > 1){
+				FunctGroupArray[guild].groupType = AGE_STRUCTURED_BIOMASS;
+
+				/* Bit of a hack to get maries seagrass model working */
+				for(i = 0; i < FunctGroupArray[guild].numCohorts; i++){
+					FunctGroupArray[guild].ageGroupGuilds[i] = guild;
+				}
+
+			}else{
+				FunctGroupArray[guild].groupType = BIOMASS;
+			}
+		}
+	}
+
+	/*TODO: Fix so this isn't needed */
+	FunctGroupArray[PWNguild_id].ageGroupGuilds[adult_id] = PWNguild_id;
+	FunctGroupArray[PWNguild_id].ageGroupGuilds[juv_id] = jPWNguild_id;
+
+	FunctGroupArray[CEPguild_id].ageGroupGuilds[adult_id] = CEPguild_id;
+	FunctGroupArray[CEPguild_id].ageGroupGuilds[juv_id] = jCEPguild_id;
 
 	if(debug)
         quit("");
@@ -426,6 +441,7 @@ void freeFunctionalGroupMemory(MSEBoxModel *bm)
 			i_free1d(FunctGroupArray[i].GrazingTracers);
 //            printf("freeing %s invertProps\n", bm->spNAME[i]);
 			free(FunctGroupArray[i].invertProps);
+			i_free1d(FunctGroupArray[i].ageGroupGuilds);
 		}
 		free(FunctGroupArray[i].processProps);
        // d_free2d(FunctGroupArray[i].speciesParams);
