@@ -437,11 +437,21 @@ void readBoxGeom(FILE *fp, Box *b)
     if( fscanf(fp,"%lf",&b->vertmix) != 1 || b->vertmix < 0.0 )
 		quit("readBoxGeom: Can't read %s\n",key);
 
+    /* Check the vertmix value is valid */
+    if(isnan(b->vertmix)){
+    	quit("Vertmix value for box %d is nan\n", b->n);
+    }
+
     /* Read box specific horizontal mixing constant */
     sprintf(key,"box%d.horizmix",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf",&b->horizmix) != 1 || b->horizmix < 0.0 )
 		quit("readBoxGeom: Can't read %s\n",key);
+
+	/* Check the vertmix value is valid */
+	if(isnan(b->horizmix)){
+		quit("horizmix value for box %d is nan\n", b->n);
+	}
 
     /* Read box boundary, assumes polyline has not already
      * been allocated
