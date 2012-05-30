@@ -1942,7 +1942,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	double trans = FunctGroupArray[sp_id].invertProps->Ktrans;
 
 	prop_daylight = bm->boxes[bm->current_box].prop_light_time;
-	IRR *= IRR * prop_daylight;
+	IRR = IRR * prop_daylight;
 
 	/* do some checks of the values we have got */
 
@@ -2003,7 +2003,9 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		hN_sp = 1.0;  // As not relevant
 
 		// Space limitation - the main relevant process other than mortality
-		hSPACE_sp = (fabs(1.0 - sp_biom_sed / FunctGroupArray[sp_id].invertProps->max)); //changed trans deleted
+		if(sp_biom_sed < FunctGroupArray[sp_id].invertProps->max) {
+			hSPACE_sp = (fabs(1.0 - sp_biom_sed / FunctGroupArray[sp_id].invertProps->max)); //changed trans deleted
+		}
 
 		/* Growth in the roots is related to growth of leaves - no max growth rate for roots */
 		FunctGroupArray[sp_id].processProps[cohort].growth = this_biom * FunctGroupArray[sp_id].processProps[main_biomass_id].growth * hI_sp * hN_sp * hSPACE_sp*trans/(1-trans);
