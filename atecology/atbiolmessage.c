@@ -1483,7 +1483,7 @@ void Write_MacrophyteBiomass(FILE *fid, MSEBoxModel *bm) {
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if(sp == SGguild_id){
 			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
-				fprintf(fid, " %e", bm->totagepop[sp][cohort]);
+				fprintf(fid, " %e", bm->totagepop[sp][cohort] * bm->X_CN * mg_2_tonne);
 			}
 		}
 	}
