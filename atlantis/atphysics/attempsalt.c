@@ -179,7 +179,6 @@ void tempsalt_init(MSEBoxModel *bm) {
 
 	/* Read first set of data */
 	if (bm->use_tempfiles) {
-		printf("init - filename = %s, fid = %d\n", bm->tempinput.fname[bm->tempinput.curFile], bm->tempinput.fid);
 		get_property(bm, &(bm->tempinput));
 	}
 }
@@ -327,9 +326,6 @@ void open_phyprop(MSEBoxModel *bm, PhyPropertyData *propInput) {
 
 	if ((propInput->fid =  Util_ncopen("", propInput->fname[propInput->curFile], NC_NOWRITE)) < 0)
 		quit("open_phyprop: Can't open temperature input data file %s\n", propInput->fname[propInput->curFile]);
-
-	printf("filename = %s, fid = %d\n", propInput->fname[propInput->curFile], propInput->fid);
-
 
 	/* Inquire about this file */
 	ncopts = NC_VERBOSE;// | NC_FATAL;
