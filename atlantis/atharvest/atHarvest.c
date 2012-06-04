@@ -325,8 +325,6 @@ void Harvest_Refresh_Fishing_Stats(MSEBoxModel *bm) {
 	if (verbose)
 		printf("Resetting fisheries statistics\n");
 
-	fprintf(bm->logFile, "Reset fishStat to 0\n");
-
 	for (b = 0; b < bm->nbox; b++) {
 		//for (id = bm->min_fstatid; id < bm->max_fstatid + 1; id++) {
 		for (id = 0; id < bm->nfstat; id++) {
