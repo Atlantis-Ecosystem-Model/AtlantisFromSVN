@@ -74,6 +74,9 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "tsumout", "Write stock state summary with this periodicity", "", XML_TYPE_FLOAT, "0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "fishout", "Switch to turn fisheries output on = 1, off = 0", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_age_output", "Age structured outputt on = 1, off = 0", "", XML_TYPE_BOOLEAN, "0");
+
+
 	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagreusefile", "Switch to show want to append output file no = 0, yes = 1, replace = 2", "",
 			XML_TYPE_LOOKUP, "0");
 
