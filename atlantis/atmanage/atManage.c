@@ -1611,11 +1611,16 @@ void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, double orig_FC
 		FILE *llogfp) {
 	int nb, k, sp;
 	double prop_displaced, MPA_check, fishthere, maxfishthere, fishhere, mEff_thresh;
+	int debug = 0;
 
 	/* Initialise displaced effort magnitude and location  */
 	*FCdisplaced = 0;
 	*new_fish_loc = ij;
 	fishhere = 0;
+
+	if ((bm->debug == debug_effort) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+		debug = 1;
+	}
 
 	if (bm->flagdisplace) {
 		mEff_thresh = bm->FISHERYprms[fishery_id][mEff_thresh_id];
@@ -1637,15 +1642,30 @@ void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, double orig_FC
 				/* Determine potential stock */
 				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 					if (FunctGroupArray[sp].isFished == TRUE) {
-						if (bm->FISHERYtarget[fishery_id][sp])
+						if (bm->FISHERYtarget[fishery_id][sp]){
 							fishthere += bm->targetspbiom[sp][nb];
+							/*
+							if(debug){
+								fprintf(bm->logFile, "Effort_Displacement fishery %s, box %d, bm->targetspbiom[%d][%d] = %e, fishthere = %e\n",
+										FisheryArray[fishery_id].fisheryCode, ij, sp, nb, bm->targetspbiom[sp][nb], fishthere);
+							}
+							*/
+						}
 					}
 				}
+				/*
+				if(debug){
+					fprintf(bm->logFile, "Effort_Displacement fishery %s, box %d, fishthere = %e\n",
+						FisheryArray[fishery_id].fisheryCode, ij, fishthere);
+				}
+				*/
 				/* Check MPA status */
 				MPA_check = 1.0 - bm->MPA[nb][fishery_id];
 
 				/* Scale stock by MPA access scalar to get final potentail stock */
 				fishthere *= MPA_check;
+
+
 
 				/* If its the best so far record it */
 				if (fishthere > maxfishthere) {
@@ -1654,6 +1674,13 @@ void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, double orig_FC
 				}
 			}
 
+			/*
+			if(debug){
+				fprintf(bm->logFile, "Effort_Displacement fishery %s, box %d, maxfishthere = %e, fishthere = %e, FCpressure = %e, new_fish_loc = %d, mEff_thresh = %e\n",
+						FisheryArray[fishery_id].fisheryCode, ij, maxfishthere, fishthere, *FCpressure, *new_fish_loc, mEff_thresh);
+
+			}
+			*/
 			/* If stock in an adjacent box is better than in the current box displace
 			 some effort to that location */
 			if (maxfishthere > fishhere) {
@@ -2013,8 +2040,6 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 			co_sp2, co_TYPE, check_companion, companion_ok, do_sp1, do_sp2, min_delay, flagfcmpa, Kreg;
 	double regTAC_scale, regC_scale, biom_ratio, FCperiod, other_biTAC_reg, TAC, CumCatch, catch_ratio, regTAC_scale_cosp, regTAC_scale_cosp2, regC_scale_cosp,
 			regC_scale_cosp2, TAC_cosp1, TAC_cosp2, CumCatch_cosp1, CumCatch_cosp2, prop_yr_changed, catch_ratio_cosp, catch_ratio_cosp2;
-
-	fprintf(bm->logFile,"Visit_Council\n");
 
 	do_stuff = 0;
 	TAC_cosp1 = 0;
