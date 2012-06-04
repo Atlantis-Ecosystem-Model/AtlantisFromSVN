@@ -344,7 +344,7 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		// add the totNTracers
 		if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA){
-			size += 1;
+			size += FunctGroupArray[fgIndex].numCohorts;
 		}
 
 		if (FunctGroupArray[fgIndex].isCover == TRUE)
@@ -359,26 +359,27 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 		FunctGroupArray[fgIndex].CoverTracer = -1;
 		// add the totNTracers
 		if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA){
-			sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
-
-			//Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
-
-			// Allow for multiple cohorts so can have age structure reefs and multiple macrophyte pools
-			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
-				sprintf(str, "%s_N%d", FunctGroupArray[fgIndex].name, cohort + 1);
-
-				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[cohort], 0, FunctGroupArray[fgIndex].diagTol, 1);
+			switch(FunctGroupArray[fgIndex].groupAgeType){
+			case AGE_STRUCTURED_BIOMASS:
+				// Allow for multiple cohorts so can have age structure reefs and multiple macrophyte pools
+				for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
+					sprintf(str, "%s_N%d", FunctGroupArray[fgIndex].name, cohort + 1);
+					Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[cohort], 0, FunctGroupArray[fgIndex].diagTol, 1);
+				}
+				break;
+			case BIOMASS:
+				sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
+				Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
+				break;
+			case AGE_STRUCTURED:
+				/* Do nothing */
+				break;
 			}
-
-
 		}
 
 		if (FunctGroupArray[fgIndex].isCover == TRUE) {
 			sprintf(str, "%s_Cover", FunctGroupArray[fgIndex].name);
-
-			//printf("sttr = %s\n", str);
 			Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].CoverTracer, 1, 0, 0);
-
 		}
 	}
 
