@@ -95,7 +95,8 @@ typedef enum {
 	SP_POP_LIM = 28,	/* infauna and filter feeders */
 	SP_AGE_DIET = 29,
 	SP_VERTS_HOME_RANGE = 30,
-	SP_AGE_STRUCTURED_BIOMASS = 31
+	SP_AGE_STRUCTURED_BIOMASS = 31,
+	SP_SG = 32
 } ATL_SPECIES_PARAM_TYPES;
 
 
