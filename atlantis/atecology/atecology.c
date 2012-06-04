@@ -855,10 +855,10 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 						/* Save growth and grazing values */
 
 						if (FunctGroupArray[guild].isProducer) {
-							boxLayerInfo->localDiagFlux[FunctGroupArray[guild].prodnTracers[cohort]] += FunctGroupArray[guild].growth[cohort];
+							boxLayerInfo->localDiagFlux[FunctGroupArray[guild].prodnTracers[0]] += FunctGroupArray[guild].growth[cohort];
 						}
 						if (FunctGroupArray[guild].isGrazer){
-							boxLayerInfo->localDiagFlux[FunctGroupArray[guild].GrazingTracers[cohort]] += FunctGroupArray[guild].grazing[cohort];
+							boxLayerInfo->localDiagFlux[FunctGroupArray[guild].GrazingTracers[0]] += FunctGroupArray[guild].grazing[cohort];
 						}
 
 
@@ -2532,7 +2532,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 				break;
 			case EPIFAUNA:
 				biomass = 0.0;
-				for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
+				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
 					biomass += initialEpiBiomass[FunctGroupArray[guild].totNTracers[cohort]];
 				}
 				break;
