@@ -371,8 +371,8 @@ typedef enum {
 
 #define no_quota 1000000000000.0
 //#define small_num 0.0000000000000001
-#define small_num (double) 1e-08
-//#define small_num 0.0000000000000001
+//#define small_num (double) 1e-08
+#define small_num (double) 0.0000000000000001
 #define buffer_rounding 0.000001
 #define mg_2_tonne 0.00000002    /* mg C converted to wet weight in tonnes == 20 / 1000000000 */
 #define mg_2_kg 0.00002 		 /* mg C converted to wet weight in kg == 20 / 1000000 */
