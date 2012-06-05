@@ -1586,6 +1586,10 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagsenesce", "Flag to indicate if oldest sub-part of final age group senesces", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flagtsforcerecruit",
 			"Flag to indicate forcing of recruitment of 1+ groups with environmental forcing", "", XML_TYPE_BOOLEAN,"0");
+
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_macro_model", "Flag indicates which macrophyte model to use", "", XML_TYPE_BOOLEAN,"0");
+
+	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "flag_macro_model", &bm->flag_macro_model);
 }
 
 void speciesXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
@@ -1878,11 +1882,15 @@ void createPrimaryProduceXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPt
 	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KS_id, "Half-sat const for group growth on Si", "", XML_TYPE_FLOAT, "0 - 100");
 	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KF_id, "Half-sat const for group growth on Micro-nutrient ", "", XML_TYPE_FLOAT, "0 - 100");
 	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KI_T15_id, "Primary producer light requirements ", "W m-2", XML_TYPE_FLOAT, "3 - 65");
-	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KIepi_T15_id, "Primary producer epiphyte light requirements ", "", XML_TYPE_FLOAT, "");
-	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, Kext_id, "Primary producer epiphyte light requirements ", "", XML_TYPE_FLOAT, "");
-	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, Ksub_id, "Primary producer seagrass space limitations ", "", XML_TYPE_FLOAT, "");
-	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KsubEpi_id, "Primary producer seagrass epiphyte space limitations ", "", XML_TYPE_FLOAT, "");
-	Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, Ktrans_id, "Primary producer seagrass allocation across biomass pools ", "", XML_TYPE_FLOAT, "0.0 - 1.0");
+
+	if(bm->flag_macro_model) {
+		Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KIepi_T15_id, "Primary producer epiphyte light requirements ", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, Kext_id, "Primary producer epiphyte light requirements ", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, Ksub_id, "Primary producer seagrass space limitations ", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, KsubEpi_id, "Primary producer seagrass epiphyte space limitations ", "", XML_TYPE_FLOAT, "");
+		Create_Species_ParamXML(bm, fileName, fp, childGoupingNode, Ktrans_id, "Primary producer seagrass allocation across biomass pools ", "", XML_TYPE_FLOAT, "0.0 - 1.0");
+	}
+	abort();
 }
 
 void createBacteriaXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr groupingNode) {
