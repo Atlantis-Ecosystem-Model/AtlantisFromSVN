@@ -521,8 +521,6 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->flagtsforcerecruit = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagtsforcerecruit");
 	bm->flag_macro_model = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_macro_model");
 
-printf("bm->flag_macro_model = %d\n",bm->flag_macro_model);
-
 	if ((bm->flagmodeltemp == 1) && (bm->flaghemisphere == 1))
 		warn("Regression temperature model only works in southern hemisphere.  You have set flagmodeltemp = 1.\n");
 
