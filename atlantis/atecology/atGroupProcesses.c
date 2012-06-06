@@ -130,7 +130,7 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		Si = tracerArray[Si_i];
 		Fe = tracerArray[MicroNut_i];
 
-		if (guild == SGguild_id) {
+		if (bm->flag_macro_model && guild == SGguild_id) {
 			initialBiomass = tracerArray[FunctGroupArray[guild].totNTracers[main_biomass_id]];
 			initialSedBiomass = tracerArray[FunctGroupArray[guild].totNTracers[below_ground_biomass_id]];
 			initialEpiPhyteBiomass = tracerArray[FunctGroupArray[guild].totNTracers[epiphyte_biomass_id]];
