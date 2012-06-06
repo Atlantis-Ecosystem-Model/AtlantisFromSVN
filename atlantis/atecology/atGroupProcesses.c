@@ -322,7 +322,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 		Si = tracerArray[Si_i];
 		Fe = tracerArray[MicroNut_i];
 
-		if (FunctGroupArray[guild].groupType == SEAGRASS) {
+		if (bm->flag_macro_model && FunctGroupArray[guild].groupType == SEAGRASS) {
 			initialBiomass = tracerArray[FunctGroupArray[guild].totNTracers[main_biomass_id]];
 			initialSedBiomass = tracerArray[FunctGroupArray[guild].totNTracers[below_ground_biomass_id]];
 			initialEpiPhyteBiomass = tracerArray[FunctGroupArray[guild].totNTracers[epiphyte_biomass_id]];
