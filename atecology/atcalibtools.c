@@ -149,10 +149,10 @@ void TestFishTotal(MSEBoxModel *bm, FPTYPE ***valtr, int calltype, char *spotcal
  *****************************************************************************/
 void  Check_Gape(MSEBoxModel *bm, FILE *llogfp)
 {
-	char keywithin[BMSLEN];
-	char keyless[BMSLEN];
-	char keymore[BMSLEN];
-	char key[BMSLEN];
+	char keywithin[BMSLEN*2];
+	char keyless[BMSLEN*2];
+	char keymore[BMSLEN*2];
+	char key[BMSLEN*2];
 	int ij = 0, k = 0, n = 0, sn = 0, rn = 0, den = 0, sp = 0, prey = 0, preyage = 0, chrtstage = 0,
 		preychrt = 0, spmig = 0, flag_sp = 0, maxstock_id = 0, i = 0, recdate = 0, spmigrate = 0,
 		age_mat = 0, pid = 0;
