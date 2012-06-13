@@ -312,7 +312,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 			}
 			if(!FunctGroupArray[sp].speciesParams[flag_id]){
 				if(bm->totbiom[sp] > bm->min_pool){
-					quit("Non zero biomass for group %s (%s)\n", FunctGroupArray[sp].name, FunctGroupArray[sp].groupCode);
+					quit("Non zero biomass for group %s (%s) in your initial conditions file, but this group is not turned on.\n", FunctGroupArray[sp].name, FunctGroupArray[sp].groupCode);
 				}
 			}
 		}
