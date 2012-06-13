@@ -63,7 +63,6 @@ double Util_XML_Read_Value(char *fileName, int type, int localecotest, int isReq
 
 	double value;
 	xmlNodePtr attributeNode;
-
 	attributeNode = Util_XML_Get_Node(type, parent, valueName);
 
 	if (attributeNode == NULL) {
@@ -73,8 +72,11 @@ double Util_XML_Read_Value(char *fileName, int type, int localecotest, int isReq
 	}
 
 	/* Sucessfully found parameter - convert to double, check and return.*/
-	value = Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode);
-
+	if(!Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode, &value)){
+		if (isRequired == TRUE)
+			quit("Util_XML_Read_Value. Error: Cannot find atlantis parameter '%s' in input file %s.\n", valueName, fileName);
+		return 0.0;
+	}
 	if (verbose > 1)
 		printf("value = %e\n", value);
 	Check_Value(valueName, value, entry_type, valueName);

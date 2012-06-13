@@ -202,7 +202,12 @@ static double Get_Fisheries_Node_Value(char *fileName, xmlNodePtr parent, int pa
 		quit("Error: Cannot find fishery parameter %s/%s in input file %s.\n", paramStruct[paramID].tag, FisheryArray[fisheryIndex].fisheryCode, fileName);
 
 	/* Sucessfully found parameter - convert to double, check and return.*/
-	value = Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode) * paramStruct[paramID].divider;
+	if(Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode, &value)){
+		value = value* paramStruct[paramID].divider;
+	}else{
+		quit("Error: Cannot find fishery parameter %s/%s in input file %s.\n", paramStruct[paramID].tag, FisheryArray[fisheryIndex].fisheryCode, fileName);
+
+	}
 
 	if (verbose > 1)
 		printf("Fishery parameter: %s = %e\n", FisheryArray[fisheryIndex].fisheryCode, value);

@@ -786,16 +786,18 @@ void Util_XML_Replace_Node_Value(int type, xmlNodePtr parent, char *attributeNam
 	xmlXPathFreeObject(attributeNode);
 }
 
-double Util_XML_Get_Node_Value_Double(int type, xmlNodePtr node) {
-	double returnValue;
+int Util_XML_Get_Node_Value_Double(int type, xmlNodePtr node, double *returnValue) {
 	char *value = Get_Node_Property(node, AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE]);
 
-	returnValue = atof(value);
+	if(value == NULL){
+		return -1;
+	}
+	*returnValue = atof(value);
 
 	//	sscanf(value, "%f",&returnValue);
 	//
 	free(value);
-	return returnValue;
+	return 1;
 
 }
 int Util_XML_Get_Node_Value_Int(char *fileName, int type, xmlNodePtr node) {
@@ -848,8 +850,12 @@ int Util_XML_Get_Value_Double(char *fileName, int type, int localecotest, int is
 	}
 
 	/* Successfully found parameter - convert to double, check and return.*/
-	value = Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode);
-
+	if(!Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode, &value)){
+		if (isRequired == TRUE)
+			quit("Error: Cannot find atlantis parameter '%s' in file %s.\n", valueName, fileName);
+		*returnValue = 0.0;
+		return FALSE;
+	}
 	if (verbose > 1)
 		printf("value = %e\n", value);
 	Check_Value(valueName, value, entry_type, valueName);
@@ -1320,7 +1326,13 @@ double Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild
 				parent->doc->URL);
 
 	/* Sucessfully found parameter - convert to double, check and return.*/
-	value = Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode) / paramStruct[paramID].divider;
+	if(! Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode, &value)){
+		quit("Util_XML_Get_Species_Node_Value. Error: Cannot find parameter %s/%s in file %s.\n", paramStruct[paramID].tag, FunctGroupArray[guild].groupCode,
+						parent->doc->URL);
+	}
+	else{
+		value = value / paramStruct[paramID].divider;
+	}
 
 	if (verbose > 1)
 		printf("Ecosystem parameter: %s = %e\n", FunctGroupArray[guild].groupCode, value);

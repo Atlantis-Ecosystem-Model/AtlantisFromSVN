@@ -144,7 +144,7 @@ xmlNodePtr Util_XML_Get_Or_Create_Node(int type, xmlNodePtr parent, char *attrib
 void Util_XML_Set_Node_Value(int type, xmlNodePtr parent, char *attributeName, char *value);
 void Util_XML_Replace_Node_Value(int type, xmlNodePtr parent, char *attributeName, char *value, int size, int replaceIndex);
 
-double Util_XML_Get_Node_Value_Double(int type, xmlNodePtr node);
+int Util_XML_Get_Node_Value_Double(int type, xmlNodePtr node, double *returnValue);
 int Util_XML_Get_Node_Value_Int(char *fileName, int type, xmlNodePtr node);
 char *Util_XML_Get_Node_Value_String(int type, xmlNodePtr node);
 
