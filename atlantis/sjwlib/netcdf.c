@@ -189,6 +189,44 @@ int ncvarsize(int fid, int vid)
     return((int)size);
 }
 
+/**
+ * Check that the data read in from the netcdf file is not the default fill value. If it is general some
+ * nice error messages and quit.
+ *
+ */
+void checkNetCDFData2D( char *functionName, char *varName, double **data, int size1, int size2){
+	int b, i;
+	for (b = 0; b < size1; b++) {
+		for (i = 0; i < size2; i++) {
+			if(data[b][i] == NC_FILL_DOUBLE){
+
+				fprintf(stderr, "\n\nERROR: %s - Undefined data for tracer %s in box %d, layer %d in your initial conditions file.\n\n",
+						functionName, varName, b, i);
+				fprintf(stderr, "Please make sure all variables in your initial conditions file either have a fill value or have defined data values\n");
+				quit("");
+			}
+		}
+	}
+}
+
+/**
+ * Check that the data read in from the netcdf file is not the default fill value. If it is general some
+ * nice error messages and quit.
+ *
+ */
+void checkNetCDFData1D(char *functionName, char *varName, double *data, int size1){
+	int b;
+	for (b = 0; b < size1; b++) {
+		if(data[b] == NC_FILL_DOUBLE){
+
+			fprintf(stderr, "\n\nERROR: %s - Undefined data for tracer %s in box %d in your initial conditions file.\n\n",
+					functionName, varName, b);
+			fprintf(stderr, "Please make sure all variables in your initial conditions file either have a fill value or have defined data values\n");
+			quit("");
+		}
+	}
+}
+
 /** Reads a hyperslab of a single netcdf variable, checking that
   * the variable type matches a specified size.
   *
@@ -207,6 +245,7 @@ void ncvarread(int fid, char *name, int size, long int *start, long int *count, 
     int n;
     nc_type datatype;
     int vid = nc_varid(fid, name);
+    int returnValue;
 
     if( (n=ncvarsize(fid,vid)) != size )
         quit("ncvarread: %s has %d bytes per value in file, code expects %d\n",n,size);
@@ -215,28 +254,31 @@ void ncvarread(int fid, char *name, int size, long int *start, long int *count, 
     switch (datatype) {
     case NC_BYTE:
     case NC_CHAR:
-        nc_get_vara_schar(fid,vid,(size_t*)start, (size_t*)count,(signed char*)buf);
-	break;
+    	returnValue = nc_get_vara_schar(fid,vid,(size_t*)start, (size_t*)count,(signed char*)buf);
+    	break;
 
     case NC_SHORT:
-        nc_get_vara_short(fid,vid,(size_t*)start, (size_t*)count,(short*)buf);
-	break;
+    	returnValue = nc_get_vara_short(fid,vid,(size_t*)start, (size_t*)count,(short*)buf);
+    	break;
 
     case NC_INT:
-        nc_get_vara_int(fid,vid,(size_t*)start, (size_t*)count,(int*)buf);
-	break;
+    	returnValue = nc_get_vara_int(fid,vid,(size_t*)start, (size_t*)count,(int*)buf);
+    	break;
 
     case NC_FLOAT:
-        nc_get_vara_float(fid,vid,(size_t*)start, (size_t*)count,(float*)buf);
-	break;
+    	returnValue = nc_get_vara_float(fid,vid,(size_t*)start, (size_t*)count,(float*)buf);
+    	break;
 
     case NC_DOUBLE:
         //nc_get_vara_double(fid,vid,(size_t*)start, (size_t*)count,(double *)buf);
-        nc_get_vara_double(fid,vid,(size_t*)start, (size_t*)count,(double *)buf);
-	break;
+    	returnValue = nc_get_vara_double(fid,vid,(size_t*)start, (size_t*)count,(double *)buf);
+    	break;
 
     case NC_NAT:
     	abort();
+    }
+    if(returnValue != NC_NOERR){
+    	quit("error reading in netcdf data\n");
     }
 }
 

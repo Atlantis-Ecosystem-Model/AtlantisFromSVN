@@ -37,5 +37,6 @@ CFLAGS=
 
 WARN += -Wno-error
 
+
 pkgconfigdir = $(libdir)/pkgconfig
 pkgconfig_DATA = libsjwlib.pc
