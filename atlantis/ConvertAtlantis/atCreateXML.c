@@ -43,6 +43,31 @@ static void Get_Next_Line(MSEBoxModel *bm, FILE *inputFP, char *buf){
 		}
 	}
 }
+
+
+/**
+ * Check that the given string only contains numbers.
+ * If not return false.
+ */
+static int CheckIsDigits(char *s)
+{
+	// Trim spaces and tabs from beginning:
+	int j;
+
+	for(j=0;j<(int)strlen(s);j++) {
+		if(isspace(s[j]))
+			continue;
+		if(s[j] == '+')
+			continue;
+		if(s[j] == '-')
+			continue;
+		if(s[j] != 'e' && s[j] != 'E' && s[j] != '.' && !isdigit(s[j])){
+			return -1;
+		}
+	}
+	return 1;
+}
+
 /**
  *
  * 	If the initFP is not null then this function will call the initFP function to create a new attribute node. If the initFP is null
@@ -143,6 +168,9 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 				if(strlen(buf) == 0){
 					quit("ERROR: No value found in input file %s for parameter %s\n", fileName, tag);
 				}
+				/* Check the value string is only numbers */
+				if(CheckIsDigits(buf) < 0)
+					quit("ERROR: Value for parameter %s in input file %s is not valid %s\n", tag, fileName, buf);
 				fp(bm, fileName, newnode, varStr, buf);
 				found = TRUE;
 
