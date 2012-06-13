@@ -283,6 +283,7 @@ void readBMEpiData(int fid, int dump, MSEBoxModel *bm) {
 
 		/* Read data */
 		ncvarread(fid, bm->einfo[i].name, sizeof(doubleINPUT), start, count, (void *) val);
+		checkNetCDFData1D("readBMEpiData", bm->einfo[i].name, val,  bm->nbox);
 
 		/* Move data to model storage */
 		for (b = 0; b < bm->nbox; b++) {

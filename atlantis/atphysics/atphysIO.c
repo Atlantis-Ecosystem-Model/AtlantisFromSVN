@@ -453,7 +453,7 @@ void writeBMphysInfo(int fid, MSEBoxModel *bm, int dtype) {
  *********************************************************************/
 void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp) {
 	long start[3];
-	long count[3];
+	long int count[3];
 	int b = 0;
 	long n = 0;
 	int id = 0;
@@ -496,6 +496,8 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Read physical variables */
 	ncvarread(fid, "nominal_dz", sizeof(doubleINPUT), &start[1], &count[1], (void *) array[0]);
+	checkNetCDFData2D("readBMphysData", "nominal_dz", array,  bm->nbox, bm->wcnz + bm->sednz);
+
 	for (b = 0; b < bm->nbox; b++) {
 		for (i = 0; i < bm->wcnz + bm->sednz; i++) {
 			bm->nom_dz[b][i] = array[b][i];
@@ -508,6 +510,7 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp) {
 	ncopts = NC_VERBOSE | NC_FATAL;
 	if (id >= 0) {
 		ncvarread(fid, "dz", sizeof(doubleINPUT), start, count, (void *) array[0]);
+		checkNetCDFData2D("readBMphysData", "dz", array,  bm->nbox, bm->wcnz + bm->sednz);
 		for (b = 0; b < bm->nbox; b++)
 			for (i = 0; i < bm->wcnz + bm->sednz; i++) {
 				bm->dz[b][i] = array[b][i];
@@ -522,11 +525,13 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Index of the first non-empty sediment layer */
 	ncvarread(fid, "topk", sizeof(short), start, count, (void *) topk);
+	checkNetCDFData1D("readBMphysData", "topk", topk, bm->nbox);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].sm.topk = topk[b];
 
 	/* Number of water column layers*/
 	ncvarread(fid, "numlayers", sizeof(short), start, count, (void *) numnz);
+	checkNetCDFData1D("readBMphysData", "numlayers", numnz,  bm->nbox);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].numlayers = numnz[b];
 
@@ -534,61 +539,75 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Max depth for biological activity */
 	ncvarread(fid, "sedbiodepth", sizeof(doubleINPUT), start, count, (void *) fptmp);
+	checkNetCDFData1D("readBMphysData", "sedbiodepth", fptmp,  bm->nbox);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].sm.biodepth = (double) fptmp[b];
 
 	/* Max depth for detritus (changes with time) */
 	ncvarread(fid, "seddetdepth", sizeof(doubleINPUT), start, count, (void *) fptmp);
+	checkNetCDFData1D("readBMphysData", "seddetdepth", fptmp,  bm->nbox);
+
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].sm.detdepth = fptmp[b];
 
 	/* Oxygen horizon (changes with time) */
 	ncvarread(fid, "sedoxdepth", sizeof(doubleINPUT), start, count, (void *) fptmp);
+	checkNetCDFData1D("readBMphysData", "sedoxdepth", fptmp,  bm->nbox);
+
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].sm.oxdepth = fptmp[b];
 
 	/* Measure of biological activity (animals per square metre?)*/
 	ncvarread(fid, "sedbiodens", sizeof(doubleINPUT), start, count, (void *) fptmp);
+	checkNetCDFData1D("readBMphysData", "sedbiodens", fptmp,  bm->nbox);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].sm.biodens = fptmp[b];
 
 	/* Scalar of biological activity enhancement due to the actions of infaunal species. */
 	ncvarread(fid, "sedirrigenh", sizeof(doubleINPUT), start, count, (void *) fptmp);
+	checkNetCDFData1D("readBMphysData", "sedirrigenh", fptmp,  bm->nbox);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].sm.irrigenh = fptmp[b];
 
 	/* Scalar of biological activity enhancement due to the actions of infaunal species.  */
 	ncvarread(fid, "sedturbenh", sizeof(doubleINPUT), start, count, (void *) fptmp);
+	checkNetCDFData1D("readBMphysData", "sedturbenh", fptmp,  bm->nbox);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].sm.turbenh = fptmp[b];
 
 	/* Erosion rate (m s-1) */
 	ncvarread(fid, "erosion_rate", sizeof(doubleINPUT), start, count, (void *) fptmp);
+	checkNetCDFData1D("readBMphysData", "erosion_rate", fptmp,  bm->nbox);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].erosion_rate = fptmp[b];
 
 	/* Percent rocky bottom */
 	ncvarread(fid, "reef", sizeof(doubleINPUT), start, count, (void *) fptmp);
+	checkNetCDFData1D("readBMphysData", "reef", fptmp,  bm->nbox);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].reef = fptmp[b];
 
 	/* Percent flat sediment */
 	ncvarread(fid, "flat", sizeof(doubleINPUT), start, count, (void *) fptmp);
+	checkNetCDFData1D("readBMphysData", "flat", fptmp,  bm->nbox);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].flat = fptmp[b];
 
 	/* Percent soft sediment */
 	ncvarread(fid, "soft", sizeof(doubleINPUT), start, count, (void *) fptmp);
+	checkNetCDFData1D("readBMphysData", "soft", fptmp,  bm->nbox);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].soft = fptmp[b];
 
 	/* Percent area made up of canyons */
 	ncvarread(fid, "canyon", sizeof(doubleINPUT), start, count, (void *) fptmp);
+	checkNetCDFData1D("readBMphysData", "canyon", fptmp,  bm->nbox);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].canyon = fptmp[b];
 
 	/* Strenght of eddy in the box */
 	ncvarread(fid, "eddy", sizeof(doubleINPUT), start, count, (void *) fptmp);
+	checkNetCDFData1D("readBMphysData", "eddy", fptmp,  bm->nbox);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].eddy = fptmp[b];
 
@@ -596,6 +615,7 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp) {
 	id = ncvarid(fid, "hdsource");
 	if (id >= 0) {
 		ncvarread(fid, "hdsource", sizeof(doubleINPUT), start, count, (void *) array[0]);
+		checkNetCDFData2D("readBMphysData", "hdsource", array,  bm->nbox,bm->wcnz + bm->sednz);
 		for (b = 0; b < bm->nbox; b++)
 			for (i = 0; i < (bm->wcnz + bm->sednz); i++) {
 				bm->hddrain[b][i] = (double)array[b][i];
@@ -606,6 +626,7 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp) {
 	id = ncvarid(fid, "hdsink");
 	if (id >= 0) {
 		ncvarread(fid, "hdsink", sizeof(doubleINPUT), start, count, (void *) array[0]);
+		checkNetCDFData2D("readBMphysData", "hdsink", array,  bm->nbox,bm->wcnz + bm->sednz);
 		for (b = 0; b < bm->nbox; b++)
 			for (i = 0; i < bm->wcnz + bm->sednz; i++)
 				bm->hdpool[b][i] = (double)array[b][i];
@@ -615,6 +636,7 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp) {
 	id = ncvarid(fid, "eflux");
 	if (id >= 0) {
 		ncvarread(fid, "eflux", sizeof(doubleINPUT), start, count, (void *) array[0]);
+		checkNetCDFData2D("readBMphysData", "eflux", array,  bm->nbox,bm->wcnz + bm->sednz);
 		for (b = 0; b < bm->nbox; b++)
 			for (i = 0; i < bm->wcnz + bm->sednz; i++)
 				bm->efluxes[b][i] = (double)array[b][i];
@@ -624,6 +646,7 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp) {
 	id = ncvarid(fid, "vflux");
 	if (id >= 0) {
 		ncvarread(fid, "vflux", sizeof(doubleINPUT), start, count, (void *) array[0]);
+		checkNetCDFData2D("readBMphysData", "vflux", array,  bm->nbox,bm->wcnz + bm->sednz);
 		for (b = 0; b < bm->nbox; b++)
 			for (i = 0; i < bm->wcnz + bm->sednz; i++)
 				bm->vfluxes[b][i] = (double)array[b][i];
@@ -633,6 +656,7 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp) {
 	id = ncvarid(fid, "porosity");
 	if (id >= 0) {
 		ncvarread(fid, "porosity", sizeof(doubleINPUT), start, count, (void *) array[0]);
+		checkNetCDFData2D("readBMphysData", "porosity", array,  bm->nbox,bm->wcnz + bm->sednz);
 		for (b = 0; b < bm->nbox; b++)
 			for (i = 0; i < bm->wcnz + bm->sednz; i++) {
 				bm->por[b][i] = (double)array[b][i];

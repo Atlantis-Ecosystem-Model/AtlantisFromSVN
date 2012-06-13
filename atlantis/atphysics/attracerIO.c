@@ -507,12 +507,13 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype) {
 void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 	int i, sp, found_partial_match = 0, this_sp;
 	doubleINPUT **val;
-	long start[3];
-	long count[3];
+	long int start[3];
+	long int count[3];
 	long n = 0;
 	char *pdest;
 	char *pdestsp;
 	char denstr[] = "_Nums";
+
 
 	/* Set netCDF library error handling */
 	ncopts = NC_VERBOSE | NC_FATAL;
@@ -540,6 +541,19 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 
 		/* Read data */
 		ncvarread(fid, bm->tinfo[i].name, sizeof(doubleINPUT), start, count, val[0]);
+		checkNetCDFData2D("readBMTracerData", bm->tinfo[i].name, val,  bm->nbox, bm->wcnz);
+
+		/* Check that we actually have some data */
+		for (b = 0; b < bm->nbox; b++) {
+			for (k = 0; k < bm->wcnz; k++) {
+				if(NC_FILL_DOUBLE == val[b][k]){
+					fprintf(stderr, "\n\nERROR: readBMTracerData - Undefined data for tracer %s in box %d, layer %d in your initial conditions file.\n\n",
+							bm->tinfo[i].name, b, k);
+					fprintf(stderr, "Please make sure all variables in your initial conditions file either have a fill value or have defined data values\n");
+					quit("");
+				}
+			}
+		}
 
 		/* Check if need to scale inital vertebrate numbers */
 		if (bm->flagscaleinit) {
