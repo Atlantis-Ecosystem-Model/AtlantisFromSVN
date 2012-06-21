@@ -12,6 +12,9 @@
  15-11-2010 Bec Gorton
  Removed the references to the hash table code.
 
+ 21-06-2012 Bec Gorton
+ Added Convert_Fisheries_To_XML function.
+
  *********************************************************************/
 
 //#include <regex.h>
@@ -26,6 +29,7 @@ void Convert_Implementation_To_XML(MSEBoxModel *bm, char *fileName, char *output
 void Convert_Economic_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
+void Convert_Fisheries_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName);
 
 /**
  * These define the type of error checking done when parameters are read in.
