@@ -1342,9 +1342,18 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								}else{
 									newden[sp][n][k][ij] = spawnmove * vertdistrib * roc[ij][n] / (totroc[n] + small_num);
 								}
-
+								//BEC CHANGE
 								newden[sp][n][k][ij] = max(1.0, (spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
-										+ currentden[sp][n][k][ij];
+																		+ currentden[sp][n][k][ij];
+
+								if(newden[sp][n][k][ij]  < 0){
+									printf("Error in Ecology_Total_Verts_And_Migration\n");
+									printf("newden[%s][n][%d][%d] = %e\n", FunctGroupArray[sp].groupCode, k, ij, newden[sp][n][k][ij]);
+									printf("currentden[sp][n][%d][%d] = %e\n",k, ij,currentden[sp][n][k][ij]);
+									printf("(spSpeed * dt / bm->width) = %e\n", (spSpeed * dt / bm->width));
+									printf("spSpeed  = %e,  dt = %e, bm->width = %e\n", spSpeed,dt, bm->width);
+									quit("");
+								}
 
 								break;
 							case sticky_ddepend:
@@ -1485,7 +1494,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				}
 			}
 
-			/* If todal or environmentally driven then deal with that now */
+			/* If tidal or environmentally driven then deal with that now */
 			if (enviro_depend || bm->tidal) {
 				/* If tidal move channel lovers into deeper water on ebb tide.
 				 Base distribution should put them on flats in flood tife
@@ -1724,8 +1733,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									if (MigrateIO[sp][pid][i][Period_id] > 0) {
 										/**
 										 if(do_debug2){
-										 fprintf(llogfp,"Time: %e, TofY: %d, MigAway: %d, MigAwayFin: %e (Period: %e)\n",
-										 bm->dayt, bm->TofY, MigrateAway[i][pid][sp], MigrateAway[i][pid][sp]+MigrateIO[sp][pid][i][Period_id], MigrateIO[sp][pid][i][Period_id]);
+											 fprintf(llogfp,"Time: %e, TofY: %d, MigAway: %d, MigAwayFin: %e (Period: %e)\n",
+													 bm->dayt, bm->TofY, MigrateAway[i][pid][sp], MigrateAway[i][pid][sp]+MigrateIO[sp][pid][i][Period_id], MigrateIO[sp][pid][i][Period_id]);
 										 }
 										**/
 										if ((bm->TofY >= MigrateAway[i][pid][sp]) && (bm->TofY < (MigrateAway[i][pid][sp] + MigrateIO[sp][pid][i][Period_id]))
@@ -1941,11 +1950,17 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					bm->boxes[0].tr[0][rn] = avgrn;
 					bm->boxes[0].tr[0][den] += finalmig;
 
+					if( n < age_mat )
+						pid = 0;
+					else
+						pid = 1;
+
 					/**/
 					if (do_debug2) {
-							fprintf(llogfp, "Time: %e setting %s-%d-mig sn = %e, rn = %e, finalmig = %e (totmigDEN: %e, totden: %e), spupdatemig= %d\n", bm->dayt,
-									FunctGroupArray[sp].groupCode, n, avgsn, avgrn, finalmig, bm->boxes[0].tr[0][den], totden[sp][n],
-									spupdatemig);
+						if(finalmig > 0){
+							fprintf(llogfp, "Time: %e setting %s-%d-mig sn = %e, rn = %e, finalmig = %e (totmigDEN: %e, totden: %e), FSM = %e, spupdatemig= %d\n", bm->dayt,
+								FunctGroupArray[sp].groupCode, n, avgsn, avgrn, finalmig, bm->boxes[0].tr[0][den], totden[sp][n], MigrateIO[sp][pid][0][FSM_id], spupdatemig);
+						}
 					}
 
 					/**/
