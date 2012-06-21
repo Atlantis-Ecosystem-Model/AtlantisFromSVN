@@ -721,7 +721,6 @@ int Util_ncopen(const char *destFolder, const char* name ,int mode){
 	char fileName[BMSLEN];
 
 	sprintf(fileName, "%s%s", destFolder, name);
-	//sprintf(fileName, "%s",  name);
 
 	/**
 	 *	Open the file to check that it exists if the mode is NC_NOWRITE.
