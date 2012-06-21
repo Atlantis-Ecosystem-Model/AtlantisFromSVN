@@ -1222,7 +1222,8 @@ int Util_XML_Read_Array_Integer(int type, char *fileName, xmlNodePtr parent, int
 	return TRUE;
 }
 
-static double *Parse_Into_Array(char *fileName, char *paramName, char *valueStr, int size, int entry_type) {
+//static
+double *Parse_Into_Array(char *fileName, char *paramName, char *valueStr, int size, int entry_type) {
 	int i;
 	double *values = (double *) malloc(size * sizeof(double));
 	char *varStr;
@@ -1265,7 +1266,7 @@ static double *Parse_Into_Array(char *fileName, char *paramName, char *valueStr,
 		}
 	}
 
-	free(valueStr);
+	//free(valueStr);
 	free(valueCopy);
 	/* Check the data is of the correct type */
 	if (Check_Input_Array(&values, size, entry_type, paramName))
@@ -1300,6 +1301,7 @@ int Util_XML_Read_Array_Double(int type, char *fileName, char *errorPath, xmlNod
 	}
 	// Read the data into a temp array.
 	*p = Parse_Into_Array(fileName, xpath, values, size, entry_type);
+	free(values);
 	return TRUE;
 }
 
@@ -1630,8 +1632,10 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 		case SP_FISHED:
 
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-				if (FunctGroupArray[guild].isFished == TRUE) {
-					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+					if (FunctGroupArray[guild].isFished == TRUE) {
+						FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+					}
 				}
 			}
 			break;

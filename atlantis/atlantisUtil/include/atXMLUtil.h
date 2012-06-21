@@ -157,6 +157,7 @@ int
 
 char *Util_Get_Node_Name(xmlNodePtr node);
 
+double *Parse_Into_Array(char *fileName, char *paramName, char *valueStr, int size, int entry_type) ;
 int skipToKeyEndNoRewind(FILE *fp, char *key);
 
 //void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
