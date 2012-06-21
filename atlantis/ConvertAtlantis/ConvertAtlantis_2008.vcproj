@@ -171,6 +171,10 @@
 				>
 			</File>
 			<File
+				RelativePath=".\atFisheriesXML.c"
+				>
+			</File>
+			<File
 				RelativePath=".\atGroupsXML.c"
 				>
 			</File>
