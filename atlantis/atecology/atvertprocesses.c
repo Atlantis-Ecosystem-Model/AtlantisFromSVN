@@ -1508,12 +1508,12 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 	Vert_Mortality(bm, guildcase, chrt, SN, Biomass, Density, Weight, &sp_Mortality, &sp_Wastes, llogfp);
 	Mort_biomass = sp_Mortality * Weight / bm->cell_vol;
 
-	/*
+	/**
 	 if((bm->newmonth) && (bm->which_check == guildcase)){
-	 fprintf(llogfp,"Time: %e, box%d-%d, %s-%d, sp_mort: %e\n",
-	 bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, sp_Mortality);
+		 fprintf(llogfp,"Time: %e, box%d-%d, %s-%d, sp_mort: %e, Mort_biomass = %e\n",
+				 bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, sp_Mortality, Mort_biomass);
 	 }
-	 */
+	 **/
 
 	*Mort = sp_Mortality;
 
