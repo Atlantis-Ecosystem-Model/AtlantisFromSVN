@@ -429,7 +429,7 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 
 		for (fgIndex = bm->K_num_tot_sp - 1; fgIndex > -1; fgIndex--) {
 			flagsp = (int) (FunctGroupArray[fgIndex].speciesParams[flag_id]);
-			if (flagsp && FunctGroupArray[fgIndex].habitatCoeffs[WC] > 0) {
+			if (flagsp && FunctGroupArray[fgIndex].habitatCoeffs[WC] > 0  && !FunctGroupArray[fgIndex].isDetritus) {
 				switch (FunctGroupArray[fgIndex].groupAgeType) {
 				case AGE_STRUCTURED:
 					if (it_count == 1) {
@@ -488,7 +488,7 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 
 		for (fgIndex = bm->K_num_tot_sp - 1; fgIndex > -1; fgIndex--) {
 			flagsp = (int) (FunctGroupArray[fgIndex].speciesParams[flag_id]);
-			if (flagsp && FunctGroupArray[fgIndex].habitatCoeffs[SED] > 0) {
+			if (flagsp && FunctGroupArray[fgIndex].habitatCoeffs[SED] > 0 && !FunctGroupArray[fgIndex].isDetritus) {
 				switch (FunctGroupArray[fgIndex].groupAgeType) {
 				case AGE_STRUCTURED:
 					/* Nothing to do here as yet */
@@ -530,7 +530,7 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 
 		for (fgIndex = bm->K_num_tot_sp - 1; fgIndex > -1; fgIndex--) {
 			flagsp = (int) (FunctGroupArray[fgIndex].speciesParams[flag_id]);
-			if (flagsp && FunctGroupArray[fgIndex].habitatCoeffs[WC] > 0) {
+			if (flagsp && FunctGroupArray[fgIndex].habitatCoeffs[WC] > 0 && !FunctGroupArray[fgIndex].isDetritus) {
 				switch (FunctGroupArray[fgIndex].groupAgeType) {
 				case AGE_STRUCTURED:
 
@@ -564,7 +564,7 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 							localWCFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
 					break;
 				}
-			} else if (flagsp && FunctGroupArray[fgIndex].habitatCoeffs[SED] > 0) {
+			} else if (flagsp && FunctGroupArray[fgIndex].habitatCoeffs[SED] > 0 && !FunctGroupArray[fgIndex].isDetritus) {
 				switch (FunctGroupArray[fgIndex].groupAgeType) {
 				case AGE_STRUCTURED:
 					/* Nothing to do here as yet */
@@ -582,7 +582,7 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 							localSEDFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
 					break;
 				}
-			} else if (flagsp && FunctGroupArray[fgIndex].habitatCoeffs[EPIFAUNA] > 0) {
+			} else if (flagsp && FunctGroupArray[fgIndex].habitatCoeffs[EPIFAUNA] > 0 && !FunctGroupArray[fgIndex].isDetritus) {
 				switch (FunctGroupArray[fgIndex].groupAgeType) {
 				case AGE_STRUCTURED:
 					/* Nothing to do here as yet */
