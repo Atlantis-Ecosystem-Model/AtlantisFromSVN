@@ -1561,7 +1561,6 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		break;
 	case econ_model_effort: /* Effort time series as calculated in the economics model (in atecon.lib) */
 		FCpressure = bm->Effort_hdistrib[ij][fishery_id][today_effort];
-		//fprintf(bm->logFile, "Effort_hdistrib - FCpressure = %.20e\n", FCpressure);
 
 		/* If a fishery that explores and at appropriate depths then once a year do exploratory
 		 fish - in case low stocks have seen fishery close and now no CPUE to base dynamics
