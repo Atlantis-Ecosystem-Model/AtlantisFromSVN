@@ -491,8 +491,6 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 
 	char speciesStr[STRLEN];
 	int i, j, sp;
-	char seps[] = " ,\t";
-	char *varStr;
 	char sedimentValues[STRLEN];
 	char finalValues[STRLEN];
 	char *tempValues = (char *) malloc(sizeof(char) * STRLEN);
@@ -501,6 +499,17 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 	xmlNodePtr cohortNode;
 	xmlNodePtr attributeGroupNode, attributeNode;
 	char *zeroString =  CreateZeroString(bm->K_num_detritus);
+	int size = bm->K_num_tot_sp + bm->K_num_detritus;
+	double *p;
+	double *tempArray;
+	double *sedimentArray = (double *)malloc(sizeof(double) * bm->K_num_detritus);
+
+	/* And include values for age structure biomass groups */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+			size += FunctGroupArray[sp].numCohorts - 1;
+		}
+	}
 
 	strcpy(sedimentValues, "");
 	strcpy(finalValues, "");
@@ -519,26 +528,18 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode);
 	cohortNode = Util_XML_Get_Or_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[i]);
 
-	/* Split the last 3 values off the end */
+	/* parse the data into an array */
+	p = Parse_Into_Array(fileName, str, valueStr, size, proportion_check);
+
+	/* Now grab the sediment values */
 	for (sp = 0; sp < (bm->K_num_tot_sp + bm->K_num_detritus); sp++) {
 
-		if (sp == 0)
-			varStr = strtok(valueStr, seps);
-		else
-			varStr = strtok(NULL, seps);
-
-		if(varStr == NULL){
-			quit("Cannot find a diet value for group %s in parameter %s in file %s\n", FunctGroupArray[sp].groupCode, str, fileName);
-		}
 		if (sp < bm->K_num_tot_sp) {
-			strcat(finalValues, " ");
-			strcat(finalValues, varStr);
+			sprintf(finalValues, "%s%s%.10e", finalValues, sp>0?" ":"", p[sp]);
 		} else {
-			strcat(sedimentValues, " ");
-			strcat(sedimentValues, varStr);
+			sedimentArray[sp - bm->K_num_tot_sp] = p[sp];
 		}
 	}
-	trim(sedimentValues);
 	trim(finalValues);
 
 	/* Now find the node and set the value */
@@ -548,18 +549,29 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 	attributeGroupNode = parent->parent;
 	attributeNode = Util_XML_Get_Or_Create_Node(ATLANTIS_ATTRIBUTE, attributeGroupNode, "DetritusSedimentFoodAvail");
 	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[speciesIndex].groupCode);
-	//ageClassNode = Util_XML_Get_Or_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[i]);
 
 	/* See if there are already some values - if not use these one */
 	Util_XML_Get_Value_String(fileName, ATLANTIS_AGE_CLASS_ATTRIBUTE, TRUE, speciesNode, cohortStrings[i], tempValues);
 
-	if (strcmp(sedimentValues, zeroString) != 0) {
-		if (tempValues == NULL || strcmp(tempValues, zeroString) == 0 || strlen(tempValues) == 0) {
-			Util_XML_Set_Node_Value(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[i], sedimentValues);
+	/* Read the temp values into an array */
+	tempArray = Parse_Into_Array(fileName, str, tempValues, bm->K_num_detritus, proportion_check);
+
+	for(sp = 0; sp < bm->K_num_detritus; sp++){
+		if(tempArray[sp] == 0){
+			sprintf(sedimentValues, "%s%s%e", sedimentValues, sp>0?" ":"", sedimentArray[sp]);
+		}else{
+			sprintf(sedimentValues, "%s%s%e", sedimentValues, sp>0?" ":"", tempArray[sp]);
 		}
 	}
+	trim(sedimentValues);
+
+	Util_XML_Set_Node_Value(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[i], sedimentValues);
+
+
+	free(p);
 	free(zeroString);
 	free(tempValues);
+	free(sedimentArray);
 }
 
 /**
@@ -1282,6 +1294,10 @@ void HabitatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char
 
 		Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
 	} else {
+		/* Check that there should be cohort level info */
+		if(FunctGroupArray[speciesIndex].numCohorts == 1){
+			quit("Error: Parameter %s - there is only a single cohort for this group\n", str);
+		}
 		speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode);
 		Util_XML_Set_Node_Value(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[adultIndex], valueStr);
 		//Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[adultIndex], "", "", valueStr);
