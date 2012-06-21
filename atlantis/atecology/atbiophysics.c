@@ -207,10 +207,22 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 				if (FunctGroupArray[guild].groupType == LG_PHY || FunctGroupArray[guild].groupType == SM_PHY || FunctGroupArray[guild].groupType == DINOFLAG
 						|| FunctGroupArray[guild].groupType == MICROPHTYBENTHOS) {
 					phytoBiomass += Y1[FunctGroupArray[guild].totNTracers[0]];
+					if(!(_finite(Y1[FunctGroupArray[guild].totNTracers[0]]))){
+						fprintf(bm->logFile, "Box_Light_Process - box: %d, layer: %d Phyto biomass value is not finite. Group %s\n",
+											pBox->n, ij, FunctGroupArray[guild].groupCode);
+						quit( "Box_Light_Process - box: %d, layer: %d Phyto biomass value is not finite. Group %s\n",
+								pBox->n, ij, FunctGroupArray[guild].groupCode);
+					}
 				}
 			}
 		}
 
+		if (!(_finite(phytoBiomass))) {
+			fprintf(bm->logFile, "Box_Light_Process - box: %d, layer: %d Invalid Light value calculated. PhytoBiomass is not finite.\n",
+								pBox->n, ij);
+			quit("Box_Light_Process - box: %d, layer: %d Invalid Light value calculated. PhytoBiomass is not finite.\n",
+					pBox->n, ij);
+		}
 		/*
 		 * Calculate the light attenuation due to sediments in the water column
 		 * If flagIsEstuary is false this value will just be 0.0.
@@ -296,6 +308,9 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 
 		/* Check we have calculated a valid light values */
 		if (!(_finite(Y1[Light_i]))) {
+			fprintf(bm->logFile, "Box_Light_Process - box: %d, layer: %d Invalid Light value calculated.\n",
+					pBox->n, ij);
+			fprintf(bm->logFile, "bm->flaglightopt = %d, lighttop = %e, lightbot = %e\n", bm->flaglightopt, lighttop, lightbot);
 			quit("Box_Light_Process - box: %d, layer: %d Invalid Light value calculated.\n",
 					pBox->n, ij);
 		}
@@ -339,6 +354,8 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	}
 
 	if (!(_finite(Y1[Light_i]))) {
+		fprintf(bm->logFile, "Box_Light_Process - box: %d. Invalid light value calculated for the sediment layer.\n",
+								pBox->n);
 				quit("Box_Light_Process - box: %d. Invalid light value calculated for the sediment layer.\n",
 						pBox->n);
 			}
@@ -453,7 +470,6 @@ void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclaye
 	} else {
 		basetemp = Y1[Temp_i];
 	}
-
 //	fprintf(llogfp,"Time: %e, box: %d:%d, basetemp: %e, flagmodeltemp: %d, flaghemisphere: %d (Y1: %e), checked_already = %d\n",
 //		bm->dayt, pBox->n, clayer, basetemp, bm->flagmodeltemp, bm->flaghemisphere, Y1[Temp_i], checked_already);
 
@@ -491,7 +507,6 @@ void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclaye
 				}
 			}
 
-
 			/* Correct for differential effects with depth */
 			T_scale *= Vmult;
 		} else {
@@ -514,8 +529,8 @@ void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclaye
 			surfH2Otemp = basetemp * T_scale;
 		}
 
-		//fprintf(llogfp,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, bm->flagseason: %d, surfH2Otemp: %e, T_scale: %e\n",
-		//	bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flagseason, surfH2Otemp, T_scale);
+//		fprintf(llogfp,"Time: %e, box: %d, basetemp: %e, flagmodeltemp: %d, bm->flagseason: %d, surfH2Otemp: %e, T_scale: %e\n",
+//			bm->dayt, pBox->n, basetemp, bm->flagmodeltemp, bm->flagseason, surfH2Otemp, T_scale);
 
 
 		H2Otemp = surfH2Otemp;
