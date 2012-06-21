@@ -616,8 +616,9 @@ static void Get_Max_Flux_Change(MSEBoxModel *bm, double *tracerArray, double *fl
 
 		/* List fluxs and pools of every variable */
 		if (bm->ecotest == 4)
-			fprintf(llogfp, "Box: %d-%d (it_count: %d) Vari ij: %d (%s) has Netflux %e and local pool is %e\n", bm->current_box, bm->current_layer, it_count,
-					ij, Varname[ij + offset], fluxArray[ij], tracerArray[ij]);
+			if(fluxArray[ij] > 0)
+				fprintf(llogfp, "Box: %d-%d (it_count: %d) Vari ij: %d (%s) has Netflux %e and local pool is %e\n", bm->current_box, bm->current_layer, it_count,
+						ij, Varname[ij + offset], fluxArray[ij], tracerArray[ij]);
 
 		/* Find the most unstable variable and its maximum change rate */
 		if ((Tolflag[ij + offset] == 1) && (tracerArray[ij] > 0.01)) {
@@ -793,15 +794,13 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, dou
 		}
 
 		if (!(_finite(tracerArray[ij]))) {
-			fprintf(llogfp, "day: %e, box: %d, layer: %d %s localpool set to: %e (old_pool: %e, flux: %e, dt: %e)\n", bm->dayt, bm->current_box,
+			if(fluxArray[ij] > 0){
+				fprintf(llogfp, "day: %e, box: %d, layer: %d %s localpool set to: %.20e (old_pool: %.20e, flux: %.20e, dt: %.20e)\n", bm->dayt, bm->current_box,
 					bm->current_layer, Varname[offset + ij], tracerArray[ij], old_local_pool, fluxArray[ij], dtstep);
 		}
 
 		/* If pool is less than minimum value then set it to the minimum value */
 		if (tracerArray[ij] < bm->min_pool) {
-
-			//fprintf(llogfp, "tracer %s set to minPool %e\n",  Varname[offset + ij], bm->min_pool);
-
 
 			if (!bm->do_availflag || !Bioflag[offset + ij] || (bm->do_availflag && Bioflag[offset + ij] && Activeflag[offset + ij])) {
 				if ((Tolflag[offset + ij] > 0) && (Tolflag[offset + ij] < 3))
@@ -837,14 +836,21 @@ static void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *loc
 		/* If this is a diagnostic tracer then set to 0 - this means the values written to the output files is
 		 * actually the flux in this timestep
 		 */
-		if (Fluxflag[i] == 1){
+		if (Fluxflag[i] == 1 || strlen(Varname[i]) == 0){
 			localWCTracers[i] = 0.0;
 		}else{
 			localWCTracers[i] = bm->boxes[bm->current_box].tr[bm->current_layer][i];
 		}
 
-//		fprintf(bm->logFile, "WC - %d - Box %d, layer %d - %s - bm->atEcologyModule->localTracer[i] = %.20e\n",
-//				i, bm->current_box, bm->current_layer, Varname[i], localWCTracers[i]);
+//		if(localWCTracers[i] > 0)
+//			fprintf(bm->logFile, "box: %d, layer: %d, %s - bm->atEcologyModule->localTracer[i] = %.20e, fluxFlag = %d\n",bm->current_box, bm->current_layer, Varname[i], localWCTracers[i], Fluxflag[i]);
+
+
+//		if (localWCTracers[i] < 0) {
+//					quit("Copy_WC_Tracers - day: %e, box: %d, layer: %d %s (%d) localpool set to: %e.\n",
+//							bm->dayt, bm->current_box, bm->current_layer, Varname[i], i,
+//							localWCTracers[i]);
+//				}
 
 		if (!(_finite(localWCTracers[i]))) {
 			quit("Copy_WC_Tracers - day: %e, box: %d, layer: %d %s (%d) localpool set to: %e.\n",
@@ -870,7 +876,6 @@ static void Copy_SED_Tracers(MSEBoxModel *bm, double *localTracers, double *loca
 
 		//fprintf(bm->logFile, "SED - %s - bm->atEcologyModule->localSed[i] = %.20e\n",Varname[i], localTracers[i]);
 
-
 		if (!(_finite(localTracers[i]))) {
 			quit("Copy_SED_Tracers - day: %e, box: %d, layer: %d %s localpool set to: %e.\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i],
 					localTracers[i]);
@@ -891,7 +896,7 @@ static void Copy_EPI_Tracers(MSEBoxModel *bm, double *localTracers, double *loca
 			localTracers[i] = bm->boxes[bm->current_box].epi[i];
 		localFlux[i] = 0;
 
-		//fprintf(bm->logFile, "EPI - %s - bm->atEcologyModule->localEpi[i] = %.20e\n",Varname[i], localTracers[i]);
+		//fprintf(bm->logFile, "EPI - %s - bm->atEcologyModule->localTracer[i] = %.20e\n",Varname[i], localTracers[i]);
 
 
 		if (!(_finite(localTracers[i]))) {
