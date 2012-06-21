@@ -758,8 +758,8 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 					 cohorts calling Vertebrate_Activities()
 					 **/
 
-					totSp = Do_Vertebrate_Living(bm, llogfp, guild, wc_id, boxLayerInfo, 0.0, 0.0, 0.0, PREYinfo, GRAZEinfo, VERTinfo);
-					boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[0]] = totSp;
+//					totSp = Do_Vertebrate_Living(bm, llogfp, guild, wc_id, boxLayerInfo, 0.0, 0.0, 0.0, PREYinfo, GRAZEinfo, VERTinfo);
+//					boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[0]] = totSp;
 
 					break;
 				}
@@ -767,29 +767,29 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 		}
 	}
 
-//	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-//			flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
-//
-//			if (flag_sp && (FunctGroupArray[guild].isOncePerDt == FALSE || (it_count == 1 && FunctGroupArray[guild].isOncePerDt == TRUE))) {
-//				if(FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED){
-//					/** Vertebrates
-//
-//					 Note that for those groups that can be up in the water column or down in the demersal layer
-//					 they will get called here if in water column layers, but down in the Epibenthic_Box() when in
-//					 the demersal layer.
-//
-//					 Pelagic fish - planktivores are assumed to avoid anoxic waters, piscivores less so
-//					 (as may follow food down there).
-//
-//					 All vertbrate activities now handled via Do_Vertebrate_Living() which loops over the
-//					 cohorts calling Vertebrate_Activities()
-//					 **/
-//
-//					totSp = Do_Vertebrate_Living(bm, llogfp, guild, wc_id, boxLayerInfo, 0.0, 0.0, 0.0, PREYinfo, GRAZEinfo, VERTinfo);
-//					boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[0]] = totSp;
-//				}
-//			}
-//		}
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
+
+			if (flag_sp && (FunctGroupArray[guild].isOncePerDt == FALSE || (it_count == 1 && FunctGroupArray[guild].isOncePerDt == TRUE))) {
+				if(FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED){
+					/** Vertebrates
+
+					 Note that for those groups that can be up in the water column or down in the demersal layer
+					 they will get called here if in water column layers, but down in the Epibenthic_Box() when in
+					 the demersal layer.
+
+					 Pelagic fish - planktivores are assumed to avoid anoxic waters, piscivores less so
+					 (as may follow food down there).
+
+					 All vertbrate activities now handled via Do_Vertebrate_Living() which loops over the
+					 cohorts calling Vertebrate_Activities()
+					 **/
+
+					totSp = Do_Vertebrate_Living(bm, llogfp, guild, wc_id, boxLayerInfo, 0.0, 0.0, 0.0, PREYinfo, GRAZEinfo, VERTinfo);
+					boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[0]] = totSp;
+				}
+			}
+		}
 	/**
 	 DON breaks down at a fixed rate r_DON, so
 	 **/
@@ -1040,7 +1040,6 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 				for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
 					//fished_chrt = 0;
 					bm->calcFnum[guild][current_id] += FunctGroupArray[guild].dead[cohort];
-
 
 					/* For use in pseudo M estimate */
 					bm->calcMnum[guild][current_id] += (FunctGroupArray[guild].mortality[cohort]
@@ -2182,6 +2181,8 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 				case BIOMASS:
 				case AGE_STRUCTURED_BIOMASS:
 					if (FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] > 0 || FunctGroupArray[guild].groupType == CEP || FunctGroupArray[guild].groupType == PWN) {
+						if(FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)
+							continue;
 						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
 							Call_Group_Process_Function(bm, llogfp, EPIFAUNA, guild, cohort, boxLayerInfo);
 					}
@@ -2476,9 +2477,6 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 						for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 							if (FunctGroupArray[fgIndex].isGrazer) {
 								boxLayerInfo->localDiagFlux[FunctGroupArray[fgIndex].GrazingTracers[0]] += FunctGroupArray[fgIndex].grazing[cohort];
-//								if(strcmp(FunctGroupArray[fgIndex].groupCode, "BFD") == 0)
-//									fprintf(bm->logFile, "%s - boxLayerInfo->localDiagFlux[FunctGroupArray[fgIndex].GrazingTracers[0]]  = %e, grazing = %e\n",
-//										FunctGroupArray[fgIndex].groupCode, boxLayerInfo->localDiagFlux[FunctGroupArray[fgIndex].GrazingTracers[0]], FunctGroupArray[fgIndex].grazing[cohort]);
 							}
 							if (FunctGroupArray[fgIndex].isProducer) {
 								boxLayerInfo->localDiagFlux[FunctGroupArray[fgIndex].prodnTracers[0]] += FunctGroupArray[fgIndex].growth[cohort];
@@ -2961,7 +2959,7 @@ static void Check_Prey_Is_Finite(MSEBoxModel *bm, FILE *llogfp, int habitat_type
 
 	for (hab = 0; hab <= epi_id; hab++) {
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].speciesParams[flag_id]){
+			if (FunctGroupArray[guild].speciesParams[flag_id] && FunctGroupArray[guild].isVertebrate == FALSE){
 				if (!(_finite(PREYinfo[guild][hab]))) {
 					fprintf(llogfp, "%e box%d-%d %s is %e in PREYinfo\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode,
 							PREYinfo[guild][hab]);
