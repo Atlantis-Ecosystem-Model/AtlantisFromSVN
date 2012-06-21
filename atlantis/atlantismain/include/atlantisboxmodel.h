@@ -272,6 +272,8 @@
  03-10-2011 Beth Fulton
  Added bulkTAC, OldCatchSum, TotOldCumCatch, TotOldCumDiscards, tac_resetperiod_id, tac_resetcount_id to deal with multi-year TAC
 
+ 21-06-2012 Bec Gorton
+ Changed flageat_id to be a cohort dependant species flag.
 
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
@@ -1794,7 +1796,6 @@ typedef enum {
 	assessDataStream_id,
 	flag_lim_id,
 	mStarve_id,
-	flageat_id,
 	tac_resetcount_id,
 	tac_resetperiod_id,
 	tac_resetnow_id,
@@ -1815,6 +1816,7 @@ typedef enum {
 	mL_id,
 	mQ_id,
 	mL_scale_id,
+	flageat_id,
 	cohortDepParams
 
 } COHORT_SPECIES_PARAMS;
