@@ -221,7 +221,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 						 e, b, k, bb, kk, bm->boxes[bb].nz, k_transcale_final);
 						 */
 						/* Add water to destination cell and subtract from source cell */
-						if ((bb > bm->nbox) || (kk > bm->wcnz)) {
+						if ((bb >= bm->nbox) || (kk >= bm->wcnz)) {
 							/* This destination cell doesn't exist - log an error and continue */
 							fprintf(
 									llogfp,
@@ -324,9 +324,9 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 							 printf("transport: %s was %.10g, now %.10g at box %d layer %d\noldvol = %.10g, newvol = %.10g, dtr = %.10g\n",
 							 bm->tinfo[n].name,newwc[b][k][n],newwat,b,k,oldvol,newvol,dtr[b][k][n]);
 							 **/
-						} else
+						} else{
 							newwat = newwc[b][k][n];
-
+						}
 						newwc[b][k][n] = newwat;
 					}
 				}
