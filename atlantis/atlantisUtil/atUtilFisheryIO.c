@@ -10,6 +10,9 @@
  28-10-2009 Bec Gorton
  Added code to close the fishery input file.
 
+ 21-06-2012 Bec Gorton
+ Added code handle converting the fisheries input file from cvs to xml.
+
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -21,6 +24,7 @@
 #include <netcdf.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
+#include <convertXML.h>
 
 /**
  * /brief This function reads in the fishery definition input file.
@@ -35,6 +39,7 @@ int Util_Read_Fisheries_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 	xmlXPathObjectPtr fisheryList;
 	int fisheryIndex, numFisheries;
 	xmlNodePtr fisheryNode;
+	char convertedXMLFileName[STRLEN];
 
 	if(strlen(fileName) == 0){
 		fprintf(
@@ -43,6 +48,24 @@ int Util_Read_Fisheries_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 			Util_Usage();
 			exit(-1);
 	}
+
+	if (strstr(fileName, ".csv") != NULL) {
+
+		/* Convert the file to XML. */
+		/* Build the converted filename */
+		sprintf(convertedXMLFileName, "%s", fileName);
+		*(strstr(convertedXMLFileName, ".csv")) = '\0';
+		strcat(convertedXMLFileName, ".xml");
+
+		/* Convert the input file to XML */
+		Convert_Fisheries_To_XML(bm, fileName, convertedXMLFileName);
+		printf("convert\n");
+	}else{
+		sprintf(convertedXMLFileName, "%s", fileName);
+
+	}
+
+	/*
 	if (strstr(fileName, ".csv") != NULL) {
 		fprintf(
 				stderr,
@@ -50,8 +73,9 @@ int Util_Read_Fisheries_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp) {
 		Util_Usage();
 		exit(-1);
 	}
+	*/
 
-	inputDoc = xmlReadFile(fileName, NULL, 0);
+	inputDoc = xmlReadFile(convertedXMLFileName, NULL, 0);
 	if (!inputDoc) {
 		fprintf(
 				stderr,
