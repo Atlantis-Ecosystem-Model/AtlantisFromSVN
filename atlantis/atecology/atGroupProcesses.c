@@ -55,6 +55,7 @@
 #include <math.h>
 #include <sjwlib.h>
 #include <atecology.h>
+#include <string.h>
 
 /**
  \file
@@ -418,6 +419,8 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 				NO = boxLayerInfo->localWCTracers[NO3_i];
 
 				area_hab = Get_Species_Area_Hab(bm, guild, 0);
+				/* BEC CHANGED for CREAM TESTING */
+				//area_hab = 1;
 
 				if (bm->flag_macro_model) {
 					Grow_Macrophytes(bm, llogfp, guild, cohort, 0, one_nut_lim, 1, initialBiomass, initialSedBiomass, initialEpiPhyteBiomass,
