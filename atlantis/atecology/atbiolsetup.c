@@ -424,6 +424,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	double sum = 0.0;
 	char convertedXMLFileName[50];
 	double totavail = 0.0;
+	int ncohort;
 
 	/* Get and test number of tracers */
 	idum = -1;
@@ -998,21 +999,23 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	/** Set up eating check for use in testing of foodwebs **/
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-		totavail = 0.0;
-		for(b = 0; b < bm->K_num_tot_sp; b++){
-			for(hab = WC; hab <= SED; hab++){
-				if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
-					totavail += FunctGroupArray[sp].pSPEat[0][b][hab];
-					totavail += FunctGroupArray[sp].pSPEat[1][b][hab];
-				}else{
-					totavail += FunctGroupArray[sp].pSPEat[0][b][hab];
+		if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+			ncohort = FunctGroupArray[sp].numCohorts;
+		}else{
+			ncohort = 1;
+		}
+		for(cohort = 0; cohort < ncohort; cohort++){
+			totavail = 0.0;
+			for(b = 0; b < bm->K_num_tot_sp; b++){
+				for(hab = WC; hab <= SED; hab++){
+					totavail += FunctGroupArray[sp].pSPEat[cohort][b][hab];
 				}
 			}
+			if(totavail > 0)
+				FunctGroupArray[sp].cohortSpeciesParams[cohort][flageat_id] = 1;
+			else
+				FunctGroupArray[sp].cohortSpeciesParams[cohort][flageat_id] = 0;
 		}
-		if(totavail > 0)
-			FunctGroupArray[sp].speciesParams[flageat_id] = 1;
-		else
-			FunctGroupArray[sp].speciesParams[flageat_id] = 0;
 	}
 
 	return;
@@ -1426,22 +1429,22 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 					/* Check here to see if numbers are very small */
 					if (flag_sp && sizeMinMax[min_SN_id] < buffer_rounding) {
-						warn("inital size of %s:%d-SN is VERY small: %e;\n", FunctGroupArray[sp].groupCode, n, sizeMinMax[min_SN_id], n);
+						warn("minimum inital size of %s:%d-SN is VERY small: %e;\n", FunctGroupArray[sp].groupCode, n, sizeMinMax[min_SN_id], n);
 						fprintf(llogfp, "inital size of %s:%d-SN is VERY small: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode, n, sizeMinMax[min_SN_id], n);
 					}
 					if (flag_sp && sizeMinMax[min_RN_id] < buffer_rounding) {
-						warn("inital size of %s:%d-RN is VERY small: %e;\n", FunctGroupArray[sp].groupCode, n, sizeMinMax[min_RN_id], n);
+						warn("minimum inital size of %s:%d-RN is VERY small: %e;\n", FunctGroupArray[sp].groupCode, n, sizeMinMax[min_RN_id], n);
 						fprintf(llogfp, "inital size of %s:%d-RN is VERY small: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode, n, sizeMinMax[min_RN_id], n);
 					}
 
 					/* Use 10000 to arbitrate the check here as numbers involved
 					 are huge when dealing with MAXDOUBLE */
 					if (flag_sp && sizeMinMax[min_SN_id] > MAXDOUBLE / 3.0) {
-						warn("inital size of %s:%d-SN is VERY large: %e (cohort %d)\n", FunctGroupArray[sp].groupCode,  n, sizeMinMax[min_SN_id], n);
+						warn("maximum inital size of %s:%d-SN is VERY large: %e (cohort %d)\n", FunctGroupArray[sp].groupCode,  n, sizeMinMax[min_SN_id], n);
 						fprintf(llogfp, "inital size of %s:%d-SN is VERY large: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode,  n,  sizeMinMax[min_SN_id], n);
 					}
 					if (flag_sp && sizeMinMax[min_RN_id] > MAXDOUBLE / 3.0) {
-						warn("inital size of %s:%d-RN is VERY large: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode,  n, sizeMinMax[min_RN_id], n);
+						warn("maximum inital size of %s:%d-RN is VERY large: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode,  n, sizeMinMax[min_RN_id], n);
 						fprintf(llogfp, "inital size of %s:%d-RN is VERY large: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode,  n, sizeMinMax[min_RN_id], n);
 					}
 
