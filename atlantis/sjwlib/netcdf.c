@@ -23,6 +23,13 @@
 
     $Id$
 
+
+    Changes:
+
+
+    21-06-2012 Bec Gorton
+    Added functions to check the values read in from the netcdfs are not undefined.
+
 */
 
 #include <stdlib.h>
@@ -226,6 +233,25 @@ void checkNetCDFData1D(char *functionName, char *varName, double *data, int size
 		}
 	}
 }
+
+/**
+ * Check that the data read in from the netcdf file is not the default fill value. If it is general some
+ * nice error messages and quit.
+ *
+ */
+void checkNetCDFData1DShort(char *functionName, char *varName, short *data, int size1){
+	int b;
+	for (b = 0; b < size1; b++) {
+		if(data[b] == NC_FILL_SHORT){
+
+			fprintf(stderr, "\n\nERROR: %s - Undefined data for tracer %s in box %d in your initial conditions file.\n\n",
+					functionName, varName, b);
+			fprintf(stderr, "Please make sure all variables in your initial conditions file either have a fill value or have defined data values\n");
+			quit("");
+		}
+	}
+}
+
 
 /** Reads a hyperslab of a single netcdf variable, checking that
   * the variable type matches a specified size.
