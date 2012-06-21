@@ -142,7 +142,6 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 			} else
 				do_debug = 0;
 
-			//do_debug = 1;
 			for (ns = 0; ns < bm->FISHERYprms[nf][nsubfleets_id]; ns++) {
 				not_bounded = 1;
 
