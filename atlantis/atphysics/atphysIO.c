@@ -34,6 +34,9 @@
 
  30-03-2009 Bec Gorton
  Added code to initialise the start and count arrays in writeBMphysData.
+
+ 21-06-2012 Bec Gorton
+ Added code to check the values read in from the netcdf files are defined.
  *********************************************************************/
 
 #include <stdio.h>
@@ -525,13 +528,13 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Index of the first non-empty sediment layer */
 	ncvarread(fid, "topk", sizeof(short), start, count, (void *) topk);
-	checkNetCDFData1D("readBMphysData", "topk", topk, bm->nbox);
+	checkNetCDFData1DShort("readBMphysData", "topk", topk, bm->nbox);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].sm.topk = topk[b];
 
 	/* Number of water column layers*/
 	ncvarread(fid, "numlayers", sizeof(short), start, count, (void *) numnz);
-	checkNetCDFData1D("readBMphysData", "numlayers", numnz,  bm->nbox);
+	checkNetCDFData1DShort("readBMphysData", "numlayers", numnz,  bm->nbox);
 	for (b = 0; b < bm->nbox; b++)
 		bm->boxes[b].numlayers = numnz[b];
 
