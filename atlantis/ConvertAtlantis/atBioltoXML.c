@@ -571,6 +571,7 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 	free(p);
 	free(zeroString);
 	free(tempValues);
+	free(tempArray);
 	free(sedimentArray);
 }
 
@@ -593,7 +594,6 @@ void InitSedimentFoodAvailXML(MSEBoxModel *bm, xmlNodePtr parent, char *tag, cha
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		//for (guild = 0; guild < (bm->K_num_tot_sp + bm->K_num_detritus); guild++) {
 
 		if (FunctGroupArray[guild].isVertebrate == TRUE || (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].isPredator == TRUE)) {
 
