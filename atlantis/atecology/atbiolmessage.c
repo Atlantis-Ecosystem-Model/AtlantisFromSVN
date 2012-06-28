@@ -715,6 +715,13 @@ void Close_Ecology_Output_Files(MSEBoxModel *bm) {
 	Util_Close_Output_File(dietCheckfp);
 	Util_Close_Output_File(migrationfp);
 	Util_Close_Output_File(sizeDataFP);
+
+	if (bm->flag_macro_model)
+		Util_Close_Output_File(vbiomSfp);
+	if (bm->flag_age_output)
+		Util_Close_Output_File(vbiomAgefp);
+
+
 }
 /**
  *	\brief This writes out all the perfect knowledge overall biomass
