@@ -41,8 +41,6 @@ void createVertCEPSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 	char seps[] = " ";
 	int isFirst = TRUE;
 
-	printf("valueStr = %s\n", valueStr);
-
 	/* Now find the node for each group and use the appropriate value in the list */
 	for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
 
