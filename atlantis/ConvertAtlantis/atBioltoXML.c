@@ -1706,6 +1706,8 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDoc
 	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "KI_avail", "Available light", "", XML_TYPE_FLOAT, "0.5");
 	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "K_addepth", "Depth down to which adaptation occurs", "", XML_TYPE_FLOAT, "10.0");
 
+	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "swr_scalar", " Proportion of shortwave radiation available to photosynthesis", "", XML_TYPE_FLOAT, "0.45");
+
 	childGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Temperature_Effects", "Temperature effects", "", "");
 
 	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "Q10", "Exponent in temperature effect on rate parameters", "", XML_TYPE_FLOAT, "2.0");
