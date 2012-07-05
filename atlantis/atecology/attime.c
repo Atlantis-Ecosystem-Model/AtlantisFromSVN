@@ -235,7 +235,6 @@ void Time_OYr(MSEBoxModel *bm, double thisday) {
 int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday) {
 
 	int daytime, dayswitch;
-	double timeleft;
 
 	daytime = 1;
 
@@ -245,7 +244,7 @@ int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday) {
 	 matter for fixed daylengths as do get day/night eventually anyway)
 	 */
 
-	timeleft = 1 - (nowday - startday);
+	bm->timeleft = 1 - (nowday - startday);
 
 	if (modeldt == 86400.0)
 		dayswitch = 0;
@@ -255,24 +254,29 @@ int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday) {
 		dayswitch = 2;
 
 	switch (dayswitch) {
-	case one_dt: /* One timestep per day, assume always day */
+	case one_dt: /* One timestep per day, assume always day (noon) */
 		daytime = 1;
+		bm->timeleft = 0.5;
 		break;
 	case two_dt: /* Two timesteps per day, assume 12 hours each
 	 of day and night, starting with day */
-		if (timeleft > 0.5)
+		if (bm->timeleft > 0.5) {
 			daytime = 1;
-		else
+			bm->timeleft = 0.5;
+		} else {
 			daytime = 0;
+			bm->timeleft = 0.0;
+		}
 		break;
 	case other_dt:
 		/* For any other timestep size assume first 6 hours is night,
 		 then 12 hours day and then 6 hours of night
 		 */
-		if ((timeleft > 0.75) || (timeleft < 0.25))
+		if ((bm->timeleft > 0.75) || (bm->timeleft < 0.25)) {
 			daytime = 0;
-		else
+		} else {
 			daytime = 1;
+		}
 		break;
 	default:
 		quit("No such dayswitch defined (%d) - value must be between 0 and 2 currently\n", dayswitch);
@@ -283,8 +287,9 @@ int Time_ODay(MSEBoxModel *bm, double modeldt, double startday, double nowday) {
 	 to proportion of the day length that the sky is light
 	 */
 	if (bm->lim_sun_hours)
-		Calculate_Prop_Light_Time(bm, timeleft, modeldt);
+		Calculate_Prop_Light_Time(bm, bm->timeleft, modeldt);
 
+	// quit("");
 	return daytime;
 }
 

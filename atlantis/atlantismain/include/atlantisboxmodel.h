@@ -2873,6 +2873,7 @@ typedef struct {
 	double dayt; /**< current model time (day since start of run) */
 	double predayt; /**< last day in model time */
 	double HowFar; /**< relative spot in current quarter */
+	double timeleft; /**< proportion of day remaining */
 	int TofY; /**< day in the year (assumes 365 days in a year) */
 	int MofY; /**< month of the year (assumes 13 lunar months) */
 	int DofM; /**< day of the month (assumes 30 days per month and any days lost

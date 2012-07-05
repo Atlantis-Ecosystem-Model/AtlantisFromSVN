@@ -128,11 +128,11 @@
  *
  */
 void Calculate_Box_Light(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
-	double deg2rad = * 3.1415926 / 180.0;
+	double deg2rad = 3.1415926 / 180.0;
 
 	/* Location in latitude and longitude */
-	double latitude = Projection_GetLatitude(bm, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
-	double longitude = Projection_GetLongitude(bm, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
+	double latitude = Projection_GetLatitude(bm, pBox->inside.x, pBox->inside.y);
+	double longitude = Projection_GetLongitude(bm, pBox->inside.x, pBox->inside.y);
 	double LT = bm->timeleft * 24.0;  // Local time
 
 	/* Day corrections */
