@@ -628,7 +628,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 		}
 
 		/* If non-annual call proceed with standard log.txt output */
-		if (flagstockout == 1 || call_type) {
+		if ((flagstockout == 1) || call_type) {
 
 			fprintf(llogfp, "\n");
 

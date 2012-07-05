@@ -306,6 +306,24 @@ double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord) {
 }
 
 /**
+ *\brief Get longitude off y coordinate
+ *	Calculates the longitude from the y coordinate and projection information
+ *  included in the bgm file
+ *
+ **/
+double Projection_GetLongitude(MSEBoxModel *bm, double x_coord, double y_coord) {
+	double lon = 0.0, lat = 0.0;
+
+	/* Use the proj4 or sjwlib code to do the tranformation */
+	mpInverse(bm->projection, x_coord, y_coord, &lat, &lon);
+
+	//printf("x_coord = %e, y_coord = %e, lat - %e, lon = %e\n", x_coord, y_coord, lat, lon);
+
+	return lon;
+}
+
+
+/**
  *\brief Calculate Proportion of Timestep that Sun is Up
  *	Calculates the proportion of the time step that has daylight. This is
  *  for the purposes of correcting any primary production if people

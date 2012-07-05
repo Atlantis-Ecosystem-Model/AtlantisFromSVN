@@ -288,8 +288,12 @@ void Avail(int aerob_case, double sp, double Depth, double *avail_sp);
 void Temperature_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel,
 		double *ansH2Otemp, FILE *llogfp);
 void Irrig_and_Turb(MSEBoxModel *bm, double *Irrig, double *Turb);
+void Calculate_Box_Light(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
 void Box_O2_Depth_Process(MSEBoxModel *bm, Box *pBox);
+
+double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord);
+double Projection_GetLongitude(MSEBoxModel *bm, double x_coord, double y_coord);
 
 /* General ecological subroutine prototypes */
 void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int isInitPops);

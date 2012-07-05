@@ -245,6 +245,8 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
 	Parameter_Q10(bm, pBox, bm->dayt, 1, 0, pBox->nz - 1, midpoint, wc_id, llogfp);
 
 	/* Calculate light intensity on surfaces or bottoms of water column cells */
+	if (bm->lim_sun_hours)
+		Calculate_Box_Light(bm, pBox, llogfp);
 	Box_Light_Process(bm, pBox, llogfp);
 
 	/* Calculate oxygen depth */

@@ -124,6 +124,57 @@
 
 /**
  *
+ * \brief Light calculations - Note that all degrees must be in radians
+ *
+ */
+void Calculate_Box_Light(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
+	double deg2rad = * 3.1415926 / 180.0;
+
+	/* Location in latitude and longitude */
+	double latitude = Projection_GetLatitude(bm, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
+	double longitude = Projection_GetLongitude(bm, bm->boxes[b].inside.x, bm->boxes[b].inside.y);
+	double LT = bm->timeleft * 24.0;  // Local time
+
+	/* Day corrections */
+	double dn = (double)(bm->TofY);
+	double DnC = (360.0 * (dn - 81.0) / 365.0) * deg2rad;
+
+	/* Declination */
+	double declination = asin(sin(23.45 * deg2rad) * sin(DnC));
+
+	/* Hour Angle (HRA) */
+	double delta_T = longitude * 24.0 / 360.0;   // Difference in hours from location to Greenwich Mean Time - assumes longitude >0 for east, <0 for west
+	double LocalStdTime = 15 * delta_T;
+	double EoT = 9.87 * sin(2.0 * DnC) - 7.53 * cos(DnC) - 1.5 * sin(DnC);
+	double TimeCorrection = 4.0 * (longitude - LocalStdTime) + EoT;   // Note stepped through all the calculations for this form source material, but really LocalStdTime = longitude due to cancellation so TimeCorrection really just equals EoT
+	double LocalSolarTime = LT + TimeCorrection / 60.0;
+	double HRA = 15 * (LocalSolarTime - 12.0) * deg2rad;
+
+	/* Elevation */
+	double elevation = max(0.0,(deg2rad * asin(sin(declination) * sin(latitude * deg2rad) + cos(declination) * cos(latitude * deg2rad) * cos(HRA))));
+
+	/* Zenith */
+	double zenith = 90 - elevation;
+
+	/* Intensity - currently assumed to be at sea level */
+	double height = 0.0;   // Height above sea level TODO: Actually have this as real height eventually
+	double AM = 1.0 / (cos(zenith * deg2rad) + 0.50572 * pow((96.07995 - zenith),(-1.6364)));  // Air mass including curvature of the earth
+	double step0 = pow(AM,0.678);
+	double step1 = pow(0.7,step0);
+	double step2 = 0.14 * height;
+	double intensity = 1.353 * ((1.0 - step2) * 0.7 * step1 + step2); // Sunlight intensity at sea level
+
+	/* Exterterrestrial shortwave radiation levels */
+	double Io = 1367.0 * (1.0 + 0.034 * cos((360.0 * dn / 365.0) * deg2rad)) * bm->swr_scalar;
+
+	/* Available irradiance (PAR) - level available from Griffiths et al ice algal model */
+	pBox->swr = intensity * Io;
+
+	return;
+}
+
+/**
+ *
  *	\brief This subroutine calculates light intensity on surfaces of all
  *  cells and on the bottom of the bottom cell in water column
  *

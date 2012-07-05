@@ -20,7 +20,7 @@
  17/11/2004 EA Fulton
  Converted original routine definitions from
  void
- routine_name(blah,blahblah)
+ routine_name(blah,blah,blah)
  int blah;
  double blahblah;
 

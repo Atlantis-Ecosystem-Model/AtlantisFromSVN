@@ -3012,6 +3012,7 @@ typedef struct {
 	TimeSeries *swr;
 	int swr_id;
 	int swr_rewindid;
+	double swr_scalar;
 	/*@}*/
 
 	/**@name
