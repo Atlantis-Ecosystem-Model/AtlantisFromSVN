@@ -51,6 +51,9 @@
  14-05-2010 Bec Gorton
  Merged in trunk changes 1558.
 
+ 11-07-2012 Bec Gorton
+ Updated code to allow for new seagrass cohorts.
+
  *********************************************************************/
 
 #include <stdio.h>
@@ -321,18 +324,28 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 								biolbiom[sp][b][WC] += bm->sedtr[b][k][FunctGroupArray[sp].totNTracers[0]] * bm->boxes[b].sm.dz[k];
 
 						break;
-					case PHYTOBEN:
+
 					case SEAGRASS:
+
+						if (bm->flag_macro_model) {
+							/* Epibenthic biomass data */
+							biolbiom[sp][b][WC] += bm->epi[b][FunctGroupArray[sp].totNTracers[main_biomass_id]];
+							biolbiom[sp][b][WC] += bm->epi[b][FunctGroupArray[sp].totNTracers[below_ground_biomass_id]];
+							biolbiom[sp][b][WC] += bm->epi[b][FunctGroupArray[sp].totNTracers[epiphyte_biomass_id]];
+						}else{
+							biolbiom[sp][b][WC] += bm->epi[b][FunctGroupArray[sp].totNTracers[0]];
+						}
+						break;
+
+					case PHYTOBEN:
 						if (bm->flagecosysassess) {
 							if (FunctGroupArray[sp].habitatType == SED)
 								/* Sediment biomass data */
-								for (k = 0; k < bm->sednz; k++)
+								for (k = 0; k < bm->sednz; k++){
 									biolbiom[sp][b][WC] += bm->sedtr[b][k][FunctGroupArray[sp].totNTracers[0]] * bm->boxes[b].sm.dz[k];
+								}
 							else {
-								/* Epibenthic biomass data */
-								biolbiom[sp][b][WC] += bm->epi[b][FunctGroupArray[sp].totNTracers[main_biomass_id]];
-								biolbiom[sp][b][WC] += bm->epi[b][FunctGroupArray[sp].totNTracers[below_ground_biomass_id]];
-								biolbiom[sp][b][WC] += bm->epi[b][FunctGroupArray[sp].totNTracers[epiphyte_biomass_id]];
+								biolbiom[sp][b][WC] += bm->epi[b][FunctGroupArray[sp].totNTracers[0]];
 							}
 						}
 						break;
