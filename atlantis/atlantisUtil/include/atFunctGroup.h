@@ -1,6 +1,13 @@
 /*
  * atFunctGroup.h
  *
+ *
+ *	Changes:
+ *
+ *	05-07-2012 Bec Gorton
+ *	Added the detIndex to the FunctGroupArray structure.
+ *
+ *
  *  Created on: 03/08/2011
  *      Author: bec
  */
@@ -82,6 +89,7 @@ typedef struct {
 	int isOncePerDt;					/**< True if this functional group is only executed once per time step, This is determined by the groupType. Larger groups are just done once per timestep, small groups more than once. */
 	int isWCActiveOnly;					/**< True if a phytoplankton group - so mortality in watercolumn not stored in diagnostics (as typically annoyed) */
 	int isDetritus;						/**< true if the group is either DR. DL or DC */
+	int detIndex;						/**< The index of the detritux groups */
 	int isDetritusEater;				/**< true if the group eats DR or DL */
     int isSiliconDependant;             /**< If True then silicon is traced for this group */
 	double secondNutrient;
