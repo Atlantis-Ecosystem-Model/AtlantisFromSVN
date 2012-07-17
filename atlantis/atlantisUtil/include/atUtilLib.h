@@ -3,6 +3,13 @@
  *  \brief The utility library in the Atlantis code.
  *
  * This file contains the headers for the public functions in the atlantis utility library.
+ *
+ *
+ * 	Changes:
+ *
+ *
+ * 	05-07-2012 Bec Gorton
+ * 	Added the do_BrokerLinkage variable. This will be set to true if the user provides a linkage config file and linkage with the broker will occur.
  */
 
 #include <atXMLUtil.h>
@@ -34,6 +41,7 @@ extern int do_physics;
 extern int do_assess;
 extern int do_manage;
 extern int do_economics;
+extern int do_BrokerLinkage;	/** This will be set to true if the user provides a linkage config file and linkage with the broker will occur. */
 extern int do_CLAMLinkage;
 extern int not_tracking_flux;
 
@@ -62,6 +70,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm);
 char *Util_Get_Fishery_Name(MSEBoxModel *bm, int fisheryIndex);
 int Util_Get_Fishery_Index(MSEBoxModel *bm, char *str);
 int Util_Get_FG_Index(MSEBoxModel *bm, char *speciesName);
+int Util_Get_Detritus_Index(MSEBoxModel *bm, int detIndex);
 int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int relk);
 
 /* Tracer lookup functions */
