@@ -203,25 +203,6 @@ extern int ***DIET_check;
 extern double ****spPreyAvail; /** Information about prey availbility for predators. Calculated once at the start of the model and then used in Eat() */
 
 
-/**
- * Linkage arrays - use to store results of calls to other models.
- */
-
-
-/*
- * The additional mortality values that are used when atlantis links to other models such as EwE
- */
-extern double ****linkageWCMortality;
-extern double ****linkageSEDMortality;
-extern double ***linkageEPIMortality;
-
-/* The additional detritus flux values that are used to change the atlantis detritus biomass values
- * when Atlantis links with other models such as EwE
- */
-
-extern double ***linkageWCDetritusFlux;
-extern double ***linkageSEDDetritusFlux;
-
 /**************************************************************************
  Function prototypes
  */
