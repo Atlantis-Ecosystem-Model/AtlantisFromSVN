@@ -72,6 +72,10 @@
  *		isInfauna - true if invert_type is SM_INF or LG_INF
  *		isEpifauna - true if invert_type is one of the filter feeder groups, phytoben, seagrass or MB.
  *		 The values for these flags are set here.
+ *
+ *
+ *	05-07-2012 Bec Gorton
+ *	Added support to calculate the detIndex of the detritus groups.
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -165,6 +169,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	int nlayer = bm->wcnz;
 	int ncells = bm->nbox;
 	int nstock = bm->K_num_stocks_per_sp;
+	int detIndex;
 	int count;
 	char convertedXMLFileName[STRLEN];
 #ifdef ORIGINAL_GROUP_ORDER
@@ -471,12 +476,14 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 				"Util_Read_Functional_Group_XML: Number of detritus groups specified (%d) in your group definition file %s does not match the K_num_detritus value (%d) in your run file\n",
 				count, fileName, bm->K_num_detritus);
 	}
-	/* now check they are the last groups in the file */
+
+	detIndex = 0;
+	/* Work out the index of the detritus groups */
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if(FunctGroupArray[guild].isDetritus)
-			if(guild < (bm->K_num_tot_sp - bm->K_num_detritus))
-				quit(
-						"\nUtil_Read_Functional_Group_XML: The detritus groups most be defined last in your functional group input file %s\n\n", fileName);
+		if(FunctGroupArray[guild].isDetritus){
+			FunctGroupArray[guild].detIndex = detIndex;
+			detIndex++;
+		}
 	}
 
 	// Allocate the tracer array memory for each functional group.
