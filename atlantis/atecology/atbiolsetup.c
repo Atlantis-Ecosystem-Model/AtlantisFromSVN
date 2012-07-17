@@ -274,6 +274,9 @@
  14-07-2010 Beth Fulton
  Put in a trap in SetupInvade() so don't initialise these arrays unless needed
 
+ 05-07-2012 Bec Gorton
+ Removed the linkage arrays into the atbrokerlink library. These are no longer allocated and freed in this file.
+
  ************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -1890,12 +1893,6 @@ void Ecology_Free(MSEBoxModel *bm) {
 
 	i_free3d(DIET_check);
 
-	/* Free the linkage arrays */
-	free3d(linkageWCDetritusFlux);
-	free3d(linkageSEDDetritusFlux);
-	free4d(linkageWCMortality);
-	free4d(linkageSEDMortality);
-	free3d(linkageEPIMortality);
 
 	return;
 }
@@ -2088,13 +2085,6 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 
 	spPreyAvail = Util_Alloc_Init_4D_Double(3, bm->K_num_tot_sp, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 
-	/* Linkage arrays */
-	linkageWCDetritusFlux = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->wcnz, bm->nbox, 0.0);
-	linkageSEDDetritusFlux = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->sednz, bm->nbox, 0.0);
-
-	linkageWCMortality = Util_Alloc_Init_4D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->wcnz, bm->nbox, 0.0);
-	linkageSEDMortality = Util_Alloc_Init_4D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->sednz, bm->nbox, 0.0);
-	linkageEPIMortality = Util_Alloc_Init_3D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->nbox, 0.0);
 }
 /**
  * \brief Allocate the population ratios.
