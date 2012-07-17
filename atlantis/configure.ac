@@ -101,6 +101,16 @@ AC_CHECK_LIB([proj], [pj_init], [],[
            exit -1])
 
 
+ 	
+AC_ARG_ENABLE(brokerlink,
+[  --enable-brokerlink   Turn on linkage with broker],
+[case "${enableval}" in
+  yes) brokerlink=true ;;
+  no)  brokerlink=false ;;
+  *) AC_MSG_ERROR(bad value ${enableval} for --enable-brokerlink) ;;
+esac],[debug=false])
+AM_CONDITIONAL(BROKER_LINK_ENABLED, test x$brokerlink = xtrue)
+
 
 # Checks for header files.
 AC_HEADER_STDC
@@ -127,19 +137,23 @@ AC_TYPE_SIGNAL
 AC_FUNC_VPRINTF
 AC_CHECK_FUNCS([floor localtime_r memset pow regcomp sqrt strcasecmp strchr strdup strerror strncasecmp strstr])
 
+
 AC_CONFIG_FILES([Makefile
-                 ConvertAtlantis/Makefile
-                 atassess/Makefile
-                 atecology/Makefile
-                 ateconomic/Makefile
-                 atlantisUtil/Makefile
-                 atlantismain/Makefile 
-                 atlantismain/atlantisNew.pc
-                 atlink/Makefile
-                 atCLAMLink/Makefile                
-                 atmanage/Makefile
-                 atharvest/Makefile
-                 atimplementation/Makefile
-                 atphysics/Makefile
-                 sjwlib/Makefile])
+             ConvertAtlantis/Makefile
+             atassess/Makefile
+             atecology/Makefile
+             ateconomic/Makefile
+             atlantisUtil/Makefile
+             atlantismain/Makefile 
+             atlantismain/atlantisNew.pc
+             atlink/Makefile
+             atbrokerlink/Makefile
+             atCLAMLink/Makefile                
+             atmanage/Makefile
+             atharvest/Makefile
+             atimplementation/Makefile
+             atphysics/Makefile
+             sjwlib/Makefile])
+
+
 AC_OUTPUT
