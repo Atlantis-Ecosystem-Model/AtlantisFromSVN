@@ -1011,7 +1011,7 @@ void Write_Bioms(FILE *fid, MSEBoxModel *bm, int ij, int id) {
 		for (j = 0; j < bm->K_num_tot_sp; j++) {
 			if (FunctGroupArray[j].isVertebrate == FALSE) {
 				if (FunctGroupArray[j].isDetritus == TRUE) {
-					detIndex = j + bm->K_num_detritus - bm->K_num_tot_sp;
+					detIndex = FunctGroupArray[j].detIndex;
 					fprintf(fid, "%.8g ", sampledetbiom[detIndex][WC][z][id] * mg_2_tonne / area_correct);
 					fprintf(fid, "%.8g ", sampledetbiom[detIndex][SED][z][id] * mg_2_tonne / area_correct);
 				} else {
