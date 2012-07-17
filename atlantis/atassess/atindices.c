@@ -463,6 +463,10 @@ void Calc_Size_Spectra(MSEBoxModel *bm, int z, int id) {
 			case MED_ZOO:
 				pelbin[4][0][z] += samplebiom[sp][z][id];
 				pelbin[4][1][z] += samplebiom[sp][z][id] / (FunctGroupArray[sp].speciesParams[avg_inv_size_id] + TINY);
+
+//				pelbin[3][0][z] += samplebiom[sp][z][id];
+//				pelbin[3][1][z] += samplebiom[sp][z][id] / (FunctGroupArray[sp].speciesParams[avg_inv_size_id] + TINY);
+
 				break;
 			case LG_ZOO:
 				pelbin[3][0][z] += samplebiom[sp][z][id];
@@ -1417,7 +1421,7 @@ void Calc_Avgtl(MSEBoxModel *bm, double ***tl, int id, FILE *ofp) {
 					biomAST += samplebiom[sp][z][id] * tl[5][sp][0];
 				} else {
 
-					int detIndex = sp + bm->K_num_detritus - bm->K_num_tot_sp;
+					int detIndex = FunctGroupArray[sp].detIndex;
 
 					for (habitat = WC; habitat <= SED; habitat++) {
 
