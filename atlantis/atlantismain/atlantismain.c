@@ -101,6 +101,9 @@
  Added code in AllocateArrayMemory() to allocate memory for the bm->connectivityMatrix and
  bm->larvaldistrib arrays.
 
+ 05-07-2012 Bec Gorton
+ Moved the main timestep execution into a new runNextTimeStep function. This makes it easier for the linkage code to run the next timestep.
+ The main function will just call this as per normal each timestep.
  *********************************************************************/
 
 #include <stdio.h>
@@ -122,6 +125,9 @@
 #include <atAssessLib.h>
 #include <atEconomicLib.h>
 #include <atComms.h>
+#ifdef BROKER_LINK_ENABLED
+#include <LinkageInterface.h>
+#endif
 
 #ifdef _LINKCLAM
 #include "atCLAMLinkLib.h"
@@ -163,7 +169,271 @@ int do_manage = 0;
 int do_economics = 0;
 int do_CLAMLinkage = 0;
 int not_tracking_flux;
+int do_BrokerLinkage = 0;	/* Link with the broker */
 
+
+void runNextTimeStep(MSEBoxModel *bm){
+	int b, halt;
+	double dtscale = 0;
+	char keystrname[BMSLEN];
+
+	if (verbose > 1)
+		printf("Call checking time\n");
+
+	/* Check the time */
+	Ecology_Time_Check(bm, bm->t, bm->dt, logfp);
+
+	/* Print current time */
+	printf("t = %.10g, hd.t = %.10g, TofY: %d\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY);
+	if (verbose > 1)
+		fprintf(logfp, "t = %.10g, hd.t = %.10g, TofY: %d\n", bm->t / 86400.0, bm->hd.t / 86400.0, bm->TofY);
+
+	dtscale = bm->dt / 86400.0; /* So that always output in daytime (so light has non-zero entry value) */
+
+	if (bm->t + dtscale * bm->dt / 2.0 > bm->tout) {
+		if (verbose > 0)
+			printf("writing general output\n");
+
+		/* Write general data */
+		writeBMphysData(bm->ncOfid, bm->ncOfdump, bm, 0);
+		writeBMTracerData(bm->ncOfid, bm->ncOfdump, bm, 0);
+		writeBMEpiData(bm->ncOfid, bm->ncOfdump, bm, 0);
+		ncsync(bm->ncOfid);
+		bm->ncOfdump++;
+
+		/* Write summary data */
+		writeBMSummaryData(bm->ncOsumfid, bm->ncOsumdump, bm);
+		writeBMSummaryEpiData(bm->ncOsumfid, bm->ncOsumdump, bm);
+		ncsync(bm->ncOsumfid);
+		bm->ncOsumdump++;
+
+		/* Write production/consumption data */
+		writeBMphysData(bm->ncOpcfid, bm->ncOpcdump, bm, 2);
+		writeBMDiagData(bm->ncOpcfid, bm->ncOpcdump, bm, 2);
+		ncsync(bm->ncOpcfid);
+		bm->ncOpcdump++;
+
+		/* Increment output time */
+		while (bm->tout < bm->t + bm->dt / 2.0)
+			bm->tout += bm->toutinc;
+	}
+
+	/* Write fisheries output if necessary */
+	if (bm->fishout && (bm->t + bm->dt / 2.0 > bm->tfishout)) {
+		if (verbose > 0)
+			printf("writing fisheries output\n");
+
+		/* Write totals */
+		writeBMphysData(bm->ncOfishfid, bm->ncOfishdump, bm, 1);
+		writeBMFisheriesData(bm->ncOfishfid, bm->ncOfishdump, bm, 1);
+		ncsync(bm->ncOfishfid);
+		bm->ncOfishdump++;
+
+		/* Write details */
+		writeBMphysData(bm->ncOdetfishfid, bm->ncOdetfishdump, bm, 3);
+		writeBMFisheriesData(bm->ncOdetfishfid, bm->ncOdetfishdump, bm, 3);
+		ncsync(bm->ncOdetfishfid);
+		bm->ncOdetfishdump++;
+		Harvest_Refresh_Fishing_Stats(bm);
+
+		/* Increment output time */
+		while (bm->tfishout < bm->t + bm->dt / 2.0)
+			bm->tfishout += bm->toutfinc;
+	}
+
+	/* Copy MSEBoxModel values to new values - I can use memcpy
+	 * here as the arrays are allocated with my routines which
+	 * guarantee contiguous memory
+	 */
+	memcpy(newwctr[0][0], bm->wctr[0][0], sizeof(double) * bm->nbox * bm->wcnz * bm->ntracer);
+	memcpy(newsedtr[0][0], bm->sedtr[0][0], sizeof(double) * bm->nbox * bm->sednz * bm->ntracer);
+
+	if (verbose > 1)
+		printf("Call doing assessment \n");
+
+	/* Do assessments if required */
+	if (do_assess) {
+		if ((bm->TofY == 0) && bm->flagday)
+			Assess_Annual_Schedule(bm, logfp);
+		Assess_Resources(bm, logfp);
+	}
+
+	/* Annual fisheries management decisions (TACS and seasonal closure dates)
+	 - has to occur after migrations as that's when total biomasses calculated
+	 when using perfect knowledge managers */
+	if (verbose > 1)
+		printf("Annual management and economics \n");
+
+	if ((bm->TofY == 0) && bm->flagday) {
+
+		if (verbose > 1)
+			printf("Call annual fisheries, management and economics related things (if appropriate)\n");
+
+		/* Output any natural mortality estimates before used and
+		 reset in assessment cycle of Annual_Fisheries_Mgmt()
+		 */
+		Ecology_Output_Mort_Estimates(bm, logfp);
+		Ecology_Output_Mort_Per_Pred_Estimates(bm, logfp);
+
+		if (bm->flag_fisheries_on) {
+			printf("Call annual fisheries, management and economics related things (if appropriate)\n");
+
+			Harvest_Annual_Calculations(bm, logfp);
+			Manage_Annual_Calculations(bm, logfp);
+			Annual_Mgmt_Implementation(bm, logfp);
+
+			Update_Harvest_Index_Values(bm, logfp);
+			Manage_Update_Indices(bm, logfp);
+
+			//Annual_Fisheries_Mgmt(&bm, logfp);
+			if (bm->flagecon_on)
+				Economic_Annual(bm, logfp);
+			Harvest_Annual_Reset(bm, logfp);
+		}
+	}
+
+	/* Calculate total effort */
+	if (verbose > 1)
+		printf("Call effort allocation and economics (if appropriate)\n");
+
+	if (do_manage && bm->flag_fisheries_on) {
+		/* Reset bimonthly effort if need be */
+		if (bm->Council_needed)
+			Manage_Visit_Council(bm, logfp);
+
+		if (bm->flagecon_on) {
+			printf("Call economics\n");
+			Economics(bm, logfp);
+		}
+
+		Manage_Calculate_Total_Effort(bm, logfp);
+
+		/* To increase speed in debugging use this to provide fisheries with catches
+		 while skipping biology.
+		 */
+		if (!do_biology) {
+			Harvest_Skip_biology(bm, logfp);
+		}
+	}
+
+	if (do_biology) {
+
+		/* Annual biological events such as spawning and migration dates set */
+		if ((bm->TofY == 0) && bm->flagday) {
+
+			if (verbose > 1)
+				printf("Call annual biological activities");
+
+			Ecology_Annual(bm, logfp);
+		}
+
+
+		if (verbose > 1)
+			printf("Call migration of vertebrates\n");
+
+		/* Do any maturity updating */
+		Ecology_Update_Invert_Cohorts(bm, logfp);
+		Ecology_Update_Vertebrate_Cohorts(bm, logfp);
+
+		/* Update any scaled values such as growth rates */
+		Ecology_Update_Scaled_Values(bm);
+
+		/* Calculate total vertebrates for the area and perform migrations */
+		if (bm->fishmove)
+			Ecology_Total_Verts_And_Migration(bm, bm->dt, logfp);
+
+		Ecology_Invading_Species(bm, bm->dt, logfp);
+
+		if (fishtest) {
+			Ecology_Test_Fish_Total(bm, newwctr, use_bm, "After vertebrate movement", logfp);
+		}
+
+		Ecology_Calculate_Total_Abundance(bm, bm->dt, 0, logfp);
+
+		if (verbose > 1)
+			printf("Call migration of invertebrates\n");
+
+
+		/* Perform invertebrate migrations */
+		Ecology_Invert_Migration(bm, bm->dt, logfp);
+		if (verbose > 1)
+			printf("Call ecology\n");
+
+		/* Do biological processes - step through biology for each box */
+		for (b = 0; b < bm->nbox; b++) {
+			if (bm->boxes[b].type != BOUNDARY) {
+
+				/* Update overlap between group and fisheries distributions */
+				if (bm->flag_fisheries_on) {
+					Harvest_Update_Habitat_Overlap(bm, bm->boxes[b].n);
+				}
+
+				Ecology_Box_Biology(bm, &bm->boxes[b], bm->dt, logfp);
+
+				/* Check fish abundance */
+				if (fishtest && bm->checkbox) {
+					sprintf(keystrname, "After box %d", b);
+					Ecology_Test_Fish_Total(bm, newwctr, use_tr, keystrname, logfp);
+				}
+			}
+		}
+		Ecology_Starve_Notice(bm, logfp);
+		Harvest_Update_Temp_Catch_Array(bm, logfp);
+	}
+	/*
+	 check_vals(&bm,newwctr,bm->wcnz,"water, after biology\n");
+	 check_vals(&bm,newsedtr,bm->sednz,"sediment, after biology\n");
+	 */
+
+	if (verbose > 1)
+		printf("Call physics\n");
+
+	/* Step physics */
+	if (do_physics)
+		physics(bm, newwctr, newsedtr, logfp);
+
+
+	#ifdef _LINKCLAM
+	//if(do_CLAMLinkage){
+	//    CLAM_Check_Indicators(&bm);
+	//}
+	#endif
+	/*
+	 check_vals(&bm,newwctr,bm->wcnz,"water, after physics\n");
+	 check_vals(&bm,newsedtr,bm->sednz,"sediment, after physics\n");
+	 */
+
+	if (verbose > 1)
+		printf("Call dealing with boundaries\n");
+
+	/* Boundary stuff */
+	boundaries(bm, newwctr, newsedtr, logfp);
+
+	/* Copy new values to MSEBoxModel */
+	memcpy(bm->wctr[0][0], newwctr[0][0], sizeof(double) * bm->nbox * bm->wcnz * bm->ntracer);
+	memcpy(bm->sedtr[0][0], newsedtr[0][0], sizeof(double) * bm->nbox * bm->sednz * bm->ntracer);
+
+
+	/* Perform any necessary vertical geometry adjustments */
+	vertgeom(bm, logfp);
+
+	/* Calculate updated sediment properties */
+	sedprops(bm);
+
+	/* Update time and step number */
+	bm->t += bm->dt;
+	bm->nt++;
+
+	/* Check to see if can continue run or need to come to premature stop.
+	To do this check to see if can open dummy halt file in current directory */
+	if( (haltfp=Util_fopen(bm, "delete_to_halt_run","r")) == NULL ){
+		printf("warning: Can't open delete_to_halt_run file so ending the run\n");
+		halt = 1;
+	} else
+		fclose(haltfp);
+
+	logfp = checkLogFileSize(logfp, bm);
+}
 /****************************************************************************
  Main run routine
 
@@ -176,9 +446,10 @@ int not_tracking_flux;
 
 int main(int argc, char *argv[]) {
 	MSEBoxModel bm;
-	double dtscale = 0;
-	int b, halt;
-	char keystrname[BMSLEN];
+	//double dtscale = 0;
+	//int b, halt;
+	//char keystrname[BMSLEN];
+	int halt;
 
 	/* Set up the model */
 	setupMSEBoxModel(argc, argv, &bm);
@@ -201,6 +472,8 @@ int main(int argc, char *argv[]) {
 	bm.tstart = bm.t;
 	bm.nt = 0;
 
+
+
 	/* First check to see if can continue run or need to come to premature stop.
 	 To do this check to see if can open dummy halt file in current directory */
 	if ((haltfp = Util_fopen(&bm, "delete_to_halt_run", "r")) == NULL) {
@@ -211,265 +484,18 @@ int main(int argc, char *argv[]) {
 		fclose(haltfp);
 	}
 
-	/* Loop for each time step */
-	while (!killed && (bm.t < bm.tstop) && !halt) {
-
-		if (verbose > 1)
-			printf("Call checking time\n");
-
-		/* Check the time */
-		Ecology_Time_Check(&bm, bm.t, bm.dt, logfp);
-
-		/* Print current time */
-		printf("t = %.10g, hd.t = %.10g, TofY: %d\n", bm.t / 86400.0, bm.hd.t / 86400.0, bm.TofY);
-		if (verbose > 1)
-			fprintf(logfp, "t = %.10g, hd.t = %.10g, TofY: %d\n", bm.t / 86400.0, bm.hd.t / 86400.0, bm.TofY);
-
-		dtscale = bm.dt / 86400.0; /* So that always output in daytime (so light has non-zero entry value) */
-
-		if (bm.t + dtscale * bm.dt / 2.0 > bm.tout) {
-			if (verbose > 0)
-				printf("writing general output\n");
-
-			/* Write general data */
-			writeBMphysData(bm.ncOfid, bm.ncOfdump, &bm, 0);
-			writeBMTracerData(bm.ncOfid, bm.ncOfdump, &bm, 0);
-			writeBMEpiData(bm.ncOfid, bm.ncOfdump, &bm, 0);
-			ncsync(bm.ncOfid);
-			bm.ncOfdump++;
-
-			/* Write summary data */
-			writeBMSummaryData(bm.ncOsumfid, bm.ncOsumdump, &bm);
-			writeBMSummaryEpiData(bm.ncOsumfid, bm.ncOsumdump, &bm);
-			ncsync(bm.ncOsumfid);
-			bm.ncOsumdump++;
-
-			/* Write production/consumption data */
-			writeBMphysData(bm.ncOpcfid, bm.ncOpcdump, &bm, 2);
-			writeBMDiagData(bm.ncOpcfid, bm.ncOpcdump, &bm, 2);
-			ncsync(bm.ncOpcfid);
-			bm.ncOpcdump++;
-
-			/* Increment output time */
-			while (bm.tout < bm.t + bm.dt / 2.0)
-				bm.tout += bm.toutinc;
-		}
-
-		/* Write fisheries output if necessary */
-		if (bm.fishout && (bm.t + bm.dt / 2.0 > bm.tfishout)) {
-			if (verbose > 0)
-				printf("writing fisheries output\n");
-
-			/* Write totals */
-			writeBMphysData(bm.ncOfishfid, bm.ncOfishdump, &bm, 1);
-			writeBMFisheriesData(bm.ncOfishfid, bm.ncOfishdump, &bm, 1);
-			ncsync(bm.ncOfishfid);
-			bm.ncOfishdump++;
-
-			/* Write details */
-			writeBMphysData(bm.ncOdetfishfid, bm.ncOdetfishdump, &bm, 3);
-			writeBMFisheriesData(bm.ncOdetfishfid, bm.ncOdetfishdump, &bm, 3);
-			ncsync(bm.ncOdetfishfid);
-			bm.ncOdetfishdump++;
-			Harvest_Refresh_Fishing_Stats(&bm);
-
-			/* Increment output time */
-			while (bm.tfishout < bm.t + bm.dt / 2.0)
-				bm.tfishout += bm.toutfinc;
-		}
-
-		/* Copy MSEBoxModel values to new values - I can use memcpy
-		 * here as the arrays are allocated with my routines which
-		 * guarantee contiguous memory
-		 */
-		memcpy(newwctr[0][0], bm.wctr[0][0], sizeof(double) * bm.nbox * bm.wcnz * bm.ntracer);
-		memcpy(newsedtr[0][0], bm.sedtr[0][0], sizeof(double) * bm.nbox * bm.sednz * bm.ntracer);
-
-		if (verbose > 1)
-			printf("Call doing assessment \n");
-
-		/* Do assessments if required */
-		if (do_assess) {
-			if ((bm.TofY == 0) && bm.flagday)
-				Assess_Annual_Schedule(&bm, logfp);
-			Assess_Resources(&bm, logfp);
-		}
-
-		/* Annual fisheries management decisions (TACS and seasonal closure dates)
-		 - has to occur after migrations as that's when total biomasses calculated
-		 when using perfect knowledge managers */
-		if (verbose > 1)
-			printf("Annual management and economics \n");
-
-		if ((bm.TofY == 0) && bm.flagday) {
-
-			if (verbose > 1)
-				printf("Call annual fisheries, management and economics related things (if appropriate)\n");
-
-			/* Output any natural mortality estimates before used and
-			 reset in assessment cycle of Annual_Fisheries_Mgmt()
-			 */
-			Ecology_Output_Mort_Estimates(&bm, logfp);
-			Ecology_Output_Mort_Per_Pred_Estimates(&bm, logfp);
-
-			if (bm.flag_fisheries_on) {
-				printf("Call annual fisheries, management and economics related things (if appropriate)\n");
-
-				Harvest_Annual_Calculations(&bm, logfp);
-				Manage_Annual_Calculations(&bm, logfp);
-				Annual_Mgmt_Implementation(&bm, logfp);
-
-				Update_Harvest_Index_Values(&bm, logfp);
-				Manage_Update_Indices(&bm, logfp);
-
-				//Annual_Fisheries_Mgmt(&bm, logfp);
-				if (bm.flagecon_on)
-					Economic_Annual(&bm, logfp);
-				Harvest_Annual_Reset(&bm, logfp);
-			}
-		}
-
-		/* Calculate total effort */
-		if (verbose > 1)
-			printf("Call effort allocation and economics (if appropriate)\n");
-
-		if (do_manage && bm.flag_fisheries_on) {
-			/* Reset bimonthly effort if need be */
-			if (bm.Council_needed)
-				Manage_Visit_Council(&bm, logfp);
-
-			if (bm.flagecon_on) {
-				printf("Call economics\n");
-				Economics(&bm, logfp);
-			}
-
-			Manage_Calculate_Total_Effort(&bm, logfp);
-
-			/* To increase speed in debugging use this to provide fisheries with catches
-			 while skipping biology.
-			 */
-			if (!do_biology) {
-				Harvest_Skip_biology(&bm, logfp);
-			}
-		}
-
-		if (do_biology) {
-
-			/* Annual biological events such as spawning and migration dates set */
-			if ((bm.TofY == 0) && bm.flagday) {
-
-				if (verbose > 1)
-					printf("Call annual biological activities");
-
-				Ecology_Annual(&bm, logfp);
-			}
-
-
-			if (verbose > 1)
-				printf("Call migration of vertebrates\n");
-
-			/* Do any maturity updating */
-			Ecology_Update_Invert_Cohorts(&bm, logfp);
-			Ecology_Update_Vertebrate_Cohorts(&bm, logfp);
-
-			/* Update any scaled values such as growth rates */
-			Ecology_Update_Scaled_Values(&bm);
-
-			/* Calculate total vertebrates for the area and perform migrations */
-			if (bm.fishmove)
-				Ecology_Total_Verts_And_Migration(&bm, bm.dt, logfp);
-
-			Ecology_Invading_Species(&bm, bm.dt, logfp);
-
-			if (fishtest) {
-				Ecology_Test_Fish_Total(&bm, newwctr, use_bm, "After vertebrate movement", logfp);
-			}
-
-			Ecology_Calculate_Total_Abundance(&bm, bm.dt, 0, logfp);
-
-			if (verbose > 1)
-				printf("Call migration of invertebrates\n");
-
-
-			/* Perform invertebrate migrations */
-			Ecology_Invert_Migration(&bm, bm.dt, logfp);
-			if (verbose > 1)
-				printf("Call ecology\n");
-
-			/* Do biological processes - step through biology for each box */
-			for (b = 0; b < bm.nbox; b++) {
-				if (bm.boxes[b].type != BOUNDARY) {
-
-					/* Update overlap between group and fisheries distributions */
-					if (bm.flag_fisheries_on) {
-						Harvest_Update_Habitat_Overlap(&bm, bm.boxes[b].n);
-					}
-
-					Ecology_Box_Biology(&bm, &bm.boxes[b], bm.dt, logfp);
-
-					/* Check fish abundance */
-					if (fishtest && bm.checkbox) {
-						sprintf(keystrname, "After box %d", b);
-						Ecology_Test_Fish_Total(&bm, newwctr, use_tr, keystrname, logfp);
-					}
-				}
-			}
-			Ecology_Starve_Notice(&bm, logfp);
-			Harvest_Update_Temp_Catch_Array(&bm, logfp);
-		}
-		/*
-		 check_vals(&bm,newwctr,bm.wcnz,"water, after biology\n");
-		 check_vals(&bm,newsedtr,bm.sednz,"sediment, after biology\n");
-		 */
-
-		if (verbose > 1)
-			printf("Call physics\n");
-
-		/* Step physics */
-		if (do_physics)
-			physics(&bm, newwctr, newsedtr, logfp);
-
-
-#ifdef _LINKCLAM
-		//if(do_CLAMLinkage){
-		//    CLAM_Check_Indicators(&bm);
-		//}
+	if(do_BrokerLinkage){
+#ifdef BROKER_LINK_ENABLED
+		/* If we are linking to the broker then we wait for the broker to tell us to start */
+		Linkage_Start(&bm);
+#else
+		quit("You are trying to link to the broker but you must compile the code with the '--with-brokerlink' flag\n");
 #endif
-		/*
-		 check_vals(&bm,newwctr,bm.wcnz,"water, after physics\n");
-		 check_vals(&bm,newsedtr,bm.sednz,"sediment, after physics\n");
-		 */
-
-		if (verbose > 1)
-			printf("Call dealing with boundaries\n");
-
-		/* Boundary stuff */
-		boundaries(&bm, newwctr, newsedtr, logfp);
-
-		/* Copy new values to MSEBoxModel */
-		memcpy(bm.wctr[0][0], newwctr[0][0], sizeof(double) * bm.nbox * bm.wcnz * bm.ntracer);
-		memcpy(bm.sedtr[0][0], newsedtr[0][0], sizeof(double) * bm.nbox * bm.sednz * bm.ntracer);
-
-
-		/* Perform any necessary vertical geometry adjustments */
-		vertgeom(&bm, logfp);
-
-		/* Calculate updated sediment properties */
-		sedprops(&bm);
-
-		/* Update time and step number */
-		bm.t += bm.dt;
-		bm.nt++;
-
-		/* Check to see if can continue run or need to come to premature stop.
-		To do this check to see if can open dummy halt file in current directory */
-		if( (haltfp=Util_fopen(&bm, "delete_to_halt_run","r")) == NULL ){
-			printf("warning: Can't open delete_to_halt_run file so ending the run\n");
-			halt = 1;
-		} else
-			fclose(haltfp);
-
-		logfp = checkLogFileSize(logfp, &bm);
+	}else{
+		/* Loop for each time step */
+		while (!killed && (bm.t < bm.tstop) && !halt) {
+			runNextTimeStep(&bm);
+		}
 	}
 
 	/* Write final output dump and close the ouput files */
@@ -630,6 +656,13 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 					Util_Usage();
 				do_CLAMLinkage = 1;
 				strncpy(bm->CLAMLinkageprmIfname, *++argv, BMSLEN);
+				argc--;
+				break;
+			case 'l':
+				if (argc < 2)
+					Util_Usage();
+				do_BrokerLinkage = 1;
+				strncpy(bm->brokerLinkageprmIfname, *++argv, BMSLEN);
 				argc--;
 				break;
 			case 'd': /* Destination folder */
@@ -1218,7 +1251,11 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	if (bm->flag_skip_phys) {
 		do_physics = 0;
 	}
-
+#ifdef BROKER_LINK_ENABLED
+	if(do_BrokerLinkage){
+		Linkage_Read_XML(bm, bm->brokerLinkageprmIfname);
+	}
+#endif
 	/* Read in the CLAMLinkage input file */
 #ifdef _LINKCLAM
 	if(do_CLAMLinkage) {
@@ -1637,6 +1674,11 @@ void modelshutdown(MSEBoxModel *bm) {
 	if (do_assess)
 		Assess_Free(bm);
 
+#ifdef BROKER_LINK_ENABLED
+	if(do_BrokerLinkage){
+		Linkage_Free(bm);
+	}
+#endif
 	Ecology_Free(bm);
 	Manage_Free(bm);
 	Harvest_Free(bm);
