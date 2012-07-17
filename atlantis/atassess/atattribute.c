@@ -62,6 +62,9 @@
  4/11/2010 Bec Gorton
  Updated function names to conform to coding standard.
 
+ 11/07/2012 Bec Gorton
+ Removed assumption that detritus groups would be defined last in the functional group file.
+
  *********************************************************************/
 
 #include <stdlib.h>
@@ -96,7 +99,7 @@ void Init_Attribute_Array(MSEBoxModel *bm, FILE *ofp, int id) {
 		for (k = 0; k < bm->K_num_tot_sp; k++) {
 			if (FunctGroupArray[k].isVertebrate == FALSE) {
 				if (FunctGroupArray[k].isDetritus == TRUE) {
-					detIndex = k + bm->K_num_detritus - bm->K_num_tot_sp;
+					detIndex = FunctGroupArray[k].detIndex;
 					sampledetbiom[detIndex][WC][b][id] = 0.0;
 					sampledetbiom[detIndex][SED][b][id] = 0.0;
 				} else {
@@ -251,7 +254,7 @@ void Invertebrate_Attributes(MSEBoxModel *bm) {
 			if (FunctGroupArray[sp].isVertebrate == FALSE) {
 
 				if (FunctGroupArray[sp].isDetritus == TRUE) {
-					detIndex = sp + bm->K_num_detritus - bm->K_num_tot_sp;
+					detIndex = FunctGroupArray[sp].detIndex;
 
 					sample = biolbiom[sp][b][WC];
 					sampledetbiom[detIndex][WC][z][attrib_id] += sample * samplearea[bb];
@@ -457,10 +460,6 @@ void Charismatic_Attributes(MSEBoxModel *bm, FILE *ofp) {
 
 						//TODO Check with beth about changing to a round instead of a floor.
 						cage = (int) (round((chrt + v) * FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
-//						fprintf(bm->logFile, "sp = %d, chrt = %d, naa = %d, cage = %d, v = %e\n", sp, chrt, naa, cage, v);
-//
-//						fprintf(bm->logFile, "value = %e\n", ((chrt + v) * FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
-
 
 						ninsubage = nraw / nsubages;
 						Length_Age_Key(bm, z, indx, cmaxsize, lngth, cage, cmaxage, ninsubage, attrib_id);
@@ -549,7 +548,7 @@ void Charismatic_Attributes(MSEBoxModel *bm, FILE *ofp) {
 					sum = 0.0;
 					for (j = 0; j < bm->maxage; j++) {
 						agelengthkey[i][j][sp][z][attrib_id] = agebins[sp][z][j][i][attrib_id];
-
+						
 						/* Normalise so each length bin adds up to one across the ages */
 						sum += agelengthkey[i][j][sp][z][attrib_id];
 					}
@@ -846,7 +845,8 @@ void Fish_Attributes(MSEBoxModel *bm, FILE *ofp) {
 					nsubages = (int) (ceil(FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
 					for (naa = 0; naa < nsubages; naa++) {
 						/* Assume animal uniformly distributed in age class - may not be right! */
-						cage = (int) (floor((chrt + drandom(0.0, 1.0)) * FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
+						//TODO Check with beth about changing to a round instead of a floor.
+						cage = (int) (round((chrt + drandom(0.0, 1.0)) * FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
 						ninsubage = nraw / nsubages;
 						Length_Age_Key(bm, z, indx, cmaxsize, lngth, cage, cmaxage, ninsubage, attrib_id);
 
