@@ -1389,7 +1389,9 @@ static void Read_Detritus_Sediment_Food_Avail(MSEBoxModel *bm, char *fileName, x
 						}
 
 						for (b = 0; b < bm->K_num_detritus; b++) {
-							prey = b + (bm->K_num_tot_sp - bm->K_num_detritus);
+							/* Work out which detritus group we are looking at*/
+							prey = Util_Get_Detritus_Index(bm, b);
+
 							if (FunctGroupArray[guild].pSPEat[0][prey][SED] == 0 && values[b] > 0)
 								FunctGroupArray[guild].pSPEat[0][prey][SED] = values[b];
 						}
@@ -1412,7 +1414,8 @@ static void Read_Detritus_Sediment_Food_Avail(MSEBoxModel *bm, char *fileName, x
 						}
 
 						for (b = 0; b < bm->K_num_detritus; b++) {
-							prey = b + (bm->K_num_tot_sp - bm->K_num_detritus);
+							/* Work out which detritus group we are looking at*/
+							prey = Util_Get_Detritus_Index(bm, b);
 							FunctGroupArray[guild].pSPEat[cohort][prey][SED] = values[b];
 						}
 						free(values);
@@ -1425,7 +1428,8 @@ static void Read_Detritus_Sediment_Food_Avail(MSEBoxModel *bm, char *fileName, x
 					}
 
 					for (b = 0; b < bm->K_num_detritus; b++) {
-						prey = b + (bm->K_num_tot_sp - bm->K_num_detritus);
+						/* Work out which detritus group we are looking at*/
+						prey = Util_Get_Detritus_Index(bm, b);
 						FunctGroupArray[guild].pSPEat[0][prey][SED] = values[b];
 					}
 					free(values);
