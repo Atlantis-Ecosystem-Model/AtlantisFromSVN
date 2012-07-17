@@ -168,12 +168,11 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 								break;
 							case LAB_DET:
 							case REF_DET:
-
-								detIndex = sp + bm->K_num_detritus - bm->K_num_tot_sp;
+								detIndex = FunctGroupArray[sp].detIndex;
 								eatnetwk[sp+1][stage][z] = 0;
 								prodnetwk[sp+1][stage][z] = 0;
 								biomnetwk[sp+1][stage][z] = sampledetbiom[detIndex][stage][z][id] +
-										DiscardFate[detIndex][stage] * sampledetbiom[CarrionIndex + bm->K_num_detritus - bm->K_num_tot_sp][0][z][id];
+										DiscardFate[detIndex][stage] * sampledetbiom[FunctGroupArray[CarrionIndex].detIndex][0][z][id];
 								exportnetwk[sp+1][stage][z] = 0;
 								importnetwk[sp+1][stage][z] = detrit_import[(stage * 2) + detIndex][z];
 								respnetwk[sp+1][stage][z] = 0;
