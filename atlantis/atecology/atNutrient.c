@@ -8,6 +8,9 @@
  *  Added the Refractory_Detritus_ROC function to calculate the DR rate of change.
  *  Added the rest of the nutrient flux calculations.
  *
+ *  05-07-2012 Bec Gorton
+ *	Wrapped the broker linkage code in a define to simply the build process for those who don't need to link.
+ *
  *	@author Bec Gorton 20/April/2009
  *
  */
@@ -50,11 +53,20 @@ void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 				- boxLayerInfo->DetritusLost[wc_id][DRdet_id];
 
 		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][wc_id][DiagnostDR_id] = gain - loss;
-
 		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][wc_id][DiagnostDR_id] = boxLayerInfo->localWCFlux[FunctGroupArray[RefDetIndex].totNTracers[0]];
 
 		boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][gain_id] = gain + boxLayerInfo->DetritusProd[wc_id][DRdet_id];
 		boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][loss_id] = loss + boxLayerInfo->DetritusLost[wc_id][DRdet_id];
+
+#ifdef BROKER_LINK_ENABLED
+		if(do_BrokerLinkage){
+			boxLayerInfo->localWCFlux[FunctGroupArray[RefDetIndex].totNTracers[0]] +=
+				bm->linkageInterface->linkageWCDetritusFlux[bm->current_box][bm->current_layer][RefDetIndex];
+
+			boxLayerInfo->DebugFluxInfo[RefDetIndex][WC][gain_id]
+				+= bm->linkageInterface->linkageWCDetritusFlux[bm->current_box][bm->current_layer][RefDetIndex];
+		}
+#endif
 
 		break;
 	case SED:
@@ -72,12 +84,19 @@ void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 				- boxLayerInfo->DetritusLost[SED][DRdet_id];
 
 		boxLayerInfo->DebugInfo[bm->K_num_tot_sp][sed_id][DiagnostDRsed_id] = gain - loss;
-
 		boxLayerInfo->DebugInfo[bm->K_num_tot_sp + 1][sed_id][DiagnostDRsed_id] = boxLayerInfo->localSEDFlux[FunctGroupArray[RefDetIndex].totNTracers[0]];
 
 		boxLayerInfo->DebugFluxInfo[RefDetIndex][SED][gain_id] = gain + boxLayerInfo->DetritusProd[sed_id][DRdet_id];
+
 		boxLayerInfo->DebugFluxInfo[RefDetIndex][SED][loss_id] = loss + boxLayerInfo->DetritusLost[SED][DRdet_id];
 
+#ifdef BROKER_LINK_ENABLED
+		if(do_BrokerLinkage){
+			boxLayerInfo->localSEDFlux[FunctGroupArray[RefDetIndex].totNTracers[0]] +=
+				bm->linkageInterface->linkageSEDDetritusFlux[bm->current_box][bm->current_layer][RefDetIndex];
+			boxLayerInfo->DebugFluxInfo[RefDetIndex][SED][gain_id] += bm->linkageInterface->linkageSEDDetritusFlux[bm->current_box][bm->current_layer][RefDetIndex];
+		}
+#endif
 		break;
 	case EPIFAUNA:
 
@@ -140,6 +159,15 @@ void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 		boxLayerInfo->DebugFluxInfo[LabDetIndex][WC][gain_id] = boxLayerInfo->DetritusProd[wc_id][DLdet_id];
 		boxLayerInfo->DebugFluxInfo[LabDetIndex][WC][loss_id] = boxLayerInfo->DetritusLost[wc_id][DLdet_id] + loss;
 
+#ifdef BROKER_LINK_ENABLED
+		if(do_BrokerLinkage){
+			boxLayerInfo->localWCFlux[FunctGroupArray[LabDetIndex].totNTracers[0]]
+				+= bm->linkageInterface->linkageWCDetritusFlux[bm->current_box][bm->current_layer][LabDetIndex];
+			boxLayerInfo->DebugFluxInfo[LabDetIndex][WC][gain_id]
+				+= + bm->linkageInterface->linkageWCDetritusFlux[bm->current_box][bm->current_layer][LabDetIndex];
+		}
+#endif
+
 		break;
 	case SED:
 		loss = 0.0;
@@ -158,6 +186,13 @@ void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 		boxLayerInfo->DebugFluxInfo[LabDetIndex][SED][gain_id] = boxLayerInfo->DetritusProd[sed_id][DLdet_id];
 		boxLayerInfo->DebugFluxInfo[LabDetIndex][SED][loss_id] = boxLayerInfo->DetritusLost[SED][DLdet_id] + loss;
 
+#ifdef BROKER_LINK_ENABLED
+		if(do_BrokerLinkage){
+			boxLayerInfo->localSEDFlux[FunctGroupArray[LabDetIndex].totNTracers[0]] +=
+					bm->linkageInterface->linkageSEDDetritusFlux[bm->current_box][bm->current_layer][LabDetIndex];
+			boxLayerInfo->DebugFluxInfo[LabDetIndex][SED][gain_id] += bm->linkageInterface->linkageSEDDetritusFlux[bm->current_box][bm->current_layer][LabDetIndex];
+		}
+#endif
 		break;
 	case EPIFAUNA:
 		/**
@@ -204,6 +239,13 @@ void Carrion_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, BoxLa
 		boxLayerInfo->DebugFluxInfo[CarrionIndex][WC][loss_id] = FunctGroupArray[CarrionIndex].brokenDown
 				+ FunctGroupArray[CarrionIndex].preyEaten[0][WC];
 
+#ifdef BROKER_LINK_ENABLED
+		if(do_BrokerLinkage){
+			boxLayerInfo->localWCFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] += bm->linkageInterface->linkageWCDetritusFlux[bm->current_box][bm->current_layer][CarrionIndex];
+			boxLayerInfo->DebugFluxInfo[CarrionIndex][WC][gain_id] += bm->linkageInterface->linkageWCDetritusFlux[bm->current_box][bm->current_layer][CarrionIndex];
+		}
+#endif
+
 		break;
 	case SED:
 		boxLayerInfo->localSEDFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] = -FunctGroupArray[CarrionIndex].brokenDown
@@ -211,6 +253,12 @@ void Carrion_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, BoxLa
 		boxLayerInfo->DebugFluxInfo[CarrionIndex][SED][loss_id] = FunctGroupArray[CarrionIndex].brokenDown
 				+ FunctGroupArray[CarrionIndex].preyEaten[0][SED];
 
+#ifdef BROKER_LINK_ENABLED
+		if(do_BrokerLinkage){
+			boxLayerInfo->localSEDFlux[FunctGroupArray[CarrionIndex].totNTracers[0]] +=
+					bm->linkageInterface->linkageSEDDetritusFlux[bm->current_box][bm->current_layer][CarrionIndex];
+		}
+#endif
 		break;
 	case EPIFAUNA:
 		/**
