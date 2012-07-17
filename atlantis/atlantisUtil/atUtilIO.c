@@ -23,9 +23,11 @@
  28-10-2009 Bec Gorton
  Removed the readXMLArrayChecked function.
 
-
  17-09-2009 Bec Gorton
  Fixed a bug in the readkeyprm_iarray_checked function that was not checking the array size correctly.
+
+ 05-07-2012 Bec Gorton
+ Added the Util_Get_Detritus_Index function so we can grab the group index of a detritus index.
 
  *********************************************************************/
 
@@ -113,6 +115,30 @@ int Util_Get_FG_Index(MSEBoxModel *bm, char *speciesName) {
 	}
 	return -1;
 }
+
+
+/**
+ *	\brief This function will return the group index of the given
+ *	detIndex.
+ */
+
+int Util_Get_Detritus_Index(MSEBoxModel *bm, int detIndex) {
+	int index;
+
+	/* Work out which detritus group we are looking at*/
+	for(index = 0; index < bm->K_num_tot_sp; index++){
+		if (FunctGroupArray[index].isDetritus == TRUE) {
+			if(FunctGroupArray[index].detIndex == detIndex){
+				return index;
+			}
+		}
+	}
+
+	quit("Util_Get_Detritus_Index: Detritus index %d not found\n", detIndex);
+
+	return -1;
+}
+
 
 int Check_Value(char *paramString, double value, int checkType, char *typeName) {
 	double base, diff;
