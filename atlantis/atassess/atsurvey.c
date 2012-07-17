@@ -73,6 +73,7 @@
  integeration code so we can get a sampling SD.
  *********************************************************************/
 #include <stdlib.h>
+#include <string.h>
 #include <stdio.h>
 #include <ctype.h>
 #include <math.h>
@@ -229,7 +230,7 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp) {
 						cvsample[2][sp][z]++;
 					} else {
 
-						detIndex = sp + bm->K_num_detritus - bm->K_num_tot_sp;
+						detIndex = FunctGroupArray[sp].detIndex;
 						raw = biolbiom[sp][b][WC];
 						sample = Assess_Add_Error(spErrorStructure[FunctGroupArray[sp].groupType].spErrorStructureFlag, raw,
 								spErrorStructure[FunctGroupArray[sp].groupType].k_avg_Biomass[WC],
@@ -302,7 +303,7 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp) {
 			for (i = 0; i < bm->K_num_tot_sp; i++) {
 				if (FunctGroupArray[i].isVertebrate == FALSE) {
 					if (FunctGroupArray[i].isDetritus == TRUE) {
-						detIndex = i + bm->K_num_detritus - bm->K_num_tot_sp;
+						detIndex = FunctGroupArray[i].detIndex;
 						sampledetbiom[detIndex][WC][z][sample_id] /= correct_size;
 						sampledetbiom[detIndex][SED][z][sample_id] /= correct_size;
 					} else {
@@ -334,9 +335,9 @@ void InvertebrateSampling(MSEBoxModel *bm, FILE *ofp) {
 			for (i = 0; i < bm->K_num_tot_sp; i++) {
 				if (FunctGroupArray[i].isVertebrate == FALSE) {
 					if (FunctGroupArray[i].isDetritus == TRUE) {
-						detIndex = i + bm->K_num_detritus - bm->K_num_tot_sp;
-						fprintf(ofp, "sampledetbiom[%d][WC][%d]: %e\n", i, z, sampledetbiom[i][WC][z][sample_id]);
-						fprintf(ofp, "sampledetbiom[%d][SED][%d]: %e\n", i, z, sampledetbiom[i][SED][z][sample_id]);
+						detIndex = FunctGroupArray[i].detIndex;
+						fprintf(ofp, "sampledetbiom[%d][WC][%d]: %e\n", i, z, sampledetbiom[detIndex][WC][z][sample_id]);
+						fprintf(ofp, "sampledetbiom[%d][SED][%d]: %e\n", i, z, sampledetbiom[detIndex][SED][z][sample_id]);
 					} else {
 						fprintf(ofp, "samplebiom[%d][%d]: %e\n", i, z, samplebiom[i][z][sample_id]);
 					}
@@ -633,7 +634,8 @@ void CharismaticEstimates(MSEBoxModel *bm, FILE *ofp) {
 							wgt = Assess_Add_Error(flagverts, raw, k_avgweight, k_varweight);
 							lngth = Get_Length(wgt, sp);
 							Sort_Length_Weight(bm, 0, 1, sizestocknums_id, z, sp, fishery_id, lngth, 1, wgt, cmaxsize, sample_id, &ltc, ofp);
-							cage = (int) (floor((chrt + drandom(0.0, 1.0)) * FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
+							//TODO Check with beth about changing to a round instead of a floor.
+							cage = (int)(round((chrt + drandom(0.0, 1.0)) * FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
 
 							Length_Age_Key(bm, z, sp, cmaxsize, lngth, cage, cmaxage, 1, sample_id);
 
@@ -1244,7 +1246,11 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 							wgt = Assess_Add_Error(flagverts, rawwgt, k_avgweight, k_varweight);
 							lngth = Get_Length(wgt, sp);
 							Sort_Length_Weight(bm, 0, 1, sizestocknums_id, z, sp, fishery_id, lngth, 1, wgt, cmaxsize, sample_id, &ltc, ofp);
-							cage = (int) (floor((chrt + drandom(0.0, 1.0)) * FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
+							/* Assume animal uniformly distributed in age class - may not be right! */
+
+							//TODO Check with beth about changing to a round instead of a floor.
+							cage = (int) (round((chrt +  drandom(0.0, 1.0)) * FunctGroupArray[sp].speciesParams[AgeClassSize_id] + 0.5));
+
 							Length_Age_Key(bm, z, sp, cmaxsize, lngth, cage, cmaxage, 1, sample_id);
 							/* Get estimate of catchability */
 							Sort_Length_Weight(bm, 0, 2, sizeselectnums_id, z, sp, fishery_id, lngth, 1, wgt, cmaxsize, sample_id, &ltc, ofp);
