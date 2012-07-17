@@ -281,6 +281,9 @@
 //TODO: Split box model into more structs - one struct per data type.
 
 #include <atLinkModule.h>
+#ifdef BROKER_LINK_ENABLED
+	#include <atBrokerLink.h>
+#endif
 #include <atPhysicsModule.h>
 
 #define doubleINPUT  double
@@ -2746,6 +2749,7 @@ typedef struct {
 	char functionGroupIfname[BMSLEN]; /**< functional group parameter file */
 	char fisheryIfname[BMSLEN]; /**< Fishery parameter file */
 	char CLAMLinkageprmIfname[BMSLEN]; /**< The parameter file for the CLAM linkage code */
+	char brokerLinkageprmIfname[BMSLEN];
 	double clamDay;
 
 	char startfname[BMSLEN]; /**< output base name - readin from command line and
@@ -3805,6 +3809,12 @@ typedef struct {
 	//double *ConvertPRM;			   /**< parameters for linking to models like EwE - loaded from server app */
 	EwELinkStruct *eweLinkModule;
 
+#ifdef BROKER_LINK_ENABLED
+	/* Broker Linkage code */
+	LinkageInterface *linkageInterface;
+	int delayStart;
+#endif
+
 /*@}*/
 
 } MSEBoxModel;
@@ -3959,4 +3969,5 @@ void freeBMTracerInfo(MSEBoxModel *bm);
 
 
 void modelshutdown(MSEBoxModel *bm);
+void runNextTimeStep(MSEBoxModel *bm);
 
