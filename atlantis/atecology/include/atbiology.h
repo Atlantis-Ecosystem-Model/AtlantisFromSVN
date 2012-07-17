@@ -244,22 +244,3 @@ int CarrionIndex;
 double ****spPreyAvail;	/** Information about prey availbility for predators. Calculated once at the start of the model and then used in Eat() */
 char **cohortParamStrings;
 
-/**
- * Linkage arrays - use to store results of calls to other models.
- */
-
-/*
- * The additional mortality values that are used when atlantis links to other models such as EwE
- */
-double ****linkageWCMortality;
-double ****linkageSEDMortality;
-double ***linkageEPIMortality;
-
-/* The additional detritus flux values that are used to change the atlantis detritus biomass values
- * when Atlantis links with other models such as EwE
- */
-
-double ***linkageWCDetritusFlux;
-double ***linkageSEDDetritusFlux;
-
-
