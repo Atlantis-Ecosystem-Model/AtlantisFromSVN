@@ -45,6 +45,8 @@
  * 	10-05-2010 Bec Gorton
  * 	Got rid of the Ecology_Get_Species_LMort function. These calculation are now done in ParameterQ10.
  *
+ *	05-07-2012 Bec Gorton
+ *	Wrapped the broker linkage code in a define to simply the build process for those who don't need to link.
  *
  */
 
@@ -977,8 +979,13 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 				- FunctGroupArray[guild].uptakeDR;
 
 		boxLayerInfo->DebugFluxInfo[guild][habitatType][gain_id] = FunctGroupArray[guild].growth[cohort];
-		boxLayerInfo->DebugFluxInfo[guild][habitatType][loss_id] = FunctGroupArray[guild].mortality[cohort]
-				+ linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
+		boxLayerInfo->DebugFluxInfo[guild][habitatType][loss_id] = FunctGroupArray[guild].mortality[cohort];
+
+#ifdef BROKER_LINK_ENABLED
+		if(do_BrokerLinkage){
+			boxLayerInfo->DebugFluxInfo[guild][habitatType][loss_id] += bm->linkageInterface->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
+		}
+#endif
 
 		if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
 			fprintf(
