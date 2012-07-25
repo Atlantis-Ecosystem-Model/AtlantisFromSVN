@@ -35,6 +35,34 @@ char *habitatStrings[] =
 	{ "WC", "SED" };
 
 
+
+
+void createVertebrateSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
+
+	int speciesIndex;
+	char *varstr;
+	char seps[] = " ";
+
+	/* Now find the node for each group and use the appropriate value in the list */
+	for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
+
+		if (FunctGroupArray[speciesIndex].isVertebrate == TRUE) {
+			if (speciesIndex == 0)
+				varstr = strtok(valueStr, seps);
+			else
+				varstr = strtok(NULL, seps);
+
+			if (varstr == NULL) {
+				quit("ERROR: Parameter %s is not the required length in file %s. A value is required for each vertebrate group.\n", str, fileName);
+			}
+
+			/* get the species node */
+			Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, varstr);
+		}
+	}
+}
+
+
 void createVertCEPSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
 	int speciesIndex;
 	char *varstr;
@@ -397,7 +425,7 @@ void VertParamsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 	Parse_File(bm, fp, fileName, groupingNode, "Allometic_Bin_Start", "li_start", "Size (cm) of smallest size bin", "cm", XML_TYPE_FLOAT, bm->K_num_tot_sp, TRUE,
 			Init_Vert_Species_Zero_ValuesXML, createVertebrateSpeciesParam);
 
-	Parse_File(bm, fp, fileName, groupingNode, "Max_Length", "li_max", "Maximum length of each harvested group (cm) - vertebrates and invertebrates", "cm", XML_TYPE_FLOAT, 1,
+	Parse_File(bm, fp, fileName, groupingNode, "Max_Length", "li_max", "Maximum length of each harvested group (cm) - vertebrates and invertebrates", "cm", XML_TYPE_FLOAT,  bm->K_num_tot_sp,
 			TRUE, Create_Impacted_Species_XMLNodes, createImpactedSpeciesParam);
 }
 
@@ -407,13 +435,13 @@ void assessFishingSelectivityXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlD
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Selectivity", "Fishing selectivity information for each fishery", "",
 			"");
 
-	Parse_File(bm, fp, fileName, groupingNode, "Population_Half_Length", "q_lsm", "Length half the population is selected", "", XML_TYPE_FLOAT, 1, TRUE, Create_Fishery_XMLNodes,
+	Parse_File(bm, fp, fileName, groupingNode, "Population_Half_Length", "q_lsm", "Length half the population is selected", "", XML_TYPE_FLOAT, bm->K_num_fisheries, TRUE, Create_Fishery_XMLNodes,
 			createFisheriesParam);
 
-	Parse_File(bm, fp, fileName, groupingNode, "Selectivity_Spread", "q_sigma", "Spread of the selectivity curve", "", XML_TYPE_FLOAT, 1, TRUE, Create_Fishery_XMLNodes,
+	Parse_File(bm, fp, fileName, groupingNode, "Selectivity_Spread", "q_sigma", "Spread of the selectivity curve", "", XML_TYPE_FLOAT, bm->K_num_fisheries, TRUE, Create_Fishery_XMLNodes,
 			createFisheriesParam);
 
-	node = Parse_File(bm, fp, fileName, groupingNode, "Selectivity_Option", "selcurve", "flag for selectivity curve", "", XML_TYPE_FLOAT, 1, TRUE, Create_Fishery_XMLNodes,
+	node = Parse_File(bm, fp, fileName, groupingNode, "Selectivity_Option", "selcurve", "flag for selectivity curve", "", XML_TYPE_FLOAT, bm->K_num_fisheries, TRUE, Create_Fishery_XMLNodes,
 			createFisheriesParam);
 
 	lookupNode = Util_XML_Create_Lookup_Node(node);
