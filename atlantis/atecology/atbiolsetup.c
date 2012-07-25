@@ -428,6 +428,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	char convertedXMLFileName[50];
 	double totavail = 0.0;
 	int ncohort;
+	int max_stock;
 
 	/* Get and test number of tracers */
 	idum = -1;
@@ -723,6 +724,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
+	max_stock = -1;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 
@@ -757,6 +759,9 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			FunctGroupArray[sp].speciesParams[numstock_id] = FunctGroupArray[sp].speciesParams[hstockstruct_id]
 					* FunctGroupArray[sp].speciesParams[vstockstruct_id];
 
+			if(FunctGroupArray[sp].speciesParams[numstock_id] > max_stock )
+				max_stock = FunctGroupArray[sp].speciesParams[numstock_id];
+
 			/* Set stock striucture type */
 			if (FunctGroupArray[sp].speciesParams[vstockstruct_id] > 1) {
 				if (FunctGroupArray[sp].speciesParams[hstockstruct_id] > 1)
@@ -776,6 +781,10 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			FunctGroupArray[sp].speciesParams[vstockstruct_id] = 1.0;
 		}
 	}
+
+	/* Check the K_num_max_stock value */
+	if(max_stock < bm->K_num_stocks_per_sp)
+		warn("K_num_stocks_per_sp value in your run.prm file is too large. Should be %d\n", max_stock);
 
 	// Leave in - loggin data.
 	//	sp = FVB_id;
