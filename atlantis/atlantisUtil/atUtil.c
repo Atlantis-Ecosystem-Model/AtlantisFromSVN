@@ -615,7 +615,7 @@ int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int rel
 	}
 
 	if(stock_id < 0)
-					quit("Stock_id is not a valid value");
+		quit("Stock_id is not a valid value");
 
 	return stock_id;
 }
