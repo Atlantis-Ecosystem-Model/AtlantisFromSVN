@@ -46,12 +46,13 @@ void createVertebrateSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 	/* Now find the node for each group and use the appropriate value in the list */
 	for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
 
-		if (FunctGroupArray[speciesIndex].isVertebrate == TRUE) {
-			if (speciesIndex == 0)
-				varstr = strtok(valueStr, seps);
-			else
-				varstr = strtok(NULL, seps);
 
+		if (speciesIndex == 0)
+			varstr = strtok(valueStr, seps);
+		else
+			varstr = strtok(NULL, seps);
+
+		if (FunctGroupArray[speciesIndex].isVertebrate == TRUE) {
 			if (varstr == NULL) {
 				quit("ERROR: Parameter %s is not the required length in file %s. A value is required for each vertebrate group.\n", str, fileName);
 			}
