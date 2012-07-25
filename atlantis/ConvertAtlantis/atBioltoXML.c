@@ -2156,7 +2156,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 			TRUE, InitDietAvailXML, AgeDietXMLFunction);
 
 	Parse_File(bm, fp, fileName, groupingNode, "pStock", "^pSTOCK_", "Variable availability per stock. Array length of each group is the number of stocks.", "",
-			XML_TYPE_FLOATARRAY, bm->K_num_stocks_per_sp, TRUE, InitAdJuvVertSpeciesXML, pStockXMLFunction);
+			XML_TYPE_FLOATARRAY, -1, TRUE, InitAdJuvVertSpeciesXML, pStockXMLFunction);
 
 	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Catch_Opportunity",
 			"Availability of catch to opportunistic catch grazers (thieves)", "", "");
@@ -2331,7 +2331,7 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 					"KDENR",
 					"^KDENR_",
 					"Total number of new recruits for the year (used if recruit flag is set to 1)  or number produced per adult (used if recruit flag is set to 12). Array size is number of stocks for that species.",
-					"", XML_TYPE_FLOATARRAY, bm->K_num_stocks_per_sp, TRUE, Init_Age_Structured_SpeciesXML, Species_Last_XMLFunction);
+					"", XML_TYPE_FLOATARRAY, -1, TRUE, Init_Age_Structured_SpeciesXML, Species_Last_XMLFunction);
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, PP_id, "Primary production dependent recruitment", "", XML_TYPE_FLOAT, "");
 
@@ -2349,7 +2349,7 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 			"recSTOCK",
 			"^recSTOCK_",
 			"Stock specific recruitment scalars - to represent differential recruitment effectiveness for different stocks. Maybe contributing factor for regional differences in stock size, but required in calibration occassionally. If don't believe there is stock specific differences set array cell contents to 1.0",
-			"", XML_TYPE_FLOATARRAY, bm->K_num_stocks_per_sp, TRUE, Init_Vert_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+			"", XML_TYPE_FLOATARRAY, -1, TRUE, Init_Vert_Species_Zero_ValuesXML, Species_Last_XMLFunction);
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, recover_mult_id, "Recruitment modifiers to 'encourage recovery' of stocks", "", XML_TYPE_FLOAT, "1.0");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "recover_trigger", "Prop. of init. stock remaining that triggers 'encourage recovery'", "", XML_TYPE_FLOAT,
