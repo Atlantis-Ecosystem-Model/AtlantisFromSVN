@@ -101,6 +101,11 @@ void createLiveInvertsSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 		else
 			varstr = strtok(NULL, seps);
 
+		if(varstr == NULL){
+			quit("Parse Assessment File: Cannot find a value for %s in the %s array in file %s.\n", FunctGroupArray[speciesIndex].groupCode,
+					str, fileName);
+		}
+
 		if (FunctGroupArray[speciesIndex].isVertebrate == FALSE && FunctGroupArray[speciesIndex].isDetritus == FALSE) {
 			/* get the species node */
 			Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, varstr);
