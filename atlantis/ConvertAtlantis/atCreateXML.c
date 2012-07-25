@@ -115,10 +115,12 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 
 	char ch, buf[STRLEN], seps[] = " ,\t\n";
 	char *varStr;
+	char *lengthString;
 	char tempBuf[STRLEN];
 	int found = FALSE;
 	char lengthStr[100];
 	long filePosition;
+	int lengthValue;
 
 	xmlNodePtr newnode;
 	regex_t regBuffer;
@@ -159,6 +161,15 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 			/* Does it match the regular expression given */
 			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
 
+
+				/* Check the length */
+				if (length > 0){
+					lengthString = strtok(NULL, seps);
+					lengthValue = atoi(lengthString);
+					if(lengthValue != length){
+						warn("Length of attribute %s in file %s is not the required length %d\n", varStr, fileName, length);
+					}
+				}
 
 				/* Get the next line - this contains the values array */
 				//fgets(buf, STRLEN, inputFP);
