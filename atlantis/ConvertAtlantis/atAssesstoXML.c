@@ -52,11 +52,11 @@ void createVertebrateSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 		else
 			varstr = strtok(NULL, seps);
 
-		if (FunctGroupArray[speciesIndex].isVertebrate == TRUE) {
-			if (varstr == NULL) {
-				quit("ERROR: Parameter %s is not the required length in file %s. A value is required for each vertebrate group.\n", str, fileName);
-			}
+		if (varstr == NULL) {
+			quit("ERROR: Parameter %s is not the required length in file %s. A value is required for each vertebrate group.\n", str, fileName);
+		}
 
+		if (FunctGroupArray[speciesIndex].isVertebrate == TRUE) {
 			/* get the species node */
 			Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, varstr);
 		}
@@ -68,46 +68,20 @@ void createVertCEPSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 	int speciesIndex;
 	char *varstr;
 	char seps[] = " ";
-	int isFirst = TRUE;
 
 	/* Now find the node for each group and use the appropriate value in the list */
 	for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
 
-		if (FunctGroupArray[speciesIndex].isVertebrate || FunctGroupArray[speciesIndex].groupType == CEP) {
-			if (isFirst == TRUE)
-				varstr = strtok(valueStr, seps);
-			else
-				varstr = strtok(NULL, seps);
-			isFirst = FALSE;
+		if (speciesIndex == 0)
+			varstr = strtok(valueStr, seps);
+		else
+			varstr = strtok(NULL, seps);
 
-			if(varstr == NULL){
-				quit("createVertCEPSpeciesParam: Cannot find a value for %s\n", FunctGroupArray[speciesIndex].groupCode);
-			}
-			/* get the species node */
-			Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, varstr);
-		} else {
-			Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, "0.0");
+		if(varstr == NULL){
+			quit("createVertCEPSpeciesParam: Cannot find a value for %s in attribute %s\n", FunctGroupArray[speciesIndex].groupCode, str);
 		}
 
-	}
-}
-
-void createLiveInvertSpeciesParam(MSEBoxModel *bm,  xmlNodePtr parent, char *str, char *valueStr) {
-
-	int speciesIndex;
-	char *varstr;
-	char seps[] = " ";
-	int first = TRUE;
-
-	/* Now find the node for each group and use the appropriate value in the list */
-	for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++) {
-		if (FunctGroupArray[speciesIndex].isVertebrate == FALSE && FunctGroupArray[speciesIndex].isDetritus == FALSE) {
-			if (first == TRUE)
-				varstr = strtok(valueStr, seps);
-			else
-				varstr = strtok(NULL, seps);
-
-			first = FALSE;
+		if (FunctGroupArray[speciesIndex].isVertebrate || FunctGroupArray[speciesIndex].groupType == CEP) {
 			/* get the species node */
 			Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, varstr);
 		} else {
