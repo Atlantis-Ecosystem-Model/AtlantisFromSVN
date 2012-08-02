@@ -48,6 +48,9 @@
  *
  *	11-01-2011 Bec Gorton
  *	Removed doesNodeExist and updated function names.
+ *
+ *	02-08-2012 Bec Gorton
+ *  Added the Util_XML_Read_Array_String function so we can read in the list of additional tracers.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -1304,6 +1307,49 @@ int Util_XML_Read_Array_Double(int type, char *fileName, char *errorPath, xmlNod
 	free(values);
 	return TRUE;
 }
+
+
+/**
+ * \brief Read in string array.
+ *
+ */
+int Util_XML_Read_Array_String(int type, char *fileName, char *errorPath, xmlNodePtr parent, int entry_type, char *key, char ***p, int size) {
+	xmlNodePtr attributeNode;
+	char *values;
+	char xpath[1000];
+	char seps[] = " ";
+	int i;
+	char *varStr;
+
+	*p = (char **) c_alloc2d(STRLEN, size);
+
+	sprintf(xpath, "%s/%s", errorPath, key);
+
+	attributeNode = Util_XML_Get_Node(type, parent, key);
+	if (attributeNode == NULL) {
+		return FALSE;
+	}
+
+	values = Util_XML_Get_Node_Value_String(type, attributeNode);
+	if (values == NULL) {
+		return FALSE;
+	}
+
+	// Read the data into a temp array.
+	for (i = 0; i < size; ++i) {
+		if (i == 0)
+			// Get the first token in the line.
+			varStr = strtok(values, seps);
+		else
+			// Get the first token in the line.
+			varStr = strtok(NULL, seps);
+
+		strcpy((*p)[i], varStr);
+	}
+	free(values);
+	return TRUE;
+}
+
 
 int Util_XML_Get_Param_Index(SpeciesParamStruct array[], int size, int paramID) {
 	int index;

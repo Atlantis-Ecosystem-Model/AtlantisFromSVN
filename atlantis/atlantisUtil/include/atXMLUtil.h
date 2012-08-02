@@ -11,6 +11,9 @@
  *  29-01-2010 Bec Gorton
  *  Moved the SpeciesParamStruct into this header file.
  *
+ *  02-08-2012 Bec Gorton
+ *  Added the Util_XML_Read_Array_String function so we can read in the list of additional tracers.
+ *
  */
 
 #ifndef ATXMLUTIL_H_
@@ -130,6 +133,7 @@ xmlNodePtr Util_XML_Create_Node_Next_Line(FILE *infile, char *fileName, xmlNodeP
 
 int Util_XML_Read_Array_Integer(int type, char *fileName, xmlNodePtr parent, int entry_type, char *key, int **p, int size);
 int Util_XML_Read_Array_Double(int type, char *fileName, char *errorPath, xmlNodePtr parent, int entry_type, char *key, double **p, int size);
+int Util_XML_Read_Array_String(int type, char *fileName, char *errorPath, xmlNodePtr parent, int entry_type, char *key, char ***p, int size);
 
 void Util_XML_Set_Node_Property(xmlNodePtr attributeNode, char *attributeName, char *attributeValue);
 void Util_XML_Add_Node_Property(xmlNodePtr attributeNode, char *attributeName, char *attributeValue);
