@@ -56,6 +56,9 @@ void d_free6longd(long double ******pppppp);
 
 
 /* Memory handling routines */
+// Adding in a defined value so we can work out whick version of Atlantis people are using. Fixes issues in outputSplitter if people are using these libs
+// instead of the old ones.
+#define _ATLANTIS2_LIBS
 double *****d_alloc5d(long n1, long n2, long n3, long n4, long n5);
 double ******d_alloc6d(long n1, long n2, long n3, long n4, long n5, long n6);
 void d_free5d(double *****ppppp);
