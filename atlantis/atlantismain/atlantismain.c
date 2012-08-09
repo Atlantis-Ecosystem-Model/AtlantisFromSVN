@@ -1579,10 +1579,16 @@ FILE *checkLogFileSize(FILE *llogfp, MSEBoxModel *bm) {
 
 	struct stat buffer;
 	FILE *fp;
+	char fname[STRLEN];
+
+	sprintf(fname, "%s%s", bm->destFolder, bm->logFileName);
 
 	/* Might need to close the file and then open it after we have checked its size */
 	/* Check the size of the diff file. */
-	stat(bm->logFileName, &buffer);
+	if(stat(fname, &buffer) < 0){
+		quit("Unable to get information about file %s\n", fname);
+	}
+
 	if (buffer.st_size > MAX_LOG_FILE_SIZE) {
 
 		fflush(llogfp);
