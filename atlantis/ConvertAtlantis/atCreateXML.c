@@ -119,8 +119,11 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 	char tempBuf[STRLEN];
 	int found = FALSE;
 	char lengthStr[100];
-	long filePosition;
 	int lengthValue;
+
+#ifdef CHECK_DUPS
+	long filePosition;
+#endif
 
 	xmlNodePtr newnode;
 	regex_t regBuffer;
