@@ -185,6 +185,8 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 				fp(bm, fileName, newnode, varStr, buf);
 				found = TRUE;
 
+				/* Preprocessor that will check for duplicate values in the input file. Makes loading files lots slower */
+#ifdef CHECK_DUPS
 				/* Store the current file pointer */
 				filePosition = ftell(inputFP);
 				/* Check we don't have any duplicate entries */
@@ -194,6 +196,7 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 					abort();
 				}
 				fseek(inputFP, filePosition, SEEK_SET);
+#endif
 			}
 		}
 	}
