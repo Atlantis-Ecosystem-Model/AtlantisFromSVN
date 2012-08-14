@@ -1614,7 +1614,7 @@ void speciesXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNod
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "FunctionalGroupFlags", "", "", "");
 
 	/* Create the species param nodes */
-	Create_Species_ParamXML(bm, fileName, fp, groupingNode, flag_id, "Groups functioning", "", XML_TYPE_BOOLEAN,"");
+	//Create_Species_ParamXML(bm, fileName, fp, groupingNode, flag_id, "Groups functioning", "", XML_TYPE_BOOLEAN,"");
 	Create_Species_ParamXML(
 			bm,
 			fileName,
@@ -2571,7 +2571,7 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 	LIBXML_TEST_VERSION
 
 	if ((fp = fopen(fileName, "rt")) == NULL) {
-		quit("Cannot open biological input file. \n");
+		quit("Cannot open biological input file %s. \n", fileName);
 	}
 
 	doc = xmlNewDoc((unsigned char *) "1.0");
