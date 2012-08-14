@@ -44,6 +44,20 @@
 
 void parseProjectionString(MSEBoxModel *bm, FILE *fp);
 
+static void CopyBGMFile(MSEBoxModel *bm, char *name){
+
+	char str[STRLEN];
+
+	if(strlen(bm->destFolder) < 0){
+	#ifdef WIN32
+		sprintf(str, "copy %s %s", name, bm->destFolder);
+	#else
+		sprintf(str, "cp %s %s", name, bm->destFolder);
+	#endif
+		system(str);
+	}
+}
+
 /*******************************************************************//**
  * \brief Read in the model box geometry.
  *
@@ -83,7 +97,8 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
     int i = 0;
     FILE *fp;
 
-
+    /* Copy bgm file to destination folder */
+    CopyBGMFile(bm, name);
     /* open the file */
     if( (fp=fopen(name,"r")) == NULL )
 		quit("readMSEBoxModelGeom: Can't open %s\n",name);
