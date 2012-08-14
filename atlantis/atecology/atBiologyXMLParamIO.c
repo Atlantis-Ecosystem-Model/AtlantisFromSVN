@@ -429,9 +429,10 @@ static void Read_Setup_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 
 static void Read_Group_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	int index, guild, value;
-	int shouldQuit = 0;
-	xmlNodePtr attributeGroupNode, attributeGroup;
+	//int index, guild, value;
+	//int shouldQuit = 0;
+	xmlNodePtr attributeGroupNode;
+	//xmlNodePtr attributeGroup;
 
 	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "FunctionalGroupFlags");
 	if (attributeGroupNode == NULL)
@@ -455,6 +456,7 @@ static void Read_Group_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 
 	/* Do a check that we have the correct groups active */
 
+	/*
 	index = Util_XML_Get_Param_Index(speciesParamStructArray, tot_prms, flag_id);
 
 	if (verbose > 1)
@@ -476,6 +478,7 @@ static void Read_Group_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 		if(shouldQuit)
 			quit("Groups are on/off when they shouldn't be.");
 	}
+	*/
 
 	//Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flag_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flag_lim_id);
