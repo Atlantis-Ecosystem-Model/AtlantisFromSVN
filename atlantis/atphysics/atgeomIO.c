@@ -48,8 +48,8 @@ static void CopyBGMFile(MSEBoxModel *bm, char *name){
 
 	char str[STRLEN];
 
-	if(strlen(bm->destFolder) < 0){
-	#ifdef WIN32
+	if(strlen(bm->destFolder) > 0){
+	#ifdef _WIN32
 		sprintf(str, "copy %s %s", name, bm->destFolder);
 	#else
 		sprintf(str, "cp %s %s", name, bm->destFolder);
