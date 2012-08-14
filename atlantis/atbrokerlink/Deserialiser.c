@@ -45,6 +45,7 @@ Message *Deserialise_Message(MSEBoxModel *bm, LinkageInterface *interface, Messa
 	Message *response = NULL;
 	double *data;
 	unsigned int i;
+	int halt;
 
 	// Unpack the message using protobuf-c.
 	request = requests__request__unpack(NULL, message->size, message->bytes);
@@ -70,7 +71,7 @@ Message *Deserialise_Message(MSEBoxModel *bm, LinkageInterface *interface, Messa
 		/* Model run next timestep */
 		Deserialiser_RunNextTimestep(request);
 
-		Link_RunNextTimeStep(bm);
+		halt = Link_RunNextTimeStep(bm);
 
 		/* Run model timestep */
 		response = Serialise_Boolean_Response(TRUE);

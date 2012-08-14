@@ -36,8 +36,7 @@ int Link_SetTime(MSEBoxModel *bm, double t) {
 int Link_RunNextTimeStep(MSEBoxModel *bm) {
 
 	/* Run the next time step */
-	runNextTimeStep(bm);
-	return TRUE;
+	return runNextTimeStep(bm);
 }
 
 /**
