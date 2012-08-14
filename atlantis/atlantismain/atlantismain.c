@@ -172,8 +172,8 @@ int not_tracking_flux;
 int do_BrokerLinkage = 0;	/* Link with the broker */
 
 
-void runNextTimeStep(MSEBoxModel *bm){
-	int b, halt;
+int runNextTimeStep(MSEBoxModel *bm){
+	int b, halt = 0;
 	double dtscale = 0;
 	char keystrname[BMSLEN];
 
@@ -433,6 +433,7 @@ void runNextTimeStep(MSEBoxModel *bm){
 		fclose(haltfp);
 
 	logfp = checkLogFileSize(logfp, bm);
+	return halt;
 }
 /****************************************************************************
  Main run routine
@@ -494,7 +495,7 @@ int main(int argc, char *argv[]) {
 	}else{
 		/* Loop for each time step */
 		while (!killed && (bm.t < bm.tstop) && !halt) {
-			runNextTimeStep(&bm);
+			halt = runNextTimeStep(&bm);
 		}
 	}
 

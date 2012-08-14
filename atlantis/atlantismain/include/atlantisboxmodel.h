@@ -3969,5 +3969,5 @@ void freeBMTracerInfo(MSEBoxModel *bm);
 
 
 void modelshutdown(MSEBoxModel *bm);
-void runNextTimeStep(MSEBoxModel *bm);
+int runNextTimeStep(MSEBoxModel *bm);
 
