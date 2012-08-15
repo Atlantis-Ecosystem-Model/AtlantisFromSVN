@@ -1396,7 +1396,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								} else {
 
 									if ((roc[ij][n] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id])) {
-										newden[sp][n][k][ij] = spawnmove * vertdistrib * boxden[ij][n];
+										newden[sp][n][k][ij] = spawnmove * boxden[ij][n];
 									} else {
 										newden[sp][n][k][ij] = spawnmove * leftden[sp][n] * roc[ij][n] / (totroc[n] + small_num);
 
