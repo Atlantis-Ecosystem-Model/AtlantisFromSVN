@@ -1214,7 +1214,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 											else
 												//spawnmove = bm->HowFar *(bm->distribVERT[ij][0][0][sp] - bm->distribVERT[ij][qrt][0][sp])
 												//	+ bm->distribVERT[ij][qrt][0][sp];
-												spawnmove = bm->HowFar *(bm->distrib[ij][0][0][sp] - bm->distrib[ij][qrt][0][sp])
+												spawnmove = bm->HowFar * (bm->distrib[ij][0][0][sp] - bm->distrib[ij][qrt][0][sp])
 													+ bm->distrib[ij][qrt][0][sp];
 										} else {
 											/* If case where use perscribed spawning movement in spawning season and juvenile
@@ -1235,7 +1235,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 											else
 											//	spawnmove = bm->HowFar *(bm->distribVERT[ij][0][1][sp] - bm->distribVERT[ij][qrt][1][sp])
 											//		+ bm->distribVERT[ij][qrt][1][sp];
-												spawnmove = bm->HowFar *(bm->distrib[ij][0][1][sp] - bm->distrib[ij][qrt][1][sp])
+												spawnmove = bm->HowFar * (bm->distrib[ij][0][1][sp] - bm->distrib[ij][qrt][1][sp])
 													+ bm->distrib[ij][qrt][1][sp];
 										} else if(!sp_feed_while_spawn && !sp_spawn_now) {
 											/* Not spawning and using case where use forage only in non-spawning period,
@@ -1250,11 +1250,15 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									until mature have the juveniles stay with mother via
 									basing their allocation on that of the older age group(s) */
 									if( (flagmother > 0) && (n < age_mat) )
-										newden[sp][n][k][ij] = spawnmove * vertdistrib * roc[ij][age_mat] / (totroc[age_mat] + small_num);
+										newden[sp][n][k][ij] = spawnmove * roc[ij][age_mat] / (totroc[age_mat] + small_num);
 									else
-										newden[sp][n][k][ij] = spawnmove * vertdistrib * roc[ij][n] / (totroc[n] + small_num);
-									newden[sp][n][k][ij] = max(1.0,(spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
+										newden[sp][n][k][ij] = spawnmove * roc[ij][n] / (totroc[n] + small_num);
+
+									// This needs to be a minimum (so never goes negative), but we need to multiply with vertdistrib AFTER this
+									// step so that distinguish horizontal and vertical movement limitations
+									newden[sp][n][k][ij] = min(1.0,(spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
 										+ currentden[sp][n][k][ij];
+									newden[sp][n][k][ij] *= vertdistrib;
 
 									/*
 									if((sp == REP_id) && (n == 9)){
@@ -1291,18 +1295,26 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									Also use averaged sized individual for comparison purposes */
 									if( (flagmother > 0) && (n < age_mat) ){
 										if((roc[ij][age_mat] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id]))
-											newden[sp][n][k][ij] = spawnmove * vertdistrib * boxden[ij][n];
+											newden[sp][n][k][ij] = spawnmove * boxden[ij][n];
 										else {
-											newden[sp][n][k][ij] = spawnmove * vertdistrib * leftden[sp][n] * roc[ij][age_mat] / (totroc[age_mat] + small_num);
-											newden[sp][n][k][ij] = max(1.0,(spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
-												+ currentden[sp][n][k][ij];
+											newden[sp][n][k][ij] = spawnmove * leftden[sp][n] * roc[ij][age_mat] / (totroc[age_mat] + small_num);
+
+											// This needs to be a minimum (so never goes negative), but we need to multiply with vertdistrib AFTER this
+											// step so that distinguish horizontal and vertical movement limitations
+											newden[sp][n][k][ij] = min(1.0,(spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
+													+ currentden[sp][n][k][ij];
+											newden[sp][n][k][ij] *= vertdistrib;
 										}
 									} else {
 										if((roc[ij][n] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id]))
-											newden[sp][n][k][ij] = spawnmove * vertdistrib * boxden[ij][n];
+											newden[sp][n][k][ij] = spawnmove * boxden[ij][n];
 										else {
-											newden[sp][n][k][ij] = spawnmove * vertdistrib * leftden[sp][n] * roc[ij][n] / (totroc[n] + small_num);
-											newden[sp][n][k][ij] = max(1.0,(spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij]) + currentden[sp][n][k][ij];
+											newden[sp][n][k][ij] = spawnmove * leftden[sp][n] * roc[ij][n] / (totroc[n] + small_num);
+
+											// This needs to be a minimum (so never goes negative), but we need to multiply with vertdistrib AFTER this
+											// step so that distinguish horizontal and vertical movement limitations
+											newden[sp][n][k][ij] = min(1.0,(spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij]) + currentden[sp][n][k][ij];
+											newden[sp][n][k][ij] *= vertdistrib;
 										}
 									}
 									break;
