@@ -1338,13 +1338,15 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								 until mature have the juveniles stay with mother via
 								 basing their allocation on that of the older age group(s) */
 								if ((flagmother > 0) && (n < age_mat)){
-									newden[sp][n][k][ij] = spawnmove * vertdistrib * roc[ij][age_mat] / (totroc[age_mat] + small_num);
+									newden[sp][n][k][ij] = spawnmove * roc[ij][age_mat] / (totroc[age_mat] + small_num);
 								}else{
-									newden[sp][n][k][ij] = spawnmove * vertdistrib * roc[ij][n] / (totroc[n] + small_num);
+									newden[sp][n][k][ij] = spawnmove * roc[ij][n] / (totroc[n] + small_num);
 								}
-								//BEC CHANGE
-								newden[sp][n][k][ij] = max(1.0, (spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
-																		+ currentden[sp][n][k][ij];
+								// This needs to be a minimum (so never goes negative), but we need to multiply with vertdistrib AFTER this
+								// step so that distinguish horizontal and vertical movement limitations
+								newden[sp][n][k][ij] = min(1.0, (spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
+															+ currentden[sp][n][k][ij];
+								newden[sp][n][k][ij] *= vertdistrib;
 
 								if(newden[sp][n][k][ij]  < 0){
 									printf("Error in Ecology_Total_Verts_And_Migration\n");
@@ -1381,21 +1383,28 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								if ((flagmother > 0) && (n < age_mat)) {
 
 									if ((roc[ij][age_mat] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id]))
-										newden[sp][n][k][ij] = spawnmove * vertdistrib * boxden[ij][n];
+										newden[sp][n][k][ij] = spawnmove * boxden[ij][n];
 									else {
-										newden[sp][n][k][ij] = spawnmove * vertdistrib * leftden[sp][n] * roc[ij][age_mat] / (totroc[age_mat] + small_num);
-										newden[sp][n][k][ij] = max(1.0, (spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
+										newden[sp][n][k][ij] = spawnmove * leftden[sp][n] * roc[ij][age_mat] / (totroc[age_mat] + small_num);
+
+										// This needs to be a minimum (so never goes negative), but we need to multiply with vertdistrib AFTER this
+										// step so that distinguish horizontal and vertical movement limitations
+										newden[sp][n][k][ij] = min(1.0, (spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
 												+ currentden[sp][n][k][ij];
+										newden[sp][n][k][ij] *= vertdistrib;
 									}
 								} else {
 
 									if ((roc[ij][n] / roc_wgt) > (k_roc_food * VERTinfo[sp][n][SN_id])) {
 										newden[sp][n][k][ij] = spawnmove * vertdistrib * boxden[ij][n];
 									} else {
+										newden[sp][n][k][ij] = spawnmove * leftden[sp][n] * roc[ij][n] / (totroc[n] + small_num);
 
-										newden[sp][n][k][ij] = spawnmove * vertdistrib * leftden[sp][n] * roc[ij][n] / (totroc[n] + small_num);
-										newden[sp][n][k][ij] = max(1.0, (spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
+										// This needs to be a minimum (so never goes negative), but we need to multiply with vertdistrib AFTER this
+										// step so that distinguish horizontal and vertical movement limitations
+										newden[sp][n][k][ij] = min(1.0, (spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
 												+ currentden[sp][n][k][ij];
+										newden[sp][n][k][ij] *= vertdistrib;
 									}
 								}
 

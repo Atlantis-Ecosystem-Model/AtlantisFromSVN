@@ -1266,6 +1266,8 @@ double Allocate_Immediate_Effort(MSEBoxModel *bm, int fishery_id, int ij, int fl
 		mEff_a = bm->FISHERYprms[fishery_id][mEff_a_id];
 		mEff_offset = bm->FISHERYprms[fishery_id][mEff_offset_id];
 		tempFCpressure = mEff_max / (1.0 + exp(-mEff_a * bm->TempCPUE[ij][fishery_id])) - mEff_offset;
+
+		// TODO: This should perhaps be a min() not max()
 		FCpressure = max(1.0,(bm->Speed_boat * bm->dt / bm->width)) * (tempFCpressure - bm->OldEffort[ij][fishery_id]) + bm->OldEffort[ij][fishery_id];
 		break;
 	case dist_effort: /* Fleet dynamics model based on - distance to port considered in the calculations */
