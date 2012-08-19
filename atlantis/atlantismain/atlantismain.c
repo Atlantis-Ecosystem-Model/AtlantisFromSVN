@@ -669,6 +669,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 			case 'd': /* Destination folder */
 				if( argc < 2 ) Util_Usage();
 				strncpy(bm->destFolder, *++argv,BMSLEN);
+				trim(bm->destFolder);
 				strcat(bm->destFolder, FOLDER_SEP);
 
 				/* Make the output folder */
@@ -786,7 +787,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	readBMTracerInfo(fid, bm);
 	readBMEpiInfo(fid, bm);
 
-	/* Read in the functional group parameters */
+	/* Read in the functional group parameters. Need to have read in the number of layers and boxes to allocate arrays
+	 * or the correct size.
+	 */
 	if (Util_Read_Functional_Group_XML(bm, bm->functionGroupIfname, logfp) == FALSE)
 		quit("Failed to find functional group file\n");
 

@@ -2207,6 +2207,7 @@ typedef struct {
 	int dissol; /**< flag => dissolved */
 	int partic; /**< flag => particulate */
 	int flagid; /**< flag indicating whether sensitive group is active */
+	int isUsed;
 	/*@}*/
 
 	/**@name
@@ -3073,13 +3074,10 @@ typedef struct {
 	int K_num_bed_types; /**< Total number of seabed types in the model */
 	int K_num_cover_types; /**< Total number of benthic habitat (cover) types in the model */
 	int K_num_max_cohort; /**< The maximum number of cohorts in the model */
-	//int K_num_invmig; /**< Total number of invertebrate migrant groups in the model */
 	int K_num_migout; /**< Total number of migrant groups in the model */
 	int K_num_tot_sp; /**< Total number of groups in the model with no juvenile invertebrates */
 	int K_num_vert_sp; /**< Total number of vertebrate groups in the model */
 	int K_num_stocks_per_sp; /**< Maximum number of stocks per vertebrate group in the model */
-	//int K_num_invert; /**< Total number of invertebrate groups in the model */
-	//int K_num_invcohorts; /**< Total number of invertebrate cohorts for age structured
 	// invertebrates like cephalopods and prawns */
 	int K_num_physiochem; /**<Total number of physiochemical properties */
 	int K_num_homerange; /**< Total number of home ranges */
@@ -3271,11 +3269,7 @@ typedef struct {
 	double Speed_recboat; /* Speed of recreational fishing boats */
 
 	int K_num_fisheries; /* Maximum number of fisheries in the model */
-	//int K_num_subfleet; /* Maximum number of subfleets (vessel types) in the model */
 	int K_max_num_subfleet;
-	//int K_num_impacted_sp;  /* Maximum number of groups impacted by fishing directly or indirectly */
-	//int	K_num_fished_sp;    /* Maximum number of groups directly impacted by fisheries */
-	//int	K_num_fishedtac_sp; /* Maximum number of groups under a TAC in the model */
 	int K_max_num_zoning; /* Maximum number of fisheries zonings in the model */
 	int K_num_basket; /* Maximum number of groups in a basket or companion quota in the model */
 	int K_num_catchqueue; /* Length of the catch queue in days for use in running average of
