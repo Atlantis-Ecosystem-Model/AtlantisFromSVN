@@ -53,7 +53,7 @@ void createVertebrateSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 			varstr = strtok(NULL, seps);
 
 		if (varstr == NULL) {
-			quit("ERROR: Parameter %s is not the required length in file %s. A value is required for each vertebrate group.\n", str, fileName);
+			quit("ERROR: Parameter %s is not the required length in file %s. A value is required for each group.\n", str, fileName);
 		}
 
 		if (FunctGroupArray[speciesIndex].isVertebrate == TRUE) {
