@@ -2797,8 +2797,8 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 		Print_Eat_Diagnostics(bm, llogfp, 0, epi_id, 1);
 	}
 
-	if (!(_finite(boxLayerInfo->localWCFlux[NH3_i])) || !(_finite(boxLayerInfo->localSEDFlux[NH3_i])) || !(_finite(
-			boxLayerInfo->localSEDFlux[FunctGroupArray[SedBactIndex].totNTracers[0]]))) {
+	if (!(_finite(boxLayerInfo->localWCFlux[NH3_i])) || !(_finite(boxLayerInfo->localSEDFlux[NH3_i])) || (FunctGroupArray[SedBactIndex].speciesParams[flag_id] && !(_finite(
+			boxLayerInfo->localSEDFlux[FunctGroupArray[SedBactIndex].totNTracers[0]])))) {
 		/* Check diagnostic terms */
 		Call_Diagnostics(bm, boxLayerInfo, EPIFAUNA, llogfp, 1);
 
