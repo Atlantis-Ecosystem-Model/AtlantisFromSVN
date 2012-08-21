@@ -938,6 +938,7 @@ void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo
 	double biomass, avail, corrected_avail;
 	int prey;
 
+	*avail_BB = 0;
 	if (KDEP_sp < O2depth)
 		depth_scalar = (O2depth - KDEP_sp) / (O2depth + small_num);
 	else
@@ -1812,7 +1813,6 @@ void Calculate_SedBact_Scale(MSEBoxModel *bm, HABITAT_TYPES habitatType, BoxLaye
 	double BB, O2, DLsed, DRsed, hO_BB;
 	int flag_sp = (int) (FunctGroupArray[SedBactIndex].speciesParams[flag_id]);
 
-	BB = boxLayerInfo->localSEDTracers[FunctGroupArray[SedBactIndex].totNTracers[0]];
 	if (habitatType == SED) {
 		O2 = boxLayerInfo->localSEDTracers[Oxygen_i];
 		DLsed = 1.0;
@@ -1823,6 +1823,8 @@ void Calculate_SedBact_Scale(MSEBoxModel *bm, HABITAT_TYPES habitatType, BoxLaye
 		DRsed = boxLayerInfo->localSEDTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
 	}
 	if (flag_sp) {
+		BB = boxLayerInfo->localSEDTracers[FunctGroupArray[SedBactIndex].totNTracers[0]];
+
 		hO_BB = Oxygen(1, O2, 0.0, 0.0, FunctGroupArray[SedBactIndex].speciesParams[mD_id]);
 		boxLayerInfo->BB_DL = BB * Bact_stim * XBB_DL * hO_BB / (Bact_stim * XBB_DL * DLsed * hO_BB + Bact_stim * XBB_DR * DRsed * hO_BB + small_num);
 		boxLayerInfo->BB_DR = BB * Bact_stim * XBB_DR * hO_BB / (Bact_stim * XBB_DL * DLsed * hO_BB + Bact_stim * XBB_DR * DRsed * hO_BB + small_num);
