@@ -128,14 +128,14 @@ void nz_from_nomdz(MSEBoxModel *bm)
 			totdz += bp->dz[k];
 			totnomdz += bm->nom_dz[b][k];
 		}
-		if(totdz > (- 1.0 * bp->botz)){
+		if(fabs(totdz - (- 1.0 * bp->botz)) > buffer_rounding){
 			diff = totdz - (- 1.0 * bp->botz);
 
 			warn("Sum of dz (%e) in box %d is greater than botz (%e) for that box in bgm file. Difference = %e - correct and retry\n", totdz, b, - 1.0 * bp->botz, diff);
 			fprintf(bm->logFile, "WARNING - Sum of dz (%e) in box %d is greater than botz (%e) for that box in bgm file. Difference = %e - correct and retry\n", totdz, b, - 1.0 * bp->botz, diff);
 
 		}
-		if(totnomdz > (- 1.0 * bp->botz)){
+		if(fabs(totnomdz - (- 1.0 * bp->botz)) > buffer_rounding){
 			warn("Sum of nominal_dz (%e) in box %d is greater than botz (%e) for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", totnomdz, b, - 1.0 * bp->botz);
 			fprintf(bm->logFile, "WARNING - Sum of nominal_dz (%e) in box %d is greater than botz (%e) for that box in bgm file - this will impact number of layers calculated for the box - correct and retry\n", totnomdz, b, - 1.0 * bp->botz);
 		}
