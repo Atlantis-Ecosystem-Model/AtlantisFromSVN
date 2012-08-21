@@ -1791,18 +1791,19 @@ void Calculate_PelagicBact_Scale(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo) 
 	double PB, DR, DL;
 	int flag_sp = (int) (FunctGroupArray[pelagicBactIndex].speciesParams[flag_id]);
 
-	DL = boxLayerInfo->localWCTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
-	DR = boxLayerInfo->localWCTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
-	PB = boxLayerInfo->localWCTracers[FunctGroupArray[pelagicBactIndex].totNTracers[0]];
 
 	if (flag_sp) {
+
+		DL = boxLayerInfo->localWCTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
+		DR = boxLayerInfo->localWCTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
+		PB = boxLayerInfo->localWCTracers[FunctGroupArray[pelagicBactIndex].totNTracers[0]];
+
 		boxLayerInfo->PB_DL = PB * XPB_DL * DL / (XPB_DL * DL + XPB_DR * DR + small_num);
 		boxLayerInfo->PB_DR = PB * XPB_DR * DR / (XPB_DL * DL + XPB_DR * DR + small_num);
 	} else {
 		boxLayerInfo->PB_DL = 0.0;
 		boxLayerInfo->PB_DR = 0.0;
 	}
-
 }
 /**
  *	\brief Sediment Bacteria partitioning
