@@ -1268,6 +1268,13 @@ double *Parse_Into_Array(char *fileName, char *paramName, char *valueStr, int si
 			lastval = val;
 		}
 	}
+	/* Check we don't have more values than we should */
+	if(varStr != NULL){
+		varStr = strtok(NULL, seps);
+		if(varStr != NULL){
+			warn("Parse_Into_Array: Additional values in parameter %s. Array length should be %d.\n", paramName, size);
+		}
+	}
 
 	//free(valueStr);
 	free(valueCopy);
