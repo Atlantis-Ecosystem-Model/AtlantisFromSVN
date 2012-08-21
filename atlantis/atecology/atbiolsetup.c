@@ -1076,6 +1076,8 @@ void Set_Tracer_Index(MSEBoxModel* bm, FILE *llogfp) {
 	for (ij = 0; ij < nTrSize; ij++) {
 		id = trIndex(bm->tinfo, bm->ntracer, trnamelist[ij].name);
 
+		bm->tinfo[id].isUsed = TRUE;
+
 		if (id < 0)
 			quit("Set_Tracer_Index: Can't find tracer %d, variable %s\n", ij, trnamelist[ij].name);
 		*(trnamelist[ij].index) = id;
@@ -1384,7 +1386,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 								/**/
 								if (bm->debug && ((bm->debug > debug_stock) && ((sp == bm->which_check) || (sp > bm->K_num_tot_sp)))) {
-									fprintf(llogfp, "%s box%d-%d, SN-%d: %e RN-%d %e DEN-%d %e\n", FunctGroupArray[sp].groupCode, ij, k, n,
+									fprintf(llogfp, "%s:%d box%d-%d, SN-%d: %e RN-%d %e DEN-%d %e\n", FunctGroupArray[sp].groupCode, n, ij, k, n,
 											bm->boxes[ij].tr[k][sn], n, bm->boxes[ij].tr[k][rn], n, bm->boxes[ij].tr[k][den]);
 								}
 								/**/
@@ -1738,8 +1740,10 @@ void Free_Biol_Param_Arrays(MSEBoxModel *bm) {
 	if (verbose > 1)
 		printf("Freeing vertTchange_multi and vertSchange_multi\n");
 
-	free1d(vertTchange_multi);
-	free1d(vertSchange_multi);
+	if(bm->flagtempchange)
+		free1d(vertTchange_multi);
+	if(bm->flagsaltchange)
+		free1d(vertSchange_multi);
 
 	if (verbose > 1)
 		printf("Freeing regIDi\n");
@@ -1866,7 +1870,7 @@ void Ecology_Free(MSEBoxModel *bm) {
 	free2d(roc);
 	free3d(shiftVERT);
 
-	if (Schange_max_num > 0)
+	if(bm->flagsaltchange)
 		free2d(Schange);
 	i_free1d(shiftVERTON);
 	free1d(sizeMinMax);
@@ -1877,14 +1881,16 @@ void Ecology_Free(MSEBoxModel *bm) {
 	i_free2d(starve_vert);
 	free2d(stock_prop);
 	free2d(sumSTOCK);
-	free2d(Tchange);
+	if(bm->flagtempchange)
+		free2d(Tchange);
 	free2d(tempdistrib);
 	free2d(totden);
 
 	free2d(totrecruit);
 	free1d(tot_SSB);
 	free2d(tot_yoy);
-	free3d(Vchange);
+	if(Vchange_max_num > 0)
+		free3d(Vchange);
 	i_free1d(Wrap);
 	i_free1d(WrapOld);
 
@@ -2059,8 +2065,6 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	bm->reg_prop = Util_Alloc_Init_2D_Double(bm->K_num_reg, ntotsp + 1, 0.0);
 	roc = Util_Alloc_Init_2D_Double(ncohorts, ncells, 0.0);
 
-	//	if(Schange_max_num > 0)
-	//		Schange = (double **)alloc2d(3, Schange_max_num);
 	shiftVERT = Util_Alloc_Init_3D_Double(3, ncohorts, bm->K_num_tot_sp, 0.0);
 	shiftVERTON = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	sizeMinMax = Util_Alloc_Init_1D_Double(4, 0.0);
@@ -2087,7 +2091,8 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	tot_yoy = (double **) alloc2d(nstock, bm->K_num_tot_sp);
 	//totroc = Util_Alloc_Init_1D_Double(ncohorts, 0.0);
 
-	Vchange = (double ***) alloc3d(2, bm->wcnz, Vchange_max_num);
+	if(Vchange_max_num > 0)
+		Vchange = (double ***) alloc3d(2, bm->wcnz, Vchange_max_num);
 
 	Wrap = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	WrapOld = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
