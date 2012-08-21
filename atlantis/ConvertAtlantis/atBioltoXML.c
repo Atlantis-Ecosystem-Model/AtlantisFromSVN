@@ -1633,7 +1633,9 @@ void speciesXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNod
 
 void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 
+	int changeActive;
 	xmlNodePtr childGoupingNode, groupingNode;
+	xmlNodePtr attributeNode, groupAttribute;
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "PhysicalChemical", "Physical and chemical parameters", "", "");
 	childGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Bioturbation", "Bioturbation", "", "");
@@ -1712,27 +1714,41 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDoc
 
 	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "Q10", "Exponent in temperature effect on rate parameters", "", XML_TYPE_FLOAT, "2.0");
 
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "Tchange_max_num", "Number of changes in average base temperature", "", XML_TYPE_INTEGER, "1");
+	/* These are only read in if the readin_popratio flag is true */
+	groupAttribute = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "PhysicalLimitation");
+	if (groupAttribute == NULL)
+		quit("Node PhysicalLimitation not found in file %s\n", fileName);
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, groupAttribute, "flagtempchange");
+	changeActive = Util_XML_Get_Node_Value_Int(fileName, ATLANTIS_ATTRIBUTE, attributeNode);
 
-	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "Tchange_start",
-			"Day changes in base temperature begins (must have same number of entries as given by Tchange_max_num)", "", XML_TYPE_FLOATARRAY);
-	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "Tchange_period",
-			"Period of time changes in base temperature take (must have same number of entries as given by Tchange_max_num)", "", XML_TYPE_FLOATARRAY);
-	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "Tchange_mult",
-			"Scale of change in base temperature (must have same number of entries as given by Tchange_max_num)", "", XML_TYPE_FLOATARRAY);
-	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "vertTchange_mult",
-			"Differential scaling with depth (must be as many entries as number of water column layers * Tchange_max_num)", "", XML_TYPE_FLOATARRAY);
+	if (changeActive == TRUE){
 
-	childGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Salinity_Effects", "Salinity effects", "", "");
-	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "Schange_max_num", "Number of changes in average base salinity", "", XML_TYPE_INTEGER, "1");
-	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "Schange_start",
-			"Day changes in base salinity begins (must have same number of entries as given by Schange_max_num)", "", XML_TYPE_FLOATARRAY);
-	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "Schange_period",
-			"Period of time changes in base salinity take (must have same number of entries as given by Schange_max_num)", "", XML_TYPE_FLOATARRAY);
-	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "Schange_mult",
-			"Scale of change in base salinity (must have same number of entries as given by Schange_max_num)", "", XML_TYPE_FLOATARRAY);
-	Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "vertSchange_mult",
-			"Differential scaling with depth (must be as many entries as number of water column layers * number of changes)", "", XML_TYPE_FLOATARRAY);
+		Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "Tchange_max_num", "Number of changes in average base temperature", "", XML_TYPE_INTEGER, "1");
+
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "Tchange_start",
+				"Day changes in base temperature begins (must have same number of entries as given by Tchange_max_num)", "", XML_TYPE_FLOATARRAY);
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "Tchange_period",
+				"Period of time changes in base temperature take (must have same number of entries as given by Tchange_max_num)", "", XML_TYPE_FLOATARRAY);
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "Tchange_mult",
+				"Scale of change in base temperature (must have same number of entries as given by Tchange_max_num)", "", XML_TYPE_FLOATARRAY);
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "vertTchange_mult",
+				"Differential scaling with depth (must be as many entries as number of water column layers * Tchange_max_num)", "", XML_TYPE_FLOATARRAY);
+	}
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, groupAttribute, "flagtempchange");
+	changeActive = Util_XML_Get_Node_Value_Int(fileName, ATLANTIS_ATTRIBUTE, attributeNode);
+
+	if (changeActive == TRUE){
+		childGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Salinity_Effects", "Salinity effects", "", "");
+		Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "Schange_max_num", "Number of changes in average base salinity", "", XML_TYPE_INTEGER, "1");
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "Schange_start",
+				"Day changes in base salinity begins (must have same number of entries as given by Schange_max_num)", "", XML_TYPE_FLOATARRAY);
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "Schange_period",
+				"Period of time changes in base salinity take (must have same number of entries as given by Schange_max_num)", "", XML_TYPE_FLOATARRAY);
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "Schange_mult",
+				"Scale of change in base salinity (must have same number of entries as given by Schange_max_num)", "", XML_TYPE_FLOATARRAY);
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "vertSchange_mult",
+				"Differential scaling with depth (must be as many entries as number of water column layers * number of changes)", "", XML_TYPE_FLOATARRAY);
+	}
 
 	if(bm->use_pHfiles){
 		childGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "pH_Effects", "pH effects", "", "");
@@ -1854,7 +1870,6 @@ void createMortalityXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc
 
 void createToleranceXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
-	;
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Tolerance", "Tolerances and boundaries", "", "");
 
