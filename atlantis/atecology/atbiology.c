@@ -375,7 +375,8 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 		wcLayerThick = pBox->dz[ij];
 		bm->cell_vol = pBox->area * pBox->dz[ij];
 		if(bm->cell_vol <= 0)
-			quit("ERROR: Volume of cell %d:%d is zero. Area = %e, depth = %e\n",bm->current_box, bm->current_layer, pBox->area, pBox->dz[ij]);
+			quit("ERROR: Volume of cell box %d: layer %d is zero. Area = %e, depth = %e\n",
+					bm->current_box, bm->current_layer, pBox->area, pBox->dz[ij]);
 
 		assert((_finite(bm->cell_vol)));
 
