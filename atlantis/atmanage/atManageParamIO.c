@@ -204,14 +204,16 @@ void readBasketTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
 			counter = (int) (FunctGroupArray[guild].speciesParams[basket_size_id]);
 
-			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, integer_check, FunctGroupArray[guild].groupCode, &values,
-					counter) == FALSE) {
-				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
-			}
+			if(counter > 0){
+				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, integer_check, FunctGroupArray[guild].groupCode, &values,
+						counter) == FALSE) {
+					quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
+				}
 
-			for (i = 0; i < counter; i++)
-				bm->sp_basket[guild][i] = (int)values[i];
-			free(values);
+				for (i = 0; i < counter; i++)
+					bm->sp_basket[guild][i] = (int)values[i];
+				free(values);
+			}
 
 		}
 	}
