@@ -250,6 +250,7 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm) {
 
 		/* Tracer number (must be equal to i) */
 		bm->tinfo[i].n = i;
+		bm->tinfo[i].isUsed = FALSE;	/* Assume variable is not used until its matched to a group */
 		/* Tracer name */
 		ncvarinq(fid, idlist[i], bm->tinfo[i].name, &dt, &nd, d, &na);
 
@@ -456,7 +457,7 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype) {
 	/* Loop over the tracers */
 	for (i = 0; i < bm->ntracer; i++) {
 		/* Check to see which output stream being dealt with */
-		if (dtype == bm->tinfo[i].dtype && bm->tinfo[i].flagid) {
+		if (dtype == bm->tinfo[i].dtype && bm->tinfo[i].flagid && bm->tinfo[i].isUsed) {
 
 			/* Define the variable */
 			if (verbose > 1)
@@ -665,7 +666,7 @@ void writeBMTracerData(int fid, int dump, MSEBoxModel *bm, int dtype) {
 		int kdiff;
 
 		/* Check to see which output stream being dealt with */
-		if (dtype == bm->tinfo[i].dtype && bm->tinfo[i].flagid) {
+		if (dtype == bm->tinfo[i].dtype && bm->tinfo[i].flagid && bm->tinfo[i].isUsed) {
 			/* Get netCDF variable id */
 			vid = ncvarid(fid, bm->tinfo[i].name);
 
