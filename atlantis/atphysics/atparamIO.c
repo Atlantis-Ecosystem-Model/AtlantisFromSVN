@@ -84,21 +84,24 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *filename);
 
 int Util_Read_Run_XML(MSEBoxModel *bm, char *fileName) {
 
-	char convertedXMLFileName[STRLEN];
+	char biologyfile[120];
+	char convertedXMLFileName[50];
+
+	strcpy(biologyfile, bm->runprmIfname);
 
 	/* Check to see if we are reading in an XML file or a prm file */
-	if (strstr(fileName, ".xml") == NULL) {
+	if (strstr(biologyfile, ".xml") == NULL) {
 		/* Build the converted filename */
-		sprintf(convertedXMLFileName, "%s", fileName);
+		sprintf(convertedXMLFileName, "%s", biologyfile);
 		*(strstr(convertedXMLFileName, ".prm")) = '\0';
 		strcat(convertedXMLFileName, ".xml");
 
 		printf("convertedXMLFileName = %s\n", convertedXMLFileName);
 
 		/* Convert the input file to XML */
-		Convert_Run_To_XML(bm, fileName, convertedXMLFileName);
+		Convert_Run_To_XML(bm, biologyfile, convertedXMLFileName);
 	} else {
-		sprintf(convertedXMLFileName, "%s", fileName);
+		sprintf(convertedXMLFileName, "%s", biologyfile);
 	}
 
 	Read_Run_Parameters(bm, convertedXMLFileName);
@@ -229,17 +232,13 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 		quit("GroupOptions attribute group not found in input file %s.\n", fileName);
 
 	bm->K_num_tot_sp = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_tot_sp");
-	//bm->K_num_vert_sp = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_vert_sp");
 	bm->K_num_stocks_per_sp = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_stocks_per_sp");
 	bm->K_num_detritus = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_detritus");
 	bm->K_num_bed_types = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_bed_types");
 	bm->K_num_cover_types = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_cover_types");
 
 	if (bm->K_num_bed_types != 3)
-		quit("Model code currently assumes three types of seabed, rough (reef), flat and soft. Reset K_num_bed_types to 3.\n");
-//	if (bm->K_num_cover_types != 10)
-//		quit(
-//				"Model code currently assumes ten types of benthic habitat (cover): BFS, BFF, BFD, MA, SG, MB, reef, flat, soft, canyon. Reset K_num_cover_types to 10.\n");
+		quit("Model code currently assumes three types of seabed, rough (reef), flat and soft. Reset K_num_bed_types to 3, contact the Atlantis team if you need this changed.\n");
 
 	bm->DIN_id = bm->K_num_tot_sp;
 
@@ -250,7 +249,6 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 
 	bm->K_num_catchqueue = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_catchqueue");
 	bm->K_num_fisheries = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_fisheries");
-	//bm->K_num_subfleet = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_subfleet");
 	bm->K_num_ports = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_ports");
 	bm->K_num_reg = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_reg");
 	bm->K_num_markets = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "K_num_markets");
