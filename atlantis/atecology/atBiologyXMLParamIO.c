@@ -527,6 +527,10 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	if ((bm->flagmodeltemp == 1) && (bm->flaghemisphere == 1))
 		warn("Regression temperature model only works in southern hemisphere.  You have set flagmodeltemp = 1.\n");
 
+
+	if(bm->tempinput.nFiles > 0 && bm->flagmodeltemp){
+		quit("You cannot provide temperature input files and use temperature regression (flagmodeltemp = 1 in your biology file)\n");
+	}
 }
 
 static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
@@ -631,62 +635,57 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 
 	Q10 = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "Q10");
 
-	Tchange_max_num = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "Tchange_max_num");
+	if(bm->flagtempchange){
+		Tchange_max_num = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "Tchange_max_num");
 
-	/* We can now allocate the Tchange array */
-	Tchange = (double **) alloc2d(3, Tchange_max_num);
-	Read_Change_DataXML(bm, fileName, attributeGroup, "Tchange", Tchange, Tchange_max_num, no_checking);
+		/* We can now allocate the Tchange array */
+		Tchange = (double **) alloc2d(3, Tchange_max_num);
+		Read_Change_DataXML(bm, fileName, attributeGroup, "Tchange", Tchange, Tchange_max_num, no_checking);
 
+		//TODO: Check this - we might need to quit if there are not the right number of entries. It might be safer.
+		counter = Tchange_max_num * bm->wcnz;
+		if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "PhysicalChemical/Temperature_Effects", attributeGroup, no_checking, "vertTchange_mult", &vertTchange_multi, Vchange_max_num
+				* bm->wcnz) == FALSE) {
+
+			quit("Error: Unable to find parameter 'PhysicalChemical/Salinity_Effects/vertTchange_mult' in input file %s\n", fileName);
+		}
+		base = Vchange_max_num * bm->wcnz;
+		nset = counter / 1.0;
+		diff = fabs(base - nset);
+		if (diff > 0) {
+			quit("Incomplete set of entries for vertTchange_mult (says there are %e entries instead of %e = %d * %d (Vchange_num * wcnz)\n", nset, base,
+					Vchange_max_num, bm->wcnz);
+		}
+	}else{
+		Tchange_max_num = 0;
+	}
 	/* Salinity effects */
-	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Salinity_Effects");
-	if (attributeGroup == NULL)
-		quit("Salinity_Effects attribute group not found in input file %s.\n", fileName);
+	if(bm->flagsaltchange){
+		attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Salinity_Effects");
+		if (attributeGroup == NULL)
+			quit("Salinity_Effects attribute group not found in input file %s.\n", fileName);
 
-	Schange_max_num = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "Schange_max_num");
+		Schange_max_num = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "Schange_max_num");
 
-	if(Schange_max_num > 0)
-		Schange = (double **) alloc2d(3, Schange_max_num);
-	Read_Change_DataXML(bm, fileName, attributeGroup, "Schange", Schange, Schange_max_num, no_checking);
+		if(Schange_max_num > 0)
+			Schange = (double **) alloc2d(3, Schange_max_num);
+		Read_Change_DataXML(bm, fileName, attributeGroup, "Schange", Schange, Schange_max_num, no_checking);
 
-	/* Vertical differential in temperature and salinity scaling */
-
+		if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "Salinity_Effects", attributeGroup, no_checking, "vertSchange_mult", &vertSchange_multi, Vchange_max_num
+					* bm->wcnz) == FALSE) {
+			quit("Error: Unable to find parameter 'PhysicalChemical/Salinity_Effects/vertSchange_mult' in input file %s\n", fileName);
+		}
+		nset = counter / bm->wcnz;
+		base = floor(nset);
+		diff = fabs(base - nset);
+		if (diff > 0) {
+			quit("Incomplete set of entries for vertSchange_mult (says there are %e entries instead of %d = %d * %d (Vchange_num * wcnz)\n", nset, Vchange_max_num
+					* bm->wcnz, Vchange_max_num, bm->wcnz);
+		}
+	}else{
+		Schange_max_num = 0;
+	}
 	Vchange_max_num = max(Tchange_max_num, Schange_max_num);
-
-	/* Temperature effects */
-	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Temperature_Effects");
-	if (attributeGroup == NULL)
-		quit("Temperature_Effects attribute group not found in input file %s.\n", fileName);
-
-	//TODO: Check this - we might need to quit if there are not the right number of entries. It might be safer.
-	counter = Vchange_max_num * bm->wcnz;
-	if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "PhysicalChemical/Temperature_Effects", attributeGroup, no_checking, "vertTchange_mult", &vertTchange_multi, Vchange_max_num
-			* bm->wcnz) == FALSE) {
-
-		quit("Error: Unable to find parameter 'PhysicalChemical/Salinity_Effects/vertTchange_mult' in input file %s\n", fileName);
-	}
-	base = Vchange_max_num * bm->wcnz;
-	nset = counter / 1.0;
-	diff = fabs(base - nset);
-	if (diff > 0) {
-		quit("Incomplete set of entries for vertTchange_mult (says there are %e entries instead of %e = %d * %d (Vchange_num * wcnz)\n", nset, base,
-				Vchange_max_num, bm->wcnz);
-	}
-
-	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Salinity_Effects");
-	if (attributeGroup == NULL)
-		quit("Salinity_Effects attribute group not found in input file %s.\n", fileName);
-
-	if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "Salinity_Effects", attributeGroup, no_checking, "vertSchange_mult", &vertSchange_multi, Vchange_max_num
-			* bm->wcnz) == FALSE) {
-		quit("Error: Unable to find parameter 'PhysicalChemical/Salinity_Effects/vertSchange_mult' in input file %s\n", fileName);
-	}
-	nset = counter / bm->wcnz;
-	base = floor(nset);
-	diff = fabs(base - nset);
-	if (diff > 0) {
-		quit("Incomplete set of entries for vertSchange_mult (says there are %e entries instead of %d = %d * %d (Vchange_num * wcnz)\n", nset, Vchange_max_num
-				* bm->wcnz, Vchange_max_num, bm->wcnz);
-	}
 }
 
 static void Read_Tolerance_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
@@ -1094,46 +1093,48 @@ static void Read_MigrateIO_Box_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].sp_geo_move == TRUE) {
-			specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
-			if (specieNode == NULL)
-				quit("Migration/MigrateIOBox/%s species attribute group not found.\n", FunctGroupArray[guild].groupCode);
+			if(FunctGroupArray[guild].speciesParams[num_migrate_id]){
+				specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
+				if (specieNode == NULL)
+					quit("Migration/MigrateIOBox/%s species attribute group not found.\n", FunctGroupArray[guild].groupCode);
 
-			switch (FunctGroupArray[guild].groupAgeType) {
-			case AGE_STRUCTURED_BIOMASS:
-			case AGE_STRUCTURED:
-				for (cohort = 0; cohort < 2; cohort++) {
-					sprintf(errorString, "Migration/MigrateIOBox/%s/%s", FunctGroupArray[guild].groupCode, cohortString[cohort]);
-					cohortNode = Util_XML_Get_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, specieNode, cohortString[cohort]);
-					if (cohortNode == NULL)
-						quit("%s cohort attribute group not found.\n", errorString);
+				switch (FunctGroupArray[guild].groupAgeType) {
+				case AGE_STRUCTURED_BIOMASS:
+				case AGE_STRUCTURED:
+					for (cohort = 0; cohort < 2; cohort++) {
+						sprintf(errorString, "Migration/MigrateIOBox/%s/%s", FunctGroupArray[guild].groupCode, cohortString[cohort]);
+						cohortNode = Util_XML_Get_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, specieNode, cohortString[cohort]);
+						if (cohortNode == NULL)
+							quit("%s cohort attribute group not found.\n", errorString);
 
+						for (migrate = 0; migrate < bm->K_max_num_migration; migrate++) {
+							sprintf(str, "Migrate%d", migrate + 1);
+							if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, cohortNode, proportion_check, str, &values, bm->nbox) == FALSE) {
+								quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str, fileName);
+							}
+							for (b = 0; b < bm->nbox; b++)
+								MigIOBox[b][migrate][cohort][guild] = values[b];
+
+							free(values);
+						}
+					}
+					break;
+				case BIOMASS:
+					cohort = juv_id;
+					sprintf(errorString, "Migration/MigrateIOBox/%s", FunctGroupArray[guild].groupCode);
 					for (migrate = 0; migrate < bm->K_max_num_migration; migrate++) {
 						sprintf(str, "Migrate%d", migrate + 1);
-						if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, cohortNode, proportion_check, str, &values, bm->nbox) == FALSE) {
-							quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str, fileName);
+						if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, specieNode, proportion_check, str, &values, bm->nbox) == FALSE) {
+							quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str,
+									fileName);
 						}
 						for (b = 0; b < bm->nbox; b++)
 							MigIOBox[b][migrate][cohort][guild] = values[b];
 
 						free(values);
 					}
+					break;
 				}
-				break;
-			case BIOMASS:
-				cohort = juv_id;
-				sprintf(errorString, "Migration/MigrateIOBox/%s", FunctGroupArray[guild].groupCode);
-				for (migrate = 0; migrate < bm->K_max_num_migration; migrate++) {
-					sprintf(str, "Migrate%d", migrate + 1);
-					if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, specieNode, proportion_check, str, &values, bm->nbox) == FALSE) {
-						quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str,
-								fileName);
-					}
-					for (b = 0; b < bm->nbox; b++)
-						MigIOBox[b][migrate][cohort][guild] = values[b];
-
-					free(values);
-				}
-				break;
 			}
 		}
 	}
@@ -1160,66 +1161,76 @@ static void Read_MigrateIO_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].sp_geo_move == TRUE) {
-			switch (FunctGroupArray[guild].groupAgeType) {
-			case AGE_STRUCTURED_BIOMASS:
-				if (parameterIndex != returnstock_id) {
+			if(FunctGroupArray[guild].speciesParams[num_migrate_id]){
+				switch (FunctGroupArray[guild].groupAgeType) {
+				case AGE_STRUCTURED_BIOMASS:
+					if (parameterIndex != returnstock_id) {
+						sprintf(errorString, "Migration/%s/%s", parameterName, FunctGroupArray[guild].groupCode);
+						specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
+						if (specieNode == NULL)
+							quit("%s species attribute group not found.\n", errorString);
+
+						counter = (int) (FunctGroupArray[guild].speciesParams[num_migrate_id]);
+						if(counter > 0){
+							for (cohort = 0; cohort < 2; cohort++) {
+
+								if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, no_checking, cohortString[cohort], &values, counter)
+										== FALSE) {
+									quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,
+											cohortString[cohort], fileName);
+
+								}
+
+								for (b = 0; b < counter; b++)
+									MigrateIO[guild][cohort][b][parameterIndex] = values[b];
+
+								free(values);
+							}
+						}
+					}
+					break;
+
+				case AGE_STRUCTURED:
 					sprintf(errorString, "Migration/%s/%s", parameterName, FunctGroupArray[guild].groupCode);
 					specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
 					if (specieNode == NULL)
 						quit("%s species attribute group not found.\n", errorString);
 
-					for (cohort = 0; cohort < 2; cohort++) {
-						counter = (int) (FunctGroupArray[guild].speciesParams[num_migrate_id]);
-						if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, no_checking, cohortString[cohort], &values, counter)
-								== FALSE) {
-							quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,
-									cohortString[cohort], fileName);
-
-						}
-
-						for (b = 0; b < counter; b++)
-							MigrateIO[guild][cohort][b][parameterIndex] = values[b];
-
-						free(values);
-
-					}
-				}
-				break;
-
-			case AGE_STRUCTURED:
-				sprintf(errorString, "Migration/%s/%s", parameterName, FunctGroupArray[guild].groupCode);
-				specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
-				if (specieNode == NULL)
-					quit("%s species attribute group not found.\n", errorString);
-
-				counter = (int) (FunctGroupArray[guild].speciesParams[num_migrate_id]);
-				for (cohort = 0; cohort < 2; cohort++) {
-					if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, no_checking, cohortString[cohort], &values, counter)
-							== FALSE) {
-						quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,
-								cohortString[cohort], fileName);
-					}
-					for (b = 0; b < counter; b++)
-						MigrateIO[guild][cohort][b][parameterIndex] = values[b];
-
-					free(values);
-				}
-				break;
-			case BIOMASS:
-				if (parameterIndex != returnstock_id) {
-					sprintf(errorString, "Migration/%s", parameterName);
 					counter = (int) (FunctGroupArray[guild].speciesParams[num_migrate_id]);
-					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
-							counter) == FALSE) {
-						quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
+					if(counter > 0){
+						for (cohort = 0; cohort < 2; cohort++) {
+							if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, no_checking, cohortString[cohort], &values, counter)
+									== FALSE) {
+								quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,
+										cohortString[cohort], fileName);
+							}
+							for (b = 0; b < counter; b++)
+								MigrateIO[guild][cohort][b][parameterIndex] = values[b];
 
+							free(values);
+						}
 					}
-					for (b = 0; b < counter; b++)
-						MigrateIO[guild][0][b][parameterIndex] = values[b];
+					break;
+				case BIOMASS:
+					if (parameterIndex != returnstock_id) {
+						counter = (int) (FunctGroupArray[guild].speciesParams[num_migrate_id]);
 
-					free(values);
+						if(counter > 0){
+							sprintf(errorString, "Migration/%s", parameterName);
+
+							if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
+									counter) == FALSE) {
+								quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
+
+							}
+							for (b = 0; b < counter; b++)
+								MigrateIO[guild][0][b][parameterIndex] = values[b];
+
+							free(values);
+						}
+					}
+					break;
 				}
-				break;
 			}
 		}
 	}
@@ -1246,14 +1257,16 @@ static void Read_KMIG_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == TRUE) {
-			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
-					bm->K_num_max_cohort) == FALSE) {
-				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
+			if(FunctGroupArray[guild].speciesParams[num_migrate_id]){
+				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
+						bm->K_num_max_cohort) == FALSE) {
+					quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
+				}
+				for (b = 0; b < FunctGroupArray[guild].numCohorts; b++){
+					KMIG[guild][b][parameterIndex] = values[b];
+				}
+				free(values);
 			}
-			for (b = 0; b < FunctGroupArray[guild].numCohorts; b++){
-				KMIG[guild][b][parameterIndex] = values[b];
-			}
-			free(values);
 		}
 	}
 }
@@ -1279,15 +1292,17 @@ static void Read_KMIG_INVERT_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].sp_geo_move == TRUE) {
-			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
-					FunctGroupArray[guild].numCohorts) == FALSE) {
-				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
+			if(FunctGroupArray[guild].speciesParams[num_migrate_id]){
+				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
+						FunctGroupArray[guild].numCohorts) == FALSE) {
+					quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
+				}
+				for (b = 0; b < FunctGroupArray[guild].numCohorts; b++){
+					for(i = 0; i < FunctGroupArray[guild].speciesParams[num_migrate_id]; i++)
+						Migration[guild][i][b][DEN_id]  = values[b];
+				}
+				free(values);
 			}
-			for (b = 0; b < FunctGroupArray[guild].numCohorts; b++){
-				for(i = 0; i < FunctGroupArray[guild].speciesParams[num_migrate_id]; i++)
-					Migration[guild][i][b][DEN_id]  = values[b];
-			}
-			free(values);
 		}
 	}
 }
