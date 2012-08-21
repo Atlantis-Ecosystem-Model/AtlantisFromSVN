@@ -162,7 +162,6 @@ void Convert_Run_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) {
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_catchqueue", "Length of the catch queue in days for use in running average of recent catch (typically a week or month)", "", XML_TYPE_INTEGER, "1");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_fisheries", "Maximum number of fisheries", "", XML_TYPE_INTEGER, "33");
-	//Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_subfleet", "Maximum number of sub fleets (vessel types)", "", XML_TYPE_INTEGER, "5");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_ports", "Number of ports in the model area", "", XML_TYPE_INTEGER, "5");
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_num_reg", "Maximum number of management zonings used in the model", "", XML_TYPE_INTEGER, "5");
