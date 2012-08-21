@@ -729,6 +729,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 			break;
 		default:
 			quit("No such effort model %d for fishery %s\n", flagspeffortmodel, FisheryArray[fishery_id].fisheryCode);
+			break;
 		}
 	}
 
