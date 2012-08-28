@@ -54,6 +54,8 @@ typedef struct
 	FILE *vbiomSfp;
 	FILE *vbiomAgefp;
 
+	FILE *avgTcorrfp;
+
 	FILE *SSBfp;
 	FILE *yoyfp;
 

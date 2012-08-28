@@ -56,6 +56,9 @@
  *				16/04/2008 Bec Gorton
  *					Removed the tracers from this file and moved them into atTracer.h
  *
+ *				19/06/2012 Beth Fulton
+ *					Made temp_coefftA a species specific parameter not a global
+ *
  */
 
 #include <atTracer.h>
@@ -131,7 +134,8 @@ extern double
 	E_CEP, FRC_SHD, FDL_top, FRC_PIN,
 	q_BMS, q_BG, Bmaxdepth, Bmindepth, q_FC_CEP, q_FC_BMD, q_FC_BFD,
 	k_refDL, k_refDR, k_refsDL, hO_BFF,
-	BFF_CLEAR, KL_BFF, KU_BFF, E_BFF, EDL_BFF, KL_PWN, KU_PWN,  E_PWN;
+	BFF_CLEAR, KL_BFF, KU_BFF, E_BFF, EDL_BFF, KL_PWN, KU_PWN,  E_PWN,
+	temp_coefftB, temp_coefftC, temp_exp;
 
 extern double  r_DL, r_DR, r_DC, r_DON, r_DSi, K_nit, R_0, R_D;
 

@@ -1160,9 +1160,10 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 			calcM = (1.0 / yrs_included) * (log(start_N / (start_N - totDead_N + small_num)));
 			calcF = calcZ - calcM;
 
+			/*
 			fprintf(ofp,"Time: %e, %s, yrs_included: %d, oldest: %d, youngest: %d, start_N: %e, totDead_N: %e, catch_N: %e, end_N: %e, calcZ: %e, calcM: %e, calcF: %e\n",
 				bm->dayt, bm->spNAME[sp], yrs_included, oldest_age, youngest_age, start_N, totDead_N, catch_N, end_N, calcZ, calcM, calcF);
-
+			*/
 		} else {
 			/* All else fails use perfect knowledge */
 			fprintf(ofp,"Time: %e, had to cheat for %s M estimation\n",	bm->dayt, bm->spNAME[sp]);
@@ -1185,8 +1186,10 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 				calcB += individVERTinfo[istocknums_id][chrt_size][sp][z][sample_id] * stockinfo[sstocknums_id][sp][z][sample_id] * popratio;
 				calcC += individVERTinfo[icatchnums_id][chrt_size][sp][z][sample_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio; 
 
+				/*
 				fprintf(ofp, "Time: %e %s b: %d, z: %d, chrt_size: %d, lngth: %e, wgt: %e (nc: %d, SN: %e, RN: %e), individVERTinfo: %e, stockinfo: %e, individCatch: %e, stockcatch: %e, popratio: %e, \n",
 					bm->dayt, bm->spNAME[sp], b, z, chrt_size, lngth, wgt, nc, biolVERTinfo[bstruct_id][sp][nc][b], biolVERTinfo[bres_id][sp][nc][b], individVERTinfo[istocknums_id][chrt_size][sp][z][sample_id], stockinfo[sstocknums_id][sp][z][sample_id], individVERTinfo[icatchnums_id][chrt_size][sp][z][sample_id], stockinfo[scatchnums_id][sp][z][sample_id], popratio);
+				*/
 
 				//step1 = (mL + mQ * calcB) * calcB;
 				//step2 = calcB * calcB / (step1 + small_num);
@@ -1198,11 +1201,13 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 					/* Predation mortality */
 					E1_sp = bm->SP_prms[pred][E1_id];
 					step1 = bm->pSPVERTeat[pred][sp][adult_id][adult_id] * stockinfo[scatchnums_id][sp][z][sample_id] * popratio;
-					clear = bm->C_spVERT[sp][nagemat] / (1.0 + step1 * E1_sp * bm->C_spVERT[sp][nagemat] / bm->scaled_mum_spVERT[sp][nagemat]);
+					clear = bm->scaled_C_spVERT[sp][nagemat] / (1.0 + step1 * E1_sp * bm->C_spVERT[sp][nagemat] / bm->scaled_mum_spVERT[sp][nagemat]);
 					calcE += clear * step1;
 
+					/*
 					fprintf(ofp,"Time: %e %s on %s E1: %e, step1: %e, clear: %e, calcE: %e (+ %e) and mL: %e, mQ: %e, step2: %e\n",
 						bm->dayt, bm->spNAME[pred], bm->spNAME[sp], E1_sp, step1, clear, calcE, (clear*step1), mL, mQ, step2);
+					*/
 				}
 
 
@@ -1211,8 +1216,10 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 			calcF = log(start_N / (start_N - calcC + small_num));
 			calcM = log(start_N / (start_N - calcE + small_num));
 
+			/*
 			fprintf(ofp,"Time: %e, %s, start_N: %e (vs %e), calcC: %e, calcE: %e, calcB: %e, calcF: %e, calcM: %e\n",
 				bm->dayt, bm->spNAME[sp], start_N, bm->calcNstart[sp][expect_id], calcC, calcE, calcB, calcF, calcM);
+			*/
 		}
 	}
 	bm->NAssess[nid][est_M_id] = calcM;

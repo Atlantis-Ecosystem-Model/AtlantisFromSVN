@@ -988,6 +988,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->FSPB = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
 	bm->scaled_FSPB = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
 	bm->C_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp,0.0);
+	bm->scaled_C_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp,0.0);
 	bm->mum_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
 	bm->scaled_mum_spVERT = AllocInit2DArrayDouble(bm->K_num_cohorts,bm->K_num_vert_sp, 0.0);
 
@@ -1736,6 +1737,7 @@ void modelshutdown(MSEBoxModel *bm)
 	d_free2d(bm->FSPB);
 	d_free2d(bm->scaled_FSPB);
 	d_free2d(bm->C_spVERT);
+	d_free2d(bm->scaled_C_spVERT);
 	d_free2d(bm->mum_spVERT);
 	d_free2d(bm->scaled_mum_spVERT);
 	i_free3d(bm->scaling_indices);

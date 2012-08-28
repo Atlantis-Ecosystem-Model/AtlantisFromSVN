@@ -123,8 +123,14 @@ void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm, FILE *llogfp)
     readBMTracerData(fid,bm->ncIfdump,bm);
     readBMEpiData(fid,bm->ncIfdump,bm);
 
+	if( verbose > 1)
+		printf("About to lose netcdf file\n");
+
     /* Close input netCDF file */
     ncclose(fid);
+
+	if( verbose > 1)
+		printf("Finish model read\n");
 }
 
 

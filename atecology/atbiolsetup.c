@@ -186,6 +186,9 @@
                 14-05-2012 Beth Fulton
 				Added stuff for Savina seagrass model - including totagepop so can get age structured overall output
 
+ 				19-06-2012 Beth Fulton
+ 				Made temp_coefftA a species specific parameter not a global
+
 
 ************************************************************************************
 
@@ -1040,6 +1043,9 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 	FreeBiolParamArrays(bm);
 
+	if ( verbose > 0 )
+		printf("Get reef, flat, soft changes\n");
+
 	for(b=0; b<bm->nbox; b++) {
 		/* Determine percent area of reef, soft, flat and canyon type seafloor */
 		bm->coveramt[REEFcover_id][b] = bm->boxes[b].reef;
@@ -1053,6 +1059,10 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		bm->boxes[b].prop_light_time = 1.0;
 	}
 
+
+	if ( verbose > 0 )
+		printf("Error trap light\n");
+
 	/*
 	 * Error trapping on daylight hours flag
 	 */
@@ -1063,15 +1073,25 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		}
 	}
 
+	if ( verbose > 0 )
+		printf("Check over recruitment environmental forcing\n");
+
 	/* Identify recruitment environmental forcing time series ids for each vertebrate group */
 	if(bm->flagtsforcerecruit){
-		for(sp=0; sp<bm->K_num_vert_sp; sp++){
-			for(b=0; b<bm->env_force->nv; b++){
-				if(strcmp(bm->spNAME[sp],bm->env_force->varname[b]) == 0)
-					bm->SP_prms[sp][envforce_id] = b;
+		if(bm->env_force != NULL){
+			for(sp=0; sp<bm->K_num_vert_sp; sp++){
+				for(b=0; b<bm->env_force->nv; b++){
+					if(strcmp(bm->spNAME[sp],bm->env_force->varname[b]) == 0)
+						bm->SP_prms[sp][envforce_id] = b;
+				}
 			}
+		} else {
+			quit("Asked for time series forcing of recruitment (flagtsforcerecruit > 0) but no time series loaded - check 'Recruitment_enviro_forcin' in the force.prm\n");
 		}
 	}
+
+	if ( verbose > 0 )
+		printf("Check over recruitment time series\n");
 
 	/* Identify recruitment time series ids for each vertebrate group */
 	check_for_ts = 0;
@@ -1089,6 +1109,9 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 			}
 		}
 	}
+
+	if ( verbose > 0 )
+		printf("Setup Linear Mortality\n");
 
 	/* Set up the indexing for the linear mortality scalar timeseries */
 	Setup_Linear_Mortality_Indicies(bm);
@@ -1130,6 +1153,10 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 			bm->SP_prms[sp][flageat_id] = 0;
 		else
 			bm->SP_prms[sp][flageat_id] = 1;
+
+	/* Also set up avgTcorr check */
+		 bm->SP_prms[sp][avgTcorr_id] = 0.0;
+		 bm->SP_prms[sp][avgTemp_id] = 0.0;
 	}
 
 	return;
@@ -2717,6 +2744,9 @@ void FreeBiolParamArrays(MSEBoxModel *bm)
 	d_free1d(SOFTchange_periodi);
 	d_free1d(SOFTchange_multi);
 
+	if( verbose > 1 )
+		printf("Freeing day and night\n");
+
 	d_free1d(VERTday_CEPi);
 	d_free1d(VERTnight_CEPi);
 	d_free1d(VERTday_PWNi);
@@ -2730,9 +2760,15 @@ void FreeBiolParamArrays(MSEBoxModel *bm)
 	d_free1d(VERTday_ZSi);
 	d_free1d(VERTnight_ZSi);
 
+	if( verbose > 1 )
+		printf("Freeing regID\n");
 
 	//if(bm->K_num_stocks_per_sp > 1)
 	d_free1d(regIDi);
+
+	if( verbose > 1 )
+		printf("Done freeing\n");
+
 
 	return;
 }
@@ -2907,6 +2943,10 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 
 	/* The default Q10 value */
 	Q10 = readValue(bm->ecotest, 1, infile, no_checking, "Q10");
+	//temp_coefftA = readValue(bm->ecotest, 1, infile, no_checking, "temp_coefftA");
+	temp_coefftB = readValue(bm->ecotest, 1, infile, no_checking, "temp_coefftB");
+	temp_coefftC = readValue(bm->ecotest, 1, infile, no_checking, "temp_coefftC");
+	temp_exp = readValue(bm->ecotest, 1, infile, no_checking, "temp_exp");
 
 	/* Use this value for each species in case there are no values read in */
 	for(guild = 0; guild < bm->K_num_tot_sp; guild++)
@@ -4148,6 +4188,7 @@ void setupParamStrings()
 	sprintf(paramStrings[q10_method_id], "%s", "q10_method_");
 	sprintf(paramStrings[q10_optimal_temp_id], "%s", "q10_optimal_temp_");
 	sprintf(paramStrings[q10_correction_id], "%s", "q10_correction_");
+	sprintf(paramStrings[temp_coefftA_id], "%s", "temp_coefftA_");
 }
 
 /**************************************************************************//**

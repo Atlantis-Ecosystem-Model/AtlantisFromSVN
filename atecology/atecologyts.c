@@ -165,6 +165,8 @@ void readEnviroForcing(MSEBoxModel *bm, char *key, TimeSeries **ts,
 
 	/* Close the file */
 	fclose(fp);
+
+	printf("readEnviroForcing: Number of entries are %d\n", (*ts)->nv);
 }
 
 /**************************************************************************//**
@@ -348,6 +350,7 @@ static void Scale_Growth_Rate(MSEBoxModel *bm){
 
 						if(fabs(scalar - 1.0) > 1e-100){
 							bm->scaled_mum_spVERT[sp][cohort] = bm->mum_spVERT[sp][cohort]* scalar;
+
 							if((bm->dayt > bm->checkstart) && (bm->debug == debug_mum)){
 								fprintf(bm->logFile, "Time: %e, Growth Rate %s:%d - %e scaled by %e. Final growth rate = %e\n",
 									bm->dayt, FunctGroupArray[sp].groupCode, cohort, bm->mum_spVERT[sp][cohort], scalar, bm->scaled_mum_spVERT[sp][cohort]);

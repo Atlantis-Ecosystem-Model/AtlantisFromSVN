@@ -46,7 +46,8 @@
 
 #ifdef _WIN32
 	#ifdef ATLANTIS_SVN
-		#include "atlantisSVN.h"
+		//#include "atlantisSVN.h"
+		#define ATLANTIS_REVISION "Unknown"
 	#else
 		#define ATLANTIS_REVISION "Unknown"
 	#endif

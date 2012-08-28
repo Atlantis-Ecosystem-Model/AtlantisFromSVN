@@ -326,9 +326,8 @@ conditions - adaptation calculated here.
 		default:
 			quit("No such flaglightopt setting\n");
 			break;
-
-		assert((_finite(Y1[Light_i])));
 	}
+	//assert((_finite(Y1[Light_i])));
 
 	/* from the second sediment cell, LightIntensity is 0. */
 	for(ij=pBox->sm.topk+1; ij<numsmlayer; ij++)

@@ -156,7 +156,8 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 
 	{"FLAG_Q10_METHOD",				q10_method_id},
 	{"FLAG_Q10_OPTIMAL_TEMP",		q10_optimal_temp_id},
-	{"FLAG_Q10_CORRECTION",			q10_correction_id}  //91
+	{"FLAG_Q10_CORRECTION",			q10_correction_id},
+	{"FLAG_Q10_TEMP_COEFFTA",		temp_coefftA_id} // 92
     
 };
 
@@ -363,6 +364,7 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             case q10_method_id:
             case q10_optimal_temp_id:
             case q10_correction_id:
+			case temp_coefftA_id:
 
                 speciesStr = varStr + strlen ( paramStrings[paramID] );
                 checkValue = no_checking;

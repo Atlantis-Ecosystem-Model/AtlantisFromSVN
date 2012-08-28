@@ -45,8 +45,11 @@
  10-05-2010 Bec Gorton
  Added the Scale_Linear_Mortality function to scale the linear mortality values.
 
-14-05-2012 Beth Fulton
-Added stuff for Savina seagrass model - including totagepop so can get age structured overall output
+ 14-05-2012 Beth Fulton
+ Added stuff for Savina seagrass model - including totagepop so can get age structured overall output
+
+ 19-06-2012 Beth Fulton
+ Made temp_coefftA a species specific parameter not a global
 
  ******************************************************************************/
 
@@ -140,11 +143,14 @@ static void Scale_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int boxID) {
 
 void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 		double cdepth, int clayer, double midpoint, int flagmodel, FILE *llogfp) {
-	int guild;
+	int chrt;
+	int temp_sensitive_sp = 0;
 	int sp = 0, sp_q10eff = 0;
 	double current_temp = 0, Tcorr = 0, current_corr = 0;
 	double step1, step2;
 	double opt_temp;
+	double Tscalar = 1.0;
+	double temp_coefftA = 1.0;
 
 	current_temp = 15.0;
 
@@ -170,64 +176,71 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 	bm->temp_influence = Tcorr;
 
 	/* Calculate the TCorr value for each group */
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
-		//printf("bm->SP_prms[%d][q10_id] = %e\n", guild, bm->SP_prms[guild][q10_id]);
+		//printf("bm->SP_prms[%d][q10_id] = %e\n", sp, bm->SP_prms[sp][q10_id]);
 		if (bm->flagq10) {
 			/* Now check the type of q10 correction that we are doing for this group */
-			if (bm->SP_prms[guild][q10_method_id] > 0) {
+			if (bm->SP_prms[sp][q10_method_id] > 0) {
 
 				// Equation from Gary G - Tdep_di=log(2)*0.851*(1.066.^T_i).*exp(-((abs(T_i-T_opt_nitzschia)).^3)./1000);
-				opt_temp = (double) bm->SP_prms[guild][q10_optimal_temp_id];
-				step1 = log(2) * 0.851 * pow(1.066, current_temp);
-				step2 = exp(-1.0 * (pow(fabs(current_temp - opt_temp), 3.0))
-						/ bm->SP_prms[guild][q10_correction_id]);
+				opt_temp = (double) bm->SP_prms[sp][q10_optimal_temp_id];
+				temp_coefftA = (double) bm->SP_prms[sp][temp_coefftA_id];
+				step1 = log(2) * temp_coefftA * pow(temp_coefftB, current_temp);
+				step2 = exp(-temp_coefftC * (pow(fabs(current_temp - opt_temp), temp_exp))
+						/ bm->SP_prms[sp][q10_correction_id]);
+				current_corr = current_temp - opt_temp;
 
-				FunctGroupArray[guild].Tcorr = step1 * step2;
+				FunctGroupArray[sp].Tcorr = step1 * step2;
 
-				//fprintf(llogfp, "ParameterQ10 - opt_temp = %e, current_temp, = %e, FunctGroupArray[%d].Tcorr  = %e, step1 = %e, step2 = %e\n",opt_temp, current_temp, guild, FunctGroupArray[guild].Tcorr, step1, step2);
+				//if((sp == FVD_id) && bm->newmonth)
+				//	fprintf(llogfp, "ParameterQ10 - %s box%d-%d Tcorr  = %e, opt_temp = %e, current_temp, = %e, step1 = %e, step2 = %e\n", FunctGroupArray[sp].fullName, bm->current_box, bm->current_layer, FunctGroupArray[sp].Tcorr, opt_temp, current_temp, step1, step2);
 
 			} else {
-				FunctGroupArray[guild].Tcorr = pow(bm->SP_prms[guild][q10_id],
+				FunctGroupArray[sp].Tcorr = pow(bm->SP_prms[sp][q10_id],
 						current_corr);
+
+				//if((sp == FVD_id) && bm->newmonth)
+				//	fprintf(llogfp, "ParameterQ10 - %s box%d-%d Tcorr  = %e, current_temp, = %e, current_corr = %e, q10 = %e\n",  FunctGroupArray[sp].fullName, bm->current_box, bm->current_layer, FunctGroupArray[sp].Tcorr, current_temp, current_corr, bm->SP_prms[sp][q10_id]);
+
 			}
 		} else {
-			FunctGroupArray[guild].Tcorr = 1.0;
+			FunctGroupArray[sp].Tcorr = 1.0;
 		}
 	}
 
 	/** Parameter corrections **/
 	/* Invertebrate parameters */
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == FALSE
-				&& (FunctGroupArray[guild].invert_type == PHYTOBEN
-						|| FunctGroupArray[guild].invert_type == LG_PHY
-						|| FunctGroupArray[guild].invert_type == SM_PHY)) {
-			FunctGroupArray[guild].invertProps->KI
-					= FunctGroupArray[guild].invertProps->KI_T15
-							* FunctGroupArray[guild].Tcorr;
-			FunctGroupArray[guild].invertProps->KI_L
-					= FunctGroupArray[guild].invertProps->KI_L_T15
-							* FunctGroupArray[guild].Tcorr;
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isVertebrate == FALSE
+				&& (FunctGroupArray[sp].invert_type == PHYTOBEN
+						|| FunctGroupArray[sp].invert_type == LG_PHY
+						|| FunctGroupArray[sp].invert_type == SM_PHY)) {
+			FunctGroupArray[sp].invertProps->KI
+					= FunctGroupArray[sp].invertProps->KI_T15
+							* FunctGroupArray[sp].Tcorr;
+			FunctGroupArray[sp].invertProps->KI_L
+					= FunctGroupArray[sp].invertProps->KI_L_T15
+							* FunctGroupArray[sp].Tcorr;
 
 		}
 	}
 
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == FALSE
-				&& (FunctGroupArray[guild].isGrazer == TRUE
-						|| FunctGroupArray[guild].invert_type == PHYTOBEN
-						|| FunctGroupArray[guild].invert_type == LG_PHY
-						|| FunctGroupArray[guild].invert_type == SM_PHY)) {
-			FunctGroupArray[guild].invertProps->SP_C
-					= FunctGroupArray[guild].invertProps->C_T15
-							* FunctGroupArray[guild].Tcorr;
-			FunctGroupArray[guild].invertProps->mum
-					= FunctGroupArray[guild].invertProps->mum_T15
-							* FunctGroupArray[guild].Tcorr;
-			FunctGroupArray[guild].invertProps->mumEpi
-					= FunctGroupArray[guild].invertProps->mumEpi_T15
-							* FunctGroupArray[guild].Tcorr;
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isVertebrate == FALSE
+				&& (FunctGroupArray[sp].isGrazer == TRUE
+						|| FunctGroupArray[sp].invert_type == PHYTOBEN
+						|| FunctGroupArray[sp].invert_type == LG_PHY
+						|| FunctGroupArray[sp].invert_type == SM_PHY)) {
+			FunctGroupArray[sp].invertProps->SP_C
+					= FunctGroupArray[sp].invertProps->C_T15
+							* FunctGroupArray[sp].Tcorr;
+			FunctGroupArray[sp].invertProps->mum
+					= FunctGroupArray[sp].invertProps->mum_T15
+							* FunctGroupArray[sp].Tcorr;
+			FunctGroupArray[sp].invertProps->mumEpi
+					= FunctGroupArray[sp].invertProps->mumEpi_T15
+							* FunctGroupArray[sp].Tcorr;
 		}
 	}
 
@@ -256,27 +269,65 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 			bm->SP_prms[sp][vla_id] = bm->SP_prms[sp][vla_T15_id]
 					* FunctGroupArray[sp].Tcorr;
 
+			/* Efficiencies */
 			sp_q10eff = (int) bm->SP_prms[sp][flagq10eff_id];
-			if (sp_q10eff == 1) {
-				bm->SP_prms[sp][E1_id] = bm->SP_prms[sp][E1orig_id]
-						* FunctGroupArray[sp].Tcorr;
-				bm->SP_prms[sp][E2_id] = bm->SP_prms[sp][E2orig_id]
-						* FunctGroupArray[sp].Tcorr;
-				bm->SP_prms[sp][E3_id] = bm->SP_prms[sp][E3orig_id]
-						* FunctGroupArray[sp].Tcorr;
-				bm->SP_prms[sp][E4_id] = bm->SP_prms[sp][E4orig_id]
-						* FunctGroupArray[sp].Tcorr;
-			} else if (sp_q10eff == 2) {
-				bm->SP_prms[sp][E1_id] = bm->SP_prms[sp][E1orig_id]
-						/ FunctGroupArray[sp].Tcorr;
-				bm->SP_prms[sp][E2_id] = bm->SP_prms[sp][E2orig_id]
-						/ FunctGroupArray[sp].Tcorr;
-				bm->SP_prms[sp][E3_id] = bm->SP_prms[sp][E3orig_id]
-						/ FunctGroupArray[sp].Tcorr;
-				bm->SP_prms[sp][E4_id] = bm->SP_prms[sp][E4orig_id]
-						/ FunctGroupArray[sp].Tcorr;
+			if(FunctGroupArray[sp].Tcorr < 1.0)
+				Tscalar = FunctGroupArray[sp].Tcorr;
+			else
+				Tscalar = 1.0 / FunctGroupArray[sp].Tcorr;
+
+			if ((sp_q10eff == 1) && (current_corr < 0.0)) {
+				bm->SP_prms[sp][E1_id] = bm->SP_prms[sp][E1orig_id] * Tscalar;
+				bm->SP_prms[sp][E2_id] = bm->SP_prms[sp][E2orig_id] * Tscalar;
+				bm->SP_prms[sp][E3_id] = bm->SP_prms[sp][E3orig_id] * Tscalar;
+				bm->SP_prms[sp][E4_id] = bm->SP_prms[sp][E4orig_id] * Tscalar;
+			} else if ((sp_q10eff == 2) && (current_corr > 0.0)) {
+				bm->SP_prms[sp][E1_id] = bm->SP_prms[sp][E1orig_id] * Tscalar;
+				bm->SP_prms[sp][E2_id] = bm->SP_prms[sp][E2orig_id] * Tscalar;
+				bm->SP_prms[sp][E3_id] = bm->SP_prms[sp][E3orig_id] * Tscalar;
+				bm->SP_prms[sp][E4_id] = bm->SP_prms[sp][E4orig_id] * Tscalar;
 			}
+
+			temp_sensitive_sp = (int)(bm->SP_prms[sp][flagtempsensitive_id]);
+			if(temp_sensitive_sp) {
+				if(bm->tsGrowthRateChange != NULL){
+					quit("Code can't do this as yet (temperature senstivie species and changing growth rate, contact Atlantis coding team\n");
+				}
+
+
+				for(chrt = 0; chrt < bm->K_num_cohorts; chrt++) {
+
+					/*
+					if(sp == FPL_id) {
+						fprintf(bm->logFile, "Time: %e, Growth Rate %s:%d starts %e ",
+							bm->dayt, FunctGroupArray[sp].groupCode, chrt, bm->scaled_mum_spVERT[sp][chrt]);
+					}
+					*/
+
+					bm->scaled_C_spVERT[sp][chrt] = bm->C_spVERT[sp][chrt] * FunctGroupArray[sp].Tcorr;
+					bm->scaled_mum_spVERT[sp][chrt] = bm->mum_spVERT[sp][chrt] * FunctGroupArray[sp].Tcorr;
+
+					/*
+					if(sp == FPL_id) {
+						fprintf(bm->logFile, "then Tcorr %e. Final growth rate = %e\n",
+							FunctGroupArray[sp].Tcorr, bm->scaled_mum_spVERT[sp][chrt]);
+					}
+					*/
+				}
+			} else {
+				for(chrt = 0; chrt < bm->K_num_cohorts; chrt++) {
+					bm->scaled_C_spVERT[sp][chrt] = bm->C_spVERT[sp][chrt];
+				}
+			}
+
 		}
+
+		/**
+		if((sp == FPL_id) && bm->newmonth)
+			fprintf(llogfp, "ParameterQ10 - %s box%d-%d Tcorr: %e, mL = %e, jmL = %e, mQ = %e, jmQ = %e, E1 = %e, E2 = %e, E3 = %e, E4 = %e\n",  
+				FunctGroupArray[sp].fullName, bm->current_box, bm->current_layer, FunctGroupArray[sp].Tcorr, bm->SP_prms[sp][mL_id], bm->SP_prms[sp][jmL_id], bm->SP_prms[sp][mQ_id], bm->SP_prms[sp][jmQ_id], bm->SP_prms[sp][E1_id], bm->SP_prms[sp][E2_id], bm->SP_prms[sp][E3_id], bm->SP_prms[sp][E4_id]);
+		**/
+
 
 	}
 

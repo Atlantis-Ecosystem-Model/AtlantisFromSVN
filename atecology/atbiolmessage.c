@@ -539,7 +539,6 @@ void Write_VirginBiom(MSEBoxModel *bm)
 			bm->atEcologyModule->vbiomAgefp = Init_AgeBiom_File(bm);
 	}
 
-
     /** Write output **/
     /* Overall file */
     writeVBioms(bm->atEcologyModule->vbiomfp,bm);
@@ -1542,6 +1541,64 @@ void Write_AgeBiomass(FILE *fid, MSEBoxModel *bm) {
 		for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 			fprintf(fid, " %e", bm->totagepop[sp][cohort]);
 		}
+	}
+
+	fprintf(fid, "\n");
+
+	return;
+}
+
+/****************************************************************************************************************
+ *	\brief Routines to initialise the avgTcorf information file
+ */
+FILE * Init_AvgTcorr_File(MSEBoxModel *bm) {
+	FILE *fid;
+	char fname[BMSLEN];
+	int sp, cohort;
+
+	/** Create filename **/
+	sprintf(fname, "%sAvgTcorr.txt", bm->startfname);
+    printf("Creating %s\n",fname);
+
+    /** Create file **/
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+        quit("Init_AvgTcorr_File: Can't open %s\n",fname);
+
+	/** Column definitions **/
+	fprintf(fid, "Time ");
+
+	/* Absolute values */
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		fprintf(fid, " %sTcorr", FunctGroupArray[sp].groupCode);
+	}
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		fprintf(fid, " %sTemp", FunctGroupArray[sp].groupCode);
+	}	
+	fprintf(fid, "\n");
+
+	/* Return file pointer */
+	return (fid);
+}
+
+/**
+ *	\brief Routines to write data to the AvgTcorr information file
+ *
+ */
+void Write_AvgTcorr(FILE *fid, MSEBoxModel *bm) {
+	int sp, cohort;
+
+	if (verbose > 1)
+		fprintf(stderr, "Write total avg Tcorr information\n");
+
+	/* Write time */
+	fprintf(fid, "%e", bm->dayt);
+
+	/* Write absolute values */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		fprintf(fid, " %e", bm->SP_prms[sp][avgTcorr_id] / (bm->SP_prms[sp][num_dyn_cells_id] + small_num));
+	}
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		fprintf(fid, " %e", bm->SP_prms[sp][avgTemp_id] / (bm->SP_prms[sp][num_dyn_cells_id] + small_num));
 	}
 
 	fprintf(fid, "\n");

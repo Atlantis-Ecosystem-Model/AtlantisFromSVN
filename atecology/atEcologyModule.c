@@ -45,6 +45,7 @@ void allocateEcologyStruct(MSEBoxModel *bm){
 	bm->atEcologyModule->sizeDataFP = NULL;
 	bm->atEcologyModule->vbiomSfp = NULL;
 	bm->atEcologyModule->vbiomAgefp = NULL;
+	bm->atEcologyModule->avgTcorrfp = NULL;
 
 	bm->atEcologyModule->localTracer = (double *)d_alloc1d(2*numwcvar+numepivar);
 	bm->atEcologyModule->tracerFlux = (double *)d_alloc1d(2*numwcvar+numepivar);
@@ -96,6 +97,7 @@ void freeEcologyStruct(MSEBoxModel *bm){
 	closeEcologyFile(bm->atEcologyModule->sizeDataFP);
 	closeEcologyFile(bm->atEcologyModule->vbiomSfp);
 	closeEcologyFile(bm->atEcologyModule->vbiomAgefp);
+	closeEcologyFile(bm->atEcologyModule->avgTcorrfp);
 
 	d_free1d(bm->atEcologyModule->localTracer);
 	d_free1d(bm->atEcologyModule->tracerFlux);
