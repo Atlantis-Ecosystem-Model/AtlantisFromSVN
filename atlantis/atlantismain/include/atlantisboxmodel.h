@@ -3805,7 +3805,6 @@ typedef struct
 
 	int flag_macro_model; 	/**< FLag indicates which macrophyte model to use */
 
-
 	double X_CN;			/**< C:N ratio for use in Redfield or conversion AFDW to wet weight (typically 5.7) */
 
 	int p_BFDsplit;			/**< Flag indicating whether to use lumped ontogentic diet connections or large pSPeat

@@ -1554,7 +1554,8 @@ void Write_AgeBiomass(FILE *fid, MSEBoxModel *bm) {
 FILE * Init_AvgTcorr_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char fname[BMSLEN];
-	int sp, cohort;
+	int sp;
+	//int cohort;
 
 	/** Create filename **/
 	sprintf(fname, "%sAvgTcorr.txt", bm->startfname);
@@ -1585,7 +1586,8 @@ FILE * Init_AvgTcorr_File(MSEBoxModel *bm) {
  *
  */
 void Write_AvgTcorr(FILE *fid, MSEBoxModel *bm) {
-	int sp, cohort;
+	int sp;
+	//int cohort;
 
 	if (verbose > 1)
 		fprintf(stderr, "Write total avg Tcorr information\n");
