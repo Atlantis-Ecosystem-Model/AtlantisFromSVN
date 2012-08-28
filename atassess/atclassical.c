@@ -967,8 +967,9 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, int nid, FILE *ofp)
 		Fcurr = 0, BrefA = 0, reldiff = 0, ratiodiff = 0, diff = 0, currentcatch = 0,
 		currenteffort = 0, this_N = 0, this_CPUE = 0, current_slope = 0, E1_sp = 0,
 		start_N = 0, end_N = 0, catch_N = 0, popratio = 0, totDead_N = 0, calcE = 0,
-		calcB = 0, calcC = 0, step1 = 0, step2 = 0, sp_RN = 0, tbiom1 = 0, tbiom2 = 0,
+		calcB = 0, calcC = 0, step1 = 0, sp_RN = 0, tbiom1 = 0, tbiom2 = 0,
 		lngth = 0, lngth_end = 0, max_yrs_included = 0, wgt = 0, wgt_end = 0;
+	//double step2 = 0;
 	int chrt = 0, z = 0, ai = 0, na = 0, nc = 0, nyr = 0, not_done = 0, nf = 0, ij = 0,
 		ny = 0, reset_yes = 0, do_debug = 0, nc_remain = 0, yrs_included = 0, minnc = 0,
 		min_remain = 0, maxnc = 0, max_remain = 0, thisai = 0, oldest_age = 0, b = 0,
