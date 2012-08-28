@@ -58,6 +58,9 @@
  *
  *				01-03-2010 Bec Gorton
  *				Added function prototypes for the larval dispersion code.
+ *
+ *				19-06-2012 Beth Fulton
+ *				Made temp_coefftA a species specific parameter not a global
  */
 
 #ifndef _WIN32
@@ -182,7 +185,8 @@ double
 	q_FC_CEP, q_FC_BMD, q_FC_BFD, k_refDL, k_refDR, k_refsDL,
 	hO_BFF, KO2_BFF, KO2LIM_BFF,
 	BFF_CLEAR, KL_BFF, KU_BFF, E_BFF, EDL_BFF,
-	mL_BFF_T15, mL_PWN_T15, mQ_BFF_T15, mQ_PWN_T15, KL_PWN, KU_PWN, E_PWN, mL_jPWN_T15,  mQ_jPWN_T15, mQ_BG_T15;
+	mL_BFF_T15, mL_PWN_T15, mQ_BFF_T15, mQ_PWN_T15, KL_PWN, KU_PWN, E_PWN, mL_jPWN_T15,  mQ_jPWN_T15, mQ_BG_T15,
+	temp_coefftB, temp_coefftC, temp_exp;
 
 
 /* Parameters after Q10 adjustments */
@@ -286,6 +290,7 @@ void  writeVBiomsReg(FILE *fid, MSEBoxModel *bm);
 void  writeYOY(FILE *fid, MSEBoxModel *bm);
 void  Write_AgeBiomass(FILE *fid, MSEBoxModel *bm);
 void  Write_MacrophyteBiomass(FILE *fid, MSEBoxModel *bm);
+void  Write_AvgTcorr(FILE *fid, MSEBoxModel *bm);
 
 /* Output files */
 FILE * initMortEstFile(MSEBoxModel *bm);
@@ -296,10 +301,12 @@ FILE * initYOYFile(MSEBoxModel *bm);
 FILE * initSSBFile(MSEBoxModel *bm);
 FILE * Init_MacrophyteBiom_File(MSEBoxModel *bm);
 FILE * Init_AgeBiom_File(MSEBoxModel *bm);
-
+FILE * Init_AvgTcorr_File(MSEBoxModel *bm);
 
 void allocateEcologyStruct(MSEBoxModel *bm);
 void freeEcologyStruct(MSEBoxModel *bm);
+
+void InitTcorr(MSEBoxModel *bm);
 
 /* Functions related to larval dispersion */
 int Ecology_Read_Larval_Matrix(MSEBoxModel *bm);

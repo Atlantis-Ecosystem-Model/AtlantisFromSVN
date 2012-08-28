@@ -528,6 +528,9 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 	char denstr[] = "_Nums";
 	int useFill = FALSE;
 
+	if( verbose > 1)
+		printf("Reading tracer data\n");
+
 	/* Set netCDF library error handling */
 	ncopts = NC_VERBOSE | NC_FATAL;
 
@@ -670,6 +673,9 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 	default:
 		quit("readBMTracerData: Unknown size for FPTYPE\n");
 	}
+
+	if( verbose > 1)
+		printf("Finish reading tracer data\n");
 }
 
 /*******************************************************************//**

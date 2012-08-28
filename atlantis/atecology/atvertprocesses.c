@@ -980,6 +980,10 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 		for(cohort=0; cohort<ncohorts; cohort++) {
 			if( (spSPinfo[guildcase][cohort][SN_id] > bm->min_pool) && (spSPinfo[guildcase][cohort][DEN_id] > bm->min_dens) ) {
 
+				// Get avgTcorr
+				if(bm->flag_avgTcorr_output)
+					TrackTcorr(bm, llogfp, guildcase);
+
 				/* Note that only non-vertebrate prey read in here, vertebrate prey
 				dealt with directly in the Vertebrate_Activities() subroutine */
 
@@ -995,11 +999,13 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 				FunctGroupArray[guildcase].processProps[cohort].dead += Vmortality;
 				TotSP += Vtotchrt;
 
-				/*
-				if(guildcase == REP_id)
-				fprintf(llogfp, "Time: %e, box%d-%d, guildcase = %d, cohort = %d, Vmortality: %e, dead: %e\n",
-					bm->dayt, bm->current_box, bm->current_layer, guildcase, cohort, Vmortality, FunctGroupArray[guildcase].processProps[cohort].dead);
-				*/
+				/**
+				//if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
+				if(guildcase == FPL_id) {
+					fprintf(llogfp, "Time: %e, box%d-%d, guildcase = %d, cohort = %d, Vmortality: %e, dead: %e, GrazeLive: %e, growSN: %e (FRC_V:%e, VGrowth: %e)\n",
+					bm->dayt, bm->current_box, bm->current_layer, guildcase, cohort, Vmortality, FunctGroupArray[guildcase].processProps[cohort].dead, VGrazelive, FunctGroupArray[guildcase].processProps[cohort].grow[SN_id], FRC_V, VGrowth);
+				}
+				**/
 
 				bm->DetritusProd[wc_id][DLdet_id] += VprodDLchrt;
 				bm->DetritusProd[wc_id][DRdet_id] += VprodDRchrt;
@@ -1114,10 +1120,10 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 	*ProdnDR = 0;
 
 	if(!bm->flagfishrates){
-		C_sp = bm->C_spVERT[guildcase][chrt]/86400.0;
+		C_sp = bm->scaled_C_spVERT[guildcase][chrt]/86400.0;
 		mum_sp = bm->scaled_mum_spVERT[guildcase][chrt]/86400.0;
 	} else {
-		C_sp = (SN + RN) * bm->C_spVERT[guildcase][chrt]/86400.0;
+		C_sp = (SN + RN) * bm->scaled_C_spVERT[guildcase][chrt]/86400.0;
 		mum_sp = (SN + RN) * bm->scaled_mum_spVERT[guildcase][chrt]/86400.0;
 	}
 
@@ -1278,18 +1284,19 @@ void Vertebrate_Activities(MSEBoxModel *bm, FILE *llogfp, int guildcase, double 
 		+ eatlabdet * (1.0 - E3_sp) * FDGDL_sp + eatrefdet * (1.0 - E4_sp) * FDGDR_sp
 		+ Mort_biomass * FDM_sp) * (1.0 - FDL_sp) + sp_Wastes;
 
-	/**/
+	/**
 	assert((_finite(*ReleaseNH)));
 	//if(!(_finite(*ReleaseNH)) || !(_finite(*Mort))){
-	if((bm->dayt > bm->checkstart) && (bm->debug == debug_deposit) && ((guildcase == FMM_id) || (guildcase == FMN_id))){
-		fprintf(llogfp, "Time: %e Box%d-%d %s, Growth: %e, GrazeLive: %e, FRCsp: %e, Tot_sp: %e, Mort: %e (%e), ReleaseNH: %e, ProdnDL: %e, ProdnDR: %e\n",
-			bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guildcase], *Growth, *GrazeLive, *FRCsp, *Tot_sp, *Mort, Mort_biomass, *ReleaseNH, *ProdnDL, *ProdnDR);
+	//if((bm->dayt > bm->checkstart) && (bm->debug == debug_deposit) && ((guildcase == FMM_id) || (guildcase == FMN_id))){
+	if(guildcase == FPL_id) {
+		fprintf(llogfp, "Time: %e Box%d-%d %s, C_sp: %e, mum_sp: %e, Growth: %e, GrazeLive: %e, FRCsp: %e, Tot_sp: %e, Mort: %e (%e), ReleaseNH: %e, ProdnDL: %e, ProdnDR: %e\n",
+			bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[guildcase], C_sp, mum_sp, *Growth, *GrazeLive, *FRCsp, *Tot_sp, *Mort, Mort_biomass, *ReleaseNH, *ProdnDL, *ProdnDR);
 		fprintf(llogfp, "%s Density: %e, sp_Growth: %e, E1_sp: %e, sp_GrazeLive: %e, E2_sp: %e, sp_GrazePlant: %e, E3_sp: %e, eatlabdet: %e, E4_sp: %e, eatrefdet: %e, Resp: %e\n",
 			bm->spNAME[guildcase], Density, sp_Growth, E1_sp, FunctGroupArray[guildcase].processProps[chrt].GrazeLive, E2_sp, sp_GrazePlant, E3_sp, eatlabdet, E4_sp, eatrefdet, Resp);
-		for(i=0; i<nprey_id; i++)
-			fprintf(llogfp,"%s grazes on %s = %e\n", bm->spNAME[guildcase], bm->spNAME[i], spGRAZEinfo[i]);
+		//for(i=0; i<nprey_id; i++)
+		//	fprintf(llogfp,"%s grazes on %s = %e\n", bm->spNAME[guildcase], bm->spNAME[i], spGRAZEinfo[i]);
 	}
-	/**/
+	**/
 
 
     if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
@@ -1358,7 +1365,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
         step1 = 0, step2 = 0, KDENR_sp = 0, sumnzj1 = 0, sumnzj2 = 0, vertdistrib = 0, temp_sensitive_sp = 0, yoysum = 0,
         Ralpha_sp = 0, Rbeta_sp = 0, starting_num = 0, new_num = 0, sp_AgeSize = 0, mignum = 0, MigIndSpawn = 0, amt = 0,
         mignum_actual = 0, sp_AgeClassSize = 0, min_spawntemp_sp = 0, max_spawntemp_sp = 0, li_a = 0, li_b = 0,
-		wi = 0, w_on_a = 0, li = 0, Wgt = 0, mxs = 0;
+		wi = 0, w_on_a = 0, li = 0, Wgt = 0, mxs = 0, current_corr = 0, opt_temp = 0, Tscalar = 0;
 
     int nvertsp = bm->K_num_vert_sp;
     int ncohorts = bm->K_num_cohorts;
@@ -1745,10 +1752,12 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                     break;
                 }
 
-                if(do_debug && (bm->which_check == species)){
+               /* if(do_debug && (bm->which_check == species)){
+				if(species == FPL_id) {
                     fprintf(llogfp,"Time: %e, box%d-%d, species %s, case: %d, temprec: %e\n",
                         bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[species], recruit_sp, temprec);
                 }
+				*/
 
                 /* Temperature effects */
                 if(temp_sensitive_sp){
@@ -1758,12 +1767,22 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 //                        temprec /= bm->temp_influence;
 //                    }
 
-                    if(sp_q10eff == 1){
-					   temprec *= FunctGroupArray[species].Tcorr;
-                    } else if(sp_q10eff == 2) {
-					   temprec /= FunctGroupArray[species].Tcorr;
-                    }
+					if (bm->SP_prms[species][q10_method_id] > 0){
+						opt_temp = (double) bm->SP_prms[species][q10_optimal_temp_id];
+					} else
+						opt_temp = 15.0;
+					current_corr = H2Otemp - opt_temp;
 
+					if(FunctGroupArray[species].Tcorr < 1.0)
+						Tscalar = FunctGroupArray[species].Tcorr;
+					else
+						Tscalar = 1.0 / FunctGroupArray[species].Tcorr;
+
+                    if((sp_q10eff == 1) && (current_corr < 0.0)){
+						temprec *= Tscalar;
+                    } else if ((sp_q10eff == 2) && (current_corr > 0.0)) {
+						temprec *= Tscalar;
+                    }
 
                     if(H2Otemp < min_spawntemp_sp){
                         temprec *= 0.0;
@@ -1776,6 +1795,14 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                        // 	bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[species], recruit_sp, H2Otemp, max_spawntemp_sp);
                     }
                 }
+
+				/*
+				if(species == FPL_id) {
+                    fprintf(llogfp,"Time: %e, box%d-%d, species %s, case: %d, new temprec: %e\n",
+                        bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[species], recruit_sp, temprec);
+                }
+				*/
+
 
                 /* Environmental forcing */
                 if(bm->flagtsforcerecruit){
@@ -1932,8 +1959,6 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                     }
                     fprintf(llogfp,"At %e species %s has %e YOY (biom = %e) which should arrive %d to %d (wrap? %d wrapold: %d)\n",
                         bm->dayt, bm->spNAME[species], yoysum, yoysum * (KWRR_sp+KWSR_sp) * bm->X_CN * mg_2_tonne, StartDay[species], EndDay[species], Wrap[species], WrapOld[species]);
-
-
 
 					/* Update numbers to use for per pred calculations */
 					bm->calcNstartPerPred[species][hist_id] = bm->calcNstartPerPred[species][expect_id];

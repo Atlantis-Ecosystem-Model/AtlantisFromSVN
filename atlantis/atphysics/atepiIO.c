@@ -270,6 +270,9 @@ void readBMEpiData(int fid, int dump, MSEBoxModel *bm)
     long count[2];
     long n = 0;
 
+	if( verbose > 1)
+		printf("Reading epitracer data\n");
+
     /* Set netCDF library error handling */
     ncopts = NC_VERBOSE | NC_FATAL;
     
@@ -320,6 +323,9 @@ void readBMEpiData(int fid, int dump, MSEBoxModel *bm)
 	default:
 	    quit("readBMEpiData: Unknown size for FPTYPE\n");
     }
+
+	if( verbose > 1)
+		printf("Finished reading epitracer data\n");
 }
 
 

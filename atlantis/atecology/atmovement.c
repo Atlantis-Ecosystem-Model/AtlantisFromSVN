@@ -915,9 +915,9 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									InvertSum +=  flagprey * bm->pSPeat[sp][prey] * preyamt[nid][ij];
 
 									/* Feeding rates resulting from this level of food supply */
-									clear = (VERTfoodAnim[ij][n] + VERTfoodPlant[ij][n] + VERTfoodDead[ij][n]) * bm->C_spVERT[sp][n] / (1.0 + (VERTfoodAnim[ij][n] * E1_sp
+									clear = (VERTfoodAnim[ij][n] + VERTfoodPlant[ij][n] + VERTfoodDead[ij][n]) * bm->scaled_C_spVERT[sp][n] / (1.0 + (VERTfoodAnim[ij][n] * E1_sp
 										+ VERTfoodPlant[ij][n] * E2_sp + VERTfoodDead[ij][n] * E3_sp)
-										* bm->C_spVERT[sp][n] / bm->scaled_mum_spVERT[sp][n]);
+										* bm->scaled_C_spVERT[sp][n] / bm->scaled_mum_spVERT[sp][n]);
 
 									if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
 									//if((sp == REP_id) && (n == 9)){
@@ -1138,11 +1138,11 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									current_enviro = bm->boxes[ij].tr[k][Temp_i];
 									if((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp)){
 
-										/*
-										if(tempdistrib[k][adult_id] > 0.0)
+										/**
+										if(sp == FPL_id)
 											fprintf(llogfp,"Time: %e, box-%d-%d %s must leave (min: %e, max: %e, temp: %e\n",
 												bm->dayt, ij, k, bm->spNAME[sp], min_temp_sp, max_temp_sp, current_enviro);
-										*/
+										**/
 
 										tempdistrib[k][juv_id] = 0.0;
 										tempdistrib[k][adult_id] = 0.0;
@@ -1153,6 +1153,14 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									if((current_enviro < min_salt_sp) || (current_enviro > max_salt_sp)){
 										tempdistrib[k][juv_id] = 0.0;
 										tempdistrib[k][adult_id] = 0.0;
+
+										
+										/**
+										if(sp == FPL_id)
+											fprintf(llogfp,"Time: %e, box-%d-%d %s must leave (minsalt: %e, maxsalt: %e, salt: %e\n",
+												bm->dayt, ij, k, bm->spNAME[sp], min_salt_sp, max_salt_sp, current_enviro);
+										**/
+
 									}
 								}
 								if(bm->flagO2depend){
@@ -1160,6 +1168,14 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									if(current_enviro < min_o2_sp){
 										tempdistrib[k][juv_id] = 0.0;
 										tempdistrib[k][adult_id] = 0.0;
+
+										
+										/**
+										if(sp == FPL_id)
+											fprintf(llogfp,"Time: %e, box-%d-%d %s must leave (minO2: %e, o2: %e\n",
+												bm->dayt, ij, k, bm->spNAME[sp], min_o2_sp, current_enviro);
+										**/
+
 									}
 								}
 							}
@@ -1260,12 +1276,12 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 										+ currentden[sp][n][k][ij];
 									newden[sp][n][k][ij] *= vertdistrib;
 
-									/*
-									if((sp == REP_id) && (n == 9)){
+									/**
+									if(sp == FPL_id){
 										fprintf(llogfp,"day: %e, box: %d, layer: %d, sp_ddepend_move: %d, newden-%d: %e, currentden-%d: %e, spawnmove: %e, vertdistrib: %e, scalar1: %e, scalar2: %e (roc: %e, totroc: %e)\n",
 											bm->dayt, ij, k, sp_ddepend_move, n, newden[sp][n][k][ij], n, currentden[sp][n][k][ij], spawnmove, vertdistrib, max(1.0,(spSpeed * dt / bm->width)), roc[ij][n] / (totroc[n] + small_num), roc[ij][n], totroc[n]);
 									}
-									*/
+									**/
 									break;
 								case sticky_ddepend:
 								/* FIX -- may want to have depth based on roc too not just always at optimal,
@@ -1405,7 +1421,9 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					}
 				}
 
-				/* If todal or environmentally driven then deal with that now */
+
+
+				/* If tidal or environmentally driven then deal with that now */
 				if(enviro_depend || bm->tidal){
 					/* If tidal move channel lovers into deeper water on ebb tide.
 					Base distribution should put them on flats in flood tife
@@ -1541,10 +1559,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						for(ij=0; ij<bm->nbox; ij++){
 							if(bm->boxes[ij].type != BOUNDARY){
 								for(k=0; k<bm->boxes[ij].nz; k++){
-									newden[sp][n][k][ij] /= totboxden[n];
-
-									//fprintf(llogfp,"Time: %e %d-%d %s-%d newden: %e, totden: %e\n",
-									//	bm->dayt, ij, k, bm->spNAME[sp], n, newden[sp][n][k][ij], totboxden[n]);
+									newden[sp][n][k][ij] /= (totboxden[n] + small_num);
 								}
 							}
 						}
@@ -1788,7 +1803,8 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 								/* if((bm->newmonth) && (bm->which_check == sp)){ */
 								//if((sp == REP_id) && (n == 9)){
-								/*if(do_debug2){
+								/*if(do_debug2){*
+								if(sp == FPL_id) {
 									fprintf(llogfp,"END Time: %e %s-%d box%d-%d den: %e, totden: %e, newden: %e\n",
 										bm->dayt, bm->spNAME[sp], n, ij, k, bm->boxes[ij].tr[k][den], totden[sp][n], newden[sp][n][k][ij]);
 								}

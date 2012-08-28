@@ -161,6 +161,8 @@
 					14-05-2012 Beth Fulton
 					Added stuff for Savina seagrass model - including totagepop so can get age structured overall output
 
+					19-06-2012 Beth Fulton
+					Made temp_coefftA a species specific parameter not a global
 
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
@@ -195,7 +197,7 @@
  * add the line in the conversion code (in ecol_convertSetup()) to
  * tag the parameters.
  */
-#define numSpeciesParams 91
+#define numSpeciesParams 92
 #define numEcologyParams 25
 #define numEcologyStockParams 4
 
@@ -2521,7 +2523,11 @@ discards_id
 #define tac_resetnow_id 163
 #define mL3_T15_id 164
 #define mL3_id 165			//epiphyte biomass mortality rate
-#define tot_prms 166 // total params
+#define avgTcorr_id 166
+#define num_dyn_cells_id 167
+#define avgTemp_id 168
+#define temp_coefftA_id 169
+#define tot_prms 170 // total params
 
 
 /* Scaling indices */
@@ -3741,6 +3747,8 @@ typedef struct
 
 	int flag_age_output;  /* If want age structured output */
 
+	int flag_avgTcorr_output;  /* If want avg Tcorr output for calibration purposes */
+
 	/*@}*/
 
 
@@ -3848,6 +3856,7 @@ typedef struct
 
 	double ****agingVERT;		/* Storage for newly aged vertebrates */
 	double **agingMIG;			/* Storage for newly aged vertebrates in migration array */
+	double **scaled_C_spVERT;			/* Clearance rates for vertebrates */
 	double **C_spVERT;			/* Clearance rates for vertebrates */
 	double **FSPB;				/* Spawning ogives for vertebrates */
 	double **scaled_FSPB;		/* Scaled spawning */
@@ -4822,4 +4831,4 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, int guild, int 
 				   double *spGRAZEinfo, double KDEP_sp);
 
 
-
+void TrackTcorr(MSEBoxModel *bm, FILE *llogfp, int guild);

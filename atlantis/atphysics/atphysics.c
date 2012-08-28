@@ -523,7 +523,6 @@ void initPhysics(MSEBoxModel *bm)
 		}
 	}
 
-
 	/* Free local vectors */
 	d_free1d(bnd_type);
 	d_free1d(eddy_S);

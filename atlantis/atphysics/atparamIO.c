@@ -184,6 +184,9 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	/* Flag indicating whether want age structured output or not */
 	readkeyprm_i(fp,"flag_age_output",&bm->flag_age_output);
 
+	/* Flag indicating whether want avg Tcorr output or not */
+	readkeyprm_i(fp,"flag_avgTcorr_output",&bm->flag_avgTcorr_output);
+
 	/* Check if tidal - if (dt < 43200) */
 	bm->tidal = 0;
 	if(bm->dt < 43200.0)

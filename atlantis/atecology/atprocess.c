@@ -88,6 +88,9 @@ ingroup atecology
 				14-05-2012 Beth Fulton
 				Added stuff for Savina seagrass model - including totagepop so can get age structured overall output
 
+				6-06-2012 Beth Fulton
+				Added avgTcorr traceker (to allow for calibration of climate runs)
+
 ******************************************************************************/
 
 /*  Open library routines */
@@ -462,12 +465,18 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
     printf("refdet = %.14e\n", refdet);
     printf("tot_prey = %.14e\n", tot_prey);*/
 
+	// Sanity check
+	if(!mum_sp) mum_sp = small_num;
 
 	switch(flagcase)
 	{
 	case eat_holling2:
-   		CLEAR  = sp * C_sp / (1.0 + (living_prey * E1_sp + plant_prey * E2_sp
-			+ labdet * EDL_sp + refdet * EDR_sp) * C_sp / mum_sp);
+		step1 = 1.0 + (living_prey * E1_sp + plant_prey * E2_sp
+			+ labdet * EDL_sp + refdet * EDR_sp) * C_sp / mum_sp;
+
+		if(!step1) step1 = small_num;
+
+   		CLEAR  = sp * C_sp / step1;
 
 
 		if(CLEAR < 0.0) CLEAR = 0.0;
@@ -475,14 +484,15 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 		for(i=0; i<nprey_id; i++){
 			spGRAZEinfo[i] = EATINGinfo[i] * CLEAR;
 
-			/**
-			if((spGRAZEinfo[i] > 0.0 ) && (i == MAinv_id) && (bm->dayt > 190) && (bm->current_box == 61)){
+			/**/
+			//if((spGRAZEinfo[i] > 0.0 ) && (i == MAinv_id) && (bm->dayt > 190) && (bm->current_box == 61)){
+			if(!(_finite(CLEAR))){
 				fprintf(llogfp,"Pred %s eats %e %s (of EATINGinfo: %e)\n", bm->spNAME[sp_id], spGRAZEinfo[i], bm->spNAME[spPREYid[i]], EATINGinfo[i]);
 				fprintf(llogfp,"CLEAR: %e, sp: %e, C_sp: %e, living_prey: %e, E1_sp: %e, plant_prey: %e, E2_sp: %e, labdet: %e, EDL_sp: %e, refdet: %e, EDR_sp: %e, mum_sp: %e\n",
 					CLEAR, sp, C_sp, living_prey, E1_sp, plant_prey, E2_sp, labdet, EDL_sp, refdet, EDR_sp, mum_sp);
 
 			}
-			**/
+			/**/
 
 		}
         FunctGroupArray[guild].processProps[cohort].CLEAR = CLEAR;
@@ -884,12 +894,15 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 			*sp_uptakeFe, *sp_growth, *sp_mortality, *sp_lysis, scale_uptake);
 	}
 	**/
-    if((bm->debug == debug_biology_process) && ((bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))){
-		fprintf(llogfp, "Primary_Production outcomes: sp_id = %d, growth = %.20e, uptakeNH = %.20e, uptakeNO = %.20e, uptakeSi = %.20e, uptakeFe = %.20e, mortality = %.20e, lysis = %.20e, maxPhagotrophy = %.20e, hN_sp = %.20e\n",
-                 sp_id, FunctGroupArray[sp_id].processProps[0].growth, FunctGroupArray[sp_id].invertProps->uptakeNH,
+    //if((bm->debug == debug_biology_process) && ((bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))){
+	if((sp_id == SGguild_id) && ((bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))){
+		fprintf(llogfp, "Primary_Production outcomes: sp_id = %s, box%d-%d, growth = %.20e, uptakeNH = %.20e, uptakeNO = %.20e, uptakeSi = %.20e, uptakeFe = %.20e, mortality = %.20e, lysis = %.20e, maxPhagotrophy = %.20e, hN_sp = %.20e\n",
+			bm->spNAME[sp_id], bm->current_box, bm->current_layer, FunctGroupArray[sp_id].processProps[0].growth, FunctGroupArray[sp_id].invertProps->uptakeNH,
                  FunctGroupArray[sp_id].invertProps->uptakeNO, FunctGroupArray[sp_id].invertProps->uptakeSi, FunctGroupArray[sp_id].invertProps->uptakeFe,
                  FunctGroupArray[sp_id].processProps[0].mortality,FunctGroupArray[sp_id].processProps[0].lysis, FunctGroupArray[sp_id].invertProps->maxPhagotrophy, FunctGroupArray[sp_id].invertProps->hN);
 
+		fprintf(llogfp,"%s sp_grow: %e, sp: %e, mum: %e, hN_sp: %e, hI_sp: %e, eddy_strength: %e, eddy_scale: %e, min: %e",
+			bm->spNAME[sp_id], sp_grow, sp, FunctGroupArray[sp_id].invertProps->mum, hN_sp, hI_sp, eddy_strength, bm->eddy_scale, min(1.0,max(0.0,(1.0 - sp / (SPmax * area_hab + small_num)))));
     }
 	return;
 }
@@ -2062,6 +2075,19 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	FunctGroupArray[sp_id].invertProps->uptakeNH = uptakeNH * scale_uptake;
 	FunctGroupArray[sp_id].invertProps->uptakeNO = uptakeNO * scale_uptake;
 
+
+	return;
+}
+
+/**************************************************************************//**
+ *	\brief Tracker for avgTcorr so can calibrate climate runs
+ *
+ *****************************************************************************/
+void TrackTcorr(MSEBoxModel *bm, FILE *llogfp, int guild) {
+
+	bm->SP_prms[guild][avgTcorr_id] += FunctGroupArray[guild].Tcorr;
+	bm->SP_prms[guild][avgTemp_id] += H2Otemp;
+	bm->SP_prms[guild][num_dyn_cells_id] += 1.0;
 
 	return;
 }

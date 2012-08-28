@@ -623,6 +623,8 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp)
     nz_from_nomdz(bm);
 
     /* Calculate volumes from cell thicknesses. */
+	if(verbose > 1)
+		printf("Working on volume\n");
     volume_from_dz(bm);
 
     /* Calculate gridz and cellz coordinates */
@@ -641,6 +643,10 @@ void readBMphysData(int fid, int dump, MSEBoxModel *bm, FILE *llogfp)
     }
     s_free1d(topk);
 	s_free1d(numnz);
+
+	if(verbose > 1)
+		printf("Finished tidying up data read\n");
+
 }
 
 

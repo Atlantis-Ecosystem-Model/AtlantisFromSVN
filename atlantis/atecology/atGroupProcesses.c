@@ -140,6 +140,9 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 			initialEpiPhyteBiomass = 0.0;
 		}
 
+		// Get avgTcorr
+		if((initialBiomass > bm->min_pool) && bm->flag_avgTcorr_output)
+			TrackTcorr(bm, llogfp, guild);
 
 		switch (processType) {
 		case WC:
@@ -408,7 +411,7 @@ int PhytoPlanktonChangeEqn(MSEBoxModel *bm, FILE *llogfp, int processType,
 }
 /***************************************************************************//*
  *
- *
+ * Despite the name this actually refers to any biomass pool consumer
  *
  *
  *
@@ -490,6 +493,10 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 			addGrazeInfo = TRUE;
 	}
 
+	// Get avgTcorr
+	if((initialBiomass > bm->min_pool) && bm->flag_avgTcorr_output)
+		TrackTcorr(bm, llogfp, guild);
+
 	if ((int) (bm->SP_prms[guild][flag_id]) == TRUE
 			&& (int) (bm->SP_prms[guild][active_id]) == TRUE) {
 		if ((int) (bm->SP_prms[guild][predcase_id]) == 3)
@@ -553,6 +560,12 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 			}
 			break;
 		}
+
+		/*
+		if ((FunctGroupArray[guild].invert_type == CEP) && (bm->current_box == 6) && (bm->current_layer == 4)) {
+			fprintf(llogfp, "Day: %e, box %d-%d starting CEP biom: %e\n", bm->dayt, bm->current_box, bm->current_layer, bm->atEcologyModule->localTracer[FunctGroupArray[guild].totNTracers[cohort]]);			
+		}
+		*/
 
 		if (FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS
 				&& cohort == adult_id) {
@@ -912,6 +925,10 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 		tracerArray = getTracerArray(bm, processType);
 		initialBiomass = tracerArray[FunctGroupArray[guild].totNTracers[0]];
 
+		// Get avgTcorr
+		if((initialBiomass > bm->min_pool) && bm->flag_avgTcorr_output)
+			TrackTcorr(bm, llogfp, guild);
+
 		switch (processType) {
 		case WC:
 			predcase_sp = (int) (bm->SP_prms[guild][predcase_id]);
@@ -1114,6 +1131,10 @@ int PelagicBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		DF = tracerArray[FunctGroupArray[DFguild_id].totNTracers[0]];
 		PB = tracerArray[FunctGroupArray[guild].totNTracers[0]];
 
+		// Get avgTcorr
+		if((PB > bm->min_pool) && bm->flag_avgTcorr_output)
+			TrackTcorr(bm, llogfp, guild);
+
 		if(bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop){
 			fprintf(llogfp, "Pelagic_Bacteria_Process parameters: mL_sp = %e, FunctGroupArray[guild].speciesParams[mO_id] = %e, FunctGroupArray[PBguild_id].speciesParams[E3_id] = %e, FunctGroupArray[PBguild_id].speciesParams[FDMort_id] = %e\n",
 				mL_sp,
@@ -1269,6 +1290,11 @@ int SedBactProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 		biomass = tracerArray[FunctGroupArray[guild].totNTracers[0]];
 		tracerArray = getTracerArray(bm, processType);
 
+		// Get avgTcorr
+		if((biomass > bm->min_pool) && bm->flag_avgTcorr_output)
+			TrackTcorr(bm, llogfp, guild);
+
+
 		hO_BB = Oxygen(1, O2, 0.0, 0.0, FunctGroupArray[guild].invertProps->mD);
 		potential_BB
 				= biomass * FunctGroupArray[guild].invertProps->mum
@@ -1408,6 +1434,11 @@ int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		biomass = tracerArray[FunctGroupArray[guild].totNTracers[cohort]];
 		eatBiomass = biomass;
 		area_hab = getAreaHab(bm, guild, 0);
+
+		// Get avgTcorr
+		if((biomass > bm->min_pool) && bm->flag_avgTcorr_output)
+			TrackTcorr(bm, llogfp, guild);
+
 
 		if (FunctGroupArray[guild].diagTol < 2) {
 			if (!FunctGroupArray[guild].invertProps->flagLim) {
@@ -1657,6 +1688,11 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 	flag_sp = (int) (bm->SP_prms[guild][flag_id]);
 	biomass = bm->atEcologyModule->localEpi[FunctGroupArray[guild].totNTracers[cohort]];
+
+	// Get avgTcorr
+	if((biomass > bm->min_pool) && bm->flag_avgTcorr_output)
+		TrackTcorr(bm, llogfp, guild);
+
 	active_sp = (int) (bm->SP_prms[guild][active_id]);
 	predcase_sp = (int) (bm->SP_prms[guild][predcase_id]);
 	if (flag_sp && active_sp) {

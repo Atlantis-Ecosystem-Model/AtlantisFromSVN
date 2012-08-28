@@ -219,6 +219,10 @@ void TimeOYr(MSEBoxModel *bm, double thisday)
 	bm->DofW = DayofWeek;
 	bm->newweek = NewWeek;
 
+	if(bm->newmonth)
+		InitTcorr(bm);
+
+
 	return;
 }
 
@@ -365,4 +369,29 @@ double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord)
 	//printf("x_coord = %e, y_coord = %e, lat - %e, lon = %e\n", x_coord, y_coord, lat, lon);
 
 	return lat;
+}
+
+
+/**************************************************************************//**
+ *	\brief Tracker for avgTcorr so can calibrate climate runs
+ *
+ *****************************************************************************/
+void InitTcorr(MSEBoxModel *bm) {
+	int sp = 0;
+
+	/* Zero Tcorr */
+	if(bm->flag_avgTcorr_output) {
+		if(!bm->atEcologyModule->avgTcorrfp)
+			bm->atEcologyModule->avgTcorrfp = Init_AvgTcorr_File(bm);
+
+		Write_AvgTcorr(bm->atEcologyModule->avgTcorrfp,bm);
+
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			 bm->SP_prms[sp][avgTcorr_id] = 0.0;
+			 bm->SP_prms[sp][avgTemp_id] = 0.0;
+			 bm->SP_prms[sp][num_dyn_cells_id] = 0.0;
+		}
+	}
+
+	return;
 }
