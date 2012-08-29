@@ -1,1 +1,0 @@
-BASEDIR = /home/bec/Atlantis_CVS/atlantis
