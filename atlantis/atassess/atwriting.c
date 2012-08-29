@@ -102,7 +102,6 @@ void Write_Bin_Abunds(FILE *fid, MSEBoxModel *bm, int ij);
 void Write_Bioms(FILE *fid, MSEBoxModel *bm, int ij, int id);
 void Write_Catchs(FILE *fid, MSEBoxModel *bm, int ij, int id);
 void Write_Cvts(FILE *fid, MSEBoxModel *bm, int ij);
-void Write_DietOut(MSEBoxModel *bm, int ij);
 void Write_Discards(FILE *fid, MSEBoxModel *bm, int ij);
 void Write_Divs(FILE *fid, MSEBoxModel *bm, int ij);
 void Write_Eats(FILE *fid, MSEBoxModel *bm, int ij, int id);
