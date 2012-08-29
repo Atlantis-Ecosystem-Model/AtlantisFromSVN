@@ -1132,10 +1132,12 @@ static void *proj_init(struct MapProjection *mp, int nargs, char *args[])
    return pj_init(nargs, args);
 }
 
+/* Never used
 static void *proj_init_plus(struct MapProjection *mp, char *str)
 {
    return pj_init_plus(str);
 }
+*/
 
 /* Free the private memory associated with PROJ 4.
  */

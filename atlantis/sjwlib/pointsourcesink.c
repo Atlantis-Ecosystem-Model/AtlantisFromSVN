@@ -91,7 +91,6 @@ int (*trI) (void *, char *)
     PointSourceSink *p = NULL;
     int i;
     int n;
-    int maxv = -1;
 
     /* Open the file */
     if( (fp=fopen(name,"r")) == NULL )

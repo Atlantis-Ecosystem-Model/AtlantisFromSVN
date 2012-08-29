@@ -53,7 +53,8 @@ readparticles(char *name, int rec, long int *np, Particle **p,
     int dims[NC_MAX_DIMS];
     size_t start[2];
     size_t count[2];
-    size_t n;
+    //size_t n;
+    int n;
     int t_vid;
     int x_vid;
     int y_vid;
@@ -65,25 +66,25 @@ readparticles(char *name, int rec, long int *np, Particle **p,
 
     /* Open the netCDF file */
     if( (nc_open(name,NC_NOWRITE,&fid)) != NC_NOERR )
-	quit("readparticles: Can't open %s\n",name);
+    	quit("readparticles: Can't open %s\n",name);
     
     /* Inquire about this file */
     if( nc_inq(fid,&ndims,&nvars,&natts,&recdim) == -1 )
-	quit("readparticles: nc_inq failed\n");
+    	quit("readparticles: nc_inq failed\n");
     if( ndims != 2 )
-	quit("readparticles: not enough dimensions\n");
+    	quit("readparticles: not enough dimensions\n");
     if( nvars < 5 )
-	quit("readparticles: not enough variables\n");
+    	quit("readparticles: not enough variables\n");
 
     /* Check dimensions are as expected */
     if( (nc_inq_dimid(fid,"t", &t_did)) != NC_NOERR )
-	quit("readparticles: no t dimension");
+    	quit("readparticles: no t dimension");
     if( t_did != recdim )
-	quit("readparticles: t dimension not unlimited\n");
+    	quit("readparticles: t dimension not unlimited\n");
     if( (nc_inq_dimid(fid,"n",&p_did)) != NC_NOERR )
-	quit("readparticles: no n dimension");
+    	quit("readparticles: no n dimension");
     /* Get number of particles */
-    nc_inq_dimlen(fid,p_did,&n);
+    nc_inq_dimlen(fid,p_did,(size_t *)&n);
 
     /* Check that there is a variable called "t" */
     if( (t_vid=nc_varid(fid,"t")) < 0 )
@@ -95,8 +96,8 @@ readparticles(char *name, int rec, long int *np, Particle **p,
 	quit("readparticles: t variable must have type NC_DOUBLE\n");
     /* Get number of records and check that requested record exists */
     nc_inq_dimlen(fid,t_did,&nrec);
-    if( rec >= nrec )
-	quit("readparticles: Record %d not in %s (only %d records)\n",rec,name,nrec);
+    if( rec >= (int)nrec )
+    	quit("readparticles: Record %d not in %s (only %d records)\n",rec,name,nrec);
     if( ndump )
 	*ndump = (int)nrec;
 
@@ -142,8 +143,8 @@ readparticles(char *name, int rec, long int *np, Particle **p,
 	if( (*p=(Particle *)malloc((*np)*sizeof(Particle))) == NULL )
 	    quit("readparticles: not enough memory for particles\n");
     }
-    else if( *np != n )
-	quit("readparticles: Number of particles doesn't match space already allocated\n");
+    else if( *np != (int)n )
+    	quit("readparticles: Number of particles doesn't match space already allocated\n");
     
     b = alloc1dInput(*np);
 
@@ -273,8 +274,8 @@ writeparticles(int fid, int rec, double t, long int np, Particle *p)
 	f[n] = p[n].flag;
     nc_put_vara_short(fid,nc_varid(fid,"flag"),start,count,f);
 
-    free1d(b);
-    s_free1dInput(f);
+    d_free1d(b);
+    s_free1d(f);
 
     nc_sync(fid);
 }

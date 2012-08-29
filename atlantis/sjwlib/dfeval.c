@@ -58,9 +58,10 @@ double dfEval(Datafile *df, Variable *v, double r) {
 		return v->data[0];
 
 	/* Find nearest records in table */
-	if (dfFindRecord(df, r, &before, &after, &frac) == 0)
+	if (dfFindRecord(df, r, &before, &after, &frac) == 0){
 		/* Requested record not in range of those in file */
 		/* NULL STATEMENT - Should take some action here */;
+	}
 	dfReadRecords(df, v, before, after - before + 1);
 
 	val = v->missing;
@@ -97,9 +98,10 @@ double dfEvalEx(Datafile *df, Variable *v, double r) {
 		return v->data[0];
 
 	/* Find nearest records in table */
-	if (dfFindRecord(df, r, &before, &after, &frac) == 0)
+	if (dfFindRecord(df, r, &before, &after, &frac) == 0){
 		/* Requested record not in range of those in file */
 		/* NULL STATEMENT - Should take some action here */;
+	}
 	dfReadRecords(df, v, before, after - before + 1);
 
 	val = v->missing;

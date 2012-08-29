@@ -900,7 +900,7 @@ void df_decode_coord_type(char *ctype, VariableType *type, char **coord_domain) 
 			sep = i;
 
 	*type = VT_UNKNOWN_COORD;
-	length = (sep > 0) ? sep : strlen(ctype);
+	length = (sep > 0) ? sep : (int)strlen(ctype);
 
 	if (strncasecmp(ctype, "time", length) == 0)
 		*type = VT_TIME;
@@ -1438,6 +1438,7 @@ struct CoordinateTransform *df_create_geo_transform(int int_geotype,
 	struct CoordinateTransform *trans = NULL;
 	struct GeoTransformData *data = NULL;
 	char *args[256];
+	char buf[1024];
 
 	if ((int_geotype == GT_NONE) || (ext_geotype == GT_NONE))
 		return NULL;
@@ -1453,15 +1454,16 @@ struct CoordinateTransform *df_create_geo_transform(int int_geotype,
 	data = (struct GeoTransformData *) malloc(sizeof(struct GeoTransformData));
 	memset(data, 0, sizeof(struct GeoTransformData));
 
+	sprintf(buf, "%s", int_proj);
 	data->int_geotype = int_geotype;
 	if (int_geotype == GT_PROJECTION) {
-		int nargs = parseline(strdup(int_proj), args, 256);
+		int nargs = parseline(buf, args, 256);
 		data->int_mp = mpInitialise(nargs, args);
 	}
 
 	data->ext_geotype = ext_geotype;
 	if (ext_geotype == GT_PROJECTION) {
-		int nargs = parseline(strdup(ext_proj), args, 256);
+		int nargs = parseline(buf, args, 256);
 		data->ext_mp = mpInitialise(nargs, args);
 	}
 

@@ -35,7 +35,8 @@ library_include_HEADERS = $(h_sources)
 # overide the -O2 flag
 CFLAGS=
 
-WARN += -Wno-error
+#WARN += -Wno-error
+WARN += -Werror
 
 
 pkgconfigdir = $(libdir)/pkgconfig

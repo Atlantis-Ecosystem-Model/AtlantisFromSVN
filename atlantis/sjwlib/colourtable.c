@@ -56,10 +56,10 @@ colourtable *readCT(char *fname)
     	fclose(fp);
         return(NULL);
     }
-    p->v = alloc1d(ntvals);
-    p->r = alloc1d(ntvals);
-    p->g = alloc1d(ntvals);
-    p->b = alloc1d(ntvals);
+    p->v = d_alloc1d(ntvals);
+    p->r = d_alloc1d(ntvals);
+    p->g = d_alloc1d(ntvals);
+    p->b = d_alloc1d(ntvals);
 
     p->n = ntvals;
 

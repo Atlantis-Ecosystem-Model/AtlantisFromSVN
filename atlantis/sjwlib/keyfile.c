@@ -125,7 +125,7 @@ int skipToKeyEnd(FILE *fp, char *key)
 
 /* Truncate the string at the first space after the key length.
  */
-	for (i=len; s && i<strlen(buf); ++i)
+	for (i=len; s && i<(int)strlen(buf); ++i)
 	   if (isspace(buf[i])) {
 	      buf[i]='\000';
 	      break;

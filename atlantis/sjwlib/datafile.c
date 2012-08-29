@@ -48,7 +48,7 @@ void df_ascii_free(Datafile *df);
 void df_alloc_data_records(Datafile *df, Variable *v, int nrecs);
 void df_free_data_records(Datafile *df, Variable *v);
 double* df_alloc_data(Datafile *df, Variable *v);
-void df_free_data(Datafile *df, Variable *v, double *data);
+/*void df_free_data(Datafile *df, Variable *v, double *data); */
 void df_read_data(Datafile *df, Variable *v, int rec);
 void df_left_shift_data(Datafile *df, Variable *v, int nrecs);
 void df_right_shift_data(Datafile *df, Variable *v, int nrecs);
@@ -730,7 +730,6 @@ void dfPrintInfo(Datafile *df, FILE *fp, int level) {
 	int last = df->nrecords - 1;
 	int i, j, n;
 
-
 	fprintf(fp, "Data file: %s\n", df->name);
 	if ((df->nrecords > 0) && (df->records != NULL)) {
 		fprintf(fp, "Units %s\n", df->rec_units);
@@ -742,10 +741,10 @@ void dfPrintInfo(Datafile *df, FILE *fp, int level) {
 				Attribute *a = &df->attributes[i];
 				fprintf(fp, "Global attribute %d: %s = ", i, a->name);
 				if (a->type != AT_TEXT) {
-					for (j = 0; j < (int) a->n; ++j) {
+					for (j = 0; j < (int)a->n; ++j) {
 						switch (a->type) {
 						case AT_BYTE:
-							fprintf(fp, "%c", ATT_BYTE(a, j));
+							fprintf(fp, "%c", ATT_BYTE(a,j));
 							break;
 
 						case AT_FLOAT:
@@ -769,7 +768,7 @@ void dfPrintInfo(Datafile *df, FILE *fp, int level) {
 						}
 					}
 				} else
-					fprintf(fp, (char *) a->value);
+					fprintf(fp, "%s", (char *) a->value);
 				fprintf(fp, "\n");
 			}
 		}
@@ -834,7 +833,7 @@ void dfPrintInfo(Datafile *df, FILE *fp, int level) {
 							}
 						}
 					} else
-						fprintf(fp, (char *) a->value);
+						fprintf(fp, "%s", (char *) a->value);
 					fprintf(fp, "\n");
 				}
 			}
@@ -936,6 +935,7 @@ double dfGetDataValue(Datafile *df, Variable *v, int record, int *is) {
 
 	default:
 		quit("dfgetDataValue: Bad number of dimensions\n");
+		break;
 	}
 	return val;
 }
@@ -1106,7 +1106,7 @@ void trim(char *s)
 		i++;
 	}
 	if(i>0) {
-		for(j=0;j<strlen(s);j++) {
+		for(j=0;j<(int)strlen(s);j++) {
 			s[j]=s[j+i];
 		}
 		s[j]='\0';
@@ -1118,7 +1118,7 @@ void trim(char *s)
 	while((s[i]==' ')||(s[i]=='\t') || (s[i]=='\n')|| (s[i]=='\r')) {
 		i--;
 	}
-	if(i<(strlen(s)-1)) {
+	if(i<((int)strlen(s)-1)) {
 		s[i + 1]='\0';
 	}
 }
@@ -1300,7 +1300,7 @@ void df_netcdf_read_attrib(Datafile *df, int varid, int attnum, Attribute *a) {
 	strcpy(a->name, line);
 
 	/* Get the attribute type and length */
-	nc_inq_att(df->ncid, varid, a->name, &type, &a->n);
+	nc_inq_att(df->ncid, varid, a->name, &type, (size_t *) &a->n);
 	if (type == NC_CHAR) {
 		a->value = (void*) malloc(sizeof(char) * (a->n + 1));
 		memset(a->value, 0, sizeof(char) * (a->n + 1));
@@ -1389,6 +1389,7 @@ void df_alloc_data_record(Datafile *df, Variable *v, int r) {
 		quit(
 				"df_alloc_data_record: Unable to allocate memory for '%d' dimensional array.\n",
 				v->nd);
+		break;
 	}
 }
 
@@ -1411,6 +1412,7 @@ double* df_alloc_data(Datafile *df, Variable *v) {
 		quit(
 				"df_alloc_data: Unable to allocate memory for '%d' dimensional array.\n",
 				v->nd);
+		break;
 	}
 
 	return data;
@@ -1538,6 +1540,7 @@ void df_read_data(Datafile *df, Variable *v, int r) {
 
 	default:
 		quit("df_read_data: Bad number of dimensions\n");
+		break;
 	}
 }
 

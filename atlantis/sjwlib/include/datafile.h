@@ -134,7 +134,8 @@ typedef struct Datafile Datafile;
 
 struct Attribute {
    char *name;		/* Attribute name */
-   size_t  n;		/* Number of values for this attribute */
+   //size_t  n;		/* Number of values for this attribute */
+   int n;
    AttributeType type;  /* Attribute type */
    void *value;		/* Attribute value(s) */
 };
