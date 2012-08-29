@@ -500,7 +500,7 @@ void Util_XML_Read_Change_Fished_Groups(MSEBoxModel *bm, char *fileName, xmlNode
 					counter = max ( counter,(int) bm->SP_FISHERYprms[speciesIndex][i][paramID] );
 
 				if(counter > 0){
-					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, groupNode, no_checking, FunctGroupArray[speciesIndex].groupCode, &values,
+					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, groupNode, check, FunctGroupArray[speciesIndex].groupCode, &values,
 							counter) == FALSE) {
 						quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[speciesIndex].groupCode, fileName);
 					}
