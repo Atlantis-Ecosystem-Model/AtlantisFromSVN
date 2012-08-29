@@ -57,6 +57,7 @@
 #include <stdlib.h>
 #include <ctype.h>
 #include <string.h>
+#include <strings.h>
 #include <math.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>

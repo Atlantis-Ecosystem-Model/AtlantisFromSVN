@@ -12,7 +12,7 @@ atlantisNew_LDADD = -latlantisutil -latassess -latphysics -latecology -lateconom
 LIBDIRS = -L$(top_srcdir)/atassess -L$(top_srcdir)/atecology \
 	-L$(top_srcdir)/ateconomic -L$(top_srcdir)/atlantisUtil -L$(top_srcdir)/atlantismain \
 	-L$(top_srcdir)/atmanage -L$(top_srcdir)/atharvest -L$(top_srcdir)/atimplementation \
-	-L$(top_srcdir)/atphysics -L$(top_srcdir)/atFileConvert -L$(top_srcdir)/ConvertAtlantis \
+	-L$(top_srcdir)/atphysics -L$(top_srcdir)/ConvertAtlantis \
 	-L$(top_srcdir)/sjwlib  -L$(top_srcdir)/atlink   -L$(top_srcdir)/atCLAMLink -I.
 
 atlantisNew_LDFLAGS = $(LIBDIRS) $(atlantis_DEPENDENCIES)
