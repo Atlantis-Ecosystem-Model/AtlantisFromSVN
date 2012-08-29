@@ -745,7 +745,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
  */
 
 int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	double NH, NO, Si, Fe, IRR, initialBiomass, initialSedBiomass, initialEpiPhyteBiomass, DL, DR, DFscale, DFphagotroph;
+	double NH, NO, Si, Fe, IRR, initialBiomass, DL, DR, DFscale, DFphagotroph;
 	//double DFgrazeTot; Set but never used.
 	double *tracerArray;
 	int sp, predcase_sp, inv_feed_while_spawn = 1, inv_spawn_now = 0, hab;
@@ -758,8 +758,6 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 
 		tracerArray = getTracerArray(boxLayerInfo, habitatType);
 		initialBiomass = tracerArray[FunctGroupArray[guild].totNTracers[main_biomass_id]];
-		initialSedBiomass = 0.0;
-		initialEpiPhyteBiomass = 0.0;
 
 		switch (habitatType) {
 		case WC:

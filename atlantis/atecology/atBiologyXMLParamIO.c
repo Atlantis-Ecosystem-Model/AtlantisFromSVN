@@ -250,6 +250,7 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 
 	default:
 		quit("paramID not found = %d\n", paramID);
+		break;
 	}
 }
 
@@ -1027,6 +1028,7 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 
 						free(values);
 					}
+					break;
 				}
 			}
 		}

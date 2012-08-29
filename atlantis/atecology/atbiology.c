@@ -1064,6 +1064,7 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 			break;
 		default:
 			quit("FlagModel %d not recognised in Adapt_Diff_Method\n", flagModel);
+			break;
 		}
 
 		if (verbose > 1)
