@@ -297,10 +297,10 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	char convertedXMLFileName[50];
 
 	double totTAC = 0;
-	int fishery_id, guild, flagimposecatch, flagimposeeffort, sp, b, i, flagrecruit_sp, flagimposediscard, nf, count_it, ij, flagF, flagfcmpa,
+	int fishery_id, guild, flagimposeeffort, sp, b, i, flagrecruit_sp, nf, count_it, ij, flagF, flagfcmpa,
 			 flag_sp, flagspeffortmodel, bim, in_quota, no_mEff, has_effort, has_F, need_LeverQueue, num_years, tier;
 	int nfleets = bm->K_num_fisheries;
-
+	//int flagimposediscard;
 	bm->flagimposeglobal = 0;
 
 	printf("Initialise management\n");
@@ -615,7 +615,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/* Initialise catch and effort timeseries - start with checking if needed */
-	flagimposecatch = 0;
+	/*flagimposecatch = 0;
 	flagimposediscard = 0;
 	for (b = 0; b < bm->K_num_fisheries; b++) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -625,7 +625,8 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 				flagimposediscard = 1;
 
 		}
-	}
+	}*/
+
 	flagimposeeffort = 0;
 	for (b = 0; b < bm->K_num_fisheries; b++) {
 		if ((int) (bm->FISHERYprms[b][flageffortmodel_id]) == readts_effort)

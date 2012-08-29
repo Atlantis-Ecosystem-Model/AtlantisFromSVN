@@ -811,7 +811,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 					break;
 				default:
 					quit("No such companion TAC option as yet. Must chose either weakest (0) or strongest (1) link\n");
-
+					break;
 				}
 
 				/* Output simple list of new TACs */

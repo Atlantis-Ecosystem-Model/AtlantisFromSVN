@@ -76,14 +76,15 @@ static void Update_Port_Population(MSEBoxModel *bm, FILE *llogfp);
  * are carried out in Annual_Fisheries_Mgmt()
  */
 void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
-	double EFF_scale0, EFF_scale1, EFF_scale2, EFF_scale3, EFF_scale4, FCpressure, orig_FCpressure, fish_infringe, FCdisplaced, prop_pop_fish, localcell_vol,
+	double EFF_scale1, EFF_scale2, EFF_scale3, EFF_scale4, FCpressure, orig_FCpressure, fish_infringe, FCdisplaced, prop_pop_fish, localcell_vol,
 			FC_likeREEF, FC_likeFLAT, FC_likeSOFT, FC_dempel, reef_area, flat_area, soft_area, otherFC_likeREEF, otherFC_likeFLAT, totconflict,
 			otherFC_likeSOFT, otherFC_dempel, dempel_match, K_GearConflict, conflict_contrib, active_scale, step1_cpue, totcatch;
-	int ij, k, sp, nf, flagspeffortmodel, fishery_id, do_debug, trigger_tripped, flagmanage, end_trigger_tripped, diff = 0, relk, new_fish_loc, nstock,
+	int ij, k, sp, nf, flagspeffortmodel, fishery_id, do_debug, flagmanage, end_trigger_tripped, diff = 0, relk, new_fish_loc, nstock,
 			crunch_id, do_debug_nf;
 	int ncells = bm->nbox;
 	double record_period = (bm->t - (bm->tfishout - bm->toutfinc)) + 1;
-	double totCumCatch;
+	double EFF_scale0;
+	int trigger_tripped;
 
 	if (bm->debug == debug_effort) {
 		fprintf(llogfp, "time: %e record_period: %e, t: %e, tfishout: %e, toutfinc: %e\n", bm->dayt, record_period, bm->t, bm->tfishout, bm->toutfinc);
@@ -131,8 +132,6 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 
 			/* Get regional catch info */
 			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-				totCumCatch = Harvest_Get_TotCumCatch(sp, nf);
-
 				for (ij = 0; ij < bm->nbox; ij++) {
 					if (bm->boxes[ij].type != BOUNDARY) {
 						diff = bm->wcnz - bm->boxes[ij].nz;
@@ -301,6 +300,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 			/* Effort management */
 			flagmanage = (int) (bm->FISHERYprms[fishery_id][flagmanage_id]);
 			EFF_scale0 = Effort_Restrict_Check(bm, fishery_id, flagmanage, &trigger_tripped, llogfp);
+			printf("EFF_scale0 = %e\n",EFF_scale0);
 
 			/* TAC-based adjustment to effort */
 			EFF_scale1 = TAC_Check(bm, fishery_id, flagmanage, llogfp);
@@ -1612,16 +1612,17 @@ void Effort_Displacement(MSEBoxModel *bm, int fishery_id, int ij, double orig_FC
 		FILE *llogfp) {
 	int nb, k, sp;
 	double prop_displaced, MPA_check, fishthere, maxfishthere, fishhere, mEff_thresh;
-	int debug = 0;
+	//int debug = 0;
 
 	/* Initialise displaced effort magnitude and location  */
 	*FCdisplaced = 0;
 	*new_fish_loc = ij;
 	fishhere = 0;
 
-	if ((bm->debug == debug_effort) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+	/*if ((bm->debug == debug_effort) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 		debug = 1;
 	}
+	*/
 
 	if (bm->flagdisplace) {
 		mEff_thresh = bm->FISHERYprms[fishery_id][mEff_thresh_id];
@@ -1806,21 +1807,24 @@ void Check_For_Active_MPA(MSEBoxModel *bm, int fishery_id) {
  * \brief Check effort cap
  */
 void Check_CAP(MSEBoxModel *bm, FILE *llogfp) {
-	int flagchangeCAP, fishery_id, CAP_num_changes, b, flagcap, flagspeffortmodel, do_debug, do_debug_base;
+	int flagchangeCAP, fishery_id, CAP_num_changes, b, flagcap, flagspeffortmodel;
 	double CAP_scale, cap, toteffort, allow_effort, effort_rescale, effort_expended, totghosteffort;
+	//int do_debug, do_debug_base;
 
-	if (bm->debug == debug_effort) {
+	/*if (bm->debug == debug_effort) {
 		do_debug_base = 1;
 	} else
 		do_debug_base = 0;
+		*/
 
 	CAP_scale = 1.0;
 	for (fishery_id = 0; fishery_id < bm->K_num_fisheries; fishery_id++) {
 
-		if (do_debug_base && ((bm->which_fleet == fishery_id) || (bm->which_fleet >= bm->K_num_fisheries))) {
+		/*if (do_debug_base && ((bm->which_fleet == fishery_id) || (bm->which_fleet >= bm->K_num_fisheries))) {
 			do_debug = 1;
 		} else
 			do_debug = 0;
+			*/
 
 		cap = bm->FISHERYprms[fishery_id][cap_id];
 		flagcap = (int) (bm->FISHERYprms[fishery_id][flagcap_id]);
@@ -2038,7 +2042,7 @@ void Calculate_Port_Contrib(MSEBoxModel *bm, int fishery_id, int flagspeffortmod
  */
 void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 	int do_stuff, nf, nreg, sp, tripped, overfished_sp, delay, implement_BiM, bim, ij, correct_reg, nd, QuarterOfYear, in_box, flagTACparticipate, co_sp,
-			co_sp2, co_TYPE, check_companion, companion_ok, do_sp1, do_sp2, min_delay, flagfcmpa, Kreg;
+			co_sp2, check_companion, companion_ok, do_sp1, do_sp2, min_delay, flagfcmpa, Kreg;
 	double regTAC_scale, regC_scale, biom_ratio, FCperiod, other_biTAC_reg, TAC, CumCatch, catch_ratio, regTAC_scale_cosp, regTAC_scale_cosp2, regC_scale_cosp,
 			regC_scale_cosp2, TAC_cosp1, TAC_cosp2, CumCatch_cosp1, CumCatch_cosp2, prop_yr_changed, catch_ratio_cosp, catch_ratio_cosp2;
 
@@ -2076,6 +2080,7 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 			break;
 		default:
 			quit("How the hell did you get more than 12 months in a year - %d\n", bm->BiM);
+			break;
 		}
 	}
 
@@ -2216,7 +2221,6 @@ void Manage_Visit_Council(MSEBoxModel *bm, FILE *llogfp) {
 						/* Rescaling necessary - but only if companion species would be worse off, so check companions.*/
 						co_sp = (int) (FunctGroupArray[sp].speciesParams[co_sp_id]);
 						co_sp2 = (int) (FunctGroupArray[sp].speciesParams[co_sp2_id]);
-						co_TYPE = (int) (FunctGroupArray[sp].speciesParams[coType_id]);
 
 						check_companion = 0;
 						if ((co_sp != -1 && FunctGroupArray[co_sp].isFished == TRUE) || (co_sp2 != -1 && FunctGroupArray[co_sp2].isFished == TRUE)) {
