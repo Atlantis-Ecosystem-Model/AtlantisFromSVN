@@ -60,18 +60,20 @@ static void Determine_Indicator_Weightings(MSEBoxModel *bm);
  *
  */
 void CLAM_Check_Indicators(MSEBoxModel *bm, FILE *llogfp) {
-	int i, b, bb, numOutputStates;
+	int i, b, bb;
 	double indicatorValue, change, requiredChange;
-	double tempIndicatorValue, maxScenarioImpact;
+	double tempIndicatorValue;
 	int runCLAM = FALSE; /* Assume that all the indicators are within the target range */
 	double SD;
+	//double maxScenarioImpact;
+	//int numOutputStates;
 
-	maxScenarioImpact = -1;
+	//maxScenarioImpact = -1;
 	for (i = 0; i < numIndicators; i++) {
 
 		/* By default we are not running the scenarios attached to this indicator */
 		indicators[i].runScenarios = FALSE;
-		numOutputStates = CLAMOutputOptions[indicators[i].CLAMOutputIndex].numStates;
+		//numOutputStates = CLAMOutputOptions[indicators[i].CLAMOutputIndex].numStates;
 		requiredChange = 0;
 
 		/* How we calculate the required change depends on the type of indicator.
@@ -114,7 +116,7 @@ void CLAM_Check_Indicators(MSEBoxModel *bm, FILE *llogfp) {
 
 			/* By default we are not running the scenarios attached to this indicator */
 			indicators[i].runScenarios = TRUE;
-			numOutputStates = CLAMOutputOptions[indicators[i].CLAMOutputIndex].numStates;
+			//numOutputStates = CLAMOutputOptions[indicators[i].CLAMOutputIndex].numStates;
 			requiredChange = 0;
 
 			/* How we calculate the required change depends on the type of indicator.

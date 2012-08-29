@@ -48,6 +48,7 @@ void Implement_Strategy(MSEBoxModel *bm, int scenarioIndex, int strategyIndex, F
 			break;
 		default:
 			quit("atCLAMImplement - Lever type %d is not supported\n", lever->leverType);
+			break;
 		}
 	}
 
