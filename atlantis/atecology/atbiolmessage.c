@@ -1473,7 +1473,7 @@ static void Print_Biomass_Value(MSEBoxModel *bm, int call_type, FILE *llogfp, in
 FILE * Init_Migration_File(MSEBoxModel *bm)
 {
     FILE *fid;
-    int spmigrate, sp, i;
+    int spmigrate, sp, i, n;
     char fname[BMSLEN];
 
     /** Create filename **/
@@ -1492,14 +1492,24 @@ FILE * Init_Migration_File(MSEBoxModel *bm)
 
         if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
         	 spmigrate = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
-        	 if(FunctGroupArray[sp].isVertebrate == TRUE){
-				 for(i = 0; i < spmigrate; i++){
-					 fprintf(fid, " %s_%d_Nums", FunctGroupArray[sp].groupCode, i);
-					 fprintf(fid, " %s_%d_SN(mg)", FunctGroupArray[sp].groupCode, i);
-					 fprintf(fid, " %s_%d_RN(mg)", FunctGroupArray[sp].groupCode, i);
-					 fprintf(fid, " %s_%d_Migrating_Biomass(tonnes)", FunctGroupArray[sp].groupCode, i);
-					 fprintf(fid, " %s_%d_Total_biomass(tonnes)", FunctGroupArray[sp].groupCode, i);
-					 fprintf(fid, " %s_%d_Prop_Migrating", FunctGroupArray[sp].groupCode, i);
+        	 if(spmigrate > 0){
+				 if(FunctGroupArray[sp].isVertebrate == TRUE){
+					 for(i = 0; i < spmigrate; i++){
+						 fprintf(fid, " %s_%d_Nums", FunctGroupArray[sp].groupCode, i);
+						 fprintf(fid, " %s_%d_SN(mg)", FunctGroupArray[sp].groupCode, i);
+						 fprintf(fid, " %s_%d_RN(mg)", FunctGroupArray[sp].groupCode, i);
+						 fprintf(fid, " %s_%d_Migrating_Biomass(tonnes)", FunctGroupArray[sp].groupCode, i);
+						 fprintf(fid, " %s_%d_Total_biomass(tonnes)", FunctGroupArray[sp].groupCode, i);
+						 fprintf(fid, " %s_%d_Prop_Migrating", FunctGroupArray[sp].groupCode, i);
+					 }
+				 }else{
+					 for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+						 for(i = 0; i < spmigrate; i++){
+							 fprintf(fid, " %s_%d_Migrating_Biomass_%d", FunctGroupArray[sp].groupCode, n, i);
+							 fprintf(fid, " %s_%d_Total_biomass(tonnes)", FunctGroupArray[sp].groupCode, i);
+							 fprintf(fid, " %s_%d_Prop_Migrating", FunctGroupArray[sp].groupCode, i);
+						 }
+					 }
 				 }
         	 }
         }
@@ -1528,12 +1538,12 @@ void Write_Migration_File(FILE *fid, MSEBoxModel *bm)
            if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
            	 spmigrate = (int)(FunctGroupArray[sp].speciesParams[num_migrate_id]);
 
-           	 for(i = 0; i < spmigrate; i++){
-           		sum = 0;
-           		numsSum = 0;
-           		rnSum = 0;
-           		snSum = 0;
-           		if(FunctGroupArray[sp].isVertebrate == TRUE){
+           	if(FunctGroupArray[sp].isVertebrate == TRUE){
+           		for(i = 0; i < spmigrate; i++){
+					sum = 0;
+					numsSum = 0;
+					rnSum = 0;
+					snSum = 0;
 					for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
 
 						dynsn = Migration[sp][i][n][SN_id];
@@ -1558,13 +1568,19 @@ void Write_Migration_File(FILE *fid, MSEBoxModel *bm)
 					fprintf(fid, " %e", sum * bm->X_CN * mg_2_tonne);
 					fprintf(fid, " %e", bm->totfishpop[sp] * bm->X_CN * mg_2_tonne);
 					fprintf(fid, " %e",( sum * bm->X_CN * mg_2_tonne) / (bm->totfishpop[sp] * bm->X_CN * mg_2_tonne));
-           		}else{
-           			for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
-           				//sum = sum + MigrateIO[sp][n][i][FSM_id] * Migration[sp][i][n][DEN_id];
-           				sum = sum + Migration[sp][i][n][DEN_id];
-           			}
            		}
-           	 }
+			}else{
+				for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+					for(i = 0; i < spmigrate; i++){
+						//sum = sum + Migration[sp][i][n][DEN_id];
+						fprintf(fid, " %e", Migration[sp][i][n][DEN_id] * bm->X_CN * mg_2_tonne);
+						fprintf(fid, " %e", bm->totagepop[sp][n] * bm->X_CN * mg_2_tonne);
+						fprintf(fid, " %e",( Migration[sp][i][n][DEN_id] * bm->X_CN * mg_2_tonne) / ( bm->totagepop[sp][n] * bm->X_CN * mg_2_tonne));
+					}
+
+				}
+			}
+
 
         }
     }
