@@ -186,7 +186,7 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 				// Equation from Gary G - Tdep_di=log(2)*0.851*(1.066.^T_i).*exp(-((abs(T_i-T_opt_nitzschia)).^3)./1000);
 				opt_temp = (double) bm->SP_prms[sp][q10_optimal_temp_id];
 				temp_coefftA = (double) bm->SP_prms[sp][temp_coefftA_id];
-				step1 = log(2) * temp_coefftA * pow(temp_coefftB, current_temp);
+				step1 = log(2) * temp_coefftA * pow(current_temp, temp_coefftB);
 				step2 = exp(-temp_coefftC * (pow(fabs(current_temp - opt_temp), temp_exp))
 						/ bm->SP_prms[sp][q10_correction_id]);
 				current_corr = current_temp - opt_temp;
