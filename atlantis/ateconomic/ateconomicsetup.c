@@ -112,7 +112,8 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 	char convertedXMLFileName[50];
 	double this_catch = 0.0, this_effort, max_month_effort, down_time, tot_quota_owned, tot_TAC, loadDetFC;
 	double divnumhr = 1.0 / 24.0;
-	int i, b, nf, ns, porti, home_port, mth, sp, quitcheck, in_quota, trade_sp, flagspdiscard, chrt;
+	int i, b, nf, ns, porti, home_port, mth, sp, quitcheck, in_quota, flagspdiscard, chrt;
+	/*int trade_sp; */
 	int maxmonth = 12;
 	int key_id = 0; // As only one economic property time series thus far - FIX make this read from array if get multiple time series
 
@@ -233,8 +234,8 @@ void Economic_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 					fprintf(llogfp, "Quota on %s is %e kg for %s\n", FunctGroupArray[sp].groupCode, bm->TACamt[sp][nf][now_id], FisheryArray[nf].fisheryCode);
 
-					trade_sp = (int) (bm->SP_FISHERYprms[sp][nf][flagquota_id]);
-					/*if(trade_sp != bm->inQuota[nf][sp]){
+					/*trade_sp = (int) (bm->SP_FISHERYprms[sp][nf][flagquota_id]);
+					if(trade_sp != bm->inQuota[nf][sp]){
 					 printf("trade_sp = %d\n", trade_sp);
 					 printf("sp = %d\n", sp);
 					 printf("fishey =  %d\n", i);

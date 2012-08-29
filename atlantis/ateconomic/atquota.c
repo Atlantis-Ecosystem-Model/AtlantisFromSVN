@@ -474,10 +474,12 @@ void Marginal_Rent_Calc(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp) {
 	int nf, ns, sp, mth, in_quota;
-	double totLeasePrice, current_GDP, price_coefft, price_coefftsq, cost_coefft, prev_fill_coefft, prev_fill_coefftsq, part_fill_coefft, part_fill_coefftsq,
-			bind_coefft, tac_trend_coefft, const_coefft, past_cum_catch, this_cum_catch, price = 0, cost, last_catch, last_quota, this_quota, cumCatch,
-			last_totQuota, this_totQuota, gdp_coefft, prop_olease, prop_tlease;
+	double totLeasePrice, current_GDP, price_coefft, price_coefftsq, cost_coefft, prev_fill_coefft, prev_fill_coefftsq, part_fill_coefft,
+		part_fill_coefftsq, bind_coefft, tac_trend_coefft, const_coefft, past_cum_catch, this_cum_catch,
+		price = 0, cost, last_catch, last_quota, this_quota,
+		last_totQuota, this_totQuota, gdp_coefft, prop_olease, prop_tlease;
 
+	/* double cumCatch; */
 	int key_id = 0; // As only one economic property time series thus far - FIX make this read from array if get multiple time series
 	FisheryTimeSeries *this_GDP = &bm->tsGDP[key_id];
 
@@ -581,7 +583,7 @@ void Total_Quota_Price(MSEBoxModel *bm, FILE *llogfp) {
 						prop_tlease = bm->QuotaAlloc[nf][ns][sp][templease_id];
 						last_quota = bm->QuotaAlloc[nf][ns][sp][oldquota_id];
 						this_quota = (1.0 - prop_olease - prop_tlease) * bm->QuotaAlloc[nf][ns][sp][owned_id] + bm->QuotaAlloc[nf][ns][sp][leased_id];
-						cumCatch = bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id]; // This can include discards if flagTACincludeDiscard is set to 1
+						/*cumCatch = bm->QuotaAlloc[nf][ns][sp][cumboatcatch_id]; // This can include discards if flagTACincludeDiscard is set to 1 */
 						last_totQuota = bm->TACamt[sp][nf][old_id];
 						this_totQuota = bm->TACamt[sp][nf][now_id];
 
@@ -772,8 +774,8 @@ double Get_Seller_Supply(MSEBoxModel *bm, int sellernf, int sellerns, int sp, do
  *
  */
 void Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
-	int nf, ns, checkmonth, sp, month, quota_sp, b, s, step1, buyernf, buyerns, buyermonth, sellernf, sellerns, sellermonth, m, within_min, any_spare, itc,
-			idd, nsort, idp, still_trading, any_target, found_any, do_debug, do_debug_base;
+	int nf, ns, sp, month, quota_sp, b, s, step1, buyernf, buyerns, buyermonth, sellernf, sellerns, sellermonth, m,
+		within_min, any_spare, itc, idd, nsort, idp, still_trading, found_any, do_debug, do_debug_base;
 	int tnf = bm->K_num_fisheries;
 	int maxmonth = 12;
 	int nm = maxmonth - bm->MofY;
@@ -794,7 +796,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
 	else
 		do_debug_base = 0;
 
-	checkmonth = 0;
+	//checkmonth = 0;
 
 	if (verbose > 1)
 		printf("Trading quota\n");
@@ -1201,7 +1203,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
 									/* Get ideal quota mix */
 									friend_weight = friendship_netwk[buyernf][sellernf][buyerns][sellerns];
 									tot_match = 0;
-									any_target = 3;
+									//any_target = 3;
 									this_max_demand = 0;
 									for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 										if (FunctGroupArray[sp].isFished == TRUE) {
@@ -1546,13 +1548,14 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sellernf, int sellerns, double demand, double supply, int buyermonth,
 		int sellermonth, double max_month_effort, double *rdemand, double *rsupply, FILE *llogfp) {
-	double scheduledEffort, expectCPUE_b, expectCPUE_s, prop_olease, prop_tlease, ownQuota, final_VNR, final_VNRA, p_buy, p_perm, rndnum, old_perm, new_perm,
-			old_temp, new_temp, remain_demand, remain_supply, seller_scheduledEffort, orig_supply, orig_demand, amt_supplied, demand_used, supply_used,
-			tot_2_lease;
+	double scheduledEffort, expectCPUE_b, prop_olease, prop_tlease, ownQuota, final_VNR, final_VNRA, p_buy, p_perm, rndnum,
+		old_perm, new_perm, old_temp, new_temp, remain_demand, remain_supply, orig_supply, orig_demand, amt_supplied,
+		demand_used, supply_used, tot_2_lease;
 	double ROUNDGUARD_TRADE = 0.0000001;
 	double keep_trading = 1000000000.0; // IN HERE AS CLUDGE UNTIL SORT OUT QUOTA PRICES BETTER OTHERWISE ALL JUST SELL QUOTA
 	double NRA_thresh = -100.0;
-	int nosupply;
+	//int nosupply;
+	//double expectCPUE_s, seller_scheduledEffort;
 	int nodemand;
 	int do_debug;
 
@@ -1569,14 +1572,14 @@ void Trade(MSEBoxModel *bm, int sp, int month, int buyernf, int buyerns, int sel
 	}
 
 	scheduledEffort = bm->EffortSchedule[buyernf][buyerns][buyermonth][expect_id];
-	seller_scheduledEffort = bm->EffortSchedule[sellernf][sellerns][sellermonth][expect_id];
+	//seller_scheduledEffort = bm->EffortSchedule[sellernf][sellerns][sellermonth][expect_id];
 	expectCPUE_b = bm->BlackBook[buyernf][buyerns][sp][buyermonth][expect_id] / (bm->EffortSchedule[buyernf][buyerns][buyermonth][hist_id] + small_num);
-	expectCPUE_s = bm->BlackBook[sellernf][sellerns][sp][sellermonth][expect_id] / (bm->EffortSchedule[sellernf][sellerns][sellermonth][hist_id] + small_num);
+	//expectCPUE_s = bm->BlackBook[sellernf][sellerns][sp][sellermonth][expect_id] / (bm->EffortSchedule[sellernf][sellerns][sellermonth][hist_id] + small_num);
 
 	orig_supply = supply;
 	orig_demand = demand;
 
-	nosupply = 0;
+	//nosupply = 0;
 	*rsupply = 0;
 	*rdemand = 0;
 

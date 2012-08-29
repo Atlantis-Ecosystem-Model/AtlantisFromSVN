@@ -101,7 +101,7 @@ static void Holland_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp);
  *
  */
 void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
-	int nf, ns, month, sp, ij, last_sp, nt, do_debug_base, do_debug, boats_tied_up, boats_semi_active, redo_needed = 0;
+	int nf, ns, month, sp, ij, nt, do_debug_base, do_debug, boats_tied_up, boats_semi_active, redo_needed = 0;
 	double max_eff_ratio, max_month_effort, cumcatch, tolerable_debt, ntarg, expectedcatch, eff_ratio, effort_adjust, down_time, choice_buffer,
 			effort_correction, check_time, step1 = 0, ans, ExpEffort, oldtotpi = 0, this_profit, totppi, TripCost, potential_totppi, stepE;
 
@@ -151,7 +151,6 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp) {
 
 					ntarg = (int) (bm->FISHERYprms[nf][ntargets_id]);
 					/* Determine of actual catch matching expected catch for targetted groups */
-					last_sp = -1;
 					for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
 						/* If current species actually set to be beyond fished group list then let it go the

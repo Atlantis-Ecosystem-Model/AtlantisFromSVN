@@ -867,8 +867,9 @@ void Annual_Quota_Allocation(MSEBoxModel *bm, FILE *llogfp) {
 void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp) {
 	int nf, ns, sp, b, ij, do_debug, do_debug_base, nreg, do_debug_quota;
 	double cpueval, totcatch, thiscatch, oldcpue, newcpue, target_scale, sp_catchkg, cumCatch, prop_olease, prop_tlease, ownQuota, leaseQuota, sp_avail,
-			propstop, spareend, tottotcatch, totdiscard, totthisspcatch, thisspcatch, oldspcatch, sp_bycatchkg, oldDISpue, newDISpue, thisspdiscard,
+			propstop, spareend, tottotcatch, totdiscard, totthisspcatch, thisspcatch, sp_bycatchkg, oldDISpue, newDISpue, thisspdiscard,
 			totthisspdiscard, newVpue, oldVpue, totval;
+	/*double oldspcatch;*/
 
 	if (((bm->debug == debug_econeffort) || (bm->debug == debug_econ) || (bm->debug == debug_quota)) && (bm->dayt > bm->checkstart)) {
 		do_debug_base = 1;
@@ -931,7 +932,7 @@ void Allocate_Catch(MSEBoxModel *bm, FILE *llogfp) {
 								for (ij = 0; ij < bm->boxes[b].nz; ij++) {
 									nreg = bm->regID[ij];
 									if ((bm->Catch[b][sp][nf][ij]) || ((bm->flagTACincludeDiscard) && (!ij) && (bm->Discards[b][sp][nf]))) {
-										oldspcatch = totthisspcatch;
+										/*oldspcatch = totthisspcatch;*/
 
 										/* Convert from mg N to kg wet weight */
 										sp_catchkg = bm->Catch[b][sp][nf][ij] * bm->X_CN * mg_2_kg;

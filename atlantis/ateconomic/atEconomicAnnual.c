@@ -478,7 +478,7 @@ void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, double max_month
 
 	double totppi, tot_expecteffort, tolerable_debt, potential_totppi, oldtotpi, stepE, this_profit, this_effort, rescale_effort, rescale_needed, prop_olease,
 			prop_tlease, quota_avail, cumcatch, expectedCatch, ExpExposure, expectedEffort;
-	int month, last_sp, sp;
+	int month, sp;
 	double TripCost = bm->SUBFLEET_ECONprms[nf][ns][pereffort_cost_ind_id];
 	double ExpEffort;
 	double TOTexpectedCatch = 0.0;
@@ -488,7 +488,6 @@ void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, double max_month
 	totppi = 0;
 	tot_expecteffort = 0;
 	for (month = 0; month < 12; month++) {
-		last_sp = -1;
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isFished == TRUE) {
 				/* If can't catch the group skip ahead */
@@ -560,7 +559,6 @@ void Dynamic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, double max_month
 		}
 	}
 	/* Check whether this level of effort makes sense given current size of quotas */
-	last_sp = -1;
 	rescale_effort = 0;
 	rescale_needed = 0;
 	expectedEffort = 0;
@@ -948,7 +946,7 @@ void Stocastic_Effort_Allocation(MSEBoxModel *bm, int nf, int ns, int *not_bound
  * \brief Calculate the spatial allocations
  */
 void Calculate_Box_Allocation(MSEBoxModel *bm, int nf, int ns, int do_debug, FILE *llogfp) {
-	int month, ij, sp, last_sp;
+	int month, ij, sp;
 	double expectedEffort, expectedCatch, rescale_ratio;
 
 	expectedEffort = 0;
@@ -995,7 +993,6 @@ void Calculate_Box_Allocation(MSEBoxModel *bm, int nf, int ns, int do_debug, FIL
 		}
 
 		/* Finalise expected catches - as planned effort * historical CPUE per month */
-		last_sp = -1;
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isFished == TRUE) {
 				/* If can't catch the group skip ahead */

@@ -53,7 +53,7 @@ void Total_Effort_Quota_Price(MSEBoxModel *bm, FILE *llogfp) {
  *
  */
 void Effort_Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
-	int do_debug_base = 0;
+	//int do_debug_base = 0;
 	//int tnf = bm->K_num_fisheries;
 	//int maxmonth = 12;
 	//int nm = maxmonth - bm->MofY;
@@ -62,10 +62,10 @@ void Effort_Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
 	//int checkmonth = 0;
 	//int nsort = 0;
 
-	if (bm->debug == debug_quota)
-		do_debug_base = 1;
-	else
-		do_debug_base = 0;
+//	if (bm->debug == debug_quota)
+//		do_debug_base = 1;
+//	else
+//		do_debug_base = 0;
 
 	if (verbose > 1)
 		printf("Trading effort quota\n");
