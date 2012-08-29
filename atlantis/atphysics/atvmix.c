@@ -44,7 +44,7 @@ void vertical_mixing(MSEBoxModel *bm, double ***newval) {
 	int b = 0;
 	int k = 0;
 	int n = 0;
-	double eddy_scale = 0;
+	//double eddy_scale = 0;
 	double *c = alloc1d(bm->wcnz);
 	double *mrate = alloc1d(bm->wcnz); /* Temporary storage of rates */
 	double cvol, wvol, lvol, seasonal_scale;
@@ -67,10 +67,11 @@ void vertical_mixing(MSEBoxModel *bm, double ***newval) {
 		Box *bp = &bm->boxes[b];
 
 		/* Eddy scalar */
-		if (bm->eddy_vertmix)
+		/*if (bm->eddy_vertmix)
 			eddy_scale = bp->eddy * bm->eddy_scale;
 		else
 			eddy_scale = 1.0;
+			*/
 
 		/* Calculate total mixing rate (m3 s-1) from lower layer up */
 		for (k = 0; k < bp->nz; k++)
