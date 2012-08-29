@@ -54,7 +54,7 @@ void Annual_Mgmt_Implementation(MSEBoxModel *bm, FILE *llogfp) {
  *	(rather than having calculation steps in Make_Mgmt_Decisions() routine above
  */
 void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
-	int fishery_id, flagADJUSTmanage, trigger_tripped, sp, nstock, nreg, ij, diff, k, relk, end_trigger_tripped, flagTACchange, flagseasonal, flagSEASONchange,
+	int fishery_id, flagADJUSTmanage, trigger_tripped, sp, nstock, nreg, ij, k, end_trigger_tripped, flagTACchange, flagSEASONchange,
 			fishstartday, fishendday, season_length, new_length, high_trigger_tripped, high_end_trigger_tripped, chrt, TAC_num_changes, n, sn, rn, den, pid,
 			pseudo_survey_trip, in_quota, guild;
 
@@ -348,9 +348,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 							nreg = bm->regID[ij];
 							if (bm->boxes[ij].type != BOUNDARY) {
 
-								diff = bm->wcnz - bm->boxes[ij].nz;
 								for (k = 0; k < bm->boxes[ij].nz; k++) { // loop through each layer in this box.
-									relk = k + diff;
 									for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 										switch (FunctGroupArray[guild].groupAgeType) {
 										case AGE_STRUCTURED:
@@ -434,6 +432,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 											bm->initreg_prop[guild][nreg] += biomass;
 
 										}
+										break;
 									case BIOMASS:
 										pid = FunctGroupArray[guild].totNTracers[0];
 
@@ -478,7 +477,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 		}
 
 		/* Adjust seasonal closures if need be */
-		flagseasonal = (int) (bm->FISHERYprms[fishery_id][flagseasonal_id]);
+		//flagseasonal = (int) (bm->FISHERYprms[fishery_id][flagseasonal_id]);
 		flagSEASONchange = (int) (bm->FISHERYprms[fishery_id][flagchangeseason_id]);
 		fishstartday = (int) (bm->FISHERYprms[fishery_id][seasonopen_id]);
 		fishendday = (int) (bm->FISHERYprms[fishery_id][seasonclose_id]);

@@ -47,10 +47,7 @@ void readManagementImplementationChangeXML(MSEBoxModel *bm, char *fileName, xmlN
  */
 int readModelManageImplParameters(MSEBoxModel *bm, char *filename) {
 	xmlDocPtr inputDoc;
-	xmlNodePtr rootnode;
 	inputDoc = xmlReadFile(filename, NULL, 0);
-
-	rootnode = inputDoc->children;
 
 	readManagementImplementationChangeXML(bm, filename, inputDoc->children);
 	xmlFreeDoc(inputDoc);
