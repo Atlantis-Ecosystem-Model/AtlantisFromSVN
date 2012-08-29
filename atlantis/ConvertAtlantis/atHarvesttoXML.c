@@ -395,12 +395,11 @@ void FisheryCatchTimeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
  */
 void createFisheryXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
-	xmlNodePtr groupNode;
 	int index;
 
 	/* Create a node for each functional group*/
 	for (index = 0; index < bm->K_num_fisheries; index++)
-		groupNode = Util_XML_Create_Node(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[index].fisheryCode, "", "", "");
+		Util_XML_Create_Node(ATLANTIS_FISHERY_ATTRIBUTE, parent, FisheryArray[index].fisheryCode, "", "", "");
 }
 /**
  * \brief Creates the fishing scenario xml.

@@ -357,15 +357,12 @@ void Species_Last_XMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
  *	\brief Create the XML structure to hold the K_trans data.
  */
 void InitKTransXML(MSEBoxModel *bm, xmlNodePtr parent) {
-
-	xmlNodePtr groupNode;
 	int guild;
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].groupType == SED_EP_FF) {
-			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
-
+			Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
 		}
 	}
 }
@@ -658,7 +655,6 @@ void VERTXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *s
 	char *speciesStr;
 	int juvIndex = -1;
 	char *lastLetter;
-	int day_part = 0;
 	char dayStr[10];
 	xmlNodePtr speciesNode, tempNode;
 	int speciesIndex;
@@ -666,7 +662,6 @@ void VERTXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *s
 	strcpy(tempStr, str);
 	// Find out if this is day or night.
 	if (strstr(tempStr, "day")) {
-		day_part = 1;
 		sprintf(dayStr, "day");
 	} else {
 		sprintf(dayStr, "night");
@@ -827,7 +822,7 @@ void VertSeasonalDistXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr par
  */
 void InitDietAvailXML(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupNode, newNode;
+	xmlNodePtr groupNode;
 	int guild, vertGuild;
 	char *zeroString =  CreateZeroString(bm->K_num_max_cohort);
 
@@ -842,7 +837,7 @@ void InitDietAvailXML(MSEBoxModel *bm, xmlNodePtr parent) {
 						== LG_INF || FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType == SED_EP_OTHER
 						|| FunctGroupArray[guild].groupType == MOB_EP_OTHER) {
 
-					newNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, groupNode, FunctGroupArray[guild].groupCode, "", "", zeroString);
+					Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, groupNode, FunctGroupArray[guild].groupCode, "", "", zeroString);
 				}
 			}
 		}
@@ -893,7 +888,7 @@ void InvertebrateClearanceRateXMLFunction(MSEBoxModel *bm, char *fileName, xmlNo
 	char speciesStr[50];
 	char *strPtr;
 	int cohort = adult_id;
-	int speciesIndex, append = FALSE;
+	int speciesIndex;
 
 	strcpy(speciesStr, str);
 	strPtr = strchr(str, '_');
@@ -905,7 +900,6 @@ void InvertebrateClearanceRateXMLFunction(MSEBoxModel *bm, char *fileName, xmlNo
 	if (strstr(speciesStr, "j") != NULL) {
 		strPtr++;
 		cohort = juv_id;
-		append = TRUE;
 	}
 	speciesIndex = Util_Get_FG_Index(bm, strPtr);
 	if(speciesIndex == -1)
@@ -1422,7 +1416,6 @@ void InvertebrateSNXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 	char *strPtr;
 	int cohort = adult_id;
 	int speciesIndex;
-	int append = FALSE;
 
 	strcpy(speciesStr, str);
 	strPtr = speciesStr;
@@ -1431,7 +1424,6 @@ void InvertebrateSNXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 	if (strstr(strPtr, "j") != NULL) {
 		strPtr++;
 		cohort = juv_id;
-		append = TRUE;
 	}
 
 	speciesIndex = Util_Get_FG_Index(bm, strPtr);
@@ -2128,7 +2120,7 @@ void createVertBodyXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 
 void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode, childGroupingNode;
-	xmlNodePtr newnode, node, lookupNode;
+	xmlNodePtr node, lookupNode;
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Diet", "The group diet information", "", "");
 
@@ -2267,13 +2259,13 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 			"mg N m-3", XML_TYPE_FLOAT, "");
 
 	/* These two are invert only paramaters */
-	newnode = InitInvertPredatorXML(bm, groupingNode, "FLAG_SEARCH_VOLUME", "Search volume - used by size specific Holling type III (predcase 5)", "m3 d-1");
+	InitInvertPredatorXML(bm, groupingNode, "FLAG_SEARCH_VOLUME", "Search volume - used by size specific Holling type III (predcase 5)", "m3 d-1");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, vl_id, "", "", XML_TYPE_FLOAT, "0.00005 - 0.4");
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, vla_T15_id, "Coefficient of search volume", "", XML_TYPE_FLOAT, "1.0 - 5.0");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, vlb_id, "Exponent for search volume relation", "", XML_TYPE_FLOAT, "0.25 - 0.55");
 
-	newnode = InitInvertPredatorXML(bm, groupingNode, "FLAG_HANDOVER_TIME",
+	InitInvertPredatorXML(bm, groupingNode, "FLAG_HANDOVER_TIME",
 			"Handother deep demersal time - used by size specific Holling type III (predcase 5)", "d");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, ht_id, "", "d", XML_TYPE_FLOAT, "0.14 - 100.0");
 
@@ -2293,10 +2285,10 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, E1_id, "Assimilation efficiency of consumers on live food and carrion", "", XML_TYPE_FLOAT, "");
 
-	newnode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_EDL", "Assimilation efficiency of consumers on labile detritus", "", "");
+	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_EDL", "Assimilation efficiency of consumers on labile detritus", "", "");
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, E3_id, "", "", XML_TYPE_FLOAT, "0.002 - 0.5");
 
-	newnode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_EDR", "Assimilation efficiency of consumers on refractory detritus", "", "");
+	Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, childGroupingNode, "FLAG_EDR", "Assimilation efficiency of consumers on refractory detritus", "", "");
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, E4_id, "", "", XML_TYPE_FLOAT, "0.001 - 0.25");
 
 	Create_Species_ParamXML(bm, fileName, fp, childGroupingNode, E2_id, "Assimilation efficiencies of consumers on plants", "", XML_TYPE_FLOAT, "0.01 - 0.9");
@@ -2330,7 +2322,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode;
 	int readinPopratioFlag;
-	xmlNodePtr groupAttribute, attributeNode, node, lookupNode, parentNode;
+	xmlNodePtr groupAttribute, attributeNode, node, lookupNode;
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Reproduction", "Reproduction options", "", "");
 
@@ -2475,7 +2467,7 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, flagtempsensitive_id, "Temperature sensitivity of vertebrates and age structured biomass groups", "",
 			XML_TYPE_BOOLEAN, "0");
 
-	parentNode = Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, groupingNode, Time_Spawn_id, "Day of year the group spawns", "day", XML_TYPE_INTEGER, "0 - 360");
+	Create_Species_Cohort_ParamXML(bm, fileName, fp, doc, groupingNode, Time_Spawn_id, "Day of year the group spawns", "day", XML_TYPE_INTEGER, "0 - 360");
 
 	/* Add the age structured biomass values*/
 	//InitAGESTRUCTUREDBIOMASSSpeciesXML(bm, parentNode);

@@ -38,24 +38,24 @@ void FisheryFirstXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent,
 
 void createMarketXMLNodes(MSEBoxModel *bm, xmlNodePtr parent) {
 
-	xmlNodePtr groupNode, groupingNode;
+	xmlNodePtr groupingNode;
 	int index;
 	char str[200];
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, parent, "Market_Intercept", "", "", "");
 	for (index = 0; index < bm->K_num_markets; index++) {
 		sprintf(str, "Market_%d", index);
-		groupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupingNode, str, "", "", "");
+		Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupingNode, str, "", "", "");
 	}
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, parent, "Market_Trend", "", "", "");
 	for (index = 0; index < bm->K_num_markets; index++) {
 		sprintf(str, "Market_%d", index);
-		groupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupingNode, str, "", "", "");
+		Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupingNode, str, "", "", "");
 	}
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, parent, "Market_Autocoefft", "Overall market specific coefficient", "", "");
 	for (index = 0; index < bm->K_num_markets; index++) {
 		sprintf(str, "Market_%d", index);
-		groupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupingNode, str, "", "", "");
+		Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupingNode, str, "", "", "");
 	}
 }
 
@@ -90,19 +90,19 @@ void createMonthlyMarketXMLNodes(MSEBoxModel *bm, xmlNodePtr parent) {
 
 	int index;
 	char str[200];
-	xmlNodePtr groupingNode, groupNode;
+	xmlNodePtr groupingNode;
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, parent, "MarketCoefft1",
 			"Monthly market specific coefficients -  per fished species for the first market", "", "");
 	for (index = 0; index < 12; index++) {
 		sprintf(str, "%s", monthStrings[index]);
-		groupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupingNode, str, "", "", "");
+		Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupingNode, str, "", "", "");
 	}
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, parent, "MarketCoefft2",
 			"Monthly market specific coefficients -  per fished species for the second market", "", "");
 	for (index = 0; index < 12; index++) {
 		sprintf(str, "%s", monthStrings[index]);
-		groupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupingNode, str, "", "", "");
+		Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupingNode, str, "", "", "");
 	}
 }
 
