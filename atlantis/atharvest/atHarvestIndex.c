@@ -95,7 +95,7 @@ void Set_Harvest_Index_Names(MSEBoxModel *bm) {
  */
 void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp) {
 	int b, sp, nf, is_cute, is_shark, is_hab, ij;
-	double tot_sp_catch, totconflict, catch_ratio, sp_catch, max_ratio;
+	double totconflict, catch_ratio, sp_catch, max_ratio;
 	double dtscale = 86400.0 / bm->dt;
 	int managementCost;
 
@@ -144,7 +144,6 @@ void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp) {
 				is_hab = 0;
 
 			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-				tot_sp_catch = 0;
 				for (b = 0; b < bm->nbox; b++) {
 					/* Total discards */
 					harvestindx[nf][tot_trash_id] += bm->CumDiscards[sp][nf][b] * bm->X_CN * mg_2_tonne;

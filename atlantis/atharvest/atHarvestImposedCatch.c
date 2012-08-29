@@ -197,11 +197,10 @@ int Load_Imposed_Discards(MSEBoxModel *bm) {
 double Get_Imposed_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, double vert_scale, double Biom, int boxkey_id,
 		double *mpa_losses, FILE *llogfp) {
 
-	double q, loadFC;
+	double loadFC;
 	/* Assumes one time series per box - FIX generalise so checks for time series to use
 	 so don't have to have dummy fields in unfished boxes */
 
-	q = 1.0;
 	if (boxkey_id > -1) {
 
 		loadFC = Get_Loaded_FC(bm, guildcase, nf, chrt, stage, boxkey_id, vert_scale, Biom, mpa_losses, do_debug, llogfp);
@@ -298,6 +297,7 @@ double Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 		break;
 	default:
 		quit("No such case (%d) for flagimposecatch for %s - reset to 0, 1 or 2\n", flagimposecatch, FunctGroupArray[guildcase].groupCode);
+		break;
 	}
 
 	/* Correct for simple adaptive management (if appropriate) */

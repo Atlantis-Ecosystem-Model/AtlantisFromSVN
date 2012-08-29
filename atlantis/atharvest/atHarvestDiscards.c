@@ -59,9 +59,9 @@ double Harvest_Get_Fixed_Cohort_Discard(int sp, int nf, int chrt, FILE *llogfp)
 double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf, int do_debug, int do_debug_econ, int do_debug_dis, int flagimposecatch, int boxkey_id, double Biom, double li,
 		double vert_scale, double loadFC, double *SPtoFC, double *quota, double mpa_losses, int depend_dis, FILE *llogfp) {
 
-	double tsDetFC, loadDetFCorig;
-	double discard_scale1, discard_scale2, discard_scale3, discard_change_scale, thresh_li, FCillegal, FCwaste;
-	double loadDetFC, prop_dis_dead;
+	double tsDetFC;
+	double discard_scale1, discard_scale2, discard_scale3, thresh_li, FCillegal, FCwaste;
+	double loadDetFC;
 	double age_scale_catch, active_scale, tsEvaled;
 	double saleprice, maxsaleprice;
 	double catch_step = 0.0;
@@ -72,6 +72,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	int this_stock, diff, relk, desired_chrt, larger_extant;
 	int impose_catch_depend_discard = 0;
 
+	//double loadDetFCorig, discard_change_scale
 	*quota = 0.0;
 //	if ((bm->debug == debug_discard) && ((guildcase == bm->which_check) || (bm->which_check >= not_tracking_flux)) && ((bm->current_box == bm->checkbox)
 //			|| (bm->checkbox > bm->nbox)) && (bm->dayt >= bm->checkstart) && (bm->dayt <= bm->checkstop)) {
@@ -116,7 +117,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 		discard_scale2 = 1.0;
 		discard_scale3 = 1.0;
 	}
-	discard_change_scale = discard_scale1 * discard_scale2 * discard_scale3;
+	//discard_change_scale = discard_scale1 * discard_scale2 * discard_scale3;
 
 	/* Check to see if allowed to discard at all */
 	if (bm->FISHERYprms[nf][landallTAC_sp_id] && bm->SP_FISHERYprms[guildcase][i][flagquota_id])
@@ -229,14 +230,11 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 		break;
 	}
 
-	loadDetFCorig = loadDetFC;
+	//loadDetFCorig = loadDetFC;
 
 	/* Reset if not allowed to discard this group */
 	if (mustkeep)
 		loadDetFC = 0.0;
-
-	/* Recognise those that survive discarding */
-	prop_dis_dead = bm->SP_FISHERYprms[guildcase][nf][incidmort_id];
 
 	/**/
 	if((do_debug || do_debug_dis || do_debug_econ) && bm->newweek){
@@ -431,7 +429,6 @@ double Calc_Dependent_Discards_For_Other_Species(MSEBoxModel *bm, int i, int ich
 		double base_catch_sp, FILE *llogfp)
 {
 	double SPtoFC = 0.0;
-	double active_scale = 0.0;
 	double age_scale_catch = 1.0;
 	//int spcat = bm->SPtoCATid[i];
 
@@ -444,25 +441,11 @@ double Calc_Dependent_Discards_For_Other_Species(MSEBoxModel *bm, int i, int ich
 	else
 		age_scale_catch = 1.0;
 
-	/* If always active (vs only diurnally active) then adjust accordingly
-	- should really be whether active fisheries (i.e. target species to be
-	checked has fishery that is dirunal or not, but for now this will do
-	as all catch in time series grouped per species so aggregate answers
-	are fine so long as take account of activity of "bycatch species fishery"
-	doing the calling here - i.e. if it calls twice then must halve the result */
-	if(bm->FISHERYprms[nf][fisheriesflagactive_id] == 2)
-		active_scale = 0.5;
-	else
-		active_scale = 1.0;
-
 	/* Get amount of discards of the bycatch species i due to the catch of species sp */
 	// bm->FCcocatch[sp][spcat] used here as worried about catch of spcat due to catch of species sp and
 	// assuming under this parameter selection that the sp row defines the catches of all the other species (spcat)
 	// due to the catch of sp
 	SPtoFC = bm->FCcocatch[sp][i] * base_catch_sp * age_scale_catch;
-
-
-	//SPtoFC = bm->FCcocatch[sp][i] * active_scale * vert_scale * base_catch_sp * age_scale_catch * bm->dt * bm->cell_vol;
 
 	return SPtoFC;
 
@@ -596,6 +579,7 @@ double Get_Imposed_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage,
 		break;
 	default:
 		quit("No such case (%d) for flagimposecatch for %s - reset to 0, 1 or 2\n", flagimposecatch, FunctGroupArray[guildcase].groupCode);
+		break;
 	}
 
 	if (!(_finite((*SPtoFC)))) {

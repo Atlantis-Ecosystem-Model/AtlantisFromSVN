@@ -168,12 +168,11 @@ double Get_Fishery_Change_Scale(MSEBoxModel *bm, int nf, int paramID, int numCha
  */
 double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int nf, double Biom, double li, int do_debug, FILE *llogfp) {
 
-	double q, mFC, mFC_scale, mpa_scale, mpa_infringe, SPtoFC, sel;
+	double mFC, mFC_scale, mpa_scale, mpa_infringe, SPtoFC, sel;
 	int mFC_start_age, flagfcmpa, sel_curve;
 
 	mpa_infringe = 1.0;
 
-	q = 1.0;
 	/* Get fishing mortality - corrected from (day-1) to (s-1) */
 	mFC_start_age = (int) (bm->SP_FISHERYprms[sp][nf][mFC_start_age_id]);
 	mFC = bm->SP_FISHERYprms[sp][nf][mFC_id] / 86400.0;
