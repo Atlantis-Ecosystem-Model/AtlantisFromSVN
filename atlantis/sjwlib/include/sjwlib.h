@@ -17,24 +17,25 @@
 *********************************************************************/
 
 #ifndef	_SJWLIB_H
-#define _SJWLIB_H
+	#define _SJWLIB_H
 
-#define double double
+	#define double double
 
-#define doubleINPUT  double
-/* For WIN32 */
-#ifdef _WIN32
-#ifndef M_PI
-#define M_PI (3.14159265358979323846)
-#endif
-#include <float.h>
-#include "win32.h"
-#ifndef isnan
-#define isnan _isnan
-#endif
-#endif
+	#define doubleINPUT  double
+	/* For WIN32 */
+	#ifdef _WIN32
+		#ifndef M_PI
+			#define M_PI (3.14159265358979323846)
+		#endif
+		#include <float.h>
+		#include "win32.h"
+			#ifndef isnan
+				#define isnan _isnan
+			#endif
+	#endif
 
-#include "win32.h"
+
+
 
 
 /* Useful defines */

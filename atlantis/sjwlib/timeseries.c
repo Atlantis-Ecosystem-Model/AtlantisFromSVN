@@ -79,6 +79,7 @@
 #include <ctype.h>
 #include <math.h>
 #include <string.h>
+#include <strings.h>
 #include <netcdf.h>
 #include "sjwlib.h"
 
