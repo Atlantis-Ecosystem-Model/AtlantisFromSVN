@@ -1346,7 +1346,7 @@ static void set_up_vvdistrib(MSEBoxModel *bm) {
  * \brief Routine to initialise box model arrays
  */
 void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
-	int i, b, nyr, nid, totout, totfluxout, nreg;
+	int i, b, nyr, nid, totfluxout, nreg;
 	//int numRunYears = ceil(bm->tstop / 86400) / 365.0 + 1;
 
 	/* Initialise MSEBoxModel arrays */
@@ -1509,7 +1509,6 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	Assess_Set_Name_ID(bm);
 
 	/* Set-up debugging arrays */
-	totout = bm->K_num_tot_sp + 2; // Extra entries for remineralisation and final flux
 	totfluxout = bm->K_num_tot_sp + num_nut_flux_id; // Extra entries for nutrient fluxes
 	not_tracking_flux = totfluxout;
 
