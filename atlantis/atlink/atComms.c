@@ -34,7 +34,7 @@
 //static char *urn = "http://tempuri.org/WebService1/Service1";
 //static char *method = "HelloWorld";
 
-static char *SoapAction = "http://tempuri.org/WebService1/Service1/HelloWorld";
+//static char *SoapAction = "http://tempuri.org/WebService1/Service1/HelloWorld";
 
 /* The EwE Settings */
 //static char *EwEServerUrl = "http://140.79.22.154:10001/EwESoapserver";

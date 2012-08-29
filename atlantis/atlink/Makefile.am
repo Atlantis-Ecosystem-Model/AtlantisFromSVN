@@ -10,6 +10,3 @@ libatlink_a_SOURCES = atComms.c atlinkconversion.o atlinkexport.c atlinkimport.c
 
 # overide the -O2 flag
 CFLAGS=
-
-
-WARN += -Wno-error

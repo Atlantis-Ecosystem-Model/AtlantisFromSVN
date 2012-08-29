@@ -187,7 +187,7 @@ Routine where Atlantis calls EwE and sends state variables to EwE
 
 int SendArrays(MSEBoxModel *bm)
 {
-	int ans = 0, l=0, r=0, c=0;
+	int ans = 0, l=0;
 
 	/* Intialise the array - if need be */
 	for(l=0; l<bm->eweLinkModule->convertPRMS.ingroup; l++){
