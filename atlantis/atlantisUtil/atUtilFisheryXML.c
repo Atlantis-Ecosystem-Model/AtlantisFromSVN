@@ -484,6 +484,9 @@ void Util_XML_Read_Change_Fished_Groups(MSEBoxModel *bm, char *fileName, xmlNode
 
 		if (index == 0)
 			check = integer_check;
+		else{
+			check = no_checking;
+		}
 
 		sprintf(errorString, "%s/%s", nodeName, paramStr[index]);
 		groupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeGroup, paramStr[index]);
