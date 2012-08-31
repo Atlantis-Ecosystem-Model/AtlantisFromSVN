@@ -163,8 +163,8 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 
 					// Equation from Gary G - Tdep_di=log(2)*0.851*(1.066.^T_i).*exp(-((abs(T_i-T_opt_nitzschia)).^3)./1000);
 					opt_temp = (double) FunctGroupArray[sp].speciesParams[q10_optimal_temp_id];
-					step1 = log(2) * 0.851 * pow(current_temp, 1.066);
-					step2 = exp(-1.0 * (pow(fabs(current_temp - opt_temp), 3.0)) / FunctGroupArray[sp].speciesParams[q10_correction_id]);
+					step1 = log(2) * 0.851 * pow(1.066,current_temp);
+					step2 = exp(-1.0 * (pow(fabs(current_temp - opt_temp), 3.0) / FunctGroupArray[sp].speciesParams[q10_correction_id]));
 
 					FunctGroupArray[sp].Tcorr = step1 * step2;
 
