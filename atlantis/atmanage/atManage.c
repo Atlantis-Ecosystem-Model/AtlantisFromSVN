@@ -339,14 +339,14 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 					EFF_scale4 = Season_Check(bm, fishery_id, ij, llogfp);
 
 					/* Adjust based on spatially independent effort management (or changes) above */
-					FCpressure = EFF_scale1 * EFF_scale2 * EFF_scale3 * EFF_scale4 * FCpressure;
+					FCpressure = EFF_scale0 * EFF_scale1 * EFF_scale2 * EFF_scale3 * EFF_scale4 * FCpressure;
 
 					/* Set the flag allowing an effort drop to on if management
 					 is forcing an effort drop */
 					if ((EFF_scale1 < 1) || (EFF_scale2 < 1) || (EFF_scale3 < 1))
 						flagdropeffort[fishery_id] = 1;
 
-					scale_effort[fishery_id] = EFF_scale1 * EFF_scale2 * EFF_scale3 * EFF_scale4;
+					scale_effort[fishery_id] = EFF_scale0 * EFF_scale1 * EFF_scale2 * EFF_scale3 * EFF_scale4;
 
 					if (do_debug_nf) {
 						//if(fishery_id == trapBMS_id)
