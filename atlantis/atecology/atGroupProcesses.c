@@ -478,6 +478,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 			break;
 		default:
 			quit("Process type %d not recognised.\n", habitatType);
+			break;
 		}
 	}
 	return TRUE;
