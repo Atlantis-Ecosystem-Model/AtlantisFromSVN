@@ -321,41 +321,42 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 
 				switch (FunctGroupArray[preyID].groupType) {
 
-				case SM_PHY:
-					break;	/* TODO: Check with Beth */
-				case LG_PHY:
-			//	case SM_PHY:
-				case DINOFLAG:
-				case PHYTOBEN:
-				case SEAGRASS:
-				case MICROPHTYBENTHOS:
-					VERTfoodPlant += (preyFlag * invertPreyAmount);
-//					fprintf(bm->logFile, "KDEP_sp = %e, bm->pSPeat[sp][prey] = %e, preyamt[nid][ij]= %e\n",  KDEP_sp, FunctGroupArray[sp].pSPEat[0][preyID][wc_id], preyamt[preyID][ij][0]);
-//
-//					fprintf(bm->logFile, "After %s VERTfoodPlant = %.20e, invertPreyAmount = %.20e\n", FunctGroupArray[preyID].groupCode, VERTfoodPlant, invertPreyAmount);
-//
-					break;
-				case LAB_DET:
-					VERTfoodDead += (1.0 * invertPreyAmount);
-//					fprintf(bm->logFile, "bm->pSPeat[sp][prey] = %e, preyamt[nid][ij]= %e\n",  FunctGroupArray[sp].pSPEat[0][preyID][wc_id], preyamt[preyID][ij][0]);
-//
-//					fprintf(bm->logFile, "invertPreyAmount = %e\n", invertPreyAmount);
-					break;
-				case CARRION:
-					VERTfoodAnim += (1.0 * invertPreyAmount);
-//					fprintf(bm->logFile, "After %s VERTfoodAnim = %.20e, invertPreyAmount = %.20e, spEat = %.20e, preyamt = %.20e\n",
-//							FunctGroupArray[preyID].groupCode, VERTfoodAnim, invertPreyAmount, FunctGroupArray[sp].pSPEat[0][preyID][wc_id], preyamt[preyID][ij][0]);
-					break;
-					/* original code does not include this! */
-				case REF_DET:
-					//VERTfoodDead += invertPreyAmount;
-					break;
-				default: /* All the rest */
-					VERTfoodAnim += invertPreyAmount;
-					break;
-//					fprintf(bm->logFile, "After %s VERTfoodAnim = %.20e, invertPreyAmount = %.20e, spEat = %.20e, preyamt = %.20e\n",
-//						FunctGroupArray[preyID].groupCode, VERTfoodAnim, invertPreyAmount, FunctGroupArray[sp].pSPEat[0][preyID][wc_id], preyamt[preyID][ij][0]);					break;
+					case SM_PHY:
+						break;	/* TODO: Check with Beth */
+					case LG_PHY:
+				//	case SM_PHY:
+					case DINOFLAG:
+					case PHYTOBEN:
+					case SEAGRASS:
+					case MICROPHTYBENTHOS:
+						VERTfoodPlant += (preyFlag * invertPreyAmount);
+	//					fprintf(bm->logFile, "KDEP_sp = %e, bm->pSPeat[sp][prey] = %e, preyamt[nid][ij]= %e\n",  KDEP_sp, FunctGroupArray[sp].pSPEat[0][preyID][wc_id], preyamt[preyID][ij][0]);
+	//
+	//					fprintf(bm->logFile, "After %s VERTfoodPlant = %.20e, invertPreyAmount = %.20e\n", FunctGroupArray[preyID].groupCode, VERTfoodPlant, invertPreyAmount);
+	//
+						break;
+					case LAB_DET:
+						VERTfoodDead += (1.0 * invertPreyAmount);
+	//					fprintf(bm->logFile, "bm->pSPeat[sp][prey] = %e, preyamt[nid][ij]= %e\n",  FunctGroupArray[sp].pSPEat[0][preyID][wc_id], preyamt[preyID][ij][0]);
+	//
+	//					fprintf(bm->logFile, "invertPreyAmount = %e\n", invertPreyAmount);
+						break;
+					case CARRION:
+						VERTfoodAnim += (1.0 * invertPreyAmount);
+	//					fprintf(bm->logFile, "After %s VERTfoodAnim = %.20e, invertPreyAmount = %.20e, spEat = %.20e, preyamt = %.20e\n",
+	//							FunctGroupArray[preyID].groupCode, VERTfoodAnim, invertPreyAmount, FunctGroupArray[sp].pSPEat[0][preyID][wc_id], preyamt[preyID][ij][0]);
+						break;
+						/* original code does not include this! */
+					case REF_DET:
+						//VERTfoodDead += invertPreyAmount;
+						break;
+					default: /* All the rest */
+						VERTfoodAnim += invertPreyAmount;
+						//					fprintf(bm->logFile, "After %s VERTfoodAnim = %.20e, invertPreyAmount = %.20e, spEat = %.20e, preyamt = %.20e\n",
+						//						FunctGroupArray[preyID].groupCode, VERTfoodAnim, invertPreyAmount, FunctGroupArray[sp].pSPEat[0][preyID][wc_id], preyamt[preyID][ij][0]);
+						break;
 				}
+				break;
 			}
 
 			//if(strcmp(FunctGroupArray[preyID].groupCode, "PWN") == 0 || strcmp(FunctGroupArray[preyID].groupCode, "JPW") == 0)
