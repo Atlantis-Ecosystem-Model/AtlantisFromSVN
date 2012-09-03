@@ -1280,6 +1280,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, double *localWCTracers, FILE *ll
 				default:
 					quit("No such flagrecruit defined for invertebrates - value must be between %d and %d or %d\n", const_recruit, BevHolt_rand_recruit,
 							Ricker_recruit);
+					break;
 				}
 
 				//				if(temp_sensitive_sp)
