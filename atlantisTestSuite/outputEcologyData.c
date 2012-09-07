@@ -300,6 +300,9 @@ void checkEcologyData(MSEBoxModel *bm){
 		//Schange = (double **)d_alloc2d(3, Schange_max_num);
 		output2DArray( fp, Schange, 3, Schange_max_num, "Schange");
 
+		//pHchange = (double **)d_alloc2d(3, pHchange_max_num);
+		output2DArray( fp, pHchange, 3, pHchange_max_num, "pHchange");
+
 		//sizeMinMax = AllocInit1DArrayDouble(4, 0.0);
 		output1DArray( fp, sizeMinMax, 4, "sizeMinMax");
 
@@ -464,6 +467,7 @@ void checkEcologyData(MSEBoxModel *bm){
 
 		fprintf(fp, "%s %d\n", "Tchange_max_num ", Tchange_max_num );
 		fprintf(fp, "%s %d\n", "Schange_max_num ", Schange_max_num );
+		fprintf(fp, "%s %d\n", "pHchange_max_num ", pHchange_max_num );
 
 		fprintf(fp, "%s %f\n", "RelTol", RelTol);
 		fprintf(fp, "%s %f\n", "Flux_tol", Flux_tol);

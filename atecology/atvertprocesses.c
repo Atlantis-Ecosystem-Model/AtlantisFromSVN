@@ -1773,10 +1773,10 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 						opt_temp = 15.0;
 					current_corr = H2Otemp - opt_temp;
 
-					if(FunctGroupArray[species].Tcorr < 1.0)
-						Tscalar = FunctGroupArray[species].Tcorr;
+					if((FunctGroupArray[species].Tcorr * FunctGroupArray[species].pHCorr) < 1.0)
+						Tscalar = (FunctGroupArray[species].Tcorr * FunctGroupArray[species].pHCorr);
 					else
-						Tscalar = 1.0 / FunctGroupArray[species].Tcorr;
+						Tscalar = 1.0 / (FunctGroupArray[species].Tcorr * FunctGroupArray[species].pHCorr);
 
                     if((sp_q10eff == 1) && (current_corr < 0.0)){
 						temprec *= Tscalar;

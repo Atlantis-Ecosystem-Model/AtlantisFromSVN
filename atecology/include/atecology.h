@@ -59,6 +59,9 @@
  *				19/06/2012 Beth Fulton
  *					Made temp_coefftA a species specific parameter not a global
  *
+ *				05/09/2012 Beth Fulton
+ *					Added in pH and trended changes in it
+ *
  */
 
 #include <atTracer.h>
@@ -80,7 +83,7 @@ extern double ***VERTinfo, ***shiftVERT, ***BEDchange, ***tempINVpopratio,
 	***INVpopratio, ***Vchange, ***pSTOCK, ***prop_mig,
 	**recruit_vdistrib, **tempdistrib, **VERTfoodDead, **roc, **Schange, **totprop_mig,
 	***num_recruits, ***num_recruits_old, **recruit_vdistrib, **Tchange, **KDENR,
-	 **VERTembryo, **VERTembryoOld, **totrecruit, **recSTOCK,
+	 **VERTembryo, **VERTembryoOld, **totrecruit, **recSTOCK, **pHchange,
 	*ratioA, *recover_help_set, *recover_help_set, *PREYinfo, *GRAZEinfo,
 	*EATINGinfo, *FEEDinfo,*TotVERT, *IndSpawn, *BED_scale, *Box_degradedi, *sp_amt, **VERTabund_check;
 
@@ -91,7 +94,7 @@ extern int **recover_help, **starve_vert, **Inv_Spawn_Now, **Inv_Age_Now,
 
 extern double Susp_Sed, FPSlarvae, FVSlarvae, FDSlarvae, cell_depth,
 	DRdepth, O2depth, newO2depth, current_layer_sed, Turbatn_contribs, Irrig_contribs,
-	H2Otemp, Bact_stim, current_depth, area_reef, area_flat,
+	H2Otemp, Bact_stim, current_depth, area_reef, area_flat, current_SALT, current_PH,
 	area_canyon, area_box, area_soft, eddy_strength, yoy_cep, yoy_pwn;
 
 extern int numwcvar, numepivar, numdiagvar, numfstatvar, idum;
@@ -101,7 +104,7 @@ Model  Parameters
 */
 
 extern double *FDM;
-extern int Tchange_max_num, Schange_max_num, BEDchange_max_num, Vchange_max_num;
+extern int Tchange_max_num, Schange_max_num, BEDchange_max_num, Vchange_max_num, pHchange_max_num;
 
 extern double
 	MB_wc, KN_BB,

@@ -61,7 +61,7 @@ extern double ***p_fishi, **k_cover, ***Effort_vdistrib, ****TACchange,
 
 /* External parameters */
 
-extern double H2Otemp, tot_model_area;
+extern double H2Otemp, tot_model_area, current_SALT, current_PH;
 
 extern int it_count, waterboundary;
 

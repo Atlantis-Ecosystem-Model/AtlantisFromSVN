@@ -408,9 +408,13 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 						   int clayer, double midpoint, int flagmodel, double *ansH2Otemp, FILE *llogfp)
 {
 	int i = 0, now_change = 0, past_change = 0, checked_already = 0;
+	int depth_class = -1;
     double  surfH2Otemp = 0, deepH2Otemp = 0, basetemp = 0, end_date = 0, TmultA = 0, TmultB = 0,
 		Tstart = 0, Tperiod = 0, T_scale = 0, base_salt = 0, SmultA = 0, SmultB = 0, Sstart = 0, Speriod = 0,
-		S_scale = 0, ansSalt = 0, Vmult = 0;
+		S_scale = 0, ansSalt = 0, Vmult = 0, pH_scale = 0, ans_pH = 0, base_pH = 0, step1 = 0, pCO2 = 0,
+		pHmultA = 0, pHmultB = 0, pHstart = 0, pHperiod = 0, current_O2 = 0, alk = 0, read_pCO2 = 0,
+		coefft_T = 0, coefft_S = 0, coefft_O = 0, const_coefft, abs_temp = 0, K0 = 0, K1 = 0, K2 = 0,
+		step2 = 0;
 	double	*Y1;		/* Pointer to initial variables of a WC cell */
 
 	Y1 = (double*) pBox->tr[clayer];
@@ -563,6 +567,115 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 
 		ansSalt = base_salt * S_scale;
 		Y1[Salinity_i] = ansSalt;
+		current_SALT = ansSalt;
+
+		/* Scale pH to represent environmental change through time (gradual change).
+		 Note don't need to correct end_date to seconds here as bm->dayt
+		 is in days too */
+
+		if(bm->flagmodelpH){
+
+			/* Get depth */
+			if (cell_depth < bm->pH_surface_depth){
+				depth_class = pH_surface_water;
+			} else if (cell_depth < bm->pH_mid_depth){
+				depth_class = pH_mid_water;
+			} else {
+				depth_class = pH_deep_water;
+			}
+
+			/* Calculate alkalinity using an empirical relationship
+			 * First get the coefficients - from Bostock et al 2012 poster
+			 */
+			switch (depth_class) {
+			case pH_surface_water:
+				coefft_T = bm->pH_surface_coefft_T;
+				coefft_S = bm->pH_surface_coefft_S;
+				coefft_O = bm->pH_surface_coefft_O;
+				const_coefft = bm->pH_surface_const;
+				break;
+			case pH_mid_water:
+				coefft_T = bm->pH_mid_coefft_T;
+				coefft_S = bm->pH_mid_coefft_S;
+				coefft_O = bm->pH_mid_coefft_O;
+				const_coefft = bm->pH_mid_const;
+				break;
+			case pH_deep_water:
+				coefft_T = bm->pH_deep_coefft_T;
+				coefft_S = bm->pH_deep_coefft_S;
+				coefft_O = bm->pH_deep_coefft_O;
+				const_coefft = bm->pH_deep_const;
+				break;
+			default:
+				quit("No such depth option (%d) available for the calculated pH level\n", depth_class);
+				break;
+			}
+
+			/* Second get the actual alkalinity result */
+			current_O2 = Y1[Oxygen_i];
+			alk = coefft_T * H2Otemp + coefft_S * current_SALT + coefft_O * current_O2 + const_coefft;
+
+			/* Convert alkalinity to pH - equations taken from
+			 * Chapter 9 "Chemistry of Carbonic Acid in Water"
+			 * IAEA Volume on "Environmental Isotopes in the Hydrological Cycle : Principles and Applications" */
+			abs_temp = H2Otemp + 273.15;  // Temperature in Kelvin
+			step1 = -60.2409 + (9345.17 / abs_temp) + 23.3585 * log(0.01 * abs_temp)
+		     + current_SALT * (0.023517 - 0.023656 * 0.01 * abs_temp + 0.0047036 * (0.01 * abs_temp) * (0.01 * abs_temp));
+			K0 = exp(step1);
+			step1 = (3670.7 / abs_temp) - 62.008 + 9.7944 * log(abs_temp) - 0.0118 * current_SALT + 0.000116 * current_SALT * current_SALT;
+			K1 = pow(10.0,step1);
+			step1 = (1394.7 / abs_temp) - 4.777 - 0.0184 * current_SALT + 0.000118 * current_SALT * current_SALT;
+			K2 = pow(10.0,step1);
+			read_pCO2 = tsEval(bm->tspCO2, bm->pCO2_id, bm->t);
+			pCO2 = read_pCO2 / 1000000.0;   // convert from ppm to correct units
+			step1 = K1 * K0 * pCO2;
+			step2 = K1 * K2 * K0 * pCO2;
+			base_pH = -log10((step1 + sqrt(step1 * step1 + 8.0 * alk * step2)) / (2 * alk));
+
+		} else {
+			/* Read from file with salinity and temperature */
+			base_pH = Y1[pH_i];
+		}
+
+		/* This is how to get in atmospheric ppm change as only calculate alkalinity here, so need acidity effect too */
+		if(bm->flagpHchange && (bm->dayt >= pHchange[0][start_id]) && (pHchange[0][start_id] != 0) ){
+			for(i=0; i<pHchange_max_num; i++){
+				if( bm->dayt >= pHchange[i][start_id])
+					now_change = i;
+			}
+			end_date = (pHchange[now_change][start_id] + pHchange[now_change][period_id]);
+			past_change = now_change - 1;
+			pHmultA = pHchange[now_change][mult_id];
+			Vmult = Vchange[now_change][clayer][pHscale_id];
+			if(now_change > 0)
+				pHmultB = pHchange[past_change][mult_id];
+			else
+				pHmultB = 1;
+			pHstart = pHchange[now_change][start_id];
+			pHperiod = pHchange[now_change][period_id] + small_num;
+
+			if( end_date < bm->dayt ){
+				/* Change over */
+				pH_scale = pHmultA;
+			} else {
+				/* Change still underway - calculate scaling based on time elapsed
+				since change started */
+				if( pHmultA >= pHmultB ){
+					pH_scale = pHmultB + (pHmultA - pHmultB) * (bm->dayt - pHstart) / pHperiod;
+				} else {
+					pH_scale = pHmultB - (pHmultB - pHmultA) * (bm->dayt - pHstart) / pHperiod;
+				}
+			}
+
+			/* Correct for differential effects with depth */
+			pH_scale *= Vmult;
+		} else {
+			pH_scale = 1.0;
+		}
+
+		ans_pH = base_pH * pH_scale;
+		Y1[pH_i] = ans_pH;
+		current_PH = ans_pH;
 
 		/* Update checked counter */
 		bm->checkedalready[pBox->n][clayer+flagmodel*bm->wcnz]++;

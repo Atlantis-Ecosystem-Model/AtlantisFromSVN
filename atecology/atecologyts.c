@@ -253,7 +253,7 @@ void readSizeChangeTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
 	printf("Reading in size change time series forcing file with units %s\n", t_units);
 	if (verbose > 1)
 		fprintf(bm->logFile,
-				"Reading in szie change time series forcing file\n");
+				"Reading in size change time series forcing file\n");
 	readEcologyTimeSeries(bm, key, ts, t_units, err);
 }
 
@@ -411,4 +411,65 @@ static void Scale_FSPB_Rate(MSEBoxModel *bm){
 void Ecology_Update_Scaled_Values(MSEBoxModel *bm){
 	Scale_Growth_Rate(bm);
 	Scale_FSPB_Rate(bm);
+}
+
+
+/**************************************************************************//**
+ *	\brief Reads a list of time series of pCO2 states from a ts file.
+ *
+ *	@param bm Pointer to box model
+ *	@param key Pointer to name of series to read
+ *	@param ts Pointer to array of TimeSeries structures to populate - not yet allocated.
+ *	@param t_units Pointer to time units used by the hydrological model
+ *	@param err Pointer to the error function to be called if there is an error.
+ *****************************************************************************/
+void readpCO2TimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
+		char *t_units, void(*err)(char *format, ...)) {
+
+	FILE *fp;
+	char buf[BMSLEN];
+
+	printf("Reading in pCO2 time series forcing file with units %s\n", t_units);
+	if (verbose > 1)
+		fprintf(bm->logFile, "Reading in pCO2 time series forcing file\n");
+
+	/* Open the file */
+	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
+		quit("readpCO2TimeSeries: Can't open %s\n", bm->forceIfname);
+
+	/** Get time series **/
+	/* Find time series name in parameter file */
+	set_keyprm_errfn(err);
+	if (!readkeyprm_s(fp, key, buf)) {
+		fclose(fp);
+		return;
+	}
+
+	/* Allocate space for time series */
+	if (*ts == NULL && (*ts = (TimeSeries *) malloc(sizeof(TimeSeries)))
+			== NULL)
+		quit( "readEcologyTimeSeries: Can't allocate memory for %s time series\n", key);
+
+	/* Read time series data */
+	tsRead(buf, *ts);
+
+	/* Check data time units */
+	printf("comparing units %s with %s\n", t_units, (*ts)->t_units);
+
+	if (strcmp(t_units, (*ts)->t_units) != 0)
+		tsNewTimeUnits(*ts, t_units);
+
+	/* Close the file */
+	fclose(fp);
+
+	bm->pCO2_id = -1;
+	for(int b=0; b<(*ts)->nv; b++){
+		if(strcmp("pCO2",(*ts)->varname[b]) == 0){
+			bm->pCO2_id = b;
+		}
+	}
+	if(bm->pCO2_id < 0)
+		quit("Did not find time series of pCO2 in %s - check the ts files and retry\n",(*ts)->df->name);
+
+	return;
 }

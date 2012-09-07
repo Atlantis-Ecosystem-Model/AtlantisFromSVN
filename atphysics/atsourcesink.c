@@ -444,6 +444,9 @@ void sourcesink_init(MSEBoxModel *bm)
 	readGrowthRateTimeSeries(bm, "GrowthRateChange", &bm->tsGrowthRateChange, bm->t_units,warn);
 	readFSPBTimeSeries(bm, "FSPBChange", &bm->tsFSPBChange, bm->t_units,warn);
 
+	/* Read in atmospheric pCO2 timeseries */
+	readpCO2TimeSeries(bm, "pCO2_forcing",&bm->tspCO2,bm->t_units,warn);
+
     /* Store initial short wave radiation values */
     if( bm->swr ) {
 		int b;
