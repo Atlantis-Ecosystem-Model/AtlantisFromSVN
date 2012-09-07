@@ -23,7 +23,7 @@ extern double ***p_fishi, **k_cover, ***Effort_vdistrib, **CatchSum, **OldCatchS
 
 extern double ****RegCatch;	// From economics library
 
-extern double H2Otemp, tot_model_area;
+extern double H2Otemp, tot_model_area, current_SALT, current_PH;
 extern  double   wcLayerThick, smLayerThick;
 
 /*************************************************************************************

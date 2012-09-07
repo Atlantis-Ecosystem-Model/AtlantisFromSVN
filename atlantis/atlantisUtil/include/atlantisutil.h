@@ -417,6 +417,7 @@ typedef struct {
     int habitatCoeffs[3]; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
 
     FPTYPE Tcorr;
+    FPTYPE pHCorr;
 
 }FunctionalGroupStruct;
 FunctionalGroupStruct *FunctGroupArray;

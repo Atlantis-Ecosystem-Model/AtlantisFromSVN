@@ -73,7 +73,7 @@ double	*****boxVERTpopratio = 0, ****distribVERT_VERTICAL = 0, ****currentden = 
 	**VERTfoodAnim = 0, **VERTfoodPlant = 0, *sizeMinMax = 0,  **stock_prop = 0,
 	**leftden = 0, **totden = 0, **preyamt = 0, **boxden = 0, **recruit_vdistrib = 0, **tempdistrib = 0, **VERTfoodDead = 0,
 	**totrecruit = 0, **VERTembryo = 0, **VERTembryoOld = 0, **KDENR = 0, **VERTabund_check = 0, **Schange = 0,
-	**MIGrecruit = 0, **totprop_mig = 0, *adults_spawning = 0, *tot_SSB = 0,
+	**MIGrecruit = 0, **totprop_mig = 0, **pHchange = 0, *adults_spawning = 0, *tot_SSB = 0,
 	*recover_help_set = 0, *BED_scale = 0, *totroc = 0, *totboxden = 0, *ratioA = 0, *IndSpawn = 0,
 	*PREYinfo = 0, *GRAZEinfo = 0, *EATINGinfo = 0, *FEEDinfo = 0, *TotVERT = 0, *sp_amt = 0, *tot_new_mat = 0;
 
@@ -114,6 +114,7 @@ double
 
 	*Tchange_periodi = 0, *Tchange_multi = 0, *Tchange_starti = 0, *vertTchange_multi = 0,
 	*Schange_periodi = 0, *Schange_multi = 0, *Schange_starti = 0, *vertSchange_multi = 0,
+	*pHchange_periodi = 0, *pHchange_multi = 0, *pHchange_starti = 0, *vertpHchange_multi = 0,
 	*REEFchange_starti = 0, *REEFchange_periodi = 0,
 	*REEFchange_multi = 0, *FLATchange_starti = 0, *FLATchange_periodi = 0, *FLATchange_multi = 0,
 	*SOFTchange_periodi = 0, *SOFTchange_multi = 0, *SOFTchange_starti = 0,
@@ -184,6 +185,10 @@ char
 	*Schange_period = "Schange_period",
 	*Schange_mult = "Schange_mult",
 	*vertSchange_mult = "vertSchange_mult",
+	*pHchange_start = "pHchange_start",
+	*pHchange_period = "pHchange_period",
+	*pHchange_mult = "pHchange_mult",
+	*vertpHchange_mult = "vertpHchange_mult",
 	*REEFchange_start = "REEFchange_start",
 	*REEFchange_period = "REEFchange_period",
 	*REEFchange_mult = "REEFchange_mult",

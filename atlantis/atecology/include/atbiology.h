@@ -113,7 +113,7 @@ extern double	*****boxVERTpopratio, ****distribVERT_VERTICAL, ****readinpopratio
 	**VERTfoodAnim, **VERTfoodPlant, *sizeMinMax, **stock_prop, **recSTOCK,
 	**leftden, **totden, **preyamt, **boxden, **recruit_vdistrib, **tempdistrib, **VERTfoodDead,
 	**totrecruit, **VERTembryo, **VERTembryoOld, **KDENR, **VERTabund_check, **Schange, **tot_yoy,
-	**MIGrecruit, **totprop_mig, *adults_spawning, *tot_SSB,
+	**MIGrecruit, **totprop_mig, **pHchange, *adults_spawning, *tot_SSB,
 	*recover_help_set, *BED_scale, *totroc, *totboxden, *ratioA, *IndSpawn,
 	*PREYinfo, *GRAZEinfo, *EATINGinfo, *FEEDinfo, *TotVERT, *sp_amt, *tot_new_mat;
 
@@ -145,12 +145,12 @@ double Susp_Sed, tot_model_area, yoy_cep, yoy_pwn,
 	DRdepth, O2depth, newO2depth, Enviro_turb, current_layer_sed, eddy_strength,
 	BioirrigEnh, BioturbEnh, Turbatn_contribs, Irrig_contribs, cell_depth,
 	H2Otemp, Bact_stim,	current_depth, area_reef, area_flat,
-	area_canyon, area_box, area_soft;
+	area_canyon, area_box, area_soft, current_SALT, current_PH;
 
 int numwcvar, numepivar, numdiagvar, numfstatvar, first_year, idum, maxspage;
 
 /* defining sizes for arrays for preference and fish distribution parameters*/
-int BEDchange_max_num, Tchange_max_num, Schange_max_num, Vchange_max_num;
+int BEDchange_max_num, Tchange_max_num, Schange_max_num, Vchange_max_num, pHchange_max_num;
 /**************************************************************************
 Model  Parameters
 */

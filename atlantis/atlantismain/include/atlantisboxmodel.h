@@ -197,7 +197,7 @@
  * add the line in the conversion code (in ecol_convertSetup()) to
  * tag the parameters.
  */
-#define numSpeciesParams 92
+#define numSpeciesParams 98
 #define numEcologyParams 25
 #define numEcologyStockParams 4
 
@@ -804,11 +804,21 @@ find and replace everywhere
 
 #define tempscale_id 0
 #define saltscale_id 1
+#define pHscale_id 2
+#define K_num_env_prop 3
 
 #define light_orig 0
 #define light_bott 1
 #define light_top 2
 #define light_mid 3
+
+/* pH-salinity relationship depth thresholds */
+#define pH_surface_water 0
+#define pH_mid_water 1
+#define pH_deep_water 2
+
+#define monod_pH_id 0
+#define nonlin_pH_id 1
 
 /* min and max ids for gape check */
 #define min_SN_id 0
@@ -839,7 +849,6 @@ find and replace everywhere
 #define below_ground_biomass_id 1
 #define epiphyte_biomass_id 2
 #define num_macrophyte_indices 3
-
 
 /* Stock structure type ids */
 #define horiz_only 0
@@ -2527,7 +2536,13 @@ discards_id
 #define num_dyn_cells_id 167
 #define avgTemp_id 168
 #define temp_coefftA_id 169
-#define tot_prms 170 // total params
+#define flagsensitive_id 170  // Parameters for response functions of physiology to
+#define KN_pH_id 171
+#define optimal_pH_id 172
+#define pH_correction_id 173
+#define pH_constA_id 174
+#define pH_constB_id 175
+#define tot_prms 176 // total params
 
 
 /* Scaling indices */
@@ -3689,18 +3704,54 @@ typedef struct
 	int              saltid;        /**< Tracer id for salinity */
 	int		**checkedalready;		/**< Array of flags to indicate whether local temperature
 									   and salinity modifications have been made */
+	/*@}*/
 
+    /**@name
+	 * Time series for forcing ecological properties
+	 */
+	/*@{*/
 
-    TimeSeries *tr_areainp; /**< Area inputs of tracers (mass flux)  */
+	TimeSeries *tr_areainp; /**< Area inputs of tracers (mass flux)  */
 	TimeSeries *env_force;	/**< Environmental recruitment forcing */
 	TimeSeries *tsRecruit;	/**< Environmental recruitment forcing */
 	TimeSeries *tslinearMort;
 	TimeSeries *tsSizeChange; /* Size change forcing */
 	TimeSeries *tsGrowthRateChange; /* Growth rate change forcing */
 	TimeSeries *tsFSPBChange; /* FSPB change forcing */
-
-    HydroData        hd;	/**< Hydrodynamic model data input structure */
 	/*@}*/
+
+    /**@name
+	 * Time series and parameters to do with atmospheric pCO2
+	 */
+	/*@{*/
+
+	TimeSeries *tspCO2; /* pCO2 forcing */
+	int pCO2_id;
+	int pH_sensitivity_model;  /**< Which pH model to use */
+	double pH_surface_depth;   /**< Water depth marking surface waters */
+	double pH_mid_depth;   /**< Water depth marking mid waters */
+	// Coefficients for Bostock et al 2012 alkalinity model
+	double pH_surface_coefft_T;
+	double pH_surface_coefft_S;
+	double pH_surface_coefft_O;
+	double pH_surface_const;
+	double pH_mid_coefft_T;
+	double pH_mid_coefft_S;
+	double pH_mid_coefft_O;
+	double pH_mid_const;
+	double pH_deep_coefft_T;
+	double pH_deep_coefft_S;
+	double pH_deep_coefft_O;
+	double pH_deep_const;
+
+	/*@}*/
+
+    /**@name
+	 * Hydrodynamic date
+	 */
+	/*@{*/
+    HydroData        hd;	/**< Hydrodynamic model data input structure */
+	/*@{*/
 
 	/**@name
 	 *	Model restrictions
@@ -3771,10 +3822,13 @@ typedef struct
 	int flagq10;			/**< Flag indicating whether q10 considerations on */
 	int flaghemisphere;		/**< Flag indicating hemisphere model is in (so get
 							   seasonal temperature sequence correct */
+	int flagmodelpH;		/**< Flag indicating whether using pH data or algorithm related to salinity */
 	int flagnut;			/**< Flag indicating what form of nutrient limitation to use */
 	int flagmicro;			/**< Flag indicating whether to use micro-nutrient limitation or not */
 	int flagtempchange;		/**< Flag indicating whether baseline temperature is changing */
 	int flagsaltchange;		/**< Flag indicating whether baseline salinity is changing */
+	int flagpHchange;		/**< Flag indicating whether baseline pH is changing */
+
 	int flagstarve;			/**< Flag indicating whether reporting starvation */
 	int flaggape;			/**< Flag indicating whether reporting gape limitation */
 	int flagchecksize;		/**< Flag indicating whether reporting current size vs
@@ -4586,6 +4640,7 @@ void 	readLinearMortalityTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
 void 	readSizeChangeTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,	char *t_units, void(*err)(char *format, ...)) ;
 void 	readGrowthRateTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,	char *t_units, void(*err)(char *format, ...));
 void 	readFSPBTimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...));
+void    readpCO2TimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, void(*err)(char *format, ...));
 
 void 	Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) ;
 void 	Setup_Change_Indicies(MSEBoxModel *bm, TimeSeries *ts, int index);

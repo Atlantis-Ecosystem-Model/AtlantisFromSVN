@@ -146,13 +146,14 @@ static void Scale_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int boxID) {
 void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 		double cdepth, int clayer, double midpoint, int flagmodel, FILE *llogfp) {
 	int chrt;
-	int temp_sensitive_sp = 0;
+	int temp_sensitive_sp = 0, pHsensitive_sp;
 	int sp = 0, sp_q10eff = 0;
-	double current_temp = 0, Tcorr = 0, current_corr = 0;
-	double step1, step2;
-	double opt_temp;
+	double current_temp = 0, Tcorr = 0, current_corr = 0, opt_temp = 0;
+	double step1 = 0, step2 = 0;
+	double KN_pH = 0, opt_pH = 0, pH_const_A = 0, pH_const_B = 0;
 	double Tscalar = 1.0;
 	double temp_coefftA = 1.0;
+	double pHCorr = 1.0;
 
 	current_temp = 15.0;
 
@@ -210,6 +211,34 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 		}
 	}
 
+	/** pH Scalar **/
+	pHsensitive_sp = (int) (bm->SP_prms[sp][flagsensitive_id]);
+	if(pHsensitive_sp){
+		switch(bm->pH_sensitivity_model){
+		case monod_pH_id:
+			KN_pH = bm->SP_prms[sp][KN_pH_id];
+			pHCorr = current_PH / (KN_pH + current_PH);
+			break;
+		case nonlin_pH_id:
+			// Equation from Hinga
+			opt_pH = bm->SP_prms[sp][optimal_pH_id];
+			pH_const_A = bm->SP_prms[sp][pH_constA_id];
+			pH_const_B = bm->SP_prms[sp][pH_constB_id];
+			step1 = log(2) * pH_const_A * pow(pH_const_B,current_PH);
+			step2 = exp(-1.0 * (pow(fabs(current_PH - opt_pH), 3.0) / bm->SP_prms[sp][pH_correction_id]));
+
+			FunctGroupArray[sp].pHCorr = step1 * step2;
+			break;
+		default:
+			quit("No such pH model type (%d vs monod: %d, nonlinear: %d)\n", bm->pH_sensitivity_model, monod_pH_id, nonlin_pH_id);
+			break;
+		}
+
+	} else {
+		FunctGroupArray[sp].pHCorr = 1.0;
+	}
+
+
 	/** Parameter corrections **/
 	/* Invertebrate parameters */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -219,10 +248,10 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 						|| FunctGroupArray[sp].invert_type == SM_PHY)) {
 			FunctGroupArray[sp].invertProps->KI
 					= FunctGroupArray[sp].invertProps->KI_T15
-							* FunctGroupArray[sp].Tcorr;
+							* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
 			FunctGroupArray[sp].invertProps->KI_L
 					= FunctGroupArray[sp].invertProps->KI_L_T15
-							* FunctGroupArray[sp].Tcorr;
+							* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
 
 		}
 	}
@@ -235,47 +264,47 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 						|| FunctGroupArray[sp].invert_type == SM_PHY)) {
 			FunctGroupArray[sp].invertProps->SP_C
 					= FunctGroupArray[sp].invertProps->C_T15
-							* FunctGroupArray[sp].Tcorr;
+							* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
 			FunctGroupArray[sp].invertProps->mum
 					= FunctGroupArray[sp].invertProps->mum_T15
-							* FunctGroupArray[sp].Tcorr;
+							* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
 			FunctGroupArray[sp].invertProps->mumEpi
 					= FunctGroupArray[sp].invertProps->mumEpi_T15
-							* FunctGroupArray[sp].Tcorr;
+							* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
 		}
 	}
 
 	/* Mortality values */
 	FunctGroupArray[MAguild_id].invertProps->mS = mS_MA_T15
-			* FunctGroupArray[MAguild_id].Tcorr;
+			* FunctGroupArray[MAguild_id].Tcorr * FunctGroupArray[sp].pHCorr;
 	FunctGroupArray[SGguild_id].invertProps->mS = mS_SG_T15
-			* FunctGroupArray[SGguild_id].Tcorr;
+			* FunctGroupArray[SGguild_id].Tcorr * FunctGroupArray[sp].pHCorr;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		bm->SP_prms[sp][mL_id] = bm->SP_prms[sp][mL_T15_id]
-				* FunctGroupArray[sp].Tcorr;
+				* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
 		bm->SP_prms[sp][mQ_id] = bm->SP_prms[sp][mQ_T15_id]
-				* FunctGroupArray[sp].Tcorr;
+				* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
 
 		bm->SP_prms[sp][jmL_id] = bm->SP_prms[sp][jmL_T15_id]
-				* FunctGroupArray[sp].Tcorr;
+				* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
 		bm->SP_prms[sp][jmQ_id] = bm->SP_prms[sp][jmQ_T15_id]
-				* FunctGroupArray[sp].Tcorr;
+				* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
 
 		bm->SP_prms[sp][mL3_id] = bm->SP_prms[sp][mL3_T15_id]
-				* FunctGroupArray[sp].Tcorr;
+				* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
 
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 
 			bm->SP_prms[sp][vla_id] = bm->SP_prms[sp][vla_T15_id]
-					* FunctGroupArray[sp].Tcorr;
+					* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
 
 			/* Efficiencies */
 			sp_q10eff = (int) bm->SP_prms[sp][flagq10eff_id];
-			if(FunctGroupArray[sp].Tcorr < 1.0)
-				Tscalar = FunctGroupArray[sp].Tcorr;
+			if((FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr) < 1.0)
+				Tscalar = FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
 			else
-				Tscalar = 1.0 / FunctGroupArray[sp].Tcorr;
+				Tscalar = 1.0 / (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr);
 
 			if ((sp_q10eff == 1) && (current_corr < 0.0)) {
 				bm->SP_prms[sp][E1_id] = bm->SP_prms[sp][E1orig_id] * Tscalar;
@@ -305,8 +334,8 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 					}
 					*/
 
-					bm->scaled_C_spVERT[sp][chrt] = bm->C_spVERT[sp][chrt] * FunctGroupArray[sp].Tcorr;
-					bm->scaled_mum_spVERT[sp][chrt] = bm->mum_spVERT[sp][chrt] * FunctGroupArray[sp].Tcorr;
+					bm->scaled_C_spVERT[sp][chrt] = bm->C_spVERT[sp][chrt] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
+					bm->scaled_mum_spVERT[sp][chrt] = bm->mum_spVERT[sp][chrt] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
 
 					/*
 					if(sp == FPL_id) {
@@ -333,6 +362,7 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 	}
 
 	/* Physical parameters */
+	// TODO: Add phCorr effects to this
 	r_DL = r_DL_T15 * Tcorr;
 	r_DC = r_DC_T15 * Tcorr;
 	r_DR = r_DR_T15 * Tcorr;

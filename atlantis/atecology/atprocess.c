@@ -1286,13 +1286,14 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
             default:
                 quit("No such flagrecruit defined for invertebrates - value must be between %d and %d or %d\n",
                     const_recruit, BevHolt_rand_recruit, Ricker_recruit);
+                break;
             }
 
            /* if(temp_sensitive_sp)
                 spawned_biomass *= bm->temp_influence;*/
 
             if(temp_sensitive_sp)
-            	spawned_biomass *= FunctGroupArray[species].Tcorr;
+            	spawned_biomass *= FunctGroupArray[species].Tcorr * FunctGroupArray[species].pHCorr;
 
             /* Update yoy sum */
             if(species == CEPguild_id)
@@ -2085,7 +2086,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
  *****************************************************************************/
 void TrackTcorr(MSEBoxModel *bm, FILE *llogfp, int guild) {
 
-	bm->SP_prms[guild][avgTcorr_id] += FunctGroupArray[guild].Tcorr;
+	bm->SP_prms[guild][avgTcorr_id] += (FunctGroupArray[guild].Tcorr * FunctGroupArray[guild].pHCorr);
 	bm->SP_prms[guild][avgTemp_id] += H2Otemp;
 	bm->SP_prms[guild][num_dyn_cells_id] += 1.0;
 

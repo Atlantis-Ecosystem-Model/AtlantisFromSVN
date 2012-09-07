@@ -157,7 +157,14 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 	{"FLAG_Q10_METHOD",				q10_method_id},
 	{"FLAG_Q10_OPTIMAL_TEMP",		q10_optimal_temp_id},
 	{"FLAG_Q10_CORRECTION",			q10_correction_id},
-	{"FLAG_Q10_TEMP_COEFFTA",		temp_coefftA_id} // 92
+	{"FLAG_Q10_TEMP_COEFFTA",		temp_coefftA_id}, // 92
+
+	{"FLAG_pH_SENSITIVE",			flagsensitive_id},  // 93
+	{"FLAG_pH_KN",					KN_pH_id},
+	{"FLAG_pH_OPT",					optimal_pH_id},
+	{"FLAG_pH_CORRECT",				pH_correction_id},
+	{"FLAG_pH_CONSTA",				pH_constA_id},
+	{"FLAG_pH_CONSTB",				pH_constB_id} // 98
     
 };
 
@@ -365,6 +372,12 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             case q10_optimal_temp_id:
             case q10_correction_id:
 			case temp_coefftA_id:
+			case flagsensitive_id:
+			case KN_pH_id:
+			case optimal_pH_id:
+			case pH_correction_id:
+			case pH_constA_id:
+			case pH_constB_id:
 
                 speciesStr = varStr + strlen ( paramStrings[paramID] );
                 checkValue = no_checking;
@@ -447,6 +460,7 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 
             default:
                 quit("paramID not found = %d\n", paramID);
+                break;
 
             }
 

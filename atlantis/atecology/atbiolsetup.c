@@ -189,6 +189,9 @@
  				19-06-2012 Beth Fulton
  				Made temp_coefftA a species specific parameter not a global
 
+ 				05-09-2012 Beth Fulton
+ 				Added in pH and trended changes in it
+
 
 ************************************************************************************
 
@@ -541,6 +544,13 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 		Schange[b][mult_id] = Schange_multi[b];
 	}
 
+	/* Set pH change parameters */
+	for(b=0; b<pHchange_max_num; b++){
+		pHchange[b][start_id] = pHchange_starti[b];
+		pHchange[b][period_id] = pHchange_periodi[b];
+		pHchange[b][mult_id] = pHchange_multi[b];
+	}
+
 	/* Set up vertical differentials in effect of changing temperature and salinity */
 	for(b=0; b<Tchange_max_num; b++){
 		for(k=0; k<bm->wcnz; k++){
@@ -562,6 +572,17 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	for(b=Schange_max_num; b<Vchange_max_num; b++){
 		for(k=0; k<bm->wcnz; k++){
 			Vchange[b][k][saltscale_id] = 1.0;
+		}
+	}
+	for(b=0; b<pHchange_max_num; b++){
+		for(k=0; k<bm->wcnz; k++){
+			checkspot = b*bm->wcnz + k;
+			Vchange[b][k][pHscale_id] = vertpHchange_multi[checkspot];
+		}
+	}
+	for(b=pHchange_max_num; b<Vchange_max_num; b++){
+		for(k=0; k<bm->wcnz; k++){
+			Vchange[b][k][pHscale_id] = 1.0;
 		}
 	}
 
@@ -2732,6 +2753,14 @@ void FreeBiolParamArrays(MSEBoxModel *bm)
 	d_free1d(vertSchange_multi);
 
 	if( verbose > 1 )
+		printf("Freeing pHchange\n");
+
+	d_free1d(pHchange_starti);
+	d_free1d(pHchange_periodi);
+	d_free1d(pHchange_multi);
+	d_free1d(vertpHchange_multi);
+
+	if( verbose > 1 )
 		printf("Freeing REEFchange, FLATchange and SOFTchange\n");
 
 	d_free1d(REEFchange_starti);
@@ -2921,12 +2950,14 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->flaglightopt = (int) readValue(bm->ecotest, 1, infile, integer_check, "flaglightopt");
 	bm->lim_sun_hours = (int) readValue(bm->ecotest, 1, infile, integer_check, "lim_sun_hours");
 	bm->flagmodeltemp = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagmodeltemp");
+	bm->flagmodelpH = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagmodelpH");
 	bm->flagq10 = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagq10");
 	bm->O2case = (int) readValue(bm->ecotest, 1, infile, integer_check, "O2case");
 	bm->flagnut = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagnut");
 	bm->flagmicro = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagmicro");
 	bm->flagtempchange = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagtempchange");
 	bm->flagsaltchange = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagsaltchange");
+	bm->flagpHchange = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagpHchange");
 	bm->flagstarve = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagstarve");
 	bm->flagdegrade = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagdegrade");
 	bm->flagroc = (int) readValue(bm->ecotest, 1, infile, integer_check, "flagroc");
@@ -2935,7 +2966,6 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	bm->flagsenesce = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagsenesce");
 	bm->flagtsforcerecruit = (int) readValue(bm->ecotest, 1, infile, binary_check, "flagtsforcerecruit");
 	bm->flag_macro_model = (int) readValue(bm->ecotest, 1, infile, binary_check, "flag_macro_model");
-
 
 	if((bm->flagmodeltemp == 1) && (bm->flaghemisphere == 1))
 		warn("Regression temperature model only works in southern hemisphere.  You have set flagmodeltemp = 1.\n");
@@ -2947,6 +2977,22 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	temp_coefftB = readValue(bm->ecotest, 1, infile, no_checking, "temp_coefftB");
 	temp_coefftC = readValue(bm->ecotest, 1, infile, no_checking, "temp_coefftC");
 	temp_exp = readValue(bm->ecotest, 1, infile, no_checking, "temp_exp");
+
+	bm->pH_sensitivity_model = (int) readValue(bm->ecotest, 1, infile, binary_check, "pH_sensitivity_model");
+	bm->pH_surface_depth = readValue(bm->ecotest, 1, infile, no_checking, "pH_surface_depth");
+	bm->pH_mid_depth = readValue(bm->ecotest, 1, infile, no_checking, "pH_mid_depth");
+	bm->pH_surface_coefft_T = readValue(bm->ecotest, 1, infile, no_checking, "pH_surface_coefft_T");
+	bm->pH_surface_coefft_S = readValue(bm->ecotest, 1, infile, no_checking, "pH_surface_coefft_S");
+	bm->pH_surface_coefft_O = readValue(bm->ecotest, 1, infile, no_checking, "pH_surface_coefft_O");
+	bm->pH_surface_const = readValue(bm->ecotest, 1, infile, no_checking, "pH_surface_const");
+	bm->pH_mid_coefft_T = readValue(bm->ecotest, 1, infile, no_checking, "pH_mid_coefft_T");
+	bm->pH_mid_coefft_S = readValue(bm->ecotest, 1, infile, no_checking, "pH_mid_coefft_S");
+	bm->pH_mid_coefft_O = readValue(bm->ecotest, 1, infile, no_checking, "pH_mid_coefft_O");
+	bm->pH_mid_const = readValue(bm->ecotest, 1, infile, no_checking, "pH_mid_const");
+	bm->pH_deep_coefft_T = readValue(bm->ecotest, 1, infile, no_checking, "pH_deep_coefft_T");
+	bm->pH_deep_coefft_S = readValue(bm->ecotest, 1, infile, no_checking, "pH_deep_coefft_S");
+	bm->pH_deep_coefft_O = readValue(bm->ecotest, 1, infile, no_checking, "pH_deep_coefft_O");
+	bm->pH_deep_const = readValue(bm->ecotest, 1, infile, no_checking, "pH_deep_const");
 
 	/* Use this value for each species in case there are no values read in */
 	for(guild = 0; guild < bm->K_num_tot_sp; guild++)
@@ -3187,9 +3233,16 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	readkeyprm_darray_checked(infile, no_checking, Schange_period, &Schange_periodi, &counter, Schange_max_num);
 	readkeyprm_darray_checked(infile, no_checking, Schange_mult, &Schange_multi, &counter, Schange_max_num);
 
-	/* Vertical differential in temperature and salinity scaling */
+/* pH effects */
+	pHchange_max_num = (int) readValue(bm->ecotest, 1, infile, no_checking, "pHchange_max_num");
+	counter = pHchange_max_num;
+	readkeyprm_darray_checked(infile, no_checking, pHchange_start, &pHchange_starti, &counter, pHchange_max_num);
+	readkeyprm_darray_checked(infile, no_checking, pHchange_period, &pHchange_periodi, &counter, pHchange_max_num);
+	readkeyprm_darray_checked(infile, no_checking, pHchange_mult, &pHchange_multi, &counter, pHchange_max_num);
 
+	/* Vertical differential in temperature and salinity scaling */
 	Vchange_max_num = max(Schange_max_num, Tchange_max_num);
+	Vchange_max_num = max(pHchange_max_num, Vchange_max_num);
 
 	counter = Vchange_max_num * bm->wcnz;
 	verifcounter = -2;
@@ -3208,6 +3261,15 @@ depth is multipled by -1 as depths must be negative and program reads in positiv
 	diff = fabs(base - nset);
 	if(diff > 0){
 		quit("Incomplete set of entries for vertSchange_mult (says there are %f entries instead of %d = %d * %d (Vchange_num * wcnz)\n",
+			nset, Vchange_max_num * bm->wcnz, Vchange_max_num, bm->wcnz);
+	}
+
+	readkeyprm_darray_checked(infile, no_checking, vertpHchange_mult, &vertpHchange_multi, &counter, verifcounter);
+	nset = counter / bm->wcnz;
+	base = floor(nset);
+	diff = fabs(base - nset);
+	if(diff > 0){
+		quit("Incomplete set of entries for vertpHchange_mult (says there are %f entries instead of %d = %d * %d (Vchange_num * wcnz)\n",
 			nset, Vchange_max_num * bm->wcnz, Vchange_max_num, bm->wcnz);
 	}
 
@@ -4011,6 +4073,9 @@ void freeEcology(MSEBoxModel *bm)
 	i_free2d(nSTOCK);
 	d_free3d(num_recruits);
 	d_free3d(num_recruits_old);
+
+	if(pHchange_max_num > 0)
+		d_free2d(pHchange);
 	d_free2d(preyamt);
 	d_free1d(PREYinfo);
 	d_free3d(prop_mig);
@@ -4189,6 +4254,15 @@ void setupParamStrings()
 	sprintf(paramStrings[q10_optimal_temp_id], "%s", "q10_optimal_temp_");
 	sprintf(paramStrings[q10_correction_id], "%s", "q10_correction_");
 	sprintf(paramStrings[temp_coefftA_id], "%s", "temp_coefftA_");
+
+	sprintf(paramStrings[flagsensitive_id], "%s", "flagsensitive_");
+	sprintf(paramStrings[KN_pH_id], "%s", "KN_pH_");
+	sprintf(paramStrings[optimal_pH_id], "%s", "optimal_pH_");
+	sprintf(paramStrings[pH_correction_id], "%s", "pH_correction_");
+	sprintf(paramStrings[pH_constA_id], "%s", "pH_constA_");
+	sprintf(paramStrings[pH_constB_id], "%s", "pH_constB_");
+
+
 }
 
 /**************************************************************************//**
@@ -4415,6 +4489,8 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	num_recruits = AllocInit3DArrayDouble(nvertsp, bm->wcnz, bm->nbox, 0.0);
 	num_recruits_old = AllocInit3DArrayDouble(nvertsp, bm->wcnz, bm->nbox, 0.0);
 
+	if(pHchange_max_num > 0)
+		pHchange = (double **)d_alloc2d(3, pHchange_max_num);
 	preyamt = AllocInit2DArrayDouble(ncells, i, 0.0);
 	PREYinfo = (double *)d_alloc1d(nprey);
 	prop_mig = AllocInit3DArrayDouble(3,ncohorts,nvertsp, 0.0);
@@ -4468,7 +4544,7 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	totroc = AllocInit1DArrayDouble(ncohorts, 0.0);
 	TotVERT = AllocInit1DArrayDouble(nvertsp, 0.0);
 
-	Vchange = (double ***)d_alloc3d(2, bm->wcnz, Vchange_max_num);
+	Vchange = (double ***)d_alloc3d(K_num_env_prop, bm->wcnz, Vchange_max_num);
 
 	Wrap = AllocInit1DArrayInt(nvertsp, 0);
 	WrapOld = AllocInit1DArrayInt(nvertsp, 0);

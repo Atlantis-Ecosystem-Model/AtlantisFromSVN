@@ -75,6 +75,7 @@ extern int
     Stress_i,
     Water_i,
     Salinity_i,
+    pH_i,
 
 
     Light_Adaptn_PL_i,
