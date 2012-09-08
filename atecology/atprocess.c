@@ -225,8 +225,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 		 double EDR_sp, double KDEP_sp, int sp_feed_while_spawn, int sp_spawn_now,
 		 double chrt_mat, double *spPREYinfo, double *spGRAZEinfo )
 {
-	int i = 0, nid = 0, pid = 0, sppred_id = 0, do_it = 0;
-	double living_prey = 0, tot_prey = 0, living_prey_sq = 0, tot_prey_sq = 0, labdet = 0, refdet = 0,
+	int i = 0, nid = 0, pid = 0, sppred_id = 0, do_it = 0, pHsensitive_sp = 0;
+	double living_prey = 0, tot_prey = 0, living_prey_sq = 0, tot_prey_sq = 0, labdet = 0, refdet = 0, pHscalar = 0,
 		CLEAR = 0, step1 = 0, plant_prey = 0, prey_avail = 0, prey_active = 0, graze_live = 0, prey_eat = 0;
 
 	if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
@@ -333,8 +333,16 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 			else
 				prey_active = bm->SP_prms[MBguild_id][flag_id];
 
-			/* get general prey availabilty term */
-			prey_avail = bm->pSPeat[sp_id][nid];
+			/* pH effects on behaviour and exposure to predation */
+			pHsensitive_sp = (int) (bm->SP_prms[nid][flagsensitive_id]);
+			if(pHsensitive_sp){
+				pHscalar = (1.0 / FunctGroupArray[nid].pHCorr);
+			} else {
+				pHscalar = 1.0;
+			}
+
+			/* Get general prey availabilty term */
+			prey_avail = bm->pSPeat[sp_id][nid] * pHscalar;
 			//printf("\n bm->pSPeat[%d][%d] = %e\n", sp_id, nid, bm->pSPeat[sp_id][nid]);
 
 			/* don't do bacteria here as handled elsewhere */

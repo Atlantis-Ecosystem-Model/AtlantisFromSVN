@@ -276,23 +276,23 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 
 	/* Mortality values */
 	FunctGroupArray[MAguild_id].invertProps->mS = mS_MA_T15
-			* FunctGroupArray[MAguild_id].Tcorr * FunctGroupArray[sp].pHCorr;
+			* FunctGroupArray[MAguild_id].Tcorr * (1.0 / FunctGroupArray[sp].pHCorr);
 	FunctGroupArray[SGguild_id].invertProps->mS = mS_SG_T15
-			* FunctGroupArray[SGguild_id].Tcorr * FunctGroupArray[sp].pHCorr;
+			* FunctGroupArray[SGguild_id].Tcorr * (1.0 / FunctGroupArray[sp].pHCorr);
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		bm->SP_prms[sp][mL_id] = bm->SP_prms[sp][mL_T15_id]
-				* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
+				* FunctGroupArray[sp].Tcorr * (1.0 / FunctGroupArray[sp].pHCorr);
 		bm->SP_prms[sp][mQ_id] = bm->SP_prms[sp][mQ_T15_id]
-				* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
+				* FunctGroupArray[sp].Tcorr * (1.0 / FunctGroupArray[sp].pHCorr);
 
 		bm->SP_prms[sp][jmL_id] = bm->SP_prms[sp][jmL_T15_id]
-				* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
+				* FunctGroupArray[sp].Tcorr * (1.0 / FunctGroupArray[sp].pHCorr);
 		bm->SP_prms[sp][jmQ_id] = bm->SP_prms[sp][jmQ_T15_id]
-				* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
+				* FunctGroupArray[sp].Tcorr * (1.0 / FunctGroupArray[sp].pHCorr);
 
 		bm->SP_prms[sp][mL3_id] = bm->SP_prms[sp][mL3_T15_id]
-				* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
+				* FunctGroupArray[sp].Tcorr * (1.0 / FunctGroupArray[sp].pHCorr);
 
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 
