@@ -416,9 +416,9 @@ void Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double SN, doub
 void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SN,
 				double *availfish, double ***SP)
 {
-	double eatthis = 0, step1 = 0, initavailfish = 0, initstep1 = 0, fish_available = 0;
+	double eatthis = 0, step1 = 0, initavailfish = 0, initstep1 = 0, fish_available = 0, pHscalar = 0;
 	int prey = 0, preyage = 0, boxin = 0, chrtstage = 0, preychrt = 0, maxstock_id = 0, prey_stock_type = 0,
-		preystock = 0, diff = 0, relk = 0;
+		preystock = 0, diff = 0, relk = 0, pHsensitive_sp = 0;
 
 	 if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
 		fprintf(llogfp, "Avail_Fish parameters: guildcase = %d, chrt = %d, SN = %.20e, KUP_id = %e, KLP_id = %e\n",
@@ -445,6 +445,13 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 					preyage = 0;
 				else
 					preyage = 1;
+
+				pHsensitive_sp = (int) (bm->SP_prms[prey][flagsensitive_id]);
+				if(pHsensitive_sp){
+					pHscalar = (1.0 / FunctGroupArray[prey].pHCorr);
+				} else {
+					pHscalar = 1.0;
+				}
 
 				maxstock_id = (int)(bm->SP_prms[prey][numstock_id]);
 				prey_stock_type = (int)(bm->SP_prms[prey][stockstruct_type_id]);
@@ -473,7 +480,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 
 							initavailfish = (fish_available);
 
-							step1 = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage] * bm->refuge_status[prey][boxin][preyage];
+							step1 = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage] * bm->refuge_status[prey][boxin][preyage] * pHscalar;
 							if(step1 > 1.0)
 								step1 = 1.0;
 
@@ -528,9 +535,9 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 						   double availfish, double grazedfish, double ***SP, FILE *llogfp)
 {
-	double ratio = 0, eatthis = 0, step1 = 0, initval_eaten = 0, initratio = 0, initeatthis = 0;
+	double ratio = 0, eatthis = 0, step1 = 0, initval_eaten = 0, initratio = 0, initeatthis = 0, pHscalar = 0;
 	int prey = 0, preyage = 0, boxin = 0, chrtstage = 0, preychrt = 0, maxstock_id = 0, prey_stock_type = 0,
-		preystock = 0, diff = 0, relk = 0;
+		preystock = 0, diff = 0, relk = 0, pHsensitive_sp = 0;
 
 	 if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
 		 fprintf(llogfp, "Partition_Grazed_Fish parameters: guildcase = %d, chrt = %d, SN = %.10e, availfish = %.10e, grazedfish = %.10e\n",  guildcase, chrt, SN, availfish, grazedfish);
@@ -555,6 +562,13 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 				preyage = 0;
 			else
 				preyage = 1;
+
+			pHsensitive_sp = (int) (bm->SP_prms[prey][flagsensitive_id]);
+			if(pHsensitive_sp){
+				pHscalar = (1.0 / FunctGroupArray[prey].pHCorr);
+			} else {
+				pHscalar = 1.0;
+			}
 
 			maxstock_id = (int)(bm->SP_prms[prey][numstock_id]);
 			prey_stock_type = (int)(bm->SP_prms[prey][stockstruct_type_id]);
@@ -582,7 +596,7 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 
 						initval_eaten = bm->VERT_PREYeaten[prey][preychrt];
 
-						eatthis = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage] * bm->refuge_status[prey][boxin][preyage] * (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (bm->cell_vol + small_num);
+						eatthis = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage] * bm->refuge_status[prey][boxin][preyage] * pHscalar * (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (bm->cell_vol + small_num);
 
 						if(!(_finite(eatthis))){
 							printf("Time: %e, box-%d-%d %s-%d eating %e %s-%d (pEAT: %e, pSTOCK: %e, refuge_status: %e, sn: %e, rn: %e, den: %e, vol: %e, small_num: %e\n",
