@@ -879,7 +879,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 				break;
 			case BIOMASS:
 				/*
-				 * tracerFlux = growth - lysis - mortality - dead - preyEaten - lysis
+				 * tracerFlux = growth - lysis - mortality - dead - preyEaten
 				 *
 				 */
 				if (FunctGroupArray[guild].habitatCoeffs[WC] > 0) {
