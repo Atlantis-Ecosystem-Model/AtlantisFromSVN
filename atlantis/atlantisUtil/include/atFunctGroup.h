@@ -16,6 +16,9 @@
 #define ATFUNCTGROUP_H_
 
 
+/*
+ * The different types of groups.
+ */
 typedef enum
 {
 	AGE_STRUCTURED,
