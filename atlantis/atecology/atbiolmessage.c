@@ -1505,9 +1505,9 @@ FILE * Init_Migration_File(MSEBoxModel *bm)
 				 }else{
 					 for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
 						 for(i = 0; i < spmigrate; i++){
-							 fprintf(fid, " %s_%d_Migrating_Biomass_%d", FunctGroupArray[sp].groupCode, n, i);
-							 fprintf(fid, " %s_%d_Total_biomass(tonnes)", FunctGroupArray[sp].groupCode, i);
-							 fprintf(fid, " %s_%d_Prop_Migrating", FunctGroupArray[sp].groupCode, i);
+							 fprintf(fid, " %s:%d_Migrating_Biomass_%d", FunctGroupArray[sp].groupCode, n, i);
+							 fprintf(fid, " %s:%d_Total_biomass(tonnes)_%d", FunctGroupArray[sp].groupCode, n, i);
+							 fprintf(fid, " %s:%d_Prop_Migrating_%d", FunctGroupArray[sp].groupCode, n, i);
 						 }
 					 }
 				 }
