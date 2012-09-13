@@ -1575,17 +1575,25 @@ void Write_Migration_File(FILE *fid, MSEBoxModel *bm)
 						//sum = sum + Migration[sp][i][n][DEN_id];
 						fprintf(fid, " %e", Migration[sp][i][n][DEN_id] * bm->X_CN * mg_2_tonne);
 						fprintf(fid, " %e", bm->totagepop[sp][n] * bm->X_CN * mg_2_tonne);
-						fprintf(fid, " %e",( Migration[sp][i][n][DEN_id] * bm->X_CN * mg_2_tonne) / ( bm->totagepop[sp][n] * bm->X_CN * mg_2_tonne));
+						if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+							if(bm->totagepop[sp][n] > 0){
+								fprintf(fid, " %e",( Migration[sp][i][n][DEN_id] * bm->X_CN * mg_2_tonne) / ( bm->totagepop[sp][n] * bm->X_CN * mg_2_tonne));
+							}else{
+								fprintf(fid, " %e", 0.0);
+							}
+						}else{
+							if(bm->totbiom[sp] > 0){
+								fprintf(fid, " %e",( Migration[sp][i][n][DEN_id] * bm->X_CN * mg_2_tonne) / ( bm->totbiom[sp] * bm->X_CN * mg_2_tonne));
+							}else{
+								fprintf(fid, " %e", 0.0);
+							}
+						}
 					}
-
 				}
 			}
-
-
         }
     }
     fprintf(fid,"\n");
-
     return;
 }
 
