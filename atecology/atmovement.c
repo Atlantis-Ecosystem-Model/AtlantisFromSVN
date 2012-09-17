@@ -204,7 +204,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		flag_sp = 0, flagdem = 0, stock_id = 0, spupdatemig = 0, i = 0, do_debug = 0,
 		recalc_needed = 0, decdis = 0, do_debug2 = 0, sp_feed_while_spawn = 0, sp_spawn_now = 0,
 		adbox = 0, chkbox = 0, flagchannel = 0, rangeid = 0, rij = 0, prij = 0, rrid = 0,
-		desired_chrt = 0, nf = 0;
+		desired_chrt = 0, nf = 0, flagcontract_sp = 0;
 	double ldayt = bm->t / 86400.0;
 	double migtemp = 86400.0 / dt;
 	int maxdeep = bm->wcnz;
@@ -219,7 +219,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		finalmig = 0, avgsn = 0, avgrn = 0, sumdiff = 0, dynsn = 0, dynrn = 0, nbox_spread = 0,
 		prop_range = 0, min_salt_sp = 0, max_salt_sp = 0, min_o2_sp = 0,
 		current_enviro = 0, min_spawnsalt_sp = 0, max_spawnsalt_sp = 0, salt_effect = 0,
-		o2_effect = 0;
+		o2_effect = 0, contract_sp = 0;
 	int **counted;
 	int enviro_depend  = 0;
 	int sid;
@@ -789,6 +789,16 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			spmigrate = (int)(bm->SP_prms[sp][num_migrate_id]);
 
 			if(flag_sp){
+
+				/* Make parameter adjustments due to acidification */
+				flagcontract_sp = bm->SP_prms[sp][flagcontract_tol_id];
+				if( flagcontract_sp ) {
+					contract_sp = bm->SP_prms[sp][contract_tol_id];
+					min_temp_sp += contract_sp;
+					max_temp_sp -= contract_sp;
+					min_spawntemp_sp += contract_sp;
+					max_spawntemp_sp -= contract_sp;
+				}
 
 				/* For forage and density dependent movement determine ideal forage locations */
 				if(sp_ddepend_move > perscribed_move){
@@ -2029,11 +2039,11 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	int fgIndex;
 	int ij = 0, k = 0, n = 0, day_part = 0, pid = 0, layerk = 0, diffdeep = 0, totaldeep = 0,
 		sp = 0, flagsp = 0, migij = 0, sp_ddepend_move = 0, sp_geo_move = 0, spmigrate = 0,
-		cohort = 0, do_debug = 0, flag_sp = 0, sid = 0, nid = 0, cid = 0, spcat = 0;
+		cohort = 0, do_debug = 0, flag_sp = 0, sid = 0, nid = 0, cid = 0, spcat = 0, flagcontract_sp = 0;
 	double amt = 0, spSpeed = 0, sumnz1 = 0, sumnz2 = 0, current_enviro = 0, min_temp_sp = 0, max_temp_sp = 0,
 		min_spawntemp_sp = 0, max_spawntemp_sp = 0, migperiod = 0, FSM_sp = 0, FSMG_sp = 0, migtime = 0,
 		oldden = 0, migbiom = 0, migbiom_basic = 0, FSMG_grow = 0, origamt = 0, totamt = 0, min_o2_sp = 0,
-		min_salt_sp = 0, max_salt_sp = 0, min_spawnsalt_sp = 0, max_spawnsalt_sp = 0;
+		min_salt_sp = 0, max_salt_sp = 0, min_spawnsalt_sp = 0, max_spawnsalt_sp = 0, contract_sp = 0;
 	double migtemp = 86400.0 / dt;
 	int maxdeep = bm->wcnz;
 	int qrt = bm->QofY;
@@ -2124,6 +2134,17 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					quit("No density- or forage- dependent movement for invertebrates yet, set ddepend_move flag to 0 or 1 for %s or set to 4 for no geographic movement\n", bm->spNAME[sp]);
 
 				if(flagsp){
+
+					/* Make parameter adjustments due to acidification */
+					flagcontract_sp = bm->SP_prms[sp][flagcontract_tol_id];
+					if( flagcontract_sp ) {
+						contract_sp = bm->SP_prms[sp][contract_tol_id];
+						min_temp_sp += contract_sp;
+						max_temp_sp -= contract_sp;
+						min_spawntemp_sp += contract_sp;
+						max_spawntemp_sp -= contract_sp;
+					}
+
 					totamt = 0;
 					/* Starting biomass check */
 					for(ij=0; ij<bm->nbox; ij++){

@@ -197,7 +197,7 @@
  * add the line in the conversion code (in ecol_convertSetup()) to
  * tag the parameters.
  */
-#define numSpeciesParams 98
+#define numSpeciesParams 104
 #define numEcologyParams 25
 #define numEcologyStockParams 4
 
@@ -817,8 +817,10 @@ find and replace everywhere
 #define pH_mid_water 1
 #define pH_deep_water 2
 
-#define monod_pH_id 0
-#define nonlin_pH_id 1
+#define no_pH_effect_id 0
+#define monod_pH_id 1
+#define nonlin_pH_id 2
+#define lin_pH_id 3
 
 /* min and max ids for gape check */
 #define min_SN_id 0
@@ -2542,8 +2544,13 @@ discards_id
 #define pH_correction_id 173
 #define pH_constA_id 174
 #define pH_constB_id 175
-#define tot_prms 176 // total params
-
+#define pHsensitive_model_id 176
+#define flagfecundsensitive_id 177
+#define flagnutvaleffect_id 178
+#define flagpredavaileffect_id 179
+#define flagcontract_tol_id 180
+#define contract_tol_id 181
+#define tot_prms 182 // total params
 
 /* Scaling indices */
 typedef enum {
@@ -3727,7 +3734,6 @@ typedef struct
 
 	TimeSeries *tspCO2; /* pCO2 forcing */
 	int pCO2_id;
-	int pH_sensitivity_model;  /**< Which pH model to use */
 	double pH_surface_depth;   /**< Water depth marking surface waters */
 	double pH_mid_depth;   /**< Water depth marking mid waters */
 	// Coefficients for Bostock et al 2012 alkalinity model

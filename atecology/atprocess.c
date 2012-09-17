@@ -225,7 +225,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 		 double EDR_sp, double KDEP_sp, int sp_feed_while_spawn, int sp_spawn_now,
 		 double chrt_mat, double *spPREYinfo, double *spGRAZEinfo )
 {
-	int i = 0, nid = 0, pid = 0, sppred_id = 0, do_it = 0, pHsensitive_sp = 0;
+	int i = 0, nid = 0, pid = 0, sppred_id = 0, do_it = 0, pHsensitive_sp = 0, nut_val_sensitive_sp = 0;
 	double living_prey = 0, tot_prey = 0, living_prey_sq = 0, tot_prey_sq = 0, labdet = 0, refdet = 0, pHscalar = 0,
 		CLEAR = 0, step1 = 0, plant_prey = 0, prey_avail = 0, prey_active = 0, graze_live = 0, prey_eat = 0;
 
@@ -333,8 +333,10 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 			else
 				prey_active = bm->SP_prms[MBguild_id][flag_id];
 
-			/* pH effects on behaviour and exposure to predation */
-			pHsensitive_sp = (int) (bm->SP_prms[nid][flagsensitive_id]);
+			/* pH effects on behaviour and exposure to predation - assume making
+			 * it more available but that pHCorr < 1.0 as growth etc is falling
+			 */
+			pHsensitive_sp = (int) (bm->SP_prms[nid][flagpredavaileffect_id]);
 			if(pHsensitive_sp){
 				pHscalar = (1.0 / FunctGroupArray[nid].pHCorr);
 			} else {
@@ -413,8 +415,14 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 			} else if(i < MAinv_id){
 				living_prey += EATINGinfo[i];
 				living_prey_sq += (EATINGinfo[i] * EATINGinfo[i]);
-			} else if(i<DLinv_id || i == MBinv_id || i == MBwcinv_id || i == SGepi_id || i == SGroots_id){
-				plant_prey += EATINGinfo[i];
+			} else if(i < DLinv_id || i == MBinv_id || i == MBwcinv_id || i == SGepi_id || i == SGroots_id){
+				nut_val_sensitive_sp = (int) (bm->SP_prms[nid][flagnutvaleffect_id]);
+				if ( nut_val_sensitive_sp ) {
+					pHscalar = FunctGroupArray[nid].pHCorr;
+				} else {
+					pHscalar = 1.0;
+				}
+				plant_prey += (EATINGinfo[i] * pHscalar);
 			} else if(i == DLinv_id || i == DLsedinv_id){
 				labdet += EATINGinfo[i];
 			} else if(i == DCinv_id || i == DCsedinv_id){
@@ -490,7 +498,14 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 		if(CLEAR < 0.0) CLEAR = 0.0;
 
 		for(i=0; i<nprey_id; i++){
-			spGRAZEinfo[i] = EATINGinfo[i] * CLEAR;
+			nid = spPREYid[i];
+			if ( nut_val_sensitive_sp ) {
+				pHscalar = FunctGroupArray[nid].pHCorr;
+			} else {
+				pHscalar = 1.0;
+			}
+
+			spGRAZEinfo[i] = EATINGinfo[i] * CLEAR * pHscalar;
 
 			/**/
 			//if((spGRAZEinfo[i] > 0.0 ) && (i == MAinv_id) && (bm->dayt > 190) && (bm->current_box == 61)){
@@ -512,15 +527,31 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 
 			if(CLEAR < 0.0) CLEAR = 0.0;
 
-			for(i=0; i<nprey_id; i++)
-				spGRAZEinfo[i] = EATINGinfo[i] * CLEAR / tot_prey;
+			for(i=0; i<nprey_id; i++) {
+				nid = spPREYid[i];
+				if ( nut_val_sensitive_sp ) {
+					pHscalar = FunctGroupArray[nid].pHCorr;
+				} else {
+					pHscalar = 1.0;
+				}
+
+				spGRAZEinfo[i] = EATINGinfo[i] * CLEAR * pHscalar / tot_prey;
+			}
 		} else {
 			CLEAR = C_sp * sp;
 
 			if(CLEAR < 0.0) CLEAR = 0.0;
 
-			for(i=0; i<nprey_id; i++)
-				spGRAZEinfo[i] = EATINGinfo[i] * CLEAR;
+			for(i=0; i<nprey_id; i++) {
+				nid = spPREYid[i];
+				if ( nut_val_sensitive_sp ) {
+					pHscalar = FunctGroupArray[nid].pHCorr;
+				} else {
+					pHscalar = 1.0;
+				}
+
+				spGRAZEinfo[i] = EATINGinfo[i] * CLEAR * pHscalar;
+			}
 
 		}
 		//*sp_CLEAR = CLEAR;
@@ -532,9 +563,16 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 
 		if(CLEAR < 0.0) CLEAR = 0.0;
 
-		for(i=0; i<nprey_id; i++)
-			spGRAZEinfo[i] = EATINGinfo[i] * EATINGinfo[i] * CLEAR;
+		for(i=0; i<nprey_id; i++) {
+			nid = spPREYid[i];
+			if ( nut_val_sensitive_sp ) {
+				pHscalar = FunctGroupArray[nid].pHCorr;
+			} else {
+				pHscalar = 1.0;
+			}
 
+			spGRAZEinfo[i] = EATINGinfo[i] * EATINGinfo[i] * CLEAR * pHscalar;
+		}
 		//*sp_CLEAR = CLEAR;
         FunctGroupArray[guild].processProps[cohort].CLEAR = CLEAR;
 		break;
@@ -561,8 +599,16 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 
 		if(CLEAR < 0.0) CLEAR = 0.0;
 
-		for(i=0; i<nprey_id; i++)
-			spGRAZEinfo[i] = EATINGinfo[i] * CLEAR * mum_sp * FEEDinfo[i];
+		for(i=0; i<nprey_id; i++) {
+			nid = spPREYid[i];
+			if ( nut_val_sensitive_sp ) {
+				pHscalar = FunctGroupArray[nid].pHCorr;
+			} else {
+				pHscalar = 1.0;
+			}
+
+			spGRAZEinfo[i] = EATINGinfo[i] * CLEAR * mum_sp * FEEDinfo[i] * pHscalar;
+		}
 
         FunctGroupArray[guild].processProps[cohort].CLEAR = CLEAR;
 		break;
@@ -571,8 +617,16 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 
 		if(CLEAR < 0.0) CLEAR = 0.0;
 
-		for(i=0; i<nprey_id; i++)
-			spGRAZEinfo[i] = EATINGinfo[i] * CLEAR / tot_prey;
+		for(i=0; i<nprey_id; i++) {
+			nid = spPREYid[i];
+			if ( nut_val_sensitive_sp ) {
+				pHscalar = FunctGroupArray[nid].pHCorr;
+			} else {
+				pHscalar = 1.0;
+			}
+
+			spGRAZEinfo[i] = EATINGinfo[i] * CLEAR * pHscalar / tot_prey;
+		}
 
         FunctGroupArray[guild].processProps[cohort].CLEAR = CLEAR;
 		break;
