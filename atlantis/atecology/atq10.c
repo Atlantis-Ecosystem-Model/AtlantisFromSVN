@@ -146,7 +146,7 @@ static void Scale_Linear_Mortality(MSEBoxModel *bm, FILE *llogfp, int boxID) {
 void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 		double cdepth, int clayer, double midpoint, int flagmodel, FILE *llogfp) {
 	int chrt;
-	int temp_sensitive_sp = 0, pHsensitive_sp;
+	int temp_sensitive_sp = 0, pHsensitive_sp = 0, pH_sensitivity_model = 0;
 	int sp = 0, sp_q10eff = 0;
 	double current_temp = 0, Tcorr = 0, current_corr = 0, opt_temp = 0;
 	double step1 = 0, step2 = 0;
@@ -154,20 +154,23 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 	double Tscalar = 1.0;
 	double temp_coefftA = 1.0;
 	double pHCorr = 1.0;
+	double pHscalar = 1.0;
 
 	current_temp = 15.0;
 
-	/* get the temperature at this depth */
+	/* Get the temperature at this depth */
 	TemperatureAtDepth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint,
 			flagmodel, &current_temp, llogfp);
 
 	/* Calculate the default Tcorr value and current temperature for the species Tcorr calculations*/
 	if (bm->flagq10) {
-
 		current_corr = (current_temp - 15.0) / 10.0;
 		Tcorr = pow(Q10, current_corr);
 	} else
 		Tcorr = 1.0;
+
+	/* Get pHCorr value - to apply to the nitrification - from Huesemann et al 2002 */
+	pHCorr = -3.0 + 0.5 * current_PH;
 
 	/**
 	 if(verbose)
@@ -209,15 +212,22 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 		} else {
 			FunctGroupArray[sp].Tcorr = 1.0;
 		}
-	}
 
 	/** pH Scalar **/
-	pHsensitive_sp = (int) (bm->SP_prms[sp][flagsensitive_id]);
-	if(pHsensitive_sp){
-		switch(bm->pH_sensitivity_model){
+		pH_sensitivity_model = (int) (bm->SP_prms[sp][pHsensitive_model_id]);
+		switch(pH_sensitivity_model){
+		case no_pH_effect_id:
+			FunctGroupArray[sp].pHCorr = 1.0;
+			break;
 		case monod_pH_id:
+			pH_const_A = bm->SP_prms[sp][pH_constA_id];
+			pH_const_B = bm->SP_prms[sp][pH_constB_id];
 			KN_pH = bm->SP_prms[sp][KN_pH_id];
-			pHCorr = current_PH / (KN_pH + current_PH);
+			if(current_PH < pH_const_A)
+				step1 = 0.0;
+			else
+				step1 = pH_const_B * (current_PH - pH_const_A) / ((KN_pH - pH_const_A) + (current_PH - pH_const_A));
+			FunctGroupArray[sp].pHCorr = step1;
 			break;
 		case nonlin_pH_id:
 			// Equation from Hinga
@@ -226,37 +236,45 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 			pH_const_B = bm->SP_prms[sp][pH_constB_id];
 			step1 = log(2) * pH_const_A * pow(pH_const_B,current_PH);
 			step2 = exp(-1.0 * (pow(fabs(current_PH - opt_pH), 3.0) / bm->SP_prms[sp][pH_correction_id]));
-
 			FunctGroupArray[sp].pHCorr = step1 * step2;
 			break;
+		case lin_pH_id:
+			// Equation based on meta-analysis results of acidification
+			pH_const_A = bm->SP_prms[sp][pH_constA_id];
+			pH_const_B = bm->SP_prms[sp][pH_constB_id];
+			FunctGroupArray[sp].pHCorr = pH_const_A + current_PH * pH_const_B;
+			break;
 		default:
-			quit("No such pH model type (%d vs monod: %d, nonlinear: %d)\n", bm->pH_sensitivity_model, monod_pH_id, nonlin_pH_id);
+			quit("No such pH model type (%d vs monod: %d, nonlinear: %d or linear: %d)\n", pH_sensitivity_model, monod_pH_id, nonlin_pH_id, lin_pH_id);
 			break;
 		}
 
-	} else {
-		FunctGroupArray[sp].pHCorr = 1.0;
-	}
+		// Always has to be non-negative, but don't make it zero as have to divide by it
+		if((FunctGroupArray[sp].pHCorr < 0.0) || (!FunctGroupArray[sp].pHCorr))
+			FunctGroupArray[sp].pHCorr = small_num;
 
+		// Check if growth or non-predation mortality effected
+		pHsensitive_sp = (int) (bm->SP_prms[sp][flagsensitive_id]);
+		if(pHsensitive_sp) {
+			pHscalar = FunctGroupArray[sp].pHCorr;
+		} else {
+			pHscalar = 1.0;
+		}
 
 	/** Parameter corrections **/
 	/* Invertebrate parameters */
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == FALSE
 				&& (FunctGroupArray[sp].invert_type == PHYTOBEN
 						|| FunctGroupArray[sp].invert_type == LG_PHY
 						|| FunctGroupArray[sp].invert_type == SM_PHY)) {
 			FunctGroupArray[sp].invertProps->KI
 					= FunctGroupArray[sp].invertProps->KI_T15
-							* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
+							* FunctGroupArray[sp].Tcorr * pHscalar;
 			FunctGroupArray[sp].invertProps->KI_L
 					= FunctGroupArray[sp].invertProps->KI_L_T15
-							* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
-
+							* FunctGroupArray[sp].Tcorr * pHscalar;
 		}
-	}
 
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == FALSE
 				&& (FunctGroupArray[sp].isGrazer == TRUE
 						|| FunctGroupArray[sp].invert_type == PHYTOBEN
@@ -264,47 +282,39 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 						|| FunctGroupArray[sp].invert_type == SM_PHY)) {
 			FunctGroupArray[sp].invertProps->SP_C
 					= FunctGroupArray[sp].invertProps->C_T15
-							* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
+							* FunctGroupArray[sp].Tcorr * pHscalar;
 			FunctGroupArray[sp].invertProps->mum
 					= FunctGroupArray[sp].invertProps->mum_T15
-							* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
+							* FunctGroupArray[sp].Tcorr * pHscalar;
 			FunctGroupArray[sp].invertProps->mumEpi
 					= FunctGroupArray[sp].invertProps->mumEpi_T15
-							* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
+							* FunctGroupArray[sp].Tcorr * pHscalar;
 		}
-	}
 
 	/* Mortality values */
-	FunctGroupArray[MAguild_id].invertProps->mS = mS_MA_T15
-			* FunctGroupArray[MAguild_id].Tcorr * (1.0 / FunctGroupArray[sp].pHCorr);
-	FunctGroupArray[SGguild_id].invertProps->mS = mS_SG_T15
-			* FunctGroupArray[SGguild_id].Tcorr * (1.0 / FunctGroupArray[sp].pHCorr);
-
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		bm->SP_prms[sp][mL_id] = bm->SP_prms[sp][mL_T15_id]
-				* FunctGroupArray[sp].Tcorr * (1.0 / FunctGroupArray[sp].pHCorr);
+				* FunctGroupArray[sp].Tcorr * (1.0 / pHscalar);
 		bm->SP_prms[sp][mQ_id] = bm->SP_prms[sp][mQ_T15_id]
-				* FunctGroupArray[sp].Tcorr * (1.0 / FunctGroupArray[sp].pHCorr);
+				* FunctGroupArray[sp].Tcorr * (1.0 / pHscalar);
 
 		bm->SP_prms[sp][jmL_id] = bm->SP_prms[sp][jmL_T15_id]
-				* FunctGroupArray[sp].Tcorr * (1.0 / FunctGroupArray[sp].pHCorr);
+				* FunctGroupArray[sp].Tcorr * (1.0 / pHscalar);
 		bm->SP_prms[sp][jmQ_id] = bm->SP_prms[sp][jmQ_T15_id]
-				* FunctGroupArray[sp].Tcorr * (1.0 / FunctGroupArray[sp].pHCorr);
+				* FunctGroupArray[sp].Tcorr * (1.0 / pHscalar);
 
 		bm->SP_prms[sp][mL3_id] = bm->SP_prms[sp][mL3_T15_id]
-				* FunctGroupArray[sp].Tcorr * (1.0 / FunctGroupArray[sp].pHCorr);
+				* FunctGroupArray[sp].Tcorr * (1.0 / pHscalar);
 
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-
 			bm->SP_prms[sp][vla_id] = bm->SP_prms[sp][vla_T15_id]
-					* FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
+					* FunctGroupArray[sp].Tcorr * pHscalar;
 
 			/* Efficiencies */
 			sp_q10eff = (int) bm->SP_prms[sp][flagq10eff_id];
-			if((FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr) < 1.0)
-				Tscalar = FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
+			if((FunctGroupArray[sp].Tcorr * pHscalar) < 1.0)
+				Tscalar = FunctGroupArray[sp].Tcorr * pHscalar;
 			else
-				Tscalar = 1.0 / (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr);
+				Tscalar = 1.0 / (FunctGroupArray[sp].Tcorr * pHscalar);
 
 			if ((sp_q10eff == 1) && (current_corr < 0.0)) {
 				bm->SP_prms[sp][E1_id] = bm->SP_prms[sp][E1orig_id] * Tscalar;
@@ -334,8 +344,8 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 					}
 					*/
 
-					bm->scaled_C_spVERT[sp][chrt] = bm->C_spVERT[sp][chrt] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
-					bm->scaled_mum_spVERT[sp][chrt] = bm->mum_spVERT[sp][chrt] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].pHCorr;
+					bm->scaled_C_spVERT[sp][chrt] = bm->C_spVERT[sp][chrt] * FunctGroupArray[sp].Tcorr * pHscalar;
+					bm->scaled_mum_spVERT[sp][chrt] = bm->mum_spVERT[sp][chrt] * FunctGroupArray[sp].Tcorr * pHscalar;
 
 					/*
 					if(sp == FPL_id) {
@@ -357,19 +367,21 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 			fprintf(llogfp, "ParameterQ10 - %s box%d-%d Tcorr: %e, mL = %e, jmL = %e, mQ = %e, jmQ = %e, E1 = %e, E2 = %e, E3 = %e, E4 = %e\n",  
 				FunctGroupArray[sp].fullName, bm->current_box, bm->current_layer, FunctGroupArray[sp].Tcorr, bm->SP_prms[sp][mL_id], bm->SP_prms[sp][jmL_id], bm->SP_prms[sp][mQ_id], bm->SP_prms[sp][jmQ_id], bm->SP_prms[sp][E1_id], bm->SP_prms[sp][E2_id], bm->SP_prms[sp][E3_id], bm->SP_prms[sp][E4_id]);
 		**/
-
-
 	}
+	// Additional special mortality
+	FunctGroupArray[MAguild_id].invertProps->mS = mS_MA_T15
+			* FunctGroupArray[MAguild_id].Tcorr * (1.0 / pHscalar);
+	FunctGroupArray[SGguild_id].invertProps->mS = mS_SG_T15
+			* FunctGroupArray[SGguild_id].Tcorr * (1.0 / pHscalar);
 
 	/* Physical parameters */
-	// TODO: Add phCorr effects to this
 	r_DL = r_DL_T15 * Tcorr;
 	r_DC = r_DC_T15 * Tcorr;
 	r_DR = r_DR_T15 * Tcorr;
 	r_DON = r_DON_T15 * Tcorr;
 	r_DSi = r_DSi_T15 * Tcorr;
 
-	K_nit = K_nit_T15 * Tcorr;
+	K_nit = K_nit_T15 * Tcorr * pHCorr;
 
 	R_0 = R_0_T15;
 	R_D = R_D_T15;

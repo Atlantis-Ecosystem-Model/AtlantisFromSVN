@@ -2978,7 +2978,6 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	temp_coefftC = readValue(bm->ecotest, 1, infile, no_checking, "temp_coefftC");
 	temp_exp = readValue(bm->ecotest, 1, infile, no_checking, "temp_exp");
 
-	bm->pH_sensitivity_model = (int) readValue(bm->ecotest, 1, infile, binary_check, "pH_sensitivity_model");
 	bm->pH_surface_depth = readValue(bm->ecotest, 1, infile, no_checking, "pH_surface_depth");
 	bm->pH_mid_depth = readValue(bm->ecotest, 1, infile, no_checking, "pH_mid_depth");
 	bm->pH_surface_coefft_T = readValue(bm->ecotest, 1, infile, no_checking, "pH_surface_coefft_T");
@@ -4256,12 +4255,17 @@ void setupParamStrings()
 	sprintf(paramStrings[temp_coefftA_id], "%s", "temp_coefftA_");
 
 	sprintf(paramStrings[flagsensitive_id], "%s", "flagsensitive_");
+	sprintf(paramStrings[flagfecundsensitive_id], "%s", "flagfecundsensitive_");
+	sprintf(paramStrings[flagnutvaleffect_id], "%s", "flagnutvaleffect_");
+	sprintf(paramStrings[flagpredavaileffect_id], "%s", "flagpredavaileffect_");
+	sprintf(paramStrings[flagcontract_tol_id], "%s", "flagcontract_tol_");
+	sprintf(paramStrings[contract_tol_id], "%s", "contract_tol_");
 	sprintf(paramStrings[KN_pH_id], "%s", "KN_pH_");
 	sprintf(paramStrings[optimal_pH_id], "%s", "optimal_pH_");
 	sprintf(paramStrings[pH_correction_id], "%s", "pH_correction_");
 	sprintf(paramStrings[pH_constA_id], "%s", "pH_constA_");
 	sprintf(paramStrings[pH_constB_id], "%s", "pH_constB_");
-
+	sprintf(paramStrings[pHsensitive_model_id], "%s", "pHsensitive_model_");
 
 }
 

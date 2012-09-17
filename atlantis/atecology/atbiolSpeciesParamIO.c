@@ -160,11 +160,17 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 	{"FLAG_Q10_TEMP_COEFFTA",		temp_coefftA_id}, // 92
 
 	{"FLAG_pH_SENSITIVE",			flagsensitive_id},  // 93
+	{"FLAG_pH_FECUNDSENSITIVE",		flagfecundsensitive_id},
+	{"FLAG_pH_NUTVAL",				flagnutvaleffect_id},
+	{"FLAG_pH_PREDAVAIL",			flagpredavaileffect_id},
+	{"FLAG_pH_FLAGCONTRACT_TOL",	flagcontract_tol_id},
+	{"FLAG_pH_CONTRACT_TOL",		contract_tol_id},
 	{"FLAG_pH_KN",					KN_pH_id},
 	{"FLAG_pH_OPT",					optimal_pH_id},
 	{"FLAG_pH_CORRECT",				pH_correction_id},
 	{"FLAG_pH_CONSTA",				pH_constA_id},
-	{"FLAG_pH_CONSTB",				pH_constB_id} // 98
+	{"FLAG_pH_CONSTB",				pH_constB_id},
+	{"FLAG_pH_MODEL",				pHsensitive_model_id} // 104
     
 };
 
@@ -373,11 +379,17 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
             case q10_correction_id:
 			case temp_coefftA_id:
 			case flagsensitive_id:
+			case flagfecundsensitive_id:
+			case flagnutvaleffect_id:
+			case flagpredavaileffect_id:
+			case flagcontract_tol_id:
+			case contract_tol_id:
 			case KN_pH_id:
 			case optimal_pH_id:
 			case pH_correction_id:
 			case pH_constA_id:
 			case pH_constB_id:
+			case pHsensitive_model_id:
 
                 speciesStr = varStr + strlen ( paramStrings[paramID] );
                 checkValue = no_checking;

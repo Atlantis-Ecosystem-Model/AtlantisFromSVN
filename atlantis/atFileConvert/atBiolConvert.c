@@ -189,17 +189,28 @@ eat out all food */
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_OVERLAP",					"_overlap$");
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10",					 	"^q10_([A-Z]{2,3})$");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10_METHOD",				"^q10_method_");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10_OPTIMAL_TEMP",		"^q10_optimal_temp_");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10_CORRECTION",			"^q10_correction_");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10_TEMP_COEFFTA",		"^temp_coefftA_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10_METHOD",				"^q10_method_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10_OPTIMAL_TEMP",		"^q10_optimal_temp_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10_CORRECTION",			"^q10_correction_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10_TEMP_COEFFTA",		"^temp_coefftA_([A-Z]{2,3})$");
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MAX_MOVE_SALT",			"_max_move_salt$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIN_MOVE_SALT",			"_min_move_salt$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIN_SPAWN_SALT",			"_min_spawn_salt$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MAX_SPAWN_SALT",			"_max_spawn_salt$");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIN_O2",					"_min_O2$");
 	
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_pH_SENSITIVE",			"flagsensitive_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_pH_FECUNDSENSITIVE",		"flagfecundsensitive_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_pH_NUTVAL",				"flagnutvaleffect_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_pH_PREDAVAIL",			"flagpredavaileffect_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_pH_FLAGCONTRACT_TOL",		"flagcontract_tol_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_pH_CONTRACT_TOL",			"contract_tol_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_pH_KN",					"KN_pH_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_pH_OPT",					"optimal_pH_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_pH_CORRECT",				"pH_correction_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_pH_CONSTA",				"pH_constA_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_pH_CONSTB",				"pH_constB_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_pH_MODEL",				"pHsensitive_model_([A-Z]{2,3})$");
 }
 
 /**

@@ -448,7 +448,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 
 				pHsensitive_sp = (int) (bm->SP_prms[prey][flagsensitive_id]);
 				if(pHsensitive_sp){
-					pHscalar = (1.0 / FunctGroupArray[prey].pHCorr);
+					pHscalar = FunctGroupArray[prey].pHCorr;   // Positive as assume availability being higher as pH drops
 				} else {
 					pHscalar = 1.0;
 				}
@@ -563,8 +563,11 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 			else
 				preyage = 1;
 
-			pHsensitive_sp = (int) (bm->SP_prms[prey][flagsensitive_id]);
+			pHsensitive_sp = (int) (bm->SP_prms[prey][flagfecundsensitive_id]);
 			if(pHsensitive_sp){
+				// Inverse as assume declines as pH drops but that pHCorr will
+				// be higher for vertebrates as their availability to predators
+				// will be higher
 				pHscalar = (1.0 / FunctGroupArray[prey].pHCorr);
 			} else {
 				pHscalar = 1.0;
