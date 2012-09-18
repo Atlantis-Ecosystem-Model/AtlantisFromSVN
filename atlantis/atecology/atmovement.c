@@ -2061,6 +2061,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 			migbiom, migbiom_basic, FSMG_grow, origamt, totamt, min_O2_sp, min_salt_sp, max_salt_sp;
 	//double min_spawnsalt_sp, max_spawnsalt_sp, min_spawntemp_sp, max_spawntemp_sp; - TODO: Shouldn't these be used?
 	double migtemp = 86400.0 / dt;
+	double migtime2;
 	int maxdeep = bm->wcnz;
 	int qrt = bm->QofY;
 	int sp_debug;
@@ -2120,17 +2121,12 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 					sp_debug = 2;
 				}
 
-
 				flagsp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				sp_ddepend_move = (int) (FunctGroupArray[sp].speciesParams[ddepend_move_id]);
 				min_temp_sp = FunctGroupArray[sp].speciesParams[min_move_temp_id];
 				max_temp_sp = FunctGroupArray[sp].speciesParams[max_move_temp_id];
-				//min_spawntemp_sp = FunctGroupArray[sp].speciesParams[min_spawn_temp_id];
-				//max_spawntemp_sp = FunctGroupArray[sp].speciesParams[max_spawn_temp_id];
 				min_salt_sp = FunctGroupArray[sp].speciesParams[min_move_salt_id];
 				max_salt_sp = FunctGroupArray[sp].speciesParams[max_move_salt_id];
-				//min_spawnsalt_sp = FunctGroupArray[sp].speciesParams[min_spawn_salt_id];
-				//max_spawnsalt_sp = FunctGroupArray[sp].speciesParams[max_spawn_salt_id];
 				min_O2_sp = FunctGroupArray[sp].speciesParams[min_O2_id];
 
 				spmigrate = (int) (FunctGroupArray[fgIndex].speciesParams[num_migrate_id]);
@@ -2209,7 +2205,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 							/**/
 
 							/* Migration in to model domain */
-							if ((bm->TofY >= MigrateBack[migij][cohort][sp]) && (bm->TofY <= (MigrateBack[migij][cohort][sp] + migperiod)) && (bm->t / 86400.0
+							if ((bm->TofY >= MigrateBack[migij][cohort][sp]) && (bm->TofY < (MigrateBack[migij][cohort][sp] + migperiod)) && (bm->t / 86400.0
 									> 0.0)) {
 								/* Update numbers for returning migrants and then update overall size,
 								 based on contributions from returning migrants */
@@ -2219,10 +2215,26 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 								else
 									migtime = 364 - MigrateAway[migij][cohort][sp] + MigrateBack[migij][cohort][sp];
 
+								/* Calculate the proportion that are coming back in this timesetp */
+								if(k_migslow == 1){
+									if(MigrateIO[sp][cohort][migij][Period_id] > migtemp ){
+										if(bm->TofY < MigrateBack[migij][cohort][sp]){
+											migtime2 = 1.0 / (1.0 + (MigrateIO[sp][cohort][migij][Period_id] - (365.0 + bm->TofY - MigrateBack[migij][cohort][sp]) - 1/migtemp) * migtemp);
+
+										}else{
+											migtime2 = 1.0 / (1.0 + (MigrateIO[sp][cohort][migij][Period_id] - (bm->TofY - MigrateBack[migij][cohort][sp]) - 1/migtemp) * migtemp);
+										}
+									}else{
+										migtime2 = 1.0;
+									}
+								}else{
+									migtime2 = 1.0;
+								}
+
 								/* Migrants coming in all years after the first year are
 								 based on populations that migrated out of the model domain previously,
 								 otherwise use in KMIGa (set up in biolsetup) */
-								migbiom_basic = Migration[sp][migij][cohort][DEN_id] / (1.0 + k_migslow * (migperiod * migtemp - 1.0));
+								migbiom_basic = Migration[sp][migij][cohort][DEN_id] * migtime2; /* / (1.0 + k_migslow * (migperiod * migtemp - 1.0));*/
 								Migration[sp][migij][cohort][DEN_id] -= migbiom_basic;
 
 								/* Correct for losses while away */
@@ -2260,11 +2272,13 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 								else
 									newden[sp][cohort][0][ij] = bm->HowFar * (bm->distrib[ij][0][cohort][sp] - bm->distrib[ij][qrt][cohort][sp])
 											+ bm->distrib[ij][qrt][cohort][sp];
-
 								/*
 								 if(sp_debug == 2){
-								 fprintf(llogfp,"%s-newden[%d][%d]: %e, HowFar: %e, distrib%s-%d-%d-%d: %e, distrib%s-%d-%d-%d: %e\n",
-								 FunctGroupArray[sp].groupCode, cohort, ij, newden[sp][cohort][0][ij], bm->HowFar, FunctGroupArray[sp].groupCode, ij, qrt+1, cohort, bm->distrib[ij][qrt+1][cohort][sp], FunctGroupArray[sp].groupCode, ij, qrt, cohort, bm->distrib[ij][qrt][cohort][sp]);
+
+								 fprintf(llogfp,"day: %d, %s-newden[%d][%d]: %e, HowFar: %e, distrib%s-%d-%d-%d: %e, distrib%s-%d-%d-%d: %e\n",
+										 bm->TofY, FunctGroupArray[sp].groupCode, cohort, ij, newden[sp][cohort][0][ij], bm->HowFar,
+										 FunctGroupArray[sp].groupCode, ij, qrt+1, cohort, bm->distrib[ij][qrt+1][cohort][sp],
+										 FunctGroupArray[sp].groupCode, ij, qrt, cohort, bm->distrib[ij][qrt][cohort][sp]);
 								 }
 								 */
 
@@ -2293,21 +2307,36 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 								totboxden[invert_propsum] += newden[sp][cohort][0][ij];
 
 								for (migij = 0; migij < spmigrate; migij++) {
+
+									migperiod = MigrateIO[sp][cohort][migij][Period_id];
+
 									/* Migration out of model domain */
 									if ((bm->TofY >= MigrateAway[migij][cohort][sp]) && (bm->TofY <= (MigrateAway[migij][cohort][sp] + migperiod)) && (bm->t
 											/ 86400.0 > 0.0)) {
+
+										/* Calculate the proportion that are coming back in this timesetp */
+										if(k_migslow == 0 || MigrateIO[sp][cohort][migij][Period_id] <= migtemp){
+											migtime2 = 1.0;
+										}else{
+											if(bm->TofY < MigrateAway[migij][cohort][sp]){
+												migtime2 = migtemp *  MigIOBox[ij][migij][cohort][sp] / (2.0 + MigIOBox[ij][migij][cohort][sp] * (MigrateIO[sp][cohort][migij][Period_id] - (365.0 + bm->TofY - MigrateAway[migij][cohort][sp])));
+
+											}else{
+												migtime2 = migtemp *  MigIOBox[ij][migij][cohort][sp] / (2.0 + MigIOBox[ij][migij][cohort][sp] *(MigrateIO[sp][cohort][migij][Period_id] - (bm->TofY - MigrateAway[migij][cohort][sp])));
+											}
+										}
+
 										/* Calculate proportion of tot biomass that will
 										 migrate out of the system this timestep */
-										migbiom = MigIOBox[ij][migij][cohort][sp] * newden[sp][cohort][0][ij] / (1.0 + k_migslow * (migperiod * migtemp - 1.0));
+										migbiom = newden[sp][cohort][0][ij] * migtime2;
 										newden[sp][cohort][0][ij] -= migbiom;
-
 
 
 										/* Update the Migration array to take account of the new
 										 immigrants */
 										Migration[sp][migij][cohort][DEN_id] += migbiom * totboxden[invert_biosum];
 
-										if (sp_debug == 2) {
+										if (sp_debug == 2){
 											fprintf(llogfp, "%s-%d Migration %d Box:%d Biomass out of box = %e\n", FunctGroupArray[sp].groupCode, cohort,
 													migij, ij, migbiom * totboxden[invert_biosum]);
 											fprintf(llogfp, "%s-%d Migration %d Box:%d Biomass out of box = %e\n", FunctGroupArray[sp].groupCode, cohort,
@@ -2321,7 +2350,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 
 						if (sp_debug == 2) {
 							for (migij = 0; migij < spmigrate; migij++) {
-								fprintf(llogfp, "%s-%d Migration %d Total group biomass leaving model is %e\n", FunctGroupArray[sp].groupCode, cohort, migij,
+								fprintf(llogfp, "%s-%d Migration %d Total group biomass outside model is %e\n", FunctGroupArray[sp].groupCode, cohort, migij,
 										Migration[sp][migij][cohort][DEN_id] * bm->X_CN * mg_2_tonne);
 							}
 						}
@@ -2384,8 +2413,6 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 						fprintf(llogfp, "%s total end biom: %e (%e of orig)\n", FunctGroupArray[sp].groupCode, totamt, totamt / origamt);
 
 					}
-					/**/
-
 					/** For animals in the water column do any vertical movement necessary **/
 					if (FunctGroupArray[fgIndex].habitatType != EPIFAUNA) {
 						for (ij = 0; ij < bm->nbox; ij++) {
@@ -2474,6 +2501,14 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 
 									/* Redistribute accordingly */
 									bm->boxes[ij].tr[k][pid] = amt * tempdistrib[k][0] / (bm->boxes[ij].dz[k] * bm->boxes[ij].area + small_num);
+
+									if (!(_finite(bm->boxes[ij].tr[k][pid] ))) {
+										printf("amt = %e,  tempdistrib[k][0] = %e, bm->boxes[ij].dz[k] = %e, bm->boxes[ij].area = %e \n",
+												amt,  tempdistrib[k][0], bm->boxes[ij].dz[k], bm->boxes[ij].area);
+										quit("Ecology_Invert_Migration - day: %e, box: %d, layer: %d %s set to %e.\n",
+												bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode,
+												bm->boxes[ij].tr[k][pid] );
+									}
 
 									/**/
 									if (sp_debug == 2) {
