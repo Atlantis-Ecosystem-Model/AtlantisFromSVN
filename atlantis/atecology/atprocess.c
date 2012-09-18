@@ -317,7 +317,7 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 		}
 
 		/**
-		if((strcmp(FunctGroupArray[predatorGuildID].groupCode, "FDE") == 0)  && prey_eat > 0 && FunctGroupArray[preyGuildID].isDetritus == FALSE){
+		if((strcmp(FunctGroupArray[predatorGuildID].groupCode, "BFD") == 0)  && prey_eat > 0 && FunctGroupArray[preyGuildID].isDetritus == FALSE){
 			fprintf(llogfp, "after %s - living_prey = %.20Le, plant_prey = %.20Le, prey_eat = %.20Le, prey_avail = %.20Le, biomass = %.20e, eatingInfo = %.20e\n",
 					FunctGroupArray[preyGuildID].groupCode, *living_prey, *plant_prey, prey_eat, prey_avail, spPREYinfo[preyGuildID][habitat], EATINGinfo[preyGuildID][habitat]);
 		}
@@ -1170,26 +1170,28 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, double *localWCTracers, FILE *ll
 				continue;
 			}
 
-			/* Initialisation */
-			sp_Spawn_Now = 0;
-			sp_Age_Now = 0;
-			spawnchrt = -1;
-			agechrt = -1;
-			biomass_terminal_class = 0;
-			biomass_newly_mature = 0;
-			age_mature_adjustment = 0;
-			spawned_biomass = 0;
-			spawn_active = 0;
-			exist_active = 0;
-			ad_active = 0;
-			juv_active = 0;
-			spawning_biomass = 0;
-			biomass_existing_juv = 0;
-			maturebiomass = 1;
-			newjuvbiomass = 1;
 
 			/* Determine if time to spawn or age */
 			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+
+				/* Initialisation */
+				sp_Spawn_Now = 0;
+				sp_Age_Now = 0;
+				spawnchrt = -1;
+				agechrt = -1;
+				biomass_terminal_class = 0;
+				biomass_newly_mature = 0;
+				age_mature_adjustment = 0;
+				spawned_biomass = 0;
+				spawn_active = 0;
+				exist_active = 0;
+				ad_active = 0;
+				juv_active = 0;
+				spawning_biomass = 0;
+				biomass_existing_juv = 0;
+				maturebiomass = 1;
+				newjuvbiomass = 1;
+
 				if (bm->TofY == FunctGroupArray[sp].SpawnNow[cohort]) {
 					sp_Spawn_Now = 1;
 					spawnchrt = cohort;
@@ -1198,211 +1200,217 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, double *localWCTracers, FILE *ll
 					sp_Age_Now = 1;
 					agechrt = cohort;
 				}
-			}
 
 
-			/**/
-			if (do_debug){
-				fprintf(llogfp, "Time %e - %s - sp_Spawn_Now = %d, spawnchrt = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, sp_Spawn_Now, spawnchrt);
-				fprintf(llogfp, "Time %e - %s - sp_Age_Now = %d, agechrt = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, sp_Age_Now, agechrt);
-			}
-			/**/
-				//fprintf(llogfp, "sp_Spawn_Now = %d, spawnchrt = %d\n", sp_Spawn_Now, spawnchrt);
-
-			if (!sp_Spawn_Now && !sp_Age_Now) {
-				/* Not spawning or aging now so don't do anything */
-				continue;
-			}
-
-			/* Find current active proportions */
-			if (spawnchrt > -1) {
-
-				spawn_active = FunctGroupArray[sp].INVpopratio[spawnchrt][adult_id];
-				exist_active = FunctGroupArray[sp].INVpopratio[spawnchrt][juv_id];
-				FunctGroupArray[sp].tempINVpopratio[spawnchrt][olda_id] = spawn_active;
-				FunctGroupArray[sp].tempINVpopratio[spawnchrt][oldj_id] = exist_active;
-
-				/* Initialise YOY sum */
-				tot_yoy[sp][0] = 0.0;
-			}
-
-			if (agechrt > -1) {
-				ad_active = FunctGroupArray[sp].INVpopratio[agechrt][adult_id];
-				juv_active = FunctGroupArray[sp].INVpopratio[agechrt][juv_id];
-
-				FunctGroupArray[sp].tempINVpopratio[agechrt][olda_id] = ad_active;
-				FunctGroupArray[sp].tempINVpopratio[agechrt][oldj_id] = juv_active;
-
-			}
-
-			/* Spawn */
-			if (sp_Spawn_Now && spawnchrt > -1) {
-				biomass_existing_juv = exist_active * juv_sp;
-
-				/* Adult spawning biomass */
-				spawning_biomass = spawn_active * ad_sp;
-
-				/* Spawning */
-				switch (recruit_sp) {
-				case no_recruit:
-					quit("No such flagrecruit defined (i.e. value must be > 0)\n");
-					break;
-				case const_recruit: /* Fixed set of constants */
-					spawned_biomass = KSPAWN_sp;
-					break;
-				case chl_recruit: /* Proportional to primary productivity */
-					spawned_biomass = PP_sp * CHLa / ref_chl;
-					break;
-				case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship */
-				case SSB_BevHolt_recruit:
-					spawned_biomass = (BHalpha_sp * spawning_biomass) / (BHbeta_sp + spawning_biomass);
-					break;
-				case rand_recruit: /* Random - follows lognormal */
-					spawned_biomass = sp_log_mult * Util_Logx_Result(-lognorm_mu, lognorm_sigma);
-					break;
-				case plank_recruit: /* Spawn is based on plankton levels (not just CHLa) */
-					spawned_biomass = PP_sp * plankton / ref_chl;
-					break;
-				case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and
-				 dependence on plankton levels  - so uses spawn calculated above */
-					step1 = Util_Logx_Result(-lognorm_mu, lognorm_sigma);
-					step2 = ((BHalpha_sp * spawning_biomass) / (BHbeta_sp + spawning_biomass));
-					spawned_biomass = step1 * step2 * (plankton / ref_chl);
-					break;
-				case recover_recruit:
-				case force_recover_recruit:
-					quit("No such flagrecruit defined for invertebrates (i.e. value must be > 0 and a value other than %d or %d)\n", recover_recruit,
-							force_recover_recruit);
-					break;
-				case Ricker_recruit: /* Ricker */
-					spawned_biomass = spawning_biomass * exp(Ralpha_sp * (1.0 - spawning_biomass / Rbeta_sp));
-					break;
-				default:
-					quit("No such flagrecruit defined for invertebrates - value must be between %d and %d or %d\n", const_recruit, BevHolt_rand_recruit,
-							Ricker_recruit);
-					break;
+				/**/
+				if (do_debug){
+					fprintf(llogfp, "Time %e - %s - sp_Spawn_Now = %d, spawnchrt = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, sp_Spawn_Now, spawnchrt);
+					fprintf(llogfp, "Time %e - %s - sp_Age_Now = %d, agechrt = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, sp_Age_Now, agechrt);
+				}
+				
+				if (!sp_Spawn_Now && !sp_Age_Now) {
+					/* Not spawning or aging now so don't do anything */
+					continue;
 				}
 
-				//				if(temp_sensitive_sp)
-				//					spawned_biomass *= bm->temp_influence;
-
-				if (temp_sensitive_sp)
-					spawned_biomass *= FunctGroupArray[sp].Tcorr;
-
-				/* Update yoy sum */
-				tot_yoy[sp][0] += spawned_biomass;
-
-				/* In final cell output results */
-				if ((bm->current_box == bm->last_box) && (bm->current_layer == 0)) {
-					yoysum = tot_yoy[sp][0];
-
-					fprintf(llogfp, "At %e species %s has %e YOY (avgbiom = %e)\n", bm->dayt, FunctGroupArray[sp].groupCode, yoysum, yoysum / bm->nbox);
-				}
-
-				if (do_debug) {
-					fprintf(llogfp, "Time: %e, %s box%d-%d spawned_biomass: %e recruitcase: %d\n", bm->dayt, FunctGroupArray[sp].groupCode, bm->current_box,
-							bm->current_layer, spawned_biomass, recruit_sp);
-				}
-			}
-
-			/* Age - does assume age of maturity is about 12 months
-			 and total life span is about 24 months */
-			if (sp_Age_Now && agechrt > -1) {
-				/* Remove the cohort dying off */
-				biomass_terminal_class = ad_active * ad_sp;
-
-				/* Add the cohort that is maturing */
-				biomass_newly_mature = juv_active * juv_sp;
-
-
-				/* Begin update cohort biomass ratios */
-				age_mature_adjustment = biomass_newly_mature - biomass_terminal_class;
-
-				/*
-				 if(do_debug){
-				 fprintf(llogfp,"Time: %e, box%d-%d biomterm: %e (adactive: %e adsp: %e), biomnewmat: %e (jactive: %e jsp: %e), agematadj: %e, dz: %e\n",
-				 bm->dayt, bm->current_box, bm->current_layer, biomass_terminal_class, ad_active, ad_sp, biomass_newly_mature, juv_active, juv_sp, age_mature_adjustment, bm->boxes[ij].dz[k] * bm->boxes[ij].area);
-				 }
-				 */
-			}
-
-			/* Total biomasses - was used to find new INVpopratio, that is now found below.
-			 These values still calculated here in case of future need */
-			maturebiomass = ad_sp + age_mature_adjustment + small_num;
-			newjuvbiomass = juv_sp + spawned_biomass - biomass_newly_mature;
-
-			/* Get absolute biomasses for updating cohort biomass ratios
-			 (ignoring delays due to larval periods). Actually update
-			 of INVpopratio is done after all cells are complete and before next
-			 time step by calling Ecology_Update_Invert_Cohorts() from the main routine.
-			 Also note that only include in the update if nonzero contributions.
-			 */
-
-			/* First age and spawn simultaneously */
-			if (spawnchrt > -1 && agechrt == spawnchrt) {
-
-				if ((spawned_biomass > 0) || (newjuvbiomass > 0) || (biomass_newly_mature > 0) || (maturebiomass > 0)) {
-					FunctGroupArray[sp].tempINVpopratio[spawnchrt][spawnbiom_id] += spawned_biomass * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-					FunctGroupArray[sp].tempINVpopratio[spawnchrt][newadult_id] += biomass_newly_mature * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-					FunctGroupArray[sp].tempINVpopratio[spawnchrt][updateage_id] = 1;
-					FunctGroupArray[sp].tempINVpopratio[spawnchrt][updatespawn_id] = 1;
-				}
-
-			} else if (spawnchrt > -1) {
-				/* Spawning only */
-				if (((spawned_biomass + biomass_existing_juv) > 0) || (newjuvbiomass > 0) || (biomass_newly_mature > 0)) {
-					FunctGroupArray[sp].tempINVpopratio[spawnchrt][spawnbiom_id] = (spawned_biomass + biomass_existing_juv) * bm->boxes[ij].dz[k]
-							* bm->boxes[ij].area;
-					FunctGroupArray[sp].tempINVpopratio[spawnchrt][newadult_id] = biomass_newly_mature * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-					FunctGroupArray[sp].tempINVpopratio[spawnchrt][updatespawn_id] = 1;
-				}
-
-			} else if (agechrt > -1) {
-				/* Aging only */
-				if ((biomass_newly_mature > 0) || (maturebiomass > 0)) {
-					FunctGroupArray[sp].tempINVpopratio[agechrt][newadult_id] = biomass_newly_mature * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-					FunctGroupArray[sp].tempINVpopratio[agechrt][updateage_id] = 1;
-				}
-
-			}
-
-			/**/
-			if (bm->debug && (((bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->which_check == sp))) {
-				fprintf(llogfp, "Time: %e %s box%d-%d jSPstart: %e, aSPstart: %e, jSPend: %e, aSPend: %e\n", bm->dayt, FunctGroupArray[sp].groupCode,
-						bm->current_box, bm->current_layer, juv_sp, ad_sp, juv_sp + spawned_biomass - biomass_newly_mature, ad_sp + age_mature_adjustment);
-			}
-			/**/
-
-			/* Update Pools  */
-			localWCTracers[FunctGroupArray[sp].totNTracers[0]] += spawned_biomass - biomass_newly_mature;
-			localWCTracers[FunctGroupArray[sp].totNTracers[1]] += age_mature_adjustment;
-
-			j_sp = localWCTracers[FunctGroupArray[sp].totNTracers[0]];
-			a_sp = localWCTracers[FunctGroupArray[sp].totNTracers[1]];
-
-			/* Get total biomasses - in absolute terms not mg N m-3 */
-			if (spawnchrt > -1 || agechrt > -1) {
+				/* Find current active proportions */
 				if (spawnchrt > -1) {
-					FunctGroupArray[sp].tempINVpopratio[spawnchrt][adbiom_id] += a_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-					FunctGroupArray[sp].tempINVpopratio[spawnchrt][juvbiom_id] += j_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+
+					/* If this cohort is spawning grab the proportion of adult and juv biomass pools that are a result of this
+					 * cohort spawning so we can age them.
+					 */
+					spawn_active = FunctGroupArray[sp].INVpopratio[spawnchrt][adult_id];
+					exist_active = FunctGroupArray[sp].INVpopratio[spawnchrt][juv_id];
+					FunctGroupArray[sp].tempINVpopratio[spawnchrt][olda_id] = spawn_active;
+					FunctGroupArray[sp].tempINVpopratio[spawnchrt][oldj_id] = exist_active;
+
+					/* Initialise YOY sum */
+					tot_yoy[sp][0] = 0.0;
+				}
+
+				if (agechrt > -1) {
+
+					/* Grab proportion of this cohort in each biomass pool. */
+					ad_active = FunctGroupArray[sp].INVpopratio[agechrt][adult_id];
+					juv_active = FunctGroupArray[sp].INVpopratio[agechrt][juv_id];
+
+					FunctGroupArray[sp].tempINVpopratio[agechrt][olda_id] = ad_active;
+					FunctGroupArray[sp].tempINVpopratio[agechrt][oldj_id] = juv_active;
+
+				}
+
+				/* Spawn */
+				if (sp_Spawn_Now && spawnchrt > -1) {
+					biomass_existing_juv = exist_active * juv_sp;
+
+					/* Adult spawning biomass */
+					spawning_biomass = spawn_active * ad_sp;
+
+					/* Spawning */
+					switch (recruit_sp) {
+					case no_recruit:
+						quit("No such flagrecruit defined (i.e. value must be > 0)\n");
+						break;
+					case const_recruit: /* Fixed set of constants */
+						spawned_biomass = KSPAWN_sp;
+						break;
+					case chl_recruit: /* Proportional to primary productivity */
+						spawned_biomass = PP_sp * CHLa / ref_chl;
+						break;
+					case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship */
+					case SSB_BevHolt_recruit:
+						spawned_biomass = (BHalpha_sp * spawning_biomass) / (BHbeta_sp + spawning_biomass);
+						break;
+					case rand_recruit: /* Random - follows lognormal */
+						spawned_biomass = sp_log_mult * Util_Logx_Result(-lognorm_mu, lognorm_sigma);
+						break;
+					case plank_recruit: /* Spawn is based on plankton levels (not just CHLa) */
+						spawned_biomass = PP_sp * plankton / ref_chl;
+						break;
+					case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and
+					 dependence on plankton levels  - so uses spawn calculated above */
+						step1 = Util_Logx_Result(-lognorm_mu, lognorm_sigma);
+						step2 = ((BHalpha_sp * spawning_biomass) / (BHbeta_sp + spawning_biomass));
+						spawned_biomass = step1 * step2 * (plankton / ref_chl);
+						break;
+					case recover_recruit:
+					case force_recover_recruit:
+						quit("No such flagrecruit defined for invertebrates (i.e. value must be > 0 and a value other than %d or %d)\n", recover_recruit,
+								force_recover_recruit);
+						break;
+					case Ricker_recruit: /* Ricker */
+						spawned_biomass = spawning_biomass * exp(Ralpha_sp * (1.0 - spawning_biomass / Rbeta_sp));
+						break;
+					default:
+						quit("No such flagrecruit defined for invertebrates - value must be between %d and %d or %d\n", const_recruit, BevHolt_rand_recruit,
+								Ricker_recruit);
+						break;
+					}
+
+					if (temp_sensitive_sp)
+						spawned_biomass *= FunctGroupArray[sp].Tcorr;
+
+					/* Update yoy sum */
+					tot_yoy[sp][0] += spawned_biomass;
+
+					/* In final cell output results */
+					if ((bm->current_box == bm->last_box) && (bm->current_layer == 0)) {
+						yoysum = tot_yoy[sp][0];
+
+						fprintf(llogfp, "At %e species %s has %e YOY (avgbiom = %e)\n", bm->dayt, FunctGroupArray[sp].groupCode, yoysum, yoysum / bm->nbox);
+					}
+
+					if (do_debug) {
+						fprintf(llogfp, "Time: %e, %s box%d-%d spawned_biomass: %e recruitcase: %d\n", bm->dayt, FunctGroupArray[sp].groupCode, bm->current_box,
+								bm->current_layer, spawned_biomass, recruit_sp);
+					}
+				}
+
+				/* Age - does assume age of maturity is about 12 months
+				 and total life span is about 24 months */
+				if (sp_Age_Now && agechrt > -1) {
+					/* Remove the cohort dying off */
+					biomass_terminal_class = ad_active * ad_sp;
+
+					/* Add the cohort that is maturing. */
+					biomass_newly_mature = juv_active * juv_sp;
+
+
+					/* Begin update cohort biomass ratios */
+					age_mature_adjustment = biomass_newly_mature - biomass_terminal_class;
 
 					/*
 					 if(do_debug){
-					 fprintf(llogfp,"Time: %e %s box%d-%d added j_sp: %e, totjsp: %e, a_sp: %e, totasp: %e\n",
-					 bm->dayt, FunctGroupArray[sp].groupCode, bm->current_box, bm->current_layer, j_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area, FunctGroupArray[sp].tempINVpopratio[spawnchrt][juvbiom_id], a_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area, FunctGroupArray[sp].tempINVpopratio[spawnchrt][adbiom_id]);
+
+					 fprintf(llogfp,"Time: %e, box%d-%d biomterm: %e (adactive: %e adsp: %e), biomnewmat: %e (jactive: %e jsp: %e), agematadj: %e, dz: %e\n",
+					 bm->dayt, bm->current_box, bm->current_layer, biomass_terminal_class, ad_active, ad_sp, biomass_newly_mature, juv_active, juv_sp, age_mature_adjustment, bm->boxes[ij].dz[k] * bm->boxes[ij].area);
 					 }
 					 */
+				}
+
+				/* Total biomasses - was used to find new INVpopratio, that is now found below.
+				 These values still calculated here in case of future need */
+				maturebiomass = ad_sp + age_mature_adjustment + small_num;
+				newjuvbiomass = juv_sp + spawned_biomass - biomass_newly_mature;
+
+				/* Get absolute biomasses for updating cohort biomass ratios
+				 (ignoring delays due to larval periods). Actually update
+				 of INVpopratio is done after all cells are complete and before next
+				 time step by calling Ecology_Update_Invert_Cohorts() from the main routine.
+				 Also note that only include in the update if nonzero contributions.
+				 */
+
+				/* First age and spawn simultaneously */
+				if (spawnchrt > -1 && agechrt == spawnchrt) {
+
+					if ((spawned_biomass > 0) || (newjuvbiomass > 0) || (biomass_newly_mature > 0) || (maturebiomass > 0)) {
+						FunctGroupArray[sp].tempINVpopratio[spawnchrt][spawnbiom_id] += spawned_biomass * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+						FunctGroupArray[sp].tempINVpopratio[spawnchrt][newadult_id] += biomass_newly_mature * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+						FunctGroupArray[sp].tempINVpopratio[spawnchrt][updateage_id] = 1;
+						FunctGroupArray[sp].tempINVpopratio[spawnchrt][updatespawn_id] = 1;
+					}
+
+				} else if (spawnchrt > -1) {
+					/* Spawning only */
+					if (((spawned_biomass + biomass_existing_juv) > 0) || (newjuvbiomass > 0) || (biomass_newly_mature > 0)) {
+						FunctGroupArray[sp].tempINVpopratio[spawnchrt][spawnbiom_id] += (spawned_biomass + biomass_existing_juv) * bm->boxes[ij].dz[k]
+								* bm->boxes[ij].area;
+						FunctGroupArray[sp].tempINVpopratio[spawnchrt][newadult_id] += biomass_newly_mature * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+						FunctGroupArray[sp].tempINVpopratio[spawnchrt][updatespawn_id] = 1;
+					}
+
 				} else if (agechrt > -1) {
-					FunctGroupArray[sp].tempINVpopratio[agechrt][adbiom_id] += a_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-					FunctGroupArray[sp].tempINVpopratio[agechrt][juvbiom_id] += j_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+					/* Aging only */
+					if ((biomass_newly_mature > 0) || (maturebiomass > 0)) {
+						FunctGroupArray[sp].tempINVpopratio[agechrt][newadult_id] += biomass_newly_mature * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+						FunctGroupArray[sp].tempINVpopratio[agechrt][updateage_id] = 1;
+					}
 
-					/*
-					 if(do_debug){
-					 fprintf(llogfp,"Time: %e %s box%d-%d added j_sp: %e, totjsp: %e, a_sp: %e, totasp: %e\n",
-					 bm->dayt, FunctGroupArray[sp].groupCode, bm->current_box, bm->current_layer, j_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area, FunctGroupArray[sp].tempINVpopratio[agechrt][juvbiom_id], a_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area, FunctGroupArray[sp].tempINVpopratio[agechrt][adbiom_id]);
-					 }
-					 */
+				}
 
+				/**/
+				if (bm->debug && (((bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->which_check == sp))) {
+					fprintf(llogfp, "Time: %e %s box%d-%d jSPstart: %e, aSPstart: %e, jSPend: %e, aSPend: %e\n", bm->dayt, FunctGroupArray[sp].groupCode,
+							bm->current_box, bm->current_layer, juv_sp, ad_sp, juv_sp + spawned_biomass - biomass_newly_mature, ad_sp + age_mature_adjustment);
+				}
+				/**/
+
+				/* Update Pools  */
+				/* Juv gets newly spawning biomass less biomass that is aging */
+				localWCTracers[FunctGroupArray[sp].totNTracers[0]] += spawned_biomass - biomass_newly_mature;
+				/* Adult pool gets newly aging biomass less biomass that is dying due to old age */
+				localWCTracers[FunctGroupArray[sp].totNTracers[1]] += age_mature_adjustment;
+
+				j_sp = localWCTracers[FunctGroupArray[sp].totNTracers[0]];
+				a_sp = localWCTracers[FunctGroupArray[sp].totNTracers[1]];
+
+				/* Get total biomasses - in absolute terms not mg N m-3 */
+				if (spawnchrt > -1 || agechrt > -1) {
+					if (spawnchrt > -1) {
+						FunctGroupArray[sp].tempINVpopratio[spawnchrt][adbiom_id] += a_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+						FunctGroupArray[sp].tempINVpopratio[spawnchrt][juvbiom_id] += j_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+
+						/*
+						 if(do_debug){
+
+							fprintf(llogfp,"Time: %e %s box%d-%d added j_sp: %e, totjsp: %e, a_sp: %e, totasp: %e\n",
+							bm->dayt, FunctGroupArray[sp].groupCode, bm->current_box, bm->current_layer, j_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area, FunctGroupArray[sp].tempINVpopratio[spawnchrt][juvbiom_id], a_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area, FunctGroupArray[sp].tempINVpopratio[spawnchrt][adbiom_id]);
+						 }
+						 */
+					} else if (agechrt > -1) {
+						FunctGroupArray[sp].tempINVpopratio[agechrt][adbiom_id] += a_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+						FunctGroupArray[sp].tempINVpopratio[agechrt][juvbiom_id] += j_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+
+						/*
+						 if(do_debug){
+
+							 fprintf(llogfp,"Time: %e %s box%d-%d added j_sp: %e, totjsp: %e, a_sp: %e, totasp: %e\n",
+								 bm->dayt, FunctGroupArray[sp].groupCode, bm->current_box, bm->current_layer,
+								 j_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area, FunctGroupArray[sp].tempINVpopratio[agechrt][juvbiom_id],
+								 a_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area, FunctGroupArray[sp].tempINVpopratio[agechrt][adbiom_id]);
+						 }
+						 */
+					}
 				}
 			}
 		}
@@ -1426,6 +1434,7 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 				done_something = 0;
 
 				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+
 					spawnupdate = (int) (FunctGroupArray[sp].tempINVpopratio[cohort][updatespawn_id]);
 					ageupdate = (int) (FunctGroupArray[sp].tempINVpopratio[cohort][updateage_id]);
 					a_sp = FunctGroupArray[sp].tempINVpopratio[cohort][adbiom_id];
@@ -1443,6 +1452,7 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 						FunctGroupArray[sp].tempINVpopratio[cohort][juvbiom_id] = 0;
 						continue;
 					}
+
 					/*
 					 if(do_debug && spawnupdate){
 
@@ -1459,7 +1469,6 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 					/* First if age and spawn simultaneously - juvenile and adult stages need updating */
 					if (spawnupdate && ageupdate) {
 
-
 						FunctGroupArray[sp].INVpopratio[cohort][juv_id] = FunctGroupArray[sp].tempINVpopratio[cohort][spawnbiom_id] / (j_sp + small_num);
 						FunctGroupArray[sp].INVpopratio[cohort][adult_id] = FunctGroupArray[sp].tempINVpopratio[cohort][newadult_id] / (a_sp + small_num);
 						done_something++;
@@ -1470,6 +1479,7 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 						 as added spawn to youngest class but aging flag shows not also aging here
 						 so unchanged) */
 
+						/* Calculate the proportion of the biomass that is spawning */
 						FunctGroupArray[sp].INVpopratio[cohort][juv_id] = FunctGroupArray[sp].tempINVpopratio[cohort][spawnbiom_id] / (j_sp + small_num);
 						done_something++;
 
@@ -1482,6 +1492,7 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 						done_something++;
 
 					}
+
 
 					/* Original check was for an abort if > 1.0 but numerical rounding could end
 					 up with tiny slop over (like 1 + 1e-26) which would then fail the test so put
@@ -1539,6 +1550,7 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 					for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 						jtotsum += FunctGroupArray[sp].INVpopratio[cohort][juv_id];
 						atotsum += FunctGroupArray[sp].INVpopratio[cohort][adult_id];
+
 					}
 
 					if (jtotsum != 1.0) {
@@ -1553,13 +1565,13 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 						}
 					}
 					/*
-					 if(do_debug){*/
+					 if(do_debug){
 					for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 						 fprintf(llogfp,"Time: %e, %s end chrt: %d, jpopratio: %e, apopratio: %e\n",
 						 bm->dayt, FunctGroupArray[sp].groupCode, cohort,
 						 FunctGroupArray[sp].INVpopratio[cohort][juv_id], FunctGroupArray[sp].INVpopratio[cohort][adult_id]);
 					}
-					/* }
+					}
 					 */
 				}
 			}
@@ -1624,60 +1636,67 @@ void Check_For_Spawning(MSEBoxModel *bm, FILE *llogfp) {
 	sp_spawn_now = FALSE;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if((int)FunctGroupArray[sp].speciesParams[flag_id]){
 
-		sp_spawn_period = (int) (FunctGroupArray[sp].speciesParams[spawn_period_id]);
-		sp_spawn_now = 0;
+			sp_spawn_period = (int) (FunctGroupArray[sp].speciesParams[spawn_period_id]);
+			sp_spawn_now = 0;
 
-		switch (FunctGroupArray[sp].groupAgeType) {
-		case AGE_STRUCTURED:
-			/* Vertebrates */
+			switch (FunctGroupArray[sp].groupAgeType) {
+			case AGE_STRUCTURED:
+				/* Vertebrates */
 
-			wrap_spawn = 0;
-			sp_spawn_start = Spawn_Now[sp];
-			sp_spawn_end = sp_spawn_start + sp_spawn_period;
-
-			if (sp_spawn_end > 364) {
-				sp_spawn_end -= 364;
-				wrap_spawn = 1;
-			}
-
-			if (!wrap_spawn && ((bm->TofY >= sp_spawn_start) && (bm->TofY <= sp_spawn_end))) {
-				sp_spawn_now = 1;
-			}
-
-			if (wrap_spawn && ((bm->TofY >= sp_spawn_start) || (bm->TofY <= sp_spawn_end))) {
-				sp_spawn_now = 1;
-			}
-
-			break;
-		case AGE_STRUCTURED_BIOMASS:
-			/* Check both cohorts */
-			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 				wrap_spawn = 0;
-				sp_spawn_start = FunctGroupArray[sp].SpawnNow[cohort];
+				sp_spawn_start = Spawn_Now[sp];
 				sp_spawn_end = sp_spawn_start + sp_spawn_period;
+
+
 				if (sp_spawn_end > 364) {
 					sp_spawn_end -= 364;
 					wrap_spawn = 1;
 				}
 
-				if (!wrap_spawn && ((bm->TofY > sp_spawn_start) && (bm->TofY <= sp_spawn_end))) {
+				if (!wrap_spawn && ((bm->TofY >= sp_spawn_start) && (bm->TofY <= sp_spawn_end))) {
 					sp_spawn_now = 1;
 				}
 
-				if (wrap_spawn && ((bm->TofY > sp_spawn_start) || (bm->TofY <= sp_spawn_end))) {
+				if (wrap_spawn && ((bm->TofY >= sp_spawn_start) || (bm->TofY <= sp_spawn_end))) {
 					sp_spawn_now = 1;
 				}
-				if(FunctGroupArray[sp].SpawnNow[cohort] < 0)
-					sp_spawn_now = 0;
+
+				break;
+			case AGE_STRUCTURED_BIOMASS:
+				/* Check both cohorts */
+				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+					wrap_spawn = 0;
+					sp_spawn_start = FunctGroupArray[sp].SpawnNow[cohort];
+
+					if(sp_spawn_start == -1)
+						continue;
+					sp_spawn_end = sp_spawn_start + sp_spawn_period;
+
+					if (sp_spawn_end > 364) {
+						sp_spawn_end -= 364;
+						wrap_spawn = 1;
+					}
+
+					if (!wrap_spawn && ((bm->TofY > sp_spawn_start) && (bm->TofY <= sp_spawn_end))) {
+						sp_spawn_now = 1;
+					}
+
+					if (wrap_spawn && ((bm->TofY > sp_spawn_start) || (bm->TofY <= sp_spawn_end))) {
+						sp_spawn_now = 1;
+					}
+					if(FunctGroupArray[sp].SpawnNow[cohort] < 0)
+						sp_spawn_now = 0;
+				}
+
+				break;
+			case BIOMASS:
+				/* Do nothing */
+				break;
 			}
-
-			break;
-		case BIOMASS:
-			/* Do nothing */
-			break;
+			FunctGroupArray[sp].speciesParams[spawn_now_id] = sp_spawn_now;
 		}
-		FunctGroupArray[sp].speciesParams[spawn_now_id] = sp_spawn_now;
 	}
 	return;
 }
