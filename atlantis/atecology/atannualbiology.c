@@ -216,7 +216,9 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					}
 
 					FunctGroupArray[sp].SpawnNow[cohort] = Time_Spawn_sp + VarTime1;
-					if (FunctGroupArray[sp].SpawnNow[cohort] <= 2)
+					if (FunctGroupArray[sp].SpawnNow[cohort] < 0)
+						FunctGroupArray[sp].SpawnNow[cohort] = Time_Spawn_sp + VarTime1;	/* do nothing */
+					else if (FunctGroupArray[sp].SpawnNow[cohort] <= 2)
 						FunctGroupArray[sp].SpawnNow[cohort] = 2;
 					else if (FunctGroupArray[sp].SpawnNow[cohort] >= 364)
 						FunctGroupArray[sp].SpawnNow[cohort] = 363;
@@ -224,7 +226,9 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					/* Use same random variation so "simultaneous" aging and spawning
 					 don't get out of step (which is a problem for biomass pool groups */
 					FunctGroupArray[sp].AgeNow[cohort] = Time_Age_sp + VarTime1;
-					if (FunctGroupArray[sp].AgeNow[cohort] <= 2)
+					if (FunctGroupArray[sp].AgeNow[cohort] < 0)
+						FunctGroupArray[sp].AgeNow[cohort] = Time_Age_sp + VarTime1;	/* do nothing */
+					else if (FunctGroupArray[sp].AgeNow[cohort] <= 2)
 						FunctGroupArray[sp].AgeNow[cohort] = 2;
 					else if (FunctGroupArray[sp].AgeNow[cohort] >= 364)
 						FunctGroupArray[sp].AgeNow[cohort] = 363;
