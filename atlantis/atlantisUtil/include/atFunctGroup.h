@@ -104,7 +104,6 @@ typedef struct {
     double Tcorr;	/** Temperature correction value for this functional group */
     int habitatCoeffs[3]; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
 
-
 	/************************************************************************************************/
     /* Invertebrate values */
     int *totNTracers;		// Only used for inverts.
@@ -152,7 +151,14 @@ typedef struct {
 	/* Migration parameters. These are stored per cohort for each of the groups that migrate. */
 	int *SpawnNow;
 	int *AgeNow;
-	double **INVpopratio;
+	double **INVpopratio;		/*  Keep track of the proportion of biomass in each biomass pool (adult and juv) that
+									is a result of this cohort spawning and aging.
+
+									Need to remember that each cohort can spawn and age independently at different dates
+									so need to keep track of which proportion in each pool is from each cohort spawning/aging event
+									so we spawn/age the correct proportion.
+									*/
+
 	double **tempINVpopratio; /* This might be better as a structure instead of an array */
 
 	/************************************************************************************************/
