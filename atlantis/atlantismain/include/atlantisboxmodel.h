@@ -275,6 +275,9 @@
  21-06-2012 Bec Gorton
  Changed flageat_id to be a cohort dependant species flag.
 
+ 05-07-2012 Bec Gorton
+ Removed the TempSaltData structure as its not used anymore. We are using the PhyPropertyData structure.
+
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -2592,103 +2595,6 @@ typedef struct {
 
 } PhyPropertyData;
 
-/*******************************************************************//**
- The temperature and salinity data input structure
- *********************************************************************/
-typedef struct {
-	/**@name
-	 * Input file management
-	 */
-	/*@{*/
-	int ntempFiles;
-	int nsaltFiles;
-	char **tempfname; /**< Temperature file names */
-	char **saltfname; /**< Temperature file names */
-	int curTempFile; /**< Index of currently used temperature file */
-	int curSaltFile; /**< Index of currently used salnity file */
-	/*@}*/
-
-	/**@name
-	 * Time variables
-	 */
-	/*@{*/
-	double tt; /**< Temperature time */
-	char tt_units[BMSLEN]; /**< Temperature time units */
-	double tdt; /**< Temperature time step */
-	double ttleft; /**< Time left in this Temperature time step.*/
-	/*@}*/
-
-	/**@name
-	 * Time variables
-	 */
-	/*@{*/
-	double st; /**< Salinity time */
-	char st_units[BMSLEN]; /**< Salinity time units */
-	double sdt; /**< Salinity time step */
-	double stleft; /**< Time left in this Salinity time step.*/
-	/*@}*/
-
-	/**@name
-	 * Data buffers - these hold data for possibly several time steps
-	 */
-	/*@{*/
-	double *ttbuf; /**< Buffer for temperature time values */
-	double ***tempbuf; /**< Buffer for cell exchange data */
-	double *stbuf; /**< Buffer for salinity time values */
-	double ***saltbuf; /**< Buffer for cell exchange b indices */
-	/*@}*/
-
-	/**@name
-	 * <br><b>Info used for accessing temperature buffers </b>
-	 */
-	/*@{*/
-	long tnbuf; /**< Number of time steps in buffers */
-	long tbufstart; /**< First time step in buffers */
-	long tbufend; /**< Last time step in buffers */
-	long tnextrec; /**< Next record to be used */
-	/*@}*/
-
-	/**@name
-	 * Info used for accessing salinity buffers
-	 */
-	/*@{*/
-	long snbuf; /**< Number of time steps in buffers */
-	long sbufstart; /**< First time step in buffers */
-	long sbufend; /**< Last time step in buffers */
-	long snextrec; /**< Next record to be used */
-	/*@}*/
-
-	/**@name
-	 * Info about input file
-	 */
-	/*@{*/
-	int tempfid; /**< netCDF id for temperature input file */
-	int saltfid; /**< netCDF id for salt input file */
-	int tt_did; /**< t dimension id for temperature input file */
-	int tb_did; /**< b dimension id for temperature input file */
-	int tz_did; /**< z dimension id for temperature input file */
-	int st_did; /**< t dimension id for salinity input file */
-	int sb_did; /**< b dimension id for salinity input file */
-	int sz_did; /**< z dimension id for salinity input file */
-	int tt_vid; /**< temperature time variable id */
-	int temp_vid; /**< temperature variable id */
-	int st_vid; /**< salt time variable id */
-	int salt_vid; /**< salinity variable id */
-	long tnstep; /**< Number of time steps in temperature file */
-	long snstep; /**< Number of time steps in salinity file */
-	/*@}*/
-
-	/**@name
-	 * Pointers to input data for 1 time step - these
-	 * will be set to point to data for one time step
-	 * contained in the input buffers above
-	 */
-	/*@{*/
-	double **degC; /**< Buffer for temperature data */
-	double **ppt; /**< Buffer for salinity data */
-/*@}*/
-
-} TempSaltData;
 
 /*******************************************************************//**
  The Box Model structure
@@ -3028,7 +2934,6 @@ typedef struct {
 	int use_tempfiles; /**< Flag to indicate whether using temperature forcing files */
 	int use_saltfiles; /**< Flag to indicate whether using salinity forcing files */
 	int use_pHfiles; /**< Flag to indicate whether using salinity forcing files */
-	//TempSaltData tsinput;
 	PhyPropertyData tempinput;
 	PhyPropertyData saltinput;
 	PhyPropertyData pHinput;
