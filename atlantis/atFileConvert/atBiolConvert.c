@@ -85,7 +85,7 @@ void ecol_convertSetup(void)
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_POPRATIOSTOCK",			"popratioStock[1234]$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_PSTOCK",					"^pSTOCK_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KDENR",					"^KDENR_([FSRW]|PIN)");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_REC_STOCK",				"^recSTOCK_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_REC_STOCK",				"^recSTOCK_"); //25 = numEcologyParams 
 
 	// Species parameters
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FUNCTIONAL",				"^flag(j[A-Z]{3}|[A-Z]{2,3})$");
@@ -123,7 +123,7 @@ void ecol_convertSetup(void)
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KCOV_JUV",				"^Kcov_juv_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_BCOV_JUV",				"^Bcov_juv_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KCOV_AD",					"^Kcov_ad_");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_BCOV_AD",					"^Bcov_ad_");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_BCOV_AD",					"^Bcov_ad_"); // 32
 
 	/* Seed bank/population refuge based on consumer intake,
 if available food below this feeding slows/stops so can't
@@ -132,7 +132,7 @@ eat out all food */
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KU",						"^KU_([A-Z]{2,3})$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KLP",						"^KLP_([A-Z]{2,3})$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KUP",						"^KUP_([A-Z]{2,3})$");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KDEP",					"^KDEP_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KDEP",					"^KDEP_([A-Z]{2,3})$");  // 37
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KWSR",					"^KWSR_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KWRR",					"^KWRR_");
@@ -152,33 +152,31 @@ eat out all food */
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KB",						"^KB_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KSPA",					"^KSPA_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FSP",						"^FSP_[A-Z]{2,3}$");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_VLB",						"^vlb_");	//52
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_VLB",						"^vlb_");	//56
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MAX_MOVE_TEMP",			"_max_move_temp$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIN_MOVE_TEMP",			"_min_move_temp$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_LOG_MULT",				"_log_mult$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIN_SPAWN_TEMP",			"_min_spawn_temp$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MAX_SPAWN_TEMP",			"_max_spawn_temp$");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_AGECLASSSIZE",			"_AgeClassSize$");	//58
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_AGECLASSSIZE",			"_AgeClassSize$");	//62
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_E",						"^E_([A-Z]{2,3})$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_EPLANT",					"^EPlant_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_EDL",						"^EDL_([A-Z]{2,3})$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_EDR",						"^EDR_([A-Z]{2,3})$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDM",						"^FDM_([A-Z]{2,3}$)");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDG",						"^FDG_([A-Z]{2,3})$");	//64
-
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDG",						"^FDG_([A-Z]{2,3})$");	//68
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_ML_T15",					"^mL_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_JML_T15",					"^jmL_");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_ML3_T15",					"^mL3_"); //68
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_ML3_T15",					"^mL3_"); //71
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MQ_T15",					"^mQ_");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_JMQ_T15",					"^jmQ_"); //68
-
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_JMQ_T15",					"^jmQ_"); //73
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MSTARVE",					"^mStarve_");
 
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_SPEED",					"^Speed_"); //70
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_SPEED",					"^Speed_"); //75
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDGDL",					"^FDGDL_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FDGDR",					"^FDGDR_");
 
@@ -192,12 +190,13 @@ eat out all food */
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10_METHOD",				"^q10_method_([A-Z]{2,3})$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10_OPTIMAL_TEMP",		"^q10_optimal_temp_([A-Z]{2,3})$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10_CORRECTION",			"^q10_correction_([A-Z]{2,3})$");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10_TEMP_COEFFTA",		"^temp_coefftA_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10_TEMP_COEFFTA",		"^temp_coefftA_([A-Z]{2,3})$"); // 87
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MAX_MOVE_SALT",			"_max_move_salt$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIN_MOVE_SALT",			"_min_move_salt$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIN_SPAWN_SALT",			"_min_spawn_salt$");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MAX_SPAWN_SALT",			"_max_spawn_salt$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MAX_SPAWN_SALT",			"_max_spawn_salt$"); // 91
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIN_O2",					"_min_O2$"); // 92
 	
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_pH_SENSITIVE",			"flagsensitive_([A-Z]{2,3})$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_pH_FECUNDSENSITIVE",		"flagfecundsensitive_([A-Z]{2,3})$");
@@ -210,7 +209,7 @@ eat out all food */
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_pH_CORRECT",				"pH_correction_([A-Z]{2,3})$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_pH_CONSTA",				"pH_constA_([A-Z]{2,3})$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_pH_CONSTB",				"pH_constB_([A-Z]{2,3})$");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_pH_MODEL",				"pHsensitive_model_([A-Z]{2,3})$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_pH_MODEL",				"pHsensitive_model_([A-Z]{2,3})$"); // 103
 }
 
 /**
