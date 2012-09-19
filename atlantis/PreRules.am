@@ -7,6 +7,7 @@ INCLUDES = $(shell pkg-config --cflags libcsoap) \
 	-I. -I$(top_srcdir)/atlantismain \
 	-I$(top_srcdir)/ConvertAtlantis/include
 
+
 OPT = -msse2 -mfpmath=sse
 
 #CC = gcc
@@ -16,7 +17,7 @@ DBG = -g
 SVNDEV = -D'ATLANTIS_REVISION="$(shell svnversion -n .)"'
 DEFINES = -D PROJ4 $(SVNDEV)
 #-D SMALL_LOG_FILE_SIZE
-# -D ORIGINAL_GROUP_ORDER
+# -D ORIGINAL_GROUP_ORDER 
 
 WARN =
 WARN += -Wall -Wextra -pedantic -std=c99
@@ -31,6 +32,8 @@ WARN += -Wuninitialized
 #WARN += -Werror
 #WARN += -fprofile-arcs -ftest-coverage
 
-
-
 AM_CFLAGS = $(DEFINES) $(INCLUDE) $(DBG) $(OPT) $(EF) $(PG) $(WARN)
+
+if BROKER_LINK_ENABLED
+AM_CFLAGS += -lbrokerlink -lzmq -lprotobuf-c -D BROKER_LINK_ENABLED -I$(top_srcdir)/atbrokerlink/include
+endif 
