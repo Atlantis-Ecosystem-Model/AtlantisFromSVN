@@ -626,7 +626,8 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 			K1 = pow(10.0,step1);
 			step1 = (1394.7 / abs_temp) - 4.777 - 0.0184 * current_SALT + 0.000118 * current_SALT * current_SALT;
 			K2 = pow(10.0,step1);
-			read_pCO2 = tsEval(bm->tspCO2, bm->pCO2_id, bm->t);
+			//read_pCO2 = tsEval(bm->tspCO2, bm->pCO2_id, bm->t);
+			read_pCO2 = 350.0;
 			pCO2 = read_pCO2 / 1000000.0;   // convert from ppm to correct units
 			step1 = K1 * K0 * pCO2;
 			step2 = K1 * K2 * K0 * pCO2;

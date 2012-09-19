@@ -146,18 +146,18 @@ SpeciesParamStruct speciesParamStructArray[numSpeciesParams] = {
 	{"FLAG_MAXDEPTH",				maxdepth_id},
 	{"FLAG_HOMERANGE",				homerangerad_id},
 	{"FLAG_OVERLAP",				rangeoverlap_id},
+	
 	{"FLAG_Q10",					q10_id},  //83
+	{"FLAG_Q10_METHOD",				q10_method_id},
+	{"FLAG_Q10_OPTIMAL_TEMP",		q10_optimal_temp_id},
+	{"FLAG_Q10_CORRECTION",			q10_correction_id},
+	{"FLAG_Q10_TEMP_COEFFTA",		temp_coefftA_id}, // 87
 
 	{"FLAG_MAX_MOVE_SALT",			max_move_salt_id},
     {"FLAG_MIN_MOVE_SALT",			min_move_salt_id},
     {"FLAG_MIN_SPAWN_SALT",			min_spawn_salt_id},
     {"FLAG_MAX_SPAWN_SALT",			max_spawn_salt_id},
-    {"FLAG_MIN_O2",					min_O2_id},  //88
-
-	{"FLAG_Q10_METHOD",				q10_method_id},
-	{"FLAG_Q10_OPTIMAL_TEMP",		q10_optimal_temp_id},
-	{"FLAG_Q10_CORRECTION",			q10_correction_id},
-	{"FLAG_Q10_TEMP_COEFFTA",		temp_coefftA_id}, // 92
+    {"FLAG_MIN_O2",					min_O2_id},  //92
 
 	{"FLAG_pH_SENSITIVE",			flagsensitive_id},  // 93
 	{"FLAG_pH_FECUNDSENSITIVE",		flagfecundsensitive_id},
