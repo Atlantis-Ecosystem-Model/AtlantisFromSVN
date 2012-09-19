@@ -372,6 +372,7 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	printf("Initialise biology\n");
 
 	// Allocate the arrays.
+
 	AllocateArrays(bm);
 
 	// Set up the parameter string array.
@@ -393,10 +394,14 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 	 *	Convert the file.
      *	0 is return is the file is already converted, else 1 is returned.
 	 */
+	if( verbose > 1)
+		printf("Convert the file\n");
+
 	if(convertEcologyFile(biologyfile, convertedFileName) == 1)
 		strcpy(biologyfile, convertedFileName);
 
-	printf("Start reading biological parameters from %s.\n", biologyfile);
+	if( verbose > 1)
+		printf("Start reading biological parameters from %s.\n", biologyfile);
 
 	if (readModelBioParameter(bm, biologyfile) == FALSE){
 		fprintf(llogfp, "Error in biological parameter file !! \n");
@@ -2980,18 +2985,18 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 
 	bm->pH_surface_depth = readValue(bm->ecotest, 1, infile, no_checking, "pH_surface_depth");
 	bm->pH_mid_depth = readValue(bm->ecotest, 1, infile, no_checking, "pH_mid_depth");
-	bm->pH_surface_coefft_T = readValue(bm->ecotest, 1, infile, no_checking, "pH_surface_coefft_T");
-	bm->pH_surface_coefft_S = readValue(bm->ecotest, 1, infile, no_checking, "pH_surface_coefft_S");
-	bm->pH_surface_coefft_O = readValue(bm->ecotest, 1, infile, no_checking, "pH_surface_coefft_O");
-	bm->pH_surface_const = readValue(bm->ecotest, 1, infile, no_checking, "pH_surface_const");
-	bm->pH_mid_coefft_T = readValue(bm->ecotest, 1, infile, no_checking, "pH_mid_coefft_T");
-	bm->pH_mid_coefft_S = readValue(bm->ecotest, 1, infile, no_checking, "pH_mid_coefft_S");
-	bm->pH_mid_coefft_O = readValue(bm->ecotest, 1, infile, no_checking, "pH_mid_coefft_O");
-	bm->pH_mid_const = readValue(bm->ecotest, 1, infile, no_checking, "pH_mid_const");
-	bm->pH_deep_coefft_T = readValue(bm->ecotest, 1, infile, no_checking, "pH_deep_coefft_T");
-	bm->pH_deep_coefft_S = readValue(bm->ecotest, 1, infile, no_checking, "pH_deep_coefft_S");
-	bm->pH_deep_coefft_O = readValue(bm->ecotest, 1, infile, no_checking, "pH_deep_coefft_O");
-	bm->pH_deep_const = readValue(bm->ecotest, 1, infile, no_checking, "pH_deep_const");
+	bm->pH_surface_coefft_T = readValue(bm->ecotest, 0, infile, no_checking, "pH_surface_coefft_T");
+	bm->pH_surface_coefft_S = readValue(bm->ecotest, 0, infile, no_checking, "pH_surface_coefft_S");
+	bm->pH_surface_coefft_O = readValue(bm->ecotest, 0, infile, no_checking, "pH_surface_coefft_O");
+	bm->pH_surface_const = readValue(bm->ecotest, 0, infile, no_checking, "pH_surface_const");
+	bm->pH_mid_coefft_T = readValue(bm->ecotest, 0, infile, no_checking, "pH_mid_coefft_T");
+	bm->pH_mid_coefft_S = readValue(bm->ecotest, 0, infile, no_checking, "pH_mid_coefft_S");
+	bm->pH_mid_coefft_O = readValue(bm->ecotest, 0, infile, no_checking, "pH_mid_coefft_O");
+	bm->pH_mid_const = readValue(bm->ecotest, 0, infile, no_checking, "pH_mid_const");
+	bm->pH_deep_coefft_T = readValue(bm->ecotest, 0, infile, no_checking, "pH_deep_coefft_T");
+	bm->pH_deep_coefft_S = readValue(bm->ecotest, 0, infile, no_checking, "pH_deep_coefft_S");
+	bm->pH_deep_coefft_O = readValue(bm->ecotest, 0, infile, no_checking, "pH_deep_coefft_O");
+	bm->pH_deep_const = readValue(bm->ecotest, 0, infile, no_checking, "pH_deep_const");
 
 	/* Use this value for each species in case there are no values read in */
 	for(guild = 0; guild < bm->K_num_tot_sp; guild++)
@@ -3002,9 +3007,10 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	*/
 	checkFlags = AllocInit1DArrayInt(bm->K_num_tot_sp, 0);
 
-	for(i = 0; i < numSpeciesParams; i++)
+	for(i = 0; i < numSpeciesParams; i++) {
+		printf("Loading param %d\n", i);
 		ecol_readSpeciesParam(bm, infile, speciesParamStructArray[i].paramID, speciesParamStructArray[i].tag);
-
+	}
 
 	free(checkFlags);
 
