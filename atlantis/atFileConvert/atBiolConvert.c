@@ -54,7 +54,7 @@ void ecol_convertSetup(void)
 	int size;
 
 	// Work out how many regular expressions there will be.
-	size = numSpeciesParams + numEcologyParams;
+	size = numSpeciesParams + numEcologyParams;  //129
 
 	EcologyConvertArray = (FileConvertRegExStruct *)malloc(sizeof(FileConvertRegExStruct) * size);
 
@@ -75,7 +75,7 @@ void ecol_convertSetup(void)
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIGRATE_TIME",			"_Migrate_Time$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIGRATE_STOCK_RETURN",	"_ReturnStock$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIGRATE_FSMG",			"_FSMG$");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIGRATE_FSM",				"_FSM$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIGRATE_FSM",				"_FSM$"); //18
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_RECRUIT_VDISTRIB",		"_recruit_vdistrib");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KMIG",					"^KMIGa_[^I]");
@@ -96,7 +96,7 @@ void ecol_convertSetup(void)
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_ISMAMMAL",				"^ismammal");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_BEARLIVE",				"^flagbearlive");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_FEED_WHILE_SPAWN",		"^feed_while_spawn");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_TEMPSENSITIVE",			"^flagtempsensitive");	//9
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_TEMPSENSITIVE",			"^flagtempsensitive");	//34
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MOTHER",					"^flagmother");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_RECRUIT",					"^flagrecruit");
@@ -106,19 +106,19 @@ void ecol_convertSetup(void)
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_PREDCASE",				"^predcase");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_RECOVERSTART",			"^recover_start");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_RECRUIT_PERIOD",			"^Recruit_Period");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_SEPERATE",				"^flagseperate");	//18
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_HABITATDEPENDENT",		"_habdepend$");	//19
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_SEPERATE",				"^flagseperate");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_HABITATDEPENDENT",		"_habdepend$");	// 44
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_DEPEND_MOVE",				"_ddepend_move$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_RECRUIT_TIME",			"_Recruit_Time$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_TIME_SPAWN",				"_Time_Spawn$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_SPAWN_PERIOD",			"_spawn_period$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_AGE_MAT",					"_age_mat$");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_CATCHEATE",				"_catcheater$");	//25
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_CATCHEATE",				"_catcheater$");	//50
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_ACTIVE",					"day$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MIGRATE",					"Migrate$");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_VLA_T15",					"vla_[A-Z]{2,3}_T15$");		//28
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_VLA_T15",					"vla_[A-Z]{2,3}_T15$");		//53
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_KCOV_JUV",				"^Kcov_juv_");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_BCOV_JUV",				"^Bcov_juv_");
@@ -184,7 +184,7 @@ eat out all food */
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MINDEPTH",				"_mindepth$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_MAXDEPTH",				"_maxdepth$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_HOMERANGE",				"_homerangerad$");
-	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_OVERLAP",					"_overlap$");
+	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_OVERLAP",					"_overlap$"); //107
 
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10",					 	"^q10_([A-Z]{2,3})$");
 	at_FCaddConvertTag(EcologyConvertArray, &ecolConvertParamIndex, "FLAG_Q10_METHOD",				"^q10_method_([A-Z]{2,3})$");
@@ -247,6 +247,7 @@ int convertEcologyFile ( char *inputFileName, char *outputFileName )
 //    }
 
 	// Convert the file.
+
     at_FCconvertInput ( inputFP, outputFP, EcologyConvertArray, (numSpeciesParams + numEcologyParams), databaseOutput);
 
 	if(databaseOutput != NULL)

@@ -463,7 +463,7 @@ void readpCO2TimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
 	/* Close the file *
 	fclose(fp);
 
-	bm->pCO2_id = -1;
+/*	bm->pCO2_id = -1;
 	for(int b=0; b<(*ts)->nv; b++){
 		if(strcmp("pCO2",(*ts)->varname[b]) == 0){
 			bm->pCO2_id = b;
@@ -471,8 +471,7 @@ void readpCO2TimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
 	}
 	if(bm->pCO2_id < 0)
 		quit("Did not find time series of pCO2 in %s - check the ts files and retry\n",(*ts)->df->name);
-
-	*/
+*/
 
 	return;
 }

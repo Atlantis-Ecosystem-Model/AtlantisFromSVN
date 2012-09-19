@@ -158,11 +158,9 @@ void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct 
 					currentRegEx = -1;
 				}
 			}
-
-
 			if ( currentRegEx == -1 ){
-				for ( i = 0 ;i < numConvertRegEx; i++ ){
 
+				for ( i = 0 ;i < numConvertRegEx; i++ ){
 					if ( regexec ( & ( convertRegEx[i].regBuffer ), varStr, elementsof ( pmatch ), pmatch, 0 ) == 0 ){
 						// Write out the tag.
 						fprintf ( outputFP, "%s\n", convertRegEx[i].tag );
@@ -184,6 +182,7 @@ void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct 
 		currentFilePosition = ftell(inputFP);
 
     }
+
 	// At the end of the file.
 	if ( currentRegEx ){
 		// Write out the end tag.
