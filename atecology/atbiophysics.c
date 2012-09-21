@@ -575,6 +575,10 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 
 		if(bm->flagmodelpH){
 
+			if(bm->tspCO2 == NULL) {
+				quit("You can not use the setting flagmodelpH = 1 and fail to supply the pCO2 time series\n");
+			}
+
 			/* Get depth */
 			if (cell_depth < bm->pH_surface_depth){
 				depth_class = pH_surface_water;
@@ -613,7 +617,9 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 
 			/* Second get the actual alkalinity result */
 			current_O2 = Y1[Oxygen_i];
+			current_O2 /= 31.988; // Converting from mg/m3 to umol/L 
 			alk = coefft_T * H2Otemp + coefft_S * current_SALT + coefft_O * current_O2 + const_coefft;
+			alk /= (1000.0 * 1000.0);  // Converting umol/kg -> meq/L -> M/kg
 
 			/* Convert alkalinity to pH - equations taken from
 			 * Chapter 9 "Chemistry of Carbonic Acid in Water"
@@ -622,17 +628,15 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 			step1 = -60.2409 + (9345.17 / abs_temp) + 23.3585 * log(0.01 * abs_temp)
 		     + current_SALT * (0.023517 - 0.023656 * 0.01 * abs_temp + 0.0047036 * (0.01 * abs_temp) * (0.01 * abs_temp));
 			K0 = exp(step1);
-			step1 = (3670.7 / abs_temp) - 62.008 + 9.7944 * log(abs_temp) - 0.0118 * current_SALT + 0.000116 * current_SALT * current_SALT;
+			step1 = -1.0 * ((3670.7 / abs_temp) - 62.008 + 9.7944 * log(abs_temp) - 0.0118 * current_SALT + 0.000116 * current_SALT * current_SALT);
 			K1 = pow(10.0,step1);
-			step1 = (1394.7 / abs_temp) - 4.777 - 0.0184 * current_SALT + 0.000118 * current_SALT * current_SALT;
+			step1 = -1.0 * ((1394.7 / abs_temp) + 4.777 - 0.0184 * current_SALT + 0.000118 * current_SALT * current_SALT);
 			K2 = pow(10.0,step1);
-			//read_pCO2 = tsEval(bm->tspCO2, bm->pCO2_id, bm->t);
-			read_pCO2 = 350.0;
+			read_pCO2 = tsEval(bm->tspCO2, bm->pCO2_id, bm->t); // Assume pCO2 is in ppm CO2 equivalence concentrations (as for RCP files in 2012)
 			pCO2 = read_pCO2 / 1000000.0;   // convert from ppm to correct units
 			step1 = K1 * K0 * pCO2;
 			step2 = K1 * K2 * K0 * pCO2;
 			base_pH = -log10((step1 + sqrt(step1 * step1 + 8.0 * alk * step2)) / (2 * alk));
-
 		} else {
 			/* Read from file with salinity and temperature */
 			base_pH = Y1[pH_i];
