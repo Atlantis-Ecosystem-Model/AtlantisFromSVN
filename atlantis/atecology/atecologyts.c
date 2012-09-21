@@ -426,52 +426,52 @@ void Ecology_Update_Scaled_Values(MSEBoxModel *bm){
 void readpCO2TimeSeries(MSEBoxModel *bm, char *key, TimeSeries **ts,
 		char *t_units, void(*err)(char *format, ...)) {
 
+	FILE *fp;
+	char buf[BMSLEN];
+	int b = 0;
 
-//	FILE *fp;
-//	char buf[BMSLEN];
-//
-//	printf("Reading in pCO2 time series forcing file with units %s\n", t_units);
-//	if (verbose > 1)
-//		fprintf(bm->logFile, "Reading in pCO2 time series forcing file\n");
-//
-//	/* Open the file */
-//	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
-//		quit("readpCO2TimeSeries: Can't open %s\n", bm->forceIfname);
-//
-//	/** Get time series **/
-//	/* Find time series name in parameter file */
-//	set_keyprm_errfn(err);
-//	if (!readkeyprm_s(fp, key, buf)) {
-//		fclose(fp);
-//		return;
-//	}
-//
-//	/* Allocate space for time series */
-//	if (*ts == NULL && (*ts = (TimeSeries *) malloc(sizeof(TimeSeries)))
-//			== NULL)
-//		quit( "readEcologyTimeSeries: Can't allocate memory for %s time series\n", key);
-//
-//	/* Read time series data */
-//	tsRead(buf, *ts);
-//
-//	/* Check data time units */
-//	printf("comparing units %s with %s\n", t_units, (*ts)->t_units);
-//
-//	if (strcmp(t_units, (*ts)->t_units) != 0)
-//		tsNewTimeUnits(*ts, t_units);
-//
-//	/* Close the file */
-//	fclose(fp);
-//
-//	bm->pCO2_id = -1;
-//	for(int b=0; b<(*ts)->nv; b++){
-//		if(strcmp("pCO2",(*ts)->varname[b]) == 0){
-//			bm->pCO2_id = b;
-//		}
-//	}
-//	if(bm->pCO2_id < 0)
-//		quit("Did not find time series of pCO2 in %s - check the ts files and retry\n",(*ts)->df->name);
+	printf("Reading in pCO2 time series forcing file with units %s\n", t_units);
 
+	if (verbose > 1)
+		fprintf(bm->logFile, "Reading in pCO2 time series forcing file\n");
+
+	/* Open the file */
+	if ((fp = fopen(bm->forceIfname, "r")) == NULL)
+		quit("readpCO2TimeSeries: Can't open %s\n", bm->forceIfname);
+
+	/** Get time series **/
+	/* Find time series name in parameter file */
+	set_keyprm_errfn(err);
+	if (!readkeyprm_s(fp, key, buf)) {
+		fclose(fp);
+		return;
+	}
+
+	/* Allocate space for time series */
+	if (*ts == NULL && (*ts = (TimeSeries *) malloc(sizeof(TimeSeries)))
+			== NULL)
+		quit( "readEcologyTimeSeries: Can't allocate memory for %s time series\n", key);
+
+	/* Read time series data */
+	tsRead(buf, *ts);
+
+	/* Check data time units */
+	printf("comparing units %s with %s\n", t_units, (*ts)->t_units);
+
+	if (strcmp(t_units, (*ts)->t_units) != 0)
+		tsNewTimeUnits(*ts, t_units);
+
+	/* Close the file */
+	fclose(fp);
+
+	bm->pCO2_id = -1;
+	for(b=0; b<(*ts)->nv; b++){
+		if(strcmp("pCO2",(*ts)->varname[b]) == 0){
+			bm->pCO2_id = b;
+		}
+	}
+	if(bm->pCO2_id < 0)
+		quit("Did not find time series of pCO2 in %s - check the ts files and retry\n",(*ts)->df->name);
 
 	return;
 }

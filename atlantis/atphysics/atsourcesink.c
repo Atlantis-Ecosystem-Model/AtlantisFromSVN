@@ -380,6 +380,10 @@ void freeSourceSink(MSEBoxModel *bm)
 		free(bm->tsSizeChange);
 	}
 
+	if(bm->tspCO2 != NULL) {
+		tsFree(bm->tspCO2);
+		free(bm->tspCO2);
+	}
 
 	 for(s=0; s<bm->npss; s++) {
 		PointSourceSink *ps = &bm->pss[s];
@@ -445,7 +449,7 @@ void sourcesink_init(MSEBoxModel *bm)
 	readFSPBTimeSeries(bm, "FSPBChange", &bm->tsFSPBChange, bm->t_units,warn);
 
 	/* Read in atmospheric pCO2 timeseries */
-	//readpCO2TimeSeries(bm, "pCO2_forcing",&bm->tspCO2,bm->t_units,warn);
+	readpCO2TimeSeries(bm, "pCO2_forcing",&bm->tspCO2,bm->t_units,warn);
 
     /* Store initial short wave radiation values */
     if( bm->swr ) {

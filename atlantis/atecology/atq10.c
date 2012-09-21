@@ -170,7 +170,7 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 		Tcorr = 1.0;
 
 	/* Get pHCorr value - to apply to the nitrification - from Huesemann et al 2002 */
-	pHCorr = -3.0 + 0.5 * current_PH;
+	pHCorr = -1.5 + 0.3 * current_PH;
 
 	/**
 	 if(verbose)
@@ -227,6 +227,7 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 				step1 = 0.0;
 			else
 				step1 = pH_const_B * (current_PH - pH_const_A) / ((KN_pH - pH_const_A) + (current_PH - pH_const_A));
+
 			FunctGroupArray[sp].pHCorr = step1;
 			break;
 		case nonlin_pH_id:
@@ -234,7 +235,7 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 			opt_pH = bm->SP_prms[sp][optimal_pH_id];
 			pH_const_A = bm->SP_prms[sp][pH_constA_id];
 			pH_const_B = bm->SP_prms[sp][pH_constB_id];
-			step1 = log(2) * pH_const_A * pow(pH_const_B,current_PH);
+			step1 = log10(2) * pH_const_A * pow(pH_const_B,current_PH);
 			step2 = exp(-1.0 * (pow(fabs(current_PH - opt_pH), 3.0) / bm->SP_prms[sp][pH_correction_id]));
 			FunctGroupArray[sp].pHCorr = step1 * step2;
 			break;
@@ -260,6 +261,8 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 		} else {
 			pHscalar = 1.0;
 		}
+
+		//printf("Time: %e, box:%d, layer: %d, %s has pHscalar: %e\n", bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[sp], pHscalar);
 
 	/** Parameter corrections **/
 	/* Invertebrate parameters */
