@@ -18,7 +18,6 @@
 #include <atUtilLib.h>
 #include <atEcologyLib.h>
 #include "atHarvestLib.h"
-#include <atlink.h>
 #include <atCLAMLinkPrivate.h>
 
 static void Scale_PointSource(MSEBoxModel *bm, char *name, int location, double start, double period, double mult, FILE *llogfp);

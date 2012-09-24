@@ -22,7 +22,6 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
-#include <atlink.h>
 #include "atCLAMLinkPrivate.h"
 
 static void Calculate_Max_Output_States(MSEBoxModel *bm);

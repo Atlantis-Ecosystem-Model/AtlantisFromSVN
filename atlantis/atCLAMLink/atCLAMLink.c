@@ -26,7 +26,6 @@
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
-#include <atlink.h>
 #include "atCLAMLinkPrivate.h"
 
 CLAMScenarioOptionStructure CLAMScenarioOptions[] = {
