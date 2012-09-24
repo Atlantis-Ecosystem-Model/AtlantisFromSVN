@@ -343,35 +343,37 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 		for (k = 0; k < bm->boxes[ij].sm.nz; k++) { // Loop through each sediment layer
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if(FunctGroupArray[sp].habitatCoeffs[SED] > 0){
-					switch (FunctGroupArray[sp].groupAgeType) {
-					case AGE_STRUCTURED:
-						/* Do nothing  - this is not yet supported.*/
-						break;
-					case AGE_STRUCTURED_BIOMASS:
-						/* Do nothing  - this is not yet supported.*/
-						break;
-					case BIOMASS:
-						//TODO: Fix this.
-						if (FunctGroupArray[sp].groupType != LG_PHY && FunctGroupArray[sp].groupType != SM_PHY) {
+				if(FunctGroupArray[sp].speciesParams[flag_id]){
+					if(FunctGroupArray[sp].habitatCoeffs[SED] > 0){
+						switch (FunctGroupArray[sp].groupAgeType) {
+						case AGE_STRUCTURED:
+							/* Do nothing  - this is not yet supported.*/
+							break;
+						case AGE_STRUCTURED_BIOMASS:
+							/* Do nothing  - this is not yet supported.*/
+							break;
+						case BIOMASS:
+							//TODO: Fix this.
+							if (FunctGroupArray[sp].groupType != LG_PHY && FunctGroupArray[sp].groupType != SM_PHY) {
 
-							pid = FunctGroupArray[sp].totNTracers[0];
-							/* Calculate the biomass of this group in this cell */
-							biomass = bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+								pid = FunctGroupArray[sp].totNTracers[0];
+								/* Calculate the biomass of this group in this cell */
+								biomass = bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 
-							bm->totbiom[sp] += biomass;
-							bm->totagepop[sp][0] += biomass;
-							if (isInitPops == TRUE) {
-								if (FunctGroupArray[sp].isImpacted == TRUE)
-									bm->targetspbiom[sp][ij] += biomass;
-								bm->initreg_prop[sp][nreg] += biomass;
-							} else {
-								bm->reg_prop[sp][nreg] += biomass;
+								bm->totbiom[sp] += biomass;
+								bm->totagepop[sp][0] += biomass;
+								if (isInitPops == TRUE) {
+									if (FunctGroupArray[sp].isImpacted == TRUE)
+										bm->targetspbiom[sp][ij] += biomass;
+									bm->initreg_prop[sp][nreg] += biomass;
+								} else {
+									bm->reg_prop[sp][nreg] += biomass;
+								}
+								//fprintf(llogfp, "SED %s in %d-%d contribs %.16f to totbiom: %e\n", FunctGroupArray[sp].groupCode, ij, k, biomass, bm->totbiom[sp]);
 							}
-							//fprintf(llogfp, "SED %s in %d-%d contribs %.16f to totbiom: %e\n", FunctGroupArray[sp].groupCode, ij, k, biomass, bm->totbiom[sp]);
-						}
-						break;
+							break;
 
+						}
 					}
 				}
 			}
@@ -379,32 +381,34 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 		/* The eipbenthic layer */
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if (FunctGroupArray[sp].habitatType == EPIFAUNA){
-				switch (FunctGroupArray[sp].groupAgeType) {
-				case AGE_STRUCTURED:
-					/* Do nothing  - this is not yet supported.*/
-					break;
-				case AGE_STRUCTURED_BIOMASS:
-				case BIOMASS:
-					for(cohort = 0; cohort <  FunctGroupArray[sp].numCohorts; cohort++){
-						pid = FunctGroupArray[sp].totNTracers[cohort];
-						/* Calculate the biomass of this group in this cell */
-						biomass = bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
-						bm->totbiom[sp] += biomass;
-						bm->totagepop[sp][cohort] += biomass;
+			if(FunctGroupArray[sp].speciesParams[flag_id]){
+				if (FunctGroupArray[sp].habitatType == EPIFAUNA){
+					switch (FunctGroupArray[sp].groupAgeType) {
+					case AGE_STRUCTURED:
+						/* Do nothing  - this is not yet supported.*/
+						break;
+					case AGE_STRUCTURED_BIOMASS:
+					case BIOMASS:
+						for(cohort = 0; cohort <  FunctGroupArray[sp].numCohorts; cohort++){
+							pid = FunctGroupArray[sp].totNTracers[cohort];
+							/* Calculate the biomass of this group in this cell */
+							biomass = bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+							bm->totbiom[sp] += biomass;
+							bm->totagepop[sp][cohort] += biomass;
 
-						if (isInitPops == TRUE) {
-							if (FunctGroupArray[sp].isImpacted == TRUE)
-								bm->targetspbiom[sp][ij] += biomass;
-							bm->initreg_prop[sp][nreg] += biomass;
-						} else {
-							bm->reg_prop[sp][nreg] += biomass;
+							if (isInitPops == TRUE) {
+								if (FunctGroupArray[sp].isImpacted == TRUE)
+									bm->targetspbiom[sp][ij] += biomass;
+								bm->initreg_prop[sp][nreg] += biomass;
+							} else {
+								bm->reg_prop[sp][nreg] += biomass;
+							}
 						}
+
+						//fprintf(llogfp, "EPI %s in %d-%d contribs %.16f to totbiom: %e\n", FunctGroupArray[sp].groupCode, ij, k, biomass, bm->totbiom[sp]);
+						break;
+
 					}
-
-					//fprintf(llogfp, "EPI %s in %d-%d contribs %.16f to totbiom: %e\n", FunctGroupArray[sp].groupCode, ij, k, biomass, bm->totbiom[sp]);
-					break;
-
 				}
 			}
 		}
@@ -535,8 +539,10 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 				//fprintf(llogfp, "bm->ecolindx[DivCount_id] = %.20e\n", bm->ecolindx[DivCount_id]);
 				bm->ecolindx[InfEpi_id] += bm->diagnost[ij][InfEpi_ratio_i] / (bm->nbox - bm->nboundary);
 				for (k = 0; k < bm->K_num_tot_sp; k++) {
-					if (FunctGroupArray[k].CoverTracer != -1 && FunctGroupArray[k].speciesParams[flag_id] == TRUE) {
-						coverindx += bm->boxes[ij].epi[FunctGroupArray[k].CoverTracer];
+					if(FunctGroupArray[k].speciesParams[flag_id] == TRUE){
+						if (FunctGroupArray[k].CoverTracer != -1) {
+							coverindx += bm->boxes[ij].epi[FunctGroupArray[k].CoverTracer];
+						}
 					}
 				}
 				bm->ecolindx[coverindx_id] += coverindx / (bm->nbox - bm->nboundary);
