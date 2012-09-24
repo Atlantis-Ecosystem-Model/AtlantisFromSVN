@@ -73,22 +73,13 @@ AC_CHECK_LIB([m], [abs], [],[
            echo "Maths library is required for Atlantis"
            exit -1])
 
-#not sure why this is not working.
-# Check the csoap lib has been found:
-#AC_CHECK_LIB([csoap], [soap_ctx_new], [], [
+
+
+
+# FIXME: Replace `main' with a function in `-lnanohttp':
+#AC_CHECK_LIB([xml2], [xmlXPathFreeObject], [], [
+#           echo "nanohttp library is required for Atlantis. Install package libxml2-dev"
 #           exit -1])
-AC_CHECK_LIB(csoap,printf,[LIBS="${LIBS} -lcsoap"])
-
-# FIXME: Replace `main' with a function in `-lnanohttp':
-AC_CHECK_LIB([nanohttp], [herror_code], [], [
-           echo "nanohttp library is required for Atlantis. Install package libnanohttp-dev"
-           exit -1])
-
-
-# FIXME: Replace `main' with a function in `-lnanohttp':
-AC_CHECK_LIB([xml2], [xmlXPathFreeObject], [], [
-           echo "nanohttp library is required for Atlantis. Install package libxml2-dev"
-           exit -1])
 
 # FIXME: Replace `main' with a function in `-lnetcdf':
 AC_CHECK_LIB([netcdf], [ncopen], [],[
@@ -100,17 +91,57 @@ AC_CHECK_LIB([proj], [pj_init], [],[
            echo "Proj4 library is required for Atlantis. Install package proj"
            exit -1])
 
+# FIXME: Replace `main' with a function in `-lnanohttp':
+AC_CHECK_LIB([xml2], [xmlXPathFreeObject], [], [
+       echo "nanohttp library is required for Atlantis. Install package libxml2-dev"
+       exit -1])
 
- 	
 AC_ARG_ENABLE(brokerlink,
 [  --enable-brokerlink   Turn on linkage with broker],
-[case "${enableval}" in
-  yes) brokerlink=true ;;
-  no)  brokerlink=false ;;
-  *) AC_MSG_ERROR(bad value ${enableval} for --enable-brokerlink) ;;
-esac],[debug=false])
+[
+	case "${enableval}" in
+  		yes) brokerlink=true ;;
+  		no)  brokerlink=false ;;
+  		*) AC_MSG_ERROR(bad value ${enableval} for --enable-brokerlink) ;
+	esac
+],
+[brokerlink=false])
 AM_CONDITIONAL(BROKER_LINK_ENABLED, test x$brokerlink = xtrue)
 
+
+AC_ARG_ENABLE(link,
+[  --enable-link   Turn on linkage without broker],
+[
+	case "${enableval}" in
+  		yes) link=true ;;
+  		no)  link=false ;;
+  		*) AC_MSG_ERROR(bad value ${enableval} for --enable-link) ;
+	esac
+	
+
+           
+   #not sure why this is not working.
+	# Check the csoap lib has been found:
+	#AC_CHECK_LIB([csoap], [soap_ctx_new], [], [
+	#           exit -1])
+	AC_CHECK_LIB(csoap,printf,[LIBS="${LIBS} -lcsoap"])
+	
+	# FIXME: Replace `main' with a function in `-lnanohttp':
+	AC_CHECK_LIB([nanohttp], [herror_code], [], [
+	           echo "nanohttp library is required for Atlantis. Install package libnanohttp-dev"
+	           exit -1])
+	],[link=false])
+AM_CONDITIONAL(LINK_ENABLED, test x$link = xtrue)
+
+
+AC_ARG_ENABLE(clamlink,
+[  --enable-clamlink   Turn on linkage with CLAM],
+[case "${enableval}" in
+  yes) clamlink=true ;;
+  no)  clamlink=false ;;
+  *) AC_MSG_ERROR(bad value ${enableval} for --enable-clamlink) ;
+esac],[clamlink=false])
+AM_CONDITIONAL(CLAM_LINK_ENABLED, test x$clamlink = xtrue)
 
 # Checks for header files.
 AC_HEADER_STDC
