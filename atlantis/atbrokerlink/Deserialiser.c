@@ -72,6 +72,7 @@ Message *Deserialise_Message(MSEBoxModel *bm, LinkageInterface *interface, Messa
 		Deserialiser_RunNextTimestep(request);
 
 		halt = Link_RunNextTimeStep(bm);
+		printf("halt = %d\n", halt);
 
 		/* Run model timestep */
 		response = Serialise_Boolean_Response(TRUE);
