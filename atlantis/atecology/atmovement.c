@@ -523,44 +523,49 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 			 */
 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].habitatType == EPIFAUNA) {
-					switch (FunctGroupArray[sp].groupAgeType) {
-					case AGE_STRUCTURED:
-						/* Do nothing */
-						break;
-					case AGE_STRUCTURED_BIOMASS: /* Intentional follow through */
-					case BIOMASS:
-						for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
-							preyamt[sp][ij][0] += bm->boxes[ij].epi[FunctGroupArray[sp].totNTracers[n]];
-						}
-						break;
+				if(FunctGroupArray[sp].speciesParams[flag_id]){
+					if (FunctGroupArray[sp].habitatType == EPIFAUNA) {
+						switch (FunctGroupArray[sp].groupAgeType) {
+						case AGE_STRUCTURED:
+							/* Do nothing */
+							break;
+						case AGE_STRUCTURED_BIOMASS: /* Intentional follow through */
+						case BIOMASS:
+							for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+								preyamt[sp][ij][0] += bm->boxes[ij].epi[FunctGroupArray[sp].totNTracers[n]];
+							}
+							break;
 
+						}
 					}
 				}
 			}
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].isCover == TRUE) {
-					pid = FunctGroupArray[sp].CoverTracer;
-					n = FunctGroupArray[sp].coverID;
-					bm->coveramt[n][ij] += bm->boxes[ij].epi[pid];
+				if(FunctGroupArray[sp].speciesParams[flag_id]){
+					if (FunctGroupArray[sp].isCover == TRUE) {
+						pid = FunctGroupArray[sp].CoverTracer;
+						n = FunctGroupArray[sp].coverID;
+						bm->coveramt[n][ij] += bm->boxes[ij].epi[pid];
+					}
 				}
 			}
 
 			/** Assess the environment (to account for habitat depdendency due to
 			 refuges not just diet requirements **/
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].isVertebrate == TRUE) {
+				if(FunctGroupArray[sp].speciesParams[flag_id]){
+					if (FunctGroupArray[sp].isVertebrate == TRUE) {
 
-					/* Skip over groups not in the model */
-					if (! (int) (FunctGroupArray[sp].speciesParams[flag_id]))
-						continue;
+						/* Skip over groups not in the model */
+						if (! (int) (FunctGroupArray[sp].speciesParams[flag_id]))
+							continue;
 
-					Vertebrate_Assess_Enviro(bm, sp, ij, bm->coveramt, cdepth, llogfp);
+						Vertebrate_Assess_Enviro(bm, sp, ij, bm->coveramt, cdepth, llogfp);
+					}
 				}
 			}
 		}
 	}
-	//i_free2d(counted);
 }
 
 /**
