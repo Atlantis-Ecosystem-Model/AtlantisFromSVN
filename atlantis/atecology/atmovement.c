@@ -288,8 +288,6 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 
 #ifdef ORIGINAL_GROUP_ORDER
 		preyID = groupMovementOrder[prey];
-
-		//fprintf(bm->logFile, "prey = %s\n", FunctGroupArray[prey].groupCode);
 		if(preyID == -1)
 			continue;
 #else
