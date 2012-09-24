@@ -342,44 +342,47 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 	int cohort;
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		// add the totNTracers
-		if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA){
-			size += FunctGroupArray[fgIndex].numCohorts;
-		}
+		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
+			// add the totNTracers
+			if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA){
+				size += FunctGroupArray[fgIndex].numCohorts;
+			}
 
-		if (FunctGroupArray[fgIndex].isCover == TRUE)
-			size += 1;
+			if (FunctGroupArray[fgIndex].isCover == TRUE)
+				size += 1;
+		}
 
 	}
 	epinamelist = (Namelist *) malloc(size * sizeof(Namelist));
 	nEpiSize = size - 1;
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-
-		FunctGroupArray[fgIndex].CoverTracer = -1;
-		// add the totNTracers
-		if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA){
-			switch(FunctGroupArray[fgIndex].groupAgeType){
-			case AGE_STRUCTURED_BIOMASS:
-				// Allow for multiple cohorts so can have age structure reefs and multiple macrophyte pools
-				for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
-					sprintf(str, "%s_N%d", FunctGroupArray[fgIndex].name, cohort + 1);
-					Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[cohort], 0, FunctGroupArray[fgIndex].diagTol, 1);
+		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
+			FunctGroupArray[fgIndex].CoverTracer = -1;
+			// add the totNTracers
+			if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA){
+				switch(FunctGroupArray[fgIndex].groupAgeType){
+				case AGE_STRUCTURED_BIOMASS:
+					// Allow for multiple cohorts so can have age structure reefs and multiple macrophyte pools
+					for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
+						sprintf(str, "%s_N%d", FunctGroupArray[fgIndex].name, cohort + 1);
+						Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[cohort], 0, FunctGroupArray[fgIndex].diagTol, 1);
+					}
+					break;
+				case BIOMASS:
+					sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
+					Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
+					break;
+				case AGE_STRUCTURED:
+					/* Do nothing */
+					break;
 				}
-				break;
-			case BIOMASS:
-				sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
-				Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
-				break;
-			case AGE_STRUCTURED:
-				/* Do nothing */
-				break;
 			}
-		}
 
-		if (FunctGroupArray[fgIndex].isCover == TRUE) {
-			sprintf(str, "%s_Cover", FunctGroupArray[fgIndex].name);
-			Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].CoverTracer, 1, 0, 0);
+			if (FunctGroupArray[fgIndex].isCover == TRUE) {
+				sprintf(str, "%s_Cover", FunctGroupArray[fgIndex].name);
+				Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].CoverTracer, 1, 0, 0);
+			}
 		}
 	}
 
