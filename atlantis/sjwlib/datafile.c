@@ -32,7 +32,9 @@
 #include <ctype.h>
 #include <math.h>
 #include <string.h>
+#ifndef WIN32
 #include <strings.h>
+#endif
 #include <netcdf.h>
 #include "sjwlib.h"
 #include <atlantisboxmodel.h>

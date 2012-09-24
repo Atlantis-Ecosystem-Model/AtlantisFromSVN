@@ -22,7 +22,9 @@
 
 #include <ctype.h>
 #include <string.h>
+#ifndef WIN32
 #include <strings.h>
+#endif
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
