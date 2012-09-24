@@ -66,7 +66,7 @@
     </ClCompile>
     <Link>
       <AdditionalOptions> /out:"Debug/atlantismain.exe" /nodefaultlib:"libcmt.lib" %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalDependencies>WSock32.lib;$(SolutionDir)netcdf\lib\netcdf.lib;$(SolutionDir)externalLibs\tre\tre_VS2005.lib;msvcprt.lib;$(SolutionDir)atphysics\Debug\atphysics.lib;$(SolutionDir)atlantisUtil\Debug\atlantisUtil.lib;$(SolutionDir)atmanage\Debug\atmanage.lib;$(SolutionDir)ateconomic\Debug\ateconomic.lib;$(SolutionDir)atecology\Debug\atecology.lib;$(SolutionDir)atassess\Debug\atassess.lib;$(SolutionDir)atharvest\Debug\atharvest.lib;$(SolutionDir)atimplementation\Debug\atimplementation.lib;$(SolutionDir)ConvertAtlantis\Debug\ConvertAtlantis.lib;$(SolutionDir)sjwlib\Debug\sjwlib.lib;$(SolutionDir)atlink\Debug\atlink.lib;$(SolutionDir)externalLibs\libiconv\lib\iconv_a.lib;$(SolutionDir)externalLibs\libcsoap.lib;$(SolutionDir)externalLibs\libxml2_a.lib;$(SolutionDir)externalLibs\zlib.lib;$(SolutionDir)externalLibs\nanohttp.lib;$(SolutionDir)externalLibs\Proj4Static.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>WSock32.lib;$(SolutionDir)netcdf\lib\netcdf.lib;$(SolutionDir)externalLibs\tre\tre_VS2005.lib;msvcprt.lib;$(SolutionDir)atphysics\Debug\atphysics.lib;$(SolutionDir)atlantisUtil\Debug\atlantisUtil.lib;$(SolutionDir)atmanage\Debug\atmanage.lib;$(SolutionDir)ateconomic\Debug\ateconomic.lib;$(SolutionDir)atecology\Debug\atecology.lib;$(SolutionDir)atassess\Debug\atassess.lib;$(SolutionDir)atharvest\Debug\atharvest.lib;$(SolutionDir)atimplementation\Debug\atimplementation.lib;$(SolutionDir)ConvertAtlantis\Debug\ConvertAtlantis.lib;$(SolutionDir)sjwlib\Debug\sjwlib.lib;$(SolutionDir)externalLibs\libiconv\lib\iconv_a.lib;$(SolutionDir)externalLibs\libcsoap.lib;$(SolutionDir)externalLibs\libxml2_a.lib;$(SolutionDir)externalLibs\zlib.lib;$(SolutionDir)externalLibs\nanohttp.lib;$(SolutionDir)externalLibs\Proj4Static.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <ShowProgress>LinkVerboseLib</ShowProgress>
       <OutputFile>$(OutDir)atlantismain.exe</OutputFile>
       <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
@@ -129,10 +129,6 @@
     </ProjectReference>
     <ProjectReference Include="..\atlantisUtil\atlantisUtil_2008.vcxproj">
       <Project>{e425ba46-290b-4731-9dd3-334b3412a653}</Project>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-    </ProjectReference>
-    <ProjectReference Include="..\atlink\atlink_2008.vcxproj">
-      <Project>{160b56a5-d982-44c8-bd81-60b1e6120d01}</Project>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
     <ProjectReference Include="..\atmanage\atmanage_2008.vcxproj">
