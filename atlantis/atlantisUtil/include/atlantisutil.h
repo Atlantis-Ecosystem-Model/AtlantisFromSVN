@@ -154,8 +154,10 @@ typedef struct {
  */
 typedef struct {
 	char name[200];					/**< The verbose name */
+#ifdef LINK_ENABLED
 	int isExported;					/**< If TRUE then the tracer can be exported to another model */
     DATA_TYPES exportType;			/**< The tracer export type. Only valid if isExported is TRUE */
+#endif
 
     int *tracerIndex;				/**< The tracer index.*/
 	int diagTol;					/**< flag of tolerance checking variable, 1=yes, 0=no,

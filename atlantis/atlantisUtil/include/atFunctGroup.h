@@ -199,11 +199,14 @@ typedef struct {
     double ***agingVERT;
     double ****boxVERTpopratio;
 
+
+#ifdef LINK_ENABLED
 	/************************************************************************************************/
     /* Parameters associated with linking to other models */
     int isExported;
     int isImported;
     DATA_TYPES exportType;
+#endif
 
     /**
      *  The species parameters
