@@ -124,14 +124,15 @@
 #include <atImplementationLib.h>
 #include <atAssessLib.h>
 #include <atEconomicLib.h>
+#ifdef LINK_ENABLED
 #include <atComms.h>
+#endif
 #ifdef BROKER_LINK_ENABLED
 #include <LinkageInterface.h>
 #endif
 
-#ifdef _LINKCLAM
+#ifdef CLAM_LINK_ENABLED
 #include "atCLAMLinkLib.h"
-
 #endif
 
 
@@ -393,7 +394,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 		physics(bm, newwctr, newsedtr, logfp);
 
 
-	#ifdef _LINKCLAM
+	#ifdef CLAM_LINK_ENABLED
 	//if(do_CLAMLinkage){
 	//    CLAM_Check_Indicators(&bm);
 	//}
@@ -1261,7 +1262,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	}
 #endif
 	/* Read in the CLAMLinkage input file */
-#ifdef _LINKCLAM
+#ifdef CLAM_LINK_ENABLED
 	if(do_CLAMLinkage) {
 		CLAM_Init(bm);
 	}
@@ -1695,7 +1696,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	Economic_Free(bm);
 	Implementation_Free(bm);
 	/* If defined free up the CLAM module */
-#ifdef _LINKCLAM
+#ifdef CLAM_LINK_ENABLED
 	if(do_CLAMLinkage) {
 		CLAM_Free(bm);
 	}

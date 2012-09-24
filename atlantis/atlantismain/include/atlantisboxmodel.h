@@ -283,7 +283,9 @@
 //TODO: dtype - chnage to enum.
 //TODO: Split box model into more structs - one struct per data type.
 
-#include <atLinkModule.h>
+#ifdef LINK_ENABLED
+	#include <atLinkModule.h>
+#endif
 #ifdef BROKER_LINK_ENABLED
 	#include <atBrokerLink.h>
 #endif
@@ -3704,9 +3706,11 @@ typedef struct {
 
 	int renewTrade; /**< Flag indicating whether to refresh the trade matrix */
 
+#ifdef LINK_ENABLED
 	/**< Linking model parameters */
 	//double *ConvertPRM;			   /**< parameters for linking to models like EwE - loaded from server app */
 	EwELinkStruct *eweLinkModule;
+#endif
 
 #ifdef BROKER_LINK_ENABLED
 	/* Broker Linkage code */
