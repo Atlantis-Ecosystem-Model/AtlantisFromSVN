@@ -95,8 +95,8 @@ void Tracer_Array_Free(MSEBoxModel *bm) {
 void Epi_Tracer_Array_Free(MSEBoxModel *bm) {
 	int index;
 
-	for (index = 0; index <= bm->nepi; index++){
-		if(!epinamelist[index].name)
+	for (index = 0; index <= bm->nepi; index++) {
+		if (!epinamelist[index].name)
 			free(epinamelist[index].name);
 	}
 	free(epinamelist);
@@ -147,27 +147,26 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 	size = bm->K_num_physiochem + 2 + 1;
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
-			// add the totNTracers
-			if (FunctGroupArray[fgIndex].isVertebrate) {
-				size += 1;	/* _N */
-				size += (FunctGroupArray[fgIndex].numCohorts * 3); /* StructN, ResN, Nums */
-			} else {
-				if (FunctGroupArray[fgIndex].groupType == SM_PHY || FunctGroupArray[fgIndex].groupType == LG_PHY
-						|| FunctGroupArray[fgIndex].groupType == MICROPHTYBENTHOS){
-					size++;	/* Light adaptation */
-				}
-				if(FunctGroupArray[fgIndex].groupType == DINOFLAG && FunctGroupArray[fgIndex].speciesParams[flag_id]) {
-					size++;	/* Light adaptation */
-				}
-				if (FunctGroupArray[fgIndex].habitatType != EPIFAUNA) {
-					size += FunctGroupArray[fgIndex].numCohorts;	/* _N */
-				}
-				if (FunctGroupArray[fgIndex].isSiliconDependant) {
-					size++;	/* Silicon tracers */
-				}
+		// add the totNTracers
+		if (FunctGroupArray[fgIndex].isVertebrate) {
+			size += 1; /* _N */
+			size += (FunctGroupArray[fgIndex].numCohorts * 3); /* StructN, ResN, Nums */
+		} else {
+			if (FunctGroupArray[fgIndex].groupType == SM_PHY || FunctGroupArray[fgIndex].groupType == LG_PHY
+					|| FunctGroupArray[fgIndex].groupType == MICROPHTYBENTHOS) {
+				size++; /* Light adaptation */
+			}
+			if (FunctGroupArray[fgIndex].groupType == DINOFLAG && FunctGroupArray[fgIndex].speciesParams[flag_id]) {
+				size++; /* Light adaptation */
+			}
+			if (FunctGroupArray[fgIndex].habitatType != EPIFAUNA) {
+				size += FunctGroupArray[fgIndex].numCohorts; /* _N */
+			}
+			if (FunctGroupArray[fgIndex].isSiliconDependant) {
+				size++; /* Silicon tracers */
 			}
 		}
+
 	}
 
 	trnamelist = (Namelist *) malloc(size * sizeof(Namelist));
@@ -178,118 +177,111 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 
 	/* Light adaptation tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
-			if (FunctGroupArray[fgIndex].groupType == SM_PHY || FunctGroupArray[fgIndex].groupType == LG_PHY || FunctGroupArray[fgIndex].groupType
-					== MICROPHTYBENTHOS){// || FunctGroupArray[fgIndex].groupType == DINOFLAG) {
-				sprintf(str, "Light_Adaptn_%s", FunctGroupArray[fgIndex].groupCode);
-				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].Light_Adaptn_TracerID, 0, 0, 0);
-			}
-			if(FunctGroupArray[fgIndex].groupType == DINOFLAG && FunctGroupArray[fgIndex].speciesParams[flag_id]){
-				sprintf(str, "Light_Adaptn_%s", FunctGroupArray[fgIndex].groupCode);
-				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].Light_Adaptn_TracerID, 0, 0, 0);
+		if (FunctGroupArray[fgIndex].groupType == SM_PHY || FunctGroupArray[fgIndex].groupType == LG_PHY
+				|| FunctGroupArray[fgIndex].groupType == MICROPHTYBENTHOS) { // || FunctGroupArray[fgIndex].groupType == DINOFLAG) {
+			sprintf(str, "Light_Adaptn_%s", FunctGroupArray[fgIndex].groupCode);
+			Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].Light_Adaptn_TracerID, 0, 0, 0);
+		}
+		if (FunctGroupArray[fgIndex].groupType == DINOFLAG && FunctGroupArray[fgIndex].speciesParams[flag_id]) {
+			sprintf(str, "Light_Adaptn_%s", FunctGroupArray[fgIndex].groupCode);
+			Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].Light_Adaptn_TracerID, 0, 0, 0);
 
-			}
 		}
 	}
 
 	/* Add the totN tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
-			if (FunctGroupArray[fgIndex].habitatType != EPIFAUNA) {
+		if (FunctGroupArray[fgIndex].habitatType != EPIFAUNA) {
 
-				switch (FunctGroupArray[fgIndex].groupAgeType) {
-				case AGE_STRUCTURED:
-					sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
+			switch (FunctGroupArray[fgIndex].groupAgeType) {
+			case AGE_STRUCTURED:
+				sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
 
-					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 1, 0, 0);
+				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 1, 0, 0);
 
-					break;
-				case AGE_STRUCTURED_BIOMASS:
-					for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
-						sprintf(str, "%s_N%d", FunctGroupArray[fgIndex].name, cohort + 1);
+				break;
+			case AGE_STRUCTURED_BIOMASS:
+				for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
+					sprintf(str, "%s_N%d", FunctGroupArray[fgIndex].name, cohort + 1);
 
-						Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[cohort], 0, FunctGroupArray[fgIndex].diagTol, 1);
-					}
-					break;
-				case BIOMASS:
-
-					/* Bit of a hack for now so older models will work */
-	//				if (FunctGroupArray[fgIndex].groupType == CEP || FunctGroupArray[fgIndex].groupType == PWN){
-	//					sprintf(str, "%s_N2", FunctGroupArray[fgIndex].name);
-	//					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
-	//
-	//					sprintf(str, "%s_N1", FunctGroupArray[fgIndex].name);
-	//					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[1], 0, FunctGroupArray[fgIndex].diagTol, 1);
-	//					continue;
-	//				}else{
-						sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
-					//}
-
-					if (FunctGroupArray[fgIndex].groupType == CARRION) {
-						Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, 3, 0);
-
-					} else if (FunctGroupArray[fgIndex].groupType == LAB_DET || FunctGroupArray[fgIndex].groupType == REF_DET) {
-						Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, 1, 0);
-					} else {
-						Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
-					}
-
-					break;
-
+					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[cohort], 0, FunctGroupArray[fgIndex].diagTol, 1);
 				}
+				break;
+			case BIOMASS:
+
+				/* Bit of a hack for now so older models will work */
+				//				if (FunctGroupArray[fgIndex].groupType == CEP || FunctGroupArray[fgIndex].groupType == PWN){
+				//					sprintf(str, "%s_N2", FunctGroupArray[fgIndex].name);
+				//					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
+				//
+				//					sprintf(str, "%s_N1", FunctGroupArray[fgIndex].name);
+				//					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[1], 0, FunctGroupArray[fgIndex].diagTol, 1);
+				//					continue;
+				//				}else{
+				sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
+				//}
+
+				if (FunctGroupArray[fgIndex].groupType == CARRION) {
+					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, 3, 0);
+
+				} else if (FunctGroupArray[fgIndex].groupType == LAB_DET || FunctGroupArray[fgIndex].groupType == REF_DET) {
+					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, 1, 0);
+				} else {
+					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
+				}
+
+				break;
+
 			}
 		}
+
 	}
 
 	/* Add the silicon tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
-			if (FunctGroupArray[fgIndex].isSiliconDependant) {
-				sprintf(str, "%s_S", FunctGroupArray[fgIndex].name);
-				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].secondNutrientTracerIndex, 0, 1, 1);
-				FunctGroupArray[fgIndex].secondNutrient = X_SiN;
-			}
+		if (FunctGroupArray[fgIndex].isSiliconDependant) {
+			sprintf(str, "%s_S", FunctGroupArray[fgIndex].name);
+			Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].secondNutrientTracerIndex, 0, 1, 1);
+			FunctGroupArray[fgIndex].secondNutrient = X_SiN;
 		}
+
 	}
 
 	/* The rest of the vertebrate tracers
 	 * Do in this order to the file structure is similar to the original format
 	 */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
-			// add the totNTracers
-			if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
-				for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
+		// add the totNTracers
+		if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
+			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 
-					sprintf(str, "%s%d_StructN", FunctGroupArray[fgIndex].name, cohort + 1);
-					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].structNTracers[cohort], 0, 2, 1);
-				}
+				sprintf(str, "%s%d_StructN", FunctGroupArray[fgIndex].name, cohort + 1);
+				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].structNTracers[cohort], 0, 2, 1);
 			}
 		}
+
 	}
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
-			// add the totNTracers
-			if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
-				for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
+		// add the totNTracers
+		if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
+			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 
-					sprintf(str, "%s%d_ResN", FunctGroupArray[fgIndex].name, cohort + 1);
-					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].resNTracers[cohort], 0, 2, 1);
-				}
+				sprintf(str, "%s%d_ResN", FunctGroupArray[fgIndex].name, cohort + 1);
+				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].resNTracers[cohort], 0, 2, 1);
 			}
 		}
+
 	}
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
-			// add the totNTracers
-			if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
-				for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
+		// add the totNTracers
+		if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
+			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 
-					sprintf(str, "%s%d_Nums", FunctGroupArray[fgIndex].name, cohort + 1);
-					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].NumsTracers[cohort], 0, 3, 1);
-				}
+				sprintf(str, "%s%d_Nums", FunctGroupArray[fgIndex].name, cohort + 1);
+				Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].NumsTracers[cohort], 0, 3, 1);
 			}
 		}
+
 	}
 
 	/* add physical and nutrient tracers */
@@ -303,7 +295,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 
 	Add_Tracer(&trnamelist, index++, NULL, NULL, 0, 0, 0);
 
-	if((index - 1) != nTrSize){
+	if ((index - 1) != nTrSize) {
 		quit("ERROR: Build_TrName_NameList - Mismatch in the number of tracers we are expected and the number we have built. ");
 	}
 
@@ -342,47 +334,41 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 	int cohort;
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
-			// add the totNTracers
-			if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA){
-				size += FunctGroupArray[fgIndex].numCohorts;
-			}
-
-			if (FunctGroupArray[fgIndex].isCover == TRUE)
-				size += 1;
+		if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA) {
+			size += FunctGroupArray[fgIndex].numCohorts;
 		}
+
+		if (FunctGroupArray[fgIndex].isCover == TRUE)
+			size += 1;
 
 	}
 	epinamelist = (Namelist *) malloc(size * sizeof(Namelist));
 	nEpiSize = size - 1;
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
-			FunctGroupArray[fgIndex].CoverTracer = -1;
-			// add the totNTracers
-			if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA){
-				switch(FunctGroupArray[fgIndex].groupAgeType){
-				case AGE_STRUCTURED_BIOMASS:
-					// Allow for multiple cohorts so can have age structure reefs and multiple macrophyte pools
-					for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
-						sprintf(str, "%s_N%d", FunctGroupArray[fgIndex].name, cohort + 1);
-						Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[cohort], 0, FunctGroupArray[fgIndex].diagTol, 1);
-					}
-					break;
-				case BIOMASS:
-					sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
-					Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
-					break;
-				case AGE_STRUCTURED:
-					/* Do nothing */
-					break;
+		FunctGroupArray[fgIndex].CoverTracer = -1;
+		if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA) {
+			switch (FunctGroupArray[fgIndex].groupAgeType) {
+			case AGE_STRUCTURED_BIOMASS:
+				// Allow for multiple cohorts so can have age structure reefs and multiple macrophyte pools
+				for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
+					sprintf(str, "%s_N%d", FunctGroupArray[fgIndex].name, cohort + 1);
+					Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[cohort], 0, FunctGroupArray[fgIndex].diagTol, 1);
 				}
+				break;
+			case BIOMASS:
+				sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
+				Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
+				break;
+			case AGE_STRUCTURED:
+				/* Do nothing */
+				break;
 			}
+		}
 
-			if (FunctGroupArray[fgIndex].isCover == TRUE) {
-				sprintf(str, "%s_Cover", FunctGroupArray[fgIndex].name);
-				Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].CoverTracer, 1, 0, 0);
-			}
+		if (FunctGroupArray[fgIndex].isCover == TRUE) {
+			sprintf(str, "%s_Cover", FunctGroupArray[fgIndex].name);
+			Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].CoverTracer, 1, 0, 0);
 		}
 	}
 
@@ -436,7 +422,6 @@ void Ecology_Allocate_Diag_Arrays(MSEBoxModel *bm) {
 	int size = 9; // Invertebrates.
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		// add the totNTracers
 		if (FunctGroupArray[fgIndex].isVertebrate) {
 			size += (FunctGroupArray[fgIndex].numCohorts * 2); /* Growth + Eat */
 			size += 1; /* Spawn Size */
@@ -546,8 +531,8 @@ void Build_Diagnostic_NameList(MSEBoxModel *bm) {
 			/* Add the Spawn Size */
 			sprintf(name, "%s_SpwnSze", FunctGroupArray[fgIndex].name);
 			sprintf(longName, "%s average size spawning", FunctGroupArray[fgIndex].name);
-			Add_Diagnostic_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 2, &FunctGroupArray[fgIndex].SpawnSizeTracer, 0,
-					FunctGroupArray[fgIndex].diagTol, 0);
+			Add_Diagnostic_Tracer(bm, diagIndex++, name, longName, "mg N", 0, 2, &FunctGroupArray[fgIndex].SpawnSizeTracer, 0, FunctGroupArray[fgIndex].diagTol,
+					0);
 		}
 	}
 
