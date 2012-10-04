@@ -1237,6 +1237,7 @@ double *Parse_Into_Array(char *fileName, char *paramName, char *valueStr, int si
 	valueCopy  = strcpy(valueCopy, valueStr);
 
 
+	varStr = NULL;
 	// Read in value until size is reached.
 	for (i = 0; i < size; ++i) {
 
