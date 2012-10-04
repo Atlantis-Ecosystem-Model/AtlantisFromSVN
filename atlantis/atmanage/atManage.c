@@ -300,7 +300,6 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 			/* Effort management */
 			flagmanage = (int) (bm->FISHERYprms[fishery_id][flagmanage_id]);
 			EFF_scale0 = Effort_Restrict_Check(bm, fishery_id, flagmanage, &trigger_tripped, llogfp);
-			printf("EFF_scale0 = %e\n",EFF_scale0);
 
 			/* TAC-based adjustment to effort */
 			EFF_scale1 = TAC_Check(bm, fishery_id, flagmanage, llogfp);
