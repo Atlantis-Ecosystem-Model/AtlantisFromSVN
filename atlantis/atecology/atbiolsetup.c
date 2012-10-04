@@ -1771,7 +1771,7 @@ void Ecology_Boundary_Check(MSEBoxModel *bm, FILE *llogfp) {
 					if (bm->boxes[b].tr[k][n] > 0) {
 						if (strstr(bm->tinfo[n].name, numstr) != NULL) {
 							//warn("%s has non zero members in box-%d layer-%d %e\n", bm->tinfo[n].name, b, k, bm->boxes[b].tr[k][n]);
-							fprintf(llogfp, "%s has non zero members in box-%d layer-%d %e\n", bm->tinfo[n].name, b, k, bm->boxes[b].tr[k][n]);
+							fprintf(llogfp, "%s has non zero members in boundary box-%d layer-%d %e\n", bm->tinfo[n].name, b, k, bm->boxes[b].tr[k][n]);
 						}
 					}
 				}
