@@ -789,7 +789,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	readBMEpiInfo(fid, bm);
 
 	/* Read in the functional group parameters. Need to have read in the number of layers and boxes to allocate arrays
-	 * or the correct size.
+	 * of the correct size.
 	 */
 	if (Util_Read_Functional_Group_XML(bm, bm->functionGroupIfname, logfp) == FALSE)
 		quit("Failed to find functional group file\n");
