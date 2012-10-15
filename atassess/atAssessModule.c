@@ -164,7 +164,6 @@ void freeAssessStruct(MSEBoxModel *bm){
 	closeAttributeFile(bm->atAssessModule->totbiomfp);
 	closeAttributeFile(bm->atAssessModule->maxlfp);
 
-
 	closeAttributeFile(bm->atAssessModule->randoutfp);
 
 	closeAttributeFile(bm->atAssessModule->assessfp);

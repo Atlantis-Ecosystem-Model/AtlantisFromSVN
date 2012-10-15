@@ -219,6 +219,8 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
     // Clear the check array.
     Init1DArrayInt(checkFlags, bm->K_num_tot_sp, FALSE);
 
+	printf("Doing %d %s\n", paramID, tag);
+
     // Go to the start of the file.
     fseek(inputFP, 0L, 0);
 
@@ -228,6 +230,7 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
     else
     	must_have = TRUE;
 
+	printf("step1\n");
 
     while (skipToKeyEndNoRewind ( inputFP, tag ) != 0) {
 
@@ -495,11 +498,15 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
         }
     }
 
+    printf("step2\n");
+
     /* Check that we at least found the tag in the input file - should really find them all. */
     //TODO: Change to fail.
     if(found == FALSE && must_have == TRUE){
     	quit("biosetup failed to load the %s parameters from the biology input file\n", tag);
     }
+
+    printf("step3\n");
 
     /* Check that we have found values for groups where its required  - if not a zero value is assumed.*/
 	if(must_have == TRUE){
@@ -512,6 +519,8 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 			}
 		}
 	}
+
+	printf("step4\n");
 
 	/* Check that the compulsory values were read in */
 	if (
@@ -526,6 +535,7 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 		}
 	}
 
+	printf("step5\n");
 
 	/* Movement related parameters - for now require values for vertebrates and migrating inverts. */
 	if (
@@ -541,7 +551,9 @@ void ecol_readSpeciesParam ( MSEBoxModel *bm, FILE *inputFP, int paramID, char *
 		}
 	}
 
-	/* New temeprature correction values - make sure they are read in when required.*/
+	printf("step6\n");
+
+	/* New temperature correction values - make sure they are read in when required.*/
 	if(paramID == q10_optimal_temp_id || paramID == q10_correction_id){
 		for (speciesIndex = 0; speciesIndex < bm->K_num_tot_sp; speciesIndex++){
 			if(bm->SP_prms[speciesIndex][q10_method_id] > 0){
