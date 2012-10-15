@@ -1707,8 +1707,8 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 			/* Calculate total biomass  - note want biomass as we are dealing with the biomass pool groups. */
 			biomass = 0;
 			total_consumed = 0;
-			total_caught = 0;
 			total_start = 0;
+			total_caught = 0;
 	        for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
                 pid = FunctGroupArray[sp].totNTracers[n];
                 total_consumed += bm->calcTrackedMort[sp][n][0][ongoing_id];
