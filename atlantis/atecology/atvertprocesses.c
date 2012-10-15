@@ -1414,6 +1414,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
     int nvertsp = bm->K_num_vert_sp;
     int ncohorts = bm->K_num_cohorts;
+	int pHsensitive_sp;
 
     if(verbose > 1)
         printf("Doing vertebrate reproduction\n");
@@ -1805,7 +1806,7 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 				*/
 
                 /* pH sensitivity */
-            	int pHsensitive_sp = (int) (bm->SP_prms[species][flagfecundsensitive_id]);
+            	pHsensitive_sp = (int) (bm->SP_prms[species][flagfecundsensitive_id]);
             	if(pHsensitive_sp){
             		// Inverse as assume declines as pH drops but that pHCorr will
             		// be higher for vertebrates as their availability to predators
