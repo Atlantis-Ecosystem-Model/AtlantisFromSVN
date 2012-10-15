@@ -1027,6 +1027,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
 				break;
 			default:
 				quit("FlagModel %d not recognised in AdapDiffMethod\n", flagModel);
+				break;
 		}
 
         if(verbose > 1)
@@ -1058,7 +1059,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
         /* setup dtsz for next iteration */
         if ( time_left > 100.0 ) dtsz = time_left;
 
-        /* Degugging aids */
+        /* Debugging aids */
         if( bm->ecotest == 5 ){
             quit("One iteration done. Current time_left is %e\n", time_left);
         }

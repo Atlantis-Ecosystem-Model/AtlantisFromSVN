@@ -2041,6 +2041,13 @@ Parameter IDS for parameter arrays
 #define K_num_market_prm 3
 #define K_num_fuel_prm 3
 
+/* mortality tracking - uses same start_id of 0 as below and then */
+#define ongoing_id 1
+#define ongoingF_id 2
+#define finalM_id 3
+#define finalF_id 4
+#define K_num_mort_counter 5
+
 /* changing conditions parameters */
 #define start_id 0
 #define period_id 1
@@ -4324,7 +4331,7 @@ typedef struct
 	double      ***calcMnumPerPred;  /* Array for storing pseudo natural mortality estimates per predator */
 	double      **calcNstart;	   /* Array for storing pseudo recruit estimates - total numbers of fished cohort. */
 	double      **calcNstartPerPred; /* Array for storing pseudo number estimates - for population level M estimates */
-
+	double 		****calcTrackedMort;  /* Array tracking specific natural mortality per species */
 
 	double 		**calcMLinearMort;	/* Array for storing vertebrate linear mortality values */
 	double 		**calcMQuadMort;

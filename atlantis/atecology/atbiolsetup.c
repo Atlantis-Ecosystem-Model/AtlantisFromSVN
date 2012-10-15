@@ -2115,6 +2115,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
                                         }
 
                                         bm->stock_struct_prop[sp][n][stock_id] += bm->boxes[ij].tr[k][den];
+										bm->calcTrackedMort[sp][n][stock_id][start_id] += bm->boxes[ij].tr[k][den];
 
                                         if  (
                                                 bm->debug &&
@@ -3002,6 +3003,8 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	for(guild = 0; guild < bm->K_num_tot_sp; guild++)
 		bm->SP_prms[guild][q10_id] = Q10;
 
+	printf("Got to step1\n");
+
 	/*
 		Read in the speciesParamters
 	*/
@@ -3018,7 +3021,6 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 	for(i = 0; i < bm->K_num_vert_sp; i++)
 		if(bm->SP_prms[i][flag_id] == TRUE)
 			bm->num_active_funcGroups++;
-
 
 	at_readParams
 		(
@@ -3145,7 +3147,6 @@ int readModelBioParameter(MSEBoxModel *bm, char *filename)
 		quit("Code assumes only one migration in/out of model domain for jPWN, reset or recode\n");
 	if(bm->SP_prms[PWNguild_id][num_migrate_id] > 1)
 		quit("Code assumes only one migration in/out of model domain for PWN, reset or recode\n");
-
 
 	printf("**");
 	fflush(stdout);

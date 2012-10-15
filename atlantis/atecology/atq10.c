@@ -334,7 +334,7 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 			temp_sensitive_sp = (int)(bm->SP_prms[sp][flagtempsensitive_id]);
 			if(temp_sensitive_sp) {
 				if(bm->tsGrowthRateChange != NULL){
-					quit("Code can't do this as yet (temperature senstivie species and changing growth rate, contact Atlantis coding team\n");
+					quit("Code can't do this as yet (temperature sensitive species and changing growth rate, contact Atlantis coding team\n");
 				}
 
 

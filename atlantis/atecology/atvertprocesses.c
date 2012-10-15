@@ -598,11 +598,11 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 					if(SP[prey][preychrt][SN_id] <= bm->SP_prms[guildcase][KUP_id]*SN){
 
 						initval_eaten = bm->VERT_PREYeaten[prey][preychrt];
-						step1 = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage] * bm->refuge_status[prey][boxin][preyage];
+						step1 = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage] * bm->refuge_status[prey][boxin][preyage] * pHscalar;
 						if(step1 > 1.0)
 							step1 = 1.0;
 
-						eatthis = step1 * pHscalar * (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (bm->cell_vol + small_num);
+						eatthis = step1 * (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (bm->cell_vol + small_num);
 
 						if(!(_finite(eatthis))){
 							printf("Time: %e, box-%d-%d %s-%d eating %e %s-%d (pEAT: %e, pSTOCK: %e, refuge_status: %e, sn: %e, rn: %e, den: %e, vol: %e, small_num: %e\n",
@@ -621,6 +621,7 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 
 						bm->VERT_PREYeaten[prey][preychrt] += step1;
 						bm->calcMnumPerPred[prey][guildcase][current_id] += step1;
+						bm->calcTrackedMort[prey][preychrt][preystock][ongoing_id] += (step1 * bm->dt);
 
 						/**/
 						if(!(_finite(bm->VERT_PREYeaten[prey][preychrt]))){
@@ -852,7 +853,11 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 {
 	double mL = 0, mQ = 0, FSBDR = 0, loadFSB = 0, loadFFDS = 0, SPtoSB = 0, SPtoFDS = 0, SBtoDR = 0, FDStoDR = 0,
 		opt_cond = 0, starving = 0, nat_mort = 0, pred_mort = 0, nums = 0, mStarve = 0;
+	int stock_id = 0;
 	int age_mat = (int)(bm->SP_prms[guildcase][age_mat_id]);
+	int stock_type = (int)(bm->SP_prms[guildcase][stockstruct_type_id]);
+	int diff = bm->wcnz - bm->boxes[bm->current_box].nz;
+	int relk = bm->current_layer + diff;
 
 	FSBDR = bm->SP_prms[guildcase][FSBDR_id];
 
@@ -910,6 +915,24 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	bm->calcMQuadMort[guildcase][current_id] += (mQ * nums * nums);
 	bm->calcMPredMort[guildcase][current_id] += (pred_mort);
 
+	/* Get the specific mort to be tracked - which involves knowing the stock */
+	switch(stock_type){
+	case horiz_only:
+		stock_id = bm->stock_struct[bm->current_box][guildcase] - 1;
+		break;
+	case vert_only:
+		stock_id = bm->v_stock_struct[relk][guildcase] - 1;
+		break;
+	case mixed_stock:
+		stock_id = (bm->stock_struct[bm->current_box][guildcase] - 1) +
+			(bm->v_stock_struct[relk][guildcase] - 1) * ((int)(bm->SP_prms[guildcase][hstockstruct_id]));
+		break;
+	default:
+		quit("No such stock structure case (%d) defined. Recode\n", stock_type);
+		break;
+	}
+
+	bm->calcTrackedMort[guildcase][chrt][stock_id][ongoing_id] += ((nat_mort + pred_mort) * bm->dt);
 
 	/**
 	if((bm->dayt > bm->checkstart) && ((guildcase == FMM_id) || (guildcase == FMN_id)) && bm->newweek){
@@ -1057,6 +1080,8 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 						}
 
 						bm->calcMnumPerPred[prey][guildcase][current_id] += (GRAZEinfo[sp] * biomass_correction);
+						bm->calcTrackedMort[prey][0][0][ongoing_id] += (GRAZEinfo[sp] * biomass_correction * bm->dt);
+
 					}
 
 					/**
@@ -1385,7 +1410,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
         step1 = 0, step2 = 0, KDENR_sp = 0, sumnzj1 = 0, sumnzj2 = 0, vertdistrib = 0, temp_sensitive_sp = 0, yoysum = 0,
         Ralpha_sp = 0, Rbeta_sp = 0, starting_num = 0, new_num = 0, sp_AgeSize = 0, mignum = 0, MigIndSpawn = 0, amt = 0,
         mignum_actual = 0, sp_AgeClassSize = 0, min_spawntemp_sp = 0, max_spawntemp_sp = 0, li_a = 0, li_b = 0,
-		wi = 0, w_on_a = 0, li = 0, Wgt = 0, mxs = 0, current_corr = 0, opt_temp = 0, Tscalar = 0;
+		wi = 0, w_on_a = 0, li = 0, Wgt = 0, mxs = 0, current_corr = 0, opt_temp = 0, Tscalar = 0, pHscalar = 0;
 
     int nvertsp = bm->K_num_vert_sp;
     int ncohorts = bm->K_num_cohorts;
@@ -1779,6 +1804,17 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                 }
 				*/
 
+                /* pH sensitivity */
+            	int pHsensitive_sp = (int) (bm->SP_prms[species][flagfecundsensitive_id]);
+            	if(pHsensitive_sp){
+            		// Inverse as assume declines as pH drops but that pHCorr will
+            		// be higher for vertebrates as their availability to predators
+            		// will be higher
+            		pHscalar = (1.0 / FunctGroupArray[species].pHCorr);
+            	} else {
+            		pHscalar = 1.0;
+            	}
+
                 /* Temperature effects */
                 if(temp_sensitive_sp){
 //                    if(sp_q10eff == 1){
@@ -1793,10 +1829,10 @@ value from vector have already corrected for the fact index starts at 0 not 1.
 						opt_temp = 15.0;
 					current_corr = H2Otemp - opt_temp;
 
-					if((FunctGroupArray[species].Tcorr * FunctGroupArray[species].pHCorr) < 1.0)
-						Tscalar = (FunctGroupArray[species].Tcorr * FunctGroupArray[species].pHCorr);
+					if((FunctGroupArray[species].Tcorr * pHscalar) < 1.0)
+						Tscalar = (FunctGroupArray[species].Tcorr * pHscalar);
 					else
-						Tscalar = 1.0 / (FunctGroupArray[species].Tcorr * FunctGroupArray[species].pHCorr);
+						Tscalar = 1.0 / (FunctGroupArray[species].Tcorr * pHscalar);
 
                     if((sp_q10eff == 1) && (current_corr < 0.0)){
 						temprec *= Tscalar;
@@ -1976,6 +2012,7 @@ value from vector have already corrected for the fact index starts at 0 not 1.
                     for(i=0; i<maxstock_id; i++){
                         yoysum += VERTembryo[species][i];
                         tot_yoy[species][i] = VERTembryo[species][i];
+						bm->calcTrackedMort[species][0][i][start_id] = VERTembryo[species][i];
                     }
                     fprintf(llogfp,"At %e species %s has %e YOY (biom = %e) which should arrive %d to %d (wrap? %d wrapold: %d)\n",
                         bm->dayt, bm->spNAME[species], yoysum, yoysum * (KWRR_sp+KWSR_sp) * bm->X_CN * mg_2_tonne, StartDay[species], EndDay[species], Wrap[species], WrapOld[species]);
@@ -3119,6 +3156,14 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 			for(cohort=0; cohort<bm->K_num_cohorts; cohort++){
 				for(k=0; k<maxstock; k++){
 					bm->calcNstartPerPred[sp][expect_id] += bm->agingVERT[sp][cohort][k][DEN_id];
+
+					/* Sort out the mortality estimates and initialise for next year */
+					bm->calcTrackedMort[sp][cohort][k][finalM_id] = bm->calcTrackedMort[sp][cohort][k][ongoing_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
+					bm->calcTrackedMort[sp][cohort][k][finalF_id] = bm->calcTrackedMort[sp][cohort][k][ongoingF_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
+					bm->calcTrackedMort[sp][cohort][k][ongoing_id] = 0.0;
+					bm->calcTrackedMort[sp][cohort][k][ongoingF_id] = 0.0;
+					if(cohort > 0)  // Recruits done in reproduction step
+						bm->calcTrackedMort[sp][cohort][k][start_id] = bm->agingVERT[sp][cohort][k][DEN_id];
 					//fprintf(llogfp, "bm->agingVERT[%d][%d][%d][DEN_id] = %e\n", sp, cohort, k, bm->agingVERT[sp][cohort][k][DEN_id]);
 				}
 			}

@@ -408,6 +408,10 @@ void WaterColumnBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double 
   int      guild = 0, guildcat = 0, cohort = 0, kij = 0,  predcase_sp = 0, active_sp = 0, flag_sp = 0,
       flagjuv_sp = 0, nf = 0, present_here = 0, spdem = 0, spplank = 0, spfish = 0, fished_chrt = 0,
       flagimposecatch = 0;
+  int stock_type = 0, stock_id = 0;
+  int diff = bm->wcnz - bm->boxes[bm->current_box].nz;
+  int relk = bm->current_layer + diff;
+
   double sp_scalar = 0.0, Wgt = 1.0;
 
   int      max_flux_id = -1;
@@ -612,6 +616,29 @@ EpibenthicBox().
                             VERTinfo[guild][cohort][RN_id], VERTinfo[guild][cohort][DEN_id],
                             bm->FishingResults, &Vmortality, &ProdDCchrt, maxdeep, totaldeep, nz);
 
+                        FunctGroupArray[guild].processProps[cohort].dead = Vmortality; // This used to be in the loop, but to no erroneous effect as it is an = not a +=
+                        bm->DetritusProd[WC][DCdet_id] += ProdDCchrt; // This differs to the original code, which added it with each fishery but that was a bug
+
+                        diff = bm->wcnz - bm->boxes[bm->current_box].nz;
+                        relk = bm->current_layer + diff;
+            			stock_type = (int)(bm->SP_prms[guild][stockstruct_type_id]);
+            			switch(stock_type){
+            			case horiz_only:
+            				stock_id = bm->stock_struct[bm->current_box][guild] - 1;
+            				break;
+            			case vert_only:
+            				stock_id = bm->v_stock_struct[relk][guild] - 1;
+            				break;
+            			case mixed_stock:
+            				stock_id = (bm->stock_struct[bm->current_box][guild] - 1) +
+            					(bm->v_stock_struct[relk][guild] - 1) * ((int)(bm->SP_prms[guild][hstockstruct_id]));
+            				break;
+            			default:
+            				quit("No such stock structure case (%d) defined. Recode\n", stock_type);
+            				break;
+            			}
+            			bm->calcTrackedMort[guild][cohort][stock_id][ongoingF_id] += (Vmortality * bm->dt);
+
                         for(nf=0; nf<bm->K_num_fisheries; nf++){
                             if(nf != recfish_id){
                                 guildcat = bm->SPtoCATid[guild];
@@ -627,10 +654,6 @@ EpibenthicBox().
 
                             bm->Discards[bm->current_box][guild][nf] += bm->FishingResults[nf][Discards_result_id];
                             bm->FCdiscard[guild][cohort] += bm->FishingResults[nf][DiscardsAtAge_result_id];
-
-                            // Possible bug - will be done bm->K_num_fisheries times. - done in original code.
-                            FunctGroupArray[guild].processProps[cohort].dead = Vmortality;
-                            bm->DetritusProd[WC][DCdet_id] += ProdDCchrt;
                         }
                     }
                 }
@@ -657,7 +680,6 @@ EpibenthicBox().
 
 						sp_scalar = 1 / (bm->dt * Wgt);
 						for(nf=0; nf<bm->K_num_fisheries; nf++){
-
 
 							bm->Discards[bm->current_box][guild][nf] += (bm->DependDiscardsTot[nf][guild][cohort] * bm->dt * bm->cell_vol);
 							if(guild < bm->K_num_vert_sp){
@@ -2317,6 +2339,7 @@ Diagnostic variables and ecological indicators
 		//fished_chrt = (FunctGroupArray[guild].numCohorts/2);
 		fished_chrt = 0;
         bm->calcFnum[guild][current_id] = dead[guild][fished_chrt];
+        bm->calcTrackedMort[guild][0][0][ongoingF_id] += (dead[guild][fished_chrt] * bm->dt);
 
 		/* For use in pseudo M estimate */
 		if(FunctGroupArray[guild].isPrey == TRUE){

@@ -282,6 +282,7 @@ double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_di
 
 /* Record output prototypes */
 void  writeMort(FILE *fid, MSEBoxModel *bm);
+void  writeSpecificMort(FILE *fid, MSEBoxModel *bm);
 void  writeMortPerPred(FILE *fid, MSEBoxModel *bm, FILE *llogfp);
 void  writeSSB(FILE *fid, MSEBoxModel *bm);
 void  Write_VirginBiom(MSEBoxModel *bm);
@@ -294,6 +295,7 @@ void  Write_AvgTcorr(FILE *fid, MSEBoxModel *bm);
 
 /* Output files */
 FILE * initMortEstFile(MSEBoxModel *bm);
+FILE * initSpecificMortEstFile(MSEBoxModel *bm);
 FILE * initMortPerPredEstFile(MSEBoxModel *bm);
 FILE * initVBiomFile(MSEBoxModel *bm);
 FILE * initVBiomFileReg(MSEBoxModel *bm);

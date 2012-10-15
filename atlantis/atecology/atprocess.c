@@ -499,6 +499,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 
 		for(i=0; i<nprey_id; i++){
 			nid = spPREYid[i];
+			nut_val_sensitive_sp = (int) (bm->SP_prms[nid][flagnutvaleffect_id]);
 			if ( nut_val_sensitive_sp ) {
 				pHscalar = FunctGroupArray[nid].pHCorr;
 			} else {
@@ -529,6 +530,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 
 			for(i=0; i<nprey_id; i++) {
 				nid = spPREYid[i];
+				nut_val_sensitive_sp = (int) (bm->SP_prms[nid][flagnutvaleffect_id]);
 				if ( nut_val_sensitive_sp ) {
 					pHscalar = FunctGroupArray[nid].pHCorr;
 				} else {
@@ -544,6 +546,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 
 			for(i=0; i<nprey_id; i++) {
 				nid = spPREYid[i];
+				nut_val_sensitive_sp = (int) (bm->SP_prms[nid][flagnutvaleffect_id]);
 				if ( nut_val_sensitive_sp ) {
 					pHscalar = FunctGroupArray[nid].pHCorr;
 				} else {
@@ -565,6 +568,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 
 		for(i=0; i<nprey_id; i++) {
 			nid = spPREYid[i];
+			nut_val_sensitive_sp = (int) (bm->SP_prms[nid][flagnutvaleffect_id]);
 			if ( nut_val_sensitive_sp ) {
 				pHscalar = FunctGroupArray[nid].pHCorr;
 			} else {
@@ -601,6 +605,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 
 		for(i=0; i<nprey_id; i++) {
 			nid = spPREYid[i];
+			nut_val_sensitive_sp = (int) (bm->SP_prms[nid][flagnutvaleffect_id]);
 			if ( nut_val_sensitive_sp ) {
 				pHscalar = FunctGroupArray[nid].pHCorr;
 			} else {
@@ -619,6 +624,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 
 		for(i=0; i<nprey_id; i++) {
 			nid = spPREYid[i];
+			nut_val_sensitive_sp = (int) (bm->SP_prms[nid][flagnutvaleffect_id]);
 			if ( nut_val_sensitive_sp ) {
 				pHscalar = FunctGroupArray[nid].pHCorr;
 			} else {
@@ -864,6 +870,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 {
 	double hN_sp = 0, hI_sp = 0, sp_grow = 0, scale_uptake = 0, uptakeNH = 0, uptakeNO = 0, uptakeSi = 0, uptakeFe = 0,
 		prop_daylight = 0;
+	double pH_lim = 1.0;
 	double mL_sp = bm->SP_prms[sp_id][mL_id] + mL_other;
 
     if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
@@ -886,12 +893,19 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 
 	hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].invertProps->KI, FunctGroupArray[sp_id].invertProps->SP_IRR, prop_daylight);
 
+	/* Calculate pH limitation  - leave out for now as captured through changed growth rates
+	k_pH = FunctGroupArray[sp_id].speciesParams[KpH_id];
+	pH_lim = pH / (k_pH + pH);
+	*/
+	pH_lim = 1.0;
+
 	//fprintf(llogfp, "hN_sp = %e, hI_sp= %e, eddy_strength = %e, bm->eddy_scale = %e\n",hN_sp, hI_sp, eddy_strength, bm->eddy_scale);
 	/* Calculate resulting growth */
 	if(!macro_producer)
-	    sp_grow = sp * FunctGroupArray[sp_id].invertProps->mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale;
+	    sp_grow = sp * FunctGroupArray[sp_id].invertProps->mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale * pH_lim;
 	else
-		sp_grow = sp * FunctGroupArray[sp_id].invertProps->mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale * min(1.0,max(0.0,(1.0 - sp / (SPmax * area_hab + small_num))));
+		sp_grow = sp * FunctGroupArray[sp_id].invertProps->mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale * pH_lim
+					* min(1.0,max(0.0,(1.0 - sp / (SPmax * area_hab + small_num))));
 
 	//*sp_growth = sp_grow;
 	FunctGroupArray[sp_id].processProps[0].growth = sp_grow;
@@ -1513,7 +1527,10 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 	int spawnupdate = 0, ageupdate = 0, i = 0, sp = 0, chrt = 0, flagSP = 0, species = 0, seperate_sp = 0,
 		done_something = 0, ij = 0, k = 0, n = 0, pid = 0, pred = 0;
 	double j_sp = 0, a_sp = 0, new_jratio = 0, old_jratio = 0, new_aratio = 0, old_aratio = 0, ratio_scalar = 0,
-		jtotsum = 0, atotsum = 0, biomass = 0;
+		jtotsum = 0, atotsum = 0, biomass = 0, chrt_biomass = 0;
+	double total_consumed = 0;
+	double total_start = 0;
+	double total_caught = 0;
 
 	for(sp=0; sp<K_num_inv_aging; sp++){
 		done_something = 0;
@@ -1689,24 +1706,43 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 
 			/* Calculate total biomass  - note want biomass as we are dealing with the biomass pool groups. */
 			biomass = 0;
+			total_consumed = 0;
+			total_caught = 0;
+			total_start = 0;
 	        for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
                 pid = FunctGroupArray[sp].totNTracers[n];
+                total_consumed += bm->calcTrackedMort[sp][n][0][ongoing_id];
+                total_caught += bm->calcTrackedMort[sp][n][0][ongoingF_id];
+				bm->calcTrackedMort[sp][n][0][ongoing_id] = 0.0;
+				bm->calcTrackedMort[sp][n][0][ongoingF_id] = 0.0;
+				total_start += bm->calcTrackedMort[sp][n][0][start_id];
+                bm->calcTrackedMort[sp][n][0][start_id] = 0.0;
+
+                chrt_biomass = 0.0;
 			    for (ij=0; ij<bm->nbox; ij++) {
 					// Loop through each pelagic layer
 					for (k=0; k<bm->boxes[ij].nz; k++) {
 		               biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+		               chrt_biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
 					}
 					// Loop through each sediment layer
  	                for(k=0; k<bm->boxes[ij].sm.nz; k++){
 						biomass +=  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
+						chrt_biomass += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
 					}
 					// Loop over epibenthic layer
- 	                if(FunctGroupArray[sp].habitatCoeffs[EPIFAUNA] > 0)
+ 	                if(FunctGroupArray[sp].habitatCoeffs[EPIFAUNA] > 0) {
  	                	biomass +=  bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+ 	                	chrt_biomass += bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+ 	                }
 				}
+	            bm->calcTrackedMort[sp][n][0][start_id] += chrt_biomass;
 			}
 			bm->calcNstart[sp][expect_id] = biomass;
 			bm->calcNstartPerPred[sp][expect_id] = biomass;
+			bm->calcTrackedMort[sp][n][k][finalM_id] = total_consumed / (total_start + small_num);
+			bm->calcTrackedMort[sp][n][k][finalF_id] = total_caught / (total_start + small_num);
+
 		}
 	}
 
@@ -1915,8 +1951,6 @@ void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxde
     guildcat = bm->SPtoCATid[guild];
     flag_sp = (int)(bm->SP_prms[guild][flag_id]);
 
-
-
     if(flag_sp && ((tracerValue > bm->min_pool) || flagimposecatch)){
 
 //        if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
@@ -1956,6 +1990,8 @@ void updateCatch(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, int maxde
     if(globalDead != NULL){
         *globalDead = *dead;
     }
+
+	bm->calcTrackedMort[guild][cohort][0][ongoingF_id] += (*dead * bm->dt);
 
 //	if((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)){
 //		fprintf(llogfp, "updateCatch outcomes: sp_id = %d, cohort = %d, FunctGroupArray[guild].processProps[cohort].dead = %.20e\n", guild, cohort, *dead);
