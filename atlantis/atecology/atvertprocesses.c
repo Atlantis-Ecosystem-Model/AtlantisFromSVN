@@ -599,7 +599,8 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 
 						initval_eaten = bm->VERT_PREYeaten[prey][preychrt];
 						step1 = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage] * bm->refuge_status[prey][boxin][preyage] * pHscalar;
-						if(step1 > 1.0)
+
+						if((!bm->flagasta) && (step1 > 1.0))
 							step1 = 1.0;
 
 						eatthis = step1 * (SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (bm->cell_vol + small_num);

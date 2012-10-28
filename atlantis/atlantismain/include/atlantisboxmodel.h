@@ -3388,6 +3388,8 @@ typedef struct
 	int		flag_fisheries_on;		 /**< flag indicating fisheries active */
 	/*@}*/
 
+	int		flagasta;  /**< flag to reverse a bug fix so Asta's long runs self consistent */
+
     /**@name
 	 * I/O file info for this model
 	 */
