@@ -94,6 +94,8 @@ void readRunParams(char *name, MSEBoxModel *bm)
 	readkeyprm_i(fp,"flag_skip_biol",&bm->flag_skip_biol);
 	readkeyprm_i(fp,"flag_skip_phys",&bm->flag_skip_phys);
 
+	readkeyprm_i(fp,"flagasta",&bm->flagasta);
+
 	if(!bm->flagecon_on)
 		warn("flagecon_on in %s set to zero - assume economics model disabled\n", name);
 
