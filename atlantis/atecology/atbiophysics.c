@@ -304,9 +304,6 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 			fprintf(bm->logFile, "DL = %.20e, DR = %.20e, k_IS = %.20e, layerSEDValue = %.20e\n", DL, DR, k_IS, layerSEDValue);
 		}
 
-		/* Water-column overloading of unused diagnostic  */
-		Y1[PercentDenitri_i] = Kd;
-
 		DepthBotm = -pBox->gridz[ij];
 		dz = pBox->dz[ij];
 
@@ -325,10 +322,12 @@ void Box_Light_Process(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 			derivative = max(pBox->swr * KI_avail * adfactor,KIOP_min);
 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].groupType == MICROPHTYBENTHOS || FunctGroupArray[sp].groupType == DINOFLAG || FunctGroupArray[sp].groupType
-						== LG_PHY || FunctGroupArray[sp].groupType == SM_PHY) {
-					KI_aint = derivative - Y1[FunctGroupArray[sp].Light_Adaptn_TracerID];
-					Y1[FunctGroupArray[sp].Light_Adaptn_TracerID] += KIOP_shift * KI_aint;
+				if(FunctGroupArray[guild].speciesParams[flag_id]){
+					if (FunctGroupArray[sp].groupType == MICROPHTYBENTHOS || FunctGroupArray[sp].groupType == DINOFLAG || FunctGroupArray[sp].groupType
+							== LG_PHY || FunctGroupArray[sp].groupType == SM_PHY) {
+						KI_aint = derivative - Y1[FunctGroupArray[sp].Light_Adaptn_TracerID];
+						Y1[FunctGroupArray[sp].Light_Adaptn_TracerID] += KIOP_shift * KI_aint;
+					}
 				}
 			}
 		}
