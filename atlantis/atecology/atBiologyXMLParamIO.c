@@ -645,17 +645,17 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 
 		//TODO: Check this - we might need to quit if there are not the right number of entries. It might be safer.
 		counter = Tchange_max_num * bm->wcnz;
-		if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "PhysicalChemical/Temperature_Effects", attributeGroup, no_checking, "vertTchange_mult", &vertTchange_multi, Vchange_max_num
+		if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "PhysicalChemical/Temperature_Effects", attributeGroup, no_checking, "vertTchange_mult", &vertTchange_multi, Tchange_max_num
 				* bm->wcnz) == FALSE) {
 
 			quit("Error: Unable to find parameter 'PhysicalChemical/Salinity_Effects/vertTchange_mult' in input file %s\n", fileName);
 		}
-		base = Vchange_max_num * bm->wcnz;
+		base = Tchange_max_num * bm->wcnz;
 		nset = counter / 1.0;
 		diff = fabs(base - nset);
 		if (diff > 0) {
 			quit("Incomplete set of entries for vertTchange_mult (says there are %e entries instead of %e = %d * %d (Vchange_num * wcnz)\n", nset, base,
-					Vchange_max_num, bm->wcnz);
+					Tchange_max_num, bm->wcnz);
 		}
 	}else{
 		Tchange_max_num = 0;
@@ -672,8 +672,8 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 			Schange = (double **) alloc2d(3, Schange_max_num);
 		Read_Change_DataXML(bm, fileName, attributeGroup, "Schange", Schange, Schange_max_num, no_checking);
 
-		if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "Salinity_Effects", attributeGroup, no_checking, "vertSchange_mult", &vertSchange_multi, Vchange_max_num
-					* bm->wcnz) == FALSE) {
+		if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "Salinity_Effects", attributeGroup, no_checking, "vertSchange_mult",
+					&vertSchange_multi, Schange_max_num * bm->wcnz) == FALSE) {
 			quit("Error: Unable to find parameter 'PhysicalChemical/Salinity_Effects/vertSchange_mult' in input file %s\n", fileName);
 		}
 		nset = counter / bm->wcnz;
