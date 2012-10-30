@@ -607,12 +607,13 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 				E2_sp = 0.0;
 			}
 
+
 			// TODO - get rid of this Temp in to test other change.
-			if (FunctGroupArray[guild].groupType == CEP) {
-				BB_scale = 0.0;
-			} else {
+			//if (FunctGroupArray[guild].groupType == CEP) {
+			//	BB_scale = 0.0;
+			//} else {
 				BB_scale = calculateBBScale(bm, llogfp, guild, boxLayerInfo);
-			}
+			//}
 
 			//TODO -  Get rid of the special case - will change output but differences should be small. - they are quite large
 			if (FunctGroupArray[guild].groupType == PWN) {
@@ -659,7 +660,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 #ifdef ORIGINAL_GROUP_ORDER
 			sp = groupEatOrder[preyID];
 			if(sp == -1)
-			continue;
+				continue;
 #else
 			sp = preyID;
 #endif
@@ -784,6 +785,9 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 
 			Primary_Production(bm, llogfp, guild, bm->flagmicro, one_nut_lim, 0, initialBiomass, boxLayerInfo->DIN, NH, NO, Si, Fe,
 					FunctGroupArray[guild].SP_IRR, FunctGroupArray[guild].speciesParams[E1_id], 0, 0, 0, &uptakeNO, &uptakeSi, &uptakeFe, &hN);
+
+			/* Zero out the mortality value so we can use generic rate of change equations later */
+			FunctGroupArray[guild].mortality[0] = 0.0;
 
 			/* Mixotrophic growth - modified from Stickney, Hood and Stoecker, 2000.
 			 The impact of mixotrophy on planktonic marine ecosystems. Ecol. Model. 125: 203-230.
@@ -1160,7 +1164,7 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 #ifdef ORIGINAL_GROUP_ORDER
 			sp = groupEatOrder[preyID];
 			if(sp == -1)
-			continue;
+				continue;
 #else
 			sp = preyID;
 #endif
@@ -1289,7 +1293,7 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 #ifdef ORIGINAL_GROUP_ORDER
 			sp = groupEatOrder[preyID];
 			if(sp == -1)
-			continue;
+				continue;
 #else
 			sp = preyID;
 #endif
