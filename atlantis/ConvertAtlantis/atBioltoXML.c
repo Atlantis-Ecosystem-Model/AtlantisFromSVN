@@ -2053,16 +2053,17 @@ void createMigrationXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc
 			"MigrateIOBox",
 			"^MigIOBox_",
 			"Proportion from each box in the model that exit when group migrates out of the model domain (default value will be 0.0 except for the few cells along the boundary where the group can flow out of the model. Juv stands for juveniles and ad for adults (treated seperately in the model so separate entries for them are given here)",
-			"", XML_TYPE_FLOATARRAY, bm->nbox, TRUE, InitMigrateIOBoxXML, MigrateIOBoxXMLFunction);
+			"", XML_TYPE_FLOATARRAY, bm->nbox, FALSE, InitMigrateIOBoxXML, MigrateIOBoxXMLFunction);
 	Parse_File(bm, fp, fileName, groupingNode, "MigrateReturn", "_Migrate_Return$",
-			"Day of year the functional group returns to the model domain. Array of size NUM_MIGRATIONS for each migrating group", "day", XML_TYPE_INTEGERARRAY, -1,
-			TRUE, InitMigrateXML, MigrateReturnXMLFunction);
+			"Day of year the functional group returns to the model domain. Array of size NUM_MIGRATIONS for each migrating group", "day",
+			XML_TYPE_INTEGERARRAY, -1,
+			FALSE, InitMigrateXML, MigrateReturnXMLFunction);
 	Parse_File(bm, fp, fileName, groupingNode, "MigratePeriod", "_Migrate_Period$",
-			"Period of time migrating group exits/enters over, Array of size NUM_MIGRATIONS for each migrating group", "days", XML_TYPE_INTEGERARRAY, -1, TRUE,
+			"Period of time migrating group exits/enters over, Array of size NUM_MIGRATIONS for each migrating group", "days", XML_TYPE_INTEGERARRAY, -1, FALSE,
 			InitMigrateXML, MigrateReturnXMLFunction);
 	Parse_File(bm, fp, fileName, groupingNode, "MigrateTime", "_Migrate_Time$",
 			"Day of year the functional group leaves to the model domain. Array of size NUM_MIGRATIONS for each migrating group", "day", XML_TYPE_INTEGERARRAY, -1,
-			TRUE, InitMigrateXML, MigrateReturnXMLFunction);
+			FALSE, InitMigrateXML, MigrateReturnXMLFunction);
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "k_migslow", "0 = all migrators leave at once, 1 = migrators leave gradually", "", XML_TYPE_BOOLEAN,"0");
 
@@ -2074,9 +2075,10 @@ void createMigrationXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc
 			"MigrateStockReturn",
 			"_ReturnStock$",
 			"Migration return stock - set value to the integer number identifying the stock the immigrating individuals enter. If set to 0 then the returning individuals will be spread uniformly across all stocks. Array of size NUM_MIGRATIONS for each migrating group.",
-			"", XML_TYPE_INTEGERARRAY, -1, TRUE, InitStockMigrateXML, MigrateReturnXMLFunction);
+			"", XML_TYPE_INTEGERARRAY, -1, FALSE, InitStockMigrateXML, MigrateReturnXMLFunction);
 	Parse_File(bm, fp, fileName, groupingNode, "MigrateProportionIncrease", "_FSMG$",
-			"Proportional increases in size while outside model domain. Array of size NUM_MIGRATIONS for each migrating group", "", XML_TYPE_INTEGERARRAY, -1, TRUE,
+			"Proportional increases in size while outside model domain. Array of size NUM_MIGRATIONS for each migrating group", "",
+			XML_TYPE_INTEGERARRAY, -1, FALSE,
 			InitMigrateXML, MigrateReturnXMLFunction);
 	Parse_File(
 			bm,
@@ -2086,22 +2088,23 @@ void createMigrationXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc
 			"MigrateSurvivorshipProportion",
 			"_FSM$",
 			"external/migration survivorship - proportion of migrating biomass that return to the model domain. Array of size NUM_MIGRATIONS for each migrating group",
-			"", XML_TYPE_INTEGERARRAY, -1, TRUE, InitMigrateXML, MigrateReturnXMLFunction);
+			"", XML_TYPE_INTEGERARRAY, -1, FALSE, InitMigrateXML, MigrateReturnXMLFunction);
 
 	Parse_File(bm, fp, fileName, groupingNode, "KMIG_DEN", "^KMIGa_[A-Z]{2,3}$",
-			"Numbers of each group that begin outside the model domain and must migrate in during the first year", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE,
+			"Numbers of each group that begin outside the model domain and must migrate in during the first year", "",
+			XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, FALSE,
 			Init_Vert_Species_Zero_ValuesXML, KMIGXMLFunction);
 
 	Parse_File(bm, fp, fileName, groupingNode, "KMIG_SN", "^KMIGa_.*sn$",
 			"Reserve weights for each age group that begin outside the model domain and must migrate in during the first year", "", XML_TYPE_FLOATARRAY,
-			bm->K_num_max_cohort, TRUE, Init_Vert_Species_Zero_ValuesXML, KMIGXMLFunction);
+			bm->K_num_max_cohort, FALSE, Init_Vert_Species_Zero_ValuesXML, KMIGXMLFunction);
 	Parse_File(bm, fp, fileName, groupingNode, "KMIG_RN", "^KMIGa_.*rn$",
 			"Structural weights for each age group that begin outside the model domain and must migrate in during the first year", "", XML_TYPE_FLOATARRAY,
-			bm->K_num_max_cohort, TRUE, Init_Vert_Species_Zero_ValuesXML, KMIGXMLFunction);
+			bm->K_num_max_cohort, FALSE, Init_Vert_Species_Zero_ValuesXML, KMIGXMLFunction);
 
 	Parse_File(bm, fp, fileName, groupingNode, "KMIG_INVERT", "^KMIGa_INVERT_",
 				"Invertebrate migration parameters - biomass beginning outside model domain", "", XML_TYPE_FLOATARRAY,
-				bm->K_num_max_cohort, TRUE, InitKMIGInvertXML, Species_Last_XMLFunction);
+				bm->K_num_max_cohort, FALSE, InitKMIGInvertXML, Species_Last_XMLFunction);
 
 }
 
