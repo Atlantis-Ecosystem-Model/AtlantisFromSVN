@@ -313,6 +313,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 	double *tracerArray;
 	int flag_sp, lim_case = one_nut_lim;
 	double uptakeNO, uptakeSi, uptakeFe, hN;
+	double mum = FunctGroupArray[guild].mum[0];
 
 	flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
 	if (flag_sp) {
@@ -339,8 +340,11 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 			if (FunctGroupArray[guild].groupType == LG_PHY || FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)
 				lim_case = bm->flagnut;
 
+			if(FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)
+				mum = mum * MB_wc;
+
 			Primary_Production(bm, llogfp, guild, bm->flagmicro, lim_case, 0, initialBiomass,
-					boxLayerInfo->DIN, NH, NO, Si, Fe, IRR, 1.0, 0, 0, 0, &uptakeNO, &uptakeSi, &uptakeFe, &hN);
+					boxLayerInfo->DIN, NH, NO, Si, Fe, IRR, mum, 1.0, 0, 0, 0, &uptakeNO, &uptakeSi, &uptakeFe, &hN);
 
 			/* Zero out the mortality value so we can use generic rate of change equations later */
 			FunctGroupArray[guild].mortality[0] = 0.0;
@@ -374,7 +378,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 					/* Nutrient limitation allows for N or Si limitation and calculate uptake of NO3, NH4
 					 */
 					Primary_Production(bm, llogfp, guild, bm->flagmicro, bm->flagnut, 0, initialBiomass,
-							boxLayerInfo->DIN, NH, NO, Si, Fe, IRR, 1.0, 0, 0, 0, &uptakeNO, &uptakeSi, &uptakeFe, &hN);
+							boxLayerInfo->DIN, NH, NO, Si, Fe, IRR, FunctGroupArray[guild].mum[0], 1.0, 0, 0, 0, &uptakeNO, &uptakeSi, &uptakeFe, &hN);
 
 					boxLayerInfo->NutsLost[habitatType][NH_id] += FunctGroupArray[guild].uptakeNH[cohort];
 					boxLayerInfo->NutsLost[habitatType][NO_id] += uptakeNO;
@@ -429,7 +433,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 							boxLayerInfo->DINs, NHs, NOs, boxLayerInfo->DIN, NH, NO, Si, Fe, IRR, 1.0,
 							FunctGroupArray[guild].speciesParams[mS_id] * boxLayerInfo->DIN, FunctGroupArray[guild].speciesParams[max_id], area_hab, &uptakeNO, &hN);
 				} else {
-					Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, initialBiomass, boxLayerInfo->DINs, NHs, NOs, Si, Fe, IRR, 1.0,
+					Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, initialBiomass, boxLayerInfo->DINs, NHs, NOs, Si, Fe, IRR, FunctGroupArray[guild].mum[0], 1.0,
 							FunctGroupArray[guild].speciesParams[mS_id] * boxLayerInfo->DIN, FunctGroupArray[guild].speciesParams[max_id], area_hab,
 							&uptakeNO, &uptakeSi, &uptakeFe, &hN);
 				}
@@ -452,7 +456,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 				NO = boxLayerInfo->localWCTracers[NO3_i];
 				area_hab = Get_Species_Area_Hab(bm, guild, 0);
 
-				Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, initialBiomass, boxLayerInfo->DIN, NH, NO, Si, Fe, IRR, 1.0,
+				Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, initialBiomass, boxLayerInfo->DIN, NH, NO, Si, Fe, IRR, FunctGroupArray[guild].mum[0], 1.0,
 						FunctGroupArray[guild].speciesParams[mS_id] * surf_stress, FunctGroupArray[guild].speciesParams[max_id], area_hab,
 						&uptakeNO, &uptakeSi, &uptakeFe, &hN);
 
@@ -784,7 +788,7 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			}
 
 			Primary_Production(bm, llogfp, guild, bm->flagmicro, one_nut_lim, 0, initialBiomass, boxLayerInfo->DIN, NH, NO, Si, Fe,
-					FunctGroupArray[guild].SP_IRR, FunctGroupArray[guild].speciesParams[E1_id], 0, 0, 0, &uptakeNO, &uptakeSi, &uptakeFe, &hN);
+					FunctGroupArray[guild].SP_IRR, FunctGroupArray[guild].mum[0], FunctGroupArray[guild].speciesParams[E1_id], 0, 0, 0, &uptakeNO, &uptakeSi, &uptakeFe, &hN);
 
 			/* Zero out the mortality value so we can use generic rate of change equations later */
 			FunctGroupArray[guild].mortality[0] = 0.0;

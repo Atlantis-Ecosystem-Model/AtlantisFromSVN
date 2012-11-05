@@ -285,7 +285,7 @@ void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo
 		double **spPREYinfo, double *avail_BB);
 
 void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, int macro_producer, double sp_biom,
-		double DIN, double NH, double NO, double Si, double Fe, double IRR, double E_sp, double mL_other, double SPmax, double area_hab,
+		double DIN, double NH, double NO, double Si, double Fe, double IRR, double mum, double E_sp, double mL_other, double SPmax, double area_hab,
 		double *spUptakeNO, double *spUptakeSi, double *spUptakeFe, double *sphN);
 void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int micro_case, int lim_case, int macro_producer,
 		double sp_biom, double sp_biom_sed, double sp_biom_epi,

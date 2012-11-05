@@ -809,7 +809,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, dou
  *
  */
 void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, int macro_producer, double sp_biom,
-		double DIN, double NH, double NO, double Si, double Fe, double IRR, double E_sp, double mL_other, double SPmax, double area_hab, double *spUptakeNO,
+		double DIN, double NH, double NO, double Si, double Fe, double IRR, double mum, double E_sp, double mL_other, double SPmax, double area_hab, double *spUptakeNO,
 		double *spUptakeSi, double *spUptakeFe, double *sphN) {
 
 	double hN_sp, hI_sp, sp_grow, scale_uptake, uptakeNH, uptakeNO, uptakeSi, uptakeFe;
@@ -844,9 +844,9 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	 */
 	/* Calculate resulting growth */
 	if (!macro_producer){
-		sp_grow = sp_biom * FunctGroupArray[sp_id].mum[0] * hN_sp * hI_sp * eddy_strength * bm->eddy_scale;
+		sp_grow = sp_biom * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale;
 	}else{
-		sp_grow = sp_biom * FunctGroupArray[sp_id].mum[0] * hN_sp * hI_sp * eddy_strength * bm->eddy_scale
+		sp_grow = sp_biom * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale
 				* min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num))));
 	}
 
@@ -902,7 +902,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	/* For dinoflagellates calculate maximum growth rate possible if nutrients non-limiting */
 	if (FunctGroupArray[sp_id].groupType == DINOFLAG)
 		//*sp_maxPhagotrophy = sp * (mum_sp / E_sp) * hI_sp * (1.0 - hN_sp);
-		FunctGroupArray[sp_id].maxPhagotrophy = sp_biom * (FunctGroupArray[sp_id].mum[0] / E_sp) * hI_sp * (1.0 - hN_sp);
+		FunctGroupArray[sp_id].maxPhagotrophy = sp_biom * (mum / E_sp) * hI_sp * (1.0 - hN_sp);
 	else
 		FunctGroupArray[sp_id].maxPhagotrophy = 0.0;
 
@@ -1200,17 +1200,16 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, double *localWCTracers, FILE *ll
 					sp_Age_Now = 1;
 					agechrt = cohort;
 				}
-
-
-				/**/
-				if (do_debug){
-					fprintf(llogfp, "Time %e - %s - sp_Spawn_Now = %d, spawnchrt = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, sp_Spawn_Now, spawnchrt);
-					fprintf(llogfp, "Time %e - %s - sp_Age_Now = %d, agechrt = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, sp_Age_Now, agechrt);
-				}
 				
 				if (!sp_Spawn_Now && !sp_Age_Now) {
 					/* Not spawning or aging now so don't do anything */
 					continue;
+				}
+
+
+				if (do_debug){
+					fprintf(llogfp, "Time %e - %s - sp_Spawn_Now = %d, spawnchrt = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, sp_Spawn_Now, spawnchrt);
+					fprintf(llogfp, "Time %e - %s - sp_Age_Now = %d, agechrt = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, sp_Age_Now, agechrt);
 				}
 
 				/* Find current active proportions */
@@ -1323,7 +1322,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, double *localWCTracers, FILE *ll
 					 if(do_debug){
 
 					 fprintf(llogfp,"Time: %e, box%d-%d biomterm: %e (adactive: %e adsp: %e), biomnewmat: %e (jactive: %e jsp: %e), agematadj: %e, dz: %e\n",
-					 bm->dayt, bm->current_box, bm->current_layer, biomass_terminal_class, ad_active, ad_sp, biomass_newly_mature, juv_active, juv_sp, age_mature_adjustment, bm->boxes[ij].dz[k] * bm->boxes[ij].area);
+					 bm->dayt, bm->current_box, bm->current_layer, biomass_terminal_class, ad_active, ad_sp,
 					 }
 					 */
 				}
