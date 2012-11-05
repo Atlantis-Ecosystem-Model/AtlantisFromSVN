@@ -76,7 +76,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "Group_Functioning_Flag", flag_id, "^flag(j[A-Z]{3}|[A-Z]{2,3})$", binary_check, 1.0, SP_TURNED_ON },
 		{ "Preferred_Location_Trend_Flag", flagdem_id, "^flagdem", binary_check, 1.0, SP_NOT_DET },
 		{"Flag_Planktivore", flagplankfish_id, "^flagplankfish", binary_check, 1.0, SP_VERTS },
-		{ "Flux_Threshhold", flux_thresh_id, "BBthresh$", no_checking, 1.0, SP_SED_BACT },
+		{ "Flux_Threshhold", flux_thresh_id, "^BBthresh$", no_checking, 1.0, SP_SED_BACT },
 		{ "Flux_Damp", flux_damp_id, "BBdamp$", no_checking, 1.0, SP_SED_BACT },
 
 		/** Reproduction parameters */
@@ -193,7 +193,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_LOW", low_id, "_low$", no_checking, 1.0, SP_SED_EP_FF },
 		{ "FLAG_MAX", max_id, "[A-Z]{2,3}max$", no_checking, 1.0, SP_BASAL },
 		{ "FLAG_SAT", sat_id, "_sat$", no_checking, 1.0, SP_SED_EP_FF },
-		{ "FLAG_THRESH", thresh_id, "[A-Z]{3}thresh$", no_checking, 1.0, SP_SED_EP_FF },
+		{ "FLAG_THRESH", thresh_id, "[A-Z]{2,3}thresh$", no_checking, 1.0, SP_SED_EP_FF },
 
 		/** Movement values */
 		{ "FLAG_DEPEND_MOVE", ddepend_move_id, "_ddepend_move$", integer_check, 1.0, SP_HORIZONATAL_MOVE },
