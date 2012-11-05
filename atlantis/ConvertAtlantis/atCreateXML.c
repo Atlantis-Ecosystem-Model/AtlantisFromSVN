@@ -872,10 +872,12 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 					speciesStr = varStr + strlen(paramStrings[paramID]);
 					break;
 
+	            case thresh_id:
+	            	if(strcmp(varStr, "BBthresh") == 0)
+	            		continue;
 				case low_id:
 				case max_id:
 				case sat_id:
-				case thresh_id:
 				case flux_thresh_id:
 				case flux_damp_id:
 					strcpy(strPtr, varStr);
