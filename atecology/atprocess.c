@@ -865,7 +865,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, int guild, int 
  *****************************************************************************/
 void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case,
 						int macro_producer, double sp, double DIN, double NH, double NO,
-						double Si, double Fe, double IRR, double E_sp,
+						double Si, double Fe, double IRR, double mum, double E_sp,
 						double mL_other, double SPmax, double area_hab)
 {
 	double hN_sp = 0, hI_sp = 0, sp_grow = 0, scale_uptake = 0, uptakeNH = 0, uptakeNO = 0, uptakeSi = 0, uptakeFe = 0,
@@ -879,7 +879,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 			macro_producer, sp, DIN, NH, NO, Si, Fe, FunctGroupArray[sp_id].invertProps->KN,
 			FunctGroupArray[sp_id].invertProps->KS, FunctGroupArray[sp_id].invertProps->KF,
 			FunctGroupArray[sp_id].invertProps->KI, IRR, FunctGroupArray[sp_id].invertProps->SP_IRR,
-			FunctGroupArray[sp_id].invertProps->mum, E_sp, FunctGroupArray[sp_id].invertProps->KLYS,
+			mum, E_sp, FunctGroupArray[sp_id].invertProps->KLYS,
 			mL_other, SPmax, area_hab, mL_sp);
 
 
@@ -902,9 +902,9 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	//fprintf(llogfp, "hN_sp = %e, hI_sp= %e, eddy_strength = %e, bm->eddy_scale = %e\n",hN_sp, hI_sp, eddy_strength, bm->eddy_scale);
 	/* Calculate resulting growth */
 	if(!macro_producer)
-	    sp_grow = sp * FunctGroupArray[sp_id].invertProps->mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale * pH_lim;
+	    sp_grow = sp * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale * pH_lim;
 	else
-		sp_grow = sp * FunctGroupArray[sp_id].invertProps->mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale * pH_lim
+		sp_grow = sp * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale * pH_lim
 					* min(1.0,max(0.0,(1.0 - sp / (SPmax * area_hab + small_num))));
 
 	//*sp_growth = sp_grow;
@@ -957,7 +957,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	/* For dinoflagellates calculate maximum growth rate possible if nutrients non-limiting */
 	if(sp_id == DFguild_id)
 		//*sp_maxPhagotrophy = sp * (mum_sp / E_sp) * hI_sp * (1.0 - hN_sp);
-		FunctGroupArray[sp_id].invertProps->maxPhagotrophy = sp * (FunctGroupArray[sp_id].invertProps->mum / E_sp) * hI_sp * (1.0 - hN_sp);
+		FunctGroupArray[sp_id].invertProps->maxPhagotrophy = sp * (mum / E_sp) * hI_sp * (1.0 - hN_sp);
 	else
 		//*sp_maxPhagotrophy = 0.0;
 		FunctGroupArray[sp_id].invertProps->maxPhagotrophy  = 0.0;
