@@ -117,6 +117,7 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 	double mL_sp;
 	double area_hab;
 	double FDL = 1.0;
+	double mum = FunctGroupArray[guild].invertProps->mum;
 
 	flag_sp = (int) (bm->SP_prms[guild][flag_id]);
 	if (flag_sp) {
@@ -149,8 +150,10 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 			if (FunctGroupArray[guild].invert_type == LG_PHY || guild == MBguild_id)
 				lim_case = bm->flagnut;
 
+			if(guild == MBguild_id)
+				mum = mum * MB_wc;
 			Primary_Production(bm, llogfp, guild, bm->flagmicro, lim_case, 0,
-					initialBiomass, bm->atEcologyModule->DIN, NH, NO, Si, Fe, IRR, 1.0, 0, 0, 0);
+					initialBiomass, bm->atEcologyModule->DIN, NH, NO, Si, Fe, IRR, mum, 1.0, 0, 0, 0);
 
 			bm->NutsLost[processType][NH_id]
 					+= FunctGroupArray[guild].invertProps->uptakeNH;
@@ -179,7 +182,7 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 				if (guild == MBguild_id) {
 					Primary_Production(bm, llogfp, guild, bm->flagmicro,
 							bm->flagnut, 0, initialBiomass, bm->atEcologyModule->DIN, NH, NO, Si,
-							Fe, IRR, 1.0, 0, 0, 0);
+							Fe, IRR, FunctGroupArray[guild].invertProps->mum, 1.0, 0, 0, 0);
 
 					bm->NutsLost[processType][NH_id]
 							+= FunctGroupArray[guild].invertProps->uptakeNH;
@@ -250,7 +253,7 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 					}
 				} else {
 					Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1,
-							initialBiomass, bm->atEcologyModule->DINs, NH, NO, 0, 0, IRR, 1.0,
+							initialBiomass, bm->atEcologyModule->DINs, NH, NO, 0, 0, IRR, FunctGroupArray[guild].invertProps->mum, 1.0,
 							FunctGroupArray[guild].invertProps->mS * bm->atEcologyModule->DIN,
 							FunctGroupArray[guild].invertProps->max, area_hab);
 				}
@@ -282,7 +285,7 @@ int PhytoPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 				NO = bm->atEcologyModule->localTracer[NO3_i];
 				area_hab = getAreaHab(bm, guild, 0);
 				Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1,
-						initialBiomass, bm->atEcologyModule->DIN, NH, NO, 0, 0, IRR, 1.0,
+						initialBiomass, bm->atEcologyModule->DIN, NH, NO, 0, 0, IRR, FunctGroupArray[guild].invertProps->mum, 1.0,
 						FunctGroupArray[guild].invertProps->mS * surf_stress,
 						FunctGroupArray[guild].invertProps->max, area_hab);
 
@@ -964,7 +967,7 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 
 			Primary_Production(bm, llogfp, guild, bm->flagmicro, one_nut_lim,
 					0, initialBiomass, bm->atEcologyModule->DIN, NH, NO, Si, Fe,
-					FunctGroupArray[guild].invertProps->SP_IRR,
+					FunctGroupArray[guild].invertProps->SP_IRR, FunctGroupArray[guild].invertProps->mum,
 					bm->SP_prms[guild][E1_id], 0, 0, 0);
 
 			/* Mixotrophic growth - modified from Stickney, Hood and Stoecker, 2000.
