@@ -399,20 +399,6 @@ values are read in and averaged or totalled ignoring depth structure.
 
             /* Epibenthic biomass data */
 
-//             if(bm->flagecosysassess){
-//                biolbiom[MAinv_id][b] += bm->epi[b][Macroalgae_N_i];
-//                biolbiom[SGinv_id][b] += bm->epi[b][Seagrass_N_i];
-//            }
-//
-//            biolbiom[BFSinv_id][b] += bm->epi[b][Filter_Shallow_N_i];
-//            biolbiom[BFFinv_id][b] += bm->epi[b][Filter_Other_N_i];
-//            biolbiom[BFDinv_id][b] += bm->epi[b][Filter_Deep_N_i];
-//            biolbiom[BGinv_id][b] += bm->epi[b][Benthic_grazer_N_i];
-//
-//            biolbiom[BMSinv_id][b] += bm->epi[b][Macrobenth_Shallow_N_i];
-//            biolbiom[BMLinv_id][b] += bm->epi[b][Megazoobenthos_N_i];
-//            biolbiom[BMDinv_id][b] += bm->epi[b][Macrobenth_Deep_N_i];
-
             if(bm->flagecosysassess){
             	biolbiom[MAinv_id][b] += bm->epi[b][FunctGroupArray[MAguild_id].totNTracers[0]];
             	for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
