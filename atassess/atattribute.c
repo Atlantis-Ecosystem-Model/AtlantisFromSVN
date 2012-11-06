@@ -123,7 +123,7 @@ void AtrributeValues(MSEBoxModel *bm, FILE *ofp)
 	for(b=0; b<bm->nfzones; b++){
 		charindx = 0;
 		for(sp=0; sp<bm->K_num_vert_sp; sp++){
-			if(bm->SP_prms[sp][isbird_id] > 1){
+			if(bm->SP_prms[sp][isbird_id] > 0){
 				/* Seabirds and penguins */
 				oldbaby[charindx][b][attrib_id] = stockinfo[sstocknums_id][sp][b][attrib_id]
 					* individVERTinfo[istocknums_id][0][sp][b][attrib_id];
@@ -304,50 +304,50 @@ mammal groups (mammals and birds) */
 						if(chrt < 2){
 							/* Get juvenile and newly fledged bird information */
 							/* Weights */
-							raw = biolVERTinfo[bstruct_id][SP_id][chrt][b] + biolVERTinfo[bres_id][SP_id][chrt][b];
+							raw = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
 							rawW = raw;
-							individVERTinfo[iweight_id][chrt][SP_id][z][attrib_id] += raw;
+							individVERTinfo[iweight_id][chrt][sp][z][attrib_id] += raw;
 
 							/* Numbers in stock */
-							raw = biolVERTinfo[bstocknums_id][SP_id][chrt][b];
+							raw = biolVERTinfo[bstocknums_id][sp][chrt][b];
 							rawN = raw;
-							individVERTinfo[istocknums_id][chrt][SP_id][z][attrib_id] += raw;
+							individVERTinfo[istocknums_id][chrt][sp][z][attrib_id] += raw;
 							if(chrt)
 								oldbaby[SPchar_id][z][attrib_id] += raw;
 
 							/* Numbers in catch*/
-							raw = biolVERTinfo[bcatchnums_id][SP_id][chrt][b];
-							individVERTinfo[icatchnums_id][0][SP_id][z][attrib_id] += raw;
+							raw = biolVERTinfo[bcatchnums_id][sp][chrt][b];
+							individVERTinfo[icatchnums_id][0][sp][z][attrib_id] += raw;
 
 							/* Biomass */
-							individVERTinfo[ibiomass_id][chrt][SP_id][z][attrib_id] += rawW * rawN / (bm->boxes[b].area + TINY);
+							individVERTinfo[ibiomass_id][chrt][sp][z][attrib_id] += rawW * rawN / (bm->boxes[b].area + TINY);
 
 							/* Discards */
-							raw = biolVERTinfo[bdiscards_id][SP_id][chrt][b];
-							individVERTinfo[idiscards_id][chrt][SP_id][z][attrib_id] += raw;
+							raw = biolVERTinfo[bdiscards_id][sp][chrt][b];
+							individVERTinfo[idiscards_id][chrt][sp][z][attrib_id] += raw;
 
 						} else {
 							/* Get Adult bird information */
 							/* Weights */
-							raw = biolVERTinfo[bstruct_id][SP_id][chrt][b] + biolVERTinfo[bres_id][SP_id][chrt][b];
+							raw = biolVERTinfo[bstruct_id][sp][chrt][b] + biolVERTinfo[bres_id][sp][chrt][b];
 							rawW = raw;
-							individVERTinfo[iweight_id][2][SP_id][z][attrib_id] += raw;
+							individVERTinfo[iweight_id][2][sp][z][attrib_id] += raw;
 
 							/* Numbers in stock */
-							raw = biolVERTinfo[bstocknums_id][SP_id][chrt][b];
+							raw = biolVERTinfo[bstocknums_id][sp][chrt][b];
 							rawN = raw;
-							individVERTinfo[istocknums_id][2][SP_id][z][attrib_id] += raw;
+							individVERTinfo[istocknums_id][2][sp][z][attrib_id] += raw;
 
 							/* Numbers in catch*/
-							raw = biolVERTinfo[bcatchnums_id][SP_id][chrt][b];
-							individVERTinfo[idiscards_id][2][SP_id][z][attrib_id] += raw;
+							raw = biolVERTinfo[bcatchnums_id][sp][chrt][b];
+							individVERTinfo[idiscards_id][2][sp][z][attrib_id] += raw;
 
 							/* Biomass */
-							individVERTinfo[ibiomass_id][2][SP_id][z][attrib_id] += rawW * rawN / (bm->boxes[b].area + TINY);
+							individVERTinfo[ibiomass_id][2][sp][z][attrib_id] += rawW * rawN / (bm->boxes[b].area + TINY);
 
 							/* Discards */
-							raw = biolVERTinfo[bdiscards_id][SP_id][chrt][b];
-							individVERTinfo[idiscards_id][2][SP_id][z][attrib_id] += raw;
+							raw = biolVERTinfo[bdiscards_id][sp][chrt][b];
+							individVERTinfo[idiscards_id][2][sp][z][attrib_id] += raw;
 						}
 					}
 				}
