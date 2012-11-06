@@ -364,6 +364,7 @@ int readFunctionalGroupInput(MSEBoxModel *bm, char *fileName, FILE *llogfp)
 			FunctGroupArray[i].invertProps->prodnDR = 0.0;
 			FunctGroupArray[i].invertProps->prodnDL = 0.0;
 			FunctGroupArray[i].invertProps->prodnDON = 0.0;
+			FunctGroupArray[i].invertProps->Light_Adaptn_TracerID = -1;
 
 		}
 
@@ -457,8 +458,8 @@ void assignTracerArrays(MSEBoxModel *bm)
 	FunctGroupArray[PSguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_PS_i;
 	FunctGroupArray[MBguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_MB_i;
 	FunctGroupArray[DFguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_DF_i;
-	FunctGroupArray[SGguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_SG_i;
-	FunctGroupArray[MAguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_MA_i;
+//	FunctGroupArray[SGguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_SG_i;
+//	FunctGroupArray[MAguild_id].invertProps->Light_Adaptn_TracerID = Light_Adaptn_MA_i;
 
 	FunctGroupArray[PLguild_id].invertProps->secondNutrientTracerIndex = Diatom_S_i;
 	FunctGroupArray[PLguild_id].invertProps->secondNutrient = X_SiN;
@@ -499,7 +500,7 @@ void assignTracerArrays(MSEBoxModel *bm)
     FunctGroupArray[DLsedguild_id].preyID = DLsedinv_id;
     FunctGroupArray[DRsedguild_id].preyID = DRsedinv_id;
     FunctGroupArray[DCsedguild_id].preyID = DCsedinv_id;
-    FunctGroupArray[MBguild_id].preyID = MBwcinv_id;
+    //FunctGroupArray[MBguild_id].preyID = MBwcinv_id;
 
     FunctGroupArray[PWNguild_id].spawnID = PWNspawn_id;
     FunctGroupArray[PWNguild_id].spawnID = PWNspawn_id;
