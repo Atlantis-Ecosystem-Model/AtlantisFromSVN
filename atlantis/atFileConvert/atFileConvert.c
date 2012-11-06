@@ -30,6 +30,7 @@
 
 char atConvertTag[] = "ATLANTIS_CONVERT_V1";
 static regmatch_t pmatch[32];
+static int checkForDuplicate(FILE *fp, char *key);
 
 int at_compileRegExpression(regex_t *regBuffer, char *str)
 {
@@ -118,6 +119,7 @@ void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct 
     char	*varStr;
 	long	commentFilePosition;
 	long	currentFilePosition;
+	long filePosition;
 
     /* Loop for all lines */
     fseek ( inputFP, 0L, 0 );
@@ -149,6 +151,17 @@ void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct 
 
 			// Get the first token in the line.
 			varStr = strtok ( tempBuf, seps );
+
+			/* Check to see if there is a duplicate */
+			/* Store the current file pointer */
+			filePosition = ftell(inputFP);
+			/* Check we don't have any duplicate entries */
+			set_keyprm_errfn(quiet);
+			if(checkForDuplicate(inputFP,varStr) > 0){
+				quit("Duplicate key found %s\n", varStr);
+				abort();
+			}
+			fseek(inputFP, filePosition, SEEK_SET);
 
 			if ( currentRegEx != -1 ){
 				// Check that this line stil matches the reg ex.
@@ -189,4 +202,49 @@ void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct 
 		fprintf ( outputFP, "TAG_END\n" );
 		currentRegEx = -1;
 	}
+}
+
+
+
+
+/** Skip forward from the current file position to
+  * the next line beginning with key, positioned at the character
+  * immediately after the key.
+  *
+  * @param fp pointer to stdio FILE structure.
+  * @param key keyname to locate in file.
+  * @return non-zero if successful.
+  */
+int checkForDuplicate(FILE *fp, char *key)
+{
+    int i;
+    int len = (int)strlen(key);
+    long fpos;
+    char *s;
+    char buf[MAXLINELEN];
+
+    do {
+		fpos = ftell(fp);
+		s = fgets(buf,MAXLINELEN,fp);
+
+		// If we have got to the end of the file return no find.
+		if( s==NULL)
+			return 0;
+
+		/* Truncate the string at the first space after the key length.
+		*/
+		for (i=len; s && i<((int)strlen(buf)); ++i)
+			if (isspace(buf[i])) {
+				buf[i]='\000';
+				break;
+		}
+	}
+    while( s && strcmp(key,buf) != 0 );
+
+
+    /* seek to character after key */
+    if( fseek(fp,fpos+len,0) < 0 )
+		return(0);
+
+    return(1);
 }
