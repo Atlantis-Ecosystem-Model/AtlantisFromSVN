@@ -696,6 +696,9 @@ void initBiology(MSEBoxModel *bm, FILE *llogfp)
 
 		bm->pSPeat[BGguild_id][prey] = pPREYBGi[prey];
 		setpSPVERTeat(bm, BGguild_id, prey, pPREYBGi);
+
+		bm->pSPeat[DFguild_id][prey] = pPREYDFi[prey];
+		setpSPVERTeat(bm, DFguild_id, prey, pPREYDFi);
 	}
 
 	/* Set up diet matrix */
@@ -2284,20 +2287,19 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 		fished_chrt = (int)(bm->SP_prms[sp][Age95pcntV_id]);
 		if(fished_chrt < (bm->K_num_cohorts/2))
 			fished_chrt = (bm->K_num_cohorts/2);
-
+			
 		/* For those that haven't migrated in yet */
 		/* Include any migration into the model after the model starts */
 		age_mat = (int)(bm->SP_prms[sp][age_mat_id]);
-
-		if( n < age_mat )
-			mid = 0;
-		else
-			mid = 1;
 
 		if(flag_sp){
 			vertebratesActive = TRUE;
 			for(n=0; n<ncohorts; n++){
 
+				if( n < age_mat )
+					mid = 0;
+				else
+					mid = 1;
 
 				sn = FunctGroupArray[sp].structNTracers[n];
 				rn = FunctGroupArray[sp].resNTracers[n];
@@ -2492,7 +2494,8 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 				if(FunctGroupArray[fgIndex].sp_geo_move == FALSE)
 					continue;
 
-				for(k=0; k<3; k++){
+
+				for(k=0; k<(int)(bm->SP_prms[fgIndex][num_migrate_id]); k++){
 					bm->totbiom[fgIndex] += MigrateIO[fgIndex][cohort][k][FSM_id] * Migration[fgIndex][k][cohort][DEN_id];
 				}
 			}
@@ -2636,7 +2639,7 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 							if(bm->boxes[ij].type != BOUNDARY){
 								stock_id = bm->stock_struct[ij][sp] - 1;
 								if(stock_id == ns){
-									bm->recruit_hdistrib[ij][sp] = (1.0 / (sumstock + small_num)) * bm->recruit_hdistrib[ij][sp];
+									bm->recruit_hdistrib[ij][sp] = reScaleValue * bm->recruit_hdistrib[ij][sp];
 								}
 							}
 						}
