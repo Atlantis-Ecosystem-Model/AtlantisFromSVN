@@ -218,6 +218,7 @@ double EconIndCalc(MSEBoxModel *bm, int nf, int ns, int econind_id, int ecolharv
 		else
 			ans = bm->ECON_INDprms[econind_id][ecolharvind_id][ecoefft_ind]
 				+ bm->ECON_INDprms[econind_id][ecolharvind_id][escale_ind] * val;
+		break;	/* Bug fix - missing break statement */
 	case asymptotic_curve:
 		e_b = bm->ECON_INDprms[econind_id][ecolharvind_id][ecoefft_ind];
 		e_m = bm->ECON_INDprms[econind_id][ecolharvind_id][escale_ind];
