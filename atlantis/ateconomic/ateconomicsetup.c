@@ -755,6 +755,13 @@ void initEconomic(MSEBoxModel *bm, FILE *llogfp)
 		fprintf(llogfp, "%s spconcern: %e\n", bm->spNAME[sp], bm->SP_prms[sp][spconcern_id]);
 	}
 	free(EconomicParamStructArray);
+
+
+	/* Initialise the tac reset values */
+	for(sp=0; sp<bm->K_num_fished_sp; sp++){
+		bm->SP_prms[sp][tac_resetnow_id] = 1;
+	}
+
 	return;
 }
 
