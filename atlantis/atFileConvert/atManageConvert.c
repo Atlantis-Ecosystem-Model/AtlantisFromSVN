@@ -128,7 +128,7 @@ int manage_convertFile ( char *inputFileName, char *outputFileName )
     }
 
 	// Convert the file
-    at_FCconvertInput ( inputFP, outputFP, ManageConvertArray, numManageParams, NULL);
+    at_FCconvertInput (inputFileName, inputFP, outputFP, ManageConvertArray, numManageParams, NULL);
 
 	fclose(inputFP);
 	fclose(outputFP);

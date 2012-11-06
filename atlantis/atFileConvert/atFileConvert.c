@@ -32,6 +32,8 @@ char atConvertTag[] = "ATLANTIS_CONVERT_V1";
 static regmatch_t pmatch[32];
 static int checkForDuplicate(FILE *fp, char *key);
 
+#define LINE_LENGTH 1024
+
 int at_compileRegExpression(regex_t *regBuffer, char *str)
 {
 	int returnValue;
@@ -112,10 +114,10 @@ void writeDatabaseOutput(FILE *inputFP, FILE *databaseOutput, long commentFilePo
 
 }
 
-void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct *convertRegEx, int numConvertRegEx, FILE *databaseOutput)
+void at_FCconvertInput ( char *fileName, FILE *inputFP, FILE *outputFP , FileConvertRegExStruct *convertRegEx, int numConvertRegEx, FILE *databaseOutput)
 {
-    int		buflen = 500, i, currentRegEx = -1;
-    char	ch,  buf[500], tempBuf[500], seps[] = " ,\t\n";
+    int		buflen = LINE_LENGTH, i, currentRegEx = -1;
+    char	ch,  buf[LINE_LENGTH], tempBuf[LINE_LENGTH], seps[] = " ,\t\n";
     char	*varStr;
 	long	commentFilePosition;
 	long	currentFilePosition;
@@ -175,10 +177,10 @@ void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct 
 
 				for ( i = 0 ;i < numConvertRegEx; i++ ){
 					if ( regexec ( & ( convertRegEx[i].regBuffer ), varStr, elementsof ( pmatch ), pmatch, 0 ) == 0 ){
+
 						// Write out the tag.
 						fprintf ( outputFP, "%s\n", convertRegEx[i].tag );
 						currentRegEx = i;
-
 						/* Write out the comments associated with this tag to the database output file */
 						if(databaseOutput != NULL)
 							writeDatabaseOutput(inputFP, databaseOutput, commentFilePosition, convertRegEx[i].tag);
