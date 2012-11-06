@@ -1491,6 +1491,8 @@ int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 					FunctGroupArray[guild].invertProps->sn, &avail_fishfood,
 					VERTinfo);
 			PREYinfo[availfish_id] = avail_fishfood;
+		}else{
+			PREYinfo[availfish_id] = 0;
 		}
 
 		if (guild == BMLguild_id)
