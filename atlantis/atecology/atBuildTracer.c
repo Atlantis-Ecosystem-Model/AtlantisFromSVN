@@ -156,6 +156,9 @@ void buildTracerArray(MSEBoxModel *bm)
 
 	/* work out the number of tracers that should be found */
 	size = bm->K_num_physiochem + 7 + 1;
+	
+	if((int)(bm->SP_prms[DFguild_id][flag_id]))
+		size ++;
 
 	for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
 		if(strcmp(FunctGroupArray[fgIndex].name, "")!=0){
@@ -182,7 +185,8 @@ void buildTracerArray(MSEBoxModel *bm)
 	addTracerToArray(&trnamelist, index++, "Light_Adaptn_MB", &Light_Adaptn_MB_i, 0, 0, 0);
 
 	//5
-   // addTracerToArray(&trnamelist, index++, "Light_Adaptn_DF", &Light_Adaptn_DF_i, 0, 0, 0);
+	if((int)(bm->SP_prms[DFguild_id][flag_id]))
+		addTracerToArray(&trnamelist, index++, "Light_Adaptn_DF", &Light_Adaptn_DF_i, 0, 0, 0);
 
     for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
         if(strcmp(FunctGroupArray[fgIndex].name, "")!=0){
