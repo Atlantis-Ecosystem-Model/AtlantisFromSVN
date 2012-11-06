@@ -259,7 +259,7 @@ prm_sp in the flag indicating whether assymetry assumed in the production model
 					* exp(BootResu[ipnt]);
 
 				fprintf(ofp,"Time: %e, Yr: %d, NewITData: %e, Catch-%s-%d: %e, yr_effort: %e, exp: %e, BootResu: %e\n",
-					bm->dayt, Yr, ITData[Yr], bm->spNAME[sp], age, bm->CatchRecord[Yr][sp][age][dataid], yr_effort, exp(BootResu[ipnt]), BootResu[ipnt]);
+					bm->dayt, Yr, ITData[Yr], bm->spNAME[sp], age, bm->CatchRecord[Yr][sp][age][dataid], yr_effort, (double)exp(BootResu[ipnt]), BootResu[ipnt]);
 
 			}
 		}
@@ -629,7 +629,7 @@ prm_sp in this case is natural mortality (M) for use in VPA calculations
 					* exp(BootResu[ipnt]);
 
 				fprintf(ofp,"Time: %e, Yr: %d, NewIData: %e, Catch-%s-%d: %e, yr_effort: %e, exp: %e, BootResu: %e\n",
-					bm->dayt, Yr, IData[Yr][age], bm->spNAME[sp], age, bm->CatchRecord[Yr][sp][age][dataid], yr_effort, exp(BootResu[ipnt]), BootResu[ipnt]);
+					bm->dayt, Yr, IData[Yr][age], bm->spNAME[sp], age, bm->CatchRecord[Yr][sp][age][dataid], yr_effort, (double)exp(BootResu[ipnt]), BootResu[ipnt]);
 
 			}
 		}
@@ -1634,8 +1634,7 @@ void CalcPercentile(double *EstToSort, double *SortedResults, int *SortRank, int
 Pseudo assessent for use when not using full assessment survey code, but still want harvest
 rules in dynamic effort model
 */
-void Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp)
-{
+void Psuedo_Estimate_Prm(MSEBoxModel *bm, int sp, FILE *ofp){
 	int na = 0, nc = 0, nyr = 0, not_done = 0, nf = 0, ij = 0, ny = 0, reset_yes = 0,
 		nreset1 = 0, nreset2 = 0, do_debug = 0, va50 = 0, va95 = 0, nageclass = 0,
 		nagemat = 0, nid = 0, counter = 0, tier = 0, update_date = 0, sp_AgeClassSize = 0;
