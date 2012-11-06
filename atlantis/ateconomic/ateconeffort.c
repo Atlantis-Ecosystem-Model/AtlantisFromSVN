@@ -259,6 +259,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 								DVprice = bm->SP_FISHERYprms[spp_id][nf][saleprice_id] * DVscale;
 							} else
 								DVprice = 0.0;
+
 							if(bm->OrigEconCalc){
 								/* CPUE based and put ntargets in as trip cost not born by one species individually, but have tax at
 							       species specific level 
@@ -376,7 +377,7 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 				}
 				/* Update new number of target groups */
 				bm->FISHERYprms[nf][ntargets_id] = ntarg;
-
+				
 				/** Check for targeting shifts **/
 				for(nt=0; nt<ntarg; nt++){
 					newtarg = tempTarget[nt];
@@ -394,10 +395,13 @@ void Annual_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 				for(sp=0; sp<bm->K_num_fished_sp; sp++){
 					found_it = 0;
 					for(nt=0; nt<ntarg; nt++){
-						if(tempTarget[nt] == sp)
+						if(tempTarget[nt] == sp){
 							found_it = 1;
+							break;
+						}
 					}
 					if(!found_it && (bm->SUBFISHERYtarget[nf][ns][sp] > 0)){
+
 						nid = bm->SPid[sp];
 						fprintf(llogfp,"Time: %e, %s subfleet %d switching away from %s\n",
 							bm->dayt, bm->fisheryNAME[nf], ns, bm->spNAME[nid]);
@@ -967,6 +971,7 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 		effort_correction = 0, check_time = 0, step1 = 0, ans = 0, ExpCatch = 0, ExpEffort = 0,
 		ExpExposure = 0, oldtotpi = 0, DVscale = 0, this_profit = 0, totppi = 0, TripCost = 0, 
 		calcTax = 0, DVprice = 0, potential_totppi = 0, stepE = 0;
+	double TripLength;
 
 	/* If no monthly effort plan skip ahead */
 	if(!bm->MultiPlanEffort)
@@ -1009,6 +1014,7 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 					TripCost = bm->SUBFLEET_ECONprms[nf][ns][pereffort_cost_ind_id];
 					down_time = bm->SUBFLEET_ECONprms[nf][ns][down_time_id];
 					max_month_effort = bm->month_scalar * (1 - down_time) * bm->SUBFLEET_ECONprms[nf][ns][nboat_id];
+					TripLength = bm->SUBFLEET_ECONprms[nf][ns][max_trip_length_id];
 
 					ntarg = (int)(bm->FISHERYprms[nf][ntargets_id]);
 					/* Determine of actual catch matching expected catch for targetted groups */
@@ -1134,8 +1140,8 @@ void Monthly_Effort_Schedule(MSEBoxModel *bm, FILE *llogfp)
 								}
 
 								if(do_debug){
-									fprintf(llogfp,"Time: %e MonthCheck %s %s ans: %e, ExpCatch: %e, price: %e, ExpEffort: %e, TripCost: %e, DVprice: %e, tax: %e (FixedMinTax: %e, tax_id: %e), ExpExposure: %e, ans %e \n",
-										bm->dayt, bm->fisheryNAME[nf], bm->spNAME[sp], ans, ExpCatch, bm->SP_FISHERYprms[spp_id][nf][saleprice_id], ExpEffort, TripCost, DVprice, calcTax, bm->SP_FISHERYprms[spp_id][nf][FixedMinTax_id], bm->SP_FISHERYprms[spp_id][nf][tax_id], ExpExposure, ans);
+									fprintf(llogfp,"Time: %e %s %s MonthCheck ans: %e, ExpCatch: %e, TripLength: %e price: %e, ExpEffort: %e, TripCost: %e, DVprice: %e, tax: %e (FixedMinTax_id: %e, tax_id: %e), ExpExposure: %e, ans %e \n",
+										bm->dayt, bm->fisheryNAME[nf], bm->spNAME[sp], ans, ExpCatch, TripLength, bm->SP_FISHERYprms[spp_id][nf][saleprice_id], ExpEffort, TripCost, DVprice, calcTax, bm->SP_FISHERYprms[spp_id][nf][FixedMinTax_id], bm->SP_FISHERYprms[spp_id][nf][tax_id], ExpExposure, ans);
 								}
 							
 								if(ans < 0)
@@ -1567,10 +1573,12 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 								if(flagfishhere){
 									FCweight += (bm->Speed_boat * bm->dt) / (bm->Port_distance[porti][ij] * Costscale + small_num);
 								}
+
 								//fprintf(llogfp,"Time: %e %s-%d port %d  FCweight: %e Costscale: %e Speed_boat: %e dt: %e Port_dist: %e (flagfishhere: %d, Port_Fishery: %d, port_start: %e, port_end: %e)\n",
 								//	bm->dayt, bm->fisheryNAME[nf], ns, porti, FCweight, Costscale, bm->Speed_boat, bm->dt, bm->Port_distance[porti][ij], flagfishhere, bm->Port_Fishery[nf][porti], bm->Port_info[porti][port_start_id], bm->Port_info[porti][port_end_id]);
 
 							}
+
 							FCweight *= bm->SUBFLEET_ECONprms[nf][ns][FCwgtscale_id];
 
 							/* Interpolate between planned effort locations and CPUE-based ones (so shift across
@@ -2230,6 +2238,7 @@ void Allocate_Final_Effort(MSEBoxModel *bm, FILE *llogfp)
 					do_debug = 1;
 				} else
 					do_debug = 0;
+
 
 				if(bm->FISHERYprms[nf][flageffortmodel_id] > rec_econ_model){
 					for(ns=0; ns<bm->FISHERYprms[nf][nsubfleets_id]; ns++){
