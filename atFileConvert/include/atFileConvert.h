@@ -25,7 +25,7 @@ typedef struct
 
 extern char atConvertTag[];
 
-void at_FCconvertInput ( FILE *inputFP, FILE *outputFP , FileConvertRegExStruct *convertRegEx, int numConvertRegEx, FILE *databaseOutput);
+void at_FCconvertInput (char *fileName, FILE *inputFP, FILE *outputFP , FileConvertRegExStruct *convertRegEx, int numConvertRegEx, FILE *databaseOutput);
 void at_FCaddConvertTag(FileConvertRegExStruct *paramStructArray, int *index, char *tag, char *regEx) ;
 
 int convertEcologyFile ( char *inputFileName, char *outputFileName );

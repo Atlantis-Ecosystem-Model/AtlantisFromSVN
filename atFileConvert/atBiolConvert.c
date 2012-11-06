@@ -248,7 +248,7 @@ int convertEcologyFile ( char *inputFileName, char *outputFileName )
 
 	// Convert the file.
 
-    at_FCconvertInput ( inputFP, outputFP, EcologyConvertArray, (numSpeciesParams + numEcologyParams), databaseOutput);
+    at_FCconvertInput ( inputFileName, inputFP, outputFP, EcologyConvertArray, (numSpeciesParams + numEcologyParams), databaseOutput);
 
 	if(databaseOutput != NULL)
 		fclose(databaseOutput);

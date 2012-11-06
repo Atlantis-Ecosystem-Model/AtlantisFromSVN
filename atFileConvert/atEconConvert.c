@@ -106,7 +106,7 @@ int econ_convertFile ( char *inputFileName, char *outputFileName )
     }
 
 	// Convert the file
-    at_FCconvertInput ( inputFP, outputFP, EconomicConvertArray, numEconomicParams, NULL);
+    at_FCconvertInput ( inputFileName, inputFP, outputFP, EconomicConvertArray, numEconomicParams, NULL);
 
 	fclose(inputFP);
 	fclose(outputFP);
