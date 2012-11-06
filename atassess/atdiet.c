@@ -473,7 +473,8 @@ vertebrate group and then the detritus groups. Note: for vertebrates there
 is a diet entry for adults and another for juveniles
 */
 {
-    int i = 0, j = 0, prey = 0, stage = 0, ix = 0;
+    int i = 0, j = 0, prey = 0, stage = 0;
+    double ix = 0;
 
 	/* Initialise */
 	for(i=0; i<bm->K_num_tot_assess; i++)
@@ -485,7 +486,8 @@ is a diet entry for adults and another for juveniles
 		prey = SPmappreyid[j]; // Get the guild.
 
 		if(j >= FPLeatj_id && j < DLpred_id){
-			ix = (j - FPLeatj_id) / 2;
+			ix = ((double)j - (double)FPLeatj_id) / 2.0;
+
 			if(ix - floor(ix) < 0.4 ){
 				/* So odd numbers idenitifed as difference = 0.5
 				   not set to 0.5 here incase of rounding error putting
