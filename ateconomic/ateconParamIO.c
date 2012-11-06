@@ -336,16 +336,18 @@ void QuotaAllocFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 			quit("QuotaAllocFunction - Failed to find a match for the species name %s, original parameter = %s\n", speciesStr, str);
 	}
 
+	if(speciesIndex >= bm->K_num_fished_sp)
+		quit("QuotaAllocFunction - species %s is not fished\n", bm->spNAME[speciesIndex]);
+
 	readArray(&values, bm->K_num_fisheries, valueStr, fp, no_checking, str);
+
 	for(i=0; i < bm->K_num_fisheries; i++){
 		bm->QuotaAlloc[i][index][speciesIndex][owned_id] = values[i];
-
-		//if(speciesIndex == FVD_id)
-		//	printf("%s by %s-%d = %e\n", bm->spNAME[speciesIndex], bm->fisheryNAME[i], index, bm->QuotaAlloc[i][index][speciesIndex][owned_id]);
 	}
 
 	// Free allocated memory
 	free(values);
+
 }
 
 /**
@@ -580,7 +582,10 @@ void TowTimeFunction(MSEBoxModel *bm, char *str, char *valueStr, FILE *fp)
 		strPtr = fisheryStr + strlen("TowTime");
 
 		// Right - now get the fisheryIndex.
-		fisheryIndex = getArrayIndex(bm->fisheryNAME, bm->K_num_fisheries, strPtr);
+		if(strcmp(strPtr, "recfish") == 0)
+			fisheryIndex = recfish_id;
+		else
+			fisheryIndex = getArrayIndex(bm->fisheryNAME, bm->K_num_fisheries, strPtr);
 		if(fisheryIndex == -1)
 			quit("TowTimeFunction - fishery Index not found %s, original parameter = %s\n", fisheryStr, str);
 
