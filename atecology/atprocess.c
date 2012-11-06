@@ -1441,8 +1441,8 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
         /* Spawning only */
 
             if(((spawned_biomass + biomass_existing_juv) > 0) || (newjuvbiomass > 0) || (biomass_newly_mature > 0)){
-                tempINVpopratio[sp][spawnchrt][spawnbiom_id] = (spawned_biomass + biomass_existing_juv) * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-                tempINVpopratio[sp][spawnchrt][newadult_id] = biomass_newly_mature * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                tempINVpopratio[sp][spawnchrt][spawnbiom_id] += (spawned_biomass + biomass_existing_juv) * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                tempINVpopratio[sp][spawnchrt][newadult_id] += biomass_newly_mature * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
                 tempINVpopratio[sp][spawnchrt][updatespawn_id] = 1;
             }
 
@@ -1450,7 +1450,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep,
         /* Aging only */
 
             if((biomass_newly_mature > 0) || (maturebiomass > 0)){
-                tempINVpopratio[sp][agechrt][newadult_id] = biomass_newly_mature * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+                tempINVpopratio[sp][agechrt][newadult_id] += biomass_newly_mature * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
                 tempINVpopratio[sp][agechrt][updateage_id] = 1;
             }
 
@@ -1764,90 +1764,102 @@ void Check_For_Spawning(MSEBoxModel *bm, FILE *llogfp)
 
 	/* Vertebrates */
 	for(sp=0; sp<bm->K_num_vert_sp; sp++){
-		sp_spawn_period = (int)(bm->SP_prms[sp][spawn_period_id]);
+		if((int)bm->SP_prms[sp][flag_id]){
+			sp_spawn_period = (int)(bm->SP_prms[sp][spawn_period_id]);
 
-		sp_spawn_now = 0;
-		wrap_spawn = 0;
-		sp_spawn_start = Spawn_Now[sp];
-		sp_spawn_end = sp_spawn_start + sp_spawn_period;
+			sp_spawn_now = 0;
+			wrap_spawn = 0;
+			sp_spawn_start = Spawn_Now[sp];
+			sp_spawn_end = sp_spawn_start + sp_spawn_period;
 
-		if(sp_spawn_end > 364){
-			sp_spawn_end -= 364;
-			wrap_spawn = 1;
+			if(sp_spawn_end > 364){
+				sp_spawn_end -= 364;
+				wrap_spawn = 1;
+			}
+
+			if(!wrap_spawn && ((bm->TofY >= sp_spawn_start) && (bm->TofY <= sp_spawn_end))){
+				sp_spawn_now = 1;
+			}
+
+			if(wrap_spawn && ((bm->TofY >= sp_spawn_start) || (bm->TofY <= sp_spawn_end))){
+				sp_spawn_now = 1;
+			}
+
+			bm->SP_prms[sp][spawn_now_id] = sp_spawn_now;
+		}else{
+			bm->SP_prms[sp][spawn_now_id] = 0;
 		}
-
-		if(!wrap_spawn && ((bm->TofY >= sp_spawn_start) && (bm->TofY <= sp_spawn_end))){
-			sp_spawn_now = 1;
-		}
-
-		if(wrap_spawn && ((bm->TofY >= sp_spawn_start) || (bm->TofY <= sp_spawn_end))){
-			sp_spawn_now = 1;
-		}
-
-		bm->SP_prms[sp][spawn_now_id] = sp_spawn_now;
 	}
 
 	/* Cephalopods */
 	sp = CEPguild_id;
-	seperate_sp = (int)(bm->SP_prms[sp][flagseperate_id]);
-	sp_spawn_period = (int)(bm->SP_prms[sp][spawn_period_id]);
-	spawnchrt = 0;
-	spawnguild = CEPspawn_id;
+	if((int)bm->SP_prms[sp][flag_id]){
+		seperate_sp = (int)(bm->SP_prms[sp][flagseperate_id]);
+		sp_spawn_period = (int)(bm->SP_prms[sp][spawn_period_id]);
+		spawnchrt = 0;
+		spawnguild = CEPspawn_id;
 
-	sp_spawn_now = 0;
-	if(!seperate_sp){
-		for(kij=0; kij<bm->K_num_invcohorts; kij++){
-			wrap_spawn = 0;
-			sp_spawn_start = Inv_Spawn_Now[CEPspawn_id][kij];
-			sp_spawn_end = sp_spawn_start + sp_spawn_period;
-			if(sp_spawn_end > 364){
-				sp_spawn_end -= 364;
-				wrap_spawn = 1;
-			}
+		sp_spawn_now = 0;
+		if(!seperate_sp){
+			for(kij=0; kij<bm->K_num_invcohorts; kij++){
+				wrap_spawn = 0;
+				sp_spawn_start = Inv_Spawn_Now[CEPspawn_id][kij];
+				sp_spawn_end = sp_spawn_start + sp_spawn_period;
+				if(sp_spawn_end > 364){
+					sp_spawn_end -= 364;
+					wrap_spawn = 1;
+				}
 
-			if(!wrap_spawn && ((bm->TofY > sp_spawn_start) && (bm->TofY <= sp_spawn_end))){
-				sp_spawn_now = 1;
-				spawnchrt = kij;
-			}
+				if(!wrap_spawn && ((bm->TofY > sp_spawn_start) && (bm->TofY <= sp_spawn_end))){
+					sp_spawn_now = 1;
+					spawnchrt = kij;
+				}
 
-			if(wrap_spawn && ((bm->TofY > sp_spawn_start) || (bm->TofY <= sp_spawn_end))){
-				sp_spawn_now = 1;
-				spawnchrt = kij;
+				if(wrap_spawn && ((bm->TofY > sp_spawn_start) || (bm->TofY <= sp_spawn_end))){
+					sp_spawn_now = 1;
+					spawnchrt = kij;
+				}
 			}
 		}
+		bm->SP_prms[sp][spawn_now_id] = sp_spawn_now;
+	}else{
+		bm->SP_prms[sp][spawn_now_id] = 0;
 	}
-	bm->SP_prms[sp][spawn_now_id] = sp_spawn_now;
 
 	/* Prawns */
 	sp = PWNguild_id;
-	seperate_sp = (int)(bm->SP_prms[sp][flagseperate_id]);
-	sp_spawn_period = (int)(bm->SP_prms[sp][spawn_period_id]);
-	spawnchrt = 0;
-	spawnguild = PWNspawn_id;
+	if((int)bm->SP_prms[sp][flag_id]){
+		seperate_sp = (int)(bm->SP_prms[sp][flagseperate_id]);
+		sp_spawn_period = (int)(bm->SP_prms[sp][spawn_period_id]);
+		spawnchrt = 0;
+		spawnguild = PWNspawn_id;
 
-	sp_spawn_now = 0;
-	if(!seperate_sp){
-		for(kij=0; kij<bm->K_num_invcohorts; kij++){
-			wrap_spawn = 0;
-			sp_spawn_start = Inv_Spawn_Now[PWNspawn_id][kij];
-			sp_spawn_end = sp_spawn_start + sp_spawn_period;
-			if(sp_spawn_end > 364){
-				sp_spawn_end -= 364;
-				wrap_spawn = 1;
-			}
+		sp_spawn_now = 0;
+		if(!seperate_sp){
+			for(kij=0; kij<bm->K_num_invcohorts; kij++){
+				wrap_spawn = 0;
+				sp_spawn_start = Inv_Spawn_Now[PWNspawn_id][kij];
+				sp_spawn_end = sp_spawn_start + sp_spawn_period;
+				if(sp_spawn_end > 364){
+					sp_spawn_end -= 364;
+					wrap_spawn = 1;
+				}
 
-			if(!wrap_spawn && ((bm->TofY > sp_spawn_start) && (bm->TofY <= sp_spawn_end))){
-				sp_spawn_now = 1;
-				spawnchrt = kij;
-			}
+				if(!wrap_spawn && ((bm->TofY > sp_spawn_start) && (bm->TofY <= sp_spawn_end))){
+					sp_spawn_now = 1;
+					spawnchrt = kij;
+				}
 
-			if(wrap_spawn && ((bm->TofY > sp_spawn_start) || (bm->TofY <= sp_spawn_end))){
-				sp_spawn_now = 1;
-				spawnchrt = kij;
+				if(wrap_spawn && ((bm->TofY > sp_spawn_start) || (bm->TofY <= sp_spawn_end))){
+					sp_spawn_now = 1;
+					spawnchrt = kij;
+				}
 			}
 		}
+		bm->SP_prms[sp][spawn_now_id] = sp_spawn_now;
+	}else{
+		bm->SP_prms[sp][spawn_now_id] = 0;
 	}
-	bm->SP_prms[sp][spawn_now_id] = sp_spawn_now;
 
 	return;
 }
