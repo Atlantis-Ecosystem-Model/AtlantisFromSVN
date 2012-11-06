@@ -928,7 +928,7 @@ void set_up_vvdistrib(MSEBoxModel *bm)
 			/* Invertebrate distribution - for those groups that are fished */
 			for(sp=bm->K_num_vert_sp; sp<bm->K_num_impacted_sp; sp++){
 
-				if((sp == CEPguild_id) || (sp == PWNguild_id) || (sp == ZLguild_id) || (sp == ZGguild_id)){
+				if (FunctGroupArray[sp].isMobile == TRUE) {
 					for(ij=0; ij<K_num_invageclass; ij++){
 						if(bm->boxes[b].type != BOUNDARY){
 							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0 / bm->boxes[b].nz;
@@ -1232,10 +1232,13 @@ FILE *checkLogFileSize(FILE *llogfp, MSEBoxModel *bm){
 
 	struct stat buffer;
 	FILE *fp;
+	char fileName[BMSLEN];
+
+	sprintf(fileName, "%s%s", bm->destFolder, bm->logFileName);
 
 	/* Might need to close the file and then open it after we have checked its size */
 	/* Check the size of the diff file. */
-	stat(bm->logFileName, &buffer);
+	stat(fileName, &buffer);
 	if (buffer.st_size > MAX_LOG_FILE_SIZE) {
 
 		fflush(llogfp);
@@ -1245,9 +1248,10 @@ FILE *checkLogFileSize(FILE *llogfp, MSEBoxModel *bm){
 
 		sprintf(bm->logFileName, "log%d.txt", bm->logFileIndex);
 
-		if( (fp=fopen(bm->logFileName,"w")) == NULL )
+		if( (fp=Util_fopen(bm, bm->logFileName,"w")) == NULL )
 			quit("initLogFile: Can't open %s\n",bm->logFileName);
 
+		bm->logFile = fp;
 		return fp;
 
 	}
@@ -1488,8 +1492,10 @@ int readkeyprm_darray_checked(FILE *fp, int entry_type, char *key, double **p, i
 		warn("No verification of size possible for %s\n", key);
 	}
 
-	if(!ans)
-		quit("\n");
+
+	if(!ans){
+		quit("readkeyprm_darray_checked. Key %s not found.\n", key);
+	}
 
 	switch(entry_type){
 	case no_checking:
@@ -1678,7 +1684,8 @@ void modelshutdown(MSEBoxModel *bm)
     i_free1d(bm->nsboxes_intense);
 
     d_free1d(bm->init_scalar);
-    d_free1d(bm->estBo);
+    if(bm->estBo)
+    	d_free1d(bm->estBo);
     d_free2d(bm->portindx);
     c_free2d(bm->portindxNAME);
 
@@ -2026,14 +2033,14 @@ int readArray(double **values, int size, char *valueStr, FILE *fp, int entry_typ
 				// not enough values - fill remainder with last value */
                 printf("readkeyprm_darray: Filling to end of array %s with last value, %f (thought the array should be %d long)\n", key, lastval, size);
                 for(; i<size; ++i)
-					(*values)[i] = lastval;
+					(*values)[i] = (double)lastval;
 				 break;
 			}
 		}
 		else {
 			// A single value was located, so populate the array */
 			(*values)[i] = val;
-			lastval = val;
+			lastval = (double)val;
 		}
 	}
 
