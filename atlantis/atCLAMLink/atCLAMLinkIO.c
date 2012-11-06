@@ -348,7 +348,6 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 
 					/* Read in the enable value */
 					readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, strategyNode, integer_check, "IsEnabled", &CLAMScenarioOptions[scenarioID].strategies[index].isEnabled);
-					printf("CLAMScenarioOptions[scenarioID].strategies[index].isEnabled = %d\n", CLAMScenarioOptions[scenarioID].strategies[index].isEnabled);
 
 					/* readin the lock out period - user will have specified in days but we want seconds */
 					readXMLValueInteger(ATLANTIS_ATTRIBUTE, 0, TRUE, strategyNode, integer_check, "StrategyLockoutPeriod", &numDays);
@@ -473,6 +472,11 @@ int Read_CLAM_Link_Params(MSEBoxModel *bm, char *fileName) {
 	/* Work out the start day */
 	bm->clamDay = CLAMStartDay;
 
+	/* Check that the CLAM will run after the assessment */
+	if(bm->tassess > bm->clamDay)
+		quit("Read_CLAM_Link_Params. You need to start the assessment module before the CLAM. Check the assessment start day in your assessment input file and the start day of the CLAM.\n");
+
+	/* Now check that the CLAM will run after the assessment module in the year */
 	return TRUE;
 }
 
