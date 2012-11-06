@@ -69,7 +69,7 @@ void assignPhysioChem(MSEBoxModel *bm, FILE *llogfp)
 {
 	int  i = 0;
 
-	bm->K_num_physiochem = 16;
+	bm->K_num_physiochem = 17;
 	if(bm->flagIsEstuary)
 		bm->K_num_physiochem++;
 
@@ -82,6 +82,7 @@ void assignPhysioChem(MSEBoxModel *bm, FILE *llogfp)
 	addPhyioChemTracer(bm, llogfp, i++, "DON", &DON_i, 0, 1, 0);
 	addPhyioChemTracer(bm, llogfp, i++, "MicroNut", &MicroNut_i, 0, 1, 1);
 	addPhyioChemTracer(bm, llogfp, i++, "Oxygen", &Oxygen_i, 0, 0, 0);
+	addPhyioChemTracer(bm, llogfp, i++, "pH", &pH_i, 0, 0, 0);
 	addPhyioChemTracer(bm, llogfp, i++, "Si", &Si_i, 0, 1, 0);
 	addPhyioChemTracer(bm, llogfp, i++, "Det_Si", &Det_Si_i, 0, 1, 0);
 	addPhyioChemTracer(bm, llogfp, i++, "Light", &Light_i, 0, 0, 0);
