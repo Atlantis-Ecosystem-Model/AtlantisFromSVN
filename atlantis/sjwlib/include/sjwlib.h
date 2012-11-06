@@ -74,6 +74,7 @@
 /* Prototypes */
 void	quit(char *format, ...);
 void	warn(char *format, ...);
+void 	quiet(char *format, ...);
 void	dspline(double *x, double *y, long n, int derivspec,
 		double start_deriv, double end_deriv, double *ydd);
 void	dsplint(double *xa, double *ya, double *ydd, long n, double x,
