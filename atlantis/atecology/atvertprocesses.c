@@ -893,8 +893,14 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 
 	/* Natural mortality (disease, starvation, implicit predation) */
 	opt_cond = (1.0+X_RS) * SN;
-	starving = mStarve * (Kthreshm * opt_cond - Wgt) / opt_cond;
-	if(starving < 0.0)
+
+	if(mStarve > 0){
+		starving = mStarve * (Kthreshm * opt_cond - Wgt) / opt_cond;
+	}else{
+		starving = 0;
+	}
+
+	if(starving <= 0.0)
 		starving = 0.0;
 	else{
 		starve_vert[guildcase][bm->current_box] = 1;
