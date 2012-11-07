@@ -170,7 +170,7 @@ void ParameterQ10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer,
 		Tcorr = 1.0;
 
 	/* Get pHCorr value - to apply to the nitrification - from Huesemann et al 2002 */
-	if(bm->flagmodelpH < 1)  // For now only assume want this with the pCO2 forced version
+	if(bm->flagmodelpH != disable_pH)  // For now only assume want this with the pCO2 forced version
 		pHCorr = -1.5 + 0.3 * current_PH;
 
 	/**
