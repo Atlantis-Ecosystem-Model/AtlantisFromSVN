@@ -822,6 +822,8 @@ find and replace everywhere
 #define nonlin_pH_id 2
 #define lin_pH_id 3
 
+#define disable_pH 2 // As use Calculated from pCO2 = 1 and read in from netcdf file = 0
+
 /* min and max ids for gape check */
 #define min_SN_id 0
 #define max_SN_id 1
