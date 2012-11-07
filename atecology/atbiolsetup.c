@@ -3996,6 +3996,8 @@ void boundary_check(MSEBoxModel *bm, FILE *llogfp)
  *****************************************************************************/
 void freeEcology(MSEBoxModel *bm)
 {
+	int b = 0;
+
 	printf("Freeing biology specific arrays\n");
 
 
@@ -4148,6 +4150,14 @@ void freeEcology(MSEBoxModel *bm)
 	d_free5d(LinearMortChange);
 	i_free3d(numMortChanges);
 
+	for(b = 0; b < bm->nbox; b++){
+		if(bm->boxes[b].pH_change){
+			d_free1d(bm->boxes[b].pH_change);
+		}
+		if(bm->boxes[b].last_pH){
+			d_free1d(bm->boxes[b].last_pH);
+		}
+	}
 
     if(verbose > 0)
         printf("freeEcology: freeing the ecology structured\n");
@@ -4414,7 +4424,7 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	int nvertsp = bm->K_num_vert_sp;
 	int ncohorts = bm->K_num_cohorts;
 	int nstock = bm->K_num_stocks_per_sp;
-	int i, ninvmig, ninvcohort, nummigsp, nprey;
+	int i, ninvmig, ninvcohort, nummigsp, nprey, b;
 
 	/* Indices needed to define array size */
 	i = 2*bm->K_num_vert_sp + K_num_prey;
@@ -4507,6 +4517,11 @@ void postLoadArrayAllocation(MSEBoxModel *bm)
 	preyamt = AllocInit2DArrayDouble(ncells, i, 0.0);
 	PREYinfo = (double *)d_alloc1d(nprey);
 	prop_mig = AllocInit3DArrayDouble(3,ncohorts,nvertsp, 0.0);
+
+	for(b = 0; b < bm->nbox; b++){
+		bm->boxes[b].last_pH = AllocInit1DArrayDouble(bm->wcnz, 0);
+		bm->boxes[b].pH_change = AllocInit1DArrayDouble(bm->wcnz, 0);
+	}
 
 	ratioA = (double *)d_alloc1d(bm->K_num_fisheries);
 	readytospawn = AllocInit1DArrayInt(nvertsp, 0);

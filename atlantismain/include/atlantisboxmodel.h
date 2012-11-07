@@ -3156,6 +3156,16 @@ typedef struct
 
 	ExportInfo *export;   /**< Export structure for linking to other models like EwE */
 
+	/**@name
+	 * pH related, so can modify behaviour based on pH changes.
+	 * Note current value in the layer is stored in pH_i tracer
+	 */
+	/*@{*/
+	double *pH_change;
+	double *last_pH;
+
+	/*@}*/
+
 } Box;
 
 

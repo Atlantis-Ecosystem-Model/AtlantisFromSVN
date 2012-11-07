@@ -682,6 +682,13 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 		Y1[pH_i] = ans_pH;
 		current_PH = ans_pH;
 
+		if(bm->dayt < 1.0){  // So its initialised
+			pBox->last_pH[bm->current_layer] = current_PH;
+		}
+
+		pBox->pH_change[bm->current_layer] = pBox->last_pH[bm->current_layer] - current_PH;
+		pBox->last_pH[bm->current_layer] = current_PH;
+
 		/* Update checked counter */
 		bm->checkedalready[pBox->n][clayer+flagmodel*bm->wcnz]++;
 	}
