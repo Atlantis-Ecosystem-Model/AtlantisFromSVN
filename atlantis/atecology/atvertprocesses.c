@@ -716,11 +716,13 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 			/* Habitat preferences */
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isCover == TRUE) {
-					sp_like = bm->HABITATlike[guildcase][stage][FunctGroupArray[sp].coverID];
+					//if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE) {
+						sp_like = bm->HABITATlike[guildcase][stage][FunctGroupArray[sp].coverID];
 
-					if (sp_like) {
-						cover += cover_info[FunctGroupArray[sp].coverID][boxin];
-					}
+						if (sp_like) {
+							cover += cover_info[FunctGroupArray[sp].coverID][boxin];
+						}
+					//}
 				}
 			}
 
@@ -831,14 +833,15 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 							if (!(_finite(fish_available))) {//|| ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))){
 								fprintf(
 										llogfp,
-										"pred: %s, availfish: %e (%e), chrtstage: %d, prey: %s, preychrt: %d, bm->cell_vol: %e, preySN: %e, preyRN: %e, preyDEN: %e, preyBiom: %e\n",
+										"pred: %s, availfish: %.20e (%e), chrtstage: %d, prey: %s, preychrt: %d, bm->cell_vol: %e, preySN: %.20e, preyRN: %.20e, preyDEN: %.20e, preyBiom: %.20e\n",
 										FunctGroupArray[guildcase].groupCode, fish_available, initavailfish, chrtstage, FunctGroupArray[prey].groupCode,
 										preychrt, bm->cell_vol, SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id],
 										((SP[prey][preychrt][SN_id] + SP[prey][preychrt][RN_id]) * SP[prey][preychrt][DEN_id] / (bm->cell_vol + small_num)));
 								fprintf(
 										llogfp,
-										"(%s-%d vs %s-%d) bm->pSPVERTeat[%d][%d][%d][%d]: %e, eatthis: %e, step1: %e (%e), pSTOCK[%d][%d][%d]: %e, refuge_status[%d][%d][%d]: %e\n",
-										FunctGroupArray[guildcase].groupCode, chrt, FunctGroupArray[prey].groupCode, preychrt, guildcase, prey, chrtstage,
+										"(%s-%d vs %s-%d) bm->pSPVERTeat[%s][%s][%d][%d]: %.20e, eatthis: %.20e, step1: %.20e (%.20e), pSTOCK[%d][%d][%d]: %.20e, refuge_status[%d][%d][%d]: %.20e\n",
+										FunctGroupArray[guildcase].groupCode, chrt, FunctGroupArray[prey].groupCode, preychrt,
+										FunctGroupArray[guildcase].groupCode, FunctGroupArray[prey].groupCode, chrtstage,
 										preyage, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage], eatthis, step1, initstep1, prey, preystock, preyage,
 										pSTOCK[prey][preystock][preyage], prey, boxin, preyage, bm->refuge_status[prey][boxin][preyage]);
 								assert((_finite(fish_available)));
@@ -853,7 +856,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 	(*availfish) = fish_available;
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-		fprintf(llogfp, "Avail_Fish outcomes: guildcase = %s, chrt = %d, fish_available = %.20e\n", code, chrt, fish_available);
+		fprintf(llogfp, "Avail_Fish outcomes: guildcase = %s, chrt = %d, fish_available = %.20e\n", FunctGroupArray[guildcase].groupCode, chrt, fish_available);
 	}
 
 	return;
@@ -2160,9 +2163,9 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 							tot_yoy[species][i] = VERTembryo[species][i];
 						}
 
-						fprintf(llogfp, "At %e species %s has %e YOY (biom = %e) which should arrive %d to %d (wrap? %d wrapold: %d)\n", bm->dayt,
-								FunctGroupArray[species].groupCode, yoysum, yoysum * (KWRR_sp + KWSR_sp) * bm->X_CN * mg_2_tonne, StartDay[species],
-								EndDay[species], Wrap[species], WrapOld[species]);
+//						fprintf(llogfp, "At %e species %s has %e YOY (biom = %e) which should arrive %d to %d (wrap? %d wrapold: %d)\n", bm->dayt,
+//								FunctGroupArray[species].groupCode, yoysum, yoysum * (KWRR_sp + KWSR_sp) * bm->X_CN * mg_2_tonne, StartDay[species],
+//								EndDay[species], Wrap[species], WrapOld[species]);
 
 						/* Update numbers to use for per pred calculations */
 						bm->calcNstartPerPred[species][hist_id] = bm->calcNstartPerPred[species][expect_id];
