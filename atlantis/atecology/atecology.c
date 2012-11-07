@@ -383,7 +383,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	/* Define pool, flux and flag names */
 	double wcFlux, wcFlux1, wcFlux2, wcFlux3, wcFishing;
 
-	int guild, cohort, kij, flag_sp, nf, present_here, spdem, fished_chrt, flagimposecatch, spplank, hab;
+	int guild, cohort, kij, flag_sp, nf, present_here, spdem, fished_chrt, flagimposecatch, spplank;
 
     double sp_scalar = 0.0, Wgt = 1.0;
 
@@ -1053,16 +1053,15 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 					bm->calcFnum[guild][current_id] += FunctGroupArray[guild].dead[cohort];
 
 					/* For use in pseudo M estimate */
-					bm->calcMnum[guild][current_id] += (FunctGroupArray[guild].mortality[cohort]);
+					bm->calcMnum[guild][current_id] += (FunctGroupArray[guild].mortality[cohort]
+					  + FunctGroupArray[guild].preyEaten[cohort][WC] + FunctGroupArray[guild].preyEaten[cohort][SED]
+					  + FunctGroupArray[guild].preyEaten[cohort][EPIFAUNA]);
+
 #ifdef BROKER_LINK_ENABLED
 					if(do_BrokerLinkage){
 						bm->calcMnum[guild][current_id] += bm->linkageInterface->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
 					}
 #endif
-
-					for(hab = wc_id; hab <= epi_id; hab++){
-						bm->calcMnum[guild][current_id] += (FunctGroupArray[guild].preyEaten[cohort][hab]);
-					}
 				}
 			}
 		}
@@ -1727,12 +1726,13 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 				/* For use in pseudo M estimate */
 
 				if (FunctGroupArray[guild].isDetritus == TRUE) {
-					bm->calcMnum[guild][current_id] += FunctGroupArray[guild].preyEaten[0][wc_id];
+					bm->calcMnum[guild][current_id] +=
+							(FunctGroupArray[guild].mortality[fished_chrt] + FunctGroupArray[guild].preyEaten[0][wc_id]);
 				} else {
 					hab = sed_id;
-					bm->calcMnum[guild][current_id] += FunctGroupArray[guild].preyEaten[0][hab];
+					bm->calcMnum[guild][current_id] +=
+							(FunctGroupArray[guild].mortality[fished_chrt]  + FunctGroupArray[guild].preyEaten[0][hab]);
 				}
-				bm->calcMnum[guild][current_id] += (FunctGroupArray[guild].mortality[fished_chrt]);
 #ifdef BROKER_LINK_ENABLED
 				if(do_BrokerLinkage){
 					bm->calcMnum[guild][current_id] += bm->linkageInterface->linkageSEDMortality[bm->current_box][bm->current_layer][guild][fished_chrt];
@@ -2542,13 +2542,10 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 
 			} else {
 				/* For use in pseudo M estimate */
-				if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
-
-					for (hab = wc_id; hab <= epi_id; hab++)
-						bm->calcMnum[guild][current_id] += FunctGroupArray[guild].preyEaten[0][hab];
-
-				}
-				bm->calcMnum[guild][current_id] += FunctGroupArray[guild].mortality[0];
+				bm->calcMnum[guild][current_id] += FunctGroupArray[guild].mortality[0]
+					+ ((FunctGroupArray[guild].habitatType == EPIFAUNA) * FunctGroupArray[guild].preyEaten[0][WC] )
+					+ ((FunctGroupArray[guild].habitatType == EPIFAUNA) * FunctGroupArray[guild].preyEaten[0][SED] )
+					+ ((FunctGroupArray[guild].habitatType == EPIFAUNA) * FunctGroupArray[guild].preyEaten[0][EPIFAUNA] );
 
 			}
 		}
