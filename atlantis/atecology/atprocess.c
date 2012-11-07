@@ -317,11 +317,12 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 		}
 
 		/**
-		if((strcmp(FunctGroupArray[predatorGuildID].groupCode, "BFD") == 0)  && prey_eat > 0 && FunctGroupArray[preyGuildID].isDetritus == FALSE){
-			fprintf(llogfp, "after %s - living_prey = %.20Le, plant_prey = %.20Le, prey_eat = %.20Le, prey_avail = %.20Le, biomass = %.20e, eatingInfo = %.20e\n",
-					FunctGroupArray[preyGuildID].groupCode, *living_prey, *plant_prey, prey_eat, prey_avail, spPREYinfo[preyGuildID][habitat], EATINGinfo[preyGuildID][habitat]);
+		if((strcmp(FunctGroupArray[predatorGuildID].groupCode, "CEP") == 0)  && prey_eat > 0 ){//&& FunctGroupArray[preyGuildID].isDetritus == FALSE){
+			fprintf(llogfp, "after %s - living_prey = %.20Le, plant_prey = %.20Le, prey_eat = %.20Le, prey_avail = %.20Le, labdet = %.20Le, refdet = %.20Le, biomass = %.20e, eatingInfo = %.20e\n",
+					FunctGroupArray[preyGuildID].groupCode, *living_prey, *plant_prey, prey_eat, prey_avail, *labdet, *refdet,
+					spPREYinfo[preyGuildID][habitat], EATINGinfo[preyGuildID][habitat]);
 		}
-		**/
+		*/
 	}
 }
 
@@ -731,6 +732,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, dou
 			* BB_scale;
 
 	FunctGroupArray[guild].GrazeLive[cohort] += SPgrazePB + SPgrazeBB;
+
 	bm->calcMLinearMort[guild][current_id] += (mL_SP * SP);
 	bm->calcMQuadMort[guild][current_id] += (mQ_SP * SP * SP);
 
@@ -918,11 +920,14 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	//if (sp_id == PLguild_id){
 		fprintf(
 			llogfp,
-			"Primary_Production outcomes: sp_id = %d, growth = %.20e, uptakeNH = %.20e, uptakeNO = %.20e, uptakeSi = %.20e, uptakeFe = %.20e, mortality = %.20e, lysis = %.20e, maxPhagotrophy = %.20e, hN_sp = %.20e\n",
-			sp_id, FunctGroupArray[sp_id].growth[0], FunctGroupArray[sp_id].uptakeNH[0], *spUptakeNO, *spUptakeSi, *spUptakeFe,
+			"Primary_Production outcomes: sp_id = %s, box%d-%d, growth = %.20e, uptakeNH = %.20e, uptakeNO = %.20e, uptakeSi = %.20e, uptakeFe = %.20e, mortality = %.20e, lysis = %.20e, maxPhagotrophy = %.20e, hN_sp = %.20e\n",
+			FunctGroupArray[sp_id].groupCode, bm->current_box, bm->current_layer, FunctGroupArray[sp_id].growth[0], FunctGroupArray[sp_id].uptakeNH[0], *spUptakeNO, *spUptakeSi, *spUptakeFe,
 			FunctGroupArray[sp_id].mortality[0], FunctGroupArray[sp_id].lysis[0], FunctGroupArray[sp_id].maxPhagotrophy,
 			*sphN);
 
+		fprintf(llogfp,"%s sp_grow: %e, sp: %e, mum: %e, hN_sp: %e, hI_sp: %e, eddy_strength: %e, eddy_scale: %e, min: %e",
+				FunctGroupArray[sp_id].groupCode, sp_grow, sp_biom, mum, hN_sp,
+					hI_sp, eddy_strength, bm->eddy_scale, min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num)))));
 	}
 
 	return;
