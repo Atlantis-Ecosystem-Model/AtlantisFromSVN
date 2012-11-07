@@ -355,14 +355,20 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		if (FunctGroupArray[guild].isVertebrate == TRUE)
 			FunctGroupArray[guild].groupAgeType = AGE_STRUCTURED;
 		else {
-			if (FunctGroupArray[guild].numCohorts > 1) {
-				if(FunctGroupArray[guild].numCohorts > 2){
-					quit("ERROR: Invertebrates cannot have more than 2 cohorts adult and juv\n");
+
+			/* Check for CREAM model */
+//			if(FunctGroupArray[guild].groupType == CEP || FunctGroupArray[guild].groupType == PWN){
+//				FunctGroupArray[guild].groupAgeType = AGE_STRUCTURED_BIOMASS;
+//			}else{
+				if (FunctGroupArray[guild].numCohorts > 1) {
+					if(FunctGroupArray[guild].numCohorts > 2){
+						quit("ERROR: Invertebrates cannot have more than 2 cohorts adult and juv\n");
+					}
+					FunctGroupArray[guild].groupAgeType = AGE_STRUCTURED_BIOMASS;
+				} else {
+					FunctGroupArray[guild].groupAgeType = BIOMASS;
 				}
-				FunctGroupArray[guild].groupAgeType = AGE_STRUCTURED_BIOMASS;
-			} else {
-				FunctGroupArray[guild].groupAgeType = BIOMASS;
-			}
+			//}
 		}
 	}
 
@@ -569,8 +575,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(3, bm->K_num_tot_sp, FunctGroupArray[i].numCohorts, 0.0);
 
 			/* Initialise invertebrate cohort sizes */
-			FunctGroupArray[i].INVpopratio = Util_Alloc_Init_2D_Double(FunctGroupArray[i].numCohorts, FunctGroupArray[i].numCohorts, 1.0
-					/ (FunctGroupArray[i].numCohorts));// + small_num));
+			FunctGroupArray[i].INVpopratio = Util_Alloc_Init_2D_Double(FunctGroupArray[i].numCohorts, FunctGroupArray[i].numCohorts, 1.0/((double)FunctGroupArray[i].numCohorts));
 			FunctGroupArray[i].tempINVpopratio = Util_Alloc_Init_2D_Double(invert_reprod_prm, FunctGroupArray[i].numCohorts, 0.0);
 			FunctGroupArray[i].SpawnNow = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0);
 			FunctGroupArray[i].AgeNow = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts, 0);
@@ -791,18 +796,12 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 //	eatIndex = 0;
 //	for(i = 0; i < bm->K_num_tot_sp; i++){
-//		if(FunctGroupArray[i].isOncePerDt == FALSE){
+//		//if(FunctGroupArray[i].isOncePerDt == FALSE){
 //			sedOrder[eatIndex] = i;
 //			wcOrder[eatIndex] = i;
+//			epiOrder[eatIndex] = i;
 //			eatIndex++;
-//		}
-//	}
-//	for(i = 0; i < bm->K_num_tot_sp; i++){
-//		if(FunctGroupArray[i].isOncePerDt == TRUE){
-//			sedOrder[eatIndex] = i;
-//			wcOrder[eatIndex] = i;
-//			eatIndex++;
-//		}
+//		//}
 //	}
 
 
