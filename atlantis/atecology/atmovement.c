@@ -217,7 +217,7 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		cdepth = 0,	totdenom = 0, min_temp_sp = 0, max_temp_sp = 0, maxstock = 0, orig_val = 0,
 		min_spawntemp_sp = 0, max_spawntemp_sp = 0, temp_effect = 0, flagprey = 0,
 		finalmig = 0, avgsn = 0, avgrn = 0, sumdiff = 0, dynsn = 0, dynrn = 0, nbox_spread = 0,
-		prop_range = 0, min_salt_sp = 0, max_salt_sp = 0, min_o2_sp = 0,
+		prop_range = 0, min_salt_sp = 0, max_salt_sp = 0, min_o2_sp = 0, amt_pH_change = 0,
 		current_enviro = 0, min_spawnsalt_sp = 0, max_spawnsalt_sp = 0, salt_effect = 0,
 		o2_effect = 0, contract_sp = 0;
 	int **counted;
@@ -812,17 +812,6 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			spmigrate = (int)(bm->SP_prms[sp][num_migrate_id]);
 
 			if(flag_sp){
-
-				/* Make parameter adjustments due to acidification */
-				flagcontract_sp = bm->SP_prms[sp][flagcontract_tol_id];
-				if( flagcontract_sp ) {
-					contract_sp = bm->SP_prms[sp][contract_tol_id];
-					min_temp_sp += contract_sp;
-					max_temp_sp -= contract_sp;
-					min_spawntemp_sp += contract_sp;
-					max_spawntemp_sp -= contract_sp;
-				}
-
 				/* For forage and density dependent movement determine ideal forage locations */
 				if(sp_ddepend_move > perscribed_move){
 
@@ -1167,6 +1156,15 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						/* Correct for any environmental constraintts */
 						if(enviro_depend){
 							for(k=0; k<bm->boxes[ij].nz; k++){
+								/* Make parameter adjustments due to acidification */
+								flagcontract_sp = bm->SP_prms[sp][flagcontract_tol_id];
+								if( flagcontract_sp ) {
+									amt_pH_change = bm->boxes[ij].pH_change[k];
+									contract_sp = bm->SP_prms[sp][contract_tol_id];
+									min_temp_sp += contract_sp * amt_pH_change;
+									max_temp_sp -= contract_sp * amt_pH_change;
+								}
+
 								if(bm->flagtempdepend){
 									current_enviro = bm->boxes[ij].tr[k][Temp_i];
 									if((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp)){
@@ -1609,6 +1607,14 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						bm->recruit_hdistrib[ij][sp] = 0.0;
 						if(bm->boxes[ij].type != BOUNDARY){
 							for(k=0; k<bm->boxes[ij].nz; k++){
+								/* Make parameter adjustments due to acidification */
+								flagcontract_sp = bm->SP_prms[sp][flagcontract_tol_id];
+								if( flagcontract_sp ) {
+									amt_pH_change = bm->boxes[ij].pH_change[k];
+									contract_sp = bm->SP_prms[sp][contract_tol_id];
+									min_spawntemp_sp += contract_sp * amt_pH_change;
+									max_spawntemp_sp -= contract_sp * amt_pH_change;
+								}
 
 								temp_effect = 1.0;
 								current_enviro = bm->boxes[ij].tr[k][Temp_i];
@@ -2083,7 +2089,8 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	double amt = 0, spSpeed = 0, sumnz1 = 0, sumnz2 = 0, current_enviro = 0, min_temp_sp = 0, max_temp_sp = 0,
 		min_spawntemp_sp = 0, max_spawntemp_sp = 0, migperiod = 0, FSM_sp = 0, FSMG_sp = 0, migtime = 0,
 		oldden = 0, migbiom = 0, migbiom_basic = 0, FSMG_grow = 0, origamt = 0, totamt = 0, min_o2_sp = 0,
-		min_salt_sp = 0, max_salt_sp = 0, min_spawnsalt_sp = 0, max_spawnsalt_sp = 0, contract_sp = 0;
+		min_salt_sp = 0, max_salt_sp = 0, min_spawnsalt_sp = 0, max_spawnsalt_sp = 0, contract_sp = 0,
+		amt_pH_change = 0;
 	double migtemp = 86400.0 / dt;
 	int maxdeep = bm->wcnz;
 	int qrt = bm->QofY;
@@ -2152,8 +2159,8 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				spSpeed = bm->SP_prms[sp][Speed_id];
 				min_temp_sp = bm->SP_prms[sp][min_move_temp_id];
 				max_temp_sp = bm->SP_prms[sp][max_move_temp_id];
-				min_spawntemp_sp = bm->SP_prms[sp][min_spawn_temp_id];
-				max_spawntemp_sp = bm->SP_prms[sp][max_spawn_temp_id];
+				min_spawntemp_sp = bm->SP_prms[sp][min_spawn_temp_id]; // Not used yet?
+				max_spawntemp_sp = bm->SP_prms[sp][max_spawn_temp_id]; // Not used yet?
 				min_salt_sp = bm->SP_prms[sp][min_move_salt_id];
 				max_salt_sp = bm->SP_prms[sp][max_move_salt_id];
 				min_spawnsalt_sp = bm->SP_prms[sp][min_spawn_salt_id];
@@ -2174,16 +2181,6 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					quit("No density- or forage- dependent movement for invertebrates yet, set ddepend_move flag to 0 or 1 for %s or set to 4 for no geographic movement\n", bm->spNAME[sp]);
 
 				if(flagsp){
-
-					/* Make parameter adjustments due to acidification */
-					flagcontract_sp = bm->SP_prms[sp][flagcontract_tol_id];
-					if( flagcontract_sp ) {
-						contract_sp = bm->SP_prms[sp][contract_tol_id];
-						min_temp_sp += contract_sp;
-						max_temp_sp -= contract_sp;
-						min_spawntemp_sp += contract_sp;
-						max_spawntemp_sp -= contract_sp;
-					}
 
 					totamt = 0;
 					/* Starting biomass check */
@@ -2296,6 +2293,15 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 						for(ij=0; ij<bm->nbox; ij++){
 							if(bm->boxes[ij].type != BOUNDARY){
+								/* Make parameter adjustments due to acidification */
+								flagcontract_sp = bm->SP_prms[sp][flagcontract_tol_id];
+								if( flagcontract_sp ) {
+									amt_pH_change = bm->boxes[ij].pH_change[0];
+									contract_sp = bm->SP_prms[sp][contract_tol_id];
+									min_temp_sp += contract_sp * amt_pH_change;
+									max_temp_sp -= contract_sp * amt_pH_change;
+								}
+
 								/* Prescribed movement */
 								if(qrt < 3)
 									newden[sp][cohort][0][ij] = bm->HowFar * (bm->distrib[ij][qrt+1][cohort][sp] - bm->distrib[ij][qrt][cohort][sp])
@@ -2489,6 +2495,18 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								/* Correct for any environmental constraintts */
 								if(enviro_depend){
 									for(k=0; k<bm->boxes[ij].nz; k++){
+
+										/* Make parameter adjustments due to acidification - for all but layer 0, as already done for that above */
+										if( k > 0 ){
+											flagcontract_sp = bm->SP_prms[sp][flagcontract_tol_id];
+											if( flagcontract_sp ) {
+												amt_pH_change = bm->boxes[ij].pH_change[k];
+												contract_sp = bm->SP_prms[sp][contract_tol_id];
+												min_temp_sp += contract_sp * amt_pH_change;
+												max_temp_sp -= contract_sp * amt_pH_change;
+											}
+										}
+
 										if(bm->flagtempdepend){
 											current_enviro = bm->boxes[ij].tr[k][Temp_i];
 											if((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp)){
