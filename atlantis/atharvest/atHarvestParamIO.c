@@ -513,7 +513,6 @@ void readFisheryScenarioFlags(MSEBoxModel *bm, char *fileName, xmlNodePtr rootno
 	Util_XML_Get_Value_Double(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "k_mismatch", &k_mismatch);
 
 	Util_XML_Read_Fishery_Param_Int(bm, fileName, attributeGroupNode, "FisheryTargetSpecies", binary_check, bm->FISHERYtarget, bm->K_num_tot_sp);
-	//Util_XML_Read_Fishery_Param_Int(bm, fileName, attributeGroupNode, "FisheryTargetSpecies", binary_check, bm->FISHERYtarget, bm->K_num_tot_sp);
 
 	readFisheryAgeDistrubutionXML(bm, fileName, attributeGroupNode, "CatchAgeDistributions", proportion_check, bm->CatchTS_agedistrib);
 
