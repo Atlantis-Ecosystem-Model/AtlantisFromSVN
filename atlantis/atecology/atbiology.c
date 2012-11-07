@@ -845,9 +845,9 @@ static void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *loc
 		}else{
 			localWCTracers[i] = bm->boxes[bm->current_box].tr[bm->current_layer][i];
 		}
-
+		
 //		if(localWCTracers[i] > 0)
-//			fprintf(bm->logFile, "box: %d, layer: %d, %s - bm->atEcologyModule->localTracer[i] = %.20e, fluxFlag = %d\n",bm->current_box, bm->current_layer, Varname[i], localWCTracers[i], Fluxflag[i]);
+//			fprintf(bm->logFile, "box: %d, layer: %d, %s - bm->atEcologyModule->localTracer[%d] = %.20e, fluxFlag = %d\n",bm->current_box, bm->current_layer, Varname[i], i, localWCTracers[i], Fluxflag[i]);
 
 
 //		if (localWCTracers[i] < 0) {
