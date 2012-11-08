@@ -208,10 +208,6 @@ void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp) {
 			if (bm->totOldEffort[nf] < 0)
 				bm->totOldEffort[nf] = 0;
 
-			for (b = 0; b < bm->nbox; b++) {
-				fprintf(llogfp, "bm->Effort[%d][%d] = %.20e\n", b, nf, bm->Effort[b][nf]);
-			}
-
 		}
 	}
 }
