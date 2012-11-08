@@ -187,7 +187,7 @@ void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm) {
 	long start[3];
 	long count[3];
 
-	int n, b, k, kdiff;
+	int sizen, b, k, kdiff;
 
 	if (verbose > 0)
 		fprintf(stderr, "Entering writeBMSummaryData\n");
@@ -274,8 +274,8 @@ void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm) {
 			vid = ncvarid(fid, bm->tinfo[i].name);
 
 			/* Check double compatibility */
-			if ((n = ncvarsize(fid, vid)) != sizeof(doubleINPUT))
-				quit("writeBMSummaryData: %s has %d bytes per value in file, code compiled with %d\n", bm->tinfo[i].name, n, sizeof(doubleINPUT));
+			if ((sizen = ncvarsize(fid, vid)) != sizeof(doubleINPUT))
+				quit("writeBMSummaryData: %s has %d bytes per value in file, code compiled with %d\n", bm->tinfo[i].name, sizen, sizeof(doubleINPUT));
 
 			/* Check to see if chlorophyll */
 			if (strcmp(bm->tinfo[i].name, "Chl_a") == 0) {
@@ -292,9 +292,12 @@ void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm) {
 
 			} else {
 
+				for (b = 0; b < bm->nbox; b++) {
+					val[b] = 0.0;
+				}
 				/* Check to see if water column variable or vertebrate
 				 summary variable (which are set with inwc and insed == 0) */
-				if (bm->tinfo[n].inwc || (!bm->tinfo[n].inwc && !bm->tinfo[n].insed)) {
+				if (bm->tinfo[i].inwc || (!bm->tinfo[i].inwc && !bm->tinfo[i].insed)) {
 					/* Get water column data from model storage */
 					for (b = 0; b < bm->nbox; b++) {
 						val[b] = 0.0;
@@ -304,7 +307,7 @@ void writeBMSummaryData(int fid, int dump, MSEBoxModel *bm) {
 					}
 				}
 
-				if (bm->tinfo[n].insed) {
+				if (bm->tinfo[i].insed) {
 					/* Get sediment data from model storage */
 					for (b = 0; b < bm->nbox; b++) {
 						for (k = 0; k < bm->sednz; k++) {
