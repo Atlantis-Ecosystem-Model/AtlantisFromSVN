@@ -555,14 +555,6 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
-	for (i = 0; i < POP_max_num_changes; i++) {
-		for (b = 0; b < bm->K_num_ports; b++) {
-			bm->POPchange[b][i][start_id] = 0;
-			bm->POPchange[b][i][period_id] = 1;
-			bm->POPchange[b][i][mult_id] = 1;
-		}
-	}
-
 	/* Get discard co-occuring ids if needed */
 	need_discard = 0;
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
