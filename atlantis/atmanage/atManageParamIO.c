@@ -466,7 +466,6 @@ void readPopulationChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent,
 			bm->POPchange[index][b][paramID] = values[b];
 
 		free(values);
-
 	}
 	free(nodeName);
 }
@@ -870,7 +869,7 @@ void readEffortChangedXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) 
 void readManagementChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
 	xmlNodePtr groupingNode, childGroupingNode;
-	int POP_changes, i;
+	int POP_changes, i, b;
 
 	groupingNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Management_Changes");
 	if (groupingNode == NULL)
@@ -898,6 +897,14 @@ void readManagementChangeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 		POP_max_num_changes = POP_changes + 1;
 
 	bm->POPchange = (double ***) alloc3d(3, POP_max_num_changes, bm->K_num_ports);
+
+	for (i = 0; i < POP_max_num_changes; i++) {
+		for (b = 0; b < bm->K_num_ports; b++) {
+			bm->POPchange[b][i][start_id] = 0;
+			bm->POPchange[b][i][period_id] = 1;
+			bm->POPchange[b][i][mult_id] = 1;
+		}
+	}
 
 	readPopulationChangeXML(bm, fileName, childGroupingNode, "PortPopulationChangeStart", start_id);
 	readPopulationChangeXML(bm, fileName, childGroupingNode, "PortPopulationChangePeriod", period_id);
