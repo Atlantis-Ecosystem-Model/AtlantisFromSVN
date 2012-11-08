@@ -1558,7 +1558,7 @@ FILE * initLogFile(MSEBoxModel *bm) {
 	fprintf(fp, "# Key to indices used in Atlantis, which may appear in logged errors here:\n");
 
 	/* Write out the group code and name. */
-	fprintf(fp, "# group   name\n");
+	//fprintf(fp, "# group   name\n");
 	for(index = 0; index < bm->K_num_tot_sp; index++){
 		fprintf(fp, "# %s     %s\n", FunctGroupArray[index].groupCode, FunctGroupArray[index].fullName);
 	}
