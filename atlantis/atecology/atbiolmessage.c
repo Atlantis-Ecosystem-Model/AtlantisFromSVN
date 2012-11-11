@@ -801,13 +801,7 @@ static FILE * Init_VirginBiom_File(MSEBoxModel *bm) {
 
 		if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (FunctGroupArray[sp].isDetritus == TRUE
 				|| (FunctGroupArray[sp].isDetritus == FALSE && (int) (FunctGroupArray[sp].speciesParams[flag_id]))))) {
-			//if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == BIOMASS){
 				fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
-//			}else{
-//				for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
-//					fprintf(fid, " %s-%d", FunctGroupArray[sp].groupCode, n);
-//				}
-//			}
 		}
 	}
 	/* Relative values */
@@ -849,13 +843,7 @@ static void Write_VirginBiomass(FILE *fid, MSEBoxModel *bm) {
 	for (sp = 0; sp < bm->K_num_tot_sp + 1; sp++) {
 		if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (FunctGroupArray[sp].isDetritus == TRUE
 				|| (FunctGroupArray[sp].isDetritus == FALSE && (int) (FunctGroupArray[sp].speciesParams[flag_id]))))) {
-			//if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == BIOMASS){
 				fprintf(fid, " %f", bm->totfishpop[sp] * bm->X_CN * mg_2_tonne);
-//			}else{
-//				for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
-//					fprintf(fid, " %f", bm->totagepop[sp][n] * bm->X_CN * mg_2_tonne);
-//				}
-//			}
 		}
 	}
 
