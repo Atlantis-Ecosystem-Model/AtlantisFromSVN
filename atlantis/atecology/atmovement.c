@@ -781,10 +781,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
                         if(k_migslow == 1){
 							if(MigrateIO[sp][pid][ij][Period_id] > migtemp ){
 								if(bm->TofY < MigrateBack[ij][pid][sp]){
-									migtime2 = 1.0 / (1.0 + (MigrateIO[sp][pid][ij][Period_id] - (365.0 + bm->TofY - MigrateBack[ij][pid][sp]) - 1/migtemp) * migtemp);
+									migtime2 = 1.0 / (1.0 + (MigrateIO[sp][pid][ij][Period_id] - (365.0 + bm->DayInYear - MigrateBack[ij][pid][sp]) - 1/migtemp) * migtemp);
 
 								}else{
-									migtime2 = 1.0 / (1.0 + (MigrateIO[sp][pid][ij][Period_id] - (bm->TofY - MigrateBack[ij][pid][sp]) - 1/migtemp) * migtemp);
+									migtime2 = 1.0 / (1.0 + (MigrateIO[sp][pid][ij][Period_id] - (bm->DayInYear - MigrateBack[ij][pid][sp]) - 1/migtemp) * migtemp);
 								}
 							}else{
 								migtime2 = 1.0;
@@ -1761,10 +1761,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 												migtime2 = 1.0;
 											}else{
 												if(bm->TofY < MigrateAway[i][pid][sp]){
-													migtime2 = migtemp *  MigIOBox[ij][i][pid][sp] / (2.0 + MigIOBox[ij][i][pid][sp] * (MigrateIO[sp][pid][i][Period_id] - (365.0 + bm->TofY - MigrateAway[i][pid][sp])));
+													migtime2 = migtemp *  MigIOBox[ij][i][pid][sp] / (2.0 + MigIOBox[ij][i][pid][sp] * (MigrateIO[sp][pid][i][Period_id] - (365.0 + bm->DayInYear - MigrateAway[i][pid][sp])));
 
 												}else{
-													migtime2 = migtemp *  MigIOBox[ij][i][pid][sp] / (2.0 + MigIOBox[ij][i][pid][sp] *(MigrateIO[sp][pid][i][Period_id] - (bm->TofY - MigrateAway[i][pid][sp])));
+													migtime2 = migtemp *  MigIOBox[ij][i][pid][sp] / (2.0 + MigIOBox[ij][i][pid][sp] *(MigrateIO[sp][pid][i][Period_id] - (bm->DayInYear - MigrateAway[i][pid][sp])));
 												}
 											}
 											if(do_debug2){
@@ -2216,7 +2216,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 							}
 							/**/
 
-							/* Migration in to model domain */
+							/* Migration back into to model domain */
 							if ((bm->TofY >= MigrateBack[migij][cohort][sp]) && (bm->TofY < (MigrateBack[migij][cohort][sp] + migperiod)) && (bm->t / 86400.0
 									> 0.0)) {
 								/* Update numbers for returning migrants and then update overall size,
@@ -2230,11 +2230,10 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 								/* Calculate the proportion that are coming back in this timesetp */
 								if(k_migslow == 1){
 									if(MigrateIO[sp][cohort][migij][Period_id] > migtemp ){
-										if(bm->TofY < MigrateBack[migij][cohort][sp]){
-											migtime2 = 1.0 / (1.0 + (MigrateIO[sp][cohort][migij][Period_id] - (365.0 + bm->TofY - MigrateBack[migij][cohort][sp]) - 1/migtemp) * migtemp);
-
+										if(bm->DayInYear < MigrateBack[migij][cohort][sp]){
+											migtime2 = 1.0 / (1.0 + (MigrateIO[sp][cohort][migij][Period_id] - (365.0 + bm->DayInYear - MigrateBack[migij][cohort][sp]) - 1/migtemp) * migtemp);
 										}else{
-											migtime2 = 1.0 / (1.0 + (MigrateIO[sp][cohort][migij][Period_id] - (bm->TofY - MigrateBack[migij][cohort][sp]) - 1/migtemp) * migtemp);
+											migtime2 = 1.0 / (1.0 + (MigrateIO[sp][cohort][migij][Period_id] - (bm->DayInYear - MigrateBack[migij][cohort][sp]) - 1/migtemp) * migtemp);
 										}
 									}else{
 										migtime2 = 1.0;
@@ -2259,11 +2258,6 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 								/* Save result */
 								totboxden[invert_biosum] += migbiom;
 
-								if (sp_debug == 2) {
-									fprintf(llogfp, "%s-%d Migration %d Total biomass back into model = %e\n", FunctGroupArray[sp].groupCode, cohort, migij,
-											migbiom * bm->X_CN * mg_2_tonne);
-								}
-
 								/* Reset Migration matrix if all have returned or this migration period is over */
 								if (Migration[sp][migij][cohort][DEN_id] < 0.0) {
 									Migration[sp][migij][cohort][DEN_id] = 0.0;
@@ -2272,6 +2266,14 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 								if ((bm->TofY + 1) > (MigrateBack[migij][cohort][sp] + migperiod)) {
 									Migration[sp][migij][cohort][DEN_id] = 0.0;
 								}
+
+								if (sp_debug == 2) {
+									fprintf(llogfp, "%s-%d Migration %d Total biomass back into model = %e\n", FunctGroupArray[sp].groupCode, cohort, migij,
+											migbiom * bm->X_CN * mg_2_tonne);
+
+									fprintf(bm->logFile, "Migration[sp][migij][cohort][DEN_id] = %e\n", Migration[sp][migij][cohort][DEN_id] * bm->X_CN * mg_2_tonne);
+								}
+
 							}
 						}
 
@@ -2323,7 +2325,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 									migperiod = MigrateIO[sp][cohort][migij][Period_id];
 
 									/* Migration out of model domain */
-									if ((bm->TofY >= MigrateAway[migij][cohort][sp]) && (bm->TofY <= (MigrateAway[migij][cohort][sp] + migperiod)) && (bm->t
+									if ((bm->TofY >= MigrateAway[migij][cohort][sp]) && (bm->TofY < (MigrateAway[migij][cohort][sp] + migperiod)) && (bm->t
 											/ 86400.0 > 0.0)) {
 
 										/* Calculate the proportion that are coming back in this timesetp */
@@ -2331,10 +2333,10 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 											migtime2 = 1.0;
 										}else{
 											if(bm->TofY < MigrateAway[migij][cohort][sp]){
-												migtime2 = migtemp *  MigIOBox[ij][migij][cohort][sp] / (2.0 + MigIOBox[ij][migij][cohort][sp] * (MigrateIO[sp][cohort][migij][Period_id] - (365.0 + bm->TofY - MigrateAway[migij][cohort][sp])));
+												migtime2 = migtemp *  MigIOBox[ij][migij][cohort][sp] / (2.0 + MigIOBox[ij][migij][cohort][sp] * (MigrateIO[sp][cohort][migij][Period_id] - (365.0 + bm->DayInYear - MigrateAway[migij][cohort][sp])));
 
 											}else{
-												migtime2 = migtemp *  MigIOBox[ij][migij][cohort][sp] / (2.0 + MigIOBox[ij][migij][cohort][sp] *(MigrateIO[sp][cohort][migij][Period_id] - (bm->TofY - MigrateAway[migij][cohort][sp])));
+												migtime2 = migtemp *  MigIOBox[ij][migij][cohort][sp] / (2.0 + MigIOBox[ij][migij][cohort][sp] *(MigrateIO[sp][cohort][migij][Period_id] - (bm->DayInYear - MigrateAway[migij][cohort][sp])));
 											}
 										}
 
@@ -2342,7 +2344,6 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 										 migrate out of the system this timestep */
 										migbiom = newden[sp][cohort][0][ij] * migtime2;
 										newden[sp][cohort][0][ij] -= migbiom;
-
 
 										/* Update the Migration array to take account of the new
 										 immigrants */
