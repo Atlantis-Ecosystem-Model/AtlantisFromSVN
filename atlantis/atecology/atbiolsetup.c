@@ -517,7 +517,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 				stderr,
 				"initBiology, The max value in your regID array (%d) is greater than the number of regions you have specified in the K_num_reg (%d) value in your run.prm file\n",
 				bm->K_num_active_reg, bm->K_num_reg);
-		abort();
+		quit("");
 	}
 
 	if ((bm->K_num_reg <= 1) && ((bm->K_num_stocks_per_sp > 1) || bm->manage_reg)) {
