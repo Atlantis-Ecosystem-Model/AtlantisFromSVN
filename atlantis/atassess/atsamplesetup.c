@@ -354,7 +354,7 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 
     if(nyr < 0){
     	fprintf(stderr, "ERROR - initAssess. The assessment model has determined that the number of years %d which is a negative number.\nCheck your tassessstart values in your assessment input file\n", nyr);
-    	abort();
+    	quit("");
     }
 
 	CPUEtrend = (double **) alloc2d(nyr, bm->K_num_tot_sp);
