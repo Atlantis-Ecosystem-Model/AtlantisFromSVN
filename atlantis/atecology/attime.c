@@ -65,6 +65,7 @@ void Ecology_Time_Check(MSEBoxModel *bm, double t, double dt, FILE *llogfp) {
 	int newflagday = 0;
 	int totnz = bm->wcnz + bm->sednz;
 	int i, j;
+	double PointInYear;
 
 	if (verbose > 1)
 		printf("checking the time\n");
@@ -85,12 +86,15 @@ void Ecology_Time_Check(MSEBoxModel *bm, double t, double dt, FILE *llogfp) {
 
 	}
 
+	PointInYear = (thisday / 365.0 - floor(thisday / 365.0)) * 365.0;
+
 	newflagday = Time_ODay(bm, dt, lastday, thisday);
 
 	/* Reset MSEBoxModel values */
 	bm->dayt = thisday;
 	bm->predayt = lastday;
 	bm->flagday = newflagday;
+	bm->DayInYear = PointInYear;
 
 	/* Determine activitiy states of dynamic components */
 	Bio_Active(bm, llogfp);
