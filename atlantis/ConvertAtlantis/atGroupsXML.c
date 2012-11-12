@@ -182,7 +182,6 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 		}
 	}
 	/* Save to the output file */
-	//xmlSaveFile(outputFileName, doc);
 	xmlSaveFormatFile(outputFileName, doc, 1);
 	xmlFreeDoc(doc);
 	fclose(inputFP);
