@@ -16,7 +16,7 @@
 void _spawnlp( int mode, char *fname, char *arg0 )
 {
 	fprintf( stderr, "_spawnlp unimplemented\n" );
-	abort();
+	quit("");
 }
 
 int _isnan( double v ) { return isnan( v ); }
