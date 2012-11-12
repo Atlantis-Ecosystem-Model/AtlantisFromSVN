@@ -867,6 +867,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 	            case tac_resetperiod_id:
 	            case Kext_id:
 	            case Ksub_id:
+	            case KNepi_id:
 	            case KsubEpi_id:
 	            case Ktrans_id:
 					speciesStr = varStr + strlen(paramStrings[paramID]);
@@ -886,7 +887,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 					break;
 
 				case KI_T15_id:
-				case KIepi_T15_id:
+				case KI_L_T15_id:
 					strcpy(strPtr, varStr);
 					speciesStr = strPtr + strlen("KI_");
 					(*strstr(speciesStr, "_")) = '\0';

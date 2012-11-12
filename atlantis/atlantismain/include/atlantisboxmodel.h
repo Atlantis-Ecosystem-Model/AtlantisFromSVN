@@ -1811,10 +1811,11 @@ typedef enum {
 	tac_resetcount_id,
 	tac_resetperiod_id,
 	tac_resetnow_id,
-	KIepi_id,		// Extra params to do with epiphytes on seagrass - Savina model
-	KIepi_T15_id,
+	KI_L_id,		// Extra params to do with epiphytes on seagrass - Savina model
+	KI_L_T15_id,
 	Kext_id,
 	Ksub_id,
+	KNepi_id,
 	KsubEpi_id,
 	Ktrans_id,
 	tot_prms

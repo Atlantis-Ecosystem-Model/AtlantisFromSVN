@@ -196,7 +196,7 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isPrimaryProducer == TRUE){
 			FunctGroupArray[sp].speciesParams[KI_id] = FunctGroupArray[sp].speciesParams[KI_T15_id] * FunctGroupArray[sp].Tcorr;
-			FunctGroupArray[sp].speciesParams[KIepi_id] = FunctGroupArray[sp].speciesParams[KIepi_T15_id] * FunctGroupArray[sp].Tcorr;
+			FunctGroupArray[sp].speciesParams[KI_L_id] = FunctGroupArray[sp].speciesParams[KI_L_T15_id] * FunctGroupArray[sp].Tcorr;
 		}
 	}
 

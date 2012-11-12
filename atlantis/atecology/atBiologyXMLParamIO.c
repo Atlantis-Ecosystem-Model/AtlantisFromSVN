@@ -723,9 +723,10 @@ static void Read_Primary_Producer_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KI_T15_id);
 
 	if(bm->flag_macro_model) {
-		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KIepi_T15_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KI_L_T15_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Kext_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Ksub_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KNepi_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KsubEpi_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Ktrans_id);
 	}

@@ -44,7 +44,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		// Light limitation (epiphyte shading formulation: Fong and Harwell 94)
 		ratio = sp_biom_epi / sp_biom;
 		step1 = exp(-FunctGroupArray[sp_id].speciesParams[Kext_id] * ratio) * IRR;
-		step2 = step1 / FunctGroupArray[sp_id].speciesParams[KIepi_id];
+		step2 = step1 / FunctGroupArray[sp_id].speciesParams[KI_L_id];
 		hI_sp = min(step2,1.0);
 
 		// Nutrient limitation
@@ -64,7 +64,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].speciesParams[KI_id], FunctGroupArray[sp_id].SP_IRR, prop_daylight);
 
 		// Nutrient limitation
-		hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DIN, Si, Fe, FunctGroupArray[sp_id].speciesParams[KN_id], FunctGroupArray[sp_id].speciesParams[KS_id],
+		hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DIN, Si, Fe, FunctGroupArray[sp_id].speciesParams[KNepi_id], FunctGroupArray[sp_id].speciesParams[KS_id],
 			FunctGroupArray[sp_id].speciesParams[KF_id]);
 
 		// Space limitation (from Bartleson et al)
