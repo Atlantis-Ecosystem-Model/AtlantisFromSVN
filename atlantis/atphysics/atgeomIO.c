@@ -404,6 +404,12 @@ void readBoxGeom(FILE *fp, Box *b)
     if( fscanf(fp,"%lf %lf",&b->inside.x,&b->inside.y) != 2 )
 		quit("readBoxGeom: Can't read %s\n",key);
 
+    /* Check the points are not negative */
+  	if(b->inside.x < 0)
+  		quit("readBoxGeom: Box %d has negative inside x points %e.\n", b->n, b->inside.x);
+  	if(b->inside.y < 0)
+  		quit("readBoxGeom: Box %d has negative inside y points %e.\n", b->n, b->inside.y);
+
     /* Read number of connections */
     sprintf(key,"box%d.nconn",b->n);
     skipToKeyEnd(fp,key);
