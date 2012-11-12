@@ -317,6 +317,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 	int flag_sp, lim_case = one_nut_lim;
 	double uptakeNO, uptakeSi, uptakeFe, hN;
 	double mum = FunctGroupArray[guild].mum[0];
+	double FDL = 1.0;
 
 	flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
 	if (flag_sp) {
@@ -435,6 +436,18 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 					Grow_Macrophytes(bm, llogfp, guild, cohort, 0, one_nut_lim, 1, initialBiomass, initialSedBiomass, initialEpiPhyteBiomass,
 							boxLayerInfo->DINs, NHs, NOs, boxLayerInfo->DIN, NH, NO, Si, Fe, IRR, 1.0,
 							FunctGroupArray[guild].speciesParams[mS_id] * boxLayerInfo->DIN, FunctGroupArray[guild].speciesParams[max_id], area_hab, &uptakeNO, &hN);
+
+					switch(cohort){
+						case main_biomass_id:
+							FDL = FDL_SG_leaves;
+							break;
+						case epiphyte_biomass_id:
+							FDL = 1.0;
+							break;
+						case below_ground_biomass_id:
+							FDL = FDL_SG_roots;
+							break;
+					}
 				} else {
 					Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, initialBiomass, boxLayerInfo->DINs, NHs, NOs, Si, Fe, IRR, FunctGroupArray[guild].mum[0], 1.0,
 							FunctGroupArray[guild].speciesParams[mS_id] * boxLayerInfo->DIN, FunctGroupArray[guild].speciesParams[max_id], area_hab,
@@ -449,7 +462,9 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 					boxLayerInfo->NutsLost[sed_id][NO_id] += uptakeNO / (smLayerThick * sporosity);
 				}
 
-				boxLayerInfo->DetritusProd[sed_id][DLdet_id] += FunctGroupArray[guild].mortality[cohort] / smLayerThick;
+
+				boxLayerInfo->DetritusProd[sed_id][DLdet_id] += (FDL * FunctGroupArray[guild].mortality[cohort] / smLayerThick);
+				boxLayerInfo->DetritusProd[sed_id][DRdet_id] += ((1 - FDL) * FunctGroupArray[guild].mortality[cohort] / smLayerThick);
 
 				/* Diagnostic information storage */
 				boxLayerInfo->DebugInfo[guild][epi_id][DiagnostNHsed_id] = -FunctGroupArray[guild].uptakeNH[cohort] / (smLayerThick * sporosity);

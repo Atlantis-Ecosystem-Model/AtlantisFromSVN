@@ -2203,6 +2203,14 @@ static void Read_Detritus_Conversion_Values(MSEBoxModel *bm, char *fileName, xml
 	FDL_top = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FDL_top");
 	FDL_wc = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FDL_wc");
 
+	if(bm->flag_macro_model){
+		FDL_SG_roots = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FDL_SG_roots");
+		FDL_SG_leaves =  Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FDL_SG_leaves");
+	}else{
+		FDL_SG_roots = 1.0;
+		FDL_SG_leaves = 1.0;
+	}
+
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			if ((FunctGroupArray[sp].groupType == FISH) || (FunctGroupArray[sp].groupType == SHARK))

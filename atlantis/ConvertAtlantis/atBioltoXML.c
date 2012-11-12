@@ -2574,6 +2574,11 @@ void createDetritusConversionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlD
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "FDL_top", "Split between DL and DR for top predators", "", XML_TYPE_FLOAT, "0.0 - 1.0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "FDL_wc", "Split between DL and DR for pelagic invertebrates", "", XML_TYPE_FLOAT, "0.0 - 1.0");
 
+	if(bm->flag_macro_model){
+		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "FDL_SG_roots", "Split between DL and DR for Seagrass roots.", "", XML_TYPE_FLOAT, "0.3");
+		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "FDL_SG_leaves", "Split between DL and DR for Seagrass leaves", "", XML_TYPE_FLOAT, "0.5");
+	}
+
 	//# Fraction of bacterial losses sent to detritus
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "FPB_DR", "Detrit contrib from pelagic bacteria", "", XML_TYPE_FLOAT, "0.2");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "FBB_DR", "Detrit contrib from sediment bacteria", "", XML_TYPE_FLOAT, "0.2");

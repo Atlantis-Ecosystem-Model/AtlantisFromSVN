@@ -114,7 +114,7 @@ Model  Parameters
 */
 double
 	Fben_den, FDL_wc,
-	MB_wc,	FDL_benth, FDL_fish, FDL_top,
+	MB_wc,	FDL_benth, FDL_fish, FDL_SG_roots, FDL_SG_leaves, FDL_top,
 	p_linePIN, p_netPIN, p_trawlPIN, p_mtrawlPIN, p_lineWHT, p_BBfish, p_BBben, p_PBwc, p_PBben,
 	recover_span, recover_trigger, recover_subseq, lognorm_mu, p_lineWHS,
 	lognorm_sigma, roc_wgt, ref_chl, Kthresh1, Kthresh2, KHTD, KHTI,
