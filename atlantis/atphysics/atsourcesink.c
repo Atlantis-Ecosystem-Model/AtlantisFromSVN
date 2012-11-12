@@ -390,11 +390,15 @@ void freeSourceSink(MSEBoxModel *bm) {
 	tsFree(bm->swr);
 	free(bm->swr);
 
-	if (bm->env_force != NULL)
+	if (bm->env_force != NULL){
 		tsFree(bm->env_force);
+		free(bm->env_force);
+	}
 
-	if (bm->tslinearMort != NULL)
+	if (bm->tslinearMort != NULL){
 		tsFree(bm->tslinearMort);
+		free(bm->tslinearMort);
+	}
 
 	//	tsFree(bm->env_force);
 
