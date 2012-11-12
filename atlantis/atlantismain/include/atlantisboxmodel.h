@@ -2783,6 +2783,7 @@ typedef struct {
 	 * Model Time variables
 	 */
 	/*@{*/
+	double DayInYear;	/** The day of the year - stored as a double */
 	double dayt; /**< current model time (day since start of run) */
 	double predayt; /**< last day in model time */
 	double HowFar; /**< relative spot in current quarter */
