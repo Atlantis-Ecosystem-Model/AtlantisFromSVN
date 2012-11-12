@@ -1992,13 +1992,13 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 	                    if(H2Otemp < min_spawntemp_sp){
 	                        temprec *= 0.0;
-	                        //fprintf(llogfp,"Time: %e, box%d-%d, species %s, case: %d, temprec set to 0.0 H2Otemp = %e, min_spawntemp_sp = %e\n",
-	                        //		bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[species], recruit_sp, H2Otemp, min_spawntemp_sp);
+	                        fprintf(llogfp,"Time: %e, box%d-%d, species %s, case: %d, temprec set to 0.0 H2Otemp = %e, min_spawntemp_sp = %e\n",
+	                        		bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, recruit_sp, H2Otemp, min_spawntemp_sp);
 
 	                    }else if(H2Otemp > max_spawntemp_sp){
 	                        temprec *= 0.0;
-	                       // fprintf(llogfp,"Time: %e, box%d-%d, species %s, case: %d, temprec set to 0.0 H2Otemp = %e, max_spawntemp_sp = %e\n",
-	                       // 	bm->dayt, bm->current_box, bm->current_layer, bm->spNAME[species], recruit_sp, H2Otemp, max_spawntemp_sp);
+	                        fprintf(llogfp,"Time: %e, box%d-%d, species %s, case: %d, temprec set to 0.0 H2Otemp = %e, max_spawntemp_sp = %e\n",
+	                        	bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, recruit_sp, H2Otemp, max_spawntemp_sp);
 	                    }
 					}
 
@@ -2730,7 +2730,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						if(bm->ecotest > 1){
 							if(!_finite(localWCTracers[vidd])){
 								warn("Final localWCTracers[vidd] numbers are infinite");
-								abort();
+								quit("");
 							}
 						}
 
