@@ -791,7 +791,6 @@ static FILE * Init_VirginBiom_File(MSEBoxModel *bm) {
 
 	/** Create filename **/
 	sprintf(fname, "%sBiomIndx.txt", bm->startfname);
-	printf("Creating %s\n", fname);
 
     /** Create file **/
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
@@ -887,7 +886,6 @@ static FILE * Init_Regional_Biomass_File(MSEBoxModel *bm) {
 
 	/** Create filename **/
 	sprintf(fname, "%sBiomReg.txt", bm->startfname);
-	printf("Creating %s\n", fname);
 
     /** Create file **/
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
@@ -988,7 +986,6 @@ static FILE * Init_YOY_File(MSEBoxModel *bm) {
 
 	/** Create filename **/
 	sprintf(fname, "%sYOY.txt", bm->startfname);
-	printf("Creating %s\n", fname);
 
     /** Create file **/
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
@@ -1058,7 +1055,6 @@ static FILE * Init_SSB_File(MSEBoxModel *bm) {
 
 	/** Create filename **/
 	sprintf(fname, "%sSSB.txt", bm->startfname);
-	printf("Creating %s\n", fname);
 
     /** Create file **/
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
@@ -1146,7 +1142,6 @@ static FILE * Init_MortEst_File(MSEBoxModel *bm) {
 
 	/** Create filename **/
 	sprintf(fname, "%sMort.txt", bm->startfname);
-	printf("Creating %s\n", fname);
 
     /** Create file **/
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
@@ -1252,7 +1247,6 @@ static FILE * Init_MortPerPredEst_File(MSEBoxModel *bm) {
 
 	/** Create filename **/
 	sprintf(fname, "%sMortPerPred.txt", bm->startfname);
-	printf("Creating %s\n", fname);
 
     /** Create file **/
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
@@ -1401,7 +1395,6 @@ static FILE * Init_DietCheck_File(MSEBoxModel *bm) {
 
 	/** Create filename **/
 	sprintf(fname, "%sDietCheck.txt", bm->startfname);
-	printf("Creating %s\n", fname);
 
 	/** Create file **/
 	if ((fid = Util_fopen(bm, fname, "w")) == NULL)
@@ -1491,7 +1484,6 @@ FILE * Init_Migration_File(MSEBoxModel *bm)
 
     /** Create filename **/
     sprintf(fname,"%sMigration.txt",bm->startfname);
-    printf("Creating %s\n",fname);
 
     /** Create file **/
     if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
