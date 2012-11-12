@@ -265,7 +265,7 @@
  10-05-2010 Bec Gorton
  Added code to read in a setup a new linear mortality time series.
 
- 23-11-201-0 Bec Gorton
+ 23-11-2010 Bec Gorton
  Removed the pFCPINi type arrays. These are now read straight into the pSPFCeat arrays.
  The catch grazing code has now been generalised and values will be read in for each functional
  group where the isCatchGrazer value is set to 1 in the functional group input file. This is now used to set the
@@ -274,8 +274,12 @@
  14-07-2010 Beth Fulton
  Put in a trap in SetupInvade() so don't initialise these arrays unless needed
 
+ 14-05-2012 Beth Fulton
+ Added stuff for Savina seagrass model - including totagepop so can get age structured overall output
+
  05-07-2012 Bec Gorton
  Removed the linkage arrays into the atbrokerlink library. These are no longer allocated and freed in this file.
+
 
  ************************************************************************************
 

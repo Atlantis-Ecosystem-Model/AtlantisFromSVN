@@ -901,16 +901,34 @@ void InvertebrateClearanceRateXMLFunction(MSEBoxModel *bm, char *fileName, xmlNo
 		strPtr++;
 		cohort = juv_id;
 	}
+
+	if(bm->flag_macro_model){
+		/* Allow for seagrass cohorts as well */
+		if (strstr(speciesStr, "Epi") != NULL) {
+			strPtr+= 3;
+			cohort = epiphyte_biomass_id;
+		}
+		if (strstr(speciesStr, "Root") != NULL) {
+			strPtr+= 4;
+			cohort = below_ground_biomass_id;
+		}
+	}
+
 	speciesIndex = Util_Get_FG_Index(bm, strPtr);
 	if(speciesIndex == -1)
 		quit("Unrecognised species string %s in tag %s\n", speciesStr, str);
 
-	/** if this group is an age structured biomass group then we want to either replace the juv or adult value with the new value */
-	if (FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED_BIOMASS)
-		Util_XML_Replace_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr, 2, cohort);
-	else{
-		if(cohort != juv_id)
-			Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
+	if(bm->flag_macro_model && FunctGroupArray[speciesIndex].groupType == SEAGRASS){
+		Util_XML_Replace_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr, num_macrophyte_indices, cohort);
+	}else{
+
+		/** if this group is an age structured biomass group then we want to either replace the juv or adult value with the new value */
+		if (FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED_BIOMASS)
+			Util_XML_Replace_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr, 2, cohort);
+		else{
+			if(cohort != juv_id)
+				Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
+		}
 	}
 }
 

@@ -72,6 +72,9 @@
  Put a check vs maxwcbotz in the totbiom calculations so that the benthos
  of oceanic only cells are not included in the total biomass estimates (as
  they are not dynamic)
+
+ 14-05-2012 Beth Fulton
+ Added stuff for Savina seagrass model - including totagepop so can get age structured overall output
  */
 
 /*  Open library routines */
@@ -303,6 +306,9 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 						if (isInitPops == TRUE) {
 							bm->initreg_prop[sp][nreg] += biomass;
+							if (FunctGroupArray[sp].isImpacted == TRUE)
+								bm->targetspbiom[sp][ij] += biomass;
+
 						} else {
 							bm->reg_prop[sp][nreg] += biomass;
 						}
@@ -1782,7 +1788,7 @@ static void Write_MacrophyteBiomass(FILE *fid, MSEBoxModel *bm) {
 
 
 /****************************************************************************************************************
- *	\brief Routines to initialise the age strctured biomass information file - from Savina model
+ *	\brief Routines to initialise the age structured biomass information file - from Savina model
  */
 static FILE * Init_AgeBiom_File(MSEBoxModel *bm) {
 	FILE *fid;

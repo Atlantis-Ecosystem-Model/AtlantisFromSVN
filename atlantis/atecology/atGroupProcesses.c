@@ -45,6 +45,9 @@
  * 	10-05-2010 Bec Gorton
  * 	Got rid of the Ecology_Get_Species_LMort function. These calculation are now done in ParameterQ10.
  *
+ *  14-05-2012 Beth Fulton
+ * 	Added stuff for Savina seagrass model
+ *
  *	05-07-2012 Bec Gorton
  *	Wrapped the broker linkage code in a define to simply the build process for those who don't need to link.
  *

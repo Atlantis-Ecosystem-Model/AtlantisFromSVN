@@ -2063,7 +2063,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 							case AGE_STRUCTURED_BIOMASS:
 								for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 									if ((int) (FunctGroupArray[fgIndex].speciesParams[flagimpose_id]) || initialEpiBiomass[FunctGroupArray[fgIndex].totNTracers[cohort]] > bm->min_pool) {
-										Calculate_Catch(bm, boxLayerInfo, llogfp, fgIndex, 0, initialEpiBiomass[FunctGroupArray[fgIndex].totNTracers[cohort]], 0.0, 1.0,
+										Calculate_Catch(bm, boxLayerInfo, llogfp, fgIndex, cohort, initialEpiBiomass[FunctGroupArray[fgIndex].totNTracers[cohort]], 0.0, 1.0,
 												smLayerThick, wcLayerThick);
 									}
 
@@ -2325,7 +2325,8 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 									dead = FunctGroupArray[guild].dead[cohort];
 
 								if(FunctGroupArray[guild].numCohorts > 1){
-									grazeEaten = (FunctGroupArray[guild].preyEaten[0][wc_id] * boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[cohort]]) / totalBiomass;
+									grazeEaten = (FunctGroupArray[guild].preyEaten[0][wc_id]
+									              * boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[cohort]]) / totalBiomass;
 								}else{
 									grazeEaten = FunctGroupArray[guild].preyEaten[0][epi_id];
 								}

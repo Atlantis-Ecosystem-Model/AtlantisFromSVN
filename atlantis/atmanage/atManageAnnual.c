@@ -75,6 +75,7 @@ static void Do_MSY_Management(MSEBoxModel *bm, FILE *llogfp);
 static void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp);
 static void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp);
 static void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp);
+static void Check_Ecosystem_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp);
 
 /**
  *	\brief Annual management model
@@ -229,6 +230,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 		printf("Making management decisions\n");
 
 	Check_F_Harvest_Control_Rule(bm, llogfp);
+	Check_Ecosystem_F_Harvest_Control_Rule(bm, llogfp);
 
 	/* If doing pseudo assessments go do them now */
 	if (bm->pseudo_assess) {
@@ -454,6 +456,9 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 						break;
 					}
 				}
+				break;
+			case tier7:
+						// Do nothing as its for cross species rules see Check_Ecosystem_F_Harvest_Control_Rule();
 				break;
 			default:
 				quit("No such management tier (%d) currently defined - species %s\n", tier, FunctGroupArray[sp].groupCode);
@@ -1053,6 +1058,61 @@ void Check_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp) {
 							if (bm->checkstart) {
 								fprintf(llogfp, "Time: %e %s mFC_scale: %e, F_rescale: %e)\n", bm->dayt, FunctGroupArray[sp].groupCode,
 										bm->SP_FISHERYprms[sp][nf][mFC_scale_id], F_rescale);
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	return;
+}
+
+
+/**************************************************************************//**
+ *	When using F rates for the fishing model, may still want a harvest control
+ *  rule based on other species in the system. In this case use this routine
+ *
+ *****************************************************************************/
+
+void Check_Ecosystem_F_Harvest_Control_Rule(MSEBoxModel *bm, FILE *llogfp){
+	int sp, i, b, tier, nf, flagF, co_sp;
+	double FC_thresh, fishnowpop, F_rescale;
+
+	if(bm->flagendangered){
+		// Don't need to reset mFC_scale_id to 1.0 as done in Check_F_Harvest_Control_Rule()
+
+		for(sp=0; sp<bm->K_num_tot_sp; sp++){
+			if(FunctGroupArray[sp].isImpacted == TRUE){
+				if(FunctGroupArray[sp].speciesParams[sp_concern_id]){
+					fishnowpop = bm->totfishpop[sp];
+
+					for(nf=0; nf<bm->K_num_fisheries; nf++){
+						/* Only change management in fisheries where management active */
+						if(bm->FISHERYprms[nf][manage_on_id] < 1)
+							continue;
+
+						FC_thresh = bm->SP_FISHERYprms[sp][nf][FC_thresh_id];
+
+						// If species of concern less than threshold value down scale effort of relevant fisheries
+						if(fishnowpop < FC_thresh){
+							for(i=0; i<max_co_sp; i++){
+								b = co_sp_id + i;	/* TODO: CHeck this */
+								co_sp = (int)(FunctGroupArray[sp].speciesParams[b]);
+
+								/* Check to see that want to use a harvest control rule */
+								tier = (int)(FunctGroupArray[co_sp].speciesParams[tier_id]);
+								flagF = (int)(bm->SP_FISHERYprms[co_sp][nf][flagF_id]);
+								if((flagF) && (tier == tier7)){
+									/*if this is the first year then don't do the scaling */
+									if(bm->thisyear > 0){
+										F_rescale = bm->FISHERYprms[nf][FC_restrict_id];
+										bm->SP_FISHERYprms[co_sp][nf][mFC_scale_id] *= F_rescale;
+										// Do the multiplication here so don't overwrite anything done in Check_F_Harvest_Control_Rule()
+										// May need to change this to make it minimum required change not cumulative change
+									}
+								}
 							}
 						}
 					}

@@ -272,6 +272,9 @@
  03-10-2011 Beth Fulton
  Added bulkTAC, OldCatchSum, TotOldCumCatch, TotOldCumDiscards, tac_resetperiod_id, tac_resetcount_id to deal with multi-year TAC
 
+ 14-05-2012 Beth Fulton
+ Added stuff for Savina seagrass model - including totagepop so can get age structured overall output
+
  21-06-2012 Bec Gorton
  Changed flageat_id to be a cohort dependant species flag.
 
@@ -1389,6 +1392,7 @@ typedef enum {
 #define tier4 4
 #define tier5 5
 #define tier6 6
+#define tier7 7
 
 /* Companion TAC ids */
 #define Weakest_Link 0
@@ -1840,9 +1844,9 @@ typedef enum {
 
 /* Macrophyte indices */
 typedef enum {
-	main_biomass_id = 0,
-	below_ground_biomass_id,
-	epiphyte_biomass_id,
+	main_biomass_id = 0,		/* Leaves */
+	below_ground_biomass_id,	/* Roots */
+	epiphyte_biomass_id,		/* Epiphytes */
 	num_macrophyte_indices
 } MACROPHYTE_INDICES;
 

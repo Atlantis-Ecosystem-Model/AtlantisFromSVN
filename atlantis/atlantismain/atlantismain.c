@@ -101,6 +101,9 @@
  Added code in AllocateArrayMemory() to allocate memory for the bm->connectivityMatrix and
  bm->larvaldistrib arrays.
 
+ 14-05-2012 Beth Fulton
+ Added stuff for Savina seagrass model - including totagepop so can get age structured overall output
+
  05-07-2012 Bec Gorton
  Moved the main timestep execution into a new runNextTimeStep function. This makes it easier for the linkage code to run the next timestep.
  The main function will just call this as per normal each timestep.

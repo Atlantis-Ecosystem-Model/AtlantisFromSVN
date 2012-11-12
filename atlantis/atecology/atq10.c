@@ -48,6 +48,9 @@
  10-05-2010 Bec Gorton
  Added the Scale_Linear_Mortality function to scale the linear mortality values.
 
+ 14-05-2012 Beth Fulton
+ Added stuff for Savina seagrass model - including totagepop so can get age structured overall output
+
  **/
 
 /*  Open library routines */
