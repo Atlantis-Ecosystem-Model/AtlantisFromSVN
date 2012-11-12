@@ -535,6 +535,8 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 	count[1] = bm->nbox;
 	count[2] = bm->wcnz + bm->sednz;
 
+	bm->supplied_stress = 0;
+
 	/* Loop over each tracer */
 	for (i = 0; i < bm->ntracer; i++) {
 		int b;
@@ -603,13 +605,12 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 		}
 
 		/* Move sediment data to model storage */
-		bm->supplied_stress = 0;
 		for (b = 0; b < bm->nbox; b++) {
 			for (k = 0; k < bm->sednz; k++)
 				bm->sedtr[b][k][i] = (double) val[b][k + bm->wcnz];
 
 			/* If the stress tracer then store in box stress attribute */
-			if (!strcmp(bm->tinfo[i].name, "Stress")) {
+			if (strcmp(bm->tinfo[i].name, "Stress") == 0) {
 				if (bm->sedtr[b][0][i] > 0) {
 					bm->boxes[b].stress = bm->sedtr[b][0][i];
 					bm->supplied_stress = 1;
