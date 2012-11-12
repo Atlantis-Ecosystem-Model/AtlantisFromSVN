@@ -106,12 +106,12 @@ static void Setup_Cover_Groups(MSEBoxModel *bm, FILE *llogfp);
 static void Set_Group_Habitats(MSEBoxModel *bm);
 
 #ifdef ORIGINAL_GROUP_ORDER
-void setInvertTypeEatIndex(MSEBoxModel *bm, GROUP_TYPES group_type, int *index) {
+void setInvertTypeIndex(MSEBoxModel *bm, GROUP_TYPES group_type, int *array, int *index) {
 	int sp;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].groupType == group_type) {
-			groupEatOrder[*index] = sp;
+			array[*index] = sp;
 			(*index)++;
 		}
 	}
@@ -634,22 +634,22 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	groupMovementOrder[eatIndex++] = DCguild_id;
 
 	eatIndex = 0;
-	setInvertTypeEatIndex(bm, LG_PHY, &eatIndex);
-	setInvertTypeEatIndex(bm, DINOFLAG, &eatIndex);
-	setInvertTypeEatIndex(bm, SM_PHY, &eatIndex);
-	setInvertTypeEatIndex(bm, SM_ZOO, &eatIndex);
+	setInvertTypeIndex(bm, LG_PHY, groupEatOrder, &eatIndex);
+	setInvertTypeIndex(bm, DINOFLAG, groupEatOrder, &eatIndex);
+	setInvertTypeIndex(bm, SM_PHY, groupEatOrder, &eatIndex);
+	setInvertTypeIndex(bm, SM_ZOO,groupEatOrder,  &eatIndex);
 	groupEatOrder[eatIndex++] = ZMguild_id;
 	groupEatOrder[eatIndex++] = ZLguild_id;
 	groupEatOrder[eatIndex++] = ZGguild_id;
 
-	setInvertTypeEatIndex(bm, CEP, &eatIndex);
-	setInvertTypeEatIndex(bm, PWN, &eatIndex);
-	setInvertTypeEatIndex(bm, PL_BACT, &eatIndex);
-	setInvertTypeEatIndex(bm, SED_BACT, &eatIndex);
-	setInvertTypeEatIndex(bm, SM_INF, &eatIndex);
-	setInvertTypeEatIndex(bm, LG_INF, &eatIndex);
-	setInvertTypeEatIndex(bm, SED_EP_FF, &eatIndex);
-	setInvertTypeEatIndex(bm, SED_EP_OTHER, &eatIndex);
+	setInvertTypeIndex(bm, CEP, groupEatOrder, &eatIndex);
+	setInvertTypeIndex(bm, PWN, groupEatOrder, &eatIndex);
+	setInvertTypeIndex(bm, PL_BACT, groupEatOrder, &eatIndex);
+	setInvertTypeIndex(bm, SED_BACT, groupEatOrder, &eatIndex);
+	setInvertTypeIndex(bm, SM_INF,groupEatOrder,  &eatIndex);
+	setInvertTypeIndex(bm, LG_INF, groupEatOrder, &eatIndex);
+	setInvertTypeIndex(bm, SED_EP_FF, groupEatOrder, &eatIndex);
+	setInvertTypeIndex(bm, SED_EP_OTHER, groupEatOrder, &eatIndex);
 	groupEatOrder[eatIndex++] = BMSguild_id;
 	groupEatOrder[eatIndex++] = BMLguild_id;
 	groupEatOrder[eatIndex++] = BMDguild_id;
@@ -658,9 +658,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	groupEatOrder[eatIndex++] = SGguild_id;
 	groupEatOrder[eatIndex++] = MBguild_id;
 
-	setInvertTypeEatIndex(bm, LAB_DET, &eatIndex);
-	setInvertTypeEatIndex(bm, CARRION, &eatIndex);
-	setInvertTypeEatIndex(bm, REF_DET, &eatIndex);
+	setInvertTypeIndex(bm, LAB_DET, groupEatOrder, &eatIndex);
+	setInvertTypeIndex(bm, CARRION, groupEatOrder,  &eatIndex);
+	setInvertTypeIndex(bm, REF_DET, groupEatOrder, &eatIndex);
 
 
 	//	for(i = 0; i < bm->K_num_tot_sp; i++){
@@ -680,24 +680,6 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	wcOrder[eatIndex++] = PWNguild_id;
 	wcOrder[eatIndex++] = DLguild_id;
 	wcOrder[eatIndex++] = DRguild_id;
-
-//	wcOrder[eatIndex++] = CEPguild_id;
-//	wcOrder[eatIndex++] = PWNguild_id;
-//	wcOrder[eatIndex++] = ZLguild_id;
-//
-//
-//	wcOrder[eatIndex++] = MBguild_id;
-//
-//
-//	wcOrder[eatIndex++] = PLguild_id;
-//	wcOrder[eatIndex++] = PSguild_id;
-//	wcOrder[eatIndex++] = DFguild_id;
-//	wcOrder[eatIndex++] = ZSguild_id;
-//	wcOrder[eatIndex++] = ZMguild_id;
-//
-//	wcOrder[eatIndex++] = DLguild_id;
-//	wcOrder[eatIndex++] = DRguild_id;
-
 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED)
@@ -725,17 +707,29 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		sedOrder[eatIndex++] = -1;
 
 	eatIndex = 0;
-	epiOrder[eatIndex++] = MAguild_id;
-	epiOrder[eatIndex++] = SGguild_id;
-	epiOrder[eatIndex++] = BFSguild_id;
-	epiOrder[eatIndex++] = BFFguild_id;
-	epiOrder[eatIndex++] = BFDguild_id;
-	epiOrder[eatIndex++] = BMLguild_id;
-	epiOrder[eatIndex++] = BMSguild_id;
-	epiOrder[eatIndex++] = BMDguild_id;
-	epiOrder[eatIndex++] = BGguild_id;
-	epiOrder[eatIndex++] = CEPguild_id;
-	epiOrder[eatIndex++] = PWNguild_id;
+	setInvertTypeIndex(bm, CEP, epiOrder, &eatIndex);
+
+
+	setInvertTypeIndex(bm, PHYTOBEN, epiOrder, &eatIndex);
+	setInvertTypeIndex(bm, SEAGRASS, epiOrder, &eatIndex);
+	setInvertTypeIndex(bm, SED_EP_FF, epiOrder, &eatIndex);
+	setInvertTypeIndex(bm, MOB_EP_OTHER, epiOrder, &eatIndex);
+	setInvertTypeIndex(bm, SED_EP_OTHER, epiOrder, &eatIndex);
+
+	setInvertTypeIndex(bm, PWN, epiOrder, &eatIndex);
+
+//
+//	epiOrder[eatIndex++] = MAguild_id;
+//	epiOrder[eatIndex++] = SGguild_id;
+//	epiOrder[eatIndex++] = BFSguild_id;
+//	epiOrder[eatIndex++] = BFFguild_id;
+//	epiOrder[eatIndex++] = BFDguild_id;
+//	epiOrder[eatIndex++] = BMLguild_id;
+//	epiOrder[eatIndex++] = BMSguild_id;
+//	epiOrder[eatIndex++] = BMDguild_id;
+//	epiOrder[eatIndex++] = BGguild_id;
+//	epiOrder[eatIndex++] = CEPguild_id;
+//	epiOrder[eatIndex++] = PWNguild_id;
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED)
 			epiOrder[eatIndex++] = guild;
@@ -793,49 +787,15 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		}
 	}
 
-
-//	eatIndex = 0;
-//	for(i = 0; i < bm->K_num_tot_sp; i++){
-//		//if(FunctGroupArray[i].isOncePerDt == FALSE){
-//			sedOrder[eatIndex] = i;
-//			wcOrder[eatIndex] = i;
-//			epiOrder[eatIndex] = i;
-//			eatIndex++;
-//		//}
-//	}
-
-
-//	eatIndex = 0;
-//	for(i = 0; i < bm->K_num_tot_sp; i++){
-//		//groupEatOrder[eatIndex] = i;
-//		//groupMovementOrder[eatIndex] = i;
-//		TLorder3[eatIndex] = i;
-//		wcOrder[eatIndex] = i;
-//		sedOrder[eatIndex] = i;
-//		epiOrder[eatIndex] = i;
-//		eatIndex++;
-//	}
-
-
-//	/* Do the inverts first then the verts */
-//	eatIndex = 0;
-//	for (i = eatIndex; i < bm->K_num_tot_sp; i++){
-//		if (FunctGroupArray[guild].groupAgeType != AGE_STRUCTURED){
-//			wcOrder[eatIndex] = i;
-//			sedOrder[eatIndex] = i;
-//			epiOrder[eatIndex] = i;
-//			eatIndex++;
-//		}
-//	}
-//
-//	for (i = eatIndex; i < bm->K_num_tot_sp; i++){
-//		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED){
-//			wcOrder[eatIndex] = i;
-//			sedOrder[eatIndex] = i;
-//			epiOrder[eatIndex] = i;
-//			eatIndex++;
-//		}
-//	}
+	for(i = 0; i < bm->K_num_tot_sp; i++){
+		//groupEatOrder[i] = i;
+		groupMovementOrder[i] = i;
+		TLorder2[i] = i;
+		TLorder3[i] = i;
+		wcOrder[i] = i;
+		sedOrder[i] = i;
+		epiOrder[i] = i;
+	}
 
 #endif
 	/* Setup the cover indices */
