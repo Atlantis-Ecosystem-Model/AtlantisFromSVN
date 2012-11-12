@@ -361,7 +361,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 //				FunctGroupArray[guild].groupAgeType = AGE_STRUCTURED_BIOMASS;
 //			}else{
 				if (FunctGroupArray[guild].numCohorts > 1) {
-					if(FunctGroupArray[guild].numCohorts > 2){
+					if(FunctGroupArray[guild].numCohorts > 2 && FunctGroupArray[guild].groupType != SEAGRASS){
 						quit("ERROR: Invertebrates cannot have more than 2 cohorts adult and juv\n");
 					}
 					FunctGroupArray[guild].groupAgeType = AGE_STRUCTURED_BIOMASS;
