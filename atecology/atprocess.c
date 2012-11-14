@@ -322,6 +322,13 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
 	for(i=0; i<nprey_id; i++){
 		spGRAZEinfo[i] = 0;
 		if(i<nprey_id-2){
+
+			/* If we are not using macro seagrass model ignore the two additional prey values or we will add seagrass twice */
+			if(!bm->flag_macro_model){
+				if(i == SGepi_id || i == SGroots_id)
+					continue;
+			}
+
 			/* for invertebrates and detritus need to include availability term */
 			nid = spPREYid[i];
 			pid = spAGE_PREYid[i];
@@ -656,18 +663,15 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int guild, int 
   		/* if not epibenthic predator convert epibenthic prey back to m-2 */
 		if((sp_id<=CEPguild_id || sp_id>=PWNguild_id) && ((i>=BFSinv_id && i<=SGinv_id) || i == SGepi_id || i == SGroots_id)){
 			spGRAZEinfo[i] *= smLayerThick;
-			//printf("scaling epi prey \n");
 		}
 
 		/* if epibenthic predator and water column prey correct watercolumn prey */
 		if((sp_id>CEPguild_id && sp_id<PWNguild_id) && (i<BBinv_id || (i>=DLinv_id && i<=DCinv_id) || i == MBwcinv_id)){
 			spGRAZEinfo[i] /= wcLayerThick;
-			//printf("scaling wc prey \n");
 		}
 
 		/* if epibenthic predator and sediment prey correct sediment prey */
 		if((sp_id>CEPguild_id && sp_id<PWNguild_id) && ((i>=BBinv_id && i<=BCinv_id) || (i>=DLsedinv_id && i<=DCsedinv_id) || i == MBinv_id)){
-			//printf("scaling sed prey \n");
 			spGRAZEinfo[i] /= smLayerThick;
 		}
 
