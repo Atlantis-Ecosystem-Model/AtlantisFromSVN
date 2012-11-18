@@ -2044,11 +2044,13 @@ Parameter IDS for parameter arrays
 #define K_num_fuel_prm 3
 
 /* mortality tracking - uses same start_id of 0 as below and then */
-#define ongoing_id 1
-#define ongoingF_id 2
-#define finalM_id 3
-#define finalF_id 4
-#define K_num_mort_counter 5
+#define ongoingM1_id 1
+#define ongoingM2_id 2
+#define ongoingF_id 3
+#define finalM1_id 4
+#define finalM2_id 5
+#define finalF_id 6
+#define K_num_mort_counter 7
 
 /* changing conditions parameters */
 #define start_id 0
@@ -2559,7 +2561,8 @@ discards_id
 #define flagpredavaileffect_id 179
 #define flagcontract_tol_id 180
 #define contract_tol_id 181
-#define tot_prms 182 // total params
+#define Mdt_id 182
+#define tot_prms 183 // total params
 
 /* Scaling indices */
 typedef enum {

@@ -1011,6 +1011,11 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
 			checkEpiValues(bm, llogfp);
         }
 
+		/* Get Mdt - the dt to multiply the ongoingM tracker by.
+           Array will get too large if try and do it the same way
+           as for estimates done in UpdateMortEsts */
+		UpdateMdt(bm, dtsz, llogfp);
+
 		/* Run the box and get the next time step */
 		switch(flagModel){
 			case 1:
@@ -1078,6 +1083,24 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
     return;
 }
 
+
+/***************************************************************************//*
+ *	\brief Updating of the Mdt for use in calcTrackedMort
+ *
+ *****************************************************************************/
+
+void UpdateMdt(MSEBoxModel *bm, double dtsz, FILE *llogfp)
+{
+	int sp_id = 0;
+
+	for(sp_id=0; sp_id<bm->K_num_tot_sp; sp_id++){
+		if((FunctGroupArray[sp_id].isOncePerDt == TRUE) && (it_count == 1) && (bm->dayt < 1.0)){
+			bm->SP_prms[sp_id][Mdt_id] = bm->dt; // Only update in the first day as no need to continually update a fixed value
+		} else {
+			bm->SP_prms[sp_id][Mdt_id] = dtsz;
+		}
+	}
+}
 
 /***************************************************************************//*
  *	\brief Updating of the predation per predator

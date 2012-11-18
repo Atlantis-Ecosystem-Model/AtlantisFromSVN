@@ -622,7 +622,7 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 
 						bm->VERT_PREYeaten[prey][preychrt] += step1;
 						bm->calcMnumPerPred[prey][guildcase][current_id] += step1;
-						bm->calcTrackedMort[prey][preychrt][preystock][ongoing_id] += (step1 * bm->dt);
+						bm->calcTrackedMort[prey][preychrt][preystock][ongoingM2_id] += (step1 * bm->SP_prms[prey][Mdt_id]);
 
 						/**/
 						if(!(_finite(bm->VERT_PREYeaten[prey][preychrt]))){
@@ -939,7 +939,7 @@ void Vert_mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 		break;
 	}
 
-	bm->calcTrackedMort[guildcase][chrt][stock_id][ongoing_id] += ((nat_mort + pred_mort) * bm->dt);
+	bm->calcTrackedMort[guildcase][chrt][stock_id][ongoingM1_id] += ((nat_mort + pred_mort) * bm->SP_prms[guildcase][Mdt_id]);
 
 	/**
 	if((bm->dayt > bm->checkstart) && ((guildcase == FMM_id) || (guildcase == FMN_id)) && bm->newweek){
@@ -1087,7 +1087,7 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 						}
 
 						bm->calcMnumPerPred[prey][guildcase][current_id] += (GRAZEinfo[sp] * biomass_correction);
-						bm->calcTrackedMort[prey][0][0][ongoing_id] += (GRAZEinfo[sp] * biomass_correction * bm->dt);
+						bm->calcTrackedMort[prey][0][0][ongoingM2_id] += (GRAZEinfo[sp] * biomass_correction * bm->SP_prms[prey][Mdt_id]);
 
 					}
 
@@ -3165,9 +3165,11 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 					bm->calcNstartPerPred[sp][expect_id] += bm->agingVERT[sp][cohort][k][DEN_id];
 
 					/* Sort out the mortality estimates and initialise for next year */
-					bm->calcTrackedMort[sp][cohort][k][finalM_id] = bm->calcTrackedMort[sp][cohort][k][ongoing_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
+					bm->calcTrackedMort[sp][cohort][k][finalM1_id] = bm->calcTrackedMort[sp][cohort][k][ongoingM1_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
+					bm->calcTrackedMort[sp][cohort][k][finalM2_id] = bm->calcTrackedMort[sp][cohort][k][ongoingM2_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
 					bm->calcTrackedMort[sp][cohort][k][finalF_id] = bm->calcTrackedMort[sp][cohort][k][ongoingF_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
-					bm->calcTrackedMort[sp][cohort][k][ongoing_id] = 0.0;
+					bm->calcTrackedMort[sp][cohort][k][ongoingM1_id] = 0.0;
+					bm->calcTrackedMort[sp][cohort][k][ongoingM2_id] = 0.0;
 					bm->calcTrackedMort[sp][cohort][k][ongoingF_id] = 0.0;
 					if(cohort > 0)  // Recruits done in reproduction step
 						bm->calcTrackedMort[sp][cohort][k][start_id] = bm->agingVERT[sp][cohort][k][DEN_id];

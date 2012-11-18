@@ -776,6 +776,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int sp_id, int guild, int 
     FunctGroupArray[guild].processProps[cohort].mortality = SPmort;
 	bm->calcMLinearMort[guild][current_id] += (mL_SP * SP);
 	bm->calcMQuadMort[guild][current_id] += (mQ_SP * SP * SP);
+	bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].processProps[cohort].mortality * bm->SP_prms[guild][Mdt_id]);
 
 	/* If epibenthos need to get in m-3 for the rest of detritus and NH release calculations */
 	if(sp_id>CEPguild_id && sp_id<BGguild_id){
@@ -956,7 +957,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 
 	FunctGroupArray[sp_id].processProps[0].mortality = mL_sp * sp;
 	FunctGroupArray[sp_id].processProps[0].lysis = FunctGroupArray[sp_id].invertProps->KLYS * sp / (hN_sp + 0.1);
-
+	bm->calcTrackedMort[sp_id][0][0][ongoingM1_id] += (FunctGroupArray[sp_id].processProps[0].mortality * bm->SP_prms[sp_id][Mdt_id]);
 
 	/* For dinoflagellates calculate maximum growth rate possible if nutrients non-limiting */
 	if(sp_id == DFguild_id)
@@ -1533,6 +1534,7 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 	double j_sp = 0, a_sp = 0, new_jratio = 0, old_jratio = 0, new_aratio = 0, old_aratio = 0, ratio_scalar = 0,
 		jtotsum = 0, atotsum = 0, biomass = 0, chrt_biomass = 0;
 	double total_consumed = 0;
+	double total_disease = 0;
 	double total_start = 0;
 	double total_caught = 0;
 
@@ -1715,9 +1717,11 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 			total_caught = 0;
 	        for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
                 pid = FunctGroupArray[sp].totNTracers[n];
-                total_consumed += bm->calcTrackedMort[sp][n][0][ongoing_id];
+                total_disease += bm->calcTrackedMort[sp][n][0][ongoingM1_id];
+                total_consumed += bm->calcTrackedMort[sp][n][0][ongoingM2_id];
                 total_caught += bm->calcTrackedMort[sp][n][0][ongoingF_id];
-				bm->calcTrackedMort[sp][n][0][ongoing_id] = 0.0;
+				bm->calcTrackedMort[sp][n][0][ongoingM1_id] = 0.0;
+				bm->calcTrackedMort[sp][n][0][ongoingM2_id] = 0.0;
 				bm->calcTrackedMort[sp][n][0][ongoingF_id] = 0.0;
 				total_start += bm->calcTrackedMort[sp][n][0][start_id];
                 bm->calcTrackedMort[sp][n][0][start_id] = 0.0;
@@ -1744,7 +1748,8 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 			}
 			bm->calcNstart[sp][expect_id] = biomass;
 			bm->calcNstartPerPred[sp][expect_id] = biomass;
-			bm->calcTrackedMort[sp][n][k][finalM_id] = total_consumed / (total_start + small_num);
+			bm->calcTrackedMort[sp][n][k][finalM1_id] = total_disease / (total_start + small_num);
+			bm->calcTrackedMort[sp][n][k][finalM2_id] = total_consumed / (total_start + small_num);
 			bm->calcTrackedMort[sp][n][k][finalF_id] = total_caught / (total_start + small_num);
 
 		}
@@ -2157,6 +2162,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 
 	// Mortality
 	FunctGroupArray[sp_id].processProps[cohort].mortality = mL_sp * this_biom;
+	bm->calcTrackedMort[sp_id][cohort][0][ongoingM1_id] += (FunctGroupArray[sp_id].processProps[cohort].mortality * bm->SP_prms[sp_id][Mdt_id]);
 
 	/** Handle total nutrient uptake **/
 	if (cohort != epiphyte_biomass_id) {

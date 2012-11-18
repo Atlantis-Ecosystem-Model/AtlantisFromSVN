@@ -271,6 +271,7 @@ void  Partition_wgt(int sp, double pR_SP, double SN, double RN, double *FRC_sp, 
 void  Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp);
 void  Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, double ***SPinfo, FILE *llogfp);
 void  UpdateMortEsts(MSEBoxModel *bm, double dtsz, FILE *llogfp);
+void  UpdateMdt(MSEBoxModel *bm, double dtsz, FILE *llogfp);
 void  Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, double ***SPinfo, FILE *llogfp);
 void  Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double **cover_info,
 							   double cdepth, FILE *llogfp);
