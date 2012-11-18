@@ -1156,7 +1156,19 @@ void writeSpecificMort(FILE *fid, MSEBoxModel *bm)
         	maxstock = (int)(bm->SP_prms[sp][numstock_id]);
         	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts; cohort++) {
         		for(stock=0; stock<maxstock; stock++){
-        			fprintf(fid," %e", bm->calcTrackedMort[sp][cohort][stock][finalM_id]);
+        			fprintf(fid," %e", bm->calcTrackedMort[sp][cohort][stock][finalM1_id]);
+        		}
+        	}
+        }
+    }
+	/* Write natural mortality values */
+    for (sp=0; sp<totnum; sp++) {
+        flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+        if (flag_sp) {
+        	maxstock = (int)(bm->SP_prms[sp][numstock_id]);
+        	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts; cohort++) {
+        		for(stock=0; stock<maxstock; stock++){
+        			fprintf(fid," %e", bm->calcTrackedMort[sp][cohort][stock][finalM2_id]);
         		}
         	}
         }
