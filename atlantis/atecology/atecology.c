@@ -412,7 +412,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	boxLayerInfo->sDRscale = 0.0;
 	boxLayerInfo->sDCscale = 0.0;
 
-	if (verbose > 1)
+	if ((verbose > 1) || ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)))
 		fprintf(llogfp, "Water column processes running now (it_count = %d), t = %e\n", it_count, bm->dayt);
 
 	/* Initialise the arrays */
@@ -1340,7 +1340,7 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 		boxLayerInfo->localSEDTracers[DiagNFlux_i] = 0;
 	}
 
-	if (verbose > 1)
+	if ((verbose > 1) || ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)))
 		fprintf(llogfp, "Sediment processes running now (it_count = %d), box = %d, layer = %d, t = %e\n", it_count, bm->current_box, bm->current_layer,
 				bm->dayt);
 
@@ -1928,7 +1928,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	/* run top sediment cell */
 	Sediment_Box(bm, dtsz, boxLayerInfo, llogfp);
 
-	if (verbose > 1)
+	if ((verbose > 1) || ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)))
 		fprintf(llogfp, "Epibenthic processes running now (it_count = %d), box = %d, layer = %d, t = %e\n", it_count, bm->current_box, bm->current_layer,
 				bm->dayt);
 
@@ -1982,7 +1982,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 					PREYinfo[guild][wc_id] = 0.0;
 					if(FunctGroupArray[guild].habitatType == EPIFAUNA){
 						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
-							PREYinfo[guild][epi_id] += boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[cohort]]
+							PREYinfo[guild][cohort] += boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[cohort]]
 									* FunctGroupArray[guild].habitatCoeffs[epi_id];
 						}
 					} else {
