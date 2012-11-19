@@ -1110,7 +1110,7 @@ static void Read_MigrateIO_Box_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 						if (cohortNode == NULL)
 							quit("%s cohort attribute group not found.\n", errorString);
 
-						for (migrate = 0; migrate < bm->K_max_num_migration; migrate++) {
+						for (migrate = 0; migrate < FunctGroupArray[guild].speciesParams[num_migrate_id]; migrate++) {
 							sprintf(str, "Migrate%d", migrate + 1);
 							if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, cohortNode, proportion_check, str, &values, bm->nbox) == FALSE) {
 								quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str, fileName);
