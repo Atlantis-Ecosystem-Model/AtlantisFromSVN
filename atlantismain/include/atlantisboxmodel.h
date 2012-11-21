@@ -3735,6 +3735,7 @@ typedef struct
 	int              saltid;        /**< Tracer id for salinity */
 	int		**checkedalready;		/**< Array of flags to indicate whether local temperature
 									   and salinity modifications have been made */
+	int 			 use_pHfiles; /**< Flag to indicate whether using salinity forcing files */
 	/*@}*/
 
     /**@name
