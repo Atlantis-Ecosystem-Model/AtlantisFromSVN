@@ -573,7 +573,7 @@ void  TemperatureAtDepth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 		 Note don't need to correct end_date to seconds here as bm->dayt
 		 is in days too */
 
-		if(bm->flagmodelpH){
+		if(bm->flagmodelpH && (bm->flagmodelpH != disable_pH)){
 
 			if(bm->tspCO2 == NULL) {
 				quit("You can not use the setting flagmodelpH = 1 and fail to supply the pCO2 time series\n");
