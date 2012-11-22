@@ -72,9 +72,6 @@ void assignPhysioChem(MSEBoxModel *bm, FILE *llogfp)
 	bm->K_num_physiochem = 17;
 	if(bm->flagIsEstuary)
 		bm->K_num_physiochem++;
-	if (bm->use_pHfiles) {
-		bm->K_num_physiochem++;
-	}
 
 	PhysioChemArray = (PhysioChemStruct *)malloc(sizeof(PhysioChemStruct) * bm->K_num_physiochem);
 
@@ -86,8 +83,7 @@ void assignPhysioChem(MSEBoxModel *bm, FILE *llogfp)
 	addPhyioChemTracer(bm, llogfp, i++, "MicroNut", &MicroNut_i, 0, 1, 1);
 	addPhyioChemTracer(bm, llogfp, i++, "Oxygen", &Oxygen_i, 0, 0, 0);
 
-	if(bm->use_pHfiles)
-		addPhyioChemTracer(bm, llogfp, i++, "pH", &pH_i, 0, 0, 0);
+	addPhyioChemTracer(bm, llogfp, i++, "pH", &pH_i, 0, 0, 0);
 
 	addPhyioChemTracer(bm, llogfp, i++, "Si", &Si_i, 0, 1, 0);
 	addPhyioChemTracer(bm, llogfp, i++, "Det_Si", &Det_Si_i, 0, 1, 0);
