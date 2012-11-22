@@ -1110,7 +1110,18 @@ FILE * initSpecificMortEstFile(MSEBoxModel *bm)
         	maxstock = (int)(bm->SP_prms[sp][numstock_id]);
         	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts; cohort++) {
         		for(stock=0; stock<maxstock; stock++){
-        			fprintf(fid, " %s-%d-S%d-M", bm->spNAME[sp], cohort, stock);
+        			fprintf(fid, " %s-%d-S%d-M1", bm->spNAME[sp], cohort, stock);
+        		}
+        	}
+        }
+    }
+    for (sp=0; sp<totnum; sp++) {
+        flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+        if (flag_sp) {
+        	maxstock = (int)(bm->SP_prms[sp][numstock_id]);
+        	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts; cohort++) {
+        		for(stock=0; stock<maxstock; stock++){
+        			fprintf(fid, " %s-%d-S%d-M2", bm->spNAME[sp], cohort, stock);
         		}
         	}
         }
