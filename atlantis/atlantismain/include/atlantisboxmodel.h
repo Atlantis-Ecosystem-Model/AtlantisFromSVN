@@ -2052,6 +2052,10 @@ Parameter IDS for parameter arrays
 #define finalF_id 6
 #define K_num_mort_counter 7
 
+/* age specific predation mortality tracking */
+#define ongoing_id 1
+#define final_id 2
+
 /* changing conditions parameters */
 #define start_id 0
 #define period_id 1
@@ -4350,6 +4354,7 @@ typedef struct
 	double      **calcNstart;	   /* Array for storing pseudo recruit estimates - total numbers of fished cohort. */
 	double      **calcNstartPerPred; /* Array for storing pseudo number estimates - for population level M estimates */
 	double 		****calcTrackedMort;  /* Array tracking specific natural mortality per species */
+	double 		*****calcTrackedPredMort;  /* Array tracking specific natural mortality per predator species */
 
 	double 		**calcMLinearMort;	/* Array for storing vertebrate linear mortality values */
 	double 		**calcMQuadMort;

@@ -111,7 +111,7 @@ ingroup atecology
 /* Invertebrate and general routines ***********************************************/
 
 /**************************************************************************//**
- *	\brief Nutrient Limitation
+ *	\brief Nutrient Limitationxxxx
  *
  *****************************************************************************/
 double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_din, double amt_si, double amt_fe,
@@ -1533,10 +1533,6 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 		done_something = 0, ij = 0, k = 0, n = 0, pid = 0, pred = 0;
 	double j_sp = 0, a_sp = 0, new_jratio = 0, old_jratio = 0, new_aratio = 0, old_aratio = 0, ratio_scalar = 0,
 		jtotsum = 0, atotsum = 0, biomass = 0, chrt_biomass = 0;
-	double total_consumed = 0;
-	double total_disease = 0;
-	double total_start = 0;
-	double total_caught = 0;
 
 	for(sp=0; sp<K_num_inv_aging; sp++){
 		done_something = 0;
@@ -1712,18 +1708,20 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 
 			/* Calculate total biomass  - note want biomass as we are dealing with the biomass pool groups. */
 			biomass = 0;
-			total_consumed = 0;
-			total_start = 0;
-			total_caught = 0;
 	        for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
                 pid = FunctGroupArray[sp].totNTracers[n];
-                total_disease += bm->calcTrackedMort[sp][n][0][ongoingM1_id];
-                total_consumed += bm->calcTrackedMort[sp][n][0][ongoingM2_id];
-                total_caught += bm->calcTrackedMort[sp][n][0][ongoingF_id];
-				bm->calcTrackedMort[sp][n][0][ongoingM1_id] = 0.0;
+                bm->calcTrackedMort[sp][n][0][finalM1_id] = bm->calcTrackedMort[sp][n][0][ongoingM1_id] / (bm->calcTrackedMort[sp][n][0][start_id] + small_num);
+                bm->calcTrackedMort[sp][n][0][finalM2_id] = bm->calcTrackedMort[sp][n][0][ongoingM2_id] / (bm->calcTrackedMort[sp][n][0][start_id] + small_num);
+                bm->calcTrackedMort[sp][n][0][finalF_id] = bm->calcTrackedMort[sp][n][0][ongoingF_id] / (bm->calcTrackedMort[sp][n][0][start_id] + small_num);
+
+                for(pred=0; pred < bm->K_num_tot_sp; pred++){
+                	bm->calcTrackedPredMort[sp][n][0][pred][final_id] = bm->calcTrackedPredMort[sp][n][0][pred][ongoing_id] / (bm->calcTrackedMort[sp][n][0][start_id] + small_num);
+                	bm->calcTrackedPredMort[sp][n][0][pred][ongoing_id] = 0.0;
+                }
+
+                bm->calcTrackedMort[sp][n][0][ongoingM1_id] = 0.0;
 				bm->calcTrackedMort[sp][n][0][ongoingM2_id] = 0.0;
 				bm->calcTrackedMort[sp][n][0][ongoingF_id] = 0.0;
-				total_start += bm->calcTrackedMort[sp][n][0][start_id];
                 bm->calcTrackedMort[sp][n][0][start_id] = 0.0;
 
                 chrt_biomass = 0.0;
@@ -1745,12 +1743,10 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp)
  	                }
 				}
 	            bm->calcTrackedMort[sp][n][0][start_id] += chrt_biomass;
-			}
+
+	        }
 			bm->calcNstart[sp][expect_id] = biomass;
 			bm->calcNstartPerPred[sp][expect_id] = biomass;
-			bm->calcTrackedMort[sp][n][k][finalM1_id] = total_disease / (total_start + small_num);
-			bm->calcTrackedMort[sp][n][k][finalM2_id] = total_consumed / (total_start + small_num);
-			bm->calcTrackedMort[sp][n][k][finalF_id] = total_caught / (total_start + small_num);
 
 		}
 	}

@@ -623,6 +623,7 @@ void Partition_grazed_fish(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 						bm->VERT_PREYeaten[prey][preychrt] += step1;
 						bm->calcMnumPerPred[prey][guildcase][current_id] += step1;
 						bm->calcTrackedMort[prey][preychrt][preystock][ongoingM2_id] += (step1 * bm->SP_prms[prey][Mdt_id]);
+						bm->calcTrackedPredMort[prey][preychrt][preystock][guildcase][ongoing_id] += (step1 * bm->SP_prms[prey][Mdt_id]);
 
 						/**/
 						if(!(_finite(bm->VERT_PREYeaten[prey][preychrt]))){
@@ -1088,6 +1089,7 @@ void Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int leve
 
 						bm->calcMnumPerPred[prey][guildcase][current_id] += (GRAZEinfo[sp] * biomass_correction);
 						bm->calcTrackedMort[prey][0][0][ongoingM2_id] += (GRAZEinfo[sp] * biomass_correction * bm->SP_prms[prey][Mdt_id]);
+						bm->calcTrackedPredMort[prey][0][0][guildcase][ongoing_id] += (GRAZEinfo[sp] * biomass_correction * bm->SP_prms[prey][Mdt_id]);
 
 					}
 
@@ -3111,7 +3113,7 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 {
 	int ij = 0, k = 0, stock_id = 0, diff = 0, relk = 0, sp_stock_type = 0, sp = 0, cohort = 0, age_mat = 0,
 		sn = 0, rn = 0, den = 0, maxstock = 0, need_update = 0, sp_mignum = 0, fished_chrt = 0,
-		juv_mig_status = 0, adult_mig_status = 0, wk = 0, do_debug = 0;
+		juv_mig_status = 0, adult_mig_status = 0, wk = 0, do_debug = 0, pred = 0;
 	double dennow = 0, denup = 0, snnow = 0, rnnow = 0, totsum = 0, nextden = 0, sp_AgeSize = 0,
 		sp_AgeClassSize = 0, oldden = 0, oldSN = 0, oldRN = 0, finalmig = 0, avgsn = 0, avgrn = 0, totmig = 0;
 
@@ -3168,6 +3170,12 @@ void Update_Aged_Cohorts(MSEBoxModel *bm, FILE *llogfp)
 					bm->calcTrackedMort[sp][cohort][k][finalM1_id] = bm->calcTrackedMort[sp][cohort][k][ongoingM1_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
 					bm->calcTrackedMort[sp][cohort][k][finalM2_id] = bm->calcTrackedMort[sp][cohort][k][ongoingM2_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
 					bm->calcTrackedMort[sp][cohort][k][finalF_id] = bm->calcTrackedMort[sp][cohort][k][ongoingF_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
+
+	                for(pred=0; pred < bm->K_num_tot_sp; pred++){
+	                	bm->calcTrackedPredMort[sp][cohort][k][pred][final_id] = bm->calcTrackedPredMort[sp][cohort][k][pred][ongoing_id] / (bm->calcTrackedMort[sp][cohort][k][start_id] + small_num);
+	                	bm->calcTrackedPredMort[sp][cohort][k][pred][ongoing_id] = 0.0;
+	                }
+
 					bm->calcTrackedMort[sp][cohort][k][ongoingM1_id] = 0.0;
 					bm->calcTrackedMort[sp][cohort][k][ongoingM2_id] = 0.0;
 					bm->calcTrackedMort[sp][cohort][k][ongoingF_id] = 0.0;

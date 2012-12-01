@@ -1074,6 +1074,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp)
 	bm->calcNstart = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
 	bm->calcNstartPerPred = AllocInit2DArrayDouble(2, bm->K_num_tot_sp, 0.0);
 	bm->calcTrackedMort = AllocInit4DArrayDouble(K_num_mort_counter, bm->K_num_stocks_per_sp, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
+	bm->calcTrackedPredMort = AllocInit5DArrayDouble(2, bm->K_num_tot_sp, bm->K_num_stocks_per_sp, bm->K_num_cohorts, bm->K_num_tot_sp, 0.0);
 
 	bm->Catch =  AllocInit4DArrayDouble(bm->wcnz, bm->K_num_fisheries, bm->K_num_impacted_sp, bm->nbox, 0.0);
 	bm->CatchQueue =  AllocInit4DArrayDouble(bm->K_num_catchqueue, bm->nbox, bm->K_num_fisheries, bm->K_num_impacted_sp, 0.0);
@@ -1808,6 +1809,7 @@ void modelshutdown(MSEBoxModel *bm)
 	d_free2d(bm->calcNstart);
 	d_free2d(bm->calcNstartPerPred);
 	d_free4d(bm->calcTrackedMort);
+	d_free5d(bm->calcTrackedPredMort);
 
 	d_free2d(bm->FISHERYprms);
 	i_free2d(bm->FISHERYtarget);

@@ -41,6 +41,7 @@ void allocateEcologyStruct(MSEBoxModel *bm){
 	bm->atEcologyModule->yoyfp = NULL;
 	bm->atEcologyModule->mortfp = NULL;
 	bm->atEcologyModule->specificmortfp = NULL;
+	bm->atEcologyModule->specificpredmortfp = NULL;
 	bm->atEcologyModule->mortppfp = NULL;
 	bm->atEcologyModule->migrationfp = NULL;
 	bm->atEcologyModule->sizeDataFP = NULL;
@@ -94,6 +95,7 @@ void freeEcologyStruct(MSEBoxModel *bm){
 	closeEcologyFile(bm->atEcologyModule->yoyfp);
 	closeEcologyFile(bm->atEcologyModule->mortfp);
 	closeEcologyFile(bm->atEcologyModule->specificmortfp);
+	closeEcologyFile(bm->atEcologyModule->specificpredmortfp);
 	closeEcologyFile(bm->atEcologyModule->mortppfp);
 	closeEcologyFile(bm->atEcologyModule->migrationfp);
 	closeEcologyFile(bm->atEcologyModule->sizeDataFP);
