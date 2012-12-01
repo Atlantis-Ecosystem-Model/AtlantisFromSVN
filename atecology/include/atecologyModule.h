@@ -62,6 +62,7 @@ typedef struct
 	/* The mortality array output file*/
 	FILE *mortfp;
 	FILE *specificmortfp;
+	FILE *specificpredmortfp;
 
 	/* The mortality per predator array file*/
 	FILE *mortppfp;

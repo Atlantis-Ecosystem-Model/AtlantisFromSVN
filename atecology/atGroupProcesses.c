@@ -619,6 +619,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 				}
 				bm->calcMnumPerPred[prey][guild][current_id] += (GRAZEinfo[sp] * biomass_correction);
 				bm->calcTrackedMort[prey][0][0][ongoingM2_id] += (GRAZEinfo[sp] * biomass_correction * bm->SP_prms[prey][Mdt_id]);
+				bm->calcTrackedPredMort[prey][0][0][guild][ongoing_id] += (GRAZEinfo[sp] * biomass_correction * bm->SP_prms[prey][Mdt_id]);
 			}
 
 			/**
@@ -660,6 +661,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 			bm->INVERT_PREYeaten[PBinv_id] += GRAZEinfo[PBinv_id];
 			bm->calcMnumPerPred[PBguild_id][guild][current_id] += (GRAZEinfo[PBinv_id] * bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[WC]);
 			bm->calcTrackedMort[PBguild_id][0][0][ongoingM2_id] += (GRAZEinfo[PBinv_id] * bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[WC] * bm->SP_prms[PBguild_id][Mdt_id]);
+			bm->calcTrackedPredMort[PBguild_id][0][0][guild][ongoing_id] += (GRAZEinfo[PBinv_id] * bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[WC] * bm->SP_prms[PBguild_id][Mdt_id]);
 
 			bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
 			bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
@@ -699,6 +701,7 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 			bm->INVERT_PREYeaten[BBinv_id] += GRAZEinfo[BBinv_id];
 			bm->calcMnumPerPred[BBguild_id][guild][current_id] += (GRAZEinfo[BBinv_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED]);
 			bm->calcTrackedMort[BBguild_id][0][0][ongoingM2_id] += (GRAZEinfo[BBinv_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED] * bm->SP_prms[BBguild_id][Mdt_id]);
+			bm->calcTrackedPredMort[BBguild_id][0][0][guild][ongoing_id] += (GRAZEinfo[BBinv_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED] * bm->SP_prms[BBguild_id][Mdt_id]);
 
 			bm->DetritusLost[sed_id][DRdet_id] += GRAZEinfo[DRsedinv_id];
 			bm->DetritusLost[sed_id][DLdet_id] += GRAZEinfo[DLsedinv_id];
@@ -742,6 +745,8 @@ int ZooPlanktonProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 			bm->calcMnumPerPred[BBguild_id][guild][current_id] += (GRAZEinfo[BBinv_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED]);
 			bm->calcTrackedMort[PBguild_id][0][0][ongoingM2_id] += (GRAZEinfo[PBinv_id] * bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[WC] * bm->SP_prms[PBguild_id][Mdt_id]);
 			bm->calcTrackedMort[BBguild_id][0][0][ongoingM2_id] += (GRAZEinfo[BBinv_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED] * bm->SP_prms[BBguild_id][Mdt_id]);
+			bm->calcTrackedPredMort[PBguild_id][0][0][guild][ongoing_id] += (GRAZEinfo[PBinv_id] * bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[WC] * bm->SP_prms[PBguild_id][Mdt_id]);
+			bm->calcTrackedPredMort[BBguild_id][0][0][guild][ongoing_id] += (GRAZEinfo[BBinv_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED] * bm->SP_prms[BBguild_id][Mdt_id]);
 
 			bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
 			bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
@@ -1036,6 +1041,8 @@ int DinoFlagProcess(MSEBoxModel *bm, FILE *llogfp, int processType, int guild,
 					}
 					bm->calcMnumPerPred[prey][guild][current_id] += (GRAZEinfo[sp] * DFscale * biomass_correction);
 					bm->calcTrackedMort[prey][0][0][ongoingM2_id] += (GRAZEinfo[sp] * DFscale * biomass_correction * bm->SP_prms[prey][Mdt_id]);
+					bm->calcTrackedPredMort[prey][0][0][guild][ongoing_id] += (GRAZEinfo[sp] * DFscale * biomass_correction * bm->SP_prms[prey][Mdt_id]);
+
 				}
 
 				/**
@@ -1540,6 +1547,7 @@ int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 				}
 				bm->calcMnumPerPred[prey][guild][current_id] += (GRAZEinfo[sp] * biomass_correction);
 				bm->calcTrackedMort[prey][0][0][ongoingM2_id] += (GRAZEinfo[sp] * biomass_correction * bm->SP_prms[prey][Mdt_id]);
+				bm->calcTrackedPredMort[prey][0][0][guild][ongoing_id] += (GRAZEinfo[sp] * biomass_correction * bm->SP_prms[prey][Mdt_id]);
 			}
 
 			/**
@@ -1587,6 +1595,8 @@ int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 			bm->calcMnumPerPred[BBguild_id][guild][current_id] += (GRAZEinfo[BBinv_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED]);
 			bm->calcTrackedMort[PBguild_id][0][0][ongoingM2_id] += (GRAZEinfo[PBinv_id] * bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[WC] * bm->SP_prms[PBguild_id][Mdt_id]);
 			bm->calcTrackedMort[BBguild_id][0][0][ongoingM2_id] += (GRAZEinfo[BBinv_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED] * bm->SP_prms[BBguild_id][Mdt_id]);
+			bm->calcTrackedPredMort[PBguild_id][0][0][guild][ongoing_id] += (GRAZEinfo[PBinv_id] * bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[WC] * bm->SP_prms[PBguild_id][Mdt_id]);
+			bm->calcTrackedPredMort[BBguild_id][0][0][guild][ongoing_id] += (GRAZEinfo[BBinv_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED] * bm->SP_prms[BBguild_id][Mdt_id]);
 
 			bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
 			bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
@@ -1636,6 +1646,8 @@ int EpibenthicInvertProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 			bm->calcMnumPerPred[BBguild_id][guild][current_id] += (GRAZEinfo[BBinv_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED]);
 			bm->calcTrackedMort[PBguild_id][0][0][ongoingM2_id] += (GRAZEinfo[PBinv_id] * bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[WC] * bm->SP_prms[PBguild_id][Mdt_id]);
 			bm->calcTrackedMort[BBguild_id][0][0][ongoingM2_id] += (GRAZEinfo[BBinv_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED] * bm->SP_prms[BBguild_id][Mdt_id]);
+			bm->calcTrackedPredMort[PBguild_id][0][0][guild][ongoing_id] += (GRAZEinfo[PBinv_id] * bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[WC] * bm->SP_prms[PBguild_id][Mdt_id]);
+			bm->calcTrackedPredMort[BBguild_id][0][0][guild][ongoing_id] += (GRAZEinfo[BBinv_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED] * bm->SP_prms[BBguild_id][Mdt_id]);
 
 			bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
 			bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];
@@ -1794,6 +1806,8 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 
 					bm->calcMnumPerPred[prey][guild][current_id] += (GRAZEinfo[sp] * biomass_correction);
 					bm->calcTrackedMort[prey][0][0][ongoingM2_id] += (GRAZEinfo[sp] * biomass_correction * bm->SP_prms[prey][Mdt_id]);
+					bm->calcTrackedPredMort[prey][0][0][guild][ongoing_id] += (GRAZEinfo[sp] * biomass_correction * bm->SP_prms[prey][Mdt_id]);
+
 				}
 
 				/**
@@ -1831,6 +1845,8 @@ int SedEpOtherProcess(MSEBoxModel *bm, FILE *llogfp, int processType,
 		bm->calcMnumPerPred[BBguild_id][guild][current_id] += (GRAZEinfo[BBinv_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED]);
 		bm->calcTrackedMort[PBguild_id][0][0][ongoingM2_id] += (GRAZEinfo[PBinv_id] * bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[WC] * bm->SP_prms[PBguild_id][Mdt_id]);
 		bm->calcTrackedMort[BBguild_id][0][0][ongoingM2_id] += (GRAZEinfo[BBinv_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED] * bm->SP_prms[BBguild_id][Mdt_id]);
+		bm->calcTrackedPredMort[PBguild_id][0][0][guild][ongoing_id] += (GRAZEinfo[PBinv_id] * bm->boxes[bm->current_box].dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[WC] * bm->SP_prms[PBguild_id][Mdt_id]);
+		bm->calcTrackedPredMort[BBguild_id][0][0][guild][ongoing_id] += (GRAZEinfo[BBinv_id] * bm->boxes[bm->current_box].sm.dz[bm->current_layer] * bm->boxes[bm->current_box].area * FunctGroupArray[sp].habitatCoeffs[SED] * bm->SP_prms[BBguild_id][Mdt_id]);
 
 		bm->DetritusLost[wc_id][DRdet_id] += GRAZEinfo[DRinv_id];
 		bm->DetritusLost[wc_id][DLdet_id] += GRAZEinfo[DLinv_id];

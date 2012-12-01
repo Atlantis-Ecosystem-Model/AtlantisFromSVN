@@ -1085,7 +1085,7 @@ void  AdapDiffMethod(MSEBoxModel *bm, int flagModel, double tsz, int maxdeep, in
 
 
 /***************************************************************************//*
- *	\brief Updating of the Mdt for use in calcTrackedMort
+ *	\brief Updating of the Mdt for use in calcTrackedMort and calcTrackedPredMort
  *
  *****************************************************************************/
 

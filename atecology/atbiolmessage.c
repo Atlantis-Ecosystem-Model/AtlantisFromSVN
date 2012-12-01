@@ -944,9 +944,12 @@ void OutputMortEst(MSEBoxModel *bm, FILE *llogfp)
     	bm->atEcologyModule->mortfp = initMortEstFile(bm);
     if ( !bm->atEcologyModule->specificmortfp )
     	bm->atEcologyModule->specificmortfp = initSpecificMortEstFile(bm);
+    if ( !bm->atEcologyModule->specificpredmortfp )
+    	bm->atEcologyModule->specificpredmortfp = initSpecificPredMortEstFile(bm);
 
 	writeMort(bm->atEcologyModule->mortfp, bm);
 	writeSpecificMort(bm->atEcologyModule->specificmortfp, bm);
+	writeSpecificPredMort(bm->atEcologyModule->specificpredmortfp, bm);
 	return;
 
 }
@@ -1082,7 +1085,7 @@ void writeMort(FILE *fid, MSEBoxModel *bm)
 
 /**************************************************************************//**
  *
- *	\brief Routine to initialise the simple mortality files
+ *	\brief Routine to initialise the specific mortality files
  *
  *****************************************************************************/
 FILE * initSpecificMortEstFile(MSEBoxModel *bm)
@@ -1203,7 +1206,86 @@ void writeSpecificMort(FILE *fid, MSEBoxModel *bm)
 
 /**************************************************************************//**
  *
- *	\brief Routine to initialise the mortality per predator files
+ *	\brief Routine to initialise the specific predation mortality files
+ *
+ *****************************************************************************/
+FILE * initSpecificPredMortEstFile(MSEBoxModel *bm)
+{
+    FILE *fid;
+    char fname[BMSLEN];
+    int totnum = bm->K_num_tot_sp;
+    int sp, flag_sp, cohort, maxstock, stock, pred;
+
+    /** Create filename **/
+    sprintf(fname,"%sSpecificPredMort.txt",bm->startfname);
+    printf("Creating %s\n",fname);
+
+    /** Create file **/
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+        quit("initMortFile: Can't open %s\n",fname);
+
+    /** Column definitions **/
+    fprintf(fid,"Time");
+
+    /* Active group names for age specific M */
+    for (sp=0; sp<totnum; sp++) {
+        flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+        if (flag_sp) {
+        	maxstock = (int)(bm->SP_prms[sp][numstock_id]);
+        	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts; cohort++) {
+        		for(stock=0; stock<maxstock; stock++){
+        			for (pred=0; pred<totnum; pred++) {
+        				fprintf(fid, " %s-%d-S%d-%d-M2", bm->spNAME[sp], cohort, stock, pred);
+        			}
+        		}
+        	}
+        }
+    }
+    fprintf(fid,"\n");
+
+    /* Return file pointer */
+    return(fid);
+}
+
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to write out the data to the ahe specific mortality per predator files
+ *
+ *****************************************************************************/
+void writeSpecificPredMort(FILE *fid, MSEBoxModel *bm)
+{
+    int sp = 0, flag_sp = 0, maxstock = 0, stock = 0, cohort = 0, pred = 0;
+    int totnum = bm->K_num_tot_sp;
+
+    if ( verbose > 1)
+        fprintf(stderr,"Write mortality estimates\n");
+
+    /* Write time */
+    fprintf(fid,"%e", bm->dayt);
+
+	/* Write natural mortality values */
+    for (sp=0; sp<totnum; sp++) {
+        flag_sp = (int)(bm->SP_prms[sp][flag_id]);
+        if (flag_sp) {
+        	maxstock = (int)(bm->SP_prms[sp][numstock_id]);
+        	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts; cohort++) {
+        		for(stock=0; stock<maxstock; stock++){
+        			for (pred=0; pred<totnum; pred++) {
+        				fprintf(fid," %e", bm->calcTrackedPredMort[sp][cohort][stock][pred][final_id]);
+        			}
+        		}
+        	}
+        }
+    }
+    fprintf(fid,"\n");
+
+    return;
+}
+
+/**************************************************************************//**
+ *
+ *	\brief Routine to initialise the general mortality per predator files
  *
  *****************************************************************************/
 FILE * initMortPerPredEstFile(MSEBoxModel *bm)
