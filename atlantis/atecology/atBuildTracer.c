@@ -357,8 +357,16 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 				}
 				break;
 			case BIOMASS:
-				sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
-				Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
+				if(FunctGroupArray[fgIndex].groupType == SEAGRASS){
+					// Allow for multiple cohorts so can have age structure reefs and multiple macrophyte pools
+					for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
+						sprintf(str, "%s_N%d", FunctGroupArray[fgIndex].name, cohort + 1);
+						Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[cohort], 0, FunctGroupArray[fgIndex].diagTol, 1);
+					}
+				}else{
+					sprintf(str, "%s_N", FunctGroupArray[fgIndex].name);
+					Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
+				}
 				break;
 			case AGE_STRUCTURED:
 				/* Do nothing */
