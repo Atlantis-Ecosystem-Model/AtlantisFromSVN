@@ -157,8 +157,23 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 					free(values);
 					break;
 				case BIOMASS:
-					FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
-							cohortSpeciesParamStructArray);
+
+					if(FunctGroupArray[guild].groupType == SEAGRASS && paramID == mL_T15_id){
+						/* We need to read in the array of values and then store then in the cohort slots*/
+						if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
+								FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
+							quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
+									FunctGroupArray[guild].groupCode, fileName);
+						}
+						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+							FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[paramID].divider;
+						}
+						free(values);
+					}else{
+						FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
+								cohortSpeciesParamStructArray);
+
+					}
 					break;
 				case AGE_STRUCTURED_BIOMASS:
 					/* We need to read in the array of values and then store then in the cohort slots*/
@@ -181,10 +196,10 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 	case Time_Spawn_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED) {
+				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED ){
 					FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
 							cohortSpeciesParamStructArray);
-				} else if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
+				} else if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS){
 					/* We need to read in the array of values and then store then in the cohort slots*/
 					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
 							FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
@@ -231,7 +246,7 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 	case Time_Age_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
+				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS){
 					/* We need to read in the array of values and then store then in the cohort slots*/
 
 					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
@@ -496,7 +511,9 @@ static void Read_Group_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
  */
 static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 
+	int sp;
 	xmlNodePtr attributeGroupNode;
+
 	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "PhysicalLimitation");
 	if (attributeGroupNode == NULL)
 		quit("PhysicalLimitation attribute group not found in input file %s.\n", fileName);
@@ -524,6 +541,18 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->flagsenesce = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagsenesce");
 	bm->flagtsforcerecruit = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagtsforcerecruit");
 	bm->flag_macro_model = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_macro_model");
+
+	/* Check that the flag_macro-model value is ok*/
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].groupType == SEAGRASS && FunctGroupArray[sp].numCohorts > 1){
+			if(bm->flag_macro_model == FALSE){
+				quit("ERROR: You cannot have age structured seagrass with the flag_macro_model turned off in your run.prm file.\n\n");
+			}
+		}
+		if(bm->flag_macro_model == TRUE){
+			FunctGroupArray[sp].pSP_SG_eat = Util_Alloc_Init_1D_Double(3, 0.0);
+		}
+	}
 
 	if ((bm->flagmodeltemp == 1) && (bm->flaghemisphere == 1))
 		warn("Regression temperature model only works in southern hemisphere.  You have set flagmodeltemp = 1.\n");
@@ -773,7 +802,7 @@ static void Read_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
 			switch (FunctGroupArray[guild].groupAgeType) {
-			case BIOMASS:
+			case BIOMASS: /* Intentional follow through */
 				//if(FunctGroupArray[guild].isImpacted == TRUE){
 
 					// Read the data into a temp array.
@@ -1640,6 +1669,38 @@ static void Read_Age_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 }
 
 /**
+ *	\brief Read in the age diet availability data. There won't be data for all groups
+ *	here. In the future we might add functionality to allow users to provide this for
+ *	all functional groups.
+ */
+static void Read_Seagrass_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+
+	double *values = 0;
+	int sp, b;
+	xmlNodePtr attributeNode;
+
+	if (verbose)
+		printf("Reading AgeDietAvail values\n");
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "SeagrassFoodAvail");
+	if (attributeNode == NULL)
+		quit("Diet/SeagrassFoodAvail attribute group not found in input file %s.\n", fileName);
+
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if(FunctGroupArray[sp].isPredator == TRUE){
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/SeagrassFoodAvail", attributeNode, no_checking, FunctGroupArray[sp].groupCode, &values,
+					bm->K_num_detritus) == FALSE) {
+				quit("Error: Unable to find parameter 'Diet/SeagrassFoodAvail/%s' in input file %s\n", FunctGroupArray[sp].groupCode, fileName);
+			}
+
+			for (b = 0; b < num_macrophyte_indices; b++)
+				FunctGroupArray[sp].pSP_SG_eat[b] = values[b];
+			free(values);
+		}
+	}
+}
+
+/**
  *	\brief Read the data into the recruit_vdistrib array from the input XML file.
  */
 static void Read_PStock_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
@@ -1899,6 +1960,9 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, p_split_id);
 
 	Read_Age_Diet_Avail_XML(bm, fileName, attributeGroupNode);
+	if(bm->flag_macro_model){
+		Read_Seagrass_Diet_Avail_XML(bm, fileName, attributeGroupNode);
+	}
 
 	/* Enter diet parameters for fish catch */
 	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
