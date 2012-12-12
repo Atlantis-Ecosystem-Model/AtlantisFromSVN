@@ -419,7 +419,8 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 									case AGE_STRUCTURED:
 										/* Do nothing  - this is not yet supported.*/
 										break;
-									case AGE_STRUCTURED_BIOMASS:
+									case AGE_STRUCTURED_BIOMASS:	/* Intentional */
+									case BIOMASS:
 										// Allow for multiple cohorts so that can have age structured reefs and multiple biomass pools in macrophytes
 										for (n = 0; n < FunctGroupArray[guild].numCohorts; n++) {
 											pid = FunctGroupArray[guild].totNTracers[n];
@@ -432,17 +433,6 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 											bm->initreg_prop[guild][nreg] += biomass;
 
 										}
-										break;
-									case BIOMASS:
-										pid = FunctGroupArray[guild].totNTracers[0];
-
-										/* Calculate the biomass of this group in this cell */
-										if (FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] > 0)
-											biomass = bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
-										else
-											biomass = 0.0;
-
-										bm->initreg_prop[guild][nreg] += biomass;
 										break;
 									}
 								}
