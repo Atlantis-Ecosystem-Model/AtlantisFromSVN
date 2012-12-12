@@ -61,7 +61,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 
 	double tsDetFC;
 	double discard_scale1, discard_scale2, discard_scale3, thresh_li, FCillegal, FCwaste;
-	double loadDetFC;
+	double loadDetFC = 0;
 	double age_scale_catch, active_scale, tsEvaled;
 	double saleprice, maxsaleprice;
 	double catch_step = 0.0;
