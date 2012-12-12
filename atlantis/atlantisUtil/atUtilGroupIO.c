@@ -360,11 +360,16 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 //			if(FunctGroupArray[guild].groupType == CEP || FunctGroupArray[guild].groupType == PWN){
 //				FunctGroupArray[guild].groupAgeType = AGE_STRUCTURED_BIOMASS;
 //			}else{
-				if (FunctGroupArray[guild].numCohorts > 1) {
+				if (FunctGroupArray[guild].numCohorts > 1 ){
+
 					if(FunctGroupArray[guild].numCohorts > 2 && FunctGroupArray[guild].groupType != SEAGRASS){
 						quit("ERROR: Invertebrates cannot have more than 2 cohorts adult and juv\n");
 					}
-					FunctGroupArray[guild].groupAgeType = AGE_STRUCTURED_BIOMASS;
+					if(FunctGroupArray[guild].groupType == SEAGRASS){
+						FunctGroupArray[guild].groupAgeType = BIOMASS;
+					}else{
+						FunctGroupArray[guild].groupAgeType = AGE_STRUCTURED_BIOMASS;
+					}
 				} else {
 					FunctGroupArray[guild].groupAgeType = BIOMASS;
 				}
@@ -582,8 +587,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 			break;
 		case BIOMASS:
-			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, 1, 0.0);
-			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(3, bm->K_num_tot_sp, 1, 0.0);
+			/* Allow a slot per cohort for seagrass. Most groups this will be cohort == 1*/
+			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(3, bm->K_num_tot_sp, FunctGroupArray[i].numCohorts, 0.0);
+
 			break;
 		}
 	}
@@ -637,7 +644,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	setInvertTypeIndex(bm, LG_PHY, groupEatOrder, &eatIndex);
 	setInvertTypeIndex(bm, DINOFLAG, groupEatOrder, &eatIndex);
 	setInvertTypeIndex(bm, SM_PHY, groupEatOrder, &eatIndex);
-	setInvertTypeIndex(bm, SM_ZOO,groupEatOrder,  &eatIndex);
+	setInvertTypeIndex(bm, SM_ZOO, groupEatOrder, &eatIndex);
 	groupEatOrder[eatIndex++] = ZMguild_id;
 	groupEatOrder[eatIndex++] = ZLguild_id;
 	groupEatOrder[eatIndex++] = ZGguild_id;
@@ -646,7 +653,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	setInvertTypeIndex(bm, PWN, groupEatOrder, &eatIndex);
 	setInvertTypeIndex(bm, PL_BACT, groupEatOrder, &eatIndex);
 	setInvertTypeIndex(bm, SED_BACT, groupEatOrder, &eatIndex);
-	setInvertTypeIndex(bm, SM_INF,groupEatOrder,  &eatIndex);
+	setInvertTypeIndex(bm, SM_INF, groupEatOrder, &eatIndex);
 	setInvertTypeIndex(bm, LG_INF, groupEatOrder, &eatIndex);
 	setInvertTypeIndex(bm, SED_EP_FF, groupEatOrder, &eatIndex);
 	setInvertTypeIndex(bm, SED_EP_OTHER, groupEatOrder, &eatIndex);
@@ -659,7 +666,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	groupEatOrder[eatIndex++] = MBguild_id;
 
 	setInvertTypeIndex(bm, LAB_DET, groupEatOrder, &eatIndex);
-	setInvertTypeIndex(bm, CARRION, groupEatOrder,  &eatIndex);
+	setInvertTypeIndex(bm, CARRION, groupEatOrder, &eatIndex);
 	setInvertTypeIndex(bm, REF_DET, groupEatOrder, &eatIndex);
 
 
@@ -718,18 +725,6 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 	setInvertTypeIndex(bm, PWN, epiOrder, &eatIndex);
 
-//
-//	epiOrder[eatIndex++] = MAguild_id;
-//	epiOrder[eatIndex++] = SGguild_id;
-//	epiOrder[eatIndex++] = BFSguild_id;
-//	epiOrder[eatIndex++] = BFFguild_id;
-//	epiOrder[eatIndex++] = BFDguild_id;
-//	epiOrder[eatIndex++] = BMLguild_id;
-//	epiOrder[eatIndex++] = BMSguild_id;
-//	epiOrder[eatIndex++] = BMDguild_id;
-//	epiOrder[eatIndex++] = BGguild_id;
-//	epiOrder[eatIndex++] = CEPguild_id;
-//	epiOrder[eatIndex++] = PWNguild_id;
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++)
 		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED)
 			epiOrder[eatIndex++] = guild;
@@ -787,6 +782,19 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		}
 	}
 
+
+	eatIndex = 0;
+	for(i = 0; i < bm->K_num_tot_sp; i++){
+		//if(FunctGroupArray[i].isOncePerDt == FALSE){
+			sedOrder[eatIndex] = i;
+			wcOrder[eatIndex] = i;
+			epiOrder[eatIndex] = i;
+			eatIndex++;
+		//}
+	}
+
+/*
+
 	for(i = 0; i < bm->K_num_tot_sp; i++){
 		//groupEatOrder[i] = i;
 		groupMovementOrder[i] = i;
@@ -796,7 +804,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		sedOrder[i] = i;
 		epiOrder[i] = i;
 	}
-
+*/
 #endif
 	/* Setup the cover indices */
 	Setup_Cover_Groups(bm, llogfp);
@@ -868,6 +876,9 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		if (FunctGroupArray[i].isMobile) {
 			free3d(FunctGroupArray[i].distrib_VERTICAL);
 		}
+
+		if(bm->flag_macro_model)
+			free1d(FunctGroupArray[i].pSP_SG_eat);
 
 		/* Free the group type dependant arrays */
 		switch (FunctGroupArray[i].groupAgeType) {
