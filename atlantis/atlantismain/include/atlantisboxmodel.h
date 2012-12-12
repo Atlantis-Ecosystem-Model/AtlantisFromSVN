@@ -1846,8 +1846,8 @@ typedef enum {
 /* Macrophyte indices */
 typedef enum {
 	main_biomass_id = 0,		/* Leaves */
-	below_ground_biomass_id,	/* Roots */
-	epiphyte_biomass_id,		/* Epiphytes */
+	below_ground_biomass_id = 1,	/* Roots */
+	epiphyte_biomass_id = 2,		/* Epiphytes */
 	num_macrophyte_indices
 } MACROPHYTE_INDICES;
 
