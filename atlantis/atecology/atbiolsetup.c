@@ -1147,6 +1147,7 @@ void Set_Epiben_Index(MSEBoxModel* bm, FILE *llogfp) {
 void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 
 	int ij, checkdone, sp, chrt, guild, foundchrt = -1, id;
+	int cohort;
 
 	/* First water column and sediment variables */
 	for (ij = 0; ij < nTrSize; ij++) {
@@ -1234,17 +1235,22 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 		if (Bioflag[id + 2 * numwcvar]) {
 			/* Find out which group is being checked */
 			guild = -1;
+
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].habitatType == EPIFAUNA) {
-					if (id == FunctGroupArray[sp].totNTracers[0]) {
-						guild = sp;
-						break;
+					for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+						if (id == FunctGroupArray[sp].totNTracers[cohort]) {
+							guild = sp;
+							break;
+						}
 					}
+					if(guild >=0)
+						break;
 				}
 			}
 
 			if (guild == -1) {
-				quit("Set_Active_Flag: biolsetup guild not found \n");
+				quit("Set_Active_Flag: %s - guild not found \n", epinamelist[ij].name);
 			}
 
 			/* Check if NOT active */
