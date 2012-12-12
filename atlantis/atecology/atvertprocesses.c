@@ -1325,7 +1325,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 	double C_sp, mum_sp, KL_sp, KU_sp, pR_sp, FDM_sp, FDG_sp, FDL_sp, Weight, FDGDL_sp, Density, Biomass, vl_sp = 1.0, ht_sp = 1.0, preyfish, eatfish, FDGDR_sp, eatBact,
 			sp_Growth, Resp, FRC_sp, sp_Mortality, sp_Wastes, Mort_biomass, preycatch, eatcatch, sp_GrazePlant, SPgrazeDR, SPgrazeDL, eatBactBB, eatBactPB,
 			sp_mat_pcnt;
-	int habitat, preyID;
+	int habitat, preyID, h;
 
 	*Growth = 0;
 	*GrazeLive = 0;
@@ -1448,21 +1448,41 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 	eatBact = eatBactPB + eatBactBB;
 
 	sp_GrazePlant = 0.0;
-	for (habitat = wc_id; habitat <= epi_id; habitat++) {
-		for (i = 0; i < bm->K_num_tot_sp; i++) {
+
+	for (i = 0; i < bm->K_num_tot_sp; i++) {
 #ifdef ORIGINAL_GROUP_ORDER
-		preyID = groupEatOrder[i];
-		if(preyID == -1)
-		continue;
+	preyID = groupEatOrder[i];
+	if(preyID == -1)
+	continue;
 #else
-		preyID = i;
+	preyID = i;
 #endif
-			if (FunctGroupArray[preyID].isPrimaryProducer == TRUE) {
+		if (FunctGroupArray[preyID].isPrimaryProducer == TRUE) {
+			for (h = wc_id; h <= epi_id; h++) {
+
+
+				/* so so fuggly  - In for testing with original code.*/
+				if(strcmp(FunctGroupArray[preyID].groupCode, "MB") == 0){
+					if(h == wc_id)
+						habitat = sed_id;
+					else if(h == sed_id){
+						habitat = wc_id;
+					}
+					else{
+						habitat = h;
+					}
+				}
+				else{
+					habitat = h;
+				}
+
 				/* if this prey is epibenthic scale to get units in m^2 not m^3*/
-				if (FunctGroupArray[preyID].habitatType == EPIFAUNA)
+				if (FunctGroupArray[preyID].habitatType == EPIFAUNA){
 					sp_GrazePlant += spGRAZEinfo[preyID][habitat] / smLayerThick;
-				else
+
+				}else{
 					sp_GrazePlant += spGRAZEinfo[preyID][habitat];
+				}
 			}
 		}
 	}
@@ -1484,10 +1504,14 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 	sp_Growth = E1_sp * (FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp
 			* SPgrazeDR;
 
+	//if(strcmp(FunctGroupArray[guildcase].groupCode, "FMM") == 0){
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 		fprintf(bm->logFile, "%s:%d Vert Activities. GrazeLive = %.20Le, grazePlant = %.20e, grazeDL = %.20e, grazeDR = %.20e\n", FunctGroupArray[guildcase].groupCode,
 				chrt, FunctGroupArray[guildcase].GrazeLive[chrt], sp_GrazePlant, SPgrazeDL, SPgrazeDR);
 	}
+
+//	if(strcmp(FunctGroupArray[guildcase].groupCode, "FMM") == 0)
+//		abort();
 	if (flagresp) {
 		Fish_Respiration(bm, guildcase, SN, RN, Density, &Resp);
 	} else {
