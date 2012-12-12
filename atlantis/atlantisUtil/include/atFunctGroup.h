@@ -230,6 +230,10 @@ typedef struct {
      */
     double ***pSPEat;
 
+    /* Array of diet available for each cohort of seagrass for each predator
+     * - this is only allocated and used if the flag_macro_model value is set to true.*/
+    double *pSP_SG_eat;
+
     /* Clearance and max growth rates. */
     double *SP_C;
     double *SP_C_per_day;
