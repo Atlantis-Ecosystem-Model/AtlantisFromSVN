@@ -1978,7 +1978,9 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if(FunctGroupArray[guild].speciesParams[flag_id]){
 			if (FunctGroupArray[guild].isVertebrate == FALSE) {
-				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
+				/* Setup prey of each seagrass cohort */
+				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS ||
+						(bm->flag_macro_model == TRUE && FunctGroupArray[guild].groupType == SEAGRASS)) {
 					PREYinfo[guild][wc_id] = 0.0;
 					if(FunctGroupArray[guild].habitatType == EPIFAUNA){
 						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
@@ -2001,8 +2003,10 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 					} else {
 						PREYinfo[guild][wc_id] += boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[0]] * FunctGroupArray[guild].habitatCoeffs[wc_id];
 
-						if (FunctGroupArray[guild].groupType != LG_PHY && FunctGroupArray[guild].groupType != SM_PHY && FunctGroupArray[guild].groupType
-								!= DINOFLAG && FunctGroupArray[guild].groupType != SM_INF)
+						if (FunctGroupArray[guild].groupType != LG_PHY &&
+								FunctGroupArray[guild].groupType != SM_PHY &&
+								FunctGroupArray[guild].groupType != DINOFLAG &&
+								FunctGroupArray[guild].groupType != SM_INF)
 							PREYinfo[guild][sed_id] += boxLayerInfo->localSEDTracers[FunctGroupArray[guild].totNTracers[0]]
 									* FunctGroupArray[guild].habitatCoeffs[sed_id];
 					}
@@ -2124,22 +2128,24 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 		/* Local diversity proxy */
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if(FunctGroupArray[guild].speciesParams[flag_id]){
-				if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
-					if (FunctGroupArray[guild].speciesParams[flag_id] && (boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[0]] > bm->min_pool)) {
-						DivHere++;
+				for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+					if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
+						if (FunctGroupArray[guild].speciesParams[flag_id] && (boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[cohort]] > bm->min_pool)) {
+							DivHere++;
+						}
 					}
-				}
 
-				//TODO: Find a better way to do this. Super ugly.
-				if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
-					Epifauna += initialEpiBiomass[FunctGroupArray[guild].totNTracers[0]];
-				} else if (FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] > 0) {
-					if (FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)
-						Epifauna += initialWaterBiomass[FunctGroupArray[guild].totNTracers[0]] * smLayerThick;
-					else
-						Epifauna += initialEpiBiomass[FunctGroupArray[guild].totNTracers[0]];
-				} else if (FunctGroupArray[guild].isInfauna == TRUE){
-					Infauna += initialSedBiomass[FunctGroupArray[guild].totNTracers[0]];
+					//TODO: Find a better way to do this. Super ugly.
+					if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
+						Epifauna += initialEpiBiomass[FunctGroupArray[guild].totNTracers[cohort]];
+					} else if (FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] > 0) {
+						if (FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)
+							Epifauna += initialWaterBiomass[FunctGroupArray[guild].totNTracers[cohort]] * smLayerThick;
+						else
+							Epifauna += initialEpiBiomass[FunctGroupArray[guild].totNTracers[cohort]];
+					} else if (FunctGroupArray[guild].isInfauna == TRUE){
+						Infauna += initialSedBiomass[FunctGroupArray[guild].totNTracers[cohort]];
+					}
 				}
 			}
 		}
@@ -2331,6 +2337,9 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 									grazeEaten = FunctGroupArray[guild].preyEaten[0][epi_id];
 								}
 
+								if(FunctGroupArray[guild].groupType == SEAGRASS && bm->flag_macro_model == TRUE){
+									grazeEaten =  FunctGroupArray[guild].preyEaten[0][cohort];
+								}
 								boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]] = FunctGroupArray[guild].growth[cohort]
 										- FunctGroupArray[guild].mortality[cohort] - dead
 										- grazeEaten;
@@ -2670,7 +2679,10 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 						}
 					} else {
 						if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
-							epiFlux1 += boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[0]];
+							/* allow for multiple seagrass cohorts */
+							for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+								epiFlux1 += boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]];
+							}
 						} else {
 							wcFlux1 += boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[0]];
 							smFlux1 += boxLayerInfo->localSEDFlux[FunctGroupArray[guild].totNTracers[0]];
