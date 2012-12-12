@@ -179,6 +179,11 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int n
 	/* Apply the broken stick scaler is there is any  - default will be 1.0*/
 	mFC = mFC * bm->SP_FISHERYprms[sp][nf][mFC_scale_id];
 
+
+	if(FunctGroupArray[sp].isFished == FALSE){
+		quit("Get_Fishing_Mortality. Shouldn't be in here for impacted only groups. Some parameters including mFC_start_age_id will be undefined.\n");
+
+	}
 	if(do_debug){
 		fprintf(llogfp,"Get_Fishing_Mortality - Time: %e %s %s origmFC: %e, mFC_scale: %e, mFC: %e)\n",
 			bm->dayt, FisheryArray[nf].fisheryCode, FunctGroupArray[sp].groupCode, bm->SP_FISHERYprms[sp][nf][mFC_id] / 86400.0, bm->SP_FISHERYprms[sp][nf][mFC_scale_id], mFC);
