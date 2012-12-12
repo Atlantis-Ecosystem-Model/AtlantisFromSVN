@@ -222,16 +222,13 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	/* Mortality */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		switch (FunctGroupArray[sp].groupAgeType) {
-		case BIOMASS:
-			FunctGroupArray[sp].cohortSpeciesParams[main_biomass_id][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[main_biomass_id][mL_T15_id] * FunctGroupArray[sp].Tcorr;
-			FunctGroupArray[sp].cohortSpeciesParams[main_biomass_id][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[main_biomass_id][mQ_T15_id] * FunctGroupArray[sp].Tcorr;
-			break;
-		case AGE_STRUCTURED: /* Intentional follow though */
+		case AGE_STRUCTURED: 
 			FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_T15_id] * FunctGroupArray[sp].Tcorr;
 			FunctGroupArray[sp].cohortSpeciesParams[adult_id][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[adult_id][mQ_T15_id] * FunctGroupArray[sp].Tcorr;
 			FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_T15_id] * FunctGroupArray[sp].Tcorr;
 			FunctGroupArray[sp].cohortSpeciesParams[juv_id][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[juv_id][mQ_T15_id] * FunctGroupArray[sp].Tcorr;
 			break;
+		case BIOMASS: /* Intentional follow though */
 		case AGE_STRUCTURED_BIOMASS:
 			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 				FunctGroupArray[sp].cohortSpeciesParams[cohort][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[cohort][mL_T15_id] * FunctGroupArray[sp].Tcorr;
