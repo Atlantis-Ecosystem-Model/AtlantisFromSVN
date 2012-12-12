@@ -396,7 +396,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 						Print_Species_Param_Error(bm, fileName, paramID, guild);
 			}
 		}
-
+		
 		break;
 	case SP_AGE_STRUCTURED_BIOMASS:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
@@ -669,17 +669,22 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 	case SP_TIME:
 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE){
+				switch(FunctGroupArray[guild].groupAgeType){
+				case AGE_STRUCTURED:
 					if (guildCheck[guild][adult_id] == FALSE)
 						Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, adult_id);
-
-				} else if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
+					break;
+				case AGE_STRUCTURED_BIOMASS:
 					for (cohort = 0; cohort < 2; cohort++) {
 						if (guildCheck[guild][cohort] == FALSE) {
 							Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
 						}
 					}
+				break;
+				case BIOMASS:
+					/* Do nothing */
+					break;
 				}
 			}
 		}
@@ -689,7 +694,7 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
+				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS ){
 					for (cohort = 0; cohort < 2; cohort++) {
 						if (guildCheck[guild][cohort] == FALSE)
 							Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
@@ -887,10 +892,16 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 					break;
 
 				case KI_T15_id:
-				case KI_L_T15_id:
 					strcpy(strPtr, varStr);
 					speciesStr = strPtr + strlen("KI_");
 					(*strstr(speciesStr, "_")) = '\0';
+					break;
+
+				case KI_L_T15_id:
+					strcpy(strPtr, varStr);
+					speciesStr = strPtr + strlen("L_KI_");
+					(*strstr(speciesStr, "_")) = '\0';
+					printf("speciesStr = %s\n", speciesStr);
 					break;
 
 					/* Note the different order of the sprintf - this is intentional. These
@@ -1079,6 +1090,10 @@ xmlNodePtr Create_Species_Cohort_ParamXML(MSEBoxModel *bm, char *fileName, FILE 
 						cohort = juv_id;
 						varStr++;
 					}
+					if (strstr(varStr,"epi") != NULL) {
+						cohort = epiphyte_biomass_id;
+						varStr += strlen("epi");
+					}
 					speciesStr = varStr + strlen("mL_");
 
 					if (speciesStr[0] == 'j') {
@@ -1101,17 +1116,28 @@ xmlNodePtr Create_Species_Cohort_ParamXML(MSEBoxModel *bm, char *fileName, FILE 
 				speciesIndex = Util_Get_FG_Index(bm, speciesStr);
 
 				/* if this is a juv value and its not an age structured group ignore the value */
-				if(FunctGroupArray[speciesIndex].groupAgeType == BIOMASS){
+				if(FunctGroupArray[speciesIndex].groupAgeType == BIOMASS && FunctGroupArray[speciesIndex].groupType != SEAGRASS){
 					if(cohort == juv_id){
 						continue;
 					}
 				}
 
-
 				/* Now we know what type of group it is. Check to see if a cohort should have been found */
-				if (FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED) {
-					if (cohort == -1)
-						cohort = adult_id;
+				if (FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED_BIOMASS
+						|| FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED
+						||  (paramID == mL_T15_id && FunctGroupArray[speciesIndex].groupType == SEAGRASS)){
+
+					if (cohort == -1){
+						if(paramID == mL_T15_id){
+							if(FunctGroupArray[speciesIndex].groupType == SEAGRASS){
+								cohort = main_biomass_id;
+							}else{
+								cohort = adult_id;
+							}
+						}else{
+							cohort = adult_id;
+						}
+					}
 
 					if (paramID == Time_Spawn_id) {
 						if (FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED_BIOMASS)
@@ -1119,7 +1145,12 @@ xmlNodePtr Create_Species_Cohort_ParamXML(MSEBoxModel *bm, char *fileName, FILE 
 						else
 							size = 1;
 					} else {
-						size = 2;
+						/* If this is the mortality of seagrass and we have age structured seagrass size is 3 **/
+						if(paramID == mL_T15_id && FunctGroupArray[speciesIndex].groupType == SEAGRASS){
+							size = 3;
+						}else{
+							size = 2;
+						}
 					}
 				} else {
 
