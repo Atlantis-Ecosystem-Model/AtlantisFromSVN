@@ -1398,18 +1398,19 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								 For animals (e.g. dolphins) where stay with mother
 								 until mature have the juveniles stay with mother via
 								 basing their allocation on that of the older age group(s) */
-								if ((flagmother > 0) && (n < age_mat)){
+
+
+								if( (flagmother > 0) && (n < age_mat) ){
 									newden[sp][n][k][ij] = spawnmove * roc[ij][age_mat] / (totroc[age_mat] + small_num);
 								}else{
 									newden[sp][n][k][ij] = spawnmove * roc[ij][n] / (totroc[n] + small_num);
 								}
 								// This needs to be a minimum (so never goes negative), but we need to multiply with vertdistrib AFTER this
 								// step so that distinguish horizontal and vertical movement limitations
-								newden[sp][n][k][ij] = min(1.0, (spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
-															+ currentden[sp][n][k][ij];
+								newden[sp][n][k][ij] = min(1.0,(spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
+									+ currentden[sp][n][k][ij];
 								newden[sp][n][k][ij] *= vertdistrib;
-																						
-
+																					
 								if(newden[sp][n][k][ij]  < 0){
 									printf("Error in Ecology_Total_Verts_And_Migration\n");
 									printf("newden[%s][n][%d][%d] = %e\n", FunctGroupArray[sp].groupCode, k, ij, newden[sp][n][k][ij]);
