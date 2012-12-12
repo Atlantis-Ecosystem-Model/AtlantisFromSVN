@@ -171,7 +171,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_MICRONUTRIENT_HALF_SAT", KF_id, "^KF_", no_checking, 1.0, SP_PP },
 		{ "FLAG_LIM", flag_lim_id, "^flag.*lim$", no_checking, 1.0, SP_POP_LIM },
 		{ "FLAG_KI_T15", KI_T15_id, "^KI_.*_T15$", no_checking, 1.0, SP_PP },
-		{ "FLAG_KI_L_T15", KI_L_T15_id, "^KI_L_.*_T15$", no_checking, 1.0, SP_SG },
+		{ "FLAG_KI_L_T15", KI_L_T15_id, "^L_KI_.*_T15", no_checking, 1.0, SP_SG },
 		{ "FLAG_Kext_SG", Kext_id, "^Kext_", no_checking, 1.0, SP_SG },
 		{ "FLAG_Ksub_SG", Ksub_id, "^Ksub_", no_checking, 1.0, SP_SG },
 		{ "FLAG_KNEPI_SG", KNepi_id, "^KN_epi_", no_checking, 1.0, SP_SG },
@@ -290,7 +290,7 @@ SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams] =
 
 	/** Mortality values */
 		{ "FLAG_MQ_T15", mQ_T15_id, "^mQ_|^jmQ_", proportion_check, 86400.0, SP_MORT_NOT_PP }, /* Divide by the number of seconds in a day*/
-		{ "FLAG_ML_T15", mL_T15_id, "^mL_|^jmL_", proportion_check, 86400.0, SP_MORT },
+		{ "FLAG_ML_T15", mL_T15_id, "^mL_|^jmL_|^epimL_", proportion_check, 86400.0, SP_MORT },
 
 	/** Reproduction paremeters  */
 		{ "FLAG_TIME_SPAWN", Time_Spawn_id, "_Time_Spawn$", integer_check, 1, SP_TIME },
