@@ -89,6 +89,7 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 						}
 					}
 					break;
+				case BIOMASS:	/* Intentional */
 				case AGE_STRUCTURED_BIOMASS:
 					for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
 						if (fabs(localWCFlux[FunctGroupArray[fgIndex].totNTracers[n]]) > maxflux) {
@@ -98,14 +99,6 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 							fluxnum = WC;
 							fcnum = n;
 						}
-					}
-					break;
-				case BIOMASS:
-					if (fabs(localWCFlux[FunctGroupArray[fgIndex].totNTracers[0]]) > maxflux) {
-						ans = FunctGroupArray[fgIndex].totNTracers[0];
-						maxflux = localWCFlux[FunctGroupArray[fgIndex].totNTracers[0]];
-						flux_sp = fgIndex;
-						fluxnum = WC;
 					}
 					break;
 				}
@@ -140,7 +133,8 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 					quit(
 							"Currently no age structured groups allowed inside the sediments (at least in maxflux) - if this is allowed now recode this fluxcheck\n");
 					break;
-				case AGE_STRUCTURED_BIOMASS:
+				case AGE_STRUCTURED_BIOMASS:	/* Intentional */
+				case BIOMASS:
 					for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
 						if (fabs(localSEDFlux[FunctGroupArray[fgIndex].totNTracers[n]]) > maxflux) {
 							ans = FunctGroupArray[fgIndex].totNTracers[n];
@@ -149,14 +143,6 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 							fluxnum = SED;
 							fcnum = n;
 						}
-					}
-					break;
-				case BIOMASS:
-					if (fabs(localSEDFlux[FunctGroupArray[fgIndex].totNTracers[0]]) > maxflux) {
-						ans = FunctGroupArray[fgIndex].totNTracers[0];
-						maxflux = localSEDFlux[FunctGroupArray[fgIndex].totNTracers[0]];
-						flux_sp = fgIndex;
-						fluxnum = SED;
 					}
 					break;
 				}
@@ -226,7 +212,8 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 						}
 					}
 					break;
-				case AGE_STRUCTURED_BIOMASS:
+				case AGE_STRUCTURED_BIOMASS:	/* Intentional */
+				case BIOMASS:
 					for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
 						if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA){
 							if (fabs(localEPIFlux[FunctGroupArray[fgIndex].totNTracers[n]]) > maxflux) {
@@ -234,6 +221,7 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 								maxflux = localEPIFlux[FunctGroupArray[fgIndex].totNTracers[n]];
 								flux_sp = fgIndex;
 								fluxnum = EPIFAUNA;
+								fcnum = n;
 							}
 						} else {
 							if (fabs(localWCFlux[FunctGroupArray[fgIndex].totNTracers[n]]) > maxflux) {
@@ -250,29 +238,6 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 								flux_sp = fgIndex;
 								fcnum = n;
 							}
-						}
-					}
-					break;
-				case BIOMASS:
-					if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA){
-						if (fabs(localEPIFlux[FunctGroupArray[fgIndex].totNTracers[0]]) > maxflux) {
-							ans = FunctGroupArray[fgIndex].totNTracers[0];
-							maxflux = localEPIFlux[FunctGroupArray[fgIndex].totNTracers[0]];
-							flux_sp = fgIndex;
-							fluxnum = EPIFAUNA;
-						}
-					} else {
-						if (fabs(localWCFlux[FunctGroupArray[fgIndex].totNTracers[0]]) > maxflux) {
-							ans = FunctGroupArray[fgIndex].totNTracers[0];
-							maxflux = localWCFlux[FunctGroupArray[fgIndex].totNTracers[0]];
-							fluxnum = WC;
-							flux_sp = fgIndex;
-						}
-						if (fabs(localSEDFlux[FunctGroupArray[fgIndex].totNTracers[0]]) > maxflux) {
-							ans = FunctGroupArray[fgIndex].totNTracers[0];
-							maxflux = localSEDFlux[FunctGroupArray[fgIndex].totNTracers[0]];
-							fluxnum = SED;
-							flux_sp = fgIndex;
 						}
 					}
 					break;
@@ -449,16 +414,17 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 						vert_note = 1;
 					}
 					break;
-				case AGE_STRUCTURED_BIOMASS:
-
-					for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
-						fprintf(llogfp, "%s-%d (%s-%d) N flux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, FunctGroupArray[fgIndex].groupCode, n,
-								localWCFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
-					}
-					break;
+				case AGE_STRUCTURED_BIOMASS:	/* Intentional */
 				case BIOMASS:
-					fprintf(llogfp, "%s (%s) N flux: %.20e\n", FunctGroupArray[fgIndex].fullName, FunctGroupArray[fgIndex].groupCode,
-							localWCFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
+					if (FunctGroupArray[fgIndex].numCohorts > 1){
+						for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
+							fprintf(llogfp, "%s-%d (%s-%d) N flux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, FunctGroupArray[fgIndex].groupCode, n,
+									localWCFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
+						}
+					}else{
+						fprintf(llogfp, "%s (%s) N flux: %.20e\n", FunctGroupArray[fgIndex].fullName, FunctGroupArray[fgIndex].groupCode,
+								localWCFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
+					}
 					break;
 				}
 			}
@@ -588,15 +554,17 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 					/* Nothing to do here as yet */
 					fprintf(llogfp, "No 2D age structured groups allowed as yet - check and rewrite this code if now untrue\n");
 					break;
-				case AGE_STRUCTURED_BIOMASS:
-					for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
-						fprintf(llogfp, "sed%s-%d (%s-%d) N epiflux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, FunctGroupArray[fgIndex].groupCode, n,
-								localEPIFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
-					}
-					break;
+				case AGE_STRUCTURED_BIOMASS:	/* Intentional */
 				case BIOMASS:
-					fprintf(llogfp, "sed%s (%s) N epiflux: %.20e\n", FunctGroupArray[fgIndex].fullName, FunctGroupArray[fgIndex].groupCode,
-							localEPIFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
+					if(FunctGroupArray[fgIndex].numCohorts > 0){
+						for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
+							fprintf(llogfp, "sed%s-%d (%s-%d) N epiflux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, FunctGroupArray[fgIndex].groupCode, n,
+									localEPIFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
+						}
+					}else{
+						fprintf(llogfp, "sed%s (%s) N epiflux: %.20e\n", FunctGroupArray[fgIndex].fullName, FunctGroupArray[fgIndex].groupCode,
+								localEPIFlux[FunctGroupArray[fgIndex].totNTracers[0]]);
+					}
 					break;
 				}
 			}
