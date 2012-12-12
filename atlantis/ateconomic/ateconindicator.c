@@ -260,7 +260,6 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 	double saleprice = bm->SUBFLEET_ECONprms[nf][ns][totcatch_saleprice_id];
 	FisheryTimeSeries *this_fuel = &bm->tsGDP[key_id];
 
-	return;
 	if (((bm->debug == debug_econeffort) || (bm->debug == debug_effort)) && (bm->dayt > bm->checkstart) && ((bm->which_fleet == nf) || (bm->which_fleet
 			>= bm->K_num_fisheries))) {
 		do_debug = 1;
