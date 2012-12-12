@@ -162,10 +162,11 @@ void Ecology_Test_Fish_Total(MSEBoxModel *bm, double ***valtr, int calltype, cha
  *
  */
 void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
-	char keywithin[BMSLEN];
-	char keyless[BMSLEN];
-	char keymore[BMSLEN];
-	char key[BMSLEN];
+	char keywithin[BMSLEN*2];
+	char keyless[BMSLEN*2];
+	char keymore[BMSLEN*2];
+	char key[BMSLEN*2];
+
 	int ij, k, n, sn, rn, den, sp, prey, preyage, chrtstage, preychrt, flag_sp, maxstock_id, i, recdate, spmigrate, age_mat, pid;
 	double sp_abund, sum_prop, totrec, totrecold, sp_AgeClassSize;
 
