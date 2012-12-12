@@ -252,6 +252,7 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 	int h, habitat;
 	long double prey_eat, prey_active, prey_avail;
 
+	/* Piggy back on the habitat loops for the seagrass cohorts */
 	for (h = wc_id; h <= epi_id; h++) {
 
 		/* so so fuggly  - In for testing with original code.*/
@@ -279,13 +280,25 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 		/* Get the prey availability for the pre calculated array */
 		prey_avail = spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat];
 
+		// 	main_biomass_id = 0,    /* Leaves */
+		// below_ground_biomass_id,	/* Roots */
+		// epiphyte_biomass_id,		/* Epiphytes */
+
+		/* If the prey is seagrass and the macro model is on get the prey availbility term for this cohort */
+		/* We could do this in many more clever ways but leave it simple for now */
+		if(bm->flag_macro_model && FunctGroupArray[preyGuildID].groupType == SEAGRASS){
+			if(prey_avail > 0){
+				prey_avail = FunctGroupArray[predatorGuildID].pSP_SG_eat[h];
+			}
+		}
+
 		/* determine biomass available */
 		prey_eat = spPREYinfo[preyGuildID][habitat] * prey_avail * prey_active;
 		EATINGinfo[preyGuildID][habitat] = prey_eat;
 
 		/**/
 		if (_isnan(EATINGinfo[preyGuildID][habitat])) {
-			fprintf(llogfp, "pred: %s, chrt: %d, prey: %s, EATINGinfo: %e, spPREYinfo: %e, prey_avail: %Le, prey_active: %Le, prey_eat: %Le\n",
+			fprintf(llogfp, "pred: %s, chrt: %d, prey: %s, EATINGinfo: %.20e, spPREYinfo: %.20e, prey_avail: %.20Le, prey_active: %.20Le, prey_eat: %.20Le\n",
 					FunctGroupArray[predatorGuildID].groupCode, cohort, FunctGroupArray[preyGuildID].groupCode, EATINGinfo[preyGuildID][habitat],
 					spPREYinfo[preyGuildID][habitat], prey_avail, prey_active, prey_eat);
 		}
@@ -440,7 +453,12 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	case eat_holling2:
 		/* Calculate the clearance rate */
 
-		CLEAR = sp * C_sp / (1.0 + (living_prey * E1_sp + plant_prey * E2_sp + labdet * EDL_sp + refdet * EDR_sp) * C_sp / mum_sp);
+		step1 = 1.0 + (living_prey * E1_sp + plant_prey * E2_sp
+					+ labdet * EDL_sp + refdet * EDR_sp) * C_sp / mum_sp;
+
+		if(!step1) step1 = small_num;
+
+		CLEAR  = sp * C_sp / step1;
 
 		if (CLEAR < 0.0)
 			CLEAR = 0.0;
@@ -493,7 +511,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			}
 			spGRAZEinfo[availfish_id][wc_id] = EATINGinfo[availfish_id][wc_id] * CLEAR;
 			spGRAZEinfo[availcatch_id][wc_id] = EATINGinfo[availcatch_id][wc_id] * CLEAR;
-
 		}
 
 		FunctGroupArray[sp_id].CLEAR[cohort] = CLEAR;
@@ -615,13 +632,28 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			/* if not epibenthic predator convert epibenthic prey back to m-2 */
 			if (FunctGroupArray[sp_id].habitatType != EPIFAUNA) {
 				if (FunctGroupArray[i].habitatType == EPIFAUNA) {
-					spGRAZEinfo[i][epi_id] *= smLayerThick;
+					if(FunctGroupArray[i].groupType == SEAGRASS){
+						spGRAZEinfo[i][main_biomass_id] *= smLayerThick;
+						spGRAZEinfo[i][below_ground_biomass_id] *= smLayerThick;
+						spGRAZEinfo[i][epiphyte_biomass_id] *= smLayerThick;
+
+					}else{
+						spGRAZEinfo[i][epi_id] *= smLayerThick;
+					}
 				}
 			} else {
 				if (FunctGroupArray[i].groupType != REF_DET) { /* not 100% sure about this - might be a bug in the original code */
 					/* if epibenthic predator convert watercolumn and sediment prey */
-					spGRAZEinfo[i][wc_id] /= wcLayerThick;
-					spGRAZEinfo[i][sed_id] /= smLayerThick;
+
+					if(FunctGroupArray[i].groupType == SEAGRASS){
+						spGRAZEinfo[i][main_biomass_id] /= smLayerThick;
+						spGRAZEinfo[i][below_ground_biomass_id] /= smLayerThick;
+						spGRAZEinfo[i][epiphyte_biomass_id] /= smLayerThick;
+					}else{
+						spGRAZEinfo[i][wc_id] /= wcLayerThick;
+						spGRAZEinfo[i][sed_id] /= smLayerThick;
+					}
+
 				}
 			}
 
@@ -629,9 +661,15 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 			/* Add the epibenthic prey to graze_live in m-3 */
 			if (FunctGroupArray[i].groupType != MICROPHTYBENTHOS) {
-				graze_live += spGRAZEinfo[i][epi_id] / smLayerThick;
+				if(FunctGroupArray[i].groupType == SEAGRASS){
+					graze_live += spGRAZEinfo[i][main_biomass_id] / smLayerThick;
+					graze_live += spGRAZEinfo[i][epiphyte_biomass_id] / smLayerThick;
+					graze_live += spGRAZEinfo[i][below_ground_biomass_id] / smLayerThick;
+				}else{
+					graze_live += spGRAZEinfo[i][epi_id] / smLayerThick;
+				}
 			}
-			if ((FunctGroupArray[i].groupType != LAB_DET && FunctGroupArray[i].groupType != REF_DET && FunctGroupArray[i].groupType != CARRION)) {
+			if ((FunctGroupArray[i].groupType != SEAGRASS && FunctGroupArray[i].groupType != LAB_DET && FunctGroupArray[i].groupType != REF_DET && FunctGroupArray[i].groupType != CARRION)) {
 				/* Add the wc and sed values */
 				graze_live += spGRAZEinfo[i][wc_id];
 				graze_live += spGRAZEinfo[i][sed_id];
@@ -825,7 +863,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 			"Primary_Production parameters: sp_id = %d, micro_case = %d, lim_case = %d, macro_producer = %d, sp = %.20e, DIN = %.20e, NH = %.20e, NO = %.20e, Si = %.20e, Fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e, KI_sp = %.20e, IRR = %.20e, OPT_IRR_sp = %.20e, mum_sp = %.20e, E_sp = %.20e, KLYS_sp = %.20e, mL_other = %.20e, SPmax = %.20e, area_hab = %.20e, mL_sp = %.20e\n",
 			sp_id, micro_case, lim_case, macro_producer, sp_biom, DIN, NH, NO, Si, Fe, FunctGroupArray[sp_id].speciesParams[KN_id],
 			FunctGroupArray[sp_id].speciesParams[KS_id], FunctGroupArray[sp_id].speciesParams[KF_id], FunctGroupArray[sp_id].speciesParams[KI_id], IRR,
-			FunctGroupArray[sp_id].SP_IRR, FunctGroupArray[sp_id].mum[0], E_sp, FunctGroupArray[sp_id].speciesParams[KLYS_id],
+			FunctGroupArray[sp_id].SP_IRR, mum, E_sp, FunctGroupArray[sp_id].speciesParams[KLYS_id],
 			mL_other, SPmax, area_hab, mL_sp);
 
 	}
@@ -925,7 +963,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 			FunctGroupArray[sp_id].mortality[0], FunctGroupArray[sp_id].lysis[0], FunctGroupArray[sp_id].maxPhagotrophy,
 			*sphN);
 
-		fprintf(llogfp,"%s sp_grow: %e, sp: %e, mum: %e, hN_sp: %e, hI_sp: %e, eddy_strength: %e, eddy_scale: %e, min: %e",
+		fprintf(llogfp,"%s sp_grow: %e, sp: %e, mum: %e, hN_sp: %e, hI_sp: %e, eddy_strength: %e, eddy_scale: %e, min: %e\n",
 				FunctGroupArray[sp_id].groupCode, sp_grow, sp_biom, mum, hN_sp,
 					hI_sp, eddy_strength, bm->eddy_scale, min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num)))));
 	}
@@ -1137,8 +1175,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, double *localWCTracers, FILE *ll
 	}
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) {
-
+		if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
 			juv_sp = localWCTracers[FunctGroupArray[sp].totNTracers[0]];
 			ad_sp = localWCTracers[FunctGroupArray[sp].totNTracers[1]];
 
@@ -1771,7 +1808,7 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 			/**/
 			if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 				if(bm->FishingResults[nf][Catch_result_id] > 0){
-					fprintf(llogfp, "Group %s:%d - bm->FishingResults[%s][Catch_result_id] = %e\n", FunctGroupArray[guild].groupCode, cohort, FisheryArray[nf].fisheryCode,
+					fprintf(llogfp, "Group %s:%d - bm->FishingResults[%s][Catch_result_id] = %.20e\n", FunctGroupArray[guild].groupCode, cohort, FisheryArray[nf].fisheryCode,
 							bm->FishingResults[nf][Catch_result_id]);
 					fprintf(llogfp, "bm->FishingResults[%s][Discards_result_id] = %e\n", FisheryArray[nf].fisheryCode, bm->FishingResults[nf][Discards_result_id]);
 				}
