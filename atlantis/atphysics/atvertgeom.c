@@ -120,6 +120,14 @@ void nz_from_nomdz(MSEBoxModel *bm)
 		}
 		bp->nz = k;
 
+		if(z < -0.001){
+			fprintf(stderr, "Box %d botz is %e\n", b, bp->botz);
+			for(k = 0; k < bp->nz; k++){
+				fprintf(stderr, "Nominal_dz for layer %d is %e\n", k, bm->nom_dz[b][k]);
+			}
+			quit("box %d doesn't have enough layers. The sum of your nominal_dz values should be greater than botz. Check your initial conditions netcdf file.\n", b);
+		}
+
 		totdz = 0.0;
 		totnomdz = 0.0;
 
