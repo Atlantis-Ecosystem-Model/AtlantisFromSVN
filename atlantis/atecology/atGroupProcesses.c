@@ -449,19 +449,20 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 							break;
 					}
 				} else {
-					Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1, initialBiomass, boxLayerInfo->DINs, NHs, NOs, Si, Fe, IRR, FunctGroupArray[guild].mum[0], 1.0,
-							FunctGroupArray[guild].speciesParams[mS_id] * boxLayerInfo->DIN, FunctGroupArray[guild].speciesParams[max_id], area_hab,
-							&uptakeNO, &uptakeSi, &uptakeFe, &hN);
+
+					Primary_Production(bm, llogfp, guild, 0, one_nut_lim, 1,
+							initialBiomass, boxLayerInfo->DINs, NH, NO, 0, 0, IRR,  FunctGroupArray[guild].mum[0], 1.0,
+							FunctGroupArray[guild].speciesParams[mS_id] * boxLayerInfo->DIN,
+							FunctGroupArray[guild].speciesParams[max_id], area_hab, &uptakeNO, &uptakeSi, &uptakeFe, &hN);
 				}
 
-				if (bm->flag_macro_model && (cohort == epiphyte_biomass_id))  {
-					boxLayerInfo->NutsLost[wc_id][NH_id] += FunctGroupArray[guild].uptakeNH[cohort] / wcLayerThick;
-					boxLayerInfo->NutsLost[wc_id][NO_id] += uptakeNO / wcLayerThick;
-				} else {
+//				if (bm->flag_macro_model && (cohort == epiphyte_biomass_id))  {
+//					boxLayerInfo->NutsLost[wc_id][NH_id] += FunctGroupArray[guild].uptakeNH[cohort] / wcLayerThick;
+//					boxLayerInfo->NutsLost[wc_id][NO_id] += uptakeNO / wcLayerThick;
+//				} else {
 					boxLayerInfo->NutsLost[sed_id][NH_id] += FunctGroupArray[guild].uptakeNH[cohort] / (smLayerThick * sporosity);
 					boxLayerInfo->NutsLost[sed_id][NO_id] += uptakeNO / (smLayerThick * sporosity);
-				}
-
+				//}
 
 				boxLayerInfo->DetritusProd[sed_id][DLdet_id] += (FDL * FunctGroupArray[guild].mortality[cohort] / smLayerThick);
 				boxLayerInfo->DetritusProd[sed_id][DRdet_id] += ((1 - FDL) * FunctGroupArray[guild].mortality[cohort] / smLayerThick);
