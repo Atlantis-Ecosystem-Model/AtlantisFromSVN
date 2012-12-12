@@ -390,6 +390,65 @@ void InitspInvertEatXML(MSEBoxModel *bm, xmlNodePtr parent) {
 }
 
 /**
+ *	\brief Create the XML structure to hold the invert food avail data.
+ */
+void InitspSeagrassXML(MSEBoxModel *bm, xmlNodePtr parent) {
+
+	xmlNodePtr groupNode;
+	int guild, pred;
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if(FunctGroupArray[guild].groupType == SEAGRASS){
+			groupNode = Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode, "", "", "");
+			for(pred = 0; pred < bm->K_num_tot_sp; pred++){
+				Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, groupNode, FunctGroupArray[pred].groupCode, "", "", "");
+			}
+		}
+	}
+}
+
+
+
+/**
+*/
+void SeagrassPreyXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
+
+	char *preyString;// = (char *)malloc(sizeof(char) * 500);
+	char *predatorString= (char *)malloc(sizeof(char) * 500);
+	char *tempstr;
+	int preyIndex, predatorIndex;
+	//xmlNodePtr speciesNode;
+
+	strcpy(predatorString, str);
+	//strcpy(preyString, str);
+
+	sscanf(str, "Seagrass_%s_pPREY", predatorString);
+	preyString = strstr(predatorString, "pPREY");
+
+	tempstr = strstr(predatorString, "_");
+	*tempstr = '\0';
+
+	preyString = preyString + strlen("pPREY");
+
+	preyIndex = Util_Get_FG_Index(bm, preyString);
+	if(preyIndex == -1)
+		quit("Unrecognised species string %s in tag %s\n", preyString, str);
+
+	predatorIndex = Util_Get_FG_Index(bm, preyString);
+	if(predatorIndex == -1)
+		quit("Unrecognised species string %s in tag %s\n", predatorString, str);
+
+	//speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[preyIndex].groupCode);
+
+	Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[predatorIndex].groupCode, valueStr);
+	//free(preyString);
+	free(predatorString);
+}
+
+
+
+/**
  Want the XML for these parameter to be:
  <InvertebrateFoodAvail>
  <ZM>
@@ -904,13 +963,16 @@ void InvertebrateClearanceRateXMLFunction(MSEBoxModel *bm, char *fileName, xmlNo
 
 	if(bm->flag_macro_model){
 		/* Allow for seagrass cohorts as well */
-		if (strstr(speciesStr, "Epi") != NULL) {
-			strPtr+= 3;
+		if (strstr(speciesStr, "Epi_") != NULL) {
+			strPtr+= 4;
 			cohort = epiphyte_biomass_id;
 		}
-		if (strstr(speciesStr, "Root") != NULL) {
-			strPtr+= 4;
+		else if (strstr(speciesStr, "Root_") != NULL) {
+			strPtr+= 5;
 			cohort = below_ground_biomass_id;
+		}
+		else{
+			cohort = main_biomass_id;
 		}
 	}
 
@@ -926,7 +988,7 @@ void InvertebrateClearanceRateXMLFunction(MSEBoxModel *bm, char *fileName, xmlNo
 		if (FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED_BIOMASS)
 			Util_XML_Replace_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr, 2, cohort);
 		else{
-			if(cohort != juv_id)
+			//if(cohort != juv_id)
 				Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
 		}
 	}
@@ -2174,7 +2236,11 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 			InitspInvertEatXML, spInvertEatXMLFunction);
 
 
-	//newnode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupingNode, "Cohort_Prey_Avail_Flag",  "Flag to indicate that the group uses age structured prey.", "", "");
+	if(bm->flag_macro_model){
+		Parse_File(bm, fp, fileName, groupingNode, "SeagrassFoodAvail", "^Seagrass_[A-Z]{2,3}_pPREY[A-Z]", "Seagrass food availability", "", XML_TYPE_FLOATARRAY, num_macrophyte_indices, TRUE,
+				InitspSeagrassXML, SeagrassPreyXMLFunction);
+	}
+		//newnode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupingNode, "Cohort_Prey_Avail_Flag",  "Flag to indicate that the group uses age structured prey.", "", "");
 
 
 	//Init_Vert_Species_Zero_ValuesXML(bm, newnode);
@@ -2264,7 +2330,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 				bm->K_num_max_cohort, TRUE, Init_Vert_Species_Zero_ValuesXML, Species_Last_XMLFunction);
 
 
-	Parse_File_Single_Line(bm, fp, fileName, childGroupingNode, "InvertebrateGrowthRate", "^mum.*_T15$",
+	Parse_File_Single_Line(bm, fp, fileName, childGroupingNode, "InvertebrateGrowthRate", "^mum_.*_T15$",
 			"Invertebrate Growth Rate. These are corrected for temperature before use.", "mg N d-1", XML_TYPE_FLOATARRAY, "0.001 - 2.5", TRUE,
 			InitInvertSpeciesZeroValuesXML, InvertebrateClearanceRateXMLFunction);
 
