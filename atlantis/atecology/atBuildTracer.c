@@ -357,7 +357,7 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 				}
 				break;
 			case BIOMASS:
-				if(FunctGroupArray[fgIndex].groupType == SEAGRASS){
+				if(bm->flag_macro_model == 1 && FunctGroupArray[fgIndex].groupType == SEAGRASS){
 					// Allow for multiple cohorts so can have age structure reefs and multiple macrophyte pools
 					for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
 						sprintf(str, "%s_N%d", FunctGroupArray[fgIndex].name, cohort + 1);
