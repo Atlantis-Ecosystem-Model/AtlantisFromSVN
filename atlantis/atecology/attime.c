@@ -83,7 +83,6 @@ void Ecology_Time_Check(MSEBoxModel *bm, double t, double dt, FILE *llogfp) {
 				bm->checkedalready[i][j] = 0;
 			}
 		}
-
 	}
 
 	PointInYear = (thisday / 365.0 - floor(thisday / 365.0)) * 365.0;
@@ -340,14 +339,23 @@ double Projection_GetLongitude(MSEBoxModel *bm, double x_coord, double y_coord) 
  *
  * Equations used to get P and D are off internet site on calculating daylength given latitude - http://mathforum.org/library/drmath/view/56478.html
  *
+ *
+ *
+ * timeleft is prop of day remaining. In most cases this will be 0.5.
+ *
+ * This is called once per full timestep not each adaptive timestep.
+ *
+ *
+ *
  **/
 void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt) {
-	//double prop_light = 1;
 	double prop_done = 1 - timeleft;
 	double step_prop = modeldt/86400.0;
-	double latitude, calendar_day, P, D, D_in_sec, prop_day_light, min_prop_day, max_prop_day;//, diff_to_max, diff_to_min;
+	double latitude, calendar_day, P, D, D_in_sec, prop_day_light;//, min_prop_day, max_prop_day;//, diff_to_max, diff_to_min;
 	int b;
 	double x;
+	double hours_in_timestep = step_prop * 24.0;
+	double total_hours, sunrise, sunset, start_hour, end_hour, sun_hours;
 
 	/* First calculate P */
 	calendar_day = (double) (bm->TofY);
@@ -374,65 +382,56 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
 
 		D_in_sec = D * 3600.0;
 
+		/* Calculate total proportion of day that is in sunlight */
 		prop_day_light = D_in_sec / 86400.0;
-		min_prop_day = 0.5 - 0.5 * prop_day_light; // Sunrise
-		max_prop_day = 0.5 + 0.5 * prop_day_light; // Sunset
 
-		if(prop_done < min_prop_day){
-			bm->boxes[b].prop_light_time  = prop_done + step_prop - min_prop_day;
+		/* Calculate number of hours of daylight in day */
+		total_hours = 24.0 * prop_day_light;
+
+		if(hours_in_timestep == 24.0){
+			sun_hours = total_hours;
 		}else{
-			bm->boxes[b].prop_light_time  = max_prop_day - prop_done;
+
+			/* Assume half of dark hours are from midnight */
+			sunrise = (24.0 - total_hours)/2.0;
+			sunset = sunrise + total_hours;
+
+			/* Get the start and end time of the timestep */
+			end_hour = prop_done * 24.0;
+			start_hour = end_hour - hours_in_timestep;
+
+			/* Now calculate the number of sun hours in this timestep */
+			if(start_hour > sunset || end_hour < sunrise){
+				sun_hours = 0;
+			}else{
+				if(start_hour < sunrise){
+					if(end_hour > sunset){
+						sun_hours = sunset - sunrise;
+					}else{
+						sun_hours = end_hour - sunrise;
+					}
+
+				}else{
+					if(end_hour > sunset){
+						sun_hours = sunset - start_hour;
+					}else{
+						sun_hours = end_hour - start_hour;
+					}
+				}
+			}
 		}
 
-		/* Check we haven't exceeded any of our bounds */
-		if(bm->boxes[b].prop_light_time > step_prop)
-			bm->boxes[b].prop_light_time = step_prop;
-		if(bm->boxes[b].prop_light_time < 0)
-			bm->boxes[b].prop_light_time = 0;
-		if(bm->boxes[b].prop_light_time > prop_day_light)
-			bm->boxes[b].prop_light_time = prop_day_light;
+		bm->boxes[b].prop_light_time = sun_hours / hours_in_timestep;
 
+		if(b == 43){
+			fprintf(bm->logFile, "Day %d, box %d, prop %e, prop_day_light= %e\n", bm->TofY, b, bm->boxes[b].prop_light_time, prop_day_light);
 
-//			if(prop_done > max_prop_day){
-//				bm->boxes[b].prop_light_time = 0.0;
-//			}
-//			else if(prop_done < min_prop_day){
-//				/* day starts in the dark. Work out how much will include light */
-//				step_end = prop_done + (modeldt / 86400.0);
-//				if(step_end > max_prop_day){
-//					/* If this timestep ends after sunset*/
-//					bm->boxes[b].prop_light_time = step_end - min_prop_day;
-//				}else{
-//
-//				}
-//			}
-//			if (prop_day_light == 0 || prop_done > max_prop_day) {
-//				/* Daylight already expired for this 24 hr period */
-//				bm->boxes[b].prop_light_time = 0.0;
-//			} else if (prop_done >= min_prop_day) {
-//				/* Starting within daylight hours */
-//				diff_to_max = max_prop_day - prop_done;
-//				if(diff_to_max < 0)
-//					diff_to_max = 0;
-//				bm->boxes[b].prop_light_time = diff_to_max;
-////				if(diff_to_max < 0)
-////					bm->boxes[b].prop_light_time = 0.0;
-////				else
-////					bm->boxes[b].prop_light_time = min(1.0,(modeldt / 86400.0));
-//			} else {
-//				/* Starting before daybreak - add on one time step and then see
-//				 how much of that is happening after daybreak
-//				 */
-//				fprintf(bm->logFile, "lalal\n");
-//				diff_to_min = prop_done + (modeldt / 86400.0) - min_prop_day;
-//				if (min_prop_day < 0)
-//					bm->boxes[b].prop_light_time = 0.0;
-//				else {
-//					prop_light = diff_to_min / (modeldt / 86400.0);
-//					bm->boxes[b].prop_light_time = prop_light;
-//				}
-//			}
-		//fprintf(bm->logFile, "D = %e, bm->boxes[%d].prop_light_time = %.20e\n", D, b, bm->boxes[b].prop_light_time);
+			fprintf(bm->logFile, "prop_done= %e, \n",prop_done);
+			fprintf(bm->logFile, "timeleft= %e\n", timeleft);
+			fprintf(bm->logFile, "hours_in_timestep = %e, modeldt= %e\n", hours_in_timestep, modeldt);
+			fprintf(bm->logFile, "sunrise = %e, sunset = %e, start_hour = %e, end_hour = %e, sun_hours= %e, total_hours= %e\n",
+					sunrise, sunset, start_hour, end_hour, sun_hours, total_hours);
+		}
 
 	}
 	return;
