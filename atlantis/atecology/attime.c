@@ -423,16 +423,6 @@ void Calculate_Prop_Light_Time(MSEBoxModel *bm, double timeleft, double modeldt)
 
 		bm->boxes[b].prop_light_time = sun_hours / hours_in_timestep;
 
-		if(b == 43){
-			fprintf(bm->logFile, "Day %d, box %d, prop %e, prop_day_light= %e\n", bm->TofY, b, bm->boxes[b].prop_light_time, prop_day_light);
-
-			fprintf(bm->logFile, "prop_done= %e, \n",prop_done);
-			fprintf(bm->logFile, "timeleft= %e\n", timeleft);
-			fprintf(bm->logFile, "hours_in_timestep = %e, modeldt= %e\n", hours_in_timestep, modeldt);
-			fprintf(bm->logFile, "sunrise = %e, sunset = %e, start_hour = %e, end_hour = %e, sun_hours= %e, total_hours= %e\n",
-					sunrise, sunset, start_hour, end_hour, sun_hours, total_hours);
-		}
-
 	}
 	return;
 }
