@@ -108,6 +108,9 @@ static FILE *dietCheckfp;
 
 static FILE *migrationfp;
 static FILE *sizeDataFP;
+
+/* The sun light output file */
+static FILE *boxLightFP;
 /**
  * Function prototypes for functions that are 'private' to this file.
  */
@@ -136,6 +139,9 @@ static void Print_Biomass_Value(MSEBoxModel *bm, int call_type, FILE *llogfp, in
 
 static void Output_Size_Data(MSEBoxModel *bm);
 static void Output_Migration_Data(MSEBoxModel *bm);
+
+static FILE * Init_BoxLight_File(MSEBoxModel *bm);
+static void Write_BoxLight(FILE *fid, MSEBoxModel *bm);
 
 /**
  *	\brief Starvation Notice
@@ -703,6 +709,11 @@ void Open_Ecology_Output_Files(MSEBoxModel *bm) {
 	if (bm->flag_age_output)
 		vbiomAgefp = Init_AgeBiom_File(bm);
 
+	/* If the sun light hours flag is set to true then print out sun hours info to help people */
+	if(bm->lim_sun_hours){
+		boxLightFP = Init_BoxLight_File(bm);
+	}
+
 }
 
 void Close_Ecology_Output_Files(MSEBoxModel *bm) {
@@ -721,7 +732,9 @@ void Close_Ecology_Output_Files(MSEBoxModel *bm) {
 		Util_Close_Output_File(vbiomSfp);
 	if (bm->flag_age_output)
 		Util_Close_Output_File(vbiomAgefp);
-
+	if(bm->lim_sun_hours){
+		Util_Close_Output_File(boxLightFP);
+	}
 
 }
 /**
@@ -765,6 +778,10 @@ static void Write_Biomass(MSEBoxModel *bm) {
 
 	Output_Size_Data(bm);
 	Output_Migration_Data(bm);
+
+	if(bm->lim_sun_hours){
+		Write_BoxLight(boxLightFP, bm);
+	}
 
 	return;
 }
@@ -1816,6 +1833,60 @@ static void Write_AgeBiomass(FILE *fid, MSEBoxModel *bm) {
 			fprintf(fid, " %e", bm->totagepop[sp][cohort]);
 
 		}
+	}
+
+	fprintf(fid, "\n");
+
+	return;
+}
+
+/****************************************************************************************************************
+ *	\brief Routines to initialise the sun light information file.
+ */
+static FILE * Init_BoxLight_File(MSEBoxModel *bm) {
+	FILE *fid;
+	char fname[BMSLEN];
+	int b;
+
+	/** Create filename **/
+	sprintf(fname, "%sBoxLight.txt", bm->startfname);
+	printf("Creating %s\n", fname);
+
+    /** Create file **/
+    if ( (fid=Util_fopen(bm, fname, "w")) == NULL )
+        quit("Init_BoxLight_File: Can't open %s\n",fname);
+
+    fprintf(fid, "Proportion of sun hours per timestep.\n");
+
+	/** Column definitions **/
+	fprintf(fid, "Time ");
+
+	/* Value per box. */
+	for(b = 0; b < bm->nbox; b++){
+		fprintf(fid, " %d", b);
+	}
+	fprintf(fid, "\n");
+
+	/* Return file pointer */
+	return (fid);
+}
+
+/**
+ *	\brief Routines to write sun light data output file.
+ *
+ */
+static void Write_BoxLight(FILE *fid, MSEBoxModel *bm) {
+	int b;
+
+	if (verbose > 1)
+		fprintf(stderr, "Write box light information\n");
+
+	/* Write time */
+	fprintf(fid, "%e", bm->dayt);
+
+	/* Write data per box */
+	for (b = 0; b < bm->nbox; b++){
+		fprintf(fid, " %e", bm->boxes[b].prop_light_time);
 	}
 
 	fprintf(fid, "\n");
