@@ -1158,5 +1158,7 @@ static void proj_inverse(struct MapProjection *mp, double east, double north, do
 
 	*lon = RAD2DEG(x);
 	*lat = RAD2DEG(y);
+
+	pj_free(pj_latlong);
 }
 #endif
