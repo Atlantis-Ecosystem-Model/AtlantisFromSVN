@@ -797,7 +797,7 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, dou
 		}
 
 		if (!(_finite(tracerArray[ij]))) {
-			if(fluxArray[ij] > 0){
+			if(fabs(fluxArray[ij]) > 0){
 				fprintf(llogfp, "day: %e, box: %d, layer: %d %s localpool set to: %.20e (old_pool: %.20e, flux: %.20e, dt: %.20e)\n", bm->dayt, bm->current_box,
 					bm->current_layer, Varname[offset + ij], tracerArray[ij], old_local_pool, fluxArray[ij], dtstep);
 			}
