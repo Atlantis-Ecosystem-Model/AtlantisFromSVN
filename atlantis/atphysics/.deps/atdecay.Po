@@ -1,0 +1,70 @@
+atdecay.o: atdecay.c /usr/include/stdio.h /usr/include/sys/cdefs.h \
+ /usr/include/sys/_symbol_aliasing.h \
+ /usr/include/sys/_posix_availability.h /usr/include/Availability.h \
+ /usr/include/AvailabilityInternal.h /usr/include/_types.h \
+ /usr/include/sys/_types.h /usr/include/machine/_types.h \
+ /usr/include/i386/_types.h /usr/include/secure/_stdio.h \
+ /usr/include/secure/_common.h \
+ /opt/local/lib/gcc46/gcc/x86_64-apple-darwin12/4.6.3/include-fixed/math.h \
+ ../sjwlib/include/sjwlib.h ../sjwlib/include/sjwalloc.h \
+ ../sjwlib/include/txt_param.h ../sjwlib/include/polyline.h \
+ ../sjwlib/include/colourtable.h ../sjwlib/include/mapproj.h \
+ ../sjwlib/include/datafile.h ../sjwlib/include/pointsourcesink.h \
+ ../sjwlib/include/timeseries.h ../sjwlib/include/ptrack.h \
+ ../sjwlib/include/xytoij.h ../sjwlib/include/gridlib.h \
+ ../atlantismain/include/atlantisboxmodel.h \
+ ../atphysics/include/atPhysicsModule.h
+
+/usr/include/stdio.h:
+
+/usr/include/sys/cdefs.h:
+
+/usr/include/sys/_symbol_aliasing.h:
+
+/usr/include/sys/_posix_availability.h:
+
+/usr/include/Availability.h:
+
+/usr/include/AvailabilityInternal.h:
+
+/usr/include/_types.h:
+
+/usr/include/sys/_types.h:
+
+/usr/include/machine/_types.h:
+
+/usr/include/i386/_types.h:
+
+/usr/include/secure/_stdio.h:
+
+/usr/include/secure/_common.h:
+
+/opt/local/lib/gcc46/gcc/x86_64-apple-darwin12/4.6.3/include-fixed/math.h:
+
+../sjwlib/include/sjwlib.h:
+
+../sjwlib/include/sjwalloc.h:
+
+../sjwlib/include/txt_param.h:
+
+../sjwlib/include/polyline.h:
+
+../sjwlib/include/colourtable.h:
+
+../sjwlib/include/mapproj.h:
+
+../sjwlib/include/datafile.h:
+
+../sjwlib/include/pointsourcesink.h:
+
+../sjwlib/include/timeseries.h:
+
+../sjwlib/include/ptrack.h:
+
+../sjwlib/include/xytoij.h:
+
+../sjwlib/include/gridlib.h:
+
+../atlantismain/include/atlantisboxmodel.h:
+
+../atphysics/include/atPhysicsModule.h:
