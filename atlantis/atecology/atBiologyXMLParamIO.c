@@ -1,0 +1,2805 @@
+/*******************************************************************//**
+ \file
+ \brief Functions to load parameters from the biology input XML file.
+ \ingroup atEcology
+
+ File:			atbiologyXMLParamIO.c
+
+ Purpose:        Functions to load parameters from the biology input XML file.
+
+ Revisions:
+
+ 20/05/2008 Bec Gorton
+
+ Made sure each function prints its name if the species index is not found.
+ Also deleted getMoveSpeciesFG() as its no longer needed.
+
+ 20-07-2008 Bec Gorton
+
+ Split the MIGRATEIO flag into seperate tags so that these values are
+ printed as seperate groups in the database output file that will be
+ used to load the model data into the database.
+
+ 31-03-2009 Bec Gorton
+ Changed the readXMLArray function from
+ int readXMLArray(double **values, int size, char *valueStr, int entry_type)
+ to
+ int readXMLArray(xmlDocPtr doc, char *xpath, int doQuit, double **values, int size, int entry_type)
+
+ So the readXMLArray now takes the xpath, finds the node in the tree, allocates memory for
+ the values array, checks each values is the correct entry_type and sets each value in the
+ newly allocated values array.
+
+ 10-06-2009 Bec Gorton
+ Changed the structure of the XML document. The structure is not using the attributeNode concept.
+ See Jira task around this for more information.
+
+ 10-06-2009 Bec Gorton
+ Added the SEAGRASS invertebrate type.
+
+ 28-10-2009 Bec Gorton
+ Change many of the attribute_groups to attribute_sub_groups.
+
+ 14-12-2009 Bec Gorton
+ Resolved the duplicate min_deth_id and mindepth_id species parameters. The parameter is now called
+ mindepth_id.
+
+ 06-01-2010 Bec Gorton
+ Added code to read in the lim_sun_hours and min_channel_depth parameters. Also the homerangerad_id and
+ rangeoverlap_id species parameters.
+
+ 16-02-2010 Bec Gorton
+ Added the Read_Change_DataXML function to streamline reading in values that change over a period of time.
+ This function is used to read in the T_change and S_change data. The Schange_max_num and Tchange_max_num
+ values are now calculated as the input file is parsed allowing for allocation of arrays to store
+ the change information. This removes the need to have a second pass of the input file.
+ This function is very similar to the one used to read in fisheries data.
+
+ 22-02-2010 Bec Gorton
+ Added the getSpeciesCohortNodeValue and Read_Cohort_Species_Param_Values functions to this file.
+ These were previously in the atbiolSpeciesParamIO.c file.
+
+ 23-11-2010 Bec Gorton
+ Removed the code that read in the catcheater_id species param from the biology input file
+ - this is now read in from the functional group input file.
+
+ 26-03-2011 Beth Fulton
+ Added species specific starvation coefficients - mStarve
+
+ *********************************************************************/
+
+/*  Open library routines */
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <math.h>
+#include <ctype.h>
+#include <sjwlib.h>
+#include <netcdf.h>
+#include <atecology.h>
+#include "convertXML.h"
+
+#define K_max_num_mig 3
+
+
+#ifdef _WIN32
+#ifdef _DEBUG
+#include <crtdbg.h>
+#endif
+#endif
+
+char *dayStrings[] =
+	{ "night", "day" };
+char *cohortString[] =
+	{ "juv", "adult" };
+
+void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID);
+//
+//static double *getSpeciesCohortNodeValue(xmlNodePtr parent, char *fileName, int paramID, int guild, int numCohorts, SpeciesParamStruct *paramStruct) {
+//
+//	double *values;
+//	char *nodeName;
+//
+//	nodeName =  Util_Get_Node_Name(parent);
+//
+//	Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, nodeName, parent, paramStruct[paramID].checkType, FunctGroupArray[guild].groupCode, &values,
+//			numCohorts);
+//
+//	free(nodeName);
+//	return values;
+//}
+
+/**
+ * \brief Read in the cohort species parameters.
+ *
+ *
+ *
+ */
+static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID) {
+	int guild;
+	int index;
+	int cohort;
+	double *values;
+	xmlNodePtr attributeGroup;
+	char errorString[STRLEN];
+	char *nodeName;
+
+	nodeName =  Util_Get_Node_Name(parent);
+
+	index = Util_XML_Get_Param_Index(cohortSpeciesParamStructArray, cohortDepParams, paramID);
+	if (verbose > 0)
+		printf("Read species cohort parameters %s\n", cohortSpeciesParamStructArray[index].tag);
+
+	sprintf(errorString, "%s/%s", nodeName, cohortSpeciesParamStructArray[index].tag);
+	free(nodeName);
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, cohortSpeciesParamStructArray[index].tag);
+	if (attributeGroup == NULL)
+		quit("%s attribute group not found.\n", errorString);
+
+	switch (paramID) {
+	case mL_T15_id:
+	case mQ_T15_id:
+
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				switch (FunctGroupArray[guild].groupAgeType) {
+				case AGE_STRUCTURED:
+					/* We need to read in the adult and juv values and then store then in the cohort slots*/
+					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
+							FunctGroupArray[guild].groupCode, &values, 2) == FALSE) {
+						quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
+								FunctGroupArray[guild].groupCode, fileName);
+					}
+
+					for (cohort = 0; cohort < 2; cohort++) {
+						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[paramID].divider;
+					}
+					free(values);
+					break;
+				case BIOMASS:
+
+					if(FunctGroupArray[guild].groupType == SEAGRASS && paramID == mL_T15_id){
+						/* We need to read in the array of values and then store then in the cohort slots*/
+						if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
+								FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
+							quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
+									FunctGroupArray[guild].groupCode, fileName);
+						}
+						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+							FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[paramID].divider;
+						}
+						free(values);
+					}else{
+						FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
+								cohortSpeciesParamStructArray);
+
+					}
+					break;
+				case AGE_STRUCTURED_BIOMASS:
+					/* We need to read in the array of values and then store then in the cohort slots*/
+					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
+							FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
+						quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
+								FunctGroupArray[guild].groupCode, fileName);
+					}
+					for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[paramID].divider;
+					}
+					free(values);
+					break;
+
+				}
+			}
+		}
+		break;
+
+	case Time_Spawn_id:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED ){
+					FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
+							cohortSpeciesParamStructArray);
+				} else if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS){
+					/* We need to read in the array of values and then store then in the cohort slots*/
+					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
+							FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
+						quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
+								FunctGroupArray[guild].groupCode, fileName);
+					}
+
+
+					/* We need to read in the array of values and then store then in the cohort slots*/
+//					values = getSpeciesCohortNodeValue(attributeGroup, fileName, index, guild, FunctGroupArray[guild].numCohorts,
+//							cohortSpeciesParamStructArray);
+					for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort];
+					}
+					free(values);
+				}
+			}
+		}
+		break;
+	case num_migrate_id:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].sp_geo_move == TRUE) {
+					if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == BIOMASS) {
+						FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
+								cohortSpeciesParamStructArray);
+					} else if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
+						/* We need to read in the array of values and then store then in the cohort slots*/
+						if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
+								FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
+							quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
+									FunctGroupArray[guild].groupCode, fileName);
+						}
+						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+							FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort];
+						}
+						free(values);
+					}
+				}
+			}
+		}
+		break;
+
+	case Time_Age_id:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS){
+					/* We need to read in the array of values and then store then in the cohort slots*/
+
+					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
+							FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
+						quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
+								FunctGroupArray[guild].groupCode, fileName);
+					}
+					for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort];
+					}
+					free(values);
+				}
+			}
+		}
+		break;
+
+	default:
+		quit("paramID not found = %d\n", paramID);
+		break;
+	}
+}
+
+void Read_Change_DataXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, double **array, int size, int checkType) {
+	double *values = 0;
+	int b, i;
+	char *names[] =
+		{ "_start", "_period", "_mult" };
+	int indexValues[] =
+		{ start_id, period_id, mult_id };
+	char str[STRLEN];
+	char errorString[STRLEN];
+	char *nodeName;
+
+	nodeName =  Util_Get_Node_Name(parent);
+
+	for (i = 0; i < 3; i++) {
+
+		sprintf(str, "%s%s", parameterName, names[i]);
+		sprintf(errorString, "%s/%s", nodeName, str);
+		if (verbose)
+			printf("Reading %s values\n", str);
+
+		/* Read in the value */
+		if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, parent, checkType, str, &values, size) == FALSE) {
+			quit("Error: Unable to read parameter %s from input file %s\n", str, fileName);
+		}
+
+		for (b = 0; b < size; b++) {
+			array[b][indexValues[i]] = values[b];
+		}
+
+		free(values);
+	}
+	free(nodeName);
+
+}
+/**
+ *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
+ */
+void Read_Vert_Species_IntegerXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, int **array, int size, int checkType) {
+
+	double *values = 0;
+	int guild, b;
+	xmlNodePtr attributeNode;
+	char errorString[STRLEN];
+	char *nodeName;
+
+	nodeName =  Util_Get_Node_Name(parent);
+	sprintf(errorString, "%s/%s", nodeName, parameterName);
+
+	if (verbose)
+		printf("Reading %s values\n", parameterName);
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, parameterName);
+	if (attributeNode == NULL)
+		quit("%s attribute group not found.\n", errorString);
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeNode, checkType, FunctGroupArray[guild].groupCode, &values, size)
+					== FALSE) {
+				quit("Error: Unable to find parameter %s/%s in input file %s\n", parameterName, FunctGroupArray[guild].groupCode, fileName);
+			}
+
+			for (b = 0; b < size; b++)
+				array[b][guild] = (int) values[b];
+
+			free(values);
+		}
+	}
+	free(nodeName);
+}
+
+/**
+ *	\brief Create the XML structure to hold the vertebrate seasonal distribution data.
+ */
+static void Read_Vert_SpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, double **array, int size, int checkType) {
+
+	double *values = 0;
+	int guild, b;
+	xmlNodePtr attributeNode;
+	char errorString[STRLEN];
+	char *nodeName;
+
+	nodeName =  Util_Get_Node_Name(parent);
+
+	sprintf(errorString, "%s/%s", nodeName, parameterName);
+
+	if (verbose)
+		printf("Reading %s values\n", parameterName);
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, parameterName);
+	if (attributeNode == NULL)
+		quit("%s attribute group not found.\n", errorString);
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString,  attributeNode, checkType, FunctGroupArray[guild].groupCode, &values, size)
+					== FALSE) {
+				quit("Error: Unable to find parameter %s/%s in input file %s\n", parameterName, FunctGroupArray[guild].groupCode, fileName);
+			}
+
+			for (b = 0; b < size; b++)
+				array[b][guild] = values[b];
+			free(values);
+		}
+	}
+	free(nodeName);
+}
+
+/**
+ *	\brief Read in data
+ *
+ *	The data is stored in the second dimension of the given array.
+ *
+ *
+ */
+static void Read_Vert_FSPBXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent){
+
+	double *values = 0;
+	int guild, b;
+	xmlNodePtr attributeNode;
+	char errorString[STRLEN];
+	char *nodeName;
+
+	nodeName =  Util_Get_Node_Name(parent);
+	sprintf(errorString, "%s/SpawningProportion", nodeName);
+
+	if (verbose)
+		printf("Reading SpawningProportion values\n");
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "SpawningProportion");
+	if (attributeNode == NULL)
+		quit("SpawningProportion attribute group not found.\n");
+
+	/* Read in the value for each vertebrate */
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeNode, proportion_check, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts)
+					== FALSE) {
+				quit("Error: Unable to find parameter SpawningProportion/%s in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+
+			for (b = 0; b < FunctGroupArray[guild].numCohorts; b++)
+				FunctGroupArray[guild].FSPB[b] = values[b];
+			free(values);
+		}
+	}
+	free(nodeName);
+}
+
+/**
+ * \brief Read in the physical limitation input parameters.
+ *
+ */
+static void Read_Setup_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
+
+	xmlNodePtr attributeGroupNode;
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Setup");
+	if (attributeGroupNode == NULL)
+		quit("Setup attribute group not found in input file %s.\n", fileName);
+
+	bm->ecotest = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "ecotest");
+	bm->do_availflag = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "availflag");
+	bm->flagrandom = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagrandom");
+
+	readin_popratio = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "readin_popratio");
+	flagresp = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagresp");
+	bm->flagavgmig = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagavgmig");
+	flagbactstim = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagbactstim");
+}
+
+static void Read_Group_Flags(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+
+	//int index, guild, value;
+	//int shouldQuit = 0;
+	xmlNodePtr attributeGroupNode;
+	//xmlNodePtr attributeGroup;
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "FunctionalGroupFlags");
+	if (attributeGroupNode == NULL)
+		quit("FunctionalGroupFlags attribute group not found in input file %s.\n", fileName);
+
+//	for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+//		if (FunctGroupArray[guild].isVertebrate == FALSE)
+//			FunctGroupArray[guild].flagLim = FALSE;
+
+//	/* Read in the population limitation flag */
+//	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeGroupNode, "flaglim");
+//	if (attributeNode == NULL)
+//		quit("FunctionalGroupFlags/flaglim attribute group not found in input file %s.\n", fileName);
+//
+//	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+//		if (FunctGroupArray[guild].isVertebrate == FALSE) {
+//			FunctGroupArray[guild].flagLim = (int) Util_XML_Read_Value(fileName, ATLANTIS_GROUP_ATTRIBUTE, bm->ecotest, 1, attributeNode, binary_check,
+//					FunctGroupArray[guild].groupCode);
+//		}
+//	}
+
+	/* Do a check that we have the correct groups active */
+
+	/*
+	index = Util_XML_Get_Param_Index(speciesParamStructArray, tot_prms, flag_id);
+
+	if (verbose > 1)
+		printf("Read species parameters %s\n", speciesParamStructArray[index].tag);
+
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeGroupNode, speciesParamStructArray[index].tag);
+	if (attributeGroup == NULL)
+		warn("%s/%s attribute group not found in file %s.\n", parent->name, speciesParamStructArray[index].tag, fileName);
+	else{
+
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++){
+			value = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+			if(value != FunctGroupArray[guild].speciesParams[flag_id]){
+				warn("Group %s isTurnedOn should be %d\n", FunctGroupArray[guild].groupCode, value);
+				shouldQuit = 1;
+			}
+		}
+
+		if(shouldQuit)
+			quit("Groups are on/off when they shouldn't be.");
+	}
+	*/
+
+	//Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flag_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flag_lim_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagdem_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagplankfish_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flux_thresh_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flux_damp_id);
+
+}
+
+/**
+ * \brief Read in the physical limitation input parameters.
+ *
+ */
+static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
+
+	int sp;
+	xmlNodePtr attributeGroupNode;
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "PhysicalLimitation");
+	if (attributeGroupNode == NULL)
+		quit("PhysicalLimitation attribute group not found in input file %s.\n", fileName);
+
+	/* Those determining which temperature, light, oxygen and nutrient limitation
+	 formulations are used */
+
+	bm->flagtrackpops = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagtrackpops");
+	bm->flagseason = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagseason");
+	bm->flaglight = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flaglight");
+	bm->flaglightopt = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flaglightopt");
+	bm->lim_sun_hours = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "lim_sun_hours");
+	bm->flagmodeltemp = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagmodeltemp");
+	bm->flagq10 = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagq10");
+	bm->O2case = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "O2case");
+	bm->flagnut = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagnut");
+	bm->flagmicro = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagmicro");
+	bm->flagtempchange = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagtempchange");
+	bm->flagsaltchange = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagsaltchange");
+	bm->flagstarve = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagstarve");
+	bm->flagdegrade = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagdegrade");
+	bm->flagroc = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagroc");
+	bm->flaghomog_sp = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flaghomog_sp");
+	bm->flagagestruct = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagagestruct");
+	bm->flagsenesce = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagsenesce");
+	bm->flagtsforcerecruit = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagtsforcerecruit");
+	bm->flag_macro_model = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_macro_model");
+
+	/* Check that the flag_macro-model value is ok*/
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].groupType == SEAGRASS && FunctGroupArray[sp].numCohorts > 1){
+			if(bm->flag_macro_model == FALSE){
+				quit("ERROR: You cannot have age structured seagrass with the flag_macro_model turned off in your run.prm file.\n\n");
+			}
+		}
+		if(bm->flag_macro_model == TRUE){
+			FunctGroupArray[sp].pSP_SG_eat = Util_Alloc_Init_1D_Double(3, 0.0);
+		}
+	}
+
+	if ((bm->flagmodeltemp == 1) && (bm->flaghemisphere == 1))
+		warn("Regression temperature model only works in southern hemisphere.  You have set flagmodeltemp = 1.\n");
+
+
+	if(bm->tempinput.nFiles > 0 && bm->flagmodeltemp){
+		quit("You cannot provide temperature input files and use temperature regression (flagmodeltemp = 1 in your biology file)\n");
+	}
+}
+
+static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
+	double numsec = 86400.0; /* number of seconds in a day */
+	int counter;
+	double nset, base, diff;
+
+	/** Biophysical constants ************/
+	xmlNodePtr attributeGroupNode, attributeGroup;
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "PhysicalChemical");
+	if (attributeGroupNode == NULL)
+		quit("Chemical_Limitation attribute group not found in input file %s.\n", fileName);
+
+	/* Bioturbation */
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Bioturbation");
+	if (attributeGroup == NULL)
+		quit("Bioturbation attribute group not found in input file %s.\n", fileName);
+
+	Enviro_turb = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "Enviro_turb") / numsec;
+	K_TUR = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "K_TUR") / numsec;
+	K_TUR_DEP = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "K_TUR_DEP");
+	K_MAX_TUR = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "K_MAX_TUR");
+
+	/* Bioirrigation */
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Bioirrigation");
+	if (attributeGroup == NULL)
+		quit("Bioirrigation attribute group not found in input file %s.\n", fileName);
+
+	K_IRR = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "K_IRR") / numsec;
+	K_MAX_IRR = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "K_MAX_IRR");
+	K_MIN_IRR = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "K_MIN_IRR");
+
+	/* Detrital breakdown */
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "DetritusBreakdown");
+	if (attributeGroup == NULL)
+		quit("DetritusBreakdown attribute group not found in input file %s.\n", fileName);
+
+	r_DC_T15 = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "r_DC_T15") / numsec;
+	r_DL_T15 = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "r_DL_T15") / numsec;
+	r_DR_T15 = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "r_DR_T15") / numsec;
+	r_DON_T15 = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "r_DON_T15") / numsec;
+	r_DSi_T15 = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "r_DSi_T15") / numsec;
+
+	FDR_DC = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "FDR_DC");
+	FDR_DL = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "FDR_DL");
+	FDON_D = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "FDON_D");
+
+	/* Nitrification and denitrification */
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Nitrification_And_Denitrification");
+	if (attributeGroup == NULL)
+		quit("Nitrification_And_Denitrification attribute group not found in input file %s.\n", fileName);
+
+	R_0_T15 = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "R_0_T15") / numsec;
+	R_D_T15 = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "R_D_T15") / numsec;
+
+	Dmax = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "Dmax");
+
+	K_nit_T15 = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "K_nit_T15") / numsec;
+	K_conc = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "K_conc");
+
+	/* Adsorption */
+	p_NH_anad = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "p_NH_anad");
+
+	/* Redfield */
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Redfield");
+	if (attributeGroup == NULL)
+		quit("Redfield attribute group not found in input file %s.\n", fileName);
+
+	X_ON = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "X_ON");
+	bm->X_CN = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "X_CN");
+	X_CHLN = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "X_CHLN");
+	X_SiN = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "X_SiN");
+	X_FeN = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "X_FeN");
+
+	k_wetdry = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "k_wetdry");
+
+	/* Light penetration through the water column. Note that the coastal-ocean split
+	 depth is multipled by -1 as depths must be negative and program reads in positives */
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Light_Penetration");
+	if (attributeGroup == NULL)
+		quit("Light_Penetration attribute group not found in input file %s.\n", fileName);
+
+	k_w_cdepth = -1.0 * Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_w_cdepth");
+	k_w_depth = -1.0 * Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_w_depth");
+	k_w_deep = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_w_deep");
+	k_w_shallow = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_w_shallow");
+	k_PN = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_PN");
+	k_DON = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_DON");
+	k_DL = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_DL");
+	k_IS = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_IS");
+	k_SED = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_SED");
+	KIOP_min = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "KIOP_min");
+	KIOP_shift = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "KIOP_shift") / numsec;
+	KI_avail = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "KI_avail");
+	K_addepth = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "K_addepth");
+	bm->swr_scalar = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "swr_scalar");
+
+	/* Temperature effects */
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Temperature_Effects");
+	if (attributeGroup == NULL)
+		quit("Temperature_Effects attribute group not found in input file %s.\n", fileName);
+
+	Q10 = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "Q10");
+
+	if(bm->flagtempchange){
+		Tchange_max_num = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "Tchange_max_num");
+
+		/* We can now allocate the Tchange array */
+		Tchange = (double **) alloc2d(3, Tchange_max_num);
+		Read_Change_DataXML(bm, fileName, attributeGroup, "Tchange", Tchange, Tchange_max_num, no_checking);
+
+		//TODO: Check this - we might need to quit if there are not the right number of entries. It might be safer.
+		counter = Tchange_max_num * bm->wcnz;
+		if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "PhysicalChemical/Temperature_Effects", attributeGroup, no_checking, "vertTchange_mult", &vertTchange_multi, Tchange_max_num
+				* bm->wcnz) == FALSE) {
+
+			quit("Error: Unable to find parameter 'PhysicalChemical/Salinity_Effects/vertTchange_mult' in input file %s\n", fileName);
+		}
+		base = Tchange_max_num * bm->wcnz;
+		nset = counter / 1.0;
+		diff = fabs(base - nset);
+		if (diff > 0) {
+			quit("Incomplete set of entries for vertTchange_mult (says there are %e entries instead of %e = %d * %d (Vchange_num * wcnz)\n", nset, base,
+					Tchange_max_num, bm->wcnz);
+		}
+	}else{
+		Tchange_max_num = 0;
+	}
+	/* Salinity effects */
+	if(bm->flagsaltchange){
+		attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Salinity_Effects");
+		if (attributeGroup == NULL)
+			quit("Salinity_Effects attribute group not found in input file %s.\n", fileName);
+
+		Schange_max_num = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "Schange_max_num");
+
+		if(Schange_max_num > 0)
+			Schange = (double **) alloc2d(3, Schange_max_num);
+		Read_Change_DataXML(bm, fileName, attributeGroup, "Schange", Schange, Schange_max_num, no_checking);
+
+		if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "Salinity_Effects", attributeGroup, no_checking, "vertSchange_mult",
+					&vertSchange_multi, Schange_max_num * bm->wcnz) == FALSE) {
+			quit("Error: Unable to find parameter 'PhysicalChemical/Salinity_Effects/vertSchange_mult' in input file %s\n", fileName);
+		}
+		nset = counter / bm->wcnz;
+		base = floor(nset);
+		diff = fabs(base - nset);
+		if (diff > 0) {
+			quit("Incomplete set of entries for vertSchange_mult (says there are %e entries instead of %d = %d * %d (Vchange_num * wcnz)\n", nset, Vchange_max_num
+					* bm->wcnz, Vchange_max_num, bm->wcnz);
+		}
+	}else{
+		Schange_max_num = 0;
+	}
+	Vchange_max_num = max(Tchange_max_num, Schange_max_num);
+}
+
+static void Read_Tolerance_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode;
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Tolerance");
+	if (attributeGroupNode == NULL)
+		quit("Tolerance attribute group not found in input file %s.\n", fileName);
+
+	/* Tolerances and boundaries */
+	RelTol = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "RelTol");
+	Flux_tol = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Flux_tol");
+	bm->min_pool = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "min_pool");
+	bm->min_dens = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "min_dens");
+	bm->min_channel_depth = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "min_channel_depth");
+}
+
+static void Read_Primary_Producer_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode;
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "PrimaryProduction");
+	if (attributeGroupNode == NULL)
+		quit("PrimaryProduction attribute group not found in input file %s.\n", fileName);
+
+	MB_wc = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "MB_wc");
+
+	bm->eddy_scale = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "eddy_scale");
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KTUR_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KIRR_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KN_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KS_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KF_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KI_T15_id);
+
+	if(bm->flag_macro_model) {
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KI_L_T15_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Kext_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Ksub_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KNepi_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KsubEpi_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Ktrans_id);
+	}
+}
+
+static void Read_Bacteria_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode;
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Bacteria");
+	if (attributeGroupNode == NULL)
+		quit("Bacteria attribute group not found in input file %s.\n", fileName);
+
+	/* Bacterial population parameters (how much bacterial biomass detritus can support) */
+	XPB_DL = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "XPB_DL");
+	XBB_DL = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "XBB_DL");
+
+	XPB_DR = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "XPB_DR");
+	XBB_DR = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "XBB_DR");
+
+	k_PB = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "k_PB");
+	k_BB = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "k_BB");
+}
+
+/**
+ *	\brief Read the data into the recruit_vdistrib array from the input XML file.
+ */
+static void Read_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+
+	double *values = 0;
+	int guild, b, cohort;
+	xmlNodePtr attributeGroup, speciesNode;
+	char errorString[STRLEN];
+	char *nodeName;
+
+	nodeName =  Util_Get_Node_Name(parent);
+	if (verbose)
+		printf("Reading habitat values\n");
+
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "Group_Habitat_Preference");
+	if (attributeGroup == NULL)
+		quit("Group_Habitat_Preference attribute group not found in input file %s.\n", fileName);
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+			switch (FunctGroupArray[guild].groupAgeType) {
+			case BIOMASS: /* Intentional follow through */
+				//if(FunctGroupArray[guild].isImpacted == TRUE){
+
+					// Read the data into a temp array.
+					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Group_Habitat_Preference", attributeGroup, no_checking, FunctGroupArray[guild].groupCode, &values,
+							bm->K_num_cover_types) == FALSE) {
+						quit("Error: Unable to find parameter Group_Habitat_Preference/%s in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+					}
+
+					for (b = 0; b < bm->K_num_cover_types; b++) {
+						bm->HABITATlike[guild][0][b] = values[b];
+						bm->HABITATlike[guild][1][b] = values[b];
+					}
+					free(values);
+				//}
+				break;
+			case AGE_STRUCTURED_BIOMASS: /* Intentional follow through */
+			case AGE_STRUCTURED:
+				/* get the species node */
+				sprintf(errorString, "%s/Group_Habitat_Preference/%s", nodeName, FunctGroupArray[guild].groupCode);
+
+				speciesNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeGroup, FunctGroupArray[guild].groupCode);
+				if (speciesNode == NULL)
+					quit("%s attribute group not found.\n", errorString);
+
+				for (cohort = 0; cohort < 2; cohort++) {
+					if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, speciesNode, no_checking, cohortString[cohort], &values,
+							bm->K_num_cover_types) == FALSE) {
+						quit("Error: Unable to find parameter Group_Habitat_Preference/%s/%s in input file %s\n", FunctGroupArray[guild].groupCode,
+								cohortString[cohort], fileName);
+					}
+					for (b = 0; b < bm->K_num_cover_types; b++) {
+						bm->HABITATlike[guild][cohort][b] = values[b];
+					}
+					free(values);
+				}
+				break;
+			}
+		}
+	}
+	free(nodeName);
+}
+
+static void Read_Habitat_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode, attributeGroup;
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Habitat");
+	if (attributeGroupNode == NULL)
+		quit("Habitat attribute group not found in input file %s.\n", fileName);
+
+	bm->flaghabdepend = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flaghabdepend");
+
+	/* Habitat degradation effects */
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Habitat_Degradation");
+	if (attributeGroup == NULL)
+		quit("Habitat_Degradation attribute group not found in input file %s.\n", fileName);
+
+	REEFchange_max_num = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "REEFchange_max_num");
+	FLATchange_max_num = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "FLATchange_max_num");
+	SOFTchange_max_num = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "SOFTchange_max_num");
+
+	/* Find the max of these values */
+	/* Check which is largest number of habitat degradations */
+	BEDchange_max_num = 0;
+	if (REEFchange_max_num > BEDchange_max_num)
+		BEDchange_max_num = REEFchange_max_num;
+	if (FLATchange_max_num > BEDchange_max_num)
+		BEDchange_max_num = FLATchange_max_num;
+	if (SOFTchange_max_num > BEDchange_max_num)
+		BEDchange_max_num = SOFTchange_max_num;
+
+	/* Now we can allocate the BEDchange array */
+	BEDchange = (double ***) alloc3d(3, BEDchange_max_num, K_num_sed_type);
+
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Habitat_Change");
+	if (attributeGroup == NULL)
+		quit("Habitat_Change attribute group not found in input file %s.\n", fileName);
+	Read_Change_DataXML(bm, fileName, attributeGroup, "REEFchange", BEDchange[reef_id], REEFchange_max_num, no_checking);
+	Read_Change_DataXML(bm, fileName, attributeGroup, "FLATchange", BEDchange[flat_id], REEFchange_max_num, no_checking);
+	Read_Change_DataXML(bm, fileName, attributeGroup, "SOFTchange", BEDchange[soft_id], SOFTchange_max_num, no_checking);
+
+	if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "Habitat/Habitat_Change", attributeGroupNode, binary_check, "Box_degraded", &Box_degradedi, bm->nbox) == FALSE) {
+		quit("Error: Unable to find parameters 'Habitat/Habitat_Change/Box_degraded' in input file %s\n", fileName);
+	}
+
+	if(bm->flaghabdepend)
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, habitat_dependent_id);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Kcov_juv_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Bcov_juv_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Kcov_ad_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Bcov_ad_id);
+
+	Read_Habitat_XML(bm, fileName, attributeGroupNode);
+}
+
+static void Read_Spatial_Threshold_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode;
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Spatial_Threshold");
+	if (attributeGroupNode == NULL)
+		quit("Spatial_Threshold attribute group not found in input file %s.\n", fileName);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, low_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, sat_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, thresh_id);
+
+}
+
+/**
+ *	/brief Load the vertical distribution data from the biology input file.
+ *
+ *	Data will be read into the distribVERT_VERTICAL array.
+ *
+ **/
+static void Read_VERT_Function(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	double *values = 0;
+	int b;
+	int cohort, dayIndex;
+	int guild;
+	xmlNodePtr attributeNode, specieNode, tempNode;
+	char errorString[STRLEN];
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "VerticalDistribution");
+	if (attributeNode == NULL)
+		quit("Movement/VerticalDistribution attribute group not found in input file %s.\n", fileName);
+
+	if (verbose)
+		printf("Reading VerticalDistribution values\n");
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+
+		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED) {
+			specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
+			if (specieNode == NULL)
+				quit("Movement/VerticalDistribution/%s species attribute group not found.\n", FunctGroupArray[guild].groupCode);
+
+			for (dayIndex = 0; dayIndex < 2; dayIndex++) {
+				sprintf(errorString , "Movement/VerticalDistribution/%s/%s", FunctGroupArray[guild].groupCode, dayStrings[dayIndex]);
+				tempNode = Util_XML_Get_Node(ATLANTIS_TEMPORAL_ATTRIBUTE, specieNode, dayStrings[dayIndex]);
+				if (tempNode == NULL)
+					quit("%s species attribute group not found.\n", errorString);
+
+				for (cohort = 0; cohort < 2; cohort++) {
+					if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, tempNode, probability_check, cohortString[cohort], &values,
+							bm->wcnz) == FALSE) {
+						quit("Error: Unable to find parameter '%s/%s' in input file %s\n",errorString, cohortString[cohort], fileName);
+					}
+					for (b = 0; b < bm->wcnz; b++)
+						FunctGroupArray[guild].distrib_VERTICAL[dayIndex][b][cohort] = values[b];
+
+					free(values);
+				}
+			}
+		}else if(FunctGroupArray[guild].isMobile == TRUE && FunctGroupArray[guild].habitatType != EPIFAUNA){
+
+			sprintf(errorString , "Movement/VerticalDistribution/%s", FunctGroupArray[guild].groupCode);
+
+			specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
+			if (specieNode == NULL)
+				quit("%s species attribute group not found.\n", errorString);
+
+			for (dayIndex = 0; dayIndex < 2; dayIndex++) {
+
+				if (Util_XML_Read_Array_Double(ATLANTIS_TEMPORAL_ATTRIBUTE, fileName, errorString, specieNode, probability_check, dayStrings[dayIndex], &values, bm->wcnz)
+						== FALSE) {
+					quit("Error: Unable to find parameter '%s/%s' in input file %s\n",errorString,
+							dayStrings[dayIndex], fileName);
+				}
+
+				for (b = 0; b < bm->wcnz; b++) {
+					FunctGroupArray[guild].distrib_VERTICAL[dayIndex][b][adult_id] = values[b];
+					FunctGroupArray[guild].distrib_VERTICAL[dayIndex][b][juv_id] = values[b];
+				}
+
+				free(values);
+			}
+		}
+	}
+}
+
+/**
+ *	\brief Create the XML structure to hold the seasonal distribution data for all functional groups.
+ */
+static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+
+	double *values = 0;
+	int cohort, guild, b, season;
+	xmlNodePtr attributeNode, specieNode, cohortNode;
+	char str[100];
+	char errorString[STRLEN];
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "SeasonalDistribution");
+	if (attributeNode == NULL)
+		quit("Movement/SeasonalDistribution attribute group not found in input file %s.\n", fileName);
+
+	if (verbose)
+		printf("Reading SeasonalDistribution values\n");
+
+	/* Read in the data for each functional group.*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if ((int)FunctGroupArray[guild].speciesParams[flag_id] == TRUE){
+
+			if (FunctGroupArray[guild].sp_geo_move) {
+				specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
+				if (specieNode == NULL)
+					quit("Movement/SeasonalDistribution/%s species attribute group not found.\n", FunctGroupArray[guild].groupCode);
+
+				switch (FunctGroupArray[guild].groupAgeType) {
+				case AGE_STRUCTURED: /* Follow through */
+				case AGE_STRUCTURED_BIOMASS:
+
+					for (cohort = 0; cohort <= 1; cohort++) {
+						sprintf(errorString, "Movement/SeasonalDistribution/%s/%s", FunctGroupArray[guild].groupCode, cohortString[cohort]);
+						cohortNode = Util_XML_Get_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, specieNode, cohortString[cohort]);
+						if (cohortNode == NULL)
+							quit("%s cohort attribute group not found.\n", errorString);
+
+
+						for (season = 1; season <= 4; season++) {
+							sprintf(str, "season%d", season);
+							if (Util_XML_Read_Array_Double(ATLANTIS_TEMPORAL_ATTRIBUTE, fileName, errorString, cohortNode, probability_check, str, &values, bm->nbox) == FALSE) {
+								quit("Error: Unable to find parameter '/%s/%s' in input file %s\n",
+										errorString, str, fileName);
+							}
+
+							for (b = 0; b < bm->nbox; b++){
+								bm->distrib[b][season - 1][cohort][guild] = values[b];
+							}
+
+							free(values);
+						}
+					}
+					break;
+				case BIOMASS:
+
+					sprintf(errorString, "Movement/SeasonalDistribution/%s/adult", FunctGroupArray[guild].groupCode);
+					cohort = adult_id;
+					cohortNode = Util_XML_Get_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, specieNode, "adult");
+					if (cohortNode == NULL)
+						quit("%s cohort attribute group not found.\n", errorString);
+
+					for (season = 1; season <= 4; season++) {
+						sprintf(str, "season%d", season);
+						if (Util_XML_Read_Array_Double(ATLANTIS_TEMPORAL_ATTRIBUTE, fileName, errorString, cohortNode, probability_check, str, &values, bm->nbox) == FALSE) {
+							quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str, fileName);
+
+						}
+
+						for (b = 0; b < bm->nbox; b++)
+							bm->distrib[b][season - 1][adult_id][guild] = values[b];
+
+						free(values);
+					}
+					break;
+				}
+			}
+		}
+	}
+}
+
+static void Read_Movement_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode;
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Movement");
+	if (attributeGroupNode == NULL)
+		quit("Movement attribute group not found in input file %s.\n", fileName);
+
+	/* Vertebrate movement - these can represent the total prescribed movement
+	 or the contribution due to spawning migration pressure */
+	roc_wgt = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "roc_wgt");
+	k_roc_food = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "k_roc_food");
+	Read_VERT_Function(bm, fileName, attributeGroupNode);
+	Read_Sesonal_Dist_XML(bm, fileName, attributeGroupNode);
+
+	bm->flagtempdepend = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagtempdepend");
+	bm->flagsaltdepend = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagsaltdepend");
+	bm->flagO2depend = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagO2depend");
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, ddepend_move_id);
+	if (bm->flagtempdepend) {
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_move_temp_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_move_temp_id);
+	}
+	if (bm->flagsaltdepend) {
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_move_salt_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_move_salt_id);
+	}
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Speed_id);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, mindepth_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, maxdepth_id);
+	if (bm->flagO2depend)
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_O2_id);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, homerangerad_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rangeoverlap_id);
+
+}
+
+/**
+ *	\brief Read the data into the MigBoxIO array from the input XML file.
+ */
+static void Read_MigrateIO_Box_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+
+	char str[100];
+	double *values = 0;
+	int guild, cohort, migrate, b;
+	char errorString[STRLEN];
+	xmlNodePtr attributeNode, specieNode, cohortNode;
+
+	if (verbose)
+		printf("Reading MigrateIOBox values\n");
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "MigrateIOBox");
+	if (attributeNode == NULL)
+		quit("Migration/MigrateIOBox attribute group not found in input file %s.\n", fileName);
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].sp_geo_move == TRUE) {
+			if(FunctGroupArray[guild].speciesParams[num_migrate_id]){
+				specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
+				if (specieNode == NULL)
+					quit("Migration/MigrateIOBox/%s species attribute group not found.\n", FunctGroupArray[guild].groupCode);
+
+				switch (FunctGroupArray[guild].groupAgeType) {
+				case AGE_STRUCTURED_BIOMASS:
+				case AGE_STRUCTURED:
+					for (cohort = 0; cohort < 2; cohort++) {
+						sprintf(errorString, "Migration/MigrateIOBox/%s/%s", FunctGroupArray[guild].groupCode, cohortString[cohort]);
+						cohortNode = Util_XML_Get_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, specieNode, cohortString[cohort]);
+						if (cohortNode == NULL)
+							quit("%s cohort attribute group not found.\n", errorString);
+
+						for (migrate = 0; migrate < FunctGroupArray[guild].speciesParams[num_migrate_id]; migrate++) {
+							sprintf(str, "Migrate%d", migrate + 1);
+							if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, cohortNode, proportion_check, str, &values, bm->nbox) == FALSE) {
+								quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str, fileName);
+							}
+							for (b = 0; b < bm->nbox; b++)
+								MigIOBox[b][migrate][cohort][guild] = values[b];
+
+							free(values);
+						}
+					}
+					break;
+				case BIOMASS:
+					cohort = juv_id;
+					sprintf(errorString, "Migration/MigrateIOBox/%s", FunctGroupArray[guild].groupCode);
+					for (migrate = 0; migrate < bm->K_max_num_migration; migrate++) {
+						sprintf(str, "Migrate%d", migrate + 1);
+						if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, specieNode, proportion_check, str, &values, bm->nbox) == FALSE) {
+							quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str,
+									fileName);
+						}
+						for (b = 0; b < bm->nbox; b++)
+							MigIOBox[b][migrate][cohort][guild] = values[b];
+
+						free(values);
+					}
+					break;
+				}
+			}
+		}
+	}
+}
+
+/**
+ *	\brief Read the data into the MigrateIO array from the input XML file.
+ */
+static void Read_MigrateIO_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, int parameterIndex) {
+
+	double *values = 0;
+	int guild, cohort, b;
+	int counter;
+	char errorString[STRLEN];
+	xmlNodePtr attributeNode, specieNode;
+
+	if (verbose)
+		printf("Reading MigrateIO%s values\n", parameterName);
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, parameterName);
+	if (attributeNode == NULL)
+		quit("Migration/%s attribute group not found.\n", parameterName);
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].sp_geo_move == TRUE) {
+			if(FunctGroupArray[guild].speciesParams[num_migrate_id]){
+				switch (FunctGroupArray[guild].groupAgeType) {
+				case AGE_STRUCTURED_BIOMASS:
+					if (parameterIndex != returnstock_id) {
+						sprintf(errorString, "Migration/%s/%s", parameterName, FunctGroupArray[guild].groupCode);
+						specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
+						if (specieNode == NULL)
+							quit("%s species attribute group not found.\n", errorString);
+
+						counter = (int) (FunctGroupArray[guild].speciesParams[num_migrate_id]);
+						if(counter > 0){
+							for (cohort = 0; cohort < 2; cohort++) {
+
+								if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, no_checking, cohortString[cohort], &values, counter)
+										== FALSE) {
+									quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,
+											cohortString[cohort], fileName);
+
+								}
+
+								for (b = 0; b < counter; b++)
+									MigrateIO[guild][cohort][b][parameterIndex] = values[b];
+
+								free(values);
+							}
+						}
+					}
+					break;
+
+				case AGE_STRUCTURED:
+					sprintf(errorString, "Migration/%s/%s", parameterName, FunctGroupArray[guild].groupCode);
+					specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
+					if (specieNode == NULL)
+						quit("%s species attribute group not found.\n", errorString);
+
+					counter = (int) (FunctGroupArray[guild].speciesParams[num_migrate_id]);
+					if(counter > 0){
+						for (cohort = 0; cohort < 2; cohort++) {
+							if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, no_checking, cohortString[cohort], &values, counter)
+									== FALSE) {
+								quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,
+										cohortString[cohort], fileName);
+							}
+							for (b = 0; b < counter; b++)
+								MigrateIO[guild][cohort][b][parameterIndex] = values[b];
+
+							free(values);
+						}
+					}
+					break;
+				case BIOMASS:
+					if (parameterIndex != returnstock_id) {
+						counter = (int) (FunctGroupArray[guild].speciesParams[num_migrate_id]);
+
+						if(counter > 0){
+							sprintf(errorString, "Migration/%s", parameterName);
+
+							if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
+									counter) == FALSE) {
+								quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
+
+							}
+							for (b = 0; b < counter; b++)
+								MigrateIO[guild][0][b][parameterIndex] = values[b];
+
+							free(values);
+						}
+					}
+					break;
+				}
+			}
+		}
+	}
+}
+
+/**
+ *	\brief Read the data into the KMIG array from the input XML file.
+ */
+static void Read_KMIG_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, int parameterIndex) {
+
+	double *values = 0;
+	int guild, b;
+	xmlNodePtr attributeNode;
+	char errorString[STRLEN];
+
+	if (verbose)
+		printf("Reading %s values\n", parameterName);
+
+	sprintf(errorString, "Migration/%s", parameterName);
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, parameterName);
+	if (attributeNode == NULL)
+		quit("errorString%s attribute group not found.\n", errorString);
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+			if(FunctGroupArray[guild].speciesParams[num_migrate_id]){
+				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
+						bm->K_num_max_cohort) == FALSE) {
+					quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
+				}
+				for (b = 0; b < FunctGroupArray[guild].numCohorts; b++){
+					KMIG[guild][b][parameterIndex] = values[b];
+				}
+				free(values);
+			}
+		}
+	}
+}
+
+/**
+ *	\brief Read the data into the recruit_vdistrib array from the input XML file.
+ */
+static void Read_KMIG_INVERT_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName){
+
+	double *values = 0;
+	int guild, b, i;
+	xmlNodePtr attributeNode;
+	char errorString[STRLEN];
+
+	if (verbose)
+		printf("Reading %s values\n", parameterName);
+
+	sprintf(errorString, "Migration/%s", parameterName);
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, parameterName);
+	if (attributeNode == NULL)
+		quit("%s attribute group not found.\n", errorString);
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].sp_geo_move == TRUE) {
+			if(FunctGroupArray[guild].speciesParams[num_migrate_id]){
+				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
+						FunctGroupArray[guild].numCohorts) == FALSE) {
+					quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
+				}
+				for (b = 0; b < FunctGroupArray[guild].numCohorts; b++){
+					for(i = 0; i < FunctGroupArray[guild].speciesParams[num_migrate_id]; i++)
+						Migration[guild][i][b][DEN_id]  = values[b];
+				}
+				free(values);
+			}
+		}
+	}
+}
+
+static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode;
+	int sp;
+	int ncells = bm->nbox;
+
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Migration");
+	if (attributeGroupNode == NULL)
+		quit("Migration attribute group not found in input file %s.\n", fileName);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, num_migrate_id);
+	bm->K_max_num_migration = 3;
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].sp_geo_move){
+			if(FunctGroupArray[sp].speciesParams[num_migrate_id] > bm->K_max_num_migration)
+				bm->K_max_num_migration = FunctGroupArray[sp].speciesParams[num_migrate_id];
+		}
+	}
+
+	MigIOBox = Util_Alloc_Init_4D_Double(bm->K_num_tot_sp, 2, bm->K_max_num_migration, ncells, 0.0);
+	MigrateIO = Util_Alloc_Init_4D_Double(num_mig_param, bm->K_max_num_migration, 2, bm->K_num_tot_sp, 0.0);
+	Migration = Util_Alloc_Init_4D_Double(3, bm->K_num_max_cohort, bm->K_max_num_migration, bm->K_num_tot_sp, 0.0);
+	KMIG = Util_Alloc_Init_3D_Double(bm->K_max_num_migration, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+
+	Read_MigrateIO_Box_XML(bm, fileName, attributeGroupNode);
+
+	Read_MigrateIO_XML(bm, fileName, attributeGroupNode, "MigrateReturn", Return_id);
+	Read_MigrateIO_XML(bm, fileName, attributeGroupNode, "MigratePeriod", Period_id);
+	Read_MigrateIO_XML(bm, fileName, attributeGroupNode, "MigrateTime", Time_id);
+
+	k_migslow = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "k_migslow");
+
+	Read_MigrateIO_XML(bm, fileName, attributeGroupNode, "MigrateStockReturn", returnstock_id);
+	Read_MigrateIO_XML(bm, fileName, attributeGroupNode, "MigrateProportionIncrease", FSMG_id);
+	Read_MigrateIO_XML(bm, fileName, attributeGroupNode, "MigrateSurvivorshipProportion", FSM_id);
+
+	Read_KMIG_XML(bm, fileName, attributeGroupNode, "KMIG_DEN", DEN_id);
+	Read_KMIG_XML(bm, fileName, attributeGroupNode, "KMIG_RN", RN_id);
+	Read_KMIG_XML(bm, fileName, attributeGroupNode, "KMIG_SN", SN_id);
+
+	Read_KMIG_INVERT_XML(bm, fileName, attributeGroupNode, "KMIG_INVERT");
+
+}
+
+static void Read_Vert_Body_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode;
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "VertebrateBody");
+	if (attributeGroupNode == NULL)
+		quit("VertebrateBody attribute group not found in input file %s.\n", fileName);
+
+	/* Fish body form and aging details */
+	X_RS = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "X_RS");
+
+	Kthresh1 = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Kthresh1");
+	Kthresh2 = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Kthresh1");
+	KHTD = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "KHTD");
+	KHTI = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "KHTI");
+}
+
+/**
+ *	\brief Read in the detritus sediment food availability data from the input file.
+ *	Data is read into the bm->pSPVERTeat array.
+ */
+static void Read_Detritus_Sediment_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+
+	double *values = 0;
+	int cohort, guild, b;
+	int prey;
+	xmlNodePtr attributeNode, specieNode;
+	char errorString[STRLEN];
+
+	if (verbose)
+		printf("Reading Detritus Sediment values\n");
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "DetritusSedimentFoodAvail");
+	if (attributeNode == NULL)
+		quit("Diet/DetritusSedimentFoodAvail attribute group not found in input file %s.\n", fileName);
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if ((int)FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+
+			if (FunctGroupArray[guild].isPredator == TRUE) {
+
+				switch (FunctGroupArray[guild].groupAgeType) {
+				case AGE_STRUCTURED:
+					sprintf(errorString, "Diet/DetritusSedimentFoodAvail/%s", FunctGroupArray[guild].groupCode);
+					specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
+					if (specieNode == NULL)
+						quit("%s species attribute group not found.\n", errorString);
+
+					for (cohort = 0; cohort < 2; cohort++) {
+						if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, no_checking, cohortString[cohort], &values,
+								bm->K_num_detritus) == FALSE) {
+							quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,
+									cohortString[cohort], fileName);
+						}
+
+						for (b = 0; b < bm->K_num_detritus; b++) {
+							/* Work out which detritus group we are looking at*/
+							prey = Util_Get_Detritus_Index(bm, b);
+
+							if (FunctGroupArray[guild].pSPEat[0][prey][SED] == 0 && values[b] > 0)
+								FunctGroupArray[guild].pSPEat[0][prey][SED] = values[b];
+						}
+						free(values);
+					}
+					break;
+				case AGE_STRUCTURED_BIOMASS:
+					sprintf(errorString, "Diet/DetritusSedimentFoodAvail/%s", FunctGroupArray[guild].groupCode);
+
+					specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
+					if (specieNode == NULL)
+						quit("%s species attribute group not found.\n", errorString);
+
+					for (cohort = 0; cohort < 2; cohort++) {
+
+						if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, no_checking, cohortString[cohort], &values,
+								bm->K_num_detritus) == FALSE) {
+							quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,
+									cohortString[cohort], fileName);
+						}
+
+						for (b = 0; b < bm->K_num_detritus; b++) {
+							/* Work out which detritus group we are looking at*/
+							prey = Util_Get_Detritus_Index(bm, b);
+							FunctGroupArray[guild].pSPEat[cohort][prey][SED] = values[b];
+						}
+						free(values);
+					}
+					break;
+				case BIOMASS:
+					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/DetritusSedimentFoodAvail", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
+							bm->K_num_detritus) == FALSE) {
+						quit("Error: Unable to find parameter 'Diet/DetritusSedimentFoodAvail/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+					}
+
+					for (b = 0; b < bm->K_num_detritus; b++) {
+						/* Work out which detritus group we are looking at*/
+						prey = Util_Get_Detritus_Index(bm, b);
+						FunctGroupArray[guild].pSPEat[0][prey][SED] = values[b];
+					}
+					free(values);
+					break;
+				}
+			}
+		}
+	}
+}
+
+/**
+ *	\brief Read in the vertebrate food availability data from the input file.
+ *	Data is read into the bm->pSPVERTeat array.
+ */
+static void Read_Vertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+
+	double *values = 0;
+	int cohort, guild, preyCohort, b;
+	char errorString[STRLEN];
+	xmlNodePtr attributeNode, specieNode, cohortNode;
+
+	if (verbose)
+		printf("Reading VertebrateFoodAvail values\n");
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "VertebrateFoodAvail");
+	if (attributeNode == NULL)
+		quit("Diet/VertebrateFoodAvail attribute group not found in input file %s.\n", fileName);
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+
+			specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
+			if (specieNode == NULL)
+				quit("Diet/VertebrateFoodAvail/%s species attribute group not found.\n", FunctGroupArray[guild].groupCode);
+
+			for (cohort = 0; cohort < 2; cohort++) {
+				sprintf(errorString, "Migration/VertebrateFoodAvail/%s/%s", FunctGroupArray[guild].groupCode, cohortString[cohort]);
+				cohortNode = Util_XML_Get_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, specieNode, cohortString[cohort]);
+				if (cohortNode == NULL)
+					quit("%s cohort attribute group not found.\n", errorString);
+
+				for (preyCohort = 0; preyCohort < 2; preyCohort++) {
+
+					if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, cohortNode, proportion_check, cohortString[preyCohort], &values,
+							bm->K_num_tot_sp) == FALSE) {
+						quit("Error: Unable to find parameter '%s/%s/%s' in input file %s\n", errorString, cohortString[preyCohort], fileName);
+					}
+
+					for (b = 0; b < bm->K_num_tot_sp; b++){
+						bm->pSPVERTeat[guild][b][cohort][preyCohort] = values[b];
+//						fprintf(bm->logFile, "%s %s bm->pSPVERTeat[%d][%d][%d][%d] = %e\n",
+//								FunctGroupArray[guild].groupCode, FunctGroupArray[b].groupCode, guild, b, cohort, preyCohort, bm->pSPVERTeat[guild][b][cohort][preyCohort]);
+					}
+					free(values);
+				}
+			}
+		}
+	}
+}
+
+/**
+ *	\brief Read in the invertebrate food availability data.
+ */
+static void Read_Invertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+
+	double *values = 0;
+	char errorString[STRLEN];
+	int cohort, guild, b;
+	xmlNodePtr attributeNode, specieNode;
+
+	if (verbose)
+		printf("Reading InvertebrateFoodAvail values\n");
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "InvertebrateFoodAvail");
+	if (attributeNode == NULL)
+		quit("Diet/InvertebrateFoodAvail attribute group not found in input file %s.\n", fileName);
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if ((int)FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+			if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].isPredator == TRUE) {
+
+				switch (FunctGroupArray[guild].groupAgeType) {
+				case AGE_STRUCTURED_BIOMASS:
+
+					sprintf(errorString, "Diet/InvertebrateFoodAvail/%s", FunctGroupArray[guild].groupCode);
+					specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
+					if (specieNode == NULL)
+						quit("%s species attribute group not found.\n", errorString);
+
+					/* Predator cohort */
+					for (cohort = 0; cohort < 2; cohort++) {
+
+						if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, proportion_check, cohortString[cohort], &values,
+								bm->K_num_tot_sp) == FALSE) {
+							quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,
+									cohortString[cohort], fileName);
+
+						}
+						for (b = 0; b < bm->K_num_tot_sp; b++) {
+							bm->pSPVERTeat[guild][b][cohort][juv_id] = values[b];
+							bm->pSPVERTeat[guild][b][cohort][adult_id] = values[b];
+							FunctGroupArray[guild].pSPEat[cohort][b][wc_id] = values[b];
+						}
+						free(values);
+					}
+					break;
+				case BIOMASS:
+
+					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/InvertebrateFoodAvail", attributeNode, proportion_check, FunctGroupArray[guild].groupCode, &values,
+							bm->K_num_tot_sp) == FALSE) {
+						quit("Error: Unable to find parameter 'Diet/InvertebrateFoodAvail/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+					}
+
+					for (b = 0; b < bm->K_num_tot_sp; b++) {
+						bm->pSPVERTeat[guild][b][juv_id][juv_id] = values[b];
+						bm->pSPVERTeat[guild][b][juv_id][adult_id] = values[b];
+
+						bm->pSPVERTeat[guild][b][adult_id][juv_id] = values[b];
+						bm->pSPVERTeat[guild][b][adult_id][adult_id] = values[b];
+
+						FunctGroupArray[guild].pSPEat[0][b][wc_id] = values[b];
+						//if(b == PBguild_id || b == BBguild_id)
+							//fprintf(bm->logFile, "FunctGroupArray[%s].pSPEat[0][%d - %s][wc_id] = %e\n", FunctGroupArray[guild].groupCode, b, FunctGroupArray[b].groupCode, FunctGroupArray[guild].pSPEat[0][b][wc_id]);
+
+					}
+					free(values);
+					break;
+				case AGE_STRUCTURED:
+					/* Do nothing */
+					break;
+				}
+			}
+		}
+	}
+}
+
+/**
+ *	\brief Read in the age diet availability data. There won't be data for all groups
+ *	here. In the future we might add functionality to allow users to provide this for
+ *	all functional groups.
+ */
+static void Read_Age_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+
+	double *values = 0;
+	char errorString[STRLEN];
+	int guild, vertGuild, b;
+	xmlNodePtr attributeNode, specieNode;
+
+	if (verbose)
+		printf("Reading AgeDietAvail values\n");
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "AgeDietAvail");
+	if (attributeNode == NULL)
+		quit("Diet/AgeDietAvail attribute group not found in input file %s.\n", fileName);
+
+	for (vertGuild = 0; vertGuild < bm->K_num_tot_sp; vertGuild++) {
+		if (FunctGroupArray[vertGuild].isVertebrate) {
+
+			sprintf(errorString, "Diet/AgeDietAvail/%s", FunctGroupArray[vertGuild].groupCode);
+			specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[vertGuild].groupCode);
+			if (specieNode == NULL)
+				quit("%s species attribute group not found.\n", errorString);
+
+			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+
+				//TODO: Can this be simplified?
+				if (FunctGroupArray[guild].groupType == LG_ZOO || FunctGroupArray[guild].groupType == MED_ZOO || FunctGroupArray[guild].groupType == SM_ZOO || FunctGroupArray[guild].groupType
+						== LG_INF || FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType == SED_EP_OTHER
+						|| FunctGroupArray[guild].groupType == MOB_EP_OTHER) {
+
+					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, specieNode, proportion_check, FunctGroupArray[guild].groupCode,
+							&values, FunctGroupArray[vertGuild].numCohorts) == FALSE) {
+						quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,
+								FunctGroupArray[guild].groupCode, fileName);
+					}
+
+					for (b = 0; b < FunctGroupArray[vertGuild].numCohorts; b++)
+						bm->pSPageeat[vertGuild][b][guild] = values[b];
+
+					free(values);
+				}
+			}
+		}
+	}
+}
+
+/**
+ *	\brief Read in the age diet availability data. There won't be data for all groups
+ *	here. In the future we might add functionality to allow users to provide this for
+ *	all functional groups.
+ */
+static void Read_Seagrass_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+
+	double *values = 0;
+	int sp, b;
+	xmlNodePtr attributeNode;
+
+	if (verbose)
+		printf("Reading AgeDietAvail values\n");
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "SeagrassFoodAvail");
+	if (attributeNode == NULL)
+		quit("Diet/SeagrassFoodAvail attribute group not found in input file %s.\n", fileName);
+
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if(FunctGroupArray[sp].isPredator == TRUE){
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/SeagrassFoodAvail", attributeNode, no_checking, FunctGroupArray[sp].groupCode, &values,
+					bm->K_num_detritus) == FALSE) {
+				quit("Error: Unable to find parameter 'Diet/SeagrassFoodAvail/%s' in input file %s\n", FunctGroupArray[sp].groupCode, fileName);
+			}
+
+			for (b = 0; b < num_macrophyte_indices; b++)
+				FunctGroupArray[sp].pSP_SG_eat[b] = values[b];
+			free(values);
+		}
+	}
+}
+
+/**
+ *	\brief Read the data into the recruit_vdistrib array from the input XML file.
+ */
+static void Read_PStock_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+
+	double *values = 0;
+	int guild, b, cohort;
+	int counter;
+	char errorString[STRLEN];
+	xmlNodePtr attributeNode, specieNode;
+
+	if (verbose)
+		printf("Reading pStock values\n");
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "pStock");
+	if (attributeNode == NULL)
+		quit("Diet/pStock attribute group not found in input file %s.\n", fileName);
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+
+			sprintf(errorString, "Diet/pStock/%s", FunctGroupArray[guild].groupCode);
+			specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
+			if (specieNode == NULL)
+				quit("%s species attribute group not found.\n", errorString);
+
+			for (cohort = 0; cohort < 2; cohort++) {
+
+				counter = (int) FunctGroupArray[guild].speciesParams[numstock_id];
+				if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, no_checking, cohortString[cohort], &values, counter)
+						== FALSE) {
+					quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, cohortString[cohort],
+							fileName);
+				}
+
+				for (b = 0; b < counter; b++) {
+					pSTOCK[guild][b][cohort] = values[b];
+				}
+				free(values);
+			}
+		}
+	}
+}
+
+/**
+ *	\brief Read data into the 2 d Array. Assumes the guild is the first index in the array.
+ */
+static void Read_Invertebrate_SN_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+
+	double *values = 0;
+	int guild, b;
+	xmlNodePtr attributeNode;
+
+	if (verbose)
+		printf("Reading InvertebrateSN values\n");
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "InvertebrateSN");
+	if (attributeNode == NULL)
+		quit("Diet/InvertebrateSN attribute group not found in input file %s.\n", fileName);
+
+	/* Clearance rates for invertebrate consumers */
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS || FunctGroupArray[guild].groupAgeType == BIOMASS) {
+			if (FunctGroupArray[guild].isPredator == TRUE){
+
+				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/InvertebrateSN", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
+						FunctGroupArray[guild].numCohorts) == FALSE) {
+					quit("Error: Unable to find parameter 'Diet/InvertebrateSN/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+				}
+				for (b = 0; b < FunctGroupArray[guild].numCohorts; b++) {
+					FunctGroupArray[guild].sn[b] = values[b];
+				}
+				free(values);
+			}else{
+				FunctGroupArray[guild].sn[juv_id] = 0;
+			}
+		}
+	}
+}
+
+/**
+ *	\brief Read in the vertebrate clearance rate data. This data is stored in the SP_C parameter.
+ */
+static void Read_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+
+	double numsec = 86400.0; /* number of seconds in a day */
+	double *values = 0;
+	int guild, b;
+	xmlNodePtr attributeNode;
+
+	if (verbose)
+		printf("Reading ClearanceRate values\n");
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "ClearanceRate");
+	if (attributeNode == NULL)
+		quit("Diet/ClearanceRate attribute group not found in input file %s.\n", fileName);
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/ClearanceRate", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
+					FunctGroupArray[guild].numCohorts) == FALSE) {
+				quit("Error: Unable to find parameter 'Diet/ClearanceRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+
+			for (b = 0; b < FunctGroupArray[guild].numCohorts; b++) {
+				FunctGroupArray[guild].SP_C[b] = values[b] / numsec;
+				FunctGroupArray[guild].SP_C_per_day[b] = values[b];
+			}
+			free(values);
+		}
+	}
+}
+
+/**
+ *	\brief Read in the invertebrate clearance rates. These are only read in for the grazing functional groups.
+ */
+static void Read_Invert_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+
+	double numsec = 86400.0; /* number of seconds in a day */
+	double *values = 0;
+	int guild, b;
+	xmlNodePtr attributeNode;
+
+	if (verbose)
+		printf("Reading InvertebrateClearanceRate values\n");
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "InvertebrateClearanceRate");
+	if (attributeNode == NULL)
+		quit("Diet/InvertebrateClearanceRate attribute group not found in input file %s.\n", fileName);
+
+	/* Clearance rates for invertebrate consumers */
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == FALSE){
+			if (FunctGroupArray[guild].isPredator == TRUE) {
+
+				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/InvertebrateClearanceRate", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
+						FunctGroupArray[guild].numCohorts) == FALSE) {
+					quit("Error: Unable to find parameter 'Diet/InvertebrateClearanceRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+				}
+
+				for (b = 0; b < FunctGroupArray[guild].numCohorts; b++) {
+					FunctGroupArray[guild].C_T15[b] = values[b] / numsec;
+					FunctGroupArray[guild].C_T15_per_day[b] = values[b];
+				}
+				free(values);
+			}
+		}
+	}
+}
+
+/**
+ *	\brief Read in the invertebrate maximum growth rates.
+ */
+static void Read_Invert_Growth_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+
+	double numsec = 86400.0; /* number of seconds in a day */
+	double *values = 0;
+	int guild, b;
+	xmlNodePtr attributeNode;
+
+	if (verbose)
+		printf("Reading InvertebrateGrowthRate values\n");
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "InvertebrateGrowthRate");
+	if (attributeNode == NULL)
+		quit("Diet/InvertebrateGrowthRate attribute group not found in input file %s.\n", fileName);
+
+	/* Create a node for each functional group*/
+	/* Clearance rates for invertebrate consumers */
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == FALSE){
+
+			if(FunctGroupArray[guild].isPredator == TRUE|| FunctGroupArray[guild].isBacteria == TRUE || FunctGroupArray[guild].isPrimaryProducer == TRUE) {
+				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/InvertebrateGrowthRate", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
+						FunctGroupArray[guild].numCohorts) == FALSE) {
+					quit("Error: Unable to find parameter 'Diet/InvertebrateGrowthRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+				}
+
+				for (b = 0; b < FunctGroupArray[guild].numCohorts; b++) {
+					FunctGroupArray[guild].mum_T15[b] = values[b] / numsec;
+					FunctGroupArray[guild].mum_T15_per_day[b] = values[b];
+				}
+				free(values);
+			}
+		}
+	}
+}
+
+/**
+ *	\brief Read data into the 2 d Array. Assumes the guild is the first index in the array.
+ */
+static void Read_Vert_Growth_Rate_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+
+	double numsec = 86400.0; /* number of seconds in a day */
+	double *values = 0;
+	int guild, b;
+	xmlNodePtr attributeNode;
+
+	if (verbose)
+		printf("Reading VertebrateGrowthRate values\n");
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "VertebrateGrowthRate");
+	if (attributeNode == NULL)
+		quit("Diet/VertebrateGrowthRate attribute group not found in input file %s.\n", fileName);
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/VertebrateGrowthRate", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values,
+					FunctGroupArray[guild].numCohorts) == FALSE) {
+				quit("Error: Unable to find parameter 'Diet/VertebrateGrowthRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+
+			for (b = 0; b < FunctGroupArray[guild].numCohorts; b++) {
+				FunctGroupArray[guild].mum[b] = values[b] / numsec;
+				FunctGroupArray[guild].mum_per_day[b] = values[b];
+			}
+			free(values);
+		}
+	}
+}
+
+static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode, attributeGroup, catchNode;
+	int sp, prey, pred, chrtstage, preyage, nf;
+	double *values;
+
+	if (verbose)
+		printf("Reading the Diet values\n");
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Diet");
+	if (attributeGroupNode == NULL)
+		quit("Diet attribute group not found in input file %s.\n", fileName);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, predcase_id);
+
+	/* Check the predcase of the invertebrates */
+	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+		if(FunctGroupArray[sp].isVertebrate == FALSE){
+			if(FunctGroupArray[sp].isPredator == TRUE){
+				if ((int) (FunctGroupArray[sp].speciesParams[predcase_id]) == 3)
+					quit("Invalid predcase for %s\n", FunctGroupArray[sp].groupCode);
+			}
+		}
+	}
+
+	//Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, catcheater_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagactive_id);
+
+	Read_Detritus_Sediment_Food_Avail(bm, fileName, attributeGroupNode);
+	Read_Vertebrate_Food_Avail(bm, fileName, attributeGroupNode);
+	Read_Invertebrate_Food_Avail(bm, fileName, attributeGroupNode);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, age_structured_prey_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, p_split_id);
+
+	Read_Age_Diet_Avail_XML(bm, fileName, attributeGroupNode);
+	if(bm->flag_macro_model){
+		Read_Seagrass_Diet_Avail_XML(bm, fileName, attributeGroupNode);
+	}
+
+	/* Enter diet parameters for fish catch */
+	for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
+		if (FunctGroupArray[pred].isVertebrate == TRUE) {
+			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+				if (FunctGroupArray[prey].isVertebrate == TRUE) {
+
+					for (chrtstage = 0; chrtstage < 2; chrtstage++) {
+						for (preyage = 0; preyage < 2; preyage++) {
+							bm->pSPFCeat[pred][prey][chrtstage][preyage] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
+						}
+					}
+				}
+			}
+		}
+	}
+
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Catch_Opportunity");
+	if (attributeGroup == NULL)
+		quit("Diet/Catch_Opportunity attribute group not found in input file %s.\n", fileName);
+
+	/* Availabilty of catch to opportunistic catch grazers (thieves) */
+	catchNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeGroup, "Catch_Availability");
+	if (catchNode == NULL)
+		quit("Diet/Catch_Opportunity/Catch_Availability attribute group not found in input file %s.\n", fileName);
+
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].speciesParams[catcheater_id] > 0) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/Catch_Opportunity/Catch_Availability", catchNode, no_checking, FunctGroupArray[sp].groupCode, &values,
+					bm->K_num_tot_sp) == FALSE) {
+				quit("Error: Unable to find parameter 'Diet/Catch_Opportunity/Catch_Availability/%s' in input file %s\n", FunctGroupArray[sp].groupCode,
+						fileName);
+			}
+
+			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+				if (FunctGroupArray[prey].isVertebrate == TRUE) {
+					for (chrtstage = 0; chrtstage < 2; chrtstage++) {
+						for (preyage = 0; preyage < 2; preyage++) {
+							bm->pSPFCeat[sp][prey][chrtstage][preyage] = values[prey];
+						}
+					}
+				}
+			}
+			free(values);
+		}
+	}
+	/* Availabilty of catch to opportunistic catch grazers (thieves) */
+	catchNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeGroup, "Proportion_Exploitable");
+	if (catchNode == NULL)
+		quit("Diet/Catch_Opportunity/ProportionExploitable attribute group not found in input file %s.\n", fileName);
+
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].speciesParams[catcheater_id] > 0) {
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/Catch_Opportunity/ProportionExploitable", catchNode, no_checking, FunctGroupArray[sp].groupCode, &values,
+					bm->K_num_fisheries) == FALSE) {
+				quit("Error: Unable to find parameter 'Diet/Catch_Opportunity/Proportion_Exploitable/%s' in input file %s\n", FunctGroupArray[sp].groupCode,
+						fileName);
+			}
+
+			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+				bm->pFLEET[sp][nf] = values[nf];
+			}
+			free(values);
+
+		}
+	}
+
+	/* Availability of bacteria being cleaned from ingested detritus is done on
+	 a general medium rather than group based level */
+
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Bacteria_availability");
+	if (attributeGroup == NULL)
+		quit("Diet/Bacteria_availability attribute group not found in input file %s.\n", fileName);
+
+	p_BBfish = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, proportion_check, "p_BBfish");
+	p_BBben = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, proportion_check, "p_BBben");
+	p_PBwc = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, proportion_check, "p_PBwc");
+	p_PBben = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, proportion_check, "p_PBben");
+
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isVertebrate == TRUE) {
+			if (FunctGroupArray[sp].speciesParams[flagdem_id])
+				FunctGroupArray[sp].speciesParams[PBscale_id] = p_PBben;
+			else
+				FunctGroupArray[sp].speciesParams[PBscale_id] = p_PBwc;
+			FunctGroupArray[sp].speciesParams[BBscale_id] = p_BBfish;
+		}
+	}
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KDEP_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KLP_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KUP_id);
+	Read_Invertebrate_SN_XML(bm, fileName, attributeGroupNode);
+
+	/* Detritus handling parameters (transfer rates to sediment by filter feeders,
+	 and reference levels for omnivores supplementing on detritus) */
+
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Detritus_Handover");
+	if (attributeGroup == NULL)
+		quit("Diet/Detritus_Handover attribute group not found in input file %s.\n", fileName);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, k_trans_id);
+	k_refDL = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_refDL");
+	k_refDR = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_refDR");
+	k_refsDL = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroup, no_checking, "k_refsDL");
+
+	bm->flagfishrates = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "flagfishrates");
+
+	Read_Clearance_Rates_XML(bm, fileName, attributeGroupNode);
+	Read_Invert_Clearance_Rates_XML(bm, fileName, attributeGroupNode);
+
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Growth_Rates");
+	if (attributeGroup == NULL)
+		quit("Diet/Growth_Rates attribute group not found in input file %s.\n", fileName);
+
+	Read_Vert_Growth_Rate_XML(bm, fileName, attributeGroup);
+	Read_Invert_Growth_Rates_XML(bm, fileName, attributeGroup);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KL_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KU_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, vl_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, vla_T15_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, vlb_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, ht_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, hta_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, htb_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, pR_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, li_a_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, li_b_id);
+
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Assimilation_Efficiency");
+	if (attributeGroup == NULL)
+		quit("Diet/Assimilation_Efficiency attribute group not found in input file %s.\n", fileName);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, E1_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, E2_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, E3_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, E4_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, flagq10eff_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, q10_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, q10_method_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, q10_optimal_temp_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, q10_correction_id);
+
+	/* In case need temperature dependent efficiencies store original values */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isVertebrate == TRUE) {
+			FunctGroupArray[sp].speciesParams[E1orig_id] = FunctGroupArray[sp].speciesParams[E1_id];
+			FunctGroupArray[sp].speciesParams[E2orig_id] = FunctGroupArray[sp].speciesParams[E2_id];
+			FunctGroupArray[sp].speciesParams[E3orig_id] = FunctGroupArray[sp].speciesParams[E3_id];
+			FunctGroupArray[sp].speciesParams[E4orig_id] = FunctGroupArray[sp].speciesParams[E4_id];
+		}
+	}
+}
+
+static void Read_Fish_Respiration_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode;
+	int sp;
+
+	if (verbose)
+		printf("Reading the Fish_Respiration values\n");
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Fish_Respiration");
+	if (attributeGroupNode == NULL)
+		quit("Fish_Respiration attribute group not found in input file %s.\n", fileName);
+
+	KST_fish = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "KST_fish");
+	KST_shark = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "KST_shark");
+	KST_bird = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "KST_bird");
+	KST_mammal = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "KST_mammal");
+
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isVertebrate == TRUE) {
+			if (FunctGroupArray[sp].groupType == FISH)
+				FunctGroupArray[sp].speciesParams[KST_id] = KST_fish;
+			else if (FunctGroupArray[sp].groupType == SHARK)
+				FunctGroupArray[sp].speciesParams[KST_id] = KST_shark;
+			else if (FunctGroupArray[sp].groupType == BIRD)
+				FunctGroupArray[sp].speciesParams[KST_id] = KST_bird;
+			else
+				FunctGroupArray[sp].speciesParams[KST_id] = KST_mammal;
+		}
+	}
+
+	Ktmp_fish = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Ktmp_fish");
+	Ktmp_shark = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Ktmp_shark");
+	Ktmp_bird = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Ktmp_bird");
+	Ktmp_mammal = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Ktmp_mammal");
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KA_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KB_id);
+}
+
+/**
+ *	\brief Read data into the 2 d Array. Assumes the guild is the first index in the array.
+ */
+static void Read_Implicit_Mortality_Rate_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+
+	double *values = 0;
+	int guild, b;
+	xmlNodePtr attributeNode;
+
+	if (verbose)
+		printf("Reading ImplicitSeabirdMortalityRate values\n");
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "ImplicitSeabirdMortalityRate");
+	if (attributeNode == NULL)
+		quit("Mortality/ImplicitSeabirdMortalityRate attribute group not found in input file %s.\n", fileName);
+
+	/* Read in the seabird data first */
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Mortality/ImplicitSeabirdMortalityRate", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, 4)
+					== FALSE) {
+				quit("Error: Unable to find parameter 'Mortality/ImplicitSeabirdMortalityRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode,
+						fileName);
+			}
+			for (b = 0; b < 4; b++)
+				bm->mS[guild][b][0] = values[b];
+
+			free(values);
+		}
+	}
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "ImplicitFishMortalityRate");
+	if (attributeNode == NULL)
+		quit("Mortality/ImplicitFishMortalityRate attribute group not found in input file %s.\n", fileName);
+
+	/* Read in the seabird data first */
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Mortality/ImplicitFishMortalityRate",attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, 4)
+					== FALSE) {
+				quit("Error: Unable to find parameter 'Mortality/ImplicitFishMortalityRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+
+			for (b = 0; b < 4; b++)
+				bm->mS[guild][b][1] = values[b];
+			free(values);
+
+		}
+	}
+}
+
+static void Read_Mortality_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode, attributeGroup;
+
+	if (verbose)
+		printf("Reading the Mortality values\n");
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Mortality");
+	if (attributeGroupNode == NULL)
+		quit("Mortality attribute group not found in input file %s.\n", fileName);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KLYS_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, mS_T15_id);
+	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, mL_T15_id);
+	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, mQ_T15_id);
+
+	Read_Implicit_Mortality_Rate_XML(bm, fileName, attributeGroupNode);
+
+	/* Starvation mortality for fish (based on condition) */
+	Kthreshm = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "Kthreshm");
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, mStarve_id);
+
+
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Oxygen_Mortality");
+	if (attributeGroup == NULL)
+		quit("Mortality/Oxygen_Mortality attribute group not found in input file %s.\n", fileName);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, mD_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, mO_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, KO2_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, KO2LIM_id);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, FSBDR_id);
+	/* Demersal fish sloppy feeding */
+	FFDDR = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "FFDDR");
+
+}
+static void Read_Detritus_Conversion_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode;
+	int sp;
+
+	if (verbose)
+		printf("Reading the Detritus_Conversion values\n");
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Detritus_Conversion");
+	if (attributeGroupNode == NULL)
+		quit("Detritus_Conversion attribute group not found in input file %s.\n", fileName);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, FDG_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, FDGDL_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, FDGDR_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, FDMort_id);
+
+	/* Split up of losses to detritus between labile and refractory detritus */
+	FDL_fish = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FDL_fish");
+	FDL_benth = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FDL_benth");
+	FDL_top = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FDL_top");
+	FDL_wc = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FDL_wc");
+
+	if(bm->flag_macro_model){
+		FDL_SG_roots = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FDL_SG_roots");
+		FDL_SG_leaves =  Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FDL_SG_leaves");
+	}else{
+		FDL_SG_roots = 1.0;
+		FDL_SG_leaves = 1.0;
+	}
+
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isVertebrate == TRUE) {
+			if ((FunctGroupArray[sp].groupType == FISH) || (FunctGroupArray[sp].groupType == SHARK))
+				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_fish;
+			else
+				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_top;
+		}else{
+			/* Now set up the invert FDL_id values */
+			if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_benth;
+			}else{
+				if(FunctGroupArray[sp].groupType == CEP || FunctGroupArray[sp].groupType == PWN
+						|| FunctGroupArray[sp].habitatType == SED || FunctGroupArray[sp].habitatType == EPIFAUNA){
+					FunctGroupArray[sp].speciesParams[FDL_id] = FDL_benth;
+				}else{
+					FunctGroupArray[sp].speciesParams[FDL_id] = FDL_wc;
+				}
+			}
+		}
+	}
+
+
+
+
+	/* Fraction of bacterial losses sent to detritus */
+	FPB_DR = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FPB_DR");
+	FBB_DR = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FBB_DR");
+
+	/* Fraction of bacterial losses sent to DON */
+	FPB_DON = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FPB_DON");
+	FBB_DON = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "FBB_DON");
+
+	/* Fraction of infaunal NH involved in denitrification */
+	Fben_den = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "Fben_den");
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, sp_remin_contrib_id);
+}
+
+/**
+ *	\brief Read the data into the recruit_vdistrib array from the input XML file.
+ */
+static void Read_KDENR_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+
+	double *values = 0;
+	int guild, b;
+	int counter;
+	double sum;
+
+	xmlNodePtr attributeNode;
+
+	if (verbose)
+		printf("Reading KDENR values\n");
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "KDENR");
+	if (attributeNode == NULL)
+		quit("Reproduction/KDENR attribute group not found in input file %s.\n", fileName);
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		switch (FunctGroupArray[guild].groupAgeType) {
+		case AGE_STRUCTURED:
+			counter = (int) FunctGroupArray[guild].speciesParams[numstock_id];
+
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Reproduction/KDENR", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, counter)
+					== FALSE) {
+				quit("Error: Unable to find parameter 'Reproduction/KDENR/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+
+			sum = 0.0;
+
+			for (b = 0; b < counter; b++) {
+				KDENR[guild][b] = values[b];
+				sum = sum + values[b];
+			}
+			FunctGroupArray[guild].speciesParams[KDENR_id] = sum;
+
+			free(values);
+			break;
+		case AGE_STRUCTURED_BIOMASS:
+			FunctGroupArray[guild].speciesParams[KDENR_id] = Util_XML_Read_Value(fileName, ATLANTIS_GROUP_ATTRIBUTE, bm->ecotest, 1, attributeNode, no_checking,
+					FunctGroupArray[guild].groupCode);
+
+			break;
+		case BIOMASS:
+			/* Do nothing */
+			break;
+
+		}
+	}
+}
+
+/**
+ *	\brief Read the data into the recruit_vdistrib array from the input XML file.
+ */
+static void Read_RecSTOCK_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+
+	double *values = 0;
+	int guild, b, counter;
+	xmlNodePtr attributeNode;
+
+	if (verbose)
+		printf("Reading recSTOCK values\n");
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "recSTOCK");
+	if (attributeNode == NULL)
+		quit("recSTOCK attribute group not found in input file %s.\n", fileName);
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+			counter = (int) FunctGroupArray[guild].speciesParams[numstock_id];
+
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Reproduction/recSTOCK", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, counter)
+					== FALSE) {
+				quit("Error: Unable to find parameter 'Reproduction/recSTOCK/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+
+			for (b = 0; b < counter; b++) {
+				recSTOCK[guild][b] = values[b];
+			}
+			free(values);
+		}
+	}
+}
+
+/**
+ *	\brief Read the data into the recruit_vdistrib array from the input XML file.
+ */
+static void Read_Popratio_Stock_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+
+	double *values = 0;
+	int guild, b, cohort, stock_id, i, counter;
+	xmlNodePtr attributeNode, speciesNode, cohortNode;
+	char str[100];
+	char errorString[STRLEN];
+
+	if (verbose)
+		printf("Reading popratioStock values\n");
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "popratioStock");
+	if (attributeNode == NULL)
+		quit("popratioStock attribute group not found in input file %s.\n", fileName);
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+
+
+			speciesNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
+			if (speciesNode == NULL)
+				quit("Reproduction/popratioStock/%s species attribute group not found.\n", FunctGroupArray[guild].groupCode);
+
+			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+
+
+				sprintf(str, "cohort%d", cohort + 1);
+				sprintf(errorString, "Reproduction/popratioStock/%s/%s\n", FunctGroupArray[guild].groupCode, str);
+
+				cohortNode = Util_XML_Get_Node(ATLANTIS_COHORT_ATTRIBUTE, speciesNode, str);
+				if (cohortNode == NULL)
+					quit("%s cohort attribute group not found.\n", errorString);
+
+				stock_id = FunctGroupArray[guild].speciesParams[numstock_id];
+
+				for (i = 0; i < stock_id; i++) {
+					counter = (int) (FunctGroupArray[guild].speciesParams[AgeClassSize_id]);
+
+					sprintf(str, "stock%d", i + 1);
+
+					if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, cohortNode, no_checking, str, &values, counter) == FALSE) {
+						quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str, fileName);
+					}
+
+					for (b = 0; b < counter; b++) {
+						readinpopratio[i][guild][cohort][b] = values[b];
+					}
+					free(values);
+				}
+			}
+		}
+	}
+}
+
+/**
+ *	\brief Read the data into the recruit_vdistrib array from the input XML file.
+ */
+static void Read_Vertical_Recruit_Location_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+
+	double *values = 0;
+	int guild, b;
+	xmlNodePtr attributeNode;
+
+	if (verbose)
+		printf("Reading VerticalRecruitLocation values\n");
+
+	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "VerticalRecruitLocation");
+	if (attributeNode == NULL)
+		quit("Reproduction/VerticalRecruitLocation attribute group not found in input file %s.\n", fileName);
+
+	/* Create a node for each functional group*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+
+			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Reproduction/VerticalRecruitLocation", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, bm->wcnz)
+					== FALSE) {
+				quit("Error: Unable to find parameter 'Reproduction/VerticalRecruitLocation/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
+			}
+
+			for (b = 0; b < bm->wcnz; b++)
+				recruit_vdistrib[b][guild] = values[b];
+			free(values);
+		}
+	}
+}
+
+static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode;
+
+	if (verbose)
+		printf("Reading the Reproduction values\n");
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Reproduction");
+	if (attributeGroupNode == NULL)
+		quit("Reproduction attribute group not found in input file %s.\n", fileName);
+
+	/* Spawning related */
+	flagtrecruitdistrib = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagtrecruitdistrib");
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, PP_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Ralpha_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Rbeta_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, BHalpha_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, BHbeta_id);
+
+	/* Pulse dynamics for recruitment - e.g. recovery pulses */
+	recover_trigger = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "recover_trigger");
+	recover_span = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "recover_span");
+	recover_subseq = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "recover_subseq");
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, recover_start_id);
+
+	/* Log-normal random recruitment */
+	lognorm_mu = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "lognorm_mu");
+	lognorm_sigma = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "lognorm_sigma");
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, log_mult_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KWSR_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KWRR_id);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, min_spawn_temp_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_spawn_temp_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, AgeClassSize_id);
+
+	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, Time_Age_id);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, age_mat_id);
+
+	Read_Vertical_Recruit_Location_XML(bm, fileName, attributeGroupNode);
+
+//}
+//
+//
+//
+//void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+//	xmlNodePtr attributeGroupNode;
+//
+//	if (verbose)
+//		printf("Reading the Reproduction values\n");
+//
+//	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Reproduction");
+//	if (attributeGroupNode == NULL)
+//		quit("Reproduction attribute group not found in input file %s.\n", fileName);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagmother_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Recruit_Time_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagrecruit_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagrecpeak_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flaglocalrecruit_id);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagbearlive_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, feed_while_spawn_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagtempsensitive_id);
+
+	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, Time_Spawn_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, spawn_period_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Recruit_Time_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Recruit_Period_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KSPA_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, FSP_id);
+
+	Read_Vert_FSPBXML(bm, fileName, attributeGroupNode);
+	Read_Vert_SpeciesXML(bm, fileName, attributeGroupNode, "RecruitDistribution", bm->recruit_hdistrib, bm->nbox, proportion_check);
+
+	/* Distribution of recruits within recruitment period */
+	rec_m = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "rec_m");
+	rec_sigma = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "rec_sigma");
+
+	bm->recruitRange = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "recruitRange");
+	bm->recruitRangeFlat = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "recruitRangeFlat");
+
+	ref_chl = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "ref_chl");
+
+}
+
+void Read_Stock_Structure_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode;
+
+	if (verbose)
+		printf("Reading the Stock_Structure values\n");
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Stock_Structure");
+	if (attributeGroupNode == NULL)
+		quit("Stock_Structure attribute group not found in input file %s.\n", fileName);
+
+	Read_Vert_Species_IntegerXML(bm, fileName, attributeGroupNode, "StockStructure", bm->stock_struct, bm->nbox, integer_check);
+	Read_Vert_Species_IntegerXML(bm, fileName, attributeGroupNode, "VerticalStockStructure", bm->v_stock_struct, bm->wcnz, integer_check);
+
+	if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "Stock_Structure", attributeGroupNode, integer_check, regids, &regIDi, bm->nbox) == FALSE) {
+		quit("Error: Unable to find parameter 'Stock_Structure/%s' in input file %s\n", regids, fileName);
+	}
+}
+
+void Read_Invading_Species_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode;
+	double numsechr = 3600.0; /* number of seconds in a hour */
+
+	if (verbose)
+		printf("Reading the Invading_Species values\n");
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Invading_Species");
+	if (attributeGroupNode == NULL)
+		quit("Invading_Species attribute group not found in input file %s.\n", fileName);
+
+	/** Invading species related ************/
+	bm->invading_sp_model = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "invading_sp_model");
+	bm->InvaderIndex = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "InvaderIndex");
+	bm->minInvaderAge = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "minInvaderAge");
+	bm->maxInvaderAge = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "maxInvaderAge");
+	bm->InvaderEntryBox = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "InvaderEntryBox");
+	bm->InvaderMinDepth = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "InvaderMinDepth");
+	bm->InvaderMaxDepth = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "InvaderMaxDepth");
+	bm->InvaderStartDay = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "InvaderStartDay");
+	bm->InvaderEndDay = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "InvaderEndDay");
+	bm->InvaderScalar = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "InvaderScalar");
+	bm->InvaderSpeed = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "InvaderSpeed") / numsechr;
+
+}
+
+/**
+ *	This routine reads all parameters of the ecological models
+ *
+ *  Input:  char *filename: pointer to biology input XML file.
+ *
+ */
+int Read_Biology_Parameters(MSEBoxModel *bm, char *filename) {
+	xmlDocPtr inputDoc;
+	int guild, sp;
+
+	inputDoc = xmlReadFile(filename, NULL, 0);
+	/** Flags and switches ******************/
+
+	/* Flags and switches determining set-up and recording */
+	printf("Biological parameter file loading\n");
+	printf("0                                 100\n");
+	printf("**");
+	fflush(stdout);
+//
+//	for (guild = 0; guild < bm->K_num_tot_sp; guild++)
+//		if (FunctGroupArray[guild].isVertebrate == FALSE)
+//			FunctGroupArray[guild].flagLim = FALSE;
+
+	/* Initalise the min and max depth values for each group - this is only used for the shallow and deep benthic groups.*/
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		FunctGroupArray[guild].speciesParams[mindepth_id] = 0;
+		FunctGroupArray[guild].speciesParams[maxdepth_id] = -1000000; /* Just a large number */
+	}
+
+	Read_Setup_Values(bm, filename, inputDoc->children);
+	Read_Group_Flags(bm, filename, inputDoc->children);
+	Read_Physical_Limitation(bm, filename, inputDoc->children);
+	Read_Physical_Chem_Values(bm, filename, inputDoc->children);
+	Read_Tolerance_Values(bm, filename, inputDoc->children);
+	Read_Primary_Producer_Values(bm, filename, inputDoc->children);
+	Read_Bacteria_Values(bm, filename, inputDoc->children);
+	Read_Habitat_Values(bm, filename, inputDoc->children);
+
+	Read_Spatial_Threshold_Values(bm, filename, inputDoc->children);
+	Read_Movement_Values(bm, filename, inputDoc->children);
+	Read_Migration_Information(bm, filename, inputDoc->children);
+	Read_Vert_Body_Values(bm, filename, inputDoc->children);
+	Read_Diet_Information_Values(bm, filename, inputDoc->children);
+	Read_Fish_Respiration_Values(bm, filename, inputDoc->children);
+	Read_Mortality_Values(bm, filename, inputDoc->children);
+	Read_Detritus_Conversion_Values(bm, filename, inputDoc->children);
+	Read_Reproduction_Values(bm, filename, inputDoc->children);
+	Read_Stock_Structure_Values(bm, filename, inputDoc->children);
+	//Read_Reproduction_Values(bm, filename, inputDoc->children);
+
+	Read_Invading_Species_Values(bm, filename, inputDoc->children);
+
+	printf("Checking the loaded biology data\n");
+
+	// Calculate the number of active functional groups.
+	bm->num_active_funcGroups = 0;
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isVertebrate == TRUE) {
+			if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE)
+				bm->num_active_funcGroups++;
+		}
+	}
+
+	/* Record habitat defining groups */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if(FunctGroupArray[sp].isCover == TRUE)
+			FunctGroupArray[sp].speciesParams[isbiogenhab_id] = TRUE;
+	}
+
+	bm->K_num_migout = K_max_num_mig;
+	/* Get the max number of cohorts in/out of the model. This value is used to allocate the migration arrays */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].speciesParams[num_migrate_id] > bm->K_num_migout)
+			bm->K_num_migout = (int) (FunctGroupArray[sp].speciesParams[num_migrate_id]);
+	}
+
+	printf("**");
+	fflush(stdout);
+
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isVertebrate == TRUE) {
+			if (FunctGroupArray[sp].speciesParams[flagdem_id])
+				FunctGroupArray[sp].speciesParams[PBscale_id] = p_PBben;
+			else
+				FunctGroupArray[sp].speciesParams[PBscale_id] = p_PBwc;
+			FunctGroupArray[sp].speciesParams[BBscale_id] = p_BBfish;
+		}
+	}
+
+	/* In case need temperature dependent efficiencies store original values */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isVertebrate == TRUE) {
+			FunctGroupArray[sp].speciesParams[E1orig_id] = FunctGroupArray[sp].speciesParams[E1_id];
+			FunctGroupArray[sp].speciesParams[E2orig_id] = FunctGroupArray[sp].speciesParams[E2_id];
+			FunctGroupArray[sp].speciesParams[E3orig_id] = FunctGroupArray[sp].speciesParams[E3_id];
+			FunctGroupArray[sp].speciesParams[E4orig_id] = FunctGroupArray[sp].speciesParams[E4_id];
+		}
+	}
+
+
+	/* TODO: Change these to species values - read in a value per group. */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isVertebrate == TRUE) {
+			if (FunctGroupArray[sp].groupType == FISH)
+				FunctGroupArray[sp].speciesParams[KST_id] = KST_fish;
+			else if (FunctGroupArray[sp].groupType == SHARK)
+				FunctGroupArray[sp].speciesParams[KST_id] = KST_shark;
+			else if (FunctGroupArray[sp].groupType == BIRD)
+				FunctGroupArray[sp].speciesParams[KST_id] = KST_bird;
+			else
+				FunctGroupArray[sp].speciesParams[KST_id] = KST_mammal;
+
+			if (FunctGroupArray[sp].groupType == FISH)
+				FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_fish;
+			else if (FunctGroupArray[sp].groupType == SHARK)
+				FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_shark;
+			else if (FunctGroupArray[sp].groupType == BIRD)
+				FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_bird;
+			else
+				FunctGroupArray[sp].speciesParams[Ktmp_id] = Ktmp_mammal;
+
+			if ((FunctGroupArray[sp].groupType == FISH) || (FunctGroupArray[sp].groupType == SHARK))
+				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_fish;
+			else
+				FunctGroupArray[sp].speciesParams[FDL_id] = FDL_top;
+
+		} else {
+			/* Age class of maturity */
+			FunctGroupArray[sp].speciesParams[age_mat_id] = 1;
+		}
+	}
+
+	xmlFreeDoc(inputDoc);
+	/* Shutdown libxml */
+	xmlCleanupParser();
+
+	return TRUE;
+}
+
+/**
+ * \brief Read in the stock parameters from the input file.
+ *
+ *
+ */
+int Read_Biology_Stock_Parameters(MSEBoxModel *bm, char *fileName) {
+	xmlDocPtr inputDoc;
+	xmlNodePtr attributeGroupNode, parent;
+	inputDoc = xmlReadFile(fileName, NULL, XML_PARSE_PEDANTIC);
+
+	parent = inputDoc->children;
+
+	if (verbose)
+		printf("Reading the Reproduction values\n");
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Reproduction");
+	if (attributeGroupNode == NULL)
+		quit("Reproduction attribute group not found in input file %s.\n", fileName);
+
+	if (readin_popratio) {
+		Read_Popratio_Stock_XML(bm, fileName, attributeGroupNode);
+	}
+
+	Read_KDENR_XML(bm, fileName, attributeGroupNode);
+	Read_RecSTOCK_XML(bm, fileName, attributeGroupNode);
+
+	if (verbose)
+		printf("Reading the Diet values\n");
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Diet");
+	if (attributeGroupNode == NULL)
+		quit("Diet attribute group not found in input file %s.\n", fileName);
+
+	Read_PStock_XML(bm, fileName, attributeGroupNode);
+	xmlFreeDoc(inputDoc);
+
+	/* Shutdown libxml */
+	xmlCleanupParser();
+	return 1;
+}
+
