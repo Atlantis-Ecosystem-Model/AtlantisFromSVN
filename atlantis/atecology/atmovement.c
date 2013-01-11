@@ -244,6 +244,10 @@ static double Calculate_Migration_Proportion(MSEBoxModel *bm, FILE *llogfp, doub
      }else{
 			migtime2 = 1.0;
      }
+
+     if(migtime2 > 1.0)
+    	 migtime2 = 1.0;
+
      return migtime2;
 }
  static double Calculate_Migration_Proportion_Back(MSEBoxModel *bm, FILE *llogfp, double dt, double back, double period){
