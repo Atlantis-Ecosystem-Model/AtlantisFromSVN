@@ -247,6 +247,10 @@ static double Calculate_Migration_Proportion(MSEBoxModel *bm, FILE *llogfp, doub
      }else{
 			migtime2 = 1.0;
      }
+
+	if(migtime2 > 1.0)
+    	migtime2 = 1.0;
+
      return migtime2;
 }
  static double Calculate_Migration_Proportion_Back(MSEBoxModel *bm, FILE *llogfp, double dt, double back, double period){
@@ -268,6 +272,10 @@ static double Calculate_Migration_Proportion(MSEBoxModel *bm, FILE *llogfp, doub
 	}else{
 		migtime2 = 1.0;
 	}
+
+	if(migtime2 > 1.0)
+    	migtime2 = 1.0;
+
 	return migtime2;
  }
 
@@ -2100,7 +2108,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	/*
 	 if(do_debug && bm->newmonth && (bm->which_check < bm->K_num_vert_sp) && (bm->checkbox < bm->nbox)){
 	 for (ij=0; ij<bm->boxes[bm->checkbox].nz; ij++){
-	 for(n=0; n<FunctGroupArray[bm->which_check].numCohorts * FunctGroupArray[sp].numGeneTypes; n++){
+	 for(n=0; n<FunctGroupArray[bm->which_check].numCohorts * FunctGroupArray[bm->which_check].numGeneTypes; n++){
 	 den = FunctGroupArray[bm->which_check].NumsTracers[n];
 
 	 fprintf(llogfp,"Time: %e, end box %d, %s-%d (%s) in layer %d %e\n",
@@ -2191,14 +2199,15 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 
 	/* Determine the new distribution for the diel vertical migrating invertebrates */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+		sp = fgIndex;
 		if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE && FunctGroupArray[fgIndex].isVertebrate == FALSE && FunctGroupArray[fgIndex].isMobile == TRUE) {
-			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; cohort++) {
 				/* Trap so don't try to run with more than two cohorts without */
 				if (cohort > 1) {
 					quit("Check following code can handle more than two *cohorts* (juvenile and adult) before removing this quit\n");
 				}
 
-				age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
+				age_mat = (int) (FunctGroupArray[fgIndex].speciesParams[age_mat_id]);
 				pid = FunctGroupArray[fgIndex].totNTracers[cohort];
 				if (cohort < age_mat)
 					stage = 0;
@@ -2209,8 +2218,6 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 				migperiod = MAXDOUBLE;
 				FSM_sp = 1.0;
 				FSMG_sp = 1.0;
-
-				sp = fgIndex;
 
 				sp_debug = do_debug;
 				/* Sort this out now so we don't have to keep doing this test all though this function */

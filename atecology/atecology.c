@@ -600,6 +600,10 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 
                             // Possible bug - will be done bm->K_num_fisheries times. - done in original code.
 							FunctGroupArray[guild].dead[cohort] += (bm->DependDiscardsTot[nf][guild][cohort] * sp_scalar);
+
+							if(bm->which_check == guild)
+								fprintf(llogfp,"%s-%d dead: %e due to dependdiscards\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].dead[cohort]);
+
 						}
 					}
 				}
@@ -848,6 +852,11 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 						boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]] = FunctGroupArray[guild].growth[cohort]
 								- FunctGroupArray[guild].mortality[cohort] - FunctGroupArray[guild].dead[cohort] - grazeEaten;
 
+						fprintf(llogfp,"day: %f box%d-%d, %s-%d flux: %e, grow: %e, mort: %e, dead: %e, eaten: %e\n",
+							bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, 
+							boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]], 
+							FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].mortality[cohort], 
+							FunctGroupArray[guild].dead[cohort], grazeEaten);
 
 
 						/* Do an add to take into account the cohorts */

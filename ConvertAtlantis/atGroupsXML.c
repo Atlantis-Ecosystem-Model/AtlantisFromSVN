@@ -106,6 +106,10 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "NumCohorts", "", "", varStr);
 
+			/* NumStages */
+			varStr = strtok(NULL, seps);
+			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "NumStages", "", "", varStr);
+
 			/* NumGeneTypes */
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "NumGeneTypes", "", "", varStr);

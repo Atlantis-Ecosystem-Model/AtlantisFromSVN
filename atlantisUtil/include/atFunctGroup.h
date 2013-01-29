@@ -200,7 +200,6 @@ typedef struct {
 
     double ***AGEnewden;
     double ***agingVERT;
-    double ****boxVERTpopratio;  // Remove eventually?
     double ****boxPopRatio;
 
 

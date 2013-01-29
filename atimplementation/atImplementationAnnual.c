@@ -454,8 +454,8 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 						nstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
 						for (nreg = 0; nreg < nstock; nreg++) {
 							/* Get regional scaling */
-							for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[guild].numGeneTypes; chrt++) {
-								bm->RegionalData[sp][nreg][reg_tac_id] += bm->stock_struct_prop[sp][chrt][nreg] / (FunctGroupArray[sp].numCohorts * FunctGroupArray[guild].numGeneTypes);
+							for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
+								bm->RegionalData[sp][nreg][reg_tac_id] += bm->stock_struct_prop[sp][chrt][nreg] / (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes);
 							}
 						}
 					}

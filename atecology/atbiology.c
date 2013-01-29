@@ -822,6 +822,12 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, dou
 			quit("day %e, box %d-%d %s: local_pool:%.10f, netflux:%.10f, (it_count %d, old_pool: %e, flux: %e, dt: %e)\n", bm->dayt, bm->current_box,
 					bm->current_layer, Varname[ij], tracerArray[ij], fluxArray[ij], it_count, old_local_pool, fluxArray[ij], dtstep);
 		}
+
+		if(bm->checkbox == bm->current_box) {
+			fprintf(llogfp,"day %e, box %d-%d %s: local_pool:%.10f, netflux:%.10f, (it_count %d, old_pool: %e, flux: %e, dt: %e)\n", bm->dayt, bm->current_box,
+				bm->current_layer, Varname[ij], tracerArray[ij], fluxArray[ij], it_count, old_local_pool, fluxArray[ij], dtstep);
+		}
+
 	}
 }
 /**

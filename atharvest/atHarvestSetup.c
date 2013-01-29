@@ -84,17 +84,17 @@ void Harvest_Init(MSEBoxModel *bm, FILE *llogfp) {
 	Read_Harvest_Parameters(bm, convertedXMLFileName);
 
 	/* Constant selectivity parameters */
-	for (i = 0; i < bm->K_num_fisheries; i++) {
-		for (b = 0; b < FunctGroupArray[sp].numStages; b++) {
-			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		for (i = 0; i < bm->K_num_fisheries; i++) {
+			for (b = 0; b < FunctGroupArray[sp].numStages; b++) {
 				if (FunctGroupArray[sp].groupAgeType == BIOMASS && FunctGroupArray[sp].isImpacted == TRUE) {
 					selectivity[sp][i][b] = bm->SP_FISHERYprms[sp][i][sel_id];
 				}
 			}
-		}
 
-		/* Reset checks */
-		bm->FISHERYprms[i][reset_id] = 1;
+			/* Reset checks */
+			bm->FISHERYprms[i][reset_id] = 1;
+		}
 	}
 
 

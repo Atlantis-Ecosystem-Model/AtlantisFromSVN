@@ -315,8 +315,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 					totrec = 0;
 					totrecold = 0;
 					qid = EMBRYO[sp].latest_in_larval_queue;
-					for (k = 0; k < bm->K_num_stocks_per_sp; k++) {
-						for(i = 0; i < bm->K_num_max_genetypes; i++){
+					for (k = 0; k < FunctGroupArray[sp].speciesParams[numstock_id]; k++) {
+						for(i = 0; i < FunctGroupArray[sp].numGeneTypes; i++){
 							totrec += EMBRYO[sp].Larvae[k][i][qid];
 							totrecold += EMBRYO[sp].Larvae[k][i][expect_id];
 						}
@@ -363,8 +363,8 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 								sum_prop = 0;
 								fprintf(llogfp, "%s-%d stock: %d", FunctGroupArray[sp].groupCode, n, i);
 								for (k = 0; k < sp_AgeClassSize; k++) {
-									sum_prop += bm->tempVERTpopratio[i][sp][n][k];
-									fprintf(llogfp, " nc-%d: %e", k, bm->tempVERTpopratio[i][sp][n][k]);
+									sum_prop += bm->tempPopRatio[i][sp][n][k];
+									fprintf(llogfp, " nc-%d: %e", k, bm->tempPopRatio[i][sp][n][k]);
 								}
 								fprintf(llogfp, " sumprop: %e\n", sum_prop);
 							}

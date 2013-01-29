@@ -1521,15 +1521,16 @@ void Harvest_Update_Habitat_Overlap(MSEBoxModel *bm, int b) {
 	for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 		//flagchangeP = (int) (bm->FISHERYprms[nf][flagchangeP_id]);
 		//P_num_changes = (int) (bm->FISHERYprms[nf][P_num_changes_id]);
-		for (stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
-			/* If changing fishing spatial extent through time (gradual change).
-			 Note don't need to correct end_date to seconds here as bm->dayt
+
+		/* If changing fishing spatial extent through time (gradual change).
+			Note don't need to correct end_date to seconds here as bm->dayt
 			 in days too */
 
-			P_scale = Get_Fishery_Change_Scale(bm, nf, P_num_changes_id, P_num_changes_id, Pchange);
+		P_scale = Get_Fishery_Change_Scale(bm, nf, P_num_changes_id, P_num_changes_id, Pchange);
 
-			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].isImpacted == TRUE) {
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if (FunctGroupArray[sp].isImpacted == TRUE) {
+				for (stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
 					//fprintf(bm->logFile, "P_scale = %e\n", P_scale);
 					P_orig = p_fish_origi[b][sp][stage][nf];
 					newP = P_scale * P_orig;

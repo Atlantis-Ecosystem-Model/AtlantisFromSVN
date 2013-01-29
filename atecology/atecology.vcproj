@@ -127,6 +127,9 @@
 				RelativePath=".\atcalibtools.c">
 			</File>
 			<File
+				RelativePath=".\atdemography.c">
+			</File>
+			<File
 				RelativePath=".\atecology.c">
 			</File>
 			<File
@@ -198,10 +201,10 @@
 			UniqueIdentifier="{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}">
 		</Filter>
 		<File
-			RelativePath=".\ReadMe.txt">
+			RelativePath="..\atassess\ReadMe.txt">
 		</File>
 		<File
-			RelativePath="..\atassess\ReadMe.txt">
+			RelativePath=".\ReadMe.txt">
 		</File>
 	</Files>
 	<Globals>

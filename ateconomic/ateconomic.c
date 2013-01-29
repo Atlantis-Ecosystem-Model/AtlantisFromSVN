@@ -134,6 +134,8 @@ void Economics(MSEBoxModel *bm, FILE *llogfp) {
 	 also seasonal-level effort allocation decisions
 	 **/
 
+	fprintf(llogfp,"dem TofY %d newmonth %d flagday %d\n", bm->TofY, bm->newmonth, bm->flagday);
+
 	/* Call indicator calculations */
 	if ((!bm->TofY || bm->newmonth) && bm->flagday) {
 		Economic_Indicators(bm, llogfp);
