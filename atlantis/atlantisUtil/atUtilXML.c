@@ -82,19 +82,13 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		/** Reproduction parameters */
 		{ "Bearlive_Flag", flagbearlive_id, "^flagbearlive", binary_check, 1.0, SP_VERTS },
 		{ "Feed_While_Spawn_Flag", feed_while_spawn_id, "^feed_while_spawn", binary_check, 1.0, SP_AGE_STRUCTURED },
-		{ "Temp_Sensitive_Flag", flagtempsensitive_id, "^flagtempsensitive", binary_check, 1.0, SP_Q10 },
-		{ "PH_Sensitive_Flag", flagpHsensitive_id, "^flagpHsensitive", binary_check, 1.0, SP_Q10 },
-		{ "Salt_Sensitive_Flag", flagSaltSensitive_id, "^flagSaltSensitive", binary_check, 1.0, SP_Q10 },
-		{ "Fecundity_Sensitive_Flag", flagfecundsensitive_id, "^flagfecundsensitive", binary_check, 1.0, SP_Q10 },
-		{ "PH_TrophicSensitive_Flag", flagpredavaileffect_id, "^flagpredavaileffect", binary_check, 1.0, SP_Q10 },
-		{ "FLAG_PH_FLAGCONTRACT_TOL", flagcontract_tol_id, "^flagcontract_tol_", binary_check, 1.0, SP_Q10 },
-		{ "PH_NutritionalValue_Flag", flagnutvaleffect_id, "^flagnutvaleffect", binary_check, 1.0, SP_Q10 },
 		{ "Provided_Parental_Care", flagmother_id, "^flagmother", integer_check, 1.0, SP_VERTS },
 		{ "Recruitment_Function", flagrecruit_id, "^flagrecruit", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_RECPEAK", flagrecpeak_id, "^flagrecpeak", integer_check, 1.0, SP_VERTS },
 		{ "FLAG_LOCALRECRUIT", flaglocalrecruit_id, "^flaglocalrecruit", integer_check, 1.0, SP_VERTS },
 		{ "Recruitment_Function_PERIOD", Recruit_Period_id, "^Recruit_Period", integer_check, 1.0, SP_VERTS },
 		{ "Recruitment_Function_TIME", Recruit_Time_id, "_Recruit_Time$", integer_check, 1.0, SP_VERTS },
+		{ "Num_Per_Year_Flag", num_per_yr_id, "_num_spawn_per_yr$", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_SPAWN_PERIOD", spawn_period_id, "_spawn_period$", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_KSPA", KSPA_id, "^KSPA_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_FSP", FSP_id, "^FSP_[A-Z]{2,3}$", no_checking, 1.0, SP_VERTS },
@@ -160,8 +154,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		/* Assimilation_Efficiency Diet parameters */
 		{ "FLAG_E", E1_id, "^E_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
 		{ "FLAG_EPLANT", E2_id, "^EPlant_", no_checking, 1.0, SP_PREDATOR },
-		{ "FLAG_EDL", E3_id, "^EDL_([A-Z]{2,3})$", no_checking, 1.0, SP_NOT_DET },
-		{ "FLAG_EDR", E4_id, "^EDR_([A-Z]{2,3})$", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_EDL", E3_id, "^EDL_([A-Z]{2,3})$", no_checking, 1.0, SP_NOT_PP },
+		{ "FLAG_EDR", E4_id, "^EDR_([A-Z]{2,3})$", no_checking, 1.0, SP_NOT_PP },
 		{ "FLAG_Q10EFF", flagq10eff_id, "^flagq10eff", integer_check, 1.0, SP_VERTS },
 
 		/* Temperature related parameters */
@@ -170,19 +164,29 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_Q10_OPTIMAL_TEMP", q10_optimal_temp_id, "^q10_optimal_temp_", no_checking, 1.0, SP_Q10 },
 		{ "FLAG_Q10_CORRECTION", q10_correction_id, "^q10_correction_", no_checking, 1.0, SP_Q10 },
 
-		{ "FLAG_TEMP_COEFFTA", temp_coefftA_id, "^temp_coefftA_", no_checking, 1.0, SP_Q10 },
+		{ "FLAG_TEMP_COEFFTA", temp_coefftA_id, "^temp_coefftA_", no_checking, 1.0, SP_NOT_DET },
+
+		{ "FLAG_TEMP_SENSITIVE", flagtempsensitive_id, "^flagtempsensitive", binary_check, 1.0, SP_AGE_STRUCTURED },
+		{ "FLAG_FECUND_SENSITIVE", flagfecundsensitive_id, "^flagfecundsensitive", binary_check, 1.0, SP_AGE_STRUCTURED },
 
 		/* Salinity related parameters */
-		{ "FLAG_SALT_CORRECTION", salt_correction_id, "^salt_correction_", no_checking, 1.0, SP_Q10 },
+		{ "FLAG_SALT_SENSITIVE", flagSaltSensitive_id, "^flagSaltSensitive", binary_check, 1.0, SP_NOT_DET },
+		{ "FLAG_SALT_CORRECTION", salt_correction_id, "^salt_correction_", no_checking, 1.0, SP_NOT_DET },
 
 		/* pH related parameters */
-		{ "FLAG_PH_SENSITIVEMODEL", pHsensitive_model_id, "^pHsensitive_model_", no_checking, 1.0, SP_Q10 },
-		{ "FLAG_PH_CONSTA", pH_constA_id, "^pH_constA_", no_checking, 1.0, SP_Q10 },
-		{ "FLAG_PH_CONSTB", pH_constB_id, "^pH_constB_", no_checking, 1.0, SP_Q10 },
-		{ "FLAG_PH_KN", KN_pH_id, "KN_pH_", no_checking, 1.0, SP_Q10 },
-		{ "FLAG_PH_OPTIMAL", optimal_pH_id, "^optimal_pH_", no_checking, 1.0, SP_Q10 },
-		{ "FLAG_PH_CORRECTION", pH_correction_id, "^pH_correction_", no_checking, 1.0, SP_Q10 },
-		{ "FLAG_PH_CONTRACT_TOL", contract_tol_id, "^contract_tol_", no_checking, 1.0, SP_Q10 },
+		{ "FLAG_PH_SENSITIVE", flagpHsensitive_id, "^flagpHsensitive", binary_check, 1.0, SP_NOT_DET },
+		{ "FLAG_PH_SENSITIVEMODEL", pHsensitive_model_id, "^pHsensitive_model_", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_PH_CONSTA", pH_constA_id, "^pH_constA_", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_PH_CONSTB", pH_constB_id, "^pH_constB_", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_PH_KN", KN_pH_id, "KN_pH_", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_PH_OPTIMAL", optimal_pH_id, "^optimal_pH_", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_PH_CORRECTION", pH_correction_id, "^pH_correction_", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_PH_CONTRACT_TOL", contract_tol_id, "^contract_tol_", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_FLAGCONTRACT_TOL", flagcontract_tol_id, "^flagcontract_tol_", no_checking, 1.0, SP_NOT_DET },
+		
+		{ "FLAG_PH_TROPHSENSITIVE", flagpredavaileffect_id, "^flagpredavaileffect", binary_check, 1.0, SP_NOT_DET },
+
+		{ "FLAG_PH_NUTVAL", flagnutvaleffect_id, "^flagnutvaleffect", binary_check, 1.0, SP_NOT_DET },
 
 		/* Primary producer values */
 		{ "FLAG_KTUR", KTUR_id, "^KTUR_", no_checking, 1.0, SP_BIOTURB },

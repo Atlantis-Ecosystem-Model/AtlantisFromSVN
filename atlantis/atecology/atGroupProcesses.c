@@ -542,7 +542,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 	double initialBiomass = 0;
 	int feed_while_spawn = 1, preyID, sp, hab;
 	int addGrazeInfo = FALSE;
-	int spawn_now = (int) (EMBRYO[guild].Spawn_Now[cohort][expect_id]);
+	int spawn_now = 0;
 	int catcheater = (int) (FunctGroupArray[guild].speciesParams[catcheater_id]);
 	double PB_scale = p_PBwc;
 	double BB_scale = 0.0, mL_other = 0.0, DLsed = 0.0, DRsed = 0.0;
@@ -554,6 +554,11 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 	double eatBiomass = -1;
 	double biomass_correction = 0;
 	double avail_preycatch = 0;
+
+	if ( FunctGroupArray[guild].groupAgeType == BIOMASS )
+		spawn_now = 0;
+	else
+		spawn_now = (int) (EMBRYO[guild].Spawn_Now[cohort][expect_id]);
 
 	switch(habitatType){
 	case WC:

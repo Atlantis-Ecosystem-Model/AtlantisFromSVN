@@ -925,6 +925,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case habitat_dependent_id:
 				case ddepend_move_id:
 				case Recruit_Time_id:
+				case num_per_yr_id:
 				case spawn_period_id:
 				case age_mat_id:
 				case catcheater_id:
@@ -933,6 +934,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case homerangerad_id:
 				case rangeoverlap_id:
 				case sp_remin_contrib_id:
+				case min_O2_id:
 					strcpy(strPtr, varStr);
 					(*strchr(strPtr, '_')) = '\0';
 					speciesStr = strPtr;
@@ -963,6 +965,8 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case log_mult_id:
 				case min_spawn_temp_id:
 				case max_spawn_temp_id:
+				case min_spawn_salt_id:
+				case max_spawn_salt_id:
 				case AgeClassSize_id:
 
 					strcpy(strPtr, varStr);

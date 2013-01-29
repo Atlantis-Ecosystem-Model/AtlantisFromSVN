@@ -1249,9 +1249,13 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 	 */
 	if(Harvest_Do_Fishing_And_ByCatch(bm, llogfp, guild, cohort, SN, RN, NUMS, bm->FishingResults, &numDead, &biomassToDL)){
 
-		FunctGroupArray[guild].dead[cohort] = numDead;  // This used to be in the loop, but to no erroneous effect as it is an = not a +=
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+			FunctGroupArray[guild].dead[cohort] = numDead;  // This used to be in the loop, but to no erroneous effect as it is an = not a +=
+			// Invertebrates dealt with explicitly below using FishingResults call
+		}
+		
 		boxLayerInfo->DetritusProd[WC][DCdet_id] += biomassToDL;   // This differs to the original code, which added it with each fishery but that was a bug
-
+		
         diff = bm->wcnz - bm->boxes[bm->current_box].nz;
         relk = bm->current_layer + diff;
 		stock_type = (int)(FunctGroupArray[guild].speciesParams[stockstruct_type_id]);
@@ -1292,6 +1296,10 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 				FunctGroupArray[guild].dead[cohort] += (bm->FishingResults[nf][Discards_result_id] * propWater / (bm->cell_vol * bm->dt));
 				numInvDead = (bm->FishingResults[nf][Catch_result_id] * propWater / (bm->cell_vol * bm->dt)) + (bm->FishingResults[nf][Discards_result_id] * propWater / (bm->cell_vol * bm->dt));
 				bm->calcTrackedMort[guild][cohort][stock_id][ongoingF_id] += (numInvDead * bm->dt);
+
+				if(bm->which_check == guild)
+					fprintf(llogfp,"%s-%d dead: %e due to catch\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].dead[cohort]);
+
 
 			}
 

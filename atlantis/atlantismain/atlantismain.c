@@ -507,6 +507,9 @@ int main(int argc, char *argv[]) {
 	writeBMphysData(bm.ncOfid, bm.ncOfdump, &bm, 0);
 	writeBMTracerData(bm.ncOfid, bm.ncOfdump, &bm, 0);
 	writeBMEpiData(bm.ncOfid, bm.ncOfdump, &bm, 0);
+	
+	printf("Closing %s\n", bm.ncOfname);
+	
 	ncclose(bm.ncOfid);
 	writeBMSummaryData(bm.ncOsumfid, bm.ncOsumdump, &bm);
 	writeBMSummaryEpiData(bm.ncOsumfid, bm.ncOsumdump, &bm);
@@ -1735,7 +1738,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	free3d(bm->stock_struct_prop);
 	i_free2d(bm->v_stock_struct);
 	free2d(bm->coveramt);
-	free4d(bm->tempVERTpopratio);
+	free4d(bm->tempPopRatio);
 	free1d(bm->totinitpop);
 	free1d(bm->totfishpop);
 	free2d(bm->totagepop);

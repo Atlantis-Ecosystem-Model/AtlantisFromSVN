@@ -283,7 +283,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 							/* Starting YOY */
 							if (n == 0)
-								tot_yoy[sp][stock_id] += (FunctGroupArray[sp].boxVERTpopratio[ij][k][0][0] * (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn])
+								tot_yoy[sp][stock_id] += (FunctGroupArray[sp].boxPopRatio[ij][k][0][0] * (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn])
 										* bm->boxes[ij].tr[k][den]);
 
 						}

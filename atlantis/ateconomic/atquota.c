@@ -1465,6 +1465,7 @@ void Quota_trade(MSEBoxModel *bm, FILE *llogfp) {
 						}
 
 						/* Do the trading - if anything available */
+						down_time = bm->SUBFLEET_ECONprms[buyernf][buyerns][down_time_id];
 						max_month_effort = bm->month_scalar * (1 - down_time) * bm->SUBFLEET_ECONprms[buyernf][buyerns][nboat_id];
 						remain_demand = 0;
 						remain_supply = 0;

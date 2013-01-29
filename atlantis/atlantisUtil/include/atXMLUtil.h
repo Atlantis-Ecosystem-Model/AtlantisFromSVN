@@ -26,7 +26,7 @@
 
 typedef enum {
 	ATLANTIS_ATTRIBUTE_GROUP,			/* The parent node in each document */
-	ATLANTIS_ATTRIBUTE_SUB_GROUP,		/* Attribute grouping ndoe */
+	ATLANTIS_ATTRIBUTE_SUB_GROUP,		/* Attribute grouping node */
 	ATLANTIS_ATTRIBUTE,					/* Attribute value nodes that aren't specifically related to a group */
 	ATLANTIS_GROUP_ATTRIBUTE,			/* Attribute nodes that are linked to a group */
 	ATLANTIS_AGE_CLASS_ATTRIBUTE,		/* Attribute associated with an age class */

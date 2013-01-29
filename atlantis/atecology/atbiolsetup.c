@@ -836,6 +836,9 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	 uniformly, otherwise assign	pre-loaded distributions readin above */
 	Init_Population_Ratios(bm);
 
+	/* Initiate EMBRYO */
+	Ecology_Setup_Reproduction(bm);
+
 	/* Allocate values from general vertical distributions to the recruit distibutions
 	 for the vertebrates and initiate the number of larvae in the water for those groups
 	 who spawn in one calendar year and settle in the next */
@@ -951,7 +954,6 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	Setup_HomeRanges(bm, llogfp);
 
 	/* Read in the larval dispersion matrix */
-	Ecology_Setup_Reproduction(bm);
 	Ecology_Read_Larval_Matrix(bm);
 
 	/** Set up eating check for use in testing of foodwebs **/
@@ -1379,6 +1381,9 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 								+ MIGRATION[sp].RN[n][qid]));
 						bm->totagepop[sp][n] += MIGRATION[sp].mortality[stage][qid] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
 						        + MIGRATION[sp].RN[n][qid]));
+
+						fprintf(llogfp,"%s-%d qid: %d, stage: %d, totbiom: %f, FSM: %f, DEN: %f, SN: %f, RN: %f\n", 
+							FunctGroupArray[sp].groupCode, n, qid, stage, bm->totbiom[sp], MIGRATION[sp].mortality[stage][qid], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid]);
 
 						sp_abund += MIGRATION[sp].DEN[n][qid];
 
@@ -2044,8 +2049,8 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	BED_scale = Util_Alloc_Init_1D_Double(K_num_sed_type, 1.0);
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
-		if (FunctGroupArray[i].isVertebrate){
-			FunctGroupArray[i].boxVERTpopratio = Util_Alloc_Init_4D_Double((int)FunctGroupArray[i].speciesParams[AgeClassSize_id], FunctGroupArray[i].numCohorts, nlayer, ncells, 0.0);
+		if ((FunctGroupArray[i].groupAgeType == AGE_STRUCTURED_BIOMASS) || (FunctGroupArray[i].groupAgeType == AGE_STRUCTURED)){  // Used to be for vertebrates only but now needed for any age structured due to demography code
+			FunctGroupArray[i].boxPopRatio = Util_Alloc_Init_4D_Double((int)FunctGroupArray[i].speciesParams[AgeClassSize_id], FunctGroupArray[i].numCohorts, nlayer, ncells, 0.0);
 		}
 	}
 
@@ -2055,6 +2060,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	FEEDinfo = (double **) alloc2d(3, bm->K_num_tot_sp + 2);
 	GRAZEinfo = (double **) alloc2d(3, bm->K_num_tot_sp + 2);
 
+	init_stock_struct_prop = Util_Alloc_Init_3D_Double(nstock, ncohorts, bm->K_num_tot_sp, 0.0);
 	bm->initreg_prop = Util_Alloc_Init_2D_Double(bm->K_num_reg, ntotsp + 1, 0.0);
 	initVERTinfo = Util_Alloc_Init_3D_Double(3, ncohorts, bm->K_num_tot_sp, 0.0);
 
@@ -2084,7 +2090,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	sumSTOCK = (double **) alloc2d(bm->maxspage, nstock);
 
 	tempdistrib = (double **) alloc2d(2, bm->wcnz);
-	bm->tempVERTpopratio = (double ****) alloc4d(bm->maxspage, ncohorts, bm->K_num_tot_sp, nstock);
+	bm->tempPopRatio = (double ****) alloc4d(bm->maxspage, ncohorts, bm->K_num_tot_sp, nstock);
 	bm->totbiom = Util_Alloc_Init_1D_Double(ntotsp + 1, 0.0);
 	tot_SSB = (double *) alloc1d(ntotsp + 1); // Use same size as totbiom as can initialise it quickly
 	totden = Util_Alloc_Init_2D_Double(ncohorts, bm->K_num_tot_sp, 0.0);
@@ -2121,13 +2127,13 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 						/* Population age distributions */
 						for (ij = 0; ij < bm->nbox; ij++) {
 							for (k = 0; k < bm->wcnz; k++) {
-								FunctGroupArray[sp].boxVERTpopratio[ij][k][b][i] = min(1.0, 1.0 / FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
+								FunctGroupArray[sp].boxPopRatio[ij][k][b][i] = min(1.0, 1.0 / FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
 							}
 						}
 
 						/* Initialise stock summaries of age distributions */
 						for (ij = 0; ij < FunctGroupArray[sp].speciesParams[numstock_id]; ij++) {
-							bm->tempVERTpopratio[ij][sp][b][i] = min(1.0, 1.0 / FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
+							bm->tempPopRatio[ij][sp][b][i] = min(1.0, 1.0 / FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
 						}
 					}
 
@@ -2137,11 +2143,11 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 					for (ij = 0; ij < FunctGroupArray[sp].speciesParams[numstock_id]; ij++) {
 						totsum = 0;
 						for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
-							totsum += bm->tempVERTpopratio[ij][sp][b][i];
+							totsum += bm->tempPopRatio[ij][sp][b][i];
 						}
 						if (totsum != 1.0) {
 							for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
-								bm->tempVERTpopratio[ij][sp][b][i] /= totsum;
+								bm->tempPopRatio[ij][sp][b][i] /= totsum;
 
 							}
 							update_popratio++;
@@ -2152,7 +2158,7 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 						for (ij = 0; ij < bm->nbox; ij++) {
 							for (k = 0; k < bm->wcnz; k++) {
 								for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
-									FunctGroupArray[sp].boxVERTpopratio[ij][k][b][i] = bm->tempVERTpopratio[0][sp][b][i];
+									FunctGroupArray[sp].boxPopRatio[ij][k][b][i] = bm->tempPopRatio[0][sp][b][i];
 								}
 							}
 						}
@@ -2173,7 +2179,7 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 						/* Local population age distributions */
 						for (b = 0; b < FunctGroupArray[sp].numCohorts; b++) {
 							for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
-								FunctGroupArray[sp].boxVERTpopratio[ij][k][b][i] = readinpopratio[stock_id][sp][b][i];
+								FunctGroupArray[sp].boxPopRatio[ij][k][b][i] = readinpopratio[stock_id][sp][b][i];
 							}
 						}
 					}
@@ -2183,10 +2189,10 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 				for (stock_id = 0; stock_id < FunctGroupArray[sp].speciesParams[numstock_id]; stock_id++) {
 					for (b = 0; b < FunctGroupArray[sp].numCohorts; b++) {
 						for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
-							bm->tempVERTpopratio[stock_id][sp][b][i] = readinpopratio[stock_id][sp][b][i];
+							bm->tempPopRatio[stock_id][sp][b][i] = readinpopratio[stock_id][sp][b][i];
 
 							//							if((int)(FunctGroupArray[sp].speciesParams[flag_id])){
-							//								fprintf(bm->logFile, "bm->tempVERTpopratio[%d][%d][%d][%d] = %e\n",stock_id,  sp, b, i, bm->tempVERTpopratio[stock_id][sp][b][i]);
+							//								fprintf(bm->logFile, "bm->tempPopRatio[%d][%d][%d][%d] = %e\n",stock_id,  sp, b, i, bm->tempPopRatio[stock_id][sp][b][i]);
 							//								fprintf(bm->logFile, "readinpopratio[%d][%d][%d][%d] = %e\n", stock_id, sp, b, i, readinpopratio[stock_id][sp][b][i]);
 							//							}
 
@@ -2850,11 +2856,20 @@ void Ecology_Setup_Reproduction(MSEBoxModel *bm) {
 	// Create EMBRYO data structure
 	EMBRYO = (DemographicStruct *) malloc(sizeof(DemographicStruct) * (bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+
+		if(FunctGroupArray[sp].groupAgeType == BIOMASS) // If not age structured then don't need to worry about spawning queues
+			continue;
+
 		cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
-		max_num = FunctGroupArray[sp].speciesParams[num_per_yr_id];
+		EMBRYO[sp].num_in_yr = (int)(FunctGroupArray[sp].speciesParams[num_per_yr_id]);
+		max_num = EMBRYO[sp].num_in_yr + 1;
 		num_stocks = FunctGroupArray[sp].speciesParams[numstock_id];
 		EMBRYO[sp].readytospawn = 0;
 		EMBRYO[sp].recruiting_now = 0;
+		EMBRYO[sp].latest_in_larval_queue = 0;
+		EMBRYO[sp].latest_in_spawn_queue = 0;
+		EMBRYO[sp].num_in_queue = max_num;
+
 		EMBRYO[sp].Age_Now = Util_Alloc_Init_2D_Int(max_num, cohort, 0);
 		EMBRYO[sp].Spawn_Now = Util_Alloc_Init_2D_Int(max_num, cohort, 0);
 		EMBRYO[sp].EndDay = Util_Alloc_Init_2D_Int(max_num, cohort, 0);
@@ -2866,10 +2881,9 @@ void Ecology_Setup_Reproduction(MSEBoxModel *bm) {
 		EMBRYO[sp].IndSpawn = Util_Alloc_Init_1D_Double(cohort, 0);
 		EMBRYO[sp].recruitSPden = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numGeneTypes, 0);
 
-		EMBRYO[sp].Larvae = Util_Alloc_Init_3D_Double(max_num, FunctGroupArray[sp].numGeneTypes, num_stocks, 0);
-
+		EMBRYO[sp].Larvae = Util_Alloc_Init_3D_Double(max_num, FunctGroupArray[sp].numGeneTypes, num_stocks, 0.0);
 		EMBRYO[sp].num_recruits = Util_Alloc_Init_4D_Double(max_num, FunctGroupArray[sp].numGeneTypes, bm->wcnz, bm->nbox, 0);
-
+		
 	}
 
 }

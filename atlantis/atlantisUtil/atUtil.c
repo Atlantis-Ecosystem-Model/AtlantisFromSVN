@@ -245,6 +245,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[flagbearlive_id], "%s", "flagbearlive");
 	sprintf(paramStrings[flagmother_id], "%s", "flagmother");
 	sprintf(paramStrings[feed_while_spawn_id], "%s", "feed_while_spawn");
+	
 	sprintf(paramStrings[flagq10eff_id], "%s", "flagq10eff");
 	sprintf(paramStrings[q10_id], "%s", "q10_");
 	sprintf(paramStrings[q10_method_id], "%s", "q10_method_");
@@ -254,7 +255,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[optimal_pH_id], "%s", "optimal_pH_");
 	sprintf(paramStrings[salt_correction_id], "%s", "salt_correction_");
 	sprintf(paramStrings[pH_correction_id], "%s", "pH_correction_");
-	sprintf(paramStrings[flagtempsensitive_id], "%s", "flagtempsensitive_");
+	sprintf(paramStrings[flagtempsensitive_id], "%s", "flagtempsensitive");
 	sprintf(paramStrings[temp_coefftA_id], "%s", "temp_coefftA_");
 	sprintf(paramStrings[flagpHsensitive_id], "%s", "flagpHsensitive_");
 	sprintf(paramStrings[flagfecundsensitive_id], "%s", "flagfecundsensitive_");
@@ -314,6 +315,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 
 	sprintf(paramStrings[Recruit_Period_id], "%s", "Recruit_Period_");
 
+	sprintf(paramStrings[num_per_yr_id], "%s", "_num_spawn_per_yr");
 	sprintf(paramStrings[spawn_period_id], "%s", "_spawn_period");
 	sprintf(paramStrings[age_mat_id], "%s", "_age_mat");
 	sprintf(paramStrings[FDMort_id], "%s", "FDM_");
@@ -606,9 +608,9 @@ void Util_Copy_Change_Values(MSEBoxModel *bm, double **originalArray, double **n
 /**
  * \brief Get the current stock id for this species in the given box and depth.
  *
- *
- *
- *
+ * Only age structured groups have stock structure typically so the stocj array
+ * for other groups will be zeroed on initialisation. So to check against that
+ * use max_id to make sure there is a stock map, if not default to stock_id 0
  */
 int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int relk) {
 	int sp_stock_type;
@@ -624,15 +626,17 @@ int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int rel
 		break;
 	case mixed_stock:
 		stock_id = (bm->stock_struct[boxNumber][sp] - 1) + (bm->v_stock_struct[relk][sp] - 1) * ((int) (FunctGroupArray[sp].speciesParams[hstockstruct_id]));
-
 		break;
 	default:
 		quit("No such stock structure case (%d) defined. Recode\n");
 		break;
 	}
 
-	if(stock_id < 0)
-		quit("Stock_id is not a valid value");
+	if(stock_id < 0) {
+		// Default to a value of zero - will be for biomass pools (age structured or otherwise)
+		stock_id = 0;
+		//quit("Stock_id %d is not a valid value for %s (stock type: %d)", stock_id, FunctGroupArray[sp].groupCode, sp_stock_type);
+	}
 
 	return stock_id;
 }
