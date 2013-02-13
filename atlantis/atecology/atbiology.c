@@ -247,6 +247,7 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
 	/* Calculate light intensity on surfaces or bottoms of water column cells */
 	if (bm->lim_sun_hours)
 		Calculate_Box_Light(bm, pBox, llogfp);
+
 	Box_Light_Process(bm, pBox, llogfp);
 
 	/* Calculate oxygen depth */
@@ -1008,8 +1009,8 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 	dtsz = tsz;
 	time_left = dtsz;
 
-	/* Assign initial values to local vectors in EcologyModule and check the tracer values.
-	 * This set the bm->atEcologyModule tracer array to the tracer values stored in the
+	/* Assign initial values to local vectors in boxLayerInfo and check the tracer values.
+	 * This set the boxLayerInfo tracer arrays to the tracer values stored in the
 	 * bm->boxes.tr arrays. In effect these are the values that were calculated at the
 	 * end of the previous time step.
 	 */
