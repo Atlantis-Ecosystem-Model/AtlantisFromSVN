@@ -304,8 +304,6 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 	/* Cost per kilo */
 	bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] = fixed_cost + var_cost + unload_cost;
 
-	fprintf(bm->logFile, "bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id] = %e\n",bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id]);
-
 	cost = bm->SUBFLEET_ECONprms[nf][ns][cost_ind_id];
 
 	/* Also update the per effort cost structure for use in the effort calculations */
