@@ -1336,7 +1336,6 @@ static void Read_KMIG_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 	int guild, b, qid;
 	xmlNodePtr attributeNode;
 	char errorString[STRLEN];
-	char parameterNameMigNum[STRLEN];
 	
 	qid = 0; // As assume only one lot outside the model at start time. 
 	// TODO: May need to change this - to allow for multiple queue entries at the start
@@ -1434,6 +1433,7 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 		quit("Migration attribute group not found in input file %s.\n", fileName);
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, num_migrate_id);
+
 	bm->K_max_num_migration = 0;
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].sp_geo_move){
@@ -2300,11 +2300,7 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 }
 
 static void Read_Q10_Information_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
-	xmlNodePtr attributeGroupNode, attributeGroup, catchNode;
-	double *values;
-	double numsec = 86400.0; /* number of seconds in a day */
-	int counter;
-	double nset, base, diff;
+	xmlNodePtr attributeGroupNode, attributeGroup;
 
 	if (verbose)
 		printf("Reading the Physiological Q10 and environmental influences\n");

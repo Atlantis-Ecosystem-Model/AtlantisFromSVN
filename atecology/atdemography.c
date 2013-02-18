@@ -570,6 +570,7 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 			}
 
 			/* Zero last entry in the queue */
+			nq = EMBRYO[species].num_in_queue - 1;
 			EMBRYO[species].StartDay[chrt][nq] = 0;
 			EMBRYO[species].EndDay[chrt][nq] = 0;
 
@@ -589,6 +590,12 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 		/* Reset larval values */
 		sp_check_day1 = EMBRYO[species].Spawn_Now[chrt][expect_id];
 		sp_check_day2 = EMBRYO[species].Age_Now[chrt][expect_id];
+
+		if(EMBRYO[species].next_spawn > sp_check_day1)
+			EMBRYO[species].next_spawn = sp_check_day1;
+		if(EMBRYO[species].next_age > sp_check_day2)
+			EMBRYO[species].next_age = sp_check_day2;
+
 	}
 
 	if (bm->dayt == (sp_check_day1 - 2)) {
@@ -612,10 +619,6 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 
 		}
 	}
-	if(EMBRYO[species].next_spawn > sp_check_day1)
-		EMBRYO[species].next_spawn = sp_check_day1;
-	if(EMBRYO[species].next_age > sp_check_day2)
-		EMBRYO[species].next_age = sp_check_day2;
 
 
 	return;
