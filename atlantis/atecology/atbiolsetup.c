@@ -1525,7 +1525,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 				FunctGroupArray[fgIndex].isMobile == TRUE &&
 				FunctGroupArray[fgIndex].sp_geo_move == TRUE) {
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
-				for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
+				for (qid = 0; qid < MIGRATION[fgIndex].num_in_queue; qid++) {
 					bm->totbiom[fgIndex] += MIGRATION[fgIndex].mortality[stage][qid] * MIGRATION[fgIndex].DEN[cohort][qid];
 					bm->totagepop[fgIndex][cohort] += MIGRATION[fgIndex].mortality[stage][qid] * MIGRATION[fgIndex].DEN[cohort][qid];
 				}
@@ -2050,7 +2050,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if ((FunctGroupArray[i].groupAgeType == AGE_STRUCTURED_BIOMASS) || (FunctGroupArray[i].groupAgeType == AGE_STRUCTURED)){  // Used to be for vertebrates only but now needed for any age structured due to demography code
-			FunctGroupArray[i].boxPopRatio = Util_Alloc_Init_4D_Double((int)FunctGroupArray[i].speciesParams[AgeClassSize_id], FunctGroupArray[i].numCohorts, nlayer, ncells, 0.0);
+			FunctGroupArray[i].boxPopRatio = Util_Alloc_Init_4D_Double((int)FunctGroupArray[i].speciesParams[AgeClassSize_id], FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, nlayer, ncells, 0.0);
 		}
 	}
 
@@ -2863,6 +2863,8 @@ void Ecology_Setup_Reproduction(MSEBoxModel *bm) {
 		cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
 		EMBRYO[sp].num_in_yr = (int)(FunctGroupArray[sp].speciesParams[num_per_yr_id]);
 		max_num = EMBRYO[sp].num_in_yr + 1;
+		if(max_num < FunctGroupArray[sp].speciesParams[num_migrate_id])
+			max_num = FunctGroupArray[sp].speciesParams[num_migrate_id] + 1;
 		num_stocks = FunctGroupArray[sp].speciesParams[numstock_id];
 		EMBRYO[sp].readytospawn = 0;
 		EMBRYO[sp].recruiting_now = 0;

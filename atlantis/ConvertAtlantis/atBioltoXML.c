@@ -1792,12 +1792,19 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDoc
 	Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "swr_scalar", " Proportion of shortwave radiation available to photosynthesis", "", XML_TYPE_FLOAT, "0.45");
 
 	/* These are only read in if the readin_popratio flag is true */
+
 	childGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Temperature_Effects", "Temperature effects", "", "");
+
 	groupAttribute = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "PhysicalLimitation");
+
 	if (groupAttribute == NULL)
+
 		quit("Node PhysicalLimitation not found in file %s\n", fileName);
+
 	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, groupAttribute, "flagtempchange");
+
 	changeActive = Util_XML_Get_Node_Value_Int(fileName, ATLANTIS_ATTRIBUTE, attributeNode);
+
 
 	if (changeActive == TRUE){
 		Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "Tchange_max_num", "Number of changes in average base temperature", "", XML_TYPE_INTEGER, "1");
@@ -2398,12 +2405,12 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 
 void createQ10XML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode, childGroupingNode;
-	xmlNodePtr node, lookupNode;
 
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "MetabolicQ10", "The metabolic influences of environmental drivers", "", "");
 
 	/* These values are not required as the Q10 values will default to the generic Q10 value */
 	childGroupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Temperature_Effects", "Environmental influence values for temperature", "", "");
+
 
 	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "Q10", "Exponent in temperature effect on rate parameters", "", XML_TYPE_FLOAT, "2.0");
 	Util_XML_Parse_Create_Node(fp, fileName, childGroupingNode, "temp_coefftB", "Coefficient B in Gary Griffith temperature function", "", XML_TYPE_FLOAT, "1.066");

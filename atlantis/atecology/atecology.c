@@ -852,12 +852,13 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 						boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]] = FunctGroupArray[guild].growth[cohort]
 								- FunctGroupArray[guild].mortality[cohort] - FunctGroupArray[guild].dead[cohort] - grazeEaten;
 
-						fprintf(llogfp,"day: %f box%d-%d, %s-%d flux: %e, grow: %e, mort: %e, dead: %e, eaten: %e\n",
+						if( guild == bm->which_check ){
+						fprintf(llogfp,"day: %f box%d-%d, %s-%d flux: %e, grow: %e, mort: %e, dead: %e, eaten: %Lf\n",
 							bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, 
 							boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]], 
 							FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].mortality[cohort], 
 							FunctGroupArray[guild].dead[cohort], grazeEaten);
-
+						}
 
 						/* Do an add to take into account the cohorts */
 						boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] += FunctGroupArray[guild].growth[cohort];
@@ -2047,7 +2048,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 
 				// Zero bm->DependDiscardsTot array - for density dependent discard calculation
 	            for(nf=0; nf<bm->K_num_fisheries; nf++){
-					for(cohort=0; cohort<FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++){
+					for(cohort=0; cohort<FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; cohort++){
 						bm->DependDiscardsTot[nf][fgIndex][cohort] = 0.0;
 					}
 	            }
@@ -2100,7 +2101,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 				flag_sp = (int)FunctGroupArray[guild].speciesParams[flag_id];
 				if(flag_sp){
 					Wgt = 1.0;
-					for(cohort=0; cohort<FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; cohort++){
+					for(cohort=0; cohort<FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++){
 						/* Determine local biomass for vertebrates (invertebrates assume SC entry = Biomass */
 						if(guild < bm->K_num_vert_sp){
 							Wgt = VERTinfo[guild][cohort][SN_id] + VERTinfo[guild][cohort][RN_id];
