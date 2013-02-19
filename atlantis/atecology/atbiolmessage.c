@@ -139,6 +139,7 @@ static void Print_Biomass_Value(MSEBoxModel *bm, int call_type, FILE *llogfp, in
 
 static void Output_Size_Data(MSEBoxModel *bm);
 static void Output_Migration_Data(MSEBoxModel *bm);
+static void Output_Diet_Check(MSEBoxModel *bm);
 
 static FILE * Init_BoxLight_File(MSEBoxModel *bm);
 static void Write_BoxLight(FILE *fid, MSEBoxModel *bm);
@@ -779,6 +780,10 @@ static void Write_Biomass(MSEBoxModel *bm) {
 	Output_Size_Data(bm);
 	Output_Migration_Data(bm);
 
+	if(bm->flagdietcheck){
+		Output_Diet_Check(bm);
+	}
+
 	if(bm->lim_sun_hours){
 		Write_BoxLight(boxLightFP, bm);
 	}
@@ -1382,7 +1387,7 @@ static void Write_MortPerPred(FILE *fid, MSEBoxModel *bm) {
  *	output the values stored in the DIET_check array.
  *
  */
-void Output_Diet_Check(MSEBoxModel *bm, FILE *llogfp) {
+void Output_Diet_Check(MSEBoxModel *bm) {
 
 	Write_DietCheck(dietCheckfp, bm);
 	return;

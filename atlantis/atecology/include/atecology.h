@@ -257,8 +257,6 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 		FILE *llogfp);
 void Print_Eat_Diagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, HABITAT_TYPES habitatType, int diagType);
 
-void Output_Diet_Check(MSEBoxModel *bm, FILE *llogfp);
-
 /* Record output prototypes */
 void Open_Ecology_Output_Files(MSEBoxModel *bm);
 void Close_Ecology_Output_Files(MSEBoxModel *bm);
