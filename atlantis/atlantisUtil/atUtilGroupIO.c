@@ -714,14 +714,13 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		sedOrder[eatIndex++] = -1;
 
 	eatIndex = 0;
-	setInvertTypeIndex(bm, CEP, epiOrder, &eatIndex);
-
 
 	setInvertTypeIndex(bm, PHYTOBEN, epiOrder, &eatIndex);
 	setInvertTypeIndex(bm, SEAGRASS, epiOrder, &eatIndex);
 	setInvertTypeIndex(bm, SED_EP_FF, epiOrder, &eatIndex);
 	setInvertTypeIndex(bm, MOB_EP_OTHER, epiOrder, &eatIndex);
 	setInvertTypeIndex(bm, SED_EP_OTHER, epiOrder, &eatIndex);
+	setInvertTypeIndex(bm, CEP, epiOrder, &eatIndex);
 
 	setInvertTypeIndex(bm, PWN, epiOrder, &eatIndex);
 
