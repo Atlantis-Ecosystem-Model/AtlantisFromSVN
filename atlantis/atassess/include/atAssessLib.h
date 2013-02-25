@@ -25,9 +25,9 @@
 #define est_SS_id 9
 #define est_FrefA_id 10
 #define est_FrefC_id 11
-#define est_Fcurr_id 12
-#define est_M_id 13
-#define est_Ccurr_id 14
+#define est_Fcurr_id 12						/* Fishing mortality estimate */
+#define est_M_id 13							/* Mortality estimates */
+#define est_Ccurr_id 14						/* Current catch estimate */
 #define est_Cslope_id 15
 #define est_numyr_id 16
 #define est_CPUEnow_id 17
