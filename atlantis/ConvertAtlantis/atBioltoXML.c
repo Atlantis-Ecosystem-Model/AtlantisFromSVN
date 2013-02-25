@@ -485,7 +485,7 @@ void spInvertEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 		quit("spInvertEatXMLFunction - %s - Found a value for a juv cohort but %s only has a single cohort\n", str, FunctGroupArray[speciesIndex].groupCode);
 	}
 
-	/* Split the last 5 values off the end */
+	/* Split the last 5 values off the end - ignore the last two values.*/
 	for (sp = 0; sp < (bm->K_num_tot_sp + bm->K_num_detritus); sp++) {
 
 		if (sp == 0)
