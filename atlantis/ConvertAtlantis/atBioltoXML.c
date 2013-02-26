@@ -559,13 +559,9 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 	double *p;
 	double *tempArray;
 	double *sedimentArray = (double *)malloc(sizeof(double) * bm->K_num_detritus);
+	char lengthStr[50];
 
-	/* And include values for age structure biomass groups */
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
-			size += FunctGroupArray[sp].numCohorts - 1;
-		}
-	}
+	sprintf(lengthStr, "%d", bm->K_num_tot_sp);
 
 	strcpy(sedimentValues, "");
 	strcpy(finalValues, "");
@@ -623,6 +619,9 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 
 	Util_XML_Set_Node_Value(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[i], sedimentValues);
 
+
+	/* Now set the length - this will override the value previously set */
+	Util_XML_Set_Node_Property(parent, "ArrayLength", lengthStr);
 
 	free(p);
 	free(zeroString);
@@ -2230,9 +2229,9 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "no preference");
 
 	InitSedimentFoodAvailXML(bm, groupingNode, "DetritusSedimentFoodAvail", "", "", XML_TYPE_FLOATARRAY, bm->K_num_detritus);
-	Parse_File(bm, fp, fileName, groupingNode, "VertebrateFoodAvail", "^pPREY[12]", "Vertebrate food availability", "", XML_TYPE_FLOATARRAY, bm->K_num_tot_sp, TRUE,
+	Parse_File(bm, fp, fileName, groupingNode, "VertebrateFoodAvail", "^pPREY[12]", "Vertebrate food availability", "", XML_TYPE_FLOATARRAY, bm->K_num_tot_sp + bm->K_num_detritus, TRUE,
 			InitspVertEatXML, spVERTEatXMLFunction);
-	Parse_File(bm, fp, fileName, groupingNode, "InvertebrateFoodAvail", "^pPREY[A-Z]", "Invertebrate food availability", "", XML_TYPE_FLOATARRAY, bm->K_num_tot_sp, TRUE,
+	Parse_File(bm, fp, fileName, groupingNode, "InvertebrateFoodAvail", "^pPREY[A-Z]", "Invertebrate food availability", "", XML_TYPE_FLOATARRAY, bm->K_num_tot_sp + bm->K_num_detritus, TRUE,
 			InitspInvertEatXML, spInvertEatXMLFunction);
 
 

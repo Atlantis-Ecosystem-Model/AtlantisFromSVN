@@ -147,6 +147,10 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 		newnode = cur;
 	}
 
+	/* Set some properties of the XML node */
+	Util_XML_Set_Node_Property(newnode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+	Util_XML_Set_Node_Property(newnode, "ArrayLength", lengthStr);
+
 	/* Now loop through the file and find all matches to the given regular expression */
 	while (fgets(buf, STRLEN, inputFP) != NULL) {
 		strcpy(tempBuf, buf);
@@ -208,10 +212,6 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 	/* Check to see if we found what we were looking for, if not and it was required spit the dummy and quit */
 	if (!found && required)
 		quit("ParseFile %s not found in file %s. Regex = %s\n", tag, fileName, regEx);
-
-	/* Set some properties of the XML node */
-	Util_XML_Set_Node_Property(newnode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
-	Util_XML_Set_Node_Property(newnode, "ArrayLength", lengthStr);
 
 	return newnode;
 }
