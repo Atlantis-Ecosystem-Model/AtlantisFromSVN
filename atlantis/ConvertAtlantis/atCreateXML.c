@@ -174,7 +174,7 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 					lengthString = strtok(NULL, seps);
 					lengthValue = atoi(lengthString);
 					if(lengthValue != length){
-						warn("Length of attribute %s in file %s is not the required length %d in file %s\n", varStr, fileName, length, fileName);
+						warn("Length of attribute %s (%d) in file %s is not the required length %d in file %s\n", varStr, lengthValue, fileName, length, fileName);
 					}
 				}
 
