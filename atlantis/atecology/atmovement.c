@@ -1744,7 +1744,9 @@ void Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 													bm->dayt, bm->TofY, MigrateAway[i][pid][spmig], MigrateAway[i][pid][spmig]+MigrateIO[sp][pid][i][Period_id], MigrateIO[sp][pid][i][Period_id]);
 											}
 											*/
-											if((bm->TofY >= MigrateAway[i][pid][spmig]) && (bm->TofY <= (MigrateAway[i][pid][spmig]+MigrateIO[sp][pid][i][Period_id])) && (bm->t/86400.0 > 0.0)){
+											if((bm->TofY >= MigrateAway[i][pid][spmig])
+													&& (bm->TofY <= (MigrateAway[i][pid][spmig]+MigrateIO[sp][pid][i][Period_id]))
+													&& (bm->t/86400.0 > 0.0)){
 												/* Calculate proportion of the tot numbers that will
 												migrate out of the system this timestep */
 
@@ -2515,8 +2517,7 @@ void Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 											}
 										}
 										if(bm->flagsaltdepend){
-											current_enviro = bm->boxes[ij].tr[k][Salinity_i												//mignum = MigIOBox[ij][i][pid][spmig] * newden[sp][n][k][ij] / ( 1.0 + k_migslow * (MigrateIO[sp][pid][i][Period_id] * migtemp - 1.0));
-];
+											current_enviro = bm->boxes[ij].tr[k][Salinity_i];
 											if((current_enviro < min_salt_sp) || (current_enviro > max_salt_sp)){
 												tempdistrib[k][juv_id] = 0.0;
 												tempdistrib[k][adult_id] = 0.0;
