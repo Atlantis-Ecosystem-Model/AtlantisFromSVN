@@ -196,7 +196,7 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 
                         for (k=0; k<3; k++) {
                             bm->totbiom[fgIndex] += Migration[fgIndex][k][cohort][DEN_id];
-                            bm->totagepop[sp][n] += Migration[fgIndex][k][cohort][DEN_id];
+                            bm->totagepop[sp][cohort] += Migration[fgIndex][k][cohort][DEN_id];
 
                             /* No regional contributions - considered */
                         }
@@ -224,48 +224,50 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 
                      for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 
-                         switch(FunctGroupArray[sp].groupType){
-                                case AGE_STRUCTURED:
-                                    for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
-                                        sn = FunctGroupArray[sp].structNTracers[n];
-                                        rn = FunctGroupArray[sp].resNTracers[n];
-                                        den = FunctGroupArray[sp].NumsTracers[n];
+                    	 if((int)(bm->SP_prms[sp][flag_id])){
+							 switch(FunctGroupArray[sp].groupType){
+									case AGE_STRUCTURED:
+										for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+											sn = FunctGroupArray[sp].structNTracers[n];
+											rn = FunctGroupArray[sp].resNTracers[n];
+											den = FunctGroupArray[sp].NumsTracers[n];
 
-                                        biomass = (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den] * FunctGroupArray[sp].habitatCoeffs[WC];
-
-                                        bm->totbiom[sp] += biomass;
-                                        bm->totagepop[sp][n] += biomass;
-
-                                        tot_SSB[sp] += bm->scaled_FSPB[sp][n]*biomass;
-                                        bm->reg_prop[sp][nreg] += biomass;
-
-                                    }
-                                    break;
-                                case AGE_STRUCTURED_BIOMASS:
-                                    for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
-                                    	if(bm->SP_prms[FunctGroupArray[sp].ageGroupGuilds[n]][flag_id]){
-											pid = FunctGroupArray[sp].totNTracers[n];
-											biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+											biomass = (bm->boxes[ij].tr[k][sn]+bm->boxes[ij].tr[k][rn])* bm->boxes[ij].tr[k][den] * FunctGroupArray[sp].habitatCoeffs[WC];
 
 											bm->totbiom[sp] += biomass;
 											bm->totagepop[sp][n] += biomass;
 
+											tot_SSB[sp] += bm->scaled_FSPB[sp][n]*biomass;
 											bm->reg_prop[sp][nreg] += biomass;
-                                    	}
-                                    }
-                                    break;
-                                 case BIOMASS:
-                                    pid = FunctGroupArray[sp].totNTracers[0];
-                                    if(sp != DRguild_id && sp != DLguild_id){
-                                        biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
 
-                                        bm->totbiom[sp] += biomass;
-                                        bm->totagepop[sp][0] += biomass;
+										}
+										break;
+									case AGE_STRUCTURED_BIOMASS:
+										for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+											if(bm->SP_prms[FunctGroupArray[sp].ageGroupGuilds[n]][flag_id]){
+												pid = FunctGroupArray[sp].totNTracers[n];
+												biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
 
-                                        bm->reg_prop[sp][nreg] += biomass;
-                                    }
-                                    break;
-                         }
+												bm->totbiom[sp] += biomass;
+												bm->totagepop[sp][n] += biomass;
+
+												bm->reg_prop[sp][nreg] += biomass;
+											}
+										}
+										break;
+									 case BIOMASS:
+										pid = FunctGroupArray[sp].totNTracers[0];
+										if(sp != DRguild_id && sp != DLguild_id){
+											biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+
+											bm->totbiom[sp] += biomass;
+											bm->totagepop[sp][0] += biomass;
+
+											bm->reg_prop[sp][nreg] += biomass;
+										}
+										break;
+							 }
+						 }
                      }
 
                     pid = NH3_i;			/* Water column DIN - use hardwired references as above and
@@ -302,7 +304,7 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
 												biomass =  bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 
 												bm->totbiom[sp] += biomass;
-												bm->totagepop[sp][n] += biomass;
+												bm->totagepop[sp][0] += biomass;
 												bm->reg_prop[sp][nreg] += biomass;
 											}
 											break;
@@ -358,8 +360,9 @@ void TotalAbundance(MSEBoxModel *bm, double dt, int call_type, FILE *llogfp) {
                 bm->ecolindx[InfEpi_id] += bm->diagnost[ij][InfEpi_ratio_i] / (bm->nbox - bm->nboundary);
                 for (k=0; k<MBcover_id+1; k++) {
                     sid = cover2guild[k];
-                    if(bm->SP_prms[sid][flag_id]){
-						pid = COVERid[k];
+                     pid = COVERid[k];
+                    flag_sp = (int)(bm->SP_prms[sid][flag_id]);
+                    if (flag_sp && FunctGroupArray[sid].isCover){
 						coverindx += bm->boxes[ij].epi[pid];
                     }
                 }
@@ -1052,6 +1055,7 @@ void writeMort(FILE *fid, MSEBoxModel *bm)
 
 
 			Mest = mort_scale * (natDead_N / (start_N + small_num));
+
 			fprintf(fid," %e", Mest);
         }
     }
