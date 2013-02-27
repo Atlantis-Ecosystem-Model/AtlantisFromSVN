@@ -2252,6 +2252,8 @@ void initPopulations(MSEBoxModel *bm, FILE *llogfp)
 										bm->totbiom[sp] += biomass;
 										bm->totagepop[sp][n] += biomass;
 										bm->reg_prop[sp][nreg] += biomass;
+										bm->initreg_prop[sp][nreg] += biomass;
+
 									}
 								}
 
