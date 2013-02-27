@@ -1797,14 +1797,6 @@ void Annual_Fisheries_Reset(MSEBoxModel *bm, FILE *llogfp)
 			if(bm->totOldEffort[nf] < 0)
 				bm->totOldEffort[nf] = 0;
 
-			for(b=0; b<bm->nbox; b++){
-				fprintf(llogfp, "bm->Effort[%d][%d] = %e\n", b, nf, bm->Effort[b][nf]);
-			}
-
-			for(b=0; b<bm->nbox; b++){
-				fprintf(llogfp, "bm->Effort[%d][%d] = %e\n", b, nf, bm->Effort[b][nf]);
-			}
-
 		}
 	}
 
