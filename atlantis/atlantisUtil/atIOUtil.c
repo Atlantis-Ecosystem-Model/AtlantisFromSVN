@@ -123,8 +123,8 @@ void at_readParams
     int *hashArraySize,
     char *errorStr
 ) {
-    int	    buflen = 1200;
-    char    buf[1200], seps[] = " ,\t\n";
+    int	    buflen = 2000;
+    char    buf[2000], seps[] = " ,\t\n";
     char    *varStr, *valueStr;
     int		i, index;
     char	ch;
