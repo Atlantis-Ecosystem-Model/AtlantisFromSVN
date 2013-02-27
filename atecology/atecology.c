@@ -963,22 +963,28 @@ Prawns
    			 if(flag_sp)
    				 ZooPlanktonProcess(bm, llogfp, WC, guild, adult_id);
 
-        }
-        for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
 
-            bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[cohort]] =
-            	FunctGroupArray[guild].processProps[cohort].growth
-            	- FunctGroupArray[guild].processProps[cohort].mortality
-            	- bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort]
-            	- dead[guild][cohort];
+			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
 
-            bm->DebugFluxInfo[ FunctGroupArray[guild].ageGroupGuilds[cohort]][gain_id] = FunctGroupArray[guild].processProps[cohort].growth;
-            bm->DebugFluxInfo[ FunctGroupArray[guild].ageGroupGuilds[cohort]][loss_id] =
-            	FunctGroupArray[guild].processProps[cohort].mortality
-            	+ bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort]
-            	+ dead[guild][cohort];
+				bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[cohort]] =
+					FunctGroupArray[guild].processProps[cohort].growth
+					- FunctGroupArray[guild].processProps[cohort].mortality
+					- bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
+					//- dead[guild][cohort];
 
-        }
+				bm->DebugFluxInfo[ FunctGroupArray[guild].ageGroupGuilds[cohort]][gain_id] = FunctGroupArray[guild].processProps[cohort].growth;
+				bm->DebugFluxInfo[ FunctGroupArray[guild].ageGroupGuilds[cohort]][loss_id] =
+					FunctGroupArray[guild].processProps[cohort].mortality
+					+ bm->atEcologyModule->linkageWCMortality[bm->current_box][bm->current_layer][guild][cohort];
+					//+ dead[guild][cohort];
+
+			}
+		 }
+
+		for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+			bm->atEcologyModule->tracerFlux[FunctGroupArray[guild].totNTracers[cohort]] += -dead[guild][cohort];
+			bm->DebugFluxInfo[FunctGroupArray[guild].ageGroupGuilds[cohort]][loss_id] += dead[guild][cohort];
+		}
 
 /** Vertebrates
 
@@ -2308,7 +2314,7 @@ Diagnostic variables and ecological indicators
         /* Save growth and grazing values */
         for(guild = 0; guild < bm->K_num_tot_sp; guild++){
 
-            if(FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS){
+            if(FunctGroupArray[guild].groupType == AGE_STRUCTURED_BIOMASS && FunctGroupArray[guild].habitatCoeffs[WC] > 0){
                 for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
                 	bm->atEcologyModule->diagFlux[FunctGroupArray[guild].prodnTracers[0]] += FunctGroupArray[guild].processProps[cohort].growth;
                     bm->atEcologyModule->diagFlux[FunctGroupArray[guild].GrazingTracers[0]]+= FunctGroupArray[guild].processProps[cohort].grazing;
@@ -3438,8 +3444,10 @@ void EpibenthicBox(MSEBoxModel *bm, int maxdeep, int totaldeep, int nz, double d
 
 	SG = bm->atEcologyModule->localEpi[FunctGroupArray[SGguild_id].totNTracers[main_biomass_id]];
 	//SG += bm->atEcologyModule->localEpi[FunctGroupArray[SGguild_id].totNTracers[epiphyte_biomass_id]];
-	SGe = bm->atEcologyModule->localEpi[FunctGroupArray[SGguild_id].totNTracers[epiphyte_biomass_id]];	/* epi */
-	SGr = bm->atEcologyModule->localEpi[FunctGroupArray[SGguild_id].totNTracers[below_ground_biomass_id]];	/* roots */
+	if(bm->flag_macro_model == TRUE){
+		SGe = bm->atEcologyModule->localEpi[FunctGroupArray[SGguild_id].totNTracers[epiphyte_biomass_id]];	/* epi */
+		SGr = bm->atEcologyModule->localEpi[FunctGroupArray[SGguild_id].totNTracers[below_ground_biomass_id]];	/* roots */
+	}
 
 	MA = bm->atEcologyModule->localEpi[FunctGroupArray[MAguild_id].totNTracers[0]];
 	BFS = bm->atEcologyModule->localEpi[FunctGroupArray[BFSguild_id].totNTracers[0]];
@@ -3626,8 +3634,14 @@ with in WaterColumn().
 		DivHere = 0;
 
 		/* Local diversity proxy */
-		if(bm->SP_prms[SGguild_id][flag_id] && (SG > bm->min_pool))
-			DivHere ++;
+		if(bm->SP_prms[SGguild_id][flag_id] && (SG > bm->min_pool)){
+			if(bm->flag_macro_model == TRUE){
+				for(cohort = 0; cohort < FunctGroupArray[SGguild_id].numCohorts; cohort++)
+					DivHere ++;
+			}else{
+				DivHere ++;
+			}
+		}
 		if(bm->SP_prms[MAguild_id][flag_id] && (MA > bm->min_pool))
 			DivHere ++;
 		if(bm->SP_prms[BFSguild_id][flag_id] && (BFS > bm->min_pool))
@@ -4748,7 +4762,7 @@ Diagnostic variables
                     }
                     break;
                 case AGE_STRUCTURED_BIOMASS:
-                    if(fgIndex != CEPguild_id){
+                    if(fgIndex != CEPguild_id && fgIndex != SGguild_id){
                          for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++)
                         {
                             bm->atEcologyModule->diagFlux[FunctGroupArray[fgIndex].GrazingTracers[0]] += FunctGroupArray[fgIndex].processProps[cohort].grazing;
@@ -4823,8 +4837,15 @@ Determine habitat coverage
     // Fugly. But works. - If the groups are not on/cover then the tracers are not defined - leads to the 0 value in the arrays being set.
     if(FunctGroupArray[MAguild_id].isCover == TRUE)
 		bm->atEcologyModule->localEpi[FunctGroupArray[MAguild_id].CoverTracer] = min(1.0, MA / FunctGroupArray[MAguild_id].invertProps->max);
-	if(FunctGroupArray[SGguild_id].isCover == TRUE)
-		bm->atEcologyModule->localEpi[FunctGroupArray[SGguild_id].CoverTracer] = min(1.0, SG / FunctGroupArray[SGguild_id].invertProps->max);
+
+    if(FunctGroupArray[SGguild_id].isCover == TRUE){
+    	if(bm->flag_macro_model == TRUE){
+    		bm->atEcologyModule->localEpi[FunctGroupArray[SGguild_id].CoverTracer] = min(1.0, (SG + SGe + SGr) / FunctGroupArray[SGguild_id].invertProps->max);
+
+    	}else{
+    		bm->atEcologyModule->localEpi[FunctGroupArray[SGguild_id].CoverTracer] = min(1.0, SG / FunctGroupArray[SGguild_id].invertProps->max);
+    	}
+    }
 	if(FunctGroupArray[MBguild_id].isCover == TRUE)
 		bm->atEcologyModule->localEpi[FunctGroupArray[MBguild_id].CoverTracer] = min(1.0, MBsed / FunctGroupArray[MBguild_id].invertProps->max);
 	if(!FunctGroupArray[BFSguild_id].invertProps->flagLim){
@@ -4865,7 +4886,13 @@ Diagnostic variables and ecological indicators
     bm->atEcologyModule->diagFlux[FunctGroupArray[BFFguild_id].GrazingTracers[0]] += FunctGroupArray[BFFguild_id].processProps[0].grazing;
     bm->atEcologyModule->diagFlux[FunctGroupArray[BFFguild_id].prodnTracers[0]] +=  FunctGroupArray[BFFguild_id].processProps[0].growth;
 
-    bm->atEcologyModule->diagFlux[FunctGroupArray[SGguild_id].prodnTracers[0]] += FunctGroupArray[SGguild_id].processProps[0].growth;
+    if(bm->flag_macro_model == TRUE){
+		for (cohort = 0; cohort < FunctGroupArray[SGguild_id].numCohorts; cohort++) {
+	    	bm->atEcologyModule->diagFlux[FunctGroupArray[SGguild_id].prodnTracers[0]] += FunctGroupArray[SGguild_id].processProps[cohort].growth;
+		}
+    }else{
+        bm->atEcologyModule->diagFlux[FunctGroupArray[SGguild_id].prodnTracers[0]] += FunctGroupArray[SGguild_id].processProps[0].growth;
+    }
     bm->atEcologyModule->diagFlux[FunctGroupArray[MAguild_id].prodnTracers[0]] += FunctGroupArray[MAguild_id].processProps[0].growth;
 
 	bm->atEcologyModule->localSed[Stress_i] = surf_stress;
