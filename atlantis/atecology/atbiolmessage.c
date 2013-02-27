@@ -808,7 +808,7 @@ static FILE * Init_VirginBiom_File(MSEBoxModel *bm) {
         quit("Init_VirginBiom_File: Can't open %s\n",fname);
 
 	/** Column definitions **/
-	fprintf(fid, "Time ");
+	fprintf(fid, "Time");
 
 	/* Absolute values
 	 *  The +1 is for DIN
