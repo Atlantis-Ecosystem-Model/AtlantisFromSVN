@@ -160,7 +160,7 @@ void at_FCconvertInput ( char *fileName, FILE *inputFP, FILE *outputFP , FileCon
 			/* Check we don't have any duplicate entries */
 			set_keyprm_errfn(quiet);
 			if(checkForDuplicate(inputFP,varStr) > 0){
-				quit("Duplicate key found %s\n", varStr);
+				quit("Duplicate key found %s in file %s\n", varStr, fileName);
 				abort();
 			}
 			fseek(inputFP, filePosition, SEEK_SET);
