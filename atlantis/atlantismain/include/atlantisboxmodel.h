@@ -336,8 +336,13 @@ int _finite(double v);
 #ifndef NAN
 #define NAN		-123456
 #endif
-#define TRUE		1
-#define FALSE		0
+#ifndef TRUE
+	#define TRUE		1
+#endif
+#ifndef FALSE
+	#define FALSE		0
+#endif
+
 /**
  * The possible model projections - used to calculate the proportaion of a timesteps day light.
  */
