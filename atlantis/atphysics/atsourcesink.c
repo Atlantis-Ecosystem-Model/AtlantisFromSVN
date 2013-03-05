@@ -247,7 +247,8 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 	 * integral over the box area might be better in the long run
 	 */
 
-	/* Precipitation */
+	/* Precipitation  - input file is in mm day -1. - divide by 86400 to get rainfall per second.
+	 * Divide by 1000 to get rainfall in m per second. */
 	vol = fw_area_input(bm, bm->precip, bm->precip_id, 1.0 / (1000.0 * 86400.0), newwattr);
 	if (bm->waterid >= 0)
 		bm->atPhysicsModule->totinp[bm->waterid] += vol;
@@ -387,8 +388,10 @@ void freeSourceSink(MSEBoxModel *bm) {
 	}
 	//tsFree(bm->tr_areainp);
 
-	tsFree(bm->swr);
-	free(bm->swr);
+	if(bm->swr != NULL){
+		tsFree(bm->swr);
+		free(bm->swr);
+	}
 
 	if (bm->env_force != NULL){
 		tsFree(bm->env_force);
@@ -445,7 +448,7 @@ void sourcesink_init(MSEBoxModel *bm) {
 	read_bm_ts(bm, "Tracer_area_inputs", &bm->tr_areainp, bm->hd.t_units, NULL, NULL, NULL, warn);
 
 	/* Read short wave radiation input */
-	read_bm_ts_rewind(bm, "Solar_radiation", &bm->swr, bm->hd.t_units, "swr", "W m-2", &bm->swr_id, &bm->swr_rewindid, quit);
+	read_bm_ts_rewind(bm, "Solar_radiation", &bm->swr, bm->hd.t_units, "swr", "W m-2", &bm->swr_id, &bm->swr_rewindid, warn);
 
 	/* Read recruitment forcing timeseries */
 	Ecology_Read_Recruit_TS(bm, "Recruitment_time_series", &bm->tsRecruit, bm->hd.t_units, warn);
