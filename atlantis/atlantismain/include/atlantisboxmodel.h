@@ -3007,6 +3007,8 @@ typedef struct {
 	int DIN_id; /* ID of entry in totbiom and totfishpop arrays for DIN */
 
 	int flag_age_output;  /* If want age structured output */
+	int containsMammals;	/* TRUE if the model contains at least one mammal */
+	int containsBirds;		/* True if the model contains at least one bird */
 
 	/* - for overall total "stock size" output record keeping purposes */
 	/*@}*/
