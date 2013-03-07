@@ -1195,13 +1195,13 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 			if (FunctGroupArray[sp].isVertebrate == FALSE) {
 
 				for (hab = wc_id; hab <= epi_id; hab++) {
-					FunctGroupArray[sp].preyEaten[cohort][hab] += GRAZEinfo[sp][hab];
+					FunctGroupArray[sp].preyEaten[0][hab] += GRAZEinfo[sp][hab];
 
 					biomass_correction = Get_Biomass_Correction(bm, sp, habitatType);
 					bm->calcMnumPerPred[sp][guild][current_id] += (GRAZEinfo[sp][hab] * biomass_correction);
 
 					if (FunctGroupArray[guild].diagTol == 2 && it_count == 1)
-						FunctGroupArray[sp].preyEatenGlobal[cohort][epi_id][hab] += GRAZEinfo[sp][hab];
+						FunctGroupArray[sp].preyEatenGlobal[0][epi_id][hab] += GRAZEinfo[sp][hab];
 
 				}
 			}
