@@ -104,6 +104,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 	int cohort, num_cohorts, species, flagSP, sp_active, i, need_update, flagmother, sp_ddepend_move, stock_id,
 		maxstock_id, do_debug, diff, relk, need_recupdate, senesce_on, need_matupdate, qid, nq, ngene, sp_numGeneTypes;
 	int overall_checkday = (int) (floor(bm->dayt));
+	int newdim, olddim, nstk;
 	int sp_checkday = 0;
 	double lostden = 0, dennow, CHLa, KWSR_sp, KWRR_sp, enviro_scalar, p_ageup = 0,
 			plankton, vertdistrib, starting_num, new_num, amt, sp_AgeClassSize;
@@ -246,8 +247,13 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					/* Update latest_in_larval_queue */
 					EMBRYO[species].latest_in_larval_queue++;
 
-					if( EMBRYO[species].latest_in_larval_queue >= (EMBRYO[species].num_in_yr + 1 ) )
-						quit("About to over run the larval queue (%d vs %d)\n", qid, EMBRYO[species].num_in_yr);
+					if( EMBRYO[species].latest_in_larval_queue >= (EMBRYO[species].num_in_larval_queue + 1 ) ){
+						newdim = EMBRYO[species].latest_in_larval_queue + 1;
+						olddim = EMBRYO[species].num_in_larval_queue;
+						nstk = FunctGroupArray[species].speciesParams[numstock_id];
+						EMBRYO[species].Larvae = Util_ReAlloc_3D_Double(newdim, olddim, sp_numGeneTypes, sp_numGeneTypes, nstk, nstk, EMBRYO[species].Larvae, 0.0);
+						EMBRYO[species].num_in_larval_queue = newdim;
+					}
 
 					qid = EMBRYO[species].latest_in_larval_queue;
 					for (ngene = 0; ngene < sp_numGeneTypes; ngene++)
@@ -262,7 +268,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						Store_Recruitment_Diagnostics(bm, species, 0, llogfp);
 
 						/* Shuffle Spawning Queue */
-						for (nq = 1; nq < EMBRYO[species].num_in_yr; nq++) {
+						for (nq = 1; nq < EMBRYO[species].num_in_spawn_queue; nq++) {
 							for (cohort = 0; cohort < (FunctGroupArray[species].numCohorts * sp_numGeneTypes); cohort++) {
 								EMBRYO[species].Spawn_Now[cohort][nq - 1] = EMBRYO[species].Spawn_Now[cohort][nq];
 							}
@@ -343,7 +349,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					need_matupdate = 1;
 
 					/* Shuffle Aging Queue */
-					for (nq = 1; nq < EMBRYO[species].num_in_yr; nq++) {
+					for (nq = 1; nq < EMBRYO[species].num_in_aging_queue; nq++) {
 						EMBRYO[species].Age_Now[cohort][nq - 1] = EMBRYO[species].Age_Now[cohort][nq];
 					}
 
@@ -552,7 +558,7 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 		}
 
 		if (overall_checkday > floor(EMBRYO[species].EndDay[chrt][expect_id])) {
-			for (nq = 1; nq < EMBRYO[species].num_in_queue; nq++) {
+			for (nq = 1; nq < EMBRYO[species].num_in_spawn_queue; nq++) {
 				EMBRYO[species].RecruitPeriod[nq - 1] = EMBRYO[species].RecruitPeriod[nq];
 				EMBRYO[species].StartDay[chrt][nq - 1] = EMBRYO[species].StartDay[chrt][nq];
 				EMBRYO[species].EndDay[chrt][nq - 1] = EMBRYO[species].EndDay[chrt][nq];
@@ -570,7 +576,7 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 			}
 
 			/* Zero last entry in the queue */
-			nq = EMBRYO[species].num_in_queue - 1;
+			nq = EMBRYO[species].num_in_spawn_queue - 1;
 			EMBRYO[species].StartDay[chrt][nq] = 0;
 			EMBRYO[species].EndDay[chrt][nq] = 0;
 
@@ -2795,7 +2801,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 								*/
 
 						/* Shuffle Spawning Queue */
-						for ( nq = 1; nq < EMBRYO[species].num_in_yr; nq++) {
+						for ( nq = 1; nq < EMBRYO[species].num_in_spawn_queue; nq++) {
 							for (cohort = 0; cohort < (FunctGroupArray[species].numCohorts * sp_numGeneTypes); cohort++) {
 								EMBRYO[species].Spawn_Now[cohort][nq - 1] = EMBRYO[species].Spawn_Now[cohort][nq];
 							}

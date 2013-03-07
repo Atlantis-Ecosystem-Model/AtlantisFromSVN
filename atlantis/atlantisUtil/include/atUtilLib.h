@@ -103,11 +103,9 @@ void Util_Init_1D_Double(double *array, int dim1, double value);
 void Util_Init_3D_Long_Double(long double ***array, int dim1, int dim2, int dim3, long double value);
 void Util_Init_2D_Long_Double(long double **array, int dim1, int dim2, long double value);
 
-
 long double *Util_Alloc_Init_1D_Long_Double(int dim1, long double value);
 long double **Util_Alloc_Init_2D_Long_Double(int dim1, int dim2, long double value);
 long double ***Util_Alloc_Init_3D_Long_Double(int dim1, int dim2, int dim3, long double value);
-
 
 double *Util_Alloc_Init_1D_Double(int dim1, double value);
 double **Util_Alloc_Init_2D_Double(int dim1, int dim2, double value);
@@ -140,4 +138,14 @@ int Util_XML_Get_Param_Index(SpeciesParamStruct array[], int size, int paramID);
 double Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild, SpeciesParamStruct *paramStruct);
 extern SpeciesParamStruct speciesParamStructArray[tot_prms];
 extern SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams];
+
+/* Reallocations */
+double *Util_ReAlloc_1D_Double(int newdim, int olddim, double *oldarray, double value);
+double ***Util_ReAlloc_3D_Double(int newdim1, int olddim1, int newdim2, int olddim2, int newdim3, int olddim3, double ***oldarray, double value);
+
+long double *Util_ReAlloc_1D_Long_Double(int newdim, int olddim, long double *oldarray, long double value);
+
+int *Util_ReAlloc_1D_Int(int newdim, int olddim, int *oldarray, long double value);
+int **Util_ReAlloc_2D_Int(int newdim1, int olddim1, int newdim2, int olddim2, int **oldarray, long double value);
+
 

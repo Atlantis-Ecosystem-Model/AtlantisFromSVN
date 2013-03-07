@@ -306,7 +306,7 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Manage_Visit_Council(bm, logfp);
 
 		if (bm->flagecon_on) {
-			printf("Call economics\n");
+			//printf("Call economics\n");
 			Economics(bm, logfp);
 		}
 
