@@ -355,25 +355,6 @@ double ***Util_ReAlloc_3D_Double(int newdim1, int olddim1, int newdim2, int oldd
 	return array;
 }
 
-long double *Util_ReAlloc_1D_Long_Double(int newdim, int olddim, long double *oldarray, long double value)
-{
-	int i;
-	long double *array;
-	
-	array = Util_Alloc_Init_1D_Long_Double(newdim, value);
-
-	if ( newdim > olddim ) {
-		for(i = 0; i < olddim; i++){
-			array[i]= oldarray[i];
-		}
-	} else {
-		quit("Util_ReAlloc_1D_Long_Double: Should we realloc if the dimension is smaller?\n");
-	}
-	free1d(oldarray);
-
-	return array;
-}
-
 int *Util_ReAlloc_1D_Int(int newdim, int olddim, int *oldarray, long double value)
 {
 	int i;
