@@ -216,7 +216,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					EMBRYO[species].readytospawn = 0;
 
 				} else {
-					for (cohort = (num_cohorts * sp_numGeneTypes); cohort >= 0; cohort--) {
+					for (cohort = ((num_cohorts * sp_numGeneTypes) - 1); cohort >= 0; cohort--) {
 						EMBRYO[species].IndSpawn[cohort] = 0;
 					}
 				}
@@ -307,7 +307,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					}
 
 					/* Iterate of cohorts and calculate number aging up */
-					for (cohort = (num_cohorts * sp_numGeneTypes); cohort >= 0; cohort--) {
+					for (cohort = ((num_cohorts * sp_numGeneTypes) - 1); cohort >= 0; cohort--) {
 
 						if (!senesce_on && (cohort > ((num_cohorts - 1) * sp_numGeneTypes))) {
 							/* Skip to next cohort as oldest don't age away in this option */
@@ -339,6 +339,13 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						/** Update Migration array **/
 						Update_Migration_Array(bm, species, cohort, maxstock_id, p_ageup, do_debug, llogfp);
 
+						/* Shuffle Aging Queue */
+						for (nq = 1; nq < EMBRYO[species].num_in_aging_queue; nq++) {
+
+							printf("Doing %s cohort %d nq %d\n", FunctGroupArray[species].groupCode, cohort, nq);
+
+							EMBRYO[species].Age_Now[cohort][nq - 1] = EMBRYO[species].Age_Now[cohort][nq];
+						}
 					}
 
 					/* Set flag to indicate need age distribution update */
@@ -347,11 +354,6 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					/* Set flag to indicate need to update general spatial distribution and
 					 age-structured information due to aging */
 					need_matupdate = 1;
-
-					/* Shuffle Aging Queue */
-					for (nq = 1; nq < EMBRYO[species].num_in_aging_queue; nq++) {
-						EMBRYO[species].Age_Now[cohort][nq - 1] = EMBRYO[species].Age_Now[cohort][nq];
-					}
 
 				}
 
@@ -654,7 +656,7 @@ void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 
 	/* If spawn outside model and in first dynamic box then add in spawning due to migrants */
 	if ((localised_recruit == external_reprod) && ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer))) {
-		for (cohort = (num_cohorts * sp_numGeneTypes); cohort >= 0; cohort--) {
+		for (cohort = ((num_cohorts * sp_numGeneTypes) - 1); cohort >= 0; cohort--) {
 			stepNC = floor (cohort / sp_numGeneTypes);
 			ngene = cohort - stepNC;
 
@@ -717,7 +719,7 @@ void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 	int cohort;
 	int stepNC = 0;
 
-	for (cohort = (num_cohorts * sp_numGeneTypes); cohort >= 0; cohort--) {
+	for (cohort = ((num_cohorts * sp_numGeneTypes) - 1); cohort >= 0; cohort--) {
 		stepNC = floor (cohort / sp_numGeneTypes);
 		ngene = cohort - stepNC;
 		allowed_to_spawn = 1;

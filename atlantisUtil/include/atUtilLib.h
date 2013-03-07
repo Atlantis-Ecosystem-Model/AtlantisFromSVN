@@ -143,8 +143,6 @@ extern SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams];
 double *Util_ReAlloc_1D_Double(int newdim, int olddim, double *oldarray, double value);
 double ***Util_ReAlloc_3D_Double(int newdim1, int olddim1, int newdim2, int olddim2, int newdim3, int olddim3, double ***oldarray, double value);
 
-long double *Util_ReAlloc_1D_Long_Double(int newdim, int olddim, long double *oldarray, long double value);
-
 int *Util_ReAlloc_1D_Int(int newdim, int olddim, int *oldarray, long double value);
 int **Util_ReAlloc_2D_Int(int newdim1, int olddim1, int newdim2, int olddim2, int **oldarray, long double value);
 
