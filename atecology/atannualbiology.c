@@ -91,6 +91,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 	int b, sp, Time_Spawn_sp, VarTime1, sp_Migrate_Time, sp_Migrate_Return, Time_Age_sp, qid, aid;
 	int cohort, do_debug, migrationID, stage, age_mat;
 	int sp_migrate, basecohort;
+	int newdim, olddim;
 
 	if (bm->debug && ((bm->debug == debug_migrate) || (bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_recruit) || (bm->debug
 			== debug_prey_biology_process))) {
@@ -206,9 +207,14 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 				}
 				EMBRYO[sp].latest_in_spawn_queue++;
 				qid = EMBRYO[sp].latest_in_spawn_queue;
-				if( qid >= (EMBRYO[sp].num_in_yr + 1) ) {
-					quit("Ecology_Annual A: About to over run the spawning queue for %s (qid: %d, vs num_pyr: %d)\n", 
-						FunctGroupArray[sp].groupCode, qid, EMBRYO[sp].num_in_yr);
+				if( qid >= (EMBRYO[sp].num_in_spawn_queue + 1) ) {
+					newdim = EMBRYO[sp].latest_in_spawn_queue + 1;
+					olddim = EMBRYO[sp].num_in_spawn_queue;
+					cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
+					EMBRYO[sp].Spawn_Now = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].Spawn_Now, 0);
+					EMBRYO[sp].num_in_spawn_queue = newdim;
+
+					printf("Doing realloc in annualbiology\n");
 				}
 				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
 					/* Get base parameter values */
@@ -239,7 +245,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
 					/* Use same random variation so "simultaneous" aging and spawning
 					 don't get out of step (which is a problem for biomass pool groups */
-					for (aid = 0; aid < EMBRYO[sp].num_in_yr; aid++) {
+					for (aid = 0; aid < EMBRYO[sp].num_in_aging_queue; aid++) {
 						EMBRYO[sp].Age_Now[cohort][aid] = Time_Age_sp + VarTime1;
 						if (EMBRYO[sp].Age_Now[cohort][aid] < 0)
 							EMBRYO[sp].Age_Now[cohort][aid] = Time_Age_sp + VarTime1;	/* do nothing */
@@ -360,8 +366,10 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	int this_day = (int)(bm->dayt);
 	int qid = 0;
 	int mid = 0;
-	int i, j, k, b, layerk, Time_Spawn_sp, Recruit_Period_sp, Recruit_Time_sp, den, VarTime1, VarTime2, stock_id = 0, diffdeep, cohort, flagdem, recruit_sp,
-			age_mat, diff, relk, basecohort, stage, wrap_this, aid, countback;
+	int i, j, k, b, layerk, Time_Spawn_sp, Recruit_Period_sp, Recruit_Time_sp, den, VarTime1, 
+		VarTime2, stock_id = 0, diffdeep, cohort, flagdem, recruit_sp, age_mat, diff, relk, 
+		basecohort, stage, wrap_this, aid, countback, newdim, olddim;
+
 	double *adults_spawning = (double *) alloc1d(bm->K_num_stocks_per_sp);
 
 	if (first_year) {
@@ -372,9 +380,13 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	EMBRYO[sp].latest_in_spawn_queue++;
 	qid = EMBRYO[sp].latest_in_spawn_queue;
 
-	if( qid >= (EMBRYO[sp].num_in_yr + 1) ) {
-		quit("Ecology_Annual B: About to over run the spawning queue for %s (qid: %d, vs num_pyr: %d)\n", 
-			FunctGroupArray[sp].groupCode, qid, EMBRYO[sp].num_in_yr);
+	if( qid >= (EMBRYO[sp].num_in_spawn_queue + 1) ) {
+		newdim = EMBRYO[sp].latest_in_spawn_queue + 1;
+		olddim = EMBRYO[sp].num_in_spawn_queue;
+		EMBRYO[sp].Spawn_Now = Util_ReAlloc_2D_Int(newdim, olddim, FunctGroupArray[sp].numGeneTypes, FunctGroupArray[sp].numGeneTypes, EMBRYO[sp].Spawn_Now, 0);
+		EMBRYO[sp].num_in_larval_queue = newdim;
+		printf("Doing realloc in annualbiology\n");
+
 	}
 	fprintf(llogfp,"%s-0 qid: %d, StartDay: %d step 1\n", FunctGroupArray[sp].groupCode, qid, EMBRYO[sp].StartDay[0][qid]);
 
@@ -641,13 +653,13 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 			  wrapped into next calendar year
 			 
 			stepsize = (int) floor(ROUNDGUARD + (364.0 * AgeClassSize_sp));
-			for (aid = 0; aid < EMBRYO[sp].num_in_yr; aid++) {
+			for (aid = 0; aid < EMBRYO[sp].num_in_aging_queue; aid++) {
 				EMBRYO[sp].Age_Now[cohort][aid] = stepsize * aid + this_day;
 			}
 
 			*/
 
-			for (aid = 0; aid < EMBRYO[sp].num_in_yr; aid++) {
+			for (aid = 0; aid < EMBRYO[sp].num_in_aging_queue; aid++) {
 				if( EMBRYO[sp].Age_Now[cohort][aid] < (EMBRYO[sp].StartDay[cohort][aid] - 1)) {
 					quit("Aging Queue: Entry%d, trying to create new aging date %d that is older than existing queue entry %d (i.e. likely lose an aging event for %s-%d)\n",
 						aid, EMBRYO[sp].StartDay[cohort][aid] - 1, EMBRYO[sp].Age_Now[cohort][aid], FunctGroupArray[sp].groupCode, cohort);

@@ -20,6 +20,8 @@
 #include <atlantisboxmodel.h>
 #include <atlantisMem.h>
 
+/******************************************** Array Allocation **************************************************/
+
 void Util_Init_5D_Double(double *****array, int dim1, int dim2, int dim3, int dim4, int dim5, double value)
 {
 	int i, j, k, l, m;
@@ -306,4 +308,109 @@ int *Util_Alloc_Init_1D_Int(int dim1, int value)
 	Util_Init_1D_Int(array, dim1, value);
 
 	return array;
+}
+
+
+/******************************************** Array Reallocation **************************************************/
+double *Util_ReAlloc_1D_Double(int newdim, int olddim, double *oldarray, double value)
+{
+	int i;
+	double *array;
+	
+	array = Util_Alloc_Init_1D_Double(newdim, value);
+
+	if ( newdim > olddim ) {
+		for(i = 0; i < olddim; i++){
+			array[i]= oldarray[i];
+		}
+	} else {
+		quit("Util_ReAlloc_1D_Double: Should we realloc if the dimension is smaller?\n");
+	}
+	free1d(oldarray);
+
+	return array;
+}
+
+double ***Util_ReAlloc_3D_Double(int newdim1, int olddim1, int newdim2, int olddim2, int newdim3, int olddim3, double ***oldarray, double value)
+{
+	int i, j, k;
+	double ***array;
+	
+	array = Util_Alloc_Init_3D_Double(newdim1, newdim2, newdim3, value);
+
+	if (( newdim1 > olddim1 ) || ( newdim2 > olddim2 ) || ( newdim3 > olddim3 )){
+		for(i = 0; i < olddim3; i++){
+			for(j = 0; j < olddim2; j++){
+				for(k = 0; k < olddim1; k++){
+					array[i][j][k] = oldarray[i][j][k];
+				}
+			}
+		}
+
+	} else {
+		quit("Util_ReAlloc_3D_Double: Should we realloc if the dimension is smaller?\n");
+	}
+	free3d(oldarray);
+
+	return array;
+}
+
+long double *Util_ReAlloc_1D_Long_Double(int newdim, int olddim, long double *oldarray, long double value)
+{
+	int i;
+	long double *array;
+	
+	array = Util_Alloc_Init_1D_Long_Double(newdim, value);
+
+	if ( newdim > olddim ) {
+		for(i = 0; i < olddim; i++){
+			array[i]= oldarray[i];
+		}
+	} else {
+		quit("Util_ReAlloc_1D_Long_Double: Should we realloc if the dimension is smaller?\n");
+	}
+	free1d(oldarray);
+
+	return array;
+}
+
+int *Util_ReAlloc_1D_Int(int newdim, int olddim, int *oldarray, long double value)
+{
+	int i;
+	int *array;
+	
+	array = Util_Alloc_Init_1D_Int(newdim, value);
+
+	if ( newdim > olddim ) {
+		for(i = 0; i < olddim; i++){
+			array[i]= oldarray[i];
+		}
+	} else {
+		quit("Util_ReAlloc_1D_Int: Should we realloc if the dimension is smaller?\n");
+	}
+	i_free1d(oldarray);
+
+	return array;
+}
+
+int **Util_ReAlloc_2D_Int(int newdim1, int olddim1, int newdim2, int olddim2, int **oldarray, long double value)
+{
+	int i, j;
+	int **array;
+	
+	array = Util_Alloc_Init_2D_Int(newdim1, newdim2, value);
+
+	if (( newdim1 > olddim1 ) || ( newdim2 > olddim2 )){
+		for(i = 0; i < olddim2; i++){
+			for(j = 0; j < olddim1; j++){
+				array[i][j] = oldarray[i][j];
+			}
+		}
+	} else {
+		quit("Util_ReAlloc_2D_Int: Should we realloc if the dimension is smaller?\n");
+	}
+	i_free2d(oldarray);
+
+	return array;
+
 }
