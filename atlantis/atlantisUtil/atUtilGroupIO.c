@@ -350,11 +350,23 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		quit("ERROR: There must be one Carrion group in your functional group input file.");
 
 
+	bm->containsMammals = FALSE;
+	bm->containsBirds = FALSE;
+
 	/* Work out the groupAgeType based on number of cohorts */
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == TRUE)
+		if (FunctGroupArray[guild].isVertebrate == TRUE){
 			FunctGroupArray[guild].groupAgeType = AGE_STRUCTURED;
-		else {
+
+			if(FunctGroupArray[guild].groupType == MAMMAL){
+				bm->containsMammals = TRUE;
+			}
+
+			if(FunctGroupArray[guild].groupType == BIRD){
+				bm->containsBirds = TRUE;
+			}
+
+		}else {
 
 			/* Check for CREAM model */
 //			if(FunctGroupArray[guild].groupType == CEP || FunctGroupArray[guild].groupType == PWN){
