@@ -2213,13 +2213,15 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 
 				switch (FunctGroupArray[guild].groupAgeType) {
 
-				case BIOMASS:
+				case BIOMASS:	/* Intentional follow through */
 				case AGE_STRUCTURED_BIOMASS:
 					if (FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] > 0 || FunctGroupArray[guild].groupType == CEP || FunctGroupArray[guild].groupType == PWN) {
 						if(FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)
 							continue;
-						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
+
+						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
 							Call_Group_Process_Function(bm, llogfp, EPIFAUNA, guild, cohort, boxLayerInfo);
+						}
 					}
 					break;
 				case AGE_STRUCTURED:
