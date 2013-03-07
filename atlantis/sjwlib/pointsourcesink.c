@@ -163,7 +163,7 @@ int (*trI) (void *, char *)
 			}
 			p[i].vid[n] = (*trI)(model_data, p[i].ts.varname[n]);
 			if( p[i].vid[n] < 0 && n != p[i].ts.ti && n != p[i].watertsid )
-				warn("readPointSourceSink: %s in %s isn't a model tracer!\n",p[i].ts.varname[n],p[i].name);
+				warn("readPointSourceSink: file %s, variable '%s' in %s isn't a model tracer!\n",name, p[i].ts.varname[n],p[i].name);
 		}
 
     }
