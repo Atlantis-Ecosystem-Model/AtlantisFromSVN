@@ -1987,56 +1987,59 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 		}
 	}
 
-	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Catch_Opportunity");
-	if (attributeGroup == NULL)
-		quit("Diet/Catch_Opportunity attribute group not found in input file %s.\n", fileName);
 
-	/* Availabilty of catch to opportunistic catch grazers (thieves) */
-	catchNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeGroup, "Catch_Availability");
-	if (catchNode == NULL)
-		quit("Diet/Catch_Opportunity/Catch_Availability attribute group not found in input file %s.\n", fileName);
+	if(bm->containsMammals == TRUE){
+		attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Catch_Opportunity");
+		if (attributeGroup == NULL)
+			quit("Diet/Catch_Opportunity attribute group not found in input file %s.\n", fileName);
 
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].speciesParams[catcheater_id] > 0) {
-			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/Catch_Opportunity/Catch_Availability", catchNode, no_checking, FunctGroupArray[sp].groupCode, &values,
-					bm->K_num_tot_sp) == FALSE) {
-				quit("Error: Unable to find parameter 'Diet/Catch_Opportunity/Catch_Availability/%s' in input file %s\n", FunctGroupArray[sp].groupCode,
-						fileName);
-			}
+		/* Availabilty of catch to opportunistic catch grazers (thieves) */
+		catchNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeGroup, "Catch_Availability");
+		if (catchNode == NULL)
+			quit("Diet/Catch_Opportunity/Catch_Availability attribute group not found in input file %s.\n", fileName);
 
-			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
-				if (FunctGroupArray[prey].isVertebrate == TRUE) {
-					for (chrtstage = 0; chrtstage < 2; chrtstage++) {
-						for (preyage = 0; preyage < 2; preyage++) {
-							bm->pSPFCeat[sp][prey][chrtstage][preyage] = values[prey];
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if (FunctGroupArray[sp].speciesParams[catcheater_id] > 0) {
+				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/Catch_Opportunity/Catch_Availability", catchNode, no_checking, FunctGroupArray[sp].groupCode, &values,
+						bm->K_num_tot_sp) == FALSE) {
+					quit("Error: Unable to find parameter 'Diet/Catch_Opportunity/Catch_Availability/%s' in input file %s\n", FunctGroupArray[sp].groupCode,
+							fileName);
+				}
+
+				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
+					if (FunctGroupArray[prey].isVertebrate == TRUE) {
+						for (chrtstage = 0; chrtstage < 2; chrtstage++) {
+							for (preyage = 0; preyage < 2; preyage++) {
+								bm->pSPFCeat[sp][prey][chrtstage][preyage] = values[prey];
+							}
 						}
 					}
 				}
+				free(values);
 			}
-			free(values);
 		}
-	}
-	/* Availabilty of catch to opportunistic catch grazers (thieves) */
-	catchNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeGroup, "Proportion_Exploitable");
-	if (catchNode == NULL)
-		quit("Diet/Catch_Opportunity/ProportionExploitable attribute group not found in input file %s.\n", fileName);
+		/* Availabilty of catch to opportunistic catch grazers (thieves) */
+		catchNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeGroup, "Proportion_Exploitable");
+		if (catchNode == NULL)
+			quit("Diet/Catch_Opportunity/ProportionExploitable attribute group not found in input file %s.\n", fileName);
 
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].speciesParams[catcheater_id] > 0) {
-			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/Catch_Opportunity/ProportionExploitable", catchNode, no_checking, FunctGroupArray[sp].groupCode, &values,
-					bm->K_num_fisheries) == FALSE) {
-				quit("Error: Unable to find parameter 'Diet/Catch_Opportunity/Proportion_Exploitable/%s' in input file %s\n", FunctGroupArray[sp].groupCode,
-						fileName);
+		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+			if (FunctGroupArray[sp].speciesParams[catcheater_id] > 0) {
+				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/Catch_Opportunity/ProportionExploitable", catchNode, no_checking, FunctGroupArray[sp].groupCode, &values,
+						bm->K_num_fisheries) == FALSE) {
+					quit("Error: Unable to find parameter 'Diet/Catch_Opportunity/Proportion_Exploitable/%s' in input file %s\n", FunctGroupArray[sp].groupCode,
+							fileName);
+				}
+
+				for (nf = 0; nf < bm->K_num_fisheries; nf++) {
+					bm->pFLEET[sp][nf] = values[nf];
+				}
+				free(values);
+
 			}
-
-			for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-				bm->pFLEET[sp][nf] = values[nf];
-			}
-			free(values);
-
 		}
-	}
 
+	}
 	/* Availability of bacteria being cleaned from ingested detritus is done on
 	 a general medium rather than group based level */
 
@@ -2172,26 +2175,28 @@ static void Read_Implicit_Mortality_Rate_XML(MSEBoxModel *bm, char *fileName, xm
 	int guild, b;
 	xmlNodePtr attributeNode;
 
-	if (verbose)
-		printf("Reading ImplicitSeabirdMortalityRate values\n");
+	if(bm->containsBirds){
+		if (verbose)
+			printf("Reading ImplicitSeabirdMortalityRate values\n");
 
-	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "ImplicitSeabirdMortalityRate");
-	if (attributeNode == NULL)
-		quit("Mortality/ImplicitSeabirdMortalityRate attribute group not found in input file %s.\n", fileName);
+		attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "ImplicitSeabirdMortalityRate");
+		if (attributeNode == NULL)
+			quit("Mortality/ImplicitSeabirdMortalityRate attribute group not found in input file %s.\n", fileName);
 
-	/* Read in the seabird data first */
-	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+		/* Read in the seabird data first */
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].isVertebrate == TRUE) {
 
-			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Mortality/ImplicitSeabirdMortalityRate", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, 4)
-					== FALSE) {
-				quit("Error: Unable to find parameter 'Mortality/ImplicitSeabirdMortalityRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode,
-						fileName);
+				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Mortality/ImplicitSeabirdMortalityRate", attributeNode, no_checking, FunctGroupArray[guild].groupCode, &values, 4)
+						== FALSE) {
+					quit("Error: Unable to find parameter 'Mortality/ImplicitSeabirdMortalityRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode,
+							fileName);
+				}
+				for (b = 0; b < 4; b++)
+					bm->mS[guild][b][0] = values[b];
+
+				free(values);
 			}
-			for (b = 0; b < 4; b++)
-				bm->mS[guild][b][0] = values[b];
-
-			free(values);
 		}
 	}
 
@@ -2247,7 +2252,9 @@ static void Read_Mortality_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, KO2_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroup, KO2LIM_id);
 
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, FSBDR_id);
+	if(bm->containsBirds){
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, FSBDR_id);
+	}
 	/* Demersal fish sloppy feeding */
 	FFDDR = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "FFDDR");
 
