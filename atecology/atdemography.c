@@ -243,11 +243,21 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 				}
 
 				/** Do record keeping and diagostic tracking **/
+
+				fprintf(llogfp, "overall_checkday: %d, sp_check_day: %d, for sp %s\n", overall_checkday, sp_checkday, FunctGroupArray[species].groupCode);
+
 				if (overall_checkday == (sp_checkday + 2)) {
 					/* Update latest_in_larval_queue */
+
+					fprintf(llogfp,"Doing larval queue update for %s - was %d ", FunctGroupArray[species].groupCode, EMBRYO[species].latest_in_larval_queue);
+
 					EMBRYO[species].latest_in_larval_queue++;
 
+					fprintf(llogfp," and is now %d\n", EMBRYO[species].latest_in_larval_queue);
+
 					if( EMBRYO[species].latest_in_larval_queue >= (EMBRYO[species].num_in_larval_queue + 1 ) ){
+						fprintf(llogfp,"Doing realloc for %s in demography code - num_in_queue %d, latest_added %d\n", FunctGroupArray[species].groupCode, EMBRYO[species].num_in_larval_queue, EMBRYO[species].latest_in_larval_queue);
+
 						newdim = EMBRYO[species].latest_in_larval_queue + 1;
 						olddim = EMBRYO[species].num_in_larval_queue;
 						nstk = FunctGroupArray[species].speciesParams[numstock_id];
@@ -341,9 +351,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 						/* Shuffle Aging Queue */
 						for (nq = 1; nq < EMBRYO[species].num_in_aging_queue; nq++) {
-
-							printf("Doing %s cohort %d nq %d\n", FunctGroupArray[species].groupCode, cohort, nq);
-
+							//printf("Doing %s cohort %d nq %d\n", FunctGroupArray[species].groupCode, cohort, nq);
 							EMBRYO[species].Age_Now[cohort][nq - 1] = EMBRYO[species].Age_Now[cohort][nq];
 						}
 					}
@@ -604,6 +612,8 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 		if(EMBRYO[species].next_age > sp_check_day2)
 			EMBRYO[species].next_age = sp_check_day2;
 
+		fprintf(llogfp,"%s dem setting next_spawn to %d\n", FunctGroupArray[species].groupCode, EMBRYO[species].next_spawn, sp_check_day1);
+
 	}
 
 	if (bm->dayt == (sp_check_day1 - 2)) {
@@ -619,7 +629,12 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 				}
 			}
 
+			printf("Decrementing larval queue for %s ", FunctGroupArray[species].groupCode);
+
 			EMBRYO[species].latest_in_larval_queue--;
+
+			printf(" now %d\n", EMBRYO[species].latest_in_larval_queue);
+
 			if( EMBRYO[species].latest_in_larval_queue < 0 ) {
 				warn("Negative queue size (%d) for %s doesn't make sense, unless incrementing before next addition\n",
 					EMBRYO[species].latest_in_larval_queue, FunctGroupArray[species].groupCode);
@@ -2171,13 +2186,24 @@ void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp) {
 				/* Update density and current stock distribution */
 				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
 
-					den = FunctGroupArray[sp].NumsTracers[cohort];
-
+					switch (FunctGroupArray[sp].groupAgeType) {
+						case AGE_STRUCTURED:
+							den = FunctGroupArray[sp].NumsTracers[cohort];
+							break;
+						case AGE_STRUCTURED_BIOMASS:
+							den = FunctGroupArray[sp].totNTracers[cohort];
+							break;
+						case BIOMASS:
+							/* Do nothing */
+							quit("How did we get here for a biomass only group?\n");
+							break;
+					}
 					totden[sp][cohort] += bm->boxes[ij].tr[k][den];
 					AGE_stock_struct_prop[sp][cohort][stock_id] += bm->boxes[ij].tr[k][den];
 
 					/* Begin constructing spatial distribution */
 					FunctGroupArray[sp].AGEnewden[cohort][k][ij] = bm->boxes[ij].tr[k][den];
+
 				}
 			}
 		}
@@ -2848,7 +2874,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 					biomass_newly_mature = this_biom * p_ageup;
 
 					/* Get new recruits */
-					if (cohort > FunctGroupArray[species].numGeneTypes)  // As not youngest cohort otherwise
+					if (cohort >= FunctGroupArray[species].numGeneTypes)  // As not youngest cohort otherwise
 						new_settled_biomass = 0.0;
 					else {
 						new_settled_biomass = Get_Invert_Settlers(bm, species, cohort, wclayer, stock_id, do_debug, llogfp);

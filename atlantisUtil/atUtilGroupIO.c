@@ -587,6 +587,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 			// Needed for generalised demography call
 			FunctGroupArray[i].scaled_FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 1.0);
+			FunctGroupArray[i].AGEnewden = Util_Alloc_Init_3D_Double(ncells, nlayer, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
+			FunctGroupArray[i].agingVERT = Util_Alloc_Init_3D_Double(3, nstock, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
 			
 			/* Initialise invertebrate cohort sizes */
 			FunctGroupArray[i].INVpopratio = Util_Alloc_Init_2D_Double(FunctGroupArray[i].numCohorts, FunctGroupArray[i].numCohorts, 1.0/((double)FunctGroupArray[i].numCohorts));
