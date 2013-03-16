@@ -612,7 +612,7 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 		if(EMBRYO[species].next_age > sp_check_day2)
 			EMBRYO[species].next_age = sp_check_day2;
 
-		fprintf(llogfp,"%s dem setting next_spawn to %d\n", FunctGroupArray[species].groupCode, EMBRYO[species].next_spawn, sp_check_day1);
+		fprintf(llogfp,"%s dem setting next_spawn to %d, sp_check_day1: %d\n", FunctGroupArray[species].groupCode, EMBRYO[species].next_spawn, sp_check_day1);
 
 	}
 
