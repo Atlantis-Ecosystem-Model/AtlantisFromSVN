@@ -3765,7 +3765,7 @@ extern int noudunits;
 void freeMSEBoxModel(MSEBoxModel *bm);
 void freeMSEBoxModelGeom(MSEBoxModel *bm);
 void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm, FILE *llogfp);
-void readBoxGeom(FILE *fp, Box *b);
+void readBoxGeom(FILE *fp, char *name, Box *b);
 void readMSEBoxModelGeom(char *name, MSEBoxModel *bm);
 void readFaceGeom(FILE *fp, Face *f);
 void writeBoxGeom(FILE *fp, Box *b);
