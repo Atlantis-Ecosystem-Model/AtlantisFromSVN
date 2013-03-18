@@ -542,13 +542,14 @@ int main(int argc, char *argv[]) {
  */
 void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	double cellvol;
-	int ij, traceid, den, rn, sn, fgIndex;
+	int ij, traceid, den, rn, sn, fgIndex, i;
 	int fid, fid2, fid3, fid4, fid5, b, k, totname, totnz;
 	long n = 0;
 	char *progname = argv[0];
 	char endname[] = ".nc";
 	char *pdest;
 	char tempStr[100];
+	char commands[STRLEN];
 
 	logfp = NULL;
 	haltfp = NULL;
@@ -572,6 +573,14 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		Util_Usage();
 
 	}
+
+	/* Prep the command line string to write out to the log file once its created */
+	(void) sprintf(commands, "%s", argv[0]);
+	for (i = 1; i < argc-1; i++) {
+		(void) sprintf(commands, "%s %s", commands, argv[i]);
+	}
+	(void) sprintf(commands, "%s %s",commands, argv[argc-1]);
+
 	strcpy(bm->destFolder, "");
 	while (--argc > 0) {
 		if ((*++argv)[0] == '-') {
@@ -756,6 +765,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Create log file */
 	if (!logfp)
 		logfp = initLogFile(bm);
+
+	fprintf(logfp, "%s\n",commands);
 
 	/* Create halt file */
 	initHaltFile(bm);
