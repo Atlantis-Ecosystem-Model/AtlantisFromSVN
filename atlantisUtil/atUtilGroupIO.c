@@ -828,6 +828,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 	int i;
 
+	if(verbose > 0)
+		printf("Free Functional Group memory\n");
+
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
 			i_free1d(FunctGroupArray[i].structNTracers);
@@ -855,6 +858,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			free1d(FunctGroupArray[i].transDR);
 			//free(FunctGroupArray[i].invertProps);
 		}
+		
 		i_free1d(FunctGroupArray[i].CaughtByFisheryTracers);
 		i_free1d(FunctGroupArray[i].DiscardedByFisheryTracers);
 
@@ -908,6 +912,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			free3d(FunctGroupArray[i].pSPEat);
 			free2d(FunctGroupArray[i].INVpopratio);
 			free2d(FunctGroupArray[i].tempINVpopratio);
+			free3d(FunctGroupArray[i].AGEnewden);
 
 			break;
 		case BIOMASS:

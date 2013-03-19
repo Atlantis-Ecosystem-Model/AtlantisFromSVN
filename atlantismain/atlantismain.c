@@ -478,7 +478,6 @@ int main(int argc, char *argv[]) {
 	bm.nt = 0;
 
 
-
 	/* First check to see if can continue run or need to come to premature stop.
 	 To do this check to see if can open dummy halt file in current directory */
 	if ((haltfp = Util_fopen(&bm, "delete_to_halt_run", "r")) == NULL) {

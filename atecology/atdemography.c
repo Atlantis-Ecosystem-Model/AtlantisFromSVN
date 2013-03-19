@@ -249,20 +249,23 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 				if (overall_checkday == (sp_checkday + 2)) {
 					/* Update latest_in_larval_queue */
 
-					fprintf(llogfp,"Doing larval queue update for %s - was %d ", FunctGroupArray[species].groupCode, EMBRYO[species].latest_in_larval_queue);
+					if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
+				
+						fprintf(llogfp,"Doing larval queue update for %s - was %d ", FunctGroupArray[species].groupCode, EMBRYO[species].latest_in_larval_queue);
+	
+						EMBRYO[species].latest_in_larval_queue++;
 
-					EMBRYO[species].latest_in_larval_queue++;
+						fprintf(llogfp," and is now %d\n", EMBRYO[species].latest_in_larval_queue);
 
-					fprintf(llogfp," and is now %d\n", EMBRYO[species].latest_in_larval_queue);
+						if( EMBRYO[species].latest_in_larval_queue >= (EMBRYO[species].num_in_larval_queue + 1 ) ){
+							fprintf(llogfp,"Doing realloc for %s in demography code - num_in_queue %d, latest_added %d\n", FunctGroupArray[species].groupCode, EMBRYO[species].num_in_larval_queue, EMBRYO[species].latest_in_larval_queue);
 
-					if( EMBRYO[species].latest_in_larval_queue >= (EMBRYO[species].num_in_larval_queue + 1 ) ){
-						fprintf(llogfp,"Doing realloc for %s in demography code - num_in_queue %d, latest_added %d\n", FunctGroupArray[species].groupCode, EMBRYO[species].num_in_larval_queue, EMBRYO[species].latest_in_larval_queue);
-
-						newdim = EMBRYO[species].latest_in_larval_queue + 1;
-						olddim = EMBRYO[species].num_in_larval_queue;
-						nstk = FunctGroupArray[species].speciesParams[numstock_id];
-						EMBRYO[species].Larvae = Util_ReAlloc_3D_Double(newdim, olddim, sp_numGeneTypes, sp_numGeneTypes, nstk, nstk, EMBRYO[species].Larvae, 0.0);
-						EMBRYO[species].num_in_larval_queue = newdim;
+							newdim = EMBRYO[species].latest_in_larval_queue + 1;
+							olddim = EMBRYO[species].num_in_larval_queue;
+							nstk = FunctGroupArray[species].speciesParams[numstock_id];
+							EMBRYO[species].Larvae = Util_ReAlloc_3D_Double(newdim, olddim, sp_numGeneTypes, sp_numGeneTypes, nstk, nstk, EMBRYO[species].Larvae, 0.0);
+							EMBRYO[species].num_in_larval_queue = newdim;
+						}
 					}
 
 					qid = EMBRYO[species].latest_in_larval_queue;
@@ -611,9 +614,6 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 			EMBRYO[species].next_spawn = sp_check_day1;
 		if(EMBRYO[species].next_age > sp_check_day2)
 			EMBRYO[species].next_age = sp_check_day2;
-
-		fprintf(llogfp,"%s dem setting next_spawn to %d, sp_check_day1: %d\n", FunctGroupArray[species].groupCode, EMBRYO[species].next_spawn, sp_check_day1);
-
 	}
 
 	if (bm->dayt == (sp_check_day1 - 2)) {
@@ -629,11 +629,7 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 				}
 			}
 
-			printf("Decrementing larval queue for %s ", FunctGroupArray[species].groupCode);
-
 			EMBRYO[species].latest_in_larval_queue--;
-
-			printf(" now %d\n", EMBRYO[species].latest_in_larval_queue);
 
 			if( EMBRYO[species].latest_in_larval_queue < 0 ) {
 				warn("Negative queue size (%d) for %s doesn't make sense, unless incrementing before next addition\n",
@@ -642,7 +638,6 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 
 		}
 	}
-
 
 	return;
 }
@@ -948,9 +943,9 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 	double enviro_scalar = 1.0;
 	double pHscalar = 1.0;
 	double Tscalar = 1.0;
+	int pHsensitive_sp = (int) (FunctGroupArray[species].speciesParams[flagfecundsensitive_id]);
 
 	/* pH contribution */
-	int pHsensitive_sp = (int) (FunctGroupArray[species].speciesParams[flagfecundsensitive_id]);
 	if(pHsensitive_sp){
 		// Inverse as assume declines as pH drops but that pHCorr will
 		// be higher for vertebrates as their availability to predators
@@ -1724,9 +1719,6 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 	else
 		sp_recruitRange = bm->recruitRangeFlat;
 
-	if (verbose > 1)
-		printf("Updating age distribution\n");
-
 	if ((int) (sp_AgeClassSize) == 0)
 		classize = 1;
 	else
@@ -1941,9 +1933,6 @@ void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend
 
 	int cohort, k, classize, maxstock_id, i, ij, diff, relk, s_id, b, sp_recruitpeak;
 	double totsum, totksum, maxvalue, sp_recruitRange, sp_AgeClassSize;
-
-	if (verbose > 1)
-		printf("Updating recage distribution for %s\n", FunctGroupArray[sp].groupCode);
 
 	sp_AgeClassSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
 	maxstock_id = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
@@ -3095,7 +3084,6 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 	int sp, ij, k, n, pid;
 	double biomass;
 	int pred;
-
 
 //	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 //		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {

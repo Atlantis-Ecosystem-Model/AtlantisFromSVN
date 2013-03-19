@@ -170,6 +170,9 @@ void Calculate_Box_Light(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	/* Available irradiance (PAR) - level available from Griffiths et al ice algal model */
 	pBox->swr = intensity * Io;
 
+	if (verbose > 0)
+		printf("Calculating light\n");
+
 	return;
 }
 
