@@ -138,6 +138,9 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	double Tcorr = 0;
 	double current_corr = 0;
 
+	if (verbose > 0)
+		printf("Doing param Q10\n");
+
 	/* get the temperature at this depth */
 	Properties_At_Depth(bm, pBox, dayt, numwclayer, cdepth, clayer, midpoint, flagmodel, llogfp);
 

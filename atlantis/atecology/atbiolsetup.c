@@ -1832,10 +1832,16 @@ void Ecology_Free(MSEBoxModel *bm) {
 	free2d(roc);
 	free3d(shiftVERT);
 
+	if (verbose > 0)
+		printf("freeing salt and pH change arrays\n");
+
 	if(bm->flagsaltchange)
 		free2d(Schange);
 	if(bm->flagpHchange)
 		free2d(PHchange);
+
+	if (verbose > 0)
+		printf("freeing tracker arrays\n");
 
 	i_free1d(shiftVERTON);
 	free1d(sizeMinMax);
@@ -1848,14 +1854,23 @@ void Ecology_Free(MSEBoxModel *bm) {
 	free2d(tempdistrib);
 	free2d(totden);
 
+	if (verbose > 0)
+		printf("freeing tot arrays\n");
+
 	free3d(totrecruit);
 	free1d(tot_SSB);
 	free2d(tot_yoy);
 	if(Vchange_max_num > 0)
 		free3d(Vchange);
 
+	if(verbose > 0)
+		printf("Free variable info\n");
+
 	c_free2d(Varname);
 	c_free2d(DiagVarname);
+
+	if(verbose > 0)
+		printf("Free coastal degradation and invader arrays\n");
 
 	free1d(Box_degradedi);
 
@@ -1863,6 +1878,9 @@ void Ecology_Free(MSEBoxModel *bm) {
 		free2d(bm->InvadeArray);
 	free5d(LinearMortChange);
 	i_free3d(numMortChanges);
+
+	if(verbose > 1)
+		printf("Free diet info\n");
 
 	free4d(spPreyAvail);
 
@@ -1885,30 +1903,38 @@ void Ecology_Free(MSEBoxModel *bm) {
 void Free_Migration(MSEBoxModel *bm) {
 	int sp;
 
+	if(verbose > 0)
+		printf("Free Migration info\n");
+
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		free1d(MIGRATION[sp].aging);
-		i_free2d(MIGRATION[sp].EndDay);
-		i_free2d(MIGRATION[sp].StartDay);
-		i_free2d(MIGRATION[sp].Leave_Now);
-		i_free2d(MIGRATION[sp].Return_Now);
-		i_free2d(MIGRATION[sp].Period);
-		i_free2d(MIGRATION[sp].returnstock);
-		free2d(MIGRATION[sp].mortality);
-		free2d(MIGRATION[sp].growth);
+		if (FunctGroupArray[sp].sp_geo_move == TRUE) {
+			if(FunctGroupArray[sp].speciesParams[num_migrate_id]){
 
-		free2d(MIGRATION[sp].prop_mig);
-		free1d(MIGRATION[sp].totprop_mig);
-		free2d(MIGRATION[sp].recruit);
+				free1d(MIGRATION[sp].aging);
+				i_free2d(MIGRATION[sp].EndDay);
+				i_free2d(MIGRATION[sp].StartDay);
+				i_free2d(MIGRATION[sp].Leave_Now);
+				i_free2d(MIGRATION[sp].Return_Now);
+				i_free2d(MIGRATION[sp].Period);
+				i_free2d(MIGRATION[sp].returnstock);
+				free2d(MIGRATION[sp].mortality);
+				free2d(MIGRATION[sp].growth);
 
-		free2d(MIGRATION[sp].DEN);
-		free2d(MIGRATION[sp].SN);
-		free2d(MIGRATION[sp].RN);
+				free2d(MIGRATION[sp].prop_mig);
+				free1d(MIGRATION[sp].totprop_mig);
+				free2d(MIGRATION[sp].recruit);
 
-		free3d(MIGRATION[sp].Box);
+				free2d(MIGRATION[sp].DEN);
+				free2d(MIGRATION[sp].SN);
+				free2d(MIGRATION[sp].RN);
 
-		free2d(MIGRATION[sp].InitDEN);
-		free2d(MIGRATION[sp].InitSN);
-		free2d(MIGRATION[sp].InitRN);
+				free3d(MIGRATION[sp].Box);
+
+				free2d(MIGRATION[sp].InitDEN);
+				free2d(MIGRATION[sp].InitSN);
+				free2d(MIGRATION[sp].InitRN);
+			}
+		}
 
 	}
 
@@ -1924,21 +1950,25 @@ void Free_Migration(MSEBoxModel *bm) {
 void Free_Embryo(MSEBoxModel *bm) {
 	int sp;
 
+	if(verbose > 0)
+		printf("Free Embryo info\n");
+
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		i_free2d(EMBRYO[sp].Age_Now);
-		i_free2d(EMBRYO[sp].Spawn_Now);
-		i_free2d(EMBRYO[sp].EndDay);
-		i_free2d(EMBRYO[sp].StartDay);
-		free1d(EMBRYO[sp].RecruitPeriod);
+		if ((FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS)) {
+			i_free2d(EMBRYO[sp].Age_Now);
+			i_free2d(EMBRYO[sp].Spawn_Now);
+			i_free2d(EMBRYO[sp].EndDay);
+			i_free2d(EMBRYO[sp].StartDay);
+			free1d(EMBRYO[sp].RecruitPeriod);
 
-		free1d(EMBRYO[sp].BulkRecruits);
-		free1d(EMBRYO[sp].TotSpawn);
-		free1d(EMBRYO[sp].IndSpawn);
-		free1d(EMBRYO[sp].recruitSPden);
+			free1d(EMBRYO[sp].BulkRecruits);
+			free1d(EMBRYO[sp].TotSpawn);
+			free1d(EMBRYO[sp].IndSpawn);
+			free1d(EMBRYO[sp].recruitSPden);
 
-		free3d(EMBRYO[sp].Larvae);
-		free4d(EMBRYO[sp].num_recruits);
-
+			free3d(EMBRYO[sp].Larvae);
+			free4d(EMBRYO[sp].num_recruits);
+		}
 	}
 
 	free(EMBRYO);
@@ -2075,6 +2105,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	recover_help = Util_Alloc_Init_2D_Int(2, bm->K_num_tot_sp, 0);
 	recover_help_set = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
 
+	recVERTpopratio = (double ***)d_alloc3d(bm->maxspage, bm->K_num_tot_sp, nstock);
 	bm->regID = Util_Alloc_Init_1D_Int(bm->nbox, 0);
 	bm->reg_prop = Util_Alloc_Init_2D_Double(bm->K_num_reg, ntotsp + 1, 0.0);
 	roc = Util_Alloc_Init_2D_Double(ncohorts, ncells, 0.0);
@@ -2324,6 +2355,9 @@ static void Setup_Invade(MSEBoxModel *bm) {
  */
 static void Free_HomeRange_Structures(MSEBoxModel *bm) {
 	int sp, b;
+
+	if(verbose > 0)
+		printf("Free Home Range info\n");
 
 	/* Free home range related counters */
 	for (b = 0; b < bm->nbox; b++) {

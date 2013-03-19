@@ -275,6 +275,9 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	int totout = bm->K_num_tot_sp + 2; // Extra entries for remineralisation and final flux
 	int totfluxout = bm->K_num_tot_sp + num_nut_flux_id; // Extra entries for nutrient fluxes
 
+	if (verbose > 1)
+		printf("Doing Box_Bio_Process\n");
+
 	/** Allocate memory to store all of the box layer information */
 	boxLayerInfo->NutsProd = Util_Alloc_Init_2D_Long_Double(K_num_global_nonliving, epi_id, 0.0);
 	boxLayerInfo->NutsProdGlobal = Util_Alloc_Init_3D_Long_Double(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
@@ -584,6 +587,9 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 	free1d(boxLayerInfo->localDiagTracers);
 	free1d(boxLayerInfo->localFishFlux);
 	free1d(boxLayerInfo->localFishTracers);
+
+	if(verbose > 0)
+		printf("Free debug info\n");
 
 	free3d(boxLayerInfo->DebugInfo);
 	free3d(boxLayerInfo->DebugFluxInfo);
