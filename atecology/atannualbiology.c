@@ -534,7 +534,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 								for (j = 0; j < maxstock; j++){
 									adults_spawning[j] += FunctGroupArray[sp].scaled_FSPB[basecohort] * (MIGRATION[sp].InitDEN[cohort][mid] / maxstock);
 
-									fprintf(llogfp,"%s-%d stock: %d, adults_spawning: %e, scaled_FSPB: %e, KMIG_den: %e, maxstock: %d\n", 
+									fprintf(llogfp,"%s-%d stock: %d, adults_spawning: %e, scaled_FSPB: %e, KMIG_den: %e, maxstock: %e\n",
 										FunctGroupArray[sp].groupCode, cohort, j, adults_spawning[j], FunctGroupArray[sp].scaled_FSPB[basecohort], MIGRATION[sp].InitDEN[cohort][mid], maxstock);
 
 								}
