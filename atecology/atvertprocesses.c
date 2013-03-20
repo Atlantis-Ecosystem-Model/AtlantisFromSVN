@@ -606,13 +606,24 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, double SN, 
 
 							if (!(_finite(eatthis))) {
 								printf(
-										"Time: %e, box-%d-%d %s-%d eating %e %s-%d (pEAT: %e, pSTOCK: %e, refuge_status: %e, sn: %e, rn: %e, den: %e, vol: %e, small: %e\n",
+									"Time: %e, box-%d-%d %s-%d eating %e %s-%d (pEAT: %e, pSTOCK: %e, refuge_status: %e, sn: %e, rn: %e, den: %e, vol: %e, small: %e, step1: %e)\n",
 										bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrtstage, eatthis,
 										FunctGroupArray[prey].groupCode, preyage, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage],
 										pSTOCK[prey][preystock][preyage], bm->refuge_status[prey][boxin][preyage], SP[prey][preychrt][SN_id],
-										SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id], bm->cell_vol, (double) small_num);
+										SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id], bm->cell_vol, (double) small_num, step1);
 							}
 							assert((_finite(eatthis)));
+
+							/*
+							if(guildcase == 0){
+								fprintf(llogfp,
+									"Time: %e, box-%d-%d %s-%d eating %e %s-%d (pEAT: %e, pSTOCK: %e, refuge_status: %e, sn: %e, rn: %e, den: %e, vol: %e, small: %e, step1: %e)\n",
+										bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrtstage, eatthis,
+										FunctGroupArray[prey].groupCode, preyage, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage],
+										pSTOCK[prey][preystock][preyage], bm->refuge_status[prey][boxin][preyage], SP[prey][preychrt][SN_id],
+										SP[prey][preychrt][RN_id], SP[prey][preychrt][DEN_id], bm->cell_vol, (double) small_num, step1);
+							}
+							*/
 
 							initeatthis = eatthis;
 
@@ -626,6 +637,13 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, double SN, 
 							FunctGroupArray[prey].preyEaten[preychrt][wc_id] += step1;
 							bm->calcMnumPerPred[prey][guildcase][current_id] += step1;
 							bm->calcTrackedMort[prey][preychrt][preystock][ongoing_id] += (step1 * bm->dt);
+
+							/**
+							if(FunctGroupArray[guildcase].groupCode == 0){
+								fprintf(llogfp,"guildcase %s-%d eating %s-%d hab: %d preyEaten: %e grazeinfo: %e\n", FunctGroupArray[guildcase].groupCode, chrt, FunctGroupArray[prey].groupCode, preychrt, wc_id, FunctGroupArray[prey].preyEaten[preychrt][wc_id], step1);
+								fprintf(llogfp,"grazedfish: %e, ratio: %e, cell_vol: %e, preySN: %e, preyRN: %e\n", grazedfish, ratio, bm->cell_vol, SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id]);
+							}
+							**/
 
 							/**/
 							if (!(_finite(FunctGroupArray[prey].preyEaten[preychrt][wc_id]))) {
@@ -939,6 +957,9 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 						if (FunctGroupArray[sp].isVertebrate == FALSE) {
 							FunctGroupArray[sp].preyEaten[0][habitat] += GRAZEinfo[sp][habitat];
 							FunctGroupArray[sp].preyEatenGlobal[0][level_id][habitat] += GRAZEinfo[sp][habitat];
+
+							//fprintf(llogfp,"guildcase %s-%d eating %s habitat: %d preyEaten: %e grazeinfo: %e\n", FunctGroupArray[guildcase].groupCode, cohort, FunctGroupArray[sp].groupCode, habitat, FunctGroupArray[sp].preyEaten[0][habitat], GRAZEinfo[sp][habitat]);
+
 						}
 						biomass_correction = Get_Biomass_Correction(bm, sp, level_id);
 						bm->calcMnumPerPred[sp][guildcase][current_id] += (GRAZEinfo[sp][habitat] * biomass_correction);

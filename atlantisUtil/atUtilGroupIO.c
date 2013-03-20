@@ -573,7 +573,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		case AGE_STRUCTURED:
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, 2, 0.0);
 			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(3, bm->K_num_tot_sp, 1, 0.0);
-			FunctGroupArray[i].FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
 			//TODO: Should really only allocate this is we are scaling - not really used yet?
 			FunctGroupArray[i].scaled_FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
 			FunctGroupArray[i].AGEnewden = Util_Alloc_Init_3D_Double(ncells, nlayer, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);

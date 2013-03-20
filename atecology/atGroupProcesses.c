@@ -713,6 +713,8 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 					/* Update the amount of the prey eaten so that groups biomass will reflect how much of it has been eaten */
 					FunctGroupArray[sp].preyEaten[0][hab] += GRAZEinfo[sp][hab];
 
+					//fprintf(llogfp,"guildcase %s eating %s hab: %d preyEaten: %e grazeinfo: %e\n", FunctGroupArray[guild].groupCode, FunctGroupArray[sp].groupCode, hab, FunctGroupArray[sp].preyEaten[0][hab], GRAZEinfo[sp][hab]);
+
 					biomass_correction = Get_Biomass_Correction(bm, sp, habitatType);
 
 					bm->calcMnumPerPred[sp][guild][current_id] += (GRAZEinfo[sp][hab] * biomass_correction);
@@ -865,6 +867,8 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
 					for (hab = wc_id; hab <= epi_id; hab++) {
 						FunctGroupArray[sp].preyEaten[0][hab] += GRAZEinfo[sp][hab] * DFscale;
+
+						//fprintf(llogfp,"guildcase %s eating %s hab: %d preyEaten: %e grazeinfo: %e, DFscale: %e\n", FunctGroupArray[guild].groupCode, FunctGroupArray[sp].groupCode, hab, FunctGroupArray[sp].preyEaten[0][hab], GRAZEinfo[sp][hab], DFscale);
 
 						biomass_correction = Get_Biomass_Correction(bm, sp, habitatType);
 						bm->calcMnumPerPred[sp][guild][current_id] += (GRAZEinfo[sp][hab] * DFscale * biomass_correction);
@@ -1231,6 +1235,8 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 				for (hab = wc_id; hab <= epi_id; hab++) {
 					FunctGroupArray[sp].preyEaten[cohort][hab] += GRAZEinfo[sp][hab];
 
+					//fprintf(llogfp,"guildcase %s eating %s-%d hab: %d preyEaten: %e grazeinfo: %e\n", FunctGroupArray[guild].groupCode, FunctGroupArray[sp].groupCode, cohort, hab, FunctGroupArray[sp].preyEaten[0][hab], GRAZEinfo[sp][hab]);
+
 					biomass_correction = Get_Biomass_Correction(bm, sp, habitatType);
 					bm->calcMnumPerPred[sp][guild][current_id] += (GRAZEinfo[sp][hab] * biomass_correction);
 					bm->calcTrackedMort[sp][0][0][ongoing_id] += (GRAZEinfo[sp][hab] * biomass_correction * bm->dt);
@@ -1363,6 +1369,8 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 						FunctGroupArray[sp].preyEaten[0][hab] += GRAZEinfo[sp][hab];
 						FunctGroupArray[sp].preyEatenGlobal[0][epi_id][hab] += GRAZEinfo[sp][hab];
 
+						//fprintf(llogfp,"guildcase %s eating %s hab: %d preyEaten: %e grazeinfo: %e\n", FunctGroupArray[guild].groupCode, FunctGroupArray[sp].groupCode, hab, FunctGroupArray[sp].preyEaten[0][hab], GRAZEinfo[sp][hab]);
+
 						biomass_correction = Get_Biomass_Correction(bm, sp, habitatType);
 						bm->calcMnumPerPred[sp][guild][current_id] += (GRAZEinfo[sp][hab] * biomass_correction);
 						bm->calcTrackedMort[sp][0][0][ongoing_id] += (GRAZEinfo[sp][hab] * biomass_correction * bm->dt);
@@ -1374,6 +1382,9 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 				b += GRAZEinfo[sp][wc_id];
 				FunctGroupArray[sp].preyEaten[0][sed_id] += GRAZEinfo[sp][wc_id];
 				FunctGroupArray[sp].preyEatenGlobal[0][epi_id][sed_id] += GRAZEinfo[sp][wc_id];
+
+				//fprintf(llogfp,"guildcase %s eating %s hab: %d preyEaten: %e grazeinfo: %e\n", FunctGroupArray[guild].groupCode, FunctGroupArray[sp].groupCode, hab, FunctGroupArray[sp].preyEaten[0][sed_id], GRAZEinfo[sp][wc_id]);
+
 			}
 		}
 
