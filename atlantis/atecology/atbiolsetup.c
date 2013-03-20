@@ -930,7 +930,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	Setup_Change_Indicies(bm, bm->tsFSPBChange, FSPB_scale_id);
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].isVertebrate == TRUE){
-			for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
+			for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
 				FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort];
 				FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort];
 				FunctGroupArray[sp].scaled_FSPB[cohort] = FunctGroupArray[sp].FSPB[cohort];
@@ -1781,7 +1781,7 @@ void Ecology_Free(MSEBoxModel *bm) {
 	Tracer_Array_Free(bm);
 	Epi_Tracer_Array_Free(bm);
 
-	printf("Freeing the home range structures */");
+	printf("Freeing the home range structures\n");
 	Free_HomeRange_Structures(bm);
 
 	i_free1d(Fluxflag);
@@ -2677,6 +2677,9 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 						if (prey_avail > 0 && FunctGroupArray[preyGuildID].speciesParams[p_split_id] == 0)
 							prey_avail = bm->pSPageeat[predatorGuildID][cohort][preyGuildID];
 					}
+
+					if(prey_avail > 1.0)
+						prey_avail = 1.0;
 
 					spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat] = prey_avail;
 

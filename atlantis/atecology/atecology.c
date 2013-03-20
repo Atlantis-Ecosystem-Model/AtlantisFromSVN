@@ -853,11 +853,11 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 								- FunctGroupArray[guild].mortality[cohort] - FunctGroupArray[guild].dead[cohort] - grazeEaten;
 
 						if( guild == bm->which_check ){
-						fprintf(llogfp,"day: %f box%d-%d, %s-%d flux: %e, grow: %e, mort: %e, dead: %e, eaten: %Lf\n",
+						fprintf(llogfp,"day: %f box%d-%d, %s-%d flux: %e, grow: %e, mort: %e, dead: %e, eaten: %e, (preyEaten: %e)\n",
 							bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, 
 							boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]], 
 							FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].mortality[cohort], 
-							FunctGroupArray[guild].dead[cohort], grazeEaten);
+							FunctGroupArray[guild].dead[cohort], grazeEaten, FunctGroupArray[guild].preyEaten[0][habitat_type]);
 						}
 
 						/* Do an add to take into account the cohorts */
@@ -908,6 +908,14 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 						boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[0]] = FunctGroupArray[guild].growth[0]
 								- FunctGroupArray[guild].lysis[0] - FunctGroupArray[guild].mortality[0] - dead
 								- FunctGroupArray[guild].preyEaten[0][habitat_type];
+
+						/**
+						fprintf(llogfp,"day: %f box%d-%d, %s flux: %e, grow: %e, lysis: %e,mort: %e, dead: %e, eaten: %e\n",
+							bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, 
+							boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]], 
+							FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].lysis[0], FunctGroupArray[guild].mortality[cohort], 
+							FunctGroupArray[guild].dead[cohort], FunctGroupArray[guild].preyEaten[0][habitat_type]);
+						**/
 
 						boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] = FunctGroupArray[guild].growth[0];
 						boxLayerInfo->DebugFluxInfo[guild][WC][loss_id] = FunctGroupArray[guild].mortality[0]

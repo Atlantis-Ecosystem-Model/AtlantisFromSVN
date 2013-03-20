@@ -319,6 +319,10 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 						for(i = 0; i < FunctGroupArray[sp].numGeneTypes; i++){
 							totrec += EMBRYO[sp].Larvae[k][i][qid];
 							totrecold += EMBRYO[sp].Larvae[k][i][expect_id];
+
+							fprintf(llogfp,"%s stock %d, gene: %d, VERTembryo: %e, VERTembryoOld: %e\n", 
+								FunctGroupArray[sp].groupCode, k, i, EMBRYO[sp].Larvae[k][i][qid], EMBRYO[sp].Larvae[k][i][expect_id]);
+
 						}
 					}
 

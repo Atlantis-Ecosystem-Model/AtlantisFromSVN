@@ -13,7 +13,7 @@
 
  21/9/2004 Created atprocess.c from mseecomproc.c. And renamed
  FSL, FSO, FSF, FST and FSG to generic names so apply to
- other models/generic case.
+ other models/genericf case.
  FSL -> FDC  (Ling -> Demersal_DC_Fish)
  FSO -> FDO  (Orange_Roughy -> Demersal_O_Fish)
  FSF -> FDB  (Flathead -> Demersal_B_Fish)
@@ -771,6 +771,15 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 				code, cohort, tot_prey, living_prey, plant_prey, labdet, refdet, spGRAZEinfo[availfish_id][wc_id], spGRAZEinfo[availcatch_id][wc_id],
 				FunctGroupArray[sp_id].GrazeLive[cohort], FunctGroupArray[sp_id].CLEAR[cohort]);
 	}
+
+	/*
+	if(sp_id == 0){
+		fprintf( llogfp,
+			"Eat outcomes: sp_id = %s:%d, tot_prey = %.20Le, living_prey = %.20Le, plant_prey = %.20Le, labdet = %.20Le, refdet = %.20Le, spGRAZEinfo[availfish_id][wc_id] = %.20e, spGRAZEinfo[availcatch_id][wc_id] = %.20e, GrazeLive = %.20Le, CLEAR = %.20e\n",
+			code, cohort, tot_prey, living_prey, plant_prey, labdet, refdet, spGRAZEinfo[availfish_id][wc_id], spGRAZEinfo[availcatch_id][wc_id],
+			FunctGroupArray[sp_id].GrazeLive[cohort], FunctGroupArray[sp_id].CLEAR[cohort]);
+	}
+	*/
 
 	return;
 

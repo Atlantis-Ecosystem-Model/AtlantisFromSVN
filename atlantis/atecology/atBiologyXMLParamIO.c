@@ -414,11 +414,9 @@ static void Read_Vert_FSPBXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 				quit("Error: Unable to find parameter SpawningProportion/%s in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
 			}
 
-			for (b = 0; b < FunctGroupArray[guild].numCohorts; b++) {
-				for (ngene = 0; ngene < FunctGroupArray[guild].numGeneTypes; ngene++) {
-					cohort = b * ngene;
-					FunctGroupArray[guild].FSPB[cohort] = values[b];
-				}
+			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				b = floor(cohort / FunctGroupArray[guild].numGeneTypes); 
+				FunctGroupArray[guild].FSPB[cohort] = values[b];
 			}
 			free(values);
 		}
@@ -1427,6 +1425,7 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 	xmlNodePtr attributeGroupNode;
 	int sp = 0, cohort = 0, stage = 0, b = 0, qid = 0, age_mat = 0, spmigrate = 0;
 	int done_it = 0;
+	double ngenes = 0;
 
 	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Migration");
 	if (attributeGroupNode == NULL)
@@ -1512,7 +1511,8 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 		done_it = 0;
 		spmigrate = (int) (FunctGroupArray[sp].speciesParams[num_migrate_id]);
 		age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
-
+		ngenes = (double) (FunctGroupArray[sp].numGeneTypes);
+ 
 		for (b = 0; b < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; b++) {
 			cohort = floor (b / FunctGroupArray[sp].numGeneTypes);
 			done_it = 0;
@@ -1544,9 +1544,9 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 				}
 
 				if (spmigrate && (MIGRATION[sp].StartDay[stage][qid] > MIGRATION[sp].EndDay[stage][qid])) {
-					MIGRATION[sp].SN[b][qid] = MIGRATION[sp].InitSN[b][qid];
-					MIGRATION[sp].RN[b][qid] = MIGRATION[sp].InitRN[b][qid];
-					MIGRATION[sp].DEN[b][qid] = MIGRATION[sp].InitDEN[b][qid];
+					MIGRATION[sp].SN[b][qid] = MIGRATION[sp].InitSN[cohort][qid] / ngenes;
+					MIGRATION[sp].RN[b][qid] = MIGRATION[sp].InitRN[cohort][qid] / ngenes;
+					MIGRATION[sp].DEN[b][qid] = MIGRATION[sp].InitDEN[cohort][qid] / ngenes;
 
 					if (bm->debug && (bm->which_check == sp)) {
 						fprintf(llogfp, "%s-%d added %e (SN: %e RN: %e) to Migration array %d\n", FunctGroupArray[sp].groupCode, b,
@@ -1555,12 +1555,12 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 
 					done_it++;
 
-				} else if ((MIGRATION[sp].InitDEN[b][qid] > 0) && (MIGRATION[sp].StartDay[stage][qid] <= MIGRATION[sp].EndDay[stage][qid])) {
+				} else if ((MIGRATION[sp].InitDEN[cohort][qid] > 0) && (MIGRATION[sp].StartDay[stage][qid] <= MIGRATION[sp].EndDay[stage][qid])) {
 					warn("%s-%d had %e migrants in KMIG array but its migration (%d) dates (T: %d R: %d) say that it shouldn't be away at the start of the model run\n",
-							FunctGroupArray[sp].groupCode, b, MIGRATION[sp].InitDEN[b][qid], qid, MIGRATION[sp].StartDay[stage][qid], MIGRATION[sp].EndDay[stage][qid]);
+							FunctGroupArray[sp].groupCode, b, MIGRATION[sp].InitDEN[cohort][qid], qid, MIGRATION[sp].StartDay[stage][qid], MIGRATION[sp].EndDay[stage][qid]);
 					fprintf(llogfp,
 							"%s-%d had %e migrants in KMIG array but its migration (%d) dates (T: %d R: %d) say that it shouldn't be away at the start of the model run\n",
-							FunctGroupArray[sp].groupCode, b, MIGRATION[sp].InitDEN[b][qid], qid, MIGRATION[sp].StartDay[stage][qid], MIGRATION[sp].EndDay[stage][qid]);
+							FunctGroupArray[sp].groupCode, b, MIGRATION[sp].InitDEN[cohort][qid], qid, MIGRATION[sp].StartDay[stage][qid], MIGRATION[sp].EndDay[stage][qid]);
 				}
 			}
 		}
@@ -1973,7 +1973,7 @@ static void Read_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 
 	double numsec = 86400.0; /* number of seconds in a day */
 	double *values = 0;
-	int guild, b;
+	int guild, b, cohort, ngene;
 	xmlNodePtr attributeNode;
 
 	if (verbose)
@@ -1992,9 +1992,10 @@ static void Read_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 				quit("Error: Unable to find parameter 'Diet/ClearanceRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
 			}
 
-			for (b = 0; b < FunctGroupArray[guild].numCohorts; b++) {
-				FunctGroupArray[guild].SP_C[b] = values[b] / numsec;
-				FunctGroupArray[guild].SP_C_per_day[b] = values[b];
+			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				b = floor(cohort / FunctGroupArray[guild].numGeneTypes); 
+				FunctGroupArray[guild].SP_C[cohort] = values[b] / numsec;
+				FunctGroupArray[guild].SP_C_per_day[cohort] = values[b];
 			}
 			free(values);
 		}
@@ -2008,7 +2009,7 @@ static void Read_Invert_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xml
 
 	double numsec = 86400.0; /* number of seconds in a day */
 	double *values = 0;
-	int guild, b;
+	int guild, b, cohort, ngene;
 	xmlNodePtr attributeNode;
 
 	if (verbose)
@@ -2028,9 +2029,10 @@ static void Read_Invert_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xml
 					quit("Error: Unable to find parameter 'Diet/InvertebrateClearanceRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
 				}
 
-				for (b = 0; b < FunctGroupArray[guild].numCohorts; b++) {
-					FunctGroupArray[guild].C_T15[b] = values[b] / numsec;
-					FunctGroupArray[guild].C_T15_per_day[b] = values[b];
+				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+					b = floor(cohort / FunctGroupArray[guild].numGeneTypes); 
+					FunctGroupArray[guild].C_T15[cohort] = values[b] / numsec;
+					FunctGroupArray[guild].C_T15_per_day[cohort] = values[b];
 				}
 				free(values);
 			}
@@ -2045,7 +2047,7 @@ static void Read_Invert_Growth_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNod
 
 	double numsec = 86400.0; /* number of seconds in a day */
 	double *values = 0;
-	int guild, b;
+	int guild, b, cohort, ngene;
 	xmlNodePtr attributeNode;
 
 	if (verbose)
@@ -2066,9 +2068,10 @@ static void Read_Invert_Growth_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNod
 					quit("Error: Unable to find parameter 'Diet/InvertebrateGrowthRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
 				}
 
-				for (b = 0; b < FunctGroupArray[guild].numCohorts; b++) {
-					FunctGroupArray[guild].mum_T15[b] = values[b] / numsec;
-					FunctGroupArray[guild].mum_T15_per_day[b] = values[b];
+				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+					b = floor(cohort / FunctGroupArray[guild].numGeneTypes); 
+					FunctGroupArray[guild].mum_T15[cohort] = values[b] / numsec;
+					FunctGroupArray[guild].mum_T15_per_day[cohort] = values[b];
 				}
 				free(values);
 			}
@@ -2083,7 +2086,7 @@ static void Read_Vert_Growth_Rate_XML(MSEBoxModel *bm, char *fileName, xmlNodePt
 
 	double numsec = 86400.0; /* number of seconds in a day */
 	double *values = 0;
-	int guild, b;
+	int guild, b, cohort, ngene;
 	xmlNodePtr attributeNode;
 
 	if (verbose)
@@ -2101,9 +2104,10 @@ static void Read_Vert_Growth_Rate_XML(MSEBoxModel *bm, char *fileName, xmlNodePt
 				quit("Error: Unable to find parameter 'Diet/VertebrateGrowthRate/%s' in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
 			}
 
-			for (b = 0; b < FunctGroupArray[guild].numCohorts; b++) {
-				FunctGroupArray[guild].mum[b] = values[b] / numsec;
-				FunctGroupArray[guild].mum_per_day[b] = values[b];
+			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				b = floor(cohort / FunctGroupArray[guild].numGeneTypes); 
+				FunctGroupArray[guild].mum[cohort] = values[b] / numsec;
+				FunctGroupArray[guild].mum_per_day[cohort] = values[b];
 			}
 			free(values);
 		}
@@ -2665,7 +2669,6 @@ static void Read_Popratio_Stock_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 				quit("Reproduction/popratioStock/%s species attribute group not found.\n", FunctGroupArray[guild].groupCode);
 
 			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
-
 
 				sprintf(str, "cohort%d", cohort + 1);
 				sprintf(errorString, "Reproduction/popratioStock/%s/%s\n", FunctGroupArray[guild].groupCode, str);
