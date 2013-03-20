@@ -853,7 +853,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 								- FunctGroupArray[guild].mortality[cohort] - FunctGroupArray[guild].dead[cohort] - grazeEaten;
 
 						if( guild == bm->which_check ){
-						fprintf(llogfp,"day: %f box%d-%d, %s-%d flux: %e, grow: %e, mort: %e, dead: %e, eaten: %e, (preyEaten: %e)\n",
+						fprintf(llogfp,"day: %f box%d-%d, %s-%d flux: %e, grow: %e, mort: %e, dead: %e, eaten: %Lf, (preyEaten: %Lf)\n",
 							bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, 
 							boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]], 
 							FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].mortality[cohort], 

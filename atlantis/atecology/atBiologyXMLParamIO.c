@@ -390,7 +390,7 @@ static void Read_Vert_SpeciesXML(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 static void Read_Vert_FSPBXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent){
 
 	double *values = 0;
-	int guild, b, ngene, cohort;
+	int guild, b, cohort;
 	xmlNodePtr attributeNode;
 	char errorString[STRLEN];
 	char *nodeName;
@@ -1973,7 +1973,7 @@ static void Read_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr
 
 	double numsec = 86400.0; /* number of seconds in a day */
 	double *values = 0;
-	int guild, b, cohort, ngene;
+	int guild, b, cohort;
 	xmlNodePtr attributeNode;
 
 	if (verbose)
@@ -2009,7 +2009,7 @@ static void Read_Invert_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xml
 
 	double numsec = 86400.0; /* number of seconds in a day */
 	double *values = 0;
-	int guild, b, cohort, ngene;
+	int guild, b, cohort;
 	xmlNodePtr attributeNode;
 
 	if (verbose)
@@ -2047,7 +2047,7 @@ static void Read_Invert_Growth_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNod
 
 	double numsec = 86400.0; /* number of seconds in a day */
 	double *values = 0;
-	int guild, b, cohort, ngene;
+	int guild, b, cohort;
 	xmlNodePtr attributeNode;
 
 	if (verbose)
@@ -2086,7 +2086,7 @@ static void Read_Vert_Growth_Rate_XML(MSEBoxModel *bm, char *fileName, xmlNodePt
 
 	double numsec = 86400.0; /* number of seconds in a day */
 	double *values = 0;
-	int guild, b, cohort, ngene;
+	int guild, b, cohort;
 	xmlNodePtr attributeNode;
 
 	if (verbose)
