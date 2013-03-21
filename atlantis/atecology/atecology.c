@@ -852,6 +852,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 						boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]] = FunctGroupArray[guild].growth[cohort]
 								- FunctGroupArray[guild].mortality[cohort] - FunctGroupArray[guild].dead[cohort] - grazeEaten;
 
+						/*
 						if( guild == bm->which_check ){
 						fprintf(llogfp,"day: %f box%d-%d, %s-%d flux: %e, grow: %e, mort: %e, dead: %e, eaten: %Lf, (preyEaten: %Lf)\n",
 							bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, 
@@ -859,6 +860,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 							FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].mortality[cohort], 
 							FunctGroupArray[guild].dead[cohort], grazeEaten, FunctGroupArray[guild].preyEaten[0][habitat_type]);
 						}
+						*/
 
 						/* Do an add to take into account the cohorts */
 						boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] += FunctGroupArray[guild].growth[cohort];
@@ -910,11 +912,13 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 								- FunctGroupArray[guild].preyEaten[0][habitat_type];
 
 						/**
-						fprintf(llogfp,"day: %f box%d-%d, %s flux: %e, grow: %e, lysis: %e,mort: %e, dead: %e, eaten: %e\n",
-							bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, 
-							boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]], 
-							FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].lysis[0], FunctGroupArray[guild].mortality[cohort], 
-							FunctGroupArray[guild].dead[cohort], FunctGroupArray[guild].preyEaten[0][habitat_type]);
+						if( guild == bm->which_check ){
+							fprintf(llogfp,"day: %f box%d-%d, %s flux: %e, grow: %e, lysis: %e,mort: %e, dead: %e, eaten: %e\n",
+								bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, 
+								boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]], 
+								FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].lysis[0], FunctGroupArray[guild].mortality[cohort], 
+								FunctGroupArray[guild].dead[cohort], FunctGroupArray[guild].preyEaten[0][habitat_type]);
+						}
 						**/
 
 						boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] = FunctGroupArray[guild].growth[0];
@@ -2144,7 +2148,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 		/* Local diversity proxy */
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if(FunctGroupArray[guild].speciesParams[flag_id]){
-				for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+				for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++){
 					if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
 						if (FunctGroupArray[guild].speciesParams[flag_id] && (boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[cohort]] > bm->min_pool)) {
 							DivHere++;
@@ -2696,7 +2700,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 					} else {
 						if (FunctGroupArray[guild].habitatType == EPIFAUNA) {
 							/* allow for multiple seagrass cohorts */
-							for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+							for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++){
 								epiFlux1 += boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]];
 							}
 						} else {
@@ -2957,7 +2961,7 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if(FunctGroupArray[guild].speciesParams[flag_id]){
 				if (FunctGroupArray[guild].isVertebrate == TRUE) {
-					for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+					for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
 						boxLayerInfo->DebugFluxInfo[guild][habitatType][loss_id] = FunctGroupArray[guild].dead[cohort]
 								+ FunctGroupArray[guild].preyEaten[cohort][wc_id];
 

@@ -59,7 +59,7 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 			if (flagsp && FunctGroupArray[fgIndex].habitatCoeffs[WC] > 0) {
 				switch (FunctGroupArray[fgIndex].groupAgeType) {
 				case AGE_STRUCTURED:
-					for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
+					for (n = 0; n < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; n++) {
 						valcheck = (FunctGroupArray[fgIndex].grow[n][SN_id] + FunctGroupArray[fgIndex].grow[n][RN_id])
 								* VERTinfo[fgIndex][n][DEN_id] / bm->cell_vol;
 						if (fabs(valcheck) > maxflux) {
@@ -91,7 +91,7 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 					break;
 				case BIOMASS:	/* Intentional */
 				case AGE_STRUCTURED_BIOMASS:
-					for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
+					for (n = 0; n < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; n++) {
 						if (fabs(localWCFlux[FunctGroupArray[fgIndex].totNTracers[n]]) > maxflux) {
 							ans = FunctGroupArray[fgIndex].totNTracers[n];
 							maxflux = localWCFlux[FunctGroupArray[fgIndex].totNTracers[n]];
@@ -135,7 +135,7 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 					break;
 				case AGE_STRUCTURED_BIOMASS:	/* Intentional */
 				case BIOMASS:
-					for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
+					for (n = 0; n < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; n++) {
 						if (fabs(localSEDFlux[FunctGroupArray[fgIndex].totNTracers[n]]) > maxflux) {
 							ans = FunctGroupArray[fgIndex].totNTracers[n];
 							maxflux = localSEDFlux[FunctGroupArray[fgIndex].totNTracers[n]];
@@ -181,7 +181,7 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 						quit(
 								"Currently no age structured groups allowed inside the sediments (at least in maxflux) - if this is allowed now recode this fluxcheck\n");
 					} else {
-						for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
+						for (n = 0; n < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; n++) {
 							valcheck = (FunctGroupArray[fgIndex].grow[n][SN_id] + FunctGroupArray[fgIndex].grow[n][RN_id])
 									* VERTinfo[fgIndex][n][DEN_id] / bm->cell_vol;
 							if (fabs(valcheck) > maxflux) {
@@ -214,7 +214,7 @@ void Max_Flux_Check(MSEBoxModel *bm, int callerid, int *fluxsp, int *fluxid, int
 					break;
 				case AGE_STRUCTURED_BIOMASS:	/* Intentional */
 				case BIOMASS:
-					for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
+					for (n = 0; n < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; n++) {
 						if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA){
 							if (fabs(localEPIFlux[FunctGroupArray[fgIndex].totNTracers[n]]) > maxflux) {
 								ans = FunctGroupArray[fgIndex].totNTracers[n];
@@ -398,7 +398,7 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 				switch (FunctGroupArray[fgIndex].groupAgeType) {
 				case AGE_STRUCTURED:
 					if (it_count == 1) {
-						for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
+						for (n = 0; n < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; n++) {
 							fprintf(llogfp, "%s-%d growth flux: %.20e\n", FunctGroupArray[fgIndex].fullName, n,
 									(FunctGroupArray[fgIndex].grow[n][SN_id] + FunctGroupArray[fgIndex].grow[n][RN_id])
 											* spSPinfo[fgIndex][n][DEN_id] / bm->cell_vol);
@@ -417,7 +417,7 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 				case AGE_STRUCTURED_BIOMASS:	/* Intentional */
 				case BIOMASS:
 					if (FunctGroupArray[fgIndex].numCohorts > 1){
-						for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
+						for (n = 0; n < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; n++) {
 							fprintf(llogfp, "%s-%d (%s-%d) N flux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, FunctGroupArray[fgIndex].groupCode, n,
 									localWCFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
 						}
@@ -460,7 +460,7 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 					/* Nothing to do here as yet */
 					break;
 				case AGE_STRUCTURED_BIOMASS:
-					for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
+					for (n = 0; n < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; n++) {
 						fprintf(llogfp, "sed%s-%d (%s-%d) N sedflux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, FunctGroupArray[fgIndex].groupCode, n,
 								localSEDFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
 					}
@@ -501,7 +501,7 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 				case AGE_STRUCTURED:
 
 					if (it_count == 1) {
-						for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
+						for (n = 0; n < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; n++) {
 							fprintf(llogfp, "%s-%d growth epiflux: %.20e\n", FunctGroupArray[fgIndex].fullName, n,
 									(FunctGroupArray[fgIndex].grow[n][SN_id] + FunctGroupArray[fgIndex].grow[n][RN_id])
 											* spSPinfo[fgIndex][n][DEN_id] / bm->cell_vol);
@@ -518,7 +518,7 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 					}
 					break;
 				case AGE_STRUCTURED_BIOMASS:
-					for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
+					for (n = 0; n < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; n++) {
 						fprintf(llogfp, "%s-%d (%s-%d) N epiflux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, FunctGroupArray[fgIndex].groupCode, n,
 								localWCFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
 					}
@@ -536,7 +536,7 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 					/* Nothing to do here as yet */
 					break;
 				case AGE_STRUCTURED_BIOMASS:
-					for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
+					for (n = 0; n < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; n++) {
 						fprintf(llogfp, "sed%s-%d (%s-%d) N epiflux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, FunctGroupArray[fgIndex].groupCode, n,
 								localSEDFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
 					}
@@ -557,7 +557,7 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 				case AGE_STRUCTURED_BIOMASS:	/* Intentional */
 				case BIOMASS:
 					if(FunctGroupArray[fgIndex].numCohorts > 0){
-						for (n = 0; n < FunctGroupArray[fgIndex].numCohorts; n++) {
+						for (n = 0; n < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; n++) {
 							fprintf(llogfp, "sed%s-%d (%s-%d) N epiflux: %.20e\n", FunctGroupArray[fgIndex].fullName, n, FunctGroupArray[fgIndex].groupCode, n,
 									localEPIFlux[FunctGroupArray[fgIndex].totNTracers[n]]);
 						}
@@ -640,7 +640,7 @@ static void Print_SPEAT_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habi
 	int prey;
 	int cohort;
 
-	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
 		switch (habitat) {
 		case wc_id:
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++)
@@ -715,7 +715,7 @@ static void Print_PreyInfo_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int h
 void Print_VertPreyInfo_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, HABITAT_TYPES habitatType) {
 	int cohort;
 
-	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
 		switch (habitat) {
 		case wc_id:
 			fprintf(llogfp, "preyValue %s (%d:%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, cohort, VERTinfo[guild][cohort][habitat]);

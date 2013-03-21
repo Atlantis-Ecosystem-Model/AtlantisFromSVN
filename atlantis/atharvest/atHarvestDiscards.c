@@ -335,6 +335,7 @@ void Do_Dependent_Discards(MSEBoxModel *bm, int impose_catch_depend_discard, int
 		*loadDetFC = 1.0;
 	} else {
 		for(i=0; i<bm->K_num_tot_sp; i++){
+			// Note using "* FunctGroupArray[i].numGeneTypes" here as harvest code refers back to age classes only for this parameter 
 			for(icohort=0; icohort<FunctGroupArray[i].numCohorts; icohort++){
 				bm->DependDiscardsTot[nf][i][icohort] += Calc_Dependent_Discards_For_Other_Species(bm, i, icohort, guildcase, chrt, nf, vert_scale, base_catch_sp, llogfp);
 			}

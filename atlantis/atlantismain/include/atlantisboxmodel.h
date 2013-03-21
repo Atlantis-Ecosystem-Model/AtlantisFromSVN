@@ -3059,6 +3059,7 @@ typedef struct {
 	int K_max_num_migration;
 
 	int K_num_max_genetypes; /**< Maximum number of gene types in the model */
+	int K_num_max_stages; /**< Maximum number of life stages in the model - typically juvenile and adults */
 
 	int K_num_reg; /* Number of biomass reporting regions */
 	int K_num_active_reg; /* Number of active managment or biomass reporting regions (rather than max number needed for read-in */
