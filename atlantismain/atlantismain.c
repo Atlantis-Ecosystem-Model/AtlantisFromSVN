@@ -818,7 +818,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	bm->hdpool = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
 	bm->efluxes = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
 	bm->vfluxes = (double **) alloc2d(bm->wcnz + bm->sednz, bm->nbox);
-	bm->vvdistrib = (double ****) alloc4d(bm->wcnz, bm->K_num_max_cohort, bm->K_num_tot_sp, bm->nbox);
+	bm->vvdistrib = (double ****) alloc4d(bm->wcnz, bm->K_num_max_stages, bm->K_num_tot_sp, bm->nbox);
 
 	/* Set up pointers to data from each box */
 	for (b = 0; b < bm->nbox; b++) {
@@ -1319,7 +1319,7 @@ static void set_up_vvdistrib(MSEBoxModel *bm) {
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				/* The mobile groups */
 				if (FunctGroupArray[sp].isMobile == TRUE) {
-					for (ij = 0; ij < FunctGroupArray[sp].numCohorts; ij++) {
+					for (ij = 0; ij < FunctGroupArray[sp].numStages; ij++) {
 						if (bm->boxes[b].type != BOUNDARY) {
 							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0 / bm->boxes[b].nz;
 						} else {
@@ -1327,19 +1327,16 @@ static void set_up_vvdistrib(MSEBoxModel *bm) {
 						}
 					}
 					/* Now the rest of the cohort slots are set to 0 just in case */
-					for (ij = FunctGroupArray[sp].numCohorts; ij < bm->K_num_max_cohort; ij++) {
+					for (ij = FunctGroupArray[sp].numStages; ij < bm->K_num_max_cohort; ij++) {
 						bm->boxes[b].vert_vdistrib[sp][ij][k] = 0;
 					}
 				} else {
-					for (ij = 0; ij < FunctGroupArray[sp].numCohorts; ij++) {
+					for (ij = 0; ij < FunctGroupArray[sp].numStages; ij++) {
 						/* Put everything else in bottom of the water column as sediment associated */
 						if (!k)
 							bm->boxes[b].vert_vdistrib[sp][ij][k] = 1.0;
 						else
 							bm->boxes[b].vert_vdistrib[sp][ij][k] = 0.0;
-					}
-					for (ij = FunctGroupArray[sp].numCohorts; ij < bm->K_num_max_cohort; ij++) {
-						bm->boxes[b].vert_vdistrib[sp][ij][k] = 0;
 					}
 				}
 			}
@@ -1365,7 +1362,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->mS = Util_Alloc_Init_3D_Double(2, 4, bm->K_num_tot_sp, 0.0);
 	bm->recruit_hdistrib = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->nbox, bm->K_num_max_genetypes, 0.0);
 	bm->refuge_status = Util_Alloc_Init_3D_Double(2, bm->nbox, bm->K_num_tot_sp, 1.0);
-	bm->scaling_indices = Util_Alloc_Init_3D_Int(bm->K_num_max_cohort,bm->K_num_tot_sp, num_scaling_indicies, -1);
+	bm->scaling_indices = Util_Alloc_Init_3D_Int(bm->K_num_max_cohort * bm->K_num_max_stages, bm->K_num_tot_sp, num_scaling_indicies, -1);
 
 
 	/* Larval dispersion information */
@@ -1405,9 +1402,9 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Fishing results */
 	bm->FishingResults = Util_Alloc_Init_2D_Double(nid, bm->K_num_fisheries, 0.0);
-	bm->FCcaught = (double **) alloc2d(bm->K_num_max_cohort, bm->K_num_tot_sp);
-	bm->FCdiscard = (double **) alloc2d(bm->K_num_max_cohort, bm->K_num_tot_sp);
-	bm->FCcaughttemp = (double ***) alloc3d(bm->K_num_max_cohort, bm->K_num_fisheries, bm->K_num_tot_sp);
+	bm->FCcaught = (double **) alloc2d(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp);
+	bm->FCdiscard = (double **) alloc2d(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp);
+	bm->FCcaughttemp = (double ***) alloc3d(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_fisheries, bm->K_num_tot_sp);
 	bm->FCcocatch = Util_Alloc_Init_2D_Double(bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
 	bm->FCtsCarryOver = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, 2, bm->nbox + 1 + bm->K_num_stocks_per_sp, 0.0);
 
@@ -1435,7 +1432,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->DiscardTS_agedistrib = Util_Alloc_Init_3D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->K_num_fisheries, 0.0);
 	bm->DiscardTS_agedistribOrig = Util_Alloc_Init_3D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->K_num_fisheries, 0.0);
 	bm->Discards = Util_Alloc_Init_3D_Double(bm->K_num_fisheries, bm->K_num_tot_sp, bm->nbox, 0.0);
-	bm->DependDiscardsTot = Util_Alloc_Init_3D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->K_num_fisheries, 0.0);
+	bm->DependDiscardsTot = Util_Alloc_Init_3D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, bm->K_num_fisheries, 0.0);
 
 	bm->Effort = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->nbox, 0.0);
 	bm->Effort_hdistrib = Util_Alloc_Init_3D_Double(K_num_effort_entries, bm->K_num_fisheries, bm->nbox, 0.0); // 12 months + one entry for today_effort and one entry for calc_effort

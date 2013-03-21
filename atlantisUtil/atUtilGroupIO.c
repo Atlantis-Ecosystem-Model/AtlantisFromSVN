@@ -256,6 +256,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			/* See if this is the max number of cohorts so far */
 			bm->K_num_max_cohort = max(bm->K_num_max_cohort, FunctGroupArray[groupIndex].numCohorts );
 			bm->K_num_max_genetypes = max(bm->K_num_max_genetypes, FunctGroupArray[groupIndex].numGeneTypes );
+			bm->K_num_max_stages = max(bm->K_num_max_stages, FunctGroupArray[groupIndex].numStages );
 
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "VerticallyMigrates",
 					&FunctGroupArray[groupIndex].isMobile);
@@ -591,8 +592,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].agingVERT = Util_Alloc_Init_3D_Double(3, nstock, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
 			
 			/* Initialise invertebrate cohort sizes */
-			FunctGroupArray[i].INVpopratio = Util_Alloc_Init_2D_Double(FunctGroupArray[i].numCohorts, FunctGroupArray[i].numCohorts, 1.0/((double)FunctGroupArray[i].numCohorts));
-			FunctGroupArray[i].tempINVpopratio = Util_Alloc_Init_2D_Double(invert_reprod_prm, FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].INVpopratio = Util_Alloc_Init_2D_Double(FunctGroupArray[i].numCohorts, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 1.0/((double)FunctGroupArray[i].numCohorts));
+			FunctGroupArray[i].tempINVpopratio = Util_Alloc_Init_2D_Double(invert_reprod_prm, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
 			break;
 		case BIOMASS:
 			/* Allow a slot per cohort for seagrass. Most groups this will be cohort == 1*/
@@ -947,39 +948,39 @@ void Output_Tracer_Arrays(MSEBoxModel *bm, FILE *fp) {
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if (FunctGroupArray[i].isVertebrate == TRUE) {
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].totNTracers = %d\n", i, FunctGroupArray[i].totNTracers[cohort]);
 
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].structNTracers = %d\n", i, FunctGroupArray[i].structNTracers[cohort]);
 
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].resNTracers = %d\n", i, FunctGroupArray[i].resNTracers[cohort]);
 
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].NumsTracers = %d\n", i, FunctGroupArray[i].NumsTracers[cohort]);
 
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].GrowthTracers = %d\n", i, FunctGroupArray[i].GrowthTracers[cohort]);
 
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].EatTracers = %d\n", i, FunctGroupArray[i].EatTracers[cohort]);
 
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].CatchTracers = %d\n", i, FunctGroupArray[i].CatchTracers[cohort]);
 
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++)
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++)
 				fprintf(fp, "FunctGroupArray[%d].DiscardTracers = %d\n", i, FunctGroupArray[i].DiscardTracers[cohort]);
 		} else {
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++) {
 				fprintf(fp, "FunctGroupArray[%d].totNTracers = %d\n", i, FunctGroupArray[i].totNTracers[cohort]);
 			}
 
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++) {
 				fprintf(fp, "FunctGroupArray[%d].prodnTracers = %d\n", i, FunctGroupArray[i].prodnTracers[cohort]);
 			}
 
-			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; cohort++) {
 				fprintf(fp, "FunctGroupArray[%d].GrazingTracers = %d\n", i, FunctGroupArray[i].GrazingTracers[cohort]);
 			}
 

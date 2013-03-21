@@ -208,7 +208,7 @@ void Harvest_Allocate_FStat_Arrays(MSEBoxModel *bm) {
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 
 		if (FunctGroupArray[fgIndex].isVertebrate) {
-			size += (FunctGroupArray[fgIndex].numCohorts * 2); /* Discards + Catch */
+			size += (FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes * 2); /* Discards + Catch */
 		}
 
 		if (FunctGroupArray[fgIndex].isFished == TRUE) {
@@ -260,10 +260,13 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 	/* Catch tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
-			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; cohort++) {
 
 				sprintf(name, "%s%d_Catch", FunctGroupArray[fgIndex].name, cohort + 1);
 				sprintf(longName, "Catch of age class %d %s", cohort + 1, FunctGroupArray[fgIndex].fullName);
+
+				if( FunctGroupArray[fgIndex].numGeneTypes > 1 )
+					sprintf(longName, "Catch of age class by gene type %d %s", cohort + 1, FunctGroupArray[fgIndex].fullName);
 
 				Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "Tonnes", 0, 3, &FunctGroupArray[fgIndex].CatchTracers[cohort], 0, 2, 0);
 			}
@@ -273,10 +276,13 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
 	/* Discard tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		if (FunctGroupArray[fgIndex].isVertebrate == TRUE) {
-			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; cohort++) {
 
 				sprintf(name, "%s%d_Discards", FunctGroupArray[fgIndex].name, cohort + 1);
 				sprintf(longName, "Discards of age class %d %s", cohort + 1, FunctGroupArray[fgIndex].fullName);
+
+				if( FunctGroupArray[fgIndex].numGeneTypes > 1 )
+					sprintf(longName, "Discards of age class by gene type %d %s", cohort + 1, FunctGroupArray[fgIndex].fullName);
 
 				Ecology_Add_FStat_Tracer(bm, diagIndex++, name, longName, "Tonnes", 0, 3, &FunctGroupArray[fgIndex].DiscardTracers[cohort], 0, 2, 0);
 

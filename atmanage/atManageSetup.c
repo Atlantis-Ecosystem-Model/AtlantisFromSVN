@@ -297,7 +297,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	char convertedXMLFileName[50];
 
 	double totTAC = 0;
-	int fishery_id, guild, flagimposeeffort, sp, b, i, flagrecruit_sp, nf, count_it, ij, flagF, flagfcmpa,
+	int fishery_id, guild, flagimposeeffort, sp, b, i, flagrecruit_sp, nf, count_it, ij, bij, flagF, flagfcmpa,
 			 flag_sp, flagspeffortmodel, bim, in_quota, no_mEff, has_effort, has_F, need_LeverQueue, num_years, tier;
 	int nfleets = bm->K_num_fisheries;
 	//int flagimposediscard;
@@ -547,6 +547,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
 
+				// Note using "* FunctGroupArray[sp].numGeneTypes" here as harvest code refers back to age classes only for this parameter 
 				for (b = 0; b < FunctGroupArray[guild].numCohorts; b++) {
 					bm->CatchTS_agedistribOrig[i][guild][b] = bm->CatchTS_agedistrib[i][guild][b];
 					bm->DiscardTS_agedistribOrig[i][guild][b] = bm->DiscardTS_agedistrib[i][guild][b];
@@ -671,7 +672,8 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isFished == TRUE) {
 				fishery_id = 0;
-				for (ij = FunctGroupArray[sp].numCohorts - 1; ij >= 0; ij--) {
+			    // Note using "* FunctGroupArray[sp].numGeneTypes" here as harvest code refers back to age classes only for this parameter 
+				for (ij = (FunctGroupArray[sp].numCohorts) - 1; ij >= 0; ij--) {
 					if (bm->CatchTS_agedistrib[fishery_id][sp][ij] > bm->highgrade_thresh) {
 						bm->SP_FISHERYprms[sp][fishery_id][desired_chrt_id] = ij;
 					}

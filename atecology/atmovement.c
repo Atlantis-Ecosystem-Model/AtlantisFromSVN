@@ -643,11 +643,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	int ij, k, n, qrt, sp, flagmother, layerk, diff, relk, flagsp, /*spjmin, spjmax, spamin =
 	 0, spamax,*/age_mat, sp_ddepend_move, day_part, localised_recruit, sn, rn, den, diffdeep, totaldeep, mig_done, spmigrate, bearlive, stage,
 			flagimposecatch, flagdem, stock_id = -1, spupdatemig, do_debug, recalc_needed, decdis, do_debug2, sp_feed_while_spawn, sp_spawn_now,
-			flagchannel, desired_chrt, nf, flagcontract_sp, qid, ngene;
+			flagchannel, desired_chrt, nf, flagcontract_sp, qid, ngene, spawn_period, spawn_date;
 	double ldayt = bm->t / 86400.0;
 	double migtemp = 86400.0 / dt;
 	int maxdeep = bm->wcnz;
 	int maxij = bm->K_num_stocks_per_sp;
+	int overall_checkday = (int) (floor(bm->dayt));
 
 	double clear, E1_sp, spSpeed, vertdistrib, mignum, mignum_actual, spawnmove = 1.0, totmig, midpoint, sumnzj1, sumnza1, sumnzj2,
 			sumnza2, FSMG_grow, migtime, oldden, totdenom, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig,
@@ -1089,7 +1090,14 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 				for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
 					den = FunctGroupArray[sp].NumsTracers[n];
-					sp_spawn_now = (int) (EMBRYO[sp].Spawn_Now[n][expect_id]);
+					spawn_date = EMBRYO[sp].Spawn_Now[n][expect_id];
+					spawn_period = (int) (FunctGroupArray[sp].speciesParams[spawn_period_id]);
+
+					if((overall_checkday >= spawn_date) && (overall_checkday <= (spawn_date + spawn_period))){
+						sp_spawn_now = 1;
+					} else {
+						sp_spawn_now = 0;
+					}
 
 					/* Initialise totroc */
 					totroc[n] = 0.0;
@@ -1347,7 +1355,14 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						stock_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
 
 						for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
-							sp_spawn_now = (int) (EMBRYO[sp].Spawn_Now[n][expect_id]);
+							spawn_date = (double)(EMBRYO[sp].Spawn_Now[n][expect_id]);
+							spawn_period = (int) (FunctGroupArray[sp].speciesParams[spawn_period_id]);
+
+							if((overall_checkday >= spawn_date) && (overall_checkday <= (spawn_date + spawn_period))){
+								sp_spawn_now = 1;
+							} else {
+								sp_spawn_now = 0;
+							}
 
 							if (n < age_mat)
 								stage = 0;
@@ -1356,7 +1371,6 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 							/* Update stored vertdistrib value - so can condition catch timeseries if need be */
 							bm->boxes[ij].vert_vdistrib[sp][stage][k] = tempdistrib[k][stage];
-
 
 							switch (sp_ddepend_move) {
 							case weight_ddepend:
@@ -2592,7 +2606,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 								for (k = 0; k < bm->boxes[ij].nz; k++) {
 									/* Update stored vertdistrib value - so can condition catch timeseries if need be */
 									if (FunctGroupArray[sp].isImpacted == TRUE){
-										bm->boxes[ij].vert_vdistrib[sp][cohort][k] = tempdistrib[k][0];
+										bm->boxes[ij].vert_vdistrib[sp][stage][k] = tempdistrib[k][0];
 									}
 
 									/* Redistribute accordingly */

@@ -1222,7 +1222,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	int totnum = bm->K_num_tot_sp + 1; // The +1 is for DIN
 	int nstock = bm->K_num_stocks_per_sp;
 	double sp_abund, diffs, sumstock, regtot;
-	int fgIndex, cohort, localised_recruit;
+	int fgIndex, cohort, localised_recruit, basen;
 	int vertebratesActive = FALSE;
 
 	/* Initialise size spectra parameters */
@@ -1296,9 +1296,10 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 			if (flag_sp) {
 				vertebratesActive = TRUE;
-				for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+				for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
+					basen = n / FunctGroupArray[sp].numGeneTypes;
 
-					if (n < age_mat)
+					if (basen < age_mat)
 						stage = juv_id;
 					else
 						stage = adult_id;
@@ -2065,8 +2066,8 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 
 	/* Allocate memory for vertebrate parameter arrays */
 	/* Setup all arrays for vertebrate processes */
-	VERTabund_check = Util_Alloc_Init_2D_Double(ncohorts, bm->K_num_tot_sp, 0.0);
-	VERTinfo = Util_Alloc_Init_3D_Double(3, ncohorts, bm->K_num_tot_sp, 0.0);
+	VERTabund_check = Util_Alloc_Init_2D_Double(ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
+	VERTinfo = Util_Alloc_Init_3D_Double(3, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 
 	/* Set up arrays for migration out of model domain; total system state;
 	 other vertebrate state info, processes, and reproduction parameters.
@@ -2092,7 +2093,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 
 	init_stock_struct_prop = Util_Alloc_Init_3D_Double(nstock, ncohorts, bm->K_num_tot_sp, 0.0);
 	bm->initreg_prop = Util_Alloc_Init_2D_Double(bm->K_num_reg, ntotsp + 1, 0.0);
-	initVERTinfo = Util_Alloc_Init_3D_Double(3, ncohorts, bm->K_num_tot_sp, 0.0);
+	initVERTinfo = Util_Alloc_Init_3D_Double(3, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 
 	bm->lastreg_prop = Util_Alloc_Init_2D_Double(bm->K_num_reg, ntotsp + 1, 0.0);
 	counted = Util_Alloc_Init_2D_Int(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
@@ -2120,11 +2121,11 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	stock_prop = (double **) alloc2d(nstock, bm->K_num_tot_sp);
 	sumSTOCK = (double **) alloc2d(bm->maxspage, nstock);
 
-	tempdistrib = (double **) alloc2d(2, bm->wcnz);
+	tempdistrib = (double **) alloc2d(bm->K_num_max_stages, bm->wcnz);
 	bm->tempPopRatio = (double ****) alloc4d(bm->maxspage, ncohorts, bm->K_num_tot_sp, nstock);
 	bm->totbiom = Util_Alloc_Init_1D_Double(ntotsp + 1, 0.0);
 	tot_SSB = (double *) alloc1d(ntotsp + 1); // Use same size as totbiom as can initialise it quickly
-	totden = Util_Alloc_Init_2D_Double(ncohorts, bm->K_num_tot_sp, 0.0);
+	totden = Util_Alloc_Init_2D_Double(ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 	totrecruit = Util_Alloc_Init_3D_Double(ngenetypes, nstock, bm->K_num_tot_sp, 0.0);
 	tot_yoy = (double **) alloc2d(nstock, bm->K_num_tot_sp);
 

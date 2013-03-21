@@ -95,7 +95,7 @@ void Set_VERTinfo(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp)
     for(fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++){
     	if(FunctGroupArray[fgIndex].speciesParams[flag_id]){
 			if(FunctGroupArray[fgIndex].isVertebrate == TRUE){
-				for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
+				for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; cohort++){
 					VERTinfo[fgIndex][cohort][SN_id] = localWCTracers[FunctGroupArray[fgIndex].structNTracers[cohort]];
 					VERTinfo[fgIndex][cohort][RN_id] = localWCTracers[FunctGroupArray[fgIndex].resNTracers[cohort]];
 					VERTinfo[fgIndex][cohort][DEN_id] = localWCTracers[FunctGroupArray[fgIndex].NumsTracers[cohort]];

@@ -153,10 +153,10 @@ void Harvest_Free_Time_Series(FisheryTimeSeries *fts, int nnts) {
  *	(to reflect changing size preferences).
  **/
 void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, double **sptotden, int sp, int decdis, FILE *llogfp) {
-	int ij, ncum, do_debug;
+	int ij, bij, ncum, do_debug, ngene;
 	int fishery_id = 0;
 	int flagimposecatch = (int) (FunctGroupArray[sp].speciesParams[flagimpose_id]);
-	double cumtot, sumtotc, sumtotd;
+	double cumtot, sumtotc, sumtotd, step1;
 
 	if ((bm->which_check == sp) && (bm->debug == debug_fishing)) {
 		do_debug = 1;
@@ -169,12 +169,19 @@ void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, double **sptotden, int 
 	if (decdis) {
 		cumtot = 0;
 		ncum = 0;
-		for (ij = FunctGroupArray[sp].numCohorts - 1; ij >= 0; ij--) {
+
+		// Note using "* FunctGroupArray[sp].numGeneTypes" here as harvest code refers back to age classes only for this parameter 
+		for (ij = (FunctGroupArray[sp].numCohorts) - 1; ij >= 0; ij--) {
 			if (do_debug) {
 				fprintf(llogfp, "Time: %e, %s-%d startcatchTS: %e ", bm->dayt, FunctGroupArray[sp].groupCode, ij, bm->CatchTS_agedistrib[fishery_id][sp][ij]);
 			}
 
-			if (sptotden[sp][ij] < (bm->min_dens * bm->nbox * 2)) {
+			step1 = 0.0;
+			for(ngene = 0; ngene < FunctGroupArray[sp].numGeneTypes; ngene++){
+				bij = (FunctGroupArray[sp].numGeneTypes * ij) + ngene;
+				step1 += sptotden[sp][bij];
+			}
+			if (step1 < (bm->min_dens * bm->nbox * 2)) {
 				cumtot += bm->CatchTS_agedistrib[fishery_id][sp][ij];
 				bm->CatchTS_agedistrib[fishery_id][sp][ij] = 0;
 				ncum++;
@@ -199,12 +206,19 @@ void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, double **sptotden, int 
 		 */
 		cumtot = 0;
 		ncum = 0;
-		for (ij = FunctGroupArray[sp].numCohorts - 1; ij >= 0; ij--) {
+		
+		// Note using "* FunctGroupArray[sp].numGeneTypes" here as harvest code refers back to age classes only for this parameter 
+		for (ij = (FunctGroupArray[sp].numCohorts) - 1; ij >= 0; ij--) {
 			if (do_debug) {
 				fprintf(llogfp, "Time: %e, %s-%d startcatchTS: %e ", bm->dayt, FunctGroupArray[sp].groupCode, ij, bm->CatchTS_agedistrib[fishery_id][sp][ij]);
 			}
 
-			if (sptotden[sp][ij] < (bm->min_dens * bm->nbox * 2)) {
+			step1 = 0.0;
+			for(ngene = 0; ngene < FunctGroupArray[sp].numGeneTypes; ngene++){
+				bij = (FunctGroupArray[sp].numGeneTypes * ij) + ngene;
+				step1 += sptotden[sp][bij];
+			}
+			if (step1 < (bm->min_dens * bm->nbox * 2)) {
 				cumtot += bm->CatchTS_agedistribOrig[fishery_id][sp][ij];
 				bm->CatchTS_agedistrib[fishery_id][sp][ij] = 0;
 				ncum++;
@@ -225,8 +239,9 @@ void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, double **sptotden, int 
 		}
 	}
 
+	// Note using "* FunctGroupArray[sp].numGeneTypes" here as harvest code refers back to age classes only for this parameter 
 	/* Normalise resulting distributions and determine desired size/age classes (for high grading) */
-	for (ij = FunctGroupArray[sp].numCohorts - 1; ij >= 0; ij--) {
+	for (ij = (FunctGroupArray[sp].numCohorts) - 1; ij >= 0; ij--) {
 		bm->CatchTS_agedistrib[fishery_id][sp][ij] /= (sumtotc + small_num);
 		bm->DiscardTS_agedistrib[fishery_id][sp][ij] /= (sumtotd + small_num);
 
@@ -251,6 +266,7 @@ void Harvest_Recalc_Time_Series_Distrib(MSEBoxModel *bm, double **sptotden, int 
 	/* FIX - if ever get fishery specific patterns then make above loop per fishery not one size fits all */
 	if (flagimposecatch) {
 		for (fishery_id = 1; fishery_id < bm->K_num_fisheries; fishery_id++) {
+			// Note using "* FunctGroupArray[sp].numGeneTypes" here as harvest code refers back to age classes only for this parameter 
 			for (ij = 0; ij < FunctGroupArray[sp].numCohorts; ij++) {
 				bm->CatchTS_agedistrib[fishery_id][sp][ij] = bm->CatchTS_agedistrib[0][sp][ij];
 				bm->DiscardTS_agedistrib[fishery_id][sp][ij] = bm->DiscardTS_agedistrib[0][sp][ij];

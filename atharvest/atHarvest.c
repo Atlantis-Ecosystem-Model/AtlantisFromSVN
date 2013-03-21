@@ -168,7 +168,7 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
-			for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+			for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
 				bm->FCcaught[sp][n] = 0.0;
 				bm->FCdiscard[sp][n] = 0.0;
 			}
@@ -363,7 +363,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 		double *numsdead, double *waste) {
 	double li, loadDetFC, FCtoDR, SPtoFC, fishing, age_catch, discards, Wgt, Dens, Biom, deadnums, age_discard, vert_scale,
 			gear_change_scale, discard_change_scale, survivors, quota, prop_dis_dead, flagrecfish, fishery_start, fishery_end, loadFC, mpa_losses;
-	int i, j, nf, sp, stage, age_mat, flagspfish, flagimposecatch, boxkey_id;
+	int i, j, nf, sp, stage, age_mat, flagspfish, flagimposecatch, boxkey_id, basechrt;
 	int do_debug = 0, do_debug_dis = 0, do_debug_orig = 0, do_debug_dis_orig = 0, do_debug_econ = 0, do_debug_econ_orig = 0;
 	int depend_dis;
 
@@ -427,7 +427,8 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 
 	sp = guildcase;
 
-	if (chrt < age_mat)
+	basechrt = chrt / FunctGroupArray[guildcase].numGeneTypes;
+	if (basechrt < age_mat)
 		stage = 0;
 	else
 		stage = 1;
@@ -1397,7 +1398,7 @@ int Harvest_Update_CatchSum(MSEBoxModel *bm){
 		flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
 		if (flag_sp) {
 
-			for(cohort=0; cohort<FunctGroupArray[guild].numCohorts; cohort++){
+			for(cohort=0; cohort<FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++){
 
 				for(nf=0; nf<bm->K_num_fisheries; nf++){
 					/* Also add in discards to other species due to catch of this species  - not sure if we should do this here or in another location */
@@ -1909,7 +1910,7 @@ void Harvest_Update_Total_Catch(MSEBoxModel *bm, double *FishTracers, int habita
 		 **/
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isVertebrate) {
-				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
 					FishTracers[FunctGroupArray[guild].CatchTracers[cohort]] += bm->FCcaught[guild][cohort] * bm->dt;
 					FishTracers[FunctGroupArray[guild].DiscardTracers[cohort]] += bm->FCdiscard[guild][cohort] * bm->dt;
 				}

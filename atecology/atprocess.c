@@ -491,6 +491,13 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 				}
 				for (habitat = wc_id; habitat <= epi_id; habitat++) {
 					spGRAZEinfo[i][habitat] = EATINGinfo[i][habitat] * CLEAR * pHscalar;
+
+					/**
+					if(i == 44) {
+						fprintf(llogfp,"%s hab: %d, spGRAZEinfo: %e, EATINGinfo: %e CLEAR: %e pHscalar: %e\n", FunctGroupArray[i].groupCode, habitat, spGRAZEinfo[i][habitat], EATINGinfo[i][habitat], CLEAR, pHscalar);
+						fprintf(llogfp,"CLEAR: %e, step1: %e, living_prey: %e, E1_sp: %e, plant_prey: %e, E2_sp: %e, labdet: %e, EDL_sp: %e, refdet: %e EDR_sp: %e, C_sp: %e, mum_sp: %e, sp: %e,\n", CLEAR, step1, living_prey, E1_sp, plant_prey, E2_sp, labdet, EDL_sp, refdet, EDR_sp, C_sp, mum_sp, sp);
+					}
+					**/
 				}
 			}
 		}
@@ -1306,9 +1313,8 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 				numInvDead = (bm->FishingResults[nf][Catch_result_id] * propWater / (bm->cell_vol * bm->dt)) + (bm->FishingResults[nf][Discards_result_id] * propWater / (bm->cell_vol * bm->dt));
 				bm->calcTrackedMort[guild][cohort][stock_id][ongoingF_id] += (numInvDead * bm->dt);
 
-				if(bm->which_check == guild)
-					fprintf(llogfp,"%s-%d dead: %e due to catch\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].dead[cohort]);
-
+				//if(bm->which_check == guild)
+				//	fprintf(llogfp,"%s-%d dead: %e due to catch\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].dead[cohort]);
 
 			}
 

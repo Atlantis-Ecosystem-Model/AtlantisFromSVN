@@ -170,6 +170,7 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int n
 
 	double mFC, mFC_scale, mpa_scale, mpa_infringe, SPtoFC, sel;
 	int mFC_start_age, flagfcmpa, sel_curve;
+	int basechrt = chrt / FunctGroupArray[sp].numGeneTypes;
 
 	mpa_infringe = 1.0;
 
@@ -224,7 +225,7 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int n
 
 		/* Only put this filter on if not using selectivity as the filter */
 		if(FunctGroupArray[sp].isVertebrate == TRUE || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
-			if(chrt < mFC_start_age)
+			if(basechrt < mFC_start_age)
 				/* Actually too young to be caught so don't apply the mortality here */
 				mFC = 0;
 		}
@@ -233,7 +234,6 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int n
 
 	/* Apply fishing mortality */
 	SPtoFC = mFC * mpa_scale * mFC_scale * Biom * sel;
-
 
 	if(do_debug){
 		fprintf(llogfp,"Time: %e, %d-%d %s-%d %s SPtoFC orig: %e (with mFC: %e and Biom: %e, mpa_scale:%e, mFC_scale: %e)\n",
@@ -262,6 +262,7 @@ int Get_Dynamic_Catch(MSEBoxModel *bm, int guildcase, int chrt, int stage, int n
 	double vertdistrib, FCpressure, sel, q, swept_area, FCvol, FCescape;
 	double q_pos_scale, habitat_scale;
 	int sel_curve;
+	//int basechrt = chrt / FunctGroupArray[guildcase].numGeneTypes;
 
 	/* Determine how much of the effort in the box is applied actually at this depth.
 	 If considering a an area that is too shallow to have all
