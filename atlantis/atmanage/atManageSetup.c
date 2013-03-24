@@ -297,7 +297,7 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	char convertedXMLFileName[50];
 
 	double totTAC = 0;
-	int fishery_id, guild, flagimposeeffort, sp, b, i, flagrecruit_sp, nf, count_it, ij, bij, flagF, flagfcmpa,
+	int fishery_id, guild, flagimposeeffort, sp, b, i, flagrecruit_sp, nf, count_it, ij, flagF, flagfcmpa,
 			 flag_sp, flagspeffortmodel, bim, in_quota, no_mEff, has_effort, has_F, need_LeverQueue, num_years, tier;
 	int nfleets = bm->K_num_fisheries;
 	//int flagimposediscard;

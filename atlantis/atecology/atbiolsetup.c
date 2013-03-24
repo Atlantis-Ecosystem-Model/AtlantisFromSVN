@@ -2901,13 +2901,12 @@ void Ecology_Setup_Reproduction(MSEBoxModel *bm) {
 		cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
 		EMBRYO[sp].num_in_yr = (int)(FunctGroupArray[sp].speciesParams[num_per_yr_id]);
 		max_num = (EMBRYO[sp].num_in_yr + 1) * 2;  // Multiplied by 2 as need it for the first year to cover larvae from the previous year
-		if(max_num < FunctGroupArray[sp].speciesParams[num_migrate_id])
-			max_num = FunctGroupArray[sp].speciesParams[num_migrate_id] + 1;
 		num_stocks = FunctGroupArray[sp].speciesParams[numstock_id];
 		EMBRYO[sp].readytospawn = 0;
 		EMBRYO[sp].recruiting_now = 0;
 		EMBRYO[sp].latest_in_larval_queue = 0;
 		EMBRYO[sp].latest_in_spawn_queue = 0;
+		EMBRYO[sp].latest_in_aging_queue = 0;
 		EMBRYO[sp].num_in_spawn_queue = max_num;
 		EMBRYO[sp].num_in_aging_queue = max_num;
 		EMBRYO[sp].num_in_larval_queue = max_num;

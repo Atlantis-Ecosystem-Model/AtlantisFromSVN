@@ -277,6 +277,7 @@ typedef struct{
 	/* Information on queues */
 	int latest_in_larval_queue;
 	int latest_in_spawn_queue;
+	int latest_in_aging_queue;
 	int num_in_yr;
 	int num_in_larval_queue;
 	int num_in_spawn_queue;

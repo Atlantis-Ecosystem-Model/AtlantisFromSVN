@@ -1190,7 +1190,7 @@ static void Read_MigrateIO_Box_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 				case BIOMASS:
 					cohort = juv_id;
 					sprintf(errorString, "Migration/MigrateIOBox/%s", FunctGroupArray[guild].groupCode);
-					for (migrate = 0; migrate < bm->K_max_num_migration; migrate++) {
+					for (migrate = 0; migrate < FunctGroupArray[guild].speciesParams[num_migrate_id]; migrate++) {
 						sprintf(str, "Migrate%d", migrate + 1);
 						if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, specieNode, proportion_check, str, &values, bm->nbox) == FALSE) {
 							quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str,
@@ -1397,14 +1397,11 @@ static void Read_KMIG_INVERT_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 		quit("%s attribute group not found.\n", errorString);
 
 	/* Create a node for each functional group*/
-	for (qid = 0; qid < bm->K_max_num_migration; qid++) {
-		sprintf(errorString, "Migration/%s%d", parameterName,qid);
-		sprintf(parameterNameMigNum, "Migration/%s%d", parameterName, qid); // This wasn't originally set - was that intentional?
-		attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, parameterNameMigNum);
-		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			// If doesn't migrate this often leave
-			if(qid >= FunctGroupArray[guild].speciesParams[num_migrate_id])
-				break;
+	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+		for (qid = 0; qid < FunctGroupArray[guild].speciesParams[num_migrate_id]; qid++) {
+			sprintf(errorString, "Migration/%s%d", parameterName,qid);
+			sprintf(parameterNameMigNum, "Migration/%s%d", parameterName, qid); // This wasn't originally set - was that intentional?
+			attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, parameterNameMigNum);
 
 			// Load those migrations that do happen
 			if (FunctGroupArray[guild].isVertebrate == FALSE && FunctGroupArray[guild].sp_geo_move == TRUE) {
@@ -1423,7 +1420,7 @@ static void Read_KMIG_INVERT_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 
 static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, FILE *llogfp) {
 	xmlNodePtr attributeGroupNode;
-	int sp = 0, cohort = 0, stage = 0, b = 0, qid = 0, age_mat = 0, spmigrate = 0;
+	int sp = 0, cohort = 0, stage = 0, b = 0, qid = 0, age_mat = 0, spmigrate = 0, maxnum = 0;
 	int done_it = 0;
 	double ngenes = 0;
 
@@ -1445,29 +1442,30 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 	MIGRATION = (MigrationStruct *) malloc(sizeof(MigrationStruct) * (bm->K_num_tot_sp + 1));
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
+		maxnum = FunctGroupArray[sp].speciesParams[num_migrate_id] + 1;
 		MIGRATION[sp].aging = Util_Alloc_Init_1D_Double(cohort, 0.0);
-		MIGRATION[sp].EndDay = Util_Alloc_Init_2D_Int(bm->K_max_num_migration, FunctGroupArray[sp].numStages, 0);
-		MIGRATION[sp].StartDay = Util_Alloc_Init_2D_Int(bm->K_max_num_migration, FunctGroupArray[sp].numStages, 0);
-		MIGRATION[sp].Leave_Now = Util_Alloc_Init_2D_Int(bm->K_max_num_migration, FunctGroupArray[sp].numStages, 0);
-		MIGRATION[sp].Return_Now = Util_Alloc_Init_2D_Int(bm->K_max_num_migration, FunctGroupArray[sp].numStages, 0);
-		MIGRATION[sp].Period = Util_Alloc_Init_2D_Int(bm->K_max_num_migration, FunctGroupArray[sp].numStages, 0);
-		MIGRATION[sp].returnstock = Util_Alloc_Init_2D_Int(bm->K_max_num_migration, FunctGroupArray[sp].numStages, 0);
-		MIGRATION[sp].mortality = Util_Alloc_Init_2D_Double(bm->K_max_num_migration, FunctGroupArray[sp].numStages, 0);
-		MIGRATION[sp].growth = Util_Alloc_Init_2D_Double(bm->K_max_num_migration, FunctGroupArray[sp].numStages, 0);
+		MIGRATION[sp].EndDay = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
+		MIGRATION[sp].StartDay = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
+		MIGRATION[sp].Leave_Now = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
+		MIGRATION[sp].Return_Now = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
+		MIGRATION[sp].Period = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
+		MIGRATION[sp].returnstock = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
+		MIGRATION[sp].mortality = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numStages, 0);
+		MIGRATION[sp].growth = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numStages, 0);
 
-		MIGRATION[sp].prop_mig = Util_Alloc_Init_2D_Double(bm->K_max_num_migration, cohort, 0);
+		MIGRATION[sp].prop_mig = Util_Alloc_Init_2D_Double(maxnum, cohort, 0);
 		MIGRATION[sp].totprop_mig = Util_Alloc_Init_1D_Double(cohort, 0);
-		MIGRATION[sp].recruit = Util_Alloc_Init_2D_Double(bm->K_max_num_migration, FunctGroupArray[sp].numGeneTypes, 0);
+		MIGRATION[sp].recruit = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numGeneTypes, 0);
 
-		MIGRATION[sp].DEN = Util_Alloc_Init_2D_Double(bm->K_max_num_migration, cohort, 0);
-		MIGRATION[sp].SN = Util_Alloc_Init_2D_Double(bm->K_max_num_migration, cohort, 0);
-		MIGRATION[sp].RN = Util_Alloc_Init_2D_Double(bm->K_max_num_migration, cohort, 0);
+		MIGRATION[sp].DEN = Util_Alloc_Init_2D_Double(maxnum, cohort, 0);
+		MIGRATION[sp].SN = Util_Alloc_Init_2D_Double(maxnum, cohort, 0);
+		MIGRATION[sp].RN = Util_Alloc_Init_2D_Double(maxnum, cohort, 0);
 
-		MIGRATION[sp].Box = Util_Alloc_Init_3D_Double(bm->K_max_num_migration, cohort, bm->nbox, 0);
+		MIGRATION[sp].Box = Util_Alloc_Init_3D_Double(maxnum, cohort, bm->nbox, 0);
 
-		MIGRATION[sp].InitDEN = Util_Alloc_Init_2D_Double(bm->K_max_num_migration, FunctGroupArray[sp].numCohorts, 0.0);
-		MIGRATION[sp].InitSN = Util_Alloc_Init_2D_Double(bm->K_max_num_migration, FunctGroupArray[sp].numCohorts, 0.0);
-		MIGRATION[sp].InitRN = Util_Alloc_Init_2D_Double(bm->K_max_num_migration, FunctGroupArray[sp].numCohorts, 0.0);
+		MIGRATION[sp].InitDEN = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numCohorts, 0.0);
+		MIGRATION[sp].InitSN = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numCohorts, 0.0);
+		MIGRATION[sp].InitRN = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numCohorts, 0.0);
 
 	}
 
