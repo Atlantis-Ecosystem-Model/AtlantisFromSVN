@@ -204,6 +204,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					EMBRYO[sp].next_age = 366;
 				} else {
 					EMBRYO[sp].latest_in_spawn_queue++;
+					EMBRYO[sp].latest_in_aging_queue++;;
 				}
 
 				qid = EMBRYO[sp].latest_in_spawn_queue;
@@ -213,6 +214,14 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
 					EMBRYO[sp].Spawn_Now = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].Spawn_Now, 0);
 					EMBRYO[sp].num_in_spawn_queue = newdim;
+				}
+				aid = EMBRYO[sp].latest_in_aging_queue;
+				if( aid >= (EMBRYO[sp].num_in_aging_queue + 1) ) {
+					newdim = EMBRYO[sp].latest_in_aging_queue + 1;
+					olddim = EMBRYO[sp].num_in_aging_queue;
+					cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
+					EMBRYO[sp].Age_Now = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].Age_Now, 0);
+					EMBRYO[sp].num_in_aging_queue = newdim;
 				}
 				for (ngene = 0; ngene < FunctGroupArray[sp].numGeneTypes; ngene++) {
 					if (bm->flagrandom) {
@@ -247,19 +256,20 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 						}
 
 						/* Use same random variation so "simultaneous" aging and spawning
-						don't get out of step (which is a problem for biomass pool groups */
-						for (aid = 0; aid < EMBRYO[sp].num_in_aging_queue; aid++) {
-							EMBRYO[sp].Age_Now[cohort][aid] = Time_Age_sp + VarTime1;
-							if (EMBRYO[sp].Age_Now[cohort][aid] < 0)
-								EMBRYO[sp].Age_Now[cohort][aid] = Time_Age_sp + VarTime1;	/* do nothing */
-							else if (EMBRYO[sp].Age_Now[cohort][aid] <= 2)
-								EMBRYO[sp].Age_Now[cohort][aid] = 2;
-							else if (EMBRYO[sp].Age_Now[cohort][aid] >= 364)
-								EMBRYO[sp].Age_Now[cohort][aid] = 363;
+						don't get out of step (which is a problem for biomass pool groups)
 
-							if (do_debug && (sp == bm->which_check)) {
-								fprintf(llogfp, "%s-%d AgeNow%d = %d\n", FunctGroupArray[sp].groupCode, cohort, aid, EMBRYO[sp].Age_Now[cohort][aid]);
-							}
+						TODO: Maybe one day amalgamate spawn and aging triggers
+						 */
+						EMBRYO[sp].Age_Now[cohort][aid] = Time_Age_sp + VarTime1;
+						if (EMBRYO[sp].Age_Now[cohort][aid] < 0)
+							EMBRYO[sp].Age_Now[cohort][aid] = Time_Age_sp + VarTime1;	/* do nothing */
+						else if (EMBRYO[sp].Age_Now[cohort][aid] <= 2)
+							EMBRYO[sp].Age_Now[cohort][aid] = 2;
+						else if (EMBRYO[sp].Age_Now[cohort][aid] >= 364)
+							EMBRYO[sp].Age_Now[cohort][aid] = 363;
+
+						if (do_debug && (sp == bm->which_check)) {
+							fprintf(llogfp, "%s-%d AgeNow%d = %d\n", FunctGroupArray[sp].groupCode, cohort, aid, EMBRYO[sp].Age_Now[cohort][aid]);
 						}
 
 						/* Loop through each possible migration and calculate the migration dates */
@@ -368,10 +378,12 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	int nlayers = bm->wcnz;
 	int this_day = (int)(bm->dayt);
 	int qid = 0;
+	int aid = 0;
 	int mid = 0;
 	int i, j, k, b, layerk, Time_Spawn_sp, Recruit_Period_sp, Recruit_Time_sp, den, VarTime1, 
 		VarTime2, stock_id = 0, diffdeep, cohort, flagdem, recruit_sp, age_mat, diff, relk, 
-		basecohort, stage, wrap_this, aid, countback, newdim, olddim, temp_val, ngene, bcohort;
+		basecohort, stage, wrap_this, stid, countback, stepsize, num_steps,
+		newdim, olddim, temp_val, ngene, bcohort;
 
 	double *adults_spawning = (double *) alloc1d(bm->K_num_stocks_per_sp);
 
@@ -380,15 +392,23 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 		EMBRYO[sp].next_age = 366;
 	} else {
 		EMBRYO[sp].latest_in_spawn_queue++;
+		EMBRYO[sp].latest_in_aging_queue++;
 	}
 
 	qid = EMBRYO[sp].latest_in_spawn_queue;
-
 	if( qid >= (EMBRYO[sp].num_in_spawn_queue + 1) ) {
 		newdim = EMBRYO[sp].latest_in_spawn_queue + 1;
 		olddim = EMBRYO[sp].num_in_spawn_queue;
 		EMBRYO[sp].Spawn_Now = Util_ReAlloc_2D_Int(newdim, olddim, FunctGroupArray[sp].numGeneTypes, FunctGroupArray[sp].numGeneTypes, EMBRYO[sp].Spawn_Now, 0);
 		EMBRYO[sp].num_in_larval_queue = newdim;
+	}
+
+	aid = EMBRYO[sp].latest_in_aging_queue;
+	if( aid >= (EMBRYO[sp].num_in_aging_queue + 1) ) {
+		newdim = EMBRYO[sp].latest_in_aging_queue + 1;
+		olddim = EMBRYO[sp].num_in_aging_queue;
+		EMBRYO[sp].Age_Now = Util_ReAlloc_2D_Int(newdim, olddim, FunctGroupArray[sp].numGeneTypes, FunctGroupArray[sp].numGeneTypes, EMBRYO[sp].Age_Now, 0);
+		EMBRYO[sp].num_in_aging_queue = newdim;
 	}
 
 	Time_Spawn_sp = (int) (FunctGroupArray[sp].cohortSpeciesParams[0][Time_Spawn_id]);
@@ -640,31 +660,27 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 
 		/* Find date of aging */
 		qid = EMBRYO[sp].latest_in_spawn_queue;
+		aid = EMBRYO[sp].latest_in_aging_queue;
 		for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
 			if (AgeClassSize_sp >= 1.0) {
-				aid = qid;
+				if(aid != qid)
+					quit("Why isn't the aging queue in line with the spawning queue? (aid: %d, qid: %d for %s)\n", aid, qid, FunctGroupArray[sp].groupCode);
 				if( aid < 0 )
 					quit("Trying to create a -ve index (aid: %d) for %s\n", aid, FunctGroupArray[sp].groupCode);
 				EMBRYO[sp].Age_Now[cohort][aid] = EMBRYO[sp].StartDay[cohort][qid] - 1;
 			} else {
-				/* When doing it a new each time, but first idea probably incorrect approach
-				do it as for larger ageclass sizes but over whole queue 
-				when updating queue becareful that don't lose entries that have 
-				wrapped into next calendar year
-				 
+				/* When doing it a new each time do it as for larger ageclass sizes,
+				 *  but over whole queue when updating queue becareful that don't
+				 *  lose entries that have wrapped into next calendar year
+				 */
+
 				stepsize = (int) floor(ROUNDGUARD + (364.0 * AgeClassSize_sp));
-				for (aid = 0; aid < EMBRYO[sp].num_in_aging_queue; aid++) {
-					EMBRYO[sp].Age_Now[cohort][aid] = stepsize * aid + this_day;
-				}
+				num_steps = (int) ceil(364.0 / AgeClassSize_sp);
 
-				*/
-
-				for (aid = 0; aid < EMBRYO[sp].num_in_aging_queue; aid++) {
-					if( EMBRYO[sp].Age_Now[cohort][aid] < (EMBRYO[sp].StartDay[cohort][aid] - 1)) {
-						quit("Aging Queue: Entry%d, trying to create new aging date %d that is older than existing queue entry %d (i.e. likely lose an aging event for %s-%d)\n",
-							aid, EMBRYO[sp].StartDay[cohort][aid] - 1, EMBRYO[sp].Age_Now[cohort][aid], FunctGroupArray[sp].groupCode, cohort);
-					}
-					EMBRYO[sp].Age_Now[cohort][aid] = EMBRYO[sp].StartDay[cohort][aid] - 1;
+				/* TODO: May need to put in a check that not accidentally wiping valid dates created in earlier years */
+				for (stid = aid; stid < aid + num_steps; stid++) {
+					// So start at spawning day and step forward through the year
+					EMBRYO[sp].Age_Now[cohort][stid] = EMBRYO[sp].StartDay[cohort][qid] - 1 + (stid - aid) * stepsize;
 				}
 			}
 
@@ -675,10 +691,15 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 
 			/* If first year set up first round of aging */
 			if (first_year) {
+				countback = 0;
 				if ((AgeClassSize_sp >= 1.0) && (EMBRYO[sp].Age_Now[cohort][aid] > 364)) {
-					for (aid = 1; aid < qid + 1; aid++) {
-						EMBRYO[sp].Age_Now[cohort][aid-1] = EMBRYO[sp].Age_Now[cohort][aid] - 364;
+					for (stid = 0; stid < aid; stid++) {
+						EMBRYO[sp].Age_Now[cohort][stid] -= 364;
+						if(EMBRYO[sp].Age_Now[cohort][stid] < 0)
+							countback++;
 					}
+					// Adjust in case this contraction slips some off the front of the year (it shouldn't, but just to be safe)
+					EMBRYO[sp].latest_in_aging_queue -= countback;
 				} 
 				// Don't do it for the other case (<1) as sorted each year anyways
 			}
@@ -792,7 +813,7 @@ void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp){
 	int sp;
 	int size_scale_index;
 	int cohort;
-	int b, k, sn, rn, basecohort;
+	int b, k, sn, rn;
 	double sizeScaler;
 
 	if(verbose > 2)
@@ -801,7 +822,6 @@ void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp){
 		if(FunctGroupArray[sp].isVertebrate == TRUE){
 
 			for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
-				basecohort = cohort / FunctGroupArray[sp].numGeneTypes;
 				size_scale_index = bm->scaling_indices[size_scale_id][sp][cohort];
 
 				if(size_scale_index > -1){

@@ -226,7 +226,6 @@ double Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 	double loadFC;
 	int flagimposecatch = (int) (bm->SP_FISHERYprms[guildcase][nf][flagimposecatch_id]);
 	int i, flagmanage, flagfcmpa;
-	int basechrt = chrt / FunctGroupArray[guildcase].numGeneTypes;
 
 	flagmanage = (int) (bm->FISHERYprms[nf][flagmanage_id]);
 	ts_id = tscatchid[guildcase];
