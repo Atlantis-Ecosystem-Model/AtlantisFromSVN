@@ -832,27 +832,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						 }
 						 **/
 
-
-
 						migtime2 = Calculate_Migration_Proportion_Back(bm, llogfp, dt, MigrateBack[ij][pid][sp], MigrateIO[sp][pid][ij][Period_id]);
-
-
-//						/* Calculate the proportion that are coming back in this timesetp */
-//                        if(k_migslow == 1){
-//							if(MigrateIO[sp][pid][ij][Period_id] > migtemp ){
-//								if(bm->TofY < MigrateBack[ij][pid][sp]){
-//									migtime2 = 1.0 / (1.0 + (MigrateIO[sp][pid][ij][Period_id] - (365.0 + bm->DayInYear - MigrateBack[ij][pid][sp]) - 1/migtemp) * migtemp);
-//
-//								}else{
-//									migtime2 = 1.0 / (1.0 + (MigrateIO[sp][pid][ij][Period_id] - (bm->DayInYear - MigrateBack[ij][pid][sp]) - 1/migtemp) * migtemp);
-//								}
-//							}else{
-//								migtime2 = 1.0;
-//							}
-//                        }else{
-//							migtime2 = 1.0;
-//                        }
-
 
 						/* Update numbers for returning migrants and then update overall size,
 						 based on contributions from returning migrants */
@@ -1491,6 +1471,13 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								else
 									newden[sp][n][k][ij] = vertdistrib * (bm->HowFar * (bm->distrib[ij][0][stage][sp] - bm->distrib[ij][qrt][stage][sp])
 											+ bm->distrib[ij][qrt][stage][sp]);
+
+
+								/*
+								if(sp == 0 && ij == 1){
+									fprintf(bm->logFile, "newden[%d][%d][%d][%d]  = %e, vertdistrib= %e, bm->distrib[ij][qrt][stage][sp]= %e\n",
+											sp, n, k, ij, newden[sp][n][k][ij], vertdistrib, bm->distrib[ij][qrt][stage][sp]);
+								}*/
 
 								break;
 							case homerange_move:
