@@ -178,7 +178,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 	/* Light adaptation tracers */
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		if (FunctGroupArray[fgIndex].groupType == SM_PHY || FunctGroupArray[fgIndex].groupType == LG_PHY
-				|| FunctGroupArray[fgIndex].groupType == MICROPHTYBENTHOS) { // || FunctGroupArray[fgIndex].groupType == DINOFLAG) {
+				|| FunctGroupArray[fgIndex].groupType == MICROPHTYBENTHOS) {
 			sprintf(str, "Light_Adaptn_%s", FunctGroupArray[fgIndex].groupCode);
 			Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].Light_Adaptn_TracerID, 0, 0, 0);
 		}
