@@ -238,8 +238,8 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 
 /* Invertebrate proptypes */
 void Init_Invert_Properties(MSEBoxModel *bm);
-//void Invertebrate_Reproduction(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp);
-void Invertebrate_Reproduction(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp) ;
+void Invertebrate_Reproduction(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp);
+//void Invertebrate_Reproduction(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp) ;
 void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double SP, double E_SP, double EDL_SP, double EDR_SP, double bact_DL,
 		double bact_DR, double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR,
 		double DLsed, double DRsed, double **spGRAZEinfo);
