@@ -240,3 +240,29 @@ double Get_Biomass_Correction(MSEBoxModel *bm, int sp, HABITAT_TYPES habitatType
 	}
 	return biomass_correction;
 }
+
+
+/**
+ *
+ *	\brief A general way of grabbing the current tracers.
+ *
+ *
+ *
+ */
+double *getTracerArray(BoxLayerValues *boxLayerInfo, int habitatType) {
+	double *tracerArray = NULL;
+
+	switch (habitatType) {
+	case WC:
+		tracerArray = boxLayerInfo->localWCTracers;
+		break;
+	case SED:
+		tracerArray = boxLayerInfo->localSEDTracers;
+		break;
+	case EPIFAUNA:
+		tracerArray = boxLayerInfo->localEPITracers;
+		break;
+	}
+	return tracerArray;
+
+}
