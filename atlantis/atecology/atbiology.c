@@ -407,7 +407,7 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 
 		/* Spawning */
 		Vertebrate_Reproduction(bm, ij, maxdeep, totaldeep, numwclayer, boxLayerInfo->localWCTracers, llogfp);
-		Invertebrate_Reproduction(bm, boxLayerInfo->localWCTracers, llogfp);
+		Invertebrate_Reproduction(bm, boxLayerInfo, llogfp);
 
 		/* Transfer all the temporary values back to their final locations */
 		for (k = 0; k < numwcvar; k++)
@@ -548,7 +548,8 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 
 		/* Spawning */
 		Vertebrate_Reproduction(bm, 0, maxdeep, totaldeep, numwclayer, boxLayerInfo->localWCTracers, llogfp);
-		Invertebrate_Reproduction(bm, boxLayerInfo->localWCTracers, llogfp);
+		//Invertebrate_Reproduction(bm, boxLayerInfo->localWCTracers, llogfp);
+		Invertebrate_Reproduction(bm, boxLayerInfo, llogfp);
 
 		/* Transfer all values in localWCTracers and localSed to the appropriate variables and
 		 reset pointers Y1 and Y2 to newwctr and newsed tr pointing to returned value space
