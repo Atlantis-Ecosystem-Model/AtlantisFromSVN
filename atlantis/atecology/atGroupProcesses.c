@@ -269,30 +269,7 @@ void Update_Debug_Info(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int habita
 		break;
 	}
 }
-/**
- *
- *	\brief A general way of grabbing the current tracers.
- *
- *
- *
- */
-static double *getTracerArray(BoxLayerValues *boxLayerInfo, int habitatType) {
-	double *tracerArray = NULL;
 
-	switch (habitatType) {
-	case WC:
-		tracerArray = boxLayerInfo->localWCTracers;
-		break;
-	case SED:
-		tracerArray = boxLayerInfo->localSEDTracers;
-		break;
-	case EPIFAUNA:
-		tracerArray = boxLayerInfo->localEPITracers;
-		break;
-	}
-	return tracerArray;
-
-}
 /**
  *
  * Phytoplankton growth:
