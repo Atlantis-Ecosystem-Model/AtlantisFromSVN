@@ -122,6 +122,9 @@
  10-05-2010 Bec Gorton
  Got rid of the Ecology_Get_Species_LMort function. These calculation are now done in ParameterQ10.
 
+ 26-03-2013 Bec Gorton
+ Updated the invertebrate reproduction code to work for age structure epibenthic groups.
+
  **/
 
 /*  Open library routines */
@@ -1152,7 +1155,8 @@ double Oxygen(int O2_case, double oxy, double lethal, double lim, double mD_sp) 
  *	\brief Invertebrate aging and reproduction in age structured vertebrates
  *
  */
-void Invertebrate_Reproduction(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp) {
+void Invertebrate_Reproduction(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp) {
+
 	double juv_sp, ad_sp, biomass_terminal_class, biomass_newly_mature, age_mature_adjustment, spawned_biomass, spawn_active, exist_active, ad_active,
 			juv_active, spawning_biomass, biomass_existing_juv, step1, step2, newjuvbiomass, maturebiomass, KSPAWN_sp, PP_sp, BHalpha_sp, BHbeta_sp,
 			sp_log_mult, Ralpha_sp, Rbeta_sp, plankton, CHLa, yoysum, j_sp, a_sp;
@@ -1160,6 +1164,9 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, double *localWCTracers, FILE *ll
 	int ij = bm->current_box;
 	int k = bm->current_layer;
 	int cohort;
+	double *tracerArray;
+	double *localWCTracers = getTracerArray(boxLayerInfo, WC);
+	double areaScalar;
 
 	/* Local biomass values */
 	CHLa = localWCTracers[Chl_a_i];
@@ -1176,8 +1183,20 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, double *localWCTracers, FILE *ll
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
-			juv_sp = localWCTracers[FunctGroupArray[sp].totNTracers[0]];
-			ad_sp = localWCTracers[FunctGroupArray[sp].totNTracers[1]];
+
+			/* If the group is an epibenthic group then the epibenthic layer will be grabbed
+			 * Else the current layer will be grabbed from the water column or sediment.
+			 */
+			tracerArray = getTracerArray(boxLayerInfo, FunctGroupArray[sp].habitatType);
+			juv_sp = tracerArray[FunctGroupArray[sp].totNTracers[0]];
+			ad_sp = tracerArray[FunctGroupArray[sp].totNTracers[1]];
+
+			if(FunctGroupArray[sp].habitatType == WC)
+				areaScalar = bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+			else if(FunctGroupArray[sp].habitatType == SED)
+				areaScalar = bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+			else
+				areaScalar = bm->boxes[ij].area;
 
 			if (bm->debug && (((bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->which_check == sp))) {
 				do_debug = 1;
@@ -1211,7 +1230,6 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, double *localWCTracers, FILE *ll
 				/* Not active now so move onto next group*/
 				continue;
 			}
-
 
 			/* Determine if time to spawn or age */
 			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
@@ -1385,28 +1403,29 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, double *localWCTracers, FILE *ll
 				if (spawnchrt > -1 && agechrt == spawnchrt) {
 
 					if ((spawned_biomass > 0) || (newjuvbiomass > 0) || (biomass_newly_mature > 0) || (maturebiomass > 0)) {
-						FunctGroupArray[sp].tempINVpopratio[spawnchrt][spawnbiom_id] += spawned_biomass * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-						FunctGroupArray[sp].tempINVpopratio[spawnchrt][newadult_id] += biomass_newly_mature * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+
+						FunctGroupArray[sp].tempINVpopratio[spawnchrt][spawnbiom_id] += spawned_biomass * areaScalar;
+						FunctGroupArray[sp].tempINVpopratio[spawnchrt][newadult_id] += biomass_newly_mature * areaScalar;
 						FunctGroupArray[sp].tempINVpopratio[spawnchrt][updateage_id] = 1;
 						FunctGroupArray[sp].tempINVpopratio[spawnchrt][updatespawn_id] = 1;
+
 					}
 
 				} else if (spawnchrt > -1) {
 					/* Spawning only */
 					if (((spawned_biomass + biomass_existing_juv) > 0) || (newjuvbiomass > 0) || (biomass_newly_mature > 0)) {
-						FunctGroupArray[sp].tempINVpopratio[spawnchrt][spawnbiom_id] += (spawned_biomass + biomass_existing_juv) * bm->boxes[ij].dz[k]
-								* bm->boxes[ij].area;
-						FunctGroupArray[sp].tempINVpopratio[spawnchrt][newadult_id] += biomass_newly_mature * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+						FunctGroupArray[sp].tempINVpopratio[spawnchrt][spawnbiom_id] += (spawned_biomass + biomass_existing_juv) * areaScalar;
+
+						FunctGroupArray[sp].tempINVpopratio[spawnchrt][newadult_id] += biomass_newly_mature * areaScalar;
 						FunctGroupArray[sp].tempINVpopratio[spawnchrt][updatespawn_id] = 1;
 					}
 
 				} else if (agechrt > -1) {
 					/* Aging only */
 					if ((biomass_newly_mature > 0) || (maturebiomass > 0)) {
-						FunctGroupArray[sp].tempINVpopratio[agechrt][newadult_id] += biomass_newly_mature * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+						FunctGroupArray[sp].tempINVpopratio[agechrt][newadult_id] += biomass_newly_mature * areaScalar;
 						FunctGroupArray[sp].tempINVpopratio[agechrt][updateage_id] = 1;
 					}
-
 				}
 
 				/**/
@@ -1418,18 +1437,18 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, double *localWCTracers, FILE *ll
 
 				/* Update Pools  */
 				/* Juv gets newly spawning biomass less biomass that is aging */
-				localWCTracers[FunctGroupArray[sp].totNTracers[0]] += spawned_biomass - biomass_newly_mature;
+				tracerArray[FunctGroupArray[sp].totNTracers[0]] += spawned_biomass - biomass_newly_mature;
 				/* Adult pool gets newly aging biomass less biomass that is dying due to old age */
-				localWCTracers[FunctGroupArray[sp].totNTracers[1]] += age_mature_adjustment;
+				tracerArray[FunctGroupArray[sp].totNTracers[1]] += age_mature_adjustment;
 
-				j_sp = localWCTracers[FunctGroupArray[sp].totNTracers[0]];
-				a_sp = localWCTracers[FunctGroupArray[sp].totNTracers[1]];
+				j_sp = tracerArray[FunctGroupArray[sp].totNTracers[0]];
+				a_sp = tracerArray[FunctGroupArray[sp].totNTracers[1]];
 
 				/* Get total biomasses - in absolute terms not mg N m-3 */
 				if (spawnchrt > -1 || agechrt > -1) {
 					if (spawnchrt > -1) {
-						FunctGroupArray[sp].tempINVpopratio[spawnchrt][adbiom_id] += a_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-						FunctGroupArray[sp].tempINVpopratio[spawnchrt][juvbiom_id] += j_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+						FunctGroupArray[sp].tempINVpopratio[spawnchrt][adbiom_id] += a_sp * areaScalar;
+						FunctGroupArray[sp].tempINVpopratio[spawnchrt][juvbiom_id] += j_sp * areaScalar;
 
 						/*
 						 if(do_debug){
@@ -1439,8 +1458,8 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, double *localWCTracers, FILE *ll
 						 }
 						 */
 					} else if (agechrt > -1) {
-						FunctGroupArray[sp].tempINVpopratio[agechrt][adbiom_id] += a_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-						FunctGroupArray[sp].tempINVpopratio[agechrt][juvbiom_id] += j_sp * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+						FunctGroupArray[sp].tempINVpopratio[agechrt][adbiom_id] += a_sp * areaScalar;
+						FunctGroupArray[sp].tempINVpopratio[agechrt][juvbiom_id] += j_sp * areaScalar;
 
 						/*
 						 if(do_debug){
@@ -1530,6 +1549,8 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 
 						FunctGroupArray[sp].INVpopratio[cohort][adult_id] = FunctGroupArray[sp].tempINVpopratio[cohort][newadult_id] / (a_sp + small_num);
 						FunctGroupArray[sp].INVpopratio[cohort][juv_id] = 0.0;
+
+						fprintf(bm->logFile, "Age update cohort %d, juv = %e, adult = %e\n", cohort, FunctGroupArray[sp].INVpopratio[cohort][juv_id], FunctGroupArray[sp].INVpopratio[cohort][adult_id]);
 						done_something++;
 
 					}
@@ -1571,6 +1592,15 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 								FunctGroupArray[sp].INVpopratio[chrt][adult_id] *= ratio_scalar;
 						}
 					}
+
+					fprintf(bm->logFile, "FunctGroupArray[sp].INVpopratio[0][juv_id] = %e\n", FunctGroupArray[sp].INVpopratio[0][juv_id]);
+					fprintf(bm->logFile, "FunctGroupArray[sp].INVpopratio[0][adult_id] = %e\n", FunctGroupArray[sp].INVpopratio[0][adult_id]);
+
+
+					fprintf(bm->logFile, "FunctGroupArray[sp].INVpopratio[1][juv_id] = %e\n", FunctGroupArray[sp].INVpopratio[1][juv_id]);
+
+					fprintf(bm->logFile, "FunctGroupArray[sp].INVpopratio[1][adult_id] = %e\n", FunctGroupArray[sp].INVpopratio[1][adult_id]);
+
 
 					/* Reset the temporary storage array */
 					FunctGroupArray[sp].tempINVpopratio[cohort][updatespawn_id] = 0;
