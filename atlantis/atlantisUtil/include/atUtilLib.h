@@ -62,6 +62,7 @@ extern double ***newwctr; /* new water column tracer */
 extern double ***newsedtr; /* new sediment tracer */
 extern char **paramStrings;
 extern char **cohortParamStrings;
+extern char **spawnParamStrings;
 
 /** Function declarations */
 void Util_Close_Output_File(FILE *fp);
@@ -138,6 +139,7 @@ int Util_XML_Get_Param_Index(SpeciesParamStruct array[], int size, int paramID);
 double Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild, SpeciesParamStruct *paramStruct);
 extern SpeciesParamStruct speciesParamStructArray[tot_prms];
 extern SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams];
+extern SpeciesParamStruct spawnSpeciesParamStructArray[spawnDepParams];
 
 /* Reallocations */
 double *Util_ReAlloc_1D_Double(int newdim, int olddim, double *oldarray, double value);

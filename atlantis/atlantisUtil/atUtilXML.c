@@ -85,13 +85,12 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "Provided_Parental_Care", flagmother_id, "^flagmother", integer_check, 1.0, SP_VERTS },
 		{ "Recruitment_Function", flagrecruit_id, "^flagrecruit", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_RECPEAK", flagrecpeak_id, "^flagrecpeak", integer_check, 1.0, SP_VERTS },
-		{ "FLAG_LOCALRECRUIT", flaglocalrecruit_id, "^flaglocalrecruit", integer_check, 1.0, SP_VERTS },
+		{ "FLAG_LOCALRECRUIT", flaglocalrecruit_id, "^flaglocalrecruit", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "Recruitment_Function_PERIOD", Recruit_Period_id, "^Recruit_Period", integer_check, 1.0, SP_VERTS },
 		{ "Recruitment_Function_TIME", Recruit_Time_id, "_Recruit_Time$", integer_check, 1.0, SP_VERTS },
-		{ "Num_Per_Year_Flag", num_per_yr_id, "_num_spawn_per_yr$", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_SPAWN_PERIOD", spawn_period_id, "_spawn_period$", integer_check, 1.0, SP_AGE_STRUCTURED },
 		{ "FLAG_KSPA", KSPA_id, "^KSPA_", no_checking, 1.0, SP_VERTS },
-		{ "FLAG_FSP", FSP_id, "^FSP_[A-Z]{2,3}$", no_checking, 1.0, SP_VERTS },
+		{ "FLAG_FSP", FSP_id, "^FSP_[A-Z]{2,3}$", no_checking, 1.0, SP_AGE_STRUCTURED },
 
 		/** Habitat parameters */
 		{ "IsHabitat_Dependent_Flag", habitat_dependent_id, "_habdepend$", binary_check, 1.0, SP_VERTS },
@@ -116,8 +115,10 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_MAX_SPAWN_TEMP", max_spawn_temp_id, "_max_spawn_temp$", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_MIN_SPAWN_SALT", min_spawn_salt_id, "_min_spawn_salt$", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_MAX_SPAWN_SALT", max_spawn_salt_id, "_max_spawn_salt$", no_checking, 1.0, SP_VERTS },
-		//TODO Change to allow for non integer age sizes.
-		{ "FLAG_AGECLASSSIZE", AgeClassSize_id, "_AgeClassSize$", integer_check, 1.0, SP_AGE_STRUCTURED },
+		{ "FLAG_PROP_SPAWNLOST", prop_spawn_lost_id, "^prop_spawn_lost_", no_checking, 1.0, SP_AGE_STRUCTURED_BIOMASS },
+
+		//TODO: Change to allow for non integer age sizes.
+		{ "FLAG_AGECLASSSIZE", AgeClassSize_id, "_AgeClassSize$", no_checking, 1.0, SP_AGE_STRUCTURED },
 
 		{ "FLAG_KA", KA_id, "^KA_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_KB", KB_id, "^KB_", no_checking, 1.0, SP_VERTS },
@@ -201,8 +202,6 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_Ksub_SG", Ksub_id, "^Ksub_", no_checking, 1.0, SP_SG },
 		{ "FLAG_KNEPI_SG", KNepi_id, "^KN_epi_", no_checking, 1.0, SP_SG },
 
-
-
 		{ "FLAG_KsubEPI_SG", KsubEpi_id, "^KsubEpi_", no_checking, 1.0, SP_SG },
 		{ "FLAG_Ktrans_SG", Ktrans_id, "^Ktrans_", no_checking, 1.0, SP_SG },
 
@@ -211,6 +210,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_FSBDR", FSBDR_id, "^FSBDR_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_mS_T15", mS_T15_id, "^mS_.*_T15$", proportion_check, 86400.0, SP_MACROPHYTE },
 		{ "FLAG_MSTARVE", mStarve_id, "^mStarve_", no_checking, 86400.0, SP_VERTS },
+		{ "FLAG_MT", mT_id, "^mT_", no_checking, 1.0, SP_AGE_STRUCTURED_BIOMASS },
 
 		/** Oxygen_Mortality parameters */
 		{ "FLAG_DEPTH_OXYGEN_MORTALITY", mD_id, "^mD_", proportion_check, 86400.0, SP_OXYGEN },
@@ -315,8 +315,10 @@ SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams] =
 
 	/** Mortality values */
 		{ "FLAG_MQ_T15", mQ_T15_id, "^mQ_|^jmQ_", proportion_check, 86400.0, SP_MORT_NOT_PP }, /* Divide by the number of seconds in a day*/
-		{ "FLAG_ML_T15", mL_T15_id, "^mL_|^jmL_|^epimL_", proportion_check, 86400.0, SP_MORT },
+		{ "FLAG_ML_T15", mL_T15_id, "^mL_|^jmL_|^epimL_", proportion_check, 86400.0, SP_MORT }};
 
+SpeciesParamStruct spawnSpeciesParamStructArray[spawnDepParams] =
+	{
 	/** Reproduction paremeters  */
 		{ "FLAG_TIME_SPAWN", Time_Spawn_id, "_Time_Spawn$", integer_check, 1, SP_TIME },
 
@@ -773,6 +775,11 @@ void Util_XML_Set_Node_Value(int type, xmlNodePtr parent, char *attributeName, c
 		*strchr(value, '\n') = '\0';
 
 	Build_Node_XPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
+	
+	if (verbose > 0)
+		printf("Util_XML_Set_Node_Value: xpath = %s with value %s\n", xpath, value);
+
+	
 	attributeNode = Execute_Xpath_Expression(parent->doc, (unsigned char *) xpath, NULL);
 	if (attributeNode->nodesetval->nodeNr > 0) {
 		Util_XML_Set_Node_Property(attributeNode->nodesetval->nodeTab[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_VALUE], value);
@@ -791,6 +798,9 @@ void Util_XML_Replace_Node_Value(int type, xmlNodePtr parent, char *attributeNam
 	int i;
 
 	Build_Node_XPath(parent, &xpath[0], AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
+
+	if (verbose > 0)
+		printf("Util_XML_Replace_Node_Value: xpath = %s with value %s\n", xpath, value);
 
 	attributeNode = Execute_Xpath_Expression(parent->doc, (unsigned char *) xpath, NULL);
 	if (attributeNode->nodesetval->nodeNr > 0) {

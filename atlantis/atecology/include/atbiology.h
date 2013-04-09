@@ -231,4 +231,5 @@ int CarrionIndex;
 
 double ****spPreyAvail;	/** Information about prey availbility for predators. Calculated once at the start of the model and then used in Eat() */
 char **cohortParamStrings;
+char **spawnParamStrings;
 

@@ -1675,6 +1675,7 @@ void modelshutdown(MSEBoxModel *bm) {
 
 	c_free2d(paramStrings);
 	c_free2d(cohortParamStrings);
+	c_free2d(spawnParamStrings);
 	c_free2d(bm->SP_FISHERYprmsName);
 
 	freeBMTracerInfo(bm);

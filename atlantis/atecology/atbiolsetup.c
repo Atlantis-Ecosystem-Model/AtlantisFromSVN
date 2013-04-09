@@ -384,7 +384,7 @@ static void Set_Tracer_Index(MSEBoxModel *pbm, FILE *llogfp);
 static void Set_Epiben_Index(MSEBoxModel *pbm, FILE *llogfp);
 static void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp);
 static void Free_Biol_Param_Arrays(MSEBoxModel *bm);
-static void Check_Input_Data(MSEBoxModel *bm);
+static void Check_Input_Data(MSEBoxModel *bm, FILE *llogfp);
 static void Init_Population_Ratios(MSEBoxModel *bm);
 static void Initialise_Arrays(MSEBoxModel *bm);
 static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp);
@@ -480,7 +480,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		quit("Error in biological parameter file !! \n");
 	}
 	/* Check the data read in was valid */
-	Check_Input_Data(bm);
+	Check_Input_Data(bm, llogfp);
 
 	if (verbose > 1)
 		printf("Determine maximum biological settings\n");
@@ -857,6 +857,13 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			/* Handling of number of initial recruits in water column done
 			 in AnnualBiology() */
 			EMBRYO[sp].readytospawn = 1;
+		}
+	
+		/* Double check that have as many (or less) spawns as cohorts per year
+		TO DO: Eventually need to generalise
+		*/
+		if(FunctGroupArray[sp].numSpawns > FunctGroupArray[sp].numCohorts){
+			quit("At present need to have numCohorts >= numSpawns - if need something else recode\n");
 		}
 	}
 
@@ -1983,7 +1990,7 @@ void Free_Embryo(MSEBoxModel *bm) {
  *
  *
  */
-void Check_Input_Data(MSEBoxModel *bm) {
+void Check_Input_Data(MSEBoxModel *bm, FILE *llogfp) {
 	int sp, ngene, b;
 
 	// Used to do Check_Migration_Data() but that has been moved to where MIGRATION is initialised
@@ -1994,6 +2001,11 @@ void Check_Input_Data(MSEBoxModel *bm) {
 			for (b = 0; b < bm->nbox; b++) {
 				bm->recruit_hdistrib[ngene][b][sp] = bm->recruit_hdistrib[0][b][sp];  // As zero entry was read in from file
 				// (currently assumes all genetypes start with the same distrubtion initially)
+
+				if (bm->which_check == sp) {
+					fprintf(llogfp, "%s-%d box %d has recruit_hdistrib: %e (%e)\n",
+						FunctGroupArray[sp].groupCode, ngene, b, bm->recruit_hdistrib[ngene][b][sp], bm->recruit_hdistrib[0][b][sp]); 
+				}
 			}
 
 		}
@@ -2153,7 +2165,7 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 	if (!readin_popratio) {
 		/* Case where no pre-existing distributions are loaded then uniform distibution assumed*/
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if (FunctGroupArray[sp].isVertebrate == TRUE) {
+			if ((FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) || (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED)) {
 				for (b = 0; b < FunctGroupArray[sp].numCohorts; b++) {
 					for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
 						/* Population age distributions */
@@ -2202,7 +2214,7 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 		/* Loading pre-existing distributions */
 		stock_id = -1;
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if (FunctGroupArray[sp].isVertebrate == TRUE) {
+			if ((FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS) || (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED)) {
 				for (ij = 0; ij < bm->nbox; ij++) {
 					for (k = 0; k < bm->boxes[ij].nz; k++) {
 						diff = bm->wcnz - bm->boxes[ij].nz;
@@ -2899,7 +2911,7 @@ void Ecology_Setup_Reproduction(MSEBoxModel *bm) {
 			continue;
 
 		cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
-		EMBRYO[sp].num_in_yr = (int)(FunctGroupArray[sp].speciesParams[num_per_yr_id]);
+		EMBRYO[sp].num_in_yr = (int)(FunctGroupArray[sp].numSpawns);
 		max_num = (EMBRYO[sp].num_in_yr + 1) * 2;  // Multiplied by 2 as need it for the first year to cover larvae from the previous year
 		num_stocks = FunctGroupArray[sp].speciesParams[numstock_id];
 		EMBRYO[sp].readytospawn = 0;

@@ -169,6 +169,7 @@
 
 char **paramStrings;
 char **cohortParamStrings;
+char **spawnParamStrings;
 
 char *cohortStrings[] =
 	{ "juv", "adult" };
@@ -235,6 +236,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	// Need to move this into a seperate function.
 	paramStrings = (char **) c_alloc2d(25, tot_prms);
 	cohortParamStrings = (char **) c_alloc2d(25, cohortDepParams);
+	spawnParamStrings = (char **) c_alloc2d(25, spawnDepParams);
 
 	sprintf(paramStrings[flag_id], "%s", "flag");
 	sprintf(paramStrings[flagdem_id], "%s", "flagdem");
@@ -296,6 +298,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[hta_id], "%s", "hta_");
 	sprintf(paramStrings[htb_id], "%s", "htb_");
 	sprintf(paramStrings[pR_id], "%s", "pR_");
+	sprintf(paramStrings[prop_spawn_lost_id], "%s", "prop_spawn_lost_");
 
 	sprintf(paramStrings[li_a_id], "%s", "li_a_");
 	sprintf(paramStrings[li_b_id], "%s", "li_b_");
@@ -314,8 +317,6 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[Recruit_Time_id], "%s", "_Recruit_Time");
 
 	sprintf(paramStrings[Recruit_Period_id], "%s", "Recruit_Period_");
-
-	sprintf(paramStrings[num_per_yr_id], "%s", "_num_spawn_per_yr");
 	sprintf(paramStrings[spawn_period_id], "%s", "_spawn_period");
 	sprintf(paramStrings[age_mat_id], "%s", "_age_mat");
 	sprintf(paramStrings[FDMort_id], "%s", "FDM_");
@@ -360,6 +361,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KLYS_id], "%s", "KLYS_");
 	sprintf(paramStrings[mD_id], "%s", "mD_");
 	sprintf(paramStrings[mStarve_id], "%s", "mStarve_");
+	sprintf(paramStrings[mT_id], "%s", "mT_");
 	sprintf(paramStrings[mO_id], "%s", "mO_");
 	sprintf(paramStrings[mS_id], "%s", "mS_");
 	sprintf(paramStrings[mS_T15_id], "%s", "mS_*_T15");
@@ -380,7 +382,8 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 
 	sprintf(cohortParamStrings[mL_T15_id], "%s", "mL_");
 	sprintf(cohortParamStrings[mQ_T15_id], "%s", "mQ_");
-	sprintf(cohortParamStrings[Time_Spawn_id], "%s", "_Time_Spawn");
+	sprintf(spawnParamStrings[Time_Spawn_id], "%s", "_Time_Spawn");
+	sprintf(spawnParamStrings[Time_Age_id], "%s", "_Time_Age");
 
 	sprintf(paramStrings[mindepth_id], "%s", "_mindepth");
 	sprintf(paramStrings[maxdepth_id], "%s", "_maxdepth");
