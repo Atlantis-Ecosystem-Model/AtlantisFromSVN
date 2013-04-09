@@ -91,7 +91,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 	int b, sp, Time_Spawn_sp, VarTime1, sp_Migrate_Time, sp_Migrate_Return, Time_Age_sp, qid, aid;
 	int cohort, do_debug, migrationID, stage, age_mat, bcohort;
 	int sp_migrate, basecohort, ngene;
-	int newdim, olddim;
+	int newdim, olddim, nt;
 
 	if (bm->debug && ((bm->debug == debug_migrate) || (bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_recruit) || (bm->debug
 			== debug_prey_biology_process))) {
@@ -202,94 +202,101 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 				if (first_year) {
 					EMBRYO[sp].next_spawn = 366;
 					EMBRYO[sp].next_age = 366;
-				} else {
+					EMBRYO[sp].latest_in_spawn_queue = -1;
+					EMBRYO[sp].latest_in_aging_queue = -1;
+				} 
+
+				for( nt=0; nt < FunctGroupArray[sp].numSpawns; nt++){
+
+					/* Get base parameter values */
+					Time_Age_sp = FunctGroupArray[sp].spawnSpeciesParams[nt][Time_Age_id];
+					Time_Spawn_sp = FunctGroupArray[sp].spawnSpeciesParams[nt][Time_Spawn_id];
+
 					EMBRYO[sp].latest_in_spawn_queue++;
 					EMBRYO[sp].latest_in_aging_queue++;;
-				}
 
-				qid = EMBRYO[sp].latest_in_spawn_queue;
-				if( qid >= (EMBRYO[sp].num_in_spawn_queue + 1) ) {
-					newdim = EMBRYO[sp].latest_in_spawn_queue + 1;
-					olddim = EMBRYO[sp].num_in_spawn_queue;
-					cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
-					EMBRYO[sp].Spawn_Now = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].Spawn_Now, 0);
-					EMBRYO[sp].num_in_spawn_queue = newdim;
-				}
-				aid = EMBRYO[sp].latest_in_aging_queue;
-				if( aid >= (EMBRYO[sp].num_in_aging_queue + 1) ) {
-					newdim = EMBRYO[sp].latest_in_aging_queue + 1;
-					olddim = EMBRYO[sp].num_in_aging_queue;
-					cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
-					EMBRYO[sp].Age_Now = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].Age_Now, 0);
-					EMBRYO[sp].num_in_aging_queue = newdim;
-				}
-				for (ngene = 0; ngene < FunctGroupArray[sp].numGeneTypes; ngene++) {
-					if (bm->flagrandom) {
-						temp1 = drandom(-14.0, 14.0);
-						if (temp1 < 0.0)
-							VarTime1 = (int) (ceil(temp1 - 0.5));
-						else
-							VarTime1 = (int) (floor(temp1 + 0.5));
-					}else{
-						VarTime1 = 0;
+					qid = EMBRYO[sp].latest_in_spawn_queue;
+					if( qid >= (EMBRYO[sp].num_in_spawn_queue + 1) ) {
+						newdim = EMBRYO[sp].latest_in_spawn_queue + 1;
+						olddim = EMBRYO[sp].num_in_spawn_queue;
+						cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
+						EMBRYO[sp].Spawn_Now = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].Spawn_Now, 0);
+						EMBRYO[sp].num_in_spawn_queue = newdim;
+					}
+					aid = EMBRYO[sp].latest_in_aging_queue;
+					if( aid >= (EMBRYO[sp].num_in_aging_queue + 1) ) {
+						newdim = EMBRYO[sp].latest_in_aging_queue + 1;
+						olddim = EMBRYO[sp].num_in_aging_queue;
+						cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
+						EMBRYO[sp].Age_Now = Util_ReAlloc_2D_Int(newdim, olddim, cohort, cohort, EMBRYO[sp].Age_Now, 0);
+						EMBRYO[sp].num_in_aging_queue = newdim;
 					}
 
-					for(bcohort = 0; bcohort < FunctGroupArray[sp].numCohorts; bcohort++){
-						cohort = (FunctGroupArray[sp].numGeneTypes * bcohort) + ngene;
-						basecohort = floor(cohort / FunctGroupArray[sp].numGeneTypes);
-						//printf("Currently doing calendar coordination for %s-%d\n", FunctGroupArray[sp].groupCode, cohort);
-
-						/* Get base parameter values */
-						Time_Age_sp = FunctGroupArray[sp].cohortSpeciesParams[basecohort][Time_Age_id];
-						Time_Spawn_sp = FunctGroupArray[sp].cohortSpeciesParams[basecohort][Time_Spawn_id];
-
-						EMBRYO[sp].Spawn_Now[cohort][qid] = Time_Spawn_sp + VarTime1;
-						if (EMBRYO[sp].Spawn_Now[cohort][qid] < 0)
-							EMBRYO[sp].Spawn_Now[cohort][qid] = Time_Spawn_sp + VarTime1;	/* do nothing */
-						else if (EMBRYO[sp].Spawn_Now[cohort][qid] <= 2)
-							EMBRYO[sp].Spawn_Now[cohort][qid] = 2;
-						else if (EMBRYO[sp].Spawn_Now[cohort][qid] >= 364)
-							EMBRYO[sp].Spawn_Now[cohort][qid] = 363;
-
-						if (do_debug && (sp == bm->which_check)) {
-							fprintf(llogfp, "%s-%d SpawnNow = %d\n", FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].Spawn_Now[cohort][qid]);
+					for (ngene = 0; ngene < FunctGroupArray[sp].numGeneTypes; ngene++) {
+						if (bm->flagrandom) {
+							temp1 = drandom(-14.0, 14.0);
+							if (temp1 < 0.0)
+								VarTime1 = (int) (ceil(temp1 - 0.5));
+							else
+								VarTime1 = (int) (floor(temp1 + 0.5));
+						}else{
+							VarTime1 = 0;
 						}
 
-						/* Use same random variation so "simultaneous" aging and spawning
-						don't get out of step (which is a problem for biomass pool groups)
+						for(bcohort = 0; bcohort < FunctGroupArray[sp].numCohorts; bcohort++){
+							cohort = (FunctGroupArray[sp].numGeneTypes * bcohort) + ngene;
+							basecohort = floor(cohort / FunctGroupArray[sp].numGeneTypes);
+							//printf("Currently doing calendar coordination for %s-%d\n", FunctGroupArray[sp].groupCode, cohort);
 
-						TODO: Maybe one day amalgamate spawn and aging triggers
-						 */
-						EMBRYO[sp].Age_Now[cohort][aid] = Time_Age_sp + VarTime1;
-						if (EMBRYO[sp].Age_Now[cohort][aid] < 0)
-							EMBRYO[sp].Age_Now[cohort][aid] = Time_Age_sp + VarTime1;	/* do nothing */
-						else if (EMBRYO[sp].Age_Now[cohort][aid] <= 2)
-							EMBRYO[sp].Age_Now[cohort][aid] = 2;
-						else if (EMBRYO[sp].Age_Now[cohort][aid] >= 364)
-							EMBRYO[sp].Age_Now[cohort][aid] = 363;
+							EMBRYO[sp].Spawn_Now[cohort][qid] = Time_Spawn_sp + VarTime1;
+							if (EMBRYO[sp].Spawn_Now[cohort][qid] < 0)
+								EMBRYO[sp].Spawn_Now[cohort][qid] = Time_Spawn_sp + VarTime1;	/* do nothing */
+							else if (EMBRYO[sp].Spawn_Now[cohort][qid] <= 2)
+								EMBRYO[sp].Spawn_Now[cohort][qid] = 2;
+							else if (EMBRYO[sp].Spawn_Now[cohort][qid] >= 364)
+								EMBRYO[sp].Spawn_Now[cohort][qid] = 363;
 
-						if (do_debug && (sp == bm->which_check)) {
-							fprintf(llogfp, "%s-%d AgeNow%d = %d\n", FunctGroupArray[sp].groupCode, cohort, aid, EMBRYO[sp].Age_Now[cohort][aid]);
+							if (do_debug && (sp == bm->which_check)) {
+								fprintf(llogfp, "%s-%d SpawnNow = %d (%d)", FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].Spawn_Now[cohort][qid], Time_Spawn_sp);
+							}
+
+							/* Use same random variation so "simultaneous" aging and spawning
+							don't get out of step (which is a problem for biomass pool groups)
+
+							TODO: Maybe one day amalgamate spawn and aging triggers
+							*/
+							EMBRYO[sp].Age_Now[cohort][aid] = Time_Age_sp + VarTime1;
+							if (EMBRYO[sp].Age_Now[cohort][aid] < 0)
+								EMBRYO[sp].Age_Now[cohort][aid] = Time_Age_sp + VarTime1;	/* do nothing */
+							else if (EMBRYO[sp].Age_Now[cohort][aid] <= 2)
+								EMBRYO[sp].Age_Now[cohort][aid] = 2;
+							else if (EMBRYO[sp].Age_Now[cohort][aid] >= 364)
+								EMBRYO[sp].Age_Now[cohort][aid] = 363;
+
+							if (do_debug && (sp == bm->which_check)) {
+								fprintf(llogfp, " AgeNow%d = %d (%d)\n", aid, EMBRYO[sp].Age_Now[cohort][aid], Time_Age_sp);
+							}
+
+							/* Loop through each possible migration and calculate the migration dates */
+							age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
+							if (cohort < age_mat)
+								stage = juv_id;
+							else
+								stage = adult_id;
+
+							for (migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++)
+								Calculate_Migration_Dates(bm, llogfp, sp, stage, migrationID, do_debug);
+
+							if (first_year) {
+								if(EMBRYO[sp].next_spawn > EMBRYO[sp].Spawn_Now[cohort][expect_id])
+									EMBRYO[sp].next_spawn = EMBRYO[sp].Spawn_Now[cohort][expect_id];
+								if(EMBRYO[sp].next_age > EMBRYO[sp].Age_Now[cohort][expect_id])
+									EMBRYO[sp].next_age = EMBRYO[sp].Age_Now[cohort][expect_id];
+							}
+
+							if (do_debug && (sp == bm->which_check))
+								fprintf(llogfp,"%s annual setting next_spawn to %d, next_age to %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_spawn, EMBRYO[sp].next_age);
 						}
-
-						/* Loop through each possible migration and calculate the migration dates */
-						age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
-						if (cohort < age_mat)
-							stage = juv_id;
-						else
-							stage = adult_id;
-
-						for (migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++)
-							Calculate_Migration_Dates(bm, llogfp, sp, stage, migrationID, do_debug);
-
-						if (first_year) {
-							if(EMBRYO[sp].next_spawn > EMBRYO[sp].Spawn_Now[cohort][expect_id])
-								EMBRYO[sp].next_spawn = EMBRYO[sp].Spawn_Now[cohort][expect_id];
-							if(EMBRYO[sp].next_age > EMBRYO[sp].Age_Now[cohort][expect_id])
-								EMBRYO[sp].next_age = EMBRYO[sp].Age_Now[cohort][expect_id];
-						}
-
-						fprintf(llogfp,"%s annual setting next_spawn to %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_spawn);
 					}
 				}
 				break;
@@ -380,12 +387,15 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	int qid = 0;
 	int aid = 0;
 	int mid = 0;
+	int nspawn = 0;
 	int i, j, k, b, layerk, Time_Spawn_sp, Recruit_Period_sp, Recruit_Time_sp, den, VarTime1, 
 		VarTime2, stock_id = 0, diffdeep, cohort, flagdem, recruit_sp, age_mat, diff, relk, 
 		basecohort, stage, wrap_this, stid, countback, stepsize, num_steps,
 		newdim, olddim, temp_val, ngene, bcohort;
 
 	double *adults_spawning = (double *) alloc1d(bm->K_num_stocks_per_sp);
+
+	do_debug = 1;
 
 	if (first_year) {
 		EMBRYO[sp].next_spawn = 366;
@@ -411,7 +421,13 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 		EMBRYO[sp].num_in_aging_queue = newdim;
 	}
 
-	Time_Spawn_sp = (int) (FunctGroupArray[sp].cohortSpeciesParams[0][Time_Spawn_id]);
+	if(FunctGroupArray[sp].numSpawns == 1)
+		nspawn = 0;
+	else {
+		quit("Can only do one spawning per year for vertebrates right now - recode otherwise\n");
+	}
+
+	Time_Spawn_sp = (int) (FunctGroupArray[sp].spawnSpeciesParams[nspawn][Time_Spawn_id]);  
 	Recruit_Period_sp = (int) (FunctGroupArray[sp].speciesParams[Recruit_Period_id]);
 	Recruit_Time_sp = (int) (FunctGroupArray[sp].speciesParams[Recruit_Time_id]);
 
@@ -459,7 +475,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 			/* Find dates of recruitment (beginning and end) */
 			EMBRYO[sp].StartDay[cohort][qid] = EMBRYO[sp].Spawn_Now[cohort][qid] + Recruit_Time_sp + VarTime2;
 
-			if (bm->debug == debug_recruit) {
+			if (do_debug && (bm->which_check == sp)) {
 				fprintf(llogfp, "%s StartDay: %d, SpawnNow: %d, RecTime: %d, VarTime: %d\n", FunctGroupArray[sp].groupCode,
 						EMBRYO[sp].StartDay[cohort][qid], EMBRYO[sp].Spawn_Now[cohort][qid], Recruit_Time_sp, VarTime2);
 			}
@@ -470,7 +486,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 			EMBRYO[sp].RecruitPeriod[qid] = Recruit_Period_sp;
 			EMBRYO[sp].EndDay[cohort][qid] = EMBRYO[sp].StartDay[cohort][qid] + EMBRYO[sp].RecruitPeriod[qid];
 
-			if (bm->debug == debug_recruit) {
+			if (do_debug && (bm->which_check == sp)) {
 				fprintf(llogfp, "%s-%d EndDay: %d, StartDay: %d, RecPeriod: %f\n", FunctGroupArray[sp].groupCode, cohort,
 						EMBRYO[sp].EndDay[cohort][qid], EMBRYO[sp].StartDay[cohort][qid], EMBRYO[sp].RecruitPeriod[qid]);
 			}
@@ -736,7 +752,8 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 		}
 	}
 
-	//fprintf(llogfp,"Set %s next_spawn: %d, next_age: %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_spawn, EMBRYO[sp].next_age);
+	if (do_debug && (bm->which_check == sp))
+		fprintf(llogfp,"Set %s next_spawn: %d, next_age: %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_spawn, EMBRYO[sp].next_age);
 
 	free1d(adults_spawning);
 	return;

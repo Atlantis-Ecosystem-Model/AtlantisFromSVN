@@ -193,32 +193,6 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 		}
 		break;
 
-	case Time_Spawn_id:
-		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED ){
-					FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
-							cohortSpeciesParamStructArray);
-				} else if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS){
-					/* We need to read in the array of values and then store then in the cohort slots*/
-					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
-							FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
-						quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
-								FunctGroupArray[guild].groupCode, fileName);
-					}
-
-
-					/* We need to read in the array of values and then store then in the cohort slots*/
-//					values = getSpeciesCohortNodeValue(attributeGroup, fileName, index, guild, FunctGroupArray[guild].numCohorts,
-//							cohortSpeciesParamStructArray);
-					for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
-						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort];
-					}
-					free(values);
-				}
-			}
-		}
-		break;
 	case num_migrate_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
@@ -243,31 +217,89 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 		}
 		break;
 
-	case Time_Age_id:
-		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS){
-					/* We need to read in the array of values and then store then in the cohort slots*/
-
-					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
-							FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
-						quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
-								FunctGroupArray[guild].groupCode, fileName);
-					}
-					for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
-						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort];
-					}
-					free(values);
-				}
-			}
-		}
-		break;
-
 	default:
 		quit("paramID not found = %d\n", paramID);
 		break;
 	}
 }
+
+static void Read_Spawn_Species_Param_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, int paramID) {
+	int guild;
+	int index;
+	int nspawn;
+	double *values;
+	xmlNodePtr attributeGroup;
+	char errorString[STRLEN];
+	char *nodeName;
+
+	nodeName =  Util_Get_Node_Name(parent);
+
+	index = Util_XML_Get_Param_Index(spawnSpeciesParamStructArray, spawnDepParams, paramID);
+	if (verbose > 0)
+		printf("Read species spawn parameters %s\n", spawnSpeciesParamStructArray[index].tag);
+
+	sprintf(errorString, "%s/%s", nodeName, spawnSpeciesParamStructArray[index].tag);
+	free(nodeName);
+	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, spawnSpeciesParamStructArray[index].tag);
+	if (attributeGroup == NULL)
+		quit("%s attribute group not found.\n", errorString);
+
+	switch (paramID) {
+	case Time_Spawn_id:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS)){
+					if(FunctGroupArray[guild].numSpawns == 1) {
+						FunctGroupArray[guild].spawnSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, 
+							spawnSpeciesParamStructArray);
+					} else {
+						/* We need to read in the array of values and then store then in the slots*/
+						if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, spawnSpeciesParamStructArray[index].checkType,
+								FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numSpawns) == FALSE) {
+							quit("Error: Unable to read parameter %s/%s from input file %s\n", spawnSpeciesParamStructArray[index].tag,
+									FunctGroupArray[guild].groupCode, fileName);
+						}
+
+						/* We need to read in the array of values and then store then in the correct slots*/
+						for (nspawn = 0; nspawn < FunctGroupArray[guild].numSpawns; nspawn++) {
+							FunctGroupArray[guild].spawnSpeciesParams[nspawn][paramID] = values[nspawn];
+						}
+						free(values);
+					}
+				}
+			}
+		}
+		break;
+	case Time_Age_id:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS)){
+					if(FunctGroupArray[guild].numSpawns == 1) {
+						FunctGroupArray[guild].spawnSpeciesParams[0][paramID] = 0;  // Effectively do nothing as will just be the day before spawning
+					} else {
+						/* We need to read in the array of values and then store then in the slots*/
+						if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, spawnSpeciesParamStructArray[index].checkType,
+								FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numSpawns) == FALSE) {
+							quit("Error: Unable to read parameter %s/%s from input file %s\n", spawnSpeciesParamStructArray[index].tag,
+									FunctGroupArray[guild].groupCode, fileName);
+						}
+
+						/* We need to read in the array of values and then store then in the correct slots*/
+						for (nspawn = 0; nspawn < FunctGroupArray[guild].numSpawns; nspawn++) {
+							FunctGroupArray[guild].spawnSpeciesParams[nspawn][paramID] = values[nspawn];
+						}
+						free(values);
+					}
+				}
+			}
+		}
+		break;
+	default:
+		quit("paramID not found = %d\n", paramID);
+		break;
+	}
+}
+
 
 void Read_Change_DataXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *parameterName, double **array, int size, int checkType) {
 	double *values = 0;
@@ -407,7 +439,9 @@ static void Read_Vert_FSPBXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 
 	/* Read in the value for each vertebrate */
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+		//if (FunctGroupArray[guild].isVertebrate == TRUE) 
+		  if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS
+				|| FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED) {
 
 			if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeNode, proportion_check, FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts)
 					== FALSE) {
@@ -2468,7 +2502,7 @@ static void Read_Mortality_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 	/* Starvation mortality for fish (based on condition) */
 	Kthreshm = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, proportion_check, "Kthreshm");
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, mStarve_id);
-
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, mT_id);
 
 	attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Oxygen_Mortality");
 	if (attributeGroup == NULL)
@@ -2595,7 +2629,10 @@ static void Read_KDENR_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 		case AGE_STRUCTURED_BIOMASS:
 			FunctGroupArray[guild].speciesParams[KDENR_id] = Util_XML_Read_Value(fileName, ATLANTIS_GROUP_ATTRIBUTE, bm->ecotest, 1, attributeNode, no_checking,
 					FunctGroupArray[guild].groupCode);
-
+			counter = (int) FunctGroupArray[guild].speciesParams[numstock_id];
+			for (b = 0; b < counter; b++) {
+				KDENR[guild][b] = FunctGroupArray[guild].speciesParams[KDENR_id];
+			}
 			break;
 		case BIOMASS:
 			/* Do nothing */
@@ -2659,8 +2696,7 @@ static void Read_Popratio_Stock_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 
 	/* Create a node for each functional group*/
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == TRUE) {
-
+		if ((FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) || (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED)) {
 
 			speciesNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
 			if (speciesNode == NULL)
@@ -2766,7 +2802,7 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_spawn_temp_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, AgeClassSize_id);
 
-	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, Time_Age_id);
+	Read_Spawn_Species_Param_Values(bm, fileName, attributeGroupNode, Time_Age_id);
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, age_mat_id);
 
@@ -2795,8 +2831,7 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagbearlive_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, feed_while_spawn_id);
 
-	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, Time_Spawn_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, num_per_yr_id);
+	Read_Spawn_Species_Param_Values(bm, fileName, attributeGroupNode, Time_Spawn_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, spawn_period_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Recruit_Time_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Recruit_Period_id);
@@ -2916,7 +2951,7 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename, FILE *llogfp) {
 	// Check number of spawnings per year - if age structured groups
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED) {
-			if(((int)(FunctGroupArray[sp].speciesParams[num_per_yr_id])) < 1) {
+			if(((int)(FunctGroupArray[sp].numSpawns)) < 1) {
 				quit("You can not have an age structured group without at least one spawning per year - fix for %s\n", FunctGroupArray[sp].groupCode);
 			}
 		}

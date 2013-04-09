@@ -1828,6 +1828,7 @@ typedef enum {
 	assessDataStream_id,
 	flag_lim_id,
 	mStarve_id,
+	mT_id,
 	tac_resetcount_id,
 	tac_resetperiod_id,
 	tac_resetnow_id,
@@ -1850,16 +1851,13 @@ typedef enum {
 	pH_correction_id,
 	flagcontract_tol_id,
 	contract_tol_id,
-	prop_matter_spawned_id,
-	num_per_yr_id,
+	prop_spawn_lost_id,
 	tot_prms
 
 } SPECIES_PARAMS;
 
 typedef enum {
 	mQ_T15_id, mL_T15_id,
-	Time_Spawn_id,
-	Time_Age_id,
 	mL_id,
 	mQ_id,
 	mL_scale_id,
@@ -1867,6 +1865,13 @@ typedef enum {
 	cohortDepParams
 
 } COHORT_SPECIES_PARAMS;
+
+typedef enum {
+	Time_Spawn_id,
+	Time_Age_id,
+	spawnDepParams
+
+} SPAWN_SPECIES_PARAMS;
 
 /* Scaling indices */
 typedef enum {
@@ -3060,6 +3065,7 @@ typedef struct {
 
 	int K_num_max_genetypes; /**< Maximum number of gene types in the model */
 	int K_num_max_stages; /**< Maximum number of life stages in the model - typically juvenile and adults */
+	int K_num_max_spawns; /**< Maximum number of spawnings in a year */
 
 	int K_num_reg; /* Number of biomass reporting regions */
 	int K_num_active_reg; /* Number of active managment or biomass reporting regions (rather than max number needed for read-in */

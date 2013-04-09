@@ -74,6 +74,7 @@ typedef struct {
     int numCohorts;						/**< The number of age classes */
     int numGeneTypes;					/**< The number of gene types per age class */
     int numStages;						/**< The number of gross life history stages */
+    int numSpawns;						/**< The number of spawnings per year */
 
     int isVertebrate;					/**< TRUE if the group are vertebrates, FALSE if they are invertebrates */
     int isMobile;						/**< TRUE if the group can move out of current layer (either horizontally or vertically) using movement and migration code */
@@ -220,6 +221,7 @@ typedef struct {
      * */
     double *speciesParams;
     double **cohortSpeciesParams;
+    double **spawnSpeciesParams;
 
     long double **preyEaten;			/** Prey eaten in each habitat type */
     long double ***preyEatenGlobal;

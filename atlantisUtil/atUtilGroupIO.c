@@ -143,6 +143,8 @@ static int Is_Valid_Group_Code(MSEBoxModel *bm, char *groupStr){
  <Attribute AttributeName = "isVertebrate" AttributeValue = "1"/>
  <Attribute AttributeName = "NumCohorts" AttributeValue = "10"/>
  <Attribute AttributeName = "NumGeneTypes" AttributeValue = "1"/>
+ <Attribute AttributeName = "NumStages" AttributeValue = "1"/>
+ <Attribute AttributeName = "NumSpawns" AttributeValue = "1"/>
  <Attribute AttributeName = "VerticallyMigrates" AttributeValue = "1"/>
  <Attribute AttributeName = "MigratesOutOfModel" AttributeValue = "1"/>
  <Attribute AttributeName = "isFished" AttributeValue = "1"/>
@@ -252,11 +254,13 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumCohorts", &FunctGroupArray[groupIndex].numCohorts);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumStages", &FunctGroupArray[groupIndex].numStages);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumGeneTypes", &FunctGroupArray[groupIndex].numGeneTypes);
-
+			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumSpawns", &FunctGroupArray[groupIndex].numSpawns);
+			
 			/* See if this is the max number of cohorts so far */
 			bm->K_num_max_cohort = max(bm->K_num_max_cohort, FunctGroupArray[groupIndex].numCohorts );
 			bm->K_num_max_genetypes = max(bm->K_num_max_genetypes, FunctGroupArray[groupIndex].numGeneTypes );
 			bm->K_num_max_stages = max(bm->K_num_max_stages, FunctGroupArray[groupIndex].numStages );
+			bm->K_num_max_spawns = max(bm->K_num_max_spawns, FunctGroupArray[groupIndex].numSpawns );
 
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "VerticallyMigrates",
 					&FunctGroupArray[groupIndex].isMobile);
@@ -572,7 +576,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 		switch (FunctGroupArray[i].groupAgeType) {
 		case AGE_STRUCTURED:
-			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, 2, 0.0);
+			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numStages, 0.0);
+			FunctGroupArray[i].spawnSpeciesParams = Util_Alloc_Init_2D_Double(spawnDepParams, FunctGroupArray[i].numSpawns, 0.0);
 			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(3, bm->K_num_tot_sp, 1, 0.0);
 			FunctGroupArray[i].FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
 			//TODO: Should really only allocate this is we are scaling - not really used yet?
@@ -583,10 +588,12 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].SizeCaught = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_fisheries, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
 			break;
 		case AGE_STRUCTURED_BIOMASS:
-			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numStages, 0.0);
+			FunctGroupArray[i].spawnSpeciesParams = Util_Alloc_Init_2D_Double(spawnDepParams, FunctGroupArray[i].numSpawns, 0.0);
 			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(3, bm->K_num_tot_sp, FunctGroupArray[i].numCohorts, 0.0);
 
 			// Needed for generalised demography call
+			FunctGroupArray[i].FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
 			FunctGroupArray[i].scaled_FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 1.0);
 			FunctGroupArray[i].AGEnewden = Util_Alloc_Init_3D_Double(ncells, nlayer, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
 			FunctGroupArray[i].agingVERT = Util_Alloc_Init_3D_Double(3, nstock, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
@@ -898,6 +905,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		switch (FunctGroupArray[i].groupAgeType) {
 		case AGE_STRUCTURED:
 			free2d(FunctGroupArray[i].cohortSpeciesParams);
+			free2d(FunctGroupArray[i].spawnSpeciesParams);
 			free3d(FunctGroupArray[i].pSPEat);
 			free1d(FunctGroupArray[i].FSPB);
 			free1d(FunctGroupArray[i].scaled_FSPB);
@@ -910,6 +918,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			break;
 		case AGE_STRUCTURED_BIOMASS:
 			free2d(FunctGroupArray[i].cohortSpeciesParams);
+			free2d(FunctGroupArray[i].spawnSpeciesParams);
 			free3d(FunctGroupArray[i].pSPEat);
 			free2d(FunctGroupArray[i].INVpopratio);
 			free2d(FunctGroupArray[i].tempINVpopratio);
