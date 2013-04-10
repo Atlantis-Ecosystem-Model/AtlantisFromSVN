@@ -2134,7 +2134,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	sumSTOCK = (double **) alloc2d(bm->maxspage, nstock);
 
 	tempdistrib = (double **) alloc2d(bm->K_num_max_stages, bm->wcnz);
-	bm->tempPopRatio = (double ****) alloc4d(bm->maxspage, ncohorts, bm->K_num_tot_sp, nstock);
+	bm->tempPopRatio = (double ****) alloc4d(bm->maxspage, ncohorts * ngenetypes, bm->K_num_tot_sp, nstock);
 	bm->totbiom = Util_Alloc_Init_1D_Double(ntotsp + 1, 0.0);
 	tot_SSB = (double *) alloc1d(ntotsp + 1); // Use same size as totbiom as can initialise it quickly
 	totden = Util_Alloc_Init_2D_Double(ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);

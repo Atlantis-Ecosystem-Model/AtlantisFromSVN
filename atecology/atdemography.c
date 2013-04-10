@@ -702,7 +702,7 @@ void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 	double sp_spawn_end = 0.0;
 	double step1 = 0.0;
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
-	int num_cohorts = FunctGroupArray[species].numCohorts - 1;
+	//int num_cohorts = FunctGroupArray[species].numCohorts - 1;
 	int allowed_to_spawn = 0, ngene = 0;
 	int localised_recruit = (int) (FunctGroupArray[species].speciesParams[flaglocalrecruit_id]);
 	int cohort = 0;
@@ -770,7 +770,7 @@ void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 	double step1 = 0.0;
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
 	int allowed_to_spawn = 0, ngene = 0;
-	int num_cohorts = FunctGroupArray[species].numCohorts - 1;
+	//int num_cohorts = FunctGroupArray[species].numCohorts - 1;
 	int cohort;
 	int basecohort = 0;
 
@@ -862,7 +862,7 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 		case linear_recruit:/* Pupping or calving linearly dependent on maternal condition */
 
 			if (do_debug && (bm->which_check == species))
-				printf(llogfp,"Doing %s stock %d, ngene: %d, qid: %d, TotSpawn: %e, Larvae: %e\n", FunctGroupArray[species].groupCode, stock_id, ngene, qid, EMBRYO[species].TotSpawn[ngene], EMBRYO[species].Larvae[stock_id][ngene][qid]);
+				fprintf(llogfp,"Doing %s stock %d, ngene: %d, qid: %d, TotSpawn: %e, Larvae: %e\n", FunctGroupArray[species].groupCode, stock_id, ngene, qid, EMBRYO[species].TotSpawn[ngene], EMBRYO[species].Larvae[stock_id][ngene][qid]);
 
 			EMBRYO[species].Larvae[stock_id][ngene][qid] += EMBRYO[species].TotSpawn[ngene];
 			break;
@@ -1549,7 +1549,7 @@ void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxsto
 
 				/* See if even migrating at present */
 				for (pid = 0; pid < num_age_mat; pid++) {
-					if (pid < FunctGroupArray[species].age_mat[pid])
+					if (cohort < FunctGroupArray[species].age_mat[pid])
 						stage = pid;
 				}
 
@@ -1716,23 +1716,25 @@ void Get_Latest_Additions(MSEBoxModel *bm, int wclayer, int species, int maxstoc
 
 	/* Add any recruits due to arrival in migration array */
 	if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
-		for ( qid = 0; qid < MIGRATION[species].num_in_queue; qid++) {
-			if (MIGRATION[species].recruit[ngene][qid] > 0) {
-				/* Split across stocks */
-				migstock_id = (int) (MIGRATION[species].returnstock[cohort][qid]) - 1;
-				if (migstock_id < 0) {
-					/* Homogeneously spread across stocks */
-					for ( mxk = 0; mxk < maxstock_id; mxk++) {
-						bm->tempPopRatio[mxk][species][cohort][0] += (MIGRATION[species].recruit[ngene][qid] / (double) maxstock_id);
+		for ( ngene = 0; ngene < sp_numGeneTypes; ngene++ ){
+			for ( qid = 0; qid < MIGRATION[species].num_in_queue; qid++) {
+				if (MIGRATION[species].recruit[ngene][qid] > 0) {
+					/* Split across stocks */
+					migstock_id = (int) (MIGRATION[species].returnstock[0][qid]) - 1;  // stage will always be the youngest here as adding new settlers
+					if (migstock_id < 0) {
+						/* Homogeneously spread across stocks */
+						for ( mxk = 0; mxk < maxstock_id; mxk++) {
+							bm->tempPopRatio[mxk][species][ngene][0] += (MIGRATION[species].recruit[ngene][qid] / (double) maxstock_id);
+						}
+					} else {
+						/* Directed to a specific stock */
+						bm->tempPopRatio[migstock_id][species][ngene][0] += MIGRATION[species].recruit[ngene][qid];
 					}
-				} else {
-					/* Directed to a specific stock */
-					bm->tempPopRatio[migstock_id][species][cohort][0] += MIGRATION[species].recruit[ngene][qid];
 				}
-			}
 
-			/* Reset MIGRATION[species].recruit[ngene] */
-			MIGRATION[species].recruit[ngene][qid] = 0;
+				/* Reset MIGRATION[species].recruit[ngene] */
+				MIGRATION[species].recruit[ngene][qid] = 0;
+			}
 		}
 	}
 	free1d(coming_SPden);
@@ -2735,9 +2737,9 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, double *localWCTracers, FILE *llogfp) {
 	double biomass_newly_mature, spawned_biomass, spawn_active, spawning_biomass, plankton, CHLa, vertdistrib,
-		new_settled_biomass, p_ageup, this_biom, amt, prop_biom_spawn_lost, spawning_biomass_contrib;
+		p_ageup, this_biom, amt, prop_biom_spawn_lost, spawning_biomass_contrib;
 	double enviro_scalar = 1.0;
-	int species, sp_Spawn_Now, sp_Age_Now, recruit_sp, sp_active, flagSP, do_debug, localised_recruit, nq,
+	int species, sp_Spawn_Now, sp_Age_Now, sp_active, flagSP, do_debug, localised_recruit, nq,
 		additional_day, maxstock_id, did_something, num_cohorts, diff, relk, stock_id, sp_checkday, flagmother, ngene, stk,
 		sp_spawnday, stuff_to_do;
 	int ij = bm->current_box;
@@ -2771,8 +2773,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 			localised_recruit = (int) (FunctGroupArray[species].speciesParams[flaglocalrecruit_id]);
 			maxstock_id = (int) (FunctGroupArray[species].speciesParams[numstock_id]);
 			flagmother = (int) (FunctGroupArray[species].speciesParams[flagmother_id]);
-	        recruit_sp = (int)(FunctGroupArray[species].speciesParams[flagrecruit_id]);
-			prop_biom_spawn_lost = FunctGroupArray[species].speciesParams[prop_spawn_lost_id];
+	        prop_biom_spawn_lost = FunctGroupArray[species].speciesParams[prop_spawn_lost_id];
 
 			sp_active = Ecology_Sp_Active(bm, species, llogfp);
 
@@ -2795,7 +2796,6 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 			spawning_biomass = 0;
 			spawning_biomass_contrib = 0;
 			additional_day = 0;
-			new_settled_biomass = 0;
 			did_something = 0;
 			p_ageup = 0;
 			Ecology_Init_Spawn_Params(bm, species, maxstock_id, wclayer, llogfp);
