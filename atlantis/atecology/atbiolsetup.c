@@ -1279,6 +1279,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	double sp_abund, diffs, sumstock, regtot;
 	int fgIndex, cohort, localised_recruit;
 	int vertebratesActive = FALSE;
+	int anycounted = 0;
 
 	/* Initialise size spectra parameters */
 	bm->smallID = -1;
@@ -1352,6 +1353,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 			if (flag_sp) {
 				vertebratesActive = TRUE;
 				for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+					anycounted = 0;
 
 					if (n < age_mat)
 						mid = 0;
@@ -1377,6 +1379,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 								sp_abund += bm->boxes[ij].tr[k][den];
 
 								if (bm->boxes[ij].tr[k][den] > bm->min_dens) {
+									anycounted++;
+
 									/* Check minimum SN */
 									if (bm->boxes[ij].tr[k][sn] < sizeMinMax[min_SN_id])
 										sizeMinMax[min_SN_id] = bm->boxes[ij].tr[k][sn];
@@ -1420,6 +1424,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 						bm->calcNstartPerPred[sp][hist_id] += MigrateIO[sp][mid][k][FSM_id] * Migration[sp][k][n][DEN_id];
 
 						if (Migration[sp][k][n][DEN_id] > bm->min_dens) {
+							anycounted++;
 
 							if (bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))) {
 								fprintf(llogfp, "mig %d, MigSN-%d: %e (min: %e, max: %e) MigRN-%d %e MigDEN-%d %e\n", k, n, Migration[sp][k][n][SN_id],
@@ -1450,7 +1455,12 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 					}
 
-					/* Check here to see if numbers are very small */
+					/* Check here to see if numbers or sizes are very small */
+					if (flag_sp && !anycounted) {
+						warn("%s cohort %d marked as active in the model but nums in input nc file and migration array is < %e - so if get odd size answers will relax nums constraint and try again\n", FunctGroupArray[sp].groupCode, n, bm->min_dens);
+						fprintf(llogfp, "%s cohort %d marked as active in the model but nums in input nc file and migration array is < %e\n", FunctGroupArray[sp].groupCode, n, bm->min_dens);
+					}
+
 					if (flag_sp && sizeMinMax[min_SN_id] < buffer_rounding) {
 						warn("minimum inital size of %s:%d-SN is VERY small: %e;\n", FunctGroupArray[sp].groupCode, n, sizeMinMax[min_SN_id], n);
 						fprintf(llogfp, "inital size of %s:%d-SN is VERY small: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode, n, sizeMinMax[min_SN_id], n);
@@ -1463,12 +1473,46 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 					/* Use 10000 to arbitrate the check here as numbers involved
 					 are huge when dealing with MAXDOUBLE */
 					if (flag_sp && sizeMinMax[min_SN_id] > MAXDOUBLE / 3.0) {
-						warn("maximum inital size of %s:%d-SN is VERY large: %e (cohort %d)\n", FunctGroupArray[sp].groupCode,  n, sizeMinMax[min_SN_id], n);
-						fprintf(llogfp, "inital size of %s:%d-SN is VERY large: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode,  n,  sizeMinMax[min_SN_id], n);
+						warn("maximum inital size of %s:%d-SN is VERY large: %e (cohort %d) - will retry without looking at numbers present\n", FunctGroupArray[sp].groupCode,  n, sizeMinMax[min_SN_id], n);
+						fprintf(llogfp, "inital size of %s:%d-SN is VERY large: %e (cohort (%d) - will retry without looking at numbers present\n", FunctGroupArray[sp].groupCode,  n,  sizeMinMax[min_SN_id], n);
 					}
 					if (flag_sp && sizeMinMax[min_RN_id] > MAXDOUBLE / 3.0) {
-						warn("maximum inital size of %s:%d-RN is VERY large: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode,  n, sizeMinMax[min_RN_id], n);
-						fprintf(llogfp, "inital size of %s:%d-RN is VERY large: %e (cohort (%d)\n", FunctGroupArray[sp].groupCode,  n, sizeMinMax[min_RN_id], n);
+						warn("maximum inital size of %s:%d-RN is VERY large: %e (cohort (%d) - will retry without looking at numbers present\n", FunctGroupArray[sp].groupCode,  n, sizeMinMax[min_RN_id], n);
+						fprintf(llogfp, "inital size of %s:%d-RN is VERY large: %e (cohort (%d) - will retry without looking at numbers present\n", FunctGroupArray[sp].groupCode,  n, sizeMinMax[min_RN_id], n);
+					}
+
+					/* If no individuals present size again with relaxed density constraints */
+					if (((!anycounted) || (sizeMinMax[min_SN_id] > (MAXDOUBLE / 3.0)))) {
+						for (ij = 0; ij < bm->nbox; ij++) {
+							if (bm->boxes[ij].type != BOUNDARY) {
+								for (k = 0; k < bm->boxes[ij].nz; k++) {
+									sp_abund += bm->boxes[ij].tr[k][den];
+
+									/* Check minimum SN */
+									if (bm->boxes[ij].tr[k][sn] < sizeMinMax[min_SN_id])
+										sizeMinMax[min_SN_id] = bm->boxes[ij].tr[k][sn];
+									/* Check maximum SN */
+									if (bm->boxes[ij].tr[k][sn] > sizeMinMax[max_SN_id])
+										sizeMinMax[max_SN_id] = bm->boxes[ij].tr[k][sn];
+									/* Check minimum RN */
+									if (bm->boxes[ij].tr[k][rn] < sizeMinMax[min_RN_id])
+										sizeMinMax[min_RN_id] = bm->boxes[ij].tr[k][rn];
+									/* Check maximum RN */
+									if (bm->boxes[ij].tr[k][rn] > sizeMinMax[max_RN_id])
+										sizeMinMax[max_RN_id] = bm->boxes[ij].tr[k][rn];
+								}
+							}
+						}
+					}
+
+					/* Trying again for max size */
+					if (flag_sp && sizeMinMax[min_SN_id] > MAXDOUBLE / 3.0) {
+						warn("maximum inital size of %s:%d-SN is VERY large: %e (cohort %d) - you likely have a real problem here\n", FunctGroupArray[sp].groupCode,  n, sizeMinMax[min_SN_id], n);
+						fprintf(llogfp, "inital size of %s:%d-SN is VERY large: %e (cohort (%d) - you likely have a real problem here\n", FunctGroupArray[sp].groupCode,  n,  sizeMinMax[min_SN_id], n);
+					}
+					if (flag_sp && sizeMinMax[min_RN_id] > MAXDOUBLE / 3.0) {
+						warn("maximum inital size of %s:%d-RN is VERY large: %e (cohort (%d) - you likely have a real problem here\n", FunctGroupArray[sp].groupCode,  n, sizeMinMax[min_RN_id], n);
+						fprintf(llogfp, "inital size of %s:%d-RN is VERY large: %e (cohort (%d) - you likely have a real problem here\n", FunctGroupArray[sp].groupCode,  n, sizeMinMax[min_RN_id], n);
 					}
 
 					/* Store final results - including average size for each cohort of species */
