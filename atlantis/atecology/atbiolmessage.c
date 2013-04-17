@@ -312,9 +312,11 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 					break;
 				}
 			}
+
 			if(!FunctGroupArray[sp].speciesParams[flag_id]){
 				if(bm->totbiom[sp] > bm->min_pool){
-					quit("Non zero biomass for group %s (%s) in your initial conditions file, but this group is not turned on.\n", FunctGroupArray[sp].name, FunctGroupArray[sp].groupCode);
+					quit("Non zero biomass (%e) for group %s (%s) in your initial conditions file, but this group is not turned on.\n",
+							bm->totbiom[sp], FunctGroupArray[sp].name, FunctGroupArray[sp].groupCode);
 				}
 			}
 		}
@@ -332,6 +334,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 		pid = NO3_i;
 		nid = bm->DIN_id;
 		bm->totbiom[nid] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+
 		if (isInitPops == TRUE) {
 			bm->initreg_prop[nid][nreg] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 		} else {
