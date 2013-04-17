@@ -653,7 +653,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	double clear, E1_sp, spSpeed, vertdistrib, mignum, mignum_actual, spawnmove = 1.0, totmig, midpoint, sumnzj1, sumnza1, sumnzj2,
 			sumnza2, FSMG_grow, migtime, oldden, totdenom, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig,
 			avgsn, avgrn, sumdiff, dynsn, dynrn, min_salt_sp, max_salt_sp, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect,
-			o2_effect, contract_sp;
+			o2_effect, contract_sp, oldsn, oldrn;
 	int enviro_depend = 0;
 	int **counted;
 	int rij, rangeid;
@@ -837,12 +837,15 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 					if ((spmigrate && (MIGRATION[sp].Period[stage][qid] > 0)) && (bm->TofY >= MIGRATION[sp].Return_Now[stage][qid]) && (bm->TofY
 							< (MIGRATION[sp].Return_Now[stage][qid] + MIGRATION[sp].Period[stage][qid])) && (bm->t / 86400.0 > 0.0)) {
 
-						/**
-						 if(do_debug2){
-						 fprintf(llogfp,"Time: %e, %s-%d mig-%d, TofY: %d, MigBack: %d, MigPeriod: %e, FinalMigBack: %e\n",
-						 bm->dayt, FunctGroupArray[sp].groupCode, stage, ij, bm->TofY, MIGRATION[sp].Return_Now[stage][qid], MIGRATION[sp].Period[stage][qid], MIGRATION[sp].Return_Now[stage][qid]+MIGRATION[sp].Period[stage][qid]);
+						/**/
+						 //if(do_debug2){
+						if(sp == bm->which_check){
+							 fprintf(llogfp,"Time: %e, %s-%d mig-%d, TofY: %d, MigBack: %d, MigPeriod: %d, FinalMigBack: %d\n",
+									bm->dayt, FunctGroupArray[sp].groupCode, stage, qid, bm->TofY, 
+									MIGRATION[sp].Return_Now[stage][qid], MIGRATION[sp].Period[stage][qid], 
+									MIGRATION[sp].Return_Now[stage][qid]+MIGRATION[sp].Period[stage][qid]);
 						 }
-						 **/
+						 /**/
 
 
 						/* Update numbers for returning migrants and then update overall size,
@@ -913,26 +916,26 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						 and baleen whales which on recover reserves in the summer migration as don't feed
 						 in the winter.  */
 
-						/**
-						 if(do_debug2){
-							 fprintf(llogfp,"Time: %e, oldSN: %e ", bm->dayt, VERTinfo[sp][n][SN_id]);
-						 }
-						 **/
-
+						oldsn = VERTinfo[sp][n][SN_id];
 						FSMG_grow = 1.0 + (MIGRATION[sp].growth[stage][qid] * migtime / 364.0) / X_RS;
-						VERTinfo[sp][n][SN_id] = (VERTinfo[sp][n][SN_id] * oldden + MIGRATION[sp].SN[n][qid] * FSMG_grow * mignum) / (totden[sp][n]
+						VERTinfo[sp][n][SN_id] = (oldsn * oldden + MIGRATION[sp].SN[n][qid] * FSMG_grow * mignum_actual) / (totden[sp][n]
 								+ small_num);
 
-						FSMG_grow = 1.0 + MIGRATION[sp].growth[stage][qid] * (migtime / 364.0);
-						VERTinfo[sp][n][RN_id] = (VERTinfo[sp][n][RN_id] * oldden + MIGRATION[sp].RN[n][qid] * FSMG_grow * mignum) / (totden[sp][n]
-								+ small_num);
+						/**/
+						//if(do_debug2){
+						if(sp == bm->which_check){
+							fprintf(llogfp,"Time: %e, %s-%d newSN: %e (oldsn: %e, oldden: %e, MigSN: %e, FSMG: %e, mignum: %e, totden: %e, step1: %e, step2: %e, step1+step2: %e, step1+step2/totden): %e\n",
+									 bm->dayt, FunctGroupArray[sp].groupCode, n, VERTinfo[sp][n][SN_id], oldsn, oldden, MIGRATION[sp].SN[n][qid], FSMG_grow, mignum_actual, (totden[sp][n] + small_num), (oldsn * oldden), (MIGRATION[sp].SN[n][qid] * FSMG_grow * mignum_actual), (oldsn * oldden + MIGRATION[sp].SN[n][qid] * FSMG_grow * mignum_actual), ((oldsn * oldden + MIGRATION[sp].SN[n][qid] * FSMG_grow * mignum_actual) / (totden[sp][n] + small_num)));
 
-						/**
-						if(do_debug2){
-							 fprintf(llogfp,"Time: %e, %s-%d newSN: %e (oldden: %e, MigSN: %e, FSMG: %e, mignum: %e, totden: %e)\n",
-									 bm->dayt, FunctGroupArray[sp].groupCode, n, VERTinfo[sp][n][SN_id], oldden, Migration[sp][ij][n][SN_id], FSMG_grow, mignum, totden[sp][n]);
+							fprintf(llogfp,"%s-%d VERTinfoSN: %e vs calc: %e\n",
+									FunctGroupArray[sp].groupCode, n, VERTinfo[sp][n][SN_id], ((oldsn * oldden + MIGRATION[sp].SN[n][qid] * FSMG_grow * mignum) / (totden[sp][n] + small_num)));
 						 }
-						**/
+						/**/
+
+						oldrn = VERTinfo[sp][n][RN_id];
+						FSMG_grow = 1.0 + MIGRATION[sp].growth[stage][qid] * (migtime / 364.0);
+						VERTinfo[sp][n][RN_id] = (oldrn * oldden + MIGRATION[sp].RN[n][qid] * FSMG_grow * mignum_actual) / (totden[sp][n]
+								+ small_num);
 
 						/* Reset Migration matrix if all have returned or this migration period is over */
 						if (MIGRATION[sp].DEN[n][qid] < 0.0) {

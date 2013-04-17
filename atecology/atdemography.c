@@ -64,6 +64,8 @@ void Update_Aging_Numbers(MSEBoxModel *bm, int species, int cohort, int stock_id
 void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxstock_id, double p_ageup, int do_debug, FILE *llogfp);
 void Update_Local_dPool(MSEBoxModel *bm, int species, int cohort, double Spawned_Matter, double *recruitDEN, int sp_numGeneTypes, double *localWCTracers, int do_debug,
 		FILE *llogfp);
+void Update_Age_Queue(MSEBoxModel *bm, int species, int cohort, int do_debug, FILE *llogfp);
+void Update_Spawn_Queue(MSEBoxModel *bm, int species, int cohort, int do_debug, FILE *llogfp);
 void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, FILE *llogfp);
 void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxstock_id, FILE *llogfp);
 void Update_Invert_Aging(MSEBoxModel *bm, double *localWCTracers, int species, int cohort, int sp_Age_Now, 
@@ -105,7 +107,6 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 		maxstock_id, do_debug, diff, relk, need_recupdate, senesce_on, need_matupdate, qid, nq, ngene, 
 		sp_numGeneTypes, basecohort;
 	int overall_checkday = (int) (floor(bm->dayt));
-	int newdim, olddim, nstk;
 	int sp_checkday = 0;
 	double lostden = 0, dennow, CHLa, KWSR_sp, KWRR_sp, enviro_scalar, p_ageup = 0,
 			plankton, vertdistrib, starting_num, new_num, amt, sp_AgeClassSize;
@@ -194,9 +195,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 			/* If species in model and active then proceed */
 			if (flagSP && sp_active) {
 				EMBRYO[species].recruiting_now = 0;
-				if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
-					Ecology_Init_Spawn_Params(bm, species, maxstock_id, wclayer, llogfp);
-				}
+				Ecology_Init_Spawn_Params(bm, species, maxstock_id, wclayer, llogfp);
 
 				if (do_debug && (bm->which_check == species)) {
 					fprintf(llogfp, "%s next_spawn = %d\n", FunctGroupArray[species].groupCode, EMBRYO[species].next_spawn);
@@ -255,27 +254,6 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 				/** Do record keeping and diagostic tracking **/
 				if (overall_checkday == (sp_checkday + 2)) {
-					/* Update latest_in_larval_queue */
-
-					if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
-				
-						//fprintf(llogfp,"Doing larval queue update for %s - was %d ", FunctGroupArray[species].groupCode, EMBRYO[species].latest_in_larval_queue);
-	
-						EMBRYO[species].latest_in_larval_queue++;
-
-						//fprintf(llogfp," and is now %d\n", EMBRYO[species].latest_in_larval_queue);
-
-						if( EMBRYO[species].latest_in_larval_queue >= (EMBRYO[species].num_in_larval_queue + 1 ) ){
-							//fprintf(llogfp,"Doing realloc for %s in demography code - num_in_queue %d, latest_added %d\n", FunctGroupArray[species].groupCode, EMBRYO[species].num_in_larval_queue, EMBRYO[species].latest_in_larval_queue);
-
-							newdim = EMBRYO[species].latest_in_larval_queue + 1;
-							olddim = EMBRYO[species].num_in_larval_queue;
-							nstk = FunctGroupArray[species].speciesParams[numstock_id];
-							EMBRYO[species].Larvae = Util_ReAlloc_3D_Double(newdim, olddim, sp_numGeneTypes, sp_numGeneTypes, nstk, nstk, EMBRYO[species].Larvae, 0.0);
-							EMBRYO[species].num_in_larval_queue = newdim;
-						}
-					}
-
 					qid = EMBRYO[species].latest_in_larval_queue;
 					for (ngene = 0; ngene < sp_numGeneTypes; ngene++)
 						EMBRYO[species].Larvae[stock_id][ngene][qid] = totrecruit[species][stock_id][ngene];
@@ -287,19 +265,11 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 					if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
 						Store_Recruitment_Diagnostics(bm, species, 0, llogfp);
+					}
 
-						/* Shuffle Spawning Queue */
-						for (nq = 1; nq < EMBRYO[species].num_in_spawn_queue; nq++) {
-							for (cohort = 0; cohort < (FunctGroupArray[species].numCohorts * sp_numGeneTypes); cohort++) {
-								EMBRYO[species].Spawn_Now[cohort][nq - 1] = EMBRYO[species].Spawn_Now[cohort][nq];
-							}
-						}
-
-						/* Update the queue */
-						EMBRYO[species].latest_in_spawn_queue--;
-						if(EMBRYO[species].latest_in_spawn_queue < 0)
-							EMBRYO[species].latest_in_spawn_queue = 0;
-
+					/* Update spawning queue */
+					for (cohort = 0; cohort < (FunctGroupArray[species].numCohorts * sp_numGeneTypes); cohort++) {
+						Update_Spawn_Queue(bm, species, cohort, do_debug, llogfp);
 					}
 				}
 
@@ -310,8 +280,8 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 				sp_checkday = EMBRYO[species].next_age;
 
 				if (do_debug && (bm->which_check == species)) {
-					fprintf(llogfp, "Time: %e, box%d, %d, %s Age_Now: %d\n", bm->dayt, bm->current_box, bm->current_layer,
-							FunctGroupArray[species].groupCode, EMBRYO[species].next_age);
+					fprintf(llogfp, "Time: %e, box%d, %d, %s AgeDay: %d, overall_checkday: %d\n", bm->dayt, bm->current_box, bm->current_layer,
+							FunctGroupArray[species].groupCode, EMBRYO[species].next_age, overall_checkday);
 				}
 
 				/* Find any recruits settling in this timestep */
@@ -341,8 +311,9 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					for (cohort = ((FunctGroupArray[species].numCohorts * sp_numGeneTypes) - 1); cohort >= 0; cohort--) {
 						basecohort = floor (cohort / sp_numGeneTypes);
 
-						if (!senesce_on && (basecohort == num_cohorts)) {
-							/* Skip to next cohort as oldest don't age away in this option */
+						if ((!senesce_on && (basecohort == num_cohorts)) 
+							|| (overall_checkday != EMBRYO[species].Age_Now[cohort][expect_id])){
+							/* Skip to next cohort as oldest don't age away in this option or the cohort not aging now */
 							continue;
 						}
 
@@ -371,14 +342,9 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						/** Update Migration array **/
 						Update_Migration_Array(bm, species, cohort, maxstock_id, p_ageup, do_debug, llogfp);
 
-						/* Shuffle Aging Queue */
-						for (nq = 1; nq < EMBRYO[species].num_in_aging_queue; nq++) {
-							//printf("Doing %s cohort %d nq %d\n", FunctGroupArray[species].groupCode, cohort, nq);
-							EMBRYO[species].Age_Now[cohort][nq - 1] = EMBRYO[species].Age_Now[cohort][nq];
-						}
-						EMBRYO[species].latest_in_aging_queue--;
-						if(EMBRYO[species].latest_in_aging_queue < 0)
-							EMBRYO[species].latest_in_aging_queue = 0;
+						/* Update the queue */
+						Update_Age_Queue(bm, species, cohort, do_debug, llogfp);
+
 					}
 
 					/* Set flag to indicate need age distribution update */
@@ -387,7 +353,6 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					/* Set flag to indicate need to update general spatial distribution and
 					 age-structured information due to aging */
 					need_matupdate = 1;
-
 				}
 
 				/* If first day that recruits arriving calculate new age distribution
@@ -571,39 +536,59 @@ int Ecology_Sp_Active(MSEBoxModel *bm, int species, FILE *llogfp) {
  */
 void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, int wclayer, FILE *llogfp) {
 	int i = 0, nq = 0, ngene = 0, k = 0, chrt = 0, sp_check_day1 = 0, sp_check_day2 = 0;
-	int not_finished = 0;
+	int not_finished = -1;
 	int none_left = 1;
 	int qid = EMBRYO[species].latest_in_larval_queue;
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
 	int overall_checkday = (int) (floor(bm->dayt));
+	int update_next_spawn = 0;
+	int new_spawnday = MAXINT;
 
 	/* If no embryos there can be no recruits */
 	shiftVERTON[species] = 0;
 
-	for (ngene = 0; ngene < sp_numGeneTypes; ngene++){
-		for (i = 0; i < maxstock_id; i++) {
-			if (EMBRYO[species].Larvae[i][ngene][expect_id] > 0.0) {
-				none_left = 0;
-				not_finished++;
+	if ((bm->current_box == bm->last_box) && (!bm->current_layer)) {
+		if(( overall_checkday > EMBRYO[species].StartDay[chrt][expect_id] ) && ( overall_checkday <= EMBRYO[species].EndDay[chrt][expect_id])) {
+			not_finished = 0;
+			for (ngene = 0; ngene < sp_numGeneTypes; ngene++){
+				for (i = 0; i < maxstock_id; i++) {
+					if (EMBRYO[species].Larvae[i][ngene][expect_id] > 0.0) {
+						none_left = 0;
+						not_finished++;
+					}
+				}
+				if (none_left) {
+					EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][expect_id] = 0.0;
+
+					if (bm->which_check == species) {
+						fprintf(llogfp,"Time: %e, %s-%d (startday: %d, endday: %d) thinks none left of Larvae: %e so reset num_recruits: %e\n",
+							bm->dayt, FunctGroupArray[species].groupCode, ngene, EMBRYO[species].StartDay[chrt][expect_id], 
+							EMBRYO[species].EndDay[chrt][expect_id], EMBRYO[species].Larvae[0][ngene][expect_id], 
+							EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][expect_id]);
+					}
+				}
 			}
 		}
-		if (none_left) {
-			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][expect_id] = 0.0;
-		}
-	}
 
-	/* If settlers all done shuffle everything along and reset */
-	for(chrt = 0; chrt < FunctGroupArray[species].numCohorts * sp_numGeneTypes; chrt++) {
-		if ((bm->current_box == bm->last_box) && (!bm->current_layer)) {
+		/* If settlers all done shuffle everything along and reset */
+		for(chrt = 0; chrt < FunctGroupArray[species].numCohorts * sp_numGeneTypes; chrt++) {
 			if (!not_finished) {
 				/* If all settlers arrived then need to reset - but allow enough time for spawning to occur */
+				EMBRYO[species].EndDay[chrt][expect_id] = (int)(floor(bm->dayt));
 
-				EMBRYO[species].EndDay[chrt][expect_id] = (int)(floor(EMBRYO[species].StartDay[chrt][expect_id]) + 3);
+				if (bm->which_check == species) {
+					fprintf(llogfp,"Time: %e, %s-%d has EndDay set to %d as not_finished: %d, and Larve: %e\n",
+						bm->dayt, FunctGroupArray[species].groupCode, chrt, EMBRYO[species].EndDay[chrt][expect_id], not_finished, EMBRYO[species].Larvae[0][0][expect_id]);
+				}
 			}
 
-			if (overall_checkday > EMBRYO[species].EndDay[chrt][expect_id]) {
-				for (nq = 1; nq < EMBRYO[species].num_in_spawn_queue; nq++) {
+			if (bm->which_check == species) {
+				fprintf(llogfp,"Time: %e, %s-%d has EndDay: %d vs overall_checkday: %d\n",
+					bm->dayt, FunctGroupArray[species].groupCode, chrt, EMBRYO[species].EndDay[chrt][expect_id], overall_checkday);
+			}
 
+			if (overall_checkday == (EMBRYO[species].EndDay[chrt][expect_id] + 1)) {
+				for (nq = 1; nq < EMBRYO[species].num_in_spawn_queue; nq++) {
 					if (species == bm->which_check) {
 						fprintf(llogfp,"Time: %e, %s-%d, overall_checkday: %d, EndDay: %d, StartDay[nq-1]: %d, StartDay[nq]: %d, EndDay[nq-1]: %d, EndDay[nq]: %d\n",
 						bm->dayt, FunctGroupArray[species].groupCode, chrt, overall_checkday, EMBRYO[species].EndDay[chrt][expect_id],
@@ -611,11 +596,22 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 						EMBRYO[species].EndDay[chrt][nq - 1], EMBRYO[species].EndDay[chrt][nq]);
 					}
 
-
 					EMBRYO[species].RecruitPeriod[nq - 1] = EMBRYO[species].RecruitPeriod[nq];
 					EMBRYO[species].StartDay[chrt][nq - 1] = EMBRYO[species].StartDay[chrt][nq];
 					EMBRYO[species].EndDay[chrt][nq - 1] = EMBRYO[species].EndDay[chrt][nq];
+				}
+				/* Zero last entry in the queue */
+				nq = EMBRYO[species].num_in_spawn_queue - 1;
+				EMBRYO[species].StartDay[chrt][nq] = 0;
+				EMBRYO[species].EndDay[chrt][nq] = 0;
+				EMBRYO[species].RecruitPeriod[nq] = 1.0;
+				
+				if (bm->which_check == species) {
+					fprintf(llogfp,"Time: %e, %s-%d thinks the end day (%d) has come so shuffling the recruits forward in the queue (qid: %d)\n",
+						bm->dayt, FunctGroupArray[species].groupCode, chrt, EMBRYO[species].EndDay[chrt][expect_id], qid);
+				}
 
+				for (nq = 1; nq < EMBRYO[species].num_in_larval_queue; nq++) {
 					for (ngene = 0; ngene < sp_numGeneTypes; ngene++){
 						for (i = 0; i < maxstock_id; i++) {
 							EMBRYO[species].Larvae[i][ngene][nq - 1] = EMBRYO[species].Larvae[i][ngene][nq];
@@ -628,64 +624,163 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 					}
 				}
 
-				/* Zero last entry in the queue */
-				nq = EMBRYO[species].num_in_spawn_queue - 1;
-				EMBRYO[species].StartDay[chrt][nq] = 0;
-				EMBRYO[species].EndDay[chrt][nq] = 0;
+				if (bm->which_check == species) {
+					fprintf(llogfp,"Time: %e, %s-%d thinks the end day (%d) has come so reseting larvae and num_recruit for entry qid: %d\n",
+						bm->dayt, FunctGroupArray[species].groupCode, chrt, EMBRYO[species].EndDay[chrt][expect_id], qid);
+				}
 
-				EMBRYO[species].RecruitPeriod[nq] = 1.0;
+				/* Zero last entry in the queue */
+				nq = EMBRYO[species].num_in_larval_queue - 1;
 				for (ngene = 0; ngene < sp_numGeneTypes; ngene++){
 					for (i = 0; i < maxstock_id; i++) {
-						EMBRYO[species].Larvae[i][ngene][nq] = 0.0;
+						EMBRYO[species].Larvae[i][ngene][qid] = 0.0;
 					}
 					for (i = 0; i < bm->nbox; i++) {
 						for ( k = 0; k < bm->wcnz; k++) {
-							EMBRYO[species].num_recruits[i][k][ngene][nq] = 0.0;
+							EMBRYO[species].num_recruits[i][k][ngene][qid] = 0.0;
 						}
 					}
 				}
 			}
-
-			/* Reset larval values */
-			sp_check_day1 = EMBRYO[species].Spawn_Now[chrt][expect_id];
-			sp_check_day2 = EMBRYO[species].Age_Now[chrt][expect_id];
-
-			if(EMBRYO[species].next_spawn > sp_check_day1)
-				EMBRYO[species].next_spawn = sp_check_day1;
-			if(EMBRYO[species].next_age > sp_check_day2)
-				EMBRYO[species].next_age = sp_check_day2;
-			}
+		}
 	}
 
-	if (bm->dayt == (sp_check_day1 - 2)) {
-		if (EMBRYO[species].readytospawn > 1)
-			EMBRYO[species].readytospawn = 1;
-	}
+	/* Reset larval values */
+	if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
+		if (overall_checkday == (EMBRYO[species].next_spawn - 2)) {
+			if (EMBRYO[species].readytospawn > 1)
+				EMBRYO[species].readytospawn = 1;
+		}
 
+		if (overall_checkday == (EMBRYO[species].next_spawn - 1)) {
+			if (EMBRYO[species].readytospawn == 1) {
+				for (i = 0; i < maxstock_id; i++) {
+					for (ngene = 0; ngene < sp_numGeneTypes; ngene++){
+						EMBRYO[species].Larvae[i][ngene][qid] = 0.0;
+						totrecruit[species][i][ngene] = 0.0;
+						EMBRYO[species].recruitSPden[ngene] = 0.0;
+					}
+				}
 
-	if (bm->dayt == (sp_check_day1 - 1)) {
-		if (EMBRYO[species].readytospawn == 1) {
-			for (i = 0; i < maxstock_id; i++) {
-				for (ngene = 0; ngene < sp_numGeneTypes; ngene++){
-					EMBRYO[species].Larvae[i][ngene][qid] = 0.0;
-					totrecruit[species][i][ngene] = 0.0;
-					EMBRYO[species].recruitSPden[ngene] = 0.0;
+				EMBRYO[species].latest_in_larval_queue--;
+
+				if(species == bm->which_check) {
+					fprintf(llogfp, "Time: %e, %s has -- latest_in_larval_queue now: %d\n",
+						bm->dayt, FunctGroupArray[species].groupCode, EMBRYO[species].latest_in_larval_queue);
+				}
+
+				if( EMBRYO[species].latest_in_larval_queue < -1 ) {
+					// Having -1 here is ok as will be ++ to 0 as add next set of larvae
+					EMBRYO[species].latest_in_larval_queue = -1;
 				}
 			}
-
-			EMBRYO[species].latest_in_larval_queue--;
-
-			if( EMBRYO[species].latest_in_larval_queue < 0 ) {
-				//warn("Negative queue size (%d) for %s doesn't make sense, unless incrementing before next addition\n",
-				//	EMBRYO[species].latest_in_larval_queue, FunctGroupArray[species].groupCode);
-				EMBRYO[species].latest_in_larval_queue = 0;
-			}
-
 		}
 	}
 
 	return;
 }
+
+/**
+ *
+ * \brief Routine to update the aging queue for age structured groups
+ *
+ * TODO: Eventually generalise these queue updates (aging and spawning effectively identical)
+ *
+ */
+void Update_Age_Queue(MSEBoxModel *bm, int species, int cohort, int do_debug, FILE *llogfp) {
+	int nq, chrt;
+	int update_next_age = 0;
+	int new_ageday = MAXINT;
+
+	if ((bm->current_box == bm->last_box) && (!bm->current_layer)){
+		/* Shuffle Aging Queue - once all boxes done */
+		for (nq = 1; nq < EMBRYO[species].num_in_aging_queue; nq++) {
+			EMBRYO[species].Age_Now[cohort][nq - 1] = EMBRYO[species].Age_Now[cohort][nq];
+
+			if (bm->which_check == species) {
+				fprintf(llogfp,"Time: %e %s-%d has Age_now: %d\n",
+					bm->dayt, FunctGroupArray[species].groupCode, cohort, EMBRYO[species].Age_Now[cohort][expect_id]);
+			}
+		}
+
+		/* Start update of next_age - only do once per species and as counter counting down do it for the youngest (as last)*/
+		if(cohort == 0 ){
+			update_next_age = 0;
+			new_ageday = MAXINT;
+			if(new_ageday > EMBRYO[species].Age_Now[cohort][expect_id]){
+				new_ageday = EMBRYO[species].Age_Now[cohort][expect_id];
+				update_next_age = 1;
+			}
+
+			/* Update the over all queue counting */
+			if(update_next_age)
+				EMBRYO[species].next_age = new_ageday;
+
+			EMBRYO[species].latest_in_aging_queue--;  // Having -1 should be fine as get ++ in annual biology
+			if(EMBRYO[species].latest_in_aging_queue < -1)
+				EMBRYO[species].latest_in_aging_queue = -1;
+
+			if (bm->which_check == species) {
+				fprintf(llogfp, "Time: %e, %s-%d has latest_in_age_queue: %d with next_age: %d\n", bm->dayt,
+						FunctGroupArray[species].groupCode, cohort, EMBRYO[species].latest_in_aging_queue, EMBRYO[species].next_age);
+			}
+		}
+	}
+
+}
+
+/**
+ *
+ * \brief Routine to update the soawning queue for age structured groups
+ *
+ */
+void Update_Spawn_Queue(MSEBoxModel *bm, int species, int cohort, int do_debug, FILE *llogfp) {
+	int nq, chrt;
+	int update_next_spawn = 0;
+	int new_spawnday = MAXINT;
+
+	if ((bm->current_box == bm->last_box) && (!bm->current_layer)){
+		/* Shuffle Spawning Queue */
+		for ( nq = 1; nq < EMBRYO[species].num_in_spawn_queue; nq++) {
+			EMBRYO[species].Spawn_Now[cohort][nq - 1] = EMBRYO[species].Spawn_Now[cohort][nq];
+
+			if (bm->which_check == species) {
+				fprintf(llogfp,"Time: %e %s-%d has Spawn_now: %d\n",
+					bm->dayt, FunctGroupArray[species].groupCode, cohort, EMBRYO[species].Spawn_Now[cohort][expect_id]);
+			}
+		}
+
+
+		/* Start update of next_age - only do once per species - do it on the oldest as counter going up so its the last */
+		if(cohort == (FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes - 1) ){
+			update_next_spawn = 0;
+			new_spawnday = MAXINT;
+			for(chrt = 0; chrt < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; chrt++) {
+				if(new_spawnday > EMBRYO[species].Spawn_Now[chrt][expect_id]){
+					new_spawnday = EMBRYO[species].Spawn_Now[chrt][expect_id];
+					update_next_spawn = 1;
+				}
+			}
+
+			/* Update the over all queue counting */
+			if(update_next_spawn)
+				EMBRYO[species].next_spawn = new_spawnday;
+
+			/* Update the overall queue */
+			EMBRYO[species].latest_in_spawn_queue--; // Having -1 for spawn queue should be fine as get ++ again in annual biology
+			if(EMBRYO[species].latest_in_spawn_queue < -1)
+				EMBRYO[species].latest_in_spawn_queue = -1;
+
+
+			if (bm->which_check == species) {
+				fprintf(llogfp, "Time: %e, %s-%d has latest_in_spawn_queue: %d with next_spawn: %d\n", bm->dayt,
+						FunctGroupArray[species].groupCode, cohort, EMBRYO[species].latest_in_spawn_queue, EMBRYO[species].next_spawn);
+			}
+		}
+	}
+
+}
+
 
 /**
  *
@@ -714,6 +809,9 @@ void Ecology_Do_External_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 		for (cohort = ((FunctGroupArray[species].numCohorts * sp_numGeneTypes) - 1); cohort >= 0; cohort--) {
 			basecohort = floor (cohort / sp_numGeneTypes);
 			ngene = cohort - basecohort;
+
+			if(EMBRYO[species].Spawn_Now[cohort][expect_id] != overall_checkday)  
+				continue;   // As not the cohort spawning
 
 			allowed_to_spawn = 1;
 
@@ -773,10 +871,15 @@ void Ecology_Do_Internal_Age_Structured_Spawning(MSEBoxModel *bm, int species, i
 	//int num_cohorts = FunctGroupArray[species].numCohorts - 1;
 	int cohort;
 	int basecohort = 0;
+	int overall_checkday = (int)(floor(bm->dayt));
 
 	for (cohort = ((FunctGroupArray[species].numCohorts * sp_numGeneTypes) - 1); cohort >= 0; cohort--) {
 		basecohort = floor (cohort / sp_numGeneTypes);
 		ngene = cohort - basecohort;
+
+		if(EMBRYO[species].Spawn_Now[cohort][expect_id] != overall_checkday)  
+			continue;   // As not the cohort spawning
+
 		allowed_to_spawn = 1;
 
 		/* for those species with size-based age of maturity, check teh age class is big enough to spawn */
@@ -825,10 +928,29 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 	double sp_log_mult = FunctGroupArray[species].speciesParams[log_mult_id];
 	int recruit_sp = (int) (FunctGroupArray[species].speciesParams[flagrecruit_id]);
 	int tsrecruitid = (int) (FunctGroupArray[species].speciesParams[tsrecruit_id]);
-	int qid = EMBRYO[species].latest_in_larval_queue;
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
 	double ng = (double)(sp_numGeneTypes);
-	int ngene = 0, cohort = 0;
+	int ngene = 0, cohort = 0, qid = 0;
+	int newdim, olddim, nstk;
+
+	/* Update latest_in_larval_queue */
+
+	if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
+		fprintf(llogfp,"Doing larval queue update for %s - was %d", FunctGroupArray[species].groupCode, EMBRYO[species].latest_in_larval_queue);
+
+		EMBRYO[species].latest_in_larval_queue++;
+		fprintf(llogfp," and is now %d\n", EMBRYO[species].latest_in_larval_queue);
+
+		if( EMBRYO[species].latest_in_larval_queue >= (EMBRYO[species].num_in_larval_queue + 1 ) ){
+			fprintf(llogfp,"Doing realloc for %s in demography code - num_in_queue %d, latest_added %d\n", FunctGroupArray[species].groupCode, EMBRYO[species].num_in_larval_queue, EMBRYO[species].latest_in_larval_queue);
+			newdim = EMBRYO[species].latest_in_larval_queue + 1;
+			olddim = EMBRYO[species].num_in_larval_queue;
+			nstk = FunctGroupArray[species].speciesParams[numstock_id];
+			EMBRYO[species].Larvae = Util_ReAlloc_3D_Double(newdim, olddim, sp_numGeneTypes, sp_numGeneTypes, nstk, nstk, EMBRYO[species].Larvae, 0.0);
+			EMBRYO[species].num_in_larval_queue = newdim;
+		}
+	}
+	qid = EMBRYO[species].latest_in_larval_queue;
 
 	for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
 		switch (recruit_sp) {
@@ -860,11 +982,14 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 		case Ricker_recruit: /* Ricker - so uses    spawn calculated above */
 		case SSB_BevHolt_recruit:/* Standard Beverton Holt */
 		case linear_recruit:/* Pupping or calving linearly dependent on maternal condition */
+			EMBRYO[species].Larvae[stock_id][ngene][qid] += EMBRYO[species].TotSpawn[ngene];
 
 			if (do_debug && (bm->which_check == species))
-				fprintf(llogfp,"Doing %s stock %d, ngene: %d, qid: %d, TotSpawn: %e, Larvae: %e\n", FunctGroupArray[species].groupCode, stock_id, ngene, qid, EMBRYO[species].TotSpawn[ngene], EMBRYO[species].Larvae[stock_id][ngene][qid]);
+				fprintf(llogfp,"Doing %s stock %d, ngene: %d, qid: %d, TotSpawn: %e, Larvae: %e\n", 
+				FunctGroupArray[species].groupCode, stock_id, ngene, qid, EMBRYO[species].TotSpawn[ngene], 
+				EMBRYO[species].Larvae[stock_id][ngene][qid]);
 
-			EMBRYO[species].Larvae[stock_id][ngene][qid] += EMBRYO[species].TotSpawn[ngene];
+
 			break;
 		case fixed_linear_recruit:/* Pupping or calving a fixed number per adult spawning */
 			for (cohort = 0; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
@@ -886,10 +1011,11 @@ void Ecology_Find_Embryoes(MSEBoxModel *bm, int species, int stock_id, double pl
 			break;
 		}
 
-		if (do_debug && (bm->which_check == species)) {
-			fprintf(llogfp, "species %s, case: %d, Larvae[%d][%d][%d]: %e, totspawn: %e\n", FunctGroupArray[species].groupCode, recruit_sp, species, ngene, stock_id,
-					EMBRYO[species].Larvae[stock_id][ngene][qid], EMBRYO[species].TotSpawn[ngene]);
-		}
+		//if (do_debug && (bm->which_check == species)) {
+		fprintf(llogfp, "species %s, case: %d, stock: %d, ngene: %d, qid: %d, Larvae: %e, totspawn: %e\n", 
+				FunctGroupArray[species].groupCode, recruit_sp, stock_id, ngene, qid,
+				EMBRYO[species].Larvae[stock_id][ngene][qid], EMBRYO[species].TotSpawn[ngene]);
+		//}
 	}
 
 	return;
@@ -930,6 +1056,15 @@ void Get_Recruits(MSEBoxModel *bm, int species, int stock_id, double plankton, F
 		case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship */
 			temprec = (recSTOCK[species][stock_id] * BHalpha_sp * EMBRYO[species].Larvae[stock_id][ngene][qid] / (BHbeta_sp + bm->totfishpop[species]
 					* stock_prop[species][stock_id]));
+
+			if (bm->which_check == species) {
+				fprintf( llogfp,
+					"Time: %e, box%d-%d, species %s, ngene: %d, stock: %d, temprec: %e, recSTOCK: %e, BHalpha: %e, Larvae: %e, BHbeta: %e, totfish: %e, stock_prop: %e)\n",
+						bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, 
+						ngene, stock_id, temprec, recSTOCK[species][stock_id], BHalpha_sp,
+						EMBRYO[species].Larvae[stock_id][ngene][qid], BHbeta_sp, bm->totfishpop[species], 
+						stock_prop[species][stock_id]);
+			}
 			break;
 		case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and
 		 dependence on plankton levels */
@@ -1071,7 +1206,7 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
  */
 void Find_Final_Recruit_Distribtuion(MSEBoxModel *bm, int species, double enviro_scalar, double vertdistrib, int wclayer, int stock_id, int do_debug, FILE *llogfp) {
 	int recruit_outside = 0, check_now = 0, chrt = 0, cohort = 0;
-	int qid = expect_id;
+	int qid = EMBRYO[species].latest_in_larval_queue;
 	int localised_recruit = (int) (FunctGroupArray[species].speciesParams[flaglocalrecruit_id]);
 	double thisday = 0;
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
@@ -1173,7 +1308,9 @@ void Find_Final_Recruit_Distribtuion(MSEBoxModel *bm, int species, double enviro
 		}
 
 		if (do_debug && (bm->which_check == species)) {
-			fprintf(llogfp, "species %s: totrecruit[%d][%d][%d]: %e\n", FunctGroupArray[species].groupCode, species, stock_id, ngene, totrecruit[species][stock_id][ngene]);
+			fprintf(llogfp, "species %s: totrecruit[%d][%d]: %e, num_recruit: %e, qid: %d\n", 
+				FunctGroupArray[species].groupCode, stock_id, ngene, totrecruit[species][stock_id][ngene],
+				EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid], qid);
 		}
 	}
 
@@ -1378,12 +1515,16 @@ void Get_Settlers(MSEBoxModel *bm, int species, int wclayer, int stock_id, int d
 			}
 
 			if (do_debug && (bm->which_check == species)) {
-				fprintf(llogfp, "Time: %e, %s ngene: %d, nowrap recruitSPden: %e, num_recruits%d-%d: %e, temprec: %e, RecruitPeriod: %e, flagtrecruitdistrib: %d\n", 
-					bm->dayt, FunctGroupArray[species].groupCode, ngene, EMBRYO[species].recruitSPden[ngene], 
-					bm->current_box, wclayer, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][expect_id], 
+				fprintf(llogfp, "Time: %e, %s ngene: %d, StartDay: %d, EndDay: %d, sp_checkday: %d, nowrap recruitSPden: %e, remaining larvae: %e, num_recruits%d-%d: %e, temprec: %e, RecruitPeriod: %e, flagtrecruitdistrib: %d\n", 
+					bm->dayt, FunctGroupArray[species].groupCode, ngene, EMBRYO[species].StartDay[ngene][expect_id], EMBRYO[species].EndDay[ngene][expect_id], sp_checkday,
+					EMBRYO[species].recruitSPden[ngene], EMBRYO[species].Larvae[stock_id][ngene][expect_id], bm->current_box, wclayer, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][expect_id], 
 					temprec, EMBRYO[species].RecruitPeriod[expect_id], flagtrecruitdistrib);
 			}
 			if (EMBRYO[species].Larvae[stock_id][ngene][expect_id] < 0.0) {
+				if (do_debug && (bm->which_check == species)) {
+					fprintf(llogfp,"Time: %e %s stock: %d, ngene: %d, out of larvae in box%d-%d as larvae : %e\n", 
+						bm->dayt, FunctGroupArray[species].groupCode, stock_id, ngene, bm->current_box, bm->current_layer, EMBRYO[species].Larvae[stock_id][ngene][expect_id]);
+				}
 				/** Reset EMBRYO information **/
 				EMBRYO[species].Larvae[stock_id][ngene][expect_id] = 0.0;
 			}
@@ -1392,6 +1533,12 @@ void Get_Settlers(MSEBoxModel *bm, int species, int wclayer, int stock_id, int d
 				EMBRYO[species].recruiting_now = 1;
 		} else {
 			FunctGroupArray[species].speciesParams[firstrecday_id] = 1;
+			EMBRYO[species].recruitSPden[ngene] = 0.0;
+
+			if (do_debug && (bm->which_check == species)) {
+				fprintf(llogfp,"Time: %e %s has no recruits as out of session\n", bm->dayt, FunctGroupArray[species].groupCode);
+			}
+
 		}
 	}
 	return;
@@ -2746,6 +2893,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 	int cohort;
 	int overall_checkday = (int) (floor(bm->dayt));
 	int basecohort;
+	int update_next_spawn, new_spawnday, update_next_age, new_ageday;
 
 	/* Local biomass values */
 	CHLa = localWCTracers[Chl_a_i];
@@ -2811,13 +2959,13 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 				else
 					additional_day = 1;
 
-				sp_checkday = EMBRYO[species].next_spawn;
+				sp_checkday = EMBRYO[species].Spawn_Now[cohort][expect_id];
 				if (overall_checkday == sp_checkday) {
 					sp_Spawn_Now = 1;
 				}
 				sp_spawnday = sp_checkday;
 
-				sp_checkday = EMBRYO[species].next_age;
+				sp_checkday = EMBRYO[species].Age_Now[cohort][expect_id];
 				if (overall_checkday == sp_checkday) {
 					sp_Age_Now = 1;
 				}
@@ -2917,23 +3065,8 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 								FunctGroupArray[species].groupCode, yoysum, yoysum / bm->nbox);
 						*/
 
-						/* Shuffle Spawning Queue */
-						for ( nq = 1; nq < EMBRYO[species].num_in_spawn_queue; nq++) {
-							EMBRYO[species].Spawn_Now[cohort][nq - 1] = EMBRYO[species].Spawn_Now[cohort][nq];
-						}
-
-						if(EMBRYO[species].next_spawn < EMBRYO[species].Spawn_Now[cohort][expect_id])
-							EMBRYO[species].next_spawn = EMBRYO[species].Spawn_Now[cohort][expect_id];
-
-						/* Update latest_in_queue */
-						if(cohort == (FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes - 1) ){
-							EMBRYO[species].latest_in_spawn_queue--;
-							EMBRYO[species].latest_in_larval_queue++;
-							if(EMBRYO[species].latest_in_spawn_queue < 0)
-								EMBRYO[species].latest_in_spawn_queue = 0;
-						}
-
-
+						/* Update the spawning queue */
+						Update_Spawn_Queue(bm, species, cohort, do_debug, llogfp);
 					}
 				}
 
@@ -2971,14 +3104,17 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 					shiftVERT[species][cohort][DEN_id] = biomass_newly_mature;
 					shiftVERT[species][cohort][RN_id] = p_ageup;
 
-					if (do_debug)
+					//if (do_debug) {
+					if (bm->which_check == species) {
 						fprintf(llogfp," %s-%d (bc %d vs nc %d) biomass_newly_mature: %e, this_biom: %e, p_ageup: %e\n", 
 							FunctGroupArray[species].groupCode, cohort, basecohort, num_cohorts, biomass_newly_mature, this_biom, p_ageup);
+					}
 
 					/* Did something */
 					did_something = 1;
 				}
 			}
+
 			for (cohort = (FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes) - 1; cohort >= 0; cohort--) {
 				sp_checkday = (int) (floor(EMBRYO[species].Age_Now[cohort][expect_id]));
 				if (overall_checkday == sp_checkday) {
@@ -2998,22 +3134,8 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 				}
 
 				if (sp_Age_Now ){
-					/* Shuffle Aging Queue */
-					if ((bm->current_box == bm->last_box) && (!bm->current_layer)){
-						for (nq = 1; nq < EMBRYO[species].num_in_aging_queue; nq++) {
-							fprintf(llogfp,"Doing %s cohort %d nq %d (Age_Now old nq-1: %d Age_Now nq: %d)\n", FunctGroupArray[species].groupCode, cohort, nq, EMBRYO[species].Age_Now[cohort][nq - 1], EMBRYO[species].Age_Now[cohort][nq]);
-							EMBRYO[species].Age_Now[cohort][nq - 1] = EMBRYO[species].Age_Now[cohort][nq];
-						}
-
-						if(EMBRYO[species].next_age < EMBRYO[species].Age_Now[cohort][expect_id])
-							EMBRYO[species].next_age = EMBRYO[species].Age_Now[cohort][expect_id];
-
-						if(cohort == ((FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes) - 1) ){
-							EMBRYO[species].latest_in_aging_queue--;
-							if(EMBRYO[species].latest_in_aging_queue < 0)
-								EMBRYO[species].latest_in_aging_queue = 0;
-						}
-					}
+					/* Update the aging queue */
+					Update_Age_Queue(bm, species, cohort, do_debug, llogfp);
 				}
 			}
 		}
@@ -3264,7 +3386,7 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
  */
 void Find_Final_Invert_Recruit_Distribtuion(MSEBoxModel *bm, int species, int ngene, double spawned_biomass, int stock_id, int wclayer, FILE *llogfp) {
 	int recruit_outside = 0, pid = 0, cohort = 0;
-	int qid = expect_id;
+	int qid = EMBRYO[species].latest_in_larval_queue;
 	int mid = 0, chrt = 0;
 	int localised_recruit = (int) (FunctGroupArray[species].speciesParams[flaglocalrecruit_id]);
 	int check_now = 0;
@@ -3466,7 +3588,8 @@ void Update_Invert_Aging(MSEBoxModel *bm, double *localWCTracers, int species, i
 		localWCTracers[FunctGroupArray[species].totNTracers[cohort]] = 0.0;
 
 	/**/
-	if (bm->debug && (((bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->which_check == species))) {
+	//if (bm->debug && (((bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->which_check == species))) {
+	if (bm->which_check == species) {
 		fprintf(llogfp, "Time: %e %s box%d-%d nextcid: %d, new_settled_biomass: %e, biomass_newly_mature: %e, biomass_terminal_class: %e, spawning_biomass_contrib: %e\n", 
 		bm->dayt, FunctGroupArray[species].groupCode, bm->current_box, bm->current_layer,nextcid,
 		new_settled_biomass/tracer_correction, biomass_newly_mature/tracer_correction, biomass_terminal_class/tracer_correction, spawning_biomass_contrib/tracer_correction);
