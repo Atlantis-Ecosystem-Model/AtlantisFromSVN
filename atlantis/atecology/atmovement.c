@@ -566,10 +566,12 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 			}
 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].habitatType == SED || FunctGroupArray[sp].groupType == CARRION) {
-					if(FunctGroupArray[sp].groupAgeType == BIOMASS){
-						for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
-							preyamt[sp][ij][0] += bm->boxes[ij].sm.tr[k][FunctGroupArray[sp].totNTracers[0]];
+				if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
+					if (FunctGroupArray[sp].habitatType == SED || FunctGroupArray[sp].groupType == CARRION) {
+						if(FunctGroupArray[sp].groupAgeType == BIOMASS){
+							for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
+								preyamt[sp][ij][0] += bm->boxes[ij].sm.tr[k][FunctGroupArray[sp].totNTracers[0]];
+							}
 						}
 					}
 				}
@@ -581,7 +583,7 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 			 */
 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if(FunctGroupArray[sp].speciesParams[flag_id]){
+				if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
 					if (FunctGroupArray[sp].habitatType == EPIFAUNA) {
 						switch (FunctGroupArray[sp].groupAgeType) {
 						case AGE_STRUCTURED:
@@ -593,13 +595,12 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 								preyamt[sp][ij][0] += bm->boxes[ij].epi[FunctGroupArray[sp].totNTracers[n]];
 							}
 							break;
-
 						}
 					}
 				}
 			}
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if(FunctGroupArray[sp].speciesParams[flag_id]){
+				if (FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
 					if (FunctGroupArray[sp].isCover == TRUE) {
 						pid = FunctGroupArray[sp].CoverTracer;
 						n = FunctGroupArray[sp].coverID;
@@ -2594,6 +2595,38 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 							}
 						}
 						fprintf(llogfp, "%s total end biom: %e (%e of orig)\n", FunctGroupArray[sp].groupCode, totamt, totamt / origamt);
+					}
+				}
+			}
+		}
+	}
+
+	/* Update fisheries target groups */
+	for(ij=0; ij<bm->nbox; ij++){
+		if(bm->boxes[ij].type != BOUNDARY){
+			/* Pelagic invertebrates */
+			for(k=0; k<bm->boxes[ij].nz; k++){
+
+				for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+					if(FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isImpacted == TRUE){
+						for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
+							pid = FunctGroupArray[sp].totNTracers[cohort];
+
+							if(FunctGroupArray[sp].habitatType == WC){
+								for(k=0; k<bm->boxes[ij].nz; k++){
+									bm->totbiom[sp] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+									bm->targetspbiom[sp][ij] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+								}
+							}else if(FunctGroupArray[sp].habitatType == SED){
+								for(k=0; k<bm->boxes[ij].sm.nz; k++){
+									bm->totbiom[sp] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+									bm->targetspbiom[sp][ij] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+								}
+							}else{
+								bm->totbiom[sp] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+								bm->targetspbiom[sp][ij] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+							}
+						}
 					}
 				}
 			}
