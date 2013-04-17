@@ -1080,10 +1080,10 @@ void Set_Tracer_Index(MSEBoxModel* bm, FILE *llogfp) {
 	for (ij = 0; ij < nTrSize; ij++) {
 		id = trIndex(bm->tinfo, bm->ntracer, trnamelist[ij].name);
 
-		bm->tinfo[id].isUsed = TRUE;
-
-		if (id < 0)
+		if (id < 0){
 			quit("Set_Tracer_Index: Can't find tracer %d, variable %s\n", ij, trnamelist[ij].name);
+		}
+		bm->tinfo[id].isUsed = TRUE;
 		*(trnamelist[ij].index) = id;
 
 		/* set flag values in wc and sm tracers */
@@ -1091,7 +1091,7 @@ void Set_Tracer_Index(MSEBoxModel* bm, FILE *llogfp) {
 
 		if (verbose > 1) {
 			fprintf(llogfp, "Found %s, %d\n", Varname[id], id);
-			//printf("Found %s, %d\n", Varname[id], id);
+			printf("Found %s, %d\n", Varname[id], id);
 		}
 
 		Fluxflag[id] = trnamelist[ij].Flux;
@@ -1105,6 +1105,8 @@ void Set_Tracer_Index(MSEBoxModel* bm, FILE *llogfp) {
 		Bioflag[id + numwcvar] = trnamelist[ij].Bio;
 	}
 
+	printf("got to here\n");
+	fflush(stdout);
 	return;
 }
 
