@@ -360,13 +360,16 @@ typedef enum {
 
 
 /* Useful macros */
-#if !defined(min)
+/**/
+//#if !defined(min)
+#ifndef min
 #define min(x,y)  ( (x) <= (y) ? (x) : (y) )
 #endif
 
 #if !defined(min)
 #define max(x,y)  ( (x) >= (y) ? (x) : (y) )
 #endif
+/**/
 
 /* Miscellaneous defines */
 #define BMSLEN    (512)     /* Max string lengths */

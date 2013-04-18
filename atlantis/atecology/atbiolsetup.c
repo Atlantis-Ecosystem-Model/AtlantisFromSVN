@@ -765,7 +765,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 					* FunctGroupArray[sp].speciesParams[vstockstruct_id];
 
 			if(FunctGroupArray[sp].speciesParams[numstock_id] > max_stock )
-				max_stock = FunctGroupArray[sp].speciesParams[numstock_id];
+				max_stock = (int)FunctGroupArray[sp].speciesParams[numstock_id];
 
 			/* Set stock striucture type */
 			if (FunctGroupArray[sp].speciesParams[vstockstruct_id] > 1) {
@@ -2816,7 +2816,7 @@ int Ecology_Read_Larval_Matrix(MSEBoxModel *bm) {
 	char netcdfFileName[BMSLEN];
 	int localised_recruit;
 	long n;
-	int numRunYears = ceil(bm->tstop / 86400) / 365.0 + 1;
+	int numRunYears = (int)(ceil(bm->tstop / 86400) / 365.0 + 1);
 
 	/* Open the file */
 	if ((fp = fopen(bm->forceIfname, "r")) == NULL)

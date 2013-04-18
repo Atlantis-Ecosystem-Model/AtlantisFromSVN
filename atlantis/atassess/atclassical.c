@@ -51,6 +51,7 @@
 
 #include <process.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <ctype.h>
 #include <math.h>
 #include <sjwlib.h>

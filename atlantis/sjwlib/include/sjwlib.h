@@ -52,13 +52,17 @@
 #define M_PI (3.14159265358979323846)
 #endif
 
-#if !defined(max)
-#define max(x,y) ((x)>(y) ? (x) : (y) )
-#endif
 
-#if !defined(min)
+//#ifndef max
+#ifndef _WIN32
+//#if !defined(max)
+#define max(x,y) ((x)>(y) ? (x) : (y) )
 #define min(x,y) ((x)<(y) ? (x) : (y) )
 #endif
+
+//#if !defined(min)
+//#define min(x,y) ((x)<(y) ? (x) : (y) )
+//#//endif
 
 #if !defined(round)
 #define	round(x)	((x-floor(x))>0.5 ? ceil(x) : floor(x))

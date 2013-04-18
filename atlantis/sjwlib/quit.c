@@ -39,5 +39,6 @@ void quit(char *format, ...)
     va_end(args);
     fprintf(stderr,"\n\n");
     //abort();
-    exit(1);
+  //  exit(1);
+	exit(0);
 }

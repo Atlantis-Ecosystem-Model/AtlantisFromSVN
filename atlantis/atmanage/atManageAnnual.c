@@ -65,6 +65,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <sjwlib.h>
 #include "atManage.h"
 #include "atHarvestLib.h"
 #include "atAssessLib.h"

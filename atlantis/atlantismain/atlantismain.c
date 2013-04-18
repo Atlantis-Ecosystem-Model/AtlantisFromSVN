@@ -870,8 +870,12 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	printf("Read in starting data\n");
 
 	readBMphysData(fid, bm->ncIfdump, bm, logfp);
+
 	readBMTracerData(fid, bm->ncIfdump, bm);
+	printf("2\n");
 	readBMEpiData(fid, bm->ncIfdump, bm);
+
+	printf("done\n");
 
 	/* Close input netCDF file */
 	ncclose(fid);
