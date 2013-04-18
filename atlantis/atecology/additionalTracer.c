@@ -559,7 +559,7 @@ static void Update_Ratio_Tracers(MSEBoxModel *bm, int tracerIndex) {
  *
  *
  */
-inline void Update_Weighted_Ratios(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, int pred, int predchrt,
+_inline void Update_Weighted_Ratios(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, int pred, int predchrt,
 		int prey, int preychrt, double eaten, HABITAT_TYPES globalHabitatType){
 
 	double pRatio;
