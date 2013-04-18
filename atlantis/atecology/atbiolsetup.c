@@ -280,7 +280,8 @@
  05-07-2012 Bec Gorton
  Removed the linkage arrays into the atbrokerlink library. These are no longer allocated and freed in this file.
 
-
+ 17-04-2013 Bec Gorton
+ ATL-346 - Added support of tracking P:N:C ratios in groups.
  ************************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -1081,7 +1082,7 @@ void Set_Tracer_Index(MSEBoxModel* bm, FILE *llogfp) {
 		id = trIndex(bm->tinfo, bm->ntracer, trnamelist[ij].name);
 
 		if (id < 0){
-			quit("Set_Tracer_Index: Can't find tracer %d, variable %s\n", ij, trnamelist[ij].name);
+			quit("Set_Tracer_Index: Can't find tracer %d, variable '%s'\n", ij, trnamelist[ij].name);
 		}
 		bm->tinfo[id].isUsed = TRUE;
 		*(trnamelist[ij].index) = id;
@@ -1131,14 +1132,15 @@ void Set_Epiben_Index(MSEBoxModel* bm, FILE *llogfp) {
 
 		sprintf(Varname[id + 2 * numwcvar], "%s %s", epinamelist[ij].name, "in epi");
 
-		//				if (verbose > 1)
-		//					fprintf(llogfp, "Found %s, %d\n", Varname[id + 2 * numwcvar], id);
+		//	if (verbose > 1)
+		//		fprintf(llogfp, "Found %s, %d\n", Varname[id + 2 * numwcvar], id);
 
 		Fluxflag[id + 2 * numwcvar] = epinamelist[ij].Flux;
 		Tolflag[id + 2 * numwcvar] = epinamelist[ij].Tol;
 		Bioflag[id + 2 * numwcvar] = epinamelist[ij].Bio;
 
 	}
+
 	return;
 }
 
@@ -1149,7 +1151,7 @@ void Set_Epiben_Index(MSEBoxModel* bm, FILE *llogfp) {
 void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 
 	int ij, checkdone, sp, chrt, guild, foundchrt = -1, id;
-	int cohort;
+	int tracerIndex, cohort;
 
 	/* First water column and sediment variables */
 	for (ij = 0; ij < nTrSize; ij++) {
@@ -1225,8 +1227,8 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 				}
 			}
 
-			//			if(verbose > 1)
-			//				fprintf(llogfp, "Doing %s -> %s has Activeflag %d (id %d)\n", trnamelist[ij].name, FunctGroupArray[guild].groupCode, Activeflag[id], id);
+					//	if(verbose > 1)
+						//	fprintf(llogfp, "Doing %s -> %s has Activeflag %d (id %d)\n", trnamelist[ij].name, FunctGroupArray[guild].groupCode, Activeflag[id], id);
 		}
 	}
 
@@ -1239,7 +1241,8 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 			guild = -1;
 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].habitatType == EPIFAUNA) {
+				if (FunctGroupArray[sp].habitatType == EPIFAUNA && FunctGroupArray[sp].speciesParams[flag_id] == TRUE) {
+
 					for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 						if (id == FunctGroupArray[sp].totNTracers[cohort]) {
 							guild = sp;
@@ -1248,8 +1251,21 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 					}
 					if(guild >=0)
 						break;
+
+					if(bm->track_atomic_ratio == TRUE){
+						for(tracerIndex = 0; tracerIndex < num_atomic_id; tracerIndex++){
+							if(id == FunctGroupArray[sp].addRatioTracers[0][tracerIndex]) {
+								guild = sp;
+								break;
+							}
+						}
+						if(guild != -1)
+							break;
+					}
 				}
 			}
+
+
 
 			if (guild == -1) {
 				quit("Set_Active_Flag: %s - guild not found \n", epinamelist[ij].name);
@@ -1257,10 +1273,10 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 
 			/* Check if NOT active */
 			if (!((int) (FunctGroupArray[guild].speciesParams[flag_id]))) {
-				Activeflag[id + 2 * numwcvar] = 0;
+				Activeflag[id + (2 * numwcvar)] = 0;
 				bm->einfo[id].flagid = 0;
 			} else {
-				Activeflag[id + 2 * numwcvar] = 1;
+				Activeflag[id + (2 * numwcvar)] = 1;
 				bm->einfo[id].flagid = 1;
 			}
 		}

@@ -605,6 +605,16 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 			break;
 		}
+		/* Allocate memory for additional tracers */
+		if(bm->track_atomic_ratio == TRUE){
+			FunctGroupArray[i].addRatioTracers = Util_Alloc_Init_2D_Int(num_atomic_id, FunctGroupArray[i].numCohorts, 0);
+			FunctGroupArray[i].addRatioFluxes = Util_Alloc_Init_2D_Double(num_atomic_id, FunctGroupArray[i].numCohorts, 0.0);
+
+			FunctGroupArray[i].weightedRatio = Util_Alloc_Init_2D_Double(num_atomic_id, FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].weightedRatioGlobal = Util_Alloc_Init_3D_Double(num_atomic_id, FunctGroupArray[i].numCohorts, 3, 0.0);
+			FunctGroupArray[i].totalSum = Util_Alloc_Init_2D_Double(num_atomic_id, FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].totalSumGlobal = Util_Alloc_Init_3D_Double(num_atomic_id,FunctGroupArray[i].numCohorts, 3, 0.0);
+		}
 	}
 
 	/* Add the DIN groupCode */
@@ -888,6 +898,16 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			free3d(FunctGroupArray[i].distrib_VERTICAL);
 		}
 
+		/* Free up the arrays used to keep track of P and C ratios */
+		if(bm->track_atomic_ratio == TRUE){
+			free2d(FunctGroupArray[i].weightedRatio);
+			free2d(FunctGroupArray[i].totalSum);
+			free3d(FunctGroupArray[i].weightedRatioGlobal);
+			free3d(FunctGroupArray[i].totalSumGlobal);
+			i_free2d(FunctGroupArray[i].addRatioTracers);
+			d_free2d(FunctGroupArray[i].addRatioFluxes);
+		}
+
 		if(bm->flag_macro_model)
 			free1d(FunctGroupArray[i].pSP_SG_eat);
 
@@ -920,7 +940,6 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			free3d(FunctGroupArray[i].pSPEat);
 			break;
 		}
-
 	}
 
 	free(FunctGroupArray);

@@ -875,6 +875,16 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 	            case KNepi_id:
 	            case KsubEpi_id:
 	            case Ktrans_id:
+	            case P_max_uptake_id:
+	            case P_uptake_scale_id:
+	            case P_concp_id:
+	            case C_max_uptake_id:
+				case C_uptake_scale_id:
+				case C_concp_id:
+	            case Psa_min_id:
+	            case C_min_id:
+	            case phyto_resp_rate_id:
+	            case KP_id:
 					speciesStr = varStr + strlen(paramStrings[paramID]);
 					break;
 

@@ -85,7 +85,7 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *filename);
 int Util_Read_Run_XML(MSEBoxModel *bm, char *fileName) {
 
 	char biologyfile[120];
-	char convertedXMLFileName[50];
+	char *convertedXMLFileName = (char *)malloc(sizeof(char) * strlen(fileName) + 1);
 
 	strcpy(biologyfile, bm->runprmIfname);
 
@@ -106,6 +106,7 @@ int Util_Read_Run_XML(MSEBoxModel *bm, char *fileName) {
 
 	Read_Run_Parameters(bm, convertedXMLFileName);
 
+	free(convertedXMLFileName);
 	return TRUE;
 }
 
@@ -116,7 +117,7 @@ int Util_Read_Run_XML(MSEBoxModel *bm, char *fileName) {
  *
  */
 static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
-	xmlDocPtr inputDoc;
+	xmlDocPtr inputDoc = NULL;
 	int dt_scale;
 	xmlNodePtr groupingNode;
 
@@ -161,6 +162,9 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 	bm->flagIsEstuary = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flagIsEstuary");
 	bm->fishmove = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "fishmove");
 	bm->flaghemisphere = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flaghemisphere");
+
+	/* Read in information about additional tracers */
+	bm->track_atomic_ratio = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "trackAtomicRatio");
 
 	if (!bm->fishmove)
 		warn("Vertebrate movement has been turned off (fishmove set to 0)\n");

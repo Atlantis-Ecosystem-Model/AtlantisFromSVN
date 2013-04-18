@@ -120,7 +120,7 @@ typedef struct {
     /* Additional properties */
     double uptakeDL;
     double uptakeDR;
-    double prodnDON;	/* used by bacteria */
+    double prodnDON;		/* used by bacteria */
     double *releaseNH;
     double *uptakeNH;
     double *prodnDR;
@@ -129,15 +129,21 @@ typedef struct {
     double *mortality;		/* More invert type deaths. */
     double *grazing;			/** Set in Invert_Activities - the sum of the GrazeLive value and the DL and DR grazed */
     double *lysis;
-    double *sn;	/* Size of fish eating invertebrates (needed here as required in ecology and assessment libraries */
+    double *sn;				/* Size of fish eating invertebrates (needed here as required in ecology and assessment libraries */
     double *transDR;
 	double maxPhagotrophy;	/* Used for DF */
-	double chl;		/* Used by primary producers - then used to update the Chl_a tracer */
-    double nitrif;	/* used by pelagic bacteria */
+	double chl;				/* Used by primary producers - then used to update the Chl_a tracer */
+    double nitrif;			/* used by pelagic bacteria */
 
-    double brokenDown;	/* value required for detritus and sed bacteria and DC*/
-    double remin;		/* Used by detritus */
-    double solDON;		/* Used by detritus */
+    double brokenDown;		/* value required for detritus and sed bacteria and DC*/
+    double remin;			/* Used by detritus */
+    double solDON;			/* Used by detritus */
+
+
+
+    /* Phosphorus and Carbon values */
+    double uptakeP;
+    double uptakeC;
 
     /**@name
      *          Used for primary producers.
@@ -179,6 +185,16 @@ typedef struct {
     int *CatchTracers;
     int *DiscardTracers;
     int SpawnSizeTracer;
+
+    /* Additional tracers - only allocated if bm->track_atomic_ratio is TRUE.*/
+    int **addRatioTracers;
+    double **addRatioFluxes;
+    /** Array used to keep track of P:N:C ratios of prey eaten */
+    double **weightedRatio;
+    double ***weightedRatioGlobal;
+    double **totalSum;
+    double ***totalSumGlobal;
+
 
     /** Used in the assessment module - moved here to save memory so we don't allocate huge arrays for groups where
      * there is no fishing.

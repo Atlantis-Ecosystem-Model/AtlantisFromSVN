@@ -61,6 +61,9 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
 	if (bm->use_pHfiles) {
 		bm->K_num_physiochem++;
 	}
+	if(bm->track_atomic_ratio == TRUE){
+		bm->K_num_physiochem += 4;
+	}
 
 	PhysioChemArray = (PhysioChemStruct *)malloc(sizeof(PhysioChemStruct) * bm->K_num_physiochem);
 
@@ -86,6 +89,13 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
 	Add_Phyio_Chem_Tracer(bm, llogfp, i++, "DiagNGain", &DiagNGain_i, 1, 0, 0, NULL, NULL);
 	Add_Phyio_Chem_Tracer(bm, llogfp, i++, "DiagNLoss", &DiagNLoss_i, 1, 0, 0, NULL, NULL);
 	Add_Phyio_Chem_Tracer(bm, llogfp, i++, "DiagNFlux", &DiagNFlux_i, 1, 0, 0, NULL, NULL);
+
+	if(bm->track_atomic_ratio == TRUE){
+		Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Phosphorus", &P_i, 0, 1, 0, NULL, Phosphorus_ROC);
+		Add_Phyio_Chem_Tracer(bm, llogfp, i++, "TOP", &TOP_i, 0, 1, 0, NULL, TOP_ROC);
+		Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Carbon", &C_i, 0, 1, 0, NULL, Carbon_ROC);
+		Add_Phyio_Chem_Tracer(bm, llogfp, i++, "CO2", &CO2_i, 0, 1, 0, NULL, NULL);
+	}
 
 	return;
 }

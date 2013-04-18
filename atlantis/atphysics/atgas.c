@@ -60,9 +60,10 @@
 #include <math.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
+#include <atUtilLib.h>
 
 /* Indices for gas tracers */
-static int Oxygen_i;
+//static int Oxygen_i;
 
 /* Data structure for gases */
 struct {
@@ -75,6 +76,7 @@ struct {
 } gaslist[] =
 	{
 		{ "Oxygen", &Oxygen_i, 2e-9, 8000.0, 2e-5 },
+		{ "CO2", &CO2_i, 2e-9, 0.64, 2e-5 },
 		{ NULL, NULL, 0.0, 0.0, 0.0 } };
 
 /* Prototypes for routines used here */
@@ -127,8 +129,12 @@ void gasExchange(MSEBoxModel *bm, double ***newwc) {
 					diff = gaslist[i].K;
 					r = diff / (dz * layerdz + small_num);
 
+					fprintf(bm->logFile, "%s (%d) - before newwc[b][bp->nz - 1][n] = %e\n", gaslist[i].name, n, newwc[b][bp->nz - 1][n]);
+
 					/* Calculate new gas concentration */
 					newwc[b][bp->nz - 1][n] = sat + decay_exact(newwc[b][bp->nz - 1][n] - sat, r, bm->dt);
+
+					fprintf(bm->logFile, "%s - after newwc[b][bp->nz - 1][n] = %e\n", gaslist[i].name, newwc[b][bp->nz - 1][n]);
 				}
 			}
 		}

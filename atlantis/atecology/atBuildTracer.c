@@ -35,6 +35,9 @@
  some of the tracer are not reset to 0 when they should be and we get values written out
  to the netcdf file for groups that are not turned on.
  
+ 17-04-2013 Bec Gorton
+ ATL-346 - Added support of tracking P:N:C ratios in groups.
+
  **/
 
 /*  Open library routines */
@@ -169,6 +172,17 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 
 	}
 
+	/* If we are tracking P:N ratios add the correct number of tracers for each group that is turned on */
+	if(bm->track_atomic_ratio == TRUE){
+		for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+			if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[fgIndex].habitatType != EPIFAUNA) {
+					size += (FunctGroupArray[fgIndex].numCohorts * 2) ; /* P and C */
+				}
+			}
+		}
+	}
+
 	trnamelist = (Namelist *) malloc(size * sizeof(Namelist));
 	nTrSize = size - 1;
 
@@ -293,10 +307,39 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 		}
 	}
 
+
+	/* Add additional tracers for each group */
+	if(bm->track_atomic_ratio == TRUE){
+		for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+			if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[fgIndex].habitatType != EPIFAUNA) {
+
+					if(FunctGroupArray[fgIndex].numCohorts > 1){
+						for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
+							sprintf(str, "N_to_P_%s%d", FunctGroupArray[fgIndex].name, cohort + 1);
+							Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[cohort][p_id], 0, FunctGroupArray[fgIndex].diagTol, 0);
+
+							sprintf(str, "N_to_C_%s%d", FunctGroupArray[fgIndex].name, cohort + 1);
+							Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[cohort][c_id], 0, FunctGroupArray[fgIndex].diagTol, 0);
+
+						}
+					}else{
+						sprintf(str, "N_to_P_%s", FunctGroupArray[fgIndex].name);
+						Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[0][p_id], 0, FunctGroupArray[fgIndex].diagTol, 0);
+
+						sprintf(str, "N_to_C_%s", FunctGroupArray[fgIndex].name);
+						Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[0][c_id], 0, FunctGroupArray[fgIndex].diagTol, 0);
+					}
+				}
+			}
+		}
+	}
+
+
 	Add_Tracer(&trnamelist, index++, NULL, NULL, 0, 0, 0);
 
 	if ((index - 1) != nTrSize) {
-		quit("ERROR: Build_TrName_NameList - Mismatch in the number of tracers we are expected and the number we have built. ");
+		quit("ERROR: Build_TrName_NameList - Mismatch in the number of tracers we are expected and the number we have built. We are expecting %d, but we have built %d tracers\n", nTrSize, index);
 	}
 
 }
@@ -334,13 +377,22 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 	int cohort;
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA) {
+		if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA){
 			size += FunctGroupArray[fgIndex].numCohorts;
 		}
 
 		if (FunctGroupArray[fgIndex].isCover == TRUE)
 			size += 1;
 
+	}
+	if(bm->track_atomic_ratio == TRUE){
+		for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+			if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA) {
+					size += (FunctGroupArray[fgIndex].numCohorts * 2);
+				}
+			}
+		}
 	}
 	epinamelist = (Namelist *) malloc(size * sizeof(Namelist));
 	nEpiSize = size - 1;
@@ -378,7 +430,34 @@ void Build_EPI_NameList(MSEBoxModel *bm) {
 			sprintf(str, "%s_Cover", FunctGroupArray[fgIndex].name);
 			Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].CoverTracer, 1, 0, 0);
 		}
+	
 	}
+
+	if(bm->track_atomic_ratio == TRUE){
+		for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
+			if (FunctGroupArray[fgIndex].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[fgIndex].habitatType == EPIFAUNA) {
+
+					if(FunctGroupArray[fgIndex].numCohorts > 1){
+						for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
+							sprintf(str, "N_to_P_%s%d", FunctGroupArray[fgIndex].name, cohort + 1);
+							Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[cohort][p_id], 0, FunctGroupArray[fgIndex].diagTol, 1);
+
+							sprintf(str, "N_to_C_%s%d", FunctGroupArray[fgIndex].name, cohort + 1);
+							Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[cohort][c_id], 0, FunctGroupArray[fgIndex].diagTol, 1);
+						}
+					}else{
+						sprintf(str, "N_to_P_%s", FunctGroupArray[fgIndex].name);
+						Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[0][p_id], 0, FunctGroupArray[fgIndex].diagTol, 1);
+
+						sprintf(str, "N_to_C_%s", FunctGroupArray[fgIndex].name);
+						Add_Tracer(&epinamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[0][c_id], 0, FunctGroupArray[fgIndex].diagTol, 1);
+					}
+				}
+			}
+		}
+	}
+
 
 	Add_Tracer(&epinamelist, index++, NULL, NULL, 0, 0, 0);
 

@@ -125,6 +125,8 @@
  26-03-2013 Bec Gorton
  Updated the invertebrate reproduction code to work for age structure epibenthic groups.
 
+ 17-04-2013 Bec Gorton
+ ATL-346 - Added support of tracking P:N:C ratios in groups.
  **/
 
 /*  Open library routines */
@@ -146,9 +148,13 @@
  *
  *
  */
-double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_din, double amt_si, double amt_fe, double KN_sp, double KS_sp,
-		double KF_sp) {
+double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_din, double amt_si,
+		double amt_fe, double amt_p, double KN_sp, double KS_sp, double KF_sp, double KP_sp) {
 	double hN =0, xx;
+	double PValue;
+
+	/* Do the Phosphorus calculation once */
+	PValue = amt_p/(KP_sp + amt_p);
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 		fprintf(bm->logFile, "nut_case = %d, micro_case = %d, amt_din = %.20e, amt_si = %.20e, amt_fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e\n",
@@ -180,26 +186,46 @@ double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_di
 		case leibig_id:
 			xx = min(amt_din/(KN_sp + amt_din), amt_si/(KS_sp + amt_si));
 			hN = min(amt_fe/(KF_sp + amt_fe), xx);
+			if(bm->track_atomic_ratio == TRUE){
+				hN = min(PValue, hN);
+			}
 			break;
 		case mult_nut_id:
 			xx = (amt_din / (KN_sp + amt_din)) * (amt_si / (KS_sp + amt_si)) * (amt_fe / (KF_sp + amt_fe));
+			if(bm->track_atomic_ratio == TRUE){
+				xx = xx * PValue;
+			}
 			hN = pow(xx, 0.5);
 			break;
 		case WQI_id:
-			hN = 3.0 / ((KN_sp + amt_din) / amt_din + (KS_sp + amt_si) / amt_si + (KF_sp + amt_fe) / amt_fe);
+			if(bm->track_atomic_ratio == TRUE){
+				hN = 3.0 / ((KN_sp + amt_din) / amt_din + (KS_sp + amt_si) / amt_si + (KF_sp + amt_fe) / amt_fe + 1.0/PValue);
+			}else{
+				hN = 3.0 / ((KN_sp + amt_din) / amt_din + (KS_sp + amt_si) / amt_si + (KF_sp + amt_fe) / amt_fe);
+			}
 			break;
 		case monod_nut_id: /* Uses nut_case setting to determine which nutrient limtation to use
 		 when relying on N and micro-nutrient */
 			switch (bm->flagnut) {
 			case leibig_id:
 				hN = min(amt_din/(KN_sp + amt_din), amt_fe/(KF_sp + amt_fe));
+				if(bm->track_atomic_ratio == TRUE){
+					hN = min(hN, PValue);
+				}
 				break;
 			case mult_nut_id:
 				xx = (amt_din / (KN_sp + amt_din)) * (amt_fe / (KF_sp + amt_fe));
+				if(bm->track_atomic_ratio == TRUE){
+					xx = xx * PValue;
+				}
 				hN = pow(xx, 0.5);
 				break;
 			case WQI_id:
-				hN = 2.0 / ((KN_sp + amt_din) / amt_din + (KF_sp + amt_fe) / amt_fe);
+				if(bm->track_atomic_ratio == TRUE){
+					hN = 2.0 / ((KN_sp + amt_din) / amt_din + (KF_sp + amt_fe) / amt_fe + PValue);
+				}else{
+					hN = 2.0 / ((KN_sp + amt_din) / amt_din + (KF_sp + amt_fe) / amt_fe);
+				}
 				break;
 			default:
 				quit("No such bm->flagnut defined (%d) - value must be between 0 and 2 currently\n", bm->flagnut);
@@ -730,7 +756,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
  *	\brief Invertebrate metabolic, consumption and waste processes
  *
  */
-void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double SP, double E_SP, double EDL_SP, double EDR_SP, double bact_DL,
+void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp, int guild, int cohort, double SP, double E_SP, double EDL_SP, double EDR_SP, double bact_DL,
 		double bact_DR, double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR,
 		double DLsed, double DRsed, double **spGRAZEinfo) {
 
@@ -815,7 +841,7 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, dou
 	 associated nitrogen as ammonia. The fraction allocated to detritus is
 	 denoted by FDG. In the model, only one size class of labile detritus is
 	 used, and this sinks comparatively rapidly. However, the particulate
-	 material produced by small_num phytoplankton and microzooplankton is very small_num,
+	 material produced by small_num phytoplankton and microzooplankton is very small,
 	 and should remain in the water column. To correct for this, a larger
 	 fraction of the losses from microzooplankton are directly recycled as ammonia.
 	 The other losses which occur from the grazer pool are due to mortality.
@@ -852,15 +878,16 @@ void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, dou
  *
  */
 void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, int macro_producer, double sp_biom,
-		double DIN, double NH, double NO, double Si, double Fe, double IRR, double mum, double E_sp, double mL_other, double SPmax, double area_hab, double *spUptakeNO,
-		double *spUptakeSi, double *spUptakeFe, double *sphN) {
+		double DIN, double NH, double NO, double Si, double Fe, double P, double PRatio, double C, double CRatio,
+		double IRR, double mum, double E_sp, double mL_other, double SPmax,
+		double area_hab, double *spUptakeNO,
+		double *spUptakeSi, double *spUptakeFe, double *spUptakeP,  double *spUptakeC, double *sphN) {
 
-	double hN_sp, hI_sp, sp_grow, scale_uptake, uptakeNH, uptakeNO, uptakeSi, uptakeFe;
+	double hN_sp, hI_sp, sp_grow, scale_uptake, uptakeNH, uptakeNO, uptakeSi, uptakeFe, uptakeP = 0, uptakeC = 0;
 	double mL_sp = FunctGroupArray[sp_id].cohortSpeciesParams[0][mL_id] + mL_other;
 	double prop_daylight;
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-	//if(sp_id == PLguild_id){
 		fprintf(
 			llogfp,
 			"Primary_Production parameters: sp_id = %d, micro_case = %d, lim_case = %d, macro_producer = %d, sp = %.20e, DIN = %.20e, NH = %.20e, NO = %.20e, Si = %.20e, Fe = %.20e, KN_sp = %.20e, KS_sp = %.20e, KF_sp = %.20e, KI_sp = %.20e, IRR = %.20e, OPT_IRR_sp = %.20e, mum_sp = %.20e, E_sp = %.20e, KLYS_sp = %.20e, mL_other = %.20e, SPmax = %.20e, area_hab = %.20e, mL_sp = %.20e\n",
@@ -873,10 +900,10 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	/* Loop over strata here */
 
 	/* Calculate limitation factors */
-	hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DIN, Si, Fe, FunctGroupArray[sp_id].speciesParams[KN_id], FunctGroupArray[sp_id].speciesParams[KS_id],
-			FunctGroupArray[sp_id].speciesParams[KF_id]);
+	hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DIN, Si, Fe, P,
+			FunctGroupArray[sp_id].speciesParams[KN_id], FunctGroupArray[sp_id].speciesParams[KS_id],
+			FunctGroupArray[sp_id].speciesParams[KF_id], FunctGroupArray[sp_id].speciesParams[KP_id]);
 
-	//FunctGroupArray[sp_id].hN = hN_sp;
 	*sphN = hN_sp;
 
 	prop_daylight = bm->boxes[bm->current_box].prop_light_time;
@@ -893,15 +920,15 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 				* min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num))));
 	}
 
-	//*sp_growth = sp_grow;
 	FunctGroupArray[sp_id].growth[0] = sp_grow;
 
 	/* End loop over strata */
 
 	/* Calculate nutrient uptake */
 	uptakeNH = sp_grow * (NH / (FunctGroupArray[sp_id].speciesParams[KN_id] + NH)) * ((FunctGroupArray[sp_id].speciesParams[KN_id] + DIN) / DIN);
-	uptakeNO = sp_grow * (NO / (FunctGroupArray[sp_id].speciesParams[KN_id] + DIN)) * (FunctGroupArray[sp_id].speciesParams[KN_id]
-			/ (FunctGroupArray[sp_id].speciesParams[KN_id] + NH)) * (1.0 + FunctGroupArray[sp_id].speciesParams[KN_id] / DIN);
+	uptakeNO = sp_grow * (NO / (FunctGroupArray[sp_id].speciesParams[KN_id] + DIN))
+			* (FunctGroupArray[sp_id].speciesParams[KN_id]	/ (FunctGroupArray[sp_id].speciesParams[KN_id] + NH))
+			* (1.0 + FunctGroupArray[sp_id].speciesParams[KN_id] / DIN);
 
 	if (lim_case != one_nut_lim)
 		uptakeSi = sp_grow * X_SiN;
@@ -927,6 +954,15 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	/* Assign uptake */
 	FunctGroupArray[sp_id].uptakeNH[0] = uptakeNH * scale_uptake;
 
+	if(bm->track_atomic_ratio == TRUE){
+
+		/* Calculate P uptake */
+		uptakeP = Calculate_Phosphorus_Uptake(bm, sp_id, hN_sp, hI_sp, P, PRatio, sp_biom);
+
+		/* Now do carbon */
+		uptakeC = Calculate_Carbon_Uptake(bm, sp_id, hN_sp, hI_sp, C, CRatio, sp_biom);
+	}
+
 	if(bm->ecotest > 1){
 		if(!_finite(FunctGroupArray[sp_id].uptakeNH[0])){
 			printf("group %s - uptakeNH = %e, scale_uptake = %e, DIN = %e, NH= %e, sp_grow= %e\n",
@@ -937,6 +973,8 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	*spUptakeNO = uptakeNO * scale_uptake;
 	*spUptakeSi = uptakeSi * scale_uptake;
 	*spUptakeFe = uptakeFe * scale_uptake;
+	*spUptakeP = uptakeP * scale_uptake;
+	*spUptakeC = uptakeC * scale_uptake;
 
 	/* Calculate mortality and lysis */
 	FunctGroupArray[sp_id].mortality[0] = mL_sp * sp_biom;
@@ -944,7 +982,6 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 
 	/* For dinoflagellates calculate maximum growth rate possible if nutrients non-limiting */
 	if (FunctGroupArray[sp_id].groupType == DINOFLAG)
-		//*sp_maxPhagotrophy = sp * (mum_sp / E_sp) * hI_sp * (1.0 - hN_sp);
 		FunctGroupArray[sp_id].maxPhagotrophy = sp_biom * (mum / E_sp) * hI_sp * (1.0 - hN_sp);
 	else
 		FunctGroupArray[sp_id].maxPhagotrophy = 0.0;
@@ -958,7 +995,6 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	 }
 	 **/
 	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))){
-	//if (sp_id == PLguild_id){
 		fprintf(
 			llogfp,
 			"Primary_Production outcomes: sp_id = %s, box%d-%d, growth = %.20e, uptakeNH = %.20e, uptakeNO = %.20e, uptakeSi = %.20e, uptakeFe = %.20e, mortality = %.20e, lysis = %.20e, maxPhagotrophy = %.20e, hN_sp = %.20e\n",
@@ -1937,5 +1973,6 @@ double calculateBBScale(MSEBoxModel *bm, FILE *llogfp, int guild, BoxLayerValues
 
 	BB_scale = avail_BB * p_BBben;
 	return BB_scale;
-
 }
+
+

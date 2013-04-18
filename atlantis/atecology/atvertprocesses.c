@@ -175,6 +175,8 @@
  Fixed a bug where there was an assignment of a value to current_layer rather than a test against the value of
  current_layer (i.e. used = instead of == on line 2098 in the vertebrate aging stuff)
 
+ 17-04-2013 Bec Gorton
+ ATL-346 - Added support of tracking P:N:C ratios in groups.
 
  ***************************************************************************************
 
@@ -281,7 +283,7 @@ static void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp);
 static void Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call, double *remnant, FILE *llogfp);
 
 static void
-		Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guildcase, double SC, double RC, double NUMS, int predcase,
+		Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, FILE *llogfp, int guildcase, double SC, double RC, double NUMS, int predcase,
 				int chrt, double E1_sp, double E2_sp, double E3_sp, double E4_sp, double PB_scale, double BB_scale, double **spPREYinfo, double **spGRAZEinfo,
 				double ***spSPinfo, double *Growth, double *GrazeLive, double *FRCsp, double *Tot_sp, double *Mort, double *ReleaseNH, double *ProdnDL,
 				double *ProdnDR);
@@ -867,7 +869,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
  *	\brief Partition the total grazing of vertebrates amongst the prey cohorts
  *
  */
-void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, double SN, double availfish, double grazedfish, double ***SP, FILE *llogfp) {
+void Partition_Grazed_Fish(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, int guildcase, int chrt, double SN, double availfish, double grazedfish, double ***SP, FILE *llogfp) {
 	double ratio, eatthis, step1, initval_eaten, initratio, initeatthis;
 	int prey, preyage, boxin, chrtstage, preychrt, /*maxstock_id, */prey_stock_type, preystock, diff, relk;
 	char code[100];
@@ -950,6 +952,11 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, double SN, 
 
 							FunctGroupArray[prey].preyEaten[preychrt][wc_id] += step1;
 							bm->calcMnumPerPred[prey][guildcase][current_id] += step1;
+
+
+							if(bm->track_atomic_ratio == TRUE && step1 > 0){
+								Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, guildcase, chrt,  prey, preychrt, step1, habitatType);
+							}
 
 							/**/
 							if (!(_finite(FunctGroupArray[prey].preyEaten[preychrt][wc_id]))) {
@@ -1238,7 +1245,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				/* Note that only non-vertebrate prey read in here, vertebrate prey
 				 dealt with directly in the Vertebrate_Activities() subroutine */
 
-				Vertebrate_Activities(bm, boxLayerInfo, llogfp, guildcase, spSPinfo[guildcase][cohort][SN_id], spSPinfo[guildcase][cohort][RN_id],
+				Vertebrate_Activities(bm, boxLayerInfo, level_id, llogfp, guildcase, spSPinfo[guildcase][cohort][SN_id], spSPinfo[guildcase][cohort][RN_id],
 						spSPinfo[guildcase][cohort][DEN_id], predcase_sp, cohort, E1_sp, E2_sp, E3_sp, E4_sp, PB_scale, avail_BB * BB_scale, spPREYinfo,
 						spGRAZEinfo, spSPinfo, &VGrowth, &VGrazelive, &FRC_V, &Vtotchrt, &Vmortality, &VreleaseNHchrt, &VprodDLchrt, &VprodDRchrt);
 
@@ -1250,6 +1257,16 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 
 				boxLayerInfo->DetritusProd[wc_id][DLdet_id] += VprodDLchrt;
 				boxLayerInfo->DetritusProd[wc_id][DRdet_id] += VprodDRchrt;
+
+				if(bm->track_atomic_ratio == TRUE){
+					/* Keep track of P ratio in DR and DL */
+					Update_Weighted_Ratios(bm, boxLayerInfo, level_id, RefDetIndex, 0, guildcase, cohort, VprodDRchrt, level_id);
+					Update_Weighted_Ratios(bm, boxLayerInfo, level_id, LabDetIndex, 0, guildcase, cohort, VprodDLchrt, level_id);
+
+					/* P release due to respiration and excretion*/
+					Calculate_Element_Release(bm, boxLayerInfo, guildcase, VreleaseNHchrt, wc_id, level_id);
+				}
+
 				boxLayerInfo->NutsProd[wc_id][NH_id] += VreleaseNHchrt;
 
 				/* Update global fluxes */
@@ -1263,6 +1280,11 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 						if (FunctGroupArray[sp].isVertebrate == FALSE) {
 							FunctGroupArray[sp].preyEaten[0][habitat] += GRAZEinfo[sp][habitat];
 							FunctGroupArray[sp].preyEatenGlobal[0][level_id][habitat] += GRAZEinfo[sp][habitat];
+
+							if(bm->track_atomic_ratio == TRUE && GRAZEinfo[sp][habitat] > 0){
+								Update_Weighted_Ratios(bm, boxLayerInfo, level_id, guildcase, cohort, sp, 0, GRAZEinfo[sp][habitat], level_id);
+							}
+
 						}
 						biomass_correction = Get_Biomass_Correction(bm, sp, level_id);
 						bm->calcMnumPerPred[sp][guildcase][current_id] += (GRAZEinfo[sp][habitat] * biomass_correction);
@@ -1318,7 +1340,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
  *	\brief Vertebrate activity routine (i.e. growth, feeding, mortality etc)
  *
  */
-void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guildcase, double SN, double RN, double NUMS, int predcase,
+void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, FILE *llogfp, int guildcase, double SN, double RN, double NUMS, int predcase,
 		int chrt, double E1_sp, double E2_sp, double E3_sp, double E4_sp, double PB_scale, double BB_scale, double **spPREYinfo, double **spGRAZEinfo,
 		double ***spSPinfo, double *Growth, double *GrazeLive, double *FRCsp, double *Tot_sp, double *Mort, double *ReleaseNH, double *ProdnDL, double *ProdnDR) {
 	int fisheater, catcheater, flagdem, i, sp_feed_while_spawn, sp_spawn_now;
@@ -1417,7 +1439,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 	eatcatch = spGRAZEinfo[availcatch_id][wc_id];
 
 	if (fisheater)
-		Partition_Grazed_Fish(bm, guildcase, chrt, SN, preyfish, eatfish, spSPinfo, llogfp);
+		Partition_Grazed_Fish(bm, boxLayerInfo, habitatType, guildcase, chrt, SN, preyfish, eatfish, spSPinfo, llogfp);
 	if (catcheater)
 		Partition_Grazed_Catch(bm, guildcase, chrt, SN, preycatch, eatcatch, spSPinfo, llogfp);
 

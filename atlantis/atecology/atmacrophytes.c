@@ -9,6 +9,10 @@
  Purpose:	C file for process dealing with seargrass model developed by Marie Savina-Rolland 2012
  Revisions:
 
+ 17-04-2013 Bec Gorton
+ ATL-346 - Added support of tracking P:N:C ratios in groups.
+ Probably needs more work if being used with new seagrass code.
+
  **/
 
 /*  Open library routines */
@@ -22,12 +26,12 @@
  */
 void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int micro_case, int lim_case, int macro_producer,
 		double sp_biom, double sp_biom_sed, double sp_biom_epi,
-		double DINs, double NHs, double NOs, double DIN, double NH, double NO, double Si, double Fe, double IRR,
+		double DINs, double NHs, double NOs, double DIN, double NH, double NO, double Si, double Fe, double P, double C, double IRR,
 		double E_sp, double mL_other, double SPmax, double area_hab,
-		double *spUptakeNO, double *sphN) {
+		double *spUptakeNO, double *sphN, double PRatio, double CRatio, double *spUptakeP, double *spUptakeC) {
 
 	double mL_sp = 0.0, this_biom = 0.0, step1 = 0.0, step2 = 0.0, hI_sp = 0.0, hN_sp = 0.0, hSPACE_sp = 0.0,
-			sp_grow = 0.0, uptakeNH = 0.0, uptakeNO = 0.0;
+			sp_grow = 0.0, uptakeNH = 0.0, uptakeNO = 0.0, uptakeP = 0.0, uptakeC = 0.0;
 	double ratio = 1.0;
 	double prop_daylight = 1.0;
 	double scale_uptake = 1.0;
@@ -64,8 +68,9 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		}
 
 		// Nutrient limitation
-		hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DINs, Si, Fe, FunctGroupArray[sp_id].speciesParams[KN_id], FunctGroupArray[sp_id].speciesParams[KS_id],
-				FunctGroupArray[sp_id].speciesParams[KF_id]);
+		hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DINs, Si, Fe, P,
+				FunctGroupArray[sp_id].speciesParams[KN_id], FunctGroupArray[sp_id].speciesParams[KS_id],
+				FunctGroupArray[sp_id].speciesParams[KF_id], FunctGroupArray[sp_id].speciesParams[KP_id]);
 		*sphN = hN_sp;
 
 		// Space limitation
@@ -98,8 +103,9 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].speciesParams[KI_id], FunctGroupArray[sp_id].SP_IRR, prop_daylight);
 
 		// Nutrient limitation
-		hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DIN, Si, Fe, FunctGroupArray[sp_id].speciesParams[KNepi_id], FunctGroupArray[sp_id].speciesParams[KS_id],
-			FunctGroupArray[sp_id].speciesParams[KF_id]);
+
+		hN_sp = Nutrient_Lim(bm, lim_case, micro_case, DIN, Si, Fe, P, FunctGroupArray[sp_id].speciesParams[KNepi_id], FunctGroupArray[sp_id].speciesParams[KS_id],
+					FunctGroupArray[sp_id].speciesParams[KF_id], FunctGroupArray[sp_id].speciesParams[KP_id]);
 
 
 		// Space limitation (from Bartleson et al)
@@ -172,11 +178,29 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		if (uptakeNO > NO)
 			scale_uptake = max(scale_uptake, NO / uptakeNO);
 
+		if(bm->track_atomic_ratio == TRUE){
+
+			/* Calculate P uptake */
+			uptakeP = Calculate_Phosphorus_Uptake(bm, sp_id, hN_sp, hI_sp, P, PRatio, sp_biom);
+
+			/*
+			if(bm->current_box == 5 && bm->current_layer == 5){
+				fprintf(bm->logFile, "\n\nCalculate_Phosphorus_Uptake - %s - FunctGroupArray[guild].addRatioFluxes[0][p_id] = %e\n",
+					FunctGroupArray[sp_id].groupCode, FunctGroupArray[sp_id].addRatioFluxes[0][p_id]);
+			}*/
+
+
+			/* Now do carbon */
+			uptakeC = Calculate_Carbon_Uptake(bm, sp_id, hN_sp, hI_sp, C, CRatio, sp_biom);
+
+		}
 	}
 
 	/* Assign uptake */
 	FunctGroupArray[sp_id].uptakeNH[cohort] = uptakeNH * scale_uptake;
 	*spUptakeNO = uptakeNO * scale_uptake;
+	*spUptakeP = uptakeP;
+	*spUptakeC = uptakeC;
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 		fprintf(bm->logFile, "Grow_Macrophytes outcomes. Group %s:%d, grow = %.20e, uptakeNH= %.20e, uptakeNO= %.20e, mortality= %.20e\n",

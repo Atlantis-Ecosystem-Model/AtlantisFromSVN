@@ -56,6 +56,9 @@
  Removed the code that set the EDR and EDL values for invertebrates to 0 by default. The code will not quit if a value is
  not found for all invertebrates.
  Also added code to read in the homerange functional group attributes.
+
+ 17-04-2013 Bec Gorton
+ ATL-346 - Added support of tracking P:N:C ratios in groups.
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -1835,6 +1838,37 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDoc
 	}
 }
 
+
+/**
+ * Create the XML for additional tracers if thats active in this model run.
+ *
+ *
+ *
+ */
+void createAdditionalTracersXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+	xmlNodePtr groupingNode;
+
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "AdditionalNutrients", "", "", "");
+
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "RTOP", "rates of transformation from available nutrient forms to available forms in days-1", "", XML_TYPE_FLOAT, "0.005");
+
+	/* If we are tracking P then read in P primary producer values */
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, P_max_uptake_id, "Maximum phosphorus uptake rate per day.", "day-1", XML_TYPE_FLOAT, "0.5");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, P_uptake_scale_id, "Affinity coefficient for phosphorus uptake mechanism", "", XML_TYPE_FLOAT, "0.518?");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, P_concp_id, "Internal concentration factor", "", XML_TYPE_FLOAT, "0.250e6");
+
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, C_max_uptake_id, "Maximum carbon uptake rate per day.", "day-1", XML_TYPE_FLOAT, "0.5");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, C_uptake_scale_id, "Affinity coefficient for carbon uptake mechanism", "", XML_TYPE_FLOAT, "0.518?");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, C_concp_id, "Internal concentration factor", "", XML_TYPE_FLOAT, "0.250e6");
+
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, Psa_min_id, "Min quota of phosphorus in phytoplankton cells in moles/mg dry weight", "", XML_TYPE_FLOAT, "1.2287");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, C_min_id, "Min quota of Carbon in phytoplankton cells in moles/mg dry weight", "", XML_TYPE_FLOAT, "1.2287");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, phyto_resp_rate_id, "Phytoplankton respiration rate", "", XML_TYPE_FLOAT, "0.05");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, KP_id, "Half-sat const for group growth on Phosphorus", "", XML_TYPE_FLOAT, "");
+
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "K_Lc", "Inorganic carbon exchange rate", "", XML_TYPE_FLOAT, "1.0");
+}
+
 void createMovementXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
 	xmlNodePtr groupingNode, node, lookupNode;
 	int flagdepend;
@@ -2705,6 +2739,11 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 	speciesXML(bm, fp, fileName, doc, rootnode);
 
 	createPhysicalLimXML(bm, fp, fileName, doc, rootnode);
+
+	if(bm->track_atomic_ratio == TRUE){
+		createAdditionalTracersXML(bm, fp, fileName, doc, rootnode);
+	}
+
 	createPhysicalChemicalXML(bm, fp, fileName, doc, rootnode);
 	createToleranceXML(bm, fp, fileName, doc, rootnode);
 

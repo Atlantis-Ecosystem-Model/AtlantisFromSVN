@@ -278,6 +278,9 @@
  21-06-2012 Bec Gorton
  Changed flageat_id to be a cohort dependant species flag.
 
+ 31-01-2013 Bec Gorton
+ Added P as a nutrient. Removed the K_num_global_nonliving to be an enum and added P.
+
  05-07-2012 Bec Gorton
  Removed the TempSaltData structure as its not used anymore. We are using the PhyPropertyData structure.
 
@@ -412,10 +415,17 @@ typedef enum {
 #define two_dt 1
 #define other_dt 2
 
+typedef enum {
+	p_id = 0,
+	c_id,
+	num_atomic_id
+}ATOMIC_ELEMENTS;
+
 /* read-in param type */
 typedef enum  {
 	no_checking, binary_check, proportion_check, probability_check, integer_check
 } ATLANTIS_CHECK_TYPES;
+
 
 
 /*********************************************************************
@@ -923,10 +933,17 @@ typedef enum  {
 #define DRdet_id 1
 #define DCdet_id 2
 
-#define NH_id 0
-#define NO_id 1
-#define Si_id 2
-#define Fe_id 3
+typedef enum{
+	NH_id,
+	NO_id,
+	Si_id,
+	Fe_id,
+	P_id,
+	C_id,
+	K_num_nutrients
+} NUTRIENTS;
+
+
 
 #define DiagnostNH_id 0
 #define DiagnostNHsed_id 1
@@ -935,8 +952,6 @@ typedef enum  {
 #define DiagnostDLsed_id 4
 #define DiagnostDRsed_id 5
 #define Diagnostnlevel_id 6
-
-#define K_num_global_nonliving 4
 
 #define one_nut_lim 3  /* Case when a single limiting nutrient for primary production */
 
@@ -985,6 +1000,7 @@ typedef enum  {
 #define debug_mL 24			// debug mortality scalar
 #define debug_mum 25		// debug growth scalar
 #define debug_FSPB 26		// debug FSPB additions
+#define debug_atomic 27
 
 /***************************************************************************************************
  For Fisheries
@@ -1771,9 +1787,9 @@ typedef enum {
 	KIRR_id,
 	vl_id,
 	ht_id,
-	KN_id,
-	KS_id,
-	KF_id,
+	KN_id,			// Half-sat const for phytoplankton growth on DIN mg N m-3
+	KS_id,			// Half-sat const for phytoplankton growth on Si mg N m-3
+	KF_id,			// Half-sat const for phytoplankton growth on Micro-nutrient mg Fe m-3
 	KI_T15_id,
 	KI_id,
 	KLYS_id,
@@ -1823,6 +1839,16 @@ typedef enum {
 	KNepi_id,
 	KsubEpi_id,
 	Ktrans_id,
+	P_max_uptake_id, 			//max phosphorus uptake rate per day
+	P_uptake_scale_id, 		//affinity coefficient for phosphorus uptake mechanism
+	P_concp_id, 				//internal concentration factor
+	Psa_min_id,				// PSAMIN - min quota of phosphorus in phytoplankton cells in moles/mg dry weight.
+	phyto_resp_rate_id,		// Phytoplankton respiration rate
+	KP_id,					// Half-sat const for phytoplankton growth on P
+	C_concp_id,
+	C_max_uptake_id,
+	C_uptake_scale_id,
+	C_min_id,				// PSAMIN - min quota of Carbon in phytoplankton cells in moles/mg dry weight.
 	tot_prms
 
 } SPECIES_PARAMS;
@@ -2134,6 +2160,30 @@ typedef struct {
 	TimeSeries ts; /**< Time series of data for fisheries data in this box */
 } FisheryTimeSeries;
 
+
+
+/**
+ The ratio information structure - kept separate from DiagInfo and
+ EpiInfo in case of future development needs where attributes may diverge
+ */
+typedef struct {
+	int n; /**< ratio variable number */
+
+	/**@name
+	 *  These values are read and written by readBMEpiInfo() and
+	 *	writeBMEpiInfo()
+	 */
+	//@{
+	char name[BMSLEN]; /**< name of epi netCDF variable */
+	char units[BMSLEN]; /**< Units */
+	char long_name[BMSLEN]; /**< Descriptive name */
+	int dtype; /**< flag to indicate whether fisheries or general data type */
+	int sumtype; /**< flag to indicate whether summary data type */
+	int flagid; /**< flag indicating whether to process diagnostic or not */
+//@}
+
+} RatioInfo;
+
 /**
  The diagnostic information structure - kept separate from DiagInfo and
  EpiInfo in case of future development needs where attributes may diverge
@@ -2321,6 +2371,37 @@ typedef struct {
 /*@}*/
 } SedModel;
 
+
+/*******************************************************************//**
+	Parameters associated with tracking C:P:N ratios in functional groups.
+*********************************************************************/
+typedef struct {
+	double RTOP; /** Rates of transformation from available nutrient forms to available forms in days-1 */
+
+	double PCM_respiration;
+	double TOP_respiration;
+
+	double PCM_excretion;
+	double TOP_excretion;
+
+	double PCM_decomp;
+	double TOP_decomp;
+
+	double C_respiration;
+	double C_decomp;
+
+	double P_trans;			/** Transformation from unavailable back to available P. */
+	double C_trans;			/** Transformation from unavailable back to available P. */
+
+	double TOP_death;
+
+	char **atomicName; /* Names of additional atomic values */
+
+	double K_Lc;	/**< Inorganic carbon exchange rate */
+
+
+} AtomicRatioStructure;
+
 /* Box types */
 #define  INTERNAL   (0)
 #define  BOUNDARY   (1)
@@ -2403,6 +2484,10 @@ typedef struct {
 	double *fishstat; /**< Fisheries statistics - this is where
 	 the fisheries catch, effort and observer
 	 data is stored */
+
+	double *ratio; /**< Ratio statistics - this is where
+	 the info about P:N:C values are stored */
+
 	double ***vert_vdistrib; /**< distribution of vertebrates per box
 	 - so can condition time series of catch */
 	double erosion_rate; /**< Erosion rate (m s-1) */
@@ -2858,7 +2943,6 @@ typedef struct {
 	 redo cdf file with correct values) */
 	char **spSTRNAME; /**< Array of species long names (for dtrong search
 	 when rescaling inital conditions using init_scalar) */
-	/*@{*/
 
 	/**@name
 	 * Epibenthos info and data storage
@@ -2901,6 +2985,7 @@ typedef struct {
 	double **vfluxes; /**< Hydrodynamic exchanges (transports) net vertical exchange */
 	atPhysicsStructure *atPhysicsModule;
 	/*@}*/
+
 
 	/**@name
 	 * Point source/sink list and constants
@@ -3067,6 +3152,11 @@ typedef struct {
 
 	int flag_macro_model; /**< FLag indicates which macrophyte model to use */
 
+	/** Additional tracer information */
+	int track_atomic_ratio;
+	AtomicRatioStructure *atomicRatioInfo;
+
+
 	double X_CN; /**< C:N ratio for use in Redfield or conversion AFDW to wet weight (typically 5.7) */
 
 	int p_BFDsplit; /**< Flag indicating whether to use lumped ontogentic diet connections or large pSPeat
@@ -3169,6 +3259,8 @@ typedef struct {
 	double eddy_scale; /**< Scalar for eddys on phytoplankton growth */
 	double eddy_mixscale; /**< Scalar for eddys on vertical mixing */
 	int eddy_vertmix; /**< Flag indicating whether to scal vertical mixing by eddy strength */
+
+
 	/*@}*/
 
 	/**@name

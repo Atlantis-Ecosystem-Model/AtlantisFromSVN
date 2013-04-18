@@ -2,6 +2,11 @@
  * \defgroup atEcology atEcology
  * \brief The ecology library of the Atlantis ecosystem model.
  *
+ *Revisions:
+ *
+ *
+ * 17-04-2013 Bec Gorton
+ * ATL-346 - Added support of tracking P:N:C ratios in groups.
  *
  *
  */
@@ -76,6 +81,11 @@ void Ecology_Update_Scaled_Values(MSEBoxModel *bm);
 
 /* Time related prototypes */
 void    Ecology_Time_Check(MSEBoxModel *bm, double t, double dt, FILE *llogfp);
+
+
+/* Functions related to P:N:C tracking */
+void Ecology_Initialise_Atomic_Info(MSEBoxModel *bm);
+void Ecology_Free_Atomic_Info(MSEBoxModel *bm);
 
 /**
  * Indices of specific functional groups - these just make things faster - it means we don't need to go searching for

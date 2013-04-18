@@ -783,8 +783,14 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Get Physiochemical properties */
 	Ecology_Assign_Physio_Chem(bm, logfp);
 
+	ncopts = NC_VERBOSE;
+
 	/* Open input netCDF file */
 	fid = Util_ncopen("", bm->ncIfname, NC_NOWRITE);
+
+	if(fid < 0)
+		quit("setupMSEBoxModel: Can't open initial conditions model input data file %s\n",bm->ncIfname);
+
 
 	/* Read the model geometry */
 	ncattget(fid, NC_GLOBAL, "geometry", bm->geomIfname);
@@ -1545,6 +1551,10 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 
 	Ecology_Set_Index_Name_ID(bm);
 
+	/* Allocate memory for P:N:C tracer stuff */
+	if(bm->track_atomic_ratio){
+		Ecology_Initialise_Atomic_Info(bm);
+	}
 	return;
 }
 /**
@@ -1758,6 +1768,10 @@ void modelshutdown(MSEBoxModel *bm) {
 
 	free4d(bm->distrib);
 	i_free1d(bm->tseconid);
+
+	if(bm->track_atomic_ratio){
+		Ecology_Free_Atomic_Info(bm);
+	}
 
 	/* Free name arrays */
 	printf("Freeing names\n");

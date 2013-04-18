@@ -66,6 +66,8 @@
  26-03-2011 Beth Fulton
  Added species specific starvation coefficients - mStarve
 
+ 17-04-2013 Bec Gorton
+ ATL-346 - Added support of tracking P:N:C ratios in groups.
  *********************************************************************/
 
 /*  Open library routines */
@@ -723,6 +725,36 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 		Schange_max_num = 0;
 	}
 	Vchange_max_num = max(Tchange_max_num, Schange_max_num);
+}
+
+
+/**
+ * Read in information about additional nutrient tracers we are tracking.
+ *
+ *
+ */
+static void Read_Additional_Tracer_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode;
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "AdditionalNutrients");
+	if (attributeGroupNode == NULL)
+		quit("AdditionalNutrients attribute group not found in input file %s.\n", fileName);
+
+	bm->atomicRatioInfo->RTOP = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "RTOP");
+
+	/* If we are tracking P then read in P primary producer values */
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, P_max_uptake_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, P_uptake_scale_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, P_concp_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Psa_min_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, phyto_resp_rate_id);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, C_max_uptake_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, C_uptake_scale_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, C_concp_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, C_min_id);
+
+	bm->atomicRatioInfo->K_Lc = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "K_Lc");
 }
 
 static void Read_Tolerance_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
@@ -2669,6 +2701,10 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename) {
 	Read_Setup_Values(bm, filename, inputDoc->children);
 	Read_Group_Flags(bm, filename, inputDoc->children);
 	Read_Physical_Limitation(bm, filename, inputDoc->children);
+
+	if(bm->track_atomic_ratio == TRUE){
+		Read_Additional_Tracer_Values(bm, filename, inputDoc->children);
+	}
 	Read_Physical_Chem_Values(bm, filename, inputDoc->children);
 	Read_Tolerance_Values(bm, filename, inputDoc->children);
 	Read_Primary_Producer_Values(bm, filename, inputDoc->children);
