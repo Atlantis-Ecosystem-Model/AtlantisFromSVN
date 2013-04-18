@@ -192,7 +192,7 @@ locatePointSourceSink(PointSourceSink *p, double t)
 
     /* Convert to model indices */
     if( (*(p->xyzijk))(p->model_data, p->x,p->y,p->z,&p->e1,&p->e2,&p->e3) < 0 )
-	quit("locatePointSourceSink: %s location (%.10g,%.10g,%.10g) can't be converted to indices\n",p->name,p->x,p->y,p->z);
+    	quit("locatePointSourceSink: %s location (%.10g,%.10g,%.10g) can't be converted to indices\n",p->name,p->x,p->y,p->z);
 }
 
 void
