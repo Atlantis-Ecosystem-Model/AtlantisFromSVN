@@ -12,7 +12,7 @@
 #include "string.h"
 #include "atecology.h"
 
-static void Update_Ratio_Tracers(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, int tracerIndex);
+static void Update_Ratio_Tracers(MSEBoxModel *bm, int tracerIndex);
 
 
 /*
@@ -442,8 +442,7 @@ int Calculate_Phosphorus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_
 	Calculate_Phosphorus_Transformation(bm, boxLayerInfo, habitatType, &bm->atomicRatioInfo->P_trans);
 
 
-
-	Update_Ratio_Tracers(bm, boxLayerInfo, habitatType, p_id);
+	Update_Ratio_Tracers(bm, p_id);
 
 	return 0;
 }
@@ -464,7 +463,7 @@ int Calculate_Carbon(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPE
 	Calculate_Carbon_Transformation(bm, boxLayerInfo, habitatType, &bm->atomicRatioInfo->C_trans);
 
 	/* And finally update the ratios of C for each group */
-	Update_Ratio_Tracers(bm, boxLayerInfo, habitatType, c_id);
+	Update_Ratio_Tracers(bm, c_id);
 
 	return 0;
 
@@ -476,7 +475,7 @@ int Calculate_Carbon(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPE
  *	Returns the weighted ratio of P:N (or C:N - determined by additionTracerIndex value) based on the prey of a group.
  *
  */
-static int Calculate_Tracer_Transfer(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int guild, int cohort, int habitat, int additionTracerIndex, double *tracerProp) {
+static int Calculate_Tracer_Transfer(MSEBoxModel *bm, int guild, int cohort,  int additionTracerIndex, double *tracerProp) {
 
 	int returnValue = 0;
 
@@ -504,7 +503,7 @@ static int Calculate_Tracer_Transfer(MSEBoxModel *bm, BoxLayerValues *boxLayerIn
  *  Called by Calculate_Phosphorus() or Calculate_Carbon() which is called each adaptive timestep.
  */
 
-static void Update_Ratio_Tracers(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, int tracerIndex) {
+static void Update_Ratio_Tracers(MSEBoxModel *bm, int tracerIndex) {
 
 	int guild, cohort;
 	double tracerProp;
@@ -520,7 +519,7 @@ static void Update_Ratio_Tracers(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, 
 
 						/* Should we weight the ratio from eating based on gained weight vs existing weight? */
 						/* The weighted ratio of the P:N ratio of prey eaten */
-						if( Calculate_Tracer_Transfer(bm, boxLayerInfo, guild, cohort, habitatType, tracerIndex, &tracerProp) > 0){
+						if( Calculate_Tracer_Transfer(bm, guild, cohort, tracerIndex, &tracerProp) > 0){
 
 							flux = tracerProp;
 
