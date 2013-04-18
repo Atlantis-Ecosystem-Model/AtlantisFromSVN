@@ -417,7 +417,7 @@ void readBoxGeom(FILE *fp, char *name, Box *b)
 		quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
 
     if(b->nconn == 0)
-    	warn("Box %d has 0 connections with other boxes. Please check this is correct.", b->n);
+    	warn("Box %d has 0 connections with other boxes. Please check this is correct.\n", b->n);
 
     /* Allocate memory for face and neighbour box lists */
     b->iface = (int *)malloc(b->nconn*sizeof(int));
