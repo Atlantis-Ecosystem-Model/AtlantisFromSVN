@@ -303,6 +303,8 @@
 #ifndef WIN32
 int _isnan(double v);
 int _finite(double v);
+/* Unbelivable that we have to do this. _inline is valid in VS not inline. */
+#define _inline inline
 #endif
 
 #define ROUNDGUARD (double)0.00000000000001
