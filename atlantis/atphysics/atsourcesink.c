@@ -111,7 +111,9 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 
 		if (pss->watertsid >= 0) {
 			/* Water is associated with this source/sink. */
-			double wvol = bm->dt * tsEvalR(&pss->ts, pss->watertsid, bm->hd.t, pss->rewindid);
+			double val = tsEvalR(&pss->ts, pss->watertsid, bm->hd.t, pss->rewindid);
+
+			double wvol = bm->dt * val;
 
 			/* FIX - How to adjust volumes if not in surface layer */
 			if (k != bp->nz - 1)
@@ -155,17 +157,21 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 				bm->atPhysicsModule->totinp[bm->waterid] += wvol;
 		} else {
 			/* No water associated with this source/sink */
-
 			variableIndex = -1;
+
 			/* Loop over each variable in the point source/sink time series */
 			for (i = 0; i < pss->ts.nv; i++) {
 				/* Get model tracer index */
 				int n = pss->vid[i];
 				/* Add source/sink if it is a valid index */
 				if (n >= 0 && bm->tinfo[n].inwc && n != bm->waterid) {
-					double mass = bm->dt * tsEvalR(&pss->ts, i, bm->hd.t, pss->rewindid);
+					double val = tsEvalR(&pss->ts, i, bm->hd.t, pss->rewindid);
+
+					double mass = bm->dt * val;
+
 					variableIndex++;
 					nut_scale = 1.0;
+
 					if (bm->nutrientChange) {
 						/* Loop over each possible change */
 						for (index = 0; index < bm->pss[s].numPssChanges; index++) {
@@ -236,7 +242,6 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 
 					newwattr[b][k][n] += mass / vol;
 
-					//			printf("adding %e -> new conc %e\n", mass, newwattr[b][k][n]);
 				} //for
 			}
 		}
@@ -506,6 +511,7 @@ void read_bm_ts(MSEBoxModel *bm, char *key, TimeSeries **ts, char *t_units, char
 	/* Find time series name in parameter file */
 	set_keyprm_errfn(err);
 	if (!readkeyprm_s(fp, key, buf)) {
+		ts = NULL;
 		/* Close parameter file */
 		fclose(fp);
 		return;
