@@ -118,6 +118,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 
 		break;
 	case below_ground_biomass_id:  /** Below ground biomass - i.e. Roots **/
+		this_mum = 0;	/* Added in to supress warnings */
 		this_biom = sp_biom_sed;
 		mL_sp = FunctGroupArray[sp_id].cohortSpeciesParams[below_ground_biomass_id][mL_id];
 		hI_sp = 1.0;  // As not relevant
@@ -132,7 +133,6 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 //changed trans added and also divided by (1-trans) because FunctGroupArray[sp_id].processProps[main_biomass_id].growth has this *(1-trans) component that we want to get rid of to calculate the root growth
 		break;
 
-		break;
 	}
 	// Growth
 	sp_grow = FunctGroupArray[sp_id].growth[cohort];
