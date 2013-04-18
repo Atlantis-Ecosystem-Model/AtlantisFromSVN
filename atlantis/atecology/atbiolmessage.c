@@ -485,7 +485,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 
 							/* No regional contributions considered */
 							if(bm->totbiom[sp] < 0){
-								printf("migration SN = %e, RN = %e, DEN = %e\n", Migration[sp][ij][n][SN_id], Migration[sp][ij][n][RN_id], Migration[sp][ij][cohort][DEN_id]);
+								printf("migration SN = %e, RN = %e, DEN = %e\n", Migration[sp][ij][n][SN_id], Migration[sp][ij][n][RN_id], Migration[sp][ij][n][DEN_id]);
 								quit("Biomass of %s:%d is less than zero after adding migration\n", FunctGroupArray[sp].groupCode, n);
 							}
 
@@ -503,7 +503,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 
 								if(bm->totbiom[sp] < 0){
 									printf("migration DEN = %e\n", Migration[sp][ij][cohort][DEN_id]);
-									quit("Biomass of %s:%d is less than zero after adding migration\n", FunctGroupArray[sp].groupCode, n);
+									quit("Biomass of %s:%d is less than zero after adding migration\n", FunctGroupArray[sp].groupCode, cohort);
 								}
 
 							}
