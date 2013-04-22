@@ -127,6 +127,9 @@
 
  17-04-2013 Bec Gorton
  ATL-346 - Added support of tracking P:N:C ratios in groups.
+
+ 21-04-2013 Beth Fulton
+ Added overwintering and encystment
  **/
 
 /*  Open library routines */
@@ -442,6 +445,20 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			return;
 		} else
 			quit("Can't have more than 100% of the population of %s spawning, cohort = %d\n", FunctGroupArray[sp_id].groupCode, cohort);
+	}
+
+	// Check for overwintering - when don't eat
+	int is_overwintering = FunctGroupArray[sp_id].speciesParams[overwintering_id];
+	if (is_overwintering) {
+		for (i = 0; i < bm->K_num_tot_sp + 2; i++) {
+			spGRAZEinfo[i][wc_id] = 0.0;
+			spGRAZEinfo[i][sed_id] = 0.0;
+			spGRAZEinfo[i][epi_id] = 0.0;
+		}
+		FunctGroupArray[sp_id].CLEAR[cohort] = 0.0;
+		FunctGroupArray[sp_id].GrazeLive[cohort] = 0.0;
+
+		return;
 	}
 
 	//TODO: Check that BB and PB will be ignored when we turn off the groupEatOrder.
@@ -806,6 +823,7 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 	/* Do mortality */
 	SPmort = (mL_SP + mQ_SP * SP) * SP;
 	FunctGroupArray[guild].mortality[cohort] = SPmort;
+	bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
 
 	/* If epibenthos need to get in m-3 for the rest of detritus and NH release calculations */
 	if (FunctGroupArray[guild].groupType == SED_EP_FF) {
@@ -870,7 +888,61 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 				FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].prodnDR[cohort]);
 	}
 
+	/* Check whether overwintering or not */
+	FunctGroupArray[guild].speciesParams[overwintering_id] = Check_OverWintering(bm, llogfp, guild);
 	return;
+}
+
+/**
+ *	\brief Whether overwintering (encysting or not) - based on Samuelsen et al (2009) MEPS 386: 163Ð180
+ *
+ */
+double Check_OverWintering(MSEBoxModel *bm, FILE *llogfp, int sp_id)
+{
+	int ans = 0;
+	int overStartDay = 0;
+	int overEndDay = 0;
+	double overStartTemp = 0.0;
+	double overEndTemp = 0.0;
+
+	switch(FunctGroupArray[sp_id].isOverWinter) {
+	case no_overwintering:
+		ans = 0;
+		break;
+	case date_overwintering:
+		overStartDay = (int)(FunctGroupArray[sp_id].speciesParams[overwinterStartTofY_id]);
+		overEndDay = (int)(FunctGroupArray[sp_id].speciesParams[overwinterEndTofY_id]);
+
+		if(overStartDay <= overEndDay){
+			if ((bm->TofY >= overStartDay) && (bm->TofY < overEndDay)){
+				ans = 1;
+			} else {
+				ans = 0;
+			}
+		} else {
+			if ((bm->TofY >= overStartDay) || (bm->TofY < overEndDay)){
+				ans = 1;
+			} else {
+				ans = 0;
+			}
+		}
+		break;
+	case enviro_overwintering:
+		overStartTemp = (int)(FunctGroupArray[sp_id].speciesParams[overwinterStartTemp_id]);
+		overEndTemp = (int)(FunctGroupArray[sp_id].speciesParams[overwinterEndTemp_id]);
+
+		if(H2Otemp < overStartTemp)
+			ans = 1;
+		if(H2Otemp > overEndTemp)
+			ans = 0;
+
+		break;
+	default:
+		ans = 0;
+		break;
+	}
+
+	return ans;
 }
 
 /**
@@ -885,6 +957,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 
 	double hN_sp, hI_sp, sp_grow, scale_uptake, uptakeNH, uptakeNO, uptakeSi, uptakeFe, uptakeP = 0, uptakeC = 0;
 	double mL_sp = FunctGroupArray[sp_id].cohortSpeciesParams[0][mL_id] + mL_other;
+	double cyst_transfer = 0.0;
 	double prop_daylight;
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
@@ -919,6 +992,14 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 		sp_grow = sp_biom * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale
 				* min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num))));
 	}
+
+	/* Check for encystment
+	 *
+	 * Cysts "hatching" = add to growth
+	 * Cysts forming and sinking = local additional mortality with cysts being moved into a global to settle on the bottom
+	 *
+	 */
+	Encystment(bm, llogfp, sp_id, sp_biom, DIN, &sp_grow, &cyst_transfer);
 
 	FunctGroupArray[sp_id].growth[0] = sp_grow;
 
@@ -979,6 +1060,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	/* Calculate mortality and lysis */
 	FunctGroupArray[sp_id].mortality[0] = mL_sp * sp_biom;
 	FunctGroupArray[sp_id].lysis[0] = FunctGroupArray[sp_id].speciesParams[KLYS_id] * sp_biom / (hN_sp + 0.1);
+	bm->calcTrackedMort[sp_id][0][0][ongoingM1_id] += (FunctGroupArray[sp_id].mortality[0] * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
 
 	/* For dinoflagellates calculate maximum growth rate possible if nutrients non-limiting */
 	if (FunctGroupArray[sp_id].groupType == DINOFLAG)
@@ -1006,6 +1088,85 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 				FunctGroupArray[sp_id].groupCode, sp_grow, sp_biom, mum, hN_sp,
 					hI_sp, eddy_strength, bm->eddy_scale, min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num)))));
 	}
+
+	return;
+}
+
+/**
+ *	\brief Encystment of primary producers - based on model by Hense and Beckmann (2010) Ecological Modelling 221:2330Ð2338
+ *
+ */
+void Encystment(MSEBoxModel *bm, FILE *llogfp, int sp_id, double sp_biom, double DIN, double *sp_grow, double *cyst_transfer)
+{
+	double this_grow = *sp_grow;
+	double encyst_rate = FunctGroupArray[sp_id].cohortSpeciesParams[0][encyst_rate_id];
+	double hatch_rate = FunctGroupArray[sp_id].cohortSpeciesParams[0][hatch_rate_id];
+	double crit_growth = FunctGroupArray[sp_id].cohortSpeciesParams[0][crit_mum_id];
+	double crit_nut = FunctGroupArray[sp_id].cohortSpeciesParams[0][crit_nut_id];
+	double crit_temp = FunctGroupArray[sp_id].cohortSpeciesParams[0][crit_temp_id];
+	int hatch_TofY = (int)(FunctGroupArray[sp_id].cohortSpeciesParams[0][overwinterEndTofY_id]);
+	int encyst_TofY = (int)(FunctGroupArray[sp_id].cohortSpeciesParams[0][overwinterStartTofY_id]);
+	int encyst_period = (int)(FunctGroupArray[sp_id].cohortSpeciesParams[0][encyst_period_id]);
+	int flagencyst = (int)(FunctGroupArray[sp_id].cohortSpeciesParams[0][flagencyst_id]);
+
+	double this_cyst_hatch = 0.0;
+	double this_encyst = 0.0;
+
+	/* Form cysts */
+	switch(flagencyst){
+	case no_overwintering: // Do nothing
+		break;
+	case date_overwintering:
+		if((encyst_TofY <= bm->TofY) && (bm->TofY <= (encyst_TofY + encyst_period))) {
+			this_encyst = encyst_rate * sp_biom;
+			cysts[sp_id][bm->current_box][cystenter_id] += this_encyst;
+		}
+		break;
+	case enviro_overwintering:
+		if(this_grow < crit_growth){
+			this_encyst = encyst_rate * sp_biom;
+			cysts[sp_id][bm->current_box][cystenter_id] += this_encyst;
+		}
+		break;
+	default: // Do nothing
+		break;
+	}
+
+	/* Leave cyst state */
+	switch(flagencyst){
+	case no_overwintering: // Do nothing
+		break;
+	case date_overwintering:
+		if((hatch_TofY <= bm->TofY) && (bm->TofY <= (hatch_TofY + encyst_period))) {
+			this_cyst_hatch = hatch_rate * cysts[sp_id][bm->current_box][cystenter_id];
+			cysts[sp_id][bm->current_box][cystexit_id] += this_cyst_hatch;
+			cysts[sp_id][bm->current_box][cystenter_id] -= this_cyst_hatch;
+		}
+		break;
+	case enviro_overwintering:
+		if((DIN < crit_nut) || (H2Otemp > crit_temp)) {
+			this_cyst_hatch = hatch_rate * cysts[sp_id][bm->current_box][cystenter_id];
+			cysts[sp_id][bm->current_box][cystexit_id] += this_cyst_hatch;
+			cysts[sp_id][bm->current_box][cystenter_id] -= this_cyst_hatch;
+		}
+		break;
+	default: // Do nothing
+		break;
+	}
+
+	// Sanity checks
+	if(cysts[sp_id][bm->current_box][cystenter_id] < 0.0)
+		cysts[sp_id][bm->current_box][cystenter_id] = 0.0;
+	if(cysts[sp_id][bm->current_box][cystexit_id] < 0.0)
+		cysts[sp_id][bm->current_box][cystexit_id] = 0.0;
+
+	if(bm->current_layer == (bm->boxes[bm->current_box].nz-1)){
+		// Add hatched cysts to population growth and ten zero out the cyst pool
+		*sp_grow += cysts[sp_id][bm->current_box][cystexit_id];
+		cysts[sp_id][bm->current_box][cystexit_id] = 0.0;
+	}
+
+	*cyst_transfer = this_encyst; // To be applied as mortality back in the Primary_Production() routine
 
 	return;
 }
@@ -1521,7 +1682,8 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
  */
 void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 	int spawnupdate, ageupdate, cohort, sp, chrt, done_something, ij, k, n, pid;
-	double j_sp, a_sp, new_jratio, old_jratio, new_aratio, old_aratio, ratio_scalar, jtotsum, atotsum, biomass;
+	double j_sp, a_sp, new_jratio, old_jratio, new_aratio, old_aratio, ratio_scalar,
+		jtotsum, atotsum, biomass, chrt_biomass;
 	int pred;
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -1706,19 +1868,38 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 				biomass = 0;
 				for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
 					pid = FunctGroupArray[sp].totNTracers[n];
+	                bm->calcTrackedMort[sp][n][0][finalM1_id] = bm->calcTrackedMort[sp][n][0][ongoingM1_id] / (bm->calcTrackedMort[sp][n][0][start_id] + small_num);
+	                bm->calcTrackedMort[sp][n][0][finalM2_id] = bm->calcTrackedMort[sp][n][0][ongoingM2_id] / (bm->calcTrackedMort[sp][n][0][start_id] + small_num);
+	                bm->calcTrackedMort[sp][n][0][finalF_id] = bm->calcTrackedMort[sp][n][0][ongoingF_id] / (bm->calcTrackedMort[sp][n][0][start_id] + small_num);
+
+	                for(pred=0; pred < bm->K_num_tot_sp; pred++){
+	                	bm->calcTrackedPredMort[sp][n][0][pred][final_id] = bm->calcTrackedPredMort[sp][n][0][pred][ongoing_id] / (bm->calcTrackedMort[sp][n][0][start_id] + small_num);
+	                	bm->calcTrackedPredMort[sp][n][0][pred][ongoing_id] = 0.0;
+	                }
+
+	                bm->calcTrackedMort[sp][n][0][ongoingM1_id] = 0.0;
+					bm->calcTrackedMort[sp][n][0][ongoingM2_id] = 0.0;
+					bm->calcTrackedMort[sp][n][0][ongoingF_id] = 0.0;
+	                bm->calcTrackedMort[sp][n][0][start_id] = 0.0;
+	                chrt_biomass = 0.0;
 					for (ij = 0; ij < bm->nbox; ij++) {
 						// Loop through each pelagic layer
 						for (k = 0; k < bm->boxes[ij].nz; k++) {
 							biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+			               chrt_biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
 						}
 						// Loop through each sediment layer
 						for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
 							biomass += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
+							chrt_biomass += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
 						}
 						// Loop over epibenthic layer
-						if (FunctGroupArray[sp].habitatType == EPIFAUNA)
+						if (FunctGroupArray[sp].habitatType == EPIFAUNA) {
 							biomass += bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+	 	                	chrt_biomass += bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
+						}
 					}
+		            bm->calcTrackedMort[sp][n][0][start_id] += chrt_biomass;
 				}
 				bm->calcNstart[sp][expect_id] = biomass;
 				bm->calcNstartPerPred[sp][expect_id] = biomass;
@@ -1838,7 +2019,7 @@ void Irrig_and_Turb(MSEBoxModel *bm, double *Irrig, double *Turb) {
 void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double SN, double RN, double NUMS,
 		double propSediment, double propWater) {
 	double biomassToDL, numDead;
-	int nf;
+	int nf, diff, relk, stock_type, stock_id;
 
 	FunctGroupArray[guild].dead[cohort] = 0.0;
 
@@ -1846,6 +2027,29 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 	 * that will be added to the DL biomass pool
 	 */
 	if(Harvest_Do_Fishing_And_ByCatch(bm, llogfp, guild, cohort, SN, RN, NUMS, bm->FishingResults, &numDead, &biomassToDL)){
+
+		FunctGroupArray[guild].dead[cohort] = numDead; // This used to be in the loop, but to no erroneous effect as it is an = not a +=
+		boxLayerInfo->DetritusProd[WC][DCdet_id] += biomassToDL; // This differs to the original code, which added it with each fishery but that was a bug
+
+        diff = bm->wcnz - bm->boxes[bm->current_box].nz;
+        relk = bm->current_layer + diff;
+		stock_type = (int)(FunctGroupArray[guild].speciesParams[stockstruct_type_id]);
+		switch(stock_type){
+		case horiz_only:
+			stock_id = bm->stock_struct[bm->current_box][guild] - 1;
+			break;
+		case vert_only:
+			stock_id = bm->v_stock_struct[relk][guild] - 1;
+			break;
+		case mixed_stock:
+			stock_id = (bm->stock_struct[bm->current_box][guild] - 1) +
+				(bm->v_stock_struct[relk][guild] - 1) * ((int)(FunctGroupArray[guild].speciesParams[hstockstruct_id]));
+			break;
+		default:
+			quit("No such stock structure case (%d) defined. Recode\n", stock_type);
+			break;
+		}
+		bm->calcTrackedMort[guild][cohort][stock_id][ongoingF_id] += (numDead * bm->dt);
 
 		for (nf = 0; nf < bm->K_num_fisheries; nf++) {
 			if (!FisheryArray[nf].isRec) {
@@ -1863,9 +2067,6 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 			if (FunctGroupArray[guild].isVertebrate == TRUE) {
 				bm->FCdiscard[guild][cohort] += bm->FishingResults[nf][DiscardsAtAge_result_id];
 
-				/* TODO: Massive potential bug */
-				FunctGroupArray[guild].dead[cohort] = numDead;
-				boxLayerInfo->DetritusProd[WC][DCdet_id] += biomassToDL;
 			} else {
 				FunctGroupArray[guild].dead[cohort] += (bm->FishingResults[nf][Catch_result_id] * propWater / (bm->cell_vol * bm->dt));
 				FunctGroupArray[guild].dead[cohort] += (bm->FishingResults[nf][Discards_result_id] * propWater / (bm->cell_vol * bm->dt));

@@ -1057,6 +1057,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 			} else {
 				for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
 					//fished_chrt = 0;
+		   			bm->calcTrackedMort[guild][0][0][ongoingF_id] += (FunctGroupArray[guild].dead[cohort] * bm->dt);
 					bm->calcFnum[guild][current_id] += FunctGroupArray[guild].dead[cohort];
 
 					/* For use in pseudo M estimate */

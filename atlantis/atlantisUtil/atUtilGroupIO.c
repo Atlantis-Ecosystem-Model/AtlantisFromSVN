@@ -76,6 +76,10 @@
  *
  *	05-07-2012 Bec Gorton
  *	Added support to calculate the detIndex of the detritus groups.
+ *
+ *	02-06-2012 Beth Fulton
+ *	Added overwinter as functional group property
+ *
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -261,6 +265,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsImpacted", &FunctGroupArray[groupIndex].isImpacted);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsTAC", &FunctGroupArray[groupIndex].isTAC);
 			Util_XML_Get_Value_String(convertedXMLFileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "GroupType", varStr);
+
+			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "OverWinters",
+					&FunctGroupArray[groupIndex].isOverWinter);
 
 			/* Find the correct invert type */
 			found = FALSE;
@@ -549,6 +556,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 		if (FunctGroupArray[i].isMobile) {
 			FunctGroupArray[i].distrib_VERTICAL = Util_Alloc_Init_3D_Double(2, bm->wcnz, 2, 0.0);
+		}
+		if(FunctGroupArray[i].isOverWinter) {
+			FunctGroupArray[i].distrib_OVERWINTER = Util_Alloc_Init_2D_Double(2, bm->wcnz, 0.0);
+			bm->flagOverwinter = 1;
 		}
 
 		/* Allocate memory to store amount of this  group caught and discarded by each fishery */
@@ -896,6 +907,9 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 
 		if (FunctGroupArray[i].isMobile) {
 			free3d(FunctGroupArray[i].distrib_VERTICAL);
+		}
+		if(FunctGroupArray[i].isOverWinter){
+			free2d(FunctGroupArray[i].distrib_OVERWINTER);
 		}
 
 		/* Free up the arrays used to keep track of P and C ratios */

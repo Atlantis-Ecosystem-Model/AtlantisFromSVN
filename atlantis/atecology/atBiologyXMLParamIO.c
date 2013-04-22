@@ -1024,6 +1024,50 @@ static void Read_VERT_Function(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 			}
 		}
 	}
+
+	if(FunctGroupArray[guild].isOverWinter > 0) {
+		attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "OverwinterDistribution");
+		if (attributeNode == NULL)
+			quit("Movement/OverwinterDistribution attribute group not found in input file %s.\n", fileName);
+
+		if (verbose)
+			printf("Reading OverwinterDistribution values\n");
+
+		/* Create a node for each functional group*/
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+
+			if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED) {
+				specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
+				if (specieNode == NULL)
+					quit("Movement/OverWinterDistribution/%s species attribute group not found.\n", FunctGroupArray[guild].groupCode);
+
+				sprintf(errorString , "Movement/OverWinterDistribution/%s", FunctGroupArray[guild].groupCode);
+				for (cohort = 0; cohort < 2; cohort++) {
+					if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, probability_check, cohortString[cohort], &values,
+							bm->wcnz) == FALSE) {
+						quit("Error: Unable to find parameter '%s/%s' in input file %s\n",errorString, cohortString[cohort], fileName);
+					}
+					for (b = 0; b < bm->wcnz; b++)
+						FunctGroupArray[guild].distrib_OVERWINTER[b][cohort] = values[b];
+					free(values);
+				}
+			} else if(FunctGroupArray[guild].isMobile == TRUE && FunctGroupArray[guild].habitatType != EPIFAUNA){
+				sprintf(errorString , "Movement/OverWinterDistribution/%s", FunctGroupArray[guild].groupCode);
+
+				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeNode, probability_check, FunctGroupArray[guild].groupCode, &values, bm->wcnz) == FALSE) {
+					quit("Error: Unable to find parameter '%s' in input file %s\n", errorString, fileName);
+				}
+
+				for (b = 0; b < bm->wcnz; b++) {
+					FunctGroupArray[guild].distrib_OVERWINTER[b][adult_id] = values[b];
+					FunctGroupArray[guild].distrib_OVERWINTER[b][juv_id] = values[b];
+				}
+
+				free(values);
+			}
+		}
+	}
+
 }
 
 /**
@@ -2162,6 +2206,29 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	}
 }
 
+static void Read_Encystment(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode;
+
+	if (verbose)
+		printf("Reading the Encystment and overwintering values\n");
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Encystment");
+	if (attributeGroupNode == NULL)
+		quit("Encystment attribute group not found in input file %s.\n", fileName);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, overwinterStartTofY_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, overwinterEndTofY_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, overwinterStartTemp_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, overwinterEndTemp_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, crit_mum_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, crit_nut_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, crit_temp_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, encyst_rate_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, hatch_rate_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, encyst_period_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, flagencyst_id);
+}
+
 static void Read_Fish_Respiration_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 	xmlNodePtr attributeGroupNode;
 	int sp;
@@ -2718,6 +2785,7 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename) {
 	Read_Migration_Information(bm, filename, inputDoc->children);
 	Read_Vert_Body_Values(bm, filename, inputDoc->children);
 	Read_Diet_Information_Values(bm, filename, inputDoc->children);
+	Read_Encystment(bm, filename, inputDoc->children);
 	Read_Fish_Respiration_Values(bm, filename, inputDoc->children);
 	Read_Mortality_Values(bm, filename, inputDoc->children);
 	Read_Detritus_Conversion_Values(bm, filename, inputDoc->children);

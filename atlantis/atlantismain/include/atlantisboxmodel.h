@@ -918,6 +918,14 @@ typedef enum  {
 #define simple_invader 1
 #define complex_invader 2
 
+/* Overwintering ids */
+#define no_overwintering 0
+#define date_overwintering 1
+#define enviro_overwintering 2
+
+#define cystenter_id 0
+#define cystexit_id 1
+
 /******************************************************************************************
  Flux checking and global carry over of nutrient fluxes
 
@@ -1329,6 +1337,19 @@ typedef enum {
 
 #define K_num_market_prm 3
 #define K_num_fuel_prm 3
+
+/* mortality tracking - uses same start_id of 0 as below and then */
+#define ongoingM1_id 1
+#define ongoingM2_id 2
+#define ongoingF_id 3
+#define finalM1_id 4
+#define finalM2_id 5
+#define finalF_id 6
+#define K_num_mort_counter 7
+
+/* age specific predation mortality tracking */
+#define ongoing_id 1
+#define final_id 2
 
 /* changing conditions parameters */
 #define start_id 0
@@ -1854,6 +1875,19 @@ typedef enum {
 	C_max_uptake_id,
 	C_uptake_scale_id,
 	C_min_id,				// PSAMIN - min quota of Carbon in phytoplankton cells in moles/mg dry weight.
+	Mdt_id,
+	overwintering_id,  // flag to set if the group is overwintering (or not)
+	overwinterStartTofY_id,
+	overwinterEndTofY_id,
+	overwinterStartTemp_id,
+	overwinterEndTemp_id,
+	crit_mum_id,
+	crit_nut_id,
+	crit_temp_id,
+	encyst_rate_id,
+	hatch_rate_id,
+	encyst_period_id,
+	flagencyst_id,
 	tot_prms
 
 } SPECIES_PARAMS;
@@ -3156,6 +3190,7 @@ typedef struct {
 	 or simply pass individuals */
 
 	int flag_macro_model; /**< FLag indicates which macrophyte model to use */
+	int flagOverwinter; /**< Flag whether have overwintering zooplankton or not */
 
 	/** Additional tracer information */
 	int track_atomic_ratio;
@@ -3572,6 +3607,8 @@ typedef struct {
 	double ***calcMnumPerPred; /* Array for storing pseudo natural mortality estimates per predator */
 	double **calcNstart; /* Array for storing pseudo recruit estimates */
 	double **calcNstartPerPred; /* Array for storing pseudo number estimates - for population level M estimates */
+	double ****calcTrackedMort;  /* Array tracking specific natural mortality per species */
+	double *****calcTrackedPredMort;  /* Array tracking specific natural mortality per predator species */
 
 	double **calcMLinearMort; /* Array for storing vertebrate linear mortality values */
 	double **calcMQuadMort;

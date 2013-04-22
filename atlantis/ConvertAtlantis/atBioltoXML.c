@@ -59,6 +59,10 @@
 
  17-04-2013 Bec Gorton
  ATL-346 - Added support of tracking P:N:C ratios in groups.
+
+ 21-04-2013 Beth Fulton
+ Added overwintering
+
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -783,6 +787,15 @@ void InitVertDistributionXML(MSEBoxModel *bm, xmlNodePtr parent) {
 			}
 
 			tempNode = Util_XML_Create_Node(ATLANTIS_TEMPORAL_ATTRIBUTE, groupNode, "night", "", "", "");
+			/* If this is a vertebrate group add the adult and juv nodes*/
+			if (FunctGroupArray[guild].isVertebrate) {
+				Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, tempNode, "juv", "", "", "");
+				Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, tempNode, "adult", "", "", "");
+			}
+		}
+		/* If overwinter add that in too */
+		if (FunctGroupArray[guild].isOverWinter == TRUE ){
+			tempNode = Util_XML_Create_Node(ATLANTIS_TEMPORAL_ATTRIBUTE, groupNode, "overwinter", "", "", "");
 			/* If this is a vertebrate group add the adult and juv nodes*/
 			if (FunctGroupArray[guild].isVertebrate) {
 				Util_XML_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, tempNode, "juv", "", "", "");
@@ -2009,6 +2022,24 @@ void createFishRespirationXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocP
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, KB_id, "Fish respiration - Exponent in respiration vs weight for groups", "", XML_TYPE_FLOAT, "0.8 - 0.85");
 }
 
+void createOverwinteringXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+	xmlNodePtr groupingNode;
+
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Encystment", "Encystment", "", "");
+
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, overwinterStartTofY_id, "TofY start encystment", "", XML_TYPE_INTEGER, "0 - 364");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, overwinterEndTofY_id, "TofY end encystment", "", XML_TYPE_INTEGER, "0 - 364");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, overwinterStartTemp_id, "Temperature to trigger start of overwintering encystment", "", XML_TYPE_FLOAT, "0.0 - 10.0");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, overwinterEndTemp_id, "Temperature to trigger end of overwintering encystment", "", XML_TYPE_FLOAT, "0.0 - 10.0");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, crit_mum_id, "Critical growth rate, less than this and begin encystment", "", XML_TYPE_FLOAT, "0.0 - 0.5");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, crit_nut_id, "Critical nutrient level to trigger end of overwintering encystment", "", XML_TYPE_FLOAT, "0.0 - 20.0");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, crit_temp_id, "Critical temperature to trigger end of overwintering encystment", "", XML_TYPE_FLOAT, "0.0 - 10.0");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, encyst_rate_id, "Rate of encystment (as begin overwintering)", "", XML_TYPE_FLOAT, "0.0 - 1.0");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, hatch_rate_id, "Rate of hatching (as end overwintering)", "", XML_TYPE_FLOAT, "0.0 - 1.0");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, encyst_period_id, "Period of time remain encysted (if date driven)", "", XML_TYPE_INTEGER, "10 - 120");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, flagencyst_id, "Flag for overwintering - 0 = off, 1 = date trigger, 2 = temperature trigger", "", XML_TYPE_INTEGER, "0-2");
+}
+
 void createPrimaryProduceXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr groupingNode) {
 	xmlNodePtr childGoupingNode;
 
@@ -2762,6 +2793,7 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 
 	/* Fish Resperation */
 	createFishRespirationXML(bm, fp, fileName, doc, rootnode);
+	createOverwinteringXML(bm, fp, fileName, doc, rootnode);
 
 	createMortalityXML(bm, fp, fileName, doc, rootnode);
 	createDetritusConversionXML(bm, fp, fileName, doc, rootnode);

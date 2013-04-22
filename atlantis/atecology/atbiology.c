@@ -220,6 +220,7 @@
 #include <atHarvestLib.h>
 
 static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, double dtsz, FILE *llogfp);
+static void UpdateMdt(MSEBoxModel *bm, double dtsz, FILE *llogfp);
 static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp);
 static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLayerValues *boxLayerInfo, FILE *llogfp);
 
@@ -1055,6 +1056,11 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 			Check_Tracer_Values(bm, boxLayerInfo->localEPITracers, llogfp);
 		}
 
+		/* Get Mdt - the dt to multiply the ongoingM tracker by.
+           Array will get too large if try and do it the same way
+           as for estimates done in UpdateMortEsts */
+		UpdateMdt(bm, dtsz, llogfp);
+
 		/* Run the box and get the next time step */
 		switch (flagModel) {
 		case 1:
@@ -1134,7 +1140,25 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 	return;
 }
 
-/**
+/***************************************************************************//*
+ *	\brief Updating of the Mdt for use in calcTrackedMort and calcTrackedPredMort
+ *
+ *****************************************************************************/
+
+static void UpdateMdt(MSEBoxModel *bm, double dtsz, FILE *llogfp)
+{
+	int sp_id = 0;
+
+	for(sp_id=0; sp_id<bm->K_num_tot_sp; sp_id++){
+		if((FunctGroupArray[sp_id].isOncePerDt == TRUE) && (it_count == 1) && (bm->dayt < 1.0)){
+			FunctGroupArray[sp_id].speciesParams[Mdt_id] = bm->dt; // Only update in the first day as no need to continually update a fixed value
+		} else {
+			FunctGroupArray[sp_id].speciesParams[Mdt_id] = dtsz;
+		}
+	}
+}
+
+/***************************************************************************//*
  *	\brief Update the mortality estimates. This is called once per adaptive timestep
  *	to add the mortality values from the timestep to the cumulative total.
  *

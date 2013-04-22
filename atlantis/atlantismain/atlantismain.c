@@ -107,6 +107,9 @@
  05-07-2012 Bec Gorton
  Moved the main timestep execution into a new runNextTimeStep function. This makes it easier for the linkage code to run the next timestep.
  The main function will just call this as per normal each timestep.
+
+ 21-04-2012 Beth Fulton
+ Added overwintering and encystmewnt
  *********************************************************************/
 
 #include <stdio.h>
@@ -811,6 +814,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Read in the functional group parameters. Need to have read in the number of layers and boxes to allocate arrays
 	 * of the correct size.
 	 */
+	bm->flagOverwinter = 0;
 	if (Util_Read_Functional_Group_XML(bm, bm->functionGroupIfname, logfp) == FALSE)
 		quit("Failed to find functional group file\n");
 
@@ -1440,6 +1444,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->calcFnum = Util_Alloc_Init_2D_Double(3, bm->K_num_tot_sp, 0.0);
 	bm->calcNstart = Util_Alloc_Init_2D_Double(2, bm->K_num_tot_sp, 0.0);
 	bm->calcNstartPerPred = Util_Alloc_Init_2D_Double(2, bm->K_num_tot_sp, 0.0);
+	bm->calcTrackedMort = Util_Alloc_Init_4D_Double(K_num_mort_counter, bm->K_num_stocks_per_sp, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+	bm->calcTrackedPredMort = Util_Alloc_Init_5D_Double(2, bm->K_num_tot_sp, bm->K_num_stocks_per_sp, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 
 	bm->Catch = Util_Alloc_Init_4D_Double(bm->wcnz, bm->K_num_fisheries, bm->K_num_tot_sp, bm->nbox, 0.0);
 	bm->CatchQueue = Util_Alloc_Init_4D_Double(bm->K_num_catchqueue, bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
@@ -1794,6 +1800,8 @@ void modelshutdown(MSEBoxModel *bm) {
 	free2d(bm->calcFnum);
 	free2d(bm->calcNstart);
 	free2d(bm->calcNstartPerPred);
+	free4d(bm->calcTrackedMort);
+	free5d(bm->calcTrackedPredMort);
 	free2d(bm->FISHERYprms);
 	i_free2d(bm->FISHERYtarget);
 

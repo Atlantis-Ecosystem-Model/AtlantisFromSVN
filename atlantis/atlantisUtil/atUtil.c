@@ -286,6 +286,18 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KA_id], "%s", "KA_");
 	sprintf(paramStrings[KB_id], "%s", "KB_");
 
+	sprintf(paramStrings[overwinterStartTofY_id], "%s", "overwinterStartTofY_");
+	sprintf(paramStrings[overwinterEndTofY_id], "%s", "overwinterEndTofY_");
+	sprintf(paramStrings[overwinterStartTemp_id], "%s", "overwinterStartTemp_");
+	sprintf(paramStrings[overwinterEndTemp_id], "%s", "overwinterEndTemp_");
+	sprintf(paramStrings[crit_mum_id], "%s", "crit_mum_");
+	sprintf(paramStrings[crit_nut_id], "%s", "crit_nut_");
+	sprintf(paramStrings[crit_temp_id], "%s", "crit_temp_");
+	sprintf(paramStrings[encyst_rate_id], "%s", "encyst_rate_");
+	sprintf(paramStrings[hatch_rate_id], "%s", "hatch_rate_");
+	sprintf(paramStrings[encyst_period_id], "%s", "encyst_period_");
+	sprintf(paramStrings[flagencyst_id], "%s", "flagencyst_");
+
 	sprintf(paramStrings[E1_id], "%s", "E_");
 	sprintf(paramStrings[E2_id], "%s", "EPlant_");
 	sprintf(paramStrings[E3_id], "%s", "EDL_");

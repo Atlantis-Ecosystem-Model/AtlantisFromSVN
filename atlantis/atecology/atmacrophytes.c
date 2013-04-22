@@ -149,7 +149,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 
 	// Mortality
 	FunctGroupArray[sp_id].mortality[cohort] = mL_sp * this_biom;
-
+	bm->calcTrackedMort[sp_id][cohort][0][ongoingM1_id] += (FunctGroupArray[sp_id].mortality[cohort] * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
 
 	/** Handle total nutrient uptake **/
 	if (cohort != epiphyte_biomass_id) {

@@ -1901,6 +1901,7 @@ void Ecology_Free(MSEBoxModel *bm) {
 		printf("freeing distribution arrays\n");
 
 	//free4d(distrib_VERTICAL);
+	free3d(cysts);
 	i_free2d(counted);
 	i_free1d(EndDay);
 	i_free1d(EndDayOld);
@@ -1952,6 +1953,7 @@ void Ecology_Free(MSEBoxModel *bm) {
 	i_free2d(starve_vert);
 	free2d(stock_prop);
 	free2d(sumSTOCK);
+	free2d(step1distrib);
 	if(bm->flagtempchange)
 		free2d(Tchange);
 	free2d(tempdistrib);
@@ -2093,6 +2095,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 		}
 	}
 
+	cysts = Util_Alloc_Init_3D_Double(2, bm->nbox, bm->K_num_tot_sp, 0.0);
 	DIET_check = Util_Alloc_Init_3D_Int(3, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
 	EndDay = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	EndDayOld = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
@@ -2149,6 +2152,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	bm->stock_struct_prop = (double ***) alloc3d(nstock, ncohorts, bm->K_num_tot_sp);
 	stock_prop = (double **) alloc2d(nstock, bm->K_num_tot_sp);
 	sumSTOCK = (double **) alloc2d(bm->maxspage, nstock);
+	step1distrib = (double **) alloc2d(2, bm->wcnz);
 
 	tempdistrib = (double **) alloc2d(2, bm->wcnz);
 	bm->tempVERTpopratio = (double ****) alloc4d(bm->maxspage, ncohorts, bm->K_num_tot_sp, nstock);

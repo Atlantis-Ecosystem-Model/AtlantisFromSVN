@@ -95,7 +95,9 @@ typedef struct {
 	int detIndex;						/**< The index of the detritux groups */
 	int isDetritusEater;				/**< true if the group eats DR or DL */
     int isSiliconDependant;             /**< If True then silicon is traced for this group */
-	double secondNutrient;
+    int isOverWinter;					/**< True if the group overwinters or encysts */
+
+    double secondNutrient;
     int    secondNutrientTracerIndex;
     GROUP_AGE_TYPES groupAgeType;
     HABITAT_TYPES habitatType;	               /**< The functional group habitat type */
@@ -262,6 +264,7 @@ typedef struct {
 
     /* Vertical distribution */
     double ***distrib_VERTICAL;
+    double **distrib_OVERWINTER;
 
     double *CLEAR;			/** Clearance rate */
     long double *GrazeLive;		/** Biomass of live prey */

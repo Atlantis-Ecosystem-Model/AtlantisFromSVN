@@ -107,11 +107,11 @@ extern int **recover_help, **starve_vert, **nSTOCK;
 /* Population arrays */
 extern double /******boxVERTpopratio,*/ ****readinpopratio,
 	//****AGEnewden,
-	****newden, ***init_stock_struct_prop, ***AGE_stock_struct_prop, ***recVERTpopratio,
+	****newden, ***init_stock_struct_prop, ***AGE_stock_struct_prop, ***recVERTpopratio, ***cysts,
 		***initVERTinfo, ***prop_mig, ***num_recruits, ***num_recruits_old, ***KMIG, ***BEDchange, ***Vchange, ***pSTOCK, **sumSTOCK, **Tchange, **roc,
 		**spSTOCKprop, *sizeMinMax, **stock_prop, **recSTOCK, **totden, **recruit_vdistrib, **tempdistrib, **totrecruit, **VERTembryo, **VERTembryoOld,
 		**KDENR, **VERTabund_check, **Schange, **tot_yoy, *adults_spawning, *tot_SSB, *recover_help_set, *BED_scale, **PREYinfo, **GRAZEinfo, **EATINGinfo,
-		**FEEDinfo;
+		**FEEDinfo, **step1distrib;
 
 
 extern int   maxMortChange;
@@ -226,6 +226,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *llogfp);
 
 void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double SN, double RN, double NUMS, double propSediment, double propWater);
+void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, int enviro_depend, int day_part, int cohort);
 
 double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohot);
 
@@ -299,6 +300,10 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 
 
 void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SC, double *availfish, double ***SP);
+void Encystment(MSEBoxModel *bm, FILE *llogfp, int sp_id, double sp_biom, double DIN, double *sp_grow, double *cyst_transfer);
+
+double Check_OverWintering(MSEBoxModel *bm, FILE *llogfp, int sp_id);
+
 
 void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, double sp, double C_sp, double mum_sp, double KL_sp, double KU_sp, double vl_sp,
 		double ht_sp, double E1_sp, double E2_sp, double EDL_sp, double EDR_sp, int sp_feed_while_spawn, int sp_spawn_now, double chrt_mat,

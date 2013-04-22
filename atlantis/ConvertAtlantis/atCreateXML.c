@@ -885,6 +885,17 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 	            case C_min_id:
 	            case phyto_resp_rate_id:
 	            case KP_id:
+	            case overwinterStartTofY_id:
+	            case overwinterEndTofY_id:
+	            case overwinterStartTemp_id:
+	            case overwinterEndTemp_id:
+	            case crit_mum_id:
+	            case crit_nut_id:
+	            case crit_temp_id:
+	            case encyst_rate_id:
+	            case hatch_rate_id:
+	            case encyst_period_id:
+	            case flagencyst_id:
 					speciesStr = varStr + strlen(paramStrings[paramID]);
 					break;
 

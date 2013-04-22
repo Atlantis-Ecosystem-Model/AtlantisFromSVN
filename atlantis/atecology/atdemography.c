@@ -1012,6 +1012,7 @@ double Get_Vertical_Recruit_Position(int species, int wclayer, int maxdeep, int 
  */
 void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggregate, FILE *llogfp) {
 	int pred = 0;
+	int cohort, maxstock, k;
 	int qid = EMBRYO[species].latest_in_queue;
 	int maxstock_id = (int) (FunctGroupArray[species].speciesParams[numstock_id]);
 	double yoysum = 0.0;
@@ -1025,6 +1026,8 @@ void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggrega
 			// Do nothing its stored already
 		} else {
 			tot_yoy[species][i] = EMBRYO[species].Larvae[i][qid];
+			bm->calcTrackedMort[species][0][i][start_id] = EMBRYO[species].Larvae[i][qid];
+
 		}
 	}
 
@@ -1082,7 +1085,6 @@ void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggrega
 
 		fprintf(llogfp, "%s set startN to %e\n", FunctGroupArray[species].groupCode, yoysum);
 	}
-
 }
 
 /**
