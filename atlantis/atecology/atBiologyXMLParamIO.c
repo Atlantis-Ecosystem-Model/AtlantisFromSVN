@@ -2624,6 +2624,9 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, BHalpha_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, BHbeta_id);
 
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, jack_a_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, jack_b_id);
+
 	/* Pulse dynamics for recruitment - e.g. recovery pulses */
 	recover_trigger = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "recover_trigger");
 	recover_span = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "recover_span");

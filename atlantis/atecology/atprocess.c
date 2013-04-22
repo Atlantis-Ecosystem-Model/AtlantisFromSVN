@@ -1371,7 +1371,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
 
 	double juv_sp, ad_sp, biomass_terminal_class, biomass_newly_mature, age_mature_adjustment, spawned_biomass, spawn_active, exist_active, ad_active,
 			juv_active, spawning_biomass, biomass_existing_juv, step1, step2, newjuvbiomass, maturebiomass, KSPAWN_sp, PP_sp, BHalpha_sp, BHbeta_sp,
-			sp_log_mult, Ralpha_sp, Rbeta_sp, plankton, CHLa, yoysum, j_sp, a_sp;
+			sp_log_mult, Ralpha_sp, Rbeta_sp, plankton, CHLa, yoysum, j_sp, a_sp, jack_SSB, jack_B, jack_a;
 	int sp, sp_Spawn_Now, sp_Age_Now, spawnchrt, agechrt, recruit_sp, temp_sensitive_sp, sp_active, flagSP,  do_debug;
 	int ij = bm->current_box;
 	int k = bm->current_layer;
@@ -1551,6 +1551,16 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
 						break;
 					case Ricker_recruit: /* Ricker */
 						spawned_biomass = spawning_biomass * exp(Ralpha_sp * (1.0 - spawning_biomass / Rbeta_sp));
+						break;
+					case jackknife_recruit: /* Jackknife spawning function - sum up spawning stock biomass */
+						jack_SSB = spawning_biomass;
+						jack_B = FunctGroupArray[sp].speciesParams[jack_b_id] * spawning_biomass;
+						jack_a = FunctGroupArray[sp].speciesParams[jack_a_id];
+
+						if (jack_SSB <  jack_B)
+							spawned_biomass = jack_a * jack_SSB;
+						else
+							spawned_biomass = jack_a * jack_B;
 						break;
 					default:
 						quit("No such flagrecruit defined for invertebrates - value must be between %d and %d or %d\n", const_recruit, BevHolt_rand_recruit,

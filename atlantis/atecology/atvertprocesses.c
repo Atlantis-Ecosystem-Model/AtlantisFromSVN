@@ -1673,7 +1673,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 	double TotSpawn, lostden, dennow, CHLa, KSPA_sp, FSP_sp, enviro_force, coming_SPden, BHalpha_sp, temprec = 0, BHbeta_sp, KWSR_sp, KWRR_sp, recover_mult_sp,
 			recover_start_sp, PP_sp, sp_log_mult, p_ageup = 0, recruitSPden, plankton, step1, step2, KDENR_sp, sumnzj1, sumnzj2,
 			vertdistrib, temp_sensitive_sp, yoysum = 0, Ralpha_sp, Rbeta_sp, starting_num, new_num, sp_AgeSize, mignum, MigIndSpawn, amt, mignum_actual,
-			sp_AgeClassSize, min_spawntemp_sp, max_spawntemp_sp, li_a, li_b, wi, w_on_a, li, Wgt;
+			sp_AgeClassSize, min_spawntemp_sp, max_spawntemp_sp, li_a, li_b, wi, w_on_a, li, Wgt, jack_SSB, jack_B, jack_a;
 
 	double *IndSpawn = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort, 0.0);
 	int pred;
@@ -1954,6 +1954,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					case Ricker_recruit: /* Ricker - so uses    spawn calculated above */
 					case SSB_BevHolt_recruit:/* Standard Beverton Holt */
 					case linear_recruit:/* Pupping or calving linearly dependent on maternal condition */
+					case jackknife_recruit: /* Jackknife spawning function */
 						VERTembryo[species][stock_id] += TotSpawn;
 						break;
 					case fixed_linear_recruit:/* Pupping or calving a fixed number per adult spawning */
@@ -1979,6 +1980,11 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					case ts_recruit:/* Read in timeseries of recruitment */
 						if (readytospawn[species] == 1) {
 							VERTembryo[species][stock_id] = tsEval(bm->tsRecruit, tsrecruitid, bm->t);
+						}
+						break;
+					case jackknife_recruit: /* Jackknife spawning function - sum up spawning stock biomass */
+						for (cohort = num_cohorts; cohort >= 0; cohort--) {
+							VERTembryo[species][stock_id] += VERTinfo[species][cohort][DEN_id] * FunctGroupArray[species].scaled_FSPB[cohort] * (VERTinfo[species][cohort][SN_id] + VERTinfo[species][cohort][RN_id]) * bm->X_CN * mg_2_tonne;
 						}
 						break;
 					default:
@@ -2063,6 +2069,16 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					case SSB_BevHolt_recruit: /* Standard Beverton-Holt stock-recruit relationship */
 						temprec = (recSTOCK[species][stock_id] * BHalpha_sp * bm->totfishpop[species] * stock_prop[species][stock_id] / (BHbeta_sp
 								+ bm->totfishpop[species] * stock_prop[species][stock_id]));
+						break;
+					case jackknife_recruit: /* Jackknife spawning function - sum up spawning stock biomass */
+						jack_SSB = VERTembryo[species][stock_id];
+						jack_B = FunctGroupArray[species].speciesParams[jack_b_id] * bm->totfishpop[species] * stock_prop[species][stock_id];
+						jack_a = FunctGroupArray[species].speciesParams[jack_a_id];
+
+						if (jack_SSB <  jack_B)
+							temprec = jack_a * jack_SSB;
+						else
+							temprec = jack_a * jack_B;
 						break;
 					default:
 						quit("No such flagrecruit defined for vertebrates (%d) - value must be between 0 and 10 currently\n", recruit_sp);

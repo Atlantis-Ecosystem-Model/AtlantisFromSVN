@@ -825,6 +825,8 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case BHalpha_id:
 				case Rbeta_id:
 				case Ralpha_id:
+				case jack_a_id:
+				case jack_b_id:
 				case PP_id:
 				case hta_id:
 				case htb_id:
