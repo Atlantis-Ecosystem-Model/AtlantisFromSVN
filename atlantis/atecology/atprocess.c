@@ -1098,6 +1098,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
  */
 void Encystment(MSEBoxModel *bm, FILE *llogfp, int sp_id, double sp_biom, double DIN, double *sp_grow, double *cyst_transfer)
 {
+	int encyst_rollover;
 	double this_grow = *sp_grow;
 	double encyst_rate = FunctGroupArray[sp_id].cohortSpeciesParams[0][encyst_rate_id];
 	double hatch_rate = FunctGroupArray[sp_id].cohortSpeciesParams[0][hatch_rate_id];
@@ -1111,6 +1112,13 @@ void Encystment(MSEBoxModel *bm, FILE *llogfp, int sp_id, double sp_biom, double
 
 	double this_cyst_hatch = 0.0;
 	double this_encyst = 0.0;
+
+	/* Deal with wrapping event */
+	if((encyst_TofY + encyst_period) > 365) {
+		encyst_rollover = (encyst_TofY + encyst_period) - 365;
+		encyst_TofY = 0;
+		encyst_period = encyst_rollover;
+	}
 
 	/* Form cysts */
 	switch(flagencyst){
@@ -1130,6 +1138,13 @@ void Encystment(MSEBoxModel *bm, FILE *llogfp, int sp_id, double sp_biom, double
 		break;
 	default: // Do nothing
 		break;
+	}
+
+	/* Deal with wrapping event */
+	if((hatch_TofY + encyst_period) > 365) {
+		encyst_rollover = (hatch_TofY + encyst_period) - 365;
+		hatch_TofY = 0;
+		encyst_period = encyst_rollover;
 	}
 
 	/* Leave cyst state */
