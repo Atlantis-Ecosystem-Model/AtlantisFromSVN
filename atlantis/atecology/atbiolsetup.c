@@ -1241,7 +1241,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 			guild = -1;
 
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-				if (FunctGroupArray[sp].habitatType == EPIFAUNA && FunctGroupArray[sp].speciesParams[flag_id] == TRUE) {
+				if (FunctGroupArray[sp].habitatType == EPIFAUNA){// && FunctGroupArray[sp].speciesParams[flag_id] == TRUE) {
 
 					for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 						if (id == FunctGroupArray[sp].totNTracers[cohort]) {
