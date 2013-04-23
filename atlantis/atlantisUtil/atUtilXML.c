@@ -51,6 +51,9 @@
  *
  *	02-08-2012 Bec Gorton
  *  Added the Util_XML_Read_Array_String function so we can read in the list of additional tracers.
+ *
+ *  23-04-2013 Bec Gorton
+ *	Changed the overwinter species params to only be read in for group that are over wintering.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -126,17 +129,17 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_KB", KB_id, "^KB_", no_checking, 1.0, SP_VERTS },
 
 		/** Overwintering and Encystment */
-		{ "FLAG_OWSTofY", overwinterStartTofY_id, "^overwinterStartTofY_", no_checking, 1.0, SP_ALL },
-		{ "FLAG_OWETofY", overwinterEndTofY_id, "^overwinterEndTofY_", no_checking, 1.0, SP_ALL },
-		{ "FLAG_OWSTemp", overwinterStartTemp_id, "^overwinterStartTemp_", no_checking, 1.0, SP_ALL },
-		{ "FLAG_OWETemp", overwinterEndTemp_id, "^overwinterEndTemp_", no_checking, 1.0, SP_ALL },
-		{ "FLAG_OWcritmum", crit_mum_id, "^crit_mum_", no_checking, 1.0, SP_ALL },
-		{ "FLAG_OWcritnut", crit_nut_id, "^crit_nut_", no_checking, 1.0, SP_ALL },
-		{ "FLAG_OWcrittemp", crit_temp_id, "^crit_temp_", no_checking, 1.0, SP_ALL },
-		{ "FLAG_OWcystrate", encyst_rate_id, "^encyst_rate_", no_checking, 1.0, SP_ALL },
-		{ "FLAG_OWhatchrate", hatch_rate_id, "^hatch_rate_", no_checking, 1.0, SP_ALL },
-		{ "FLAG_OWcystperiod", encyst_period_id, "^encyst_period_", no_checking, 1.0, SP_ALL },
-		{ "FLAG_OWflagencyst", flagencyst_id, "^flagencyst_", no_checking, 1.0, SP_ALL },
+		{ "FLAG_OWSTofY", overwinterStartTofY_id, "^overwinterStartTofY_", no_checking, 1.0, SP_OVERWINTER },
+		{ "FLAG_OWETofY", overwinterEndTofY_id, "^overwinterEndTofY_", no_checking, 1.0, SP_OVERWINTER },
+		{ "FLAG_OWSTemp", overwinterStartTemp_id, "^overwinterStartTemp_", no_checking, 1.0, SP_OVERWINTER },
+		{ "FLAG_OWETemp", overwinterEndTemp_id, "^overwinterEndTemp_", no_checking, 1.0, SP_OVERWINTER },
+		{ "FLAG_OWcritmum", crit_mum_id, "^crit_mum_", no_checking, 1.0, SP_OVERWINTER },
+		{ "FLAG_OWcritnut", crit_nut_id, "^crit_nut_", no_checking, 1.0, SP_OVERWINTER },
+		{ "FLAG_OWcrittemp", crit_temp_id, "^crit_temp_", no_checking, 1.0, SP_OVERWINTER },
+		{ "FLAG_OWcystrate", encyst_rate_id, "^encyst_rate_", no_checking, 1.0, SP_OVERWINTER },
+		{ "FLAG_OWhatchrate", hatch_rate_id, "^hatch_rate_", no_checking, 1.0, SP_OVERWINTER },
+		{ "FLAG_OWcystperiod", encyst_period_id, "^encyst_period_", no_checking, 1.0, SP_OVERWINTER },
+		{ "FLAG_OWflagencyst", flagencyst_id, "^flagencyst_", no_checking, 1.0, SP_OVERWINTER},
 
 		/** Detritus_Conversion parameters */
 		{ "FLAG_FDM", FDMort_id, "^FDM_([A-Z]{2,3}$)", no_checking, 1.0, SP_NOT_PP },
@@ -1733,6 +1736,14 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 		case SP_IMPACTED:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 				if (FunctGroupArray[guild].isImpacted == TRUE) {
+					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+				}
+			}
+			break;
+
+		case SP_OVERWINTER:
+			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+				if (FunctGroupArray[guild].isOverWinter == TRUE) {
 					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 				}
 			}
