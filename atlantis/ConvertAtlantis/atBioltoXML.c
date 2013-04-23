@@ -728,6 +728,8 @@ void VERTXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *s
 	// Find out if this is day or night.
 	if (strstr(tempStr, "day")) {
 		sprintf(dayStr, "day");
+	}else if(strstr(tempStr, "overwinter")) {
+		sprintf(dayStr, "overwinter");
 	} else {
 		sprintf(dayStr, "night");
 	}
@@ -1891,7 +1893,7 @@ void createMovementXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc,
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "roc_wgt", "Wgt factor for density dependent fish move", "", XML_TYPE_FLOAT, "10000.0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "k_roc_food", "Percent of body mass needed as food before disperse (ddepend move on)", "", XML_TYPE_FLOAT,
 			"0.5");
-	Parse_File(bm, fp, fileName, groupingNode, "VerticalDistribution", "^VERTday|^VERTnight", "Vertical Distribution", "", XML_TYPE_FLOATARRAY, bm->wcnz, TRUE,
+	Parse_File(bm, fp, fileName, groupingNode, "VerticalDistribution", "^VERTday|^VERTnight|^VERToverwinter", "Vertical Distribution", "", XML_TYPE_FLOATARRAY, bm->wcnz, TRUE,
 			InitVertDistributionXML, VERTXMLFunction);
 
 	Parse_File(bm, fp, fileName, groupingNode, "SeasonalDistribution", "^F.*_S[1234]$|^F.*_S[1234]juv$", "Seasonal distribution", "", XML_TYPE_FLOATARRAY, bm->nbox,
