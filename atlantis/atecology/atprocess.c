@@ -906,7 +906,7 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 }
 
 /**
- *	\brief Whether overwintering (encysting or not) - based on Samuelsen et al (2009) MEPS 386: 163Ð180
+ *	\brief Whether overwintering (encysting or not) - based on Samuelsen et al (2009) MEPS 386: 163ï¿½180
  *
  */
 double Check_OverWintering(MSEBoxModel *bm, FILE *llogfp, int sp_id)
@@ -1011,7 +1011,14 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	 * Cysts forming and sinking = local additional mortality with cysts being moved into a global to settle on the bottom
 	 *
 	 */
-	Encystment(bm, llogfp, sp_id, sp_biom, DIN, &sp_grow, &cyst_transfer);
+	FunctGroupArray[sp_id].speciesParams[overwintering_id] = Check_OverWintering(bm, llogfp, sp_id);
+	if (FunctGroupArray[sp_id].speciesParams[overwintering_id] > 0){
+		Encystment(bm, llogfp, sp_id, sp_biom, DIN, &sp_grow, &cyst_transfer);
+	}
+//	else {
+//		cyst_growth = 0.0;
+//		cyst_transfer = 0.0;
+//	}
 
 	FunctGroupArray[sp_id].growth[0] = sp_grow;
 
@@ -1105,7 +1112,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 }
 
 /**
- *	\brief Encystment of primary producers - based on model by Hense and Beckmann (2010) Ecological Modelling 221:2330Ð2338
+ *	\brief Encystment of primary producers - based on model by Hense and Beckmann (2010) Ecological Modelling 221:2330ï¿½2338
  *
  */
 void Encystment(MSEBoxModel *bm, FILE *llogfp, int sp_id, double sp_biom, double DIN, double *sp_grow, double *cyst_transfer)
@@ -2065,8 +2072,10 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
 	 */
 	if(Harvest_Do_Fishing_And_ByCatch(bm, llogfp, guild, cohort, SN, RN, NUMS, bm->FishingResults, &numDead, &biomassToDL)){
 
-		FunctGroupArray[guild].dead[cohort] = numDead; // This used to be in the loop, but to no erroneous effect as it is an = not a +=
-		boxLayerInfo->DetritusProd[WC][DCdet_id] += biomassToDL; // This differs to the original code, which added it with each fishery but that was a bug
+		if (FunctGroupArray[guild].isVertebrate == TRUE) {
+			FunctGroupArray[guild].dead[cohort] = numDead; // This used to be in the loop, but to no erroneous effect as it is an = not a +=
+			boxLayerInfo->DetritusProd[WC][DCdet_id] += biomassToDL; // This differs to the original code, which added it with each fishery but that was a bug
+		}
 
         diff = bm->wcnz - bm->boxes[bm->current_box].nz;
         relk = bm->current_layer + diff;
