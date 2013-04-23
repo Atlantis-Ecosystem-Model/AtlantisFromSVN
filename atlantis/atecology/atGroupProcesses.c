@@ -1489,8 +1489,8 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 
 						biomass_correction = Get_Biomass_Correction(bm, sp, habitatType);
 						bm->calcMnumPerPred[sp][guild][current_id] += (GRAZEinfo[sp][hab] * biomass_correction);
-						bm->calcTrackedMort[prey][0][0][ongoingM2_id] += (GRAZEinfo[sp][hab] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]);
-						bm->calcTrackedPredMort[prey][0][0][guild][ongoing_id] += (GRAZEinfo[sp][hab] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]);
+						bm->calcTrackedMort[sp][0][0][ongoingM2_id] += (GRAZEinfo[sp][hab] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]);
+						bm->calcTrackedPredMort[sp][0][0][guild][ongoing_id] += (GRAZEinfo[sp][hab] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]);
 
 					}
 				}
