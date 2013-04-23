@@ -1093,7 +1093,7 @@ typedef enum{
 #define netFDE_id 30	// gill net on shallow demersals
 #define midwcPWN_id 31	// midwater trawl on prawns
 #define mowMA_id 32		// mowing of kelp
-#define No_such_fishery_id 33
+//#define No_such_fishery_id 33
 
 /************************************************************************************************
  Parameter IDS for parameter arrays
