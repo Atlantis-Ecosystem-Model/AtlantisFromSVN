@@ -802,6 +802,13 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 	fish_available = 0.0;
 	step1 = 0;
 
+	if (FunctGroupArray[guildcase].speciesParams[overwintering_id] > 0) {
+		/* Don't do anything as overwintering and in status */
+		(*availfish) = fish_available;
+		return;
+
+	}
+
 	/* Get the cohort value = either adult or juv depending on the maturity age of the group */
 	chrtstage = Get_Cohort_Stage(bm, guildcase, chrt);
 
@@ -906,6 +913,11 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	// If something has gone wrong with the grazing term don't go any further here
 	if (grazedfish < 0)
 		return;
+
+	if (FunctGroupArray[guildcase].speciesParams[overwintering_id] > 0) {
+		/* Don't do anything as overwintering and in status */
+		return;
+	}
 
 	boxin = bm->current_box;
 
@@ -1028,6 +1040,13 @@ void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *av
 		fprintf(llogfp, "Avail_Catch parameters: guildcase = %d, chrt = %d, SN = %.20e\n", guildcase, chrt, SN);
 	}
 	catch_available = 0.0;
+
+	if (FunctGroupArray[guildcase].speciesParams[overwintering_id] > 0) {
+		/* Don't do anything as overwintering and in status */
+		(*availcatch) = catch_available;
+		return;
+
+	}
 
 	/* Get the cohort value = either adult or juv depending on the maturity age of the group */
 	chrtstage = Get_Cohort_Stage(bm, guildcase, chrt);
@@ -1395,6 +1414,9 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 			sp_Growth, Resp, FRC_sp, sp_Mortality, sp_Wastes, Mort_biomass, preycatch, eatcatch, sp_GrazePlant, SPgrazeDR, SPgrazeDL, eatBactBB, eatBactPB,
 			sp_mat_pcnt;
 	int habitat, preyID, h;
+	double dummy = MAXDOUBLE;
+	double overwinter_leave = 0.0;
+	double overwinter_return = 0.0;
 
 	*Growth = 0;
 	*GrazeLive = 0;
@@ -1611,7 +1633,17 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	 }
 	 **/
 
-	*Mort = sp_Mortality;
+	/* Check whether overwintering or not */
+	FunctGroupArray[guildcase].speciesParams[overwintering_id] = Check_OverWintering(bm, llogfp, guildcase);
+	if(FunctGroupArray[guildcase].speciesParams[overwintering_id] > 0)
+		Encystment(bm, llogfp, guildcase, NUMS, dummy, &overwinter_return, &overwinter_leave);  // Enter nutrients as MAXDOUBLE as invertebrate consumers don't trigger on this
+	else {
+		overwinter_return = 0.0;
+		overwinter_leave = 0.0;
+	}
+
+	*Mort = sp_Mortality + overwinter_leave - overwinter_return;  /* Returning animals would lead to negative mortality
+	 (so potential bug source if things go awry and overwintering not really happening, will need to keep an eye on this */
 
 	*ReleaseNH = Mort_biomass * (1.0 - FDM_sp) + FunctGroupArray[guildcase].GrazeLive[chrt] * (1.0 - E1_sp) * (1.0 - FDG_sp) + sp_GrazePlant
 			* (1.0 - E2_sp) * (1.0 - FDG_sp) + SPgrazeDL * (1.0 - E3_sp) * (1.0 - FDGDL_sp) + SPgrazeDR * (1.0 - E4_sp) * (1.0 - FDGDR_sp) + Resp;
@@ -1954,7 +1986,6 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					case Ricker_recruit: /* Ricker - so uses    spawn calculated above */
 					case SSB_BevHolt_recruit:/* Standard Beverton Holt */
 					case linear_recruit:/* Pupping or calving linearly dependent on maternal condition */
-					case jackknife_recruit: /* Jackknife spawning function */
 						VERTembryo[species][stock_id] += TotSpawn;
 						break;
 					case fixed_linear_recruit:/* Pupping or calving a fixed number per adult spawning */
@@ -2072,7 +2103,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						break;
 					case jackknife_recruit: /* Jackknife spawning function - sum up spawning stock biomass */
 						jack_SSB = VERTembryo[species][stock_id];
-						jack_B = FunctGroupArray[species].speciesParams[jack_b_id] * bm->totfishpop[species] * stock_prop[species][stock_id];
+						jack_B = FunctGroupArray[species].speciesParams[jack_b_id];
 						jack_a = FunctGroupArray[species].speciesParams[jack_a_id];
 
 						if (jack_SSB <  jack_B)
@@ -3532,6 +3563,12 @@ static void Partition_Grazed_Catch(MSEBoxModel *bm, int guildcase, int chrt, dou
 	// If something has gone wrong with the grazing term don't go any further here
 	if (grazedcatch < 0)
 		return;
+
+	if (FunctGroupArray[guildcase].speciesParams[overwintering_id] > 0) {
+		/* Don't do anything as overwintering and in status */
+		return;
+
+	}
 
 	/* Get the cohort value = either adult or juv depending on the maturity age of the group */
 	chrtstage = Get_Cohort_Stage(bm, guildcase, chrt);

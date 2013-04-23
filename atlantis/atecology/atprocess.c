@@ -784,6 +784,10 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 	double FDG_SP = FunctGroupArray[guild].speciesParams[FDG_id];
 	double FDGDL_SP = FunctGroupArray[guild].speciesParams[FDGDL_id];
 	double FDGDR_SP = FunctGroupArray[guild].speciesParams[FDGDR_id];
+	double cyst_growth = 0.0;
+	double cyst_transfer = 0.0;
+	double dummy = MAXDOUBLE;
+
 	char code[100];
 	int habitat;
 
@@ -817,11 +821,19 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 
 	FunctGroupArray[guild].GrazeLive[cohort] += SPgrazePB + SPgrazeBB;
 
-	bm->calcMLinearMort[guild][current_id] += (mL_SP * SP);
-	bm->calcMQuadMort[guild][current_id] += (mQ_SP * SP * SP);
+	/* Check whether overwintering or not */
+	FunctGroupArray[guild].speciesParams[overwintering_id] = Check_OverWintering(bm, llogfp, guild);
+	if (FunctGroupArray[guild].speciesParams[overwintering_id] > 0)
+		Encystment(bm, llogfp, guild, SP, dummy, &cyst_growth, &cyst_transfer);  // Enter nutrients as MAXDOUBLE as invertebrate consumers don't trigger on this
+	else {
+		cyst_growth = 0.0;
+		cyst_transfer = 0.0;
+	}
 
 	/* Do mortality */
-	SPmort = (mL_SP + mQ_SP * SP) * SP;
+	bm->calcMLinearMort[guild][current_id] += (mL_SP * SP + cyst_transfer);
+	bm->calcMQuadMort[guild][current_id] += (mQ_SP * SP * SP);
+	SPmort = (mL_SP + mQ_SP * SP) * SP + cyst_transfer;
 	FunctGroupArray[guild].mortality[cohort] = SPmort;
 	bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
 
@@ -840,13 +852,14 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 	SPprodnDET = FunctGroupArray[guild].GrazeLive[cohort] * (1.0 - E_SP) * FDG_SP + SPgrazeDR * (1.0 - EDR_SP) * FDGDR_SP + SPgrazeDL * (1.0
 			- EDL_SP) * FDGDL_SP + SPmort * FDM_SP;
 
-
  	/* Return the final growth, waste etc values */
 	spGRAZEinfo[pelagicBactIndex][WC] = SPgrazePB;
 	spGRAZEinfo[SedBactIndex][SED] = SPgrazeBB;
 
+	/* Growth */
 	FunctGroupArray[guild].grazing[cohort] = FunctGroupArray[guild].GrazeLive[cohort] + SPgrazeDR + SPgrazeDL;
-	FunctGroupArray[guild].growth[cohort] = E_SP * FunctGroupArray[guild].GrazeLive[cohort] + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL;
+	FunctGroupArray[guild].growth[cohort] = E_SP * FunctGroupArray[guild].GrazeLive[cohort] + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth;
+
 
 	/**
 	 Ammonia and detritus production by grazers.
@@ -888,8 +901,7 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 				FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].prodnDR[cohort]);
 	}
 
-	/* Check whether overwintering or not */
-	FunctGroupArray[guild].speciesParams[overwintering_id] = Check_OverWintering(bm, llogfp, guild);
+
 	return;
 }
 
@@ -1058,7 +1070,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	*spUptakeC = uptakeC * scale_uptake;
 
 	/* Calculate mortality and lysis */
-	FunctGroupArray[sp_id].mortality[0] = mL_sp * sp_biom;
+	FunctGroupArray[sp_id].mortality[0] = mL_sp * sp_biom + cyst_transfer;
 	FunctGroupArray[sp_id].lysis[0] = FunctGroupArray[sp_id].speciesParams[KLYS_id] * sp_biom / (hN_sp + 0.1);
 	bm->calcTrackedMort[sp_id][0][0][ongoingM1_id] += (FunctGroupArray[sp_id].mortality[0] * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
 
@@ -1181,7 +1193,7 @@ void Encystment(MSEBoxModel *bm, FILE *llogfp, int sp_id, double sp_biom, double
 		cysts[sp_id][bm->current_box][cystexit_id] = 0.0;
 	}
 
-	*cyst_transfer = this_encyst; // To be applied as mortality back in the Primary_Production() routine
+	*cyst_transfer = this_encyst; // To be applied as mortality back in the calling routines routine
 
 	return;
 }
@@ -1554,7 +1566,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
 						break;
 					case jackknife_recruit: /* Jackknife spawning function - sum up spawning stock biomass */
 						jack_SSB = spawning_biomass;
-						jack_B = FunctGroupArray[sp].speciesParams[jack_b_id] * spawning_biomass;
+						jack_B = FunctGroupArray[sp].speciesParams[jack_b_id];
 						jack_a = FunctGroupArray[sp].speciesParams[jack_a_id];
 
 						if (jack_SSB <  jack_B)
