@@ -1044,23 +1044,21 @@ static void Read_VERT_Function(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 			}
 
 			if(FunctGroupArray[guild].isOverWinter > 0){
-				sprintf(errorString , "Movement/VerticalDistribution/%s/overwinter", FunctGroupArray[guild].groupCode);
-				tempNode = Util_XML_Get_Node(ATLANTIS_TEMPORAL_ATTRIBUTE, specieNode, "overwinter");
-				if (tempNode == NULL)
-					quit("%s species attribute group not found.\n", errorString);
 
-				for (cohort = 0; cohort < 2; cohort++) {
-					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, tempNode, probability_check, cohortString[cohort], &values,
-							bm->wcnz) == FALSE) {
-						quit("Error: Unable to find parameter '%s/%s' in input file %s\n",errorString, cohortString[cohort], fileName);
-					}
-					for (b = 0; b < bm->wcnz; b++){
-						FunctGroupArray[guild].distrib_OVERWINTER[b][adult_id]  = values[b];
-						FunctGroupArray[guild].distrib_OVERWINTER[b][juv_id]  = values[b];
-					}
 
-					free(values);
+				if (Util_XML_Read_Array_Double(ATLANTIS_TEMPORAL_ATTRIBUTE, fileName, errorString, specieNode, probability_check, "overwinter", &values, bm->wcnz)
+						== FALSE) {
+					quit("Error: Unable to find parameter '%s/%s' in input file %s\n",errorString,
+							"overwinter", fileName);
 				}
+
+				for (b = 0; b < bm->wcnz; b++) {
+					FunctGroupArray[guild].distrib_OVERWINTER[b][adult_id]  = values[b];
+					FunctGroupArray[guild].distrib_OVERWINTER[b][juv_id]  = values[b];
+				}
+
+				free(values);
+
 			}
 		}
 	}
