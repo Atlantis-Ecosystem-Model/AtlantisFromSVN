@@ -610,6 +610,13 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 	case SP_TIME:
 	case SP_TIME_AGE:
 		break;
+	case SP_OVERWINTER:
+			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+				if (FunctGroupArray[guild].isOverWinter == TRUE)
+					if (guildCheck[guild] == FALSE)
+						Print_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+			break;
 	default:
 		quit("Check_Species_Param. Does not handle the speciesParamStructArray[index].paramType value %d\n", speciesParamStructArray[index].paramType);
 		break;
