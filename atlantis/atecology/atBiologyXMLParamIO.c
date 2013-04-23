@@ -999,6 +999,26 @@ static void Read_VERT_Function(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 					free(values);
 				}
 			}
+
+			if(FunctGroupArray[guild].isOverWinter > 0){
+				sprintf(errorString , "Movement/VerticalDistribution/%s/overwinter", FunctGroupArray[guild].groupCode);
+				tempNode = Util_XML_Get_Node(ATLANTIS_TEMPORAL_ATTRIBUTE, specieNode, "overwinter");
+				if (tempNode == NULL)
+					quit("%s species attribute group not found.\n", errorString);
+
+				for (cohort = 0; cohort < 2; cohort++) {
+					if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, tempNode, probability_check, cohortString[cohort], &values,
+							bm->wcnz) == FALSE) {
+						quit("Error: Unable to find parameter '%s/%s' in input file %s\n",errorString, cohortString[cohort], fileName);
+					}
+					for (b = 0; b < bm->wcnz; b++){
+						FunctGroupArray[guild].distrib_OVERWINTER[b][cohort]  = values[b];
+					}
+
+					free(values);
+				}
+			}
+
 		}else if(FunctGroupArray[guild].isMobile == TRUE && FunctGroupArray[guild].habitatType != EPIFAUNA){
 
 			sprintf(errorString , "Movement/VerticalDistribution/%s", FunctGroupArray[guild].groupCode);
@@ -1022,52 +1042,28 @@ static void Read_VERT_Function(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 
 				free(values);
 			}
-		}
-	}
 
-	if(FunctGroupArray[guild].isOverWinter > 0) {
-		attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, parent, "OverwinterDistribution");
-		if (attributeNode == NULL)
-			quit("Movement/OverwinterDistribution attribute group not found in input file %s.\n", fileName);
+			if(FunctGroupArray[guild].isOverWinter > 0){
+				sprintf(errorString , "Movement/VerticalDistribution/%s/overwinter", FunctGroupArray[guild].groupCode);
+				tempNode = Util_XML_Get_Node(ATLANTIS_TEMPORAL_ATTRIBUTE, specieNode, "overwinter");
+				if (tempNode == NULL)
+					quit("%s species attribute group not found.\n", errorString);
 
-		if (verbose)
-			printf("Reading OverwinterDistribution values\n");
-
-		/* Create a node for each functional group*/
-		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-
-			if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED) {
-				specieNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, attributeNode, FunctGroupArray[guild].groupCode);
-				if (specieNode == NULL)
-					quit("Movement/OverWinterDistribution/%s species attribute group not found.\n", FunctGroupArray[guild].groupCode);
-
-				sprintf(errorString , "Movement/OverWinterDistribution/%s", FunctGroupArray[guild].groupCode);
 				for (cohort = 0; cohort < 2; cohort++) {
-					if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, specieNode, probability_check, cohortString[cohort], &values,
+					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, tempNode, probability_check, cohortString[cohort], &values,
 							bm->wcnz) == FALSE) {
 						quit("Error: Unable to find parameter '%s/%s' in input file %s\n",errorString, cohortString[cohort], fileName);
 					}
-					for (b = 0; b < bm->wcnz; b++)
-						FunctGroupArray[guild].distrib_OVERWINTER[b][cohort] = values[b];
+					for (b = 0; b < bm->wcnz; b++){
+						FunctGroupArray[guild].distrib_OVERWINTER[b][adult_id]  = values[b];
+						FunctGroupArray[guild].distrib_OVERWINTER[b][juv_id]  = values[b];
+					}
+
 					free(values);
 				}
-			} else if(FunctGroupArray[guild].isMobile == TRUE && FunctGroupArray[guild].habitatType != EPIFAUNA){
-				sprintf(errorString , "Movement/OverWinterDistribution/%s", FunctGroupArray[guild].groupCode);
-
-				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeNode, probability_check, FunctGroupArray[guild].groupCode, &values, bm->wcnz) == FALSE) {
-					quit("Error: Unable to find parameter '%s' in input file %s\n", errorString, fileName);
-				}
-
-				for (b = 0; b < bm->wcnz; b++) {
-					FunctGroupArray[guild].distrib_OVERWINTER[b][adult_id] = values[b];
-					FunctGroupArray[guild].distrib_OVERWINTER[b][juv_id] = values[b];
-				}
-
-				free(values);
 			}
 		}
 	}
-
 }
 
 /**
