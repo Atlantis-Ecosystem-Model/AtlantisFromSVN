@@ -2602,6 +2602,7 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, int enviro_
 	double min_salt_sp = FunctGroupArray[species].speciesParams[min_move_salt_id];
 	double max_salt_sp = FunctGroupArray[species].speciesParams[max_move_salt_id];
 	double min_O2_sp = FunctGroupArray[species].speciesParams[min_O2_id];
+	int totaldeep;
 
 	if(cohort <= -1){
 		// Doing adults and juveniles in bulk
@@ -2627,7 +2628,7 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, int enviro_
 	/* If considering a vertebrate group in an area that is too shallow to have
 	 all the water column layers present rescale */
 	/* Calculate vertical depth contribution - start with ideal distribution */
-	int totaldeep = bm->boxes[ij].nz;
+	totaldeep = bm->boxes[ij].nz;
 
 	if (totaldeep < maxdeep) {
 		/* If considering a vertebrate group in an area that is too
