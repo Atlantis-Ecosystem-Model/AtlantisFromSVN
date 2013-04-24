@@ -389,6 +389,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	//long double tot_prey_sq;
 	char code[100];
 	int ncohort;
+	int is_overwintering;
 
 	/* Added so we can compare old and new log files */
 	if (FunctGroupArray[sp_id].groupAgeType == AGE_STRUCTURED_BIOMASS && cohort == 0)
@@ -448,7 +449,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	}
 
 	// Check for overwintering - when don't eat
-	int is_overwintering = FunctGroupArray[sp_id].speciesParams[overwintering_id];
+	is_overwintering = FunctGroupArray[sp_id].speciesParams[overwintering_id];
 	if (is_overwintering) {
 		for (i = 0; i < bm->K_num_tot_sp + 2; i++) {
 			spGRAZEinfo[i][wc_id] = 0.0;
