@@ -17,6 +17,9 @@
  *  23-04-2013 Bec Gorton
  *	Added the SP_OVERWINTER value.
  *
+ *  25-04-2013 Beth Fulton
+ * Added the SP_PREDATOR_OR_BACT value.
+ *
  */
 
 #ifndef ATXMLUTIL_H_
@@ -103,7 +106,8 @@ typedef enum {
 	SP_VERTS_HOME_RANGE = 30,
 	SP_AGE_STRUCTURED_BIOMASS = 31,
 	SP_OVERWINTER = 32,
-	SP_SG = 33
+	SP_PREDATOR_OR_BACT = 33,  /* All consumer groups plus bacteria */
+	SP_SG = 34
 } ATL_SPECIES_PARAM_TYPES;
 
 

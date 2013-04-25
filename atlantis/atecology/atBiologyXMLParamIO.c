@@ -982,21 +982,23 @@ static void Read_VERT_Function(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 			if (specieNode == NULL)
 				quit("Movement/VerticalDistribution/%s species attribute group not found.\n", FunctGroupArray[guild].groupCode);
 
-			for (dayIndex = 0; dayIndex < 2; dayIndex++) {
-				sprintf(errorString , "Movement/VerticalDistribution/%s/%s", FunctGroupArray[guild].groupCode, dayStrings[dayIndex]);
-				tempNode = Util_XML_Get_Node(ATLANTIS_TEMPORAL_ATTRIBUTE, specieNode, dayStrings[dayIndex]);
-				if (tempNode == NULL)
-					quit("%s species attribute group not found.\n", errorString);
+			if (FunctGroupArray[guild].isMobile > 0) {
+				for (dayIndex = 0; dayIndex < 2; dayIndex++) {
+					sprintf(errorString , "Movement/VerticalDistribution/%s/%s", FunctGroupArray[guild].groupCode, dayStrings[dayIndex]);
+					tempNode = Util_XML_Get_Node(ATLANTIS_TEMPORAL_ATTRIBUTE, specieNode, dayStrings[dayIndex]);
+					if (tempNode == NULL)
+						quit("%s species attribute group not found.\n", errorString);
 
-				for (cohort = 0; cohort < 2; cohort++) {
-					if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, tempNode, probability_check, cohortString[cohort], &values,
-							bm->wcnz) == FALSE) {
-						quit("Error: Unable to find parameter '%s/%s' in input file %s\n",errorString, cohortString[cohort], fileName);
+					for (cohort = 0; cohort < 2; cohort++) {
+						if (Util_XML_Read_Array_Double(ATLANTIS_AGE_CLASS_ATTRIBUTE, fileName, errorString, tempNode, probability_check, cohortString[cohort], &values,
+								bm->wcnz) == FALSE) {
+							quit("Error: Unable to find parameter '%s/%s' in input file %s\n",errorString, cohortString[cohort], fileName);
+						}
+						for (b = 0; b < bm->wcnz; b++)
+							FunctGroupArray[guild].distrib_VERTICAL[dayIndex][b][cohort] = values[b];
+
+						free(values);
 					}
-					for (b = 0; b < bm->wcnz; b++)
-						FunctGroupArray[guild].distrib_VERTICAL[dayIndex][b][cohort] = values[b];
-
-					free(values);
 				}
 			}
 
@@ -1027,20 +1029,22 @@ static void Read_VERT_Function(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 			if (specieNode == NULL)
 				quit("%s species attribute group not found.\n", errorString);
 
-			for (dayIndex = 0; dayIndex < 2; dayIndex++) {
+			if (FunctGroupArray[guild].isMobile > 0) {
+				for (dayIndex = 0; dayIndex < 2; dayIndex++) {
 
-				if (Util_XML_Read_Array_Double(ATLANTIS_TEMPORAL_ATTRIBUTE, fileName, errorString, specieNode, probability_check, dayStrings[dayIndex], &values, bm->wcnz)
-						== FALSE) {
-					quit("Error: Unable to find parameter '%s/%s' in input file %s\n",errorString,
-							dayStrings[dayIndex], fileName);
+					if (Util_XML_Read_Array_Double(ATLANTIS_TEMPORAL_ATTRIBUTE, fileName, errorString, specieNode, probability_check, dayStrings[dayIndex], &values, bm->wcnz)
+							== FALSE) {
+						quit("Error: Unable to find parameter '%s/%s' in input file %s\n",errorString,
+								dayStrings[dayIndex], fileName);
+					}
+
+					for (b = 0; b < bm->wcnz; b++) {
+						FunctGroupArray[guild].distrib_VERTICAL[dayIndex][b][adult_id] = values[b];
+						FunctGroupArray[guild].distrib_VERTICAL[dayIndex][b][juv_id] = values[b];
+					}
+
+					free(values);
 				}
-
-				for (b = 0; b < bm->wcnz; b++) {
-					FunctGroupArray[guild].distrib_VERTICAL[dayIndex][b][adult_id] = values[b];
-					FunctGroupArray[guild].distrib_VERTICAL[dayIndex][b][juv_id] = values[b];
-				}
-
-				free(values);
 			}
 
 			if(FunctGroupArray[guild].isOverWinter > 0){

@@ -2807,6 +2807,7 @@ typedef struct {
 	 * Geometry data for this model
 	 */
 	/*@{*/
+
 	int nbox; /**< number of boxes */
 	int nboundary; /**< number of boundary boxes */
 	int nface; /**< number of open faces */

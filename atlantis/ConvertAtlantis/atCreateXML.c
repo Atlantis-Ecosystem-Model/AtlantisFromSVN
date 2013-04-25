@@ -396,7 +396,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 						Print_Species_Param_Error(bm, fileName, paramID, guild);
 			}
 		}
-		
+
 		break;
 	case SP_AGE_STRUCTURED_BIOMASS:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
@@ -615,6 +615,15 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 				if (FunctGroupArray[guild].isOverWinter == TRUE)
 					if (guildCheck[guild] == FALSE)
 						Print_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+			break;
+	case SP_PREDATOR_OR_BACT:
+			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+					if (FunctGroupArray[guild].isPredator == TRUE || FunctGroupArray[guild].groupType == SED_BACT || FunctGroupArray[guild].groupType == PL_BACT)
+						if (guildCheck[guild] == FALSE)
+							Print_Species_Param_Error(bm, fileName, paramID, guild);
+				}
 			}
 			break;
 	default:
@@ -948,6 +957,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case homerangerad_id:
 				case rangeoverlap_id:
 				case sp_remin_contrib_id:
+				case min_O2_id:
 					strcpy(strPtr, varStr);
 					(*strchr(strPtr, '_')) = '\0';
 					speciesStr = strPtr;
@@ -978,6 +988,8 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case log_mult_id:
 				case min_spawn_temp_id:
 				case max_spawn_temp_id:
+				case min_spawn_salt_id:
+				case max_spawn_salt_id:
 				case AgeClassSize_id:
 
 					strcpy(strPtr, varStr);
