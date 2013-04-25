@@ -720,7 +720,7 @@ void VERTXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *s
 	char *speciesStr;
 	int juvIndex = -1;
 	char *lastLetter;
-	char dayStr[10];
+	char dayStr[12];
 	xmlNodePtr speciesNode, tempNode;
 	int speciesIndex;
 
