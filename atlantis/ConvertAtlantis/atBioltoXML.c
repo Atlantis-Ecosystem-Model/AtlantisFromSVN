@@ -1380,6 +1380,9 @@ void HabitatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char
 	}
 	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
 
+	if(speciesIndex < 0)
+		quit("Trying to load a parameter for unknown group %s - check you aren't missing an underscore between species code and parameter name\n", speciesStr);
+
 	if (adultIndex == -1) {
 		//Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, "", "", valueStr);
 

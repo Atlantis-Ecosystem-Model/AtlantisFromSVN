@@ -100,6 +100,9 @@
 			Filter="cpp;c;cxx;def;odl;idl;hpj;bat;asm;asmx"
 			UniqueIdentifier="{4FC737F1-C7A5-4376-A066-2A32D752A2FF}">
 			<File
+				RelativePath=".\additionalTracer.c">
+			</File>
+			<File
 				RelativePath=".\atannualbiology.c">
 			</File>
 			<File
@@ -168,6 +171,9 @@
 			Filter="h;hpp;hxx;hm;inl;inc;xsd"
 			UniqueIdentifier="{93995380-89BD-4b04-88EB-625FBE52EBFB}">
 			<File
+				RelativePath=".\include\atAdditionalTracer.h">
+			</File>
+			<File
 				RelativePath=".\include\atbiology.h">
 			</File>
 			<File
@@ -198,10 +204,10 @@
 			UniqueIdentifier="{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}">
 		</Filter>
 		<File
-			RelativePath=".\ReadMe.txt">
+			RelativePath="..\atassess\ReadMe.txt">
 		</File>
 		<File
-			RelativePath="..\atassess\ReadMe.txt">
+			RelativePath=".\ReadMe.txt">
 		</File>
 	</Files>
 	<Globals>
