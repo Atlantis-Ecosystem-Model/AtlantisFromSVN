@@ -465,14 +465,13 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	int lid = 0;
 	int startTofY = 0;
 	int nspawn = 0;
-	int i, j, k, b, layerk, Time_Spawn_sp, Recruit_Period_sp, Recruit_Time_sp, den, VarTime1, 
+	int i, j, k, layerk, Time_Spawn_sp, Recruit_Period_sp, Recruit_Time_sp, den, VarTime1,
 		VarTime2, stock_id = 0, diffdeep, cohort, flagdem, recruit_sp, age_mat, diff, relk, 
 		basecohort, stage, wrap_this, stid, countback, stepsize, num_steps,
 		newdim, olddim, temp_val, ngene, bcohort, nstk, sp_numGeneTypes;
 	int any_wrap = 0;
 	int spawn_queue_extension = 0;
 	int aging_queue_extension = 0;
-	int aging_queue_extension2 = 0;
 	int larval_queue_extension = 0;
 
 	double *adults_spawning = (double *) alloc1d(bm->K_num_stocks_per_sp);

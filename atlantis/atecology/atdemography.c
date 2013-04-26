@@ -104,7 +104,7 @@ int Get_Cohort_Stage(MSEBoxModel *bm, int guildcase, int cohort);
  */
 void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, int nz, double *localWCTracers, FILE *llogfp) {
 	int cohort, num_cohorts, species, flagSP, sp_active, i, need_update, flagmother, sp_ddepend_move, stock_id,
-		maxstock_id, do_debug, diff, relk, need_recupdate, senesce_on, need_matupdate, qid, nq, ngene, 
+		maxstock_id, do_debug, diff, relk, need_recupdate, senesce_on, need_matupdate, qid, ngene,
 		sp_numGeneTypes, basecohort;
 	int overall_checkday = (int) (floor(bm->dayt));
 	int sp_checkday = 0;
@@ -535,7 +535,7 @@ int Ecology_Sp_Active(MSEBoxModel *bm, int species, FILE *llogfp) {
  *
  */
 void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, int wclayer, FILE *llogfp) {
-	int i = 0, nq = 0, ngene = 0, k = 0, chrt = 0, sp_check_day1 = 0, sp_check_day2 = 0;
+	int i = 0, nq = 0, ngene = 0, k = 0, chrt = 0;
 	int qid, basecohort;
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
 	int overall_checkday = (int) (floor(bm->dayt));
@@ -724,7 +724,7 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
  *
  */
 void Update_Age_Queue(MSEBoxModel *bm, int species, int cohort, int do_debug, FILE *llogfp) {
-	int nq, chrt;
+	int nq;
 	int update_next_age = 0;
 	int new_ageday = MAXINT;
 
@@ -2961,14 +2961,13 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 	double biomass_newly_mature, spawned_biomass, spawn_active, spawning_biomass, plankton, CHLa, vertdistrib,
 		p_ageup, this_biom, amt, prop_biom_spawn_lost, spawning_biomass_contrib;
 	double enviro_scalar = 1.0;
-	int species, sp_Spawn_Now, sp_Age_Now, sp_active, flagSP, do_debug, localised_recruit, nq,
+	int species, sp_Spawn_Now, sp_Age_Now, sp_active, flagSP, do_debug, localised_recruit,
 		additional_day, maxstock_id, did_something, num_cohorts, diff, relk, stock_id, sp_checkday, flagmother, ngene, stk,
 		sp_spawnday, stuff_to_do;
 	int ij = bm->current_box;
 	int cohort, qid;
 	int overall_checkday = (int) (floor(bm->dayt));
-	int basecohort;
-	int update_next_spawn, new_spawnday, update_next_age, new_ageday;
+	int basecohort;;
 
 	/* Local biomass values */
 	CHLa = localWCTracers[Chl_a_i];
