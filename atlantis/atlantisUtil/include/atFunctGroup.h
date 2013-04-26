@@ -270,6 +270,7 @@ typedef struct{
 	int recruiting_now;
 	int next_spawn;
 	int next_age;
+	int *wraps;
 
 	/* Timing */
 	int **EndDay;

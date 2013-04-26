@@ -875,6 +875,7 @@ typedef enum  {
 #define fixed_linear_recruit 12
 #define ts_recruit 13
 #define larval_recruit 14
+#define jackknife_recruit 15
 
 #define independent_recruit_distrib 0
 #define at_parent_location 1
@@ -1852,6 +1853,8 @@ typedef enum {
 	flagcontract_tol_id,
 	contract_tol_id,
 	prop_spawn_lost_id,
+	jack_b_id,
+	jack_a_id,
 	tot_prms
 
 } SPECIES_PARAMS;

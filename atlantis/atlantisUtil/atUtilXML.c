@@ -116,6 +116,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_MIN_SPAWN_SALT", min_spawn_salt_id, "_min_spawn_salt$", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_MAX_SPAWN_SALT", max_spawn_salt_id, "_max_spawn_salt$", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_PROP_SPAWNLOST", prop_spawn_lost_id, "^prop_spawn_lost_", no_checking, 1.0, SP_AGE_STRUCTURED_BIOMASS },
+		{ "FLAG_JACKA", jack_a_id, "^jack_a_", no_checking, 1.0, SP_AGE_STRUCTURED },
+		{ "FLAG_JACKB", jack_b_id, "^jack_b_", no_checking, 1.0, SP_AGE_STRUCTURED },
 
 		//TODO: Change to allow for non integer age sizes.
 		{ "FLAG_AGECLASSSIZE", AgeClassSize_id, "_AgeClassSize$", no_checking, 1.0, SP_AGE_STRUCTURED },
@@ -155,8 +157,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		/* Assimilation_Efficiency Diet parameters */
 		{ "FLAG_E", E1_id, "^E_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
 		{ "FLAG_EPLANT", E2_id, "^EPlant_", no_checking, 1.0, SP_PREDATOR },
-		{ "FLAG_EDL", E3_id, "^EDL_([A-Z]{2,3})$", no_checking, 1.0, SP_NOT_PP },
-		{ "FLAG_EDR", E4_id, "^EDR_([A-Z]{2,3})$", no_checking, 1.0, SP_NOT_PP },
+		{ "FLAG_EDL", E3_id, "^EDL_([A-Z]{2,3})$", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_EDR", E4_id, "^EDR_([A-Z]{2,3})$", no_checking, 1.0, SP_NOT_DET },
 		{ "FLAG_Q10EFF", flagq10eff_id, "^flagq10eff", integer_check, 1.0, SP_VERTS },
 
 		/* Temperature related parameters */
