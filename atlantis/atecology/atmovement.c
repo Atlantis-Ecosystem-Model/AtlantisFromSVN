@@ -2642,8 +2642,10 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****
 			second_id = cohort;
 		}
 
-		step1distrib[k][juv_id] = currentden[species][first_id][k][ij];
-		step1distrib[k][tracker_id] = currentden[species][second_id][k][ij];
+		for (k = 0; k < bm->wcnz; k++) {
+			step1distrib[k][juv_id] = currentden[species][first_id][k][ij];
+			step1distrib[k][tracker_id] = currentden[species][second_id][k][ij];
+		}
 	}
 
 	/* If considering a vertebrate group in an area that is too shallow to have

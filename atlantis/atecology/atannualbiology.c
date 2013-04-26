@@ -579,6 +579,9 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 				"%s Spawn_Now: %d, StartDay: %d, StartDayOld: %d, RecruitPeriod: %d, RecruitPeriodOld: %d, EndDay: %d, EndDayOld: %d, Wrap: %d, WrapOld: %d\n",
 				FunctGroupArray[sp].groupCode, Spawn_Now[sp], StartDay[sp], StartDayOld[sp], RecruitPeriod[sp], RecruitPeriodOld[sp], EndDay[sp],
 				EndDayOld[sp], Wrap[sp], WrapOld[sp]);
+		printf("%s Spawn_Now: %d, StartDay: %d, StartDayOld: %d, RecruitPeriod: %d, RecruitPeriodOld: %d, EndDay: %d, EndDayOld: %d, Wrap: %d, WrapOld: %d\n",
+				FunctGroupArray[sp].groupCode, Spawn_Now[sp], StartDay[sp], StartDayOld[sp], RecruitPeriod[sp], RecruitPeriodOld[sp], EndDay[sp],
+				EndDayOld[sp], Wrap[sp], WrapOld[sp]);
 		quit("There was a spawning/aging date foul up in Annual_biology for %s see log file for details\n", FunctGroupArray[sp].groupCode);
 	}
 
