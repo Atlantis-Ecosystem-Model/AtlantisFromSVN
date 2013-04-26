@@ -2783,7 +2783,7 @@ typedef struct {
 	int ncOfid; /**< netCDF id for general output file */
 	int ncOfishfid; /**< netCDF id for fisheries output file */
 	int ncOsumfid; /**< netCDF id for summary output file */
-	int ncOpcfid; /**< netCDF id for growth/consumption output file */
+	int ncOpcfid; /**< nonetCDF id for growth/consumption output file */
 	int ncOdetfishfid; /**< netCDF id for detailed fisheries output file */
 	char runprmIfname[BMSLEN]; /**< run parameter file */
 	char physprmIfname[BMSLEN]; /**< physics parameter file */

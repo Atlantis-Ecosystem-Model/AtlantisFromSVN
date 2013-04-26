@@ -1210,7 +1210,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			for (ij = 0; ij < bm->nbox; ij++) {
 				if (bm->boxes[ij].type != BOUNDARY) {
 
-					Get_Vertical_Distribution(bm, ij, sp, enviro_depend, day_part, -1);
+					Get_Vertical_Distribution(bm, ij, sp, currentden, enviro_depend, day_part, -1);
 
 					/* Get final distributions per box and stock */
 					diff = bm->wcnz - bm->boxes[ij].nz;
@@ -2032,6 +2032,8 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	int sp_debug;
 	double totboxden[invert_biosum + 1];
 	int enviro_depend = 0;
+	double ****currentden;
+	currentden = Util_Alloc_Init_4D_Double(bm->nbox, bm->wcnz, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 
 	if (bm->debug && ((bm->debug == debug_migrate) || ((bm->debug > debug_eat) || ((bm->debug > debug_spawn) && (bm->debug < debug_biom)))) && (bm->dayt
 			> (bm->checkstart - 1)))
@@ -2372,9 +2374,13 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 								for (k = 0; k < bm->boxes[ij].nz; k++){
 									amt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 								}
+								/* Get vertical distribution - fo any non-mobile groups */
+								for (k = 0; k < bm->boxes[ij].nz; k++){
+									currentden[fgIndex][cohort][k][ij] = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area / (amt + small_num);
+								}
 
 								/* Get vertical distribution - including environmental constraints */
-								Get_Vertical_Distribution(bm, ij, sp, enviro_depend, day_part, cohort);
+								Get_Vertical_Distribution(bm, ij, sp, currentden, enviro_depend, day_part, cohort);
 
 								for (k = 0; k < bm->boxes[ij].nz; k++) {
 									/* Update stored vertdistrib value - so can condition catch timeseries if need be */
@@ -2462,6 +2468,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 			}
 		}
 	}
+	free4d(currentden);
 	return;
 }
 
@@ -2592,7 +2599,7 @@ int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp) {
  *
  */
 
-void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, int enviro_depend, int day_part, int cohort){
+void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****currentden, int enviro_depend, int day_part, int cohort){
 	int layerk, diffdeep, k, tracker_id, store_id;
 	int flagdem = (int) (FunctGroupArray[species].speciesParams[flagdem_id]);
 	int maxdeep = bm->wcnz;
@@ -2602,7 +2609,7 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, int enviro_
 	double min_salt_sp = FunctGroupArray[species].speciesParams[min_move_salt_id];
 	double max_salt_sp = FunctGroupArray[species].speciesParams[max_move_salt_id];
 	double min_O2_sp = FunctGroupArray[species].speciesParams[min_O2_id];
-	int totaldeep;
+	int totaldeep, age_mat, first_id, second_id;
 
 	if(cohort <= -1){
 		// Doing adults and juveniles in bulk
@@ -2615,14 +2622,28 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, int enviro_
 	}
 
 	/* Load in overwintering or normal vertical distributions */
-	for (k = 0; k < bm->wcnz; k++) {
-		step1distrib[k][juv_id] = FunctGroupArray[species].distrib_VERTICAL[day_part][k][juv_id];
-		step1distrib[k][tracker_id] = FunctGroupArray[species].distrib_VERTICAL[day_part][k][tracker_id];
+	if(FunctGroupArray[species].isMobile){
+		for (k = 0; k < bm->wcnz; k++) {
+			step1distrib[k][juv_id] = FunctGroupArray[species].distrib_VERTICAL[day_part][k][juv_id];
+			step1distrib[k][tracker_id] = FunctGroupArray[species].distrib_VERTICAL[day_part][k][tracker_id];
 
-		if (FunctGroupArray[species].speciesParams[overwintering_id] > 0) {
-			step1distrib[k][juv_id] = FunctGroupArray[species].distrib_OVERWINTER[k][juv_id];
-			step1distrib[k][store_id] = FunctGroupArray[species].distrib_OVERWINTER[k][tracker_id];
+			if (FunctGroupArray[species].speciesParams[overwintering_id] > 0) {
+				step1distrib[k][juv_id] = FunctGroupArray[species].distrib_OVERWINTER[k][juv_id];
+				step1distrib[k][store_id] = FunctGroupArray[species].distrib_OVERWINTER[k][tracker_id];
+			}
 		}
+	} else {
+		age_mat = (int) (FunctGroupArray[species].speciesParams[age_mat_id]);
+		if(cohort < age_mat){
+			first_id = cohort;
+			second_id = age_mat;
+		} else {
+			first_id = juv_id;
+			second_id = cohort;
+		}
+
+		step1distrib[k][juv_id] = currentden[species][first_id][k][ij];
+		step1distrib[k][tracker_id] = currentden[species][second_id][k][ij];
 	}
 
 	/* If considering a vertebrate group in an area that is too shallow to have
@@ -2630,7 +2651,7 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, int enviro_
 	/* Calculate vertical depth contribution - start with ideal distribution */
 	totaldeep = bm->boxes[ij].nz;
 
-	if (totaldeep < maxdeep) {
+	if ((totaldeep < maxdeep) && FunctGroupArray[species].isMobile) {
 		/* If considering a vertebrate group in an area that is too
 		 shallow to have all the water column layers present rescale */
 		diffdeep = maxdeep - totaldeep;

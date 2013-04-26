@@ -904,7 +904,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 
 		// Check that this is an invertebrate.
-		if (FunctGroupArray[sp].isVertebrate == TRUE) {
+		if (FunctGroupArray[sp].isVertebrate == TRUE && FunctGroupArray[sp].isMobile) {
 			sp_active = (int) (FunctGroupArray[sp].speciesParams[flagactive_id]);
 			if (sp_active == 2)
 				sp_active = 1;
