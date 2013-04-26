@@ -1390,8 +1390,10 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 						bm->totagepop[sp][n] += MIGRATION[sp].mortality[stage][qid] * (MIGRATION[sp].DEN[n][qid] * (MIGRATION[sp].SN[n][qid]
 						        + MIGRATION[sp].RN[n][qid]));
 
+						/*
 						fprintf(llogfp,"%s-%d qid: %d, stage: %d, totbiom: %f, FSM: %f, DEN: %f, SN: %f, RN: %f\n", 
 							FunctGroupArray[sp].groupCode, n, qid, stage, bm->totbiom[sp], MIGRATION[sp].mortality[stage][qid], MIGRATION[sp].DEN[n][qid], MIGRATION[sp].SN[n][qid], MIGRATION[sp].RN[n][qid]);
+						*/
 
 						sp_abund += MIGRATION[sp].DEN[n][qid];
 
@@ -1968,6 +1970,7 @@ void Free_Embryo(MSEBoxModel *bm) {
 			i_free2d(EMBRYO[sp].EndDay);
 			i_free2d(EMBRYO[sp].StartDay);
 			free1d(EMBRYO[sp].RecruitPeriod);
+			i_free1d(EMBRYO[sp].wraps);
 
 			free1d(EMBRYO[sp].BulkRecruits);
 			free1d(EMBRYO[sp].TotSpawn);
@@ -2928,6 +2931,7 @@ void Ecology_Setup_Reproduction(MSEBoxModel *bm) {
 		EMBRYO[sp].EndDay = Util_Alloc_Init_2D_Int(max_num, cohort, 0);
 		EMBRYO[sp].StartDay = Util_Alloc_Init_2D_Int(max_num, cohort, 0);
 		EMBRYO[sp].RecruitPeriod = Util_Alloc_Init_1D_Double(max_num, 0);
+		EMBRYO[sp].wraps = Util_Alloc_Init_1D_Int(cohort, 0);
 
 		EMBRYO[sp].BulkRecruits = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numGeneTypes, 0);
 		EMBRYO[sp].TotSpawn = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numGeneTypes, 0);

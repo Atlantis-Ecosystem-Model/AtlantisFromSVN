@@ -643,7 +643,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	int ij, k, n, qrt, sp, flagmother, layerk, diff, relk, flagsp, /*spjmin, spjmax, spamin =
 	 0, spamax,*/age_mat, sp_ddepend_move, day_part, localised_recruit, sn, rn, den, diffdeep, totaldeep, mig_done, spmigrate, bearlive, stage,
 			flagimposecatch, flagdem, stock_id = -1, spupdatemig, do_debug, recalc_needed, decdis, do_debug2, sp_feed_while_spawn, sp_spawn_now,
-			flagchannel, desired_chrt, nf, flagcontract_sp, qid, ngene, spawn_period, spawn_date;
+			flagchannel, desired_chrt, nf, flagcontract_sp, qid, ngene, spawn_period, spawn_date, bcohort;
 	double ldayt = bm->t / 86400.0;
 	double migtemp = 86400.0 / dt;
 	int maxdeep = bm->wcnz;
@@ -1738,16 +1738,18 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								if (bm->flagO2depend && (current_enviro < min_O2_sp))
 									o2_effect = 0.0;
 
-								for (n = age_mat; n < FunctGroupArray[sp].numCohorts * ngene; n++) {
+								for(bcohort = age_mat; bcohort < FunctGroupArray[sp].numCohorts; bcohort++){
+									n = (FunctGroupArray[sp].numGeneTypes * bcohort) + ngene;
 									/* Sum over current distribution of adult age groups */
 									bm->recruit_hdistrib[ngene][ij][sp] += newden[sp][n][k][ij] * temp_effect;
 									totad[ngene] += newden[sp][n][k][ij] * temp_effect * salt_effect * o2_effect;
 
-									/**
-									 if(sp == 27)
-									 fprintf(llogfp,"Time: %e, %s box-%d rechdistrib: %e (newden-%d in %d-%d: %e, temp_effect: %e)\n",
-									 bm->dayt, FunctGroupArray[sp].groupCode, ij, bm->recruit_hdistrib[ngene][ij][sp], n, ij, k, newden[sp][n][k][ij], temp_effect);
-									 */
+									/**/
+									if(sp == bm->which_check){
+										fprintf(llogfp,"Time: %e, %s box-%d rechdistrib: %e (newden-%d in %d-%d: %e, temp_effect: %e)\n",
+											bm->dayt, FunctGroupArray[sp].groupCode, ij, bm->recruit_hdistrib[ngene][ij][sp], n, ij, k, newden[sp][n][k][ij], temp_effect);
+									}
+									 /**/
 								}
 							}
 						}
@@ -1909,11 +1911,11 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 											avgrn = (avgrn * (finalmig - totmig) + MIGRATION[sp].RN[n][qid] * totmig) / (finalmig + small_num);
 
 											/**/
-											 if(do_debug2){
-
+											//if(do_debug2){
+											if((sp == bm->which_check) && (bm->dayt > 363.0)){
 
 												 fprintf(llogfp, "Time: %e, sp %s (cohort %d), totmig = %e, totden[sp][n] = %e\n",bm->dayt, FunctGroupArray[sp].groupCode, n, totmig, totden[sp][n]);
-												 fprintf(bm->logFile, "migProp = %e, migration = %e, mignum = %e, totden[sp][n]= %e\n",
+												 fprintf(llogfp, "migProp = %e, migration = %e, mignum = %e, totden[sp][n]= %e\n",
 														migProp, MIGRATION[sp].DEN[n][qid], mignum, totden[sp][n]);
 
 												 fprintf(llogfp, "Time: %e, %d:%d, sp %s (cohort %d), num leaving: %e (%e of %e) - migration: %e (avgsn: %e, avgrn: %e, finalmig: %e), newDen = %e\n",
@@ -2017,6 +2019,13 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							bm->totbiom[sp] += (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
 							bm->targetspbiom[sp][ij] += (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
 
+							/*
+							if((sp == bm->which_check) && (bm->dayt > 363.0)){
+								fprintf(llogfp, "in move %s-%d in box %d-%d totbiom[sp]: %e, sn = %e, rn = %e, den = %e\n", 
+									FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][sn], 
+									bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]);
+							}
+							*/
 						}
 					}
 				}
@@ -2050,12 +2059,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								break;
 							}
 						}
-						/*
-						 if(do_debug2){
-						 fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%e and %e)\n",
-						 FunctGroupArray[sp].groupCode, b, KMIG[sp][b][SN_id], KMIG[sp][b][RN_id]);
+						/**
+						if((sp == bm->which_check) && (bm->dayt > 363.0)){
+							fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%e and %e)\n",
+							FunctGroupArray[sp].groupCode, b, KMIG[sp][b][SN_id], KMIG[sp][b][RN_id]);
 						 }
-						 */
+						 **/
 
 					}
 

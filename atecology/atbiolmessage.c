@@ -237,6 +237,14 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 						bm->totbiom[sp] += biomass;
 						bm->totagepop[sp][n] += biomass;
 
+						/*
+						if((sp == bm->which_check) && (bm->dayt > 363.0)){
+							fprintf(llogfp, "in calc_box_biom %s-%d in box %d-%d totbiom[sp]: %e, sn = %e, rn = %e, den = %e\n", 
+								FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][sn], 
+								bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]);
+						}
+						*/
+
 						if(bm->totbiom[sp] < 0){
 							printf("sn = %e, rn = %e, den = %e\n", bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]);
 							quit("Biomass of %s:%d is less than zero after adding biomass from box%d:%d\n", FunctGroupArray[sp].groupCode, n, ij, k);
@@ -361,7 +369,6 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 									/* Calculate the biomass of this group in this cell */
 									biomass = bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
 
-
 									bm->totbiom[sp] += biomass;
 									bm->totagepop[sp][n] += biomass;
 									if (isInitPops == TRUE) {
@@ -480,6 +487,14 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 						for (ij = 0; ij < MIGRATION[sp].num_in_queue; ij++) {
 							bm->totbiom[sp] += (MIGRATION[sp].SN[n][ij] + MIGRATION[sp].RN[n][ij]) * MIGRATION[sp].DEN[n][ij];
 							bm->totagepop[sp][n] += (MIGRATION[sp].SN[n][ij] + MIGRATION[sp].RN[n][ij]) * MIGRATION[sp].DEN[n][ij];
+
+							/*
+							if((sp == bm->which_check) && (bm->dayt > 363.0)){
+								fprintf(llogfp, "in calc_tot_abund %s-%d MIG%d totbiom: %e, MIGsn = %e, MIGrn = %e, MIGden = %e\n", 
+									FunctGroupArray[sp].groupCode, n, ij, bm->totbiom[sp], MIGRATION[sp].SN[n][ij], 
+									 MIGRATION[sp].RN[n][ij], MIGRATION[sp].DEN[n][ij]);
+							}
+							*/
 
 							/* No regional contributions considered */
 							if(bm->totbiom[sp] < 0){

@@ -299,6 +299,8 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[htb_id], "%s", "htb_");
 	sprintf(paramStrings[pR_id], "%s", "pR_");
 	sprintf(paramStrings[prop_spawn_lost_id], "%s", "prop_spawn_lost_");
+	sprintf(paramStrings[jack_a_id], "%s", "jack_a_");
+	sprintf(paramStrings[jack_b_id], "%s", "jack_b_");
 
 	sprintf(paramStrings[li_a_id], "%s", "li_a_");
 	sprintf(paramStrings[li_b_id], "%s", "li_b_");
