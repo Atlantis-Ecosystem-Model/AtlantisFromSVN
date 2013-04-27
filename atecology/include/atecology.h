@@ -72,12 +72,16 @@
  *				Got rid of the atEcologyModule structure. All variables that were references in that structure
  *				are now in the BoxLayerValues structure which is used to store information relevant to the current layer.
  *				The only excecption are the linkage arrays and these are now defined in this file.
+ *
+ *				 17-04-2013 Bec Gorton
+ *				 ATL-346 - Added support of tracking P:N:C ratios in groups.
  */
 
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
 #include <atUtilLib.h>
 #include <atEcologyLib.h>
+#include <atAdditionalTracer.h>
 
 
 /**********************************************************************************
@@ -94,14 +98,15 @@ extern int verbose; /** \var If true then detailed debugging information is writ
 extern int **recover_help, **starve_vert, **nSTOCK, *shiftVERTON;
 
 /* Population arrays */
-extern double ****readinpopratio, ****newden, ***AGE_stock_struct_prop, ***init_stock_struct_prop,
-		***BEDchange, ***Vchange, ***pSTOCK, ***recVERTpopratio, ***initVERTinfo,
+
+extern double ****readinpopratio, ****newden, ****recVERTpopratio,
+		***AGE_stock_struct_prop, ***init_stock_struct_prop,
+		***BEDchange, ***Vchange, ***pSTOCK, ***initVERTinfo, ***cysts,
 		***VERTinfo, **sumSTOCK, **Tchange, **roc, **spSTOCKprop,
 		*sizeMinMax, **stock_prop, **recSTOCK, **totden, **recruit_vdistrib,
 		**tempdistrib, ***totrecruit, **VERTabund_check, **Schange, **tot_yoy, **KDENR,
-		*recover_help_set, *BED_scale, *adults_spawning, *tot_SSB,
+		*recover_help_set, *BED_scale, *adults_spawning, *tot_SSB, **step1distrib,
 		**PREYinfo, **GRAZEinfo, **EATINGinfo, **FEEDinfo, **PHchange;
-
 
 extern int   maxMortChange;
 extern int ***numMortChanges;
@@ -211,6 +216,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FILE *llogfp);
 
 void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, double SN, double RN, double NUMS, double propSediment, double propWater);
+void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, int enviro_depend, int day_part, int cohort);
 
 double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohot);
 
@@ -223,12 +229,13 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 		double DLsed, double DRsed, double DCsed, double **spPREYinfo, double **spGRAZEinfo,
 		double ***spSPinfo);
 
+int Get_Cohort_Stage(MSEBoxModel *bm, int guildcase, int cohort);
 
 
 /* Invertebrate proptypes */
 void Init_Invert_Properties(MSEBoxModel *bm);
 void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, double *localWCTracers, FILE *llogfp);
-void Invert_Activities(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double SP, double E_SP, double EDL_SP, double EDR_SP, double bact_DL,
+void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,  int guild, int cohort, double SP, double E_SP, double EDL_SP, double EDR_SP, double bact_DL,
 		double bact_DR, double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR,
 		double DLsed, double DRsed, double **spGRAZEinfo);
 
@@ -245,8 +252,6 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
 		double wcFlux4, double smFlux, double epiFlux, double TotFlux, double FishingFlux, double *localWCFlux, double *localSEDFlux, double *localEPIFlux,
 		FILE *llogfp);
 void Print_Eat_Diagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, HABITAT_TYPES habitatType, int diagType);
-
-void Output_Diet_Check(MSEBoxModel *bm, FILE *llogfp);
 
 /* Record output prototypes */
 void Open_Ecology_Output_Files(MSEBoxModel *bm);
@@ -274,7 +279,7 @@ double Projection_GetLongitude(MSEBoxModel *bm, double x_coord, double y_coord);
 /* General ecological subroutine prototypes */
 void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int isInitPops);
 void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel, FILE *llogfp);
-void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, double SC, double availfish, double grazedfish, double ***SP, FILE *llogfp);
+void Partition_Grazed_Fish(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, int guildcase, int chrt, double SC, double availfish, double grazedfish, double ***SP, FILE *llogfp);
 void Partition_Grazed_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double availcatch, double grazedcatch, double ***SP, FILE *llogfp);
 
 double Get_Tcorr(MSEBoxModel *bm, int sp, double current_temp, double *current_corr);
@@ -285,24 +290,31 @@ void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo
 		double **spPREYinfo, double *avail_BB);
 
 void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case, int lim_case, int macro_producer, double sp_biom,
-		double DIN, double NH, double NO, double Si, double Fe, double IRR, double mum, double E_sp, double mL_other, double SPmax, double area_hab,
-		double *spUptakeNO, double *spUptakeSi, double *spUptakeFe, double *sphN);
+		double DIN, double NH, double NO, double Si, double Fe, double P, double PRatio, double C, double CRatio,
+		double IRR, double mum, double E_sp, double mL_other, double SPmax, double area_hab, double *spUptakeNO,
+		double *spUptakeSi, double *spUptakeFe, double *spUptakeP, double *spUptakeC, double *sphN);
+
 void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int micro_case, int lim_case, int macro_producer,
 		double sp_biom, double sp_biom_sed, double sp_biom_epi,
-		double DINs, double NHs, double NOs, double DIN, double NH, double NO, double Si, double Fe, double IRR,
+		double DINs, double NHs, double NOs, double DIN, double NH, double NO, double Si, double Fe, double P, double C, double IRR,
 		double E_sp, double mL_other, double SPmax, double area_hab,
-		double *spUptakeNO, double *sphN);
+		double *spUptakeNO, double *sphN, double PRatio, double CRatio, double *spUptakeP, double *spUptakeC);
+
 
 void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SC, double *availfish, double ***SP);
 void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *availcatch, double ***SP, FILE *llogfp);
+void Encystment(MSEBoxModel *bm, FILE *llogfp, int sp_id, double sp_biom, double DIN, double *sp_grow, double *cyst_transfer);
+
+double Check_OverWintering(MSEBoxModel *bm, FILE *llogfp, int sp_id);
+
 
 void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, double sp, double C_sp, double mum_sp, double KL_sp, double KU_sp, double vl_sp,
 		double ht_sp, double E1_sp, double E2_sp, double EDL_sp, double EDR_sp, int sp_feed_while_spawn, int sp_spawn_now, double chrt_mat,
 		double **spPREYinfo, double **spGRAZEinfo);
 
 double Light_Lim(int light_case, double amt_irr, double KI_sp, double opt_irr, double prop_daylight);
-double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_din, double amt_si, double amt_fe,
-		double KN_sp, double KS_sp, double KF_sp);
+double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_din, double amt_si, double amt_fe, double amt_p,
+		double KN_sp, double KS_sp, double KF_sp, double KP_sp);
 
 /* Functions associated with building and freeing the tracer arrays */
 void Tracer_Array_Free(MSEBoxModel *bm);
@@ -341,6 +353,12 @@ void DON_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index
 void Oxygen_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index,  BoxLayerValues *boxLayerInfo);
 void Dissolved_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index,  BoxLayerValues *boxLayerInfo);
 
+void Carbon_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo);
+void Phosphorus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) ;
+void TOP_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) ;
+
+double *getTracerArray(BoxLayerValues *boxLayerInfo, int habitatType);
+
 /* Functions related to larval dispersion */
 int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp);
 
@@ -348,5 +366,7 @@ void 	Setup_Linear_Mortality_Indicies(MSEBoxModel *bm) ;
 void 	Setup_Size_Change_Indicies(MSEBoxModel *bm) ;
 void 	Setup_Change_Indicies(MSEBoxModel *bm, TimeSeries *ts, int index);
 double  Get_Biomass_Correction(MSEBoxModel *bm, int sp, HABITAT_TYPES habitatType);
+double *getTracerArray(BoxLayerValues *boxLayerInfo, int habitatType) ;
 
 void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int stageIndex);
+

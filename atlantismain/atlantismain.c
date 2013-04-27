@@ -107,6 +107,9 @@
  05-07-2012 Bec Gorton
  Moved the main timestep execution into a new runNextTimeStep function. This makes it easier for the linkage code to run the next timestep.
  The main function will just call this as per normal each timestep.
+
+ 21-04-2012 Beth Fulton
+ Added overwintering and encystmewnt
  *********************************************************************/
 
 #include <stdio.h>
@@ -306,7 +309,8 @@ int runNextTimeStep(MSEBoxModel *bm){
 			Manage_Visit_Council(bm, logfp);
 
 		if (bm->flagecon_on) {
-			//printf("Call economics\n");
+			if (verbose > 1)
+				printf("Call economics\n");
 			Economics(bm, logfp);
 		}
 
@@ -544,13 +548,14 @@ int main(int argc, char *argv[]) {
  */
 void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	double cellvol;
-	int ij, traceid, den, rn, sn, fgIndex;
+	int ij, traceid, den, rn, sn, fgIndex, i;
 	int fid, fid2, fid3, fid4, fid5, b, k, totname, totnz;
 	long n = 0;
 	char *progname = argv[0];
 	char endname[] = ".nc";
 	char *pdest;
 	char tempStr[100];
+	char commands[STRLEN];
 
 	logfp = NULL;
 	haltfp = NULL;
@@ -574,6 +579,14 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		Util_Usage();
 
 	}
+
+	/* Prep the command line string to write out to the log file once its created */
+	(void) sprintf(commands, "%s", argv[0]);
+	for (i = 1; i < argc-1; i++) {
+		(void) sprintf(commands, "%s %s", commands, argv[i]);
+	}
+	(void) sprintf(commands, "%s %s",commands, argv[argc-1]);
+
 	strcpy(bm->destFolder, "");
 	while (--argc > 0) {
 		if ((*++argv)[0] == '-') {
@@ -759,6 +772,8 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	if (!logfp)
 		logfp = initLogFile(bm);
 
+	fprintf(logfp, "%s\n",commands);
+
 	/* Create halt file */
 	initHaltFile(bm);
 
@@ -774,8 +789,14 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Get Physiochemical properties */
 	Ecology_Assign_Physio_Chem(bm, logfp);
 
+	ncopts = NC_VERBOSE;
+
 	/* Open input netCDF file */
 	fid = Util_ncopen("", bm->ncIfname, NC_NOWRITE);
+
+	if(fid < 0)
+		quit("setupMSEBoxModel: Can't open initial conditions model input data file %s\n",bm->ncIfname);
+
 
 	/* Read the model geometry */
 	ncattget(fid, NC_GLOBAL, "geometry", bm->geomIfname);
@@ -796,6 +817,7 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	/* Read in the functional group parameters. Need to have read in the number of layers and boxes to allocate arrays
 	 * of the correct size.
 	 */
+	bm->flagOverwinter = 0;
 	if (Util_Read_Functional_Group_XML(bm, bm->functionGroupIfname, logfp) == FALSE)
 		quit("Failed to find functional group file\n");
 
@@ -855,8 +877,12 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 	printf("Read in starting data\n");
 
 	readBMphysData(fid, bm->ncIfdump, bm, logfp);
+
 	readBMTracerData(fid, bm->ncIfdump, bm);
+	printf("2\n");
 	readBMEpiData(fid, bm->ncIfdump, bm);
+
+	printf("done\n");
 
 	/* Close input netCDF file */
 	ncclose(fid);
@@ -1354,8 +1380,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 
 	/* Initialise MSEBoxModel arrays */
 	bm->pSPageeat = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
-	bm->pSPFCeat = Util_Alloc_Init_4D_Double(2, 2, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
-	bm->pSPVERTeat = Util_Alloc_Init_4D_Double(2, 2, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
+	bm->pSPFCeat = Util_Alloc_Init_4D_Double(bm->K_num_max_stages, bm->K_num_max_stages, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
+	bm->pSPVERTeat = Util_Alloc_Init_4D_Double(bm->K_num_max_stages, bm->K_num_max_stages, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
 	bm->pFLEET = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	bm->distrib = Util_Alloc_Init_4D_Double(bm->K_num_tot_sp, 2, 4, bm->nbox, 0.0);
@@ -1376,7 +1402,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 
 	bm->totinitpop = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp + 1, 0.0); // The +1 is for DIN
 	bm->totfishpop = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp + 1, 0.0); // The +1 is for DIN
-	bm->totagepop = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp + 1, 0.0);
+	bm->totagepop = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp + 1, 0.0);
 
 	/* Set up group and fisheries name arrays - the 15 is the length of the string and would
 	 need to be increased if the fisheries or group code ids increased in size */
@@ -1419,7 +1445,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->calcNstart = Util_Alloc_Init_2D_Double(2, bm->K_num_tot_sp, 0.0);
 	bm->calcNstartPerPred = Util_Alloc_Init_2D_Double(2, bm->K_num_tot_sp, 0.0);
 	bm->calcTrackedMort = Util_Alloc_Init_4D_Double(K_num_mort_counter, bm->K_num_stocks_per_sp, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
-
+	bm->calcTrackedPredMort = Util_Alloc_Init_5D_Double(2, bm->K_num_tot_sp, bm->K_num_stocks_per_sp, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 	bm->Catch = Util_Alloc_Init_4D_Double(bm->wcnz, bm->K_num_fisheries, bm->K_num_tot_sp, bm->nbox, 0.0);
 	bm->CatchQueue = Util_Alloc_Init_4D_Double(bm->K_num_catchqueue, bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
@@ -1534,6 +1560,10 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 
 	Ecology_Set_Index_Name_ID(bm);
 
+	/* Allocate memory for P:N:C tracer stuff */
+	if(bm->track_atomic_ratio){
+		Ecology_Initialise_Atomic_Info(bm);
+	}
 	return;
 }
 /**
@@ -1749,6 +1779,10 @@ void modelshutdown(MSEBoxModel *bm) {
 	free4d(bm->distrib);
 	i_free1d(bm->tseconid);
 
+	if(bm->track_atomic_ratio){
+		Ecology_Free_Atomic_Info(bm);
+	}
+
 	/* Free name arrays */
 	printf("Freeing names\n");
 	c_free2d(bm->fisheryParamNAME);
@@ -1767,6 +1801,8 @@ void modelshutdown(MSEBoxModel *bm) {
 	free2d(bm->calcNstart);
 	free2d(bm->calcNstartPerPred);
 	free4d(bm->calcTrackedMort);
+	free5d(bm->calcTrackedPredMort);
+
 	free2d(bm->FISHERYprms);
 	i_free2d(bm->FISHERYtarget);
 

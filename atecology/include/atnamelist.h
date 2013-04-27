@@ -66,6 +66,9 @@
  *				25-01-2010 Bec Gorton
  *				Removed all the fish tracers as these are now automatically generated.
  *
+ *				17-04-2013 Bec Gorton
+ *				ATL-346 - Added support of tracking P:N:C ratios in groups.
+ *
  */
 
 Namelist  *trnamelist;
@@ -112,4 +115,8 @@ int
 	PelDem_ratio_i,
 	PiscPlank_ratio_i,
 	InfEpi_ratio_i,
-	DivCount_i;
+	DivCount_i,
+	C_i,
+	P_i,
+	TOP_i,
+	CO2_i;	/* Pop this is for now */

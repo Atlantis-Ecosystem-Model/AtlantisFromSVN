@@ -51,6 +51,9 @@
  *
  *	02-08-2012 Bec Gorton
  *  Added the Util_XML_Read_Array_String function so we can read in the list of additional tracers.
+ *
+ *  23-04-2013 Bec Gorton
+ *	Changed the overwinter species params to only be read in for group that are over wintering.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -125,6 +128,19 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_KA", KA_id, "^KA_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_KB", KB_id, "^KB_", no_checking, 1.0, SP_VERTS },
 
+		/** Overwintering and Encystment */
+		{ "FLAG_OWSTofY", overwinterStartTofY_id, "^overwinterStartTofY_", no_checking, 1.0, SP_OVERWINTER },
+		{ "FLAG_OWETofY", overwinterEndTofY_id, "^overwinterEndTofY_", no_checking, 1.0, SP_OVERWINTER },
+		{ "FLAG_OWSTemp", overwinterStartTemp_id, "^overwinterStartTemp_", no_checking, 1.0, SP_OVERWINTER },
+		{ "FLAG_OWETemp", overwinterEndTemp_id, "^overwinterEndTemp_", no_checking, 1.0, SP_OVERWINTER },
+		{ "FLAG_OWcritmum", crit_mum_id, "^crit_mum_", no_checking, 1.0, SP_OVERWINTER },
+		{ "FLAG_OWcritnut", crit_nut_id, "^crit_nut_", no_checking, 1.0, SP_OVERWINTER },
+		{ "FLAG_OWcrittemp", crit_temp_id, "^crit_temp_", no_checking, 1.0, SP_OVERWINTER },
+		{ "FLAG_OWcystrate", encyst_rate_id, "^encyst_rate_", no_checking, 1.0, SP_OVERWINTER },
+		{ "FLAG_OWhatchrate", hatch_rate_id, "^hatch_rate_", no_checking, 1.0, SP_OVERWINTER },
+		{ "FLAG_OWcystperiod", encyst_period_id, "^encyst_period_", no_checking, 1.0, SP_OVERWINTER },
+		{ "FLAG_OWflagencyst", flagencyst_id, "^flagencyst_", no_checking, 1.0, SP_OVERWINTER},
+
 		/** Detritus_Conversion parameters */
 		{ "FLAG_FDM", FDMort_id, "^FDM_([A-Z]{2,3}$)", no_checking, 1.0, SP_NOT_PP },
 		{ "FLAG_FDG", FDG_id, "^FDG_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
@@ -157,8 +173,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		/* Assimilation_Efficiency Diet parameters */
 		{ "FLAG_E", E1_id, "^E_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },
 		{ "FLAG_EPLANT", E2_id, "^EPlant_", no_checking, 1.0, SP_PREDATOR },
-		{ "FLAG_EDL", E3_id, "^EDL_([A-Z]{2,3})$", no_checking, 1.0, SP_NOT_DET },
-		{ "FLAG_EDR", E4_id, "^EDR_([A-Z]{2,3})$", no_checking, 1.0, SP_NOT_DET },
+		{ "FLAG_EDL", E3_id, "^EDL_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR_OR_BACT },
+		{ "FLAG_EDR", E4_id, "^EDR_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR_OR_BACT },
 		{ "FLAG_Q10EFF", flagq10eff_id, "^flagq10eff", integer_check, 1.0, SP_VERTS },
 
 		/* Temperature related parameters */
@@ -206,6 +222,21 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 
 		{ "FLAG_KsubEPI_SG", KsubEpi_id, "^KsubEpi_", no_checking, 1.0, SP_SG },
 		{ "FLAG_Ktrans_SG", Ktrans_id, "^Ktrans_", no_checking, 1.0, SP_SG },
+
+		/* primary producer phosphorus values */
+		{ "FLAG_P_UPTAKE", P_max_uptake_id, "^P_uptake_.*", no_checking, 86400.0, SP_PP },	//max phosphorus uptake rate per day
+		{ "FLAG_P_SCALE_UPTAKE", P_uptake_scale_id, "^P_scale_uptake_.*", no_checking, 1.0, SP_PP },	//affinity coefficient for phosphorus uptake mechanism
+		{ "FLAG_P_CONCP", P_concp_id, "^P_concp_.*", no_checking, 1.0, SP_PP },	//internal concentration factor
+
+		{ "FLAG_C_UPTAKE", C_max_uptake_id, "^C_uptake_.*", no_checking, 86400.0, SP_PP },	//max carbon uptake rate per day
+		{ "FLAG_C_SCALE_UPTAKE", C_uptake_scale_id, "^C_scale_uptake_.*", no_checking, 1.0, SP_PP },	//affinity coefficient for carbon uptake mechanism
+		{ "FLAG_C_CONCP", C_concp_id, "^C_concp_.*", no_checking, 1.0, SP_PP },	//internal concentration factor
+
+
+		{ "FLAG_PSA_MIN", Psa_min_id, "^PSA_min_.*", no_checking, 1.0, SP_PP },	//Min quota of phosphorus in phytoplankton cells in moles/mg dry weight
+		{ "FLAG_C_MIN", C_min_id, "^C_min_.*", no_checking, 1.0, SP_PP },	//Min quota of phosphorus in phytoplankton cells in moles/mg dry weight
+		{ "FLAG_PYHTO_RESP_RATE", phyto_resp_rate_id, "^Phyto_Resp_Rate_.*", no_checking, 86400.0, SP_PP },	//Phytoplankton respiration rate
+		{ "FLAG_P_HALF_SAT", KP_id, "^KP_", no_checking, 1.0, SP_PP },
 
 		/** Mortality parameters */
 		{ "FLAG_LYSIS_RATE", KLYS_id, "^KLYS_", proportion_check, 86400.0, SP_MICROALGAE },
@@ -1744,6 +1775,20 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 			}
 			break;
 
+		case SP_OVERWINTER:
+			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+				if (FunctGroupArray[guild].isOverWinter == TRUE) {
+					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+				}
+			}
+			break;
+		case SP_PREDATOR_OR_BACT:
+			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+				if (FunctGroupArray[guild].isPredator == TRUE || FunctGroupArray[guild].groupType == SED_BACT || FunctGroupArray[guild].groupType == PL_BACT){
+					FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
+				}
+			}
+			break;
 		default:
 			quit("Util_XML_Read_Species_Param: paramID %s is not found. Add to the switch statement in Util_XML_Read_Species_Param.\n",
 					speciesParamStructArray[index].tag);

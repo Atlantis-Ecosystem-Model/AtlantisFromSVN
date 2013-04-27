@@ -181,7 +181,7 @@ void Manage_Calculate_Total_Effort(MSEBoxModel *bm, FILE *llogfp) {
 	 as dynamic effort allocation is NOT used for the recreational fishing. A warning
 	 to this effect has been added to the model initialisation code. */
 
-	if (do_debug && (bm->which_fleet < No_such_fishery_id)) {
+	if (do_debug && (bm->which_fleet < bm->K_num_fisheries)) {
 		fprintf(llogfp, "Time: %e, %s totCPUE starts %e\n", bm->dayt, FisheryArray[bm->which_fleet].fisheryCode, bm->totCPUE[bm->which_fleet]);
 	}
 

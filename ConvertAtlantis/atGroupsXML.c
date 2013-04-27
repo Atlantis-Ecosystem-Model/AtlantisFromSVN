@@ -24,7 +24,7 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 	xmlNodePtr groupNode;
 	FILE *inputFP;
 	xmlNodePtr node, lookupNode;
-	int numExpectedTokens = 17;
+	int numExpectedTokens = 18;
 	int buflen = 2000;
 	char ch, buf[2000], seps[] = ",";
 	char *varStr;
@@ -188,6 +188,11 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 			/* IsCatchGrazer */
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "IsCatchGrazer", "", "", varStr);
+
+			/* OverWinters */
+			varStr = strtok(NULL, seps);
+			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "OverWinters", "", "", varStr);
+
 
 			count++;
 

@@ -51,6 +51,7 @@
 
 #include <process.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <ctype.h>
 #include <math.h>
 #include <sjwlib.h>
@@ -225,17 +226,17 @@ void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bo
 			for (j = 0; j < Ndim; j++) {
 				X[j] = P[i][j];
 			}
-			Y[i] = Funk(funkflag, sp, FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes, Ndim, YrMax, prm_sp, X, ofp);
+			Y[i] = Funk(funkflag, sp, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), Ndim, YrMax, prm_sp, X, ofp);
 		}
 
-		Amoeba(1, sp, bm->dayt, FunctGroupArray[sp].groupCode, P, Y, Ndim, bm->Assess_Tol, bm->Assess_Max_Int, funkflag, FunctGroupArray[sp].numCohorts, YrMax,
+		Amoeba(1, sp, bm->dayt, FunctGroupArray[sp].groupCode, P, Y, Ndim, bm->Assess_Tol, bm->Assess_Max_Int, funkflag, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), YrMax,
 				prm_sp, &nfunk, &Ilow, ofp);
 
 		if (nfunk <= bm->Assess_Max_Int) {
 			for (j = 0; j < Ndim; j++) {
 				X[j] = P[Ilow][j];
 			}
-			SS = Funk(funkflag, sp, FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes, Ndim, YrMax, prm_sp, X, ofp);
+			SS = Funk(funkflag, sp, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), Ndim, YrMax, prm_sp, X, ofp);
 		} else
 			SS = MAXDOUBLE;
 
@@ -298,7 +299,7 @@ void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bo
 				for (j = 0; j < bootstrap; j++) {
 					ResultToSort[j] = NResult[YrMax][i][j];
 				}
-				Calc_Percentile(ResultToSort, ResultSorted, nbsSort, nbs, FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes, YrMax, ofp);
+				Calc_Percentile(ResultToSort, ResultSorted, nbsSort, nbs, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), YrMax, ofp);
 
 				/* Save the estimates for r, K, stock biomass estimate */
 				/* Get index */
@@ -595,17 +596,17 @@ void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double
 			for (j = 0; j < Ndim; j++) {
 				X[j] = P[i][j];
 			}
-			Y[i] = Funk(funkflag, sp, FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes, Ndim, YrMax, prm_sp, X, ofp);
+			Y[i] = Funk(funkflag, sp, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), Ndim, YrMax, prm_sp, X, ofp);
 		}
 
-		Amoeba(1, sp, bm->dayt, FunctGroupArray[sp].groupCode, P, Y, Ndim, bm->Assess_Tol, bm->Assess_Max_Int, funkflag, FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes, YrMax,
+		Amoeba(1, sp, bm->dayt, FunctGroupArray[sp].groupCode, P, Y, Ndim, bm->Assess_Tol, bm->Assess_Max_Int, funkflag, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), YrMax,
 				prm_sp, &nfunk, &Ilow, ofp);
 
 		if (nfunk <= bm->Assess_Max_Int) {
 			for (j = 0; j < Ndim; j++) {
 				X[j] = P[Ilow][j];
 			}
-			SS = Funk(funkflag, sp, FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes, Ndim, YrMax, prm_sp, X, ofp);
+			SS = Funk(funkflag, sp, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), Ndim, YrMax, prm_sp, X, ofp);
 		} else
 			SS = MAXDOUBLE;
 
@@ -671,7 +672,7 @@ void VPA_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, double
 					ResultToSort[j] = NResult[YrMax][i][j];
 				}
 
-				Calc_Percentile(ResultToSort, ResultSorted, nbsSort, nbs, FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes, YrMax, ofp);
+				Calc_Percentile(ResultToSort, ResultSorted, nbsSort, nbs, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), YrMax, ofp);
 
 				/* Save the estimates for r, K, stock biomass estimate */
 				if ((i == 0) || (i == pchrt)) {
@@ -1008,7 +1009,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 	/** Natural mortality (M) and current fishing mortality (Fcurr) estimation **/
 
 	/* start_N = numbers in first cohort available to the fishery (use age given by va95) */
-	nc = va95;
+	nc = va95 * FunctGroupArray[sp].numGeneTypes;
 	nc_remain = 0;
 	start_N = 0;
 	end_N = 0;
@@ -1190,7 +1191,7 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 			calcE = 0;
 			calcC = 0;
 			calcB = 0;
-			nc = nagemat;
+			nc = nagemat * FunctGroupArray[sp].numGeneTypes;
 			nc_remain = 0;
 			for (z = 0; z < bm->nfzones; z++) {
 				if (nc < nagemat)

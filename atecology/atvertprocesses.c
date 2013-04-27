@@ -178,6 +178,8 @@
  08-12-2012 Beth Fulton
  Replaced agingMIG with MIGRATION[sp].aging[cohort]
 
+ 17-04-2013 Bec Gorton
+ ATL-346 - Added support of tracking P:N:C ratios in groups.
 
  ***************************************************************************************
 
@@ -269,13 +271,12 @@
 #include <sjwlib.h>
 #include "atecology.h"
 
-static int Get_Cohort_Stage(MSEBoxModel *bm, int guildcase, int cohort);
 static void Determine_Fish_Feeding_Prms(MSEBoxModel *bm, int guildcase, double SN, double RN, double *vl, double *ht);
 static void Fish_Respiration(MSEBoxModel *bm, int guildcase, double SN, double RN, double Dens, double *respire);
 static void Partition_Weight(int sp, double pR_SP, double SN, double RN, double *FRC_sp, FILE *llogfp);
 static void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens, double Wgt, double *mort, double *waste, FILE *llogfp);
 static void Print_Diagnostic_Grazing(MSEBoxModel *bm, FILE *llogfp, int guildcase, double **spGRAZEinfo);
-static void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guildcase, double SC, double RC, double NUMS, int predcase,
+static void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, FILE *llogfp, int guildcase, double SC, double RC, double NUMS, int predcase,
 				int chrt, double E1_sp, double E2_sp, double E3_sp, double E4_sp, double PB_scale, double BB_scale, double **spPREYinfo, double **spGRAZEinfo,
 				double ***spSPinfo, double *Growth, double *GrazeLive, double *FRCsp, double *Tot_sp, double *Mort, double *ReleaseNH, double *ProdnDL,
 				double *ProdnDR);
@@ -438,6 +439,13 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 	fish_available = 0.0;
 	step1 = 0;
 
+	if (FunctGroupArray[guildcase].speciesParams[overwintering_id] > 0) {
+		/* Don't do anything as overwintering and in status */
+		(*availfish) = fish_available;
+		return;
+
+	}
+
 	/* Get the cohort value = either adult or juv depending on the maturity age of the group */
 	chrtstage = Get_Cohort_Stage(bm, guildcase, chrt);
 
@@ -532,7 +540,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
  *	\brief Partition the total grazing of vertebrates amongst the prey cohorts
  *
  */
-void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, double SN, double availfish, double grazedfish, double ***SP, FILE *llogfp) {
+void Partition_Grazed_Fish(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, int guildcase, int chrt, double SN, double availfish, double grazedfish, double ***SP, FILE *llogfp) {
 	double ratio, eatthis, step1, initval_eaten, initratio, initeatthis, pHscalar;
 	int prey, preyage, boxin, chrtstage, preychrt, bpreychrt, /*maxstock_id, */prey_stock_type, preystock, diff, relk, pHsensitive_sp;
 	char code[100];
@@ -550,6 +558,11 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, double SN, 
 	// If something has gone wrong with the grazing term don't go any further here
 	if (grazedfish < 0)
 		return;
+
+	if (FunctGroupArray[guildcase].speciesParams[overwintering_id] > 0) {
+		/* Don't do anything as overwintering and in status */
+		return;
+	}
 
 	boxin = bm->current_box;
 
@@ -638,7 +651,8 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, double SN, 
 
 							FunctGroupArray[prey].preyEaten[preychrt][wc_id] += step1;
 							bm->calcMnumPerPred[prey][guildcase][current_id] += step1;
-							bm->calcTrackedMort[prey][preychrt][preystock][ongoing_id] += (step1 * bm->dt);
+							bm->calcTrackedMort[prey][preychrt][preystock][ongoingM2_id] += (step1 * FunctGroupArray[prey].speciesParams[Mdt_id]);
+							bm->calcTrackedPredMort[prey][preychrt][preystock][guildcase][ongoing_id] += (step1 * FunctGroupArray[prey].speciesParams[Mdt_id]);
 
 							/**
 							if(prey == 44){
@@ -646,6 +660,10 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, int guildcase, int chrt, double SN, 
 								fprintf(llogfp,"grazedfish: %e, ratio: %e, cell_vol: %e, preySN: %e, preyRN: %e\n", grazedfish, ratio, bm->cell_vol, SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id]);
 							}
 							**/
+
+							if(bm->track_atomic_ratio == TRUE && step1 > 0){
+								Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, guildcase, chrt,  prey, preychrt, step1, habitatType);
+							}
 
 							/**/
 							if (!(_finite(FunctGroupArray[prey].preyEaten[preychrt][wc_id]))) {
@@ -696,6 +714,13 @@ void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *av
 		fprintf(llogfp, "Avail_Catch parameters: guildcase = %d, chrt = %d, SN = %.20e\n", guildcase, chrt, SN);
 	}
 	catch_available = 0.0;
+
+	if (FunctGroupArray[guildcase].speciesParams[overwintering_id] > 0) {
+		/* Don't do anything as overwintering and in status */
+		(*availcatch) = catch_available;
+		return;
+
+	}
 
 	/* Get the cohort value = either adult or juv depending on the maturity age of the group */
 	chrtstage = Get_Cohort_Stage(bm, guildcase, chrt);
@@ -787,6 +812,11 @@ void Partition_Weight(int sp, double pR_SP, double SN, double RN, double *FRC_sp
 void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens, double Wgt, double *mort, double *waste, FILE *llogfp) {
 	double mL, mQ, FSBDR, loadFSB, loadFFDS, SPtoSB, SPtoFDS, SBtoDR, FDStoDR, opt_cond, starving, nat_mort, pred_mort, nums, mStarve;
 	int age_mat = (int) (FunctGroupArray[guildcase].speciesParams[age_mat_id]);
+	int stock_id;
+	int stock_type = (int)(FunctGroupArray[guildcase].speciesParams[stockstruct_type_id]);
+	int diff = bm->wcnz - bm->boxes[bm->current_box].nz;
+	int relk = bm->current_layer + diff;
+
 	FSBDR = FunctGroupArray[guildcase].speciesParams[FSBDR_id];
 
 	if (chrt < age_mat) {
@@ -852,6 +882,25 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	bm->calcMLinearMort[guildcase][current_id] += (mL * nums);
 	bm->calcMQuadMort[guildcase][current_id] += (mQ * nums * nums);
 	bm->calcMPredMort[guildcase][current_id] += (pred_mort);
+
+	/* Get the specific mort to be tracked - which involves knowing the stock */
+	switch(stock_type){
+	case horiz_only:
+		stock_id = bm->stock_struct[bm->current_box][guildcase] - 1;
+		break;
+	case vert_only:
+		stock_id = bm->v_stock_struct[relk][guildcase] - 1;
+		break;
+	case mixed_stock:
+		stock_id = (bm->stock_struct[bm->current_box][guildcase] - 1) +
+			(bm->v_stock_struct[relk][guildcase] - 1) * ((int)(FunctGroupArray[guildcase].speciesParams[hstockstruct_id]));
+		break;
+	default:
+		quit("No such stock structure case (%d) defined. Recode\n", stock_type);
+		break;
+	}
+
+	bm->calcTrackedMort[guildcase][chrt][stock_id][ongoingM1_id] += ((nat_mort + pred_mort) * FunctGroupArray[guildcase].speciesParams[Mdt_id]);
 
 	/**
 	 if((bm->dayt > bm->checkstart) && ((guildcase == FMM_id) || (guildcase == FMN_id)) && bm->newweek){
@@ -935,7 +984,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 				/* Note that only non-vertebrate prey read in here, vertebrate prey
 				 dealt with directly in the Vertebrate_Activities() subroutine */
 
-				Vertebrate_Activities(bm, boxLayerInfo, llogfp, guildcase, spSPinfo[guildcase][cohort][SN_id], spSPinfo[guildcase][cohort][RN_id],
+				Vertebrate_Activities(bm, boxLayerInfo, level_id, llogfp, guildcase, spSPinfo[guildcase][cohort][SN_id], spSPinfo[guildcase][cohort][RN_id],
 						spSPinfo[guildcase][cohort][DEN_id], predcase_sp, cohort, E1_sp, E2_sp, E3_sp, E4_sp, PB_scale, avail_BB * BB_scale, spPREYinfo,
 						spGRAZEinfo, spSPinfo, &VGrowth, &VGrazelive, &FRC_V, &Vtotchrt, &Vmortality, &VreleaseNHchrt, &VprodDLchrt, &VprodDRchrt);
 
@@ -947,6 +996,16 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 
 				boxLayerInfo->DetritusProd[wc_id][DLdet_id] += VprodDLchrt;
 				boxLayerInfo->DetritusProd[wc_id][DRdet_id] += VprodDRchrt;
+
+				if(bm->track_atomic_ratio == TRUE){
+					/* Keep track of P ratio in DR and DL */
+					Update_Weighted_Ratios(bm, boxLayerInfo, level_id, RefDetIndex, 0, guildcase, cohort, VprodDRchrt, level_id);
+					Update_Weighted_Ratios(bm, boxLayerInfo, level_id, LabDetIndex, 0, guildcase, cohort, VprodDLchrt, level_id);
+
+					/* P release due to respiration and excretion*/
+					Calculate_Element_Release(bm, boxLayerInfo, guildcase, VreleaseNHchrt, wc_id, level_id);
+				}
+
 				boxLayerInfo->NutsProd[wc_id][NH_id] += VreleaseNHchrt;
 
 				/* Update global fluxes */
@@ -963,10 +1022,14 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 
 							//fprintf(llogfp,"guildcase %s-%d eating %s habitat: %d preyEaten: %e grazeinfo: %e\n", FunctGroupArray[guildcase].groupCode, cohort, FunctGroupArray[sp].groupCode, habitat, FunctGroupArray[sp].preyEaten[0][habitat], GRAZEinfo[sp][habitat]);
 
+							if(bm->track_atomic_ratio == TRUE && GRAZEinfo[sp][habitat] > 0){
+								Update_Weighted_Ratios(bm, boxLayerInfo, level_id, guildcase, cohort, sp, 0, GRAZEinfo[sp][habitat], level_id);
+							}
 						}
 						biomass_correction = Get_Biomass_Correction(bm, sp, level_id);
 						bm->calcMnumPerPred[sp][guildcase][current_id] += (GRAZEinfo[sp][habitat] * biomass_correction);
-						bm->calcTrackedMort[sp][0][0][ongoing_id] += (GRAZEinfo[sp][habitat] * biomass_correction * bm->dt);
+						bm->calcTrackedMort[sp][0][0][ongoingM2_id] += (GRAZEinfo[sp][habitat] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]);
+						bm->calcTrackedPredMort[sp][0][0][guildcase][ongoing_id] += (GRAZEinfo[sp][habitat] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]);
 
 						/*
 						 if((bm->dayt > 100.0)& (bm->current_box == 7)){
@@ -1019,7 +1082,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
  *	\brief Vertebrate activity routine (i.e. growth, feeding, mortality etc)
  *
  */
-void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guildcase, double SN, double RN, double NUMS, int predcase,
+void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, FILE *llogfp, int guildcase, double SN, double RN, double NUMS, int predcase,
 		int chrt, double E1_sp, double E2_sp, double E3_sp, double E4_sp, double PB_scale, double BB_scale, double **spPREYinfo, double **spGRAZEinfo,
 		double ***spSPinfo, double *Growth, double *GrazeLive, double *FRCsp, double *Tot_sp, double *Mort, double *ReleaseNH, double *ProdnDL, double *ProdnDR) {
 	int fisheater, catcheater, flagdem, i, sp_feed_while_spawn, sp_spawn_now, spawn_period, spawn_date;
@@ -1028,6 +1091,9 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 			sp_mat_pcnt;
 	int habitat, preyID, h;
 	int overall_checkday = (int) (floor(bm->dayt));
+	double dummy = MAXDOUBLE;
+	double overwinter_leave = 0.0;
+	double overwinter_return = 0.0;
 
 	*Growth = 0;
 	*GrazeLive = 0;
@@ -1127,7 +1193,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 	eatcatch = spGRAZEinfo[availcatch_id][wc_id];
 
 	if (fisheater)
-		Partition_Grazed_Fish(bm, guildcase, chrt, SN, preyfish, eatfish, spSPinfo, llogfp);
+		Partition_Grazed_Fish(bm, boxLayerInfo, habitatType, guildcase, chrt, SN, preyfish, eatfish, spSPinfo, llogfp);
 	if (catcheater)
 		Partition_Grazed_Catch(bm, guildcase, chrt, SN, preycatch, eatcatch, spSPinfo, llogfp);
 
@@ -1252,7 +1318,17 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
 	 }
 	 **/
 
-	*Mort = sp_Mortality;
+	/* Check whether overwintering or not */
+	FunctGroupArray[guildcase].speciesParams[overwintering_id] = Check_OverWintering(bm, llogfp, guildcase);
+	if(FunctGroupArray[guildcase].speciesParams[overwintering_id] > 0)
+		Encystment(bm, llogfp, guildcase, NUMS, dummy, &overwinter_return, &overwinter_leave);  // Enter nutrients as MAXDOUBLE as invertebrate consumers don't trigger on this
+	else {
+		overwinter_return = 0.0;
+		overwinter_leave = 0.0;
+	}
+
+	*Mort = sp_Mortality + overwinter_leave - overwinter_return;  /* Returning animals would lead to negative mortality
+	 (so potential bug source if things go awry and overwintering not really happening, will need to keep an eye on this */
 
 	*ReleaseNH = Mort_biomass * (1.0 - FDM_sp) + FunctGroupArray[guildcase].GrazeLive[chrt] * (1.0 - E1_sp) * (1.0 - FDG_sp) + sp_GrazePlant
 			* (1.0 - E2_sp) * (1.0 - FDG_sp) + SPgrazeDL * (1.0 - E3_sp) * (1.0 - FDGDL_sp) + SPgrazeDR * (1.0 - E4_sp) * (1.0 - FDGDR_sp) + Resp;
@@ -1294,30 +1370,6 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *
  * Static Functions.
  *
  */
-
-
-
-/**
- * \brief Get The cohort stage of this group.
- *
- * If this group is a vertebrate group then compare the given cohort value to the age when
- * the group matures. If its greater than this age then its a adult else its a jub.
- * For the rest of the groups just return the given cohort value.
- *
- */
-static int Get_Cohort_Stage(MSEBoxModel *bm, int guildcase, int cohort) {
-	int chrtstage;
-
-	if (FunctGroupArray[guildcase].isVertebrate == TRUE) {
-		if (cohort < FunctGroupArray[guildcase].speciesParams[age_mat_id])
-			chrtstage = 0;
-		else
-			chrtstage = 1;
-	} else {
-		chrtstage = cohort;
-	}
-	return chrtstage;
-}
 
 /**
  * \brief Determine handling and search times for fish feeding
@@ -1361,6 +1413,12 @@ void Partition_Grazed_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN,
 	// If something has gone wrong with the grazing term don't go any further here
 	if (grazedcatch < 0)
 		return;
+
+	if (FunctGroupArray[guildcase].speciesParams[overwintering_id] > 0) {
+		/* Don't do anything as overwintering and in status */
+		return;
+
+	}
 
 	/* Get the cohort value = either adult or juv depending on the maturity age of the group */
 	chrtstage = Get_Cohort_Stage(bm, guildcase, chrt);

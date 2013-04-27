@@ -308,6 +308,18 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KA_id], "%s", "KA_");
 	sprintf(paramStrings[KB_id], "%s", "KB_");
 
+	sprintf(paramStrings[overwinterStartTofY_id], "%s", "overwinterStartTofY_");
+	sprintf(paramStrings[overwinterEndTofY_id], "%s", "overwinterEndTofY_");
+	sprintf(paramStrings[overwinterStartTemp_id], "%s", "overwinterStartTemp_");
+	sprintf(paramStrings[overwinterEndTemp_id], "%s", "overwinterEndTemp_");
+	sprintf(paramStrings[crit_mum_id], "%s", "crit_mum_");
+	sprintf(paramStrings[crit_nut_id], "%s", "crit_nut_");
+	sprintf(paramStrings[crit_temp_id], "%s", "crit_temp_");
+	sprintf(paramStrings[encyst_rate_id], "%s", "encyst_rate_");
+	sprintf(paramStrings[hatch_rate_id], "%s", "hatch_rate_");
+	sprintf(paramStrings[encyst_period_id], "%s", "encyst_period_");
+	sprintf(paramStrings[flagencyst_id], "%s", "flagencyst_");
+
 	sprintf(paramStrings[E1_id], "%s", "E_");
 	sprintf(paramStrings[E2_id], "%s", "EPlant_");
 	sprintf(paramStrings[E3_id], "%s", "EDL_");
@@ -352,6 +364,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KN_id], "%s", "KN_");
 	sprintf(paramStrings[KS_id], "%s", "KS_");
 	sprintf(paramStrings[KF_id], "%s", "KF_");
+	sprintf(paramStrings[KP_id], "%s", "KP_");
 	sprintf(paramStrings[KI_T15_id], "%s", "KI_*_T15");
 	sprintf(paramStrings[KI_L_T15_id], "%s", "L_KI_*_T15");
 	sprintf(paramStrings[Kext_id], "%s", "Kext_");
@@ -359,6 +372,18 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KNepi_id], "%s", "KN_epi_");
 	sprintf(paramStrings[KsubEpi_id], "%s", "KsubEpi_");
 	sprintf(paramStrings[Ktrans_id], "%s", "Ktrans_");
+
+	/* Primary producer P variables */
+	sprintf(paramStrings[P_max_uptake_id], "%s", "P_uptake_");
+	sprintf(paramStrings[P_uptake_scale_id], "%s", "P_scale_uptake_");
+	sprintf(paramStrings[P_concp_id], "%s", "P_concp_");
+	sprintf(paramStrings[C_max_uptake_id], "%s", "C_uptake_");
+	sprintf(paramStrings[C_uptake_scale_id], "%s", "C_scale_uptake_");
+	sprintf(paramStrings[C_concp_id], "%s", "C_concp_");
+
+	sprintf(paramStrings[Psa_min_id], "%s", "PSA_min_");
+	sprintf(paramStrings[C_min_id], "%s", "C_min_");
+	sprintf(paramStrings[phyto_resp_rate_id], "%s", "Phyto_Resp_Rate_");
 
 	sprintf(paramStrings[KLYS_id], "%s", "KLYS_");
 	sprintf(paramStrings[mD_id], "%s", "mD_");

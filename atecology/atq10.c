@@ -345,7 +345,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr) {
 
 			/* Invertebrate growth parameters */
 			if (FunctGroupArray[sp].isVertebrate == FALSE) {
-				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
 
 					FunctGroupArray[sp].SP_C[cohort] = FunctGroupArray[sp].C_T15[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar;
 					FunctGroupArray[sp].mum[cohort] = FunctGroupArray[sp].mum_T15[cohort] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar;
@@ -385,12 +385,12 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr) {
 						quit("Code can't have temperature rescaling growth and time series rescaling growth - please contact Atlantis development team for code fix\n");
 					}
 
-					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
+					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
 						FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort] * (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar);
 						FunctGroupArray[sp].scaled_mum[cohort] = FunctGroupArray[sp].mum[cohort] * (FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * pHscalar);
 					}
 				} else {
-					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
+					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
 						FunctGroupArray[sp].scaled_C[cohort] = FunctGroupArray[sp].SP_C[cohort];
 					}
 				}
