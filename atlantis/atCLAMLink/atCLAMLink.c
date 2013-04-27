@@ -48,7 +48,7 @@ CLAMScenarioOptionStructure CLAMScenarioOptions[] = {
 CLAMOutputOptionStructure CLAMOutputOptions[numOutputOptions] = {
     {"Lake Total Nitrogen",1, "-1/2sd, -1/5sd, 0, 1/3sd", 4},
     {"Lake Water Levels",1, "<0.1, 0.1-0.5, >0.5", 3},
-    {"Lake Total Phosphorous",1, "-1.2sd, -1/5sd, 0, 1/3sd", 4},
+    {"Lake Total Phosphorus",1, "-1.2sd, -1/5sd, 0, 1/3sd", 4},
     {"Lake Total Suspended Solids",1, "-1/2sd, -1/5sd, 0, 1/3sd", 4},
     {"Lake Salinity",1, "1/3sd, 0, 1/3sd", 3},
     {"Lake Pathogens",1, "1/2sd, 1/5sd, 0, 1/3sd", 4},

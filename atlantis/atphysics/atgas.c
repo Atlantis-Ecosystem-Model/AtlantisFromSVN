@@ -57,12 +57,14 @@
  *********************************************************************/
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <math.h>
 #include <sjwlib.h>
 #include <atlantisboxmodel.h>
+#include <atUtilLib.h>
 
 /* Indices for gas tracers */
-static int Oxygen_i;
+//static int Oxygen_i;
 
 /* Data structure for gases */
 struct {
@@ -75,6 +77,7 @@ struct {
 } gaslist[] =
 	{
 		{ "Oxygen", &Oxygen_i, 2e-9, 8000.0, 2e-5 },
+		{ "CO2", &CO2_i, 2e-9, 0.64, 2e-5 },
 		{ NULL, NULL, 0.0, 0.0, 0.0 } };
 
 /* Prototypes for routines used here */

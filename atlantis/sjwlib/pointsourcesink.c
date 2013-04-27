@@ -163,7 +163,7 @@ int (*trI) (void *, char *)
 			}
 			p[i].vid[n] = (*trI)(model_data, p[i].ts.varname[n]);
 			if( p[i].vid[n] < 0 && n != p[i].ts.ti && n != p[i].watertsid )
-				warn("readPointSourceSink: %s in %s isn't a model tracer!\n",p[i].ts.varname[n],p[i].name);
+				warn("readPointSourceSink: file %s, variable '%s' in %s isn't a model tracer!\n",name, p[i].ts.varname[n],p[i].name);
 		}
 
     }
@@ -192,7 +192,7 @@ locatePointSourceSink(PointSourceSink *p, double t)
 
     /* Convert to model indices */
     if( (*(p->xyzijk))(p->model_data, p->x,p->y,p->z,&p->e1,&p->e2,&p->e3) < 0 )
-	quit("locatePointSourceSink: %s location (%.10g,%.10g,%.10g) can't be converted to indices\n",p->name,p->x,p->y,p->z);
+    	quit("locatePointSourceSink: %s location (%.10g,%.10g,%.10g) can't be converted to indices\n",p->name,p->x,p->y,p->z);
 }
 
 void

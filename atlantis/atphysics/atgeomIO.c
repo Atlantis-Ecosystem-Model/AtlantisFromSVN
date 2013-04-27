@@ -172,7 +172,7 @@ void readMSEBoxModelGeom(char *name, MSEBoxModel *bm)
 	bm->nboundary = 0;
     for(i=0; i<bm->nbox; i++) {
 		bm->boxes[i].n = i;
-		readBoxGeom(fp,&bm->boxes[i]);
+		readBoxGeom(fp,name, &bm->boxes[i]);
 		/* Decide on box type by checking whether point inside
 		* box is also inside the model boundary
 		*/
@@ -377,7 +377,7 @@ boxnn.vert	X    Y<br>
     Arguments:     fp    input file pointer
 		   b    box pointer
 *********************************************************************/
-void readBoxGeom(FILE *fp, Box *b)
+void readBoxGeom(FILE *fp, char *name, Box *b)
 {
     char key[BMSLEN];
     dpoint p;
@@ -385,39 +385,39 @@ void readBoxGeom(FILE *fp, Box *b)
 
     /* Sanity checks */
     if( b == NULL )
-		quit("readBoxGeom: NULL box pointer!\n");
+		quit("readBoxGeom: %s - NULL box pointer!\n", name);
     if( b->n < 0 )
 		quit("readBoxGeom: Box number < 0!\n");
 
     if( verbose > 1)
-		fprintf(stderr,"readBoxGeom: reading box %d\n",b->n);
+		fprintf(stderr,"readBoxGeom: reading box %d in bgm file %s\n",b->n, name);
 
     /* Read box label */
     sprintf(key,"box%d.label",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%s",b->label) != 1 )
-		quit("readBoxGeom: Can't read %s\n",key);
+		quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
 
     /* Read station location */
     sprintf(key,"box%d.inside",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf %lf",&b->inside.x,&b->inside.y) != 2 )
-		quit("readBoxGeom: Can't read %s\n",key);
+		quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
 
     /* Check the points are not negative */
   	if(b->inside.x < 0)
-  		warn("readBoxGeom: Box %d has negative inside x points %e.\n", b->n, b->inside.x);
+  		warn("readBoxGeom: Box %d has negative inside x points %e in bgm file %s.\n", b->n, b->inside.x, name);
   	if(b->inside.y < 0)
-  		warn("readBoxGeom: Box %d has negative inside y points %e.\n", b->n, b->inside.y);
+  		warn("readBoxGeom: Box %d has negative inside y points %e in bgm file %s.\n", b->n, b->inside.y, name);
 
     /* Read number of connections */
     sprintf(key,"box%d.nconn",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%d",&b->nconn) != 1 || b->nconn < 0 )
-		quit("readBoxGeom: Can't read %s\n",key);
+		quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
 
     if(b->nconn == 0)
-    	warn("Box %d has 0 connections with other boxes. Please check this is correct.", b->n);
+    	warn("Box %d has 0 connections with other boxes. Please check this is correct.\n", b->n);
 
     /* Allocate memory for face and neighbour box lists */
     b->iface = (int *)malloc(b->nconn*sizeof(int));
@@ -430,48 +430,48 @@ void readBoxGeom(FILE *fp, Box *b)
     skipToKeyEnd(fp,key);
     for(i=0; i<b->nconn; i++)
 		if( fscanf(fp,"%d",&b->iface[i]) != 1 )
-			quit("readBoxGeom: Can't read %s\n",key);
+			quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
 
     /* Read the box index list */
     sprintf(key,"box%d.ibox",b->n);
     skipToKeyEnd(fp,key);
     for(i=0; i<b->nconn; i++)
 		if( fscanf(fp,"%d",&b->ibox[i]) != 1 )
-			quit("readBoxGeom: Can't read %s\n",key);
+			quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
 
     /* Read the bottom z-coord for this box */
     sprintf(key,"box%d.botz",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf",&b->botz) != 1 || b->botz > 0.0 )
-		quit("readBoxGeom: Can't read %s\n",key);
+		quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
 	b->current_botz = b->botz;
 
 	/* Read box area */
     sprintf(key,"box%d.area",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf",&b->area) != 1 || b->area <= 0.0 )
-		quit("readBoxGeom: Can't read %s\n",key);
+		quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
 
     /* Read box vertical mixing constant */
     sprintf(key,"box%d.vertmix",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf",&b->vertmix) != 1 || b->vertmix < 0.0 )
-		quit("readBoxGeom: Can't read %s\n",key);
+		quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
 
     /* Check the vertmix value is valid */
     if(isnan(b->vertmix)){
-    	quit("Vertmix value for box %d is nan\n", b->n);
+    	quit("Vertmix value for box %d is nan in bgm file %s\n", b->n, name);
     }
 
     /* Read box specific horizontal mixing constant */
     sprintf(key,"box%d.horizmix",b->n);
     skipToKeyEnd(fp,key);
     if( fscanf(fp,"%lf",&b->horizmix) != 1 || b->horizmix < 0.0 )
-		quit("readBoxGeom: Can't read %s\n",key);
+		quit("readBoxGeom: Can't read %s in bgm file %s\n",key, name);
 
 	/* Check the vertmix value is valid */
 	if(isnan(b->horizmix)){
-		quit("horizmix value for box %d is nan\n", b->n);
+		quit("horizmix value for box %d is nan in bgm file %s\n", b->n, name);
 	}
 
     /* Read box boundary, assumes polyline has not already
@@ -489,7 +489,7 @@ void readBoxGeom(FILE *fp, Box *b)
 	}
 
     if( b->bnd->np < 3 )
-		quit("readBoxGeom: less than 3 points in boundary!\n");
+		quit("readBoxGeom: less than 3 points in boundary in bgm file %s!\n", name);
 }
 
 /*******************************************************************//**

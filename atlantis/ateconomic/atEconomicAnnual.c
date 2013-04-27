@@ -260,7 +260,7 @@ void Initialise_Annual_Effort(MSEBoxModel *bm, FILE *llogfp) {
 				for (ij = 0; ij < 12; ij++) {
 					bm->Trades[ij][sp] = 0;
 				}
-				fprintf(llogfp, "Now %s is target of %s\n", FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode);
+				//fprintf(llogfp, "Now %s is target of %s\n", FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode);
 			}
 		}
 	}

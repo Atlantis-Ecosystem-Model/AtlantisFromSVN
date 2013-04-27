@@ -88,11 +88,12 @@ static void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp);
 void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
 	double temp1, temp2, real_mig_length;
-	int i, b, sp, Time_Spawn_sp, VarTime1, VarTime2, sp_Migrate_Time, sp_Migrate_Return, Time_Age_sp, qid, aid, lid;
+	int i, sp, Time_Spawn_sp, VarTime1, VarTime2, sp_Migrate_Time, sp_Migrate_Return, Time_Age_sp, qid, aid, lid;
 	int cohort, do_debug, migrationID, stage, age_mat, bcohort, nspawn, sp_numGeneTypes;
-	int sp_migrate, basecohort, ngene, nstk, prev_spawn, prev_age;
+	int sp_migrate, ngene, nstk, prev_spawn, prev_age;
 	int newdim, olddim, nt, Recruit_Period_sp, Recruit_Time_sp;
 	int this_day = (int)(bm->dayt);
+	//int basecohort;
 
 	if (bm->debug && ((bm->debug == debug_migrate) || (bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_recruit) || (bm->debug
 			== debug_prey_biology_process))) {
@@ -297,7 +298,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
 						for(bcohort = 0; bcohort < FunctGroupArray[sp].numCohorts; bcohort++){
 							cohort = (FunctGroupArray[sp].numGeneTypes * bcohort) + ngene;
-							basecohort = floor(cohort / FunctGroupArray[sp].numGeneTypes);
+							//basecohort = floor(cohort / FunctGroupArray[sp].numGeneTypes);
 							//printf("Currently doing calendar coordination for %s-%d\n", FunctGroupArray[sp].groupCode, cohort);
 
 							EMBRYO[sp].Spawn_Now[cohort][qid] = Time_Spawn_sp + VarTime1;
@@ -468,7 +469,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	int i, j, k, layerk, Time_Spawn_sp, Recruit_Period_sp, Recruit_Time_sp, den, VarTime1,
 		VarTime2, stock_id = 0, diffdeep, cohort, flagdem, recruit_sp, age_mat, diff, relk, 
 		basecohort, stage, wrap_this, stid, countback, stepsize, num_steps,
-		newdim, olddim, temp_val, ngene, bcohort, nstk, sp_numGeneTypes;
+		newdim, olddim, temp_val, ngene, bcohort, nstk, sp_numGeneTypes, b;
 	int any_wrap = 0;
 	int spawn_queue_extension = 0;
 	int aging_queue_extension = 0;
@@ -955,7 +956,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 			}
 
 			for (i = 0; i< EMBRYO[sp].num_in_larval_queue; i++) {
-				fprintf(llogfp, "%s has Larvae[%d]: %d\n", FunctGroupArray[sp].groupCode, i, EMBRYO[sp].Larvae[0][0][i]);
+				fprintf(llogfp, "%s has Larvae[%d]: %e\n", FunctGroupArray[sp].groupCode, i, EMBRYO[sp].Larvae[0][0][i]);
 					for (b = 0; b < bm->nbox; b++) {
 						for ( k = 0; k < bm->wcnz; k++) {
 							fprintf(llogfp, "%s has num_rec[box: %d][layer: %d][%d]: %e\n",

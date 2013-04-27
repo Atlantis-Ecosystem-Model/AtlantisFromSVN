@@ -12,6 +12,9 @@
  *	29-01-2010 Bec Gorton
  *	Removed the old definitions of the harvest tracers. These are now stored in the FunctionalGroupStruct and FisheryStruct
  *	structures.
+ *
+ *	02-08-2012 Bec Gorton
+ *	Added the P and C tracers.
 */
 
 /*******************************************************************************
@@ -48,5 +51,9 @@ extern int
     PelDem_ratio_i,
     PiscPlank_ratio_i,
     InfEpi_ratio_i,
-    DivCount_i;
+    DivCount_i,
+    C_i,
+    P_i,
+    TOP_i,
+    CO2_i;
 

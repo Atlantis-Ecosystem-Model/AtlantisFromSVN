@@ -60,7 +60,7 @@ void Init_Invert_Properties(MSEBoxModel *bm){
 			FunctGroupArray[guild].solDON = 0.0;
 
 			/* Cohort dependant properties */
-			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++){
+			for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++){
 				FunctGroupArray[guild].CLEAR[cohort] = 0.0;
 				FunctGroupArray[guild].dead[cohort] = 0.0;
 				FunctGroupArray[guild].GrazeLive[cohort]= 0.0;
@@ -239,4 +239,30 @@ double Get_Biomass_Correction(MSEBoxModel *bm, int sp, HABITAT_TYPES habitatType
 			break;
 	}
 	return biomass_correction;
+}
+
+
+/**
+ *
+ *	\brief A general way of grabbing the current tracers.
+ *
+ *
+ *
+ */
+double *getTracerArray(BoxLayerValues *boxLayerInfo, int habitatType) {
+	double *tracerArray = NULL;
+
+	switch (habitatType) {
+	case WC:
+		tracerArray = boxLayerInfo->localWCTracers;
+		break;
+	case SED:
+		tracerArray = boxLayerInfo->localSEDTracers;
+		break;
+	case EPIFAUNA:
+		tracerArray = boxLayerInfo->localEPITracers;
+		break;
+	}
+	return tracerArray;
+
 }

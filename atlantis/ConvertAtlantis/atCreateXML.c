@@ -147,6 +147,10 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 		newnode = cur;
 	}
 
+	/* Set some properties of the XML node */
+	Util_XML_Set_Node_Property(newnode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
+	Util_XML_Set_Node_Property(newnode, "ArrayLength", lengthStr);
+
 	/* Now loop through the file and find all matches to the given regular expression */
 	while (fgets(buf, STRLEN, inputFP) != NULL) {
 		strcpy(tempBuf, buf);
@@ -170,7 +174,7 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 					lengthString = strtok(NULL, seps);
 					lengthValue = atoi(lengthString);
 					if(lengthValue != length){
-						warn("Length of attribute %s in file %s is not the required length %d in file %s\n", varStr, fileName, length, fileName);
+						warn("Length of attribute %s (%d) in file %s is not the required length %d in file %s\n", varStr, lengthValue, fileName, length, fileName);
 					}
 				}
 
@@ -208,10 +212,6 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 	/* Check to see if we found what we were looking for, if not and it was required spit the dummy and quit */
 	if (!found && required)
 		quit("ParseFile %s not found in file %s. Regex = %s\n", tag, fileName, regEx);
-
-	/* Set some properties of the XML node */
-	Util_XML_Set_Node_Property(newnode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
-	Util_XML_Set_Node_Property(newnode, "ArrayLength", lengthStr);
 
 	return newnode;
 }
@@ -396,7 +396,7 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 						Print_Species_Param_Error(bm, fileName, paramID, guild);
 			}
 		}
-		
+
 		break;
 	case SP_AGE_STRUCTURED_BIOMASS:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
@@ -610,6 +610,22 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 	case SP_TIME:
 	case SP_TIME_AGE:
 		break;
+	case SP_OVERWINTER:
+			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+				if (FunctGroupArray[guild].isOverWinter == TRUE)
+					if (guildCheck[guild] == FALSE)
+						Print_Species_Param_Error(bm, fileName, paramID, guild);
+			}
+			break;
+	case SP_PREDATOR_OR_BACT:
+			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+					if (FunctGroupArray[guild].isPredator == TRUE || FunctGroupArray[guild].groupType == SED_BACT || FunctGroupArray[guild].groupType == PL_BACT)
+						if (guildCheck[guild] == FALSE)
+							Print_Species_Param_Error(bm, fileName, paramID, guild);
+				}
+			}
+			break;
 	default:
 		quit("Check_Species_Param. Does not handle the speciesParamStructArray[index].paramType value %d\n", speciesParamStructArray[index].paramType);
 		break;
@@ -914,6 +930,27 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 	            case pH_correction_id:
 	            case flagcontract_tol_id:
 	            case contract_tol_id:
+	            case P_max_uptake_id:
+	            case P_uptake_scale_id:
+	            case P_concp_id:
+	            case C_max_uptake_id:
+				case C_uptake_scale_id:
+				case C_concp_id:
+	            case Psa_min_id:
+	            case C_min_id:
+	            case phyto_resp_rate_id:
+	            case KP_id:
+	            case overwinterStartTofY_id:
+	            case overwinterEndTofY_id:
+	            case overwinterStartTemp_id:
+	            case overwinterEndTemp_id:
+	            case crit_mum_id:
+	            case crit_nut_id:
+	            case crit_temp_id:
+	            case encyst_rate_id:
+	            case hatch_rate_id:
+	            case encyst_period_id:
+	            case flagencyst_id:
 					speciesStr = varStr + strlen(paramStrings[paramID]);
 					break;
 

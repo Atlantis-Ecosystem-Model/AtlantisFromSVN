@@ -1176,7 +1176,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 							relk = nzk + diffdz;
 							stock_id = Util_Get_Current_Stock_Index(bm, sp, b, relk);
 
-							for (chrt = 0; chrt < bm->K_num_max_cohort; chrt++) {
+							for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
 								for (ai = 0; ai < sp_AgeClassSize; ai++) {
 									zoneVERTpopratio[sp][chrt][ai][z] = bm->tempPopRatio[stock_id][sp][chrt][ai];
 								}
@@ -1575,7 +1575,7 @@ void Length_Age_Key(MSEBoxModel *bm, int z, int i, int ni, double l, int c, int 
 }
 
 double Assess_Add_Error(int er_case, double true_val, double a, double v) {
-	double ans, step1, step2, step3;
+	double ans = 0.0, step1, step2, step3;
 
 	//return true_val;
 	//double rndnum = drandom(0.0, 1.0);

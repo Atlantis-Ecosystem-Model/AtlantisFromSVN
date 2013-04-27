@@ -65,6 +65,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <sjwlib.h>
 #include "atManage.h"
 #include "atHarvestLib.h"
 #include "atAssessLib.h"
@@ -303,7 +304,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 			 converted to kg.
 
 			 */
-			RBC_scale = 1.0;
+			RBC_scale = 1.0; /* recommended biological catch*/
 			TACorig = FunctGroupArray[sp].speciesParams[TACorig_id];
 			tier = (int) (FunctGroupArray[sp].speciesParams[tier_id]);
 			BrefA = FunctGroupArray[sp].speciesParams[BrefA_id] * bm->estinitpop[sp];

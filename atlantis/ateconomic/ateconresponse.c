@@ -196,7 +196,7 @@ void Update_Vessel_Numbers(MSEBoxModel *bm, FILE *llogfp) {
 			tot_net_return0, avg_net_return0, final_net_return0, final_VNR0, resale0, supp_cost, rent_ratio, max_rent_ratio, p_supp, boats_switching,
 			maxp_flexgear, p_flexgear;
 	int ns, nf, sp, month, nyr, num_moving, fishery_id, subf_id, this_fishery, this_subfleet, new_boats, porti, home_port, old_boats, nbuyout, do_rescale,
-			num_new, tot_new, debt_lost, do_debug_base, do_debug;
+			num_new, tot_new, debt_lost, do_debug_base, do_debug = 0;
 	int maxmonth = 12;
 
 	if (((bm->debug == debug_econeffort) || (bm->debug == debug_econ)) && (bm->dayt > bm->checkstart)) {

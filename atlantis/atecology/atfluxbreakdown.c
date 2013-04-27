@@ -639,24 +639,29 @@ static void Print_GrazeInfo_Values(MSEBoxModel *bm, FILE *llogfp, int guild, int
 static void Print_SPEAT_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, HABITAT_TYPES habitatType) {
 	int prey;
 	int cohort;
+	int stage;
 
 	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+		stage = Get_Cohort_Stage(bm, guild, cohort);
 		switch (habitat) {
 		case wc_id:
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++)
 				if (strcmp(FunctGroupArray[prey].name, "") != 0)
-					fprintf(llogfp, "wc %s-%d, %s, spEat = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode, FunctGroupArray[guild].pSPEat[cohort][prey][wc_id]);
+					if(FunctGroupArray[guild].pSPEat[stage][prey][wc_id] > 0)
+						fprintf(llogfp, "wc %s-%d, %s, spEat = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode, FunctGroupArray[guild].pSPEat[cohort][prey][wc_id]);
 			break;
 		case sed_id:
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++)
 				if (strcmp(FunctGroupArray[prey].name, "") != 0)
-					fprintf(llogfp, "sed %s-%d, %s, spEat = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode,  FunctGroupArray[guild].pSPEat[cohort][prey][sed_id]);
+					if(FunctGroupArray[guild].pSPEat[stage][prey][sed_id] > 0)
+						fprintf(llogfp, "sed %s-%d, %s, spEat = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode,  FunctGroupArray[guild].pSPEat[cohort][prey][sed_id]);
 
 			break;
 		case epi_id:
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 				if (strcmp(FunctGroupArray[prey].name, "") != 0)
-					fprintf(llogfp, "epi %s-%d, %s, spEat = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode, FunctGroupArray[guild].pSPEat[cohort][prey][epi_id]);
+					if(FunctGroupArray[guild].pSPEat[stage][prey][epi_id] > 0)
+						fprintf(llogfp, "epi %s-%d, %s, spEat = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[prey].groupCode, FunctGroupArray[guild].pSPEat[cohort][prey][epi_id]);
 			}
 			break;
 		}

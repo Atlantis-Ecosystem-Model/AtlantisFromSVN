@@ -278,6 +278,9 @@
  21-06-2012 Bec Gorton
  Changed flageat_id to be a cohort dependant species flag.
 
+ 31-01-2013 Bec Gorton
+ Added P as a nutrient. Removed the K_num_global_nonliving to be an enum and added P.
+
  05-07-2012 Bec Gorton
  Removed the TempSaltData structure as its not used anymore. We are using the PhyPropertyData structure.
 
@@ -300,6 +303,8 @@
 #ifndef WIN32
 int _isnan(double v);
 int _finite(double v);
+/* Unbelivable that we have to do this. _inline is valid in VS not inline. */
+#define _inline inline
 #endif
 
 #define ROUNDGUARD (double)0.00000000000001
@@ -336,8 +341,13 @@ int _finite(double v);
 #ifndef NAN
 #define NAN		-123456
 #endif
-#define TRUE		1
-#define FALSE		0
+#ifndef TRUE
+	#define TRUE		1
+#endif
+#ifndef FALSE
+	#define FALSE		0
+#endif
+
 /**
  * The possible model projections - used to calculate the proportaion of a timesteps day light.
  */
@@ -350,13 +360,16 @@ typedef enum {
 
 
 /* Useful macros */
-#if !defined(min)
+/**/
+//#if !defined(min)
+#ifndef min
 #define min(x,y)  ( (x) <= (y) ? (x) : (y) )
 #endif
 
 #if !defined(min)
 #define max(x,y)  ( (x) >= (y) ? (x) : (y) )
 #endif
+/**/
 
 /* Miscellaneous defines */
 #define BMSLEN    (512)     /* Max string lengths */
@@ -407,10 +420,17 @@ typedef enum {
 #define two_dt 1
 #define other_dt 2
 
+typedef enum {
+	p_id = 0,
+	c_id,
+	num_atomic_id
+}ATOMIC_ELEMENTS;
+
 /* read-in param type */
 typedef enum  {
 	no_checking, binary_check, proportion_check, probability_check, integer_check
 } ATLANTIS_CHECK_TYPES;
+
 
 
 /*********************************************************************
@@ -908,6 +928,14 @@ typedef enum  {
 #define simple_invader 1
 #define complex_invader 2
 
+/* Overwintering ids */
+#define no_overwintering 0
+#define date_overwintering 1
+#define enviro_overwintering 2
+
+#define cystenter_id 0
+#define cystexit_id 1
+
 /******************************************************************************************
  Flux checking and global carry over of nutrient fluxes
 
@@ -928,10 +956,17 @@ typedef enum  {
 #define DRdet_id 1
 #define DCdet_id 2
 
-#define NH_id 0
-#define NO_id 1
-#define Si_id 2
-#define Fe_id 3
+typedef enum{
+	NH_id,
+	NO_id,
+	Si_id,
+	Fe_id,
+	P_id,
+	C_id,
+	K_num_nutrients
+} NUTRIENTS;
+
+
 
 #define DiagnostNH_id 0
 #define DiagnostNHsed_id 1
@@ -940,8 +975,6 @@ typedef enum  {
 #define DiagnostDLsed_id 4
 #define DiagnostDRsed_id 5
 #define Diagnostnlevel_id 6
-
-#define K_num_global_nonliving 4
 
 #define one_nut_lim 3  /* Case when a single limiting nutrient for primary production */
 
@@ -990,6 +1023,7 @@ typedef enum  {
 #define debug_mL 24			// debug mortality scalar
 #define debug_mum 25		// debug growth scalar
 #define debug_FSPB 26		// debug FSPB additions
+#define debug_atomic 27
 
 /***************************************************************************************************
  For Fisheries
@@ -1068,7 +1102,7 @@ typedef enum  {
 #define netFDE_id 30	// gill net on shallow demersals
 #define midwcPWN_id 31	// midwater trawl on prawns
 #define mowMA_id 32		// mowing of kelp
-#define No_such_fishery_id 33
+//#define No_such_fishery_id 33
 
 /************************************************************************************************
  Parameter IDS for parameter arrays
@@ -1315,11 +1349,17 @@ typedef enum {
 #define K_num_fuel_prm 3
 
 /* mortality tracking - uses same start_id of 0 as below and then */
+#define ongoingM1_id 1
+#define ongoingM2_id 2
+#define ongoingF_id 3
+#define finalM1_id 4
+#define finalM2_id 5
+#define finalF_id 6
+#define K_num_mort_counter 7
+
+/* age specific predation mortality tracking */
 #define ongoing_id 1
-#define ongoingF_id 2
-#define finalM_id 3
-#define finalF_id 4
-#define K_num_mort_counter 5
+#define final_id 2
 
 /* changing conditions parameters */
 #define start_id 0
@@ -1787,9 +1827,9 @@ typedef enum {
 	KIRR_id,
 	vl_id,
 	ht_id,
-	KN_id,
-	KS_id,
-	KF_id,
+	KN_id,			// Half-sat const for phytoplankton growth on DIN mg N m-3
+	KS_id,			// Half-sat const for phytoplankton growth on Si mg N m-3
+	KF_id,			// Half-sat const for phytoplankton growth on Micro-nutrient mg Fe m-3
 	KI_T15_id,
 	KI_id,
 	KLYS_id,
@@ -1855,6 +1895,29 @@ typedef enum {
 	prop_spawn_lost_id,
 	jack_b_id,
 	jack_a_id,
+	P_max_uptake_id, 			//max phosphorus uptake rate per day
+	P_uptake_scale_id, 		//affinity coefficient for phosphorus uptake mechanism
+	P_concp_id, 				//internal concentration factor
+	Psa_min_id,				// PSAMIN - min quota of phosphorus in phytoplankton cells in moles/mg dry weight.
+	phyto_resp_rate_id,		// Phytoplankton respiration rate
+	KP_id,					// Half-sat const for phytoplankton growth on P
+	C_concp_id,
+	C_max_uptake_id,
+	C_uptake_scale_id,
+	C_min_id,				// PSAMIN - min quota of Carbon in phytoplankton cells in moles/mg dry weight.
+	Mdt_id,
+	overwintering_id,  // flag to set if the group is overwintering (or not)
+	overwinterStartTofY_id,
+	overwinterEndTofY_id,
+	overwinterStartTemp_id,
+	overwinterEndTemp_id,
+	crit_mum_id,
+	crit_nut_id,
+	crit_temp_id,
+	encyst_rate_id,
+	hatch_rate_id,
+	encyst_period_id,
+	flagencyst_id,
 	tot_prms
 
 } SPECIES_PARAMS;
@@ -2171,6 +2234,30 @@ typedef struct {
 	TimeSeries ts; /**< Time series of data for fisheries data in this box */
 } FisheryTimeSeries;
 
+
+
+/**
+ The ratio information structure - kept separate from DiagInfo and
+ EpiInfo in case of future development needs where attributes may diverge
+ */
+typedef struct {
+	int n; /**< ratio variable number */
+
+	/**@name
+	 *  These values are read and written by readBMEpiInfo() and
+	 *	writeBMEpiInfo()
+	 */
+	//@{
+	char name[BMSLEN]; /**< name of epi netCDF variable */
+	char units[BMSLEN]; /**< Units */
+	char long_name[BMSLEN]; /**< Descriptive name */
+	int dtype; /**< flag to indicate whether fisheries or general data type */
+	int sumtype; /**< flag to indicate whether summary data type */
+	int flagid; /**< flag indicating whether to process diagnostic or not */
+//@}
+
+} RatioInfo;
+
 /**
  The diagnostic information structure - kept separate from DiagInfo and
  EpiInfo in case of future development needs where attributes may diverge
@@ -2358,6 +2445,37 @@ typedef struct {
 /*@}*/
 } SedModel;
 
+
+/*******************************************************************//**
+	Parameters associated with tracking C:P:N ratios in functional groups.
+*********************************************************************/
+typedef struct {
+	double RTOP; /** Rates of transformation from available nutrient forms to available forms in days-1 */
+
+	double PCM_respiration;
+	double TOP_respiration;
+
+	double PCM_excretion;
+	double TOP_excretion;
+
+	double PCM_decomp;
+	double TOP_decomp;
+
+	double C_respiration;
+	double C_decomp;
+
+	double P_trans;			/** Transformation from unavailable back to available P. */
+	double C_trans;			/** Transformation from unavailable back to available P. */
+
+	double TOP_death;
+
+	char **atomicName; /* Names of additional atomic values */
+
+	double K_Lc;	/**< Inorganic carbon exchange rate */
+
+
+} AtomicRatioStructure;
+
 /* Box types */
 #define  INTERNAL   (0)
 #define  BOUNDARY   (1)
@@ -2440,6 +2558,10 @@ typedef struct {
 	double *fishstat; /**< Fisheries statistics - this is where
 	 the fisheries catch, effort and observer
 	 data is stored */
+
+	double *ratio; /**< Ratio statistics - this is where
+	 the info about P:N:C values are stored */
+
 	double ***vert_vdistrib; /**< distribution of vertebrates per box
 	 - so can condition time series of catch */
 	double erosion_rate; /**< Erosion rate (m s-1) */
@@ -2717,6 +2839,7 @@ typedef struct {
 	 * Geometry data for this model
 	 */
 	/*@{*/
+
 	int nbox; /**< number of boxes */
 	int nboundary; /**< number of boundary boxes */
 	int nface; /**< number of open faces */
@@ -2898,7 +3021,6 @@ typedef struct {
 	 redo cdf file with correct values) */
 	char **spSTRNAME; /**< Array of species long names (for dtrong search
 	 when rescaling inital conditions using init_scalar) */
-	/*@{*/
 
 	/**@name
 	 * Epibenthos info and data storage
@@ -2941,6 +3063,7 @@ typedef struct {
 	double **vfluxes; /**< Hydrodynamic exchanges (transports) net vertical exchange */
 	atPhysicsStructure *atPhysicsModule;
 	/*@}*/
+
 
 	/**@name
 	 * Point source/sink list and constants
@@ -3075,6 +3198,8 @@ typedef struct {
 	int DIN_id; /* ID of entry in totbiom and totfishpop arrays for DIN */
 
 	int flag_age_output;  /* If want age structured output */
+	int containsMammals;	/* TRUE if the model contains at least one mammal */
+	int containsBirds;		/* True if the model contains at least one bird */
 
 	/* - for overall total "stock size" output record keeping purposes */
 	/*@}*/
@@ -3134,6 +3259,12 @@ typedef struct {
 	 or simply pass individuals */
 
 	int flag_macro_model; /**< FLag indicates which macrophyte model to use */
+	int flagOverwinter; /**< Flag whether have overwintering zooplankton or not */
+
+	/** Additional tracer information */
+	int track_atomic_ratio;
+	AtomicRatioStructure *atomicRatioInfo;
+
 
 	double X_CN; /**< C:N ratio for use in Redfield or conversion AFDW to wet weight (typically 5.7) */
 
@@ -3141,6 +3272,7 @@ typedef struct {
 	 array when BFD is the prey */
 	int p_BMDsplit; /**< Flag indicating whether to use lumped ontogentic diet connections or large pSPeat
 	 array when BMD is the prey */
+	int flag_olddiet; /**< Whether want to reproduce the old way of mapping diets or not - best not to, but just in case */
 
 	//double **SP_prms;		/* Array of species specific parameters */
 	int num_active_funcGroups;
@@ -3237,6 +3369,8 @@ typedef struct {
 	double eddy_scale; /**< Scalar for eddys on phytoplankton growth */
 	double eddy_mixscale; /**< Scalar for eddys on vertical mixing */
 	int eddy_vertmix; /**< Flag indicating whether to scal vertical mixing by eddy strength */
+
+
 	/*@}*/
 
 	/**@name
@@ -3544,6 +3678,7 @@ typedef struct {
 	double **calcNstart; /* Array for storing pseudo recruit estimates */
 	double **calcNstartPerPred; /* Array for storing pseudo number estimates - for population level M estimates */
 	double ****calcTrackedMort;  /* Array tracking specific natural mortality per species */
+	double *****calcTrackedPredMort;  /* Array tracking specific natural mortality per predator species */
 
 	double **calcMLinearMort; /* Array for storing vertebrate linear mortality values */
 	double **calcMQuadMort;
@@ -3834,7 +3969,7 @@ extern int noudunits;
 void freeMSEBoxModel(MSEBoxModel *bm);
 void freeMSEBoxModelGeom(MSEBoxModel *bm);
 void readMSEBoxModel(char *name, long dump, MSEBoxModel *bm, FILE *llogfp);
-void readBoxGeom(FILE *fp, Box *b);
+void readBoxGeom(FILE *fp, char *name, Box *b);
 void readMSEBoxModelGeom(char *name, MSEBoxModel *bm);
 void readFaceGeom(FILE *fp, Face *f);
 void writeBoxGeom(FILE *fp, Box *b);

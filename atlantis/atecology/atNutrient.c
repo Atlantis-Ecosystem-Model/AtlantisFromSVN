@@ -11,6 +11,9 @@
  *  05-07-2012 Bec Gorton
  *	Wrapped the broker linkage code in a define to simply the build process for those who don't need to link.
  *
+ * 17-04-2013 Bec Gorton
+ * ATL-346 - Added support of tracking P:N:C ratios in groups.
+ *
  *	@author Bec Gorton 20/April/2009
  *
  */
@@ -103,7 +106,7 @@ void Refractory_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		loss = 0.0;
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isVertebrate == FALSE) {
-				for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++)
+				for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++)
 					loss += FunctGroupArray[guild].transDR[cohort];
 			}
 		}
@@ -522,6 +525,8 @@ void Micronutrient_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType,
 /**
  *  \brief The DON tracer flux calculation function.
  *
+ *  Dissolved organic nitrogen.
+ *
  */
 void DON_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) {
 
@@ -605,6 +610,170 @@ void Dissolved_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 		break;
 	case EPIFAUNA:
 
+		break;
+	}
+}
+
+/**
+ * \brief The Carbon tracer flux caluclations.
+ *
+ *
+ */
+void Carbon_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) {
+
+	double C_flux;
+
+	switch (habitatType) {
+	case WC:
+		C_flux = bm->atomicRatioInfo->C_respiration
+				+  bm->atomicRatioInfo->C_decomp
+				+ bm->atomicRatioInfo->C_trans
+				- boxLayerInfo->NutsLost[wc_id][C_id]
+				+ boxLayerInfo->NutsProd[habitatType][C_id];
+
+		boxLayerInfo->localWCFlux[C_i] = C_flux;
+		break;
+	case SED:
+		C_flux = bm->atomicRatioInfo->C_respiration
+					+ bm->atomicRatioInfo->C_decomp
+					+ bm->atomicRatioInfo->C_trans
+					- boxLayerInfo->NutsLost[wc_id][C_id]
+					+ boxLayerInfo->NutsProd[habitatType][C_id];
+
+		boxLayerInfo->localSEDFlux[C_i] = C_flux;
+
+		break;
+	case EPIFAUNA:
+		boxLayerInfo->localWCFlux[C_i] += -boxLayerInfo->NutsProd[wc_id][C_id];
+		boxLayerInfo->localSEDFlux[C_i] += -boxLayerInfo->NutsProd[sed_id][C_id];
+		break;
+	}
+
+}
+
+/**
+ * \brief The Phosphorus tracer flux caluclations.
+ *
+ *
+ *	From Bierman 1981 Modelling pf Phytoplankton-Nutrient dynamics in Saginaw Bay, Lake Huron.
+ *
+ *
+ *	dPCM/dt = 	boundary contribution - net uptake
+ *				+ respiration + zooplankton excretion
+ *				+ decomposition + transformation + external loading
+ *
+ *
+ *	respiration = for each zoooplankton((PSA(l) - PSAMIN(l)) * RRESP(l)1.08(T-20)
+ *
+ * 	zooplankton excretion = for each zoooplankton((PSA(l) - PSAMIN(l)) * RAGRZD(l)
+ *
+ * 	decomposition = TCROP * 1.08(T-20) * for each photoplankton((PSA(l) - PSAMIN(l)RLYS(l)
+ *
+ *	transformation = RTOP * TOP * 1.08(T-20).
+ *
+ * 	where 		PSA = actual total phosphorus in phytoplankton cells in moles/mg dry wgt.
+ * 				PSAMIN = min qouta of phosphorus in phytoplankton cells in moles/,g dry wgt.
+ * 						= PO(l)/FACT(l)
+ *
+ * 					where PO(l) = min cell quota of phosphorus per phytoplankton cell in moles/mg dry wt.
+ * 							= value per group.
+ * 					FACT(l) = phytoplankton cell size in mg dry wt.cell. value per group.
+ * 				RAGRZD = rate at which phytoplakton l is grazed by zooplankton.
+ * 				RRESP = phytoplankton respiration rate in mg A/lday (value per group)
+ *				RLYS(l) = photoplankton decomposition rate in liters/m per day. = value per group.
+ *				RTOP = rate of transformation from available nutrient forms to avaliable forms in day^-1.
+ *
+ *				TOP = concentration of available nutrients.
+ *
+ *	dPSA(l)/dt = boundary contribution + net uptake - gross production.
+ *
+ *	where:
+ *	net uptake = R1PM(l) * FT(l) * FL(l) (0.322 x 10^-4) (moles P/mg P) * ( 1/(1 + PK1(l)*PCA(l)) - 1 / (1 + PK1(l)*PCM(l)))
+ *
+ *	gross production = PSA(l) * SPGR(l)
+ *
+ *	boundary contribution = Q/V * ABD(l) (PSABD(l) - PSA(l) ) / A(l) - handled by hydro code.
+ *
+ *
+ *	where R1PM(l) = max phosphorus uptake rate per day = value per group.
+ *		  FT(l) = temp limitation
+ *		  FL(l) = light limitation
+ *		  PK1(l) = affinity coefficient for phosphorus uptake mechanism in liter.mole. - value per group.
+ *		  PCA(l) = intracellular available phosphorus concentrations
+ *		  		= PSA/CONCP
+ *		  		where CONCP = value per group.
+ *		  PCM(l) = concentration of phosphorus in water column in moles/L.
+ *
+ *		  SPGR(l) = phytoplankton specific growth rate per day.
+ */
+void Phosphorus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) {
+
+	double PCM_flux;
+
+	if(bm->track_atomic_ratio == TRUE){
+		switch (habitatType) {
+			case WC:
+
+				PCM_flux = bm->atomicRatioInfo->PCM_respiration
+						+  bm->atomicRatioInfo->PCM_decomp
+						+ bm->atomicRatioInfo->P_trans
+						- boxLayerInfo->NutsLost[wc_id][P_id]
+						+ boxLayerInfo->NutsProd[habitatType][P_id];
+
+				boxLayerInfo->localWCFlux[P_i] = PCM_flux;
+
+				break;
+			case SED:
+
+				PCM_flux = bm->atomicRatioInfo->PCM_respiration
+							+ bm->atomicRatioInfo->PCM_decomp
+							+ bm->atomicRatioInfo->P_trans
+							- boxLayerInfo->NutsLost[wc_id][P_id]
+							+ boxLayerInfo->NutsProd[habitatType][P_id];
+
+				boxLayerInfo->localSEDFlux[P_i] = PCM_flux;
+
+				break;
+			case EPIFAUNA:
+				boxLayerInfo->localWCFlux[P_i] += -boxLayerInfo->NutsProd[wc_id][P_id];
+				boxLayerInfo->localSEDFlux[P_i] += -boxLayerInfo->NutsProd[sed_id][P_id];
+
+				break;
+		}
+	}
+}
+
+/*
+ * Equations for unavailable P.
+ *
+ * Sinking?
+ *
+ */
+
+void TOP_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) {
+
+	double TOP_flux;
+
+	if(bm->track_atomic_ratio == FALSE){
+		TOP_flux = 0;
+	}else{
+		TOP_flux = bm->atomicRatioInfo->TOP_respiration + bm->atomicRatioInfo->TOP_decomp + bm->atomicRatioInfo->TOP_excretion
+				+ bm->atomicRatioInfo->TOP_death - bm->atomicRatioInfo->P_trans;
+	}
+
+
+	//fprintf(bm->logFile, "TOP_flux = %e\n", TOP_flux);
+
+	TOP_flux = 0;
+
+	switch (habitatType) {
+	case WC:
+		boxLayerInfo->localWCFlux[TOP_i] = TOP_flux;
+		break;
+	case SED:
+		boxLayerInfo->localSEDFlux[TOP_i] = TOP_flux;
+		break;
+	case EPIFAUNA:
 		break;
 	}
 }

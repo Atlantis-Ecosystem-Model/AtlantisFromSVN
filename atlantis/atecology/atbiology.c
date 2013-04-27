@@ -124,6 +124,9 @@
 
  26-04-2010 Bec Gorton
  Fixed a memory bug in getTimeChange.
+
+ 17-04-2013 Bec Gorton
+ ATL-346 - Added support of tracking P:N:C ratios in groups.
  **************************************************************************
 
  Table 1. Summary of Model State Variables.
@@ -217,6 +220,7 @@
 #include <atHarvestLib.h>
 
 static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, double dtsz, FILE *llogfp);
+static void UpdateMdt(MSEBoxModel *bm, double dtsz, FILE *llogfp);
 static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp);
 static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLayerValues *boxLayerInfo, FILE *llogfp);
 
@@ -247,6 +251,7 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
 	/* Calculate light intensity on surfaces or bottoms of water column cells */
 	if (bm->lim_sun_hours)
 		Calculate_Box_Light(bm, pBox, llogfp);
+
 	Box_Light_Process(bm, pBox, llogfp);
 
 	/* Calculate oxygen depth */
@@ -279,14 +284,14 @@ static void Box_Bio_Process(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp)
 		printf("Doing Box_Bio_Process\n");
 
 	/** Allocate memory to store all of the box layer information */
-	boxLayerInfo->NutsProd = Util_Alloc_Init_2D_Long_Double(K_num_global_nonliving, epi_id, 0.0);
-	boxLayerInfo->NutsProdGlobal = Util_Alloc_Init_3D_Long_Double(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
-	boxLayerInfo->NutsLost = Util_Alloc_Init_2D_Long_Double(K_num_global_nonliving, epi_id, 0.0);
-	boxLayerInfo->NutsLostGlobal = Util_Alloc_Init_3D_Long_Double(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
-	boxLayerInfo->DetritusProd = Util_Alloc_Init_2D_Long_Double(K_num_global_nonliving, epi_id, 0.0);
-	boxLayerInfo->DetritusProdGlobal = Util_Alloc_Init_3D_Long_Double(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
-	boxLayerInfo->DetritusLost = Util_Alloc_Init_2D_Long_Double(K_num_global_nonliving, epi_id, 0.0);
-	boxLayerInfo->DetritusLostGlobal = Util_Alloc_Init_3D_Long_Double(K_num_global_nonliving, epi_id, nlevel_id, 0.0);
+	boxLayerInfo->NutsProd = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, epi_id, 0.0);
+	boxLayerInfo->NutsProdGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, epi_id, nlevel_id, 0.0);
+	boxLayerInfo->NutsLost = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, epi_id, 0.0);
+	boxLayerInfo->NutsLostGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, epi_id, nlevel_id, 0.0);
+	boxLayerInfo->DetritusProd = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, epi_id, 0.0);
+	boxLayerInfo->DetritusProdGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, epi_id, nlevel_id, 0.0);
+	boxLayerInfo->DetritusLost = Util_Alloc_Init_2D_Long_Double(K_num_nutrients, epi_id, 0.0);
+	boxLayerInfo->DetritusLostGlobal = Util_Alloc_Init_3D_Long_Double(K_num_nutrients, epi_id, nlevel_id, 0.0);
 
 	/** Allocate storage for the local copies of the tracers and flux values */
 	boxLayerInfo->localWCTracers = Util_Alloc_Init_1D_Double(2 * numwcvar + numepivar, 0.0);
@@ -669,6 +674,7 @@ static void Get_Time_Change(MSEBoxModel *bm, FILE *llogfp, int doWC, int doSed, 
 	maxTracer_del = max_del;
 	maxSed_del = max_del;
 	maxEpi_del = max_del;
+	tracer_ind_unstable_var = 0;
 
 	if (doWC == TRUE) {
 		/* Get the max change in the tracer variables */
@@ -765,14 +771,14 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, dou
 	/* Use one-step method to integrate all dynamic variables */
 	for (ij = 0; ij < numVariables; ij++) {
 
-		/* Check for those groups notactive */
+		/* Check for those groups not active */
 		if (bm->do_availflag && Bioflag[offset + ij]) {
 
 			if (!Activeflag[offset + ij]) {
 				//fprintf(llogfp, "tracer %s set to minPool 0\n",  Varname[offset + ij]);
 				/* Checkif non-zero flux */
 				if (fluxArray[ij] != 0) {
-					quit("Non-zero flux of %s in box %d layer %d on day %e, it_count = %d\n", Varname[ij], bm->current_box, bm->current_layer, bm->dayt,
+					quit("Non-zero flux of %s (%d) in box %d layer %d on day %e, it_count = %d\n", Varname[ij + offset], offset + ij, bm->current_box, bm->current_layer, bm->dayt,
 							it_count);
 				}
 				/* Reset pool */
@@ -799,7 +805,7 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, dou
 		}
 
 		if (!(_finite(tracerArray[ij]))) {
-			if(fluxArray[ij] > 0){
+			if(fabs(fluxArray[ij]) > 0){
 				fprintf(llogfp, "day: %e, box: %d, layer: %d %s localpool set to: %.20e (old_pool: %.20e, flux: %.20e, dt: %.20e)\n", bm->dayt, bm->current_box,
 					bm->current_layer, Varname[offset + ij], tracerArray[ij], old_local_pool, fluxArray[ij], dtstep);
 			}
@@ -856,15 +862,16 @@ static void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *loc
 			localWCTracers[i] = bm->boxes[bm->current_box].tr[bm->current_layer][i];
 		}
 		
-//		if(localWCTracers[i] > 0)
-//			fprintf(bm->logFile, "box: %d, layer: %d, %s - bm->atEcologyModule->localTracer[%d] = %.20e, fluxFlag = %d\n",bm->current_box, bm->current_layer, Varname[i], i, localWCTracers[i], Fluxflag[i]);
-
-
-//		if (localWCTracers[i] < 0) {
-//					quit("Copy_WC_Tracers - day: %e, box: %d, layer: %d %s (%d) localpool set to: %e.\n",
-//							bm->dayt, bm->current_box, bm->current_layer, Varname[i], i,
-//							localWCTracers[i]);
-//				}
+		
+		/*
+		if(it_count == 1 && localWCTracers[i] > 0)
+			fprintf(bm->logFile, "%d, box: %d, layer: %d, %s - bm->atEcologyModule->localTracer[i] = %.20e, fluxFlag = %d\n",
+					i, bm->current_box, bm->current_layer, Varname[i], localWCTracers[i], Fluxflag[i]);
+					*/
+		/*
+		if(localWCTracers[i] > 0)
+			fprintf(bm->logFile, "box: %d, layer: %d, %s - bm->atEcologyModule->localTracer[%d] = %.20e, fluxFlag = %d\n",bm->current_box, bm->current_layer, Varname[i], i, localWCTracers[i], Fluxflag[i]);
+		*/
 
 		if (!(_finite(localWCTracers[i]))) {
 			quit("Copy_WC_Tracers - day: %e, box: %d, layer: %d %s (%d) localpool set to: %e.\n",
@@ -888,7 +895,8 @@ static void Copy_SED_Tracers(MSEBoxModel *bm, double *localTracers, double *loca
 			localTracers[i] = bm->boxes[bm->current_box].sm.tr[bm->current_layer][i];
 		localFlux[i] = 0;
 
-		//fprintf(bm->logFile, "SED - %s - bm->atEcologyModule->localSed[i] = %.20e\n",Varname[i], localTracers[i]);
+//		if(it_count == 1 && localTracers[i] > 0)
+//			fprintf(bm->logFile, "SED - %s - bm->atEcologyModule->localSed[i] = %.20e\n",Varname[i], localTracers[i]);
 
 		if (!(_finite(localTracers[i]))) {
 			quit("Copy_SED_Tracers - day: %e, box: %d, layer: %d %s localpool set to: %e.\n", bm->dayt, bm->current_box, bm->current_layer, Varname[i],
@@ -910,7 +918,8 @@ static void Copy_EPI_Tracers(MSEBoxModel *bm, double *localTracers, double *loca
 			localTracers[i] = bm->boxes[bm->current_box].epi[i];
 		localFlux[i] = 0;
 
-		//fprintf(bm->logFile, "EPI - %s - bm->atEcologyModule->localTracer[i] = %.20e\n",Varname[i], localTracers[i]);
+//		if(it_count == 1 && localTracers[i] > 0)
+//			fprintf(bm->logFile, "EPI - %s - bm->atEcologyModule->localEpi[i] = %.20e\n",Varname[i], localTracers[i]);
 
 
 		if (!(_finite(localTracers[i]))) {
@@ -1018,8 +1027,8 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 	dtsz = tsz;
 	time_left = dtsz;
 
-	/* Assign initial values to local vectors in EcologyModule and check the tracer values.
-	 * This set the bm->atEcologyModule tracer array to the tracer values stored in the
+	/* Assign initial values to local vectors in boxLayerInfo and check the tracer values.
+	 * This set the boxLayerInfo tracer arrays to the tracer values stored in the
 	 * bm->boxes.tr arrays. In effect these are the values that were calculated at the
 	 * end of the previous time step.
 	 */
@@ -1056,13 +1065,16 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 			Check_Tracer_Values(bm, boxLayerInfo->localEPITracers, llogfp);
 		}
 
+		/* Get Mdt - the dt to multiply the ongoingM tracker by.
+           Array will get too large if try and do it the same way
+           as for estimates done in UpdateMortEsts */
+		UpdateMdt(bm, dtsz, llogfp);
+
 		/* Run the box and get the next time step */
 		switch (flagModel) {
 		case 1:
-
 			Water_Column_Box(bm, dtsz, boxLayerInfo, llogfp);
 			Get_Time_Change(bm, llogfp, TRUE, FALSE, FALSE, &dtsz, &time_left, boxLayerInfo);
-
 			break;
 		case 2:
 			Sediment_Box(bm, dtsz, boxLayerInfo, llogfp);
@@ -1087,14 +1099,26 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 		switch (flagModel) {
 		case 1:
 			Integrate_Tracer_Variables(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, bm->ntracer, 0, tsz, dtsz, llogfp);
+			if(bm->track_atomic_ratio == TRUE){
+				Integrate_Ratio_Variables(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, tsz, dtsz, WC);
+			}
 			break;
 		case 2:
 			Integrate_Tracer_Variables(bm, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, bm->ntracer, bm->ntracer, tsz, dtsz, llogfp);
+			if(bm->track_atomic_ratio == TRUE){
+				Integrate_Ratio_Variables(bm, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, tsz, dtsz, SED);
+			}
 			break;
 		case 3:
 			Integrate_Tracer_Variables(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, bm->ntracer, 0, tsz, dtsz, llogfp);
 			Integrate_Tracer_Variables(bm, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, bm->ntracer, bm->ntracer, tsz, dtsz, llogfp);
 			Integrate_Tracer_Variables(bm, boxLayerInfo->localEPITracers, boxLayerInfo->localEPIFlux, bm->nepi, 2 * bm->ntracer, tsz, dtsz, llogfp);
+
+			if(bm->track_atomic_ratio == TRUE){
+				Integrate_Ratio_Variables(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, tsz, dtsz, WC);
+				Integrate_Ratio_Variables(bm, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux, tsz, dtsz, SED);
+				Integrate_Ratio_Variables(bm, boxLayerInfo->localEPITracers, boxLayerInfo->localEPIFlux, tsz, dtsz, EPIFAUNA);
+			}
 			break;
 		}
 
@@ -1125,7 +1149,25 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 	return;
 }
 
-/**
+/***************************************************************************//*
+ *	\brief Updating of the Mdt for use in calcTrackedMort and calcTrackedPredMort
+ *
+ *****************************************************************************/
+
+static void UpdateMdt(MSEBoxModel *bm, double dtsz, FILE *llogfp)
+{
+	int sp_id = 0;
+
+	for(sp_id=0; sp_id<bm->K_num_tot_sp; sp_id++){
+		if((FunctGroupArray[sp_id].isOncePerDt == TRUE) && (it_count == 1) && (bm->dayt < 1.0)){
+			FunctGroupArray[sp_id].speciesParams[Mdt_id] = bm->dt; // Only update in the first day as no need to continually update a fixed value
+		} else {
+			FunctGroupArray[sp_id].speciesParams[Mdt_id] = dtsz;
+		}
+	}
+}
+
+/***************************************************************************//*
  *	\brief Update the mortality estimates. This is called once per adaptive timestep
  *	to add the mortality values from the timestep to the cumulative total.
  *

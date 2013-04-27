@@ -14,6 +14,12 @@
  *  02-08-2012 Bec Gorton
  *  Added the Util_XML_Read_Array_String function so we can read in the list of additional tracers.
  *
+ *  23-04-2013 Bec Gorton
+ *	Added the SP_OVERWINTER value.
+ *
+ *  25-04-2013 Beth Fulton
+ * Added the SP_PREDATOR_OR_BACT value.
+ *
  */
 
 #ifndef ATXMLUTIL_H_
@@ -99,7 +105,9 @@ typedef enum {
 	SP_AGE_DIET = 29,
 	SP_VERTS_HOME_RANGE = 30,
 	SP_AGE_STRUCTURED_BIOMASS = 31,
-	SP_SG = 32
+	SP_OVERWINTER = 32,
+	SP_PREDATOR_OR_BACT = 33,  /* All consumer groups plus bacteria */
+	SP_SG = 34
 } ATL_SPECIES_PARAM_TYPES;
 
 

@@ -106,7 +106,8 @@ am_libatecology_a_OBJECTS = atbiolUtil.$(OBJEXT) \
 	atvertprocesses.$(OBJEXT) atmacrophytes.$(OBJEXT) \
 	atBuildTracer.$(OBJEXT) atGroupProcesses.$(OBJEXT) \
 	atBiologyXMLParamIO.$(OBJEXT) atNutrient.$(OBJEXT) \
-	atPhysChemIO.$(OBJEXT) atdemography.$(OBJEXT)
+	atPhysChemIO.$(OBJEXT) atdemography.$(OBJEXT) \
+	additionalTracer.$(OBJEXT)
 libatecology_a_OBJECTS = $(am_libatecology_a_OBJECTS)
 DEFAULT_INCLUDES = -I. -I$(top_builddir)
 depcomp = $(SHELL) $(top_srcdir)/depcomp
@@ -270,7 +271,7 @@ libatecology_a_SOURCES = atbiolUtil.c atannualbiology.c atbiolmessage.c atbiolog
 	atBiologyXMLParamIO.c atNutrient.c atPhysChemIO.c \
 	atdemography.c \
     atbiology.h atbiolParamIO.h atbiolsetup.h atbiolUtil.h atecology.h atecologylib.h \
-    atecologyModule.h atlog.h atnamelist.h atNutrient.h attime.h 
+    atecologyModule.h atlog.h atnamelist.h atNutrient.h attime.h additionalTracer.c
 
 all: all-am
 
@@ -349,6 +350,7 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
+include ./$(DEPDIR)/additionalTracer.Po
 include ./$(DEPDIR)/atBiologyXMLParamIO.Po
 include ./$(DEPDIR)/atBuildTracer.Po
 include ./$(DEPDIR)/atGroupProcesses.Po

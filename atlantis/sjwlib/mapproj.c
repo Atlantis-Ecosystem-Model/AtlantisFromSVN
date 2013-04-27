@@ -38,7 +38,9 @@
 #include <strings.h>
 #endif
 #if defined(PROJ4)
-#include "projects.h"
+//#include "projects.h"
+#include "proj_api.h"
+
 #endif
 #include "sjwlib.h"
 
@@ -1103,7 +1105,7 @@ static void *proj_init(struct MapProjection *mp, int nargs, char *args[]) {
 /* Free the private memory associated with PROJ 4.
  */
 static void proj_free(void *data) {
-	pj_free((PJ *) data);
+	pj_free((projPJ *) data);
 }
 
 /* Method to convert latitudes and longitudes
@@ -1116,11 +1118,11 @@ static void proj_free(void *data) {
  * @param north Pointer to Northing in metres
  */
 static void proj_forward(struct MapProjection *mp, double lat, double lon, double *east, double *north) {
-	LP lp;
-	XY xy;
+	projLP lp;
+	projXY xy;
 	lp.u = DEG2RAD(lon);
 	lp.v = DEG2RAD(lat);
-	xy = pj_fwd(lp, (PJ *) mp->private_data);
+	xy = pj_fwd(lp, (projPJ *) mp->private_data);
 	*east = xy.u;
 	*north = xy.v;
 }

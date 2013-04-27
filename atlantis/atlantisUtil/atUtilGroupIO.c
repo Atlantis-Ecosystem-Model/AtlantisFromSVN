@@ -76,6 +76,10 @@
  *
  *	05-07-2012 Bec Gorton
  *	Added support to calculate the detIndex of the detritus groups.
+ *
+ *	02-06-2012 Beth Fulton
+ *	Added overwinter as functional group property
+ *
  */
 /*  Open library routines */
 #include <stdio.h>
@@ -271,6 +275,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsTAC", &FunctGroupArray[groupIndex].isTAC);
 			Util_XML_Get_Value_String(convertedXMLFileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "GroupType", varStr);
 
+			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "OverWinters",
+					&FunctGroupArray[groupIndex].isOverWinter);
+
 			/* Find the correct invert type */
 			found = FALSE;
 			for (j = 0; j < (int) (sizeof(groupTypes) / sizeof(GroupTypesStruct)); j++) {
@@ -359,11 +366,23 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		quit("ERROR: There must be one Carrion group in your functional group input file.");
 
 
+	bm->containsMammals = FALSE;
+	bm->containsBirds = FALSE;
+
 	/* Work out the groupAgeType based on number of cohorts */
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-		if (FunctGroupArray[guild].isVertebrate == TRUE)
+		if (FunctGroupArray[guild].isVertebrate == TRUE){
 			FunctGroupArray[guild].groupAgeType = AGE_STRUCTURED;
-		else {
+
+			if(FunctGroupArray[guild].groupType == MAMMAL){
+				bm->containsMammals = TRUE;
+			}
+
+			if(FunctGroupArray[guild].groupType == BIRD){
+				bm->containsBirds = TRUE;
+			}
+
+		}else {
 
 			/* Check for CREAM model */
 //			if(FunctGroupArray[guild].groupType == CEP || FunctGroupArray[guild].groupType == PWN){
@@ -547,6 +566,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		if (FunctGroupArray[i].isMobile) {
 			FunctGroupArray[i].distrib_VERTICAL = Util_Alloc_Init_3D_Double(2, bm->wcnz, 2, 0.0);
 		}
+		if(FunctGroupArray[i].isOverWinter) {
+			FunctGroupArray[i].distrib_OVERWINTER = Util_Alloc_Init_2D_Double(2, bm->wcnz, 0.0);
+			bm->flagOverwinter = 1;
+		}
 
 		/* Allocate memory to store amount of this  group caught and discarded by each fishery */
 		FunctGroupArray[i].CaughtByFisheryTracers = Util_Alloc_Init_1D_Int(bm->K_num_fisheries, 0);
@@ -578,7 +601,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		case AGE_STRUCTURED:
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numStages, 0.0);
 			FunctGroupArray[i].spawnSpeciesParams = Util_Alloc_Init_2D_Double(spawnDepParams, FunctGroupArray[i].numSpawns, 0.0);
-			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(3, bm->K_num_tot_sp, 1, 0.0);
+			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(nlevel_id, bm->K_num_tot_sp, FunctGroupArray[i].numStages, 0.0);
 			FunctGroupArray[i].FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
 			//TODO: Should really only allocate this is we are scaling - not really used yet?
 			FunctGroupArray[i].scaled_FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
@@ -590,7 +613,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		case AGE_STRUCTURED_BIOMASS:
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numStages, 0.0);
 			FunctGroupArray[i].spawnSpeciesParams = Util_Alloc_Init_2D_Double(spawnDepParams, FunctGroupArray[i].numSpawns, 0.0);
-			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(3, bm->K_num_tot_sp, FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(nlevel_id, bm->K_num_tot_sp, FunctGroupArray[i].numStages, 0.0);
 
 			// Needed for generalised demography call
 			FunctGroupArray[i].FSPB = Util_Alloc_Init_1D_Double(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
@@ -605,9 +628,19 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		case BIOMASS:
 			/* Allow a slot per cohort for seagrass. Most groups this will be cohort == 1*/
 			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numCohorts, 0.0);
-			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(3, bm->K_num_tot_sp, FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(nlevel_id, bm->K_num_tot_sp, FunctGroupArray[i].numStages, 0.0);
 
 			break;
+		}
+		/* Allocate memory for additional tracers */
+		if(bm->track_atomic_ratio == TRUE){
+			FunctGroupArray[i].addRatioTracers = Util_Alloc_Init_2D_Int(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0);
+			FunctGroupArray[i].addRatioFluxes = Util_Alloc_Init_2D_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
+
+			FunctGroupArray[i].weightedRatio = Util_Alloc_Init_2D_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
+			FunctGroupArray[i].weightedRatioGlobal = Util_Alloc_Init_3D_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 3, 0.0);
+			FunctGroupArray[i].totalSum = Util_Alloc_Init_2D_Double(num_atomic_id, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0.0);
+			FunctGroupArray[i].totalSumGlobal = Util_Alloc_Init_3D_Double(num_atomic_id,FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 3, 0.0);
 		}
 	}
 
@@ -730,14 +763,13 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		sedOrder[eatIndex++] = -1;
 
 	eatIndex = 0;
-	setInvertTypeIndex(bm, CEP, epiOrder, &eatIndex);
-
 
 	setInvertTypeIndex(bm, PHYTOBEN, epiOrder, &eatIndex);
 	setInvertTypeIndex(bm, SEAGRASS, epiOrder, &eatIndex);
 	setInvertTypeIndex(bm, SED_EP_FF, epiOrder, &eatIndex);
 	setInvertTypeIndex(bm, MOB_EP_OTHER, epiOrder, &eatIndex);
 	setInvertTypeIndex(bm, SED_EP_OTHER, epiOrder, &eatIndex);
+	setInvertTypeIndex(bm, CEP, epiOrder, &eatIndex);
 
 	setInvertTypeIndex(bm, PWN, epiOrder, &eatIndex);
 
@@ -897,6 +929,19 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		if (FunctGroupArray[i].isMobile) {
 			free3d(FunctGroupArray[i].distrib_VERTICAL);
 		}
+		if(FunctGroupArray[i].isOverWinter){
+			free2d(FunctGroupArray[i].distrib_OVERWINTER);
+		}
+
+		/* Free up the arrays used to keep track of P and C ratios */
+		if(bm->track_atomic_ratio == TRUE){
+			free2d(FunctGroupArray[i].weightedRatio);
+			free2d(FunctGroupArray[i].totalSum);
+			free3d(FunctGroupArray[i].weightedRatioGlobal);
+			free3d(FunctGroupArray[i].totalSumGlobal);
+			i_free2d(FunctGroupArray[i].addRatioTracers);
+			d_free2d(FunctGroupArray[i].addRatioFluxes);
+		}
 
 		if(bm->flag_macro_model)
 			free1d(FunctGroupArray[i].pSP_SG_eat);
@@ -930,7 +975,6 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			free3d(FunctGroupArray[i].pSPEat);
 			break;
 		}
-
 	}
 
 	free(FunctGroupArray);

@@ -192,6 +192,8 @@
  Added DependDiscardsTot so that discards dependent on catch could be represented without the
  full harvest model being used
 
+ 17-04-2013 Bec Gorton
+ ATL-346 - Added support of tracking P:N:C ratios in groups.
  **************************************************************************************
 
  General Notes:
@@ -800,6 +802,11 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	 **/
 	boxLayerInfo->DONremin = r_DON * DON;
 
+	if(bm->track_atomic_ratio){
+		Calculate_Phosphorus(bm, boxLayerInfo, WC);
+		Calculate_Carbon(bm, boxLayerInfo, WC);
+	}
+
 	/** Benthic returns needed for open lower boundary in offshore (deep water) boxes
 	 would be needed if model runs were on scale of 1000 years otherwise too negligible
 	 to worry about (on advice of John Parslow) **/
@@ -966,7 +973,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 		}
 	}
 
-	/* These are seperate as the order is important to get the same output files */
+	/* These are separate as the order is important to get the same output files */
 	/**
 	 Labile detritus in the water column
 	 **/
@@ -1053,8 +1060,8 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 			if (FunctGroupArray[guild].isVertebrate == TRUE) {
 				/* For use in pseudo F estimate */
 				fished_chrt = (int) (FunctGroupArray[guild].speciesParams[Age95pcntV_id]);
-				if (fished_chrt < (FunctGroupArray[guild].numCohorts / 2))
-					fished_chrt = (FunctGroupArray[guild].numCohorts / 2);
+				if (fished_chrt < ((FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes) / 2))
+					fished_chrt = ((FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes)/ 2);
 
 				/* This value will also take into account other forms of mortality - linear + quadratic. Think that
 				 * theF value should just be loss due to fishing.
@@ -1070,6 +1077,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 			} else {
 				for(cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++){
 					//fished_chrt = 0;
+		   			bm->calcTrackedMort[guild][0][0][ongoingF_id] += (FunctGroupArray[guild].dead[cohort] * bm->dt);
 					bm->calcFnum[guild][current_id] += FunctGroupArray[guild].dead[cohort];
 
 					/* For use in pseudo M estimate */
@@ -1322,7 +1330,7 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 	double DON, NH, NO;
 
 	/* Define nutrient and primary producer names */
-	double DIN;
+	double DIN;	/* DISSOLVED INORGANIC NITROGEN */
 
 	/* Define detritus names */
 	//double   DONremin;
@@ -1581,6 +1589,12 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 
 	/* Diagnostic information storage */
 	boxLayerInfo->DebugInfo[RefDetIndex][sed_id][DiagnostNHsed_id] = boxLayerInfo->Remin - boxLayerInfo->Nitrification;
+
+
+	if(bm->track_atomic_ratio){
+		Calculate_Phosphorus(bm, boxLayerInfo, SED);
+		Calculate_Carbon(bm, boxLayerInfo, SED);
+	}
 
 	/*******************************************************************************************
 	 Reconcile global consumption for adaptive timestep
@@ -2233,13 +2247,15 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 
 				switch (FunctGroupArray[guild].groupAgeType) {
 
-				case BIOMASS:
+				case BIOMASS:	/* Intentional follow through */
 				case AGE_STRUCTURED_BIOMASS:
 					if (FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] > 0 || FunctGroupArray[guild].groupType == CEP || FunctGroupArray[guild].groupType == PWN) {
 						if(FunctGroupArray[guild].groupType == MICROPHTYBENTHOS)
 							continue;
-						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++)
+
+						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++){
 							Call_Group_Process_Function(bm, llogfp, EPIFAUNA, guild, cohort, boxLayerInfo);
+						}
 					}
 					break;
 				case AGE_STRUCTURED:
@@ -2290,6 +2306,11 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 		if (bm->debug == debug_prey_biology_process && bm->dayt >= bm->checkstart && bm->dayt < bm->checkstop) {
 			fprintf(llogfp, "SED - Turbatn_contribs = %.20e\n", Turbatn_contribs);
 		}
+	}
+
+	if(bm->track_atomic_ratio){
+		Calculate_Phosphorus(bm, boxLayerInfo, EPIFAUNA);
+		Calculate_Carbon(bm, boxLayerInfo, EPIFAUNA);
 	}
 
 	/*******************************************************************************************
@@ -3024,16 +3045,24 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
  */
 static void Reconcile_Global_Values(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType) {
 	int guild, hab, kij;
+	int tracerIndex;
 
 	if (it_count != 1) {
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] && FunctGroupArray[guild].isVertebrate == FALSE) {
 				for (hab = wc_id; hab <= epi_id; hab++) {
 					FunctGroupArray[guild].preyEaten[0][hab] += FunctGroupArray[guild].preyEatenGlobal[0][habitatType][hab];
+
+					if(bm->track_atomic_ratio == TRUE){
+						for(tracerIndex = 0; tracerIndex < num_atomic_id; tracerIndex++){
+							FunctGroupArray[guild].weightedRatio[0][tracerIndex] += FunctGroupArray[guild].weightedRatioGlobal[habitatType][0][tracerIndex];
+							FunctGroupArray[guild].totalSum[0][tracerIndex] += FunctGroupArray[guild].totalSumGlobal[habitatType][0][tracerIndex];
+						}
+					}
 				}
 			}
 		}
-		for (guild = 0; guild < K_num_global_nonliving; guild++) {
+		for (guild = 0; guild < K_num_nutrients; guild++) {
 			for (kij = 0; kij < epi_id; kij++) {
 				boxLayerInfo->NutsProd[kij][guild] += boxLayerInfo->NutsProdGlobal[habitatType][kij][guild];
 				boxLayerInfo->NutsLost[kij][guild] += boxLayerInfo->NutsLostGlobal[habitatType][kij][guild];
@@ -3132,7 +3161,7 @@ void Reset_Arrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it_count, Box
 		RecycledNHglobal = 0;
 	}
 
-	for (guild = 0; guild < K_num_global_nonliving; guild++) {
+	for (guild = 0; guild < K_num_nutrients; guild++) {
 		for (kij = 0; kij < epi_id; kij++) {
 			boxLayerInfo->NutsProd[kij][guild] = 0.0;
 			boxLayerInfo->NutsLost[kij][guild] = 0.0;
