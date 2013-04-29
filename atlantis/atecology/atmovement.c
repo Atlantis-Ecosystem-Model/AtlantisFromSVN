@@ -2441,27 +2441,26 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	for(ij=0; ij<bm->nbox; ij++){
 		if(bm->boxes[ij].type != BOUNDARY){
 			/* Pelagic invertebrates */
-			for(k=0; k<bm->boxes[ij].nz; k++){
 
-				for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-					if(FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isImpacted == TRUE){
-						for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
-							pid = FunctGroupArray[sp].totNTracers[cohort];
+			for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+				if(FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isImpacted == TRUE){
+					for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++){
 
-							if(FunctGroupArray[sp].habitatType == WC){
-								for(k=0; k<bm->boxes[ij].nz; k++){
-									bm->totbiom[sp] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-									bm->targetspbiom[sp][ij] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-								}
-							}else if(FunctGroupArray[sp].habitatType == SED){
-								for(k=0; k<bm->boxes[ij].sm.nz; k++){
-									bm->totbiom[sp] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-									bm->targetspbiom[sp][ij] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-								}
-							}else{
-								bm->totbiom[sp] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
-								bm->targetspbiom[sp][ij] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+						pid = FunctGroupArray[sp].totNTracers[cohort];
+
+						if(FunctGroupArray[sp].habitatType == WC){
+							for(k=0; k<bm->boxes[ij].nz; k++){
+								bm->totbiom[sp] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+								bm->targetspbiom[sp][ij] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 							}
+						}else if(FunctGroupArray[sp].habitatType == SED){
+							for(k=0; k<bm->boxes[ij].sm.nz; k++){
+								bm->totbiom[sp] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+								bm->targetspbiom[sp][ij] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+							}
+						}else{
+							bm->totbiom[sp] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+							bm->targetspbiom[sp][ij] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
 						}
 					}
 				}
