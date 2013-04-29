@@ -750,7 +750,7 @@ void Calculate_Trophic_Levels(MSEBoxModel *bm, double ***tl, double ****indiet, 
  */
 void Set_Preference_Matrix(MSEBoxModel *bm, FILE *ofp) {
 	double sum;
-	int pred, predStage, prey, preyStage;
+	int pred, predStage, prey, preyStage, allStage;
 	int habitat;
 
 	/* Initialise */
@@ -769,23 +769,23 @@ void Set_Preference_Matrix(MSEBoxModel *bm, FILE *ofp) {
 		switch (FunctGroupArray[pred].groupAgeType) {
 
 		case AGE_STRUCTURED:
-			for (predStage = 0; predStage <= 1; predStage++) {
+			for (predStage = 0; predStage < FunctGroupArray[pred].numStages; predStage++) {
 				for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 					switch (FunctGroupArray[prey].groupAgeType) {
 					case AGE_STRUCTURED: /* intentional follow through */
 						//case AGE_STRUCTURED_BIOMASS:
-						for (preyStage = 0; preyStage <= 1; preyStage++) {
+						for (preyStage = 0; preyStage < FunctGroupArray[prey].numStages; preyStage++) {
 							dietpref[pred][predStage][prey][preyStage] = bm->pSPVERTeat[pred][prey][predStage][preyStage];
 
 						}
 						break;
 					case BIOMASS:
 					case AGE_STRUCTURED_BIOMASS:
-						predStage = 0;
+						allStage = 0;
 						if (FunctGroupArray[prey].isDetritus == TRUE) {
 							/* allow for the sediment and wc values */
 							for (habitat = wc_id; habitat <= sed_id; habitat++) {
-								dietpref[pred][predStage][prey][habitat] = FunctGroupArray[pred].pSPEat[predStage][prey][habitat];
+								dietpref[pred][allStage][prey][habitat] = FunctGroupArray[pred].pSPEat[allStage][prey][habitat];
 							}
 						} else {
 							dietpref[pred][predStage][prey][wc_id] = FunctGroupArray[pred].pSPEat[predStage][prey][wc_id];
@@ -802,19 +802,20 @@ void Set_Preference_Matrix(MSEBoxModel *bm, FILE *ofp) {
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 				switch (FunctGroupArray[prey].groupAgeType) {
 				case AGE_STRUCTURED: /* intentional follow through */
-					for (preyStage = 0; preyStage < FunctGroupArray[pred].numStages; preyStage++) {
+					for (preyStage = 0; preyStage < FunctGroupArray[prey].numStages; preyStage++) {
 						/* Get the summation of the cohorts for this age structured biomass group */
 						sum = 0.0;
+						allStage = 0;
 						for (predStage = 0; predStage < FunctGroupArray[pred].numStages; predStage++) {
 							sum += FunctGroupArray[pred].pSPEat[predStage][prey][preyStage];
 						}
-						dietpref[pred][0][prey][preyStage] = sum / 2;
+						dietpref[pred][allStage][prey][preyStage] = sum / 2;
 					}
 					break;
 				case BIOMASS:
 				case AGE_STRUCTURED_BIOMASS:
 					sum = 0.0;
-
+					allStage = 0;
 					if (FunctGroupArray[prey].isDetritus == TRUE) {
 						/* allow for the sediment and wc values */
 						for (habitat = wc_id; habitat <= sed_id; habitat++) {
@@ -823,14 +824,15 @@ void Set_Preference_Matrix(MSEBoxModel *bm, FILE *ofp) {
 							for (predStage = 0; predStage < FunctGroupArray[pred].numStages; predStage++) {
 								sum += FunctGroupArray[pred].pSPEat[predStage][prey][habitat];
 							}
-							dietpref[pred][0][prey][habitat] = sum / 2;
+							dietpref[pred][allStage][prey][habitat] = sum / 2;
 						}
 					} else {
 						sum = 0.0;
+						allStage = 0;
 						for (predStage = 0; predStage < FunctGroupArray[pred].numStages; predStage++) {
 							sum += FunctGroupArray[pred].pSPEat[predStage][prey][WC];
 						}
-						dietpref[pred][0][prey][0] = sum / 2;
+						dietpref[pred][allStage][prey][allStage] = sum / 2;
 					}
 
 					break;

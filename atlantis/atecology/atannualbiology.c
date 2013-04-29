@@ -302,9 +302,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 							//printf("Currently doing calendar coordination for %s-%d\n", FunctGroupArray[sp].groupCode, cohort);
 
 							EMBRYO[sp].Spawn_Now[cohort][qid] = Time_Spawn_sp + VarTime1;
-							if (EMBRYO[sp].Spawn_Now[cohort][qid] < 0)
-								EMBRYO[sp].Spawn_Now[cohort][qid] = Time_Spawn_sp + VarTime1;	/* do nothing */
-							else if (EMBRYO[sp].Spawn_Now[cohort][qid] <= 2)
+							if (EMBRYO[sp].Spawn_Now[cohort][qid] < 2)
 								EMBRYO[sp].Spawn_Now[cohort][qid] = 2;
 							else if (EMBRYO[sp].Spawn_Now[cohort][qid] >= 364)
 								EMBRYO[sp].Spawn_Now[cohort][qid] = 363;
@@ -331,15 +329,13 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 							TODO: Maybe one day amalgamate spawn and aging triggers
 							*/
 							EMBRYO[sp].Age_Now[cohort][aid] = Time_Age_sp + VarTime1;
-							if (EMBRYO[sp].Age_Now[cohort][aid] < 0)
-								EMBRYO[sp].Age_Now[cohort][aid] = Time_Age_sp + VarTime1;	/* do nothing */
-							else if (EMBRYO[sp].Age_Now[cohort][aid] <= 2)
-								EMBRYO[sp].Age_Now[cohort][aid] = 2;
+							if (EMBRYO[sp].Age_Now[cohort][aid] < 1)
+								EMBRYO[sp].Age_Now[cohort][aid] = 1;
 							else if (EMBRYO[sp].Age_Now[cohort][aid] >= 364)
 								EMBRYO[sp].Age_Now[cohort][aid] = 363;
 
 							if (do_debug && (sp == bm->which_check)) {
-								fprintf(llogfp, " AgeNow%d = %d (%d)\n", aid, EMBRYO[sp].Age_Now[cohort][aid], Time_Age_sp);
+								fprintf(llogfp, " AgeNow%d = %d (%d) \n", aid, EMBRYO[sp].Age_Now[cohort][aid], Time_Age_sp);
 							}
 
 							EMBRYO[sp].Spawn_Now[cohort][qid] += this_day;
@@ -370,7 +366,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 							if(EMBRYO[sp].next_age > EMBRYO[sp].Age_Now[cohort][expect_id])
 								EMBRYO[sp].next_age = EMBRYO[sp].Age_Now[cohort][expect_id];
 
-							if (do_debug && (sp == bm->which_check))
+							//if (do_debug && (sp == bm->which_check))
 								fprintf(llogfp,"%s annual setting next_spawn to %d, next_age to %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_spawn, EMBRYO[sp].next_age);
 						}
 					}
@@ -589,7 +585,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 
 			/* Find spawning date */
 			EMBRYO[sp].Spawn_Now[cohort][qid] = Time_Spawn_sp + VarTime1;
-			if (EMBRYO[sp].Spawn_Now[cohort][qid] <= 2)
+			if (EMBRYO[sp].Spawn_Now[cohort][qid] < 2)
 				EMBRYO[sp].Spawn_Now[cohort][qid] = 2;
 			else if (EMBRYO[sp].Spawn_Now[cohort][qid] >= 364)
 				EMBRYO[sp].Spawn_Now[cohort][qid] = 363;
@@ -600,17 +596,18 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 			/* Avoid the tick over (aging or startday) being on the first day of the year as can trip stuff 
 			   up so in those cases shuffle a few days further into the year
 		   */
-			thisday = (double)(EMBRYO[sp].StartDay[cohort][lid]);
-			if ((thisday / 365.0) < 1.0)
-				startTofY = (int) (floor(thisday + 0.5));
-			else
-				startTofY = (int) (floor((thisday / 365.0 - floor(thisday / 365.0)) * 365.0 + 0.5));
+			if (!first_year){
+				thisday = (double)(EMBRYO[sp].StartDay[cohort][lid]);
+				if ((thisday / 365.0) < 1.0)
+					startTofY = (int) (floor(thisday + 0.5));
+				else
+					startTofY = (int) (floor((thisday / 365.0 - floor(thisday / 365.0)) * 365.0 + 0.5));
 
-			if( startTofY < 2 ){
-				diff = 2 - startTofY;
-				EMBRYO[sp].StartDay[cohort][lid] += diff;
+				if( startTofY < 1 ){
+					diff = 1 - startTofY;
+					EMBRYO[sp].StartDay[cohort][lid] += diff;
+				}
 			}
-
 			if (do_debug && (bm->which_check == sp)) {
 				fprintf(llogfp, "%s qid: %d, StartDay: %d, SpawnNow: %d, RecTime: %d, VarTime: %d\n", FunctGroupArray[sp].groupCode,
 						qid, EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].Spawn_Now[cohort][qid], Recruit_Time_sp, VarTime2);
@@ -680,8 +677,8 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 					}
 					for(i = countback; i > 0; i--){
 						EMBRYO[sp].StartDay[cohort][lid+countback] = EMBRYO[sp].StartDay[cohort][lid] - 364 * (countback - i);
-						if(EMBRYO[sp].StartDay[cohort][lid+countback] < 0)
-							EMBRYO[sp].StartDay[cohort][lid+countback] = 0;
+						if(EMBRYO[sp].StartDay[cohort][lid+countback] < 1)
+							EMBRYO[sp].StartDay[cohort][lid+countback] = 1;
 						EMBRYO[sp].EndDay[cohort][lid+countback] = EMBRYO[sp].EndDay[cohort][lid] - 364 * (countback - i);
 						EMBRYO[sp].RecruitPeriod[lid+countback] = Recruit_Period_sp;
 
@@ -693,6 +690,9 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 					}
 					EMBRYO[sp].StartDay[cohort][lid] -= 364 * countback;
 					EMBRYO[sp].EndDay[cohort][lid] -= 364 * countback;
+
+					if(EMBRYO[sp].StartDay[cohort][lid] < 1)
+						EMBRYO[sp].StartDay[cohort][lid] = 1;
 
 					if(bm->which_check == sp){
 						fprintf(llogfp, "%s-%d after countback: %d, lid: %d, StartDay: %d, EndDay: %d\n",
@@ -864,8 +864,9 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 					EMBRYO[sp].Age_Now[cohort][stid] = EMBRYO[sp].StartDay[cohort][stid] - 1;
 
 					if (sp == bm->which_check) {
-						fprintf(llogfp,"Aging %s-%d queue aid: %d age_now: %d, StartDay: %d\n", 
-							FunctGroupArray[sp].groupCode, cohort, aid, EMBRYO[sp].Age_Now[cohort][aid], EMBRYO[sp].StartDay[cohort][aid]);
+						fprintf(llogfp,"Aging %s-%d queue stid: %d age_now: %d, StartDay: %d, EndDay: %d\n", 
+							FunctGroupArray[sp].groupCode, cohort, stid, EMBRYO[sp].Age_Now[cohort][stid], 
+							EMBRYO[sp].StartDay[cohort][stid], EMBRYO[sp].EndDay[cohort][stid]);
 					}
 				}
 			} else {
@@ -890,6 +891,10 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 		if (EMBRYO[sp].Age_Now[cohort][expect_id] < (this_day + 1))
 			EMBRYO[sp].Age_Now[cohort][expect_id] = this_day + 1;
 
+		if (sp == bm->which_check) {
+			fprintf(llogfp,"Aging %s-%d age_now: %d, this_day: %d\n", 
+				FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].Age_Now[cohort][expect_id], this_day);
+		}
 
 		/* If first year set up first round of aging 
 		if (first_year) {

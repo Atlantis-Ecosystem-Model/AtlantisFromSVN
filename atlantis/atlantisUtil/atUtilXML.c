@@ -1492,7 +1492,6 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 	if (attributeGroup == NULL)
 		quit("%s/%s attribute group not found in file %s.\n", parent->name, speciesParamStructArray[index].tag, fileName);
 
-
 	switch (speciesParamStructArray[index].paramType) {
 
 	/* All functional groups */
@@ -1794,6 +1793,7 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 					speciesParamStructArray[index].tag);
 			break;
 	}
+
 }
 
 /*
