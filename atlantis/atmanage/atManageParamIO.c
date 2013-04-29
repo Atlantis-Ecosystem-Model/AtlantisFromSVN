@@ -537,9 +537,11 @@ void readManamentFlagTimeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnod
 		}
 	}
 
-	if (do_fish_prm != bm->flagfinfish)
+	if (do_fish_prm != bm->flagfinfish){
+		printf("do_fish_prm = %d, bm->flagfinfish = %d\n", do_fish_prm, bm->flagfinfish);
 		quit("flagfinfish and flagfish mismatch. If fishing any vertebrates (flagfish set to 1 above) then set flagfinfish = 1 otherwise set = 0\n");
 
+	}
 	/* Check if the invertebrates are being fished */
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if (FunctGroupArray[i].isVertebrate == FALSE) {
