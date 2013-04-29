@@ -140,7 +140,7 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 	Setup_Biased_Sample_Values(bm, llogfp);
 
 	/* Setup preference matrix array */
-	dietpref = (double ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
+	dietpref = (double ****) alloc4d(bm->K_num_max_stages, bm->K_num_tot_sp, bm->K_num_max_stages, bm->K_num_tot_sp);
 
 	/* Copy over consumer status to integer vector and free read-in vector
 	 in Set_Preference_Matrix() */

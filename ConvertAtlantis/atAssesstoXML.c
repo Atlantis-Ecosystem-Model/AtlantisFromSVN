@@ -483,6 +483,7 @@ void assessmentParamsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 
 	Parse_File(bm, fp, fileName, groupingNode, "top_pcnt", "top_pcnt", "", "", XML_TYPE_INTEGER, bm->K_num_tot_sp, TRUE, Create_Fished_Species_XMLNodes, createFishedSpeciesParam);
 	Parse_File(bm, fp, fileName, groupingNode, "bot_pcnt", "bot_pcnt", "", "", XML_TYPE_INTEGER, bm->K_num_tot_sp, TRUE, Create_Fished_Species_XMLNodes, createFishedSpeciesParam);
+	
 	Parse_File(bm, fp, fileName, groupingNode, "assess_datastream", "assess_datastream", "", "", XML_TYPE_INTEGER, bm->K_num_tot_sp, TRUE, Create_Fished_Species_XMLNodes,
 			createFishedSpeciesParam);
 }

@@ -1642,12 +1642,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									bm->recruit_hdistrib[ngene][ij][sp] += newden[sp][n][k][ij] * temp_effect;
 									totad[ngene] += newden[sp][n][k][ij] * temp_effect * salt_effect * o2_effect;
 
-									/**/
+									/**
 									if(sp == bm->which_check){
 										fprintf(llogfp,"Time: %e, %s box-%d rechdistrib: %e (newden-%d in %d-%d: %e, temp_effect: %e)\n",
 											bm->dayt, FunctGroupArray[sp].groupCode, ij, bm->recruit_hdistrib[ngene][ij][sp], n, ij, k, newden[sp][n][k][ij], temp_effect);
 									}
-									 /**/
+									 **/
 								}
 							}
 						}

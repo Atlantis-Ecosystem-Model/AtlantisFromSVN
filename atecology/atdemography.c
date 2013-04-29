@@ -384,10 +384,10 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					shiftVERT[species][cohort][RN_id] = (KWRR_sp * EMBRYO[species].recruitSPden[ngene] + (VERTinfo[species][cohort][RN_id] - EMBRYO[species].IndSpawn[cohort]) * starting_num) / new_num;
 
 					/**/
-					if ((EMBRYO[species].recruitSPden[ngene] > 0) && do_debug && (bm->which_check == species)) {
+					if (do_debug && (bm->which_check == species)) {
 						//fprintf(bm->logFile, "VERTinfo[species][cohort][DEN_id] = %e\n", VERTinfo[species][cohort][DEN_id]);
 
-						fprintf(llogfp, "Time: %e, box%d %s %d shiftVERT-SN: %e, KWSR_sp: %e, recruitSPden: %e, VERTinfo-SN: %e, starting_num: %e, new_num: %e, lostden: %e\n",
+						fprintf(llogfp, "Time: %e, box%d %s ngene: %d shiftVERT-SN: %e, KWSR_sp: %e, recruitSPden: %e, VERTinfo-SN: %e, starting_num: %e, new_num: %e, lostden: %e\n",
 								bm->dayt, bm->current_box, FunctGroupArray[species].groupCode, ngene, shiftVERT[species][cohort][SN_id], KWSR_sp, EMBRYO[species].recruitSPden[ngene],
 								VERTinfo[species][cohort][SN_id], starting_num, new_num, lostden);
 					}
@@ -1969,6 +1969,12 @@ void Update_Local_dPool(MSEBoxModel *bm, int species, int cohort, double Spawned
 	int vids = FunctGroupArray[species].structNTracers[cohort];
 	int vidr = FunctGroupArray[species].resNTracers[cohort];
 	int vidd = FunctGroupArray[species].NumsTracers[cohort];
+
+	if (do_debug && (bm->which_check == species)) {
+		fprintf(llogfp, "Time: %e, %s-%d starting Pool: %e with SN: %e, RN: %e\n", bm->dayt, 
+			FunctGroupArray[species].groupCode, cohort, 
+			localWCTracers[vidd], localWCTracers[vids], localWCTracers[vidr]);
+	}
 
 	/* Update any loses due to spawning */
 	localWCTracers[vidr] -= Spawned_Matter;

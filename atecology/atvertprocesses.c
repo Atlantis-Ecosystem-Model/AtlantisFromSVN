@@ -660,6 +660,11 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 								fprintf(llogfp,"grazedfish: %e, ratio: %e, cell_vol: %e, preySN: %e, preyRN: %e\n", grazedfish, ratio, bm->cell_vol, SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id]);
 							}
 							**/
+							if(prey == bm->which_check) {
+								fprintf(llogfp,"Time: %e %s-%d, had %e: eaten by %s-%d\n",
+									bm->dayt, FunctGroupArray[prey].groupCode, preychrt, step1, FunctGroupArray[guildcase].groupCode, chrt);
+							}
+
 
 							if(bm->track_atomic_ratio == TRUE && step1 > 0){
 								Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, guildcase, chrt,  prey, preychrt, step1, habitatType);
@@ -1329,6 +1334,11 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 	*Mort = sp_Mortality + overwinter_leave - overwinter_return;  /* Returning animals would lead to negative mortality
 	 (so potential bug source if things go awry and overwintering not really happening, will need to keep an eye on this */
+
+	if(guildcase == bm->which_check) {
+		fprintf(llogfp,"Time: %e %s-%d, NUMS: %e, Mort: %e, sp_Mort: %e, leave: %e, return: %e\n",
+			bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, NUMS, (*Mort), sp_Mortality, overwinter_leave, overwinter_return);
+	}
 
 	*ReleaseNH = Mort_biomass * (1.0 - FDM_sp) + FunctGroupArray[guildcase].GrazeLive[chrt] * (1.0 - E1_sp) * (1.0 - FDG_sp) + sp_GrazePlant
 			* (1.0 - E2_sp) * (1.0 - FDG_sp) + SPgrazeDL * (1.0 - E3_sp) * (1.0 - FDGDL_sp) + SPgrazeDR * (1.0 - E4_sp) * (1.0 - FDGDR_sp) + Resp;
