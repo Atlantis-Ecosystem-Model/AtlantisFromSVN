@@ -181,7 +181,7 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int n
 
 
 	if(FunctGroupArray[sp].isFished == FALSE){
-		quit("Get_Fishing_Mortality. Shouldn't be in here for impacted only groups. Some parameters including mFC_start_age_id will be undefined.\n");
+		quit("Get_Fishing_Mortality. Group %s, Fishery %s, Shouldn't be in here for impacted only groups. Some parameters including mFC_start_age_id will be undefined.\n", FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode);
 
 	}
 	if(do_debug){
