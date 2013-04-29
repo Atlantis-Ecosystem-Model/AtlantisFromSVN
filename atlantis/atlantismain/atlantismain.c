@@ -1585,7 +1585,7 @@ FILE * initLogFile(MSEBoxModel *bm) {
 
 	bm->logFile = fp;
 
-	fprintf(fp, "#\n#Atlantis Version %s\n#\n#\n", ATLANTIS_REVISION);
+	fprintf(fp, "#\n#Atlantis2 Version %s\n#\n#\n", ATLANTIS_REVISION);
 
 	/* File title */
 	fprintf(fp, "# Log file for run of Atlantis - only ecological errors and important events are recorded here #\n");
