@@ -1151,13 +1151,13 @@ void Set_Epiben_Index(MSEBoxModel* bm, FILE *llogfp) {
 void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 
 	int ij, checkdone, sp, chrt, guild, foundchrt = -1, id;
-	int tracerIndex, cohort;
+	int cohort, tracerIndex;
 
 	/* First water column and sediment variables */
 	for (ij = 0; ij < nTrSize; ij++) {
 		id = trIndex(bm->tinfo, bm->ntracer, trnamelist[ij].name);
 
-		guild = 0;
+		guild = -1;
 
 		if (Bioflag[id]) {
 			/* Find out which group is being checked */
@@ -1176,6 +1176,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 										break;
 									}
 								} else {
+
 									if (id == FunctGroupArray[sp].totNTracers[chrt]) {
 										guild = sp;
 										foundchrt = chrt;
@@ -1187,6 +1188,20 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 										guild = sp;
 										checkdone++;
 										break;
+									}
+
+									if(bm->track_atomic_ratio == TRUE && FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
+										for(tracerIndex = 0; tracerIndex < num_atomic_id; tracerIndex++){
+											if(id == FunctGroupArray[sp].addRatioTracers[chrt][tracerIndex]) {
+												guild = sp;
+												foundchrt = chrt;
+												checkdone++;
+												break;
+											}
+										}
+										if(guild >= 0){
+											break;
+										}
 									}
 								}
 							}
@@ -1227,8 +1242,8 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 				}
 			}
 
-					//	if(verbose > 1)
-						//	fprintf(llogfp, "Doing %s -> %s has Activeflag %d (id %d)\n", trnamelist[ij].name, FunctGroupArray[guild].groupCode, Activeflag[id], id);
+			//if(verbose > 1)
+				//fprintf(llogfp, "Doing %s -> %s(%d) has Activeflag %d (id %d)\n", trnamelist[ij].name, FunctGroupArray[guild].groupCode, guild, Activeflag[id], id);
 		}
 	}
 
@@ -1252,19 +1267,18 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 					if(guild >=0)
 						break;
 
-					if(bm->track_atomic_ratio == TRUE){
+					if(bm->track_atomic_ratio == TRUE && FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
 						for(tracerIndex = 0; tracerIndex < num_atomic_id; tracerIndex++){
 							if(id == FunctGroupArray[sp].addRatioTracers[0][tracerIndex]) {
 								guild = sp;
 								break;
 							}
 						}
-						if(guild != -1)
+						if(guild >=0)
 							break;
 					}
 				}
 			}
-
 
 
 			if (guild == -1) {
