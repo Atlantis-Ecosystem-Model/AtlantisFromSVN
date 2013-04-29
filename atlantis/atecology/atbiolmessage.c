@@ -84,6 +84,9 @@
 #include <math.h>
 #include <atecology.h>
 
+
+//#define PRINT_AGE_STRUCTURED 1
+
 static char *HABITAT_NAMES[] =
 	{ "WC", "SED", "EPIBENTHIC" };
 /*
@@ -812,7 +815,10 @@ static void Write_Biomass(MSEBoxModel *bm) {
 static FILE * Init_VirginBiom_File(MSEBoxModel *bm) {
 	FILE *fid;
 	char fname[BMSLEN];
-	int sp;//, n;
+	int sp;
+#ifdef PRINT_AGE_STRUCTURED
+	int n;
+#endif
 
 	/** Create filename **/
 	sprintf(fname, "%sBiomIndx.txt", bm->startfname);
@@ -831,7 +837,23 @@ static FILE * Init_VirginBiom_File(MSEBoxModel *bm) {
 
 		if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (FunctGroupArray[sp].isDetritus == TRUE
 				|| (FunctGroupArray[sp].isDetritus == FALSE && (int) (FunctGroupArray[sp].speciesParams[flag_id]))))) {
+			if(sp < bm->K_num_tot_sp ){
+#ifdef PRINT_AGE_STRUCTURED
+				if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+					for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+						fprintf(fid, " %s-%d", FunctGroupArray[sp].groupCode, n);
+					}
+				}else{
+					fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
+				}
+#else
+					fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
+
+#endif
+
+			}else{
 				fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
+			}
 		}
 	}
 	/* Relative values */
@@ -858,7 +880,12 @@ static FILE * Init_VirginBiom_File(MSEBoxModel *bm) {
  *
  */
 static void Write_VirginBiomass(FILE *fid, MSEBoxModel *bm) {
-	int sp;//, n;
+	int sp;
+
+#ifdef PRINT_AGE_STRUCTURED
+	int n;
+#endif
+
 
 	if (verbose > 1)
 		fprintf(stderr, "Write total biomass information\n");
@@ -873,7 +900,24 @@ static void Write_VirginBiomass(FILE *fid, MSEBoxModel *bm) {
 	for (sp = 0; sp < bm->K_num_tot_sp + 1; sp++) {
 		if (sp == bm->K_num_tot_sp || (sp < bm->K_num_tot_sp && (FunctGroupArray[sp].isDetritus == TRUE
 				|| (FunctGroupArray[sp].isDetritus == FALSE && (int) (FunctGroupArray[sp].speciesParams[flag_id]))))) {
+			if(sp < bm->K_num_tot_sp ){
+#ifdef PRINT_AGE_STRUCTURED
+
+				if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS){
+					for(n = 0; n < FunctGroupArray[sp].numCohorts; n++){
+						fprintf(fid, " %f", bm->totagepop[sp][n] * bm->X_CN * mg_2_tonne);
+					}
+				}else{
+					fprintf(fid, " %f", bm->totfishpop[sp] * bm->X_CN * mg_2_tonne);
+				}
+#else
+					fprintf(fid, " %f", bm->totfishpop[sp] * bm->X_CN * mg_2_tonne);
+
+#endif
+
+			}else{
 				fprintf(fid, " %f", bm->totfishpop[sp] * bm->X_CN * mg_2_tonne);
+			}
 		}
 	}
 
