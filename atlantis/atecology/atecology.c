@@ -2290,10 +2290,11 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 		}
 	}
 
+	/*
 	if(bm->track_atomic_ratio){
 		Calculate_Phosphorus(bm, boxLayerInfo, EPIFAUNA);
 		Calculate_Carbon(bm, boxLayerInfo, EPIFAUNA);
-	}
+	}*/
 
 	/*******************************************************************************************
 	 Reconcile global consumption for adaptive timestep
