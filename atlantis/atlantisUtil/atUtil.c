@@ -220,7 +220,7 @@ int Util_Get_Fishery_Index(MSEBoxModel *bm, char *strPtr) {
 	//}
 
 	if (returnValue == -1)
-		quit("Util_Get_Fishery_Name - fishery code %s not recognised", strPtr);
+		quit("Util_Get_Fishery_Name - fishery code '%s' not recognised", strPtr);
 
 	return returnValue;
 }
