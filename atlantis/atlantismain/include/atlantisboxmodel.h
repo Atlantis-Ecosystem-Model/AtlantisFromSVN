@@ -3196,6 +3196,8 @@ typedef struct {
 	int flag_macro_model; /**< FLag indicates which macrophyte model to use */
 	int flagOverwinter; /**< Flag whether have overwintering zooplankton or not */
 
+	int flag_fine_ontogenetic_diets; /**< Flag whether want finely detailed onotgenetic diets or not */
+
 	/** Additional tracer information */
 	int track_atomic_ratio;
 	AtomicRatioStructure *atomicRatioInfo;

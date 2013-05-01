@@ -2718,13 +2718,15 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 					//						fprintf(bm->logFile, "before spPreyAvail %s %d %s = %e\n", FunctGroupArray[predatorGuildID].groupCode, cohort, FunctGroupArray[preyGuildID].groupCode,
 					//								prey_avail);
 
-					/* get vertebrate age structured prey availability terms */
-					if (sppred_id && (FunctGroupArray[preyGuildID].groupType == LG_ZOO || FunctGroupArray[preyGuildID].groupType == MED_ZOO || FunctGroupArray[preyGuildID].groupType == LG_INF
-							|| FunctGroupArray[preyGuildID].groupType == SED_EP_FF || FunctGroupArray[preyGuildID].groupType == SED_EP_OTHER
-							|| FunctGroupArray[preyGuildID].groupType == MOB_EP_OTHER)) {
-						/* Only use ontogenetic shift if possible link identified in general array */
-						if (prey_avail > 0 && FunctGroupArray[preyGuildID].speciesParams[p_split_id] == 0)
-							prey_avail = bm->pSPageeat[predatorGuildID][cohort][preyGuildID];
+					if(bm->flag_fine_ontogenetic_diets){
+						/* get vertebrate age structured prey availability terms */
+						if (sppred_id && (FunctGroupArray[preyGuildID].groupType == LG_ZOO || FunctGroupArray[preyGuildID].groupType == MED_ZOO || FunctGroupArray[preyGuildID].groupType == LG_INF
+								|| FunctGroupArray[preyGuildID].groupType == SED_EP_FF || FunctGroupArray[preyGuildID].groupType == SED_EP_OTHER
+								|| FunctGroupArray[preyGuildID].groupType == MOB_EP_OTHER)) {
+							/* Only use ontogenetic shift if possible link identified in general array */
+							if (prey_avail > 0 && FunctGroupArray[preyGuildID].speciesParams[p_split_id] == 0)
+								prey_avail = bm->pSPageeat[predatorGuildID][cohort][preyGuildID];
+						}
 					}
 
 					spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat] = prey_avail;

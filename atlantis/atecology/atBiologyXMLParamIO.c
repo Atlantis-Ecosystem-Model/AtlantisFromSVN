@@ -550,6 +550,7 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->flagsenesce = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagsenesce");
 	bm->flagtsforcerecruit = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagtsforcerecruit");
 	bm->flag_macro_model = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_macro_model");
+	bm->flag_fine_ontogenetic_diets = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_fine_ontogenetic_diets");
 
 	/* Check that the flag_macro-model value is ok*/
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
@@ -1735,16 +1736,21 @@ static void Read_Age_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 						== LG_INF || FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType == SED_EP_OTHER
 						|| FunctGroupArray[guild].groupType == MOB_EP_OTHER) {
 
-					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, specieNode, proportion_check, FunctGroupArray[guild].groupCode,
-							&values, FunctGroupArray[vertGuild].numCohorts) == FALSE) {
-						quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,
-								FunctGroupArray[guild].groupCode, fileName);
+					if(bm->flag_fine_ontogenetic_diets){
+						if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, specieNode, proportion_check, FunctGroupArray[guild].groupCode,
+								&values, FunctGroupArray[vertGuild].numCohorts) == FALSE) {
+							quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,
+									FunctGroupArray[guild].groupCode, fileName);
+						}
+
+						for (b = 0; b < FunctGroupArray[vertGuild].numCohorts; b++)
+							bm->pSPageeat[vertGuild][b][guild] = values[b];
+
+						free(values);
+					} else {
+						for (b = 0; b < FunctGroupArray[vertGuild].numCohorts; b++)
+							bm->pSPageeat[vertGuild][b][guild] = 0.0;
 					}
-
-					for (b = 0; b < FunctGroupArray[vertGuild].numCohorts; b++)
-						bm->pSPageeat[vertGuild][b][guild] = values[b];
-
-					free(values);
 				}
 			}
 		}
