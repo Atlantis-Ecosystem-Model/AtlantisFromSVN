@@ -389,6 +389,13 @@ void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 
 				Si_Flux += (FunctGroupArray[guild].lysis[0]
 										+ FunctGroupArray[guild].preyEaten[0][habitatType]);
+
+				if(!_finite(Si_Flux)){
+					printf("FunctGroupArray[%s].lysis[0] = %e\n", FunctGroupArray[guild].groupCode, FunctGroupArray[guild].lysis[0]);
+					printf("FunctGroupArray[guild].preyEaten[0][habitatType]= %Le\n", FunctGroupArray[guild].preyEaten[0][habitatType]);
+					quit("Detrital_Silica_ROC. Si_flux is infinite.\n");
+
+				}
 			}
 		}
 		boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex] = Si_Flux * X_SiN - r_DSi * DSi;
