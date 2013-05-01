@@ -447,6 +447,11 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					FunctGroupArray[guild].groupType == SM_INF) {
 				FunctGroupArray[guild].isMicroFauna = TRUE;
 			}
+
+			/* Add in a check to make sure that Dinaflag groups are also predators. Otherwise spit a warning */
+			if(FunctGroupArray[guild].groupType == DINOFLAG && FunctGroupArray[guild].isPredator == FALSE){
+				warn("You have created a DINOFLAG group %s that isn't a predator. The Assimilation efficiency for this group will not be read in\n", FunctGroupArray[guild].groupCode);
+			}
 		}
 
 		if(FunctGroupArray[guild].isBacteria == TRUE || FunctGroupArray[guild].isPredator == TRUE )
