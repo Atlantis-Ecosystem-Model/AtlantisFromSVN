@@ -986,6 +986,11 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 							bm->calcTrackedMort[prey][preychrt][preystock][ongoingM2_id] += (step1 * FunctGroupArray[prey].speciesParams[Mdt_id]);
 							bm->calcTrackedPredMort[prey][preychrt][preystock][guildcase][ongoing_id] += (step1 * FunctGroupArray[prey].speciesParams[Mdt_id]);
 
+							if(prey == bm->which_check) {
+								fprintf(llogfp,"Time: %e %s-%d, had %e: eaten by %s-%d\n",
+									bm->dayt, FunctGroupArray[prey].groupCode, preychrt, step1, FunctGroupArray[guildcase].groupCode, chrt);
+							}
+
 
 							if(bm->track_atomic_ratio == TRUE && step1 > 0){
 								Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, guildcase, chrt,  prey, preychrt, step1, habitatType);
@@ -1644,6 +1649,11 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 	*Mort = sp_Mortality + overwinter_leave - overwinter_return;  /* Returning animals would lead to negative mortality
 	 (so potential bug source if things go awry and overwintering not really happening, will need to keep an eye on this */
+
+	if(guildcase == bm->which_check) {
+		fprintf(llogfp,"Time: %e %s-%d, NUMS: %e, Mort: %e, sp_Mort: %e, leave: %e, return: %e\n",
+			bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, NUMS, (*Mort), sp_Mortality, overwinter_leave, overwinter_return);
+	}
 
 	*ReleaseNH = Mort_biomass * (1.0 - FDM_sp) + FunctGroupArray[guildcase].GrazeLive[chrt] * (1.0 - E1_sp) * (1.0 - FDG_sp) + sp_GrazePlant
 			* (1.0 - E2_sp) * (1.0 - FDG_sp) + SPgrazeDL * (1.0 - E3_sp) * (1.0 - FDGDL_sp) + SPgrazeDR * (1.0 - E4_sp) * (1.0 - FDGDR_sp) + Resp;
@@ -2819,11 +2829,10 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 				shiftVERT[species][cohort][RN_id] = (KWRR_sp * recruitSPden + (VERTinfo[species][cohort][RN_id] - IndSpawn[cohort]) * starting_num) / new_num;
 
 				/**/
-				if ((recruitSPden > 0) && do_debug && (bm->which_check == species)) {
+				if (do_debug && (bm->which_check == species)) {
 					//fprintf(bm->logFile, "VERTinfo[species][cohort][DEN_id] = %e\n", VERTinfo[species][cohort][DEN_id]);
 
-					fprintf(
-							llogfp,
+					fprintf(llogfp,
 							"Time: %e, box%d %s shiftVERT-SN: %e, KWSR_sp: %e, recruitSPden: %e, VERTinfo-SN: %e, starting_num: %e, new_num: %e, lostden: %e\n",
 							bm->dayt, bm->current_box, FunctGroupArray[species].groupCode, shiftVERT[species][cohort][SN_id], KWSR_sp, recruitSPden,
 							VERTinfo[species][cohort][SN_id], starting_num, new_num, lostden);
@@ -2851,6 +2860,12 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					vids = FunctGroupArray[species].structNTracers[i];
 					vidr = FunctGroupArray[species].resNTracers[i];
 					vidd = FunctGroupArray[species].NumsTracers[i];
+
+					if (do_debug && (bm->which_check == species)) {
+						fprintf(llogfp, "Time: %e, %s-%d starting Pool: %e with SN: %e, RN: %e\n", bm->dayt, FunctGroupArray[species].groupCode, i, 
+							localWCTracers[vidd], localWCTracers[vids], localWCTracers[vidr]);
+					}
+
 
 					/* Update any loses due to spawning */
 					localWCTracers[vidr] -= IndSpawn[i];
@@ -2884,7 +2899,8 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						/**/
 					}
 					if (do_debug && (bm->which_check == species)) {
-						fprintf(llogfp, "Time: %e, %s-%d newPool: %e\n", bm->dayt, FunctGroupArray[species].groupCode, i, localWCTracers[vidd]);
+						fprintf(llogfp, "Time: %e, %s-%d newPool: %e with SN: %e, RN: %e\n", bm->dayt, 
+							FunctGroupArray[species].groupCode, i, localWCTracers[vidd], localWCTracers[vids], localWCTracers[vidr]);
 					}
 				}
 

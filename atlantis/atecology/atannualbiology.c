@@ -216,9 +216,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					}
 
 					FunctGroupArray[sp].SpawnNow[cohort] = Time_Spawn_sp + VarTime1;
-					if (FunctGroupArray[sp].SpawnNow[cohort] < 0)
-						FunctGroupArray[sp].SpawnNow[cohort] = Time_Spawn_sp + VarTime1;	/* do nothing */
-					else if (FunctGroupArray[sp].SpawnNow[cohort] <= 2)
+					if (FunctGroupArray[sp].SpawnNow[cohort] < 2)
 						FunctGroupArray[sp].SpawnNow[cohort] = 2;
 					else if (FunctGroupArray[sp].SpawnNow[cohort] >= 364)
 						FunctGroupArray[sp].SpawnNow[cohort] = 363;
@@ -226,10 +224,8 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					/* Use same random variation so "simultaneous" aging and spawning
 					 don't get out of step (which is a problem for biomass pool groups */
 					FunctGroupArray[sp].AgeNow[cohort] = Time_Age_sp + VarTime1;
-					if (FunctGroupArray[sp].AgeNow[cohort] < 0)
-						FunctGroupArray[sp].AgeNow[cohort] = Time_Age_sp + VarTime1;	/* do nothing */
-					else if (FunctGroupArray[sp].AgeNow[cohort] <= 2)
-						FunctGroupArray[sp].AgeNow[cohort] = 2;
+					if (FunctGroupArray[sp].AgeNow[cohort] < 1)
+						FunctGroupArray[sp].AgeNow[cohort] = 1;
 					else if (FunctGroupArray[sp].AgeNow[cohort] >= 364)
 						FunctGroupArray[sp].AgeNow[cohort] = 363;
 
@@ -237,10 +233,10 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					for (migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++)
 						Calculate_Migration_Dates(bm, llogfp, sp, cohort, migrationID, do_debug);
 
-					if (do_debug && (sp == bm->which_check)) {
+					//if (do_debug && (sp == bm->which_check)) {
 						fprintf(llogfp, "%s-%d SpawnNow = %d, AgeNow = %d\n", FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].SpawnNow[cohort],
 								FunctGroupArray[sp].AgeNow[cohort]);
-					}
+					//}
 
 				}
 				break;
@@ -360,7 +356,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	}
 	/* Find spawning date */
 	Spawn_Now[sp] = Time_Spawn_sp + VarTime1;
-	if (Spawn_Now[sp] <= 2)
+	if (Spawn_Now[sp] < 2)
 		Spawn_Now[sp] = 2;
 	else if (Spawn_Now[sp] >= 364)
 		Spawn_Now[sp] = 363;
@@ -369,11 +365,6 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	if (!first_year) // If not the first year of the run then take on previous values
 		StartDayOld[sp] = StartDay[sp];
 	StartDay[sp] = Spawn_Now[sp] + Recruit_Time_sp + VarTime2;
-
-	if (bm->debug == debug_recruit) {
-		fprintf(llogfp, "%s StartDay: %d, SpawnNow: %d, RecTime: %d, VarTime: %d\n", FunctGroupArray[sp].groupCode, StartDay[sp], Spawn_Now[sp],
-				Recruit_Time_sp, VarTime2);
-	}
 
 	if (StartDay[sp] < Spawn_Now[sp])
 		StartDay[sp] = Spawn_Now[sp];
@@ -413,8 +404,14 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	if (StartDay[sp] > 364)
 		StartDay[sp] -= 364;
 
-	if (StartDay[sp] < 0)
-		StartDay[sp] = 0;
+	if (StartDay[sp] < 1)
+		StartDay[sp] = 1;
+
+//	if (bm->debug == debug_recruit) {
+	if (do_debug && (bm->which_check == sp)) {
+		fprintf(llogfp, "%s StartDay: %d, SpawnNow: %d, RecTime: %d, VarTime: %d\n", FunctGroupArray[sp].groupCode, StartDay[sp], Spawn_Now[sp],
+				Recruit_Time_sp, VarTime2);
+	}
 
 	if (first_year) // If the first year of the run set to current values
 		StartDayOld[sp] = StartDay[sp];
@@ -587,9 +584,9 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 
 	/* Calibration helper messages */
 	if (do_debug && (bm->which_check == sp)) {
-		fprintf(llogfp, "%s StartDay: %d, StartDayOld: %d, RecruitPeriod: %d, RecruitPeriodOld: %d, EndDay: %d, EndDayOld: %d, Wrap: %d, WrapOld: %d, Age_now: %d\n",
+		fprintf(llogfp, "%s StartDay: %d, StartDayOld: %d, RecruitPeriod: %d, RecruitPeriodOld: %d, EndDay: %d, EndDayOld: %d, Wrap: %d, WrapOld: %d, Age_now: %d, Spawn_Now: %d\n",
 				FunctGroupArray[sp].groupCode, StartDay[sp], StartDayOld[sp], RecruitPeriod[sp], RecruitPeriodOld[sp], EndDay[sp], EndDayOld[sp], Wrap[sp],
-				WrapOld[sp], Age_Now[sp]);
+				WrapOld[sp], Age_Now[sp], Spawn_Now[sp]);
 		for (stock_id = 0; stock_id < bm->K_num_stocks_per_sp; stock_id++) {
 			fprintf(llogfp, "%s stock: %d VERTembryo: %e VERTembryoOld: %e\n", FunctGroupArray[sp].groupCode, stock_id, VERTembryo[sp][stock_id],
 					VERTembryoOld[sp][stock_id]);

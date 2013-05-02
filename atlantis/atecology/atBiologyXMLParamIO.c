@@ -229,7 +229,7 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 						FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
 								cohortSpeciesParamStructArray);
 					} else if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
-						/* We need to read in the array of values and then store then in the cohort slots*/
+						/* We need to read in the array of values and then store then in the cohort slots */
 						if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
 								FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
 							quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
@@ -2045,10 +2045,12 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	Read_Vertebrate_Food_Avail(bm, fileName, attributeGroupNode);
 	Read_Invertebrate_Food_Avail(bm, fileName, attributeGroupNode);
 
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, age_structured_prey_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, p_split_id);
+	if(bm->flag_fine_ontogenetic_diets){
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, age_structured_prey_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, p_split_id);
+		Read_Age_Diet_Avail_XML(bm, fileName, attributeGroupNode);
+	}
 
-	Read_Age_Diet_Avail_XML(bm, fileName, attributeGroupNode);
 	if(bm->flag_macro_model){
 		Read_Seagrass_Diet_Avail_XML(bm, fileName, attributeGroupNode);
 	}
