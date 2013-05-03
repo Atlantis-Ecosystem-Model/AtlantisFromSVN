@@ -552,6 +552,8 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->flag_macro_model = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_macro_model");
 	bm->flag_fine_ontogenetic_diets = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_fine_ontogenetic_diets");
 
+	printf("flag_fine_ontogenetic_diets: %d loaded\n", bm->flag_fine_ontogenetic_diets);
+
 	/* Check that the flag_macro-model value is ok*/
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].groupType == SEAGRASS && FunctGroupArray[sp].numCohorts > 1){

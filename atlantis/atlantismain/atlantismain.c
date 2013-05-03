@@ -1378,9 +1378,10 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	int i, b, nyr, nid, totfluxout, nreg;
 	//int numRunYears = ceil(bm->tstop / 86400) / 365.0 + 1;
 
+	printf("flag_fine_ontogenetic_diets: %d initarray\n", bm->flag_fine_ontogenetic_diets);
+
 	/* Initialise MSEBoxModel arrays */
-	if(bm->flag_fine_ontogenetic_diets)
-		bm->pSPageeat = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+	bm->pSPageeat = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 	bm->pSPFCeat = Util_Alloc_Init_4D_Double(2, 2, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
 	bm->pSPVERTeat = Util_Alloc_Init_4D_Double(2, 2, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
 	bm->pFLEET = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
