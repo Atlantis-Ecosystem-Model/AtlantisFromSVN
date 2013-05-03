@@ -256,10 +256,19 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_String(convertedXMLFileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "Name", FunctGroupArray[groupIndex].name);
 			Util_XML_Get_Value_String(convertedXMLFileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "LongName", FunctGroupArray[groupIndex].fullName);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumCohorts", &FunctGroupArray[groupIndex].numCohorts);
-			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumStages", &FunctGroupArray[groupIndex].numStages);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumGeneTypes", &FunctGroupArray[groupIndex].numGeneTypes);
+			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumStages", &FunctGroupArray[groupIndex].numStages);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumSpawns", &FunctGroupArray[groupIndex].numSpawns);
 			
+			if(FunctGroupArray[groupIndex].numCohorts < 1)
+				quit("%s has less than one cohort - which is not possible, please set to 1 or more (in the groups.csv file)\n", FunctGroupArray[groupIndex].groupCode);
+			if(FunctGroupArray[groupIndex].numGeneTypes < 1)
+				quit("%s has less than one genetype - which is not possible, please set to 1 or more (in the groups.csv file)\n", FunctGroupArray[groupIndex].groupCode);
+			if(FunctGroupArray[groupIndex].numStages < 1)
+				quit("%s has less than one stage - which is not possible, please set to 1 or more (in the groups.csv file)\n", FunctGroupArray[groupIndex].groupCode);
+
+			printf("Loaded %s with numCohorts: %d, numGeneTypes: %d, numStages: %d, numSpawns: %d\n", FunctGroupArray[groupIndex].groupCode, FunctGroupArray[groupIndex].numCohorts, FunctGroupArray[groupIndex].numGeneTypes, FunctGroupArray[groupIndex].numStages, FunctGroupArray[groupIndex].numSpawns);
+
 			/* See if this is the max number of cohorts so far */
 			bm->K_num_max_cohort = max(bm->K_num_max_cohort, FunctGroupArray[groupIndex].numCohorts );
 			bm->K_num_max_genetypes = max(bm->K_num_max_genetypes, FunctGroupArray[groupIndex].numGeneTypes );

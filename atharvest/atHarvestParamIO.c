@@ -148,7 +148,7 @@ void readFisheryAgeDistrubutionXML(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 				}
 
 				for (fisheryIndex = 0; fisheryIndex < bm->K_num_fisheries; fisheryIndex++){
-					// Note using "* FunctGroupArray[guild].numGeneTypes" here as harvest code refers back to age classes only for this parameter 
+					// Not using "* FunctGroupArray[guild].numGeneTypes" here as harvest code refers back to age classes only for this parameter 
 					for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
 						arrayPtr[fisheryIndex][guild][cohort] = values[cohort];
 					}
@@ -234,7 +234,7 @@ void readAgeGroupConstantDiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodeP
 				quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
 			}
 
-			// Note using "* FunctGroupArray[guild].numGeneTypes" here as harvest code refers back to age classes only for this parameter 
+			// Not using "* FunctGroupArray[guild].numGeneTypes" here as harvest code refers back to age classes only for this parameter 
 			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
 				for (b = 0; b < bm->K_num_fisheries; b++) {
 					if (bm->SP_FISHERYprms[guild][b][FC_case_id] == 0 && isA == 0) {
@@ -255,7 +255,7 @@ void readAgeGroupConstantDiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodeP
 					quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, FunctGroupArray[guild].groupCode, fileName);
 				}
 
-			// Note using "* FunctGroupArray[guild].numGeneTypes" here as harvest code refers back to age classes only for this parameter 
+			// Not using "* FunctGroupArray[guild].numGeneTypes" here as harvest code refers back to age classes only for this parameter 
 				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
 					for (b = 0; b < bm->K_num_fisheries; b++) {
 						FFCDR[guild][b][cohort] = values[cohort];

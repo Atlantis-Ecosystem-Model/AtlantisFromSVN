@@ -536,6 +536,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			bm->K_num_reg = bm->K_num_stocks_per_sp;
 	}
 
+
 	/* Setup memory for arrays ***********************************************************/
 	printf("Create biological arrays\n");
 
@@ -1193,7 +1194,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].habitatType == EPIFAUNA){// && FunctGroupArray[sp].speciesParams[flag_id] == TRUE) {
 
-					for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+					for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
 						if (id == FunctGroupArray[sp].totNTracers[cohort]) {
 							guild = sp;
 							break;
