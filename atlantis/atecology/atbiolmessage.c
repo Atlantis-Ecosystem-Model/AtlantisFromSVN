@@ -75,6 +75,9 @@
 
  14-05-2012 Beth Fulton
  Added stuff for Savina seagrass model - including totagepop so can get age structured overall output
+
+ 06-05-2013 Bec Gorton
+ Added the Check_Layer_Initial_Biomass function so we can warn people if they have biomass in layers that are not really valid.
  */
 
 /*  Open library routines */
@@ -425,6 +428,85 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 					}
 				}
+			}
+		}
+	}
+}
+
+/**
+ * Check that the group biomass in each box layer is valid.
+ *
+ * Will loop over each group and check that there is no biomass outside of the box layers that are
+ * valid. If biomass is found a warning will be printed to stderr with an additional \n so it stands out.
+ *
+ *
+ */
+void Check_Layer_Initial_Biomass(MSEBoxModel *bm){
+
+	int b, k, sp, n, sn, rn, den, pid;
+	double biomass;
+
+
+	/* Check for each group */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if(FunctGroupArray[sp].speciesParams[flag_id]){
+			switch (FunctGroupArray[sp].groupAgeType) {
+			case AGE_STRUCTURED:
+
+				for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+					sn = FunctGroupArray[sp].structNTracers[n];
+					rn = FunctGroupArray[sp].resNTracers[n];
+					den = FunctGroupArray[sp].NumsTracers[n];
+
+					for (b = 0; b < bm->nbox; b++) {
+						/* Check to see if we have biomass in layers that are not active */
+						for (k = bm->boxes[b].nz; k < bm->wcnz; k++) {
+							biomass = (bm->boxes[b].tr[k][sn] + bm->boxes[b].tr[k][rn]) * bm->boxes[b].tr[k][den] * FunctGroupArray[sp].habitatCoeffs[WC];
+
+							if(biomass != 0){
+								fprintf(stderr, "WARN: Data for group %s, cohort %d in box %d, layer %d in your initial conditions file. There are only %d layers in this box. Please check and updated your initial conditions file.\n\n",
+									FunctGroupArray[sp].groupCode, n, b, k, bm->boxes[b].nz);
+							}
+						}
+					}
+				}
+				break;
+			case AGE_STRUCTURED_BIOMASS:
+				if (FunctGroupArray[sp].groupType != REF_DET && FunctGroupArray[sp].groupType != LAB_DET) {
+					for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
+
+						pid = FunctGroupArray[sp].totNTracers[n];
+						for (b = 0; b < bm->nbox; b++) {
+							/* Check to see if we have biomass in layers that are not active */
+							for (k = bm->boxes[b].nz; k < bm->wcnz; k++) {
+								biomass = bm->boxes[b].tr[k][pid] * bm->boxes[b].dz[k] * bm->boxes[b].area * FunctGroupArray[sp].habitatCoeffs[WC];
+
+								if(biomass != 0){
+									fprintf(stderr, "WARN: Data for group %s, cohort %d in box %d, layer %d in your initial conditions file. There are only %d layers in this box. Please check and updated your initial conditions file.\n\n",
+										FunctGroupArray[sp].groupCode, n, b, k, bm->boxes[b].nz);
+								}
+							}
+						}
+					}
+				}
+				break;
+			case BIOMASS:
+				if (FunctGroupArray[sp].groupType != REF_DET && FunctGroupArray[sp].groupType != LAB_DET) {
+
+					pid = FunctGroupArray[sp].totNTracers[n];
+					for (b = 0; b < bm->nbox; b++) {
+						/* Check to see if we have biomass in layers that are not active */
+						for (k = bm->boxes[b].nz; k < bm->wcnz; k++) {
+							biomass = bm->boxes[b].tr[k][pid] * bm->boxes[b].dz[k] * bm->boxes[b].area * FunctGroupArray[sp].habitatCoeffs[WC];
+
+							if(biomass != 0){
+								fprintf(stderr, "WARN: Data for group %s in box %d, layer %d in your initial conditions file. There are only %d layers in this box. Please check and updated your initial conditions file.\n\n",
+									FunctGroupArray[sp].groupCode,  b, k, bm->boxes[b].nz);
+							}
+						}
+					}
+				}
+				break;
 			}
 		}
 	}

@@ -999,6 +999,9 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	bm->predayt = -2.0;
 	bm->DofW = 6; /* So that newweek flag tripped for first step of run */
 
+	/* Check the initial biomass */
+	Check_Layer_Initial_Biomass(bm);
+
 	/* Open the output files */
 	Open_Ecology_Output_Files(bm);
 

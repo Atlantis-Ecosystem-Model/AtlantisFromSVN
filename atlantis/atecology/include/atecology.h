@@ -364,4 +364,5 @@ void 	Setup_Size_Change_Indicies(MSEBoxModel *bm) ;
 void 	Setup_Change_Indicies(MSEBoxModel *bm, TimeSeries *ts, int index);
 double  Get_Biomass_Correction(MSEBoxModel *bm, int sp, HABITAT_TYPES habitatType);
 double *getTracerArray(BoxLayerValues *boxLayerInfo, int habitatType) ;
+void 	Check_Layer_Initial_Biomass(MSEBoxModel *bm);
 
