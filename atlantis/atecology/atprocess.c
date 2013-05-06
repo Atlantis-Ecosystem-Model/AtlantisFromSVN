@@ -728,6 +728,15 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 					DIET_check[sp_id][i][habitat] = 1;
 				}
 			}
+
+			/* Add in a check to make sure things are still in control */
+			for (habitat = wc_id; habitat <= epi_id; habitat++) {
+				if(!_finite(spGRAZEinfo[i][habitat] )){
+					printf("In Eat for group %s, cohort %d. Amount of %s eaten is infinite\n", FunctGroupArray[sp_id].groupCode, cohort,
+						FunctGroupArray[i].groupCode);
+					quit("");
+				}
+			}
 		}
 	}
 
@@ -1083,10 +1092,15 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	bm->calcTrackedMort[sp_id][0][0][ongoingM1_id] += (FunctGroupArray[sp_id].mortality[0] * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
 
 	/* For dinoflagellates calculate maximum growth rate possible if nutrients non-limiting */
-	if (FunctGroupArray[sp_id].groupType == DINOFLAG)
-		FunctGroupArray[sp_id].maxPhagotrophy = sp_biom * (mum / E_sp) * hI_sp * (1.0 - hN_sp);
-	else
+	if (FunctGroupArray[sp_id].groupType == DINOFLAG){
+		if(E_sp > 0)
+			FunctGroupArray[sp_id].maxPhagotrophy = sp_biom * (mum / E_sp) * hI_sp * (1.0 - hN_sp);
+		else
+			FunctGroupArray[sp_id].maxPhagotrophy = 0.0;
+	}
+	else{
 		FunctGroupArray[sp_id].maxPhagotrophy = 0.0;
+	}
 
 	/**
 	 if(bm->debug && ((bm->debug > debug_stock) && (sp_id == bm->which_check))){
