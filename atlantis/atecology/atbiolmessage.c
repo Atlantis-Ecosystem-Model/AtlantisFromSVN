@@ -493,7 +493,7 @@ void Check_Layer_Initial_Biomass(MSEBoxModel *bm){
 			case BIOMASS:
 				if (FunctGroupArray[sp].groupType != REF_DET && FunctGroupArray[sp].groupType != LAB_DET) {
 
-					pid = FunctGroupArray[sp].totNTracers[n];
+					pid = FunctGroupArray[sp].totNTracers[0];
 					for (b = 0; b < bm->nbox; b++) {
 						/* Check to see if we have biomass in layers that are not active */
 						for (k = bm->boxes[b].nz; k < bm->wcnz; k++) {
