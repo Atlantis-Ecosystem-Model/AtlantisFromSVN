@@ -2599,7 +2599,7 @@ int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp) {
  */
 
 void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****currentden, int enviro_depend, int day_part, int cohort){
-	int layerk, diffdeep, k, tracker_id, store_id;
+	int layerk, diffdeep, k, tracker_id;
 	int flagdem = (int) (FunctGroupArray[species].speciesParams[flagdem_id]);
 	int maxdeep = bm->wcnz;
 	double sumnzj1, sumnza1, sumnzj2, sumnza2, current_enviro;
@@ -2608,16 +2608,20 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****
 	double min_salt_sp = FunctGroupArray[species].speciesParams[min_move_salt_id];
 	double max_salt_sp = FunctGroupArray[species].speciesParams[max_move_salt_id];
 	double min_O2_sp = FunctGroupArray[species].speciesParams[min_O2_id];
-	int totaldeep, age_mat, first_id, second_id;
+	int totaldeep, first_id, second_id, stage;
+	int age_mat = (int) (FunctGroupArray[species].speciesParams[age_mat_id]);
+
+	if(cohort < age_mat)
+		stage = juv_id;
+	else
+		stage = adult_id;
 
 	if(cohort <= -1){
 		// Doing adults and juveniles in bulk
 		tracker_id = adult_id;
-		store_id = adult_id;
 	} else {
 		// Doing a specific cohort
-		tracker_id = cohort;
-		store_id = 0;
+		tracker_id = stage;
 	}
 
 	/* Load in overwintering or normal vertical distributions */
@@ -2628,11 +2632,10 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****
 
 			if (FunctGroupArray[species].speciesParams[overwintering_id] > 0) {
 				step1distrib[k][juv_id] = FunctGroupArray[species].distrib_OVERWINTER[k][juv_id];
-				step1distrib[k][store_id] = FunctGroupArray[species].distrib_OVERWINTER[k][tracker_id];
+				step1distrib[k][tracker_id] = FunctGroupArray[species].distrib_OVERWINTER[k][tracker_id];
 			}
 		}
 	} else {
-		age_mat = (int) (FunctGroupArray[species].speciesParams[age_mat_id]);
 		if(cohort < age_mat){
 			first_id = cohort;
 			second_id = age_mat;
@@ -2670,8 +2673,8 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****
 			} else {
 				// Doing a specific cohort - done under tracker id and store_id
 			}
-			sumnza1 += step1distrib[layerk][store_id];
-			sumnza2 += step1distrib[k][store_id];
+			sumnza1 += step1distrib[layerk][tracker_id];
+			sumnza2 += step1distrib[k][tracker_id];
 
 		}
 
@@ -2702,33 +2705,33 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****
 		}
 		if (sumnza1 < sumnza2) {
 			for (k = 0; k < bm->boxes[ij].nz; k++) {
-				tempdistrib[k][store_id] = step1distrib[k][store_id] / sumnza2;
+				tempdistrib[k][tracker_id] = step1distrib[k][tracker_id] / sumnza2;
 			}
 		} else if (!sumnza1) {
 			for (k = 0; k < bm->boxes[ij].nz; k++) {
-				tempdistrib[k][store_id] = 0;
+				tempdistrib[k][tracker_id] = 0;
 			}
 
 			if (!flagdem) {
 				/* If pelagic */
 				k = bm->boxes[ij].nz - 1;
-				tempdistrib[k][store_id] = 1;
+				tempdistrib[k][tracker_id] = 1;
 			} else {
 				/* If demersal */
 				k = 0;
-				tempdistrib[k][store_id] = 1;
+				tempdistrib[k][tracker_id] = 1;
 			}
 		} else {
 			for (k = 0; k < bm->boxes[ij].nz; k++) {
 				layerk = k + diffdeep;
-				tempdistrib[k][store_id] = step1distrib[layerk][store_id] / sumnza1;
+				tempdistrib[k][tracker_id] = step1distrib[layerk][tracker_id] / sumnza1;
 			}
 		}
 
 	} else {
 		for (k = 0; k < bm->boxes[ij].nz; k++) {
 			tempdistrib[k][juv_id] = step1distrib[k][juv_id];
-			tempdistrib[k][store_id] = step1distrib[k][store_id];
+			tempdistrib[k][tracker_id] = step1distrib[k][tracker_id];
 		}
 	}
 
