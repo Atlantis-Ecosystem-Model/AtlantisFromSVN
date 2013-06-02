@@ -203,7 +203,7 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 						FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
 								cohortSpeciesParamStructArray);
 					} else if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
-						/* We need to read in the array of values and then store then in the cohort slots*/
+						/* We need to read in the array of values and then store then in the cohort slots */
 						if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
 								FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
 							quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
@@ -590,6 +590,9 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->flagtsforcerecruit = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagtsforcerecruit");
 	bm->flag_macro_model = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_macro_model");
 	bm->flag_olddiet = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_olddiet");
+	bm->flag_fine_ontogenetic_diets = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_fine_ontogenetic_diets");
+
+	printf("flag_fine_ontogenetic_diets: %d loaded\n", bm->flag_fine_ontogenetic_diets);
 
 	/* Check that the flag_macro-model value is ok*/
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
@@ -1834,7 +1837,8 @@ static void Read_Vertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNodeP
 					for (b = 0; b < bm->K_num_tot_sp; b++){
 						bm->pSPVERTeat[guild][b][cohort][preyCohort] = values[b];
 						FunctGroupArray[guild].pSPEat[cohort][b][wc_id] = values[b];  // This may get overwritten in following setup checks
-						FunctGroupArray[guild].pSPEat[cohort][b][sed_id] = values[b];
+						if(FunctGroupArray[b].isDetritus == FALSE)
+							FunctGroupArray[guild].pSPEat[cohort][b][sed_id] = values[b];
 						FunctGroupArray[guild].pSPEat[cohort][b][epi_id] = values[b];
 //						fprintf(bm->logFile, "%s %s bm->pSPVERTeat[%d][%d][%d][%d] = %e\n",
 //								FunctGroupArray[guild].groupCode, FunctGroupArray[b].groupCode, guild, b, cohort, preyCohort, bm->pSPVERTeat[guild][b][cohort][preyCohort]);
@@ -1957,16 +1961,21 @@ static void Read_Age_Diet_Avail_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 						== LG_INF || FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType == SED_EP_OTHER
 						|| FunctGroupArray[guild].groupType == MOB_EP_OTHER) {
 
-					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, specieNode, proportion_check, FunctGroupArray[guild].groupCode,
-							&values, FunctGroupArray[vertGuild].numCohorts) == FALSE) {
-						quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,
-								FunctGroupArray[guild].groupCode, fileName);
+					if(bm->flag_fine_ontogenetic_diets){
+						if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, specieNode, proportion_check, FunctGroupArray[guild].groupCode,
+								&values, FunctGroupArray[vertGuild].numCohorts) == FALSE) {
+							quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString,
+									FunctGroupArray[guild].groupCode, fileName);
+						}
+
+						for (b = 0; b < FunctGroupArray[vertGuild].numCohorts; b++)
+							bm->pSPageeat[vertGuild][b][guild] = values[b];
+
+						free(values);
+					} else {
+						for (b = 0; b < FunctGroupArray[vertGuild].numCohorts; b++)
+							bm->pSPageeat[vertGuild][b][guild] = 0.0;
 					}
-
-					for (b = 0; b < FunctGroupArray[vertGuild].numCohorts; b++)
-						bm->pSPageeat[vertGuild][b][guild] = values[b];
-
-					free(values);
 				}
 			}
 		}
@@ -2265,10 +2274,12 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	Read_Vertebrate_Food_Avail(bm, fileName, attributeGroupNode);
 	Read_Invertebrate_Food_Avail(bm, fileName, attributeGroupNode);
 
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, age_structured_prey_id);
-	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, p_split_id);
+	if(bm->flag_fine_ontogenetic_diets){
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, age_structured_prey_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, p_split_id);
+		Read_Age_Diet_Avail_XML(bm, fileName, attributeGroupNode);
+	}
 
-	Read_Age_Diet_Avail_XML(bm, fileName, attributeGroupNode);
 	if(bm->flag_macro_model){
 		Read_Seagrass_Diet_Avail_XML(bm, fileName, attributeGroupNode);
 	}

@@ -996,7 +996,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 			if(bm->ecotest > 1){
 				/* Check the tracer values */
 				if(!_finite(boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex])){
-					quit("Nutrient %s is infinite in box %d:%d\n", PhysioChemArray[index].name, bm->current_box, bm->current_layer);
+					quit("Water_Column_Box - Nutrient %s is infinite in box %d:%d\n", PhysioChemArray[index].name, bm->current_box, bm->current_layer);
 				}
 			}
 		}
@@ -1183,6 +1183,8 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 								wcFlux2 += (FunctGroupArray[guild].grow[cohort][SN_id] + FunctGroupArray[guild].grow[cohort][RN_id])
 										* VERTinfo[guild][cohort][DEN_id] / bm->cell_vol + (FunctGroupArray[guild].dead[cohort]
 										+ FunctGroupArray[guild].preyEaten[cohort][WC]) * (VERTinfo[guild][cohort][SN_id] + VERTinfo[guild][cohort][RN_id]) / bm->cell_vol;
+
+
 						}
 						break;
 
@@ -1703,7 +1705,7 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 			if(bm->ecotest > 1){
 				/* Check the tracer values */
 				if(!_finite(boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex])){
-					quit("Nutrient %s is infinite in box %d:%d\n", PhysioChemArray[index].name, bm->current_box, bm->current_layer);
+					quit("Sediment_Box - Nutrient %s is infinite in box %d:%d\n", PhysioChemArray[index].name, bm->current_box, bm->current_layer);
 				}
 			}
 
@@ -2308,10 +2310,11 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 		}
 	}
 
+	/*
 	if(bm->track_atomic_ratio){
 		Calculate_Phosphorus(bm, boxLayerInfo, EPIFAUNA);
 		Calculate_Carbon(bm, boxLayerInfo, EPIFAUNA);
-	}
+	}*/
 
 	/*******************************************************************************************
 	 Reconcile global consumption for adaptive timestep
@@ -2493,11 +2496,11 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 			if(bm->ecotest > 1){
 				/* Check the tracer values */
 				if(!_finite(boxLayerInfo->localWCFlux[*PhysioChemArray[index].tracerIndex])){
-					quit("Nutrient %s is infinite in watercolumn box %d:%d\n", PhysioChemArray[index].name, bm->current_box, bm->current_layer);
+					quit("Epibenthic_Box - Nutrient %s is infinite in watercolumn box %d:%d\n", PhysioChemArray[index].name, bm->current_box, bm->current_layer);
 				}
 				/* Check the tracer values */
 				if(!_finite(boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex])){
-					quit("Nutrient %s is infinite in sediment box %d:%d\n", PhysioChemArray[index].name, bm->current_box, bm->current_layer);
+					quit("Epibenthic_Box- Nutrient %s is infinite in sediment box %d:%d\n", PhysioChemArray[index].name, bm->current_box, bm->current_layer);
 				}
 			}
 

@@ -306,10 +306,6 @@ static int Calculate_Phosphorus_Decomposition(MSEBoxModel *bm, BoxLayerValues *b
 
 	decomp = (double)boxLayerInfo->NutsProd[habitatType][P_id];
 
-	if(bm->current_box == 5 && bm->current_layer == 5){
-		fprintf(bm->logFile, "P produced = %e\n", decomp);
-	}
-
 	*PCM_decomp = decomp;
 	*TOP_decomp = 0;
 

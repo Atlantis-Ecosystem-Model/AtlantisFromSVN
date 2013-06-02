@@ -950,6 +950,9 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	bm->predayt = -2.0;
 	bm->DofW = 6; /* So that newweek flag tripped for first step of run */
 
+	/* Check the initial biomass */
+	Check_Layer_Initial_Biomass(bm);
+
 	/* Open the output files */
 	Open_Ecology_Output_Files(bm);
 
@@ -1102,13 +1105,13 @@ void Set_Epiben_Index(MSEBoxModel* bm, FILE *llogfp) {
 void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 
 	int ij, checkdone, sp, chrt, guild, foundchrt = -1, id;
-	int tracerIndex, cohort;
+	int cohort, tracerIndex;
 
 	/* First water column and sediment variables */
 	for (ij = 0; ij < nTrSize; ij++) {
 		id = trIndex(bm->tinfo, bm->ntracer, trnamelist[ij].name);
 
-		guild = 0;
+		guild = -1;
 
 		if (Bioflag[id]) {
 			/* Find out which group is being checked */
@@ -1127,6 +1130,7 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 										break;
 									}
 								} else {
+
 									if (id == FunctGroupArray[sp].totNTracers[chrt]) {
 										guild = sp;
 										foundchrt = chrt;
@@ -1138,6 +1142,20 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 										guild = sp;
 										checkdone++;
 										break;
+									}
+
+									if(bm->track_atomic_ratio == TRUE && FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
+										for(tracerIndex = 0; tracerIndex < num_atomic_id; tracerIndex++){
+											if(id == FunctGroupArray[sp].addRatioTracers[chrt][tracerIndex]) {
+												guild = sp;
+												foundchrt = chrt;
+												checkdone++;
+												break;
+											}
+										}
+										if(guild >= 0){
+											break;
+										}
 									}
 								}
 							}
@@ -1178,8 +1196,8 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 				}
 			}
 
-					//	if(verbose > 1)
-						//	fprintf(llogfp, "Doing %s -> %s has Activeflag %d (id %d)\n", trnamelist[ij].name, FunctGroupArray[guild].groupCode, Activeflag[id], id);
+			//if(verbose > 1)
+				//fprintf(llogfp, "Doing %s -> %s(%d) has Activeflag %d (id %d)\n", trnamelist[ij].name, FunctGroupArray[guild].groupCode, guild, Activeflag[id], id);
 		}
 	}
 
@@ -1203,19 +1221,18 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
 					if(guild >=0)
 						break;
 
-					if(bm->track_atomic_ratio == TRUE){
+					if(bm->track_atomic_ratio == TRUE && FunctGroupArray[sp].speciesParams[flag_id] == TRUE){
 						for(tracerIndex = 0; tracerIndex < num_atomic_id; tracerIndex++){
 							if(id == FunctGroupArray[sp].addRatioTracers[0][tracerIndex]) {
 								guild = sp;
 								break;
 							}
 						}
-						if(guild != -1)
+						if(guild >=0)
 							break;
 					}
 				}
 			}
-
 
 
 			if (guild == -1) {
@@ -2755,27 +2772,22 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 					if (FunctGroupArray[preyGuildID].groupType == PL_BACT || FunctGroupArray[preyGuildID].groupType == SED_BACT) {
 						prey_avail = 0.0;
 					}
-					//if(predatorGuildID == BGguild_id  && cohort == 0 && preyGuildID == PSguild_id)
-					//		fprintf(bm->logFile, "before spPreyAvail %s %d %s = %e\n", FunctGroupArray[predatorGuildID].groupCode, cohort, FunctGroupArray[preyGuildID].groupCode,
-					//			prey_avail);
 
-					/* get vertebrate age structured prey availability terms */
-					if (sppred_id && (FunctGroupArray[preyGuildID].groupType == LG_ZOO || FunctGroupArray[preyGuildID].groupType == MED_ZOO || FunctGroupArray[preyGuildID].groupType == LG_INF
-							|| FunctGroupArray[preyGuildID].groupType == SED_EP_FF || FunctGroupArray[preyGuildID].groupType == SED_EP_OTHER
-							|| FunctGroupArray[preyGuildID].groupType == MOB_EP_OTHER)) {
-						/* Only use ontogenetic shift if possible link identified in general array */
-						if ((prey_avail > 0) && (FunctGroupArray[preyGuildID].speciesParams[p_split_id] == 0))
-							prey_avail = bm->pSPageeat[predatorGuildID][cohort][preyGuildID];
+					if(bm->flag_fine_ontogenetic_diets){
+						/* get vertebrate age structured prey availability terms */
+						if (sppred_id && (FunctGroupArray[preyGuildID].groupType == LG_ZOO || FunctGroupArray[preyGuildID].groupType == MED_ZOO || FunctGroupArray[preyGuildID].groupType == LG_INF
+								|| FunctGroupArray[preyGuildID].groupType == SED_EP_FF || FunctGroupArray[preyGuildID].groupType == SED_EP_OTHER
+								|| FunctGroupArray[preyGuildID].groupType == MOB_EP_OTHER)) {
+							/* Only use ontogenetic shift if possible link identified in general array */
+							if (prey_avail > 0 && FunctGroupArray[preyGuildID].speciesParams[p_split_id] == 0)
+								prey_avail = bm->pSPageeat[predatorGuildID][cohort][preyGuildID];
+						}
 					}
 
 					if(prey_avail > 1.0)
 						prey_avail = 1.0;
 
 					spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat] = prey_avail;
-
-//					if(predatorGuildID == BFDguild_id  && cohort == 0 && preyGuildID == PBguild_id)
-//						fprintf(bm->logFile, "after spPreyAvail %s %d %s = %e, prey_avail = %e\n", FunctGroupArray[predatorGuildID].groupCode, cohort, FunctGroupArray[preyGuildID].groupCode,
-//							spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat], prey_avail);
 
 					/* If the group eats detritus then set the isDetritusEater flag to true */
 					if (prey_avail > 0.0 && (FunctGroupArray[preyGuildID].groupType == LAB_DET || FunctGroupArray[preyGuildID].groupType == REF_DET)) {

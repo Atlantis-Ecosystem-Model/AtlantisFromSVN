@@ -253,9 +253,9 @@ static void Update_Detritus(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int h
 		break;
 	}
 }
+
 void Update_Debug_Info(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int habitatType, int guild, int cohort) {
 	switch (habitatType) {
-
 	case WC:
 		/* Diagnostic information storage */
 		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {

@@ -1378,6 +1378,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	int i, b, nyr, nid, totfluxout, nreg;
 	//int numRunYears = ceil(bm->tstop / 86400) / 365.0 + 1;
 
+	printf("flag_fine_ontogenetic_diets: %d initarray\n", bm->flag_fine_ontogenetic_diets);
+
 	/* Initialise MSEBoxModel arrays */
 	bm->pSPageeat = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 	bm->pSPFCeat = Util_Alloc_Init_4D_Double(bm->K_num_max_stages, bm->K_num_max_stages, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
@@ -1584,7 +1586,7 @@ FILE * initLogFile(MSEBoxModel *bm) {
 
 	bm->logFile = fp;
 
-	fprintf(fp, "#\n#Atlantis Version %s\n#\n#\n", ATLANTIS_REVISION);
+	fprintf(fp, "#\n#Atlantis2 Version %s\n#\n#\n", ATLANTIS_REVISION);
 
 	/* File title */
 	fprintf(fp, "# Log file for run of Atlantis - only ecological errors and important events are recorded here #\n");
