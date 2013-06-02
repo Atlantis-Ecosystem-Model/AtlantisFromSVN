@@ -339,12 +339,14 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 		prey_eat = spPREYinfo[preyGuildID][habitat] * prey_avail * prey_active * pHscalar;
 		EATINGinfo[preyGuildID][habitat] = prey_eat;
 
-		/**/
-		if (_isnan(EATINGinfo[preyGuildID][habitat])) {
+		/**
+		//if (_isnan(EATINGinfo[preyGuildID][habitat])) {
+		//if ((bm->which_check == predatorGuildID) && (bm->current_box == bm->checkbox) && (cohort < 1)) {
 			fprintf(llogfp, "pred: %s, chrt: %d, prey: %s, EATINGinfo: %.20e, spPREYinfo: %.20e, prey_avail: %.20Le, prey_active: %.20Le, prey_eat: %.20Le\n",
 					FunctGroupArray[predatorGuildID].groupCode, cohort, FunctGroupArray[preyGuildID].groupCode, EATINGinfo[preyGuildID][habitat],
 					spPREYinfo[preyGuildID][habitat], prey_avail, prey_active, prey_eat);
 		}
+		**/
 
 		/* Check on the type of prey to work out if its plant/living etc */
 		switch (FunctGroupArray[preyGuildID].groupType) {
@@ -541,9 +543,11 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 					spGRAZEinfo[i][habitat] = EATINGinfo[i][habitat] * CLEAR * pHscalar;
 
 					/**
-					if(i == 44) {
-						fprintf(llogfp,"%s hab: %d, spGRAZEinfo: %e, EATINGinfo: %e CLEAR: %e pHscalar: %e\n", FunctGroupArray[i].groupCode, habitat, spGRAZEinfo[i][habitat], EATINGinfo[i][habitat], CLEAR, pHscalar);
-						fprintf(llogfp,"CLEAR: %e, step1: %e, living_prey: %e, E1_sp: %e, plant_prey: %e, E2_sp: %e, labdet: %e, EDL_sp: %e, refdet: %e EDR_sp: %e, C_sp: %e, mum_sp: %e, sp: %e,\n", CLEAR, step1, living_prey, E1_sp, plant_prey, E2_sp, labdet, EDL_sp, refdet, EDR_sp, C_sp, mum_sp, sp);
+					if ((bm->which_check == sp_id) && (bm->current_box == bm->checkbox) && (cohort < 1)) {
+						fprintf(llogfp,"Time %e %s-%d eating %s hab: %d, spGRAZEinfo: %e, EATINGinfo: %e CLEAR: %e pHscalar: %e\n", 
+							bm->dayt, FunctGroupArray[sp_id].groupCode, cohort, FunctGroupArray[i].groupCode, habitat, spGRAZEinfo[i][habitat], EATINGinfo[i][habitat], CLEAR, pHscalar);
+						fprintf(llogfp,"CLEAR: %e, step1: %e, living_prey: %e, E1_sp: %e, plant_prey: %e, E2_sp: %e, labdet: %e, EDL_sp: %e, refdet: %e EDR_sp: %e, C_sp: %e, mum_sp: %e, sp: %e,\n", 
+							CLEAR, step1, living_prey, E1_sp, plant_prey, E2_sp, labdet, EDL_sp, refdet, EDR_sp, C_sp, mum_sp, sp);
 					}
 					**/
 				}
@@ -715,6 +719,13 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		quit("Ask Beth to finish coding this\n");
 		/*
 		 Put in ratio dependent + all functional responses from Kinzey paper - interference, pre-emption, Hassell-Varley, Ecosim
+
+		See abrams & Ginzburg paper plus Kinzey & Punt 09
+
+
+
+
+
 		 */
 		break;
 	default:
@@ -787,6 +798,15 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 			for (habitat = wc_id; habitat <= epi_id; habitat++) {
 				if (spGRAZEinfo[i][habitat] > 0) {
 					DIET_check[sp_id][i][habitat] = 1;
+				}
+			}
+
+			/* Add in a check to make sure things are still in control */
+			for (habitat = wc_id; habitat <= epi_id; habitat++) {
+				if(!_finite(spGRAZEinfo[i][habitat] )){
+					printf("In Eat for group %s, cohort %d. Amount of %s eaten is infinite\n", FunctGroupArray[sp_id].groupCode, cohort,
+						FunctGroupArray[i].groupCode);
+					quit("");
 				}
 			}
 		}
@@ -908,6 +928,12 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 	FunctGroupArray[guild].mortality[cohort] = SPmort;
 	bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
 
+	if ((bm->which_check == guild) && (bm->current_box == bm->checkbox)) {
+		fprintf(llogfp,
+				"Invert_Activities mortality = %.20e, mL_SP = %.20e, mQ_SP = %.20e, SP = %.20e, cyst_transfer = %.20e\n",
+				FunctGroupArray[guild].mortality[cohort], mL_SP, mQ_SP, SP, cyst_transfer);
+	}
+
 	/* If epibenthos need to get in m-3 for the rest of detritus and NH release calculations */
 	if (FunctGroupArray[guild].groupType == SED_EP_FF) {
 		SPmortNH = SPmort / wcLayerThick;
@@ -962,7 +988,8 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 			== MOB_EP_OTHER)
 		FunctGroupArray[guild].growth[cohort] *= smLayerThick;
 
-	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
+	//if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
+	if ((bm->which_check == guild) && (bm->current_box == bm->checkbox)) {
 		fprintf(
 				llogfp,
 				"Invert_Activities outcomes: sp_id = %s, SPgrazePB = %.20e, SPgrazeBB = %.20e, GrazeLive = %.20Le, mortality = %.20e, grazing = %.20e, growth = %.20e, releaseNH = %.20e, prodnDL = %.20e, prodnDR = %.20e\n",
@@ -1161,10 +1188,15 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	bm->calcTrackedMort[sp_id][0][0][ongoingM1_id] += (FunctGroupArray[sp_id].mortality[0] * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
 
 	/* For dinoflagellates calculate maximum growth rate possible if nutrients non-limiting */
-	if (FunctGroupArray[sp_id].groupType == DINOFLAG)
-		FunctGroupArray[sp_id].maxPhagotrophy = sp_biom * (mum / E_sp) * hI_sp * (1.0 - hN_sp);
-	else
+	if (FunctGroupArray[sp_id].groupType == DINOFLAG){
+		if(E_sp > 0)
+			FunctGroupArray[sp_id].maxPhagotrophy = sp_biom * (mum / E_sp) * hI_sp * (1.0 - hN_sp);
+		else
+			FunctGroupArray[sp_id].maxPhagotrophy = 0.0;
+	}
+	else{
 		FunctGroupArray[sp_id].maxPhagotrophy = 0.0;
+	}
 
 	/**
 	 if(bm->debug && ((bm->debug > debug_stock) && (sp_id == bm->which_check))){

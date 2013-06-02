@@ -400,7 +400,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 				if (FunctGroupArray[guild].numCohorts > 1 ){
 
 					if(FunctGroupArray[guild].numCohorts > 2 && FunctGroupArray[guild].groupType != SEAGRASS){
-						quit("ERROR: Invertebrates cannot have more than 2 cohorts adult and juv\n");
+						warn("WARNING: Invertebrates have typically only had 2 cohorts - adult and juv. If things look odd this may be why (you have %d cohorts for %s)\n", FunctGroupArray[guild].numCohorts, FunctGroupArray[guild].groupCode);
 					}
 					if(FunctGroupArray[guild].groupType == SEAGRASS){
 						FunctGroupArray[guild].groupAgeType = BIOMASS;
@@ -464,6 +464,11 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					FunctGroupArray[guild].groupType == SM_ZOO ||
 					FunctGroupArray[guild].groupType == SM_INF) {
 				FunctGroupArray[guild].isMicroFauna = TRUE;
+			}
+
+			/* Add in a check to make sure that Dinaflag groups are also predators. Otherwise spit a warning */
+			if(FunctGroupArray[guild].groupType == DINOFLAG && FunctGroupArray[guild].isPredator == FALSE){
+				warn("You have created a DINOFLAG group %s that isn't a predator. The Assimilation efficiency for this group will not be read in\n", FunctGroupArray[guild].groupCode);
 			}
 		}
 

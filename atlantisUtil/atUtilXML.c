@@ -712,6 +712,7 @@ xmlNodePtr Util_XML_Create_Lookup_Value_Node(xmlNodePtr parent, char *value, cha
 xmlNodePtr Util_XML_Create_Node(int type, xmlNodePtr parent, char *attributeName, char *commentString, char *units, char *value) {
 	xmlNodePtr attributeNode;
 
+	trim(value);
 	attributeNode = xmlNewChild(parent, NULL, (unsigned char *) AtlantisXMLObjectNAMES[type][ATTRIBUTE_TYPE], (unsigned char *) "");
 	Util_XML_Add_Node_Property(attributeNode, AtlantisXMLObjectNAMES[type][ATTRIBUTE_NAME], attributeName);
 	Add_Comment_Node(attributeNode, commentString, units);

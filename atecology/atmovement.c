@@ -760,6 +760,9 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			} else
 				do_debug2 = 0;
 
+			if(sp == bm->which_check)
+				do_debug2 = 1;
+
 			/* Skip over groups not in the model */
 			if (!flagsp)
 				continue;
@@ -1006,6 +1009,10 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				do_debug2 = 1;
 			} else
 				do_debug2 = 0;
+			
+			if(sp == bm->which_check)
+				do_debug2 = 1;
+
 
 			/* Skip over groups not in the model */
 			if (!flagsp)
@@ -1240,7 +1247,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			for (ij = 0; ij < bm->nbox; ij++) {
 				if (bm->boxes[ij].type != BOUNDARY) {
 
-					Get_Vertical_Distribution(bm, ij, sp, enviro_depend, day_part, -1);
+					Get_Vertical_Distribution(bm, ij, sp, currentden, enviro_depend, day_part, -1);
 
 					/* Get final distributions per box and stock */
 					diff = bm->wcnz - bm->boxes[ij].nz;
@@ -1809,8 +1816,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 											avgrn = (avgrn * (finalmig - totmig) + MIGRATION[sp].RN[n][qid] * totmig) / (finalmig + small_num);
 
 											/**/
-											//if(do_debug2){
-											if((sp == bm->which_check) && (bm->dayt > 363.0)){
+											if(do_debug2){
+											//if((sp == bm->which_check) && (bm->dayt > 363.0)){
 
 												 fprintf(llogfp, "Time: %e, sp %s (cohort %d), totmig = %e, totden[sp][n] = %e\n",bm->dayt, FunctGroupArray[sp].groupCode, n, totmig, totden[sp][n]);
 												 fprintf(llogfp, "migProp = %e, migration = %e, mignum = %e, totden[sp][n]= %e\n",
@@ -1876,7 +1883,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								warn("Numbers of %s%d in box %d:%d are less than 0 after movement.\n", FunctGroupArray[sp].groupCode, n, ij, k);
 							}
 							/**/
-							if(do_debug && bm->newmonth && ((sp == bm->which_check) || (sp == bm->move_check))){
+							//if(do_debug && bm->newmonth && ((sp == bm->which_check) || (sp == bm->move_check))){
+							if((ij == bm->checkbox) && (sp == bm->which_check)){
 								fprintf(llogfp, "END Time: %e %s-%d box%d-%d den: %.20e, totden: %.20e, newden: %.20e\n", bm->dayt,
 										FunctGroupArray[sp].groupCode, n, ij, k, bm->boxes[ij].tr[k][den], totden[sp][n], newden[sp][n][k][ij]);
 							}
@@ -2093,6 +2101,8 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	int sp_debug;
 	double totboxden[invert_biosum + 1];
 	int enviro_depend = 0;
+	double ****currentden;
+	currentden = Util_Alloc_Init_4D_Double(bm->nbox, bm->wcnz, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
 
 	if (bm->debug && ((bm->debug == debug_migrate) || ((bm->debug > debug_eat) || ((bm->debug > debug_spawn) && (bm->debug < debug_biom)))) && (bm->dayt
 			> (bm->checkstart - 1)))
@@ -2446,9 +2456,13 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 								for (k = 0; k < bm->boxes[ij].nz; k++){
 									amt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 								}
+								/* Get vertical distribution - fo any non-mobile groups */
+								for (k = 0; k < bm->boxes[ij].nz; k++){
+									currentden[fgIndex][cohort][k][ij] = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area / (amt + small_num);
+								}
 
 								/* Get vertical distribution - including environmental constraints */
-								Get_Vertical_Distribution(bm, ij, sp, enviro_depend, day_part, cohort);
+								Get_Vertical_Distribution(bm, ij, sp, currentden, enviro_depend, day_part, cohort);
 
 								for (k = 0; k < bm->boxes[ij].nz; k++) {
 									/* Update stored vertdistrib value - so can condition catch timeseries if need be */
@@ -2509,33 +2523,34 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	for(ij=0; ij<bm->nbox; ij++){
 		if(bm->boxes[ij].type != BOUNDARY){
 			/* Pelagic invertebrates */
-			for(k=0; k<bm->boxes[ij].nz; k++){
 
 				for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 					if(FunctGroupArray[sp].isVertebrate == FALSE && FunctGroupArray[sp].isImpacted == TRUE){
 						for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
 							pid = FunctGroupArray[sp].totNTracers[cohort];
 
-							if(FunctGroupArray[sp].habitatType == WC){
-								for(k=0; k<bm->boxes[ij].nz; k++){
-									bm->totbiom[sp] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-									bm->targetspbiom[sp][ij] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-								}
-							}else if(FunctGroupArray[sp].habitatType == SED){
-								for(k=0; k<bm->boxes[ij].sm.nz; k++){
-									bm->totbiom[sp] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-									bm->targetspbiom[sp][ij] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
-								}
-							}else{
-								bm->totbiom[sp] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
-								bm->targetspbiom[sp][ij] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+						pid = FunctGroupArray[sp].totNTracers[cohort];
+
+						if(FunctGroupArray[sp].habitatType == WC){
+							for(k=0; k<bm->boxes[ij].nz; k++){
+								bm->totbiom[sp] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+								bm->targetspbiom[sp][ij] += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 							}
+						}else if(FunctGroupArray[sp].habitatType == SED){
+							for(k=0; k<bm->boxes[ij].sm.nz; k++){
+								bm->totbiom[sp] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+								bm->targetspbiom[sp][ij] += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area;
+							}
+						}else{
+							bm->totbiom[sp] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
+							bm->targetspbiom[sp][ij] += bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
 						}
 					}
 				}
 			}
 		}
 	}
+	free4d(currentden);
 	return;
 }
 
@@ -2671,8 +2686,8 @@ int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp) {
  *
  */
 
-void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, int enviro_depend, int day_part, int cohort){
-	int layerk, diffdeep, k, tracker_id, store_id;
+void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****currentden, int enviro_depend, int day_part, int cohort){
+	int layerk, diffdeep, k, tracker_id;
 	int flagdem = (int) (FunctGroupArray[species].speciesParams[flagdem_id]);
 	int maxdeep = bm->wcnz;
 	double sumnzj1, sumnza1, sumnzj2, sumnza2, current_enviro;
@@ -2681,26 +2696,45 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, int enviro_
 	double min_salt_sp = FunctGroupArray[species].speciesParams[min_move_salt_id];
 	double max_salt_sp = FunctGroupArray[species].speciesParams[max_move_salt_id];
 	double min_O2_sp = FunctGroupArray[species].speciesParams[min_O2_id];
-	int totaldeep;
+	int totaldeep, first_id, second_id, stage;
+	int age_mat = (int) (FunctGroupArray[species].speciesParams[age_mat_id]);
+
+	if(cohort < age_mat)
+		stage = juv_id;
+	else
+		stage = adult_id;
 
 	if(cohort <= -1){
 		// Doing adults and juveniles in bulk
 		tracker_id = adult_id;
-		store_id = adult_id;
 	} else {
 		// Doing a specific cohort
-		tracker_id = cohort;
-		store_id = 0;
+		tracker_id = stage;
 	}
 
 	/* Load in overwintering or normal vertical distributions */
-	for (k = 0; k < bm->wcnz; k++) {
-		step1distrib[k][juv_id] = FunctGroupArray[species].distrib_VERTICAL[day_part][k][juv_id];
-		step1distrib[k][tracker_id] = FunctGroupArray[species].distrib_VERTICAL[day_part][k][tracker_id];
+	if(FunctGroupArray[species].isMobile){
+		for (k = 0; k < bm->wcnz; k++) {
+			step1distrib[k][juv_id] = FunctGroupArray[species].distrib_VERTICAL[day_part][k][juv_id];
+			step1distrib[k][tracker_id] = FunctGroupArray[species].distrib_VERTICAL[day_part][k][tracker_id];
 
-		if (FunctGroupArray[species].speciesParams[overwintering_id] > 0) {
-			step1distrib[k][juv_id] = FunctGroupArray[species].distrib_OVERWINTER[k][juv_id];
-			step1distrib[k][store_id] = FunctGroupArray[species].distrib_OVERWINTER[k][tracker_id];
+			if (FunctGroupArray[species].speciesParams[overwintering_id] > 0) {
+				step1distrib[k][juv_id] = FunctGroupArray[species].distrib_OVERWINTER[k][juv_id];
+				step1distrib[k][tracker_id] = FunctGroupArray[species].distrib_OVERWINTER[k][tracker_id];
+			}
+		}
+	} else {
+		if(cohort < age_mat){
+			first_id = cohort;
+			second_id = age_mat;
+		} else {
+			first_id = juv_id;
+			second_id = cohort;
+		}
+
+		for (k = 0; k < bm->wcnz; k++) {
+			step1distrib[k][juv_id] = currentden[species][first_id][k][ij];
+			step1distrib[k][tracker_id] = currentden[species][second_id][k][ij];
 		}
 	}
 
@@ -2727,8 +2761,8 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, int enviro_
 			} else {
 				// Doing a specific cohort - done under tracker id and store_id
 			}
-			sumnza1 += step1distrib[layerk][store_id];
-			sumnza2 += step1distrib[k][store_id];
+			sumnza1 += step1distrib[layerk][tracker_id];
+			sumnza2 += step1distrib[k][tracker_id];
 
 		}
 
@@ -2759,33 +2793,33 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, int enviro_
 		}
 		if (sumnza1 < sumnza2) {
 			for (k = 0; k < bm->boxes[ij].nz; k++) {
-				tempdistrib[k][store_id] = step1distrib[k][store_id] / sumnza2;
+				tempdistrib[k][tracker_id] = step1distrib[k][tracker_id] / sumnza2;
 			}
 		} else if (!sumnza1) {
 			for (k = 0; k < bm->boxes[ij].nz; k++) {
-				tempdistrib[k][store_id] = 0;
+				tempdistrib[k][tracker_id] = 0;
 			}
 
 			if (!flagdem) {
 				/* If pelagic */
 				k = bm->boxes[ij].nz - 1;
-				tempdistrib[k][store_id] = 1;
+				tempdistrib[k][tracker_id] = 1;
 			} else {
 				/* If demersal */
 				k = 0;
-				tempdistrib[k][store_id] = 1;
+				tempdistrib[k][tracker_id] = 1;
 			}
 		} else {
 			for (k = 0; k < bm->boxes[ij].nz; k++) {
 				layerk = k + diffdeep;
-				tempdistrib[k][store_id] = step1distrib[layerk][store_id] / sumnza1;
+				tempdistrib[k][tracker_id] = step1distrib[layerk][tracker_id] / sumnza1;
 			}
 		}
 
 	} else {
 		for (k = 0; k < bm->boxes[ij].nz; k++) {
 			tempdistrib[k][juv_id] = step1distrib[k][juv_id];
-			tempdistrib[k][store_id] = step1distrib[k][store_id];
+			tempdistrib[k][tracker_id] = step1distrib[k][tracker_id];
 		}
 	}
 

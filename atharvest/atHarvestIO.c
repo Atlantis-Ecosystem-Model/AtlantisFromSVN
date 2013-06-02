@@ -240,7 +240,7 @@ FILE * initAnnCatchPerFisheryFile(MSEBoxModel *bm) {
 		quit("initAnnCatchFile: Can't open %s\n", fname);
 
 	/** Column definitions **/
-	fprintf(fid, "Time Fishery ");
+	fprintf(fid, "Time Fishery");
 
 	/* Species caught name */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
