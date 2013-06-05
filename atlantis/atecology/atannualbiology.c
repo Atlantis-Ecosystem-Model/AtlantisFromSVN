@@ -88,7 +88,7 @@ static void Scale_Group_Size(MSEBoxModel *bm, FILE *llogfp);
 void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
 	double temp1, real_mig_length;
-	int b, sp, Time_Spawn_sp, VarTime1, sp_Migrate_Time, sp_Migrate_Return, Time_Age_sp, cohort, do_debug, migrationID;
+	int sp, Time_Spawn_sp, VarTime1, sp_Migrate_Time, sp_Migrate_Return, Time_Age_sp, cohort, do_debug, migrationID;
 	int sp_migrate;
 
 	if (bm->debug && ((bm->debug == debug_migrate) || (bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_recruit) || (bm->debug

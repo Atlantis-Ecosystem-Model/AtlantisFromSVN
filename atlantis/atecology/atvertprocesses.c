@@ -780,7 +780,8 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
  *
  */
 void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double SN, double *availfish, double ***SP) {
-	double eatthis, step1, initavailfish, initstep1, fish_available;
+	double eatthis, step1, fish_available;
+	//double initavailfish, initstep1;
 	int prey, preyage, boxin, chrtstage, preychrt, /*maxstock_id, */preystock, diff, relk;
 	char code[100];
 	double KLP_SN, KUP_SN;
@@ -840,7 +841,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 					if (bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] > 0.0) {
 						if (SP[prey][preychrt][SN_id] >= KLP_SN && SP[prey][preychrt][SN_id] <= KUP_SN) {
 
-							initavailfish = (fish_available);
+							//initavailfish = (fish_available);   // needed for commented out bits below
 							diff = bm->wcnz - bm->boxes[bm->current_box].nz;
 							relk = bm->current_layer + diff;
 							preystock = Util_Get_Current_Stock_Index(bm, prey, bm->current_box, relk);
@@ -851,7 +852,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 							if (!bm->flag_olddiet && (step1 > 1.0))
 								step1 = 1.0;
 
-							initstep1 = step1;
+							//initstep1 = step1; // needed for commented out bits below
 							/**
 							 if(_isnan(step1)){
 
