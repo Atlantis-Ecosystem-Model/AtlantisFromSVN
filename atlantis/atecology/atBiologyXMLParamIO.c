@@ -551,6 +551,7 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->flagtsforcerecruit = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flagtsforcerecruit");
 	bm->flag_macro_model = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_macro_model");
 	bm->flag_fine_ontogenetic_diets = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_fine_ontogenetic_diets");
+	bm->flag_olddiet = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_olddiet");
 
 	printf("flag_fine_ontogenetic_diets: %d loaded\n", bm->flag_fine_ontogenetic_diets);
 
@@ -1617,8 +1618,8 @@ static void Read_Vertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNodeP
 
 					for (b = 0; b < bm->K_num_tot_sp; b++){
 						bm->pSPVERTeat[guild][b][cohort][preyCohort] = values[b];
-//						fprintf(bm->logFile, "%s %s bm->pSPVERTeat[%d][%d][%d][%d] = %e\n",
-//								FunctGroupArray[guild].groupCode, FunctGroupArray[b].groupCode, guild, b, cohort, preyCohort, bm->pSPVERTeat[guild][b][cohort][preyCohort]);
+						//fprintf(bm->logFile, "%s %s bm->pSPVERTeat[%d][%d][%d][%d] = %e\n",
+						//		FunctGroupArray[guild].groupCode, FunctGroupArray[b].groupCode, guild, b, cohort, preyCohort, bm->pSPVERTeat[guild][b][cohort][preyCohort]);
 					}
 					free(values);
 				}
@@ -1937,6 +1938,15 @@ static void Read_Invert_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xml
 				for (b = 0; b < FunctGroupArray[guild].numCohorts; b++) {
 					FunctGroupArray[guild].C_T15[b] = values[b] / numsec;
 					FunctGroupArray[guild].C_T15_per_day[b] = values[b];
+
+					// Sanity check otherwise get a divide by zero pretty quickly
+					if(values[b] == 0.0){
+						if (FunctGroupArray[guild].numCohorts > 1)
+							quit("You have a zero clearance rate for %s cohort %d\n", FunctGroupArray[guild].groupCode, b);
+						else
+							quit("You have a zero clearance rate for %s\n", FunctGroupArray[guild].groupCode);
+					}
+
 				}
 				free(values);
 			}
@@ -1975,6 +1985,14 @@ static void Read_Invert_Growth_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNod
 				for (b = 0; b < FunctGroupArray[guild].numCohorts; b++) {
 					FunctGroupArray[guild].mum_T15[b] = values[b] / numsec;
 					FunctGroupArray[guild].mum_T15_per_day[b] = values[b];
+
+					// Sanity check otherwise get a divide by zero pretty quickly
+					if(values[b] == 0.0){
+						if (FunctGroupArray[guild].numCohorts > 1)
+							quit("You have a zero growth rate for %s cohort %d\n", FunctGroupArray[guild].groupCode, b);
+						else
+							quit("You have a zero growth rate for %s\n", FunctGroupArray[guild].groupCode);
+					}
 				}
 				free(values);
 			}

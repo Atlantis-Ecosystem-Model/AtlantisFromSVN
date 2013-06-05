@@ -247,6 +247,14 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 						bm->totbiom[sp] += biomass;
 						bm->totagepop[sp][n] += biomass;
 
+						/**/
+						if(sp == bm->which_check){
+							fprintf(llogfp, "TIme: %e in calc_box_biom %s-%d in box %d-%d totbiom[sp]: %e, sn = %e, rn = %e, den = %e\n",
+								bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][sn],
+								bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]);
+						}
+						/**/
+
 						if(bm->totbiom[sp] < 0){
 							printf("sn = %e, rn = %e, den = %e\n", bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]);
 							quit("Biomass of %s:%d is less than zero after adding biomass from box%d:%d\n", FunctGroupArray[sp].groupCode, n, ij, k);
@@ -311,6 +319,13 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 
 							bm->totbiom[sp] += biomass;
 							bm->totagepop[sp][n] += biomass;
+
+							/**/
+							if(sp == bm->which_check){
+								fprintf(llogfp, "Time: %e, in calc_box_biom %s-%d in box %d-%d totbiom[sp]: %e, biom = %e\n",
+									bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][pid]);
+							}
+							/**/
 
 							if (isInitPops == TRUE) {
 								bm->initreg_prop[sp][nreg] += biomass;
@@ -574,6 +589,14 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 						for (ij = 0; ij < FunctGroupArray[sp].speciesParams[num_migrate_id]; ij++) {
 							bm->totbiom[sp] += (Migration[sp][ij][n][SN_id] + Migration[sp][ij][n][RN_id]) * Migration[sp][ij][n][DEN_id];
 							bm->totagepop[sp][n] += (Migration[sp][ij][n][SN_id] + Migration[sp][ij][n][RN_id]) * Migration[sp][ij][n][DEN_id];
+
+							/**/
+							if(sp == bm->which_check){
+								fprintf(llogfp, "Time: %e, in calc_tot_abund %s-%d MIG%d totbiom: %e, MIGsn = %e, MIGrn = %e, MIGden = %e\n",
+									bm->dayt, FunctGroupArray[sp].groupCode, n, ij, bm->totbiom[sp], Migration[sp][ij][n][SN_id],
+									 Migration[sp][ij][n][RN_id], Migration[sp][ij][n][DEN_id]);
+							}
+							/**/
 
 							/* No regional contributions considered */
 							if(bm->totbiom[sp] < 0){

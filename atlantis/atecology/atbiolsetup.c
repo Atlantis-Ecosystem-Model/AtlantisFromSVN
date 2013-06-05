@@ -636,6 +636,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 					}
 				} else {
 					cohort = 0;
+
 					if (FunctGroupArray[prey].isDetritus == FALSE) {
 						FunctGroupArray[pred].pSPEat[cohort][prey][sed_id] = FunctGroupArray[pred].pSPEat[cohort][prey][wc_id];
 					}
@@ -2717,9 +2718,6 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 					if (FunctGroupArray[preyGuildID].groupType == PL_BACT || FunctGroupArray[preyGuildID].groupType == SED_BACT) {
 						prey_avail = 0.0;
 					}
-					//					if(predatorGuildID == BGguild_id  && cohort == 0 && preyGuildID == PSguild_id)
-					//						fprintf(bm->logFile, "before spPreyAvail %s %d %s = %e\n", FunctGroupArray[predatorGuildID].groupCode, cohort, FunctGroupArray[preyGuildID].groupCode,
-					//								prey_avail);
 
 					if(bm->flag_fine_ontogenetic_diets){
 						/* get vertebrate age structured prey availability terms */
@@ -2733,10 +2731,6 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 					}
 
 					spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat] = prey_avail;
-
-//					if(predatorGuildID == BFDguild_id  && cohort == 0 && preyGuildID == PBguild_id)
-//						fprintf(bm->logFile, "after spPreyAvail %s %d %s = %e, prey_avail = %e\n", FunctGroupArray[predatorGuildID].groupCode, cohort, FunctGroupArray[preyGuildID].groupCode,
-//							spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat], prey_avail);
 
 					/* If the group eats detritus then set the isDetritusEater flag to true */
 					if (prey_avail > 0.0 && (FunctGroupArray[preyGuildID].groupType == LAB_DET || FunctGroupArray[preyGuildID].groupType == REF_DET)) {

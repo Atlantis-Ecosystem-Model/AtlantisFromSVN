@@ -1758,8 +1758,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 											avgrn = (avgrn * (finalmig - totmig) + Migration[sp][i][n][RN_id] * totmig) / (finalmig + small_num);
 
 											/**/
-											 if(do_debug2){
-
+											if(do_debug2){
 
 												 fprintf(llogfp, "Time: %e, sp %s (cohort %d), totmig = %e, totden[sp][n] = %e\n",bm->dayt, FunctGroupArray[sp].groupCode, n, totmig, totden[sp][n]);
 												 fprintf(bm->logFile, "migProp = %e, migration = %e, mignum = %e, totden[sp][n]= %e\n",
@@ -1826,6 +1825,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							}
 							/**/
 							if(do_debug && bm->newmonth && ((sp == bm->which_check) || (sp == bm->move_check))){
+							//if((ij == bm->checkbox) && (sp == bm->which_check)){
 								fprintf(llogfp, "END Time: %e %s-%d box%d-%d den: %.20e, totden: %.20e, newden: %.20e\n", bm->dayt,
 										FunctGroupArray[sp].groupCode, n, ij, k, bm->boxes[ij].tr[k][den], totden[sp][n], newden[sp][n][k][ij]);
 							}
@@ -2040,6 +2040,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 		do_debug = 1;
 	else
 		do_debug = 0;
+	//do_debug = 1;
 
 	/* FIX - This code probably doesn't work for mobile inverts yet 
 	 if( bm->flagtempdepend || bm->flagsaltdepend || bm->flagO2depend )
@@ -2084,7 +2085,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 
 				sp_debug = do_debug;
 				/* Sort this out now so we don't have to keep doing this test all though this function */
-				if (do_debug && (bm->move_check < no_move_check) && (bm->move_check > bm->K_num_tot_sp - 1) && (sp == bm->move_check)) {
+				if (do_debug && (((bm->move_check < no_move_check) && (bm->move_check > bm->K_num_tot_sp - 1)) || (sp == bm->move_check))) {
 					sp_debug = 2;
 				}
 
@@ -2117,8 +2118,8 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 									totamt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 
 									if (sp_debug == 2) {
-										fprintf(llogfp, "sp %s in box: %d layer: %d, starts with %e (%.20e)\n", FunctGroupArray[sp].groupCode, ij, k, amt,
-												bm->boxes[ij].tr[k][pid]);
+										fprintf(llogfp, "Time: %e, sp %s in box: %d layer: %d, starts with %e (%.20e)\n", 
+											bm->dayt, FunctGroupArray[sp].groupCode, ij, k, amt, bm->boxes[ij].tr[k][pid]);
 									}
 
 								}
@@ -2128,7 +2129,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 								/**/
 
 								if (sp_debug == 2) {
-									fprintf(llogfp, "sp %s in box: %d epilayer starts with %e\n", FunctGroupArray[sp].groupCode, ij, amt);
+									fprintf(llogfp, "Time: %e, sp %s in box: %d epilayer starts with %e\n", bm->dayt, FunctGroupArray[sp].groupCode, ij, amt);
 								}
 								/**/
 							}
@@ -2137,9 +2138,9 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 
 					origamt = totamt;
 					if (sp_debug == 2) {
-						fprintf(llogfp, "%s:%d total starting amt: %.20e\n", FunctGroupArray[sp].groupCode, cohort, totamt);
-						fprintf(llogfp, "spmigrate = %d\n", spmigrate);
-						fprintf(llogfp, "sp_ddepend_move = %d\n", sp_ddepend_move);
+						fprintf(llogfp, "Time: %e %s:%d total starting amt: %.20e ", bm->dayt, FunctGroupArray[sp].groupCode, cohort, totamt);
+						fprintf(llogfp, "spmigrate = %d ", spmigrate);
+						fprintf(llogfp, "sp_ddepend_move = %d ", sp_ddepend_move);
 						fprintf(llogfp, "sp_geo_move = %d\n", sp_geo_move);
 
 					}
@@ -2166,8 +2167,8 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 
 							/**/
 							if (sp_debug == 2) {
-								fprintf(llogfp, "%s:%d is moving with migrate %d: sp_ddepend_move: %d, sp_geo_move: %d\n", FunctGroupArray[sp].groupCode,
-										cohort, migij, sp_ddepend_move, sp_geo_move);
+								fprintf(llogfp, "Time: %e, %s:%d is moving with migrate %d: sp_ddepend_move: %d, sp_geo_move: %d\n", 
+									bm->dayt, FunctGroupArray[sp].groupCode, cohort, migij, sp_ddepend_move, sp_geo_move);
 							}
 							/**/
 
@@ -2212,9 +2213,8 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 								}
 
 								if (sp_debug == 2) {
-									fprintf(llogfp, "%s-%d Migration %d Total biomass back into model = %e\n", FunctGroupArray[sp].groupCode, cohort, migij,
-											migbiom * bm->X_CN * mg_2_tonne);
-
+									fprintf(llogfp, "Time: %e, %s-%d Migration %d Total biomass back into model = %e ", 
+										bm->dayt, FunctGroupArray[sp].groupCode, cohort, migij, migbiom * bm->X_CN * mg_2_tonne);
 									fprintf(bm->logFile, "Migration[sp][migij][cohort][DEN_id] = %e\n", Migration[sp][migij][cohort][DEN_id] * bm->X_CN * mg_2_tonne);
 								}
 
@@ -2287,12 +2287,9 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 										Migration[sp][migij][cohort][DEN_id] += migbiom * totboxden[invert_biosum];
 
 										if (sp_debug == 2){
-											fprintf(llogfp, "%s-%d Migration %d Box:%d Biomass out of box = %e\n", FunctGroupArray[sp].groupCode, cohort,
-													migij, ij, migbiom * totboxden[invert_biosum]);
-											fprintf(llogfp, "%s-%d Migration %d Box:%d Biomass out of box = %e\n", FunctGroupArray[sp].groupCode, cohort,
-													migij, ij, migbiom);
+											fprintf(llogfp, "Time: %e, %s-%d Migration %d Box:%d Biomass out of box = %e (migbiom: %e)\n", 
+												bm->dayt, FunctGroupArray[sp].groupCode, cohort, migij, ij, migbiom * totboxden[invert_biosum], migbiom);
 										}
-
 									}
 								}
 							}
@@ -2300,8 +2297,8 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 
 						if (sp_debug == 2) {
 							for (migij = 0; migij < spmigrate; migij++) {
-								fprintf(llogfp, "%s-%d Migration %d Total group biomass outside model is %e\n", FunctGroupArray[sp].groupCode, cohort, migij,
-										Migration[sp][migij][cohort][DEN_id] * bm->X_CN * mg_2_tonne);
+								fprintf(llogfp, "Time: %e, %s-%d Migration %d Total group biomass outside model is %e\n", 
+									bm->dayt, FunctGroupArray[sp].groupCode, cohort, migij, Migration[sp][migij][cohort][DEN_id] * bm->X_CN * mg_2_tonne);
 							}
 						}
 
@@ -2355,12 +2352,12 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 								for (k = 0; k < bm->boxes[ij].nz; k++) {
 									amt += bm->boxes[ij].tr[k][pid];
 									totamt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-									fprintf(llogfp, "sp %s in box: %d layer: %d, ends ddepend with %e (%.20e)\n", FunctGroupArray[sp].groupCode, ij, k, amt,
-											bm->boxes[ij].tr[k][pid]);
+									fprintf(llogfp, "Time: %e, sp %s in box: %d layer: %d, ends ddepend with %e (%.20e)\n", 
+										bm->dayt, FunctGroupArray[sp].groupCode, ij, k, amt, bm->boxes[ij].tr[k][pid]);
 								}
 							}
 						}
-						fprintf(llogfp, "%s total end biom: %e (%e of orig)\n", FunctGroupArray[sp].groupCode, totamt, totamt / origamt);
+						fprintf(llogfp, "TIme: %e %s total end biom: %e (%e of orig)\n", bm->dayt, FunctGroupArray[sp].groupCode, totamt, totamt / origamt);
 
 					}
 					/** For animals in the water column do any vertical movement necessary **/
@@ -2401,8 +2398,8 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 
 									/**/
 									if (sp_debug == 2) {
-										fprintf(llogfp, "sp %s in box: %d layer: %d, ends redistrib with %.20e (amt: %.20e tempdistrib: %.20e)\n",
-												FunctGroupArray[sp].groupCode, ij, k, bm->boxes[ij].tr[k][pid], amt, tempdistrib[k][0]);
+										fprintf(llogfp, "Time: %e, sp %s in box: %d layer: %d, ends redistrib with %.20e (amt: %.20e tempdistrib: %.20e)\n",
+											bm->dayt, FunctGroupArray[sp].groupCode, ij, k, bm->boxes[ij].tr[k][pid], amt, tempdistrib[k][0]);
 									}
 									/**/
 
@@ -2421,8 +2418,8 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 									for (k = 0; k < bm->boxes[ij].nz; k++) {
 										amt += bm->boxes[ij].tr[k][pid];
 										totamt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
-										fprintf(llogfp, "sp %s in box: %d layer: %d, ends with %e (%e, dz: %e, area: %e)\n", FunctGroupArray[sp].groupCode, ij,
-												k, amt, bm->boxes[ij].tr[k][pid], bm->boxes[ij].dz[k], bm->boxes[ij].area);
+										fprintf(llogfp, "Time: %e, sp %s in box: %d layer: %d, ends with %e (%e, dz: %e, area: %e)\n", 
+											bm->dayt, FunctGroupArray[sp].groupCode, ij, k, amt, bm->boxes[ij].tr[k][pid], bm->boxes[ij].dz[k], bm->boxes[ij].area);
 									}
 								} else {
 									amt += bm->boxes[ij].epi[pid];
@@ -2430,7 +2427,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 								}
 							}
 						}
-						fprintf(llogfp, "%s total end biom: %e (%e of orig)\n", FunctGroupArray[sp].groupCode, totamt, totamt / origamt);
+						fprintf(llogfp, "Time: %e, %s total end biom: %e (%e of orig)\n", bm->dayt, FunctGroupArray[sp].groupCode, totamt, totamt / origamt);
 					}
 				}
 			}

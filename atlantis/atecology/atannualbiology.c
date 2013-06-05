@@ -155,6 +155,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 
 						/* If assuming migrants just emerge into the model domain at the correct size */
 						if (sp_migrate == TRUE) {
+							/*
 							if (!bm->flagavgmig && !cohort) {
 								for (b = 0; b < FunctGroupArray[sp].numCohorts; b++) {
 									Migration[sp][migrationID][b][SN_id] = KMIG[sp][b][SN_id];
@@ -166,7 +167,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 									 fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%e and %e)\n",
 									 FunctGroupArray[sp].groupCode, b, KMIG[sp][b][SN_id], KMIG[sp][b][RN_id]);
 									 }
-									 */
+									 *
 								}
 							}
 
