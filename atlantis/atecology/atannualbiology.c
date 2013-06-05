@@ -161,15 +161,14 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 									Migration[sp][migrationID][b][SN_id] = KMIG[sp][b][SN_id];
 									Migration[sp][migrationID][b][RN_id] = KMIG[sp][b][RN_id];
 
-									/*
-									 if(do_debug && (sp == bm->which_check)){
-
-									 fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%e and %e)\n",
-									 FunctGroupArray[sp].groupCode, b, KMIG[sp][b][SN_id], KMIG[sp][b][RN_id]);
-									 }
-									 *
+									 //if(do_debug && (sp == bm->which_check)){
+									 //fprintf(llogfp,"Reset %s-%d SN and RN to values in KMIG array (%e and %e)\n",
+									 //FunctGroupArray[sp].groupCode, b, KMIG[sp][b][SN_id], KMIG[sp][b][RN_id]);
+									 //}
+									 
 								}
 							}
+							*/
 
 							/* And finally calculate the migration dates */
 							Calculate_Migration_Dates(bm, llogfp, sp, cohort, migrationID, do_debug);
