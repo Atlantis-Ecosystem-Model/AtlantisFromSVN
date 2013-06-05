@@ -360,7 +360,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 							if(EMBRYO[sp].next_age > EMBRYO[sp].Age_Now[cohort][expect_id])
 								EMBRYO[sp].next_age = EMBRYO[sp].Age_Now[cohort][expect_id];
 
-							//if (do_debug && (sp == bm->which_check))
+							if (do_debug && (sp == bm->which_check))
 								fprintf(llogfp,"%s annual setting next_spawn to %d, next_age to %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_spawn, EMBRYO[sp].next_age);
 						}
 					}
