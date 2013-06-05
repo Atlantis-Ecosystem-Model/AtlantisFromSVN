@@ -1557,8 +1557,8 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
 					spawn_active = FunctGroupArray[sp].INVpopratio[spawnchrt][adult_id];
 					exist_active = FunctGroupArray[sp].INVpopratio[spawnchrt][juv_id];
 
-					spawn_active = 1.0;
-					exist_active = 1.0;
+					//spawn_active = 1.0;
+					//exist_active = 1.0;
 
 					FunctGroupArray[sp].tempINVpopratio[spawnchrt][olda_id] = spawn_active;
 					FunctGroupArray[sp].tempINVpopratio[spawnchrt][oldj_id] = exist_active;
