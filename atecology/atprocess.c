@@ -341,7 +341,7 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 
 		/**
 		//if (_isnan(EATINGinfo[preyGuildID][habitat])) {
-		//if ((bm->which_check == predatorGuildID) && (bm->current_box == bm->checkbox) && (cohort < 1)) {
+		if ((bm->which_check == preyGuildID) && (bm->current_box == bm->checkbox)) {
 			fprintf(llogfp, "pred: %s, chrt: %d, prey: %s, EATINGinfo: %.20e, spPREYinfo: %.20e, prey_avail: %.20Le, prey_active: %.20Le, prey_eat: %.20Le\n",
 					FunctGroupArray[predatorGuildID].groupCode, cohort, FunctGroupArray[preyGuildID].groupCode, EATINGinfo[preyGuildID][habitat],
 					spPREYinfo[preyGuildID][habitat], prey_avail, prey_active, prey_eat);
@@ -816,7 +816,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	graze_live += spGRAZEinfo[availfish_id][wc_id];
 	graze_live += spGRAZEinfo[availcatch_id][wc_id];
 
-	/**/
+	/**
 	if (!(_finite(graze_live))) {
 
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
@@ -837,7 +837,19 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 //					FunctGroupArray[sp_id].groupCode, spGRAZEinfo[i][habitat], wcLayerThick, smLayerThick, EATINGinfo[i][habitat], CLEAR);
 //		}
 	}
+	
 
+	for (i = 0; i < bm->K_num_tot_sp; i++) {
+		if ((bm->which_check == i) && (bm->current_box == bm->checkbox)){
+			for (habitat = wc_id; habitat <= epi_id; habitat++) {
+				if(spGRAZEinfo[i][habitat] > 0)
+					fprintf(llogfp, "box: %d, pred %s eats %.20e %s, wcLayerThick: %e, smLayerThick: %e, EATINGinfo: %.20e, CLEAR: %.20Le\n", bm->current_box,
+						FunctGroupArray[sp_id].groupCode, spGRAZEinfo[i][habitat], FunctGroupArray[i].groupCode, wcLayerThick, smLayerThick,
+						EATINGinfo[i][habitat], CLEAR);
+			}
+		}
+	}
+	*/
 	FunctGroupArray[sp_id].GrazeLive[cohort] = graze_live;
 	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
 		fprintf(
@@ -928,12 +940,6 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 	FunctGroupArray[guild].mortality[cohort] = SPmort;
 	bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
 
-	if ((bm->which_check == guild) && (bm->current_box == bm->checkbox)) {
-		fprintf(llogfp,
-				"Invert_Activities mortality = %.20e, mL_SP = %.20e, mQ_SP = %.20e, SP = %.20e, cyst_transfer = %.20e\n",
-				FunctGroupArray[guild].mortality[cohort], mL_SP, mQ_SP, SP, cyst_transfer);
-	}
-
 	/* If epibenthos need to get in m-3 for the rest of detritus and NH release calculations */
 	if (FunctGroupArray[guild].groupType == SED_EP_FF) {
 		SPmortNH = SPmort / wcLayerThick;
@@ -988,12 +994,13 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 			== MOB_EP_OTHER)
 		FunctGroupArray[guild].growth[cohort] *= smLayerThick;
 
-	//if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
-	if ((bm->which_check == guild) && (bm->current_box == bm->checkbox)) {
+
+	//if ((bm->which_check == guild) && (bm->current_box == bm->checkbox)) {
+	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
 		fprintf(
 				llogfp,
-				"Invert_Activities outcomes: sp_id = %s, SPgrazePB = %.20e, SPgrazeBB = %.20e, GrazeLive = %.20Le, mortality = %.20e, grazing = %.20e, growth = %.20e, releaseNH = %.20e, prodnDL = %.20e, prodnDR = %.20e\n",
-				code, SPgrazePB, SPgrazeBB, FunctGroupArray[guild].GrazeLive[cohort],
+				"Time: %e, Invert_Activities outcomes: sp_id = %s, SPgrazePB = %.20e, SPgrazeBB = %.20e, GrazeLive = %.20Le, mortality = %.20e, grazing = %.20e, growth = %.20e, releaseNH = %.20e, prodnDL = %.20e, prodnDR = %.20e\n",
+				bm->dayt, code, SPgrazePB, SPgrazeBB, FunctGroupArray[guild].GrazeLive[cohort],
 				FunctGroupArray[guild].mortality[cohort], FunctGroupArray[guild].grazing[cohort],
 				FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].releaseNH[cohort],
 				FunctGroupArray[guild].prodnDL[cohort], FunctGroupArray[guild].prodnDR[cohort]);

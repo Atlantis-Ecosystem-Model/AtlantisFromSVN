@@ -135,6 +135,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 	} else {
 		do_debug = 0;
 	}
+	do_debug = 1;
 
 	/*******************************************************************************
 	 Get initial values for vertebrate vectors

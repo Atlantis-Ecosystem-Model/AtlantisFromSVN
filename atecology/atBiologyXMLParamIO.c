@@ -1836,12 +1836,24 @@ static void Read_Vertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNodeP
 
 					for (b = 0; b < bm->K_num_tot_sp; b++){
 						bm->pSPVERTeat[guild][b][cohort][preyCohort] = values[b];
-						FunctGroupArray[guild].pSPEat[cohort][b][wc_id] = values[b];  // This may get overwritten in following setup checks
-						if(FunctGroupArray[b].isDetritus == FALSE)
-							FunctGroupArray[guild].pSPEat[cohort][b][sed_id] = values[b];
-						FunctGroupArray[guild].pSPEat[cohort][b][epi_id] = values[b];
-//						fprintf(bm->logFile, "%s %s bm->pSPVERTeat[%d][%d][%d][%d] = %e\n",
-//								FunctGroupArray[guild].groupCode, FunctGroupArray[b].groupCode, guild, b, cohort, preyCohort, bm->pSPVERTeat[guild][b][cohort][preyCohort]);
+
+						if(bm->flag_olddiet){
+							if (!FunctGroupArray[guild].pSPEat[0][b][wc_id] && bm->pSPVERTeat[guild][b][cohort][preyCohort] > 0) {
+								FunctGroupArray[guild].pSPEat[cohort][b][wc_id] = values[b];  // This may get overwritten in following setup checks
+								if(FunctGroupArray[b].isDetritus == FALSE)
+									FunctGroupArray[guild].pSPEat[cohort][b][sed_id] = values[b];
+								FunctGroupArray[guild].pSPEat[cohort][b][epi_id] = values[b];
+							}
+						} else {
+							FunctGroupArray[guild].pSPEat[cohort][b][wc_id] = values[b];  // This may get overwritten in following setup checks
+							if(FunctGroupArray[b].isDetritus == FALSE)
+								FunctGroupArray[guild].pSPEat[cohort][b][sed_id] = values[b];
+							FunctGroupArray[guild].pSPEat[cohort][b][epi_id] = values[b];
+						}
+
+
+						//fprintf(bm->logFile, "%s %s bm->pSPVERTeat[%d][%d][%d][%d] = %e\n",
+						//		FunctGroupArray[guild].groupCode, FunctGroupArray[b].groupCode, guild, b, cohort, preyCohort, bm->pSPVERTeat[guild][b][cohort][preyCohort]);
 					}
 					free(values);
 				}
@@ -1913,7 +1925,7 @@ static void Read_Invertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNod
 
 						FunctGroupArray[guild].pSPEat[cohort][b][wc_id] = values[b];
 						//if(b == PBguild_id || b == BBguild_id)
-							//fprintf(bm->logFile, "FunctGroupArray[%s].pSPEat[0][%d - %s][wc_id] = %e\n", FunctGroupArray[guild].groupCode, b, FunctGroupArray[b].groupCode, FunctGroupArray[guild].pSPEat[0][b][wc_id]);
+						//	fprintf(bm->logFile, "FunctGroupArray[%s].pSPEat[0][%d - %s][wc_id] = %e\n", FunctGroupArray[guild].groupCode, b, FunctGroupArray[b].groupCode, FunctGroupArray[guild].pSPEat[0][b][wc_id]);
 
 					}
 					free(values);
