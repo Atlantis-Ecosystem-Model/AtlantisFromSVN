@@ -248,8 +248,8 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 						bm->totagepop[sp][n] += biomass;
 
 						/**/
-						if(sp == bm->which_check){
-							fprintf(llogfp, "TIme: %e in calc_box_biom %s-%d in box %d-%d totbiom[sp]: %e, sn = %e, rn = %e, den = %e\n", 
+						if((sp == bm->which_check) && (bm->checkstart <= bm->dayt) && ((bm->checkbox == ij) || (bm->checkbox > bm->nbox))){
+							fprintf(llogfp, "TIme: %e in calc_box_biom %s-%d in box %d-%d totbiom[sp]: %.20e, sn = %.20e, rn = %.20e, den = %.20e\n", 
 								bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][sn], 
 								bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]);
 						}
@@ -320,8 +320,8 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 							bm->totagepop[sp][n] += biomass;
 
 							/**/
-							if(sp == bm->which_check){
-								fprintf(llogfp, "Time %e in calc_box_biom %s-%d in box %d-%d totbiom[sp]: %e, biom = %e\n", 
+						if((sp == bm->which_check) && (bm->checkstart <= bm->dayt) && ((bm->checkbox == ij) || (bm->checkbox > bm->nbox))){
+								fprintf(llogfp, "Time %e in calc_box_biom %s-%d in box %d-%d totbiom[sp]: %.20e, biom = %.20e\n", 
 									bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][pid]);
 							}
 							/**/

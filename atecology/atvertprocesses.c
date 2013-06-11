@@ -471,15 +471,15 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 						pHscalar = 1.0;
 					}
 					
-					/*
-					if((guildcase == 5) && (bm->checkbox == bm->current_box)) {
+					/**/
+					if((guildcase == bm->which_check) && (bm->checkbox == bm->current_box)) {
 						fprintf(llogfp,"Time: %e box%d-%d %s-%d vs %s-%d (preySN: %e, KLP_SN: %e, KUP_SN: %e, pSPVERTeat[%s][%s][%d][%d]: %e\n",
 							bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, 
 							FunctGroupArray[prey].groupCode, preychrt, SP[prey][preychrt][SN_id], KLP_SN, KUP_SN, 
 							FunctGroupArray[guildcase].groupCode, FunctGroupArray[prey].groupCode, 
 							chrtstage, preyage, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage]); 
 					}
-					*/
+					/**/
 
 					if (bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] > 0.0) {
 						if (SP[prey][bpreychrt][SN_id] >= KLP_SN && SP[prey][bpreychrt][SN_id] <= KUP_SN) {
@@ -515,12 +515,13 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 							//assert((_finite(fish_available)));
 
 							//if (!(_finite(fish_available))) {//|| ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))){
-							/*
-							if((guildcase == 5) && (bm->checkbox == bm->current_box)) {
+							/**/
+							//if((guildcase == bm->which_check) && (bm->checkbox == bm->current_box)) {
+							if((bm->checkbox == bm->current_box)) {
 								fprintf(llogfp,
-										"pred: %s, availfish: %.20e (%e), chrtstage: %d, prey: %s, preychrt: %d, bm->cell_vol: %e, preySN: %.20e, preyRN: %.20e, preyDEN: %.20e, preyBiom: %.20e\n",
-										FunctGroupArray[guildcase].groupCode, fish_available, initavailfish, chrtstage, FunctGroupArray[prey].groupCode,
-										preychrt, bm->cell_vol, SP[prey][bpreychrt][SN_id], SP[prey][bpreychrt][RN_id], SP[prey][bpreychrt][DEN_id],
+									"Time %e, box%d-%d, pred: %s, availfish: %.20e (%e), chrtstage: %d, prey: %s, preychrt: %d (bpreychrt: %d), bm->cell_vol: %e, preySN: %.20e, preyRN: %.20e, preyDEN: %.20e, preyBiom: %.20e\n",
+										bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, fish_available, initavailfish, chrtstage, FunctGroupArray[prey].groupCode,
+										preychrt, bpreychrt, bm->cell_vol, SP[prey][bpreychrt][SN_id], SP[prey][bpreychrt][RN_id], SP[prey][bpreychrt][DEN_id],
 										((SP[prey][bpreychrt][SN_id] + SP[prey][bpreychrt][RN_id]) * SP[prey][bpreychrt][DEN_id] / (bm->cell_vol + small_num)));
 								fprintf(llogfp,
 										"(%s-%d vs %s-%d) bm->pSPVERTeat[%s][%s][%d][%d]: %.20e, eatthis: %.20e, step1: %.20e (%.20e), pSTOCK[%d][%d][%d]: %.20e, refuge_status[%d][%d][%d]: %.20e\n",
@@ -530,7 +531,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 										pSTOCK[prey][preystock][preyage], prey, boxin, preyage, bm->refuge_status[prey][boxin][preyage]);
 							//	assert((_finite(fish_available)));
 							}
-							*/
+							/**/
 						}
 					}
 				}
@@ -633,16 +634,16 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 
 							//if (!(_finite(eatthis))) {
-							/*
+							/**/
 							if((prey == bm->which_check) && (bm->checkbox == bm->current_box)) {
 								fprintf(llogfp,
-									"Time: %e, box-%d-%d %s-%d eating %e %s-%d (step1: %e, pEAT: %e, pSTOCK: %e, refuge_status: %e, sn: %e, rn: %e, den: %e, vol: %e, small: %e, step1: %e)\n",
+									"Time: %e, box-%d-%d %s-%d eating %.20e %s-%d (step1: %.20e, pEAT: %.20e, pSTOCK: %.20e, refuge_status: %.20e, sn: %.20e, rn: %.20e, den: %.20e, vol: %.20e, small: %.20e, step1: %.20e)\n",
 										bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrtstage, eatthis,
 										FunctGroupArray[prey].groupCode, preyage, step1, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage],
 										pSTOCK[prey][preystock][preyage], bm->refuge_status[prey][boxin][preyage], SP[prey][bpreychrt][SN_id],
 										SP[prey][bpreychrt][RN_id], SP[prey][bpreychrt][DEN_id], bm->cell_vol, (double) small_num, step1);
 							}
-							*/
+							/**/
 							assert((_finite(eatthis)));
 
 							/*
@@ -660,12 +661,12 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 							ratio = eatthis / (availfish + small_num);
 
-							/*
+							/**/
 							if((prey == bm->which_check) && (bm->checkbox == bm->current_box)) {
-								fprintf(llogfp,"Time: %e box%d-%d %s-%d, ratio: %e eatthis: %e availfish: %e\n",
+								fprintf(llogfp,"Time: %e box%d-%d %s-%d, ratio: %.20e eatthis: %.20e availfish: %.20e\n",
 									bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[prey].groupCode, preychrt, ratio, eatthis, availfish);
 							}
-							*/
+							/**/
 
 							initratio = ratio;
 
@@ -677,14 +678,13 @@ void Partition_Grazed_Fish(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 							bm->calcTrackedMort[prey][preychrt][preystock][ongoingM2_id] += (step1 * FunctGroupArray[prey].speciesParams[Mdt_id]);
 							bm->calcTrackedPredMort[prey][preychrt][preystock][guildcase][ongoing_id] += (step1 * FunctGroupArray[prey].speciesParams[Mdt_id]);
 
-							/**
-							
+							/**/
 							if((prey == bm->which_check) && (bm->checkbox == bm->current_box)) {
-								fprintf(llogfp,"Time: %e box%d-%d %s-%d, had %e eaten by %s-%d (step1: %e grazedfish: %e ratio: %e cell_vol: %e, SN: %e, RN: %e)\n",
+								fprintf(llogfp,"Time: %e box%d-%d %s-%d, had %.20e eaten by %s-%d (step1: %.20e grazedfish: %.20e ratio: %.20e cell_vol: %.20e, SN: %.20e, RN: %.20e)\n",
 									bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[prey].groupCode, preychrt, step1, FunctGroupArray[guildcase].groupCode, chrt,
 									step1, grazedfish, ratio, bm->cell_vol, SP[prey][preychrt][SN_id], SP[prey][preychrt][RN_id]);
 							}
-							**/
+							/**/
 
 
 							if(bm->track_atomic_ratio == TRUE && step1 > 0){
@@ -1298,7 +1298,8 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 
 	/**/
 	if (_isnan(FunctGroupArray[guildcase].GrazeLive[chrt])) {
-		fprintf(llogfp, "%s, sp_GrazeLive: %Le, spGRAZEinfo[DC][sed_id]: %e, spGRAZEinfo[DC][wc_id]: %e, eatfish: %e, eatcatch: %e, eatBact: %e\n",
+	//if ((bm->which_check == guildcase) && (bm->current_box == bm->checkbox) && (chrt == 0)) {
+		fprintf(llogfp, "%s, sp_GrazeLive: %Le, spGRAZEinfo[DC][sed_id]: %.20e, spGRAZEinfo[DC][wc_id]: %.20e, eatfish: %.20e, eatcatch: %.20e, eatBact: %.20e\n",
 				FunctGroupArray[guildcase].groupCode, FunctGroupArray[guildcase].GrazeLive[chrt], spGRAZEinfo[CarrionIndex][sed_id],
 				spGRAZEinfo[CarrionIndex][wc_id], eatfish, eatcatch, eatBact);
 
@@ -1311,13 +1312,14 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	sp_Growth = E1_sp * (FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp
 			* SPgrazeDR;
 
-	/*if(strcmp(FunctGroupArray[guildcase].groupCode, "FMM") == 0){
+	/**
+	//if(strcmp(FunctGroupArray[guildcase].groupCode, "FMM") == 0){
 	//if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-	if ((bm->which_check == guildcase) && (bm->current_box == bm->checkbox) && (chrt < 1)) {
+	if ((bm->which_check == guildcase) && (bm->current_box == bm->checkbox) && (chrt == 0)) {
 		fprintf(bm->logFile, "%s:%d Vert Activities. GrazeLive = %.20Le, grazePlant = %.20e, grazeDL = %.20e, grazeDR = %.20e\n", FunctGroupArray[guildcase].groupCode,
 				chrt, FunctGroupArray[guildcase].GrazeLive[chrt], sp_GrazePlant, SPgrazeDL, SPgrazeDR);
 	}
-	*/
+	**/
 //	if(strcmp(FunctGroupArray[guildcase].groupCode, "FMM") == 0)
 //		abort();
 
@@ -1339,12 +1341,12 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 		Print_Diagnostic_Grazing(bm, llogfp, guildcase, spGRAZEinfo);
 	}
 
-	/*
-	if ((bm->which_check == guildcase) && (bm->current_box == bm->checkbox) && (chrt < 1)) {
-		fprintf(llogfp, "Time: %e, %s-%d, Growth: %e, Resp: %e, Density: %e\n", 
+	/**
+	if ((bm->which_check == guildcase) && (bm->current_box == bm->checkbox) && (chrt == 0)) {
+		fprintf(llogfp, "Time: %e, %s-%d, Growth: %.20e, Resp: %.20e, Density: %.20e\n", 
 			bm->dayt, FunctGroupArray[guildcase].groupCode, chrt, sp_Growth, Resp, Density);
 	}
-	*/
+	**/
 
 	assert((_finite(*Growth)));
 
@@ -1352,8 +1354,8 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	Mort_biomass = sp_Mortality * Weight / bm->cell_vol;
 
 	/**
-	 if((bm->newmonth) && (bm->which_check == guildcase)){
-		 fprintf(llogfp,"Time: %e, box%d-%d, %s-%d, sp_mort: %e, Mort_biomass = %e\n",
+	if ((bm->which_check == guildcase) && (bm->current_box == bm->checkbox)) {
+		 fprintf(llogfp,"Time: %e, box%d-%d, %s-%d, sp_mort: %.20e, Mort_biomass = %.20e\n",
 				 bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, sp_Mortality, Mort_biomass);
 	 }
 	 **/
@@ -1370,12 +1372,12 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	*Mort = sp_Mortality + overwinter_leave - overwinter_return;  /* Returning animals would lead to negative mortality
 	 (so potential bug source if things go awry and overwintering not really happening, will need to keep an eye on this */
 
-	/*
-	if((guildcase == bm->which_check) && (bm->checkbox == bm->current_box)) {
-		fprintf(llogfp,"Time: %e box%d-%d %s-%d, NUMS: %e, Mort: %e, sp_Mort: %e, leave: %e, return: %e\n",
+	/**
+	if ((bm->which_check == guildcase) && (bm->current_box == bm->checkbox)) {
+		fprintf(llogfp,"Time: %e box%d-%d %s-%d, NUMS: %.20e, Mort: %.20e, sp_Mort: %.20e, leave: %.20e, return: %.20e\n",
 			bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, NUMS, (*Mort), sp_Mortality, overwinter_leave, overwinter_return);
 	}
-	*/
+	**/
 
 	*ReleaseNH = Mort_biomass * (1.0 - FDM_sp) + FunctGroupArray[guildcase].GrazeLive[chrt] * (1.0 - E1_sp) * (1.0 - FDG_sp) + sp_GrazePlant
 			* (1.0 - E2_sp) * (1.0 - FDG_sp) + SPgrazeDL * (1.0 - E3_sp) * (1.0 - FDGDL_sp) + SPgrazeDR * (1.0 - E4_sp) * (1.0 - FDGDR_sp) + Resp;

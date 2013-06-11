@@ -663,6 +663,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 				for (chrtstage = 0; chrtstage < FunctGroupArray[pred].numStages; chrtstage++) {
 					for (preyage = 0; preyage < FunctGroupArray[prey].numStages; preyage++) {
+
 						if (!FunctGroupArray[pred].pSPEat[juv_id][prey][wc_id] && bm->pSPVERTeat[pred][prey][chrtstage][preyage] > 0) {
 
 							/* If any of this groups cohorts each this prey then set the general pSPEat array to true */
@@ -671,6 +672,10 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 								FunctGroupArray[pred].pSPEat[juv_id][prey][sed_id] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
 							}
 							FunctGroupArray[pred].pSPEat[juv_id][prey][epi_id] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
+
+							//if(bm->which_check == pred){
+							//	fprintf(llogfp,"EcolInit: %s on %s chrtstage: %d, pSPeat: %.20e\n", FunctGroupArray[pred].groupCode, FunctGroupArray[prey].groupCode, juv_id, FunctGroupArray[pred].pSPEat[juv_id][prey][wc_id]);
+							//}
 						}
 					}
 				}

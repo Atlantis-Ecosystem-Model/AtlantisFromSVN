@@ -100,10 +100,11 @@ void Set_VERTinfo(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp)
 					VERTinfo[fgIndex][cohort][RN_id] = localWCTracers[FunctGroupArray[fgIndex].resNTracers[cohort]];
 					VERTinfo[fgIndex][cohort][DEN_id] = localWCTracers[FunctGroupArray[fgIndex].NumsTracers[cohort]];
 //					if ((it_count == 1) && (bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-//						fprintf(llogfp, "VERTinfo[%d][%d][SN_id] = %.20e\n", fgIndex, cohort, VERTinfo[fgIndex][cohort][SN_id]);
-//						fprintf(llogfp, "VERTinfo[%d][%d][RN_id] = %.20e\n", fgIndex, cohort, VERTinfo[fgIndex][cohort][RN_id]);
-//						fprintf(llogfp, "VERTinfo[%d][%d][DEN_id] = %.20e\n", fgIndex, cohort, VERTinfo[fgIndex][cohort][DEN_id]);
-//					}
+					if ((bm->current_box == bm->checkbox)){
+						fprintf(llogfp, "Time: %e, box%d-%d, VERTinfo[%s][%d][SN_id] = %.20e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[fgIndex].groupCode, cohort, VERTinfo[fgIndex][cohort][SN_id]);
+						fprintf(llogfp, "Time: %e, box%d-%d, VERTinfo[%s][%d][RN_id] = %.20e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[fgIndex].groupCode, cohort, VERTinfo[fgIndex][cohort][RN_id]);
+						fprintf(llogfp, "Time: %e, box%d-%d, VERTinfo[%s][%d][DEN_id] = %.20e\n", bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[fgIndex].groupCode, cohort, VERTinfo[fgIndex][cohort][DEN_id]);
+					}
 				}
 			}
     	}
