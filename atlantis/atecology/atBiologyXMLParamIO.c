@@ -1851,9 +1851,10 @@ static void Read_Vertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNodeP
 							FunctGroupArray[guild].pSPEat[cohort][b][epi_id] = values[b];
 						}
 
-
-						//fprintf(bm->logFile, "%s %s bm->pSPVERTeat[%d][%d][%d][%d] = %e\n",
-						//		FunctGroupArray[guild].groupCode, FunctGroupArray[b].groupCode, guild, b, cohort, preyCohort, bm->pSPVERTeat[guild][b][cohort][preyCohort]);
+//						if(guild == bm->which_check){
+//							fprintf(bm->logFile, "Read in %s on %s cohort: %d, preycohort: %d, bm->pSPVERTeat = %.20e, pSPEat: %.20e\n",
+//								FunctGroupArray[guild].groupCode, FunctGroupArray[b].groupCode, cohort, preyCohort, bm->pSPVERTeat[guild][b][cohort][preyCohort], FunctGroupArray[guild].pSPEat[cohort][b][wc_id]);
+//						}
 					}
 					free(values);
 				}
@@ -1905,6 +1906,14 @@ static void Read_Invertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNod
 							bm->pSPVERTeat[guild][b][cohort][juv_id] = values[b];
 							bm->pSPVERTeat[guild][b][cohort][adult_id] = values[b];
 							FunctGroupArray[guild].pSPEat[cohort][b][wc_id] = values[b];
+
+							/*
+							if(guild == bm->which_check){
+								fprintf(bm->logFile, "%s on %s b: %d, cohort: %d, pSPEat: %.20e\n",
+									FunctGroupArray[guild].groupCode, FunctGroupArray[b].groupCode, b, cohort, preyCohort, FunctGroupArray[guild].pSPEat[cohort][b][wc_id);
+							}
+							*/
+
 						}
 						free(values);
 					}

@@ -135,7 +135,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 	} else {
 		do_debug = 0;
 	}
-	do_debug = 1;
+	//do_debug = 1;
 
 	/*******************************************************************************
 	 Get initial values for vertebrate vectors
@@ -169,6 +169,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 				do_debug = 1;
 			else
 				do_debug = 0;
+			//do_debug = 1;
 
 			/** Initialisation **/
 			/* Define num_cohorts = FunctGroupArray[species].numCohorts so that when use it as index to call
@@ -3340,7 +3341,7 @@ void Ecology_Find_Invert_Spawn(MSEBoxModel *bm, int species, double spawning_bio
 		else
 			EMBRYO[species].Larvae[stock_id][ngene][qid] += local_spawn_biomass; // Population biomass cumulatively contributes to the number of recruits
 
-		fprintf(llogfp,"%s has spawned_biomass: %e, local_spawn_biomass: %e (recruit_sp: %d, KSPAWN_sp: %e, stock: %d)\n", FunctGroupArray[species].groupCode, EMBRYO[species].Larvae[stock_id][ngene][qid], local_spawn_biomass, recruit_sp, KSPAWN_sp, stock_id);
+		//fprintf(llogfp,"%s has spawned_biomass: %e, local_spawn_biomass: %e (recruit_sp: %d, KSPAWN_sp: %e, stock: %d)\n", FunctGroupArray[species].groupCode, EMBRYO[species].Larvae[stock_id][ngene][qid], local_spawn_biomass, recruit_sp, KSPAWN_sp, stock_id);
 	}
 	return;
 }
@@ -3663,10 +3664,12 @@ void Update_Invert_Aging(MSEBoxModel *bm, double *localWCTracers, int species, i
 	double spawning_biomass_contrib = shiftVERT[species][cohort][SN_id];
 	double biomass_newly_mature = shiftVERT[species][cohort][DEN_id];
 
+	/*
 	for (i = 0; i < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; i++) {
 		fprintf(llogfp, "Time: %e %s-%d box%d-%d biom_start: %e\n", 
 			bm->dayt, FunctGroupArray[species].groupCode, i, bm->current_box, bm->current_layer, localWCTracers[FunctGroupArray[species].totNTracers[i]]);
 	}
+	*/
 
 	if(basecohort == num_cohorts)
 		nextcid = cohort;

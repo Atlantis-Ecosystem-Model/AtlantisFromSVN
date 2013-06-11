@@ -288,6 +288,7 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 
 	double step1, clear;
 	int prey, chrtstage;
+	int preychrtstage = 0;
 	double invertPreyAmount;
 	double E1_sp = FunctGroupArray[sp].speciesParams[E1_id];
 	double E2_sp = FunctGroupArray[sp].speciesParams[E2_id];
@@ -303,8 +304,9 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 	mum_SP = FunctGroupArray[sp].mum_per_day[cohort];
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-		fprintf(llogfp, "Calculate_Species_Clearance_Rate input parameters sp = %d, cohort = %d, E1_sp = %e, E2_sp = %e, E3_sp = %e, KDEP_sp = %e\n", sp,
-				cohort, E1_sp, E2_sp, E3_sp, KDEP_sp);
+	//if(bm->which_check){
+		fprintf(llogfp, "Calculate_Species_Clearance_Rate input parameters sp = %s, cohort = %d, E1_sp = %e, E2_sp = %e, E3_sp = %e, KDEP_sp = %e\n", 
+			FunctGroupArray[sp].groupCode, cohort, E1_sp, E2_sp, E3_sp, KDEP_sp);
 
 		fprintf(llogfp, "SP_C = %.20e\n", C_SP);
 		fprintf(llogfp, "mum= %.20e\n", mum_SP);
@@ -323,8 +325,10 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 				step1 = min(1.0, bm->pSPVERTeat[sp][prey][chrtstage][juv_id] / (bm->refuge_status[prey][ij][0] + small_num));
 				VERTfoodAnim += step1 * preyamt[prey][ij][juv_id];
 //				if( preyamt[prey][ij][juv_id] > 0)
-//				fprintf(bm->logFile, "%s - VERTfoodAnim[ij][n] = %.20e, step1 = %.20e, preyamt[prey][ij][juv_id] = %.20e\n",
-//						FunctGroupArray[prey].groupCode, VERTfoodAnim, step1, preyamt[prey][ij][juv_id]);
+//				if(bm->which_check == sp){
+//					fprintf(bm->logFile, "%s on %s - VERTfoodAnim = %.20e, step1 = %.20e, preyamt[%s][ij][juv_id] = %.20e\n",
+//						FunctGroupArray[sp].groupCode, FunctGroupArray[prey].groupCode, VERTfoodAnim, step1, FunctGroupArray[prey].groupCode, preyamt[prey][ij][juv_id]);
+//				}
 			}
 		}
 	}
@@ -335,9 +339,10 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 				step1 = min(1.0, bm->pSPVERTeat[sp][prey][chrtstage][adult_id] / (bm->refuge_status[prey][ij][1] + small_num));
 				VERTfoodAnim += step1 * preyamt[prey][ij][adult_id];
 //				if(preyamt[prey][ij][adult_id]> 0)
-//				fprintf(bm->logFile, "%s - VERTfoodAnim[ij][n] = %.20e, step1 = %.20e, preyamt[prey][ij][adult_id] = %.20e\n",
-//						FunctGroupArray[prey].groupCode, VERTfoodAnim, step1, preyamt[prey][ij][adult_id]);
-
+//				if(bm->which_check == sp){
+//					fprintf(bm->logFile, "%s on %s - VERTfoodAnim = %.20e, step1 = %.20e, preyamt[%s][ij][adult_id] = %.20e\n",
+//						FunctGroupArray[sp].groupCode, FunctGroupArray[prey].groupCode, VERTfoodAnim, step1, FunctGroupArray[prey].groupCode, preyamt[prey][ij][adult_id]);
+//				}
 			}
 		}
 	}
@@ -370,8 +375,13 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 				/* the preyAmt values is a summation of adult and juv values so we don't need to worry about adding the cohort values.
 				 * TODO: Check if this assumption is true
 				 */
-				invertPreyAmount = FunctGroupArray[sp].pSPEat[chrtstage][preyID][wc_id] * preyamt[preyID][ij][chrtstage];
-				VERTfoodAnim += (preyFlag * FunctGroupArray[sp].pSPEat[chrtstage][preyID][wc_id] * preyamt[preyID][ij][chrtstage]);
+				if(bm->flag_olddiet){
+					invertPreyAmount = FunctGroupArray[sp].pSPEat[preychrtstage][preyID][wc_id] * preyamt[preyID][ij][preychrtstage];
+					VERTfoodAnim += (preyFlag * FunctGroupArray[sp].pSPEat[preychrtstage][preyID][wc_id] * preyamt[preyID][ij][preychrtstage]);
+				} else {
+					invertPreyAmount = FunctGroupArray[sp].pSPEat[chrtstage][preyID][wc_id] * preyamt[preyID][ij][preychrtstage];
+					VERTfoodAnim += (preyFlag * FunctGroupArray[sp].pSPEat[chrtstage][preyID][wc_id] * preyamt[preyID][ij][preychrtstage]);
+				}
 //				fprintf(bm->logFile, "After %s-%d VERTfoodAnim = %.20e, invertPreyAmount = %.20e, spEat[%d] = %.20e, preyamt = %.20e\n",
 //						FunctGroupArray[preyID].groupCode, chrt, VERTfoodAnim, invertPreyAmount, chrtstage, FunctGroupArray[sp].pSPEat[chrtstage][preyID][wc_id], preyamt[preyID][ij][0]);
 				break;
@@ -379,7 +389,11 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 //				fprintf(bm->logFile, "preyamt[preyID][ij][0] = %e\n", preyamt[preyID][ij][0]);
 //				fprintf(bm->logFile, "FunctGroupArray[sp].pSPEat[%d][preyID][wc_id] = %e\n",chrtstage, FunctGroupArray[sp].pSPEat[chrtstage][preyID][wc_id]);
 
-				invertPreyAmount = FunctGroupArray[sp].pSPEat[chrtstage][preyID][wc_id] * preyamt[preyID][ij][chrtstage];
+				if(bm->flag_olddiet)
+					invertPreyAmount = FunctGroupArray[sp].pSPEat[preychrtstage][preyID][wc_id] * preyamt[preyID][ij][preychrtstage];
+				else
+					invertPreyAmount = FunctGroupArray[sp].pSPEat[chrtstage][preyID][wc_id] * preyamt[preyID][ij][preychrtstage];
+
 				if (FunctGroupArray[preyID].habitatCoeffs[EPIFAUNA]  > 0) {
 					invertPreyAmount = invertPreyAmount / (KDEP_sp + small_num);
 				}
@@ -417,8 +431,11 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 						break;
 					default: /* All the rest */
 						VERTfoodAnim += invertPreyAmount;
-//											fprintf(bm->logFile, "After %s VERTfoodAnim = %.20e, invertPreyAmount = %.20e, spEat = %.20e, preyamt = %.20e\n",
-//												FunctGroupArray[preyID].groupCode, VERTfoodAnim, invertPreyAmount, FunctGroupArray[sp].pSPEat[0][preyID][wc_id], preyamt[preyID][ij][0]);
+
+//						if(bm->which_check == sp){
+//							fprintf(bm->logFile, "%s after %s chrtstage: %d, VERTfoodAnim = %.20e, invertPreyAmount = %.20e, spEat = %.20e, preyamt = %.20e\n",
+//								FunctGroupArray[sp].groupCode, FunctGroupArray[preyID].groupCode, preychrtstage, VERTfoodAnim, invertPreyAmount, FunctGroupArray[sp].pSPEat[preychrtstage][preyID][wc_id], preyamt[preyID][ij][preychrtstage]);
+//						}
 						break;
 				}
 				break;
@@ -434,10 +451,11 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 			/ (1.0 + (VERTfoodAnim * E1_sp + VERTfoodPlant * E2_sp + VERTfoodDead * E3_sp) * C_SP / mum_SP);
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
+	//if (bm->which_check == sp ){
 		fprintf(
 				llogfp,
-				"Calculate_Species_Clearance_Rate sp = %d, cohort = %d, box = %d, VERTfoodAnim[ij][cohort] = %.20e, VERTfoodPlant[ij][cohort] = %.20e, VERTfoodDead[ij][cohort] = %.20e, clear = %.20e, E1_sp = %e\n",
-				sp, cohort, ij, VERTfoodAnim, VERTfoodPlant, VERTfoodDead, clear, E1_sp);
+				"Calculate_Species_Clearance_Rate sp = %s, cohort = %d, box = %d, VERTfoodAnim[ij][cohort] = %.20e, VERTfoodPlant[ij][cohort] = %.20e, VERTfoodDead[ij][cohort] = %.20e, clear = %.20e, E1_sp = %e, mum_SP: %.20e, C_sp: %.20e\n",
+				FunctGroupArray[sp].groupCode, cohort, ij, VERTfoodAnim, VERTfoodPlant, VERTfoodDead, clear, E1_sp, mum_SP, C_SP);
 	}
 
 	return clear;
@@ -452,6 +470,7 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llogfp) {
 
 	int ij, k, sp, stock_id, n, sn, rn, den, rij, rangeid, nid, pid;
+	int preychrtstage = 0;
 	int spjmin, spjmax, spamin, spamax;
 	double cdepth, diff, relk;
 
@@ -498,8 +517,8 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 								totden[sp][n] += bm->boxes[ij].tr[k][den];
 
 								/**
-								if ((bm->which_check == sp) && (bm->newmonth)) {
-									fprintf(llogfp, "START Time: %e, %s-%d box%d-%d totden: %e, den: %.20e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k,
+								if ((bm->which_check == sp)) {
+									fprintf(llogfp, "START Time: %e, %s-%d box%d-%d totden: %.20e, den: %.20e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k,
 											totden[sp][n], bm->boxes[ij].tr[k][den]);
 								}
 								**/
@@ -564,8 +583,9 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 							break;
 						case AGE_STRUCTURED_BIOMASS:	/* Intentional follow through */
 						case BIOMASS:
+							preychrtstage = 0;
 							for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
-								preyamt[sp][ij][0] += bm->boxes[ij].tr[k][FunctGroupArray[sp].totNTracers[n]];
+								preyamt[sp][ij][preychrtstage] += bm->boxes[ij].tr[k][FunctGroupArray[sp].totNTracers[n]];
 							}
 							break;
 						}
@@ -653,7 +673,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	double clear, E1_sp, spSpeed, vertdistrib, mignum, mignum_actual, spawnmove = 1.0, totmig, midpoint,
 			FSMG_grow, migtime, oldden, totdenom, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig,
 			avgsn, avgrn, sumdiff, dynsn, dynrn, min_salt_sp, max_salt_sp, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect,
-			o2_effect, contract_sp, oldsn, oldrn;
+			o2_effect, contract_sp, oldsn, oldrn, old_sn;
 	int enviro_depend = 0;
 	int **counted;
 	int rij, rangeid;
@@ -1141,6 +1161,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									roc[ij][n] = 0.0;
 								}
 
+								if(sp == bm->which_check){
+									fprintf(llogfp,"Time: %e box%d %s-%d roc: %.20e, E1_sp: %.20e, clear: %.20e\n", 
+										bm->dayt, ij, FunctGroupArray[sp].groupCode, n, roc[ij][n], E1_sp, clear);
+								}
+
+
 								switch (bm->flagroc) {
 								case no_ddepend_id: /* No forage- and density- dependent movement so do nothing */
 									break;
@@ -1161,6 +1187,11 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									break;
 								}
 
+								if(sp == bm->which_check){
+									fprintf(llogfp,"Time: %e box%d %s-%d flagroc: %d, roc: %.20e, E1_sp: %.20e, clear: %.20e, roc_wgt: %.20e, exp_case: %.20e\n", 
+										bm->dayt, ij, FunctGroupArray[sp].groupCode, n, bm->flagroc, roc[ij][n], E1_sp, clear, roc_wgt, (exp(-1.0 / (roc[ij][n] + small_num))));
+								}
+
 								/* Scale outcome based on own refuge_status of local habitat */
 								if (bm->flaghabdepend) {
 									if (n < age_mat)
@@ -1171,6 +1202,11 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 								/* Calculate total potential growth across entire area for each species */
 								totroc[n] += roc[ij][n];
+
+								if(sp == bm->which_check){
+									fprintf(llogfp,"Time: %e box%d %s-%d totroc: %.20e, roc: %.20e, flaghabdepend: %d, refuge_status[0]: %.20e, refuge_status[1]: %.20e\n", 
+										bm->dayt, ij, FunctGroupArray[sp].groupCode, n, totroc[n], roc[ij][n], bm->flaghabdepend, bm->refuge_status[sp][ij][0], bm->refuge_status[sp][ij][1]);
+								}
 							}
 
 							if (sp_ddepend_move == sticky_ddepend) {
@@ -1331,13 +1367,22 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								newden[sp][n][k][ij] = min(1.0,(spSpeed * dt / bm->width)) * (newden[sp][n][k][ij] - currentden[sp][n][k][ij])
 									+ currentden[sp][n][k][ij];
 								newden[sp][n][k][ij] *= vertdistrib;
-																					
+
+								if(sp == bm->which_check){
+									fprintf(llogfp,"Time: %e, newden[%s][%d][%d][%d] = %.20e, vertdistrib = %.20e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, k, ij, newden[sp][n][k][ij], vertdistrib);
+									fprintf(llogfp,"currentden[%s][%d][%d][%d] = %.20e\n",FunctGroupArray[sp].groupCode, n, k, ij,currentden[sp][n][k][ij]);
+									fprintf(llogfp,"(spSpeed * dt / bm->width) = %.20e\n", (spSpeed * dt / bm->width));
+									fprintf(llogfp,"spSpeed  = %.20e,  dt = %.20e, bm->width = %.20e\n", spSpeed,dt, bm->width);
+									fprintf(llogfp,"age_mat: %d, flagmother: %d, spawnmove: %e, roc[%d][%d]: %.20e (roc[age_mat]: %.20e), totroc[%d]: %.20e (totroc[age_mat]: %.20e)\n",
+										age_mat, flagmother, spawnmove, ij, n, roc[ij][n], roc[ij][age_mat], n, totroc[n], totroc[age_mat]);
+								}
+
 								if(newden[sp][n][k][ij]  < 0){
 									printf("Error in Ecology_Total_Verts_And_Migration\n");
-									printf("newden[%s][n][%d][%d] = %e\n", FunctGroupArray[sp].groupCode, k, ij, newden[sp][n][k][ij]);
-									printf("currentden[sp][n][%d][%d] = %e\n",k, ij,currentden[sp][n][k][ij]);
-									printf("(spSpeed * dt / bm->width) = %e\n", (spSpeed * dt / bm->width));
-									printf("spSpeed  = %e,  dt = %e, bm->width = %e\n", spSpeed,dt, bm->width);
+									printf("newden[%s][n][%d][%d] = %.20e\n", FunctGroupArray[sp].groupCode, k, ij, newden[sp][n][k][ij]);
+									printf("currentden[sp][n][%d][%d] = %.20e\n",k, ij,currentden[sp][n][k][ij]);
+									printf("(spSpeed * dt / bm->width) = %.20e\n", (spSpeed * dt / bm->width));
+									printf("spSpeed  = %.20e,  dt = %.20e, bm->width = %.20e\n", spSpeed,dt, bm->width);
 									quit("");
 								}
 
@@ -1841,6 +1886,8 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							}
 
 							/* Update/assign new vertebrate sn and rn pool values */
+							old_sn = bm->boxes[ij].tr[k][sn];
+							totdenom = 0;
 							if (!bm->flaghomog_sp) {
 								/* If not homogenising size across group/species disribution,
 								 but allowing for differentiation and local memory. Very hard
@@ -1864,6 +1911,16 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 							}
 
+							/*
+							if ((bm->which_check == sp) && (ij == bm->checkbox) && (n == 0)) {
+								fprintf(llogfp, "END day: %e, %s-%d box: %d, layer: %d, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e)\n", bm->dayt,
+										FunctGroupArray[sp].groupCode, n, ij, k, n, bm->boxes[ij].tr[k][sn], n, bm->boxes[ij].tr[k][rn],
+										VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
+								fprintf(llogfp,"flaghomog_sp: %d, old_sn: %.20e, currentden: %.20e, totden: %.20e, newden: %.20e, totdenom: %.20e\n", 
+									bm->flaghomog_sp, old_sn, currentden[sp][n][k][ij], totden[sp][n], newden[sp][n][k][ij], totdenom);
+
+							}
+							*/
 							/**
 							if (do_debug2) {
 								fprintf(llogfp, "day: %e, %s-%d box: %d, layer: %d, SN-%d: %e, RN-%d: %e (vs SNinit %e, RNinit %e)\n", bm->dayt,
