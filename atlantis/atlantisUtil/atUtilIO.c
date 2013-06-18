@@ -105,7 +105,7 @@ int Util_XML_Get_Value_Time(char *fileName, int type, int localecotest, int isRe
  *	\brief This function will return the species id that matches the given speciesStr.
  */
 
-int Util_Get_FG_Index(MSEBoxModel *bm, char *speciesName) {
+int Util_Get_FG_Index(MSEBoxModel *bm, char *speciesName){
 	int index;
 
 	for (index = 0; index < bm->K_num_tot_sp; index++) {
@@ -113,6 +113,26 @@ int Util_Get_FG_Index(MSEBoxModel *bm, char *speciesName) {
 			return index;
 		}
 	}
+
+	return -1;
+}
+
+/**
+ *	\brief This function will return the species id that matches the given speciesStr.
+ */
+
+int Util_Get_FG_Index_From_Token(MSEBoxModel *bm, char *speciesName, char *fileName, char *token, int quitOnFail) {
+	int index;
+
+	for (index = 0; index < bm->K_num_tot_sp; index++) {
+		if (strcmp(FunctGroupArray[index].groupCode, speciesName) == 0) {
+			return index;
+		}
+	}
+	if (quitOnFail) {
+		quit("Error. Unrecognised species string %s in parameter %s in input file %s\n", speciesName, token, fileName);
+	}
+
 	return -1;
 }
 
