@@ -234,6 +234,15 @@ static void Read_Spawn_Species_Param_Values(MSEBoxModel *bm, char *fileName, xml
 	char errorString[STRLEN];
 	char *nodeName;
 
+	if((paramID == Time_Age_id) && !bm->containsMCPYr){
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			for (nspawn = 0; nspawn < FunctGroupArray[guild].numSpawns; nspawn++) {
+				FunctGroupArray[guild].spawnSpeciesParams[nspawn][paramID] = 0;
+			}
+		}
+		return;
+	}
+
 	nodeName =  Util_Get_Node_Name(parent);
 
 	index = Util_XML_Get_Param_Index(spawnSpeciesParamStructArray, spawnDepParams, paramID);
