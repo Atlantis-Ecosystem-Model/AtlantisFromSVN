@@ -20,8 +20,10 @@
 
 */
 
+
 #include <ctype.h>
 #include <string.h>
+#include <unistd.h>
 #ifndef WIN32
 #include <strings.h>
 #endif
@@ -342,6 +344,66 @@ int i=0;
 
     return 1;
 }
+
+
+
+/** Read an array of string values following a key.
+  *
+  * @param fp pointer to stdio FILE structure.
+  * @param key keyname to locate in file.
+  * @param p pointer to returned array of int values.
+  * @param size pointer to returned array size.
+  * @return non-zero if successful.
+  */
+int
+readkeyprm_sarray(FILE *fp, char *key, char ***p, int *size)
+{
+	int i=0;
+
+    /* Read parameter */
+    if( !skipToKeyEnd(fp,key) )
+	return(0);
+
+    if( fscanf(fp,"%d",size) != 1  || *size < 0) {
+    	keyprm_errfn("readkeyprm_sarray: Parameter %s array size format bad\n", key);
+    	return -1;
+    }
+
+    if (*size > 0) {
+      char val[1024];
+
+/* allocate memory for the array if required */
+
+       if((*p=(char **)malloc((*size)*sizeof(char *))) == NULL ) {
+           keyprm_errfn("readkeyprm_sarray: %s: Can't read array value\n",key);
+           return(-1);
+       }
+
+       /**** Now populate the array, if we run out of values, then pad
+        **** to end with the last value
+        ****/
+       for (i=0; i<(*size); ++i) {
+			if(fscanf(fp,"%s",val) != 1 ) {
+				if ( i == 0 ) {
+					keyprm_errfn("readkeyprm_sarray: %s: Can't read any array values\n", key);
+					return -1;
+				}
+				else {
+					/* not enough values - fill remainder with last value */
+					quit("readkeyprm_sarray: %s: Not enough values in array value %s\n", key);
+				}
+			}
+			else {
+				/* A single value was located, so populate the array */
+				(*p)[i] = (char *)malloc(sizeof(char) * strlen(val) + 1);
+				strcpy((*p)[i], val);
+			}
+		}
+	}
+
+    return 1;
+}
+
 
 /** Read a character string following a key.
   *
