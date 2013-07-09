@@ -1411,7 +1411,7 @@ int Util_XML_Get_Param_Index(SpeciesParamStruct array[], int size, int paramID) 
 
 double Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild, SpeciesParamStruct *paramStruct) {
 
-	double value;
+	double value = -1;
 	xmlNodePtr attributeNode;
 
 	attributeNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[guild].groupCode);
@@ -1421,14 +1421,20 @@ double Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild
 				parent->doc->URL);
 
 	/* Sucessfully found parameter - convert to double, check and return.*/
-	if(! Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode, &value)){
+	if( Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode, &value) < 0){
 		quit("Util_XML_Get_Species_Node_Value. Error: Cannot find parameter %s/%s in file %s.\n", paramStruct[paramID].tag, FunctGroupArray[guild].groupCode,
 						parent->doc->URL);
 	}
 	else{
+		if(value == -1)
+			quit("Cannot find value %s for group %s\n", paramStruct[paramID].tag, FunctGroupArray[guild].groupCode);
+
 		value = value / paramStruct[paramID].divider;
 	}
 
+	if (!(_finite(value)) || !(_finite(value))) {
+		quit("Util_XML_Get_Species_Node_Value value is undefined for group %s value = %e", FunctGroupArray[guild].groupCode, value);
+	}
 	if (verbose > 1)
 		printf("Ecosystem parameter: %s = %e\n", FunctGroupArray[guild].groupCode, value);
 	Check_Value(FunctGroupArray[guild].groupCode, value, paramStruct[paramID].checkType, paramStruct[paramID].tag);
