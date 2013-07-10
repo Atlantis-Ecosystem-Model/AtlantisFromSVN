@@ -176,10 +176,6 @@ void sourceSink(MSEBoxModel *bm, double ***newwattr, FILE *llogfp)
 						/* Loop over each possible change */
 						for (index = 0; index < bm->pss[s].numPssChanges; index++) {
 
-							//						fprintf(llogfp, "bm->pss[s].pssChange[index][variableIndex] = %d\n", bm->pss[s].pssChange[index][variableIndex]);
-							//						fprintf(llogfp, "bm->pss[s].pssStart[index][variableIndex] = %d\n", bm->pss[s].pssStart[index][variableIndex]);
-							//						fprintf(llogfp, "bm->pss[s].pssPeriod[index][variableIndex] = %d\n", bm->pss[s].pssPeriod[index][variableIndex]);
-							//						fprintf(llogfp, "bm->pss[s].pssMult[index][variableIndex] = %e\n", bm->pss[s].pssMult[index][variableIndex]);
 
 							if (bm->pss[s].pssChange[index][variableIndex] && (bm->t >= (bm->pss[s].pssStart[index][variableIndex] * 86400.0))) {
 								/* Must correct nutrient change period into seconds as that's what bm works in */
