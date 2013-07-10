@@ -1170,7 +1170,7 @@ void Partition_Weight(int sp, double pR_SP, double SN, double RN, double *FRC_sp
  *
  */
 void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double Biom, double Dens, double Wgt, double *mort, double *waste, FILE *llogfp) {
-	double mL, mQ, FSBDR, loadFSB, loadFFDS, SPtoSB, SPtoFDS, SBtoDR, FDStoDR, opt_cond, starving, nat_mort, pred_mort, nums, mStarve;
+	double mL, mQ, mE, FSBDR, loadFSB, loadFFDS, SPtoSB, SPtoFDS, SBtoDR, FDStoDR, opt_cond, starving, nat_mort, pred_mort, nums, mStarve;
 	int age_mat = (int) (FunctGroupArray[guildcase].speciesParams[age_mat_id]);
 	int stock_id;
 	int stock_type = (int)(FunctGroupArray[guildcase].speciesParams[stockstruct_type_id]);
@@ -1182,9 +1182,11 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	if (chrt < age_mat) {
 		mL = FunctGroupArray[guildcase].cohortSpeciesParams[juv_id][mL_id];
 		mQ = FunctGroupArray[guildcase].cohortSpeciesParams[juv_id][mQ_id];
+		mE = FunctGroupArray[guildcase].cohortSpeciesParams[juv_id][mE_id];
 	} else {
 		mL = FunctGroupArray[guildcase].cohortSpeciesParams[adult_id][mL_id];
 		mQ = FunctGroupArray[guildcase].cohortSpeciesParams[adult_id][mQ_id];
+		mE = FunctGroupArray[guildcase].cohortSpeciesParams[adult_id][mE_id];
 	}
 	mStarve = FunctGroupArray[guildcase].speciesParams[mStarve_id];
 
@@ -1229,7 +1231,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	}
 
 	nums = Dens * bm->cell_vol;
-	nat_mort = (starving + mL + mQ * nums) * nums;
+	nat_mort = (starving + mL + mE + mQ * nums) * nums;
 
 	/* Explicit static predation (due to seabirds and mammals,
 	 fishing and large demersal fish) */
@@ -1240,6 +1242,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 
 	/* Update the linear mortality, quad mortality and mortality due to explict birds and mammals */
 	bm->calcMLinearMort[guildcase][current_id] += (mL * nums);
+	bm->calcELinearMort[guildcase][current_id] += (mE * nums);
 	bm->calcMQuadMort[guildcase][current_id] += (mQ * nums * nums);
 	bm->calcMPredMort[guildcase][current_id] += (pred_mort);
 

@@ -1442,6 +1442,9 @@ static FILE * Init_MortPerPredEst_File(MSEBoxModel *bm) {
 	fprintf(fid, " startN");
 	fprintf(fid, " mL");
 	fprintf(fid, " mQ");
+	if(bm->external_mortality){
+		fprintf(fid, " mE");
+	}
 	fprintf(fid, " implicitMortality");
 
 	/* Active group names for M and F */
@@ -1533,6 +1536,10 @@ static void Write_MortPerPred(FILE *fid, MSEBoxModel *bm) {
 			fprintf(fid, " %e", start_N);
 			fprintf(fid, " %e", mort_scale * bm->calcMLinearMort[sp][caseid] / (start_N + small_num));
 			fprintf(fid, " %e", mort_scale * bm->calcMQuadMort[sp][caseid] / (start_N + small_num));
+			if(bm->external_mortality){
+				fprintf(fid, " %e", mort_scale * bm->calcELinearMort[sp][caseid] / (start_N + small_num));
+			}
+
 			fprintf(fid, " %e", mort_scale * bm->calcMPredMort[sp][caseid] / (start_N + small_num));
 
 			for (pred = 0; pred < totnum; pred++) {

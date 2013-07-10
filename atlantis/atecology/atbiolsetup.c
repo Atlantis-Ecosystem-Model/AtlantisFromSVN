@@ -449,6 +449,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	numepivar = bm->nepi;
 	numdiagvar = bm->ndiag;
 	numfstatvar = bm->nfstat;
+	//bm->external_mortality = TRUE;
 
 	printf("Initialise biology\n");
 

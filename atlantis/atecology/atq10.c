@@ -227,16 +227,24 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 			FunctGroupArray[sp].cohortSpeciesParams[adult_id][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[adult_id][mQ_T15_id] * FunctGroupArray[sp].Tcorr;
 			FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_T15_id] * FunctGroupArray[sp].Tcorr;
 			FunctGroupArray[sp].cohortSpeciesParams[juv_id][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[juv_id][mQ_T15_id] * FunctGroupArray[sp].Tcorr;
+
+			/* Test values */
+			FunctGroupArray[sp].cohortSpeciesParams[adult_id][mE_id] = 0; //1e-05;
+			FunctGroupArray[sp].cohortSpeciesParams[juv_id][mE_id] = 0; //1e-05;
 			break;
 		case BIOMASS: /* Intentional follow though */
 		case AGE_STRUCTURED_BIOMASS:
 			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
 				FunctGroupArray[sp].cohortSpeciesParams[cohort][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[cohort][mL_T15_id] * FunctGroupArray[sp].Tcorr;
 				FunctGroupArray[sp].cohortSpeciesParams[cohort][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[cohort][mQ_T15_id] * FunctGroupArray[sp].Tcorr;
+
+				/* Test values */
+				FunctGroupArray[sp].cohortSpeciesParams[cohort][mE_id] = 0; //1e-05;
 			}
 			break;
 		}
 	}
+
 	/* Vertebrate parameters */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {

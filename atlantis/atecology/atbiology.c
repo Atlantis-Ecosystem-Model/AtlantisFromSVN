@@ -789,6 +789,10 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, dou
 
 		/* Do once per day first */
 		old_local_pool = tracerArray[ij];
+		if(!(_finite(tracerArray[ij]))) {
+			quit("Integrate_Tracer_Variables tracer %d - %s is nan in box %d:layer %d, it_count = %d\n", ij, Varname[offset + ij], tracerArray[ij],bm->current_box,
+					bm->current_layer, it_count);
+		}
 		if (it_count == 1) {
 			if (Tolflag[offset + ij] >= 2) {
 				tracerArray[ij] = tracerArray[ij] + fluxArray[ij] * tsz;
@@ -831,7 +835,7 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, dou
 		/*Check the tracers */
 		if (!(_finite(fluxArray[ij])) || !(_finite(tracerArray[ij]))) {
 			quit("day %e, box %d-%d %s: local_pool:%.10f, netflux:%.10f, (it_count %d, old_pool: %e, flux: %e, dt: %e)\n", bm->dayt, bm->current_box,
-					bm->current_layer, Varname[ij], tracerArray[ij], fluxArray[ij], it_count, old_local_pool, fluxArray[ij], dtstep);
+					bm->current_layer, Varname[offset + ij], tracerArray[ij], fluxArray[ij], it_count, old_local_pool, fluxArray[ij], dtstep);
 		}
 	}
 }
@@ -1191,8 +1195,10 @@ static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, double dtsz, FILE *l
 			bm->calcMLinearMort[prey][expect_id] += bm->calcMLinearMort[prey][current_id] * bm->dt;
 			bm->calcMQuadMort[prey][expect_id] += bm->calcMQuadMort[prey][current_id] * bm->dt;
 			bm->calcMPredMort[prey][expect_id] += bm->calcMPredMort[prey][current_id] * bm->dt;
+			bm->calcELinearMort[prey][expect_id] += bm->calcELinearMort[prey][current_id] * bm->dt;
 
 			bm->calcMLinearMort[prey][current_id] = 0;
+			bm->calcELinearMort[prey][current_id] = 0;
 			bm->calcMQuadMort[prey][current_id] = 0;
 			bm->calcMPredMort[prey][current_id] = 0;
 
@@ -1208,6 +1214,7 @@ static void Accumulate_Mortality_Estimates(MSEBoxModel *bm, double dtsz, FILE *l
 			}
 
 			bm->calcMLinearMort[prey][current_id] = 0;
+			bm->calcELinearMort[prey][current_id] = 0;
 			bm->calcMQuadMort[prey][current_id] = 0;
 			bm->calcMPredMort[prey][current_id] = 0;
 

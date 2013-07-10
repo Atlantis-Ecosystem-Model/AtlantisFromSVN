@@ -816,6 +816,7 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 	double SPmort, SPmortNH, SPgrazePB, SPgrazeBB, SPgrazeDR, SPgrazeDL, SPprodnDET;
 	double mL_SP = FunctGroupArray[guild].cohortSpeciesParams[cohort][mL_id] + mL_other;
 	double mQ_SP = FunctGroupArray[guild].cohortSpeciesParams[cohort][mQ_id];
+	double mE_SP = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
 	double FDM_SP = FunctGroupArray[guild].speciesParams[FDMort_id];
 	double FDG_SP = FunctGroupArray[guild].speciesParams[FDG_id];
 	double FDGDL_SP = FunctGroupArray[guild].speciesParams[FDGDL_id];
@@ -868,8 +869,9 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 
 	/* Do mortality */
 	bm->calcMLinearMort[guild][current_id] += (mL_SP * SP + cyst_transfer);
+	bm->calcELinearMort[guild][current_id] += (mE_SP * SP);
 	bm->calcMQuadMort[guild][current_id] += (mQ_SP * SP * SP);
-	SPmort = (mL_SP + mQ_SP * SP) * SP + cyst_transfer;
+	SPmort = (mL_SP + mE_SP + mQ_SP * SP) * SP + cyst_transfer;
 	FunctGroupArray[guild].mortality[cohort] = SPmort;
 	bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
 
@@ -1005,6 +1007,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 
 	double hN_sp, hI_sp, sp_grow, scale_uptake, uptakeNH, uptakeNO, uptakeSi, uptakeFe, uptakeP = 0, uptakeC = 0;
 	double mL_sp = FunctGroupArray[sp_id].cohortSpeciesParams[0][mL_id] + mL_other;
+	double mE_sp = FunctGroupArray[sp_id].cohortSpeciesParams[0][mE_id];
 	double cyst_transfer = 0.0;
 	double prop_daylight;
 
@@ -1113,7 +1116,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	*spUptakeC = uptakeC * scale_uptake;
 
 	/* Calculate mortality and lysis */
-	FunctGroupArray[sp_id].mortality[0] = mL_sp * sp_biom + cyst_transfer;
+	FunctGroupArray[sp_id].mortality[0] = (mL_sp + mE_sp) * sp_biom + cyst_transfer;
 	FunctGroupArray[sp_id].lysis[0] = FunctGroupArray[sp_id].speciesParams[KLYS_id] * sp_biom / (hN_sp + 0.1);
 	bm->calcTrackedMort[sp_id][0][0][ongoingM1_id] += (FunctGroupArray[sp_id].mortality[0] * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
 
