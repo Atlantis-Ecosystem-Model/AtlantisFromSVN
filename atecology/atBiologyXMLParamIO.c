@@ -1181,7 +1181,7 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 				case AGE_STRUCTURED: /* Follow through */
 				case AGE_STRUCTURED_BIOMASS:
 
-					for (cohort = 0; cohort <= 1; cohort++) {
+					for (cohort = 0; cohort <= 1; cohort++) {  /* TODO: At some satge should thios be NumStages? */
 						sprintf(errorString, "Movement/SeasonalDistribution/%s/%s", FunctGroupArray[guild].groupCode, cohortString[cohort]);
 						cohortNode = Util_XML_Get_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, specieNode, cohortString[cohort]);
 						if (cohortNode == NULL)
@@ -1213,13 +1213,17 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 
 					for (season = 1; season <= 4; season++) {
 						sprintf(str, "season%d", season);
+
+						printf("Reading %s %s\n", errorString, str);
 						if (Util_XML_Read_Array_Double(ATLANTIS_TEMPORAL_ATTRIBUTE, fileName, errorString, cohortNode, probability_check, str, &values, bm->nbox) == FALSE) {
 							quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str, fileName);
 
 						}
 
-						for (b = 0; b < bm->nbox; b++)
+						for (b = 0; b < bm->nbox; b++) {
 							bm->distrib[b][season - 1][adult_id][guild] = values[b];
+							bm->distrib[b][season - 1][juv_id][guild] = values[b];  // Just to be sure
+						}
 
 						free(values);
 					}

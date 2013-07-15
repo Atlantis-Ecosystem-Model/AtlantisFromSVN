@@ -2942,7 +2942,7 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 								}
 								bm->boxes[ij].tr[k][den] = nextden;
 
-								if (do_debug && (bm->which_check == sp)) {
+								//if (do_debug && (bm->which_check == sp)) {
 									fprintf(llogfp, "Time: %e, box%d-%d %s-chrt%d, dennow: %e, snnow: %e, aging-stock%d-SN: %e, denup: %e, nextden: %e\n",
 											bm->dayt, ij, k, FunctGroupArray[sp].groupCode, cohort, dennow, snnow, stock_id,
 											FunctGroupArray[sp].agingVERT[cohort][stock_id][SN_id], denup, nextden);
@@ -2953,7 +2953,7 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 									fprintf(llogfp, "Time: %e, box%d-%d %s-chrt%d, denratio: %e, snratio: %e, rnratio: %e\n", bm->dayt, ij, k,
 											FunctGroupArray[sp].groupCode, cohort, bm->boxes[ij].tr[k][den] / (dennow + small_num), bm->boxes[ij].tr[k][sn]
 													/ snnow, bm->boxes[ij].tr[k][rn] / rnnow);
-								}
+								//}
 
 								/* For those groups where the age class is less than a year long, for
 								 those age records where there would be a "zero" entry (the individuals
