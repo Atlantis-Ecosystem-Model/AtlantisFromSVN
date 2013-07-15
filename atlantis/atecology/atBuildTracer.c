@@ -78,6 +78,7 @@ static void Add_Tracer(Namelist **tracerArray, int index, char *name, int *trace
 	(*tracerArray)[index].Bio = bio;
 	(*tracerArray)[index].Flux = flux;
 	(*tracerArray)[index].Tol = tol;
+
 }
 
 /**
@@ -244,6 +245,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
 				}
 
+				printf(" Added tracer for %s\n", str);
 				break;
 
 			}

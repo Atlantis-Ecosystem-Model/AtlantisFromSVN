@@ -2160,6 +2160,8 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	int enviro_depend = 0;
 	double ****currentden;
 	currentden = Util_Alloc_Init_4D_Double(bm->nbox, bm->wcnz, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+	
+	current_enviro = 0.0;
 
 	if (bm->debug && ((bm->debug == debug_migrate) || ((bm->debug > debug_eat) || ((bm->debug > debug_spawn) && (bm->debug < debug_biom)))) && (bm->dayt
 			> (bm->checkstart - 1)))
@@ -2233,8 +2235,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 				sp_geo_move = FunctGroupArray[fgIndex].sp_geo_move;
 
 				if ((sp_ddepend_move > sedentary_move) && (sp_ddepend_move != no_move))
-					quit(
-							"No density- or forage- dependent movement for invertebrates yet, set ddepend_move flag to 0 or 1 for %s or set to 4 for no geographic movement\n",
+					quit("No density- or forage- dependent movement for invertebrates yet, set ddepend_move flag to 0 or 1 for %s or set to 4 for no geographic movement\n",
 							FunctGroupArray[sp].groupCode);
 
 				if (flagsp) {
@@ -2372,15 +2373,13 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 								else
 									newden[sp][cohort][0][ij] = bm->HowFar * (bm->distrib[ij][0][cohort][sp] - bm->distrib[ij][qrt][cohort][sp])
 											+ bm->distrib[ij][qrt][cohort][sp];
-								/*
-								 if(sp_debug == 2){
-
-								 fprintf(llogfp,"day: %d, %s-newden[%d][%d]: %e, HowFar: %e, distrib%s-%d-%d-%d: %e, distrib%s-%d-%d-%d: %e\n",
+								
+								if(sp_debug == 2){
+									 fprintf(llogfp,"day: %d, %s-newden[%d][%d]: %e, HowFar: %e, distrib%s-%d-%d-%d: %e, distrib%s-%d-%d-%d: %e\n",
 										 bm->TofY, FunctGroupArray[sp].groupCode, cohort, ij, newden[sp][cohort][0][ij], bm->HowFar,
 										 FunctGroupArray[sp].groupCode, ij, qrt+1, cohort, bm->distrib[ij][qrt+1][cohort][sp],
 										 FunctGroupArray[sp].groupCode, ij, qrt, cohort, bm->distrib[ij][qrt][cohort][sp]);
-								 }
-								 */
+								}
 
 								/* Do environmental checks - FIX - This needs to be tidied up in new code where
 								 distinction between vertebrates and invertebrates reduced (talk to Bec)
@@ -2401,6 +2400,16 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 									if (bm->flagO2depend && (current_enviro < min_O2_sp)) {
 										newden[sp][cohort][0][ij] = 0.0;
 									}
+								}
+
+								if(sp_debug == 2){
+									fprintf(llogfp,"%s enviro_depend: %d, flagtempdepend: %d, current_enviro: %e, min_temp_sp: %e, max_temp_sp: %e\n",
+										FunctGroupArray[sp].groupCode, enviro_depend, bm->flagtempdepend, current_enviro, min_temp_sp, max_temp_sp);
+									fprintf(llogfp,"%s flagsaltdepend: %d, current_enviro: %e, min_salt_sp: %e, max_salt_sp: %e\n",
+										FunctGroupArray[sp].groupCode, bm->flagsaltdepend, current_enviro, min_salt_sp, max_salt_sp);
+									fprintf(llogfp,"%s flagO2depend: %d,  min_O2_sp: %e\n",
+										FunctGroupArray[sp].groupCode,  min_O2_sp);
+
 								}
 
 								/* Total up the new proportions just to make sure */

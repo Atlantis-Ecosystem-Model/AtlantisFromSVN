@@ -848,7 +848,7 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, dou
  *	\brief Set the localWCTracers and tracerFlux values.
  *
  */
-static void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *localWCFlux) {
+static void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *localWCFlux, FILE *llogfp) {
 	int i;
 
 	for (i = 0; i < bm->ntracer; i++) {
@@ -1032,7 +1032,7 @@ static void Adapt_Diff_Method(MSEBoxModel *bm, int flagModel, double tsz, BoxLay
 	 * bm->boxes.tr arrays. In effect these are the values that were calculated at the
 	 * end of the previous time step.
 	 */
-	Copy_WC_Tracers(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux);
+	Copy_WC_Tracers(bm, boxLayerInfo->localWCTracers, boxLayerInfo->localWCFlux, llogfp);
 
 	if (flagModel > 1) {
 		Copy_SED_Tracers(bm, boxLayerInfo->localSEDTracers, boxLayerInfo->localSEDFlux);

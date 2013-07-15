@@ -327,7 +327,7 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 					}
 
 					for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
-						if (totrec || totrecold) {
+						if ((totrec || totrecold) && (!n)){
 							fprintf(llogfp, "%s has %e (%e + %e old) larvae in watercolumn - spawndate: %d, settledate: %d\n",
 									FunctGroupArray[sp].groupCode, totrec + totrecold, totrec, totrecold,
 									EMBRYO[sp].Spawn_Now[n][expect_id], EMBRYO[sp].StartDay[n][expect_id]);
