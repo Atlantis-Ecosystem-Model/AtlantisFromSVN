@@ -23,7 +23,8 @@
 
 #include <ctype.h>
 #include <string.h>
-//#include <unistd.h>
+#ifndef WIN32
+#include <unistd.h>
 #include <strings.h>
 #endif
 #include <stdlib.h>
