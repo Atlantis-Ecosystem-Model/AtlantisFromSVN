@@ -3158,6 +3158,7 @@ typedef struct {
 	int flag_age_output;  /* If want age structured output */
 	int containsMammals;	/* TRUE if the model contains at least one mammal */
 	int containsBirds;		/* True if the model contains at least one bird */
+	int containsMCPYr;      /* TRUE if the model contains at least one group with multiple cohorts per year */
 
 	/* - for overall total "stock size" output record keeping purposes */
 	/*@}*/

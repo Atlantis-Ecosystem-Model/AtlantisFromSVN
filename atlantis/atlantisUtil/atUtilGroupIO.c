@@ -359,6 +359,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 	bm->containsMammals = FALSE;
 	bm->containsBirds = FALSE;
+	bm->containsMCPYr = FALSE;  //whether there is a case of multiple cohorts within a single year or not
 
 	/* Work out the groupAgeType based on number of cohorts */
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
@@ -388,6 +389,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 						FunctGroupArray[guild].groupAgeType = BIOMASS;
 					}else{
 						FunctGroupArray[guild].groupAgeType = AGE_STRUCTURED_BIOMASS;
+						bm->containsMCPYr = TRUE;
 					}
 				} else {
 					FunctGroupArray[guild].groupAgeType = BIOMASS;

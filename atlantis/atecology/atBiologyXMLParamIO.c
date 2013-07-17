@@ -1143,8 +1143,10 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 
 						}
 
-						for (b = 0; b < bm->nbox; b++)
+						for (b = 0; b < bm->nbox; b++){
 							bm->distrib[b][season - 1][adult_id][guild] = values[b];
+							bm->distrib[b][season - 1][juv_id][guild] = values[b];
+						}
 
 						free(values);
 					}
@@ -2675,7 +2677,9 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, max_spawn_temp_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, AgeClassSize_id);
 
-	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, Time_Age_id);
+	if(bm->containsMCPYr){
+		Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, Time_Age_id);
+	}
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, age_mat_id);
 

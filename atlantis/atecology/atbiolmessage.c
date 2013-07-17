@@ -249,7 +249,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 						bm->totagepop[sp][n] += biomass;
 
 						/**/
-						if(sp == bm->which_check){
+						if((sp == bm->which_check) && (bm->dayt >= bm->checkstart)){
 							fprintf(llogfp, "TIme: %e in calc_box_biom %s-%d in box %d-%d totbiom[sp]: %e, sn = %e, rn = %e, den = %e\n",
 								bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][sn],
 								bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]);
@@ -597,7 +597,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 							bm->totagepop[sp][n] += (Migration[sp][ij][n][SN_id] + Migration[sp][ij][n][RN_id]) * Migration[sp][ij][n][DEN_id];
 
 							/**/
-							if(sp == bm->which_check){
+							if((sp == bm->which_check) && (bm->dayt >= bm->checkstart)){
 								fprintf(llogfp, "Time: %e, in calc_tot_abund %s-%d MIG%d totbiom: %e, MIGsn = %e, MIGrn = %e, MIGden = %e\n",
 									bm->dayt, FunctGroupArray[sp].groupCode, n, ij, bm->totbiom[sp], Migration[sp][ij][n][SN_id],
 									 Migration[sp][ij][n][RN_id], Migration[sp][ij][n][DEN_id]);
