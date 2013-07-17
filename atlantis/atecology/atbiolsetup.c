@@ -1618,10 +1618,8 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
-		if (FunctGroupArray[fgIndex].isVertebrate == FALSE &&
-				FunctGroupArray[fgIndex].isMobile == TRUE &&
-				FunctGroupArray[fgIndex].sp_geo_move == TRUE) {
-			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+		if (FunctGroupArray[fgIndex].isVertebrate == FALSE && FunctGroupArray[fgIndex].isMobile == TRUE && FunctGroupArray[fgIndex].sp_geo_move == TRUE) {
+			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; cohort++) {
 				for (qid = 0; qid < MIGRATION[fgIndex].num_in_queue; qid++) {
 					bm->totbiom[fgIndex] += MIGRATION[fgIndex].mortality[stage][qid] * MIGRATION[fgIndex].DEN[cohort][qid];
 					bm->totagepop[fgIndex][cohort] += MIGRATION[fgIndex].mortality[stage][qid] * MIGRATION[fgIndex].DEN[cohort][qid];
