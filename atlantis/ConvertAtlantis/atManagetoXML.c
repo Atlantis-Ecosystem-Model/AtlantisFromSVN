@@ -116,7 +116,8 @@ void BiMonthlyXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str,
 	index = atoi(indexStr);
 
 	/* get the fisheryIndex */
-	speciesIndex = Util_Get_FG_Index(bm, groupStr);
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, groupStr, fileName, str, TRUE);
+
 
 	if (index < 0)
 		quit("FBoMonthlyXML - Failed to get the index value %s\n", indexStr);
@@ -133,7 +134,8 @@ void RegionalTACXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *st
 
 	groupStr = str + strlen("RegTAC_");
 	/* get the fisheryIndex */
-	speciesIndex = Util_Get_FG_Index(bm, groupStr);
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, groupStr, fileName, str, TRUE);
+
 	Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
 }
 

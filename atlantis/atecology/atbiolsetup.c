@@ -449,6 +449,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	numepivar = bm->nepi;
 	numdiagvar = bm->ndiag;
 	numfstatvar = bm->nfstat;
+	//bm->external_mortality = TRUE;
 
 	printf("Initialise biology\n");
 
@@ -648,6 +649,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 					}
 				} else {
 					cohort = 0;
+
 					if (FunctGroupArray[prey].isDetritus == FALSE) {
 						FunctGroupArray[pred].pSPEat[cohort][prey][sed_id] = FunctGroupArray[pred].pSPEat[cohort][prey][wc_id];
 					}

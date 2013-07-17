@@ -342,9 +342,9 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 		/**
 		//if (_isnan(EATINGinfo[preyGuildID][habitat])) {
 		if ((bm->which_check == preyGuildID) && (bm->current_box == bm->checkbox)) {
-			fprintf(llogfp, "pred: %s, chrt: %d, prey: %s, EATINGinfo: %.20e, spPREYinfo: %.20e, prey_avail: %.20Le, prey_active: %.20Le, prey_eat: %.20Le\n",
+			fprintf(llogfp, "pred: %s, chrt: %d, prey: %s, EATINGinfo: %.20e, spPREYinfo: %.20e, prey_avail: %.20Le (hab %d), prey_active: %.20Le, prey_eat: %.20Le\n",
 					FunctGroupArray[predatorGuildID].groupCode, cohort, FunctGroupArray[preyGuildID].groupCode, EATINGinfo[preyGuildID][habitat],
-					spPREYinfo[preyGuildID][habitat], prey_avail, prey_active, prey_eat);
+					spPREYinfo[preyGuildID][habitat], prey_avail, habitat, prey_active, prey_eat);
 		}
 		**/
 
@@ -550,6 +550,15 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 							CLEAR, step1, living_prey, E1_sp, plant_prey, E2_sp, labdet, EDL_sp, refdet, EDR_sp, C_sp, mum_sp, sp);
 					}
 					**/
+
+					/*
+					if ((bm->which_check == sp_id) && (bm->current_box == bm->checkbox) && (cohort < 1)) {
+						fprintf(llogfp,"Time %e %s-%d eating %s hab: %d, spGRAZEinfo: %e, EATINGinfo: %e CLEAR: %e\n", 
+							bm->dayt, FunctGroupArray[sp_id].groupCode, cohort, FunctGroupArray[i].groupCode, habitat, spGRAZEinfo[i][habitat], EATINGinfo[i][habitat], CLEAR);
+						fprintf(llogfp,"CLEAR: %e, step1: %e, living_prey: %e, E1_sp: %e, plant_prey: %e, E2_sp: %e, labdet: %e, EDL_sp: %e, refdet: %e EDR_sp: %e, C_sp: %e, mum_sp: %e, sp: %e,\n", 
+							CLEAR, step1, living_prey, E1_sp, plant_prey, E2_sp, labdet, EDL_sp, refdet, EDR_sp, C_sp, mum_sp, sp);
+					}
+					*/
 				}
 			}
 		}
@@ -818,7 +827,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 	/**
 	if (!(_finite(graze_live))) {
-
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
 			if (FunctGroupArray[i].isVertebrate == FALSE) {
 				if(strcmp(FunctGroupArray[i].groupCode, "ZM") == 0){
@@ -837,7 +845,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 //					FunctGroupArray[sp_id].groupCode, spGRAZEinfo[i][habitat], wcLayerThick, smLayerThick, EATINGinfo[i][habitat], CLEAR);
 //		}
 	}
-	
 
 	for (i = 0; i < bm->K_num_tot_sp; i++) {
 		if ((bm->which_check == i) && (bm->current_box == bm->checkbox)){
@@ -850,15 +857,18 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		}
 	}
 	*/
+
 	FunctGroupArray[sp_id].GrazeLive[cohort] = graze_live;
-	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
+
+	/*if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
+	if ((bm->which_check == sp_id) && (bm->current_box == bm->checkbox) && (cohort < 1)) {
 		fprintf(
 				llogfp,
 				"Eat outcomes: sp_id = %s:%d, tot_prey = %.20Le, living_prey = %.20Le, plant_prey = %.20Le, labdet = %.20Le, refdet = %.20Le, spGRAZEinfo[availfish_id][wc_id] = %.20e, spGRAZEinfo[availcatch_id][wc_id] = %.20e, GrazeLive = %.20Le, CLEAR = %.20e\n",
 				code, cohort, tot_prey, living_prey, plant_prey, labdet, refdet, spGRAZEinfo[availfish_id][wc_id], spGRAZEinfo[availcatch_id][wc_id],
 				FunctGroupArray[sp_id].GrazeLive[cohort], FunctGroupArray[sp_id].CLEAR[cohort]);
 	}
-
+	*/
 	/*
 	if(sp_id == 0){
 		fprintf( llogfp,
@@ -883,6 +893,7 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 	double SPmort, SPmortNH, SPgrazePB, SPgrazeBB, SPgrazeDR, SPgrazeDL, SPprodnDET;
 	double mL_SP = FunctGroupArray[guild].cohortSpeciesParams[cohort][mL_id] + mL_other;
 	double mQ_SP = FunctGroupArray[guild].cohortSpeciesParams[cohort][mQ_id];
+	double mE_SP = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
 	double FDM_SP = FunctGroupArray[guild].speciesParams[FDMort_id];
 	double FDG_SP = FunctGroupArray[guild].speciesParams[FDG_id];
 	double FDGDL_SP = FunctGroupArray[guild].speciesParams[FDGDL_id];
@@ -935,8 +946,9 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 
 	/* Do mortality */
 	bm->calcMLinearMort[guild][current_id] += (mL_SP * SP + cyst_transfer);
+	bm->calcELinearMort[guild][current_id] += (mE_SP * SP);
 	bm->calcMQuadMort[guild][current_id] += (mQ_SP * SP * SP);
-	SPmort = (mL_SP + mQ_SP * SP) * SP + cyst_transfer;
+	SPmort = (mL_SP + mE_SP + mQ_SP * SP) * SP + cyst_transfer;
 	FunctGroupArray[guild].mortality[cohort] = SPmort;
 	bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
 
@@ -993,7 +1005,6 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 	if (FunctGroupArray[guild].groupType == SED_EP_FF || FunctGroupArray[guild].groupType == SED_EP_OTHER || FunctGroupArray[guild].groupType
 			== MOB_EP_OTHER)
 		FunctGroupArray[guild].growth[cohort] *= smLayerThick;
-
 
 	//if ((bm->which_check == guild) && (bm->current_box == bm->checkbox)) {
 	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
@@ -1073,6 +1084,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 
 	double hN_sp, hI_sp, sp_grow, scale_uptake, uptakeNH, uptakeNO, uptakeSi, uptakeFe, uptakeP = 0, uptakeC = 0;
 	double mL_sp = FunctGroupArray[sp_id].cohortSpeciesParams[0][mL_id] + mL_other;
+	double mE_sp = FunctGroupArray[sp_id].cohortSpeciesParams[0][mE_id];
 	double cyst_transfer = 0.0;
 	double prop_daylight;
 	double pH_lim;
@@ -1189,7 +1201,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	*spUptakeC = uptakeC * scale_uptake;
 
 	/* Calculate mortality and lysis */
-	FunctGroupArray[sp_id].mortality[0] = mL_sp * sp_biom + cyst_transfer;
+	FunctGroupArray[sp_id].mortality[0] = (mL_sp + mE_sp) * sp_biom + cyst_transfer;
 	FunctGroupArray[sp_id].lysis[0] = FunctGroupArray[sp_id].speciesParams[KLYS_id] * sp_biom / (hN_sp + 0.1);
 	bm->calcTrackedMort[sp_id][0][0][ongoingM1_id] += (FunctGroupArray[sp_id].mortality[0] * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
 

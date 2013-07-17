@@ -340,7 +340,7 @@ void SpeciesXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char
 	strcpy(speciesStr, str);
 	strPtr = strchr(speciesStr, '_');
 	*strPtr = '\0';
-	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 
 	Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
 }
@@ -359,10 +359,7 @@ void Species_Last_XMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 		speciesStr++;
 	}
 
-	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
-	if (speciesIndex == -1) {
-		quit("Error. Unrecognised species string %s in parameter %s in input file %s\n", speciesStr, str, fileName);
-	}
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 	Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
 }
 
@@ -430,7 +427,8 @@ void SeagrassPreyXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent,
 	char *preyString;// = (char *)malloc(sizeof(char) * 500);
 	char *predatorString= (char *)malloc(sizeof(char) * 500);
 	char *tempstr;
-	int preyIndex, predatorIndex;
+	int predatorIndex;
+	//int preyIndex
 	//xmlNodePtr speciesNode;
 
 	strcpy(predatorString, str);
@@ -444,13 +442,9 @@ void SeagrassPreyXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent,
 
 	preyString = preyString + strlen("pPREY");
 
-	preyIndex = Util_Get_FG_Index(bm, preyString);
-	if(preyIndex == -1)
-		quit("Unrecognised species string %s in tag %s\n", preyString, str);
+	//preyIndex = Util_Get_FG_Index_From_Token(bm, preyString, fileName, str, TRUE);
 
-	predatorIndex = Util_Get_FG_Index(bm, preyString);
-	if(predatorIndex == -1)
-		quit("Unrecognised species string %s in tag %s\n", predatorString, str);
+	predatorIndex = Util_Get_FG_Index_From_Token(bm, predatorString, fileName, str, TRUE);
 
 	//speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[preyIndex].groupCode);
 
@@ -490,9 +484,7 @@ void spInvertEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 		speciesStr[strlen(speciesStr) - 1] = '\0';
 	}
 
-	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
-	if(speciesIndex == -1)
-		quit("Unrecognised species string %s in tag %s\n", speciesStr, str);
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 
 	if(cohort == juv_id && FunctGroupArray[speciesIndex].numCohorts < FunctGroupArray[speciesIndex].numStages){
 		quit("spInvertEatXMLFunction - %s - Found a value for a juv cohort but %s only has less cohorts than stages\n", str, FunctGroupArray[speciesIndex].groupCode);
@@ -586,10 +578,7 @@ void spVERTEatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 	j--;
 	i--;
 
-	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
-	if(speciesIndex == -1){
-		quit("spVERTEatXMLFunction: Unrecognised species string %s\n", speciesStr);
-	}
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode);
 	cohortNode = Util_XML_Get_Or_Create_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[i]);
 
@@ -752,7 +741,7 @@ void VERTXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *s
 	}
 
 	// Get the speciesIndex;
-	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode);
 
 		/*  */
@@ -885,9 +874,7 @@ void VertSeasonalDistXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 
 	*(speciesStr + strlen(speciesStr) - 3) = '\0';
 
-	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
-	if(speciesIndex == -1)
-		quit("Unrecognised species string %s in tag %s\n", speciesStr, str);
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 
 	if(cohort == juv_id && (FunctGroupArray[speciesIndex].numCohorts < FunctGroupArray[speciesIndex].numStages)){
 		quit("VertSeasonalDistXMLFunction - %s - Found a value for a juv cohort but %s less cohorts than stages\n", str, FunctGroupArray[speciesIndex].groupCode);
@@ -999,9 +986,7 @@ void InvertebrateClearanceRateXMLFunction(MSEBoxModel *bm, char *fileName, xmlNo
 		}
 	}
 
-	speciesIndex = Util_Get_FG_Index(bm, strPtr);
-	if(speciesIndex == -1)
-		quit("Unrecognised species string %s in tag %s\n", speciesStr, str);
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, strPtr, fileName, str, TRUE);
 
 	if(bm->flag_macro_model && FunctGroupArray[speciesIndex].groupType == SEAGRASS){
 		Util_XML_Replace_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr, num_macrophyte_indices, cohort);
@@ -1045,9 +1030,7 @@ void ImplicitMortalityRateXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePt
 		speciesStr = str + 5;
 	}
 
-	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
-	if(speciesIndex == -1)
-		quit("Unrecognised species string %s in tag %s\n", speciesStr, str);
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 	Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
 }
 
@@ -1135,9 +1118,7 @@ void MigrateReturnXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 	} else {
 		adultIndex = adult_id;
 	}
-	speciesIndex = Util_Get_FG_Index(bm, strPtr);
-	if (speciesIndex == -1)
-		quit("migrateIOFunction - species index not found %s\n", strPtr);
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, strPtr, fileName, str, TRUE);
 
 	if (strstr(str, "Migrate_Time") != NULL) {
 		sprintf(param, "MigrateTime");
@@ -1296,7 +1277,7 @@ void MigrateIOBoxXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent,
 		*lastLetter = '\0';
 	}
 
-	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode);
 
 	sprintf(migrateString, "Migrate%d", index + 1);
@@ -1384,10 +1365,7 @@ void HabitatXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char
 		speciesStr = temp;
 		speciesStr++;
 	}
-	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
-
-	if(speciesIndex < 0)
-		quit("Trying to load a parameter for unknown group %s - check you aren't missing an underscore between species code and parameter name\n", speciesStr);
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 
 	if (adultIndex == -1) {
 		//Util_XML_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, "", "", valueStr);
@@ -1470,7 +1448,7 @@ void PopRatioStockXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 	speciesStr[i] = '\0';
 	cohortIndex = atoi(tempStr + i);
 
-	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode);
 
 	sprintf(cohortString, "cohort%d", cohortIndex);
@@ -1495,7 +1473,7 @@ void pStockXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char 
 		juvIndex = juv_id;
 		speciesStr++;
 	}
-	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode);
 	Util_XML_Set_Node_Value(ATLANTIS_AGE_CLASS_ATTRIBUTE, speciesNode, cohortStrings[juvIndex], valueStr);
 }
@@ -1510,7 +1488,7 @@ void TimeSpawnFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char 
 	strcpy(tempStr, str);
 	speciesStr = tempStr + strlen("Time_Spawn_");
 
-	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 	Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
 }
 
@@ -1532,9 +1510,8 @@ void InvertebrateSNXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr paren
 		cohort = juv_id;
 	}
 
-	speciesIndex = Util_Get_FG_Index(bm, strPtr);
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, strPtr, fileName, str, TRUE);
 
-	speciesIndex = Util_Get_FG_Index(bm, strPtr);
 	if (FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED_BIOMASS)
 		Util_XML_Replace_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr, 2, cohort);
 	else{
@@ -1564,7 +1541,7 @@ void catchGrazersXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *s
 
 	speciesStr = str + strlen("pFC");
 
-	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 	Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
 }
 
@@ -1589,7 +1566,7 @@ void catchPropGrazersXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, cha
 
 	speciesStr = str + strlen("PropCatch_");
 
-	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 	Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
 }
 
@@ -1711,7 +1688,9 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_fine_ontogenetic_diets", "Flag indicates whether fine scale ontogenetic diets are required (1) or not (0)", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "flag_fine_ontogenetic_diets", &bm->flag_fine_ontogenetic_diets);
 
-	printf("flag_fine_ontogenetic_diets: %d convert\n", bm->flag_fine_ontogenetic_diets);
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_report_water_detritus", "Flag indicates whether to report on detritus in water column as well as sediment.", "", XML_TYPE_BOOLEAN,"0");
+
+	//printf("flag_fine_ontogenetic_diets: %d convert\n", bm->flag_fine_ontogenetic_diets);
 
 }
 
@@ -1822,13 +1801,9 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDoc
 	childGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Temperature_Effects", "Temperature effects", "", "");
 
 	groupAttribute = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "PhysicalLimitation");
-
 	if (groupAttribute == NULL)
-
 		quit("Node PhysicalLimitation not found in file %s\n", fileName);
-
 	attributeNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, groupAttribute, "flagtempchange");
-
 	changeActive = Util_XML_Get_Node_Value_Int(fileName, ATLANTIS_ATTRIBUTE, attributeNode);
 
 

@@ -123,7 +123,7 @@ static void Proportional_Biomass_DiscardingXML(MSEBoxModel *bm, char *fileName, 
 
 	/* Get the fishery index based on the str value */
 	speciesStr = str + strlen("FCcocatch");
-	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 
 	Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
 
@@ -199,9 +199,7 @@ void Group_Catch_Selectivity_XMLFunction(MSEBoxModel *bm, char *fileName, xmlNod
 		cohort = adult_id;
 	}
 
-	speciesIndex = Util_Get_FG_Index(bm, strPtr);
-	if (speciesIndex == -1)
-		quit("Group_Catch_Selectivity_XMLFunction - species is not found %s\n", strPtr);
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, strPtr, fileName, str, TRUE);
 
 	/* Get the species node and set the cohort value */
 	speciesNode = Util_XML_Get_Or_Create_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode);
