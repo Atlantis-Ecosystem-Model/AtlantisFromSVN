@@ -17,13 +17,13 @@ mapproj.o: mapproj.c \
  /usr/include/machine/types.h /usr/include/i386/types.h \
  /usr/include/string.h /usr/include/strings.h \
  /usr/include/secure/_string.h /usr/include/strings.h \
- /usr/local/x64/include/projects.h /usr/local/x64/include/proj_api.h \
- ../sjwlib/include/sjwlib.h ../sjwlib/include/sjwalloc.h \
- ../sjwlib/include/txt_param.h ../sjwlib/include/polyline.h \
- ../sjwlib/include/colourtable.h ../sjwlib/include/mapproj.h \
- ../sjwlib/include/datafile.h ../sjwlib/include/pointsourcesink.h \
- ../sjwlib/include/timeseries.h ../sjwlib/include/ptrack.h \
- ../sjwlib/include/xytoij.h ../sjwlib/include/gridlib.h
+ /usr/local/x64/include/proj_api.h ../sjwlib/include/sjwlib.h \
+ ../sjwlib/include/sjwalloc.h ../sjwlib/include/txt_param.h \
+ ../sjwlib/include/polyline.h ../sjwlib/include/colourtable.h \
+ ../sjwlib/include/mapproj.h ../sjwlib/include/datafile.h \
+ ../sjwlib/include/pointsourcesink.h ../sjwlib/include/timeseries.h \
+ ../sjwlib/include/ptrack.h ../sjwlib/include/xytoij.h \
+ ../sjwlib/include/gridlib.h
 
 /opt/local/lib/gcc46/gcc/x86_64-apple-darwin12/4.6.3/include-fixed/math.h:
 
@@ -96,8 +96,6 @@ mapproj.o: mapproj.c \
 /usr/include/secure/_string.h:
 
 /usr/include/strings.h:
-
-/usr/local/x64/include/projects.h:
 
 /usr/local/x64/include/proj_api.h:
 

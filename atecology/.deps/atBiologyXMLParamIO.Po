@@ -61,6 +61,7 @@ atBiologyXMLParamIO.o: atBiologyXMLParamIO.c /usr/include/stdio.h \
  ../atlantisUtil/include/atFisheryXMLUtil.h \
  ../atlantisUtil/include/atlantisMem.h /usr/include/regex.h \
  ../atecology/include/atEcologyLib.h \
+ ../atecology/include/atAdditionalTracer.h \
  ../ConvertAtlantis/include/convertXML.h
 
 /usr/include/stdio.h:
@@ -252,5 +253,7 @@ atBiologyXMLParamIO.o: atBiologyXMLParamIO.c /usr/include/stdio.h \
 /usr/include/regex.h:
 
 ../atecology/include/atEcologyLib.h:
+
+../atecology/include/atAdditionalTracer.h:
 
 ../ConvertAtlantis/include/convertXML.h:
