@@ -17,13 +17,14 @@ atManageAnnual.o: atManageAnnual.c /usr/include/stdio.h \
  /usr/include/string.h /usr/include/strings.h \
  /usr/include/secure/_string.h \
  /opt/local/lib/gcc46/gcc/x86_64-apple-darwin12/4.6.3/include-fixed/math.h \
- ../atmanage/include/atManage.h ../sjwlib/include/sjwlib.h \
- ../sjwlib/include/sjwalloc.h ../sjwlib/include/txt_param.h \
- ../sjwlib/include/polyline.h ../sjwlib/include/colourtable.h \
- ../sjwlib/include/mapproj.h ../sjwlib/include/datafile.h \
- ../sjwlib/include/pointsourcesink.h ../sjwlib/include/timeseries.h \
- ../sjwlib/include/ptrack.h ../sjwlib/include/xytoij.h \
- ../sjwlib/include/gridlib.h ../atlantismain/include/atlantisboxmodel.h \
+ ../sjwlib/include/sjwlib.h ../sjwlib/include/sjwalloc.h \
+ ../sjwlib/include/txt_param.h ../sjwlib/include/polyline.h \
+ ../sjwlib/include/colourtable.h ../sjwlib/include/mapproj.h \
+ ../sjwlib/include/datafile.h ../sjwlib/include/pointsourcesink.h \
+ ../sjwlib/include/timeseries.h ../sjwlib/include/ptrack.h \
+ ../sjwlib/include/xytoij.h ../sjwlib/include/gridlib.h \
+ ../atmanage/include/atManage.h \
+ ../atlantismain/include/atlantisboxmodel.h \
  ../atphysics/include/atPhysicsModule.h \
  ../atlantisUtil/include/atUtilLib.h ../atlantisUtil/include/atXMLUtil.h \
  /usr/local/include/libxml2/libxml/xpathInternals.h \
@@ -133,8 +134,6 @@ atManageAnnual.o: atManageAnnual.c /usr/include/stdio.h \
 
 /opt/local/lib/gcc46/gcc/x86_64-apple-darwin12/4.6.3/include-fixed/math.h:
 
-../atmanage/include/atManage.h:
-
 ../sjwlib/include/sjwlib.h:
 
 ../sjwlib/include/sjwalloc.h:
@@ -158,6 +157,8 @@ atManageAnnual.o: atManageAnnual.c /usr/include/stdio.h \
 ../sjwlib/include/xytoij.h:
 
 ../sjwlib/include/gridlib.h:
+
+../atmanage/include/atManage.h:
 
 ../atlantismain/include/atlantisboxmodel.h:
 

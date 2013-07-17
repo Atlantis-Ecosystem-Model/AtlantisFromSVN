@@ -58,7 +58,8 @@ atmacrophytes.o: atmacrophytes.c /usr/include/stdio.h \
  ../atlantisUtil/include/atFisheryStruct.h \
  ../atlantisUtil/include/atFisheryXMLUtil.h \
  ../atlantisUtil/include/atlantisMem.h /usr/include/regex.h \
- ../atecology/include/atEcologyLib.h
+ ../atecology/include/atEcologyLib.h \
+ ../atecology/include/atAdditionalTracer.h
 
 /usr/include/stdio.h:
 
@@ -241,3 +242,5 @@ atmacrophytes.o: atmacrophytes.c /usr/include/stdio.h \
 /usr/include/regex.h:
 
 ../atecology/include/atEcologyLib.h:
+
+../atecology/include/atAdditionalTracer.h:

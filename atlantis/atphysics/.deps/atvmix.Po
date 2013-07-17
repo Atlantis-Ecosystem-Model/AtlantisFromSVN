@@ -4,7 +4,16 @@ atvmix.o: atvmix.c /usr/include/stdio.h /usr/include/sys/cdefs.h \
  /usr/include/AvailabilityInternal.h /usr/include/_types.h \
  /usr/include/sys/_types.h /usr/include/machine/_types.h \
  /usr/include/i386/_types.h /usr/include/secure/_stdio.h \
- /usr/include/secure/_common.h \
+ /usr/include/secure/_common.h /usr/include/stdlib.h \
+ /usr/include/sys/wait.h /usr/include/sys/signal.h \
+ /usr/include/sys/appleapiopts.h /usr/include/machine/signal.h \
+ /usr/include/i386/signal.h /usr/include/i386/_structs.h \
+ /usr/include/sys/_structs.h /usr/include/machine/_structs.h \
+ /usr/include/mach/i386/_structs.h /usr/include/sys/resource.h \
+ /usr/include/machine/endian.h /usr/include/i386/endian.h \
+ /usr/include/sys/_endian.h /usr/include/libkern/_OSByteOrder.h \
+ /usr/include/libkern/i386/_OSByteOrder.h /usr/include/alloca.h \
+ /usr/include/machine/types.h /usr/include/i386/types.h \
  /opt/local/lib/gcc46/gcc/x86_64-apple-darwin12/4.6.3/include-fixed/math.h \
  /usr/include/string.h /usr/include/strings.h \
  /usr/include/secure/_string.h ../sjwlib/include/sjwlib.h \
@@ -35,20 +44,11 @@ atvmix.o: atvmix.c /usr/include/stdio.h /usr/include/sys/cdefs.h \
  /usr/local/include/libxml2/libxml/encoding.h /opt/local/include/iconv.h \
  /opt/local/lib/gcc46/gcc/x86_64-apple-darwin12/4.6.3/include/stddef.h \
  /usr/include/errno.h /usr/include/sys/errno.h /usr/include/wchar.h \
- /usr/include/time.h /usr/include/_structs.h /usr/include/sys/_structs.h \
- /usr/include/_wctype.h /usr/include/ctype.h /usr/include/runetype.h \
+ /usr/include/time.h /usr/include/_structs.h /usr/include/_wctype.h \
+ /usr/include/ctype.h /usr/include/runetype.h \
  /usr/local/include/libxml2/libxml/xmlIO.h \
  /usr/local/include/libxml2/libxml/globals.h \
- /usr/local/include/libxml2/libxml/SAX.h /usr/include/stdlib.h \
- /usr/include/sys/wait.h /usr/include/sys/signal.h \
- /usr/include/sys/appleapiopts.h /usr/include/machine/signal.h \
- /usr/include/i386/signal.h /usr/include/i386/_structs.h \
- /usr/include/machine/_structs.h /usr/include/mach/i386/_structs.h \
- /usr/include/sys/resource.h /usr/include/machine/endian.h \
- /usr/include/i386/endian.h /usr/include/sys/_endian.h \
- /usr/include/libkern/_OSByteOrder.h \
- /usr/include/libkern/i386/_OSByteOrder.h /usr/include/alloca.h \
- /usr/include/machine/types.h /usr/include/i386/types.h \
+ /usr/local/include/libxml2/libxml/SAX.h \
  /usr/local/include/libxml2/libxml/xlink.h \
  /usr/local/include/libxml2/libxml/SAX2.h \
  /usr/local/include/libxml2/libxml/xmlmemory.h \
@@ -83,6 +83,44 @@ atvmix.o: atvmix.c /usr/include/stdio.h /usr/include/sys/cdefs.h \
 /usr/include/secure/_stdio.h:
 
 /usr/include/secure/_common.h:
+
+/usr/include/stdlib.h:
+
+/usr/include/sys/wait.h:
+
+/usr/include/sys/signal.h:
+
+/usr/include/sys/appleapiopts.h:
+
+/usr/include/machine/signal.h:
+
+/usr/include/i386/signal.h:
+
+/usr/include/i386/_structs.h:
+
+/usr/include/sys/_structs.h:
+
+/usr/include/machine/_structs.h:
+
+/usr/include/mach/i386/_structs.h:
+
+/usr/include/sys/resource.h:
+
+/usr/include/machine/endian.h:
+
+/usr/include/i386/endian.h:
+
+/usr/include/sys/_endian.h:
+
+/usr/include/libkern/_OSByteOrder.h:
+
+/usr/include/libkern/i386/_OSByteOrder.h:
+
+/usr/include/alloca.h:
+
+/usr/include/machine/types.h:
+
+/usr/include/i386/types.h:
 
 /opt/local/lib/gcc46/gcc/x86_64-apple-darwin12/4.6.3/include-fixed/math.h:
 
@@ -172,8 +210,6 @@ atvmix.o: atvmix.c /usr/include/stdio.h /usr/include/sys/cdefs.h \
 
 /usr/include/_structs.h:
 
-/usr/include/sys/_structs.h:
-
 /usr/include/_wctype.h:
 
 /usr/include/ctype.h:
@@ -185,42 +221,6 @@ atvmix.o: atvmix.c /usr/include/stdio.h /usr/include/sys/cdefs.h \
 /usr/local/include/libxml2/libxml/globals.h:
 
 /usr/local/include/libxml2/libxml/SAX.h:
-
-/usr/include/stdlib.h:
-
-/usr/include/sys/wait.h:
-
-/usr/include/sys/signal.h:
-
-/usr/include/sys/appleapiopts.h:
-
-/usr/include/machine/signal.h:
-
-/usr/include/i386/signal.h:
-
-/usr/include/i386/_structs.h:
-
-/usr/include/machine/_structs.h:
-
-/usr/include/mach/i386/_structs.h:
-
-/usr/include/sys/resource.h:
-
-/usr/include/machine/endian.h:
-
-/usr/include/i386/endian.h:
-
-/usr/include/sys/_endian.h:
-
-/usr/include/libkern/_OSByteOrder.h:
-
-/usr/include/libkern/i386/_OSByteOrder.h:
-
-/usr/include/alloca.h:
-
-/usr/include/machine/types.h:
-
-/usr/include/i386/types.h:
 
 /usr/local/include/libxml2/libxml/xlink.h:
 
