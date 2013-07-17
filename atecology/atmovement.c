@@ -274,6 +274,7 @@ static double Calculate_Migration_Proportion(MSEBoxModel *bm, FILE *llogfp, doub
 	}
 
 	if(migtime2 > 1.0)
+
     	migtime2 = 1.0;
 
 	return migtime2;
@@ -673,7 +674,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	double clear, E1_sp, spSpeed, vertdistrib, mignum, mignum_actual, spawnmove = 1.0, totmig, midpoint,
 			FSMG_grow, migtime, oldden, totdenom, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig,
 			avgsn, avgrn, sumdiff, dynsn, dynrn, min_salt_sp, max_salt_sp, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect,
-			o2_effect, contract_sp, oldsn, oldrn, old_sn;
+			o2_effect, contract_sp, oldsn, oldrn;
 	int enviro_depend = 0;
 	int **counted;
 	int rij, rangeid;
@@ -780,7 +781,9 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			} else
 				do_debug2 = 0;
 
+
 			if(sp == bm->which_check)
+
 				do_debug2 = 1;
 
 			/* Skip over groups not in the model */
@@ -1030,8 +1033,11 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			} else
 				do_debug2 = 0;
 			
+
 			if(sp == bm->which_check)
+
 				do_debug2 = 1;
+
 
 
 			/* Skip over groups not in the model */
@@ -1496,7 +1502,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 							if (enviro_depend) {
 								/* If temperature dependent check to see if temperatures suitable here.
-								 If not zero the entry. Simialrly for salinity and oxygen.
+								 If not zero the entry. Similarly for salinity and oxygen.
 								 */
 								current_enviro = bm->boxes[ij].tr[k][Temp_i];
 								if (bm->flagtempdepend && ((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp))) {
@@ -1886,7 +1892,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							}
 
 							/* Update/assign new vertebrate sn and rn pool values */
-							old_sn = bm->boxes[ij].tr[k][sn];
+							oldsn = bm->boxes[ij].tr[k][sn];
 							totdenom = 0;
 							if (!bm->flaghomog_sp) {
 								/* If not homogenising size across group/species disribution,
@@ -1913,14 +1919,23 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 							/*
 							if ((bm->which_check == sp) && (ij == bm->checkbox) && (n == 0)) {
+
 								fprintf(llogfp, "END day: %e, %s-%d box: %d, layer: %d, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e)\n", bm->dayt,
+
 										FunctGroupArray[sp].groupCode, n, ij, k, n, bm->boxes[ij].tr[k][sn], n, bm->boxes[ij].tr[k][rn],
+
 										VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id]);
-								fprintf(llogfp,"flaghomog_sp: %d, old_sn: %.20e, currentden: %.20e, totden: %.20e, newden: %.20e, totdenom: %.20e\n", 
-									bm->flaghomog_sp, old_sn, currentden[sp][n][k][ij], totden[sp][n], newden[sp][n][k][ij], totdenom);
+
+								fprintf(llogfp,"flaghomog_sp: %d, oldsn: %.20e, currentden: %.20e, totden: %.20e, newden: %.20e, totdenom: %.20e\n",
+
+									bm->flaghomog_sp, oldsn, currentden[sp][n][k][ij], totden[sp][n], newden[sp][n][k][ij], totdenom);
+
+
 
 							}
+
 							*/
+
 							/**
 							if (do_debug2) {
 								fprintf(llogfp, "day: %e, %s-%d box: %d, layer: %d, SN-%d: %e, RN-%d: %e (vs SNinit %e, RNinit %e)\n", bm->dayt,
@@ -2159,9 +2174,13 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	double totboxden[invert_biosum + 1];
 	int enviro_depend = 0;
 	double ****currentden;
+
 	currentden = Util_Alloc_Init_4D_Double(bm->nbox, bm->wcnz, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+
 	
+
 	current_enviro = 0.0;
+
 
 	if (bm->debug && ((bm->debug == debug_migrate) || ((bm->debug > debug_eat) || ((bm->debug > debug_spawn) && (bm->debug < debug_biom)))) && (bm->dayt
 			> (bm->checkstart - 1)))
@@ -2408,7 +2427,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 									fprintf(llogfp,"%s flagsaltdepend: %d, current_enviro: %e, min_salt_sp: %e, max_salt_sp: %e\n",
 										FunctGroupArray[sp].groupCode, bm->flagsaltdepend, current_enviro, min_salt_sp, max_salt_sp);
 									fprintf(llogfp,"%s flagO2depend: %d,  min_O2_sp: %e\n",
-										FunctGroupArray[sp].groupCode,  min_O2_sp);
+										FunctGroupArray[sp].groupCode,  bm->flagO2depend, min_O2_sp);
 
 								}
 
@@ -2521,9 +2540,13 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 									amt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 								}
 								/* Get vertical distribution - fo any non-mobile groups */
+
 								for (k = 0; k < bm->boxes[ij].nz; k++){
+
 									currentden[fgIndex][cohort][k][ij] = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area / (amt + small_num);
+
 								}
+
 
 								/* Get vertical distribution - including environmental constraints */
 								Get_Vertical_Distribution(bm, ij, sp, currentden, enviro_depend, day_part, cohort);
@@ -2751,6 +2774,7 @@ int Larval_Dispersal(MSEBoxModel *bm, int sp, FILE *llogfp) {
  */
 
 void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****currentden, int enviro_depend, int day_part, int cohort){
+
 	int layerk, diffdeep, k, tracker_id;
 	int flagdem = (int) (FunctGroupArray[species].speciesParams[flagdem_id]);
 	int maxdeep = bm->wcnz;
@@ -2777,7 +2801,9 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****
 	}
 
 	/* Load in overwintering or normal vertical distributions */
+
 	if(FunctGroupArray[species].isMobile){
+
 		for (k = 0; k < bm->wcnz; k++) {
 			step1distrib[k][juv_id] = FunctGroupArray[species].distrib_VERTICAL[day_part][k][juv_id];
 			step1distrib[k][tracker_id] = FunctGroupArray[species].distrib_VERTICAL[day_part][k][tracker_id];

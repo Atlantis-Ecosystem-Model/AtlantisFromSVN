@@ -288,6 +288,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 
 		/** Mangement parameters - these are read in from the management input file */
 		{ "GroupHarvestStrategyTier", tier_id, "^tier", integer_check, 1.0, SP_FISHED },
+		{ "GroupHarvestStrategyTierType", tiertype_id, "^tiertype", integer_check, 1.0, SP_FISHED },
 		{ "RegionalQuotaFlag", regionalSP_id, "^regionalSP", binary_check, 1.0, SP_FISHED },
 		{ "SP_Concern", sp_concern_id, "", binary_check, 1.0, SP_FISHED },
 		{ "BasketQuotaFlag", basketSP_id, "^basketSP", binary_check, 1.0, SP_FISHED },
@@ -1862,5 +1863,3 @@ int skipToKeyEndNoRewind(FILE *fp, char *key)
 
     return(1);
 }
-
-

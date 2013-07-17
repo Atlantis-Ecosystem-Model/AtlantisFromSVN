@@ -613,18 +613,14 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
 			"Virgin biomasses for use with pseudo assessment (typically dynamically calculated in model instead)", "", XML_TYPE_FLOAT);
 	Util_XML_Create_Node_Next_Line(fp, fileName, childGroupingNode, "Fref", "Fishing rate (F) that equates with BrefA (i.e.F to apply if B > Bref)", "", XML_TYPE_FLOAT);
 
-
-
-
-	node
-			= Create_Species_ParamXML(
-					bm,
-					fileName,
-					fp,
-					groupingNode,
-					tier_id,
-					"Harvest strategy tier for RBC setting (only >0 if dynamically setting TACs). \n0 = whinging harvest strategy, 1-4 = tier 1-4, tier 5 = ecological indicator based",
-					"", XML_TYPE_LOOKUP, "0");
+	node = Create_Species_ParamXML(
+				bm,
+				fileName,
+				fp,
+				groupingNode,
+				tier_id,
+				"Harvest strategy tier for RBC setting (only >0 if dynamically setting TACs). \n0 = whinging harvest strategy, 1-4 = tier 1-4, tier 5 = ecological indicator based",
+				"", XML_TYPE_LOOKUP, "0");
 
 	lookupNode = Util_XML_Create_Lookup_Node(node);
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "Whinging harvest strategy");
@@ -633,6 +629,20 @@ void TACXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "3", "Tier 3");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "4", "Tier 4");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "5", "Tier 5 -ecological indicator based");
+
+	node = Create_Species_ParamXML(
+				bm,
+				fileName,
+				fp,
+				groupingNode,
+				tiertype_id,
+				"Harvest strategy tier type (whether original or new style)\n0 = Not on, 1 = Original style harvest control rules, 2 = New style harvest control rules",
+				"", XML_TYPE_LOOKUP, "0");
+
+	lookupNode = Util_XML_Create_Lookup_Node(node);
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "Not on");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Original style harvest control rules");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "New style harvest control rules");
 
 	Create_Harvest_Fishery_Group_ParamXML(
 			bm,

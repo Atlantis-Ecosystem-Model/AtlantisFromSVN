@@ -907,6 +907,7 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case flagfish_id:
 				case access_thru_wc_id:
 				case tier_id:
+				case tiertype_id:
 				case regionalSP_id:
 				case basketSP_id:
 				case basket_size_id:
