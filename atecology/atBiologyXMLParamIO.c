@@ -600,6 +600,10 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->flag_macro_model = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_macro_model");
 	bm->flag_olddiet = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_olddiet");
 	bm->flag_fine_ontogenetic_diets = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_fine_ontogenetic_diets");
+	bm->flag_olddiet = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_olddiet");
+
+
+	bm->flag_report_water_detritus = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_report_water_detritus");
 
 	printf("flag_fine_ontogenetic_diets: %d loaded\n", bm->flag_fine_ontogenetic_diets);
 
@@ -1224,7 +1228,6 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 							bm->distrib[b][season - 1][adult_id][guild] = values[b];
 							bm->distrib[b][season - 1][juv_id][guild] = values[b];  // Just to be sure
 						}
-
 						free(values);
 					}
 					break;
@@ -1849,7 +1852,6 @@ static void Read_Vertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNodeP
 
 					for (b = 0; b < bm->K_num_tot_sp; b++){
 						bm->pSPVERTeat[guild][b][cohort][preyCohort] = values[b];
-
 						if(bm->flag_olddiet){
 							if (!FunctGroupArray[guild].pSPEat[0][b][wc_id] && bm->pSPVERTeat[guild][b][cohort][preyCohort] > 0) {
 								FunctGroupArray[guild].pSPEat[cohort][b][wc_id] = values[b];  // This may get overwritten in following setup checks
@@ -2196,6 +2198,15 @@ static void Read_Invert_Clearance_Rates_XML(MSEBoxModel *bm, char *fileName, xml
 					b = floor(cohort / FunctGroupArray[guild].numGeneTypes); 
 					FunctGroupArray[guild].C_T15[cohort] = values[b] / numsec;
 					FunctGroupArray[guild].C_T15_per_day[cohort] = values[b];
+
+					// Sanity check otherwise get a divide by zero pretty quickly
+					if(values[b] == 0.0){
+						if (FunctGroupArray[guild].numCohorts > 1)
+							quit("You have a zero clearance rate for %s cohort %d\n", FunctGroupArray[guild].groupCode, b);
+						else
+							quit("You have a zero clearance rate for %s\n", FunctGroupArray[guild].groupCode);
+					}
+
 				}
 				free(values);
 			}
@@ -2235,6 +2246,14 @@ static void Read_Invert_Growth_Rates_XML(MSEBoxModel *bm, char *fileName, xmlNod
 					b = floor(cohort / FunctGroupArray[guild].numGeneTypes); 
 					FunctGroupArray[guild].mum_T15[cohort] = values[b] / numsec;
 					FunctGroupArray[guild].mum_T15_per_day[cohort] = values[b];
+
+					// Sanity check otherwise get a divide by zero pretty quickly
+					if(values[b] == 0.0){
+						if (FunctGroupArray[guild].numCohorts > 1)
+							quit("You have a zero growth rate for %s cohort %d\n", FunctGroupArray[guild].groupCode, b);
+						else
+							quit("You have a zero growth rate for %s\n", FunctGroupArray[guild].groupCode);
+					}
 				}
 				free(values);
 			}
@@ -2972,6 +2991,9 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, AgeClassSize_id);
 
 	Read_Spawn_Species_Param_Values(bm, fileName, attributeGroupNode, Time_Age_id);
+	if(bm->containsMCPYr){
+		Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, Time_Age_id);
+	}
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, age_mat_id);
 

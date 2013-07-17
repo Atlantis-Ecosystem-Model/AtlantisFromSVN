@@ -37,7 +37,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	double scale_uptake = 1.0;
 	double trans = FunctGroupArray[sp_id].speciesParams[Ktrans_id];
 	double this_mum = 0;
-
+	double mE_sp;
 
 	prop_daylight = bm->boxes[bm->current_box].prop_light_time;
 	IRR = IRR * prop_daylight;
@@ -49,6 +49,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		this_biom = sp_biom;
 		this_mum = FunctGroupArray[sp_id].mum[cohort];
 		mL_sp = FunctGroupArray[sp_id].cohortSpeciesParams[main_biomass_id][mL_id];
+		mE_sp = FunctGroupArray[sp_id].cohortSpeciesParams[main_biomass_id][mE_id];
 
 		// Light limitation (epiphyte shading formulation: Fong and Harwell 94)
 		ratio = sp_biom_epi / (sp_biom + small_num);
@@ -100,6 +101,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		this_mum = FunctGroupArray[sp_id].mum[cohort];
 
 		mL_sp = ( FunctGroupArray[sp_id].cohortSpeciesParams[epiphyte_biomass_id][mL_id] + FunctGroupArray[sp_id].cohortSpeciesParams[main_biomass_id][mL_id] );
+		mE_sp = ( FunctGroupArray[sp_id].cohortSpeciesParams[epiphyte_biomass_id][mE_id] + FunctGroupArray[sp_id].cohortSpeciesParams[main_biomass_id][mE_id] );
 		hI_sp = Light_Lim(bm->flaglight, IRR, FunctGroupArray[sp_id].speciesParams[KI_id], FunctGroupArray[sp_id].SP_IRR, prop_daylight);
 
 		// Nutrient limitation
@@ -121,6 +123,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 		this_mum = 0;	/* Added in to supress warnings */
 		this_biom = sp_biom_sed;
 		mL_sp = FunctGroupArray[sp_id].cohortSpeciesParams[below_ground_biomass_id][mL_id];
+		mE_sp = FunctGroupArray[sp_id].cohortSpeciesParams[below_ground_biomass_id][mE_id];
 		hI_sp = 1.0;  // As not relevant
 		hN_sp = 1.0;  // As not relevant
 
@@ -148,7 +151,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	}
 
 	// Mortality
-	FunctGroupArray[sp_id].mortality[cohort] = mL_sp * this_biom;
+	FunctGroupArray[sp_id].mortality[cohort] = (mL_sp + mE_sp) * this_biom;
 	bm->calcTrackedMort[sp_id][cohort][0][ongoingM1_id] += (FunctGroupArray[sp_id].mortality[cohort] * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
 
 	/** Handle total nutrient uptake **/
@@ -188,7 +191,6 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 				fprintf(bm->logFile, "\n\nCalculate_Phosphorus_Uptake - %s - FunctGroupArray[guild].addRatioFluxes[0][p_id] = %e\n",
 					FunctGroupArray[sp_id].groupCode, FunctGroupArray[sp_id].addRatioFluxes[0][p_id]);
 			}*/
-
 
 			/* Now do carbon */
 			uptakeC = Calculate_Carbon_Uptake(bm, sp_id, hN_sp, hI_sp, C, CRatio, sp_biom);

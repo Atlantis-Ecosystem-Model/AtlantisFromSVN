@@ -81,6 +81,7 @@ void sourceSink(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
 void salinityBM(MSEBoxModel *bm, double ***newwctr);
 void temperatureBM(MSEBoxModel *bm, double ***newwctr);
 void transportBM(MSEBoxModel *bm, double ***newwctr, FILE *llogfp);
+void tracerForcingBM(MSEBoxModel *bm, double ***newwc, PhyPropertyData *inputData);
 void vdiffBMwc(MSEBoxModel *bm, double ***newwctr);
 void vertical_mixing(MSEBoxModel *bm, double ***newwctr);
 
@@ -539,6 +540,9 @@ void initPhysics(MSEBoxModel *bm) {
  Routine to implement physical processes for 1 timestep
  *********************************************************************/
 void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogfp) {
+
+	int tracerIndex;
+
 	/* Add source/sink terms for this time */
 	if (bm->injection == 1)
 		sourceSink(bm, newwctr, llogfp);
@@ -626,6 +630,12 @@ void physics(MSEBoxModel *bm, double ***newwctr, double ***newsedtr, FILE *llogf
 	 */
 	if (bm->use_saltfiles)
 		salinityBM(bm, newwctr);
+
+	if (bm->use_forceTracers) {
+		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
+			tracerForcingBM(bm, newwctr, &(bm->forceTracerInput[tracerIndex]));
+		}
+	}
 
 	/* Update eddy values */
 	Eddy_Strength_Update(bm);

@@ -1443,6 +1443,8 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->calcMQuadMort = Util_Alloc_Init_2D_Double(3, bm->K_num_tot_sp, 0.0);
 	bm->calcMPredMort = Util_Alloc_Init_2D_Double(3, bm->K_num_tot_sp, 0.0);
 
+	bm->calcELinearMort = Util_Alloc_Init_2D_Double(3, bm->K_num_tot_sp, 0.0);
+
 	bm->calcFnum = Util_Alloc_Init_2D_Double(3, bm->K_num_tot_sp, 0.0);
 	bm->calcNstart = Util_Alloc_Init_2D_Double(2, bm->K_num_tot_sp, 0.0);
 	bm->calcNstartPerPred = Util_Alloc_Init_2D_Double(2, bm->K_num_tot_sp, 0.0);
@@ -1798,6 +1800,8 @@ void modelshutdown(MSEBoxModel *bm) {
 	free2d(bm->calcMLinearMort);
 	free2d(bm->calcMQuadMort);
 	free2d(bm->calcMPredMort);
+
+	free2d(bm->calcELinearMort);
 
 	free2d(bm->calcFnum);
 	free2d(bm->calcNstart);

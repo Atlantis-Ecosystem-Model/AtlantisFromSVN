@@ -899,18 +899,9 @@ void Fish_Attributes(MSEBoxModel *bm, FILE *ofp) {
 								* individVERTinfo[icatchnums_id][sp][i][z][attrib_id] / (individVERTinfo[iweight_id][i][sp][z][attrib_id] + TINY);
 
 
-						fprintf(bm->logFile, "stockinfo[stotcatch_id][sp][z][attrib_id] = %e\n", stockinfo[stotcatch_id][sp][z][attrib_id]);
-						fprintf(bm->logFile, "individVERTinfo[icatchnums_id][sp][i][z][attrib_id] = %e\n", individVERTinfo[icatchnums_id][sp][i][z][attrib_id]);
-						fprintf(bm->logFile, "individVERTinfo[iweight_id][i][sp][z][attrib_id] = %e\n", individVERTinfo[iweight_id][i][sp][z][attrib_id]);
-						fprintf(bm->logFile, "stockinfo[scatchnums_id][sp][z][attrib_id] = %e\n",stockinfo[scatchnums_id][sp][z][attrib_id]);
 						/* Numbers in the discards */
 						stockinfo[sdiscardnums_id][sp][z][attrib_id] += stockinfo[sdiscards_id][sp][z][attrib_id]
 								* individVERTinfo[idiscards_id][i][sp][z][attrib_id] / (individVERTinfo[iweight_id][i][sp][z][attrib_id] + TINY);
-
-						fprintf(bm->logFile, "stockinfo[sdiscards_id][sp][z][attrib_id] = %e\n",stockinfo[sdiscards_id][sp][z][attrib_id]);
-						fprintf(bm->logFile, "individVERTinfo[idiscards_id][i][sp][z][attrib_id] = %e\n",individVERTinfo[idiscards_id][i][sp][z][attrib_id]);
-						fprintf(bm->logFile, "stockinfo[sdiscardnums_id][sp][z][attrib_id] = %e\n",stockinfo[sdiscardnums_id][sp][z][attrib_id]);
-
 						/* Age-length keys */
 						sum = 0.0;
 						for (j = 0; j < bm->maxage; j++) {

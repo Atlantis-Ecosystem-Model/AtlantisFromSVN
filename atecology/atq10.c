@@ -335,6 +335,13 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr) {
 			} else {
 				pHscalar = 1.0;
 			}
+			break;
+		}
+	}
+
+	/* Vertebrate parameters */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 
 			/* Primary producers */
 			if (FunctGroupArray[sp].isPrimaryProducer == TRUE){
@@ -399,16 +406,26 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr) {
 			/* Mortality */
 			FunctGroupArray[sp].speciesParams[mS_id] = FunctGroupArray[sp].speciesParams[mS_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
 			switch (FunctGroupArray[sp].groupAgeType) {
-			case BIOMASS:
-				FunctGroupArray[sp].cohortSpeciesParams[0][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[0][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
-				FunctGroupArray[sp].cohortSpeciesParams[0][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[0][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
-				break;
-			case AGE_STRUCTURED: /* Intentional follow though */
 			case AGE_STRUCTURED_BIOMASS:
 				FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[adult_id][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
 				FunctGroupArray[sp].cohortSpeciesParams[adult_id][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[adult_id][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
 				FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[juv_id][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
 				FunctGroupArray[sp].cohortSpeciesParams[juv_id][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[juv_id][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
+
+				/* Test values */
+				FunctGroupArray[sp].cohortSpeciesParams[adult_id][mE_id] = 0; //1e-05;
+				FunctGroupArray[sp].cohortSpeciesParams[juv_id][mE_id] = 0; //1e-05;
+
+				break;
+			case BIOMASS:
+			case AGE_STRUCTURED: /* Intentional follow though */
+				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+					FunctGroupArray[sp].cohortSpeciesParams[cohort][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[cohort][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
+					FunctGroupArray[sp].cohortSpeciesParams[cohort][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[cohort][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
+
+					/* Test values */
+					FunctGroupArray[sp].cohortSpeciesParams[cohort][mE_id] = 0; //1e-05;
+				}
 				break;
 			}
 		}

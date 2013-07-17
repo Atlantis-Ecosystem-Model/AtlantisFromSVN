@@ -175,6 +175,9 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 				/* Check the length */
 				if (length > 0){
 					lengthString = strtok(NULL, seps);
+					if(lengthString == NULL){
+						quit("Token %s in file %s must also include a length string\n", varStr, fileName);
+					}
 					lengthValue = atoi(lengthString);
 					if(lengthValue != length){
 						warn("Length of attribute %s (%d) in file %s is not the required length %d in file %s\n", varStr, lengthValue, fileName, length, fileName);
@@ -1101,6 +1104,7 @@ xmlNodePtr Create_Species_Cohort_ParamXML(MSEBoxModel *bm, char *fileName, FILE 
 	char ch, buf[STRLEN], seps[] = " ,\t\n";
 	char *varStr, *valuestr;
 	char strPtr[50];
+	char copyStr[STRLEN];
 	char tempBuf[STRLEN];
 	xmlNodePtr newNode;
 	regex_t regBuffer;
@@ -1153,6 +1157,7 @@ xmlNodePtr Create_Species_Cohort_ParamXML(MSEBoxModel *bm, char *fileName, FILE 
 				/* Assume all the values are adult unless a 'j' is found*/
 				cohort = -1;
 
+				strcpy(copyStr, varStr);
 				/* Get the speciesName. */
 				switch (paramID) {
 				case mL_T15_id:
@@ -1185,7 +1190,7 @@ xmlNodePtr Create_Species_Cohort_ParamXML(MSEBoxModel *bm, char *fileName, FILE 
 				}
 
 				/* Get the speciesIndex; */
-				speciesIndex = Util_Get_FG_Index(bm, speciesStr);
+				speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, copyStr, TRUE);
 
 				/* if this is a juv value and its not an age structured group ignore the value */
 				if(FunctGroupArray[speciesIndex].groupAgeType == BIOMASS && FunctGroupArray[speciesIndex].groupType != SEAGRASS){
@@ -1829,7 +1834,7 @@ void Species_NodeXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *s
 	if (speciesStr == NULL) {
 		quit("Species_NodeXML - str not of the correct format %s", str);
 	}
-	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 
 	Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
 }

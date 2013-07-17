@@ -284,6 +284,14 @@
  05-07-2012 Bec Gorton
  Removed the TempSaltData structure as its not used anymore. We are using the PhyPropertyData structure.
 
+ 01-07-2013 Bec Gorton
+ Added support to read in forcing netcdf files for any tracer in the model. The user needs to specify a missing_value value in the netcdf file. If the
+ value for a given box/layer is 'missing_value' then it is ignored. Else the current tracer value for this box/layer is set to the value from the netcdf file
+ and any existing value is overwritten.
+ 
+ Also added support for an external mortality to be applied to a group. At present these values are never read in we just have the stub code to apply the mortality.
+
+
 *********************************************************************/
 //TODO: Change all defines to capitals or enums.
 //TODO: dtype - chnage to enum.
@@ -1944,11 +1952,13 @@ typedef enum {
 } SPECIES_PARAMS;
 
 typedef enum {
-	mQ_T15_id, mL_T15_id,
+	mQ_T15_id,
+	mL_T15_id,
 	mL_id,
 	mQ_id,
 	mL_scale_id,
 	flageat_id,
+	mE_id,		/* External mortality */
 	cohortDepParams
 
 } COHORT_SPECIES_PARAMS;
@@ -2783,6 +2793,9 @@ typedef struct {
 	/* Min and max values allowed */
 	double min_value;
 	double max_value;
+
+	int tracerID; /* link to the tracer in the model */
+	double missing_value;
 /*@}*/
 
 } PhyPropertyData;
@@ -3131,9 +3144,17 @@ typedef struct {
 	int use_tempfiles; /**< Flag to indicate whether using temperature forcing files */
 	int use_saltfiles; /**< Flag to indicate whether using salinity forcing files */
 	int use_pHfiles; /**< Flag to indicate whether using salinity forcing files */
+
+	int use_forceTracers; /** Flag to indicate that the user wants us to read in forcing files for other tracers */
+	int numForceTracers;
+
+	PhyPropertyData *forceTracerInput;
+
 	PhyPropertyData tempinput;
 	PhyPropertyData saltinput;
 	PhyPropertyData pHinput;
+
+
 	int tempid; /**< Tracer id for temperature */
 	int saltid; /**< Tracer id for salinity */
 	int pHid; /**< Tracer id for salinity */
@@ -3282,13 +3303,15 @@ typedef struct {
 
 	int flag_macro_model; /**< FLag indicates which macrophyte model to use */
 	int flagOverwinter; /**< Flag whether have overwintering zooplankton or not */
-
 	int flag_fine_ontogenetic_diets; /**< Flag whether want finely detailed onotgenetic diets or not */
+	int flag_report_water_detritus; /* Flag whether to include detritus in the water column in reporting numbers. Traditionallty we have only counted DR and DL in the sediment */
+	int flag_olddiet; /**< Whether want to reproduce the old way of mapping diets or not - best not to, but just in case */
+
+	int external_mortality;	/* Do we have some external mortality pressure - if so print out to mortality files */
 
 	/** Additional tracer information */
 	int track_atomic_ratio;
 	AtomicRatioStructure *atomicRatioInfo;
-
 
 	double X_CN; /**< C:N ratio for use in Redfield or conversion AFDW to wet weight (typically 5.7) */
 
@@ -3296,7 +3319,6 @@ typedef struct {
 	 array when BFD is the prey */
 	int p_BMDsplit; /**< Flag indicating whether to use lumped ontogentic diet connections or large pSPeat
 	 array when BMD is the prey */
-	int flag_olddiet; /**< Whether want to reproduce the old way of mapping diets or not - best not to, but just in case */
 
 	//double **SP_prms;		/* Array of species specific parameters */
 	int num_active_funcGroups;
@@ -3719,6 +3741,7 @@ typedef struct {
 	double **calcMLinearMort; /* Array for storing vertebrate linear mortality values */
 	double **calcMQuadMort;
 	double **calcMPredMort;
+	double **calcELinearMort; /* Array for storing external mortality values */
 
 	int ***rep_box_of_zone; /* Representative box for the zone for the species */
 

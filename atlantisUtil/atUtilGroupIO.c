@@ -302,8 +302,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			}
 
 			/* If we haven't found any invert type then it must be a vertebrate */
-			if (FunctGroupArray[groupIndex].groupType == BIRD || FunctGroupArray[groupIndex].groupType == FISH || FunctGroupArray[groupIndex].groupType
-					== MAMMAL || FunctGroupArray[groupIndex].groupType == SHARK)
+			if (FunctGroupArray[groupIndex].groupType == BIRD || FunctGroupArray[groupIndex].groupType == FISH 
+				|| FunctGroupArray[groupIndex].groupType == MAMMAL || FunctGroupArray[groupIndex].groupType == SHARK)
 				FunctGroupArray[groupIndex].isVertebrate = TRUE;
 			else
 				FunctGroupArray[groupIndex].isVertebrate = FALSE;

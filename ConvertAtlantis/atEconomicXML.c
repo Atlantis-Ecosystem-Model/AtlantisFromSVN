@@ -172,7 +172,8 @@ void OwnQuotaXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, 
 	*lastLetter = '\0';
 	speciesStr = str + strlen("OwnQuota");
 	*strstr(speciesStr, "_") = '\0';
-	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
+
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 
 	/* find the FG node */
 	groupingNode = Util_XML_Get_Or_Create_Node(ATLANTIS_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode);
@@ -582,7 +583,8 @@ void TemporalBlackBookXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, ch
 
 	speciesStr = str + strlen("JanCatch");
 	*strstr(speciesStr, "_") = '\0';
-	speciesIndex = Util_Get_FG_Index(bm, speciesStr);
+
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, str, TRUE);
 
 	*strstr(str, "Catch") = '\0';
 
@@ -714,7 +716,8 @@ void ECONexpriceXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, 
 
 	str = str + strlen("ECONexprice");
 
-	speciesIndex = Util_Get_FG_Index(bm, str);
+	speciesIndex = Util_Get_FG_Index_From_Token(bm, str, fileName, str, TRUE);
+
 	Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, parent, FunctGroupArray[speciesIndex].groupCode, valueStr);
 }
 

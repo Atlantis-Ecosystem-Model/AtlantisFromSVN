@@ -149,10 +149,9 @@ void createDiscardFateSpeciesParam(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 	ptr = tempStr + strlen("Discard_Fate_");
 
 	speciesIndex = Util_Get_FG_Index(bm, ptr);
-	if (speciesIndex == -1) {
-		quit("Error. Unrecognised species string %s in parameter %s in input file %s\n\n", ptr, str, fileName);
+	if(speciesIndex == -1){
+		quit("Species string %s not recognised in file %s parameter %s\n", ptr, fileName, str);
 	}
-
 
 	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_GROUP_ATTRIBUTE, parent, ptr);
 	if (attributeGroupNode == NULL)

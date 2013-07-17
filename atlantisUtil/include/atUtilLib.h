@@ -70,6 +70,7 @@ void Util_Close_Output_File(FILE *fp);
 void Util_Setup_Species_Param_Strings(MSEBoxModel *bm);
 char *Util_Get_Fishery_Name(MSEBoxModel *bm, int fisheryIndex);
 int Util_Get_Fishery_Index(MSEBoxModel *bm, char *str);
+int Util_Get_FG_Index_From_Token(MSEBoxModel *bm, char *speciesName, char *fileName, char *token, int quitOnFail);
 int Util_Get_FG_Index(MSEBoxModel *bm, char *speciesName);
 int Util_Get_Detritus_Index(MSEBoxModel *bm, int detIndex);
 int Util_Get_Current_Stock_Index(MSEBoxModel *bm, int sp, int boxNumber, int relk);
