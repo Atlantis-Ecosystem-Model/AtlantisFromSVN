@@ -32,7 +32,7 @@
  Moved the num_migrate_id parameter from the cohort species parameters to the normal species
  parameters.
  */
-
+ 
 /*  Open library routines */
 #include <stdio.h>
 #include <string.h>
@@ -321,7 +321,9 @@ void Check_Gape(MSEBoxModel *bm, FILE *llogfp) {
 							totrecold += EMBRYO[sp].Larvae[k][i][expect_id];
 
 							fprintf(llogfp,"%s stock %d, gene: %d, VERTembryo: %e, VERTembryoOld: %e\n", 
+
 								FunctGroupArray[sp].groupCode, k, i, EMBRYO[sp].Larvae[k][i][qid], EMBRYO[sp].Larvae[k][i][expect_id]);
+
 
 						}
 					}

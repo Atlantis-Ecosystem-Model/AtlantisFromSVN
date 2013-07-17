@@ -238,6 +238,8 @@ DEFINES = -D PROJ4 $(SVNDEV)
 #WARN += -Wno-pointer-arith
 #WARN += -Wstrict-prototypes
 
+#atManageTier.c
+
 # overide the -O2 flag
 WARN = -Wall -Wextra -Wno-unused-parameter -Wformat \
 	-Wno-unused-parameter -Werror
@@ -255,7 +257,7 @@ libatmanage_adir = $(includedir)/atmanage
 libatmanage_a_SOURCES = atManageAnnual.c atManage.c \
 	atManageSetup.c atManageIndex.c atManageMPATS.c atManageIO.c \
     atManage.h atManageParamIO.h atManagePrivaye.h \
-    atManageParamIO.c
+    atManageParamIO.c 
 
 all: all-am
 

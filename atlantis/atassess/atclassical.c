@@ -383,6 +383,9 @@ void Schafer_Production_Assessment(MSEBoxModel *bm, int sp, int funkflag, int bo
 	*/
 
 	/* FIX - Repeat for bot and top estimates */
+
+	free1d(CTData);
+	free1d(ITData);
 	return;
 }
 

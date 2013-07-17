@@ -590,7 +590,7 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 
 							/**/
 							if(sp == bm->which_check){
-								fprintf(llogfp, "bm->dayt, in calc_tot_abund %s-%d MIG%d totbiom: %e, MIGsn = %e, MIGrn = %e, MIGden = %e\n", 
+								fprintf(llogfp, "%e, in calc_tot_abund %s-%d MIG%d totbiom: %e, MIGsn = %e, MIGrn = %e, MIGden = %e\n",
 									bm->dayt, FunctGroupArray[sp].groupCode, n, ij, bm->totbiom[sp], MIGRATION[sp].SN[n][ij], 
 									 MIGRATION[sp].RN[n][ij], MIGRATION[sp].DEN[n][ij]);
 							}

@@ -1694,5 +1694,3 @@ double calculateBBScale(MSEBoxModel *bm, FILE *llogfp, int guild, BoxLayerValues
 	BB_scale = avail_BB * p_BBben;
 	return BB_scale;
 }
-
-

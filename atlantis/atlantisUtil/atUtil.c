@@ -422,6 +422,7 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[flagfish_id], "%s", "flagfish");
 	sprintf(paramStrings[access_thru_wc_id], "%s", "flag_access_thru_wc_");
 	sprintf(paramStrings[tier_id], "%s", "tier");
+	sprintf(paramStrings[tiertype_id], "%s", "tiertype");
 	sprintf(paramStrings[regionalSP_id], "%s", "regionalSP");
 	sprintf(paramStrings[basketSP_id], "%s", "basketSP");
 	sprintf(paramStrings[basket_size_id], "%s", "basket_size");

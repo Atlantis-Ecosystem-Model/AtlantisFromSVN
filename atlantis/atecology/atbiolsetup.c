@@ -1529,7 +1529,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 							}
 						}
 					}
-
+					
 					/* Trying again for max size */
 					if (flag_sp && sizeMinMax[min_SN_id] > MAXDOUBLE / 3.0) {
 						warn("maximum inital size of %s:%d-SN is VERY large: %e (cohort %d) - you likely have a real problem here\n", FunctGroupArray[sp].groupCode,  n, sizeMinMax[min_SN_id], n);
@@ -2197,6 +2197,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	GRAZEinfo = (double **) alloc2d(3, bm->K_num_tot_sp + 2);
 
 	init_stock_struct_prop = Util_Alloc_Init_3D_Double(nstock, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
+
 	bm->initreg_prop = Util_Alloc_Init_2D_Double(bm->K_num_reg, ntotsp + 1, 0.0);
 	initVERTinfo = Util_Alloc_Init_3D_Double(3, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 
@@ -2790,7 +2791,9 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 					}
 
 					if(prey_avail > 1.0)
+
 						prey_avail = 1.0;
+
 
 					spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat] = prey_avail;
 

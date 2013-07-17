@@ -1291,6 +1291,10 @@ typedef enum {
 /* Quota storage ids */
 #define old_id 0
 #define now_id 1
+#define RBCold_id 2
+#define RBCnow_id 3
+
+#define K_num_TAC_entries 4
 
 #define source_id 0
 #define sink_id 1
@@ -1443,6 +1447,7 @@ typedef enum {
 
 /* Management tiers */
 #define tier_orig 0
+#define tier0 0
 #define tier1 1
 #define tier2 2
 #define tier3 3
@@ -1450,6 +1455,9 @@ typedef enum {
 #define tier5 5
 #define tier6 6
 #define tier7 7
+
+#define orig_tier_rule 1
+#define new_tier_rule 2
 
 /* Companion TAC ids */
 #define Weakest_Link 0
@@ -1800,6 +1808,7 @@ typedef enum {
 	flagimpose_id,
 	basketSP_id, /* Flag to indicate whether a basket quota member */
 	tier_id, /* Harvest management assessment tire */
+	tiertype_id,
 	coType_id,
 	isbiogenhab_id,
 	Age50pcntV_id,
@@ -1815,6 +1824,18 @@ typedef enum {
 	BrefC_id,
 	BrefD_id,
 	Blim_id,
+	AgeSel95_id,
+	AgeSel50_id,
+	AgeSel25_id,
+	est_discard_rate_id,
+	MinCatch_id,
+	Tier3_time_id,
+	Tier3_Fcalc_id,
+	CCsel_years_id,
+	Tier4_avtime_id,
+	Tier4_CPUEyrmin_id,
+	Tier4_CPUEyrmax_id,
+	DiscardType_id,
 	primary_fishery_id, /* Main fishery targeting a group - for use in assessment code */
 	flux_thresh_id,
 	flux_damp_id,
@@ -3298,7 +3319,7 @@ typedef struct {
 	double ****pSPFCeat; /**< Array of availability of catch as prey */
 	double ****pSPVERTeat; /**< Array of diet availability to vertebrates and invertebrates that eat fish. */
 	double ****distrib; /* Array of vertebrate distributions in each quarter */
-	double ****tempPopRatio; /**< Ratio of age classes within age phases but not just for vertebrates - 
+	double ****tempPopRatio; /**< Ratio of age classes within age phases but not just for vertebrates -
 							 used in demographic code store it here so can use it in assessment library)*/
 
 	//double ****agingVERT; /* Storage for newly aged vertebrates */
@@ -3616,6 +3637,18 @@ typedef struct {
 	int bulkTAC;			  /* Whether multi-year TACs are one total for the entire period or if
 								 it is annual quota to track just not doing an assessment for x years */
 	int OldCatchReset;		  /* Whether need to reset the OldCatchSum and TotOldCumCatch arrays */
+
+	/* Parameters for tiered assessments - for catch-cost-risk analyses */
+	int AssessFail;
+	int UseSS;
+	int Tier3_Fcalc;
+	int PostRule;
+	int min_TACchange;
+	int Use_TAC_mult;
+
+	double CPUEmult;
+	double num_avg_year;
+	/**/
 
 	double highgrade_thresh; /**< High grading catch composition threshold (if age class typically
 	 makes up less than this proportion of the catch then discard it
@@ -4096,4 +4129,3 @@ void freeBMTracerInfo(MSEBoxModel *bm);
 
 void modelshutdown(MSEBoxModel *bm);
 int runNextTimeStep(MSEBoxModel *bm);
-
