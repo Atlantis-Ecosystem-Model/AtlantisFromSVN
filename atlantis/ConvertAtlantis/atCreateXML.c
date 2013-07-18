@@ -147,6 +147,10 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 		newnode = cur;
 	}
 
+	if(type != XML_TYPE_FLOATARRAY && type != XML_TYPE_INTEGERARRAY && type != XML_TYPE_BOOLEANARRAY && type != XML_TYPE_LOOKUPARRAY){
+		quit("Parse_File parameter %s type should be an array type not %d\n", tag, type);
+	}
+
 	/* Set some properties of the XML node */
 	Util_XML_Set_Node_Property(newnode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
 	Util_XML_Set_Node_Property(newnode, "ArrayLength", lengthStr);
@@ -191,6 +195,10 @@ xmlNodePtr Parse_File(MSEBoxModel *bm, FILE *inputFP, char *fileName, xmlNodePtr
 				/* Check the value string is only numbers */
 				if(CheckIsDigits(buf) < 0)
 					quit("ERROR: Value for parameter %s in input file %s is not valid %s\n", tag, fileName, buf);
+
+
+				/* Check the length */
+				//Parse_Into_Array(fileName, tag, buf, length, no_checking);
 				fp(bm, fileName, newnode, varStr, buf);
 				found = TRUE;
 
@@ -1171,7 +1179,7 @@ xmlNodePtr Create_Species_Cohort_ParamXML(MSEBoxModel *bm, char *fileName, FILE 
 				/* Now we know what type of group it is. Check to see if a cohort should have been found */
 				if (FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED_BIOMASS
 						|| FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED
-						||  (paramID == mL_T15_id && FunctGroupArray[speciesIndex].groupType == SEAGRASS)){
+						||  (bm->flag_macro_model == TRUE  && paramID == mL_T15_id && FunctGroupArray[speciesIndex].groupType == SEAGRASS)){
 
 					if (cohort == -1){
 						if(paramID == mL_T15_id){

@@ -386,20 +386,20 @@ void VertParamsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 	xmlNodePtr groupingNode;
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Size_Parameters", "", "", "");
 
-	Parse_File(bm, fp, fileName, groupingNode, "SampleSize", "samplesize", "Sample sizes for catch sub-samplings", "", XML_TYPE_INTEGER, bm->K_num_tot_sp, TRUE,
+	Parse_File(bm, fp, fileName, groupingNode, "SampleSize", "samplesize", "Sample sizes for catch sub-samplings", "", XML_TYPE_INTEGERARRAY, bm->K_num_tot_sp, TRUE,
 			Init_Vert_Species_Zero_ValuesXML, createVertebrateSpeciesParam);
-	Parse_File(bm, fp, fileName, groupingNode, "Allometic_Coefficient", "li_a", "Coefficient of allometic length-weight relation", "", XML_TYPE_FLOAT, bm->K_num_tot_sp, TRUE,
+	Parse_File(bm, fp, fileName, groupingNode, "Allometic_Coefficient", "li_a", "Coefficient of allometic length-weight relation", "", XML_TYPE_FLOATARRAY, bm->K_num_tot_sp, TRUE,
 			Init_Vert_Species_Zero_ValuesXML, createVertebrateSpeciesParam);
-	Parse_File(bm, fp, fileName, groupingNode, "Allometic_Exponent", "li_b$", "Exponent in allometic length-weight relation", "", XML_TYPE_FLOAT, bm->K_num_tot_sp, TRUE,
-			Init_Vert_Species_Zero_ValuesXML, createVertebrateSpeciesParam);
-
-	Parse_File(bm, fp, fileName, groupingNode, "Allometic_Bin_Size", "li_bin", "Size (cm) of the size (length) bins", "cm", XML_TYPE_FLOAT, bm->K_num_tot_sp, TRUE,
+	Parse_File(bm, fp, fileName, groupingNode, "Allometic_Exponent", "li_b$", "Exponent in allometic length-weight relation", "", XML_TYPE_FLOATARRAY, bm->K_num_tot_sp, TRUE,
 			Init_Vert_Species_Zero_ValuesXML, createVertebrateSpeciesParam);
 
-	Parse_File(bm, fp, fileName, groupingNode, "Allometic_Bin_Start", "li_start", "Size (cm) of smallest size bin", "cm", XML_TYPE_FLOAT, bm->K_num_tot_sp, TRUE,
+	Parse_File(bm, fp, fileName, groupingNode, "Allometic_Bin_Size", "li_bin", "Size (cm) of the size (length) bins", "cm", XML_TYPE_FLOATARRAY, bm->K_num_tot_sp, TRUE,
 			Init_Vert_Species_Zero_ValuesXML, createVertebrateSpeciesParam);
 
-	Parse_File(bm, fp, fileName, groupingNode, "Max_Length", "li_max", "Maximum length of each harvested group (cm) - vertebrates and invertebrates", "cm", XML_TYPE_FLOAT,  bm->K_num_tot_sp,
+	Parse_File(bm, fp, fileName, groupingNode, "Allometic_Bin_Start", "li_start", "Size (cm) of smallest size bin", "cm", XML_TYPE_FLOATARRAY, bm->K_num_tot_sp, TRUE,
+			Init_Vert_Species_Zero_ValuesXML, createVertebrateSpeciesParam);
+
+	Parse_File(bm, fp, fileName, groupingNode, "Max_Length", "li_max", "Maximum length of each harvested group (cm) - vertebrates and invertebrates", "cm", XML_TYPE_FLOATARRAY,  bm->K_num_tot_sp,
 			TRUE, Create_Impacted_Species_XMLNodes, createImpactedSpeciesParam);
 }
 
@@ -409,13 +409,13 @@ void assessFishingSelectivityXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlD
 	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Fishing_Selectivity", "Fishing selectivity information for each fishery", "",
 			"");
 
-	Parse_File(bm, fp, fileName, groupingNode, "Population_Half_Length", "q_lsm", "Length half the population is selected", "", XML_TYPE_FLOAT, bm->K_num_fisheries, TRUE, Create_Fishery_XMLNodes,
+	Parse_File(bm, fp, fileName, groupingNode, "Population_Half_Length", "q_lsm", "Length half the population is selected", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE, Create_Fishery_XMLNodes,
 			createFisheriesParam);
 
-	Parse_File(bm, fp, fileName, groupingNode, "Selectivity_Spread", "q_sigma", "Spread of the selectivity curve", "", XML_TYPE_FLOAT, bm->K_num_fisheries, TRUE, Create_Fishery_XMLNodes,
+	Parse_File(bm, fp, fileName, groupingNode, "Selectivity_Spread", "q_sigma", "Spread of the selectivity curve", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE, Create_Fishery_XMLNodes,
 			createFisheriesParam);
 
-	node = Parse_File(bm, fp, fileName, groupingNode, "Selectivity_Option", "selcurve", "flag for selectivity curve", "", XML_TYPE_FLOAT, bm->K_num_fisheries, TRUE, Create_Fishery_XMLNodes,
+	node = Parse_File(bm, fp, fileName, groupingNode, "Selectivity_Option", "selcurve", "flag for selectivity curve", "", XML_TYPE_FLOATARRAY, bm->K_num_fisheries, TRUE, Create_Fishery_XMLNodes,
 			createFisheriesParam);
 
 	lookupNode = Util_XML_Create_Lookup_Node(node);
@@ -440,13 +440,13 @@ void detritusXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNo
 	Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "input_DLsed", "Sediment DL input into each zone.", "", XML_TYPE_FLOAT);
 	Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "input_DRsed", "Sediment DR input into each zone.", "", XML_TYPE_FLOAT);
 
-	Parse_File(bm, fp, fileName, groupingNode, "Discard_Fate", "Discard_Fate", "Proportion of discards flowing to each of the detritus pools", "", XML_TYPE_FLOAT, -1, TRUE,
+	Parse_File(bm, fp, fileName, groupingNode, "Discard_Fate", "Discard_Fate", "Proportion of discards flowing to each of the detritus pools", "", XML_TYPE_FLOATARRAY, -1, TRUE,
 			InitDiscardEffortXML, createDiscardFateSpeciesParam);
 
-	Parse_File(bm, fp, fileName, groupingNode, "R_max", "R_max", "PBR (Potential Biological Removals) parameter for each vertebrate and cephalopods", "", XML_TYPE_FLOAT,
+	Parse_File(bm, fp, fileName, groupingNode, "R_max", "R_max", "PBR (Potential Biological Removals) parameter for each vertebrate and cephalopods", "", XML_TYPE_FLOATARRAY,
 			bm->K_num_tot_sp, TRUE, Init_Species_Zero_ValuesXML, createVertCEPSpeciesParam);
 
-	Parse_File(bm, fp, fileName, groupingNode, "avg_inv_size", "avg_inv_size", "Average invertebrate length (mm). Zero values for vertebrates.", "mm", XML_TYPE_FLOAT,
+	Parse_File(bm, fp, fileName, groupingNode, "avg_inv_size", "avg_inv_size", "Average invertebrate length (mm). Zero values for vertebrates.", "mm", XML_TYPE_FLOATARRAY,
 			bm->K_num_tot_sp, TRUE, Init_Species_Zero_ValuesXML, createLiveInvertsSpeciesParam);
 }
 
@@ -473,16 +473,16 @@ void assessmentParamsXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr do
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "6", "qlinear regression");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "7", "CPUE linear regression");
 
-	Parse_File(bm, fp, fileName, groupingNode, "assess_bootstrap", "assess_bootstrap", "", "", XML_TYPE_INTEGER, bm->K_num_tot_sp, TRUE, Create_Fished_Species_XMLNodes,
+	Parse_File(bm, fp, fileName, groupingNode, "assess_bootstrap", "assess_bootstrap", "", "", XML_TYPE_INTEGERARRAY, bm->K_num_tot_sp, TRUE, Create_Fished_Species_XMLNodes,
 			createFishedSpeciesParam);
-	Parse_File(bm, fp, fileName, groupingNode, "assess_nat_mort", "assess_nat_mort", "", "", XML_TYPE_FLOAT, bm->K_num_tot_sp, TRUE, Create_Fished_Species_XMLNodes,
+	Parse_File(bm, fp, fileName, groupingNode, "assess_nat_mort", "assess_nat_mort", "", "", XML_TYPE_FLOATARRAY, bm->K_num_tot_sp, TRUE, Create_Fished_Species_XMLNodes,
 			createFishedSpeciesParam);
-	Parse_File(bm, fp, fileName, groupingNode, "flag_prod_model", "flag_prod_model", "", "", XML_TYPE_INTEGER, bm->K_num_tot_sp, TRUE, Create_Fished_Species_XMLNodes,
+	Parse_File(bm, fp, fileName, groupingNode, "flag_prod_model", "flag_prod_model", "", "", XML_TYPE_INTEGERARRAY, bm->K_num_tot_sp, TRUE, Create_Fished_Species_XMLNodes,
 			createFishedSpeciesParam);
 
-	Parse_File(bm, fp, fileName, groupingNode, "top_pcnt", "top_pcnt", "", "", XML_TYPE_INTEGER, bm->K_num_tot_sp, TRUE, Create_Fished_Species_XMLNodes, createFishedSpeciesParam);
-	Parse_File(bm, fp, fileName, groupingNode, "bot_pcnt", "bot_pcnt", "", "", XML_TYPE_INTEGER, bm->K_num_tot_sp, TRUE, Create_Fished_Species_XMLNodes, createFishedSpeciesParam);
-	Parse_File(bm, fp, fileName, groupingNode, "assess_datastream", "assess_datastream", "", "", XML_TYPE_INTEGER, bm->K_num_tot_sp, TRUE, Create_Fished_Species_XMLNodes,
+	Parse_File(bm, fp, fileName, groupingNode, "top_pcnt", "top_pcnt", "", "", XML_TYPE_INTEGERARRAY, bm->K_num_tot_sp, TRUE, Create_Fished_Species_XMLNodes, createFishedSpeciesParam);
+	Parse_File(bm, fp, fileName, groupingNode, "bot_pcnt", "bot_pcnt", "", "", XML_TYPE_INTEGERARRAY, bm->K_num_tot_sp, TRUE, Create_Fished_Species_XMLNodes, createFishedSpeciesParam);
+	Parse_File(bm, fp, fileName, groupingNode, "assess_datastream", "assess_datastream", "", "", XML_TYPE_INTEGERARRAY, bm->K_num_tot_sp, TRUE, Create_Fished_Species_XMLNodes,
 			createFishedSpeciesParam);
 }
 
