@@ -1111,7 +1111,6 @@ void Set_Tracer_Index(MSEBoxModel* bm, FILE *llogfp) {
 		Bioflag[id + numwcvar] = trnamelist[ij].Bio;
 	}
 
-	printf("got to here\n");
 	fflush(stdout);
 	return;
 }
