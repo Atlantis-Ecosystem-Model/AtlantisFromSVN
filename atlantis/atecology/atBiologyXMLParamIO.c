@@ -2130,11 +2130,11 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 		/* Availabilty of catch to opportunistic catch grazers (thieves) */
 		catchNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE, attributeGroup, "Proportion_Exploitable");
 		if (catchNode == NULL)
-			quit("Diet/Catch_Opportunity/ProportionExploitable attribute group not found in input file %s.\n", fileName);
+			quit("Diet/Catch_Opportunity/Proportion_Exploitable attribute group not found in input file %s.\n", fileName);
 
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].speciesParams[catcheater_id] > 0) {
-				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/Catch_Opportunity/ProportionExploitable", catchNode, no_checking, FunctGroupArray[sp].groupCode, &values,
+				if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, "Diet/Catch_Opportunity/Proportion_Exploitable", catchNode, no_checking, FunctGroupArray[sp].groupCode, &values,
 						bm->K_num_fisheries) == FALSE) {
 					quit("Error: Unable to find parameter 'Diet/Catch_Opportunity/Proportion_Exploitable/%s' in input file %s\n", FunctGroupArray[sp].groupCode,
 							fileName);
