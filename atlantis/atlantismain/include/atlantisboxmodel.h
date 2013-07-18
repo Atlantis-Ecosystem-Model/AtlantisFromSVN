@@ -2743,6 +2743,7 @@ typedef struct {
 
 	int tracerID; /* link to the tracer in the model */
 	double missing_value;
+	char tracer_units[BMSLEN]; /**< tracer units */
 /*@}*/
 
 } PhyPropertyData;
