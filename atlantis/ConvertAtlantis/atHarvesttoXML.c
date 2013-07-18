@@ -498,7 +498,7 @@ void FisheryHabitat(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xm
 			"FisheryHabitats",
 			"^habitat_",
 			"Vectors indicating which habitats each fishery can operate in. \n1 = in the habitat, 0 = excluded from the habitat. \nThe list of habitats are the habitat groups in order of definition then reef, flat, soft, canyon",
-			"", XML_TYPE_BOOLEAN,bm->K_num_cover_types, TRUE, Create_Fishery_XMLNodes, Fishery_Last_XMLFunction);
+			"", XML_TYPE_BOOLEANARRAY,bm->K_num_cover_types, TRUE, Create_Fishery_XMLNodes, Fishery_Last_XMLFunction);
 
 	//TODO possibly should be in management */
 	Create_Fishery_ParamXML(bm, fp, fileName, groupingNode, maxFCdepth_id,
@@ -721,7 +721,7 @@ void FisheryChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 			"ConstantValueAddition",
 			"^SELchange_addlsm_",
 			"Arrays to indicate change in lsm of selectivity curve for each change in selectivity for the fishery. If a constant selectivity is being used than this parameter indicates the change in this constant value. There must be as many entries in this array as there are number of changes in selectivity for that group.",
-			"", XML_TYPE_FLOAT, -1, TRUE, Create_Fishery_XMLNodes, Fishery_Last_XMLFunction);
+			"", XML_TYPE_FLOATARRAY, -1, TRUE, Create_Fishery_XMLNodes, Fishery_Last_XMLFunction);
 
 	Parse_File(
 			bm,
@@ -730,7 +730,7 @@ void FisheryChangeXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 			"SigmaValueAddition",
 			"^SELchange_addsigma_",
 			"Arrays to indicate change in sigma of selectivity curve for each change in selectivity for the fishery. There must be as many entries in this array as there are number of changes in selectivity for that group.",
-			"", XML_TYPE_FLOAT, -1, TRUE, Create_Fishery_XMLNodes, Fishery_Last_XMLFunction);
+			"", XML_TYPE_FLOATARRAY, -1, TRUE, Create_Fishery_XMLNodes, Fishery_Last_XMLFunction);
 
 	/* */
 	selGroupNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "Coverage_Change", "Changes in fishery coverage.", "", "");
