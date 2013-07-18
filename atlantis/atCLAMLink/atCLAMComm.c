@@ -136,7 +136,6 @@ static void Create_CLAM_Input_File(MSEBoxModel *bm, char *inputFileName) {
 	int i;
 	FILE *fp;
 
-	printf("inputFileName = %s\n", inputFileName);
 	/* Create file */
 	if ((fp = fopen(inputFileName, "w")) == NULL)
 		quit("Create_CLAM_Input_File: Can't open input file '%s'\n", inputFileName);
