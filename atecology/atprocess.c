@@ -544,21 +544,17 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 					/**
 					if ((bm->which_check == sp_id) && (bm->current_box == bm->checkbox) && (cohort < 1)) {
-						fprintf(llogfp,"Time %e %s-%d eating %s hab: %d, spGRAZEinfo: %e, EATINGinfo: %e CLEAR: %e pHscalar: %e\n", 
-							bm->dayt, FunctGroupArray[sp_id].groupCode, cohort, FunctGroupArray[i].groupCode, habitat, spGRAZEinfo[i][habitat], EATINGinfo[i][habitat], CLEAR, pHscalar);
-						fprintf(llogfp,"CLEAR: %e, step1: %e, living_prey: %e, E1_sp: %e, plant_prey: %e, E2_sp: %e, labdet: %e, EDL_sp: %e, refdet: %e EDR_sp: %e, C_sp: %e, mum_sp: %e, sp: %e,\n", 
-							CLEAR, step1, living_prey, E1_sp, plant_prey, E2_sp, labdet, EDL_sp, refdet, EDR_sp, C_sp, mum_sp, sp);
+						fprintf(llogfp,"Time %e %s-%d eating %s hab: %d, spGRAZEinfo: %e, EATINGinfo: %e CLEAR: %Lf pHscalar: %Lf\n",
+								bm->dayt, FunctGroupArray[sp_id].groupCode, cohort, FunctGroupArray[i].groupCode, habitat, spGRAZEinfo[i][habitat], EATINGinfo[i][habitat], CLEAR, pHscalar);
+						fprintf(llogfp,"CLEAR: %Lf, step1: %Lf, living_prey: %Lf, E1_sp: %e, plant_prey: %Lf, E2_sp: %e, labdet: %Lf, EDL_sp: %e, refdet: %Lf EDR_sp: %e, C_sp: %e, mum_sp: %e, sp: %e,\n",
+								CLEAR, step1, living_prey, E1_sp, plant_prey, E2_sp, labdet, EDL_sp, refdet, EDR_sp, C_sp, mum_sp, sp);
+						printf("Time %e %s-%d eating %s hab: %d, spGRAZEinfo: %e, EATINGinfo: %e CLEAR: %Lf pHscalar: %Lf\n",
+								bm->dayt, FunctGroupArray[sp_id].groupCode, cohort, FunctGroupArray[i].groupCode, habitat, spGRAZEinfo[i][habitat], EATINGinfo[i][habitat], CLEAR, pHscalar);
+						printf("CLEAR: %Lf, step1: %Lf, living_prey: %Lf, E1_sp: %e, plant_prey: %Lf, E2_sp: %e, labdet: %Lf, EDL_sp: %e, refdet: %Lf EDR_sp: %e, C_sp: %e, mum_sp: %e, sp: %e,\n",
+								CLEAR, step1, living_prey, E1_sp, plant_prey, E2_sp, labdet, EDL_sp, refdet, EDR_sp, C_sp, mum_sp, sp);
 					}
 					**/
 
-					/*
-					if ((bm->which_check == sp_id) && (bm->current_box == bm->checkbox) && (cohort < 1)) {
-						fprintf(llogfp,"Time %e %s-%d eating %s hab: %d, spGRAZEinfo: %e, EATINGinfo: %e CLEAR: %e\n", 
-							bm->dayt, FunctGroupArray[sp_id].groupCode, cohort, FunctGroupArray[i].groupCode, habitat, spGRAZEinfo[i][habitat], EATINGinfo[i][habitat], CLEAR);
-						fprintf(llogfp,"CLEAR: %e, step1: %e, living_prey: %e, E1_sp: %e, plant_prey: %e, E2_sp: %e, labdet: %e, EDL_sp: %e, refdet: %e EDR_sp: %e, C_sp: %e, mum_sp: %e, sp: %e,\n", 
-							CLEAR, step1, living_prey, E1_sp, plant_prey, E2_sp, labdet, EDL_sp, refdet, EDR_sp, C_sp, mum_sp, sp);
-					}
-					*/
 				}
 			}
 		}
@@ -731,10 +727,6 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 
 		See abrams & Ginzburg paper plus Kinzey & Punt 09
 
-
-
-
-
 		 */
 		break;
 	default:
@@ -825,6 +817,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	graze_live += spGRAZEinfo[availfish_id][wc_id];
 	graze_live += spGRAZEinfo[availcatch_id][wc_id];
 
+	FunctGroupArray[sp_id].GrazeLive[cohort] = graze_live;
+
 	/**
 	if (!(_finite(graze_live))) {
 		for (i = 0; i < bm->K_num_tot_sp; i++) {
@@ -858,25 +852,14 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 	}
 	*/
 
-	FunctGroupArray[sp_id].GrazeLive[cohort] = graze_live;
 
-	/*if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
-	if ((bm->which_check == sp_id) && (bm->current_box == bm->checkbox) && (cohort < 1)) {
-		fprintf(
-				llogfp,
+	if (((bm->debug == debug_biology_process) && (bm->which_check == sp_id) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
+		fprintf(llogfp,
 				"Eat outcomes: sp_id = %s:%d, tot_prey = %.20Le, living_prey = %.20Le, plant_prey = %.20Le, labdet = %.20Le, refdet = %.20Le, spGRAZEinfo[availfish_id][wc_id] = %.20e, spGRAZEinfo[availcatch_id][wc_id] = %.20e, GrazeLive = %.20Le, CLEAR = %.20e\n",
 				code, cohort, tot_prey, living_prey, plant_prey, labdet, refdet, spGRAZEinfo[availfish_id][wc_id], spGRAZEinfo[availcatch_id][wc_id],
 				FunctGroupArray[sp_id].GrazeLive[cohort], FunctGroupArray[sp_id].CLEAR[cohort]);
 	}
-	*/
-	/*
-	if(sp_id == 0){
-		fprintf( llogfp,
-			"Eat outcomes: sp_id = %s:%d, tot_prey = %.20Le, living_prey = %.20Le, plant_prey = %.20Le, labdet = %.20Le, refdet = %.20Le, spGRAZEinfo[availfish_id][wc_id] = %.20e, spGRAZEinfo[availcatch_id][wc_id] = %.20e, GrazeLive = %.20Le, CLEAR = %.20e\n",
-			code, cohort, tot_prey, living_prey, plant_prey, labdet, refdet, spGRAZEinfo[availfish_id][wc_id], spGRAZEinfo[availcatch_id][wc_id],
-			FunctGroupArray[sp_id].GrazeLive[cohort], FunctGroupArray[sp_id].CLEAR[cohort]);
-	}
-	*/
+
 
 	return;
 

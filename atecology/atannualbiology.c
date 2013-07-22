@@ -360,7 +360,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 							if(EMBRYO[sp].next_age > EMBRYO[sp].Age_Now[cohort][expect_id])
 								EMBRYO[sp].next_age = EMBRYO[sp].Age_Now[cohort][expect_id];
 
-							//if (do_debug && (sp == bm->which_check))
+							if (do_debug && (sp == bm->which_check))
 								fprintf(llogfp,"%s annual setting next_spawn to %d, next_age to %d\n", FunctGroupArray[sp].groupCode, EMBRYO[sp].next_spawn, EMBRYO[sp].next_age);
 						}
 					}
@@ -467,7 +467,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 
 	double *adults_spawning = (double *) alloc1d(bm->K_num_stocks_per_sp);
 
-	do_debug = 1;
+	//do_debug = 1;
 
 	EMBRYO[sp].next_spawn = MAXINT;
 	EMBRYO[sp].next_age = MAXINT;
@@ -930,8 +930,8 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 		if ((EMBRYO[sp].Age_Now[cohort][expect_id] < this_day)
 			|| (EMBRYO[sp].StartDay[cohort][expect_id] < this_day) 
 				|| (EMBRYO[sp].Spawn_Now[cohort][expect_id] < this_day)) {
-			fprintf(llogfp,
-				"%s-%d day: %f first_year: %d, AgeClassSize_sp: %f, num_in_yr: %d, Spawn_Now: %d, StartDay: %d, RecruitPeriod: %f, EndDay: %d, Age_now: %d\n",
+
+			fprintf(llogfp, "%s-%d day: %f first_year: %d, AgeClassSize_sp: %f, num_in_yr: %d, Spawn_Now: %d, StartDay: %d, RecruitPeriod: %f, EndDay: %d, Age_now: %d\n",
 					FunctGroupArray[sp].groupCode, cohort, bm->dayt, first_year, AgeClassSize_sp, 
 					EMBRYO[sp].num_in_yr, EMBRYO[sp].Spawn_Now[cohort][qid],
 					EMBRYO[sp].StartDay[cohort][expect_id], EMBRYO[sp].RecruitPeriod[expect_id],
@@ -963,7 +963,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 		}
 
 		/* Calibration helper messages */
-		//if (do_debug && (bm->which_check == sp)) {
+		if (do_debug && (bm->which_check == sp)) {
 			fprintf(llogfp, "%s-%d StartDay: %d, RecruitPeriod: %f, EndDay: %d, Age_now: %d\n",
 				FunctGroupArray[sp].groupCode, cohort, EMBRYO[sp].StartDay[cohort][lid], EMBRYO[sp].RecruitPeriod[lid], 
 				EMBRYO[sp].EndDay[cohort][lid], EMBRYO[sp].Age_Now[cohort][expect_id]);
@@ -971,13 +971,13 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 			for (stock_id = 0; stock_id < FunctGroupArray[sp].speciesParams[numstock_id]; stock_id++) {
 				fprintf(llogfp, "%s stock: %d VERTembryo: %e\n", FunctGroupArray[sp].groupCode, stock_id, EMBRYO[sp].Larvae[stock_id][ngene][lid]);
 			}
-		//}
+		}
 	}
 
-	//if (do_debug && (bm->which_check == sp)){
+	if (do_debug && (bm->which_check == sp)){
 		fprintf(llogfp,"Set %s next_spawn: %d, next_age: %d next_arrival: %d\n", 
 			FunctGroupArray[sp].groupCode, EMBRYO[sp].next_spawn, EMBRYO[sp].next_age, EMBRYO[sp].StartDay[0][expect_id]);
-	//}
+	}
 
 	free1d(adults_spawning);
 	return;

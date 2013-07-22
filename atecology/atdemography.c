@@ -2625,14 +2625,15 @@ void Determine_Stock_Prop(MSEBoxModel *bm, int sp, int maxstock_id, int who_call
  */
 int Get_Cohort_Stage(MSEBoxModel *bm, int guildcase, int cohort) {
 	int chrtstage;
+	int chrt = cohort / FunctGroupArray[guildcase].numGeneTypes;
 
 	if (FunctGroupArray[guildcase].isVertebrate == TRUE) {
-		if (cohort < FunctGroupArray[guildcase].speciesParams[age_mat_id])
+		if (chrt < FunctGroupArray[guildcase].speciesParams[age_mat_id])
 			chrtstage = 0;
 		else
 			chrtstage = 1;
 	} else {
-		chrtstage = cohort;
+		chrtstage = chrt;
 	}
 	return chrtstage;
 }
