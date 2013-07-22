@@ -263,7 +263,7 @@ void Free_Migration(MSEBoxModel *bm);
 double Oxygen(int O2_case, double oxy, double lethal, double lim, double mD_sp);
 double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer,
 		double midpoint, int flagmodel, FILE *llogfp);
-void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr);
+void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr, FILE *llogfp);
 void Avail(int aerob_case, double sp, double Depth, double *avail_sp);
 void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint,
 		int flagmodel, FILE *llogfp);

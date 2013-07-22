@@ -171,7 +171,7 @@ void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 	}
 
 	/** Apply parameter corrections **/
-	Apply_Q10_Corrections(bm, Tcorr, current_corr);
+	Apply_Q10_Corrections(bm, Tcorr, current_corr, llogfp);
 
 	/* Now also allow for other factors that effect mortality such as changes due to environmental forcing
 	 * and any changes specified in the change array
@@ -314,11 +314,12 @@ double Get_pHcorr(MSEBoxModel *bm, int sp, double current_ph) {
  * \brief update parameters given the combined environmental scalars
  *
  */
-void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr) {
+void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr, FILE *llogfp) {
 	int sp, cohort, sp_q10eff;
 	double Tscalar = 1.0;
 	int sensitive_sp = 0;
 	int pHsensitive_sp = 0;
+	int stage = 0;
 	double pHscalar = 1.0;
 
 	/* Get pHCorr value - to apply to the nitrification - from Huesemann et al 2002 */
@@ -335,13 +336,6 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr) {
 			} else {
 				pHscalar = 1.0;
 			}
-			break;
-		}
-	}
-
-	/* Vertebrate parameters */
-	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 
 			/* Primary producers */
 			if (FunctGroupArray[sp].isPrimaryProducer == TRUE){
@@ -419,12 +413,13 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr) {
 				break;
 			case BIOMASS:
 			case AGE_STRUCTURED: /* Intentional follow though */
-				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
-					FunctGroupArray[sp].cohortSpeciesParams[cohort][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[cohort][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
-					FunctGroupArray[sp].cohortSpeciesParams[cohort][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[cohort][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
+				for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+					stage = Get_Cohort_Stage(bm, stage, cohort);
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
 
 					/* Test values */
-					FunctGroupArray[sp].cohortSpeciesParams[cohort][mE_id] = 0; //1e-05;
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mE_id] = 0; //1e-05;
 				}
 				break;
 			}

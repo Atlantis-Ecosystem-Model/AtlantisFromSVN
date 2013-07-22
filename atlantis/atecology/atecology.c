@@ -918,16 +918,16 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 								- FunctGroupArray[guild].lysis[0] - FunctGroupArray[guild].mortality[0] - dead
 								- FunctGroupArray[guild].preyEaten[0][habitat_type];
 
-						/**
-						if( guild == bm->which_check ){	
-							fprintf(llogfp,"day: %f box%d-%d, %s local biom %e, flux: %e, grow: %e, lysis: %e, mort: %e, dead: %e, eaten: %e\n",
+						/**/
+						if( guild == bm->which_check ){
+							fprintf(llogfp,"day: %f box%d-%d, %s local biom %e, flux: %e, grow: %e, lysis: %e, mort: %e, dead: %e, eaten: %Lf\n",
 								bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, 
 								boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]],
 								boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]], 
 								FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].lysis[0], FunctGroupArray[guild].mortality[cohort], 
 								FunctGroupArray[guild].dead[cohort], FunctGroupArray[guild].preyEaten[0][habitat_type]);
 						}
-						**/
+						/**/
 
 						boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] = FunctGroupArray[guild].growth[0];
 						boxLayerInfo->DebugFluxInfo[guild][WC][loss_id] = FunctGroupArray[guild].mortality[0]

@@ -312,16 +312,24 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 				case BIOMASS:				/* Intentional follow through */
 				case AGE_STRUCTURED_BIOMASS:
 
+					//fprintf(llogfp,"Doing %s in box%d-%d\n", FunctGroupArray[sp].groupCode, ij, k);
+
 					/* Ignore detritus in the water column unless explicitly requested - move onto next group */
 					if(bm->flag_report_water_detritus == FALSE && FunctGroupArray[sp].groupType == REF_DET && FunctGroupArray[sp].groupType == LAB_DET)
 						continue;
 
 					for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
 
+						pid = FunctGroupArray[sp].totNTracers[n];
+						biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
+
+						bm->totbiom[sp] += biomass;
+						bm->totagepop[sp][n] += biomass;
+
 						/**/
 						if((sp == bm->which_check) && (bm->checkstart <= bm->dayt) && ((bm->checkbox == ij) || (bm->checkbox > bm->nbox))){
-								fprintf(llogfp, "Time %e in calc_box_biom %s-%d in box %d-%d totbiom[sp]: %.20e, biom = %.20e\n", 
-									bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][pid]);
+							fprintf(llogfp, "Time: %e, in calc_box_biom %s-%d in box %d-%d totbiom[sp]: %e, biom = %e, area = %e, dz = %e, WC = %d\n",
+								bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][pid], bm->boxes[ij].area, bm->boxes[ij].dz[k], FunctGroupArray[sp].habitatCoeffs[WC]);
 						}
 						/**/
 
@@ -330,23 +338,10 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 							if (FunctGroupArray[sp].isImpacted == TRUE)
 								bm->targetspbiom[sp][ij] += biomass;
 
-							pid = FunctGroupArray[sp].totNTracers[n];
-							biomass = bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
-
-							bm->totbiom[sp] += biomass;
-							bm->totagepop[sp][n] += biomass;
-
-							/**/
-							if(sp == bm->which_check){
-								fprintf(llogfp, "Time: %e, in calc_box_biom %s-%d in box %d-%d totbiom[sp]: %e, biom = %e, area = %e, dz = %e, WC = %d\n",
-									bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][pid], bm->boxes[ij].area, bm->boxes[ij].dz[k], FunctGroupArray[sp].habitatCoeffs[WC]);
-							}
-							/**/
 						} else {
 							bm->reg_prop[sp][nreg] += biomass;
 						}
 					}
-
 					break;
 				}
 			}
