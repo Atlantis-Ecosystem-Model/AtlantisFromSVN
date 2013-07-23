@@ -600,12 +600,9 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->flag_macro_model = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_macro_model");
 	bm->flag_olddiet = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_olddiet");
 	bm->flag_fine_ontogenetic_diets = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_fine_ontogenetic_diets");
-	bm->flag_olddiet = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_olddiet");
-
+	bm->UseHardFeedingWindow = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "UseHardFeedingWindow");
 
 	bm->flag_report_water_detritus = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_report_water_detritus");
-
-	printf("flag_fine_ontogenetic_diets: %d loaded\n", bm->flag_fine_ontogenetic_diets);
 
 	/* Check that the flag_macro-model value is ok*/
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
@@ -2431,6 +2428,10 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KDEP_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KLP_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KUP_id);
+	if(!bm->UseHardFeedingWindow){
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KLP_coefft_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KUP_coefft_id);
+	}
 	Read_Invertebrate_SN_XML(bm, fileName, attributeGroupNode);
 
 	/* Detritus handling parameters (transfer rates to sediment by filter feeders,

@@ -2945,1901 +2945,953 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 
 								if (do_debug && (bm->which_check == sp)) {
 									fprintf(llogfp, "Time: %e, box%d-%d %s-chrt%d, dennow: %e, snnow: %e, aging-stock%d-SN: %e, denup: %e, nextden: %e\n",
-
 											bm->dayt, ij, k, FunctGroupArray[sp].groupCode, cohort, dennow, snnow, stock_id,
-
 											FunctGroupArray[sp].agingVERT[cohort][stock_id][SN_id], denup, nextden);
-
 									fprintf(llogfp, "Time: %e, box: %d-%d %s-chrt%d den: %e (dennow: %e, agingDEN: %e, AGEnewden: %e, stockratio: %e)\n",
-
 											bm->dayt, ij, k, FunctGroupArray[sp].groupCode, cohort, bm->boxes[ij].tr[k][den], dennow,
-
 											FunctGroupArray[sp].agingVERT[cohort][stock_id][DEN_id], FunctGroupArray[sp].AGEnewden[cohort][k][ij],
-
 											spSTOCKprop[stock_id][cohort] / AGE_stock_struct_prop[sp][cohort][stock_id]);
-
 									fprintf(llogfp, "Time: %e, box%d-%d %s-chrt%d, denratio: %e, snratio: %e, rnratio: %e\n", bm->dayt, ij, k,
-
 											FunctGroupArray[sp].groupCode, cohort, bm->boxes[ij].tr[k][den] / (dennow + small_num), bm->boxes[ij].tr[k][sn]
-
 													/ snnow, bm->boxes[ij].tr[k][rn] / rnnow);
-
 								}
 
 
 								/* For those groups where the age class is less than a year long, for
-
 								 those age records where there would be a "zero" entry (the individuals
-
 								 aging out to the next phase already) keep the structural and reserve
-
 								 weights of the previous members for record keeping purposes (avoid
-
 								 zigzag netcdf files). This should have little effect on the aging calcs
-
 								 as multiple by density (very close to zero) so negligible effect
-
 								 when are actually aging things rather than "fiddling with zeros" */
-
 								if (sp_AgeSize < 1 && bm->boxes[ij].tr[k][sn] < bm->min_pool * 10.0)
-
 									bm->boxes[ij].tr[k][sn] = snnow;
-
 								if (sp_AgeSize < 1 && bm->boxes[ij].tr[k][rn] < bm->min_pool * 10.0)
-
 									bm->boxes[ij].tr[k][rn] = rnnow;
 
-
-
 								/* Note that age distributions have already been updated in Vertebrate_Reproduction */
-
 							}
-
-
-
 						}
-
 					}
-
 				}
-
-
 
 				if (sp == bm->which_check) {
-
 					double grandTotal = 0.0;
-
 					for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
-
-
-
 						totalDen = 0.0;
-
 						den = FunctGroupArray[sp].NumsTracers[cohort];
-
-
-
 						for (ij = 0; ij < bm->nbox; ij++) {
-
 							if (bm->boxes[ij].type != BOUNDARY) {
-
 								diff = bm->wcnz - bm->boxes[ij].nz;
-
 								for (k = 0; k < bm->boxes[ij].nz; k++) {
-
 									totalDen += bm->boxes[ij].tr[k][den];
-
 								}
-
 							}
-
 						}
 
-
-
 						grandTotal += totalDen;
-
 						//fprintf(llogfp, "Update_Aged_Cohort %s;%d = %e\n", FunctGroupArray[sp].groupCode, cohort, totalDen);
-
 					}
-
-
-
 					//fprintf(llogfp, "Update_Aged_Cohort %s = %e\n", FunctGroupArray[sp].groupCode, grandTotal);
-
 				}
 
-
-
 				/* Reset update */
-
 				FunctGroupArray[sp].speciesParams[need_matupdate_id] = 0;
-
 			}
-
 		}
-
 	}
-
 	free1d(tot_new_mat);
 
-
-
 	if (do_debug)
-
 		Check_Gape(bm, llogfp);
-
-
 
 	return;
 
 }
 
-
-
 /*********************************************************************************************************************************************************
-
  * Invertebrate Reproduction
-
  */
-
-
 
 /**
-
  *	\brief Invertebrate aging and reproduction in age structured vertebrates
-
  *
-
  */
-
 void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, double *localWCTracers, FILE *llogfp) {
 
 	double biomass_newly_mature, spawned_biomass, spawn_active, spawning_biomass, plankton, CHLa, vertdistrib,
-
 		p_ageup, this_biom, amt, prop_biom_spawn_lost, spawning_biomass_contrib;
-
 	double enviro_scalar = 1.0;
-
 	int species, sp_Spawn_Now, sp_Age_Now, sp_active, flagSP, do_debug, localised_recruit,
-
 		additional_day, maxstock_id, did_something, num_cohorts, diff, relk, stock_id, sp_checkday,
-
 		flagmother, ngene, stk, sp_spawnday, stuff_to_do;
-
 	int ij = bm->current_box;
-
 	int cohort, qid;
-
 	int overall_checkday = (int) (floor(bm->dayt));
-
 	int basecohort;
 
-
-
 	/* Local biomass values */
-
 	CHLa = localWCTracers[Chl_a_i];
 
-
-
 	/* Plankton in this sense represents the plankton groups that are really
-
 	 squid larvae or feed on by squid larvae */
-
 	plankton = Ecology_Get_Plankton(bm, localWCTracers, llogfp);
 
-
-
 	for (species = 0; species < bm->K_num_tot_sp; species++) {
-
 		if ((FunctGroupArray[species].speciesParams[flag_id] == TRUE) && (FunctGroupArray[species].groupAgeType == AGE_STRUCTURED_BIOMASS)) {
-
 			/* Define num_cohorts = FunctGroupArray[species].numCohorts so that when use it as index to call
-
 			 value from vector have already corrected for the fact index starts at 0 not 1.
-
 			 */
-
 			num_cohorts = FunctGroupArray[species].numCohorts - 1;
 
-
-
 			if (bm->debug && (((bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->which_check == species))) {
-
 				do_debug = 1;
-
 			} else
-
 				do_debug = 0;
-
 			
-
 			if((bm->current_box == bm->checkbox) && (bm->dayt > bm->checkstart) && (bm->which_check == species)) 
-
 				do_debug = 1;
-
 			//do_debug = 1;
 
-
-
 			/* Get parameters */
-
 			flagSP = (int) (FunctGroupArray[species].speciesParams[flag_id]);
-
 			sp_active = (int) (FunctGroupArray[species].speciesParams[flagactive_id]);
-
 			spawn_active = FunctGroupArray[species].speciesParams[FSP_id];
-
 			localised_recruit = (int) (FunctGroupArray[species].speciesParams[flaglocalrecruit_id]);
-
 			maxstock_id = (int) (FunctGroupArray[species].speciesParams[numstock_id]);
-
 			flagmother = (int) (FunctGroupArray[species].speciesParams[flagmother_id]);
-
 	        prop_biom_spawn_lost = FunctGroupArray[species].speciesParams[prop_spawn_lost_id];
-
-
 
 			sp_active = Ecology_Sp_Active(bm, species, llogfp);
 
-
-
 			/* ID stock recruits to enter - assume stock fidelity (i.e. add to adult stock
-
 			 that spawned them */
-
 			diff = bm->wcnz - bm->boxes[bm->current_box].nz;
-
 			relk = wclayer + diff;
-
 			stock_id = Util_Get_Current_Stock_Index(bm, species, bm->current_box, relk);
 
-
-
 			if (!sp_active || !flagSP) {
-
 				/* Not active now so move onto next group*/
-
 				continue;
-
 			}
 
-
-
 			/* Initialisation */
-
 			sp_Spawn_Now = 0;
-
 			sp_Age_Now = 0;
-
 			biomass_newly_mature = 0;
-
 			spawned_biomass = 0;
-
 			spawning_biomass = 0;
-
 			spawning_biomass_contrib = 0;
-
 			additional_day = 0;
-
 			did_something = 0;
-
 			p_ageup = 0;
-
 			Ecology_Init_Spawn_Params(bm, species, maxstock_id, wclayer, llogfp);
 
-
-
 			/* Determine if time to spawn or age */
-
 			for (cohort = 0; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
-
 				basecohort = (int)(floor(cohort / FunctGroupArray[species].numGeneTypes));
-
 				ngene = cohort - basecohort;
-
 				this_biom = localWCTracers[FunctGroupArray[species].totNTracers[cohort]];
 
-
-
 				if (localised_recruit)
-
 					additional_day = 0;
-
 				else
-
 					additional_day = 1;
 
-
-
 				sp_checkday = EMBRYO[species].Spawn_Now[cohort][expect_id];
-
 				qid = expect_id;
-
 				if (overall_checkday == sp_checkday) {
-
 					sp_Spawn_Now = 1;
-
 				}
-
 				sp_spawnday = sp_checkday;
 
-
-
 				sp_checkday = EMBRYO[species].Age_Now[cohort][expect_id];
-
 				if (overall_checkday == sp_checkday) {
-
 					sp_Age_Now = 1;
-
 				}
-
-
 
 				stuff_to_do = 0;
-
 				if((overall_checkday >= sp_spawnday) && (overall_checkday <= (sp_spawnday + (additional_day * 2.0) + 1))){
-
 					stuff_to_do = 1;
-
 				}
 
-
-
 				if (do_debug)
-
 					fprintf(llogfp, "day %d, %s-%d box: %d-%d starting_biom: %e, sp_Spawn_Now = %d, sp_Age_Now: %d, spawn_day: %d, age_day: %d, overall_checkday: %d, sp_spawnday: %d, additional_day: %d, stuff_to_do: %d\n", 
-
 						overall_checkday, FunctGroupArray[species].groupCode, cohort, bm->current_box, bm->current_layer, this_biom, sp_Spawn_Now, sp_Age_Now, EMBRYO[species].Spawn_Now[cohort][expect_id], EMBRYO[species].Age_Now[cohort][expect_id], overall_checkday, sp_spawnday, additional_day, stuff_to_do);
 
-
-
 				if (!sp_Spawn_Now && !sp_Age_Now && !stuff_to_do) {
-
 					/* Not spawning or aging now so don't do anything */
-
 					continue;
-
 				}
-
-
 
 				/* Initialise YOY sum - including aggregate one stored in maxstock_id slot */
-
 				if (sp_Spawn_Now && ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer))) {
-
 					for ( stk = 0; stk < maxstock_id + 1; stk++) {
-
 						tot_yoy[species][stk] = 0.0;
-
 					}
-
 				}
-
-
 
 				/**** Spawn *****/
-
 				if (sp_Spawn_Now) {
-
 					/* Adult spawning biomass */
-
 					spawning_biomass = spawn_active * this_biom * FunctGroupArray[species].scaled_FSPB[cohort];
 
-
-
 					/* Spawning - external to model domain (by migrating adults) */
-
 					spawning_biomass += Ecology_Do_External_InVert_Spawning(bm, species, cohort, do_debug, llogfp);
 
-
-
 					if (do_debug)
-
 						fprintf(llogfp, "%s-%d box: %d-%d, spawning_biomass = %e\n", FunctGroupArray[species].groupCode, cohort, bm->current_box, bm->current_layer, spawning_biomass);
 
-
-
 					/* Spawning - internal to model domain */
-
 					Ecology_Find_Invert_Spawn(bm, species, spawning_biomass, stock_id, plankton, CHLa, llogfp);
 
-
-
 					/* Now spawning is started turn the switch off (so any once off events not repeated) */
-
 					EMBRYO[species].readytospawn = 0;
 
-
-
 					/* Did something */
-
 					did_something = 1;
-
 				}
 
-
-
 				if (do_debug)
-
 					fprintf(llogfp, "%s-%d box: %d-%d, overall_checkday: %d, sp_spawnday: %d, additional_day: %d\n", FunctGroupArray[species].groupCode, cohort, bm->current_box, bm->current_layer, overall_checkday, sp_spawnday, additional_day);
 
-
-
 				/* Reset spawning readiness - can't do it at the time due to multiple layer handling */
-
 				if (overall_checkday == (sp_spawnday + additional_day)) {
-
 					EMBRYO[species].readytospawn = 2; // Reset so ready for next spawning event (now this one is done)
 
-
-
 					/* Determine population spawning */
-
 					Determine_Stock_Prop(bm, species, maxstock_id, 1, &amt, llogfp);
 
-
-
 					/* Get base level for recruitment */
-
 					spawned_biomass = Ecology_Find_Invert_Recruits(bm, species, ngene, stock_id, plankton, llogfp);
 
-
-
 					if (do_debug)
-
 						fprintf(llogfp, "%s-%d box: %d-%d, spawned_biomass = %e ", FunctGroupArray[species].groupCode, cohort, bm->current_box, bm->current_layer, spawned_biomass);
 
-
-
 					/* Check for environmental effects */
-
 					enviro_scalar = 1.0;
-
 					enviro_scalar = Get_Enviro_Recruit_Forcing(bm, species, do_debug, llogfp);
-
 					spawned_biomass *= enviro_scalar;
 
-
-
 					if (do_debug)
-
 						fprintf(llogfp, "enviro_scalar = %e ", enviro_scalar);
 
-
-
 					/* Check for vertical distribution of new recruits */
-
 					if (localised_recruit) {
-
 						vertdistrib = 1.0;
-
 					} else {
-
 						vertdistrib = Get_Vertical_Recruit_Position(species, wclayer, maxdeep, totaldeep);
-
 					}
-
 					spawned_biomass *= vertdistrib;
 
-
-
 					if (do_debug)
-
 						fprintf(llogfp, "vertdistrib = %e\n", vertdistrib);
-
-
 
 					Find_Final_Invert_Recruit_Distribtuion(bm, species, ngene, qid, stock_id, spawned_biomass, wclayer, llogfp);
 
-
-
 					/* Update yoy sum - only if localised recruit as all other cases done in Store_Recruitment_Diagnostics() */
-
 					if (localised_recruit) {
-
 						tot_yoy[species][maxstock_id] += spawned_biomass;
-
 						tot_yoy[species][stock_id] += spawned_biomass;
-
 						// Do I need to set bm->calcTrackedMort[species][0][i][start_id] here?
-
 					}
-
 				}
-
 				if (overall_checkday == (sp_spawnday + (additional_day * 2.0))) {
-
 					if ((bm->current_box == bm->last_box) && (!bm->current_layer)){
-
 						Store_Recruitment_Diagnostics(bm, species, localised_recruit, llogfp);
 
-
-
 						/*
-
 						fprintf(llogfp, "At %e species %s has %e YOY (avgbiom = %e)\n", bm->dayt,
-
 								FunctGroupArray[species].groupCode, yoysum, yoysum / bm->nbox);
-
 						*/
 
-
-
 						/* Update the spawning queue */
-
 						Update_Spawn_Queue(bm, species, cohort, maxstock_id, do_debug, llogfp);
-
 					}
-
 				}
-
-
 
 				/* If semelparous reproduction - update biomass to be lost (i.e. all adults spawning rather than just spawn produced)
-
 				 * TODO: May need to distinguish when only external stocks reproduce not internal stocks, in which case don't need to
-
 				 * do this step as already sorted in Ecology_Do_External_InVert_Spawning()
-
 				 */
-
 				if (spawning_biomass && (flagmother < 0)) {
-
 					spawning_biomass_contrib = this_biom * (1.0 - FunctGroupArray[species].scaled_FSPB[cohort]);
-
 				} else if (spawning_biomass) {
-
 					spawning_biomass_contrib = spawning_biomass * prop_biom_spawn_lost;  // This used to be zeero, as spawn found now and don't want adult population reduced
-
 				} else {
-
 					spawning_biomass_contrib = 0.0;
-
 				}
-
 				shiftVERT[species][cohort][SN_id] = spawning_biomass_contrib;
-
-
 
 				/******* Aging and Settlement of new young ******/
 
-
-
 				/* Aging - used to assume age of maturity is about 12 months and total life span is about 24 months.
-
 				 * Now should be assumption free
-
 				 */
 
-
-
 				// TODO: Make this work for more than two age stages for biomass pools
-
 				if (sp_Age_Now) {
-
 					Init_Aging_Arrays(bm, species, stock_id, maxstock_id, llogfp);
 
-
-
 					/* Add the cohort that is maturing (if senescent they will just age out of the system and die) */
-
 					p_ageup = Get_Proportion_Aging(bm, species, cohort, do_debug, llogfp);
-
 					if ((basecohort == num_cohorts) && (!bm->flagsenesce)) {
-
 						/* The oldest age group doesn't age up. */
-
 						p_ageup = 0.0;
-
 					}
-
-
 
 					biomass_newly_mature = this_biom * p_ageup;
-
 					shiftVERT[species][cohort][DEN_id] = biomass_newly_mature;
-
 					shiftVERT[species][cohort][RN_id] = p_ageup;
 
-
-
 					//if (do_debug) {
-
 					if (do_debug && (bm->which_check == species)) {
-
 						fprintf(llogfp," %s-%d (bc %d vs nc %d) biomass_newly_mature: %e, this_biom: %e, p_ageup: %e\n", 
-
 							FunctGroupArray[species].groupCode, cohort, basecohort, num_cohorts, biomass_newly_mature, this_biom, p_ageup);
-
 					}
 
-
-
 					/* Did something */
-
 					did_something = 1;
-
 				}
-
 			}
-
-
 
 			for (cohort = (FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes) - 1; cohort >= 0; cohort--) {
-
 				sp_checkday = (int) (floor(EMBRYO[species].Age_Now[cohort][expect_id]));
-
 				if (overall_checkday == sp_checkday) {
-
 					sp_Age_Now = 1;
-
 				}
-
-
 
 				if (did_something) {
-
 					/** Update Pools - shifting biomass agins and lost to reproduction and adding in any new recruits **/
-
 					Update_Invert_Aging(bm, localWCTracers, species, cohort, sp_Age_Now, stock_id, ij, wclayer, do_debug, llogfp);
 
-
-
 					/** Update Migration array **/
-
 					p_ageup = shiftVERT[species][cohort][RN_id];
-
 					Update_Migration_Array(bm, species, cohort, maxstock_id, p_ageup, do_debug, llogfp);
 
-
-
 					/** Update final box-age distributions **/
-
 					Update_Invert_Cohorts(bm, species, stock_id, maxstock_id, llogfp);
-
 				}
-
-
 
 				if (sp_Age_Now ){
-
 					/* Update the aging queue */
-
 					Update_Age_Queue(bm, species, cohort, do_debug, llogfp);
-
 				}
-
 			}
-
 		}
-
 	}
-
 	return;
-
 }
 
-
-
 /**
-
  * \brief: Invertebrate spawning function
-
  *
-
  */
-
 void Ecology_Find_Invert_Spawn(MSEBoxModel *bm, int species, double spawning_biomass, int stock_id, double plankton, double CHLa, FILE *llogfp) {
-
 	int recruit_sp = (int) (FunctGroupArray[species].speciesParams[flagrecruit_id]);
-
 	int qid = EMBRYO[species].latest_in_larval_queue;
-
 	int localised_recruit = (int) (FunctGroupArray[species].speciesParams[flaglocalrecruit_id]);
-
 	int tsrecruitid = (int) (FunctGroupArray[species].speciesParams[tsrecruit_id]);
-
 	double local_spawn_biomass = 0.0;
-
 	double KSPAWN_sp = KDENR[species][stock_id];
-
 	double PP_sp = FunctGroupArray[species].speciesParams[PP_id];
-
 	double sp_log_mult = FunctGroupArray[species].speciesParams[log_mult_id];
-
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
-
 	int ngene;
 
-
-
 	for (ngene = 0; ngene < sp_numGeneTypes; ngene++) {
-
 		switch (recruit_sp) {
-
 		case no_recruit:
-
 			quit("No such flagrecruit defined (i.e. value must be > 0)\n");
-
 			break;
-
 		case const_recruit: /* Fixed set of constants */
-
 		case fixed_linear_recruit: /* Reproduction a fixed number per adult spawning - not really valid here */
-
 			local_spawn_biomass = KSPAWN_sp;
-
 			break;
-
 		case chl_recruit: /* Proportional to primary productivity */
-
 			local_spawn_biomass = PP_sp * CHLa / ref_chl;
-
 			break;
-
 		case rand_recruit: /* Random - follows lognormal */
-
 			local_spawn_biomass = sp_log_mult * Util_Logx_Result(-lognorm_mu, lognorm_sigma);
-
 			break;
-
 		case plank_recruit: /* Spawn is based on plankton levels (not just CHLa) */
-
 			local_spawn_biomass = PP_sp * plankton / ref_chl;
-
 			break;
-
 		case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship */
-
 		case SSB_BevHolt_recruit:
-
 		case BevHolt_rand_recruit:
-
 		case recover_recruit:
-
 		case force_recover_recruit:
-
 		case Ricker_recruit: /* Ricker */
-
 		case jackknife_recruit: /* Jackknife spawning function - sum up spawning stock biomass */
-
 			local_spawn_biomass = spawning_biomass;
-
 			break;
-
 		case ts_recruit:/* Read in timeseries of recruitment */
-
 			if (EMBRYO[species].readytospawn == 1) {
-
 				EMBRYO[species].Larvae[stock_id][ngene][qid] = tsEval(bm->tsRecruit, tsrecruitid, bm->t);
-
 			}
-
 			break;
-
 		default:
-
 			quit("No such flagrecruit defined for invertebrates - value must be between %d and %d or %d\n", const_recruit, BevHolt_rand_recruit, Ricker_recruit);
-
 			break;
-
 		}
-
-
 
 		if (localised_recruit)
-
 			EMBRYO[species].Larvae[stock_id][ngene][qid] = local_spawn_biomass; // Local biomass sets the number of recruits
-
 		else
-
 			EMBRYO[species].Larvae[stock_id][ngene][qid] += local_spawn_biomass; // Population biomass cumulatively contributes to the number of recruits
 
-
-
 		//fprintf(llogfp,"%s has spawned_biomass: %e, local_spawn_biomass: %e (recruit_sp: %d, KSPAWN_sp: %e, stock: %d)\n", FunctGroupArray[species].groupCode, EMBRYO[species].Larvae[stock_id][ngene][qid], local_spawn_biomass, recruit_sp, KSPAWN_sp, stock_id);
-
 	}
-
 	return;
-
 }
 
-
-
 /**
-
  *
-
  * \brief External invertebrate spawning (occurring by adults outside the model domain)
-
  *
-
  */
-
 double Ecology_Do_External_InVert_Spawning(MSEBoxModel *bm, int species, int cohort, int do_debug, FILE *llogfp) {
-
 	double MigSpawn = 0.0;
-
 	int qid;
-
 	int localised_recruit = (int) (FunctGroupArray[species].speciesParams[flaglocalrecruit_id]);
-
 	int flagmother = (int) (FunctGroupArray[species].speciesParams[flagmother_id]);
-
 	double prop_mat = FunctGroupArray[species].scaled_FSPB[cohort];
-
 	double spawn_active = FunctGroupArray[species].speciesParams[FSP_id];
 
-
-
 	/* If spawn outside model and in first dynamic box then add in spawning due to migrants */
-
 	if ((localised_recruit == external_reprod) && ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer))) {
-
 		for (qid = 0; qid < MIGRATION[species].num_in_queue; qid++) {
-
 			MigSpawn = spawn_active * prop_mat * MIGRATION[species].DEN[cohort][qid]; // In this case DEN is the total biomass of the migrating group
 
-
-
 			/* Update biomass left in migrating cohort */
-
 			if (flagmother < 0) {
-
 				// If semelparous then all that spawned die
-
 				MIGRATION[species].DEN[cohort][qid] *= (1.0 - spawn_active);
-
 			} else {
-
 				// Only matter spawned lost
-
 				MIGRATION[species].DEN[cohort][qid] -= MigSpawn;
-
 			}
-
 		}
-
 	}
-
-
 
 	return MigSpawn;
-
 }
 
-
-
 /**
-
  * \brief: Invertebrate recruit function
-
  *
-
  */
-
 double Ecology_Find_Invert_Recruits(MSEBoxModel *bm, int species, int ngene, int stock_id, double plankton, FILE *llogfp) {
-
 	int recruit_sp = (int) (FunctGroupArray[species].speciesParams[flagrecruit_id]);
-
 	int localised_recruit = (int) (FunctGroupArray[species].speciesParams[flaglocalrecruit_id]);
-
 	int qid = EMBRYO[species].latest_in_larval_queue;
-
 	int do_debug = 0;
-
 	double step1, step2, jack_SSB, jack_B, jack_a;
-
 	double spawned_biomass = 0.0;
-
 	double spawning_biomass = EMBRYO[species].Larvae[stock_id][ngene][qid];
-
 	double pop_spawning_biomass = spawning_biomass;
-
 	double stock_scalar1 = 1.0;
-
 	double BHalpha_sp = FunctGroupArray[species].speciesParams[BHalpha_id];
-
 	double BHbeta_sp = FunctGroupArray[species].speciesParams[BHbeta_id];
-
 	double Ralpha_sp = FunctGroupArray[species].speciesParams[Ralpha_id];
-
 	double Rbeta_sp = FunctGroupArray[species].speciesParams[Rbeta_id];
-
 	double recover_mult_sp = FunctGroupArray[species].speciesParams[recover_mult_id];
-
 	double recover_start_sp = FunctGroupArray[species].speciesParams[recover_start_id];
 
-
-
 	if((bm->current_box == bm->checkbox) && (bm->dayt > bm->checkstart) && (bm->which_check == species))
-
 		do_debug = 1;
 
-
-
 	if (localised_recruit) {
-
 		pop_spawning_biomass = spawning_biomass;
-
 	} else {
-
 		stock_scalar1 = recSTOCK[species][stock_id];
-
 		pop_spawning_biomass = bm->totfishpop[species] * stock_prop[species][stock_id];
-
 	}
-
-
 
 	switch (recruit_sp) {
-
 	case no_recruit:
-
 		quit("No such flagrecruit defined (i.e. value must be > 0)\n");
-
 		break;
-
 	case const_recruit: /* Fixed set of constants */
-
 	case fixed_linear_recruit: /* Reproduction a fixed number per adult spawning - not really valid here */
-
 	case chl_recruit: /* Proportional to primary productivity */
-
 	case rand_recruit: /* Random - follows lognormal */
-
 	case plank_recruit: /* Spawn is based on plankton levels (not just CHLa) */
-
 	case ts_recruit:/* Read in timeseries of recruitment */
-
 		spawned_biomass = EMBRYO[species].Larvae[stock_id][ngene][qid];
-
 		break;
-
 	case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship */
-
 	case SSB_BevHolt_recruit:
-
 		spawned_biomass = (stock_scalar1 * BHalpha_sp * spawning_biomass) / (BHbeta_sp + pop_spawning_biomass);
-
 		break;
-
 	case BevHolt_rand_recruit: /* Spawn is based on Beverton Holt with lognormal variation and
-
 	 dependence on plankton levels  - so uses spawn calculated above */
-
 		step1 = Util_Logx_Result(-lognorm_mu, lognorm_sigma);
-
 		step2 = ((stock_scalar1 * BHalpha_sp * spawning_biomass) / (BHbeta_sp + pop_spawning_biomass));
-
 		spawned_biomass = step1 * step2 * (plankton / ref_chl);
-
 		break;
-
 	case recover_recruit: /* Spawn is allowed a recovery encouraging boost of recruits
-
 	 after "recovery_span" years of depressed stock levels */
-
 		spawned_biomass = (stock_scalar1 * BHalpha_sp * spawning_biomass / (BHbeta_sp + pop_spawning_biomass));
-
-
 
 		if (recover_help[species][0] && (recover_help_set[species] <= bm->dayt - (recover_span * recover_subseq))) {
-
 			spawned_biomass *= recover_mult_sp;
-
 			if (recover_help[species][1]) {
-
 				fprintf(llogfp, "Time: %e, species %s has had a recovery event (spawned_biomass = %e)\n", bm->dayt, FunctGroupArray[species].groupCode, spawned_biomass);
-
 				recover_help[species][1] = 0;
-
 			}
-
 		}
-
 		break;
-
 	case force_recover_recruit: /* Spawn has a pre-specified recovery encouraging boost of recruits */
-
 		spawned_biomass = (stock_scalar1 * BHalpha_sp * spawning_biomass / (BHbeta_sp + pop_spawning_biomass));
 
-
-
 		if ((bm->dayt >= recover_start_sp) && (bm->dayt <= (recover_start_sp + recover_subseq))) {
-
 			spawned_biomass *= recover_mult_sp;
-
 			fprintf(llogfp, "Time: %e, species %s has had a prescribed recovery event (spawned_biomass = %e)\n", bm->dayt, FunctGroupArray[species].groupCode, spawned_biomass);
-
 		}
 
-
-
 		//quit("No such flagrecruit defined for invertebrates (i.e. value must be > 0 and a value other than %d or %d)\n", recover_recruit,
-
 		//		force_recover_recruit);
-
 		break;
-
 	case Ricker_recruit: /* Ricker */
-
 		spawned_biomass = pop_spawning_biomass * exp(stock_scalar1 * Ralpha_sp * (1.0 - pop_spawning_biomass / Rbeta_sp));
-
 		break;
-
 	case jackknife_recruit: /* Jackknife spawning function - sum up spawning stock biomass */
-
 		jack_SSB = EMBRYO[species].Larvae[stock_id][ngene][qid];  // As stored spawner biomass in this above
-
 		jack_B = FunctGroupArray[species].speciesParams[jack_b_id] * pop_spawning_biomass;
-
 		jack_a = FunctGroupArray[species].speciesParams[jack_a_id];
 
-
-
 		if (jack_SSB <  jack_B)
-
 			spawned_biomass = jack_a * jack_SSB;
-
 		else
-
 			spawned_biomass = jack_a * jack_B;
-
 		break;
-
 	default:
-
 		quit("No such flagrecruit defined for invertebrates - value must be between %d and %d or %d\n", const_recruit, BevHolt_rand_recruit, Ricker_recruit);
-
 		break;
-
 	}
 
-
-
 	if (do_debug && (bm->which_check == species))
-
 		fprintf(llogfp,"%s has recruit_sp: %d, spawned_biomass %e\n", FunctGroupArray[species].groupCode, recruit_sp, spawned_biomass);
-
-
 
 	return spawned_biomass;
 
-
-
 }
 
-
-
 /**
-
  *	Routine to handle aging and spawning update for invertebrates -
-
  *	needs to be a global action so don't get erroneous weighting if migrating
-
  *
-
  */
-
 void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
-
 	//int spawnupdate, ageupdate, done_something, cohort
-
 	int sp, ij, k, n, pid;
-
 	double biomass;
-
 	int pred;
 
-
-
 	/* Updating starting biomass for age structured invertebrate pools here */
-
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-
 		if ((int) (FunctGroupArray[sp].speciesParams[flag_id]) == TRUE) {
-
 			if ((FunctGroupArray[sp].isVertebrate == FALSE) && (FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS)) {
-
 				bm->calcMnum[sp][hist_id] = bm->calcMnum[sp][expect_id];
-
 				bm->calcFnum[sp][hist_id] = bm->calcFnum[sp][expect_id];
-
 				bm->calcNstart[sp][hist_id] = bm->calcNstart[sp][expect_id];
-
 				bm->calcNstartPerPred[sp][hist_id] = bm->calcNstartPerPred[sp][expect_id];
-
 				bm->calcMnum[sp][expect_id] = 0;
-
 				bm->calcFnum[sp][expect_id] = 0;
-
 				FunctGroupArray[sp].speciesParams[calcupdate_date_id] = bm->dayt;
 
-
-
 				for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
-
 					bm->calcMnumPerPred[sp][pred][hist_id] = bm->calcMnumPerPred[sp][pred][expect_id];
-
 					bm->calcMnumPerPred[sp][pred][expect_id] = 0;
-
 				}
-
-
 
 				/* Calculate total biomass */
-
 				biomass = 0;
-
 				for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
-
 					pid = FunctGroupArray[sp].totNTracers[n];
-
 					for (ij = 0; ij < bm->nbox; ij++) {
-
 						// Loop through each pelagic layer
-
 						for (k = 0; k < bm->boxes[ij].nz; k++) {
-
 							biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[WC];
-
 						}
-
 						// Loop through each sediment layer
-
 						for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
-
 							biomass += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[SED];
-
 						}
-
 						// Loop over epibenthic layer
-
 						if (FunctGroupArray[sp].habitatType == EPIFAUNA)
-
 							biomass += bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[sp].habitatCoeffs[EPIFAUNA];
-
 					}
-
 				}
-
 				bm->calcNstart[sp][expect_id] = biomass;
-
 				bm->calcNstartPerPred[sp][expect_id] = biomass;
-
 			}
-
 		}
-
 	}
 
-
-
 	return;
-
 }
-
-
 
 /*
-
  * \brief Spatial distribution of invertebrate new recruits
-
  *
-
  */
-
 void Find_Final_Invert_Recruit_Distribtuion(MSEBoxModel *bm, int species, int ngene, int qid, int stock_id, double spawned_biomass, int wclayer, FILE *llogfp) {
-
 	int recruit_outside = 0, pid = 0, cohort = 0, bcohort = 0;
-
 	//int qid = EMBRYO[species].latest_in_larval_queue;
-
 	int mid = 0, chrt = 0;
-
 	int localised_recruit = (int) (FunctGroupArray[species].speciesParams[flaglocalrecruit_id]);
-
 	int check_now = 0;
-
 	double thisday = 0;
 
-
-
 	for( ngene = 0; ngene < FunctGroupArray[species].numGeneTypes; ngene++){
-
 		switch (localised_recruit) {
-
 		case independent_recruit_distrib:
-
 			/* If recruitment occurs within the model domain, assign final values
-
 			 - checks to make sure distributions don't lead to artificial reseeding are
-
 			 done on model initialisation on whenever the're reset (e.g. by movement, if
-
 			 have localised recruitment) */
-
 			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = spawned_biomass * bm->recruit_hdistrib[ngene][bm->current_box][species];
-
 			totrecruit[species][stock_id][ngene] += EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid];
-
 			break;
-
 		case at_parent_location:
-
 			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = spawned_biomass;
-
 			totrecruit[species][stock_id][ngene] += EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid];
-
 			break;
-
 		case external_reprod:
-
 			if ((bm->current_box == bm->first_box) && (bm->current_layer == bm->top_layer)) {
-
 				/* If recruit outside model area and in first dynamic box then update
-
 				 the Migration array */
-
 				for (mid = 0; mid < MIGRATION[species].num_in_queue; mid++) {
-
 					recruit_outside = 0;
 
-
-
 					for(bcohort = 0; bcohort < FunctGroupArray[species].numCohorts; bcohort++){
-
 						cohort = (FunctGroupArray[species].numGeneTypes * bcohort) + ngene;
-
 						thisday = (double)(EMBRYO[species].Spawn_Now[cohort][expect_id]);
-
 						if ((thisday / 365.0) < 1.0)
-
 							check_now = (int) (floor(thisday + 0.5));
-
 						else
-
 							check_now = (int) (floor((thisday / 365.0 - floor(thisday / 365.0)) * 365.0 + 0.5));
 
-
-
 						chrt = (int)(floor(cohort / ngene));
-
 						pid = Get_Cohort_Stage(bm, species, chrt);
 
-
-
 						/* Migrate away and back within same calendar year */
-
 						if ((MIGRATION[species].Return_Now[pid][mid] >= check_now) && (MIGRATION[species].Leave_Now[pid][mid] <= check_now)) {
-
 							recruit_outside = 1;
-
 						}
-
 						/* Migrate away one year and return the next */
-
 						if ((MIGRATION[species].Leave_Now[pid][mid] > MIGRATION[species].Return_Now[pid][mid]) && (MIGRATION[species].Return_Now[pid][mid] >= check_now)) {
-
 							recruit_outside = 1;
-
 						}
-
 					}
-
 					if (recruit_outside) {
-
 						MIGRATION[species].DEN[ngene][mid] += spawned_biomass;
-
 						MIGRATION[species].recruit[ngene][mid] = spawned_biomass;
-
 					} else
-
 						MIGRATION[species].recruit[ngene][mid] = 0;
-
 				}
-
 				totrecruit[species][stock_id][ngene] = 0.0;
-
 			}
-
 			break;
-
 		case larval_dispersal:
-
 			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = spawned_biomass * bm->larvaldistrib[bm->current_box][species];
-
 			totrecruit[species][stock_id][ngene] += EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid];
 
-
-
 			/* Takes larvae and distributes based on read in time series of distributions (updated in physical library)
-
 			 * for each species we have
-
 			 num_recruits[bm->current_box][wclayer][latest_in_larval_queue] = spawned_biomass * bm->larvaldistrib[bm->current_box][wclayer][d]
 
-
-
 			 where temprec = totspawn * array_survivourship (conditioned on plankton and time in watercolumn to get from site A to B)
-
 			 and larvaldistrib is proportion of spawn starting at site A that reaches site B after recruit period of time
 
-
-
 			 For expanded case of larval_dispersal don't sum over layers and boxes to get temprec,
-
 			 do num_recruits iterative allocation at time calc TotSpawn
 
-
-
 			 May also want to include super expanded case where have Larvae as life history stage
-
 			 and explicitly consider mortality and growth at each time step (so predation and
-
 			 temperature dependent mortality explicitly represented)
 
-
-
 			 totrecruit[species][stock_id][ngene] += num_recruits[bm->current_box][wclayer][ngene][latest_in_larval_queue]; for the species
-
 			 */
-
 			break;
-
 		default:
-
 			quit("No such flaglocalrecruit defined for vertebrates (%d) - value must be between 0 and 3 currently\n", localised_recruit);
-
 			break;
-
 		}
-
 		/*
-
 		fprintf(llogfp,"%s case: %d, qid: %d, spawned_biomass: %e, num_rec: %e\n", 
-
 			FunctGroupArray[species].groupCode,localised_recruit, qid, spawned_biomass, 
-
 			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid]);
-
 		*/
-
 	}
-
 	return;
-
 }
 
-
-
 /**
-
  * \brief Reporting newly spawned biomass to add to youngest cohort
-
  */
-
 double Get_Invert_Settlers(MSEBoxModel *bm, int species, int ngene, int wclayer, int stock_id, int do_debug, FILE *llogfp) {
-
 	double ans = 0.0;
-
-
 
 	ans = EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][expect_id];
 
-
-
 	return ans;
 
-
-
 }
-
-
 
 /**
-
  * \brief Updating numbers of aging up through age classes. Also updating teh local distributions
-
  *
-
  */
-
 void Update_Invert_Aging(MSEBoxModel *bm, double *localWCTracers, int species, int cohort, int sp_Age_Now, int stock_id, int ij, int wclayer, int do_debug, FILE *llogfp) {
-
 	double base_biomass = localWCTracers[FunctGroupArray[species].totNTracers[cohort]];
-
 	int sp_AgeClassSize = (int)(FunctGroupArray[species].speciesParams[AgeClassSize_id]);
-
 	int num_cohorts = FunctGroupArray[species].numCohorts - 1;
-
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
-
 	int basecohort = (int)(floor( cohort / sp_numGeneTypes ));
-
 	int nextcid = cohort + sp_numGeneTypes;
-
 	int i;
-
 	int ngene = cohort - basecohort;
-
 	double biomass_terminal_class = 0.0;
-
 	double mT_sp = FunctGroupArray[species].speciesParams[mT_id];
-
 	double tracer_correction = 0.0;
 
-
-
 	/* Get info */
-
 	double new_settled_biomass = Get_Invert_Settlers(bm, species, ngene, wclayer, stock_id, do_debug, llogfp);
-
 	double spawning_biomass_contrib = shiftVERT[species][cohort][SN_id];
-
 	double biomass_newly_mature = shiftVERT[species][cohort][DEN_id];
 
-
-
 	/*
-
 	for (i = 0; i < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; i++) {
-
 		fprintf(llogfp, "Time: %e %s-%d box%d-%d biom_start: %e\n", 
-
 			bm->dayt, FunctGroupArray[species].groupCode, i, bm->current_box, bm->current_layer, localWCTracers[FunctGroupArray[species].totNTracers[i]]);
-
 	}
-
 	*/
 
-
-
 	if(basecohort == num_cohorts)
-
 		nextcid = cohort;
 
-
-
 	if(basecohort > 0)
-
 		new_settled_biomass = 0;
 
-
-
 	// Correct from /m2 to total
-
 	base_biomass *= bm->boxes[ij].area;
-
 	new_settled_biomass *= bm->boxes[ij].area;
-
 	biomass_newly_mature *= bm->boxes[ij].area;
-
 	spawning_biomass_contrib *= bm->boxes[ij].area;
-
 	if (FunctGroupArray[species].habitatType != EPIFAUNA){
-
 		/* If originally /m3 then still have to * dz */
-
 		base_biomass *= bm->boxes[ij].dz[wclayer];
-
 		new_settled_biomass *= bm->boxes[ij].dz[wclayer];
-
 		biomass_newly_mature *= bm->boxes[ij].dz[wclayer];
-
 		spawning_biomass_contrib *= bm->boxes[ij].dz[wclayer];
-
 	}
-
-
 
 	/* Do some sanity checks */
-
 	if ( base_biomass < 0.0 )
-
 		base_biomass = 0.0;
-
 	if ( spawning_biomass_contrib < 0.0 )
-
 		spawning_biomass_contrib = 0.0;
-
 	if ( new_settled_biomass < 0.0 )
-
 		new_settled_biomass = 0.0;
-
 	if ( biomass_newly_mature < 0.0 )
-
 		biomass_newly_mature = 0.0;
 
-
-
 	/* Update age distributions within cohorts. Get absolute biomasses for
-
 	 updating cohort biomass ratios (ignoring delays due to larval periods).
-
 	 Actually update of PopRatio is done after all cells are complete and before next
-
 	 time step by calling Update_Invert_Cohorts() from the main routine.
-
 	 Also note that only include in the update if nonzero contributions.
-
 	 */
-
-
 
 	/* First age and spawn simultaneously */
-
 	if (bm->flagagestruct) {
-
 		/* Get terminal cohort aging out of the systenm - if appropriate */
-
 		if (sp_Age_Now && bm->flagsenesce && sp_AgeClassSize && (basecohort == (FunctGroupArray[species].numCohorts - 1))) {
-
 			i = sp_AgeClassSize - 1;
-
 			biomass_terminal_class = mT_sp * FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i] * base_biomass;
-
 		} else {
-
 			biomass_terminal_class = 0.0;
-
 		}
-
-
 
 		/* If non-homogeneous distribution, update local distribution
-
 		 - youngest group (i=0) already zeroed */
-
 		for ( i = (sp_AgeClassSize - 1); i > 0; i--) {
-
 			bm->tempPopRatio[stock_id][species][cohort][i] += (base_biomass - biomass_newly_mature - spawning_biomass_contrib)
-
 					* FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i - 1];
-
 		}
-
 		// Now add newly arrived from recruitment or aging
-
 		bm->tempPopRatio[stock_id][species][nextcid][0] += biomass_newly_mature;
-
 		bm->tempPopRatio[stock_id][species][ngene][0] += new_settled_biomass;
-
 	}
-
-
 
 	/* Now update final tracer pool - adjusting everything back to /m2 and /m3 etc */
-
 	tracer_correction = bm->boxes[ij].area;
-
 	if (FunctGroupArray[species].habitatType != EPIFAUNA){
-
 		/* So that we're dealing in /m3 */
-
 		tracer_correction *= bm->boxes[ij].dz[wclayer];
-
 	}
-
-
 
 	/* Lose those aging up and any contributions to spawning */
-
 	localWCTracers[FunctGroupArray[species].totNTracers[cohort]] -= ((biomass_newly_mature + spawning_biomass_contrib) / tracer_correction);
-
 	/* Gain newly aged up
-
 	 * Note: Originally had no terminal entry below just skipped this addition if (basecohort == num_cohorts)
-
 	 * However added in terminal age class step below so can have multi-year age cohorts for biomass pools 
-
 	 */
-
 	localWCTracers[FunctGroupArray[species].totNTracers[nextcid]] += (biomass_newly_mature / tracer_correction);
-
 	/* Gain new recruits */
-
 	localWCTracers[FunctGroupArray[species].totNTracers[ngene]] += (new_settled_biomass / tracer_correction);
-
 	/* Lose any that die from senescence - terminal age cohort only (value will be zero for all other age classes) */
-
 	localWCTracers[FunctGroupArray[species].totNTracers[cohort]] -= (biomass_terminal_class / tracer_correction);
 
-
-
 	/* Sanity check */
-
 	if(localWCTracers[FunctGroupArray[species].totNTracers[cohort]] < 0.0)
-
 		localWCTracers[FunctGroupArray[species].totNTracers[cohort]] = 0.0;
 
-
-
 	/**/
-
 	//if (bm->debug && (((bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_general)) && (bm->which_check == species))) {
-
 	if (do_debug && (bm->which_check == species)) {
-
 		fprintf(llogfp, "Time: %e %s box%d-%d nextcid: %d, new_settled_biomass: %e, biomass_newly_mature: %e, biomass_terminal_class: %e, spawning_biomass_contrib: %e\n", 
-
 		bm->dayt, FunctGroupArray[species].groupCode, bm->current_box, bm->current_layer,nextcid,
-
 		new_settled_biomass/tracer_correction, biomass_newly_mature/tracer_correction, biomass_terminal_class/tracer_correction, spawning_biomass_contrib/tracer_correction);
-
 		for (i = 0; i < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; i++) {
-
 			fprintf(llogfp, "Time: %e %s-%d box%d-%d biom_end: %e\n", 
-
 				bm->dayt, FunctGroupArray[species].groupCode, i, bm->current_box, bm->current_layer, localWCTracers[FunctGroupArray[species].totNTracers[i]]);
-
 		}
-
 	}
-
 	/**/
-
-
 
 	return;
-
 }
 
-
-
 /*
-
  *	\brief Routine to handle aging update for invertebrates.
-
  *
-
  * TODO: May need to further update to be more like the "vertebrate" case
-
  */
-
 void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxstock_id, FILE *llogfp) {
-
 	int i = 0, ij = 0, k = 0, n = 0, pid = 0, pred = 0, classize = 1, sp_recruitpeak = 0, cohort = 0;
-
 	double totksum = 0, sp_recruitRange = 0, biomass = 0, totsum = 0, maxvalue = 0;
-
 	double sp_AgeClassSize = FunctGroupArray[species].speciesParams[AgeClassSize_id];
 
-
-
 	if ((int) (sp_AgeClassSize) == 0)
-
 		classize = 1;
-
 	else
-
 		classize = (int) (sp_AgeClassSize);
-
-
 
 	sp_recruitpeak = (int) (FunctGroupArray[species].speciesParams[flagrecpeak_id]);
 
-
-
 	if (sp_recruitpeak)
-
 		sp_recruitRange = bm->recruitRange;
-
 	else
-
 		sp_recruitRange = bm->recruitRangeFlat;
 
 
-
-
-
 	for ( cohort = 0; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
-
 		/* Update cohort biomass ratios - ignoring delays due to larval periods */
 
-
-
 		if (classize == 1) {
-
 			/* If an age class is a year class then should always just have a transference ratio of 1.0 */
-
 			for (i = 0; i < maxstock_id; i++) {
-
 				bm->tempPopRatio[i][species][cohort][0] = 1.0;
-
 			}
-
 			FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][0] = 1.0;
-
 		} else {
-
 			/* Check to see if animal has site attachment and non homogeneous populations */
-
 			if (!bm->flaghomog_sp) {
-
 				/* Nothing to do as want to keep local distributions unchanged */
-
 			} else {
-
 				/* Site attached case done box by box */
-
 				totsum = 0;
-
 				for (k = 0; k < classize; k++) {
-
 					totsum += (bm->tempPopRatio[stock_id][species][cohort][k] + MIGRATION[species].aging[cohort]);
-
 				}
-
-
 
 				if (!totsum)
-
 					quit("%s-%d had ltotsum = 0\n", FunctGroupArray[species].groupCode, cohort);
 
-
-
 				/* Normalise and find maximum entry */
-
 				maxvalue = -MAXDOUBLE;
-
 				for (k = 0; k < classize; k++) {
-
 					if (!k) {
-
 						/* If first slice of the ageclass then may have entrants from
-
 						 the Migration array to consider */
-
 						bm->tempPopRatio[stock_id][species][cohort][k] = (bm->tempPopRatio[stock_id][species][cohort][k] + MIGRATION[species].aging[cohort]) / (totsum
-
 								+ small_num);
-
 					} else
-
 						bm->tempPopRatio[stock_id][species][cohort][k] /= (totsum + small_num);
 
-
-
 					if (bm->tempPopRatio[stock_id][species][cohort][k] > maxvalue)
-
 						maxvalue = bm->tempPopRatio[stock_id][species][cohort][k];
-
 				}
-
-
 
 				/* Re-adjust (if necessary) - assuming that very populus
-
 				 cohorts are disproportinately lost and that not all individuals grow
-
 				 equally fast so some will sneak ahead/lag behind anyway */
-
 				totksum = 0;
-
 				for (k = 0; k < classize; k++) {
-
 					if ((cohort || (!cohort && k)) && (bm->tempPopRatio[stock_id][species][cohort][k] < (maxvalue / sp_recruitRange))) {
-
 						bm->tempPopRatio[stock_id][species][cohort][k] = maxvalue / sp_recruitRange;
-
 					}
-
-
-
 					totksum += bm->tempPopRatio[stock_id][species][cohort][k];
-
 				}
-
-
 
 				if (totksum != 1) {
-
 					/* Renormalise */
-
 					for (k = 0; k < classize; k++) {
-
 						bm->tempPopRatio[stock_id][species][cohort][k] /= totksum;
-
 					}
-
 				}
-
-
 
 				/* Set final age distribution */
-
 				for (k = 0; k < classize; k++) {
-
 					FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][k] = bm->tempPopRatio[stock_id][species][cohort][k];
-
 				}
-
 			}
-
 		}
-
 	}
 
-
-
 	/* Updating starting biomass for age structured invertebrate pools here */
-
 	if ((FunctGroupArray[species].isVertebrate == FALSE) && (FunctGroupArray[species].groupAgeType == AGE_STRUCTURED_BIOMASS)) {
-
 		bm->calcMnum[species][hist_id] = bm->calcMnum[species][expect_id];
-
 		bm->calcFnum[species][hist_id] = bm->calcFnum[species][expect_id];
-
 		bm->calcNstart[species][hist_id] = bm->calcNstart[species][expect_id];
-
 		bm->calcNstartPerPred[species][hist_id] = bm->calcNstartPerPred[species][expect_id];
-
 		bm->calcMnum[species][expect_id] = 0;
-
 		bm->calcFnum[species][expect_id] = 0;
-
 		FunctGroupArray[species].speciesParams[calcupdate_date_id] = bm->dayt;
 
-
-
 		for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
-
 			bm->calcMnumPerPred[species][pred][hist_id] = bm->calcMnumPerPred[species][pred][expect_id];
-
 			bm->calcMnumPerPred[species][pred][expect_id] = 0;
-
 		}
 
-
-
 		/* Calculate total biomass  - note want biomass as we are dealing with the biomass pool groups. */
-
 		biomass = 0;
 
 		for (n = 0; n < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; n++) {
-
 			pid = FunctGroupArray[species].totNTracers[n];
-
 			for (ij = 0; ij < bm->nbox; ij++) {
-
 				// Loop through each pelagic layer
-
 				for (k = 0; k < bm->boxes[ij].nz; k++) {
-
 					biomass += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area * FunctGroupArray[species].habitatCoeffs[WC];
-
 				}
 
 				// Loop through each sediment layer
-
 				for (k = 0; k < bm->boxes[ij].sm.nz; k++) {
-
 					biomass += bm->boxes[ij].sm.tr[k][pid] * bm->boxes[ij].sm.dz[k] * bm->boxes[ij].area * FunctGroupArray[species].habitatCoeffs[SED];
-
 				}
-
 				// Loop over epibenthic layer
-
 				if (FunctGroupArray[species].habitatCoeffs[EPIFAUNA] > 0)
-
 					biomass += bm->boxes[ij].epi[pid] * bm->boxes[ij].area * FunctGroupArray[species].habitatCoeffs[EPIFAUNA];
-
 			}
-
 		}
-
 		bm->calcNstart[species][expect_id] = biomass;
-
 		bm->calcNstartPerPred[species][expect_id] = biomass;
-
 	}
-
-
 
 	return;
 

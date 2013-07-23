@@ -1737,12 +1737,14 @@ typedef enum {
 	KDEP_id,
 	KL_id,
 	KLP_id,
+	KLP_coefft_id,
 	KSPA_id,
 	KST_id,
 	KWSR_id,
 	KWRR_id,
 	KU_id,
 	KUP_id,
+	KUP_coefft_id,
 	Ktmp_id,
 	log_mult_id,
 	PP_id,
@@ -3306,6 +3308,7 @@ typedef struct {
 	int flag_fine_ontogenetic_diets; /**< Flag whether want finely detailed onotgenetic diets or not */
 	int flag_report_water_detritus; /* Flag whether to include detritus in the water column in reporting numbers. Traditionallty we have only counted DR and DL in the sediment */
 	int flag_olddiet; /**< Whether want to reproduce the old way of mapping diets or not - best not to, but just in case */
+	int UseHardFeedingWindow; /**< Whether using heaviside step function for feeding or smoother curves */
 
 	int external_mortality;	/* Do we have some external mortality pressure - if so print out to mortality files */
 
