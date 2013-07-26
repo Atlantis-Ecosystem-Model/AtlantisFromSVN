@@ -868,8 +868,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							< (MIGRATION[sp].Return_Now[stage][qid] + MIGRATION[sp].Period[stage][qid])) && (bm->t / 86400.0 > 0.0)) {
 
 						/**/
-						 //if(do_debug2){
-						if(sp == bm->which_check){
+						 if(do_debug2 && (sp == bm->which_check)){
 							 fprintf(llogfp,"Time: %e, %s-%d mig-%d, TofY: %d, MigBack: %d, MigPeriod: %d, FinalMigBack: %d\n",
 									bm->dayt, FunctGroupArray[sp].groupCode, stage, qid, bm->TofY, 
 									MIGRATION[sp].Return_Now[stage][qid], MIGRATION[sp].Period[stage][qid], 
@@ -951,8 +950,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								+ small_num);
 
 						/**/
-						//if(do_debug2){
-						if(sp == bm->which_check){
+						if(do_debug2 && (sp == bm->which_check)){
 							fprintf(llogfp,"Time: %e, %s-%d newSN: %e (oldsn: %e, oldden: %e, MigSN: %e, FSMG: %e, mignum: %e, totden: %e, step1: %e, step2: %e, step1+step2: %e, step1+step2/totden): %e\n",
 									 bm->dayt, FunctGroupArray[sp].groupCode, n, VERTinfo[sp][n][SN_id], oldsn, oldden, MIGRATION[sp].SN[n][qid], FSMG_grow, mignum_actual, (totden[sp][n] + small_num), (oldsn * oldden), (MIGRATION[sp].SN[n][qid] * FSMG_grow * mignum_actual), (oldsn * oldden + MIGRATION[sp].SN[n][qid] * FSMG_grow * mignum_actual), ((oldsn * oldden + MIGRATION[sp].SN[n][qid] * FSMG_grow * mignum_actual) / (totden[sp][n] + small_num)));
 
@@ -1171,7 +1169,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									roc[ij][n] = 0.0;
 								}
 
-								if(sp == bm->which_check){
+								if(do_debug2 && (sp == bm->which_check)){
 									fprintf(llogfp,"Time: %e box%d %s-%d roc: %.20e, E1_sp: %.20e, clear: %.20e\n", 
 										bm->dayt, ij, FunctGroupArray[sp].groupCode, n, roc[ij][n], E1_sp, clear);
 								}
@@ -1197,10 +1195,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									break;
 								}
 
-								if(sp == bm->which_check){
+								/*
+								if(do_debug2 && (sp == bm->which_check)){
 									fprintf(llogfp,"Time: %e box%d %s-%d flagroc: %d, roc: %.20e, E1_sp: %.20e, clear: %.20e, roc_wgt: %.20e, exp_case: %.20e\n", 
 										bm->dayt, ij, FunctGroupArray[sp].groupCode, n, bm->flagroc, roc[ij][n], E1_sp, clear, roc_wgt, (exp(-1.0 / (roc[ij][n] + small_num))));
 								}
+								*/
 
 								/* Scale outcome based on own refuge_status of local habitat */
 								if (bm->flaghabdepend) {
@@ -1213,7 +1213,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 								/* Calculate total potential growth across entire area for each species */
 								totroc[n] += roc[ij][n];
 
-								if(sp == bm->which_check){
+								if(do_debug2 && (sp == bm->which_check)){
 									fprintf(llogfp,"Time: %e box%d %s-%d totroc: %.20e, roc: %.20e, flaghabdepend: %d, refuge_status[0]: %.20e, refuge_status[1]: %.20e\n", 
 										bm->dayt, ij, FunctGroupArray[sp].groupCode, n, totroc[n], roc[ij][n], bm->flaghabdepend, bm->refuge_status[sp][ij][0], bm->refuge_status[sp][ij][1]);
 								}
@@ -1378,7 +1378,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									+ currentden[sp][n][k][ij];
 								newden[sp][n][k][ij] *= vertdistrib;
 
-								if(sp == bm->which_check){
+								if(do_debug2 && (sp == bm->which_check)){
 									fprintf(llogfp,"Time: %e, newden[%s][%d][%d][%d] = %.20e, vertdistrib = %.20e\n", bm->dayt, FunctGroupArray[sp].groupCode, n, k, ij, newden[sp][n][k][ij], vertdistrib);
 									fprintf(llogfp,"currentden[%s][%d][%d][%d] = %.20e\n",FunctGroupArray[sp].groupCode, n, k, ij,currentden[sp][n][k][ij]);
 									fprintf(llogfp,"(spSpeed * dt / bm->width) = %.20e\n", (spSpeed * dt / bm->width));
@@ -1723,7 +1723,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									totad[ngene] += newden[sp][n][k][ij] * temp_effect * salt_effect * o2_effect;
 
 									/**
-									if(sp == bm->which_check){
+									if(do_debug2 && (sp == bm->which_check)){
 										fprintf(llogfp,"Time: %e, %s box-%d rechdistrib: %e (newden-%d in %d-%d: %e, temp_effect: %e)\n",
 											bm->dayt, FunctGroupArray[sp].groupCode, ij, bm->recruit_hdistrib[ngene][ij][sp], n, ij, k, newden[sp][n][k][ij], temp_effect);
 									}

@@ -169,7 +169,6 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 				do_debug = 1;
 			else
 				do_debug = 0;
-			//do_debug = 1;
 
 			/** Initialisation **/
 			/* Define num_cohorts = FunctGroupArray[species].numCohorts so that when use it as index to call
