@@ -694,8 +694,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) == TRUE && (int) (FunctGroupArray[guild].speciesParams[active_id]) == TRUE) {
 
 		if (FunctGroupArray[guild].speciesParams[flag_lim_id] && habitatType == SED)
-			eatBiomass
-					= max(small_num, initialBiomass * (1.0 - initialBiomass / (FunctGroupArray[guild].speciesParams[max_id] * (area_flat + area_soft) + small_num)));
+			eatBiomass = max(small_num, initialBiomass * (1.0 - initialBiomass / (FunctGroupArray[guild].speciesParams[max_id] * (area_flat + area_soft) + small_num)));
 		else
 			eatBiomass = initialBiomass;
 
