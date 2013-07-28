@@ -780,14 +780,6 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 				do_debug2 = 1;
 			} else
 				do_debug2 = 0;
-			if((bm->which_check == sp) && (bm->dayt >= bm->checkstart)){
-				do_debug2 = 1;
-			}
-
-
-			if(sp == bm->which_check)
-
-				do_debug2 = 1;
 
 			/* Skip over groups not in the model */
 			if (!flagsp)
