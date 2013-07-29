@@ -1027,11 +1027,6 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			} else
 				do_debug2 = 0;
 
-			if((bm->which_check == sp) && (bm->dayt >= bm->checkstart)){
-				do_debug2 = 1;
-			}
-
-
 			/* Skip over groups not in the model */
 			if (!flagsp)
 				continue;
@@ -2794,7 +2789,7 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****
 	int age_mat = (int) (FunctGroupArray[species].speciesParams[age_mat_id]);
 
 	int do_debug = 0;
-	if ((species == bm->which_check) && (bm->dayt >= bm->checkstart))
+	if ((species == bm->which_check) && (bm->dayt >= bm->checkstart) && (bm->debug == debug_move))
 		do_debug = 1;
 
 	if(cohort < age_mat)
