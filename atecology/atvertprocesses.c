@@ -473,7 +473,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 						pHscalar = 1.0;
 					}
 					
-					/**/
+					/**
 					if((guildcase == bm->which_check) && (bm->checkbox == bm->current_box)) {
 						fprintf(llogfp,"Time: %e box%d-%d %s-%d vs %s-%d (preySN: %e, KLP_SN: %e, KUP_SN: %e, pSPVERTeat[%s][%s][%d][%d]: %e\n",
 							bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, 
@@ -481,7 +481,7 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 							FunctGroupArray[guildcase].groupCode, FunctGroupArray[prey].groupCode, 
 							chrtstage, preyage, bm->pSPVERTeat[guildcase][prey][chrtstage][preyage]); 
 					}
-					/**/
+					**/
 
 					if (bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] > 0.0) {
 
@@ -1395,12 +1395,12 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	*Mort = sp_Mortality + overwinter_leave - overwinter_return;  /* Returning animals would lead to negative mortality
 	 (so potential bug source if things go awry and overwintering not really happening, will need to keep an eye on this */
 
-	/**
+	/**/
 	if ((bm->which_check == guildcase) && (bm->current_box == bm->checkbox)) {
 		fprintf(llogfp,"Time: %e box%d-%d %s-%d, NUMS: %.20e, Mort: %.20e, sp_Mort: %.20e, leave: %.20e, return: %.20e\n",
 			bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guildcase].groupCode, chrt, NUMS, (*Mort), sp_Mortality, overwinter_leave, overwinter_return);
 	}
-	**/
+	/**/
 
 	*ReleaseNH = Mort_biomass * (1.0 - FDM_sp) + FunctGroupArray[guildcase].GrazeLive[chrt] * (1.0 - E1_sp) * (1.0 - FDG_sp) + sp_GrazePlant
 			* (1.0 - E2_sp) * (1.0 - FDG_sp) + SPgrazeDL * (1.0 - E3_sp) * (1.0 - FDGDL_sp) + SPgrazeDR * (1.0 - E4_sp) * (1.0 - FDGDR_sp) + Resp;
