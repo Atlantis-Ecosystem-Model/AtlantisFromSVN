@@ -467,8 +467,6 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 
 	double *adults_spawning = (double *) alloc1d(bm->K_num_stocks_per_sp);
 
-	do_debug = 1;
-
 	EMBRYO[sp].next_spawn = MAXINT;
 	EMBRYO[sp].next_age = MAXINT;
 

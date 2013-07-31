@@ -353,5 +353,19 @@ typedef struct{
 }MigrationStruct;
 MigrationStruct *MIGRATION;
 
+/* Data structure holding the evolution relevant information */
+typedef struct {
+
+	/* Properties */
+	double *tot_num;
+	double *num;
+	double **trait;
+	double **phenotype_transition;
+
+	/* Flag of whether trait evolving or not */
+	int *trait_active;
+
+} EvolutionStruct;
+EvolutionStruct *DNA;
 
 #endif /* ATFUNCTGROUP_H_ */

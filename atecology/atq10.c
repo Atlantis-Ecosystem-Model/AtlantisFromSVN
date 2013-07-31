@@ -195,8 +195,6 @@ double Get_Tcorr(MSEBoxModel *bm, int sp, double current_temp, double *current_c
 	double opt_temp;
 	double temp_const_A = 0.0;
 
-//	fprintf(llogfp, "bm->SP_prms[%d][q10_id] = %e, method = %d\n", sp, FunctGroupArray[sp].speciesParams[q10_id], (int)FunctGroupArray[sp].speciesParams[q10_method_id]);
-
 	if (bm->flagq10) {
 		/* Now check the type of q10 correction that we are doing for this group */
 		if (FunctGroupArray[sp].speciesParams[q10_method_id] > 0) {

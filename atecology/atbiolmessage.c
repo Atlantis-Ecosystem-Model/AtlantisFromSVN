@@ -312,8 +312,6 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 				case BIOMASS:				/* Intentional follow through */
 				case AGE_STRUCTURED_BIOMASS:
 
-					//fprintf(llogfp,"Doing %s in box%d-%d\n", FunctGroupArray[sp].groupCode, ij, k);
-
 					/* Ignore detritus in the water column unless explicitly requested - move onto next group */
 					if(bm->flag_report_water_detritus == FALSE && FunctGroupArray[sp].groupType == REF_DET && FunctGroupArray[sp].groupType == LAB_DET)
 						continue;
@@ -326,12 +324,12 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 						bm->totbiom[sp] += biomass;
 						bm->totagepop[sp][n] += biomass;
 
-						/**
+						/**/
 						if((sp == bm->which_check) && (bm->checkstart <= bm->dayt) && ((bm->checkbox == ij) || (bm->checkbox > bm->nbox))){
 							fprintf(llogfp, "Time: %e, in calc_box_biom %s-%d in box %d-%d totbiom[sp]: %e, biom = %e, area = %e, dz = %e, WC = %d\n",
 								bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][pid], bm->boxes[ij].area, bm->boxes[ij].dz[k], FunctGroupArray[sp].habitatCoeffs[WC]);
 						}
-						**/
+						/**/
 
 						if (isInitPops == TRUE) {
 							bm->initreg_prop[sp][nreg] += biomass;
@@ -377,8 +375,8 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 	}
 
 	/* Only include benthos and epibenthics if not oceanic cell - oceanic cells should not be counted as their sediments are not dynamic */
-	if (isInitPops == TRUE || bm->boxes[ij].botz >= bm->maxwcbotz) {
-
+	//if (isInitPops == TRUE || bm->boxes[ij].botz >= bm->maxwcbotz) {
+	if (bm->boxes[ij].botz >= bm->maxwcbotz) {
 		for (k = 0; k < bm->boxes[ij].sm.nz; k++) { // Loop through each sediment layer
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if(FunctGroupArray[sp].speciesParams[flag_id]){
@@ -407,7 +405,14 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 										bm->reg_prop[sp][nreg] += biomass;
 									}
 								}
-								//fprintf(llogfp, "SED %s in %d-%d contribs %.16f to totbiom: %e\n", FunctGroupArray[sp].groupCode, ij, k, biomass, bm->totbiom[sp]);
+
+								/**/
+								if((sp == bm->which_check) && (bm->checkstart <= bm->dayt) && ((bm->checkbox == ij) || (bm->checkbox > bm->nbox))){
+									fprintf(llogfp, "Time: %e, in SED calc_box_biom %s-%d in box %d-%d totbiom[sp]: %e, biom = %e, area = %e, sed-dz = %e\n",
+										bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][pid], bm->boxes[ij].area, bm->boxes[ij].sm.dz[k]);
+								}
+								/**/
+
 							}
 							break;
 
@@ -443,9 +448,13 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 							}
 						}
 
-						//fprintf(llogfp, "EPI %s in %d-%d contribs %.16f to totbiom: %e\n", FunctGroupArray[sp].groupCode, ij, k, biomass, bm->totbiom[sp]);
+						/**/
+						if((sp == bm->which_check) && (bm->checkstart <= bm->dayt) && ((bm->checkbox == ij) || (bm->checkbox > bm->nbox))){
+							fprintf(llogfp, "Time: %e, in EPI calc_box_biom %s-%d in box %d-%d totbiom[sp]: %e, biom = %e, area = %e\n",
+								bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].epi[pid], bm->boxes[ij].area);
+						}
+						/**/
 						break;
-
 					}
 				}
 			}

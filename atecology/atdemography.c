@@ -79,8 +79,12 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 double Get_Invert_Settlers(MSEBoxModel *bm, int species, int ngene, int wclayer, int stock_id, int do_debug, FILE *llogfp);
 double Get_Proportion_Aging(MSEBoxModel *bm, int species, int cohort, int do_debug, FILE *llogfp);
 double Get_Vertical_Recruit_Position(int species, int wclayer, int maxdeep, int totaldeep);
+double Get_Numbers_Aging(MSEBoxModel *bm, int species, int cohort, int do_debug, FILE *llogfp);
 
 int Ecology_Sp_Active(MSEBoxModel *bm, int species, FILE *llogfp);
+
+// Place holder
+void Do_Phenotyic_Expression(MSEBoxModel *bm, int species, FILE *llogfp);
 
 /*********************************************************************************************************************************************************
  * Age structured (vertebrate) Reproduction
@@ -313,6 +317,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 
 					/* Iterate of cohorts and calculate number aging up */
+					Do_Phenotyic_Expression(bm, species, llogfp);
 					for (cohort = (int)floor((FunctGroupArray[species].numCohorts * sp_numGeneTypes) - 1); cohort >= 0; cohort--) {
 						basecohort = floor (cohort / sp_numGeneTypes);
 
@@ -327,17 +332,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 							continue;
 						}
 
-						p_ageup = Get_Proportion_Aging(bm, species, cohort, do_debug, llogfp);
-
-						/* Shift numbers lost - ones added done in aging update */
-						shiftVERT[species][cohort][DEN_id] = (1.0 - p_ageup) * VERTinfo[species][cohort][DEN_id];
-						dennow = p_ageup * VERTinfo[species][cohort][DEN_id];
-
-						if (do_debug && (bm->which_check == species)) {
-							fprintf(llogfp, "Time: %e, %s-%d shiftVERT[den]: %e, p_ageup: %e, VERTinfo[den]: %e (shiftVERTON: %d)\n", bm->dayt,
-									FunctGroupArray[species].groupCode, cohort, shiftVERT[species][cohort][DEN_id], p_ageup, VERTinfo[species][cohort][DEN_id],
-									shiftVERTON[species]);
-						}
+						dennow = Get_Numbers_Aging(bm, species, cohort, do_debug, llogfp);
 
 						/* Update numbers to age and local distribution */
 						Update_Aging_Numbers(bm, species, cohort, stock_id, dennow, do_debug, llogfp);
@@ -1681,7 +1676,7 @@ void Init_Aging_Arrays(MSEBoxModel *bm, int species, int stock_id, int maxstock_
 
 /**
  * \brief Get the proportion of the age class aging into the next age class
- * For groups where teh age class represents > 1 year then this need not be = 1.0
+ * For groups where the age class represents > 1 year then this need not be = 1.0
  */
 double Get_Proportion_Aging(MSEBoxModel *bm, int species, int cohort, int do_debug, FILE *llogfp) {
 	int i = 0;
@@ -1717,7 +1712,51 @@ double Get_Proportion_Aging(MSEBoxModel *bm, int species, int cohort, int do_deb
 }
 
 /**
- * \brief Updating numbers of aging up through age classes. Also updating teh local distributions
+ * \brief Get the numbers shifting age classes
+ */
+double Get_Numbers_Aging(MSEBoxModel *bm, int species, int cohort, int do_debug, FILE *llogfp) {
+	double p_ageup;
+	double dennow = 0.0;
+	double num_aging = 0.0;
+	int ngene, chrt;
+	int sp_numGeneTypes = (int)(FunctGroupArray[species].numGeneTypes);
+	int basecohort = floor (cohort / sp_numGeneTypes);
+	int startcohort = basecohort - 1;
+	if (startcohort < 0) startcohort = 0;
+	int ng = cohort - basecohort;
+
+	/* Find numbers shifting and shift numbers lost - ones added done in aging update */
+	if (bm->flag_do_evolution && bm->flagagestruct) {
+		// Number of individuals aging out of the age-gene bin in total
+		num_aging = 0.0;
+		for (ngene = 0; ngene < FunctGroupArray[species].numGeneTypes; ngene++){
+			num_aging += DNA[species].phenotype_transition[cohort][ngene];
+		}
+		shiftVERT[species][cohort][DEN_id] = VERTinfo[species][cohort][DEN_id] - num_aging;
+
+		// Find number aging into the age-gene bin
+		dennow = 0.0;
+		for (chrt = startcohort; chrt < (startcohort + FunctGroupArray[species].numGeneTypes); chrt++){
+			dennow += DNA[species].phenotype_transition[chrt][ng];
+		}
+
+	} else {
+		p_ageup = Get_Proportion_Aging(bm, species, cohort, do_debug, llogfp);
+		dennow = p_ageup * VERTinfo[species][cohort][DEN_id];
+		shiftVERT[species][cohort][DEN_id] = VERTinfo[species][cohort][DEN_id] - dennow;
+	}
+
+	if (do_debug && (bm->which_check == species)) {
+		fprintf(llogfp, "Time: %e, %s-%d shiftVERT[den]: %e, p_ageup: %e, VERTinfo[den]: %e (shiftVERTON: %d)\n", bm->dayt,
+				FunctGroupArray[species].groupCode, cohort, shiftVERT[species][cohort][DEN_id], p_ageup, VERTinfo[species][cohort][DEN_id],
+				shiftVERTON[species]);
+	}
+
+	return dennow;
+}
+
+/**
+ * \brief Updating numbers of aging up through age classes. Also updating the local distributions
  *
  */
 void Update_Aging_Numbers(MSEBoxModel *bm, int species, int cohort, int stock_id, double dennow, int do_debug, FILE *llogfp) {
@@ -1725,8 +1764,15 @@ void Update_Aging_Numbers(MSEBoxModel *bm, int species, int cohort, int stock_id
 	int i = 0;
 	int sp_numGeneTypes = FunctGroupArray[species].numGeneTypes;
 	int num_cohorts = (FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes) - 1;
-	//int cid = cohort / sp_numGeneTypes;
-	int nextcid = cohort + sp_numGeneTypes;
+	int nextcid = 0;
+
+	if (bm->flag_do_evolution && bm->flagagestruct) {
+		// As number passed from phenotype_transition is the number coming into cohort
+		nextcid = cohort;
+	} else {
+		// In this case taking the ones from this cohort and stepping up an age class
+		nextcid = cohort + sp_numGeneTypes;
+	}
 
 	if (bm->flagagestruct) {
 		/* If non-homogeneous distribution, update local distribution
@@ -3897,4 +3943,8 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxst
 }
 
 
+// Place holder
+void Do_Phenotyic_Expression(MSEBoxModel *bm, int species, FILE *llogfp) {
+	bm->flag_do_evolution = 0;  // For now, initiliase properly once done
+}
 

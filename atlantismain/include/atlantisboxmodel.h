@@ -311,7 +311,7 @@
 #ifndef WIN32
 int _isnan(double v);
 int _finite(double v);
-/* Unbelivable that we have to do this. _inline is valid in VS not inline. */
+/* Unbelievable that we have to do this. _inline is valid in VS not inline. */
 #define _inline inline
 #endif
 
@@ -1989,6 +1989,24 @@ typedef enum {
 	num_macrophyte_indices
 } MACROPHYTE_INDICES;
 
+/* Evolution relevant trait indices */
+typedef enum {
+	growth_trait_id = 0,
+	maturation_trait_id,
+	reproduce_trait_id,
+	temp_trait_id,
+	pH_trait_id,
+	salt_trait_id,
+	K_num_traits
+} TRAIT_INDICES;
+
+typedef enum {
+	evol_mean_id = 0,
+	evol_var_id,
+	evol_theoretmean_id,
+	K_num_evol_prop
+} EVOL_PROP_INDICES;
+
 /******* Management model indices *******/
 
 /* TAC handling indices */
@@ -3311,6 +3329,10 @@ typedef struct {
 	int UseHardFeedingWindow; /**< Whether using heaviside step function for feeding or smoother curves */
 
 	int external_mortality;	/* Do we have some external mortality pressure - if so print out to mortality files */
+
+	/** Evolution related information */
+	int flag_do_evolution;  /**< Whether doing full evolution with shifting genotype etc (1) or just allowing for multiple growth morphs (0) */
+	int flag_bound_change;  /**< Whether its the bound that are changing or another feature trait */
 
 	/** Additional tracer information */
 	int track_atomic_ratio;
