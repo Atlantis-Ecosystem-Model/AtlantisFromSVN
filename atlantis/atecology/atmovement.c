@@ -642,7 +642,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 	double clear, E1_sp, spSpeed, vertdistrib, mignum, mignum_actual, spawnmove = 1.0, totmig, totad, midpoint,
 			FSMG_grow, migtime, oldden, totdenom, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig,
-			avgsn, avgrn, sumdiff, dynsn, dynrn, min_salt_sp, max_salt_sp, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect,
+			avgsn, avgrn, dynsn, dynrn, min_salt_sp, max_salt_sp, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect,
 			o2_effect;
 	int enviro_depend = 0;
 	int **counted;
@@ -1417,7 +1417,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 							if (enviro_depend) {
 								/* If temperature dependent check to see if temperatures suitable here.
-								 If not zero the entry. Simialrly for salinity and oxygen.
+								 If not zero the entry. Similarly for salinity and oxygen.
 								 */
 								current_enviro = bm->boxes[ij].tr[k][Temp_i];
 								if (bm->flagtempdepend && ((current_enviro < min_temp_sp) || (current_enviro > max_temp_sp))) {
@@ -1536,54 +1536,44 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							}
 						}
 					}
+					/* Normalise new stock prop */
+					for (k = 0; k < bm->K_num_stocks_per_sp; k++) {
+						init_stock_struct_prop[sp][n][k] /= (totboxden[n] + small_num);
+					}
 				}
 			}
 
 			for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
-				/* Normalise new stock prop */
-				for (k = 0; k < bm->K_num_stocks_per_sp; k++) {
-					init_stock_struct_prop[sp][n][k] /= (totboxden[n] + small_num);
-				}
+				/* Normalise */
+				totboxden[n] = 0;
+				for (ij = 0; ij < bm->nbox; ij++) {
+					if (bm->boxes[ij].type != BOUNDARY) {
+						diff = bm->wcnz - bm->boxes[ij].nz;
+						for (k = 0; k < bm->boxes[ij].nz; k++) {
+							relk = k + diff;
+							stock_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
 
-				/* Normalise if sum doesn't match what it needs to - check per stock first */
-				sumdiff = fabs(init_stock_struct_prop[sp][n][stock_id] - bm->stock_struct_prop[sp][n][stock_id]);
-				if (sumdiff > buffer_rounding) {
-					totboxden[n] = 0;
-					for (ij = 0; ij < bm->nbox; ij++) {
-						if (bm->boxes[ij].type != BOUNDARY) {
-							diff = bm->wcnz - bm->boxes[ij].nz;
-							for (k = 0; k < bm->boxes[ij].nz; k++) {
-								relk = k + diff;
-								stock_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
+							newden[sp][n][k][ij] = newden[sp][n][k][ij] * bm->stock_struct_prop[sp][n][stock_id] / (init_stock_struct_prop[sp][n][stock_id] + small_num);
 
-								newden[sp][n][k][ij] = newden[sp][n][k][ij] * bm->stock_struct_prop[sp][n][stock_id] / (init_stock_struct_prop[sp][n][stock_id]
-										+ small_num);
+							if(newden[sp][n][k][ij]  < 0){
+								printf("newDen - %e, stock structure = %e, init stock sturcture = %e\n", newden[sp][n][k][ij], bm->stock_struct_prop[sp][n][stock_id], init_stock_struct_prop[sp][n][stock_id]);
+								quit("Vertebrate movement. Density is less than 0 for group %s, cohort %d in box %d:%d\n", FunctGroupArray[sp].groupCode, n, ij, k);
+							}
 
-								if(newden[sp][n][k][ij]  < 0){
-									printf("newDen - %e, stock structure = %e, init stock sturcture = %e\n", newden[sp][n][k][ij], bm->stock_struct_prop[sp][n][stock_id], init_stock_struct_prop[sp][n][stock_id]);
-									quit("Vertebrate movement. Density is less than 0 for group %s, cohort %d in box %d:%d\n", FunctGroupArray[sp].groupCode, n, ij, k);
-								}
+							totboxden[n] += newden[sp][n][k][ij];
 
-								totboxden[n] += newden[sp][n][k][ij];
-
-								if(totboxden[n] < 0)
-								{
-									quit("Total box density is less than 0\n");
-								}
+							if(totboxden[n] < 0)
+							{
+								quit("Total box density is less than 0\n");
 							}
 						}
 					}
 				}
 				/* Most likely need to rescale is environmental drivers invalidating some cells */
-				sumdiff = fabs(totboxden[n] - 1.0);
-				if ((sumdiff > buffer_rounding) && (totboxden[n] > 0.0)) {
-					/* Then entire population */
-					for (ij = 0; ij < bm->nbox; ij++) {
-						if (bm->boxes[ij].type != BOUNDARY) {
-							for (k = 0; k < bm->boxes[ij].nz; k++) {
-								newden[sp][n][k][ij] /= (totboxden[n] + small_num);
-
-							}
+				for (ij = 0; ij < bm->nbox; ij++) {
+					if (bm->boxes[ij].type != BOUNDARY) {
+						for (k = 0; k < bm->boxes[ij].nz; k++) {
+							newden[sp][n][k][ij] /= (totboxden[n] + small_num);
 						}
 					}
 				}
