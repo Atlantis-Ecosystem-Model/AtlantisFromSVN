@@ -860,7 +860,6 @@ void Close_Ecology_Output_Files(MSEBoxModel *bm) {
 	Util_Close_Output_File(SSBfp);
 	Util_Close_Output_File(yoyfp);
 	Util_Close_Output_File(mortfp);
-	Util_Close_Output_File(specificmortfp);
 	Util_Close_Output_File(mortppfp);
 	Util_Close_Output_File(specificmortfp);
 	Util_Close_Output_File(specificmortppfp);
