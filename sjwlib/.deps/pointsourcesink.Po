@@ -1,22 +1,24 @@
 pointsourcesink.o: pointsourcesink.c /usr/include/stdio.h \
- /usr/include/sys/cdefs.h /usr/include/sys/_symbol_aliasing.h \
- /usr/include/sys/_posix_availability.h /usr/include/Availability.h \
- /usr/include/AvailabilityInternal.h /usr/include/_types.h \
- /usr/include/sys/_types.h /usr/include/machine/_types.h \
- /usr/include/i386/_types.h /usr/include/secure/_stdio.h \
- /usr/include/secure/_common.h /usr/include/stdlib.h \
- /usr/include/sys/wait.h /usr/include/sys/signal.h \
- /usr/include/sys/appleapiopts.h /usr/include/machine/signal.h \
- /usr/include/i386/signal.h /usr/include/i386/_structs.h \
- /usr/include/sys/_structs.h /usr/include/machine/_structs.h \
- /usr/include/mach/i386/_structs.h /usr/include/sys/resource.h \
- /usr/include/machine/endian.h /usr/include/i386/endian.h \
- /usr/include/sys/_endian.h /usr/include/libkern/_OSByteOrder.h \
- /usr/include/libkern/i386/_OSByteOrder.h /usr/include/alloca.h \
- /usr/include/machine/types.h /usr/include/i386/types.h \
- /usr/include/string.h /usr/include/strings.h \
- /usr/include/secure/_string.h /usr/include/strings.h \
- /opt/local/lib/gcc46/gcc/x86_64-apple-darwin12/4.6.3/include-fixed/math.h \
+ /usr/include/features.h /usr/include/x86_64-linux-gnu/bits/predefs.h \
+ /usr/include/x86_64-linux-gnu/sys/cdefs.h \
+ /usr/include/x86_64-linux-gnu/bits/wordsize.h \
+ /usr/include/x86_64-linux-gnu/gnu/stubs.h \
+ /usr/include/x86_64-linux-gnu/gnu/stubs-64.h \
+ /usr/lib/gcc/x86_64-linux-gnu/4.6/include/stddef.h \
+ /usr/include/x86_64-linux-gnu/bits/types.h \
+ /usr/include/x86_64-linux-gnu/bits/typesizes.h /usr/include/libio.h \
+ /usr/include/_G_config.h /usr/include/wchar.h \
+ /usr/lib/gcc/x86_64-linux-gnu/4.6/include/stdarg.h \
+ /usr/include/x86_64-linux-gnu/bits/stdio_lim.h \
+ /usr/include/x86_64-linux-gnu/bits/sys_errlist.h /usr/include/stdlib.h \
+ /usr/include/string.h /usr/include/strings.h /usr/include/math.h \
+ /usr/include/x86_64-linux-gnu/bits/huge_val.h \
+ /usr/include/x86_64-linux-gnu/bits/huge_valf.h \
+ /usr/include/x86_64-linux-gnu/bits/huge_vall.h \
+ /usr/include/x86_64-linux-gnu/bits/inf.h \
+ /usr/include/x86_64-linux-gnu/bits/nan.h \
+ /usr/include/x86_64-linux-gnu/bits/mathdef.h \
+ /usr/include/x86_64-linux-gnu/bits/mathcalls.h \
  ../sjwlib/include/sjwlib.h ../sjwlib/include/sjwalloc.h \
  ../sjwlib/include/txt_param.h ../sjwlib/include/polyline.h \
  ../sjwlib/include/colourtable.h ../sjwlib/include/mapproj.h \
@@ -26,75 +28,57 @@ pointsourcesink.o: pointsourcesink.c /usr/include/stdio.h \
 
 /usr/include/stdio.h:
 
-/usr/include/sys/cdefs.h:
+/usr/include/features.h:
 
-/usr/include/sys/_symbol_aliasing.h:
+/usr/include/x86_64-linux-gnu/bits/predefs.h:
 
-/usr/include/sys/_posix_availability.h:
+/usr/include/x86_64-linux-gnu/sys/cdefs.h:
 
-/usr/include/Availability.h:
+/usr/include/x86_64-linux-gnu/bits/wordsize.h:
 
-/usr/include/AvailabilityInternal.h:
+/usr/include/x86_64-linux-gnu/gnu/stubs.h:
 
-/usr/include/_types.h:
+/usr/include/x86_64-linux-gnu/gnu/stubs-64.h:
 
-/usr/include/sys/_types.h:
+/usr/lib/gcc/x86_64-linux-gnu/4.6/include/stddef.h:
 
-/usr/include/machine/_types.h:
+/usr/include/x86_64-linux-gnu/bits/types.h:
 
-/usr/include/i386/_types.h:
+/usr/include/x86_64-linux-gnu/bits/typesizes.h:
 
-/usr/include/secure/_stdio.h:
+/usr/include/libio.h:
 
-/usr/include/secure/_common.h:
+/usr/include/_G_config.h:
+
+/usr/include/wchar.h:
+
+/usr/lib/gcc/x86_64-linux-gnu/4.6/include/stdarg.h:
+
+/usr/include/x86_64-linux-gnu/bits/stdio_lim.h:
+
+/usr/include/x86_64-linux-gnu/bits/sys_errlist.h:
 
 /usr/include/stdlib.h:
-
-/usr/include/sys/wait.h:
-
-/usr/include/sys/signal.h:
-
-/usr/include/sys/appleapiopts.h:
-
-/usr/include/machine/signal.h:
-
-/usr/include/i386/signal.h:
-
-/usr/include/i386/_structs.h:
-
-/usr/include/sys/_structs.h:
-
-/usr/include/machine/_structs.h:
-
-/usr/include/mach/i386/_structs.h:
-
-/usr/include/sys/resource.h:
-
-/usr/include/machine/endian.h:
-
-/usr/include/i386/endian.h:
-
-/usr/include/sys/_endian.h:
-
-/usr/include/libkern/_OSByteOrder.h:
-
-/usr/include/libkern/i386/_OSByteOrder.h:
-
-/usr/include/alloca.h:
-
-/usr/include/machine/types.h:
-
-/usr/include/i386/types.h:
 
 /usr/include/string.h:
 
 /usr/include/strings.h:
 
-/usr/include/secure/_string.h:
+/usr/include/math.h:
 
-/usr/include/strings.h:
+/usr/include/x86_64-linux-gnu/bits/huge_val.h:
 
-/opt/local/lib/gcc46/gcc/x86_64-apple-darwin12/4.6.3/include-fixed/math.h:
+/usr/include/x86_64-linux-gnu/bits/huge_valf.h:
+
+/usr/include/x86_64-linux-gnu/bits/huge_vall.h:
+
+/usr/include/x86_64-linux-gnu/bits/inf.h:
+
+/usr/include/x86_64-linux-gnu/bits/nan.h:
+
+/usr/include/x86_64-linux-gnu/bits/mathdef.h:
+
+/usr/include/x86_64-linux-gnu/bits/mathcalls.h:
 
 ../sjwlib/include/sjwlib.h:
 
