@@ -409,10 +409,10 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr, F
 				FunctGroupArray[sp].cohortSpeciesParams[juv_id][mE_id] = 0; //1e-05;
 
 				break;
-			case BIOMASS:
-			case AGE_STRUCTURED: /* Intentional follow though */
+			case BIOMASS: /* Intentional follow though */
+			case AGE_STRUCTURED: 
 				for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
-					stage = Get_Cohort_Stage(bm, stage, cohort);
+					stage = Get_Cohort_Stage(bm, sp, cohort);
 					FunctGroupArray[sp].cohortSpeciesParams[stage][mL_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mL_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
 					FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id] = FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_T15_id] * FunctGroupArray[sp].Tcorr * FunctGroupArray[sp].Scorr * (1.0 / pHscalar);
 
@@ -423,7 +423,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr, F
 			}
 		}
 	}
-
+	
 	/* Physical parameters */
 	r_DL = r_DL_T15 * Tcorr;
 	r_DC = r_DC_T15 * Tcorr;
