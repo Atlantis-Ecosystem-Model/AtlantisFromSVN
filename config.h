@@ -36,7 +36,7 @@
 #define HAVE_MALLOC 1
 
 /* Define to 1 if you have the <malloc.h> header file. */
-/* #undef HAVE_MALLOC_H */
+#define HAVE_MALLOC_H 1
 
 /* Define to 1 if you have the <memory.h> header file. */
 #define HAVE_MEMORY_H 1
@@ -106,7 +106,7 @@
 #define HAVE_UNISTD_H 1
 
 /* Define to 1 if you have the <values.h> header file. */
-/* #undef HAVE_VALUES_H */
+#define HAVE_VALUES_H 1
 
 /* Define to 1 if you have the `vprintf' function. */
 #define HAVE_VPRINTF 1
