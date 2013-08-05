@@ -149,7 +149,7 @@ m4trace:configure.ac:5: -1- m4_pattern_allow([^target_alias$])
 m4trace:configure.ac:8: -1- AC_CONFIG_HEADERS([config.h])
 m4trace:configure.ac:9: -1- AM_INIT_AUTOMAKE
 m4trace:configure.ac:9: -1- m4_pattern_allow([^AM_[A-Z]+FLAGS$])
-m4trace:configure.ac:9: -1- AM_AUTOMAKE_VERSION([1.12.2])
+m4trace:configure.ac:9: -1- AM_AUTOMAKE_VERSION([1.11.3])
 m4trace:configure.ac:9: -1- AC_REQUIRE_AUX_FILE([install-sh])
 m4trace:configure.ac:9: -1- AC_SUBST([INSTALL_PROGRAM])
 m4trace:configure.ac:9: -1- AC_SUBST_TRACE([INSTALL_PROGRAM])
@@ -210,7 +210,7 @@ m4trace:configure.ac:9: -1- AC_REQUIRE_AUX_FILE([install-sh])
 m4trace:configure.ac:9: -1- AC_SUBST([MKDIR_P])
 m4trace:configure.ac:9: -1- AC_SUBST_TRACE([MKDIR_P])
 m4trace:configure.ac:9: -1- m4_pattern_allow([^MKDIR_P$])
-m4trace:configure.ac:9: -1- AC_SUBST([mkdir_p], ['$(MKDIR_P)'])
+m4trace:configure.ac:9: -1- AC_SUBST([mkdir_p], ["$MKDIR_P"])
 m4trace:configure.ac:9: -1- AC_SUBST_TRACE([mkdir_p])
 m4trace:configure.ac:9: -1- m4_pattern_allow([^mkdir_p$])
 m4trace:configure.ac:9: -1- AC_SUBST([AWK])
@@ -547,7 +547,7 @@ m4trace:configure.ac:166: -1- m4_pattern_allow([^realloc$])
 m4trace:configure.ac:166: -1- AH_OUTPUT([realloc], [/* Define to rpl_realloc if the replacement function should be used. */
 @%:@undef realloc])
 m4trace:configure.ac:167: -1- _m4_warn([obsolete], [The macro `AC_TYPE_SIGNAL' is obsolete.
-You should run autoupdate.], [../../lib/autoconf/types.m4:746: AC_TYPE_SIGNAL is expanded from...
+You should run autoupdate.], [../../lib/autoconf/types.m4:738: AC_TYPE_SIGNAL is expanded from...
 configure.ac:167: the top level])
 m4trace:configure.ac:167: -1- AC_DEFINE_TRACE_LITERAL([RETSIGTYPE])
 m4trace:configure.ac:167: -1- m4_pattern_allow([^RETSIGTYPE$])
@@ -592,7 +592,7 @@ m4trace:configure.ac:172: -1- AC_CONFIG_FILES([Makefile
              ateconomic/Makefile
              atlantisUtil/Makefile
              atlantismain/Makefile 
-             atlantismain/atlantisNew.pc
+             atlantismain/atlantisDem.pc
              atlink/Makefile
              atbrokerlink/Makefile
              atCLAMLink/Makefile                
