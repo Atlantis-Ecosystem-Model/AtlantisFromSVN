@@ -314,8 +314,9 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 				case AGE_STRUCTURED_BIOMASS:
 
 					/* Ignore detritus in the water column unless explicitly requested - move onto next group */
-					if(bm->flag_report_water_detritus == FALSE && FunctGroupArray[sp].groupType == REF_DET && FunctGroupArray[sp].groupType == LAB_DET)
+					if(bm->flag_report_water_detritus == FALSE && (FunctGroupArray[sp].groupType == REF_DET || FunctGroupArray[sp].groupType == LAB_DET)){
 						continue;
+					}
 
 					for (n = 0; n < FunctGroupArray[sp].numCohorts; n++) {
 
@@ -2189,8 +2190,10 @@ static FILE * Init_AgeBiom_File(MSEBoxModel *bm) {
 
 	/* Absolute values */
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
-		for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
-			fprintf(fid, " %s-%d", FunctGroupArray[sp].groupCode, cohort);
+		if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
+			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+				fprintf(fid, " %s-%d", FunctGroupArray[sp].groupCode, cohort);
+			}
 		}
 	}
 	fprintf(fid, "\n");
@@ -2214,9 +2217,11 @@ static void Write_AgeBiomass(FILE *fid, MSEBoxModel *bm) {
 
 	/* Write absolute values */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
-			fprintf(fid, " %e", bm->totagepop[sp][cohort]);
+		if ( (int)(FunctGroupArray[sp].speciesParams[flag_id])){
+			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort++) {
+				fprintf(fid, " %e", bm->totagepop[sp][cohort]);
 
+			}
 		}
 	}
 
