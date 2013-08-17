@@ -427,7 +427,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 
 	sp = guildcase;
 
-	basechrt = chrt / FunctGroupArray[guildcase].numGeneTypes;
+	basechrt = floor(chrt / FunctGroupArray[guildcase].numGeneTypes);
 	if (basechrt < age_mat)
 		stage = 0;
 	else

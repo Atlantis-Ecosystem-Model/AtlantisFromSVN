@@ -377,7 +377,7 @@
  * Function prototypes for functions that are 'private' to this file.
  */
 
-static void Allocate_Arrays_Pre_Load(MSEBoxModel *bm);
+static void Allocate_Arrays_Pre_Load(MSEBoxModel *bm, FILE *llogfp);
 static void Allocate_Arrays_Post_Load(MSEBoxModel *bm);
 static void Set_Default_Species_Values(MSEBoxModel *bm, FILE *llogfp);
 //static void Set_Ecology_Function_Pointers(MSEBoxModel *bm);
@@ -399,6 +399,7 @@ static void Free_HomeRange_Structures(MSEBoxModel *bm);
 /* Larval dispersion functions */
 static int Ecology_Read_Larval_Matrix(MSEBoxModel *bm);
 static void Ecology_Setup_Reproduction(MSEBoxModel *bm);
+static void Ecology_Setup_Evolution(MSEBoxModel *bm, FILE *llogfp);
 
 /**
  * Initialisation.
@@ -456,7 +457,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	Set_Default_Species_Values(bm, llogfp);
 
 	/** Allocate the preload arrays */
-	Allocate_Arrays_Pre_Load(bm);
+	Allocate_Arrays_Pre_Load(bm, llogfp);
 
 	/* Read biological parameters ***************************************************/
 	strcpy(biologyfile, bm->bioprmIfname);
@@ -1067,7 +1068,6 @@ void Set_Tracer_Index(MSEBoxModel* bm, FILE *llogfp) {
 		Bioflag[id + numwcvar] = trnamelist[ij].Bio;
 	}
 
-	printf("got to here\n");
 	fflush(stdout);
 	return;
 }
@@ -1610,10 +1610,10 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	/* Output name of smallest and largest vertebrates */
 	if(vertebratesActive){
 		fprintf(llogfp, "%s is smallest vertebrate (at %e kg) - SN: %e, RN: %e\n", FunctGroupArray[bm->smallID].groupCode, bm->smallsize * bm->X_CN * mg_2_kg,
-				initVERTinfo[bm->smallID][bm->K_num_max_cohort - 1][SN_id], initVERTinfo[bm->smallID][bm->K_num_max_cohort - 1][RN_id]);
+				initVERTinfo[bm->smallID][bm->K_num_max_cohort * bm->K_num_max_genetypes - 1][SN_id], initVERTinfo[bm->smallID][bm->K_num_max_cohort * bm->K_num_max_genetypes - 1][RN_id]);
 		printf("%s is smallest vertebrate (at %e kg)\n", FunctGroupArray[bm->smallID].groupCode, bm->smallsize * bm->X_CN * mg_2_kg);
 		fprintf(llogfp, "%s is largest vertebrate (at %e kg) - SN: %e, RN: %e\n", FunctGroupArray[bm->largeID].groupCode, bm->largesize * bm->X_CN * mg_2_kg,
-				initVERTinfo[bm->largeID][bm->K_num_max_cohort - 1][SN_id], initVERTinfo[bm->largeID][bm->K_num_max_cohort - 1][RN_id]);
+				initVERTinfo[bm->largeID][bm->K_num_max_cohort * bm->K_num_max_genetypes - 1][SN_id], initVERTinfo[bm->largeID][bm->K_num_max_cohort * bm->K_num_max_genetypes - 1][RN_id]);
 		printf("%s is largest vertebrate (at %e kg)\n", FunctGroupArray[bm->largeID].groupCode, bm->largesize * bm->X_CN * mg_2_kg);
 	}
 
@@ -1991,6 +1991,9 @@ void Ecology_Free(MSEBoxModel *bm) {
 	// Free MIGRATION data structure
 	Free_Migration(bm);
 
+	// Free DNA data structure
+	Free_Evolution(bm);
+
 	return;
 }
 
@@ -2075,6 +2078,34 @@ void Free_Embryo(MSEBoxModel *bm) {
 
 }
 
+/**
+ *\brief Free up the EMBRYO memory.
+ *
+ *	Frees up each of the tracer arrays and then the EMBRYO array.
+ */
+void Free_Evolution(MSEBoxModel *bm) {
+	int sp;
+
+	if(!bm->flag_do_evolution && !bm->flag_mult_grow_curves)  // Nothing to do
+		return;
+
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+		free1d(DNA[sp].stdev_gene_map);  // Used if there are multiple growth curves
+
+		if(!bm->flag_do_evolution)      // Rest only used of there is evolution
+			continue;
+
+		free1d(DNA[sp].tot_num);
+		free1d(DNA[sp].num);
+		free3d(DNA[sp].trait);
+		free2d(DNA[sp].phenotype_transition);
+		free4d(DNA[sp].trait_shift);
+
+		i_free1d(DNA[sp].trait_active);
+
+	}
+	return;
+}
 
 /**
  *
@@ -2093,13 +2124,7 @@ void Check_Input_Data(MSEBoxModel *bm, FILE *llogfp) {
 			for (b = 0; b < bm->nbox; b++) {
 				bm->recruit_hdistrib[ngene][b][sp] = bm->recruit_hdistrib[0][b][sp];  // As zero entry was read in from file
 				// (currently assumes all genetypes start with the same distrubtion initially)
-
-				if (bm->which_check == sp) {
-					fprintf(llogfp, "%s-%d box %d has recruit_hdistrib: %e (%e)\n",
-						FunctGroupArray[sp].groupCode, ngene, b, bm->recruit_hdistrib[ngene][b][sp], bm->recruit_hdistrib[0][b][sp]); 
-				}
 			}
-
 		}
 	}
 
@@ -2111,7 +2136,7 @@ void Check_Input_Data(MSEBoxModel *bm, FILE *llogfp) {
  *	once we have successfully read in the input file.
  *
  */
-void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
+void Allocate_Arrays_Pre_Load(MSEBoxModel *bm, FILE *llogfp) {
 	int totalNumberDiagVars, totalNumberDynVars;
 
 	//totalNumberVars = 2 * numwcvar + numepivar + numdiagvar + numfstatvar;
@@ -2152,6 +2177,8 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm) {
 	maxMortChange = 1;
 	numMortChanges = Util_Alloc_Init_3D_Int(bm->nbox, 2, bm->K_num_tot_sp, 0);
 	LinearMortChange = Util_Alloc_Init_5D_Double(3, maxMortChange, bm->nbox, 2, bm->K_num_tot_sp, 0);
+
+	Ecology_Setup_Evolution(bm, llogfp);
 
 }
 
@@ -2202,9 +2229,9 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	initVERTinfo = Util_Alloc_Init_3D_Double(3, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 
 	bm->lastreg_prop = Util_Alloc_Init_2D_Double(bm->K_num_reg, ntotsp + 1, 0.0);
-	counted = Util_Alloc_Init_2D_Int(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+	counted = Util_Alloc_Init_2D_Int(ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 
-	newden = Util_Alloc_Init_4D_Double(ncells, nlayer, ncohorts, bm->K_num_tot_sp, 0.0);
+	newden = Util_Alloc_Init_4D_Double(ncells, nlayer, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 	nSTOCK = (int **) i_alloc2d(bm->maxspage, nstock);
 
 	PREYinfo = (double **) alloc2d(3, bm->K_num_tot_sp + 2);
@@ -2215,13 +2242,13 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	recVERTpopratio = (double ****)d_alloc4d(bm->maxspage, bm->K_num_max_genetypes, bm->K_num_tot_sp, nstock);
 	bm->regID = Util_Alloc_Init_1D_Int(bm->nbox, 0);
 	bm->reg_prop = Util_Alloc_Init_2D_Double(bm->K_num_reg, ntotsp + 1, 0.0);
-	roc = Util_Alloc_Init_2D_Double(ncohorts, ncells, 0.0);
+	roc = Util_Alloc_Init_2D_Double(ncohorts * ngenetypes, ncells, 0.0);
 
-	shiftVERT = Util_Alloc_Init_3D_Double(3, ncohorts, bm->K_num_tot_sp, 0.0);
+	shiftVERT = Util_Alloc_Init_3D_Double(3, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 	shiftVERTON = Util_Alloc_Init_1D_Int(bm->K_num_tot_sp, 0);
 	sizeMinMax = Util_Alloc_Init_1D_Double(4, 0.0);
 
-	spSTOCKprop = (double **) alloc2d(ncohorts, nstock);
+	spSTOCKprop = (double **) alloc2d(ncohorts * ngenetypes, nstock);
 	starve_vert = Util_Alloc_Init_2D_Int(ncells, bm->K_num_tot_sp, 0);
 	bm->stock_struct_prop = (double ***) alloc3d(nstock, ncohorts * ngenetypes, bm->K_num_tot_sp);
 	stock_prop = (double **) alloc2d(nstock, bm->K_num_tot_sp);
@@ -2239,7 +2266,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	if(Vchange_max_num > 0)
 		Vchange = (double ***) alloc3d(2, bm->wcnz, Vchange_max_num);
 
-	spPreyAvail = Util_Alloc_Init_4D_Double(nlevel_id, bm->K_num_tot_sp, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+	spPreyAvail = Util_Alloc_Init_4D_Double(nlevel_id, bm->K_num_tot_sp, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 
 	// Create EMBRYO data structure
 
@@ -2746,7 +2773,7 @@ static void Setup_HomeRanges(MSEBoxModel *bm, FILE *llogfp) {
  * It will also set the isDetritusEater flag to true if the group eats detrius.
  */
 static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
-	int sppred_id, predatorGuildID, preyGuildID, habitat, cohort, stage;
+	int sppred_id, predatorGuildID, preyGuildID, habitat, cohort, stage, bcohort;
 	double prey_avail;
 
 	for (predatorGuildID = 0; predatorGuildID < bm->K_num_tot_sp; predatorGuildID++) {
@@ -2757,7 +2784,8 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 		/* Determine if use age structured prey availability to represent ontogenetic feeding
 		 shifts for this group */
 		sppred_id = (int) FunctGroupArray[predatorGuildID].speciesParams[age_structured_prey_id];
-		for (cohort = 0; cohort < FunctGroupArray[predatorGuildID].numCohorts; cohort++) {
+		for (cohort = 0; cohort < FunctGroupArray[predatorGuildID].numCohorts * FunctGroupArray[predatorGuildID].numGeneTypes; cohort++) {
+			bcohort = floor (cohort / FunctGroupArray[predatorGuildID].numGeneTypes);
 			for (preyGuildID = 0; preyGuildID < bm->K_num_tot_sp; preyGuildID++) {
 				for (habitat = wc_id; habitat <= epi_id; habitat++) {
 
@@ -2786,14 +2814,12 @@ static void Setup_PreyAvail(MSEBoxModel *bm, FILE *llogfp) {
 								|| FunctGroupArray[preyGuildID].groupType == MOB_EP_OTHER)) {
 							/* Only use ontogenetic shift if possible link identified in general array */
 							if (prey_avail > 0 && FunctGroupArray[preyGuildID].speciesParams[p_split_id] == 0)
-								prey_avail = bm->pSPageeat[predatorGuildID][cohort][preyGuildID];
+								prey_avail = bm->pSPageeat[predatorGuildID][bcohort][preyGuildID];
 						}
 					}
 
 					if(prey_avail > 1.0)
-
 						prey_avail = 1.0;
-
 
 					spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat] = prey_avail;
 
@@ -3037,4 +3063,42 @@ void Ecology_Setup_Reproduction(MSEBoxModel *bm) {
 
 	}
 
+}
+
+/**
+ *
+ * \brief Setup DNA data structure
+ *
+ */
+void Ecology_Setup_Evolution(MSEBoxModel *bm, FILE *llogfp) {
+	int sp = 0, gene_cohort = 0, num_ages = 0, ntrait = 0, cohort  = 0;
+
+	if(bm->K_num_max_genetypes < 2)  // Nothing to do
+		return;
+
+	// Create DNA data structure
+	DNA = (EvolutionStruct *) malloc(sizeof(EvolutionStruct) * (bm->K_num_tot_sp + 1));
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+
+		gene_cohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
+		num_ages = FunctGroupArray[sp].ageClassSize;
+
+		DNA[sp].stdev_gene_map = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numGeneTypes, 0);  // This is used if there are multiple growth curves
+
+		DNA[sp].tot_num = Util_Alloc_Init_1D_Double(FunctGroupArray[sp].numCohorts, 0);
+		DNA[sp].num = Util_Alloc_Init_1D_Double(gene_cohort, 0);
+		DNA[sp].trait = Util_Alloc_Init_3D_Double(K_num_evol_prop, FunctGroupArray[sp].numCohorts, K_num_traits, 0.0);
+		DNA[sp].phenotype_transition = Util_Alloc_Init_2D_Double(FunctGroupArray[sp].numGeneTypes, gene_cohort, 0.0);
+		DNA[sp].trait_shift = Util_Alloc_Init_4D_Double(K_num_evol_shift, num_ages, FunctGroupArray[sp].numCohorts, K_num_traits, 0);
+
+		DNA[sp].trait_active = Util_Alloc_Init_1D_Int(K_num_traits, 0);
+
+		for (ntrait = 0; ntrait < K_num_traits; ntrait++) {
+			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts; cohort ++)
+			DNA[sp].trait_shift[ntrait][cohort][0][evol_birth_shift_id] = 1.0;
+		}
+
+	}
+
+	return;
 }

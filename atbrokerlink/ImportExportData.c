@@ -55,7 +55,7 @@ int Link_SetBiomass(MSEBoxModel *bm, char *groupCode, int numBoxes, int *boxInde
 	double *smtr = Util_Alloc_Init_1D_Double(bm->sednz, 0.0);
 	double **columnFractions = Util_Alloc_Init_2D_Double(bm->wcnz, bm->nbox, 0.0);
 	double **sedColumnFractions = Util_Alloc_Init_2D_Double(bm->sednz, bm->nbox, 0.0);
-	double **totalValue = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort, bm->nbox, 0.0);
+	double **totalValue = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->nbox, 0.0);
 
 	/* Grab the group code */
 	guild = Util_Get_FG_Index(bm, groupCode);

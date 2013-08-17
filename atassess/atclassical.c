@@ -980,7 +980,7 @@ void Assessment_mimic(MSEBoxModel *bm, int sp, int funkflag, int bootstrap, doub
 void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 	double tempF, calcM, calcF, calcZ, spawn_biom1, spawn_biom2, tempF2, BrefC, sp_SN, weight, V, M, num_rec1, num_rec2, calcB1, calcB2, minend_N, maxend_N,
 			clear, Fcurr, BrefA, reldiff, ratiodiff, diff, currentcatch, currenteffort, this_N, this_CPUE, current_slope, E1_sp = 0, start_N, end_N, catch_N,
-			popratio, totDead_N, calcE, calcB, calcC, step1, step2, sp_RN, tbiom1, tbiom2, lngth, lngth_end, max_yrs_included, wgt, wgt_end;
+			popratio, totDead_N, calcE, calcB, calcC, step1, sp_RN, tbiom1, tbiom2, lngth, lngth_end, max_yrs_included, wgt, wgt_end;
 	int chrt, z, ai, na, nc, nyr, not_done, nf, ij, ny, reset_yes, do_debug, nc_remain, yrs_included, minnc, min_remain, maxnc, max_remain, thisai, oldest_age,
 			b, youngest_age, testai, all_done, pred, counter, nc_end, chrt_size, end_nc, nc_remain_end, size_nc, size_nc_end, size_nc_start, stage;
 
@@ -1000,6 +1000,8 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 	int nagemat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
 	int sp_AgeClassSize = (int) (FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
 	int cmaxsize = bm->K_num_size - 1;
+
+	//double step2 = 0;
 
 	diff = 0;
 	if (bm->debug && (bm->debug == debug_assess))
@@ -1027,7 +1029,6 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 	/* TODO: Check with Beth about these values - don;t think they are supposed to be 0.*/
 	size_nc = 0;
 	end_nc = 0;
-	step2 = 0;
 
 	max_yrs_included = 0;
 	for (z = 0; z < bm->nfzones; z++) {
@@ -1238,8 +1239,8 @@ void Estimate_Other_AssessPrm(MSEBoxModel *bm, int sp, FILE *ofp) {
 						calcE += clear * step1;
 					}
 
-					fprintf(ofp, "Time: %e %s on %s E1: %e, step1: %e, clear: %e, calcE: %e (+ %e) and mL: %e, mQ: %e, step2: %e\n", bm->dayt,
-							FunctGroupArray[pred].groupCode, FunctGroupArray[sp].groupCode, E1_sp, step1, clear, calcE, (clear * step1), mL, mQ, step2);
+					//fprintf(ofp, "Time: %e %s on %s E1: %e, step1: %e, clear: %e, calcE: %e (+ %e) and mL: %e, mQ: %e, step2: %e\n", bm->dayt,
+					//		FunctGroupArray[pred].groupCode, FunctGroupArray[sp].groupCode, E1_sp, step1, clear, calcE, (clear * step1), mL, mQ, step2);
 				}
 
 			}

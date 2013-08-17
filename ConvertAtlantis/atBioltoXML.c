@@ -1687,6 +1687,7 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "UseHardFeedingWindow", &bm->UseHardFeedingWindow);
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_macro_model", "Flag indicates which macrophyte model to use", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_macro_model", &bm->flag_macro_model);
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_fine_ontogenetic_diets", "Flag indicates whether fine scale ontogenetic diets are required (1) or not (0)", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_fine_ontogenetic_diets", &bm->flag_fine_ontogenetic_diets);
 
@@ -2002,6 +2003,32 @@ void createToleranceXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "min_pool", "Minimum pool size", "", XML_TYPE_FLOAT, "0.00000001");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "min_dens", "Minimum density of top predators and fish", "", XML_TYPE_FLOAT, "0.0001");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "min_channel_depth", "Minimum depth of estuarine channels", "", XML_TYPE_FLOAT, "0.0001");
+}
+
+void createEvolutionXML (MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
+	xmlNodePtr groupingNode;
+
+	groupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, rootnode, "Evolution", "Evolution", "", "");
+
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_do_evolution", "Whether do evolution (1) or not (0)", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_do_evolution", &bm->flag_do_evolution);
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_bound_change", "Whether evolution is effecting bound (1) or impact (0)", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "evol_stdev_range", "Range of genotypes in terms of stdev", "", XML_TYPE_FLOAT, "0");
+
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_mult_grow_curves", "Whether using mutiple growth curves not evolution per se (1) or not (0)", "", XML_TYPE_FLOAT, "0");
+	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_mult_grow_curves", &bm->flag_mult_grow_curves);
+
+	if(bm->flag_do_evolution){
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, max_prop_shift_id, "Maximum proportional change in a parameter", "", XML_TYPE_INTEGER, "0-10");
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, inheritance_id, "Proportional inheritance index", "", XML_TYPE_INTEGER, "0-1");
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, trait_variance_id, "Variance in a trait across genotypes", "", XML_TYPE_INTEGER, "0-1");
+		Create_Species_ParamXML(bm, fileName, fp, groupingNode, min_trait_variance_id, "Minimum variance in a trait across genotypes", "", XML_TYPE_INTEGER, "0-1");
+
+		Parse_File(bm, fp, fileName, groupingNode, "ActiveTrait", "^trait_active_[A-Z]{2,3}$", "Trait status", "", XML_TYPE_FLOATARRAY, K_num_traits, TRUE,
+				Init_Species_Zero_ValuesXML, Species_Last_XMLFunction);
+
+	}
+
 }
 
 void createFishRespirationXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xmlNodePtr rootnode) {
@@ -2338,13 +2365,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 		Parse_File(bm, fp, fileName, childGroupingNode, "Catch_Availability", "^pFC[A-Z]", "Availabilty of catch to opportunistic catch grazers (thieves)", "",
 				XML_TYPE_FLOATARRAY, bm->K_num_tot_sp, TRUE, InitCatchGrazersXML, catchGrazersXML);
 
-		Parse_File(
-				bm,
-				fp,
-				fileName,
-				childGroupingNode,
-				"Proportion_Exploitable",
-				"^PropCatch_",
+		Parse_File(bm, fp, fileName, childGroupingNode, "Proportion_Exploitable", "^PropCatch_",
 				"Proportion of the catch in each fishery that can be exploited by the isCatchGrazer groups. Will be read in for groups that have the isCatchGrazer set to 1 in the functional group input file.",
 				"", XML_TYPE_FLOATARRAY, bm->K_num_tot_sp, TRUE, InitCatchPropGrazersXML, catchPropGrazersXML);
 	}
@@ -2376,13 +2397,7 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 				"0 - 1000");
 	}
 
-	Parse_File_Single_Line(
-			bm,
-			fp,
-			fileName,
-			groupingNode,
-			"InvertebrateSN",
-			"_sn$",
+	Parse_File_Single_Line(bm, fp, fileName, groupingNode, "InvertebrateSN", "_sn$",
 			"Size of fish eating invertebrates (needed here as required in ecology and assessment libraries). There will be a value in the array for each age group.",
 			"", XML_TYPE_FLOATARRAY, "", TRUE, InitInvertSpeciesZeroValuesXML, InvertebrateSNXMLFunction);
 
@@ -2407,7 +2422,6 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 	Parse_File(bm, fp, fileName, groupingNode, "ClearanceRate", "^C_[A-Z]{2,3}$", "Clearance Rate", "mg3(mg N)-1 d-1", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE,
 			Init_Vert_Species_Zero_ValuesXML, Species_Last_XMLFunction);
 
-
 	Parse_File_Single_Line(bm, fp, fileName, groupingNode, "InvertebrateClearanceRate", "^C_.*_T15$", "Invertebrate Clearance Rate", "mg3(mg N)-1 d-1",
 			XML_TYPE_FLOATARRAY, "0.0002 - 0.4", TRUE, InitInvertSpeciesZeroValuesXML, InvertebrateClearanceRateXMLFunction);
 
@@ -2418,19 +2432,11 @@ void createDietXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, xml
 				"Vertebrate Growth Rate. These are not corrected for temperature before use. Array length is the number of age groups.", "mg N d-1", XML_TYPE_FLOATARRAY,
 				bm->K_num_max_cohort, TRUE, Init_Vert_Species_Zero_ValuesXML, Species_Last_XMLFunction);
 
-
 	Parse_File_Single_Line(bm, fp, fileName, childGroupingNode, "InvertebrateGrowthRate", "^mum_.*_T15$",
 			"Invertebrate Growth Rate. These are corrected for temperature before use.", "mg N d-1", XML_TYPE_FLOATARRAY, "0.001 - 2.5", TRUE,
 			InitInvertSpeciesZeroValuesXML, InvertebrateClearanceRateXMLFunction);
 
-	Create_Species_ParamXML(
-			bm,
-			fileName,
-			fp,
-			groupingNode,
-			KL_id,
-
-			"Seed bank/population refuge based on consumer intake if available food below this feeding slows/stops so can't eat out all food. This is used by min-max feeding (predcase 4)",
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, KL_id, "Seed bank/population refuge based on consumer intake if available food below this feeding slows/stops so can't eat out all food. This is used by min-max feeding (predcase 4)",
 			"mg N m-3", XML_TYPE_FLOAT, "0.05 - 4000");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, KU_id, "Saturation levels for consumer food intake. This is used by min-max feeding (predcase 4)",
 			"mg N m-3", XML_TYPE_FLOAT, "");
@@ -2863,6 +2869,7 @@ void Convert_Biol_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName) 
 
 	createPhysicalChemicalXML(bm, fp, fileName, doc, rootnode);
 	createToleranceXML(bm, fp, fileName, doc, rootnode);
+	createEvolutionXML(bm, fp, fileName, doc, rootnode);
 
 	createPrimaryProduceXML(bm, fp, fileName, doc, rootnode);
 	createBacteriaXML(bm, fp, fileName, doc, rootnode);

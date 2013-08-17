@@ -283,7 +283,8 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 		long double *living_prey, long double *living_prey_sq, long double *refdet, long double *labdet) {
 	int h, habitat, pHsensitive_sp, nut_val_sensitive_sp;
 	long double prey_eat, prey_active, prey_avail, pHscalar;
-	int bcohort = floor(cohort / FunctGroupArray[predatorGuildID].numGeneTypes);
+	//int bcohort = floor(cohort / FunctGroupArray[predatorGuildID].numGeneTypes);
+	// bcohort was used in place of cohort in spPreyAvail before moved to full gene expression (to allow for evolving diets and ontogeny)
 
 	/* Piggy back on the habitat loops for the seagrass cohorts */
 	for (h = wc_id; h <= epi_id; h++) {
@@ -311,7 +312,7 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 			prey_active = 1;
 
 		/* Get the prey availability for the pre calculated array */
-		prey_avail = spPreyAvail[predatorGuildID][bcohort][preyGuildID][habitat];
+		prey_avail = spPreyAvail[predatorGuildID][cohort][preyGuildID][habitat];
 
 		/* pH effects on behaviour and exposure to predation - assume making
 		 * it more available but that pHCorr < 1.0 as growth etc is falling
@@ -341,7 +342,8 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 
 		/**
 		//if (_isnan(EATINGinfo[preyGuildID][habitat])) {
-		if ((bm->which_check == preyGuildID) && (bm->current_box == bm->checkbox)) {
+		//if ((bm->which_check == preyGuildID) && (bm->current_box == bm->checkbox)) {
+		if ((bm->which_check == predatorGuildID) && (bm->dayt > bm->checkstart)) {
 			fprintf(llogfp, "pred: %s, chrt: %d, prey: %s, EATINGinfo: %.20e, spPREYinfo: %.20e, prey_avail: %.20Le (hab %d), prey_active: %.20Le, prey_eat: %.20Le\n",
 					FunctGroupArray[predatorGuildID].groupCode, cohort, FunctGroupArray[preyGuildID].groupCode, EATINGinfo[preyGuildID][habitat],
 					spPREYinfo[preyGuildID][habitat], prey_avail, habitat, prey_active, prey_eat);
@@ -543,7 +545,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 					spGRAZEinfo[i][habitat] = EATINGinfo[i][habitat] * CLEAR * pHscalar;
 
 					/**
-					if ((bm->which_check == sp_id) && (bm->current_box == bm->checkbox) && (cohort < 1)) {
+					if ((bm->which_check == sp_id) && (bm->current_box == bm->checkbox)) {
 						fprintf(llogfp,"Time %e %s-%d eating %s hab: %d, spGRAZEinfo: %e, EATINGinfo: %e CLEAR: %Lf pHscalar: %Lf\n",
 								bm->dayt, FunctGroupArray[sp_id].groupCode, cohort, FunctGroupArray[i].groupCode, habitat, spGRAZEinfo[i][habitat], EATINGinfo[i][habitat], CLEAR, pHscalar);
 						fprintf(llogfp,"CLEAR: %Lf, step1: %Lf, living_prey: %Lf, E1_sp: %e, plant_prey: %Lf, E2_sp: %e, labdet: %Lf, EDL_sp: %e, refdet: %Lf EDR_sp: %e, C_sp: %e, mum_sp: %e, sp: %e,\n",

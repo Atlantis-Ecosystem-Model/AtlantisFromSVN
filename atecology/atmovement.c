@@ -490,7 +490,7 @@ static void Calculate_Prey_Values(MSEBoxModel *bm, double ***preyamt, FILE *llog
 			for (k = 0; k < bm->boxes[ij].nz; k++) {
 
 				/* Initialise whether species counted in this depth band */
-				//Util_Init_2D_Int(counted, bm->K_num_tot_sp, bm->K_num_max_cohort, 0.0);
+				//Util_Init_2D_Int(counted, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
 
 				/* Determine relative depth */
 				relk = k + diff;
@@ -691,11 +691,6 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	double *totad;
 	double *newden_sum;
 
-	newden_sum = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort, 0.0);
-
-	counted = Util_Alloc_Init_2D_Int(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
-	totad = Util_Alloc_Init_1D_Double(bm->K_num_max_genetypes, 0.0);
-
 	if (bm->debug && (((bm->debug > debug_eat) || ((bm->debug > debug_spawn) && (bm->debug < debug_biom))) && (bm->dayt >= bm->checkstart)))
 		do_debug = 1;
 	else
@@ -720,20 +715,22 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	qrt = bm->QofY;
 
 	/* Initialise local arrays */
-	totboxden = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort, 0.0);
+	newden_sum = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
+	counted = Util_Alloc_Init_2D_Int(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
+	totad = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
+	totboxden = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
 	Util_Init_2D_Double(bm->targetspbiom, bm->K_num_tot_sp, bm->nbox, 0.0);
-	Util_Init_2D_Double(totden, bm->K_num_tot_sp, bm->K_num_max_cohort, 0.0);
-	currentden = Util_Alloc_Init_4D_Double(bm->nbox, bm->wcnz, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
-	Util_Init_4D_Double(newden, bm->K_num_tot_sp, bm->K_num_max_cohort, bm->wcnz, bm->nbox, 0.0);
-	Util_Init_3D_Double(VERTinfo, bm->K_num_tot_sp, bm->K_num_max_cohort, 3, 0.0);
+	Util_Init_2D_Double(totden, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
+	currentden = Util_Alloc_Init_4D_Double(bm->nbox, bm->wcnz, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
+	Util_Init_4D_Double(newden, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->wcnz, bm->nbox, 0.0);
+	Util_Init_3D_Double(VERTinfo, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, 3, 0.0);
 	Util_Init_3D_Double(init_stock_struct_prop, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_stocks_per_sp, 0.0);
 	Util_Init_3D_Double(bm->stock_struct_prop, bm->K_num_tot_sp, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_stocks_per_sp, 0.0);
-
 	Util_Init_3D_Double(bm->HomeRangeTotal, bm->K_num_homerange, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
 	preyamt = Util_Alloc_Init_3D_Double(2, bm->nbox, bm->K_num_tot_sp, 0.0);
-	boxden = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort, bm->nbox, 0.0);
-	leftden = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
-	totroc = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort, 0.0);
+	boxden = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->nbox, 0.0);
+	leftden = Util_Alloc_Init_2D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
+	totroc = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
 
 	/* Determine tot numbers per cohort per species and total
 	 amount of each prey in each box of the bay. Will update the totden array. */
@@ -905,11 +902,13 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						if (stock_id < 0) {
 							/* Homogeneously spread across stocks */
 							maxstock = FunctGroupArray[sp].speciesParams[numstock_id];
-							for (k = 0; k < maxstock; k++)
+							for (k = 0; k < maxstock; k++) {
 								init_stock_struct_prop[sp][n][k] += (mignum_actual / maxstock);
-						} else
+							}
+						} else {
 							/* Directed to a specific stock */
 							init_stock_struct_prop[sp][n][stock_id] += mignum_actual;
+						}
 
 						/**
 						 if(do_debug2){
@@ -1019,11 +1018,6 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
 				/* Initialise totnumber being distributed */
 				totboxden[n] = 0.0;
-
-				if(sp == bm->which_check)
-					fprintf(llogfp,"Time: %e %s-%d box%d-%d has step0 totboxden: %.20e\n",
-						bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, totboxden[n]);
-
 			}
 
 			/* Note that this use of growth rate and clearance parameters is based only
@@ -1457,22 +1451,6 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									newden[sp][n][k][ij] = 0.0;
 								}
 							}
-
-							if (!bm->tidal && !enviro_depend) {
-								/* Do summation now as no further correction needed */
-
-								/* Total up the new proportions just to make sure */
-								totboxden[n] += newden[sp][n][k][ij];
-								/* Get new allocation per stock */
-								init_stock_struct_prop[sp][n][stock_id] += newden[sp][n][k][ij];
-
-								/*
-								 if(do_debug  && (bm->newmonth) && (sp == bm->which_check) && ((ij == bm->checkbox) || (bm->checkbox > bm->nbox))){
-								 fprintf(llogfp,"day: %e, box: %d, layer: %d, sp_ddepend_move: %d, newden-%d: %e, boxden-%d: %e, totboxden-%d: %e, vertdistrib: %e, HowFar: %e, bm->distrib[%d][%d]: %e, bm->distrib[%d][%d]: %e\n",
-								 bm->dayt, ij, k, sp_ddepend_move, n, newden[sp][n][k][ij], n, boxden[ij][n], n, totboxden[n], vertdistrib, bm->HowFar, qrt+1, stage, bm->distrib[ij][qrt+1][stage][sp], qrt, stage, bm->distrib[ij][qrt][stage][sp]);
-								 }
-								 */
-							}
 						}
 					}
 				}
@@ -1521,31 +1499,34 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							}
 						}
 					}
-					/* Do final summation */
-					for (ij = 0; ij < bm->nbox; ij++) {
-						if (bm->boxes[ij].type != BOUNDARY) {
-							diff = bm->wcnz - bm->boxes[ij].nz;
-							for (k = 0; k < bm->boxes[ij].nz; k++) {
-								/* Get stock id */
-								relk = k + diff;
-								stock_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
-
-								/* Total up the new proportions just to make sure */
-								totboxden[n] += newden[sp][n][k][ij];
-								/* Get new allocation per stock */
-								init_stock_struct_prop[sp][n][stock_id] += newden[sp][n][k][ij];
-							}
-						}
-					}
-					/* Normalise new stock prop */
-					for (k = 0; k < bm->K_num_stocks_per_sp; k++) {
-						init_stock_struct_prop[sp][n][k] /= (totboxden[n] + small_num);
-					}
 				}
 			}
 
+			/* Do final summation (in all cases) */
 			for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
-				/* Normalise */
+				for (ij = 0; ij < bm->nbox; ij++) {
+					if (bm->boxes[ij].type != BOUNDARY) {
+						diff = bm->wcnz - bm->boxes[ij].nz;
+						for (k = 0; k < bm->boxes[ij].nz; k++) {
+							/* Get stock id */
+							relk = k + diff;
+							stock_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
+
+							/* Total up the new proportions just to make sure */
+							totboxden[n] += newden[sp][n][k][ij];
+
+							/* Get new allocation per stock */
+							init_stock_struct_prop[sp][n][stock_id] += newden[sp][n][k][ij];
+						}
+					}
+				}
+
+				/* Normalise new stock prop */
+				for (k = 0; k < bm->K_num_stocks_per_sp; k++) {
+					init_stock_struct_prop[sp][n][k] /= (totboxden[n] + small_num);
+				}
+
+				/* Normalise final distributions */
 				totboxden[n] = 0;
 				for (ij = 0; ij < bm->nbox; ij++) {
 					if (bm->boxes[ij].type != BOUNDARY) {
@@ -1554,8 +1535,13 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							relk = k + diff;
 							stock_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
 
-							newden[sp][n][k][ij] = newden[sp][n][k][ij] * bm->stock_struct_prop[sp][n][stock_id] / (init_stock_struct_prop[sp][n][stock_id]
+							if (init_stock_struct_prop[sp][n][stock_id] == 0) {
+								// Had to allow for case that this could be zero as evolution can see a genotype disappear
+								newden[sp][n][k][ij] = 0.0;
+							} else {
+								newden[sp][n][k][ij] = newden[sp][n][k][ij] * bm->stock_struct_prop[sp][n][stock_id] / (init_stock_struct_prop[sp][n][stock_id]
 									+ small_num);
+							}
 
 							if(newden[sp][n][k][ij]  < 0){
 								printf("newDen - %e, stock structure = %e, init stock sturcture = %e\n", newden[sp][n][k][ij], bm->stock_struct_prop[sp][n][stock_id], init_stock_struct_prop[sp][n][stock_id]);
@@ -1828,6 +1814,18 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 							}
 
+							if ((bm->boxes[ij].tr[k][sn] < 0.0) || (bm->boxes[ij].tr[k][rn] < 0.0)) {
+								fprintf(llogfp,"Time: %e, %s-%d in box%d-%d has newsn: %e, newrn:%e, with currentden: %e VERTinfo[sn]: %e, VERTinfo[rn]: %e, totden: %e, newden: %e, totdenom: %e\n",
+										bm->dayt, FunctGroupArray[sp].groupCode, n, bm->current_box, bm->current_layer,
+										bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], currentden[sp][n][k][ij],
+										VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id], totden[sp][n], newden[sp][n][k][ij], totdenom);
+								printf("Time: %e, %s-%d in box%d-%d has newsn: %e, newrn:%e, with currentden: %e VERTinfo[sn]: %e, VERTinfo[rn]: %e, totden: %e, newden: %e, totdenom: %e\n",
+										bm->dayt, FunctGroupArray[sp].groupCode, n, bm->current_box, bm->current_layer,
+										bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], currentden[sp][n][k][ij],
+										VERTinfo[sp][n][SN_id], VERTinfo[sp][n][RN_id], totden[sp][n], newden[sp][n][k][ij], totdenom);
+								quit("%s-%d had negative size or numbers after movement\n", FunctGroupArray[sp].groupCode, n);
+							}
+
 							/* Allocate vertebrates based on preferred habitat, feed conditions
 							 or known migration paths - that is update numbers in current cell */
 
@@ -2019,7 +2017,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	int enviro_depend = 0;
 	double ****currentden;
 
-	currentden = Util_Alloc_Init_4D_Double(bm->nbox, bm->wcnz, bm->K_num_max_cohort, bm->K_num_tot_sp, 0.0);
+	currentden = Util_Alloc_Init_4D_Double(bm->nbox, bm->wcnz, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 0.0);
 	current_enviro = 0.0;
 
 	if (bm->debug && ((bm->debug == debug_migrate) || ((bm->debug > debug_eat) || ((bm->debug > debug_spawn) && (bm->debug < debug_biom)))) && (bm->dayt

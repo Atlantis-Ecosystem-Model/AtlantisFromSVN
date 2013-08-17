@@ -19,6 +19,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <math.h>
 #include <atHarvest.h>
 #include <atManageLib.h>
 
@@ -207,7 +208,7 @@ void readGroupAgeGroupFisheryParamXML(MSEBoxModel *bm, char *fileName, xmlNodePt
 }
 
 void readAgeGroupConstantDiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *paramName) {
-	int guild;
+	int guild, basecohort;
 	xmlNodePtr attributeGroup;
 	double *values = 0;
 	int b, cohort;
@@ -235,13 +236,14 @@ void readAgeGroupConstantDiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodeP
 			}
 
 			// Not using "* FunctGroupArray[guild].numGeneTypes" here as harvest code refers back to age classes only for this parameter 
-			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+			for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+				basecohort = floor(cohort / FunctGroupArray[guild].numGeneTypes);
 				for (b = 0; b < bm->K_num_fisheries; b++) {
 					if (bm->SP_FISHERYprms[guild][b][FC_case_id] == 0 && isA == 0) {
-						FFCDR[guild][b][cohort] = values[cohort];
+						FFCDR[guild][b][cohort] = values[basecohort];
 					}
 					if (bm->SP_FISHERYprms[guild][b][FC_case_id] == 1 && isA > 0) {
-						FFCDR[guild][b][cohort] = values[cohort];
+						FFCDR[guild][b][cohort] = values[basecohort];
 					}
 				}
 			}
@@ -256,9 +258,10 @@ void readAgeGroupConstantDiscardingXML(MSEBoxModel *bm, char *fileName, xmlNodeP
 				}
 
 			// Not using "* FunctGroupArray[guild].numGeneTypes" here as harvest code refers back to age classes only for this parameter 
-				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
+				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+					basecohort = floor(cohort / FunctGroupArray[guild].numGeneTypes);
 					for (b = 0; b < bm->K_num_fisheries; b++) {
-						FFCDR[guild][b][cohort] = values[cohort];
+						FFCDR[guild][b][cohort] = values[basecohort];
 					}
 				}
 				free(values);

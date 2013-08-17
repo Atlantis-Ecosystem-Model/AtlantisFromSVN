@@ -962,6 +962,10 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 	            case hatch_rate_id:
 	            case encyst_period_id:
 	            case flagencyst_id:
+	            case max_prop_shift_id:
+	            case inheritance_id:
+	            case trait_variance_id:
+	            case min_trait_variance_id:
 					speciesStr = varStr + strlen(paramStrings[paramID]);
 					break;
 

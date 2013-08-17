@@ -141,6 +141,12 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_OWcystperiod", encyst_period_id, "^encyst_period_", no_checking, 1.0, SP_OVERWINTER },
 		{ "FLAG_OWflagencyst", flagencyst_id, "^flagencyst_", no_checking, 1.0, SP_OVERWINTER},
 
+		/** Evolution parameters - TODO: Generalise so all groups can evolve */
+		{ "FLAG_EVOLmaxpropshift", max_prop_shift_id, "^max_prop_shift_", no_checking, 1.0, SP_AGE_STRUCTURED},
+		{ "FLAG_EVOLinheritance", inheritance_id, "^inheritance_", no_checking, 1.0, SP_AGE_STRUCTURED},
+		{ "FLAG_EVOLtraitvar", trait_variance_id, "^trait_variance_", no_checking, 1.0, SP_AGE_STRUCTURED},
+		{ "FLAG_EVOLmintraitvar", min_trait_variance_id, "^min_trait_variance_", no_checking, 1.0, SP_AGE_STRUCTURED},
+
 		/** Detritus_Conversion parameters */
 		{ "FLAG_FDM", FDMort_id, "^FDM_([A-Z]{2,3}$)", no_checking, 1.0, SP_NOT_PP },
 		{ "FLAG_FDG", FDG_id, "^FDG_([A-Z]{2,3})$", no_checking, 1.0, SP_PREDATOR },

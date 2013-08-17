@@ -504,6 +504,9 @@ void writeBMTracerInfo(int fid, MSEBoxModel *bm, int dtype) {
  assumes that the tracer information in the MSEBoxModel is valid and
  corresponds with the netCDF file. Minimal checking for consistency
  is done here.
+
+ TODO: Figure out how to just read in numbers at age and then allocate to
+ genotype - ask Bec
  *********************************************************************/
 void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 	int i, sp, found_partial_match = 0, this_sp;
@@ -558,7 +561,7 @@ void readBMTracerData(int fid, int dump, MSEBoxModel *bm) {
 			}
 		}
 
-		/* Check if need to scale inital vertebrate numbers */
+		/* Check if need to scale initial vertebrate numbers */
 		if (bm->flagscaleinit) {
 			found_partial_match = 0;
 			this_sp = bm->K_num_tot_sp;

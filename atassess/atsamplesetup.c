@@ -204,7 +204,7 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 	biolbiom = (double ***) alloc3d(2, bm->nbox, bm->K_num_tot_sp);
 	bioleat = (double **) alloc2d(bm->nbox, bm->K_num_tot_sp);
 	biolprod = (double **) alloc2d(bm->nbox, bm->K_num_tot_sp);
-	biolVERTinfo = (double ****) alloc4d(bm->nbox, bm->K_num_max_cohort, bm->K_num_tot_sp, 7);
+	biolVERTinfo = (double ****) alloc4d(bm->nbox, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, 7);
 
 	phys = (double **) alloc2d(bm->nbox, num_sampled_phy_id);
 	physprocess = (double **) alloc2d(bm->nbox, 3);
@@ -264,7 +264,7 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 				maxageclass = (int) (FunctGroupArray[nsp].speciesParams[AgeClassSize_id]);
 		}
 	}
-	numageclass = maxageclass * bm->K_num_max_cohort;
+	numageclass = maxageclass * bm->K_num_max_cohort * bm->K_num_max_genetypes;
 
 	altavailfood = (double ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
 	availfood = (double ****) alloc4d(2, bm->K_num_tot_sp, 2, bm->K_num_tot_sp);
@@ -359,14 +359,14 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 
 	CPUEtrend = (double **) alloc2d(nyr, bm->K_num_tot_sp);
 
-	nk = bm->K_num_max_cohort * nyr + 1;
+	nk = bm->K_num_max_cohort * bm->K_num_max_genetypes * nyr + 1;
 	BootResu = (double *) alloc1d(nk);
-	CData = (double **) alloc2d(bm->K_num_max_cohort, nyr);
-	IData = (double **) alloc2d(bm->K_num_max_cohort, nyr);
-	IDatahat = (double **) alloc2d(bm->K_num_max_cohort, nyr);
+	CData = (double **) alloc2d(bm->K_num_max_cohort * bm->K_num_max_genetypes, nyr);
+	IData = (double **) alloc2d(bm->K_num_max_cohort * bm->K_num_max_genetypes, nyr);
+	IDatahat = (double **) alloc2d(bm->K_num_max_cohort * bm->K_num_max_genetypes, nyr);
 
-	if (bm->K_num_max_cohort > num_est_prm)
-		nk = bm->K_num_max_cohort;
+	if (bm->K_num_max_cohort * bm->K_num_max_genetypes > num_est_prm)
+		nk = bm->K_num_max_cohort * bm->K_num_max_genetypes;
 	else
 		nk = num_est_prm;
 
@@ -392,7 +392,7 @@ void Assess_Init(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	nk = max_nbs + 2; // One spare in case of overlaps
-	NResult = (double ***) alloc3d(nk, bm->K_num_max_cohort, nyr);
+	NResult = (double ***) alloc3d(nk, bm->K_num_max_cohort * bm->K_num_max_genetypes, nyr);
 	ResultToSort = (double *) alloc1d(nk);
 	ResultSorted = (double *) alloc1d(nk);
 	nbsSort = (int *) i_alloc1d(nk);

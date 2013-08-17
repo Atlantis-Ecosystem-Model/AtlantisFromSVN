@@ -153,8 +153,8 @@ void Assess_Resources(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	/**** Other forms of assessment ****/
-	fprintf(llogfp, "dayt: %e, tassess: %e, annual_assess: %d, tClassicalAssessStart: %e\n", bm->dayt, bm->tassess, bm->annual_assess,
-			bm->tClassicalAssessStart);
+	//fprintf(llogfp, "dayt: %e, tassess: %e, annual_assess: %d, tClassicalAssessStart: %e\n", bm->dayt, bm->tassess, bm->annual_assess,
+	//		bm->tClassicalAssessStart);
 
 	if ((bm->dayt == bm->tassess) && bm->annual_assess && (bm->dayt > bm->tClassicalAssessStart)) {
 

@@ -118,6 +118,10 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "NumSpawns", "", "", varStr);
 
+			/*NumAgeClassSize */
+			varStr = strtok(NULL, seps);
+			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "NumAgeClassSize", "", "", varStr);
+
 			/* VerticallyMigrates */
 			varStr = strtok(NULL, seps);
 			Util_XML_Create_Node(ATLANTIS_ATTRIBUTE, groupNode, "VerticallyMigrates", "", "", varStr);

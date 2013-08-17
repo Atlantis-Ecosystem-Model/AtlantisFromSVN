@@ -800,7 +800,6 @@ void Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, double SN, double *av
 							catch_available += eatthis;
 
 							if (!(_finite(catch_available))) {
-
 								fprintf(llogfp, "availcatch: %.20e, prey: %s, preychrt: %d, step1: %.20e, bm->cell_vol: %.20e, preySN: %.20e, preyRN: %.20e\n",
 										catch_available, FunctGroupArray[prey].groupCode, bpreychrt, step1, bm->cell_vol, SP[prey][bpreychrt][SN_id],
 										SP[prey][bpreychrt][RN_id]);

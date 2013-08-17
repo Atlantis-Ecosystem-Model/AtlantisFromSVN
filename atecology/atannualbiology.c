@@ -830,7 +830,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
 		ngene = FunctGroupArray[sp].numGeneTypes;
 		basecohort = floor (cohort / ngene);
-		ngene = cohort - basecohort;
+		ngene = cohort - (basecohort * FunctGroupArray[sp].numGeneTypes);
 
 		if (AgeClassSize_sp >= 1.0) {
 			if(aid != lid) {
@@ -925,9 +925,10 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 			EMBRYO[sp].next_age = EMBRYO[sp].Age_Now[cohort][expect_id];
 
 		/* Check dates sensible */
-		if ((EMBRYO[sp].Age_Now[cohort][expect_id] < this_day)
+		do_debug = 1;
+		if ((do_debug && (bm->which_check == sp)) || ((EMBRYO[sp].Age_Now[cohort][expect_id] < this_day)
 			|| (EMBRYO[sp].StartDay[cohort][expect_id] < this_day) 
-				|| (EMBRYO[sp].Spawn_Now[cohort][expect_id] < this_day)) {
+				|| (EMBRYO[sp].Spawn_Now[cohort][expect_id] < this_day))) {
 
 			fprintf(llogfp, "%s-%d day: %f first_year: %d, AgeClassSize_sp: %f, num_in_yr: %d, Spawn_Now: %d, StartDay: %d, RecruitPeriod: %f, EndDay: %d, Age_now: %d\n",
 					FunctGroupArray[sp].groupCode, cohort, bm->dayt, first_year, AgeClassSize_sp, 
@@ -957,7 +958,11 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 				}
 			}
 
-			quit("There was a spawning/aging date foul up in Annual_biology for %s see log file for details\n", FunctGroupArray[sp].groupCode);
+			if((EMBRYO[sp].Age_Now[cohort][expect_id] < this_day)
+					|| (EMBRYO[sp].StartDay[cohort][expect_id] < this_day)
+						|| (EMBRYO[sp].Spawn_Now[cohort][expect_id] < this_day)){
+				quit("There was a spawning/aging date foul up in Annual_biology for %s see log file for details\n", FunctGroupArray[sp].groupCode);
+			}
 		}
 
 		/* Calibration helper messages */
