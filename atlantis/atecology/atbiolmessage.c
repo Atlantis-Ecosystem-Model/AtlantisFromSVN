@@ -119,6 +119,10 @@ static FILE *sizeDataFP;
 
 /* The sun light output file */
 static FILE *boxLightFP;
+
+/* Evolution output file */
+static FILE *evolfp;
+
 /**
  * Function prototypes for functions that are 'private' to this file.
  */
@@ -324,12 +328,12 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 						bm->totbiom[sp] += biomass;
 						bm->totagepop[sp][n] += biomass;
 
-						/**/
+						/**
 						if((sp == bm->which_check) && (bm->checkstart <= bm->dayt) && ((bm->checkbox == ij) || (bm->checkbox > bm->nbox))){
 							fprintf(llogfp, "Time: %e, in calc_box_biom %s-%d in box %d-%d totbiom[sp]: %e, biom = %e, area = %e, dz = %e, WC = %d\n",
 								bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][pid], bm->boxes[ij].area, bm->boxes[ij].dz[k], FunctGroupArray[sp].habitatCoeffs[WC]);
 						}
-						/**/
+						**/
 
 						if (isInitPops == TRUE) {
 							bm->initreg_prop[sp][nreg] += biomass;
@@ -406,12 +410,12 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 									}
 								}
 
-								/**/
+								/**
 								if((sp == bm->which_check) && (bm->checkstart <= bm->dayt) && ((bm->checkbox == ij) || (bm->checkbox > bm->nbox))){
 									fprintf(llogfp, "Time: %e, in SED calc_box_biom %s-%d in box %d-%d totbiom[sp]: %e, biom = %e, area = %e, sed-dz = %e\n",
 										bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][pid], bm->boxes[ij].area, bm->boxes[ij].sm.dz[k]);
 								}
-								/**/
+								**/
 
 							}
 							break;
@@ -448,12 +452,12 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 							}
 						}
 
-						/**/
+						/**
 						if((sp == bm->which_check) && (bm->checkstart <= bm->dayt) && ((bm->checkbox == ij) || (bm->checkbox > bm->nbox))){
 							fprintf(llogfp, "Time: %e, in EPI calc_box_biom %s-%d in box %d-%d totbiom[sp]: %e, biom = %e, area = %e\n",
 								bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].epi[pid], bm->boxes[ij].area);
 						}
-						/**/
+						**/
 						break;
 					}
 				}
@@ -605,13 +609,13 @@ void Ecology_Calculate_Total_Abundance(MSEBoxModel *bm, double dt, int call_type
 							bm->totagepop[sp][n] += (MIGRATION[sp].SN[n][ij] + MIGRATION[sp].RN[n][ij]) * MIGRATION[sp].DEN[n][ij];
 
 
-							/**/
+							/**
 							if((sp == bm->which_check) && (bm->dayt >= bm->checkstart)){
 								fprintf(llogfp, "%e, in calc_tot_abund %s-%d MIG%d totbiom: %e, MIGsn = %e, MIGrn = %e, MIGden = %e\n",
 									bm->dayt, FunctGroupArray[sp].groupCode, n, ij, bm->totbiom[sp], MIGRATION[sp].SN[n][ij], 
 									 MIGRATION[sp].RN[n][ij], MIGRATION[sp].DEN[n][ij]);
 							}
-							/**/
+							**/
 
 							/* No regional contributions considered */
 							if(bm->totbiom[sp] < 0){
@@ -851,6 +855,11 @@ void Open_Ecology_Output_Files(MSEBoxModel *bm) {
 		boxLightFP = Init_BoxLight_File(bm);
 	}
 
+	/* Initialise evolution file if necessary */
+	if(bm->flag_do_evolution){
+		evolfp = Init_Evol_File(bm);
+	}
+
 }
 
 void Close_Ecology_Output_Files(MSEBoxModel *bm) {
@@ -924,6 +933,12 @@ static void Write_Biomass(MSEBoxModel *bm) {
 
 	if(bm->lim_sun_hours){
 		Write_BoxLight(boxLightFP, bm);
+	}
+
+	/* Write out evolution */
+	if(bm->flag_do_evolution){
+		Write_Evolution(evolfp, bm);
+
 	}
 
 	return;

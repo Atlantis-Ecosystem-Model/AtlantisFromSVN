@@ -355,6 +355,7 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr, F
 					if(isnan(FunctGroupArray[sp].SP_C[cohort])){
 						quit("SP_C is NaN for species %s cohort %d\n", FunctGroupArray[sp].groupCode, cohort);
 					}
+
 				}
 			} else {
 			/* Vertebrate parameters */
@@ -377,6 +378,8 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr, F
 					FunctGroupArray[sp].speciesParams[E3_id] = FunctGroupArray[sp].speciesParams[E3orig_id] * Tscalar * FunctGroupArray[sp].Scorr;
 					FunctGroupArray[sp].speciesParams[E4_id] = FunctGroupArray[sp].speciesParams[E4orig_id] * Tscalar * FunctGroupArray[sp].Scorr;
 				}
+
+
 
 				sensitive_sp = (int) (FunctGroupArray[sp].speciesParams[flagtempsensitive_id]);
 				if(sensitive_sp) {
@@ -421,6 +424,37 @@ void Apply_Q10_Corrections(MSEBoxModel *bm, double Tcorr, double current_corr, F
 				}
 				break;
 			}
+
+
+			// Sanity checks
+			for(cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++){
+				if(FunctGroupArray[sp].SP_C[cohort] < 0.0)
+					FunctGroupArray[sp].SP_C[cohort] = 0.0;
+				if(FunctGroupArray[sp].mum[cohort]< 0.0)
+					FunctGroupArray[sp].mum[cohort] = 0.0;
+				if(FunctGroupArray[sp].scaled_C[cohort] < 0.0)
+					FunctGroupArray[sp].scaled_C[cohort] = 0.0;
+				if(FunctGroupArray[sp].scaled_mum[cohort] < 0.0)
+					FunctGroupArray[sp].scaled_mum[cohort] = 0.0;
+			}
+			if(FunctGroupArray[sp].speciesParams[E1_id] < 0.0)
+				FunctGroupArray[sp].speciesParams[E1_id] = 0.0;
+			if(FunctGroupArray[sp].speciesParams[E2_id] < 0.0)
+				FunctGroupArray[sp].speciesParams[E2_id] = 0.0;
+			if(FunctGroupArray[sp].speciesParams[E3_id] < 0.0)
+				FunctGroupArray[sp].speciesParams[E3_id] = 0.0;
+			if(FunctGroupArray[sp].speciesParams[E4_id] < 0.0)
+				FunctGroupArray[sp].speciesParams[E4_id] = 0.0;
+
+			for(stage = 0; stage < FunctGroupArray[sp].numStages; stage++) {
+				if(FunctGroupArray[sp].cohortSpeciesParams[stage][mL_id] < 0.0)
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mL_id] = 0.0;
+				if(FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id] < 0.0)
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mQ_id] = 0.0;
+				if(FunctGroupArray[sp].cohortSpeciesParams[stage][mE_id] < 0.0)
+					FunctGroupArray[sp].cohortSpeciesParams[stage][mE_id] = 0.0;
+			}
+
 		}
 	}
 	

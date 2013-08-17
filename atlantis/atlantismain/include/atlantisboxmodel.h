@@ -1883,6 +1883,15 @@ typedef enum {
 	sp_concern_id, /* Identification of species of concern */
 	flagFonly_id,
 	FrefA_id,
+	tac_resetcount_id,
+	tac_resetperiod_id,
+	tac_resetnow_id,
+	flag_lim_id,
+	mStarve_id,
+	mT_id,
+	prop_spawn_lost_id,
+	jack_b_id,
+	jack_a_id,
 	/* Assessment params */
 	samplesize_id,
 	allometic_li_a_id, /* lwprm[0] */
@@ -1892,25 +1901,13 @@ typedef enum {
 	max_length_id,
 	r_max_id,
 	avg_inv_size_id,
+	assessDataStream_id,
+	/* Physiology related params */
 	q10_id,
 	q10_method_id,
 	q10_optimal_temp_id,
 	q10_correction_id,
 	use_lever_id,
-	assessDataStream_id,
-	flag_lim_id,
-	mStarve_id,
-	mT_id,
-	tac_resetcount_id,
-	tac_resetperiod_id,
-	tac_resetnow_id,
-	KI_L_id,		// Extra params to do with epiphytes on seagrass - Savina model
-	KI_L_T15_id,
-	Kext_id,
-	Ksub_id,
-	KNepi_id,
-	KsubEpi_id,
-	Ktrans_id,
 	temp_coefftA_id,
 	salt_correction_id,
 	pHsensitive_model_id,
@@ -1923,9 +1920,15 @@ typedef enum {
 	pH_correction_id,
 	flagcontract_tol_id,
 	contract_tol_id,
-	prop_spawn_lost_id,
-	jack_b_id,
-	jack_a_id,
+	/* Macrophyte model params */
+	KI_L_id,		// Extra params to do with epiphytes on seagrass - Savina model
+	KI_L_T15_id,
+	Kext_id,
+	Ksub_id,
+	KNepi_id,
+	KsubEpi_id,
+	Ktrans_id,
+	/* C and P related params */
 	P_max_uptake_id, 			//max phosphorus uptake rate per day
 	P_uptake_scale_id, 		//affinity coefficient for phosphorus uptake mechanism
 	P_concp_id, 				//internal concentration factor
@@ -1937,7 +1940,8 @@ typedef enum {
 	C_uptake_scale_id,
 	C_min_id,				// PSAMIN - min quota of Carbon in phytoplankton cells in moles/mg dry weight.
 	Mdt_id,
-	overwintering_id,  // flag to set if the group is overwintering (or not)
+	/* Overwintiering related parmeters */
+	overwintering_id,  		// flag to set if the group is overwintering (or not)
 	overwinterStartTofY_id,
 	overwinterEndTofY_id,
 	overwinterStartTemp_id,
@@ -1949,6 +1953,11 @@ typedef enum {
 	hatch_rate_id,
 	encyst_period_id,
 	flagencyst_id,
+	/* Evolution related params */
+	max_prop_shift_id,
+	inheritance_id,
+	trait_variance_id,
+	min_trait_variance_id,
 	tot_prms
 
 } SPECIES_PARAMS;
@@ -1992,6 +2001,7 @@ typedef enum {
 /* Evolution relevant trait indices */
 typedef enum {
 	growth_trait_id = 0,
+	consumption_trait_id,
 	maturation_trait_id,
 	reproduce_trait_id,
 	temp_trait_id,
@@ -2006,6 +2016,12 @@ typedef enum {
 	evol_theoretmean_id,
 	K_num_evol_prop
 } EVOL_PROP_INDICES;
+
+typedef enum {
+	evol_birth_shift_id = 0,
+	evol_birth_var_id,
+	K_num_evol_shift
+} EVOL_SHIFT_INDICES;
 
 /******* Management model indices *******/
 
@@ -3332,7 +3348,10 @@ typedef struct {
 
 	/** Evolution related information */
 	int flag_do_evolution;  /**< Whether doing full evolution with shifting genotype etc (1) or just allowing for multiple growth morphs (0) */
+	int evol_stdev_range; /**< Range of distribution represented by genotypes (in terms of number of stdev) */
 	int flag_bound_change;  /**< Whether its the bound that are changing or another feature trait */
+
+	int flag_mult_grow_curves; /**< Whether there are multiple age curves but no evolution per se - for use when generating data for SS3 assessments */
 
 	/** Additional tracer information */
 	int track_atomic_ratio;

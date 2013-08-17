@@ -1203,7 +1203,7 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 					for (chrt = 0; chrt < 3; chrt++)
 						totn[chrt] = 0.0;
 
-					for (chrt = 0; chrt < bm->K_num_max_cohort; chrt++) {
+					for (chrt = 0; chrt < bm->K_num_max_cohort * bm->K_num_max_genetypes; chrt++) {
 						rawn = biolVERTinfo[bstocknums_id][sp][chrt][b];
 						sample = Assess_Add_Error(flagcount, rawn, k_avgcount, k_varcount);
 						samplenums[chrt][samplestock_id] = ceil(sample);
@@ -1213,10 +1213,10 @@ void FishEstimates(MSEBoxModel *bm, FILE *ofp) {
 						bm->CatchRecord[Yr][sp][chrt][survey_id] += sample;
 
 					}
-					for (chrt = 0; chrt < bm->K_num_max_cohort; chrt++)
+					for (chrt = 0; chrt < bm->K_num_max_cohort * bm->K_num_max_genetypes; chrt++)
 						samplenums[chrt][samplestock_id] /= (totn[samplestock_id] + TINY);
 
-					for (chrt = 0; chrt < bm->K_num_max_cohort; chrt++) {
+					for (chrt = 0; chrt < bm->K_num_max_cohort * bm->K_num_max_genetypes; chrt++) {
 						if (verbose > 1)
 							fprintf(stderr, "Box: %d Independ sampling of %s cohort: %d\n", b, FunctGroupArray[sp].groupCode, chrt);
 

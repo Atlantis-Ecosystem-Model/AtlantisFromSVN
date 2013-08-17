@@ -75,6 +75,7 @@ typedef struct {
     int numGeneTypes;					/**< The number of gene types per age class */
     int numStages;						/**< The number of gross life history stages */
     int numSpawns;						/**< The number of spawnings per year */
+    int ageClassSize;					/**< The number of annual age classes per age cohort */
 
     int isVertebrate;					/**< TRUE if the group are vertebrates, FALSE if they are invertebrates */
     int isMobile;						/**< TRUE if the group can move out of current layer (either horizontally or vertically) using movement and migration code */
@@ -357,10 +358,12 @@ MigrationStruct *MIGRATION;
 typedef struct {
 
 	/* Properties */
+	double *stdev_gene_map;
 	double *tot_num;
 	double *num;
-	double **trait;
+	double ***trait;
 	double **phenotype_transition;
+	double ****trait_shift;
 
 	/* Flag of whether trait evolving or not */
 	int *trait_active;

@@ -136,9 +136,9 @@ void readAssessFlagXML(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	/* Number of vertebrates with explicit length-weight relationships */
 	bm->K_num_sampleage = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "K_num_sampleage");
 
-	if (bm->K_num_sampleage != bm->K_num_max_cohort)
-		quit(
-				"Currently code assumes K_num_cohorts = K_num_sampleage. This will be changed in future cases, but for now set K_num_sampleage to K_num_cohorts value\n");
+	if (bm->K_num_sampleage != (bm->K_num_max_cohort * bm->K_num_max_genetypes))
+		quit( "Currently code assumes (K_num_cohorts * K_num_genotypes) = K_num_sampleage. This will be changed in future cases, but for now set K_num_sampleage (currently %d) to K_num_cohorts * K_num_genotypes value (%d)\n",
+				bm->K_num_sampleage, (bm->K_num_max_cohort * bm->K_num_max_genetypes));
 
 	/* Number of invertebrate groups who's production and consumption is sampled */
 	//bm->K_num_prod = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE,  bm->ecotest, 1, groupingNode, integer_check, "K_num_prod");

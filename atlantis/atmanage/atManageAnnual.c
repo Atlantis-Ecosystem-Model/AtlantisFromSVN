@@ -234,6 +234,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 	Check_Ecosystem_F_Harvest_Control_Rule(bm, llogfp);
 
 	/* If doing pseudo assessments go do them now */
+	do_assess = 1;
 	if (bm->pseudo_assess) {
 		do_assess = 1;
 	} else if (!bm->do_assessing) {

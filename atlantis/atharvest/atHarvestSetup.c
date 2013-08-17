@@ -407,7 +407,7 @@ void Allocate_Harvest_Memory(MSEBoxModel *bm) {
 	k_cover = Util_Alloc_Init_2D_Double(bm->nbox, bm->K_num_fisheries, 0.0);
 	selectivity = Util_Alloc_Init_3D_Double(2, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
-	FFCDR = Util_Alloc_Init_3D_Double(bm->K_num_max_cohort, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
+	FFCDR = Util_Alloc_Init_3D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	CatchSum = Util_Alloc_Init_2D_Double(3, bm->K_num_tot_sp, 0.0);
 	checkedBox = (int *) i_alloc1d(bm->nbox);

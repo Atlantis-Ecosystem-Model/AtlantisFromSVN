@@ -461,7 +461,7 @@ void FisheryScenarioFlags(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 			"", XML_TYPE_BOOLEANARRAY, bm->K_num_tot_sp, TRUE, Create_Fishery_XMLNodes, Target_SpeciesXML);
 
 	Parse_File(bm, fp, fileName, groupingNode, "CatchAgeDistributions", "^CatchTS_agedistrib",
-			"Catch by age distribution for conditioning time series of catch (if used)", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE,
+			"Catch by age distribution for conditioning time series of catch (if used)", "", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort * bm->K_num_max_genetypes, TRUE,
 			Init_Age_Structured_SpeciesXML, Age_Catch_DistributionXML);
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "highgrade_thresh",
@@ -619,12 +619,7 @@ void FishingDiscardingXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 
 	Create_Fishery_ParamXML(bm, fp, fileName, groupingNode, maxsaleprice_id, "Maximum Sale Price", "Monetary unit ($) per kilo", XML_TYPE_FLOAT, "1.0 - 100.0");
 
-	Parse_File(
-			bm,
-			fp,fileName,
-			groupingNode,
-			"DiscardAgeDistributions",
-			"^DiscardTS_agedistrib",
+	Parse_File(bm,fp,fileName,groupingNode,"DiscardAgeDistributions","^DiscardTS_agedistrib",
 			"Discard by age distribution for conditioning time series of discard (if used). \nNote that for CEP and PWN only the first 2 entries are effective.",
 			"", XML_TYPE_FLOATARRAY, bm->K_num_max_cohort, TRUE, Init_Age_Structured_SpeciesXML, Age_Discard_DistributionXML);
 

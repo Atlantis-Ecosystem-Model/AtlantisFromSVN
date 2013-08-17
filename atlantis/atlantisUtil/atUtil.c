@@ -322,6 +322,11 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[encyst_period_id], "%s", "encyst_period_");
 	sprintf(paramStrings[flagencyst_id], "%s", "flagencyst_");
 
+	sprintf(paramStrings[max_prop_shift_id], "%s", "max_prop_shift_");
+	sprintf(paramStrings[inheritance_id], "%s", "inheritance_");
+	sprintf(paramStrings[trait_variance_id], "%s", "trait_variance_");
+	sprintf(paramStrings[min_trait_variance_id], "%s", "min_trait_variance_");
+
 	sprintf(paramStrings[E1_id], "%s", "E_");
 	sprintf(paramStrings[E2_id], "%s", "EPlant_");
 	sprintf(paramStrings[E3_id], "%s", "EDL_");

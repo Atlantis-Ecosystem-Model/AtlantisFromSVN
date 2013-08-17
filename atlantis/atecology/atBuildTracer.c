@@ -245,7 +245,7 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 					Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].totNTracers[0], 0, FunctGroupArray[fgIndex].diagTol, 1);
 				}
 
-				printf(" Added tracer for %s\n", str);
+				//printf(" Added tracer for %s\n", str);
 				break;
 
 			}

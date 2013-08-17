@@ -226,6 +226,7 @@ double Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 	double loadFC;
 	int flagimposecatch = (int) (bm->SP_FISHERYprms[guildcase][nf][flagimposecatch_id]);
 	int i, flagmanage, flagfcmpa;
+	int basechrt = floor(chrt / FunctGroupArray[guildcase].numGeneTypes);
 
 	flagmanage = (int) (bm->FISHERYprms[nf][flagmanage_id]);
 	ts_id = tscatchid[guildcase];
@@ -234,7 +235,7 @@ double Get_Loaded_FC(MSEBoxModel *bm, int guildcase, int nf, int chrt, int stage
 	 fisheries,	FIX - will need to allow for this to be fishery specific
 	 (by doing (i*j + i) kind of index allocation) */
 	if (FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guildcase].groupAgeType == AGE_STRUCTURED_BIOMASS)
-		age_scale_catch = bm->CatchTS_agedistrib[nf][guildcase][chrt];
+		age_scale_catch = bm->CatchTS_agedistrib[nf][guildcase][basechrt];
 	else
 		age_scale_catch = 1.0;
 

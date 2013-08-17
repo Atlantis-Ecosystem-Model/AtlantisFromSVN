@@ -32,9 +32,9 @@ int Linkage_Initialise(MSEBoxModel *bm, char *networkURL) {
 	bm->linkageInterface->linkageWCDetritusFlux = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->wcnz, bm->nbox, 0.0);
 	bm->linkageInterface->linkageSEDDetritusFlux = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->sednz, bm->nbox, 0.0);
 
-	bm->linkageInterface->linkageWCMortality = Util_Alloc_Init_4D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->wcnz, bm->nbox, 0.0);
-	bm->linkageInterface->linkageSEDMortality = Util_Alloc_Init_4D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->sednz, bm->nbox, 0.0);
-	bm->linkageInterface->linkageEPIMortality = Util_Alloc_Init_3D_Double(bm->K_num_max_cohort, bm->K_num_tot_sp, bm->nbox, 0.0);
+	bm->linkageInterface->linkageWCMortality = Util_Alloc_Init_4D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, bm->wcnz, bm->nbox, 0.0);
+	bm->linkageInterface->linkageSEDMortality = Util_Alloc_Init_4D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, bm->sednz, bm->nbox, 0.0);
+	bm->linkageInterface->linkageEPIMortality = Util_Alloc_Init_3D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, bm->nbox, 0.0);
 
 
 

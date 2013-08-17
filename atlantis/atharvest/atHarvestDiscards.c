@@ -142,12 +142,12 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 		loadDetFC = bm->SP_FISHERYprms[guildcase][nf][FFCDR_id] * discard_scale3;
 		break;
 	case fixedage_discard: /* Fixed proportion per cohort discarded */
-		loadDetFC = FFCDR[guildcase][nf][basechrt] * discard_scale3;
+		loadDetFC = FFCDR[guildcase][nf][chrt] * discard_scale3;
 
 		/**/
 		if((do_debug || do_debug_dis) && bm->newweek){
 			fprintf(llogfp, "Time: %e, %d-%d %s-%d %s loatDetFC initial: %e (with FFCDR: %e, discard_scale: %e)\n", bm->dayt, bm->current_box,
-					bm->current_layer, FunctGroupArray[guildcase].groupCode, basechrt, FisheryArray[nf].fisheryCode, loadDetFC, FFCDR[guildcase][nf][basechrt], discard_scale3);
+					bm->current_layer, FunctGroupArray[guildcase].groupCode, basechrt, FisheryArray[nf].fisheryCode, loadDetFC, FFCDR[guildcase][nf][chrt], discard_scale3);
 		}
 		/**/
 
@@ -358,13 +358,14 @@ double Calc_Dependent_Discards_For_Species(MSEBoxModel *bm, int sp, int boxkey_i
 	double tsEvaled = 0.0;
 	double SPtoFC = 0.0;
 	int i;
+	int basechrt = chrt / FunctGroupArray[guildcase].numGeneTypes;
 
 	/* Load size of discards to impose - currently assume one dump for all
 	fisheries,	FIX - will need to allow for this to be fishery specific
 	(by doing (i*j + i) kind of index allocation) */
 	if(FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED || FunctGroupArray[sp].groupAgeType == AGE_STRUCTURED_BIOMASS)
 	//if((sp < bm->K_num_vert_sp) || (sp == CEPguild_id) || (sp == PWNguild_id))
-		age_scale_catch = bm->DiscardTS_agedistrib[nf][guildcase][chrt];
+		age_scale_catch = bm->DiscardTS_agedistrib[nf][guildcase][basechrt];
 	else
 		age_scale_catch = 1.0;
 
@@ -433,13 +434,14 @@ double Calc_Dependent_Discards_For_Other_Species(MSEBoxModel *bm, int i, int ich
 	double SPtoFC = 0.0;
 	double age_scale_catch = 1.0;
 	//int spcat = bm->SPtoCATid[i];
+	int ibasechrt = chrt / FunctGroupArray[i].numGeneTypes;
 
 	/* Load size of discards to impose - currently assume one dump for all
 	fisheries,	FIX - will need to allow for this to be fishery specific
 	(by doing (i*j + i) kind of index allocation) */
 	if(FunctGroupArray[i].groupAgeType == AGE_STRUCTURED || FunctGroupArray[i].groupAgeType == AGE_STRUCTURED_BIOMASS)
 	//if((i < bm->K_num_vert_sp) || (i == CEPguild_id) || (i == PWNguild_id))
-		age_scale_catch = bm->DiscardTS_agedistrib[nf][i][ichrt];
+		age_scale_catch = bm->DiscardTS_agedistrib[nf][i][ibasechrt];
 	else
 		age_scale_catch = 1.0;
 

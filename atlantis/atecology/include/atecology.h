@@ -221,6 +221,10 @@ void Get_Vertical_Distribution(MSEBoxModel *bm, int ij, int species, double ****
 double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohot);
 
 /* Vertebrate prototypes */
+void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp);
+void Do_Evolution(MSEBoxModel *bm, int species, FILE *llogfp);
+void Do_Phenotyic_Expression(MSEBoxModel *bm, int species, FILE *llogfp);
+void Find_Evolution_Shift(MSEBoxModel *bm, int sp, FILE *llogfp);
 void Set_VERTinfo(MSEBoxModel *bm, double *localWCTracers, FILE *llogfp);
 void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int totaldeep, int nz, double *localWCTracers, FILE *llogfp);
 void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double **cover_info, double cdepth, FILE *llogfp);
@@ -229,6 +233,7 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 		double DLsed, double DRsed, double DCsed, double **spPREYinfo, double **spGRAZEinfo,
 		double ***spSPinfo);
 
+int Do_Inheritance(MSEBoxModel *bm, int species, int ngene, int basecohort, int cohort, FILE *llogfp);
 int Get_Cohort_Stage(MSEBoxModel *bm, int guildcase, int cohort);
 
 
@@ -257,6 +262,7 @@ void Print_Eat_Diagnostics(MSEBoxModel *bm, FILE *llogfp, int guild, HABITAT_TYP
 void Open_Ecology_Output_Files(MSEBoxModel *bm);
 void Close_Ecology_Output_Files(MSEBoxModel *bm);
 void Free_Embryo(MSEBoxModel *bm);
+void Free_Evolution(MSEBoxModel *bm);
 void Free_Migration(MSEBoxModel *bm);
 
 /* Biophysics */
@@ -371,3 +377,6 @@ void 	Check_Layer_Initial_Biomass(MSEBoxModel *bm);
 
 void Check_Migration_Data(MSEBoxModel *bm, int speciesIndex, int stageIndex);
 
+/* Evolution reporting functions */
+FILE * Init_Evol_File(MSEBoxModel *bm);
+void Write_Evolution(FILE *fid, MSEBoxModel *bm);

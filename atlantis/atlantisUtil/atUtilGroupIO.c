@@ -149,6 +149,7 @@ static int Is_Valid_Group_Code(MSEBoxModel *bm, char *groupStr){
  <Attribute AttributeName = "NumGeneTypes" AttributeValue = "1"/>
  <Attribute AttributeName = "NumStages" AttributeValue = "1"/>
  <Attribute AttributeName = "NumSpawns" AttributeValue = "1"/>
+ <Attribute AttributeName = "NumAgeClassSize" AttributeValue = "1"/>
  <Attribute AttributeName = "VerticallyMigrates" AttributeValue = "1"/>
  <Attribute AttributeName = "MigratesOutOfModel" AttributeValue = "1"/>
  <Attribute AttributeName = "isFished" AttributeValue = "1"/>
@@ -259,7 +260,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumGeneTypes", &FunctGroupArray[groupIndex].numGeneTypes);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumStages", &FunctGroupArray[groupIndex].numStages);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumSpawns", &FunctGroupArray[groupIndex].numSpawns);
-			
+			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, integer_check, "NumAgeClassSize", &FunctGroupArray[groupIndex].ageClassSize);
+
 			if(FunctGroupArray[groupIndex].numCohorts < 1)
 				quit("%s has less than one cohort - which is not possible, please set to 1 or more (in the groups.csv file)\n", FunctGroupArray[groupIndex].groupCode);
 			if(FunctGroupArray[groupIndex].numGeneTypes < 1)
