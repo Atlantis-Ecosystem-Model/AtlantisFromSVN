@@ -1730,12 +1730,13 @@ double Get_Numbers_Aging(MSEBoxModel *bm, int species, int cohort, int do_debug,
 	double p_ageup;
 	double dennow = 0.0;
 	double num_aging = 0.0;
-	int ngene, chrt;
+	int ngene, chrt, ng;
 	int sp_numGeneTypes = (int)(FunctGroupArray[species].numGeneTypes);
 	int basecohort = floor (cohort / sp_numGeneTypes);
 	int startcohort = basecohort - 1;
 	if (startcohort < 0) startcohort = 0;
-	int ng = cohort - basecohort;
+	
+	ng = cohort - basecohort;
 
 	/* Find numbers shifting and shift numbers lost - ones added done in aging update */
 	if (bm->flag_do_evolution && bm->flagagestruct) {
@@ -1793,14 +1794,14 @@ void Update_Aging_Numbers(MSEBoxModel *bm, int species, int cohort, int stock_id
 			bm->tempPopRatio[stock_id][species][cohort][i] += VERTinfo[species][cohort][DEN_id]
 					* FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i - 1];
 		}
-		if (cohort < num_cohorts) {
+		if (cohort <= (num_cohorts - sp_numGeneTypes)) {
 			bm->tempPopRatio[stock_id][species][nextcid][0] += dennow;
 		}
 
 	}
 
 	/* Store numbers and sizes to carry over in aging updating of stocks */
-	if (cohort < num_cohorts) {
+	if (cohort <= (num_cohorts - sp_numGeneTypes)) {
 		FunctGroupArray[species].agingVERT[nextcid][stock_id][SN_id] += VERTinfo[species][cohort][SN_id] * dennow;
 		FunctGroupArray[species].agingVERT[nextcid][stock_id][RN_id] += (VERTinfo[species][cohort][RN_id] - EMBRYO[species].IndSpawn[cohort]) * dennow;
 		FunctGroupArray[species].agingVERT[nextcid][stock_id][DEN_id] += dennow;

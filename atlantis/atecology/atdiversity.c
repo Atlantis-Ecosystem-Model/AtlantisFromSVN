@@ -345,6 +345,9 @@ void Do_Evolution(MSEBoxModel *bm, int species, FILE *llogfp) {
 void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp) {
 	int cohort, basecohort, ng, ntrait, b, k, last_cohort, den, last_den;
 	double evol_scalar, mean_param_val, std_dev_param, p_ageup, current_val, val_shift, new_val, stdev_map;
+	double *numbers_entering;
+	double *numbers_already_present;
+
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
 	int i = (int) (FunctGroupArray[species].speciesParams[AgeClassSize_id]) - 1;
 	if (i < 0)
@@ -352,9 +355,6 @@ void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp) {
 
 	if((!FunctGroupArray[species].speciesParams[flag_id]) || (!bm->flag_do_evolution) || (FunctGroupArray[species].numGeneTypes < 2))
 		return;  // As not active or evolution not active
-
-	double *numbers_entering;
-	double *numbers_already_present;
 
 	numbers_entering = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
 	numbers_already_present = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort * bm->K_num_max_genetypes, 0.0);
