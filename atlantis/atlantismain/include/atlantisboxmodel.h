@@ -3348,8 +3348,9 @@ typedef struct {
 
 	/** Evolution related information */
 	int flag_do_evolution;  /**< Whether doing full evolution with shifting genotype etc (1) or just allowing for multiple growth morphs (0) */
-	int evol_stdev_range; /**< Range of distribution represented by genotypes (in terms of number of stdev) */
 	int flag_bound_change;  /**< Whether its the bound that are changing or another feature trait */
+	double evol_stdev_range; /**< Range of distribution represented by genotypes (in terms of number of stdev) */
+	double max_rate_evol;  /**< Maximum rate of evolution - proportion */
 
 	int flag_mult_grow_curves; /**< Whether there are multiple age curves but no evolution per se - for use when generating data for SS3 assessments */
 

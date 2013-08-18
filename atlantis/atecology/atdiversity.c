@@ -326,6 +326,12 @@ void Do_Evolution(MSEBoxModel *bm, int species, FILE *llogfp) {
 				else
 					evol_scalar =  1.0 - inherited_shift + std_dev_param * stdev_map;
 
+				// Check shift not too extreme
+				if( evol_scalar > (1.0 + bm->max_rate_evol))
+					evol_scalar = (1.0 + bm->max_rate_evol);
+				if( evol_scalar < (1.0 - bm->max_rate_evol))
+					evol_scalar = (1.0 - bm->max_rate_evol);
+
 				Apply_Evol_Scalar(bm, species, ngene, ntrait, evol_scalar, llogfp);
 			}
 		}
@@ -406,6 +412,12 @@ void Do_Aging_Update_Trait(MSEBoxModel *bm, int species, FILE *llogfp) {
 				new_val = current_val * val_shift * numbers_entering[cohort] + current_val * numbers_already_present[cohort];
 				new_val /= (numbers_entering[cohort] + numbers_already_present[cohort] + small_num);
 				evol_scalar = new_val / (current_val + small_num);
+				
+				// Check shift not too extreme
+				if( evol_scalar > (1.0 + bm->max_rate_evol))
+					evol_scalar = (1.0 + bm->max_rate_evol);
+				if( evol_scalar < (1.0 - bm->max_rate_evol))
+					evol_scalar = (1.0 - bm->max_rate_evol);
 
 				Apply_Evol_Scalar(bm, species, cohort, ntrait, evol_scalar, llogfp);
 

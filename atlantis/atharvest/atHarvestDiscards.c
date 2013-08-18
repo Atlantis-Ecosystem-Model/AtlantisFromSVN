@@ -121,7 +121,7 @@ double Get_Discards(MSEBoxModel *bm, int guildcase, int chrt, int stage, int nf,
 	//discard_change_scale = discard_scale1 * discard_scale2 * discard_scale3;
 
 	/* Check to see if allowed to discard at all */
-	if (bm->FISHERYprms[nf][landallTAC_sp_id] && bm->SP_FISHERYprms[guildcase][i][flagquota_id])
+	if (bm->FISHERYprms[nf][landallTAC_sp_id] && bm->SP_FISHERYprms[guildcase][nf][flagquota_id])
 		mustkeep = 1;
 	else
 		mustkeep = 0;
