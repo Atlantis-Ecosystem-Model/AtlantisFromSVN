@@ -280,7 +280,7 @@ double Projection_GetLatitude(MSEBoxModel *bm, double x_coord, double y_coord);
 double Projection_GetLongitude(MSEBoxModel *bm, double x_coord, double y_coord);
 
 /* General ecological subroutine prototypes */
-void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int isInitPops);
+void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int isInitPops, int isDiagnostic);
 void Parameter_Q10(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer, double midpoint, int flagmodel, FILE *llogfp);
 void Partition_Grazed_Fish(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, int guildcase, int chrt, double SC, double availfish, double grazedfish, double ***SP, FILE *llogfp);
 

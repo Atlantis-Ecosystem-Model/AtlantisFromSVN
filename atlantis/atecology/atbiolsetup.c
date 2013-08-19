@@ -1374,7 +1374,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 		nreg = bm->regID[ij]; //ID for each box indicating which biomass reporting region it is in.
 
 		if (bm->boxes[ij].type != BOUNDARY) {
-			Calculate_Box_Biomass(bm, llogfp, ij, nreg, TRUE);
+			Calculate_Box_Biomass(bm, llogfp, ij, nreg, TRUE, FALSE);
 		}
 	}
 
@@ -2179,6 +2179,10 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	tempdistrib = (double **) alloc2d(2, bm->wcnz);
 	bm->tempVERTpopratio = (double ****) alloc4d(bm->maxspage, ncohorts, bm->K_num_tot_sp, nstock);
 	bm->totbiom = Util_Alloc_Init_1D_Double(ntotsp + 1, 0.0);
+	bm->diagnosticBiom = Util_Alloc_Init_1D_Double(ntotsp + 1, 0.0);
+
+
+
 	tot_SSB = (double *) alloc1d(ntotsp + 1); // Use same size as totbiom as can initialise it quickly
 	//totboxden = Util_Alloc_Init_1D_Double(ncohorts, 0.0);
 	totden = Util_Alloc_Init_2D_Double(ncohorts, bm->K_num_tot_sp, 0.0);
