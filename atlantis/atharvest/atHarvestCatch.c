@@ -177,7 +177,7 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int n
 	/* Get fishing mortality - corrected from (day-1) to (s-1) */
 	mFC_start_age = (int) (bm->SP_FISHERYprms[sp][nf][mFC_start_age_id]);
 	mFC = bm->SP_FISHERYprms[sp][nf][mFC_id] / 86400.0;
-	/* Apply the broken stick scaler is there is any  - default will be 1.0*/
+	/* Apply the broken stick scaler is there is any  - default will be 1.0 */
 	mFC = mFC * bm->SP_FISHERYprms[sp][nf][mFC_scale_id];
 
 
@@ -236,11 +236,10 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int n
 	SPtoFC = mFC * mpa_scale * mFC_scale * Biom * sel;
 
 	if(do_debug){
-		fprintf(llogfp,"Time: %e, %d-%d %s-%d %s SPtoFC orig: %e (with mFC: %e and Biom: %e, mpa_scale:%e, mFC_scale: %e)\n",
+		fprintf(llogfp,"Time: %e, %d-%d %s-%d %s SPtoFC orig: %e (with mFC: %e mFC-param: %e, mFCscal_prm: %e, and Biom: %e, mpa_scale:%e, mFC_scale: %e, sel: %e)\n",
 			bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode,
-			chrt, FisheryArray[nf].fisheryCode, SPtoFC, mFC, Biom, mpa_scale, mFC_scale);
+			chrt, FisheryArray[nf].fisheryCode, SPtoFC, mFC, bm->SP_FISHERYprms[sp][nf][mFC_id] / 86400.0, bm->SP_FISHERYprms[sp][nf][mFC_scale_id], Biom, mpa_scale, mFC_scale, sel);
 	}
-
 
 	return SPtoFC;
 }
