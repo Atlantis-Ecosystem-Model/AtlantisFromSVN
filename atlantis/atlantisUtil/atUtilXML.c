@@ -1411,6 +1411,7 @@ int Util_XML_Get_Param_Index(SpeciesParamStruct array[], int size, int paramID) 
 
 double Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild, SpeciesParamStruct *paramStruct) {
 
+	int result;
 	double value = -1;
 	xmlNodePtr attributeNode;
 
@@ -1421,12 +1422,12 @@ double Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild
 				parent->doc->URL);
 
 	/* Sucessfully found parameter - convert to double, check and return.*/
-	if( Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode, &value) < 0){
+	if(( result = Util_XML_Get_Node_Value_Double(ATLANTIS_ATTRIBUTE, attributeNode, &value)) < 0){
 		quit("Util_XML_Get_Species_Node_Value. Error: Cannot find parameter %s/%s in file %s.\n", paramStruct[paramID].tag, FunctGroupArray[guild].groupCode,
 						parent->doc->URL);
 	}
 	else{
-		if(value == -1)
+		if(result == -1)
 			quit("Cannot find value %s for group %s\n", paramStruct[paramID].tag, FunctGroupArray[guild].groupCode);
 
 		value = value / paramStruct[paramID].divider;
