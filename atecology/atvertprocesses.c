@@ -339,7 +339,8 @@ double Ecology_Spawn(int species, double KSPA_SP, double FSP_SP, double SN, doub
  */
 void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double **cover_info, double cdepth, FILE *llogfp) {
 
-	double Kcov_juv, Bcov_juv, Kcov_ad, Bcov_ad, cover;
+	double Kcov_juv, Bcov_juv, Acov_juv, Kcov_ad, Bcov_ad, Acov_ad, cover;
+	double sp_num_biogen_hab_juv, sp_num_biogen_hab_ad, sp_num_biogen_hab, geo_habitats, tot_habitats;
 	int sp_likeREEF, sp_likeFLAT, sp_likeCANYON, stage, kij, sp_likeSOFT;
 	int habitat_dependent;
 	int sp;
@@ -348,8 +349,12 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 	habitat_dependent = (int) (FunctGroupArray[guildcase].speciesParams[habitat_dependent_id]);
 	Kcov_juv = FunctGroupArray[guildcase].speciesParams[Kcov_juv_id];
 	Bcov_juv = FunctGroupArray[guildcase].speciesParams[Bcov_juv_id];
+	Acov_juv = FunctGroupArray[guildcase].speciesParams[Acov_juv_id];
 	Kcov_ad = FunctGroupArray[guildcase].speciesParams[Kcov_ad_id];
 	Bcov_ad = FunctGroupArray[guildcase].speciesParams[Bcov_ad_id];
+	Acov_ad = FunctGroupArray[guildcase].speciesParams[Acov_ad_id];
+	sp_num_biogen_hab_ad = FunctGroupArray[guildcase].speciesParams[K_num_biogen_habad_id];
+	sp_num_biogen_hab_juv = FunctGroupArray[guildcase].speciesParams[K_num_biogen_habjuv_id];
 
 	if (bm->flaghabdepend && habitat_dependent) {
 
@@ -364,6 +369,10 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 		}
 
 		for (stage = 0; stage < FunctGroupArray[guildcase].numStages; stage++) {
+			if(stage)
+				sp_num_biogen_hab = sp_num_biogen_hab_ad;
+			else
+				sp_num_biogen_hab = sp_num_biogen_hab_juv;
 
 			/* For those groups which are habitat dependent, the habitat level is the sum
 			 of the habitats, but if canyon loving than cover effectiveness is enhanced the
@@ -388,19 +397,31 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 			sp_likeSOFT = bm->HABITATlike[guildcase][stage][bm->SOFTcover_id];
 			sp_likeCANYON = bm->HABITATlike[guildcase][stage][bm->CANYONcover_id];
 
-			if (sp_likeREEF)
+			geo_habitats = 0;
+			if (sp_likeREEF){
 				cover += cover_info[bm->REEFcover_id][boxin] * BED_scale[reef_id];
-			if (sp_likeFLAT)
+				geo_habitats++;
+			}
+			if (sp_likeFLAT){
 				cover += cover_info[bm->FLATcover_id][boxin] * BED_scale[flat_id];
-			if (sp_likeSOFT)
+				geo_habitats++;
+			}
+			if (sp_likeSOFT){
 				cover += cover_info[bm->SOFTcover_id][boxin] * BED_scale[soft_id];
+				geo_habitats++;
+			}
 			if (sp_likeCANYON)
 				cover *= (1.0 + cover_info[bm->CANYONcover_id][boxin]);
 
+			tot_habitats = geo_habitats + sp_num_biogen_hab;
+
+			if(bm->flag_rel_habitats)
+				cover /= (tot_habitats + small_num);
+
 			if (stage)
-				bm->refuge_status[guildcase][boxin][stage] = exp(-Kcov_ad * cover + Bcov_ad) + 1.0 / Kcov_ad;
+				bm->refuge_status[guildcase][boxin][stage] = Acov_ad * (exp(-Kcov_ad * cover + Bcov_ad) + 1.0 / Kcov_ad);
 			else
-				bm->refuge_status[guildcase][boxin][stage] = exp(-Kcov_juv * cover + Bcov_juv) + 1.0 / Kcov_juv;
+				bm->refuge_status[guildcase][boxin][stage] = Acov_juv * (exp(-Kcov_juv * cover + Bcov_juv) + 1.0 / Kcov_juv);
 
 		}
 	} else {
