@@ -264,8 +264,6 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[Kcov_ad_id], "%s", "Kcov_ad_");
 	sprintf(paramStrings[Bcov_ad_id], "%s", "Bcov_ad_");
 	sprintf(paramStrings[Acov_ad_id], "%s", "Acov_ad_");
-	sprintf(paramStrings[K_num_biogen_habad_id], "%s", "K_num_biogen_hab_ad_");
-	sprintf(paramStrings[K_num_biogen_habjuv_id], "%s", "K_num_biogen_hab_j_");
 
 	sprintf(paramStrings[KL_id], "%s", "KL_");
 	sprintf(paramStrings[KU_id], "%s", "KU_");

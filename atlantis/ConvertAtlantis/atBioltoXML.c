@@ -2152,10 +2152,6 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, Bcov_ad_id, "Coefft of refuge relationship with biogenic habitat - adult value", "", XML_TYPE_FLOAT, "0.01 - 0.6");
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, Acov_ad_id, "Scaling coefft of refuge relationship with biogenic habitat - adult value", "", XML_TYPE_FLOAT, "1.0");
 
-	Create_Species_ParamXML(bm, fileName, fp, groupingNode, K_num_biogen_habad_id, "Number of biogenic habitats used by the group - adult value", "", XML_TYPE_FLOAT, "1");
-	Create_Species_ParamXML(bm, fileName, fp, groupingNode, K_num_biogen_habjuv_id, "Number of biogenic habitats used by the group - juv value", "", XML_TYPE_FLOAT, "1");
-
-
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, habitat_dependent_id,
 			"This flag specifies whether the presence of any species is linked to presence of a geologic or biogenic habitat type", "", XML_TYPE_BOOLEAN,"0");
 
