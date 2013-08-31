@@ -855,8 +855,10 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case Recruit_Period_id:
 				case Kcov_juv_id:
 				case Bcov_juv_id:
+				case Acov_juv_id:
 				case Kcov_ad_id:
 				case Bcov_ad_id:
+				case Acov_ad_id:
 				case KL_id:
 				case KU_id:
 				case KUP_id:
