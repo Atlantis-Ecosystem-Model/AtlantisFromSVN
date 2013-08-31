@@ -1693,6 +1693,10 @@ typedef enum {
 	BHbeta_id,
 	Bcov_juv_id,
 	Bcov_ad_id,
+	Acov_juv_id,
+	Acov_ad_id,
+	K_num_biogen_habad_id,
+	K_num_biogen_habjuv_id,
 	catcheater_id,
 	ddepend_move_id,
 	E1_id,
@@ -3275,6 +3279,7 @@ typedef struct {
 	int FLATcover_id;
 	int SOFTcover_id;
 	int CANYONcover_id;
+	int flag_rel_habitats;
 
 	double *totbiom; /* Total biomass for each group */
 

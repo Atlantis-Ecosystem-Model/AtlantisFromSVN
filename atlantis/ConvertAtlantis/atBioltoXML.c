@@ -1691,6 +1691,7 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_fine_ontogenetic_diets", "Flag indicates whether fine scale ontogenetic diets are required (1) or not (0)", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "flag_fine_ontogenetic_diets", &bm->flag_fine_ontogenetic_diets);
 
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_rel_habitats", "Flag indicates whether using relative habitats (sum to 1) or cumulative (sum > 1, not as sensitive if lots of habitats).", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_report_water_detritus", "Flag indicates whether to report on detritus in water column as well as sediment.", "", XML_TYPE_BOOLEAN,"0");
 
 }
@@ -2145,12 +2146,15 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 	Util_XML_Create_Node_Next_Line(fp, fileName, groupingNode, "Box_degraded", "Array indicating cells effected by coastal degradation", "", XML_TYPE_INTEGERARRAY);
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, Kcov_juv_id, "Exponent of refuge relationship with biogenic habitat - juv value", "", XML_TYPE_FLOAT, "3.0");
-	Create_Species_ParamXML(bm, fileName, fp, groupingNode, Bcov_juv_id, "Coefft of refuge relationship with biogenic habitat - juv value", "", XML_TYPE_FLOAT,
-			"0.5 - 0.6");
-	Create_Species_ParamXML(bm, fileName, fp, groupingNode, Kcov_ad_id, "Exponent of refuge relationship with biogenic habitat - adult value", "", XML_TYPE_FLOAT,
-			"2.1 - 3.0");
-	Create_Species_ParamXML(bm, fileName, fp, groupingNode, Bcov_ad_id, "Coefft of refuge relationship with biogenic habitat - adult value", "", XML_TYPE_FLOAT,
-			"0.01 - 0.6");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, Bcov_juv_id, "Coefft of refuge relationship with biogenic habitat - juv value", "", XML_TYPE_FLOAT, "0.5 - 0.6");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, Acov_juv_id, "Scaling coefft of refuge relationship with biogenic habitat - juv value", "", XML_TYPE_FLOAT, "1.0");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, Kcov_ad_id, "Exponent of refuge relationship with biogenic habitat - adult value", "", XML_TYPE_FLOAT, "2.1 - 3.0");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, Bcov_ad_id, "Coefft of refuge relationship with biogenic habitat - adult value", "", XML_TYPE_FLOAT, "0.01 - 0.6");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, Acov_ad_id, "Scaling coefft of refuge relationship with biogenic habitat - adult value", "", XML_TYPE_FLOAT, "1.0");
+
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, K_num_biogen_habad_id, "Number of biogenic habitats used by the group - adult value", "", XML_TYPE_FLOAT, "1");
+	Create_Species_ParamXML(bm, fileName, fp, groupingNode, K_num_biogen_habjuv_id, "Number of biogenic habitats used by the group - juv value", "", XML_TYPE_FLOAT, "1");
+
 
 	Create_Species_ParamXML(bm, fileName, fp, groupingNode, habitat_dependent_id,
 			"This flag specifies whether the presence of any species is linked to presence of a geologic or biogenic habitat type", "", XML_TYPE_BOOLEAN,"0");

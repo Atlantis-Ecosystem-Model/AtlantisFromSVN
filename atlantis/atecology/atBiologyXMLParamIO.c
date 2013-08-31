@@ -553,7 +553,7 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->flag_fine_ontogenetic_diets = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_fine_ontogenetic_diets");
 	bm->flag_olddiet = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_olddiet");
 
-
+	bm->flag_rel_habitats = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_rel_habitats");
 	bm->flag_report_water_detritus = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_report_water_detritus");
 
 	printf("flag_fine_ontogenetic_diets: %d loaded\n", bm->flag_fine_ontogenetic_diets);
@@ -940,8 +940,12 @@ static void Read_Habitat_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pare
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Kcov_juv_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Bcov_juv_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Acov_juv_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Kcov_ad_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Bcov_ad_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Acov_ad_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, K_num_biogen_habad_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, K_num_biogen_habjuv_id);
 
 	Read_Habitat_XML(bm, fileName, attributeGroupNode);
 }

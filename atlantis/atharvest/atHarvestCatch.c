@@ -234,11 +234,10 @@ double Get_Fishing_Mortality(MSEBoxModel *bm, int sp, int chrt, int stage, int n
 	/* Apply fishing mortality */
 	SPtoFC = mFC * mpa_scale * mFC_scale * Biom * sel;
 
-
 	if(do_debug){
-		fprintf(llogfp,"Time: %e, %d-%d %s-%d %s SPtoFC orig: %e (with mFC: %e and Biom: %e, mpa_scale:%e, mFC_scale: %e)\n",
+		fprintf(llogfp,"Time: %e, %d-%d %s-%d %s SPtoFC orig: %e (with mFC: %e and Biom: %e, mpa_scale:%e, mFC_scale: %e, sel: %e)\n",
 			bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode,
-			chrt, FisheryArray[nf].fisheryCode, SPtoFC, mFC, Biom, mpa_scale, mFC_scale);
+			chrt, FisheryArray[nf].fisheryCode, SPtoFC, mFC, Biom, mpa_scale, mFC_scale, sel);
 	}
 
 
