@@ -1576,8 +1576,8 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
 					ad_active = FunctGroupArray[sp].INVpopratio[agechrt][adult_id];
 					juv_active = FunctGroupArray[sp].INVpopratio[agechrt][juv_id];
 
-					ad_active = 1.0;
-					juv_active = 1.0;
+					//ad_active = 1.0;
+					//juv_active = 1.0;
 
 					FunctGroupArray[sp].tempINVpopratio[agechrt][olda_id] = ad_active;
 					FunctGroupArray[sp].tempINVpopratio[agechrt][oldj_id] = juv_active;
@@ -1847,7 +1847,6 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 						FunctGroupArray[sp].INVpopratio[cohort][adult_id] = FunctGroupArray[sp].tempINVpopratio[cohort][newadult_id] / (a_sp + small_num);
 						FunctGroupArray[sp].INVpopratio[cohort][juv_id] = 0.0;
 
-						fprintf(bm->logFile, "Age update cohort %d, juv = %e, adult = %e\n", cohort, FunctGroupArray[sp].INVpopratio[cohort][juv_id], FunctGroupArray[sp].INVpopratio[cohort][adult_id]);
 						done_something++;
 
 					}
@@ -1889,15 +1888,6 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 								FunctGroupArray[sp].INVpopratio[chrt][adult_id] *= ratio_scalar;
 						}
 					}
-
-					fprintf(bm->logFile, "FunctGroupArray[sp].INVpopratio[0][juv_id] = %e\n", FunctGroupArray[sp].INVpopratio[0][juv_id]);
-					fprintf(bm->logFile, "FunctGroupArray[sp].INVpopratio[0][adult_id] = %e\n", FunctGroupArray[sp].INVpopratio[0][adult_id]);
-
-
-					fprintf(bm->logFile, "FunctGroupArray[sp].INVpopratio[1][juv_id] = %e\n", FunctGroupArray[sp].INVpopratio[1][juv_id]);
-
-					fprintf(bm->logFile, "FunctGroupArray[sp].INVpopratio[1][adult_id] = %e\n", FunctGroupArray[sp].INVpopratio[1][adult_id]);
-
 
 					/* Reset the temporary storage array */
 					FunctGroupArray[sp].tempINVpopratio[cohort][updatespawn_id] = 0;
