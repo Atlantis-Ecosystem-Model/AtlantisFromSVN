@@ -3407,7 +3407,7 @@ typedef struct {
 	int FLATcover_id;
 	int SOFTcover_id;
 	int CANYONcover_id;
-	int flag_rel_habitats;
+	int flag_rel_cover;
 
 	double *totbiom; /* Total biomass for each group */
 
