@@ -3415,7 +3415,7 @@ typedef struct {
 	double **initreg_prop; /* Inital split of biomasses between reporting regions for biomass output */
 	double **lastreg_prop; /* Inital split of biomasses between reporting regions for biomass output */
 	int *regID; /* ID for each box indicating which biomass reporting region it is in */
-	int ***HABITATlike; /* Habitat preferences */
+	double ***HABITATlike; /* Habitat preferences */
 	int **stock_struct; /* Array mapping stocks to boxes */
 	int **v_stock_struct; /* Array mapping stocks to layers */
 
@@ -3682,7 +3682,7 @@ typedef struct {
 
 	int ***TAC_over; /* Record of groups, stocks and fisheries that have had TAC exceeded */
 	int **inQuota; /* Whether fishery involved in fisheries quota or not */
-	int **FC_HABITATlike; /* Fisheries habitat preferences (accessibility) */
+	double **FC_HABITATlike; /* Fisheries habitat preferences (accessibility) */
 	int **Port_Fishery; /* Array of ports used by each fishery */
 
 	char **fisheryParamNAME;/**< Array of fisheries parameter names */

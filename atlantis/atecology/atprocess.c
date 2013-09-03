@@ -1627,6 +1627,10 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort) {
     	fprintf(bm->logFile, "Group %s cohort %d area_hab = %e\n", FunctGroupArray[guild].groupCode, cohort, area_hab);
     	//fprintf(bm->logFile, "sp_likeREEF - %e, sp_likeFLAT = %e, sp_likeSOFT= %e\n",sp_likeREEF, sp_likeFLAT, sp_likeSOFT);
     }
+
+    if(area_hab > 1.0)   // Check needed as sp_likeREEF now no longer binary
+    	area_hab = 1.0;
+
 	return area_hab;
 }
 /**

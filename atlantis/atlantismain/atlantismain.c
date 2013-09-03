@@ -1386,15 +1386,14 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->pSPVERTeat = Util_Alloc_Init_4D_Double(bm->K_num_max_stages, bm->K_num_max_stages, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
 	bm->pFLEET = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
+	/* Larval dispersion information */
 	bm->distrib = Util_Alloc_Init_4D_Double(bm->K_num_tot_sp, 2, 4, bm->nbox, 0.0);
 	bm->mS = Util_Alloc_Init_3D_Double(2, 4, bm->K_num_tot_sp, 0.0);
 	bm->recruit_hdistrib = Util_Alloc_Init_3D_Double(bm->K_num_tot_sp, bm->nbox, bm->K_num_max_genetypes, 0.0);
 	bm->refuge_status = Util_Alloc_Init_3D_Double(2, bm->nbox, bm->K_num_tot_sp, 1.0);
 	bm->scaling_indices = Util_Alloc_Init_3D_Int(bm->K_num_max_cohort * bm->K_num_max_genetypes * bm->K_num_max_stages, bm->K_num_tot_sp, num_scaling_indicies, -1);
 
-
-	/* Larval dispersion information */
-		bm->HABITATlike = Util_Alloc_Init_3D_Int(bm->K_num_cover_types, 2, bm->K_num_tot_sp, 0);
+	bm->HABITATlike = Util_Alloc_Init_3D_Double(bm->K_num_cover_types, 2, bm->K_num_tot_sp, 0);
 
 	/* Stock structure information */
 	bm->stock_struct = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, bm->nbox, 0);
@@ -1472,7 +1471,7 @@ void AllocateArrayMemory(MSEBoxModel *bm, FILE *llogfp) {
 	bm->GhostEffort = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->nbox, 0.0);
 	bm->LastCatch = Util_Alloc_Init_3D_Double(bm->nbox, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
-	bm->FC_HABITATlike = Util_Alloc_Init_2D_Int(bm->K_num_cover_types, bm->K_num_fisheries, 0);
+	bm->FC_HABITATlike = Util_Alloc_Init_2D_Double(bm->K_num_cover_types, bm->K_num_fisheries, 0);
 
 	bm->FISHERYtarget = Util_Alloc_Init_2D_Int(bm->K_num_tot_sp, bm->K_num_fisheries, 0);
 	bm->OldCumEffort = Util_Alloc_Init_2D_Double(bm->nbox, bm->K_num_fisheries, 0.0);
@@ -1764,7 +1763,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	free3d(bm->refuge_status);
 	i_free3d(bm->scaling_indices);
 
-	i_free3d(bm->HABITATlike);
+	free3d(bm->HABITATlike);
 	i_free2d(bm->stock_struct);
 	free3d(bm->stock_struct_prop);
 	i_free2d(bm->v_stock_struct);
@@ -1839,7 +1838,7 @@ void modelshutdown(MSEBoxModel *bm) {
 	free2d(bm->fishstat);
 	free1d(bm->DAScalc);
 
-	i_free2d(bm->FC_HABITATlike);
+	free2d(bm->FC_HABITATlike);
 
 	/* These arrays are only allocated if the fisheries module is in use */
 	if (bm->flag_fisheries_on) {

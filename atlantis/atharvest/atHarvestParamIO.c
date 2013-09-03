@@ -561,7 +561,7 @@ void readFisheryHabitat(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
 	if (attributeGroupNode == NULL)
 		quit("Fishery_Habitat attribute group not found in input file %s.\n", fileName);
 
-	Util_XML_Read_Fishery_Param_Int(bm, fileName, attributeGroupNode, "FisheryHabitats", binary_check, bm->FC_HABITATlike, bm->K_num_cover_types);
+	Util_XML_Read_Fishery_Param_Double(bm, fileName, attributeGroupNode, "FisheryHabitats", no_checking, bm->FC_HABITATlike, bm->K_num_cover_types);
 
 	//TODO possibly should be in management */
 	Util_XML_Read_Fishery_Param(bm, fileName, attributeGroupNode, maxFCdepth_id);
