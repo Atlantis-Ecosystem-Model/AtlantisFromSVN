@@ -1011,6 +1011,7 @@ static void Read_Bacteria_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 static void Read_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
 
 	double *values = 0;
+	double sum_hab;
 	int guild, b, cohort;
 	xmlNodePtr attributeGroup, speciesNode;
 	char errorString[STRLEN];
@@ -1037,11 +1038,20 @@ static void Read_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 						quit("Error: Unable to find parameter Group_Habitat_Preference/%s in input file %s\n", FunctGroupArray[guild].groupCode, fileName);
 					}
 
+					sum_hab = 0.0;
 					for (b = 0; b < bm->K_num_cover_types; b++) {
 						bm->HABITATlike[guild][0][b] = values[b];
 						bm->HABITATlike[guild][1][b] = values[b];
+						sum_hab += values[b];
 					}
 					free(values);
+
+					sum_hab -= bm->HABITATlike[guild][0][bm->REEFcover_id];
+					sum_hab -= bm->HABITATlike[guild][0][bm->FLATcover_id];
+					sum_hab -= bm->HABITATlike[guild][0][bm->SOFTcover_id];
+					sum_hab -= bm->HABITATlike[guild][0][bm->CANYONcover_id];
+					FunctGroupArray[guild].speciesParams[K_num_biogen_habad_id] = sum_hab;
+					FunctGroupArray[guild].speciesParams[K_num_biogen_habjuv_id] = sum_hab;
 				//}
 				break;
 			case AGE_STRUCTURED_BIOMASS: /* Intentional follow through */
@@ -1059,10 +1069,21 @@ static void Read_Habitat_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr parent)
 						quit("Error: Unable to find parameter Group_Habitat_Preference/%s/%s in input file %s\n", FunctGroupArray[guild].groupCode,
 								cohortString[cohort], fileName);
 					}
+					sum_hab = 0.0;
 					for (b = 0; b < bm->K_num_cover_types; b++) {
 						bm->HABITATlike[guild][cohort][b] = values[b];
+						sum_hab += values[b];
 					}
 					free(values);
+
+					sum_hab -= bm->HABITATlike[guild][cohort][bm->REEFcover_id];
+					sum_hab -= bm->HABITATlike[guild][cohort][bm->FLATcover_id];
+					sum_hab -= bm->HABITATlike[guild][cohort][bm->SOFTcover_id];
+					sum_hab -= bm->HABITATlike[guild][cohort][bm->CANYONcover_id];
+					if(cohort)
+						FunctGroupArray[guild].speciesParams[K_num_biogen_habad_id] = sum_hab;
+					else
+						FunctGroupArray[guild].speciesParams[K_num_biogen_habjuv_id] = sum_hab;
 				}
 				break;
 			}
