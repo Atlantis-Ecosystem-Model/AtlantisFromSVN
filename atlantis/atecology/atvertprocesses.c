@@ -751,7 +751,7 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 						sp_like = bm->HABITATlike[guildcase][stage][FunctGroupArray[sp].coverID];
 
 						if (sp_like) {
-							cover += cover_info[FunctGroupArray[sp].coverID][boxin];
+							cover += (sp_like * cover_info[FunctGroupArray[sp].coverID][boxin]);
 						}
 					//}
 				}
@@ -764,19 +764,19 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 
 			geo_habitats = 0;
 			if (sp_likeREEF){
-				cover += cover_info[bm->REEFcover_id][boxin] * BED_scale[reef_id];
+				cover += (sp_likeREEF * cover_info[bm->REEFcover_id][boxin] * BED_scale[reef_id]);
 				geo_habitats++;
 			}
 			if (sp_likeFLAT){
-				cover += cover_info[bm->FLATcover_id][boxin] * BED_scale[flat_id];
+				cover += (sp_likeFLAT * cover_info[bm->FLATcover_id][boxin] * BED_scale[flat_id]);
 				geo_habitats++;
 			}
 			if (sp_likeSOFT){
-				cover += cover_info[bm->SOFTcover_id][boxin] * BED_scale[soft_id];
+				cover += (sp_likeSOFT * cover_info[bm->SOFTcover_id][boxin] * BED_scale[soft_id]);
 				geo_habitats++;
 			}
 			if (sp_likeCANYON)
-				cover *= (1.0 + cover_info[bm->CANYONcover_id][boxin]);
+				cover *= (1.0 + sp_likeCANYON * cover_info[bm->CANYONcover_id][boxin]);
 
 			tot_habitats = geo_habitats + sp_num_biogen_hab;
 
