@@ -284,7 +284,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 /**
  *	\brief This routine resets any mortality arrays so can estimate natural
  *  mortality for output. (NB: in some cases some of these already reset
- *  in Assess_Psuedo_Estimate_Prm())
+ *  in Assess_Pseudo_Estimate_Prm())
  *
  */
 

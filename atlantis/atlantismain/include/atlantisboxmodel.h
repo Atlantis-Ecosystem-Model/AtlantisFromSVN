@@ -3139,6 +3139,7 @@ typedef struct {
 	/* Flags and parameters potentially required by biological and harvesting models */
 	int ecotest;
 	int do_assessing; /**< Flags indicating whether assessments and scientific sampling carried out */
+	int do_TACassessing; /**< Flag indicating whether doing single species management adjustments (1) or just ecological sampling (0) */
 	int do_availflag; /**< Flag indicating whether want to use Activeflag code */
 	int flagrandom; /**< Flag indicating whether or not have small non-zero random fluctuation in
 	 dates of recruitment and migration */

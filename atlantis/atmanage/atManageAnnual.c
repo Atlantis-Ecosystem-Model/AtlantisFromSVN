@@ -234,9 +234,9 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 	Check_Ecosystem_F_Harvest_Control_Rule(bm, llogfp);
 
 	/* If doing pseudo assessments go do them now */
-	if (bm->pseudo_assess) {
+	if (bm->pseudo_assess || bm->do_TACassessing) {
 		do_assess = 1;
-	} else if (!bm->do_assessing) {
+	} else if (!bm->do_TACassessing) {  // used to be "else if (!bm->do_assessing)" but can have the case where want science collection but not TAC setting
 		do_assess = 0;
 	}
 
@@ -278,7 +278,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 			 */
 			if (bm->pseudo_assess) {
 				if (FunctGroupArray[sp].isVertebrate == TRUE)
-					Assess_Psuedo_Estimate_Prm(bm, sp, llogfp);
+					Assess_Pseudo_Estimate_Prm(bm, sp, llogfp);
 				else
 					break;
 			}
