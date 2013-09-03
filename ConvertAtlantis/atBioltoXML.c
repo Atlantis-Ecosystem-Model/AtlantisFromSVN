@@ -1691,7 +1691,7 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_fine_ontogenetic_diets", "Flag indicates whether fine scale ontogenetic diets are required (1) or not (0)", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_fine_ontogenetic_diets", &bm->flag_fine_ontogenetic_diets);
 
-	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_rel_habitats", "Flag indicates whether using relative habitats (sum to 1) or cumulative (sum > 1, not as sensitive if lots of habitats).", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_rel_cover", "Flag indicates whether using relative habitats (sum to 1) or cumulative (sum > 1, not as sensitive if lots of habitats).", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_report_water_detritus", "Flag indicates whether to report on detritus in water column as well as sediment.", "", XML_TYPE_BOOLEAN,"0");
 
 	//printf("flag_fine_ontogenetic_diets: %d convert\n", bm->flag_fine_ontogenetic_diets);

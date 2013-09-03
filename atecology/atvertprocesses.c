@@ -415,7 +415,7 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 
 			tot_habitats = geo_habitats + sp_num_biogen_hab;
 
-			if(bm->flag_rel_habitats)
+			if(bm->flag_rel_cover)
 				cover /= (tot_habitats + small_num);
 
 			if (stage)
