@@ -37,7 +37,7 @@ void Grow_Macrophytes(MSEBoxModel *bm, FILE *llogfp, int sp_id, int cohort, int 
 	double scale_uptake = 1.0;
 	double trans = FunctGroupArray[sp_id].speciesParams[Ktrans_id];
 	double this_mum = 0;
-	double mE_sp;
+	double mE_sp = 1.0;
 
 	prop_daylight = bm->boxes[bm->current_box].prop_light_time;
 	IRR = IRR * prop_daylight;
