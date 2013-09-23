@@ -79,8 +79,8 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "Group_Functioning_Flag", flag_id, "^flag(j[A-Z]{3}|[A-Z]{2,3})$", binary_check, 1.0, SP_TURNED_ON },
 		{ "Preferred_Location_Trend_Flag", flagdem_id, "^flagdem", binary_check, 1.0, SP_NOT_DET },
 		{"Flag_Planktivore", flagplankfish_id, "^flagplankfish", binary_check, 1.0, SP_VERTS },
-		{ "Flux_Threshhold", flux_thresh_id, "^BBthresh$", no_checking, 1.0, SP_SED_BACT },
-		{ "Flux_Damp", flux_damp_id, "BBdamp$", no_checking, 1.0, SP_SED_BACT },
+		{ "Flux_Threshhold", flux_thresh_id, "[A-Z]{2,3}thresh$", no_checking, 1.0, SP_SED_BACT },
+		{ "Flux_Damp", flux_damp_id, "damp$", no_checking, 1.0, SP_SED_BACT },
 
 		/** Reproduction parameters */
 		{ "Bearlive_Flag", flagbearlive_id, "^flagbearlive", binary_check, 1.0, SP_VERTS },
