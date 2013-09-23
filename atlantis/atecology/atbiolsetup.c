@@ -2216,44 +2216,47 @@ void Init_Population_Ratios(MSEBoxModel *bm) {
 	if (!readin_popratio) {
 		/* Case where no pre-existing distributions are loaded then uniform distibution assumed*/
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-			if (FunctGroupArray[sp].isVertebrate == TRUE) {
-				for (b = 0; b < FunctGroupArray[sp].numCohorts; b++) {
-					for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
-						/* Population age distributions */
-						for (ij = 0; ij < bm->nbox; ij++) {
-							for (k = 0; k < bm->wcnz; k++) {
-								FunctGroupArray[sp].boxVERTpopratio[ij][k][b][i] = min(1.0, 1.0 / FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
-							}
-						}
+			if(FunctGroupArray[sp].speciesParams[flag_id]){
+				if (FunctGroupArray[sp].isVertebrate == TRUE) {
 
-						/* Initialise stock summaries of age distributions */
-						for (ij = 0; ij < FunctGroupArray[sp].speciesParams[numstock_id]; ij++) {
-							bm->tempVERTpopratio[ij][sp][b][i] = min(1.0, 1.0 / FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
-						}
-					}
-
-					/* Make sure the props sum to one */
-					update_popratio = 0;
-					totsum = 0;
-					for (ij = 0; ij < FunctGroupArray[sp].speciesParams[numstock_id]; ij++) {
-						totsum = 0;
+					for (b = 0; b < FunctGroupArray[sp].numCohorts; b++) {
 						for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
-							totsum += bm->tempVERTpopratio[ij][sp][b][i];
-						}
-						if (totsum != 1.0) {
-							for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
-								bm->tempVERTpopratio[ij][sp][b][i] /= totsum;
-
+							/* Population age distributions */
+							for (ij = 0; ij < bm->nbox; ij++) {
+								for (k = 0; k < bm->wcnz; k++) {
+									FunctGroupArray[sp].boxVERTpopratio[ij][k][b][i] = min(1.0, 1.0 / FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
+								}
 							}
-							update_popratio++;
-						}
-					}
 
-					if (update_popratio) {
-						for (ij = 0; ij < bm->nbox; ij++) {
-							for (k = 0; k < bm->wcnz; k++) {
+							/* Initialise stock summaries of age distributions */
+							for (ij = 0; ij < FunctGroupArray[sp].speciesParams[numstock_id]; ij++) {
+								bm->tempVERTpopratio[ij][sp][b][i] = min(1.0, 1.0 / FunctGroupArray[sp].speciesParams[AgeClassSize_id]);
+							}
+						}
+
+						/* Make sure the props sum to one */
+						update_popratio = 0;
+						totsum = 0;
+						for (ij = 0; ij < FunctGroupArray[sp].speciesParams[numstock_id]; ij++) {
+							totsum = 0;
+							for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
+								totsum += bm->tempVERTpopratio[ij][sp][b][i];
+							}
+							if (totsum != 1.0) {
 								for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
-									FunctGroupArray[sp].boxVERTpopratio[ij][k][b][i] = bm->tempVERTpopratio[0][sp][b][i];
+									bm->tempVERTpopratio[ij][sp][b][i] /= totsum;
+
+								}
+								update_popratio++;
+							}
+						}
+
+						if (update_popratio) {
+							for (ij = 0; ij < bm->nbox; ij++) {
+								for (k = 0; k < bm->wcnz; k++) {
+									for (i = 0; i < FunctGroupArray[sp].speciesParams[AgeClassSize_id]; i++) {
+										FunctGroupArray[sp].boxVERTpopratio[ij][k][b][i] = bm->tempVERTpopratio[0][sp][b][i];
+									}
 								}
 							}
 						}
