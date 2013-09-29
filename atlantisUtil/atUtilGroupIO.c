@@ -320,6 +320,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_Double(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsCatchGrazer",
 					&FunctGroupArray[groupIndex].speciesParams[catcheater_id]);
 
+			// Check the lines
 			/* Is producer */
 			FunctGroupArray[groupIndex].isProducer = FALSE;
 			if (FunctGroupArray[groupIndex].isVertebrate == FALSE) {

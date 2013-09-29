@@ -330,6 +330,9 @@ int _finite(double v);
 #define MAX_LOG_FILE_SIZE 1.024e5
 #endif
 
+#define FEMALE 0
+#define MALE 1
+
 #define TRUE		1
 #define FALSE		0
 #define INT_NAN -123456
@@ -1838,18 +1841,6 @@ typedef enum {
 	BrefC_id,
 	BrefD_id,
 	Blim_id,
-	AgeSel95_id,
-	AgeSel50_id,
-	AgeSel25_id,
-	est_discard_rate_id,
-	MinCatch_id,
-	Tier3_time_id,
-	Tier3_Fcalc_id,
-	CCsel_years_id,
-	Tier4_avtime_id,
-	Tier4_CPUEyrmin_id,
-	Tier4_CPUEyrmax_id,
-	DiscardType_id,
 	primary_fishery_id, /* Main fishery targeting a group - for use in assessment code */
 	flux_thresh_id,
 	flux_damp_id,
@@ -2295,7 +2286,7 @@ enum{
 
 #define K_num_port_indx 2
 
-/**
+/**********************************************************************************
  * Fisheries time series structure
  */
 typedef struct {
@@ -2350,6 +2341,339 @@ typedef struct {
 //@}
 
 } DiagInfo;
+
+/********************************************************************//**
+ RBC estimation data structure
+ **********************************************************************/
+typedef enum {
+
+	// assessment specifications
+	SB0_weighted_id,    // pre-fishery spawning biomass weighted by catch in regions
+	DiscType_id,        // type of discards 1 = biomass, 2 = fraction
+	NumCPUE_id,         // number of generated CPUEs
+	//NumLenF_id,       // number of generated length compositions
+	//NumAgeF_id,       // number of generated age compositions
+
+	Growthage_L1_id,    // growth age for L1 for SS control file
+	Growthage_L2_id,    // growth age for L2 for SS control file
+	MaxH_id,            // maximum exploitation rate
+	Tier1_cv_id,        // CV to use on true depletion if not using SS
+	MinCatch_id,        // catch if RBC = 0
+	TACinitial_id,      // TAC in final historic year
+	Tier4_Cmaxmult_id,  // proportion CPUEmax is above CPUEtarg
+
+	// reference levels for new Tier 4 rule
+	CPUElim_id,
+	Cmax_id,
+	CPUEtarg_id,
+	CPUEav_id,
+
+	CPUEfleet_id,    // fleet used for CPUE in Tier 4 rule
+
+	Avlen_id,           // avlen calculated for Tier 5 avlen method
+	BcurrSP_id,         // Bcurr calculated by SP model
+	PropAvlen_id,       // proportion of catch > reference length for avlen method
+	Maturity_Inflect_id,   //  maturity inflection for SS control file
+	Maturity_Slope_id,     //  maturity slope for SS control file
+	Tier_id,         // tier specification
+	Tier3_Fcalc_id,  // type of tier3 F calc 1 = catch-curve, 2=ASPM , 3 = true F
+	Tier3_mult_id,   // catch multiplier in tier 3 rule
+	Tier3_rule_id,   // version of Tier 3 rule to use : 1=original , 2=Neil's
+	Tier3_time_id,   // time period for calc Ccurr : 1=4 years, 2=no ages selected
+	Tier3_maxage_id, // maximum age for Tier 3
+	T1_steep_phase_id,  // = n if want T1 to estimate steepness in phase n, else -n
+	Tier3_M_id,         // M input for tier 3
+	Tier3_S25_id,       // length at 25% selectivity by fleet - input for tier 3
+	Tier3_S50_id,       // length at 50% selectivity by fleet - input for tier 3
+	Tier3_S95_id,       // length at 95% selectivity by fleet - calculated from S25 and S50
+	Tier3_F_id,         // starting estimate of F for tier 3
+	Tier3_h_id,         // steepness input for Tier 3
+	Tier3_a_id,         // a of length-wt relationship, input for Tier 3
+	Tier3_b_id,         // b of length-wt relationship, input for Tier 3
+	Tier3_matlen_id,    // knife-edge length at maturity, input for Tier 3
+	Tier3_maxF_id,      // max F to use in Fref calcs (2 for flathead, 4 for whiting)
+	Tier4_type_id,      // 1= original Tier 4, 2= new Tier 4
+	Tier4_avtime_id,    // time period for calc Ccurr : 1 = 4 years, 2 = same as years for CPUE target
+	Tier4_CPUEyrmin_id, // year in which to start averaging CPUE target
+	Tier4_CPUEyrmax_id, // no years over which to calc CPUE target
+	Tier4_m_id,         // average CPUE over last m years
+	Tier4_alpha_id,     // alpha value for use in Tier 4 calculations
+	Tier5_length_id,    // ref. length of full selection  for avlen method
+	Tier5_S50_id,       // length of knife-edge sel (50% sel) for avlen method
+	Tier5_cv_id,        // cv of length-at-age used in Avlen assessment
+	Tier5_type_id,      // 1= Surplus production, 2= av length
+	Tier5_flt_id,       // which fleet's CPUE to use in SP model
+	Tier5_reg_id,       // which region's CPUE to use in SP model
+	Tier5_p_id,         // asymmetry parameter for surplus production model
+	Nfint_id,           // no of Fs to do YPR
+	PostRule_id,        // use post-assessment rule 1 or 2 or not
+	MinCyr_id, MaxCyr_id, // years over which to calculate catch average
+	Ncage_id,           // actual no of years catch-at-age in CCsel (used to pass info to EquilF_Funk)
+
+	//Init_S50_id,      // global used to pass information to minimisation routine in Tier 3 calculations
+	CPUEmult_id,        // CPUE change multiplier in post-assess rule
+	MaxChange_id,       // maximum change of TAC allowed from post-assess rule
+	F20_id,             // F20 calculated for Tier 3 rule
+	F40_id,             // F40 calculated for Tier 3 rule
+	F48_id,             // F48 calculated for Tier 3 rule
+	//F20_phd_id,
+	//F40_phd_id,
+	//F48_phd_id,
+
+	// evaluation
+	assess_sigma_id,
+
+	// estimated values at each assessment
+	RBCest_id,
+	RBC_old_id,
+	EstB0_id,
+	EstBcurr_id,
+	EstDepletion_id,
+
+	// TAC after various rules applied
+	TACest_id,
+	TAC_old_id,
+	TACdisc_id,
+	TACpost_id,
+
+	//  for tier 4 log file
+	est_discard_rate_id,
+	Cmult_id,
+	CCcur_id,
+	Fcurr_id,
+	True_F_id,
+	True_F48_id,
+	MaxConvergCrit_id,  // maximum convergence criterion
+	SigmaTAC_id,        // over-dispersion in TAC allocation
+	AssessFail_id,      // flag if assessment fails
+	Hsteep_id,	     // recruitment steepness
+	Agesel_Pattern,  // age selectivity pattern (for SS control file)
+	AgeSel25_id,     // age at 25%  selectivity
+	AgeSel50_id,     // age at 50%  selectivity
+	AgeSel95_id,     // age at 95 % selectivity
+	AssessFreq_id,   // perform an assessment every AssessFreq years
+	CCsel_years_id,  // number of years of catch-at-age data to use in CCsel method
+	MG_offset_id,    // mortality-growth parameter offset option
+	RecDevBack_id,   // number of years back from current for estimating rec devs (age of recruit)
+	Regime_shift_assess_id,   // =1 if want to use regime shift in tier 1 assess, else 0
+
+	// size parameters
+	Nsex_samp_id,   // =1 if want to combine sexes in age and length samples
+	MaxAge_id,		// maximum age
+	AccumAge_id,    // accumulator age used in SS
+	HistYrMin_id,	// first year of historic data
+	HistYrMax_id,	// last year of historic data
+	Nypast_id,		// number of historic years
+	Nyfuture_id,    // number of future years
+	Nyears_id,      // total number of years
+	MaxYr_id,       // last year (history + future projection)
+	Nlen_id,        // number of length bins
+	Lbin_id,        // size of length bin (cm)
+
+	// SS3 Biological parameters
+	LAdirect_id,    // flag showing whether length at age input directly (1) or not (0)
+	SLAdirect_id,   // flag showing if std dev of length at age input directly (1) or not (0)
+	WAdirect_id,     // flag showing if weight at age input directly (1) or not (0)
+
+	// recruitment parameters
+	RecDevStdev_id,    // std dev of historic rec devs
+	SigmaR1_id,        // std dev recruitment 1 in past
+	SigmaR2_id,        // std dev recruitment 2
+	SigmaR_future_id,  // sigmaR for future rec
+	PSigmaR1_id,       // probability of normal recruitment
+	Regime_year_id,    // start year for regime shift
+	RecDevMinYr_id,    // first year of rec devs
+	RecDevMaxYr_id,    // last year of rec devs
+	RecDevFlag_id      // flag indicating whether historic rec devs read in (1) or not (0)
+
+} RBC_SPECIES_PARAMS;
+
+typedef struct {
+
+	// SS3 Assessment model structure
+	int **Ia;         		    /* Allocation of fleets to regions */
+
+    double *Future_catchprop;   /* Proportion of catch in each region in future */
+	double **Lambda0;           /* Fraction of recruitment for stock j in region r in initial year */
+	double *LenBin;     	    /* Length bin boundaries (lower bounds, plus upper bound of top bin) */
+	//double *Lengths;    		/* Mid-point of length bins */
+
+	// SS3 Biological parameters
+	double **CvLA0;          /* CV of length-at-age by stock and sex for age 0 */
+	double **CvLAmax;        /* CV of length-at-age by stock and sex for max age */
+	double ***Fecund;        /* Fecundity at age by stock and years */
+	double ****MeanLenAge;   /* Mean length-at-age by stock sex age years */
+	double ****MeanWtAge;    /* Mean weight-at-age */
+	double ****MidWtAge;     /* Mean weight-at-age  (mid-year) */
+	double ***Mzero;         /* Initial natural mortality by stock,sex and age */
+	double *****Mnat; 		 /* Natural mortality by stock, region, sex, age, years */
+	double ****MoveProb;     /* Max average probability of moving from region to region by stock and sex - T in Sally's code */
+	double ***Movrate;       /* Relative age-specific movement rate by stock and sex */
+	double ****SigmaLenAge;  /* Stdev of length-at-age by stock sex age years */
+	double ***VBLinf;        /* Von Bert Linfinity by stock and sex and years */
+	double ***VBk;           /* Von B k by stock and sex and years */
+	double ***VBt0;          /* Von B t0 by stock and sex and years */
+	double **Wtlen_a;        /* Weight-length relationship coefficient by stock and sex */
+	double **Wtlen_b;        /* Weight-length relationship exponent by stock and sex */
+	double ***WtLen;         /* Weight at length */
+	//double ****Xsa;        /* Movement probabilities from region to region by sex and age */
+	double *****Xmove;       /* Movement probabilities from region to region by stock, sex and age */
+
+	double VarDevMovProb;    /* Variance of deviations in movement probability */
+
+	// Exploitation-related quantities
+	double ***Calc_catch;   /* Model-derived retained catch using age exploitation rates */
+	double ***CatchData;   /* Catches data feed to/from SS3 - retained catches by fleet, region, and
+	                        year including sum over regions - called Catches in Sally's code */
+	double ****DiscData;   /* Discard data feed to/from SS3 - discarded catches by region, fleet and year
+							(in Sally's code: entry 0 of fourth dimension was called Discard
+							                  entry 1 of fourth dimension was called DiscData) */
+	double ***RetCatch; /* Model-derived retained catches by region, fleet and year */
+	double ***TotCatch; /* Total catches by region, fleet and year */
+	double *****Uage;       /* Exploitation rate on fish of stock j, sex s and age a in region r in year y */
+	double ***Ufleet;       /* Exploitation rate on fish by fleet, region and time */
+
+	double TotHistCatch;  /* Historic catch over all years */
+	double TotAltCatch;   /* Alternative historic catch over all years (for tuning to low depletion) */
+
+	// Selectivity
+	double *CorSel;         /* Length bin correlation for selectivity */
+	double ***CorDevSel;    /* Correlation matrix among length bins of annual deviations */
+	double ***DevSel;       /* Deviations in logit of selectivity by fleet and time */
+	double *****FracLen;    /* Fraction of fish in length bins by stock, sex, age and time */
+	double *HiLenBin;       /* Upper lengths of length bins */
+	double *LoLenBin;       /* Lower lengths of length bins */
+	double *****SelAge;     /* Sex- and age-specific selectivity pattern for fleet f on stock j */
+	double ***SelLen;       /* Selectivity at length by fleet and time */
+	double *VarDevSel;      /* Std dev of random walk for selectivity */
+
+	// Retention
+	double *****AgeRetain;  /* Fraction of fish of each sex retained by age for each fleet,stock and year */
+	double *DiscardType;    /* For each fleet, type of discards (and no of gammas) : 1 = market-based, 2 = size-based, 3 = both */
+	double ***LenRetain;    /* Fraction of fish retained by length for each fleet and year */
+	double *RetGamma;       /* Retention parameters (up to 3) by fleet and year */
+
+	// Recruitment
+	int **HaveRecDev;    	/* Flag if have recruitment dev this year (1=y,0=n) */
+	int **Transition;  		/* Rec dev transition matrix for blue grenadier */
+	int *TransCol;    		/* Transition matrix column sums */
+
+	double **CorRecDevs;    /* Correlation of rec resids among regions */
+	double ***FracRec;      /* Expected fraction of age0's by stock assigned to regions through time */
+	double *Hsteep;         /* Steepness */
+	double ***Recruits;     /* No of recuits by stock, area and time */
+	double **RecDevs;       /* Recruitment deviations by region and time */
+	double *R0;             /* Unfished recruitment by stock */
+	double *Rshift;         /* Equilibrium recruitment at regime shift */
+	double *SigmaR;         /* sigmaR at time t */
+	//double *SB0;          /* Pre-exploitation spawning biomass - commented out by Sally */
+	double ***VarRecDevs;   /* Variance-covariance matrix of the recruitment devs */
+
+	// Temporary globals for passing information
+	int GrangerI;
+	int Sim;
+
+	double **GrangerM;
+
+	// Derived quantities
+	double *****Num;         /* Number of animals stock j, sex s, age a, region r */
+	double ***RetVulBio;     /* Retainable vulnerable biomass by fleet,region,time */
+	double ******RetVulBio_byall;  /* Retainable vulnerable biomass by stock, region, fleet, sex, age, time */
+	double **SBioZero_shift; /* SB0 for regime shift by stock and region */
+	double **SBioZero;       /* Pre-fishery spawning biomass by stock and region */
+	double ***SpawnBio;      /* Spawning biomass by stock, region, time */
+	double ***VulBio;        /* Vulnerable biomass by fleet, region, time */
+
+	// Data generation
+	int *AgeFuture;          /* Flag for  future age  data (retained, whole, discard) */
+	int *AgeN;               /* Sample size of age comps  (retained, whole, discard) */
+	int **AgeYears;          /* Flags which years for which to generate age comps (retained, whole, discard) */
+	int ***AgeFltYr;         /* Flags AF years, fleets in past (r,w,d) */
+	int *CPUEfuture;         /* Flag for future CPUE by fleet */
+	int ***CPUEyears;        /* Flags which years (by fleet, region) for which to generate cpue */
+	int *DiscFuture;	     /* Flag for future discard by fleet */
+	int **DiscYears;         /* Flags which years (by fleet) for which to generate discards to feed to/from SS3 */
+	int *LengthFuture;       /* Flag for future length data (retained, whole, discard) */
+	int *LengthN;            /* Sample size of length comps  (retained, whole, discard) */
+	int **LengthYears;       /* flags which years for which to generate length comps (retained, whole, discard) */
+	int ***LengthFltYr;      /* Flags LF years, fleets in past (r,w,d) */
+
+	int *****LenComp;        /* Generated length composition data */
+	int *****AgeComp;        /* Generated age composition data */
+	int ****LFss;            /* Sample sizes for each length frequency (LF) */
+	int ****AFss;            /* Sample sizes for each age frequency */
+
+	double *CPUEcv;          /* CPUE CV by fleet */
+	double *CPUEqmu;         /* CPUE average catchability by fleet */
+	double *CPUEpow;         /* CPUE power parameter by fleet */
+	double *CPUEvar;         /* CPUE variance in random walk */
+	double *CPUEcorr;        /* CPUE temporal correlation in cpue random walk */
+	double ***CPUEQdevs;     /* Rate of change in q by fleet, region and year */
+	double ***CPUEq;         /* Generated catchability by fleet, region and year */
+	double ***CPUEgen;       /* Generated CPUE series by fleet and year */
+	double *DiscCV;          /* Discard cv by fleet */
+
+	// Assessment specifications
+	int CurrentYear;         /* Current year needed for SP model minimisation */
+	int Warnings;            /* Number of warnings */
+
+	char *SSDirName;         /* Directory name for where to write SS files */
+
+	double *Ageing_error;     /* Aging error matrix. dimensions 0..AccumAge (SS data file) */
+	double *Mortality;        /* M for SS control file */
+	double **Obsageprop;      /* Global used to pass information to minimisation routine in Tier 3 calculations */
+	double *Start_SelInflect; /* Starting values of selectivity parameters for SS control file */
+	double *Start_SelWidth;   /* Starting values of selectivity parameters for SS control file */
+	double *Start_RetInflect; /* Starting values of retention parameters for SS control file */
+	double *Start_RetSlope;   /* Starting values of retention parameters for SS control file */
+	double *Tier3_Linf;       /* Linf input for tier 3 (from table 1 in Neil's tier 3 document) */
+	double *Tier3_k;          /* k input for tier 3 */
+	double *Tier3_t0;         /* t0 input for tier 3 */
+	double *Tier5_Bstart;     /* Initial B for surplus production model */
+	double *Tier5_r;          /* Initial r (and bounds) for surplus production model */
+	double *Tier5_K;          /* Initial K (B0) for surplus production model */
+	double *T5_removal;       /* Total removals by year */
+	double *T5_Fval;          /* Fvals for Tier 5 avlen method */
+	double *T5_Avlen_atF;     /* Average length at F for Tier 5 avlen method */
+	double *TAC_mult; 		  /* Multiplier on the TAC - vector over future years */
+	double *Varadj_CPUE;      /* Variance adjustment for CPUE (SS control file) */
+	double *Varadj_discard;   /* Variance adjustment for discards (SS control file) */
+	double *Varadj_length;    /* Variance adjustment for length (SS control file) */
+	double *Varadj_age;       /* Variance adjustment for age (SS control file) */
+
+	// HSF implementation
+	double **Xi;              /* TAC allocation parameter xi by fleet and region */
+	double **Psi;             /* TAC allocation parameter psi by fleet and region */
+	double **Zeta;            /* TAC allocation parameter zeta by fleet and region */
+
+} RBCarrays;
+
+typedef struct {
+
+	double **RBCspeciesParam;
+	RBCarrays *RBCspeciesArray;
+
+	int UseSS;	      /* Flag indicating whether using SS for Tier 1 (1) or if using perfect info + error (0) */
+	int Tier3_Fcalc;  /* Type of tier3 F calculation to use: 1 = catch-curve, 2 = ASPM, 3 = true F */
+	int PostRule;     /* Which post assessment rule to use use post-assessment - whether to use rule 1 or 2 (1) or not (0) */
+	int min_TACchange;
+	int Use_TAC_mult; /* If want TAC multiplier (1) or not (0) */
+	int Nsims;	      /* Number of simulations */
+
+	// SS3 assessment random number seeds
+	int Iseedz;   /* Seed for operating model selectivity */
+	int Iseedx;   /* Seed for sigmaRs */
+	int Iseedy;   /* Seed for fake Tier 1 */
+	int SaveIseedx;   /* Save seeds at start of each sim in case want to reproduce for debugging */
+	int SaveIseedz;
+
+	double CPUEmult;
+	double num_avg_year;
+	double Tier1_cv;  /* CV to use on true depletion if not using SS */
+
+	int RetDirect;    /* =1 if retention at length read directly, else 0 - TODO: does this need to be a species level parameter? */
+
+} RBCstructure;
 
 /*******************************************************************//**
  The fisheries information structure - kept separate from FstatInfo and
@@ -3265,6 +3589,10 @@ typedef struct {
 	int K_num_tot_sp; /**< Total number of groups in the model with no juvenile invertebrates */
 	int K_num_vert_sp; /**< Total number of vertebrate groups in the model */
 	int K_num_stocks_per_sp; /**< Maximum number of stocks per vertebrate group in the model */
+
+	int K_num_sexes;  /**< Number of sexes covered - TODO: Need to generalise
+							code because at present effectively assumes 1 sex */
+
 	// invertebrates like cephalopods and prawns */
 	int K_num_physiochem; /**<Total number of physiochemical properties */
 	int K_num_homerange; /**< Total number of home ranges */
@@ -3652,9 +3980,8 @@ typedef struct {
 	double ****BiTACamt; /* Array of bimonthly total allowable catch levels */
 	double ****BiTAC_sp; /* Regional bimonthly total allowable catch levels for each species - US-like system */
 	double **TAC_trigger; /* Array of switches showing if TAC-based closures have been triggered */
-	double **TempCPUE; /* CPUE for use in conditioning fisheries effort allocation
+	double **TempCPUE; /* CPUE for use in conditioning fisheries effort allocation and targeting of trips */
 
-	 and targeting of trips */
 	double *TotCumRecCatch; /**< Total cumulative recreational catch over the entire region (or stock) */
 	double **TotOldCumCatch;  /**< Total cumulative catch over the entire region (or stock) for previous year(s) */
 
@@ -3671,10 +3998,8 @@ typedef struct {
 	double *totfishpop; /**< Current per species biomasses */
 	double **totagepop; /**< Current per age group per species biomasses */
 
-	double *totOldEffort; /**< Array of previous effort levels (for use when
-	 buffering effort changes) */
-	double *totNewEffort; /**< Array of near future effort levels (for use
-	 when buffering effort changes) */
+	double *totOldEffort; /**< Array of previous effort levels (for use when buffering effort changes) */
+	double *totNewEffort; /**< Array of near future effort levels (for use when buffering effort changes) */
 
 	double *DAScalc; /**<Array for calculation new days-at-sea */
 
@@ -3711,15 +4036,7 @@ typedef struct {
 	int OldCatchReset;		  /* Whether need to reset the OldCatchSum and TotOldCumCatch arrays */
 
 	/* Parameters for tiered assessments - for catch-cost-risk analyses */
-	int AssessFail;
-	int UseSS;
-	int Tier3_Fcalc;
-	int PostRule;
-	int min_TACchange;
-	int Use_TAC_mult;
-
-	double CPUEmult;
-	double num_avg_year;
+	RBCstructure RBCestimation;
 	/**/
 
 	double highgrade_thresh; /**< High grading catch composition threshold (if age class typically

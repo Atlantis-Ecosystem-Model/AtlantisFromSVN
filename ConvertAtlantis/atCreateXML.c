@@ -1331,7 +1331,6 @@ xmlNodePtr Create_Species_Spawn_ParamXML(MSEBoxModel *bm, char *fileName, FILE *
 			/* Does this match the regular expresion given? */
 			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
 
-				/* Assume all the values are adult unless a 'j' is found*/
 				/* Get the speciesName. */
 				switch (paramID) {
 				case Time_Spawn_id:
@@ -1353,7 +1352,7 @@ xmlNodePtr Create_Species_Spawn_ParamXML(MSEBoxModel *bm, char *fileName, FILE *
 							spawnSpeciesParamStructArray[index].tag, fileName);
 				}
 
-				/* if this is a juv value and its not an age structured group ignore the value */
+				/* if this is not an age structured group ignore the value */
 				if(FunctGroupArray[speciesIndex].groupAgeType == BIOMASS){
 					continue;
 				}
@@ -1391,9 +1390,12 @@ xmlNodePtr Create_Species_Spawn_ParamXML(MSEBoxModel *bm, char *fileName, FILE *
 						quit("ERROR: Value for parameter %s in input file %s is not valid %s\n", spawnSpeciesParamStructArray[index].tag, fileName, buf);
 					fp(bm, fileName, newNode, varStr, buf);
 				} else {
+
 					/* Get the next token. */
+					nspawn = 0;
 					valuestr = strtok(NULL, seps);
 					Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[speciesIndex].groupCode, valuestr);
+					guildCheck[speciesIndex][nspawn] = TRUE;
 				}
 			}
 		}
