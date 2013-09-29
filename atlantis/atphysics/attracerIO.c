@@ -268,7 +268,7 @@ void readBMTracerInfo(int fid, MSEBoxModel *bm) {
 		ncattget(fid, idlist[i], "units", bm->tinfo[i].units);
 
 		if (verbose > 2)
-			fprintf(stderr, "readBMTracerInfo: reading long_name\n");
+			fprintf(stderr, "readBMTracerInfo: reading long_name for %s\n", bm->tinfo[i].name);
 		ncattget(fid, idlist[i], "long_name", bm->tinfo[i].long_name);
 
 		/* Dtype */

@@ -2833,6 +2833,7 @@ static void Read_Mortality_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KLYS_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, mS_T15_id);
+
 	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, mL_T15_id);
 	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, mQ_T15_id);
 
@@ -3154,9 +3155,9 @@ static void Read_Reproduction_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr
 		FunctGroupArray[sp].speciesParams[AgeClassSize_id] = FunctGroupArray[sp].ageClassSize;
 	}
 
-	Read_Spawn_Species_Param_Values(bm, fileName, attributeGroupNode, Time_Age_id);
 	if(bm->containsMCPYr){
-		Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, Time_Age_id);
+		//Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, Time_Age_id); //No longer read in separately per age cohort
+		Read_Spawn_Species_Param_Values(bm, fileName, attributeGroupNode, Time_Age_id); // Read in as a vector instead
 	}
 
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, age_mat_id);
