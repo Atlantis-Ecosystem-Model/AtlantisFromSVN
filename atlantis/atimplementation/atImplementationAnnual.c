@@ -425,10 +425,11 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 										for (n = 0; n < FunctGroupArray[guild].numCohorts; n++) {
 											pid = FunctGroupArray[guild].totNTracers[n];
 											/* Calculate the biomass of this group in this cell */
-											if (FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] > 0)
+											if (FunctGroupArray[guild].habitatType == EPIFAUNA){
 												biomass = bm->boxes[ij].epi[pid] * bm->boxes[ij].area;
-											else
+											}else{
 												biomass = 0.0;
+											}
 
 											bm->initreg_prop[guild][nreg] += biomass;
 
@@ -436,6 +437,7 @@ void Apply_Annual_Fisheries_Mgmt(MSEBoxModel *bm, FILE *llogfp) {
 										break;
 									}
 								}
+								//abort();
 							}
 						}
 
