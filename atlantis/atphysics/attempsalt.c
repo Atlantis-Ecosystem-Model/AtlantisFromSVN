@@ -187,6 +187,9 @@ void tempsalt_init(MSEBoxModel *bm) {
 	if (bm->use_tempfiles) {
 		get_property(bm, &(bm->tempinput));
 	}
+	if (bm->use_saltfiles) {
+		get_property(bm, &(bm->saltinput));
+	}
 
 	if (bm->use_forceTracers) {
 		for (tracerIndex = 0; tracerIndex < bm->numForceTracers; tracerIndex++) {
