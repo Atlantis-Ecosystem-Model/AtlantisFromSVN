@@ -142,3 +142,5 @@ double Util_XML_Get_Species_Node_Value(xmlNodePtr parent, int paramID, int guild
 extern SpeciesParamStruct speciesParamStructArray[tot_prms];
 extern SpeciesParamStruct cohortSpeciesParamStructArray[cohortDepParams];
 
+int Util_Check_NetCDF_Size(MSEBoxModel *bm, int fid, int *dump, char *fileName, int *index, int type);
+
