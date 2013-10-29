@@ -330,6 +330,12 @@ int _finite(double v);
 #define MAX_LOG_FILE_SIZE 1.024e5
 #endif
 
+#ifdef SMALL_NETCDF_FILES
+#define MAX_NETCDF_FILE_SIZE  1.024e7
+#else
+#define MAX_NETCDF_FILE_SIZE  1.024e12
+#endif
+
 #define TRUE		1
 #define FALSE		0
 #define INT_NAN -123456
@@ -1023,6 +1029,7 @@ typedef enum{
 #define debug_mum 25		// debug growth scalar
 #define debug_FSPB 26		// debug FSPB additions
 #define debug_atomic 27
+#define debug_external_scaling 28
 
 /***************************************************************************************************
  For Fisheries
@@ -2753,6 +2760,84 @@ typedef struct {
 } PhyPropertyData;
 
 
+typedef enum{
+	MORT_INDEX_ID,
+	GROWTH_INDEX_ID,
+	RECRUITMENT_INDEX_ID,
+	NUM_BIOLOGY_SCALAR
+} BIOLOGY_SCALAR;
+
+typedef struct {
+	/**@name
+	 * Input file management
+	 */
+	/*@{*/
+	int nFiles;
+	char fname[BMSLEN]; /**< File names */
+	char **variableName;
+	/*@}*/
+
+	/**@name
+	 * Time variables
+	 */
+	/*@{*/
+	double t; /**< Time */
+	char t_units[BMSLEN]; /**< Time units */
+	double dt; /**< Time step */
+	double tleft; /**< Time left in this time step.*/
+	/*@}*/
+
+	/**@name
+	 * Data buffers - these hold data for possibly several time steps
+	 */
+	/*@{*/
+	double *tbuf; /**< Buffer for time values */
+	double ****valuebuf; /**< Buffer for cell exchange data */
+
+	/*@}*/
+
+	/**@name
+	 * Info used for accessing buffers
+	 */
+	/*@{*/
+	long nbuf; /**< Number of time steps in buffers */
+	long bufstart; /**< First time step in buffers */
+	long bufend; /**< Last time step in buffers */
+	long nextrec; /**< Next record to be used */
+	/*@}*/
+
+	/**@name
+	 * Info about input file
+	 */
+	/*@{*/
+	int fid; /**< netCDF id for input file */
+	int t_did; /**< t dimension id for input file */
+	int b_did; /**< b dimension id for input file */
+	int z_did; /**< z dimension id for input file */
+
+	int nvariables; /** The number of variables in the netcdf file */
+	int *prop_vid; /**< property variable id */
+	int t_vid; /**< time variable id */
+	long nstep; /**< Number of time steps in file */
+	/*@}*/
+
+	/**@name
+	 * Pointers to input data for 1 time step - these
+	 * will be set to point to data for one time step
+	 * contained in the input buffers above
+	 */
+	/*@{*/
+	double ***dataBuffer; /**< Buffer for data */
+	double *timeDataBuffer;
+
+	int currentTimeIndex;
+
+	int ***Species_Cohort_Lookup;
+
+/*@}*/
+
+} EcologyScalarData;
+
 /*******************************************************************//**
  The Box Model structure
  *********************************************************************/
@@ -2803,6 +2888,13 @@ typedef struct {
 	int ncOsumfid; /**< netCDF id for summary output file */
 	int ncOpcfid; /**< nonetCDF id for growth/consumption output file */
 	int ncOdetfishfid; /**< netCDF id for detailed fisheries output file */
+
+	int ncOfIndex; /**< File index for the general output file */
+	int ncOfishIndex; /**< File index for the fisheries output file */
+	int ncOsumIndex; /**< File index for the summary output file */
+	int ncOpcIndex; /**< File index for the growth/consumption output file */
+	int ncOdetfishIndex; /**< File index for the detailed fisheries output file */
+
 	char runprmIfname[BMSLEN]; /**< run parameter file */
 	char physprmIfname[BMSLEN]; /**< physics parameter file */
 	char bioprmIfname[BMSLEN]; /**< biology parameter file */
@@ -3332,6 +3424,12 @@ typedef struct {
 	/*@}*/
 
 	double temp_influence; /** Temperature correction for recruitment  */
+
+	/**
+	 * Data for external biology forcing.
+	 */
+	int use_external_scaling;
+	EcologyScalarData *externalBiologyInput;
 
 	/**@name
 	 * Eddy influence

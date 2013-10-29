@@ -110,6 +110,10 @@
 
  21-04-2012 Beth Fulton
  Added overwintering and encystmewnt
+
+ 25-10-2013 Bec Gorton
+ Added support for external scaling values from netcdf file.
+
  *********************************************************************/
 
 #include <stdio.h>
@@ -159,6 +163,7 @@
 
 static void set_up_vvdistrib(MSEBoxModel *bm);
 static void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm);
+static void checknetCDFFiles(MSEBoxModel *bm);
 
 FILE *logfp;
 FILE *haltfp;
@@ -440,6 +445,9 @@ int runNextTimeStep(MSEBoxModel *bm){
 		fclose(haltfp);
 
 	logfp = checkLogFileSize(logfp, bm);
+	/* Only check netcdf file size every 5 days */
+	if(bm->TofY % 5 == 0)
+		checknetCDFFiles(bm);
 	return halt;
 }
 /****************************************************************************
@@ -1184,6 +1192,9 @@ void setupMSEBoxModel(int argc, char *argv[], MSEBoxModel *bm) {
 		}
 		bm->ncOdetfishfid = fid5;
 		ncopts = NC_VERBOSE | NC_FATAL;
+	}else{
+		bm->ncOdetfishfid = -1;
+		bm->ncOfishfid = -1;
 	}
 
 	/* Open the summary output file */
@@ -1648,6 +1659,25 @@ FILE *checkLogFileSize(FILE *llogfp, MSEBoxModel *bm) {
 	}
 	bm->logFile = llogfp;
 	return llogfp;
+}
+
+void checknetCDFFiles(MSEBoxModel *bm) {
+
+	ncopts = NC_CLOBBER;
+
+	if(bm->t == 0){
+		bm->ncOfIndex = 0;
+		bm->ncOfishIndex = 0;
+		bm->ncOsumIndex = 0;
+		bm->ncOpcIndex = 0;
+		bm->ncOdetfishIndex = 0;
+	}
+
+	bm->ncOfid = Util_Check_NetCDF_Size(bm, bm->ncOfid, &bm->ncOfdump, bm->ncOfname, &bm->ncOfIndex, 0);
+	bm->ncOfishfid = Util_Check_NetCDF_Size(bm, bm->ncOfishfid, &bm->ncOfishdump, bm->ncOFishfname, &bm->ncOfishIndex, 1);
+	bm->ncOsumfid = Util_Check_NetCDF_Size(bm, bm->ncOsumfid, &bm->ncOsumdump, bm->ncOSumfname, &bm->ncOsumIndex, -1);
+	bm->ncOpcfid = Util_Check_NetCDF_Size(bm, bm->ncOpcfid, &bm->ncOpcdump, bm->ncOPCfname, &bm->ncOpcIndex, 2);
+	bm->ncOdetfishfid = Util_Check_NetCDF_Size(bm, bm->ncOdetfishfid, &bm->ncOdetfishdump, bm->ncODetFishfname, &bm->ncOdetfishIndex, 3);
 }
 
 /**
