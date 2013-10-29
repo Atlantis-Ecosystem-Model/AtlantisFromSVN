@@ -813,8 +813,8 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 		double bact_DR, double sedbact_DL, double sedbact_DR, double PB_scale, double BB_scale, double mL_other, double FDL_SP, double DL, double DR,
 		double DLsed, double DRsed, double **spGRAZEinfo) {
 
-	double SPmort, SPmortNH, SPgrazePB, SPgrazeBB, SPgrazeDR, SPgrazeDL, SPprodnDET;
-	double mL_SP = FunctGroupArray[guild].cohortSpeciesParams[cohort][mL_id] + mL_other;
+	double SPmort, SPmortNH, SPgrazePB, SPgrazeBB, SPgrazeDR, SPgrazeDL, SPprodnDET, growth_scalar;
+	double mL_SP = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort) + mL_other;
 	double mQ_SP = FunctGroupArray[guild].cohortSpeciesParams[cohort][mQ_id];
 	double mE_SP = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
 	double FDM_SP = FunctGroupArray[guild].speciesParams[FDMort_id];
@@ -824,7 +824,6 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 	double cyst_growth = 0.0;
 	double cyst_transfer = 0.0;
 	double dummy = MAXDOUBLE;
-
 	char code[100];
 	int habitat;
 
@@ -896,7 +895,11 @@ void Invert_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp,
 
 	/* Growth */
 	FunctGroupArray[guild].grazing[cohort] = FunctGroupArray[guild].GrazeLive[cohort] + SPgrazeDR + SPgrazeDL;
-	FunctGroupArray[guild].growth[cohort] = E_SP * FunctGroupArray[guild].GrazeLive[cohort] + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth;
+
+	/* Apply any scalars to growth at this stage now */
+	growth_scalar = Ecology_Get_Growth_Scalar(bm, guild, cohort);
+	FunctGroupArray[guild].growth[cohort] = growth_scalar * (E_SP * FunctGroupArray[guild].GrazeLive[cohort] + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL + cyst_growth);
+
 
 
 	/**
@@ -1006,10 +1009,12 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 		double *spUptakeSi, double *spUptakeFe, double *spUptakeP,  double *spUptakeC, double *sphN) {
 
 	double hN_sp, hI_sp, sp_grow, scale_uptake, uptakeNH, uptakeNO, uptakeSi, uptakeFe, uptakeP = 0, uptakeC = 0;
-	double mL_sp = FunctGroupArray[sp_id].cohortSpeciesParams[0][mL_id] + mL_other;
+	double mL_sp = Ecology_Get_Linear_Mortality(bm, sp_id, 0, 0) + mL_other;
 	double mE_sp = FunctGroupArray[sp_id].cohortSpeciesParams[0][mE_id];
 	double cyst_transfer = 0.0;
 	double prop_daylight;
+	double growth_scalar;
+
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
 		fprintf(
@@ -1043,6 +1048,10 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 		sp_grow = sp_biom * mum * hN_sp * hI_sp * eddy_strength * bm->eddy_scale
 				* min(1.0,max(0.0,(1.0 - sp_biom / (SPmax * area_hab + small_num))));
 	}
+
+	/* Apply any scalars to growth at this stage now */
+	growth_scalar = Ecology_Get_Growth_Scalar(bm, sp_id, 0);
+	sp_grow = sp_grow * growth_scalar;
 
 	/* Check for encystment
 	 *
@@ -1441,7 +1450,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
 	int cohort;
 	double *tracerArray;
 	double *localWCTracers = getTracerArray(boxLayerInfo, WC);
-	double areaScalar;
+	double areaScalar, recruitment_scalar;
 
 	/* Local biomass values */
 	CHLa = localWCTracers[Chl_a_i];
@@ -1644,6 +1653,14 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
 
 					if (temp_sensitive_sp)
 						spawned_biomass *= FunctGroupArray[sp].Tcorr;
+
+					/* Recruitment scaling due to external files - added for Cam for the GOC model */
+					recruitment_scalar = Ecology_Get_Recruitment_Scalar(bm, sp);
+					if (bm->debug == debug_external_scaling && (bm->which_check == sp)) {
+						fprintf(bm->logFile, "Time: %e, External recruitment scaling of group %s in box %d:%d. Scaling - %e. Spawning numbers before scaling = %e, after = %e\n",
+								bm->dayt, FunctGroupArray[sp].groupCode, bm->current_box, bm->current_layer, recruitment_scalar, spawned_biomass, spawned_biomass * recruitment_scalar );
+					}
+					spawned_biomass *= recruitment_scalar;
 
 					/* Update yoy sum */
 					tot_yoy[sp][0] += spawned_biomass;

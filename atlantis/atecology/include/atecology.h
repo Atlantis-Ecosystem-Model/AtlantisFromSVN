@@ -366,3 +366,5 @@ double  Get_Biomass_Correction(MSEBoxModel *bm, int sp, HABITAT_TYPES habitatTyp
 double *getTracerArray(BoxLayerValues *boxLayerInfo, int habitatType) ;
 void 	Check_Layer_Initial_Biomass(MSEBoxModel *bm);
 
+double Ecology_Get_Growth_Scalar(MSEBoxModel *bm, int sp, int cohort);
+double Ecology_Get_Recruitment_Scalar(MSEBoxModel *bm, int sp);

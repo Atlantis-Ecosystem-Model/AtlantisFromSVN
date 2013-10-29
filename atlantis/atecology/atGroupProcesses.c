@@ -457,7 +457,8 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
 					/*Phytoplankton suffer natural mortality in the sediment */
 					FunctGroupArray[guild].growth[cohort] = 0;
 
-					mL_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mL_id];
+					mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
+
 					/* Not sure that we will need this but will include it for completeness */
 					mE_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
 
@@ -866,11 +867,11 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 	double *tracerArray;
 	int sp, predcase_sp, inv_feed_while_spawn = 1, inv_spawn_now = 0, hab;
 	double inv_mat_pcnt = 0.0; // As want all to spawn as included in growth for invertebrate pools
-	double mL_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mL_id];
+	double mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
 	double mE_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
 	double uptakeNO, uptakeSi, uptakeFe, hN, uptakeP, uptakeC;
 	double biomass_correction = 0.0;
-	double PRatio, P, CRatio, C;
+	double PRatio, P, CRatio, C, growth_scalar;
 
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id])) {
 
@@ -937,7 +938,10 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 			 (as that's where the extra nutrient is coming from) and then grazing sets the
 			 addition growth.*/
 			DFphagotroph = min(FunctGroupArray[guild].GrazeLive[cohort], FunctGroupArray[guild].maxPhagotrophy);
-			FunctGroupArray[guild].growth[cohort] += FunctGroupArray[guild].speciesParams[E1_id] * DFphagotroph;
+
+			/* Apply any scalars to growth */
+			growth_scalar = Ecology_Get_Growth_Scalar(bm, guild, cohort);
+			FunctGroupArray[guild].growth[cohort] += growth_scalar * (FunctGroupArray[guild].speciesParams[E1_id] * DFphagotroph);
 
 			/* Scale grazing to match what is actually required if could graze more than
 			 is needed to match potential nutrient non-limited phototrophic growth */
@@ -1059,8 +1063,8 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
  */
 int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	double *tracerArray;
-	double NH, PB, DL, DR, O2, hO_SP, potential_PB;
-	double mL_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mL_id];
+	double NH, PB, DL, DR, O2, hO_SP, potential_PB, growth_scalar;
+	double mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
 	double mE_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
 
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id])) {
@@ -1093,6 +1097,9 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 									+ XPB_DR * DR + small_num))), k_PB);
 		}
 
+		/* Apply any scalars to growth */
+		growth_scalar = Ecology_Get_Growth_Scalar(bm, guild, cohort);
+		potential_PB = potential_PB * growth_scalar;
 		FunctGroupArray[guild].growth[cohort] = max(0.0, potential_PB);
 
 		FunctGroupArray[guild].uptakeDL = FunctGroupArray[guild].growth[cohort] * boxLayerInfo->PB_DL / (PB
@@ -1178,12 +1185,12 @@ int Pelagic_Bacteria_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
  *
  */
 int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	double mL_sp, mE_sp, biomass, hO_SP, BB_DL, BB_DR, potential_BB, DL, DR, O2;
+	double mL_sp, mE_sp, biomass, hO_SP, BB_DL, BB_DR, potential_BB, DL, DR, O2, growth_scalar;
 	double *tracerArray = getTracerArray(boxLayerInfo, habitatType);
 
 	if ((int) (FunctGroupArray[guild].speciesParams[flag_id])) {
 
-		mL_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mL_id];
+		mL_sp = Ecology_Get_Linear_Mortality(bm, guild, cohort, cohort);
 		mE_sp = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
 		DL = tracerArray[FunctGroupArray[LabDetIndex].totNTracers[0]];
 		DR = tracerArray[FunctGroupArray[RefDetIndex].totNTracers[0]];
@@ -1206,6 +1213,9 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 					max(0.0,(1.0 - biomass / (Bact_stim * XBB_DL * DL * hO_SP + Bact_stim * XBB_DR * DR * hO_SP + small_num))), k_BB);
 		}
 
+		/* Apply growth scalars to potential growth */
+		growth_scalar = Ecology_Get_Growth_Scalar(bm, guild, cohort);
+		potential_BB = potential_BB * growth_scalar;
 		FunctGroupArray[guild].growth[cohort] = max(0.0, potential_BB);
 		FunctGroupArray[guild].uptakeDL = FunctGroupArray[guild].growth[cohort] * BB_DL / (biomass
 				* FunctGroupArray[guild].speciesParams[E3_id]);

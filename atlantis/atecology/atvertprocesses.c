@@ -608,6 +608,7 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 								}
 								bm->boxes[ij].tr[k][den] = nextden;
 
+
 								if(bm->ecotest > 1){
 									if(!_finite(nextden)){
 										printf("denup = %e\n", denup);
@@ -724,7 +725,6 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 	if (bm->flaghabdepend && habitat_dependent) {
 
 		/* Determine coastal habitat degradation effects */
-
 		for (kij = 0; kij < bm->K_num_bed_types; kij++) {
 			if (Box_degradedi[boxin] && (cdepth < -250) && bm->flagdegrade) {
 				BED_scale[kij] = Util_Get_Accumulative_Change_Scale(bm, BEDchange_max_num, BEDchange[kij]);
@@ -869,6 +869,8 @@ void Avail_Fish(MSEBoxModel *bm, FILE *llogfp, int guildcase, int chrt, double S
 
 							step1 = bm->pSPVERTeat[guildcase][prey][chrtstage][preyage] * pSTOCK[prey][preystock][preyage]
 									* bm->refuge_status[prey][boxin][preyage];
+
+
 
 							if (!bm->flag_olddiet && (step1 > 1.0))
 								step1 = 1.0;
@@ -1201,14 +1203,16 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	FSBDR = FunctGroupArray[guildcase].speciesParams[FSBDR_id];
 
 	if (chrt < age_mat) {
-		mL = FunctGroupArray[guildcase].cohortSpeciesParams[juv_id][mL_id];
+		mL = Ecology_Get_Linear_Mortality(bm, guildcase, chrt, juv_id);
 		mQ = FunctGroupArray[guildcase].cohortSpeciesParams[juv_id][mQ_id];
 		mE = FunctGroupArray[guildcase].cohortSpeciesParams[juv_id][mE_id];
 	} else {
-		mL = FunctGroupArray[guildcase].cohortSpeciesParams[adult_id][mL_id];
+		mL = Ecology_Get_Linear_Mortality(bm, guildcase, chrt, adult_id);
 		mQ = FunctGroupArray[guildcase].cohortSpeciesParams[adult_id][mQ_id];
 		mE = FunctGroupArray[guildcase].cohortSpeciesParams[adult_id][mE_id];
 	}
+
+
 	mStarve = FunctGroupArray[guildcase].speciesParams[mStarve_id];
 
 	/* Pressures due to fish and seabirds not represented explicitly in the model*/
@@ -1476,6 +1480,7 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	double dummy = MAXDOUBLE;
 	double overwinter_leave = 0.0;
 	double overwinter_return = 0.0;
+	double growth_scalar = Ecology_Get_Growth_Scalar(bm, guildcase, chrt);
 
 	*Growth = 0;
 	*GrazeLive = 0;
@@ -1656,8 +1661,8 @@ void Vertebrate_Activities(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITA
 	/**/
 
 	*GrazeLive = FunctGroupArray[guildcase].GrazeLive[chrt];
-	sp_Growth = E1_sp * (FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp
-			* SPgrazeDR;
+	sp_Growth = growth_scalar * (E1_sp * (FunctGroupArray[guildcase].GrazeLive[chrt] - sp_GrazePlant) + E2_sp * sp_GrazePlant + E3_sp * SPgrazeDL + E4_sp
+				* SPgrazeDR);
 
 	/*
 	//if(strcmp(FunctGroupArray[guildcase].groupCode, "FMM") == 0){
@@ -1786,7 +1791,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 	double TotSpawn, lostden, dennow, CHLa, KSPA_sp, FSP_sp, enviro_force, coming_SPden, BHalpha_sp, temprec = 0, BHbeta_sp, KWSR_sp, KWRR_sp, recover_mult_sp,
 			recover_start_sp, PP_sp, sp_log_mult, p_ageup = 0, recruitSPden, plankton, step1, step2, KDENR_sp, sumnzj1, sumnzj2,
 			vertdistrib, temp_sensitive_sp, yoysum = 0, Ralpha_sp, Rbeta_sp, starting_num, new_num, sp_AgeSize, mignum, MigIndSpawn, amt, mignum_actual,
-			sp_AgeClassSize, min_spawntemp_sp, max_spawntemp_sp, li_a, li_b, wi, w_on_a, li, Wgt, jack_SSB, jack_B, jack_a;
+			sp_AgeClassSize, min_spawntemp_sp, max_spawntemp_sp, li_a, li_b, wi, w_on_a, li, Wgt, jack_SSB, jack_B, jack_a, recruitment_scalar;
 
 	double *IndSpawn = Util_Alloc_Init_1D_Double(bm->K_num_max_cohort, 0.0);
 	int pred;
@@ -2118,6 +2123,8 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					/* Now spawning is started turn the switch off */
 					readytospawn[species] = 0;
 
+
+
 				} else {
 					for (cohort = num_cohorts; cohort >= 0; cohort--) {
 						IndSpawn[cohort] = 0;
@@ -2203,6 +2210,8 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						break;
 					}
 
+
+
 					if (do_debug && (bm->which_check == species)) {
 						fprintf(llogfp, "Time: %e, box%d-%d, species %s, case: %d, temprec: %e\n", bm->dayt, bm->current_box, bm->current_layer,
 								FunctGroupArray[species].groupCode, recruit_sp, temprec);
@@ -2240,6 +2249,15 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 						}
 
 					}
+
+					/* Recruitment scaling due to external files - added for Cam for the GOC model */
+					recruitment_scalar = Ecology_Get_Recruitment_Scalar(bm, species);
+					if (bm->debug == debug_external_scaling && (bm->which_check == species)) {
+						fprintf(bm->logFile, "Time: %e, External recruitment scaling of group %s in box %d:%d. Scaling - %e. Spawning numbers before scaling = %e, after = %e\n",
+								bm->dayt, FunctGroupArray[species].groupCode, bm->current_box, bm->current_layer, recruitment_scalar, temprec, temprec * recruitment_scalar );
+					}
+					temprec *= recruitment_scalar;
+
 
 	                if(do_debug && (bm->which_check == species)){
 	                    fprintf(llogfp,"Time: %e, box%d-%d, species %s, case: %d, after temp correction - temprec: %e\n",
@@ -2947,16 +2965,21 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					localWCTracers[vidr] -= IndSpawn[i];
 
 					/* Update numbers remaining after aging up - numbers added occurs in update */
-					if (shiftVERTON[species] > 0) {
+					//if (shiftVERTON[species] > 0) {
+					if(shiftVERT[species][i][DEN_id] > 0){
 						localWCTracers[vidd] = shiftVERT[species][i][DEN_id];
-
 					}
+
 
 					/* For the youngest age class update all characteristics */
 					if (!i) {
-						localWCTracers[vids] = shiftVERT[species][i][SN_id];
-						localWCTracers[vidr] = shiftVERT[species][i][RN_id];
-						localWCTracers[vidd] += recruitSPden;
+
+						if(recruitSPden > 0){
+							localWCTracers[vids] = shiftVERT[species][i][SN_id];
+							localWCTracers[vidr] = shiftVERT[species][i][RN_id];
+							localWCTracers[vidd] += recruitSPden;
+						}
+
 
 						if(bm->ecotest > 1){
 							if(!_finite(localWCTracers[vidd])){

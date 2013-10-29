@@ -372,6 +372,7 @@
 #include "atecology.h"
 #include "atnamelist.h"
 #include <netcdf.h>
+#include <atExternalScalar.h>
 
 /**
  * Function prototypes for functions that are 'private' to this file.
@@ -1043,6 +1044,10 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 				FunctGroupArray[sp].cohortSpeciesParams[cohort][flageat_id] = 0;
 		}
 	}
+
+	/* Read in external biology forcing netcdf data */
+	Init_External_Scalars(bm);
+
 
 	return;
 }
@@ -2002,6 +2007,10 @@ void Ecology_Free(MSEBoxModel *bm) {
 	free4d(spPreyAvail);
 
 	i_free3d(DIET_check);
+
+	if (bm->use_external_scaling) {
+		Free_Scalar_Prop(bm, bm->externalBiologyInput);
+	}
 
 
 	return;
