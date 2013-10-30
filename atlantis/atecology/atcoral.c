@@ -35,14 +35,13 @@ Ecological Applications 21: 1380Ð1398.
  *	While not representing zooxanethellae separately, the concepts were checked against the highly cell detailed model by Gustafsson 2013
  *
  */
-void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, int micro_case, int lim_case, int macro_producer, double sp_biom,
+void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort, int lim_case, int micro_case, double sp_biom,
 		double DIN, double NH, double NO, double Si, double Fe, double P, double PRatio, double C, double CRatio,
 		double IRR, double mum, double E_sp, double mL_other, double SPmax, double FDL_SP, double area_hab, double *spUptakeNO,
 		double *spUptakeSi, double *spUptakeFe, double *spUptakeP,  double *spUptakeC, double *sphN) {
 
 	double hN_sp, hI_sp, sp_grow, scale_uptake, uptakeNH, uptakeNO, uptakeSi, uptakeFe, uptakeP = 0, uptakeC = 0;
-	double SPmortNH, SPmort, mL_SP, mE_SP, mQ_SP, tot_N, host_resp_N_for_symbiont;
-	double SP_zooxanth_mort, SP_polyp_mort, SPmortNH_zx, SPmortNH_polyp, SPprodnDET;
+	double tot_N, host_resp_N_for_symbiont, SP_zooxanth_mort, SP_polyp_mort, SPmortNH_zx, SPmortNH_polyp;
 	double mL_SP = FunctGroupArray[guild].cohortSpeciesParams[cohort][mL_id] + mL_other;
 	double mQ_SP = FunctGroupArray[guild].cohortSpeciesParams[cohort][mQ_id];
 	double mE_SP = FunctGroupArray[guild].cohortSpeciesParams[cohort][mE_id];
@@ -65,29 +64,25 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 	double zooxanth_biom = sp_biom * (FunctGroupArray[guild].speciesParams[prop_zooxanth_id] * CORALREEF[guild].PropUnBleached[cohort][bm->current_box]);
 	double polyp_biom = sp_biom - zooxanth_biom;
 
-	/* Do mortality - zooxanthellae and polyp (ignoring bleaching as done explicitly below) */
-	SPmort = (mL_SP + mE_SP + mQ_SP * sp_biom) * sp_biom;
-
-	bm->calcMLinearMort[guild][current_id] += (mL_SP * sp_biom);
-	bm->calcELinearMort[guild][current_id] += (mE_SP * sp_biom);
-	bm->calcMQuadMort[guild][current_id] += (mQ_SP * sp_biom * sp_biom);
-	FunctGroupArray[guild].mortality[cohort] = SPmort;
-	bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
-
-	/* For the purposes of tracking fate to detritus and nutrients need to keep polyp and zooxanthellae
+	/* Do mortality - zooxanthellae and polyp (ignoring bleaching as done explicitly below)
+	 * For the purposes of tracking fate to detritus and nutrients need to keep polyp and zooxanthellae
 	 * separate as some of the host is recycled */
 	SP_zooxanth_mort = (mL_SP + mE_SP + mQ_SP * zooxanth_biom + over_growth_rate) * zooxanth_biom;
 	SP_polyp_mort = (mL_SP + mE_SP + mQ_SP * polyp_biom + over_growth_rate) * polyp_biom;
+	FunctGroupArray[guild].mortality[cohort] = SP_polyp_mort + SP_zooxanth_mort;   // As zooxanthellae stored inside the host tissue slot not differentiated
+	bm->calcMLinearMort[guild][current_id] += (mL_SP * sp_biom);
+	bm->calcELinearMort[guild][current_id] += (mE_SP * sp_biom);
+	bm->calcMQuadMort[guild][current_id] += (mQ_SP * sp_biom * sp_biom);
+	bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += (FunctGroupArray[guild].mortality[cohort] * FunctGroupArray[guild].speciesParams[Mdt_id]);
 
 	/* Convert into useful units for handing to nutrient and detritus pools */
 	SPmortNH_zx = SP_zooxanth_mort / wcLayerThick;
 	SP_zooxanth_mort /= smLayerThick;
 	SPmortNH_polyp = SP_polyp_mort / wcLayerThick;
 	SP_polyp_mort /= smLayerThick;
-	SPprodnDET = (SPmortNH_zx + SPmortNH_polyp) * FDM_SP;
 
 	/* Calculate limitation factors */
-	host_resp_N_for_symbiont = SPmortNH * (1.0 - FDM_SP) * Host_Resp_Remin_SP;
+	host_resp_N_for_symbiont = SPmortNH_polyp * (1.0 - FDM_SP) * Host_Resp_Remin_SP;
 	tot_N = DIN + host_resp_N_for_symbiont;
 	hN_sp = Nutrient_Lim(bm, lim_case, micro_case, tot_N, Si, Fe, P,
 			FunctGroupArray[guild].speciesParams[KN_id], FunctGroupArray[guild].speciesParams[KS_id],
@@ -137,7 +132,7 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 		scale_uptake = max(scale_uptake, Fe / uptakeFe);
 
 	/* Assign uptake */
-	FunctGroupArray[guild].uptakeNH[0] = uptakeNH * scale_uptake;
+	FunctGroupArray[guild].uptakeNH[cohort] += uptakeNH * scale_uptake;   // As zooxanthellae stored inside the host tissue slot not differentiated
 
 	if(bm->track_atomic_ratio == TRUE){
 
@@ -149,7 +144,7 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 	}
 
 	if(bm->ecotest > 1){
-		if(!_finite(FunctGroupArray[guild].uptakeNH[0])){
+		if(!_finite(FunctGroupArray[guild].uptakeNH[cohort])){
 			printf("group %s - uptakeNH = %e, scale_uptake = %e, DIN = %e, NH= %e, sp_grow= %e\n",
 					FunctGroupArray[guild].groupCode, uptakeNH, scale_uptake, DIN, NH, sp_grow);
 			quit("ERROR: uptakeNH is infinite.\n");
@@ -162,13 +157,12 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 	*spUptakeC = uptakeC * scale_uptake;
 
 	/* Make sure all diagnostics done */
-	FunctGroupArray[guild].growth[0] = sp_grow;  //zooxanethellae only (host growth added below)
+	FunctGroupArray[guild].growth[cohort] = sp_grow;  /* Zooxanethellae only (host growth added below) - already in m-2 so no need to *smLayerThick
+													      and zooxanthellae stored inside the host tissue slot not differentiated*/
 
-	FunctGroupArray[guild].releaseNH[cohort] += (SPmortNH_polyp * (1.0 - FDM_SP) * (1.0 - Host_Resp_Remin_SP))
-			+ SPmortNH_zx * (1.0 - FDM_SP);
-	FunctGroupArray[guild].prodnDL[cohort] = SPprodnDET * FDL_SP;
-	FunctGroupArray[guild].prodnDR[cohort] = SPprodnDET * (1.0 - FDL_SP);
-
+	FunctGroupArray[guild].releaseNH[cohort] += (SPmortNH_polyp * (1.0 - FDM_SP) * (1.0 - Host_Resp_Remin_SP)) + SPmortNH_zx * (1.0 - FDM_SP);
+	FunctGroupArray[guild].prodnDL[cohort] = SPmortNH_polyp * (1.0 - Host_Resp_Remin_SP) * FDM_SP * FDL_SP + SPmortNH_zx * FDM_SP * FDL_SP;
+	FunctGroupArray[guild].prodnDR[cohort] = SPmortNH_polyp * (1.0 - Host_Resp_Remin_SP) * FDM_SP * (1.0 - FDL_SP) + SPmortNH_zx * FDM_SP * (1.0 - FDL_SP);
 
 	return;
 }
@@ -193,7 +187,6 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	double calcifTopt = FunctGroupArray[guild].speciesParams[calcifTopt_id];
 	double calcif_lambda = FunctGroupArray[guild].speciesParams[calcifLambda_id];
 	double calcif_ref_baseline = FunctGroupArray[guild].speciesParams[calcifRefBaseline_id];
-	double dummy = MAXDOUBLE;
 	double prop_feeding = 1.0;
 	double calcification_scalar = 1.0;
 
@@ -207,8 +200,7 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 
 
 	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
-		fprintf(
-				llogfp,
+		fprintf(llogfp,
 				"Invert_Activities, guild = %s, sp = %.20e, E_SP = %.20e, EDL_SP = %.20e, EDR_SP = %.20e, bact_DL = %.20e, bact_DR = %.20e, sedbact_DL = %.20e, sedbact_DR = %.20e, PB_scale = %.20e, BB_scale = %.20e, mL_other = %.20e, SPgrazeLive = %.20Le, FDL_SP = %.20e, DL = %.20e, DR = %.20e, DLsed = %.20e, DRsed = %.20e\n\n ",
 				code, SP, E_SP, EDL_SP, EDR_SP, bact_DL, bact_DR, sedbact_DL, sedbact_DR, PB_scale, BB_scale, mL_other,
 				FunctGroupArray[guild].GrazeLive[cohort], FDL_SP, DL, DR, DLsed, DRsed);
@@ -223,9 +215,9 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	}
 
 	/* Start with grazing on bacteria - in m-3 */
-	SPgrazePB = (spGRAZEinfo[LabDetIndex][0][wc_id] * bact_DL / (DL + small_num) + spGRAZEinfo[RefDetIndex][wc_id] * bact_DR / (DR + small_num)) * PB_scale;
+	SPgrazePB = (spGRAZEinfo[LabDetIndex][0][wc_id] * bact_DL / (DL + small_num) + spGRAZEinfo[RefDetIndex][0][wc_id] * bact_DR / (DR + small_num)) * PB_scale;
 
-	SPgrazeBB = (spGRAZEinfo[LabDetIndex][0][sed_id] * sedbact_DL / (DLsed + small_num) + spGRAZEinfo[RefDetIndex][sed_id] * sedbact_DR / (DRsed + small_num))
+	SPgrazeBB = (spGRAZEinfo[LabDetIndex][0][sed_id] * sedbact_DL / (DLsed + small_num) + spGRAZEinfo[RefDetIndex][0][sed_id] * sedbact_DR / (DRsed + small_num))
 			* BB_scale;
 
 	FunctGroupArray[guild].GrazeLive[cohort] += SPgrazePB + SPgrazeBB;
@@ -238,8 +230,10 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	spGRAZEinfo[pelagicBactIndex][0][WC] = SPgrazePB;
 	spGRAZEinfo[SedBactIndex][0][SED] = SPgrazeBB;
 
+	/* Growth - check to see if night as only really feed at night according to the texts so far
+	 * - assume feeding at night and scale down if feeding in day time (as parameetrised).
+	 * Note that space limitation has been taken into account in the scaling of mum for the Eat() routine */
 	if(IRR > Feed_Light_Thresh)
-	/* Growth - check to see if night as only really feed at night according to the texts so far - space limitation has been taken into account in the scaling of mum for the Eat() routine */
 		prop_feeding = prop_light_feed;
 
 	/* Check to see calcification effects (so can bring in acidification) */
@@ -250,11 +244,19 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	calcification_scalar = current_calcification / calcif_ref_baseline;
 
 	/* Check for sediment smothering - energy going to cleaning self instead */
-	smother_effect = -bm->Ksmother_coefft * sed_level + bm->Ksmother_const;
+	if(sed_level > 0.0)
+		smother_effect = -bm->Ksmother_coefft * log10(sed_level) + bm->Ksmother_const;
+	else
+		smother_effect = 1.0;
+
+	if(smother_effect < 0.0)  // Sanity check
+		smother_effect = 0.0;
+	if(smother_effect > 1.0)
+		smother_effect = 1.0;
 
 	FunctGroupArray[guild].grazing[cohort] = FunctGroupArray[guild].GrazeLive[cohort] + SPgrazeDR + SPgrazeDL;
-	FunctGroupArray[guild].growth[cohort] = (E_SP * FunctGroupArray[guild].GrazeLive[cohort] + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL) * prop_feeding * calcification_scalar * smother_effect;
-
+	FunctGroupArray[guild].growth[cohort] += (((E_SP * FunctGroupArray[guild].GrazeLive[cohort] + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL)
+			* prop_feeding * calcification_scalar * smother_effect) * smLayerThick);  // epibenthos need to set back to m-2
 
 	/**
 	 Ammonia and detritus production by the host - other than by mortality (which is dealt with under the symbiont's growth so its available for remineralisation).
@@ -265,9 +267,6 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 
 	FunctGroupArray[guild].prodnDL[cohort] += SPprodnDET * FDL_SP;
 	FunctGroupArray[guild].prodnDR[cohort] += SPprodnDET * (1.0 - FDL_SP);
-
-	/* As epibenthos need to set back to m-2 */
-	FunctGroupArray[guild].growth[cohort] *= smLayerThick;
 
 	if (((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop))) {
 		fprintf(llogfp,
@@ -288,10 +287,10 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
  */
 void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double sp_biom){
 	int d;
-	int time_since_last_shock;
+	int time_since_last_shock = 0;
 	int recovery_periodA = (int)(FunctGroupArray[guild].speciesParams[bleach_periodA_id]);
 	int recovery_periodB = (int)(FunctGroupArray[guild].speciesParams[bleach_periodB_id]);
-	double amt_recovering, period_effect, local_bleach_rate, prop_bleaching, lost_biom, dead_biom, sp_bleach_rate;
+	double amt_recovering, period_effect, local_bleach_rate, prop_bleaching, lost_biom, dead_biom;
 	double timestep_correction = 86400.0 / bm->dt;
 	double bleach_mort_rate = FunctGroupArray[guild].speciesParams[mBleach_id];
 	double bleach_rate = FunctGroupArray[guild].speciesParams[bleaching_rate_id];
@@ -337,7 +336,7 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 
 		/* Find proportion bleaching */
 		period_effect = CORALREEF[guild].DHWsum[bm->current_box] - FunctGroupArray[guild].speciesParams[DHW_thresh_id]; // i.e. how much it exceeds the threshold by
-		local_bleach_rate = sp_bleach_rate * timestep_correction;  // so don't get huge rate in small timestep
+		local_bleach_rate = bleach_rate * timestep_correction;  // so don't get huge rate in small timestep
 		prop_bleaching = local_bleach_rate * (1.0 + period_effect);
 		CORALREEF[guild].PropUnBleached[cohort][bm->current_box] -= prop_bleaching;
 
@@ -347,7 +346,7 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 		/* Kill off some of the host colonies - killing living tissue not effecting rugosity */
 		dead_biom = polyp_biom * prop_bleaching * bleach_mort_rate;
 
-		/* Update diagnostics */
+		/* Update diagnostics - so sum of effects of host cohort plus an zooxanthellae lost from within it */
 		bm->calcMLinearMort[guild][current_id] += (lost_biom + dead_biom);
 		FunctGroupArray[guild].mortality[cohort] += (lost_biom + dead_biom);
 		bm->calcTrackedMort[guild][cohort][0][ongoingM1_id] += ((lost_biom + dead_biom) * FunctGroupArray[guild].speciesParams[Mdt_id]);
@@ -367,10 +366,10 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
 	}
 
 	/* Sanity check */
-	if(CORALREEF[guild].PropUnBleached[bm->current_box] > 1.0)
-		CORALREEF[guild].PropUnBleached[bm->current_box] = 1.0;
-	if(CORALREEF[guild].PropUnBleached[bm->current_box] < 0.0)
-		CORALREEF[guild].PropUnBleached[bm->current_box] = 0.0;
+	if(CORALREEF[guild].PropUnBleached[cohort][bm->current_box] > 1.0)
+		CORALREEF[guild].PropUnBleached[cohort][bm->current_box] = 1.0;
+	if(CORALREEF[guild].PropUnBleached[cohort][bm->current_box] < 0.0)
+		CORALREEF[guild].PropUnBleached[cohort][bm->current_box] = 0.0;
 
 	return;
 }
@@ -390,7 +389,7 @@ void Do_Bleaching(MSEBoxModel *bm, FILE *llogfp, int guild, int cohort, double s
  *	tracers so pretend it is in the lowest layer of the water column for now.
  *
  */
-void Calculate_Rugosity(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, int cohort){
+void Calculate_Rugosity(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int guild, int cohort, FILE *llogfp){
 	double rug_growth, rug_erode;
 	double rate_rug_growth = FunctGroupArray[guild].cohortSpeciesParams[cohort][rugosity_inc_id];
 

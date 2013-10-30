@@ -55,5 +55,7 @@ extern int
     C_i,
     P_i,
     TOP_i,
-    CO2_i;
+    CO2_i,
+    Rugosity_i,
+	AragoniteSat_i;
 

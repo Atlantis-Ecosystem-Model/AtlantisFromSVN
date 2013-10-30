@@ -448,350 +448,13 @@ typedef enum  {
 
  DEFINITION OF ID NUMBERS
 
- * This sets the id numbers use to refer to the vertebrates,
- * invertebrate prey, migrating invertebrates and harvested
- * invertebrates
- *
-
- * For vertebrate arrays
- group	guild id	catch id   pred id (juv/ad)   char id
- FPL			0			0	       21/22            -
- FPO			1       	1          23/24	        -
- FPS			2       	2          25/26	        -
- FVD			3       	3          27/28 		    -
- FVV			4       	4          29/30			-
- FVS			5       	5          31/32			-
- FVB         6           6          33/34            -
- FVT			7			7          35/36			-
- FVO			8           8          37/38			-
- FMM			9           9          39/40			-
- FMN			10          10         41/42			-
- FBP         11          11         43/44            -
- FDD			12          12         45/46			-
- FDE         13          13         47/48            -
- FDS			14          14         49/50			-
- FDM         15          15         51/52            -
- FDP         16          16         53/54            -
- FDB			17          17         55/56			-
- FDC			18          18         57/58			-
- FDO			19          19         59/60			-
- FDF         20          20         61/62            -
- SHB			21          21         63/64			-
- SHD			22          22         65/66			-
- SHC			23          23         67/68			-
- SHP			24          24         69/70			-
- SHR         25          25         71/72            -
- SSK         26          26         73/74            -
- SB			27          43         75/76			0
- SP          28          44         77/78            1
- PIN			29          27         79/80			2
- REP         30          30         81/82            3
- WHB			31          28         83/84			4
- WHS			32          45         85/86			5
- WHT			33          46         87/88			6
- WDG         34          29         89/90            7
-
- and characteristic
- 0 = structural N
- 1 = reserve N
- 2 = numbers
- */
-//
-//#define FPL_id 0
-//#define FPO_id 1
-//#define FPS_id 2
-//#define FVD_id 3
-//#define FVV_id 4
-//#define FVS_id 5
-//#define FVB_id 6
-//#define FVT_id 7
-//#define FVO_id 8
-//#define FMM_id 9
-//#define FMN_id 10
-//#define FBP_id 11
-//#define FDD_id 12
-//#define FDE_id 13
-//#define FDS_id 14
-//#define FDM_id 15
-//#define FDP_id 16
-//#define FDB_id 17
-//#define FDC_id 18
-//#define FDO_id 19
-//#define FDF_id 20
-//#define SHB_id 21
-//#define SHD_id 22
-//#define SHC_id 23
-//#define SHP_id 24
-//#define SHR_id 25
-//#define SSK_id 26
-//#define SB_id 27
-//#define SP_id 28
-//#define PIN_id 29
-//#define REP_id 30
-//#define WHB_id 31
-//#define WHS_id 32
-//#define WHT_id 33
-//#define WDG_id 34
-
-
-//#define K_num_extra_tac 4
+*/
 
 /* Vertebrate physiological property id numbers */
 
 #define SN_id 0
 #define RN_id 1
 #define DEN_id 2
-
-/*For invertebrate arrays
- group  prey id  migrate id  guild id  cover id  catch id  pred id  eat id  inv id  spawn id
- CEP		 5/22    	 4/5		35/65	   -		28		7         4       7         0
- PL		 0			 -			51		   -		-		0         -       0         -
- DF       27          -          52         -        -		1         -       1         -
- PS       26          -          53         -        -		2         -       2         -
- PWN      6/23        6/7        43/66      -        29      8         5       8         1
- ZG		 1			 0			50		   -		-		6         3       6         -
- ZL		 2			 1			44		   -		37		5         2       5         -
- ZM		 3			 2			54		   -		-		4         1       4         -
- ZS		 4			 3			55		   -		-		3         0       3         -
- PB		 24			 -			56		   -		-       -         6       9         -
- BB		 25			 -			57		   -		-       -         7       10        -
- BO		 7			 -			58		   -		-       -         8       11        -
- BD		 8 			 -			45		   -		-       9         9       12        -
- BC		 9			 -			49		   -		-       14        10      13        -
- BG		 11			 -			39		   -		30		13	      14      17        -
- BFS		 12			 -			36		   0		31      11        11      14        -
- BFF      13          -          37         1        32      12        12      15        -
- BFD		 14			 -			38		   2		33      13        13      16        -
- BMS		 15			 -			42		   -		34      15        15      18        -
- BML      16          8          41         -        36      16        16      19        -
- BMD		 17			 -			40		   -		35      17        17      20        -
- SG		 18			 -			48		   3		-       20        -       22        -
- MA		 19			 -			46		   4		-       18        -       21        -
- MB		 10			 -			47		   9		-       19        -       23/30     -
- DL		 20			 -			59		   -		-       91        -       24        -
- DLsed    -           -          62         -        -       92        -       27        -
- DR		 28			 -			60		   -		-       93        -       26        -
- DRsed    -           -          63         -        -       94        -       29        -
- DC       21          -          61         -		-       95        -       25        -
- DCsed    -           -          64         -        -       96        -       28        -
- */
-
-//
-//#define PL_id 0
-//#define ZG_id 1
-//#define ZL_id 2
-//#define ZM_id 3
-//#define ZS_id 4
-//#define aCEP_id 5
-//#define aPWN_id 6
-//#define BO_id 7
-//#define BD_id 8
-//#define BC_id 9
-//#define MB_id 10
-//#define BG_id 11
-//#define BFS_id 12
-//#define BFF_id 13
-//#define BFD_id 14
-//#define BMS_id 15
-//#define BML_id 16
-//#define BMD_id 17
-//#define SG_id 18
-//#define MA_id 19
-//#define DL_id 20
-//#define DC_id 21
-//#define jCEP_id 22
-//#define jPWN_id 23
-//#define PB_id 24  // Also do bacteria so that can get total biomasses for them
-//#define BB_id 25
-//#define PS_id 26
-//#define DF_id 27
-//#define DR_id 28
-//#define CEP_id 29
-//#define PWN_id 30
-//
-//#define K_num_prey 29
-
-#ifdef ORIGINAL_GROUP_ORDER
-// A biological guild is a group of species that use the same class of environmental resources in a similar way
-#define CEPguild_id 35
-#define BFSguild_id 36
-#define BFFguild_id 37
-#define BFDguild_id 38
-#define BGguild_id 39
-#define BMDguild_id 40
-#define BMLguild_id 41
-#define BMSguild_id 42
-#define PWNguild_id 43
-#define ZLguild_id 44
-#define BDguild_id 45
-#define MAguild_id 46
-#define MBguild_id 47
-#define SGguild_id 48
-#define BCguild_id 49
-#define ZGguild_id 50
-#define PLguild_id 51
-#define DFguild_id 52
-#define PSguild_id 53
-#define ZMguild_id 54
-#define ZSguild_id 55
-#define PBguild_id 56
-#define BBguild_id 57
-#define BOguild_id 58
-#define DLguild_id 59
-#define DRguild_id 60
-#define DCguild_id 61
-#define DLsedguild_id 62
-#define DRsedguild_id 63
-#define DCsedguild_id 64
-#define jCEPguild_id 65
-#define jPWNguild_id 66
-#endif
-
-//
-//#define PLinv_id 0
-//#define DFinv_id 1
-//#define PSinv_id 2
-//#define ZSinv_id 3
-//#define ZMinv_id 4
-//#define ZLinv_id 5
-//#define ZGinv_id 6
-//#define CEPinv_id 7
-//#define PWNinv_id 8
-//#define PBinv_id 9  /* If reorder and move microfauna before this group then need to update calculation of K_num_bacteria */
-//#define BBinv_id 10
-//#define BOinv_id 11 /* If reorder and move bacteria after this group then need to update calculation of K_num_bacteria */
-//#define BDinv_id 12	/* If reorder and move microfauna after this group then need to update calculation of K_num_microfauna */
-//#define BCinv_id 13
-//#define BFSinv_id 14
-//#define BFFinv_id 15
-//#define BFDinv_id 16
-//#define BGinv_id 17
-//#define BMSinv_id 18
-//#define BMLinv_id 19
-//#define BMDinv_id 20
-//#define MAinv_id 21
-//#define SGinv_id 22
-//#define MBinv_id 23
-//#define DLinv_id 24
-//#define DCinv_id 25
-//#define DRinv_id 26
-//#define DLsedinv_id 27
-//#define DCsedinv_id 28
-//#define DRsedinv_id 29
-//#define MBwcinv_id 30
-
-//#define ZLmigrateout_id 0
-//#define BMLmigrateout_id 1
-
-//#define BFScover_id 0
-//#define BFFcover_id 1
-//#define BFDcover_id 2
-//#define MAcover_id 3
-//#define SGcover_id 4
-//#define MBcover_id 5
-//
-//#define K_num_cover_sp 6
-
-//#define epiBG_id 0
-//#define epiBFS_id 1
-//#define epiBFF_id 2
-//#define epiBFD_id 3
-//#define epiBML_id 4
-//#define epiBMS_id 5
-//#define epiBMD_id 6
-//#define epiMA_id 7
-//#define epiSG_id 8
-//
-//#define K_num_epi_prey 9
-
-//#define PLpred_id 0
-//#define DFpred_id 1
-//#define PSpred_id 2
-//#define ZSpred_id 3
-//#define ZMpred_id 4
-//#define ZLpred_id 5
-//#define ZGpred_id 6
-//#define CEPpred_id 7
-//#define PWNpred_id 8
-//#define BDpred_id 9
-//#define BCpred_id 10
-//#define BFSpred_id 11
-//#define BFFpred_id 12
-//#define BFDpred_id 13
-//#define BGpred_id 14
-//#define BMSpred_id 15
-//#define BMLpred_id 16
-//#define BMDpred_id 17
-//#define MApred_id 18
-//#define MBpred_id 19
-//#define SGpred_id 20
-//#define DLpred_id 91
-//#define DLsedpred_id 92
-//#define DRpred_id 93
-//#define DRsedpred_id 94
-//#define DCpred_id 95
-//#define DCsedpred_id 96
-
-//#define ZSeat_id 0
-//#define ZMeat_id 1
-//#define ZLeat_id 2
-//#define ZGeat_id 3
-//#define CEPeat_id 4
-//#define PWNeat_id 5
-//#define PBeat_id 6
-//#define BBeat_id 7
-//#define BOeat_id 8
-//#define BDeat_id 9
-//#define BCeat_id 10
-//#define BFSeat_id 11
-//#define BFFeat_id 12
-//#define BFDeat_id 13
-//#define BGeat_id 14
-//#define BMSeat_id 15
-//#define BMLeat_id 16
-//#define BMDeat_id 17
-
-//#define ZGageAGE_PREY_id 0
-//#define ZLageAGE_PREY_id 1
-//#define ZMageAGE_PREY_id 2
-//#define BDageAGE_PREY_id 3
-//#define BCageAGE_PREY_id 4
-//#define BFageAGE_PREY_id 5
-//#define BFSageAGE_PREY_id 6
-//#define BGageAGE_PREY_id 7
-//#define BMageAGE_PREY_id 8
-//#define BMLageAGE_PREY_id 9
-//
-//#define Not_age_specific_id 10
-
-/* These IDs used to be different to the guild ID numbers.
- They aren't any longer, but kept the names so didn't have to
- find and replace everywhere
- */
-//#define CEPcat_id 35
-//#define BFScat_id 36
-//#define BFFcat_id 37
-//#define BFDcat_id 38
-//#define BGcat_id 39
-//#define BMDcat_id 40
-//#define BMLcat_id 41
-//#define BMScat_id 42
-//#define PWNcat_id 43
-//#define ZLcat_id 44
-//#define BDcat_id 45
-//#define MAcat_id 46
-//#define MBcat_id 47
-//#define SGcat_id 48
-//#define BCcat_id 49
-//#define ZGcat_id 50
-
-//#define CEPspawn_id 0
-//#define PWNspawn_id 1
-
-
-///* For Eat() need following ids in addition to inv_id above */
-//#define availfish_id 31
-//#define availcatch_id 32
 
 /* The seafloor types have the following ids */
 #define reef_id 0
@@ -822,6 +485,10 @@ typedef enum  {
 #define monod_pH_id 1
 #define nonlin_pH_id 2
 #define lin_pH_id 3
+
+#define no_arag 0
+#define ts_arag 1
+#define model_arag 2
 
 /* min and max ids for gape check */
 #define min_SN_id 0
@@ -859,6 +526,11 @@ typedef enum  {
 #define FSM_id 3
 #define FSMG_id 4
 #define returnstock_id 5
+
+/* Refugia model ids */
+#define no_refuge_model 0
+#define orig_refuge_model 1
+#define rugosity_refuge_model 2
 
 /* Movement ids */
 #define no_ddepend_id 0
@@ -907,6 +579,7 @@ typedef enum  {
 #define ts_recruit 13
 #define larval_recruit 14
 #define jackknife_recruit 15
+#define coral_recruit 16
 
 #define independent_recruit_distrib 0
 #define at_parent_location 1
@@ -1291,6 +964,7 @@ typedef enum {
 	manage_on_id,
 	use_min_lever_id,
 	use_msy_effort_id,
+	rugosity_effect_id,   /* Effect of fishing activity on rugosity - rate at which it crumbles rugosity per unit biomass of rugosity generating species */
 	tot_fisheries_prms
 /* The total number of values should always be last */
 } FISHERY_PARAMS;
@@ -1953,6 +1627,41 @@ typedef enum {
 	inheritance_id,
 	trait_variance_id,
 	min_trait_variance_id,
+	/* Bleaching parameters */
+	bleach_periodA_id,
+	bleach_periodB_id,
+	mBleach_id,
+	bleaching_rate_id,
+	bleach_recovery_rate_id,
+	bleach_tempshift_id,
+	bleach_growshift_id,
+	bleach_temp_id,
+	prop_zooxanth_id,
+	DHW_thresh_id,
+	/* Other coral related parameters */
+	rugFeedScalar_id,
+	HostRemin_id,
+	calcifRefBaseline_id,
+	calcifTconst_id,
+	calcifTcoefft_id,
+	calcifTopt_id,
+	calcifLambda_id,
+	FeedLightThresh_id,
+	PropLightFeed_id,
+	rug_erode_id,
+	coral_overgrow_id,
+	coral_compete_id,
+	coral_max_accel_trans_id,
+	coral_max_accelA_id,
+	coral_max_accelB_id,
+	CrecruitA_id,
+	CrecruitB_id,
+	CrecruitC_id,
+	rec_HabDepend_id,
+	RugCover_Coefft_id,
+	RugCover_Const_id,
+	RugCover_Cap_id,
+	RugCover_scalar_id,
 	tot_prms
 
 } SPECIES_PARAMS;
@@ -1964,7 +1673,9 @@ typedef enum {
 	mQ_id,
 	mL_scale_id,
 	flageat_id,
-	mE_id,		/* External mortality */
+	mE_id,			   /* External mortality */
+	rugosity_inc_id,   /* Rugosity increases due to size-specific coral growth */
+	rugosity_dec_id,   /* Predation induced decrease to size-specific rugosity */
 	cohortDepParams
 
 } COHORT_SPECIES_PARAMS;
@@ -3558,6 +3269,22 @@ typedef struct {
 	double pH_deep_coefft_S;
 	double pH_deep_coefft_O;
 	double pH_deep_const;
+
+	/* And Aragonite parameterisation - needed for coral reefs in particular
+	 * Values for coefficients from proxy fitting exercise - from data
+	 * given in Bjerrum plot from Zeebe & Wolf Ocean Chem encyclopedia */
+	double Karag_A;
+	double Karag_B;
+	double Karag_C;
+	double Karag_pH;
+	double Kca_const;
+	double K_Ks;
+
+	/* Smothering effects */
+	double Ksmother_coefft;
+	double Ksmother_const;
+
+
 	/*@}*/
 
 	/**@name
@@ -3581,6 +3308,7 @@ typedef struct {
 	int do_availflag; /**< Flag indicating whether want to use Activeflag code */
 	int flagrandom; /**< Flag indicating whether or not have small non-zero random fluctuation in
 	 dates of recruitment and migration */
+	int track_rugosity_arag; /**< Flag indicating wheher need rugosity or aragonite saturation related information */
 
 	int K_num_bed_types; /**< Total number of seabed types in the model */
 	int K_num_cover_types; /**< Total number of benthic habitat (cover) types in the model */
@@ -3599,6 +3327,8 @@ typedef struct {
 	int maxspage;
 	int K_max_num_migration;
 
+	int K_max_num_DHW;	/**< Size of degree heat weeks record queue for calculating bleaching triggers for corals */
+
 	int K_num_max_genetypes; /**< Maximum number of gene types in the model */
 	int K_num_max_stages; /**< Maximum number of life stages in the model - typically juvenile and adults */
 	int K_num_max_spawns; /**< Maximum number of spawnings in a year */
@@ -3611,6 +3341,7 @@ typedef struct {
 	int containsMammals;	/* TRUE if the model contains at least one mammal */
 	int containsBirds;		/* TRUE if the model contains at least one bird */
 	int containsMCPYr;      /* TRUE if the model contains at least one group with multiple cohorts per year */
+	int flagWCVert;			/* TRUE if the model only contains AGE_STRUCTURED groups in habitat WC */
 
 	/* - for overall total "stock size" output record keeping purposes */
 	/*@}*/
@@ -3619,6 +3350,8 @@ typedef struct {
 	 * Ecosystem model parameters and flags
 	 */
 	/*@{*/
+	int containsCoral; /**< Flag indicating whether coral groups in play or not */
+
 	int O2case; /**< Flag indicating oxygen limitation case */
 	int flagtrackpops; /**< Flag indicating whether to store information on overall
 	 stock size */
@@ -3635,6 +3368,7 @@ typedef struct {
 	int flagq10; /**< Flag indicating whether q10 considerations on */
 	int flaghemisphere; /**< Flag indicating hemisphere model is in (so get
 	 seasonal temperature sequence correct */
+	int flagmodelArag; /**<Flag indicating whether aragonite note needed (0) provided from time series (1) or calculated using an empirical proxy (2) */
 	int flagmodelpH; /**< Flag indicating whether using pH data or algorithm related to salinity */
 	int flagnut; /**< Flag indicating what form of nutrient limitation to use */
 	int flagmicro; /**< Flag indicating whether to use micro-nutrient limitation or not */
@@ -3669,6 +3403,8 @@ typedef struct {
 	int flagavgmig; /**< Flag indicating whether to average size for migrants
 	 or simply pass individuals */
 
+	int flag_refuge_model; /**< Flag indicating refugia model being used - 0 = none, 1 = original, 2 = rugosity related */
+	int flag_adv_habitat; /**< Flag indicating whether using advanced habitat model with rugosity */
 	int flag_macro_model; /**< FLag indicates which macrophyte model to use */
 	int flagOverwinter; /**< Flag whether have overwintering zooplankton or not */
 	int flag_fine_ontogenetic_diets; /**< Flag whether want finely detailed onotgenetic diets or not */

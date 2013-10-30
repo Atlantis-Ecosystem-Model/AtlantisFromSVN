@@ -165,6 +165,7 @@ static int Read_Run_Parameters(MSEBoxModel *bm, char *fileName) {
 
 	/* Read in information about additional tracers */
 	bm->track_atomic_ratio = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "trackAtomicRatio");
+	bm->track_rugosity_arag = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, integer_check, "track_rugosity_arag");
 
 	if (!bm->fishmove)
 		warn("Vertebrate movement has been turned off (fishmove set to 0)\n");

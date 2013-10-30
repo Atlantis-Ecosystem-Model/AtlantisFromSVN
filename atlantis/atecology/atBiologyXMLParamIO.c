@@ -140,15 +140,11 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 
 	switch (paramID) {
 	case mL_T15_id:
-	case mQ_T15_id:
-
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				switch (FunctGroupArray[guild].groupAgeType) {
-				case AGE_STRUCTURED:
-					/* We need to read in the adult and juv values and then store then in the cohort slots*/
+			if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].isDetritus == FALSE)) {
+				if(FunctGroupArray[guild].numStages > 1){
 					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
-							FunctGroupArray[guild].groupCode, &values, 2) == FALSE) {
+							FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
 						quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
 								FunctGroupArray[guild].groupCode, fileName);
 					}
@@ -157,47 +153,38 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[paramID].divider;
 					}
 					free(values);
-					break;
-				case BIOMASS:
-
-					if(FunctGroupArray[guild].groupType == SEAGRASS && paramID == mL_T15_id){
-						/* We need to read in the array of values and then store then in the cohort slots*/
-						if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
-								FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
-							quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
-									FunctGroupArray[guild].groupCode, fileName);
-						}
-						for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
-							FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[paramID].divider;
-						}
-						free(values);
-					}else{
-						FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
-								cohortSpeciesParamStructArray);
-
-					}
-					break;
-				case AGE_STRUCTURED_BIOMASS:
-					/* We need to read in the array of values and then store then in the cohort slots*/
-					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
-							FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numCohorts) == FALSE) {
-						quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
-								FunctGroupArray[guild].groupCode, fileName);
-					}
-					for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts; cohort++) {
-						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[paramID].divider;
-					}
-					free(values);
-					break;
-
+				} else {
+					FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
+							cohortSpeciesParamStructArray);
 				}
 			}
 		}
 		break;
+	case mQ_T15_id:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].isDetritus == FALSE)
+					&& (FunctGroupArray[guild].isPrimaryProducer == FALSE) && (FunctGroupArray[guild].isBacteria == FALSE)) {
+				if(FunctGroupArray[guild].numStages > 1){
+					if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
+							FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+						quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
+								FunctGroupArray[guild].groupCode, fileName);
+					}
 
+					for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+						FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[paramID].divider;
+					}
+					free(values);
+				} else {
+					FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
+							cohortSpeciesParamStructArray);
+				}
+			}
+		}
+		break;
 	case num_migrate_id:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
-			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
+			if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].isDetritus == FALSE)) {
 				if (FunctGroupArray[guild].sp_geo_move == TRUE) {
 					if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == BIOMASS) {
 						FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
@@ -218,7 +205,38 @@ static void Read_Cohort_Species_Param_Values(MSEBoxModel *bm, char *fileName, xm
 			}
 		}
 		break;
+	case rugosity_inc_id:
+	case rugosity_dec_id:
 
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if ((FunctGroupArray[guild].speciesParams[flag_id] == TRUE) && (FunctGroupArray[guild].groupType == CORAL)) {
+				switch (FunctGroupArray[guild].groupAgeType) {
+				case AGE_STRUCTURED:
+				case AGE_STRUCTURED_BIOMASS:
+				case BIOMASS:
+					/* We need to read in the values for each life history slots*/
+					if(FunctGroupArray[guild].numStages > 1) {
+						if (Util_XML_Read_Array_Double(ATLANTIS_GROUP_ATTRIBUTE, fileName, errorString, attributeGroup, cohortSpeciesParamStructArray[index].checkType,
+								FunctGroupArray[guild].groupCode, &values, FunctGroupArray[guild].numStages) == FALSE) {
+							quit("Error: Unable to read parameter %s/%s from input file %s\n", cohortSpeciesParamStructArray[index].tag,
+									FunctGroupArray[guild].groupCode, fileName);
+						}
+
+						for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+							FunctGroupArray[guild].cohortSpeciesParams[cohort][paramID] = values[cohort] / cohortSpeciesParamStructArray[paramID].divider;
+						}
+						free(values);
+					} else {
+						FunctGroupArray[guild].cohortSpeciesParams[0][paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild,
+								cohortSpeciesParamStructArray);
+
+					}
+					break;
+				}
+			}
+		}
+
+		break;
 	default:
 		quit("paramID not found = %d\n", paramID);
 		break;
@@ -613,6 +631,38 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->flag_rel_cover = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_rel_cover");
 	bm->flag_report_water_detritus = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_report_water_detritus");
 
+	bm->flagmodelpH = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagmodelpH");
+	if(bm->flagmodelpH){
+		bm->pH_surface_depth = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "pH_surface_depth");
+		bm->pH_mid_depth = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "pH_mid_depth");
+		bm->pH_surface_coefft_T = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "pH_surface_coefft_T");
+		bm->pH_surface_coefft_S = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "pH_surface_coefft_S");
+		bm->pH_surface_coefft_O = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "pH_surface_coefft_O");
+		bm->pH_surface_const = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "pH_surface_const");
+		bm->pH_mid_coefft_T = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "pH_mid_coefft_T");
+		bm->pH_mid_coefft_S = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "pH_mid_coefft_S");
+		bm->pH_mid_coefft_O = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "pH_mid_coefft_O");
+		bm->pH_mid_const = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "pH_mid_const");
+		bm->pH_deep_coefft_T = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "pH_deep_coefft_T");
+		bm->pH_deep_coefft_S = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "pH_deep_coefft_S");
+		bm->pH_deep_coefft_O = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "pH_deep_coefft_O");
+		bm->pH_deep_const = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "pH_deep_const");
+	}
+
+	bm->flagmodelArag = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagmodelArag");
+	if(bm->containsCoral){
+		bm->K_max_num_DHW = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "K_max_num_DHW");
+		bm->Karag_A = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Karag_A");
+		bm->Karag_B = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Karag_B");
+		bm->Karag_C = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Karag_C");
+		bm->Karag_pH = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Karag_pH");
+		bm->Kca_const = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Kca_const");
+		bm->K_Ks = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "K_Ks");
+		bm->Ksmother_coefft = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Ksmother_coefft");
+		bm->Ksmother_const = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "Ksmother_const");
+	}
+
+	/*** Do checking ***/
 	/* Check that the flag_macro-model value is ok*/
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
 		if(FunctGroupArray[sp].groupType == SEAGRASS && FunctGroupArray[sp].numCohorts > 1){
@@ -985,6 +1035,11 @@ static void Read_Primary_Producer_Values(MSEBoxModel *bm, char *fileName, xmlNod
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, KsubEpi_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Ktrans_id);
 	}
+
+	if(bm->containsCoral){
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, coral_overgrow_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, coral_compete_id);
+	}
 }
 
 static void Read_Bacteria_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
@@ -1003,6 +1058,124 @@ static void Read_Bacteria_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 
 	k_PB = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "k_PB");
 	k_BB = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "k_BB");
+}
+
+/**
+ *  \brief Read the bleaching data into the coral species parameters
+ */
+
+static void Read_Coral_Bleaching_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode;
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Bleaching");
+	if (attributeGroupNode == NULL)
+		quit("Bleaching attribute group not found in input file %s.\n", fileName);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, bleach_periodA_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, bleach_periodB_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, mBleach_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, bleaching_rate_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, bleach_recovery_rate_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, bleach_tempshift_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, bleach_growshift_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, bleach_temp_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, DHW_thresh_id);
+
+}
+
+/**
+ *  \brief Read the bleaching data into the coral species parameters
+ */
+
+static void Read_Coral_Calcification_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode;
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "Calcification");
+	if (attributeGroupNode == NULL)
+		quit("Bleaching attribute group not found in input file %s.\n", fileName);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, calcifRefBaseline_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, calcifTconst_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, calcifTcoefft_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, calcifTopt_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, calcifLambda_id);
+}
+
+/**
+ *  \brief Read the bleaching data into the coral species parameters
+ */
+
+static void Read_Coral_ReefGrowth_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode;
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "ReefGrowth");
+	if (attributeGroupNode == NULL)
+		quit("Bleaching attribute group not found in input file %s.\n", fileName);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, coral_max_accel_trans_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, coral_max_accelA_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, coral_max_accelB_id);
+
+}
+
+/**
+ *  \brief Read the bleaching data into the coral species parameters
+ */
+
+static void Read_Coral_ReefRecruit_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode;
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "ReefRecruit");
+	if (attributeGroupNode == NULL)
+		quit("Bleaching attribute group not found in input file %s.\n", fileName);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, CrecruitA_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, CrecruitB_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, CrecruitC_id);
+
+}
+
+/**
+ *  \brief Read the bleaching data into the coral species parameters
+ */
+
+static void Read_Coral_Rugosity_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
+	xmlNodePtr attributeGroupNode;
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "RugosityModel");
+	if (attributeGroupNode == NULL)
+		quit("Bleaching attribute group not found in input file %s.\n", fileName);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, rug_erode_id);
+
+	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, rugosity_inc_id);
+	Read_Cohort_Species_Param_Values(bm, fileName, attributeGroupNode, rugosity_dec_id);
+
+}
+
+
+/**
+ *  \brief Read the data into the coral species parameters
+ */
+
+static void Read_Coral_Species_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, FILE *llogfp) {
+	xmlNodePtr attributeGroupNode;
+
+	attributeGroupNode = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, parent, "CoralReef");
+	if (attributeGroupNode == NULL)
+		quit("CoralReef attribute group not found in input file %s.\n", fileName);
+
+	Read_Coral_Bleaching_Values(bm, fileName, attributeGroupNode);
+
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, prop_zooxanth_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, HostRemin_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, FeedLightThresh_id);
+	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, PropLightFeed_id);
+
+	Read_Coral_Calcification_Values(bm, fileName, attributeGroupNode);
+	Read_Coral_ReefGrowth_Values(bm, fileName, attributeGroupNode);
+	Read_Coral_ReefRecruit_Values(bm, fileName, attributeGroupNode);
+	Read_Coral_Rugosity_Values(bm, fileName, attributeGroupNode);
 }
 
 /**
@@ -1144,7 +1317,15 @@ static void Read_Habitat_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pare
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Bcov_ad_id);
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Acov_ad_id);
 
+	if(bm->flag_adv_habitat) {
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RugCover_Coefft_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RugCover_Const_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RugCover_Cap_id);
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RugCover_scalar_id);
+	}
+
 	Read_Habitat_XML(bm, fileName, attributeGroupNode);
+
 }
 
 static void Read_Spatial_Threshold_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr parent) {
@@ -1991,7 +2172,7 @@ static void Read_Vertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNodeP
 						}
 
 //						if(guild == bm->which_check){
-//							fprintf(bm->logFile, "Read in %s on %s cohort: %d, preycohort: %d, bm->pSPVERTeat = %.20e, pSPEat: %.20e\n",
+//							fprintf(bm->logFile, "Read_Vertebrate_Food_Avail: %s on %s cohort: %d, preycohort: %d, bm->pSPVERTeat = %.20e, pSPEat: %.20e\n",
 //								FunctGroupArray[guild].groupCode, FunctGroupArray[b].groupCode, cohort, preyCohort, bm->pSPVERTeat[guild][b][cohort][preyCohort], FunctGroupArray[guild].pSPEat[cohort][b][wc_id]);
 //						}
 					}
@@ -2010,6 +2191,7 @@ static void Read_Invertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNod
 	double *values = 0;
 	char errorString[STRLEN];
 	int cohort, guild, b;
+	// int preyCohort;
 	xmlNodePtr attributeNode, specieNode;
 
 	if (verbose)
@@ -2046,12 +2228,12 @@ static void Read_Invertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNod
 							bm->pSPVERTeat[guild][b][cohort][adult_id] = values[b];
 							FunctGroupArray[guild].pSPEat[cohort][b][wc_id] = values[b];
 
-							/*
-							if(guild == bm->which_check){
-								fprintf(bm->logFile, "%s on %s b: %d, cohort: %d, pSPEat: %.20e\n",
-									FunctGroupArray[guild].groupCode, FunctGroupArray[b].groupCode, b, cohort, preyCohort, FunctGroupArray[guild].pSPEat[cohort][b][wc_id);
-							}
-							*/
+//							if(guild == bm->which_check){
+//								for(preyCohort=0; preyCohort<adult_id+1; preyCohort++){
+//									fprintf(bm->logFile, "Read_Invertebrate_Food_Avail: %s on %s b: %d, cohort: %d, preyCohort: %d, pSPEat: %.20e, pSPVERTeat: %.20e\n",
+//										FunctGroupArray[guild].groupCode, FunctGroupArray[b].groupCode, b, cohort, preyCohort, FunctGroupArray[guild].pSPEat[cohort][b][wc_id], bm->pSPVERTeat[guild][b][cohort][preyCohort]);
+//								}
+//							}
 
 						}
 						free(values);
@@ -2073,7 +2255,8 @@ static void Read_Invertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNod
 
 						FunctGroupArray[guild].pSPEat[cohort][b][wc_id] = values[b];
 						//if(b == PBguild_id || b == BBguild_id)
-						//	fprintf(bm->logFile, "FunctGroupArray[%s].pSPEat[0][%d - %s][wc_id] = %e\n", FunctGroupArray[guild].groupCode, b, FunctGroupArray[b].groupCode, FunctGroupArray[guild].pSPEat[0][b][wc_id]);
+						//	fprintf(bm->logFile, "Read_Invertebrate_Food_Avail: FunctGroupArray[%s].pSPEat[0][%d - %s][wc_id] = %e, pSPVERTeat: %e\n",
+						//			FunctGroupArray[guild].groupCode, b, FunctGroupArray[b].groupCode, FunctGroupArray[guild].pSPEat[0][b][wc_id], bm->pSPVERTeat[guild][b][cohort][0]);
 
 					}
 					free(values);
@@ -2647,6 +2830,15 @@ static void Read_Diet_Information_Values(MSEBoxModel *bm, char *fileName, xmlNod
 			FunctGroupArray[sp].speciesParams[E4orig_id] = FunctGroupArray[sp].speciesParams[E4_id];
 		}
 	}
+
+	if(bm->containsCoral){
+		attributeGroup = Util_XML_Get_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, attributeGroupNode, "Rugosity_Feeding");
+			if (attributeGroup == NULL)
+				quit("Diet/Rugosity_Feeding attribute group not found in input file %s.\n", fileName);
+
+		Util_XML_Read_Species_Param(bm, fileName, attributeGroup, rugFeedScalar_id);
+	}
+
 }
 
 static void Read_Q10_Information_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr rootnode) {
@@ -3308,6 +3500,8 @@ int Read_Biology_Parameters(MSEBoxModel *bm, char *filename, FILE *llogfp) {
 	Read_Stock_Structure_Values(bm, filename, inputDoc->children);
 	Read_Invading_Species_Values(bm, filename, inputDoc->children);
 	Read_Migration_Information(bm, filename, inputDoc->children, llogfp);
+	if(bm->containsCoral)
+		Read_Coral_Species_Values(bm, filename, inputDoc->children, llogfp);
 	
 	// Check number of spawnings per year - if age structured groups
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {

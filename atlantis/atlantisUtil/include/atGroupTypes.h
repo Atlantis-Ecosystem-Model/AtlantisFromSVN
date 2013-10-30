@@ -40,11 +40,13 @@ GroupTypesStruct groupTypes[] =
 		{ SED_EP_OTHER, "SED_EP_OTHER" },
 		{ MOB_EP_OTHER, "MOB_EP_OTHER" },
 		{ MICROPHTYBENTHOS, "MICROPHTYBENTHOS" },
+		{ CORAL, "CORAL" },
 		{ PHYTOBEN, "PHYTOBEN" },
 		{ LAB_DET, "LAB_DET" },
 		{ REF_DET, "REF_DET" },
 		{ CARRION, "CARRION" },
 		{ DINOFLAG, "DINOFLAG" },
-		{ SEAGRASS, "SEAGRASS" } };
+		{ SEAGRASS, "SEAGRASS" },
+		{ TURF, "TURF" } };
 
 #endif /* ATGROUPTYPES_H_ */

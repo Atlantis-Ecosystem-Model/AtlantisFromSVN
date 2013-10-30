@@ -95,11 +95,12 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 	int this_day = (int)(bm->dayt);
 	//int basecohort;
 
-	if (bm->debug && ((bm->debug == debug_migrate) || (bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_recruit) || (bm->debug
-			== debug_prey_biology_process))) {
+	if (bm->debug && ((bm->debug == debug_migrate) || (bm->debug == debug_spawn) || (bm->debug == debug_age) || (bm->debug == debug_recruit)
+			|| (bm->debug == debug_prey_biology_process))) {
 		do_debug = 1;
 	} else
 		do_debug = 0;
+	do_debug = 1;
 
 	if (verbose > 0)
 		printf("First day of year so annual events are done first\n");

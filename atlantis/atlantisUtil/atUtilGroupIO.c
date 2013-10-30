@@ -191,6 +191,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	SedBactIndex = -1;
 	pelagicBactIndex = -1;
 	CarrionIndex = -1;
+	bm->containsCoral = 0;
 
 	if (strstr(fileName, ".csv") != NULL) {
 
@@ -310,6 +311,13 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			else
 				FunctGroupArray[groupIndex].isVertebrate = FALSE;
 
+			// Check if coral present
+			if(FunctGroupArray[groupIndex].groupType == CORAL){
+				bm->containsCoral = 1;
+				if(!bm->track_rugosity_arag)
+					quit("You can not have CORAL functional groups but no rugosity and aragonite tracking - either reset the functional group to something else, like SED_EP_FF, OR set track_rugosity_arag to 1 in run.prm\n");
+			}
+
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsPredator", &FunctGroupArray[groupIndex].isPredator);
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsCover", &FunctGroupArray[groupIndex].isCover);
 
@@ -383,6 +391,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 	bm->containsMCPYr = FALSE;  //whether there is a case of multiple cohorts within a single year or not
 
 	/* Work out the groupAgeType based on number of cohorts */
+	bm->flagWCVert = 1;
 	for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 		if (FunctGroupArray[guild].isVertebrate == TRUE){
 			FunctGroupArray[guild].groupAgeType = AGE_STRUCTURED;
@@ -395,7 +404,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 				bm->containsBirds = TRUE;
 			}
 
-		}else {
+			if(FunctGroupArray[guild].habitatType != WC)
+				bm->flagWCVert = 0;
+
+		} else {
 
 			/* Check for CREAM model */
 //			if(FunctGroupArray[guild].groupType == CEP || FunctGroupArray[guild].groupType == PWN){
@@ -452,8 +464,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					FunctGroupArray[guild].groupType == LG_PHY ||
 					FunctGroupArray[guild].groupType == PHYTOBEN ||
 					FunctGroupArray[guild].groupType == MICROPHTYBENTHOS ||
-					FunctGroupArray[guild].groupType == DINOFLAG
-					|| FunctGroupArray[guild].groupType == SEAGRASS) {
+					FunctGroupArray[guild].groupType == DINOFLAG ||
+					FunctGroupArray[guild].groupType == SEAGRASS ||
+					FunctGroupArray[guild].groupType == CORAL) {
 				FunctGroupArray[guild].isPrimaryProducer = TRUE;
 			}
 
@@ -555,7 +568,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].CatchTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
 			FunctGroupArray[i].DiscardTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
 			FunctGroupArray[i].totNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
-			FunctGroupArray[i].grow = Util_Alloc_Init_2D_Double(2, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
+			FunctGroupArray[i].grow = Util_Alloc_Init_2D_Double(FunctGroupArray[i].numStages, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
 
 
 		} else {
@@ -646,7 +659,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			break;
 		case BIOMASS:
 			/* Allow a slot per cohort for seagrass. Most groups this will be cohort == 1*/
-			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numCohorts, 0.0);
+			FunctGroupArray[i].cohortSpeciesParams = Util_Alloc_Init_2D_Double(cohortDepParams, FunctGroupArray[i].numStages, 0.0);
 			FunctGroupArray[i].pSPEat = Util_Alloc_Init_3D_Double(nlevel_id, bm->K_num_tot_sp, FunctGroupArray[i].numStages, 0.0);
 
 			break;
@@ -1136,6 +1149,8 @@ static void Set_Group_Habitats(MSEBoxModel *bm) {
 		case SED_EP_OTHER:
 		case PHYTOBEN:
 		case SEAGRASS:
+		case TURF:
+		case CORAL:
 			FunctGroupArray[guild].habitatType = EPIFAUNA;
 			FunctGroupArray[guild].habitatCoeffs[EPIFAUNA] = 1;
 			break;

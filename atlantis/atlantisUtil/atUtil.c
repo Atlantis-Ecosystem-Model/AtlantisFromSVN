@@ -383,6 +383,45 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[KsubEpi_id], "%s", "KsubEpi_");
 	sprintf(paramStrings[Ktrans_id], "%s", "Ktrans_");
 
+		/* Coral and rugosity related parameters */
+	sprintf(paramStrings[bleach_periodA_id], "%s", "_bleach_periodA");
+	sprintf(paramStrings[bleach_periodB_id], "%s", "_bleach_periodB");
+	sprintf(paramStrings[mBleach_id], "%s", "_mBleach");
+	sprintf(paramStrings[bleaching_rate_id], "%s", "_bleaching_rate");
+	sprintf(paramStrings[bleach_recovery_rate_id], "%s", "_bleach_recovery_rate");
+	sprintf(paramStrings[bleach_tempshift_id], "%s", "_bleach_tempshift");
+	sprintf(paramStrings[bleach_growshift_id], "%s", "_bleach_growshift");
+	sprintf(paramStrings[bleach_temp_id], "%s", "_bleach_temp");
+	sprintf(paramStrings[prop_zooxanth_id], "%s", "_prop_zooxanth");
+	sprintf(paramStrings[DHW_thresh_id], "%s", "_DHW_thresh");
+
+	sprintf(paramStrings[rugFeedScalar_id], "%s", "_rugFeedScalar");
+	sprintf(paramStrings[HostRemin_id], "%s", "_HostRemin");
+	sprintf(paramStrings[calcifRefBaseline_id], "%s", "_calcifRefBaseline");
+	sprintf(paramStrings[calcifTconst_id], "%s", "_calcifTconst");
+	sprintf(paramStrings[calcifTcoefft_id], "%s", "_calcifTcoefft");
+	sprintf(paramStrings[calcifTopt_id], "%s", "_calcifTopt");
+	sprintf(paramStrings[calcifLambda_id], "%s", "_calcifLambda");
+	sprintf(paramStrings[FeedLightThresh_id], "%s", "_FeedLightThresh");
+	sprintf(paramStrings[PropLightFeed_id], "%s", "_PropLightFeed");
+	sprintf(paramStrings[rug_erode_id], "%s", "_rug_erode");
+	sprintf(paramStrings[coral_overgrow_id], "%s", "_coral_overgrow");
+	sprintf(paramStrings[coral_compete_id], "%s", "_coral_compete");
+	sprintf(paramStrings[coral_max_accel_trans_id], "%s", "_coral_max_accel_trans");
+	sprintf(paramStrings[coral_max_accelA_id], "%s", "_coral_max_accelA");
+	sprintf(paramStrings[coral_max_accelB_id], "%s", "_coral_max_accelB");
+	sprintf(paramStrings[CrecruitA_id], "%s", "_CrecruitA");
+	sprintf(paramStrings[CrecruitB_id], "%s", "_CrecruitB");
+	sprintf(paramStrings[CrecruitC_id], "%s", "_CrecruitC");
+	sprintf(paramStrings[rec_HabDepend_id], "%s", "rec_HabDepend");
+	sprintf(paramStrings[RugCover_Coefft_id], "%s", "_RugCover_Coefft");
+	sprintf(paramStrings[RugCover_Const_id], "%s", "_RugCover_Const");
+	sprintf(paramStrings[RugCover_Cap_id], "%s", "_RugCover_Cap");
+	sprintf(paramStrings[RugCover_scalar_id], "%s", "_RugCover_scalar");
+
+	sprintf(cohortParamStrings[rugosity_inc_id], "%s", "_rugosity_inc");
+	sprintf(cohortParamStrings[rugosity_dec_id], "%s", "_rugosity_dec");
+
 	/* Primary producer P variables */
 	sprintf(paramStrings[P_max_uptake_id], "%s", "P_uptake_");
 	sprintf(paramStrings[P_uptake_scale_id], "%s", "P_scale_uptake_");
@@ -417,8 +456,8 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[flag_lim_id], "%s", "flaglim");
 
 
-	sprintf(cohortParamStrings[mL_T15_id], "%s", "mL_");
-	sprintf(cohortParamStrings[mQ_T15_id], "%s", "mQ_");
+	sprintf(cohortParamStrings[mL_T15_id], "%s", "_mL");
+	sprintf(cohortParamStrings[mQ_T15_id], "%s", "_mQ");
 	sprintf(spawnParamStrings[Time_Spawn_id], "%s", "_Time_Spawn");
 	sprintf(spawnParamStrings[Time_Age_id], "%s", "_Time_Age");
 

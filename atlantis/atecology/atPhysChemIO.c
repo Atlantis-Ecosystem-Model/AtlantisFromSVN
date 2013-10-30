@@ -64,6 +64,9 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
 	if(bm->track_atomic_ratio == TRUE){
 		bm->K_num_physiochem += 4;
 	}
+	if(bm->track_rugosity_arag) {
+		bm->K_num_physiochem += 2;
+	}
 
 	PhysioChemArray = (PhysioChemStruct *)malloc(sizeof(PhysioChemStruct) * bm->K_num_physiochem);
 
@@ -95,6 +98,11 @@ void Ecology_Assign_Physio_Chem(MSEBoxModel *bm, FILE *llogfp)
 		Add_Phyio_Chem_Tracer(bm, llogfp, i++, "TOP", &TOP_i, 0, 1, 0, NULL, TOP_ROC);
 		Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Carbon", &C_i, 0, 1, 0, NULL, Carbon_ROC);
 		Add_Phyio_Chem_Tracer(bm, llogfp, i++, "CO2", &CO2_i, 0, 1, 0, NULL, NULL);
+	}
+
+	if(bm->track_rugosity_arag == TRUE) {
+		Add_Phyio_Chem_Tracer(bm, llogfp, i++, "Rugosity", &Rugosity_i, 0, 0, 0, NULL, NULL);
+		Add_Phyio_Chem_Tracer(bm, llogfp, i++, "AragoniteSaturation", &AragoniteSat_i, 0, 0, 0, NULL, NULL);
 	}
 
 	return;

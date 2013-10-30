@@ -317,8 +317,9 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 				case AGE_STRUCTURED_BIOMASS:
 
 					/* Ignore detritus in the water column unless explicitly requested - move onto next group */
-					if(bm->flag_report_water_detritus == FALSE && FunctGroupArray[sp].groupType == REF_DET && FunctGroupArray[sp].groupType == LAB_DET)
+					if(bm->flag_report_water_detritus == FALSE && (FunctGroupArray[sp].groupType == REF_DET || FunctGroupArray[sp].groupType == LAB_DET)){
 						continue;
+					}
 
 					for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
 
@@ -329,7 +330,7 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 						bm->totagepop[sp][n] += biomass;
 
 						/**
-						if((sp == bm->which_check) && (bm->checkstart <= bm->dayt) && ((bm->checkbox == ij) || (bm->checkbox > bm->nbox))){
+						if(sp == bm->which_check){
 							fprintf(llogfp, "Time: %e, in calc_box_biom %s-%d in box %d-%d totbiom[sp]: %e, biom = %e, area = %e, dz = %e, WC = %d\n",
 								bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][pid], bm->boxes[ij].area, bm->boxes[ij].dz[k], FunctGroupArray[sp].habitatCoeffs[WC]);
 						}

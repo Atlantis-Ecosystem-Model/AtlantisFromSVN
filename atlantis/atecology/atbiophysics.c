@@ -608,7 +608,7 @@ void Properties_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer
 double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, double cdepth, int clayer,
 		double midpoint, int flagmodel, FILE *llogfp) {
 	int depth_class = -1;
-    double ans_pH, step1, pCO2,
+    double ans_pH, step1, pCO2, ans_carbonate, ans_arag_sat,
     	current_O2, alk, read_pCO2, coefft_T, coefft_S, coefft_O,
     	const_coefft, abs_temp, K0, K1, K2, step2;
 
@@ -688,7 +688,44 @@ double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 		ans_pH = Y1[pH_i];
 	}
 
+	switch(bm->flagmodelArag) {
+	case no_arag:
+		/* Nothing to do */
+		break;
+	case ts_arag:
+		current_ARAG = Y1[AragoniteSat_i];
+		break;
+	case model_arag:
+		ans_carbonate = bm->Karag_A / (1.0 + bm->Karag_B * exp(-bm->Karag_C * (ans_pH - bm->Karag_pH)));
+		ans_arag_sat = log10(bm->Kca_const * ans_carbonate / bm->K_Ks);  //As assume calcium concentration static and only carbonate shifts with acidification
+		current_ARAG = ans_arag_sat;
+		Y1[AragoniteSat_i] = current_ARAG;
+		break;
+	}
+
+
 	return ans_pH;
+}
+
+/**
+ *	\brief Get local box rugosity
+ *
+ *
+ */
+void Box_Rugosity(MSEBoxModel *bm, Box *pBox) {
+	int ij = 0;
+	double *Y1; /* Pointer to initial variables of a water column cell */
+
+	if (verbose > 1)
+		printf("ORugosity level assessed\n");
+
+	/* Get value of oxygen in the bottom water */
+	Y1 = (double*) pBox->tr[ij];
+
+	LocalRugosity = Y1[Rugosity_i];
+
+	return;
+
 }
 
 /*****************************************************************************************************************
@@ -741,3 +778,4 @@ double Get_Enviro_Scalar(MSEBoxModel *bm, double **Xchange, int Xchange_max_num,
 	return X_scale;
 
 }
+

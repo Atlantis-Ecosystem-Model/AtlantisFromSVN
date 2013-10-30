@@ -1303,14 +1303,17 @@ void Find_Final_Recruit_Distribtuion(MSEBoxModel *bm, int species, double enviro
 	double KWRR_sp = FunctGroupArray[species].speciesParams[KWRR_id];
 	double oldDEN, oldSN, oldRN;
 
+	double hab_scalar = Get_Habitat_Mediated_Recruit_Scalar(bm, species, llogfp);
+	enviro_scalar *= hab_scalar;
+
 	for(ngene = 0; ngene < sp_numGeneTypes; ngene++){
 
 		if (do_debug && (bm->which_check == species)) {
 			fprintf( llogfp,
-					"Time: %e, box%d-%d, species %s, localised_recruit case: %d, BulkRecruits: %e, enviro_scalar: %e, vertdistrib: %e, recruit_hdistrib[%d][%s]: %e, localised_recruit: %d (EMBRYO[%s][%d]: %e)\n",
-					bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, localised_recruit, EMBRYO[species].BulkRecruits[ngene], enviro_scalar, vertdistrib, bm->current_box,
-					FunctGroupArray[species].groupCode, bm->recruit_hdistrib[ngene][bm->current_box][species], localised_recruit, FunctGroupArray[species].groupCode,
-					stock_id, EMBRYO[species].Larvae[stock_id][ngene][qid]);
+					"Time: %e, box%d-%d, species %s, localised_recruit case: %d, BulkRecruits: %e, enviro_scalar: %e, hab_scalar: %e, vertdistrib: %e, recruit_hdistrib[%d][%s]: %e, localised_recruit: %d (EMBRYO[%s][%d]: %e)\n",
+					bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[species].groupCode, localised_recruit, EMBRYO[species].BulkRecruits[ngene],
+					enviro_scalar, hab_scalar, vertdistrib, bm->current_box, FunctGroupArray[species].groupCode, bm->recruit_hdistrib[ngene][bm->current_box][species],
+					localised_recruit, FunctGroupArray[species].groupCode, stock_id, EMBRYO[species].Larvae[stock_id][ngene][qid]);
 		}
 
 		switch (localised_recruit) {
@@ -1320,7 +1323,7 @@ void Find_Final_Recruit_Distribtuion(MSEBoxModel *bm, int species, double enviro
 			 - checks to make sure distributions don't lead to artifical reseeding are
 			 done on model initialisation on whenever the're reset (e.g. by movement, if
 			 have localised recruitment) */
-			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = EMBRYO[species].BulkRecruits[ngene] * enviro_scalar * vertdistrib * bm->recruit_hdistrib[ngene][bm->current_box][species];
+			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = EMBRYO[species].BulkRecruits[ngene] * hab_scalar * enviro_scalar * vertdistrib * bm->recruit_hdistrib[ngene][bm->current_box][species];
 			totrecruit[species][stock_id][ngene] += EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid];
 
 			if(species == bm->which_check)
@@ -1593,8 +1596,8 @@ void Get_Settlers(MSEBoxModel *bm, int species, int wclayer, int stock_id, int d
 				temprec = 1.0;
 
 				if(species == bm->which_check)
-					fprintf(llogfp, "%s flagt case num_recruits: %e, period: %e, recruitSPden: %e\n",
-						FunctGroupArray[species].groupCode, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][expect_id], 
+					fprintf(llogfp, "%s box%d wclayer: %d flagt case num_recruits: %e, period: %e, recruitSPden: %e\n",
+						FunctGroupArray[species].groupCode, bm->current_box, wclayer, EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][expect_id],
 						EMBRYO[species].RecruitPeriod[expect_id], EMBRYO[species].recruitSPden[ngene]);
 
 			} else {
@@ -1711,6 +1714,10 @@ double Get_Proportion_Aging(MSEBoxModel *bm, int species, int cohort, int do_deb
 		if (i < 0)
 			i = 0;
 		p_ageup = FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i];
+
+		if(FunctGroupArray[species].groupType == CORAL) {
+			p_ageup += Coral_Variable_Transitions(bm, species, cohort, do_debug, llogfp);
+		}
 
 		if (do_debug && (bm->which_check == species)) {
 			fprintf(bm->logFile, "FunctGroupArray[%d].boxPopRatio[%d][%d][%d][%d] = %e\n", species, bm->current_box, bm->current_layer, cohort, i,
@@ -2090,7 +2097,7 @@ void Update_Local_dPool(MSEBoxModel *bm, int species, int cohort, double Spawned
 	localWCTracers[vidr] -= Spawned_Matter;
 
 	/* Update numbers remaining after aging up - numbers added occurs in update */
-	if (shiftVERT[species][cohort][DEN_id] > 0) {
+	if (shiftVERTON[species] > 0) {
 		localWCTracers[vidd] = shiftVERT[species][cohort][DEN_id];
 	}
 
@@ -2121,8 +2128,8 @@ void Update_Local_dPool(MSEBoxModel *bm, int species, int cohort, double Spawned
 
 	}
 	if (do_debug && (bm->which_check == species)) {
-		fprintf(llogfp, "Time: %e, %s-%d newPool: %e with SN: %e, RN: %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, 
-			localWCTracers[vidd], localWCTracers[vids], localWCTracers[vidr]);
+		fprintf(llogfp, "Time: %e, %s-%d newPool: %e (%e) with SN: %e, RN: %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort,
+			localWCTracers[vidd], shiftVERT[species][cohort][DEN_id], localWCTracers[vids], localWCTracers[vidr]);
 	}
 	return;
 }
@@ -3219,7 +3226,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 					stuff_to_do = 1;
 				}
 
-				if (do_debug)
+				if (do_debug && (bm->which_check == species))
 					fprintf(llogfp, "day %d, %s-%d box: %d-%d starting_biom: %e, sp_Spawn_Now = %d, sp_Age_Now: %d, spawn_day: %d, age_day: %d, overall_checkday: %d, sp_spawnday: %d, additional_day: %d, stuff_to_do: %d\n", 
 						overall_checkday, FunctGroupArray[species].groupCode, cohort, bm->current_box, bm->current_layer, this_biom, sp_Spawn_Now, sp_Age_Now, EMBRYO[species].Spawn_Now[cohort][expect_id], EMBRYO[species].Age_Now[cohort][expect_id], overall_checkday, sp_spawnday, additional_day, stuff_to_do);
 
@@ -3243,7 +3250,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 					/* Spawning - external to model domain (by migrating adults) */
 					spawning_biomass += Ecology_Do_External_InVert_Spawning(bm, species, cohort, do_debug, llogfp);
 
-					if (do_debug)
+					if (do_debug && (bm->which_check == species))
 						fprintf(llogfp, "%s-%d box: %d-%d, spawning_biomass = %e\n", FunctGroupArray[species].groupCode, cohort, bm->current_box, bm->current_layer, spawning_biomass);
 
 					/* Spawning - internal to model domain */
@@ -3256,7 +3263,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 					did_something = 1;
 				}
 
-				if (do_debug)
+				if (do_debug && (bm->which_check == species))
 					fprintf(llogfp, "%s-%d box: %d-%d, overall_checkday: %d, sp_spawnday: %d, additional_day: %d\n", FunctGroupArray[species].groupCode, cohort, bm->current_box, bm->current_layer, overall_checkday, sp_spawnday, additional_day);
 
 				/* Reset spawning readiness - can't do it at the time due to multiple layer handling */
@@ -3269,7 +3276,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 					/* Get base level for recruitment */
 					spawned_biomass = Ecology_Find_Invert_Recruits(bm, species, ngene, stock_id, plankton, llogfp);
 
-					if (do_debug)
+					if (do_debug && (bm->which_check == species))
 						fprintf(llogfp, "%s-%d box: %d-%d, spawned_biomass = %e ", FunctGroupArray[species].groupCode, cohort, bm->current_box, bm->current_layer, spawned_biomass);
 
 					/* Check for environmental effects */
@@ -3277,7 +3284,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 					enviro_scalar = Get_Enviro_Recruit_Forcing(bm, species, do_debug, llogfp);
 					spawned_biomass *= enviro_scalar;
 
-					if (do_debug)
+					if (do_debug && (bm->which_check == species))
 						fprintf(llogfp, "enviro_scalar = %e ", enviro_scalar);
 
 					/* Check for vertical distribution of new recruits */
@@ -3288,7 +3295,7 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 					}
 					spawned_biomass *= vertdistrib;
 
-					if (do_debug)
+					if (do_debug && (bm->which_check == species))
 						fprintf(llogfp, "vertdistrib = %e\n", vertdistrib);
 
 					Find_Final_Invert_Recruit_Distribtuion(bm, species, ngene, qid, stock_id, spawned_biomass, wclayer, llogfp);
@@ -3348,7 +3355,6 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int to
 					shiftVERT[species][cohort][DEN_id] = biomass_newly_mature;
 					shiftVERT[species][cohort][RN_id] = p_ageup;
 
-					//if (do_debug) {
 					if (do_debug && (bm->which_check == species)) {
 						fprintf(llogfp," %s-%d (bc %d vs nc %d) biomass_newly_mature: %e, this_biom: %e, p_ageup: %e\n", 
 							FunctGroupArray[species].groupCode, cohort, basecohort, num_cohorts, biomass_newly_mature, this_biom, p_ageup);
@@ -3401,6 +3407,7 @@ void Ecology_Find_Invert_Spawn(MSEBoxModel *bm, int species, double spawning_bio
 	double sp_log_mult = FunctGroupArray[species].speciesParams[log_mult_id];
 	int sp_numGeneTypes = (int) (FunctGroupArray[species].numGeneTypes);
 	int ngene;
+	double recruitscale1, recruitscale2, recruitconst;
 
 	for (ngene = 0; ngene < sp_numGeneTypes; ngene++) {
 		switch (recruit_sp) {
@@ -3433,6 +3440,12 @@ void Ecology_Find_Invert_Spawn(MSEBoxModel *bm, int species, double spawning_bio
 			if (EMBRYO[species].readytospawn == 1) {
 				EMBRYO[species].Larvae[stock_id][ngene][qid] = tsEval(bm->tsRecruit, tsrecruitid, bm->t);
 			}
+			break;
+		case coral_recruit: /* Recruitment of corals and similar organisms - mix of brooding and broadcast */
+			recruitscale1 = FunctGroupArray[species].speciesParams[CrecruitA_id];
+			recruitconst = FunctGroupArray[species].speciesParams[CrecruitB_id];
+			recruitscale2 = FunctGroupArray[species].speciesParams[CrecruitC_id];
+			local_spawn_biomass = KSPAWN_sp + recruitscale1 * max(0.0,(recruitconst - exp(-recruitscale2 * spawning_biomass)));
 			break;
 		default:
 			quit("No such flagrecruit defined for invertebrates - value must be between %d and %d or %d\n", const_recruit, BevHolt_rand_recruit, Ricker_recruit);
@@ -3522,6 +3535,7 @@ double Ecology_Find_Invert_Recruits(MSEBoxModel *bm, int species, int ngene, int
 	case rand_recruit: /* Random - follows lognormal */
 	case plank_recruit: /* Spawn is based on plankton levels (not just CHLa) */
 	case ts_recruit:/* Read in timeseries of recruitment */
+	case coral_recruit: /* Recruitment of corals and simialr organisms - mix of brooding and broadcast */
 		spawned_biomass = EMBRYO[species].Larvae[stock_id][ngene][qid];
 		break;
 	case BevHolt_recruit: /* Beverton-Holt stock-recruit relationship */
@@ -3671,6 +3685,8 @@ void Find_Final_Invert_Recruit_Distribtuion(MSEBoxModel *bm, int species, int ng
 	int check_now = 0;
 	double thisday = 0;
 
+	double hab_scalar = Get_Habitat_Mediated_Recruit_Scalar(bm, species, llogfp);
+
 	for( ngene = 0; ngene < FunctGroupArray[species].numGeneTypes; ngene++){
 		switch (localised_recruit) {
 		case independent_recruit_distrib:
@@ -3678,11 +3694,12 @@ void Find_Final_Invert_Recruit_Distribtuion(MSEBoxModel *bm, int species, int ng
 			 - checks to make sure distributions don't lead to artificial reseeding are
 			 done on model initialisation on whenever the're reset (e.g. by movement, if
 			 have localised recruitment) */
-			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = spawned_biomass * bm->recruit_hdistrib[ngene][bm->current_box][species];
+
+			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = hab_scalar * spawned_biomass * bm->recruit_hdistrib[ngene][bm->current_box][species];
 			totrecruit[species][stock_id][ngene] += EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid];
 			break;
 		case at_parent_location:
-			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = spawned_biomass;
+			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = hab_scalar * spawned_biomass;
 			totrecruit[species][stock_id][ngene] += EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid];
 			break;
 		case external_reprod:
@@ -3713,8 +3730,8 @@ void Find_Final_Invert_Recruit_Distribtuion(MSEBoxModel *bm, int species, int ng
 						}
 					}
 					if (recruit_outside) {
-						MIGRATION[species].DEN[ngene][mid] += spawned_biomass;
-						MIGRATION[species].recruit[ngene][mid] = spawned_biomass;
+						MIGRATION[species].DEN[ngene][mid] += hab_scalar * spawned_biomass;
+						MIGRATION[species].recruit[ngene][mid] = hab_scalar * spawned_biomass;
 					} else
 						MIGRATION[species].recruit[ngene][mid] = 0;
 				}
@@ -3722,7 +3739,7 @@ void Find_Final_Invert_Recruit_Distribtuion(MSEBoxModel *bm, int species, int ng
 			}
 			break;
 		case larval_dispersal:
-			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = spawned_biomass * bm->larvaldistrib[bm->current_box][species];
+			EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid] = hab_scalar * spawned_biomass * bm->larvaldistrib[bm->current_box][species];
 			totrecruit[species][stock_id][ngene] += EMBRYO[species].num_recruits[bm->current_box][wclayer][ngene][qid];
 
 			/* Takes larvae and distributes based on read in time series of distributions (updated in physical library)
@@ -4021,3 +4038,53 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxst
 	return;
 
 }
+
+/*
+ *	\brief Routine for including habitat mediated settlement
+ *
+ */
+double Get_Habitat_Mediated_Recruit_Scalar(MSEBoxModel *bm, int species, FILE *llogfp) {
+	int flag_recruit_habdepend = FunctGroupArray[species].speciesParams[rec_HabDepend_id];
+	int rec_stage = FunctGroupArray[species].numStages;  // As recruit stage stored after all other stages (as usually implict not explicit)
+	int sp;
+	int like_coral = 0;
+	double sp_like;
+	double hab_scalar = 1.0;
+	double Rcoefft = FunctGroupArray[species].speciesParams[RugCover_Coefft_id];
+	double Rconst = FunctGroupArray[species].speciesParams[RugCover_Const_id];
+
+	if (flag_recruit_habdepend){
+		for(sp = 0; sp < bm->K_num_tot_sp; sp++){
+			if (FunctGroupArray[sp].isCover == TRUE) {
+				sp_like = bm->HABITATlike[species][rec_stage][FunctGroupArray[sp].coverID];
+				hab_scalar += sp_like * bm->coveramt[FunctGroupArray[sp].coverID][bm->current_box];   // This covers larvae liking turf etc and no bare sediments
+				if(FunctGroupArray[sp].isCover == CORAL) {
+					like_coral = 1;
+				}
+			}
+		}
+	}
+
+
+	switch(bm->flag_refuge_model){
+	case no_refuge_model:
+	case orig_refuge_model:
+		/* Do nothing */
+		break;
+	case rugosity_refuge_model:
+		if(like_coral) {
+			hab_scalar *= (Rcoefft * log(LocalRugosity) + Rconst);
+		}
+		break;
+	default:
+		quit("No such refuge model set flag_refuge_model to 0, 1 or 2 (current;y %d)\n", bm->flag_refuge_model);
+		break;
+	}
+
+	// Sanity check
+	if(hab_scalar > 1.0)
+		hab_scalar = 1.0;
+
+	return hab_scalar;
+}
+
