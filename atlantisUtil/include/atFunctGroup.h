@@ -50,6 +50,7 @@ typedef enum {
     SED_EP_FF,
     SED_EP_OTHER,
     MOB_EP_OTHER,
+    CORAL,
     PHYTOBEN,
     LAB_DET,
     REF_DET,
@@ -57,6 +58,7 @@ typedef enum {
     MICROPHTYBENTHOS,
     DINOFLAG,
     SEAGRASS,
+    TURF,
     NUM_GROUP_TYPES
 }GROUP_TYPES;
 
@@ -370,5 +372,19 @@ typedef struct {
 
 } EvolutionStruct;
 EvolutionStruct *DNA;
+
+/* Data structure for coral bleaching */
+typedef struct {
+	double *DHWsum;		/* Sum of degree heat weeks - to compare against thermal tolerance to see if bleaching occurs */
+	double **DHWqueue;  /* list of daily temperature vs tolerance record for last XX period (typically 3 months) so can summ to get DHWsum */
+	double *TempShift;  /* Shift in thermal tolerance due to taking on more robust zooxanthellae clade */
+	double *GrowShift;  /* Shift in growth tolerance due to taking on more robust zooxanthellae clade */
+
+	double **PropUnBleached;  /* Proportion of cohort of the species unbleached in the box */
+
+	double **RugosityEaten; /* Erosion of rugosity due to consumption of coral by macrofauna */
+
+} CoralStruct;
+CoralStruct *CORALREEF;
 
 #endif /* ATFUNCTGROUP_H_ */

@@ -632,6 +632,9 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 
 		/* Update the discards values */
 		bm->Discards[bm->current_box][guildcase][nf] += bm->FishingResults[nf][Discards_result_id];
+
+		/* Update any impacts on rugosity */
+
 	}
 
 	/* Return total number dead */

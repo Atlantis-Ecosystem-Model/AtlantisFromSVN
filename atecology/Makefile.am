@@ -11,9 +11,9 @@ libatecology_a_SOURCES = atbiolUtil.c atannualbiology.c atbiolmessage.c atbiolog
 	atvertprocesses.c atmacrophytes.c \
 	atBuildTracer.c atGroupProcesses.c \
 	atBiologyXMLParamIO.c atNutrient.c atPhysChemIO.c \
-	atdemography.c atdiversity.c\
+	atdemography.c atdiversity.c atcoral.c\
     atbiology.h atbiolParamIO.h atbiolsetup.h atbiolUtil.h atecology.h atecologylib.h \
-    atecologyModule.h atlog.h atnamelist.h atNutrient.h attime.h additionalTracer.c
+    atecologyModule.h atlog.h atnamelist.h atNutrient.h attime.h additionalTracer.c 
     
 #libatecology_a_HEADERS= atbiology.h atbiolParamIO.h atbiolsetup.h atbiolUtil.h atecology.h atecologylib.h \
 #atecologyModule.h atlog.h atnamelist.h atNutrient.h attime.h

@@ -143,6 +143,7 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 							case CEP: /* Cephalopods */
 							case PWN: /* and Squid */
 							case LG_INF:
+							case CORAL:
 							case SED_EP_FF:
 							case SED_EP_OTHER:
 							case MOB_EP_OTHER: /* and benthos */
@@ -161,6 +162,7 @@ void Calc_Network_Info(MSEBoxModel *bm, int z, int id) {
 
 							case PHYTOBEN: /* Macrophytes */
 							case SEAGRASS:
+							case TURF:
 								eatnetwk[sp + 1][stage][z] = 0;
 								prodnetwk[sp + 1][stage][z] = sampleprod[sp][z][id];
 								biomnetwk[sp + 1][stage][z] = samplebiom[sp][z][id];

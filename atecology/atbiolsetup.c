@@ -378,7 +378,7 @@
  */
 
 static void Allocate_Arrays_Pre_Load(MSEBoxModel *bm, FILE *llogfp);
-static void Allocate_Arrays_Post_Load(MSEBoxModel *bm);
+static void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp);
 static void Set_Default_Species_Values(MSEBoxModel *bm, FILE *llogfp);
 //static void Set_Ecology_Function_Pointers(MSEBoxModel *bm);
 static void Set_Tracer_Index(MSEBoxModel *pbm, FILE *llogfp);
@@ -400,6 +400,7 @@ static void Free_HomeRange_Structures(MSEBoxModel *bm);
 static int Ecology_Read_Larval_Matrix(MSEBoxModel *bm);
 static void Ecology_Setup_Reproduction(MSEBoxModel *bm);
 static void Ecology_Setup_Evolution(MSEBoxModel *bm, FILE *llogfp);
+static void Coral_Setup(MSEBoxModel *bm, FILE *llogfp);
 
 /**
  * Initialisation.
@@ -440,9 +441,6 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	idum = -1;
 	first_year = 1;
 	numwcvar = bm->ntracer;
-
-	availfish_id = bm->K_num_tot_sp;
-	availcatch_id = bm->K_num_tot_sp + 1;
 
 	if (numwcvar <= 0)
 		quit("No ecological variables %d ?! \n", numwcvar);
@@ -543,7 +541,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 	printf("Create biological arrays\n");
 
 	/* Allocate the rest of the biology arrays */
-	Allocate_Arrays_Post_Load(bm);
+	Allocate_Arrays_Post_Load(bm, llogfp);
 
 	/* Set indices of all tracers and variables */
 	Initialise_Arrays(bm);
@@ -677,7 +675,8 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 							FunctGroupArray[pred].pSPEat[juv_id][prey][epi_id] = bm->pSPVERTeat[pred][prey][chrtstage][preyage];
 
 							//if(bm->which_check == pred){
-							//	fprintf(llogfp,"EcolInit: %s on %s chrtstage: %d, pSPeat: %.20e\n", FunctGroupArray[pred].groupCode, FunctGroupArray[prey].groupCode, juv_id, FunctGroupArray[pred].pSPEat[juv_id][prey][wc_id]);
+							//	fprintf(llogfp,"EcolInit: %s on %s chrtstage: %d, pSPeat: %.20e, pSPVERTeat: %e\n",
+							//			FunctGroupArray[pred].groupCode, FunctGroupArray[prey].groupCode, juv_id, FunctGroupArray[pred].pSPEat[juv_id][prey][wc_id], bm->pSPVERTeat[pred][prey][chrtstage][preyage]);
 							//}
 						}
 					}
@@ -1907,9 +1906,11 @@ void Ecology_Free(MSEBoxModel *bm) {
 
 	free3d(cysts);
 	i_free2d(counted);
-	free2d(EATINGinfo);
-	free2d(FEEDinfo);
-	free2d(GRAZEinfo);
+	free2d(CATCHEATINGinfo);
+	free2d(CATCHGRAZEinfo);
+	free3d(EATINGinfo);
+	free3d(FEEDinfo);
+	free3d(GRAZEinfo);
 	free3d(init_stock_struct_prop);
 	free3d(initVERTinfo);
 	free2d(KDENR);
@@ -1920,7 +1921,7 @@ void Ecology_Free(MSEBoxModel *bm) {
 	if (verbose > 0)
 		printf("freeing recruitment arrays\n");
 
-	free2d(PREYinfo);
+	free3d(PREYinfo);
 	free3d(pSTOCK);
 	free2d(recSTOCK);
 	i_free2d(recover_help);
@@ -1993,6 +1994,9 @@ void Ecology_Free(MSEBoxModel *bm) {
 
 	// Free DNA data structure
 	Free_Evolution(bm);
+
+	// Free Coral Reef data structure
+	Free_CoralReef(bm);
 
 	return;
 }
@@ -2079,9 +2083,9 @@ void Free_Embryo(MSEBoxModel *bm) {
 }
 
 /**
- *\brief Free up the EMBRYO memory.
+ *\brief Free up the DNA memory.
  *
- *	Frees up each of the tracer arrays and then the EMBRYO array.
+ *	Frees up each of the tracer arrays and then the DNA array.
  */
 void Free_Evolution(MSEBoxModel *bm) {
 	int sp;
@@ -2104,7 +2108,39 @@ void Free_Evolution(MSEBoxModel *bm) {
 		i_free1d(DNA[sp].trait_active);
 
 	}
+
+	free(DNA);
+
 	return;
+}
+
+/**
+ *\brief Free up the CORALREEF memory.
+ *
+ *	Frees up each of the tracer arrays and then the CORALREEF array.
+ */
+void Free_CoralReef(MSEBoxModel *bm) {
+	int sp;
+
+	if(!bm->containsCoral)  // Nothing to do
+		return;
+
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+
+		if(FunctGroupArray[sp].groupType != CORAL)
+			continue;
+
+		free1d(CORALREEF[sp].DHWsum);  // Used if there are multiple growth curves
+		free2d(CORALREEF[sp].DHWqueue);
+		free1d(CORALREEF[sp].TempShift);
+		free1d(CORALREEF[sp].GrowShift);
+		free2d(CORALREEF[sp].PropUnBleached);
+		free2d(CORALREEF[sp].RugosityEaten);
+	}
+	return;
+
+	free(CORALREEF);
+
 }
 
 /**
@@ -2186,7 +2222,7 @@ void Allocate_Arrays_Pre_Load(MSEBoxModel *bm, FILE *llogfp) {
  *	\brief This function is called to allocate arrays after the input file is read.
  *
  */
-void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
+void Allocate_Arrays_Post_Load(MSEBoxModel *bm, FILE *llogfp) {
 	int i;
 	int nlayer = bm->wcnz;
 	int ncells = bm->nbox;
@@ -2217,11 +2253,13 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	}
 
 	cysts = Util_Alloc_Init_3D_Double(2, bm->nbox, bm->K_num_tot_sp, 0.0);
+	CATCHEATINGinfo = (double **) alloc2d(ncohorts * ngenetypes, bm->K_num_tot_sp);
+	CATCHGRAZEinfo = (double **) alloc2d(ncohorts * ngenetypes, bm->K_num_tot_sp);
 	DIET_check = Util_Alloc_Init_3D_Int(3, bm->K_num_tot_sp, bm->K_num_tot_sp, 0.0);
-	EATINGinfo = (double **) alloc2d(3, bm->K_num_tot_sp + 2);
+	EATINGinfo = (double ***) alloc3d(3, ncohorts * ngenetypes, bm->K_num_tot_sp);
 
-	FEEDinfo = (double **) alloc2d(3, bm->K_num_tot_sp + 2);
-	GRAZEinfo = (double **) alloc2d(3, bm->K_num_tot_sp + 2);
+	FEEDinfo = (double ***) alloc3d(3, ncohorts * ngenetypes, bm->K_num_tot_sp);
+	GRAZEinfo = (double ***) alloc3d(3, ncohorts * ngenetypes, bm->K_num_tot_sp);
 
 	init_stock_struct_prop = Util_Alloc_Init_3D_Double(nstock, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 
@@ -2234,7 +2272,7 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 	newden = Util_Alloc_Init_4D_Double(ncells, nlayer, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 	nSTOCK = (int **) i_alloc2d(bm->maxspage, nstock);
 
-	PREYinfo = (double **) alloc2d(3, bm->K_num_tot_sp + 2);
+	PREYinfo = (double ***) alloc3d(3, ncohorts * ngenetypes, bm->K_num_tot_sp);
 
 	recover_help = Util_Alloc_Init_2D_Int(2, bm->K_num_tot_sp, 0);
 	recover_help_set = Util_Alloc_Init_1D_Double(bm->K_num_tot_sp, 0.0);
@@ -2268,7 +2306,8 @@ void Allocate_Arrays_Post_Load(MSEBoxModel *bm) {
 
 	spPreyAvail = Util_Alloc_Init_4D_Double(nlevel_id, bm->K_num_tot_sp, ncohorts * ngenetypes, bm->K_num_tot_sp, 0.0);
 
-	// Create EMBRYO data structure
+	// Create CORAL data structure
+	Coral_Setup(bm, llogfp);
 
 
 }
@@ -3101,4 +3140,37 @@ void Ecology_Setup_Evolution(MSEBoxModel *bm, FILE *llogfp) {
 	}
 
 	return;
+}
+
+
+/**
+ *
+ * \brief Setup Coral data structure
+ *
+ */
+void Coral_Setup(MSEBoxModel *bm, FILE *llogfp) {
+	int sp;
+
+	if(!bm->containsCoral)
+		return;
+
+	CORALREEF = (CoralStruct *) malloc(sizeof(CoralStruct) * (bm->K_num_tot_sp + 1));
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
+
+		if(FunctGroupArray[sp].groupType != CORAL)
+			continue;
+
+		CORALREEF[sp].DHWsum = Util_Alloc_Init_1D_Double(bm->nbox, 0.0);
+		CORALREEF[sp].DHWqueue = Util_Alloc_Init_2D_Double(bm->K_max_num_DHW, bm->nbox, 0.0);
+
+		CORALREEF[sp].TempShift = Util_Alloc_Init_1D_Double(bm->nbox, 1.0);
+		CORALREEF[sp].GrowShift = Util_Alloc_Init_1D_Double(bm->nbox, 1.0);
+
+		CORALREEF[sp].PropUnBleached = Util_Alloc_Init_2D_Double(bm->nbox, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), 1.0);
+		CORALREEF[sp].RugosityEaten = Util_Alloc_Init_2D_Double(bm->nbox, (FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes), 0.0);
+
+	}
+
+	return;
+
 }

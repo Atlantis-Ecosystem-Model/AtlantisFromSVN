@@ -634,6 +634,13 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 				}
 			}
 			break;
+	case SP_CORAL:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].groupType == CORAL)
+				if (guildCheck[guild] == FALSE)
+					Print_Species_Param_Error(bm, fileName, paramID, guild);
+		}
+		break;
 	default:
 		quit("Check_Species_Param. Does not handle the speciesParamStructArray[index].paramType value %d\n", speciesParamStructArray[index].paramType);
 		break;
@@ -690,6 +697,23 @@ int Check_Species_Cohort_Param(MSEBoxModel *bm, char *fileName, int index, int p
 			}
 		}
 		break;
+	case SP_CORAL:
+		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
+			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE && FunctGroupArray[guild].groupType == CORAL) {
+				if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED || FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS) {
+					for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
+						if (guildCheck[guild][cohort] == FALSE)
+							Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
+					}
+				} else {
+					cohort = juv_id;
+					if (guildCheck[guild][cohort] == FALSE)
+						Print_Species_Cohort_Param_Error(bm, fileName, paramID, guild, cohort);
+
+				}
+			}
+		}
+		break;
 	default:
 		quit("Check_Species_Cohort_Param - paramType %d not found\n", cohortSpeciesParamStructArray[index].paramType);
 		/* Do nothing */
@@ -717,18 +741,18 @@ int Check_Species_Spawn_Param(MSEBoxModel *bm, char *fileName, int index, int pa
 
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE){
-				if(FunctGroupArray[guild].groupAgeType){
-				case AGE_STRUCTURED:
-				case AGE_STRUCTURED_BIOMASS:
-					for (nspawn = 0; nspawn < FunctGroupArray[guild].numSpawns; nspawn++) {
-						if (guildCheck[guild][nspawn] == FALSE) {
-							Print_Species_Spawn_Param_Error(bm, fileName, paramID, guild, nspawn);
+				switch(FunctGroupArray[guild].groupAgeType){
+					case AGE_STRUCTURED:
+					case AGE_STRUCTURED_BIOMASS:
+						for (nspawn = 0; nspawn < FunctGroupArray[guild].numSpawns; nspawn++) {
+							if (guildCheck[guild][nspawn] == FALSE) {
+								Print_Species_Spawn_Param_Error(bm, fileName, paramID, guild, nspawn);
+							}
 						}
-					}
-				break;
-				case BIOMASS:
-					/* Do nothing */
-					break;
+						break;
+					case BIOMASS:
+						/* Do nothing */
+						break;
 				}
 			}
 		}
@@ -1045,7 +1069,39 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case min_spawn_salt_id:
 				case max_spawn_salt_id:
 				case AgeClassSize_id:
-
+				case bleach_periodA_id:
+				case bleach_periodB_id:
+				case mBleach_id:
+				case bleaching_rate_id:
+				case bleach_recovery_rate_id:
+				case bleach_tempshift_id:
+				case bleach_growshift_id:
+				case bleach_temp_id:
+				case prop_zooxanth_id:
+				case DHW_thresh_id:
+				case rugFeedScalar_id:
+				case HostRemin_id:
+				case calcifRefBaseline_id:
+				case calcifTconst_id:
+				case calcifTcoefft_id:
+				case calcifTopt_id:
+				case calcifLambda_id:
+				case FeedLightThresh_id:
+				case PropLightFeed_id:
+				case rug_erode_id:
+				case coral_overgrow_id:
+				case coral_compete_id:
+				case coral_max_accel_trans_id:
+				case coral_max_accelA_id:
+				case coral_max_accelB_id:
+				case CrecruitA_id:
+				case CrecruitB_id:
+				case CrecruitC_id:
+				case rec_HabDepend_id:
+				case RugCover_Coefft_id:
+				case RugCover_Const_id:
+				case RugCover_Cap_id:
+				case RugCover_scalar_id:
 					strcpy(strPtr, varStr);
 					(*strchr(strPtr, '_')) = '\0';
 					speciesStr = strPtr;
@@ -1100,27 +1156,35 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 }
 
 /**
- * \bief Create cohort species param XML.
+ * \brief Create cohort species param XML.
  *
  * This function is very similar to the Create_Species_ParamXML function expect that it expects an adult and juv value for each species parameter.
  *
  */
 xmlNodePtr Create_Species_Cohort_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputFP, xmlDocPtr doc, xmlNodePtr parent, int paramID, char *comment,
-		char *units, int type, char *recommendedValue) {
+		char *units, int type, char *recommendedValue, void(*fp)(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr)) {
 	char *speciesStr = NULL;
 	int buflen = STRLEN;
 	char ch, buf[STRLEN], seps[] = " ,\t\n";
 	char *varStr, *valuestr;
 	char strPtr[50];
-	char copyStr[STRLEN];
 	char tempBuf[STRLEN];
 	xmlNodePtr newNode;
 	regex_t regBuffer;
-	int cohort, speciesIndex;
+	int speciesIndex, nstage;
 	char commentString[200];
 	int size = 0;
-	int **guildCheck = Util_Alloc_Init_2D_Int(2, bm->K_num_tot_sp, FALSE);
+	int **guildCheck = Util_Alloc_Init_2D_Int(bm->K_num_max_stages, bm->K_num_tot_sp, FALSE);
 	int index;
+	int lengthValue;
+	char lengthStr[100];
+	char *lengthString;
+
+	if( verbose > 1)
+		printf("Creating cohort XML\n");
+
+	sprintf(lengthStr, "%d", bm->K_num_max_stages);
+
 
 	/* Get the index of this paramID in the speciesParamStructArray structure - done this way so the
 	 * values in speciesParamStructArray don't have to be in any particular order
@@ -1162,35 +1226,16 @@ xmlNodePtr Create_Species_Cohort_ParamXML(MSEBoxModel *bm, char *fileName, FILE 
 			/* Does this match the regular expresion given? */
 			if (regexec(&(regBuffer), varStr, elementsof ( pmatch ), pmatch, 0) == 0) {
 
-				/* Assume all the values are adult unless a 'j' is found*/
-				cohort = -1;
-
-				strcpy(copyStr, varStr);
 				/* Get the speciesName. */
 				switch (paramID) {
 				case mL_T15_id:
 				case mQ_T15_id:
-
-					if (varStr[0] == 'j') {
-						cohort = juv_id;
-						varStr++;
-					}
-					if (strstr(varStr,"epi") != NULL) {
-						cohort = epiphyte_biomass_id;
-						varStr += strlen("epi");
-					}
-					speciesStr = varStr + strlen("mL_");
-
-					if (speciesStr[0] == 'j') {
-						cohort = juv_id;
-						speciesStr++;
-					}
-
-					strcpy(strPtr, speciesStr);
-					(*strstr(strPtr, "_T15")) = '\0';
+				case rugosity_inc_id:
+				case rugosity_dec_id:
+					strcpy(strPtr, varStr);
+					(*strchr(strPtr, '_')) = '\0';
 					speciesStr = strPtr;
 					break;
-
 				default:
 					quit("paramID not found = %d\n", paramID);
 					break;
@@ -1198,56 +1243,52 @@ xmlNodePtr Create_Species_Cohort_ParamXML(MSEBoxModel *bm, char *fileName, FILE 
 				}
 
 				/* Get the speciesIndex; */
-				speciesIndex = Util_Get_FG_Index_From_Token(bm, speciesStr, fileName, copyStr, TRUE);
-
-				/* if this is a juv value and its not an age structured group ignore the value */
-				if(FunctGroupArray[speciesIndex].groupAgeType == BIOMASS && FunctGroupArray[speciesIndex].groupType != SEAGRASS){
-					if(cohort == juv_id){
-						continue;
-					}
+				speciesIndex = Util_Get_FG_Index(bm, speciesStr);
+				if (speciesIndex == -1){
+					quit("ecol_readSpeciesParam - species not found '%s', original parameter = %s, tag = %s in file %s\n", speciesStr, varStr,
+							cohortSpeciesParamStructArray[index].tag, fileName);
 				}
 
-				/* Now we know what type of group it is. Check to see if a cohort should have been found */
+				/* Now we know what type of group it is. Check to see if a multiple entries should have been found */
 				if (FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED_BIOMASS
-						|| FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED
-						||  (paramID == mL_T15_id && FunctGroupArray[speciesIndex].groupType == SEAGRASS)){
-
-					if (cohort == -1){
-						if(paramID == mL_T15_id){
-							if(FunctGroupArray[speciesIndex].groupType == SEAGRASS){
-								cohort = main_biomass_id;
-							}else{
-								cohort = adult_id;
-							}
-						}else{
-							cohort = adult_id;
-						}
-					}
-
-					/* If this is the mortality of seagrass and we have age structured seagrass size is 3 **/
-					if(paramID == mL_T15_id && FunctGroupArray[speciesIndex].groupType == SEAGRASS){
-						size = 3;
-					}else{
-						size = 2;
-					}
+						|| FunctGroupArray[speciesIndex].groupAgeType == AGE_STRUCTURED){
+					size = FunctGroupArray[speciesIndex].numStages;
 				} else {
-					cohort = juv_id;
 					size = 1;
 				}
 
-				if (speciesIndex == -1)
-					quit("ecol_readSpeciesParam - species not found '%s', original parameter = %s, tag = %s in file %s\n", speciesStr, varStr,
-							cohortSpeciesParamStructArray[index].tag, fileName);
+				/* Put the values in */
+				if(size > 1){
+					/* Check the length */
+					lengthString = strtok(NULL, seps);
+					lengthValue = atoi(lengthString);
+					if(lengthValue != size){
+						warn("Length of attribute %s in file %s is not the required length %d in file %s\n", varStr, fileName, size, fileName);
+					}
 
-				guildCheck[speciesIndex][cohort] = TRUE;
-				/* Get the next token. */
-				valuestr = strtok(NULL, seps);
+					for(nstage = 0; nstage < bm->K_num_max_stages; nstage++){
+						guildCheck[speciesIndex][nstage] = TRUE;  // As should all be there as the length matches
+					}
 
-				/* If there is more than one value in this node replace the correct value - else just set the node value */
-				if (size > 1)
-					Util_XML_Replace_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[speciesIndex].groupCode, valuestr, size, cohort);
-				else
+					/* Get the next line - this contains the values array */
+					Get_Next_Line(bm, inputFP, buf);
+					trim(buf);
+					if(strlen(buf) == 0){
+						quit("ERROR: No value found in input file %s for parameter %s\n", fileName, cohortSpeciesParamStructArray[index].tag);
+					}
+
+					/* Check the value string is only numbers */
+					if(CheckIsDigits(buf) < 0)
+						quit("ERROR: Value for parameter %s in input file %s is not valid %s\n", cohortSpeciesParamStructArray[index].tag, fileName, buf);
+					fp(bm, fileName, newNode, varStr, buf);
+				} else {
+
+					/* Get the next token. */
+					nstage = 0;
+					valuestr = strtok(NULL, seps);
 					Util_XML_Set_Node_Value(ATLANTIS_GROUP_ATTRIBUTE, newNode, FunctGroupArray[speciesIndex].groupCode, valuestr);
+					guildCheck[speciesIndex][nstage] = TRUE;
+				}
 			}
 		}
 	}
@@ -1257,12 +1298,15 @@ xmlNodePtr Create_Species_Cohort_ParamXML(MSEBoxModel *bm, char *fileName, FILE 
 	i_free2d(guildCheck);
 	regfree(&(regBuffer));
 	Util_XML_Add_Node_Property(newNode, "AttributeType", AtlantisXMLAttributeTypeStrings[type]);
-	Util_XML_Add_Node_Property(newNode, "AttributeRecommendedValue", recommendedValue);
+	Util_XML_Set_Node_Property(newNode, "ArrayLength", lengthStr);
 	return newNode;
+
 }
 
+
+
 /**
- * \bief Create species param XML for time spawning.
+ * \brief Create species param XML for time spawning.
  *
  * This function is very similar to the Create_Species_ParamXML function expect that it expects an adult and juv value for each species parameter.
  *

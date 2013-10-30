@@ -162,6 +162,13 @@ void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 		boxLayerInfo->DebugFluxInfo[LabDetIndex][WC][gain_id] = boxLayerInfo->DetritusProd[wc_id][DLdet_id];
 		boxLayerInfo->DebugFluxInfo[LabDetIndex][WC][loss_id] = boxLayerInfo->DetritusLost[wc_id][DLdet_id] + loss;
 
+		/*
+		fprintf(llogfp,"Time: %e box%d-%d DL ROC flux: %e prod: %Le, lost: %Le, brokenDown: %e, uptakeDL: %e\n",
+				bm->dayt, bm->current_box, bm->current_layer, boxLayerInfo->localWCFlux[FunctGroupArray[LabDetIndex].totNTracers[0]],
+				boxLayerInfo->DetritusProd[wc_id][DLdet_id],  boxLayerInfo->DetritusLost[wc_id][DLdet_id],
+				FunctGroupArray[LabDetIndex].brokenDown, FunctGroupArray[pelagicBactIndex].uptakeDL);
+		*/
+
 #ifdef BROKER_LINK_ENABLED
 		if(do_BrokerLinkage){
 			boxLayerInfo->localWCFlux[FunctGroupArray[LabDetIndex].totNTracers[0]]
@@ -374,7 +381,7 @@ void Ammonium_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
  */
 void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int index, BoxLayerValues *boxLayerInfo) {
 
-	int guild;
+	int guild, cohort;
 	double Si_Flux, DSi;
 
 	switch (habitatType) {
@@ -384,17 +391,18 @@ void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 		Si_Flux = 0.0;
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isSiliconDependant) {
-//				Si_Flux += (FunctGroupArray[guild].mortality[0] + FunctGroupArray[guild].lysis[0]
-//						+ FunctGroupArray[guild].preyEaten[0][habitatType]);
+				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+					Si_Flux += (FunctGroupArray[guild].mortality[cohort] + FunctGroupArray[guild].lysis[cohort]
+							+ FunctGroupArray[guild].preyEaten[cohort][habitatType]);
 
-				Si_Flux += (FunctGroupArray[guild].lysis[0]
-										+ FunctGroupArray[guild].preyEaten[0][habitatType]);
+	//				Si_Flux += (FunctGroupArray[guild].lysis[0] + FunctGroupArray[guild].preyEaten[cohort][habitatType]);  // TODO: Why was this only lysis and consumed?
 
-				if(!_finite(Si_Flux)){
-					printf("FunctGroupArray[%s].lysis[0] = %e\n", FunctGroupArray[guild].groupCode, FunctGroupArray[guild].lysis[0]);
-					printf("FunctGroupArray[guild].preyEaten[0][habitatType]= %Le\n", FunctGroupArray[guild].preyEaten[0][habitatType]);
-					quit("Detrital_Silica_ROC. Si_flux is infinite.\n");
+					if(!_finite(Si_Flux)){
+						printf("FunctGroupArray[%s].lysis[%d] = %e\n", FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[guild].lysis[cohort]);
+						printf("FunctGroupArray[guild].preyEaten[%d][habitatType]= %Le\n", cohort, FunctGroupArray[guild].preyEaten[cohort][habitatType]);
+						quit("Detrital_Silica_ROC. Si_flux is infinite.\n");
 
+					}
 				}
 			}
 		}
@@ -408,11 +416,12 @@ void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 		Si_Flux = 0;
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isSiliconDependant) {
-				Si_Flux += (FunctGroupArray[guild].mortality[0] + FunctGroupArray[guild].lysis[0]
-						+ FunctGroupArray[guild].preyEaten[0][habitatType]);
+				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+					Si_Flux += (FunctGroupArray[guild].mortality[cohort] + FunctGroupArray[guild].lysis[cohort]
+							+ FunctGroupArray[guild].preyEaten[cohort][habitatType]);
+				}
 			}
 		}
-
 		boxLayerInfo->localSEDFlux[*PhysioChemArray[index].tracerIndex] = Si_Flux * X_SiN - r_DSi * DSi;
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][gain_id] = Si_Flux * X_SiN;
 		boxLayerInfo->DebugFluxInfo[PhysioChemArray[index].debugIndex][SED][loss_id] = r_DSi * DSi;
@@ -422,13 +431,14 @@ void Detrital_Silica_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 		Si_Flux = 0.0;
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].isSiliconDependant) {
+				for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+					if(FunctGroupArray[guild].groupType == MICROPHTYBENTHOS){
+						Si_Flux += FunctGroupArray[guild].dead[cohort];
+						Si_Flux += (FunctGroupArray[guild].preyEaten[cohort][WC] + FunctGroupArray[guild].preyEaten[cohort][SED]);
 
-				if(FunctGroupArray[guild].groupType == MICROPHTYBENTHOS){
-					Si_Flux += FunctGroupArray[guild].dead[0];
-					Si_Flux += (FunctGroupArray[guild].preyEaten[0][WC] + FunctGroupArray[guild].preyEaten[0][SED]);
-
-				}else{
-					Si_Flux += (FunctGroupArray[guild].preyEaten[0][WC]);
+					} else {
+						Si_Flux += (FunctGroupArray[guild].preyEaten[cohort][WC]);
+					}
 				}
 			}
 		}

@@ -618,16 +618,20 @@ void Print_Flux(MSEBoxModel *bm, int level_id, double ***spSPinfo, int qnancheck
  */
 static void Print_GrazeInfo_Values(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, HABITAT_TYPES habitatType) {
 
-	switch (habitat) {
-	case WC:
-		fprintf(llogfp, "grazeInfo %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, GRAZEinfo[guild][habitat]);
-		break;
-	case SED:
-		fprintf(llogfp, "grazeInfo %s (%d) sed %.14e\n", FunctGroupArray[guild].groupCode, guild, GRAZEinfo[guild][habitat]);
-		break;
-	case EPIFAUNA:
-		fprintf(llogfp, "grazeInfo %s (%d) epi %.14e\n", FunctGroupArray[guild].groupCode, guild, GRAZEinfo[guild][habitat]);
-		break;
+	int cohort;
+
+	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+		switch (habitat) {
+		case WC:
+			fprintf(llogfp, "grazeInfo %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, GRAZEinfo[guild][cohort][habitat]);
+			break;
+		case SED:
+			fprintf(llogfp, "grazeInfo %s (%d) sed %.14e\n", FunctGroupArray[guild].groupCode, guild, GRAZEinfo[guild][cohort][habitat]);
+			break;
+		case EPIFAUNA:
+			fprintf(llogfp, "grazeInfo %s (%d) epi %.14e\n", FunctGroupArray[guild].groupCode, guild, GRAZEinfo[guild][cohort][habitat]);
+			break;
+		}
 	}
 }
 
@@ -674,23 +678,26 @@ static void Print_SPEAT_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habi
  *
  */
 static void Print_PreyEaten_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, HABITAT_TYPES habitatType) {
-	switch (habitat) {
-	case wc_id:
-		fprintf(llogfp, "preyEaten %s (%d) wc %.14Le\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].preyEaten[0][habitat]);
-		fprintf(llogfp, "preyEatenGlobal %s (%d) wc %.14Le\n", FunctGroupArray[guild].groupCode, guild,
-				FunctGroupArray[guild].preyEatenGlobal[0][habitatType][habitat]);
-		break;
-	case sed_id:
-		fprintf(llogfp, "preyEaten %s (%d) sed %.14Le\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].preyEaten[0][habitat]);
-		fprintf(llogfp, "preyEatenGlobal %s (%d) sed %.14Le\n", FunctGroupArray[guild].groupCode, guild,
-				FunctGroupArray[guild].preyEatenGlobal[0][habitatType][habitat]);
-		break;
-	case epi_id:
-		fprintf(llogfp, "preyEaten %s (%d) epi %.14Le\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].preyEaten[0][habitat]);
-		fprintf(llogfp, "preyEatenGlobal %s (%d) epi %.14Le\n", FunctGroupArray[guild].groupCode, guild,
-				FunctGroupArray[guild].preyEatenGlobal[0][habitatType][habitat]);
-		break;
-	}
+	int cohort;
+
+	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++)
+		switch (habitat) {
+		case wc_id:
+			fprintf(llogfp, "preyEaten %s (%d) wc %.14Le\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].preyEaten[cohort][habitat]);
+			fprintf(llogfp, "preyEatenGlobal %s (%d) wc %.14Le\n", FunctGroupArray[guild].groupCode, guild,
+					FunctGroupArray[guild].preyEatenGlobal[cohort][habitatType][habitat]);
+			break;
+		case sed_id:
+			fprintf(llogfp, "preyEaten %s (%d) sed %.14Le\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].preyEaten[cohort][habitat]);
+			fprintf(llogfp, "preyEatenGlobal %s (%d) sed %.14Le\n", FunctGroupArray[guild].groupCode, guild,
+					FunctGroupArray[guild].preyEatenGlobal[cohort][habitatType][habitat]);
+			break;
+		case epi_id:
+			fprintf(llogfp, "preyEaten %s (%d) epi %.14Le\n", FunctGroupArray[guild].groupCode, guild, FunctGroupArray[guild].preyEaten[cohort][habitat]);
+			fprintf(llogfp, "preyEatenGlobal %s (%d) epi %.14Le\n", FunctGroupArray[guild].groupCode, guild,
+					FunctGroupArray[guild].preyEatenGlobal[cohort][habitatType][habitat]);
+			break;
+		}
 }
 
 /**
@@ -699,16 +706,20 @@ static void Print_PreyEaten_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int 
  *
  */
 static void Print_PreyInfo_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, HABITAT_TYPES habitatType) {
-	switch (habitat) {
-	case wc_id:
-		fprintf(llogfp, "preyValue %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, PREYinfo[guild][habitat]);
-		break;
-	case sed_id:
-		fprintf(llogfp, "preyValue %s (%d) sed %.14e\n", FunctGroupArray[guild].groupCode, guild, PREYinfo[guild][habitat]);
-		break;
-	case epi_id:
-		fprintf(llogfp, "preyValue %s (%d) epi %.14e\n", FunctGroupArray[guild].groupCode, guild, PREYinfo[guild][habitat]);
-		break;
+	int cohort;
+
+	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+		switch (habitat) {
+		case wc_id:
+			fprintf(llogfp, "preyValue %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, PREYinfo[guild][cohort][habitat]);
+			break;
+		case sed_id:
+			fprintf(llogfp, "preyValue %s (%d) sed %.14e\n", FunctGroupArray[guild].groupCode, guild, PREYinfo[guild][cohort][habitat]);
+			break;
+		case epi_id:
+			fprintf(llogfp, "preyValue %s (%d) epi %.14e\n", FunctGroupArray[guild].groupCode, guild, PREYinfo[guild][cohort][habitat]);
+			break;
+		}
 	}
 }
 
@@ -741,16 +752,20 @@ void Print_VertPreyInfo_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habi
  *
  */
 static void Print_EATINGinfo_Value(MSEBoxModel *bm, FILE *llogfp, int guild, int habitat, HABITAT_TYPES habitatType) {
-	switch (habitat) {
-	case wc_id:
-		fprintf(llogfp, "preyAvailValue %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, EATINGinfo[guild][habitat]);
-		break;
-	case sed_id:
-		fprintf(llogfp, "preyAvailValue %s (%d) sed %.14e\n", FunctGroupArray[guild].groupCode, guild, EATINGinfo[guild][habitat]);
-		break;
-	case epi_id:
-		fprintf(llogfp, "preyAvailValue %s (%d) epi %.14e\n", FunctGroupArray[guild].groupCode, guild, EATINGinfo[guild][habitat]);
-		break;
+	int cohort;
+
+	for (cohort = 0; cohort < FunctGroupArray[guild].numCohorts * FunctGroupArray[guild].numGeneTypes; cohort++) {
+		switch (habitat) {
+		case wc_id:
+			fprintf(llogfp, "preyAvailValue %s (%d) wc %.14e\n", FunctGroupArray[guild].groupCode, guild, EATINGinfo[guild][cohort][habitat]);
+			break;
+		case sed_id:
+			fprintf(llogfp, "preyAvailValue %s (%d) sed %.14e\n", FunctGroupArray[guild].groupCode, guild, EATINGinfo[guild][cohort][habitat]);
+			break;
+		case epi_id:
+			fprintf(llogfp, "preyAvailValue %s (%d) epi %.14e\n", FunctGroupArray[guild].groupCode, guild, EATINGinfo[guild][cohort][habitat]);
+			break;
+		}
 	}
 }
 

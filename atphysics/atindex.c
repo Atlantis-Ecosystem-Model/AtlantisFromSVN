@@ -96,7 +96,7 @@ int trIndex(TracerInfo *tinfo, int n, char *name)
 
     index = -1;
     for(i=0; i<n && index<0; i++) {
-		if( strcmp(name,tinfo[i].name) == 0 ){
+    	if( strcmp(name,tinfo[i].name) == 0 ){
 		  index = tinfo[i].n;
 		  return index;
 		}

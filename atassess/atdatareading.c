@@ -342,6 +342,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 						break;
 
 					case PHYTOBEN:
+					case TURF:
 						if (bm->flagecosysassess) {
 							if (FunctGroupArray[sp].habitatType == SED)
 								/* Sediment biomass data */
@@ -367,6 +368,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 						}
 						break;
 					case SED_EP_FF:
+					case CORAL:
 					case MOB_EP_OTHER:
 					case SED_EP_OTHER:
 						/* Epibenthic biomass data */

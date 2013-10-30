@@ -119,4 +119,6 @@ int
 	C_i,
 	P_i,
 	TOP_i,
-	CO2_i;	/* Pop this is for now */
+	CO2_i,			/* Pop this in for now */
+    Rugosity_i,
+	AragoniteSat_i;

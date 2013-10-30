@@ -102,8 +102,8 @@ double   wcLayerThick, smLayerThick;  /* depth of wc and sm layer */
 double Susp_Sed, tot_model_area,
 	DRdepth, O2depth, newO2depth, Enviro_turb, current_layer_sed, eddy_strength,
 	BioirrigEnh, BioturbEnh, Turbatn_contribs, Irrig_contribs, cell_depth,
-	H2Otemp, Bact_stim,	current_depth, area_reef, area_flat,
-	area_canyon, area_box, area_soft, current_SALT, current_PH;
+	H2Otemp, Bact_stim,	current_depth, area_reef, area_flat, LocalRugosity,
+	area_canyon, area_box, area_soft, current_SALT, current_PH, current_ARAG;
 
 int numwcvar, numepivar, numdiagvar, numfstatvar, first_year, idum;
 
@@ -147,10 +147,6 @@ names in the parameter file but with an i on the end.*/
 
 extern double *Box_degradedi;
 
-/* For Eat() need following ids in addition to inv_id above */
-int availfish_id, availcatch_id;
-
-
 /****************************************************************************
 Tracking values for one step per day animals that impact on multi-dt per day groups
 */
@@ -175,7 +171,9 @@ double ***AGE_stock_struct_prop = 0, // Also updated in Prepare_Age_Distrib - us
 	**tempdistrib = 0, **PHchange = 0, **Schange = 0,
 	*sizeMinMax = 0, *adults_spawning = 0, *tot_SSB = 0,
 	*recover_help_set = 0, *BED_scale = 0, **KDENR = 0,
-	**PREYinfo = 0, **GRAZEinfo = 0, **EATINGinfo = 0, **FEEDinfo = 0, **step1distrib = 0;
+	***PREYinfo = 0, ***GRAZEinfo = 0, ***EATINGinfo = 0,
+	***FEEDinfo = 0, **step1distrib = 0, **CATCHEATINGinfo = 0,
+	**CATCHGRAZEinfo = 0;
 
 double ****readinpopratio = 0;
 

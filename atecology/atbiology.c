@@ -257,6 +257,9 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
 	/* Calculate oxygen depth */
 	Box_O2_Depth_Process(bm, pBox);
 
+	/* Get local rugosity */
+	Box_Rugosity(bm, pBox);
+
 	/* Run biological process */
 	Box_Bio_Process(bm, pBox, dt, llogfp);
 
@@ -774,7 +777,7 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, dou
 		/* Check for those groups not active */
 		if (bm->do_availflag && Bioflag[offset + ij]) {
 
-			if (!Activeflag[offset + ij]) {
+			if ((!Activeflag[offset + ij] && tracerArray[ij])) {
 				//fprintf(llogfp, "tracer %s set to minPool 0\n",  Varname[offset + ij]);
 				/* Checkif non-zero flux */
 				if (fluxArray[ij] != 0) {
@@ -788,11 +791,14 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, dou
 			}
 		}
 
+		if(!fluxArray[ij])
+			continue;
+
 		/* Do once per day first */
 		old_local_pool = tracerArray[ij];
 		if(!(_finite(tracerArray[ij]))) {
-			quit("Integrate_Tracer_Variables tracer %d - %s is nan in box %d:layer %d, it_count = %d\n", ij, Varname[offset + ij], tracerArray[ij],bm->current_box,
-					bm->current_layer, it_count);
+			quit("Integrate_Tracer_Variables tracer %d - %s is nan in box %d:layer %d, it_count = %d (flux: %e, tsz: %e)\n",
+					ij, Varname[offset + ij], tracerArray[ij],bm->current_box, bm->current_layer, it_count, fluxArray[ij], tsz);
 		}
 		if (it_count == 1) {
 			if (Tolflag[offset + ij] >= 2) {
@@ -840,8 +846,7 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, dou
 		}
 
 		/**
-		if(bm->checkbox == bm->current_box) {
-		//if(bm->checkbox > -1) {
+		if(bm->checkbox == bm->current_box){
 			fprintf(llogfp,"day %e, box %d-%d %s: local_pool:%.10f, netflux:%.10f, (it_count %d, old_pool: %e, flux: %e, dt: %e)\n", bm->dayt, bm->current_box,
 				bm->current_layer, Varname[ij], tracerArray[ij], fluxArray[ij], it_count, old_local_pool, fluxArray[ij], dtstep);
 		}
@@ -871,16 +876,16 @@ static void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *loc
 		if(it_count == 1 && localWCTracers[i] > 0)
 			fprintf(bm->logFile, "%d, box: %d, layer: %d, %s - bm->atEcologyModule->localTracer[i] = %.20e, fluxFlag = %d\n",
 					i, bm->current_box, bm->current_layer, Varname[i], localWCTracers[i], Fluxflag[i]);
-					*/
-		/*
+		*/
+
+		/**
 		if(localWCTracers[i] > 0)
 			fprintf(bm->logFile, "box: %d, layer: %d, %s - bm->atEcologyModule->localTracer[%d] = %.20e, fluxFlag = %d\n",bm->current_box, bm->current_layer, Varname[i], i, localWCTracers[i], Fluxflag[i]);
-		*/
+		**/
 
 		if (!(_finite(localWCTracers[i]))) {
 			quit("Copy_WC_Tracers - day: %e, box: %d, layer: %d %s (%d) localpool set to: %e.\n",
-					bm->dayt, bm->current_box, bm->current_layer, Varname[i], i,
-					localWCTracers[i]);
+					bm->dayt, bm->current_box, bm->current_layer, Varname[i], i, localWCTracers[i]);
 		}
 
 		localWCFlux[i] = 0;
