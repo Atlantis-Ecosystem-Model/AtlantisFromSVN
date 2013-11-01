@@ -87,6 +87,7 @@
     <ClCompile Include="atcalibtools.c" />
     <ClCompile Include="atecology.c" />
     <ClCompile Include="atecologyts.c" />
+    <ClCompile Include="atExternalScalar.c" />
     <ClCompile Include="atfluxbreakdown.c" />
     <ClCompile Include="atGroupProcesses.c" />
     <ClCompile Include="atmacrophytes.c" />
@@ -104,6 +105,7 @@
     <ClInclude Include="include\atecology.h" />
     <ClInclude Include="include\atEcologyLib.h" />
     <ClInclude Include="include\atecologyModule.h" />
+    <ClInclude Include="include\atExternalScalar.h" />
     <ClInclude Include="include\atnamelist.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

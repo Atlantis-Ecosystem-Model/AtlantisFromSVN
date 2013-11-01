@@ -81,6 +81,9 @@
     <ClCompile Include="additionalTracer.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="atExternalScalar.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\atbiology.h">
@@ -99,6 +102,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\atAdditionalTracer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\atExternalScalar.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
