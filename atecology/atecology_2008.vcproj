@@ -192,6 +192,18 @@
 				>
 			</File>
 			<File
+				RelativePath=".\atcoral.c"
+				>
+			</File>
+			<File
+				RelativePath=".\atdemography.c"
+				>
+			</File>
+			<File
+				RelativePath=".\atdiversity.c"
+				>
+			</File>
+			<File
 				RelativePath=".\atecology.c"
 				>
 			</File>
