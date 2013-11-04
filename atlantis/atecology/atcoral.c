@@ -52,6 +52,8 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 	double local_mum = max(1.0, CORALREEF[guild].GrowShift[bm->current_box]) * mum;
 	double over_growth_rate = 0.0;
 	int sp;
+	double zooxanth_biom;
+	double polyp_biom;
 
 	/* Find macralgal over_growth rate */
 	for(sp = 0; sp < bm->K_num_tot_sp; sp++){
@@ -61,8 +63,8 @@ void Grow_Coral_Symbionts(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *l
 	}
 
 	/* Symbiont biomass */
-	double zooxanth_biom = sp_biom * (FunctGroupArray[guild].speciesParams[prop_zooxanth_id] * CORALREEF[guild].PropUnBleached[cohort][bm->current_box]);
-	double polyp_biom = sp_biom - zooxanth_biom;
+	zooxanth_biom = sp_biom * (FunctGroupArray[guild].speciesParams[prop_zooxanth_id] * CORALREEF[guild].PropUnBleached[cohort][bm->current_box]);
+	polyp_biom = sp_biom - zooxanth_biom;
 
 	/* Do mortality - zooxanthellae and polyp (ignoring bleaching as done explicitly below)
 	 * For the purposes of tracking fate to detritus and nutrients need to keep polyp and zooxanthellae
