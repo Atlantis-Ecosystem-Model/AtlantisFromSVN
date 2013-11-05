@@ -654,6 +654,7 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 			for (prey = 0; prey < bm->K_num_tot_sp; prey++) {
 				for (chrtstage = 0; chrtstage < 2; chrtstage++) {
 					for (preyage = 0; preyage < 2; preyage++) {
+
 						if (!FunctGroupArray[pred].pSPEat[0][prey][wc_id] && bm->pSPVERTeat[pred][prey][chrtstage][preyage] > 0) {
 
 							/* If any of this groups cohorts each this prey then set the general pSPEat array to true */

@@ -251,13 +251,13 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 							bm->totbiom[sp] += biomass;
 							bm->totagepop[sp][n] += biomass;
 
-							/**/
+							/**
 							if((sp == bm->which_check) && (bm->dayt >= bm->checkstart)){
 								fprintf(llogfp, "TIme: %e in calc_box_biom %s-%d in box %d-%d totbiom[sp]: %e, sn = %e, rn = %e, den = %e\n",
 									bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][sn],
 									bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]);
 							}
-							/**/
+							**/
 
 							if(bm->totbiom[sp] < 0){
 								printf("sn = %e, rn = %e, den = %e\n", bm->boxes[ij].tr[k][sn], bm->boxes[ij].tr[k][rn], bm->boxes[ij].tr[k][den]);
@@ -331,12 +331,12 @@ void Calculate_Box_Biomass(MSEBoxModel *bm, FILE *llogfp, int ij, int nreg, int 
 							bm->totbiom[sp] += biomass;
 							bm->totagepop[sp][n] += biomass;
 
-							/**/
+							/**
 							if(sp == bm->which_check){
 								fprintf(llogfp, "Time: %e, in calc_box_biom %s-%d in box %d-%d totbiom[sp]: %e, biom = %e, area = %e, dz = %e, WC = %d\n",
 									bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, bm->totbiom[sp], bm->boxes[ij].tr[k][pid], bm->boxes[ij].area, bm->boxes[ij].dz[k], FunctGroupArray[sp].habitatCoeffs[WC]);
 							}
-							/**/
+							**/
 
 							if (isInitPops == TRUE) {
 								bm->initreg_prop[sp][nreg] += biomass;

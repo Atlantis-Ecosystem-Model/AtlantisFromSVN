@@ -743,6 +743,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		if (FunctGroupArray[guild].groupAgeType == AGE_STRUCTURED_BIOMASS && cohort == adult_id) {
 			if ((int) (FunctGroupArray[guild].speciesParams[spawn_now_id] == TRUE))
 				mat_pcnt = FunctGroupArray[guild].INVpopratio[juv_id][adult_id];
+				//mat_pcnt = 1.0;
 		}
 
 		Avail_Fish(bm, llogfp, guild, cohort, FunctGroupArray[guild].sn[cohort], &avail_fishfood, VERTinfo);
@@ -777,6 +778,15 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 					/* Update the amount of the prey eaten so that groups biomass will reflect how much of it has been eaten */
 					FunctGroupArray[sp].preyEaten[0][hab] += GRAZEinfo[sp][hab];
 
+					/**
+					if((sp == bm->which_check) && (GRAZEinfo[sp][hab] > 0)){
+						fprintf(llogfp,"box%d-%d guildcase %s-%d eating %s-%d habitat: %d preyEaten: %Le grazeinfo: %.20e\n",
+								bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[sp].groupCode, 0,
+								hab, FunctGroupArray[sp].preyEaten[0][hab], GRAZEinfo[sp][hab]);
+					}
+					**/
+
+
 					if(bm->track_atomic_ratio == TRUE && GRAZEinfo[sp][hab] > 0){
 						if (FunctGroupArray[guild].groupType == CEP)
 							Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, guild, cohort,  sp, 0, GRAZEinfo[sp][hab], wc_id);
@@ -807,6 +817,7 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 							FunctGroupArray[sp].preyEatenGlobal[0][wc_id][hab] += GRAZEinfo[sp][hab];
 						else
 							FunctGroupArray[sp].preyEatenGlobal[0][habitatType][hab] += GRAZEinfo[sp][hab];
+
 					}
 				}
 			}
@@ -951,6 +962,14 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 				if (FunctGroupArray[guild].isVertebrate == FALSE) {
 					for (hab = wc_id; hab <= epi_id; hab++) {
 						FunctGroupArray[sp].preyEaten[0][hab] += GRAZEinfo[sp][hab] * DFscale;
+
+						/**
+						if((sp == bm->which_check) && (GRAZEinfo[sp][hab] > 0)){
+							fprintf(llogfp,"box%d-%d guildcase %s-%d eating %s-%d habitat: %d preyEaten: %Le grazeinfo: %.20e, DFscale: %.20e\n",
+									bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[sp].groupCode, 0,
+									hab, FunctGroupArray[sp].preyEaten[0][hab], GRAZEinfo[sp][hab], DFscale);
+						}
+						**/
 
 						if(bm->track_atomic_ratio == TRUE && (GRAZEinfo[sp][hab] * DFscale) > 0){
 							Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, guild, cohort,  sp, 0, GRAZEinfo[sp][hab] * DFscale, wc_id);
@@ -1360,6 +1379,14 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 				for (hab = wc_id; hab <= epi_id; hab++) {
 					FunctGroupArray[sp].preyEaten[0][hab] += GRAZEinfo[sp][hab];
 
+					/**
+					if((sp == bm->which_check) && (GRAZEinfo[sp][hab] > 0)){
+						fprintf(llogfp,"box%d-%d guildcase %s-%d eating %s-%d habitat: %d preyEaten: %Le grazeinfo: %.20e\n",
+								bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[sp].groupCode, 0,
+								hab, FunctGroupArray[sp].preyEaten[0][hab], GRAZEinfo[sp][hab]);
+					}
+					**/
+
 					if(bm->track_atomic_ratio == TRUE && GRAZEinfo[sp][hab] > 0){
 						Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, guild, cohort,  sp, 0, GRAZEinfo[sp][hab], epi_id);
 					}
@@ -1369,9 +1396,10 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 					bm->calcTrackedMort[sp][0][0][ongoingM2_id] += (GRAZEinfo[sp][hab] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]);
 					bm->calcTrackedPredMort[sp][0][0][guild][ongoing_id] += (GRAZEinfo[sp][hab] * biomass_correction * FunctGroupArray[sp].speciesParams[Mdt_id]);
 
-					if (FunctGroupArray[guild].diagTol == 2 && it_count == 1)
+					if (FunctGroupArray[guild].diagTol == 2 && it_count == 1){
 						FunctGroupArray[sp].preyEatenGlobal[0][epi_id][hab] += GRAZEinfo[sp][hab];
 
+					}
 				}
 			}
 		}
@@ -1495,6 +1523,14 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 					//if (FunctGroupArray[sp].isWCActiveOnly == FALSE) {
 					if (FunctGroupArray[sp].groupType != LG_PHY && FunctGroupArray[sp].groupType != DINOFLAG && FunctGroupArray[sp].groupType != SM_PHY) {
 						FunctGroupArray[sp].preyEaten[0][hab] += GRAZEinfo[sp][hab];
+
+						/**
+						if((sp == bm->which_check) && (GRAZEinfo[sp][hab] > 0)){
+							fprintf(llogfp,"box%d-%d guildcase %s-%d eating %s-%d habitat: %d preyEaten: %Le grazeinfo: %.20e\n",
+									bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort, FunctGroupArray[sp].groupCode, 0,
+									hab, FunctGroupArray[sp].preyEaten[0][hab], GRAZEinfo[sp][hab]);
+						}
+						**/
 
 						if(bm->track_atomic_ratio == TRUE && GRAZEinfo[sp][hab] > 0){
 							Update_Weighted_Ratios(bm, boxLayerInfo, habitatType, guild, cohort, sp, 0, GRAZEinfo[sp][hab], epi_id);

@@ -162,6 +162,13 @@ void Labile_Detritus_ROC(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTyp
 		boxLayerInfo->DebugFluxInfo[LabDetIndex][WC][gain_id] = boxLayerInfo->DetritusProd[wc_id][DLdet_id];
 		boxLayerInfo->DebugFluxInfo[LabDetIndex][WC][loss_id] = boxLayerInfo->DetritusLost[wc_id][DLdet_id] + loss;
 
+		/*
+		fprintf(llogfp,"Time: %e box%d-%d DL ROC flux: %e prod: %Le, lost: %Le, brokenDown: %e, uptakeDL: %e\n",
+				bm->dayt, bm->current_box, bm->current_layer, boxLayerInfo->localWCFlux[FunctGroupArray[LabDetIndex].totNTracers[0]],
+				boxLayerInfo->DetritusProd[wc_id][DLdet_id],  boxLayerInfo->DetritusLost[wc_id][DLdet_id],
+				FunctGroupArray[LabDetIndex].brokenDown, FunctGroupArray[pelagicBactIndex].uptakeDL);
+		*/
+
 #ifdef BROKER_LINK_ENABLED
 		if(do_BrokerLinkage){
 			boxLayerInfo->localWCFlux[FunctGroupArray[LabDetIndex].totNTracers[0]]

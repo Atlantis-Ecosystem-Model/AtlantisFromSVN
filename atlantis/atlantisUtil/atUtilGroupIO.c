@@ -374,7 +374,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 				bm->containsBirds = TRUE;
 			}
 
-		}else {
+		} else {
 
 			/* Check for CREAM model */
 //			if(FunctGroupArray[guild].groupType == CEP || FunctGroupArray[guild].groupType == PWN){

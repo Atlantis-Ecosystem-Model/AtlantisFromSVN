@@ -330,7 +330,8 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 
 		/**
 		//if (_isnan(EATINGinfo[preyGuildID][habitat])) {
-		if ((bm->which_check == preyGuildID) && (bm->current_box == bm->checkbox)) {
+		//if ((bm->which_check == preyGuildID) && (bm->current_box == bm->checkbox)) {
+		if ((predatorGuildID == 2) && (cohort == 1)) {
 			fprintf(llogfp, "pred: %s, chrt: %d, prey: %s, EATINGinfo: %.20e, spPREYinfo: %.20e, prey_avail: %.20Le (hab %d), prey_active: %.20Le, prey_eat: %.20Le\n",
 					FunctGroupArray[predatorGuildID].groupCode, cohort, FunctGroupArray[preyGuildID].groupCode, EATINGinfo[preyGuildID][habitat],
 					spPREYinfo[preyGuildID][habitat], prey_avail, habitat, prey_active, prey_eat);
@@ -518,20 +519,30 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 				for (habitat = wc_id; habitat <= epi_id; habitat++) {
 					spGRAZEinfo[i][habitat] = EATINGinfo[i][habitat] * CLEAR;
 
-					/*
-					if ((bm->which_check == sp_id) && (bm->current_box == bm->checkbox) && (cohort < 1)) {
-						fprintf(llogfp,"Time %e %s-%d eating %s hab: %d, spGRAZEinfo: %e, EATINGinfo: %e CLEAR: %e\n", 
-							bm->dayt, FunctGroupArray[sp_id].groupCode, cohort, FunctGroupArray[i].groupCode, habitat, spGRAZEinfo[i][habitat], EATINGinfo[i][habitat], CLEAR);
-						fprintf(llogfp,"CLEAR: %e, step1: %e, living_prey: %e, E1_sp: %e, plant_prey: %e, E2_sp: %e, labdet: %e, EDL_sp: %e, refdet: %e EDR_sp: %e, C_sp: %e, mum_sp: %e, sp: %e,\n", 
+					/**
+					//if ((bm->which_check == sp_id) && (bm->current_box == bm->checkbox) && (cohort < 1)) {
+					if ((bm->which_check == sp_id) || (bm->which_check == i)){
+						fprintf(llogfp,"Time %e box%d-%d %s-%d eating %s hab: %d, spGRAZEinfo: %e, EATINGinfo: %e CLEAR: %Lf ",
+							bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp_id].groupCode, cohort, FunctGroupArray[i].groupCode, habitat, spGRAZEinfo[i][habitat], EATINGinfo[i][habitat], CLEAR);
+						fprintf(llogfp,"CLEAR: %Lf, step1: %Lf, living_prey: %Lf, E1_sp: %e, plant_prey: %Lf, E2_sp: %e, labdet: %Lf, EDL_sp: %e, refdet: %Lf EDR_sp: %e, C_sp: %e, mum_sp: %e, sp: %e,\n",
 							CLEAR, step1, living_prey, E1_sp, plant_prey, E2_sp, labdet, EDL_sp, refdet, EDR_sp, C_sp, mum_sp, sp);
 					}
-					*/
+					**/
 				}
 			}
 		}
 
 		spGRAZEinfo[availfish_id][wc_id] = EATINGinfo[availfish_id][wc_id] * CLEAR;
 		spGRAZEinfo[availcatch_id][wc_id] = EATINGinfo[availcatch_id][wc_id] * CLEAR;
+
+		/*
+		if ((sp_id == bm->which_check) && (bm->current_box == bm->checkbox)) {
+			fprintf(llogfp,"Time %e %s-%d eating %s hab: %d, spGRAZEinfoFISH: %e, EATINGinfoFISH: %e CLEAR: %Lf\n",
+				bm->dayt, FunctGroupArray[sp_id].groupCode, cohort, FunctGroupArray[i].groupCode, habitat, spGRAZEinfo[availfish_id][wc_id], EATINGinfo[availfish_id][wc_id], CLEAR);
+			fprintf(llogfp,"Time %e %s-%d eating %s hab: %d, spGRAZEinfoCATCH: %e, EATINGinfoCATCH: %e CLEAR: %Lf\n",
+				bm->dayt, FunctGroupArray[sp_id].groupCode, cohort, FunctGroupArray[i].groupCode, habitat, spGRAZEinfo[availcatch_id][wc_id], EATINGinfo[availcatch_id][wc_id], CLEAR);
+		}
+		*/
 
 		FunctGroupArray[sp_id].CLEAR[cohort] = CLEAR;
 		break;
@@ -1556,8 +1567,8 @@ void Invertebrate_Reproduction(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
 
 
 				if (do_debug && (bm->which_check == sp)){
-					fprintf(llogfp, "Time %e - %s - sp_Spawn_Now = %d, spawnchrt = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, sp_Spawn_Now, spawnchrt);
-					fprintf(llogfp, "Time %e - %s - sp_Age_Now = %d, agechrt = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, sp_Age_Now, agechrt);
+					fprintf(llogfp, "Time %e - %s - sp_Spawn_Now = %d (%d), spawnchrt = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, sp_Spawn_Now, FunctGroupArray[sp].SpawnNow[cohort], spawnchrt);
+					fprintf(llogfp, "Time %e - %s - sp_Age_Now = %d (%d), agechrt = %d\n", bm->dayt, FunctGroupArray[sp].groupCode, sp_Age_Now, FunctGroupArray[sp].AgeNow[cohort], agechrt);
 				}
 
 				/* Find current active proportions */
@@ -1873,9 +1884,18 @@ void Ecology_Update_Invert_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 					 up with tiny slop over (like 1 + 1e-26) which would then fail the test so put
 					 in minpool sized buffer */
 					if ((FunctGroupArray[sp].INVpopratio[cohort][juv_id] > 1.0 + bm->min_pool) || (FunctGroupArray[sp].INVpopratio[cohort][adult_id] > 1.0
-							+ bm->min_pool))
+							+ bm->min_pool)){
 						quit("Error in invert aging (jratio: %e, aratio: %e)\n", FunctGroupArray[sp].INVpopratio[cohort][juv_id],
 								FunctGroupArray[sp].INVpopratio[cohort][adult_id]);
+
+						/*
+						FunctGroupArray[sp].INVpopratio[0][0] = 1.0;
+						FunctGroupArray[sp].INVpopratio[1][0] = 0.0;
+						FunctGroupArray[sp].INVpopratio[0][1] = 0.0;
+						FunctGroupArray[sp].INVpopratio[1][1] = 1.0;
+						*/
+
+					}
 
 					/* Update (rescale) other age classes so still sum to one.
 					 First get relative size of new to old ratio covered by

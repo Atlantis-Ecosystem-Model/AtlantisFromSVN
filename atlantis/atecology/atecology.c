@@ -287,7 +287,7 @@
 #include <atHarvestLib.h>
 
 static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, BoxLayerValues *boxLayerInfo);
-static void Reconcile_Global_Values(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType);
+static void Reconcile_Global_Values(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, FILE *llogfp);
 static void Check_Prey_Is_Finite(MSEBoxModel *bm, FILE *llogfp, int habitat_type);
 static void Reset_Arrays(MSEBoxModel *bm, HABITAT_TYPES habitat_type, int it_count, BoxLayerValues *boxLayerInfo);
 
@@ -810,7 +810,7 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 	/*******************************************************************************************
 	 Reconcile global consumption, and detritus and nutrient flows for adaptive timestep
 	 */
-	Reconcile_Global_Values(bm, boxLayerInfo, WC);
+	Reconcile_Global_Values(bm, boxLayerInfo, WC, llogfp);
 
 	/*******************************************************************************************
 	 The equations for rate of change are therefore:
@@ -857,7 +857,16 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 						boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]] = FunctGroupArray[guild].growth[cohort]
 								- FunctGroupArray[guild].mortality[cohort] - FunctGroupArray[guild].dead[cohort] - grazeEaten;
 
-
+						/**
+						if( guild == bm->which_check ){
+							fprintf(llogfp,"day: %f box%d-%d, %s-%d flux: %.20e grow: %.20e mort: %.20e dead: %.20e eaten: %Le preyEaten: %Le scalar: %.20e\n",
+								bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort,
+								boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[cohort]],
+								FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].mortality[cohort],
+								FunctGroupArray[guild].dead[cohort], grazeEaten, FunctGroupArray[guild].preyEaten[0][habitat_type],
+								boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]] / totalBiomass);
+						}
+						**/
 
 						/* Do an add to take into account the cohorts */
 						boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] += FunctGroupArray[guild].growth[cohort];
@@ -907,6 +916,17 @@ void Water_Column_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo
 						boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[0]] = FunctGroupArray[guild].growth[0]
 								- FunctGroupArray[guild].lysis[0] - FunctGroupArray[guild].mortality[0] - dead
 								- FunctGroupArray[guild].preyEaten[0][habitat_type];
+
+						/**
+						if(guild == bm->which_check){
+							fprintf(llogfp,"Time: %e box%d-%d %s biom: %.20e, flux: %.20e, growth: %.20e, lysis: %.20e, mort: %.20e, dead: %.20e, eaten: %Le\n",
+									bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode,
+									boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]],
+									boxLayerInfo->localWCFlux[FunctGroupArray[guild].totNTracers[0]],
+									FunctGroupArray[guild].growth[0], FunctGroupArray[guild].lysis[0],
+									FunctGroupArray[guild].mortality[0], dead, FunctGroupArray[guild].preyEaten[0][habitat_type]);
+						}
+						**/
 
 						boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] = FunctGroupArray[guild].growth[0];
 						boxLayerInfo->DebugFluxInfo[guild][WC][loss_id] = FunctGroupArray[guild].mortality[0]
@@ -1581,7 +1601,7 @@ void Sediment_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, FI
 	/*******************************************************************************************
 	 Reconcile global consumption for adaptive timestep
 	 */
-	Reconcile_Global_Values(bm, boxLayerInfo, SED);
+	Reconcile_Global_Values(bm, boxLayerInfo, SED, llogfp);
 
 	/**********************************************************************************
 	 The equations for rate of change of tracers are:
@@ -2299,7 +2319,7 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 	/*******************************************************************************************
 	 Reconcile global consumption for adaptive timestep
 	 */
-	Reconcile_Global_Values(bm, boxLayerInfo, EPIFAUNA);
+	Reconcile_Global_Values(bm, boxLayerInfo, EPIFAUNA, llogfp);
 
 	/***********************************************************************************
 	 Equations for rate of change of tracers:
@@ -2365,8 +2385,18 @@ void Epibenthic_Box(MSEBoxModel *bm, double dtsz, BoxLayerValues *boxLayerInfo, 
 									grazeEaten =  FunctGroupArray[guild].preyEaten[0][cohort];
 								}
 								boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]] = FunctGroupArray[guild].growth[cohort]
-										- FunctGroupArray[guild].mortality[cohort] - dead
-										- grazeEaten;
+										- FunctGroupArray[guild].mortality[cohort] - dead - grazeEaten;
+
+								/**
+								if(bm->which_check == guild){
+									fprintf(llogfp,"day: %f box%d-%d, %s-%d flux: %.20e grow: %.20e mort: %.20e dead: %.20e eaten: %Le preyEaten: %Le\n",
+										bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort,
+										boxLayerInfo->localEPIFlux[FunctGroupArray[guild].totNTracers[cohort]],
+										FunctGroupArray[guild].growth[cohort], FunctGroupArray[guild].mortality[cohort],
+										dead, grazeEaten, FunctGroupArray[guild].preyEaten[0][habitat_type]);
+								}
+								**/
+
 
 								boxLayerInfo->DebugFluxInfo[guild][WC][gain_id] = FunctGroupArray[guild].growth[cohort];
 								boxLayerInfo->DebugFluxInfo[guild][WC][loss_id] = FunctGroupArray[guild].mortality[cohort] + dead;
@@ -2933,14 +2963,14 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 						}
 
 						/**
-						 if(bm->newmonth && (bm->which_check == guild)){
-						 fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %e (dead: %e, eaten: %e)\n",
-						 bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode[guild], cohort,
-						 (FunctGroupArray[guild].dead[cohort] + FunctGroupArray[guild].preyEaten[cohort][wc_id]),
-						 FunctGroupArray[guild].dead[cohort], FunctGroupArray[guild].preyEaten[cohort][wc_id]);
+						if(guild == bm->which_check){
+							fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %Le dead: %.20e eaten: %Le SNgrow: %.20e RNgrow: %.20e\n",
+									bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort,
+									(FunctGroupArray[guild].dead[cohort] + FunctGroupArray[guild].preyEaten[cohort][wc_id]),
+									FunctGroupArray[guild].dead[cohort], FunctGroupArray[guild].preyEaten[cohort][wc_id],
+									FunctGroupArray[guild].grow[cohort][SN_id], FunctGroupArray[guild].grow[cohort][RN_id]);
 						 }
-						 **/
-
+						**/
 					}
 				}
 			}
@@ -2993,13 +3023,15 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 						}
 
 						/**
-						 if(bm->newmonth && (bm->which_check == guild)){
-						 fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %e (dead: %e, eaten: %e)\n",
-						 bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode[guild], cohort,
-						 (FunctGroupArray[guild].dead[cohort] + FunctGroupArray[guild].preyEaten[cohort][wc_id]),
-						 FunctGroupArray[guild].dead[cohort], FunctGroupArray[guild].preyEaten[cohort][wc_id]);
+						if(guild == bm->which_check){
+							fprintf(llogfp, "Time: %e box%d-%d %s-%d totnumdead: %Le dead: %.20e eaten: %Le SNgrow: %.20e RNgrow: %.20e\n",
+									bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort,
+									(FunctGroupArray[guild].dead[cohort] + FunctGroupArray[guild].preyEaten[cohort][wc_id]),
+									FunctGroupArray[guild].dead[cohort], FunctGroupArray[guild].preyEaten[cohort][wc_id],
+									FunctGroupArray[guild].grow[cohort][SN_id], FunctGroupArray[guild].grow[cohort][RN_id]);
 						 }
-						 **/
+						**/
+
 
 	//					fprintf(bm->logFile, "%s:%d - SN: %e, RN: %e, NUMS: %e\n",
 	//						FunctGroupArray[guild].groupCode, cohort,
@@ -3026,7 +3058,7 @@ static void Update_Vertebrate_Tracers(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYP
 /*
  * \brief Reconcile global consumption, and detritus and nutrient flows for adaptive timestep
  */
-static void Reconcile_Global_Values(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType) {
+static void Reconcile_Global_Values(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, HABITAT_TYPES habitatType, FILE *llogfp) {
 	int guild, hab, kij;
 	int tracerIndex;
 

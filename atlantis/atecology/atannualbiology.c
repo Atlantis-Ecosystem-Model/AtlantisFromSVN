@@ -96,6 +96,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 		do_debug = 1;
 	} else
 		do_debug = 0;
+	//do_debug = 1;
 
 	if (verbose > 0)
 		printf("First day of year so annual events are done first\n");
@@ -233,10 +234,10 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 					for (migrationID = 0; migrationID < FunctGroupArray[sp].speciesParams[num_migrate_id]; migrationID++)
 						Calculate_Migration_Dates(bm, llogfp, sp, cohort, migrationID, do_debug);
 
-					//if (do_debug && (sp == bm->which_check)) {
+					if (do_debug && (sp == bm->which_check)) {
 						fprintf(llogfp, "%s-%d SpawnNow = %d, AgeNow = %d\n", FunctGroupArray[sp].groupCode, cohort, FunctGroupArray[sp].SpawnNow[cohort],
 								FunctGroupArray[sp].AgeNow[cohort]);
-					//}
+					}
 
 				}
 				break;
