@@ -41,6 +41,7 @@ typedef enum {
     SM_ZOO,
     MED_ZOO,
     LG_ZOO,
+    //JELLY,
     CEP,
     PWN,
     PL_BACT,
@@ -91,6 +92,7 @@ typedef struct {
 	int isPredator;
 	int isAssessed;
 	int isBacteria;
+	int isZooPlankton;
 	int isInfauna;
 	int isEpiFauna;
 	int isPrimaryProducer;				/**< True if the group is a primary producer. (SM_PHY, LG_PHY, PHYTOBEN, MICROPHTYBENTHOS, DINOFLAG, SEAGRASS) */
@@ -114,6 +116,8 @@ typedef struct {
     double Scorr;	/** Salinity correction value for this functional group */
     double pHcorr;	/** pH correction value for this functional group */
     int habitatCoeffs[3]; /* If the group resides in the habitat then this value will be 1.0, else it will be 0.0 */
+
+    int* allgone;  /* Flag to indicate whether no remaining numbers for this cohort for the group - for use in aging steps */
 
 	/************************************************************************************************/
     /* Invertebrate values */
@@ -337,6 +341,7 @@ typedef struct{
 
 	/* Properties while migrating - with entries in DEN/SN/RN = cohort * ngene */
 	int **returnstock;
+	int **all_go;
 	double **mortality;
 	double **growth;
 	double **prop_mig;
@@ -386,5 +391,8 @@ typedef struct {
 
 } CoralStruct;
 CoralStruct *CORALREEF;
+
+/* Prototype for geting age of maturity */
+int Get_Cohort_Stage(MSEBoxModel *bm, int guildcase, int cohort);
 
 #endif /* ATFUNCTGROUP_H_ */

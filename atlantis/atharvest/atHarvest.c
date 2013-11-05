@@ -363,7 +363,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 		double *numsdead, double *waste) {
 	double li, loadDetFC, FCtoDR, SPtoFC, fishing, age_catch, discards, Wgt, Dens, Biom, deadnums, age_discard, vert_scale,
 			gear_change_scale, discard_change_scale, survivors, quota, prop_dis_dead, flagrecfish, fishery_start, fishery_end, loadFC, mpa_losses;
-	int i, j, nf, sp, stage, age_mat, flagspfish, flagimposecatch, boxkey_id, basechrt;
+	int i, j, nf, sp, stage, flagspfish, flagimposecatch, boxkey_id;
 	int do_debug = 0, do_debug_dis = 0, do_debug_orig = 0, do_debug_dis_orig = 0, do_debug_econ = 0, do_debug_econ_orig = 0;
 	int depend_dis;
 
@@ -422,16 +422,10 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 	*waste = 0.0;
 	*numsdead = 0.0;
 
-	age_mat = (int) (FunctGroupArray[guildcase].speciesParams[age_mat_id]);
 	flagspfish = (int) (FunctGroupArray[guildcase].speciesParams[flagfish_id]);
 
 	sp = guildcase;
-
-	basechrt = floor(chrt / FunctGroupArray[guildcase].numGeneTypes);
-	if (basechrt < age_mat)
-		stage = 0;
-	else
-		stage = 1;
+	stage = Get_Cohort_Stage(bm, guildcase, chrt);
 
 	/* Convert model weight (mg AFDSW) into g wet weight and then length in cm */
 	if (FunctGroupArray[guildcase].isVertebrate == TRUE) {
@@ -1558,7 +1552,7 @@ void Harvest_Update_Habitat_Overlap(MSEBoxModel *bm, int b) {
  *
  */
 void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
-	int ij, sp, pid, n, k, nf, sn, rn, den, age_mat, stage, basechrt;
+	int ij, sp, pid, n, k, nf, sn, rn, den, stage;
 	double spbiom, q, spfishing, swept_area, vertdistrib, FCpressure, sel, loadDetFC;
 
 	/* Initialise values */
@@ -1592,17 +1586,10 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 						switch (FunctGroupArray[sp].groupAgeType) {
 						case AGE_STRUCTURED:
 							for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
-								basechrt = floor(n / FunctGroupArray[sp].numGeneTypes);
-
 								sn = FunctGroupArray[sp].structNTracers[n];
 								rn = FunctGroupArray[sp].resNTracers[n];
 								den = FunctGroupArray[sp].NumsTracers[n];
-
-								age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
-								if (basechrt < age_mat)
-									stage = 0;
-								else
-									stage = 1;
+								stage = Get_Cohort_Stage(bm, sp, n);
 
 								spbiom = (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
 

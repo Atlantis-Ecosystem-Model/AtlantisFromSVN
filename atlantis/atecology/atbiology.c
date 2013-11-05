@@ -774,6 +774,15 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, dou
 	/* Use one-step method to integrate all dynamic variables */
 	for (ij = 0; ij < numVariables; ij++) {
 
+		/**
+		//if((bm->checkbox == bm->current_box) && (bm->checkstart <= bm->dayt)){
+		if(bm->checkstart <= bm->dayt){
+			fprintf(llogfp,"day %e, box %d-%d %s: start local_pool:%.20e, netflux:%.20e, (it_count %d, old_pool: %.20e, flux: %.20e, dt: %.20e)\n", bm->dayt, bm->current_box,
+				bm->current_layer, Varname[ij], tracerArray[ij], fluxArray[ij], it_count, old_local_pool, fluxArray[ij], dtstep);
+		}
+		**/
+
+
 		/* Check for those groups not active */
 		if (bm->do_availflag && Bioflag[offset + ij]) {
 
@@ -841,12 +850,12 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, dou
 
 		/*Check the tracers */
 		if (!(_finite(fluxArray[ij])) || !(_finite(tracerArray[ij]))) {
-			quit("day %e, box %d-%d %s: local_pool:%.10f, netflux:%.10f, (it_count %d, old_pool: %e, flux: %e, dt: %e)\n", bm->dayt, bm->current_box,
+			quit("day %e, box %d-%d %s: end local_pool:%.10f, netflux:%.10f, (it_count %d, old_pool: %e, flux: %e, dt: %e)\n", bm->dayt, bm->current_box,
 					bm->current_layer, Varname[offset + ij], tracerArray[ij], fluxArray[ij], it_count, old_local_pool, fluxArray[ij], dtstep);
 		}
 
 		/**
-		if(bm->checkbox == bm->current_box){
+		if(bm->checkstart <= bm->dayt){
 			fprintf(llogfp,"day %e, box %d-%d %s: local_pool:%.10f, netflux:%.10f, (it_count %d, old_pool: %e, flux: %e, dt: %e)\n", bm->dayt, bm->current_box,
 				bm->current_layer, Varname[ij], tracerArray[ij], fluxArray[ij], it_count, old_local_pool, fluxArray[ij], dtstep);
 		}
@@ -884,6 +893,9 @@ static void Copy_WC_Tracers(MSEBoxModel *bm, double *localWCTracers, double *loc
 		**/
 
 		if (!(_finite(localWCTracers[i]))) {
+			fprintf(llogfp,"Copy_WC_Tracers - day: %e, box: %d, layer: %d %s (%d) localpool set to: %e.\n",
+					bm->dayt, bm->current_box, bm->current_layer, Varname[i], i, localWCTracers[i]);
+			fflush(llogfp);
 			quit("Copy_WC_Tracers - day: %e, box: %d, layer: %d %s (%d) localpool set to: %e.\n",
 					bm->dayt, bm->current_box, bm->current_layer, Varname[i], i, localWCTracers[i]);
 		}
