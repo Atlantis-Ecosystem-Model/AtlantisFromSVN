@@ -573,7 +573,7 @@ void Setup_Fishery_Param_Strings(MSEBoxModel *bm) {
 void Calculate_Age_Vulnerability(MSEBoxModel *bm, FILE *llogfp) {
 
 	double Wgt, li, sel;
-	int sp, nf, age50, age95, chrt, sn, rn, sel_curve, age_mat, stage, basechrt;
+	int sp, nf, age50, age95, chrt, sn, rn, sel_curve, stage, basechrt;
 
 	/* Calculate age of 50% and 95% capture defaults */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
@@ -581,14 +581,9 @@ void Calculate_Age_Vulnerability(MSEBoxModel *bm, FILE *llogfp) {
 			if(FunctGroupArray[sp].speciesParams[flag_id]){
 				age50 = FunctGroupArray[sp].numCohorts - 1;
 				age95 = FunctGroupArray[sp].numCohorts - 1;
-				age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
 				for (chrt = 0; chrt < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; chrt++) {
 					basechrt = chrt / FunctGroupArray[sp].numGeneTypes;
-					if (basechrt < age_mat)
-						stage = 0;
-					else
-						stage = 1;
-
+					stage = Get_Cohort_Stage(bm, sp, chrt);
 					sn = FunctGroupArray[sp].structNTracers[chrt];
 					rn = FunctGroupArray[sp].resNTracers[chrt];
 

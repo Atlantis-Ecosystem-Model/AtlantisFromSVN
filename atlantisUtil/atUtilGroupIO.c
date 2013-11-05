@@ -438,6 +438,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 		FunctGroupArray[guild].isPrimaryProducer = FALSE;
 		FunctGroupArray[guild].isBacteria = FALSE;
 		FunctGroupArray[guild].isMicroFauna = FALSE;
+		FunctGroupArray[guild].isZooPlankton = FALSE;
 
 		if (FunctGroupArray[guild].isVertebrate == FALSE) {
 
@@ -473,7 +474,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			if (FunctGroupArray[guild].groupType == PL_BACT || FunctGroupArray[guild].groupType == SED_BACT) {
 				FunctGroupArray[guild].isBacteria = TRUE;
 			}
-			/* Set up the macrofauna flags */
+			/* Set up the microfauna flags */
 			if (FunctGroupArray[guild].groupType == SM_PHY ||
 					FunctGroupArray[guild].groupType == LG_PHY ||
 					FunctGroupArray[guild].groupType == DINOFLAG ||
@@ -483,7 +484,12 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					FunctGroupArray[guild].groupType == SM_INF) {
 				FunctGroupArray[guild].isMicroFauna = TRUE;
 			}
-
+			/* Set up the zooplankton flag */
+			if (FunctGroupArray[guild].groupType == LG_ZOO ||
+					FunctGroupArray[guild].groupType == MED_ZOO ||
+					FunctGroupArray[guild].groupType == SM_ZOO) {
+				FunctGroupArray[guild].isZooPlankton = TRUE;
+			}
 			/* Add in a check to make sure that Dinaflag groups are also predators. Otherwise spit a warning */
 			if(FunctGroupArray[guild].groupType == DINOFLAG && FunctGroupArray[guild].isPredator == FALSE){
 				warn("You have created a DINOFLAG group %s that isn't a predator. The Assimilation efficiency for this group will not be read in\n", FunctGroupArray[guild].groupCode);
@@ -569,7 +575,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			FunctGroupArray[i].DiscardTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
 			FunctGroupArray[i].totNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
 			FunctGroupArray[i].grow = Util_Alloc_Init_2D_Double(FunctGroupArray[i].numStages, FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
-
+			FunctGroupArray[i].allgone = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, 0);
 
 		} else {
 			FunctGroupArray[i].totNTracers = Util_Alloc_Init_1D_Int(FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes, -1);
@@ -913,6 +919,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 			i_free1d(FunctGroupArray[i].CatchTracers);
 			i_free1d(FunctGroupArray[i].DiscardTracers);
 			i_free1d(FunctGroupArray[i].totNTracers);
+			i_free1d(FunctGroupArray[i].allgone);
 			free2d(FunctGroupArray[i].grow);
 		} else {
 			i_free1d(FunctGroupArray[i].totNTracers);

@@ -312,8 +312,7 @@ double Get_Gape_Lim_Prey(MSEBoxModel *bm, FILE *llogfp, int predatorID, int coho
 	}
 
 	/**
-	//if ((predatorID == bm->which_check) && (bm->current_box == bm->checkbox)) {
-	if ((predatorID == 2) && (cohort == 1)) {
+	if ((predatorID == bm->which_check) && (preyID == bm->which_check)) {
 		fprintf(llogfp,"Time: %e box%d-%d %s-%d eating %s-%d in habitat %d with preyinfo: %e, avail: %e (pSPVERT: %e, spPreyAvail: %e) ",
 				bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[predatorID].groupCode, cohort,
 				FunctGroupArray[preyID].groupCode, prey_chrt, habitat, spPREYinfo[preyID][prey_chrt][habitat],
@@ -421,7 +420,7 @@ static void Calculate_PreyAvail(MSEBoxModel *bm, FILE *llogfp, int predatorGuild
 
 		/**
 		//if ((predatorGuildID == bm->which_check) && (bm->current_box == bm->checkbox)) {
-		if ((predatorGuildID == 2) && (cohort == 1)) {
+		if (((predatorGuildID == bm->which_check) || (preyGuildID == bm->which_check)) && (EATINGinfo[preyGuildID][prey_chrt][habitat] > 0)){
 			fprintf(llogfp,"Time: %e hab: %d, pred %s-%d on %s-%d has EATINGinfo: %.20e, CATCHEATINGinfo: %.20e\n",
 				bm->dayt, habitat, FunctGroupArray[predatorGuildID].groupCode, cohort,
 				FunctGroupArray[preyGuildID].groupCode, prey_chrt, EATINGinfo[preyGuildID][prey_chrt][habitat],

@@ -1750,6 +1750,11 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_rel_cover", "Flag indicates whether using relative habitats (sum to 1) or cumulative (sum > 1, not as sensitive if lots of habitats).", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_report_water_detritus", "Flag indicates whether to report on detritus in water column as well as sediment.", "", XML_TYPE_BOOLEAN,"0");
+	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_refuge_model", "Flag indicating which refugia model to use", "", XML_TYPE_BOOLEAN,"0");
+	lookupNode = Util_XML_Create_Lookup_Node(node);
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "None");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Original");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Rugosity related");
 
 	if(bm->flagmodelpH){
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_surface_depth", "Depth of surface layer", "m", XML_TYPE_FLOAT,"200");

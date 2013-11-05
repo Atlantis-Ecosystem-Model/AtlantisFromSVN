@@ -233,8 +233,6 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 		double ***spPREYinfo, double ***spGRAZEinfo, double **spCATCHGRAZEinfo, double ***spSPinfo);
 
 int Do_Inheritance(MSEBoxModel *bm, int species, int ngene, int basecohort, int cohort, FILE *llogfp);
-int Get_Cohort_Stage(MSEBoxModel *bm, int guildcase, int cohort);
-
 
 /* Invertebrate proptypes */
 void Init_Invert_Properties(MSEBoxModel *bm);

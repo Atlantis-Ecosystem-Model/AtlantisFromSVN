@@ -630,6 +630,7 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 
 	bm->flag_rel_cover = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_rel_cover");
 	bm->flag_report_water_detritus = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_report_water_detritus");
+	bm->flag_refuge_model = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_refuge_model");
 
 	bm->flagmodelpH = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagmodelpH");
 	if(bm->flagmodelpH){
@@ -1586,7 +1587,7 @@ static void Read_MigrateIO_Box_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 
 	char str[100];
 	double *values = 0;
-	int guild, cohort, migrate, b;
+	int guild, cohort, migrate, b, all_one;
 	char errorString[STRLEN];
 	xmlNodePtr attributeNode, specieNode, cohortNode;
 
@@ -1619,8 +1620,14 @@ static void Read_MigrateIO_Box_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 							if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, cohortNode, proportion_check, str, &values, bm->nbox) == FALSE) {
 								quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str, fileName);
 							}
-							for (b = 0; b < bm->nbox; b++)
+							all_one = 1;
+							for (b = 0; b < bm->nbox; b++) {
 								MIGRATION[guild].Box[b][cohort][migrate] = values[b];
+								if(values[b] < 1.0) {
+									all_one = 0;
+								}
+							}
+							MIGRATION[guild].all_go[cohort][migrate] = all_one;
 
 							free(values);
 						}
@@ -1635,8 +1642,14 @@ static void Read_MigrateIO_Box_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr p
 							quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str,
 									fileName);
 						}
-						for (b = 0; b < bm->nbox; b++)
+						all_one = 1;
+						for (b = 0; b < bm->nbox; b++) {
 							MIGRATION[guild].Box[b][cohort][migrate] = values[b];
+							if(values[b] < 1.0) {
+								all_one = 0;
+							}
+						}
+						MIGRATION[guild].all_go[cohort][migrate] = all_one;
 
 						free(values);
 					}
@@ -1891,6 +1904,7 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 		MIGRATION[sp].Return_Now = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
 		MIGRATION[sp].Period = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
 		MIGRATION[sp].returnstock = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
+		MIGRATION[sp].all_go = Util_Alloc_Init_2D_Int(maxnum, FunctGroupArray[sp].numStages, 0);
 		MIGRATION[sp].mortality = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numStages, 0);
 		MIGRATION[sp].growth = Util_Alloc_Init_2D_Double(maxnum, FunctGroupArray[sp].numStages, 0);
 
@@ -1955,11 +1969,7 @@ static void Read_Migration_Information(MSEBoxModel *bm, char *fileName, xmlNodeP
 		for (b = 0; b < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; b++) {
 			cohort = floor (b / FunctGroupArray[sp].numGeneTypes);
 			done_it = 0;
-
-			if (cohort < age_mat)
-				stage = 0;
-			else
-				stage = 1;
+			stage = Get_Cohort_Stage(bm, sp, b);
 
 			if (bm->debug && (bm->which_check == sp)) {
 				fprintf(llogfp, "%s cohort %d (pid: %d, age_mat: %d, spmigrate: %d)\n",

@@ -504,6 +504,10 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 				FunctGroupArray[sp].speciesParams[Recruit_Time_id] = 2;
 
 		}
+	/* Also set up age of maturity of each stage - TODO: Make this a read-in value */
+		for (b = 0; b < FunctGroupArray[sp].numStages; b++) {
+			FunctGroupArray[sp].age_mat[b] = b * FunctGroupArray[sp].speciesParams[age_mat_id];
+		}
 	}
 
 	/* Find number of biomass reporting regions */
@@ -1264,14 +1268,14 @@ void Set_Active_Flag(MSEBoxModel *bm, FILE *llogfp) {
  *	TODO: Check if this can be called from within Ecology_init.
  */
 void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
-	int ij, n, sp, k, age_mat, flag_sp, sp_stock_type, stock_id, nreg, qid,
+	int ij, n, sp, k, flag_sp, sp_stock_type, stock_id, nreg, qid,
 		ns, sn, rn, den, maxij, give_warn, alert_msg, fished_chrt, relk, diff,
 		stage;
 	int ncells = bm->nbox;
 	int totnum = bm->K_num_tot_sp + 1; // The +1 is for DIN
 	int nstock = bm->K_num_stocks_per_sp;
 	double sp_abund, diffs, sumstock, regtot;
-	int fgIndex, cohort, localised_recruit, basen;
+	int fgIndex, cohort, localised_recruit;
 	int vertebratesActive = FALSE;
 	int anycounted = 0;
 
@@ -1342,18 +1346,11 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 
 			/* For those that haven't migrated in yet */
 			/* Include any migration into the model after the model starts */
-			age_mat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
-
 			if (flag_sp) {
 				vertebratesActive = TRUE;
 				for (n = 0; n < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; n++) {
-					basen = n / FunctGroupArray[sp].numGeneTypes;
 					anycounted = 0;
-
-					if (basen < age_mat)
-						stage = juv_id;
-					else
-						stage = adult_id;
+					stage = Get_Cohort_Stage(bm, sp, n);
 
 					sn = FunctGroupArray[sp].structNTracers[n];
 					rn = FunctGroupArray[sp].resNTracers[n];
@@ -2023,6 +2020,7 @@ void Free_Migration(MSEBoxModel *bm) {
 				i_free2d(MIGRATION[sp].Return_Now);
 				i_free2d(MIGRATION[sp].Period);
 				i_free2d(MIGRATION[sp].returnstock);
+				i_free2d(MIGRATION[sp].all_go);
 				free2d(MIGRATION[sp].mortality);
 				free2d(MIGRATION[sp].growth);
 

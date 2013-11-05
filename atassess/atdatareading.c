@@ -212,7 +212,7 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 {
 	int b, k, z, ij, nf;
 	double sed_dz;
-	int sp, cohort;
+	int sp, cohort, stage;
 
 	for (b = 0; b < bm->nbox; b++) {
 		if (bm->boxes[b].type != BOUNDARY) {
@@ -440,11 +440,8 @@ void Populate_Arrays(MSEBoxModel *bm, FILE *ofp)
 							/* Store representative boxes */
 							if ((biolVERTinfo[bstruct_id][sp][cohort][b]) && (biolVERTinfo[bres_id][sp][cohort][b])
 									&& (biolVERTinfo[bstocknums_id][sp][cohort][b])) {
-								if (cohort < FunctGroupArray[sp].speciesParams[age_mat_id]) {
-									bm->rep_box_of_zone[sp][z][juv_id] = b;
-								} else {
-									bm->rep_box_of_zone[sp][z][adult_id] = b;
-								}
+								stage = Get_Cohort_Stage(bm, sp, cohort);
+								bm->rep_box_of_zone[sp][z][stage] = b;
 							}
 						}
 					}
