@@ -722,6 +722,7 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	bm->calcMPredMort[guildcase][current_id] += (pred_mort);
 
 	/* Get the specific mort to be tracked - which involves knowing the stock */
+	stock_id = 0;
 	switch(stock_type){
 	case horiz_only:
 		stock_id = bm->stock_struct[bm->current_box][guildcase] - 1;
@@ -1225,8 +1226,8 @@ static void Print_Diagnostic_Grazing(MSEBoxModel *bm, FILE *llogfp, int guildcas
 	int habitat, i, kij;
 
 	for (habitat = wc_id; habitat <= epi_id; habitat++) {
-		for (kij = 0; kij < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; kij++) {
-			for (i = 0; i < bm->K_num_tot_sp; i++) {
+		for (i = 0; i < bm->K_num_tot_sp; i++) {
+			for (kij = 0; kij < FunctGroupArray[i].numCohorts * FunctGroupArray[i].numGeneTypes; kij++) {
 				fprintf(llogfp, "%s grazes on %s = %e\n", FunctGroupArray[guildcase].groupCode, FunctGroupArray[i].groupCode, spGRAZEinfo[i][kij][habitat]);
 			}
 		}

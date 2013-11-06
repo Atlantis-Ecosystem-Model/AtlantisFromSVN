@@ -854,6 +854,8 @@ static void Read_Physical_Chem_Values(MSEBoxModel *bm, char *fileName, xmlNodePt
 			PHchange = (double **) alloc2d(3, PHchange_max_num);
 		Read_Change_DataXML(bm, fileName, attributeGroup, "PHchange", PHchange, PHchange_max_num, no_checking);
 
+		counter = PHchange_max_num * bm->wcnz;
+
 		if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, "pH_Effects", attributeGroup, no_checking, "vertPHchange_mult", &vertPHchange_multi, PHchange_max_num
 					* bm->wcnz) == FALSE) {
 			quit("Error: Unable to find parameter 'PhysicalChemical/Salinity_Effects/vertPHchange_mult' in input file %s\n", fileName);
