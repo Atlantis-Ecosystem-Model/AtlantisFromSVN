@@ -640,7 +640,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 	double clear, E1_sp, spSpeed, vertdistrib, mignum, mignum_actual, spawnmove = 1.0, totmig, midpoint,
 			FSMG_grow, migtime, oldden, totdenom, min_temp_sp, max_temp_sp, maxstock, min_spawntemp_sp, max_spawntemp_sp, temp_effect, finalmig,
 			avgsn, avgrn, dynsn, dynrn, min_salt_sp, max_salt_sp, min_O2_sp, current_enviro, min_spawnsalt_sp, max_spawnsalt_sp, salt_effect,
-			o2_effect, contract_sp, oldsn, oldrn, this_tot_biom;
+			o2_effect, contract_sp, oldsn, oldrn, this_tot_biom, pH_scale;
 	int enviro_depend = 0;
 	int **counted;
 	int rij, rangeid, rocstage, thiscase1, thiscase2;
@@ -1037,12 +1037,13 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 			/* Make parameter adjustments due to acidification */
 			flagcontract_sp = FunctGroupArray[sp].speciesParams[flagcontract_tol_id];
-			if( flagcontract_sp ) {
+			pH_scale = (FunctGroupArray[sp].pHcorr - 1.0);
+			if( flagcontract_sp  && (pH_scale > 0.0)) {
 				contract_sp = FunctGroupArray[sp].speciesParams[contract_tol_id];
-				min_temp_sp += contract_sp;
-				max_temp_sp -= contract_sp;
-				min_spawntemp_sp += contract_sp;
-				max_spawntemp_sp -= contract_sp;
+				min_temp_sp += contract_sp * pH_scale;
+				max_temp_sp -= contract_sp * pH_scale;
+				min_spawntemp_sp += contract_sp * pH_scale;
+				max_spawntemp_sp -= contract_sp * pH_scale;
 			}
 
 			/* For forage and density dependent movement determine ideal forage locations */
@@ -1969,8 +1970,7 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 	int ij, k, day_part, pid, sp, flagsp, qid, sp_ddepend_move, sp_geo_move, spmigrate,
 		cohort, do_debug, flagcontract_sp, stage;
 	double amt, current_enviro, min_temp_sp, max_temp_sp, migperiod, FSM_sp, FSMG_sp, migtime,
-			migbiom, migbiom_basic, FSMG_grow, origamt, totamt, min_O2_sp, min_salt_sp, max_salt_sp, contract_sp,
-			min_spawntemp_sp, max_spawntemp_sp;
+			migbiom, migbiom_basic, FSMG_grow, origamt, totamt, min_O2_sp, min_salt_sp, max_salt_sp, contract_sp, pH_scale;
 	//double min_spawnsalt_sp, max_spawnsalt_sp, min_spawntemp_sp, max_spawntemp_sp; - TODO: Shouldn't these be used?
 	double migtime2;
 	int qrt = bm->QofY;
@@ -2056,12 +2056,11 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 
 					/* Make parameter adjustments due to acidification */
 					flagcontract_sp = FunctGroupArray[sp].speciesParams[flagcontract_tol_id];
-					if( flagcontract_sp ) {
+					pH_scale = (FunctGroupArray[sp].pHcorr - 1.0);
+					if( flagcontract_sp  && (pH_scale > 0.0)) {
 						contract_sp = FunctGroupArray[sp].speciesParams[contract_tol_id];
-						min_temp_sp += contract_sp;
-						max_temp_sp -= contract_sp;
-						min_spawntemp_sp += contract_sp;
-						max_spawntemp_sp -= contract_sp;
+						min_temp_sp += contract_sp * pH_scale;
+						max_temp_sp -= contract_sp * pH_scale;
 					}
 
 					/* Starting biomass check */
