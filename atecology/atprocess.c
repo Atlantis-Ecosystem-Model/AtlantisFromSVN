@@ -1594,6 +1594,7 @@ void Calculate_Catch(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp
         diff = bm->wcnz - bm->boxes[bm->current_box].nz;
         relk = bm->current_layer + diff;
 		stock_type = (int)(FunctGroupArray[guild].speciesParams[stockstruct_type_id]);
+		stock_id = 0;
 		switch(stock_type){
 		case horiz_only:
 			stock_id = bm->stock_struct[bm->current_box][guild] - 1;
