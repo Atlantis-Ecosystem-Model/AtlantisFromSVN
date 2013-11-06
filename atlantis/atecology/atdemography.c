@@ -314,7 +314,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					}
 					
 					if (do_debug && (bm->which_check == species)) {
-						fprintf(llogfp, "Time: %e, %s-%d senesce_on: %d\n", bm->dayt, FunctGroupArray[species].groupCode, cohort, senesce_on);
+						fprintf(llogfp, "Time: %e, %s senesce_on: %d\n", bm->dayt, FunctGroupArray[species].groupCode, senesce_on);
 					}
 
 
@@ -1217,12 +1217,14 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 	int sensitive_sp = (int) (FunctGroupArray[species].speciesParams[flagtempsensitive_id]);
 	int sp_q10eff = (int) (FunctGroupArray[species].speciesParams[flagq10eff_id]);
 	int envforceid = (int) (FunctGroupArray[species].speciesParams[envforce_id]);
+	int flagcontract_sp = (int)(FunctGroupArray[species].speciesParams[flagcontract_tol_id]);
 	double min_spawntemp_sp = FunctGroupArray[species].speciesParams[min_spawn_temp_id];
 	double max_spawntemp_sp = FunctGroupArray[species].speciesParams[max_spawn_temp_id];
 	double min_spawnsalt_sp = FunctGroupArray[species].speciesParams[min_spawn_salt_id];
 	double max_spawnsalt_sp = FunctGroupArray[species].speciesParams[max_spawn_salt_id];
 	double min_spawnpH_sp = FunctGroupArray[species].speciesParams[min_spawn_pH_id];
 	double max_spawnpH_sp = FunctGroupArray[species].speciesParams[max_spawn_pH_id];
+	double contract_sp = FunctGroupArray[species].speciesParams[contract_tol_id];
 	double enviro_force = 1.0;
 	double enviro_scalar = 1.0;
 	double pHscalar = 1.0;
@@ -1230,6 +1232,11 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 	int pHsensitive_sp = (int) (FunctGroupArray[species].speciesParams[flagfecundsensitive_id]);
 
 	/* pH contribution */
+	pHscalar = (FunctGroupArray[species].pHcorr - 1.0);
+	if( flagcontract_sp  && (pHscalar > 0.0)) {
+		min_spawntemp_sp += contract_sp * pHscalar;
+		max_spawntemp_sp -= contract_sp * pHscalar;
+	}
 	if(pHsensitive_sp){
 		// Inverse as assume declines as pH drops but that pHCorr will
 		// be higher for vertebrates as their availability to predators
@@ -1272,6 +1279,8 @@ double Get_Enviro_Recruit_Forcing(MSEBoxModel *bm, int species, int do_debug, FI
 			enviro_scalar *= 0.0;
 		else if ( current_PH > max_spawnpH_sp)
 			enviro_scalar *= 0.0;
+
+
 	}
 
 	/* Environmental forcing */
@@ -1740,7 +1749,7 @@ double Get_Proportion_Aging(MSEBoxModel *bm, int species, int cohort, int do_deb
  * \brief Get the numbers shifting age classes
  */
 double Get_Numbers_Aging(MSEBoxModel *bm, int species, int cohort, int do_debug, FILE *llogfp) {
-	double p_ageup;
+	double p_ageup = 0;
 	double dennow = 0.0;
 	double num_aging = 0.0;
 	int ngene, chrt, ng;

@@ -609,8 +609,8 @@ double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 		double midpoint, int flagmodel, FILE *llogfp) {
 	int depth_class = -1;
     double ans_pH, step1, pCO2, ans_carbonate, ans_arag_sat,
-    	current_O2, alk, read_pCO2, coefft_T, coefft_S, coefft_O,
-    	const_coefft, abs_temp, K0, K1, K2, step2;
+    	current_O2, alk, read_pCO2, coefft_T = 0, coefft_S = 0, coefft_O = 0,
+    	const_coefft = 0, abs_temp, K0, K1, K2, step2;
 
 	double *Y1; /* Pointer to initial variables of a WC cell */
 

@@ -1450,7 +1450,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 							anycounted++;
 
 							if (bm->debug && ((bm->debug > debug_stock) && (sp == bm->which_check))) {
-								fprintf(llogfp, "mig %d, MigSN-%d: %e (min: %e, max: %e) MigRN-%d %e MigDEN-%d %e\n", k, n, MIGRATION[sp].SN[n][qid],
+								fprintf(llogfp, "mig %d, MigSN-%d: %e (min: %e, max: %e) MigRN-%d %e MigDEN-%d %e\n", qid, n, MIGRATION[sp].SN[n][qid],
 										sizeMinMax[min_SN_id], sizeMinMax[max_SN_id], n, MIGRATION[sp].RN[n][qid], n, MIGRATION[sp].DEN[n][qid]);
 							}
 
@@ -1616,6 +1616,7 @@ void Ecology_Init_Populations(MSEBoxModel *bm, FILE *llogfp) {
 	for (fgIndex = 0; fgIndex < bm->K_num_tot_sp; fgIndex++) {
 		if (FunctGroupArray[fgIndex].isVertebrate == FALSE && FunctGroupArray[fgIndex].isMobile == TRUE && FunctGroupArray[fgIndex].sp_geo_move == TRUE) {
 			for (cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts * FunctGroupArray[fgIndex].numGeneTypes; cohort++) {
+				stage = Get_Cohort_Stage(bm, fgIndex, cohort);
 				for (qid = 0; qid < MIGRATION[fgIndex].num_in_queue; qid++) {
 					bm->totbiom[fgIndex] += MIGRATION[fgIndex].mortality[stage][qid] * MIGRATION[fgIndex].DEN[cohort][qid];
 					bm->totagepop[fgIndex][cohort] += MIGRATION[fgIndex].mortality[stage][qid] * MIGRATION[fgIndex].DEN[cohort][qid];
@@ -2135,9 +2136,11 @@ void Free_CoralReef(MSEBoxModel *bm) {
 		free2d(CORALREEF[sp].PropUnBleached);
 		free2d(CORALREEF[sp].RugosityEaten);
 	}
-	return;
 
 	free(CORALREEF);
+
+	return;
+
 
 }
 

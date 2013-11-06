@@ -656,9 +656,9 @@ void Vert_Mortality(MSEBoxModel *bm, int guildcase, int chrt, double SN, double 
 	int stock_type = (int)(FunctGroupArray[guildcase].speciesParams[stockstruct_type_id]);
 	int diff = bm->wcnz - bm->boxes[bm->current_box].nz;
 	int relk = bm->current_layer + diff;
+	int stage = Get_Cohort_Stage(bm, guildcase, chrt);
 
 	FSBDR = FunctGroupArray[guildcase].speciesParams[FSBDR_id];
-	int stage = Get_Cohort_Stage(bm, guildcase, chrt);
 
 	mL = FunctGroupArray[guildcase].cohortSpeciesParams[stage][mL_id];
 	mQ = FunctGroupArray[guildcase].cohortSpeciesParams[stage][mQ_id];

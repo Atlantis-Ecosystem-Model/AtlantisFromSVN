@@ -81,6 +81,9 @@
     <ClCompile Include="additionalTracer.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="atcoral.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\atbiology.h">

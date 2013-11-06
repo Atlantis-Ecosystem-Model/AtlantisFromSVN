@@ -85,6 +85,7 @@
     <ClCompile Include="atbiophysics.c" />
     <ClCompile Include="atBuildTracer.c" />
     <ClCompile Include="atcalibtools.c" />
+    <ClCompile Include="atcoral.c" />
     <ClCompile Include="atecology.c" />
     <ClCompile Include="atecologyts.c" />
     <ClCompile Include="atfluxbreakdown.c" />
