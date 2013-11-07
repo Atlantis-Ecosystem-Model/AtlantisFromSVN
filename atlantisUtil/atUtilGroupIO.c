@@ -942,6 +942,7 @@ void Free_Functional_Group_Memory(MSEBoxModel *bm) {
 		i_free1d(FunctGroupArray[i].DiscardedByFisheryTracers);
 
 		free1d(FunctGroupArray[i].speciesParams);
+		free1d(FunctGroupArray[i].age_mat);
 		free1d(FunctGroupArray[i].C_T15);
 		free1d(FunctGroupArray[i].C_T15_per_day);
 		free1d(FunctGroupArray[i].SP_C_per_day);
