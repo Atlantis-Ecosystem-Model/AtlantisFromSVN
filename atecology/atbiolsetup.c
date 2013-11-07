@@ -2011,8 +2011,6 @@ void Free_Migration(MSEBoxModel *bm) {
 		printf("Free Migration info\n");
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if (FunctGroupArray[sp].sp_geo_move == TRUE) {
-			if(FunctGroupArray[sp].speciesParams[num_migrate_id]){
 
 				free1d(MIGRATION[sp].aging);
 				i_free2d(MIGRATION[sp].EndDay);
@@ -2038,8 +2036,6 @@ void Free_Migration(MSEBoxModel *bm) {
 				free2d(MIGRATION[sp].InitDEN);
 				free2d(MIGRATION[sp].InitSN);
 				free2d(MIGRATION[sp].InitRN);
-			}
-		}
 
 	}
 
@@ -2136,7 +2132,6 @@ void Free_CoralReef(MSEBoxModel *bm) {
 		free2d(CORALREEF[sp].PropUnBleached);
 		free2d(CORALREEF[sp].RugosityEaten);
 	}
-
 	free(CORALREEF);
 
 	return;
