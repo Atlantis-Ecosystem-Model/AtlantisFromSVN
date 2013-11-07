@@ -404,6 +404,12 @@ void freeSourceSink(MSEBoxModel *bm) {
 		free(bm->tslinearMort);
 	}
 
+
+	if(bm->tspCO2 != NULL){
+		tsFree(bm->tspCO2);
+		free(bm->tspCO2);
+	}
+
 	//	tsFree(bm->env_force);
 
 	for (s = 0; s < bm->npss; s++) {
@@ -466,7 +472,7 @@ void sourcesink_init(MSEBoxModel *bm) {
 	Ecology_Read_FSPB_TS(bm, "FSPBChange", &bm->tsFSPBChange, bm->t_units,warn);
 
 	/* Read in atmospheric pCO2 timeseries */
-	Ecology_Read_pCO2_TS(bm, "pCO2_forcing",&bm->tspCO2,bm->t_units,warn);
+	Ecology_Read_pCO2_TS(bm, "pCO2_forcing",&bm->tspCO2, bm->t_units,warn);
 
     /* Store initial short wave radiation values */
     if( bm->swr ) {
