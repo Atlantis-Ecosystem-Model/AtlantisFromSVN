@@ -84,6 +84,12 @@
     <ClCompile Include="atcoral.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="atdemography.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="atdiversity.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\atbiology.h">
