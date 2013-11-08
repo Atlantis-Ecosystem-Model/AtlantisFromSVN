@@ -2124,8 +2124,8 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 									totamt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
 
 									if (sp_debug == 2) {
-										fprintf(llogfp, "Time: %e, sp %s in box: %d layer: %d, starts with %e (%.20e)\n", 
-											bm->dayt, FunctGroupArray[sp].groupCode, ij, k, amt, bm->boxes[ij].tr[k][pid]);
+										fprintf(llogfp, "Time: %e, sp %s (%d)in box: %d layer: %d, starts with %e (%.20e)\n",
+											bm->dayt, FunctGroupArray[sp].groupCode, pid, ij, k, amt, bm->boxes[ij].tr[k][pid]);
 									}
 
 								}
@@ -2376,6 +2376,12 @@ void Ecology_Invert_Migration(MSEBoxModel *bm, double dt, FILE *llogfp) {
 								/* Calculate total in the local watercolumn */
 								for (k = 0; k < bm->boxes[ij].nz; k++){
 									amt += bm->boxes[ij].tr[k][pid] * bm->boxes[ij].dz[k] * bm->boxes[ij].area;
+
+									if (!(_finite(bm->boxes[ij].tr[k][pid] ))) {
+										fprintf(stderr, "Tracer %s in Box %d, layer %d is infinite\n",
+												Varname[pid], ij, k);
+										abort();
+									}
 								}
 								/* Get vertical distribution - fo any non-mobile groups */
 								for (k = 0; k < bm->boxes[ij].nz; k++){
