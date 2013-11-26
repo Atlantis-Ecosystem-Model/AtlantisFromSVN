@@ -437,10 +437,15 @@ double Coral_Space_Competition(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
 			if(FunctGroupArray[sp].groupType == PHYTOBEN) {
 				compete_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[coral_compete_id]);
 			}
-			if(FunctGroupArray[sp].groupType == TURF) {
+	/* Turf facilitation */
+			if(bm->containsTurf && (FunctGroupArray[sp].groupType == TURF)) {
 				facilitate_space += (boxLayerInfo->localEPITracers[FunctGroupArray[sp].CoverTracer] * FunctGroupArray[sp].speciesParams[coral_compete_id]);
 			}
 		}
+	}
+
+	if(!bm->containsTurf) {
+		facilitate_space = 1.0;
 	}
 
 	/* Sanity check */
@@ -450,6 +455,12 @@ double Coral_Space_Competition(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
 		facilitate_space = 1.0;
 
 	ans = mum * (1.0 - compete_space) * facilitate_space;
+
+	if ((bm->which_check == guild) && (bm->current_box == bm->checkbox)) {
+		fprintf(llogfp,"Time: %e box%d-%d %s-%d ans: %e mum: %e compete_space: %e facilitate_space: %e\n",
+				bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[guild].groupCode, cohort,
+				ans, mum, compete_space, facilitate_space);
+	}
 
 	return ans;
 
