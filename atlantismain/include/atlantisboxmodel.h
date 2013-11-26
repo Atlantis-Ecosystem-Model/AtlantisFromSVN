@@ -3340,6 +3340,7 @@ typedef struct {
 	int flag_age_output;  /* If want age structured output */
 	int containsMammals;	/* TRUE if the model contains at least one mammal */
 	int containsBirds;		/* TRUE if the model contains at least one bird */
+	int containsTurf;		/* TRUE if the model contains at least one turf group */
 	int containsMCPYr;      /* TRUE if the model contains at least one group with multiple cohorts per year */
 	int flagWCVert;			/* TRUE if the model only contains AGE_STRUCTURED groups in habitat WC */
 

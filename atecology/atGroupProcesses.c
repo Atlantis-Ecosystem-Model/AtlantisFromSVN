@@ -869,7 +869,7 @@ int Coral_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int 
 		quit("Coral can not be anything but an epibenthic (epifauna) group");
 		break;
 	case EPIFAUNA:
-		initialBiomass = boxLayerInfo->localWCTracers[FunctGroupArray[guild].totNTracers[cohort]];
+		initialBiomass = tracerArray[FunctGroupArray[guild].totNTracers[cohort]];
 		bact_DL = boxLayerInfo->PB_DL;
 		bact_DR = boxLayerInfo->PB_DR;
 		DL = boxLayerInfo->localWCTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
@@ -1495,9 +1495,6 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 
 /**
  * \brief The Function to perform the process calculations for the SED_EP_OTHER functional groups.
- *
- *
- *
  *
  */
 int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {

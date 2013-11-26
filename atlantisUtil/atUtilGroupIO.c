@@ -388,6 +388,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 	bm->containsMammals = FALSE;
 	bm->containsBirds = FALSE;
+	bm->containsTurf = FALSE;
 	bm->containsMCPYr = FALSE;  //whether there is a case of multiple cohorts within a single year or not
 
 	/* Work out the groupAgeType based on number of cohorts */
@@ -402,6 +403,10 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 
 			if(FunctGroupArray[guild].groupType == BIRD){
 				bm->containsBirds = TRUE;
+			}
+
+			if(FunctGroupArray[guild].groupType == TURF){
+				bm->containsTurf = TRUE;
 			}
 
 			if(FunctGroupArray[guild].habitatType != WC)
@@ -456,7 +461,8 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					FunctGroupArray[guild].groupType == MOB_EP_OTHER ||
 					FunctGroupArray[guild].groupType == PHYTOBEN ||
 					FunctGroupArray[guild].groupType == MICROPHTYBENTHOS ||
-					FunctGroupArray[guild].groupType == SEAGRASS) {
+					FunctGroupArray[guild].groupType == SEAGRASS ||
+					FunctGroupArray[guild].groupType == CORAL) {
 				FunctGroupArray[guild].isEpiFauna = TRUE;
 			}
 
@@ -467,6 +473,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					FunctGroupArray[guild].groupType == MICROPHTYBENTHOS ||
 					FunctGroupArray[guild].groupType == DINOFLAG ||
 					FunctGroupArray[guild].groupType == SEAGRASS ||
+					FunctGroupArray[guild].groupType == TURF ||
 					FunctGroupArray[guild].groupType == CORAL) {
 				FunctGroupArray[guild].isPrimaryProducer = TRUE;
 			}
