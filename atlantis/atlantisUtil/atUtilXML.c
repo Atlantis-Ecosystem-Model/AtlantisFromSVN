@@ -1774,7 +1774,8 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 						if ((FunctGroupArray[guild].groupType == PHYTOBEN) || (FunctGroupArray[guild].groupType == SEAGRASS)
 								|| (FunctGroupArray[guild].groupType == MICROPHTYBENTHOS) || (FunctGroupArray[guild].groupType == SED_EP_FF)
 								|| (FunctGroupArray[guild].groupType == SED_EP_OTHER) || (FunctGroupArray[guild].groupType == LG_INF)
-								|| (FunctGroupArray[guild].groupType == SM_INF) || (FunctGroupArray[guild].groupType == CORAL)) {
+								|| (FunctGroupArray[guild].groupType == SM_INF) || (FunctGroupArray[guild].groupType == TURF)
+								|| (FunctGroupArray[guild].groupType == CORAL)) {
 							FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 						}
 					}
@@ -1784,7 +1785,8 @@ void Util_XML_Read_Species_Param(MSEBoxModel *bm, char *fileName, xmlNodePtr par
 		case SP_MACROPHYTE:
 			for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 				if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-					if ((FunctGroupArray[guild].groupType == PHYTOBEN) || (FunctGroupArray[guild].groupType == SEAGRASS)) {
+					if ((FunctGroupArray[guild].groupType == PHYTOBEN) || (FunctGroupArray[guild].groupType == SEAGRASS)
+							|| (FunctGroupArray[guild].groupType == TURF)) {
 						FunctGroupArray[guild].speciesParams[paramID] = Util_XML_Get_Species_Node_Value(attributeGroup, index, guild, speciesParamStructArray);
 					}
 				}

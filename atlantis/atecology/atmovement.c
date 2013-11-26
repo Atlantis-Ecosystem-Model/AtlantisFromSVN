@@ -381,14 +381,13 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 					}
 
 					switch (FunctGroupArray[preyID].groupType) {
-						case SM_PHY:
-							break;	/* TODO: Check with Beth */
 						case LG_PHY:
-					//	case SM_PHY:
+						case SM_PHY:
 						case DINOFLAG:
 						case PHYTOBEN:
 						case SEAGRASS:
 						case MICROPHTYBENTHOS:
+						case TURF:
 							VERTfoodPlant += (preyFlag * invertPreyAmount);
 							break;
 						case LAB_DET:

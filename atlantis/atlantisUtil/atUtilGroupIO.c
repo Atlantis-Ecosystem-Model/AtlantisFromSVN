@@ -462,6 +462,7 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 					FunctGroupArray[guild].groupType == PHYTOBEN ||
 					FunctGroupArray[guild].groupType == MICROPHTYBENTHOS ||
 					FunctGroupArray[guild].groupType == SEAGRASS ||
+					FunctGroupArray[guild].groupType == TURF ||
 					FunctGroupArray[guild].groupType == CORAL) {
 				FunctGroupArray[guild].isEpiFauna = TRUE;
 			}

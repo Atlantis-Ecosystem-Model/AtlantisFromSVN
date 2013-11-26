@@ -510,7 +510,8 @@ int Check_Species_Param(MSEBoxModel *bm, char *fileName, int index, int paramID,
 	case SP_MACROPHYTE:
 		for (guild = 0; guild < bm->K_num_tot_sp; guild++) {
 			if (FunctGroupArray[guild].speciesParams[flag_id] == TRUE) {
-				if (FunctGroupArray[guild].groupType == PHYTOBEN || FunctGroupArray[guild].groupType == SEAGRASS) {
+				if ((FunctGroupArray[guild].groupType == PHYTOBEN) || (FunctGroupArray[guild].groupType == SEAGRASS)
+						|| (FunctGroupArray[guild].groupType == TURF)) {
 					if (guildCheck[guild] == FALSE)
 						Print_Species_Param_Error(bm, fileName, paramID, guild);
 				}

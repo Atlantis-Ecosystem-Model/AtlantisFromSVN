@@ -456,7 +456,8 @@ void Build_Fishery_Species_Linkage(MSEBoxModel *bm, FILE *llogfp) {
 					//printf("FisherySpeciesCatchFlags[%d][%d] = %d\n", sp, nf, FisherySpeciesCatchFlags[sp][nf]);
 				}
 
-				/* Nasty special case - leave in for now untill i talk to Beth */
+				/* Nasty special case - leave in for now untill i talk to Beth *
+				 * REMOVED SPECIAL CASES AS FISHERIES NO LONGER MAP TO HARD NUMBERS
 				if (FunctGroupArray[sp].habitatType == EPIFAUNA && nf == 21)
 					FisherySpeciesCatchFlags[sp][nf] = TRUE;
 
@@ -464,6 +465,7 @@ void Build_Fishery_Species_Linkage(MSEBoxModel *bm, FILE *llogfp) {
 					FisherySpeciesCatchFlags[sp][nf] = TRUE;
 				if ((FunctGroupArray[sp].groupType == LG_ZOO  || FunctGroupArray[sp].groupType == MED_ZOO )&& nf == 27)
 					FisherySpeciesCatchFlags[sp][nf] = TRUE;
+				*/
 			}
 		}
 	}

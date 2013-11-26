@@ -163,6 +163,7 @@ void Convert_Groups_To_XML(MSEBoxModel *bm, char *fileName, char *outputFileName
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "SED_EP_OTHER", "Sediment Epibethic Others");
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "MOB_EP_OTHER", "Mobile Epibethic Others");
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "PHYTOBEN", "Phytoben");
+				Util_XML_Create_Lookup_Value_Node(lookupNode, "TURF", "Turf");
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "LAB_DET", "Labile Detritus");
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "REF_DET", "Refractory detritus");
 				Util_XML_Create_Lookup_Value_Node(lookupNode, "CARRION", "Carrion");
