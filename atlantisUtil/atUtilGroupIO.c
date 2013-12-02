@@ -287,9 +287,6 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsTAC", &FunctGroupArray[groupIndex].isTAC);
 			Util_XML_Get_Value_String(convertedXMLFileName, ATLANTIS_ATTRIBUTE, TRUE, groupNode, "GroupType", varStr);
 
-			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "OverWinters",
-					&FunctGroupArray[groupIndex].isOverWinter);
-
 			/* Find the correct invert type */
 			found = FALSE;
 			for (j = 0; j < (int) (sizeof(groupTypes) / sizeof(GroupTypesStruct)); j++) {
@@ -327,6 +324,9 @@ int Util_Read_Functional_Group_XML(MSEBoxModel *bm, char *fileName, FILE *llogfp
 			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsAssessed", &FunctGroupArray[groupIndex].isAssessed);
 			Util_XML_Get_Value_Double(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "IsCatchGrazer",
 					&FunctGroupArray[groupIndex].speciesParams[catcheater_id]);
+
+			Util_XML_Get_Value_Integer(convertedXMLFileName, ATLANTIS_ATTRIBUTE, 0, TRUE, groupNode, binary_check, "OverWinters",
+					&FunctGroupArray[groupIndex].isOverWinter);
 
 			// Check the lines
 			/* Is producer */
