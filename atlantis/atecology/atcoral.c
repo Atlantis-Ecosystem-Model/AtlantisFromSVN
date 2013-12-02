@@ -260,7 +260,7 @@ void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE 
 	FunctGroupArray[guild].growth[cohort] += (((E_SP * FunctGroupArray[guild].GrazeLive[cohort] + EDR_SP * SPgrazeDR + EDL_SP * SPgrazeDL)
 			* prop_feeding * calcification_scalar * smother_effect) * smLayerThick);  // epibenthos need to set back to m-2
 
-	/**
+		/**
 	 Ammonia and detritus production by the host - other than by mortality (which is dealt with under the symbiont's growth so its available for remineralisation).
 	 **/
 
