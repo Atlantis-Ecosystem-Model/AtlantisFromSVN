@@ -123,7 +123,7 @@ void Annual_Effort_Scale(MSEBoxModel *bm, FILE *llogfp) {
 			for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 				if (FunctGroupArray[sp].isFished == TRUE) {
 					if (bm->FISHERYtarget[nf][sp]) {
-						totcatch += Harvest_Get_TotCumCatch(sp, nf);
+						totcatch += Harvest_Get_TotCumCatch(sp, nf, bm->thisyear);
 					}
 				}
 			}
@@ -494,7 +494,7 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 						totTAC += bm->TACamt[sp][nf][now_id];
 					}
 					if (FunctGroupArray[sp].speciesParams[sp_concern_id]) {
-						totcatch += Harvest_Get_TotCumCatch(sp, nf);//bm->TotCumCatch[sp][nf];
+						totcatch += Harvest_Get_TotCumCatch(sp, nf, bm->thisyear);//bm->TotCumCatch[sp][nf][bm->thisyear];
 						if (bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (FunctGroupArray[sp].isFished == TRUE))) {
 							totcatch += (bm->TotCumDiscards[sp][nf] + bm->TotOldCumDiscards[sp][nf]);
 						}
@@ -707,19 +707,19 @@ void Make_Mgmt_Decisions(MSEBoxModel *bm, FILE *llogfp) {
 				if (bm->FISHERYprms[nf][manage_on_id] < 1)
 					continue;
 
-				spTotCumCatch = Harvest_Get_TotCumCatch(sp, nf);
+				spTotCumCatch = Harvest_Get_TotCumCatch(sp, nf, bm->thisyear);
 				co_sp_TotCumCatch = 0.0;
 				co_sp2_TotCumCatch = 0.0;
 
 				if (bm->flagdyn_coupdate) {
 					/* Update catch ratios */
 					if (co_sp != -1 && FunctGroupArray[co_sp].isFished == TRUE) {
-						co_sp_TotCumCatch = Harvest_Get_TotCumCatch(co_sp, nf);
+						co_sp_TotCumCatch = Harvest_Get_TotCumCatch(co_sp, nf, bm->thisyear);
 						FC_ratio = co_sp_TotCumCatch / (spTotCumCatch + small_num);
 					} else
 						FC_ratio = 1.0;
 					if (co_sp2 != -1 && FunctGroupArray[co_sp2].isFished == TRUE) {
-						co_sp2_TotCumCatch = Harvest_Get_TotCumCatch(co_sp2, nf);
+						co_sp2_TotCumCatch = Harvest_Get_TotCumCatch(co_sp2, nf, bm->thisyear);
 						FC2_ratio = co_sp2_TotCumCatch / (spTotCumCatch + small_num);
 					} else
 						FC2_ratio = 1.0;

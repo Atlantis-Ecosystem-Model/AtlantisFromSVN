@@ -174,14 +174,13 @@ void Harvest_Annual_Reset(MSEBoxModel *bm, FILE *llogfp) {
 				if(bm->OldCatchReset){
 					bm->TotOldCumCatch[k][n] = 0; // If just do test above then will fail as will have new TAC setting in between which resets the counters
 				}
-				bm->TotOldCumCatch[k][n] += TotCumCatch[k][n];
+				bm->TotOldCumCatch[k][n] += TotCumCatch[k][n][bm->thisyear];  // Could use TotCumCatch[k][n][bm->thisyear-1] instead of TotOldCumCatch, but then would have to add exception checks so keep TotOldCumCatch (at least for now)
 				if(!bm->bulkTAC)
 					bm->TotOldCumCatch[k][n] = 0.0; // As not summing over years, so don't count previous years in cumulative sums
 			}
 
 			if (FunctGroupArray[k].isTAC == TRUE) {
-
-				TotCumCatch[k][n] = 0.0;
+				TotCumCatch[k][n][bm->thisyear+1] = 0.0;  // Ready for the new year (just to be sure)
 				bm->TripCatch[k][n] = 0.0; // Reset here incase economic module not on, but still want the behaviour
 				bm->TotCumRecCatch[k] = 0.0;
 			}

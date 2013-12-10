@@ -425,7 +425,7 @@ void writeAnnCatchPerFishery(FILE *fid, MSEBoxModel *bm, FILE *llogfp) {
 				flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 				if (flag_sp) {
 					if(!FisheryArray[fishery_id].isRec){
-						catch_2_print = TotCumCatch[sp][fishery_id] * bm->X_CN * mg_2_tonne;
+						catch_2_print = TotCumCatch[sp][fishery_id][bm->thisyear] * bm->X_CN * mg_2_tonne;
 						fprintf(fid, " %e", catch_2_print);
 					} else {
 						catch_2_print = bm->TotCumRecCatch[sp] * bm->X_CN * mg_2_tonne;

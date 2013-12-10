@@ -100,7 +100,7 @@ void Ecology_Annual(MSEBoxModel *bm, FILE *llogfp) {
 		do_debug = 1;
 	} else
 		do_debug = 0;
-	do_debug = 1;
+	//do_debug = 1;
 
 	if (verbose > 0)
 		printf("First day of year so annual events are done first\n");
@@ -473,8 +473,8 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	double *adults_spawning = (double *) alloc1d(bm->K_num_stocks_per_sp);
 
 
-	//if (sp == bm->which_check)
-	//	do_debug = 1;
+	if (sp == bm->which_check)
+		do_debug = 1;
 
 	EMBRYO[sp].next_spawn = MAXINT;
 	EMBRYO[sp].next_age = MAXINT;
@@ -975,12 +975,14 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 					EMBRYO[sp].StartDay[cohort][i], EMBRYO[sp].EndDay[cohort][i], EMBRYO[sp].RecruitPeriod[i]);
 			}
 
-			for (i = 0; i< EMBRYO[sp].num_in_larval_queue; i++) {
-				fprintf(llogfp, "%s has Larvae[%d]: %e\n", FunctGroupArray[sp].groupCode, i, EMBRYO[sp].Larvae[0][0][i]);
-				for (b = 0; b < bm->nbox; b++) {
-					for ( k = 0; k < bm->wcnz; k++) {
-						fprintf(llogfp, "%s has num_rec[box: %d][layer: %d][%d]: %e\n",
-							FunctGroupArray[sp].groupCode, b, k, i, EMBRYO[sp].num_recruits[b][k][ngene][i]);
+			if(cohort == ((bm->K_num_max_cohort * bm->K_num_max_genetypes) - 1)){
+				for (i = 0; i< EMBRYO[sp].num_in_larval_queue; i++) {
+					fprintf(llogfp, "%s has Larvae[%d]: %e\n", FunctGroupArray[sp].groupCode, i, EMBRYO[sp].Larvae[0][0][i]);
+					for (b = 0; b < bm->nbox; b++) {
+						for ( k = 0; k < bm->wcnz; k++) {
+							fprintf(llogfp, "%s has num_rec[box: %d][layer: %d][%d]: %e\n",
+								FunctGroupArray[sp].groupCode, b, k, i, EMBRYO[sp].num_recruits[b][k][ngene][i]);
+						}
 					}
 				}
 			}

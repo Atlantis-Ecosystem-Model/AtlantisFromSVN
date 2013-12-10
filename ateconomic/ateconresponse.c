@@ -1206,8 +1206,8 @@ void Consolidate_Allowed_Catches(MSEBoxModel *bm, FILE *llogfp) {
 						quotabit = totallowedcatch;
 
 						/* Accounting for catch already taken */
-						//totallowedcatch -= bm->TotCumCatch[sp][nf];
-						totallowedcatch -= (Harvest_Get_TotCumCatch(sp, nf) + bm->TotOldCumCatch[sp][nf]);
+						//totallowedcatch -= bm->TotCumCatch[sp][nf][bm->thisyear];
+						totallowedcatch -= (Harvest_Get_TotCumCatch(sp, nf, bm->thisyear) + bm->TotOldCumCatch[sp][nf]);
 
 						totallowedcatch -= totCumCatch;
 						if (totallowedcatch < 0.0)

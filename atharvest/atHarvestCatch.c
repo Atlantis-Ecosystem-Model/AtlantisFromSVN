@@ -43,19 +43,15 @@ static double 	Get_Fisheries_Escapment(MSEBoxModel *bm, int sp, int nf, double l
 
 /* Global Functions */
 
-double Harvest_Get_TotCumCatch(int sp, int nf)
+double Harvest_Get_TotCumCatch(int sp, int nf, int iy)
 {
 
 	/* check stuff */
-	return TotCumCatch[sp][nf];
+	return TotCumCatch[sp][nf][iy];
 }
-
 
 /**
  * \brief Get the percentage of sp species biomass caught in the current box.
- *
- *
- *
  *
  */
 

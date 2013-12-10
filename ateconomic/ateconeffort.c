@@ -900,7 +900,7 @@ void Holland_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp) {
 						/*
 						 if(sp == FPO_id)
 						 fprintf(llogfp,"Time: %e, %s %s totcumcatch: %e, regcatch: %e\n",
-						 bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, tot_cumcatch[sp][regid], RegCatch[nf][ns][regid][sp]);
+						 bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[nf].fisheryCode, tot_cumcatch[sp][regid][bm->thisyear], RegCatch[nf][ns][regid][sp]);
 						 */
 					}
 					/* Get total current TAC - leave in kg as tot_cumcatch is in kg here */
@@ -910,8 +910,8 @@ void Holland_Effort_Final_Allocation(MSEBoxModel *bm, FILE *llogfp) {
 						fprintf(llogfp, "Time: %e, reg: %d, %s regTACscale: %e, %s TAC: %e kg\n", bm->dayt, regid, FunctGroupArray[sp].groupCode, regTAC_scale,
 								FisheryArray[nf].fisheryCode, bm->TACamt[sp][nf][now_id]);
 					}
-					//TotCC += bm->TotCumCatch[sp][nf];
-					TotCC += (Harvest_Get_TotCumCatch(sp, nf) + bm->TotOldCumCatch[sp][nf]);
+					//TotCC += bm->TotCumCatch[sp][nf][bm->thisyear];
+					TotCC += (Harvest_Get_TotCumCatch(sp, nf, bm->thisyear) + bm->TotOldCumCatch[sp][nf]);
 				}
 				quota_left[sp][regid] = totTAC - tot_cumcatch[sp][regid];
 				if (quota_left[sp][regid] < 0)

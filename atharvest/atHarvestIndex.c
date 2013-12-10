@@ -211,7 +211,7 @@ void Update_Harvest_Index_Values(MSEBoxModel *bm, FILE *llogfp) {
 					max_ratio = catch_ratio;
 
 				/* Calculate management costs */
-				if ((TotCumCatch[sp][nf] > 0) && (bm->SP_FISHERYprms[sp][nf][TAC_id] < no_quota))
+				if ((TotCumCatch[sp][nf][bm->thisyear] > 0) && (bm->SP_FISHERYprms[sp][nf][TAC_id] < no_quota))
 					managementCost++;
 			}
 		}
