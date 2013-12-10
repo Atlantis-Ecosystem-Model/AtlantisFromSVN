@@ -63,7 +63,7 @@ void 	Harvest_Scale_Q(MSEBoxModel *bm, int species, int fishery, double start, d
 double Harvest_Get_Fixed_Cohort_Discard(int sp, int nf, int chrt, FILE *llogfp);
 
 /* Catch information */
-double Harvest_Get_TotCumCatch(int sp, int nf);
+double Harvest_Get_TotCumCatch(int sp, int nf, int iy);
 
 /* Reading in and recalculating time series data */
 void Harvest_Read_Time_Series(char *name, char *tsname, char *t_units, FisheryTimeSeries **ts, int *nts, int *typets);

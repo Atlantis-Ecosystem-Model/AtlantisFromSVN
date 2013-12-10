@@ -2155,7 +2155,7 @@ static void Read_Vertebrate_Food_Avail(MSEBoxModel *bm, char *fileName, xmlNodeP
 				quit("Diet/VertebrateFoodAvail/%s species attribute group not found.\n", FunctGroupArray[guild].groupCode);
 
 			for (cohort = 0; cohort < FunctGroupArray[guild].numStages; cohort++) {
-				sprintf(errorString, "Migration/VertebrateFoodAvail/%s/%s", FunctGroupArray[guild].groupCode, cohortString[cohort]);
+				sprintf(errorString, "Diet/VertebrateFoodAvail/%s/%s", FunctGroupArray[guild].groupCode, cohortString[cohort]);
 				cohortNode = Util_XML_Get_Node(ATLANTIS_AGE_CLASS_ATTRIBUTE, specieNode, cohortString[cohort]);
 				if (cohortNode == NULL)
 					quit("%s cohort attribute group not found.\n", errorString);

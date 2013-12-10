@@ -151,7 +151,7 @@ void Get_Fish_Prices(MSEBoxModel *bm, FILE *llogfp) {
 					/* If using deemed values implement them here */
 					FinalDV = 0;
 					quota = (bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
-					catch_count = (Harvest_Get_TotCumCatch(sp, nf) + bm->TotOldCumCatch[sp][nf]);
+					catch_count = (Harvest_Get_TotCumCatch(sp, nf, bm->thisyear) + bm->TotOldCumCatch[sp][nf]);
 					discard_count = (bm->TotCumDiscards[sp][nf] + bm->TotOldCumDiscards[sp][nf]);
 
 					if (bm->BycatchCountDiscards && (!bm->flagTACincludeDiscard && (FunctGroupArray[sp].isFished == TRUE))) {
@@ -360,7 +360,7 @@ void Marginal_Profit_Calc(MSEBoxModel *bm, FILE *llogfp) {
 					/** Rent - first find the temporal variation due to time of year
 					 and then determine the final realised value (converting kg to mg) **/
 					TAC = (bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
-					TACdenom = TAC - (Harvest_Get_TotCumCatch(sp, nf) + bm->TotOldCumCatch[sp][nf]);
+					TACdenom = TAC - (Harvest_Get_TotCumCatch(sp, nf, bm->thisyear) + bm->TotOldCumCatch[sp][nf]);
 
 					if (!TACdenom)
 						TACdenom = small_num;

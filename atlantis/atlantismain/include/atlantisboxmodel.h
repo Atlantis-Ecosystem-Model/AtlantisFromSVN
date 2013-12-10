@@ -707,7 +707,8 @@ typedef enum{
 #define debug_mL 24			// debug mortality scalar
 #define debug_mum 25		// debug growth scalar
 #define debug_FSPB 26		// debug FSPB additions
-#define debug_atomic 27
+#define debug_atomic 27     // debug C and P code
+#define debug_ss3 28        // debug SS3 tiered code
 
 /***************************************************************************************************
  For Fisheries
@@ -2119,7 +2120,7 @@ typedef enum {
 	Nfint_id,           // no of Fs to do YPR
 	PostRule_id,        // use post-assessment rule 1 or 2 or not
 	MinCyr_id, MaxCyr_id, // years over which to calculate catch average
-	Ncage_id,           // actual no of years catch-at-age in CCsel (used to pass info to EquilF_Funk)
+	Ncage_id,           // actual number of years catch-at-age in CCsel (used to pass info to EquilF_Funk)
 
 	//Init_S50_id,      // global used to pass information to minimisation routine in Tier 3 calculations
 	CPUEmult_id,        // CPUE change multiplier in post-assess rule
@@ -2370,6 +2371,13 @@ typedef struct {
 	int min_TACchange;
 	int Use_TAC_mult; /* If want TAC multiplier (1) or not (0) */
 	int Nsims;	      /* Number of simulations */
+
+	// Tier 3 rule parameters
+	double tier3RuleA;
+	double tier3RuleB;
+	double tier3RuleC;
+	double tier3RuleD;
+	double tier3RuleE;
 
 	// SS3 assessment random number seeds
 	int Iseedz;   /* Seed for operating model selectivity */

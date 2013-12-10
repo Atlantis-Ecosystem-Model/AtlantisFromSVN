@@ -26,6 +26,9 @@
  15-01-2013 Beth Fulton
  Replaced tempVERTpopratio with tempPopRatio
 
+ 10-12-2013 Beth Fulton
+ Combined Update_Age_Distrib and Update_RecAge_Distrib() as effectively identical code
+
  ***************************************************************************************
 
  Note the kind of agent is stored in FunctGroupArray[].groupAgeType with
@@ -59,14 +62,13 @@ void Get_Settlers(MSEBoxModel *bm, int species, int wclayer, int stock_id, int d
 void Init_Aging_Arrays(MSEBoxModel *bm, int species, int stock_id, int maxstock_id, FILE *llogfp);
 void Prepare_Age_Distrib(MSEBoxModel *bm, int sp, FILE *llogfp);
 void Store_Recruitment_Diagnostics(MSEBoxModel *bm, int species, int use_aggregate, FILE *llogfp);
-void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, FILE *llogfp);
+void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, int rec_related, FILE *llogfp);
 void Update_Aging_Numbers(MSEBoxModel *bm, int species, int cohort, int stock_id, double dennow, int do_debug, FILE *llogfp);
 void Update_Migration_Array(MSEBoxModel *bm, int species, int cohort, int maxstock_id, int do_debug, FILE *llogfp);
 void Update_Local_dPool(MSEBoxModel *bm, int species, int cohort, double Spawned_Matter, double *recruitDEN, int sp_numGeneTypes, double *localWCTracers, int do_debug,
 		FILE *llogfp);
 void Update_Age_Queue(MSEBoxModel *bm, int species, int cohort, int do_debug, FILE *llogfp);
 void Update_Spawn_Queue(MSEBoxModel *bm, int species, int cohort, int maxstock_id, int do_debug, FILE *llogfp);
-void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, FILE *llogfp);
 void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxstock_id, FILE *llogfp);
 void Update_Invert_Aging(MSEBoxModel *bm, double *localWCTracers, int species, int cohort, int sp_Age_Now, 
 		int stock_id, int ij, int wclayer, int do_debug, FILE *llogfp);
@@ -136,7 +138,9 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 	} else {
 		do_debug = 0;
 	}
-	//do_debug = 1;
+
+	if(bm->dayt >= bm->checkstart)
+		do_debug = 1;
 
 	/*******************************************************************************
 	 Get initial values for vertebrate vectors
@@ -170,7 +174,9 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 				do_debug = 1;
 			else
 				do_debug = 0;
-			//do_debug = 1;
+
+			if(bm->dayt >= bm->checkstart)
+				do_debug = 1;
 
 			/** Initialisation **/
 			/* Define num_cohorts = FunctGroupArray[species].numCohorts so that when use it as index to call
@@ -432,7 +438,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 				need_update = (int) (FunctGroupArray[species].speciesParams[need_update_id]);
 				if (bm->flagagestruct && need_update && (((bm->current_box == bm->last_box) && (!bm->current_layer))
 						|| ((sp_ddepend_move == 1) && !bm->current_layer))) {
-					Update_Age_Distrib(bm, species, stock_id, sp_ddepend_move, llogfp);
+					Update_Age_Distrib(bm, species, stock_id, sp_ddepend_move, 0, llogfp);  // 0 flag to indicate general aging
 				}
 
 				/* If no general aging but only new recruits still do update but of more limited extent (if general
@@ -446,7 +452,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 							bm->dayt, bm->current_box, bm->current_layer, bm->flagagestruct, need_update, need_recupdate, sp_ddepend_move);
 					}
 
-					Update_RecAge_Distrib(bm, species, stock_id, sp_ddepend_move, llogfp);
+					Update_Age_Distrib(bm, species, stock_id, sp_ddepend_move, 1, llogfp);  // 1 flag to indicate recreuitment related
 				}
 
 			}
@@ -1594,8 +1600,9 @@ void Get_Settlers(MSEBoxModel *bm, int species, int wclayer, int stock_id, int d
 	for (ngene = 0; ngene < sp_numGeneTypes; ngene ++) {
 
 		if (do_debug && (bm->which_check == species)) {
-			fprintf(llogfp, "Time: %e, %s ngene: %d, StartDay: %d, EndDay: %d, so_checkday: %d\n", 
-					bm->dayt, FunctGroupArray[species].groupCode, ngene, EMBRYO[species].StartDay[ngene][expect_id], EMBRYO[species].EndDay[ngene][expect_id], sp_checkday);
+			fprintf(llogfp, "Time: %e, %s ngene: %d, StartDay: %d, EndDay: %d, sp_checkday: %d\n",
+					bm->dayt, FunctGroupArray[species].groupCode, ngene, EMBRYO[species].StartDay[ngene][expect_id],
+					EMBRYO[species].EndDay[ngene][expect_id], sp_checkday);
 		}
 
 		if ((sp_checkday >= EMBRYO[species].StartDay[ngene][expect_id]) && (sp_checkday < EMBRYO[species].EndDay[ngene][expect_id])) {
@@ -1734,10 +1741,10 @@ double Get_Proportion_Aging(MSEBoxModel *bm, int species, int cohort, int do_deb
 					FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i]);
 		}
 
-		if (p_ageup < 0) {
-			fprintf(llogfp, "p_ageup: %e, sp: %s, cohort: %d, i: %d is NEGATIVE?! (boxPopRatio: %e)\n", p_ageup, FunctGroupArray[species].groupCode, cohort, i,
+		if ((p_ageup < 0) || (!_finite(p_ageup)) || (p_ageup > 1)){
+			fprintf(llogfp, "p_ageup: %e, sp: %s, cohort: %d, i: %d is IMPOSSIBLE?! (boxPopRatio: %e)\n", p_ageup, FunctGroupArray[species].groupCode, cohort, i,
 					FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i]);
-			quit("p_ageup: %e, sp: %s, cohort: %d, i: %d is NEGATIVE?!  (boxPopRatio: %e)\n", p_ageup, FunctGroupArray[species].groupCode, cohort, i,
+			quit("p_ageup: %e, sp: %s, cohort: %d, i: %d is IMPOSSIBLE?!  (boxPopRatio: %e)\n", p_ageup, FunctGroupArray[species].groupCode, cohort, i,
 					FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i]);
 		}
 	}
@@ -1780,11 +1787,10 @@ double Get_Numbers_Aging(MSEBoxModel *bm, int species, int cohort, int do_debug,
 		dennow = p_ageup * VERTinfo[species][cohort][DEN_id];
 		shiftVERT[species][cohort][DEN_id] = VERTinfo[species][cohort][DEN_id] - dennow;
 
-		if (do_debug && (bm->which_check == species)) {
-			fprintf(llogfp, "Time: %e, %s-%d shiftVERT[den]: %e, p_ageup: %e, VERTinfo[den]: %e (shiftVERTON: %d)\n", bm->dayt,
-					FunctGroupArray[species].groupCode, cohort, shiftVERT[species][cohort][DEN_id], p_ageup, VERTinfo[species][cohort][DEN_id],
-					shiftVERTON[species]);
-		}
+		//if (do_debug && (bm->which_check == species)) {
+		fprintf(llogfp, "Time: %e, %s-%d shiftVERT[den]: %e, p_ageup: %e, VERTinfo[den]: %e (shiftVERTON: %d)\n", bm->dayt,
+				FunctGroupArray[species].groupCode, cohort, shiftVERT[species][cohort][DEN_id], p_ageup, VERTinfo[species][cohort][DEN_id], shiftVERTON[species]);
+		//}
 
 	}
 
@@ -1822,9 +1828,23 @@ void Update_Aging_Numbers(MSEBoxModel *bm, int species, int cohort, int stock_id
 		for ( i = (int) (sp_AgeClassSize - 1); i > 0; i--) {
 			bm->tempPopRatio[stock_id][species][cohort][i] += VERTinfo[species][cohort][DEN_id]
 					* FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i - 1];
+
+			if((!_finite(bm->tempPopRatio[stock_id][species][cohort][i])) || (species == bm->which_check)){
+				fprintf(llogfp,"Time: %e %s-%d in Box%d-%d has tempPopRatio %e for stock %d subclass %d as DEN: %e boxPopRatio: %e\n",
+						bm->dayt, FunctGroupArray[species].groupCode, cohort, bm->current_box, bm->current_layer,
+						bm->tempPopRatio[stock_id][species][cohort][i], stock_id, i, VERTinfo[species][cohort][DEN_id],
+						FunctGroupArray[species].boxPopRatio[bm->current_box][bm->current_layer][cohort][i - 1]);
+			}
 		}
 		if (cohort <= (num_cohorts - sp_numGeneTypes)) {
 			bm->tempPopRatio[stock_id][species][nextcid][0] += dennow;
+
+			if((!_finite(bm->tempPopRatio[stock_id][species][cohort][i])) || (species == bm->which_check)){
+				fprintf(llogfp,"Time: %e %s-%d in Box%d-%d has tempPopRatio %e for stock %d subclass %d as dennow: %e\n",
+						bm->dayt, FunctGroupArray[species].groupCode, nextcid, bm->current_box, bm->current_layer,
+						bm->tempPopRatio[stock_id][species][nextcid][0], stock_id, 0, dennow);
+			}
+
 		}
 
 		if (do_debug && (bm->which_check == species)) {
@@ -1842,6 +1862,7 @@ void Update_Aging_Numbers(MSEBoxModel *bm, int species, int cohort, int stock_id
 		FunctGroupArray[species].agingVERT[nextcid][stock_id][RN_id] += (VERTinfo[species][cohort][RN_id] - EMBRYO[species].IndSpawn[cohort]) * dennow;
 		FunctGroupArray[species].agingVERT[nextcid][stock_id][DEN_id] += dennow;
 
+		do_debug = 1;
 		if (do_debug && (bm->which_check == species)) {
 			fprintf(llogfp, "Time: %e, %s-chrt_aged_into%d stock: %d, agingDEN: %e, agingSN: %e, agingRN: %e\n", bm->dayt, FunctGroupArray[species].groupCode,
 					nextcid, stock_id, FunctGroupArray[species].agingVERT[nextcid][stock_id][DEN_id],
@@ -2073,6 +2094,13 @@ void Get_Latest_Additions(MSEBoxModel *bm, int wclayer, int species, int maxstoc
 	} else {
 		for ( ngene = 0; ngene < sp_numGeneTypes; ngene++ ){
 			bm->tempPopRatio[stock_id][species][cohort][0] += coming_SPden[ngene];
+
+			if((!_finite(bm->tempPopRatio[stock_id][species][cohort][0])) || (species == bm->which_check)){
+				fprintf(llogfp,"Time: %e %s-%d in Box%d-%d (ngene %d) has tempPopRatio %e for stock %d subclass %d as dennow: %e\n",
+						bm->dayt, FunctGroupArray[species].groupCode, cohort, ngene, bm->current_box, bm->current_layer,
+						bm->tempPopRatio[stock_id][species][cohort][0], stock_id, 0, coming_SPden[ngene]);
+			}
+
 		}
 	}
 
@@ -2086,11 +2114,25 @@ void Get_Latest_Additions(MSEBoxModel *bm, int wclayer, int species, int maxstoc
 					if (migstock_id < 0) {
 						/* Homogeneously spread across stocks */
 						for ( mxk = 0; mxk < maxstock_id; mxk++) {
-							bm->tempPopRatio[mxk][species][ngene][0] += (MIGRATION[species].recruit[ngene][qid] / (double) maxstock_id);
+							bm->tempPopRatio[mxk][species][ngene][0] += (MIGRATION[species].recruit[ngene][qid] / (double)(maxstock_id));
+
+							if(!_finite(bm->tempPopRatio[mxk][species][ngene][0])){
+								fprintf(llogfp,"Time: %e %s-%d in Box%d-%d (ngene %d) has tempPopRatio %e for stock %d subclass %d as MIGrecruit[%d]: %e, maxstock: %d\n",
+										bm->dayt, FunctGroupArray[species].groupCode, cohort, ngene, bm->current_box, bm->current_layer,
+										bm->tempPopRatio[mxk][species][ngene][0], mxk, 0, qid, MIGRATION[species].recruit[ngene][qid], maxstock_id);
+							}
+
 						}
 					} else {
 						/* Directed to a specific stock */
 						bm->tempPopRatio[migstock_id][species][ngene][0] += MIGRATION[species].recruit[ngene][qid];
+
+						if(!_finite(bm->tempPopRatio[migstock_id][species][ngene][0])){
+							fprintf(llogfp,"Time: %e %s-%d in Box%d-%d (ngene %d) has tempPopRatio %e for stock %d subclass %d as MIGrecruit[%d]: %e\n",
+									bm->dayt, FunctGroupArray[species].groupCode, cohort, ngene, bm->current_box, bm->current_layer,
+									bm->tempPopRatio[migstock_id][species][ngene][0], migstock_id, 0, qid, MIGRATION[species].recruit[ngene][qid]);
+						}
+
 					}
 				}
 
@@ -2146,7 +2188,7 @@ void Update_Local_dPool(MSEBoxModel *bm, int species, int cohort, double Spawned
 		}
 		/**/
 
-		if ((localWCTracers[vids] < 0.0) || (localWCTracers[vidr] < 0.0) || (localWCTracers[vidd] < 0.0)) {
+		if ((localWCTracers[vids] < 0.0) || (localWCTracers[vidr] < 0.0) || (localWCTracers[vidd] < 0.0) || (!_finite(localWCTracers[vidd]))) {
 			fprintf(llogfp, "Time: %e, box%d %s-%d newden: %e, recruitSPden: %e, shiftden: %e, newsn: %e, shift-sn: %e, newrn: %e, shift-rn: %e\n",
 					bm->dayt, bm->current_box, FunctGroupArray[species].groupCode, cohort, localWCTracers[vidd], recruitDEN[cohort], shiftVERT[species][cohort][DEN_id],
 					localWCTracers[vids], shiftVERT[species][cohort][SN_id], localWCTracers[vidr], shiftVERT[species][cohort][RN_id]);
@@ -2157,10 +2199,15 @@ void Update_Local_dPool(MSEBoxModel *bm, int species, int cohort, double Spawned
 		}
 
 	}
-	if (do_debug && (bm->which_check == species)) {
+	if ((do_debug && (bm->which_check == species)) || (!_finite(localWCTracers[vidd]))) {
 		fprintf(llogfp, "Time: %e, %s-%d newPool: %e (%e) with SN: %e, RN: %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort,
 			localWCTracers[vidd], shiftVERT[species][cohort][DEN_id], localWCTracers[vids], localWCTracers[vidr]);
 	}
+
+	if((!_finite(localWCTracers[vidd]))){
+		quit("%s-%d has nan numbers in box %d-%d\n", FunctGroupArray[species].groupCode, cohort, bm->current_box, bm->current_layer);
+	}
+
 	return;
 }
 
@@ -2170,28 +2217,36 @@ void Update_Local_dPool(MSEBoxModel *bm, int species, int cohort, double Spawned
  */
 
 /**
- *	\brief Routine to update overall population age distribution arrays,
- *	for homogeneous populations that smoothes local variations and
- *	resets for the coming year
+ *	\brief Routine to update overall population age distribution arrays (due to aging or recruitment)
+ *	for homogeneous populations that smoothes local variations and resets for the coming year
  *
  */
-void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, FILE *llogfp) {
+void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, int rec_related, FILE *llogfp) {
 
 	int cohort, k, classize, maxstock_id, need_recupdate, i, ij, diff, relk, b, sp_recruitpeak;
-	double totsum, totksum, maxvalue, sp_recruitRange, sp_AgeClassSize;
-	int s_id, spmigrate, is_outside, qid, stage;
-	//int do_debug = 0;
+	double maxvalue, sp_recruitRange, sp_AgeClassSize;
+	int s_id, spmigrate, is_outside, qid, stage, do_test;
 	int *stock_done;
+	double *totsum;
+	double *totksum;
+	int NumCohort = FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes;
+	int do_debug = 0;
 
-	//if((bm->current_box == bm->checkbox) && (bm->dayt > bm->checkstart) && (bm->which_check == sp))
-	//	do_debug = 1;
+	//if(((bm->nbox < bm->checkbox) || (bm->current_box == bm->checkbox)) && (bm->dayt > bm->checkstart) && (bm->which_check == sp))
+	if(bm->which_check == sp)
+		do_debug = 1;
 
+	if(rec_related) {
+		NumCohort = FunctGroupArray[sp].numGeneTypes; // As only the youngest age class being dealt with
+	}
 
 	sp_AgeClassSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
 	maxstock_id = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
 	need_recupdate = (int) (FunctGroupArray[sp].speciesParams[need_recupdate_id]);
 	sp_recruitpeak = (int) (FunctGroupArray[sp].speciesParams[flagrecpeak_id]);
 	stock_done = Util_Alloc_Init_1D_Int(maxstock_id, 0);
+	totsum = Util_Alloc_Init_1D_Double(maxstock_id, 0.0);
+	totksum = Util_Alloc_Init_1D_Double(maxstock_id, 0.0);
 
 	if (sp_recruitpeak)
 		sp_recruitRange = bm->recruitRange;
@@ -2204,20 +2259,22 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 		classize = (int) (sp_AgeClassSize);
 
 	if (classize == 1) {
-		/* If an age class is a year class then should always just have a transference ratio of 1.0 */
-		for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
-			for (i = 0; i < maxstock_id; i++) {
-				bm->tempPopRatio[i][sp][cohort][0] = 1.0;
-			}
-			if (sp_ddepend_move == 1) {
-				/* If site attached just update one box - doesn't effect calculations, but done for speed
-				 (remove redundant loops)
-				 */
-				FunctGroupArray[sp].boxPopRatio[bm->current_box][bm->current_layer][cohort][0] = 1.0;
-			} else {
-				for (ij = 0; ij < bm->nbox; ij++) {
-					for (k = 0; k < bm->boxes[ij].nz; k++) {
-						FunctGroupArray[sp].boxPopRatio[ij][k][cohort][0] = 1.0;
+		if((bm->current_box == bm->last_box && !bm->current_layer)) {
+			/* If an age class is a year class then should always just have a transference ratio of 1.0 */
+			for (cohort = 0; cohort < NumCohort; cohort++) {
+				for (i = 0; i < maxstock_id; i++) {
+					bm->tempPopRatio[i][sp][cohort][0] = 1.0;
+				}
+				if (sp_ddepend_move == 1) {
+					/* If site attached just update one box - doesn't effect calculations, but done for speed
+					 (remove redundant loops)
+					 */
+					FunctGroupArray[sp].boxPopRatio[bm->current_box][bm->current_layer][cohort][0] = 1.0;
+				} else {
+					for (ij = 0; ij < bm->nbox; ij++) {
+						for (k = 0; k < bm->boxes[ij].nz; k++) {
+							FunctGroupArray[sp].boxPopRatio[ij][k][cohort][0] = 1.0;
+						}
 					}
 				}
 			}
@@ -2253,7 +2310,7 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 			 * allow for more the same variability in cohort strength to flow through
 			 */
 
-			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
+			for (cohort = 0; cohort < NumCohort; cohort++) {
 				stage = Get_Cohort_Stage(bm, sp, cohort);
 				for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
 					is_outside = 0;
@@ -2283,8 +2340,16 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 										if(!stock_done[s_id]){
 											for (b = 0; b < classize; b++) {
 												bm->tempPopRatio[s_id][sp][cohort][k] += (FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b-1] * MIGRATION[sp].DEN[cohort][qid]);
-											}
+												if(rec_related)
+													recVERTpopratio[stock_id][sp][cohort][k] += (FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b-1] * MIGRATION[sp].DEN[cohort][qid]);
+											} // Note boxPopRatio itself is never updated as assumed constant through time for now
 											stock_done[s_id] = 1;
+										}
+
+										if((!_finite(FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b])) || (!_finite(bm->tempPopRatio[s_id][sp][cohort][k]))){
+											quit("tempPopRatio for %s-%d in box%d-%d is NAN for stock_id %d as boxPopRatio[%d] %e, MIGRATIONden[%d]: %e\n",
+													FunctGroupArray[sp].groupCode, cohort, ij, k, s_id, b-1, FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b-1],
+													qid, MIGRATION[sp].DEN[cohort][qid]);
 										}
 									}
 								}
@@ -2295,46 +2360,78 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 			}
 		} else if (sp_ddepend_move == 1) {
 			/* Site attached case done box by box */
-			for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
-				totsum = 0;
+			for (cohort = 0; cohort < NumCohort; cohort++) {
+				totsum[stock_id] = 0;
 				for (k = 0; k < classize; k++) {
-					totsum += bm->tempPopRatio[stock_id][sp][cohort][k];
+					if(rec_related)
+						bm->tempPopRatio[stock_id][sp][cohort][k] = recVERTpopratio[stock_id][sp][cohort][k];
+					totsum[stock_id] += bm->tempPopRatio[stock_id][sp][cohort][k];
 				}
 
-				if (!totsum)
-					quit("%s-%d had ltotsum = 0\n", FunctGroupArray[sp].groupCode, cohort);
+				if (!totsum[stock_id]) {
+					totsum[stock_id] = small_num;
+					//quit("%s-%d had ltotsum = 0 in box: %d-%d \n", FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer);
+				}
 
 				/* Normalise and find maximum entry */
 				maxvalue = -MAXDOUBLE;
 				for (k = 0; k < classize; k++) {
-					bm->tempPopRatio[stock_id][sp][cohort][k] /= (totsum + small_num);
+					bm->tempPopRatio[stock_id][sp][cohort][k] /= (totsum[stock_id] + small_num);
 
 					if (bm->tempPopRatio[stock_id][sp][cohort][k] > maxvalue)
 						maxvalue = bm->tempPopRatio[stock_id][sp][cohort][k];
+
+					if(!_finite(bm->tempPopRatio[stock_id][sp][cohort][k])){
+						fprintf(llogfp,"Time: %e %s-%d in Box%d-%d has tempPopRatio %e for stock %d subclass %d as totsum: %e\n",
+								bm->dayt, FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer,
+								bm->tempPopRatio[stock_id][sp][cohort][k], stock_id, k, totsum[stock_id]);
+					}
+
 				}
 
 				/* Re-adjust (if necessary) - assuming that very populus
 				 cohorts are disproportinately lost and that not all individuals grow
 				 equally fast so some will sneak ahead/lag behind anyway */
-				totksum = 0;
+				totksum[stock_id] = 0;
+				do_test = 0;
+				if(rec_related) do_test = 1;
+				else if(cohort || (!cohort && k)) do_test = 1;
 				for (k = 0; k < classize; k++) {
-					if ((cohort || (!cohort && k)) && (bm->tempPopRatio[stock_id][sp][cohort][k] < (maxvalue / sp_recruitRange))) {
+					if (do_test && (bm->tempPopRatio[stock_id][sp][cohort][k] < (maxvalue / sp_recruitRange))) {
 						bm->tempPopRatio[stock_id][sp][cohort][k] = maxvalue / sp_recruitRange;
 					}
 
-					totksum += bm->tempPopRatio[stock_id][sp][cohort][k];
+					totksum[stock_id] += bm->tempPopRatio[stock_id][sp][cohort][k];
+				}
+				if(!totksum[stock_id]){
+					totksum[stock_id] = small_num;
+					fprintf(llogfp,"Time %e box%d-%d %s-%d having to apply a smooth age distribution across subclasses as sum zero",
+							bm->dayt, bm->current_box, bm->current_layer, FunctGroupArray[sp].groupCode, cohort);
+
+					// Apply smoother distribution
+					for (k = 0; k < classize; k++) {
+						bm->tempPopRatio[stock_id][sp][cohort][k] = 1.0 / sp_AgeClassSize;
+					}
+					totksum[stock_id] = 1;  // So not renormalised again
 				}
 
-				if (totksum != 1) {
+				if (totksum[stock_id] != 1) {
 					/* Renormalise */
 					for (k = 0; k < classize; k++) {
-						bm->tempPopRatio[stock_id][sp][cohort][k] /= totksum;
+						bm->tempPopRatio[stock_id][sp][cohort][k] /= totksum[stock_id];
 					}
 				}
 
 				/* If site attached update local age distribution */
 				for (k = 0; k < classize; k++) {
 					FunctGroupArray[sp].boxPopRatio[bm->current_box][bm->current_layer][cohort][k] = bm->tempPopRatio[stock_id][sp][cohort][k];
+
+					if(!_finite(FunctGroupArray[sp].boxPopRatio[bm->current_box][bm->current_layer][cohort][k])){
+						quit("boxPopRatio for %s-%d in box%d-%d is NAN as tempPopRatio for stock_id %d = %e, totksum: %e totsum: %e maxvalue: %e sp_recruitRange: %e\n",
+								FunctGroupArray[sp].groupCode, cohort, bm->current_box, bm->current_layer, stock_id, bm->tempPopRatio[stock_id][sp][cohort][k],
+								totksum[stock_id], totsum[stock_id], maxvalue, sp_recruitRange);
+					}
+
 				}
 
 				/* If last box then save average value for the entire stock */
@@ -2368,80 +2465,126 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 					for (i = 0; i < maxstock_id; i++) {
 						for (k = 0; k < classize; k++) {
 							bm->tempPopRatio[i][sp][cohort][k] = sumSTOCK[i][k] / (nSTOCK[i][k] + small_num);
+
+							if(do_debug){
+								fprintf(llogfp,"Time: %e %s-%d stock %d ageclass %d tempPopRatio: %e sumSTOCK: %e nStock: %d\n",
+										bm->dayt, FunctGroupArray[sp].groupCode, cohort, i, k, bm->tempPopRatio[i][sp][cohort][k], sumSTOCK[i][k], nSTOCK[i][k]);
+							}
 						}
 					}
 				}
 			}
 		} else {
 			/* Global population done simultaneously */
-			for (i = 0; i < maxstock_id; i++) {
-				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
-					totsum = 0;
-					for (k = 0; k < classize; k++) {
-						totsum += bm->tempPopRatio[i][sp][cohort][k];
-					}
-					totsum += MIGRATION[sp].aging[cohort];
-
-					if (!totsum && !FunctGroupArray[sp].allgone[cohort])
-						quit("%s-%d had totsum = 0\n", FunctGroupArray[sp].groupCode, cohort);
-
-					/* Normalise and find maximum entry */
-					maxvalue = -MAXDOUBLE;
-					for (k = 0; k < classize; k++) {
-
-						if (!k) {
-							/* If first slice of the ageclass then may have entrants from
-							 the Migration array to consider */
-							bm->tempPopRatio[i][sp][cohort][k] = bm->tempPopRatio[i][sp][cohort][k] / (totsum + small_num);
-						} else
-							bm->tempPopRatio[i][sp][cohort][k] /= (totsum + small_num);
-
-						if (bm->tempPopRatio[i][sp][cohort][k] > maxvalue)
-							maxvalue = bm->tempPopRatio[i][sp][cohort][k];
-					}
-
-					/* Re-adjust (if necessary) - assuming that very populus
-					 cohorts are disproportinately lost and that not all individuals grow
-					 equally fast so some will sneak ahead/lag behind anyway */
-					totksum = 0;
-					for (k = 0; k < classize; k++) {
-						if ((cohort || (!cohort && k)) && (bm->tempPopRatio[i][sp][cohort][k] < (maxvalue / sp_recruitRange))) {
-							bm->tempPopRatio[i][sp][cohort][k] = maxvalue / sp_recruitRange;
-						}
-
-						totksum += bm->tempPopRatio[i][sp][cohort][k];
-					}
-
-					/**
-					 if(do_debug && (bm->which_check == species)){
-					 fprintf(llogfp,"Time: %e, %s-%d stock: %d, totksum: %e\n",
-					 bm->dayt, FunctGroupArray[sp].groupCode, cohort, i, totksum);
-					 }
-					 */
-
-					if (totksum != 1) {
-						/* Renormalise */
+			if((bm->current_box == bm->last_box && !bm->current_layer)) {
+				for (cohort = 0; cohort < NumCohort; cohort++) {
+					for (i = 0; i < maxstock_id; i++) {
+						totsum[i] = 0;
 						for (k = 0; k < classize; k++) {
-							bm->tempPopRatio[i][sp][cohort][k] /= totksum;
+							if(rec_related)
+								bm->tempPopRatio[i][sp][cohort][k] = recVERTpopratio[i][sp][cohort][k];
+							totsum[i] += bm->tempPopRatio[i][sp][cohort][k];
+
+							if(do_debug){
+								fprintf(llogfp,"Time: %e step 1 %s-%d stock %d classize: %d tempPopRatio: %e (recVERTpopratio: %e) totsum %e\n",
+										bm->dayt, FunctGroupArray[sp].groupCode, cohort, i, k, bm->tempPopRatio[i][sp][cohort][k], recVERTpopratio[i][sp][cohort][k], totsum[i]);
+							}
+
+						}
+						if(!rec_related)
+							totsum[i] += MIGRATION[sp].aging[cohort];
+
+						if (!totsum[i] && !FunctGroupArray[sp].allgone[cohort])
+							quit("%s-%d had totsum = 0\n", FunctGroupArray[sp].groupCode, cohort);
+
+						/* Normalise and find maximum entry */
+						maxvalue = -MAXDOUBLE;
+						for (k = 0; k < classize; k++) {
+							bm->tempPopRatio[i][sp][cohort][k] /= (totsum[i] + small_num);
+
+							if (bm->tempPopRatio[i][sp][cohort][k] > maxvalue)
+								maxvalue = bm->tempPopRatio[i][sp][cohort][k];
+
+							if(do_debug){
+								fprintf(llogfp,"Time: %e step 2 %s-%d stock %d classize: %d tempPopRatio: %e totsum %e\n",
+										bm->dayt, FunctGroupArray[sp].groupCode, cohort, i, k, bm->tempPopRatio[i][sp][cohort][k], totsum[i]);
+							}
+
+						}
+
+						/* Re-adjust (if necessary) - assuming that very populus
+						 cohorts are disproportinately lost and that not all individuals grow
+						 equally fast so some will sneak ahead/lag behind anyway */
+						totksum[i] = 0;
+						do_test = 0;
+						if(rec_related) do_test = 1;
+						else if(cohort || (!cohort && k)) do_test = 1;
+						for (k = 0; k < classize; k++) {
+							if (do_test && (bm->tempPopRatio[i][sp][cohort][k] < (maxvalue / sp_recruitRange))) {
+								bm->tempPopRatio[i][sp][cohort][k] = maxvalue / sp_recruitRange;
+
+								if(do_debug){
+									fprintf(llogfp,"Time: %e step 3 %s-%d stock %d classize %d tempPopRatio: %e maxvalue: %e sp_recruitRange %e\n",
+											bm->dayt, FunctGroupArray[sp].groupCode, cohort, i, k, bm->tempPopRatio[i][sp][cohort][k], maxvalue, sp_recruitRange);
+								}
+
+							}
+
+							totksum[i] += bm->tempPopRatio[i][sp][cohort][k];
+
+							if(do_debug){
+								fprintf(llogfp,"Time: %e step 4 %s-%d stock %d classize: %d tempPopRatio: %e totksum %e\n",
+										bm->dayt, FunctGroupArray[sp].groupCode, cohort, i, k, bm->tempPopRatio[i][sp][cohort][k], totksum[i]);
+							}
+
+						}
+
+						if (totksum[i] != 1) {
+							/* Renormalise */
+							for (k = 0; k < classize; k++) {
+								bm->tempPopRatio[i][sp][cohort][k] /= totksum[i];
+
+								if(do_debug){
+									fprintf(llogfp,"Time: %e step 5 %s-%d stock %d classize %d tempPopRatio: %e totksum %e\n",
+											bm->dayt, FunctGroupArray[sp].groupCode, cohort, i, k, bm->tempPopRatio[i][sp][cohort][k], totksum[i]);
+								}
+
+							}
 						}
 					}
-				}
 
-				/* Update local age distribution */
-				for (ij = 0; ij < bm->nbox; ij++) {
-					if (bm->boxes[ij].type != BOUNDARY) {
-						diff = bm->wcnz - bm->boxes[ij].nz;
-						for (k = 0; k < bm->boxes[ij].nz; k++) {
-							/* Determine relative depth */
-							relk = k + diff;
 
-							/* Identify the stock under consideration */
-							stock_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
+					/* Update local age distribution */
+					for (ij = 0; ij < bm->nbox; ij++) {
+						if (bm->boxes[ij].type != BOUNDARY) {
+							diff = bm->wcnz - bm->boxes[ij].nz;
+							for (k = 0; k < bm->boxes[ij].nz; k++) {
+								/* Determine relative depth */
+								relk = k + diff;
 
-							/* If in box matching current stock id then update local age distribution with
-							 overall stock value */
-							for (b = 0; b < classize; b++) {
-								FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b] = bm->tempPopRatio[stock_id][sp][cohort][b];
+								/* Identify the stock under consideration */
+								stock_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
+
+								/* If in box matching current stock id then update local age distribution with
+								 overall stock value */
+								for (b = 0; b < classize; b++) {
+									FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b] = bm->tempPopRatio[stock_id][sp][cohort][b];
+
+									if(!_finite(FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b])){
+										quit("boxPopRatio for %s-%d in box%d-%d is NAN as tempPopRatio for stock_id %d = %e MIGRATIONaging: %e\n",
+												FunctGroupArray[sp].groupCode, cohort, ij, k, stock_id, bm->tempPopRatio[stock_id][sp][cohort][b], MIGRATION[sp].aging[cohort]);
+									}
+
+									if(do_debug){
+										fprintf(llogfp,"Time: %e boxPopRatio for %s-%d in box%d-%d tempPopRatio for stock_id %d = %e MIGRATIONaging: %e\n",
+												bm->dayt, FunctGroupArray[sp].groupCode, cohort, ij, k, stock_id, bm->tempPopRatio[stock_id][sp][cohort][b], MIGRATION[sp].aging[cohort]);
+									}
+
+									if(FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b] > 1.0){
+										quit("Time: %e boxPopRatio for %s-%d in box%d-%d tempPopRatio for stock_id %d = %e MIGRATIONaging: %e\n",
+												bm->dayt, FunctGroupArray[sp].groupCode, cohort, ij, k, stock_id, bm->tempPopRatio[stock_id][sp][cohort][b], MIGRATION[sp].aging[cohort]);
+									}
+								}
 							}
 						}
 					}
@@ -2457,293 +2600,18 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 	else
 		FunctGroupArray[sp].speciesParams[need_update_id] = 0;
 
-	i_free1d(stock_done);
-	return;
-}
-
-/**
- *
- *	\brief Routine to update population age distribution for only the youngest entry,
- *	for homogeneous populations that smoothes local variations and
- *	resets for the coming year
- *
- */
-void Update_RecAge_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_move, FILE *llogfp) {
-
-	int cohort, k, classize, maxstock_id, i, ij, diff, relk, s_id, b, sp_recruitpeak, spmigrate, is_outside, qid, stage;
-	double totsum, totksum, maxvalue, sp_recruitRange, sp_AgeClassSize;
-	int do_debug = 0;
-	int *stock_done;
-
-	if((bm->current_box == bm->checkbox) && (bm->dayt > bm->checkstart) && (bm->which_check == sp))
-		do_debug = 1;
-
-	sp_AgeClassSize = FunctGroupArray[sp].speciesParams[AgeClassSize_id];
-	maxstock_id = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
-	sp_recruitpeak = (int) (FunctGroupArray[sp].speciesParams[flagrecpeak_id]);
-	stock_done = Util_Alloc_Init_1D_Int(maxstock_id, 0);
-
-	if (sp_recruitpeak)
-		sp_recruitRange = bm->recruitRange;
-	else
-		sp_recruitRange = bm->recruitRangeFlat;
-
-	if ((int) (sp_AgeClassSize) == 0)
-		classize = 1;
-	else
-		classize = (int) (sp_AgeClassSize);
-
-	for( cohort = 0; cohort < FunctGroupArray[sp].numGeneTypes; cohort++){ // As only the youngest age class being dealt with
-
-		if (classize == 1) {
-			/* If an age class is a year class then should always just have a transference ratio of 1.0 */
-			for (i = 0; i < maxstock_id; i++) {
-				bm->tempPopRatio[stock_id][sp][cohort][0] = 1.0;
-			}
-
-			if (sp_ddepend_move == 1) {
-				/* If site attached just update one box - doesn't effect calculations, but done for speed
-				 (remove redundant loops) */
-				FunctGroupArray[sp].boxPopRatio[bm->current_box][bm->current_layer][cohort][0] = 1.0;
-			} else {
-				for (ij = 0; ij < bm->nbox; ij++) {
-					for (k = 0; k < bm->boxes[ij].nz; k++) {
-						FunctGroupArray[sp].boxPopRatio[ij][k][cohort][0] = 1.0;
-					}
-				}
-			}
-		} else {
-			is_outside = 0;
-			spmigrate = (int) (MIGRATION[sp].num_in_queue);  // So if migrate at all
-			if(spmigrate) {
-				for(stage = 0; stage< FunctGroupArray[sp].numStages; stage++){
-					for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
-						// If all leave the arena then see if currently gone
-						if ( MIGRATION[sp].all_go[stage][qid] && (MIGRATION[sp].Period[stage][qid] > 0.0)) {
-							if ((MIGRATION[sp].Return_Now[stage][qid] > MIGRATION[sp].Leave_Now[stage][qid])
-									&& ((MIGRATION[sp].Leave_Now[stage][qid] <= bm->TofY) && (bm->TofY <= MIGRATION[sp].Return_Now[stage][qid]))){
-								is_outside = 1; // Trip is all in one year
-							} else if ((MIGRATION[sp].Return_Now[stage][qid] < MIGRATION[sp].Leave_Now[stage][qid])
-									&& ((bm->TofY <= MIGRATION[sp].Return_Now[stage][qid]) || (MIGRATION[sp].Leave_Now[stage][qid] <= bm->TofY))){
-								is_outside = 1;  // Leaving for this year or returning from trip started last year
-							}
-						}
-					}
-				}
-			}
-
-			/* Check to see if animal has site attachment and non homogeneous populations */
-			if (!bm->flaghomog_sp) {
-				/* Nothing to do as want to keep local distributions unchanged */
-			}  else if (is_outside && ((bm->current_box == bm->last_box && !bm->current_layer))) {
-
-				/* TODO: Figure out a better way of doing this for species outside the model-domain:
-				 * At present it just assumes the same distribution for ever, but in reality should
-				 * allow for more the same variability in cohort strength to flow through
-				 */
-
-				for (cohort = 0; cohort < FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
-					stage = Get_Cohort_Stage(bm, sp, cohort);
-					for (qid = 0; qid < MIGRATION[sp].num_in_queue; qid++) {
-						is_outside = 0;
-						// If all leave the arena then see if currently gone
-						if ( MIGRATION[sp].all_go[stage][qid] && (MIGRATION[sp].Period[stage][qid] > 0.0)) {
-							if ((MIGRATION[sp].Return_Now[stage][qid] > MIGRATION[sp].Leave_Now[stage][qid])
-									&& ((MIGRATION[sp].Leave_Now[stage][qid] <= bm->TofY) && (bm->TofY <= MIGRATION[sp].Return_Now[stage][qid]))){
-								is_outside = 1; // Trip is all in one year
-							} else if ((MIGRATION[sp].Return_Now[stage][qid] < MIGRATION[sp].Leave_Now[stage][qid])
-									&& ((bm->TofY <= MIGRATION[sp].Return_Now[stage][qid]) || (MIGRATION[sp].Leave_Now[stage][qid] <= bm->TofY))){
-								is_outside = 1;  // Leaving for this year or returning from trip started last year
-							}
-						}
-						if ( is_outside ){
-							/* Get a representative value for each stock */
-							for (i = 0; i < maxstock_id; i++) {
-								for (ij = 0; ij < bm->nbox; ij++) {
-									if (bm->boxes[ij].type != BOUNDARY) {
-										diff = bm->wcnz - bm->boxes[ij].nz;
-										for (k = 0; k < bm->boxes[ij].nz; k++) {
-											/* Determine relative depth */
-											relk = k + diff;
-
-											/* Identify the stock under consideration */
-											s_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
-
-											if(!stock_done[s_id]){
-												for (b = 0; b < classize; b++) {
-													bm->tempPopRatio[s_id][sp][cohort][k] += (FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b-1] * MIGRATION[sp].DEN[cohort][qid]);
-													recVERTpopratio[stock_id][sp][cohort][k] += (FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b-1] * MIGRATION[sp].DEN[cohort][qid]);
-												}
-												stock_done[s_id] = 1;
-											}
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-			} else if (sp_ddepend_move == 1) {
-				/* Site attached case done box by box */
-				totsum = 0;
-				for (k = 0; k < classize; k++) {
-					totsum += recVERTpopratio[stock_id][sp][cohort][k];
-				}
-
-				if (!totsum)
-					quit("%s-0 had lrectotsum = 0\n", FunctGroupArray[sp].groupCode);
-
-				/* Normalise and find maximum entry */
-				maxvalue = -MAXDOUBLE;
-				for (k = 0; k < classize; k++) {
-					bm->tempPopRatio[stock_id][sp][cohort][k] = recVERTpopratio[stock_id][sp][cohort][k] / (totsum + small_num);
-					if (bm->tempPopRatio[stock_id][sp][cohort][k] > maxvalue)
-						maxvalue = bm->tempPopRatio[stock_id][sp][cohort][k];
-				}
-
-				/* Re-adjust (if necessary) - assuming that very populus
-				 cohorts are disproportinately lost and that not all individuals grow
-				 equally fast so some will sneak ahead/lag behind anyway */
-				totksum = 0;
-				for (k = 0; k < classize; k++) {
-					if (bm->tempPopRatio[stock_id][sp][cohort][k] < (maxvalue / sp_recruitRange)) {
-						bm->tempPopRatio[stock_id][sp][cohort][k] = maxvalue / sp_recruitRange;
-					}
-
-					totksum += bm->tempPopRatio[stock_id][sp][cohort][k];
-				}
-
-				/**/
-				 if(do_debug && (bm->which_check == sp)){
-					 fprintf(llogfp,"Time: %e, %s-%d stock: %d, lrectotksum: %e\n",
-							 bm->dayt, FunctGroupArray[sp].groupCode, cohort, stock_id, totksum);
-				 }
-				 /**/
-
-				if (totksum != 1) {
-					/* Renormalise */
-					for (k = 0; k < classize; k++) {
-						bm->tempPopRatio[stock_id][sp][cohort][k] /= totksum;
-					}
-				}
-
-				/* If site attached update local age distribution */
-				for (k = 0; k < classize; k++) {
-					FunctGroupArray[sp].boxPopRatio[bm->current_box][bm->current_layer][cohort][k] = bm->tempPopRatio[stock_id][sp][cohort][k];
-				}
-
-				/* If last box then save average value for the entire stock */
-				if (bm->current_box == bm->last_box && !bm->current_layer) {
-					for (i = 0; i < maxstock_id; i++) {
-						for (k = 0; k < classize; k++) {
-							sumSTOCK[i][k] = 0;
-							nSTOCK[i][k] = 0;
-						}
-					}
-
-					for (ij = 0; ij < bm->nbox; ij++) {
-						if (bm->boxes[ij].type != BOUNDARY) {
-							diff = bm->wcnz - bm->boxes[ij].nz;
-							for (k = 0; k < bm->boxes[ij].nz; k++) {
-								/* Determine relative depth */
-								relk = k + diff;
-
-								/* Identify the stock under consideration */
-								s_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
-
-								for (b = 0; b < classize; b++) {
-									sumSTOCK[s_id][b] += FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b];
-									nSTOCK[s_id][b]++;
-								}
-							}
-						}
-					}
-
-					for (i = 0; i < maxstock_id; i++) {
-						for (k = 0; k < classize; k++) {
-							bm->tempPopRatio[i][sp][cohort][k] = sumSTOCK[i][k] / (nSTOCK[i][k] + small_num);
-						}
-					}
-				}
-			} else {
-				/* Global population done simultaneously */
-				for (i = 0; i < maxstock_id; i++) {
-					totsum = 0;
-					for (k = 0; k < classize; k++) {
-						totsum += recVERTpopratio[i][sp][cohort][k];
-					}
-
-					if (!totsum)
-						quit("%s-0 had rectotsum = 0\n", FunctGroupArray[sp].groupCode);
-
-					/* Normalise and find maximum entry */
-					maxvalue = -MAXDOUBLE;
-					for (k = 0; k < classize; k++) {
-						bm->tempPopRatio[i][sp][cohort][k] = recVERTpopratio[i][sp][cohort][k] / (totsum + small_num);
-
-						if (bm->tempPopRatio[i][sp][cohort][k] > maxvalue)
-							maxvalue = bm->tempPopRatio[i][sp][cohort][k];
-					}
-
-					/* Re-adjust (if necessary) - assuming that very populus
-					 cohorts are disproportinately lost and that not all individuals grow
-					 equally fast so some will sneak ahead/lag behind anyway */
-					totksum = 0;
-					for (k = 0; k < classize; k++) {
-						if (bm->tempPopRatio[i][sp][cohort][k] < (maxvalue / sp_recruitRange)) {
-							bm->tempPopRatio[i][sp][cohort][k] = maxvalue / sp_recruitRange;
-						}
-
-						totksum += bm->tempPopRatio[i][sp][cohort][k];
-					}
-
-					/*
-					 if(do_debug && (bm->which_check == species)){
-					 fprintf(llogfp,"Time: %e, %s-%d stock: %d, rectotksum: %e\n",
-					 bm->dayt, FunctGroupArray[sp].groupCode, cohort, i, totksum);
-					 }
-					 */
-
-					if (totksum != 1) {
-						/* Renormalise */
-						for (k = 0; k < classize; k++) {
-							bm->tempPopRatio[i][sp][cohort][k] /= totksum;
-						}
-					}
-
-					/* Update local age distribution */
-					for (ij = 0; ij < bm->nbox; ij++) {
-						if (bm->boxes[ij].type != BOUNDARY) {
-							diff = bm->wcnz - bm->boxes[ij].nz;
-							for (k = 0; k < bm->boxes[ij].nz; k++) {
-								/* Determine relative depth */
-								relk = k + diff;
-
-								/* Identify the stock under consideration */
-								s_id = Util_Get_Current_Stock_Index(bm, sp, ij, relk);
-
-								if (s_id == i) {
-									/* If in box matching current stock id then update local age distribution with
-									 overall stock value */
-									for (b = 0; b < classize; b++) {
-										FunctGroupArray[sp].boxPopRatio[ij][k][cohort][b] = bm->tempPopRatio[i][sp][cohort][b];
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
+	if(rec_related) {
+		FunctGroupArray[sp].speciesParams[need_update_id] = 0;
+		FunctGroupArray[sp].speciesParams[need_recupdate_id] = 0;
 	}
 
-	/* Reset the update flags */
 	i_free1d(stock_done);
-	FunctGroupArray[sp].speciesParams[need_update_id] = 0;
-	FunctGroupArray[sp].speciesParams[need_recupdate_id] = 0;
-
+	free1d(totsum);
+	free1d(totksum);
 	return;
 }
+
+
 
 /**
  *
@@ -3220,7 +3088,7 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 								}
 								bm->boxes[ij].tr[k][den] = nextden;
 
-								if (do_debug && (bm->which_check == sp)) {
+								if ((do_debug && (bm->which_check == sp)) || (!_finite(bm->boxes[ij].tr[k][den]))) {
 									fprintf(llogfp, "Time: %e, box%d-%d %s-chrt%d, dennow: %e, snnow: %e, aging-stock%d-SN: %e, denup: %e, nextden: %e\n",
 											bm->dayt, ij, k, FunctGroupArray[sp].groupCode, cohort, dennow, snnow, stock_id,
 											FunctGroupArray[sp].agingVERT[cohort][stock_id][SN_id], denup, nextden);
@@ -3232,6 +3100,10 @@ void Ecology_Update_Vertebrate_Cohorts(MSEBoxModel *bm, FILE *llogfp) {
 											FunctGroupArray[sp].groupCode, cohort, bm->boxes[ij].tr[k][den] / (dennow + small_num), bm->boxes[ij].tr[k][sn]
 													/ snnow, bm->boxes[ij].tr[k][rn] / rnnow);
 								}
+								if((!_finite(bm->boxes[ij].tr[k][den]))){
+									quit("%s-%d has nan numbers in box %d-%d\n", FunctGroupArray[sp].groupCode, cohort, ij, k);
+								}
+
 
 								/* For those groups where the age class is less than a year long, for
 								 those age records where there would be a "zero" entry (the individuals
@@ -4129,8 +4001,10 @@ void Update_Invert_Cohorts(MSEBoxModel *bm, int species, int stock_id, int maxst
 					totsum += (bm->tempPopRatio[stock_id][species][cohort][k] + MIGRATION[species].aging[cohort]);
 				}
 
-				if (!totsum)
-					quit("%s-%d had ltotsum = 0\n", FunctGroupArray[species].groupCode, cohort);
+				if (!totsum){
+					totsum = small_num;
+					//quit("%s-%d had ltotsum = 0\n", FunctGroupArray[species].groupCode, cohort);
+				}
 
 				/* Normalise and find maximum entry */
 				maxvalue = -MAXDOUBLE;

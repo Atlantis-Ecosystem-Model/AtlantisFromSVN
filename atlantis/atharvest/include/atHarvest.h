@@ -91,7 +91,7 @@ extern double **OldCatchSum;
 extern int *checkedBox;
 
 extern int **FisherySpeciesCatchFlags; /* Array to hold a flag for each fishery/species combinations to indicate which species are fished by which fisheries */
-extern double **TotCumCatch; /**< Total cumulative catch over the entire region (or stock) */
+extern double ***TotCumCatch; /**< Total cumulative catch over the entire region (or stock) */
 extern int Q_max_num_changes, mFC_max_num_changes;
 
 /**

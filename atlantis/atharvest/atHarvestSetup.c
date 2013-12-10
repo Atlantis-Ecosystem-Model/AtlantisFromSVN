@@ -161,10 +161,11 @@ void Harvest_Free(MSEBoxModel *bm) {
 	}
 
 	i_free2d(FisherySpeciesCatchFlags);
-		/* Harvest Index arrays */
-		c_free2d(harvestindxNAME);
-		free2d(harvestindx);
-		free2d(TotCumCatch);
+
+	/* Harvest Index arrays */
+	c_free2d(harvestindxNAME);
+	free2d(harvestindx);
+	free3d(TotCumCatch);
 
 	Close_Harvest_Output_Files(bm);
 
@@ -391,6 +392,8 @@ void Build_Fishery_Tracers(MSEBoxModel *bm) {
  *
  */
 void Allocate_Harvest_Memory(MSEBoxModel *bm) {
+	int max_year = (int)(bm->tstop / (365.0 * 86400));
+	max_year++;  // So can allow for +1 steps in some of the annual updating code
 
 	/* If fisheries isn't on don't allocate memory that we won't use */
 	if (!bm->flag_fisheries_on) {
@@ -401,7 +404,7 @@ void Allocate_Harvest_Memory(MSEBoxModel *bm) {
 	/* Harvest Index*/
 	harvestindxNAME = (char **) c_alloc2d(20, K_num_harvest_indx);
 	harvestindx = Util_Alloc_Init_2D_Double(K_num_harvest_indx, bm->K_num_fisheries, 0.0);
-	TotCumCatch = Util_Alloc_Init_2D_Double(bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
+	TotCumCatch = Util_Alloc_Init_3D_Double(max_year, bm->K_num_fisheries, bm->K_num_tot_sp, 0.0);
 
 	/* Allocate the arrays*/
 	k_cover = Util_Alloc_Init_2D_Double(bm->nbox, bm->K_num_fisheries, 0.0);

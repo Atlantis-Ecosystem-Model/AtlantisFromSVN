@@ -106,13 +106,13 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isFished == FALSE && FunctGroupArray[sp].isTAC == TRUE) {
 			for (n = 0; n < bm->K_num_fisheries; n++) {
-				TotCumCatch[sp][n] += bm->Discards[ij][sp][n];
+				TotCumCatch[sp][n][bm->thisyear] += bm->Discards[ij][sp][n];
 
 				/***/
 				//if((k == FPO_id) &&  (bm->Discards[ij][sp][n] > 0))
 				//					fprintf(llogfp, "Time: %e, %s %s box-%d TotCumCatch: %e, Discards: %e \n",
 				//						bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[n].fisheryCode, ij,
-				//						TotCumCatch[sp][n] * bm->X_CN * mg_2_kg,
+				//						TotCumCatch[sp][n][bm->thisyear] * bm->X_CN * mg_2_kg,
 				//						bm->Discards[ij][sp][n] * bm->X_CN * mg_2_kg);
 				/**/
 
@@ -125,13 +125,13 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 		for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 			if (FunctGroupArray[sp].isFished == TRUE) {
 				for (n = 0; n < bm->K_num_fisheries; n++) {
-					TotCumCatch[sp][n] += bm->Discards[ij][sp][n];
+					TotCumCatch[sp][n][bm->thisyear] += bm->Discards[ij][sp][n];
 
 					/**/
 					//	if((k == FPO_id) && (bm->Discards[n][k] > 0))
 					//					fprintf(llogfp, "Time: %e, %s %s box-%d TotCumCatch: %e Discards: %e \n",
 					//					bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[n].fisheryCode, ij,
-					//					TotCumCatch[sp][n] * bm->X_CN * mg_2_kg,
+					//					TotCumCatch[sp][n][bm->thisyear] * bm->X_CN * mg_2_kg,
 					//					bm->Discards[ij][sp][n] * bm->X_CN * mg_2_kg);
 					//					/**/
 				}
@@ -149,7 +149,7 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 			for (b = 0; b < bm->nbox; b++) {
 				for (n = 0; n < bm->K_num_fisheries; n++) {
 					if(FisheryArray[n].isRec == TRUE){
-						TotCumCatch[sp][n] += bm->RecCatch[b][sp];
+						TotCumCatch[sp][n][bm->thisyear] += bm->RecCatch[b][sp];
 					}
 				}
 
@@ -158,7 +158,7 @@ void Harvest_Init_Box_Arrays(MSEBoxModel *bm, int ij, FILE *llogfp) {
 				//					fprintf(llogfp, "Time: %e, %s %s box-%d TotCumCatch: %e reccatch: %e \n",
 				//						bm->dayt, FunctGroupArray[sp].groupCode,
 				//						FisheryArray[recfish_id].fisheryCode, n,
-				//						TotCumCatch[sp][recfish_id] * bm->X_CN * mg_2_kg,
+				//						TotCumCatch[sp][recfish_id][bm->thisyear] * bm->X_CN * mg_2_kg,
 				//						 bm->RecCatch[n][sp] * bm->X_CN * mg_2_kg);
 				/**/
 
@@ -209,7 +209,7 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 			for (n = 0; n < bm->K_num_fisheries; n++) {
 
 				bm->TripCatch[sp][n] += bm->Catch[ij][sp][n][nl];
-				TotCumCatch[sp][n] += bm->Catch[ij][sp][n][nl];
+				TotCumCatch[sp][n][bm->thisyear] += bm->Catch[ij][sp][n][nl];
 				bm->TotCumBiCatch[sp][n] += bm->Catch[ij][sp][n][nl];
 				bm->CumCatch[sp][n][ij][nl] += bm->Catch[ij][sp][n][nl];
 
@@ -222,8 +222,8 @@ void Harvest_Init_Layer_Arrays(MSEBoxModel *bm, int ij, int nl, FILE *llogfp) {
 				 fprintf(llogfp, "Time: %e, %s %s box-%d-%d uncorrectTotCumCatch: %e, TotCumCatch: %e TotCumBiCatch: %e, CumCatch: %e, Catch: %e\n",
 				 bm->dayt, FunctGroupArray[sp].groupCode, FisheryArray[n].fisheryCode,
 				 ij, nl,
-				 TotCumCatch[sp][n],
-				 TotCumCatch[sp][n] * bm->X_CN * mg_2_kg,
+				 TotCumCatch[sp][n][bm->thisyear],
+				 TotCumCatch[sp][n][bm->thisyear] * bm->X_CN * mg_2_kg,
 				 bm->TotCumBiCatch[sp][n],
 				 bm->CumCatch[sp][n][ij][nl],
 				 bm->Catch[ij][sp][n][nl] * bm->X_CN * mg_2_kg);
@@ -610,7 +610,7 @@ int Harvest_Do_Fishing_And_ByCatch(MSEBoxModel *bm, FILE *llogfp, int guildcase,
 		//			fprintf(llogfp,"time: %e, fishres: %e, totbiom: %e, SPtoFC: %e, Wgt: %e, bm->cell_vol: %e, fishing: %e, discards: %e, loadDetFC: %e prop_dis_dead: %e, survivors: %e, FCtoDR: %e\n",
 		//				bm->dayt, FishingRes[nf][Catch_result_id], Biom * bm->cell_vol, SPtoFC, Wgt, bm->cell_vol, fishing, discards, loadDetFC, prop_dis_dead, survivors, FCtoDR);
 		//			fprintf(llogfp,"(quota: %e, TripCatch: %e, catch_allowed: %e, TotCumCatch: %e, prop_within: %e)\n",
-		//				quota, bm->TripCatch[sp][nf], bm->SP_FISHERYprms[guildcase][nf][catch_allowed], bm->TotCumCatch[sp][nf], bm->prop_within);
+		//				quota, bm->TripCatch[sp][nf], bm->SP_FISHERYprms[guildcase][nf][catch_allowed], bm->TotCumCatch[sp][nf][bm->thisyear], bm->prop_within);
 		//			fprintf(llogfp,"Effort[%d][%d]: %e, sel: %e, p_fished: %e, q: %e, FCvol: %e, FCescape: %e\n",
 		//				 bm->current_box, nf, bm->Effort[bm->current_box][nf], sel, p_fished, q, FCvol, FCescape);
 		//		}
@@ -1658,7 +1658,7 @@ void Harvest_Skip_biology(MSEBoxModel *bm, FILE *llogfp) {
 				for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 					if (FunctGroupArray[sp].isTAC == TRUE) {
 						for (nf = 0; nf < bm->K_num_fisheries; nf++) {
-							TotCumCatch[sp][nf] += bm->Catch[ij][sp][nf][k];
+							TotCumCatch[sp][nf][bm->thisyear] += bm->Catch[ij][sp][nf][k];
 						}
 					}
 				}

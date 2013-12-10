@@ -444,8 +444,8 @@ void Dynamic_Econ_Indicators(MSEBoxModel *bm, int nf, int ns, FILE *llogfp) {
 
 			/* Taxes - if using those as penalty for going over quota */
 			quota = (bm->TACamt[sp][nf][now_id] * kg_2_mg) / bm->X_CN;
-			//catch_count = bm->TotCumCatch[sp][nf];
-			catch_count = Harvest_Get_TotCumCatch(sp, nf) + bm->TotOldCumCatch[sp][nf];
+			//catch_count = bm->TotCumCatch[sp][nf][bm->thisyear];
+			catch_count = Harvest_Get_TotCumCatch(sp, nf, bm->thisyear) + bm->TotOldCumCatch[sp][nf];
 
 
 			//fprintf(llogfp,"Time: %e, %s-%d for %s taxpaid: %e, cumcatch: %e, cumbycatch: %e spconcern: %e (flagtemp: %d, flagspatial: %d, inquota: %d, tax1: %e, tax2: %e)\n",
