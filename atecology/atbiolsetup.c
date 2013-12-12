@@ -833,10 +833,6 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		//stockHash_pt = initBiolStockArrayHashTable(bm);
 		// Allocate and init array.
 		readinpopratio = Util_Alloc_Init_4D_Double(bm->maxspage, bm->K_num_max_cohort * bm->K_num_max_genetypes, bm->K_num_tot_sp, nstock, NAN);
-
-		if (nstock > 4) {
-			quit("Can not load age distributions if have > 4 stocks (nstocks = %d here). Reset or recode Ecology_Init\n", nstock);
-		}
 	}
 
 	/*	Read in the data from the input file

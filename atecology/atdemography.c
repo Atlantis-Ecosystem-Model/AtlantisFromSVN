@@ -110,9 +110,11 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 		sp_numGeneTypes, basecohort;
 	int overall_checkday = (int) (floor(bm->dayt));
 	int sp_checkday = 0;
+	int done_something;
 	double lostden = 0, dennow, CHLa, KWSR_sp, KWRR_sp, enviro_scalar,
 			plankton, vertdistrib, starting_num, new_num, amt, sp_AgeClassSize;
 	double *lostden_zero = Util_Alloc_Init_1D_Double(bm->K_num_max_genetypes, 0.0);
+	int *active_den = Util_Alloc_Init_1D_Int((bm->K_num_max_cohort * bm->K_num_max_genetypes), 0.0);
 
 	if (verbose > 1)
 		printf("Doing vertebrate reproduction\n");
@@ -124,6 +126,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 				for (cohort = 0; cohort < FunctGroupArray[species].numCohorts * FunctGroupArray[species].numGeneTypes; cohort++) {
 					for (i = 0; i < 3; i++)
 						shiftVERT[species][cohort][i] = 0.0;
+					active_den[cohort] = 0;
 				}
 				shiftVERTON[species] = 0;
 			}
@@ -202,6 +205,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 			relk = bm->current_layer + diff;
 			stock_id = Util_Get_Current_Stock_Index(bm, species, bm->current_box, relk);
 
+			done_something = 0;
 			need_update = 0;
 			need_matupdate = 0;
 			need_recupdate = 0;
@@ -221,6 +225,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					fprintf(llogfp, "overall_checkday: %d, sp_check_day: %d, for sp %s\n", overall_checkday, sp_checkday, FunctGroupArray[species].groupCode);
 
 				if (overall_checkday == sp_checkday) {
+					done_something = 1;
 					/* Initalise TotSpawn for new values from current time step - needs to be reset for every box-layer
 					 as is the total spawn for that box-layer and added to EMBRYO.Larvae[] */
 					for (ngene = 0; ngene < sp_numGeneTypes; ngene++)
@@ -250,6 +255,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 				/* Reset spawning readiness - can't do it at the time due to multiple layer handling */
 				if (overall_checkday == (sp_checkday + 1)) {
+					done_something = 1;
 					EMBRYO[species].readytospawn = 2; // Reset so ready for next spawning event (now this one is done)
 
 					/* Determine population spawning */
@@ -271,6 +277,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 				/** Do record keeping and diagostic tracking **/
 				if (overall_checkday == (sp_checkday + 2)) {
+					done_something = 1;
 					qid = EMBRYO[species].latest_in_larval_queue;
 					for (ngene = 0; ngene < sp_numGeneTypes; ngene++)
 						EMBRYO[species].Larvae[stock_id][ngene][qid] = totrecruit[species][stock_id][ngene];
@@ -306,6 +313,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 				/* Start aging */
 				if (overall_checkday == sp_checkday) {
+					done_something = 1;
 					Init_Aging_Arrays(bm, species, stock_id, maxstock_id, llogfp);
 
 					/* Turn switch on to let groups age */
@@ -352,6 +360,8 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 							lostden_zero[cohort] = lostden;
 						// Used to assume that as iterating down last lostden was for the youngest ageclass,
 						// now storing it explicitly, just to be safe (and storing one value per gene type).
+						if(lostden > 0)
+							active_den[cohort] = 1;
 
 						/** Update Migration array **/
 						Update_Migration_Array(bm, species, cohort, maxstock_id, do_debug, llogfp);
@@ -373,6 +383,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 				 (anticipating all future arrivals so working with static figures not
 				 moving target - not 100% correct probably but much easier to deal with) */
 				if (EMBRYO[species].recruiting_now) {
+					done_something = 1;
 					Get_Latest_Additions(bm, wclayer, species, maxstock_id, stock_id, lostden_zero, need_update, do_debug, llogfp);
 					/* Set flag to indicate need to update distributions due to recruitment */
 					need_recupdate = 1;
@@ -397,6 +408,10 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					new_num += starting_num;
 					shiftVERT[species][cohort][SN_id] = (KWSR_sp * EMBRYO[species].recruitSPden[ngene] + VERTinfo[species][cohort][SN_id] * starting_num) / new_num;
 					shiftVERT[species][cohort][RN_id] = (KWRR_sp * EMBRYO[species].recruitSPden[ngene] + (VERTinfo[species][cohort][RN_id] - EMBRYO[species].IndSpawn[cohort]) * starting_num) / new_num;
+
+					// Also check if any den active for puroposes of updating the local pools
+					if((EMBRYO[species].recruitSPden[ngene] > 0) || (lostden_zero[ngene] != 0.0))
+						active_den[cohort] = 1;
 
 					/**/
 					if (do_debug && (bm->which_check == species)) {
@@ -430,8 +445,10 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 				/**/
 
 				/* Update local dPools */
-				for (i = 0; i < (FunctGroupArray[species].numCohorts * sp_numGeneTypes); i++) {
-					Update_Local_dPool(bm, species, i, EMBRYO[species].IndSpawn[i], EMBRYO[species].recruitSPden, sp_numGeneTypes, localWCTracers, do_debug, llogfp);
+				if(done_something && active_den[cohort]){
+					for (i = 0; i < (FunctGroupArray[species].numCohorts * sp_numGeneTypes); i++) {
+						Update_Local_dPool(bm, species, i, EMBRYO[species].IndSpawn[i], EMBRYO[species].recruitSPden, sp_numGeneTypes, localWCTracers, do_debug, llogfp);
+					}
 				}
 
 				/* Update age distributions - only do at end for typical group, but do it every box for site attached */

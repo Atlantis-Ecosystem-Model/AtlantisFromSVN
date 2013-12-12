@@ -462,12 +462,12 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
  *	\brief Calculate amount of available forage from vertebrate prey
  *
  */
-double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int prey, int bpreychrt, double SN, double ***SP, FILE *llogfp) {
+double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int prey, int bpreychrt, double SN, double ***SP, FILE *llogfp) {
 	//double initavailfish, initstep1;
 	double eatthis, step1;
 	double fish_available = 0.0;
 	double KLP_SN, KUP_SN, rel_size, KLP_inflexion, KLP_coefft, KUP_inflexion, KUP_coefft, KLP_scalar, KUP_scalar, sizeScalar;
-	int preyage, boxin, chrtstage, /*maxstock_id, */preystock, diff, relk, pHsensitive_sp;
+	int preyage, boxin, /*maxstock_id, */preystock, diff, relk, pHsensitive_sp;
 	double pHscalar;
 	int do_test = 0;
 
@@ -482,9 +482,6 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int prey, int bpreyc
 		return 0.0;
 
 	}
-
-	/* Get the cohort value = either adult or juv depending on the maturity age of the group */
-	chrtstage = Get_Cohort_Stage(bm, guildcase, chrt);
 
 	if (FunctGroupArray[prey].isVertebrate == TRUE && FunctGroupArray[prey].speciesParams[flag_id]) {
 		if (SP[prey][bpreychrt][DEN_id] > 0) {
@@ -574,10 +571,10 @@ double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int prey, int bpreyc
  *	\brief Calculate amount of available catch from vertebrate prey
  *
  */
-double Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, int prey, int bpreychrt, double SN, double ***SP, FILE *llogfp) {
+double Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int prey, int bpreychrt, double SN, double ***SP, FILE *llogfp) {
 	double eatthis, step1;
 	double catch_available = 0.0;
-	int preyage, chrtstage, preychrt, fleet;
+	int preyage, preychrt, fleet;
 
 	if (FunctGroupArray[guildcase].speciesParams[overwintering_id] > 0) {
 		/* Don't do anything as overwintering and in status */
@@ -585,8 +582,6 @@ double Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, int prey, int bprey
 
 	}
 
-	/* Get the cohort value = either adult or juv depending on the maturity age of the group */
-	chrtstage = Get_Cohort_Stage(bm, guildcase, chrt);
 	preychrt = bpreychrt / FunctGroupArray[prey].numGeneTypes;
 	if (FunctGroupArray[prey].speciesParams[flag_id] == TRUE && FunctGroupArray[prey].isVertebrate == TRUE) {
 		preyage = Get_Cohort_Stage(bm, prey, bpreychrt);

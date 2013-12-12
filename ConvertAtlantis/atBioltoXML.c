@@ -1478,18 +1478,28 @@ void PopRatioStockXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 
 	int cohortIndex, stockIndex;
 	char *lastLetter;
+	char *secondlastLetter;
 	char speciesStr[50];
 	int i;
+	char step1Str[50];
 	char tempStr[50];
 	char cohortString[100], attributeName[100];
 	int speciesIndex;
 	xmlNodePtr speciesNode, cohortNode;
 
+	// Find stock index
 	strcpy(tempStr, str);
-	lastLetter = tempStr + strlen(tempStr) - 1;
-	stockIndex = atoi(lastLetter);
+	strcpy(step1Str, str);
+	lastLetter = step1Str + strlen(step1Str) - 1;
+	secondlastLetter = step1Str + strlen(step1Str) - 2;
 
-	tempStr[strlen(tempStr) - strlen("popratioStock") - 1] = '\0';
+	if(isdigit(secondlastLetter[0])) {  // Is the first digit a number if yes then a two digit case
+		stockIndex = atoi(secondlastLetter);
+		tempStr[strlen(secondlastLetter) - strlen("popratioStock") - 2] = '\0';
+	} else {  // No make it a single string case
+		stockIndex = atoi(lastLetter);
+		tempStr[strlen(tempStr) - strlen("popratioStock") - 1] = '\0';
+	}
 
 	// Get the species string section of the string.
 	for (i = 0; isalpha(tempStr[i]); i++) {
@@ -1506,6 +1516,7 @@ void PopRatioStockXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent
 
 	sprintf(attributeName, "stock%d", stockIndex);
 	Util_XML_Set_Node_Value(ATLANTIS_ATTRIBUTE, cohortNode, attributeName, valueStr);
+
 }
 
 void pStockXMLFunction(MSEBoxModel *bm, char *fileName, xmlNodePtr parent, char *str, char *valueStr) {
@@ -2722,7 +2733,7 @@ void createReproductionXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr 
 	readinPopratioFlag = Util_XML_Get_Node_Value_Int(fileName, ATLANTIS_ATTRIBUTE, attributeNode);
 
 	if (readinPopratioFlag == TRUE)
-		Parse_File(bm, fp, fileName, groupingNode, "popratioStock", "popratioStock[1234]$",
+		Parse_File(bm, fp, fileName, groupingNode, "popratioStock", "popratioStock[1-9][0-9]{0,2}$",
 				"Vectors of pre-existing age distirbutions (how numbers within age class are split up by years in that class)", "", XML_TYPE_FLOATARRAY,
 				bm->K_num_stocks_per_sp, TRUE, InitPopRatioStockXML, PopRatioStockXMLFunction);
 

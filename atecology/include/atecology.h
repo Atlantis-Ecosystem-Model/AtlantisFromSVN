@@ -305,10 +305,10 @@ double Nutrient_Lim(MSEBoxModel *bm, int nut_case, int micro_case, double amt_di
 		double KN_sp, double KS_sp, double KF_sp, double KP_sp);
 
 /* Feeding related subroutine prototypes */
-double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int prey, int bpreychrt, double SN, double ***SP, FILE *llogfp);
-double Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, int prey, int bpreychrt, double SN, double ***SP, FILE *llogfp);
-double Get_Catch_Prey(MSEBoxModel *bm, FILE *llogfp, int predatorID, int cohort, int preyID, int prey_chrt, int habitat);
-double Get_Gape_Lim_Prey(MSEBoxModel *bm, FILE *llogfp, int predatorID, int cohort, int preyID, int prey_chrt, int habitat, double ***spPREYinfo);
+double Avail_Fish(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int prey, int bpreychrt, double SN, double ***SP, FILE *llogfp);
+double Avail_Catch(MSEBoxModel *bm, int guildcase, int chrt, int chrtstage, int prey, int bpreychrt, double SN, double ***SP, FILE *llogfp);
+double Get_Catch_Prey(MSEBoxModel *bm, FILE *llogfp, int predatorID, int cohort, int chrtstage, int preyID, int prey_chrt, int habitat);
+double Get_Gape_Lim_Prey(MSEBoxModel *bm, FILE *llogfp, int predatorID, int cohort, int chrtstage, int preyID, int prey_chrt, int habitat, double ***spPREYinfo);
 void Calculate_Sediment_Prey_Avail(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FILE *llogfp, int guild, double KDEP_sp,
 		double ***spPREYinfo, double *avail_BB);
 
