@@ -540,7 +540,7 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 	if(FunctGroupArray[sp].numSpawns == 1)
 		nspawn = 0;
 	else {
-		quit("Can only do one spawning per year for vertebrates right now - recode otherwise\n");
+		quit("Can only do one spawning per year for vertebrates right now but %s set to %d - change prm file or recode (contact Beth)\n", FunctGroupArray[sp].groupCode, FunctGroupArray[sp].numSpawns);
 	}
 
 	Time_Spawn_sp = (int) (FunctGroupArray[sp].spawnSpeciesParams[nspawn][Time_Spawn_id]);  
