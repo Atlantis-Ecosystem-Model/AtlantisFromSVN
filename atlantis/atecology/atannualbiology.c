@@ -991,9 +991,9 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 					|| (EMBRYO[sp].EndDay[cohort][expect_id] < this_day)
 					|| (EMBRYO[sp].Spawn_Now[cohort][expect_id] < this_day)){
 				fflush(llogfp);
-				quit("There was a spawning/aging date foul up in Annual_biology for %s see log file for details (age_now: %d startday: %d spawn_now: %d this_day: %d)\n",
+				quit("There was a spawning/aging date foul up in Annual_biology for %s see log file for details (age_now: %d end_day: %d spawn_now: %d this_day: %d)\n",
 						FunctGroupArray[sp].groupCode, EMBRYO[sp].Age_Now[cohort][expect_id],
-						EMBRYO[sp].StartDay[cohort][expect_id], EMBRYO[sp].Spawn_Now[cohort][expect_id], this_day);
+						EMBRYO[sp].EndDay[cohort][expect_id], EMBRYO[sp].Spawn_Now[cohort][expect_id], this_day);
 			}
 		}
 
