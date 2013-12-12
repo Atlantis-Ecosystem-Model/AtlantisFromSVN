@@ -1524,7 +1524,7 @@ static void Read_Sesonal_Dist_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr pa
 					for (season = 1; season <= 4; season++) {
 						sprintf(str, "season%d", season);
 
-						printf("Reading %s %s\n", errorString, str);
+						//printf("Reading %s %s\n", errorString, str);
 						if (Util_XML_Read_Array_Double(ATLANTIS_TEMPORAL_ATTRIBUTE, fileName, errorString, cohortNode, probability_check, str, &values, bm->nbox) == FALSE) {
 							quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str, fileName);
 
@@ -3263,6 +3263,8 @@ static void Read_Popratio_Stock_XML(MSEBoxModel *bm, char *fileName, xmlNodePtr 
 					counter = (int) (FunctGroupArray[guild].speciesParams[AgeClassSize_id]);
 
 					sprintf(str, "stock%d", i + 1);
+
+					printf("Trying to read %s\n", errorString);
 
 					if (Util_XML_Read_Array_Double(ATLANTIS_ATTRIBUTE, fileName, errorString, cohortNode, no_checking, str, &values, counter) == FALSE) {
 						quit("Error: Unable to find parameter '%s/%s' in input file %s\n", errorString, str, fileName);
