@@ -626,6 +626,15 @@ static void Init_Vert_Spawning(MSEBoxModel *bm, FILE *llogfp, int do_debug, int 
 			// Check if larval period > 364 days (would have wrapped in old code, needed to set up values in first_year)
 			wrap_this = 0;
 			EMBRYO[sp].wraps[cohort] = 0;
+
+			// Things get messy if end day falls write on the calendar rollover so trim as needed
+			if ((EMBRYO[sp].EndDay[cohort][lid] > 363) && (EMBRYO[sp].EndDay[cohort][lid] < 366)){
+				if(EMBRYO[sp].StartDay[cohort][lid] == 363){
+					EMBRYO[sp].StartDay[cohort][lid] = 362; // Need to make sure they get one day to arrive in at least
+				}
+				EMBRYO[sp].EndDay[cohort][lid] = 363;  // Trim a bit short of the end of the year just to be safe.
+			}
+			// Otherwise can continue as normal by wrapping into the new year
 			if (EMBRYO[sp].EndDay[cohort][lid] > 364){
 				wrap_this = 1;
 				EMBRYO[sp].wraps[cohort] = 1;
