@@ -738,7 +738,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 		}
 	}
 
-	/**/
+	/**
 	//if (do_debug && bm->newmonth && ((sp == bm->which_check) || (sp == bm->move_check))) {
 	if(bm->dayt > bm->checkstart){
 		sp = bm->which_check;
@@ -757,18 +757,18 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 			}
 		}
 	}
-	/**/
+	**/
 
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
 		if (FunctGroupArray[sp].isVertebrate == TRUE) {
 			flagimposecatch = (int) (FunctGroupArray[sp].speciesParams[flagimpose_id]);
 			flagsp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
 
-//			if (bm->debug && (((bm->debug == debug_migrate) || (bm->debug == debug_age)) && (((sp == bm->which_check) && (bm->dayt > bm->checkstart))
+///			if (bm->debug && (((bm->debug == debug_migrate) || (bm->debug == debug_age)) && (((sp == bm->which_check) && (bm->dayt > bm->checkstart))
 //					|| (bm->which_check > bm->K_num_tot_sp)))) {
-			if((sp == bm->which_check) && (bm->dayt > bm->checkstart)){
+/*			if((sp == bm->which_check) && (bm->dayt > bm->checkstart)){
 				do_debug2 = 1;
-			} else
+			} else */
 				do_debug2 = 0;
 
 			 this_tot_biom = 0.0;
@@ -978,9 +978,9 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 			/* If which check is greater than all funct groups then show debugging for all groups */
 			//if (bm->debug && ((bm->debug == debug_migrate) && (((sp == bm->which_check) && (bm->dayt > bm->checkstart)) || (bm->which_check > bm->K_num_tot_sp)))) {
-			if((sp == bm->which_check) && (bm->dayt > bm->checkstart)){
+		/*	if((sp == bm->which_check) && (bm->dayt > bm->checkstart)){
 				do_debug2 = 1;
-			} else
+			} else */
 				do_debug2 = 0;
 
 			/* Skip over groups not in the model */
@@ -1381,8 +1381,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 											+ bm->distrib[ij][qrt][stage][sp]);
 
 								/**/
-								//if(do_debug2){
-								if((bm->dayt > bm->checkstart) && (sp == bm->which_check)){
+								if(do_debug2){
 									fprintf(bm->logFile, "Time: %e (qrt: %d) %s-%d (stage %d) in box %d-%d newden %e, vertdistrib %e, bm->distrib %e\n",
 											bm->dayt, qrt, FunctGroupArray[sp].groupCode, n, stage, ij, k, newden[sp][n][k][ij], vertdistrib, bm->distrib[ij][qrt][stage][sp]);
 								}
@@ -1568,11 +1567,13 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 						for (k = 0; k < bm->boxes[ij].nz; k++) {
 							newden[sp][n][k][ij] /= (totboxden[n] + small_num);
 
+							/*
 							if((bm->dayt > bm->checkstart) && (sp == bm->which_check)){
-								fprintf(llogfp,"Time %e %s-%d box%d-%d normalised newden %e totboxden: %e",
+								fprintf(llogfp,"Time %e %s-%d box%d-%d normalised newden %e totboxden: %e\n",
 										bm->dayt, FunctGroupArray[sp].groupCode, n, k, ij, newden[sp][n][k][ij], totboxden[n]);
 
 							}
+							*/
 
 						}
 					}
@@ -1773,8 +1774,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 											avgrn = (avgrn * (finalmig - totmig) + MIGRATION[sp].RN[n][qid] * totmig) / (finalmig + small_num);
 
 											/**/
-											//if(do_debug2){
-											if((bm->dayt > bm->checkstart) && (sp == bm->which_check)){
+											if(do_debug2){
 												 fprintf(llogfp, "Time: %e, sp %s (cohort %d), totmig = %e, totden[sp][n] = %e\n",bm->dayt, FunctGroupArray[sp].groupCode, n, totmig, totden[sp][n]);
 												 fprintf(llogfp, "migProp = %e, migration = %e, mignum = %e, totden[sp][n]= %e\n",
 														migProp, MIGRATION[sp].DEN[n][qid], mignum, totden[sp][n]);
@@ -1853,8 +1853,7 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 
 
 							/**/
-							//if((do_debug2) && (sp == bm->which_check)){
-							if((bm->dayt > bm->checkstart) && (sp == bm->which_check)){
+							if((do_debug2) && (sp == bm->which_check)){
 								fprintf(llogfp, "END Time: %e %s-%d box%d-%d this_tot_biom: %.20e, newden_sum-%d: %.20e, den: %.20e, totden: %.20e, newden: %.20e, SN-%d: %.20e, RN-%d: %.20e (vs SNinit %.20e, RNinit %.20e)\n", bm->dayt,
 										FunctGroupArray[sp].groupCode, n, ij, k, this_tot_biom, n,
 										newden_sum[n], bm->boxes[ij].tr[k][den], totden[sp][n],
