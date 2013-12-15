@@ -1806,10 +1806,10 @@ double Get_Numbers_Aging(MSEBoxModel *bm, int species, int cohort, int do_debug,
 		dennow = p_ageup * VERTinfo[species][cohort][DEN_id];
 		shiftVERT[species][cohort][DEN_id] = VERTinfo[species][cohort][DEN_id] - dennow;
 
-		//if (do_debug && (bm->which_check == species)) {
-		fprintf(llogfp, "Time: %e, %s-%d shiftVERT[den]: %e, p_ageup: %e, VERTinfo[den]: %e (shiftVERTON: %d)\n", bm->dayt,
+		if (do_debug && (bm->which_check == species)) {
+			fprintf(llogfp, "Time: %e, %s-%d shiftVERT[den]: %e, p_ageup: %e, VERTinfo[den]: %e (shiftVERTON: %d)\n", bm->dayt,
 				FunctGroupArray[species].groupCode, cohort, shiftVERT[species][cohort][DEN_id], p_ageup, VERTinfo[species][cohort][DEN_id], shiftVERTON[species]);
-		//}
+		}
 
 	}
 
