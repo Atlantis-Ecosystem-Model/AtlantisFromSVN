@@ -423,6 +423,8 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					}
 					/**/
 				}
+				if(active_den[cohort])
+					done_something = 1;
 
 
 				/**/
@@ -445,7 +447,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 				/**/
 
 				/* Update local dPools */
-				if(done_something && active_den[cohort]){
+				if(done_something){
 					for (i = 0; i < (FunctGroupArray[species].numCohorts * sp_numGeneTypes); i++) {
 						Update_Local_dPool(bm, species, i, EMBRYO[species].IndSpawn[i], EMBRYO[species].recruitSPden, sp_numGeneTypes, localWCTracers, do_debug, llogfp);
 					}
@@ -2511,8 +2513,13 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 						if(!rec_related)
 							totsum[i] += MIGRATION[sp].aging[cohort];
 
-						if (!totsum[i] && !FunctGroupArray[sp].allgone[cohort])
-							quit("%s-%d had totsum = 0\n", FunctGroupArray[sp].groupCode, cohort);
+						if (!totsum[i]){
+							totsum[i] = small_num;
+							if(!FunctGroupArray[sp].allgone[cohort]){
+								warn("%s-%d had totsum = 0\n", FunctGroupArray[sp].groupCode, cohort);
+								fprintf(llogfp,"time: %e %s-%d stock %d had totsum = 0\n", bm->dayt, FunctGroupArray[sp].groupCode, cohort, i);
+							}
+						}
 
 						/* Normalise and find maximum entry */
 						maxvalue = -MAXDOUBLE;
