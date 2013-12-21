@@ -1574,7 +1574,7 @@ static FILE * Init_SpecificPredMortEst_File(MSEBoxModel *bm)
     FILE *fid;
     char fname[BMSLEN];
     int totnum = bm->K_num_tot_sp;
-    int sp, flag_sp, cohort, maxstock, stock, pred;
+    int sp, flag_sp;
 
     /** Create filename **/
     sprintf(fname,"%sSpecificPredMort.txt",bm->startfname);
@@ -1585,20 +1585,13 @@ static FILE * Init_SpecificPredMortEst_File(MSEBoxModel *bm)
         quit("initMortFile: Can't open %s\n",fname);
 
     /** Column definitions **/
-    fprintf(fid,"Time");
+    fprintf(fid,"Time Group Cohort Stock");
 
     /* Active group names for age specific M */
     for (sp=0; sp<totnum; sp++) {
     	flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
-        	maxstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
-        	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
-        		for(stock=0; stock<maxstock; stock++){
-        			for (pred=0; pred<totnum; pred++) {
-        				fprintf(fid, " %s-%d-S%d-%s-M2", FunctGroupArray[sp].groupCode, cohort, stock, FunctGroupArray[pred].groupCode);
-        			}
-        		}
-        	}
+			fprintf(fid, " %s", FunctGroupArray[sp].groupCode);
         }
     }
     fprintf(fid,"\n");
@@ -1621,16 +1614,16 @@ static void Write_SpecificPredMort(FILE *fid, MSEBoxModel *bm)
     if ( verbose > 1)
         fprintf(stderr,"Write mortality estimates\n");
 
-    /* Write time */
-    fprintf(fid,"%e", bm->dayt);
-
-	/* Write natural mortality values */
     for (sp=0; sp<totnum; sp++) {
-    	flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
+        flag_sp = (int) (FunctGroupArray[sp].speciesParams[flag_id]);
         if (flag_sp) {
         	maxstock = (int) (FunctGroupArray[sp].speciesParams[numstock_id]);
         	for(cohort=0; cohort<FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes; cohort++) {
         		for(stock=0; stock<maxstock; stock++){
+                    /* Write time */
+                    fprintf(fid,"%e %s %d %d", bm->dayt, FunctGroupArray[sp].groupCode, cohort, stock);
+
+        			/* Write natural mortality values */
         			for (pred=0; pred<totnum; pred++) {
         				fprintf(fid," %e", bm->calcTrackedPredMort[sp][cohort][stock][pred][final_id]);
         			}

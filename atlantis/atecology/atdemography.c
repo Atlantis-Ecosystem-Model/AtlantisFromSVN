@@ -2179,9 +2179,9 @@ void Update_Local_dPool(MSEBoxModel *bm, int species, int cohort, double Spawned
 		localWCTracers[vidd] = 0.0;
 
 	if (do_debug && (bm->which_check == species)) {
-		fprintf(llogfp, "Time: %e, %s-%d starting Pool: %e with SN: %e, RN: %e with shiftden: %e\n", bm->dayt,
+		fprintf(llogfp, "Time: %e, %s-%d starting Pool: %e with SN: %e, RN: %e with shiftden: %e and Spawned_Matter: %e\n", bm->dayt,
 			FunctGroupArray[species].groupCode, cohort, 
-			localWCTracers[vidd], localWCTracers[vids], localWCTracers[vidr], shiftVERT[species][cohort][DEN_id]);
+			localWCTracers[vidd], localWCTracers[vids], localWCTracers[vidr], shiftVERT[species][cohort][DEN_id], Spawned_Matter);
 	}
 
 	/* Update any loses due to spawning */
@@ -2219,8 +2219,8 @@ void Update_Local_dPool(MSEBoxModel *bm, int species, int cohort, double Spawned
 
 	}
 	if ((do_debug && (bm->which_check == species)) || (!_finite(localWCTracers[vidd]))) {
-		fprintf(llogfp, "Time: %e, %s-%d newPool: %e (%e) with SN: %e, RN: %e\n", bm->dayt, FunctGroupArray[species].groupCode, cohort,
-			localWCTracers[vidd], shiftVERT[species][cohort][DEN_id], localWCTracers[vids], localWCTracers[vidr]);
+		fprintf(llogfp, "Time: %e %s-%d newPool: %e (%e) with SN: %e RN: %e (Spawned_Matter: %e shiftDEN: %e)\n", bm->dayt, FunctGroupArray[species].groupCode, cohort,
+			localWCTracers[vidd], shiftVERT[species][cohort][DEN_id], localWCTracers[vids], localWCTracers[vidr], Spawned_Matter, shiftVERT[species][cohort][DEN_id]);
 	}
 
 	if((!_finite(localWCTracers[vidd]))){

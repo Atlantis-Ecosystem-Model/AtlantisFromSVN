@@ -9,7 +9,7 @@ libatmanage_a_SOURCES = atManageAnnual.c atManage.c \
     atManage.h atManageParamIO.h atManagePrivaye.h \
     atManageParamIO.c 
     
-#atManageTier.c
+    #atManageTier.c
 
 # overide the -O2 flag
 WARN += -Wno-unused-parameter
