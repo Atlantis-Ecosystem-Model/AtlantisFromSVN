@@ -37,6 +37,7 @@ void YPR(MSEBoxModel *bm, int species, double fval, double natM, double *spbpr, 
 
 // TODO replace this
 void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp);
+void downhill_simplex(double **simplex, double *func, int npar, double ftol, double(*fp)(MSEBoxModel *bm, int species, double *xpar, FILE *llogfp), int *iter);
 
 double EquilF_Funk(MSEBoxModel *bm, int species, double *xpar, FILE *llogfp);
 double getSlope(double *x, double *y, int n, FILE *llogfp);
@@ -1074,7 +1075,7 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 		}
 		bm->RBCestimation.RBCspeciesParam[species][Ncage_id] = 0;
 		for (iy = year - CCsel_years + 1; iy <= year; iy++){
-			if(AgeFltYr(1,f,iy)>0 && propcatch(f,iy)>0.3)
+			if((bm->RBCestimation.RBCspeciesArray[species].AgeFltYr[1][nf][iy]>0) && (propcatch[nf][iy]>0.3))
 			{
 				bm->RBCestimation.RBCspeciesParam[species][Ncage_id] += 1;     // number of years of catch-at-age data for this fleet
 				NCA = bm->RBCestimation.RBCspeciesParam[species][Ncage_id];
@@ -1088,8 +1089,8 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 				for (a = 0; a <= bm->RBCestimation.RBCspeciesParam[species][Tier3_maxage_id]; a++){
 					bm->RBCestimation.RBCspeciesArray[species].Obsageprop[NCA][a] = bm->RBCestimation.RBCspeciesArray[species].AgeComp[f][FEMALE][iy][1][a] / sumage;
 					if (do_debug)
-						fprintf(llogfp, "Time: %e, %s f: %e, iy: %d a: %d Obsageprop[%d][%d]: %e\n",
-								bm->dayt, FunctGroupArray[species].groupCode, f, iy, a, NCA, a, bm->RBCestimation.RBCspeciesArray[species].Obsageprop[NCA][a]);
+						fprintf(llogfp, "Time: %e, %s f: %d, iy: %d a: %d Obsageprop[%d][%d]: %e\n",
+								bm->dayt, FunctGroupArray[species].groupCode, nf, iy, a, NCA, a, bm->RBCestimation.RBCspeciesArray[species].Obsageprop[NCA][a]);
 				}
 			}
 		}
@@ -1099,7 +1100,7 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 
 			/* Sally deleted code snippet CA was here */
 
-			simplex[0][0] = Transform(Tier3_F, 0.01);
+			simplex[0][0] = Transform(Tier3_F, 0.01, llogfp);
 			simplex[0][1] = init_S95;
 			simplex[0][2] = init_S50;
 
@@ -1115,7 +1116,7 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 				for (j=0; j < npar; j++) {
 					xpar[j] = simplex[i][j];
 				}
-				func[i] = EquilF_Funk(bm, species, xpar);
+				func[i] = EquilF_Funk(bm, species, xpar, llogfp);
 			}
 
 			downhill_simplex(simplex,func,npar,ftol,EquilF_Funk,&iter);
@@ -1127,7 +1128,7 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 			if (fvals[nF] < 0.05){
 				// restart with larger F to ensure not in local minimum
 				// very brute-force method !!
-				simplex[0][0] = Transform(Tier3_F+2.0, 0.01);
+				simplex[0][0] = Transform(Tier3_F+2.0, 0.01, llogfp);
 				simplex[0][1] = init_S95;
 				simplex[0][2] = init_S50;
 
@@ -1139,7 +1140,7 @@ void TierThree_CCsel(MSEBoxModel *bm, int species, int year, double **propcatch,
 				for (i=0; i < npar+1; i++){
 					for (j=0; j < npar; j++)
 						xpar[j] = simplex[i][j];
-					func[i] = EquilF_Funk(bm, species, xpar);
+					func[i] = EquilF_Funk(bm, species, xpar, llogfp);
 				}
 				downhill_simplex(simplex,func,npar,ftol,EquilF_Funk,&iter);
 				fvals[nF] = UnTransform(simplex[1][1], 0.01);
@@ -1829,7 +1830,7 @@ void TierFive_SP(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid
 // set up initial values of parameters
 	simplex[0][0] = bm->RBCestimation.RBCspeciesArray[species].Tier5_Bstart[0];
 	simplex[0][1] = bm->RBCestimation.RBCspeciesArray[species].Tier5_Bstart[0];
-	simplex[0][2] = Transform(bm->RBCestimation.RBCspeciesArray[species].Tier5_r[0],0.0);     // transform to constrain r > 0
+	simplex[0][2] = Transform(bm->RBCestimation.RBCspeciesArray[species].Tier5_r[0], 0.0, llogfp);     // transform to constrain r > 0
 
 	for (i=0; i < npar; i++){
 		for (j=0; j < npar; j++){
@@ -1849,7 +1850,7 @@ void TierFive_SP(MSEBoxModel *bm, int species, int year, FILE *llogfp, FILE *fid
 
 	bstart = simplex[0][0];
 	k = simplex[0][0];
-	r = UnTransform(simplex[0][2],0.0);
+	r = UnTransform(simplex[0][2], 0.0);
 
 	xpar[0] = simplex[0][0];
 	xpar[1] = simplex[0][0];
@@ -1920,7 +1921,7 @@ double SurplusProduction(MSEBoxModel *bm, int species, double *xpar, FILE *llogf
 
 	in_Bstart = xpar[0];
 	in_K = xpar[0];
-	in_r = UnTransform(xpar[2],0);
+	in_r = UnTransform(xpar[2], 0);
 
 	// can only do this to CurrentYear because only have CPUE up to this year
 	for (iy=bm->RBCestimation.RBCspeciesParam[species][HistYrMin_id]; iy < bm->RBCestimation.RBCspeciesArray[species].CurrentYear; iy++){
@@ -2274,7 +2275,12 @@ void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp){
 	// TODO point to correct routine
 }
 
-
+//******************************************************************************
+// Place holder for routine I think Sally has code for
+//******************************************************************************
+void downhill_simplex(double **simplex, double *func, int npar, double ftol, double(*fp)(MSEBoxModel *bm, int species, double *xpar, FILE *llogfp), int *iter) {
+	// TODO point to correct routine
+}
 
 
 
