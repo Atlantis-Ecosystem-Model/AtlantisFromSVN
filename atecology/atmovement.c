@@ -1243,11 +1243,12 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 							/* Update stored vertdistrib value - so can condition catch timeseries if need be */
 							bm->boxes[ij].vert_vdistrib[sp][stage][k] = tempdistrib[k][stage];
 
+							/*
 							if((bm->dayt > bm->checkstart) && (sp == bm->which_check)){
 								fprintf(llogfp,"Time: %e %s-%d is doing box %d-%d with sp_ddepend_move: %d\n",
 										bm->dayt, FunctGroupArray[sp].groupCode, n, ij, k, sp_ddepend_move);
 							}
-
+							*/
 
 							switch (sp_ddepend_move) {
 							case weight_ddepend:
@@ -1429,11 +1430,13 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									newden[sp][n][k][ij] = 0.0;
 								}
 
+								/*
 								if((bm->dayt > bm->checkstart) && (sp == bm->which_check)){
 									fprintf(llogfp,"Time %e %s-%d box%d-%d enviro_depend: %d newden after enviro %e as current_enviro: %e min_temp_sp: %e max_temp_sp: %e",
 											bm->dayt, FunctGroupArray[sp].groupCode, n, k, ij, enviro_depend, newden[sp][n][k][ij], current_enviro, min_temp_sp, max_temp_sp);
 
 								}
+								*/
 
 
 								current_enviro = bm->boxes[ij].tr[k][Salinity_i];
@@ -1441,22 +1444,26 @@ void Ecology_Total_Verts_And_Migration(MSEBoxModel *bm, double dt, FILE *llogfp)
 									newden[sp][n][k][ij] = 0.0;
 								}
 
+								/*
 								if((bm->dayt > bm->checkstart) && (sp == bm->which_check)){
 									fprintf(llogfp,"Time %e %s-%d box%d-%d enviro_depend: %d newden after enviro %e as current_enviro: %e min_salt_sp: %e max_salt_sp: %e",
 											bm->dayt, FunctGroupArray[sp].groupCode, n, k, ij, enviro_depend, newden[sp][n][k][ij], current_enviro,min_salt_sp, max_salt_sp);
 
 								}
+								*/
 
 								current_enviro = bm->boxes[ij].tr[k][Oxygen_i];
 								if (bm->flagO2depend && (current_enviro < min_O2_sp)) {
 									newden[sp][n][k][ij] = 0.0;
 								}
 
+								/*
 								if((bm->dayt > bm->checkstart) && (sp == bm->which_check)){
 									fprintf(llogfp,"Time %e %s-%d box%d-%d enviro_depend: %d newden after enviro %e as current_enviro: %e min_O2_sp: %e",
 											bm->dayt, FunctGroupArray[sp].groupCode, n, k, ij, enviro_depend, newden[sp][n][k][ij], current_enviro,  min_O2_sp);
 
 								}
+								*/
 
 							}
 						}
