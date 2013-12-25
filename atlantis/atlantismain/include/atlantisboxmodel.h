@@ -3782,6 +3782,7 @@ typedef struct {
 
 	/* Parameters for tiered assessments - for catch-cost-risk analyses */
 	RBCstructure RBCestimation;
+	FILE *rbcFile;
 	/**/
 
 	double highgrade_thresh; /**< High grading catch composition threshold (if age class typically
