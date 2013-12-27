@@ -470,7 +470,7 @@ static void Get_Vert_Diet(MSEBoxModel *bm, double ***preyamt, int ij, int k, dou
 		/** Prey and refuges available **/
 		/* Vertebrate prey */
 		for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
-			if ((FunctGroupArray[prey].speciesParams[flag_id]) == TRUE && (FunctGroupArray[prey].groupAgeType == AGE_STRUCTURED)) {
+			if ((FunctGroupArray[prey].speciesParams[flag_id]) == TRUE && (FunctGroupArray[pred].groupAgeType == AGE_STRUCTURED)) {
 				if(!counted[prey][n]){
 					for(predstage = 0; predstage < FunctGroupArray[pred].numStages; predstage++){
 						if(bm->flag_olddiet){
