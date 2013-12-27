@@ -2882,19 +2882,25 @@ static void Set_spMinMax_Values(MSEBoxModel *bm) {
 
 	/* Get indices to use in movement allocation routines */
 	for (sp = 0; sp < bm->K_num_tot_sp; sp++) {
-		if ((int) FunctGroupArray[sp].speciesParams[flag_id] == TRUE && FunctGroupArray[sp].isVertebrate == TRUE) {
-			/* Remember the indices for smallest and largest sizes of the current fish eaters */
+		if ((int) FunctGroupArray[sp].speciesParams[flag_id] == TRUE) {
+			switch (FunctGroupArray[sp].groupAgeType){
+			case AGE_STRUCTURED:
+				/* Remember the indices for smallest and largest sizes of the current fish eaters */
+				nage = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] - 1);
+				nmat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
+				/* For the vertebrate eaters, set bounds on juvenile and adult size (upper and lower
+				 bounds on structural weight) so can determine which grey groups can fit through
+				 their gapes. */
+				FunctGroupArray[sp].spMinMax[0] = FunctGroupArray[sp].structNTracers[0];
+				FunctGroupArray[sp].spMinMax[1] = FunctGroupArray[sp].structNTracers[nage];
+				FunctGroupArray[sp].spMinMax[2] = FunctGroupArray[sp].structNTracers[nmat];
+				FunctGroupArray[sp].spMinMax[3] = FunctGroupArray[sp].structNTracers[(FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes) - 1];
+				break;
+			case AGE_STRUCTURED_BIOMASS: /* Done a different way, but may refer to totNTracers */
+			case BIOMASS:
+				break;
+			}
 
-			nage = (int) (FunctGroupArray[sp].speciesParams[age_mat_id] - 1);
-			nmat = (int) (FunctGroupArray[sp].speciesParams[age_mat_id]);
-			/* For the vertebrate eaters, set bounds on juvenile and adult size (upper and lower
-			 bounds on structural weight) so can determine which grey groups can fit through
-			 their gapes. */
-
-			FunctGroupArray[sp].spMinMax[0] = FunctGroupArray[sp].structNTracers[0];
-			FunctGroupArray[sp].spMinMax[1] = FunctGroupArray[sp].structNTracers[nage];
-			FunctGroupArray[sp].spMinMax[2] = FunctGroupArray[sp].structNTracers[nmat];
-			FunctGroupArray[sp].spMinMax[3] = FunctGroupArray[sp].structNTracers[(FunctGroupArray[sp].numCohorts * FunctGroupArray[sp].numGeneTypes) - 1];
 		}
 	}
 
