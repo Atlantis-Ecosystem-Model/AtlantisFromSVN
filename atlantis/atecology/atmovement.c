@@ -429,6 +429,7 @@ static double Calculate_Species_Clearance_Rate(MSEBoxModel *bm, FILE *llogfp, in
 static void Get_Vert_Diet(MSEBoxModel *bm, double ***preyamt, int ij, int k, double relk, int prey, FILE *llogfp){
 	int rij, rangeid, n, sn, rn, den, pred, predstage, preystage, spmin, spmax;
 	double preyavail;
+	double upper, lower;
 
 	/* Identify the stock under consideration */
 	int stock_id = Util_Get_Current_Stock_Index(bm, prey, ij, relk);
@@ -470,7 +471,7 @@ static void Get_Vert_Diet(MSEBoxModel *bm, double ***preyamt, int ij, int k, dou
 		/** Prey and refuges available **/
 		/* Vertebrate prey */
 		for (pred = 0; pred < bm->K_num_tot_sp; pred++) {
-			if ((FunctGroupArray[prey].speciesParams[flag_id]) == TRUE && (FunctGroupArray[pred].groupAgeType == AGE_STRUCTURED)) {
+			if (FunctGroupArray[prey].speciesParams[flag_id] == TRUE) {
 				if(!counted[prey][n]){
 					for(predstage = 0; predstage < FunctGroupArray[pred].numStages; predstage++){
 						if(bm->flag_olddiet){
@@ -479,12 +480,17 @@ static void Get_Vert_Diet(MSEBoxModel *bm, double ***preyamt, int ij, int k, dou
 							preyavail = bm->pSPVERTeat[pred][prey][predstage][preystage];
 
 						if (preyavail) {  // So if any predator can get the prey in the mouth store the value
-							spmin = FunctGroupArray[pred].spMinMax[(predstage * 2)];
-							spmax = FunctGroupArray[pred].spMinMax[(predstage * 2 + 1)];
 
-							if ((bm->boxes[ij].tr[k][sn] >= FunctGroupArray[pred].speciesParams[KLP_id] * bm->boxes[ij].tr[k][spmin])
-									&& (bm->boxes[ij].tr[k][sn] <= FunctGroupArray[pred].speciesParams[KUP_id] * bm->boxes[ij].tr[k][spmax])) {
-
+							if (FunctGroupArray[pred].groupAgeType == AGE_STRUCTURED) {
+								spmin = FunctGroupArray[pred].spMinMax[(predstage * 2)];
+								spmax = FunctGroupArray[pred].spMinMax[(predstage * 2 + 1)];
+								upper = FunctGroupArray[pred].speciesParams[KUP_id] * bm->boxes[ij].tr[k][spmax];
+								lower = FunctGroupArray[pred].speciesParams[KLP_id] * bm->boxes[ij].tr[k][spmin];
+							} else {
+								upper = FunctGroupArray[pred].speciesParams[KUP_id] * FunctGroupArray[pred].sn[predstage];
+								lower = FunctGroupArray[pred].speciesParams[KLP_id] * FunctGroupArray[pred].sn[predstage];
+							}
+							if ((bm->boxes[ij].tr[k][sn] >= lower) && (bm->boxes[ij].tr[k][sn] <= upper)) {
 								preyamt[prey][ij][preystage] += (bm->boxes[ij].tr[k][sn] + bm->boxes[ij].tr[k][rn]) * bm->boxes[ij].tr[k][den];
 								counted[prey][n] = 1;
 							}
