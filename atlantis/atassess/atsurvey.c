@@ -1593,7 +1593,7 @@ double Assess_Add_Error(int er_case, double true_val, double a, double v) {
 		ans = step3 * sqrt(v) + true_val * a;
 		break;
 	case lognorm_err: /* Lognormal - note - v/2 is the bias correction term
-	 needed when generating lognorml by exponentiating a standard normal */
+	 needed when generating lognormal by exponentiating a standard normal */
 		step1 = drandom(0.0, 1.0);
 		step2 = drandom(0.0, 1.0);
 		step3 = sqrt(-2.0 * log(step1)) * cos(2.0 * 3.1415926 * step2);
