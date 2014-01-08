@@ -454,7 +454,7 @@ double Coral_Space_Competition(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, FI
 	if(facilitate_space > 1.0)
 		facilitate_space = 1.0;
 
-	ans = mum * (1.0 - compete_space) * facilitate_space;
+	ans = mum * (1.0 - compete_space) * (1.0 + facilitate_space);
 
 	if ((bm->which_check == guild) && (bm->current_box == bm->checkbox)) {
 		fprintf(llogfp,"Time: %e box%d-%d %s-%d ans: %e mum: %e compete_space: %e facilitate_space: %e\n",
