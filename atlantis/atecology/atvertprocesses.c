@@ -1336,8 +1336,8 @@ double Do_Vertebrate_Living(MSEBoxModel *bm, FILE *llogfp, int guildcase, int le
 
 				if(bm->track_atomic_ratio == TRUE){
 					/* Keep track of P ratio in DR and DL */
-					Update_Weighted_Ratios(bm, boxLayerInfo, level_id, RefDetIndex, 0, guildcase, cohort, VprodDRchrt, level_id);
-					Update_Weighted_Ratios(bm, boxLayerInfo, level_id, LabDetIndex, 0, guildcase, cohort, VprodDLchrt, level_id);
+					Update_Weighted_Ratios(bm, boxLayerInfo, wc_id, RefDetIndex, 0, guildcase, cohort, VprodDRchrt, level_id);
+					Update_Weighted_Ratios(bm, boxLayerInfo, wc_id, LabDetIndex, 0, guildcase, cohort, VprodDLchrt, level_id);
 
 					/* P release due to respiration and excretion*/
 					Calculate_Element_Release(bm, boxLayerInfo, guildcase, VreleaseNHchrt, wc_id, level_id);

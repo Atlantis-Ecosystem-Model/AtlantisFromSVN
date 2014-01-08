@@ -317,18 +317,18 @@ void Build_TrName_NameList(MSEBoxModel *bm) {
 					if(FunctGroupArray[fgIndex].numCohorts > 1){
 						for(cohort = 0; cohort < FunctGroupArray[fgIndex].numCohorts; cohort++){
 							sprintf(str, "N_to_P_%s%d", FunctGroupArray[fgIndex].name, cohort + 1);
-							Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[cohort][p_id], 0, FunctGroupArray[fgIndex].diagTol, 0);
+							Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[cohort][p_id], 2, FunctGroupArray[fgIndex].diagTol, 0);
 
 							sprintf(str, "N_to_C_%s%d", FunctGroupArray[fgIndex].name, cohort + 1);
-							Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[cohort][c_id], 0, FunctGroupArray[fgIndex].diagTol, 0);
+							Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[cohort][c_id], 2, FunctGroupArray[fgIndex].diagTol, 0);
 
 						}
 					}else{
 						sprintf(str, "N_to_P_%s", FunctGroupArray[fgIndex].name);
-						Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[0][p_id], 0, FunctGroupArray[fgIndex].diagTol, 0);
+						Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[0][p_id], 2, FunctGroupArray[fgIndex].diagTol, 0);
 
 						sprintf(str, "N_to_C_%s", FunctGroupArray[fgIndex].name);
-						Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[0][c_id], 0, FunctGroupArray[fgIndex].diagTol, 0);
+						Add_Tracer(&trnamelist, index++, str, &FunctGroupArray[fgIndex].addRatioTracers[0][c_id], 2, FunctGroupArray[fgIndex].diagTol, 0);
 					}
 				}
 			}

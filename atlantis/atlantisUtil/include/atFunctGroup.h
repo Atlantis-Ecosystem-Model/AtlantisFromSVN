@@ -189,13 +189,16 @@ typedef struct {
     int SpawnSizeTracer;
 
     /* Additional tracers - only allocated if bm->track_atomic_ratio is TRUE.*/
-    int **addRatioTracers;
-    double **addRatioFluxes;
-    /** Array used to keep track of P:N:C ratios of prey eaten */
-    double **weightedRatio;
-    double ***weightedRatioGlobal;
-    double **totalSum;
-    double ***totalSumGlobal;
+    int **addRatioTracers;		/** The index of the additinal ratio tracers. One tracer per cohort per additional element we are tracking */
+    double **addRatioFluxes;	/** The tracer flux. Allocated one tracer per cohort per additional element we are tracking */
+    double ***addRatioPred;			/** The amount of each element lost due to predation. One value per cohort, element and habitat.*/
+    double ***addRatioPredGained;			/** The amount of each element gained due to predation. One value per cohort, element and habitat.*/
+
+    double ****addRatioPredGlobal;
+    double ****addRatioPredGainedGlobal;
+
+    double **addRatioLost;			/** The amount of each element lost. Only used for primary producers. */
+
 
 
     /** Used in the assessment module - moved here to save memory so we don't allocate huge arrays for groups where

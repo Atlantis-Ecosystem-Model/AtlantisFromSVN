@@ -1113,6 +1113,10 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	/* Assign uptake */
 	FunctGroupArray[sp_id].uptakeNH[0] = uptakeNH * scale_uptake;
 
+	/* Calculate mortality and lysis - do before P and C calcs.*/
+	FunctGroupArray[sp_id].mortality[0] = (mL_sp + mE_sp) * sp_biom + cyst_transfer;
+	FunctGroupArray[sp_id].lysis[0] = FunctGroupArray[sp_id].speciesParams[KLYS_id] * sp_biom / (hN_sp + 0.1);
+
 	if(bm->track_atomic_ratio == TRUE){
 
 		/* Calculate P uptake */
@@ -1120,6 +1124,12 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 
 		/* Now do carbon */
 		uptakeC = Calculate_Carbon_Uptake(bm, sp_id, hN_sp, hI_sp, C, CRatio, sp_biom);
+
+
+		/* Also take into account P and C values lost to mortality and lysis */
+		FunctGroupArray[sp_id].addRatioLost[0][p_id] = PRatio * FunctGroupArray[sp_id].lysis[0];
+		FunctGroupArray[sp_id].addRatioLost[0][c_id] =  CRatio * FunctGroupArray[sp_id].lysis[0];
+
 	}
 
 	if(bm->ecotest > 1){
@@ -1135,9 +1145,7 @@ void Primary_Production(MSEBoxModel *bm, FILE *llogfp, int sp_id, int micro_case
 	*spUptakeP = uptakeP * scale_uptake;
 	*spUptakeC = uptakeC * scale_uptake;
 
-	/* Calculate mortality and lysis */
-	FunctGroupArray[sp_id].mortality[0] = (mL_sp + mE_sp) * sp_biom + cyst_transfer;
-	FunctGroupArray[sp_id].lysis[0] = FunctGroupArray[sp_id].speciesParams[KLYS_id] * sp_biom / (hN_sp + 0.1);
+
 	bm->calcTrackedMort[sp_id][0][0][ongoingM1_id] += (FunctGroupArray[sp_id].mortality[0] * FunctGroupArray[sp_id].speciesParams[Mdt_id]);
 
 	/* For dinoflagellates calculate maximum growth rate possible if nutrients non-limiting */
