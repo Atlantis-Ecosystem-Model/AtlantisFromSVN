@@ -258,7 +258,7 @@ void Ecology_Box_Biology(MSEBoxModel *bm, Box *pBox, double dt, FILE *llogfp) {
 	Box_O2_Depth_Process(bm, pBox);
 
 	/* Get local rugosity */
-	Box_Rugosity(bm, pBox);
+	Box_Rugosity(bm, pBox, llogfp);
 
 	/* Run biological process */
 	Box_Bio_Process(bm, pBox, dt, llogfp);

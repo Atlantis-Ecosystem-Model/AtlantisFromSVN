@@ -632,6 +632,10 @@ static void Read_Physical_Limitation(MSEBoxModel *bm, char *fileName, xmlNodePtr
 	bm->flag_report_water_detritus = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, binary_check, "flag_report_water_detritus");
 	bm->flag_refuge_model = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "flag_refuge_model");
 
+	bm->RugCover_Coefft = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "RugCover_Coefft");
+	bm->RugCover_Const = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "RugCover_Const");
+	bm->RugCover_Cap = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "RugCover_Cap");
+
 	bm->flagmodelpH = (int) Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, integer_check, "flagmodelpH");
 	if(bm->flagmodelpH){
 		bm->pH_surface_depth = Util_XML_Read_Value(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, attributeGroupNode, no_checking, "pH_surface_depth");
@@ -1321,9 +1325,6 @@ static void Read_Habitat_Values(MSEBoxModel *bm, char *fileName, xmlNodePtr pare
 	Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, Acov_ad_id);
 
 	if(bm->flag_adv_habitat) {
-		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RugCover_Coefft_id);
-		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RugCover_Const_id);
-		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RugCover_Cap_id);
 		Util_XML_Read_Species_Param(bm, fileName, attributeGroupNode, RugCover_scalar_id);
 	}
 

@@ -178,9 +178,6 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 			else
 				do_debug = 0;
 
-			if(bm->dayt >= bm->checkstart)
-				do_debug = 1;
-
 			/** Initialisation **/
 			/* Define num_cohorts = FunctGroupArray[species].numCohorts so that when use it as index to call
 			 value from vector have already corrected for the fact index starts at 0 not 1.
@@ -220,6 +217,9 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 
 				/** Spawning **/
 				sp_checkday = (int) (floor(EMBRYO[species].next_spawn));
+
+				if((bm->dayt >= bm->checkstart) && (bm->dayt == sp_checkday))
+					do_debug = 1;
 
 				if (do_debug && (bm->which_check == species))
 					fprintf(llogfp, "overall_checkday: %d, sp_check_day: %d, for sp %s\n", overall_checkday, sp_checkday, FunctGroupArray[species].groupCode);
@@ -302,6 +302,9 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					lostden_zero[ngene] = 0.0;
 				}
 				sp_checkday = EMBRYO[species].next_age;
+
+				if((bm->dayt >= bm->checkstart) && (bm->dayt == sp_checkday))
+					do_debug = 1;
 
 				if (do_debug && (bm->which_check == species)) {
 					fprintf(llogfp, "Time: %e, box%d, %d, %s AgeDay: %d, overall_checkday: %d\n", bm->dayt, bm->current_box, bm->current_layer,
@@ -581,6 +584,9 @@ void Ecology_Init_Spawn_Params(MSEBoxModel *bm, int species, int maxstock_id, in
 	int do_debug = 0;
 
 	if((bm->current_box == bm->checkbox) && (bm->dayt > bm->checkstart) && (bm->which_check == species))
+		do_debug = 1;
+
+	if((bm->dayt > bm->checkstart) && (bm->which_check == species))
 		do_debug = 1;
 
 	not_finished = Util_Alloc_Init_1D_Int(sp_numGeneTypes, 0);
@@ -4125,8 +4131,8 @@ double Get_Habitat_Mediated_Recruit_Scalar(MSEBoxModel *bm, int species, FILE *l
 	int like_coral = 0;
 	double sp_like;
 	double hab_scalar = 1.0;
-	double Rcoefft = FunctGroupArray[species].speciesParams[RugCover_Coefft_id];
-	double Rconst = FunctGroupArray[species].speciesParams[RugCover_Const_id];
+	double Rcoefft = bm->RugCover_Coefft;
+	double Rconst = bm->RugCover_Const;
 
 	if (flag_recruit_habdepend){
 		for(sp = 0; sp < bm->K_num_tot_sp; sp++){

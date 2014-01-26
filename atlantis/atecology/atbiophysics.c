@@ -712,16 +712,22 @@ double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
  *
  *
  */
-void Box_Rugosity(MSEBoxModel *bm, Box *pBox) {
+void Box_Rugosity(MSEBoxModel *bm, Box *pBox, FILE *llogfp) {
 	int ij = 0;
 	double *Y1; /* Pointer to initial variables of a water column cell */
 
 	if (verbose > 1)
-		printf("ORugosity level assessed\n");
+		printf("Rugosity level assessed\n");
 
-	/* Get value of oxygen in the bottom water */
+	if(bm->track_rugosity_arag == FALSE) {
+		if(bm->flag_refuge_model == rugosity_refuge_model)
+			quit("You can't have track_rugosity_arag off (0 in run.prm) while also setting flag_refuge_model to %d\n", rugosity_refuge_model);
+		LocalRugosity = 0.0;
+		return;
+	}
+
+	/* Get rugosity in the bottom water */
 	Y1 = (double*) pBox->tr[ij];
-
 	LocalRugosity = Y1[Rugosity_i];
 
 	return;

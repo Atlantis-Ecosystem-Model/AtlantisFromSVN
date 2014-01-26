@@ -1099,9 +1099,6 @@ xmlNodePtr Create_Species_ParamXML(MSEBoxModel *bm, char *fileName, FILE *inputF
 				case CrecruitB_id:
 				case CrecruitC_id:
 				case rec_HabDepend_id:
-				case RugCover_Coefft_id:
-				case RugCover_Const_id:
-				case RugCover_Cap_id:
 				case RugCover_scalar_id:
 					strcpy(strPtr, varStr);
 					(*strchr(strPtr, '_')) = '\0';

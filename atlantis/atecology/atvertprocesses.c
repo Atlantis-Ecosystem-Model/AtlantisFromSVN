@@ -354,9 +354,6 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 	Kcov_ad = FunctGroupArray[guildcase].speciesParams[Kcov_ad_id];
 	Bcov_ad = FunctGroupArray[guildcase].speciesParams[Bcov_ad_id];
 	Acov_ad = FunctGroupArray[guildcase].speciesParams[Acov_ad_id];
-	Rcoefft = FunctGroupArray[guildcase].speciesParams[RugCover_Coefft_id];
-	Rconst = FunctGroupArray[guildcase].speciesParams[RugCover_Const_id];
-	Rcap = FunctGroupArray[guildcase].speciesParams[RugCover_Cap_id];
 	Rscalar = FunctGroupArray[guildcase].speciesParams[RugCover_scalar_id];
 	sp_num_biogen_hab_ad = FunctGroupArray[guildcase].speciesParams[K_num_biogen_habad_id];
 	sp_num_biogen_hab_juv = FunctGroupArray[guildcase].speciesParams[K_num_biogen_habjuv_id];
@@ -439,8 +436,18 @@ void Vertebrate_Assess_Enviro(MSEBoxModel *bm, int guildcase, int boxin, double 
 				break;
 			case rugosity_refuge_model:
 				if(like_coral) {
+					Rcoefft = bm->RugCover_Coefft;
+					Rconst = bm->RugCover_Const;
+					Rcap = bm->RugCover_Cap;
+
 					step1 = Rcoefft * log(LocalRugosity) + Rconst;
 					bm->refuge_status[guildcase][boxin][stage] = min(Rcap, Rscalar / step1);
+					if(bm->refuge_status[guildcase][boxin][stage] < 0.0)
+						bm->refuge_status[guildcase][boxin][stage] = 0.0;
+
+					//fprintf(llogfp,"Time: %e %s-%d in box %d refuge_status: %e Rcap: %e Rscalar: %e step1: %e Rcoefft: %e LocalRugosity: %e Rconst: %e\n",
+					//		bm->dayt, FunctGroupArray[guildcase].groupCode, stage, boxin, bm->refuge_status[guildcase][boxin][stage], Rcap, Rscalar, step1, Rcoefft, LocalRugosity, Rconst);
+
 				} else {
 					// TODO: If still habitat dependent but not coral loving use a different habitat dependency function here
 				}
