@@ -224,9 +224,7 @@ void transportBM(MSEBoxModel *bm, double ***newwc, FILE *llogfp) {
 						/* Add water to destination cell and subtract from source cell */
 						if ((bb >= bm->nbox) || (kk >= bm->wcnz)) {
 							/* This destination cell doesn't exist - log an error and continue */
-							fprintf(
-									llogfp,
-									"WARNING - trying to advect water (amt: %e) to nonexistent box-layer combination (%d, %d) from box-layer (%d, %d) at time: %e (TofY: %d)\n",
+							fprintf(llogfp,"WARNING - trying to advect water (amt: %e) to nonexistent box-layer combination (%d, %d) from box-layer (%d, %d) at time: %e (TofY: %d)\n",
 									exchange_amt, bb, kk, b, k, bm->dayt, bm->TofY);
 						} else {
 							dvol[bb][kk] += e;

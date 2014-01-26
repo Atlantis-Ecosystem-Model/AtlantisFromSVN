@@ -414,9 +414,6 @@ void Util_Setup_Species_Param_Strings(MSEBoxModel *bm) {
 	sprintf(paramStrings[CrecruitB_id], "%s", "_CrecruitB");
 	sprintf(paramStrings[CrecruitC_id], "%s", "_CrecruitC");
 	sprintf(paramStrings[rec_HabDepend_id], "%s", "rec_HabDepend");
-	sprintf(paramStrings[RugCover_Coefft_id], "%s", "_RugCover_Coefft");
-	sprintf(paramStrings[RugCover_Const_id], "%s", "_RugCover_Const");
-	sprintf(paramStrings[RugCover_Cap_id], "%s", "_RugCover_Cap");
 	sprintf(paramStrings[RugCover_scalar_id], "%s", "_RugCover_scalar");
 
 	sprintf(cohortParamStrings[rugosity_inc_id], "%s", "_rugosity_inc");

@@ -103,9 +103,6 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_KCOV_AD", Kcov_ad_id, "^Kcov_ad_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_BCOV_AD", Bcov_ad_id, "^Bcov_ad_", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_ACOV_AD", Acov_ad_id, "^Acov_ad_", no_checking, 1.0, SP_VERTS },
-		{ "FLAG_RUG_COVER", RugCover_Coefft_id, "RugCover_Coefft$", no_checking, 1.0, SP_VERTS },
-		{ "FLAG_RUG_CONST", RugCover_Const_id, "RugCover_Const$", no_checking, 1.0, SP_VERTS },
-		{ "FLAG_RUG_CAP", RugCover_Cap_id, "RugCover_Cap$", no_checking, 1.0, SP_VERTS },
 		{ "FLAG_RUG_SCALAR", RugCover_scalar_id, "RugCover_scalar$", no_checking, 1.0, SP_VERTS },
 
 		/** Recruitment paramters */

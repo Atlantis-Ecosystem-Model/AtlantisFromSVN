@@ -996,6 +996,14 @@ void Ecology_Init(MSEBoxModel *bm, FILE *llogfp) {
 		}
 	}
 
+	/* Initialise refuge_status */
+	for (sp = 0; sp < bm->K_num_tot_sp; sp++){
+		for (b = 0; b < bm->nbox; b++) {
+			Box_Rugosity(bm, &bm->boxes[b], llogfp);
+			Vertebrate_Assess_Enviro(bm, sp, b, bm->coveramt, bm->boxes[b].botz, llogfp);
+		}
+	}
+
 	return;
 }
 

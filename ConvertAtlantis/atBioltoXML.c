@@ -1766,6 +1766,15 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "None");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Original");
 	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Rugosity related");
+	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, no_checking, "flag_refuge_model", &bm->flag_refuge_model);
+	if(bm->flag_refuge_model == rugosity_refuge_model)
+		bm->flag_adv_habitat = 1;
+	else
+		bm->flag_adv_habitat = 0;
+
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "RugCover_Coefft", "Rugosity cover coefficient", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "RugCover_Const", "Rugosity cover constant", "", XML_TYPE_BOOLEAN,"0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "RugCover_Cap", "Rugosity cover cap", "", XML_TYPE_BOOLEAN,"0");
 
 	if(bm->flagmodelpH){
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_surface_depth", "Depth of surface layer", "m", XML_TYPE_FLOAT,"200");
@@ -1797,8 +1806,6 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Ksmother_coefft", "Sediment smothering coefficient", "", XML_TYPE_FLOAT,"0");
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "Ksmother_const", "Sediment smothering constant", "", XML_TYPE_FLOAT,"0");
 	}
-
-
 
 }
 
@@ -2284,9 +2291,6 @@ void createHabitatXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr doc, 
 			"", XML_TYPE_BOOLEANARRAY, bm->K_num_cover_types, TRUE, InitHabitatXML, HabitatXMLFunction);
 
 	if(bm->flag_adv_habitat) {
-		Create_Species_ParamXML(bm, fileName, fp, groupingNode, RugCover_Coefft_id, "Rugosity based habitat dependency coefficient", "", XML_TYPE_FLOAT, "");
-		Create_Species_ParamXML(bm, fileName, fp, groupingNode, RugCover_Const_id, "Rugosity based habitat dependency constant", "", XML_TYPE_FLOAT, "");
-		Create_Species_ParamXML(bm, fileName, fp, groupingNode, RugCover_Cap_id, "Rugosity based habitat dependency cap", "", XML_TYPE_FLOAT, "");
 		Create_Species_ParamXML(bm, fileName, fp, groupingNode, RugCover_scalar_id, "Rugosity based habitat dependency scalar", "", XML_TYPE_FLOAT, "");
 	}
 
