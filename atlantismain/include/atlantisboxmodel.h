@@ -1659,9 +1659,6 @@ typedef enum {
 	CrecruitB_id,
 	CrecruitC_id,
 	rec_HabDepend_id,
-	RugCover_Coefft_id,
-	RugCover_Const_id,
-	RugCover_Cap_id,
 	RugCover_scalar_id,
 	tot_prms
 
@@ -3422,6 +3419,11 @@ typedef struct {
 	int UseHardFeedingWindow; /**< Whether using heaviside step function for feeding or smoother curves */
 
 	int external_mortality;	/* Do we have some external mortality pressure - if so print out to mortality files */
+
+	/** Rugosity related parameters */
+	int RugCover_Coefft;
+	int RugCover_Const;
+	int RugCover_Cap;
 
 	/** Evolution related information */
 	int flag_do_evolution;  /**< Whether doing full evolution with shifting genotype etc (1) or just allowing for multiple growth morphs (0) */
