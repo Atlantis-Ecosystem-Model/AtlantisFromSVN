@@ -16,6 +16,10 @@ if CLAM_LINK_ENABLED
 SUBDIRS += atCLAMLink
 endif
 
+if SS3_LINK_ENABLED
+SUBDIRS += atSS3Link
+endif
+
 SUBDIRS += atlantismain
 
 
