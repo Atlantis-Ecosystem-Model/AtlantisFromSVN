@@ -53,6 +53,14 @@ atlantisDem_INCLUDES += -I$(top_srcdir)/atCLAMLink/include
 atlantisDem_DEPENDENCIES +=  $(top_srcdir)/atCLAMLink/libatCLAMLink.a
 endif
 
+
+if SS3_LINK_ENABLED
+LIBDIRS += -L$(top_srcdir)/atSS3Link
+atlantisDem_LDADD += -latSS3Link 
+atlantisDem_INCLUDES += -I$(top_srcdir)/atSS3Link/include
+atlantisDem_DEPENDENCIES +=  $(top_srcdir)/atSS3Link/libatSS3Link.a
+endif
+
 library_includedir=$(includedir)/$(PACKAGE_NAME)-$(PACKAGE_VERSION)/$(PACKAGE_NAME)
 library_include_HEADERS = include/atlantisboxmodel.h
 
