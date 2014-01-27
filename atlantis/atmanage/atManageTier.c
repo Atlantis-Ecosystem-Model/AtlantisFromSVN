@@ -15,6 +15,10 @@
 #include "atManage.h"
 #include "atHarvestLib.h"
 
+#ifdef SS3_LINK_ENABLED
+#include "atSS3LinkLib.h"
+#endif
+
 /* Prototypes */
 void Evaluation(MSEBoxModel *bm, int species, int sim, int year, FILE *llogfp, FILE *fid);
 void getF20_40_48(MSEBoxModel *bm, int species, double *agesel, double *wt, double *mat, double natM, double hsteep, FILE *llogfp);
@@ -36,7 +40,7 @@ void WriteResults(MSEBoxModel *bm, int species, int region, int sim, int year, F
 void YPR(MSEBoxModel *bm, int species, double fval, double natM, double *spbpr, double *wt, double *mat, double *sel, FILE *llogfp);
 
 // TODO replace this
-void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp);
+//void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp);
 void downhill_simplex(double **simplex, double *func, int npar, double ftol,
 		double(*fp)(MSEBoxModel *bm, int species, double *xpar, FILE *llogfp), int *iter, BOOL *ok);
 
@@ -324,12 +328,6 @@ void DoTierAssessment(MSEBoxModel *bm, int species, int year, int isim, FILE *ll
 		break;
 
 	}
-
-
-	CHECK ALL ALLOC MEMORY FREED
-	FINISH COMPILE
-
-
 
 
 	// now calculate TAC from RBC
@@ -2298,14 +2296,14 @@ double xnorm(double mean, double sigg, int *iiseed)
 	return xn;
 
 }
-
-//******************************************************************************
-// Place holder for routine I think Bec has written
-//******************************************************************************
-void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp){
-
-	// TODO point to correct routine
-}
+//
+////******************************************************************************
+//// Place holder for routine I think Bec has written
+////******************************************************************************
+//void WriteSSFiles(MSEBoxModel *bm, int species, int year, FILE *llogfp){
+//
+//	// TODO point to correct routine
+//}
 
 //******************************************************************************
 // Place holder for routine I think Sally has code for
