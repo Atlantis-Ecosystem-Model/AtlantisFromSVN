@@ -143,6 +143,16 @@ AC_ARG_ENABLE(clamlink,
 esac],[clamlink=false])
 AM_CONDITIONAL(CLAM_LINK_ENABLED, test x$clamlink = xtrue)
 
+
+AC_ARG_ENABLE(ss3link,
+[  --enable-ss3link   Turn on linkage with SS3],
+[case "${enableval}" in
+  yes) ss3link=true ;;
+  no)  ss3link=false ;;
+  *) AC_MSG_ERROR(bad value ${enableval} for --enable-ss3link) ;
+esac],[ss3link=false])
+AM_CONDITIONAL(SS3_LINK_ENABLED, test x$ss3link = xtrue)
+
 # Checks for header files.
 AC_HEADER_STDC
 AC_CHECK_HEADERS([float.h malloc.h netinet/in.h stddef.h stdlib.h string.h sys/socket.h unistd.h values.h wchar.h])
@@ -176,10 +186,11 @@ AC_CONFIG_FILES([Makefile
              ateconomic/Makefile
              atlantisUtil/Makefile
              atlantismain/Makefile 
-             atlantismain/atlantisNew.pc
+             atlantismain/atlantisDem.pc
              atlink/Makefile
              atbrokerlink/Makefile
-             atCLAMLink/Makefile                
+             atCLAMLink/Makefile    
+             atSS3Link/Makefile                            
              atmanage/Makefile
              atharvest/Makefile
              atimplementation/Makefile
