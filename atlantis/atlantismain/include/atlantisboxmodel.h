@@ -2156,7 +2156,7 @@ typedef enum {
 	SigmaTAC_id,        // over-dispersion in TAC allocation
 	AssessFail_id,      // flag if assessment fails
 	Hsteep_id,	     // recruitment steepness
-	Agesel_Pattern,  // age selectivity pattern (for SS control file)
+	Agesel_Pattern_id,  // age selectivity pattern (for SS control file)
 	AgeSel25_id,     // age at 25%  selectivity
 	AgeSel50_id,     // age at 50%  selectivity
 	AgeSel95_id,     // age at 95 % selectivity
@@ -2193,7 +2193,10 @@ typedef enum {
 	Regime_year_id,    // start year for regime shift
 	RecDevMinYr_id,    // first year of rec devs
 	RecDevMaxYr_id,    // last year of rec devs
-	RecDevFlag_id      // flag indicating whether historic rec devs read in (1) or not (0)
+	RecDevFlag_id,      // flag indicating whether historic rec devs read in (1) or not (0)
+	NumFisheries_id,
+
+	num_rbc_species_params_id
 
 } RBC_SPECIES_PARAMS;
 
@@ -2388,6 +2391,8 @@ typedef struct {
 	double Tier1_cv;  /* CV to use on true depletion if not using SS */
 
 	int RetDirect;    /* =1 if retention at length read directly, else 0 - TODO: does this need to be a species level parameter? */
+
+	int DiscType;
 
 } RBCstructure;
 
