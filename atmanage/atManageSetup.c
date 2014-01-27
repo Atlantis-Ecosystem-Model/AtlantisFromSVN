@@ -267,6 +267,9 @@
 #include "atManagePrivate.h"
 #include <convertXML.h>
 #include "atHarvestLib.h"
+#ifdef SS3_LINK_ENABLED
+#include "atSS3LinkLib.h"
+#endif
 
 static int Init_Manage_Flags(MSEBoxModel *bm, FILE *llogfp);
 static void Allocate_Arrays_Pre_Load(MSEBoxModel *bm);
@@ -304,6 +307,11 @@ void Manage_Init(MSEBoxModel *bm, FILE *llogfp) {
 	bm->flagimposeglobal = 0;
 
 	printf("Initialise management\n");
+
+//	Tier_Assessment_Setup(bm);
+//	SS3Link_Init(bm);
+//	WriteSSFiles(bm, 2, 2008, bm->logFile);
+
 
 //	/* Init arrays */
 //	Allocate_Arrays_Pre_Load(bm);
@@ -1252,6 +1260,8 @@ void Manage_Free(MSEBoxModel *bm) {
 
 		return;
 	}
+
+	//Tier_Assessment_Free(bm);
 
 	i_free1d(bm->reg_season);
 	free1d(bm->TotCumRecCatch);
