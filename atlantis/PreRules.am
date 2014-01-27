@@ -46,3 +46,7 @@ endif
 if CLAM_LINK_ENABLED
 AM_CFLAGS += -D CLAM_LINK_ENABLED -I$(top_srcdir)/atCLAMLink/include
 endif
+
+if SS3_LINK_ENABLED
+AM_CFLAGS += -D SS3_LINK_ENABLED -I$(top_srcdir)/atSS3Link/include
+endif
