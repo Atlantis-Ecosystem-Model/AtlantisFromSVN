@@ -532,6 +532,11 @@ typedef enum  {
 #define orig_refuge_model 1
 #define rugosity_refuge_model 2
 
+/* Rugosity model type */
+#define no_rugosity 0
+#define mechanistic_rugosity 1
+#define blackwood_rugosity 2
+
 /* Movement ids */
 #define no_ddepend_id 0
 #define step_ddepend_id 1
@@ -3319,6 +3324,7 @@ typedef struct {
 	int flagrandom; /**< Flag indicating whether or not have small non-zero random fluctuation in
 	 dates of recruitment and migration */
 	int track_rugosity_arag; /**< Flag indicating wheher need rugosity or aragonite saturation related information */
+	int track_pH; /**< A flag to indicate that need a pH variable even if not reading it in from data file */
 
 	int K_num_bed_types; /**< Total number of seabed types in the model */
 	int K_num_cover_types; /**< Total number of benthic habitat (cover) types in the model */
@@ -3416,6 +3422,7 @@ typedef struct {
 
 	int flag_refuge_model; /**< Flag indicating refugia model being used - 0 = none, 1 = original, 2 = rugosity related */
 	int flag_adv_habitat; /**< Flag indicating whether using advanced habitat model with rugosity */
+	int flag_rugosity_model; /**< Which rugosity model to track */
 	int flag_macro_model; /**< FLag indicates which macrophyte model to use */
 	int flagOverwinter; /**< Flag whether have overwintering zooplankton or not */
 	int flag_fine_ontogenetic_diets; /**< Flag whether want finely detailed onotgenetic diets or not */

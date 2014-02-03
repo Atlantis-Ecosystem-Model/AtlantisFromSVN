@@ -326,7 +326,7 @@ SpeciesParamStruct speciesParamStructArray[tot_prms] =
 		{ "FLAG_CORAL_COMPETE", coral_compete_id, "_coral_compete$", no_checking, 1.0, SP_MACROPHYTE },
 
 		/** Rugosity related - from corals and their predators */
-		{ "FLAG_RUG_ERODE", rug_erode_id, "_rug_erode$", no_checking, 1.0, SP_CORAL },
+		{ "FLAG_RUG_ERODE", rug_erode_id, "_rug_erode$", no_checking, 86400.0, SP_CORAL },
 		{ "FLAG_RUG_ERODE", rugFeedScalar_id, "_rugFeedScalar$", no_checking, 1.0, SP_PREDATOR },
 
 		/** Fishery parameters - these are read in from harvest.xml file */

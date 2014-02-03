@@ -683,6 +683,9 @@ double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 		step1 = K1 * K0 * pCO2;
 		step2 = K1 * K2 * K0 * pCO2;
 		ans_pH = -log10((step1 + sqrt(step1 * step1 + 8.0 * alk * step2)) / (2 * alk));
+
+		//fprintf(llogfp, "Time: %e box%d-%d pH: %e CO2: %e\n", bm->dayt, bm->current_box, bm->current_layer, ans_pH, read_pCO2);
+
 	} else {
 		/* Read from file with salinity and temperature */
 		ans_pH = Y1[pH_i];
@@ -700,6 +703,9 @@ double pH_At_Depth(MSEBoxModel *bm, Box *pBox, double dayt, int numwclayer, doub
 		ans_arag_sat = log10(bm->Kca_const * ans_carbonate / bm->K_Ks);  //As assume calcium concentration static and only carbonate shifts with acidification
 		current_ARAG = ans_arag_sat;
 		Y1[AragoniteSat_i] = current_ARAG;
+
+		//fprintf(llogfp, "Time: %e box%d-%d current_ARAG: %e\n", bm->dayt, bm->current_box, bm->current_layer, current_ARAG);
+
 		break;
 	}
 
