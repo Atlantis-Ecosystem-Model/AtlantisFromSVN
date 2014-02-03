@@ -1772,6 +1772,12 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	else
 		bm->flag_adv_habitat = 0;
 
+	node = Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_rugosity_model", "Flag indicating which rugosity model to use", "", XML_TYPE_BOOLEAN,"0");
+	lookupNode = Util_XML_Create_Lookup_Node(node);
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "0", "None");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "1", "Mechanistic");
+	Util_XML_Create_Lookup_Value_Node(lookupNode, "2", "Blackwood empirical relationship");
+
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "RugCover_Coefft", "Rugosity cover coefficient", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "RugCover_Const", "Rugosity cover constant", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "RugCover_Cap", "Rugosity cover cap", "", XML_TYPE_BOOLEAN,"0");
@@ -1950,16 +1956,16 @@ void createPhysicalChemicalXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDoc
 				"Differential scaling with depth (must be as many entries as number of water column layers * number of changes)", "", XML_TYPE_FLOATARRAY);
 	}
 
-	if(bm->use_pHfiles == TRUE){
+	if(bm->track_pH == TRUE){
 		childGoupingNode = Util_XML_Create_Node(ATLANTIS_ATTRIBUTE_SUB_GROUP, groupingNode, "pH_Effects", "pH effects", "", "");
-		Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "PHchange_max_num", "Number of changes in average base pH", "", XML_TYPE_INTEGER, "1");
-		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "PHchange_start",
-				"Day changes in base pH begins (must have same number of entries as given by PHchange_max_num)", "", XML_TYPE_FLOATARRAY);
-		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "PHchange_period",
-				"Period of time changes in base pH take (must have same number of entries as given by PHchange_max_num)", "", XML_TYPE_FLOATARRAY);
-		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "PHchange_mult",
-				"Scale of change in base pH (must have same number of entries as given by PHchange_max_num)", "", XML_TYPE_FLOATARRAY);
-		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "vertPHchange_mult",
+		Util_XML_Parse_Create_Node(fp, fileName, childGoupingNode, "pHchange_max_num", "Number of changes in average base pH", "", XML_TYPE_INTEGER, "1");
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "pHchange_start",
+				"Day changes in base pH begins (must have same number of entries as given by pHchange_max_num)", "", XML_TYPE_FLOATARRAY);
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "pHchange_period",
+				"Period of time changes in base pH take (must have same number of entries as given by pHchange_max_num)", "", XML_TYPE_FLOATARRAY);
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "pHchange_mult",
+				"Scale of change in base pH (must have same number of entries as given by pHchange_max_num)", "", XML_TYPE_FLOATARRAY);
+		Util_XML_Create_Node_Next_Line(fp, fileName, childGoupingNode, "vertpHchange_mult",
 				"Differential scaling with depth (must be as many entries as number of water column layers * number of changes)", "", XML_TYPE_FLOATARRAY);
 	}
 }

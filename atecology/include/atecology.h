@@ -386,6 +386,7 @@ void Write_Evolution(FILE *fid, MSEBoxModel *bm);
 
 /* Coral related routines */
 void Box_Rugosity(MSEBoxModel *bm, Box *pBox, FILE *llogfp);
+void BoundRugosity(MSEBoxModel *bm, double *tracerArray);
 void Calculate_Rugosity(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int guild, int cohort, FILE *llogfp);
 void Coral_Consumer_Activities(MSEBoxModel *bm, HABITAT_TYPES habitatType, FILE *llogfp, int guild, int cohort, double SP, double SPmax, double IRR,
 		double area_hab, double E_SP, double EDL_SP, double EDR_SP, double bact_DL, double bact_DR, double sedbact_DL, double sedbact_DR,

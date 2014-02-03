@@ -2511,8 +2511,8 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 							totsum[i] += bm->tempPopRatio[i][sp][cohort][k];
 
 							if(do_debug){
-								fprintf(llogfp,"Time: %e step 1 %s-%d stock %d classize: %d tempPopRatio: %e (recVERTpopratio: %e) totsum %e\n",
-										bm->dayt, FunctGroupArray[sp].groupCode, cohort, i, k, bm->tempPopRatio[i][sp][cohort][k], recVERTpopratio[i][sp][cohort][k], totsum[i]);
+								fprintf(llogfp,"Time: %e step 1 %s-%d stock %d classize: %d tempPopRatio: %e (recVERTpopratio: %e) totsum %e allgone: %d\n",
+										bm->dayt, FunctGroupArray[sp].groupCode, cohort, i, k, bm->tempPopRatio[i][sp][cohort][k], recVERTpopratio[i][sp][cohort][k], totsum[i], FunctGroupArray[sp].allgone[cohort]);
 							}
 
 						}
@@ -2567,6 +2567,14 @@ void Update_Age_Distrib(MSEBoxModel *bm, int sp, int stock_id, int sp_ddepend_mo
 										bm->dayt, FunctGroupArray[sp].groupCode, cohort, i, k, bm->tempPopRatio[i][sp][cohort][k], totksum[i]);
 							}
 
+						}
+
+						if (!totksum[i]){
+							totksum[i] = small_num;
+							if(!FunctGroupArray[sp].allgone[cohort]){
+								warn("%s-%d had totsum = 0\n", FunctGroupArray[sp].groupCode, cohort);
+								fprintf(llogfp,"time: %e %s-%d stock %d had totsum = 0\n", bm->dayt, FunctGroupArray[sp].groupCode, cohort, i);
+							}
 						}
 
 						if (totksum[i] != 1) {

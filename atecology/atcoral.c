@@ -396,17 +396,57 @@ void Calculate_Rugosity(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int guild
 	double rate_rug_growth = FunctGroupArray[guild].cohortSpeciesParams[cohort][rugosity_inc_id];
 
 	if (!bm->current_layer) {
-		// Rugosity increase due to growth, related to size-based cohort so get greater increase of rugosity due to growth of largest (height wise) coral stages
-		rug_growth = FunctGroupArray[guild].growth[cohort] * rate_rug_growth;
+		if( bm->flag_rugosity_model == mechanistic_rugosity ){
+			rate_rug_growth *= 86400.0;
+			// Note that the 86400.0 is used here as the rug_growth_rate is s-1 but growth rate is too so was getting s-2 in effect - TODO: May need some more thought
 
-		// Erosion by cryptic species (just related to area of coral cover) + any due to direct consumption
-		rug_erode = bm->boxes[bm->current_box].area * CORALREEF[guild].PropUnBleached[cohort][bm->current_box] * FunctGroupArray[guild].speciesParams[rug_erode_id] + CORALREEF[guild].RugosityEaten[cohort][bm->current_box];
+			// Rugosity increase due to growth, related to size-based cohort so get greater increase of rugosity due to growth of largest (height wise) coral stages
+			rug_growth = FunctGroupArray[guild].growth[cohort] * rate_rug_growth;
+
+			// Erosion by cryptic species (just related to area of coral cover) + any due to direct consumption
+			rug_erode = CORALREEF[guild].PropUnBleached[cohort][bm->current_box] * FunctGroupArray[guild].speciesParams[rug_erode_id] + CORALREEF[guild].RugosityEaten[cohort][bm->current_box];
+
+		} else if ( bm->flag_rugosity_model == blackwood_rugosity ) {
+			// Model details from Blackwood et al 2011
+
+			// Rugosity increase
+			rug_growth = rate_rug_growth * CORALREEF[guild].PropUnBleached[cohort][bm->current_box] * (3.0 - LocalRugosity);
+
+		    // Erosion by cryptic species (just related to area of coral cover) + any due to direct consumption
+			rug_erode =  FunctGroupArray[guild].speciesParams[rug_erode_id] * (1.0 - CORALREEF[guild].PropUnBleached[cohort][bm->current_box]) * (LocalRugosity - 1.0);
+
+		} else {
+			quit("There is no such setting (%d) for flag_rugosity_model - if you are using rugosity you either need to use a mechanistic approach (1) or Blackwood's model (2)");
+		}
 
 		boxLayerInfo->localWCFlux[Rugosity_i] += (rug_growth - rug_erode);
+
+		/*
+		fprintf(llogfp, "Time %e box%d-%d rugosity: %e rug_growth: %e rug_erode: %e\n", bm->dayt, bm->current_box, bm->current_layer,
+				boxLayerInfo->localWCFlux[Rugosity_i], rug_growth, rug_erode);
+		fprintf(llogfp, "Time %e box%d-%d growth: %e rate_rug_growth: %e rug_erode: %e, rug_eaten: %e, propbleached: %e erode_param: %e\n", bm->dayt, bm->current_box, bm->current_layer,
+				FunctGroupArray[guild].growth[cohort], rate_rug_growth,
+				CORALREEF[guild].PropUnBleached[cohort][bm->current_box] * FunctGroupArray[guild].speciesParams[rug_erode_id],
+				CORALREEF[guild].RugosityEaten[cohort][bm->current_box], CORALREEF[guild].PropUnBleached[cohort][bm->current_box], FunctGroupArray[guild].speciesParams[rug_erode_id]);
+		*/
 	}
 
 	return;
 
+}
+
+/**
+ *	\brief Bound rugosity between 1 (flat) and 3 (highly branched - like branching coral)
+ *
+ */
+void BoundRugosity(MSEBoxModel *bm, double *tracerArray) {
+
+	if (tracerArray[Rugosity_i] < 1.0)
+		tracerArray[Rugosity_i] = 1.0;
+	if (tracerArray[Rugosity_i] > 3.0)
+		tracerArray[Rugosity_i] = 3.0;
+
+	return;
 }
 
 /**

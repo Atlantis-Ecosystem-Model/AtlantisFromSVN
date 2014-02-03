@@ -861,6 +861,12 @@ static void Integrate_Tracer_Variables(MSEBoxModel *bm, double *tracerArray, dou
 		}
 		**/
 	}
+
+	// If appropriate make sure Rugosity hasn't exploded
+	if(bm->track_rugosity_arag == TRUE){
+		BoundRugosity(bm, tracerArray);
+	}
+
 }
 /**
  *	\brief Set the localWCTracers and tracerFlux values.
