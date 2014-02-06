@@ -1756,6 +1756,9 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_macro_model", "Flag indicates which macrophyte model to use", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_macro_model", &bm->flag_macro_model);
+
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_benthos_sediment_link", "Flag indicates whether growth of benthos is linked to the proportional cover of specific kinds of sediment", "", XML_TYPE_BOOLEAN,"0");
+
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "flag_fine_ontogenetic_diets", "Flag indicates whether fine scale ontogenetic diets are required (1) or not (0)", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Get_Value_Integer(fileName, ATLANTIS_ATTRIBUTE, bm->ecotest, 1, groupingNode, binary_check, "flag_fine_ontogenetic_diets", &bm->flag_fine_ontogenetic_diets);
 
@@ -1781,6 +1784,9 @@ void createPhysicalLimXML(MSEBoxModel *bm, FILE *fp, char *fileName, xmlDocPtr d
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "RugCover_Coefft", "Rugosity cover coefficient", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "RugCover_Const", "Rugosity cover constant", "", XML_TYPE_BOOLEAN,"0");
 	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "RugCover_Cap", "Rugosity cover cap", "", XML_TYPE_BOOLEAN,"0");
+
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "min_rugosity", "Minimum rugosity", "", XML_TYPE_FLOAT,"0");
+	Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "max_rugosity", "Maximum rugosity", "", XML_TYPE_FLOAT,"0");
 
 	if(bm->flagmodelpH){
 		Util_XML_Parse_Create_Node(fp, fileName, groupingNode, "pH_surface_depth", "Depth of surface layer", "m", XML_TYPE_FLOAT,"200");
