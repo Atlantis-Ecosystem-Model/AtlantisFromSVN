@@ -3314,6 +3314,7 @@ typedef struct {
 	 or simply pass individuals */
 
 	int flag_macro_model; /**< FLag indicates which macrophyte model to use */
+	int flag_benthos_sediment_link;  /**<Flag indicates whether growth of benthos is linked to the proportional cover of specific kinds of sediment */
 	int flagOverwinter; /**< Flag whether have overwintering zooplankton or not */
 	int flag_olddiet;
 	int flag_fine_ontogenetic_diets; /**< Flag whether want finely detailed onotgenetic diets or not */

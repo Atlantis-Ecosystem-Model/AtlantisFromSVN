@@ -617,7 +617,7 @@ int Phytoplankton_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatTy
  *
  */
 int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	double DL = 0.0, DR = 0.0, mat_pcnt = 0.0, avail_fishfood = 0.0;
+	double DL = 0.0, DR = 0.0, mat_pcnt = 0.0, avail_fishfood = 0.0, area_hab = 1.0, realised_mum = 0.0;
 	double initialBiomass = 0;
 	int feed_while_spawn = 1, preyID, sp, hab;
 	int addGrazeInfo = FALSE;
@@ -683,15 +683,16 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 			addGrazeInfo = TRUE;
 	}
 
-	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) == TRUE && (int) (FunctGroupArray[guild].speciesParams[active_id]) == TRUE) {
+	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) && (current_depth <= (-1
+			* FunctGroupArray[guild].speciesParams[mindepth_id]) && current_depth >= (-1 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
 
 		if (FunctGroupArray[guild].speciesParams[flag_lim_id] && habitatType == SED)
-			eatBiomass
-					= max(small_num, initialBiomass * (1.0 - initialBiomass / (FunctGroupArray[guild].speciesParams[max_id] * (area_flat + area_soft) + small_num)));
+			eatBiomass = max(small_num, initialBiomass * (1.0 - initialBiomass / (FunctGroupArray[guild].speciesParams[max_id] * (area_flat + area_soft) + small_num)));
 		else
 			eatBiomass = initialBiomass;
 
-		/* All other feeding regimes */
+		/* All other feeding regimes, plus find available habitat */
+		area_hab = 1.0;
 		switch (habitatType) {
 		case WC:
 			/* Do nothing */
@@ -701,9 +702,11 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 			/* Availability of sediment fauna */
 			BB_scale = calculateBBScale(bm, llogfp, guild, boxLayerInfo);
 			PB_scale = 0;
+			area_hab = Get_Species_Area_Hab(bm, guild, 0);
 			break;
 
 		case EPIFAUNA:
+			area_hab = Get_Species_Area_Hab(bm, guild, 0);
 
 			//sDLscale = min(1,k_refsDL/(DLsed+small_num));
 
@@ -751,8 +754,13 @@ int Invert_Consumers_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habita
 		PREYinfo[availfish_id][wc_id] = avail_fishfood;
 		PREYinfo[availcatch_id][wc_id] = 0;
 
+		/* If scaling growth by available habitat - do so now */
+		realised_mum = FunctGroupArray[guild].mum[cohort];
+		if(bm->flag_benthos_sediment_link)
+			realised_mum *= area_hab;
+
 		Eat(bm, llogfp, (int) FunctGroupArray[guild].speciesParams[predcase_id], guild, cohort, eatBiomass, FunctGroupArray[guild].SP_C[cohort]
-				* hO_SP, FunctGroupArray[guild].mum[cohort], FunctGroupArray[guild].speciesParams[KL_id],
+				* hO_SP, realised_mum, FunctGroupArray[guild].speciesParams[KL_id],
 				FunctGroupArray[guild].speciesParams[KU_id], FunctGroupArray[guild].speciesParams[vl_id], FunctGroupArray[guild].speciesParams[ht_id],
 				FunctGroupArray[guild].speciesParams[E1_id], E2_sp, FunctGroupArray[guild].speciesParams[E3_id], FunctGroupArray[guild].speciesParams[E4_id],
 				feed_while_spawn, spawn_now, mat_pcnt, PREYinfo, GRAZEinfo);
@@ -884,7 +892,8 @@ int Dinoflag_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, i
 	double biomass_correction = 0.0;
 	double PRatio, P, CRatio, C, growth_scalar;
 
-	if ((int) (FunctGroupArray[guild].speciesParams[flag_id])) {
+	if ((int) (FunctGroupArray[guild].speciesParams[flag_id])  && (current_depth <= (-1
+			* FunctGroupArray[guild].speciesParams[mindepth_id]) && current_depth >= (-1 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
 
 		tracerArray = getTracerArray(boxLayerInfo, habitatType);
 		initialBiomass = tracerArray[FunctGroupArray[guild].totNTracers[main_biomass_id]];
@@ -1292,7 +1301,7 @@ int Sediment_Bacterica_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
 	int preyID, sp, hab;
 	double *tracerArray = getTracerArray(boxLayerInfo, habitatType);
-	double biomass, eatBiomass, hO_SP, area_hab, NumSp, x_Sp, BB_scale, avail_fishfood = 0.0;
+	double biomass, eatBiomass, hO_SP, area_hab, NumSp, x_Sp, BB_scale, avail_fishfood = 0.0, realised_mum;
 	double Crwd_Effect = 1.0;
 	double O2 = boxLayerInfo->localWCTracers[Oxygen_i];
 	double DR = boxLayerInfo->localWCTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
@@ -1351,6 +1360,11 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
 		} else {
 			PREYinfo[availfish_id][wc_id] = 0;
 		}
+
+		/* If scaling growth by available habitat - do so now */
+		realised_mum = FunctGroupArray[guild].mum[cohort];
+		if(bm->flag_benthos_sediment_link)
+			realised_mum *= area_hab;
 
 		/* All other feeding regimes */
 		Eat(bm, llogfp, predcase_sp, guild, cohort, eatBiomass, FunctGroupArray[guild].SP_C[cohort] * hO_SP * Crwd_Effect,
@@ -1448,7 +1462,7 @@ int Epibenthic_Invert_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habit
  *
  */
 int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habitatType, int guild, int cohort, BoxLayerValues *boxLayerInfo) {
-	int preyID, flag_sp, active_sp, predcase_sp, sp, hab, prey;
+	int preyID, predcase_sp, sp, hab, prey, realised_mum, area_hab;
 	double biomass, eatBiomass, BB_scale, hO_SP, depth_scalar = 1.0, prey_avail = 0.0;
 	int inv_feed_while_spawn = 1;
 	int inv_spawn_now = 0;
@@ -1462,12 +1476,11 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 	double DLsed = boxLayerInfo->localSEDTracers[FunctGroupArray[LabDetIndex].totNTracers[0]];
 	double DRsed = boxLayerInfo->localSEDTracers[FunctGroupArray[RefDetIndex].totNTracers[0]];
 
-	flag_sp = (int) (FunctGroupArray[guild].speciesParams[flag_id]);
 	biomass = boxLayerInfo->localEPITracers[FunctGroupArray[guild].totNTracers[cohort]];
-	active_sp = (int) (FunctGroupArray[guild].speciesParams[active_id]);
 	predcase_sp = (int) (FunctGroupArray[guild].speciesParams[predcase_id]);
 
-	if (flag_sp && active_sp) {
+	if ((int) (FunctGroupArray[guild].speciesParams[flag_id]) && (int) (FunctGroupArray[guild].speciesParams[active_id]) && (current_depth <= (-1
+			* FunctGroupArray[guild].speciesParams[mindepth_id]) && current_depth >= (-1 * FunctGroupArray[guild].speciesParams[maxdepth_id]))) {
 
 		if (FunctGroupArray[guild].speciesParams[flag_lim_id])
 			eatBiomass = max(small_num, biomass * (1.0 - biomass / FunctGroupArray[guild].speciesParams[max_id]));
@@ -1499,6 +1512,13 @@ int Sediment_Epi_Other_Process(MSEBoxModel *bm, FILE *llogfp, HABITAT_TYPES habi
 				}
 			}
 		}
+
+
+		/* If scaling growth by available habitat - do so now */
+		area_hab = Get_Species_Area_Hab(bm, guild, cohort);
+		realised_mum = FunctGroupArray[guild].mum[cohort];
+		if(bm->flag_benthos_sediment_link)
+			realised_mum *= area_hab;
 
 		/* All other feeding regimes. The term (1. - BO / BOmax) is a crowding term to limit
 		 the total population size that benthic deposit feeders can grow to, as they are

@@ -401,8 +401,7 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		sprintf(code, "%s", FunctGroupArray[sp_id].groupCode);
 
 	if ((bm->debug == debug_biology_process) && (bm->dayt >= bm->checkstart) && (bm->dayt < bm->checkstop)) {
-		fprintf(
-				llogfp,
+		fprintf( llogfp,
 				"EAT parameters: flagcase = %d, box %d:%d, sp_id = %s, cohort = %d, sp = %.20e, C_sp = %.20e, mum_sp = %.20e, KL_sp = %.20e, KU_sp = %.20e, vl_sp = %.20e, ht_sp = %.20e, E1_sp = %.20e, E2_sp = %.20e, EDL_sp = %.20e, EDR_sp = %.20e, sp_feed_while_spawn = %d,  sp_spawn_now = %d, chrt_mat = %.20e\n",
 				flagcase, bm->current_box, bm->current_layer,  code, cohort, sp, C_sp, mum_sp, KL_sp, KU_sp, vl_sp, ht_sp, E1_sp, E2_sp, EDL_sp, EDR_sp, sp_feed_while_spawn, sp_spawn_now, chrt_mat);
 	}
@@ -420,8 +419,8 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		ncohort = 0;
 	}
 
-	// Check if this group feeds at all
-	if(FunctGroupArray[sp_id].cohortSpeciesParams[ncohort][flageat_id] <= 0) {
+	// Check if this group feeds at all - could be non-consumer, or no suitable habitat so no growth possible
+	if((FunctGroupArray[sp_id].cohortSpeciesParams[ncohort][flageat_id] <= 0) || (mum_sp == 0.0)){
 		for (i = 0; i < bm->K_num_tot_sp + 2; i++) {
 			spGRAZEinfo[i][wc_id] = 0.0;
 			spGRAZEinfo[i][sed_id] = 0.0;

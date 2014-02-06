@@ -1817,7 +1817,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 				do_debug = 1;
 			else
 				do_debug = 0;
-			//do_debug = 1;
+			do_debug = 1;
 
 			/* Define num_cohorts = FunctGroupArray[species].numCohorts so that when use it as index to call
 			 value from vector have already corrected for the fact index starts at 0 not 1.
@@ -2914,7 +2914,7 @@ void Vertebrate_Reproduction(MSEBoxModel *bm, int wclayer, int maxdeep, int tota
 					vidr = FunctGroupArray[species].resNTracers[i];
 					vidd = FunctGroupArray[species].NumsTracers[i];
 
-					if (do_debug && (bm->which_check == species)) {
+					if (do_debug && (bm->which_check == species) && (shiftVERT[species][i][DEN_id] > 0)) {
 						fprintf(llogfp, "Time: %e, %s-%d starting Pool: %e with SN: %e, RN: %e with shiftden: %e\n", bm->dayt, FunctGroupArray[species].groupCode, i,
 							localWCTracers[vidd], localWCTracers[vids], localWCTracers[vidr], shiftVERT[species][cohort][DEN_id]);
 					}
