@@ -3424,6 +3424,7 @@ typedef struct {
 	int flag_adv_habitat; /**< Flag indicating whether using advanced habitat model with rugosity */
 	int flag_rugosity_model; /**< Which rugosity model to track */
 	int flag_macro_model; /**< FLag indicates which macrophyte model to use */
+	int flag_benthos_sediment_link;  /**<Flag indicates whether growth of benthos is linked to the proportiona cover of specific kinds of sediment */
 	int flagOverwinter; /**< Flag whether have overwintering zooplankton or not */
 	int flag_fine_ontogenetic_diets; /**< Flag whether want finely detailed onotgenetic diets or not */
 	int flag_report_water_detritus; /* Flag whether to include detritus in the water column in reporting numbers. Traditionallty we have only counted DR and DL in the sediment */
@@ -3436,6 +3437,8 @@ typedef struct {
 	int RugCover_Coefft;
 	int RugCover_Const;
 	int RugCover_Cap;
+	double min_rugosity;
+	double max_rugosity;
 
 	/** Evolution related information */
 	int flag_do_evolution;  /**< Whether doing full evolution with shifting genotype etc (1) or just allowing for multiple growth morphs (0) */

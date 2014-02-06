@@ -530,12 +530,12 @@ void Eat(MSEBoxModel *bm, FILE *llogfp, int flagcase, int sp_id, int cohort, dou
 		}
 	}
 
-	// Check if this group feeds at all - including for overwintering - when don't eat
+	// Check if this group feeds at all - won't eat if non-consumer, no suitable habitat for growth or if overwintering and not eating
 	zero_out = 0;
 	is_overwintering = FunctGroupArray[sp_id].speciesParams[overwintering_id];
 	if((FunctGroupArray[sp_id].cohortSpeciesParams[ncohort][flageat_id] <= 0)
 			|| (!sp_feed_while_spawn && sp_spawn_now && (chrt_mat == 1.0))
-			|| is_overwintering){
+			|| is_overwintering || (mum_sp == 0.0)){
 		zero_out = 1;
 	}
 
@@ -1613,7 +1613,7 @@ double Get_Species_Area_Hab(MSEBoxModel *bm, int guild, int cohort) {
     	//fprintf(bm->logFile, "sp_likeREEF - %e, sp_likeFLAT = %e, sp_likeSOFT= %e\n",sp_likeREEF, sp_likeFLAT, sp_likeSOFT);
     }
 
-    if(area_hab > 1.0)   // Check needed as sp_likeREEF now no longer binary
+    if(area_hab > 1.0)   // Check needed as sp_like now no longer binary
     	area_hab = 1.0;
 
 	return area_hab;

@@ -441,10 +441,10 @@ void Calculate_Rugosity(MSEBoxModel *bm, BoxLayerValues *boxLayerInfo, int guild
  */
 void BoundRugosity(MSEBoxModel *bm, double *tracerArray) {
 
-	if (tracerArray[Rugosity_i] < 1.0)
-		tracerArray[Rugosity_i] = 1.0;
-	if (tracerArray[Rugosity_i] > 3.0)
-		tracerArray[Rugosity_i] = 3.0;
+	if (tracerArray[Rugosity_i] < bm->min_rugosity)
+		tracerArray[Rugosity_i] = bm->min_rugosity;
+	if (tracerArray[Rugosity_i] > bm->max_rugosity)
+		tracerArray[Rugosity_i] = bm->max_rugosity;
 
 	return;
 }
