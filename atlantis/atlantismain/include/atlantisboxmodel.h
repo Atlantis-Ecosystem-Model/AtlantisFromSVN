@@ -2371,7 +2371,7 @@ typedef struct {
 	RBCarrays *RBCspeciesArray;
 
 	int UseSS;	      /* Flag indicating whether using SS for Tier 1 (1) or if using perfect info + error (0) */
-	int Tier3_Fcalc;  /* Type of tier3 F calculation to use: 1 = catch-curve, 2 = ASPM, 3 = true F */
+	//int Tier3_Fcalc;  /* Type of tier3 F calculation to use: 1 = catch-curve, 2 = ASPM, 3 = true F */
 	int PostRule;     /* Which post assessment rule to use use post-assessment - whether to use rule 1 or 2 (1) or not (0) */
 	int min_TACchange;
 	int Use_TAC_mult; /* If want TAC multiplier (1) or not (0) */
@@ -4123,6 +4123,8 @@ typedef struct {
 	LinkageInterface *linkageInterface;
 	int delayStart;
 #endif
+
+	int useRBCTiers;
 
 /*@}*/
 
